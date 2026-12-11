@@ -283,25 +283,43 @@
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
-extern "C" fn __vdso_futex_robust_list64_try_unlock(mut lock: *mut u32, mut tid: u32, mut pop: *mut u64) -> u32 {
-let mut __v0: u32;
-unsafe {
-let __t0: u32;
-core::arch::asm!("\t\t\t\t\t\t\n\tlock cmpxchgl\t{0:e}, (%rdi)\t\n\t\t\t\t\t\t\n__futex_list64_try_unlock_cs_start:\t\t\t\t\t\t\njnz __futex_list64_try_unlock_cs_end\n\t\t\t\t\t\t\n__futex_list64_try_unlock_cs_success:\t\t\t\t\t\t\nmovq\t{0:r},  (%rdx)\n\t\t\t\t\t\t\n__futex_list64_try_unlock_cs_end:", in(reg) 0 as u64, inout("ax") tid as u32 => __t0, in("di") lock as u64, in("dx") pop as u64, options(nostack, att_syntax));
-tid = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-__v0 = tid;
-__v0
+extern "C" fn __vdso_futex_robust_list64_try_unlock(
+    lock: *mut u32,
+    mut tid: u32,
+    pop: *mut u64,
+) -> u32 {
+    let mut __v0: u32;
+    unsafe {
+        core::arch::asm!(
+            "\t\t\t\t\t\t\n\tlock cmpxchgl\t{0:e}, (%rdi)\t\n\t\t\t\t\t\t\n__futex_list64_try_unlock_cs_start:\t\t\t\t\t\t\njnz __futex_list64_try_unlock_cs_end\n\t\t\t\t\t\t\n__futex_list64_try_unlock_cs_success:\t\t\t\t\t\t\nmovq\t{0:r},  (%rdx)\n\t\t\t\t\t\t\n__futex_list64_try_unlock_cs_end:",
+            in(reg) 0u64,
+            inout("ax") tid => tid,
+            in("di") lock,
+            in("dx") pop,
+            options(nostack, att_syntax),
+        );
+    }
+    __v0 = tid;
+    __v0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn __vdso_futex_robust_list32_try_unlock(mut lock: *mut u32, mut tid: u32, mut pop: *mut u32) -> u32 {
-let mut __v0: u32;
-unsafe {
-let __t0: u32;
-core::arch::asm!("\t\t\t\t\t\t\n\tlock cmpxchgl\t{0:e}, (%rdi)\t\n\t\t\t\t\t\t\n__futex_list32_try_unlock_cs_start:\t\t\t\t\t\t\njnz __futex_list32_try_unlock_cs_end\n\t\t\t\t\t\t\n__futex_list32_try_unlock_cs_success:\t\t\t\t\t\t\nmovl\t{0:e}, (%rdx)\n\t\t\t\t\t\t\n__futex_list32_try_unlock_cs_end:", in(reg) 0 as u64, inout("ax") tid as u32 => __t0, in("di") lock as u64, in("dx") pop as u64, options(nostack, att_syntax));
-tid = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-__v0 = tid;
-__v0
+extern "C" fn __vdso_futex_robust_list32_try_unlock(
+    lock: *mut u32,
+    mut tid: u32,
+    pop: *mut u32,
+) -> u32 {
+    let mut __v0: u32;
+    unsafe {
+        core::arch::asm!(
+            "\t\t\t\t\t\t\n\tlock cmpxchgl\t{0:e}, (%rdi)\t\n\t\t\t\t\t\t\n__futex_list32_try_unlock_cs_start:\t\t\t\t\t\t\njnz __futex_list32_try_unlock_cs_end\n\t\t\t\t\t\t\n__futex_list32_try_unlock_cs_success:\t\t\t\t\t\t\nmovl\t{0:e}, (%rdx)\n\t\t\t\t\t\t\n__futex_list32_try_unlock_cs_end:",
+            in(reg) 0u64,
+            inout("ax") tid => tid,
+            in("di") lock,
+            in("dx") pop,
+            options(nostack, att_syntax),
+        );
+    }
+    __v0 = tid;
+    __v0
 }

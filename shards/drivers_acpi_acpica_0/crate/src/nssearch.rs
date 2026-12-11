@@ -1757,7 +1757,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Programmer exceptions
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1782,305 +1781,531 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__5 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr, $plist__12:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11,
+            $plist__12
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__4 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FREE {
-($a:expr) => {
-acpi_os_free(($a) as *mut ());
-};
+    ($a:expr) => {
+        acpi_os_free(($a) as *mut ());
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__24 {
-() => {
-unsafe { acpi_ut_trace(66u32, c"acpi_ns_search_one_scope".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__33 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                66u32,
+                c"acpi_ns_search_one_scope".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000010u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__118 {
-() => {
-unsafe { acpi_ut_trace(261u32, c"acpi_ns_search_and_enter".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__105 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                171u32,
+                c"acpi_ns_search_parent_tree".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000010u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__189 {
-() => {
-unsafe { acpi_ut_trace(171u32, c"acpi_ns_search_parent_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__198 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                261u32,
+                c"acpi_ns_search_and_enter".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000010u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
+
+const ACPI_LV_NAMES: i32 = 0x00000400i32;
+
+const ACPI_NS_ERROR_IF_FOUND: i32 = 0x0008i32;
+
+const ACPI_NS_OVERRIDE_IF_FOUND: i32 = 0x0080i32;
+
+const ACPI_NS_SEARCH_PARENT: i32 = 0x0001i32;
+
+const ACPI_NS_TEMPORARY: i32 = 0x0040i32;
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__110 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(357i32 as $type, c"acpi_ns_search_and_enter".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__169 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(116i32 as $type, c"acpi_ns_search_one_scope".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__9 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    222u32,
+                    c"acpi_ns_search_parent_tree".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__190 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(190i32 as $type, c"acpi_ns_search_parent_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__276 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(182i32 as $type, c"acpi_ns_search_parent_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__172 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    336u32,
+                    c"acpi_ns_search_and_enter".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__379 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(134i32 as $type, c"acpi_ns_search_one_scope".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__419 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(212i32 as $type, c"acpi_ns_search_parent_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__266 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    190u32,
+                    c"acpi_ns_search_parent_tree".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__582 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(368i32 as $type, c"acpi_ns_search_and_enter".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__670 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(222i32 as $type, c"acpi_ns_search_parent_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__377 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    395u32,
+                    c"acpi_ns_search_and_enter".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__726 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(395i32 as $type, c"acpi_ns_search_and_enter".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__755 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(336i32 as $type, c"acpi_ns_search_and_enter".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__489 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    368u32,
+                    c"acpi_ns_search_and_enter".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__885 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(269i32 as $type, c"acpi_ns_search_and_enter".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__603 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    212u32,
+                    c"acpi_ns_search_parent_tree".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1106 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(375i32 as $type, c"acpi_ns_search_and_enter".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__747 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    357u32,
+                    c"acpi_ns_search_and_enter".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__763 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    134u32,
+                    c"acpi_ns_search_one_scope".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__804 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    116u32,
+                    c"acpi_ns_search_one_scope".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__835 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    375u32,
+                    c"acpi_ns_search_and_enter".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1104 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    182u32,
+                    c"acpi_ns_search_parent_tree".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1105 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    269u32,
+                    c"acpi_ns_search_and_enter".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const ACPI_TYPE_ANY: i32 = 0x00i32;
+
+const ACPI_TYPE_LOCAL_METHOD_ALIAS: i32 = 0x16i32;
+
+macro_rules! AE_ALREADY_EXISTS {
+    () => {
+        EXCEP_ENV!(0x0007i32)
+    };
+}
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NOT_FOUND {
+    () => {
+        EXCEP_ENV!(0x0005i32)
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+const ANOBJ_TEMPORARY: i32 = 0x02i32;
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__88 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__379!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__129 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__885!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__98 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__804!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__495 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__110!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__538 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__670!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__217 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__763!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__546 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__582!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__585 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__276!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__239 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__835!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__648 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__419!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__650 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1106!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__304 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1105!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__827 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__755!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__910 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__169!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__345 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__9!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__933 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__190!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__510 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__603!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__958 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__726!(u32, $status);
+macro_rules! return_ACPI_STATUS__573 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__489!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__651 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__266!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__728 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__172!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__965 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1104!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1010 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__377!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1068 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__747!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2089,18 +2314,40 @@ unsafe extern "C" {
     static mut acpi_dbg_layer: u32;
     fn kfree(arg0: *const ());
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_get_type_name(arg0: u32) -> *const u8;
     fn acpi_ut_get_node_name(arg0: *mut ()) -> *const u8;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_remove_reference(arg0: *mut acpi_operand_object);
     fn acpi_ut_repair_name(arg0: *mut u8);
     fn acpi_ns_create_node(arg0: u32) -> *mut acpi_namespace_node;
     fn acpi_ns_remove_node(arg0: *mut acpi_namespace_node);
     fn acpi_ns_delete_children(arg0: *mut acpi_namespace_node);
-    fn acpi_ns_get_normalized_pathname(arg0: *mut acpi_namespace_node, arg1: u8) -> *mut u8;
-    fn acpi_ns_install_node(arg0: *mut acpi_walk_state, arg1: *mut acpi_namespace_node, arg2: *mut acpi_namespace_node, arg3: u32);
+    fn acpi_ns_get_normalized_pathname(
+        arg0: *mut acpi_namespace_node,
+        arg1: u8,
+    ) -> *mut u8;
+    fn acpi_ns_install_node(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_namespace_node,
+        arg2: *mut acpi_namespace_node,
+        arg3: u32,
+    );
     fn acpi_ns_get_type(arg0: *mut acpi_namespace_node) -> u32;
     fn acpi_ns_local(arg0: u32) -> u32;
 }
@@ -2112,9 +2359,8 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 fn acpi_os_free(memory: *mut ()) {
-unsafe { kfree(memory as *const ()) };
+    unsafe { kfree(memory as *const ()) };
 }
 
 #[repr(C)]
@@ -2131,8 +2377,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
-// Node is create by a method and is temporary
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -2143,14 +2387,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2159,7 +2401,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2172,14 +2413,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2192,7 +2431,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2211,7 +2449,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2220,7 +2457,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2233,7 +2469,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2244,7 +2479,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2262,7 +2496,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2278,7 +2511,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2289,7 +2521,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2306,7 +2537,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2321,7 +2551,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2333,14 +2562,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2356,7 +2583,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2371,7 +2597,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2384,7 +2609,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2395,7 +2619,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2436,7 +2659,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2458,7 +2680,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2504,7 +2725,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2512,7 +2732,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2529,7 +2748,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2544,7 +2762,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2556,7 +2773,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2574,7 +2790,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2589,7 +2804,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2606,7 +2820,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2617,7 +2830,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2638,7 +2850,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2655,7 +2866,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2677,7 +2887,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2693,14 +2902,12 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2715,7 +2922,6 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_power_resource {
@@ -2729,7 +2935,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2746,7 +2951,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2758,7 +2962,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2792,7 +2995,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2817,7 +3019,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2838,7 +3039,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2861,7 +3061,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2883,7 +3082,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2898,7 +3096,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2919,7 +3116,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2939,7 +3135,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2955,7 +3150,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2968,7 +3162,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2979,7 +3172,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3012,6 +3204,9 @@ union acpi_operand_object {
     node: acpi_namespace_node,
 }
 
+const ACPI_IMODE_LOAD_PASS1: u32 = 1;
+
+const ACPI_IMODE_EXECUTE: u32 = 3;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3070,8 +3265,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 9] = [110, 115, 115, 101, 97, 114, 99, 104, 0];
+static _acpi_module_name: [u8; 9] = *b"nssearch\0";
 
 // FUNCTION:    acpi_ns_search_one_scope
 //
@@ -3101,61 +3295,87 @@ static _acpi_module_name: [u8; 9] = [110, 115, 115, 101, 97, 114, 99, 104, 0];
 //      the linear search seems to be sufficient, as there would seem to be
 //      little value in improving the search.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_search_one_scope(mut target_name: u32, parent_node: *mut acpi_namespace_node, r#type: u32, return_node: *mut *mut acpi_namespace_node) -> u32 {
-let mut node: *mut acpi_namespace_node = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_TRACE__24!();
-if 1024 & unsafe { acpi_dbg_level } != 0 {
-let scope_name: *mut u8 = unsafe { acpi_ns_get_normalized_pathname(parent_node, true as u8) };
-if !scope_name.is_null() {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1024u32, 16i32) {
-unsafe { acpi_debug_print(1024u32, 74u32, c"acpi_ns_search_one_scope".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"Searching %s (%p) For [%4.4s] (%s)\n".as_ptr() as *const u8, scope_name, parent_node, ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)), acpi_ut_get_type_name(r#type)) };
-}
-if true {
-break;
-}
-}
-ACPI_FREE!(scope_name);
-}
-}
-// Search for name at this namespace level, which is to say that we
-// must search for the name among the children of this object
-node = unsafe { (*parent_node).child };
-while !node.is_null() {
-// Check for match against the name
-if (unsafe { (*node).name.integer }) == target_name {
-// Resolve a control method alias if any
-if (unsafe { acpi_ns_get_type(node) }) == 22 {
-node = ACPI_CAST_PTR!(acpi_namespace_node, unsafe { (*node).object });
-}
-// Found matching entry
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1024u32, 16i32) {
-unsafe { acpi_debug_print(1024u32, 107u32, c"acpi_ns_search_one_scope".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"Name [%4.4s] (%s) %p found in scope [%4.4s] %p\n".as_ptr() as *const u8, ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)), acpi_ut_get_type_name((*node).r#type as u32), node, acpi_ut_get_node_name(parent_node as *mut ()), parent_node) };
-}
-if true {
-break;
-}
-}
-unsafe {
-*return_node = node;
-}
-return_ACPI_STATUS__910!(0u32);
-}
-// Didn't match name, move on to the next peer object
-node = unsafe { (*node).peer };
-}
-// Searched entire namespace level, not found
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1024u32, 16i32) {
-unsafe { acpi_debug_print(1024u32, 126u32, c"acpi_ns_search_one_scope".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"Name [%4.4s] (%s) not found in search in scope [%4.4s] %p first child %p\n".as_ptr() as *const u8, ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)), acpi_ut_get_type_name(r#type), acpi_ut_get_node_name(parent_node as *mut ()), parent_node, (*parent_node).child) };
-}
-if true {
-break;
-}
-}
-return_ACPI_STATUS__88!(EXCEP_ENV!(5i32));
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ns_search_one_scope(
+    mut target_name: u32,
+    parent_node: *mut acpi_namespace_node,
+    r#type: u32,
+    return_node: *mut *mut acpi_namespace_node,
+) -> u32 {
+    let mut node: *mut acpi_namespace_node = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE__33!();
+    if (ACPI_LV_NAMES as u32) & unsafe { acpi_dbg_level } != 0 {
+        let mut scope_name: *mut u8 = core::ptr::null_mut();
+        scope_name = unsafe { acpi_ns_get_normalized_pathname(parent_node, true as u8) };
+        if !::slate_support::opaque_is_null(scope_name) {
+            unsafe {
+                ACPI_DEBUG_PRINT__4!(
+                    0x00000400i32 as u32,
+                    0x00000010i32,
+                    74i32,
+                    c"acpi_ns_search_one_scope".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"Searching %s (%p) For [%4.4s] (%s)\n".as_ptr() as *mut u8,
+                    scope_name,
+                    parent_node,
+                    ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)),
+                    acpi_ut_get_type_name(r#type)
+                );
+            }
+            ACPI_FREE!(scope_name);
+        }
+    }
+    // Search for name at this namespace level, which is to say that we
+    // must search for the name among the children of this object
+    node = unsafe { (*parent_node).child };
+    while !::slate_support::opaque_is_null(node) {
+        // Check for match against the name
+        if (unsafe { (*node).name.integer }) == target_name {
+            // Resolve a control method alias if any
+            if (unsafe { acpi_ns_get_type(node) })
+                == (ACPI_TYPE_LOCAL_METHOD_ALIAS as u32) {
+                node = unsafe { ACPI_CAST_PTR!(acpi_namespace_node, (*node).object) };
+            }
+            // Found matching entry
+            unsafe {
+                ACPI_DEBUG_PRINT__5!(
+                    0x00000400i32 as u32,
+                    0x00000010i32,
+                    107i32,
+                    c"acpi_ns_search_one_scope".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"Name [%4.4s] (%s) %p found in scope [%4.4s] %p\n".as_ptr()
+                        as *mut u8,
+                    ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)),
+                    acpi_ut_get_type_name((*node).r#type as u32),
+                    node,
+                    acpi_ut_get_node_name(parent_node as *mut ()),
+                    parent_node
+                );
+                *return_node = node;
+            }
+            return_ACPI_STATUS__98!(AE_OK);
+        }
+        // Didn't match name, move on to the next peer object
+        node = unsafe { (*node).peer };
+    }
+    // Searched entire namespace level, not found
+    unsafe {
+        ACPI_DEBUG_PRINT__5!(
+            0x00000400i32 as u32,
+            0x00000010i32,
+            126i32,
+            c"acpi_ns_search_one_scope".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Name [%4.4s] (%s) not found in search in scope [%4.4s] %p first child %p\n"
+                .as_ptr() as *mut u8,
+            ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)),
+            acpi_ut_get_type_name(r#type),
+            acpi_ut_get_node_name(parent_node as *mut ()),
+            parent_node,
+            (*parent_node).child
+        );
+    }
+    return_ACPI_STATUS__217!(AE_NOT_FOUND!());
 }
 
 // FUNCTION:    acpi_ns_search_parent_tree
@@ -3179,59 +3399,78 @@ unsafe { core::mem::zeroed() }
 //              indicates that the name is not found" (From ACPI Specification,
 //              section 5.3)
 /// Local prototypes
-fn acpi_ns_search_parent_tree(mut target_name: u32, node: *mut acpi_namespace_node, r#type: u32, return_node: *mut *mut acpi_namespace_node) -> u32 {
-let mut status: u32 = 0;
-let mut parent_node: *mut acpi_namespace_node = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_TRACE__189!();
-parent_node = unsafe { (*node).parent };
-// If there is no parent (i.e., we are at the root) or type is "local",
-// we won't be searching the parent tree.
-if parent_node.is_null() {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1024u32, 16i32) {
-unsafe { acpi_debug_print(1024u32, 180u32, c"acpi_ns_search_parent_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"[%4.4s] has no parent\n".as_ptr() as *const u8, ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name))) };
-}
-if true {
-break;
-}
-}
-return_ACPI_STATUS__585!(EXCEP_ENV!(5i32));
-}
-if (unsafe { acpi_ns_local(r#type) }) != 0 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1024u32, 16i32) {
-unsafe { acpi_debug_print(1024u32, 186u32, c"acpi_ns_search_parent_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"[%4.4s] type [%s] must be local to this scope (no parent search)\n".as_ptr() as *const u8, ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)), acpi_ut_get_type_name(r#type)) };
-}
-if true {
-break;
-}
-}
-return_ACPI_STATUS__933!(EXCEP_ENV!(5i32));
-}
-// Search the parent tree
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1024u32, 16i32) {
-unsafe { acpi_debug_print(1024u32, 195u32, c"acpi_ns_search_parent_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"Searching parent [%4.4s] for [%4.4s]\n".as_ptr() as *const u8, acpi_ut_get_node_name(parent_node as *mut ()), ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name))) };
-}
-if true {
-break;
-}
-}
-// Search parents until target is found or we have backed up to the root
-while !parent_node.is_null() {
-// Search parent scope. Use TYPE_ANY because we don't care about the
-// object type at this point, we only care about the existence of
-// the actual name we are searching for. Typechecking comes later.
-status = acpi_ns_search_one_scope(target_name, parent_node, 0u32, return_node);
-if ACPI_SUCCESS!(status) {
-return_ACPI_STATUS__648!(status);
-}
-// Not found here, go up another level (until we reach the root)
-parent_node = unsafe { (*parent_node).parent };
-}
-// Not found in parent tree
-return_ACPI_STATUS__538!(EXCEP_ENV!(5i32));
-unsafe { core::mem::zeroed() }
+fn acpi_ns_search_parent_tree(
+    mut target_name: u32,
+    node: *mut acpi_namespace_node,
+    r#type: u32,
+    return_node: *mut *mut acpi_namespace_node,
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut parent_node: *mut acpi_namespace_node = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE__105!();
+    parent_node = unsafe { (*node).parent };
+    // If there is no parent (i.e., we are at the root) or type is "local",
+    // we won't be searching the parent tree.
+    if ::slate_support::opaque_is_null(parent_node) {
+        ACPI_DEBUG_PRINT!(
+            0x00000400i32 as u32,
+            0x00000010i32,
+            180i32,
+            c"acpi_ns_search_parent_tree".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"[%4.4s] has no parent\n".as_ptr() as *mut u8,
+            ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name))
+        );
+        return_ACPI_STATUS__965!(AE_NOT_FOUND!());
+    }
+    if (unsafe { acpi_ns_local(r#type) }) != 0 {
+        unsafe {
+            ACPI_DEBUG_PRINT__2!(
+                0x00000400i32 as u32,
+                0x00000010i32,
+                186i32,
+                c"acpi_ns_search_parent_tree".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"[%4.4s] type [%s] must be local to this scope (no parent search)\n"
+                    .as_ptr() as *mut u8,
+                ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)),
+                acpi_ut_get_type_name(r#type)
+            );
+        }
+        return_ACPI_STATUS__651!(AE_NOT_FOUND!());
+    }
+    // Search the parent tree
+    unsafe {
+        ACPI_DEBUG_PRINT__2!(
+            0x00000400i32 as u32,
+            0x00000010i32,
+            195i32,
+            c"acpi_ns_search_parent_tree".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Searching parent [%4.4s] for [%4.4s]\n".as_ptr() as *mut u8,
+            acpi_ut_get_node_name(parent_node as *mut ()),
+            ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name))
+        );
+    }
+    // Search parents until target is found or we have backed up to the root
+    while !::slate_support::opaque_is_null(parent_node) {
+        // Search parent scope. Use TYPE_ANY because we don't care about the
+        // object type at this point, we only care about the existence of
+        // the actual name we are searching for. Typechecking comes later.
+        status = acpi_ns_search_one_scope(
+            target_name,
+            parent_node,
+            ACPI_TYPE_ANY as u32,
+            return_node,
+        );
+        if ACPI_SUCCESS!(status) {
+            return_ACPI_STATUS__510!(status);
+        }
+        // Not found here, go up another level (until we reach the root)
+        parent_node = unsafe { (*parent_node).parent };
+    }
+    // Not found in parent tree
+    return_ACPI_STATUS__345!(AE_NOT_FOUND!());
 }
 
 // FUNCTION:    acpi_ns_search_and_enter
@@ -3255,110 +3494,135 @@ unsafe { core::mem::zeroed() }
 //              In ACPI_IMODE_EXECUTE, search only.
 //              In other modes, search and add if not found.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_search_and_enter(mut target_name: u32, walk_state: *mut acpi_walk_state, node: *mut acpi_namespace_node, interpreter_mode: u32, r#type: u32, flags: u32, return_node: *mut *mut acpi_namespace_node) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__118!();
-// Parameter validation
-if node.is_null() || target_name == 0 || return_node.is_null() {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 266i32, c"Null parameter: Node %p Name 0x%X ReturnNode %p".as_ptr() as *mut u8, node, target_name, return_node);
-return_ACPI_STATUS__129!(EXCEP_PGM!(1i32));
-}
-// Name must consist of valid ACPI characters. We will repair the name if
-// necessary because we don't want to abort because of this, but we want
-// all namespace names to be printable. A warning message is appropriate.
-//
-// This issue came up because there are in fact machines that exhibit
-// this problem, and we want to be able to enable ACPI support for them,
-// even though there are a few bad names.
-unsafe { acpi_ut_repair_name(ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name))) };
-// Try to find the name in the namespace level specified by the caller
-unsafe {
-*return_node = core::ptr::null_mut::<acpi_namespace_node>();
-}
-status = acpi_ns_search_one_scope(target_name, node, r#type, return_node);
-if status != EXCEP_ENV!(5i32) {
-// If we found it AND the request specifies that a find is an error,
-// return the error
-if status == 0 {
-// The node was found in the namespace
-// If the namespace override feature is enabled for this node,
-// delete any existing attached sub-object and make the node
-// look like a new node that is owned by the override table.
-if flags & 128 != 0 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1024u32, 16i32) {
-unsafe { acpi_debug_print(1024u32, 302u32, c"acpi_ns_search_and_enter".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"Namespace override: %4.4s pass %u type %X Owner %X\n".as_ptr() as *const u8, ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)), interpreter_mode as u32, (*(*return_node)).r#type as i32, (*walk_state).owner_id as i32) };
-}
-if true {
-break;
-}
-}
-unsafe { acpi_ns_delete_children(*return_node) };
-if (unsafe { acpi_gbl_runtime_namespace_override }) != 0 {
-unsafe { acpi_ut_remove_reference((*(*return_node)).object) };
-unsafe {
-(*(*return_node)).object = core::ptr::null_mut::<acpi_operand_object>();
-}
-unsafe {
-(*(*return_node)).owner_id = (*walk_state).owner_id;
-}
-} else {
-unsafe { acpi_ns_remove_node(*return_node) };
-unsafe {
-*return_node = core::ptr::null_mut::<acpi_namespace_node>();
-}
-}
-} else {
-if flags & 8 != 0 {
-status = EXCEP_ENV!(7i32);
-}
-}
-// Return an error if we don't expect to find the object
-}
-// Either found it or there was an error: finished either way
-return_ACPI_STATUS__827!(status);
-}
-// The name was not found. If we are NOT performing the first pass
-// (name entry) of loading the namespace, search the parent tree (all the
-// way to the root if necessary.) We don't want to perform the parent
-// search when the namespace is actually being loaded. We want to perform
-// the search when namespace references are being resolved (load pass 2)
-// and during the execution phase.
-if (interpreter_mode as u32) != 1 && flags & 1 != 0 {
-// Not found at this level - search parent tree according to the
-// ACPI specification
-status = acpi_ns_search_parent_tree(target_name, node, r#type, return_node);
-if ACPI_SUCCESS!(status) {
-return_ACPI_STATUS__495!(status);
-}
-}
-// In execute mode, just search, never add names. Exit now
-if (interpreter_mode as u32) == 3 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1024u32, 16i32) {
-unsafe { acpi_debug_print(1024u32, 364u32, c"acpi_ns_search_and_enter".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32, c"%4.4s Not found in %p [Not adding]\n".as_ptr() as *const u8, ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)), node) };
-}
-if true {
-break;
-}
-}
-return_ACPI_STATUS__546!(EXCEP_ENV!(5i32));
-}
-// Create the new named object
-let new_node: *mut acpi_namespace_node = unsafe { acpi_ns_create_node(target_name) };
-if new_node.is_null() {
-return_ACPI_STATUS__650!(EXCEP_ENV!(4i32));
-}
-if flags & 64 != 0 {
-unsafe {
-(*new_node).flags = (((*new_node).flags as i32) | 2) as u16;
-}
-}
-// Install the new object into the parent's list of children
-unsafe { acpi_ns_install_node(walk_state, node, new_node, r#type) };
-unsafe {
-*return_node = new_node;
-}
-return_ACPI_STATUS__958!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ns_search_and_enter(
+    mut target_name: u32,
+    walk_state: *mut acpi_walk_state,
+    node: *mut acpi_namespace_node,
+    interpreter_mode: u32,
+    r#type: u32,
+    flags: u32,
+    return_node: *mut *mut acpi_namespace_node,
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut new_node: *mut acpi_namespace_node = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE__198!();
+    // Parameter validation
+    if ::slate_support::opaque_is_null(node) || target_name == 0
+        || ::slate_support::opaque_is_null(return_node) {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            266i32,
+            c"Null parameter: Node %p Name 0x%X ReturnNode %p".as_ptr() as *mut u8,
+            node,
+            target_name,
+            return_node
+        );
+        return_ACPI_STATUS__304!(AE_BAD_PARAMETER!());
+    }
+    // Name must consist of valid ACPI characters. We will repair the name if
+    // necessary because we don't want to abort because of this, but we want
+    // all namespace names to be printable. A warning message is appropriate.
+    //
+    // This issue came up because there are in fact machines that exhibit
+    // this problem, and we want to be able to enable ACPI support for them,
+    // even though there are a few bad names.
+    unsafe {
+        acpi_ut_repair_name(ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)))
+    };
+    // Try to find the name in the namespace level specified by the caller
+    unsafe {
+        *return_node = core::ptr::null_mut::<acpi_namespace_node>();
+    }
+    status = acpi_ns_search_one_scope(target_name, node, r#type, return_node);
+    if status != AE_NOT_FOUND!() {
+        // If we found it AND the request specifies that a find is an error,
+        // return the error
+        if status == AE_OK {
+            // The node was found in the namespace
+            // If the namespace override feature is enabled for this node,
+            // delete any existing attached sub-object and make the node
+            // look like a new node that is owned by the override table.
+            if flags & (ACPI_NS_OVERRIDE_IF_FOUND as u32) != 0 {
+                unsafe {
+                    ACPI_DEBUG_PRINT__4!(
+                        0x00000400i32 as u32,
+                        0x00000010i32,
+                        302i32,
+                        c"acpi_ns_search_and_enter".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c"Namespace override: %4.4s pass %u type %X Owner %X\n".as_ptr()
+                            as *mut u8,
+                        ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)),
+                        interpreter_mode,
+                        (*(*return_node)).r#type as i32,
+                        (*walk_state).owner_id as i32
+                    );
+                }
+                unsafe { acpi_ns_delete_children(*return_node) };
+                if (unsafe { acpi_gbl_runtime_namespace_override }) != 0 {
+                    unsafe { acpi_ut_remove_reference((*(*return_node)).object) };
+                    unsafe {
+                        (*(*return_node)).object = core::ptr::null_mut::<acpi_operand_object>();
+                        (*(*return_node)).owner_id = (*walk_state).owner_id;
+                    }
+                } else {
+                    unsafe { acpi_ns_remove_node(*return_node) };
+                    unsafe {
+                        *return_node = core::ptr::null_mut::<acpi_namespace_node>();
+                    }
+                }
+            } else {
+                if flags & (ACPI_NS_ERROR_IF_FOUND as u32) != 0 {
+                    status = AE_ALREADY_EXISTS!();
+                }
+            } // Return an error if we don't expect to find the object
+        }
+        // Either found it or there was an error: finished either way
+        return_ACPI_STATUS__728!(status);
+    }
+    // The name was not found. If we are NOT performing the first pass
+    // (name entry) of loading the namespace, search the parent tree (all the
+    // way to the root if necessary.) We don't want to perform the parent
+    // search when the namespace is actually being loaded. We want to perform
+    // the search when namespace references are being resolved (load pass 2)
+    // and during the execution phase.
+    if interpreter_mode != ACPI_IMODE_LOAD_PASS1
+        && flags & (ACPI_NS_SEARCH_PARENT as u32) != 0 {
+        // Not found at this level - search parent tree according to the
+        // ACPI specification
+        status = acpi_ns_search_parent_tree(target_name, node, r#type, return_node);
+        if ACPI_SUCCESS!(status) {
+            return_ACPI_STATUS__1068!(status);
+        }
+    }
+    // In execute mode, just search, never add names. Exit now
+    if interpreter_mode == ACPI_IMODE_EXECUTE {
+        ACPI_DEBUG_PRINT__2!(
+            0x00000400i32 as u32,
+            0x00000010i32,
+            364i32,
+            c"acpi_ns_search_and_enter".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"%4.4s Not found in %p [Not adding]\n".as_ptr() as *mut u8,
+            ACPI_CAST_PTR!(u8, core::ptr::addr_of_mut!(target_name)),
+            node
+        );
+        return_ACPI_STATUS__573!(AE_NOT_FOUND!());
+    }
+    // Create the new named object
+    new_node = unsafe { acpi_ns_create_node(target_name) };
+    if ::slate_support::opaque_is_null(new_node) {
+        return_ACPI_STATUS__239!(AE_NO_MEMORY!());
+    }
+    if flags & (ACPI_NS_TEMPORARY as u32) != 0 {
+        unsafe {
+            (*new_node).flags = (((*new_node).flags as i32) | ANOBJ_TEMPORARY) as u16;
+        }
+    }
+    // Install the new object into the parent's list of children
+    unsafe { acpi_ns_install_node(walk_state, node, new_node, r#type) };
+    unsafe {
+        *return_node = new_node;
+    }
+    return_ACPI_STATUS__1010!(AE_OK);
 }

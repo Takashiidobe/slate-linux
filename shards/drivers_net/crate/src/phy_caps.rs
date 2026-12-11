@@ -53,13 +53,6 @@
 //! actually be atomic in some cases (namely Armv7 + LPAE), but for others we
 //! rely on the access being split into 2x32-bit accesses for a 32-bit quantity
 //! (e.g. a virtual address) and a strong prevailing wind.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! # chars in a path name including nul
 //! Check at compile time that something is of a particular type.
 //! Always evaluates to 1 so you may use it easily in comparisons.
@@ -102,16 +95,6 @@
 //! strlen("ratelimit") + 1
 //! label
 //! Prevent speculative execution past this barrier.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! This counts to 15. Any more, it will return 16th argument.
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
@@ -1299,28 +1282,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1406,7 +1367,6 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // No space left on device
 // Math result not representable
@@ -6643,51 +6603,77 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BITMAP_LAST_WORD_MASK {
-($nbits:expr) => {
-18446744073709551615u64 >> ($nbits.wrapping_neg() & 63u32)
-};
+    ($nbits:expr) => {
+        !0u64 >> ($nbits.wrapping_neg() & (64i32.wrapping_sub(1i32) as u32))
+    };
 }
 
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
-macro_rules! BIT__3 {
-($nr:expr) => {
-UL!() << (($nr) as u32)
-};
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__29 {
+    () => {
+        core::mem::size_of::<__SlateRecord_phy_caps_c_380>() as i32
+    };
 }
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_67>() as i32
+    };
+}
+
+const DUPLEX_FULL: i32 = 0x01i32;
+
+const DUPLEX_UNKNOWN: i32 = 0xffi32;
+
+const EINVAL: i32 = 22i32;
 
 macro_rules! GENMASK_INPUT_CHECK {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_67>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO!()
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__8 {
-() => {
-core::mem::size_of::<__SlateRecord_phy_caps_c_380>() as i32
-};
+macro_rules! GENMASK_INPUT_CHECK__31 {
+    () => {
+        BUILD_BUG_ON_ZERO__29!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -6699,9 +6685,13 @@ core::mem::size_of::<__SlateRecord_phy_caps_c_380>() as i32
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -6712,46 +6702,65 @@ macro_rules! GENMASK_TYPE {
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__60 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__8!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK_TYPE__57 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__31!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 macro_rules! GENMASK {
-($h:expr, $l:expr) => {
-GENMASK_TYPE!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE!(u64, $h, $l)
+    };
 }
 
-macro_rules! GENMASK__26 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__60!(u64, $h, $l)
-};
+macro_rules! GENMASK__37 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__57!(u64, $h, $l)
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
+}
+
+const SPEED_1000: i32 = 1000i32;
+
+macro_rules! SPEED_UNKNOWN {
+    () => {
+        1i32.wrapping_neg()
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -6759,21 +6768,25 @@ _AC!()
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// The following macros are non-atomic versions of their non-underscored
 /// counterparts.
 macro_rules! __set_bit__2 {
-($nr:expr, $addr:expr) => {
-if (unsafe { __slate_intrinsic_a39e427d3b6c2df4($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___set_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___set_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__5!($nr, $addr);
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -6799,29 +6812,57 @@ ___set_bit(($nr) as u64, ($addr) as *mut u64);
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__5 {
+    ($nr:expr, $addr:expr) => {
+        if (unsafe {
+            __slate_intrinsic_a39e427d3b6c2df4($nr)
+                && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+        }) && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___set_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___set_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 /// kcsan_check_write - check regular write access for races
@@ -6829,9 +6870,45 @@ macro_rules! is_signed_type {
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32 << 0i32);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -6842,9 +6919,10 @@ kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -6855,30 +6933,36 @@ macro_rules! small_const_nbits {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits__2 {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut link_mode_params: [link_mode_info; 0];
+    static link_mode_params: [link_mode_info; 0];
     fn _printk(arg0: *const u8, ...) -> i32;
     fn _find_next_bit(arg0: *const u64, arg1: u64, arg2: u64) -> u64;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn __bitmap_or(arg0: *mut u64, arg1: *const u64, arg2: *const u64, arg3: u32);
-    fn __bitmap_andnot(arg0: *mut u64, arg1: *const u64, arg2: *const u64, arg3: u32) -> bool;
+    fn __bitmap_andnot(
+        arg0: *mut u64,
+        arg1: *const u64,
+        arg2: *const u64,
+        arg3: u32,
+    ) -> bool;
     fn __bitmap_intersects(arg0: *const u64, arg1: *const u64, arg2: u32) -> bool;
 }
 
@@ -6895,16 +6979,13 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_67 {
-}
-
+struct __SlateRecord_find_h_67 {}
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -7025,42 +7106,171 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_phy_caps_c_380 {
-}
+struct __SlateRecord_phy_caps_c_380 {}
 
+const __ETHTOOL_LINK_MODE_MASK_NBITS: u32 = 125;
+
+const ETHTOOL_LINK_MEDIUM_NONE: u32 = 10;
+
+const PHY_INTERFACE_MODE_NA: u32 = 0;
+
+const PHY_INTERFACE_MODE_INTERNAL: u32 = 1;
+
+const PHY_INTERFACE_MODE_MII: u32 = 2;
+
+const PHY_INTERFACE_MODE_GMII: u32 = 3;
+
+const PHY_INTERFACE_MODE_SGMII: u32 = 4;
+
+const PHY_INTERFACE_MODE_TBI: u32 = 5;
+
+const PHY_INTERFACE_MODE_REVMII: u32 = 6;
+
+const PHY_INTERFACE_MODE_RMII: u32 = 7;
+
+const PHY_INTERFACE_MODE_REVRMII: u32 = 8;
+
+const PHY_INTERFACE_MODE_RGMII: u32 = 9;
+
+const PHY_INTERFACE_MODE_RGMII_ID: u32 = 10;
+
+const PHY_INTERFACE_MODE_RGMII_RXID: u32 = 11;
+
+const PHY_INTERFACE_MODE_RGMII_TXID: u32 = 12;
+
+const PHY_INTERFACE_MODE_RTBI: u32 = 13;
+
+const PHY_INTERFACE_MODE_SMII: u32 = 14;
+
+const PHY_INTERFACE_MODE_XGMII: u32 = 15;
+
+const PHY_INTERFACE_MODE_XLGMII: u32 = 16;
+
+const PHY_INTERFACE_MODE_MOCA: u32 = 17;
+
+const PHY_INTERFACE_MODE_PSGMII: u32 = 18;
+
+const PHY_INTERFACE_MODE_QSGMII: u32 = 19;
+
+const PHY_INTERFACE_MODE_TRGMII: u32 = 20;
+
+const PHY_INTERFACE_MODE_100BASEX: u32 = 21;
+
+const PHY_INTERFACE_MODE_1000BASEX: u32 = 22;
+
+const PHY_INTERFACE_MODE_2500BASEX: u32 = 23;
+
+const PHY_INTERFACE_MODE_5GBASER: u32 = 24;
+
+const PHY_INTERFACE_MODE_RXAUI: u32 = 25;
+
+const PHY_INTERFACE_MODE_XAUI: u32 = 26;
+
+const PHY_INTERFACE_MODE_10GBASER: u32 = 27;
+
+const PHY_INTERFACE_MODE_25GBASER: u32 = 28;
+
+const PHY_INTERFACE_MODE_USXGMII: u32 = 29;
+
+const PHY_INTERFACE_MODE_10GKR: u32 = 30;
+
+const PHY_INTERFACE_MODE_QUSGMII: u32 = 31;
+
+const PHY_INTERFACE_MODE_1000BASEKX: u32 = 32;
+
+const PHY_INTERFACE_MODE_10G_QXGMII: u32 = 33;
+
+const PHY_INTERFACE_MODE_50GBASER: u32 = 34;
+
+const PHY_INTERFACE_MODE_LAUI: u32 = 35;
+
+const PHY_INTERFACE_MODE_100GBASEP: u32 = 36;
+
+const PHY_INTERFACE_MODE_MIILITE: u32 = 37;
+
+const PHY_INTERFACE_MODE_MAX: u32 = 38;
+
+const LINK_CAPA_10HD: u32 = 0;
+
+const LINK_CAPA_10FD: u32 = 1;
+
+const LINK_CAPA_100HD: u32 = 2;
+
+const LINK_CAPA_100FD: u32 = 3;
+
+const LINK_CAPA_1000HD: u32 = 4;
+
+const LINK_CAPA_1000FD: u32 = 5;
+
+const LINK_CAPA_2500FD: u32 = 6;
+
+const LINK_CAPA_5000FD: u32 = 7;
+
+const LINK_CAPA_10000FD: u32 = 8;
+
+const LINK_CAPA_20000FD: u32 = 9;
+
+const LINK_CAPA_25000FD: u32 = 10;
+
+const LINK_CAPA_40000FD: u32 = 11;
+
+const LINK_CAPA_50000FD: u32 = 12;
+
+const LINK_CAPA_56000FD: u32 = 13;
+
+const LINK_CAPA_80000FD: u32 = 14;
+
+const LINK_CAPA_100000FD: u32 = 15;
+
+const LINK_CAPA_200000FD: u32 = 16;
+
+const LINK_CAPA_400000FD: u32 = 17;
+
+const LINK_CAPA_800000FD: u32 = 18;
+
+const LINK_CAPA_1600000FD: u32 = 19;
+
+const __LINK_CAPA_MAX: u32 = 20;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[inline(always)]
 fn generic___set_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-unsafe {
-*p = *p | mask;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p |= mask;
+    }
 }
 
 // const_*() definitions provide good compile-time optimizations when
 // the passed arguments can be resolved at compile time.
 #[inline(always)]
-fn arch___set_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___set_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btsq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
@@ -7069,8 +7279,8 @@ word
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn instrument_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_write!(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -7081,55 +7291,67 @@ kcsan_check_write!(v, size);
 // the userspace.
 #[inline(always)]
 fn ___set_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___set_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn find_next_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits__2!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_next_bit(addr, size, offset) }
+    if small_const_nbits__2!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_next_bit(addr, size, offset) }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_phy_caps_lookup: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_phy_caps_linkmodes: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_phy_caps_from_interface: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_phy_caps_medium_get_supported: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_phy_caps_mediums_from_linkmodes: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous", sym phy_caps_lookup, sym phy_caps_linkmodes, sym phy_caps_from_interface, sym phy_caps_medium_get_supported, sym phy_caps_mediums_from_linkmodes, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_phy_caps_lookup: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_phy_caps_linkmodes: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_phy_caps_from_interface: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_phy_caps_medium_get_supported: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_phy_caps_mediums_from_linkmodes: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous",
+    sym phy_caps_lookup,
+    sym phy_caps_linkmodes,
+    sym phy_caps_from_interface,
+    sym phy_caps_medium_get_supported,
+    sym phy_caps_mediums_from_linkmodes,
+    options(att_syntax),
+);
 
 #[inline(always)]
 fn bitmap_or(dst: *mut u64, src1: *const u64, src2: *const u64, nbits: u32) {
-if small_const_nbits!(nbits) {
-unsafe {
-*dst = *src1 | *src2;
-}
-} else {
-unsafe { __bitmap_or(dst, src1, src2, nbits) };
-}
+    if small_const_nbits!(nbits) {
+        unsafe {
+            *dst = *src1 | *src2;
+        }
+    } else {
+        unsafe { __bitmap_or(dst, src1, src2, nbits) };
+    }
 }
 
 #[inline(always)]
 fn bitmap_andnot(dst: *mut u64, src1: *const u64, src2: *const u64, nbits: u32) -> bool {
-if small_const_nbits!(nbits) {
-let __v0: u64 = (unsafe { *src1 }) & !unsafe { *src2 } & BITMAP_LAST_WORD_MASK!(nbits);
-unsafe {
-*dst = __v0;
-}
-return __v0 != 0;
-}
-unsafe { __bitmap_andnot(dst, src1, src2, nbits) }
+    if small_const_nbits!(nbits) {
+        let __v0: u64 = (unsafe { *src1 }) & !unsafe { *src2 }
+            & BITMAP_LAST_WORD_MASK!(nbits);
+        unsafe {
+            *dst = __v0;
+        }
+        return __v0 != 0;
+    }
+    unsafe { __bitmap_andnot(dst, src1, src2, nbits) }
 }
 
 #[inline(always)]
 fn bitmap_intersects(src1: *const u64, src2: *const u64, nbits: u32) -> bool {
-if small_const_nbits!(nbits) {
-return (unsafe { *src1 }) & unsafe { *src2 } & BITMAP_LAST_WORD_MASK!(nbits) != 0;
-} else {
-return unsafe { __bitmap_intersects(src1, src2, nbits) };
-}
+    if small_const_nbits!(nbits) {
+        return (unsafe { *src1 & *src2 }) & BITMAP_LAST_WORD_MASK!(nbits) != 0;
+    } else {
+        return unsafe { __bitmap_intersects(src1, src2, nbits) };
+    }
 }
 
 #[repr(C)]
@@ -7143,20 +7365,19 @@ struct link_mode_info {
     mediums: u16,
 }
 
-
 // declare a link mode bitmap
 // IEEE 802.3ck/df defines 16 bins for FEC histogram plus one more for
 // the end-of-list marker, total 17 items
 fn linkmode_or(dst: *mut u64, a: *const u64, b: *const u64) {
-bitmap_or(dst, a, b, 125u32);
+    bitmap_or(dst, a, b, __ETHTOOL_LINK_MODE_MASK_NBITS);
 }
 
 fn linkmode_andnot(dst: *mut u64, src1: *const u64, src2: *const u64) -> bool {
-bitmap_andnot(dst, src1, src2, 125u32)
+    bitmap_andnot(dst, src1, src2, __ETHTOOL_LINK_MODE_MASK_NBITS)
 }
 
 fn linkmode_intersects(src1: *const u64, src2: *const u64) -> i32 {
-bitmap_intersects(src1, src2, 125u32) as i32
+    bitmap_intersects(src1, src2, __ETHTOOL_LINK_MODE_MASK_NBITS) as i32
 }
 
 #[repr(C)]
@@ -7166,7 +7387,6 @@ struct link_capabilities {
     duplex: u32,
     linkmodes: [u64; 2],
 }
-
 
 /// LINK_CAPA_10HD
 /// LINK_CAPA_10FD
@@ -7189,148 +7409,179 @@ struct link_capabilities {
 /// LINK_CAPA_800000FD
 /// LINK_CAPA_1600000FD
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut link_caps: __SlateAlign16<[link_capabilities; 20]> = __SlateAlign16([link_capabilities { speed: 10i32, duplex: 0u32, linkmodes: {
-let mut __t0: [u64; 2] = unsafe { core::mem::zeroed() };
-__t0[0] = 0u64;
-__t0
-} }, link_capabilities { speed: 10i32, duplex: 1u32, linkmodes: {
-let mut __t1: [u64; 2] = unsafe { core::mem::zeroed() };
-__t1[0] = 0u64;
-__t1
-} }, link_capabilities { speed: 100i32, duplex: 0u32, linkmodes: {
-let mut __t2: [u64; 2] = unsafe { core::mem::zeroed() };
-__t2[0] = 0u64;
-__t2
-} }, link_capabilities { speed: 100i32, duplex: 1u32, linkmodes: {
-let mut __t3: [u64; 2] = unsafe { core::mem::zeroed() };
-__t3[0] = 0u64;
-__t3
-} }, link_capabilities { speed: 1000i32, duplex: 0u32, linkmodes: {
-let mut __t4: [u64; 2] = unsafe { core::mem::zeroed() };
-__t4[0] = 0u64;
-__t4
-} }, link_capabilities { speed: 1000i32, duplex: 1u32, linkmodes: {
-let mut __t5: [u64; 2] = unsafe { core::mem::zeroed() };
-__t5[0] = 0u64;
-__t5
-} }, link_capabilities { speed: 2500i32, duplex: 1u32, linkmodes: {
-let mut __t6: [u64; 2] = unsafe { core::mem::zeroed() };
-__t6[0] = 0u64;
-__t6
-} }, link_capabilities { speed: 5000i32, duplex: 1u32, linkmodes: {
-let mut __t7: [u64; 2] = unsafe { core::mem::zeroed() };
-__t7[0] = 0u64;
-__t7
-} }, link_capabilities { speed: 10000i32, duplex: 1u32, linkmodes: {
-let mut __t8: [u64; 2] = unsafe { core::mem::zeroed() };
-__t8[0] = 0u64;
-__t8
-} }, link_capabilities { speed: 20000i32, duplex: 1u32, linkmodes: {
-let mut __t9: [u64; 2] = unsafe { core::mem::zeroed() };
-__t9[0] = 0u64;
-__t9
-} }, link_capabilities { speed: 25000i32, duplex: 1u32, linkmodes: {
-let mut __t10: [u64; 2] = unsafe { core::mem::zeroed() };
-__t10[0] = 0u64;
-__t10
-} }, link_capabilities { speed: 40000i32, duplex: 1u32, linkmodes: {
-let mut __t11: [u64; 2] = unsafe { core::mem::zeroed() };
-__t11[0] = 0u64;
-__t11
-} }, link_capabilities { speed: 50000i32, duplex: 1u32, linkmodes: {
-let mut __t12: [u64; 2] = unsafe { core::mem::zeroed() };
-__t12[0] = 0u64;
-__t12
-} }, link_capabilities { speed: 56000i32, duplex: 1u32, linkmodes: {
-let mut __t13: [u64; 2] = unsafe { core::mem::zeroed() };
-__t13[0] = 0u64;
-__t13
-} }, link_capabilities { speed: 80000i32, duplex: 1u32, linkmodes: {
-let mut __t14: [u64; 2] = unsafe { core::mem::zeroed() };
-__t14[0] = 0u64;
-__t14
-} }, link_capabilities { speed: 100000i32, duplex: 1u32, linkmodes: {
-let mut __t15: [u64; 2] = unsafe { core::mem::zeroed() };
-__t15[0] = 0u64;
-__t15
-} }, link_capabilities { speed: 200000i32, duplex: 1u32, linkmodes: {
-let mut __t16: [u64; 2] = unsafe { core::mem::zeroed() };
-__t16[0] = 0u64;
-__t16
-} }, link_capabilities { speed: 400000i32, duplex: 1u32, linkmodes: {
-let mut __t17: [u64; 2] = unsafe { core::mem::zeroed() };
-__t17[0] = 0u64;
-__t17
-} }, link_capabilities { speed: 800000i32, duplex: 1u32, linkmodes: {
-let mut __t18: [u64; 2] = unsafe { core::mem::zeroed() };
-__t18[0] = 0u64;
-__t18
-} }, link_capabilities { speed: 1600000i32, duplex: 1u32, linkmodes: {
-let mut __t19: [u64; 2] = unsafe { core::mem::zeroed() };
-__t19[0] = 0u64;
-__t19
-} }]);
+static mut link_caps: __SlateAlign16<[link_capabilities; 20]> = __SlateAlign16(
+    [
+        link_capabilities {
+            speed: 10i32,
+            duplex: 0x00u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 10i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 100i32,
+            duplex: 0x00u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 100i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 1000i32,
+            duplex: 0x00u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 1000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 2500i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 5000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 10000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 20000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 25000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 40000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 50000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 56000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 80000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 100000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 200000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 400000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 800000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+        link_capabilities {
+            speed: 1600000i32,
+            duplex: 0x01u32,
+            linkmodes: [0u64; 2],
+        },
+    ],
+);
 
 fn speed_duplex_to_capa(speed: i32, duplex: u32) -> i32 {
-if duplex == 255 || speed > 1000 && duplex != 1 {
-return 22i32.wrapping_neg();
-}
-match speed {
-10 => {
-return if duplex == 1 { 1 } else { 0 };
-}
-100 => {
-return if duplex == 1 { 3 } else { 2 };
-}
-1000 => {
-return if duplex == 1 { 5 } else { 4 };
-}
-2500 => {
-return 6;
-}
-5000 => {
-return 7;
-}
-10000 => {
-return 8;
-}
-20000 => {
-return 9;
-}
-25000 => {
-return 10;
-}
-40000 => {
-return 11;
-}
-50000 => {
-return 12;
-}
-56000 => {
-return 13;
-}
-80000 => {
-return 14;
-}
-100000 => {
-return 15;
-}
-200000 => {
-return 16;
-}
-400000 => {
-return 17;
-}
-800000 => {
-return 18;
-}
-1600000 => {
-return 19;
-}
-_ => {
-}
-}
-22i32.wrapping_neg()
+    if duplex == (DUPLEX_UNKNOWN as u32)
+        || speed > SPEED_1000 && duplex != (DUPLEX_FULL as u32) {
+        return EINVAL.wrapping_neg();
+    }
+    match speed {
+        10 => {
+            return (duplex == (DUPLEX_FULL as u32)) as i32;
+        }
+        100 => {
+            return if duplex == (DUPLEX_FULL as u32) {
+                LINK_CAPA_100FD as i32
+            } else {
+                LINK_CAPA_100HD as i32
+            };
+        }
+        1000 => {
+            return if duplex == (DUPLEX_FULL as u32) {
+                LINK_CAPA_1000FD as i32
+            } else {
+                LINK_CAPA_1000HD as i32
+            };
+        }
+        2500 => {
+            return LINK_CAPA_2500FD as i32;
+        }
+        5000 => {
+            return LINK_CAPA_5000FD as i32;
+        }
+        10000 => {
+            return LINK_CAPA_10000FD as i32;
+        }
+        20000 => {
+            return LINK_CAPA_20000FD as i32;
+        }
+        25000 => {
+            return LINK_CAPA_25000FD as i32;
+        }
+        40000 => {
+            return LINK_CAPA_40000FD as i32;
+        }
+        50000 => {
+            return LINK_CAPA_50000FD as i32;
+        }
+        56000 => {
+            return LINK_CAPA_56000FD as i32;
+        }
+        80000 => {
+            return LINK_CAPA_80000FD as i32;
+        }
+        100000 => {
+            return LINK_CAPA_100000FD as i32;
+        }
+        200000 => {
+            return LINK_CAPA_200000FD as i32;
+        }
+        400000 => {
+            return LINK_CAPA_400000FD as i32;
+        }
+        800000 => {
+            return LINK_CAPA_800000FD as i32;
+        }
+        1600000 => {
+            return LINK_CAPA_1600000FD as i32;
+        }
+        _ => {}
+    }
+    EINVAL.wrapping_neg()
 }
 
 /// phy_caps_init() - Initializes the link_caps array from the link_mode_params.
@@ -7340,32 +7591,45 @@ _ => {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn phy_caps_init() -> i32 {
-let mut capa: i32 = 0;
-// Fill the caps array from net/ethtool/common.c
-for i in 0i32..125i32 {
-let linkmode: *const link_mode_info = unsafe { core::ptr::addr_of!(link_mode_params) as *const link_mode_info }.wrapping_offset(i as isize);
-// Sanity check the linkmodes array for number of pairs
-if ((unsafe { (*linkmode).pairs }) as i32) < ((unsafe { (*linkmode).min_pairs }) as i32) {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Pairs count must not be under min_pairs for linkmode %d\n".as_ptr() as *const u8, i) };
-return 22i32.wrapping_neg();
-}
-capa = speed_duplex_to_capa(unsafe { (*linkmode).speed }, (unsafe { (*linkmode).duplex }) as u32);
-if capa < 0 {
-if (unsafe { (*linkmode).speed }) != 1i32.wrapping_neg() {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x013Unknown speed %d, please update LINK_CAPS\n".as_ptr() as *const u8, (*linkmode).speed) };
-return 22i32.wrapping_neg();
-}
-} else {
-__set_bit__2!(i, unsafe { core::ptr::addr_of_mut!(link_caps.0[capa as usize].linkmodes) as *mut u64 });
-}
-}
-0
+    let mut linkmode: *const link_mode_info = core::ptr::null();
+    let mut capa: i32 = 0;
+    // Fill the caps array from net/ethtool/common.c
+    for i in 0..__ETHTOOL_LINK_MODE_MASK_NBITS as i32 {
+        linkmode = (core::ptr::addr_of!(link_mode_params) as *const link_mode_info)
+            .wrapping_offset(i as isize);
+        // Sanity check the linkmodes array for number of pairs
+        if unsafe { ((*linkmode).pairs as i32) < ((*linkmode).min_pairs as i32) } {
+            printk__3!(
+                c"\x013Pairs count must not be under min_pairs for linkmode %d\n"
+                    .as_ptr() as *mut u8,
+                i
+            );
+            return EINVAL.wrapping_neg();
+        }
+        capa = unsafe {
+            speed_duplex_to_capa((*linkmode).speed, (*linkmode).duplex as u32)
+        };
+        if capa < 0 {
+            if (unsafe { (*linkmode).speed }) != SPEED_UNKNOWN!() {
+                unsafe {
+                    printk__3!(
+                        c"\x013Unknown speed %d, please update LINK_CAPS\n".as_ptr()
+                            as *mut u8,
+                        (*linkmode).speed
+                    );
+                }
+                return EINVAL.wrapping_neg();
+            }
+            continue;
+        }
+        unsafe {
+            __set_bit__2!(
+                i,
+                core::ptr::addr_of_mut!(link_caps.0[capa as usize].linkmodes) as *mut u64
+            );
+        }
+    }
+    0
 }
 
 /// phy_caps_speeds() - Fill an array of supported SPEED_* values for given modes
@@ -7380,24 +7644,35 @@ __set_bit__2!(i, unsafe { core::ptr::addr_of_mut!(link_caps.0[capa as usize].lin
 /// 	    big enough to store all speeds, fill it as much as possible.
 #[unsafe(no_mangle)]
 extern "C" fn phy_caps_speeds(speeds: *mut u32, size: u64, linkmodes: *mut u64) -> u64 {
-let mut lcap: *mut link_capabilities = unsafe { core::mem::zeroed() };
-let mut count: u64 = 0;
-lcap = unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities };
-while lcap < unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities }.wrapping_offset(20 as isize) {
-if linkmode_intersects((unsafe { (*lcap).linkmodes.as_mut_ptr() as *mut u64 }) as *const u64, linkmodes as *const u64) != 0 && (count == 0 || (unsafe { *speeds.wrapping_offset(count.wrapping_sub(1) as isize) }) != ((unsafe { (*lcap).speed }) as u32)) {
-let __v0: u64 = count;
-count = __v0.wrapping_add(1);
-unsafe {
-*speeds.wrapping_offset(__v0 as isize) = (*lcap).speed as u32;
-}
-if count >= size {
-break;
-}
-}
-let __v3: *mut link_capabilities = lcap;
-lcap = __v3.wrapping_offset(1 as isize);
-}
-count
+    let mut lcap: *mut link_capabilities = core::ptr::null_mut();
+    let mut count: u64 = 0;
+    lcap = unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities };
+    while lcap
+        < unsafe {
+            (core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities)
+                .wrapping_offset((__LINK_CAPA_MAX as i32) as isize)
+        } {
+        if linkmode_intersects(
+            unsafe { (*lcap).linkmodes.as_mut_ptr() as *const u64 },
+            linkmodes as *const u64,
+        ) != 0
+            && (count == 0
+                || unsafe {
+                    *speeds.wrapping_offset(count.wrapping_sub(1) as isize)
+                        != ((*lcap).speed as u32)
+                }) {
+            let __v0: u64 = count;
+            count = __v0.wrapping_add(1);
+            unsafe {
+                *speeds.wrapping_offset(__v0 as isize) = (*lcap).speed as u32;
+            }
+            if count >= size {
+                break;
+            }
+        }
+        lcap = lcap.wrapping_offset(1 as isize);
+    }
+    count
 }
 
 /// phy_caps_lookup_by_linkmode() - Lookup the fastest matching link_capabilities
@@ -7407,17 +7682,25 @@ count
 /// 	    linkmodes. In case several DUPLEX_ options exist at that speed,
 /// 	    DUPLEX_FULL is matched first. NULL is returned if no match.
 #[unsafe(no_mangle)]
-extern "C" fn phy_caps_lookup_by_linkmode(linkmodes: *const u64) -> *const link_capabilities {
-let mut lcap: *mut link_capabilities = unsafe { core::mem::zeroed() };
-lcap = unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities }.wrapping_offset(19i32 as isize);
-while lcap >= unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities } {
-if linkmode_intersects((unsafe { (*lcap).linkmodes.as_mut_ptr() as *mut u64 }) as *const u64, linkmodes) != 0 {
-return lcap as *const link_capabilities;
-}
-let __v1: *mut link_capabilities = lcap;
-lcap = __v1.wrapping_offset(-(1 as isize));
-}
-core::ptr::null::<link_capabilities>()
+extern "C" fn phy_caps_lookup_by_linkmode(
+    linkmodes: *const u64,
+) -> *const link_capabilities {
+    let mut lcap: *mut link_capabilities = core::ptr::null_mut();
+    lcap = unsafe {
+        (core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities)
+            .wrapping_offset((__LINK_CAPA_MAX as i32).wrapping_sub(1) as isize)
+    };
+    while lcap
+        >= unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities } {
+        if linkmode_intersects(
+            unsafe { (*lcap).linkmodes.as_mut_ptr() as *const u64 },
+            linkmodes,
+        ) != 0 {
+            return lcap as *const link_capabilities;
+        }
+        lcap = lcap.wrapping_offset(-(1 as isize));
+    }
+    core::ptr::null::<link_capabilities>()
 }
 
 /// phy_caps_lookup_by_linkmode_rev() - Lookup the slowest matching link_capabilities
@@ -7428,19 +7711,28 @@ core::ptr::null::<link_capabilities>()
 /// 	    linkmodes. When set, fdx_only will ignore half-duplex matches.
 /// 	    NULL is returned if no match.
 #[unsafe(no_mangle)]
-extern "C" fn phy_caps_lookup_by_linkmode_rev(linkmodes: *const u64, fdx_only: bool) -> *const link_capabilities {
-let mut lcap: *mut link_capabilities = unsafe { core::mem::zeroed() };
-lcap = unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities };
-while lcap < unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities }.wrapping_offset(20 as isize) {
-if !(fdx_only && (unsafe { (*lcap).duplex }) != 1) {
-if linkmode_intersects((unsafe { (*lcap).linkmodes.as_mut_ptr() as *mut u64 }) as *const u64, linkmodes) != 0 {
-return lcap as *const link_capabilities;
-}
-}
-let __v1: *mut link_capabilities = lcap;
-lcap = __v1.wrapping_offset(1 as isize);
-}
-core::ptr::null::<link_capabilities>()
+extern "C" fn phy_caps_lookup_by_linkmode_rev(
+    linkmodes: *const u64,
+    fdx_only: bool,
+) -> *const link_capabilities {
+    let mut lcap: *mut link_capabilities = core::ptr::null_mut();
+    lcap = unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities };
+    while lcap
+        < unsafe {
+            (core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities)
+                .wrapping_offset((__LINK_CAPA_MAX as i32) as isize)
+        } {
+        if !(fdx_only && (unsafe { (*lcap).duplex }) != (DUPLEX_FULL as u32)) {
+            if linkmode_intersects(
+                unsafe { (*lcap).linkmodes.as_mut_ptr() as *const u64 },
+                linkmodes,
+            ) != 0 {
+                return lcap as *const link_capabilities;
+            }
+        }
+        lcap = lcap.wrapping_offset(1 as isize);
+    }
+    core::ptr::null::<link_capabilities>()
 }
 
 /// phy_caps_lookup() - Lookup capabilities by speed/duplex that matches a mask
@@ -7467,57 +7759,79 @@ core::ptr::null::<link_capabilities>()
 /// 	    otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.phy_caps.phy_caps_lookup")]
-extern "C" fn phy_caps_lookup(speed: i32, duplex: u32, supported: *const u64, exact: bool) -> *const link_capabilities {
-let mut lcap: *const link_capabilities = unsafe { core::mem::zeroed() };
-let mut r#match: *const link_capabilities = core::ptr::null::<link_capabilities>();
-let mut last: *const link_capabilities = core::ptr::null::<link_capabilities>();
-lcap = unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities }.wrapping_offset(19i32 as isize) as *const link_capabilities;
-while lcap >= ((unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities }) as *const link_capabilities) {
-if linkmode_intersects(unsafe { (*lcap).linkmodes.as_ptr() as *const u64 }, supported) != 0 {
-last = lcap;
-// exact match on speed and duplex
-if (unsafe { (*lcap).speed }) == speed && (unsafe { (*lcap).duplex }) == duplex {
-return lcap;
-} else {
-if !exact {
-if r#match.is_null() && (unsafe { (*lcap).speed }) <= speed {
-r#match = lcap;
-}
-if (unsafe { (*lcap).speed }) < speed {
-break;
-}
-}
-}
-}
-let __v1: *const link_capabilities = lcap;
-lcap = __v1.wrapping_offset(-(1 as isize));
-}
-if r#match.is_null() && !exact {
-r#match = last;
-}
-r#match
+extern "C" fn phy_caps_lookup(
+    speed: i32,
+    duplex: u32,
+    supported: *const u64,
+    exact: bool,
+) -> *const link_capabilities {
+    let mut lcap: *const link_capabilities = core::ptr::null();
+    let mut r#match: *const link_capabilities = core::ptr::null::<link_capabilities>();
+    let mut last: *const link_capabilities = core::ptr::null::<link_capabilities>();
+    lcap = unsafe {
+        (core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities)
+            .wrapping_offset((__LINK_CAPA_MAX as i32).wrapping_sub(1) as isize)
+            as *const link_capabilities
+    };
+    while lcap
+        >= unsafe { core::ptr::addr_of_mut!(link_caps.0) as *const link_capabilities } {
+        if linkmode_intersects(unsafe { (*lcap).linkmodes.as_ptr() }, supported) != 0 {
+            last = lcap;
+            // exact match on speed and duplex
+            if (unsafe { (*lcap).speed }) == speed
+                && (unsafe { (*lcap).duplex }) == duplex {
+                return lcap;
+            } else {
+                if !exact {
+                    if ::slate_support::opaque_is_null(r#match)
+                        && (unsafe { (*lcap).speed }) <= speed {
+                        r#match = lcap;
+                    }
+                    if (unsafe { (*lcap).speed }) < speed {
+                        break;
+                    }
+                }
+            }
+        }
+        lcap = lcap.wrapping_offset(-(1 as isize));
+    }
+    if ::slate_support::opaque_is_null(r#match) && !exact {
+        r#match = last;
+    }
+    r#match
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_phy_caps_lookup_695: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32, u32, *const u64, bool) -> *const link_capabilities>, *mut ()>(Some(phy_caps_lookup)) };
+static mut __UNIQUE_ID_addressable_phy_caps_lookup_695: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32, u32, *const u64, bool) -> *const link_capabilities>, *mut ()>(
+        Some(phy_caps_lookup),
+    )
+};
 
 /// phy_caps_linkmode_max_speed() - Clamp a linkmodes set to a max speed
 /// @max_speed: Speed limit for the linkmode set
 /// @linkmodes: Linkmodes to limit
 #[unsafe(no_mangle)]
 extern "C" fn phy_caps_linkmode_max_speed(max_speed: u32, linkmodes: *mut u64) {
-let mut lcap: *mut link_capabilities = unsafe { core::mem::zeroed() };
-lcap = unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities }.wrapping_offset(19i32 as isize);
-while lcap >= unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities } {
-if ((unsafe { (*lcap).speed }) as u32) > max_speed {
-linkmode_andnot(linkmodes, linkmodes as *const u64, (unsafe { (*lcap).linkmodes.as_mut_ptr() as *mut u64 }) as *const u64);
-} else {
-break;
-}
-let __v1: *mut link_capabilities = lcap;
-lcap = __v1.wrapping_offset(-(1 as isize));
-}
+    let mut lcap: *mut link_capabilities = core::ptr::null_mut();
+    lcap = unsafe {
+        (core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities)
+            .wrapping_offset((__LINK_CAPA_MAX as i32).wrapping_sub(1) as isize)
+    };
+    while lcap
+        >= unsafe { core::ptr::addr_of_mut!(link_caps.0) as *mut link_capabilities } {
+        if (unsafe { (*lcap).speed as u32 }) > max_speed {
+            linkmode_andnot(
+                linkmodes,
+                linkmodes as *const u64,
+                unsafe { (*lcap).linkmodes.as_mut_ptr() as *const u64 },
+            );
+        } else {
+            break;
+        }
+        lcap = lcap.wrapping_offset(-(1 as isize));
+    }
 }
 
 /// phy_caps_valid() - Validate a linkmodes set agains given speed and duplex
@@ -7529,11 +7843,16 @@ lcap = __v1.wrapping_offset(-(1 as isize));
 ///          the given speed and duplex, false otherwise.
 #[unsafe(no_mangle)]
 extern "C" fn phy_caps_valid(speed: i32, duplex: i32, linkmodes: *const u64) -> bool {
-let capa: i32 = speed_duplex_to_capa(speed, duplex as u32);
-if capa < 0 {
-return false;
-}
-linkmode_intersects((unsafe { core::ptr::addr_of_mut!(link_caps.0[capa as usize].linkmodes) as *mut u64 }) as *const u64, linkmodes) != 0
+    let capa: i32 = speed_duplex_to_capa(speed, duplex as u32);
+    if capa < 0 {
+        return false;
+    }
+    linkmode_intersects(
+        unsafe {
+            core::ptr::addr_of_mut!(link_caps.0[capa as usize].linkmodes) as *const u64
+        },
+        linkmodes,
+    ) != 0
 }
 
 /// phy_caps_linkmodes() - Convert a bitfield of capabilities into linkmodes
@@ -7542,20 +7861,36 @@ linkmode_intersects((unsafe { core::ptr::addr_of_mut!(link_caps.0[capa as usize]
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.phy_caps.phy_caps_linkmodes")]
 extern "C" fn phy_caps_linkmodes(mut caps: u64, linkmodes: *mut u64) {
-let mut capa: u64 = 0;
-loop {
-capa = find_next_bit(core::ptr::addr_of_mut!(caps) as *const u64, 20u64, capa);
-if capa >= 20 {
-break;
-}
-linkmode_or(linkmodes, linkmodes as *const u64, (unsafe { core::ptr::addr_of_mut!(link_caps.0[capa as usize].linkmodes) as *mut u64 }) as *const u64);
-capa = capa.wrapping_add(1);
-}
+    let mut capa: u64 = 0;
+    capa = 0;
+    loop {
+        capa = find_next_bit(
+            core::ptr::addr_of_mut!(caps) as *const u64,
+            __LINK_CAPA_MAX as u64,
+            capa,
+        );
+        if capa >= (__LINK_CAPA_MAX as u64) {
+            break;
+        }
+        linkmode_or(
+            linkmodes,
+            linkmodes as *const u64,
+            unsafe {
+                core::ptr::addr_of_mut!(link_caps.0[capa as usize].linkmodes)
+                    as *const u64
+            },
+        );
+        capa = capa.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_phy_caps_linkmodes_696: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, *mut u64)>, *mut ()>(Some(phy_caps_linkmodes)) };
+static mut __UNIQUE_ID_addressable_phy_caps_linkmodes_696: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, *mut u64)>, *mut ()>(
+        Some(phy_caps_linkmodes),
+    )
+};
 
 /// phy_caps_from_interface() - Get the link capa from a given PHY interface
 /// @interface: The PHY interface we want to get the possible Speed/Duplex from
@@ -7565,116 +7900,91 @@ static mut __UNIQUE_ID_addressable_phy_caps_linkmodes_696: *mut () = unsafe { co
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.phy_caps.phy_caps_from_interface")]
 extern "C" fn phy_caps_from_interface(interface: u32) -> u64 {
-let mut link_caps__0: u64 = 0;
-match interface as u32 {
-29 => {
-let __v1: u64 = link_caps__0;
-link_caps__0 = __v1 | (BIT!(8i32) | BIT!(7i32));
-let _v33: u64 = link_caps__0;
-let _v34: u64 = _v33 | BIT!(6i32);
-link_caps__0 = _v34;
-let _v35: u64 = link_caps__0;
-let _v36: u64 = _v35 | (BIT!(4i32) | BIT!(5i32));
-link_caps__0 = _v36;
-let _v37: u64 = link_caps__0;
-let _v38: u64 = _v37 | (BIT!(0i32) | BIT!(1i32));
-link_caps__0 = _v38;
-let _v39: u64 = link_caps__0;
-let _v40: u64 = _v39 | (BIT!(2i32) | BIT!(3i32));
-link_caps__0 = _v40;
-}
-33 => {
-let __v3: u64 = link_caps__0;
-link_caps__0 = __v3 | BIT!(6i32);
-let _v41: u64 = link_caps__0;
-let _v42: u64 = _v41 | (BIT!(4i32) | BIT!(5i32));
-link_caps__0 = _v42;
-let _v43: u64 = link_caps__0;
-let _v44: u64 = _v43 | (BIT!(0i32) | BIT!(1i32));
-link_caps__0 = _v44;
-let _v45: u64 = link_caps__0;
-let _v46: u64 = _v45 | (BIT!(2i32) | BIT!(3i32));
-link_caps__0 = _v46;
-}
-3 | 4 | 9..=12 | 18 | 19 | 31 => {
-let __v5: u64 = link_caps__0;
-link_caps__0 = __v5 | (BIT!(4i32) | BIT!(5i32));
-let _v47: u64 = link_caps__0;
-let _v48: u64 = _v47 | (BIT!(0i32) | BIT!(1i32));
-link_caps__0 = _v48;
-let _v49: u64 = link_caps__0;
-let _v50: u64 = _v49 | (BIT!(2i32) | BIT!(3i32));
-link_caps__0 = _v50;
-}
-2 | 6..=8 | 14 => {
-let __v7: u64 = link_caps__0;
-link_caps__0 = __v7 | (BIT!(0i32) | BIT!(1i32));
-let _v51: u64 = link_caps__0;
-let _v52: u64 = _v51 | (BIT!(2i32) | BIT!(3i32));
-link_caps__0 = _v52;
-}
-21 => {
-let __v9: u64 = link_caps__0;
-link_caps__0 = __v9 | (BIT!(2i32) | BIT!(3i32));
-}
-37 => {
-let __v11: u64 = link_caps__0;
-link_caps__0 = __v11 | (BIT!(1i32) | BIT!(3i32));
-}
-5 | 13 | 17 | 22 => {
-let __v13: u64 = link_caps__0;
-link_caps__0 = __v13 | BIT!(4i32);
-let _v53: u64 = link_caps__0;
-let _v54: u64 = _v53 | BIT!(5i32);
-link_caps__0 = _v54;
-}
-20 | 32 => {
-let __v15: u64 = link_caps__0;
-link_caps__0 = __v15 | BIT!(5i32);
-}
-23 => {
-let __v17: u64 = link_caps__0;
-link_caps__0 = __v17 | BIT!(6i32);
-}
-24 => {
-let __v19: u64 = link_caps__0;
-link_caps__0 = __v19 | BIT!(7i32);
-}
-15 | 25..=27 | 30 => {
-let __v21: u64 = link_caps__0;
-link_caps__0 = __v21 | BIT!(8i32);
-}
-28 => {
-let __v23: u64 = link_caps__0;
-link_caps__0 = __v23 | BIT!(10i32);
-}
-16 => {
-let __v25: u64 = link_caps__0;
-link_caps__0 = __v25 | BIT!(11i32);
-}
-34 | 35 => {
-let __v27: u64 = link_caps__0;
-link_caps__0 = __v27 | BIT!(12i32);
-}
-36 => {
-let __v29: u64 = link_caps__0;
-link_caps__0 = __v29 | BIT!(15i32);
-}
-1 => {
-let __v31: u64 = link_caps__0;
-link_caps__0 = __v31 | GENMASK__26!(19i32, 0i32);
-}
-0 | 38 => {
-}
-_ => {
-}
-}
-link_caps__0
+    let mut link_caps__0: u64 = 0;
+    match interface {
+        PHY_INTERFACE_MODE_USXGMII => {
+            link_caps__0 |= BIT!(LINK_CAPA_10000FD as i32)
+                | BIT!(LINK_CAPA_5000FD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_2500FD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_1000HD as i32)
+                | BIT!(LINK_CAPA_1000FD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_10HD as i32) | BIT!(LINK_CAPA_10FD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_100HD as i32) | BIT!(LINK_CAPA_100FD as i32);
+        }
+        PHY_INTERFACE_MODE_10G_QXGMII => {
+            link_caps__0 |= BIT!(LINK_CAPA_2500FD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_1000HD as i32)
+                | BIT!(LINK_CAPA_1000FD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_10HD as i32) | BIT!(LINK_CAPA_10FD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_100HD as i32) | BIT!(LINK_CAPA_100FD as i32);
+        }
+        PHY_INTERFACE_MODE_RGMII_TXID | PHY_INTERFACE_MODE_RGMII_RXID
+            | PHY_INTERFACE_MODE_RGMII_ID | PHY_INTERFACE_MODE_RGMII
+            | PHY_INTERFACE_MODE_PSGMII | PHY_INTERFACE_MODE_QSGMII
+            | PHY_INTERFACE_MODE_QUSGMII | PHY_INTERFACE_MODE_SGMII
+            | PHY_INTERFACE_MODE_GMII => {
+            link_caps__0 |= BIT!(LINK_CAPA_1000HD as i32)
+                | BIT!(LINK_CAPA_1000FD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_10HD as i32) | BIT!(LINK_CAPA_10FD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_100HD as i32) | BIT!(LINK_CAPA_100FD as i32);
+        }
+        PHY_INTERFACE_MODE_REVRMII | PHY_INTERFACE_MODE_RMII | PHY_INTERFACE_MODE_SMII
+            | PHY_INTERFACE_MODE_REVMII | PHY_INTERFACE_MODE_MII => {
+            link_caps__0 |= BIT!(LINK_CAPA_10HD as i32) | BIT!(LINK_CAPA_10FD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_100HD as i32) | BIT!(LINK_CAPA_100FD as i32);
+        }
+        PHY_INTERFACE_MODE_100BASEX => {
+            link_caps__0 |= BIT!(LINK_CAPA_100HD as i32) | BIT!(LINK_CAPA_100FD as i32);
+        }
+        PHY_INTERFACE_MODE_MIILITE => {
+            link_caps__0 |= BIT!(LINK_CAPA_10FD as i32) | BIT!(LINK_CAPA_100FD as i32);
+        }
+        PHY_INTERFACE_MODE_TBI | PHY_INTERFACE_MODE_MOCA | PHY_INTERFACE_MODE_RTBI
+            | PHY_INTERFACE_MODE_1000BASEX => {
+            link_caps__0 |= BIT!(LINK_CAPA_1000HD as i32);
+            link_caps__0 |= BIT!(LINK_CAPA_1000FD as i32);
+        }
+        PHY_INTERFACE_MODE_1000BASEKX | PHY_INTERFACE_MODE_TRGMII => {
+            link_caps__0 |= BIT!(LINK_CAPA_1000FD as i32);
+        }
+        PHY_INTERFACE_MODE_2500BASEX => {
+            link_caps__0 |= BIT!(LINK_CAPA_2500FD as i32);
+        }
+        PHY_INTERFACE_MODE_5GBASER => {
+            link_caps__0 |= BIT!(LINK_CAPA_5000FD as i32);
+        }
+        PHY_INTERFACE_MODE_XGMII | PHY_INTERFACE_MODE_RXAUI | PHY_INTERFACE_MODE_XAUI
+            | PHY_INTERFACE_MODE_10GBASER | PHY_INTERFACE_MODE_10GKR => {
+            link_caps__0 |= BIT!(LINK_CAPA_10000FD as i32);
+        }
+        PHY_INTERFACE_MODE_25GBASER => {
+            link_caps__0 |= BIT!(LINK_CAPA_25000FD as i32);
+        }
+        PHY_INTERFACE_MODE_XLGMII => {
+            link_caps__0 |= BIT!(LINK_CAPA_40000FD as i32);
+        }
+        PHY_INTERFACE_MODE_50GBASER | PHY_INTERFACE_MODE_LAUI => {
+            link_caps__0 |= BIT!(LINK_CAPA_50000FD as i32);
+        }
+        PHY_INTERFACE_MODE_100GBASEP => {
+            link_caps__0 |= BIT!(LINK_CAPA_100000FD as i32);
+        }
+        PHY_INTERFACE_MODE_INTERNAL => {
+            link_caps__0 |= GENMASK__37!((__LINK_CAPA_MAX as i32).wrapping_sub(1), 0i32);
+        }
+        PHY_INTERFACE_MODE_NA | PHY_INTERFACE_MODE_MAX => {}
+        _ => {}
+    }
+    link_caps__0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_phy_caps_from_interface_697: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u64>, *mut ()>(Some(phy_caps_from_interface)) };
+static mut __UNIQUE_ID_addressable_phy_caps_from_interface_697: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u64>, *mut ()>(
+        Some(phy_caps_from_interface),
+    )
+};
 
 /// phy_caps_medium_get_supported() - Returns linkmodes supported on a given medium
 /// @supported: After this call, contains all possible linkmodes on a given medium,
@@ -7686,32 +7996,51 @@ static mut __UNIQUE_ID_addressable_phy_caps_from_interface_697: *mut () = unsafe
 /// If no match exists, the supported field is left untouched.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.phy_caps.phy_caps_medium_get_supported")]
-extern "C" fn phy_caps_medium_get_supported(supported: *mut u64, medium: u32, pairs: i32) {
-for i in 0i32..125i32 {
-// Special bits such as Autoneg, Pause, Asym_pause, etc. are
-// set and will be masked away by the port parent.
-if (((unsafe { (*(core::ptr::addr_of!(link_mode_params) as *const link_mode_info).wrapping_offset(i as isize)).mediums }) as i32) as u64) == BIT!(10i32) {
-if (unsafe { __slate_intrinsic_a39e427d3b6c2df4(i) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((supported as u64) != 0) } && (supported as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(supported as *const u64)) } {
-generic___set_bit(i as u64, supported as *mut u64);
-} else {
-___set_bit(i as u64, supported as *mut u64);
-}
-} else {
-// If this medium matches, and had a non-zero min-pairs
-if (((unsafe { (*(core::ptr::addr_of!(link_mode_params) as *const link_mode_info).wrapping_offset(i as isize)).mediums }) as i32) as u64) & BIT__3!(medium) != 0 && ((unsafe { (*(core::ptr::addr_of!(link_mode_params) as *const link_mode_info).wrapping_offset(i as isize)).min_pairs }) == 0 || ((unsafe { (*(core::ptr::addr_of!(link_mode_params) as *const link_mode_info).wrapping_offset(i as isize)).min_pairs }) as i32) <= pairs && ((unsafe { (*(core::ptr::addr_of!(link_mode_params) as *const link_mode_info).wrapping_offset(i as isize)).pairs }) as i32) >= pairs) {
-if (unsafe { __slate_intrinsic_a39e427d3b6c2df4(i) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((supported as u64) != 0) } && (supported as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(supported as *const u64)) } {
-generic___set_bit(i as u64, supported as *mut u64);
-} else {
-___set_bit(i as u64, supported as *mut u64);
-}
-}
-}
-}
+extern "C" fn phy_caps_medium_get_supported(
+    supported: *mut u64,
+    medium: u32,
+    pairs: i32,
+) {
+    for i in 0..__ETHTOOL_LINK_MODE_MASK_NBITS as i32 {
+        // Special bits such as Autoneg, Pause, Asym_pause, etc. are
+        // set and will be masked away by the port parent.
+        if (unsafe {
+            (*(core::ptr::addr_of!(link_mode_params) as *const link_mode_info)
+                .wrapping_offset(i as isize)).mediums as u64
+        }) == BIT!(ETHTOOL_LINK_MEDIUM_NONE as i32) {
+            bitop__5!(i, supported);
+            continue;
+        }
+        // If this medium matches, and had a non-zero min-pairs
+        if (unsafe {
+            (*(core::ptr::addr_of!(link_mode_params) as *const link_mode_info)
+                .wrapping_offset(i as isize)).mediums as u64
+        }) & BIT!(medium) != 0
+            && ((unsafe {
+                (*(core::ptr::addr_of!(link_mode_params) as *const link_mode_info)
+                    .wrapping_offset(i as isize)).min_pairs
+            }) == 0
+                || (unsafe {
+                    (*(core::ptr::addr_of!(link_mode_params) as *const link_mode_info)
+                        .wrapping_offset(i as isize)).min_pairs as i32
+                }) <= pairs
+                    && (unsafe {
+                        (*(core::ptr::addr_of!(link_mode_params)
+                                as *const link_mode_info)
+                            .wrapping_offset(i as isize)).pairs as i32
+                    }) >= pairs) {
+            bitop__5!(i, supported);
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_phy_caps_medium_get_supported_698: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u64, u32, i32)>, *mut ()>(Some(phy_caps_medium_get_supported)) };
+static mut __UNIQUE_ID_addressable_phy_caps_medium_get_supported_698: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u64, u32, i32)>, *mut ()>(
+        Some(phy_caps_medium_get_supported),
+    )
+};
 
 /// phy_caps_mediums_from_linkmodes() - Get all mediums from a linkmodes list
 /// @linkmodes: A bitset of linkmodes to get the mediums from
@@ -7721,20 +8050,31 @@ static mut __UNIQUE_ID_addressable_phy_caps_medium_get_supported_698: *mut () = 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.phy_caps.phy_caps_mediums_from_linkmodes")]
 extern "C" fn phy_caps_mediums_from_linkmodes(linkmodes: *mut u64) -> u32 {
-let mut mediums: u32 = 0;
-let mut i: i32 = 0;
-loop {
-i = find_next_bit(linkmodes as *const u64, 125u64, i as u64) as i32;
-if i >= 125 {
-break;
-}
-let linkmode: *const link_mode_info = unsafe { core::ptr::addr_of!(link_mode_params) as *const link_mode_info }.wrapping_offset(i as isize);
-mediums |= ((unsafe { (*linkmode).mediums }) as i32) as u32;
-i = i.wrapping_add(1);
-}
-mediums
+    let mut linkmode: *const link_mode_info = core::ptr::null();
+    let mut mediums: u32 = 0;
+    let mut i: i32 = 0;
+    i = 0;
+    loop {
+        i = find_next_bit(
+            linkmodes as *const u64,
+            __ETHTOOL_LINK_MODE_MASK_NBITS as u64,
+            i as u64,
+        ) as i32;
+        if i >= (__ETHTOOL_LINK_MODE_MASK_NBITS as i32) {
+            break;
+        }
+        linkmode = (core::ptr::addr_of!(link_mode_params) as *const link_mode_info)
+            .wrapping_offset(i as isize);
+        mediums |= unsafe { (*linkmode).mediums as u32 };
+        i = i.wrapping_add(1);
+    }
+    mediums
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_phy_caps_mediums_from_linkmodes_699: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u64) -> u32>, *mut ()>(Some(phy_caps_mediums_from_linkmodes)) };
+static mut __UNIQUE_ID_addressable_phy_caps_mediums_from_linkmodes_699: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u64) -> u32>, *mut ()>(
+        Some(phy_caps_mediums_from_linkmodes),
+    )
+};

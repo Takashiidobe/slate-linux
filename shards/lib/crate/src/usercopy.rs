@@ -925,7 +925,6 @@
 // Argument list too long
 // Try again
 // Out of memory
-// Bad address
 // Device or resource busy
 // Invalid argument
 // Operation is not supported
@@ -1808,51 +1807,72 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EFAULT: i32 = 14i32;
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
+}
+
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __chk_user_ptr {
-() => {
-};
+    () => {
+        0i32;
+    };
 }
 
 macro_rules! __uaccess_end {
-() => {
-clac();
-};
+    () => {
+        clac();
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! access_ok {
-($addr:expr, $size:expr) => {
-likely!(__access_ok(($addr) as *const (), $size))
-};
+    ($addr:expr, $size:expr) => {
+        likely!(__access_ok(($addr) as *const (), $size))
+    };
 }
 
 macro_rules! access_ok__2 {
-($addr:expr, $size:expr) => {
-likely!(__access_ok($addr, $size))
-};
+    ($addr:expr, $size:expr) => {
+        likely!(__access_ok($addr, $size))
+    };
 }
 
 macro_rules! aligned_byte_mask {
-($n:expr) => {
-(1u64 << 8u64.wrapping_mul($n)).wrapping_sub(1)
-};
+    ($n:expr) => {
+        (1u64 << 8u64.wrapping_mul($n)).wrapping_sub(1)
+    };
+}
+
+macro_rules! can_do_masked_user_access {
+    () => {
+        1i32
+    };
 }
 
 /// instrument_get_user() - add instrumentation to get_user()-like macros
@@ -1862,14 +1882,17 @@ macro_rules! aligned_byte_mask {
 /// whether the instrumentation happens before or after the data is copied from
 /// the userspace.
 macro_rules! instrument_get_user {
-($to:expr) => {
-let mut __v: u64;
-let mut __tmp: u64 = ($to) as u64;
-kmsan_unpoison_memory(core::ptr::addr_of_mut!(__tmp) as *const (), core::mem::size_of::<u64>() as u64);
-let __v2: u64 = __tmp;
-$to = __v2;
-__v = __v2;
-};
+    ($to:expr) => {
+        let mut __v: u64;
+        let mut __tmp: u64 = ($to) as u64;
+        kmsan_unpoison_memory(
+            core::ptr::addr_of_mut!(__tmp) as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let __v2: u64 = __tmp;
+        $to = __v2;
+        __v = __v2;
+    };
 }
 
 /// kcsan_check_read - check regular read access for races
@@ -1877,9 +1900,9 @@ __v = __v2;
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(($ptr) as *const (), $size, 0i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(($ptr) as *const (), $size, 0i32);
+    };
 }
 
 /// kcsan_check_write - check regular write access for races
@@ -1887,27 +1910,27 @@ kcsan_check_access(($ptr) as *const (), $size, 0i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32 << 0i32);
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
+}
+
+macro_rules! unlikely__2 {
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-macro_rules! unlikely__3 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -1923,15 +1946,14 @@ unsafe extern "llvm-intrinsic" {
 }
 
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read_write - check regular read-write access for races
 //
@@ -2020,121 +2042,147 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @var: variable to assert on
 // @mask: only check for modifications to bits set in @mask
 fn should_fail_usercopy() -> bool {
-false
+    false
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol__copy_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__copy_to_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_check_zeroed_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym _copy_from_user, sym _copy_to_user, sym check_zeroed_user, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol__copy_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__copy_to_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_check_zeroed_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym _copy_from_user,
+    sym _copy_to_user,
+    sym check_zeroed_user,
+    options(att_syntax),
+);
 
-fn kmsan_unpoison_memory(address: *const (), size: u64) {
-}
+fn kmsan_unpoison_memory(address: *const (), size: u64) {}
 
-fn kmsan_copy_to_user(to: *mut (), from: *const (), to_copy: u64, left: u64) {
-}
+fn kmsan_copy_to_user(to: *mut (), from: *const (), to_copy: u64, left: u64) {}
 
 #[inline(always)]
 fn instrument_copy_to_user(to: *mut (), from: *const (), n: u64) {
-kasan_check_read(from as *const (), n as u32);
-kcsan_check_read!(from, n);
-kmsan_copy_to_user(to, from, n, 0u64);
+    kasan_check_read(from, n as u32);
+    kcsan_check_read!(from, n);
+    kmsan_copy_to_user(to, from, n, 0u64);
 }
 
 #[inline(always)]
 fn instrument_copy_from_user_before(to: *const (), from: *const (), n: u64) {
-kasan_check_write(to as *const (), n as u32);
-kcsan_check_write!(to, n);
+    kasan_check_write(to, n as u32);
+    kcsan_check_write!(to, n);
 }
 
 #[inline(always)]
 fn instrument_copy_from_user_after(to: *const (), from: *const (), n: u64, left: u64) {
-kmsan_unpoison_memory(to, n.wrapping_sub(left));
+    kmsan_unpoison_memory(to, n.wrapping_sub(left));
 }
 
-fn might_fault() {
-}
+fn might_fault() {}
 
 #[inline(always)]
 fn clac() {
-unsafe {
-core::arch::asm!("# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 9*32+20)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tclac\n775:\n.popsection\n", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 9*32+20)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tclac\n775:\n.popsection\n",
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
 fn stac() {
-unsafe {
-core::arch::asm!("# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 9*32+20)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tstac\n775:\n.popsection\n", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 9*32+20)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tstac\n775:\n.popsection\n",
+            options(nostack, att_syntax),
+        );
+    }
 }
 
-fn mask_user_address(mut ptr: *const ()) -> *mut () {
-let mut ret: *mut () = unsafe { core::mem::zeroed() };
-let mut __v0: u64;
-let mut __ret: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection", lateout(reg) __t0, const 81985529216486895 as u64, const 8 as u64, options(pure, nomem, nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v0 = __ret;
-unsafe {
-let __t1: u64;
-core::arch::asm!("cmp {1:r},{0:r}\n\tcmova {1:r},{0:r}", inlateout(reg) ptr as u64 => __t1, in(reg) __v0 as u64, options(pure, nomem, nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u64, *mut ()>(__t1 as u64) };
-}
-ret
+fn mask_user_address(ptr: *const ()) -> *mut () {
+    let mut ret: *mut () = core::ptr::null_mut();
+    let mut __v0: u64;
+    let mut __ret: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection",
+            lateout(reg) __ret,
+            const 81985529216486895u64,
+            const 8u64,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    __v0 = __ret;
+    unsafe {
+        core::arch::asm!(
+            "cmp {1:r},{0:r}\n\tcmova {1:r},{0:r}",
+            inlateout(reg) ptr => ret,
+            in(reg) __v0,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    ret
 }
 
 fn __access_ok(ptr: *const (), size: u64) -> bool {
-if (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(size <= _AC!() << 12i32) }) && size <= _AC!() << 12i32 {
-let mut __v0: u64;
-let mut __ret: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection", lateout(reg) __t0, const 81985529216486895 as u64, const 8 as u64, options(pure, nomem, nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v0 = __ret;
-return (ptr as u64) <= __v0;
-} else {
-let sum: u64 = size.wrapping_add(ptr as u64);
-let mut __v1: u64;
-let mut __ret: u64 = 0;
-unsafe {
-let __t1: u64;
-core::arch::asm!("mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection", lateout(reg) __t1, const 81985529216486895 as u64, const 8 as u64, options(pure, nomem, nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-__v1 = __ret;
-return sum <= __v1 && sum >= (ptr as u64);
-}
+    if (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(size <= PAGE_SIZE!()) })
+        && size <= PAGE_SIZE!() {
+        let mut __v0: u64;
+        let mut __ret: u64 = 0;
+        unsafe {
+            core::arch::asm!(
+                "mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection",
+                lateout(reg) __ret,
+                const 81985529216486895u64,
+                const 8u64,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+        __v0 = __ret;
+        return (((ptr as u64) <= __v0) as i64) != 0;
+    } else {
+        let sum: u64 = size.wrapping_add(ptr as u64);
+        let mut __v1: u64;
+        let mut __ret: u64 = 0;
+        unsafe {
+            core::arch::asm!(
+                "mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection",
+                lateout(reg) __ret,
+                const 81985529216486895u64,
+                const 8u64,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+        __v1 = __ret;
+        return ((sum <= __v1) as i64) != 0 && sum >= (ptr as u64);
+    }
 }
 
 #[inline(always)]
 fn copy_user_generic(mut to: *mut (), mut from: *const (), mut len: u64) -> u64 {
-stac();
-// If CPU has FSRM feature, use 'rep movs'.
-// Otherwise, use rep_movs_alternative.
-unsafe {
-let __t0: u64;
-let __t1: u64;
-let __t2: u64;
-core::arch::asm!("1:\n\t# ALT: oldinstr\n771:\n\trep movsb\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (((1 << 0) << 16) | ((18*32+ 4)))\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tcall rep_movs_alternative\n775:\n.popsection\n2:\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long (2b) - .\n .long 3 \n .popsection\n", inlateout("cx") len as u64 => __t0, inlateout("di") to as u64 => __t1, inlateout("si") from as u64 => __t2, out("ax") _, options(att_syntax));
-len = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-to = unsafe { core::mem::transmute::<u64, *mut ()>(__t1 as u64) };
-from = unsafe { core::mem::transmute::<u64, *const ()>(__t2 as u64) };
-}
-clac();
-len
+    stac();
+    // If CPU has FSRM feature, use 'rep movs'.
+    // Otherwise, use rep_movs_alternative.
+    unsafe {
+        core::arch::asm!(
+            "1:\n\t# ALT: oldinstr\n771:\n\trep movsb\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (((1 << 0) << 16) | ((18*32+ 4)))\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tcall rep_movs_alternative\n775:\n.popsection\n2:\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long (2b) - .\n .long 3 \n .popsection\n",
+            inlateout("cx") len => len,
+            inlateout("di") to => to,
+            inlateout("si") from => from,
+            out("ax") _,
+            options(att_syntax),
+        );
+    }
+    clac();
+    len
 }
 
 #[inline(always)]
 fn raw_copy_from_user(dst: *mut (), src: *const (), size: u64) -> u64 {
-copy_user_generic(dst, src as *const (), size)
+    copy_user_generic(dst, (src as *mut ()) as *const (), size)
 }
 
 #[inline(always)]
 fn raw_copy_to_user(dst: *mut (), src: *const (), size: u64) -> u64 {
-copy_user_generic(dst, src, size)
+    copy_user_generic(dst, src, size)
 }
 
 // This is the smallest unsigned integer type that can fit a value
@@ -2145,51 +2193,70 @@ struct __large_struct {
     buf: [u64; 100],
 }
 
-
 #[inline(always)]
 fn user_access_begin(ptr: *const (), len: u64) -> bool {
-if unlikely!(access_ok__2!(ptr, len) == 0) != 0 {
-return false;
-}
-stac();
-unsafe {
-core::arch::asm!("# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence\n775:\n.popsection\n", options(nostack, att_syntax));
-}
-true
+    if unlikely!(!(access_ok__2!(ptr, len) != 0)) != 0 {
+        return false;
+    }
+    stac();
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence\n775:\n.popsection\n",
+            options(nostack, att_syntax),
+        );
+    }
+    true
 }
 
 fn _inline_copy_from_user(to: *mut (), mut from: *const (), n: u64) -> u64 {
-let mut res: u64 = unsafe { core::mem::zeroed() };
-unsafe {
-res = n;
-might_fault();
-if !should_fail_usercopy() {
-from = mask_user_address(from) as *const ();
-instrument_copy_from_user_before(to as *const (), from, n);
-res = raw_copy_from_user(to, from, n);
-instrument_copy_from_user_after(to as *const (), from, n, res);
-if likely!(res == 0) != 0 {
-return 0;
-}
-}
-memset((to as *const u8).wrapping_offset(n.wrapping_sub(res) as isize) as *mut (), 0i32, res);
-return res;
-}
-// Ensure that bad access_ok() speculation will not
-// lead to nasty side effects *after* the copy is
-// finished:
+    let mut res: u64 = n;
+    might_fault();
+    '__slate_break_0: {
+        if !should_fail_usercopy() {
+            if can_do_masked_user_access!() != 0 {
+                from = mask_user_address(from) as *const ();
+            } else {
+                if access_ok__2!(from, n) == 0 {
+                    break '__slate_break_0;
+                }
+                // Ensure that bad access_ok() speculation will not
+                // lead to nasty side effects *after* the copy is
+                // finished:
+                unsafe {
+                    core::arch::asm!(
+                        "# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence\n775:\n.popsection\n",
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            instrument_copy_from_user_before(to as *const (), from, n);
+            res = raw_copy_from_user(to, from, n);
+            instrument_copy_from_user_after(to as *const (), from, n, res);
+            if likely!(!(res != 0)) != 0 {
+                return 0;
+            }
+        }
+    }
+    unsafe {
+        memset(
+            (to as *const u8).wrapping_offset(n.wrapping_sub(res) as isize) as *mut (),
+            0i32,
+            res,
+        )
+    };
+    res
 }
 
 fn _inline_copy_to_user(to: *mut (), from: *const (), mut n: u64) -> u64 {
-might_fault();
-if should_fail_usercopy() {
-return n;
-}
-if access_ok!(to, n) != 0 {
-instrument_copy_to_user(to, from, n);
-n = raw_copy_to_user(to, from, n);
-}
-n
+    might_fault();
+    if should_fail_usercopy() {
+        return n;
+    }
+    if access_ok!(to, n) != 0 {
+        instrument_copy_to_user(to, from, n);
+        n = raw_copy_to_user(to, from, n);
+    }
+    n
 }
 
 // Wrap the architecture implementation so that @label can be outside of a
@@ -2205,22 +2272,30 @@ n
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.usercopy._copy_from_user")]
 extern "C" fn _copy_from_user(to: *mut (), from: *const (), n: u64) -> u64 {
-_inline_copy_from_user(to, from, n)
+    _inline_copy_from_user(to, from, n)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__copy_from_user_267: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64) -> u64>, *mut ()>(Some(_copy_from_user)) };
+static mut __UNIQUE_ID_addressable__copy_from_user_267: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64) -> u64>, *mut ()>(
+        Some(_copy_from_user),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.usercopy._copy_to_user")]
 extern "C" fn _copy_to_user(to: *mut (), from: *const (), n: u64) -> u64 {
-_inline_copy_to_user(to, from, n)
+    _inline_copy_to_user(to, from, n)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__copy_to_user_268: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64) -> u64>, *mut ()>(Some(_copy_to_user)) };
+static mut __UNIQUE_ID_addressable__copy_to_user_268: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64) -> u64>, *mut ()>(
+        Some(_copy_to_user),
+    )
+};
 
 /// check_zeroed_user: check if a userspace buffer only contains zero bytes
 /// @from: Source address, in userspace.
@@ -2237,118 +2312,108 @@ static mut __UNIQUE_ID_addressable__copy_to_user_268: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.usercopy.check_zeroed_user")]
 extern "C" fn check_zeroed_user(mut from: *const (), mut size: u64) -> i32 {
-let mut __gu_val: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u64 = core::ptr::addr_of_mut!(__gu_val) as *mut u64;
-let mut __gu_val: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u64 = core::ptr::addr_of_mut!(__gu_val) as *mut u64;
-let mut align: u64 = unsafe { core::mem::zeroed() };
-let mut val: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u64 = core::ptr::addr_of_mut!(val) as *mut u64;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-align = (from as u64) % (core::mem::size_of::<u64>() as u64);
-if unlikely!(size == 0) != 0 {
-return 1;
-} else {
-from = (from as *const u8).wrapping_offset(-(align as isize)) as *const ();
-size = size.wrapping_add(align);
-if !user_access_begin(from, size) {
-return 14i32.wrapping_neg();
-} else {
-'__join_0: {
-loop {
-let __slate_auto_bytes = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-loop {
-__chk_user_ptr!();
-let mut __slate_asm_target: bool = false;
-let __t1: u64;
-core::arch::asm!("\n1:\tmovq ({1:r}),{0:r}\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long ({2}) - .\n .long 3 \n .popsection\n", lateout(reg) __t1, in(reg) from as *mut __large_struct, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-*__slate_slot_11 = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-if __slate_asm_target {
-break '__join_0;
-} else {
-instrument_get_user!(*__slate_slot_11);
-if true {
-break;
-}
-}
-}
-*__slate_slot_17 = *__slate_slot_11;
-if true {
-if false {
-break '__join_0;
-} else {
-if true {
-break;
-}
-}
-}
-}
-if align != 0 {
-let __v9: u64 = *__slate_slot_17;
-let __v8: u64 = __v9 & !aligned_byte_mask!(align);
-*__slate_slot_17 = __v8;
-}
-'__join_1: {
-'__loop_4: while size > (core::mem::size_of::<u64>() as u64) {
-if unlikely__3!(*__slate_slot_17) != 0 {
-break '__join_1;
-} else {
-from = (from as *const u8).wrapping_offset(core::mem::size_of::<u64>() as isize) as *const ();
-size = size.wrapping_sub(core::mem::size_of::<u64>() as u64);
-loop {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-loop {
-__chk_user_ptr!();
-let mut __slate_asm_target: bool = false;
-let __t0: u64;
-core::arch::asm!("\n1:\tmovq ({1:r}),{0:r}\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long ({2}) - .\n .long 3 \n .popsection\n", lateout(reg) __t0, in(reg) from as *mut __large_struct, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-*__slate_slot_3 = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-if __slate_asm_target {
-break '__join_0;
-} else {
-instrument_get_user!(*__slate_slot_3);
-if true {
-break;
-}
-}
-}
-*__slate_slot_17 = *__slate_slot_3;
-if true {
-if false {
-break '__join_0;
-} else {
-if true {
-continue '__loop_4;
-}
-}
-}
-}
-}
-}
-if size < (core::mem::size_of::<u64>() as u64) {
-let __v1: u64 = *__slate_slot_17;
-let __v0: u64 = __v1 & aligned_byte_mask!(size);
-*__slate_slot_17 = __v0;
-}
-}
-__uaccess_end!();
-return (*__slate_slot_17 == 0) as i32;
-}
-__uaccess_end!();
-return 14i32.wrapping_neg();
-}
-}
-}
+    let mut val: u64 = 0;
+    let align: u64 = (from as u64) % (core::mem::size_of::<u64>() as u64);
+    if unlikely!(size == 0) != 0 {
+        return 1;
+    }
+    from = unsafe {
+        (from as *const u8).wrapping_offset(-(align as isize)) as *const ()
+    };
+    size = size.wrapping_add(align);
+    if !user_access_begin(from, size) {
+        return EFAULT.wrapping_neg();
+    }
+    let mut x_u8___1: u8 = 0;
+    let mut __gu_val_1: u64 = 0;
+    let mut x_u8__: u8 = 0;
+    let mut __gu_val: u64 = 0;
+    '__join_0: {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(__gu_val) as *mut u64)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize) };
+        __chk_user_ptr!();
+        let mut __slate_asm_target: bool = false;
+        unsafe {
+            core::arch::asm!(
+                "\n1:\tmovq ({1:r}),{0:r}\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long ({2}) - .\n .long 3 \n .popsection\n",
+                lateout(reg) __gu_val,
+                in(reg) (from as *mut u64) as *mut __large_struct,
+                label {
+                    __slate_asm_target = true;
+                },
+                options(nostack, att_syntax),
+            );
+        }
+        if !__slate_asm_target {
+            instrument_get_user!(__gu_val);
+            val = __gu_val as u64;
+            if true {
+                if align != 0 {
+                    val &= !aligned_byte_mask!(align);
+                }
+                '__join_1: {
+                    while size > (core::mem::size_of::<u64>() as u64) {
+                        if unlikely__2!(val) != 0 {
+                            break '__join_1;
+                        } else {
+                            from = unsafe {
+                                (from as *const u8)
+                                    .wrapping_offset(
+                                        (core::mem::size_of::<u64>() as u64) as isize,
+                                    ) as *const ()
+                            };
+                            size = size.wrapping_sub(core::mem::size_of::<u64>() as u64);
+                            let __slate_auto_bytes = (core::ptr::addr_of_mut!(__gu_val_1)
+                                as *mut u64) as *mut u8;
+                            unsafe {
+                                core::ptr::write_bytes(
+                                    __slate_auto_bytes.add(0usize),
+                                    0u8,
+                                    8usize,
+                                )
+                            };
+                            __chk_user_ptr!();
+                            let mut __slate_asm_target: bool = false;
+                            unsafe {
+                                core::arch::asm!(
+                                    "\n1:\tmovq ({1:r}),{0:r}\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long ({2}) - .\n .long 3 \n .popsection\n",
+                                    lateout(reg) __gu_val_1,
+                                    in(reg) (from as *mut u64) as *mut __large_struct,
+                                    label {
+                                        __slate_asm_target = true;
+                                    },
+                                    options(nostack, att_syntax),
+                                );
+                            }
+                            if __slate_asm_target {
+                                break '__join_0;
+                            } else {
+                                instrument_get_user!(__gu_val_1);
+                                val = __gu_val_1 as u64;
+                                if false {
+                                    break '__join_0;
+                                }
+                            }
+                        }
+                    }
+                    if size < (core::mem::size_of::<u64>() as u64) {
+                        val &= aligned_byte_mask!(size);
+                    }
+                }
+                __uaccess_end!();
+                return (val == 0) as i32;
+            }
+        }
+    }
+    __uaccess_end!();
+    EFAULT.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_check_zeroed_user_269: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64) -> i32>, *mut ()>(Some(check_zeroed_user)) };
+static mut __UNIQUE_ID_addressable_check_zeroed_user_269: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64) -> i32>, *mut ()>(
+        Some(check_zeroed_user),
+    )
+};

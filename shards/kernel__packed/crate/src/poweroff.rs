@@ -34,13 +34,6 @@
 //! (e.g. a virtual address) and a strong prevailing wind.
 //! The generic version tends to create spurious ENDBR instructions under
 //! certain conditions.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! container_of - cast a member of a structure out to the containing structure
 //! @ptr:	the pointer to the member.
 //! @type:	the type of the container struct this is embedded in.
@@ -1164,15 +1157,28 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__2 {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_207>() as i32
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK__2 {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_207>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO__2!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -1184,15 +1190,19 @@ core::mem::size_of::<__SlateRecord_find_h_207>() as i32
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE__2 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__2!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__2!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 macro_rules! GENMASK__2 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__2!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__2!(u64, $h, $l)
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -1200,9 +1210,13 @@ GENMASK_TYPE__2!(u64, $h, $l)
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -1228,15 +1242,19 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros(
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 /// cpumask_bits - get the bits in a cpumask
@@ -1245,17 +1263,17 @@ __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
 /// You should only assume nr_cpu_ids bits of this mask are valid.  This is
 /// a macro so it's const-correct.
 macro_rules! cpumask_bits {
-($maskp:expr) => {
-unsafe { (*$maskp).bits.as_ptr() as *const u64 }
-};
+    ($maskp:expr) => {
+        unsafe { (*$maskp).bits.as_ptr() }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -1266,15 +1284,18 @@ macro_rules! is_signed_type {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits__2 {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
+const small_cpumask_bits: u32 = 64i32 as u32;
+
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 unsafe extern "C" {
@@ -1282,7 +1303,11 @@ unsafe extern "C" {
     static mut system_percpu_wq: *mut workqueue_struct;
     fn register_sysrq_key(arg0: u8, arg1: *const sysrq_key_op) -> i32;
     fn _find_first_bit(arg0: *const u64, arg1: u64) -> u64;
-    fn queue_work_on(arg0: i32, arg1: *mut workqueue_struct, arg2: *mut work_struct) -> bool;
+    fn queue_work_on(
+        arg0: i32,
+        arg1: *mut workqueue_struct,
+        arg2: *mut work_struct,
+    ) -> bool;
     fn kernel_power_off();
 }
 
@@ -1293,10 +1318,9 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1305,15 +1329,17 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
@@ -1329,33 +1355,33 @@ struct sysrq_key_op {
     enable_mask: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_find_h_207 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_207 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[inline(always)]
 fn find_first_bit(addr: *const u64, size: u64) -> u64 {
-if small_const_nbits__2!(size) {
-let val: u64 = (unsafe { *addr }) & GENMASK__2!(size.wrapping_sub(1), 0i32);
-return if val != 0 { __ffs!(val) } else { size };
+    if small_const_nbits__2!(size) {
+        let val: u64 = (unsafe { *addr }) & GENMASK__2!(size.wrapping_sub(1), 0i32);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_first_bit(addr, size) }
 }
-unsafe { _find_first_bit(addr, size) }
-}
+
+const WORK_OFFQ_POOL_SHIFT: u32 = 21;
+
+const WORK_OFFQ_POOL_BITS: u32 = 31;
+
+const WORK_STRUCT_STATIC: u32 = 0;
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1363,10 +1389,9 @@ struct cpumask {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn cpumask_first(srcp: *const cpumask) -> u32 {
-find_first_bit(cpumask_bits!(srcp), 64u64) as u32
+    find_first_bit(cpumask_bits!(srcp), small_cpumask_bits as u64) as u32
 }
 
 // for_each_cpu - iterate over every cpu in a mask
@@ -1385,48 +1410,73 @@ find_first_bit(cpumask_bits!(srcp), 64u64) as u32
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
 
-
-core::arch::global_asm!(".section\t\".initcall4.init\", \"a\"\t\t\n__initcall__kmod_poweroff__139_45_pm_sysrq_init4:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym pm_sysrq_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall4.init\", \"a\"\t\t\n__initcall__kmod_poweroff__139_45_pm_sysrq_init4:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym pm_sysrq_init,
+    options(att_syntax),
+);
 
 fn schedule_work_on(cpu: i32, work: *mut work_struct) -> bool {
-unsafe { queue_work_on(cpu, system_percpu_wq, work) }
+    unsafe { queue_work_on(cpu, system_percpu_wq, work) }
 }
 
 // When the user hits Sys-Rq o to power down the machine this is the
 // callback we use.
 #[unsafe(link_section = ".text.slate_distinct.poweroff.do_poweroff")]
 extern "C" fn do_poweroff(dummy: *mut work_struct) {
-unsafe { kernel_power_off() };
+    unsafe { kernel_power_off() };
 }
 
-static mut poweroff_work: work_struct = work_struct { data: __SlateRecord_types_h_197 { counter: 4503599625273344i64 }, entry: list_head { next: unsafe { core::ptr::addr_of_mut!(poweroff_work.entry) }, prev: unsafe { core::ptr::addr_of_mut!(poweroff_work.entry) } }, func: Some(do_poweroff) };
+static mut poweroff_work: work_struct = work_struct {
+    data: __SlateRecord_types_h_195 {
+        counter: ((1u64 << (WORK_OFFQ_POOL_BITS as i32)).wrapping_sub(1u64)
+            << (WORK_OFFQ_POOL_SHIFT as i32) | (WORK_STRUCT_STATIC as u64)) as i64,
+    },
+    entry: unsafe {
+        list_head {
+            next: core::ptr::addr_of_mut!(poweroff_work.entry),
+            prev: core::ptr::addr_of_mut!(poweroff_work.entry),
+        }
+    },
+    func: Some(do_poweroff),
+};
 
 #[unsafe(link_section = ".text.slate_distinct.poweroff.handle_poweroff")]
 extern "C" fn handle_poweroff(key: u8) {
-// run sysrq poweroff on boot cpu
-schedule_work_on(cpumask_first((unsafe { core::ptr::addr_of_mut!(__cpu_online_mask) }) as *const cpumask) as i32, unsafe { core::ptr::addr_of_mut!(poweroff_work) });
+    // run sysrq poweroff on boot cpu
+    schedule_work_on(
+        cpumask_first(core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask)
+            as i32,
+        core::ptr::addr_of_mut!(poweroff_work),
+    );
 }
 
-static sysrq_poweroff_op: __SlateConst<sysrq_key_op> = __SlateConst({
-let mut __t0: sysrq_key_op = unsafe { core::mem::zeroed() };
-__t0.handler = Some(handle_poweroff);
-__t0.help_msg = (b"poweroff(o)\0".as_ptr() as *mut u8) as *const u8;
-__t0.action_msg = (b"Power Off\0".as_ptr() as *mut u8) as *const u8;
-__t0.enable_mask = 128i32;
-__t0
-});
+static sysrq_poweroff_op: __SlateConst<sysrq_key_op> = __SlateConst(
+    {
+        let mut __t0: sysrq_key_op = unsafe { core::mem::zeroed() };
+        __t0.handler = Some(handle_poweroff);
+        __t0.help_msg = c"poweroff(o)".as_ptr() as *const u8;
+        __t0.action_msg = c"Power Off".as_ptr() as *const u8;
+        __t0.enable_mask = 0x0080i32;
+        __t0
+    },
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn pm_sysrq_init() -> i32 {
-unsafe { register_sysrq_key(111u8, core::ptr::addr_of!(sysrq_poweroff_op.0)) };
-0
+    unsafe { register_sysrq_key(b'o', core::ptr::addr_of!(sysrq_poweroff_op.0)) };
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_pm_sysrq_init_140: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(pm_sysrq_init)) };
+static mut __UNIQUE_ID_addressable_pm_sysrq_init_140: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(pm_sysrq_init),
+    )
+};

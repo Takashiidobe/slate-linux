@@ -423,27 +423,42 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 /// Useful macros
 macro_rules! ARRAY_SIZE {
-() => {
-(core::mem::size_of::<[boot_e820_entry; 128]>() as u32) / (core::mem::size_of::<boot_e820_entry>() as u32)
-};
+    () => {
+        (core::mem::size_of::<[boot_e820_entry; 128]>() as u32)
+            / (core::mem::size_of::<boot_e820_entry>() as u32)
+    };
+}
+
+const SMAP: i32 = 0x534d4150i32;
+
+macro_rules! X86_EFLAGS_CF {
+    () => {
+        _BITUL!(0i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u32
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u32
+    };
 }
 
 unsafe extern "C" {
@@ -481,7 +496,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_edd_h_87 {
@@ -493,7 +507,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -501,7 +514,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -513,13 +525,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -527,20 +537,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -557,7 +564,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -567,7 +573,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -580,7 +585,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -590,14 +594,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -606,14 +608,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -622,7 +622,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -630,7 +629,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -642,14 +640,12 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
     reserved1: u64,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -663,7 +659,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct boot_e820_entry {
@@ -671,7 +666,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -714,7 +708,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -744,7 +737,6 @@ struct apm_bios_info {
     dseg_len: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ist_info {
@@ -754,13 +746,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -806,14 +796,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -823,7 +811,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -837,7 +824,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -881,13 +867,17 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct biosregs {
     __slate_anon_0: __SlateRecord_boot_h_205,
 }
 
+impl biosregs {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_205::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -897,6 +887,11 @@ union __SlateRecord_boot_h_205 {
     __slate_anon_2: __SlateRecord_boot_h_232,
 }
 
+impl __SlateRecord_boot_h_205 {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_206::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -914,6 +909,21 @@ struct __SlateRecord_boot_h_206 {
     eflags: u32,
 }
 
+impl __SlateRecord_boot_h_206 {
+    const ZERO: Self = Self {
+        edi: 0u32,
+        esi: 0u32,
+        ebp: 0u32,
+        _esp: 0u32,
+        ebx: 0u32,
+        edx: 0u32,
+        ecx: 0u32,
+        eax: 0u32,
+        _fsgs: 0u32,
+        _dses: 0u32,
+        eflags: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -941,7 +951,6 @@ struct __SlateRecord_boot_h_219 {
     flags: u16,
     hflags: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -980,132 +989,142 @@ struct __SlateRecord_boot_h_232 {
     eax3: u8,
 }
 
-
 // Memory detection code
-// ASCII "SMAP"
 fn detect_memory_e820() {
-let mut count: i32 = 0;
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-let mut desc: *mut boot_e820_entry = unsafe { core::ptr::addr_of_mut!(boot_params.e820_table) as *mut boot_e820_entry }; // static so it is zeroed
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 59424;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.cx = core::mem::size_of::<boot_e820_entry>() as u16;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_0.edx = 1397571920;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.di = (core::ptr::addr_of_mut!(buf) as u32) as u16;
-}
-// Note: at least one BIOS is known which assumes that the
-// buffer pointed to by one e820 call is the same one as
-// the previous call, and only changes modified fields.  Therefore,
-// we use a temporary buffer and copy the results entry by entry.
-//
-// This routine deliberately does not try to account for
-// ACPI 3+ extended attributes.  This is because there are
-// BIOSes in the field which report zero for the valid bit for
-// all ranges, and we don't currently make any use of the
-// other attribute bits.  Revisit this if we see the extended
-// attribute bits deployed in a meaningful way in the future.
-loop {
-unsafe { intcall(21u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_0.ebx = oreg.__slate_anon_0.__slate_anon_0.ebx;
-}
-// for next iteration...
-// BIOSes which terminate the chain with CF = 1 as opposed
-// to %ebx = 0 don't always report the SMAP signature on
-// the final, failing, probe.
-if (unsafe { oreg.__slate_anon_0.__slate_anon_0.eflags }) & _BITUL!(0i32) != 0 {
-break;
-}
-// Some BIOSes stop returning SMAP in the middle of
-// the search loop.  We don't know exactly how the BIOS
-// screwed up the map at that point, we might have a
-// partial map, the full map, or complete garbage, so
-// just return failure.
-if (unsafe { oreg.__slate_anon_0.__slate_anon_0.eax }) != 1397571920 {
-count = 0;
-break;
-}
-let __v1: *mut boot_e820_entry = desc;
-desc = unsafe { __v1.add(1) };
-unsafe {
-*__v1 = buf;
-}
-count += 1;
-if !((unsafe { ireg.__slate_anon_0.__slate_anon_0.ebx }) != 0 && (count as u32) < ARRAY_SIZE!()) {
-break;
-}
-}
-unsafe {
-boot_params.e820_entries = count as u8;
-}
+    let mut count: i32 = 0;
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    let mut desc: *mut boot_e820_entry = unsafe {
+        core::ptr::addr_of_mut!(boot_params.e820_table) as *mut boot_e820_entry
+    }; // static so it is zeroed
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.ax = 59424;
+    ireg.__slate_anon_0.__slate_anon_1.cx = core::mem::size_of::<boot_e820_entry>()
+        as u16;
+    ireg.__slate_anon_0.__slate_anon_0.edx = SMAP as u32;
+    ireg.__slate_anon_0.__slate_anon_1.di = (core::ptr::addr_of_mut!(buf) as u32) as u16;
+    // Note: at least one BIOS is known which assumes that the
+    // buffer pointed to by one e820 call is the same one as
+    // the previous call, and only changes modified fields.  Therefore,
+    // we use a temporary buffer and copy the results entry by entry.
+    //
+    // This routine deliberately does not try to account for
+    // ACPI 3+ extended attributes.  This is because there are
+    // BIOSes in the field which report zero for the valid bit for
+    // all ranges, and we don't currently make any use of the
+    // other attribute bits.  Revisit this if we see the extended
+    // attribute bits deployed in a meaningful way in the future.
+    loop {
+        unsafe {
+            intcall(
+                0x15u8,
+                core::ptr::addr_of_mut!(ireg) as *const biosregs,
+                core::ptr::addr_of_mut!(oreg),
+            )
+        };
+        ireg.__slate_anon_0.__slate_anon_0.ebx = unsafe {
+            oreg.__slate_anon_0.__slate_anon_0.ebx
+        }; // for next iteration...
+        // BIOSes which terminate the chain with CF = 1 as opposed
+        // to %ebx = 0 don't always report the SMAP signature on
+        // the final, failing, probe.
+        if (unsafe { oreg.__slate_anon_0.__slate_anon_0.eflags }) & X86_EFLAGS_CF!()
+            != 0 {
+            break;
+        }
+        // Some BIOSes stop returning SMAP in the middle of
+        // the search loop.  We don't know exactly how the BIOS
+        // screwed up the map at that point, we might have a
+        // partial map, the full map, or complete garbage, so
+        // just return failure.
+        if (unsafe { oreg.__slate_anon_0.__slate_anon_0.eax }) != (SMAP as u32) {
+            count = 0;
+            break;
+        }
+        let __v1: *mut boot_e820_entry = desc;
+        desc = unsafe { __v1.add(1) };
+        unsafe {
+            *__v1 = buf;
+        }
+        count += 1;
+        if !((unsafe { ireg.__slate_anon_0.__slate_anon_0.ebx }) != 0
+            && (count as u32) < ARRAY_SIZE!()) {
+            break;
+        }
+    }
+    unsafe {
+        boot_params.e820_entries = count as u8;
+    }
 }
 
 static mut buf: boot_e820_entry = unsafe { core::mem::zeroed() };
 
 fn detect_memory_e801() {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 59393;
-}
-unsafe { intcall(21u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-if (unsafe { oreg.__slate_anon_0.__slate_anon_0.eflags }) & _BITUL!(0i32) != 0 {
-return;
-}
-// Do we really need to do this?
-if (unsafe { oreg.__slate_anon_0.__slate_anon_1.cx }) != 0 || (unsafe { oreg.__slate_anon_0.__slate_anon_1.dx }) != 0 {
-unsafe {
-oreg.__slate_anon_0.__slate_anon_1.ax = oreg.__slate_anon_0.__slate_anon_1.cx;
-}
-unsafe {
-oreg.__slate_anon_0.__slate_anon_1.bx = oreg.__slate_anon_0.__slate_anon_1.dx;
-}
-}
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_1.ax }) as i32) > 15 * 1024 {
-return; // Bogus!
-} else {
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_1.ax }) as i32) == 15 * 1024 {
-unsafe {
-boot_params.alt_mem_k = (((oreg.__slate_anon_0.__slate_anon_1.bx as i32) << 6i32) + (oreg.__slate_anon_0.__slate_anon_1.ax as i32)) as u32;
-}
-} else {
-// This ignores memory above 16MB if we have a memory
-// hole there.  If someone actually finds a machine
-// with a memory hole at 16MB and no support for
-// 0E820h they should probably generate a fake e820
-// map.
-unsafe {
-boot_params.alt_mem_k = oreg.__slate_anon_0.__slate_anon_1.ax as u32;
-}
-}
-}
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.ax = 59393;
+    unsafe {
+        intcall(
+            0x15u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    if (unsafe { oreg.__slate_anon_0.__slate_anon_0.eflags }) & X86_EFLAGS_CF!() != 0 {
+        return;
+    }
+    // Do we really need to do this?
+    if (unsafe { oreg.__slate_anon_0.__slate_anon_1.cx }) != 0
+        || (unsafe { oreg.__slate_anon_0.__slate_anon_1.dx }) != 0 {
+        oreg.__slate_anon_0.__slate_anon_1.ax = unsafe {
+            oreg.__slate_anon_0.__slate_anon_1.cx
+        };
+        oreg.__slate_anon_0.__slate_anon_1.bx = unsafe {
+            oreg.__slate_anon_0.__slate_anon_1.dx
+        };
+    }
+    if (unsafe { oreg.__slate_anon_0.__slate_anon_1.ax as i32 }) > 15 * 1024 {
+        return; // Bogus!
+    } else {
+        if (unsafe { oreg.__slate_anon_0.__slate_anon_1.ax as i32 }) == 15 * 1024 {
+            unsafe {
+                boot_params.alt_mem_k = (((oreg.__slate_anon_0.__slate_anon_1.bx as i32)
+                    << 6i32) + (oreg.__slate_anon_0.__slate_anon_1.ax as i32)) as u32;
+            }
+        } else {
+            // This ignores memory above 16MB if we have a memory
+            // hole there.  If someone actually finds a machine
+            // with a memory hole at 16MB and no support for
+            // 0E820h they should probably generate a fake e820
+            // map.
+            unsafe {
+                boot_params.alt_mem_k = oreg.__slate_anon_0.__slate_anon_1.ax as u32;
+            }
+        }
+    }
 }
 
 fn detect_memory_88() {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.ah = 136;
-}
-unsafe { intcall(21u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-unsafe {
-boot_params.screen_info.ext_mem_k = oreg.__slate_anon_0.__slate_anon_1.ax;
-}
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_2.ah = 136;
+    unsafe {
+        intcall(
+            0x15u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    unsafe {
+        boot_params.screen_info.ext_mem_k = oreg.__slate_anon_0.__slate_anon_1.ax;
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn detect_memory() {
-detect_memory_e820();
-detect_memory_e801();
-detect_memory_88();
+    detect_memory_e820();
+    detect_memory_e801();
+    detect_memory_88();
 }

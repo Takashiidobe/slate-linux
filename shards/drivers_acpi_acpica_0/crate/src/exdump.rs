@@ -455,10 +455,6 @@
 //! These are the negative, (1 - phi) = phi**2 = (3 - sqrt(5))/2,
 //! which is very slightly easier to multiply by and makes no
 //! difference to the hash distribution.
-//! Data type ranges
-//! Note: These macros are designed to be compiler independent as well as
-//! working around problems that some 32-bit compilers have with 64-bit
-//! constants.
 //! For values, see Producer/Consumer above
 //! Debug level macros that are used in the DEBUG_PRINT macros
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
@@ -1779,118 +1775,250 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_ADD_PTR__2 {
-($t:ty, $a:expr, $b:expr) => {
-ACPI_CAST_PTR!($t, ACPI_CAST_PTR!($t, $a).wrapping_offset((($b) as u64) as isize))
-};
+    ($t:ty, $a:expr, $b:expr) => {
+        ACPI_CAST_PTR!(
+            $t,
+            ACPI_CAST_PTR!($t, $a).wrapping_offset((($b) as u64) as isize)
+        )
+    };
+}
+
+/// For internal use only (enables tracking)
+macro_rules! ACPI_ALLOCATE_LOCAL_BUFFER {
+    () => {
+        2i32.wrapping_neg() as u64
+    };
 }
 
 macro_rules! ACPI_CAST16 {
-($ptr:expr) => {
-ACPI_CAST_PTR!(u16, $ptr)
-};
+    ($ptr:expr) => {
+        ACPI_CAST_PTR!(u16, $ptr)
+    };
 }
 
 macro_rules! ACPI_CAST32 {
-($ptr:expr) => {
-ACPI_CAST_PTR!(u32, $ptr)
-};
+    ($ptr:expr) => {
+        ACPI_CAST_PTR!(u32, $ptr)
+    };
 }
 
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__5 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr, $plist__12:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11,
+            $plist__12
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+const ACPI_DESC_TYPE_NAMED: i32 = 0x0fi32;
+
+const ACPI_DESC_TYPE_OPERAND: i32 = 0x0ei32;
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_DUMP_BUFFER__2 {
-($a:expr, $b:expr) => {
-unsafe { acpi_ut_debug_dump_buffer($a, $b, 1u32, 128u32) };
-};
+    ($a:expr, $b:expr) => {
+        unsafe { acpi_ut_debug_dump_buffer($a, $b, 0x01u32, 0x00000080u32) };
+    };
 }
 
-macro_rules! ACPI_DUMP_BUFFER__3 {
-($a:expr, $b:expr) => {
-unsafe { acpi_ut_debug_dump_buffer(($a) as *mut u8, ($b) as u32, 1u32, 128u32) };
-};
+macro_rules! ACPI_DUMP_BUFFER__4 {
+    ($a:expr, $b:expr) => {
+        unsafe {
+            acpi_ut_debug_dump_buffer(
+                ($a) as *mut u8,
+                ($b) as u32,
+                0x01u32,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_DUMP_ENTRY {
-($a:expr, $b:expr) => {
-unsafe { acpi_ns_dump_entry(($a) as *mut (), ($b) as u32) };
-};
+    ($a:expr, $b:expr) => {
+        unsafe { acpi_ns_dump_entry(($a) as *mut (), ($b) as u32) };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FREE__2 {
-($a:expr) => {
-acpi_os_free($a);
-};
+    ($a:expr) => {
+        acpi_os_free($a);
+    };
 }
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__38 {
-() => {
-unsafe { acpi_ut_trace(1126u32, c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__172 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                874u32,
+                c"acpi_ex_dump_operands".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__71 {
-() => {
-unsafe { acpi_ut_trace(874u32, c"acpi_ex_dump_operands".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__188 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                1126u32,
+                c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_GET16 {
-($ptr:expr) => {
-unsafe { *ACPI_CAST16!($ptr) }
-};
+    ($ptr:expr) => {
+        unsafe { *ACPI_CAST16!($ptr) }
+    };
 }
 
 macro_rules! ACPI_GET32 {
-($ptr:expr) => {
-unsafe { *ACPI_CAST32!($ptr) }
-};
+    ($ptr:expr) => {
+        unsafe { *ACPI_CAST32!($ptr) }
+    };
 }
 
 macro_rules! ACPI_GET_DESCRIPTOR_TYPE {
-($d:expr) => {
-unsafe { (*((($d) as *mut ()) as *mut acpi_descriptor)).common.descriptor_type }
-};
+    ($d:expr) => {
+        unsafe { (*((($d) as *mut ()) as *mut acpi_descriptor)).common.descriptor_type }
+    };
 }
 
 macro_rules! ACPI_HIDWORD {
-($integer64:expr) => {
-((($integer64) as u64) >> 32i32) as u32
-};
-}
-
-macro_rules! ACPI_IS_DEBUG_ENABLED__2 {
-($level:expr, $component:expr) => {
-(($level) as u32) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($integer64:expr) => {
+        ((($integer64) as u64) >> 32i32) as u32
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
+}
+
+macro_rules! ACPI_IS_DEBUG_ENABLED__2 {
+    ($level:expr, $component:expr) => {
+        (($level) as u32) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
 macro_rules! ACPI_LODWORD {
-($integer64:expr) => {
-(($integer64) as u64) as u32
-};
+    ($integer64:expr) => {
+        (($integer64) as u64) as u32
+    };
 }
+
+macro_rules! ACPI_LODWORD__2 {
+    ($integer64:expr) => {
+        ($integer64) as u32
+    };
+}
+
+const ACPI_LV_EXEC: i32 = 0x00000200i32;
+
+const ACPI_LV_OBJECTS: i32 = 0x00008000i32;
+
+const ACPI_TYPE_BUFFER: i32 = 0x03i32;
+
+const ACPI_TYPE_LOCAL_DATA: i32 = 0x1di32;
+
+const ACPI_TYPE_LOCAL_MAX: i32 = 0x1di32;
+
+const ACPI_TYPE_REGION: i32 = 0x0ai32;
+
+const ACPI_UINT8_MAX: u8 = !((0i32 as u8) as i32) as u8;
+
+const AML_FIELD_LOCK_RULE_MASK: i32 = 0x10i32;
+
+const AML_FIELD_UPDATE_RULE_MASK: i32 = 0x60i32;
+
+const AOPOBJ_DATA_VALID: i32 = 0x04i32;
+
+const DB_DWORD_DISPLAY: i32 = 0x04i32;
+
+const _COMPONENT: i32 = 0x00000080i32;
 
 unsafe extern "C" {
     static mut acpi_dbg_level: u32;
@@ -1898,7 +2026,15 @@ unsafe extern "C" {
     fn kfree(arg0: *const ());
     fn acpi_os_printf(arg0: *const u8, ...);
     fn acpi_format_exception(arg0: u32) -> *const u8;
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_get_type_name(arg0: u32) -> *const u8;
     fn acpi_ut_get_node_name(arg0: *mut ()) -> *const u8;
     fn acpi_ut_get_descriptor_name(arg0: *mut ()) -> *const u8;
@@ -1912,10 +2048,13 @@ unsafe extern "C" {
     fn acpi_ut_print_string(arg0: *mut u8, arg1: u16);
     fn acpi_ut_repair_name(arg0: *mut u8);
     fn acpi_ns_dump_entry(arg0: *mut (), arg1: u32);
-    fn acpi_ns_handle_to_pathname(arg0: *mut (), arg1: *mut acpi_buffer, arg2: u8) -> u32;
+    fn acpi_ns_handle_to_pathname(
+        arg0: *mut (),
+        arg1: *mut acpi_buffer,
+        arg2: u8,
+    ) -> u32;
 }
 
-// 0xFF
 // Value returned by acpi_os_get_thread_id. There is no standard "thread_id"
 // across operating systems or even the various UNIX systems. Since ACPICA
 // only needs the thread ID as a unique thread identifier, we use a u64
@@ -1941,7 +2080,6 @@ unsafe extern "C" {
 // is code that depends on these values being contiguous with the
 // external types above.)
 // Arg#, Local#, Name, Debug, ref_of, Index
-// For internal use only (enables tracking)
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_buffer {
@@ -1949,6 +2087,12 @@ struct acpi_buffer {
     pointer: *mut (),
 }
 
+impl acpi_buffer {
+    const ZERO: Self = Self {
+        length: 0u64,
+        pointer: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1957,9 +2101,8 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 fn acpi_os_free(memory: *mut ()) {
-unsafe { kfree(memory as *const ()) };
+    unsafe { kfree(memory as *const ()) };
 }
 
 #[repr(C)]
@@ -1976,7 +2119,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1987,14 +2129,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2003,7 +2143,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2016,14 +2155,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2036,7 +2173,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2055,7 +2191,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2064,7 +2199,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2077,7 +2211,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2088,7 +2221,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2106,7 +2238,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2122,7 +2253,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2133,7 +2263,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2150,7 +2279,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2165,7 +2293,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2177,14 +2304,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2200,7 +2325,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2215,7 +2339,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2228,7 +2351,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2239,7 +2361,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2280,7 +2401,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2302,7 +2422,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2348,7 +2467,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2356,7 +2474,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2373,12 +2490,10 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
 // For object deletion management
-// Object is initialized and data is valid
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_common {
@@ -2388,7 +2503,6 @@ struct acpi_object_common {
     reference_count: u16,
     flags: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2401,7 +2515,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2419,7 +2532,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2434,7 +2546,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2451,7 +2562,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2462,7 +2572,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2483,7 +2592,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2500,7 +2608,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2522,7 +2629,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2538,14 +2644,12 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2560,7 +2664,6 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_power_resource {
@@ -2574,7 +2677,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2591,7 +2693,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2603,7 +2704,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2637,7 +2737,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2662,7 +2761,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2683,7 +2781,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2706,7 +2803,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2728,7 +2824,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2743,7 +2838,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2764,7 +2858,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2784,7 +2877,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2800,7 +2892,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2813,7 +2904,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2824,7 +2914,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2857,14 +2946,12 @@ union acpi_operand_object {
     node: acpi_namespace_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_common_descriptor {
     common_pointer: *mut (),
     descriptor_type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2874,7 +2961,6 @@ union acpi_descriptor {
     node: acpi_namespace_node,
     op: acpi_parse_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2933,12 +3019,14 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
+const ACPI_REFCLASS_TABLE: u32 = 4;
+
+const ACPI_REFCLASS_NAME: u32 = 5;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2948,68 +3036,883 @@ struct acpi_exdump_info {
     name: *const u8,
 }
 
-
 // Operand object list
 // Address Handler list
 // Region list
 // Namespace Node
-static _acpi_module_name: [u8; 7] = [101, 120, 100, 117, 109, 112, 0];
+static _acpi_module_name: [u8; 7] = *b"exdump\0";
 
 // Object Descriptor info tables
 //
 // Note: The first table entry must be an INIT opcode and must contain
 // the table length (number of table entries)
-static mut acpi_ex_dump_integer: __SlateAlign16<[acpi_exdump_info; 2]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 2]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 5u8, offset: (core::mem::offset_of!(acpi_operand_object, integer.value) as u64) as u8, name: (b"Value\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_integer: __SlateAlign16<[acpi_exdump_info; 2]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 2]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 5u8,
+            offset: core::mem::offset_of!(acpi_operand_object, integer.value) as u8,
+            name: c"Value".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_string: __SlateAlign16<[acpi_exdump_info; 4]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 4]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, string.length) as u64) as u8, name: (b"Length\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, string.pointer) as u64) as u8, name: (b"Pointer\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 9u8, offset: 0u8, name: core::ptr::null::<u8>() }]);
+static mut acpi_ex_dump_string: __SlateAlign16<[acpi_exdump_info; 4]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, string.length) as u8,
+            name: c"Length".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, string.pointer) as u8,
+            name: c"Pointer".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 9u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+        },
+    ],
+);
 
-static mut acpi_ex_dump_buffer: __SlateAlign16<[acpi_exdump_info; 5]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 5]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, buffer.length) as u64) as u8, name: (b"Length\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, buffer.pointer) as u64) as u8, name: (b"Pointer\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_operand_object, buffer.node) as u64) as u8, name: (b"Parent Node\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 10u8, offset: 0u8, name: core::ptr::null::<u8>() }]);
+static mut acpi_ex_dump_buffer: __SlateAlign16<[acpi_exdump_info; 5]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, buffer.length) as u8,
+            name: c"Length".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, buffer.pointer) as u8,
+            name: c"Pointer".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_operand_object, buffer.node) as u8,
+            name: c"Parent Node".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 10u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+        },
+    ],
+);
 
-static mut acpi_ex_dump_package: __SlateAlign16<[acpi_exdump_info; 6]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 6]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_operand_object, package.node) as u64) as u8, name: (b"Parent Node\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, package.flags) as u64) as u8, name: (b"Flags\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, package.count) as u64) as u8, name: (b"Element Count\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, package.elements) as u64) as u8, name: (b"Element List\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 11u8, offset: 0u8, name: core::ptr::null::<u8>() }]);
+static mut acpi_ex_dump_package: __SlateAlign16<[acpi_exdump_info; 6]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_operand_object, package.node) as u8,
+            name: c"Parent Node".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, package.flags) as u8,
+            name: c"Flags".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, package.count) as u8,
+            name: c"Element Count".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, package.elements) as u8,
+            name: c"Element List".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 11u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+        },
+    ],
+);
 
-static mut acpi_ex_dump_device: __SlateAlign16<[acpi_exdump_info; 4]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 4]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 7u8, offset: 16u8, name: (b"System Notify\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: 24u8, name: (b"Device Notify\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 15u8, offset: (core::mem::offset_of!(acpi_operand_object, device.handler) as u64) as u8, name: (b"Handler\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_device: __SlateAlign16<[acpi_exdump_info; 4]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: 16u64 as u8,
+            name: c"System Notify".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: 24u64 as u8,
+            name: c"Device Notify".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 15u8,
+            offset: core::mem::offset_of!(acpi_operand_object, device.handler) as u8,
+            name: c"Handler".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_event: __SlateAlign16<[acpi_exdump_info; 2]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 2]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, event.os_semaphore) as u64) as u8, name: (b"OsSemaphore\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_event: __SlateAlign16<[acpi_exdump_info; 2]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 2]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, event.os_semaphore) as u8,
+            name: c"OsSemaphore".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_method: __SlateAlign16<[acpi_exdump_info; 9]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 9]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, method.info_flags) as u64) as u8, name: (b"Info Flags\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, method.param_count) as u64) as u8, name: (b"Parameter Count\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, method.sync_level) as u64) as u8, name: (b"Sync Level\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, method.mutex) as u64) as u8, name: (b"Mutex\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 3u8, offset: (core::mem::offset_of!(acpi_operand_object, method.owner_id) as u64) as u8, name: (b"Owner Id\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, method.thread_count) as u64) as u8, name: (b"Thread Count\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, method.aml_length) as u64) as u8, name: (b"Aml Length\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, method.aml_start) as u64) as u8, name: (b"Aml Start\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_method: __SlateAlign16<[acpi_exdump_info; 9]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 9]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, method.info_flags) as u8,
+            name: c"Info Flags".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, method.param_count) as u8,
+            name: c"Parameter Count".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, method.sync_level) as u8,
+            name: c"Sync Level".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, method.mutex) as u8,
+            name: c"Mutex".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 3u8,
+            offset: core::mem::offset_of!(acpi_operand_object, method.owner_id) as u8,
+            name: c"Owner Id".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, method.thread_count)
+                as u8,
+            name: c"Thread Count".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, method.aml_length) as u8,
+            name: c"Aml Length".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, method.aml_start) as u8,
+            name: c"Aml Start".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_mutex: __SlateAlign16<[acpi_exdump_info; 6]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 6]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, mutex.sync_level) as u64) as u8, name: (b"Sync Level\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, mutex.original_sync_level) as u64) as u8, name: (b"Original Sync Level\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, mutex.owner_thread) as u64) as u8, name: (b"Owner Thread\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 3u8, offset: (core::mem::offset_of!(acpi_operand_object, mutex.acquisition_depth) as u64) as u8, name: (b"Acquire Depth\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, mutex.os_mutex) as u64) as u8, name: (b"OsMutex\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_mutex: __SlateAlign16<[acpi_exdump_info; 6]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, mutex.sync_level) as u8,
+            name: c"Sync Level".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, mutex.original_sync_level)
+                as u8,
+            name: c"Original Sync Level".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, mutex.owner_thread) as u8,
+            name: c"Owner Thread".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 3u8,
+            offset: core::mem::offset_of!(acpi_operand_object, mutex.acquisition_depth)
+                as u8,
+            name: c"Acquire Depth".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, mutex.os_mutex) as u8,
+            name: c"OsMutex".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_region: __SlateAlign16<[acpi_exdump_info; 8]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 8]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, region.space_id) as u64) as u8, name: (b"Space Id\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, region.flags) as u64) as u8, name: (b"Flags\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_operand_object, region.node) as u64) as u8, name: (b"Parent Node\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 8u8, offset: (core::mem::offset_of!(acpi_operand_object, region.address) as u64) as u8, name: (b"Address\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, region.length) as u64) as u8, name: (b"Length\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 15u8, offset: (core::mem::offset_of!(acpi_operand_object, region.handler) as u64) as u8, name: (b"Handler\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, region.next) as u64) as u8, name: (b"Next\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_region: __SlateAlign16<[acpi_exdump_info; 8]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 8]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, region.space_id) as u8,
+            name: c"Space Id".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, region.flags) as u8,
+            name: c"Flags".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_operand_object, region.node) as u8,
+            name: c"Parent Node".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 8u8,
+            offset: core::mem::offset_of!(acpi_operand_object, region.address) as u8,
+            name: c"Address".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, region.length) as u8,
+            name: c"Length".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 15u8,
+            offset: core::mem::offset_of!(acpi_operand_object, region.handler) as u8,
+            name: c"Handler".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, region.next) as u8,
+            name: c"Next".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_power: __SlateAlign16<[acpi_exdump_info; 6]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 6]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, power_resource.system_level) as u64) as u8, name: (b"System Level\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, power_resource.resource_order) as u64) as u8, name: (b"Resource Order\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: 16u8, name: (b"System Notify\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: 24u8, name: (b"Device Notify\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, power_resource.handler) as u64) as u8, name: (b"Handler\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_power: __SlateAlign16<[acpi_exdump_info; 6]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, power_resource.system_level)
+                as u8,
+            name: c"System Level".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, power_resource.resource_order)
+                as u8,
+            name: c"Resource Order".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: 16u64 as u8,
+            name: c"System Notify".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: 24u64 as u8,
+            name: c"Device Notify".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, power_resource.handler)
+                as u8,
+            name: c"Handler".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_processor: __SlateAlign16<[acpi_exdump_info; 7]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 7]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, processor.proc_id) as u64) as u8, name: (b"Processor ID\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, processor.length) as u64) as u8, name: (b"Length\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 8u8, offset: (core::mem::offset_of!(acpi_operand_object, processor.address) as u64) as u8, name: (b"Address\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: 16u8, name: (b"System Notify\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: 24u8, name: (b"Device Notify\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, processor.handler) as u64) as u8, name: (b"Handler\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_processor: __SlateAlign16<[acpi_exdump_info; 7]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 7]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, processor.proc_id) as u8,
+            name: c"Processor ID".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, processor.length) as u8,
+            name: c"Length".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 8u8,
+            offset: core::mem::offset_of!(acpi_operand_object, processor.address) as u8,
+            name: c"Address".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: 16u64 as u8,
+            name: c"System Notify".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: 24u64 as u8,
+            name: c"Device Notify".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, processor.handler) as u8,
+            name: c"Handler".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_thermal: __SlateAlign16<[acpi_exdump_info; 4]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 4]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 7u8, offset: 16u8, name: (b"System Notify\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: 24u8, name: (b"Device Notify\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, thermal_zone.handler) as u64) as u8, name: (b"Handler\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_thermal: __SlateAlign16<[acpi_exdump_info; 4]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: 16u64 as u8,
+            name: c"System Notify".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: 24u64 as u8,
+            name: c"Device Notify".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, thermal_zone.handler)
+                as u8,
+            name: c"Handler".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_buffer_field: __SlateAlign16<[acpi_exdump_info; 3]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 3]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 12u8, offset: 0u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, buffer_field.buffer_obj) as u64) as u8, name: (b"Buffer Object\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_buffer_field: __SlateAlign16<[acpi_exdump_info; 3]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 3]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 12u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, buffer_field.buffer_obj)
+                as u8,
+            name: c"Buffer Object".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_region_field: __SlateAlign16<[acpi_exdump_info; 5]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 5]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 12u8, offset: 0u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, field.access_length) as u64) as u8, name: (b"AccessLength\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, field.region_obj) as u64) as u8, name: (b"Region Object\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, field.resource_buffer) as u64) as u8, name: (b"ResourceBuffer\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_region_field: __SlateAlign16<[acpi_exdump_info; 5]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 12u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, field.access_length)
+                as u8,
+            name: c"AccessLength".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, field.region_obj) as u8,
+            name: c"Region Object".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, field.resource_buffer)
+                as u8,
+            name: c"ResourceBuffer".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_bank_field: __SlateAlign16<[acpi_exdump_info; 5]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 5]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 12u8, offset: 0u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, bank_field.value) as u64) as u8, name: (b"Value\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, bank_field.region_obj) as u64) as u8, name: (b"Region Object\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, bank_field.bank_obj) as u64) as u8, name: (b"Bank Object\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_bank_field: __SlateAlign16<[acpi_exdump_info; 5]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 12u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, bank_field.value) as u8,
+            name: c"Value".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, bank_field.region_obj)
+                as u8,
+            name: c"Region Object".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, bank_field.bank_obj)
+                as u8,
+            name: c"Bank Object".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_index_field: __SlateAlign16<[acpi_exdump_info; 5]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 5]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 12u8, offset: 0u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, index_field.value) as u64) as u8, name: (b"Value\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, index_field.index_obj) as u64) as u8, name: (b"Index Object\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, index_field.data_obj) as u64) as u8, name: (b"Data Object\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_index_field: __SlateAlign16<[acpi_exdump_info; 5]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 12u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, index_field.value) as u8,
+            name: c"Value".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, index_field.index_obj)
+                as u8,
+            name: c"Index Object".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, index_field.data_obj)
+                as u8,
+            name: c"Data Object".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_reference: __SlateAlign16<[acpi_exdump_info; 9]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 9]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, reference.class) as u64) as u8, name: (b"Class\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, reference.target_type) as u64) as u8, name: (b"Target Type\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, reference.value) as u64) as u8, name: (b"Value\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, reference.object) as u64) as u8, name: (b"Object Desc\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_operand_object, reference.node) as u64) as u8, name: (b"Node\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, reference.r#where) as u64) as u8, name: (b"Where\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, reference.index_pointer) as u64) as u8, name: (b"Index Pointer\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 13u8, offset: 0u8, name: core::ptr::null::<u8>() }]);
+static mut acpi_ex_dump_reference: __SlateAlign16<[acpi_exdump_info; 9]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 9]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, reference.class) as u8,
+            name: c"Class".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, reference.target_type)
+                as u8,
+            name: c"Target Type".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, reference.value) as u8,
+            name: c"Value".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, reference.object) as u8,
+            name: c"Object Desc".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_operand_object, reference.node) as u8,
+            name: c"Node".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, reference.r#where) as u8,
+            name: c"Where".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, reference.index_pointer)
+                as u8,
+            name: c"Index Pointer".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 13u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+        },
+    ],
+);
 
-static mut acpi_ex_dump_address_handler: __SlateAlign16<[acpi_exdump_info; 6]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 6]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, address_space.space_id) as u64) as u8, name: (b"Space Id\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 15u8, offset: (core::mem::offset_of!(acpi_operand_object, address_space.next) as u64) as u8, name: (b"Next\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 16u8, offset: (core::mem::offset_of!(acpi_operand_object, address_space.region_list) as u64) as u8, name: (b"Region List\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_operand_object, address_space.node) as u64) as u8, name: (b"Node\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, address_space.context) as u64) as u8, name: (b"Context\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_address_handler: __SlateAlign16<[acpi_exdump_info; 6]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, address_space.space_id)
+                as u8,
+            name: c"Space Id".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 15u8,
+            offset: core::mem::offset_of!(acpi_operand_object, address_space.next) as u8,
+            name: c"Next".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 16u8,
+            offset: core::mem::offset_of!(acpi_operand_object, address_space.region_list)
+                as u8,
+            name: c"Region List".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_operand_object, address_space.node) as u8,
+            name: c"Node".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, address_space.context)
+                as u8,
+            name: c"Context".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_notify: __SlateAlign16<[acpi_exdump_info; 7]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 7]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_operand_object, notify.node) as u64) as u8, name: (b"Node\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, notify.handler_type) as u64) as u8, name: (b"Handler Type\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, notify.handler) as u64) as u8, name: (b"Handler\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, notify.context) as u64) as u8, name: (b"Context\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: 48u8, name: (b"Next System Notify\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: 56u8, name: (b"Next Device Notify\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_notify: __SlateAlign16<[acpi_exdump_info; 7]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 7]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_operand_object, notify.node) as u8,
+            name: c"Node".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, notify.handler_type)
+                as u8,
+            name: c"Handler Type".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, notify.handler) as u8,
+            name: c"Handler".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, notify.context) as u8,
+            name: c"Context".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: 48u64 as u8,
+            name: c"Next System Notify".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: 56u64 as u8,
+            name: c"Next Device Notify".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_extra: __SlateAlign16<[acpi_exdump_info; 6]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 6]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, extra.method_REG) as u64) as u8, name: (b"_REG Method\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_operand_object, extra.scope_node) as u64) as u8, name: (b"Scope Node\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, extra.region_context) as u64) as u8, name: (b"Region Context\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, extra.aml_start) as u64) as u8, name: (b"Aml Start\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, extra.aml_length) as u64) as u8, name: (b"Aml Length\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_extra: __SlateAlign16<[acpi_exdump_info; 6]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, extra.method_REG) as u8,
+            name: c"_REG Method".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_operand_object, extra.scope_node) as u8,
+            name: c"Scope Node".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, extra.region_context)
+                as u8,
+            name: c"Region Context".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, extra.aml_start) as u8,
+            name: c"Aml Start".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, extra.aml_length) as u8,
+            name: c"Aml Length".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_data: __SlateAlign16<[acpi_exdump_info; 3]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 3]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, data.handler) as u64) as u8, name: (b"Handler\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 7u8, offset: (core::mem::offset_of!(acpi_operand_object, data.pointer) as u64) as u8, name: (b"Raw Data\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_data: __SlateAlign16<[acpi_exdump_info; 3]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 3]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, data.handler) as u8,
+            name: c"Handler".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 7u8,
+            offset: core::mem::offset_of!(acpi_operand_object, data.pointer) as u8,
+            name: c"Raw Data".as_ptr() as *const u8,
+        },
+    ],
+);
 
 // Miscellaneous tables
-static mut acpi_ex_dump_common: __SlateAlign16<[acpi_exdump_info; 5]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 5]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 1u8, offset: 0u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 3u8, offset: (core::mem::offset_of!(acpi_operand_object, common.reference_count) as u64) as u8, name: (b"Reference Count\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, common.flags) as u64) as u8, name: (b"Flags\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 14u8, offset: (core::mem::offset_of!(acpi_operand_object, common.next_object) as u64) as u8, name: (b"Object List\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_common: __SlateAlign16<[acpi_exdump_info; 5]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 1u8,
+            offset: 0u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 3u8,
+            offset: core::mem::offset_of!(acpi_operand_object, common.reference_count)
+                as u8,
+            name: c"Reference Count".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, common.flags) as u8,
+            name: c"Flags".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 14u8,
+            offset: core::mem::offset_of!(acpi_operand_object, common.next_object) as u8,
+            name: c"Object List".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_field_common: __SlateAlign16<[acpi_exdump_info; 7]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 7]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, common_field.field_flags) as u64) as u8, name: (b"Field Flags\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, common_field.access_byte_width) as u64) as u8, name: (b"Access Byte Width\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, common_field.bit_length) as u64) as u8, name: (b"Bit Length\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 2u8, offset: (core::mem::offset_of!(acpi_operand_object, common_field.start_field_bit_offset) as u64) as u8, name: (b"Field Bit Offset\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 4u8, offset: (core::mem::offset_of!(acpi_operand_object, common_field.base_byte_offset) as u64) as u8, name: (b"Base Byte Offset\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_operand_object, common_field.node) as u64) as u8, name: (b"Parent Node\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_field_common: __SlateAlign16<[acpi_exdump_info; 7]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 7]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, common_field.field_flags)
+                as u8,
+            name: c"Field Flags".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, common_field.access_byte_width)
+                as u8,
+            name: c"Access Byte Width".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, common_field.bit_length)
+                as u8,
+            name: c"Bit Length".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 2u8,
+            offset: core::mem::offset_of!(acpi_operand_object, common_field.start_field_bit_offset)
+                as u8,
+            name: c"Field Bit Offset".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 4u8,
+            offset: core::mem::offset_of!(acpi_operand_object, common_field.base_byte_offset)
+                as u8,
+            name: c"Base Byte Offset".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_operand_object, common_field.node) as u8,
+            name: c"Parent Node".as_ptr() as *const u8,
+        },
+    ],
+);
 
-static mut acpi_ex_dump_node: __SlateAlign16<[acpi_exdump_info; 7]> = __SlateAlign16([acpi_exdump_info { opcode: 0u8, offset: ((core::mem::size_of::<[acpi_exdump_info; 7]>() as u64) / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8, name: core::ptr::null::<u8>() }, acpi_exdump_info { opcode: 3u8, offset: (core::mem::offset_of!(acpi_namespace_node, flags) as u64) as u8, name: (b"Flags\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 3u8, offset: (core::mem::offset_of!(acpi_namespace_node, owner_id) as u64) as u8, name: (b"Owner Id\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 14u8, offset: (core::mem::offset_of!(acpi_namespace_node, object) as u64) as u8, name: (b"Object List\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_namespace_node, parent) as u64) as u8, name: (b"Parent\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_namespace_node, child) as u64) as u8, name: (b"Child\0".as_ptr() as *mut u8) as *const u8 }, acpi_exdump_info { opcode: 17u8, offset: (core::mem::offset_of!(acpi_namespace_node, peer) as u64) as u8, name: (b"Peer\0".as_ptr() as *mut u8) as *const u8 }]);
+static mut acpi_ex_dump_node: __SlateAlign16<[acpi_exdump_info; 7]> = __SlateAlign16(
+    [
+        acpi_exdump_info {
+            opcode: 0u8,
+            offset: ((core::mem::size_of::<[acpi_exdump_info; 7]>() as u64)
+                / (core::mem::size_of::<acpi_exdump_info>() as u64)) as u8,
+            name: core::ptr::null::<u8>(),
+        },
+        acpi_exdump_info {
+            opcode: 3u8,
+            offset: core::mem::offset_of!(acpi_namespace_node, flags) as u8,
+            name: c"Flags".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 3u8,
+            offset: core::mem::offset_of!(acpi_namespace_node, owner_id) as u8,
+            name: c"Owner Id".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 14u8,
+            offset: core::mem::offset_of!(acpi_namespace_node, object) as u8,
+            name: c"Object List".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_namespace_node, parent) as u8,
+            name: c"Parent".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_namespace_node, child) as u8,
+            name: c"Child".as_ptr() as *const u8,
+        },
+        acpi_exdump_info {
+            opcode: 17u8,
+            offset: core::mem::offset_of!(acpi_namespace_node, peer) as u8,
+            name: c"Peer".as_ptr() as *const u8,
+        },
+    ],
+);
 
 // Dispatch table, indexed by object type
-static mut acpi_ex_dump_info: __SlateAlign16<[*mut acpi_exdump_info; 30]> = __SlateAlign16([core::ptr::null_mut::<acpi_exdump_info>(), unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_integer.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_string.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_buffer.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_package.0) as *mut acpi_exdump_info }, core::ptr::null_mut::<acpi_exdump_info>(), unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_device.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_event.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_method.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_mutex.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_region.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_power.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_processor.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_thermal.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_buffer_field.0) as *mut acpi_exdump_info }, core::ptr::null_mut::<acpi_exdump_info>(), core::ptr::null_mut::<acpi_exdump_info>(), unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_region_field.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_bank_field.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_index_field.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_reference.0) as *mut acpi_exdump_info }, core::ptr::null_mut::<acpi_exdump_info>(), core::ptr::null_mut::<acpi_exdump_info>(), unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_notify.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_address_handler.0) as *mut acpi_exdump_info }, core::ptr::null_mut::<acpi_exdump_info>(), core::ptr::null_mut::<acpi_exdump_info>(), core::ptr::null_mut::<acpi_exdump_info>(), unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_extra.0) as *mut acpi_exdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_data.0) as *mut acpi_exdump_info }]);
+static mut acpi_ex_dump_info: __SlateAlign16<[*mut acpi_exdump_info; 30]> = __SlateAlign16(
+    unsafe {
+        [
+            core::ptr::null_mut::<acpi_exdump_info>(),
+            core::ptr::addr_of_mut!(acpi_ex_dump_integer.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_string.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_buffer.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_package.0) as *mut acpi_exdump_info,
+            core::ptr::null_mut::<acpi_exdump_info>(),
+            core::ptr::addr_of_mut!(acpi_ex_dump_device.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_event.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_method.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_mutex.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_region.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_power.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_processor.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_thermal.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_buffer_field.0)
+                as *mut acpi_exdump_info,
+            core::ptr::null_mut::<acpi_exdump_info>(),
+            core::ptr::null_mut::<acpi_exdump_info>(),
+            core::ptr::addr_of_mut!(acpi_ex_dump_region_field.0)
+                as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_bank_field.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_index_field.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_reference.0) as *mut acpi_exdump_info,
+            core::ptr::null_mut::<acpi_exdump_info>(),
+            core::ptr::null_mut::<acpi_exdump_info>(),
+            core::ptr::addr_of_mut!(acpi_ex_dump_notify.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_address_handler.0)
+                as *mut acpi_exdump_info,
+            core::ptr::null_mut::<acpi_exdump_info>(),
+            core::ptr::null_mut::<acpi_exdump_info>(),
+            core::ptr::null_mut::<acpi_exdump_info>(),
+            core::ptr::addr_of_mut!(acpi_ex_dump_extra.0) as *mut acpi_exdump_info,
+            core::ptr::addr_of_mut!(acpi_ex_dump_data.0) as *mut acpi_exdump_info,
+        ]
+    },
+);
 
 // FUNCTION:    acpi_ex_dump_object
 //
@@ -3020,141 +3923,299 @@ static mut acpi_ex_dump_info: __SlateAlign16<[*mut acpi_exdump_info; 30]> = __Sl
 // RETURN:      None
 //
 // DESCRIPTION: Walk the info table for this object
-fn acpi_ex_dump_object(obj_desc: *mut acpi_operand_object, mut info: *mut acpi_exdump_info) {
-let mut count: u8 = 0;
-let mut start: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut data: *mut acpi_operand_object = core::ptr::null_mut::<acpi_operand_object>();
-let mut next: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-if info.is_null() {
-unsafe { acpi_os_printf(c"ExDumpObject: Display not implemented for object type %s\n".as_ptr() as *const u8, acpi_ut_get_object_type_name(obj_desc)) };
-return;
-}
-// First table entry must contain the table length (# of table entries)
-count = unsafe { (*info).offset };
-while count != 0 {
-if obj_desc.is_null() {
-return;
-}
-let target: *mut u8 = ACPI_ADD_PTR__2!(u8, obj_desc, unsafe { (*info).offset });
-let name: *const u8 = unsafe { (*info).name };
-match (unsafe { (*info).opcode }) as i32 {
-0 => {
-}
-1 => {
-unsafe { acpi_os_printf(c"%20s : %2.2X [%s]\n".as_ptr() as *const u8, c"Type".as_ptr() as *mut u8, (*obj_desc).common.r#type as i32, acpi_ut_get_object_type_name(obj_desc)) };
-}
-2 => {
-unsafe { acpi_os_printf(c"%20s : %2.2X\n".as_ptr() as *const u8, name, *target as i32) };
-}
-3 => {
-unsafe { acpi_os_printf(c"%20s : %4.4X\n".as_ptr() as *const u8, name, ACPI_GET16!(target) as i32) };
-}
-4 => {
-unsafe { acpi_os_printf(c"%20s : %8.8X\n".as_ptr() as *const u8, name, ACPI_GET32!(target)) };
-}
-5 => {
-unsafe { acpi_os_printf(c"%20s : %8.8X%8.8X\n".as_ptr() as *const u8, c"Value".as_ptr() as *mut u8, ACPI_HIDWORD!(unsafe { *((target as u64) as *mut u64) }), ACPI_LODWORD!(unsafe { *((target as u64) as *mut u64) })) };
-}
-7 | 8 => {
-acpi_ex_out_pointer(name, (unsafe { *((target as u64) as *mut *mut ()) }) as *const ());
-}
-9 => {
-unsafe { acpi_ut_print_string((*obj_desc).string.pointer, 255u16) };
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-10 => {
-ACPI_DUMP_BUFFER__2!(unsafe { (*obj_desc).buffer.pointer }, unsafe { (*obj_desc).buffer.length });
-}
-11 => {
-unsafe { acpi_os_printf(c"\nPackage Contents:\n".as_ptr() as *const u8) }; // Dump the package contents
-acpi_ex_dump_package_obj(obj_desc, 0u32, 0u32);
-}
-12 => {
-acpi_ex_dump_object(obj_desc, unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_field_common.0) as *mut acpi_exdump_info });
-}
-13 => {
-acpi_ex_out_string(c"Class Name".as_ptr() as *const u8, unsafe { acpi_ut_get_reference_name(obj_desc) });
-acpi_ex_dump_reference_obj(obj_desc);
-}
-14 => {
-start = (unsafe { *((target as u64) as *mut *mut ()) }) as *mut acpi_operand_object;
-next = start;
-unsafe { acpi_os_printf(c"%20s : %p ".as_ptr() as *const u8, name, next) };
-if !next.is_null() {
-unsafe { acpi_os_printf(c"%s (Type %2.2X)".as_ptr() as *const u8, acpi_ut_get_object_type_name(next), (*next).common.r#type as i32) };
-while !unsafe { (*next).common.next_object }.is_null() {
-if ((unsafe { (*next).common.r#type }) as i32) == 29 && data.is_null() {
-data = next;
-}
-next = unsafe { (*next).common.next_object };
-unsafe { acpi_os_printf(c"->%p(%s %2.2X)".as_ptr() as *const u8, next, acpi_ut_get_object_type_name(next), (*next).common.r#type as i32) };
-if next == start || next == data {
-unsafe { acpi_os_printf(c"\n**** Error: Object list appears to be circular linked".as_ptr() as *const u8) };
-break;
-}
-}
-} else {
-unsafe { acpi_os_printf(c"- No attached objects".as_ptr() as *const u8) };
-}
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-15 => {
-start = (unsafe { *((target as u64) as *mut *mut ()) }) as *mut acpi_operand_object;
-next = start;
-unsafe { acpi_os_printf(c"%20s : %p".as_ptr() as *const u8, name, next) };
-if !next.is_null() {
-unsafe { acpi_os_printf(c"(%s %2.2X)".as_ptr() as *const u8, acpi_ut_get_object_type_name(next), (*next).address_space.space_id as i32) };
-while !unsafe { (*next).address_space.next }.is_null() {
-if ((unsafe { (*next).common.r#type }) as i32) == 29 && data.is_null() {
-data = next;
-}
-next = unsafe { (*next).address_space.next };
-unsafe { acpi_os_printf(c"->%p(%s %2.2X)".as_ptr() as *const u8, next, acpi_ut_get_object_type_name(next), (*next).address_space.space_id as i32) };
-if next == start || next == data {
-unsafe { acpi_os_printf(c"\n**** Error: Handler list appears to be circular linked".as_ptr() as *const u8) };
-break;
-}
-}
-}
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-16 => {
-start = (unsafe { *((target as u64) as *mut *mut ()) }) as *mut acpi_operand_object;
-next = start;
-unsafe { acpi_os_printf(c"%20s : %p".as_ptr() as *const u8, name, next) };
-if !next.is_null() {
-unsafe { acpi_os_printf(c"(%s %2.2X)".as_ptr() as *const u8, acpi_ut_get_object_type_name(next), (*next).common.r#type as i32) };
-while !unsafe { (*next).region.next }.is_null() {
-if ((unsafe { (*next).common.r#type }) as i32) == 29 && data.is_null() {
-data = next;
-}
-next = unsafe { (*next).region.next };
-unsafe { acpi_os_printf(c"->%p(%s %2.2X)".as_ptr() as *const u8, next, acpi_ut_get_object_type_name(next), (*next).common.r#type as i32) };
-if next == start || next == data {
-unsafe { acpi_os_printf(c"\n**** Error: Region list appears to be circular linked".as_ptr() as *const u8) };
-break;
-}
-}
-}
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-17 => {
-let node: *mut acpi_namespace_node = unsafe { *((target as u64) as *mut *mut acpi_namespace_node) };
-unsafe { acpi_os_printf(c"%20s : %p".as_ptr() as *const u8, name, node) };
-if !node.is_null() {
-unsafe { acpi_os_printf(c" [%4.4s]".as_ptr() as *const u8, (*node).name.ascii.as_mut_ptr() as *mut u8) };
-}
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-_ => {
-unsafe { acpi_os_printf(c"**** Invalid table opcode [%X] ****\n".as_ptr() as *const u8, (*info).opcode as i32) };
-return;
-}
-}
-let __v4: *mut acpi_exdump_info = info;
-info = __v4.wrapping_offset(1 as isize);
-count = (count as i32).wrapping_sub(1) as u8;
-}
+fn acpi_ex_dump_object(
+    obj_desc: *mut acpi_operand_object,
+    mut info: *mut acpi_exdump_info,
+) {
+    let mut target: *mut u8 = core::ptr::null_mut();
+    let mut name: *const u8 = core::ptr::null();
+    let mut count: u8 = 0;
+    let mut start: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut data: *mut acpi_operand_object = core::ptr::null_mut::<acpi_operand_object>();
+    let mut next: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut node: *mut acpi_namespace_node = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(info) {
+        unsafe {
+            acpi_os_printf(
+                c"ExDumpObject: Display not implemented for object type %s\n".as_ptr()
+                    as *const u8,
+                acpi_ut_get_object_type_name(obj_desc),
+            )
+        };
+        return;
+    }
+    // First table entry must contain the table length (# of table entries)
+    count = unsafe { (*info).offset };
+    while count != 0 {
+        if ::slate_support::opaque_is_null(obj_desc) {
+            return;
+        }
+        target = unsafe { ACPI_ADD_PTR__2!(u8, obj_desc, (*info).offset) };
+        name = unsafe { (*info).name };
+        match unsafe { (*info).opcode as i32 } {
+            0 => {}
+            1 => {
+                unsafe {
+                    acpi_os_printf(
+                        c"%20s : %2.2X [%s]\n".as_ptr() as *const u8,
+                        c"Type".as_ptr() as *mut u8,
+                        (*obj_desc).common.r#type as i32,
+                        acpi_ut_get_object_type_name(obj_desc),
+                    )
+                };
+            }
+            2 => {
+                unsafe {
+                    acpi_os_printf(
+                        c"%20s : %2.2X\n".as_ptr() as *const u8,
+                        name,
+                        *target as i32,
+                    )
+                };
+            }
+            3 => {
+                unsafe {
+                    acpi_os_printf(
+                        c"%20s : %4.4X\n".as_ptr() as *const u8,
+                        name,
+                        ACPI_GET16!(target) as i32,
+                    )
+                };
+            }
+            4 => {
+                unsafe {
+                    acpi_os_printf(
+                        c"%20s : %8.8X\n".as_ptr() as *const u8,
+                        name,
+                        ACPI_GET32!(target),
+                    )
+                };
+            }
+            5 => {
+                unsafe {
+                    acpi_os_printf(
+                        c"%20s : %8.8X%8.8X\n".as_ptr() as *const u8,
+                        c"Value".as_ptr() as *mut u8,
+                        ACPI_HIDWORD!(*((target as u64) as *mut u64)),
+                        ACPI_LODWORD__2!(*((target as u64) as *mut u64)),
+                    )
+                };
+            }
+            7 | 8 => {
+                acpi_ex_out_pointer(
+                    name,
+                    unsafe { *((target as u64) as *mut *mut ()) as *const () },
+                );
+            }
+            9 => {
+                unsafe {
+                    acpi_ut_print_string(
+                        (*obj_desc).string.pointer,
+                        ACPI_UINT8_MAX as u16,
+                    )
+                };
+                unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+            }
+            10 => {
+                unsafe {
+                    ACPI_DUMP_BUFFER__2!(
+                        (*obj_desc).buffer.pointer,
+                        (*obj_desc).buffer.length
+                    );
+                }
+            }
+            11 => {
+                unsafe {
+                    acpi_os_printf(c"\nPackage Contents:\n".as_ptr() as *const u8)
+                }; // Dump the package contents
+                acpi_ex_dump_package_obj(obj_desc, 0u32, 0u32);
+            }
+            12 => {
+                acpi_ex_dump_object(
+                    obj_desc,
+                    unsafe {
+                        core::ptr::addr_of_mut!(acpi_ex_dump_field_common.0)
+                            as *mut acpi_exdump_info
+                    },
+                );
+            }
+            13 => {
+                acpi_ex_out_string(
+                    c"Class Name".as_ptr() as *const u8,
+                    unsafe { acpi_ut_get_reference_name(obj_desc) },
+                );
+                acpi_ex_dump_reference_obj(obj_desc);
+            }
+            14 => {
+                start = unsafe {
+                    *((target as u64) as *mut *mut ()) as *mut acpi_operand_object
+                };
+                next = start;
+                unsafe {
+                    acpi_os_printf(c"%20s : %p ".as_ptr() as *const u8, name, next)
+                };
+                if !::slate_support::opaque_is_null(next) {
+                    unsafe {
+                        acpi_os_printf(
+                            c"%s (Type %2.2X)".as_ptr() as *const u8,
+                            acpi_ut_get_object_type_name(next),
+                            (*next).common.r#type as i32,
+                        )
+                    };
+                    while !::slate_support::opaque_is_null(
+                        unsafe { (*next).common.next_object },
+                    ) {
+                        if (unsafe { (*next).common.r#type as i32 })
+                            == ACPI_TYPE_LOCAL_DATA
+                            && ::slate_support::opaque_is_null(data) {
+                            data = next;
+                        }
+                        next = unsafe { (*next).common.next_object };
+                        unsafe {
+                            acpi_os_printf(
+                                c"->%p(%s %2.2X)".as_ptr() as *const u8,
+                                next,
+                                acpi_ut_get_object_type_name(next),
+                                (*next).common.r#type as i32,
+                            )
+                        };
+                        if next == start || next == data {
+                            unsafe {
+                                acpi_os_printf(
+                                    c"\n**** Error: Object list appears to be circular linked"
+                                        .as_ptr() as *const u8,
+                                )
+                            };
+                            break;
+                        }
+                    }
+                } else {
+                    unsafe {
+                        acpi_os_printf(c"- No attached objects".as_ptr() as *const u8)
+                    };
+                }
+                unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+            }
+            15 => {
+                start = unsafe {
+                    *((target as u64) as *mut *mut ()) as *mut acpi_operand_object
+                };
+                next = start;
+                unsafe {
+                    acpi_os_printf(c"%20s : %p".as_ptr() as *const u8, name, next)
+                };
+                if !::slate_support::opaque_is_null(next) {
+                    unsafe {
+                        acpi_os_printf(
+                            c"(%s %2.2X)".as_ptr() as *const u8,
+                            acpi_ut_get_object_type_name(next),
+                            (*next).address_space.space_id as i32,
+                        )
+                    };
+                    while !::slate_support::opaque_is_null(
+                        unsafe { (*next).address_space.next },
+                    ) {
+                        if (unsafe { (*next).common.r#type as i32 })
+                            == ACPI_TYPE_LOCAL_DATA
+                            && ::slate_support::opaque_is_null(data) {
+                            data = next;
+                        }
+                        next = unsafe { (*next).address_space.next };
+                        unsafe {
+                            acpi_os_printf(
+                                c"->%p(%s %2.2X)".as_ptr() as *const u8,
+                                next,
+                                acpi_ut_get_object_type_name(next),
+                                (*next).address_space.space_id as i32,
+                            )
+                        };
+                        if next == start || next == data {
+                            unsafe {
+                                acpi_os_printf(
+                                    c"\n**** Error: Handler list appears to be circular linked"
+                                        .as_ptr() as *const u8,
+                                )
+                            };
+                            break;
+                        }
+                    }
+                }
+                unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+            }
+            16 => {
+                start = unsafe {
+                    *((target as u64) as *mut *mut ()) as *mut acpi_operand_object
+                };
+                next = start;
+                unsafe {
+                    acpi_os_printf(c"%20s : %p".as_ptr() as *const u8, name, next)
+                };
+                if !::slate_support::opaque_is_null(next) {
+                    unsafe {
+                        acpi_os_printf(
+                            c"(%s %2.2X)".as_ptr() as *const u8,
+                            acpi_ut_get_object_type_name(next),
+                            (*next).common.r#type as i32,
+                        )
+                    };
+                    while !::slate_support::opaque_is_null(
+                        unsafe { (*next).region.next },
+                    ) {
+                        if (unsafe { (*next).common.r#type as i32 })
+                            == ACPI_TYPE_LOCAL_DATA
+                            && ::slate_support::opaque_is_null(data) {
+                            data = next;
+                        }
+                        next = unsafe { (*next).region.next };
+                        unsafe {
+                            acpi_os_printf(
+                                c"->%p(%s %2.2X)".as_ptr() as *const u8,
+                                next,
+                                acpi_ut_get_object_type_name(next),
+                                (*next).common.r#type as i32,
+                            )
+                        };
+                        if next == start || next == data {
+                            unsafe {
+                                acpi_os_printf(
+                                    c"\n**** Error: Region list appears to be circular linked"
+                                        .as_ptr() as *const u8,
+                                )
+                            };
+                            break;
+                        }
+                    }
+                }
+                unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+            }
+            17 => {
+                node = unsafe { *((target as u64) as *mut *mut acpi_namespace_node) };
+                unsafe {
+                    acpi_os_printf(c"%20s : %p".as_ptr() as *const u8, name, node)
+                };
+                if !::slate_support::opaque_is_null(node) {
+                    unsafe {
+                        acpi_os_printf(
+                            c" [%4.4s]".as_ptr() as *const u8,
+                            (*node).name.ascii.as_mut_ptr(),
+                        )
+                    };
+                }
+                unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+            }
+            _ => {
+                unsafe {
+                    acpi_os_printf(
+                        c"**** Invalid table opcode [%X] ****\n".as_ptr() as *const u8,
+                        (*info).opcode as i32,
+                    )
+                };
+                return;
+            }
+        }
+        info = info.wrapping_offset(1 as isize);
+        count = (count as i32).wrapping_sub(1) as u8;
+    }
 }
 
 // FUNCTION:    acpi_ex_dump_operand
@@ -3167,194 +4228,352 @@ count = (count as i32).wrapping_sub(1) as u8;
 // DESCRIPTION: Dump an operand object
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_dump_operand(obj_desc: *mut acpi_operand_object, depth: u32) {
-let mut length: u32 = 0;
-let mut index: u32 = 0;
-// Check if debug output enabled
-if !ACPI_IS_DEBUG_ENABLED__2!(512i32, 128i32) {
-return;
-}
-if obj_desc.is_null() {
-// This could be a null element of a package
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 598u32, c"acpi_ex_dump_operand".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"Null Object Descriptor\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-return;
-}
-if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) == 15 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 603u32, c"acpi_ex_dump_operand".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"%p Namespace Node: ".as_ptr() as *const u8, obj_desc) };
-}
-if true {
-break;
-}
-}
-ACPI_DUMP_ENTRY!(obj_desc, 512i32);
-return;
-}
-if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) != 14 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 610u32, c"acpi_ex_dump_operand".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"%p is not a node or operand object: [%s]\n".as_ptr() as *const u8, obj_desc, acpi_ut_get_descriptor_name(obj_desc as *mut ())) };
-}
-if true {
-break;
-}
-}
-ACPI_DUMP_BUFFER__3!(obj_desc, core::mem::size_of::<acpi_operand_object>() as u64);
-return;
-}
-// obj_desc is a valid object
-if depth > 0 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 621u32, c"acpi_ex_dump_operand".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"%*s[%u] %p Refs=%u ".as_ptr() as *const u8, depth, c" ".as_ptr() as *mut u8, depth, obj_desc, (*obj_desc).common.reference_count as i32) };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 625u32, c"acpi_ex_dump_operand".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"%p Refs=%u ".as_ptr() as *const u8, obj_desc, (*obj_desc).common.reference_count as i32) };
-}
-if true {
-break;
-}
-}
-}
-// Decode object type
-match (unsafe { (*obj_desc).common.r#type }) as i32 {
-20 => {
-unsafe { acpi_os_printf(c"Reference: [%s] ".as_ptr() as *const u8, acpi_ut_get_reference_name(obj_desc)) };
-match (unsafe { (*obj_desc).reference.class }) as i32 {
-6 => {
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-3 => {
-unsafe { acpi_os_printf(c"%p\n".as_ptr() as *const u8, (*obj_desc).reference.object) };
-}
-4 => {
-unsafe { acpi_os_printf(c"Table Index %X\n".as_ptr() as *const u8, (*obj_desc).reference.value) };
-}
-2 => {
-unsafe { acpi_os_printf(c"%p [%s]\n".as_ptr() as *const u8, (*obj_desc).reference.object, acpi_ut_get_type_name((*((*obj_desc).reference.object as *mut acpi_operand_object)).common.r#type as u32)) };
-}
-5 => {
-unsafe { acpi_ut_repair_name((*(*obj_desc).reference.node).name.ascii.as_mut_ptr() as *mut u8) };
-unsafe { acpi_os_printf(c"- [%4.4s] (Node %p)\n".as_ptr() as *const u8, (*(*obj_desc).reference.node).name.ascii.as_mut_ptr() as *mut u8, (*obj_desc).reference.node) };
-}
-0 | 1 => {
-unsafe { acpi_os_printf(c"%X\n".as_ptr() as *const u8, (*obj_desc).reference.value) };
-}
-_ => {
-unsafe { acpi_os_printf(c"%2.2X\n".as_ptr() as *const u8, (*obj_desc).reference.class as i32) }; // Unknown reference class
-}
-}
-}
-3 => {
-unsafe { acpi_os_printf(c"Buffer length %.2X @ %p\n".as_ptr() as *const u8, (*obj_desc).buffer.length, (*obj_desc).buffer.pointer) };
-// Debug only -- dump the buffer contents
-if !unsafe { (*obj_desc).buffer.pointer }.is_null() {
-length = unsafe { (*obj_desc).buffer.length };
-if length > 128 {
-length = 128;
-}
-unsafe { acpi_os_printf(c"Buffer Contents: (displaying length 0x%.2X)\n".as_ptr() as *const u8, length) };
-ACPI_DUMP_BUFFER__2!(unsafe { (*obj_desc).buffer.pointer }, length);
-}
-}
-1 => {
-unsafe { acpi_os_printf(c"Integer %8.8X%8.8X\n".as_ptr() as *const u8, ACPI_HIDWORD!(unsafe { (*obj_desc).integer.value }), ACPI_LODWORD!(unsafe { (*obj_desc).integer.value })) };
-}
-4 => {
-unsafe { acpi_os_printf(c"Package [Len %X] ElementArray %p\n".as_ptr() as *const u8, (*obj_desc).package.count, (*obj_desc).package.elements) };
-// If elements exist, package element pointer is valid,
-// and debug_level exceeds 1, dump package's elements.
-if (unsafe { (*obj_desc).package.count }) != 0 && !unsafe { (*obj_desc).package.elements }.is_null() && (unsafe { acpi_dbg_level }) > 1 {
-index = 0;
-while index < unsafe { (*obj_desc).package.count } {
-acpi_ex_dump_operand(unsafe { *unsafe { (*obj_desc).package.elements }.wrapping_offset(index as isize) }, depth.wrapping_add(1));
-index = index.wrapping_add(1);
-}
-}
-}
-10 => {
-unsafe { acpi_os_printf(c"Region %s (%X)".as_ptr() as *const u8, acpi_ut_get_region_name((*obj_desc).region.space_id), (*obj_desc).region.space_id as i32) };
-// If the address and length have not been evaluated,
-// don't print them.
-if ((unsafe { (*obj_desc).region.flags }) as i32) & 4 == 0 {
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-} else {
-unsafe { acpi_os_printf(c" base %8.8X%8.8X Length %X\n".as_ptr() as *const u8, ACPI_HIDWORD!(unsafe { (*obj_desc).region.address }), ACPI_LODWORD!(unsafe { (*obj_desc).region.address }), (*obj_desc).region.length) };
-}
-}
-2 => {
-unsafe { acpi_os_printf(c"String length %X @ %p ".as_ptr() as *const u8, (*obj_desc).string.length, (*obj_desc).string.pointer) };
-unsafe { acpi_ut_print_string((*obj_desc).string.pointer, 255u16) };
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-18 => {
-unsafe { acpi_os_printf(c"BankField\n".as_ptr() as *const u8) };
-}
-17 => {
-unsafe { acpi_os_printf(c"RegionField: Bits=%X AccWidth=%X Lock=%X Update=%X at byte=%X bit=%X of below:\n".as_ptr() as *const u8, (*obj_desc).field.bit_length, (*obj_desc).field.access_byte_width as i32, ((*obj_desc).field.field_flags as i32) & 16, ((*obj_desc).field.field_flags as i32) & 96, (*obj_desc).field.base_byte_offset, (*obj_desc).field.start_field_bit_offset as i32) };
-acpi_ex_dump_operand(unsafe { (*obj_desc).field.region_obj }, depth.wrapping_add(1));
-}
-19 => {
-unsafe { acpi_os_printf(c"IndexField\n".as_ptr() as *const u8) };
-}
-14 => {
-unsafe { acpi_os_printf(c"BufferField: %X bits at byte %X bit %X of\n".as_ptr() as *const u8, (*obj_desc).buffer_field.bit_length, (*obj_desc).buffer_field.base_byte_offset, (*obj_desc).buffer_field.start_field_bit_offset as i32) };
-if unsafe { (*obj_desc).buffer_field.buffer_obj }.is_null() {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 799u32, c"acpi_ex_dump_operand".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"*NULL*\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-} else {
-if ((unsafe { (*(*obj_desc).buffer_field.buffer_obj).common.r#type }) as i32) != 3 {
-unsafe { acpi_os_printf(c"*not a Buffer*\n".as_ptr() as *const u8) };
-} else {
-acpi_ex_dump_operand(unsafe { (*obj_desc).buffer_field.buffer_obj }, depth.wrapping_add(1));
-}
-}
-}
-7 => {
-unsafe { acpi_os_printf(c"Event\n".as_ptr() as *const u8) };
-}
-8 => {
-unsafe { acpi_os_printf(c"Method(%X) @ %p:%X\n".as_ptr() as *const u8, (*obj_desc).method.param_count as i32, (*obj_desc).method.aml_start, (*obj_desc).method.aml_length) };
-}
-9 => {
-unsafe { acpi_os_printf(c"Mutex\n".as_ptr() as *const u8) };
-}
-6 => {
-unsafe { acpi_os_printf(c"Device\n".as_ptr() as *const u8) };
-}
-11 => {
-unsafe { acpi_os_printf(c"Power\n".as_ptr() as *const u8) };
-}
-12 => {
-unsafe { acpi_os_printf(c"Processor\n".as_ptr() as *const u8) };
-}
-13 => {
-unsafe { acpi_os_printf(c"Thermal\n".as_ptr() as *const u8) };
-}
-_ => {
-unsafe { acpi_os_printf(c"Unknown Type %X\n".as_ptr() as *const u8, (*obj_desc).common.r#type as i32) }; // Unknown Type
-}
-}
-return;
+    let mut length: u32 = 0;
+    let mut index: u32 = 0;
+    // Check if debug output enabled
+    if !ACPI_IS_DEBUG_ENABLED__2!(ACPI_LV_EXEC, _COMPONENT) {
+        return;
+    }
+    if ::slate_support::opaque_is_null(obj_desc) {
+        // This could be a null element of a package
+        ACPI_DO_DEBUG_PRINT!(
+            0x00000200i32 as u32,
+            598i32,
+            c"acpi_ex_dump_operand".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000080i32,
+            c"Null Object Descriptor\n".as_ptr() as *mut u8
+        );
+        return;
+    }
+    if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) == ACPI_DESC_TYPE_NAMED {
+        ACPI_DEBUG_PRINT!(
+            0x00000200i32 as u32,
+            0x00000080i32,
+            603i32,
+            c"acpi_ex_dump_operand".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"%p Namespace Node: ".as_ptr() as *mut u8,
+            obj_desc
+        );
+        ACPI_DUMP_ENTRY!(obj_desc, ACPI_LV_EXEC);
+        return;
+    }
+    if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) != ACPI_DESC_TYPE_OPERAND {
+        unsafe {
+            ACPI_DEBUG_PRINT__2!(
+                0x00000200i32 as u32,
+                0x00000080i32,
+                610i32,
+                c"acpi_ex_dump_operand".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"%p is not a node or operand object: [%s]\n".as_ptr() as *mut u8,
+                obj_desc,
+                acpi_ut_get_descriptor_name(obj_desc as *mut ())
+            );
+        }
+        ACPI_DUMP_BUFFER__4!(
+            obj_desc,
+            core::mem::size_of::<acpi_operand_object>() as u64
+        );
+        return;
+    }
+    // obj_desc is a valid object
+    if depth > 0 {
+        unsafe {
+            ACPI_DEBUG_PRINT__5!(
+                0x00000200i32 as u32,
+                0x00000080i32,
+                621i32,
+                c"acpi_ex_dump_operand".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"%*s[%u] %p Refs=%u ".as_ptr() as *mut u8,
+                depth,
+                c" ".as_ptr() as *mut u8,
+                depth,
+                obj_desc,
+                (*obj_desc).common.reference_count as i32
+            );
+        }
+    } else {
+        unsafe {
+            ACPI_DEBUG_PRINT__2!(
+                0x00000200i32 as u32,
+                0x00000080i32,
+                625i32,
+                c"acpi_ex_dump_operand".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"%p Refs=%u ".as_ptr() as *mut u8,
+                obj_desc,
+                (*obj_desc).common.reference_count as i32
+            );
+        }
+    }
+    // Decode object type
+    match unsafe { (*obj_desc).common.r#type as i32 } {
+        0x14 => {
+            unsafe {
+                acpi_os_printf(
+                    c"Reference: [%s] ".as_ptr() as *const u8,
+                    acpi_ut_get_reference_name(obj_desc),
+                )
+            };
+            match unsafe { (*obj_desc).reference.class as i32 } {
+                6 => {
+                    unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+                }
+                3 => {
+                    unsafe {
+                        acpi_os_printf(
+                            c"%p\n".as_ptr() as *const u8,
+                            (*obj_desc).reference.object,
+                        )
+                    };
+                }
+                4 => {
+                    unsafe {
+                        acpi_os_printf(
+                            c"Table Index %X\n".as_ptr() as *const u8,
+                            (*obj_desc).reference.value,
+                        )
+                    };
+                }
+                2 => {
+                    unsafe {
+                        acpi_os_printf(
+                            c"%p [%s]\n".as_ptr() as *const u8,
+                            (*obj_desc).reference.object,
+                            acpi_ut_get_type_name(
+                                (*((*obj_desc).reference.object
+                                    as *mut acpi_operand_object)).common.r#type as u32,
+                            ),
+                        )
+                    };
+                }
+                5 => {
+                    unsafe {
+                        acpi_ut_repair_name(
+                            (*(*obj_desc).reference.node).name.ascii.as_mut_ptr(),
+                        )
+                    };
+                    unsafe {
+                        acpi_os_printf(
+                            c"- [%4.4s] (Node %p)\n".as_ptr() as *const u8,
+                            (*(*obj_desc).reference.node).name.ascii.as_mut_ptr(),
+                            (*obj_desc).reference.node,
+                        )
+                    };
+                }
+                0 | 1 => {
+                    unsafe {
+                        acpi_os_printf(
+                            c"%X\n".as_ptr() as *const u8,
+                            (*obj_desc).reference.value,
+                        )
+                    };
+                }
+                _ => {
+                    unsafe {
+                        acpi_os_printf(
+                            c"%2.2X\n".as_ptr() as *const u8,
+                            (*obj_desc).reference.class as i32,
+                        )
+                    }; // Unknown reference class
+                }
+            }
+        }
+        0x03 => {
+            unsafe {
+                acpi_os_printf(
+                    c"Buffer length %.2X @ %p\n".as_ptr() as *const u8,
+                    (*obj_desc).buffer.length,
+                    (*obj_desc).buffer.pointer,
+                )
+            };
+            // Debug only -- dump the buffer contents
+            if !::slate_support::opaque_is_null(unsafe { (*obj_desc).buffer.pointer }) {
+                length = unsafe { (*obj_desc).buffer.length };
+                if length > 128 {
+                    length = 128;
+                }
+                unsafe {
+                    acpi_os_printf(
+                        c"Buffer Contents: (displaying length 0x%.2X)\n".as_ptr()
+                            as *const u8,
+                        length,
+                    )
+                };
+                unsafe {
+                    ACPI_DUMP_BUFFER__2!((*obj_desc).buffer.pointer, length);
+                }
+            }
+        }
+        0x01 => {
+            unsafe {
+                acpi_os_printf(
+                    c"Integer %8.8X%8.8X\n".as_ptr() as *const u8,
+                    ACPI_HIDWORD!((*obj_desc).integer.value),
+                    ACPI_LODWORD__2!((*obj_desc).integer.value),
+                )
+            };
+        }
+        0x04 => {
+            unsafe {
+                acpi_os_printf(
+                    c"Package [Len %X] ElementArray %p\n".as_ptr() as *const u8,
+                    (*obj_desc).package.count,
+                    (*obj_desc).package.elements,
+                )
+            };
+            // If elements exist, package element pointer is valid,
+            // and debug_level exceeds 1, dump package's elements.
+            if (unsafe { (*obj_desc).package.count }) != 0
+                && !::slate_support::opaque_is_null(
+                    unsafe { (*obj_desc).package.elements },
+                ) && (unsafe { acpi_dbg_level }) > 1 {
+                index = 0;
+                while index < unsafe { (*obj_desc).package.count } {
+                    acpi_ex_dump_operand(
+                        unsafe {
+                            *(*obj_desc).package.elements.wrapping_offset(index as isize)
+                        },
+                        depth.wrapping_add(1),
+                    );
+                    index = index.wrapping_add(1);
+                }
+            }
+        }
+        0x0a => {
+            unsafe {
+                acpi_os_printf(
+                    c"Region %s (%X)".as_ptr() as *const u8,
+                    acpi_ut_get_region_name((*obj_desc).region.space_id),
+                    (*obj_desc).region.space_id as i32,
+                )
+            };
+            // If the address and length have not been evaluated,
+            // don't print them.
+            if (unsafe { (*obj_desc).region.flags as i32 }) & AOPOBJ_DATA_VALID == 0 {
+                unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+            } else {
+                unsafe {
+                    acpi_os_printf(
+                        c" base %8.8X%8.8X Length %X\n".as_ptr() as *const u8,
+                        ACPI_HIDWORD!((*obj_desc).region.address),
+                        ACPI_LODWORD!((*obj_desc).region.address),
+                        (*obj_desc).region.length,
+                    )
+                };
+            }
+        }
+        0x02 => {
+            unsafe {
+                acpi_os_printf(
+                    c"String length %X @ %p ".as_ptr() as *const u8,
+                    (*obj_desc).string.length,
+                    (*obj_desc).string.pointer,
+                )
+            };
+            unsafe {
+                acpi_ut_print_string((*obj_desc).string.pointer, ACPI_UINT8_MAX as u16)
+            };
+            unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+        }
+        0x12 => {
+            unsafe { acpi_os_printf(c"BankField\n".as_ptr() as *const u8) };
+        }
+        0x11 => {
+            unsafe {
+                acpi_os_printf(
+                    c"RegionField: Bits=%X AccWidth=%X Lock=%X Update=%X at byte=%X bit=%X of below:\n"
+                        .as_ptr() as *const u8,
+                    (*obj_desc).field.bit_length,
+                    (*obj_desc).field.access_byte_width as i32,
+                    ((*obj_desc).field.field_flags as i32) & AML_FIELD_LOCK_RULE_MASK,
+                    ((*obj_desc).field.field_flags as i32) & AML_FIELD_UPDATE_RULE_MASK,
+                    (*obj_desc).field.base_byte_offset,
+                    (*obj_desc).field.start_field_bit_offset as i32,
+                )
+            };
+            acpi_ex_dump_operand(
+                unsafe { (*obj_desc).field.region_obj },
+                depth.wrapping_add(1),
+            );
+        }
+        0x13 => {
+            unsafe { acpi_os_printf(c"IndexField\n".as_ptr() as *const u8) };
+        }
+        0x0e => {
+            unsafe {
+                acpi_os_printf(
+                    c"BufferField: %X bits at byte %X bit %X of\n".as_ptr() as *const u8,
+                    (*obj_desc).buffer_field.bit_length,
+                    (*obj_desc).buffer_field.base_byte_offset,
+                    (*obj_desc).buffer_field.start_field_bit_offset as i32,
+                )
+            };
+            if ::slate_support::opaque_is_null(
+                unsafe { (*obj_desc).buffer_field.buffer_obj },
+            ) {
+                ACPI_DO_DEBUG_PRINT!(
+                    0x00000200i32 as u32,
+                    799i32,
+                    c"acpi_ex_dump_operand".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080i32,
+                    c"*NULL*\n".as_ptr() as *mut u8
+                );
+            } else {
+                if (unsafe {
+                    (*(*obj_desc).buffer_field.buffer_obj).common.r#type as i32
+                }) != ACPI_TYPE_BUFFER {
+                    unsafe { acpi_os_printf(c"*not a Buffer*\n".as_ptr() as *const u8) };
+                } else {
+                    acpi_ex_dump_operand(
+                        unsafe { (*obj_desc).buffer_field.buffer_obj },
+                        depth.wrapping_add(1),
+                    );
+                }
+            }
+        }
+        0x07 => {
+            unsafe { acpi_os_printf(c"Event\n".as_ptr() as *const u8) };
+        }
+        0x08 => {
+            unsafe {
+                acpi_os_printf(
+                    c"Method(%X) @ %p:%X\n".as_ptr() as *const u8,
+                    (*obj_desc).method.param_count as i32,
+                    (*obj_desc).method.aml_start,
+                    (*obj_desc).method.aml_length,
+                )
+            };
+        }
+        0x09 => {
+            unsafe { acpi_os_printf(c"Mutex\n".as_ptr() as *const u8) };
+        }
+        0x06 => {
+            unsafe { acpi_os_printf(c"Device\n".as_ptr() as *const u8) };
+        }
+        0x0b => {
+            unsafe { acpi_os_printf(c"Power\n".as_ptr() as *const u8) };
+        }
+        0x0c => {
+            unsafe { acpi_os_printf(c"Processor\n".as_ptr() as *const u8) };
+        }
+        0x0d => {
+            unsafe { acpi_os_printf(c"Thermal\n".as_ptr() as *const u8) };
+        }
+        _ => {
+            unsafe {
+                acpi_os_printf(
+                    c"Unknown Type %X\n".as_ptr() as *const u8,
+                    (*obj_desc).common.r#type as i32,
+                )
+            }; // Unknown Type
+        }
+    }
+    return;
 }
 
 // FUNCTION:    acpi_ex_dump_operands
@@ -3365,41 +4584,52 @@ return;
 //
 // DESCRIPTION: Dump the operands associated with the opcode
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_dump_operands(mut operands: *mut *mut acpi_operand_object, mut opcode_name: *const u8, mut num_operands: u32) {
-ACPI_FUNCTION_TRACE__71!();
-if opcode_name.is_null() {
-opcode_name = c"UNKNOWN".as_ptr() as *const u8;
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 880u32, c"acpi_ex_dump_operands".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"**** Start operand dump for opcode [%s], %u operands\n".as_ptr() as *const u8, opcode_name, num_operands) };
-}
-if true {
-break;
-}
-}
-if num_operands == 0 {
-num_operands = 1;
-}
-// Dump the individual operands
-while num_operands != 0 {
-acpi_ex_dump_operand(unsafe { *operands }, 0u32);
-let __v1: *mut *mut acpi_operand_object = operands;
-operands = __v1.wrapping_offset(1 as isize);
-num_operands = num_operands.wrapping_sub(1);
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 896u32, c"acpi_ex_dump_operands".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"**** End operand dump for [%s]\n".as_ptr() as *const u8, opcode_name) };
-}
-if true {
-break;
-}
-}
-loop {
-unsafe { acpi_ut_exit(898u32, c"acpi_ex_dump_operands".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-return;
-}
+extern "C" fn acpi_ex_dump_operands(
+    mut operands: *mut *mut acpi_operand_object,
+    mut opcode_name: *const u8,
+    mut num_operands: u32,
+) {
+    ACPI_FUNCTION_TRACE__172!();
+    if ::slate_support::opaque_is_null(opcode_name) {
+        opcode_name = c"UNKNOWN".as_ptr() as *const u8;
+    }
+    ACPI_DEBUG_PRINT__2!(
+        0x00000200i32 as u32,
+        0x00000080i32,
+        880i32,
+        c"acpi_ex_dump_operands".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c"**** Start operand dump for opcode [%s], %u operands\n".as_ptr() as *mut u8,
+        opcode_name,
+        num_operands
+    );
+    if num_operands == 0 {
+        num_operands = 1;
+    }
+    // Dump the individual operands
+    while num_operands != 0 {
+        acpi_ex_dump_operand(unsafe { *operands }, 0u32);
+        operands = operands.wrapping_offset(1 as isize);
+        num_operands = num_operands.wrapping_sub(1);
+    }
+    ACPI_DEBUG_PRINT!(
+        0x00000200i32 as u32,
+        0x00000080i32,
+        896i32,
+        c"acpi_ex_dump_operands".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c"**** End operand dump for [%s]\n".as_ptr() as *mut u8,
+        opcode_name
+    );
+    unsafe {
+        acpi_ut_exit(
+            898u32,
+            c"acpi_ex_dump_operands".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000080u32,
+        )
+    };
+    return;
 }
 
 // FUNCTION:    acpi_ex_out* functions
@@ -3414,11 +4644,11 @@ return;
 ///
 /// Local prototypes
 fn acpi_ex_out_string(title: *const u8, value: *const u8) {
-unsafe { acpi_os_printf(c"%20s : %s\n".as_ptr() as *const u8, title, value) };
+    unsafe { acpi_os_printf(c"%20s : %s\n".as_ptr() as *const u8, title, value) };
 }
 
 fn acpi_ex_out_pointer(title: *const u8, value: *const ()) {
-unsafe { acpi_os_printf(c"%20s : %p\n".as_ptr() as *const u8, title, value) };
+    unsafe { acpi_os_printf(c"%20s : %p\n".as_ptr() as *const u8, title, value) };
 }
 
 // FUNCTION:    acpi_ex_dump_namespace_node
@@ -3429,16 +4659,32 @@ unsafe { acpi_os_printf(c"%20s : %p\n".as_ptr() as *const u8, title, value) };
 // DESCRIPTION: Dumps the members of the given.Node
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_dump_namespace_node(node: *mut acpi_namespace_node, flags: u32) {
-ACPI_FUNCTION_ENTRY!();
-if flags == 0 {
-// Check if debug output enabled
-if !ACPI_IS_DEBUG_ENABLED__2!(32768i32, 128i32) {
-return;
-}
-}
-unsafe { acpi_os_printf(c"%20s : %4.4s\n".as_ptr() as *const u8, c"Name".as_ptr() as *mut u8, acpi_ut_get_node_name(node as *mut ())) };
-unsafe { acpi_os_printf(c"%20s : %2.2X [%s]\n".as_ptr() as *const u8, c"Type".as_ptr() as *mut u8, (*node).r#type as i32, acpi_ut_get_type_name((*node).r#type as u32)) };
-acpi_ex_dump_object(ACPI_CAST_PTR!(acpi_operand_object, node), unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_node.0) as *mut acpi_exdump_info });
+    ACPI_FUNCTION_ENTRY!();
+    if flags == 0 {
+        // Check if debug output enabled
+        if !ACPI_IS_DEBUG_ENABLED__2!(ACPI_LV_OBJECTS, _COMPONENT) {
+            return;
+        }
+    }
+    unsafe {
+        acpi_os_printf(
+            c"%20s : %4.4s\n".as_ptr() as *const u8,
+            c"Name".as_ptr() as *mut u8,
+            acpi_ut_get_node_name(node as *mut ()),
+        )
+    };
+    unsafe {
+        acpi_os_printf(
+            c"%20s : %2.2X [%s]\n".as_ptr() as *const u8,
+            c"Type".as_ptr() as *mut u8,
+            (*node).r#type as i32,
+            acpi_ut_get_type_name((*node).r#type as u32),
+        )
+    };
+    acpi_ex_dump_object(
+        ACPI_CAST_PTR!(acpi_operand_object, node),
+        unsafe { core::ptr::addr_of_mut!(acpi_ex_dump_node.0) as *mut acpi_exdump_info },
+    );
 }
 
 // FUNCTION:    acpi_ex_dump_reference_obj
@@ -3447,36 +4693,80 @@ acpi_ex_dump_object(ACPI_CAST_PTR!(acpi_operand_object, node), unsafe { core::pt
 //
 // DESCRIPTION: Dumps a reference object
 fn acpi_ex_dump_reference_obj(obj_desc: *mut acpi_operand_object) {
-let mut ret_buf: acpi_buffer = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(ret_buf) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-let mut status: u32 = 0;
-ret_buf.length = 2i32.wrapping_neg() as u64;
-if ((unsafe { (*obj_desc).reference.class }) as i32) == 5 {
-unsafe { acpi_os_printf(c" %p ".as_ptr() as *const u8, (*obj_desc).reference.node) };
-status = unsafe { acpi_ns_handle_to_pathname((*obj_desc).reference.node as *mut (), core::ptr::addr_of_mut!(ret_buf), true as u8) };
-if ACPI_FAILURE!(status) != 0 {
-unsafe { acpi_os_printf(c" Could not convert name to pathname: %s\n".as_ptr() as *const u8, acpi_format_exception(status)) };
-} else {
-unsafe { acpi_os_printf(c"%s: %s\n".as_ptr() as *const u8, acpi_ut_get_type_name((*(*obj_desc).reference.node).r#type as u32), ret_buf.pointer as *mut u8) };
-ACPI_FREE__2!(ret_buf.pointer);
-}
-} else {
-if !unsafe { (*obj_desc).reference.object }.is_null() {
-if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) == 14 {
-unsafe { acpi_os_printf(c"%22s %p".as_ptr() as *const u8, c"Target :".as_ptr() as *mut u8, (*obj_desc).reference.object) };
-if ((unsafe { (*obj_desc).reference.class }) as i32) == 4 {
-unsafe { acpi_os_printf(c" Table Index: %X\n".as_ptr() as *const u8, (*obj_desc).reference.value) };
-} else {
-unsafe { acpi_os_printf(c" [%s]\n".as_ptr() as *const u8, acpi_ut_get_type_name((*((*obj_desc).reference.object as *mut acpi_operand_object)).common.r#type as u32)) };
-}
-} else {
-unsafe { acpi_os_printf(c" Target: %p\n".as_ptr() as *const u8, (*obj_desc).reference.object) };
-}
-}
-}
+    let mut ret_buf: acpi_buffer = acpi_buffer::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(ret_buf) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    let mut status: u32 = 0;
+    ret_buf.length = ACPI_ALLOCATE_LOCAL_BUFFER!();
+    if (unsafe { (*obj_desc).reference.class as i32 }) == (ACPI_REFCLASS_NAME as i32) {
+        unsafe {
+            acpi_os_printf(c" %p ".as_ptr() as *const u8, (*obj_desc).reference.node)
+        };
+        status = unsafe {
+            acpi_ns_handle_to_pathname(
+                (*obj_desc).reference.node as *mut (),
+                core::ptr::addr_of_mut!(ret_buf),
+                true as u8,
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            unsafe {
+                acpi_os_printf(
+                    c" Could not convert name to pathname: %s\n".as_ptr() as *const u8,
+                    acpi_format_exception(status),
+                )
+            };
+        } else {
+            unsafe {
+                acpi_os_printf(
+                    c"%s: %s\n".as_ptr() as *const u8,
+                    acpi_ut_get_type_name((*(*obj_desc).reference.node).r#type as u32),
+                    ret_buf.pointer as *mut u8,
+                )
+            };
+            ACPI_FREE__2!(ret_buf.pointer);
+        }
+    } else {
+        if !::slate_support::opaque_is_null(unsafe { (*obj_desc).reference.object }) {
+            if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) == ACPI_DESC_TYPE_OPERAND {
+                unsafe {
+                    acpi_os_printf(
+                        c"%22s %p".as_ptr() as *const u8,
+                        c"Target :".as_ptr() as *mut u8,
+                        (*obj_desc).reference.object,
+                    )
+                };
+                if (unsafe { (*obj_desc).reference.class as i32 })
+                    == (ACPI_REFCLASS_TABLE as i32) {
+                    unsafe {
+                        acpi_os_printf(
+                            c" Table Index: %X\n".as_ptr() as *const u8,
+                            (*obj_desc).reference.value,
+                        )
+                    };
+                } else {
+                    unsafe {
+                        acpi_os_printf(
+                            c" [%s]\n".as_ptr() as *const u8,
+                            acpi_ut_get_type_name(
+                                (*((*obj_desc).reference.object
+                                    as *mut acpi_operand_object)).common.r#type as u32,
+                            ),
+                        )
+                    };
+                }
+            } else {
+                unsafe {
+                    acpi_os_printf(
+                        c" Target: %p\n".as_ptr() as *const u8,
+                        (*obj_desc).reference.object,
+                    )
+                };
+            }
+        }
+    }
 }
 
 // FUNCTION:    acpi_ex_dump_package_obj
@@ -3487,56 +4777,96 @@ unsafe { acpi_os_printf(c" Target: %p\n".as_ptr() as *const u8, (*obj_desc).refe
 //
 // DESCRIPTION: Dumps the elements of the package
 fn acpi_ex_dump_package_obj(obj_desc: *mut acpi_operand_object, level: u32, index: u32) {
-let mut i: u32 = 0;
-// Indentation and index output
-if level > 0 {
-i = 0;
-while i < level {
-unsafe { acpi_os_printf(c" ".as_ptr() as *const u8) };
-i = i.wrapping_add(1);
-}
-unsafe { acpi_os_printf(c"[%.2d] ".as_ptr() as *const u8, index) };
-}
-unsafe { acpi_os_printf(c"%p ".as_ptr() as *const u8, obj_desc) };
-// Null package elements are allowed
-if obj_desc.is_null() {
-unsafe { acpi_os_printf(c"[Null Object]\n".as_ptr() as *const u8) };
-return;
-}
-// Packages may only contain a few object types
-match (unsafe { (*obj_desc).common.r#type }) as i32 {
-1 => {
-unsafe { acpi_os_printf(c"[Integer] = %8.8X%8.8X\n".as_ptr() as *const u8, ACPI_HIDWORD!(unsafe { (*obj_desc).integer.value }), ACPI_LODWORD!(unsafe { (*obj_desc).integer.value })) };
-}
-2 => {
-unsafe { acpi_os_printf(c"[String] Value: ".as_ptr() as *const u8) };
-unsafe { acpi_ut_print_string((*obj_desc).string.pointer, 255u16) };
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-3 => {
-unsafe { acpi_os_printf(c"[Buffer] Length %.2X = ".as_ptr() as *const u8, (*obj_desc).buffer.length) };
-if (unsafe { (*obj_desc).buffer.length }) != 0 {
-unsafe { acpi_ut_debug_dump_buffer(ACPI_CAST_PTR!(u8, unsafe { (*obj_desc).buffer.pointer }), (*obj_desc).buffer.length, 4u32, 128u32) };
-} else {
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-}
-4 => {
-unsafe { acpi_os_printf(c"[Package] Contains %u Elements:\n".as_ptr() as *const u8, (*obj_desc).package.count) };
-i = 0;
-while i < unsafe { (*obj_desc).package.count } {
-acpi_ex_dump_package_obj(unsafe { *unsafe { (*obj_desc).package.elements }.wrapping_offset(i as isize) }, level.wrapping_add(1), i);
-i = i.wrapping_add(1);
-}
-}
-20 => {
-unsafe { acpi_os_printf(c"[Object Reference] Class [%s]".as_ptr() as *const u8, acpi_ut_get_reference_name(obj_desc)) };
-acpi_ex_dump_reference_obj(obj_desc);
-}
-_ => {
-unsafe { acpi_os_printf(c"[%s] Type: %2.2X\n".as_ptr() as *const u8, acpi_ut_get_type_name((*obj_desc).common.r#type as u32), (*obj_desc).common.r#type as i32) };
-}
-}
+    let mut i: u32 = 0;
+    // Indentation and index output
+    if level > 0 {
+        i = 0;
+        while i < level {
+            unsafe { acpi_os_printf(c" ".as_ptr() as *const u8) };
+            i = i.wrapping_add(1);
+        }
+        unsafe { acpi_os_printf(c"[%.2d] ".as_ptr() as *const u8, index) };
+    }
+    unsafe { acpi_os_printf(c"%p ".as_ptr() as *const u8, obj_desc) };
+    // Null package elements are allowed
+    if ::slate_support::opaque_is_null(obj_desc) {
+        unsafe { acpi_os_printf(c"[Null Object]\n".as_ptr() as *const u8) };
+        return;
+    }
+    // Packages may only contain a few object types
+    match unsafe { (*obj_desc).common.r#type as i32 } {
+        0x01 => {
+            unsafe {
+                acpi_os_printf(
+                    c"[Integer] = %8.8X%8.8X\n".as_ptr() as *const u8,
+                    ACPI_HIDWORD!((*obj_desc).integer.value),
+                    ACPI_LODWORD__2!((*obj_desc).integer.value),
+                )
+            };
+        }
+        0x02 => {
+            unsafe { acpi_os_printf(c"[String] Value: ".as_ptr() as *const u8) };
+            unsafe {
+                acpi_ut_print_string((*obj_desc).string.pointer, ACPI_UINT8_MAX as u16)
+            };
+            unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+        }
+        0x03 => {
+            unsafe {
+                acpi_os_printf(
+                    c"[Buffer] Length %.2X = ".as_ptr() as *const u8,
+                    (*obj_desc).buffer.length,
+                )
+            };
+            if (unsafe { (*obj_desc).buffer.length }) != 0 {
+                unsafe {
+                    acpi_ut_debug_dump_buffer(
+                        ACPI_CAST_PTR!(u8, (*obj_desc).buffer.pointer),
+                        (*obj_desc).buffer.length,
+                        DB_DWORD_DISPLAY as u32,
+                        _COMPONENT as u32,
+                    )
+                };
+            } else {
+                unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+            }
+        }
+        0x04 => {
+            unsafe {
+                acpi_os_printf(
+                    c"[Package] Contains %u Elements:\n".as_ptr() as *const u8,
+                    (*obj_desc).package.count,
+                )
+            };
+            i = 0;
+            while i < unsafe { (*obj_desc).package.count } {
+                acpi_ex_dump_package_obj(
+                    unsafe { *(*obj_desc).package.elements.wrapping_offset(i as isize) },
+                    level.wrapping_add(1),
+                    i,
+                );
+                i = i.wrapping_add(1);
+            }
+        }
+        0x14 => {
+            unsafe {
+                acpi_os_printf(
+                    c"[Object Reference] Class [%s]".as_ptr() as *const u8,
+                    acpi_ut_get_reference_name(obj_desc),
+                )
+            };
+            acpi_ex_dump_reference_obj(obj_desc);
+        }
+        _ => {
+            unsafe {
+                acpi_os_printf(
+                    c"[%s] Type: %2.2X\n".as_ptr() as *const u8,
+                    acpi_ut_get_type_name((*obj_desc).common.r#type as u32),
+                    (*obj_desc).common.r#type as i32,
+                )
+            };
+        }
+    }
 }
 
 // FUNCTION:    acpi_ex_dump_object_descriptor
@@ -3546,69 +4876,156 @@ unsafe { acpi_os_printf(c"[%s] Type: %2.2X\n".as_ptr() as *const u8, acpi_ut_get
 //
 // DESCRIPTION: Dumps the members of the object descriptor given.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_dump_object_descriptor(mut obj_desc: *mut acpi_operand_object, flags: u32) {
-unsafe {
-ACPI_FUNCTION_TRACE__38!();
-if obj_desc.is_null() {
-acpi_ut_exit(1129u32, c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32);
-return;
-} else {
-if flags == 0 {
-// Check if debug output enabled
-if !ACPI_IS_DEBUG_ENABLED__2!(32768i32, 128i32) {
-acpi_ut_exit(1137u32, c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32);
-return;
-}
-}
-if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) == 15 {
-acpi_ex_dump_namespace_node(obj_desc as *mut acpi_namespace_node, flags);
-obj_desc = (*(obj_desc as *mut acpi_namespace_node)).object;
-if obj_desc.is_null() {
-acpi_ut_exit(1147u32, c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32);
-return;
-} else {
-acpi_os_printf(c"\nAttached Object %p".as_ptr() as *const u8, obj_desc);
-if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) == 15 {
-acpi_os_printf(c" - Namespace Node".as_ptr() as *const u8);
-}
-acpi_os_printf(c":\n".as_ptr() as *const u8);
-}
-} else {
-if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) != 14 {
-acpi_os_printf(c"%p is not an ACPI operand object: [%s]\n".as_ptr() as *const u8, obj_desc, acpi_ut_get_descriptor_name(obj_desc as *mut ()));
-acpi_ut_exit(1162u32, c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32);
-return;
-} else {
-// Validate the object type
-if ((*obj_desc).common.r#type as i32) > 29 {
-acpi_os_printf(c"Not a known object type: %2.2X\n".as_ptr() as *const u8, (*obj_desc).common.r#type as i32);
-acpi_ut_exit(1170u32, c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32);
-return;
-}
-}
-}
-if obj_desc.is_null() {
-acpi_ut_exit(1176u32, c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32);
-return;
-} else {
-// Common Fields
-acpi_ex_dump_object(obj_desc, core::ptr::addr_of_mut!(acpi_ex_dump_common.0) as *mut acpi_exdump_info);
-// Object-specific fields
-acpi_ex_dump_object(obj_desc, acpi_ex_dump_info.0[((*obj_desc).common.r#type as i32) as usize]);
-if ((*obj_desc).common.r#type as i32) == 10 {
-obj_desc = (*obj_desc).common.next_object;
-if ((*obj_desc).common.r#type as i32) > 29 {
-acpi_os_printf(c"Secondary object is not a known object type: %2.2X\n".as_ptr() as *const u8, (*obj_desc).common.r#type as i32);
-acpi_ut_exit(1194u32, c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32);
-return;
-} else {
-acpi_os_printf(c"\nExtra attached Object (%p):\n".as_ptr() as *const u8, obj_desc);
-acpi_ex_dump_object(obj_desc, acpi_ex_dump_info.0[((*obj_desc).common.r#type as i32) as usize]);
-}
-}
-acpi_ut_exit(1202u32, c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32);
-return;
-}
-}
-}
+extern "C" fn acpi_ex_dump_object_descriptor(
+    mut obj_desc: *mut acpi_operand_object,
+    flags: u32,
+) {
+    ACPI_FUNCTION_TRACE__188!();
+    if ::slate_support::opaque_is_null(obj_desc) {
+        unsafe {
+            acpi_ut_exit(
+                1129u32,
+                c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+        return;
+    }
+    if flags == 0 {
+        // Check if debug output enabled
+        if !ACPI_IS_DEBUG_ENABLED__2!(ACPI_LV_OBJECTS, _COMPONENT) {
+            unsafe {
+                acpi_ut_exit(
+                    1137u32,
+                    c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                )
+            };
+            return;
+        }
+    }
+    if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) == ACPI_DESC_TYPE_NAMED {
+        acpi_ex_dump_namespace_node(obj_desc as *mut acpi_namespace_node, flags);
+        obj_desc = unsafe { (*(obj_desc as *mut acpi_namespace_node)).object };
+        if ::slate_support::opaque_is_null(obj_desc) {
+            unsafe {
+                acpi_ut_exit(
+                    1147u32,
+                    c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                )
+            };
+            return;
+        }
+        unsafe {
+            acpi_os_printf(c"\nAttached Object %p".as_ptr() as *const u8, obj_desc)
+        };
+        if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) == ACPI_DESC_TYPE_NAMED {
+            unsafe { acpi_os_printf(c" - Namespace Node".as_ptr() as *const u8) };
+        }
+        unsafe { acpi_os_printf(c":\n".as_ptr() as *const u8) };
+    } else {
+        if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) != ACPI_DESC_TYPE_OPERAND {
+            unsafe {
+                acpi_os_printf(
+                    c"%p is not an ACPI operand object: [%s]\n".as_ptr() as *const u8,
+                    obj_desc,
+                    acpi_ut_get_descriptor_name(obj_desc as *mut ()),
+                )
+            };
+            unsafe {
+                acpi_ut_exit(
+                    1162u32,
+                    c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                )
+            };
+            return;
+        }
+        // Validate the object type
+        if (unsafe { (*obj_desc).common.r#type as i32 }) > ACPI_TYPE_LOCAL_MAX {
+            unsafe {
+                acpi_os_printf(
+                    c"Not a known object type: %2.2X\n".as_ptr() as *const u8,
+                    (*obj_desc).common.r#type as i32,
+                )
+            };
+            unsafe {
+                acpi_ut_exit(
+                    1170u32,
+                    c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                )
+            };
+            return;
+        }
+    }
+    if ::slate_support::opaque_is_null(obj_desc) {
+        unsafe {
+            acpi_ut_exit(
+                1176u32,
+                c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+        return;
+    }
+    // Common Fields
+    acpi_ex_dump_object(
+        obj_desc,
+        unsafe {
+            core::ptr::addr_of_mut!(acpi_ex_dump_common.0) as *mut acpi_exdump_info
+        },
+    );
+    // Object-specific fields
+    acpi_ex_dump_object(
+        obj_desc,
+        unsafe { acpi_ex_dump_info.0[(*obj_desc).common.r#type as usize] },
+    );
+    if (unsafe { (*obj_desc).common.r#type as i32 }) == ACPI_TYPE_REGION {
+        obj_desc = unsafe { (*obj_desc).common.next_object };
+        if (unsafe { (*obj_desc).common.r#type as i32 }) > ACPI_TYPE_LOCAL_MAX {
+            unsafe {
+                acpi_os_printf(
+                    c"Secondary object is not a known object type: %2.2X\n".as_ptr()
+                        as *const u8,
+                    (*obj_desc).common.r#type as i32,
+                )
+            };
+            unsafe {
+                acpi_ut_exit(
+                    1194u32,
+                    c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                )
+            };
+            return;
+        }
+        unsafe {
+            acpi_os_printf(
+                c"\nExtra attached Object (%p):\n".as_ptr() as *const u8,
+                obj_desc,
+            )
+        };
+        acpi_ex_dump_object(
+            obj_desc,
+            unsafe { acpi_ex_dump_info.0[(*obj_desc).common.r#type as usize] },
+        );
+    }
+    unsafe {
+        acpi_ut_exit(
+            1202u32,
+            c"acpi_ex_dump_object_descriptor".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000080u32,
+        )
+    };
+    return;
 }

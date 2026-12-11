@@ -2285,12 +2285,16 @@ struct elf32_note {
     n_type: u32,
 }
 
-
 // Include build-salt.h after module.h in order to
 // inherit the definitions.
 #[used(compiler)]
 #[unsafe(link_section = ".orc_header")]
-static orc_header: __SlateAlign4<[u8; 20]> = __SlateAlign4([19u8, 124u8, 54u8, 173u8, 118u8, 39u8, 196u8, 221u8, 85u8, 147u8, 33u8, 118u8, 187u8, 14u8, 205u8, 189u8, 80u8, 65u8, 252u8, 130u8]);
+static orc_header: __SlateAlign4<[u8; 20]> = __SlateAlign4(
+    [
+        0x13u8, 0x7cu8, 0x36u8, 173u8, 0x76u8, 0x27u8, 196u8, 221u8, 0x55u8, 147u8,
+        0x21u8, 0x76u8, 187u8, 0x0eu8, 205u8, 189u8, 0x50u8, 0x41u8, 252u8, 130u8,
+    ],
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2301,21 +2305,23 @@ struct __SlateRecord_module_common_c_18 {
     _desc: [u8; 1],
 }
 
-
 #[repr(C, align(4))]
 struct __SlateAlign4<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign4<T> {
-}
+unsafe impl<T> Sync for __SlateAlign4<T> {}
 
 #[used(compiler)]
 #[unsafe(link_section = ".note.Linux")]
 static __UNIQUE_ID_note_396: __SlateRecord_module_common_c_18 = {
-let mut __t0: __SlateRecord_module_common_c_18 = unsafe { core::mem::zeroed() };
-__t0._nhdr = elf32_note { n_namesz: (core::mem::size_of::<[u8; 6]>() as u64) as u32, n_descsz: (core::mem::size_of::<[u8; 1]>() as u64) as u32, n_type: 256u32 };
-__t0._name = [76u8, 105u8, 110u8, 117u8, 120u8, 0u8];
-__t0._desc = [0u8];
-__t0
+    let mut __t0: __SlateRecord_module_common_c_18 = unsafe { core::mem::zeroed() };
+    __t0._nhdr = elf32_note {
+        n_namesz: core::mem::size_of::<[u8; 6]>() as u32,
+        n_descsz: core::mem::size_of::<[u8; 1]>() as u32,
+        n_type: 0x100u32,
+    };
+    __t0._name = *b"Linux\0";
+    __t0._desc = *b"\0";
+    __t0
 };
 
 #[repr(C)]
@@ -2326,21 +2332,24 @@ struct __SlateRecord_module_common_c_19 {
     _desc: i32,
 }
 
-
 #[used(compiler)]
 #[unsafe(link_section = ".note.Linux")]
 static __UNIQUE_ID_note_397: __SlateRecord_module_common_c_19 = {
-let mut __t0: __SlateRecord_module_common_c_19 = unsafe { core::mem::zeroed() };
-__t0._nhdr = elf32_note { n_namesz: (core::mem::size_of::<[u8; 6]>() as u64) as u32, n_descsz: (core::mem::size_of::<i32>() as u64) as u32, n_type: 257u32 };
-__t0._name = [76u8, 105u8, 110u8, 117u8, 120u8, 0u8];
-__t0._desc = 0i32;
-__t0
+    let mut __t0: __SlateRecord_module_common_c_19 = unsafe { core::mem::zeroed() };
+    __t0._nhdr = elf32_note {
+        n_namesz: core::mem::size_of::<[u8; 6]>() as u32,
+        n_descsz: core::mem::size_of::<i32>() as u32,
+        n_type: 0x101u32,
+    };
+    __t0._name = *b"Linux\0";
+    __t0._desc = 0i32;
+    __t0
 };
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_398: [u8; 57] = [118, 101, 114, 109, 97, 103, 105, 99, 61, 55, 46, 51, 46, 48, 45, 114, 99, 53, 45, 103, 54, 97, 100, 100, 98, 52, 102, 51, 56, 53, 53, 55, 32, 83, 77, 80, 32, 112, 114, 101, 101, 109, 112, 116, 32, 109, 111, 100, 95, 117, 110, 108, 111, 97, 100, 32, 0];
+static __UNIQUE_ID_modinfo_398: [u8; 57] = *b"vermagic=7.3.0-rc5-g6addb4f38557 SMP preempt mod_unload \0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_399: [u8; 12] = [114, 101, 116, 112, 111, 108, 105, 110, 101, 61, 89, 0];
+static __UNIQUE_ID_modinfo_399: [u8; 12] = *b"retpoline=Y\0";

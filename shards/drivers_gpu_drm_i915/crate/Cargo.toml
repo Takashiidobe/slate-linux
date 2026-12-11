@@ -6,7 +6,6 @@ version = "0.0.0"
 edition = "2024"
 autobins = false
 
-
 [lib]
 path = "src/lib.rs"
 doctest = false
@@ -14,27 +13,41 @@ crate-type = ["staticlib"]
 
 [workspace]
 
-[dependencies]
-slate-support = { path = "slate-support", default-features = false }
-aligned = { path = "aligned" }
-bitint = { path = "bitint" }
-num-complex = { path = "num-complex", default-features = false }
-bitfields = { path = "../../../vendor/bitfields" }
+[dependencies.aligned]
+path = "aligned"
+
+[dependencies.bitfields]
+path = "bitfields"
+
+[dependencies.bitint]
+path = "bitint"
+
+[dependencies.num-complex]
+path = "num-complex"
+default-features = false
+
+[dependencies.slate-support]
+path = "slate-support"
+default-features = false
+
+[lints.cargo]
+unused_dependencies = "allow"
 
 [profile.dev]
-overflow-checks = false
-debug-assertions = false
-codegen-units = 256
 panic = "abort"
+overflow-checks = false
+debug-assertions = true
+codegen-units = 256
+rustflags = ["-Zub-checks=no"]
+
+[profile.dev.package.slate_crate]
+codegen-units = 4096
+rustflags = ["-Zub-checks=no", "-Zcodegen-source-order", "-Zhuman-readable-cgu-names", "-Zcross-crate-inline-threshold=never"]
 
 [profile.release]
 panic = "abort"
 incremental = true
 
-[profile.dev.package.slate_crate]
-codegen-units = 4096
-rustflags = ["-Zcodegen-source-order", "-Zhuman-readable-cgu-names", "-Zcross-crate-inline-threshold=never"]
-
 [profile.release.package.slate_crate]
 codegen-units = 4096
-rustflags = ["-Zcodegen-source-order", "-Cmetadata=drivers_gpu_drm_i915", "-Zhuman-readable-cgu-names", "-Zcross-crate-inline-threshold=never"]
+rustflags = ["-Zcodegen-source-order", "-Zhuman-readable-cgu-names", "-Zcross-crate-inline-threshold=never"]

@@ -236,7 +236,6 @@
 //! trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
 //! truncated.
 //! STREAMING CONSTANTS AND STRUCTURES
-//! Constants
 //! container_of - cast a member of a structure out to the containing structure
 //! @ptr:	the pointer to the member.
 //! @type:	the type of the container struct this is embedded in.
@@ -2361,6 +2360,15 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+/// disabled
+macro_rules! DEBUGLOG {
+    () => {};
+}
+
+const KB: i32 = 1i32 << 10i32;
+
+const LASTLITERALS: i32 = 5i32;
+
 /// LZ4 relies on memcpy with a constant size being inlined. In freestanding
 /// environments, the compiler can't assume the implementation of memcpy() is
 /// standard compliant, so apply its specialized memcpy() inlining logic. When
@@ -2368,9 +2376,15 @@
 /// as-if it were standard compliant, so it can inline it in freestanding
 /// environments. This is needed when decompressing the Linux Kernel, for example.
 macro_rules! LZ4_memcpy {
-($dst:expr, $src:expr, $size:expr) => {
-unsafe { __builtin_memcpy(($dst) as *mut (), ($src) as *const (), ($size) as u64) };
-};
+    ($dst:expr, $src:expr, $size:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                (($src) as *const ()) as *const u8,
+                (($dst) as *mut ()) as *mut u8,
+                ($size) as usize,
+            )
+        };
+    };
 }
 
 /// LZ4 relies on memcpy with a constant size being inlined. In freestanding
@@ -2380,16 +2394,60 @@ unsafe { __builtin_memcpy(($dst) as *mut (), ($src) as *const (), ($size) as u64
 /// as-if it were standard compliant, so it can inline it in freestanding
 /// environments. This is needed when decompressing the Linux Kernel, for example.
 macro_rules! LZ4_memcpy__2 {
-($dst:expr, $src:expr, $size:expr) => {
-unsafe { __builtin_memcpy(($dst) as *mut (), ($src) as *const (), $size) };
-};
+    ($dst:expr, $src:expr, $size:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                (($src) as *const ()) as *const u8,
+                (($dst) as *mut ()) as *mut u8,
+                (($size) as u64) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! LZ4_memmove {
-($dst:expr, $src:expr, $size:expr) => {
-unsafe { __builtin_memmove(($dst) as *mut (), ($src) as *const (), $size) };
-};
+    ($dst:expr, $src:expr, $size:expr) => {
+        unsafe {
+            core::ptr::copy(
+                (($src) as *const ()) as *const u8,
+                (($dst) as *mut ()) as *mut u8,
+                ($size) as usize,
+            )
+        };
+    };
 }
+
+/// ensure it's possible to write 2 x wildcopyLength
+/// without overflowing output buffer
+macro_rules! MATCH_SAFEGUARD_DISTANCE {
+    () => {
+        2i32.wrapping_mul(8i32).wrapping_sub(4)
+    };
+}
+
+macro_rules! MFLIMIT {
+    () => {
+        8i32.wrapping_add(4i32)
+    };
+}
+
+const MINMATCH: i32 = 4i32;
+
+const ML_BITS: i32 = 4i32;
+
+macro_rules! ML_MASK {
+    () => {
+        (1u32 << 4i32).wrapping_sub(1)
+    };
+}
+
+macro_rules! RUN_MASK {
+    () => {
+        (1u32 << 8i32.wrapping_sub(4i32)).wrapping_sub(1)
+    };
+}
+
+const WILDCOPYLENGTH: i32 = 8i32;
 
 /// __get_unaligned_t - read an unaligned value from memory.
 /// @type:	the type to load from the pointer.
@@ -2403,16 +2461,22 @@ unsafe { __builtin_memmove(($dst) as *mut (), ($src) as *const (), $size) };
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t__2 {
-($ptr:expr) => {
-{
-let mut __v: u64;
-core::ptr::null::<u64>();
-let mut __v3: u64 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u64>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: u64;
+            let __get_unaligned_ctrl_type: Option<&u64> = None;
+            let mut __get_unaligned_val: u64 = 0u64;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u64>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -2427,22 +2491,28 @@ __v
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t__3 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u16>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u16> = None;
+            let mut __get_unaligned_val: $type = 0u16;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -2453,16 +2523,17 @@ statically_true!((($ux) as i64) >= 0)
 /// Use memcpy to affect an unaligned type sized store avoiding undefined
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
-macro_rules! __put_unaligned_t {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u64 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u64>() as u64) };
-if true {
-break;
-}
-}
-};
+macro_rules! __put_unaligned_t__2 {
+    ($val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: u64 = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                (($ptr) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u64>() as u64) as usize,
+            )
+        };
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -2474,15 +2545,53 @@ break;
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t__3 {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u32 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u32>() as u64) };
-if true {
-break;
+    ($val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: u32 = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                (($ptr) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u32>() as u64) as usize,
+            )
+        };
+    };
 }
-}
-};
+
+/// __sign_use for integer expressions:
+///   bit #0 set if ok for unsigned comparisons
+///   bit #1 set if ok for signed comparisons
+///
+/// In particular, statically non-negative signed integer expressions
+/// are ok for both.
+///
+/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
+/// in expressions, and are accepted for signed conversions for now.
+/// This is debatable.
+///
+/// Note that 'x' is the original expression, and 'ux' is the unique variable
+/// that contains the value.
+///
+/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
+/// value (but without evaluating it for side effects!
+/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
+///
+/// Pointers end up being checked by the normal C type rules at the actual
+/// comparison, and these expressions only need to be careful to not cause
+/// warnings for pointer use.
+macro_rules! __sign_use {
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2507,47 +2616,68 @@ break;
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__2 {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok__2 {
-($ux:expr, $uy:expr) => {
-__sign_use__2!($ux) & __sign_use__2!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__2!($ux) & __sign_use__2!($uy)
+    };
+}
+
+macro_rules! __types_ok {
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! get_unaligned {
-($ptr:expr) => {
-__get_unaligned_t__2!($ptr)
-};
+    ($ptr:expr) => {
+        __get_unaligned_t__2!($ptr)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type {
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__2 {
-() => {
-1i32.wrapping_neg() < 1
-};
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
-macro_rules! likely__3 {
-($x:expr) => {
-(($x) != 0) as i64
-};
-}
-
-macro_rules! put_unaligned__2 {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t__3!($val, $ptr);
-};
+macro_rules! likely__2 {
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! put_unaligned {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t!($val, $ptr);
-};
+    ($val:expr, $ptr:expr) => {
+        __put_unaligned_t__2!($val, $ptr);
+    };
+}
+
+macro_rules! put_unaligned__2 {
+    ($val:expr, $ptr:expr) => {
+        __put_unaligned_t__3!($val, $ptr);
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2556,21 +2686,21 @@ __put_unaligned_t!($val, $ptr);
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2596,90 +2726,113 @@ unsafe extern "llvm-intrinsic" {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn get_unaligned_le16(p: *const ()) -> u16 {
-__get_unaligned_t__3!(u16, p)
+    (__get_unaligned_t__3!(u16, p) as u16) as u16
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_lz4_h_147 {
+struct __SlateRecord_lz4_h_142 {
     externalDict: *const u8,
     extDictSize: u64,
     prefixEnd: *const u8,
     prefixSize: u64,
 }
 
+const noDict: u32 = 0;
+
+const withPrefix64k: u32 = 1;
+
+const usingExtDict: u32 = 2;
+
+const endOnOutputSize: u32 = 0;
+
+const endOnInputSize: u32 = 1;
+
+const decode_full_block: u32 = 0;
+
+const partial_decode: u32 = 1;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_lz4_h_151 {
+union __SlateRecord_lz4_h_148 {
     table: [u64; 4],
-    internal_donotuse: __SlateRecord_lz4_h_147,
+    internal_donotuse: __SlateRecord_lz4_h_142,
 }
-
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_decompress.LZ4_decompress_safe_partial")]
-extern "C" fn LZ4_decompress_safe_partial(src: *const u8, dst: *mut u8, compressedSize: i32, __UNIQUE_ID_x__448: i32, mut dstCapacity: i32) -> i32 {
-let mut __v0: i32;
-let __UNIQUE_ID_y__449: i32 = dstCapacity;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__448, __UNIQUE_ID_y__449) == 0 {
-unsafe { __compiletime_assert_450() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__448 < __UNIQUE_ID_y__449 { __UNIQUE_ID_x__448 } else { __UNIQUE_ID_y__449 };
-dstCapacity = __v0;
-LZ4_decompress_generic(src, dst, compressedSize, dstCapacity, 1u32, 1u32, 0u32, dst as *const u8, core::ptr::null::<u8>(), 0u64)
+extern "C" fn LZ4_decompress_safe_partial(
+    src: *const u8,
+    dst: *mut u8,
+    compressedSize: i32,
+    targetOutputSize: i32,
+    mut dstCapacity: i32,
+) -> i32 {
+    let mut __v0: i32;
+    let __UNIQUE_ID_x__448: i32 = targetOutputSize;
+    let __UNIQUE_ID_y__449: i32 = dstCapacity;
+    if __types_ok__2!(__UNIQUE_ID_x__448, __UNIQUE_ID_y__449) == 0 {
+        unsafe { __compiletime_assert_450() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__448 < __UNIQUE_ID_y__449 {
+        __UNIQUE_ID_x__448
+    } else {
+        __UNIQUE_ID_y__449
+    };
+    dstCapacity = __v0;
+    LZ4_decompress_generic(
+        src,
+        dst,
+        compressedSize,
+        dstCapacity,
+        endOnInputSize,
+        partial_decode,
+        noDict,
+        (dst as *mut u8) as *const u8,
+        core::ptr::null::<u8>(),
+        0u64,
+    )
 }
 
-// ensure it's possible to write 2 x wildcopyLength
-// without overflowing output buffer
 #[inline(always)]
 fn LZ4_write32(memPtr: *mut (), value: u32) {
-put_unaligned__2!(value, memPtr as *mut u32);
+    put_unaligned__2!(value, memPtr as *mut u32);
 }
 
 #[inline(always)]
 fn LZ4_readLE16(memPtr: *const ()) -> u16 {
-get_unaligned_le16(memPtr)
+    get_unaligned_le16(memPtr)
 }
 
 #[inline(always)]
 fn LZ4_copy8(dst: *mut (), src: *const ()) {
-let a: u64 = get_unaligned!(src as *const u64);
-put_unaligned!(a, dst as *mut u64);
+    let a: u64 = get_unaligned!(src as *const u64);
+    put_unaligned!(a, dst as *mut u64);
 }
 
 #[inline(always)]
 fn LZ4_wildCopy(dstPtr: *mut (), srcPtr: *const (), dstEnd: *mut ()) {
-let mut d: *mut u8 = dstPtr as *mut u8;
-let mut s: *const u8 = srcPtr as *const u8;
-let e: *mut u8 = dstEnd as *mut u8;
-loop {
-LZ4_copy8(d as *mut (), s as *const ());
-let __v0: *mut u8 = d;
-d = __v0.wrapping_offset(8 as isize);
-let __v2: *const u8 = s;
-s = __v2.wrapping_offset(8 as isize);
-if !(d < e) {
-break;
-}
-}
+    let mut d: *mut u8 = dstPtr as *mut u8;
+    let mut s: *const u8 = srcPtr as *const u8;
+    let e: *mut u8 = dstEnd as *mut u8;
+    loop {
+        LZ4_copy8(d as *mut (), s as *const ());
+        d = d.wrapping_offset(8 as isize);
+        s = s.wrapping_offset(8 as isize);
+        if d >= e {
+            break;
+        }
+    }
 }
 
 // Dependencies
 // Decompression functions
-// disabled
 // LZ4_decompress_generic() :
 // This generic decompression function covers all use cases.
 // It shall be instantiated several times, using different sets of directives.
@@ -2696,494 +2849,707 @@ break;
 /// * `dictStart` - only if dict == usingExtDict
 /// * `dictSize` - note : = 0 if noDict
 #[inline(always)]
-fn LZ4_decompress_generic(src: *const u8, dst: *mut u8, srcSize: i32, outputSize: i32, endOnInput: u32, partialDecoding: u32, dict: u32, lowPrefix: *const u8, dictStart: *const u8, dictSize: u64) -> i32 {
-let mut oCopyLimit: *mut u8 = unsafe { core::mem::zeroed() };
-let mut copyEnd: *mut u8 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_y__446: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__445: u64 = unsafe { core::mem::zeroed() };
-let mut mlen: u64 = unsafe { core::mem::zeroed() };
-let mut copyFrom: *const u8 = unsafe { core::mem::zeroed() };
-// overlap copy
-let mut endOfMatch: *mut u8 = unsafe { core::mem::zeroed() };
-let mut restSize: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_y__443: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__442: u64 = unsafe { core::mem::zeroed() };
-let mut s: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_48: *mut u32 = core::ptr::addr_of_mut!(s) as *mut u32;
-let mut s: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_61: *mut u32 = core::ptr::addr_of_mut!(s) as *mut u32;
-// get literal length
-let mut token: u32 = unsafe { core::mem::zeroed() };
-let mut offset: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_73: *mut u64 = core::ptr::addr_of_mut!(offset) as *mut u64;
-let mut r#match: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_74: *mut *const u8 = core::ptr::addr_of_mut!(r#match) as *mut *const u8;
-let mut length: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_75: *mut u64 = core::ptr::addr_of_mut!(length) as *mut u64; // maxLL
-// maxML
-let mut shortoend: *const u8 = unsafe { core::mem::zeroed() };
-// Set up the "end" pointers for the shortcut.
-// maxLL
-// offset
-let mut shortiend: *const u8 = unsafe { core::mem::zeroed() };
-let mut checkOffset: i32 = unsafe { core::mem::zeroed() };
-let mut safeDecode: i32 = unsafe { core::mem::zeroed() };
-let mut dictEnd: *const u8 = unsafe { core::mem::zeroed() };
-let mut cpy: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_81: *mut *mut u8 = core::ptr::addr_of_mut!(cpy) as *mut *mut u8;
-let mut oend: *mut u8 = unsafe { core::mem::zeroed() };
-let mut op: *mut u8 = unsafe { core::mem::zeroed() };
-let mut iend: *const u8 = unsafe { core::mem::zeroed() };
-let mut ip: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-ip = src as *const u8;
-iend = ip.wrapping_offset(srcSize as isize);
-op = dst as *mut u8;
-oend = op.wrapping_offset(outputSize as isize);
-let __slate_auto_bytes_4 = __slate_slot_81 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-dictEnd = dictStart.wrapping_offset(dictSize as isize);
-safeDecode = ((endOnInput as u32) == 1) as i32;
-checkOffset = (safeDecode != 0 && dictSize < 65536u64) as i32;
-shortiend = iend.wrapping_offset(-((if (endOnInput as u32) != 0 { 14i32 } else { 8i32 }) as isize)).wrapping_offset(-(2 as isize));
-shortoend = oend.wrapping_offset(-((if (endOnInput as u32) != 0 { 14i32 } else { 8i32 }) as isize)).wrapping_offset(-(18 as isize)) as *const u8;
-// Special cases
-// Empty output buffer
-if (endOnInput as u32) != 0 && unlikely!(outputSize == 0) != 0 {
-return if srcSize == 1 && (*ip as i32) == 0 { 0 } else { 1i32.wrapping_neg() };
-} else {
-if (endOnInput as u32) == 0 && unlikely!(outputSize == 0) != 0 {
-return if (*ip as i32) == 0 { 1 } else { 1i32.wrapping_neg() };
-} else {
-if (endOnInput as u32) != 0 && unlikely!(srcSize == 0) != 0 {
-return 1i32.wrapping_neg();
-} else {
-// Main Loop : decode sequences
-'__join_0: {
-'__join_48: {
-'__join_40: {
-'__join_3: {
-'__join_10: {
-'__join_70: {
-'__join_67: {
-'__join_65: {
-'__join_52: {
-'__join_58: {
-'__loop_4: loop {
-if true {
-let __slate_auto_bytes_1 = __slate_slot_75 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_74 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_73 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __v71: *const u8 = ip;
-ip = __v71.wrapping_offset(1 as isize);
-token = *__v71 as u32;
-*__slate_slot_75 = (token >> 4i32) as u64;
-// ip < iend before the increment
-// A two-stage shortcut for the most common case:
-// 1) If the literal length is 0..14, and there is enough
-// space, enter the shortcut and copy 16 bytes on behalf
-// of the literals (in the fast mode, only 8 bytes can be
-// safely copied this way).
-// 2) Further if the match length is 4..18, copy 18 bytes
-// in a similar manner; but we ensure that there's enough
-// space in the output for those 18 bytes earlier, upon
-// entering the shortcut (in other words, there is a
-// combined check for both stages).
-//
-// The & in the likely() below is intentionally not && so that
-// some compilers can produce better parallelized runtime code
-if (if (endOnInput as u32) != 0 { (*__slate_slot_75 != 15u64) as i32 } else { (*__slate_slot_75 <= 8) as i32 }) != 0 && likely__3!((if (endOnInput as u32) != 0 { (ip < shortiend) as i32 } else { 1 }) & ((op <= (shortoend as *mut u8)) as i32)) != 0 {
-// Copy the literals
-LZ4_memcpy!(op, ip, if (endOnInput as u32) != 0 { 16i32 } else { 8i32 });
-let __v69: *mut u8 = op;
-op = __v69.wrapping_offset(*__slate_slot_75 as isize);
-let __v67: *const u8 = ip;
-ip = __v67.wrapping_offset(*__slate_slot_75 as isize);
-// The second stage:
-// prepare for match copying, decode full info.
-// If it doesn't work out, the info won't be wasted.
-*__slate_slot_75 = (token & 15u32) as u64; // match length
-*__slate_slot_73 = LZ4_readLE16(ip as *const ()) as u64;
-let __v65: *const u8 = ip;
-ip = __v65.wrapping_offset(2 as isize);
-*__slate_slot_74 = op.wrapping_offset(-(*__slate_slot_73 as isize)) as *const u8;
-// check overflow
-// Do not deal with overlapping matches.
-if *__slate_slot_75 != 15u64 && *__slate_slot_73 >= 8 && ((dict as u32) == 1 || *__slate_slot_74 >= lowPrefix) {
-// Copy the match.
-LZ4_memcpy!(op.wrapping_offset(0 as isize), (*__slate_slot_74).wrapping_offset(0 as isize), 8i32);
-LZ4_memcpy!(op.wrapping_offset(8 as isize), (*__slate_slot_74).wrapping_offset(8 as isize), 8i32);
-LZ4_memcpy!(op.wrapping_offset(16 as isize), (*__slate_slot_74).wrapping_offset(16 as isize), 2i32);
-let __v63: *mut u8 = op;
-op = __v63.wrapping_offset((*__slate_slot_75).wrapping_add(4) as isize);
-// Both stages worked, load the next token.
-continue '__loop_4;
-}
-// The second stage didn't work out, but the info
-// is ready. Propel it right to the point of match
-// copying.
-} else {
-// strictly "less than" on input, to re-enter
-// the loop with at least one byte
-// decode literal length
-if *__slate_slot_75 == 15u64 {
-let __slate_auto_bytes = __slate_slot_61 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if unlikely__2!(if (endOnInput as u32) != 0 { (ip >= iend.wrapping_offset(-(15u32 as isize))) as i32 } else { 0i32 }) != 0 {
-break '__join_70;
-} else {
-loop {
-let __v60: *const u8 = ip;
-ip = __v60.wrapping_offset(1 as isize);
-*__slate_slot_61 = *__v60 as u32;
-let __v58: u64 = *__slate_slot_75;
-*__slate_slot_75 = __v58.wrapping_add(*__slate_slot_61 as u64);
-if likely__3!(if (endOnInput as u32) != 0 { (ip < iend.wrapping_offset(-(15u32 as isize))) as i32 } else { 1i32 }) & (((*__slate_slot_61 == 255) as i32) as i64) == 0 {
-break;
-}
-}
-if safeDecode != 0 && unlikely!((op as u64).wrapping_add(*__slate_slot_75) < (op as u64)) != 0 {
-break '__join_67;
-} else {
-if safeDecode != 0 && unlikely!((ip as u64).wrapping_add(*__slate_slot_75) < (ip as u64)) != 0 {
-break '__join_65;
-}
-}
-}
-}
-// copy literals
-*__slate_slot_81 = op.wrapping_offset(*__slate_slot_75 as isize);
-while false {
-}
-if (endOnInput as u32) != 0 && (*__slate_slot_81 > oend.wrapping_offset(-(12i32 as isize)) || ip.wrapping_offset(*__slate_slot_75 as isize) > iend.wrapping_offset(-(8i32 as isize))) || (endOnInput as u32) == 0 && *__slate_slot_81 > oend.wrapping_offset(-(8 as isize)) {
-if (partialDecoding as u32) != 0 {
-if *__slate_slot_81 > oend {
-// Partial decoding :
-// stop in the middle of literal segment
-*__slate_slot_81 = oend;
-*__slate_slot_75 = (oend.offset_from(op as *mut u8) as i64) as u64;
-}
-if (endOnInput as u32) != 0 && ip.wrapping_offset(*__slate_slot_75 as isize) > iend {
-break '__join_52;
-}
-} else {
-if (endOnInput as u32) == 0 && *__slate_slot_81 != oend {
-break '__join_58;
-} else {
-if (endOnInput as u32) != 0 && (ip.wrapping_offset(*__slate_slot_75 as isize) != iend || *__slate_slot_81 > oend) {
-break '__loop_4;
-}
-}
-}
-// supports overlapping memory regions; only matters
-// for in-place decompression scenarios
-LZ4_memmove!(op, ip, *__slate_slot_75);
-let __v54: *const u8 = ip;
-ip = __v54.wrapping_offset(*__slate_slot_75 as isize);
-let __v52: *mut u8 = op;
-op = __v52.wrapping_offset(*__slate_slot_75 as isize);
-// Necessarily EOF when !partialDecoding.
-// When partialDecoding, it is EOF if we've either
-// filled the output buffer or
-// can't proceed with reading an offset for following match.
-if (partialDecoding as u32) == 0 || *__slate_slot_81 == oend || ip >= iend.wrapping_offset(-(2 as isize)) {
-break '__join_3;
-}
-} else {
-// may overwrite up to WILDCOPYLENGTH beyond cpy
-LZ4_wildCopy(op as *mut (), ip as *const (), *__slate_slot_81 as *mut ());
-let __v56: *const u8 = ip;
-ip = __v56.wrapping_offset(*__slate_slot_75 as isize);
-op = *__slate_slot_81;
-}
-// get offset
-*__slate_slot_73 = LZ4_readLE16(ip as *const ()) as u64;
-let __v50: *const u8 = ip;
-ip = __v50.wrapping_offset(2 as isize);
-*__slate_slot_74 = op.wrapping_offset(-(*__slate_slot_73 as isize)) as *const u8;
-// get matchlength
-*__slate_slot_75 = (token & 15u32) as u64;
-}
-if checkOffset != 0 && unlikely!((*__slate_slot_74).wrapping_offset(dictSize as isize) < lowPrefix) != 0 {
-break '__join_48;
-} else {
-// costs ~1%; silence an msan warning when offset == 0
-//
-// note : when partialDecoding, there is no guarantee that
-// at least 4 bytes remain available in output buffer
-if (partialDecoding as u32) == 0 {
-LZ4_write32(op as *mut (), *__slate_slot_73 as u32);
-}
-if *__slate_slot_75 == 15u64 {
-let __slate_auto_bytes = __slate_slot_48 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-loop {
-let __v47: *const u8 = ip;
-ip = __v47.wrapping_offset(1 as isize);
-*__slate_slot_48 = *__v47 as u32;
-if (endOnInput as u32) != 0 && ip > iend.wrapping_offset(-(5 as isize)) {
-break '__join_0;
-} else {
-let __v45: u64 = *__slate_slot_75;
-*__slate_slot_75 = __v45.wrapping_add(*__slate_slot_48 as u64);
-if *__slate_slot_48 != 255 {
-break;
-}
-}
-}
-if safeDecode != 0 && unlikely!((op as u64).wrapping_add(*__slate_slot_75) < (op as u64)) != 0 {
-break '__join_40;
-}
-}
-let __v43: u64 = *__slate_slot_75;
-*__slate_slot_75 = __v43.wrapping_add(4);
-// match starting within external dictionary
-if (dict as u32) == 2 && *__slate_slot_74 < lowPrefix {
-if unlikely!(op.wrapping_offset(*__slate_slot_75 as isize) > oend.wrapping_offset(-(5 as isize))) != 0 {
-// doesn't respect parsing restriction
-if (partialDecoding as u32) == 0 {
-break '__join_0;
-} else {
-__UNIQUE_ID_x__442 = *__slate_slot_75;
-__UNIQUE_ID_y__443 = (oend.offset_from(op as *mut u8) as i64) as u64;
-while false {
-}
-*__slate_slot_75 = if __UNIQUE_ID_x__442 < __UNIQUE_ID_y__443 { __UNIQUE_ID_x__442 } else { __UNIQUE_ID_y__443 };
-}
-}
-if *__slate_slot_75 <= ((lowPrefix.offset_from(*__slate_slot_74 as *const u8) as i64) as u64) {
-// match fits entirely within external
-// dictionary : just copy
-memmove(op as *mut (), dictEnd.wrapping_offset(-((lowPrefix.offset_from(*__slate_slot_74 as *const u8) as i64) as isize)) as *const (), *__slate_slot_75);
-let __v26: *mut u8 = op;
-op = __v26.wrapping_offset(*__slate_slot_75 as isize);
-} else {
-// match stretches into both external
-// dictionary and current block
-let copySize: u64 = (lowPrefix.offset_from(*__slate_slot_74 as *const u8) as i64) as u64;
-restSize = (*__slate_slot_75).wrapping_sub(copySize);
-LZ4_memcpy__2!(op, dictEnd.wrapping_offset(-(copySize as isize)), copySize);
-let __v36: *mut u8 = op;
-op = __v36.wrapping_offset(copySize as isize);
-if restSize > ((op.offset_from(lowPrefix as *mut u8) as i64) as u64) {
-endOfMatch = op.wrapping_offset(restSize as isize);
-copyFrom = lowPrefix;
-loop {
-if op < endOfMatch {
-let __v30: *const u8 = copyFrom;
-copyFrom = __v30.wrapping_offset(1 as isize);
-let __v28: *mut u8 = op;
-op = __v28.wrapping_offset(1 as isize);
-*__v28 = *__v30;
-} else {
-continue '__loop_4;
-}
-}
-} else {
-LZ4_memcpy__2!(op, lowPrefix, restSize);
-let __v34: *mut u8 = op;
-op = __v34.wrapping_offset(restSize as isize);
-}
-}
-} else {
-// copy match within block
-*__slate_slot_81 = op.wrapping_offset(*__slate_slot_75 as isize);
-// partialDecoding :
-// may not respect endBlock parsing restrictions
-if (partialDecoding as u32) != 0 && *__slate_slot_81 > oend.wrapping_offset(-(12i32 as isize)) {
-__UNIQUE_ID_x__445 = *__slate_slot_75;
-__UNIQUE_ID_y__446 = (oend.offset_from(op as *mut u8) as i64) as u64;
-while false {
-}
-mlen = if __UNIQUE_ID_x__445 < __UNIQUE_ID_y__446 { __UNIQUE_ID_x__445 } else { __UNIQUE_ID_y__446 };
-let matchEnd: *const u8 = (*__slate_slot_74).wrapping_offset(mlen as isize);
-copyEnd = op.wrapping_offset(mlen as isize);
-if matchEnd > (op as *const u8) {
-// overlap copy
-while op < copyEnd {
-let __v18: *const u8 = *__slate_slot_74;
-*__slate_slot_74 = __v18.wrapping_offset(1 as isize);
-let __v16: *mut u8 = op;
-op = __v16.wrapping_offset(1 as isize);
-*__v16 = *__v18;
-}
-} else {
-LZ4_memcpy__2!(op, *__slate_slot_74, mlen);
-}
-op = copyEnd;
-if op == oend {
-break '__join_3;
-}
-} else {
-if unlikely!(*__slate_slot_73 < 8) != 0 {
-*op.wrapping_offset(0 as isize) = *(*__slate_slot_74).wrapping_offset(0 as isize);
-*op.wrapping_offset(1 as isize) = *(*__slate_slot_74).wrapping_offset(1 as isize);
-*op.wrapping_offset(2 as isize) = *(*__slate_slot_74).wrapping_offset(2 as isize);
-*op.wrapping_offset(3 as isize) = *(*__slate_slot_74).wrapping_offset(3 as isize);
-let __v12: *const u8 = *__slate_slot_74;
-*__slate_slot_74 = __v12.wrapping_offset(inc32table.0[*__slate_slot_73 as usize] as isize);
-LZ4_memcpy!(op.wrapping_offset(4 as isize), *__slate_slot_74, 4i32);
-let __v10: *const u8 = *__slate_slot_74;
-*__slate_slot_74 = __v10.wrapping_offset(-(dec64table.0[*__slate_slot_73 as usize] as isize));
-} else {
-LZ4_copy8(op as *mut (), *__slate_slot_74 as *const ());
-let __v14: *const u8 = *__slate_slot_74;
-*__slate_slot_74 = __v14.wrapping_offset(8 as isize);
-}
-let __v8: *mut u8 = op;
-op = __v8.wrapping_offset(8 as isize);
-if unlikely!(*__slate_slot_81 > oend.wrapping_offset(-(12i32 as isize))) != 0 {
-oCopyLimit = oend.wrapping_offset(-(7i32 as isize));
-if *__slate_slot_81 > oend.wrapping_offset(-(5 as isize)) {
-break '__join_10;
-} else {
-if op < oCopyLimit {
-LZ4_wildCopy(op as *mut (), *__slate_slot_74 as *const (), oCopyLimit as *mut ());
-let __v5: *const u8 = *__slate_slot_74;
-let __v4: *const u8 = __v5.wrapping_offset((oCopyLimit.offset_from(op as *mut u8) as i64) as isize);
-*__slate_slot_74 = __v4;
-op = oCopyLimit;
-}
-while op < *__slate_slot_81 {
-let __v3: *const u8 = *__slate_slot_74;
-*__slate_slot_74 = __v3.wrapping_offset(1 as isize);
-let __v1: *mut u8 = op;
-op = __v1.wrapping_offset(1 as isize);
-*__v1 = *__v3;
-}
-}
-} else {
-LZ4_copy8(op as *mut (), *__slate_slot_74 as *const ());
-if *__slate_slot_75 > 16 {
-LZ4_wildCopy(op.wrapping_offset(8 as isize) as *mut (), (*__slate_slot_74).wrapping_offset(8 as isize) as *const (), *__slate_slot_81 as *mut ());
-}
-}
-op = *__slate_slot_81; // wildcopy correction
-}
-}
-}
-} else {
-break '__join_3;
-}
-}
-// Error :
-// input must be consumed
-break '__join_0;
-}
-// Error :
-// block decoding must
-// stop exactly there
-break '__join_0;
-}
-// Error :
-// read attempt beyond
-// end of input buffer
-break '__join_0;
-}
-// overflow detection
-break '__join_0;
-}
-// overflow detection
-break '__join_0;
-}
-// overflow detection
-break '__join_0;
-}
-// Error : last LASTLITERALS bytes
-// must be literals (uncompressed)
-break '__join_0;
-}
-// end of decoding
-if (endOnInput as u32) != 0 {
-// Nb of output bytes decoded
-return ((op as *mut u8).offset_from(dst as *mut u8) as i64) as i32;
-} else {
-// Nb of input bytes read
-return ((ip as *const u8).offset_from(src as *const u8) as i64) as i32;
-}
-}
-// overflow detection
-break '__join_0;
-}
-// Error : offset outside buffers
-}
-return (((ip as *const u8).offset_from(src as *const u8) as i64).wrapping_neg() as i32).wrapping_sub(1);
-}
-}
-}
-}
-// Overflow error detected
+fn LZ4_decompress_generic(
+    src: *const u8,
+    dst: *mut u8,
+    srcSize: i32,
+    outputSize: i32,
+    endOnInput: u32,
+    partialDecoding: u32,
+    dict: u32,
+    lowPrefix: *const u8,
+    dictStart: *const u8,
+    dictSize: u64,
+) -> i32 {
+    let mut ip: *const u8 = src as *const u8;
+    let iend: *const u8 = ip.wrapping_offset(srcSize as isize);
+    let mut op: *mut u8 = dst as *mut u8;
+    let oend: *mut u8 = op.wrapping_offset(outputSize as isize);
+    let mut cpy: *mut u8 = core::ptr::null_mut();
+    let dictEnd: *const u8 = dictStart.wrapping_offset(dictSize as isize);
+    let safeDecode: bool = endOnInput == endOnInputSize;
+    let checkOffset: bool = safeDecode && dictSize < (64i32.wrapping_mul(KB) as u64);
+    // Set up the "end" pointers for the shortcut.
+    let shortiend: *const u8 = iend
+        .wrapping_offset(-((if endOnInput != 0 { 14i32 } else { 8i32 }) as isize))
+        .wrapping_offset(-(2 as isize)); // maxLL
+    // offset
+    let shortoend: *const u8 = oend
+        .wrapping_offset(-((if endOnInput != 0 { 14i32 } else { 8i32 }) as isize))
+        .wrapping_offset(-(18 as isize)) as *const u8; // maxLL
+    // maxML
+    DEBUGLOG!();
+    // Special cases
+    0i32;
+    0i32;
+    // Empty output buffer
+    if endOnInput != 0 && unlikely!(outputSize == 0) != 0 {
+        return if srcSize == 1 && (unsafe { *ip as i32 }) == 0 { 0 } else { -1 };
+    }
+    if endOnInput == 0 && unlikely!(outputSize == 0) != 0 {
+        return if (unsafe { *ip as i32 }) == 0 { 1 } else { -1 };
+    }
+    if endOnInput != 0 && unlikely!(srcSize == 0) != 0 {
+        return -1;
+    }
+    // Main Loop : decode sequences
+    '__slate_break_0: {
+        loop {
+            let mut length: u64 = 0;
+            let mut r#match: *const u8 = core::ptr::null();
+            let mut offset: u64 = 0;
+            // get literal length
+            let __v1: *const u8 = ip;
+            ip = __v1.wrapping_offset(1 as isize);
+            let token: u32 = unsafe { *__v1 as u32 };
+            length = (token >> ML_BITS) as u64;
+            // ip < iend before the increment
+            0i32;
+            // A two-stage shortcut for the most common case:
+            // 1) If the literal length is 0..14, and there is enough
+            // space, enter the shortcut and copy 16 bytes on behalf
+            // of the literals (in the fast mode, only 8 bytes can be
+            // safely copied this way).
+            // 2) Further if the match length is 4..18, copy 18 bytes
+            // in a similar manner; but we ensure that there's enough
+            // space in the output for those 18 bytes earlier, upon
+            // entering the shortcut (in other words, there is a
+            // combined check for both stages).
+            //
+            // The & in the likely() below is intentionally not && so that
+            // some compilers can produce better parallelized runtime code
+            if (if endOnInput != 0 {
+                (length != (RUN_MASK!() as u64)) as i32
+            } else {
+                (length <= 8) as i32
+            }) != 0
+                && likely__2!(
+                    (if endOnInput != 0 { (ip < shortiend) as i32 } else { 1 })
+                        & ((op <= (shortoend as *mut u8)) as i32)
+                ) != 0 {
+                // Copy the literals
+                LZ4_memcpy__2!(op, ip, if endOnInput != 0 { 16i32 } else { 8i32 });
+                op = op.wrapping_offset(length as isize);
+                ip = ip.wrapping_offset(length as isize);
+                // The second stage:
+                // prepare for match copying, decode full info.
+                // If it doesn't work out, the info won't be wasted.
+                length = (token & ML_MASK!()) as u64; // match length
+                offset = LZ4_readLE16(ip as *const ()) as u64;
+                ip = ip.wrapping_offset(2 as isize);
+                r#match = op.wrapping_offset(-(offset as isize)) as *const u8;
+                0i32; // check overflow
+                // Do not deal with overlapping matches.
+                if length != (ML_MASK!() as u64) && offset >= 8
+                    && (dict == withPrefix64k || r#match >= lowPrefix) {
+                    // Copy the match.
+                    LZ4_memcpy__2!(
+                        op.wrapping_offset(0 as isize),
+                        r#match.wrapping_offset(0 as isize),
+                        8i32
+                    );
+                    LZ4_memcpy__2!(
+                        op.wrapping_offset(8 as isize),
+                        r#match.wrapping_offset(8 as isize),
+                        8i32
+                    );
+                    LZ4_memcpy__2!(
+                        op.wrapping_offset(16 as isize),
+                        r#match.wrapping_offset(16 as isize),
+                        2i32
+                    );
+                    op = op
+                        .wrapping_offset(length.wrapping_add(MINMATCH as u64) as isize);
+                    // Both stages worked, load the next token.
+                    continue;
+                }
+                // The second stage didn't work out, but the info
+                // is ready. Propel it right to the point of match
+                // copying.
+            } else {
+                // strictly "less than" on input, to re-enter
+                // the loop with at least one byte
+                // decode literal length
+                if length == (RUN_MASK!() as u64) {
+                    let mut s: u32 = 0;
+                    if unlikely__2!(
+                        if endOnInput != 0 {
+                            (ip >= iend.wrapping_offset(-(RUN_MASK!() as isize))) as i32
+                        } else {
+                            0i32
+                        }
+                    ) != 0 {
+                        // overflow detection
+                        break '__slate_break_0;
+                    }
+                    loop {
+                        let __v3: *const u8 = ip;
+                        ip = __v3.wrapping_offset(1 as isize);
+                        s = unsafe { *__v3 as u32 };
+                        length = length.wrapping_add(s as u64);
+                        if likely__2!(
+                            if endOnInput != 0 {
+                                (ip < iend.wrapping_offset(-(RUN_MASK!() as isize))) as i32
+                            } else {
+                                1i32
+                            }
+                        ) & (((s == 255) as i32) as i64) == 0 {
+                            break;
+                        }
+                    }
+                    if safeDecode
+                        && unlikely!((op as u64).wrapping_add(length) < (op as u64))
+                            != 0 {
+                        // overflow detection
+                        break '__slate_break_0;
+                    }
+                    if safeDecode
+                        && unlikely!((ip as u64).wrapping_add(length) < (ip as u64))
+                            != 0 {
+                        // overflow detection
+                        break '__slate_break_0;
+                    }
+                }
+                // copy literals
+                cpy = op.wrapping_offset(length as isize);
+                if MFLIMIT!() < WILDCOPYLENGTH {
+                    unsafe { __compiletime_assert_441() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                if endOnInput != 0
+                    && (cpy > oend.wrapping_offset(-(MFLIMIT!() as isize))
+                        || ip.wrapping_offset(length as isize)
+                            > iend
+                                .wrapping_offset(
+                                    -(2i32.wrapping_add(1i32).wrapping_add(LASTLITERALS)
+                                        as isize),
+                                ))
+                    || endOnInput == 0
+                        && cpy > oend.wrapping_offset(-(WILDCOPYLENGTH as isize)) {
+                    if partialDecoding != 0 {
+                        if cpy > oend {
+                            // Partial decoding :
+                            // stop in the middle of literal segment
+                            cpy = oend;
+                            length = unsafe {
+                                (oend.offset_from(op as *mut u8) as i64) as u64
+                            };
+                        }
+                        if endOnInput != 0
+                            && ip.wrapping_offset(length as isize) > iend {
+                            // Error :
+                            // read attempt beyond
+                            // end of input buffer
+                            break '__slate_break_0;
+                        }
+                    } else {
+                        if endOnInput == 0 && cpy != oend {
+                            // Error :
+                            // block decoding must
+                            // stop exactly there
+                            break '__slate_break_0;
+                        }
+                        if endOnInput != 0
+                            && (ip.wrapping_offset(length as isize) != iend
+                                || cpy > oend) {
+                            // Error :
+                            // input must be consumed
+                            break '__slate_break_0;
+                        }
+                    }
+                    // supports overlapping memory regions; only matters
+                    // for in-place decompression scenarios
+                    LZ4_memmove!(op, ip, length);
+                    ip = ip.wrapping_offset(length as isize);
+                    op = op.wrapping_offset(length as isize);
+                    // Necessarily EOF when !partialDecoding.
+                    // When partialDecoding, it is EOF if we've either
+                    // filled the output buffer or
+                    // can't proceed with reading an offset for following match.
+                    if partialDecoding == 0 || cpy == oend
+                        || ip >= iend.wrapping_offset(-(2 as isize)) {
+                        break;
+                    }
+                } else {
+                    // may overwrite up to WILDCOPYLENGTH beyond cpy
+                    LZ4_wildCopy(op as *mut (), ip as *const (), cpy as *mut ());
+                    ip = ip.wrapping_offset(length as isize);
+                    op = cpy;
+                }
+                // get offset
+                offset = LZ4_readLE16(ip as *const ()) as u64;
+                ip = ip.wrapping_offset(2 as isize);
+                r#match = op.wrapping_offset(-(offset as isize)) as *const u8;
+                // get matchlength
+                length = (token & ML_MASK!()) as u64;
+            }
+            if checkOffset
+                && unlikely!(r#match.wrapping_offset(dictSize as isize) < lowPrefix)
+                    != 0 {
+                // Error : offset outside buffers
+                break '__slate_break_0;
+            }
+            // costs ~1%; silence an msan warning when offset == 0
+            //
+            // note : when partialDecoding, there is no guarantee that
+            // at least 4 bytes remain available in output buffer
+            if partialDecoding == 0 {
+                0i32;
+                0i32;
+                LZ4_write32(op as *mut (), offset as u32);
+            }
+            if length == (ML_MASK!() as u64) {
+                let mut s: u32 = 0;
+                loop {
+                    let __v5: *const u8 = ip;
+                    ip = __v5.wrapping_offset(1 as isize);
+                    s = unsafe { *__v5 as u32 };
+                    if endOnInput != 0
+                        && ip > iend.wrapping_offset(-(LASTLITERALS as isize)) {
+                        break '__slate_break_0;
+                    }
+                    length = length.wrapping_add(s as u64);
+                    if s != 255 {
+                        break;
+                    }
+                }
+                if safeDecode
+                    && unlikely!((op as u64).wrapping_add(length) < (op as u64)) != 0 {
+                    // overflow detection
+                    break '__slate_break_0;
+                }
+            }
+            length = length.wrapping_add(MINMATCH as u64);
+            // match starting within external dictionary
+            if dict == usingExtDict && r#match < lowPrefix {
+                if unlikely!(
+                    op.wrapping_offset(length as isize)
+                        > oend.wrapping_offset(-(LASTLITERALS as isize))
+                ) != 0 {
+                    // doesn't respect parsing restriction
+                    if partialDecoding == 0 {
+                        break '__slate_break_0;
+                    }
+                    let mut __v7: u64;
+                    let __UNIQUE_ID_x__442: u64 = length;
+                    let __UNIQUE_ID_y__443: u64 = unsafe {
+                        (oend.offset_from(op as *mut u8) as i64) as u64
+                    };
+                    if __types_ok!(__UNIQUE_ID_x__442, __UNIQUE_ID_y__443) == 0 {
+                        unsafe { __compiletime_assert_444() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v7 = if __UNIQUE_ID_x__442 < __UNIQUE_ID_y__443 {
+                        __UNIQUE_ID_x__442
+                    } else {
+                        __UNIQUE_ID_y__443
+                    };
+                    length = __v7;
+                }
+                if length
+                    <= unsafe {
+                        (lowPrefix.offset_from(r#match as *const u8) as i64) as u64
+                    } {
+                    // match fits entirely within external
+                    // dictionary : just copy
+                    unsafe {
+                        memmove(
+                            op as *mut (),
+                            dictEnd
+                                .wrapping_offset(
+                                    -((lowPrefix.offset_from(r#match as *const u8) as i64)
+                                        as isize),
+                                ) as *const (),
+                            length,
+                        )
+                    };
+                    op = op.wrapping_offset(length as isize);
+                } else {
+                    // match stretches into both external
+                    // dictionary and current block
+                    let copySize: u64 = unsafe {
+                        (lowPrefix.offset_from(r#match as *const u8) as i64) as u64
+                    };
+                    let restSize: u64 = length.wrapping_sub(copySize);
+                    LZ4_memcpy!(
+                        op,
+                        dictEnd.wrapping_offset(-(copySize as isize)),
+                        copySize
+                    );
+                    op = op.wrapping_offset(copySize as isize);
+                    if restSize
+                        > unsafe {
+                            (op.offset_from(lowPrefix as *mut u8) as i64) as u64
+                        } {
+                        // overlap copy
+                        let endOfMatch: *mut u8 = op.wrapping_offset(restSize as isize);
+                        let mut copyFrom: *const u8 = lowPrefix;
+                        while op < endOfMatch {
+                            let __v8: *const u8 = copyFrom;
+                            copyFrom = __v8.wrapping_offset(1 as isize);
+                            let __v9: *mut u8 = op;
+                            op = __v9.wrapping_offset(1 as isize);
+                            unsafe {
+                                *__v9 = *__v8;
+                            }
+                        }
+                    } else {
+                        LZ4_memcpy!(op, lowPrefix, restSize);
+                        op = op.wrapping_offset(restSize as isize);
+                    }
+                }
+                continue;
+            }
+            // copy match within block
+            cpy = op.wrapping_offset(length as isize);
+            // partialDecoding :
+            // may not respect endBlock parsing restrictions
+            0i32;
+            if partialDecoding != 0
+                && cpy > oend.wrapping_offset(-(MATCH_SAFEGUARD_DISTANCE!() as isize)) {
+                let mut __v11: u64;
+                let __UNIQUE_ID_x__445: u64 = length;
+                let __UNIQUE_ID_y__446: u64 = unsafe {
+                    (oend.offset_from(op as *mut u8) as i64) as u64
+                };
+                if __types_ok!(__UNIQUE_ID_x__445, __UNIQUE_ID_y__446) == 0 {
+                    unsafe { __compiletime_assert_447() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v11 = if __UNIQUE_ID_x__445 < __UNIQUE_ID_y__446 {
+                    __UNIQUE_ID_x__445
+                } else {
+                    __UNIQUE_ID_y__446
+                };
+                let mlen: u64 = __v11;
+                let matchEnd: *const u8 = r#match.wrapping_offset(mlen as isize);
+                let copyEnd: *mut u8 = op.wrapping_offset(mlen as isize);
+                if matchEnd > (op as *const u8) {
+                    // overlap copy
+                    while op < copyEnd {
+                        let __v12: *const u8 = r#match;
+                        r#match = __v12.wrapping_offset(1 as isize);
+                        let __v13: *mut u8 = op;
+                        op = __v13.wrapping_offset(1 as isize);
+                        unsafe {
+                            *__v13 = *__v12;
+                        }
+                    }
+                } else {
+                    LZ4_memcpy!(op, r#match, mlen);
+                }
+                op = copyEnd;
+                if op == oend {
+                    break;
+                }
+                continue;
+            }
+            if unlikely!(offset < 8) != 0 {
+                unsafe {
+                    *op.wrapping_offset(0 as isize) = *r#match
+                        .wrapping_offset(0 as isize);
+                    *op.wrapping_offset(1 as isize) = *r#match
+                        .wrapping_offset(1 as isize);
+                    *op.wrapping_offset(2 as isize) = *r#match
+                        .wrapping_offset(2 as isize);
+                    *op.wrapping_offset(3 as isize) = *r#match
+                        .wrapping_offset(3 as isize);
+                }
+                r#match = r#match
+                    .wrapping_offset(inc32table.0[offset as usize] as isize);
+                LZ4_memcpy__2!(op.wrapping_offset(4 as isize), r#match, 4i32);
+                r#match = r#match
+                    .wrapping_offset(-(dec64table.0[offset as usize] as isize));
+            } else {
+                LZ4_copy8(op as *mut (), r#match as *const ());
+                r#match = r#match.wrapping_offset(8 as isize);
+            }
+            op = op.wrapping_offset(8 as isize);
+            if unlikely!(
+                cpy > oend.wrapping_offset(-(MATCH_SAFEGUARD_DISTANCE!() as isize))
+            ) != 0 {
+                let oCopyLimit: *mut u8 = oend
+                    .wrapping_offset(-(WILDCOPYLENGTH.wrapping_sub(1) as isize));
+                if cpy > oend.wrapping_offset(-(LASTLITERALS as isize)) {
+                    // Error : last LASTLITERALS bytes
+                    // must be literals (uncompressed)
+                    break '__slate_break_0;
+                }
+                if op < oCopyLimit {
+                    LZ4_wildCopy(
+                        op as *mut (),
+                        r#match as *const (),
+                        oCopyLimit as *mut (),
+                    );
+                    r#match = r#match
+                        .wrapping_offset(
+                            unsafe {
+                                (oCopyLimit.offset_from(op as *mut u8) as i64) as isize
+                            },
+                        );
+                    op = oCopyLimit;
+                }
+                while op < cpy {
+                    let __v15: *const u8 = r#match;
+                    r#match = __v15.wrapping_offset(1 as isize);
+                    let __v16: *mut u8 = op;
+                    op = __v16.wrapping_offset(1 as isize);
+                    unsafe {
+                        *__v16 = *__v15;
+                    }
+                }
+            } else {
+                LZ4_copy8(op as *mut (), r#match as *const ());
+                if length > 16 {
+                    LZ4_wildCopy(
+                        op.wrapping_offset(8 as isize) as *mut (),
+                        r#match.wrapping_offset(8 as isize) as *const (),
+                        cpy as *mut (),
+                    );
+                }
+            }
+            op = cpy; // wildcopy correction
+        }
+        // end of decoding
+        if endOnInput != 0 {
+            // Nb of output bytes decoded
+            return unsafe {
+                ((op as *mut u8).offset_from(dst as *mut u8) as i64) as i32
+            };
+        } else {
+            // Nb of input bytes read
+            return unsafe {
+                ((ip as *const u8).offset_from(src as *const u8) as i64) as i32
+            };
+        }
+        // Overflow error detected
+    }
+    unsafe {
+        (((ip as *const u8).offset_from(src as *const u8) as i64).wrapping_neg() as i32)
+            .wrapping_sub(1)
+    }
 }
 
-static inc32table: __SlateAlign16<[u32; 8]> = __SlateAlign16([0u32, 1u32, 2u32, 1u32, 0u32, 4u32, 4u32, 4u32]);
+static inc32table: __SlateAlign16<[u32; 8]> = __SlateAlign16(
+    [0u32, 1u32, 2u32, 1u32, 0u32, 4u32, 4u32, 4u32],
+);
 
-static dec64table: __SlateAlign16<[i32; 8]> = __SlateAlign16([0i32, 0i32, 0i32, 1i32.wrapping_neg(), 4i32.wrapping_neg(), 1i32, 2i32, 3i32]);
+static dec64table: __SlateAlign16<[i32; 8]> = __SlateAlign16(
+    [0i32, 0i32, 0i32, -1i32, -4i32, 1i32, 2i32, 3i32],
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_decompress.LZ4_decompress_safe")]
-extern "C" fn LZ4_decompress_safe(source: *const u8, dest: *mut u8, compressedSize: i32, maxDecompressedSize: i32) -> i32 {
-LZ4_decompress_generic(source, dest, compressedSize, maxDecompressedSize, 1u32, 0u32, 0u32, dest as *const u8, core::ptr::null::<u8>(), 0u64)
+extern "C" fn LZ4_decompress_safe(
+    source: *const u8,
+    dest: *mut u8,
+    compressedSize: i32,
+    maxDecompressedSize: i32,
+) -> i32 {
+    LZ4_decompress_generic(
+        source,
+        dest,
+        compressedSize,
+        maxDecompressedSize,
+        endOnInputSize,
+        decode_full_block,
+        noDict,
+        (dest as *mut u8) as *const u8,
+        core::ptr::null::<u8>(),
+        0u64,
+    )
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_decompress.LZ4_decompress_fast")]
-extern "C" fn LZ4_decompress_fast(source: *const u8, dest: *mut u8, originalSize: i32) -> i32 {
-LZ4_decompress_generic(source, dest, 0i32, originalSize, 0u32, 0u32, 1u32, (dest as *mut u8).wrapping_offset(-(65536i32 as isize)) as *const u8, core::ptr::null::<u8>(), 0u64)
+extern "C" fn LZ4_decompress_fast(
+    source: *const u8,
+    dest: *mut u8,
+    originalSize: i32,
+) -> i32 {
+    LZ4_decompress_generic(
+        source,
+        dest,
+        0i32,
+        originalSize,
+        endOnOutputSize,
+        decode_full_block,
+        withPrefix64k,
+        (dest as *mut u8).wrapping_offset(-(64i32.wrapping_mul(KB) as isize))
+            as *const u8,
+        core::ptr::null::<u8>(),
+        0u64,
+    )
 }
 
 // ===== Instantiate a few more decoding cases, used more than once. =====
-fn LZ4_decompress_safe_withPrefix64k(source: *const u8, dest: *mut u8, compressedSize: i32, maxOutputSize: i32) -> i32 {
-LZ4_decompress_generic(source, dest, compressedSize, maxOutputSize, 1u32, 0u32, 1u32, (dest as *mut u8).wrapping_offset(-(65536i32 as isize)) as *const u8, core::ptr::null::<u8>(), 0u64)
+fn LZ4_decompress_safe_withPrefix64k(
+    source: *const u8,
+    dest: *mut u8,
+    compressedSize: i32,
+    maxOutputSize: i32,
+) -> i32 {
+    LZ4_decompress_generic(
+        source,
+        dest,
+        compressedSize,
+        maxOutputSize,
+        endOnInputSize,
+        decode_full_block,
+        withPrefix64k,
+        (dest as *mut u8).wrapping_offset(-(64i32.wrapping_mul(KB) as isize))
+            as *const u8,
+        core::ptr::null::<u8>(),
+        0u64,
+    )
 }
 
-fn LZ4_decompress_safe_withSmallPrefix(source: *const u8, dest: *mut u8, compressedSize: i32, maxOutputSize: i32, prefixSize: u64) -> i32 {
-LZ4_decompress_generic(source, dest, compressedSize, maxOutputSize, 1u32, 0u32, 0u32, (dest as *mut u8).wrapping_offset(-(prefixSize as isize)) as *const u8, core::ptr::null::<u8>(), 0u64)
+fn LZ4_decompress_safe_withSmallPrefix(
+    source: *const u8,
+    dest: *mut u8,
+    compressedSize: i32,
+    maxOutputSize: i32,
+    prefixSize: u64,
+) -> i32 {
+    LZ4_decompress_generic(
+        source,
+        dest,
+        compressedSize,
+        maxOutputSize,
+        endOnInputSize,
+        decode_full_block,
+        noDict,
+        (dest as *mut u8).wrapping_offset(-(prefixSize as isize)) as *const u8,
+        core::ptr::null::<u8>(),
+        0u64,
+    )
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_safe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_safe_partial: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_fast: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_setStreamDecode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_safe_continue: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_fast_continue: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_safe_usingDict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_fast_usingDict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous", sym LZ4_decompress_safe, sym LZ4_decompress_safe_partial, sym LZ4_decompress_fast, sym LZ4_setStreamDecode, sym LZ4_decompress_safe_continue, sym LZ4_decompress_fast_continue, sym LZ4_decompress_safe_usingDict, sym LZ4_decompress_fast_usingDict, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_safe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_safe_partial: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_fast: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_setStreamDecode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_safe_continue: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_fast_continue: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_safe_usingDict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_decompress_fast_usingDict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous",
+    sym LZ4_decompress_safe,
+    sym LZ4_decompress_safe_partial,
+    sym LZ4_decompress_fast,
+    sym LZ4_setStreamDecode,
+    sym LZ4_decompress_safe_continue,
+    sym LZ4_decompress_fast_continue,
+    sym LZ4_decompress_safe_usingDict,
+    sym LZ4_decompress_fast_usingDict,
+    options(att_syntax),
+);
 
-fn LZ4_decompress_safe_forceExtDict(source: *const u8, dest: *mut u8, compressedSize: i32, maxOutputSize: i32, dictStart: *const (), dictSize: u64) -> i32 {
-LZ4_decompress_generic(source, dest, compressedSize, maxOutputSize, 1u32, 0u32, 2u32, dest as *const u8, dictStart as *const u8, dictSize)
+fn LZ4_decompress_safe_forceExtDict(
+    source: *const u8,
+    dest: *mut u8,
+    compressedSize: i32,
+    maxOutputSize: i32,
+    dictStart: *const (),
+    dictSize: u64,
+) -> i32 {
+    LZ4_decompress_generic(
+        source,
+        dest,
+        compressedSize,
+        maxOutputSize,
+        endOnInputSize,
+        decode_full_block,
+        usingExtDict,
+        (dest as *mut u8) as *const u8,
+        dictStart as *const u8,
+        dictSize,
+    )
 }
 
-fn LZ4_decompress_fast_extDict(source: *const u8, dest: *mut u8, originalSize: i32, dictStart: *const (), dictSize: u64) -> i32 {
-LZ4_decompress_generic(source, dest, 0i32, originalSize, 0u32, 0u32, 2u32, dest as *const u8, dictStart as *const u8, dictSize)
+fn LZ4_decompress_fast_extDict(
+    source: *const u8,
+    dest: *mut u8,
+    originalSize: i32,
+    dictStart: *const (),
+    dictSize: u64,
+) -> i32 {
+    LZ4_decompress_generic(
+        source,
+        dest,
+        0i32,
+        originalSize,
+        endOnOutputSize,
+        decode_full_block,
+        usingExtDict,
+        (dest as *mut u8) as *const u8,
+        dictStart as *const u8,
+        dictSize,
+    )
 }
 
 /// The "double dictionary" mode, for use with e.g. ring buffers: the first part
 /// of the dictionary is passed as prefix, and the second via dictStart + dictSize.
 /// These routines are used only once, in LZ4_decompress_*_continue().
 #[inline(always)]
-fn LZ4_decompress_safe_doubleDict(source: *const u8, dest: *mut u8, compressedSize: i32, maxOutputSize: i32, prefixSize: u64, dictStart: *const (), dictSize: u64) -> i32 {
-LZ4_decompress_generic(source, dest, compressedSize, maxOutputSize, 1u32, 0u32, 2u32, (dest as *mut u8).wrapping_offset(-(prefixSize as isize)) as *const u8, dictStart as *const u8, dictSize)
+fn LZ4_decompress_safe_doubleDict(
+    source: *const u8,
+    dest: *mut u8,
+    compressedSize: i32,
+    maxOutputSize: i32,
+    prefixSize: u64,
+    dictStart: *const (),
+    dictSize: u64,
+) -> i32 {
+    LZ4_decompress_generic(
+        source,
+        dest,
+        compressedSize,
+        maxOutputSize,
+        endOnInputSize,
+        decode_full_block,
+        usingExtDict,
+        (dest as *mut u8).wrapping_offset(-(prefixSize as isize)) as *const u8,
+        dictStart as *const u8,
+        dictSize,
+    )
 }
 
 #[inline(always)]
-fn LZ4_decompress_fast_doubleDict(source: *const u8, dest: *mut u8, originalSize: i32, prefixSize: u64, dictStart: *const (), dictSize: u64) -> i32 {
-LZ4_decompress_generic(source, dest, 0i32, originalSize, 0u32, 0u32, 2u32, (dest as *mut u8).wrapping_offset(-(prefixSize as isize)) as *const u8, dictStart as *const u8, dictSize)
+fn LZ4_decompress_fast_doubleDict(
+    source: *const u8,
+    dest: *mut u8,
+    originalSize: i32,
+    prefixSize: u64,
+    dictStart: *const (),
+    dictSize: u64,
+) -> i32 {
+    LZ4_decompress_generic(
+        source,
+        dest,
+        0i32,
+        originalSize,
+        endOnOutputSize,
+        decode_full_block,
+        usingExtDict,
+        (dest as *mut u8).wrapping_offset(-(prefixSize as isize)) as *const u8,
+        dictStart as *const u8,
+        dictSize,
+    )
 }
 
 // ===== streaming decompression functions =====
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_decompress.LZ4_setStreamDecode")]
-extern "C" fn LZ4_setStreamDecode(LZ4_streamDecode: *mut __SlateRecord_lz4_h_151, dictionary: *const u8, dictSize: i32) -> i32 {
-let lz4sd: *mut __SlateRecord_lz4_h_147 = unsafe { core::ptr::addr_of_mut!((*LZ4_streamDecode).internal_donotuse) };
-unsafe {
-(*lz4sd).prefixSize = dictSize as u64;
-}
-unsafe {
-(*lz4sd).prefixEnd = (dictionary as *const u8).wrapping_offset(dictSize as isize);
-}
-unsafe {
-(*lz4sd).externalDict = core::ptr::null::<u8>();
-}
-unsafe {
-(*lz4sd).extDictSize = 0;
-}
-1
+extern "C" fn LZ4_setStreamDecode(
+    LZ4_streamDecode: *mut __SlateRecord_lz4_h_148,
+    dictionary: *const u8,
+    dictSize: i32,
+) -> i32 {
+    let lz4sd: *mut __SlateRecord_lz4_h_142 = unsafe {
+        core::ptr::addr_of_mut!((*LZ4_streamDecode).internal_donotuse)
+    };
+    unsafe {
+        (*lz4sd).prefixSize = dictSize as u64;
+        (*lz4sd).prefixEnd = (dictionary as *const u8)
+            .wrapping_offset(dictSize as isize);
+        (*lz4sd).externalDict = core::ptr::null::<u8>();
+        (*lz4sd).extDictSize = 0;
+    }
+    1
 }
 
 /// *_continue() :
@@ -3196,188 +3562,313 @@ unsafe {
 /// and indicate where it stands using LZ4_setStreamDecode()
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_decompress.LZ4_decompress_safe_continue")]
-extern "C" fn LZ4_decompress_safe_continue(LZ4_streamDecode: *mut __SlateRecord_lz4_h_151, source: *const u8, dest: *mut u8, compressedSize: i32, maxOutputSize: i32) -> i32 {
-let lz4sd: *mut __SlateRecord_lz4_h_147 = unsafe { core::ptr::addr_of_mut!((*LZ4_streamDecode).internal_donotuse) };
-let mut result: i32 = 0;
-if (unsafe { (*lz4sd).prefixSize }) == 0 {
-// The first call, no dictionary yet.
-result = LZ4_decompress_safe(source, dest, compressedSize, maxOutputSize);
-if result <= 0 {
-return result;
-}
-unsafe {
-(*lz4sd).prefixSize = result as u64;
-}
-unsafe {
-(*lz4sd).prefixEnd = (dest as *mut u8).wrapping_offset(result as isize) as *const u8;
-}
-} else {
-if (unsafe { (*lz4sd).prefixEnd }) == (dest as *const u8) {
-// They're rolling the current segment.
-if (unsafe { (*lz4sd).prefixSize }) >= 65535u64 {
-result = LZ4_decompress_safe_withPrefix64k(source, dest, compressedSize, maxOutputSize);
-} else {
-if (unsafe { (*lz4sd).extDictSize }) == 0 {
-result = LZ4_decompress_safe_withSmallPrefix(source, dest, compressedSize, maxOutputSize, unsafe { (*lz4sd).prefixSize });
-} else {
-result = LZ4_decompress_safe_doubleDict(source, dest, compressedSize, maxOutputSize, unsafe { (*lz4sd).prefixSize }, (unsafe { (*lz4sd).externalDict }) as *const (), unsafe { (*lz4sd).extDictSize });
-}
-}
-if result <= 0 {
-return result;
-}
-let __v1: u64 = unsafe { (*lz4sd).prefixSize };
-unsafe {
-(*lz4sd).prefixSize = __v1.wrapping_add(result as u64);
-}
-let __v4: *const u8 = unsafe { (*lz4sd).prefixEnd };
-unsafe {
-(*lz4sd).prefixEnd = __v4.wrapping_offset(result as isize);
-}
-} else {
-// The buffer wraps around, or they're
-// switching to another buffer.
-unsafe {
-(*lz4sd).extDictSize = (*lz4sd).prefixSize;
-}
-unsafe {
-(*lz4sd).externalDict = unsafe { (*lz4sd).prefixEnd }.wrapping_offset(-((*lz4sd).extDictSize as isize));
-}
-result = LZ4_decompress_safe_forceExtDict(source, dest, compressedSize, maxOutputSize, (unsafe { (*lz4sd).externalDict }) as *const (), unsafe { (*lz4sd).extDictSize });
-if result <= 0 {
-return result;
-}
-unsafe {
-(*lz4sd).prefixSize = result as u64;
-}
-unsafe {
-(*lz4sd).prefixEnd = (dest as *mut u8).wrapping_offset(result as isize) as *const u8;
-}
-}
-}
-result
+extern "C" fn LZ4_decompress_safe_continue(
+    LZ4_streamDecode: *mut __SlateRecord_lz4_h_148,
+    source: *const u8,
+    dest: *mut u8,
+    compressedSize: i32,
+    maxOutputSize: i32,
+) -> i32 {
+    let lz4sd: *mut __SlateRecord_lz4_h_142 = unsafe {
+        core::ptr::addr_of_mut!((*LZ4_streamDecode).internal_donotuse)
+    };
+    let mut result: i32 = 0;
+    if (unsafe { (*lz4sd).prefixSize }) == 0 {
+        // The first call, no dictionary yet.
+        0i32;
+        result = LZ4_decompress_safe(source, dest, compressedSize, maxOutputSize);
+        if result <= 0 {
+            return result;
+        }
+        unsafe {
+            (*lz4sd).prefixSize = result as u64;
+            (*lz4sd).prefixEnd = (dest as *mut u8).wrapping_offset(result as isize)
+                as *const u8;
+        }
+    } else {
+        if (unsafe { (*lz4sd).prefixEnd }) == ((dest as *mut u8) as *const u8) {
+            // They're rolling the current segment.
+            if (unsafe { (*lz4sd).prefixSize })
+                >= (64i32.wrapping_mul(KB).wrapping_sub(1) as u64) {
+                result = LZ4_decompress_safe_withPrefix64k(
+                    source,
+                    dest,
+                    compressedSize,
+                    maxOutputSize,
+                );
+            } else {
+                if (unsafe { (*lz4sd).extDictSize }) == 0 {
+                    result = LZ4_decompress_safe_withSmallPrefix(
+                        source,
+                        dest,
+                        compressedSize,
+                        maxOutputSize,
+                        unsafe { (*lz4sd).prefixSize },
+                    );
+                } else {
+                    result = unsafe {
+                        LZ4_decompress_safe_doubleDict(
+                            source,
+                            dest,
+                            compressedSize,
+                            maxOutputSize,
+                            (*lz4sd).prefixSize,
+                            (*lz4sd).externalDict as *const (),
+                            (*lz4sd).extDictSize,
+                        )
+                    };
+                }
+            }
+            if result <= 0 {
+                return result;
+            }
+            unsafe {
+                (*lz4sd).prefixSize = (*lz4sd).prefixSize.wrapping_add(result as u64);
+                (*lz4sd).prefixEnd = (*lz4sd).prefixEnd.wrapping_offset(result as isize);
+            }
+        } else {
+            // The buffer wraps around, or they're
+            // switching to another buffer.
+            unsafe {
+                (*lz4sd).extDictSize = (*lz4sd).prefixSize;
+                (*lz4sd).externalDict = (*lz4sd).prefixEnd
+                    .wrapping_offset(-((*lz4sd).extDictSize as isize));
+            }
+            result = unsafe {
+                LZ4_decompress_safe_forceExtDict(
+                    source,
+                    dest,
+                    compressedSize,
+                    maxOutputSize,
+                    (*lz4sd).externalDict as *const (),
+                    (*lz4sd).extDictSize,
+                )
+            };
+            if result <= 0 {
+                return result;
+            }
+            unsafe {
+                (*lz4sd).prefixSize = result as u64;
+                (*lz4sd).prefixEnd = (dest as *mut u8).wrapping_offset(result as isize)
+                    as *const u8;
+            }
+        }
+    }
+    result
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_decompress.LZ4_decompress_fast_continue")]
-extern "C" fn LZ4_decompress_fast_continue(LZ4_streamDecode: *mut __SlateRecord_lz4_h_151, source: *const u8, dest: *mut u8, originalSize: i32) -> i32 {
-let lz4sd: *mut __SlateRecord_lz4_h_147 = unsafe { core::ptr::addr_of_mut!((*LZ4_streamDecode).internal_donotuse) };
-let mut result: i32 = 0;
-if (unsafe { (*lz4sd).prefixSize }) == 0 {
-result = LZ4_decompress_fast(source, dest, originalSize);
-if result <= 0 {
-return result;
-}
-unsafe {
-(*lz4sd).prefixSize = originalSize as u64;
-}
-unsafe {
-(*lz4sd).prefixEnd = (dest as *mut u8).wrapping_offset(originalSize as isize) as *const u8;
-}
-} else {
-if (unsafe { (*lz4sd).prefixEnd }) == (dest as *const u8) {
-if (unsafe { (*lz4sd).prefixSize }) >= 65535u64 || (unsafe { (*lz4sd).extDictSize }) == 0 {
-result = LZ4_decompress_fast(source, dest, originalSize);
-} else {
-result = LZ4_decompress_fast_doubleDict(source, dest, originalSize, unsafe { (*lz4sd).prefixSize }, (unsafe { (*lz4sd).externalDict }) as *const (), unsafe { (*lz4sd).extDictSize });
-}
-if result <= 0 {
-return result;
-}
-let __v1: u64 = unsafe { (*lz4sd).prefixSize };
-unsafe {
-(*lz4sd).prefixSize = __v1.wrapping_add(originalSize as u64);
-}
-let __v4: *const u8 = unsafe { (*lz4sd).prefixEnd };
-unsafe {
-(*lz4sd).prefixEnd = __v4.wrapping_offset(originalSize as isize);
-}
-} else {
-unsafe {
-(*lz4sd).extDictSize = (*lz4sd).prefixSize;
-}
-unsafe {
-(*lz4sd).externalDict = unsafe { (*lz4sd).prefixEnd }.wrapping_offset(-((*lz4sd).extDictSize as isize));
-}
-result = LZ4_decompress_fast_extDict(source, dest, originalSize, (unsafe { (*lz4sd).externalDict }) as *const (), unsafe { (*lz4sd).extDictSize });
-if result <= 0 {
-return result;
-}
-unsafe {
-(*lz4sd).prefixSize = originalSize as u64;
-}
-unsafe {
-(*lz4sd).prefixEnd = (dest as *mut u8).wrapping_offset(originalSize as isize) as *const u8;
-}
-}
-}
-result
+extern "C" fn LZ4_decompress_fast_continue(
+    LZ4_streamDecode: *mut __SlateRecord_lz4_h_148,
+    source: *const u8,
+    dest: *mut u8,
+    originalSize: i32,
+) -> i32 {
+    let lz4sd: *mut __SlateRecord_lz4_h_142 = unsafe {
+        core::ptr::addr_of_mut!((*LZ4_streamDecode).internal_donotuse)
+    };
+    let mut result: i32 = 0;
+    if (unsafe { (*lz4sd).prefixSize }) == 0 {
+        0i32;
+        result = LZ4_decompress_fast(source, dest, originalSize);
+        if result <= 0 {
+            return result;
+        }
+        unsafe {
+            (*lz4sd).prefixSize = originalSize as u64;
+            (*lz4sd).prefixEnd = (dest as *mut u8).wrapping_offset(originalSize as isize)
+                as *const u8;
+        }
+    } else {
+        if (unsafe { (*lz4sd).prefixEnd }) == ((dest as *mut u8) as *const u8) {
+            if (unsafe { (*lz4sd).prefixSize })
+                >= (64i32.wrapping_mul(KB).wrapping_sub(1) as u64)
+                || (unsafe { (*lz4sd).extDictSize }) == 0 {
+                result = LZ4_decompress_fast(source, dest, originalSize);
+            } else {
+                result = unsafe {
+                    LZ4_decompress_fast_doubleDict(
+                        source,
+                        dest,
+                        originalSize,
+                        (*lz4sd).prefixSize,
+                        (*lz4sd).externalDict as *const (),
+                        (*lz4sd).extDictSize,
+                    )
+                };
+            }
+            if result <= 0 {
+                return result;
+            }
+            unsafe {
+                (*lz4sd).prefixSize = (*lz4sd).prefixSize
+                    .wrapping_add(originalSize as u64);
+                (*lz4sd).prefixEnd = (*lz4sd).prefixEnd
+                    .wrapping_offset(originalSize as isize);
+            }
+        } else {
+            unsafe {
+                (*lz4sd).extDictSize = (*lz4sd).prefixSize;
+                (*lz4sd).externalDict = (*lz4sd).prefixEnd
+                    .wrapping_offset(-((*lz4sd).extDictSize as isize));
+            }
+            result = unsafe {
+                LZ4_decompress_fast_extDict(
+                    source,
+                    dest,
+                    originalSize,
+                    (*lz4sd).externalDict as *const (),
+                    (*lz4sd).extDictSize,
+                )
+            };
+            if result <= 0 {
+                return result;
+            }
+            unsafe {
+                (*lz4sd).prefixSize = originalSize as u64;
+                (*lz4sd).prefixEnd = (dest as *mut u8)
+                    .wrapping_offset(originalSize as isize) as *const u8;
+            }
+        }
+    }
+    result
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_decompress.LZ4_decompress_safe_usingDict")]
-extern "C" fn LZ4_decompress_safe_usingDict(source: *const u8, dest: *mut u8, compressedSize: i32, maxOutputSize: i32, dictStart: *const u8, dictSize: i32) -> i32 {
-if dictSize == 0 {
-return LZ4_decompress_safe(source, dest, compressedSize, maxOutputSize);
-}
-if dictStart.wrapping_offset(dictSize as isize) == (dest as *const u8) {
-if dictSize >= 65535i32 {
-return LZ4_decompress_safe_withPrefix64k(source, dest, compressedSize, maxOutputSize);
-}
-return LZ4_decompress_safe_withSmallPrefix(source, dest, compressedSize, maxOutputSize, dictSize as u64);
-}
-LZ4_decompress_safe_forceExtDict(source, dest, compressedSize, maxOutputSize, dictStart as *const (), dictSize as u64)
+extern "C" fn LZ4_decompress_safe_usingDict(
+    source: *const u8,
+    dest: *mut u8,
+    compressedSize: i32,
+    maxOutputSize: i32,
+    dictStart: *const u8,
+    dictSize: i32,
+) -> i32 {
+    if dictSize == 0 {
+        return LZ4_decompress_safe(source, dest, compressedSize, maxOutputSize);
+    }
+    if dictStart.wrapping_offset(dictSize as isize) == (dest as *const u8) {
+        if dictSize >= 64i32.wrapping_mul(KB).wrapping_sub(1) {
+            return LZ4_decompress_safe_withPrefix64k(
+                source,
+                dest,
+                compressedSize,
+                maxOutputSize,
+            );
+        }
+        return LZ4_decompress_safe_withSmallPrefix(
+            source,
+            dest,
+            compressedSize,
+            maxOutputSize,
+            dictSize as u64,
+        );
+    }
+    LZ4_decompress_safe_forceExtDict(
+        source,
+        dest,
+        compressedSize,
+        maxOutputSize,
+        dictStart as *const (),
+        dictSize as u64,
+    )
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_decompress.LZ4_decompress_fast_usingDict")]
-extern "C" fn LZ4_decompress_fast_usingDict(source: *const u8, dest: *mut u8, originalSize: i32, dictStart: *const u8, dictSize: i32) -> i32 {
-if dictSize == 0 || dictStart.wrapping_offset(dictSize as isize) == (dest as *const u8) {
-return LZ4_decompress_fast(source, dest, originalSize);
+extern "C" fn LZ4_decompress_fast_usingDict(
+    source: *const u8,
+    dest: *mut u8,
+    originalSize: i32,
+    dictStart: *const u8,
+    dictSize: i32,
+) -> i32 {
+    if dictSize == 0
+        || dictStart.wrapping_offset(dictSize as isize) == (dest as *const u8) {
+        return LZ4_decompress_fast(source, dest, originalSize);
+    }
+    LZ4_decompress_fast_extDict(
+        source,
+        dest,
+        originalSize,
+        dictStart as *const (),
+        dictSize as u64,
+    )
 }
-LZ4_decompress_fast_extDict(source, dest, originalSize, dictStart as *const (), dictSize as u64)
-}
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_decompress_safe_451: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, i32) -> i32>, *mut ()>(Some(LZ4_decompress_safe)) };
+static mut __UNIQUE_ID_addressable_LZ4_decompress_safe_451: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, i32) -> i32>, *mut ()>(
+        Some(LZ4_decompress_safe),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_decompress_safe_partial_452: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, i32, i32) -> i32>, *mut ()>(Some(LZ4_decompress_safe_partial)) };
+static mut __UNIQUE_ID_addressable_LZ4_decompress_safe_partial_452: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, i32, i32) -> i32>, *mut ()>(
+        Some(LZ4_decompress_safe_partial),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_decompress_fast_453: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32) -> i32>, *mut ()>(Some(LZ4_decompress_fast)) };
+static mut __UNIQUE_ID_addressable_LZ4_decompress_fast_453: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32) -> i32>, *mut ()>(
+        Some(LZ4_decompress_fast),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_setStreamDecode_454: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_151, *const u8, i32) -> i32>, *mut ()>(Some(LZ4_setStreamDecode)) };
+static mut __UNIQUE_ID_addressable_LZ4_setStreamDecode_454: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_148, *const u8, i32) -> i32>, *mut ()>(
+        Some(LZ4_setStreamDecode),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_decompress_safe_continue_455: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_151, *const u8, *mut u8, i32, i32) -> i32>, *mut ()>(Some(LZ4_decompress_safe_continue)) };
+static mut __UNIQUE_ID_addressable_LZ4_decompress_safe_continue_455: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_148, *const u8, *mut u8, i32, i32) -> i32>, *mut ()>(
+        Some(LZ4_decompress_safe_continue),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_decompress_fast_continue_456: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_151, *const u8, *mut u8, i32) -> i32>, *mut ()>(Some(LZ4_decompress_fast_continue)) };
+static mut __UNIQUE_ID_addressable_LZ4_decompress_fast_continue_456: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_148, *const u8, *mut u8, i32) -> i32>, *mut ()>(
+        Some(LZ4_decompress_fast_continue),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_decompress_safe_usingDict_457: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, i32, *const u8, i32) -> i32>, *mut ()>(Some(LZ4_decompress_safe_usingDict)) };
+static mut __UNIQUE_ID_addressable_LZ4_decompress_safe_usingDict_457: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, i32, *const u8, i32) -> i32>, *mut ()>(
+        Some(LZ4_decompress_safe_usingDict),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_decompress_fast_usingDict_458: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, *const u8, i32) -> i32>, *mut ()>(Some(LZ4_decompress_fast_usingDict)) };
+static mut __UNIQUE_ID_addressable_LZ4_decompress_fast_usingDict_458: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, *const u8, i32) -> i32>, *mut ()>(
+        Some(LZ4_decompress_fast_usingDict),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_459: [u8; 43] = [108, 122, 52, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 108, 122, 52, 47, 108, 122, 52, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 0];
+static __UNIQUE_ID_modinfo_459: [u8; 43] = *b"lz4_decompress.file=lib/lz4/lz4_decompress\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_460: [u8; 36] = [108, 122, 52, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 46, 108, 105, 99, 101, 110, 115, 101, 61, 68, 117, 97, 108, 32, 66, 83, 68, 47, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_460: [u8; 36] = *b"lz4_decompress.license=Dual BSD/GPL\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_461: [u8; 44] = [108, 122, 52, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 76, 90, 52, 32, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 111, 114, 0];
+static __UNIQUE_ID_modinfo_461: [u8; 44] = *b"lz4_decompress.description=LZ4 decompressor\0";

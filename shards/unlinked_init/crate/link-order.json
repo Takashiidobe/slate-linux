@@ -1,7 +1,7 @@
 {
   "units": [
     {
-      "file": "init/version-timestamp.c",
+      "file": "../init/version-timestamp.c",
       "module": "__slate_unit_version_timestamp"
     }
   ],

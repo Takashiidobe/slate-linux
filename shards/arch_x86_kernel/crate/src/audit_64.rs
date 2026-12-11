@@ -2411,6 +2411,28 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const AUDIT_ARCH_I386: i32 = 3i32 | 0x40000000i32;
+
+const AUDIT_CLASS_CHATTR_32: i32 = 3i32;
+
+const AUDIT_CLASS_CHATTR: i32 = 2i32;
+
+const AUDIT_CLASS_DIR_WRITE_32: i32 = 1i32;
+
+const AUDIT_CLASS_DIR_WRITE: i32 = 0i32;
+
+const AUDIT_CLASS_READ_32: i32 = 5i32;
+
+const AUDIT_CLASS_READ: i32 = 4i32;
+
+const AUDIT_CLASS_SIGNAL_32: i32 = 9i32;
+
+const AUDIT_CLASS_SIGNAL: i32 = 8i32;
+
+const AUDIT_CLASS_WRITE_32: i32 = 7i32;
+
+const AUDIT_CLASS_WRITE: i32 = 6i32;
+
 unsafe extern "C" {
     static mut ia32_dir_class: [u32; 0];
     static mut ia32_write_class: [u32; 0];
@@ -2421,72 +2443,232 @@ unsafe extern "C" {
     fn ia32_classify_syscall(arg0: u32) -> i32;
 }
 
+const AUDITSC_NATIVE: u32 = 0;
+
+const AUDITSC_OPEN: u32 = 2;
+
+const AUDITSC_OPENAT: u32 = 3;
+
+const AUDITSC_EXECVE: u32 = 5;
+
+const AUDITSC_OPENAT2: u32 = 6;
+
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static mut dir_class: __SlateAlign16<[u32; 16]> = __SlateAlign16([82u32, 83u32, 84u32, 85u32, 86u32, 87u32, 88u32, 133u32, 258u32, 259u32, 263u32, 264u32, 265u32, 266u32, 316u32, 4294967295u32]);
+static mut dir_class: __SlateAlign16<[u32; 16]> = __SlateAlign16(
+    [
+        82u32,
+        83u32,
+        84u32,
+        85u32,
+        86u32,
+        87u32,
+        88u32,
+        133u32,
+        258u32,
+        259u32,
+        263u32,
+        264u32,
+        265u32,
+        266u32,
+        316u32,
+        !0u32,
+    ],
+);
 
-static mut read_class: __SlateAlign16<[u32; 19]> = __SlateAlign16([89u32, 179u32, 443u32, 194u32, 465u32, 195u32, 196u32, 191u32, 464u32, 192u32, 193u32, 267u32, 468u32, 4u32, 6u32, 5u32, 262u32, 332u32, 4294967295u32]);
+static mut read_class: __SlateAlign16<[u32; 19]> = __SlateAlign16(
+    [
+        89u32,
+        179u32,
+        443u32,
+        194u32,
+        465u32,
+        195u32,
+        196u32,
+        191u32,
+        464u32,
+        192u32,
+        193u32,
+        267u32,
+        468u32,
+        4u32,
+        6u32,
+        5u32,
+        262u32,
+        332u32,
+        !0u32,
+    ],
+);
 
-static mut write_class: __SlateAlign16<[u32; 24]> = __SlateAlign16([82u32, 83u32, 84u32, 85u32, 86u32, 87u32, 88u32, 133u32, 258u32, 259u32, 263u32, 264u32, 265u32, 266u32, 316u32, 163u32, 167u32, 179u32, 443u32, 76u32, 77u32, 49u32, 285u32, 4294967295u32]);
+static mut write_class: __SlateAlign16<[u32; 24]> = __SlateAlign16(
+    [
+        82u32,
+        83u32,
+        84u32,
+        85u32,
+        86u32,
+        87u32,
+        88u32,
+        133u32,
+        258u32,
+        259u32,
+        263u32,
+        264u32,
+        265u32,
+        266u32,
+        316u32,
+        163u32,
+        167u32,
+        179u32,
+        443u32,
+        76u32,
+        77u32,
+        49u32,
+        285u32,
+        !0u32,
+    ],
+);
 
-static mut chattr_class: __SlateAlign16<[u32; 20]> = __SlateAlign16([90u32, 91u32, 92u32, 94u32, 93u32, 188u32, 463u32, 189u32, 190u32, 197u32, 466u32, 198u32, 199u32, 260u32, 268u32, 452u32, 86u32, 265u32, 469u32, 4294967295u32]);
+static mut chattr_class: __SlateAlign16<[u32; 20]> = __SlateAlign16(
+    [
+        90u32,
+        91u32,
+        92u32,
+        94u32,
+        93u32,
+        188u32,
+        463u32,
+        189u32,
+        190u32,
+        197u32,
+        466u32,
+        198u32,
+        199u32,
+        260u32,
+        268u32,
+        452u32,
+        86u32,
+        265u32,
+        469u32,
+        !0u32,
+    ],
+);
 
-static mut signal_class: __SlateAlign16<[u32; 4]> = __SlateAlign16([62u32, 234u32, 200u32, 4294967295u32]);
+static mut signal_class: __SlateAlign16<[u32; 4]> = __SlateAlign16(
+    [62u32, 234u32, 200u32, !0u32],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn audit_classify_arch(arch: i32) -> i32 {
-if arch == 3 | 1073741824 {
-return 1;
-}
-0
+    if arch == AUDIT_ARCH_I386 {
+        return 1;
+    }
+    0
 }
 
-core::arch::global_asm!(".section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_audit_64__495_80_audit_classes_init6:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym audit_classes_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_audit_64__495_80_audit_classes_init6:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym audit_classes_init,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn audit_classify_syscall(abi: i32, syscall: u32) -> i32 {
-if abi == 3 | 1073741824 {
-return unsafe { ia32_classify_syscall(syscall) };
-}
-match syscall {
-2 => {
-return 2;
-}
-257 => {
-return 3;
-}
-59 | 322 => {
-return 5;
-}
-437 => {
-return 6;
-}
-_ => {
-return 0;
-}
-}
-unsafe { core::mem::zeroed() }
+    if abi == AUDIT_ARCH_I386 {
+        return unsafe { ia32_classify_syscall(syscall) };
+    }
+    match syscall {
+        2 => {
+            return AUDITSC_OPEN as i32;
+        }
+        257 => {
+            return AUDITSC_OPENAT as i32;
+        }
+        59 | 322 => {
+            return AUDITSC_EXECVE as i32;
+        }
+        437 => {
+            return AUDITSC_OPENAT2 as i32;
+        }
+        _ => {
+            return AUDITSC_NATIVE as i32;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn audit_classes_init() -> i32 {
-unsafe { audit_register_class(7i32, core::ptr::addr_of_mut!(ia32_write_class) as *mut u32) };
-unsafe { audit_register_class(5i32, core::ptr::addr_of_mut!(ia32_read_class) as *mut u32) };
-unsafe { audit_register_class(1i32, core::ptr::addr_of_mut!(ia32_dir_class) as *mut u32) };
-unsafe { audit_register_class(3i32, core::ptr::addr_of_mut!(ia32_chattr_class) as *mut u32) };
-unsafe { audit_register_class(9i32, core::ptr::addr_of_mut!(ia32_signal_class) as *mut u32) };
-unsafe { audit_register_class(6i32, core::ptr::addr_of_mut!(write_class.0) as *mut u32) };
-unsafe { audit_register_class(4i32, core::ptr::addr_of_mut!(read_class.0) as *mut u32) };
-unsafe { audit_register_class(0i32, core::ptr::addr_of_mut!(dir_class.0) as *mut u32) };
-unsafe { audit_register_class(2i32, core::ptr::addr_of_mut!(chattr_class.0) as *mut u32) };
-unsafe { audit_register_class(8i32, core::ptr::addr_of_mut!(signal_class.0) as *mut u32) };
-0
+    unsafe {
+        audit_register_class(
+            AUDIT_CLASS_WRITE_32,
+            core::ptr::addr_of_mut!(ia32_write_class) as *mut u32,
+        )
+    };
+    unsafe {
+        audit_register_class(
+            AUDIT_CLASS_READ_32,
+            core::ptr::addr_of_mut!(ia32_read_class) as *mut u32,
+        )
+    };
+    unsafe {
+        audit_register_class(
+            AUDIT_CLASS_DIR_WRITE_32,
+            core::ptr::addr_of_mut!(ia32_dir_class) as *mut u32,
+        )
+    };
+    unsafe {
+        audit_register_class(
+            AUDIT_CLASS_CHATTR_32,
+            core::ptr::addr_of_mut!(ia32_chattr_class) as *mut u32,
+        )
+    };
+    unsafe {
+        audit_register_class(
+            AUDIT_CLASS_SIGNAL_32,
+            core::ptr::addr_of_mut!(ia32_signal_class) as *mut u32,
+        )
+    };
+    unsafe {
+        audit_register_class(
+            AUDIT_CLASS_WRITE,
+            core::ptr::addr_of_mut!(write_class.0) as *mut u32,
+        )
+    };
+    unsafe {
+        audit_register_class(
+            AUDIT_CLASS_READ,
+            core::ptr::addr_of_mut!(read_class.0) as *mut u32,
+        )
+    };
+    unsafe {
+        audit_register_class(
+            AUDIT_CLASS_DIR_WRITE,
+            core::ptr::addr_of_mut!(dir_class.0) as *mut u32,
+        )
+    };
+    unsafe {
+        audit_register_class(
+            AUDIT_CLASS_CHATTR,
+            core::ptr::addr_of_mut!(chattr_class.0) as *mut u32,
+        )
+    };
+    unsafe {
+        audit_register_class(
+            AUDIT_CLASS_SIGNAL,
+            core::ptr::addr_of_mut!(signal_class.0) as *mut u32,
+        )
+    };
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_audit_classes_init_496: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(audit_classes_init)) };
+static mut __UNIQUE_ID_addressable_audit_classes_init_496: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(audit_classes_init),
+    )
+};

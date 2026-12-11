@@ -101,12 +101,10 @@
 //! - GENMASK(15, 20): wrong argument order
 //! - GENMASK(72, 15): doesn't fit unsigned long
 //! - GENMASK_U32(33, 15): doesn't fit in a u32
-//! Defines x86 CPU feature bits
 //! REQUIRED features:
 //!
 //!    FPU PSE MSR PAE CX8 PGE CMOV FXSR XMM XMM2 LM SYSFAST32 NOPL ALWAYS
 //!    CPUID
-//! VIA Cyrix defined MSRs
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -130,9 +128,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -400,11 +395,6 @@
 //
 // *@d holds the results of the attempted multiplication, regardless of whether
 // wrap-around occurred.
-// N 32-bit words worth of info
-// "pae" Physical Address Extensions
-// "cx8" CMPXCHG8 instruction
-// "sse"
-// "sse2"
 // "lm" Long Mode (x86-64, 64-bit support)
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
@@ -426,57 +416,104 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! A32 {
-($a:expr, $b:expr, $c:expr, $d:expr) => {
-(($d) << 24i32) + (($c) << 16i32) + (($b) << 8i32) + $a
-};
+    ($a:expr, $b:expr, $c:expr, $d:expr) => {
+        (($d) << 24i32) + (($c) << 16i32) + (($b) << 8i32) + $a
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const MSR_K7_HWCR: u32 = 0xc0010015u32;
+
+const MSR_VIA_FCR: i32 = 0x00001107i32;
+
+const NCAPINTS: i32 = 22i32;
+
+macro_rules! X86_EFLAGS_AC {
+    () => {
+        _BITUL!(18i32)
+    };
+}
+
+const X86_FEATURE_CX8: i32 = 0i32 * 32i32 + 8i32;
+
+const X86_FEATURE_PAE: i32 = 0i32 * 32i32 + 6i32;
+
+const X86_FEATURE_XMM2: i32 = 0i32 * 32i32 + 26i32;
+
+const X86_FEATURE_XMM: i32 = 0i32 * 32i32 + 25i32;
+
 macro_rules! _AC {
-() => {
-1u32
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -486,34 +523,40 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! memset {
-($d:expr, $c:expr, $l:expr) => {
-unsafe { __builtin_memset(($d) as *mut (), $c, $l) };
-};
+    ($d:expr, $c:expr, $l:expr) => {
+        unsafe {
+            core::ptr::write_bytes(
+                (($d) as *mut ()) as *mut u8,
+                ($c) as u8,
+                ($l) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true {
-constant_test_bit($nr, ($addr) as *const ()) as i32
-} else {
-variable_test_bit($nr, ($addr) as *const ()) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32 {
+                constant_test_bit($nr, ($addr) as *const ()) as i32
+            } else {
+                variable_test_bit($nr, ($addr) as *const ()) as i32
+            };
+            __v
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -552,7 +595,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_edd_h_87 {
@@ -564,7 +606,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -572,7 +613,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -584,13 +624,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -598,20 +636,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -628,7 +663,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -638,7 +672,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -651,7 +684,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -661,14 +693,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -677,14 +707,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -693,7 +721,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -701,7 +728,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -713,14 +739,12 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
     reserved1: u64,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -734,7 +758,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct boot_e820_entry {
@@ -742,7 +765,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -785,7 +807,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -815,7 +836,6 @@ struct apm_bios_info {
     dseg_len: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ist_info {
@@ -825,13 +845,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -877,14 +895,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -894,7 +910,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -908,7 +923,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -952,21 +966,28 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
 fn constant_test_bit(nr: i32, addr: *const ()) -> bool {
-let p: *const u32 = addr as *const u32;
-1u32 << (nr & 31) & unsafe { *p.offset((nr >> 5i32) as isize) } != 0
+    let p: *const u32 = addr as *const u32;
+    1u32 << (nr & 31) & unsafe { *p.offset((nr >> 5i32) as isize) } != 0
 }
 
-fn variable_test_bit(mut nr: i32, addr: *const ()) -> bool {
-let mut v: bool = false;
-let mut p: *const u32 = addr as *const u32;
-unsafe {
-let __t0: u8;
-core::arch::asm!("btl {2:e},({1:e})\nsetc {0}", lateout(reg_byte) __t0, in(reg) p, in(reg) nr as u32, options(pure, readonly, nostack, att_syntax));
-v = (__t0 as u8) != 0;
-}
-v
+fn variable_test_bit(nr: i32, addr: *const ()) -> bool {
+    let mut v: bool = false;
+    let p: *const u32 = addr as *const u32;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                "btl {2:e},({1:e})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) p,
+                in(reg) nr,
+                options(pure, readonly, nostack, att_syntax),
+            );
+        }
+        v = __t0 != 0;
+    }
+    v
 }
 
 #[repr(C)]
@@ -976,6 +997,11 @@ union __SlateRecord_msr_h_6 {
     q: u64,
 }
 
+impl __SlateRecord_msr_h_6 {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_msr_h_7::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -984,11 +1010,22 @@ struct __SlateRecord_msr_h_7 {
     h: u32,
 }
 
-
-fn set_bit(mut nr: i32, mut addr: *mut ()) {
-unsafe {
-core::arch::asm!("btsl {1:e},({0:e})", in(reg) addr as *mut u32, in(reg) nr as u32, options(nostack, att_syntax));
+impl __SlateRecord_msr_h_7 {
+    const ZERO: Self = Self {
+        l: 0u32,
+        h: 0u32,
+    };
 }
+
+fn set_bit(nr: i32, addr: *mut ()) {
+    unsafe {
+        core::arch::asm!(
+            "btsl {1:e},({0:e})",
+            in(reg) addr as *mut u32,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[repr(C)]
@@ -1000,121 +1037,153 @@ struct cpu_features {
     flags: [u32; 22],
 }
 
-
 fn has_eflag(mask: u32) -> bool {
-true
+    true
 }
 
 fn cmdline_find_option_bool(option: *const i8) -> i32 {
-let cmd_line_ptr: u32 = unsafe { boot_params.hdr.cmd_line_ptr };
-if cmd_line_ptr >= 1048576 {
-return -1;
-}
-// inaccessible
-unsafe { __cmdline_find_option_bool(cmd_line_ptr, option) }
+    let cmd_line_ptr: u32 = unsafe { boot_params.hdr.cmd_line_ptr };
+    if cmd_line_ptr >= 0x100000 {
+        return -1;
+    } // inaccessible
+    unsafe { __cmdline_find_option_bool(cmd_line_ptr, option) }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn check_cpu(cpu_level_ptr: *mut i32, req_level_ptr: *mut i32, err_flags_ptr: *mut *mut u32) -> i32 {
-let mut err: i32 = 0;
-memset!(unsafe { core::ptr::addr_of_mut!(cpu.flags) }, 0i32, core::mem::size_of::<[u32; 22]>() as u32);
-unsafe {
-cpu.level = 3;
-}
-if has_eflag(_BITUL!(18i32)) {
-unsafe {
-cpu.level = 4;
-}
-}
-unsafe { get_cpuflags() };
-err = check_cpuflags();
-if test_bit!(61i32, unsafe { core::ptr::addr_of_mut!(cpu.flags) as *mut u32 }) != 0 {
-unsafe {
-cpu.level = 64;
-}
-}
-let __v1: bool = err == 1 && (unsafe { err_flags[0] }) & 4194303999u32 == 0 && is_amd() != 0;
-if __v1 {
-// If this is an AMD and we're only missing SSE+SSE2, try to
-// turn them on
-let mut m: msr = unsafe { core::mem::zeroed() };
-raw_rdmsr(3221291029u32, unsafe { &mut (*core::ptr::addr_of_mut!(m)) });
-let __v3: u32 = (unsafe { m.__slate_anon_0.__slate_anon_0.l }) & 4294934527u32;
-unsafe {
-m.__slate_anon_0.__slate_anon_0.l = __v3;
-}
-raw_wrmsr(3221291029u32, unsafe { &(*(core::ptr::addr_of_mut!(m) as *const msr)) });
-unsafe { get_cpuflags() }; // Make sure it really did something
-err = check_cpuflags();
-} else {
-let __v4: bool = err == 1 && (unsafe { err_flags[0] }) & 4294967039u32 == 0 && is_centaur() != 0;
-if __v4 && (unsafe { cpu.model }) >= 6 {
-// If this is a VIA C3, we might have to enable CX8
-// explicitly
-let mut m: msr = unsafe { core::mem::zeroed() };
-raw_rdmsr(4359u32, unsafe { &mut (*core::ptr::addr_of_mut!(m)) });
-unsafe {
-m.__slate_anon_0.__slate_anon_0.l = m.__slate_anon_0.__slate_anon_0.l | 130u32;
-}
-raw_wrmsr(4359u32, unsafe { &(*(core::ptr::addr_of_mut!(m) as *const msr)) });
-set_bit(8i32, (unsafe { core::ptr::addr_of_mut!(cpu.flags) as *mut u32 }) as *mut ());
-err = check_cpuflags();
-} else {
-let __v7: bool = err == 1 && is_transmeta() != 0;
-if __v7 {
-// Transmeta might have masked feature bits in word 0
-let mut m: msr = unsafe { core::mem::zeroed() };
-let mut m_tmp: msr = unsafe { core::mem::zeroed() };
-let mut level: u32 = 1;
-raw_rdmsr(2156265476u32, unsafe { &mut (*core::ptr::addr_of_mut!(m)) });
-m_tmp = m;
-unsafe {
-m_tmp.__slate_anon_0.__slate_anon_0.l = 4294967295u32;
-}
-raw_wrmsr(2156265476u32, unsafe { &(*(core::ptr::addr_of_mut!(m_tmp) as *const msr)) });
-unsafe {
-let __t0: u32;
-let __t1: u32;
-core::arch::asm!("cpuid", inlateout("ax") level as u32 => __t0, lateout("dx") __t1, out("cx") _, out("bx") _, options(pure, nomem, nostack, att_syntax));
-level = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-cpu.flags[0] = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-}
-raw_wrmsr(2156265476u32, unsafe { &(*(core::ptr::addr_of_mut!(m) as *const msr)) });
-err = check_cpuflags();
-} else {
-let __v8: bool = err == 1 && (unsafe { err_flags[0] }) & 4294967231u32 == 0 && is_intel() != 0;
-if __v8 && (unsafe { cpu.level }) == 6 && ((unsafe { cpu.model }) == 9 || (unsafe { cpu.model }) == 13) {
-// PAE is disabled on this Pentium M but can be forced
-if cmdline_find_option_bool(c"forcepae".as_ptr()) != 0 {
-unsafe { puts(c"WARNING: Forcing PAE in CPU flags\n".as_ptr()) };
-set_bit(6i32, (unsafe { core::ptr::addr_of_mut!(cpu.flags) as *mut u32 }) as *mut ());
-err = check_cpuflags();
-} else {
-unsafe { puts(c"WARNING: PAE disabled. Use parameter 'forcepae' to enable at your own risk!\n".as_ptr()) };
-}
-}
-}
-}
-}
-if err == 0 {
-err = check_knl_erratum();
-}
-if !err_flags_ptr.is_null() {
-unsafe {
-*err_flags_ptr = if err != 0 { core::ptr::addr_of_mut!(err_flags) as *mut u32 } else { core::ptr::null_mut::<u32>() };
-}
-}
-if !cpu_level_ptr.is_null() {
-unsafe {
-*cpu_level_ptr = cpu.level;
-}
-}
-if !req_level_ptr.is_null() {
-unsafe {
-*req_level_ptr = req_level;
-}
-}
-if (unsafe { cpu.level }) < unsafe { req_level } || err != 0 { -1 } else { 0 }
+extern "C" fn check_cpu(
+    cpu_level_ptr: *mut i32,
+    req_level_ptr: *mut i32,
+    err_flags_ptr: *mut *mut u32,
+) -> i32 {
+    unsafe {
+        memset!(
+            core::ptr::addr_of_mut!(cpu.flags),
+            0i32,
+            core::mem::size_of::<[u32; 22]>() as u32
+        );
+        cpu.level = 3;
+    }
+    if has_eflag(X86_EFLAGS_AC!()) {
+        unsafe {
+            cpu.level = 4;
+        }
+    }
+    unsafe { get_cpuflags() };
+    let mut err: i32 = check_cpuflags();
+    if (unsafe {
+        test_bit!(1i32 * 32i32 + 29i32, core::ptr::addr_of_mut!(cpu.flags) as *mut u32)
+    }) != 0 {
+        unsafe {
+            cpu.level = 64;
+        }
+    }
+    if err == 0x01
+        && (unsafe { err_flags[0] })
+            & (!(1i32 << X86_FEATURE_XMM | 1i32 << X86_FEATURE_XMM2) as u32) == 0
+        && is_amd() != 0 {
+        // If this is an AMD and we're only missing SSE+SSE2, try to
+        // turn them on
+        let mut m: msr = msr::ZERO;
+        raw_rdmsr(MSR_K7_HWCR, &mut m);
+        unsafe {
+            m.__slate_anon_0.__slate_anon_0.l &= !(1i32 << 15i32) as u32;
+        }
+        raw_wrmsr(MSR_K7_HWCR, &m);
+        unsafe { get_cpuflags() }; // Make sure it really did something
+        err = check_cpuflags();
+    } else {
+        let __v1: bool = err == 0x01
+            && (unsafe { err_flags[0] }) & (!(1i32 << X86_FEATURE_CX8) as u32) == 0
+            && is_centaur() != 0;
+        if __v1 && (unsafe { cpu.model }) >= 6 {
+            // If this is a VIA C3, we might have to enable CX8
+            // explicitly
+            let mut m: msr = msr::ZERO;
+            raw_rdmsr(MSR_VIA_FCR as u32, &mut m);
+            unsafe {
+                m.__slate_anon_0.__slate_anon_0.l |= (1i32 << 1i32 | 1i32 << 7i32)
+                    as u32;
+            }
+            raw_wrmsr(MSR_VIA_FCR as u32, &m);
+            set_bit(
+                X86_FEATURE_CX8,
+                unsafe { core::ptr::addr_of_mut!(cpu.flags) as *mut () },
+            );
+            err = check_cpuflags();
+        } else {
+            if err == 0x01 && is_transmeta() != 0 {
+                // Transmeta might have masked feature bits in word 0
+                let mut m: msr = msr::ZERO;
+                let mut level: u32 = 1;
+                raw_rdmsr(0x80860004u32, &mut m);
+                let mut m_tmp: msr = m;
+                m_tmp.__slate_anon_0.__slate_anon_0.l = !0i32 as u32;
+                raw_wrmsr(0x80860004u32, &m_tmp);
+                {
+                    let __t0: u32;
+                    unsafe {
+                        core::arch::asm!(
+                            "cpuid",
+                            inlateout("ax") level => level,
+                            lateout("dx") __t0,
+                            out("cx") _,
+                            out("bx") _,
+                            options(pure, nomem, nostack, att_syntax),
+                        );
+                        cpu.flags[0] = __t0;
+                    }
+                }
+                raw_wrmsr(0x80860004u32, &m);
+                err = check_cpuflags();
+            } else {
+                let __v2: bool = err == 0x01
+                    && (unsafe { err_flags[0] }) & (!(1i32 << X86_FEATURE_PAE) as u32)
+                        == 0 && is_intel() != 0;
+                if __v2 && (unsafe { cpu.level }) == 6
+                    && ((unsafe { cpu.model }) == 9 || (unsafe { cpu.model }) == 13) {
+                    // PAE is disabled on this Pentium M but can be forced
+                    if cmdline_find_option_bool(c"forcepae".as_ptr()) != 0 {
+                        unsafe { puts(c"WARNING: Forcing PAE in CPU flags\n".as_ptr()) };
+                        set_bit(
+                            X86_FEATURE_PAE,
+                            unsafe { core::ptr::addr_of_mut!(cpu.flags) as *mut () },
+                        );
+                        err = check_cpuflags();
+                    } else {
+                        unsafe {
+                            puts(
+                                c"WARNING: PAE disabled. Use parameter 'forcepae' to enable at your own risk!\n"
+                                    .as_ptr(),
+                            )
+                        };
+                    }
+                }
+            }
+        }
+    }
+    if err == 0 {
+        err = check_knl_erratum();
+    }
+    if !err_flags_ptr.is_null() {
+        unsafe {
+            *err_flags_ptr = if err != 0 {
+                core::ptr::addr_of_mut!(err_flags) as *mut u32
+            } else {
+                core::ptr::null_mut::<u32>()
+            };
+        }
+    }
+    if !cpu_level_ptr.is_null() {
+        unsafe {
+            *cpu_level_ptr = cpu.level;
+        }
+    }
+    if !req_level_ptr.is_null() {
+        unsafe {
+            *req_level_ptr = req_level;
+        }
+    }
+    if (unsafe { cpu.level < req_level }) || err != 0 { -1 } else { 0 }
 }
 
 #[repr(C)]
@@ -1123,21 +1192,38 @@ struct msr {
     __slate_anon_0: __SlateRecord_msr_h_6,
 }
 
-
-fn raw_rdmsr(mut reg: u32, m: &mut msr) {
-unsafe {
-let __t0: u32;
-let __t1: u32;
-core::arch::asm!("rdmsr", lateout("ax") __t0, lateout("dx") __t1, in("cx") reg as u32, options(nostack, att_syntax));
-(*(m as *mut msr)).__slate_anon_0.__slate_anon_0.l = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-(*(m as *mut msr)).__slate_anon_0.__slate_anon_0.h = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-}
+impl msr {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_msr_h_6::ZERO,
+    };
 }
 
-fn raw_wrmsr(mut reg: u32, mut m: &msr) {
-unsafe {
-core::arch::asm!("wrmsr", in("cx") reg as u32, in("ax") (*(m as *const msr)).__slate_anon_0.__slate_anon_0.l as u32, in("dx") (*(m as *const msr)).__slate_anon_0.__slate_anon_0.h as u32, options(nostack, att_syntax));
+fn raw_rdmsr(reg: u32, m: &mut msr) {
+    let __t0: u32;
+    let __t1: u32;
+    unsafe {
+        core::arch::asm!(
+            "rdmsr",
+            lateout("ax") __t0,
+            lateout("dx") __t1,
+            in("cx") reg,
+            options(nostack, att_syntax),
+        );
+    }
+    (*m).__slate_anon_0.__slate_anon_0.l = __t0;
+    (*m).__slate_anon_0.__slate_anon_0.h = __t1;
 }
+
+fn raw_wrmsr(reg: u32, m: &msr) {
+    unsafe {
+        core::arch::asm!(
+            "wrmsr",
+            in("cx") reg,
+            in("ax") (*m).__slate_anon_0.__slate_anon_0.l,
+            in("dx") (*m).__slate_anon_0.__slate_anon_0.h,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 // Check for obligatory CPU features and abort if the features are not
@@ -1166,55 +1252,75 @@ static req_level: i32 = 64;
 /// REQUIRED_MASK14 not implemented in this file
 /// REQUIRED_MASK15 not implemented in this file
 static req_flags: [u32; 22] = {
-let mut __t0: [u32; 22] = unsafe { core::mem::zeroed() };
-__t0[0] = 117481833u32;
-__t0[1] = 536870912u32;
-__t0[2] = 0u32;
-__t0[3] = 0u32;
-__t0[4] = 0u32;
-__t0[5] = 0u32;
-__t0[6] = 0u32;
-__t0[7] = 0u32;
-__t0[8] = 0u32;
-__t0[9] = 0u32;
-__t0[10] = 0u32;
-__t0[11] = 0u32;
-__t0[12] = 0u32;
-__t0[13] = 0u32;
-__t0[14] = 0u32;
-__t0[15] = 0u32;
-__t0[16] = 0u32;
-__t0
+    let mut __t0: [u32; 22] = unsafe { core::mem::zeroed() };
+    __t0[0] = 0x0700a169u32;
+    __t0[1] = 0x20000000u32;
+    __t0[2] = 0u32;
+    __t0[3] = 0u32;
+    __t0[4] = 0x00000000u32;
+    __t0[5] = 0u32;
+    __t0[6] = 0x00000000u32;
+    __t0[7] = 0u32;
+    __t0[8] = 0u32;
+    __t0[9] = 0u32;
+    __t0[10] = 0u32;
+    __t0[11] = 0u32;
+    __t0[12] = 0u32;
+    __t0[13] = 0u32;
+    __t0[14] = 0u32;
+    __t0[15] = 0u32;
+    __t0[16] = 0x00000000u32;
+    __t0
 };
 
 fn is_amd() -> i32 {
-((unsafe { cpu_vendor[0] }) == (A32!(65i32, 117i32, 116i32, 104i32) as u32) && (unsafe { cpu_vendor[1] }) == (A32!(101i32, 110i32, 116i32, 105i32) as u32) && (unsafe { cpu_vendor[2] }) == (A32!(99i32, 65i32, 77i32, 68i32) as u32)) as i32
+    ((unsafe { cpu_vendor[0] })
+        == (A32!(b'A' as i32, b'u' as i32, b't' as i32, b'h' as i32) as u32)
+        && (unsafe { cpu_vendor[1] })
+            == (A32!(b'e' as i32, b'n' as i32, b't' as i32, b'i' as i32) as u32)
+        && (unsafe { cpu_vendor[2] })
+            == (A32!(b'c' as i32, b'A' as i32, b'M' as i32, b'D' as i32) as u32)) as i32
 }
 
 fn is_centaur() -> i32 {
-((unsafe { cpu_vendor[0] }) == (A32!(67i32, 101i32, 110i32, 116i32) as u32) && (unsafe { cpu_vendor[1] }) == (A32!(97i32, 117i32, 114i32, 72i32) as u32) && (unsafe { cpu_vendor[2] }) == (A32!(97i32, 117i32, 108i32, 115i32) as u32)) as i32
+    ((unsafe { cpu_vendor[0] })
+        == (A32!(b'C' as i32, b'e' as i32, b'n' as i32, b't' as i32) as u32)
+        && (unsafe { cpu_vendor[1] })
+            == (A32!(b'a' as i32, b'u' as i32, b'r' as i32, b'H' as i32) as u32)
+        && (unsafe { cpu_vendor[2] })
+            == (A32!(b'a' as i32, b'u' as i32, b'l' as i32, b's' as i32) as u32)) as i32
 }
 
 fn is_transmeta() -> i32 {
-((unsafe { cpu_vendor[0] }) == (A32!(71i32, 101i32, 110i32, 117i32) as u32) && (unsafe { cpu_vendor[1] }) == (A32!(105i32, 110i32, 101i32, 84i32) as u32) && (unsafe { cpu_vendor[2] }) == (A32!(77i32, 120i32, 56i32, 54i32) as u32)) as i32
+    ((unsafe { cpu_vendor[0] })
+        == (A32!(b'G' as i32, b'e' as i32, b'n' as i32, b'u' as i32) as u32)
+        && (unsafe { cpu_vendor[1] })
+            == (A32!(b'i' as i32, b'n' as i32, b'e' as i32, b'T' as i32) as u32)
+        && (unsafe { cpu_vendor[2] })
+            == (A32!(b'M' as i32, b'x' as i32, b'8' as i32, b'6' as i32) as u32)) as i32
 }
 
 fn is_intel() -> i32 {
-((unsafe { cpu_vendor[0] }) == (A32!(71i32, 101i32, 110i32, 117i32) as u32) && (unsafe { cpu_vendor[1] }) == (A32!(105i32, 110i32, 101i32, 73i32) as u32) && (unsafe { cpu_vendor[2] }) == (A32!(110i32, 116i32, 101i32, 108i32) as u32)) as i32
+    ((unsafe { cpu_vendor[0] })
+        == (A32!(b'G' as i32, b'e' as i32, b'n' as i32, b'u' as i32) as u32)
+        && (unsafe { cpu_vendor[1] })
+            == (A32!(b'i' as i32, b'n' as i32, b'e' as i32, b'I' as i32) as u32)
+        && (unsafe { cpu_vendor[2] })
+            == (A32!(b'n' as i32, b't' as i32, b'e' as i32, b'l' as i32) as u32)) as i32
 }
 
 /// Returns a bitmask of which words we have error bits in
 fn check_cpuflags() -> i32 {
-let mut err: u32 = 0;
-for i in 0i32..22i32 {
-unsafe {
-err_flags[i as usize] = req_flags[i as usize] & !cpu.flags[i as usize];
-}
-if (unsafe { err_flags[i as usize] }) != 0 {
-err |= (1i32 << i) as u32;
-}
-}
-err as i32
+    let mut err: u32 = 0;
+    for i in 0..NCAPINTS {
+        unsafe {
+            err_flags[i as usize] = req_flags[i as usize] & !cpu.flags[i as usize];
+        }
+        if (unsafe { err_flags[i as usize] }) != 0 {
+            err |= (1i32 << i) as u32;
+        }
+    }
+    err as i32
 }
 
 // Returns -1 on error.
@@ -1225,20 +1331,25 @@ err as i32
 // *err_flags_ptr is set to the flags error array if there are flags missing.
 #[unsafe(no_mangle)]
 extern "C" fn check_knl_erratum() -> i32 {
-// First check for the affected model/family:
-if is_intel() == 0 || (unsafe { cpu.family }) != 6 || (unsafe { cpu.model }) != 87 {
-return 0;
-}
-// INTEL_XEON_PHI_KNL
-// This erratum affects the Accessed/Dirty bits, and can
-// cause stray bits to be set in !Present PTEs.  We have
-// enough bits in our 64-bit PTEs (which we have on real
-// 64-bit mode or PAE) to avoid using these troublesome
-// bits.  But, we do not have enough space in our 32-bit
-// PTEs.  So, refuse to run on 32-bit non-PAE kernels.
-if IS_ENABLED__2!() != 0 || IS_ENABLED!() != 0 {
-return 0;
-}
-unsafe { puts(c"This 32-bit kernel can not run on this Xeon Phi x200\nprocessor due to a processor erratum.  Use a 64-bit\nkernel, or enable PAE in this 32-bit kernel.\n\n".as_ptr()) };
--1
+    // First check for the affected model/family:
+    if is_intel() == 0 || (unsafe { cpu.family }) != 6
+        || (unsafe { cpu.model }) != 0x57 {
+        return 0;
+    } // INTEL_XEON_PHI_KNL
+    // This erratum affects the Accessed/Dirty bits, and can
+    // cause stray bits to be set in !Present PTEs.  We have
+    // enough bits in our 64-bit PTEs (which we have on real
+    // 64-bit mode or PAE) to avoid using these troublesome
+    // bits.  But, we do not have enough space in our 32-bit
+    // PTEs.  So, refuse to run on 32-bit non-PAE kernels.
+    if IS_ENABLED__2!() != 0 || IS_ENABLED!() != 0 {
+        return 0;
+    }
+    unsafe {
+        puts(
+            c"This 32-bit kernel can not run on this Xeon Phi x200\nprocessor due to a processor erratum.  Use a 64-bit\nkernel, or enable PAE in this 32-bit kernel.\n\n"
+                .as_ptr(),
+        )
+    };
+    -1
 }

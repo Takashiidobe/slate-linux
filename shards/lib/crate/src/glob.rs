@@ -2367,15 +2367,15 @@
 /// both usually compiled in and the module overhead goes away.
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_441: [u8; 34] = [103, 108, 111, 98, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 103, 108, 111, 98, 40, 55, 41, 32, 109, 97, 116, 99, 104, 105, 110, 103, 0];
+static __UNIQUE_ID_modinfo_441: [u8; 34] = *b"glob.description=glob(7) matching\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_442: [u8; 19] = [103, 108, 111, 98, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 103, 108, 111, 98, 0];
+static __UNIQUE_ID_modinfo_442: [u8; 19] = *b"glob.file=lib/glob\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 26] = [103, 108, 111, 98, 46, 108, 105, 99, 101, 110, 115, 101, 61, 68, 117, 97, 108, 32, 77, 73, 84, 47, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 26] = *b"glob.license=Dual MIT/GPL\0";
 
 /// glob_match - Shell-style pattern matching, like !fnmatch(pat, str, 0)
 /// @pat: Shell-style pattern to match, e.g. "*.[ch]".
@@ -2406,14 +2406,23 @@ static __UNIQUE_ID_modinfo_443: [u8; 26] = [103, 108, 111, 98, 46, 108, 105, 99,
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.glob.glob_match")]
 extern "C" fn glob_match(pat: *const u8, str: *const u8) -> bool {
-glob_match_str(pat, str, core::ptr::null::<u8>())
+    glob_match_str(pat, str, core::ptr::null::<u8>())
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_glob_match_444: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> bool>, *mut ()>(Some(glob_match)) };
+static mut __UNIQUE_ID_addressable_glob_match_444: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> bool>, *mut ()>(
+        Some(glob_match),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_glob_match: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_glob_match_len: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym glob_match, sym glob_match_len, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_glob_match: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_glob_match_len: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym glob_match,
+    sym glob_match_len,
+    options(att_syntax),
+);
 
 /// glob_match_len - glob match against a length-bounded string
 /// @pat: Shell-style pattern to match.
@@ -2426,146 +2435,151 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_glo
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.glob.glob_match_len")]
 extern "C" fn glob_match_len(pat: *const u8, str: *const u8, len: u64) -> bool {
-glob_match_str(pat, str, str.wrapping_offset(len as isize))
+    glob_match_str(pat, str, str.wrapping_offset(len as isize))
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_glob_match_len_445: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, u64) -> bool>, *mut ()>(Some(glob_match_len)) };
+static mut __UNIQUE_ID_addressable_glob_match_len_445: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, u64) -> bool>, *mut ()>(
+        Some(glob_match_len),
+    )
+};
 
 fn glob_match_str(mut pat: *const u8, mut str: *const u8, str_end: *const u8) -> bool {
-let mut b: u8 = unsafe { core::mem::zeroed() };
-let mut a: u8 = unsafe { core::mem::zeroed() };
-let mut class: *const u8 = unsafe { core::mem::zeroed() };
-let mut inverted: bool = unsafe { core::mem::zeroed() };
-let mut r#match: bool = unsafe { core::mem::zeroed() };
-let mut d: u8 = unsafe { core::mem::zeroed() };
-let mut c: u8 = unsafe { core::mem::zeroed() };
-let mut back_str: *const u8 = unsafe { core::mem::zeroed() };
-// Backtrack to previous * on mismatch and retry starting one
-// character later in the string.  Because * matches all characters
-// (no exception for /), it can be easily proved that there's
-// never a need to backtrack multiple levels.
-let mut back_pat: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-back_pat = core::ptr::null::<u8>();
-back_str = core::ptr::null::<u8>();
-// Loop over each token (character or class) in pat, matching
-// it against the remaining unmatched tail of str.  Return false
-// on mismatch, or true after matching the trailing nul bytes.
-'__loop_26: loop {
-'__join_2: {
-'__join_6: {
-c = (if !str_end.is_null() && str >= str_end { 0i32 } else { *str as i32 }) as u8;
-let __v21: *const u8 = pat;
-pat = __v21.wrapping_offset(1 as isize);
-d = *__v21;
-let __v19: *const u8 = str;
-str = __v19.wrapping_offset(1 as isize);
-let __t0: i32 = d as i32;
-if __t0 == 63 {
-if (c as i32) == 0 {
-return false;
-} else {
-// Wildcard: anything but nul
-continue '__loop_26;
-}
-} else {
-if __t0 == 42 {
-if (*pat as i32) == 0 {
-return true;
-} else {
-// Any-length wildcard
-// Optimize trailing * case
-back_pat = pat;
-let __v17: *const u8 = str;
-let __v16: *const u8 = __v17.wrapping_offset(-(1 as isize));
-str = __v16;
-back_str = __v16; // Allow zero-length match
-continue '__loop_26;
-}
-} else {
-if __t0 == 91 {
-// Character class
-if (c as i32) == 0 {
-return false;
-} else {
-// No possible match
-r#match = false;
-inverted = (*pat as i32) == 33;
-class = if inverted { pat.wrapping_offset(1 as isize) } else { pat };
-let __v11: *const u8 = class;
-class = __v11.wrapping_offset(1 as isize);
-a = *__v11;
-// Iterate over each span in the character class.
-// A span is either a single character a, or a
-// range a-b.  The first span may begin with ']'.
-loop {
-b = a;
-if (a as i32) == 0 {
-break '__join_6;
-} else {
-// Malformed
-if (*class.wrapping_offset(0 as isize) as i32) == 45 && (*class.wrapping_offset(1 as isize) as i32) != 93 {
-b = *class.wrapping_offset(1 as isize);
-if (b as i32) == 0 {
-break '__join_6;
-} else {
-let __v8: *const u8 = class;
-class = __v8.wrapping_offset(2 as isize);
-// Any special action if a > b?
-}
-}
-if (a as i32) <= (c as i32) && (c as i32) <= (b as i32) {
-r#match = true;
-}
-let __v6: *const u8 = class;
-class = __v6.wrapping_offset(1 as isize);
-let __v4: u8 = *__v6;
-a = __v4;
-if (__v4 as i32) == 93 {
-break;
-}
-}
-}
-if (r#match as i32) == (inverted as i32) {
-break '__join_2;
-} else {
-pat = class;
-continue '__loop_26;
-}
-}
-} else {
-if __t0 == 92 {
-let __v3: *const u8 = pat;
-pat = __v3.wrapping_offset(1 as isize);
-d = *__v3;
-}
-}
-}
-}
-}
-if (c as i32) == (d as i32) {
-if (d as i32) == 0 {
-return true;
-} else {
-continue '__loop_26;
-}
-}
-// Literal character
-}
-if (c as i32) == 0 || back_pat.is_null() {
-break;
-} else {
-// No point continuing
-// Try again from last *, one character later in str.
-pat = back_pat;
-let __v1: *const u8 = back_str;
-let __v0: *const u8 = __v1.wrapping_offset(1 as isize);
-back_str = __v0;
-str = __v0;
-}
-}
-return false;
-}
+    // Backtrack to previous * on mismatch and retry starting one
+    // character later in the string.  Because * matches all characters
+    // (no exception for /), it can be easily proved that there's
+    // never a need to backtrack multiple levels.
+    let mut back_pat: *const u8 = core::ptr::null::<u8>();
+    let mut back_str: *const u8 = core::ptr::null::<u8>();
+    // Loop over each token (character or class) in pat, matching
+    // it against the remaining unmatched tail of str.  Return false
+    // on mismatch, or true after matching the trailing nul bytes.
+    loop {
+        let c: u8 = (if !::slate_support::opaque_is_null(str_end) && str >= str_end {
+            b'\0' as i32
+        } else {
+            unsafe { *str as i32 }
+        }) as u8;
+        let __v0: *const u8 = pat;
+        pat = __v0.wrapping_offset(1 as isize);
+        let mut d: u8 = unsafe { *__v0 };
+        str = str.wrapping_offset(1 as isize);
+        '__join_0: {
+            '__join_3: {
+                '__join_7: {
+                    let __t0: i32 = d as i32;
+                    if __t0 == (b'?' as i32) {
+                        if (c as i32) == (b'\0' as i32) {
+                            return false;
+                        } else {
+                            // Wildcard: anything but nul
+                            break '__join_0;
+                        }
+                    } else {
+                        if __t0 == (b'*' as i32) {
+                            if (unsafe { *pat as i32 }) == (b'\0' as i32) {
+                                return true;
+                            } else {
+                                // Any-length wildcard
+                                // Optimize trailing * case
+                                back_pat = pat;
+                                let mut __v6: *const u8 = str
+                                    .wrapping_offset(-(1 as isize));
+                                str = __v6;
+                                back_str = __v6; // Allow zero-length match
+                                break '__join_0;
+                            }
+                        } else {
+                            if __t0 == (b'[' as i32) {
+                                // Character class
+                                if (c as i32) == (b'\0' as i32) {
+                                    return false;
+                                } else {
+                                    // No possible match
+                                    let mut r#match: bool = false;
+                                    let inverted: bool = (unsafe { *pat as i32 })
+                                        == (b'!' as i32);
+                                    let mut class: *const u8 = if inverted {
+                                        pat.wrapping_offset(1 as isize)
+                                    } else {
+                                        pat
+                                    };
+                                    let mut __v5: *const u8 = class;
+                                    class = __v5.wrapping_offset(1 as isize);
+                                    let mut a: u8 = unsafe { *__v5 };
+                                    // Iterate over each span in the character class.
+                                    // A span is either a single character a, or a
+                                    // range a-b.  The first span may begin with ']'.
+                                    loop {
+                                        let mut b: u8 = a;
+                                        if (a as i32) == (b'\0' as i32) {
+                                            break '__join_7;
+                                        } else {
+                                            // Malformed
+                                            if (unsafe { *class.wrapping_offset(0 as isize) as i32 })
+                                                == (b'-' as i32)
+                                                && (unsafe { *class.wrapping_offset(1 as isize) as i32 })
+                                                    != (b']' as i32) {
+                                                b = unsafe { *class.wrapping_offset(1 as isize) };
+                                                if (b as i32) == (b'\0' as i32) {
+                                                    break '__join_7;
+                                                } else {
+                                                    class = class.wrapping_offset(2 as isize);
+                                                    // Any special action if a > b?
+                                                }
+                                            }
+                                            if (a as i32) <= (c as i32) && (c as i32) <= (b as i32) {
+                                                r#match = true;
+                                            }
+                                            let mut __v4: *const u8 = class;
+                                            class = __v4.wrapping_offset(1 as isize);
+                                            let mut __v3: u8 = unsafe { *__v4 };
+                                            a = __v3;
+                                            if !((__v3 as i32) != (b']' as i32)) {
+                                                break;
+                                            }
+                                        }
+                                    }
+                                    if (r#match as i32) == (inverted as i32) {
+                                        break '__join_3;
+                                    } else {
+                                        pat = class;
+                                        break '__join_0;
+                                    }
+                                }
+                            } else {
+                                if __t0 == (b'\\' as i32) {
+                                    let mut __v2: *const u8 = pat;
+                                    pat = __v2.wrapping_offset(1 as isize);
+                                    d = unsafe { *__v2 };
+                                }
+                            }
+                        }
+                    }
+                }
+                if (c as i32) == (d as i32) {
+                    if (d as i32) == (b'\0' as i32) {
+                        return true;
+                    } else {
+                        break '__join_0;
+                    }
+                } else {
+                    // Literal character
+                }
+            }
+            if (c as i32) == (b'\0' as i32)
+                || ::slate_support::opaque_is_null(back_pat) {
+                return false;
+            } else {
+                // No point continuing
+                // Try again from last *, one character later in str.
+                pat = back_pat;
+                let mut __v1: *const u8 = back_str.wrapping_offset(1 as isize);
+                back_str = __v1;
+                str = __v1;
+            }
+        }
+    }
 }

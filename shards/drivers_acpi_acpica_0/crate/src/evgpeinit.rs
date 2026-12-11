@@ -471,11 +471,9 @@
 //! kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
 //! kmalloc and friends return pointers aligned to both ARCH_KMALLOC_MINALIGN
 //! and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
-//! 0xFFFFFFFF
 //! For values, see Producer/Consumer above
 //! Debug level macros that are used in the DEBUG_PRINT macros
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
-//! ACPI Namespace
 //! Common area for all objects.
 //!
 //! descriptor_type is used to differentiate between internal descriptors, and
@@ -1760,8 +1758,6 @@
 //
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
-// Fixed by ACPI spec
-// Name, byte_const, multiple Code
 // Exception level -- used in the global "DebugLevel"
 //
 // Note: For errors, use the ACPI_ERROR or ACPI_EXCEPTION interfaces.
@@ -1786,268 +1782,479 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT__2 {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print_raw(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_EXCEPTION {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
-unsafe { acpi_exception($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_exception(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
+}
+
+macro_rules! ACPI_FADT_GPE_BLOCK_ADDRESS {
+    () => {
+        unsafe {
+            if (acpi_gbl_FADT.xgpe0_block.space_id as i32) == ((0i32 as u8) as i32) {
+                acpi_gbl_xgpe0_block_logical_address as u64
+            } else {
+                acpi_gbl_FADT.xgpe0_block.address
+            }
+        }
+    };
+}
+
+macro_rules! ACPI_FADT_GPE_BLOCK_ADDRESS__2 {
+    () => {
+        unsafe {
+            if (acpi_gbl_FADT.xgpe1_block.space_id as i32) == ((0i32 as u8) as i32) {
+                acpi_gbl_xgpe1_block_logical_address as u64
+            } else {
+                acpi_gbl_FADT.xgpe1_block.address
+            }
+        }
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__57 {
-() => {
-unsafe { acpi_ut_trace(64u32, c"acpi_ev_gpe_initialize".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__59 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                306u32,
+                c"acpi_ev_match_gpe_method".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__222 {
-() => {
-unsafe { acpi_ut_trace(306u32, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__171 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                64u32,
+                c"acpi_ev_gpe_initialize".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
+
+const ACPI_GPE_DISABLE: i32 = 1i32;
+
+const ACPI_GPE_DISPATCH_HANDLER: u8 = 0x02i32 as u8;
+
+const ACPI_GPE_DISPATCH_MASK: u8 = 0x07i32 as u8;
+
+const ACPI_GPE_DISPATCH_METHOD: u8 = 0x01i32 as u8;
+
+const ACPI_GPE_DISPATCH_RAW_HANDLER: u8 = 0x04i32 as u8;
 
 macro_rules! ACPI_GPE_DISPATCH_TYPE {
-($flags:expr) => {
-((($flags) as i32) & 7) as u8
-};
+    ($flags:expr) => {
+        ((($flags) as i32) & ((0x07i32 as u8) as i32)) as u8
+    };
 }
+
+const ACPI_GPE_EDGE_TRIGGERED: u8 = 0x00i32 as u8;
+
+const ACPI_GPE_LEVEL_TRIGGERED: u8 = 0x08i32 as u8;
+
+const ACPI_GPE_REGISTER_WIDTH: i32 = 8i32;
+
+const ACPI_GPE_XRUPT_TYPE_MASK: u8 = 0x08i32 as u8;
 
 /// Error reporting. Callers module and line number are inserted by AE_INFO,
 /// the plist contains a set of parens to allow variable-length lists.
 /// These macros are used for both the debug and non-debug versions of the code.
 macro_rules! ACPI_INFO {
-($plist__0:expr $(, $plist:expr)*) => {
-unsafe { acpi_info(($plist__0) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr $(, $plist:expr)*) => {
+        unsafe { acpi_info(($plist__0) as *const u8, $($plist,)*) };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
 macro_rules! ACPI_MOVE_32_TO_32 {
-($d:expr, $s:expr) => {
-unsafe {
-*((($d) as *mut ()) as *mut u32) = *((($s) as *mut ()) as *mut u32);
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__14 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(378i32 as $type, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($d:expr, $s:expr) => {
+        unsafe {
+            *((($d) as *mut ()) as *mut u32) = *((($s) as *mut ()) as *mut u32);
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__75 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(186i32 as $type, c"acpi_ev_gpe_initialize".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_MTX_EVENTS: i32 = 3i32;
+
+const ACPI_MTX_NAMESPACE: i32 = 1i32;
+
+const ACPI_NAMESEG_SIZE: i32 = 4i32;
+
+const ACPI_NS_WALK_NO_UNLOCK: i32 = 0i32;
+
+macro_rules! ACPI_TRACE_EXIT__60 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    312u32,
+                    c"acpi_ev_match_gpe_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__412 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(388i32 as $type, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__469 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(402i32 as $type, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__108 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    364u32,
+                    c"acpi_ev_match_gpe_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__470 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(326i32 as $type, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__496 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(71i32 as $type, c"acpi_ev_gpe_initialize".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__335 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    378u32,
+                    c"acpi_ev_match_gpe_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__605 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(312i32 as $type, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__616 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(421i32 as $type, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__527 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    402u32,
+                    c"acpi_ev_match_gpe_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__816 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(364i32 as $type, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__850 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(351i32 as $type, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__589 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    326u32,
+                    c"acpi_ev_match_gpe_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__281 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__850!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__483 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__496!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__539 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__14!(u32, $status);
-}
-};
+macro_rules! ACPI_TRACE_EXIT__609 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    351u32,
+                    c"acpi_ev_match_gpe_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__547 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__816!(u32, $status);
-}
-};
+macro_rules! ACPI_TRACE_EXIT__659 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    186u32,
+                    c"acpi_ev_gpe_initialize".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__644 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__605!(u32, $status);
-}
-};
+macro_rules! ACPI_TRACE_EXIT__718 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    388u32,
+                    c"acpi_ev_match_gpe_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__861 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__616!(u32, $status);
+macro_rules! ACPI_TRACE_EXIT__909 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    421u32,
+                    c"acpi_ev_match_gpe_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__954 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    71u32,
+                    c"acpi_ev_gpe_initialize".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const ACPI_TYPE_METHOD: i32 = 0x08i32;
+
+const ACPI_UINT32_MAX: u32 = !(0i32 as u32);
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! return_ACPI_STATUS__17 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__589!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__135 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__718!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__181 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__527!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__466 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__609!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__469 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__954!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__828 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__909!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_ACPI_STATUS__887 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__470!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__894 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__75!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__335!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__922 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__469!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__985 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__108!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__974 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__412!(u32, $status);
+macro_rules! return_ACPI_STATUS__986 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__659!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__1064 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__60!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2062,17 +2269,59 @@ unsafe extern "C" {
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_exception(arg0: *const u8, arg1: u32, arg2: u32, arg3: *const u8, ...);
     fn acpi_info(arg0: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
-    fn acpi_debug_print_raw(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
+    fn acpi_debug_print_raw(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_hw_low_set_gpe(arg0: *mut acpi_gpe_event_info, arg1: u32) -> u32;
     fn acpi_ut_ascii_to_hex_byte(arg0: *mut u8, arg1: *mut u8) -> u32;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_acquire_mutex(arg0: u32) -> u32;
     fn acpi_ut_release_mutex(arg0: u32) -> u32;
-    fn acpi_ev_low_get_gpe_info(arg0: u32, arg1: *mut acpi_gpe_block_info) -> *mut acpi_gpe_event_info;
-    fn acpi_ev_create_gpe_block(arg0: *mut acpi_namespace_node, arg1: u64, arg2: u8, arg3: u32, arg4: u16, arg5: u32, arg6: *mut *mut acpi_gpe_block_info) -> u32;
-    fn acpi_ns_walk_namespace(arg0: u32, arg1: *mut (), arg2: u32, arg3: u32, arg4: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, arg5: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, arg6: *mut (), arg7: *mut *mut ()) -> u32;
+    fn acpi_ev_low_get_gpe_info(
+        arg0: u32,
+        arg1: *mut acpi_gpe_block_info,
+    ) -> *mut acpi_gpe_event_info;
+    fn acpi_ev_create_gpe_block(
+        arg0: *mut acpi_namespace_node,
+        arg1: u64,
+        arg2: u8,
+        arg3: u32,
+        arg4: u16,
+        arg5: u32,
+        arg6: *mut *mut acpi_gpe_block_info,
+    ) -> u32;
+    fn acpi_ns_walk_namespace(
+        arg0: u32,
+        arg1: *mut (),
+        arg2: u32,
+        arg3: u32,
+        arg4: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+        arg5: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+        arg6: *mut (),
+        arg7: *mut *mut (),
+    ) -> u32;
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -2093,7 +2342,6 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_generic_address {
@@ -2103,7 +2351,6 @@ struct acpi_generic_address {
     access_width: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2166,7 +2413,6 @@ struct acpi_table_fadt {
     hypervisor_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_name_union {
@@ -2174,8 +2420,6 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
-// Data for ACPI events
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_namespace_node {
@@ -2190,7 +2434,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -2201,14 +2444,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2217,7 +2458,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2230,14 +2470,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2250,7 +2488,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2269,7 +2506,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2278,7 +2514,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2290,6 +2525,15 @@ struct acpi_gpe_walk_info {
     execute_by_owner_id: u8,
 }
 
+impl acpi_gpe_walk_info {
+    const ZERO: Self = Self {
+        gpe_device: core::ptr::null_mut(),
+        gpe_block: core::ptr::null_mut(),
+        count: 0u16,
+        owner_id: 0u16,
+        execute_by_owner_id: 0u8,
+    };
+}
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2302,7 +2546,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2313,7 +2556,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2331,7 +2573,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2347,7 +2588,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2358,7 +2598,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2375,7 +2614,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2390,7 +2628,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2402,14 +2639,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2425,7 +2660,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2440,7 +2674,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2453,7 +2686,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2464,7 +2696,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2505,7 +2736,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2527,7 +2757,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2573,7 +2802,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2581,7 +2809,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2598,7 +2825,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2613,7 +2839,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2625,7 +2850,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2643,7 +2867,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2658,7 +2881,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2675,7 +2897,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2686,7 +2907,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2707,7 +2927,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2724,7 +2943,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2746,7 +2964,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2762,7 +2979,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2776,14 +2992,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2798,7 +3012,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2815,7 +3028,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2827,7 +3039,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2861,7 +3072,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2886,7 +3096,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2907,7 +3116,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2930,7 +3138,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2952,7 +3159,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2967,7 +3173,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2988,7 +3193,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -3008,7 +3212,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -3024,7 +3227,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -3037,7 +3239,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -3048,7 +3249,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3080,7 +3280,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3139,8 +3338,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 10] = [101, 118, 103, 112, 101, 105, 110, 105, 116, 0];
+static _acpi_module_name: [u8; 10] = *b"evgpeinit\0";
 
 // Note: History of _PRW support in ACPICA
 //
@@ -3165,100 +3363,142 @@ static _acpi_module_name: [u8; 10] = [101, 118, 103, 112, 101, 105, 110, 105, 11
 /// DESCRIPTION: Initialize the GPE data structures and the FADT GPE 0/1 blocks
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ev_gpe_initialize() -> u32 {
-let mut address: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(address) as *mut u64;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut gpe_number_max: u32 = unsafe { core::mem::zeroed() };
-let mut register_count1: u32 = unsafe { core::mem::zeroed() };
-let mut register_count0: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-register_count0 = 0;
-register_count1 = 0;
-gpe_number_max = 0;
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE__57!();
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1u32, 4i32) {
-acpi_debug_print_raw(1u32, 66u32, c"acpi_ev_gpe_initialize".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"Initializing General Purpose Events (GPEs):\n".as_ptr() as *const u8);
-}
-if true {
-break;
-}
-}
-*__slate_slot_1 = acpi_ut_acquire_mutex(1u32);
-if ACPI_FAILURE!(*__slate_slot_1) != 0 {
-return_ACPI_STATUS__483!(*__slate_slot_1);
-}
-// Initialize the GPE Block(s) defined in the FADT
-//
-// Why the GPE register block lengths are divided by 2:  From the ACPI
-// Spec, section "General-Purpose Event Registers", we have:
-//
-// "Each register block contains two registers of equal length
-//  GPEx_STS and GPEx_EN (where x is 0 or 1). The length of the
-//  GPE0_STS and GPE0_EN registers is equal to half the GPE0_LEN
-//  The length of the GPE1_STS and GPE1_EN registers is equal to
-//  half the GPE1_LEN. If a generic register block is not supported
-//  then its respective block pointer and block length values in the
-//  FADT table contain zeros. The GPE0_LEN and GPE1_LEN do not need
-//  to be the same size."
-// Determine the maximum GPE number for this machine.
-//
-// Note: both GPE0 and GPE1 are optional, and either can exist without
-// the other.
-//
-// If EITHER the register length OR the block address are zero, then that
-// particular block is not supported.
-*__slate_slot_0 = if (acpi_gbl_FADT.xgpe0_block.space_id as i32) == 0 { acpi_gbl_xgpe0_block_logical_address } else { acpi_gbl_FADT.xgpe0_block.address };
-if acpi_gbl_FADT.gpe0_block_length != 0 && *__slate_slot_0 != 0 {
-// GPE block 0 exists (has both length and address > 0)
-register_count0 = (((acpi_gbl_FADT.gpe0_block_length as i32) / 2) as u16) as u32;
-gpe_number_max = register_count0.wrapping_mul(8).wrapping_sub(1);
-// Install GPE Block 0
-*__slate_slot_1 = acpi_ev_create_gpe_block(acpi_gbl_fadt_gpe_device, *__slate_slot_0, acpi_gbl_FADT.xgpe0_block.space_id, register_count0, 0u16, acpi_gbl_FADT.sci_interrupt as u32, (core::ptr::addr_of_mut!(acpi_gbl_gpe_fadt_blocks) as *mut *mut acpi_gpe_block_info).wrapping_offset(0 as isize));
-if ACPI_FAILURE!(*__slate_slot_1) != 0 {
-ACPI_EXCEPTION!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 119i32, *__slate_slot_1, c"Could not create GPE Block 0".as_ptr() as *mut u8);
-}
-}
-*__slate_slot_0 = if (acpi_gbl_FADT.xgpe1_block.space_id as i32) == 0 { acpi_gbl_xgpe1_block_logical_address } else { acpi_gbl_FADT.xgpe1_block.address };
-if acpi_gbl_FADT.gpe1_block_length != 0 && *__slate_slot_0 != 0 {
-// GPE block 1 exists (has both length and address > 0)
-register_count1 = (((acpi_gbl_FADT.gpe1_block_length as i32) / 2) as u16) as u32;
-// Check for GPE0/GPE1 overlap (if both banks exist)
-if register_count0 != 0 && gpe_number_max >= ((acpi_gbl_FADT.gpe1_base as i32) as u32) {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 136i32, c"GPE0 block (GPE 0 to %u) overlaps the GPE1 block (GPE %u to %u) - Ignoring GPE1".as_ptr() as *mut u8, gpe_number_max, acpi_gbl_FADT.gpe1_base as i32, ((acpi_gbl_FADT.gpe1_base as i32) as u32).wrapping_add(register_count1.wrapping_mul(8).wrapping_sub(1)));
-// Ignore GPE1 block by setting the register count to zero
-register_count1 = 0;
-} else {
-// Install GPE Block 1
-*__slate_slot_1 = acpi_ev_create_gpe_block(acpi_gbl_fadt_gpe_device, *__slate_slot_0, acpi_gbl_FADT.xgpe1_block.space_id, register_count1, acpi_gbl_FADT.gpe1_base as u16, acpi_gbl_FADT.sci_interrupt as u32, (core::ptr::addr_of_mut!(acpi_gbl_gpe_fadt_blocks) as *mut *mut acpi_gpe_block_info).wrapping_offset(1 as isize));
-if ACPI_FAILURE!(*__slate_slot_1) != 0 {
-ACPI_EXCEPTION!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 162i32, *__slate_slot_1, c"Could not create GPE Block 1".as_ptr() as *mut u8);
-}
-// GPE0 and GPE1 do not have to be contiguous in the GPE number
-// space. However, GPE0 always starts at GPE number zero.
-}
-}
-// Exit if there are no GPE registers
-if register_count0.wrapping_add(register_count1) == 0 {
-// GPEs are not required by ACPI, this is OK
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1u32, 4i32) {
-acpi_debug_print(1u32, 179u32, c"acpi_ev_gpe_initialize".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"There are no GPE blocks defined in the FADT\n".as_ptr() as *const u8);
-}
-if true {
-break;
-}
-}
-}
-acpi_ut_release_mutex(1u32);
-return_ACPI_STATUS__894!(0u32);
-}
-unsafe { core::mem::zeroed() }
+    let mut register_count0: u32 = 0;
+    let mut register_count1: u32 = 0;
+    let mut gpe_number_max: u32 = 0;
+    let mut status: u32 = 0;
+    let mut address: u64 = 0;
+    ACPI_FUNCTION_TRACE__171!();
+    ACPI_DO_DEBUG_PRINT__2!(
+        0x00000001i32 as u32,
+        66i32,
+        c"acpi_ev_gpe_initialize".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        0x00000004i32,
+        c"Initializing General Purpose Events (GPEs):\n".as_ptr() as *mut u8
+    );
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_NAMESPACE as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__469!(status);
+    }
+    // Initialize the GPE Block(s) defined in the FADT
+    //
+    // Why the GPE register block lengths are divided by 2:  From the ACPI
+    // Spec, section "General-Purpose Event Registers", we have:
+    //
+    // "Each register block contains two registers of equal length
+    //  GPEx_STS and GPEx_EN (where x is 0 or 1). The length of the
+    //  GPE0_STS and GPE0_EN registers is equal to half the GPE0_LEN
+    //  The length of the GPE1_STS and GPE1_EN registers is equal to
+    //  half the GPE1_LEN. If a generic register block is not supported
+    //  then its respective block pointer and block length values in the
+    //  FADT table contain zeros. The GPE0_LEN and GPE1_LEN do not need
+    //  to be the same size."
+    // Determine the maximum GPE number for this machine.
+    //
+    // Note: both GPE0 and GPE1 are optional, and either can exist without
+    // the other.
+    //
+    // If EITHER the register length OR the block address are zero, then that
+    // particular block is not supported.
+    address = ACPI_FADT_GPE_BLOCK_ADDRESS!();
+    if (unsafe { acpi_gbl_FADT.gpe0_block_length }) != 0 && address != 0 {
+        // GPE block 0 exists (has both length and address > 0)
+        register_count0 = (((unsafe { acpi_gbl_FADT.gpe0_block_length as i32 }) / 2)
+            as u16) as u32;
+        gpe_number_max = register_count0
+            .wrapping_mul(ACPI_GPE_REGISTER_WIDTH as u32)
+            .wrapping_sub(1);
+        // Install GPE Block 0
+        status = unsafe {
+            acpi_ev_create_gpe_block(
+                acpi_gbl_fadt_gpe_device,
+                address,
+                acpi_gbl_FADT.xgpe0_block.space_id,
+                register_count0,
+                0u16,
+                acpi_gbl_FADT.sci_interrupt as u32,
+                (core::ptr::addr_of_mut!(acpi_gbl_gpe_fadt_blocks)
+                        as *mut *mut acpi_gpe_block_info)
+                    .wrapping_offset(0 as isize),
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            ACPI_EXCEPTION!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                119i32,
+                status,
+                c"Could not create GPE Block 0".as_ptr() as *mut u8
+            );
+        }
+    }
+    address = ACPI_FADT_GPE_BLOCK_ADDRESS__2!();
+    if (unsafe { acpi_gbl_FADT.gpe1_block_length }) != 0 && address != 0 {
+        // GPE block 1 exists (has both length and address > 0)
+        register_count1 = (((unsafe { acpi_gbl_FADT.gpe1_block_length as i32 }) / 2)
+            as u16) as u32;
+        // Check for GPE0/GPE1 overlap (if both banks exist)
+        if register_count0 != 0
+            && gpe_number_max >= unsafe { acpi_gbl_FADT.gpe1_base as u32 } {
+            unsafe {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    136i32,
+                    c"GPE0 block (GPE 0 to %u) overlaps the GPE1 block (GPE %u to %u) - Ignoring GPE1"
+                        .as_ptr() as *mut u8,
+                    gpe_number_max,
+                    acpi_gbl_FADT.gpe1_base as i32,
+                    (acpi_gbl_FADT.gpe1_base as u32)
+                        .wrapping_add(
+                            register_count1
+                                .wrapping_mul(ACPI_GPE_REGISTER_WIDTH as u32)
+                                .wrapping_sub(1),
+                        )
+                );
+            }
+            // Ignore GPE1 block by setting the register count to zero
+            register_count1 = 0;
+        } else {
+            // Install GPE Block 1
+            status = unsafe {
+                acpi_ev_create_gpe_block(
+                    acpi_gbl_fadt_gpe_device,
+                    address,
+                    acpi_gbl_FADT.xgpe1_block.space_id,
+                    register_count1,
+                    acpi_gbl_FADT.gpe1_base as u16,
+                    acpi_gbl_FADT.sci_interrupt as u32,
+                    (core::ptr::addr_of_mut!(acpi_gbl_gpe_fadt_blocks)
+                            as *mut *mut acpi_gpe_block_info)
+                        .wrapping_offset(1 as isize),
+                )
+            };
+            if ACPI_FAILURE!(status) != 0 {
+                ACPI_EXCEPTION!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    162i32,
+                    status,
+                    c"Could not create GPE Block 1".as_ptr() as *mut u8
+                );
+            }
+            // GPE0 and GPE1 do not have to be contiguous in the GPE number
+            // space. However, GPE0 always starts at GPE number zero.
+        }
+    }
+    // Exit if there are no GPE registers
+    if register_count0.wrapping_add(register_count1) == 0 {
+        // GPEs are not required by ACPI, this is OK
+        ACPI_DO_DEBUG_PRINT!(
+            0x00000001i32 as u32,
+            179i32,
+            c"acpi_ev_gpe_initialize".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000004i32,
+            c"There are no GPE blocks defined in the FADT\n".as_ptr() as *mut u8
+        );
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_NAMESPACE as u32) };
+    return_ACPI_STATUS__986!(AE_OK);
 }
 
 // FUNCTION:    acpi_ev_update_gpes
@@ -3272,49 +3512,66 @@ unsafe { core::mem::zeroed() }
 //              methods have been installed, register the new methods.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ev_update_gpes(table_owner_id: u16) {
-let mut gpe_xrupt_info: *mut acpi_gpe_xrupt_info = unsafe { core::mem::zeroed() };
-let mut gpe_block: *mut acpi_gpe_block_info = unsafe { core::mem::zeroed() };
-let mut walk_info: acpi_gpe_walk_info = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(walk_info) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-let mut status: u32 = 0;
-// Find any _Lxx/_Exx GPE methods that have just been loaded.
-//
-// Any GPEs that correspond to new _Lxx/_Exx methods are immediately
-// enabled.
-//
-// Examine the namespace underneath each gpe_device within the
-// gpe_block lists.
-status = unsafe { acpi_ut_acquire_mutex(3u32) };
-if ACPI_FAILURE!(status) != 0 {
-return;
-}
-walk_info.count = 0;
-walk_info.owner_id = table_owner_id;
-walk_info.execute_by_owner_id = true as u8;
-// Walk the interrupt level descriptor list
-gpe_xrupt_info = unsafe { acpi_gbl_gpe_xrupt_list_head };
-while !gpe_xrupt_info.is_null() {
-// Walk all Gpe Blocks attached to this interrupt level
-gpe_block = unsafe { (*gpe_xrupt_info).gpe_block_list_head };
-while !gpe_block.is_null() {
-walk_info.gpe_block = gpe_block;
-walk_info.gpe_device = unsafe { (*gpe_block).node };
-status = unsafe { acpi_ns_walk_namespace(8u32, walk_info.gpe_device as *mut (), 4294967295u32, 0u32, Some(acpi_ev_match_gpe_method), None, core::ptr::addr_of_mut!(walk_info) as *mut (), core::ptr::null_mut::<*mut ()>()) };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 247i32, status, c"While decoding _Lxx/_Exx methods".as_ptr() as *mut u8);
-}
-gpe_block = unsafe { (*gpe_block).next };
-}
-gpe_xrupt_info = unsafe { (*gpe_xrupt_info).next };
-}
-if walk_info.count != 0 {
-ACPI_INFO!(c"Enabled %u new GPEs".as_ptr() as *mut u8, walk_info.count as i32);
-}
-unsafe { acpi_ut_release_mutex(3u32) };
-return;
+    let mut gpe_xrupt_info: *mut acpi_gpe_xrupt_info = core::ptr::null_mut();
+    let mut gpe_block: *mut acpi_gpe_block_info = core::ptr::null_mut();
+    let mut walk_info: acpi_gpe_walk_info = acpi_gpe_walk_info::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(walk_info) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut status: u32 = AE_OK;
+    // Find any _Lxx/_Exx GPE methods that have just been loaded.
+    //
+    // Any GPEs that correspond to new _Lxx/_Exx methods are immediately
+    // enabled.
+    //
+    // Examine the namespace underneath each gpe_device within the
+    // gpe_block lists.
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_EVENTS as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return;
+    }
+    walk_info.count = 0;
+    walk_info.owner_id = table_owner_id;
+    walk_info.execute_by_owner_id = true as u8;
+    // Walk the interrupt level descriptor list
+    gpe_xrupt_info = unsafe { acpi_gbl_gpe_xrupt_list_head };
+    while !::slate_support::opaque_is_null(gpe_xrupt_info) {
+        // Walk all Gpe Blocks attached to this interrupt level
+        gpe_block = unsafe { (*gpe_xrupt_info).gpe_block_list_head };
+        while !::slate_support::opaque_is_null(gpe_block) {
+            walk_info.gpe_block = gpe_block;
+            walk_info.gpe_device = unsafe { (*gpe_block).node };
+            status = unsafe {
+                acpi_ns_walk_namespace(
+                    ACPI_TYPE_METHOD as u32,
+                    walk_info.gpe_device as *mut (),
+                    ACPI_UINT32_MAX,
+                    ACPI_NS_WALK_NO_UNLOCK as u32,
+                    Some(acpi_ev_match_gpe_method),
+                    None,
+                    core::ptr::addr_of_mut!(walk_info) as *mut (),
+                    core::ptr::null_mut::<*mut ()>(),
+                )
+            };
+            if ACPI_FAILURE!(status) != 0 {
+                ACPI_EXCEPTION!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    247i32,
+                    status,
+                    c"While decoding _Lxx/_Exx methods".as_ptr() as *mut u8
+                );
+            }
+            gpe_block = unsafe { (*gpe_block).next };
+        }
+        gpe_xrupt_info = unsafe { (*gpe_xrupt_info).next };
+    }
+    if walk_info.count != 0 {
+        ACPI_INFO!(c"Enabled %u new GPEs".as_ptr() as *mut u8, walk_info.count as i32);
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_EVENTS as u32) };
+    return;
 }
 
 // FUNCTION:    acpi_ev_match_gpe_method
@@ -3340,110 +3597,148 @@ return;
 // with that owner.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evgpeinit.acpi_ev_match_gpe_method")]
-extern "C" fn acpi_ev_match_gpe_method(obj_handle: *mut (), level: u32, context: *mut (), return_value: *mut *mut ()) -> u32 {
-let method_node: *mut acpi_namespace_node = ACPI_CAST_PTR!(acpi_namespace_node, obj_handle);
-let walk_info: *mut acpi_gpe_walk_info = ACPI_CAST_PTR!(acpi_gpe_walk_info, context);
-let mut status: u32 = 0;
-let mut gpe_number: u32 = 0;
-let mut temp_gpe_number: u8 = 0;
-let mut name: [u8; 5] = [0u8; 5];
-let mut r#type: u8 = 0;
-ACPI_FUNCTION_TRACE__222!();
-// Check if requested owner_id matches this owner_id
-if (unsafe { (*walk_info).execute_by_owner_id }) != 0 && ((unsafe { (*method_node).owner_id }) as i32) != ((unsafe { (*walk_info).owner_id }) as i32) {
-return_ACPI_STATUS__644!(0u32);
-}
-// Match and decode the _Lxx and _Exx GPE method names
-//
-// 1) Extract the method name and null terminate it
-ACPI_MOVE_32_TO_32!(name.as_mut_ptr() as *mut u8, unsafe { core::ptr::addr_of_mut!((*method_node).name.integer) });
-name[4] = 0;
-// 2) Name must begin with an underscore
-if (name[0] as i32) != 95 {
-return_ACPI_STATUS__887!(0u32); // Ignore this method
-}
-// 3) Edge/Level determination is based on the 2nd character
-//    of the method name
-match name[1] as i32 {
-76 => {
-r#type = 8;
-}
-69 => {
-r#type = 0;
-}
-_ => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(128u32, 4i32) {
-unsafe { acpi_debug_print(128u32, 348u32, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"Ignoring unknown GPE method type: %s (name not of form _Lxx or _Exx)".as_ptr() as *const u8, name.as_mut_ptr() as *mut u8) };
-}
-if true {
-break;
-}
-}
-// Unknown method type, just ignore it
-return_ACPI_STATUS__281!(0u32);
-}
-}
-// 4) The last two characters of the name are the hex GPE Number
-status = unsafe { acpi_ut_ascii_to_hex_byte((name.as_mut_ptr() as *mut u8).wrapping_offset(2 as isize), core::ptr::addr_of_mut!(temp_gpe_number)) };
-if ACPI_FAILURE!(status) != 0 {
-// Conversion failed; invalid method, just ignore it
-loop {
-if ACPI_IS_DEBUG_ENABLED!(128u32, 4i32) {
-unsafe { acpi_debug_print(128u32, 361u32, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"Could not extract GPE number from name: %s (name is not of form _Lxx or _Exx)".as_ptr() as *const u8, name.as_mut_ptr() as *mut u8) };
-}
-if true {
-break;
-}
-}
-return_ACPI_STATUS__547!(0u32);
-}
-// Ensure that we have a valid GPE number for this GPE block
-gpe_number = temp_gpe_number as u32;
-let gpe_event_info: *mut acpi_gpe_event_info = unsafe { acpi_ev_low_get_gpe_info(gpe_number, (*walk_info).gpe_block) };
-if gpe_event_info.is_null() {
-// This gpe_number is not valid for this GPE block, just ignore it.
-// However, it may be valid for a different GPE block, since GPE0
-// and GPE1 methods both appear under \_GPE.
-return_ACPI_STATUS__539!(0u32);
-}
-if (ACPI_GPE_DISPATCH_TYPE!(unsafe { (*gpe_event_info).flags }) as i32) == 2 || (ACPI_GPE_DISPATCH_TYPE!(unsafe { (*gpe_event_info).flags }) as i32) == 4 {
-// If there is already a handler, ignore this GPE method
-return_ACPI_STATUS__974!(0u32);
-}
-if (ACPI_GPE_DISPATCH_TYPE!(unsafe { (*gpe_event_info).flags }) as i32) == 1 {
-// If there is already a method, ignore this method. But check
-// for a type mismatch (if both the _Lxx AND _Exx exist)
-if (r#type as i32) != ((unsafe { (*gpe_event_info).flags }) as i32) & 8 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 398i32, c"For GPE 0x%.2X, found both _L%2.2X and _E%2.2X methods".as_ptr() as *mut u8, gpe_number, gpe_number, gpe_number);
-}
-return_ACPI_STATUS__922!(0u32);
-}
-// Disable the GPE in case it's been enabled already.
-unsafe { acpi_hw_low_set_gpe(gpe_event_info, 1u32) };
-// Add the GPE information from above to the gpe_event_info block for
-// use during dispatch of this GPE.
-let __v12: u8 = (((unsafe { (*gpe_event_info).flags }) as i32) & !7) as u8;
-unsafe {
-(*gpe_event_info).flags = __v12;
-}
-unsafe {
-(*gpe_event_info).flags = (((*gpe_event_info).flags as i32) | ((((r#type as i32) | 1) as u8) as i32)) as u8;
-}
-unsafe {
-(*gpe_event_info).dispatch.method_node = method_node;
-}
-unsafe {
-(*walk_info).count = ((*walk_info).count as i32).wrapping_add(1) as u16;
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(128u32, 4i32) {
-unsafe { acpi_debug_print(128u32, 418u32, c"acpi_ev_match_gpe_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"Registered GPE method %s as GPE number 0x%.2X\n".as_ptr() as *const u8, name.as_mut_ptr() as *mut u8, gpe_number) };
-}
-if true {
-break;
-}
-}
-return_ACPI_STATUS__861!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ev_match_gpe_method(
+    obj_handle: *mut (),
+    level: u32,
+    context: *mut (),
+    return_value: *mut *mut (),
+) -> u32 {
+    let method_node: *mut acpi_namespace_node = ACPI_CAST_PTR!(
+        acpi_namespace_node,
+        obj_handle
+    );
+    let walk_info: *mut acpi_gpe_walk_info = ACPI_CAST_PTR!(acpi_gpe_walk_info, context);
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    let mut gpe_number: u32 = 0;
+    let mut temp_gpe_number: u8 = 0;
+    let mut name: [u8; 5] = [0u8; 5];
+    let mut r#type: u8 = 0;
+    ACPI_FUNCTION_TRACE__59!();
+    // Check if requested owner_id matches this owner_id
+    if (unsafe { (*walk_info).execute_by_owner_id }) != 0
+        && unsafe {
+            ((*method_node).owner_id as i32) != ((*walk_info).owner_id as i32)
+        } {
+        return_ACPI_STATUS__1064!(AE_OK);
+    }
+    // Match and decode the _Lxx and _Exx GPE method names
+    //
+    // 1) Extract the method name and null terminate it
+    unsafe {
+        ACPI_MOVE_32_TO_32!(
+            name.as_mut_ptr(),
+            core::ptr::addr_of_mut!((*method_node).name.integer)
+        );
+    }
+    name[ACPI_NAMESEG_SIZE as usize] = 0;
+    // 2) Name must begin with an underscore
+    if (name[0] as i32) != (b'_' as i32) {
+        return_ACPI_STATUS__17!(AE_OK); // Ignore this method
+    }
+    // 3) Edge/Level determination is based on the 2nd character
+    //    of the method name
+    match name[1] as i32 {
+        76 => {
+            r#type = ACPI_GPE_LEVEL_TRIGGERED;
+        }
+        69 => {
+            r#type = ACPI_GPE_EDGE_TRIGGERED;
+        }
+        _ => {
+            ACPI_DEBUG_PRINT!(
+                0x00000080i32 as u32,
+                0x00000004i32,
+                348i32,
+                c"acpi_ev_match_gpe_method".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"Ignoring unknown GPE method type: %s (name not of form _Lxx or _Exx)"
+                    .as_ptr() as *mut u8,
+                name.as_mut_ptr()
+            ); // Unknown method type, just ignore it
+            return_ACPI_STATUS__466!(AE_OK);
+        }
+    }
+    // 4) The last two characters of the name are the hex GPE Number
+    status = unsafe {
+        acpi_ut_ascii_to_hex_byte(
+            name.as_mut_ptr().wrapping_offset(2 as isize),
+            core::ptr::addr_of_mut!(temp_gpe_number),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        // Conversion failed; invalid method, just ignore it
+        ACPI_DEBUG_PRINT!(
+            0x00000080i32 as u32,
+            0x00000004i32,
+            361i32,
+            c"acpi_ev_match_gpe_method".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Could not extract GPE number from name: %s (name is not of form _Lxx or _Exx)"
+                .as_ptr() as *mut u8,
+            name.as_mut_ptr()
+        );
+        return_ACPI_STATUS__985!(AE_OK);
+    }
+    // Ensure that we have a valid GPE number for this GPE block
+    gpe_number = temp_gpe_number as u32;
+    gpe_event_info = unsafe {
+        acpi_ev_low_get_gpe_info(gpe_number, (*walk_info).gpe_block)
+    };
+    if ::slate_support::opaque_is_null(gpe_event_info) {
+        // This gpe_number is not valid for this GPE block, just ignore it.
+        // However, it may be valid for a different GPE block, since GPE0
+        // and GPE1 methods both appear under \_GPE.
+        return_ACPI_STATUS__887!(AE_OK);
+    }
+    if (unsafe { ACPI_GPE_DISPATCH_TYPE!((*gpe_event_info).flags) as i32 })
+        == (ACPI_GPE_DISPATCH_HANDLER as i32)
+        || (unsafe { ACPI_GPE_DISPATCH_TYPE!((*gpe_event_info).flags) as i32 })
+            == (ACPI_GPE_DISPATCH_RAW_HANDLER as i32) {
+        // If there is already a handler, ignore this GPE method
+        return_ACPI_STATUS__135!(AE_OK);
+    }
+    if (unsafe { ACPI_GPE_DISPATCH_TYPE!((*gpe_event_info).flags) as i32 })
+        == (ACPI_GPE_DISPATCH_METHOD as i32) {
+        // If there is already a method, ignore this method. But check
+        // for a type mismatch (if both the _Lxx AND _Exx exist)
+        if (r#type as i32)
+            != (unsafe { (*gpe_event_info).flags as i32 })
+                & (ACPI_GPE_XRUPT_TYPE_MASK as i32) {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                398i32,
+                c"For GPE 0x%.2X, found both _L%2.2X and _E%2.2X methods".as_ptr()
+                    as *mut u8,
+                gpe_number,
+                gpe_number,
+                gpe_number
+            );
+        }
+        return_ACPI_STATUS__181!(AE_OK);
+    }
+    // Disable the GPE in case it's been enabled already.
+    unsafe { acpi_hw_low_set_gpe(gpe_event_info, ACPI_GPE_DISABLE as u32) };
+    // Add the GPE information from above to the gpe_event_info block for
+    // use during dispatch of this GPE.
+    unsafe {
+        (*gpe_event_info).flags = (((*gpe_event_info).flags as i32)
+            & !(ACPI_GPE_DISPATCH_MASK as i32)) as u8;
+        (*gpe_event_info).flags = (((*gpe_event_info).flags as i32)
+            | ((((r#type as i32) | (ACPI_GPE_DISPATCH_METHOD as i32)) as u8) as i32))
+            as u8;
+        (*gpe_event_info).dispatch.method_node = method_node;
+        (*walk_info).count = ((*walk_info).count as i32).wrapping_add(1) as u16;
+    }
+    ACPI_DEBUG_PRINT__2!(
+        0x00000080i32 as u32,
+        0x00000004i32,
+        418i32,
+        c"acpi_ev_match_gpe_method".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c"Registered GPE method %s as GPE number 0x%.2X\n".as_ptr() as *mut u8,
+        name.as_mut_ptr(),
+        gpe_number
+    );
+    return_ACPI_STATUS__828!(AE_OK);
 }

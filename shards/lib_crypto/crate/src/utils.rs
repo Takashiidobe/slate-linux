@@ -2359,15 +2359,21 @@
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -2375,9 +2381,13 @@ macro_rules! ____or {
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_a39e427d3b6c2df4($word) } { ((($word) as u64).trailing_zeros() as i32) as u64 } else { variable__ffs(($word) as u64) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_a39e427d3b6c2df4($word) } {
+            ((($word) as u64).trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs(($word) as u64)
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -2392,40 +2402,22 @@ if unsafe { __slate_intrinsic_a39e427d3b6c2df4($word) } { ((($word) as u64).trai
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t {
-($ptr:expr) => {
-{
-let mut __v: u64;
-core::ptr::null_mut::<u64>();
-let mut __v3: u64 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u64>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
-
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__6 {
-($ptr:expr) => {
-{
-let mut __v: u16;
-core::ptr::null_mut::<u16>();
-let mut __v3: u16 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u16>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: u64;
+            let __get_unaligned_ctrl_type: Option<&u64> = None;
+            let mut __get_unaligned_val: u64 = 0u64;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u64>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -2439,23 +2431,59 @@ __v
 /// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__3 {
-($ptr:expr) => {
-{
-let mut __v: u32;
-core::ptr::null_mut::<u32>();
-let mut __v3: u32 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u32>() as u64) };
-__v = __v3;
-__v
+macro_rules! __get_unaligned_t__4 {
+    ($ptr:expr) => {
+        {
+            let mut __v: u16;
+            let __get_unaligned_ctrl_type: Option<&u16> = None;
+            let mut __get_unaligned_val: u16 = 0u16;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u16>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
-};
+
+/// __get_unaligned_t - read an unaligned value from memory.
+/// @type:	the type to load from the pointer.
+/// @ptr:	the pointer to load from.
+///
+/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
+/// from approaches like type punning that require -fno-strict-aliasing in order
+/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
+/// non-const type - you can't memcpy into a const type. The
+/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
+/// expression rather than type, a pointer is used to avoid warnings about mixing
+/// the use of 0 and NULL. The void* cast silences ubsan warnings.
+macro_rules! __get_unaligned_t__2 {
+    ($ptr:expr) => {
+        {
+            let mut __v: u32;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: u32 = 0u32;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u32>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -2467,15 +2495,16 @@ ____or!()
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t__2 {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u64 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u64>() as u64) };
-if true {
-break;
-}
-}
-};
+    ($val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: u64 = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                (($ptr) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u64>() as u64) as usize,
+            )
+        };
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -2487,15 +2516,16 @@ break;
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t__3 {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u32 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u32>() as u64) };
-if true {
-break;
-}
-}
-};
+    ($val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: u16 = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                (($ptr) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u16>() as u64) as usize,
+            )
+        };
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -2507,51 +2537,52 @@ break;
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t__4 {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u16 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u16>() as u64) };
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! get_unaligned__3 {
-($ptr:expr) => {
-__get_unaligned_t__6!($ptr)
-};
+    ($val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: u32 = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                (($ptr) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u32>() as u64) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! get_unaligned {
-($ptr:expr) => {
-__get_unaligned_t!($ptr)
-};
+    ($ptr:expr) => {
+        __get_unaligned_t!($ptr)
+    };
+}
+
+macro_rules! get_unaligned__3 {
+    ($ptr:expr) => {
+        __get_unaligned_t__4!($ptr)
+    };
 }
 
 macro_rules! get_unaligned__2 {
-($ptr:expr) => {
-__get_unaligned_t__3!($ptr)
-};
+    ($ptr:expr) => {
+        __get_unaligned_t__2!($ptr)
+    };
 }
 
 macro_rules! put_unaligned {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t__3!($val, $ptr);
-};
+    ($val:expr, $ptr:expr) => {
+        __put_unaligned_t__2!($val, $ptr);
+    };
 }
 
 macro_rules! put_unaligned__2 {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t__2!($val, $ptr);
-};
+    ($val:expr, $ptr:expr) => {
+        __put_unaligned_t__4!($val, $ptr);
+    };
 }
 
 macro_rules! put_unaligned__3 {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t__4!($val, $ptr);
-};
+    ($val:expr, $ptr:expr) => {
+        __put_unaligned_t__3!($val, $ptr);
+    };
 }
 
 unsafe extern "C" {
@@ -2570,106 +2601,141 @@ unsafe extern "llvm-intrinsic" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.utils.__crypto_xor")]
-extern "C" fn __crypto_xor(mut dst: *mut u8, mut src1: *const u8, mut src2: *const u8, mut len: u32) {
-let mut relalign: i32 = 0;
-if IS_ENABLED__2!() == 0 {
-let size: i32 = core::mem::size_of::<u64>() as i32;
-let d: i32 = (((dst as u64) ^ (src1 as u64) | (dst as u64) ^ (src2 as u64)) & (size.wrapping_sub(1) as u64)) as i32;
-relalign = if d != 0 { 1i32 << __ffs!(d) } else { size };
-// If we care about alignment, process as many bytes as
-// needed to advance dst and src to values whose alignments
-// equal their relative alignment. This will allow us to
-// process the remainder of the input using optimal strides.
-while (dst as u64) & (relalign.wrapping_sub(1) as u64) != 0 && len > 0 {
-let __v0: *const u8 = src1;
-src1 = __v0.wrapping_offset(1 as isize);
-let __v2: *const u8 = src2;
-src2 = __v2.wrapping_offset(1 as isize);
-let __v4: *mut u8 = dst;
-dst = __v4.wrapping_offset(1 as isize);
-unsafe {
-*__v4 = ((*__v0 as i32) ^ (*__v2 as i32)) as u8;
-}
-len = len.wrapping_sub(1);
-}
-}
-while IS_ENABLED__2!() != 0 && len >= 8 && relalign & 7 == 0 {
-if IS_ENABLED__2!() != 0 {
-let l: u64 = get_unaligned!(src1 as *mut u64) ^ get_unaligned!(src2 as *mut u64);
-put_unaligned__2!(l, dst as *mut u64);
-} else {
-unsafe {
-*(dst as *mut u64) = *(src1 as *mut u64) ^ *(src2 as *mut u64);
-}
-}
-let __v16: *mut u8 = dst;
-dst = __v16.wrapping_offset(8 as isize);
-let __v18: *const u8 = src1;
-src1 = __v18.wrapping_offset(8 as isize);
-let __v20: *const u8 = src2;
-src2 = __v20.wrapping_offset(8 as isize);
-len = len.wrapping_sub(8);
-}
-while len >= 4 && relalign & 3 == 0 {
-if IS_ENABLED__2!() != 0 {
-let l: u32 = get_unaligned__2!(src1 as *mut u32) ^ get_unaligned__2!(src2 as *mut u32);
-put_unaligned!(l, dst as *mut u32);
-} else {
-unsafe {
-*(dst as *mut u32) = *(src1 as *mut u32) ^ *(src2 as *mut u32);
-}
-}
-let __v32: *mut u8 = dst;
-dst = __v32.wrapping_offset(4 as isize);
-let __v34: *const u8 = src1;
-src1 = __v34.wrapping_offset(4 as isize);
-let __v36: *const u8 = src2;
-src2 = __v36.wrapping_offset(4 as isize);
-len = len.wrapping_sub(4);
-}
-while len >= 2 && relalign & 1 == 0 {
-if IS_ENABLED__2!() != 0 {
-let l: u16 = ((get_unaligned__3!(src1 as *mut u16) as i32) ^ (get_unaligned__3!(src2 as *mut u16) as i32)) as u16;
-put_unaligned__3!(l, dst as *mut u16);
-} else {
-unsafe {
-*(dst as *mut u16) = ((*(src1 as *mut u16) as i32) ^ (*(src2 as *mut u16) as i32)) as u16;
-}
-}
-let __v48: *mut u8 = dst;
-dst = __v48.wrapping_offset(2 as isize);
-let __v50: *const u8 = src1;
-src1 = __v50.wrapping_offset(2 as isize);
-let __v52: *const u8 = src2;
-src2 = __v52.wrapping_offset(2 as isize);
-len = len.wrapping_sub(2);
-}
-loop {
-let __v63: u32 = len;
-len = __v63.wrapping_sub(1);
-if __v63 == 0 {
-break;
-}
-let __v57: *const u8 = src1;
-src1 = __v57.wrapping_offset(1 as isize);
-let __v59: *const u8 = src2;
-src2 = __v59.wrapping_offset(1 as isize);
-let __v61: *mut u8 = dst;
-dst = __v61.wrapping_offset(1 as isize);
-unsafe {
-*__v61 = ((*__v57 as i32) ^ (*__v59 as i32)) as u8;
-}
-}
+extern "C" fn __crypto_xor(
+    mut dst: *mut u8,
+    mut src1: *const u8,
+    mut src2: *const u8,
+    mut len: u32,
+) {
+    let mut relalign: i32 = 0;
+    if IS_ENABLED__2!() == 0 {
+        let size: i32 = core::mem::size_of::<u64>() as i32;
+        let d: i32 = (((dst as u64) ^ (src1 as u64) | (dst as u64) ^ (src2 as u64))
+            & (size.wrapping_sub(1) as u64)) as i32;
+        relalign = if d != 0 { 1i32 << __ffs!(d) } else { size };
+        // If we care about alignment, process as many bytes as
+        // needed to advance dst and src to values whose alignments
+        // equal their relative alignment. This will allow us to
+        // process the remainder of the input using optimal strides.
+        while (dst as u64) & (relalign.wrapping_sub(1) as u64) != 0 && len > 0 {
+            let __v0: *const u8 = src1;
+            src1 = __v0.wrapping_offset(1 as isize);
+            let __v1: *const u8 = src2;
+            src2 = __v1.wrapping_offset(1 as isize);
+            let __v2: *mut u8 = dst;
+            dst = __v2.wrapping_offset(1 as isize);
+            unsafe {
+                *__v2 = ((*__v0 as i32) ^ (*__v1 as i32)) as u8;
+            }
+            len = len.wrapping_sub(1);
+        }
+    }
+    while IS_ENABLED__2!() != 0 && len >= 8 && relalign & 7 == 0 {
+        if IS_ENABLED__2!() != 0 {
+            let mut __v4: u64;
+            let __get_unaligned_ctrl_type: Option<&u64> = None;
+            let mut __get_unaligned_val: u64 = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    ((src1 as *mut u64) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u64>() as u64) as usize,
+                )
+            };
+            __v4 = __get_unaligned_val;
+            let l: u64 = __v4 ^ get_unaligned!(src2 as *mut u64);
+            put_unaligned!(l, dst as *mut u64);
+        } else {
+            unsafe {
+                *(dst as *mut u64) = *(src1 as *mut u64) ^ *(src2 as *mut u64);
+            }
+        }
+        dst = dst.wrapping_offset(8 as isize);
+        src1 = src1.wrapping_offset(8 as isize);
+        src2 = src2.wrapping_offset(8 as isize);
+        len = len.wrapping_sub(8);
+    }
+    while len >= 4 && relalign & 3 == 0 {
+        if IS_ENABLED__2!() != 0 {
+            let mut __v7: u32;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: u32 = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    ((src1 as *mut u32) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u32>() as u64) as usize,
+                )
+            };
+            __v7 = __get_unaligned_val;
+            let l: u32 = __v7 ^ get_unaligned__2!(src2 as *mut u32);
+            put_unaligned__2!(l, dst as *mut u32);
+        } else {
+            unsafe {
+                *(dst as *mut u32) = *(src1 as *mut u32) ^ *(src2 as *mut u32);
+            }
+        }
+        dst = dst.wrapping_offset(4 as isize);
+        src1 = src1.wrapping_offset(4 as isize);
+        src2 = src2.wrapping_offset(4 as isize);
+        len = len.wrapping_sub(4);
+    }
+    while len >= 2 && relalign & 1 == 0 {
+        if IS_ENABLED__2!() != 0 {
+            let mut __v10: u16;
+            let __get_unaligned_ctrl_type: Option<&u16> = None;
+            let mut __get_unaligned_val: u16 = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    ((src1 as *mut u16) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u16>() as u64) as usize,
+                )
+            };
+            __v10 = __get_unaligned_val;
+            let l: u16 = ((__v10 as i32) ^ (get_unaligned__3!(src2 as *mut u16) as i32))
+                as u16;
+            put_unaligned__3!(l, dst as *mut u16);
+        } else {
+            unsafe {
+                *(dst as *mut u16) = ((*(src1 as *mut u16) as i32)
+                    ^ (*(src2 as *mut u16) as i32)) as u16;
+            }
+        }
+        dst = dst.wrapping_offset(2 as isize);
+        src1 = src1.wrapping_offset(2 as isize);
+        src2 = src2.wrapping_offset(2 as isize);
+        len = len.wrapping_sub(2);
+    }
+    loop {
+        let __v16: u32 = len;
+        len = __v16.wrapping_sub(1);
+        if __v16 == 0 {
+            break;
+        }
+        let __v13: *const u8 = src1;
+        src1 = __v13.wrapping_offset(1 as isize);
+        let __v14: *const u8 = src2;
+        src2 = __v14.wrapping_offset(1 as isize);
+        let __v15: *mut u8 = dst;
+        dst = __v15.wrapping_offset(1 as isize);
+        unsafe {
+            *__v15 = ((*__v13 as i32) ^ (*__v14 as i32)) as u8;
+        }
+    }
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
@@ -2681,18 +2747,26 @@ word
 // crypto_xor() or crypto_xor_cpy() instead.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___crypto_xor_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u8, *const u8, u32)>, *mut ()>(Some(__crypto_xor)) };
+static mut __UNIQUE_ID_addressable___crypto_xor_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u8, *const u8, u32)>, *mut ()>(
+        Some(__crypto_xor),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_442: [u8; 60] = [108, 105, 98, 99, 114, 121, 112, 116, 111, 117, 116, 105, 108, 115, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 67, 114, 121, 112, 116, 111, 32, 108, 105, 98, 114, 97, 114, 121, 32, 117, 116, 105, 108, 105, 116, 121, 32, 102, 117, 110, 99, 116, 105, 111, 110, 115, 0];
+static __UNIQUE_ID_modinfo_442: [u8; 60] = *b"libcryptoutils.description=Crypto library utility functions\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___crypto_xor: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym __crypto_xor, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol___crypto_xor: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym __crypto_xor,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 46] = [108, 105, 98, 99, 114, 121, 112, 116, 111, 117, 116, 105, 108, 115, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 99, 114, 121, 112, 116, 111, 47, 108, 105, 98, 99, 114, 121, 112, 116, 111, 117, 116, 105, 108, 115, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 46] = *b"libcryptoutils.file=lib/crypto/libcryptoutils\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_444: [u8; 27] = [108, 105, 98, 99, 114, 121, 112, 116, 111, 117, 116, 105, 108, 115, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_444: [u8; 27] = *b"libcryptoutils.license=GPL\0";

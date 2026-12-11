@@ -1230,14 +1230,12 @@
 //
 // @var: variable to assert on
 // @mask: only check for modifications to bits set in @mask
-// No such file or directory
 // No such device or address
 // Argument list too long
 // Try again
 // Out of memory
 // Bad address
 // Device or resource busy
-// No such device
 // Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
@@ -1398,28 +1396,6 @@
 // suspicious, but generally harmless related to the firmware.
 //
 // Use it for information or very low priority BIOS bugs.
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -2492,16 +2468,116 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! ACPI_ACCESS_BIT_WIDTH {
-($size:expr) => {
-1i32 << $size.wrapping_add(2)
-};
+macro_rules! ACPI_ACCESS_BIT_DEFAULT {
+    () => {
+        8i32.wrapping_sub(2i32)
+    };
 }
 
+macro_rules! ACPI_ACCESS_BIT_MAX {
+    () => {
+        31i32.wrapping_sub(2i32)
+    };
+}
+
+macro_rules! ACPI_ACCESS_BIT_WIDTH {
+    ($size:expr) => {
+        1i32 << $size.wrapping_add(2)
+    };
+}
+
+const ACPI_ADR_SPACE_SYSTEM_MEMORY: u8 = 0i32 as u8;
+
+const ACPI_DBG2_16550_COMPATIBLE: i32 = 0x0000i32;
+
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
+}
+
+const ACPI_OEM_ID_SIZE: i32 = 6i32;
+
+const ACPI_OEM_TABLE_ID_SIZE: i32 = 8i32;
+
+const ENODEV: i32 = 19i32;
+
+const ENOENT: i32 = 2i32;
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 unsafe extern "C" {
@@ -2510,7 +2586,11 @@ unsafe extern "C" {
     fn memcmp(arg0: *const (), arg1: *const (), arg2: u64) -> i32;
     fn strlen(arg0: *const u8) -> u64;
     fn snprintf(arg0: *mut u8, arg1: u64, arg2: *const u8, ...) -> i32;
-    fn acpi_get_table(arg0: *mut u8, arg1: u32, arg2: *mut *mut acpi_table_header) -> u32;
+    fn acpi_get_table(
+        arg0: *mut u8,
+        arg1: u32,
+        arg2: *mut *mut acpi_table_header,
+    ) -> u32;
     fn acpi_put_table(arg0: *mut acpi_table_header);
     fn add_preferred_console(arg0: *const u8, arg1: i16, arg2: *mut u8) -> i32;
     fn setup_earlycon(arg0: *mut u8) -> i32;
@@ -2530,7 +2610,6 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_generic_address {
@@ -2540,7 +2619,6 @@ struct acpi_generic_address {
     access_width: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2572,12 +2650,10 @@ struct acpi_table_spcr {
     name_space_string: [u8; 0],
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // DWORD 5
 #[unsafe(no_mangle)]
@@ -2590,45 +2666,92 @@ static mut qdf2400_e44_present: bool = unsafe { core::mem::zeroed() };
 /// acpi_parse_spcr().
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_qdf2400_e44_present_473: *mut () = (unsafe { core::ptr::addr_of_mut!(qdf2400_e44_present) }) as *mut ();
+static mut __UNIQUE_ID_addressable_qdf2400_e44_present_473: *mut () = core::ptr::addr_of_mut!(qdf2400_e44_present)
+    as *mut ();
 
 /// Some Qualcomm Datacenter Technologies SoCs have a defective UART BUSY bit.
 /// Detect them by examining the OEM fields in the SPCR header, similar to PCI
 /// quirk detection in pci_mcfg.c.
 fn qdf2400_erratum_44_present(h: *mut acpi_table_header) -> bool {
-if (unsafe { memcmp((core::ptr::addr_of_mut!((*h).oem_id) as *mut u8) as *const (), b"QCOM  \0".as_ptr() as *const (), 6u64) }) != 0 {
-return false;
-}
-if (unsafe { memcmp((core::ptr::addr_of_mut!((*h).oem_table_id) as *mut u8) as *const (), b"QDF2432 \0".as_ptr() as *const (), 8u64) }) == 0 {
-return true;
-}
-if (unsafe { memcmp((core::ptr::addr_of_mut!((*h).oem_table_id) as *mut u8) as *const (), b"QDF2400 \0".as_ptr() as *const (), 8u64) }) == 0 && (unsafe { (*h).oem_revision }) == 1 {
-return true;
-}
-false
+    if (unsafe {
+        memcmp(
+            core::ptr::addr_of_mut!((*h).oem_id) as *const (),
+            b"QCOM  \0".as_ptr() as *const (),
+            ACPI_OEM_ID_SIZE as u64,
+        )
+    }) != 0 {
+        return false;
+    }
+    if (unsafe {
+        memcmp(
+            core::ptr::addr_of_mut!((*h).oem_table_id) as *const (),
+            b"QDF2432 \0".as_ptr() as *const (),
+            ACPI_OEM_TABLE_ID_SIZE as u64,
+        )
+    }) == 0 {
+        return true;
+    }
+    if (unsafe {
+        memcmp(
+            core::ptr::addr_of_mut!((*h).oem_table_id) as *const (),
+            b"QDF2400 \0".as_ptr() as *const (),
+            ACPI_OEM_TABLE_ID_SIZE as u64,
+        )
+    }) == 0 && (unsafe { (*h).oem_revision }) == 1 {
+        return true;
+    }
+    false
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_qdf2400_e44_present: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym qdf2400_e44_present, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_qdf2400_e44_present: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym qdf2400_e44_present,
+    options(att_syntax),
+);
 
 /// APM X-Gene v1 and v2 UART hardware is an 16550 like device but has its
 /// register aligned to 32-bit. In addition, the BIOS also encoded the
 /// access width to be 8 bits. This function detects this errata condition.
 fn xgene_8250_erratum_present(tb: *mut acpi_table_spcr) -> bool {
-let mut xgene_8250: bool = false;
-if ((unsafe { (*tb).interface_type }) as i32) != 0 {
-return false;
-}
-let __v0: bool = (unsafe { memcmp((core::ptr::addr_of_mut!((*tb).header.oem_id) as *mut u8) as *const (), b"APMC0D\0".as_ptr() as *const (), 6u64) }) != 0 && (unsafe { memcmp((core::ptr::addr_of_mut!((*tb).header.oem_id) as *mut u8) as *const (), b"HPE   \0".as_ptr() as *const (), 6u64) }) != 0;
-if __v0 {
-return false;
-}
-if (unsafe { memcmp((core::ptr::addr_of_mut!((*tb).header.oem_table_id) as *mut u8) as *const (), b"XGENESPC\0".as_ptr() as *const (), 8u64) }) == 0 && (unsafe { (*tb).header.oem_revision }) == 0 {
-xgene_8250 = true;
-}
-if (unsafe { memcmp((core::ptr::addr_of_mut!((*tb).header.oem_table_id) as *mut u8) as *const (), b"ProLiant\0".as_ptr() as *const (), 8u64) }) == 0 && (unsafe { (*tb).header.oem_revision }) == 1 {
-xgene_8250 = true;
-}
-xgene_8250
+    let mut xgene_8250: bool = false;
+    if (unsafe { (*tb).interface_type as i32 }) != ACPI_DBG2_16550_COMPATIBLE {
+        return false;
+    }
+    if (unsafe {
+        memcmp(
+            core::ptr::addr_of_mut!((*tb).header.oem_id) as *const (),
+            b"APMC0D\0".as_ptr() as *const (),
+            ACPI_OEM_ID_SIZE as u64,
+        )
+    }) != 0
+        && (unsafe {
+            memcmp(
+                core::ptr::addr_of_mut!((*tb).header.oem_id) as *const (),
+                b"HPE   \0".as_ptr() as *const (),
+                ACPI_OEM_ID_SIZE as u64,
+            )
+        }) != 0 {
+        return false;
+    }
+    if (unsafe {
+        memcmp(
+            core::ptr::addr_of_mut!((*tb).header.oem_table_id) as *const (),
+            b"XGENESPC\0".as_ptr() as *const (),
+            ACPI_OEM_TABLE_ID_SIZE as u64,
+        )
+    }) == 0 && (unsafe { (*tb).header.oem_revision }) == 0 {
+        xgene_8250 = true;
+    }
+    if (unsafe {
+        memcmp(
+            core::ptr::addr_of_mut!((*tb).header.oem_table_id) as *const (),
+            b"ProLiant\0".as_ptr() as *const (),
+            ACPI_OEM_TABLE_ID_SIZE as u64,
+        )
+    }) == 0 && (unsafe { (*tb).header.oem_revision }) == 1 {
+        xgene_8250 = true;
+    }
+    xgene_8250
 }
 
 /// acpi_parse_spcr() - parse ACPI SPCR table and add preferred console
@@ -2645,199 +2768,200 @@ xgene_8250
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_parse_spcr(enable_earlycon: bool, enable_console: bool) -> i32 {
-let mut bit_width: u32 = unsafe { core::mem::zeroed() };
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut baud_rate: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut i32 = core::ptr::addr_of_mut!(baud_rate) as *mut i32;
-let mut iotype: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut u8 = core::ptr::addr_of_mut!(iotype) as *mut *mut u8;
-let mut uart: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut u8 = core::ptr::addr_of_mut!(uart) as *mut *mut u8;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut table: core::mem::MaybeUninit<*mut acpi_table_spcr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut acpi_table_spcr = core::ptr::addr_of_mut!(table) as *mut *mut acpi_table_spcr;
-unsafe {
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if acpi_disabled != 0 {
-return 19i32.wrapping_neg();
-} else {
-*__slate_slot_9 = acpi_get_table(c"SPCR".as_ptr() as *mut u8, 0u32, core::ptr::addr_of_mut!(*__slate_slot_10) as *mut *mut acpi_table_header);
-if ACPI_FAILURE!(*__slate_slot_9) != 0 {
-return 2i32.wrapping_neg();
-} else {
-if ((*(*__slate_slot_10)).header.revision as i32) < 2 {
-while false {
-}
-_printk(c"\x016ACPI: SPCR: SPCR table version %d\n".as_ptr() as *const u8, (*(*__slate_slot_10)).header.revision as i32);
-}
-'__join_29: {
-if ((*(*__slate_slot_10)).serial_port.space_id as i32) == 0 {
-bit_width = (*(*__slate_slot_10)).serial_port.access_width as u32;
-if bit_width > 29u32 {
-while false {
-}
-_printk(c"\x013ACPI: SPCR: [Firmware Bug]: Unacceptable wide SPCR Access Width. Defaulting to byte size\n".as_ptr() as *const u8);
-bit_width = 6u32;
-}
-let __t2: i32 = ACPI_ACCESS_BIT_WIDTH!(bit_width);
-if __t2 != 8 {
-if __t2 == 16 {
-*__slate_slot_7 = c"mmio16".as_ptr() as *mut u8;
-break '__join_29;
-} else {
-if __t2 == 32 {
-*__slate_slot_7 = c"mmio32".as_ptr() as *mut u8;
-break '__join_29;
-} else {
-while false {
-}
-_printk(c"\x013ACPI: SPCR: [Firmware Bug]: Unexpected SPCR Access Width. Defaulting to byte size\n".as_ptr() as *const u8);
-}
-}
-}
-*__slate_slot_7 = c"mmio".as_ptr() as *mut u8;
-} else {
-*__slate_slot_7 = c"io".as_ptr() as *mut u8;
-}
-}
-'__join_0: {
-'__join_23: {
-'__join_27: {
-let __t1: i32 = (*(*__slate_slot_10)).interface_type as i32;
-if __t1 == 13 {
-*__slate_slot_7 = c"mmio32".as_ptr() as *mut u8;
-break '__join_27;
-} else {
-if __t1 == 3 {
-break '__join_27;
-} else {
-if __t1 == 14 {
-break '__join_27;
-} else {
-if __t1 == 16 {
-break '__join_27;
-} else {
-if __t1 != 0 {
-if __t1 != 1 {
-if __t1 != 18 {
-if __t1 != 5 {
-if __t1 == 21 {
-*__slate_slot_8 = c"sbi".as_ptr() as *mut u8;
-break '__join_23;
-} else {
-*__slate_slot_5 = 2i32.wrapping_neg();
-break '__join_0;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-*__slate_slot_8 = c"uart".as_ptr() as *mut u8;
-break '__join_23;
-}
-*__slate_slot_8 = c"pl011".as_ptr() as *mut u8;
-}
-// SPCR 1.09 defines Precise Baud Rate Filed contains a specific
-// non-zero baud rate which overrides the value of the Configured
-// Baud Rate field. If this field is zero or not present, Configured
-// Baud Rate is used.
-if ((*(*__slate_slot_10)).header.revision as i32) >= 4 && (*(*__slate_slot_10)).precise_baudrate != 0 {
-*__slate_slot_6 = (*(*__slate_slot_10)).precise_baudrate as i32;
-} else {
-let __t0: i32 = (*(*__slate_slot_10)).baud_rate as i32;
-if __t0 == 0 {
-*__slate_slot_6 = 0;
-// SPCR 1.04 defines 0 as a preconfigured state of UART.
-// Assume firmware or bootloader configures console correctly.
-} else {
-if __t0 == 3 {
-*__slate_slot_6 = 9600;
-} else {
-if __t0 == 4 {
-*__slate_slot_6 = 19200;
-} else {
-if __t0 == 6 {
-*__slate_slot_6 = 57600;
-} else {
-if __t0 == 7 {
-*__slate_slot_6 = 115200;
-} else {
-*__slate_slot_5 = 2i32.wrapping_neg();
-break '__join_0;
-}
-}
-}
-}
-}
-}
-// If the E44 erratum is required, then we need to tell the pl011
-// driver to implement the work-around.
-//
-// The global variable is used by the probe function when it
-// creates the UARTs, whether or not they're used as a console.
-//
-// If the user specifies "traditional" earlycon, the qdf2400_e44
-// console name matches the EARLYCON_DECLARE() statement, and
-// SPCR is not used.  Parameter "earlycon" is false.
-//
-// If the user specifies "SPCR" earlycon, then we need to update
-// the console name so that it also says "qdf2400_e44".  Parameter
-// "earlycon" is true.
-//
-// For consistency, if we change the console name, then we do it
-// for everyone, not just earlycon.
-if qdf2400_erratum_44_present(core::ptr::addr_of_mut!((*(*__slate_slot_10)).header)) {
-qdf2400_e44_present = true;
-if enable_earlycon {
-*__slate_slot_8 = c"qdf2400_e44".as_ptr() as *mut u8;
-}
-}
-if xgene_8250_erratum_present(*__slate_slot_10) {
-*__slate_slot_7 = c"mmio32".as_ptr() as *mut u8;
-// For xgene v1 and v2 we don't know the clock rate of the
-// UART so don't attempt to change to the baud rate state
-// in the table because driver cannot calculate the dividers
-*__slate_slot_6 = 0;
-}
-if *__slate_slot_6 == 0 {
-snprintf(core::ptr::addr_of_mut!(opts.0) as *mut u8, core::mem::size_of::<[u8; 64]>() as u64, c"%s,%s,0x%llx".as_ptr() as *const u8, *__slate_slot_8, *__slate_slot_7, (*(*__slate_slot_10)).serial_port.address);
-} else {
-snprintf(core::ptr::addr_of_mut!(opts.0) as *mut u8, core::mem::size_of::<[u8; 64]>() as u64, c"%s,%s,0x%llx,%d".as_ptr() as *const u8, *__slate_slot_8, *__slate_slot_7, (*(*__slate_slot_10)).serial_port.address, *__slate_slot_6);
-}
-while false {
-}
-_printk(c"\x016ACPI: SPCR: console: %s\n".as_ptr() as *const u8, core::ptr::addr_of_mut!(opts.0) as *mut u8);
-if enable_earlycon {
-setup_earlycon(core::ptr::addr_of_mut!(opts.0) as *mut u8);
-}
-if enable_console {
-*__slate_slot_5 = add_preferred_console(*__slate_slot_8 as *const u8, 0i16, (core::ptr::addr_of_mut!(opts.0) as *mut u8).wrapping_offset(strlen(*__slate_slot_8 as *const u8) as isize).wrapping_offset(1 as isize));
-} else {
-*__slate_slot_5 = 0;
-}
-}
-acpi_put_table(*__slate_slot_10 as *mut acpi_table_header);
-return *__slate_slot_5;
-}
-}
-}
+    let mut table: *mut acpi_table_spcr = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    let mut uart: *mut u8 = core::ptr::null_mut();
+    let mut iotype: *mut u8 = core::ptr::null_mut();
+    let mut baud_rate: i32 = 0;
+    let mut err: i32 = 0;
+    if (unsafe { acpi_disabled }) != 0 {
+        return ENODEV.wrapping_neg();
+    }
+    status = unsafe {
+        acpi_get_table(
+            c"SPCR".as_ptr() as *mut u8,
+            0u32,
+            core::ptr::addr_of_mut!(table) as *mut *mut acpi_table_header,
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return ENOENT.wrapping_neg();
+    }
+    if (unsafe { (*table).header.revision as i32 }) < 2 {
+        unsafe {
+            printk__2!(
+                c"\x016ACPI: SPCR: SPCR table version %d\n".as_ptr() as *mut u8,
+                (*table).header.revision as i32
+            );
+        }
+    }
+    if (unsafe { (*table).serial_port.space_id as i32 })
+        == (ACPI_ADR_SPACE_SYSTEM_MEMORY as i32) {
+        let mut bit_width: u32 = unsafe { (*table).serial_port.access_width as u32 };
+        if bit_width > (ACPI_ACCESS_BIT_MAX!() as u32) {
+            printk!(
+                c"\x013ACPI: SPCR: [Firmware Bug]: Unacceptable wide SPCR Access Width. Defaulting to byte size\n"
+                    .as_ptr() as *mut u8
+            );
+            bit_width = ACPI_ACCESS_BIT_DEFAULT!() as u32;
+        }
+        match ACPI_ACCESS_BIT_WIDTH!(bit_width) {
+            8 => {
+                iotype = c"mmio".as_ptr() as *mut u8;
+            }
+            16 => {
+                iotype = c"mmio16".as_ptr() as *mut u8;
+            }
+            32 => {
+                iotype = c"mmio32".as_ptr() as *mut u8;
+            }
+            _ => {
+                printk!(
+                    c"\x013ACPI: SPCR: [Firmware Bug]: Unexpected SPCR Access Width. Defaulting to byte size\n"
+                        .as_ptr() as *mut u8
+                );
+                iotype = c"mmio".as_ptr() as *mut u8;
+            }
+        }
+    } else {
+        iotype = c"io".as_ptr() as *mut u8;
+    }
+    '__slate_break_4: {
+        match unsafe { (*table).interface_type as i32 } {
+            0x000d => {
+                iotype = c"mmio32".as_ptr() as *mut u8;
+                uart = c"pl011".as_ptr() as *mut u8;
+            }
+            0x0003 | 0x000e | 0x0010 => {
+                uart = c"pl011".as_ptr() as *mut u8;
+            }
+            0x0000 | 0x0001 | 0x0005 | 0x0012 => {
+                uart = c"uart".as_ptr() as *mut u8;
+            }
+            0x0015 => {
+                uart = c"sbi".as_ptr() as *mut u8;
+            }
+            _ => {
+                err = ENOENT.wrapping_neg();
+                break '__slate_break_4;
+            }
+        }
+        // SPCR 1.09 defines Precise Baud Rate Filed contains a specific
+        // non-zero baud rate which overrides the value of the Configured
+        // Baud Rate field. If this field is zero or not present, Configured
+        // Baud Rate is used.
+        if (unsafe { (*table).header.revision as i32 }) >= 4
+            && (unsafe { (*table).precise_baudrate }) != 0 {
+            baud_rate = unsafe { (*table).precise_baudrate as i32 };
+        } else {
+            match unsafe { (*table).baud_rate as i32 } {
+                0 => {
+                    baud_rate = 0;
+                    // SPCR 1.04 defines 0 as a preconfigured state of UART.
+                    // Assume firmware or bootloader configures console correctly.
+                }
+                3 => {
+                    baud_rate = 9600;
+                }
+                4 => {
+                    baud_rate = 19200;
+                }
+                6 => {
+                    baud_rate = 57600;
+                }
+                7 => {
+                    baud_rate = 115200;
+                }
+                _ => {
+                    err = ENOENT.wrapping_neg();
+                    break '__slate_break_4;
+                }
+            }
+        }
+        // If the E44 erratum is required, then we need to tell the pl011
+        // driver to implement the work-around.
+        //
+        // The global variable is used by the probe function when it
+        // creates the UARTs, whether or not they're used as a console.
+        //
+        // If the user specifies "traditional" earlycon, the qdf2400_e44
+        // console name matches the EARLYCON_DECLARE() statement, and
+        // SPCR is not used.  Parameter "earlycon" is false.
+        //
+        // If the user specifies "SPCR" earlycon, then we need to update
+        // the console name so that it also says "qdf2400_e44".  Parameter
+        // "earlycon" is true.
+        //
+        // For consistency, if we change the console name, then we do it
+        // for everyone, not just earlycon.
+        if qdf2400_erratum_44_present(
+            unsafe { core::ptr::addr_of_mut!((*table).header) },
+        ) {
+            unsafe {
+                qdf2400_e44_present = true;
+            }
+            if enable_earlycon {
+                uart = c"qdf2400_e44".as_ptr() as *mut u8;
+            }
+        }
+        if xgene_8250_erratum_present(table) {
+            iotype = c"mmio32".as_ptr() as *mut u8;
+            // For xgene v1 and v2 we don't know the clock rate of the
+            // UART so don't attempt to change to the baud rate state
+            // in the table because driver cannot calculate the dividers
+            baud_rate = 0;
+        }
+        if baud_rate == 0 {
+            unsafe {
+                snprintf(
+                    core::ptr::addr_of_mut!(opts.0) as *mut u8,
+                    core::mem::size_of::<[u8; 64]>() as u64,
+                    c"%s,%s,0x%llx".as_ptr() as *const u8,
+                    uart,
+                    iotype,
+                    (*table).serial_port.address,
+                )
+            };
+        } else {
+            unsafe {
+                snprintf(
+                    core::ptr::addr_of_mut!(opts.0) as *mut u8,
+                    core::mem::size_of::<[u8; 64]>() as u64,
+                    c"%s,%s,0x%llx,%d".as_ptr() as *const u8,
+                    uart,
+                    iotype,
+                    (*table).serial_port.address,
+                    baud_rate,
+                )
+            };
+        }
+        unsafe {
+            printk__2!(
+                c"\x016ACPI: SPCR: console: %s\n".as_ptr() as *mut u8,
+                core::ptr::addr_of_mut!(opts.0) as *mut u8
+            );
+        }
+        if enable_earlycon {
+            unsafe { setup_earlycon(core::ptr::addr_of_mut!(opts.0) as *mut u8) };
+        }
+        if enable_console {
+            err = unsafe {
+                add_preferred_console(
+                    uart as *const u8,
+                    0i16,
+                    (core::ptr::addr_of_mut!(opts.0) as *mut u8)
+                        .wrapping_offset(strlen(uart as *const u8) as isize)
+                        .wrapping_offset(1 as isize),
+                )
+            };
+        } else {
+            err = 0;
+        }
+    }
+    unsafe { acpi_put_table(table as *mut acpi_table_header) };
+    err
 }
 
-static mut opts: __SlateAlign16<[u8; 64]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut opts: __SlateAlign16<[u8; 64]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);

@@ -184,10 +184,6 @@
 //! warning conditions
 //! strlen("ratelimit") + 1
 //! Bit size and mask of CPU number stored in the per CPU data (and TSC_AUX)
-//! PAGE_SHIFT determines the page size.
-//!
-//! Note: This definition is required because PAGE_SHIFT is used
-//! in several places throughout the codebase.
 //! Defines x86 CPU feature bits
 //! Ensure that leaf 0x2 cache and TLB type values do not intersect,
 //! since they share the same type field at struct cpuid_0x2_table.
@@ -198,16 +194,6 @@
 //! Prevent speculative execution past this barrier.
 //! const_*() definitions provide good compile-time optimizations when
 //! the passed arguments can be resolved at compile time.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
@@ -220,7 +206,6 @@
 //!
 //! selects the appropriately-sized optimised version depending on sizeof(n)
 //! writeable
-//! Operation not permitted
 //! No data available
 //! restart by calling sys_restart_syscall
 //! Kernel pointers have redundant information, so we can use a
@@ -256,7 +241,6 @@
 //! as expected). The "_unlock" attribute receives a pointer to the auxiliary
 //! variable (a double pointer to the class type), and must be cast and
 //! dereferenced appropriately.
-//! x86-64 specific MSRs
 //! Use alternative patching for paravirt calls:
 //! - For replacing an indirect call with a direct one, use the "normal"
 //!   ALTERNATIVE() macro with the indirect call as the initial code sequence,
@@ -365,6 +349,13 @@
 //! Based on this we disable the IP header alignment in network drivers.
 //! Parameters used to convert the timespec values:
 //! The IDs of the various system clocks (for POSIX.1b interval timers):
+//! This is the default CPU features testing macro to use in code.
+//!
+//! It is for detection of features which need kernel infrastructure to be
+//! used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
+//! if you want true runtime testing of CPU features, like in hypervisor code
+//! where you are supporting a possible guest feature where host support for it
+//! is not relevant.
 //! signal pending
 //! We use the MSB for PREEMPT_NEED_RESCHED mostly because it is available.
 //! Macros to retrieve the current execution context:
@@ -686,9 +677,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1346,28 +1334,6 @@
 //
 // To avoid this, have _end() be a NOP instruction, this ensures it will be
 // part of the condition block and does not escape.
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1445,12 +1411,10 @@
 // "rep_good" REP microcode works well
 // Clear CPU buffers using VERW
 // "popcnt" POPCNT instruction
-// "avx" Advanced Vector Extensions
 // "hypervisor" Running on a hypervisor
 // "3dnowprefetch" 3DNow prefetch instructions
 // "pti" Kernel Page Table Isolation enabled
 // Set/clear IBRS on kernel entry/exit
-// Fill RSB on VM-Exit
 // MSR SPEC_CTRL is implemented
 // "ssbd" Speculative Store Bypass Disable
 // Fill RSB on context switches
@@ -1477,8 +1441,6 @@
 // RET prediction control
 // Generic Retpoline mitigation for Spectre variant 2
 // Use LFENCE for Spectre variant 2
-// Use REturn THUNK
-// AMD BTB untrain return
 // Use IBPB during runtime firmware calls
 // Fill RSB on VM exit when EIBRS is enabled
 // Call depth tracking for RSB stuffing
@@ -1509,8 +1471,6 @@
 // Selective Branch Prediction Barrier
 // MSR_PRED_CMD[IBPB] flushes all branch type predictions
 // CPU is not affected by SRSO across user/kernel boundaries
-// BP_CFG[BpSpecReduce] can be used to mitigate SRSO for VMs.
-// (SRSO_MSR_FIX in the official doc).
 // Clear branch history at syscall entry using SW loop
 // BHI_DIS_S HW control available
 // BHI_DIS_S HW control enabled
@@ -1521,33 +1481,12 @@
 // Clear CPU buffers before VM-Enter if the vCPU
 // can access host MMIO (ignored for all intents
 // and purposes if CLEAR_CPU_BUF_VM is set).
-// "cpu_meltdown" CPU is affected by meltdown attack and needs kernel page table isolation
-// "spectre_v1" CPU is affected by Spectre variant 1 attack with conditional branches
-// "spectre_v2" CPU is affected by Spectre variant 2 attack with indirect branches
-// "spec_store_bypass" CPU is affected by speculative store bypass attack
-// "l1tf" CPU is affected by L1 Terminal Fault
-// "mds" CPU is affected by Microarchitectural data sampling
 // "msbds_only" CPU is only affected by the  MSDBS variant of BUG_MDS
 // "swapgs" CPU is affected by speculation through SWAPGS
-// "taa" CPU is affected by TSX Async Abort(TAA)
-// "itlb_multihit" CPU may incur MCE during certain page attribute changes
-// "srbds" CPU may leak RNG bits if not mitigated
-// "mmio_stale_data" CPU is affected by Processor MMIO Stale Data vulnerabilities
-// unused, was #define X86_BUG_MMIO_UNKNOWN		X86_BUG(26) "mmio_unknown" CPU is too old and its MMIO Stale Data status is unknown
-// "retbleed" CPU is affected by RETBleed
 // "eibrs_pbrsb" EIBRS is vulnerable to Post Barrier RSB Predictions
-// "gds" CPU is affected by Gather Data Sampling
-// BUG word 2
-// "srso" AMD SRSO bug
 // "div0" AMD DIV0 speculation bug
-// "rfds" CPU is vulnerable to Register File Data Sampling
 // "bhi" CPU is affected by Branch History Injection
-// "spectre_v2_user" CPU is affected by Spectre variant 2 attack between user processes
-// "old_microcode" CPU has old microcode, it is surely vulnerable to something
-// "its" CPU is affected by Indirect Target Selection
 // "its_native_only" CPU is affected by ITS, VMX is not affected
-// "tsa" CPU is affected by Transient Scheduler Attacks
-// "vmscape" CPU is affected by VMSCAPE attacks from guests
 // Atomic operations are already serializing on x86
 // The following macros are non-atomic versions of their non-underscored
 // counterparts.
@@ -1581,18 +1520,14 @@
 // bf(4) = 3
 // ... and so on.
 // No such file or directory
-// No such device or address
 // Argument list too long
 // Try again
 // Out of memory
 // Permission denied
 // Bad address
 // Device or resource busy
-// No such device
-// Invalid argument
 // Text file busy
 // No space left on device
-// Math result not representable
 // Value too large for defined data type
 // Message too long
 // Operation not supported on transport endpoint
@@ -1604,40 +1539,9 @@
 // @x: The pointer to check.
 //
 // Like IS_ERR(), but does not generate a compiler warning if result is unused.
-// extended feature register
 // 64bit FS base
-// Enable Automatic IBRS
-// Speculation Control
-// Indirect Branch Restricted Speculation
 // Single Thread Indirect Branch Predictor (STIBP) bit
-// STIBP mask
-// Speculative Store Bypass Disable bit
-// Speculative Store Bypass Disable
-// A mask for bits which the kernel toggles when controlling mitigations
 // Indirect Branch Prediction Barrier
-// Selective Branch Prediction Barrier
-// Not susceptible to
-// Microarchitectural Data
-// Sampling (MDS) vulnerabilities.
-// MSR for TSX control is available.
-// Not susceptible to FBSDP variant of
-// Processor MMIO stale data
-// vulnerabilities.
-// VERW clears CPU fill buffer
-// even on MDS_NO CPUs.
-// Indicates RET may use predictors
-// other than the RSB. With eIBRS
-// enabled predictions in kernel mode
-// are restricted to targets in
-// kernel.
-// CPU is vulnerable to Gather
-// Data Sampling (GDS) and
-// has controls for mitigation.
-// VERW clears CPU Register
-// File.
-// SRBDS support
-// Disable GDS mitigation
-// GDS mitigation locked
 // Note: no "lock" prefix even on SMP: xchg always implies lock anyway.
 // Since this is generally used to protect other memory information, we
 // use "asm volatile" and "memory" clobbers to prevent gcc from moving
@@ -2238,7 +2142,6 @@
 // Atomic Write
 // buffered IO that drops the cache after reading or writing data
 // mask of flags supported by the kernel
-// Return and control values for PR_SET/GET_SPECULATION_CTRL
 // a shortcut which implies the use of the kernel's pgd, instead
 // of a process's
 // 32-bit
@@ -2349,131 +2252,530 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! BIT_MASK__2 {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+/// Not susceptible to FBSDP variant of
+/// Processor MMIO stale data
+/// vulnerabilities.
+macro_rules! ARCH_CAP_FBSDP_NO {
+    () => {
+        BIT!(14i32)
+    };
+}
+
+/// VERW clears CPU fill buffer
+/// even on MDS_NO CPUs.
+macro_rules! ARCH_CAP_FB_CLEAR {
+    () => {
+        BIT!(17i32)
+    };
+}
+
+/// CPU is vulnerable to Gather
+/// Data Sampling (GDS) and
+/// has controls for mitigation.
+macro_rules! ARCH_CAP_GDS_CTRL {
+    () => {
+        BIT!(25i32)
+    };
+}
+
+/// Not susceptible to
+/// Microarchitectural Data
+/// Sampling (MDS) vulnerabilities.
+macro_rules! ARCH_CAP_MDS_NO {
+    () => {
+        BIT!(5i32)
+    };
+}
+
+/// VERW clears CPU Register
+/// File.
+macro_rules! ARCH_CAP_RFDS_CLEAR {
+    () => {
+        BIT!(28i32)
+    };
+}
+
+/// Indicates RET may use predictors
+/// other than the RSB. With eIBRS
+/// enabled predictions in kernel mode
+/// are restricted to targets in
+/// kernel.
+macro_rules! ARCH_CAP_RRSBA {
+    () => {
+        BIT!(19i32)
+    };
+}
+
+/// MSR for TSX control is available.
+macro_rules! ARCH_CAP_TSX_CTRL_MSR {
+    () => {
+        BIT!(7i32)
+    };
+}
+
+const BITS_PER_LONG: i32 = 64i32;
+
+macro_rules! BIT_MASK {
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_ULL {
-($nr:expr) => {
-ULL!() << $nr
-};
+    ($nr:expr) => {
+        ULL!() << $nr
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
-}
-
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 macro_rules! EAX_EDX_VAL {
-($low:expr, $high:expr) => {
-($low) | ($high) << 32i32
-};
+    ($low:expr, $high:expr) => {
+        ($low) | ($high) << 32i32
+    };
+}
+
+const EINVAL: i32 = 22i32;
+
+const ENODEV: i32 = 19i32;
+
+const ENXIO: i32 = 6i32;
+
+const EPERM: i32 = 1i32;
+
+const ERANGE: i32 = 34i32;
+
+/// Disable GDS mitigation
+macro_rules! GDS_MITG_DIS {
+    () => {
+        BIT!(4i32)
+    };
+}
+
+/// GDS mitigation locked
+macro_rules! GDS_MITG_LOCKED {
+    () => {
+        BIT!(5i32)
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const MSR_AMD64_LS_CFG: u32 = 0xc0011020u32;
+
+const MSR_AMD64_VIRT_SPEC_CTRL: u32 = 0xc001011fu32;
+
+const MSR_EFER: u32 = 0xc0000080u32;
+
+const MSR_IA32_MCU_OPT_CTRL: i32 = 0x00000123i32;
+
+const MSR_IA32_SPEC_CTRL: i32 = 0x00000048i32;
+
+const PAGE_SHIFT: i32 = 12i32;
+
+const PFA_SPEC_IB_DISABLE: i32 = 5i32;
+
+const PFA_SPEC_IB_FORCE_DISABLE: i32 = 6i32;
+
+const PFA_SPEC_SSB_DISABLE: i32 = 3i32;
+
+const PFA_SPEC_SSB_FORCE_DISABLE: i32 = 4i32;
+
+const PFA_SPEC_SSB_NOEXEC: i32 = 7i32;
+
+/// Selective Branch Prediction Barrier
+macro_rules! PRED_CMD_SBPB {
+    () => {
+        BIT!(7i32)
+    };
+}
+
+const PR_SPEC_DISABLE_NOEXEC: u64 = 1u64 << 4i32;
+
+const PR_SPEC_DISABLE: u64 = 1u64 << 2i32;
+
+const PR_SPEC_ENABLE: u64 = 1u64 << 1i32;
+
+const PR_SPEC_FORCE_DISABLE: u64 = 1u64 << 3i32;
+
+const PR_SPEC_NOT_AFFECTED: i32 = 0i32;
+
+const PR_SPEC_PRCTL: u64 = 1u64 << 0i32;
+
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
 macro_rules! REQUIRED_MASK_BIT_SET {
-($x:expr) => {
-(if ($x) >> 5i32 == 0 { 117481833 } else { if ($x) >> 5i32 == 1 { 536870912 } else { if ($x) >> 5i32 == 3 { 36732928 } else { 0 } } }) & 1u32 << (($x) & 31)
-};
+    ($x:expr) => {
+        (if ($x) >> 5i32 == 0 {
+            0x0700a169
+        } else if ($x) >> 5i32 == 1 {
+            0x20000000
+        } else if ($x) >> 5i32 == 3 {
+            0x02308000
+        } else {
+            0
+        }) & 1u32 << (($x) & 31)
+    };
 }
 
-macro_rules! REQUIRED_MASK_BIT_SET__2 {
-($x:expr) => {
-(if ($x) >> 5i32 == 0 { 117481833 } else { if ($x) >> 5i32 == 1 { 536870912 } else { if ($x) >> 5i32 == 3 { 36732928 } else { 0 } } }) & 1u32 << (($x) & 31)
-};
+/// SRBDS support
+macro_rules! RNGDS_MITG_DIS {
+    () => {
+        BIT!(0i32)
+    };
 }
+
+const SKB_DST_NOREF: u64 = 1u64;
+
+const SKB_DST_PTRMASK: u64 = !1u64;
+
+macro_rules! SPEC_CTRL_BHI_DIS_S {
+    () => {
+        BIT!(10i32)
+    };
+}
+
+/// Indirect Branch Restricted Speculation
+macro_rules! SPEC_CTRL_IBRS {
+    () => {
+        BIT!(0i32)
+    };
+}
+
+/// A mask for bits which the kernel toggles when controlling mitigations
+macro_rules! SPEC_CTRL_MITIGATIONS_MASK {
+    () => {
+        BIT!(0i32) | BIT!(1i32) | BIT!(2i32) | BIT!(6i32) | BIT!(10i32)
+    };
+}
+
+macro_rules! SPEC_CTRL_RRSBA_DIS_S {
+    () => {
+        BIT!(6i32)
+    };
+}
+
+const SPEC_CTRL_SSBD_SHIFT: i32 = 2i32;
+
+/// Speculative Store Bypass Disable
+macro_rules! SPEC_CTRL_SSBD {
+    () => {
+        BIT!(2i32)
+    };
+}
+
+/// STIBP mask
+macro_rules! SPEC_CTRL_STIBP {
+    () => {
+        BIT!(1i32)
+    };
+}
+
+const TIF_SPEC_FORCE_UPDATE: i32 = 23i32;
+
+const TIF_SPEC_L1D_FLUSH: i32 = 18i32;
+
+const TIF_SSBD: i32 = 16i32;
+
+const ULLONG_MAX: u64 = !0u64;
 
 macro_rules! ULL {
-() => {
-_ULL!()
-};
+    () => {
+        _ULL!()
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
+}
+
+/// "cpu_meltdown" CPU is affected by meltdown attack and needs kernel page table isolation
+macro_rules! X86_BUG_CPU_MELTDOWN {
+    () => {
+        X86_BUG!(14i32)
+    };
+}
+
+/// "gds" CPU is affected by Gather Data Sampling
+macro_rules! X86_BUG_GDS {
+    () => {
+        X86_BUG!(30i32)
+    };
+}
+
+/// "itlb_multihit" CPU may incur MCE during certain page attribute changes
+macro_rules! X86_BUG_ITLB_MULTIHIT {
+    () => {
+        X86_BUG!(23i32)
+    };
+}
+
+/// "its" CPU is affected by Indirect Target Selection
+macro_rules! X86_BUG_ITS {
+    () => {
+        X86_BUG!(1i32.wrapping_mul(32i32).wrapping_add(7))
+    };
+}
+
+/// "l1tf" CPU is affected by L1 Terminal Fault
+macro_rules! X86_BUG_L1TF {
+    () => {
+        X86_BUG!(18i32)
+    };
+}
+
+/// "mds" CPU is affected by Microarchitectural data sampling
+macro_rules! X86_BUG_MDS {
+    () => {
+        X86_BUG!(19i32)
+    };
+}
+
+/// "mmio_stale_data" CPU is affected by Processor MMIO Stale Data vulnerabilities
+macro_rules! X86_BUG_MMIO_STALE_DATA {
+    () => {
+        X86_BUG!(25i32)
+    };
+}
+
+/// "old_microcode" CPU has old microcode, it is surely vulnerable to something
+macro_rules! X86_BUG_OLD_MICROCODE {
+    () => {
+        X86_BUG!(1i32.wrapping_mul(32i32).wrapping_add(6))
+    };
+}
+
+/// unused, was #define X86_BUG_MMIO_UNKNOWN		X86_BUG(26) "mmio_unknown" CPU is too old and its MMIO Stale Data status is unknown
+/// "retbleed" CPU is affected by RETBleed
+macro_rules! X86_BUG_RETBLEED {
+    () => {
+        X86_BUG!(27i32)
+    };
+}
+
+/// "rfds" CPU is vulnerable to Register File Data Sampling
+macro_rules! X86_BUG_RFDS {
+    () => {
+        X86_BUG!(1i32.wrapping_mul(32i32).wrapping_add(2))
+    };
+}
+
+/// "spectre_v1" CPU is affected by Spectre variant 1 attack with conditional branches
+macro_rules! X86_BUG_SPECTRE_V1 {
+    () => {
+        X86_BUG!(15i32)
+    };
+}
+
+/// "spectre_v2_user" CPU is affected by Spectre variant 2 attack between user processes
+macro_rules! X86_BUG_SPECTRE_V2_USER {
+    () => {
+        X86_BUG!(1i32.wrapping_mul(32i32).wrapping_add(5))
+    };
+}
+
+/// "spectre_v2" CPU is affected by Spectre variant 2 attack with indirect branches
+macro_rules! X86_BUG_SPECTRE_V2 {
+    () => {
+        X86_BUG!(16i32)
+    };
+}
+
+/// "spec_store_bypass" CPU is affected by speculative store bypass attack
+macro_rules! X86_BUG_SPEC_STORE_BYPASS {
+    () => {
+        X86_BUG!(17i32)
+    };
+}
+
+/// "srbds" CPU may leak RNG bits if not mitigated
+macro_rules! X86_BUG_SRBDS {
+    () => {
+        X86_BUG!(24i32)
+    };
+}
+
+/// BUG word 2
+/// "srso" AMD SRSO bug
+macro_rules! X86_BUG_SRSO {
+    () => {
+        X86_BUG!(1i32.wrapping_mul(32i32).wrapping_add(0))
+    };
+}
+
+/// "taa" CPU is affected by TSX Async Abort(TAA)
+macro_rules! X86_BUG_TAA {
+    () => {
+        X86_BUG!(22i32)
+    };
+}
+
+/// "tsa" CPU is affected by Transient Scheduler Attacks
+macro_rules! X86_BUG_TSA {
+    () => {
+        X86_BUG!(1i32.wrapping_mul(32i32).wrapping_add(9))
+    };
+}
+
+/// "vmscape" CPU is affected by VMSCAPE attacks from guests
+macro_rules! X86_BUG_VMSCAPE {
+    () => {
+        X86_BUG!(1i32.wrapping_mul(32i32).wrapping_add(10))
+    };
 }
 
 /// BUG word(s)
 macro_rules! X86_BUG {
-($x:expr) => {
-704i32.wrapping_add($x)
-};
+    ($x:expr) => {
+        22i32.wrapping_mul(32i32).wrapping_add($x)
+    };
 }
 
+/// "avx" Advanced Vector Extensions
+macro_rules! X86_FEATURE_AVX {
+    () => {
+        4i32.wrapping_mul(32i32).wrapping_add(28)
+    };
+}
+
+/// Use REturn THUNK
+macro_rules! X86_FEATURE_RETHUNK {
+    () => {
+        11i32.wrapping_mul(32i32).wrapping_add(14)
+    };
+}
+
+/// Fill RSB on VM-Exit
+macro_rules! X86_FEATURE_RSB_VMEXIT {
+    () => {
+        7i32.wrapping_mul(32i32).wrapping_add(13)
+    };
+}
+
+/// BP_CFG[BpSpecReduce] can be used to mitigate SRSO for VMs.
+/// (SRSO_MSR_FIX in the official doc).
+macro_rules! X86_FEATURE_SRSO_BP_SPEC_REDUCE {
+    () => {
+        20i32.wrapping_mul(32i32).wrapping_add(31)
+    };
+}
+
+/// AMD BTB untrain return
+macro_rules! X86_FEATURE_UNRET {
+    () => {
+        11i32.wrapping_mul(32i32).wrapping_add(15)
+    };
+}
+
+const X86_VENDOR_AMD: i32 = 2i32;
+
+const X86_VENDOR_HYGON: i32 = 9i32;
+
+const X86_VENDOR_INTEL: i32 = 0i32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
+}
+
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
+const _EFER_AUTOIBRS: i32 = 21i32;
+
+macro_rules! _TIF_SSBD {
+    () => {
+        BIT!(16i32)
+    };
 }
 
 macro_rules! _ULL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2483,29 +2785,47 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2517,15 +2837,11 @@ ____or!()
 ///
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__3 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<u64>() as *const ();
-if true {
-break;
-}
-}
-};
+macro_rules! __verify_pcpu_ptr__4 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<u64>() as *const ();
+        __vpp_verify;
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2538,444 +2854,412 @@ break;
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr__2 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! _static_cpu_has__4 {
-($bit:expr) => {
-__static_cpu_has__const7(($bit) as u16) as i32
-};
-}
-
-macro_rules! _static_cpu_has__3 {
-($bit:expr) => {
-__static_cpu_has__const1(($bit) as u16) as i32
-};
-}
-
-macro_rules! _static_cpu_has__8 {
-($bit:expr) => {
-__static_cpu_has__const5(($bit) as u16) as i32
-};
-}
-
-macro_rules! _static_cpu_has__5 {
-($bit:expr) => {
-__static_cpu_has__const10(($bit) as u16) as i32
-};
-}
-
-macro_rules! _static_cpu_has__13 {
-($bit:expr) => {
-__static_cpu_has__const8(($bit) as u16) as i32
-};
-}
-
-macro_rules! _static_cpu_has {
-($bit:expr) => {
-__static_cpu_has__const6(($bit) as u16) as i32
-};
-}
-
-macro_rules! _static_cpu_has__9 {
-($bit:expr) => {
-__static_cpu_has__const9(($bit) as u16) as i32
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
-macro_rules! boot_cpu_has__2 {
-($bit:expr) => {
-cpu_has!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, $bit)
-};
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_a39e427d3b6c2df4($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__5 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! boot_cpu_has {
-($bit:expr) => {
-cpu_has__2!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, $bit)
-};
-}
-
-macro_rules! boot_cpu_has_bug {
-($bit:expr) => {
-cpu_has_bug!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, $bit)
-};
+    ($bit:expr) => {
+        cpu_has!(core::ptr::addr_of_mut!(boot_cpu_data), $bit)
+    };
 }
 
 macro_rules! boot_cpu_has_bug__2 {
-($bit:expr) => {
-cpu_has_bug__2!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, $bit)
-};
+    ($bit:expr) => {
+        cpu_has_bug__2!(core::ptr::addr_of_mut!(boot_cpu_data), $bit)
+    };
 }
 
-macro_rules! boot_cpu_has_bug__3 {
-($bit:expr) => {
-cpu_has_bug__3!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, $bit)
-};
-}
-
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled {
-($bit:expr) => {
-_static_cpu_has!($bit)
-};
-}
-
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled__10 {
-($bit:expr) => {
-_static_cpu_has__8!($bit)
-};
-}
-
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled__11 {
-($bit:expr) => {
-_static_cpu_has__9!($bit)
-};
-}
-
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled__4 {
-() => {
-0i32
-};
-}
-
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled__6 {
-($bit:expr) => {
-_static_cpu_has__5!($bit)
-};
-}
-
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled__2 {
-($bit:expr) => {
-_static_cpu_has__3!($bit)
-};
-}
-
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled__8 {
-($bit:expr) => {
-_static_cpu_has__4!($bit)
-};
-}
-
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled__15 {
-($bit:expr) => {
-_static_cpu_has__13!($bit)
-};
-}
-
-macro_rules! cpu_has__3 {
-($c:expr, $bit:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($bit) }) && REQUIRED_MASK_BIT_SET__2!($bit) != 0 {
-1
-} else {
-test_cpu_cap!($c, $bit) as i32
-};
-__v
-}
-};
+macro_rules! boot_cpu_has_bug {
+    ($bit:expr) => {
+        cpu_has_bug!(core::ptr::addr_of_mut!(boot_cpu_data), $bit)
+    };
 }
 
 macro_rules! cpu_has {
-($c:expr, $bit:expr) => {
-test_cpu_cap!($c, $bit) as i32
-};
+    ($c:expr, $bit:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32 && REQUIRED_MASK_BIT_SET!($bit) != 0 {
+                1i32
+            } else {
+                test_cpu_cap!($c, $bit) as i32
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! cpu_has__2 {
-($c:expr, $bit:expr) => {
-{
-let __v: i32 = if true && REQUIRED_MASK_BIT_SET!($bit) != 0 {
-1
-} else {
-test_cpu_cap!($c, $bit) as i32
-};
-__v
-}
-};
-}
-
-macro_rules! cpu_has_bug__3 {
-($c:expr, $bit:expr) => {
-cpu_has__3!($c, $bit)
-};
-}
-
-macro_rules! cpu_has_bug {
-($c:expr, $bit:expr) => {
-cpu_has__2!($c, $bit)
-};
+    ($c:expr, $bit:expr) => {
+        {
+            let __v: i32 = if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($bit) })
+                && REQUIRED_MASK_BIT_SET!($bit) != 0 {
+                1i32
+            } else {
+                test_cpu_cap!($c, $bit) as i32
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! cpu_has_bug__2 {
-($c:expr, $bit:expr) => {
-cpu_has!($c, $bit)
-};
+    ($c:expr, $bit:expr) => {
+        cpu_has__2!($c, $bit)
+    };
+}
+
+macro_rules! cpu_has_bug {
+    ($c:expr, $bit:expr) => {
+        cpu_has!($c, $bit)
+    };
 }
 
 macro_rules! current_thread_info {
-() => {
-get_current() as *mut thread_info
-};
+    () => {
+        get_current() as *mut thread_info
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! native_wrmsrq {
-($msr:expr, $val:expr) => {
-__wrmsrq($msr, $val);
-};
+    ($msr:expr, $val:expr) => {
+        __wrmsrq($msr, $val);
+    };
 }
 
-macro_rules! rdmsrq__3 {
-($msr:expr, $val:expr) => {
-unsafe {
-$val = native_read_msr(($msr) as u32);
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
 }
-};
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! rdmsrq {
-($msr:expr, $val:expr) => {
-$val = native_read_msr(($msr) as u32);
-};
+    ($msr:expr, $val:expr) => {
+        $val = native_read_msr(($msr) as u32);
+    };
 }
 
 macro_rules! set_cpu_cap {
-($c:expr, $bit:expr) => {
-set_bit(($bit) as i64, (unsafe { (*$c).__slate_anon_9.x86_capability.as_mut_ptr() as *mut u32 }) as *mut u64);
-};
+    ($c:expr, $bit:expr) => {
+        set_bit(
+            ($bit) as i64,
+            unsafe { (*$c).__slate_anon_9.x86_capability.as_mut_ptr() as *mut u64 },
+        );
+    };
 }
 
 macro_rules! static_branch_disable {
-($x:expr) => {
-unsafe { static_key_disable(core::ptr::addr_of_mut!((*$x).key)) };
-};
+    ($x:expr) => {
+        unsafe { static_key_disable(core::ptr::addr_of_mut!((*$x).key)) };
+    };
 }
 
 macro_rules! static_branch_enable {
-($x:expr) => {
-unsafe { static_key_enable(core::ptr::addr_of_mut!((*$x).key)) };
-};
+    ($x:expr) => {
+        unsafe { static_key_enable(core::ptr::addr_of_mut!((*$x).key)) };
+    };
 }
 
-macro_rules! static_branch_likely {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = !arch_static_branch_jump__const4(unsafe { core::ptr::addr_of_mut!((*$x).key) }, true);
-__v = __v2 as i64;
-__v
-}
-};
-}
-
-macro_rules! static_branch_unlikely__7 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const12(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
+macro_rules! static_branch_likely__2 {
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = !arch_static_branch_jump__const4(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                1i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
 
 macro_rules! static_branch_unlikely__3 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const3(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const3(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
-};
+
+macro_rules! static_branch_unlikely__4 {
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const11(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
 
 macro_rules! static_branch_unlikely__2 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const2(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
-}
-
-macro_rules! static_branch_unlikely__11 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const11(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const2(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
 
 macro_rules! static_key_enabled {
-($x:expr) => {
-{
-let mut __v: bool;
-if true && true && false {
-unsafe { ____wrong_branch_error() };
-}
-__v = (unsafe { static_key_count(($x) as *mut static_key) }) > 0;
-__v
-}
-};
+    ($x:expr) => {
+        {
+            let mut __v: bool;
+            if !(0i32 != 0i32) && !(0i32 != 0i32) && !(1i32 != 0i32) {
+                unsafe { ____wrong_branch_error() };
+            }
+            __v = (unsafe { static_key_count(($x) as *mut static_key) }) > 0;
+            __v
+        }
+    };
 }
 
 macro_rules! task_thread_info {
-($task:expr) => {
-unsafe { core::ptr::addr_of_mut!((*$task).thread_info) }
-};
+    ($task:expr) => {
+        unsafe { core::ptr::addr_of_mut!((*$task).thread_info) }
+    };
+}
+
+macro_rules! test_bit__2 {
+    ($nr:expr, $addr:expr) => {
+        bitop__5!($nr, $addr)
+    };
 }
 
 macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_a39e427d3b6c2df4($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
-}
-
-macro_rules! test_bit__4 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop!($nr, $addr)
+    };
 }
 
 macro_rules! test_cpu_cap {
-($c:expr, $bit:expr) => {
-arch_test_bit(($bit) as u64, ((unsafe { (*$c).__slate_anon_9.x86_capability.as_mut_ptr() as *mut u32 }) as *mut u64) as *const u64)
-};
+    ($c:expr, $bit:expr) => {
+        arch_test_bit(
+            ($bit) as u64,
+            unsafe {
+                ((*$c).__slate_anon_9.x86_capability.as_mut_ptr() as *mut u64)
+                    as *const u64
+            },
+        )
+    };
+}
+
+macro_rules! tracepoint_enabled__3 {
+    () => {
+        unsafe {
+            static_branch_unlikely__3!(
+                core::ptr::addr_of_mut!(__tracepoint_write_msr.key)
+            )
+        }
+    };
+}
+
+macro_rules! tracepoint_enabled__4 {
+    () => {
+        unsafe {
+            static_branch_unlikely__2!(
+                core::ptr::addr_of_mut!(__tracepoint_read_msr.key)
+            )
+        }
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut __SCK__WARN_trap: static_call_key;
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut alternatives_patched: i32;
     static mut __cpu_online_mask: cpumask;
     static mut boot_cpu_data: cpuinfo_x86;
     static mut cpu_caps_set: [u32; 24];
-    static mut cpuinfo_op: seq_operations;
+    static cpuinfo_op: seq_operations;
     static mut __tracepoint_read_msr: tracepoint;
     static mut __tracepoint_write_msr: tracepoint;
     static mut sighand_cachep: *mut kmem_cache;
@@ -3005,7 +3289,13 @@ unsafe extern "C" {
     fn strcmp(arg0: *const u8, arg1: *const u8) -> i32;
     fn strchr(arg0: *const u8, arg1: i32) -> *mut u8;
     fn setup_clear_cpu_cap(arg0: u32);
-    fn on_each_cpu_cond_mask(arg0: Option<unsafe extern "C" fn(i32, *mut ()) -> bool>, arg1: Option<unsafe extern "C" fn(*mut ())>, arg2: *mut (), arg3: bool, arg4: *const cpumask);
+    fn on_each_cpu_cond_mask(
+        arg0: Option<unsafe extern "C" fn(i32, *mut ()) -> bool>,
+        arg1: Option<unsafe extern "C" fn(*mut ())>,
+        arg2: *mut (),
+        arg3: bool,
+        arg4: *const cpumask,
+    );
     fn mutex_lock(arg0: *mut mutex);
     fn mutex_unlock(arg0: *mut mutex);
     fn do_trace_write_msr(arg0: u32, arg1: u64, arg2: i32);
@@ -3044,24 +3334,33 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
+impl __SlateRecord_types_h_188 {
+    const ZERO: Self = Self {
+        counter: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
+impl __SlateRecord_types_h_195 {
+    const ZERO: Self = Self {
+        counter: 0i64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3070,13 +3369,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3085,12 +3382,9 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kcov_common_handle_id {
-}
-
+struct kcov_common_handle_id {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3099,24 +3393,21 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -3247,7 +3538,6 @@ struct obs_kernel_param {
     early: i32,
 }
 
-
 // Only for really core code.  See moduleparam.h for the normal way.
 //
 // Force the alignment so the compiler doesn't space elements of the
@@ -3258,35 +3548,43 @@ struct obs_kernel_param {
 // Emits warning if @fn returns non-zero.
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
+impl __SlateRecord_qspinlock_types_h_15 {
+    const ZERO: Self = Self {
+        val: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
 
+impl qspinlock {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_qspinlock_types_h_15::ZERO,
+    };
+}
 
 // Bitfields in the atomic value:
 //
@@ -3303,39 +3601,32 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3343,6 +3634,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
+impl raw_spinlock {
+    const ZERO: Self = Self {
+        raw_lock: qspinlock::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3350,12 +3646,11 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 // __cacheline_group_end_aligned - declare an aligned group end
 // @GROUP: name of the group
@@ -3370,83 +3665,91 @@ struct cacheline_padding {
     x: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr__2!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_0() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr__2!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -3455,7 +3758,6 @@ struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -3467,7 +3769,6 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_static_call_types_h_65 {
@@ -3476,10 +3777,8 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -3492,20 +3791,17 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits99U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits100U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3533,13 +3829,11 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
 struct leaf_0x0_0 {
     __slate_bits_0: __slate_bits::__SlateBits104U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3549,7 +3843,6 @@ union __SlateRecord_ptrace_h_144 {
     fred_cs: fred_cs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_156 {
@@ -3558,20 +3851,17 @@ union __SlateRecord_ptrace_h_156 {
     fred_ss: fred_ss,
 }
 
-
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
 struct leaf_0x1_0 {
     __slate_bits_0: __slate_bits::__SlateBits105U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct leaf_parse_info {
     nr_entries: u32,
 }
-
 
 // __CPUID_LEAF() - Define a CPUID output and parse info entry
 // @_name:	Struct type name of the CPUID leaf/subleaf (e.g. 'leaf_0x7_0'). Such
@@ -3599,13 +3889,11 @@ struct cpuid_leaves {
     leaf_0x1_0_info: leaf_parse_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpuid_table {
     leaves: cpuid_leaves,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3614,44 +3902,70 @@ struct range {
     end: u64,
 }
 
-
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK__2!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
-fn arch_set_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock orb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) ((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_set_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock orb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) 1i32 << (nr & 7i64),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[inline(always)]
-fn arch_clear_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock andb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) !((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_clear_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock andb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) !(1i32 << (nr & 7i64)),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btrq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[repr(C, align(16))]
@@ -3660,26 +3974,32 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -3692,51 +4012,54 @@ __v0 != 0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}", const 4 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}",
+                    const 4i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -3747,20 +4070,29 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn set_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_set_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn clear_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_clear_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_clear_bit(nr, addr);
 }
 
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 #[repr(C)]
@@ -3771,26 +4103,21 @@ union __SlateRecord_jump_label_h_95 {
     next: *mut static_key_mod,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_key_mod {
-}
-
+struct static_key_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -3818,13 +4145,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -3832,7 +4157,6 @@ struct __SlateRecord_pgtable_types_h_295 {
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3842,58 +4166,74 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits130U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key {
-    enabled: __SlateRecord_types_h_190,
+    enabled: __SlateRecord_types_h_188,
     __slate_anon_1: __SlateRecord_jump_label_h_95,
 }
 
-
 #[inline(always)]
 fn arch_static_branch__const2(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t", sym __tracepoint_read_msr, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t",
+            sym __tracepoint_read_msr,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[inline(always)]
 fn arch_static_branch__const3(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t", sym __tracepoint_write_msr, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t",
+            sym __tracepoint_write_msr,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[inline(always)]
 fn arch_static_branch__const11(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0} + {1} + 2 - . \n\t.popsection \n\t", sym switch_mm_cond_l1d_flush, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0} + {1} + 2 - . \n\t.popsection \n\t",
+            sym switch_mm_cond_l1d_flush,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[repr(C)]
@@ -3904,13 +4244,11 @@ union __SlateRecord_processor_h_111 {
     __slate_anon_2: __SlateRecord_processor_h_119,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_processor_h_113 {
     __slate_bits_0: __slate_bits::__SlateBits153U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3918,14 +4256,12 @@ struct __SlateRecord_processor_h_119 {
     __slate_bits_0: __slate_bits::__SlateBits154U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_136 {
     __slate_anon_0: __SlateRecord_processor_h_142,
     x86_vfm: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3936,14 +4272,12 @@ struct __SlateRecord_processor_h_142 {
     x86_reserved: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_154 {
     intel_platform_id: u8,
     amd_unused: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3952,42 +4286,30 @@ union __SlateRecord_processor_h_177 {
     x86_capability_alignment: u64,
 }
 
-
 #[inline(always)]
-fn arch_static_branch__const12(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0} + {1} + 2 - . \n\t.popsection \n\t", sym switch_mm_cond_l1d_flush, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+fn arch_static_branch_jump__const4(key: *mut static_key, branch: bool) -> bool {
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1:jmp {2}\n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0} + {1} - . \n\t.popsection \n\t",
+            sym sched_smt_present,
+            const 1u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
-
-#[inline(always)]
-fn arch_static_branch_jump__const4(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1:jmp {2}\n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0} + {1} - . \n\t.popsection \n\t", sym sched_smt_present, const 1 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
-}
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3997,19 +4319,11 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_false {
     key: static_key,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct pollfd {
-}
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -4019,6 +4333,13 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits137U0,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pollfd {}
+
+#[unsafe(no_mangle)]
+#[unsafe(link_section = ".data..percpu")]
+static mut x86_ibpb_exit_to_user: bool = unsafe { core::mem::zeroed() };
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4027,7 +4348,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4040,7 +4360,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -4050,14 +4369,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4068,26 +4385,20 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
-#[unsafe(no_mangle)]
-#[unsafe(link_section = ".data..percpu")]
-static mut x86_ibpb_exit_to_user: bool = unsafe { core::mem::zeroed() };
-
 fn indirect_branch_prediction_barrier() {
-unsafe {
-core::arch::asm!("# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 7*32+26)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tcall write_ibpb\n775:\n.popsection\n", out("ax") _, out("cx") _, out("dx") _, options(att_syntax));
-}
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 7*32+26)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tcall write_ibpb\n775:\n.popsection\n",
+            out("ax") _,
+            out("cx") _,
+            out("dx") _,
+            options(att_syntax),
+        );
+    }
 }
 
 #[unsafe(no_mangle)]
 static mut x86_spec_ctrl_base: u64 = unsafe { core::mem::zeroed() };
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_spinlock_types_h_18 {
-    rlock: raw_spinlock,
-}
-
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".data..percpu")]
@@ -4095,10 +4406,15 @@ static mut x86_spec_ctrl_current: u64 = unsafe { core::mem::zeroed() };
 
 #[repr(C)]
 #[derive(Clone, Copy)]
+union __SlateRecord_spinlock_types_h_18 {
+    rlock: raw_spinlock,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -4107,28 +4423,13 @@ struct cpumask {
 // a macro so it's const-correct.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
 struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4149,6 +4450,13 @@ struct cpuinfo_topology {
     cpu_type: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4184,16 +4492,19 @@ struct cpuinfo_x86 {
     __slate_bits_0: __slate_bits::__SlateBits103U0,
 }
 
+fn l1tf_pfn_limit() -> u64 {
+    unsafe {
+        BIT_ULL!(
+            (boot_cpu_data.x86_cache_bits as i32)
+                .wrapping_sub(1)
+                .wrapping_sub(PAGE_SHIFT)
+        )
+    }
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
-
-fn l1tf_pfn_limit() -> u64 {
-BIT_ULL!(((unsafe { boot_cpu_data.x86_cache_bits }) as i32).wrapping_sub(1).wrapping_sub(12))
-}
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4218,7 +4529,6 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
@@ -4226,14 +4536,12 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4243,145 +4551,197 @@ struct restart_block {
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
 
-
 #[inline(always)]
 fn __static_cpu_has__const1(bit: u16) -> bool {
-unsafe {
-let mut __slate_asm_target: usize = 0usize;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+77(%rip)\n jnz {3}\n jmp {4}\n.popsection\n", const 236 as u16, const 16 as i32, sym boot_cpu_data, label {
-__slate_asm_target = 1usize;
-}, label {
-__slate_asm_target = 2usize;
-}, options(nostack, att_syntax));
-if __slate_asm_target != 1usize {
-if __slate_asm_target == 2usize {
-return false;
+    let mut __slate_asm_target: usize = 0usize;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+77(%rip)\n jnz {3}\n jmp {4}\n.popsection\n",
+            const 236u16,
+            const 16i32,
+            sym boot_cpu_data,
+            label {
+                __slate_asm_target = 1usize;
+            },
+            label {
+                __slate_asm_target = 2usize;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target != 1usize {
+        if __slate_asm_target == 2usize {
+            return false;
+        }
+    }
+    true
 }
-}
-return true;
-}
+
+#[inline(always)]
+fn __static_cpu_has__const5(bit: u16) -> bool {
+    let mut __slate_asm_target: usize = 0usize;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+79(%rip)\n jnz {3}\n jmp {4}\n.popsection\n",
+            const 248u16,
+            const 1i32,
+            sym boot_cpu_data,
+            label {
+                __slate_asm_target = 1usize;
+            },
+            label {
+                __slate_asm_target = 2usize;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target != 1usize {
+        if __slate_asm_target == 2usize {
+            return false;
+        }
+    }
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[inline(always)]
-fn __static_cpu_has__const5(bit: u16) -> bool {
-unsafe {
-let mut __slate_asm_target: usize = 0usize;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+79(%rip)\n jnz {3}\n jmp {4}\n.popsection\n", const 248 as u16, const 1 as i32, sym boot_cpu_data, label {
-__slate_asm_target = 1usize;
-}, label {
-__slate_asm_target = 2usize;
-}, options(nostack, att_syntax));
-if __slate_asm_target != 1usize {
-if __slate_asm_target == 2usize {
-return false;
-}
-}
-return true;
-}
+fn __static_cpu_has__const6(bit: u16) -> bool {
+    let mut __slate_asm_target: usize = 0usize;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+103(%rip)\n jnz {3}\n jmp {4}\n.popsection\n",
+            const 441u16,
+            const 2i32,
+            sym boot_cpu_data,
+            label {
+                __slate_asm_target = 1usize;
+            },
+            label {
+                __slate_asm_target = 2usize;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target != 1usize {
+        if __slate_asm_target == 2usize {
+            return false;
+        }
+    }
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
-
-#[inline(always)]
-fn __static_cpu_has__const6(bit: u16) -> bool {
-unsafe {
-let mut __slate_asm_target: usize = 0usize;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+103(%rip)\n jnz {3}\n jmp {4}\n.popsection\n", const 441 as u16, const 2 as i32, sym boot_cpu_data, label {
-__slate_asm_target = 1usize;
-}, label {
-__slate_asm_target = 2usize;
-}, options(nostack, att_syntax));
-if __slate_asm_target != 1usize {
-if __slate_asm_target == 2usize {
-return false;
-}
-}
-return true;
-}
-}
+struct sem_undo_list {}
 
 #[inline(always)]
 fn __static_cpu_has__const7(bit: u16) -> bool {
-unsafe {
-let mut __slate_asm_target: usize = 0usize;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+78(%rip)\n jnz {3}\n jmp {4}\n.popsection\n", const 247 as u16, const 128 as i32, sym boot_cpu_data, label {
-__slate_asm_target = 1usize;
-}, label {
-__slate_asm_target = 2usize;
-}, options(nostack, att_syntax));
-if __slate_asm_target != 1usize {
-if __slate_asm_target == 2usize {
-return false;
-}
-}
-return true;
-}
+    let mut __slate_asm_target: usize = 0usize;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+78(%rip)\n jnz {3}\n jmp {4}\n.popsection\n",
+            const 247u16,
+            const 128i32,
+            sym boot_cpu_data,
+            label {
+                __slate_asm_target = 1usize;
+            },
+            label {
+                __slate_asm_target = 2usize;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target != 1usize {
+        if __slate_asm_target == 2usize {
+            return false;
+        }
+    }
+    true
 }
 
 #[inline(always)]
 fn __static_cpu_has__const8(bit: u16) -> bool {
-unsafe {
-let mut __slate_asm_target: usize = 0usize;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+78(%rip)\n jnz {3}\n jmp {4}\n.popsection\n", const 240 as u16, const 1 as i32, sym boot_cpu_data, label {
-__slate_asm_target = 1usize;
-}, label {
-__slate_asm_target = 2usize;
-}, options(nostack, att_syntax));
-if __slate_asm_target != 1usize {
-if __slate_asm_target == 2usize {
-return false;
-}
-}
-return true;
-}
+    let mut __slate_asm_target: usize = 0usize;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+78(%rip)\n jnz {3}\n jmp {4}\n.popsection\n",
+            const 240u16,
+            const 1i32,
+            sym boot_cpu_data,
+            label {
+                __slate_asm_target = 1usize;
+            },
+            label {
+                __slate_asm_target = 2usize;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target != 1usize {
+        if __slate_asm_target == 2usize {
+            return false;
+        }
+    }
+    true
 }
 
 #[inline(always)]
 fn __static_cpu_has__const9(bit: u16) -> bool {
-unsafe {
-let mut __slate_asm_target: usize = 0usize;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+123(%rip)\n jnz {3}\n jmp {4}\n.popsection\n", const 607 as u16, const 128 as i32, sym boot_cpu_data, label {
-__slate_asm_target = 1usize;
-}, label {
-__slate_asm_target = 2usize;
-}, options(nostack, att_syntax));
-if __slate_asm_target != 1usize {
-if __slate_asm_target == 2usize {
-return false;
-}
-}
-return true;
-}
+    let mut __slate_asm_target: usize = 0usize;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+123(%rip)\n jnz {3}\n jmp {4}\n.popsection\n",
+            const 607u16,
+            const 128i32,
+            sym boot_cpu_data,
+            label {
+                __slate_asm_target = 1usize;
+            },
+            label {
+                __slate_asm_target = 2usize;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target != 1usize {
+        if __slate_asm_target == 2usize {
+            return false;
+        }
+    }
+    true
 }
 
 #[inline(always)]
 fn __static_cpu_has__const10(bit: u16) -> bool {
-unsafe {
-let mut __slate_asm_target: usize = 0usize;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+103(%rip)\n jnz {3}\n jmp {4}\n.popsection\n", const 440 as u16, const 1 as i32, sym boot_cpu_data, label {
-__slate_asm_target = 1usize;
-}, label {
-__slate_asm_target = 2usize;
-}, options(nostack, att_syntax));
-if __slate_asm_target != 1usize {
-if __slate_asm_target == 2usize {
-return false;
-}
-}
-return true;
-}
+    let mut __slate_asm_target: usize = 0usize;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+103(%rip)\n jnz {3}\n jmp {4}\n.popsection\n",
+            const 440u16,
+            const 1i32,
+            sym boot_cpu_data,
+            label {
+                __slate_asm_target = 1usize;
+            },
+            label {
+                __slate_asm_target = 2usize;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target != 1usize {
+        if __slate_asm_target == 2usize {
+            return false;
+        }
+    }
+    true
 }
 
 #[repr(C)]
@@ -4393,37 +4753,35 @@ struct thread_info {
     cpu: u32,
 }
 
-
-// Architecture specific TIF space starts at 16
-// Speculative store bypass disable
 // Indirect branch speculation mitigation
-// Flush L1D on mm switches (processes)
-// Force speculation MSR update in context switch
 // 32-bit address space on 64 bits
 fn set_ti_thread_flag(ti: *mut thread_info, flag: i32) {
-set_bit(flag as i64, (unsafe { core::ptr::addr_of_mut!((*ti).flags) }) as *mut u64);
+    set_bit(flag as i64, unsafe { core::ptr::addr_of_mut!((*ti).flags) });
 }
 
 fn clear_ti_thread_flag(ti: *mut thread_info, flag: i32) {
-clear_bit(flag as i64, (unsafe { core::ptr::addr_of_mut!((*ti).flags) }) as *mut u64);
+    clear_bit(flag as i64, unsafe { core::ptr::addr_of_mut!((*ti).flags) });
 }
 
 fn test_ti_thread_flag(ti: *mut thread_info, flag: i32) -> i32 {
-test_bit!(flag, unsafe { core::ptr::addr_of_mut!((*ti).flags) })
+    unsafe { test_bit!(flag, core::ptr::addr_of_mut!((*ti).flags)) }
 }
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
 
+impl optimistic_spin_queue {
+    const ZERO: Self = Self {
+        tail: __SlateRecord_types_h_188::ZERO,
+    };
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4431,29 +4789,33 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
+impl mutex {
+    const ZERO: Self = Self {
+        owner: __SlateRecord_types_h_195::ZERO,
+        wait_lock: raw_spinlock::ZERO,
+        osq: optimistic_spin_queue::ZERO,
+        first_waiter: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4466,7 +4828,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -4475,10 +4836,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4488,13 +4848,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4503,6 +4861,11 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct llist_head {
+    first: *mut llist_node,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4510,7 +4873,6 @@ struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4521,7 +4883,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -4529,7 +4890,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4541,14 +4901,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4560,7 +4918,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4569,14 +4926,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4586,14 +4941,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4603,30 +4956,20 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct llist_head {
-    first: *mut llist_node,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
-    si_signo: i32,
-    si_errno: i32,
-    si_code: i32,
-    _sifields: __sifields,
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_signal_types_h_13 {
+    si_signo: i32,
+    si_errno: i32,
+    si_code: i32,
+    _sifields: __sifields,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4637,20 +4980,17 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4660,7 +5000,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -4668,7 +5007,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4678,13 +5016,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4693,13 +5029,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4707,7 +5041,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4723,7 +5056,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -4733,22 +5065,19 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4756,7 +5085,6 @@ struct rlimit {
     rlim_cur: u64,
     rlim_max: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4766,25 +5094,15 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4793,57 +5111,9 @@ union sigval {
     sival_ptr: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_rseq_types_h_38 {
-    all: u64,
-    __slate_anon_1: __SlateRecord_rseq_types_h_40,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_rseq_types_h_40 {
-    __slate_anon_0: __SlateRecord_rseq_types_h_41,
-    has_rseq: u8,
-    __pad: u8,
-    __slate_anon_3: __SlateRecord_rseq_types_h_52,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_rseq_types_h_41 {
-    events: u32,
-    __slate_anon_1: __SlateRecord_rseq_types_h_43,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_rseq_types_h_43 {
-    sched_switch: u8,
-    ids_changed: u8,
-    user_irq: u8,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_rseq_types_h_52 {
-    error: u16,
-    __slate_anon_1: __SlateRecord_rseq_types_h_54,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_rseq_types_h_54 {
-    fatal: u8,
-    slowpath: u8,
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4857,6 +5127,56 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_rseq_types_h_38 {
+    all: u64,
+    __slate_anon_1: __SlateRecord_rseq_types_h_40,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_rseq_types_h_40 {
+    __slate_anon_0: __SlateRecord_rseq_types_h_41,
+    has_rseq: u8,
+    __pad: u8,
+    __slate_anon_3: __SlateRecord_rseq_types_h_52,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_rseq_types_h_41 {
+    events: u32,
+    __slate_anon_1: __SlateRecord_rseq_types_h_43,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_rseq_types_h_43 {
+    sched_switch: u8,
+    ids_changed: u8,
+    user_irq: u8,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_rseq_types_h_52 {
+    error: u16,
+    __slate_anon_1: __SlateRecord_rseq_types_h_54,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_rseq_types_h_54 {
+    fatal: u8,
+    slowpath: u8,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_siginfo {
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4865,7 +5185,6 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
@@ -4873,21 +5192,12 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4895,9 +5205,8 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4905,9 +5214,16 @@ struct k_sigaction {
     sa: sigaction,
 }
 
-
 fn on_each_cpu(func: Option<unsafe extern "C" fn(*mut ())>, info: *mut (), wait: i32) {
-unsafe { on_each_cpu_cond_mask(None, func, info, wait != 0, core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask) };
+    unsafe {
+        on_each_cpu_cond_mask(
+            None,
+            func,
+            info,
+            wait != 0,
+            core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask,
+        )
+    };
 }
 
 #[repr(C)]
@@ -4918,7 +5234,6 @@ struct tracepoint_func {
     prio: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tracepoint_ext {
@@ -4926,7 +5241,6 @@ struct tracepoint_ext {
     unregfunc: Option<unsafe extern "C" fn()>,
     __slate_bits_0: __slate_bits::__SlateBits249U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4940,7 +5254,6 @@ struct tracepoint {
     funcs: *mut tracepoint_func,
     ext: *mut tracepoint_ext,
 }
-
 
 // If a tracepoint needs to be called from a header file, it is not
 // recommended to call it directly, as tracepoints in header files
@@ -4973,14 +5286,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4990,15 +5301,6 @@ struct page_frag {
     size: u32,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_unwind_deferred_types_h_28 {
-    cpu: u32,
-    cnt: u32,
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -5007,30 +5309,12 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
+struct __SlateRecord_unwind_deferred_types_h_28 {
+    cpu: u32,
+    cnt: u32,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bio_list {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct blk_plug {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_local_storage {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5044,24 +5328,21 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct bpf_local_storage {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5070,24 +5351,17 @@ struct posix_cputimer_base {
     tqhead: timerqueue_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5097,42 +5371,17 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcu_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5142,6 +5391,29 @@ struct posix_cputimers_work {
     scheduled: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_ctx_data {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pipe_inode_info {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rcu_node {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct reclaim_state {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5151,40 +5423,19 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5193,6 +5444,17 @@ struct rseq_ids {
     node_id: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_exec_state {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5204,7 +5466,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -5213,13 +5474,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5238,26 +5497,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq_flags {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5266,6 +5516,15 @@ struct seqlock {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rq_flags {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_uidgid_types_h_7 {
+    val: u32,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5276,20 +5535,11 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
-    val: u32,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5299,6 +5549,12 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union unwind_task_id {
+    __slate_anon_0: __SlateRecord_unwind_deferred_types_h_28,
+    id: u64,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5307,30 +5563,18 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union unwind_task_id {
-    __slate_anon_0: __SlateRecord_unwind_deferred_types_h_28,
-    id: u64,
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -5381,7 +5625,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -5394,25 +5637,6 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct files_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_restriction {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
@@ -5420,6 +5644,17 @@ struct load_weight {
     inv_weight: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_restriction {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rt_mutex_waiter {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5434,13 +5669,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct gendisk {
-}
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5472,6 +5700,9 @@ struct sched_statistics {
     nr_wakeups_affine_attempts: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5504,7 +5735,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -5516,7 +5746,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5538,14 +5767,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -5555,26 +5782,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_maple_tree_h_261 {
-    ma_lock: spinlock,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5693,16 +5909,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -5786,12 +6002,11 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
+union __SlateRecord_maple_tree_h_261 {
+    ma_lock: spinlock,
 }
-
 
 // Per process flags
 // I'm a virtual CPU
@@ -5807,73 +6022,96 @@ struct rwsem_waiter {
 // Per-process atomic flags.
 // May not gain new privileges.
 // Spread page cache over cpuset
-// Speculative Store Bypass disabled
-// Speculative Store Bypass force disabled
-// Indirect branch speculation restricted
-// Indirect branch speculation permanently restricted
-// Speculative Store Bypass clear on execve()
 fn task_spec_ssb_disable(p: *mut task_struct) -> bool {
-test_bit__4!(3i32, unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) != 0
-}
-
-fn task_set_spec_ssb_disable(p: *mut task_struct) {
-set_bit(3i64, (unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) as *mut u64);
+    (unsafe { test_bit__2!(3i32, core::ptr::addr_of_mut!((*p).atomic_flags)) }) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
+struct rwsem_waiter {}
 
+fn task_set_spec_ssb_disable(p: *mut task_struct) {
+    set_bit(
+        PFA_SPEC_SSB_DISABLE as i64,
+        unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) },
+    );
+}
 
 fn task_clear_spec_ssb_disable(p: *mut task_struct) {
-clear_bit(3i64, (unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) as *mut u64);
+    clear_bit(
+        PFA_SPEC_SSB_DISABLE as i64,
+        unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) },
+    );
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct uprobe {}
+
 fn task_spec_ssb_noexec(p: *mut task_struct) -> bool {
-test_bit__4!(7i32, unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) != 0
+    (unsafe { test_bit__2!(7i32, core::ptr::addr_of_mut!((*p).atomic_flags)) }) != 0
 }
 
 fn task_set_spec_ssb_noexec(p: *mut task_struct) {
-set_bit(7i64, (unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) as *mut u64);
+    set_bit(
+        PFA_SPEC_SSB_NOEXEC as i64,
+        unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) },
+    );
 }
 
 fn task_clear_spec_ssb_noexec(p: *mut task_struct) {
-clear_bit(7i64, (unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) as *mut u64);
+    clear_bit(
+        PFA_SPEC_SSB_NOEXEC as i64,
+        unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) },
+    );
 }
 
 fn task_spec_ssb_force_disable(p: *mut task_struct) -> bool {
-test_bit__4!(4i32, unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) != 0
+    (unsafe { test_bit__2!(4i32, core::ptr::addr_of_mut!((*p).atomic_flags)) }) != 0
 }
 
 fn task_set_spec_ssb_force_disable(p: *mut task_struct) {
-set_bit(4i64, (unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) as *mut u64);
+    set_bit(
+        PFA_SPEC_SSB_FORCE_DISABLE as i64,
+        unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) },
+    );
 }
 
 fn task_spec_ib_disable(p: *mut task_struct) -> bool {
-test_bit__4!(5i32, unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) != 0
+    (unsafe { test_bit__2!(5i32, core::ptr::addr_of_mut!((*p).atomic_flags)) }) != 0
 }
 
 fn task_set_spec_ib_disable(p: *mut task_struct) {
-set_bit(5i64, (unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) as *mut u64);
+    set_bit(
+        PFA_SPEC_IB_DISABLE as i64,
+        unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) },
+    );
 }
 
 fn task_clear_spec_ib_disable(p: *mut task_struct) {
-clear_bit(5i64, (unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) as *mut u64);
+    clear_bit(
+        PFA_SPEC_IB_DISABLE as i64,
+        unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) },
+    );
 }
 
 fn task_spec_ib_force_disable(p: *mut task_struct) -> bool {
-test_bit__4!(6i32, unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) != 0
+    (unsafe { test_bit__2!(6i32, core::ptr::addr_of_mut!((*p).atomic_flags)) }) != 0
+}
+
+fn task_set_spec_ib_force_disable(p: *mut task_struct) {
+    set_bit(
+        PFA_SPEC_IB_FORCE_DISABLE as i64,
+        unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) },
+    );
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
+struct uprobe_xol_ops {}
 
-
-fn task_set_spec_ib_force_disable(p: *mut task_struct) {
-set_bit(6i64, (unsafe { core::ptr::addr_of_mut!((*p).atomic_flags) }) as *mut u64);
+fn set_tsk_thread_flag(tsk: *mut task_struct, flag: i32) {
+    set_ti_thread_flag(task_thread_info!(tsk), flag);
 }
 
 #[repr(C)]
@@ -5883,7 +6121,6 @@ union __SlateRecord_uprobes_h_31 {
     ixol: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_38 {
@@ -5891,7 +6128,6 @@ union __SlateRecord_uprobes_h_38 {
     defparam: __SlateRecord_uprobes_h_44,
     push: __SlateRecord_uprobes_h_48,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5901,14 +6137,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5917,18 +6151,12 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
-fn set_tsk_thread_flag(tsk: *mut task_struct, flag: i32) {
-set_ti_thread_flag(task_thread_info!(tsk), flag);
-}
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_cache_time {
     runtime: u64,
     epoch: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5944,6 +6172,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rcu_gp_seq {
+    norm: u64,
+    exp: u64,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5952,14 +6186,12 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
     autask: arch_uprobe_task,
     vaddr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5968,27 +6200,16 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcu_gp_seq {
-    norm: u64,
-    exp: u64,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct xol_area {
-}
-
-
 fn rcu_read_lock_held() -> i32 {
-1
+    1
 }
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xol_area {}
 
 fn rcu_read_lock_bh_held() -> i32 {
-1
+    1
 }
 
 // Dependency order vs. p above.
@@ -6130,13 +6351,6 @@ struct hlist_nulls_node {
     pprev: *mut *mut hlist_nulls_node,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -6144,19 +6358,15 @@ struct wait_queue_head {
     head: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -6169,6 +6379,19 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mem_cgroup {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rw_semaphore {
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
+    osq: optimistic_spin_queue,
+    wait_lock: raw_spinlock,
+    first_waiter: *mut rwsem_waiter,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6180,7 +6403,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -6189,7 +6411,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6200,14 +6421,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6216,22 +6435,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6240,25 +6455,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
-    osq: optimistic_spin_queue,
-    wait_lock: raw_spinlock,
-    first_waiter: *mut rwsem_waiter,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6267,6 +6469,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct completion {
+    done: u32,
+    wait: swait_queue_head,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6275,19 +6483,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6297,7 +6503,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -6305,14 +6510,21 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct completion {
-    done: u32,
-    wait: swait_queue_head,
+#[inline(always)]
+fn __rdmsr(msr: u32) -> u64 {
+    let mut low: u64 = 0;
+    let mut high: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "1: rdmsr\n2:\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long (2b) - .\n .long 9 \n .popsection\n",
+            lateout("ax") low,
+            lateout("dx") high,
+            in("cx") msr,
+            options(nostack, att_syntax),
+        );
+    }
+    EAX_EDX_VAL!(low, high)
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6321,15 +6533,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6338,17 +6548,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6357,18 +6565,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6377,14 +6583,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6394,14 +6598,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6414,43 +6616,40 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[inline(always)]
-fn __rdmsr(mut msr: u32) -> u64 {
-let mut low: u64 = 0;
-let mut high: u64 = 0;
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!("1: rdmsr\n2:\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long (2b) - .\n .long 9 \n .popsection\n", lateout("ax") __t0, lateout("dx") __t1, in("cx") msr as u32, options(nostack, att_syntax));
-low = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-high = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-EAX_EDX_VAL!(low, high)
-}
-
-#[inline(always)]
-fn __wrmsrq(mut msr: u32, mut val: u64) {
-unsafe {
-core::arch::asm!("1: wrmsr\n2:\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long (2b) - .\n .long 8 \n .popsection\n", in("cx") msr as u32, in("ax") val as u32, in("dx") (val >> (32 as i32)) as u32, options(nostack, att_syntax));
-}
+fn __wrmsrq(msr: u32, val: u64) {
+    unsafe {
+        core::arch::asm!(
+            "1: wrmsr\n2:\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long (2b) - .\n .long 8 \n .popsection\n",
+            in("cx") msr,
+            in("ax") val as u32,
+            in("dx") (val >> 32i32) as u32,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 fn native_read_msr(msr: u32) -> u64 {
-let val: u64 = __rdmsr(msr);
-if static_branch_unlikely__2!(unsafe { core::ptr::addr_of_mut!(__tracepoint_read_msr.key) }) != 0 {
-unsafe { do_trace_read_msr(msr, val, 0i32) };
-}
-val
+    let mut val: u64 = 0;
+    val = __rdmsr(msr);
+    if tracepoint_enabled__4!() != 0 {
+        unsafe { do_trace_read_msr(msr, val, 0i32) };
+    }
+    val
 }
 
 fn native_write_msr(msr: u32, val: u64) {
-native_wrmsrq!(msr, val);
-if static_branch_unlikely__3!(unsafe { core::ptr::addr_of_mut!(__tracepoint_write_msr.key) }) != 0 {
-unsafe { do_trace_write_msr(msr, val, 0i32) };
-}
+    native_wrmsrq!(msr, val);
+    if tracepoint_enabled__3!() != 0 {
+        unsafe { do_trace_write_msr(msr, val, 0i32) };
+    }
 }
 
+fn wrmsrq(msr: u32, val: u64) {
+    native_write_msr(msr, val);
+}
+
+// Instruction opcode for WRMSRNS supported in binutils >= 2.40
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -6458,7 +6657,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6469,14 +6667,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6487,12 +6683,6 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
-fn wrmsrq(msr: u32, val: u64) {
-native_write_msr(msr, val);
-}
-
-// Instruction opcode for WRMSRNS supported in binutils >= 2.40
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct old_timespec32 {
@@ -6500,53 +6690,14 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_mm_types_h_926 {
-    __slate_anon_0: __SlateRecord_mm_types_h_927,
-    vm_freeptr: __SlateRecord_mm_types_h_701,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_927 {
-    vm_start: u64,
-    vm_end: u64,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_mm_types_h_947 {
-    vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct anon_vma {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1062 {
-    rb: rb_node,
-    rb_subtree_last: u64,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6557,18 +6708,53 @@ struct delayed_work {
     cpu: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_mm_types_h_926 {
+    __slate_anon_0: __SlateRecord_mm_types_h_927,
+    vm_freeptr: __SlateRecord_mm_types_h_701,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
+struct __SlateRecord_mm_types_h_927 {
+    vm_start: u64,
+    vm_end: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_mm_data {
+union __SlateRecord_mm_types_h_947 {
+    vm_flags: u64,
+    flags: __SlateRecord_mm_types_h_869,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct anon_vma {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_mm_types_h_1062 {
+    rb: rb_node,
+    rb_subtree_last: u64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rcu_work {
+    work: work_struct,
+    rcu: callback_head,
+    wq: *mut workqueue_struct,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6581,11 +6767,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -6597,7 +6783,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -6618,56 +6804,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcu_work {
-    work: work_struct,
-    rcu: callback_head,
-    wq: *mut workqueue_struct,
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6680,26 +6850,20 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct device_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_node {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct irq_domain {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6723,7 +6887,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -6735,7 +6898,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6758,14 +6920,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6777,7 +6938,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct notifier_block {
@@ -6786,7 +6946,6 @@ struct notifier_block {
     priority: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blocking_notifier_head {
@@ -6794,13 +6953,11 @@ struct blocking_notifier_head {
     head: *mut notifier_block,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct raw_notifier_head {
     head: *mut notifier_block,
 }
-
 
 // Suits me
 // Don't call further
@@ -6813,31 +6970,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_context {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -6846,12 +6978,21 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
+struct fs_context {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernfs_open_node {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6861,6 +7002,9 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6878,14 +7022,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6902,6 +7044,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct uprobes_state {
+    xol_area: *mut xol_area,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6910,20 +7057,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uprobes_state {
-    xol_area: *mut xol_area,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sock {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6934,12 +7067,15 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -6947,37 +7083,33 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6988,6 +7120,11 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_mm_types_h_701 {
+    v: u64,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6996,7 +7133,6 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
@@ -7004,19 +7140,9 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_701 {
-    v: u64,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7025,7 +7151,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7036,15 +7161,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits442U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7055,13 +7178,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7078,7 +7200,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -7088,21 +7210,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct wake_irq {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7110,7 +7224,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -7122,21 +7235,18 @@ struct mm_struct {
 // FOLL_PIN has run, never cleared
 #[repr(C)]
 #[derive(Clone, Copy)]
+struct wake_irq {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
 struct xarray {
     xa_lock: spinlock,
     xa_flags: u32,
     xa_head: *mut (),
 }
 
-
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct idr {
@@ -7145,10 +7255,13 @@ struct idr {
     idr_next: u32,
 }
 
-
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
 // Set the IDR flag and the IDR_FREE tag
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dev_pm_qos {}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_dir {
@@ -7158,13 +7271,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7175,12 +7286,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -7194,7 +7304,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7212,7 +7321,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits491U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7232,7 +7340,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -7243,7 +7350,6 @@ struct kobj_ns_type_operations {
     initial_ns: Option<unsafe extern "C" fn() -> *const ns_common>,
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7257,8 +7363,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -7277,14 +7383,12 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7296,26 +7400,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_sysctl_h_254 {
-    __slate_anon_0: __SlateRecord_sysctl_h_255,
-    rcu: callback_head,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_sysctl_h_255 {
-    ctl_table: *const ctl_table,
-    ctl_table_size: i32,
-    used: i32,
-    count: i32,
-    nreg: i32,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7330,6 +7414,22 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_sysctl_h_254 {
+    __slate_anon_0: __SlateRecord_sysctl_h_255,
+    rcu: callback_head,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_sysctl_h_255 {
+    ctl_table: *const ctl_table,
+    ctl_table_size: i32,
+    used: i32,
+    count: i32,
+    nreg: i32,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7337,13 +7437,6 @@ struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bucket_table {
-}
-
 
 // buffer for the variables
 #[repr(C)]
@@ -7359,6 +7452,9 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits493U0,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bucket_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7368,9 +7464,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7382,7 +7477,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -7390,13 +7484,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct folio_queue {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7407,41 +7494,15 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_uio_h_58 {
-    __ubuf_iovec: iovec,
-    __slate_anon_1: __SlateRecord_uio_h_65,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uio_h_65 {
-    __slate_anon_0: __SlateRecord_uio_h_66,
-    count: u64,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_uio_h_66 {
-    __iov: *const iovec,
-    kvec: *const kvec,
-    bvec: *const bio_vec,
-    folioq: *const folio_queue,
-    xarray: *mut xarray,
-    ubuf: *mut (),
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7471,15 +7532,30 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_uio_h_58 {
+    __ubuf_iovec: iovec,
+    __slate_anon_1: __SlateRecord_uio_h_65,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_uio_h_78 {
-    nr_segs: u64,
-    folioq_slot: u8,
-    xarray_start: i64,
+struct __SlateRecord_uio_h_65 {
+    __slate_anon_0: __SlateRecord_uio_h_66,
+    count: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_uio_h_66 {
+    __iov: *const iovec,
+    kvec: *const kvec,
+    bvec: *const bio_vec,
+    folioq: *const folio_queue,
+    xarray: *mut xarray,
+    ubuf: *mut (),
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7488,6 +7564,13 @@ struct pm_subsys_data {
     refcount: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_uio_h_78 {
+    nr_segs: u64,
+    folioq_slot: u8,
+    xarray_start: i64,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7506,8 +7589,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits518U2,
     links_count: u32,
     request: u32,
@@ -7525,7 +7608,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits518U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -7537,7 +7619,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7566,7 +7647,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -7580,18 +7660,16 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7606,14 +7684,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7629,14 +7705,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7645,30 +7719,14 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_if_h_210 {
-    raw_hdlc: *mut __SlateRecord_ioctl_h_56,
-    cisco: *mut __SlateRecord_ioctl_h_80,
-    fr: *mut __SlateRecord_ioctl_h_66,
-    fr_pvc: *mut __SlateRecord_ioctl_h_70,
-    fr_pvc_info: *mut __SlateRecord_ioctl_h_75,
-    x25: *mut __SlateRecord_ioctl_h_89,
-    sync: *mut __SlateRecord_ioctl_h_44,
-    te1: *mut __SlateRecord_ioctl_h_51,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7676,13 +7734,31 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_if_h_210 {
+    raw_hdlc: *mut __SlateRecord_ioctl_h_53,
+    cisco: *mut __SlateRecord_ioctl_h_77,
+    fr: *mut __SlateRecord_ioctl_h_58,
+    fr_pvc: *mut __SlateRecord_ioctl_h_68,
+    fr_pvc_info: *mut __SlateRecord_ioctl_h_72,
+    x25: *mut __SlateRecord_ioctl_h_82,
+    sync: *mut __SlateRecord_ioctl_h_40,
+    te1: *mut __SlateRecord_ioctl_h_46,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rhashtable_compare_arg {
+    ht: *mut rhashtable,
+    key: *const (),
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_if_h_236 {
     ifrn_name: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7702,15 +7778,6 @@ union __SlateRecord_if_h_241 {
     ifru_settings: if_settings,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rhashtable_compare_arg {
-    ht: *mut rhashtable,
-    key: *const (),
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhashtable_params {
@@ -7727,7 +7794,6 @@ struct rhashtable_params {
     obj_cmpfn: Option<unsafe extern "C" fn(*mut rhashtable_compare_arg, *const ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhashtable {
@@ -7740,9 +7806,8 @@ struct rhashtable {
     run_irq_work: irq_work,
     mutex: mutex,
     lock: spinlock,
-    nelems: __SlateRecord_types_h_190,
+    nelems: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7751,14 +7816,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 // == WRITE
 // == READ
@@ -7773,13 +7836,6 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sockaddr {
@@ -7787,53 +7843,45 @@ struct sockaddr {
     sa_data: [u8; 14],
 }
 
-
 // Supported address families.
 // Internet IP Protocol
 // IP version 6
 // Nonblocking io
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_44 {
+struct kmem_cache {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_ioctl_h_40 {
     clock_rate: u32,
     clock_type: u32,
     loopback: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_51 {
+struct __SlateRecord_ioctl_h_46 {
     clock_rate: u32,
     clock_type: u32,
     loopback: u16,
     slot_map: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_56 {
+struct __SlateRecord_ioctl_h_53 {
     encoding: u16,
     parity: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_66 {
+struct __SlateRecord_ioctl_h_58 {
     t391: u32,
     t392: u32,
     n391: u32,
@@ -7843,55 +7891,37 @@ struct __SlateRecord_ioctl_h_66 {
     dce: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_70 {
+struct __SlateRecord_ioctl_h_68 {
     dlci: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_75 {
+struct __SlateRecord_ioctl_h_72 {
     dlci: u32,
     master: [u8; 16],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_80 {
+struct __SlateRecord_ioctl_h_77 {
     interval: u32,
     timeout: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_key_h_117 {
-    __slate_anon_0: __SlateRecord_key_h_118,
-    x: u64,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_key_h_118 {
-    desc_len: u16,
-    desc: [u8; 6],
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_89 {
+struct __SlateRecord_ioctl_h_82 {
     dce: u16,
     modulo: u32,
     window: u32,
@@ -7900,6 +7930,19 @@ struct __SlateRecord_ioctl_h_89 {
     n2: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_key_h_117 {
+    __slate_anon_0: __SlateRecord_key_h_118,
+    x: u64,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_key_h_118 {
+    desc_len: u16,
+    desc: [u8; 6],
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7912,6 +7955,13 @@ struct ifmap {
     port: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct if_settings {
+    r#type: u32,
+    size: u32,
+    ifs_ifsu: __SlateRecord_if_h_210,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7920,12 +7970,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7934,14 +7981,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7953,14 +7998,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7969,15 +8012,12 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct if_settings {
-    r#type: u32,
-    size: u32,
-    ifs_ifsu: __SlateRecord_if_h_210,
+struct ifreq {
+    ifr_ifrn: __SlateRecord_if_h_236,
+    ifr_ifru: __SlateRecord_if_h_241,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7986,30 +8026,9 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ifreq {
-    ifr_ifrn: __SlateRecord_if_h_236,
-    ifr_ifru: __SlateRecord_if_h_241,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_pid_h_62 {
-    ino: u64,
-    pidfs_hash: rhash_head,
-    stashed: *mut dentry,
-    attr: *mut pidfs_attr,
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8021,6 +8040,14 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_pid_h_62 {
+    ino: u64,
+    pidfs_hash: rhash_head,
+    stashed: *mut dentry,
+    attr: *mut pidfs_attr,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8035,9 +8062,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8047,21 +8073,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8070,27 +8093,17 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8100,13 +8113,15 @@ struct exception_table_entry {
     data: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8115,7 +8130,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -8123,7 +8137,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8135,16 +8148,6 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
@@ -8152,6 +8155,13 @@ union key_payload {
     data: [*mut (); 4],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_quota_h_69 {
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8160,7 +8170,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8173,8 +8182,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -8185,42 +8194,39 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -8240,7 +8246,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -8251,7 +8256,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8267,24 +8271,26 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -8295,7 +8301,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8309,7 +8314,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -8317,64 +8321,43 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct export_operations {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kstatfs {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct mount {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fsnotify_sb_info {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kstatfs {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mount {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mtd_info {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8383,21 +8366,23 @@ struct core_thread {
     next: *mut core_thread,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -8412,7 +8397,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits317U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -8462,6 +8447,24 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
+// group exit in progress
+fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
+    let mut __v0: u64;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_388() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8470,7 +8473,6 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
@@ -8478,42 +8480,9 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
-// group exit in progress
-fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_388() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
-}
-
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_dcache_h_50 {
-    __slate_anon_0: __SlateRecord_dcache_h_51,
-    hash_len: u64,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_dcache_h_51 {
-    hash: u32,
-    len: u32,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8524,12 +8493,33 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_dcache_h_50 {
+    __slate_anon_0: __SlateRecord_dcache_h_51,
+    hash_len: u64,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
+struct __SlateRecord_dcache_h_51 {
+    hash: u32,
+    len: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct percpu_rw_semaphore {
+    rss: rcu_sync,
+    read_count: *mut u32,
+    writer: rcuwait,
+    waiters: wait_queue_head,
+    block: __SlateRecord_types_h_188,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8537,7 +8527,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8548,30 +8537,15 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct percpu_rw_semaphore {
-    rss: rcu_sync,
-    read_count: *mut u32,
-    writer: rcuwait,
-    waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct request_queue {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8579,7 +8553,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8595,7 +8568,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -8610,7 +8582,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -8620,14 +8591,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8642,19 +8612,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -8666,63 +8623,18 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct readahead_control {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8745,12 +8657,43 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
+struct fsnotify_mark_connector {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fs_parameter_spec {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_kattr {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_fs_h_272 {
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_fs_h_276 {
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct readahead_control {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8767,6 +8710,9 @@ struct qc_type_state {
     nextents: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8774,61 +8720,6 @@ struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_fs_h_790 {
-    i_nlink: u32,
-    __i_nlink: u32,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_fs_h_834 {
-    i_dentry: hlist_head,
-    i_rcu: callback_head,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_fs_h_846 {
-    i_fop: *const file_operations,
-    free_inode: Option<unsafe extern "C" fn(*mut inode)>,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_fs_h_852 {
-    i_devices: list_head,
-    i_linklen: i32,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_fs_h_856 {
-    i_pipe: *mut pipe_inode_info,
-    i_cdev: *mut cdev,
-    i_link: *mut u8,
-    i_dir_seq: u32,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct cdev {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8843,6 +8734,50 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_fs_h_790 {
+    i_nlink: u32,
+    __i_nlink: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_fs_h_834 {
+    i_dentry: hlist_head,
+    i_rcu: callback_head,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_fs_h_846 {
+    i_fop: *const file_operations,
+    free_inode: Option<unsafe extern "C" fn(*mut inode)>,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock_context {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_fs_h_852 {
+    i_devices: list_head,
+    i_linklen: i32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_fs_h_856 {
+    i_pipe: *mut pipe_inode_info,
+    i_cdev: *mut cdev,
+    i_link: *mut u8,
+    i_dir_seq: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8860,6 +8795,14 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct quota_format_type {
+    qf_fmt_id: i32,
+    qf_ops: *const quota_format_ops,
+    qf_owner: *mut module,
+    qf_next: *mut quota_format_type,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8868,14 +8811,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8886,34 +8827,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct quota_format_type {
-    qf_fmt_id: i32,
-    qf_ops: *const quota_format_ops,
-    qf_owner: *mut module,
-    qf_next: *mut quota_format_type,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8925,6 +8845,9 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8935,7 +8858,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8970,7 +8892,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -8991,7 +8912,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -9012,7 +8933,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -9021,7 +8942,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -9042,7 +8963,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -9053,6 +8973,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct qstr {
+    __slate_anon_0: __SlateRecord_dcache_h_50,
+    name: *const u8,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9062,15 +8988,6 @@ union __SlateRecord_moduleparam_h_89 {
     arr: *const kparam_array,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct qstr {
-    __slate_anon_0: __SlateRecord_dcache_h_50,
-    name: *const u8,
-}
-
-
 // 192 bytes
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9078,7 +8995,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9101,7 +9017,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -9122,14 +9037,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9138,21 +9051,17 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9163,66 +9072,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_409() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_409() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -9230,28 +9108,34 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
+struct kernel_symbol {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct module_sect_attrs {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct module_notes_attrs {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct trace_event_call {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct trace_eval_map {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits695U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct driver_private {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_driver_h_126 {
-    post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9260,53 +9144,37 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
+struct __SlateRecord_driver_h_126 {
+    post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_device_h_108 {
-    show: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>,
-    show_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *mut u8) -> i64>,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_device_h_114 {
-    store: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>,
-    store_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *const u8, u64) -> i64>,
-}
-
+struct msi_device_data {}
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -9333,6 +9201,19 @@ struct iattr {
     ia_file: *mut file,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_device_h_108 {
+    show: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>,
+    show_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *mut u8) -> i64>,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_device_h_114 {
+    store: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>,
+    store_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *const u8, u64) -> i64>,
+}
 
 // non-RWF related bits - start at 16
 #[repr(C)]
@@ -9347,7 +9228,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9372,7 +9252,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -9380,7 +9259,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -9391,6 +9270,12 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
+// XArray tags, for tagging dirty and writeback pages in the pagecache.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct inode_state_flags {
+    __state: u32,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9399,26 +9284,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
-
-// XArray tags, for tagging dirty and writeback pages in the pagecache.
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct inode_state_flags {
-    __state: u32,
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9428,8 +9300,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -9460,12 +9332,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -9476,6 +9348,19 @@ struct inode {
     i_private: *mut (),
 }
 
+// Get bit address from inode->i_state to use with wait_var_event()
+// infrastructre.
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fown_struct {
+    file: *mut file,
+    lock: rwlock,
+    pid: *mut pid,
+    pid_type: u32,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
+    signum: i32,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9500,7 +9385,6 @@ struct __SlateRecord_bpf_h_1528 {
     excl_prog_hash_size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1581 {
@@ -9510,14 +9394,12 @@ struct __SlateRecord_bpf_h_1581 {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1584 {
     value: u64,
     next_key: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9531,7 +9413,6 @@ struct __SlateRecord_bpf_h_1591 {
     elem_flags: u64,
     flags: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9569,14 +9450,12 @@ struct __SlateRecord_bpf_h_1608 {
     keyring_id: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1633 {
     attach_prog_fd: u32,
     attach_btf_obj_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9586,7 +9465,6 @@ struct __SlateRecord_bpf_h_1674 {
     file_flags: u32,
     path_fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9600,7 +9478,6 @@ struct __SlateRecord_bpf_h_1687 {
     expected_revision: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1688 {
@@ -9608,14 +9485,12 @@ union __SlateRecord_bpf_h_1688 {
     target_ifindex: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1696 {
     relative_fd: u32,
     relative_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9637,7 +9512,6 @@ struct __SlateRecord_bpf_h_1703 {
     batch_size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1727 {
@@ -9646,7 +9520,6 @@ struct __SlateRecord_bpf_h_1727 {
     open_flags: u32,
     fd_by_id_token_fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9658,7 +9531,6 @@ union __SlateRecord_bpf_h_1728 {
     link_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1740 {
@@ -9666,7 +9538,6 @@ struct __SlateRecord_bpf_h_1740 {
     info_len: u32,
     info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9684,7 +9555,6 @@ struct __SlateRecord_bpf_h_1746 {
     revision: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1747 {
@@ -9692,14 +9562,12 @@ union __SlateRecord_bpf_h_1747 {
     target_ifindex: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1755 {
     prog_cnt: u32,
     count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9709,7 +9577,6 @@ struct __SlateRecord_bpf_h_1769 {
     __slate_bits_0: __slate_bits::__SlateBits819U0,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9723,7 +9590,6 @@ struct __SlateRecord_bpf_h_1776 {
     btf_flags: u32,
     btf_token_fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9739,7 +9605,6 @@ struct __SlateRecord_bpf_h_1794 {
     probe_addr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1810 {
@@ -9750,7 +9615,6 @@ struct __SlateRecord_bpf_h_1810 {
     __slate_anon_4: __SlateRecord_bpf_h_1821,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1811 {
@@ -9758,14 +9622,12 @@ union __SlateRecord_bpf_h_1811 {
     map_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1815 {
     target_fd: u32,
     target_ifindex: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9783,7 +9645,6 @@ union __SlateRecord_bpf_h_1821 {
     tracing_multi: __SlateRecord_bpf_h_1887,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1823 {
@@ -9791,13 +9652,11 @@ struct __SlateRecord_bpf_h_1823 {
     iter_info_len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1827 {
     bpf_cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9809,14 +9668,12 @@ struct __SlateRecord_bpf_h_1834 {
     cookies: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1841 {
     target_btf_id: u32,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9827,7 +9684,6 @@ struct __SlateRecord_bpf_h_1850 {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1856 {
@@ -9835,14 +9691,12 @@ struct __SlateRecord_bpf_h_1856 {
     expected_revision: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1857 {
     relative_fd: u32,
     relative_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9857,14 +9711,12 @@ struct __SlateRecord_bpf_h_1863 {
     path_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1873 {
     __slate_anon_0: __SlateRecord_bpf_h_1874,
     expected_revision: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9873,14 +9725,12 @@ union __SlateRecord_bpf_h_1874 {
     relative_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1880 {
     __slate_anon_0: __SlateRecord_bpf_h_1881,
     expected_revision: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9889,7 +9739,6 @@ union __SlateRecord_bpf_h_1881 {
     relative_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1887 {
@@ -9897,7 +9746,6 @@ struct __SlateRecord_bpf_h_1887 {
     cookies: u64,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9908,14 +9756,12 @@ struct __SlateRecord_bpf_h_1895 {
     __slate_anon_3: __SlateRecord_bpf_h_1904,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1897 {
     new_prog_fd: u32,
     new_map_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9924,13 +9770,11 @@ union __SlateRecord_bpf_h_1904 {
     old_map_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1916 {
     link_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9938,14 +9782,12 @@ struct __SlateRecord_bpf_h_1920 {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1924 {
     link_fd: u32,
     flags: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9955,14 +9797,12 @@ struct __SlateRecord_bpf_h_1929 {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1935 {
     flags: u32,
     bpffs_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9973,7 +9813,6 @@ struct __SlateRecord_bpf_h_1940 {
     prog_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1947 {
@@ -9982,21 +9821,17 @@ struct __SlateRecord_bpf_h_1947 {
     flags: u32,
 }
 
-
-// Get bit address from inode->i_state to use with wait_var_event()
-// infrastructre.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fown_struct {
-    file: *mut file,
-    lock: rwlock,
-    pid: *mut pid,
-    pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
-    signum: i32,
+struct file_ra_state {
+    start: u64,
+    size: u32,
+    async_size: u32,
+    ra_pages: u32,
+    order: u16,
+    mmap_miss: u16,
+    prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10018,7 +9853,6 @@ union __SlateRecord_bpf_h_6842 {
     sockmap: __SlateRecord_bpf_h_6967,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6843 {
@@ -10027,7 +9861,6 @@ struct __SlateRecord_bpf_h_6843 {
     __slate_bits_0: __slate_bits::__SlateBits852U0,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10039,14 +9872,12 @@ struct __SlateRecord_bpf_h_6849 {
     cookie: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6856 {
     cgroup_id: u64,
     attach_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10057,20 +9888,17 @@ struct __SlateRecord_bpf_h_6860 {
     __slate_anon_3: __SlateRecord_bpf_h_6873,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_6868 {
     map: __SlateRecord_bpf_h_6869,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6869 {
     map_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10079,14 +9907,12 @@ union __SlateRecord_bpf_h_6873 {
     task: __SlateRecord_bpf_h_6878,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6874 {
     cgroup_id: u64,
     order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10095,7 +9921,6 @@ struct __SlateRecord_bpf_h_6878 {
     pid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6884 {
@@ -10103,20 +9928,17 @@ struct __SlateRecord_bpf_h_6884 {
     attach_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6888 {
     ifindex: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6891 {
     map_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10127,7 +9949,6 @@ struct __SlateRecord_bpf_h_6894 {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6900 {
@@ -10137,7 +9958,6 @@ struct __SlateRecord_bpf_h_6900 {
     missed: u64,
     cookies: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10152,7 +9972,6 @@ struct __SlateRecord_bpf_h_6907 {
     pid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6917 {
@@ -10165,7 +9984,6 @@ struct __SlateRecord_bpf_h_6917 {
     cookies: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6926 {
@@ -10173,7 +9991,6 @@ struct __SlateRecord_bpf_h_6926 {
     __slate_bits_0: __slate_bits::__SlateBits868U0,
     __slate_anon_2: __SlateRecord_bpf_h_6929,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10184,7 +10001,6 @@ union __SlateRecord_bpf_h_6929 {
     event: __SlateRecord_bpf_h_6951,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6930 {
@@ -10194,7 +10010,6 @@ struct __SlateRecord_bpf_h_6930 {
     cookie: u64,
     ref_ctr_offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10207,7 +10022,6 @@ struct __SlateRecord_bpf_h_6937 {
     cookie: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6945 {
@@ -10216,7 +10030,6 @@ struct __SlateRecord_bpf_h_6945 {
     __slate_bits_0: __slate_bits::__SlateBits872U0,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10227,14 +10040,12 @@ struct __SlateRecord_bpf_h_6951 {
     cookie: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6959 {
     ifindex: u32,
     attach_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10243,27 +10054,12 @@ struct __SlateRecord_bpf_h_6963 {
     attach_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6967 {
     map_id: u32,
     attach_type: u32,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_ra_state {
-    start: u64,
-    size: u32,
-    async_size: u32,
-    ra_pages: u32,
-    order: u16,
-    mmap_miss: u16,
-    prev_pos: i64,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10286,9 +10082,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -10305,7 +10100,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10346,29 +10140,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_memremap_h_143 {
-    range: range,
-    __slate_anon_1: __SlateRecord_memremap_h_145,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145 {
-    __empty_ranges: __SlateRecord_memremap_h_145_2,
-    ranges: [range; 0],
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10401,25 +10172,23 @@ struct inode_operations {
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_memremap_h_143 {
+    range: range,
+    __slate_anon_1: __SlateRecord_memremap_h_145,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_h_754 {
-    vma: *mut vm_area_struct,
-    gfp_mask: u32,
-    pgoff: u64,
-    address: u64,
-    real_address: u64,
+struct __SlateRecord_memremap_h_145 {
+    __empty_ranges: __SlateRecord_memremap_h_145_2,
+    ranges: [range; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_mm_h_768 {
-    orig_pte: __SlateRecord_pgtable_64_types_h_21,
-    orig_pmd: __SlateRecord_pgtable_64_types_h_22,
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -10454,14 +10223,22 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_mm_h_754 {
+    vma: *mut vm_area_struct,
+    gfp_mask: u32,
+    pgoff: u64,
+    address: u64,
+    real_address: u64,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_btf_h_64 {
-    size: u32,
-    r#type: u32,
+union __SlateRecord_mm_h_768 {
+    orig_pte: __SlateRecord_pgtable_64_types_h_21,
+    orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10470,12 +10247,12 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct btf {
+union __SlateRecord_btf_h_64 {
+    size: u32,
+    r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10483,6 +10260,9 @@ struct compat_robust_list {
     next: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct btf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10491,13 +10271,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_verifier_log {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10521,6 +10294,9 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_verifier_log {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10533,7 +10309,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -10542,7 +10317,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10556,44 +10330,6 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct time_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
-
-#[repr(C, align(64))]
-#[derive(Clone, Copy)]
-struct __SlateRecord_ns_common_types_h_112 {
-    __ns_ref: refcount_struct,
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
@@ -10601,42 +10337,31 @@ struct kparam_string {
     string: *mut u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_user_namespace_h_26 {
-    __slate_anon_0: __SlateRecord_user_namespace_h_27,
-    __slate_anon_1: __SlateRecord_user_namespace_h_31,
-}
-
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_user_namespace_h_27 {
-    extent: [uid_gid_extent; 5],
-    nr_extents: u32,
-}
-
+struct proc_ns_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_user_namespace_h_31 {
-    forward: *mut uid_gid_extent,
-    reverse: *mut uid_gid_extent,
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
+struct uts_namespace {}
 
-
-#[repr(C)]
+#[repr(C, align(64))]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
+struct __SlateRecord_ns_common_types_h_112 {
+    __ns_ref: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10648,6 +10373,34 @@ struct kparam_array {
     elem: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_user_namespace_h_26 {
+    __slate_anon_0: __SlateRecord_user_namespace_h_27,
+    __slate_anon_1: __SlateRecord_user_namespace_h_31,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_user_namespace_h_27 {
+    extent: [uid_gid_extent; 5],
+    nr_extents: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_user_namespace_h_31 {
+    forward: *mut uid_gid_extent,
+    reverse: *mut uid_gid_extent,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct binfmt_misc {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10655,14 +10408,12 @@ struct latch_tree_node {
     node: [rb_node; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10673,7 +10424,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -10683,7 +10433,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10696,14 +10445,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10714,7 +10461,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10724,7 +10470,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10786,9 +10531,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10799,13 +10543,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -10815,6 +10552,9 @@ struct of_device_id {
     data: *const (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct cgroup_taskset {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10841,12 +10581,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10854,11 +10591,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10868,51 +10604,6 @@ struct device_attribute {
     __slate_anon_2: __SlateRecord_device_h_114,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_cgroup_defs_h_644 {
-    __slate_anon_0: __SlateRecord_cgroup_defs_h_645,
-    __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645 {
-    __empty_ancestors: __SlateRecord_cgroup_defs_h_645_2,
-    ancestors: [*mut cgroup; 0],
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_646 {
-    _root_ancestor: *mut cgroup,
-    __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648 {
-    __empty__low_ancestors: __SlateRecord_cgroup_defs_h_648_2,
-    _low_ancestors: [*mut cgroup; 0],
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_dma_parameters {
@@ -10921,6 +10612,41 @@ struct device_dma_parameters {
     segment_boundary_mask: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_cgroup_defs_h_644 {
+    __slate_anon_0: __SlateRecord_cgroup_defs_h_645,
+    __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_cgroup_defs_h_645 {
+    __empty_ancestors: __SlateRecord_cgroup_defs_h_645_2,
+    ancestors: [*mut cgroup; 0],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_cgroup_defs_h_645_2 {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_cgroup_defs_h_646 {
+    _root_ancestor: *mut cgroup,
+    __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_cgroup_defs_h_648 {
+    __empty__low_ancestors: __SlateRecord_cgroup_defs_h_648_2,
+    _low_ancestors: [*mut cgroup; 0],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10931,43 +10657,6 @@ struct dev_links_info {
     status: u32,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct disk_stats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_pin {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ftrace_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_verifier_env {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
@@ -10975,6 +10664,29 @@ struct dev_msi_info {
     data: *mut msi_device_data,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct blk_holder_ops {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct partition_meta_info {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fs_pin {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ftrace_ops {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_verifier_env {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10985,31 +10697,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_arena {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_iter_aux_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_local_storage_map {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_func_state {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11054,6 +10741,21 @@ struct device {
     flags: [u64; 1],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_arena {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_iter_aux_info {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_local_storage_map {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_func_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11079,10 +10781,9 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits515U0,
 }
 
-
 #[inline(always)]
 fn sched_smt_active() -> bool {
-static_branch_likely!(unsafe { core::ptr::addr_of_mut!(sched_smt_present) }) != 0
+    static_branch_likely__2!(core::ptr::addr_of_mut!(sched_smt_present)) != 0
 }
 
 // ld/ldx fields
@@ -11103,7 +10804,6 @@ struct bpf_insn {
     off: i16,
     imm: i32,
 }
-
 
 // 1 << 13
 // insn[0].src_reg:  BPF_PSEUDO_FUNC
@@ -11139,7 +10839,6 @@ union bpf_attr {
     prog_stream_read: __SlateRecord_bpf_h_1940,
     prog_assoc_struct_ops: __SlateRecord_bpf_h_1947,
 }
-
 
 // The description below is an attempt at providing documentation to eBPF
 // developers about the multiple available eBPF helper functions. It can be
@@ -15187,15 +14886,6 @@ struct bpf_link_info {
     __slate_anon_3: __SlateRecord_bpf_h_6842,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_bpf_h_256 {
-    kptr: btf_field_kptr,
-    graph_root: btf_field_graph_root,
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_func_info {
@@ -15203,20 +14893,12 @@ struct bpf_func_info {
     type_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_bpf_h_329 {
-    work: work_struct,
-    rcu: callback_head,
+union __SlateRecord_bpf_h_256 {
+    kptr: btf_field_kptr,
+    graph_root: btf_field_graph_root,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_offload_dev {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15227,6 +14909,16 @@ struct bpf_line_info {
     line_col: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_bpf_h_329 {
+    work: work_struct,
+    rcu: callback_head,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_offload_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15236,7 +14928,6 @@ struct sock_filter {
     jf: u8,
     k: u32,
 }
-
 
 // RATIONALE. Negative offsets are invalid in BPF.
 // We use them to reference ancillary data.
@@ -15253,6 +14944,14 @@ struct vmem_altmap {
     alloc: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dev_pagemap_ops {
+    folio_free: Option<unsafe extern "C" fn(*mut folio)>,
+    migrate_to_ram: Option<unsafe extern "C" fn(*mut vm_fault) -> u32>,
+    memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
+    folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15260,7 +14959,6 @@ union __SlateRecord_bpf_h_996 {
     __slate_anon_0: __SlateRecord_bpf_h_997,
     arg_type: [u32; 12],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15272,7 +14970,6 @@ struct __SlateRecord_bpf_h_997 {
     arg5_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1006 {
@@ -15281,7 +14978,6 @@ union __SlateRecord_bpf_h_1006 {
     __slate_anon_2: __SlateRecord_bpf_h_1015,
     arg_size: [u64; 12],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15293,7 +14989,6 @@ struct __SlateRecord_bpf_h_1007 {
     arg5_btf_id: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1015 {
@@ -15303,34 +14998,6 @@ struct __SlateRecord_bpf_h_1015 {
     arg4_size: u64,
     arg5_size: u64,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct dev_pagemap_ops {
-    folio_free: Option<unsafe extern "C" fn(*mut folio)>,
-    migrate_to_ram: Option<unsafe extern "C" fn(*mut vm_fault) -> u32>,
-    memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
-    folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_bpf_h_1109 {
-    ctx_field_size: i32,
-    __slate_anon_1: __SlateRecord_bpf_h_1111,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1111 {
-    btf: *mut btf,
-    btf_id: u32,
-    ref_id: u32,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15347,12 +15014,20 @@ struct dev_pagemap {
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_bpf_h_1109 {
+    ctx_field_size: i32,
+    __slate_anon_1: __SlateRecord_bpf_h_1111,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_reg_state {
+struct __SlateRecord_bpf_h_1111 {
+    btf: *mut btf,
+    btf_id: u32,
+    ref_id: u32,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -15371,6 +15046,9 @@ struct vm_fault {
     prealloc_pte: *mut page,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_reg_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15392,7 +15070,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -15447,7 +15124,6 @@ struct btf_type {
     __slate_anon_2: __SlateRecord_btf_h_64,
 }
 
-
 // BTF_KIND_INT is followed by a u32 and the following
 // is the 32 bits arrangement:
 // Attributes stored in the BTF_INT_ENCODING
@@ -15459,7 +15135,6 @@ struct btf_member {
     offset: u32,
 }
 
-
 // If the struct/union type info kind_flag is set, the
 // following two macros are used to access bitfield_size
 // and bit_offset from btf_member.offset.
@@ -15470,7 +15145,6 @@ struct static_call_mod {
     r#mod: *mut module,
     sites: *mut static_call_site,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15558,7 +15232,6 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_file {
@@ -15576,32 +15249,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_bpf_h_1393 {
-    rcu: callback_head,
-    work: work_struct,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1423 {
-    model: btf_func_model,
-    addr: *mut (),
-    ftrace_managed: bool,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1442 {
-    old_image: *mut bpf_tramp_image,
-    old_flags: u32,
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -15611,6 +15258,27 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_bpf_h_1393 {
+    rcu: callback_head,
+    work: work_struct,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_bpf_h_1423 {
+    model: btf_func_model,
+    addr: *mut (),
+    ftrace_managed: bool,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_bpf_h_1442 {
+    old_image: *mut bpf_tramp_image,
+    old_flags: u32,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15619,13 +15287,18 @@ struct ns_tree_root {
     ns_list_head: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ns_tree_node {
+    ns_node: rb_node,
+    ns_list_entry: list_head,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1705 {
     tail_call: __SlateRecord_bpf_h_1706,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15634,32 +15307,16 @@ struct __SlateRecord_bpf_h_1706 {
     key: u32,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ns_tree_node {
-    ns_node: rb_node,
-    ns_list_entry: list_head,
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_kfunc_desc_tab {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15673,21 +15330,9 @@ struct ns_common {
     ns_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1821_2 {
-    keyring_serial: i32,
-    keyring_type: u8,
-    verdict: u8,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_kfunc_btf_tab {
-}
-
+struct bpf_kfunc_desc_tab {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15703,22 +15348,17 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_bpf_h_1821_2 {
+    keyring_serial: i32,
+    keyring_type: u8,
+    verdict: u8,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_bpf_h_1892 {
-    work: work_struct,
-    rcu: callback_head,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_bpf_h_1926 {
-    digest: [u8; 32],
-    tag: [u8; 8],
-}
-
+struct bpf_kfunc_btf_tab {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15728,49 +15368,25 @@ struct uid_gid_extent {
     count: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_bpf_h_1892 {
+    work: work_struct,
+    rcu: callback_head,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_bpf_h_1926 {
+    digest: [u8; 32],
+    tag: [u8; 8],
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_bpf_h_1937 {
-    __slate_anon_0: __SlateRecord_bpf_h_1938,
-    __slate_anon_1: __SlateRecord_bpf_h_1939,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1938 {
-    __empty_insns: __SlateRecord_bpf_h_1938_2,
-    insns: [sock_filter; 0],
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1938_2 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1939 {
-    __empty_insnsi: __SlateRecord_bpf_h_1939_2,
-    insnsi: [bpf_insn; 0],
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1939_2 {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15780,8 +15396,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -15797,27 +15413,46 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_bpf_h_1937 {
+    __slate_anon_0: __SlateRecord_bpf_h_1938,
+    __slate_anon_1: __SlateRecord_bpf_h_1939,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_bpf_h_1938 {
+    __empty_insns: __SlateRecord_bpf_h_1938_2,
+    insns: [sock_filter; 0],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_bpf_h_1938_2 {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_bpf_h_1939 {
+    __empty_insnsi: __SlateRecord_bpf_h_1939_2,
+    insnsi: [bpf_insn; 0],
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_bpf_h_1939_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_bpf_h_1964 {
-    rcu: callback_head,
-    work: work_struct,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15829,20 +15464,12 @@ struct irq_affinity_notify {
     release: Option<unsafe extern "C" fn(*mut kref)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_bpf_h_2532 {
-    cgroup_storage: [*mut bpf_cgroup_storage; 2],
-    bpf_cookie: u64,
+union __SlateRecord_bpf_h_1964 {
+    rcu: callback_head,
+    work: work_struct,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_cgroup_storage {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15851,18 +15478,30 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_bpf_h_2532 {
+    cgroup_storage: [*mut bpf_cgroup_storage; 2],
+    bpf_cookie: u64,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xdp_frame {
-}
-
+struct bpf_cgroup_storage {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
+struct u64_stats_sync {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xdp_frame {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_local_h_10 {
+    a: __SlateRecord_types_h_195,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15872,39 +15511,25 @@ union __SlateRecord_in6_h_34 {
     u6_addr32: [u32; 4],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_local64_h_24 {
+    a: __SlateRecord_local_h_10,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_local_h_12 {
-    a: __SlateRecord_types_h_197,
+struct __SlateRecord_u64_stats_sync_h_73 {
+    v: __SlateRecord_local64_h_24,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_local64_h_26 {
-    a: __SlateRecord_local_h_12,
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_u64_stats_sync_h_75 {
-    v: __SlateRecord_local64_h_26,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15914,7 +15539,6 @@ struct cgroup_file {
     notify_timer: timer_list,
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15928,7 +15552,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -15938,7 +15562,6 @@ struct cgroup_subsys_state {
     kill_finish_work: work_struct,
     rstat_flush_next: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15967,14 +15590,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15984,31 +15605,6 @@ struct css_rstat_cpu {
     lnode: llist_node,
     owner: *mut cgroup_subsys_state,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_skbuff_h_339 {
-    __slate_anon_0: __SlateRecord_skbuff_h_339_2,
-    list: sk_buff_list,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_skbuff_h_339_2 {
-    next: *mut sk_buff,
-    prev: *mut sk_buff,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sk_buff_list {
-    next: *mut sk_buff,
-    prev: *mut sk_buff,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16020,6 +15616,38 @@ struct cgroup_rstat_base_cpu {
     last_subtree_bstat: cgroup_base_stat,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_skbuff_h_339 {
+    __slate_anon_0: __SlateRecord_skbuff_h_339_2,
+    list: sk_buff_list,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_skbuff_h_339_2 {
+    next: *mut sk_buff,
+    prev: *mut sk_buff,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct sk_buff_list {
+    next: *mut sk_buff,
+    prev: *mut sk_buff,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct cgroup_freezer_state {
+    freeze: bool,
+    e_freeze: bool,
+    nr_frozen_descendants: i32,
+    nr_frozen_tasks: i32,
+    freeze_seq: seqcount_spinlock,
+    freeze_start_nsec: u64,
+    frozen_nsec: u64,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16027,7 +15655,6 @@ union __SlateRecord_skbuff_h_463 {
     hwtstamp: i64,
     netdev_data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16038,7 +15665,6 @@ union __SlateRecord_skbuff_h_887 {
     ll_node: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_skbuff_h_888 {
@@ -16047,14 +15673,12 @@ struct __SlateRecord_skbuff_h_888 {
     __slate_anon_2: __SlateRecord_skbuff_h_893,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_893 {
     dev: *mut net_device,
     dev_scratch: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16063,14 +15687,12 @@ union __SlateRecord_skbuff_h_909 {
     skb_mstamp_ns: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_921 {
     __slate_anon_0: __SlateRecord_skbuff_h_922,
     tcp_tsorted_anchor: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16079,14 +15701,12 @@ struct __SlateRecord_skbuff_h_922 {
     destructor: Option<unsafe extern "C" fn(*mut sk_buff)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_970 {
     __slate_anon_0: __SlateRecord_skbuff_h_970_2,
     headers: __SlateRecord_skbuff_h_970_3,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16117,14 +15737,12 @@ struct __SlateRecord_skbuff_h_970_2 {
     kcov_handle: kcov_common_handle_id,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1041 {
     csum: u32,
     __slate_anon_1: __SlateRecord_skbuff_h_1043,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16133,14 +15751,12 @@ struct __SlateRecord_skbuff_h_1043 {
     csum_offset: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1051 {
     vlan_all: u32,
     __slate_anon_1: __SlateRecord_skbuff_h_1053,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16149,14 +15765,12 @@ struct __SlateRecord_skbuff_h_1053 {
     vlan_tci: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1059 {
     napi_id: u32,
     sender_cpu: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16165,14 +15779,12 @@ union __SlateRecord_skbuff_h_1068 {
     reserved_tailroom: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1073 {
     inner_protocol: u16,
     inner_ipproto: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16203,14 +15815,12 @@ struct __SlateRecord_skbuff_h_970_3 {
     kcov_handle: kcov_common_handle_id,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1041_2 {
     csum: u32,
     __slate_anon_1: __SlateRecord_skbuff_h_1043_2,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16219,14 +15829,12 @@ struct __SlateRecord_skbuff_h_1043_2 {
     csum_offset: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1051_2 {
     vlan_all: u32,
     __slate_anon_1: __SlateRecord_skbuff_h_1053_2,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16235,14 +15843,12 @@ struct __SlateRecord_skbuff_h_1053_2 {
     vlan_tci: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1059_2 {
     napi_id: u32,
     sender_cpu: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16251,7 +15857,6 @@ union __SlateRecord_skbuff_h_1068_2 {
     reserved_tailroom: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1073_2 {
@@ -16259,31 +15864,9 @@ union __SlateRecord_skbuff_h_1073_2 {
     inner_ipproto: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dst_entry {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct cgroup_freezer_state {
-    freeze: bool,
-    e_freeze: bool,
-    nr_frozen_descendants: i32,
-    nr_frozen_tasks: i32,
-    freeze_seq: seqcount_spinlock,
-    freeze_start_nsec: u64,
-    frozen_nsec: u64,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct prot_inuse {
-}
-
+struct dst_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16329,6 +15912,9 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct prot_inuse {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16338,13 +15924,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16371,7 +15956,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16409,7 +15993,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_namespace {
@@ -16419,7 +16002,6 @@ struct cgroup_namespace {
     root_cset: *mut css_set,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fprop_local_percpu {
@@ -16427,7 +16009,6 @@ struct fprop_local_percpu {
     period: u32,
     lock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16440,7 +16021,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -16459,7 +16040,6 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct backing_dev_info {
@@ -16473,7 +16053,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -16484,7 +16064,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -16492,7 +16071,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16503,10 +16081,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -16514,14 +16092,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16531,7 +16108,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16547,7 +16123,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xattr_handler {
@@ -16558,7 +16133,6 @@ struct xattr_handler {
     get: Option<unsafe extern "C" fn(*const xattr_handler, *mut dentry, *mut inode, *const u8, *mut (), u64) -> i32>,
     set: Option<unsafe extern "C" fn(*const xattr_handler, *mut mnt_idmap, *mut dentry, *mut inode, *const u8, *const (), u64, i32) -> i32>,
 }
-
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -16583,7 +16157,6 @@ struct pid_namespace {
     work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_iter_seq_info {
@@ -16592,7 +16165,6 @@ struct bpf_iter_seq_info {
     fini_seq_private: Option<unsafe extern "C" fn(*mut ())>,
     seq_priv_size: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16644,7 +16216,6 @@ struct bpf_map_ops {
     iter_seq_info: *const bpf_iter_seq_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct btf_field_kptr {
@@ -16653,7 +16224,6 @@ struct btf_field_kptr {
     dtor: Option<unsafe extern "C" fn(*mut ())>,
     btf_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16664,33 +16234,6 @@ struct btf_field_graph_root {
     value_rec: *mut btf_record,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_inet_frag_h_87 {
-    v4: frag_v4_compare_key,
-    v6: frag_v6_compare_key,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ipv4_devconf {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fib_rules_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fib_table {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct btf_field {
@@ -16700,6 +16243,24 @@ struct btf_field {
     __slate_anon_3: __SlateRecord_bpf_h_256,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_inet_frag_h_87 {
+    v4: frag_v4_compare_key,
+    v6: frag_v6_compare_key,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipv4_devconf {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fib_rules_ops {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fib_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16715,13 +16276,6 @@ struct btf_record {
     fields: [btf_field; 0],
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct inet_hashinfo {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_map_owner {
@@ -16734,12 +16288,9 @@ struct bpf_map_owner {
     expected_attach_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tcp_fastopen_context {
-}
-
+struct inet_hashinfo {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16763,22 +16314,25 @@ struct bpf_map {
     btf: *mut btf,
     name: [u8; 16],
     freeze_mutex: mutex,
-    refcnt: __SlateRecord_types_h_197,
-    usercnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
+    usercnt: __SlateRecord_types_h_195,
     __slate_anon_21: __SlateRecord_bpf_h_329,
-    writecnt: __SlateRecord_types_h_197,
+    writecnt: __SlateRecord_types_h_195,
     owner_lock: spinlock,
     owner: *mut bpf_map_owner,
     bypass_spec_v1: bool,
     frozen: bool,
     free_after_mult_rcu_gp: bool,
     free_after_rcu_gp: bool,
-    sleepable_refcnt: __SlateRecord_types_h_197,
+    sleepable_refcnt: __SlateRecord_types_h_195,
     elem_count: *mut i64,
     cookie: u64,
     excl_prog_sha: *mut u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tcp_fastopen_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16788,49 +16342,6 @@ struct bpf_map_dev_ops {
     map_update_elem: Option<unsafe extern "C" fn(*mut bpf_offloaded_map, *mut (), *mut (), u64) -> i32>,
     map_delete_elem: Option<unsafe extern "C" fn(*mut bpf_offloaded_map, *mut ()) -> i32>,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_ipv4_h_96 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct udp_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ip_ra_chain {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct inet_peer_base {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tcp_congestion_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct mr_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fib_notifier_ops {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16842,12 +16353,33 @@ struct bpf_offloaded_map {
     offloads: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_ipv4_h_96 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct neighbour {
-}
+struct udp_table {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ip_ra_chain {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct inet_peer_base {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tcp_congestion_ops {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mr_table {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fib_notifier_ops {}
 
 // bpf_type_flag contains a set of flags that are applicable to the values of
 // arg_type, ret_type and reg_type. For example, a pointer value may be null,
@@ -16880,6 +16412,9 @@ struct bpf_func_proto {
     allowed: Option<unsafe extern "C" fn(*const bpf_prog) -> bool>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct neighbour {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16891,42 +16426,35 @@ struct bpf_insn_access_aux {
     is_retval: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_prog_ops {
+    test_run: Option<unsafe extern "C" fn(*mut bpf_prog, *const bpf_attr, *mut bpf_attr) -> i32>,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipv6_devconf {
-}
-
+struct ipv6_devconf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fib6_info {
-}
-
+struct fib6_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt6_info {
-}
-
+struct rt6_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt6_statistics {
-}
-
+struct rt6_statistics {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fib6_table {
-}
-
+struct fib6_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seg6_pernet_data {
-}
-
+struct seg6_pernet_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16936,19 +16464,9 @@ struct __SlateRecord_ipv6_h_124 {
     seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ioam6_pernet_data {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_prog_ops {
-    test_run: Option<unsafe extern "C" fn(*mut bpf_prog, *const bpf_attr, *mut bpf_attr) -> i32>,
-}
-
+struct ioam6_pernet_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16961,13 +16479,6 @@ struct bpf_verifier_ops {
     convert_ctx_access: Option<unsafe extern "C" fn(u32, *const bpf_insn, *mut bpf_insn, *mut bpf_prog, *mut u32) -> u32>,
     btf_struct_access: Option<unsafe extern "C" fn(*mut bpf_verifier_log, *const bpf_reg_state, i32, i32) -> i32>,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nf_logger {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16983,12 +16494,9 @@ struct bpf_prog_offload {
     jited_len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nf_hook_entries {
-}
-
+struct nf_logger {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17000,6 +16508,9 @@ struct btf_func_model {
     arg_flags: [u8; 12],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct nf_hook_entries {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17014,7 +16525,6 @@ struct bpf_ksym {
     fp_end: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_tramp_skip {
@@ -17022,7 +16532,6 @@ struct bpf_tramp_skip {
     nop: *mut (),
     target: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17038,7 +16547,6 @@ struct bpf_tramp_image {
     skips: *mut bpf_tramp_skip,
     __slate_anon_9: __SlateRecord_bpf_h_1393,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17059,7 +16567,6 @@ struct bpf_trampoline {
     multi_attach: __SlateRecord_bpf_h_1442,
 }
 
-
 // Fits in 2048B
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17069,13 +16576,6 @@ struct bpf_func_info_aux {
     called: [bool; 2],
     verified: [bool; 2],
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nf_ct_event_notifier {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17091,6 +16591,9 @@ struct bpf_jit_poke_descriptor {
     insn_idx: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct nf_ct_event_notifier {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17103,7 +16606,6 @@ struct bpf_ctx_arg_aux {
     refcounted: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct btf_mod_pair {
@@ -17111,22 +16613,20 @@ struct btf_mod_pair {
     module: *mut module,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_stream {
-    capacity: __SlateRecord_types_h_190,
+    capacity: __SlateRecord_types_h_188,
     log: llist_head,
     lock: mutex,
     backlog_head: *mut llist_node,
     backlog_tail: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_prog_aux {
-    refcnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
     used_map_cnt: u32,
     used_btf_cnt: u32,
     max_ctx_offset: u32,
@@ -17217,7 +16717,6 @@ struct bpf_prog_aux {
     st_ops_assoc: *mut bpf_map,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_prog {
@@ -17236,23 +16735,10 @@ struct bpf_prog {
     __slate_anon_28: __SlateRecord_bpf_h_1937,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net_generic {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uevent_sock {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_link {
-    refcnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
     id: u32,
     r#type: u32,
     ops: *const bpf_link_ops,
@@ -17263,6 +16749,13 @@ struct bpf_link {
     sleepable: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct net_generic {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct uevent_sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17278,12 +16771,11 @@ struct bpf_link_ops {
     poll: Option<unsafe extern "C" fn(*mut file, *mut poll_table_struct) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_token {
     work: work_struct,
-    refcnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
     userns: *mut user_namespace,
     allowed_cmds: u64,
     allowed_maps: u64,
@@ -17291,7 +16783,6 @@ struct bpf_token {
     allowed_attachs: u64,
     security: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17310,14 +16801,12 @@ struct bpf_struct_ops {
     func_models: [btf_func_model; 64],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_prog_array_item {
     prog: *mut bpf_prog,
     __slate_anon_1: __SlateRecord_bpf_h_2532,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17326,27 +16815,24 @@ struct bpf_prog_array {
     items: [bpf_prog_array_item; 0],
 }
 
-
 fn unprivileged_ebpf_enabled() -> bool {
-false
+    false
 }
 
 // Per-cpu temp buffers used by printf-like helpers to store the bprintf binary
 // arguments representation.
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netlink_h_297 {
-    ctx: [u8; 48],
-    args: [i64; 6],
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
 struct in6_addr {
     in6_u: __SlateRecord_in6_h_34,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netlink_h_297 {
+    ctx: [u8; 48],
+    args: [i64; 6],
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17359,7 +16845,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -17368,7 +16853,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -17376,7 +16860,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17406,109 +16889,11 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_siphash_h_21 {
+struct __SlateRecord_siphash_h_19 {
     key: [u64; 2],
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct netpoll_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ethtool_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernel_hwtstamp_config {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct phy_device {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ip_tunnel_parm_kern {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct netdev_config {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct netdev_name_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sfp_bus {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct wireless_dev {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct udp_tunnel_nic_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct udp_tunnel_nic {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct xdp_buff {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct xdp_metadata_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ethtool_netdev_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct phy_link_topology {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct hwtstamp_provider {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17523,190 +16908,69 @@ struct tc_stats {
     backlog: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct netpoll_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_194 {
-    rx_packets: u64,
-    __rx_packets: __SlateRecord_types_h_197,
-}
-
+struct ethtool_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_195 {
-    tx_packets: u64,
-    __tx_packets: __SlateRecord_types_h_197,
-}
-
+struct kernel_hwtstamp_config {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_196 {
-    rx_bytes: u64,
-    __rx_bytes: __SlateRecord_types_h_197,
-}
-
+struct phy_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_197 {
-    tx_bytes: u64,
-    __tx_bytes: __SlateRecord_types_h_197,
-}
-
+struct ip_tunnel_parm_kern {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_198 {
-    rx_errors: u64,
-    __rx_errors: __SlateRecord_types_h_197,
-}
-
+struct netdev_config {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_199 {
-    tx_errors: u64,
-    __tx_errors: __SlateRecord_types_h_197,
-}
-
+struct netdev_name_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_200 {
-    rx_dropped: u64,
-    __rx_dropped: __SlateRecord_types_h_197,
-}
-
+struct sfp_bus {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_201 {
-    tx_dropped: u64,
-    __tx_dropped: __SlateRecord_types_h_197,
-}
-
+struct wireless_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_202 {
-    multicast: u64,
-    __multicast: __SlateRecord_types_h_197,
-}
-
+struct udp_tunnel_nic_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_203 {
-    collisions: u64,
-    __collisions: __SlateRecord_types_h_197,
-}
-
+struct udp_tunnel_nic {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_204 {
-    rx_length_errors: u64,
-    __rx_length_errors: __SlateRecord_types_h_197,
-}
-
+struct xdp_buff {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_205 {
-    rx_over_errors: u64,
-    __rx_over_errors: __SlateRecord_types_h_197,
-}
-
+struct xdp_metadata_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_206 {
-    rx_crc_errors: u64,
-    __rx_crc_errors: __SlateRecord_types_h_197,
-}
-
+struct ethtool_netdev_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_207 {
-    rx_frame_errors: u64,
-    __rx_frame_errors: __SlateRecord_types_h_197,
-}
-
+struct phy_link_topology {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_208 {
-    rx_fifo_errors: u64,
-    __rx_fifo_errors: __SlateRecord_types_h_197,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_209 {
-    rx_missed_errors: u64,
-    __rx_missed_errors: __SlateRecord_types_h_197,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_210 {
-    tx_aborted_errors: u64,
-    __tx_aborted_errors: __SlateRecord_types_h_197,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_211 {
-    tx_carrier_errors: u64,
-    __tx_carrier_errors: __SlateRecord_types_h_197,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_212 {
-    tx_fifo_errors: u64,
-    __tx_fifo_errors: __SlateRecord_types_h_197,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_213 {
-    tx_heartbeat_errors: u64,
-    __tx_heartbeat_errors: __SlateRecord_types_h_197,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_214 {
-    tx_window_errors: u64,
-    __tx_window_errors: __SlateRecord_types_h_197,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_215 {
-    rx_compressed: u64,
-    __rx_compressed: __SlateRecord_types_h_197,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_216 {
-    tx_compressed: u64,
-    __tx_compressed: __SlateRecord_types_h_197,
-}
-
+struct hwtstamp_provider {}
 
 // limit use to lower 4 bits
 #[repr(C)]
@@ -17722,13 +16986,167 @@ struct tc_sizespec {
     tsize: u32,
 }
 
-
 // MQPRIO
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct neigh_parms {
+union __SlateRecord_netdevice_h_194 {
+    rx_packets: u64,
+    __rx_packets: __SlateRecord_types_h_195,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_195 {
+    tx_packets: u64,
+    __tx_packets: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_196 {
+    rx_bytes: u64,
+    __rx_bytes: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_197 {
+    tx_bytes: u64,
+    __tx_bytes: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_198 {
+    rx_errors: u64,
+    __rx_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_199 {
+    tx_errors: u64,
+    __tx_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_200 {
+    rx_dropped: u64,
+    __rx_dropped: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_201 {
+    tx_dropped: u64,
+    __tx_dropped: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_202 {
+    multicast: u64,
+    __multicast: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_203 {
+    collisions: u64,
+    __collisions: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_204 {
+    rx_length_errors: u64,
+    __rx_length_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_205 {
+    rx_over_errors: u64,
+    __rx_over_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_206 {
+    rx_crc_errors: u64,
+    __rx_crc_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_207 {
+    rx_frame_errors: u64,
+    __rx_frame_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_208 {
+    rx_fifo_errors: u64,
+    __rx_fifo_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_209 {
+    rx_missed_errors: u64,
+    __rx_missed_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_210 {
+    tx_aborted_errors: u64,
+    __tx_aborted_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_211 {
+    tx_carrier_errors: u64,
+    __tx_carrier_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_212 {
+    tx_fifo_errors: u64,
+    __tx_fifo_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_213 {
+    tx_heartbeat_errors: u64,
+    __tx_heartbeat_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_214 {
+    tx_window_errors: u64,
+    __tx_window_errors: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_215 {
+    rx_compressed: u64,
+    __rx_compressed: __SlateRecord_types_h_195,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_216 {
+    tx_compressed: u64,
+    __tx_compressed: __SlateRecord_types_h_195,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17748,6 +17166,9 @@ struct ip_conntrack_stat {
     chaintoolong: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct neigh_parms {}
 
 // Maximum value in skb->csum_level
 #[repr(C)]
@@ -17758,7 +17179,6 @@ struct sk_buff_head {
     lock: spinlock,
 }
 
-
 // Set skb_shinfo(skb)->gso_size to this in case you want skb_segment to
 // segment using its current segmentation instead.
 #[repr(C)]
@@ -17766,7 +17186,6 @@ struct sk_buff_head {
 struct skb_shared_hwtstamps {
     __slate_anon_0: __SlateRecord_skbuff_h_463,
 }
-
 
 // DOC: dataref and headerless skbs
 //
@@ -17820,41 +17239,39 @@ struct sk_buff {
     extensions: *mut skb_ext,
 }
 
-
-// skb might have a dst pointer attached, refcounted or not.
-// _skb_refdst low order bit is set if refcount was _not_ taken
 fn skb_dst(skb: &sk_buff) -> *mut dst_entry {
-// If refdst was not refcounted, check we still are in a
-// rcu_read_lock section
-let mut __v0: i64;
-let mut __ret_warn_on: i32 = 0;
-let __v1: bool = (unsafe { (*(skb as *const sk_buff)).__slate_anon_4.__slate_anon_0._skb_refdst }) & 1 != 0 && rcu_read_lock_held() == 0;
-let __v2: bool = __v1 && rcu_read_lock_bh_held() == 0;
-__ret_warn_on = __v2 as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("648: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 648b - ., 3; .popsection\n# {0}", const 648 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_skb_dst_3, sym __slate_asm_string_skb_dst_4, const 1164 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("649: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 649b - ., 4; .popsection\n# {0}", const 649 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-((unsafe { (*(skb as *const sk_buff)).__slate_anon_4.__slate_anon_0._skb_refdst }) & !1) as *mut dst_entry
+    // If refdst was not refcounted, check we still are in a
+    // rcu_read_lock section
+    let __v0: bool = (unsafe { (*skb).__slate_anon_4.__slate_anon_0._skb_refdst })
+        & SKB_DST_NOREF != 0 && rcu_read_lock_held() == 0;
+    let __ret_warn_on: i32 = (__v0 && rcu_read_lock_bh_held() == 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "648: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 648b - ., 3; .popsection\n# {0}",
+                const 648i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_skb_dst_1,
+                sym __slate_asm_string_skb_dst_2,
+                const 1164i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "649: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 649b - ., 4; .popsection\n# {0}",
+                const 649i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    ((unsafe { (*skb).__slate_anon_4.__slate_anon_0._skb_refdst }) & SKB_DST_PTRMASK)
+        as *mut dst_entry
 }
 
 // Internal
@@ -17869,7 +17286,6 @@ struct skb_ext {
     __slate_pad_3: [u8; 2],
     data: [u8; 0],
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -17896,7 +17312,6 @@ struct dql {
     stall_cnt: u64,
 }
 
-
 // Set some static maximums
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17912,14 +17327,12 @@ struct netns_core {
     rps_default_mask: *mut cpumask,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ipstats_mib {
     mibs: [u64; 38],
     syncp: u64_stats_sync,
 }
-
 
 // ICMP
 #[repr(C)]
@@ -17928,29 +17341,11 @@ struct icmp_mib {
     mibs: [u64; 30],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct icmpmsg_mib {
-    mibs: [__SlateRecord_types_h_197; 512],
+    mibs: [__SlateRecord_types_h_195; 512],
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_835 {
-    __slate_anon_0: __SlateRecord_netdevice_h_836,
-    combined: u32,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_netdevice_h_836 {
-    count: u16,
-    offset: u16,
-}
-
 
 // ICMP6 (IPv6-ICMP)
 #[repr(C)]
@@ -17959,13 +17354,32 @@ struct icmpv6_mib {
     mibs: [u64; 7],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_835 {
+    __slate_anon_0: __SlateRecord_netdevice_h_836,
+    combined: u32,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_netdevice_h_836 {
+    count: u16,
+    offset: u16,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct icmpv6msg_mib {
-    mibs: [__SlateRecord_types_h_197; 512],
+    mibs: [__SlateRecord_types_h_195; 512],
 }
 
+// TCP
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tcp_mib {
+    mibs: [u64; 16],
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17977,7 +17391,6 @@ union __SlateRecord_netdevice_h_896 {
     mtk_wdma: __SlateRecord_netdevice_h_929,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_netdevice_h_897 {
@@ -17985,7 +17398,6 @@ struct __SlateRecord_netdevice_h_897 {
     proto: u16,
     h_dest: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17996,7 +17408,6 @@ struct __SlateRecord_netdevice_h_902 {
     inner_proto: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_904 {
@@ -18004,14 +17415,12 @@ union __SlateRecord_netdevice_h_904 {
     src_v6: in6_addr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_908 {
     dst_v4: in_addr,
     dst_v6: in6_addr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18021,14 +17430,12 @@ struct __SlateRecord_netdevice_h_915 {
     vlan_proto: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_netdevice_h_925 {
     port: i32,
     proto: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18040,14 +17447,12 @@ struct __SlateRecord_netdevice_h_929 {
     amsdu: u8,
 }
 
-
-// TCP
+// UDP
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tcp_mib {
-    mibs: [u64; 16],
+struct udp_mib {
+    mibs: [u64; 10],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18056,26 +17461,13 @@ struct __SlateRecord_netdevice_h_953 {
     proto: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xdp_dev_bulk_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xdp_dev_bulk_queue {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_xdp_link {
-}
-
-
-// UDP
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct udp_mib {
-    mibs: [u64; 10],
-}
-
+struct bpf_xdp_link {}
 
 // Linux
 #[repr(C)]
@@ -18084,48 +17476,8 @@ struct linux_mib {
     mibs: [u64; 136],
 }
 
-
 // Linux Xfrm
 // Linux TLS
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_1024 {
-    __slate_anon_0: __SlateRecord_netdevice_h_1026,
-    __slate_anon_1: __SlateRecord_netdevice_h_1032,
-    xsk: __SlateRecord_netdevice_h_1036,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_netdevice_h_1026 {
-    flags: u32,
-    prog: *mut bpf_prog,
-    extack: *mut netlink_ext_ack,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_netdevice_h_1032 {
-    offmap: *mut bpf_offloaded_map,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_netdevice_h_1036 {
-    pool: *mut xsk_buff_pool,
-    queue_id: u16,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct xsk_buff_pool {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netns_mib {
@@ -18142,6 +17494,38 @@ struct netns_mib {
     proc_net_devsnmp6: *mut proc_dir_entry,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_1024 {
+    __slate_anon_0: __SlateRecord_netdevice_h_1026,
+    __slate_anon_1: __SlateRecord_netdevice_h_1032,
+    xsk: __SlateRecord_netdevice_h_1036,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_netdevice_h_1026 {
+    flags: u32,
+    prog: *mut bpf_prog,
+    extack: *mut netlink_ext_ack,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_netdevice_h_1032 {
+    offmap: *mut bpf_offloaded_map,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_netdevice_h_1036 {
+    pool: *mut xsk_buff_pool,
+    queue_id: u16,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xsk_buff_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18149,44 +17533,6 @@ struct unix_table {
     locks: *mut spinlock,
     buckets: *mut hlist_head,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_2169 {
-    __slate_anon_0: __SlateRecord_netdevice_h_2169_2,
-    priv_flags_fast: __SlateRecord_netdevice_h_2169_3,
-}
-
-
-#[repr(C, align(8))]
-#[derive(Clone, Copy)]
-struct __SlateRecord_netdevice_h_2169_2 {
-    __slate_bits_0: __slate_bits::__SlateBits1275U0,
-}
-
-
-#[repr(C, align(8))]
-#[derive(Clone, Copy)]
-struct __SlateRecord_netdevice_h_2169_3 {
-    __slate_bits_0: __slate_bits::__SlateBits1276U0,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_mprog_entry {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_netdevice_h_2204 {
-    lstats: *mut pcpu_lstats,
-    tstats: *mut pcpu_sw_netstats,
-    dstats: *mut pcpu_dstats,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18196,6 +17542,36 @@ struct netns_unix {
     ctl: *mut ctl_table_header,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_2169 {
+    __slate_anon_0: __SlateRecord_netdevice_h_2169_2,
+    priv_flags_fast: __SlateRecord_netdevice_h_2169_3,
+}
+
+#[repr(C, align(8))]
+#[derive(Clone, Copy)]
+struct __SlateRecord_netdevice_h_2169_2 {
+    __slate_bits_0: __slate_bits::__SlateBits1275U0,
+}
+
+#[repr(C, align(8))]
+#[derive(Clone, Copy)]
+struct __SlateRecord_netdevice_h_2169_3 {
+    __slate_bits_0: __slate_bits::__SlateBits1276U0,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_mprog_entry {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_netdevice_h_2204 {
+    lstats: *mut pcpu_lstats,
+    tstats: *mut pcpu_sw_netstats,
+    dstats: *mut pcpu_dstats,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18203,7 +17579,6 @@ struct netns_packet {
     sklist_lock: mutex,
     sklist: hlist_head,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -18218,55 +17593,10 @@ struct fqdir {
     __slate_pad_7: [u8; 23],
     rhashtable: rhashtable,
     __slate_pad_9: [u8; 32],
-    mem: __SlateRecord_types_h_197,
+    mem: __SlateRecord_types_h_195,
     destroy_work: work_struct,
     free_list: llist_node,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct inet6_dev {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct netdev_rx_queue {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_netdevice_h_2264 {
-    upper: list_head,
-    lower: list_head,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct xsk_tx_metadata_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ndisc_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct in_device {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct cpu_rmap {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18279,30 +17609,36 @@ struct frag_v4_compare_key {
     protocol: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct inet6_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct netdev_stat_ops {
-}
-
+struct netdev_rx_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct netdev_queue_mgmt_ops {
+struct __SlateRecord_netdevice_h_2264 {
+    upper: list_head,
+    lower: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct devlink_port {
-}
-
+struct xsk_tx_metadata_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dim_irq_moder {
-}
+struct ndisc_ops {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct in_device {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct cpu_rmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18314,14 +17650,21 @@ struct frag_v6_compare_key {
     iif: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct netdev_stat_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_vmalloc_h_53 {
-    next: *mut vm_struct,
-    llnode: llist_node,
-}
+struct netdev_queue_mgmt_ops {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct devlink_port {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dim_irq_moder {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18344,6 +17687,12 @@ struct inet_frag_queue {
     rcu: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_vmalloc_h_53 {
+    next: *mut vm_struct,
+    llnode: llist_node,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18359,13 +17708,6 @@ struct inet_frags {
     completion: completion,
 }
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net_rate_estimator {
-}
-
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct local_ports {
@@ -18373,14 +17715,16 @@ struct local_ports {
     warned: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct net_rate_estimator {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ping_group_range {
     lock: seqlock,
-    range: [__SlateRecord_uidgid_types_h_13; 2],
+    range: [__SlateRecord_uidgid_types_h_11; 2],
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -18391,6 +17735,12 @@ struct inet_timewait_death_row {
     sysctl_max_tw_buckets: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct sysctl_fib_multipath_hash_seed {
+    user_seed: u32,
+    mp_seed: u32,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18406,22 +17756,12 @@ union __SlateRecord_netlink_h_350 {
     validate: Option<unsafe extern "C" fn(*const nlattr, *mut netlink_ext_ack) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_netlink_h_381 {
     min: i16,
     max: i16,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sysctl_fib_multipath_hash_seed {
-    user_seed: u32,
-    mp_seed: u32,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18452,7 +17792,7 @@ struct netns_ipv4 {
     __cacheline_group_end__netns_ipv4_read_rx: [u8; 0],
     __slate_pad_24: [u8; 4],
     __cacheline_group_begin__icmp: [u8; 0],
-    icmp_global_credit: __SlateRecord_types_h_190,
+    icmp_global_credit: __SlateRecord_types_h_188,
     icmp_global_stamp: u32,
     __cacheline_group_end__icmp: [u8; 0],
     __slate_pad_29: [u8; 56],
@@ -18570,7 +17910,7 @@ struct netns_ipv4 {
     tcp_congestion_control: *const tcp_congestion_ops,
     tcp_fastopen_ctx: *mut tcp_fastopen_context,
     sysctl_tcp_fastopen_blackhole_timeout: u32,
-    tfo_active_disable_times: __SlateRecord_types_h_190,
+    tfo_active_disable_times: __SlateRecord_types_h_188,
     tfo_active_disable_stamp: u64,
     tcp_challenge_timestamp: u32,
     tcp_challenge_count: u32,
@@ -18589,13 +17929,13 @@ struct netns_ipv4 {
     sysctl_igmp_qrv: i32,
     ping_group_range: ping_group_range,
     ping_port_rover: u16,
-    dev_addr_genid: __SlateRecord_types_h_190,
+    dev_addr_genid: __SlateRecord_types_h_188,
     sysctl_udp_child_hash_entries: u32,
     sysctl_local_reserved_ports: *mut u64,
     sysctl_ip_prot_sock: i32,
     mrt: *mut mr_table,
     ipmr_notifier_ops: *mut fib_notifier_ops,
-    ipmr_seq: __SlateRecord_types_h_190,
+    ipmr_seq: __SlateRecord_types_h_188,
     mfc_mutex: mutex,
     sysctl_fib_multipath_hash_seed: sysctl_fib_multipath_hash_seed,
     sysctl_fib_multipath_hash_fields: u32,
@@ -18603,12 +17943,11 @@ struct netns_ipv4 {
     sysctl_fib_multipath_hash_policy: u8,
     notifier_ops: *mut fib_notifier_ops,
     fib_seq: u32,
-    rt_genid: __SlateRecord_types_h_190,
-    ip_id_key: __SlateRecord_siphash_h_21,
+    rt_genid: __SlateRecord_types_h_188,
+    ip_id_key: __SlateRecord_siphash_h_19,
     inet_addr_lst: *mut hlist_head,
     addr_chk_work: delayed_work,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -18632,19 +17971,6 @@ struct dst_ops {
     kmem_cachep: *mut kmem_cache,
     pcpuc_entries: percpu_counter,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct qdisc_walker {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tcf_walker {
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18695,6 +18021,13 @@ struct netns_sysctl_ipv6 {
     icmpv6_errors_extension_mask: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct qdisc_walker {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tcf_walker {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18715,7 +18048,7 @@ struct netns_ipv6 {
     fib6_walkers: list_head,
     fib6_walker_lock: rwlock,
     fib6_gc_lock: spinlock,
-    ip6_rt_gc_expire: __SlateRecord_types_h_190,
+    ip6_rt_gc_expire: __SlateRecord_types_h_188,
     ip6_rt_last_gc: u64,
     flowlabel_has_excl: u8,
     ndisc_sk: *mut sock,
@@ -18725,15 +18058,14 @@ struct netns_ipv6 {
     inet6_addr_lst: *mut hlist_head,
     addrconf_hash_lock: spinlock,
     addr_chk_work: delayed_work,
-    dev_addr_genid: __SlateRecord_types_h_190,
-    fib6_sernum: __SlateRecord_types_h_190,
+    dev_addr_genid: __SlateRecord_types_h_188,
+    fib6_sernum: __SlateRecord_types_h_188,
     seg6_data: *mut seg6_pernet_data,
     notifier_ops: *mut fib_notifier_ops,
     flowlabel_count: i32,
     ip6addrlbl_table: __SlateRecord_ipv6_h_124,
     ioam6_data: *mut ioam6_pernet_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18745,13 +18077,11 @@ struct netns_nexthop {
     notifier_chain: blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct in_addr {
     s_addr: u32,
 }
-
 
 // sizeof(struct sockaddr)
 // Address to send to all hosts.
@@ -18768,6 +18098,11 @@ struct netns_nf {
     defrag_ipv6_users: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct nf_generic_net {
+    timeout: u32,
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18776,21 +18111,12 @@ union __SlateRecord_sch_generic_h_347 {
     goto_tp: *const tcf_proto,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sch_generic_h_348 {
     class: u64,
     classid: u32,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nf_generic_net {
-    timeout: u32,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18802,27 +18128,11 @@ struct nf_tcp_net {
     tcp_ignore_invalid_rst: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct nf_udp_net {
     timeouts: [u32; 2],
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tcf_exts {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_sch_generic_h_506 {
-    chain: *mut tcf_chain,
-    filter_chain_list: list_head,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18830,14 +18140,16 @@ struct nf_icmp_net {
     timeout: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tcf_exts {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_filter_h_839 {
-    ipv4_nh: u32,
-    ipv6_nh: in6_addr,
+struct __SlateRecord_sch_generic_h_506 {
+    chain: *mut tcf_chain,
+    filter_chain_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18849,12 +18161,274 @@ struct nf_ip_net {
     icmpv6: nf_icmp_net,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_filter_h_839 {
+    ipv4_nh: u32,
+    ipv6_nh: in6_addr,
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct netns_ct {
+    sysctl_log_invalid: u8,
+    sysctl_events: u8,
+    sysctl_acct: u8,
+    sysctl_tstamp: u8,
+    sysctl_checksum: u8,
+    stat: *mut ip_conntrack_stat,
+    nf_conntrack_event_cb: *mut nf_ct_event_notifier,
+    nf_ct_proto: nf_ip_net,
+}
+
+const SPECTRE_V2_NONE: u32 = 0;
+
+const SPECTRE_V2_RETPOLINE: u32 = 1;
+
+const SPECTRE_V2_LFENCE: u32 = 2;
+
+const SPECTRE_V2_EIBRS: u32 = 3;
+
+const SPECTRE_V2_EIBRS_RETPOLINE: u32 = 4;
+
+const SPECTRE_V2_EIBRS_LFENCE: u32 = 5;
+
+const SPECTRE_V2_IBRS: u32 = 6;
+
+const SPECTRE_V2_USER_NONE: u32 = 0;
+
+const SPECTRE_V2_USER_STRICT: u32 = 1;
+
+const SPECTRE_V2_USER_STRICT_PREFERRED: u32 = 2;
+
+const SPECTRE_V2_USER_PRCTL: u32 = 3;
+
+const SPECTRE_V2_USER_SECCOMP: u32 = 4;
+
+const SPEC_STORE_BYPASS_NONE: u32 = 0;
+
+const SPEC_STORE_BYPASS_AUTO: u32 = 1;
+
+const SPEC_STORE_BYPASS_DISABLE: u32 = 2;
+
+const SPEC_STORE_BYPASS_PRCTL: u32 = 3;
+
+const SPEC_STORE_BYPASS_SECCOMP: u32 = 4;
+
+const L1TF_MITIGATION_OFF: u32 = 0;
+
+const L1TF_MITIGATION_AUTO: u32 = 1;
+
+const L1TF_MITIGATION_FLUSH_NOWARN: u32 = 2;
+
+const L1TF_MITIGATION_FLUSH: u32 = 3;
+
+const L1TF_MITIGATION_FLUSH_NOSMT: u32 = 4;
+
+const L1TF_MITIGATION_FULL: u32 = 5;
+
+const L1TF_MITIGATION_FULL_FORCE: u32 = 6;
+
+const MDS_MITIGATION_OFF: u32 = 0;
+
+const MDS_MITIGATION_AUTO: u32 = 1;
+
+const MDS_MITIGATION_FULL: u32 = 2;
+
+const MDS_MITIGATION_VMWERV: u32 = 3;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const CPU_MITIGATE_USER_KERNEL: u32 = 0;
+
+const CPU_MITIGATE_USER_USER: u32 = 1;
+
+const CPU_MITIGATE_GUEST_HOST: u32 = 2;
+
+const CPU_MITIGATE_GUEST_GUEST: u32 = 3;
+
+const SMT_MITIGATIONS_OFF: u32 = 0;
+
+const SMT_MITIGATIONS_AUTO: u32 = 1;
+
+const SMT_MITIGATIONS_ON: u32 = 2;
+
+const VMENTER_L1D_FLUSH_AUTO: u32 = 0;
+
+const E820_TYPE_RAM: u32 = 1;
+
+const X86_HYPER_XEN_PV: u32 = 3;
+
+const TAA_MITIGATION_OFF: u32 = 0;
+
+const TAA_MITIGATION_AUTO: u32 = 1;
+
+const TAA_MITIGATION_UCODE_NEEDED: u32 = 2;
+
+const TAA_MITIGATION_VERW: u32 = 3;
+
+const TAA_MITIGATION_TSX_DISABLED: u32 = 4;
+
+const MMIO_MITIGATION_OFF: u32 = 0;
+
+const MMIO_MITIGATION_AUTO: u32 = 1;
+
+const MMIO_MITIGATION_UCODE_NEEDED: u32 = 2;
+
+const MMIO_MITIGATION_VERW: u32 = 3;
+
+const RFDS_MITIGATION_OFF: u32 = 0;
+
+const RFDS_MITIGATION_AUTO: u32 = 1;
+
+const RFDS_MITIGATION_VERW: u32 = 2;
+
+const RFDS_MITIGATION_UCODE_NEEDED: u32 = 3;
+
+const SRBDS_MITIGATION_OFF: u32 = 0;
+
+const SRBDS_MITIGATION_AUTO: u32 = 1;
+
+const SRBDS_MITIGATION_UCODE_NEEDED: u32 = 2;
+
+const SRBDS_MITIGATION_FULL: u32 = 3;
+
+const SRBDS_MITIGATION_TSX_OFF: u32 = 4;
+
+const SRBDS_MITIGATION_HYPERVISOR: u32 = 5;
+
+const L1D_FLUSH_OFF: u32 = 0;
+
+const L1D_FLUSH_ON: u32 = 1;
+
+const GDS_MITIGATION_OFF: u32 = 0;
+
+const GDS_MITIGATION_AUTO: u32 = 1;
+
+const GDS_MITIGATION_UCODE_NEEDED: u32 = 2;
+
+const GDS_MITIGATION_FORCE: u32 = 3;
+
+const GDS_MITIGATION_FULL: u32 = 4;
+
+const GDS_MITIGATION_FULL_LOCKED: u32 = 5;
+
+const GDS_MITIGATION_HYPERVISOR: u32 = 6;
+
+const SPECTRE_V1_MITIGATION_NONE: u32 = 0;
+
+const SPECTRE_V1_MITIGATION_AUTO: u32 = 1;
+
+const ITS_MITIGATION_OFF: u32 = 0;
+
+const ITS_MITIGATION_AUTO: u32 = 1;
+
+const ITS_MITIGATION_VMEXIT_ONLY: u32 = 2;
+
+const ITS_MITIGATION_ALIGNED_THUNKS: u32 = 3;
+
+const ITS_MITIGATION_RETPOLINE_STUFF: u32 = 4;
+
+const RETBLEED_MITIGATION_NONE: u32 = 0;
+
+const RETBLEED_MITIGATION_AUTO: u32 = 1;
+
+const RETBLEED_MITIGATION_UNRET: u32 = 2;
+
+const RETBLEED_MITIGATION_IBPB: u32 = 3;
+
+const RETBLEED_MITIGATION_IBRS: u32 = 4;
+
+const RETBLEED_MITIGATION_EIBRS: u32 = 5;
+
+const RETBLEED_MITIGATION_STUFF: u32 = 6;
+
+const SRSO_MITIGATION_NONE: u32 = 0;
+
+const SRSO_MITIGATION_AUTO: u32 = 1;
+
+const SRSO_MITIGATION_UCODE_NEEDED: u32 = 2;
+
+const SRSO_MITIGATION_SAFE_RET_UCODE_NEEDED: u32 = 3;
+
+const SRSO_MITIGATION_MICROCODE: u32 = 4;
+
+const SRSO_MITIGATION_NOSMT: u32 = 5;
+
+const SRSO_MITIGATION_SAFE_RET: u32 = 6;
+
+const SRSO_MITIGATION_IBPB: u32 = 7;
+
+const SRSO_MITIGATION_IBPB_ON_VMEXIT: u32 = 8;
+
+const SRSO_MITIGATION_BP_SPEC_REDUCE: u32 = 9;
+
+const TSA_MITIGATION_NONE: u32 = 0;
+
+const TSA_MITIGATION_AUTO: u32 = 1;
+
+const TSA_MITIGATION_UCODE_NEEDED: u32 = 2;
+
+const TSA_MITIGATION_USER_KERNEL: u32 = 3;
+
+const TSA_MITIGATION_VM: u32 = 4;
+
+const TSA_MITIGATION_FULL: u32 = 5;
+
+const SPECTRE_V2_CMD_NONE: u32 = 0;
+
+const SPECTRE_V2_CMD_AUTO: u32 = 1;
+
+const SPECTRE_V2_CMD_FORCE: u32 = 2;
+
+const SPECTRE_V2_CMD_RETPOLINE: u32 = 3;
+
+const SPECTRE_V2_CMD_RETPOLINE_GENERIC: u32 = 4;
+
+const SPECTRE_V2_CMD_RETPOLINE_LFENCE: u32 = 5;
+
+const SPECTRE_V2_CMD_EIBRS: u32 = 6;
+
+const SPECTRE_V2_CMD_EIBRS_RETPOLINE: u32 = 7;
+
+const SPECTRE_V2_CMD_EIBRS_LFENCE: u32 = 8;
+
+const SPECTRE_V2_CMD_IBRS: u32 = 9;
+
+const SPECTRE_V2_USER_CMD_NONE: u32 = 0;
+
+const SPECTRE_V2_USER_CMD_AUTO: u32 = 1;
+
+const SPECTRE_V2_USER_CMD_FORCE: u32 = 2;
+
+const SPECTRE_V2_USER_CMD_PRCTL: u32 = 3;
+
+const SPECTRE_V2_USER_CMD_PRCTL_IBPB: u32 = 4;
+
+const SPECTRE_V2_USER_CMD_SECCOMP: u32 = 5;
+
+const SPECTRE_V2_USER_CMD_SECCOMP_IBPB: u32 = 6;
+
+const BHI_MITIGATION_OFF: u32 = 0;
+
+const BHI_MITIGATION_AUTO: u32 = 1;
+
+const BHI_MITIGATION_ON: u32 = 2;
+
+const BHI_MITIGATION_VMEXIT_ONLY: u32 = 3;
+
+const VMSCAPE_MITIGATION_NONE: u32 = 0;
+
+const VMSCAPE_MITIGATION_AUTO: u32 = 1;
+
+const VMSCAPE_MITIGATION_IBPB_EXIT_TO_USER: u32 = 2;
+
+const VMSCAPE_MITIGATION_IBPB_ON_VMEXIT: u32 = 3;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -19025,18 +18599,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits137U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits442U0 {
@@ -19089,27 +18654,13 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_13: u8,
     }
-    #[bitfields::bitfield([u8; 5], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1275U0 {
-        #[bits(32)]
-        pub priv_flags: u64,
-        #[bits(1)]
-        pub lltx: u64,
-        #[bits(2)]
-        pub netmem_tx: u64,
-        #[bits(5, access = na)]
-        pub __slate_pad_3: u8,
+        pub bytes: [u8; 5],
     }
-    #[bitfields::bitfield([u8; 5], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1276U0 {
-        #[bits(32)]
-        pub priv_flags: u64,
-        #[bits(1)]
-        pub lltx: u64,
-        #[bits(2)]
-        pub netmem_tx: u64,
-        #[bits(5, access = na)]
-        pub __slate_pad_3: u8,
+        pub bytes: [u8; 5],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits556U0 {
@@ -19141,50 +18692,9 @@ mod __slate_bits {
         #[bits(1)]
         pub ooo_okay: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1065U1 {
-        #[bits(2)]
-        pub tstamp_type: u8,
-        #[bits(1)]
-        pub tc_at_ingress: u8,
-        #[bits(1)]
-        pub tc_skip_classify: u8,
-        #[bits(1)]
-        pub remcsum_offload: u8,
-        #[bits(1)]
-        pub csum_complete_sw: u8,
-        #[bits(2)]
-        pub csum_level: u8,
-        #[bits(1)]
-        pub inner_protocol_type: u8,
-        #[bits(1)]
-        pub l4_hash: u8,
-        #[bits(1)]
-        pub sw_hash: u8,
-        #[bits(1)]
-        pub wifi_acked_valid: u8,
-        #[bits(1)]
-        pub wifi_acked: u8,
-        #[bits(1)]
-        pub no_fcs: u8,
-        #[bits(1)]
-        pub encapsulation: u8,
-        #[bits(1)]
-        pub encap_hdr_csum: u8,
-        #[bits(1)]
-        pub csum_valid: u8,
-        #[bits(2)]
-        pub ndisc_nodetype: u8,
-        #[bits(1)]
-        pub redirected: u8,
-        #[bits(1)]
-        pub nf_skip_egress: u8,
-        #[bits(1)]
-        pub slow_gro: u8,
-        #[bits(1)]
-        pub unreadable: u8,
-        #[bits(1, access = na)]
-        pub __slate_pad_20: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1065U2 {
@@ -19206,50 +18716,9 @@ mod __slate_bits {
         #[bits(1)]
         pub ooo_okay: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1073U1 {
-        #[bits(2)]
-        pub tstamp_type: u8,
-        #[bits(1)]
-        pub tc_at_ingress: u8,
-        #[bits(1)]
-        pub tc_skip_classify: u8,
-        #[bits(1)]
-        pub remcsum_offload: u8,
-        #[bits(1)]
-        pub csum_complete_sw: u8,
-        #[bits(2)]
-        pub csum_level: u8,
-        #[bits(1)]
-        pub inner_protocol_type: u8,
-        #[bits(1)]
-        pub l4_hash: u8,
-        #[bits(1)]
-        pub sw_hash: u8,
-        #[bits(1)]
-        pub wifi_acked_valid: u8,
-        #[bits(1)]
-        pub wifi_acked: u8,
-        #[bits(1)]
-        pub no_fcs: u8,
-        #[bits(1)]
-        pub encapsulation: u8,
-        #[bits(1)]
-        pub encap_hdr_csum: u8,
-        #[bits(1)]
-        pub csum_valid: u8,
-        #[bits(2)]
-        pub ndisc_nodetype: u8,
-        #[bits(1)]
-        pub redirected: u8,
-        #[bits(1)]
-        pub nf_skip_egress: u8,
-        #[bits(1)]
-        pub slow_gro: u8,
-        #[bits(1)]
-        pub unreadable: u8,
-        #[bits(1, access = na)]
-        pub __slate_pad_20: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1073U2 {
@@ -19258,44 +18727,9 @@ mod __slate_bits {
         #[bits(6, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits892U0 {
-        #[bits(1)]
-        pub jited: u32,
-        #[bits(1)]
-        pub jit_requested: u32,
-        #[bits(1)]
-        pub jit_required: u32,
-        #[bits(1)]
-        pub gpl_compatible: u32,
-        #[bits(1)]
-        pub cb_access: u32,
-        #[bits(1)]
-        pub dst_needed: u32,
-        #[bits(1)]
-        pub blinding_requested: u32,
-        #[bits(1)]
-        pub blinded: u32,
-        #[bits(1)]
-        pub is_func: u32,
-        #[bits(1)]
-        pub kprobe_override: u32,
-        #[bits(1)]
-        pub has_callchain_buf: u32,
-        #[bits(1)]
-        pub enforce_expected_attach_type: u32,
-        #[bits(1)]
-        pub call_get_stack: u32,
-        #[bits(1)]
-        pub call_get_func_ip: u32,
-        #[bits(1)]
-        pub call_session_cookie: u32,
-        #[bits(1)]
-        pub tstamp_type_access: u32,
-        #[bits(1)]
-        pub sleepable: u32,
-        #[bits(7, access = na)]
-        pub __slate_pad_17: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits796U0 {
@@ -19395,30 +18829,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits130U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits141U0 {
@@ -19445,171 +18858,13 @@ mod __slate_bits {
         #[bits(4)]
         pub amd_type: u32,
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits104U0 {
-        #[bits(32)]
-        pub max_std_leaf: u32,
-        #[bits(32)]
-        pub cpu_vendorid_0: u32,
-        #[bits(32)]
-        pub cpu_vendorid_2: u32,
-        #[bits(32)]
-        pub cpu_vendorid_1: u32,
+        pub bytes: [u8; 16],
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits105U0 {
-        #[bits(4)]
-        pub stepping: u32,
-        #[bits(4)]
-        pub base_model: u32,
-        #[bits(4)]
-        pub base_family_id: u32,
-        #[bits(2)]
-        pub cpu_type: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_4: u8,
-        #[bits(4)]
-        pub ext_model: u32,
-        #[bits(8)]
-        pub ext_family: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_7: u8,
-        #[bits(8)]
-        pub brand_id: u32,
-        #[bits(8)]
-        pub clflush_size: u32,
-        #[bits(8)]
-        pub n_logical_cpu: u32,
-        #[bits(8)]
-        pub local_apic_id: u32,
-        #[bits(1)]
-        pub sse3: u32,
-        #[bits(1)]
-        pub pclmulqdq: u32,
-        #[bits(1)]
-        pub dtes64: u32,
-        #[bits(1)]
-        pub monitor: u32,
-        #[bits(1)]
-        pub dscpl: u32,
-        #[bits(1)]
-        pub vmx: u32,
-        #[bits(1)]
-        pub smx: u32,
-        #[bits(1)]
-        pub est: u32,
-        #[bits(1)]
-        pub tm2: u32,
-        #[bits(1)]
-        pub ssse3: u32,
-        #[bits(1)]
-        pub cntxt_id: u32,
-        #[bits(1)]
-        pub sdbg: u32,
-        #[bits(1)]
-        pub fma: u32,
-        #[bits(1)]
-        pub cx16: u32,
-        #[bits(1)]
-        pub xtpr_update: u32,
-        #[bits(1)]
-        pub pdcm: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_28: u8,
-        #[bits(1)]
-        pub pcid: u32,
-        #[bits(1)]
-        pub dca: u32,
-        #[bits(1)]
-        pub sse4_1: u32,
-        #[bits(1)]
-        pub sse4_2: u32,
-        #[bits(1)]
-        pub x2apic: u32,
-        #[bits(1)]
-        pub movbe: u32,
-        #[bits(1)]
-        pub popcnt: u32,
-        #[bits(1)]
-        pub tsc_deadline_timer: u32,
-        #[bits(1)]
-        pub aes: u32,
-        #[bits(1)]
-        pub xsave: u32,
-        #[bits(1)]
-        pub osxsave: u32,
-        #[bits(1)]
-        pub avx: u32,
-        #[bits(1)]
-        pub f16c: u32,
-        #[bits(1)]
-        pub rdrand: u32,
-        #[bits(1)]
-        pub guest_status: u32,
-        #[bits(1)]
-        pub fpu: u32,
-        #[bits(1)]
-        pub vme: u32,
-        #[bits(1)]
-        pub de: u32,
-        #[bits(1)]
-        pub pse: u32,
-        #[bits(1)]
-        pub tsc: u32,
-        #[bits(1)]
-        pub msr: u32,
-        #[bits(1)]
-        pub pae: u32,
-        #[bits(1)]
-        pub mce: u32,
-        #[bits(1)]
-        pub cx8: u32,
-        #[bits(1)]
-        pub apic: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_54: u8,
-        #[bits(1)]
-        pub sep: u32,
-        #[bits(1)]
-        pub mtrr: u32,
-        #[bits(1)]
-        pub pge: u32,
-        #[bits(1)]
-        pub mca: u32,
-        #[bits(1)]
-        pub cmov: u32,
-        #[bits(1)]
-        pub pat: u32,
-        #[bits(1)]
-        pub pse36: u32,
-        #[bits(1)]
-        pub psn: u32,
-        #[bits(1)]
-        pub clflush: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_64: u8,
-        #[bits(1)]
-        pub ds: u32,
-        #[bits(1)]
-        pub acpi: u32,
-        #[bits(1)]
-        pub mmx: u32,
-        #[bits(1)]
-        pub fxsr: u32,
-        #[bits(1)]
-        pub sse: u32,
-        #[bits(1)]
-        pub sse2: u32,
-        #[bits(1)]
-        pub selfsnoop: u32,
-        #[bits(1)]
-        pub htt: u32,
-        #[bits(1)]
-        pub tm: u32,
-        #[bits(1)]
-        pub ia64: u32,
-        #[bits(1)]
-        pub pbe: u32,
+        pub bytes: [u8; 16],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits103U0 {
@@ -19669,19 +18924,950 @@ mod __slate_bits {
     }
 }
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct netns_ct {
-    sysctl_log_invalid: u8,
-    sysctl_events: u8,
-    sysctl_acct: u8,
-    sysctl_tstamp: u8,
-    sysctl_checksum: u8,
-    stat: *mut ip_conntrack_stat,
-    nf_conntrack_event_cb: *mut nf_ct_event_notifier,
-    nf_ct_proto: nf_ip_net,
+impl __slate_bits::__SlateBits137U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
 }
 
+impl __slate_bits::__SlateBits1275U0 {
+    const fn __get_priv_flags(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 0, 32) as u64
+    }
+    const fn __set_priv_flags(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_lltx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 32, 1) as u64
+    }
+    const fn __set_lltx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_netmem_tx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 33, 2) as u64
+    }
+    const fn __set_netmem_tx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 33, 2, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1276U0 {
+    const fn __get_priv_flags(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 0, 32) as u64
+    }
+    const fn __set_priv_flags(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_lltx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 32, 1) as u64
+    }
+    const fn __set_lltx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_netmem_tx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 33, 2) as u64
+    }
+    const fn __set_netmem_tx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 33, 2, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1065U1 {
+    const fn __get_tstamp_type(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 2) as u8
+    }
+    const fn __set_tstamp_type(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 2, value as u128)
+    }
+    const fn __get_tc_at_ingress(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 2, 1) as u8
+    }
+    const fn __set_tc_at_ingress(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_tc_skip_classify(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 3, 1) as u8
+    }
+    const fn __set_tc_skip_classify(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_remcsum_offload(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 1) as u8
+    }
+    const fn __set_remcsum_offload(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_csum_complete_sw(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 5, 1) as u8
+    }
+    const fn __set_csum_complete_sw(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_csum_level(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 6, 2) as u8
+    }
+    const fn __set_csum_level(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_inner_protocol_type(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 1) as u8
+    }
+    const fn __set_inner_protocol_type(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_l4_hash(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 9, 1) as u8
+    }
+    const fn __set_l4_hash(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_sw_hash(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 10, 1) as u8
+    }
+    const fn __set_sw_hash(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_wifi_acked_valid(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 11, 1) as u8
+    }
+    const fn __set_wifi_acked_valid(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_wifi_acked(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 12, 1) as u8
+    }
+    const fn __set_wifi_acked(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_no_fcs(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 13, 1) as u8
+    }
+    const fn __set_no_fcs(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_encapsulation(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 14, 1) as u8
+    }
+    const fn __set_encapsulation(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_encap_hdr_csum(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 15, 1) as u8
+    }
+    const fn __set_encap_hdr_csum(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_csum_valid(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 16, 1) as u8
+    }
+    const fn __set_csum_valid(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_ndisc_nodetype(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 17, 2) as u8
+    }
+    const fn __set_ndisc_nodetype(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 17, 2, value as u128)
+    }
+    const fn __get_redirected(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 19, 1) as u8
+    }
+    const fn __set_redirected(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_nf_skip_egress(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 20, 1) as u8
+    }
+    const fn __set_nf_skip_egress(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_slow_gro(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 21, 1) as u8
+    }
+    const fn __set_slow_gro(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_unreadable(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 22, 1) as u8
+    }
+    const fn __set_unreadable(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1073U1 {
+    const fn __get_tstamp_type(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 2) as u8
+    }
+    const fn __set_tstamp_type(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 2, value as u128)
+    }
+    const fn __get_tc_at_ingress(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 2, 1) as u8
+    }
+    const fn __set_tc_at_ingress(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_tc_skip_classify(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 3, 1) as u8
+    }
+    const fn __set_tc_skip_classify(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_remcsum_offload(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 1) as u8
+    }
+    const fn __set_remcsum_offload(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_csum_complete_sw(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 5, 1) as u8
+    }
+    const fn __set_csum_complete_sw(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_csum_level(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 6, 2) as u8
+    }
+    const fn __set_csum_level(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_inner_protocol_type(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 1) as u8
+    }
+    const fn __set_inner_protocol_type(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_l4_hash(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 9, 1) as u8
+    }
+    const fn __set_l4_hash(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_sw_hash(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 10, 1) as u8
+    }
+    const fn __set_sw_hash(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_wifi_acked_valid(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 11, 1) as u8
+    }
+    const fn __set_wifi_acked_valid(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_wifi_acked(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 12, 1) as u8
+    }
+    const fn __set_wifi_acked(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_no_fcs(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 13, 1) as u8
+    }
+    const fn __set_no_fcs(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_encapsulation(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 14, 1) as u8
+    }
+    const fn __set_encapsulation(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_encap_hdr_csum(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 15, 1) as u8
+    }
+    const fn __set_encap_hdr_csum(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_csum_valid(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 16, 1) as u8
+    }
+    const fn __set_csum_valid(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_ndisc_nodetype(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 17, 2) as u8
+    }
+    const fn __set_ndisc_nodetype(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 17, 2, value as u128)
+    }
+    const fn __get_redirected(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 19, 1) as u8
+    }
+    const fn __set_redirected(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_nf_skip_egress(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 20, 1) as u8
+    }
+    const fn __set_nf_skip_egress(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_slow_gro(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 21, 1) as u8
+    }
+    const fn __set_slow_gro(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_unreadable(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 22, 1) as u8
+    }
+    const fn __set_unreadable(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits892U0 {
+    const fn __get_jited(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_jited(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_jit_requested(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_jit_requested(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_jit_required(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_jit_required(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_gpl_compatible(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 1) as u32
+    }
+    const fn __set_gpl_compatible(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_cb_access(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 1) as u32
+    }
+    const fn __set_cb_access(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_dst_needed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_dst_needed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_blinding_requested(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_blinding_requested(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_blinded(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_blinded(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_is_func(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_is_func(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_kprobe_override(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_kprobe_override(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_has_callchain_buf(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 1) as u32
+    }
+    const fn __set_has_callchain_buf(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_enforce_expected_attach_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_enforce_expected_attach_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_call_get_stack(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_call_get_stack(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_call_get_func_ip(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_call_get_func_ip(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_call_session_cookie(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_call_session_cookie(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_tstamp_type_access(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_tstamp_type_access(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_sleepable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_sleepable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits130U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits104U0 {
+    const fn __get_max_std_leaf(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 32) as u32
+    }
+    const fn __set_max_std_leaf(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_0(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 32) as u32
+    }
+    const fn __set_cpu_vendorid_0(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 32) as u32
+    }
+    const fn __set_cpu_vendorid_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 32) as u32
+    }
+    const fn __set_cpu_vendorid_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 32, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits105U0 {
+    const fn __get_stepping(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_stepping(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_base_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_base_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_base_family_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 4) as u32
+    }
+    const fn __set_base_family_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_cpu_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 2) as u32
+    }
+    const fn __set_cpu_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 2, value as u128)
+    }
+    const fn __get_ext_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 4) as u32
+    }
+    const fn __set_ext_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_ext_family(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 8) as u32
+    }
+    const fn __set_ext_family(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 8, value as u128)
+    }
+    const fn __get_brand_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 8) as u32
+    }
+    const fn __set_brand_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 8, value as u128)
+    }
+    const fn __get_clflush_size(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 8) as u32
+    }
+    const fn __set_clflush_size(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 8, value as u128)
+    }
+    const fn __get_n_logical_cpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 48, 8) as u32
+    }
+    const fn __set_n_logical_cpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 48, 8, value as u128)
+    }
+    const fn __get_local_apic_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 56, 8) as u32
+    }
+    const fn __set_local_apic_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 56, 8, value as u128)
+    }
+    const fn __get_sse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 1) as u32
+    }
+    const fn __set_sse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 1, value as u128)
+    }
+    const fn __get_pclmulqdq(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 65, 1) as u32
+    }
+    const fn __set_pclmulqdq(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 65, 1, value as u128)
+    }
+    const fn __get_dtes64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 66, 1) as u32
+    }
+    const fn __set_dtes64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 66, 1, value as u128)
+    }
+    const fn __get_monitor(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 67, 1) as u32
+    }
+    const fn __set_monitor(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 67, 1, value as u128)
+    }
+    const fn __get_dscpl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 68, 1) as u32
+    }
+    const fn __set_dscpl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 68, 1, value as u128)
+    }
+    const fn __get_vmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 69, 1) as u32
+    }
+    const fn __set_vmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 69, 1, value as u128)
+    }
+    const fn __get_smx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 70, 1) as u32
+    }
+    const fn __set_smx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 70, 1, value as u128)
+    }
+    const fn __get_est(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 71, 1) as u32
+    }
+    const fn __set_est(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 71, 1, value as u128)
+    }
+    const fn __get_tm2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 72, 1) as u32
+    }
+    const fn __set_tm2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 72, 1, value as u128)
+    }
+    const fn __get_ssse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 73, 1) as u32
+    }
+    const fn __set_ssse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 73, 1, value as u128)
+    }
+    const fn __get_cntxt_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 74, 1) as u32
+    }
+    const fn __set_cntxt_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 74, 1, value as u128)
+    }
+    const fn __get_sdbg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 75, 1) as u32
+    }
+    const fn __set_sdbg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 75, 1, value as u128)
+    }
+    const fn __get_fma(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 76, 1) as u32
+    }
+    const fn __set_fma(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 76, 1, value as u128)
+    }
+    const fn __get_cx16(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 77, 1) as u32
+    }
+    const fn __set_cx16(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 77, 1, value as u128)
+    }
+    const fn __get_xtpr_update(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 78, 1) as u32
+    }
+    const fn __set_xtpr_update(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 78, 1, value as u128)
+    }
+    const fn __get_pdcm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 79, 1) as u32
+    }
+    const fn __set_pdcm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 79, 1, value as u128)
+    }
+    const fn __get_pcid(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 81, 1) as u32
+    }
+    const fn __set_pcid(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 81, 1, value as u128)
+    }
+    const fn __get_dca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 82, 1) as u32
+    }
+    const fn __set_dca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 82, 1, value as u128)
+    }
+    const fn __get_sse4_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 83, 1) as u32
+    }
+    const fn __set_sse4_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 83, 1, value as u128)
+    }
+    const fn __get_sse4_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 84, 1) as u32
+    }
+    const fn __set_sse4_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 84, 1, value as u128)
+    }
+    const fn __get_x2apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 85, 1) as u32
+    }
+    const fn __set_x2apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 85, 1, value as u128)
+    }
+    const fn __get_movbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 86, 1) as u32
+    }
+    const fn __set_movbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 86, 1, value as u128)
+    }
+    const fn __get_popcnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 87, 1) as u32
+    }
+    const fn __set_popcnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 87, 1, value as u128)
+    }
+    const fn __get_tsc_deadline_timer(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 88, 1) as u32
+    }
+    const fn __set_tsc_deadline_timer(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 88, 1, value as u128)
+    }
+    const fn __get_aes(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 89, 1) as u32
+    }
+    const fn __set_aes(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 89, 1, value as u128)
+    }
+    const fn __get_xsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 90, 1) as u32
+    }
+    const fn __set_xsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 90, 1, value as u128)
+    }
+    const fn __get_osxsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 91, 1) as u32
+    }
+    const fn __set_osxsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 91, 1, value as u128)
+    }
+    const fn __get_avx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 92, 1) as u32
+    }
+    const fn __set_avx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 92, 1, value as u128)
+    }
+    const fn __get_f16c(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 93, 1) as u32
+    }
+    const fn __set_f16c(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 93, 1, value as u128)
+    }
+    const fn __get_rdrand(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 94, 1) as u32
+    }
+    const fn __set_rdrand(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 94, 1, value as u128)
+    }
+    const fn __get_guest_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 95, 1) as u32
+    }
+    const fn __set_guest_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 95, 1, value as u128)
+    }
+    const fn __get_fpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 1) as u32
+    }
+    const fn __set_fpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 1, value as u128)
+    }
+    const fn __get_vme(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 97, 1) as u32
+    }
+    const fn __set_vme(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 97, 1, value as u128)
+    }
+    const fn __get_de(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 98, 1) as u32
+    }
+    const fn __set_de(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 98, 1, value as u128)
+    }
+    const fn __get_pse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 99, 1) as u32
+    }
+    const fn __set_pse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 99, 1, value as u128)
+    }
+    const fn __get_tsc(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 100, 1) as u32
+    }
+    const fn __set_tsc(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 100, 1, value as u128)
+    }
+    const fn __get_msr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 101, 1) as u32
+    }
+    const fn __set_msr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 101, 1, value as u128)
+    }
+    const fn __get_pae(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 102, 1) as u32
+    }
+    const fn __set_pae(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 102, 1, value as u128)
+    }
+    const fn __get_mce(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 103, 1) as u32
+    }
+    const fn __set_mce(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 103, 1, value as u128)
+    }
+    const fn __get_cx8(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 104, 1) as u32
+    }
+    const fn __set_cx8(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 104, 1, value as u128)
+    }
+    const fn __get_apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 105, 1) as u32
+    }
+    const fn __set_apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 105, 1, value as u128)
+    }
+    const fn __get_sep(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 107, 1) as u32
+    }
+    const fn __set_sep(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 107, 1, value as u128)
+    }
+    const fn __get_mtrr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 108, 1) as u32
+    }
+    const fn __set_mtrr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 108, 1, value as u128)
+    }
+    const fn __get_pge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 109, 1) as u32
+    }
+    const fn __set_pge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 109, 1, value as u128)
+    }
+    const fn __get_mca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 110, 1) as u32
+    }
+    const fn __set_mca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 110, 1, value as u128)
+    }
+    const fn __get_cmov(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 111, 1) as u32
+    }
+    const fn __set_cmov(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 111, 1, value as u128)
+    }
+    const fn __get_pat(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 112, 1) as u32
+    }
+    const fn __set_pat(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 112, 1, value as u128)
+    }
+    const fn __get_pse36(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 113, 1) as u32
+    }
+    const fn __set_pse36(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 113, 1, value as u128)
+    }
+    const fn __get_psn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 114, 1) as u32
+    }
+    const fn __set_psn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 114, 1, value as u128)
+    }
+    const fn __get_clflush(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 115, 1) as u32
+    }
+    const fn __set_clflush(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 115, 1, value as u128)
+    }
+    const fn __get_ds(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 117, 1) as u32
+    }
+    const fn __set_ds(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 117, 1, value as u128)
+    }
+    const fn __get_acpi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 118, 1) as u32
+    }
+    const fn __set_acpi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 118, 1, value as u128)
+    }
+    const fn __get_mmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 119, 1) as u32
+    }
+    const fn __set_mmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 119, 1, value as u128)
+    }
+    const fn __get_fxsr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 120, 1) as u32
+    }
+    const fn __set_fxsr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 120, 1, value as u128)
+    }
+    const fn __get_sse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 121, 1) as u32
+    }
+    const fn __set_sse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 121, 1, value as u128)
+    }
+    const fn __get_sse2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 122, 1) as u32
+    }
+    const fn __set_sse2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 122, 1, value as u128)
+    }
+    const fn __get_selfsnoop(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 123, 1) as u32
+    }
+    const fn __set_selfsnoop(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 123, 1, value as u128)
+    }
+    const fn __get_htt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 124, 1) as u32
+    }
+    const fn __set_htt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 124, 1, value as u128)
+    }
+    const fn __get_tm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 125, 1) as u32
+    }
+    const fn __set_tm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 125, 1, value as u128)
+    }
+    const fn __get_ia64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 126, 1) as u32
+    }
+    const fn __set_ia64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 126, 1, value as u128)
+    }
+    const fn __get_pbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 127, 1) as u32
+    }
+    const fn __set_pbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 127, 1, value as u128)
+    }
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19694,7 +19880,6 @@ struct xfrm_policy_hash {
     sbits6: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xfrm_policy_hthresh {
@@ -19705,7 +19890,6 @@ struct xfrm_policy_hthresh {
     lbits6: u8,
     rbits6: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19746,7 +19930,6 @@ struct netns_xfrm {
     nat_keepalive_work: delayed_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netns_bpf {
@@ -19755,18 +19938,13 @@ struct netns_bpf {
     links: [list_head; 2],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ref_tracker_dir {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ref_tracker_dir {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_net_trackers_h_9 {
-}
-
+struct __SlateRecord_net_trackers_h_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19776,7 +19954,7 @@ struct net {
     dev_base_seq: u32,
     ifindex: u32,
     nsid_lock: spinlock,
-    fnhe_genid: __SlateRecord_types_h_190,
+    fnhe_genid: __SlateRecord_types_h_188,
     list: list_head,
     exit_list: list_head,
     defer_free_list: llist_node,
@@ -19821,13 +19999,11 @@ struct net {
     diag_nlsk: *mut sock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_net_namespace_h_410 {
+struct __SlateRecord_net_namespace_h_406 {
     net: *mut net,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19836,7 +20012,6 @@ struct netprio_map {
     priomap_len: u32,
     priomap: [u32; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19848,7 +20023,6 @@ struct nlmsghdr {
     nlmsg_pid: u32,
 }
 
-
 // Receive resulting notifications
 // Dump was inconsistent due to sequence change
 #[repr(C)]
@@ -19857,7 +20031,6 @@ struct nlattr {
     nla_len: u16,
     nla_type: u16,
 }
-
 
 // nla_type (16 bits)
 // | N | O | Attribute Type                |
@@ -19877,7 +20050,6 @@ struct netlink_ext_ack {
     cookie_len: u8,
     _msg_buf: [u8; 80],
 }
-
 
 // Always use this macro, this allows later putting the
 // message into a separate section or such for things
@@ -19905,7 +20077,6 @@ struct netlink_callback {
     __slate_anon_14: __SlateRecord_netlink_h_297,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ndmsg {
@@ -19917,7 +20088,6 @@ struct ndmsg {
     ndm_flags: u8,
     ndm_type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19949,7 +20119,6 @@ struct rtnl_link_stats64 {
     rx_otherhost_dropped: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rtnl_hw_stats64 {
@@ -19964,14 +20133,12 @@ struct rtnl_hw_stats64 {
     multicast: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ifla_vf_guid {
     vf: u32,
     guid: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19985,7 +20152,6 @@ struct ifla_vf_stats {
     rx_dropped: u64,
     tx_dropped: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20002,7 +20168,6 @@ struct ifla_vf_info {
     trusted: u32,
     vlan_proto: u16,
 }
-
 
 // qdisc ->enqueue() return codes.
 // skb dropped
@@ -20035,7 +20200,6 @@ struct net_device_stats {
     __slate_anon_22: __SlateRecord_netdevice_h_216,
 }
 
-
 #[repr(C, align(32))]
 #[derive(Clone, Copy)]
 struct net_device_core_stats {
@@ -20045,7 +20209,6 @@ struct net_device_core_stats {
     rx_otherhost_dropped: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netdev_hw_addr_list {
@@ -20054,7 +20217,6 @@ struct netdev_hw_addr_list {
     tree: rb_root,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hh_cache {
@@ -20062,7 +20224,6 @@ struct hh_cache {
     hh_lock: seqlock,
     hh_data: [u64; 12],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20075,14 +20236,12 @@ struct header_ops {
     parse_protocol: Option<unsafe extern "C" fn(*const sk_buff) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct gro_list {
     list: list_head,
     count: i32,
 }
-
 
 // size of gro hash buckets, must be <= the number of bits in
 // gro_node::bitmask
@@ -20096,7 +20255,6 @@ struct gro_node {
     cached_napi_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct napi_config {
@@ -20107,7 +20265,6 @@ struct napi_config {
     threaded: u8,
     napi_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20137,7 +20294,6 @@ struct napi_struct {
     config: *mut napi_config,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netdev_queue {
@@ -20148,7 +20304,7 @@ struct netdev_queue {
     kobj: kobject,
     groups: *mut *const attribute_group,
     tx_maxrate: u64,
-    trans_timeout: __SlateRecord_types_h_197,
+    trans_timeout: __SlateRecord_types_h_195,
     sb_dev: *mut net_device,
     dql: dql,
     _xmit_lock: spinlock,
@@ -20159,7 +20315,6 @@ struct netdev_queue {
     numa_node: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xps_map {
@@ -20168,7 +20323,6 @@ struct xps_map {
     rcu: callback_head,
     queues: [u16; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20179,13 +20333,11 @@ struct xps_dev_maps {
     attr_map: [*mut xps_map; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netdev_tc_txq {
     __slate_anon_0: __SlateRecord_netdevice_h_835,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20194,7 +20346,6 @@ struct netdev_phys_item_id {
     id_len: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct net_device_path {
@@ -20202,7 +20353,6 @@ struct net_device_path {
     dev: *const net_device,
     __slate_anon_2: __SlateRecord_netdevice_h_896,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20215,14 +20365,12 @@ struct net_device_path_ctx {
     ieee80211: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_xdp_entity {
     prog: *mut bpf_prog,
     link: *mut bpf_xdp_link,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20231,14 +20379,12 @@ struct netdev_bpf {
     __slate_anon_1: __SlateRecord_netdevice_h_1024,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_ifalias {
     rcuhead: callback_head,
     ifalias: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20332,7 +20478,6 @@ struct net_device_ops {
     ndo_hwtstamp_set: Option<unsafe extern "C" fn(*mut net_device, *mut kernel_hwtstamp_config, *mut netlink_ext_ack) -> i32>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct net_device {
@@ -20373,7 +20518,7 @@ struct net_device {
     gro_ipv4_max_size: u32,
     rx_handler: Option<unsafe extern "C" fn(*mut *mut sk_buff) -> u32>,
     rx_handler_data: *mut (),
-    nd_net: __SlateRecord_net_namespace_h_410,
+    nd_net: __SlateRecord_net_namespace_h_406,
     npinfo: *mut netpoll_info,
     tcx_ingress: *mut bpf_mprog_entry,
     __cacheline_group_end__net_device_read_rx: [u8; 0],
@@ -20408,8 +20553,8 @@ struct net_device {
     group: i32,
     stats: net_device_stats,
     core_stats: *mut net_device_core_stats,
-    carrier_up_count: __SlateRecord_types_h_190,
-    carrier_down_count: __SlateRecord_types_h_190,
+    carrier_up_count: __SlateRecord_types_h_188,
+    carrier_down_count: __SlateRecord_types_h_188,
     ethtool_ops: *const ethtool_ops,
     ndisc_ops: *const ndisc_ops,
     operstate: u32,
@@ -20522,41 +20667,37 @@ struct net_device {
     r#priv: [u8; 0],
 }
 
-
 // Default NAPI poll() weight
 // Device drivers are strongly advised to not use bigger value
 #[repr(C, align(32))]
 #[derive(Clone, Copy)]
 struct pcpu_sw_netstats {
-    rx_packets: __SlateRecord_u64_stats_sync_h_75,
-    rx_bytes: __SlateRecord_u64_stats_sync_h_75,
-    tx_packets: __SlateRecord_u64_stats_sync_h_75,
-    tx_bytes: __SlateRecord_u64_stats_sync_h_75,
+    rx_packets: __SlateRecord_u64_stats_sync_h_73,
+    rx_bytes: __SlateRecord_u64_stats_sync_h_73,
+    tx_packets: __SlateRecord_u64_stats_sync_h_73,
+    tx_bytes: __SlateRecord_u64_stats_sync_h_73,
     syncp: u64_stats_sync,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct pcpu_dstats {
-    rx_packets: __SlateRecord_u64_stats_sync_h_75,
-    rx_bytes: __SlateRecord_u64_stats_sync_h_75,
-    tx_packets: __SlateRecord_u64_stats_sync_h_75,
-    tx_bytes: __SlateRecord_u64_stats_sync_h_75,
-    rx_drops: __SlateRecord_u64_stats_sync_h_75,
-    tx_drops: __SlateRecord_u64_stats_sync_h_75,
+    rx_packets: __SlateRecord_u64_stats_sync_h_73,
+    rx_bytes: __SlateRecord_u64_stats_sync_h_73,
+    tx_packets: __SlateRecord_u64_stats_sync_h_73,
+    tx_bytes: __SlateRecord_u64_stats_sync_h_73,
+    rx_drops: __SlateRecord_u64_stats_sync_h_73,
+    tx_drops: __SlateRecord_u64_stats_sync_h_73,
     syncp: u64_stats_sync,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct pcpu_lstats {
-    packets: __SlateRecord_u64_stats_sync_h_75,
-    bytes: __SlateRecord_u64_stats_sync_h_75,
+    packets: __SlateRecord_u64_stats_sync_h_73,
+    bytes: __SlateRecord_u64_stats_sync_h_73,
     syncp: u64_stats_sync,
 }
-
 
 // dev_addrs walker. Should be used only for read access. Call with
 // rcu_read_lock held.
@@ -20589,7 +20730,6 @@ struct tcmsg {
     tcm_info: u32,
 }
 
-
 // reset direct map and flush TLB on unmap, can't be freed in atomic context
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20606,7 +20746,6 @@ struct vm_struct {
     requested_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct gnet_stats_queue {
@@ -20617,15 +20756,13 @@ struct gnet_stats_queue {
     overlimits: u32,
 }
 
-
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct gnet_stats_basic_sync {
-    bytes: __SlateRecord_u64_stats_sync_h_75,
-    packets: __SlateRecord_u64_stats_sync_h_75,
+    bytes: __SlateRecord_u64_stats_sync_h_73,
+    packets: __SlateRecord_u64_stats_sync_h_73,
     syncp: u64_stats_sync,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20641,7 +20778,6 @@ struct gnet_dump {
     tc_stats: tc_stats,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netlink_range_validation {
@@ -20649,14 +20785,12 @@ struct netlink_range_validation {
     max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netlink_range_validation_signed {
     min: i64,
     max: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20667,7 +20801,6 @@ struct nla_policy {
     __slate_anon_3: __SlateRecord_netlink_h_350,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rtnl_newlink_params {
@@ -20677,7 +20810,6 @@ struct rtnl_newlink_params {
     tb: *mut *mut nlattr,
     data: *mut *mut nlattr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20712,13 +20844,11 @@ struct rtnl_link_ops {
     fill_linkxstats: Option<unsafe extern "C" fn(*mut sk_buff, *const net_device, *mut i32, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct flow_block {
     cb_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20730,7 +20860,6 @@ struct qdisc_size_table {
     data: [u16; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qdisc_skb_head {
@@ -20739,7 +20868,6 @@ struct qdisc_skb_head {
     qlen: u32,
     lock: spinlock,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -20776,7 +20904,7 @@ struct Qdisc {
     to_free: *mut sk_buff,
     __cacheline_group_end__Qdisc_write: [u8; 0],
     __slate_pad_31: [u8; 48],
-    defer_count: __SlateRecord_types_h_197,
+    defer_count: __SlateRecord_types_h_195,
     defer_list: llist_head,
     seqlock: spinlock,
     rcu: callback_head,
@@ -20785,7 +20913,6 @@ struct Qdisc {
     __slate_pad_38: [u8; 24],
     privdata: [i64; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20805,7 +20932,6 @@ struct Qdisc_class_ops {
     dump: Option<unsafe extern "C" fn(*mut Qdisc, u64, *mut sk_buff, *mut tcmsg) -> i32>,
     dump_stats: Option<unsafe extern "C" fn(*mut Qdisc, u64, *mut gnet_dump) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20834,13 +20960,11 @@ struct Qdisc_ops {
     owner: *mut module,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tcf_result {
     __slate_anon_0: __SlateRecord_sch_generic_h_347,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20871,7 +20995,6 @@ struct tcf_proto_ops {
     flags: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tcf_proto {
@@ -20892,7 +21015,6 @@ struct tcf_proto {
     destroy_ht_node: hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tcf_chain {
@@ -20910,7 +21032,6 @@ struct tcf_chain {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tcf_block {
@@ -20926,8 +21047,8 @@ struct tcf_block {
     flow_block: flow_block,
     owner_list: list_head,
     keep_dst: bool,
-    useswcnt: __SlateRecord_types_h_190,
-    offloadcnt: __SlateRecord_types_h_190,
+    useswcnt: __SlateRecord_types_h_188,
+    offloadcnt: __SlateRecord_types_h_188,
     nooffloaddevcnt: u32,
     lockeddevcnt: u32,
     chain0: __SlateRecord_sch_generic_h_506,
@@ -20935,7 +21056,6 @@ struct tcf_block {
     proto_destroy_ht: [hlist_head; 128],
     proto_destroy_lock: mutex,
 }
-
 
 // unused opcode to mark special atomic instruction
 // Special (internal-only) form of mov, used to resolve per-CPU addrs:
@@ -20948,17 +21068,15 @@ struct sock_fprog_kern {
     filter: *mut sock_filter,
 }
 
-
 // Some arches need doubleword alignment for their instructions and/or data
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct bpf_prog_stats {
-    cnt: __SlateRecord_u64_stats_sync_h_75,
-    nsecs: __SlateRecord_u64_stats_sync_h_75,
-    misses: __SlateRecord_u64_stats_sync_h_75,
+    cnt: __SlateRecord_u64_stats_sync_h_73,
+    nsecs: __SlateRecord_u64_stats_sync_h_73,
+    misses: __SlateRecord_u64_stats_sync_h_73,
     syncp: u64_stats_sync,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20966,7 +21084,6 @@ struct bpf_nh_params {
     nh_family: u32,
     __slate_anon_1: __SlateRecord_filter_h_839,
 }
-
 
 // flags for bpf_redirect_info kern_flags
 // no napi_direct on return_frame
@@ -20983,7 +21100,6 @@ struct bpf_redirect_info {
     kern_flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_net_context {
@@ -20992,7 +21108,6 @@ struct bpf_net_context {
     dev_map_flush_list: list_head,
     xskmap_map_flush_list: list_head,
 }
-
 
 // Runners for BPF_SK_LOOKUP programs to invoke on socket lookup.
 //
@@ -21025,40 +21140,31 @@ static mut x86_amd_ls_cfg_base: u64 = unsafe { core::mem::zeroed() };
 static mut x86_amd_ls_cfg_ssbd_mask: u64 = unsafe { core::mem::zeroed() };
 
 fn ssbd_tif_to_spec_ctrl(tifn: u64) -> u64 {
-loop {
-if false {
-unsafe { __compiletime_assert_845() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-(tifn & BIT!(16i32)) >> 14i32
+    if TIF_SSBD < SPEC_CTRL_SSBD_SHIFT {
+        unsafe { __compiletime_assert_845() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    (tifn & _TIF_SSBD!()) >> TIF_SSBD.wrapping_sub(SPEC_CTRL_SSBD_SHIFT)
 }
 
 fn ssbd_spec_ctrl_to_tif(spec_ctrl: u64) -> u64 {
-loop {
-if false {
-unsafe { __compiletime_assert_847() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-(spec_ctrl & BIT!(2i32)) << 14i32
+    if TIF_SSBD < SPEC_CTRL_SSBD_SHIFT {
+        unsafe { __compiletime_assert_847() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    (spec_ctrl & SPEC_CTRL_SSBD!()) << TIF_SSBD.wrapping_sub(SPEC_CTRL_SSBD_SHIFT)
 }
 
 #[unsafe(no_mangle)]
 static mut itlb_multihit_kvm_mitigation: bool = unsafe { core::mem::zeroed() };
 
 fn hypervisor_is_type(r#type: u32) -> bool {
-((unsafe { x86_hyper_type }) as u32) == (r#type as u32)
+    (unsafe { x86_hyper_type }) == r#type
 }
 
 fn spectre_v2_in_eibrs_mode(mode: u32) -> bool {
-(mode as u32) == 3 || (mode as u32) == 4 || (mode as u32) == 5
+    mode == SPECTRE_V2_EIBRS || mode == SPECTRE_V2_EIBRS_RETPOLINE
+        || mode == SPECTRE_V2_EIBRS_LFENCE
 }
 
 // Speculation Vulnerability Handling
@@ -21081,459 +21187,513 @@ fn spectre_v2_in_eibrs_mode(mode: u32) -> bool {
 /// The current value of the SPEC_CTRL MSR with task-specific bits set
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_x86_spec_ctrl_current_852: *mut () = (unsafe { core::ptr::addr_of_mut!(x86_spec_ctrl_current) }) as *mut ();
+static mut __UNIQUE_ID_addressable_x86_spec_ctrl_current_852: *mut () = core::ptr::addr_of_mut!(x86_spec_ctrl_current)
+    as *mut ();
 
 /// Set when the CPU has run a potentially malicious guest. An IBPB will
 /// be needed to before running userspace. That IBPB will flush the branch
 /// predictor content.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_x86_ibpb_exit_to_user_853: *mut () = (unsafe { core::ptr::addr_of_mut!(x86_ibpb_exit_to_user) }) as *mut ();
+static mut __UNIQUE_ID_addressable_x86_ibpb_exit_to_user_853: *mut () = core::ptr::addr_of_mut!(x86_ibpb_exit_to_user)
+    as *mut ();
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut x86_pred_cmd: u64 = 1;
+static mut x86_pred_cmd: u64 = 1u64 << 0i32;
 
 #[unsafe(link_section = ".data..ro_after_init")]
 static mut x86_arch_cap_msr: u64 = unsafe { core::mem::zeroed() };
 
-static mut spec_ctrl_mutex: mutex = {
-let mut __t0: mutex = unsafe { core::mem::zeroed() };
-__t0.owner = __SlateRecord_types_h_197 { counter: 0i64 };
-__t0.wait_lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.first_waiter = core::ptr::null_mut::<mutex_waiter>();
-__t0
+static mut spec_ctrl_mutex: mutex = mutex {
+    owner: __SlateRecord_types_h_195 {
+        counter: 0i64,
+    },
+    wait_lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    first_waiter: core::ptr::null_mut::<mutex_waiter>(),
+    ..mutex::ZERO
 };
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut x86_return_thunk: Option<unsafe extern "C" fn()> = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(__x86_return_thunk as *const ()) };
+static mut x86_return_thunk: Option<unsafe extern "C" fn()> = unsafe {
+    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+        __x86_return_thunk as *const (),
+    )
+};
 
 #[unsafe(link_section = ".init.text")]
 fn set_return_thunk(thunk: *mut ()) {
-unsafe {
-x86_return_thunk = unsafe { core::mem::transmute::<*mut (), Option<unsafe extern "C" fn()>>(thunk) };
-}
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016active return thunk: %ps\n".as_ptr() as *const u8, thunk) };
+    unsafe {
+        x86_return_thunk = core::mem::transmute::<*mut (), Option<unsafe extern "C" fn()>>(
+            thunk,
+        );
+    }
+    printk__2!(c"\x016active return thunk: %ps\n".as_ptr() as *mut u8, thunk);
 }
 
 /// Update SPEC_CTRL MSR and its cached copy unconditionally
 fn update_spec_ctrl(val: u64) {
-loop {
-__verify_pcpu_ptr__3!();
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-loop {
-let mut pto_val__: u8 = (val & 255) as u8;
-unsafe {
-core::arch::asm!("movb {1:l}, %gs:{0}(%rip)", sym x86_spec_ctrl_current, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let mut pto_val__: u16 = (val & 65535) as u16;
-unsafe {
-core::arch::asm!("movw {1:x}, %gs:{0}(%rip)", sym x86_spec_ctrl_current, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let mut pto_val__: u32 = (val & 4294967295) as u32;
-unsafe {
-core::arch::asm!("movl {1:e}, %gs:{0}(%rip)", sym x86_spec_ctrl_current, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let mut pto_val__: u64 = val;
-unsafe {
-core::arch::asm!("movq {1:r}, %gs:{0}(%rip)", sym x86_spec_ctrl_current, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
-wrmsrq(72u32, val);
+    __verify_pcpu_ptr__4!();
+    match (const { core::mem::size_of::<u64>() }) as u64 {
+        1 => {
+            let pto_val__: u8 = ((val as u64) & 0xff) as u8;
+            unsafe {
+                core::arch::asm!(
+                    "movb {1:l}, %gs:{0}(%rip)",
+                    sym x86_spec_ctrl_current,
+                    in(reg) (pto_val__ as u8) as u32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            let pto_val__: u16 = ((val as u64) & 0xffff) as u16;
+            unsafe {
+                core::arch::asm!(
+                    "movw {1:x}, %gs:{0}(%rip)",
+                    sym x86_spec_ctrl_current,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            let pto_val__: u32 = ((val as u64) & 0xffffffff) as u32;
+            unsafe {
+                core::arch::asm!(
+                    "movl {1:e}, %gs:{0}(%rip)",
+                    sym x86_spec_ctrl_current,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            let pto_val__: u64 = val;
+            unsafe {
+                core::arch::asm!(
+                    "movq {1:r}, %gs:{0}(%rip)",
+                    sym x86_spec_ctrl_current,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    wrmsrq(MSR_IA32_SPEC_CTRL as u32, val);
 }
 
 /// Keep track of the SPEC_CTRL MSR value for the current task, which may differ
 /// from x86_spec_ctrl_base due to STIBP/SSB in __speculation_ctrl_update().
 #[unsafe(no_mangle)]
 extern "C" fn update_spec_ctrl_cond(val: u64) {
-let mut __v0: u64;
-let mut pscr_ret__: u64 = 0;
-__verify_pcpu_ptr__3!();
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-let mut __v2: u64;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym x86_spec_ctrl_current, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v2 = pfo_val__ as u64;
-pscr_ret__ = __v2;
-}
-2 => {
-let mut __v4: u64;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym x86_spec_ctrl_current, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v4 = pfo_val__ as u64;
-pscr_ret__ = __v4;
-}
-4 => {
-let mut __v5: u64;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym x86_spec_ctrl_current, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v5 = pfo_val__ as u64;
-pscr_ret__ = __v5;
-}
-8 => {
-let mut __v6: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym x86_spec_ctrl_current, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v6 = pfo_val__;
-pscr_ret__ = __v6;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v0 = pscr_ret__;
-if __v0 == val {
-return;
-}
-loop {
-__verify_pcpu_ptr__3!();
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-loop {
-let mut pto_val__: u8 = (val & 255) as u8;
-unsafe {
-core::arch::asm!("movb {1:l}, %gs:{0}(%rip)", sym x86_spec_ctrl_current, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let mut pto_val__: u16 = (val & 65535) as u16;
-unsafe {
-core::arch::asm!("movw {1:x}, %gs:{0}(%rip)", sym x86_spec_ctrl_current, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let mut pto_val__: u32 = (val & 4294967295) as u32;
-unsafe {
-core::arch::asm!("movl {1:e}, %gs:{0}(%rip)", sym x86_spec_ctrl_current, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let mut pto_val__: u64 = val;
-unsafe {
-core::arch::asm!("movq {1:r}, %gs:{0}(%rip)", sym x86_spec_ctrl_current, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
-// When KERNEL_IBRS this MSR is written on return-to-user, unless
-// forced the update can be delayed until that time.
-if cpu_feature_enabled__2!(236i32) == 0 {
-wrmsrq(72u32, val);
-}
+    let mut __v0: u64;
+    let mut pscr_ret__: u64 = 0;
+    __verify_pcpu_ptr__4!();
+    match (const { core::mem::size_of::<u64>() }) as u64 {
+        1 => {
+            let mut __v1: u64;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym x86_spec_ctrl_current,
+                        options(nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v1 = pfo_val__ as u64;
+            pscr_ret__ = __v1;
+        }
+        2 => {
+            let mut __v3: u64;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym x86_spec_ctrl_current,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v3 = pfo_val__ as u64;
+            pscr_ret__ = __v3;
+        }
+        4 => {
+            let mut __v4: u64;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym x86_spec_ctrl_current,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v4 = pfo_val__ as u64;
+            pscr_ret__ = __v4;
+        }
+        8 => {
+            let mut __v5: u64;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym x86_spec_ctrl_current,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as u64;
+            pscr_ret__ = __v5;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v0 = pscr_ret__;
+    if __v0 == val {
+        return;
+    }
+    __verify_pcpu_ptr__4!();
+    match (const { core::mem::size_of::<u64>() }) as u64 {
+        1 => {
+            let pto_val__: u8 = ((val as u64) & 0xff) as u8;
+            unsafe {
+                core::arch::asm!(
+                    "movb {1:l}, %gs:{0}(%rip)",
+                    sym x86_spec_ctrl_current,
+                    in(reg) (pto_val__ as u8) as u32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            let pto_val__: u16 = ((val as u64) & 0xffff) as u16;
+            unsafe {
+                core::arch::asm!(
+                    "movw {1:x}, %gs:{0}(%rip)",
+                    sym x86_spec_ctrl_current,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            let pto_val__: u32 = ((val as u64) & 0xffffffff) as u32;
+            unsafe {
+                core::arch::asm!(
+                    "movl {1:e}, %gs:{0}(%rip)",
+                    sym x86_spec_ctrl_current,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            let pto_val__: u64 = val;
+            unsafe {
+                core::arch::asm!(
+                    "movq {1:r}, %gs:{0}(%rip)",
+                    sym x86_spec_ctrl_current,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    // When KERNEL_IBRS this MSR is written on return-to-user, unless
+    // forced the update can be delayed until that time.
+    if !__static_cpu_has__const1(7i32.wrapping_mul(32i32).wrapping_add(12) as u16) {
+        wrmsrq(MSR_IA32_SPEC_CTRL as u32, val);
+    }
 }
 
 #[inline(never)]
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".noinstr.text")]
 extern "C" fn spec_ctrl_current() -> u64 {
-let mut __v0: u64;
-let mut pscr_ret__: u64 = 0;
-__verify_pcpu_ptr__3!();
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-let mut __v2: u64;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym x86_spec_ctrl_current, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v2 = pfo_val__ as u64;
-pscr_ret__ = __v2;
-}
-2 => {
-let mut __v4: u64;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym x86_spec_ctrl_current, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v4 = pfo_val__ as u64;
-pscr_ret__ = __v4;
-}
-4 => {
-let mut __v5: u64;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym x86_spec_ctrl_current, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v5 = pfo_val__ as u64;
-pscr_ret__ = __v5;
-}
-8 => {
-let mut __v6: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym x86_spec_ctrl_current, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v6 = pfo_val__;
-pscr_ret__ = __v6;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v0 = pscr_ret__;
-__v0
+    let mut __v0: u64;
+    let mut pscr_ret__: u64 = 0;
+    __verify_pcpu_ptr__4!();
+    match (const { core::mem::size_of::<u64>() }) as u64 {
+        1 => {
+            let mut __v1: u64;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym x86_spec_ctrl_current,
+                        options(nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v1 = pfo_val__ as u64;
+            pscr_ret__ = __v1;
+        }
+        2 => {
+            let mut __v3: u64;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym x86_spec_ctrl_current,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v3 = pfo_val__ as u64;
+            pscr_ret__ = __v3;
+        }
+        4 => {
+            let mut __v4: u64;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym x86_spec_ctrl_current,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v4 = pfo_val__ as u64;
+            pscr_ret__ = __v4;
+        }
+        8 => {
+            let mut __v5: u64;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym x86_spec_ctrl_current,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as u64;
+            pscr_ret__ = __v5;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v0 = pscr_ret__;
+    __v0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_spec_ctrl_current_854: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> u64>, *mut ()>(Some(spec_ctrl_current)) };
+static mut __UNIQUE_ID_addressable_spec_ctrl_current_854: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> u64>, *mut ()>(
+        Some(spec_ctrl_current),
+    )
+};
 
 /// AMD specific MSR info for Speculative Store Bypass control.
 /// x86_amd_ls_cfg_ssbd_mask is initialized in identify_boot_cpu().
 /// Control conditional STIBP in switch_to()
 #[unsafe(no_mangle)]
-static mut switch_to_cond_stibp: static_key_false = static_key_false { key: {
-let mut __t0: static_key = unsafe { core::mem::zeroed() };
-__t0.enabled = __SlateRecord_types_h_190 { counter: 0i32 };
-__t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 { r#type: 0u64 };
-__t0
-} };
+static mut switch_to_cond_stibp: static_key_false = static_key_false {
+    key: {
+        let mut __t0: static_key = unsafe { core::mem::zeroed() };
+        __t0.enabled = __SlateRecord_types_h_188 {
+            counter: 0i32,
+        };
+        __t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 {
+            r#type: 0u64,
+        };
+        __t0
+    },
+};
 
 /// Control conditional IBPB in switch_mm()
 #[unsafe(no_mangle)]
-static mut switch_mm_cond_ibpb: static_key_false = static_key_false { key: {
-let mut __t0: static_key = unsafe { core::mem::zeroed() };
-__t0.enabled = __SlateRecord_types_h_190 { counter: 0i32 };
-__t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 { r#type: 0u64 };
-__t0
-} };
+static mut switch_mm_cond_ibpb: static_key_false = static_key_false {
+    key: {
+        let mut __t0: static_key = unsafe { core::mem::zeroed() };
+        __t0.enabled = __SlateRecord_types_h_188 {
+            counter: 0i32,
+        };
+        __t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 {
+            r#type: 0u64,
+        };
+        __t0
+    },
+};
 
 /// Control unconditional IBPB in switch_mm()
 #[unsafe(no_mangle)]
-static mut switch_mm_always_ibpb: static_key_false = static_key_false { key: {
-let mut __t0: static_key = unsafe { core::mem::zeroed() };
-__t0.enabled = __SlateRecord_types_h_190 { counter: 0i32 };
-__t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 { r#type: 0u64 };
-__t0
-} };
+static mut switch_mm_always_ibpb: static_key_false = static_key_false {
+    key: {
+        let mut __t0: static_key = unsafe { core::mem::zeroed() };
+        __t0.enabled = __SlateRecord_types_h_188 {
+            counter: 0i32,
+        };
+        __t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 {
+            r#type: 0u64,
+        };
+        __t0
+    },
+};
 
 /// Control IBPB on vCPU load
 #[unsafe(no_mangle)]
-static mut switch_vcpu_ibpb: static_key_false = static_key_false { key: {
-let mut __t0: static_key = unsafe { core::mem::zeroed() };
-__t0.enabled = __SlateRecord_types_h_190 { counter: 0i32 };
-__t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 { r#type: 0u64 };
-__t0
-} };
+static mut switch_vcpu_ibpb: static_key_false = static_key_false {
+    key: {
+        let mut __t0: static_key = unsafe { core::mem::zeroed() };
+        __t0.enabled = __SlateRecord_types_h_188 {
+            counter: 0i32,
+        };
+        __t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 {
+            r#type: 0u64,
+        };
+        __t0
+    },
+};
 
 /// Control CPU buffer clear before idling (halt, mwait)
 #[unsafe(no_mangle)]
-static mut cpu_buf_idle_clear: static_key_false = static_key_false { key: {
-let mut __t0: static_key = unsafe { core::mem::zeroed() };
-__t0.enabled = __SlateRecord_types_h_190 { counter: 0i32 };
-__t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 { r#type: 0u64 };
-__t0
-} };
+static mut cpu_buf_idle_clear: static_key_false = static_key_false {
+    key: {
+        let mut __t0: static_key = unsafe { core::mem::zeroed() };
+        __t0.enabled = __SlateRecord_types_h_188 {
+            counter: 0i32,
+        };
+        __t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 {
+            r#type: 0u64,
+        };
+        __t0
+    },
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_cpu_buf_idle_clear_855: *mut () = (unsafe { core::ptr::addr_of_mut!(cpu_buf_idle_clear) }) as *mut ();
+static mut __UNIQUE_ID_addressable_cpu_buf_idle_clear_855: *mut () = core::ptr::addr_of_mut!(cpu_buf_idle_clear)
+    as *mut ();
 
 /// Controls whether l1d flush based mitigations are enabled,
 /// based on hw features and admin setting via boot parameter
 /// defaults to false
 #[unsafe(no_mangle)]
-static mut switch_mm_cond_l1d_flush: static_key_false = static_key_false { key: {
-let mut __t0: static_key = unsafe { core::mem::zeroed() };
-__t0.enabled = __SlateRecord_types_h_190 { counter: 0i32 };
-__t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 { r#type: 0u64 };
-__t0
-} };
+static mut switch_mm_cond_l1d_flush: static_key_false = static_key_false {
+    key: {
+        let mut __t0: static_key = unsafe { core::mem::zeroed() };
+        __t0.enabled = __SlateRecord_types_h_188 {
+            counter: 0i32,
+        };
+        __t0.__slate_anon_1 = __SlateRecord_jump_label_h_95 {
+            r#type: 0u64,
+        };
+        __t0
+    },
+};
 
 #[unsafe(link_section = ".init.text")]
 fn cpu_print_attack_vectors() {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016mitigations: Enabled attack vectors: ".as_ptr() as *const u8) };
-if unsafe { cpu_attack_vector_mitigated(0u32) } {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x01cuser_kernel, ".as_ptr() as *const u8) };
-}
-if unsafe { cpu_attack_vector_mitigated(1u32) } {
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"\x01cuser_user, ".as_ptr() as *const u8) };
-}
-if unsafe { cpu_attack_vector_mitigated(2u32) } {
-let mut __v6: i32;
-while false {
-}
-__v6 = unsafe { _printk(c"\x01cguest_host, ".as_ptr() as *const u8) };
-}
-if unsafe { cpu_attack_vector_mitigated(3u32) } {
-let mut __v8: i32;
-while false {
-}
-__v8 = unsafe { _printk(c"\x01cguest_guest, ".as_ptr() as *const u8) };
-}
-let mut __v10: i32;
-while false {
-}
-__v10 = unsafe { _printk(c"\x01cSMT mitigations: ".as_ptr() as *const u8) };
-match (unsafe { smt_mitigations }) as u32 {
-0 => {
-let mut __v12: i32;
-while false {
-}
-__v12 = unsafe { _printk(c"\x01coff\n".as_ptr() as *const u8) };
-}
-1 => {
-let mut __v15: i32;
-while false {
-}
-__v15 = unsafe { _printk(c"\x01cauto\n".as_ptr() as *const u8) };
-}
-2 => {
-let mut __v17: i32;
-while false {
-}
-__v17 = unsafe { _printk(c"\x01con\n".as_ptr() as *const u8) };
-}
-_ => {
-}
-}
+    printk!(c"\x016mitigations: Enabled attack vectors: ".as_ptr() as *mut u8);
+    if unsafe { cpu_attack_vector_mitigated(CPU_MITIGATE_USER_KERNEL) } {
+        printk!(c"\x01cuser_kernel, ".as_ptr() as *mut u8);
+    }
+    if unsafe { cpu_attack_vector_mitigated(CPU_MITIGATE_USER_USER) } {
+        printk!(c"\x01cuser_user, ".as_ptr() as *mut u8);
+    }
+    if unsafe { cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_HOST) } {
+        printk!(c"\x01cguest_host, ".as_ptr() as *mut u8);
+    }
+    if unsafe { cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_GUEST) } {
+        printk!(c"\x01cguest_guest, ".as_ptr() as *mut u8);
+    }
+    printk!(c"\x01cSMT mitigations: ".as_ptr() as *mut u8);
+    match unsafe { smt_mitigations } {
+        SMT_MITIGATIONS_OFF => {
+            printk!(c"\x01coff\n".as_ptr() as *mut u8);
+        }
+        SMT_MITIGATIONS_AUTO => {
+            printk!(c"\x01cauto\n".as_ptr() as *mut u8);
+        }
+        SMT_MITIGATIONS_ON => {
+            printk!(c"\x01con\n".as_ptr() as *mut u8);
+        }
+        _ => {}
+    }
 }
 
 /// NOTE: This function is *only* called for SVM, since Intel uses
 /// MSR_IA32_SPEC_CTRL for SSBD.
 #[unsafe(no_mangle)]
 extern "C" fn x86_virt_spec_ctrl(guest_virt_spec_ctrl: u64, setguest: bool) {
-let mut guestval: u64 = 0;
-let mut hostval: u64 = 0;
-let ti: *mut thread_info = current_thread_info!();
-// If SSBD is not handled in MSR_SPEC_CTRL on AMD, update
-// MSR_AMD64_L2_CFG or MSR_VIRT_SPEC_CTRL if supported.
-let __v0: bool = cpu_feature_enabled__10!(248i32) == 0 && cpu_feature_enabled!(441i32) == 0;
-if __v0 {
-return;
-}
-// If the host has SSBD mitigation enabled, force it in the host's
-// virtual MSR value. If its not permanently enabled, evaluate
-// current's TIF_SSBD thread flag.
-if cpu_feature_enabled__8!(247i32) != 0 {
-hostval = BIT!(2i32);
-} else {
-hostval = ssbd_tif_to_spec_ctrl(unsafe { (*ti).flags });
-}
-// Sanitize the guest value
-guestval = guest_virt_spec_ctrl & BIT!(2i32);
-if hostval != guestval {
-let mut tif: u64 = 0;
-let __v1: u64 = if setguest {
-ssbd_spec_ctrl_to_tif(guestval)
-} else {
-ssbd_spec_ctrl_to_tif(hostval)
-};
-tif = __v1;
-unsafe { speculation_ctrl_update(tif) };
-}
+    let mut guestval: u64 = 0;
+    let mut hostval: u64 = 0;
+    let ti: *mut thread_info = current_thread_info!();
+    // If SSBD is not handled in MSR_SPEC_CTRL on AMD, update
+    // MSR_AMD64_L2_CFG or MSR_VIRT_SPEC_CTRL if supported.
+    if !__static_cpu_has__const5(7i32.wrapping_mul(32i32).wrapping_add(24) as u16)
+        && !__static_cpu_has__const6(13i32.wrapping_mul(32i32).wrapping_add(25) as u16) {
+        return;
+    }
+    // If the host has SSBD mitigation enabled, force it in the host's
+    // virtual MSR value. If its not permanently enabled, evaluate
+    // current's TIF_SSBD thread flag.
+    if __static_cpu_has__const7(7i32.wrapping_mul(32i32).wrapping_add(23) as u16) {
+        hostval = SPEC_CTRL_SSBD!();
+    } else {
+        hostval = ssbd_tif_to_spec_ctrl(unsafe { (*ti).flags });
+    }
+    // Sanitize the guest value
+    guestval = guest_virt_spec_ctrl & SPEC_CTRL_SSBD!();
+    if hostval != guestval {
+        let mut tif: u64 = 0;
+        tif = if setguest {
+            ssbd_spec_ctrl_to_tif(guestval)
+        } else {
+            ssbd_spec_ctrl_to_tif(hostval)
+        };
+        unsafe { speculation_ctrl_update(tif) };
+    }
 }
 
 fn x86_amd_ssb_disable() {
-let msrval: u64 = (unsafe { x86_amd_ls_cfg_base }) | unsafe { x86_amd_ls_cfg_ssbd_mask };
-if boot_cpu_has__2!(441i32) != 0 {
-wrmsrq(3221291295u32, BIT!(2i32));
-} else {
-if boot_cpu_has__2!(248i32) != 0 {
-wrmsrq(3221295136u32, msrval);
-}
-}
+    let msrval: u64 = unsafe { x86_amd_ls_cfg_base | x86_amd_ls_cfg_ssbd_mask };
+    if test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        13i32.wrapping_mul(32i32).wrapping_add(25)
+    ) {
+        wrmsrq(MSR_AMD64_VIRT_SPEC_CTRL, SPEC_CTRL_SSBD!());
+    } else {
+        if test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            7i32.wrapping_mul(32i32).wrapping_add(24)
+        ) {
+            wrmsrq(MSR_AMD64_LS_CFG, msrval);
+        }
+    }
 }
 
 /// Returns true if vulnerability should be mitigated based on the
@@ -21542,104 +21702,128 @@ wrmsrq(3221295136u32, msrval);
 /// See Documentation/admin-guide/hw-vuln/attack_vector_controls.rst
 #[unsafe(link_section = ".init.text")]
 fn should_mitigate_vuln(bug: u32) -> bool {
-match bug {
-719 => {
-// The only runtime-selected spectre_v1 mitigations in the kernel are
-// related to SWAPGS protection on kernel entry.  Therefore, protection
-// is only required for the user->kernel attack vector.
-return unsafe { cpu_attack_vector_mitigated(0u32) };
-}
-720 | 722 | 731 | 743 => {
-return (unsafe { cpu_attack_vector_mitigated(0u32) }) || unsafe { cpu_attack_vector_mitigated(2u32) };
-}
-741 => {
-return (unsafe { cpu_attack_vector_mitigated(1u32) }) || unsafe { cpu_attack_vector_mitigated(3u32) };
-// All the vulnerabilities below allow potentially leaking data
-// across address spaces.  Therefore, mitigation is required for
-// any of these 4 attack vectors.
-}
-723 | 726 | 728 | 729 | 738 => {
-let __v2: bool = (unsafe { cpu_attack_vector_mitigated(0u32) }) || unsafe { cpu_attack_vector_mitigated(2u32) };
-let __v3: bool = __v2 || unsafe { cpu_attack_vector_mitigated(1u32) };
-return __v3 || unsafe { cpu_attack_vector_mitigated(3u32) };
-}
-734 => {
-let __v5: bool = (unsafe { cpu_attack_vector_mitigated(0u32) }) || unsafe { cpu_attack_vector_mitigated(2u32) };
-let __v6: bool = __v5 || unsafe { cpu_attack_vector_mitigated(1u32) };
-let __v7: bool = __v6 || unsafe { cpu_attack_vector_mitigated(3u32) };
-return __v7 || ((unsafe { smt_mitigations }) as u32) != 0;
-}
-721 => {
-return unsafe { cpu_attack_vector_mitigated(1u32) };
-}
-746 => {
-return unsafe { cpu_attack_vector_mitigated(2u32) };
-}
-_ => {
-let mut __v8: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"Unknown bug %x\n".as_ptr() as *const u8, bug) };
-let mut __v9: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v9 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v10: *mut bug_entry;
-{
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_should_mitigate_vuln_11, sym __slate_asm_string_should_mitigate_vuln_12, const 293 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v10 = bug;
-}
-unsafe { __v9.unwrap()(__v10, bug) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-return false;
-}
-}
-unsafe { core::mem::zeroed() }
+    match bug {
+        719 => {
+            // The only runtime-selected spectre_v1 mitigations in the kernel are
+            // related to SWAPGS protection on kernel entry.  Therefore, protection
+            // is only required for the user->kernel attack vector.
+            return unsafe { cpu_attack_vector_mitigated(CPU_MITIGATE_USER_KERNEL) };
+        }
+        720 | 722 | 731 | 743 => {
+            return unsafe {
+                cpu_attack_vector_mitigated(CPU_MITIGATE_USER_KERNEL)
+                    || cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_HOST)
+            };
+        }
+        741 => {
+            return unsafe {
+                cpu_attack_vector_mitigated(CPU_MITIGATE_USER_USER)
+                    || cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_GUEST)
+            };
+            // All the vulnerabilities below allow potentially leaking data
+            // across address spaces.  Therefore, mitigation is required for
+            // any of these 4 attack vectors.
+        }
+        723 | 726 | 728 | 729 | 738 => {
+            return unsafe {
+                cpu_attack_vector_mitigated(CPU_MITIGATE_USER_KERNEL)
+                    || cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_HOST)
+                    || cpu_attack_vector_mitigated(CPU_MITIGATE_USER_USER)
+                    || cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_GUEST)
+            };
+        }
+        734 => {
+            let __v0: bool = unsafe {
+                cpu_attack_vector_mitigated(CPU_MITIGATE_USER_KERNEL)
+                    || cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_HOST)
+                    || cpu_attack_vector_mitigated(CPU_MITIGATE_USER_USER)
+                    || cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_GUEST)
+            };
+            return __v0 || (unsafe { smt_mitigations }) != SMT_MITIGATIONS_OFF;
+        }
+        721 => {
+            return unsafe { cpu_attack_vector_mitigated(CPU_MITIGATE_USER_USER) };
+        }
+        746 => {
+            return unsafe { cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_HOST) };
+        }
+        _ => {
+            let __ret_warn_on: i32 = true as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+                unsafe {
+                    __WARN_validate_printf(
+                        c"Unknown bug %x\n".as_ptr() as *const u8,
+                        bug,
+                    )
+                };
+                let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+                __v1 = unsafe {
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                        __SCT__WARN_trap as *const (),
+                    )
+                };
+                let mut __v2: *mut bug_entry;
+                {
+                    let mut bug: *mut bug_entry = core::ptr::null_mut();
+                    unsafe {
+                        core::arch::asm!(
+                            "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                            lateout(reg) bug,
+                            sym __slate_asm_string_should_mitigate_vuln_3,
+                            sym __slate_asm_string_should_mitigate_vuln_4,
+                            const 293i32,
+                            const 2321i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                    __v2 = bug;
+                }
+                unsafe { __v1.unwrap()(__v2, bug) };
+                unsafe {
+                    core::arch::asm!("", options(att_syntax));
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            return false;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_856: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_856: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 /// Default mitigation for MDS-affected CPUs
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut mds_mitigation: u32 = 1;
+static mut mds_mitigation: u32 = MDS_MITIGATION_AUTO;
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut mds_nosmt: bool = 0i32 != 0i32;
+static mut mds_nosmt: bool = false;
 
-static mds_strings: __SlateAlign16<[*const u8; 4]> = __SlateAlign16({
-let mut __t0: [*const u8; 4] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Mitigation: Clear CPU buffers\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Vulnerable: Clear CPU buffers attempted, no microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static mds_strings: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Mitigation: Clear CPU buffers".as_ptr() as *const u8,
+        c"Vulnerable: Clear CPU buffers attempted, no microcode".as_ptr() as *const u8,
+    ],
+);
 
 /// Default mitigation for TAA-affected CPUs
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut taa_mitigation: u32 = 1;
+static mut taa_mitigation: u32 = TAA_MITIGATION_AUTO;
 
 /// Default mitigation for Processor MMIO Stale Data vulnerabilities
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut mmio_mitigation: u32 = 1;
+static mut mmio_mitigation: u32 = MMIO_MITIGATION_AUTO;
 
 /// Default mitigation for Register File Data Sampling
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut rfds_mitigation: u32 = 1;
+static mut rfds_mitigation: u32 = RFDS_MITIGATION_AUTO;
 
 /// Set if any of MDS/TAA/MMIO/RFDS are going to enable VERW clearing on exit to
 /// userspace *and* on entry to KVM guests.
@@ -21648,2561 +21832,2805 @@ static mut verw_clear_cpu_buf_mitigation_selected: bool = unsafe { core::mem::ze
 
 #[unsafe(link_section = ".init.text")]
 fn mds_select_mitigation() {
-if boot_cpu_has_bug!(723i32) == 0 {
-unsafe {
-mds_mitigation = 0;
-}
-return;
-}
-if ((unsafe { mds_mitigation }) as u32) == 1 {
-if should_mitigate_vuln(X86_BUG!(19i32) as u32) {
-unsafe {
-mds_mitigation = 2;
-}
-} else {
-unsafe {
-mds_mitigation = 0;
-}
-}
-}
-if ((unsafe { mds_mitigation }) as u32) == 0 {
-return;
-}
-unsafe {
-verw_clear_cpu_buf_mitigation_selected = true;
-}
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(19)) == 0 {
+        unsafe {
+            mds_mitigation = MDS_MITIGATION_OFF;
+        }
+        return;
+    }
+    if (unsafe { mds_mitigation }) == MDS_MITIGATION_AUTO {
+        if should_mitigate_vuln(X86_BUG_MDS!() as u32) {
+            unsafe {
+                mds_mitigation = MDS_MITIGATION_FULL;
+            }
+        } else {
+            unsafe {
+                mds_mitigation = MDS_MITIGATION_OFF;
+            }
+        }
+    }
+    if (unsafe { mds_mitigation }) == MDS_MITIGATION_OFF {
+        return;
+    }
+    unsafe {
+        verw_clear_cpu_buf_mitigation_selected = true;
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn mds_update_mitigation() {
-if boot_cpu_has_bug!(723i32) == 0 {
-return;
-}
-// If TAA, MMIO, or RFDS are being mitigated, MDS gets mitigated too.
-if unsafe { verw_clear_cpu_buf_mitigation_selected } {
-unsafe {
-mds_mitigation = 2;
-}
-}
-if ((unsafe { mds_mitigation }) as u32) == 2 {
-if boot_cpu_has!(586i32) == 0 {
-unsafe {
-mds_mitigation = 3;
-}
-}
-}
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016MDS: %s\n".as_ptr() as *const u8, mds_strings.0[(mds_mitigation as u32) as usize]) };
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(19)) == 0 {
+        return;
+    }
+    // If TAA, MMIO, or RFDS are being mitigated, MDS gets mitigated too.
+    if unsafe { verw_clear_cpu_buf_mitigation_selected } {
+        unsafe {
+            mds_mitigation = MDS_MITIGATION_FULL;
+        }
+    }
+    if (unsafe { mds_mitigation }) == MDS_MITIGATION_FULL {
+        if boot_cpu_has!(18i32.wrapping_mul(32i32).wrapping_add(10)) == 0 {
+            unsafe {
+                mds_mitigation = MDS_MITIGATION_VMWERV;
+            }
+        }
+    }
+    printk__2!(
+        c"\x016MDS: %s\n".as_ptr() as *mut u8,
+        mds_strings.0[unsafe { mds_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn mds_apply_mitigation() {
-if ((unsafe { mds_mitigation }) as u32) == 2 || ((unsafe { mds_mitigation }) as u32) == 3 {
-loop {
-if boot_cpu_has!(114i32) == 0 {
-let mut __v1: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("857: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 857b - ., 3; .popsection\n# {0}", const 857 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_mds_apply_mitigation_2, sym __slate_asm_string_mds_apply_mitigation_3, const 390 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("858: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 858b - ., 4; .popsection\n# {0}", const 858 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 114i32);
-set_bit(114i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(685i32) == 0 {
-let mut __v8: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("859: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 859b - ., 3; .popsection\n# {0}", const 859 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_mds_apply_mitigation_9, sym __slate_asm_string_mds_apply_mitigation_10, const 391 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("860: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 860b - ., 4; .popsection\n# {0}", const 860 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 685i32);
-set_bit(685i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-if boot_cpu_has!(724i32) == 0 && ((unsafe { mds_nosmt }) || ((unsafe { smt_mitigations }) as u32) == 2) {
-unsafe { cpu_smt_disable(false) };
-}
-}
+    if (unsafe { mds_mitigation }) == MDS_MITIGATION_FULL
+        || (unsafe { mds_mitigation }) == MDS_MITIGATION_VMWERV {
+        if boot_cpu_has!(3i32.wrapping_mul(32i32).wrapping_add(18)) == 0 {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "857: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 857b - ., 3; .popsection\n# {0}",
+                        const 857i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_mds_apply_mitigation_1,
+                        sym __slate_asm_string_mds_apply_mitigation_2,
+                        const 390i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "858: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 858b - ., 4; .popsection\n# {0}",
+                        const 858i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            3i32.wrapping_mul(32i32).wrapping_add(18)
+        );
+        set_bit(
+            3i32.wrapping_mul(32i32).wrapping_add(18) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+        if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(13)) == 0 {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "859: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 859b - ., 3; .popsection\n# {0}",
+                        const 859i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_mds_apply_mitigation_4,
+                        sym __slate_asm_string_mds_apply_mitigation_5,
+                        const 391i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "860: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 860b - ., 4; .popsection\n# {0}",
+                        const 860i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            21i32.wrapping_mul(32i32).wrapping_add(13)
+        );
+        set_bit(
+            21i32.wrapping_mul(32i32).wrapping_add(13) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+        let __v6: i32 = if true
+            && REQUIRED_MASK_BIT_SET!(22i32.wrapping_mul(32i32).wrapping_add(20)) != 0 {
+            1
+        } else {
+            test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                22i32.wrapping_mul(32i32).wrapping_add(20)
+            ) as i32
+        };
+        if __v6 == 0
+            && ((unsafe { mds_nosmt })
+                || (unsafe { smt_mitigations }) == SMT_MITIGATIONS_ON) {
+            unsafe { cpu_smt_disable(false) };
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn mds_cmdline(str: *mut u8) -> i32 {
-if boot_cpu_has_bug!(723i32) == 0 {
-return 0;
-}
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-mds_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"full".as_ptr() as *const u8) }) == 0 {
-unsafe {
-mds_mitigation = 2;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"full,nosmt".as_ptr() as *const u8) }) == 0 {
-unsafe {
-mds_mitigation = 2;
-}
-unsafe {
-mds_nosmt = true;
-}
-}
-}
-}
-0
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(19)) == 0 {
+        return 0;
+    }
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            mds_mitigation = MDS_MITIGATION_OFF;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"full".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                mds_mitigation = MDS_MITIGATION_FULL;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"full,nosmt".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    mds_mitigation = MDS_MITIGATION_FULL;
+                    mds_nosmt = true;
+                }
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_mds_cmdline: [u8; 4] = [109, 100, 115, 0];
+static __setup_str_mds_cmdline: [u8; 4] = *b"mds\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_mds_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_mds_cmdline) as *const u8 };
-__t0.setup_func = Some(mds_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_mds_cmdline) as *const u8;
+    __t0.setup_func = Some(mds_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".data..ro_after_init")]
 static mut taa_nosmt: bool = unsafe { core::mem::zeroed() };
 
-static taa_strings: __SlateAlign16<[*const u8; 5]> = __SlateAlign16({
-let mut __t0: [*const u8; 5] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Vulnerable: Clear CPU buffers attempted, no microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Mitigation: Clear CPU buffers\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"Mitigation: TSX disabled\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_x86_spec_ctrl_current: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_x86_ibpb_exit_to_user: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_spec_ctrl_current: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_cpu_buf_idle_clear: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym x86_spec_ctrl_current, sym x86_ibpb_exit_to_user, sym spec_ctrl_current, sym cpu_buf_idle_clear, options(att_syntax));
+static taa_strings: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Vulnerable: Clear CPU buffers attempted, no microcode".as_ptr() as *const u8,
+        c"Mitigation: Clear CPU buffers".as_ptr() as *const u8,
+        c"Mitigation: TSX disabled".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 fn taa_vulnerable() -> bool {
-boot_cpu_has_bug!(726i32) != 0 && boot_cpu_has!(299i32) != 0
+    let __v0: i32 = if true
+        && REQUIRED_MASK_BIT_SET!(22i32.wrapping_mul(32i32).wrapping_add(22)) != 0 {
+        1
+    } else {
+        test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            22i32.wrapping_mul(32i32).wrapping_add(22)
+        ) as i32
+    };
+    __v0 != 0 && boot_cpu_has!(9i32.wrapping_mul(32i32).wrapping_add(11)) != 0
 }
+
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_x86_spec_ctrl_current: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_x86_ibpb_exit_to_user: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_spec_ctrl_current: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_cpu_buf_idle_clear: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym x86_spec_ctrl_current,
+    sym x86_ibpb_exit_to_user,
+    sym spec_ctrl_current,
+    sym cpu_buf_idle_clear,
+    options(att_syntax),
+);
 
 #[unsafe(link_section = ".init.text")]
 fn taa_select_mitigation() {
-if boot_cpu_has_bug!(726i32) == 0 {
-unsafe {
-taa_mitigation = 0;
-}
-return;
-}
-// TSX previously disabled by tsx=off
-if boot_cpu_has!(299i32) == 0 {
-unsafe {
-taa_mitigation = 4;
-}
-return;
-}
-// Microcode will be checked in taa_update_mitigation().
-if ((unsafe { taa_mitigation }) as u32) == 1 {
-if should_mitigate_vuln(X86_BUG!(22i32) as u32) {
-unsafe {
-taa_mitigation = 3;
-}
-} else {
-unsafe {
-taa_mitigation = 0;
-}
-}
-}
-if ((unsafe { taa_mitigation }) as u32) != 0 {
-unsafe {
-verw_clear_cpu_buf_mitigation_selected = true;
-}
-}
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(22)) == 0 {
+        unsafe {
+            taa_mitigation = TAA_MITIGATION_OFF;
+        }
+        return;
+    }
+    // TSX previously disabled by tsx=off
+    if boot_cpu_has!(9i32.wrapping_mul(32i32).wrapping_add(11)) == 0 {
+        unsafe {
+            taa_mitigation = TAA_MITIGATION_TSX_DISABLED;
+        }
+        return;
+    }
+    // Microcode will be checked in taa_update_mitigation().
+    if (unsafe { taa_mitigation }) == TAA_MITIGATION_AUTO {
+        if should_mitigate_vuln(X86_BUG_TAA!() as u32) {
+            unsafe {
+                taa_mitigation = TAA_MITIGATION_VERW;
+            }
+        } else {
+            unsafe {
+                taa_mitigation = TAA_MITIGATION_OFF;
+            }
+        }
+    }
+    if (unsafe { taa_mitigation }) != TAA_MITIGATION_OFF {
+        unsafe {
+            verw_clear_cpu_buf_mitigation_selected = true;
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn taa_update_mitigation() {
-if !taa_vulnerable() {
-return;
-}
-if unsafe { verw_clear_cpu_buf_mitigation_selected } {
-unsafe {
-taa_mitigation = 3;
-}
-}
-if ((unsafe { taa_mitigation }) as u32) == 3 {
-// Check if the requisite ucode is available.
-if boot_cpu_has!(586i32) == 0 {
-unsafe {
-taa_mitigation = 2;
-}
-}
-// VERW doesn't clear the CPU buffers when MD_CLEAR=1 and MDS_NO=1.
-// A microcode update fixes this behavior to clear CPU buffers. It also
-// adds support for MSR_IA32_TSX_CTRL which is enumerated by the
-// ARCH_CAP_TSX_CTRL_MSR bit.
-//
-// On MDS_NO=1 CPUs if ARCH_CAP_TSX_CTRL_MSR is not set, microcode
-// update is required.
-if (unsafe { x86_arch_cap_msr }) & BIT!(5i32) != 0 && (unsafe { x86_arch_cap_msr }) & BIT!(7i32) == 0 {
-unsafe {
-taa_mitigation = 2;
-}
-}
-}
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x016TAA: %s\n".as_ptr() as *const u8, taa_strings.0[(taa_mitigation as u32) as usize]) };
+    if !taa_vulnerable() {
+        return;
+    }
+    if unsafe { verw_clear_cpu_buf_mitigation_selected } {
+        unsafe {
+            taa_mitigation = TAA_MITIGATION_VERW;
+        }
+    }
+    if (unsafe { taa_mitigation }) == TAA_MITIGATION_VERW {
+        // Check if the requisite ucode is available.
+        if boot_cpu_has!(18i32.wrapping_mul(32i32).wrapping_add(10)) == 0 {
+            unsafe {
+                taa_mitigation = TAA_MITIGATION_UCODE_NEEDED;
+            }
+        }
+        // VERW doesn't clear the CPU buffers when MD_CLEAR=1 and MDS_NO=1.
+        // A microcode update fixes this behavior to clear CPU buffers. It also
+        // adds support for MSR_IA32_TSX_CTRL which is enumerated by the
+        // ARCH_CAP_TSX_CTRL_MSR bit.
+        //
+        // On MDS_NO=1 CPUs if ARCH_CAP_TSX_CTRL_MSR is not set, microcode
+        // update is required.
+        if (unsafe { x86_arch_cap_msr }) & ARCH_CAP_MDS_NO!() != 0
+            && (unsafe { x86_arch_cap_msr }) & ARCH_CAP_TSX_CTRL_MSR!() == 0 {
+            unsafe {
+                taa_mitigation = TAA_MITIGATION_UCODE_NEEDED;
+            }
+        }
+    }
+    printk__2!(
+        c"\x016TAA: %s\n".as_ptr() as *mut u8,
+        taa_strings.0[unsafe { taa_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn taa_apply_mitigation() {
-if ((unsafe { taa_mitigation }) as u32) == 3 || ((unsafe { taa_mitigation }) as u32) == 2 {
-// TSX is enabled, select alternate mitigation for TAA which is
-// the same as MDS. Enable MDS static branch to clear CPU buffers.
-//
-// For guests that can't determine whether the correct microcode is
-// present on host, enable the mitigation for UCODE_NEEDED as well.
-loop {
-if boot_cpu_has!(114i32) == 0 {
-let mut __v1: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("861: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 861b - ., 3; .popsection\n# {0}", const 861 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_taa_apply_mitigation_2, sym __slate_asm_string_taa_apply_mitigation_3, const 502 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("862: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 862b - ., 4; .popsection\n# {0}", const 862 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 114i32);
-set_bit(114i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(685i32) == 0 {
-let mut __v8: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("863: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 863b - ., 3; .popsection\n# {0}", const 863 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_taa_apply_mitigation_9, sym __slate_asm_string_taa_apply_mitigation_10, const 503 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("864: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 864b - ., 4; .popsection\n# {0}", const 864 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 685i32);
-set_bit(685i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-if (unsafe { taa_nosmt }) || ((unsafe { smt_mitigations }) as u32) == 2 {
-unsafe { cpu_smt_disable(false) };
-}
-}
+    if (unsafe { taa_mitigation }) == TAA_MITIGATION_VERW
+        || (unsafe { taa_mitigation }) == TAA_MITIGATION_UCODE_NEEDED {
+        // TSX is enabled, select alternate mitigation for TAA which is
+        // the same as MDS. Enable MDS static branch to clear CPU buffers.
+        //
+        // For guests that can't determine whether the correct microcode is
+        // present on host, enable the mitigation for UCODE_NEEDED as well.
+        if boot_cpu_has!(3i32.wrapping_mul(32i32).wrapping_add(18)) == 0 {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "861: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 861b - ., 3; .popsection\n# {0}",
+                        const 861i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_taa_apply_mitigation_1,
+                        sym __slate_asm_string_taa_apply_mitigation_2,
+                        const 502i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "862: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 862b - ., 4; .popsection\n# {0}",
+                        const 862i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            3i32.wrapping_mul(32i32).wrapping_add(18)
+        );
+        set_bit(
+            3i32.wrapping_mul(32i32).wrapping_add(18) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+        if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(13)) == 0 {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "863: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 863b - ., 3; .popsection\n# {0}",
+                        const 863i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_taa_apply_mitigation_4,
+                        sym __slate_asm_string_taa_apply_mitigation_5,
+                        const 503i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "864: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 864b - ., 4; .popsection\n# {0}",
+                        const 864i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            21i32.wrapping_mul(32i32).wrapping_add(13)
+        );
+        set_bit(
+            21i32.wrapping_mul(32i32).wrapping_add(13) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+        if (unsafe { taa_nosmt }) || (unsafe { smt_mitigations }) == SMT_MITIGATIONS_ON {
+            unsafe { cpu_smt_disable(false) };
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn tsx_async_abort_parse_cmdline(str: *mut u8) -> i32 {
-if boot_cpu_has_bug!(726i32) == 0 {
-return 0;
-}
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-taa_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"full".as_ptr() as *const u8) }) == 0 {
-unsafe {
-taa_mitigation = 3;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"full,nosmt".as_ptr() as *const u8) }) == 0 {
-unsafe {
-taa_mitigation = 3;
-}
-unsafe {
-taa_nosmt = true;
-}
-}
-}
-}
-0
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(22)) == 0 {
+        return 0;
+    }
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            taa_mitigation = TAA_MITIGATION_OFF;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"full".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                taa_mitigation = TAA_MITIGATION_VERW;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"full,nosmt".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    taa_mitigation = TAA_MITIGATION_VERW;
+                    taa_nosmt = true;
+                }
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_tsx_async_abort_parse_cmdline: [u8; 16] = [116, 115, 120, 95, 97, 115, 121, 110, 99, 95, 97, 98, 111, 114, 116, 0];
+static __setup_str_tsx_async_abort_parse_cmdline: [u8; 16] = *b"tsx_async_abort\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_tsx_async_abort_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_tsx_async_abort_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(tsx_async_abort_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_tsx_async_abort_parse_cmdline)
+        as *const u8;
+    __t0.setup_func = Some(tsx_async_abort_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut mmio_nosmt: bool = 0i32 != 0i32;
+static mut mmio_nosmt: bool = false;
 
-static mmio_strings: __SlateAlign16<[*const u8; 4]> = __SlateAlign16({
-let mut __t0: [*const u8; 4] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Vulnerable: Clear CPU buffers attempted, no microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Mitigation: Clear CPU buffers\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static mmio_strings: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Vulnerable: Clear CPU buffers attempted, no microcode".as_ptr() as *const u8,
+        c"Mitigation: Clear CPU buffers".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 fn mmio_select_mitigation() {
-if boot_cpu_has_bug!(729i32) == 0 {
-unsafe {
-mmio_mitigation = 0;
-}
-return;
-}
-// Microcode will be checked in mmio_update_mitigation().
-if ((unsafe { mmio_mitigation }) as u32) == 1 {
-if should_mitigate_vuln(X86_BUG!(25i32) as u32) {
-unsafe {
-mmio_mitigation = 3;
-}
-} else {
-unsafe {
-mmio_mitigation = 0;
-}
-}
-}
-if ((unsafe { mmio_mitigation }) as u32) == 0 {
-return;
-}
-// Enable CPU buffer clear mitigation for host and VMM, if also affected
-// by MDS or TAA.
-let __v1: bool = boot_cpu_has_bug!(723i32) != 0 || taa_vulnerable();
-if __v1 {
-unsafe {
-verw_clear_cpu_buf_mitigation_selected = true;
-}
-}
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(25)) == 0 {
+        unsafe {
+            mmio_mitigation = MMIO_MITIGATION_OFF;
+        }
+        return;
+    }
+    // Microcode will be checked in mmio_update_mitigation().
+    if (unsafe { mmio_mitigation }) == MMIO_MITIGATION_AUTO {
+        if should_mitigate_vuln(X86_BUG_MMIO_STALE_DATA!() as u32) {
+            unsafe {
+                mmio_mitigation = MMIO_MITIGATION_VERW;
+            }
+        } else {
+            unsafe {
+                mmio_mitigation = MMIO_MITIGATION_OFF;
+            }
+        }
+    }
+    if (unsafe { mmio_mitigation }) == MMIO_MITIGATION_OFF {
+        return;
+    }
+    // Enable CPU buffer clear mitigation for host and VMM, if also affected
+    // by MDS or TAA.
+    let __v1: i32 = if true
+        && REQUIRED_MASK_BIT_SET!(22i32.wrapping_mul(32i32).wrapping_add(19)) != 0 {
+        1
+    } else {
+        test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            22i32.wrapping_mul(32i32).wrapping_add(19)
+        ) as i32
+    };
+    if __v1 != 0 || taa_vulnerable() {
+        unsafe {
+            verw_clear_cpu_buf_mitigation_selected = true;
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn mmio_update_mitigation() {
-if boot_cpu_has_bug!(729i32) == 0 {
-return;
-}
-if unsafe { verw_clear_cpu_buf_mitigation_selected } {
-unsafe {
-mmio_mitigation = 3;
-}
-}
-if ((unsafe { mmio_mitigation }) as u32) == 3 {
-// Check if the system has the right microcode.
-//
-// CPU Fill buffer clear mitigation is enumerated by either an explicit
-// FB_CLEAR or by the presence of both MD_CLEAR and L1D_FLUSH on MDS
-// affected systems.
-let __v1: bool = if (unsafe { x86_arch_cap_msr }) & BIT!(17i32) != 0 {
-true
-} else {
-let __v2: bool = boot_cpu_has!(586i32) != 0 && boot_cpu_has!(604i32) != 0;
-__v2 && (unsafe { x86_arch_cap_msr }) & BIT!(5i32) == 0
-};
-if !__v1 {
-unsafe {
-mmio_mitigation = 2;
-}
-}
-}
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x016MMIO Stale Data: %s\n".as_ptr() as *const u8, mmio_strings.0[(mmio_mitigation as u32) as usize]) };
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(25)) == 0 {
+        return;
+    }
+    if unsafe { verw_clear_cpu_buf_mitigation_selected } {
+        unsafe {
+            mmio_mitigation = MMIO_MITIGATION_VERW;
+        }
+    }
+    if (unsafe { mmio_mitigation }) == MMIO_MITIGATION_VERW {
+        // Check if the system has the right microcode.
+        //
+        // CPU Fill buffer clear mitigation is enumerated by either an explicit
+        // FB_CLEAR or by the presence of both MD_CLEAR and L1D_FLUSH on MDS
+        // affected systems.
+        let __v1: bool = if (unsafe { x86_arch_cap_msr }) & ARCH_CAP_FB_CLEAR!() != 0 {
+            true
+        } else {
+            let __v2: i32 = if true
+                && REQUIRED_MASK_BIT_SET!(18i32.wrapping_mul(32i32).wrapping_add(10))
+                    != 0 {
+                1
+            } else {
+                test_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    18i32.wrapping_mul(32i32).wrapping_add(10)
+                ) as i32
+            };
+            let __v3: bool = __v2 != 0
+                && boot_cpu_has!(18i32.wrapping_mul(32i32).wrapping_add(28)) != 0;
+            __v3 && (unsafe { x86_arch_cap_msr }) & ARCH_CAP_MDS_NO!() == 0
+        };
+        if !__v1 {
+            unsafe {
+                mmio_mitigation = MMIO_MITIGATION_UCODE_NEEDED;
+            }
+        }
+    }
+    printk__2!(
+        c"\x016MMIO Stale Data: %s\n".as_ptr() as *mut u8,
+        mmio_strings.0[unsafe { mmio_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn mmio_apply_mitigation() {
-if ((unsafe { mmio_mitigation }) as u32) == 0 {
-return;
-}
-// Only enable the VMM mitigation if the CPU buffer clear mitigation is
-// not being used.
-if unsafe { verw_clear_cpu_buf_mitigation_selected } {
-loop {
-if boot_cpu_has!(114i32) == 0 {
-let mut __v1: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("865: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 865b - ., 3; .popsection\n# {0}", const 865 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_mmio_apply_mitigation_2, sym __slate_asm_string_mmio_apply_mitigation_3, const 604 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("866: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 866b - ., 4; .popsection\n# {0}", const 866 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 114i32);
-set_bit(114i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(685i32) == 0 {
-let mut __v8: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("867: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 867b - ., 3; .popsection\n# {0}", const 867 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_mmio_apply_mitigation_9, sym __slate_asm_string_mmio_apply_mitigation_10, const 605 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("868: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 868b - ., 4; .popsection\n# {0}", const 868 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 685i32);
-set_bit(685i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-} else {
-loop {
-if boot_cpu_has!(691i32) == 0 {
-let mut __v15: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("869: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 869b - ., 3; .popsection\n# {0}", const 869 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_mmio_apply_mitigation_16, sym __slate_asm_string_mmio_apply_mitigation_17, const 607 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("870: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 870b - ., 4; .popsection\n# {0}", const 870 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v15 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 691i32);
-set_bit(691i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-// If Processor-MMIO-Stale-Data bug is present and Fill Buffer data can
-// be propagated to uncore buffers, clearing the Fill buffers on idle
-// is required irrespective of SMT state.
-if (unsafe { x86_arch_cap_msr }) & BIT!(14i32) == 0 {
-static_branch_enable!(unsafe { core::ptr::addr_of_mut!(cpu_buf_idle_clear) });
-}
-if (unsafe { mmio_nosmt }) || ((unsafe { smt_mitigations }) as u32) == 2 {
-unsafe { cpu_smt_disable(false) };
-}
+    if (unsafe { mmio_mitigation }) == MMIO_MITIGATION_OFF {
+        return;
+    }
+    // Only enable the VMM mitigation if the CPU buffer clear mitigation is
+    // not being used.
+    if unsafe { verw_clear_cpu_buf_mitigation_selected } {
+        if boot_cpu_has!(3i32.wrapping_mul(32i32).wrapping_add(18)) == 0 {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "865: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 865b - ., 3; .popsection\n# {0}",
+                        const 865i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_mmio_apply_mitigation_1,
+                        sym __slate_asm_string_mmio_apply_mitigation_2,
+                        const 604i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "866: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 866b - ., 4; .popsection\n# {0}",
+                        const 866i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            3i32.wrapping_mul(32i32).wrapping_add(18)
+        );
+        set_bit(
+            3i32.wrapping_mul(32i32).wrapping_add(18) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+        if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(13)) == 0 {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "867: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 867b - ., 3; .popsection\n# {0}",
+                        const 867i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_mmio_apply_mitigation_4,
+                        sym __slate_asm_string_mmio_apply_mitigation_5,
+                        const 605i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "868: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 868b - ., 4; .popsection\n# {0}",
+                        const 868i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            21i32.wrapping_mul(32i32).wrapping_add(13)
+        );
+        set_bit(
+            21i32.wrapping_mul(32i32).wrapping_add(13) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+    } else {
+        if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(19)) == 0 {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "869: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 869b - ., 3; .popsection\n# {0}",
+                        const 869i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_mmio_apply_mitigation_7,
+                        sym __slate_asm_string_mmio_apply_mitigation_8,
+                        const 607i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "870: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 870b - ., 4; .popsection\n# {0}",
+                        const 870i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            21i32.wrapping_mul(32i32).wrapping_add(19)
+        );
+        set_bit(
+            21i32.wrapping_mul(32i32).wrapping_add(19) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+    }
+    // If Processor-MMIO-Stale-Data bug is present and Fill Buffer data can
+    // be propagated to uncore buffers, clearing the Fill buffers on idle
+    // is required irrespective of SMT state.
+    if (unsafe { x86_arch_cap_msr }) & ARCH_CAP_FBSDP_NO!() == 0 {
+        static_branch_enable!(core::ptr::addr_of_mut!(cpu_buf_idle_clear));
+    }
+    if (unsafe { mmio_nosmt }) || (unsafe { smt_mitigations }) == SMT_MITIGATIONS_ON {
+        unsafe { cpu_smt_disable(false) };
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn mmio_stale_data_parse_cmdline(str: *mut u8) -> i32 {
-if boot_cpu_has_bug!(729i32) == 0 {
-return 0;
-}
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-mmio_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"full".as_ptr() as *const u8) }) == 0 {
-unsafe {
-mmio_mitigation = 3;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"full,nosmt".as_ptr() as *const u8) }) == 0 {
-unsafe {
-mmio_mitigation = 3;
-}
-unsafe {
-mmio_nosmt = true;
-}
-}
-}
-}
-0
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(25)) == 0 {
+        return 0;
+    }
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            mmio_mitigation = MMIO_MITIGATION_OFF;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"full".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                mmio_mitigation = MMIO_MITIGATION_VERW;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"full,nosmt".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    mmio_mitigation = MMIO_MITIGATION_VERW;
+                    mmio_nosmt = true;
+                }
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_mmio_stale_data_parse_cmdline: [u8; 16] = [109, 109, 105, 111, 95, 115, 116, 97, 108, 101, 95, 100, 97, 116, 97, 0];
+static __setup_str_mmio_stale_data_parse_cmdline: [u8; 16] = *b"mmio_stale_data\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_mmio_stale_data_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_mmio_stale_data_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(mmio_stale_data_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_mmio_stale_data_parse_cmdline)
+        as *const u8;
+    __t0.setup_func = Some(mmio_stale_data_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
-static rfds_strings: __SlateAlign16<[*const u8; 4]> = __SlateAlign16({
-let mut __t0: [*const u8; 4] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Mitigation: Clear Register File\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Vulnerable: No microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static rfds_strings: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Mitigation: Clear Register File".as_ptr() as *const u8,
+        c"Vulnerable: No microcode".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 fn verw_clears_cpu_reg_file() -> bool {
-(unsafe { x86_arch_cap_msr }) & BIT!(28i32) != 0
+    (unsafe { x86_arch_cap_msr }) & ARCH_CAP_RFDS_CLEAR!() != 0
 }
 
 #[unsafe(link_section = ".init.text")]
 fn rfds_select_mitigation() {
-if boot_cpu_has_bug!(738i32) == 0 {
-unsafe {
-rfds_mitigation = 0;
-}
-return;
-}
-if ((unsafe { rfds_mitigation }) as u32) == 1 {
-if should_mitigate_vuln(X86_BUG!(34i32) as u32) {
-unsafe {
-rfds_mitigation = 2;
-}
-} else {
-unsafe {
-rfds_mitigation = 0;
-}
-}
-}
-if ((unsafe { rfds_mitigation }) as u32) == 0 {
-return;
-}
-if verw_clears_cpu_reg_file() {
-unsafe {
-verw_clear_cpu_buf_mitigation_selected = true;
-}
-}
+    if boot_cpu_has_bug!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(2))
+    ) == 0 {
+        unsafe {
+            rfds_mitigation = RFDS_MITIGATION_OFF;
+        }
+        return;
+    }
+    if (unsafe { rfds_mitigation }) == RFDS_MITIGATION_AUTO {
+        if should_mitigate_vuln(X86_BUG_RFDS!() as u32) {
+            unsafe {
+                rfds_mitigation = RFDS_MITIGATION_VERW;
+            }
+        } else {
+            unsafe {
+                rfds_mitigation = RFDS_MITIGATION_OFF;
+            }
+        }
+    }
+    if (unsafe { rfds_mitigation }) == RFDS_MITIGATION_OFF {
+        return;
+    }
+    if verw_clears_cpu_reg_file() {
+        unsafe {
+            verw_clear_cpu_buf_mitigation_selected = true;
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn rfds_update_mitigation() {
-if boot_cpu_has_bug!(738i32) == 0 {
-return;
-}
-if unsafe { verw_clear_cpu_buf_mitigation_selected } {
-unsafe {
-rfds_mitigation = 2;
-}
-}
-if ((unsafe { rfds_mitigation }) as u32) == 2 {
-if !verw_clears_cpu_reg_file() {
-unsafe {
-rfds_mitigation = 3;
-}
-}
-}
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x016Register File Data Sampling: %s\n".as_ptr() as *const u8, rfds_strings.0[(rfds_mitigation as u32) as usize]) };
+    if boot_cpu_has_bug!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(2))
+    ) == 0 {
+        return;
+    }
+    if unsafe { verw_clear_cpu_buf_mitigation_selected } {
+        unsafe {
+            rfds_mitigation = RFDS_MITIGATION_VERW;
+        }
+    }
+    if (unsafe { rfds_mitigation }) == RFDS_MITIGATION_VERW {
+        if !verw_clears_cpu_reg_file() {
+            unsafe {
+                rfds_mitigation = RFDS_MITIGATION_UCODE_NEEDED;
+            }
+        }
+    }
+    printk__2!(
+        c"\x016Register File Data Sampling: %s\n".as_ptr() as *mut u8,
+        rfds_strings.0[unsafe { rfds_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn rfds_apply_mitigation() {
-if ((unsafe { rfds_mitigation }) as u32) == 2 {
-loop {
-if boot_cpu_has!(114i32) == 0 {
-let mut __v1: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("871: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 871b - ., 3; .popsection\n# {0}", const 871 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rfds_apply_mitigation_2, sym __slate_asm_string_rfds_apply_mitigation_3, const 697 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("872: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 872b - ., 4; .popsection\n# {0}", const 872 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 114i32);
-set_bit(114i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(685i32) == 0 {
-let mut __v8: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("873: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 873b - ., 3; .popsection\n# {0}", const 873 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rfds_apply_mitigation_9, sym __slate_asm_string_rfds_apply_mitigation_10, const 698 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("874: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 874b - ., 4; .popsection\n# {0}", const 874 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 685i32);
-set_bit(685i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
+    if (unsafe { rfds_mitigation }) == RFDS_MITIGATION_VERW {
+        if boot_cpu_has!(3i32.wrapping_mul(32i32).wrapping_add(18)) == 0 {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "871: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 871b - ., 3; .popsection\n# {0}",
+                        const 871i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_rfds_apply_mitigation_1,
+                        sym __slate_asm_string_rfds_apply_mitigation_2,
+                        const 697i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "872: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 872b - ., 4; .popsection\n# {0}",
+                        const 872i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            3i32.wrapping_mul(32i32).wrapping_add(18)
+        );
+        set_bit(
+            3i32.wrapping_mul(32i32).wrapping_add(18) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+        if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(13)) == 0 {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "873: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 873b - ., 3; .popsection\n# {0}",
+                        const 873i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_rfds_apply_mitigation_4,
+                        sym __slate_asm_string_rfds_apply_mitigation_5,
+                        const 698i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "874: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 874b - ., 4; .popsection\n# {0}",
+                        const 874i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            21i32.wrapping_mul(32i32).wrapping_add(13)
+        );
+        set_bit(
+            21i32.wrapping_mul(32i32).wrapping_add(13) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn rfds_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if boot_cpu_has_bug!(738i32) == 0 {
-return 0;
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-rfds_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
-unsafe {
-rfds_mitigation = 2;
-}
-}
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if boot_cpu_has_bug!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(2))
+    ) == 0 {
+        return 0;
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            rfds_mitigation = RFDS_MITIGATION_OFF;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                rfds_mitigation = RFDS_MITIGATION_VERW;
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_rfds_parse_cmdline: [u8; 23] = [114, 101, 103, 95, 102, 105, 108, 101, 95, 100, 97, 116, 97, 95, 115, 97, 109, 112, 108, 105, 110, 103, 0];
+static __setup_str_rfds_parse_cmdline: [u8; 23] = *b"reg_file_data_sampling\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_rfds_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_rfds_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(rfds_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_rfds_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(rfds_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut srbds_mitigation: u32 = 1;
+static mut srbds_mitigation: u32 = SRBDS_MITIGATION_AUTO;
 
-static srbds_strings: __SlateAlign16<[*const u8; 6]> = __SlateAlign16({
-let mut __t0: [*const u8; 6] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Vulnerable: No microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Mitigation: Microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"Mitigation: TSX disabled\0".as_ptr() as *mut u8) as *const u8;
-__t0[5] = (b"Unknown: Dependent on hypervisor status\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static srbds_strings: __SlateAlign16<[*const u8; 6]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Vulnerable: No microcode".as_ptr() as *const u8,
+        c"Mitigation: Microcode".as_ptr() as *const u8,
+        c"Mitigation: TSX disabled".as_ptr() as *const u8,
+        c"Unknown: Dependent on hypervisor status".as_ptr() as *const u8,
+    ],
+);
 
 static mut srbds_off: bool = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
 extern "C" fn update_srbds_msr() {
-let mut mcu_ctrl: u64 = 0;
-if boot_cpu_has_bug__2!(728i32) == 0 {
-return;
-}
-if boot_cpu_has__2!(159i32) != 0 {
-return;
-}
-if ((unsafe { srbds_mitigation }) as u32) == 2 {
-return;
-}
-// A MDS_NO CPU for which SRBDS mitigation is not needed due to TSX
-// being disabled and it hasn't received the SRBDS MSR microcode.
-if boot_cpu_has__2!(585i32) == 0 {
-return;
-}
-rdmsrq!(291i32, mcu_ctrl);
-match (unsafe { srbds_mitigation }) as u32 {
-0 | 4 => {
-let __v0: u64 = mcu_ctrl;
-mcu_ctrl = __v0 | BIT!(0i32);
-}
-3 => {
-let __v3: u64 = mcu_ctrl;
-mcu_ctrl = __v3 & !BIT!(0i32);
-}
-_ => {
-}
-}
-wrmsrq(291u32, mcu_ctrl);
+    let mut mcu_ctrl: u64 = 0;
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        22i32.wrapping_mul(32i32).wrapping_add(24)
+    ) {
+        return;
+    }
+    if test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        4i32.wrapping_mul(32i32).wrapping_add(31)
+    ) {
+        return;
+    }
+    if (unsafe { srbds_mitigation }) == SRBDS_MITIGATION_UCODE_NEEDED {
+        return;
+    }
+    // A MDS_NO CPU for which SRBDS mitigation is not needed due to TSX
+    // being disabled and it hasn't received the SRBDS MSR microcode.
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        18i32.wrapping_mul(32i32).wrapping_add(9)
+    ) {
+        return;
+    }
+    rdmsrq!(MSR_IA32_MCU_OPT_CTRL, mcu_ctrl);
+    match unsafe { srbds_mitigation } {
+        SRBDS_MITIGATION_OFF | SRBDS_MITIGATION_TSX_OFF => {
+            mcu_ctrl |= RNGDS_MITG_DIS!();
+        }
+        SRBDS_MITIGATION_FULL => {
+            mcu_ctrl &= !RNGDS_MITG_DIS!();
+        }
+        _ => {}
+    }
+    wrmsrq(MSR_IA32_MCU_OPT_CTRL as u32, mcu_ctrl);
 }
 
 #[unsafe(link_section = ".init.text")]
 fn srbds_select_mitigation() {
-if boot_cpu_has_bug!(728i32) == 0 {
-unsafe {
-srbds_mitigation = 0;
-}
-return;
-}
-if ((unsafe { srbds_mitigation }) as u32) == 1 {
-if should_mitigate_vuln(X86_BUG!(24i32) as u32) {
-unsafe {
-srbds_mitigation = 3;
-}
-} else {
-unsafe {
-srbds_mitigation = 0;
-}
-return;
-}
-}
-// Check to see if this is one of the MDS_NO systems supporting TSX that
-// are only exposed to SRBDS when TSX is enabled or when CPU is affected
-// by Processor MMIO Stale Data vulnerability.
-let __v1: bool = (unsafe { x86_arch_cap_msr }) & BIT!(5i32) != 0 && boot_cpu_has!(299i32) == 0;
-let __v3: bool = __v1 && boot_cpu_has_bug!(729i32) == 0;
-if __v3 {
-unsafe {
-srbds_mitigation = 4;
-}
-} else {
-if boot_cpu_has!(159i32) != 0 {
-unsafe {
-srbds_mitigation = 5;
-}
-} else {
-if boot_cpu_has!(585i32) == 0 {
-unsafe {
-srbds_mitigation = 2;
-}
-} else {
-if unsafe { srbds_off } {
-unsafe {
-srbds_mitigation = 0;
-}
-}
-}
-}
-}
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x016SRBDS: %s\n".as_ptr() as *const u8, srbds_strings.0[(srbds_mitigation as u32) as usize]) };
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(24)) == 0 {
+        unsafe {
+            srbds_mitigation = SRBDS_MITIGATION_OFF;
+        }
+        return;
+    }
+    if (unsafe { srbds_mitigation }) == SRBDS_MITIGATION_AUTO {
+        if should_mitigate_vuln(X86_BUG_SRBDS!() as u32) {
+            unsafe {
+                srbds_mitigation = SRBDS_MITIGATION_FULL;
+            }
+        } else {
+            unsafe {
+                srbds_mitigation = SRBDS_MITIGATION_OFF;
+            }
+            return;
+        }
+    }
+    // Check to see if this is one of the MDS_NO systems supporting TSX that
+    // are only exposed to SRBDS when TSX is enabled or when CPU is affected
+    // by Processor MMIO Stale Data vulnerability.
+    let __v1: bool = (unsafe { x86_arch_cap_msr }) & ARCH_CAP_MDS_NO!() != 0
+        && boot_cpu_has!(9i32.wrapping_mul(32i32).wrapping_add(11)) == 0;
+    if __v1 && boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(25)) == 0 {
+        unsafe {
+            srbds_mitigation = SRBDS_MITIGATION_TSX_OFF;
+        }
+    } else {
+        if boot_cpu_has!(4i32.wrapping_mul(32i32).wrapping_add(31)) != 0 {
+            unsafe {
+                srbds_mitigation = SRBDS_MITIGATION_HYPERVISOR;
+            }
+        } else {
+            if boot_cpu_has!(18i32.wrapping_mul(32i32).wrapping_add(9)) == 0 {
+                unsafe {
+                    srbds_mitigation = SRBDS_MITIGATION_UCODE_NEEDED;
+                }
+            } else {
+                if unsafe { srbds_off } {
+                    unsafe {
+                        srbds_mitigation = SRBDS_MITIGATION_OFF;
+                    }
+                }
+            }
+        }
+    }
+    printk__2!(
+        c"\x016SRBDS: %s\n".as_ptr() as *mut u8,
+        srbds_strings.0[unsafe { srbds_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn srbds_apply_mitigation() {
-update_srbds_msr();
+    update_srbds_msr();
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn srbds_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if boot_cpu_has_bug!(728i32) == 0 {
-return 0;
-}
-unsafe {
-srbds_off = strcmp(str as *const u8, c"off".as_ptr() as *const u8) == 0;
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(24)) == 0 {
+        return 0;
+    }
+    unsafe {
+        srbds_off = strcmp(str as *const u8, c"off".as_ptr() as *const u8) == 0;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_srbds_parse_cmdline: [u8; 6] = [115, 114, 98, 100, 115, 0];
+static __setup_str_srbds_parse_cmdline: [u8; 6] = *b"srbds\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_srbds_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_srbds_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(srbds_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_srbds_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(srbds_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.data")]
-static mut l1d_flush_mitigation: u32 = 0;
+static mut l1d_flush_mitigation: u32 = L1D_FLUSH_OFF;
 
 #[unsafe(link_section = ".init.text")]
 fn l1d_flush_select_mitigation() {
-let __v0: bool = ((unsafe { l1d_flush_mitigation }) as u32) == 0 || boot_cpu_has!(604i32) == 0;
-if __v0 {
-return;
-}
-static_branch_enable!(unsafe { core::ptr::addr_of_mut!(switch_mm_cond_l1d_flush) });
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016L1D Flush : Conditional flush on switch_mm() enabled\n".as_ptr() as *const u8) };
+    if (unsafe { l1d_flush_mitigation }) == 0
+        || boot_cpu_has!(18i32.wrapping_mul(32i32).wrapping_add(28)) == 0 {
+        return;
+    }
+    static_branch_enable!(core::ptr::addr_of_mut!(switch_mm_cond_l1d_flush));
+    printk!(
+        c"\x016L1D Flush : Conditional flush on switch_mm() enabled\n".as_ptr()
+            as *mut u8
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn l1d_flush_parse_cmdline(str: *mut u8) -> i32 {
-if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
-unsafe {
-l1d_flush_mitigation = 1;
-}
-}
-0
+    if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            l1d_flush_mitigation = L1D_FLUSH_ON;
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_l1d_flush_parse_cmdline: [u8; 10] = [108, 49, 100, 95, 102, 108, 117, 115, 104, 0];
+static __setup_str_l1d_flush_parse_cmdline: [u8; 10] = *b"l1d_flush\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_l1d_flush_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_l1d_flush_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(l1d_flush_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_l1d_flush_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(l1d_flush_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut gds_mitigation: u32 = 1;
+static mut gds_mitigation: u32 = GDS_MITIGATION_AUTO;
 
-static gds_strings: __SlateAlign16<[*const u8; 7]> = __SlateAlign16({
-let mut __t0: [*const u8; 7] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Vulnerable: No microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Mitigation: AVX disabled, no microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"Mitigation: Microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0[5] = (b"Mitigation: Microcode (locked)\0".as_ptr() as *mut u8) as *const u8;
-__t0[6] = (b"Unknown: Dependent on hypervisor status\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static gds_strings: __SlateAlign16<[*const u8; 7]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Vulnerable: No microcode".as_ptr() as *const u8,
+        c"Mitigation: AVX disabled, no microcode".as_ptr() as *const u8,
+        c"Mitigation: Microcode".as_ptr() as *const u8,
+        c"Mitigation: Microcode (locked)".as_ptr() as *const u8,
+        c"Unknown: Dependent on hypervisor status".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn gds_ucode_mitigated() -> bool {
-((unsafe { gds_mitigation }) as u32) == 4 || ((unsafe { gds_mitigation }) as u32) == 5
+    (unsafe { gds_mitigation }) == GDS_MITIGATION_FULL
+        || (unsafe { gds_mitigation }) == GDS_MITIGATION_FULL_LOCKED
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn update_gds_msr() {
-let mut mcu_ctrl_after: u64 = 0;
-let mut mcu_ctrl: u64 = 0;
-match (unsafe { gds_mitigation }) as u32 {
-0 => {
-rdmsrq!(291i32, mcu_ctrl);
-let __v0: u64 = mcu_ctrl;
-mcu_ctrl = __v0 | BIT!(4i32);
-}
-4 | 5 => {
-rdmsrq!(291i32, mcu_ctrl);
-// The LOCKED state comes from the boot CPU. APs might not have
-// the same state. Make sure the mitigation is enabled on all
-// CPUs.
-let __v3: u64 = mcu_ctrl;
-mcu_ctrl = __v3 & !BIT!(4i32);
-}
-1..=3 | 6 => {
-return;
-}
-_ => {
-}
-}
-wrmsrq(291u32, mcu_ctrl);
-// Check to make sure that the WRMSR value was not ignored. Writes to
-// GDS_MITG_DIS will be ignored if this processor is locked but the boot
-// processor was not.
-rdmsrq!(291i32, mcu_ctrl_after);
-let mut __v5: i64;
-let __ret_warn_on: i32 = (mcu_ctrl != mcu_ctrl_after) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("875: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 875b - ., 3; .popsection\n# {0}", const 875 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_update_gds_msr_6, sym __slate_asm_string_update_gds_msr_7, const 928 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("876: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 876b - ., 4; .popsection\n# {0}", const 876 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
+    let mut mcu_ctrl_after: u64 = 0;
+    let mut mcu_ctrl: u64 = 0;
+    match unsafe { gds_mitigation } {
+        GDS_MITIGATION_OFF => {
+            rdmsrq!(MSR_IA32_MCU_OPT_CTRL, mcu_ctrl);
+            mcu_ctrl |= GDS_MITG_DIS!();
+        }
+        GDS_MITIGATION_FULL_LOCKED | GDS_MITIGATION_FULL => {
+            rdmsrq!(MSR_IA32_MCU_OPT_CTRL, mcu_ctrl);
+            // The LOCKED state comes from the boot CPU. APs might not have
+            // the same state. Make sure the mitigation is enabled on all
+            // CPUs.
+            mcu_ctrl &= !GDS_MITG_DIS!();
+        }
+        GDS_MITIGATION_FORCE | GDS_MITIGATION_UCODE_NEEDED | GDS_MITIGATION_HYPERVISOR
+            | GDS_MITIGATION_AUTO => {
+            return;
+        }
+        _ => {}
+    }
+    wrmsrq(MSR_IA32_MCU_OPT_CTRL as u32, mcu_ctrl);
+    // Check to make sure that the WRMSR value was not ignored. Writes to
+    // GDS_MITG_DIS will be ignored if this processor is locked but the boot
+    // processor was not.
+    rdmsrq!(MSR_IA32_MCU_OPT_CTRL, mcu_ctrl_after);
+    let __ret_warn_on: i32 = (mcu_ctrl != mcu_ctrl_after) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "875: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 875b - ., 3; .popsection\n# {0}",
+                const 875i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_update_gds_msr_1,
+                sym __slate_asm_string_update_gds_msr_2,
+                const 928i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "876: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 876b - ., 4; .popsection\n# {0}",
+                const 876i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
 }
 
 #[unsafe(link_section = ".init.text")]
 fn gds_select_mitigation() {
-let mut mcu_ctrl: u64 = 0;
-if boot_cpu_has_bug__2!(734i32) == 0 {
-return;
-}
-if boot_cpu_has__2!(159i32) != 0 {
-unsafe {
-gds_mitigation = 6;
-}
-return;
-}
-// Will verify below that mitigation _can_ be disabled
-if ((unsafe { gds_mitigation }) as u32) == 1 {
-if should_mitigate_vuln(X86_BUG!(30i32) as u32) {
-unsafe {
-gds_mitigation = 4;
-}
-} else {
-unsafe {
-gds_mitigation = 0;
-}
-}
-}
-// No microcode
-if (unsafe { x86_arch_cap_msr }) & BIT!(25i32) == 0 {
-if ((unsafe { gds_mitigation }) as u32) != 3 {
-unsafe {
-gds_mitigation = 2;
-}
-}
-return;
-}
-// Microcode has mitigation, use it
-if ((unsafe { gds_mitigation }) as u32) == 3 {
-unsafe {
-gds_mitigation = 4;
-}
-}
-rdmsrq!(291i32, mcu_ctrl);
-if mcu_ctrl & BIT!(5i32) != 0 {
-if ((unsafe { gds_mitigation }) as u32) == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014GDS: Mitigation locked. Disable failed.\n".as_ptr() as *const u8) };
-}
-// The mitigation is selected from the boot CPU. All other CPUs
-// _should_ have the same state. If the boot CPU isn't locked
-// but others are then update_gds_msr() will WARN() of the state
-// mismatch. If the boot CPU is locked update_gds_msr() will
-// ensure the other CPUs have the mitigation enabled.
-unsafe {
-gds_mitigation = 5;
-}
-}
+    let mut mcu_ctrl: u64 = 0;
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        22i32.wrapping_mul(32i32).wrapping_add(30)
+    ) {
+        return;
+    }
+    if test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        4i32.wrapping_mul(32i32).wrapping_add(31)
+    ) {
+        unsafe {
+            gds_mitigation = GDS_MITIGATION_HYPERVISOR;
+        }
+        return;
+    }
+    // Will verify below that mitigation _can_ be disabled
+    if (unsafe { gds_mitigation }) == GDS_MITIGATION_AUTO {
+        if should_mitigate_vuln(X86_BUG_GDS!() as u32) {
+            unsafe {
+                gds_mitigation = GDS_MITIGATION_FULL;
+            }
+        } else {
+            unsafe {
+                gds_mitigation = GDS_MITIGATION_OFF;
+            }
+        }
+    }
+    // No microcode
+    if (unsafe { x86_arch_cap_msr }) & ARCH_CAP_GDS_CTRL!() == 0 {
+        if (unsafe { gds_mitigation }) != GDS_MITIGATION_FORCE {
+            unsafe {
+                gds_mitigation = GDS_MITIGATION_UCODE_NEEDED;
+            }
+        }
+        return;
+    }
+    // Microcode has mitigation, use it
+    if (unsafe { gds_mitigation }) == GDS_MITIGATION_FORCE {
+        unsafe {
+            gds_mitigation = GDS_MITIGATION_FULL;
+        }
+    }
+    rdmsrq!(MSR_IA32_MCU_OPT_CTRL, mcu_ctrl);
+    if mcu_ctrl & GDS_MITG_LOCKED!() != 0 {
+        if (unsafe { gds_mitigation }) == GDS_MITIGATION_OFF {
+            printk!(
+                c"\x014GDS: Mitigation locked. Disable failed.\n".as_ptr() as *mut u8
+            );
+        }
+        // The mitigation is selected from the boot CPU. All other CPUs
+        // _should_ have the same state. If the boot CPU isn't locked
+        // but others are then update_gds_msr() will WARN() of the state
+        // mismatch. If the boot CPU is locked update_gds_msr() will
+        // ensure the other CPUs have the mitigation enabled.
+        unsafe {
+            gds_mitigation = GDS_MITIGATION_FULL_LOCKED;
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn gds_apply_mitigation() {
-if boot_cpu_has_bug__2!(734i32) == 0 {
-return;
-}
-// Microcode is present
-if (unsafe { x86_arch_cap_msr }) & BIT!(25i32) != 0 {
-update_gds_msr();
-} else {
-if ((unsafe { gds_mitigation }) as u32) == 3 {
-// This only needs to be done on the boot CPU so do it
-// here rather than in update_gds_msr()
-unsafe { setup_clear_cpu_cap(156u32) };
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014GDS: Microcode update needed! Disabling AVX as mitigation.\n".as_ptr() as *const u8) };
-}
-}
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016GDS: %s\n".as_ptr() as *const u8, gds_strings.0[(gds_mitigation as u32) as usize]) };
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        22i32.wrapping_mul(32i32).wrapping_add(30)
+    ) {
+        return;
+    }
+    // Microcode is present
+    if (unsafe { x86_arch_cap_msr }) & ARCH_CAP_GDS_CTRL!() != 0 {
+        update_gds_msr();
+    } else {
+        if (unsafe { gds_mitigation }) == GDS_MITIGATION_FORCE {
+            // This only needs to be done on the boot CPU so do it
+            // here rather than in update_gds_msr()
+            unsafe { setup_clear_cpu_cap(X86_FEATURE_AVX!() as u32) };
+            printk!(
+                c"\x014GDS: Microcode update needed! Disabling AVX as mitigation.\n"
+                    .as_ptr() as *mut u8
+            );
+        }
+    }
+    printk__2!(
+        c"\x016GDS: %s\n".as_ptr() as *mut u8,
+        gds_strings.0[unsafe { gds_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn gds_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if boot_cpu_has_bug!(734i32) == 0 {
-return 0;
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-gds_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"force".as_ptr() as *const u8) }) == 0 {
-unsafe {
-gds_mitigation = 3;
-}
-}
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(30)) == 0 {
+        return 0;
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            gds_mitigation = GDS_MITIGATION_OFF;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"force".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                gds_mitigation = GDS_MITIGATION_FORCE;
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_gds_parse_cmdline: [u8; 21] = [103, 97, 116, 104, 101, 114, 95, 100, 97, 116, 97, 95, 115, 97, 109, 112, 108, 105, 110, 103, 0];
+static __setup_str_gds_parse_cmdline: [u8; 21] = *b"gather_data_sampling\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_gds_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_gds_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(gds_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_gds_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(gds_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut spectre_v1_mitigation: u32 = 1;
+static mut spectre_v1_mitigation: u32 = SPECTRE_V1_MITIGATION_AUTO;
 
-static spectre_v1_strings: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers\0".as_ptr() as *mut u8) as *const u8, (b"Mitigation: usercopy/swapgs barriers and __user pointer sanitization\0".as_ptr() as *mut u8) as *const u8]);
+static spectre_v1_strings: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [
+        c"Vulnerable: __user pointer sanitization and usercopy barriers only; no swapgs barriers"
+            .as_ptr() as *const u8,
+        c"Mitigation: usercopy/swapgs barriers and __user pointer sanitization".as_ptr()
+            as *const u8,
+    ],
+);
 
 /// Does SMAP provide full mitigation against speculative kernel access to
 /// userspace?
 fn smap_works_speculatively() -> bool {
-if boot_cpu_has!(308i32) == 0 {
-return false;
-}
-// On CPUs which are vulnerable to Meltdown, SMAP does not
-// prevent speculative access to user data in the L1 cache.
-// Consider SMAP to be non-functional as a mitigation on these
-// CPUs.
-if boot_cpu_has!(718i32) != 0 {
-return false;
-}
-true
+    if boot_cpu_has!(9i32.wrapping_mul(32i32).wrapping_add(20)) == 0 {
+        return false;
+    }
+    // On CPUs which are vulnerable to Meltdown, SMAP does not
+    // prevent speculative access to user data in the L1 cache.
+    // Consider SMAP to be non-functional as a mitigation on these
+    // CPUs.
+    if boot_cpu_has!(22i32.wrapping_mul(32i32).wrapping_add(14)) != 0 {
+        return false;
+    }
+    true
 }
 
 #[unsafe(link_section = ".init.text")]
 fn spectre_v1_select_mitigation() {
-if boot_cpu_has_bug!(719i32) == 0 {
-unsafe {
-spectre_v1_mitigation = 0;
-}
-}
-if !should_mitigate_vuln(X86_BUG!(15i32) as u32) {
-unsafe {
-spectre_v1_mitigation = 0;
-}
-}
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(15)) == 0 {
+        unsafe {
+            spectre_v1_mitigation = SPECTRE_V1_MITIGATION_NONE;
+        }
+    }
+    if !should_mitigate_vuln(X86_BUG_SPECTRE_V1!() as u32) {
+        unsafe {
+            spectre_v1_mitigation = SPECTRE_V1_MITIGATION_NONE;
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn spectre_v1_apply_mitigation() {
-if boot_cpu_has_bug!(719i32) == 0 {
-return;
-}
-if ((unsafe { spectre_v1_mitigation }) as u32) == 1 {
-// With Spectre v1, a user can speculatively control either
-// path of a conditional swapgs with a user-controlled GS
-// value.  The mitigation is to add lfences to both code paths.
-//
-// If FSGSBASE is enabled, the user can put a kernel address in
-// GS, in which case SMAP provides no protection.
-//
-// If FSGSBASE is disabled, the user can only put a user space
-// address in GS.  That makes an attack harder, but still
-// possible if there's no SMAP protection.
-let __v1: bool = boot_cpu_has!(288i32) != 0 || !smap_works_speculatively();
-if __v1 {
-// Mitigation can be provided from SWAPGS itself or
-// PTI as the CR3 write in the Meltdown mitigation
-// is serializing.
-//
-// If neither is there, mitigate with an LFENCE to
-// stop speculation through swapgs.
-let __v3: bool = boot_cpu_has_bug!(725i32) != 0 && boot_cpu_has!(235i32) == 0;
-if __v3 {
-loop {
-if boot_cpu_has!(356i32) == 0 {
-let mut __v7: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("877: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 877b - ., 3; .popsection\n# {0}", const 877 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v1_apply_mitigation_8, sym __slate_asm_string_spectre_v1_apply_mitigation_9, const 1092 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("878: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 878b - ., 4; .popsection\n# {0}", const 878 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v7 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 356i32);
-set_bit(356i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-// Enable lfences in the kernel entry (non-swapgs)
-// paths, to prevent user entry from speculatively
-// skipping swapgs.
-loop {
-if boot_cpu_has!(357i32) == 0 {
-let mut __v14: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("879: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 879b - ., 3; .popsection\n# {0}", const 879 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v1_apply_mitigation_15, sym __slate_asm_string_spectre_v1_apply_mitigation_16, const 1099 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("880: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 880b - ., 4; .popsection\n# {0}", const 880 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v14 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 357i32);
-set_bit(357i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-}
-let mut __v20: i32;
-while false {
-}
-__v20 = unsafe { _printk(c"\x016Spectre V1 : %s\n".as_ptr() as *const u8, spectre_v1_strings.0[(spectre_v1_mitigation as u32) as usize]) };
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(15)) == 0 {
+        return;
+    }
+    if (unsafe { spectre_v1_mitigation }) == SPECTRE_V1_MITIGATION_AUTO {
+        // With Spectre v1, a user can speculatively control either
+        // path of a conditional swapgs with a user-controlled GS
+        // value.  The mitigation is to add lfences to both code paths.
+        //
+        // If FSGSBASE is enabled, the user can put a kernel address in
+        // GS, in which case SMAP provides no protection.
+        //
+        // If FSGSBASE is disabled, the user can only put a user space
+        // address in GS.  That makes an attack harder, but still
+        // possible if there's no SMAP protection.
+        let __v1: i32 = if true
+            && REQUIRED_MASK_BIT_SET!(9i32.wrapping_mul(32i32).wrapping_add(0)) != 0 {
+            1
+        } else {
+            test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                9i32.wrapping_mul(32i32).wrapping_add(0)
+            ) as i32
+        };
+        if __v1 != 0 || !smap_works_speculatively() {
+            // Mitigation can be provided from SWAPGS itself or
+            // PTI as the CR3 write in the Meltdown mitigation
+            // is serializing.
+            //
+            // If neither is there, mitigate with an LFENCE to
+            // stop speculation through swapgs.
+            let __v2: i32 = if true
+                && REQUIRED_MASK_BIT_SET!(22i32.wrapping_mul(32i32).wrapping_add(21))
+                    != 0 {
+                1
+            } else {
+                test_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    22i32.wrapping_mul(32i32).wrapping_add(21)
+                ) as i32
+            };
+            if __v2 != 0
+                && boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(11)) == 0 {
+                if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(4)) == 0 {
+                    let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "877: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 877b - ., 3; .popsection\n# {0}",
+                                const 877i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_spectre_v1_apply_mitigation_5,
+                                sym __slate_asm_string_spectre_v1_apply_mitigation_6,
+                                const 1092i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "878: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 878b - ., 4; .popsection\n# {0}",
+                                const 878i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                }
+                set_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    11i32.wrapping_mul(32i32).wrapping_add(4)
+                );
+                set_bit(
+                    11i32.wrapping_mul(32i32).wrapping_add(4) as i64,
+                    core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+                );
+            }
+            // Enable lfences in the kernel entry (non-swapgs)
+            // paths, to prevent user entry from speculatively
+            // skipping swapgs.
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(5)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "879: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 879b - ., 3; .popsection\n# {0}",
+                            const 879i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v1_apply_mitigation_8,
+                            sym __slate_asm_string_spectre_v1_apply_mitigation_9,
+                            const 1099i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "880: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 880b - ., 4; .popsection\n# {0}",
+                            const 880i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(5)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(5) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+        }
+    }
+    printk__2!(
+        c"\x016Spectre V1 : %s\n".as_ptr() as *mut u8,
+        spectre_v1_strings.0[unsafe { spectre_v1_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn nospectre_v1_cmdline(str: *mut u8) -> i32 {
-unsafe {
-spectre_v1_mitigation = 0;
-}
-0
+    unsafe {
+        spectre_v1_mitigation = SPECTRE_V1_MITIGATION_NONE;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_nospectre_v1_cmdline: [u8; 13] = [110, 111, 115, 112, 101, 99, 116, 114, 101, 95, 118, 49, 0];
+static __setup_str_nospectre_v1_cmdline: [u8; 13] = *b"nospectre_v1\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_nospectre_v1_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_nospectre_v1_cmdline) as *const u8 };
-__t0.setup_func = Some(nospectre_v1_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_nospectre_v1_cmdline) as *const u8;
+    __t0.setup_func = Some(nospectre_v1_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut spectre_v2_enabled: u32 = 0;
+static mut spectre_v2_enabled: u32 = SPECTRE_V2_NONE;
 
 /// Depends on spectre_v2 mitigation selected already
 fn cdt_possible(mode: u32) -> bool {
-if IS_ENABLED__2!() == 0 || IS_ENABLED__2!() == 0 {
-return false;
-}
-if (mode as u32) == 1 || (mode as u32) == 4 {
-return true;
-}
-false
+    if IS_ENABLED__2!() == 0 || IS_ENABLED__2!() == 0 {
+        return false;
+    }
+    if mode == SPECTRE_V2_RETPOLINE || mode == SPECTRE_V2_EIBRS_RETPOLINE {
+        return true;
+    }
+    false
 }
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut its_mitigation: u32 = 1;
+static mut its_mitigation: u32 = ITS_MITIGATION_AUTO;
 
-static retbleed_strings: __SlateAlign16<[*const u8; 7]> = __SlateAlign16({
-let mut __t0: [*const u8; 7] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Mitigation: untrained return thunk\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Mitigation: IBPB\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"Mitigation: IBRS\0".as_ptr() as *mut u8) as *const u8;
-__t0[5] = (b"Mitigation: Enhanced IBRS\0".as_ptr() as *mut u8) as *const u8;
-__t0[6] = (b"Mitigation: Stuffing\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static retbleed_strings: __SlateAlign16<[*const u8; 7]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Mitigation: untrained return thunk".as_ptr() as *const u8,
+        c"Mitigation: IBPB".as_ptr() as *const u8,
+        c"Mitigation: IBRS".as_ptr() as *const u8,
+        c"Mitigation: Enhanced IBRS".as_ptr() as *const u8,
+        c"Mitigation: Stuffing".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut retbleed_mitigation: u32 = 1;
+static mut retbleed_mitigation: u32 = RETBLEED_MITIGATION_AUTO;
 
 #[unsafe(link_section = ".data..ro_after_init")]
 static mut retbleed_nosmt: i32 = 0;
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut srso_mitigation: u32 = 1;
+static mut srso_mitigation: u32 = SRSO_MITIGATION_AUTO;
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn retbleed_parse_cmdline(mut str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-while !str.is_null() {
-let mut next: *mut u8 = unsafe { strchr(str as *const u8, 44i32) };
-if !next.is_null() {
-unsafe {
-*next = 0;
-}
-let __v0: *mut u8 = next;
-next = __v0.wrapping_offset(1 as isize);
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-retbleed_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"auto".as_ptr() as *const u8) }) == 0 {
-unsafe {
-retbleed_mitigation = 1;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"unret".as_ptr() as *const u8) }) == 0 {
-unsafe {
-retbleed_mitigation = 2;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"ibpb".as_ptr() as *const u8) }) == 0 {
-unsafe {
-retbleed_mitigation = 3;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"stuff".as_ptr() as *const u8) }) == 0 {
-unsafe {
-retbleed_mitigation = 6;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"nosmt".as_ptr() as *const u8) }) == 0 {
-unsafe {
-retbleed_nosmt = 1;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"force".as_ptr() as *const u8) }) == 0 {
-loop {
-if boot_cpu_has!(731i32) == 0 {
-let mut __v3: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("881: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 881b - ., 3; .popsection\n# {0}", const 881 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_retbleed_parse_cmdline_4, sym __slate_asm_string_retbleed_parse_cmdline_5, const 1207 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("882: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 882b - ., 4; .popsection\n# {0}", const 882 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 731i32);
-set_bit(731i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-} else {
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"\x013RETBleed: Ignoring unknown retbleed option (%s).".as_ptr() as *const u8, str) };
-}
-}
-}
-}
-}
-}
-}
-str = next;
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    while !::slate_support::opaque_is_null(str) {
+        let mut next: *mut u8 = unsafe { strchr(str as *const u8, b',' as i32) };
+        if !::slate_support::opaque_is_null(next) {
+            unsafe {
+                *next = 0;
+            }
+            next = next.wrapping_offset(1 as isize);
+        }
+        if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                retbleed_mitigation = RETBLEED_MITIGATION_NONE;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"auto".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    retbleed_mitigation = RETBLEED_MITIGATION_AUTO;
+                }
+            } else {
+                if (unsafe { strcmp(str as *const u8, c"unret".as_ptr() as *const u8) })
+                    == 0 {
+                    unsafe {
+                        retbleed_mitigation = RETBLEED_MITIGATION_UNRET;
+                    }
+                } else {
+                    if (unsafe {
+                        strcmp(str as *const u8, c"ibpb".as_ptr() as *const u8)
+                    }) == 0 {
+                        unsafe {
+                            retbleed_mitigation = RETBLEED_MITIGATION_IBPB;
+                        }
+                    } else {
+                        if (unsafe {
+                            strcmp(str as *const u8, c"stuff".as_ptr() as *const u8)
+                        }) == 0 {
+                            unsafe {
+                                retbleed_mitigation = RETBLEED_MITIGATION_STUFF;
+                            }
+                        } else {
+                            if (unsafe {
+                                strcmp(str as *const u8, c"nosmt".as_ptr() as *const u8)
+                            }) == 0 {
+                                unsafe {
+                                    retbleed_nosmt = 1;
+                                }
+                            } else {
+                                if (unsafe {
+                                    strcmp(str as *const u8, c"force".as_ptr() as *const u8)
+                                }) == 0 {
+                                    if boot_cpu_has!(22i32.wrapping_mul(32i32).wrapping_add(27))
+                                        == 0 {
+                                        let __ret_warn_on: i32 = ((unsafe { alternatives_patched })
+                                            != 0) as i32;
+                                        if unlikely!(__ret_warn_on) != 0 {
+                                            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                                            unsafe {
+                                                core::arch::asm!(
+                                                    "881: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 881b - ., 3; .popsection\n# {0}",
+                                                    const 881i32,
+                                                    options(nostack, att_syntax),
+                                                );
+                                                core::arch::asm!(
+                                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                                    sym __slate_asm_string_retbleed_parse_cmdline_1,
+                                                    sym __slate_asm_string_retbleed_parse_cmdline_2,
+                                                    const 1207i32,
+                                                    const 2305i32,
+                                                    const 16u64,
+                                                    options(nostack, att_syntax),
+                                                );
+                                                core::arch::asm!(
+                                                    "882: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 882b - ., 4; .popsection\n# {0}",
+                                                    const 882i32,
+                                                    options(nostack, att_syntax),
+                                                );
+                                            }
+                                        }
+                                        (__ret_warn_on != 0) as i64;
+                                    }
+                                    set_cpu_cap!(
+                                        core::ptr::addr_of_mut!(boot_cpu_data),
+                                        22i32.wrapping_mul(32i32).wrapping_add(27)
+                                    );
+                                    set_bit(
+                                        22i32.wrapping_mul(32i32).wrapping_add(27) as i64,
+                                        core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+                                    );
+                                } else {
+                                    printk__2!(
+                                        c"\x013RETBleed: Ignoring unknown retbleed option (%s)."
+                                            .as_ptr() as *mut u8,
+                                        str
+                                    );
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        str = next;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_retbleed_parse_cmdline: [u8; 9] = [114, 101, 116, 98, 108, 101, 101, 100, 0];
+static __setup_str_retbleed_parse_cmdline: [u8; 9] = *b"retbleed\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_retbleed_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_retbleed_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(retbleed_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_retbleed_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(retbleed_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn retbleed_select_mitigation() {
-if boot_cpu_has_bug!(731i32) == 0 {
-unsafe {
-retbleed_mitigation = 0;
-}
-return;
-}
-match (unsafe { retbleed_mitigation }) as u32 {
-2 => {
-if IS_ENABLED__2!() == 0 {
-unsafe {
-retbleed_mitigation = 1;
-}
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x013RETBleed: WARNING: kernel not compiled with MITIGATION_UNRET_ENTRY.\n".as_ptr() as *const u8) };
-}
-}
-3 => {
-if boot_cpu_has!(250i32) == 0 {
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x013RETBleed: WARNING: CPU does not support IBPB.\n".as_ptr() as *const u8) };
-unsafe {
-retbleed_mitigation = 1;
-}
-} else {
-if IS_ENABLED__2!() == 0 {
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x013RETBleed: WARNING: kernel not compiled with MITIGATION_IBPB_ENTRY.\n".as_ptr() as *const u8) };
-unsafe {
-retbleed_mitigation = 1;
-}
-}
-}
-}
-6 => {
-if IS_ENABLED__2!() == 0 {
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"\x013RETBleed: WARNING: kernel not compiled with MITIGATION_CALL_DEPTH_TRACKING.\n".as_ptr() as *const u8) };
-unsafe {
-retbleed_mitigation = 1;
-}
-} else {
-if ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) != 0 {
-let mut __v11: i32;
-while false {
-}
-__v11 = unsafe { _printk(c"\x013RETBleed: WARNING: retbleed=stuff only supported for Intel CPUs.\n".as_ptr() as *const u8) };
-unsafe {
-retbleed_mitigation = 1;
-}
-}
-}
-}
-_ => {
-}
-}
-if ((unsafe { retbleed_mitigation }) as u32) != 1 {
-return;
-}
-if !should_mitigate_vuln(X86_BUG!(27i32) as u32) {
-unsafe {
-retbleed_mitigation = 0;
-}
-return;
-}
-// Intel mitigation selected in retbleed_update_mitigation()
-if ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) == 2 || ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) == 9 {
-if IS_ENABLED__2!() != 0 {
-unsafe {
-retbleed_mitigation = 2;
-}
-} else {
-let __v13: bool = IS_ENABLED__2!() != 0 && boot_cpu_has!(250i32) != 0;
-if __v13 {
-unsafe {
-retbleed_mitigation = 3;
-}
-} else {
-unsafe {
-retbleed_mitigation = 0;
-}
-}
-}
-} else {
-if ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) == 0 {
-// Final mitigation depends on spectre-v2 selection
-if boot_cpu_has!(254i32) != 0 {
-unsafe {
-retbleed_mitigation = 5;
-}
-} else {
-if boot_cpu_has!(249i32) != 0 {
-unsafe {
-retbleed_mitigation = 4;
-}
-} else {
-unsafe {
-retbleed_mitigation = 0;
-}
-}
-}
-}
-}
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(27)) == 0 {
+        unsafe {
+            retbleed_mitigation = RETBLEED_MITIGATION_NONE;
+        }
+        return;
+    }
+    match unsafe { retbleed_mitigation } {
+        RETBLEED_MITIGATION_UNRET => {
+            if IS_ENABLED__2!() == 0 {
+                unsafe {
+                    retbleed_mitigation = RETBLEED_MITIGATION_AUTO;
+                }
+                printk!(
+                    c"\x013RETBleed: WARNING: kernel not compiled with MITIGATION_UNRET_ENTRY.\n"
+                        .as_ptr() as *mut u8
+                );
+            }
+        }
+        RETBLEED_MITIGATION_IBPB => {
+            if boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(26)) == 0 {
+                printk!(
+                    c"\x013RETBleed: WARNING: CPU does not support IBPB.\n".as_ptr()
+                        as *mut u8
+                );
+                unsafe {
+                    retbleed_mitigation = RETBLEED_MITIGATION_AUTO;
+                }
+            } else {
+                if IS_ENABLED__2!() == 0 {
+                    printk!(
+                        c"\x013RETBleed: WARNING: kernel not compiled with MITIGATION_IBPB_ENTRY.\n"
+                            .as_ptr() as *mut u8
+                    );
+                    unsafe {
+                        retbleed_mitigation = RETBLEED_MITIGATION_AUTO;
+                    }
+                }
+            }
+        }
+        RETBLEED_MITIGATION_STUFF => {
+            if IS_ENABLED__2!() == 0 {
+                printk!(
+                    c"\x013RETBleed: WARNING: kernel not compiled with MITIGATION_CALL_DEPTH_TRACKING.\n"
+                        .as_ptr() as *mut u8
+                );
+                unsafe {
+                    retbleed_mitigation = RETBLEED_MITIGATION_AUTO;
+                }
+            } else {
+                if (unsafe {
+                    boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32
+                }) != X86_VENDOR_INTEL {
+                    printk!(
+                        c"\x013RETBleed: WARNING: retbleed=stuff only supported for Intel CPUs.\n"
+                            .as_ptr() as *mut u8
+                    );
+                    unsafe {
+                        retbleed_mitigation = RETBLEED_MITIGATION_AUTO;
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+    if (unsafe { retbleed_mitigation }) != RETBLEED_MITIGATION_AUTO {
+        return;
+    }
+    if !should_mitigate_vuln(X86_BUG_RETBLEED!() as u32) {
+        unsafe {
+            retbleed_mitigation = RETBLEED_MITIGATION_NONE;
+        }
+        return;
+    }
+    // Intel mitigation selected in retbleed_update_mitigation()
+    if (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+        == X86_VENDOR_AMD
+        || (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+            == X86_VENDOR_HYGON {
+        if IS_ENABLED__2!() != 0 {
+            unsafe {
+                retbleed_mitigation = RETBLEED_MITIGATION_UNRET;
+            }
+        } else {
+            if IS_ENABLED__2!() != 0
+                && boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(26)) != 0 {
+                unsafe {
+                    retbleed_mitigation = RETBLEED_MITIGATION_IBPB;
+                }
+            } else {
+                unsafe {
+                    retbleed_mitigation = RETBLEED_MITIGATION_NONE;
+                }
+            }
+        }
+    } else {
+        if (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+            == X86_VENDOR_INTEL {
+            // Final mitigation depends on spectre-v2 selection
+            if boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(30)) != 0 {
+                unsafe {
+                    retbleed_mitigation = RETBLEED_MITIGATION_EIBRS;
+                }
+            } else {
+                if boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(25)) != 0 {
+                    unsafe {
+                        retbleed_mitigation = RETBLEED_MITIGATION_IBRS;
+                    }
+                } else {
+                    unsafe {
+                        retbleed_mitigation = RETBLEED_MITIGATION_NONE;
+                    }
+                }
+            }
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn retbleed_update_mitigation() {
-if boot_cpu_has_bug!(731i32) == 0 {
-return;
-}
-// ITS can also enable stuffing
-if ((unsafe { its_mitigation }) as u32) == 4 {
-unsafe {
-retbleed_mitigation = 6;
-}
-}
-// If SRSO is using IBPB, that works for retbleed too
-if ((unsafe { srso_mitigation }) as u32) == 7 {
-unsafe {
-retbleed_mitigation = 3;
-}
-}
-let __v1: bool = ((unsafe { retbleed_mitigation }) as u32) == 6 && !cdt_possible(unsafe { spectre_v2_enabled });
-if __v1 {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x013RETBleed: WARNING: retbleed=stuff depends on retpoline\n".as_ptr() as *const u8) };
-unsafe {
-retbleed_mitigation = 0;
-}
-}
-// Let IBRS trump all on Intel without affecting the effects of the
-// retbleed= cmdline option except for call depth based stuffing
-if ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) == 0 {
-match (unsafe { spectre_v2_enabled }) as u32 {
-6 => {
-unsafe {
-retbleed_mitigation = 4;
-}
-}
-3..=5 => {
-unsafe {
-retbleed_mitigation = 5;
-}
-}
-_ => {
-if ((unsafe { retbleed_mitigation }) as u32) != 6 {
-if ((unsafe { retbleed_mitigation }) as u32) != 0 {
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x013RETBleed: WARNING: Spectre v2 mitigation leaves CPU vulnerable to RETBleed attacks, data leaks possible!\n".as_ptr() as *const u8) };
-}
-unsafe {
-retbleed_mitigation = 0;
-}
-}
-}
-}
-}
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x016RETBleed: %s\n".as_ptr() as *const u8, retbleed_strings.0[(retbleed_mitigation as u32) as usize]) };
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(27)) == 0 {
+        return;
+    }
+    // ITS can also enable stuffing
+    if (unsafe { its_mitigation }) == ITS_MITIGATION_RETPOLINE_STUFF {
+        unsafe {
+            retbleed_mitigation = RETBLEED_MITIGATION_STUFF;
+        }
+    }
+    // If SRSO is using IBPB, that works for retbleed too
+    if (unsafe { srso_mitigation }) == SRSO_MITIGATION_IBPB {
+        unsafe {
+            retbleed_mitigation = RETBLEED_MITIGATION_IBPB;
+        }
+    }
+    if (unsafe { retbleed_mitigation }) == RETBLEED_MITIGATION_STUFF
+        && !cdt_possible(unsafe { spectre_v2_enabled }) {
+        printk!(
+            c"\x013RETBleed: WARNING: retbleed=stuff depends on retpoline\n".as_ptr()
+                as *mut u8
+        );
+        unsafe {
+            retbleed_mitigation = RETBLEED_MITIGATION_NONE;
+        }
+    }
+    // Let IBRS trump all on Intel without affecting the effects of the
+    // retbleed= cmdline option except for call depth based stuffing
+    if (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+        == X86_VENDOR_INTEL {
+        match unsafe { spectre_v2_enabled } {
+            SPECTRE_V2_IBRS => {
+                unsafe {
+                    retbleed_mitigation = RETBLEED_MITIGATION_IBRS;
+                }
+            }
+            SPECTRE_V2_EIBRS | SPECTRE_V2_EIBRS_RETPOLINE | SPECTRE_V2_EIBRS_LFENCE => {
+                unsafe {
+                    retbleed_mitigation = RETBLEED_MITIGATION_EIBRS;
+                }
+            }
+            _ => {
+                if (unsafe { retbleed_mitigation }) != RETBLEED_MITIGATION_STUFF {
+                    if (unsafe { retbleed_mitigation }) != RETBLEED_MITIGATION_NONE {
+                        printk!(
+                            c"\x013RETBleed: WARNING: Spectre v2 mitigation leaves CPU vulnerable to RETBleed attacks, data leaks possible!\n"
+                                .as_ptr() as *mut u8
+                        );
+                    }
+                    unsafe {
+                        retbleed_mitigation = RETBLEED_MITIGATION_NONE;
+                    }
+                }
+            }
+        }
+    }
+    printk__2!(
+        c"\x016RETBleed: %s\n".as_ptr() as *mut u8,
+        retbleed_strings.0[unsafe { retbleed_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn retbleed_apply_mitigation() {
-let mut mitigate_smt: bool = false;
-match (unsafe { retbleed_mitigation }) as u32 {
-0 => {
-return;
-}
-2 => {
-loop {
-if boot_cpu_has!(366i32) == 0 {
-let mut __v1: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("883: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 883b - ., 3; .popsection\n# {0}", const 883 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_retbleed_apply_mitigation_2, sym __slate_asm_string_retbleed_apply_mitigation_3, const 1342 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("884: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 884b - ., 4; .popsection\n# {0}", const 884 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 366i32);
-set_bit(366i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(367i32) == 0 {
-let mut __v8: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("885: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 885b - ., 3; .popsection\n# {0}", const 885 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_retbleed_apply_mitigation_9, sym __slate_asm_string_retbleed_apply_mitigation_10, const 1343 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("886: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 886b - ., 4; .popsection\n# {0}", const 886 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 367i32);
-set_bit(367i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-set_return_thunk(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(retbleed_return_thunk as *const ()) }) });
-if ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) != 2 && ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) != 9 {
-let mut __v14: i32;
-while false {
-}
-__v14 = unsafe { _printk(c"\x013RETBleed: WARNING: BTB untrained return thunk mitigation is only effective on AMD/Hygon!\n".as_ptr() as *const u8) };
-}
-mitigate_smt = true;
-}
-3 => {
-loop {
-if boot_cpu_has!(362i32) == 0 {
-let mut __v18: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("887: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 887b - ., 3; .popsection\n# {0}", const 887 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_retbleed_apply_mitigation_19, sym __slate_asm_string_retbleed_apply_mitigation_20, const 1355 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("888: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 888b - ., 4; .popsection\n# {0}", const 888 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v18 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 362i32);
-set_bit(362i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(378i32) == 0 {
-let mut __v25: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("889: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 889b - ., 3; .popsection\n# {0}", const 889 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_retbleed_apply_mitigation_26, sym __slate_asm_string_retbleed_apply_mitigation_27, const 1356 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("890: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 890b - ., 4; .popsection\n# {0}", const 890 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v25 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 378i32);
-set_bit(378i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-mitigate_smt = true;
-// IBPB on entry already obviates the need for
-// software-based untraining so clear those in case some
-// other mitigation like SRSO has selected them.
-unsafe { setup_clear_cpu_cap(367u32) };
-unsafe { setup_clear_cpu_cap(366u32) };
-// There is no need for RSB filling: write_ibpb() ensures
-// all predictions, including the RSB, are invalidated,
-// regardless of IBPB implementation.
-unsafe { setup_clear_cpu_cap(237u32) };
-}
-6 => {
-loop {
-if boot_cpu_has!(366i32) == 0 {
-let mut __v32: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("891: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 891b - ., 3; .popsection\n# {0}", const 891 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_retbleed_apply_mitigation_33, sym __slate_asm_string_retbleed_apply_mitigation_34, const 1377 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("892: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 892b - ., 4; .popsection\n# {0}", const 892 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v32 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 366i32);
-set_bit(366i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(371i32) == 0 {
-let mut __v39: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("893: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 893b - ., 3; .popsection\n# {0}", const 893 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_retbleed_apply_mitigation_40, sym __slate_asm_string_retbleed_apply_mitigation_41, const 1378 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("894: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 894b - ., 4; .popsection\n# {0}", const 894 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v39 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 371i32);
-set_bit(371i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-set_return_thunk(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(call_depth_return_thunk as *const ()) }) });
-}
-_ => {
-}
-}
-let __v45: bool = mitigate_smt && boot_cpu_has!(251i32) == 0;
-if __v45 && ((unsafe { retbleed_nosmt }) != 0 || ((unsafe { smt_mitigations }) as u32) == 2) {
-unsafe { cpu_smt_disable(false) };
-}
+    let mut mitigate_smt: bool = false;
+    match unsafe { retbleed_mitigation } {
+        RETBLEED_MITIGATION_NONE => {
+            return;
+        }
+        RETBLEED_MITIGATION_UNRET => {
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(14)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "883: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 883b - ., 3; .popsection\n# {0}",
+                            const 883i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_retbleed_apply_mitigation_1,
+                            sym __slate_asm_string_retbleed_apply_mitigation_2,
+                            const 1342i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "884: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 884b - ., 4; .popsection\n# {0}",
+                            const 884i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(14)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(14) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(15)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "885: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 885b - ., 3; .popsection\n# {0}",
+                            const 885i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_retbleed_apply_mitigation_4,
+                            sym __slate_asm_string_retbleed_apply_mitigation_5,
+                            const 1343i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "886: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 886b - ., 4; .popsection\n# {0}",
+                            const 886i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(15)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(15) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            set_return_thunk(
+                unsafe {
+                    core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+                        core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                            retbleed_return_thunk as *const (),
+                        ),
+                    )
+                },
+            );
+            if (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+                != X86_VENDOR_AMD
+                && (unsafe {
+                    boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32
+                }) != X86_VENDOR_HYGON {
+                printk!(
+                    c"\x013RETBleed: WARNING: BTB untrained return thunk mitigation is only effective on AMD/Hygon!\n"
+                        .as_ptr() as *mut u8
+                );
+            }
+            mitigate_smt = true;
+        }
+        RETBLEED_MITIGATION_IBPB => {
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(10)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "887: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 887b - ., 3; .popsection\n# {0}",
+                            const 887i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_retbleed_apply_mitigation_9,
+                            sym __slate_asm_string_retbleed_apply_mitigation_10,
+                            const 1355i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "888: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 888b - ., 4; .popsection\n# {0}",
+                            const 888i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(10)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(10) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(26)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "889: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 889b - ., 3; .popsection\n# {0}",
+                            const 889i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_retbleed_apply_mitigation_12,
+                            sym __slate_asm_string_retbleed_apply_mitigation_13,
+                            const 1356i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "890: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 890b - ., 4; .popsection\n# {0}",
+                            const 890i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(26)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(26) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            mitigate_smt = true;
+            // IBPB on entry already obviates the need for
+            // software-based untraining so clear those in case some
+            // other mitigation like SRSO has selected them.
+            unsafe { setup_clear_cpu_cap(X86_FEATURE_UNRET!() as u32) };
+            unsafe { setup_clear_cpu_cap(X86_FEATURE_RETHUNK!() as u32) };
+            // There is no need for RSB filling: write_ibpb() ensures
+            // all predictions, including the RSB, are invalidated,
+            // regardless of IBPB implementation.
+            unsafe { setup_clear_cpu_cap(X86_FEATURE_RSB_VMEXIT!() as u32) };
+        }
+        RETBLEED_MITIGATION_STUFF => {
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(14)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "891: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 891b - ., 3; .popsection\n# {0}",
+                            const 891i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_retbleed_apply_mitigation_15,
+                            sym __slate_asm_string_retbleed_apply_mitigation_16,
+                            const 1377i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "892: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 892b - ., 4; .popsection\n# {0}",
+                            const 892i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(14)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(14) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(19)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "893: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 893b - ., 3; .popsection\n# {0}",
+                            const 893i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_retbleed_apply_mitigation_18,
+                            sym __slate_asm_string_retbleed_apply_mitigation_19,
+                            const 1378i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "894: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 894b - ., 4; .popsection\n# {0}",
+                            const 894i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(19)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(19) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            set_return_thunk(
+                unsafe {
+                    core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+                        core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                            call_depth_return_thunk as *const (),
+                        ),
+                    )
+                },
+            );
+        }
+        _ => {}
+    }
+    let __v20: bool = mitigate_smt
+        && boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(27)) == 0;
+    if __v20
+        && ((unsafe { retbleed_nosmt }) != 0
+            || (unsafe { smt_mitigations }) == SMT_MITIGATIONS_ON) {
+        unsafe { cpu_smt_disable(false) };
+    }
 }
 
-static its_strings: __SlateAlign16<[*const u8; 5]> = __SlateAlign16({
-let mut __t0: [*const u8; 5] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Mitigation: Vulnerable, KVM: Not affected\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Mitigation: Aligned branch/return thunks\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"Mitigation: Retpolines, Stuffing RSB\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static its_strings: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Mitigation: Vulnerable, KVM: Not affected".as_ptr() as *const u8,
+        c"Mitigation: Aligned branch/return thunks".as_ptr() as *const u8,
+        c"Mitigation: Retpolines, Stuffing RSB".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn its_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if IS_ENABLED__2!() == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013ITS: Mitigation disabled at compile time, ignoring option (%s)".as_ptr() as *const u8, str) };
-return 0;
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-its_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
-unsafe {
-its_mitigation = 3;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"force".as_ptr() as *const u8) }) == 0 {
-unsafe {
-its_mitigation = 3;
-}
-loop {
-if boot_cpu_has!(743i32) == 0 {
-let mut __v3: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("895: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 895b - ., 3; .popsection\n# {0}", const 895 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_its_parse_cmdline_4, sym __slate_asm_string_its_parse_cmdline_5, const 1418 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("896: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 896b - ., 4; .popsection\n# {0}", const 896 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 743i32);
-set_bit(743i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"vmexit".as_ptr() as *const u8) }) == 0 {
-unsafe {
-its_mitigation = 2;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"stuff".as_ptr() as *const u8) }) == 0 {
-unsafe {
-its_mitigation = 4;
-}
-} else {
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"\x013ITS: Ignoring unknown indirect_target_selection option (%s).".as_ptr() as *const u8, str) };
-}
-}
-}
-}
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if IS_ENABLED__2!() == 0 {
+        printk__2!(
+            c"\x013ITS: Mitigation disabled at compile time, ignoring option (%s)"
+                .as_ptr() as *mut u8,
+            str
+        );
+        return 0;
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            its_mitigation = ITS_MITIGATION_OFF;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                its_mitigation = ITS_MITIGATION_ALIGNED_THUNKS;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"force".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    its_mitigation = ITS_MITIGATION_ALIGNED_THUNKS;
+                }
+                if boot_cpu_has!(
+                    22i32
+                        .wrapping_mul(32i32)
+                        .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(7))
+                ) == 0 {
+                    let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "895: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 895b - ., 3; .popsection\n# {0}",
+                                const 895i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_its_parse_cmdline_2,
+                                sym __slate_asm_string_its_parse_cmdline_3,
+                                const 1418i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "896: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 896b - ., 4; .popsection\n# {0}",
+                                const 896i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                }
+                set_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    22i32
+                        .wrapping_mul(32i32)
+                        .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(7))
+                );
+                set_bit(
+                    22i32
+                        .wrapping_mul(32i32)
+                        .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(7)) as i64,
+                    core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+                );
+            } else {
+                if (unsafe { strcmp(str as *const u8, c"vmexit".as_ptr() as *const u8) })
+                    == 0 {
+                    unsafe {
+                        its_mitigation = ITS_MITIGATION_VMEXIT_ONLY;
+                    }
+                } else {
+                    if (unsafe {
+                        strcmp(str as *const u8, c"stuff".as_ptr() as *const u8)
+                    }) == 0 {
+                        unsafe {
+                            its_mitigation = ITS_MITIGATION_RETPOLINE_STUFF;
+                        }
+                    } else {
+                        printk__2!(
+                            c"\x013ITS: Ignoring unknown indirect_target_selection option (%s)."
+                                .as_ptr() as *mut u8,
+                            str
+                        );
+                    }
+                }
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_its_parse_cmdline: [u8; 26] = [105, 110, 100, 105, 114, 101, 99, 116, 95, 116, 97, 114, 103, 101, 116, 95, 115, 101, 108, 101, 99, 116, 105, 111, 110, 0];
+static __setup_str_its_parse_cmdline: [u8; 26] = *b"indirect_target_selection\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_its_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_its_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(its_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_its_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(its_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn its_select_mitigation() {
-if boot_cpu_has_bug!(743i32) == 0 {
-unsafe {
-its_mitigation = 0;
-}
-return;
-}
-if ((unsafe { its_mitigation }) as u32) == 1 {
-if should_mitigate_vuln(X86_BUG!(39i32) as u32) {
-unsafe {
-its_mitigation = 3;
-}
-} else {
-unsafe {
-its_mitigation = 0;
-}
-}
-}
-if ((unsafe { its_mitigation }) as u32) == 0 {
-return;
-}
-if IS_ENABLED__2!() == 0 || IS_ENABLED__2!() == 0 {
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x013ITS: WARNING: ITS mitigation depends on retpoline and rethunk support\n".as_ptr() as *const u8) };
-unsafe {
-its_mitigation = 0;
-}
-return;
-}
-if IS_ENABLED!() != 0 {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x013ITS: WARNING: ITS mitigation is not compatible with CONFIG_DEBUG_FORCE_FUNCTION_ALIGN_64B\n".as_ptr() as *const u8) };
-unsafe {
-its_mitigation = 0;
-}
-return;
-}
-if ((unsafe { its_mitigation }) as u32) == 4 && IS_ENABLED__2!() == 0 {
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x013ITS: RSB stuff mitigation not supported, using default\n".as_ptr() as *const u8) };
-unsafe {
-its_mitigation = 3;
-}
-}
-let __v7: bool = ((unsafe { its_mitigation }) as u32) == 2 && boot_cpu_has_bug!(744i32) == 0;
-if __v7 {
-unsafe {
-its_mitigation = 3;
-}
-}
+    if boot_cpu_has_bug!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(7))
+    ) == 0 {
+        unsafe {
+            its_mitigation = ITS_MITIGATION_OFF;
+        }
+        return;
+    }
+    if (unsafe { its_mitigation }) == ITS_MITIGATION_AUTO {
+        if should_mitigate_vuln(X86_BUG_ITS!() as u32) {
+            unsafe {
+                its_mitigation = ITS_MITIGATION_ALIGNED_THUNKS;
+            }
+        } else {
+            unsafe {
+                its_mitigation = ITS_MITIGATION_OFF;
+            }
+        }
+    }
+    if (unsafe { its_mitigation }) == ITS_MITIGATION_OFF {
+        return;
+    }
+    if IS_ENABLED__2!() == 0 || IS_ENABLED__2!() == 0 {
+        printk!(
+            c"\x013ITS: WARNING: ITS mitigation depends on retpoline and rethunk support\n"
+                .as_ptr() as *mut u8
+        );
+        unsafe {
+            its_mitigation = ITS_MITIGATION_OFF;
+        }
+        return;
+    }
+    if IS_ENABLED!() != 0 {
+        printk!(
+            c"\x013ITS: WARNING: ITS mitigation is not compatible with CONFIG_DEBUG_FORCE_FUNCTION_ALIGN_64B\n"
+                .as_ptr() as *mut u8
+        );
+        unsafe {
+            its_mitigation = ITS_MITIGATION_OFF;
+        }
+        return;
+    }
+    if (unsafe { its_mitigation }) == ITS_MITIGATION_RETPOLINE_STUFF
+        && IS_ENABLED__2!() == 0 {
+        printk!(
+            c"\x013ITS: RSB stuff mitigation not supported, using default\n".as_ptr()
+                as *mut u8
+        );
+        unsafe {
+            its_mitigation = ITS_MITIGATION_ALIGNED_THUNKS;
+        }
+    }
+    if (unsafe { its_mitigation }) == ITS_MITIGATION_VMEXIT_ONLY
+        && boot_cpu_has_bug!(
+            22i32
+                .wrapping_mul(32i32)
+                .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(8))
+        ) == 0 {
+        unsafe {
+            its_mitigation = ITS_MITIGATION_ALIGNED_THUNKS;
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn its_update_mitigation() {
-if boot_cpu_has_bug!(743i32) == 0 {
-return;
-}
-match (unsafe { spectre_v2_enabled }) as u32 {
-0 => {
-if ((unsafe { its_mitigation }) as u32) != 0 {
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x013ITS: WARNING: Spectre-v2 mitigation is off, disabling ITS\n".as_ptr() as *const u8) };
-}
-unsafe {
-its_mitigation = 0;
-}
-}
-1 | 4 => {
-if ((unsafe { retbleed_mitigation }) as u32) == 6 {
-unsafe {
-its_mitigation = 4;
-}
-}
-// Retpoline+CDT mitigates ITS
-}
-2 | 5 => {
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"\x013ITS: WARNING: ITS mitigation is not compatible with lfence mitigation\n".as_ptr() as *const u8) };
-unsafe {
-its_mitigation = 0;
-}
-}
-_ => {
-}
-}
-let __v6: bool = ((unsafe { its_mitigation }) as u32) == 4 && !cdt_possible(unsafe { spectre_v2_enabled });
-if __v6 {
-unsafe {
-its_mitigation = 3;
-}
-}
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x016ITS: %s\n".as_ptr() as *const u8, its_strings.0[(its_mitigation as u32) as usize]) };
+    if boot_cpu_has_bug!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(7))
+    ) == 0 {
+        return;
+    }
+    match unsafe { spectre_v2_enabled } {
+        SPECTRE_V2_NONE => {
+            if (unsafe { its_mitigation }) != ITS_MITIGATION_OFF {
+                printk!(
+                    c"\x013ITS: WARNING: Spectre-v2 mitigation is off, disabling ITS\n"
+                        .as_ptr() as *mut u8
+                );
+            }
+            unsafe {
+                its_mitigation = ITS_MITIGATION_OFF;
+            }
+        }
+        SPECTRE_V2_RETPOLINE | SPECTRE_V2_EIBRS_RETPOLINE => {
+            if (unsafe { retbleed_mitigation }) == RETBLEED_MITIGATION_STUFF {
+                unsafe {
+                    its_mitigation = ITS_MITIGATION_RETPOLINE_STUFF;
+                }
+            } // Retpoline+CDT mitigates ITS
+        }
+        SPECTRE_V2_LFENCE | SPECTRE_V2_EIBRS_LFENCE => {
+            printk!(
+                c"\x013ITS: WARNING: ITS mitigation is not compatible with lfence mitigation\n"
+                    .as_ptr() as *mut u8
+            );
+            unsafe {
+                its_mitigation = ITS_MITIGATION_OFF;
+            }
+        }
+        _ => {}
+    }
+    if (unsafe { its_mitigation }) == ITS_MITIGATION_RETPOLINE_STUFF
+        && !cdt_possible(unsafe { spectre_v2_enabled }) {
+        unsafe {
+            its_mitigation = ITS_MITIGATION_ALIGNED_THUNKS;
+        }
+    }
+    printk__2!(
+        c"\x016ITS: %s\n".as_ptr() as *mut u8,
+        its_strings.0[unsafe { its_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn its_apply_mitigation() {
-match (unsafe { its_mitigation }) as u32 {
-0..=2 => {
-}
-3 => {
-if boot_cpu_has!(364i32) == 0 {
-loop {
-if boot_cpu_has!(682i32) == 0 {
-let mut __v3: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("897: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 897b - ., 3; .popsection\n# {0}", const 897 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_its_apply_mitigation_4, sym __slate_asm_string_its_apply_mitigation_5, const 1514 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("898: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 898b - ., 4; .popsection\n# {0}", const 898 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 682i32);
-set_bit(682i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-loop {
-if boot_cpu_has!(366i32) == 0 {
-let mut __v10: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("899: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 899b - ., 3; .popsection\n# {0}", const 899 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_its_apply_mitigation_11, sym __slate_asm_string_its_apply_mitigation_12, const 1516 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("900: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 900b - ., 4; .popsection\n# {0}", const 900 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v10 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 366i32);
-set_bit(366i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-set_return_thunk(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(its_return_thunk as *const ()) }) });
-}
-4 => {
-loop {
-if boot_cpu_has!(366i32) == 0 {
-let mut __v17: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("901: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 901b - ., 3; .popsection\n# {0}", const 901 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_its_apply_mitigation_18, sym __slate_asm_string_its_apply_mitigation_19, const 1520 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("902: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 902b - ., 4; .popsection\n# {0}", const 902 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v17 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 366i32);
-set_bit(366i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(371i32) == 0 {
-let mut __v24: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("903: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 903b - ., 3; .popsection\n# {0}", const 903 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_its_apply_mitigation_25, sym __slate_asm_string_its_apply_mitigation_26, const 1521 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("904: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 904b - ., 4; .popsection\n# {0}", const 904 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v24 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 371i32);
-set_bit(371i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-set_return_thunk(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(call_depth_return_thunk as *const ()) }) });
-}
-_ => {
-}
-}
+    match unsafe { its_mitigation } {
+        ITS_MITIGATION_OFF | ITS_MITIGATION_AUTO | ITS_MITIGATION_VMEXIT_ONLY => {}
+        ITS_MITIGATION_ALIGNED_THUNKS => {
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(12)) == 0 {
+                if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(10)) == 0 {
+                    let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "897: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 897b - ., 3; .popsection\n# {0}",
+                                const 897i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_its_apply_mitigation_3,
+                                sym __slate_asm_string_its_apply_mitigation_4,
+                                const 1514i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "898: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 898b - ., 4; .popsection\n# {0}",
+                                const 898i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                }
+                set_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    21i32.wrapping_mul(32i32).wrapping_add(10)
+                );
+                set_bit(
+                    21i32.wrapping_mul(32i32).wrapping_add(10) as i64,
+                    core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+                );
+            }
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(14)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "899: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 899b - ., 3; .popsection\n# {0}",
+                            const 899i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_its_apply_mitigation_6,
+                            sym __slate_asm_string_its_apply_mitigation_7,
+                            const 1516i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "900: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 900b - ., 4; .popsection\n# {0}",
+                            const 900i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(14)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(14) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            set_return_thunk(
+                unsafe {
+                    core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+                        core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                            its_return_thunk as *const (),
+                        ),
+                    )
+                },
+            );
+        }
+        ITS_MITIGATION_RETPOLINE_STUFF => {
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(14)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "901: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 901b - ., 3; .popsection\n# {0}",
+                            const 901i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_its_apply_mitigation_9,
+                            sym __slate_asm_string_its_apply_mitigation_10,
+                            const 1520i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "902: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 902b - ., 4; .popsection\n# {0}",
+                            const 902i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(14)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(14) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(19)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "903: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 903b - ., 3; .popsection\n# {0}",
+                            const 903i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_its_apply_mitigation_12,
+                            sym __slate_asm_string_its_apply_mitigation_13,
+                            const 1521i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "904: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 904b - ., 4; .popsection\n# {0}",
+                            const 904i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(19)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(19) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            set_return_thunk(
+                unsafe {
+                    core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+                        core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                            call_depth_return_thunk as *const (),
+                        ),
+                    )
+                },
+            );
+        }
+        _ => {}
+    }
 }
 
-static tsa_strings: __SlateAlign16<[*const u8; 6]> = __SlateAlign16({
-let mut __t0: [*const u8; 6] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Vulnerable: No microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Mitigation: Clear CPU buffers: user/kernel boundary\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"Mitigation: Clear CPU buffers: VM\0".as_ptr() as *mut u8) as *const u8;
-__t0[5] = (b"Mitigation: Clear CPU buffers\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static tsa_strings: __SlateAlign16<[*const u8; 6]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Vulnerable: No microcode".as_ptr() as *const u8,
+        c"Mitigation: Clear CPU buffers: user/kernel boundary".as_ptr() as *const u8,
+        c"Mitigation: Clear CPU buffers: VM".as_ptr() as *const u8,
+        c"Mitigation: Clear CPU buffers".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut tsa_mitigation: u32 = 1;
+static mut tsa_mitigation: u32 = TSA_MITIGATION_AUTO;
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn tsa_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-tsa_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
-unsafe {
-tsa_mitigation = 5;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"user".as_ptr() as *const u8) }) == 0 {
-unsafe {
-tsa_mitigation = 3;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"vm".as_ptr() as *const u8) }) == 0 {
-unsafe {
-tsa_mitigation = 4;
-}
-} else {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Transient Scheduler Attacks: Ignoring unknown tsa=%s option.\n".as_ptr() as *const u8, str) };
-}
-}
-}
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            tsa_mitigation = TSA_MITIGATION_NONE;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                tsa_mitigation = TSA_MITIGATION_FULL;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"user".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    tsa_mitigation = TSA_MITIGATION_USER_KERNEL;
+                }
+            } else {
+                if (unsafe { strcmp(str as *const u8, c"vm".as_ptr() as *const u8) })
+                    == 0 {
+                    unsafe {
+                        tsa_mitigation = TSA_MITIGATION_VM;
+                    }
+                } else {
+                    printk__2!(
+                        c"\x013Transient Scheduler Attacks: Ignoring unknown tsa=%s option.\n"
+                            .as_ptr() as *mut u8,
+                        str
+                    );
+                }
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_tsa_parse_cmdline: [u8; 4] = [116, 115, 97, 0];
+static __setup_str_tsa_parse_cmdline: [u8; 4] = *b"tsa\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_tsa_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_tsa_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(tsa_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_tsa_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(tsa_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn tsa_select_mitigation() {
-if boot_cpu_has_bug!(745i32) == 0 {
-unsafe {
-tsa_mitigation = 0;
-}
-return;
-}
-if ((unsafe { tsa_mitigation }) as u32) == 1 {
-let mut vm: bool = false;
-let mut uk: bool = false;
-unsafe {
-tsa_mitigation = 0;
-}
-let __v1: bool = (unsafe { cpu_attack_vector_mitigated(0u32) }) || unsafe { cpu_attack_vector_mitigated(1u32) };
-if __v1 {
-unsafe {
-tsa_mitigation = 3;
-}
-uk = true;
-}
-let __v2: bool = (unsafe { cpu_attack_vector_mitigated(2u32) }) || unsafe { cpu_attack_vector_mitigated(3u32) };
-if __v2 {
-unsafe {
-tsa_mitigation = 4;
-}
-vm = true;
-}
-if uk && vm {
-unsafe {
-tsa_mitigation = 5;
-}
-}
-}
-if ((unsafe { tsa_mitigation }) as u32) == 0 {
-return;
-}
-if boot_cpu_has!(645i32) == 0 {
-unsafe {
-tsa_mitigation = 2;
-}
-}
-// No need to set verw_clear_cpu_buf_mitigation_selected - it
-// doesn't fit all cases here and it is not needed because this
-// is the only VERW-based mitigation on AMD.
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"\x016Transient Scheduler Attacks: %s\n".as_ptr() as *const u8, tsa_strings.0[(tsa_mitigation as u32) as usize]) };
+    if boot_cpu_has_bug!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(9))
+    ) == 0 {
+        unsafe {
+            tsa_mitigation = TSA_MITIGATION_NONE;
+        }
+        return;
+    }
+    if (unsafe { tsa_mitigation }) == TSA_MITIGATION_AUTO {
+        let mut vm: bool = false;
+        let mut uk: bool = false;
+        unsafe {
+            tsa_mitigation = TSA_MITIGATION_NONE;
+        }
+        if unsafe {
+            cpu_attack_vector_mitigated(CPU_MITIGATE_USER_KERNEL)
+                || cpu_attack_vector_mitigated(CPU_MITIGATE_USER_USER)
+        } {
+            unsafe {
+                tsa_mitigation = TSA_MITIGATION_USER_KERNEL;
+            }
+            uk = true;
+        }
+        if unsafe {
+            cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_HOST)
+                || cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_GUEST)
+        } {
+            unsafe {
+                tsa_mitigation = TSA_MITIGATION_VM;
+            }
+            vm = true;
+        }
+        if uk && vm {
+            unsafe {
+                tsa_mitigation = TSA_MITIGATION_FULL;
+            }
+        }
+    }
+    if (unsafe { tsa_mitigation }) == TSA_MITIGATION_NONE {
+        return;
+    }
+    if boot_cpu_has!(20i32.wrapping_mul(32i32).wrapping_add(5)) == 0 {
+        unsafe {
+            tsa_mitigation = TSA_MITIGATION_UCODE_NEEDED;
+        }
+    }
+    // No need to set verw_clear_cpu_buf_mitigation_selected - it
+    // doesn't fit all cases here and it is not needed because this
+    // is the only VERW-based mitigation on AMD.
+    printk__2!(
+        c"\x016Transient Scheduler Attacks: %s\n".as_ptr() as *mut u8,
+        tsa_strings.0[unsafe { tsa_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn tsa_apply_mitigation() {
-match (unsafe { tsa_mitigation }) as u32 {
-3 => {
-loop {
-if boot_cpu_has!(114i32) == 0 {
-let mut __v1: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("905: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 905b - ., 3; .popsection\n# {0}", const 905 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_tsa_apply_mitigation_2, sym __slate_asm_string_tsa_apply_mitigation_3, const 1616 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("906: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 906b - ., 4; .popsection\n# {0}", const 906 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 114i32);
-set_bit(114i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-if boot_cpu_has!(685i32) == 0 {
-let mut __v9: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("907: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 907b - ., 3; .popsection\n# {0}", const 907 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_tsa_apply_mitigation_10, sym __slate_asm_string_tsa_apply_mitigation_11, const 1619 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("908: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 908b - ., 4; .popsection\n# {0}", const 908 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v9 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 685i32);
-set_bit(685i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-5 => {
-loop {
-if boot_cpu_has!(114i32) == 0 {
-let mut __v16: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("909: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 909b - ., 3; .popsection\n# {0}", const 909 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_tsa_apply_mitigation_17, sym __slate_asm_string_tsa_apply_mitigation_18, const 1622 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("910: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 910b - ., 4; .popsection\n# {0}", const 910 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v16 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 114i32);
-set_bit(114i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(685i32) == 0 {
-let mut __v23: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("911: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 911b - ., 3; .popsection\n# {0}", const 911 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_tsa_apply_mitigation_24, sym __slate_asm_string_tsa_apply_mitigation_25, const 1623 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("912: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 912b - ., 4; .popsection\n# {0}", const 912 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v23 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 685i32);
-set_bit(685i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-_ => {
-}
-}
+    match unsafe { tsa_mitigation } {
+        TSA_MITIGATION_USER_KERNEL => {
+            if boot_cpu_has!(3i32.wrapping_mul(32i32).wrapping_add(18)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "905: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 905b - ., 3; .popsection\n# {0}",
+                            const 905i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_tsa_apply_mitigation_1,
+                            sym __slate_asm_string_tsa_apply_mitigation_2,
+                            const 1616i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "906: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 906b - ., 4; .popsection\n# {0}",
+                            const 906i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                3i32.wrapping_mul(32i32).wrapping_add(18)
+            );
+            set_bit(
+                3i32.wrapping_mul(32i32).wrapping_add(18) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+        }
+        TSA_MITIGATION_VM => {
+            if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(13)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "907: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 907b - ., 3; .popsection\n# {0}",
+                            const 907i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_tsa_apply_mitigation_5,
+                            sym __slate_asm_string_tsa_apply_mitigation_6,
+                            const 1619i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "908: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 908b - ., 4; .popsection\n# {0}",
+                            const 908i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                21i32.wrapping_mul(32i32).wrapping_add(13)
+            );
+            set_bit(
+                21i32.wrapping_mul(32i32).wrapping_add(13) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+        }
+        TSA_MITIGATION_FULL => {
+            if boot_cpu_has!(3i32.wrapping_mul(32i32).wrapping_add(18)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "909: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 909b - ., 3; .popsection\n# {0}",
+                            const 909i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_tsa_apply_mitigation_8,
+                            sym __slate_asm_string_tsa_apply_mitigation_9,
+                            const 1622i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "910: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 910b - ., 4; .popsection\n# {0}",
+                            const 910i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                3i32.wrapping_mul(32i32).wrapping_add(18)
+            );
+            set_bit(
+                3i32.wrapping_mul(32i32).wrapping_add(18) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(13)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "911: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 911b - ., 3; .popsection\n# {0}",
+                            const 911i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_tsa_apply_mitigation_11,
+                            sym __slate_asm_string_tsa_apply_mitigation_12,
+                            const 1623i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "912: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 912b - ., 4; .popsection\n# {0}",
+                            const 912i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                21i32.wrapping_mul(32i32).wrapping_add(13)
+            );
+            set_bit(
+                21i32.wrapping_mul(32i32).wrapping_add(13) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+        }
+        _ => {}
+    }
 }
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut spectre_v2_user_stibp: u32 = 0;
+static mut spectre_v2_user_stibp: u32 = SPECTRE_V2_USER_NONE;
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut spectre_v2_user_ibpb: u32 = 0;
+static mut spectre_v2_user_ibpb: u32 = SPECTRE_V2_USER_NONE;
 
 static mut spectre_v2_bad_module: bool = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
 extern "C" fn retpoline_module_ok(has_retpoline: bool) -> bool {
-if ((unsafe { spectre_v2_enabled }) as u32) == 0 || has_retpoline {
-return true;
-}
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Spectre V2 : System may be vulnerable to spectre v2\n".as_ptr() as *const u8) };
-unsafe {
-spectre_v2_bad_module = true;
-}
-false
+    if (unsafe { spectre_v2_enabled }) == SPECTRE_V2_NONE || has_retpoline {
+        return true;
+    }
+    printk!(
+        c"\x013Spectre V2 : System may be vulnerable to spectre v2\n".as_ptr() as *mut u8
+    );
+    unsafe {
+        spectre_v2_bad_module = true;
+    }
+    false
 }
 
 fn spectre_v2_module_string() -> *const u8 {
-(if unsafe { spectre_v2_bad_module } { c" - vulnerable module loaded".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) as *const u8
+    (if unsafe { spectre_v2_bad_module } {
+        c" - vulnerable module loaded".as_ptr() as *mut u8
+    } else {
+        c"".as_ptr() as *mut u8
+    }) as *const u8
 }
 
 /// The "retpoline sequence" is the "call;mov;ret" sequence that
@@ -24210,464 +24638,581 @@ fn spectre_v2_module_string() -> *const u8 {
 /// *the* retpoline sequence from the LFENCE-prefixed indirect
 /// branches that simply use the retpoline infrastructure.
 fn retpoline_seq_enabled() -> bool {
-boot_cpu_has!(364i32) != 0 && boot_cpu_has!(365i32) == 0
+    let __v0: i32 = if true
+        && REQUIRED_MASK_BIT_SET!(11i32.wrapping_mul(32i32).wrapping_add(12)) != 0 {
+        1
+    } else {
+        test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            11i32.wrapping_mul(32i32).wrapping_add(12)
+        ) as i32
+    };
+    __v0 != 0 && boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(13)) == 0
 }
 
 // The kernel command line selection for spectre v2
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut spectre_v2_cmd: u32 = 1;
+static mut spectre_v2_cmd: u32 = SPECTRE_V2_CMD_AUTO;
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut spectre_v2_user_cmd: u32 = 1;
+static mut spectre_v2_user_cmd: u32 = SPECTRE_V2_USER_CMD_AUTO;
 
-static spectre_v2_user_strings: __SlateAlign16<[*const u8; 5]> = __SlateAlign16([(b"User space: Vulnerable\0".as_ptr() as *mut u8) as *const u8, (b"User space: Mitigation: STIBP protection\0".as_ptr() as *mut u8) as *const u8, (b"User space: Mitigation: STIBP always-on protection\0".as_ptr() as *mut u8) as *const u8, (b"User space: Mitigation: STIBP via prctl\0".as_ptr() as *mut u8) as *const u8, (b"User space: Mitigation: STIBP via seccomp and prctl\0".as_ptr() as *mut u8) as *const u8]);
+static spectre_v2_user_strings: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"User space: Vulnerable".as_ptr() as *const u8,
+        c"User space: Mitigation: STIBP protection".as_ptr() as *const u8,
+        c"User space: Mitigation: STIBP always-on protection".as_ptr() as *const u8,
+        c"User space: Mitigation: STIBP via prctl".as_ptr() as *const u8,
+        c"User space: Mitigation: STIBP via seccomp and prctl".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn spectre_v2_user_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(str as *const u8, c"auto".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_user_cmd = 1;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_user_cmd = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_user_cmd = 2;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"prctl".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_user_cmd = 3;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"prctl,ibpb".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_user_cmd = 4;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"seccomp".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_user_cmd = 5;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"seccomp,ibpb".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_user_cmd = 6;
-}
-} else {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Spectre V2 : Ignoring unknown spectre_v2_user option (%s).".as_ptr() as *const u8, str) };
-}
-}
-}
-}
-}
-}
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(str as *const u8, c"auto".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            spectre_v2_user_cmd = SPECTRE_V2_USER_CMD_AUTO;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                spectre_v2_user_cmd = SPECTRE_V2_USER_CMD_NONE;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
+                unsafe {
+                    spectre_v2_user_cmd = SPECTRE_V2_USER_CMD_FORCE;
+                }
+            } else {
+                if (unsafe { strcmp(str as *const u8, c"prctl".as_ptr() as *const u8) })
+                    == 0 {
+                    unsafe {
+                        spectre_v2_user_cmd = SPECTRE_V2_USER_CMD_PRCTL;
+                    }
+                } else {
+                    if (unsafe {
+                        strcmp(str as *const u8, c"prctl,ibpb".as_ptr() as *const u8)
+                    }) == 0 {
+                        unsafe {
+                            spectre_v2_user_cmd = SPECTRE_V2_USER_CMD_PRCTL_IBPB;
+                        }
+                    } else {
+                        if (unsafe {
+                            strcmp(str as *const u8, c"seccomp".as_ptr() as *const u8)
+                        }) == 0 {
+                            unsafe {
+                                spectre_v2_user_cmd = SPECTRE_V2_USER_CMD_SECCOMP;
+                            }
+                        } else {
+                            if (unsafe {
+                                strcmp(
+                                    str as *const u8,
+                                    c"seccomp,ibpb".as_ptr() as *const u8,
+                                )
+                            }) == 0 {
+                                unsafe {
+                                    spectre_v2_user_cmd = SPECTRE_V2_USER_CMD_SECCOMP_IBPB;
+                                }
+                            } else {
+                                printk__2!(
+                                    c"\x013Spectre V2 : Ignoring unknown spectre_v2_user option (%s)."
+                                        .as_ptr() as *mut u8,
+                                    str
+                                );
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_spectre_v2_user_parse_cmdline: [u8; 16] = [115, 112, 101, 99, 116, 114, 101, 95, 118, 50, 95, 117, 115, 101, 114, 0];
+static __setup_str_spectre_v2_user_parse_cmdline: [u8; 16] = *b"spectre_v2_user\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_spectre_v2_user_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_spectre_v2_user_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(spectre_v2_user_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_spectre_v2_user_parse_cmdline)
+        as *const u8;
+    __t0.setup_func = Some(spectre_v2_user_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 fn spectre_v2_in_ibrs_mode(mode: u32) -> bool {
-spectre_v2_in_eibrs_mode(mode) || (mode as u32) == 6
+    spectre_v2_in_eibrs_mode(mode) || mode == SPECTRE_V2_IBRS
 }
 
 #[unsafe(link_section = ".init.text")]
 fn spectre_v2_user_select_mitigation() {
-let __v0: bool = boot_cpu_has!(250i32) == 0 && boot_cpu_has!(251i32) == 0;
-if __v0 {
-return;
-}
-match (unsafe { spectre_v2_user_cmd }) as u32 {
-0 => {
-return;
-}
-2 => {
-unsafe {
-spectre_v2_user_ibpb = 1;
-}
-unsafe {
-spectre_v2_user_stibp = 1;
-}
-}
-1 => {
-if should_mitigate_vuln(X86_BUG!(37i32) as u32) {
-unsafe {
-spectre_v2_user_ibpb = 3;
-}
-if ((unsafe { smt_mitigations }) as u32) != 0 {
-unsafe {
-spectre_v2_user_stibp = 3;
-}
-}
-}
-}
-3 => {
-unsafe {
-spectre_v2_user_ibpb = 3;
-}
-unsafe {
-spectre_v2_user_stibp = 3;
-}
-}
-4 => {
-unsafe {
-spectre_v2_user_ibpb = 1;
-}
-unsafe {
-spectre_v2_user_stibp = 3;
-}
-}
-5 => {
-if IS_ENABLED__2!() != 0 {
-unsafe {
-spectre_v2_user_ibpb = 4;
-}
-} else {
-unsafe {
-spectre_v2_user_ibpb = 3;
-}
-}
-unsafe {
-spectre_v2_user_stibp = spectre_v2_user_ibpb;
-}
-}
-6 => {
-unsafe {
-spectre_v2_user_ibpb = 1;
-}
-if IS_ENABLED__2!() != 0 {
-unsafe {
-spectre_v2_user_stibp = 4;
-}
-} else {
-unsafe {
-spectre_v2_user_stibp = 3;
-}
-}
-}
-_ => {
-}
-}
-// At this point, an STIBP mode other than "off" has been set.
-// If STIBP support is not being forced, check if STIBP always-on
-// is preferred.
-let __v4: bool = (((unsafe { spectre_v2_user_stibp }) as u32) == 3 || ((unsafe { spectre_v2_user_stibp }) as u32) == 4) && boot_cpu_has!(433i32) != 0;
-if __v4 {
-unsafe {
-spectre_v2_user_stibp = 2;
-}
-}
-if boot_cpu_has!(250i32) == 0 {
-unsafe {
-spectre_v2_user_ibpb = 0;
-}
-}
-if boot_cpu_has!(251i32) == 0 {
-unsafe {
-spectre_v2_user_stibp = 0;
-}
-}
+    let __v0: i32 = if true
+        && REQUIRED_MASK_BIT_SET!(7i32.wrapping_mul(32i32).wrapping_add(26)) != 0 {
+        1
+    } else {
+        test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            7i32.wrapping_mul(32i32).wrapping_add(26)
+        ) as i32
+    };
+    if __v0 == 0 && boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(27)) == 0 {
+        return;
+    }
+    match unsafe { spectre_v2_user_cmd } {
+        SPECTRE_V2_USER_CMD_NONE => {
+            return;
+        }
+        SPECTRE_V2_USER_CMD_FORCE => {
+            unsafe {
+                spectre_v2_user_ibpb = SPECTRE_V2_USER_STRICT;
+                spectre_v2_user_stibp = SPECTRE_V2_USER_STRICT;
+            }
+        }
+        SPECTRE_V2_USER_CMD_AUTO => {
+            if should_mitigate_vuln(X86_BUG_SPECTRE_V2_USER!() as u32) {
+                unsafe {
+                    spectre_v2_user_ibpb = SPECTRE_V2_USER_PRCTL;
+                }
+                if (unsafe { smt_mitigations }) != SMT_MITIGATIONS_OFF {
+                    unsafe {
+                        spectre_v2_user_stibp = SPECTRE_V2_USER_PRCTL;
+                    }
+                }
+            }
+        }
+        SPECTRE_V2_USER_CMD_PRCTL => {
+            unsafe {
+                spectre_v2_user_ibpb = SPECTRE_V2_USER_PRCTL;
+                spectre_v2_user_stibp = SPECTRE_V2_USER_PRCTL;
+            }
+        }
+        SPECTRE_V2_USER_CMD_PRCTL_IBPB => {
+            unsafe {
+                spectre_v2_user_ibpb = SPECTRE_V2_USER_STRICT;
+                spectre_v2_user_stibp = SPECTRE_V2_USER_PRCTL;
+            }
+        }
+        SPECTRE_V2_USER_CMD_SECCOMP => {
+            if IS_ENABLED__2!() != 0 {
+                unsafe {
+                    spectre_v2_user_ibpb = SPECTRE_V2_USER_SECCOMP;
+                }
+            } else {
+                unsafe {
+                    spectre_v2_user_ibpb = SPECTRE_V2_USER_PRCTL;
+                }
+            }
+            unsafe {
+                spectre_v2_user_stibp = spectre_v2_user_ibpb;
+            }
+        }
+        SPECTRE_V2_USER_CMD_SECCOMP_IBPB => {
+            unsafe {
+                spectre_v2_user_ibpb = SPECTRE_V2_USER_STRICT;
+            }
+            if IS_ENABLED__2!() != 0 {
+                unsafe {
+                    spectre_v2_user_stibp = SPECTRE_V2_USER_SECCOMP;
+                }
+            } else {
+                unsafe {
+                    spectre_v2_user_stibp = SPECTRE_V2_USER_PRCTL;
+                }
+            }
+        }
+        _ => {}
+    }
+    // At this point, an STIBP mode other than "off" has been set.
+    // If STIBP support is not being forced, check if STIBP always-on
+    // is preferred.
+    if ((unsafe { spectre_v2_user_stibp }) == SPECTRE_V2_USER_PRCTL
+        || (unsafe { spectre_v2_user_stibp }) == SPECTRE_V2_USER_SECCOMP)
+        && boot_cpu_has!(13i32.wrapping_mul(32i32).wrapping_add(17)) != 0 {
+        unsafe {
+            spectre_v2_user_stibp = SPECTRE_V2_USER_STRICT_PREFERRED;
+        }
+    }
+    if boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(26)) == 0 {
+        unsafe {
+            spectre_v2_user_ibpb = SPECTRE_V2_USER_NONE;
+        }
+    }
+    if boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(27)) == 0 {
+        unsafe {
+            spectre_v2_user_stibp = SPECTRE_V2_USER_NONE;
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn spectre_v2_user_update_mitigation() {
-let __v0: bool = boot_cpu_has!(250i32) == 0 && boot_cpu_has!(251i32) == 0;
-if __v0 {
-return;
-}
-// The spectre_v2 cmd line can override spectre_v2_user options
-if ((unsafe { spectre_v2_cmd }) as u32) == 0 {
-unsafe {
-spectre_v2_user_ibpb = 0;
-}
-unsafe {
-spectre_v2_user_stibp = 0;
-}
-} else {
-if ((unsafe { spectre_v2_cmd }) as u32) == 2 {
-unsafe {
-spectre_v2_user_ibpb = 1;
-}
-unsafe {
-spectre_v2_user_stibp = 1;
-}
-}
-}
-// If no STIBP, Intel enhanced IBRS is enabled, or SMT impossible, STIBP
-// is not required.
-//
-// Intel's Enhanced IBRS also protects against cross-thread branch target
-// injection in user-mode as the IBRS bit remains always set which
-// implicitly enables cross-thread protections.  However, in legacy IBRS
-// mode, the IBRS bit is set only on kernel entry and cleared on return
-// to userspace.  AMD Automatic IBRS also does not protect userspace.
-// These modes therefore disable the implicit cross-thread protection,
-// so allow for STIBP to be selected in those cases.
-let __v3: bool = boot_cpu_has!(251i32) == 0 || !unsafe { cpu_smt_possible() };
-let __v5: bool = __v3 || spectre_v2_in_eibrs_mode(unsafe { spectre_v2_enabled }) && boot_cpu_has!(648i32) == 0;
-if __v5 {
-unsafe {
-spectre_v2_user_stibp = 0;
-}
-return;
-}
-if ((unsafe { spectre_v2_user_stibp }) as u32) != 0 && (((unsafe { retbleed_mitigation }) as u32) == 2 || ((unsafe { retbleed_mitigation }) as u32) == 3) {
-if ((unsafe { spectre_v2_user_stibp }) as u32) != 1 && ((unsafe { spectre_v2_user_stibp }) as u32) != 2 {
-let mut __v8: i32;
-while false {
-}
-__v8 = unsafe { _printk(c"\x016Spectre V2 : Selecting STIBP always-on mode to complement retbleed mitigation\n".as_ptr() as *const u8) };
-}
-unsafe {
-spectre_v2_user_stibp = 2;
-}
-}
-let mut __v10: i32;
-while false {
-}
-__v10 = unsafe { _printk(c"\x016Spectre V2 : %s\n".as_ptr() as *const u8, spectre_v2_user_strings.0[(spectre_v2_user_stibp as u32) as usize]) };
+    let __v0: i32 = if true
+        && REQUIRED_MASK_BIT_SET!(7i32.wrapping_mul(32i32).wrapping_add(26)) != 0 {
+        1
+    } else {
+        test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            7i32.wrapping_mul(32i32).wrapping_add(26)
+        ) as i32
+    };
+    if __v0 == 0 && boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(27)) == 0 {
+        return;
+    }
+    // The spectre_v2 cmd line can override spectre_v2_user options
+    if (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_NONE {
+        unsafe {
+            spectre_v2_user_ibpb = SPECTRE_V2_USER_NONE;
+            spectre_v2_user_stibp = SPECTRE_V2_USER_NONE;
+        }
+    } else {
+        if (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_FORCE {
+            unsafe {
+                spectre_v2_user_ibpb = SPECTRE_V2_USER_STRICT;
+                spectre_v2_user_stibp = SPECTRE_V2_USER_STRICT;
+            }
+        }
+    }
+    // If no STIBP, Intel enhanced IBRS is enabled, or SMT impossible, STIBP
+    // is not required.
+    //
+    // Intel's Enhanced IBRS also protects against cross-thread branch target
+    // injection in user-mode as the IBRS bit remains always set which
+    // implicitly enables cross-thread protections.  However, in legacy IBRS
+    // mode, the IBRS bit is set only on kernel entry and cleared on return
+    // to userspace.  AMD Automatic IBRS also does not protect userspace.
+    // These modes therefore disable the implicit cross-thread protection,
+    // so allow for STIBP to be selected in those cases.
+    let __v2: i32 = if true
+        && REQUIRED_MASK_BIT_SET!(7i32.wrapping_mul(32i32).wrapping_add(27)) != 0 {
+        1
+    } else {
+        test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            7i32.wrapping_mul(32i32).wrapping_add(27)
+        ) as i32
+    };
+    let __v3: bool = if __v2 == 0 || !unsafe { cpu_smt_possible() } {
+        true
+    } else {
+        spectre_v2_in_eibrs_mode(unsafe { spectre_v2_enabled })
+            && boot_cpu_has!(20i32.wrapping_mul(32i32).wrapping_add(8)) == 0
+    };
+    if __v3 {
+        unsafe {
+            spectre_v2_user_stibp = SPECTRE_V2_USER_NONE;
+        }
+        return;
+    }
+    if (unsafe { spectre_v2_user_stibp }) != SPECTRE_V2_USER_NONE
+        && ((unsafe { retbleed_mitigation }) == RETBLEED_MITIGATION_UNRET
+            || (unsafe { retbleed_mitigation }) == RETBLEED_MITIGATION_IBPB) {
+        if (unsafe { spectre_v2_user_stibp }) != SPECTRE_V2_USER_STRICT
+            && (unsafe { spectre_v2_user_stibp }) != SPECTRE_V2_USER_STRICT_PREFERRED {
+            printk!(
+                c"\x016Spectre V2 : Selecting STIBP always-on mode to complement retbleed mitigation\n"
+                    .as_ptr() as *mut u8
+            );
+        }
+        unsafe {
+            spectre_v2_user_stibp = SPECTRE_V2_USER_STRICT_PREFERRED;
+        }
+    }
+    printk__2!(
+        c"\x016Spectre V2 : %s\n".as_ptr() as *mut u8,
+        spectre_v2_user_strings.0[unsafe { spectre_v2_user_stibp as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn spectre_v2_user_apply_mitigation() {
-// Initialize Indirect Branch Prediction Barrier
-if ((unsafe { spectre_v2_user_ibpb }) as u32) != 0 {
-static_branch_enable!(unsafe { core::ptr::addr_of_mut!(switch_vcpu_ibpb) });
-match (unsafe { spectre_v2_user_ibpb }) as u32 {
-1 => {
-static_branch_enable!(unsafe { core::ptr::addr_of_mut!(switch_mm_always_ibpb) });
-}
-3 | 4 => {
-static_branch_enable!(unsafe { core::ptr::addr_of_mut!(switch_mm_cond_ibpb) });
-}
-_ => {
-}
-}
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x016Spectre V2 : mitigation: Enabling %s Indirect Branch Prediction Barrier\n".as_ptr() as *const u8, if static_key_enabled!(core::ptr::addr_of_mut!(switch_mm_always_ibpb)) { c"always-on".as_ptr() as *mut u8 } else { c"conditional".as_ptr() as *mut u8 }) };
-}
+    // Initialize Indirect Branch Prediction Barrier
+    if (unsafe { spectre_v2_user_ibpb }) != SPECTRE_V2_USER_NONE {
+        static_branch_enable!(core::ptr::addr_of_mut!(switch_vcpu_ibpb));
+        match unsafe { spectre_v2_user_ibpb } {
+            SPECTRE_V2_USER_STRICT => {
+                static_branch_enable!(core::ptr::addr_of_mut!(switch_mm_always_ibpb));
+            }
+            SPECTRE_V2_USER_PRCTL | SPECTRE_V2_USER_SECCOMP => {
+                static_branch_enable!(core::ptr::addr_of_mut!(switch_mm_cond_ibpb));
+            }
+            _ => {}
+        }
+        __printk_index_emit!();
+        let mut __v1: bool;
+        if true && true && false {
+            unsafe { ____wrong_branch_error() };
+        }
+        __v1 = (unsafe {
+            static_key_count(
+                core::ptr::addr_of_mut!(switch_mm_always_ibpb) as *mut static_key,
+            )
+        }) > 0;
+        unsafe {
+            _printk(
+                c"\x016Spectre V2 : mitigation: Enabling %s Indirect Branch Prediction Barrier\n"
+                    .as_ptr() as *const u8,
+                if __v1 {
+                    c"always-on".as_ptr() as *mut u8
+                } else {
+                    c"conditional".as_ptr() as *mut u8
+                },
+            )
+        };
+    }
 }
 
-static spectre_v2_strings: __SlateAlign16<[*const u8; 7]> = __SlateAlign16([(b"Vulnerable\0".as_ptr() as *mut u8) as *const u8, (b"Mitigation: Retpolines\0".as_ptr() as *mut u8) as *const u8, (b"Vulnerable: LFENCE\0".as_ptr() as *mut u8) as *const u8, (b"Mitigation: Enhanced / Automatic IBRS\0".as_ptr() as *mut u8) as *const u8, (b"Mitigation: Enhanced / Automatic IBRS + Retpolines\0".as_ptr() as *mut u8) as *const u8, (b"Mitigation: Enhanced / Automatic IBRS + LFENCE\0".as_ptr() as *mut u8) as *const u8, (b"Mitigation: IBRS\0".as_ptr() as *mut u8) as *const u8]);
+static spectre_v2_strings: __SlateAlign16<[*const u8; 7]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        c"Mitigation: Retpolines".as_ptr() as *const u8,
+        c"Vulnerable: LFENCE".as_ptr() as *const u8,
+        c"Mitigation: Enhanced / Automatic IBRS".as_ptr() as *const u8,
+        c"Mitigation: Enhanced / Automatic IBRS + Retpolines".as_ptr() as *const u8,
+        c"Mitigation: Enhanced / Automatic IBRS + LFENCE".as_ptr() as *const u8,
+        c"Mitigation: IBRS".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".data..ro_after_init")]
 static mut nospectre_v2: bool = unsafe { core::mem::zeroed() };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn nospectre_v2_parse_cmdline(str: *mut u8) -> i32 {
-unsafe {
-nospectre_v2 = true;
-}
-unsafe {
-spectre_v2_cmd = 0;
-}
-0
+    unsafe {
+        nospectre_v2 = true;
+        spectre_v2_cmd = SPECTRE_V2_CMD_NONE;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_nospectre_v2_parse_cmdline: [u8; 13] = [110, 111, 115, 112, 101, 99, 116, 114, 101, 95, 118, 50, 0];
+static __setup_str_nospectre_v2_parse_cmdline: [u8; 13] = *b"nospectre_v2\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_nospectre_v2_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_nospectre_v2_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(nospectre_v2_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_nospectre_v2_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(nospectre_v2_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn spectre_v2_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if unsafe { nospectre_v2 } {
-return 0;
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_cmd = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_cmd = 2;
-}
-loop {
-if boot_cpu_has!(720i32) == 0 {
-let mut __v1: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("913: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 913b - ., 3; .popsection\n# {0}", const 913 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_parse_cmdline_2, sym __slate_asm_string_spectre_v2_parse_cmdline_3, const 1930 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("914: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 914b - ., 4; .popsection\n# {0}", const 914 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 720i32);
-set_bit(720i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(741i32) == 0 {
-let mut __v8: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("915: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 915b - ., 3; .popsection\n# {0}", const 915 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_parse_cmdline_9, sym __slate_asm_string_spectre_v2_parse_cmdline_10, const 1931 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("916: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 916b - ., 4; .popsection\n# {0}", const 916 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 741i32);
-set_bit(741i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"retpoline".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_cmd = 3;
-}
-} else {
-let __v14: bool = (unsafe { strcmp(str as *const u8, c"retpoline,amd".as_ptr() as *const u8) }) == 0 || (unsafe { strcmp(str as *const u8, c"retpoline,lfence".as_ptr() as *const u8) }) == 0;
-if __v14 {
-unsafe {
-spectre_v2_cmd = 5;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"retpoline,generic".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_cmd = 4;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"eibrs".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_cmd = 6;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"eibrs,lfence".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_cmd = 8;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"eibrs,retpoline".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_cmd = 7;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"auto".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_cmd = 1;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"ibrs".as_ptr() as *const u8) }) == 0 {
-unsafe {
-spectre_v2_cmd = 9;
-}
-} else {
-let mut __v15: i32;
-while false {
-}
-__v15 = unsafe { _printk(c"\x013Spectre V2 : Ignoring unknown spectre_v2 option (%s).".as_ptr() as *const u8, str) };
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if unsafe { nospectre_v2 } {
+        return 0;
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            spectre_v2_cmd = SPECTRE_V2_CMD_NONE;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                spectre_v2_cmd = SPECTRE_V2_CMD_FORCE;
+            }
+            if boot_cpu_has!(22i32.wrapping_mul(32i32).wrapping_add(16)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "913: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 913b - ., 3; .popsection\n# {0}",
+                            const 913i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v2_parse_cmdline_1,
+                            sym __slate_asm_string_spectre_v2_parse_cmdline_2,
+                            const 1930i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "914: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 914b - ., 4; .popsection\n# {0}",
+                            const 914i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                22i32.wrapping_mul(32i32).wrapping_add(16)
+            );
+            set_bit(
+                22i32.wrapping_mul(32i32).wrapping_add(16) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            if boot_cpu_has!(
+                22i32
+                    .wrapping_mul(32i32)
+                    .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(5))
+            ) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "915: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 915b - ., 3; .popsection\n# {0}",
+                            const 915i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v2_parse_cmdline_4,
+                            sym __slate_asm_string_spectre_v2_parse_cmdline_5,
+                            const 1931i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "916: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 916b - ., 4; .popsection\n# {0}",
+                            const 916i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                22i32
+                    .wrapping_mul(32i32)
+                    .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(5))
+            );
+            set_bit(
+                22i32
+                    .wrapping_mul(32i32)
+                    .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(5)) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"retpoline".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    spectre_v2_cmd = SPECTRE_V2_CMD_RETPOLINE;
+                }
+            } else {
+                if (unsafe {
+                    strcmp(str as *const u8, c"retpoline,amd".as_ptr() as *const u8)
+                }) == 0
+                    || (unsafe {
+                        strcmp(
+                            str as *const u8,
+                            c"retpoline,lfence".as_ptr() as *const u8,
+                        )
+                    }) == 0 {
+                    unsafe {
+                        spectre_v2_cmd = SPECTRE_V2_CMD_RETPOLINE_LFENCE;
+                    }
+                } else {
+                    if (unsafe {
+                        strcmp(
+                            str as *const u8,
+                            c"retpoline,generic".as_ptr() as *const u8,
+                        )
+                    }) == 0 {
+                        unsafe {
+                            spectre_v2_cmd = SPECTRE_V2_CMD_RETPOLINE_GENERIC;
+                        }
+                    } else {
+                        if (unsafe {
+                            strcmp(str as *const u8, c"eibrs".as_ptr() as *const u8)
+                        }) == 0 {
+                            unsafe {
+                                spectre_v2_cmd = SPECTRE_V2_CMD_EIBRS;
+                            }
+                        } else {
+                            if (unsafe {
+                                strcmp(
+                                    str as *const u8,
+                                    c"eibrs,lfence".as_ptr() as *const u8,
+                                )
+                            }) == 0 {
+                                unsafe {
+                                    spectre_v2_cmd = SPECTRE_V2_CMD_EIBRS_LFENCE;
+                                }
+                            } else {
+                                if (unsafe {
+                                    strcmp(
+                                        str as *const u8,
+                                        c"eibrs,retpoline".as_ptr() as *const u8,
+                                    )
+                                }) == 0 {
+                                    unsafe {
+                                        spectre_v2_cmd = SPECTRE_V2_CMD_EIBRS_RETPOLINE;
+                                    }
+                                } else {
+                                    if (unsafe {
+                                        strcmp(str as *const u8, c"auto".as_ptr() as *const u8)
+                                    }) == 0 {
+                                        unsafe {
+                                            spectre_v2_cmd = SPECTRE_V2_CMD_AUTO;
+                                        }
+                                    } else {
+                                        if (unsafe {
+                                            strcmp(str as *const u8, c"ibrs".as_ptr() as *const u8)
+                                        }) == 0 {
+                                            unsafe {
+                                                spectre_v2_cmd = SPECTRE_V2_CMD_IBRS;
+                                            }
+                                        } else {
+                                            printk__2!(
+                                                c"\x013Spectre V2 : Ignoring unknown spectre_v2 option (%s)."
+                                                    .as_ptr() as *mut u8,
+                                                str
+                                            );
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_spectre_v2_parse_cmdline: [u8; 11] = [115, 112, 101, 99, 116, 114, 101, 95, 118, 50, 0];
+static __setup_str_spectre_v2_parse_cmdline: [u8; 11] = *b"spectre_v2\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_spectre_v2_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_spectre_v2_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(spectre_v2_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_spectre_v2_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(spectre_v2_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn spectre_v2_select_retpoline() -> u32 {
-if IS_ENABLED__2!() == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Spectre V2 : Kernel not compiled with retpoline; no mitigation available!".as_ptr() as *const u8) };
-return 0;
-}
-1
+    if IS_ENABLED__2!() == 0 {
+        printk!(
+            c"\x013Spectre V2 : Kernel not compiled with retpoline; no mitigation available!"
+                .as_ptr() as *mut u8
+        );
+        return SPECTRE_V2_NONE;
+    }
+    SPECTRE_V2_RETPOLINE
 }
 
 #[unsafe(link_section = ".data..ro_after_init")]
@@ -24676,189 +25221,197 @@ static mut rrsba_disabled: bool = unsafe { core::mem::zeroed() };
 /// Disable in-kernel use of non-RSB RET predictors
 #[unsafe(link_section = ".init.text")]
 fn spec_ctrl_disable_kernel_rrsba() {
-if unsafe { rrsba_disabled } {
-return;
-}
-if (unsafe { x86_arch_cap_msr }) & BIT!(19i32) == 0 {
-unsafe {
-rrsba_disabled = true;
-}
-return;
-}
-if boot_cpu_has__2!(363i32) == 0 {
-return;
-}
-let __v0: u64 = unsafe { x86_spec_ctrl_base };
-unsafe {
-x86_spec_ctrl_base = __v0 | BIT!(6i32);
-}
-update_spec_ctrl(unsafe { x86_spec_ctrl_base });
-unsafe {
-rrsba_disabled = true;
-}
+    if unsafe { rrsba_disabled } {
+        return;
+    }
+    if (unsafe { x86_arch_cap_msr }) & ARCH_CAP_RRSBA!() == 0 {
+        unsafe {
+            rrsba_disabled = true;
+        }
+        return;
+    }
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        11i32.wrapping_mul(32i32).wrapping_add(11)
+    ) {
+        return;
+    }
+    unsafe {
+        x86_spec_ctrl_base |= SPEC_CTRL_RRSBA_DIS_S!();
+    }
+    update_spec_ctrl(unsafe { x86_spec_ctrl_base });
+    unsafe {
+        rrsba_disabled = true;
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn spectre_v2_select_rsb_mitigation(mode: u32) {
-// WARNING! There are many subtleties to consider when changing *any*
-// code related to RSB-related mitigations.  Before doing so, carefully
-// read the following document, and update if necessary:
-//
-//   Documentation/admin-guide/hw-vuln/rsb.rst
-//
-// In an overly simplified nutshell:
-//
-//   - User->user RSB attacks are conditionally mitigated during
-//     context switches by cond_mitigation -> write_ibpb().
-//
-//   - User->kernel and guest->host attacks are mitigated by eIBRS or
-//     RSB filling.
-//
-//     Though, depending on config, note that other alternative
-//     mitigations may end up getting used instead, e.g., IBPB on
-//     entry/vmexit, call depth tracking, or return thunks.
-match mode as u32 {
-0 => {
-}
-3..=5 => {
-if boot_cpu_has_bug!(732i32) != 0 {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016Spectre V2 : Spectre v2 / PBRSB-eIBRS: Retire a single CALL on VMEXIT\n".as_ptr() as *const u8) };
-loop {
-if boot_cpu_has!(369i32) == 0 {
-let mut __v5: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("917: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 917b - ., 3; .popsection\n# {0}", const 917 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_select_rsb_mitigation_6, sym __slate_asm_string_spectre_v2_select_rsb_mitigation_7, const 2019 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("918: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 918b - ., 4; .popsection\n# {0}", const 918 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 369i32);
-set_bit(369i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-}
-1 | 2 | 6 => {
-let mut __v11: i32;
-while false {
-}
-__v11 = unsafe { _printk(c"\x016Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT\n".as_ptr() as *const u8) };
-loop {
-if boot_cpu_has!(243i32) == 0 {
-let mut __v14: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("919: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 919b - ., 3; .popsection\n# {0}", const 919 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_select_rsb_mitigation_15, sym __slate_asm_string_spectre_v2_select_rsb_mitigation_16, const 2027 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("920: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 920b - ., 4; .popsection\n# {0}", const 920 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v14 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 243i32);
-set_bit(243i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has!(237i32) == 0 {
-let mut __v21: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("921: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 921b - ., 3; .popsection\n# {0}", const 921 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_select_rsb_mitigation_22, sym __slate_asm_string_spectre_v2_select_rsb_mitigation_23, const 2028 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("922: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 922b - ., 4; .popsection\n# {0}", const 922 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v21 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 237i32);
-set_bit(237i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-_ => {
-let mut __v27: i64;
-let __ret_do_once: bool = true;
-let mut __v28: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!unsafe { __already_done__2032 }) != 0 {
-unsafe {
-__already_done__2032 = true;
-}
-__ret_once = true;
-}
-__v28 = __ret_once as i64;
-if __v28 != 0 {
-let mut __v29: i32;
-while false {
-}
-__v29 = unsafe { _printk(c"\x014Spectre V2 : Unknown Spectre v2 mode, disabling RSB mitigation\n".as_ptr() as *const u8) };
-}
-__v27 = __ret_do_once as i64;
-unsafe { dump_stack() };
-}
-}
+    // WARNING! There are many subtleties to consider when changing *any*
+    // code related to RSB-related mitigations.  Before doing so, carefully
+    // read the following document, and update if necessary:
+    //
+    //   Documentation/admin-guide/hw-vuln/rsb.rst
+    //
+    // In an overly simplified nutshell:
+    //
+    //   - User->user RSB attacks are conditionally mitigated during
+    //     context switches by cond_mitigation -> write_ibpb().
+    //
+    //   - User->kernel and guest->host attacks are mitigated by eIBRS or
+    //     RSB filling.
+    //
+    //     Though, depending on config, note that other alternative
+    //     mitigations may end up getting used instead, e.g., IBPB on
+    //     entry/vmexit, call depth tracking, or return thunks.
+    match mode {
+        SPECTRE_V2_NONE => {}
+        SPECTRE_V2_EIBRS | SPECTRE_V2_EIBRS_LFENCE | SPECTRE_V2_EIBRS_RETPOLINE => {
+            if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(28)) != 0 {
+                printk!(
+                    c"\x016Spectre V2 : Spectre v2 / PBRSB-eIBRS: Retire a single CALL on VMEXIT\n"
+                        .as_ptr() as *mut u8
+                );
+                if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(17)) == 0 {
+                    let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "917: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 917b - ., 3; .popsection\n# {0}",
+                                const 917i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_spectre_v2_select_rsb_mitigation_4,
+                                sym __slate_asm_string_spectre_v2_select_rsb_mitigation_5,
+                                const 2019i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "918: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 918b - ., 4; .popsection\n# {0}",
+                                const 918i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                }
+                set_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    11i32.wrapping_mul(32i32).wrapping_add(17)
+                );
+                set_bit(
+                    11i32.wrapping_mul(32i32).wrapping_add(17) as i64,
+                    core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+                );
+            }
+        }
+        SPECTRE_V2_RETPOLINE | SPECTRE_V2_LFENCE | SPECTRE_V2_IBRS => {
+            printk!(
+                c"\x016Spectre V2 : Spectre v2 / SpectreRSB: Filling RSB on context switch and VMEXIT\n"
+                    .as_ptr() as *mut u8
+            );
+            if boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(19)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "919: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 919b - ., 3; .popsection\n# {0}",
+                            const 919i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v2_select_rsb_mitigation_8,
+                            sym __slate_asm_string_spectre_v2_select_rsb_mitigation_9,
+                            const 2027i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "920: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 920b - ., 4; .popsection\n# {0}",
+                            const 920i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(19)
+            );
+            set_bit(
+                7i32.wrapping_mul(32i32).wrapping_add(19) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            if boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(13)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "921: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 921b - ., 3; .popsection\n# {0}",
+                            const 921i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v2_select_rsb_mitigation_11,
+                            sym __slate_asm_string_spectre_v2_select_rsb_mitigation_12,
+                            const 2028i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "922: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 922b - ., 4; .popsection\n# {0}",
+                            const 922i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(13)
+            );
+            set_bit(
+                7i32.wrapping_mul(32i32).wrapping_add(13) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+        }
+        _ => {
+            let __ret_do_once: bool = true;
+            let mut __v13: i64;
+            let __ret_cond: bool = __ret_do_once;
+            let mut __ret_once: bool = false;
+            if unlikely__2!(__ret_cond) != 0
+                && unlikely__2!(!unsafe { __already_done__2032 }) != 0 {
+                unsafe {
+                    __already_done__2032 = true;
+                }
+                __ret_once = true;
+            }
+            __v13 = __ret_once as i64;
+            if __v13 != 0 {
+                printk_index_wrap__2!(
+                    c"\x014Spectre V2 : Unknown Spectre v2 mode, disabling RSB mitigation\n"
+                        .as_ptr() as *mut u8
+                );
+            }
+            __ret_do_once as i64;
+            unsafe { dump_stack() };
+        }
+    }
 }
 
 #[unsafe(link_section = ".data..once")]
@@ -24868,1224 +25421,1385 @@ static mut __already_done__2032: bool = unsafe { core::mem::zeroed() };
 /// branch history in userspace. Not needed if BHI_NO is set.
 #[unsafe(link_section = ".init.text")]
 fn spec_ctrl_bhi_dis() -> bool {
-if boot_cpu_has__2!(674i32) == 0 {
-return false;
-}
-let __v0: u64 = unsafe { x86_spec_ctrl_base };
-unsafe {
-x86_spec_ctrl_base = __v0 | BIT!(10i32);
-}
-update_spec_ctrl(unsafe { x86_spec_ctrl_base });
-loop {
-if boot_cpu_has__2!(675i32) == 0 {
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("923: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 923b - ., 3; .popsection\n# {0}", const 923 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spec_ctrl_bhi_dis_3, sym __slate_asm_string_spec_ctrl_bhi_dis_4, const 2049 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("924: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 924b - ., 4; .popsection\n# {0}", const 924 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 675i32);
-set_bit(675i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-true
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        21i32.wrapping_mul(32i32).wrapping_add(2)
+    ) {
+        return false;
+    }
+    unsafe {
+        x86_spec_ctrl_base |= SPEC_CTRL_BHI_DIS_S!();
+    }
+    update_spec_ctrl(unsafe { x86_spec_ctrl_base });
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        21i32.wrapping_mul(32i32).wrapping_add(3)
+    ) {
+        let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "923: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 923b - ., 3; .popsection\n# {0}",
+                    const 923i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_spec_ctrl_bhi_dis_0,
+                    sym __slate_asm_string_spec_ctrl_bhi_dis_1,
+                    const 2049i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "924: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 924b - ., 4; .popsection\n# {0}",
+                    const 924i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
+    set_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        21i32.wrapping_mul(32i32).wrapping_add(3)
+    );
+    set_bit(
+        21i32.wrapping_mul(32i32).wrapping_add(3) as i64,
+        core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+    );
+    true
 }
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut bhi_mitigation: u32 = 1;
+static mut bhi_mitigation: u32 = BHI_MITIGATION_AUTO;
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn spectre_bhi_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-bhi_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
-unsafe {
-bhi_mitigation = 2;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"vmexit".as_ptr() as *const u8) }) == 0 {
-unsafe {
-bhi_mitigation = 3;
-}
-} else {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Spectre V2 : Ignoring unknown spectre_bhi option (%s)".as_ptr() as *const u8, str) };
-}
-}
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            bhi_mitigation = BHI_MITIGATION_OFF;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                bhi_mitigation = BHI_MITIGATION_ON;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"vmexit".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    bhi_mitigation = BHI_MITIGATION_VMEXIT_ONLY;
+                }
+            } else {
+                printk__2!(
+                    c"\x013Spectre V2 : Ignoring unknown spectre_bhi option (%s)"
+                        .as_ptr() as *mut u8,
+                    str
+                );
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_spectre_bhi_parse_cmdline: [u8; 12] = [115, 112, 101, 99, 116, 114, 101, 95, 98, 104, 105, 0];
+static __setup_str_spectre_bhi_parse_cmdline: [u8; 12] = *b"spectre_bhi\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_spectre_bhi_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_spectre_bhi_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(spectre_bhi_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_spectre_bhi_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(spectre_bhi_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn bhi_select_mitigation() {
-if boot_cpu_has!(739i32) == 0 {
-unsafe {
-bhi_mitigation = 0;
-}
-}
-if ((unsafe { bhi_mitigation }) as u32) != 1 {
-return;
-}
-if unsafe { cpu_attack_vector_mitigated(2u32) } {
-if unsafe { cpu_attack_vector_mitigated(0u32) } {
-unsafe {
-bhi_mitigation = 2;
-}
-} else {
-unsafe {
-bhi_mitigation = 3;
-}
-}
-} else {
-unsafe {
-bhi_mitigation = 0;
-}
-}
+    if boot_cpu_has!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(3))
+    ) == 0 {
+        unsafe {
+            bhi_mitigation = BHI_MITIGATION_OFF;
+        }
+    }
+    if (unsafe { bhi_mitigation }) != BHI_MITIGATION_AUTO {
+        return;
+    }
+    if unsafe { cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_HOST) } {
+        if unsafe { cpu_attack_vector_mitigated(CPU_MITIGATE_USER_KERNEL) } {
+            unsafe {
+                bhi_mitigation = BHI_MITIGATION_ON;
+            }
+        } else {
+            unsafe {
+                bhi_mitigation = BHI_MITIGATION_VMEXIT_ONLY;
+            }
+        }
+    } else {
+        unsafe {
+            bhi_mitigation = BHI_MITIGATION_OFF;
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn bhi_update_mitigation() {
-if ((unsafe { spectre_v2_cmd }) as u32) == 0 {
-unsafe {
-bhi_mitigation = 0;
-}
-}
+    if (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_NONE {
+        unsafe {
+            bhi_mitigation = BHI_MITIGATION_OFF;
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn bhi_apply_mitigation() {
-if ((unsafe { bhi_mitigation }) as u32) == 0 {
-return;
-}
-// Retpoline mitigates against BHI unless the CPU has RRSBA behavior
-if retpoline_seq_enabled() {
-spec_ctrl_disable_kernel_rrsba();
-if unsafe { rrsba_disabled } {
-return;
-}
-}
-// Mitigate in hardware if supported
-if spec_ctrl_bhi_dis() {
-return;
-}
-if ((unsafe { bhi_mitigation }) as u32) == 3 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016Spectre V2 : Spectre BHI mitigation: SW BHB clearing on VM exit only\n".as_ptr() as *const u8) };
-loop {
-if boot_cpu_has__2!(676i32) == 0 {
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("925: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 925b - ., 3; .popsection\n# {0}", const 925 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_bhi_apply_mitigation_3, sym __slate_asm_string_bhi_apply_mitigation_4, const 2127 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("926: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 926b - ., 4; .popsection\n# {0}", const 926 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 676i32);
-set_bit(676i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-return;
-}
-let mut __v8: i32;
-while false {
-}
-__v8 = unsafe { _printk(c"\x016Spectre V2 : Spectre BHI mitigation: SW BHB clearing on syscall and VM exit\n".as_ptr() as *const u8) };
-loop {
-if boot_cpu_has__2!(673i32) == 0 {
-let mut __v10: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("927: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 927b - ., 3; .popsection\n# {0}", const 927 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_bhi_apply_mitigation_11, sym __slate_asm_string_bhi_apply_mitigation_12, const 2132 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("928: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 928b - ., 4; .popsection\n# {0}", const 928 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v10 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 673i32);
-set_bit(673i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has__2!(676i32) == 0 {
-let mut __v16: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("929: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 929b - ., 3; .popsection\n# {0}", const 929 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_bhi_apply_mitigation_17, sym __slate_asm_string_bhi_apply_mitigation_18, const 2133 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("930: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 930b - ., 4; .popsection\n# {0}", const 930 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v16 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 676i32);
-set_bit(676i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
+    if (unsafe { bhi_mitigation }) == BHI_MITIGATION_OFF {
+        return;
+    }
+    // Retpoline mitigates against BHI unless the CPU has RRSBA behavior
+    if retpoline_seq_enabled() {
+        spec_ctrl_disable_kernel_rrsba();
+        if unsafe { rrsba_disabled } {
+            return;
+        }
+    }
+    // Mitigate in hardware if supported
+    if spec_ctrl_bhi_dis() {
+        return;
+    }
+    if (unsafe { bhi_mitigation }) == BHI_MITIGATION_VMEXIT_ONLY {
+        printk!(
+            c"\x016Spectre V2 : Spectre BHI mitigation: SW BHB clearing on VM exit only\n"
+                .as_ptr() as *mut u8
+        );
+        if !test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            21i32.wrapping_mul(32i32).wrapping_add(4)
+        ) {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "925: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 925b - ., 3; .popsection\n# {0}",
+                        const 925i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_bhi_apply_mitigation_1,
+                        sym __slate_asm_string_bhi_apply_mitigation_2,
+                        const 2127i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "926: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 926b - ., 4; .popsection\n# {0}",
+                        const 926i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            21i32.wrapping_mul(32i32).wrapping_add(4)
+        );
+        set_bit(
+            21i32.wrapping_mul(32i32).wrapping_add(4) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+        return;
+    }
+    printk!(
+        c"\x016Spectre V2 : Spectre BHI mitigation: SW BHB clearing on syscall and VM exit\n"
+            .as_ptr() as *mut u8
+    );
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        21i32.wrapping_mul(32i32).wrapping_add(1)
+    ) {
+        let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "927: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 927b - ., 3; .popsection\n# {0}",
+                    const 927i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_bhi_apply_mitigation_4,
+                    sym __slate_asm_string_bhi_apply_mitigation_5,
+                    const 2132i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "928: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 928b - ., 4; .popsection\n# {0}",
+                    const 928i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
+    set_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        21i32.wrapping_mul(32i32).wrapping_add(1)
+    );
+    set_bit(
+        21i32.wrapping_mul(32i32).wrapping_add(1) as i64,
+        core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+    );
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        21i32.wrapping_mul(32i32).wrapping_add(4)
+    ) {
+        let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "929: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 929b - ., 3; .popsection\n# {0}",
+                    const 929i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_bhi_apply_mitigation_6,
+                    sym __slate_asm_string_bhi_apply_mitigation_7,
+                    const 2133i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "930: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 930b - ., 4; .popsection\n# {0}",
+                    const 930i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
+    set_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        21i32.wrapping_mul(32i32).wrapping_add(4)
+    );
+    set_bit(
+        21i32.wrapping_mul(32i32).wrapping_add(4) as i64,
+        core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn spectre_v2_select_mitigation() {
-if (((unsafe { spectre_v2_cmd }) as u32) == 3 || ((unsafe { spectre_v2_cmd }) as u32) == 5 || ((unsafe { spectre_v2_cmd }) as u32) == 4 || ((unsafe { spectre_v2_cmd }) as u32) == 8 || ((unsafe { spectre_v2_cmd }) as u32) == 7) && IS_ENABLED__2!() == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Spectre V2 : RETPOLINE selected but not compiled in. Switching to AUTO select\n".as_ptr() as *const u8) };
-unsafe {
-spectre_v2_cmd = 1;
-}
-}
-let __v2: bool = (((unsafe { spectre_v2_cmd }) as u32) == 6 || ((unsafe { spectre_v2_cmd }) as u32) == 8 || ((unsafe { spectre_v2_cmd }) as u32) == 7) && boot_cpu_has__2!(254i32) == 0;
-if __v2 {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x013Spectre V2 : EIBRS selected but CPU doesn't have Enhanced or Automatic IBRS. Switching to AUTO select\n".as_ptr() as *const u8) };
-unsafe {
-spectre_v2_cmd = 1;
-}
-}
-let __v5: bool = (((unsafe { spectre_v2_cmd }) as u32) == 5 || ((unsafe { spectre_v2_cmd }) as u32) == 8) && boot_cpu_has__2!(642i32) == 0;
-if __v5 {
-let mut __v6: i32;
-while false {
-}
-__v6 = unsafe { _printk(c"\x013Spectre V2 : LFENCE selected, but CPU doesn't have a serializing LFENCE. Switching to AUTO select\n".as_ptr() as *const u8) };
-unsafe {
-spectre_v2_cmd = 1;
-}
-}
-if ((unsafe { spectre_v2_cmd }) as u32) == 9 && IS_ENABLED__2!() == 0 {
-let mut __v8: i32;
-while false {
-}
-__v8 = unsafe { _printk(c"\x013Spectre V2 : IBRS selected but not compiled in. Switching to AUTO select\n".as_ptr() as *const u8) };
-unsafe {
-spectre_v2_cmd = 1;
-}
-}
-if ((unsafe { spectre_v2_cmd }) as u32) == 9 && ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) != 0 {
-let mut __v10: i32;
-while false {
-}
-__v10 = unsafe { _printk(c"\x013Spectre V2 : IBRS selected but not Intel CPU. Switching to AUTO select\n".as_ptr() as *const u8) };
-unsafe {
-spectre_v2_cmd = 1;
-}
-}
-let __v12: bool = ((unsafe { spectre_v2_cmd }) as u32) == 9 && boot_cpu_has__2!(249i32) == 0;
-if __v12 {
-let mut __v13: i32;
-while false {
-}
-__v13 = unsafe { _printk(c"\x013Spectre V2 : IBRS selected but CPU doesn't have IBRS. Switching to AUTO select\n".as_ptr() as *const u8) };
-unsafe {
-spectre_v2_cmd = 1;
-}
-}
-if ((unsafe { spectre_v2_cmd }) as u32) == 9 && cpu_feature_enabled__4!() != 0 {
-let mut __v15: i32;
-while false {
-}
-__v15 = unsafe { _printk(c"\x013Spectre V2 : IBRS selected but running as XenPV guest. Switching to AUTO select\n".as_ptr() as *const u8) };
-unsafe {
-spectre_v2_cmd = 1;
-}
-}
-if boot_cpu_has_bug__2!(720i32) == 0 {
-unsafe {
-spectre_v2_cmd = 0;
-}
-return;
-}
-match (unsafe { spectre_v2_cmd }) as u32 {
-0 => {
-return;
-}
-1 => {
-if should_mitigate_vuln(X86_BUG!(16i32) as u32) {
-if boot_cpu_has__2!(254i32) != 0 {
-unsafe {
-spectre_v2_enabled = 3;
-}
-} else {
-unsafe {
-spectre_v2_enabled = spectre_v2_select_retpoline();
-}
-}
-}
-}
-2 => {
-if boot_cpu_has__2!(254i32) != 0 {
-unsafe {
-spectre_v2_enabled = 3;
-}
-} else {
-unsafe {
-spectre_v2_enabled = spectre_v2_select_retpoline();
-}
-}
-}
-5 => {
-let mut __v18: i32;
-while false {
-}
-__v18 = unsafe { _printk(c"\x013Spectre V2 : WARNING: LFENCE mitigation is not recommended for this CPU, data leaks possible!\n".as_ptr() as *const u8) };
-unsafe {
-spectre_v2_enabled = 2;
-}
-}
-4 => {
-unsafe {
-spectre_v2_enabled = 1;
-}
-}
-3 => {
-unsafe {
-spectre_v2_enabled = spectre_v2_select_retpoline();
-}
-}
-9 => {
-unsafe {
-spectre_v2_enabled = 6;
-}
-}
-6 => {
-unsafe {
-spectre_v2_enabled = 3;
-}
-}
-8 => {
-unsafe {
-spectre_v2_enabled = 5;
-}
-}
-7 => {
-unsafe {
-spectre_v2_enabled = 4;
-}
-}
-_ => {
-}
-}
+    if ((unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_RETPOLINE
+        || (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_RETPOLINE_LFENCE
+        || (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_RETPOLINE_GENERIC
+        || (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_EIBRS_LFENCE
+        || (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_EIBRS_RETPOLINE)
+        && IS_ENABLED__2!() == 0 {
+        printk!(
+            c"\x013Spectre V2 : RETPOLINE selected but not compiled in. Switching to AUTO select\n"
+                .as_ptr() as *mut u8
+        );
+        unsafe {
+            spectre_v2_cmd = SPECTRE_V2_CMD_AUTO;
+        }
+    }
+    if ((unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_EIBRS
+        || (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_EIBRS_LFENCE
+        || (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_EIBRS_RETPOLINE)
+        && !test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            7i32.wrapping_mul(32i32).wrapping_add(30)
+        ) {
+        printk!(
+            c"\x013Spectre V2 : EIBRS selected but CPU doesn't have Enhanced or Automatic IBRS. Switching to AUTO select\n"
+                .as_ptr() as *mut u8
+        );
+        unsafe {
+            spectre_v2_cmd = SPECTRE_V2_CMD_AUTO;
+        }
+    }
+    if ((unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_RETPOLINE_LFENCE
+        || (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_EIBRS_LFENCE)
+        && !test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            20i32.wrapping_mul(32i32).wrapping_add(2)
+        ) {
+        printk!(
+            c"\x013Spectre V2 : LFENCE selected, but CPU doesn't have a serializing LFENCE. Switching to AUTO select\n"
+                .as_ptr() as *mut u8
+        );
+        unsafe {
+            spectre_v2_cmd = SPECTRE_V2_CMD_AUTO;
+        }
+    }
+    if (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_IBRS && IS_ENABLED__2!() == 0 {
+        printk!(
+            c"\x013Spectre V2 : IBRS selected but not compiled in. Switching to AUTO select\n"
+                .as_ptr() as *mut u8
+        );
+        unsafe {
+            spectre_v2_cmd = SPECTRE_V2_CMD_AUTO;
+        }
+    }
+    if (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_IBRS
+        && (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+            != X86_VENDOR_INTEL {
+        printk!(
+            c"\x013Spectre V2 : IBRS selected but not Intel CPU. Switching to AUTO select\n"
+                .as_ptr() as *mut u8
+        );
+        unsafe {
+            spectre_v2_cmd = SPECTRE_V2_CMD_AUTO;
+        }
+    }
+    if (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_IBRS
+        && !test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            7i32.wrapping_mul(32i32).wrapping_add(25)
+        ) {
+        printk!(
+            c"\x013Spectre V2 : IBRS selected but CPU doesn't have IBRS. Switching to AUTO select\n"
+                .as_ptr() as *mut u8
+        );
+        unsafe {
+            spectre_v2_cmd = SPECTRE_V2_CMD_AUTO;
+        }
+    }
+    if (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_IBRS && false {
+        printk!(
+            c"\x013Spectre V2 : IBRS selected but running as XenPV guest. Switching to AUTO select\n"
+                .as_ptr() as *mut u8
+        );
+        unsafe {
+            spectre_v2_cmd = SPECTRE_V2_CMD_AUTO;
+        }
+    }
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        22i32.wrapping_mul(32i32).wrapping_add(16)
+    ) {
+        unsafe {
+            spectre_v2_cmd = SPECTRE_V2_CMD_NONE;
+        }
+        return;
+    }
+    match unsafe { spectre_v2_cmd } {
+        SPECTRE_V2_CMD_NONE => {
+            return;
+        }
+        SPECTRE_V2_CMD_AUTO => {
+            if should_mitigate_vuln(X86_BUG_SPECTRE_V2!() as u32) {
+                if test_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    7i32.wrapping_mul(32i32).wrapping_add(30)
+                ) {
+                    unsafe {
+                        spectre_v2_enabled = SPECTRE_V2_EIBRS;
+                    }
+                } else {
+                    unsafe {
+                        spectre_v2_enabled = spectre_v2_select_retpoline();
+                    }
+                }
+            }
+        }
+        SPECTRE_V2_CMD_FORCE => {
+            if test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(30)
+            ) {
+                unsafe {
+                    spectre_v2_enabled = SPECTRE_V2_EIBRS;
+                }
+            } else {
+                unsafe {
+                    spectre_v2_enabled = spectre_v2_select_retpoline();
+                }
+            }
+        }
+        SPECTRE_V2_CMD_RETPOLINE_LFENCE => {
+            printk!(
+                c"\x013Spectre V2 : WARNING: LFENCE mitigation is not recommended for this CPU, data leaks possible!\n"
+                    .as_ptr() as *mut u8
+            );
+            unsafe {
+                spectre_v2_enabled = SPECTRE_V2_LFENCE;
+            }
+        }
+        SPECTRE_V2_CMD_RETPOLINE_GENERIC => {
+            unsafe {
+                spectre_v2_enabled = SPECTRE_V2_RETPOLINE;
+            }
+        }
+        SPECTRE_V2_CMD_RETPOLINE => {
+            unsafe {
+                spectre_v2_enabled = spectre_v2_select_retpoline();
+            }
+        }
+        SPECTRE_V2_CMD_IBRS => {
+            unsafe {
+                spectre_v2_enabled = SPECTRE_V2_IBRS;
+            }
+        }
+        SPECTRE_V2_CMD_EIBRS => {
+            unsafe {
+                spectre_v2_enabled = SPECTRE_V2_EIBRS;
+            }
+        }
+        SPECTRE_V2_CMD_EIBRS_LFENCE => {
+            unsafe {
+                spectre_v2_enabled = SPECTRE_V2_EIBRS_LFENCE;
+            }
+        }
+        SPECTRE_V2_CMD_EIBRS_RETPOLINE => {
+            unsafe {
+                spectre_v2_enabled = SPECTRE_V2_EIBRS_RETPOLINE;
+            }
+        }
+        _ => {}
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn spectre_v2_update_mitigation() {
-let __v0: bool = ((unsafe { spectre_v2_cmd }) as u32) == 1 && !spectre_v2_in_eibrs_mode(unsafe { spectre_v2_enabled });
-if __v0 {
-let __v1: bool = IS_ENABLED__2!() != 0 && boot_cpu_has_bug!(731i32) != 0;
-let __v3: bool = __v1 && ((unsafe { retbleed_mitigation }) as u32) != 0 && ((unsafe { retbleed_mitigation }) as u32) != 6 && boot_cpu_has!(249i32) != 0;
-if __v3 && ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) == 0 {
-unsafe {
-spectre_v2_enabled = 6;
-}
-}
-}
-if boot_cpu_has_bug!(720i32) != 0 {
-let mut __v6: i32;
-while false {
-}
-__v6 = unsafe { _printk(c"\x016Spectre V2 : %s\n".as_ptr() as *const u8, spectre_v2_strings.0[(spectre_v2_enabled as u32) as usize]) };
-}
+    if (unsafe { spectre_v2_cmd }) == SPECTRE_V2_CMD_AUTO
+        && !spectre_v2_in_eibrs_mode(unsafe { spectre_v2_enabled }) {
+        let __v0: bool = IS_ENABLED__2!() != 0
+            && boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(27)) != 0;
+        let __v2: bool = __v0
+            && (unsafe { retbleed_mitigation }) != RETBLEED_MITIGATION_NONE
+            && (unsafe { retbleed_mitigation }) != RETBLEED_MITIGATION_STUFF
+            && boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(25)) != 0;
+        if __v2
+            && (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+                == X86_VENDOR_INTEL {
+            unsafe {
+                spectre_v2_enabled = SPECTRE_V2_IBRS;
+            }
+        }
+    }
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(16)) != 0 {
+        printk__2!(
+            c"\x016Spectre V2 : %s\n".as_ptr() as *mut u8,
+            spectre_v2_strings.0[unsafe { spectre_v2_enabled as usize }]
+        );
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn spectre_v2_apply_mitigation() {
-let __v0: bool = ((unsafe { spectre_v2_enabled }) as u32) == 3 && unprivileged_ebpf_enabled();
-if __v0 {
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x013Spectre V2 : WARNING: Unprivileged eBPF is enabled with eIBRS on, data leaks possible via Spectre v2 BHB attacks!\n".as_ptr() as *const u8) };
-}
-if spectre_v2_in_ibrs_mode(unsafe { spectre_v2_enabled }) {
-if boot_cpu_has__2!(648i32) != 0 {
-unsafe { msr_set_bit(3221225600u32, 21u8) };
-} else {
-let __v3: u64 = unsafe { x86_spec_ctrl_base };
-unsafe {
-x86_spec_ctrl_base = __v3 | BIT!(0i32);
-}
-update_spec_ctrl(unsafe { x86_spec_ctrl_base });
-}
-}
-match (unsafe { spectre_v2_enabled }) as u32 {
-0 => {
-return;
-}
-3 => {
-}
-6 => {
-loop {
-if boot_cpu_has__2!(236i32) == 0 {
-let mut __v6: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("931: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 931b - ., 3; .popsection\n# {0}", const 931 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_apply_mitigation_7, sym __slate_asm_string_spectre_v2_apply_mitigation_8, const 2297 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("932: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 932b - ., 4; .popsection\n# {0}", const 932 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v6 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 236i32);
-set_bit(236i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-if boot_cpu_has__2!(254i32) != 0 {
-let mut __v12: i32;
-while false {
-}
-__v12 = unsafe { _printk(c"\x014Spectre V2 : WARNING: IBRS mitigation selected on Enhanced IBRS CPU, this may cause unnecessary performance loss\n".as_ptr() as *const u8) };
-}
-}
-2 | 5 => {
-loop {
-if boot_cpu_has__2!(365i32) == 0 {
-let mut __v14: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("933: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 933b - ., 3; .popsection\n# {0}", const 933 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_apply_mitigation_15, sym __slate_asm_string_spectre_v2_apply_mitigation_16, const 2304 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("934: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 934b - ., 4; .popsection\n# {0}", const 934 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v14 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 365i32);
-set_bit(365i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-loop {
-if boot_cpu_has__2!(364i32) == 0 {
-let mut _v43: i64;
-let mut __ret_warn_on_1: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on_1) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("935: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 935b - ., 3; .popsection\n# {0}", const 935 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_apply_mitigation_21, sym __slate_asm_string_spectre_v2_apply_mitigation_22, const 2309 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("936: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 936b - ., 4; .popsection\n# {0}", const 936 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-_v43 = (__ret_warn_on_1 != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 364i32);
-set_bit(364i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-1 | 4 => {
-loop {
-if boot_cpu_has__2!(364i32) == 0 {
-let mut __v20: i64;
-let __ret_warn_on_1: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on_1) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("935: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 935b - ., 3; .popsection\n# {0}", const 935 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_apply_mitigation_21, sym __slate_asm_string_spectre_v2_apply_mitigation_22, const 2309 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("936: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 936b - ., 4; .popsection\n# {0}", const 936 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v20 = (__ret_warn_on_1 != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 364i32);
-set_bit(364i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
-_ => {
-}
-}
-// Disable alternate RSB predictions in kernel when indirect CALLs and
-// JMPs gets protection against BHI and Intramode-BTI, but RET
-// prediction from a non-RSB predictor is still a risk.
-if ((unsafe { spectre_v2_enabled }) as u32) == 5 || ((unsafe { spectre_v2_enabled }) as u32) == 4 || ((unsafe { spectre_v2_enabled }) as u32) == 1 {
-spec_ctrl_disable_kernel_rrsba();
-}
-spectre_v2_select_rsb_mitigation(unsafe { spectre_v2_enabled });
-// Retpoline protects the kernel, but doesn't protect firmware.  IBRS
-// and Enhanced IBRS protect firmware too, so enable IBRS around
-// firmware calls only when IBRS / Enhanced / Automatic IBRS aren't
-// otherwise enabled.
-//
-// Use "spectre_v2_enabled" to check Enhanced IBRS instead of
-// boot_cpu_has(), because the user might select retpoline on the kernel
-// command line and if the CPU supports Enhanced IBRS, kernel might
-// un-intentionally not enable IBRS around firmware calls.
-let __v26: bool = boot_cpu_has_bug__2!(731i32) != 0 && boot_cpu_has__2!(250i32) != 0;
-if __v26 && (((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) == 2 || ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) == 9) {
-if ((unsafe { retbleed_mitigation }) as u32) != 3 {
-loop {
-if boot_cpu_has__2!(368i32) == 0 {
-let mut __v27: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("937: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 937b - ., 3; .popsection\n# {0}", const 937 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_apply_mitigation_28, sym __slate_asm_string_spectre_v2_apply_mitigation_29, const 2342 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("938: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 938b - ., 4; .popsection\n# {0}", const 938 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v27 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 368i32);
-set_bit(368i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-let mut __v33: i32;
-while false {
-}
-__v33 = unsafe { _printk(c"\x016Spectre V2 : Enabling Speculation Barrier for firmware calls\n".as_ptr() as *const u8) };
-}
-} else {
-let __v35: bool = boot_cpu_has__2!(249i32) != 0 && !spectre_v2_in_ibrs_mode(unsafe { spectre_v2_enabled });
-if __v35 {
-loop {
-if boot_cpu_has__2!(246i32) == 0 {
-let mut __v36: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("939: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 939b - ., 3; .popsection\n# {0}", const 939 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_spectre_v2_apply_mitigation_37, sym __slate_asm_string_spectre_v2_apply_mitigation_38, const 2348 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("940: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 940b - ., 4; .popsection\n# {0}", const 940 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v36 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 246i32);
-set_bit(246i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-let mut __v42: i32;
-while false {
-}
-__v42 = unsafe { _printk(c"\x016Spectre V2 : Enabling Restricted Speculation for firmware calls\n".as_ptr() as *const u8) };
-}
-}
+    if (unsafe { spectre_v2_enabled }) == SPECTRE_V2_EIBRS
+        && unprivileged_ebpf_enabled() {
+        printk!(
+            c"\x013Spectre V2 : WARNING: Unprivileged eBPF is enabled with eIBRS on, data leaks possible via Spectre v2 BHB attacks!\n"
+                .as_ptr() as *mut u8
+        );
+    }
+    if spectre_v2_in_ibrs_mode(unsafe { spectre_v2_enabled }) {
+        if test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            20i32.wrapping_mul(32i32).wrapping_add(8)
+        ) {
+            unsafe { msr_set_bit(MSR_EFER, _EFER_AUTOIBRS as u8) };
+        } else {
+            unsafe {
+                x86_spec_ctrl_base |= SPEC_CTRL_IBRS!();
+            }
+            update_spec_ctrl(unsafe { x86_spec_ctrl_base });
+        }
+    }
+    match unsafe { spectre_v2_enabled } {
+        SPECTRE_V2_NONE => {
+            return;
+        }
+        SPECTRE_V2_EIBRS => {}
+        SPECTRE_V2_IBRS => {
+            if !test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(12)
+            ) {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "931: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 931b - ., 3; .popsection\n# {0}",
+                            const 931i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_2,
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_3,
+                            const 2297i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "932: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 932b - ., 4; .popsection\n# {0}",
+                            const 932i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(12)
+            );
+            set_bit(
+                7i32.wrapping_mul(32i32).wrapping_add(12) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            if test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(30)
+            ) {
+                printk!(
+                    c"\x014Spectre V2 : WARNING: IBRS mitigation selected on Enhanced IBRS CPU, this may cause unnecessary performance loss\n"
+                        .as_ptr() as *mut u8
+                );
+            }
+        }
+        SPECTRE_V2_LFENCE | SPECTRE_V2_EIBRS_LFENCE => {
+            if !test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(13)
+            ) {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "933: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 933b - ., 3; .popsection\n# {0}",
+                            const 933i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_5,
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_6,
+                            const 2304i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "934: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 934b - ., 4; .popsection\n# {0}",
+                            const 934i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(13)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(13) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            if !test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(12)
+            ) {
+                let __ret_warn_on_1: i32 = ((unsafe { alternatives_patched }) != 0)
+                    as i32;
+                if unlikely!(__ret_warn_on_1) != 0 {
+                    let __flags_1: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "935: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 935b - ., 3; .popsection\n# {0}",
+                            const 935i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_7,
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_8,
+                            const 2309i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "936: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 936b - ., 4; .popsection\n# {0}",
+                            const 936i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on_1 != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(12)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(12) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+        }
+        SPECTRE_V2_RETPOLINE | SPECTRE_V2_EIBRS_RETPOLINE => {
+            if !test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(12)
+            ) {
+                let __ret_warn_on_1: i32 = ((unsafe { alternatives_patched }) != 0)
+                    as i32;
+                if unlikely!(__ret_warn_on_1) != 0 {
+                    let __flags_1: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "935: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 935b - ., 3; .popsection\n# {0}",
+                            const 935i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_7,
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_8,
+                            const 2309i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "936: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 936b - ., 4; .popsection\n# {0}",
+                            const 936i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on_1 != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(12)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(12) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+        }
+        _ => {}
+    }
+    // Disable alternate RSB predictions in kernel when indirect CALLs and
+    // JMPs gets protection against BHI and Intramode-BTI, but RET
+    // prediction from a non-RSB predictor is still a risk.
+    if (unsafe { spectre_v2_enabled }) == SPECTRE_V2_EIBRS_LFENCE
+        || (unsafe { spectre_v2_enabled }) == SPECTRE_V2_EIBRS_RETPOLINE
+        || (unsafe { spectre_v2_enabled }) == SPECTRE_V2_RETPOLINE {
+        spec_ctrl_disable_kernel_rrsba();
+    }
+    spectre_v2_select_rsb_mitigation(unsafe { spectre_v2_enabled });
+    // Retpoline protects the kernel, but doesn't protect firmware.  IBRS
+    // and Enhanced IBRS protect firmware too, so enable IBRS around
+    // firmware calls only when IBRS / Enhanced / Automatic IBRS aren't
+    // otherwise enabled.
+    //
+    // Use "spectre_v2_enabled" to check Enhanced IBRS instead of
+    // boot_cpu_has(), because the user might select retpoline on the kernel
+    // command line and if the CPU supports Enhanced IBRS, kernel might
+    // un-intentionally not enable IBRS around firmware calls.
+    let __v9: bool = if test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        22i32.wrapping_mul(32i32).wrapping_add(27)
+    ) {
+        test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            7i32.wrapping_mul(32i32).wrapping_add(26)
+        )
+    } else {
+        false
+    };
+    if __v9
+        && ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+            == X86_VENDOR_AMD
+            || (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+                == X86_VENDOR_HYGON) {
+        if (unsafe { retbleed_mitigation }) != RETBLEED_MITIGATION_IBPB {
+            if !test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(16)
+            ) {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "937: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 937b - ., 3; .popsection\n# {0}",
+                            const 937i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_10,
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_11,
+                            const 2342i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "938: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 938b - ., 4; .popsection\n# {0}",
+                            const 938i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(16)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(16) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            printk!(
+                c"\x016Spectre V2 : Enabling Speculation Barrier for firmware calls\n"
+                    .as_ptr() as *mut u8
+            );
+        }
+    } else {
+        if test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            7i32.wrapping_mul(32i32).wrapping_add(25)
+        ) && !spectre_v2_in_ibrs_mode(unsafe { spectre_v2_enabled }) {
+            if !test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(22)
+            ) {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "939: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 939b - ., 3; .popsection\n# {0}",
+                            const 939i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_13,
+                            sym __slate_asm_string_spectre_v2_apply_mitigation_14,
+                            const 2348i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "940: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 940b - ., 4; .popsection\n# {0}",
+                            const 940i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(22)
+            );
+            set_bit(
+                7i32.wrapping_mul(32i32).wrapping_add(22) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            printk!(
+                c"\x016Spectre V2 : Enabling Restricted Speculation for firmware calls\n"
+                    .as_ptr() as *mut u8
+            );
+        }
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.bugs.update_stibp_msr")]
 extern "C" fn update_stibp_msr(__unused: *mut ()) {
-let val: u64 = spec_ctrl_current() | (unsafe { x86_spec_ctrl_base }) & BIT!(1i32);
-update_spec_ctrl(val);
+    let val: u64 = spec_ctrl_current()
+        | (unsafe { x86_spec_ctrl_base }) & SPEC_CTRL_STIBP!();
+    update_spec_ctrl(val);
 }
 
 /// Update x86_spec_ctrl_base in case SMT state changed.
 fn update_stibp_strict() {
-let mut mask: u64 = (unsafe { x86_spec_ctrl_base }) & !BIT!(1i32);
-if sched_smt_active() {
-let __v0: u64 = mask;
-mask = __v0 | BIT!(1i32);
-}
-if mask == unsafe { x86_spec_ctrl_base } {
-return;
-}
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016Spectre V2 : Update user space SMT mitigation: STIBP %s\n".as_ptr() as *const u8, if mask & BIT!(1i32) != 0 { c"always-on".as_ptr() as *mut u8 } else { c"off".as_ptr() as *mut u8 }) };
-unsafe {
-x86_spec_ctrl_base = mask;
-}
-on_each_cpu(Some(update_stibp_msr), core::ptr::null_mut::<()>(), 1i32);
+    let mut mask: u64 = (unsafe { x86_spec_ctrl_base }) & !SPEC_CTRL_STIBP!();
+    if sched_smt_active() {
+        mask |= SPEC_CTRL_STIBP!();
+    }
+    if mask == unsafe { x86_spec_ctrl_base } {
+        return;
+    }
+    printk__2!(
+        c"\x016Spectre V2 : Update user space SMT mitigation: STIBP %s\n".as_ptr()
+            as *mut u8,
+        if mask & SPEC_CTRL_STIBP!() != 0 {
+            c"always-on".as_ptr() as *mut u8
+        } else {
+            c"off".as_ptr() as *mut u8
+        }
+    );
+    unsafe {
+        x86_spec_ctrl_base = mask;
+    }
+    on_each_cpu(Some(update_stibp_msr), core::ptr::null_mut::<()>(), 1i32);
 }
 
 /// Update the static key controlling the evaluation of TIF_SPEC_IB
 fn update_indir_branch_cond() {
-if sched_smt_active() {
-static_branch_enable!(unsafe { core::ptr::addr_of_mut!(switch_to_cond_stibp) });
-} else {
-static_branch_disable!(unsafe { core::ptr::addr_of_mut!(switch_to_cond_stibp) });
-}
+    if sched_smt_active() {
+        static_branch_enable!(core::ptr::addr_of_mut!(switch_to_cond_stibp));
+    } else {
+        static_branch_disable!(core::ptr::addr_of_mut!(switch_to_cond_stibp));
+    }
 }
 
 /// Update the static key controlling the MDS CPU buffer clear in idle
 fn update_mds_branch_idle() {
-// Enable the idle clearing if SMT is active on CPUs which are
-// affected only by MSBDS and not any other MDS variant.
-//
-// The other variants cannot be mitigated when SMT is enabled, so
-// clearing the buffers on idle just to prevent the Store Buffer
-// repartitioning leak would be a window dressing exercise.
-if boot_cpu_has_bug__2!(724i32) == 0 {
-return;
-}
-if sched_smt_active() {
-static_branch_enable!(unsafe { core::ptr::addr_of_mut!(cpu_buf_idle_clear) });
-} else {
-if ((unsafe { mmio_mitigation }) as u32) == 0 || (unsafe { x86_arch_cap_msr }) & BIT!(14i32) != 0 {
-static_branch_disable!(unsafe { core::ptr::addr_of_mut!(cpu_buf_idle_clear) });
-}
-}
+    // Enable the idle clearing if SMT is active on CPUs which are
+    // affected only by MSBDS and not any other MDS variant.
+    //
+    // The other variants cannot be mitigated when SMT is enabled, so
+    // clearing the buffers on idle just to prevent the Store Buffer
+    // repartitioning leak would be a window dressing exercise.
+    if !test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        22i32.wrapping_mul(32i32).wrapping_add(20)
+    ) {
+        return;
+    }
+    if sched_smt_active() {
+        static_branch_enable!(core::ptr::addr_of_mut!(cpu_buf_idle_clear));
+    } else {
+        if (unsafe { mmio_mitigation }) == MMIO_MITIGATION_OFF
+            || (unsafe { x86_arch_cap_msr }) & ARCH_CAP_FBSDP_NO!() != 0 {
+            static_branch_disable!(core::ptr::addr_of_mut!(cpu_buf_idle_clear));
+        }
+    }
 }
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut ssb_mode: u32 = 1;
+static mut ssb_mode: u32 = SPEC_STORE_BYPASS_AUTO;
 
-static ssb_strings: __SlateAlign16<[*const u8; 5]> = __SlateAlign16({
-let mut __t0: [*const u8; 5] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Mitigation: Speculative Store Bypass disabled\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Mitigation: Speculative Store Bypass disabled via prctl\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"Mitigation: Speculative Store Bypass disabled via prctl and seccomp\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static ssb_strings: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Mitigation: Speculative Store Bypass disabled".as_ptr() as *const u8,
+        c"Mitigation: Speculative Store Bypass disabled via prctl".as_ptr() as *const u8,
+        c"Mitigation: Speculative Store Bypass disabled via prctl and seccomp".as_ptr()
+            as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".data..ro_after_init")]
 static mut nossb: bool = unsafe { core::mem::zeroed() };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn nossb_parse_cmdline(str: *mut u8) -> i32 {
-unsafe {
-nossb = true;
-}
-unsafe {
-ssb_mode = 0;
-}
-0
+    unsafe {
+        nossb = true;
+        ssb_mode = SPEC_STORE_BYPASS_NONE;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_nossb_parse_cmdline: [u8; 28] = [110, 111, 115, 112, 101, 99, 95, 115, 116, 111, 114, 101, 95, 98, 121, 112, 97, 115, 115, 95, 100, 105, 115, 97, 98, 108, 101, 0];
+static __setup_str_nossb_parse_cmdline: [u8; 28] = *b"nospec_store_bypass_disable\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_nossb_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_nossb_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(nossb_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_nossb_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(nossb_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn ssb_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if unsafe { nossb } {
-return 0;
-}
-if (unsafe { strcmp(str as *const u8, c"auto".as_ptr() as *const u8) }) == 0 {
-unsafe {
-ssb_mode = 1;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
-unsafe {
-ssb_mode = 2;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-ssb_mode = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"prctl".as_ptr() as *const u8) }) == 0 {
-unsafe {
-ssb_mode = 3;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"seccomp".as_ptr() as *const u8) }) == 0 {
-unsafe {
-ssb_mode = (if IS_ENABLED__2!() != 0 { 4i32 } else { 3i32 }) as u32;
-}
-} else {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Speculative Store Bypass: Ignoring unknown spec_store_bypass_disable option (%s).\n".as_ptr() as *const u8, str) };
-}
-}
-}
-}
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if unsafe { nossb } {
+        return 0;
+    }
+    if (unsafe { strcmp(str as *const u8, c"auto".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            ssb_mode = SPEC_STORE_BYPASS_AUTO;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"on".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                ssb_mode = SPEC_STORE_BYPASS_DISABLE;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+                unsafe {
+                    ssb_mode = SPEC_STORE_BYPASS_NONE;
+                }
+            } else {
+                if (unsafe { strcmp(str as *const u8, c"prctl".as_ptr() as *const u8) })
+                    == 0 {
+                    unsafe {
+                        ssb_mode = SPEC_STORE_BYPASS_PRCTL;
+                    }
+                } else {
+                    if (unsafe {
+                        strcmp(str as *const u8, c"seccomp".as_ptr() as *const u8)
+                    }) == 0 {
+                        unsafe {
+                            ssb_mode = (if IS_ENABLED__2!() != 0 {
+                                SPEC_STORE_BYPASS_SECCOMP as i32
+                            } else {
+                                SPEC_STORE_BYPASS_PRCTL as i32
+                            }) as u32;
+                        }
+                    } else {
+                        printk__2!(
+                            c"\x013Speculative Store Bypass: Ignoring unknown spec_store_bypass_disable option (%s).\n"
+                                .as_ptr() as *mut u8,
+                            str
+                        );
+                    }
+                }
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_ssb_parse_cmdline: [u8; 26] = [115, 112, 101, 99, 95, 115, 116, 111, 114, 101, 95, 98, 121, 112, 97, 115, 115, 95, 100, 105, 115, 97, 98, 108, 101, 0];
+static __setup_str_ssb_parse_cmdline: [u8; 26] = *b"spec_store_bypass_disable\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_ssb_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_ssb_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(ssb_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_ssb_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(ssb_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn ssb_select_mitigation() {
-if boot_cpu_has_bug!(721i32) == 0 {
-unsafe {
-ssb_mode = 0;
-}
-return;
-}
-if ((unsafe { ssb_mode }) as u32) == 1 {
-if should_mitigate_vuln(X86_BUG!(17i32) as u32) {
-unsafe {
-ssb_mode = 3;
-}
-} else {
-unsafe {
-ssb_mode = 0;
-}
-}
-}
-if boot_cpu_has!(241i32) == 0 {
-unsafe {
-ssb_mode = 0;
-}
-}
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016Speculative Store Bypass: %s\n".as_ptr() as *const u8, ssb_strings.0[(ssb_mode as u32) as usize]) };
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(17)) == 0 {
+        unsafe {
+            ssb_mode = SPEC_STORE_BYPASS_NONE;
+        }
+        return;
+    }
+    if (unsafe { ssb_mode }) == SPEC_STORE_BYPASS_AUTO {
+        if should_mitigate_vuln(X86_BUG_SPEC_STORE_BYPASS!() as u32) {
+            unsafe {
+                ssb_mode = SPEC_STORE_BYPASS_PRCTL;
+            }
+        } else {
+            unsafe {
+                ssb_mode = SPEC_STORE_BYPASS_NONE;
+            }
+        }
+    }
+    if boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(17)) == 0 {
+        unsafe {
+            ssb_mode = SPEC_STORE_BYPASS_NONE;
+        }
+    }
+    printk__2!(
+        c"\x016Speculative Store Bypass: %s\n".as_ptr() as *mut u8,
+        ssb_strings.0[unsafe { ssb_mode as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn ssb_apply_mitigation() {
-// We have three CPU feature flags that are in play here:
-//  - X86_BUG_SPEC_STORE_BYPASS - CPU is susceptible.
-//  - X86_FEATURE_SSBD - CPU is able to turn off speculative store bypass
-//  - X86_FEATURE_SPEC_STORE_BYPASS_DISABLE - engage the mitigation
-if ((unsafe { ssb_mode }) as u32) == 2 {
-loop {
-if boot_cpu_has__2!(247i32) == 0 {
-let mut __v0: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("941: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 941b - ., 3; .popsection\n# {0}", const 941 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_ssb_apply_mitigation_1, sym __slate_asm_string_ssb_apply_mitigation_2, const 2497 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("942: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 942b - ., 4; .popsection\n# {0}", const 942 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 247i32);
-set_bit(247i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-// Intel uses the SPEC CTRL MSR Bit(2) for this, while AMD may
-// use a completely different MSR and bit dependent on family.
-let __v6: bool = cpu_feature_enabled__11!(607i32) == 0 && cpu_feature_enabled__6!(440i32) == 0;
-if __v6 {
-x86_amd_ssb_disable();
-} else {
-let __v7: u64 = unsafe { x86_spec_ctrl_base };
-unsafe {
-x86_spec_ctrl_base = __v7 | BIT!(2i32);
-}
-update_spec_ctrl(unsafe { x86_spec_ctrl_base });
-}
-}
+    // We have three CPU feature flags that are in play here:
+    //  - X86_BUG_SPEC_STORE_BYPASS - CPU is susceptible.
+    //  - X86_FEATURE_SSBD - CPU is able to turn off speculative store bypass
+    //  - X86_FEATURE_SPEC_STORE_BYPASS_DISABLE - engage the mitigation
+    if (unsafe { ssb_mode }) == SPEC_STORE_BYPASS_DISABLE {
+        if !test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            7i32.wrapping_mul(32i32).wrapping_add(23)
+        ) {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "941: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 941b - ., 3; .popsection\n# {0}",
+                        const 941i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_ssb_apply_mitigation_0,
+                        sym __slate_asm_string_ssb_apply_mitigation_1,
+                        const 2497i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "942: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 942b - ., 4; .popsection\n# {0}",
+                        const 942i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            7i32.wrapping_mul(32i32).wrapping_add(23)
+        );
+        set_bit(
+            7i32.wrapping_mul(32i32).wrapping_add(23) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+        // Intel uses the SPEC CTRL MSR Bit(2) for this, while AMD may
+        // use a completely different MSR and bit dependent on family.
+        if !__static_cpu_has__const9(18i32.wrapping_mul(32i32).wrapping_add(31) as u16)
+            && !__static_cpu_has__const10(
+                13i32.wrapping_mul(32i32).wrapping_add(24) as u16,
+            ) {
+            x86_amd_ssb_disable();
+        } else {
+            unsafe {
+                x86_spec_ctrl_base |= SPEC_CTRL_SSBD!();
+            }
+            update_spec_ctrl(unsafe { x86_spec_ctrl_base });
+        }
+    }
 }
 
 fn task_update_spec_tif(tsk: *mut task_struct) {
-// Force the update of the real TIF bits
-set_tsk_thread_flag(tsk, 23i32);
-// Immediately update the speculation control MSRs for the current
-// task, but for a non-current task delay setting the CPU
-// mitigation until it is scheduled next.
-//
-// This can only happen for SECCOMP mitigation. For PRCTL it's
-// always the current task.
-if tsk == get_current() {
-unsafe { speculation_ctrl_update_current() };
-}
+    // Force the update of the real TIF bits
+    set_tsk_thread_flag(tsk, TIF_SPEC_FORCE_UPDATE);
+    // Immediately update the speculation control MSRs for the current
+    // task, but for a non-current task delay setting the CPU
+    // mitigation until it is scheduled next.
+    //
+    // This can only happen for SECCOMP mitigation. For PRCTL it's
+    // always the current task.
+    if tsk == get_current() {
+        unsafe { speculation_ctrl_update_current() };
+    }
 }
 
 fn l1d_flush_prctl_set(task: *mut task_struct, ctrl: u64) -> i32 {
-if static_branch_unlikely__11!(unsafe { core::ptr::addr_of_mut!(switch_mm_cond_l1d_flush) }) == 0 {
-return 1i32.wrapping_neg();
-}
-match ctrl {
-2 => {
-set_ti_thread_flag(unsafe { core::ptr::addr_of_mut!((*task).thread_info) }, 18i32);
-return 0;
-}
-4 => {
-clear_ti_thread_flag(unsafe { core::ptr::addr_of_mut!((*task).thread_info) }, 18i32);
-return 0;
-}
-_ => {
-return 34i32.wrapping_neg();
-}
-}
-unsafe { core::mem::zeroed() }
+    if static_branch_unlikely__4!(core::ptr::addr_of_mut!(switch_mm_cond_l1d_flush))
+        == 0 {
+        return EPERM.wrapping_neg();
+    }
+    match ctrl {
+        2 => {
+            set_ti_thread_flag(
+                unsafe { core::ptr::addr_of_mut!((*task).thread_info) },
+                TIF_SPEC_L1D_FLUSH,
+            );
+            return 0;
+        }
+        4 => {
+            clear_ti_thread_flag(
+                unsafe { core::ptr::addr_of_mut!((*task).thread_info) },
+                TIF_SPEC_L1D_FLUSH,
+            );
+            return 0;
+        }
+        _ => {
+            return ERANGE.wrapping_neg();
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn ssb_prctl_set(task: *mut task_struct, ctrl: u64) -> i32 {
-if ((unsafe { ssb_mode }) as u32) != 3 && ((unsafe { ssb_mode }) as u32) != 4 {
-return 6i32.wrapping_neg();
-}
-match ctrl {
-2 => {
-if task_spec_ssb_force_disable(task) {
-return 1i32.wrapping_neg();
-}
-// If speculation is force disabled, enable is not allowed
-task_clear_spec_ssb_disable(task);
-task_clear_spec_ssb_noexec(task);
-task_update_spec_tif(task);
-}
-4 => {
-task_set_spec_ssb_disable(task);
-task_clear_spec_ssb_noexec(task);
-task_update_spec_tif(task);
-}
-8 => {
-task_set_spec_ssb_disable(task);
-task_set_spec_ssb_force_disable(task);
-task_clear_spec_ssb_noexec(task);
-task_update_spec_tif(task);
-}
-16 => {
-if task_spec_ssb_force_disable(task) {
-return 1i32.wrapping_neg();
-}
-task_set_spec_ssb_disable(task);
-task_set_spec_ssb_noexec(task);
-task_update_spec_tif(task);
-}
-_ => {
-return 34i32.wrapping_neg();
-}
-}
-0
+    if (unsafe { ssb_mode }) != SPEC_STORE_BYPASS_PRCTL
+        && (unsafe { ssb_mode }) != SPEC_STORE_BYPASS_SECCOMP {
+        return ENXIO.wrapping_neg();
+    }
+    match ctrl {
+        2 => {
+            if task_spec_ssb_force_disable(task) {
+                return EPERM.wrapping_neg();
+            } // If speculation is force disabled, enable is not allowed
+            task_clear_spec_ssb_disable(task);
+            task_clear_spec_ssb_noexec(task);
+            task_update_spec_tif(task);
+        }
+        4 => {
+            task_set_spec_ssb_disable(task);
+            task_clear_spec_ssb_noexec(task);
+            task_update_spec_tif(task);
+        }
+        8 => {
+            task_set_spec_ssb_disable(task);
+            task_set_spec_ssb_force_disable(task);
+            task_clear_spec_ssb_noexec(task);
+            task_update_spec_tif(task);
+        }
+        16 => {
+            if task_spec_ssb_force_disable(task) {
+                return EPERM.wrapping_neg();
+            }
+            task_set_spec_ssb_disable(task);
+            task_set_spec_ssb_noexec(task);
+            task_update_spec_tif(task);
+        }
+        _ => {
+            return ERANGE.wrapping_neg();
+        }
+    }
+    0
 }
 
 fn is_spec_ib_user_controlled() -> bool {
-((unsafe { spectre_v2_user_ibpb }) as u32) == 3 || ((unsafe { spectre_v2_user_ibpb }) as u32) == 4 || ((unsafe { spectre_v2_user_stibp }) as u32) == 3 || ((unsafe { spectre_v2_user_stibp }) as u32) == 4
+    (unsafe { spectre_v2_user_ibpb }) == SPECTRE_V2_USER_PRCTL
+        || (unsafe { spectre_v2_user_ibpb }) == SPECTRE_V2_USER_SECCOMP
+        || (unsafe { spectre_v2_user_stibp }) == SPECTRE_V2_USER_PRCTL
+        || (unsafe { spectre_v2_user_stibp }) == SPECTRE_V2_USER_SECCOMP
 }
 
 fn ib_prctl_set(task: *mut task_struct, ctrl: u64) -> i32 {
-match ctrl {
-2 => {
-if ((unsafe { spectre_v2_user_ibpb }) as u32) == 0 && ((unsafe { spectre_v2_user_stibp }) as u32) == 0 {
-return 0;
-}
-// With strict mode for both IBPB and STIBP, the instruction
-// code paths avoid checking this task flag and instead,
-// unconditionally run the instruction. However, STIBP and IBPB
-// are independent and either can be set to conditionally
-// enabled regardless of the mode of the other.
-//
-// If either is set to conditional, allow the task flag to be
-// updated, unless it was force-disabled by a previous prctl
-// call. Currently, this is possible on an AMD CPU which has the
-// feature X86_FEATURE_AMD_STIBP_ALWAYS_ON. In this case, if the
-// kernel is booted with 'spectre_v2_user=seccomp', then
-// spectre_v2_user_ibpb == SPECTRE_V2_USER_SECCOMP and
-// spectre_v2_user_stibp == SPECTRE_V2_USER_STRICT_PREFERRED.
-let __v0: bool = !is_spec_ib_user_controlled() || task_spec_ib_force_disable(task);
-if __v0 {
-return 1i32.wrapping_neg();
-}
-task_clear_spec_ib_disable(task);
-task_update_spec_tif(task);
-}
-4 | 8 => {
-if ((unsafe { spectre_v2_user_ibpb }) as u32) == 0 && ((unsafe { spectre_v2_user_stibp }) as u32) == 0 {
-return 1i32.wrapping_neg();
-}
-// Indirect branch speculation is always allowed when
-// mitigation is force disabled.
-if !is_spec_ib_user_controlled() {
-return 0;
-}
-task_set_spec_ib_disable(task);
-if ctrl == 8u64 {
-task_set_spec_ib_force_disable(task);
-}
-task_update_spec_tif(task);
-if task == get_current() {
-indirect_branch_prediction_barrier();
-}
-}
-_ => {
-return 34i32.wrapping_neg();
-}
-}
-0
+    match ctrl {
+        2 => {
+            if (unsafe { spectre_v2_user_ibpb }) == SPECTRE_V2_USER_NONE
+                && (unsafe { spectre_v2_user_stibp }) == SPECTRE_V2_USER_NONE {
+                return 0;
+            }
+            // With strict mode for both IBPB and STIBP, the instruction
+            // code paths avoid checking this task flag and instead,
+            // unconditionally run the instruction. However, STIBP and IBPB
+            // are independent and either can be set to conditionally
+            // enabled regardless of the mode of the other.
+            //
+            // If either is set to conditional, allow the task flag to be
+            // updated, unless it was force-disabled by a previous prctl
+            // call. Currently, this is possible on an AMD CPU which has the
+            // feature X86_FEATURE_AMD_STIBP_ALWAYS_ON. In this case, if the
+            // kernel is booted with 'spectre_v2_user=seccomp', then
+            // spectre_v2_user_ibpb == SPECTRE_V2_USER_SECCOMP and
+            // spectre_v2_user_stibp == SPECTRE_V2_USER_STRICT_PREFERRED.
+            if !is_spec_ib_user_controlled() || task_spec_ib_force_disable(task) {
+                return EPERM.wrapping_neg();
+            }
+            task_clear_spec_ib_disable(task);
+            task_update_spec_tif(task);
+        }
+        4 | 8 => {
+            if (unsafe { spectre_v2_user_ibpb }) == SPECTRE_V2_USER_NONE
+                && (unsafe { spectre_v2_user_stibp }) == SPECTRE_V2_USER_NONE {
+                return EPERM.wrapping_neg();
+            }
+            // Indirect branch speculation is always allowed when
+            // mitigation is force disabled.
+            if !is_spec_ib_user_controlled() {
+                return 0;
+            }
+            task_set_spec_ib_disable(task);
+            if ctrl == PR_SPEC_FORCE_DISABLE {
+                task_set_spec_ib_force_disable(task);
+            }
+            task_update_spec_tif(task);
+            if task == get_current() {
+                indirect_branch_prediction_barrier();
+            }
+        }
+        _ => {
+            return ERANGE.wrapping_neg();
+        }
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn arch_prctl_spec_ctrl_set(task: *mut task_struct, which: u64, ctrl: u64) -> i32 {
-match which {
-0 => {
-return ssb_prctl_set(task, ctrl);
-}
-1 => {
-return ib_prctl_set(task, ctrl);
-}
-2 => {
-return l1d_flush_prctl_set(task, ctrl);
-}
-_ => {
-return 19i32.wrapping_neg();
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn arch_prctl_spec_ctrl_set(
+    task: *mut task_struct,
+    which: u64,
+    ctrl: u64,
+) -> i32 {
+    match which {
+        0 => {
+            return ssb_prctl_set(task, ctrl);
+        }
+        1 => {
+            return ib_prctl_set(task, ctrl);
+        }
+        2 => {
+            return l1d_flush_prctl_set(task, ctrl);
+        }
+        _ => {
+            return ENODEV.wrapping_neg();
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn arch_seccomp_spec_mitigate(task: *mut task_struct) {
-if ((unsafe { ssb_mode }) as u32) == 4 {
-ssb_prctl_set(task, 8u64);
-}
-if ((unsafe { spectre_v2_user_ibpb }) as u32) == 4 || ((unsafe { spectre_v2_user_stibp }) as u32) == 4 {
-ib_prctl_set(task, 8u64);
-}
+    if (unsafe { ssb_mode }) == SPEC_STORE_BYPASS_SECCOMP {
+        ssb_prctl_set(task, PR_SPEC_FORCE_DISABLE);
+    }
+    if (unsafe { spectre_v2_user_ibpb }) == SPECTRE_V2_USER_SECCOMP
+        || (unsafe { spectre_v2_user_stibp }) == SPECTRE_V2_USER_SECCOMP {
+        ib_prctl_set(task, PR_SPEC_FORCE_DISABLE);
+    }
 }
 
 fn l1d_flush_prctl_get(task: *mut task_struct) -> i32 {
-if static_branch_unlikely__7!(unsafe { core::ptr::addr_of_mut!(switch_mm_cond_l1d_flush) }) == 0 {
-return 8i32;
-}
-if test_ti_thread_flag(unsafe { core::ptr::addr_of_mut!((*task).thread_info) }, 18i32) != 0 {
-return 3i32;
-} else {
-return 5i32;
-}
+    if static_branch_unlikely__4!(core::ptr::addr_of_mut!(switch_mm_cond_l1d_flush))
+        == 0 {
+        return PR_SPEC_FORCE_DISABLE as i32;
+    }
+    if test_ti_thread_flag(
+        unsafe { core::ptr::addr_of_mut!((*task).thread_info) },
+        TIF_SPEC_L1D_FLUSH,
+    ) != 0 {
+        return (PR_SPEC_PRCTL | PR_SPEC_ENABLE) as i32;
+    } else {
+        return (PR_SPEC_PRCTL | PR_SPEC_DISABLE) as i32;
+    }
 }
 
 fn ssb_prctl_get(task: *mut task_struct) -> i32 {
-match (unsafe { ssb_mode }) as u32 {
-0 => {
-if boot_cpu_has_bug!(721i32) != 0 {
-return 2i32;
-}
-return 0;
-}
-2 => {
-return 4i32;
-}
-1 | 3 | 4 => {
-if task_spec_ssb_force_disable(task) {
-return 9i32;
-}
-if task_spec_ssb_noexec(task) {
-return 17i32;
-}
-if task_spec_ssb_disable(task) {
-return 5i32;
-}
-return 3i32;
-}
-_ => {
-}
-}
-loop {
-unsafe {
-core::arch::asm!("943: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 943b - ., 3; .popsection\n# {0}", const 943 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_ssb_prctl_get_2, sym __slate_asm_string_ssb_prctl_get_3, const 2710 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-unsafe { core::mem::zeroed() }
+    match unsafe { ssb_mode } {
+        SPEC_STORE_BYPASS_NONE => {
+            if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(17)) != 0 {
+                return PR_SPEC_ENABLE as i32;
+            }
+            return PR_SPEC_NOT_AFFECTED;
+        }
+        SPEC_STORE_BYPASS_DISABLE => {
+            return PR_SPEC_DISABLE as i32;
+        }
+        SPEC_STORE_BYPASS_SECCOMP | SPEC_STORE_BYPASS_PRCTL | SPEC_STORE_BYPASS_AUTO => {
+            if task_spec_ssb_force_disable(task) {
+                return (PR_SPEC_PRCTL | PR_SPEC_FORCE_DISABLE) as i32;
+            }
+            if task_spec_ssb_noexec(task) {
+                return (PR_SPEC_PRCTL | PR_SPEC_DISABLE_NOEXEC) as i32;
+            }
+            if task_spec_ssb_disable(task) {
+                return (PR_SPEC_PRCTL | PR_SPEC_DISABLE) as i32;
+            }
+            return (PR_SPEC_PRCTL | PR_SPEC_ENABLE) as i32;
+        }
+        _ => {}
+    }
+    unsafe {
+        core::arch::asm!(
+            "943: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 943b - ., 3; .popsection\n# {0}",
+            const 943i32,
+            options(nostack, att_syntax),
+        );
+        core::arch::asm!(
+            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+            sym __slate_asm_string_ssb_prctl_get_2,
+            sym __slate_asm_string_ssb_prctl_get_3,
+            const 2710i32,
+            const 0i32,
+            const 16u64,
+            options(nostack, att_syntax),
+        );
+    }
+    unsafe { core::hint::unreachable_unchecked() };
+    unsafe { core::mem::zeroed() }
 }
 
 fn ib_prctl_get(task: *mut task_struct) -> i32 {
-if boot_cpu_has_bug!(720i32) == 0 {
-return 0;
-}
-if ((unsafe { spectre_v2_user_ibpb }) as u32) == 0 && ((unsafe { spectre_v2_user_stibp }) as u32) == 0 {
-return 2i32;
-} else {
-if is_spec_ib_user_controlled() {
-if task_spec_ib_force_disable(task) {
-return 9i32;
-}
-if task_spec_ib_disable(task) {
-return 5i32;
-}
-return 3i32;
-} else {
-if ((unsafe { spectre_v2_user_ibpb }) as u32) == 1 || ((unsafe { spectre_v2_user_stibp }) as u32) == 1 || ((unsafe { spectre_v2_user_stibp }) as u32) == 2 {
-return 4i32;
-} else {
-return 0;
-}
-}
-}
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(16)) == 0 {
+        return PR_SPEC_NOT_AFFECTED;
+    }
+    if (unsafe { spectre_v2_user_ibpb }) == SPECTRE_V2_USER_NONE
+        && (unsafe { spectre_v2_user_stibp }) == SPECTRE_V2_USER_NONE {
+        return PR_SPEC_ENABLE as i32;
+    } else {
+        if is_spec_ib_user_controlled() {
+            if task_spec_ib_force_disable(task) {
+                return (PR_SPEC_PRCTL | PR_SPEC_FORCE_DISABLE) as i32;
+            }
+            if task_spec_ib_disable(task) {
+                return (PR_SPEC_PRCTL | PR_SPEC_DISABLE) as i32;
+            }
+            return (PR_SPEC_PRCTL | PR_SPEC_ENABLE) as i32;
+        } else {
+            if (unsafe { spectre_v2_user_ibpb }) == SPECTRE_V2_USER_STRICT
+                || (unsafe { spectre_v2_user_stibp }) == SPECTRE_V2_USER_STRICT
+                || (unsafe { spectre_v2_user_stibp })
+                    == SPECTRE_V2_USER_STRICT_PREFERRED {
+                return PR_SPEC_DISABLE as i32;
+            } else {
+                return PR_SPEC_NOT_AFFECTED;
+            }
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn arch_prctl_spec_ctrl_get(task: *mut task_struct, which: u64) -> i32 {
-match which {
-0 => {
-return ssb_prctl_get(task);
-}
-1 => {
-return ib_prctl_get(task);
-}
-2 => {
-return l1d_flush_prctl_get(task);
-}
-_ => {
-return 19i32.wrapping_neg();
-}
-}
-unsafe { core::mem::zeroed() }
+    match which {
+        0 => {
+            return ssb_prctl_get(task);
+        }
+        1 => {
+            return ib_prctl_get(task);
+        }
+        2 => {
+            return l1d_flush_prctl_get(task);
+        }
+        _ => {
+            return ENODEV.wrapping_neg();
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn x86_spec_ctrl_setup_ap() {
-if boot_cpu_has__2!(240i32) != 0 {
-update_spec_ctrl(unsafe { x86_spec_ctrl_base });
-}
-if ((unsafe { ssb_mode }) as u32) == 2 {
-x86_amd_ssb_disable();
-}
+    if test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        7i32.wrapping_mul(32i32).wrapping_add(16)
+    ) {
+        update_spec_ctrl(unsafe { x86_spec_ctrl_base });
+    }
+    if (unsafe { ssb_mode }) == SPEC_STORE_BYPASS_DISABLE {
+        x86_amd_ssb_disable();
+    }
 }
 
 /// Default mitigation for L1TF-affected CPUs
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut l1tf_mitigation: u32 = 1;
+static mut l1tf_mitigation: u32 = L1TF_MITIGATION_AUTO;
 
 #[unsafe(no_mangle)]
-static mut l1tf_vmx_mitigation: u32 = 0;
+static mut l1tf_vmx_mitigation: u32 = VMENTER_L1D_FLUSH_AUTO;
 
 /// These CPUs all support 44bits physical address space internally in the
 /// cache but CPUID can report a smaller number of physical address bits.
@@ -26100,1009 +26814,1099 @@ static mut l1tf_vmx_mitigation: u32 = 0;
 /// instead of the reported physical bits and adjust them on the affected
 /// machines to 44bit if the reported bits are less than 44.
 fn override_cache_bits(c: *mut cpuinfo_x86) {
-if ((unsafe { (*c).__slate_anon_0.__slate_anon_0.x86 }) as i32) != 6 {
-return;
-}
-match unsafe { (*c).__slate_anon_0.x86_vfm } {
-1566 | 1573 | 1578 | 1594 | 1596 | 1597 | 1605..=1607 | 1614 | 1630 | 1678 | 1694 => {
-if ((unsafe { (*c).x86_cache_bits }) as i32) < 44 {
-unsafe {
-(*c).x86_cache_bits = 44;
-}
-}
-}
-_ => {
-}
-}
+    if (unsafe { (*c).__slate_anon_0.__slate_anon_0.x86 as i32 }) != 6 {
+        return;
+    }
+    match unsafe { (*c).__slate_anon_0.x86_vfm } {
+        1566 | 1573 | 1578 | 1594 | 1596 | 1597 | 1605..=1607 | 1614 | 1630 | 1678
+            | 1694 => {
+            if (unsafe { (*c).x86_cache_bits as i32 }) < 44 {
+                unsafe {
+                    (*c).x86_cache_bits = 44;
+                }
+            }
+        }
+        _ => {}
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn l1tf_select_mitigation() {
-if boot_cpu_has_bug!(722i32) == 0 {
-unsafe {
-l1tf_mitigation = 0;
-}
-return;
-}
-if ((unsafe { l1tf_mitigation }) as u32) != 1 {
-return;
-}
-if !should_mitigate_vuln(X86_BUG!(18i32) as u32) {
-unsafe {
-l1tf_mitigation = 0;
-}
-return;
-}
-if ((unsafe { smt_mitigations }) as u32) == 2 {
-unsafe {
-l1tf_mitigation = 4;
-}
-} else {
-unsafe {
-l1tf_mitigation = 3;
-}
-}
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(18)) == 0 {
+        unsafe {
+            l1tf_mitigation = L1TF_MITIGATION_OFF;
+        }
+        return;
+    }
+    if (unsafe { l1tf_mitigation }) != L1TF_MITIGATION_AUTO {
+        return;
+    }
+    if !should_mitigate_vuln(X86_BUG_L1TF!() as u32) {
+        unsafe {
+            l1tf_mitigation = L1TF_MITIGATION_OFF;
+        }
+        return;
+    }
+    if (unsafe { smt_mitigations }) == SMT_MITIGATIONS_ON {
+        unsafe {
+            l1tf_mitigation = L1TF_MITIGATION_FLUSH_NOSMT;
+        }
+    } else {
+        unsafe {
+            l1tf_mitigation = L1TF_MITIGATION_FLUSH;
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn l1tf_apply_mitigation() {
-let mut half_pa: u64 = 0;
-if boot_cpu_has_bug!(722i32) == 0 {
-return;
-}
-override_cache_bits(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) });
-match (unsafe { l1tf_mitigation }) as u32 {
-0..=3 => {
-}
-4 | 5 => {
-unsafe { cpu_smt_disable(false) };
-}
-6 => {
-unsafe { cpu_smt_disable(true) };
-}
-_ => {
-}
-}
-half_pa = l1tf_pfn_limit() << 12i32;
-let __v2: bool = ((unsafe { l1tf_mitigation }) as u32) != 0 && unsafe { e820__mapped_any(half_pa, 18446744073709551615u64.wrapping_sub(half_pa), 1u32) };
-if __v2 {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x014L1TF: System has more than MAX_PA/2 memory. L1TF mitigation not effective.\n".as_ptr() as *const u8) };
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x016L1TF: You may make it effective by booting the kernel with mem=%llu parameter.\n".as_ptr() as *const u8, half_pa) };
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x016L1TF: However, doing so will make a part of your RAM unusable.\n".as_ptr() as *const u8) };
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"\x016L1TF: Reading https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/l1tf.html might help you decide.\n".as_ptr() as *const u8) };
-return;
-}
-loop {
-if boot_cpu_has!(253i32) == 0 {
-let mut __v12: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("944: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 944b - ., 3; .popsection\n# {0}", const 944 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_l1tf_apply_mitigation_13, sym __slate_asm_string_l1tf_apply_mitigation_14, const 2871 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("945: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 945b - ., 4; .popsection\n# {0}", const 945 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v12 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 253i32);
-set_bit(253i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
+    let mut half_pa: u64 = 0;
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(18)) == 0 {
+        return;
+    }
+    override_cache_bits(core::ptr::addr_of_mut!(boot_cpu_data));
+    match unsafe { l1tf_mitigation } {
+        L1TF_MITIGATION_OFF | L1TF_MITIGATION_FLUSH_NOWARN | L1TF_MITIGATION_FLUSH
+            | L1TF_MITIGATION_AUTO => {}
+        L1TF_MITIGATION_FLUSH_NOSMT | L1TF_MITIGATION_FULL => {
+            unsafe { cpu_smt_disable(false) };
+        }
+        L1TF_MITIGATION_FULL_FORCE => {
+            unsafe { cpu_smt_disable(true) };
+        }
+        _ => {}
+    }
+    half_pa = (l1tf_pfn_limit() as u64) << PAGE_SHIFT;
+    if (unsafe { l1tf_mitigation }) != L1TF_MITIGATION_OFF
+        && unsafe {
+            e820__mapped_any(half_pa, ULLONG_MAX.wrapping_sub(half_pa), E820_TYPE_RAM)
+        } {
+        printk!(
+            c"\x014L1TF: System has more than MAX_PA/2 memory. L1TF mitigation not effective.\n"
+                .as_ptr() as *mut u8
+        );
+        printk__2!(
+            c"\x016L1TF: You may make it effective by booting the kernel with mem=%llu parameter.\n"
+                .as_ptr() as *mut u8,
+            half_pa
+        );
+        printk!(
+            c"\x016L1TF: However, doing so will make a part of your RAM unusable.\n"
+                .as_ptr() as *mut u8
+        );
+        printk!(
+            c"\x016L1TF: Reading https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/l1tf.html might help you decide.\n"
+                .as_ptr() as *mut u8
+        );
+        return;
+    }
+    if boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(29)) == 0 {
+        let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "944: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 944b - ., 3; .popsection\n# {0}",
+                    const 944i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_l1tf_apply_mitigation_7,
+                    sym __slate_asm_string_l1tf_apply_mitigation_8,
+                    const 2871i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "945: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 945b - ., 4; .popsection\n# {0}",
+                    const 945i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
+    set_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        7i32.wrapping_mul(32i32).wrapping_add(29)
+    );
+    set_bit(
+        7i32.wrapping_mul(32i32).wrapping_add(29) as i64,
+        core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn l1tf_cmdline(str: *mut u8) -> i32 {
-if boot_cpu_has_bug!(722i32) == 0 {
-return 0;
-}
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-l1tf_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"flush,nowarn".as_ptr() as *const u8) }) == 0 {
-unsafe {
-l1tf_mitigation = 2;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"flush".as_ptr() as *const u8) }) == 0 {
-unsafe {
-l1tf_mitigation = 3;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"flush,nosmt".as_ptr() as *const u8) }) == 0 {
-unsafe {
-l1tf_mitigation = 4;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"full".as_ptr() as *const u8) }) == 0 {
-unsafe {
-l1tf_mitigation = 5;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"full,force".as_ptr() as *const u8) }) == 0 {
-unsafe {
-l1tf_mitigation = 6;
-}
-}
-}
-}
-}
-}
-}
-0
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(18)) == 0 {
+        return 0;
+    }
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            l1tf_mitigation = L1TF_MITIGATION_OFF;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"flush,nowarn".as_ptr() as *const u8) })
+            == 0 {
+            unsafe {
+                l1tf_mitigation = L1TF_MITIGATION_FLUSH_NOWARN;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"flush".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    l1tf_mitigation = L1TF_MITIGATION_FLUSH;
+                }
+            } else {
+                if (unsafe {
+                    strcmp(str as *const u8, c"flush,nosmt".as_ptr() as *const u8)
+                }) == 0 {
+                    unsafe {
+                        l1tf_mitigation = L1TF_MITIGATION_FLUSH_NOSMT;
+                    }
+                } else {
+                    if (unsafe {
+                        strcmp(str as *const u8, c"full".as_ptr() as *const u8)
+                    }) == 0 {
+                        unsafe {
+                            l1tf_mitigation = L1TF_MITIGATION_FULL;
+                        }
+                    } else {
+                        if (unsafe {
+                            strcmp(str as *const u8, c"full,force".as_ptr() as *const u8)
+                        }) == 0 {
+                            unsafe {
+                                l1tf_mitigation = L1TF_MITIGATION_FULL_FORCE;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_l1tf_cmdline: [u8; 5] = [108, 49, 116, 102, 0];
+static __setup_str_l1tf_cmdline: [u8; 5] = *b"l1tf\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_l1tf_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_l1tf_cmdline) as *const u8 };
-__t0.setup_func = Some(l1tf_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_l1tf_cmdline) as *const u8;
+    __t0.setup_func = Some(l1tf_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
-static srso_strings: __SlateAlign16<[*const u8; 10]> = __SlateAlign16({
-let mut __t0: [*const u8; 10] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Vulnerable: No microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Vulnerable: Safe RET, no microcode\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"Vulnerable: Microcode, no safe RET\0".as_ptr() as *mut u8) as *const u8;
-__t0[5] = (b"Mitigation: SMT disabled\0".as_ptr() as *mut u8) as *const u8;
-__t0[6] = (b"Mitigation: Safe RET\0".as_ptr() as *mut u8) as *const u8;
-__t0[7] = (b"Mitigation: IBPB\0".as_ptr() as *mut u8) as *const u8;
-__t0[8] = (b"Mitigation: IBPB on VMEXIT only\0".as_ptr() as *mut u8) as *const u8;
-__t0[9] = (b"Mitigation: Reduced Speculation\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static srso_strings: __SlateAlign16<[*const u8; 10]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Vulnerable: No microcode".as_ptr() as *const u8,
+        c"Vulnerable: Safe RET, no microcode".as_ptr() as *const u8,
+        c"Vulnerable: Microcode, no safe RET".as_ptr() as *const u8,
+        c"Mitigation: SMT disabled".as_ptr() as *const u8,
+        c"Mitigation: Safe RET".as_ptr() as *const u8,
+        c"Mitigation: IBPB".as_ptr() as *const u8,
+        c"Mitigation: IBPB on VMEXIT only".as_ptr() as *const u8,
+        c"Mitigation: Reduced Speculation".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn srso_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-srso_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"microcode".as_ptr() as *const u8) }) == 0 {
-unsafe {
-srso_mitigation = 4;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"safe-ret".as_ptr() as *const u8) }) == 0 {
-unsafe {
-srso_mitigation = 6;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"ibpb".as_ptr() as *const u8) }) == 0 {
-unsafe {
-srso_mitigation = 7;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"ibpb-vmexit".as_ptr() as *const u8) }) == 0 {
-unsafe {
-srso_mitigation = 8;
-}
-} else {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Speculative Return Stack Overflow: Ignoring unknown SRSO option (%s).".as_ptr() as *const u8, str) };
-}
-}
-}
-}
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            srso_mitigation = SRSO_MITIGATION_NONE;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"microcode".as_ptr() as *const u8) })
+            == 0 {
+            unsafe {
+                srso_mitigation = SRSO_MITIGATION_MICROCODE;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"safe-ret".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    srso_mitigation = SRSO_MITIGATION_SAFE_RET;
+                }
+            } else {
+                if (unsafe { strcmp(str as *const u8, c"ibpb".as_ptr() as *const u8) })
+                    == 0 {
+                    unsafe {
+                        srso_mitigation = SRSO_MITIGATION_IBPB;
+                    }
+                } else {
+                    if (unsafe {
+                        strcmp(str as *const u8, c"ibpb-vmexit".as_ptr() as *const u8)
+                    }) == 0 {
+                        unsafe {
+                            srso_mitigation = SRSO_MITIGATION_IBPB_ON_VMEXIT;
+                        }
+                    } else {
+                        printk__2!(
+                            c"\x013Speculative Return Stack Overflow: Ignoring unknown SRSO option (%s)."
+                                .as_ptr() as *mut u8,
+                            str
+                        );
+                    }
+                }
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_srso_parse_cmdline: [u8; 21] = [115, 112, 101, 99, 95, 114, 115, 116, 97, 99, 107, 95, 111, 118, 101, 114, 102, 108, 111, 119, 0];
+static __setup_str_srso_parse_cmdline: [u8; 21] = *b"spec_rstack_overflow\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_srso_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_srso_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(srso_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_srso_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(srso_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn srso_select_mitigation() {
-// Zen1/2 with SMT off aren't vulnerable to SRSO.
-let mut __v5: bool = unsafe { core::mem::zeroed() };
-let mut __v6: bool = unsafe { core::mem::zeroed() };
-let mut __v7: bool = unsafe { core::mem::zeroed() };
-// Use safe-RET if user->kernel or guest->host protection is
-// required.  Otherwise the 'microcode' mitigation is sufficient
-// to protect the user->user and guest->guest vectors.
-let mut __v8: bool = unsafe { core::mem::zeroed() };
-unsafe {
-if boot_cpu_has_bug!(736i32) == 0 {
-srso_mitigation = 0;
-return;
-} else {
-if (srso_mitigation as u32) == 1 {
-if cpu_attack_vector_mitigated(2u32) {
-__v8 = true;
-} else {
-if cpu_attack_vector_mitigated(0u32) {
-__v7 = boot_cpu_has!(670i32) == 0;
-} else {
-__v7 = false;
-}
-__v8 = __v7;
-}
-if __v8 {
-srso_mitigation = 6;
-} else {
-if cpu_attack_vector_mitigated(1u32) {
-__v6 = true;
-} else {
-__v6 = cpu_attack_vector_mitigated(3u32);
-}
-if __v6 {
-srso_mitigation = 4;
-} else {
-srso_mitigation = 0;
-return;
-}
-}
-}
-if (boot_cpu_data.__slate_anon_0.__slate_anon_0.x86 as i32) < 25 {
-__v5 = !cpu_smt_possible();
-} else {
-__v5 = false;
-}
-if __v5 {
-srso_mitigation = 5;
-return;
-} else {
-if boot_cpu_has!(668i32) == 0 {
-while false {
-}
-_printk(c"\x014Speculative Return Stack Overflow: IBPB-extending microcode not applied!\n".as_ptr() as *const u8);
-while false {
-}
-_printk(c"\x014Speculative Return Stack Overflow: WARNING: See https://kernel.org/doc/html/latest/admin-guide/hw-vuln/srso.html for mitigation options.".as_ptr() as *const u8);
-// Safe-RET provides partial mitigation without microcode, but
-// other mitigations require microcode to provide any
-// mitigations.
-if (srso_mitigation as u32) == 6 {
-srso_mitigation = 3;
-} else {
-srso_mitigation = 2;
-}
-}
-'__join_0: {
-'__join_4: {
-let __t0: u32 = srso_mitigation as u32;
-if __t0 != 6 {
-if __t0 != 3 {
-if __t0 == 8 {
-break '__join_4;
-} else {
-if __t0 == 7 {
-break '__join_0;
-} else {
-break '__join_0;
-}
-}
-}
-}
-if boot_cpu_has!(670i32) != 0 {
-srso_mitigation = 8;
-} else {
-break '__join_0;
-}
-}
-if boot_cpu_has!(671i32) != 0 {
-while false {
-}
-_printk(c"\x015Speculative Return Stack Overflow: Reducing speculation to address VM/HV SRSO attack vector.\n".as_ptr() as *const u8);
-srso_mitigation = 9;
-}
-}
-}
-}
-}
+    if boot_cpu_has_bug!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(0))
+    ) == 0 {
+        unsafe {
+            srso_mitigation = SRSO_MITIGATION_NONE;
+        }
+        return;
+    }
+    if (unsafe { srso_mitigation }) == SRSO_MITIGATION_AUTO {
+        // Use safe-RET if user->kernel or guest->host protection is
+        // required.  Otherwise the 'microcode' mitigation is sufficient
+        // to protect the user->user and guest->guest vectors.
+        let __v1: bool = if unsafe {
+            cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_HOST)
+        } {
+            true
+        } else {
+            (unsafe { cpu_attack_vector_mitigated(CPU_MITIGATE_USER_KERNEL) })
+                && boot_cpu_has!(20i32.wrapping_mul(32i32).wrapping_add(30)) == 0
+        };
+        if __v1 {
+            unsafe {
+                srso_mitigation = SRSO_MITIGATION_SAFE_RET;
+            }
+        } else {
+            if unsafe {
+                cpu_attack_vector_mitigated(CPU_MITIGATE_USER_USER)
+                    || cpu_attack_vector_mitigated(CPU_MITIGATE_GUEST_GUEST)
+            } {
+                unsafe {
+                    srso_mitigation = SRSO_MITIGATION_MICROCODE;
+                }
+            } else {
+                unsafe {
+                    srso_mitigation = SRSO_MITIGATION_NONE;
+                }
+                return;
+            }
+        }
+    }
+    // Zen1/2 with SMT off aren't vulnerable to SRSO.
+    if (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86 as i32 }) < 0x19
+        && !unsafe { cpu_smt_possible() } {
+        unsafe {
+            srso_mitigation = SRSO_MITIGATION_NOSMT;
+        }
+        return;
+    }
+    if boot_cpu_has!(20i32.wrapping_mul(32i32).wrapping_add(28)) == 0 {
+        printk!(
+            c"\x014Speculative Return Stack Overflow: IBPB-extending microcode not applied!\n"
+                .as_ptr() as *mut u8
+        );
+        printk!(
+            c"\x014Speculative Return Stack Overflow: WARNING: See https://kernel.org/doc/html/latest/admin-guide/hw-vuln/srso.html for mitigation options."
+                .as_ptr() as *mut u8
+        );
+        // Safe-RET provides partial mitigation without microcode, but
+        // other mitigations require microcode to provide any
+        // mitigations.
+        if (unsafe { srso_mitigation }) == SRSO_MITIGATION_SAFE_RET {
+            unsafe {
+                srso_mitigation = SRSO_MITIGATION_SAFE_RET_UCODE_NEEDED;
+            }
+        } else {
+            unsafe {
+                srso_mitigation = SRSO_MITIGATION_UCODE_NEEDED;
+            }
+        }
+    }
+    '__join_0: {
+        '__join_3: {
+            let __t0: u32 = unsafe { srso_mitigation };
+            if __t0 != SRSO_MITIGATION_SAFE_RET {
+                if __t0 != SRSO_MITIGATION_SAFE_RET_UCODE_NEEDED {
+                    if __t0 == SRSO_MITIGATION_IBPB_ON_VMEXIT {
+                        break '__join_3;
+                    } else {
+                        if __t0 == SRSO_MITIGATION_IBPB {
+                            break '__join_0;
+                        } else {
+                            break '__join_0;
+                        }
+                    }
+                }
+            }
+            if boot_cpu_has!(20i32.wrapping_mul(32i32).wrapping_add(30)) != 0 {
+                unsafe {
+                    srso_mitigation = SRSO_MITIGATION_IBPB_ON_VMEXIT;
+                }
+            } else {
+                break '__join_0;
+            }
+        }
+        if boot_cpu_has!(20i32.wrapping_mul(32i32).wrapping_add(31)) != 0 {
+            printk!(
+                c"\x015Speculative Return Stack Overflow: Reducing speculation to address VM/HV SRSO attack vector.\n"
+                    .as_ptr() as *mut u8
+            );
+            unsafe {
+                srso_mitigation = SRSO_MITIGATION_BP_SPEC_REDUCE;
+            }
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn srso_update_mitigation() {
-if boot_cpu_has_bug!(736i32) == 0 {
-return;
-}
-// If retbleed is using IBPB, that works for SRSO as well
-let __v1: bool = ((unsafe { retbleed_mitigation }) as u32) == 3 && boot_cpu_has!(668i32) != 0;
-if __v1 {
-unsafe {
-srso_mitigation = 7;
-}
-}
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x016Speculative Return Stack Overflow: %s\n".as_ptr() as *const u8, srso_strings.0[(srso_mitigation as u32) as usize]) };
+    if boot_cpu_has_bug!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(0))
+    ) == 0 {
+        return;
+    }
+    // If retbleed is using IBPB, that works for SRSO as well
+    if (unsafe { retbleed_mitigation }) == RETBLEED_MITIGATION_IBPB
+        && boot_cpu_has!(20i32.wrapping_mul(32i32).wrapping_add(28)) != 0 {
+        unsafe {
+            srso_mitigation = SRSO_MITIGATION_IBPB;
+        }
+    }
+    printk__2!(
+        c"\x016Speculative Return Stack Overflow: %s\n".as_ptr() as *mut u8,
+        srso_strings.0[unsafe { srso_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn srso_apply_mitigation() {
-// Clear the feature flag if this mitigation is not selected as that
-// feature flag controls the BpSpecReduce MSR bit toggling in KVM.
-if ((unsafe { srso_mitigation }) as u32) != 9 {
-unsafe { setup_clear_cpu_cap(671u32) };
-}
-if ((unsafe { srso_mitigation }) as u32) == 0 {
-if boot_cpu_has!(667i32) != 0 {
-unsafe {
-x86_pred_cmd = BIT!(7i32);
-}
-}
-return;
-}
-// Enable the return thunk for generated code
-// like ftrace, static_call, etc.
-// IBPB on entry already obviates the need for
-// software-based untraining so clear those in case some
-// other mitigation like Retbleed has selected them.
-// There is no need for RSB filling: entry_ibpb() ensures
-// all predictions, including the RSB, are invalidated,
-// regardless of IBPB implementation.
-match (unsafe { srso_mitigation }) as u32 {
-3 | 6 => {
-loop {
-if boot_cpu_has!(366i32) == 0 {
-let mut __v3: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("946: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 946b - ., 3; .popsection\n# {0}", const 946 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_srso_apply_mitigation_4, sym __slate_asm_string_srso_apply_mitigation_5, const 3052 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("947: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 947b - ., 4; .popsection\n# {0}", const 947 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 366i32);
-set_bit(366i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-// Enable the return thunk for generated code
-// like ftrace, static_call, etc.
-loop {
-if boot_cpu_has!(367i32) == 0 {
-let mut __v10: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("948: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 948b - ., 3; .popsection\n# {0}", const 948 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_srso_apply_mitigation_11, sym __slate_asm_string_srso_apply_mitigation_12, const 3053 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("949: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 949b - ., 4; .popsection\n# {0}", const 949 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v10 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 367i32);
-set_bit(367i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-if ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86 }) as i32) == 25 {
-loop {
-if boot_cpu_has!(377i32) == 0 {
-let mut __v17: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("950: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 950b - ., 3; .popsection\n# {0}", const 950 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_srso_apply_mitigation_18, sym __slate_asm_string_srso_apply_mitigation_19, const 3056 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("951: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 951b - ., 4; .popsection\n# {0}", const 951 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v17 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 377i32);
-set_bit(377i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-set_return_thunk(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(srso_alias_return_thunk as *const ()) }) });
-} else {
-loop {
-if boot_cpu_has!(376i32) == 0 {
-let mut __v24: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("952: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 952b - ., 3; .popsection\n# {0}", const 952 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_srso_apply_mitigation_25, sym __slate_asm_string_srso_apply_mitigation_26, const 3059 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("953: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 953b - ., 4; .popsection\n# {0}", const 953 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v24 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 376i32);
-set_bit(376i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-set_return_thunk(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(srso_return_thunk as *const ()) }) });
-}
-}
-7 => {
-loop {
-if boot_cpu_has!(362i32) == 0 {
-let mut __v31: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("954: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 954b - ., 3; .popsection\n# {0}", const 954 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_srso_apply_mitigation_32, sym __slate_asm_string_srso_apply_mitigation_33, const 3064 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("955: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 955b - ., 4; .popsection\n# {0}", const 955 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v31 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 362i32);
-set_bit(362i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-// IBPB on entry already obviates the need for
-// software-based untraining so clear those in case some
-// other mitigation like Retbleed has selected them.
-unsafe { setup_clear_cpu_cap(367u32) };
-unsafe { setup_clear_cpu_cap(366u32) };
-loop {
-if boot_cpu_has!(378i32) == 0 {
-let mut _v39: i64;
-let mut __ret_warn_on_1: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on_1) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("956: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 956b - ., 3; .popsection\n# {0}", const 956 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_srso_apply_mitigation_39, sym __slate_asm_string_srso_apply_mitigation_40, const 3074 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("957: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 957b - ., 4; .popsection\n# {0}", const 957 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-_v39 = (__ret_warn_on_1 != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 378i32);
-set_bit(378i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-// There is no need for RSB filling: entry_ibpb() ensures
-// all predictions, including the RSB, are invalidated,
-// regardless of IBPB implementation.
-unsafe { setup_clear_cpu_cap(237u32) };
-}
-8 => {
-loop {
-if boot_cpu_has!(378i32) == 0 {
-let mut __v38: i64;
-let __ret_warn_on_1: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on_1) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("956: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 956b - ., 3; .popsection\n# {0}", const 956 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_srso_apply_mitigation_39, sym __slate_asm_string_srso_apply_mitigation_40, const 3074 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("957: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 957b - ., 4; .popsection\n# {0}", const 957 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v38 = (__ret_warn_on_1 != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 378i32);
-set_bit(378i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-// There is no need for RSB filling: entry_ibpb() ensures
-// all predictions, including the RSB, are invalidated,
-// regardless of IBPB implementation.
-unsafe { setup_clear_cpu_cap(237u32) };
-}
-_ => {
-}
-}
+    // Clear the feature flag if this mitigation is not selected as that
+    // feature flag controls the BpSpecReduce MSR bit toggling in KVM.
+    if (unsafe { srso_mitigation }) != SRSO_MITIGATION_BP_SPEC_REDUCE {
+        unsafe { setup_clear_cpu_cap(X86_FEATURE_SRSO_BP_SPEC_REDUCE!() as u32) };
+    }
+    if (unsafe { srso_mitigation }) == SRSO_MITIGATION_NONE {
+        if boot_cpu_has!(20i32.wrapping_mul(32i32).wrapping_add(27)) != 0 {
+            unsafe {
+                x86_pred_cmd = PRED_CMD_SBPB!();
+            }
+        }
+        return;
+    }
+    match unsafe { srso_mitigation } {
+        SRSO_MITIGATION_SAFE_RET | SRSO_MITIGATION_SAFE_RET_UCODE_NEEDED => {
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(14)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "946: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 946b - ., 3; .popsection\n# {0}",
+                            const 946i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_srso_apply_mitigation_2,
+                            sym __slate_asm_string_srso_apply_mitigation_3,
+                            const 3052i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "947: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 947b - ., 4; .popsection\n# {0}",
+                            const 947i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(14)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(14) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            // Enable the return thunk for generated code
+            // like ftrace, static_call, etc.
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(15)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "948: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 948b - ., 3; .popsection\n# {0}",
+                            const 948i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_srso_apply_mitigation_5,
+                            sym __slate_asm_string_srso_apply_mitigation_6,
+                            const 3053i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "949: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 949b - ., 4; .popsection\n# {0}",
+                            const 949i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(15)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(15) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            if (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86 as i32 })
+                == 0x19 {
+                if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(25)) == 0 {
+                    let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "950: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 950b - ., 3; .popsection\n# {0}",
+                                const 950i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_srso_apply_mitigation_8,
+                                sym __slate_asm_string_srso_apply_mitigation_9,
+                                const 3056i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "951: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 951b - ., 4; .popsection\n# {0}",
+                                const 951i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                }
+                set_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    11i32.wrapping_mul(32i32).wrapping_add(25)
+                );
+                set_bit(
+                    11i32.wrapping_mul(32i32).wrapping_add(25) as i64,
+                    core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+                );
+                set_return_thunk(
+                    unsafe {
+                        core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                                srso_alias_return_thunk as *const (),
+                            ),
+                        )
+                    },
+                );
+            } else {
+                if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(24)) == 0 {
+                    let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "952: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 952b - ., 3; .popsection\n# {0}",
+                                const 952i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_srso_apply_mitigation_11,
+                                sym __slate_asm_string_srso_apply_mitigation_12,
+                                const 3059i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "953: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 953b - ., 4; .popsection\n# {0}",
+                                const 953i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                }
+                set_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    11i32.wrapping_mul(32i32).wrapping_add(24)
+                );
+                set_bit(
+                    11i32.wrapping_mul(32i32).wrapping_add(24) as i64,
+                    core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+                );
+                set_return_thunk(
+                    unsafe {
+                        core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                                srso_return_thunk as *const (),
+                            ),
+                        )
+                    },
+                );
+            }
+        }
+        SRSO_MITIGATION_IBPB => {
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(10)) == 0 {
+                let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "954: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 954b - ., 3; .popsection\n# {0}",
+                            const 954i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_srso_apply_mitigation_15,
+                            sym __slate_asm_string_srso_apply_mitigation_16,
+                            const 3064i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "955: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 955b - ., 4; .popsection\n# {0}",
+                            const 955i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(10)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(10) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            // IBPB on entry already obviates the need for
+            // software-based untraining so clear those in case some
+            // other mitigation like Retbleed has selected them.
+            unsafe { setup_clear_cpu_cap(X86_FEATURE_UNRET!() as u32) };
+            unsafe { setup_clear_cpu_cap(X86_FEATURE_RETHUNK!() as u32) };
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(26)) == 0 {
+                let __ret_warn_on_1: i32 = ((unsafe { alternatives_patched }) != 0)
+                    as i32;
+                if unlikely!(__ret_warn_on_1) != 0 {
+                    let __flags_1: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "956: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 956b - ., 3; .popsection\n# {0}",
+                            const 956i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_srso_apply_mitigation_18,
+                            sym __slate_asm_string_srso_apply_mitigation_19,
+                            const 3074i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "957: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 957b - ., 4; .popsection\n# {0}",
+                            const 957i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on_1 != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(26)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(26) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            // There is no need for RSB filling: entry_ibpb() ensures
+            // all predictions, including the RSB, are invalidated,
+            // regardless of IBPB implementation.
+            unsafe { setup_clear_cpu_cap(X86_FEATURE_RSB_VMEXIT!() as u32) };
+        }
+        SRSO_MITIGATION_IBPB_ON_VMEXIT => {
+            if boot_cpu_has!(11i32.wrapping_mul(32i32).wrapping_add(26)) == 0 {
+                let __ret_warn_on_1: i32 = ((unsafe { alternatives_patched }) != 0)
+                    as i32;
+                if unlikely!(__ret_warn_on_1) != 0 {
+                    let __flags_1: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "956: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 956b - ., 3; .popsection\n# {0}",
+                            const 956i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_srso_apply_mitigation_18,
+                            sym __slate_asm_string_srso_apply_mitigation_19,
+                            const 3074i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "957: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 957b - ., 4; .popsection\n# {0}",
+                            const 957i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on_1 != 0) as i64;
+            }
+            set_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(26)
+            );
+            set_bit(
+                11i32.wrapping_mul(32i32).wrapping_add(26) as i64,
+                core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+            );
+            // There is no need for RSB filling: entry_ibpb() ensures
+            // all predictions, including the RSB, are invalidated,
+            // regardless of IBPB implementation.
+            unsafe { setup_clear_cpu_cap(X86_FEATURE_RSB_VMEXIT!() as u32) };
+        }
+        _ => {}
+    }
 }
 
 /// [VMSCAPE_MITIGATION_AUTO]
-static vmscape_strings: __SlateAlign16<[*const u8; 4]> = __SlateAlign16({
-let mut __t0: [*const u8; 4] = unsafe { core::mem::zeroed() };
-__t0[0] = (b"Vulnerable\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"Mitigation: IBPB before exit to userspace\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Mitigation: IBPB on VMEXIT\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static vmscape_strings: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"Vulnerable".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Mitigation: IBPB before exit to userspace".as_ptr() as *const u8,
+        c"Mitigation: IBPB on VMEXIT".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut vmscape_mitigation: u32 = 0;
+static mut vmscape_mitigation: u32 = VMSCAPE_MITIGATION_NONE;
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn vmscape_parse_cmdline(str: *mut u8) -> i32 {
-if str.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
-unsafe {
-vmscape_mitigation = 0;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"ibpb".as_ptr() as *const u8) }) == 0 {
-unsafe {
-vmscape_mitigation = 2;
-}
-} else {
-if (unsafe { strcmp(str as *const u8, c"force".as_ptr() as *const u8) }) == 0 {
-loop {
-if boot_cpu_has!(746i32) == 0 {
-let mut __v1: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("958: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 958b - ., 3; .popsection\n# {0}", const 958 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_vmscape_parse_cmdline_2, sym __slate_asm_string_vmscape_parse_cmdline_3, const 3117 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("959: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 959b - ., 4; .popsection\n# {0}", const 959 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 746i32);
-set_bit(746i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-unsafe {
-vmscape_mitigation = 1;
-}
-} else {
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x013VMSCAPE: Ignoring unknown vmscape=%s option.\n".as_ptr() as *const u8, str) };
-}
-}
-}
-0
+    if ::slate_support::opaque_is_null(str) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(str as *const u8, c"off".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            vmscape_mitigation = VMSCAPE_MITIGATION_NONE;
+        }
+    } else {
+        if (unsafe { strcmp(str as *const u8, c"ibpb".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                vmscape_mitigation = VMSCAPE_MITIGATION_IBPB_EXIT_TO_USER;
+            }
+        } else {
+            if (unsafe { strcmp(str as *const u8, c"force".as_ptr() as *const u8) })
+                == 0 {
+                if boot_cpu_has!(
+                    22i32
+                        .wrapping_mul(32i32)
+                        .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(10))
+                ) == 0 {
+                    let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "958: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 958b - ., 3; .popsection\n# {0}",
+                                const 958i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_vmscape_parse_cmdline_1,
+                                sym __slate_asm_string_vmscape_parse_cmdline_2,
+                                const 3117i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "959: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 959b - ., 4; .popsection\n# {0}",
+                                const 959i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                }
+                set_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    22i32
+                        .wrapping_mul(32i32)
+                        .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(10))
+                );
+                set_bit(
+                    22i32
+                        .wrapping_mul(32i32)
+                        .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(10)) as i64,
+                    core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+                );
+                unsafe {
+                    vmscape_mitigation = VMSCAPE_MITIGATION_AUTO;
+                }
+            } else {
+                printk__2!(
+                    c"\x013VMSCAPE: Ignoring unknown vmscape=%s option.\n".as_ptr()
+                        as *mut u8,
+                    str
+                );
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_vmscape_parse_cmdline: [u8; 8] = [118, 109, 115, 99, 97, 112, 101, 0];
+static __setup_str_vmscape_parse_cmdline: [u8; 8] = *b"vmscape\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_vmscape_parse_cmdline: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_vmscape_parse_cmdline) as *const u8 };
-__t0.setup_func = Some(vmscape_parse_cmdline);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_vmscape_parse_cmdline) as *const u8;
+    __t0.setup_func = Some(vmscape_parse_cmdline);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn vmscape_select_mitigation() {
-let __v0: bool = boot_cpu_has_bug!(746i32) == 0 || boot_cpu_has!(250i32) == 0;
-if __v0 {
-unsafe {
-vmscape_mitigation = 0;
-}
-return;
-}
-if ((unsafe { vmscape_mitigation }) as u32) == 1 {
-if should_mitigate_vuln(X86_BUG!(42i32) as u32) {
-unsafe {
-vmscape_mitigation = 2;
-}
-} else {
-unsafe {
-vmscape_mitigation = 0;
-}
-}
-}
+    let __v0: i32 = if true
+        && REQUIRED_MASK_BIT_SET!(
+            22i32
+                .wrapping_mul(32i32)
+                .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(10))
+        ) != 0 {
+        1
+    } else {
+        test_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            22i32
+                .wrapping_mul(32i32)
+                .wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(10))
+        ) as i32
+    };
+    if __v0 == 0 || boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(26)) == 0 {
+        unsafe {
+            vmscape_mitigation = VMSCAPE_MITIGATION_NONE;
+        }
+        return;
+    }
+    if (unsafe { vmscape_mitigation }) == VMSCAPE_MITIGATION_AUTO {
+        if should_mitigate_vuln(X86_BUG_VMSCAPE!() as u32) {
+            unsafe {
+                vmscape_mitigation = VMSCAPE_MITIGATION_IBPB_EXIT_TO_USER;
+            }
+        } else {
+            unsafe {
+                vmscape_mitigation = VMSCAPE_MITIGATION_NONE;
+            }
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn vmscape_update_mitigation() {
-if boot_cpu_has_bug!(746i32) == 0 {
-return;
-}
-if ((unsafe { retbleed_mitigation }) as u32) == 3 || ((unsafe { srso_mitigation }) as u32) == 8 {
-unsafe {
-vmscape_mitigation = 3;
-}
-}
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x016VMSCAPE: %s\n".as_ptr() as *const u8, vmscape_strings.0[(vmscape_mitigation as u32) as usize]) };
+    if boot_cpu_has_bug!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(10))
+    ) == 0 {
+        return;
+    }
+    if (unsafe { retbleed_mitigation }) == RETBLEED_MITIGATION_IBPB
+        || (unsafe { srso_mitigation }) == SRSO_MITIGATION_IBPB_ON_VMEXIT {
+        unsafe {
+            vmscape_mitigation = VMSCAPE_MITIGATION_IBPB_ON_VMEXIT;
+        }
+    }
+    printk__2!(
+        c"\x016VMSCAPE: %s\n".as_ptr() as *mut u8,
+        vmscape_strings.0[unsafe { vmscape_mitigation as usize }]
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn vmscape_apply_mitigation() {
-if ((unsafe { vmscape_mitigation }) as u32) == 2 {
-loop {
-if boot_cpu_has!(686i32) == 0 {
-let mut __v1: i64;
-let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("960: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 960b - ., 3; .popsection\n# {0}", const 960 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_vmscape_apply_mitigation_2, sym __slate_asm_string_vmscape_apply_mitigation_3, const 3158 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("961: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 961b - ., 4; .popsection\n# {0}", const 961 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-}
-set_cpu_cap!(unsafe { core::ptr::addr_of_mut!(boot_cpu_data) }, 686i32);
-set_bit(686i64, (unsafe { core::ptr::addr_of_mut!(cpu_caps_set) as *mut u32 }) as *mut u64);
-if true {
-break;
-}
-}
-}
+    if (unsafe { vmscape_mitigation }) == VMSCAPE_MITIGATION_IBPB_EXIT_TO_USER {
+        if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(14)) == 0 {
+            let __ret_warn_on: i32 = ((unsafe { alternatives_patched }) != 0) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "960: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 960b - ., 3; .popsection\n# {0}",
+                        const 960i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_vmscape_apply_mitigation_1,
+                        sym __slate_asm_string_vmscape_apply_mitigation_2,
+                        const 3158i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "961: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 961b - ., 4; .popsection\n# {0}",
+                        const 961i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        set_cpu_cap!(
+            core::ptr::addr_of_mut!(boot_cpu_data),
+            21i32.wrapping_mul(32i32).wrapping_add(14)
+        );
+        set_bit(
+            21i32.wrapping_mul(32i32).wrapping_add(14) as i64,
+            core::ptr::addr_of_mut!(cpu_caps_set) as *mut u64,
+        );
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn cpu_bugs_smt_update() {
-unsafe { mutex_lock(core::ptr::addr_of_mut!(spec_ctrl_mutex)) };
-let __v0: bool = sched_smt_active() && unprivileged_ebpf_enabled();
-if __v0 && ((unsafe { spectre_v2_enabled }) as u32) == 5 {
-let mut __v1: i64;
-let __ret_do_once: bool = true;
-let mut __v2: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!unsafe { __already_done__3175 }) != 0 {
-unsafe {
-__already_done__3175 = true;
-}
-__ret_once = true;
-}
-__v2 = __ret_once as i64;
-if __v2 != 0 {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x014WARNING: Unprivileged eBPF is enabled with eIBRS+LFENCE mitigation and SMT, data leaks possible via Spectre v2 BHB attacks!\n".as_ptr() as *const u8) };
-}
-__v1 = __ret_do_once as i64;
-}
-match (unsafe { spectre_v2_user_stibp }) as u32 {
-0 => {
-}
-1 | 2 => {
-update_stibp_strict();
-}
-3 | 4 => {
-update_indir_branch_cond();
-}
-_ => {
-}
-}
-match (unsafe { mds_mitigation }) as u32 {
-1..=3 => {
-let __v6: bool = sched_smt_active() && boot_cpu_has__2!(724i32) == 0;
-if __v6 {
-let mut __v7: i64;
-let __ret_do_once: bool = true;
-let mut __v8: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!unsafe { __already_done__3195 }) != 0 {
-unsafe {
-__already_done__3195 = true;
-}
-__ret_once = true;
-}
-__v8 = __ret_once as i64;
-if __v8 != 0 {
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"\x014MDS CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/mds.html for more details.\n".as_ptr() as *const u8) };
-}
-__v7 = __ret_do_once as i64;
-}
-update_mds_branch_idle();
-}
-0 => {
-}
-_ => {
-}
-}
-match (unsafe { taa_mitigation }) as u32 {
-1..=3 => {
-if sched_smt_active() {
-let mut __v12: i64;
-let __ret_do_once: bool = true;
-let mut __v13: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!unsafe { __already_done__3207 }) != 0 {
-unsafe {
-__already_done__3207 = true;
-}
-__ret_once = true;
-}
-__v13 = __ret_once as i64;
-if __v13 != 0 {
-let mut __v14: i32;
-while false {
-}
-__v14 = unsafe { _printk(c"\x014TAA CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/tsx_async_abort.html for more details.\n".as_ptr() as *const u8) };
-}
-__v12 = __ret_do_once as i64;
-}
-}
-0 | 4 => {
-}
-_ => {
-}
-}
-match (unsafe { mmio_mitigation }) as u32 {
-1..=3 => {
-if sched_smt_active() {
-let mut __v17: i64;
-let __ret_do_once: bool = true;
-let mut __v18: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!unsafe { __already_done__3219 }) != 0 {
-unsafe {
-__already_done__3219 = true;
-}
-__ret_once = true;
-}
-__v18 = __ret_once as i64;
-if __v18 != 0 {
-let mut __v19: i32;
-while false {
-}
-__v19 = unsafe { _printk(c"\x014MMIO Stale Data CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/processor_mmio_stale_data.html for more details.\n".as_ptr() as *const u8) };
-}
-__v17 = __ret_do_once as i64;
-}
-}
-0 => {
-}
-_ => {
-}
-}
-match (unsafe { tsa_mitigation }) as u32 {
-1 | 3..=5 => {
-if sched_smt_active() {
-static_branch_enable!(unsafe { core::ptr::addr_of_mut!(cpu_buf_idle_clear) });
-} else {
-static_branch_disable!(unsafe { core::ptr::addr_of_mut!(cpu_buf_idle_clear) });
-}
-// TSA-SQ can potentially lead to info leakage between
-// SMT threads.
-}
-0 | 2 => {
-}
-_ => {
-}
-}
-match (unsafe { vmscape_mitigation }) as u32 {
-0 | 1 => {
-}
-2 | 3 => {
-let __v24: bool = !sched_smt_active() || ((unsafe { spectre_v2_user_stibp }) as u32) == 1 || ((unsafe { spectre_v2_user_stibp }) as u32) == 2 || spectre_v2_in_eibrs_mode(unsafe { spectre_v2_enabled }) && boot_cpu_has__2!(648i32) == 0;
-if !__v24 {
-// Hypervisors can be attacked across-threads, warn for SMT when
-// STIBP is not already enabled system-wide.
-//
-// Intel eIBRS (!AUTOIBRS) implies STIBP on.
-let mut __v26: i64;
-let __ret_do_once: bool = true;
-let mut __v27: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!unsafe { __already_done__3262 }) != 0 {
-unsafe {
-__already_done__3262 = true;
-}
-__ret_once = true;
-}
-__v27 = __ret_once as i64;
-if __v27 != 0 {
-let mut __v28: i32;
-while false {
-}
-__v28 = unsafe { _printk(c"\x014VMSCAPE: SMT on, STIBP is required for full protection. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/vmscape.html for more details.\n".as_ptr() as *const u8) };
-}
-__v26 = __ret_do_once as i64;
-}
-}
-_ => {
-}
-}
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(spec_ctrl_mutex)) };
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(spec_ctrl_mutex)) };
+    let __v0: bool = sched_smt_active() && unprivileged_ebpf_enabled();
+    if __v0 && (unsafe { spectre_v2_enabled }) == SPECTRE_V2_EIBRS_LFENCE {
+        let __ret_do_once: bool = true;
+        let mut __v1: i64;
+        let __ret_cond: bool = __ret_do_once;
+        let mut __ret_once: bool = false;
+        if unlikely__2!(__ret_cond) != 0
+            && unlikely__2!(!unsafe { __already_done__3175 }) != 0 {
+            unsafe {
+                __already_done__3175 = true;
+            }
+            __ret_once = true;
+        }
+        __v1 = __ret_once as i64;
+        if __v1 != 0 {
+            printk_index_wrap__2!(
+                c"\x014WARNING: Unprivileged eBPF is enabled with eIBRS+LFENCE mitigation and SMT, data leaks possible via Spectre v2 BHB attacks!\n"
+                    .as_ptr() as *mut u8
+            );
+        }
+        __ret_do_once as i64;
+    }
+    match unsafe { spectre_v2_user_stibp } {
+        SPECTRE_V2_USER_NONE => {}
+        SPECTRE_V2_USER_STRICT | SPECTRE_V2_USER_STRICT_PREFERRED => {
+            update_stibp_strict();
+        }
+        SPECTRE_V2_USER_PRCTL | SPECTRE_V2_USER_SECCOMP => {
+            update_indir_branch_cond();
+        }
+        _ => {}
+    }
+    match unsafe { mds_mitigation } {
+        MDS_MITIGATION_FULL | MDS_MITIGATION_AUTO | MDS_MITIGATION_VMWERV => {
+            if sched_smt_active()
+                && !test_cpu_cap!(
+                    core::ptr::addr_of_mut!(boot_cpu_data),
+                    22i32.wrapping_mul(32i32).wrapping_add(20)
+                ) {
+                let __ret_do_once: bool = true;
+                let mut __v4: i64;
+                let __ret_cond: bool = __ret_do_once;
+                let mut __ret_once: bool = false;
+                if unlikely__2!(__ret_cond) != 0
+                    && unlikely__2!(!unsafe { __already_done__3195 }) != 0 {
+                    unsafe {
+                        __already_done__3195 = true;
+                    }
+                    __ret_once = true;
+                }
+                __v4 = __ret_once as i64;
+                if __v4 != 0 {
+                    printk_index_wrap__2!(
+                        c"\x014MDS CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/mds.html for more details.\n"
+                            .as_ptr() as *mut u8
+                    );
+                }
+                __ret_do_once as i64;
+            }
+            update_mds_branch_idle();
+        }
+        MDS_MITIGATION_OFF => {}
+        _ => {}
+    }
+    match unsafe { taa_mitigation } {
+        TAA_MITIGATION_VERW | TAA_MITIGATION_AUTO | TAA_MITIGATION_UCODE_NEEDED => {
+            if sched_smt_active() {
+                let __ret_do_once: bool = true;
+                let mut __v7: i64;
+                let __ret_cond: bool = __ret_do_once;
+                let mut __ret_once: bool = false;
+                if unlikely__2!(__ret_cond) != 0
+                    && unlikely__2!(!unsafe { __already_done__3207 }) != 0 {
+                    unsafe {
+                        __already_done__3207 = true;
+                    }
+                    __ret_once = true;
+                }
+                __v7 = __ret_once as i64;
+                if __v7 != 0 {
+                    printk_index_wrap__2!(
+                        c"\x014TAA CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/tsx_async_abort.html for more details.\n"
+                            .as_ptr() as *mut u8
+                    );
+                }
+                __ret_do_once as i64;
+            }
+        }
+        TAA_MITIGATION_TSX_DISABLED | TAA_MITIGATION_OFF => {}
+        _ => {}
+    }
+    match unsafe { mmio_mitigation } {
+        MMIO_MITIGATION_VERW | MMIO_MITIGATION_AUTO | MMIO_MITIGATION_UCODE_NEEDED => {
+            if sched_smt_active() {
+                let __ret_do_once: bool = true;
+                let mut __v10: i64;
+                let __ret_cond: bool = __ret_do_once;
+                let mut __ret_once: bool = false;
+                if unlikely__2!(__ret_cond) != 0
+                    && unlikely__2!(!unsafe { __already_done__3219 }) != 0 {
+                    unsafe {
+                        __already_done__3219 = true;
+                    }
+                    __ret_once = true;
+                }
+                __v10 = __ret_once as i64;
+                if __v10 != 0 {
+                    printk_index_wrap__2!(
+                        c"\x014MMIO Stale Data CPU bug present and SMT on, data leak possible. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/processor_mmio_stale_data.html for more details.\n"
+                            .as_ptr() as *mut u8
+                    );
+                }
+                __ret_do_once as i64;
+            }
+        }
+        MMIO_MITIGATION_OFF => {}
+        _ => {}
+    }
+    match unsafe { tsa_mitigation } {
+        TSA_MITIGATION_USER_KERNEL | TSA_MITIGATION_VM | TSA_MITIGATION_AUTO
+            | TSA_MITIGATION_FULL => {
+            if sched_smt_active() {
+                static_branch_enable!(core::ptr::addr_of_mut!(cpu_buf_idle_clear));
+            } else {
+                static_branch_disable!(core::ptr::addr_of_mut!(cpu_buf_idle_clear));
+            }
+            // TSA-SQ can potentially lead to info leakage between
+            // SMT threads.
+        }
+        TSA_MITIGATION_NONE | TSA_MITIGATION_UCODE_NEEDED => {}
+        _ => {}
+    }
+    match unsafe { vmscape_mitigation } {
+        VMSCAPE_MITIGATION_NONE | VMSCAPE_MITIGATION_AUTO => {}
+        VMSCAPE_MITIGATION_IBPB_ON_VMEXIT | VMSCAPE_MITIGATION_IBPB_EXIT_TO_USER => {
+            let __v15: bool = if !sched_smt_active()
+                || (unsafe { spectre_v2_user_stibp }) == SPECTRE_V2_USER_STRICT
+                || (unsafe { spectre_v2_user_stibp })
+                    == SPECTRE_V2_USER_STRICT_PREFERRED {
+                true
+            } else {
+                spectre_v2_in_eibrs_mode(unsafe { spectre_v2_enabled })
+                    && !test_cpu_cap!(
+                        core::ptr::addr_of_mut!(boot_cpu_data),
+                        20i32.wrapping_mul(32i32).wrapping_add(8)
+                    )
+            };
+            if !__v15 {
+                // Hypervisors can be attacked across-threads, warn for SMT when
+                // STIBP is not already enabled system-wide.
+                //
+                // Intel eIBRS (!AUTOIBRS) implies STIBP on.
+                let __ret_do_once: bool = true;
+                let mut __v16: i64;
+                let __ret_cond: bool = __ret_do_once;
+                let mut __ret_once: bool = false;
+                if unlikely__2!(__ret_cond) != 0
+                    && unlikely__2!(!unsafe { __already_done__3262 }) != 0 {
+                    unsafe {
+                        __already_done__3262 = true;
+                    }
+                    __ret_once = true;
+                }
+                __v16 = __ret_once as i64;
+                if __v16 != 0 {
+                    printk_index_wrap__2!(
+                        c"\x014VMSCAPE: SMT on, STIBP is required for full protection. See https://www.kernel.org/doc/html/latest/admin-guide/hw-vuln/vmscape.html for more details.\n"
+                            .as_ptr() as *mut u8
+                    );
+                }
+                __ret_do_once as i64;
+            }
+        }
+        _ => {}
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(spec_ctrl_mutex)) };
 }
 
 #[unsafe(link_section = ".data..once")]
@@ -27123,453 +27927,783 @@ static mut __already_done__3262: bool = unsafe { core::mem::zeroed() };
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn cpu_select_mitigations() {
-// Read the SPEC_CTRL MSR to account for reserved bits which may
-// have unknown values. AMD64_LS_CFG MSR is cached in the early AMD
-// init code as it is not enumerated and depends on the family.
-if cpu_feature_enabled__15!(240i32) != 0 {
-rdmsrq__3!(72i32, x86_spec_ctrl_base);
-// Previously running kernel (kexec), may have some controls
-// turned ON. Clear them and let the mitigations setup below
-// rediscover them based on configuration.
-let __v0: u64 = unsafe { x86_spec_ctrl_base };
-unsafe {
-x86_spec_ctrl_base = __v0 & !(BIT!(0i32) | BIT!(1i32) | BIT!(2i32) | BIT!(6i32) | BIT!(10i32));
-}
-}
-unsafe {
-x86_arch_cap_msr = x86_read_arch_cap_msr();
-}
-cpu_print_attack_vectors();
-// Select the proper CPU mitigations before patching alternatives:
-spectre_v1_select_mitigation();
-spectre_v2_select_mitigation();
-retbleed_select_mitigation();
-spectre_v2_user_select_mitigation();
-ssb_select_mitigation();
-l1tf_select_mitigation();
-mds_select_mitigation();
-taa_select_mitigation();
-mmio_select_mitigation();
-rfds_select_mitigation();
-srbds_select_mitigation();
-l1d_flush_select_mitigation();
-srso_select_mitigation();
-gds_select_mitigation();
-its_select_mitigation();
-bhi_select_mitigation();
-tsa_select_mitigation();
-vmscape_select_mitigation();
-// After mitigations are selected, some may need to update their
-// choices.
-spectre_v2_update_mitigation();
-// retbleed_update_mitigation() relies on the state set by
-// spectre_v2_update_mitigation(); specifically it wants to know about
-// spectre_v2=ibrs.
-retbleed_update_mitigation();
-// its_update_mitigation() depends on spectre_v2_update_mitigation()
-// and retbleed_update_mitigation().
-its_update_mitigation();
-// spectre_v2_user_update_mitigation() depends on
-// retbleed_update_mitigation(), specifically the STIBP
-// selection is forced for UNRET or IBPB.
-spectre_v2_user_update_mitigation();
-mds_update_mitigation();
-taa_update_mitigation();
-mmio_update_mitigation();
-rfds_update_mitigation();
-bhi_update_mitigation();
-// srso_update_mitigation() depends on retbleed_update_mitigation().
-srso_update_mitigation();
-vmscape_update_mitigation();
-spectre_v1_apply_mitigation();
-spectre_v2_apply_mitigation();
-retbleed_apply_mitigation();
-spectre_v2_user_apply_mitigation();
-ssb_apply_mitigation();
-l1tf_apply_mitigation();
-mds_apply_mitigation();
-taa_apply_mitigation();
-mmio_apply_mitigation();
-rfds_apply_mitigation();
-srbds_apply_mitigation();
-srso_apply_mitigation();
-gds_apply_mitigation();
-its_apply_mitigation();
-bhi_apply_mitigation();
-tsa_apply_mitigation();
-vmscape_apply_mitigation();
+    // Read the SPEC_CTRL MSR to account for reserved bits which may
+    // have unknown values. AMD64_LS_CFG MSR is cached in the early AMD
+    // init code as it is not enumerated and depends on the family.
+    if __static_cpu_has__const8(7i32.wrapping_mul(32i32).wrapping_add(16) as u16) {
+        unsafe {
+            rdmsrq!(MSR_IA32_SPEC_CTRL, x86_spec_ctrl_base);
+        }
+        // Previously running kernel (kexec), may have some controls
+        // turned ON. Clear them and let the mitigations setup below
+        // rediscover them based on configuration.
+        unsafe {
+            x86_spec_ctrl_base &= !SPEC_CTRL_MITIGATIONS_MASK!();
+        }
+    }
+    unsafe {
+        x86_arch_cap_msr = x86_read_arch_cap_msr();
+    }
+    cpu_print_attack_vectors();
+    // Select the proper CPU mitigations before patching alternatives:
+    spectre_v1_select_mitigation();
+    spectre_v2_select_mitigation();
+    retbleed_select_mitigation();
+    spectre_v2_user_select_mitigation();
+    ssb_select_mitigation();
+    l1tf_select_mitigation();
+    mds_select_mitigation();
+    taa_select_mitigation();
+    mmio_select_mitigation();
+    rfds_select_mitigation();
+    srbds_select_mitigation();
+    l1d_flush_select_mitigation();
+    srso_select_mitigation();
+    gds_select_mitigation();
+    its_select_mitigation();
+    bhi_select_mitigation();
+    tsa_select_mitigation();
+    vmscape_select_mitigation();
+    // After mitigations are selected, some may need to update their
+    // choices.
+    spectre_v2_update_mitigation();
+    // retbleed_update_mitigation() relies on the state set by
+    // spectre_v2_update_mitigation(); specifically it wants to know about
+    // spectre_v2=ibrs.
+    retbleed_update_mitigation();
+    // its_update_mitigation() depends on spectre_v2_update_mitigation()
+    // and retbleed_update_mitigation().
+    its_update_mitigation();
+    // spectre_v2_user_update_mitigation() depends on
+    // retbleed_update_mitigation(), specifically the STIBP
+    // selection is forced for UNRET or IBPB.
+    spectre_v2_user_update_mitigation();
+    mds_update_mitigation();
+    taa_update_mitigation();
+    mmio_update_mitigation();
+    rfds_update_mitigation();
+    bhi_update_mitigation();
+    // srso_update_mitigation() depends on retbleed_update_mitigation().
+    srso_update_mitigation();
+    vmscape_update_mitigation();
+    spectre_v1_apply_mitigation();
+    spectre_v2_apply_mitigation();
+    retbleed_apply_mitigation();
+    spectre_v2_user_apply_mitigation();
+    ssb_apply_mitigation();
+    l1tf_apply_mitigation();
+    mds_apply_mitigation();
+    taa_apply_mitigation();
+    mmio_apply_mitigation();
+    rfds_apply_mitigation();
+    srbds_apply_mitigation();
+    srso_apply_mitigation();
+    gds_apply_mitigation();
+    its_apply_mitigation();
+    bhi_apply_mitigation();
+    tsa_apply_mitigation();
+    vmscape_apply_mitigation();
 }
 
 fn l1tf_show_state(buf: *mut u8) -> i64 {
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, c"Mitigation: PTE Inversion".as_ptr() as *mut u8) }) as i64
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            c"Mitigation: PTE Inversion".as_ptr() as *mut u8,
+        ) as i64
+    }
 }
 
 fn itlb_multihit_show_state(buf: *mut u8) -> i64 {
-(unsafe { sysfs_emit(buf, c"Processor vulnerable\n".as_ptr() as *const u8) }) as i64
+    unsafe { sysfs_emit(buf, c"Processor vulnerable\n".as_ptr() as *const u8) as i64 }
 }
 
 fn mds_show_state(buf: *mut u8) -> i64 {
-if boot_cpu_has__2!(159i32) != 0 {
-return (unsafe { sysfs_emit(buf, c"%s; SMT Host state unknown\n".as_ptr() as *const u8, mds_strings.0[(mds_mitigation as u32) as usize]) }) as i64;
-}
-if boot_cpu_has__2!(724i32) != 0 {
-let __v0: *mut u8 = if ((unsafe { mds_mitigation }) as u32) == 0 {
-c"vulnerable".as_ptr() as *mut u8
-} else {
-if sched_smt_active() { c"mitigated".as_ptr() as *mut u8 } else { c"disabled".as_ptr() as *mut u8 }
-};
-return (unsafe { sysfs_emit(buf, c"%s; SMT %s\n".as_ptr() as *const u8, mds_strings.0[(mds_mitigation as u32) as usize], __v0) }) as i64;
-}
-(unsafe { sysfs_emit(buf, c"%s; SMT %s\n".as_ptr() as *const u8, mds_strings.0[(mds_mitigation as u32) as usize], if sched_smt_active() { c"vulnerable".as_ptr() as *mut u8 } else { c"disabled".as_ptr() as *mut u8 }) }) as i64
+    if test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        4i32.wrapping_mul(32i32).wrapping_add(31)
+    ) {
+        return unsafe {
+            sysfs_emit(
+                buf,
+                c"%s; SMT Host state unknown\n".as_ptr() as *const u8,
+                mds_strings.0[mds_mitigation as usize],
+            ) as i64
+        };
+    }
+    if test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        22i32.wrapping_mul(32i32).wrapping_add(20)
+    ) {
+        let __v0: *const u8 = mds_strings.0[unsafe { mds_mitigation as usize }];
+        return unsafe {
+            sysfs_emit(
+                buf,
+                c"%s; SMT %s\n".as_ptr() as *const u8,
+                __v0,
+                if mds_mitigation == MDS_MITIGATION_OFF {
+                    c"vulnerable".as_ptr() as *mut u8
+                } else if sched_smt_active() {
+                    c"mitigated".as_ptr() as *mut u8
+                } else {
+                    c"disabled".as_ptr() as *mut u8
+                },
+            ) as i64
+        };
+    }
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s; SMT %s\n".as_ptr() as *const u8,
+            mds_strings.0[mds_mitigation as usize],
+            if sched_smt_active() {
+                c"vulnerable".as_ptr() as *mut u8
+            } else {
+                c"disabled".as_ptr() as *mut u8
+            },
+        ) as i64
+    }
 }
 
 fn tsx_async_abort_show_state(buf: *mut u8) -> i64 {
-if ((unsafe { taa_mitigation }) as u32) == 4 || ((unsafe { taa_mitigation }) as u32) == 0 {
-return (unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, taa_strings.0[(taa_mitigation as u32) as usize]) }) as i64;
-}
-if boot_cpu_has__2!(159i32) != 0 {
-return (unsafe { sysfs_emit(buf, c"%s; SMT Host state unknown\n".as_ptr() as *const u8, taa_strings.0[(taa_mitigation as u32) as usize]) }) as i64;
-}
-(unsafe { sysfs_emit(buf, c"%s; SMT %s\n".as_ptr() as *const u8, taa_strings.0[(taa_mitigation as u32) as usize], if sched_smt_active() { c"vulnerable".as_ptr() as *mut u8 } else { c"disabled".as_ptr() as *mut u8 }) }) as i64
+    if (unsafe { taa_mitigation }) == TAA_MITIGATION_TSX_DISABLED
+        || (unsafe { taa_mitigation }) == TAA_MITIGATION_OFF {
+        return unsafe {
+            sysfs_emit(
+                buf,
+                c"%s\n".as_ptr() as *const u8,
+                taa_strings.0[taa_mitigation as usize],
+            ) as i64
+        };
+    }
+    if test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        4i32.wrapping_mul(32i32).wrapping_add(31)
+    ) {
+        return unsafe {
+            sysfs_emit(
+                buf,
+                c"%s; SMT Host state unknown\n".as_ptr() as *const u8,
+                taa_strings.0[taa_mitigation as usize],
+            ) as i64
+        };
+    }
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s; SMT %s\n".as_ptr() as *const u8,
+            taa_strings.0[taa_mitigation as usize],
+            if sched_smt_active() {
+                c"vulnerable".as_ptr() as *mut u8
+            } else {
+                c"disabled".as_ptr() as *mut u8
+            },
+        ) as i64
+    }
 }
 
 fn mmio_stale_data_show_state(buf: *mut u8) -> i64 {
-if ((unsafe { mmio_mitigation }) as u32) == 0 {
-return (unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, mmio_strings.0[(mmio_mitigation as u32) as usize]) }) as i64;
-}
-if boot_cpu_has__2!(159i32) != 0 {
-return (unsafe { sysfs_emit(buf, c"%s; SMT Host state unknown\n".as_ptr() as *const u8, mmio_strings.0[(mmio_mitigation as u32) as usize]) }) as i64;
-}
-(unsafe { sysfs_emit(buf, c"%s; SMT %s\n".as_ptr() as *const u8, mmio_strings.0[(mmio_mitigation as u32) as usize], if sched_smt_active() { c"vulnerable".as_ptr() as *mut u8 } else { c"disabled".as_ptr() as *mut u8 }) }) as i64
+    if (unsafe { mmio_mitigation }) == MMIO_MITIGATION_OFF {
+        return unsafe {
+            sysfs_emit(
+                buf,
+                c"%s\n".as_ptr() as *const u8,
+                mmio_strings.0[mmio_mitigation as usize],
+            ) as i64
+        };
+    }
+    if test_cpu_cap!(
+        core::ptr::addr_of_mut!(boot_cpu_data),
+        4i32.wrapping_mul(32i32).wrapping_add(31)
+    ) {
+        return unsafe {
+            sysfs_emit(
+                buf,
+                c"%s; SMT Host state unknown\n".as_ptr() as *const u8,
+                mmio_strings.0[mmio_mitigation as usize],
+            ) as i64
+        };
+    }
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s; SMT %s\n".as_ptr() as *const u8,
+            mmio_strings.0[mmio_mitigation as usize],
+            if sched_smt_active() {
+                c"vulnerable".as_ptr() as *mut u8
+            } else {
+                c"disabled".as_ptr() as *mut u8
+            },
+        ) as i64
+    }
 }
 
 fn rfds_show_state(buf: *mut u8) -> i64 {
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, rfds_strings.0[(rfds_mitigation as u32) as usize]) }) as i64
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            rfds_strings.0[rfds_mitigation as usize],
+        ) as i64
+    }
 }
 
 fn old_microcode_show_state(buf: *mut u8) -> i64 {
-if boot_cpu_has!(159i32) != 0 {
-return (unsafe { sysfs_emit(buf, c"Unknown: running under hypervisor".as_ptr() as *const u8) }) as i64;
-}
-(unsafe { sysfs_emit(buf, c"Vulnerable\n".as_ptr() as *const u8) }) as i64
+    if boot_cpu_has!(4i32.wrapping_mul(32i32).wrapping_add(31)) != 0 {
+        return unsafe {
+            sysfs_emit(buf, c"Unknown: running under hypervisor".as_ptr() as *const u8)
+                as i64
+        };
+    }
+    unsafe { sysfs_emit(buf, c"Vulnerable\n".as_ptr() as *const u8) as i64 }
 }
 
 fn its_show_state(buf: *mut u8) -> i64 {
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, its_strings.0[(its_mitigation as u32) as usize]) }) as i64
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            its_strings.0[its_mitigation as usize],
+        ) as i64
+    }
 }
 
 fn stibp_state() -> *mut u8 {
-let __v0: bool = spectre_v2_in_eibrs_mode(unsafe { spectre_v2_enabled }) && boot_cpu_has!(648i32) == 0;
-if __v0 {
-return c"".as_ptr() as *mut u8;
-}
-match (unsafe { spectre_v2_user_stibp }) as u32 {
-0 => {
-return c"; STIBP: disabled".as_ptr() as *mut u8;
-}
-1 => {
-return c"; STIBP: forced".as_ptr() as *mut u8;
-}
-2 => {
-return c"; STIBP: always-on".as_ptr() as *mut u8;
-}
-3 | 4 => {
-if static_key_enabled!(unsafe { core::ptr::addr_of_mut!(switch_to_cond_stibp) }) {
-return c"; STIBP: conditional".as_ptr() as *mut u8;
-}
-}
-_ => {
-}
-}
-c"".as_ptr() as *mut u8
+    if spectre_v2_in_eibrs_mode(unsafe { spectre_v2_enabled })
+        && boot_cpu_has!(20i32.wrapping_mul(32i32).wrapping_add(8)) == 0 {
+        return c"".as_ptr() as *mut u8;
+    }
+    match unsafe { spectre_v2_user_stibp } {
+        SPECTRE_V2_USER_NONE => {
+            return c"; STIBP: disabled".as_ptr() as *mut u8;
+        }
+        SPECTRE_V2_USER_STRICT => {
+            return c"; STIBP: forced".as_ptr() as *mut u8;
+        }
+        SPECTRE_V2_USER_STRICT_PREFERRED => {
+            return c"; STIBP: always-on".as_ptr() as *mut u8;
+        }
+        SPECTRE_V2_USER_PRCTL | SPECTRE_V2_USER_SECCOMP => {
+            if static_key_enabled!(core::ptr::addr_of_mut!(switch_to_cond_stibp)) {
+                return c"; STIBP: conditional".as_ptr() as *mut u8;
+            }
+        }
+        _ => {}
+    }
+    c"".as_ptr() as *mut u8
 }
 
 fn ibpb_state() -> *mut u8 {
-if boot_cpu_has!(250i32) != 0 {
-if static_key_enabled!(unsafe { core::ptr::addr_of_mut!(switch_mm_always_ibpb) }) {
-return c"; IBPB: always-on".as_ptr() as *mut u8;
-}
-if static_key_enabled!(unsafe { core::ptr::addr_of_mut!(switch_mm_cond_ibpb) }) {
-return c"; IBPB: conditional".as_ptr() as *mut u8;
-}
-return c"; IBPB: disabled".as_ptr() as *mut u8;
-}
-c"".as_ptr() as *mut u8
+    if boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(26)) != 0 {
+        if static_key_enabled!(core::ptr::addr_of_mut!(switch_mm_always_ibpb)) {
+            return c"; IBPB: always-on".as_ptr() as *mut u8;
+        }
+        if static_key_enabled!(core::ptr::addr_of_mut!(switch_mm_cond_ibpb)) {
+            return c"; IBPB: conditional".as_ptr() as *mut u8;
+        }
+        return c"; IBPB: disabled".as_ptr() as *mut u8;
+    }
+    c"".as_ptr() as *mut u8
 }
 
 fn pbrsb_eibrs_state() -> *mut u8 {
-if boot_cpu_has_bug!(732i32) != 0 {
-let __v1: bool = boot_cpu_has!(369i32) != 0 || boot_cpu_has!(237i32) != 0;
-if __v1 {
-return c"; PBRSB-eIBRS: SW sequence".as_ptr() as *mut u8;
-} else {
-return c"; PBRSB-eIBRS: Vulnerable".as_ptr() as *mut u8;
-}
-} else {
-return c"; PBRSB-eIBRS: Not affected".as_ptr() as *mut u8;
-}
+    if boot_cpu_has_bug!(22i32.wrapping_mul(32i32).wrapping_add(28)) != 0 {
+        let __v1: i32 = if true
+            && REQUIRED_MASK_BIT_SET!(11i32.wrapping_mul(32i32).wrapping_add(17)) != 0 {
+            1
+        } else {
+            test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                11i32.wrapping_mul(32i32).wrapping_add(17)
+            ) as i32
+        };
+        if __v1 != 0 || boot_cpu_has!(7i32.wrapping_mul(32i32).wrapping_add(13)) != 0 {
+            return c"; PBRSB-eIBRS: SW sequence".as_ptr() as *mut u8;
+        } else {
+            return c"; PBRSB-eIBRS: Vulnerable".as_ptr() as *mut u8;
+        }
+    } else {
+        return c"; PBRSB-eIBRS: Not affected".as_ptr() as *mut u8;
+    }
 }
 
 fn spectre_bhi_state() -> *const u8 {
-if boot_cpu_has_bug!(739i32) == 0 {
-return c"; BHI: Not affected".as_ptr() as *const u8;
-} else {
-if boot_cpu_has!(675i32) != 0 {
-return c"; BHI: BHI_DIS_S".as_ptr() as *const u8;
-} else {
-if boot_cpu_has!(673i32) != 0 {
-return c"; BHI: SW loop, KVM: SW loop".as_ptr() as *const u8;
-} else {
-if retpoline_seq_enabled() && unsafe { rrsba_disabled } {
-return c"; BHI: Retpoline".as_ptr() as *const u8;
-} else {
-if boot_cpu_has!(676i32) != 0 {
-return c"; BHI: Vulnerable, KVM: SW loop".as_ptr() as *const u8;
-}
-}
-}
-}
-}
-c"; BHI: Vulnerable".as_ptr() as *const u8
+    if boot_cpu_has_bug!(
+        22i32.wrapping_mul(32i32).wrapping_add(1i32.wrapping_mul(32i32).wrapping_add(3))
+    ) == 0 {
+        return c"; BHI: Not affected".as_ptr() as *const u8;
+    } else {
+        if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(3)) != 0 {
+            return c"; BHI: BHI_DIS_S".as_ptr() as *const u8;
+        } else {
+            if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(1)) != 0 {
+                return c"; BHI: SW loop, KVM: SW loop".as_ptr() as *const u8;
+            } else {
+                if retpoline_seq_enabled() && unsafe { rrsba_disabled } {
+                    return c"; BHI: Retpoline".as_ptr() as *const u8;
+                } else {
+                    if boot_cpu_has!(21i32.wrapping_mul(32i32).wrapping_add(4)) != 0 {
+                        return c"; BHI: Vulnerable, KVM: SW loop".as_ptr() as *const u8;
+                    }
+                }
+            }
+        }
+    }
+    c"; BHI: Vulnerable".as_ptr() as *const u8
 }
 
 fn spectre_v2_show_state(buf: *mut u8) -> i64 {
-let __v0: bool = ((unsafe { spectre_v2_enabled }) as u32) == 3 && unprivileged_ebpf_enabled();
-if __v0 {
-return (unsafe { sysfs_emit(buf, c"Vulnerable: eIBRS with unprivileged eBPF\n".as_ptr() as *const u8) }) as i64;
-}
-let __v1: bool = sched_smt_active() && unprivileged_ebpf_enabled();
-if __v1 && ((unsafe { spectre_v2_enabled }) as u32) == 5 {
-return (unsafe { sysfs_emit(buf, c"Vulnerable: eIBRS+LFENCE with unprivileged eBPF and SMT\n".as_ptr() as *const u8) }) as i64;
-}
-return (unsafe { sysfs_emit(buf, c"%s%s%s%s%s%s%s%s\n".as_ptr() as *const u8, spectre_v2_strings.0[(spectre_v2_enabled as u32) as usize], ibpb_state(), if boot_cpu_has__2!(246i32) != 0 { c"; IBRS_FW".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, stibp_state(), if boot_cpu_has__2!(243i32) != 0 { c"; RSB filling".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, pbrsb_eibrs_state(), spectre_bhi_state(), spectre_v2_module_string()) }) as i64; // this should always be at the end
+    if (unsafe { spectre_v2_enabled }) == SPECTRE_V2_EIBRS
+        && unprivileged_ebpf_enabled() {
+        return unsafe {
+            sysfs_emit(
+                buf,
+                c"Vulnerable: eIBRS with unprivileged eBPF\n".as_ptr() as *const u8,
+            ) as i64
+        };
+    }
+    let __v0: bool = sched_smt_active() && unprivileged_ebpf_enabled();
+    if __v0 && (unsafe { spectre_v2_enabled }) == SPECTRE_V2_EIBRS_LFENCE {
+        return unsafe {
+            sysfs_emit(
+                buf,
+                c"Vulnerable: eIBRS+LFENCE with unprivileged eBPF and SMT\n".as_ptr()
+                    as *const u8,
+            ) as i64
+        };
+    }
+    return unsafe {
+        sysfs_emit(
+            buf,
+            c"%s%s%s%s%s%s%s%s\n".as_ptr() as *const u8,
+            spectre_v2_strings.0[spectre_v2_enabled as usize],
+            ibpb_state(),
+            if test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(22)
+            ) {
+                c"; IBRS_FW".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            stibp_state(),
+            if test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(19)
+            ) {
+                c"; RSB filling".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            pbrsb_eibrs_state(),
+            spectre_bhi_state(),
+            spectre_v2_module_string(),
+        ) as i64
+    }; // this should always be at the end
 }
 
 fn srbds_show_state(buf: *mut u8) -> i64 {
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, srbds_strings.0[(srbds_mitigation as u32) as usize]) }) as i64
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            srbds_strings.0[srbds_mitigation as usize],
+        ) as i64
+    }
 }
 
 fn retbleed_show_state(buf: *mut u8) -> i64 {
-if ((unsafe { retbleed_mitigation }) as u32) == 2 || ((unsafe { retbleed_mitigation }) as u32) == 3 {
-if ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) != 2 && ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) != 9 {
-return (unsafe { sysfs_emit(buf, c"Vulnerable: untrained return thunk / IBPB on non-AMD based uarch\n".as_ptr() as *const u8) }) as i64;
-}
-return (unsafe { sysfs_emit(buf, c"%s; SMT %s\n".as_ptr() as *const u8, retbleed_strings.0[(retbleed_mitigation as u32) as usize], if !sched_smt_active() { c"disabled".as_ptr() as *mut u8 } else { if (spectre_v2_user_stibp as u32) == 1 || (spectre_v2_user_stibp as u32) == 2 { c"enabled with STIBP protection".as_ptr() as *mut u8 } else { c"vulnerable".as_ptr() as *mut u8 } }) }) as i64;
-}
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, retbleed_strings.0[(retbleed_mitigation as u32) as usize]) }) as i64
+    if (unsafe { retbleed_mitigation }) == RETBLEED_MITIGATION_UNRET
+        || (unsafe { retbleed_mitigation }) == RETBLEED_MITIGATION_IBPB {
+        if (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+            != X86_VENDOR_AMD
+            && (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+                != X86_VENDOR_HYGON {
+            return unsafe {
+                sysfs_emit(
+                    buf,
+                    c"Vulnerable: untrained return thunk / IBPB on non-AMD based uarch\n"
+                        .as_ptr() as *const u8,
+                ) as i64
+            };
+        }
+        return unsafe {
+            sysfs_emit(
+                buf,
+                c"%s; SMT %s\n".as_ptr() as *const u8,
+                retbleed_strings.0[retbleed_mitigation as usize],
+                if !sched_smt_active() {
+                    c"disabled".as_ptr() as *mut u8
+                } else if spectre_v2_user_stibp == SPECTRE_V2_USER_STRICT
+                    || spectre_v2_user_stibp == SPECTRE_V2_USER_STRICT_PREFERRED {
+                    c"enabled with STIBP protection".as_ptr() as *mut u8
+                } else {
+                    c"vulnerable".as_ptr() as *mut u8
+                },
+            ) as i64
+        };
+    }
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            retbleed_strings.0[retbleed_mitigation as usize],
+        ) as i64
+    }
 }
 
 fn srso_show_state(buf: *mut u8) -> i64 {
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, srso_strings.0[(srso_mitigation as u32) as usize]) }) as i64
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            srso_strings.0[srso_mitigation as usize],
+        ) as i64
+    }
 }
 
 fn gds_show_state(buf: *mut u8) -> i64 {
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, gds_strings.0[(gds_mitigation as u32) as usize]) }) as i64
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            gds_strings.0[gds_mitigation as usize],
+        ) as i64
+    }
 }
 
 fn tsa_show_state(buf: *mut u8) -> i64 {
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, tsa_strings.0[(tsa_mitigation as u32) as usize]) }) as i64
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            tsa_strings.0[tsa_mitigation as usize],
+        ) as i64
+    }
 }
 
 fn vmscape_show_state(buf: *mut u8) -> i64 {
-(unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, vmscape_strings.0[(vmscape_mitigation as u32) as usize]) }) as i64
+    unsafe {
+        sysfs_emit(
+            buf,
+            c"%s\n".as_ptr() as *const u8,
+            vmscape_strings.0[vmscape_mitigation as usize],
+        ) as i64
+    }
 }
 
-fn cpu_show_common(dev: *mut device, attr: *mut device_attribute, buf: *mut u8, bug: u32) -> i64 {
-if boot_cpu_has_bug__3!(bug) == 0 {
-return (unsafe { sysfs_emit(buf, c"Not affected\n".as_ptr() as *const u8) }) as i64;
-}
-match bug {
-718 => {
-if boot_cpu_has__2!(235i32) != 0 {
-return (unsafe { sysfs_emit(buf, c"Mitigation: PTI\n".as_ptr() as *const u8) }) as i64;
-}
-if hypervisor_is_type(3u32) {
-return (unsafe { sysfs_emit(buf, c"Unknown (XEN PV detected, hypervisor mitigation required)\n".as_ptr() as *const u8) }) as i64;
-}
-}
-719 => {
-return (unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, spectre_v1_strings.0[(spectre_v1_mitigation as u32) as usize]) }) as i64;
-}
-720 => {
-return spectre_v2_show_state(buf);
-}
-721 => {
-return (unsafe { sysfs_emit(buf, c"%s\n".as_ptr() as *const u8, ssb_strings.0[(ssb_mode as u32) as usize]) }) as i64;
-}
-722 => {
-if boot_cpu_has__2!(253i32) != 0 {
-return l1tf_show_state(buf);
-}
-}
-723 => {
-return mds_show_state(buf);
-}
-726 => {
-return tsx_async_abort_show_state(buf);
-}
-727 => {
-return itlb_multihit_show_state(buf);
-}
-728 => {
-return srbds_show_state(buf);
-}
-729 => {
-return mmio_stale_data_show_state(buf);
-}
-731 => {
-return retbleed_show_state(buf);
-}
-736 => {
-return srso_show_state(buf);
-}
-734 => {
-return gds_show_state(buf);
-}
-738 => {
-return rfds_show_state(buf);
-}
-742 => {
-return old_microcode_show_state(buf);
-}
-743 => {
-return its_show_state(buf);
-}
-745 => {
-return tsa_show_state(buf);
-}
-746 => {
-return vmscape_show_state(buf);
-}
-_ => {
-}
-}
-(unsafe { sysfs_emit(buf, c"Vulnerable\n".as_ptr() as *const u8) }) as i64
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn cpu_show_meltdown(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(14i32) as u32)
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn cpu_show_spectre_v1(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(15i32) as u32)
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn cpu_show_spectre_v2(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(16i32) as u32)
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn cpu_show_spec_store_bypass(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(17i32) as u32)
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn cpu_show_l1tf(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(18i32) as u32)
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn cpu_show_mds(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(19i32) as u32)
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn cpu_show_tsx_async_abort(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(22i32) as u32)
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn cpu_show_itlb_multihit(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(23i32) as u32)
+fn cpu_show_common(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+    bug: u32,
+) -> i64 {
+    if boot_cpu_has_bug__2!(bug) == 0 {
+        return unsafe {
+            sysfs_emit(buf, c"Not affected\n".as_ptr() as *const u8) as i64
+        };
+    }
+    match bug {
+        718 => {
+            if test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(11)
+            ) {
+                return unsafe {
+                    sysfs_emit(buf, c"Mitigation: PTI\n".as_ptr() as *const u8) as i64
+                };
+            }
+            if hypervisor_is_type(X86_HYPER_XEN_PV) {
+                return unsafe {
+                    sysfs_emit(
+                        buf,
+                        c"Unknown (XEN PV detected, hypervisor mitigation required)\n"
+                            .as_ptr() as *const u8,
+                    ) as i64
+                };
+            }
+        }
+        719 => {
+            return unsafe {
+                sysfs_emit(
+                    buf,
+                    c"%s\n".as_ptr() as *const u8,
+                    spectre_v1_strings.0[spectre_v1_mitigation as usize],
+                ) as i64
+            };
+        }
+        720 => {
+            return spectre_v2_show_state(buf);
+        }
+        721 => {
+            return unsafe {
+                sysfs_emit(
+                    buf,
+                    c"%s\n".as_ptr() as *const u8,
+                    ssb_strings.0[ssb_mode as usize],
+                ) as i64
+            };
+        }
+        722 => {
+            if test_cpu_cap!(
+                core::ptr::addr_of_mut!(boot_cpu_data),
+                7i32.wrapping_mul(32i32).wrapping_add(29)
+            ) {
+                return l1tf_show_state(buf);
+            }
+        }
+        723 => {
+            return mds_show_state(buf);
+        }
+        726 => {
+            return tsx_async_abort_show_state(buf);
+        }
+        727 => {
+            return itlb_multihit_show_state(buf);
+        }
+        728 => {
+            return srbds_show_state(buf);
+        }
+        729 => {
+            return mmio_stale_data_show_state(buf);
+        }
+        731 => {
+            return retbleed_show_state(buf);
+        }
+        736 => {
+            return srso_show_state(buf);
+        }
+        734 => {
+            return gds_show_state(buf);
+        }
+        738 => {
+            return rfds_show_state(buf);
+        }
+        742 => {
+            return old_microcode_show_state(buf);
+        }
+        743 => {
+            return its_show_state(buf);
+        }
+        745 => {
+            return tsa_show_state(buf);
+        }
+        746 => {
+            return vmscape_show_state(buf);
+        }
+        _ => {}
+    }
+    unsafe { sysfs_emit(buf, c"Vulnerable\n".as_ptr() as *const u8) as i64 }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpu_show_srbds(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(24i32) as u32)
+extern "C" fn cpu_show_meltdown(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_CPU_MELTDOWN!() as u32)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpu_show_mmio_stale_data(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(25i32) as u32)
+extern "C" fn cpu_show_spectre_v1(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_SPECTRE_V1!() as u32)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpu_show_retbleed(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(27i32) as u32)
+extern "C" fn cpu_show_spectre_v2(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_SPECTRE_V2!() as u32)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpu_show_spec_rstack_overflow(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(32i32) as u32)
+extern "C" fn cpu_show_spec_store_bypass(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_SPEC_STORE_BYPASS!() as u32)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpu_show_gds(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(30i32) as u32)
+extern "C" fn cpu_show_l1tf(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_L1TF!() as u32)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpu_show_reg_file_data_sampling(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(34i32) as u32)
+extern "C" fn cpu_show_mds(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_MDS!() as u32)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpu_show_old_microcode(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(38i32) as u32)
+extern "C" fn cpu_show_tsx_async_abort(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_TAA!() as u32)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpu_show_indirect_target_selection(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(39i32) as u32)
+extern "C" fn cpu_show_itlb_multihit(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_ITLB_MULTIHIT!() as u32)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpu_show_tsa(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(41i32) as u32)
+extern "C" fn cpu_show_srbds(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_SRBDS!() as u32)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpu_show_vmscape(dev: *mut device, attr: *mut device_attribute, buf: *mut u8) -> i64 {
-cpu_show_common(dev, attr, buf, X86_BUG!(42i32) as u32)
+extern "C" fn cpu_show_mmio_stale_data(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_MMIO_STALE_DATA!() as u32)
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn cpu_show_retbleed(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_RETBLEED!() as u32)
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn cpu_show_spec_rstack_overflow(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_SRSO!() as u32)
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn cpu_show_gds(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_GDS!() as u32)
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn cpu_show_reg_file_data_sampling(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_RFDS!() as u32)
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn cpu_show_old_microcode(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_OLD_MICROCODE!() as u32)
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn cpu_show_indirect_target_selection(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_ITS!() as u32)
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn cpu_show_tsa(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_TSA!() as u32)
+}
+
+#[unsafe(no_mangle)]
+extern "C" fn cpu_show_vmscape(
+    dev: *mut device,
+    attr: *mut device_attribute,
+    buf: *mut u8,
+) -> i64 {
+    cpu_show_common(dev, attr, buf, X86_BUG_VMSCAPE!() as u32)
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn __warn_thunk() {
-let mut __v0: i32;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-2i32 | BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"Unpatched return thunk in use. This should not happen!\n".as_ptr() as *const u8) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string___warn_thunk_3, sym __slate_asm_string___warn_thunk_4, const 3776 as i32, const 2323 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = __ret_warn_on;
+    let __ret_warn_on: i32 = true as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 1i32 | BUGFLAG_TAINT!(9i32) | 1i32 << 0i32
+            | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"Unpatched return thunk in use. This should not happen!\n".as_ptr()
+                    as *const u8,
+            )
+        };
+        let mut __v0: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v0 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v1: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string___warn_thunk_2,
+                sym __slate_asm_string___warn_thunk_3,
+                const 3776i32,
+                const 2323i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v1 = bug;
+        unsafe { __v0.unwrap()(__v1) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __ret_warn_on;
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_962: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_962: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 /// Called during exception/interrupt entry if interrupted during the
 /// safe-RET sequence.  The safe-RET sequence consists of 3 instructions:
@@ -27589,251 +28723,264 @@ static mut __UNIQUE_ID_addressable___SCK__WARN_trap_962: *mut () = (unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".noinstr.text")]
 extern "C" fn handle_interrupted_saferet(regs: *mut pt_regs) {
-let rip: u64 = unsafe { (*regs).ip };
-if rip == ((unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, usize>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(srso_safe_ret as *const ()) }) }) as u64) || rip == ((unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, usize>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(srso_alias_safe_ret as *const ()) }) }) as u64) {
-// Modify stack pointer as if LEA executed:
-let __v1: u64 = unsafe { (*regs).sp };
-unsafe {
-(*regs).sp = __v1.wrapping_add(8);
+    let rip: u64 = unsafe { (*regs).ip };
+    if rip
+        == unsafe {
+            core::mem::transmute::<Option<unsafe extern "C" fn()>, usize>(
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                    srso_safe_ret as *const (),
+                ),
+            ) as u64
+        }
+        || rip
+            == unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, usize>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        srso_alias_safe_ret as *const (),
+                    ),
+                ) as u64
+            } {
+        // Modify stack pointer as if LEA executed:
+        unsafe {
+            (*regs).sp = (*regs).sp.wrapping_add(8);
+        }
+    }
+    // Adjust registers as if RET executed:
+    //
+    // 1. Read the return address off the stack and into rIP:
+    unsafe {
+        (*regs).ip = *((*regs).sp as *mut u64);
+    }
+    // 2. Pop rIP off the stack:
+    unsafe {
+        (*regs).sp = (*regs).sp.wrapping_add(8);
+    }
 }
-}
-// Adjust registers as if RET executed:
-//
-// 1. Read the return address off the stack and into rIP:
-unsafe {
-(*regs).ip = *((*regs).sp as *mut u64);
-}
-// 2. Pop rIP off the stack:
-let __v4: u64 = unsafe { (*regs).sp };
-unsafe {
-(*regs).sp = __v4.wrapping_add(8);
-}
-}
 
-static __slate_asm_string___warn_thunk_3: [u8; 56] = *b"Unpatched return thunk in use. This should not happen!\n\0";
+static __slate_asm_string___warn_thunk_2: [u8; 56] = *b"Unpatched return thunk in use. This should not happen!\n\0";
 
-static __slate_asm_string___warn_thunk_4: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string___warn_thunk_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_bhi_apply_mitigation_11: [u8; 1] = *b"\0";
+static __slate_asm_string_bhi_apply_mitigation_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_bhi_apply_mitigation_12: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_bhi_apply_mitigation_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_bhi_apply_mitigation_17: [u8; 1] = *b"\0";
+static __slate_asm_string_bhi_apply_mitigation_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_bhi_apply_mitigation_18: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_bhi_apply_mitigation_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_bhi_apply_mitigation_3: [u8; 1] = *b"\0";
+static __slate_asm_string_bhi_apply_mitigation_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_bhi_apply_mitigation_4: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_bhi_apply_mitigation_7: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
 
-static __slate_asm_string_its_apply_mitigation_11: [u8; 1] = *b"\0";
+static __slate_asm_string_its_apply_mitigation_10: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_its_apply_mitigation_12: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_its_apply_mitigation_12: [u8; 1] = *b"\0";
 
-static __slate_asm_string_its_apply_mitigation_18: [u8; 1] = *b"\0";
+static __slate_asm_string_its_apply_mitigation_13: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_its_apply_mitigation_19: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_its_apply_mitigation_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_its_apply_mitigation_25: [u8; 1] = *b"\0";
+static __slate_asm_string_its_apply_mitigation_4: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_its_apply_mitigation_26: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_its_apply_mitigation_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_its_apply_mitigation_4: [u8; 1] = *b"\0";
+static __slate_asm_string_its_apply_mitigation_7: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_its_apply_mitigation_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_its_apply_mitigation_9: [u8; 1] = *b"\0";
 
-static __slate_asm_string_its_parse_cmdline_4: [u8; 1] = *b"\0";
+static __slate_asm_string_its_parse_cmdline_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_its_parse_cmdline_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_its_parse_cmdline_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_l1tf_apply_mitigation_13: [u8; 1] = *b"\0";
+static __slate_asm_string_l1tf_apply_mitigation_7: [u8; 1] = *b"\0";
 
-static __slate_asm_string_l1tf_apply_mitigation_14: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_l1tf_apply_mitigation_8: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_mds_apply_mitigation_10: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_mds_apply_mitigation_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_mds_apply_mitigation_2: [u8; 1] = *b"\0";
+static __slate_asm_string_mds_apply_mitigation_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_mds_apply_mitigation_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_mds_apply_mitigation_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_mds_apply_mitigation_9: [u8; 1] = *b"\0";
+static __slate_asm_string_mds_apply_mitigation_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_mmio_apply_mitigation_10: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_mmio_apply_mitigation_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_mmio_apply_mitigation_16: [u8; 1] = *b"\0";
+static __slate_asm_string_mmio_apply_mitigation_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_mmio_apply_mitigation_17: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_mmio_apply_mitigation_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_mmio_apply_mitigation_2: [u8; 1] = *b"\0";
+static __slate_asm_string_mmio_apply_mitigation_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_mmio_apply_mitigation_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_mmio_apply_mitigation_7: [u8; 1] = *b"\0";
 
-static __slate_asm_string_mmio_apply_mitigation_9: [u8; 1] = *b"\0";
+static __slate_asm_string_mmio_apply_mitigation_8: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+
+static __slate_asm_string_retbleed_apply_mitigation_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string_retbleed_apply_mitigation_10: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_retbleed_apply_mitigation_19: [u8; 1] = *b"\0";
+static __slate_asm_string_retbleed_apply_mitigation_12: [u8; 1] = *b"\0";
 
-static __slate_asm_string_retbleed_apply_mitigation_2: [u8; 1] = *b"\0";
+static __slate_asm_string_retbleed_apply_mitigation_13: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_retbleed_apply_mitigation_20: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_retbleed_apply_mitigation_15: [u8; 1] = *b"\0";
 
-static __slate_asm_string_retbleed_apply_mitigation_26: [u8; 1] = *b"\0";
+static __slate_asm_string_retbleed_apply_mitigation_16: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_retbleed_apply_mitigation_27: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_retbleed_apply_mitigation_18: [u8; 1] = *b"\0";
 
-static __slate_asm_string_retbleed_apply_mitigation_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_retbleed_apply_mitigation_19: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_retbleed_apply_mitigation_33: [u8; 1] = *b"\0";
+static __slate_asm_string_retbleed_apply_mitigation_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_retbleed_apply_mitigation_34: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_retbleed_apply_mitigation_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_retbleed_apply_mitigation_40: [u8; 1] = *b"\0";
-
-static __slate_asm_string_retbleed_apply_mitigation_41: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_retbleed_apply_mitigation_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
 static __slate_asm_string_retbleed_apply_mitigation_9: [u8; 1] = *b"\0";
 
-static __slate_asm_string_retbleed_parse_cmdline_4: [u8; 1] = *b"\0";
+static __slate_asm_string_retbleed_parse_cmdline_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_retbleed_parse_cmdline_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_retbleed_parse_cmdline_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_rfds_apply_mitigation_10: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_rfds_apply_mitigation_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rfds_apply_mitigation_2: [u8; 1] = *b"\0";
+static __slate_asm_string_rfds_apply_mitigation_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_rfds_apply_mitigation_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_rfds_apply_mitigation_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rfds_apply_mitigation_9: [u8; 1] = *b"\0";
+static __slate_asm_string_rfds_apply_mitigation_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_should_mitigate_vuln_11: [u8; 16] = *b"Unknown bug %x\n\0";
+static __slate_asm_string_should_mitigate_vuln_3: [u8; 16] = *b"Unknown bug %x\n\0";
 
-static __slate_asm_string_should_mitigate_vuln_12: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_should_mitigate_vuln_4: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_skb_dst_3: [u8; 1] = *b"\0";
+static __slate_asm_string_skb_dst_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_skb_dst_4: [u8; 52] = *b"/home/takashi/c-corpus/linux/include/linux/skbuff.h\0";
+static __slate_asm_string_skb_dst_2: [u8; 52] = *b"/home/takashi/c-corpus/linux/include/linux/skbuff.h\0";
 
-static __slate_asm_string_spec_ctrl_bhi_dis_3: [u8; 1] = *b"\0";
+static __slate_asm_string_spec_ctrl_bhi_dis_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spec_ctrl_bhi_dis_4: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spec_ctrl_bhi_dis_1: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_spectre_v1_apply_mitigation_15: [u8; 1] = *b"\0";
+static __slate_asm_string_spectre_v1_apply_mitigation_5: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spectre_v1_apply_mitigation_16: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spectre_v1_apply_mitigation_6: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
 static __slate_asm_string_spectre_v1_apply_mitigation_8: [u8; 1] = *b"\0";
 
 static __slate_asm_string_spectre_v1_apply_mitigation_9: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_spectre_v2_apply_mitigation_15: [u8; 1] = *b"\0";
+static __slate_asm_string_spectre_v2_apply_mitigation_10: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spectre_v2_apply_mitigation_16: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spectre_v2_apply_mitigation_11: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_spectre_v2_apply_mitigation_21: [u8; 1] = *b"\0";
+static __slate_asm_string_spectre_v2_apply_mitigation_13: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spectre_v2_apply_mitigation_22: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spectre_v2_apply_mitigation_14: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_spectre_v2_apply_mitigation_28: [u8; 1] = *b"\0";
+static __slate_asm_string_spectre_v2_apply_mitigation_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spectre_v2_apply_mitigation_29: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spectre_v2_apply_mitigation_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_spectre_v2_apply_mitigation_37: [u8; 1] = *b"\0";
+static __slate_asm_string_spectre_v2_apply_mitigation_5: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spectre_v2_apply_mitigation_38: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spectre_v2_apply_mitigation_6: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
 static __slate_asm_string_spectre_v2_apply_mitigation_7: [u8; 1] = *b"\0";
 
 static __slate_asm_string_spectre_v2_apply_mitigation_8: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_spectre_v2_parse_cmdline_10: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spectre_v2_parse_cmdline_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spectre_v2_parse_cmdline_2: [u8; 1] = *b"\0";
+static __slate_asm_string_spectre_v2_parse_cmdline_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_spectre_v2_parse_cmdline_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spectre_v2_parse_cmdline_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spectre_v2_parse_cmdline_9: [u8; 1] = *b"\0";
+static __slate_asm_string_spectre_v2_parse_cmdline_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_spectre_v2_select_rsb_mitigation_15: [u8; 1] = *b"\0";
+static __slate_asm_string_spectre_v2_select_rsb_mitigation_11: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spectre_v2_select_rsb_mitigation_16: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spectre_v2_select_rsb_mitigation_12: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_spectre_v2_select_rsb_mitigation_22: [u8; 1] = *b"\0";
+static __slate_asm_string_spectre_v2_select_rsb_mitigation_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spectre_v2_select_rsb_mitigation_23: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spectre_v2_select_rsb_mitigation_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_spectre_v2_select_rsb_mitigation_6: [u8; 1] = *b"\0";
+static __slate_asm_string_spectre_v2_select_rsb_mitigation_8: [u8; 1] = *b"\0";
 
-static __slate_asm_string_spectre_v2_select_rsb_mitigation_7: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_spectre_v2_select_rsb_mitigation_9: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
 static __slate_asm_string_srso_apply_mitigation_11: [u8; 1] = *b"\0";
 
 static __slate_asm_string_srso_apply_mitigation_12: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
+static __slate_asm_string_srso_apply_mitigation_15: [u8; 1] = *b"\0";
+
+static __slate_asm_string_srso_apply_mitigation_16: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+
 static __slate_asm_string_srso_apply_mitigation_18: [u8; 1] = *b"\0";
 
 static __slate_asm_string_srso_apply_mitigation_19: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_srso_apply_mitigation_25: [u8; 1] = *b"\0";
+static __slate_asm_string_srso_apply_mitigation_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_srso_apply_mitigation_26: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_srso_apply_mitigation_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_srso_apply_mitigation_32: [u8; 1] = *b"\0";
+static __slate_asm_string_srso_apply_mitigation_5: [u8; 1] = *b"\0";
 
-static __slate_asm_string_srso_apply_mitigation_33: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_srso_apply_mitigation_6: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_srso_apply_mitigation_39: [u8; 1] = *b"\0";
+static __slate_asm_string_srso_apply_mitigation_8: [u8; 1] = *b"\0";
 
-static __slate_asm_string_srso_apply_mitigation_4: [u8; 1] = *b"\0";
+static __slate_asm_string_srso_apply_mitigation_9: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_srso_apply_mitigation_40: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_ssb_apply_mitigation_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_srso_apply_mitigation_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
-
-static __slate_asm_string_ssb_apply_mitigation_1: [u8; 1] = *b"\0";
-
-static __slate_asm_string_ssb_apply_mitigation_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_ssb_apply_mitigation_1: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
 static __slate_asm_string_ssb_prctl_get_2: [u8; 1] = *b"\0";
 
 static __slate_asm_string_ssb_prctl_get_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_taa_apply_mitigation_10: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_taa_apply_mitigation_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_taa_apply_mitigation_2: [u8; 1] = *b"\0";
+static __slate_asm_string_taa_apply_mitigation_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_taa_apply_mitigation_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_taa_apply_mitigation_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_taa_apply_mitigation_9: [u8; 1] = *b"\0";
+static __slate_asm_string_taa_apply_mitigation_5: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_tsa_apply_mitigation_10: [u8; 1] = *b"\0";
+static __slate_asm_string_tsa_apply_mitigation_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_tsa_apply_mitigation_11: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_tsa_apply_mitigation_11: [u8; 1] = *b"\0";
 
-static __slate_asm_string_tsa_apply_mitigation_17: [u8; 1] = *b"\0";
+static __slate_asm_string_tsa_apply_mitigation_12: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_tsa_apply_mitigation_18: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_tsa_apply_mitigation_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_tsa_apply_mitigation_2: [u8; 1] = *b"\0";
+static __slate_asm_string_tsa_apply_mitigation_5: [u8; 1] = *b"\0";
 
-static __slate_asm_string_tsa_apply_mitigation_24: [u8; 1] = *b"\0";
+static __slate_asm_string_tsa_apply_mitigation_6: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_tsa_apply_mitigation_25: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_tsa_apply_mitigation_8: [u8; 1] = *b"\0";
 
-static __slate_asm_string_tsa_apply_mitigation_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_tsa_apply_mitigation_9: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_update_gds_msr_6: [u8; 1] = *b"\0";
+static __slate_asm_string_update_gds_msr_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_update_gds_msr_7: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_update_gds_msr_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_vmscape_apply_mitigation_2: [u8; 1] = *b"\0";
+static __slate_asm_string_vmscape_apply_mitigation_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_vmscape_apply_mitigation_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_vmscape_apply_mitigation_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
 
-static __slate_asm_string_vmscape_parse_cmdline_2: [u8; 1] = *b"\0";
+static __slate_asm_string_vmscape_parse_cmdline_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_vmscape_parse_cmdline_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";
+static __slate_asm_string_vmscape_parse_cmdline_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/cpu/bugs.c\0";

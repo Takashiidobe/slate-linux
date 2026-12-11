@@ -257,7 +257,6 @@
 //! selects the appropriately-sized optimised version depending on sizeof(n)
 //! writeable
 //! Operation not permitted
-//! Value too large for defined data type
 //! restart by calling sys_restart_syscall
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
@@ -287,27 +286,6 @@
 //! An exchange-type operation, which takes a value and a pointer, and
 //! returns the old value.
 //! @a is a power of 2 value
-//! __sign_use for integer expressions:
-//!   bit #0 set if ok for unsigned comparisons
-//!   bit #1 set if ok for signed comparisons
-//!
-//! In particular, statically non-negative signed integer expressions
-//! are ok for both.
-//!
-//! NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
-//! in expressions, and are accepted for signed conversions for now.
-//! This is debatable.
-//!
-//! Note that 'x' is the original expression, and 'ux' is the unique variable
-//! that contains the value.
-//!
-//! We use 'ux' for pure type checking, and 'x' for when we need to look at the
-//! value (but without evaluating it for side effects!
-//! Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
-//!
-//! Pointers end up being checked by the normal C type rules at the actual
-//! comparison, and these expressions only need to be careful to not cause
-//! warnings for pointer use.
 //! used to decode ioctl numbers..
 //! The inline keyword gives the compiler room to decide to inline, or
 //! not inline a function as it sees best.  However, as these functions
@@ -557,7 +535,6 @@
 //! Resource type
 //! Bits set in the VMA until the stack is in its final location
 //! Generate SD flag indexes
-//! serial lines start at 64
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -581,9 +558,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -999,13 +973,6 @@
 // - The equality comparison to "sizeof(int)" therefore depends on (x):
 //     sizeof(int) == sizeof(int)     (x) was a constant expression
 //     sizeof(int) != sizeof(void)    (x) was not a constant expression
-// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-// bool and also pointer types.
-// Useful shorthand for "is this condition known at compile-time?"
-//
-// Note that the condition may involve non-constant values,
-// but the compiler may know enough about the details of the
-// values to determine that the condition is statically true.
 // Similar to statically_true() but produces a constant expression
 //
 // To be used in conjunction with macros, such as BUILD_BUG_ON_ZERO(),
@@ -1480,10 +1447,7 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
-// Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // No space left on device
 // Operation not supported on transport endpoint
@@ -1527,37 +1491,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2067,72 +2001,92 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__7 {
-() => {
-((core::mem::size_of::<[u16; 256]>() as u64) / (core::mem::size_of::<u16>() as u64)).wrapping_add(__must_be_array__37!() as u64)
-};
+macro_rules! ARRAY_SIZE__15 {
+    () => {
+        ((core::mem::size_of::<[u16; 256]>() as u64)
+                / (core::mem::size_of::<u16>() as u64))
+            .wrapping_add(__must_be_array__4!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__16 {
-() => {
-((core::mem::size_of::<[*mut u8; 4]>() as u64) / (core::mem::size_of::<*mut u8>() as u64)).wrapping_add(__must_be_array__20!() as u64)
-};
+macro_rules! ARRAY_SIZE__23 {
+    () => {
+        ((core::mem::size_of::<[u8; 256]>() as u64)
+                / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__31!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__29 {
-() => {
-((core::mem::size_of::<[u16; 256]>() as u64) / (core::mem::size_of::<u16>() as u64)).wrapping_add(__must_be_array__13!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[*mut u8; 4]>() as u64)
+                / (core::mem::size_of::<*mut u8>() as u64))
+            .wrapping_add(__must_be_array__35!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__30 {
-() => {
-((core::mem::size_of::<[u8; 256]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__8!() as u64)
-};
+macro_rules! ARRAY_SIZE__32 {
+    () => {
+        ((core::mem::size_of::<[u16; 256]>() as u64)
+                / (core::mem::size_of::<u16>() as u64))
+            .wrapping_add(__must_be_array__29!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__35 {
-() => {
-((core::mem::size_of::<[u16; 256]>() as u64) / (core::mem::size_of::<u16>() as u64)).wrapping_add(__must_be_array__15!() as u64)
-};
+macro_rules! ARRAY_SIZE__33 {
+    () => {
+        ((core::mem::size_of::<[u16; 256]>() as u64)
+                / (core::mem::size_of::<u16>() as u64))
+            .wrapping_add(__must_be_array__2!() as u64)
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const EFAULT: i32 = 14i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
+
+const EOVERFLOW: i32 = 75i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -2140,62 +2094,171 @@ __is_defined!()
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const MAX_GLYPH: i32 = 512i32;
+
+const MAX_NR_CONSOLES: i32 = 63i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
+
+const SIZE_MAX: u64 = !(0i32 as u64);
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
+const UNI_DIRECT_BASE: i32 = 0xf000i32;
+
+const UNI_DIRECT_MASK: i32 = 0x01ffi32;
+
+const UNI_DIRS: u32 = 32u32;
+
+const UNI_DIR_ROWS: u32 = 32u32;
+
+const UNI_ROW_GLYPHS: u32 = 64u32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __bf_cast_unsigned {
-($x:expr) => {
-($x) as u64
-};
+    ($x:expr) => {
+        ($x) as u64
+    };
 }
 
 macro_rules! __bf_cast_unsigned__2 {
-($x:expr) => {
-($x) as u16
-};
+    ($x:expr) => {
+        ($x) as u16
+    };
 }
 
 macro_rules! __chk_user_ptr {
-() => {
-};
+    () => {
+        0i32;
+    };
+}
+
+macro_rules! __is_cond_ptr {
+    () => {
+        unsafe { class_console_lock_is_conditional }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2205,59 +2268,122 @@ macro_rules! __chk_user_ptr {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__8 {
-() => {
-core::mem::size_of::<__SlateRecord_consolemap_c_378>() as i32
-};
+macro_rules! __is_nonneg {
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
-macro_rules! __must_be_array__13 {
-() => {
-core::mem::size_of::<__SlateRecord_consolemap_c_358>() as i32
-};
+macro_rules! __must_be_array__2 {
+    () => {
+        core::mem::size_of::<__SlateRecord_consolemap_c_244>() as i32
+    };
 }
 
-macro_rules! __must_be_array__15 {
-() => {
-core::mem::size_of::<__SlateRecord_consolemap_c_843>() as i32
-};
+macro_rules! __must_be_array__4 {
+    () => {
+        core::mem::size_of::<__SlateRecord_consolemap_c_843>() as i32
+    };
 }
 
-macro_rules! __must_be_array__20 {
-() => {
-core::mem::size_of::<__SlateRecord_consolemap_c_440>() as i32
-};
+macro_rules! __must_be_array__29 {
+    () => {
+        core::mem::size_of::<__SlateRecord_consolemap_c_358>() as i32
+    };
 }
 
-macro_rules! __must_be_array__37 {
-() => {
-core::mem::size_of::<__SlateRecord_consolemap_c_244>() as i32
-};
+macro_rules! __must_be_array__31 {
+    () => {
+        core::mem::size_of::<__SlateRecord_consolemap_c_378>() as i32
+    };
+}
+
+macro_rules! __must_be_array__35 {
+    () => {
+        core::mem::size_of::<__SlateRecord_consolemap_c_440>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+/// __sign_use for integer expressions:
+///   bit #0 set if ok for unsigned comparisons
+///   bit #1 set if ok for signed comparisons
+///
+/// In particular, statically non-negative signed integer expressions
+/// are ok for both.
+///
+/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
+/// in expressions, and are accepted for signed conversions for now.
+/// This is debatable.
+///
+/// Note that 'x' is the original expression, and 'ux' is the unique variable
+/// that contains the value.
+///
+/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
+/// value (but without evaluating it for side effects!
+/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
+///
+/// Pointers end up being checked by the normal C type rules at the actual
+/// comparison, and these expressions only need to be careful to not cause
+/// warnings for pointer use.
+macro_rules! __sign_use__6 {
+    ($ux:expr) => {
+        if is_signed_type__5!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u16>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
+}
+
+macro_rules! __types_ok__4 {
+    ($ux:expr, $uy:expr) => {
+        __sign_use__6!($ux) & __sign_use__6!($uy)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2270,41 +2396,15 @@ ____or!()
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2317,17 +2417,19 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2337,14 +2439,17 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// whether the instrumentation happens before or after the data is copied from
 /// the userspace.
 macro_rules! instrument_get_user__2 {
-($to:expr) => {
-let mut __v: u8;
-let mut __tmp: u64 = ($to) as u64;
-kmsan_unpoison_memory(core::ptr::addr_of_mut!(__tmp) as *const (), core::mem::size_of::<u64>() as u64);
-let __v2: u8 = __tmp as u8;
-$to = __v2;
-__v = __v2;
-};
+    ($to:expr) => {
+        let mut __v: u8;
+        let mut __tmp: u64 = ($to) as u64;
+        kmsan_unpoison_memory(
+            core::ptr::addr_of_mut!(__tmp) as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let __v2: u8 = __tmp as u8;
+        $to = __v2;
+        __v = __v2;
+    };
 }
 
 /// instrument_put_user() - add instrumentation to put_user()-like macros
@@ -2356,53 +2461,71 @@ __v = __v2;
 /// whether the instrumentation happens before or after the data is copied from
 /// the userspace.
 macro_rules! instrument_put_user__4 {
-($from:expr, $ptr:expr) => {
-kmsan_copy_to_user(($ptr) as *mut (), core::ptr::addr_of_mut!($from) as *const (), core::mem::size_of::<u16>() as u64, 0u64);
-};
+    ($from:expr, $ptr:expr) => {
+        kmsan_copy_to_user(
+            ($ptr) as *mut (),
+            core::ptr::addr_of_mut!($from) as *const (),
+            core::mem::size_of::<u16>() as u64,
+            0u64,
+        );
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type__5 {
+    () => {
+        ((1i32.wrapping_neg() as u16) as i32) < ((1i32 as u16) as i32)
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
-}
-
-macro_rules! kvmalloc_node {
-($size:expr, $flags:expr, $node:expr) => {
-alloc_hooks!(unsafe { __kvmalloc_node_noprof($size, 1u64, $flags, $node) })
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
+}
+
+/// Useful shorthand for "is this condition known at compile-time?"
+///
+/// Note that the condition may involve non-constant values,
+/// but the compiler may know enough about the details of the
+/// values to determine that the condition is statically true.
+macro_rules! statically_true {
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut sighand_cachep: *mut kmem_cache;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
     static mut vc_cons: [vc; 63];
@@ -2503,8 +2626,15 @@ unsafe extern "C" {
 unsafe extern "llvm-intrinsic" {
     #[link_name = "llvm.is.constant.i32"]
     fn __slate_intrinsic_1c5364fcd9da51fe(arg0: u32) -> bool;
+    #[link_name = "llvm.is.constant.i1"]
+    fn __slate_intrinsic_1cfe0293d0a2af8d(arg0: bool) -> bool;
     #[link_name = "llvm.objectsize.i64.p0"]
-    fn __slate_intrinsic_2913c0303de876b3(arg0: *const (), arg1: bool, arg2: bool, arg3: bool) -> u64;
+    fn __slate_intrinsic_2913c0303de876b3(
+        arg0: *const (),
+        arg1: bool,
+        arg2: bool,
+        arg3: bool,
+    ) -> u64;
     #[link_name = "llvm.is.constant.i64"]
     fn __slate_intrinsic_f217c4720f04f6db(arg0: u64) -> bool;
 }
@@ -2513,17 +2643,15 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2532,13 +2660,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2547,7 +2673,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2555,17 +2680,15 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -2588,11 +2711,11 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
@@ -2602,16 +2725,14 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2629,63 +2750,53 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2693,19 +2804,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2717,14 +2826,12 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2733,90 +2840,96 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_29() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_29() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
-fn kmsan_unpoison_memory(address: *const (), size: u64) {
-}
+fn kmsan_unpoison_memory(address: *const (), size: u64) {}
 
-fn kmsan_copy_to_user(to: *mut (), from: *const (), to_copy: u64, left: u64) {
-}
+fn kmsan_copy_to_user(to: *mut (), from: *const (), to_copy: u64, left: u64) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2825,20 +2938,17 @@ struct range {
     end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -2866,13 +2976,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -2880,7 +2988,6 @@ struct __SlateRecord_pgtable_types_h_295 {
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2890,25 +2997,24 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits112U0,
 }
 
-
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[inline(always)]
 fn PTR_ERR(ptr: *const ()) -> i64 {
-ptr as i64
+    ptr as i64
 }
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[inline(always)]
 fn IS_ERR_OR_NULL(ptr: *const ()) -> bool {
-unlikely!(ptr.is_null()) != 0 || IS_ERR_VALUE!(ptr as u64) != 0
+    unlikely!(ptr.is_null()) != 0 || IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
@@ -2919,7 +3025,6 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct orc_entry {
@@ -2928,13 +3033,12 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits117U0,
 }
 
-
 fn vmemdup_array_user(src: *const (), n: u64, size: u64) -> *mut () {
-let mut nbytes: u64 = 0;
-if check_mul_overflow!(n, size, core::ptr::addr_of_mut!(nbytes)) {
-return ERR_PTR(75i32.wrapping_neg() as i64);
-}
-unsafe { vmemdup_user(src, nbytes) }
+    let mut nbytes: u64 = 0;
+    if check_mul_overflow!(n, size, core::ptr::addr_of_mut!(nbytes)) {
+        return ERR_PTR(EOVERFLOW.wrapping_neg() as i64);
+    }
+    unsafe { vmemdup_user(src, nbytes) }
 }
 
 // strscpy - Copy a C-string into a sized buffer
@@ -2963,7 +3067,6 @@ struct cpumask {
     bits: [u64; 1],
 }
 
-
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
 //
@@ -2975,9 +3078,7 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
-fn might_fault() {
-}
+fn might_fault() {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3002,12 +3103,9 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3019,20 +3117,17 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3043,14 +3138,12 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3060,12 +3153,9 @@ struct restart_block {
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3076,7 +3166,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3085,7 +3174,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3098,7 +3186,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3108,14 +3195,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3126,14 +3211,12 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3142,17 +3225,15 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3160,13 +3241,11 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3174,22 +3253,18 @@ struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3202,18 +3277,13 @@ struct futex_sched_data {
     state: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3223,10 +3293,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3236,19 +3305,15 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3257,32 +3322,25 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3292,7 +3350,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -3300,7 +3357,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3310,13 +3366,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3325,13 +3379,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3339,7 +3391,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3355,12 +3406,9 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3371,28 +3419,23 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3401,13 +3444,11 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3415,7 +3456,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3429,13 +3469,11 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3443,7 +3481,6 @@ struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3454,7 +3491,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3462,7 +3498,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3474,14 +3509,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3493,7 +3526,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -3502,14 +3534,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3519,14 +3549,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3536,30 +3564,25 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3567,16 +3590,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3587,14 +3608,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3604,7 +3623,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -3612,7 +3630,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3626,14 +3643,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3643,7 +3658,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -3651,7 +3665,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3661,21 +3674,17 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3683,12 +3692,9 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3697,14 +3703,12 @@ struct rseq_ids {
     node_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3715,14 +3719,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3732,7 +3734,6 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
@@ -3740,14 +3741,12 @@ union __SlateRecord_rseq_types_h_52 {
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_54 {
     fatal: u8,
     slowpath: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3759,7 +3758,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_74 {
@@ -3767,14 +3765,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3784,13 +3780,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3809,20 +3803,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3831,20 +3822,17 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3854,7 +3842,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -3862,16 +3849,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3879,7 +3864,6 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -3930,48 +3914,33 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3985,66 +3954,45 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4052,7 +4000,6 @@ struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4067,7 +4014,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4098,7 +4044,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4131,24 +4076,17 @@ struct sched_entity {
     avg: sched_avg,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4161,7 +4099,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4183,14 +4120,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -4200,19 +4135,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4331,16 +4262,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4424,12 +4355,9 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 // I am an IDLE thread
 // Allocating memory to free memory. See memalloc_noreclaim_save()
@@ -4455,7 +4383,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -4464,7 +4391,6 @@ struct __SlateRecord_sched_h_791 {
     exp_hint: u8,
     need_mb: u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4480,14 +4406,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct old_timespec32 {
     tv_sec: i32,
     tv_nsec: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4501,8 +4425,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -4521,7 +4445,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4529,12 +4452,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4543,13 +4463,11 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4557,7 +4475,6 @@ struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -4688,47 +4605,35 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4737,12 +4642,9 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4751,12 +4653,9 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
@@ -4764,7 +4663,7 @@ struct user_namespace {
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -4775,7 +4674,6 @@ struct delayed_work {
     wq: *mut workqueue_struct,
     cpu: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4788,14 +4686,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4819,7 +4715,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -4832,13 +4727,11 @@ struct srcu_node {
     grphi: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4861,7 +4754,7 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
@@ -4869,12 +4762,9 @@ struct srcu_usage {
     srcu_ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4886,12 +4776,9 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4902,7 +4789,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -4911,7 +4797,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -4919,7 +4804,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4937,14 +4821,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4961,19 +4843,15 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4984,14 +4862,12 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5001,7 +4877,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -5010,14 +4885,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5026,12 +4899,11 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -5039,30 +4911,27 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5071,14 +4940,12 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
     autask: arch_uprobe_task,
     vaddr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5087,19 +4954,15 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5110,25 +4973,19 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5137,7 +4994,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5148,21 +5004,17 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits396U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5174,7 +5026,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5183,7 +5034,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5194,14 +5044,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5210,22 +5058,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5234,14 +5078,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5252,13 +5094,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5267,19 +5108,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5289,14 +5128,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5313,7 +5150,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -5323,7 +5160,6 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -5331,15 +5167,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5348,17 +5182,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5367,18 +5199,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5387,14 +5217,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5404,14 +5232,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5424,15 +5250,13 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5440,7 +5264,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -5456,9 +5279,7 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
-
-fn check_object_size(ptr: *const (), n: u64, to_user: bool) {
-}
+fn check_object_size(ptr: *const (), n: u64, to_user: bool) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5467,7 +5288,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5478,14 +5298,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5496,58 +5314,66 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 fn copy_overflow(size: i32, count: u64) {
-if IS_ENABLED__2!() != 0 {
-unsafe { __copy_overflow(size, count) };
-}
+    if IS_ENABLED__2!() != 0 {
+        unsafe { __copy_overflow(size, count) };
+    }
 }
 
 #[inline(always)]
 fn check_copy_size(addr: *const (), bytes: u64, is_source: bool) -> bool {
-let sz: i32 = (unsafe { __slate_intrinsic_2913c0303de876b3(addr, const { false as bool }, const { false as bool }, const { false as bool }) }) as i32;
-if unlikely!(sz >= 0 && (sz as u64) < bytes) != 0 {
-if !unsafe { __slate_intrinsic_f217c4720f04f6db(bytes) } {
-copy_overflow(sz, bytes);
-} else {
-if is_source {
-unsafe { __bad_copy_from() };
-} else {
-unsafe { __bad_copy_to() };
-}
-}
-return false;
-}
-let mut __v0: i64;
-let __ret_warn_on: i32 = (bytes > 2147483647u64) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("203: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 203b - ., 3; .popsection\n# {0}", const 203 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_check_copy_size_1, sym __slate_asm_string_check_copy_size_2, const 57 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("204: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 204b - ., 4; .popsection\n# {0}", const 204 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return false;
-}
-check_object_size(addr, bytes, is_source);
-true
+    let sz: i32 = unsafe {
+        __slate_intrinsic_2913c0303de876b3(
+            addr,
+            const { false },
+            const { false },
+            const { false },
+        ) as i32
+    };
+    if unlikely!(sz >= 0 && (sz as u64) < bytes) != 0 {
+        if !unsafe { __slate_intrinsic_f217c4720f04f6db(bytes) } {
+            copy_overflow(sz, bytes);
+        } else {
+            if is_source {
+                unsafe { __bad_copy_from() };
+            } else {
+                unsafe { __bad_copy_to() };
+            }
+        }
+        return false;
+    }
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (bytes > (INT_MAX as u64)) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "203: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 203b - ., 3; .popsection\n# {0}",
+                const 203i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_check_copy_size_1,
+                sym __slate_asm_string_check_copy_size_2,
+                const 57i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "204: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 204b - ., 4; .popsection\n# {0}",
+                const 204i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return false;
+    }
+    check_object_size(addr, bytes, is_source);
+    true
 }
 
 #[repr(C)]
@@ -5557,14 +5383,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_926 {
     __slate_anon_0: __SlateRecord_mm_types_h_927,
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5573,20 +5397,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5595,7 +5415,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb_subtree_last: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
@@ -5603,18 +5422,13 @@ struct kvec {
     iov_len: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5627,11 +5441,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -5643,7 +5457,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -5664,47 +5478,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5717,7 +5524,6 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct shrink_control {
@@ -5728,18 +5534,13 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5754,9 +5555,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5766,14 +5566,11 @@ struct xarray {
     xa_head: *mut (),
 }
 
-
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5783,14 +5580,12 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5799,14 +5594,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5819,19 +5612,15 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_vec {
-}
-
+struct bio_vec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5841,12 +5630,9 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5855,13 +5641,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -5873,21 +5657,20 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[inline(always)]
 fn copy_from_user(to: *mut (), from: *const (), n: u64) -> u64 {
-if !check_copy_size(to as *const (), n, false) {
-return n;
-}
-unsafe { _copy_from_user(to, from, n) }
+    if !check_copy_size(to as *const (), n, false) {
+        return n;
+    }
+    unsafe { _copy_from_user(to, from, n) }
 }
 
 #[inline(always)]
 fn copy_to_user(to: *mut (), from: *const (), n: u64) -> u64 {
-if !check_copy_size(from, n, true) {
-return n;
-}
-unsafe { _copy_to_user(to, from, n) }
+    if !check_copy_size(from, n, true) {
+        return n;
+    }
+    unsafe { _copy_to_user(to, from, n) }
 }
 
 #[repr(C)]
@@ -5896,7 +5679,6 @@ struct __SlateRecord_capability_h_24 {
     val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct assoc_array {
@@ -5904,12 +5686,9 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5918,7 +5697,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5930,7 +5708,6 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
@@ -5938,12 +5715,9 @@ union key_payload {
     data: [*mut (); 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5953,12 +5727,9 @@ struct key_restriction {
     keytype: *mut key_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5971,8 +5742,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -5983,12 +5754,9 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5996,22 +5764,20 @@ struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6020,7 +5786,6 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
@@ -6028,19 +5793,18 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -6060,7 +5824,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -6072,7 +5835,6 @@ struct upid {
     ns: *mut pid_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -6080,12 +5842,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6094,14 +5853,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6113,7 +5870,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -6121,14 +5877,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6144,7 +5898,6 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cred_h_147 {
@@ -6152,15 +5905,12 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 #[repr(C)]
@@ -6172,20 +5922,22 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -6196,7 +5948,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6210,7 +5961,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -6218,34 +5968,27 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6254,21 +5997,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -6283,7 +6024,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits275U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -6333,35 +6074,36 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_361() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_361() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6372,7 +6114,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -6380,16 +6121,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6397,7 +6136,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6413,7 +6151,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -6428,7 +6165,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -6438,14 +6174,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6460,7 +6195,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -6472,11 +6206,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6499,7 +6232,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -6515,7 +6247,6 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
@@ -6523,18 +6254,13 @@ struct qc_state {
     s_state: [qc_type_state; 3],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct backing_dev_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backing_dev_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct block_device {
-}
-
+struct block_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6549,60 +6275,41 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct writeback_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct writeback_control {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6620,7 +6327,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -6629,7 +6335,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6641,7 +6346,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
@@ -6649,14 +6353,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6667,7 +6369,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6702,7 +6403,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
@@ -6710,14 +6410,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6739,7 +6437,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -6760,7 +6458,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -6769,7 +6467,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -6790,16 +6488,13 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
 // Update the on-disk [acm]times lazily
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6807,7 +6502,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6818,19 +6512,15 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6839,7 +6529,6 @@ struct qstr {
     name: *const u8,
 }
 
-
 // 192 bytes
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6847,7 +6536,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6870,7 +6558,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -6891,14 +6578,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6907,27 +6592,21 @@ struct delayed_call {
     arg: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6938,100 +6617,81 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_386() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_386() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -7040,14 +6700,13 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits550U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7056,14 +6715,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7072,12 +6729,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7085,7 +6739,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7096,7 +6749,6 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref {
@@ -7104,12 +6756,9 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -7117,28 +6766,40 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[repr(C)]
@@ -7148,14 +6809,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7166,141 +6825,135 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_392() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}", const 393 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_392() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}",
+                const 393i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 // __alloc_objs - Allocate objects of a given type using
 // @KMALLOC: which size-based kmalloc wrapper to allocate with.
@@ -7311,12 +6964,17 @@ struct io_uring_cmd {
 // Returns: Newly allocated pointer to (first) @TYPE of @COUNT-many
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
-fn _kmalloc_array_noprof(n: u64, size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-let mut bytes: u64 = 0;
-if unlikely!(check_mul_overflow!(n, size, core::ptr::addr_of_mut!(bytes))) != 0 {
-return core::ptr::null_mut::<()>();
-}
-_kmalloc_noprof(bytes, flags, token)
+fn _kmalloc_array_noprof(
+    n: u64,
+    size: u64,
+    flags: u32,
+    token: __SlateRecord_slab_h_532,
+) -> *mut () {
+    let mut bytes: u64 = 0;
+    if unlikely!(check_mul_overflow!(n, size, core::ptr::addr_of_mut!(bytes))) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    _kmalloc_noprof(bytes, flags, token)
 }
 
 // kcalloc - allocate memory for an array. The memory is set to zero.
@@ -7324,47 +6982,38 @@ _kmalloc_noprof(bytes, flags, token)
 // @size: element size.
 // @flags: the type of memory to allocate (see kmalloc).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[inline(always)]
 fn __free_kvfree(p: *mut ()) {
-let _T: *mut () = unsafe { *(p as *mut *mut ()) };
-if !IS_ERR_OR_NULL(_T as *const ()) {
-unsafe { kvfree(_T as *const ()) };
-}
+    let _T: *mut () = unsafe { *(p as *mut *mut ()) };
+    if !IS_ERR_OR_NULL(_T as *const ()) {
+        unsafe { kvfree(_T as *const ()) };
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ns_common {
-}
-
+struct ns_common {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -7391,7 +7040,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7405,7 +7053,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7430,7 +7077,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -7438,7 +7084,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -7449,7 +7095,6 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -7458,13 +7103,11 @@ union __SlateRecord_kernfs_h_221 {
     attr: kernfs_elem_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7474,8 +7117,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -7506,12 +7149,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -7522,7 +7165,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -7532,11 +7174,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7549,7 +7190,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7572,9 +7212,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7583,14 +7222,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7602,7 +7239,6 @@ struct fasync_struct {
     fa_file: *mut file,
     fa_rcu: callback_head,
 }
-
 
 // Multigrain timestamps
 //
@@ -7619,7 +7255,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7660,7 +7295,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7692,7 +7326,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -7727,7 +7360,6 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
@@ -7735,13 +7367,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7751,7 +7381,6 @@ union __SlateRecord_moduleparam_h_89 {
     arr: *const kparam_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list_head {
@@ -7759,7 +7388,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7783,7 +7411,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -7795,7 +7422,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_dir {
@@ -7805,13 +7431,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7822,18 +7446,15 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -7847,7 +7468,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7865,7 +7485,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits618U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7885,7 +7504,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -7897,36 +7515,25 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7934,7 +7541,6 @@ struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7946,7 +7552,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7961,14 +7566,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7977,12 +7580,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7994,7 +7594,6 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
@@ -8002,14 +7601,12 @@ union __SlateRecord_mm_h_768 {
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -8025,7 +7622,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits561U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -8034,9 +7630,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8048,7 +7643,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -8057,12 +7651,9 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8073,7 +7664,6 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -8083,12 +7673,9 @@ struct kernel_param_ops {
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8102,7 +7689,6 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
@@ -8110,12 +7696,9 @@ struct kparam_string {
     string: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fwnode_handle {
-}
-
+struct fwnode_handle {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8127,13 +7710,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8141,7 +7722,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8151,7 +7731,6 @@ struct mod_arch_specific {
     orc_unwind: *mut orc_entry,
     its_pages: its_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8163,19 +7742,15 @@ struct module_kobject {
     kobj_completion: *mut completion,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8188,30 +7763,21 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8219,7 +7785,6 @@ struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8230,7 +7795,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8240,7 +7804,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8302,9 +7865,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8313,18 +7875,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8333,21 +7890,14 @@ struct unipair {
     fontpos: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct serial_icounter_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct serial_icounter_struct {
-}
+struct serial_struct {}
 
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct serial_struct {
-}
-
-
-// start of Direct Font Region
-// Direct Font Region bitmask
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct console_font {
@@ -8357,12 +7907,9 @@ struct console_font {
     data: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8375,7 +7922,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -8384,7 +7930,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8400,7 +7945,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -8418,7 +7962,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8440,7 +7983,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -8500,14 +8042,12 @@ struct ktermios {
     c_ospeed: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_tty_buffer_h_11 {
     next: *mut tty_buffer,
     free: llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8518,13 +8058,11 @@ struct winsize {
     ws_ypixel: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8554,14 +8092,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_tty_port_h_118 {
     __slate_anon_0: __SlateRecord_tty_port_h_118_2,
     buf: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8574,7 +8110,6 @@ union __SlateRecord_tty_port_h_118_2 {
     ptr_const: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_tty_h_212 {
@@ -8582,7 +8117,6 @@ struct __SlateRecord_tty_h_212 {
     stopped: bool,
     tco_stopped: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8594,14 +8128,12 @@ struct __SlateRecord_tty_h_218 {
     packet: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8620,8 +8152,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits677U2,
     links_count: u32,
     request: u32,
@@ -8639,7 +8171,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits677U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -8651,7 +8182,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8680,7 +8210,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -8694,10 +8223,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8708,7 +8236,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -8717,7 +8244,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8744,726 +8270,542 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_244 {
-}
-
+struct __SlateRecord_consolemap_c_244 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_3 {
-}
+struct __SlateRecord_consolemap_c_281_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_5 {
-}
-
+struct __SlateRecord_consolemap_c_281_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_6 {
-}
+struct __SlateRecord_consolemap_c_281_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_7 {
-}
-
+struct __SlateRecord_consolemap_c_281_7 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_8 {
-}
+struct __SlateRecord_consolemap_c_281_8 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_9 {
-}
-
+struct __SlateRecord_consolemap_c_281_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_10 {
-}
+struct __SlateRecord_consolemap_c_281_10 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_11 {
-}
-
+struct __SlateRecord_consolemap_c_281_11 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_13 {
-}
+struct __SlateRecord_consolemap_c_281_13 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_14 {
-}
-
+struct __SlateRecord_consolemap_c_281_14 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_17 {
-}
+struct __SlateRecord_consolemap_c_281_17 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_19 {
-}
-
+struct __SlateRecord_consolemap_c_281_19 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_20 {
-}
+struct __SlateRecord_consolemap_c_281_20 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_21 {
-}
+struct __SlateRecord_consolemap_c_281_21 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_22 {
-}
-
+struct __SlateRecord_consolemap_c_281_22 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_23 {
-}
+struct __SlateRecord_consolemap_c_281_23 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_24 {
-}
-
+struct __SlateRecord_consolemap_c_281_24 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_25 {
-}
+struct __SlateRecord_consolemap_c_281_25 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_27 {
-}
-
+struct __SlateRecord_consolemap_c_281_27 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_28 {
-}
+struct __SlateRecord_consolemap_c_281_28 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_31 {
-}
-
+struct __SlateRecord_consolemap_c_281_31 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_33 {
-}
+struct __SlateRecord_consolemap_c_281_33 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_34 {
-}
+struct __SlateRecord_consolemap_c_281_34 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_35 {
-}
-
+struct __SlateRecord_consolemap_c_281_35 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_36 {
-}
+struct __SlateRecord_consolemap_c_281_36 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_37 {
-}
-
+struct __SlateRecord_consolemap_c_281_37 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_38 {
-}
+struct __SlateRecord_consolemap_c_281_38 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_39 {
-}
-
+struct __SlateRecord_consolemap_c_281_39 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_41 {
-}
+struct __SlateRecord_consolemap_c_281_41 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_281_42 {
-}
-
+struct __SlateRecord_consolemap_c_281_42 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_358 {
-}
+struct __SlateRecord_consolemap_c_358 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_378 {
-}
+struct __SlateRecord_consolemap_c_378 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_440 {
-}
-
+struct __SlateRecord_consolemap_c_440 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_511_3 {
-}
+struct __SlateRecord_consolemap_c_511_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_511_5 {
-}
-
+struct __SlateRecord_consolemap_c_511_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_511_6 {
-}
+struct __SlateRecord_consolemap_c_511_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_511_7 {
-}
-
+struct __SlateRecord_consolemap_c_511_7 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_511_8 {
-}
+struct __SlateRecord_consolemap_c_511_8 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_511_9 {
-}
-
+struct __SlateRecord_consolemap_c_511_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_511_10 {
-}
+struct __SlateRecord_consolemap_c_511_10 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_511_11 {
-}
-
+struct __SlateRecord_consolemap_c_511_11 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_511_13 {
-}
+struct __SlateRecord_consolemap_c_511_13 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_511_14 {
-}
-
+struct __SlateRecord_consolemap_c_511_14 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_520_3 {
-}
+struct __SlateRecord_consolemap_c_520_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_520_5 {
-}
-
+struct __SlateRecord_consolemap_c_520_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_520_6 {
-}
+struct __SlateRecord_consolemap_c_520_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_520_7 {
-}
-
+struct __SlateRecord_consolemap_c_520_7 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_520_8 {
-}
+struct __SlateRecord_consolemap_c_520_8 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_520_9 {
-}
+struct __SlateRecord_consolemap_c_520_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_520_10 {
-}
-
+struct __SlateRecord_consolemap_c_520_10 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_520_11 {
-}
+struct __SlateRecord_consolemap_c_520_11 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_520_13 {
-}
-
+struct __SlateRecord_consolemap_c_520_13 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_520_14 {
-}
+struct __SlateRecord_consolemap_c_520_14 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_531_3 {
-}
-
+struct __SlateRecord_consolemap_c_531_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_531_5 {
-}
+struct __SlateRecord_consolemap_c_531_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_531_6 {
-}
-
+struct __SlateRecord_consolemap_c_531_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_531_7 {
-}
+struct __SlateRecord_consolemap_c_531_7 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_531_8 {
-}
+struct __SlateRecord_consolemap_c_531_8 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_531_9 {
-}
-
+struct __SlateRecord_consolemap_c_531_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_531_10 {
-}
+struct __SlateRecord_consolemap_c_531_10 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_531_11 {
-}
-
+struct __SlateRecord_consolemap_c_531_11 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_531_13 {
-}
+struct __SlateRecord_consolemap_c_531_13 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_531_14 {
-}
-
+struct __SlateRecord_consolemap_c_531_14 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_6 {
-}
+struct __SlateRecord_consolemap_c_804_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_7 {
-}
-
+struct __SlateRecord_consolemap_c_804_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_8 {
-}
+struct __SlateRecord_consolemap_c_804_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_9 {
-}
+struct __SlateRecord_consolemap_c_804_7 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_10 {
-}
-
+struct __SlateRecord_consolemap_c_804_8 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_11 {
-}
+struct __SlateRecord_consolemap_c_804_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_13 {
-}
-
+struct __SlateRecord_consolemap_c_804_10 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_14 {
-}
+struct __SlateRecord_consolemap_c_804_11 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_20 {
-}
-
+struct __SlateRecord_consolemap_c_804_13 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_21 {
-}
+struct __SlateRecord_consolemap_c_804_14 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_22 {
-}
-
+struct __SlateRecord_consolemap_c_804_17 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_23 {
-}
+struct __SlateRecord_consolemap_c_804_19 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_24 {
-}
-
+struct __SlateRecord_consolemap_c_804_20 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_25 {
-}
+struct __SlateRecord_consolemap_c_804_21 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_27 {
-}
-
+struct __SlateRecord_consolemap_c_804_22 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_28 {
-}
+struct __SlateRecord_consolemap_c_804_23 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_34 {
-}
-
+struct __SlateRecord_consolemap_c_804_24 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_35 {
-}
+struct __SlateRecord_consolemap_c_804_25 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_36 {
-}
-
+struct __SlateRecord_consolemap_c_804_27 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_37 {
-}
+struct __SlateRecord_consolemap_c_804_28 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_38 {
-}
+struct __SlateRecord_consolemap_c_804_31 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_39 {
-}
-
+struct __SlateRecord_consolemap_c_804_33 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_41 {
-}
+struct __SlateRecord_consolemap_c_804_34 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_804_42 {
-}
-
+struct __SlateRecord_consolemap_c_804_35 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_843 {
-}
+struct __SlateRecord_consolemap_c_804_36 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_872_3 {
-}
-
+struct __SlateRecord_consolemap_c_804_37 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_872_5 {
-}
+struct __SlateRecord_consolemap_c_804_38 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_872_6 {
-}
-
+struct __SlateRecord_consolemap_c_804_39 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_872_7 {
-}
+struct __SlateRecord_consolemap_c_804_41 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_872_8 {
-}
+struct __SlateRecord_consolemap_c_804_42 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_872_9 {
-}
-
+struct __SlateRecord_consolemap_c_843 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_872_10 {
-}
+struct __SlateRecord_consolemap_c_872_3 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_872_11 {
-}
-
+struct __SlateRecord_consolemap_c_872_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_872_13 {
-}
+struct __SlateRecord_consolemap_c_872_6 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_872_14 {
-}
-
+struct __SlateRecord_consolemap_c_872_7 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_876_3 {
-}
+struct __SlateRecord_consolemap_c_872_8 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_876_5 {
-}
-
+struct __SlateRecord_consolemap_c_872_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_876_6 {
-}
+struct __SlateRecord_consolemap_c_872_10 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_876_7 {
-}
+struct __SlateRecord_consolemap_c_872_11 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_876_8 {
-}
-
+struct __SlateRecord_consolemap_c_872_13 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_876_9 {
-}
+struct __SlateRecord_consolemap_c_872_14 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_876_10 {
-}
-
+struct __SlateRecord_consolemap_c_876_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_876_11 {
-}
+struct __SlateRecord_consolemap_c_876_5 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_876_13 {
-}
-
+struct __SlateRecord_consolemap_c_876_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_876_14 {
-}
+struct __SlateRecord_consolemap_c_876_7 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_880_3 {
-}
-
+struct __SlateRecord_consolemap_c_876_8 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_880_5 {
-}
+struct __SlateRecord_consolemap_c_876_9 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_880_6 {
-}
-
+struct __SlateRecord_consolemap_c_876_10 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_880_7 {
-}
+struct __SlateRecord_consolemap_c_876_11 {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_consolemap_c_876_13 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_880_8 {
-}
+struct __SlateRecord_consolemap_c_876_14 {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_consolemap_c_880_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_880_9 {
-}
+struct __SlateRecord_consolemap_c_880_5 {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_consolemap_c_880_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_880_10 {
-}
+struct __SlateRecord_consolemap_c_880_7 {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_consolemap_c_880_8 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_880_11 {
-}
+struct __SlateRecord_consolemap_c_880_9 {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_consolemap_c_880_10 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_880_13 {
-}
+struct __SlateRecord_consolemap_c_880_11 {}
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_consolemap_c_880_13 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_consolemap_c_880_14 {
-}
+struct __SlateRecord_consolemap_c_880_14 {}
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const USER_MAP: u32 = 3;
+
+const FIRST_MAP: u32 = 0;
 
+const LAST_MAP: u32 = 3;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -9655,30 +8997,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits112U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits118U0 {
@@ -9720,18 +9041,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits117U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits396U0 {
@@ -9778,11 +9090,105 @@ mod __slate_bits {
     }
 }
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct dev_archdata {
+impl __slate_bits::__SlateBits112U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
 }
 
+impl __slate_bits::__SlateBits117U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9790,11 +9196,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9803,7 +9208,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9814,14 +9218,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9832,7 +9234,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9877,8 +9278,13 @@ struct device {
     flags: [u64; 1],
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_inverse_translate: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_con_set_default_unimap: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_con_copy_unimap: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym inverse_translate, sym con_set_default_unimap, sym con_copy_unimap, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_inverse_translate: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_con_set_default_unimap: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_con_copy_unimap: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym inverse_translate,
+    sym con_set_default_unimap,
+    sym con_copy_unimap,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9904,7 +9310,6 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits674U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cdev {
@@ -9915,7 +9320,6 @@ struct cdev {
     dev: u32,
     count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9934,7 +9338,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -9943,7 +9346,6 @@ struct seq_operations {
     next: Option<unsafe extern "C" fn(*mut seq_file, *mut (), *mut i64) -> *mut ()>,
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9984,7 +9386,6 @@ struct tty_operations {
     proc_show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tty_driver {
@@ -10012,17 +9413,15 @@ struct tty_driver {
     tty_drivers: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ld_semaphore {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     wait_readers: u32,
     read_wait: list_head,
     write_wait: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10047,14 +9446,12 @@ struct tty_ldisc_ops {
     owner: *mut module,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tty_ldisc {
     ops: *const tty_ldisc_ops,
     tty: *mut tty_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10065,7 +9462,6 @@ struct __kfifo {
     esize: u32,
     data: *mut (),
 }
-
 
 // DECLARE_KFIFO_PTR - macro to declare a fifo pointer object
 // @fifo: name of the declared fifo
@@ -10084,7 +9480,6 @@ struct tty_buffer {
     data: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tty_bufhead {
@@ -10092,14 +9487,13 @@ struct tty_bufhead {
     flip_wq: *mut workqueue_struct,
     work: work_struct,
     lock: mutex,
-    priority: __SlateRecord_types_h_190,
+    priority: __SlateRecord_types_h_188,
     sentinel: tty_buffer,
     free: llist_head,
-    mem_used: __SlateRecord_types_h_190,
+    mem_used: __SlateRecord_types_h_188,
     mem_limit: i32,
     tail: *mut tty_buffer,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10111,7 +9505,6 @@ struct tty_port_operations {
     destruct: Option<unsafe extern "C" fn(*mut tty_port)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tty_port_client_operations {
@@ -10119,7 +9512,6 @@ struct tty_port_client_operations {
     lookahead_buf: Option<unsafe extern "C" fn(*mut tty_port, *const u8, *const u8, u64)>,
     write_wakeup: Option<unsafe extern "C" fn(*mut tty_port)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10147,7 +9539,6 @@ struct tty_port {
     kref: kref,
     client_data: *mut (),
 }
-
 
 // tty_port::iflags bits -- use atomic bit ops
 // device is initialized
@@ -10202,7 +9593,6 @@ struct tty_struct {
     SAK_work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct consw {
@@ -10229,8 +9619,7 @@ struct consw {
     con_invert_region: Option<unsafe extern "C" fn(*mut vc_data, *mut u16, i32)>,
 }
 
-
-static class_console_lock_is_conditional: bool = 0i32 != 0i32;
+static class_console_lock_is_conditional: bool = false;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10238,212 +9627,1457 @@ struct __SlateRecord_console_h_734 {
     lock: *mut (),
 }
 
-
 #[inline(always)]
 fn class_console_lock_destructor(_T: *mut __SlateRecord_console_h_734) {
-unsafe { console_unlock() };
+    unsafe { console_unlock() };
 }
 
 #[inline(always)]
-fn class_console_lock_lock_ptr(_T: &mut __SlateRecord_console_h_734) -> *mut () {
-let mut _ptr: *mut () = ((unsafe { *core::ptr::addr_of_mut!((*(_T as *mut __SlateRecord_console_h_734)).lock) }) as u64) as *mut ();
-if IS_ERR(_ptr as *const ()) {
-_ptr = core::ptr::null_mut::<()>();
-}
-_ptr
+fn class_console_lock_lock_ptr(_T: &__SlateRecord_console_h_734) -> *mut () {
+    let mut _ptr: *mut () = unsafe {
+        (*(core::ptr::addr_of!((*_T).lock) as *mut *mut ()) as u64) as *mut ()
+    };
+    if IS_ERR(_ptr as *const ()) {
+        _ptr = core::ptr::null_mut::<()>();
+    }
+    _ptr
 }
 
 #[inline(always)]
 fn class_console_lock_constructor() -> __SlateRecord_console_h_734 {
-let _t: __SlateRecord_console_h_734 = __SlateRecord_console_h_734 { lock: 1i32 as *mut () };
-unsafe { console_lock() };
-return _t;
+    let mut _t: __SlateRecord_console_h_734 = __SlateRecord_console_h_734 {
+        lock: 1i32 as *mut (),
+    };
+    let _T: *mut __SlateRecord_console_h_734 = core::ptr::addr_of_mut!(_t);
+    unsafe { console_lock() };
+    return _t;
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn conv_uni_to_pc(conp: *mut vc_data, ucs: i64) -> i32 {
-let mut glyph: u16 = 0;
-// Only 16-bit codes supported at this time
-if ucs > 65535 {
-return 4i32.wrapping_neg();
-} else {
-if ucs < 32 {
-return 1i32.wrapping_neg();
-} else {
-if ucs & -512i64 == 61440 {
-return (ucs & 511) as i32;
-}
-}
-}
-// Not found
-// Not a printable character
-// UNI_DIRECT_BASE indicates the start of the region in the User Zone
-// which always has a 1:1 mapping to the currently loaded font.  The
-// UNI_DIRECT_MASK indicates the bit span of the region.
-let dict: *mut uni_pagedict = unsafe { *(*conp).uni_pagedict_loc };
-if dict.is_null() {
-return 3i32.wrapping_neg();
-}
-let mut __v0: u64;
-loop {
-if __bf_cast_unsigned!(((((const { core::mem::size_of::<__SlateRecord_consolemap_c_872_3>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15))) > __bf_cast_unsigned!(18446744073709551615u64) {
-unsafe { __compiletime_assert_563() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v2: u64;
-loop {
-if false {
-unsafe { __compiletime_assert_564() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_872_5>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)) == 0 {
-unsafe { __compiletime_assert_565() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { !((core::mem::size_of::<__SlateRecord_consolemap_c_872_6>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_872_7>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)) & 0u64 } else { 0u64 }) != 0 {
-unsafe { __compiletime_assert_566() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_872_8>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_872_9>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_872_10>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_872_11>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_567() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v2 = ((ucs as u64) & (core::mem::size_of::<__SlateRecord_consolemap_c_872_13>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15))) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_872_14>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32);
-__v0 = __v2;
-let dir: *mut *mut u16 = unsafe { *((*dict).uni_pgdir.as_mut_ptr() as *mut *mut *mut u16).wrapping_offset(__v0 as isize) };
-if dir.is_null() {
-return 4i32.wrapping_neg();
-}
-let mut __v7: u64;
-loop {
-if __bf_cast_unsigned!(((((const { core::mem::size_of::<__SlateRecord_consolemap_c_876_3>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10))) > __bf_cast_unsigned!(18446744073709551615u64) {
-unsafe { __compiletime_assert_568() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v9: u64;
-loop {
-if false {
-unsafe { __compiletime_assert_569() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_876_5>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)) == 0 {
-unsafe { __compiletime_assert_570() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { !((core::mem::size_of::<__SlateRecord_consolemap_c_876_6>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_876_7>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)) & 0u64 } else { 0u64 }) != 0 {
-unsafe { __compiletime_assert_571() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_876_8>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_876_9>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_876_10>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_876_11>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_572() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v9 = ((ucs as u64) & (core::mem::size_of::<__SlateRecord_consolemap_c_876_13>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10))) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_876_14>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32);
-__v7 = __v9;
-let row: *mut u16 = unsafe { *dir.wrapping_offset(__v7 as isize) };
-if row.is_null() {
-return 4i32.wrapping_neg();
-}
-let mut __v14: u64;
-loop {
-if __bf_cast_unsigned!(((((const { core::mem::size_of::<__SlateRecord_consolemap_c_880_3>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5))) > __bf_cast_unsigned!(18446744073709551615u64) {
-unsafe { __compiletime_assert_573() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v16: u64;
-loop {
-if false {
-unsafe { __compiletime_assert_574() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_880_5>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) == 0 {
-unsafe { __compiletime_assert_575() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { !((core::mem::size_of::<__SlateRecord_consolemap_c_880_6>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_880_7>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)) & 0u64 } else { 0u64 }) != 0 {
-unsafe { __compiletime_assert_576() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_880_8>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_880_9>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_880_10>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_880_11>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_577() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v16 = ((ucs as u64) & (core::mem::size_of::<__SlateRecord_consolemap_c_880_13>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5))) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_880_14>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32);
-__v14 = __v16;
-glyph = unsafe { *row.wrapping_offset(__v14 as isize) };
-if (glyph as i32) >= 512 {
-return 4i32.wrapping_neg();
-}
-glyph as i32
+    let mut dict: *mut uni_pagedict = core::ptr::null_mut();
+    let mut dir: *mut *mut u16 = core::ptr::null_mut();
+    let mut row: *mut u16 = core::ptr::null_mut();
+    let mut glyph: u16 = 0;
+    // Only 16-bit codes supported at this time
+    if ucs > 0xffff {
+        return -4;
+    } else {
+        if ucs < 0x20 {
+            return -1;
+        } else {
+            if ucs & (!UNI_DIRECT_MASK as i64) == (UNI_DIRECT_BASE as i64) {
+                return (ucs & (UNI_DIRECT_MASK as i64)) as i32;
+            }
+        }
+    } // Not found
+    // Not a printable character
+    // UNI_DIRECT_BASE indicates the start of the region in the User Zone
+    // which always has a 1:1 mapping to the currently loaded font.  The
+    // UNI_DIRECT_MASK indicates the bit span of the region.
+    dict = unsafe { *(*conp).uni_pagedict_loc };
+    if ::slate_support::opaque_is_null(dict) {
+        return -3;
+    }
+    let mut __v0: u64;
+    if __bf_cast_unsigned!(
+        (((const { core::mem::size_of::<__SlateRecord_consolemap_c_872_3>() }) as i32)
+                as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                    as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ),
+                    ) << 11i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(
+                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                    )
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                            as u64,
+                                    ),
+                        )
+                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(15),
+            ) as u64
+    ) > __bf_cast_unsigned!(!0u64) {
+        unsafe { __compiletime_assert_563() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v1: u64;
+    if false {
+        unsafe { __compiletime_assert_564() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_872_5>() }) as i32)
+            as u64)
+        .wrapping_add(
+            ((1i32 as u64)
+                    << 8u64
+                        .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_sub(1)
+                        .wrapping_sub((((-1i32 as u64) < (1i32 as u64)) as i32) as u64))
+                .wrapping_sub(1)
+                .wrapping_add(
+                    (1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ),
+                ) << 11i32
+                & ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    )
+                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_mul(8)
+                        .wrapping_sub(1)
+                        .wrapping_sub(15),
+        ) as u64) == 0 {
+        unsafe { __compiletime_assert_565() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (if true {
+        !((((core::mem::size_of::<__SlateRecord_consolemap_c_872_6>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 11i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(15),
+            ) as u64)
+            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_872_7>() as i32)
+                        as u64)
+                    .wrapping_add(
+                        ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            ) << 11i32
+                            & ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                )
+                                >> (core::mem::size_of::<u64>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(15),
+                    ) as u64)
+                .trailing_zeros() as i32)) & (0u32.wrapping_add(0u32) as u64)
+    } else {
+        0u64
+    }) != 0 {
+        unsafe { __compiletime_assert_566() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (((core::mem::size_of::<__SlateRecord_consolemap_c_872_8>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 11i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(15),
+            ) as u64)
+        .wrapping_add(
+            1u64
+                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_872_9>() as i32)
+                            as u64)
+                        .wrapping_add(
+                            ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                ) << 11i32
+                                & ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u64>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(15),
+                        ) as u64)
+                    .trailing_zeros() as i32),
+        )
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_872_10>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 11i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(15),
+                ) as u64)
+            .wrapping_add(
+                1u64
+                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_872_11>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 11i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(15),
+                            ) as u64)
+                        .trailing_zeros() as i32),
+            )
+            .wrapping_sub(1) != 0 {
+        unsafe { __compiletime_assert_567() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = (((ucs as u64)
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_872_13>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 11i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(15),
+            ) as u64))
+        >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_872_14>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 11i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(15),
+                ) as u64)
+            .trailing_zeros() as i32)) as u64;
+    __v0 = __v1;
+    dir = unsafe { *(*dict).uni_pgdir.as_mut_ptr().wrapping_offset(__v0 as isize) };
+    if ::slate_support::opaque_is_null(dir) {
+        return -4;
+    }
+    let mut __v2: u64;
+    if __bf_cast_unsigned!(
+        (((const { core::mem::size_of::<__SlateRecord_consolemap_c_876_3>() }) as i32)
+                as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                    as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ),
+                    ) << 6i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(
+                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                    )
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                            as u64,
+                                    ),
+                        )
+                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(10),
+            ) as u64
+    ) > __bf_cast_unsigned!(!0u64) {
+        unsafe { __compiletime_assert_568() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v3: u64;
+    if false {
+        unsafe { __compiletime_assert_569() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_876_5>() }) as i32)
+            as u64)
+        .wrapping_add(
+            ((1i32 as u64)
+                    << 8u64
+                        .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_sub(1)
+                        .wrapping_sub((((-1i32 as u64) < (1i32 as u64)) as i32) as u64))
+                .wrapping_sub(1)
+                .wrapping_add(
+                    (1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ),
+                ) << 6i32
+                & ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    )
+                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_mul(8)
+                        .wrapping_sub(1)
+                        .wrapping_sub(10),
+        ) as u64) == 0 {
+        unsafe { __compiletime_assert_570() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (if true {
+        !((((core::mem::size_of::<__SlateRecord_consolemap_c_876_6>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 6i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(10),
+            ) as u64)
+            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_876_7>() as i32)
+                        as u64)
+                    .wrapping_add(
+                        ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            ) << 6i32
+                            & ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                )
+                                >> (core::mem::size_of::<u64>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(10),
+                    ) as u64)
+                .trailing_zeros() as i32)) & (0u32.wrapping_add(0u32) as u64)
+    } else {
+        0u64
+    }) != 0 {
+        unsafe { __compiletime_assert_571() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (((core::mem::size_of::<__SlateRecord_consolemap_c_876_8>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 6i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(10),
+            ) as u64)
+        .wrapping_add(
+            1u64
+                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_876_9>() as i32)
+                            as u64)
+                        .wrapping_add(
+                            ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                ) << 6i32
+                                & ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u64>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(10),
+                        ) as u64)
+                    .trailing_zeros() as i32),
+        )
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_876_10>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 6i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(10),
+                ) as u64)
+            .wrapping_add(
+                1u64
+                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_876_11>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 6i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(10),
+                            ) as u64)
+                        .trailing_zeros() as i32),
+            )
+            .wrapping_sub(1) != 0 {
+        unsafe { __compiletime_assert_572() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v3 = (((ucs as u64)
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_876_13>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 6i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(10),
+            ) as u64))
+        >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_876_14>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 6i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(10),
+                ) as u64)
+            .trailing_zeros() as i32)) as u64;
+    __v2 = __v3;
+    row = unsafe { *dir.wrapping_offset(__v2 as isize) };
+    if ::slate_support::opaque_is_null(row) {
+        return -4;
+    }
+    let mut __v4: u64;
+    if __bf_cast_unsigned!(
+        (((const { core::mem::size_of::<__SlateRecord_consolemap_c_880_3>() }) as i32)
+                as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                    as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ),
+                    ) << 0i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(
+                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                    )
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                            as u64,
+                                    ),
+                        )
+                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(5),
+            ) as u64
+    ) > __bf_cast_unsigned!(!0u64) {
+        unsafe { __compiletime_assert_573() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v5: u64;
+    if false {
+        unsafe { __compiletime_assert_574() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_880_5>() }) as i32)
+            as u64)
+        .wrapping_add(
+            ((1i32 as u64)
+                    << 8u64
+                        .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_sub(1)
+                        .wrapping_sub((((-1i32 as u64) < (1i32 as u64)) as i32) as u64))
+                .wrapping_sub(1)
+                .wrapping_add(
+                    (1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ),
+                ) << 0i32
+                & ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    )
+                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_mul(8)
+                        .wrapping_sub(1)
+                        .wrapping_sub(5),
+        ) as u64) == 0 {
+        unsafe { __compiletime_assert_575() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (if true {
+        !((((core::mem::size_of::<__SlateRecord_consolemap_c_880_6>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 0i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(5),
+            ) as u64)
+            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_880_7>() as i32)
+                        as u64)
+                    .wrapping_add(
+                        ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            ) << 0i32
+                            & ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                )
+                                >> (core::mem::size_of::<u64>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(5),
+                    ) as u64)
+                .trailing_zeros() as i32)) & (0u32.wrapping_add(0u32) as u64)
+    } else {
+        0u64
+    }) != 0 {
+        unsafe { __compiletime_assert_576() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (((core::mem::size_of::<__SlateRecord_consolemap_c_880_8>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 0i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(5),
+            ) as u64)
+        .wrapping_add(
+            1u64
+                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_880_9>() as i32)
+                            as u64)
+                        .wrapping_add(
+                            ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                ) << 0i32
+                                & ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u64>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(5),
+                        ) as u64)
+                    .trailing_zeros() as i32),
+        )
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_880_10>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 0i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(5),
+                ) as u64)
+            .wrapping_add(
+                1u64
+                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_880_11>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 0i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(5),
+                            ) as u64)
+                        .trailing_zeros() as i32),
+            )
+            .wrapping_sub(1) != 0 {
+        unsafe { __compiletime_assert_577() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v5 = (((ucs as u64)
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_880_13>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 0i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(5),
+            ) as u64))
+        >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_880_14>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 0i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(5),
+                ) as u64)
+            .trailing_zeros() as i32)) as u64;
+    __v4 = __v5;
+    glyph = unsafe { *row.wrapping_offset(__v4 as isize) };
+    if (glyph as i32) >= MAX_GLYPH {
+        return -4;
+    }
+    glyph as i32
 }
 
 #[repr(C)]
@@ -10455,7 +11089,6 @@ struct vt_mode {
     acqsig: i16,
     frsig: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10472,7 +11105,6 @@ struct vc_state {
     reverse: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vc_font {
@@ -10481,7 +11113,6 @@ struct vc_font {
     charcount: u32,
     data: *const u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10542,7 +11173,6 @@ struct vc_data {
     vc_saved_rows: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vc {
@@ -10550,232 +11180,1775 @@ struct vc {
     SAK_work: work_struct,
 }
 
-
 #[unsafe(no_mangle)]
-extern "C" fn con_get_unimap(vc: *mut vc_data, ct: u16, uct: *mut u16, list: *mut unipair) -> i32 {
-let mut __x: u16 = unsafe { core::mem::zeroed() };
-let mut __val_pu: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u16 = core::ptr::addr_of_mut!(__val_pu) as *mut u16;
-let mut __ptr_pu: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut () = core::ptr::addr_of_mut!(__ptr_pu) as *mut *mut ();
-let mut __ret_pu: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(__ret_pu) as *mut i32;
-let mut __UNIQUE_ID_y__561: u16 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__560: u16 = unsafe { core::mem::zeroed() };
-let mut __v23: u64 = unsafe { core::mem::zeroed() };
-let mut __v25: u64 = unsafe { core::mem::zeroed() };
-let mut row: *mut u16 = unsafe { core::mem::zeroed() };
-let mut dir: *mut *mut u16 = unsafe { core::mem::zeroed() };
-let mut scope: core::mem::MaybeUninit<__SlateRecord_console_h_734> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut __SlateRecord_console_h_734 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_console_h_734;
-let mut unilist: core::mem::MaybeUninit<*mut unipair> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut *mut unipair = core::ptr::addr_of_mut!(unilist) as *mut *mut unipair;
-let mut g: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut u32 = core::ptr::addr_of_mut!(g) as *mut u32;
-let mut r: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut u32 = core::ptr::addr_of_mut!(r) as *mut u32;
-let mut d: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut u32 = core::ptr::addr_of_mut!(d) as *mut u32;
-let mut dict: core::mem::MaybeUninit<*mut uni_pagedict> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut *mut uni_pagedict = core::ptr::addr_of_mut!(dict) as *mut *mut uni_pagedict;
-let mut ect: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut u16 = core::ptr::addr_of_mut!(ect) as *mut u16;
-let __slate_cleanup_ptr_31 = __slate_slot_31;
-let __slate_cleanup_armed_31 = core::cell::Cell::new(false);
-let __slate_cleanup_31 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_31.get() {
-unsafe { __free_kvfree(__slate_cleanup_ptr_31 as *mut _) };
-}
-});
-let __slate_cleanup_ptr_28 = __slate_slot_28;
-let __slate_cleanup_armed_28 = core::cell::Cell::new(false);
-let __slate_cleanup_28 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_28.get() {
-unsafe { class_console_lock_destructor(__slate_cleanup_ptr_28 as *mut _) };
-}
-});
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_3 = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-__slate_cleanup_armed_31.set(true);
-let __obj_size: u64 = size_mul(core::mem::size_of::<unipair>() as u64, ct as u64);
-let __v30: *mut unipair = kvmalloc_node!(__obj_size, 3264u32, 1i32.wrapping_neg()) as *mut unipair;
-*__slate_slot_31 = __v30;
-if (*__slate_slot_31).is_null() {
-return 12i32.wrapping_neg();
-} else {
-core::ptr::write(__slate_slot_28, class_console_lock_constructor());
-__slate_cleanup_armed_28.set(true);
-if !class_console_lock_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_28))).is_null() || !class_console_lock_is_conditional {
-if true {
-*__slate_slot_36 = 0;
-*__slate_slot_35 = *(*vc).uni_pagedict_loc;
-if !(*__slate_slot_35).is_null() {
-*__slate_slot_34 = 0;
-while *__slate_slot_34 < 32 {
-dir = *((*(*__slate_slot_35)).uni_pgdir.as_mut_ptr() as *mut *mut *mut u16).wrapping_offset(*__slate_slot_34 as isize);
-if !dir.is_null() {
-*__slate_slot_33 = 0;
-while *__slate_slot_33 < 32 {
-row = *dir.wrapping_offset(*__slate_slot_33 as isize);
-if !row.is_null() {
-*__slate_slot_32 = 0;
-while *__slate_slot_32 < 64 {
-if (*row as i32) < 512 {
-if (*__slate_slot_36 as i32) < (ct as i32) {
-while false {
-}
-while false {
-}
-while false {
-}
-loop {
-if (if __slate_intrinsic_1c5364fcd9da51fe(*__slate_slot_34) { !((core::mem::size_of::<__SlateRecord_consolemap_c_804_6>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_804_7>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)) & (0u32.wrapping_add(*__slate_slot_34) as u64) } else { 0u64 }) != 0 {
-__compiletime_assert_548();
-core::hint::unreachable_unchecked();
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_804_8>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_804_9>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_804_10>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_804_11>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-__compiletime_assert_549();
-core::hint::unreachable_unchecked();
-}
-if true {
-break;
-}
-}
-__v25 = (*__slate_slot_34 as u64) << ((core::mem::size_of::<__SlateRecord_consolemap_c_804_13>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_consolemap_c_804_14>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15));
-while false {
-}
-while false {
-}
-while false {
-}
-loop {
-if (if __slate_intrinsic_1c5364fcd9da51fe(*__slate_slot_33) { !((core::mem::size_of::<__SlateRecord_consolemap_c_804_20>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_804_21>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)) & (0u32.wrapping_add(*__slate_slot_33) as u64) } else { 0u64 }) != 0 {
-__compiletime_assert_553();
-core::hint::unreachable_unchecked();
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_804_22>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_804_23>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_804_24>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_804_25>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-__compiletime_assert_554();
-core::hint::unreachable_unchecked();
-}
-if true {
-break;
-}
-}
-__v23 = (*__slate_slot_33 as u64) << ((core::mem::size_of::<__SlateRecord_consolemap_c_804_27>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_consolemap_c_804_28>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10));
-while false {
-}
-while false {
-}
-while false {
-}
-loop {
-if (if __slate_intrinsic_1c5364fcd9da51fe(*__slate_slot_32) { !((core::mem::size_of::<__SlateRecord_consolemap_c_804_34>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_804_35>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)) & (0u32.wrapping_add(*__slate_slot_32) as u64) } else { 0u64 }) != 0 {
-__compiletime_assert_558();
-core::hint::unreachable_unchecked();
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_804_36>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_804_37>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_804_38>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_804_39>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-__compiletime_assert_559();
-core::hint::unreachable_unchecked();
-}
-if true {
-break;
-}
-}
-(*(*__slate_slot_31).wrapping_offset((*__slate_slot_36 as i32) as isize)).unicode = (__v25 | __v23 | (*__slate_slot_32 as u64) << ((core::mem::size_of::<__SlateRecord_consolemap_c_804_41>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_consolemap_c_804_42>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5))) as u16;
-(*(*__slate_slot_31).wrapping_offset((*__slate_slot_36 as i32) as isize)).fontpos = *row;
-}
-*__slate_slot_36 = (*__slate_slot_36 as i32).wrapping_add(1) as u16;
-}
-let __v17: u32 = *__slate_slot_32;
-*__slate_slot_32 = __v17.wrapping_add(1);
-let __v15: *mut u16 = row;
-row = __v15.wrapping_offset(1 as isize);
-}
-}
-let __v13: u32 = *__slate_slot_33;
-*__slate_slot_33 = __v13.wrapping_add(1);
-}
-}
-let __v11: u32 = *__slate_slot_34;
-*__slate_slot_34 = __v11.wrapping_add(1);
-}
-}
-}
-}
-__slate_cleanup_armed_28.set(false);
-class_console_lock_destructor(__slate_slot_28 as *mut _);
-__UNIQUE_ID_x__560 = *__slate_slot_36;
-__UNIQUE_ID_y__561 = ct;
-while false {
-}
-let __v9: i32 = if (__UNIQUE_ID_x__560 as i32) < (__UNIQUE_ID_y__561 as i32) { __UNIQUE_ID_x__560 as i32 } else { __UNIQUE_ID_y__561 as i32 };
-if copy_to_user(list as *mut (), *__slate_slot_31 as *const (), (__v9 as u64).wrapping_mul(core::mem::size_of::<unipair>() as u64)) != 0 {
-return 14i32.wrapping_neg();
-} else {
-might_fault();
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-__x = *__slate_slot_36;
-let __ptr: *mut u16 = uct;
-__chk_user_ptr!();
-*__slate_slot_3 = __ptr as *mut ();
-*__slate_slot_2 = __x;
-let __t0: u64;
-core::arch::asm!("mov %rbx, {1:r}\ncall __put_user_{0}\nmov {1:r}, %rbx", const 2 as u64, out(reg) _, inlateout("cx") *__slate_slot_3 as u64 => __t0, in("ax") *__slate_slot_2 as u16, options(att_syntax));
-*__slate_slot_4 = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-instrument_put_user__4!(__x, __ptr);
-if (*__slate_slot_4 as i64) != 0 {
-return 14i32.wrapping_neg();
-} else {
-if (*__slate_slot_36 as i32) > (ct as i32) {
-return 12i32.wrapping_neg();
-} else {
-return 0;
-}
-}
-}
-}
-}
+extern "C" fn con_get_unimap(
+    vc: *mut vc_data,
+    ct: u16,
+    uct: *mut u16,
+    list: *mut unipair,
+) -> i32 {
+    let mut ect: u16 = 0;
+    let mut dict: *mut uni_pagedict = core::ptr::null_mut();
+    let mut g: u32 = 0;
+    let mut unilist: *mut unipair = core::ptr::null_mut();
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(unilist) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || __free_kvfree(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut __v1: *mut unipair;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<unipair>() as u64, ct as u64);
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            __kvmalloc_node_noprof(
+                __obj_size,
+                1u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                -1i32,
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            __kvmalloc_node_noprof(
+                __obj_size,
+                1u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                -1i32,
+            )
+        };
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    __v1 = __v2 as *mut unipair;
+    unilist = __v1;
+    if ::slate_support::opaque_is_null(unilist) {
+        return ENOMEM.wrapping_neg();
+    }
+    {
+        let mut scope: __SlateRecord_console_h_734 = class_console_lock_constructor();
+        let __slate_cleanup_ptr_4 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_4 = ::slate_support::Guard(
+            &mut || class_console_lock_destructor(__slate_cleanup_ptr_4 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_console_lock_lock_ptr(&scope))
+            || !__is_cond_ptr!() {
+            if false {
+                break;
+            } else {
+                ect = 0;
+                dict = unsafe { *(*vc).uni_pagedict_loc };
+                if ::slate_support::opaque_is_null(dict) {
+                    break;
+                }
+                for d in 0..UNI_DIRS {
+                    let dir: *mut *mut u16 = unsafe {
+                        *(*dict).uni_pgdir.as_mut_ptr().wrapping_offset(d as isize)
+                    };
+                    if ::slate_support::opaque_is_null(dir) {
+                        continue;
+                    }
+                    for r in 0..UNI_DIR_ROWS {
+                        let mut row: *mut u16 = unsafe {
+                            *dir.wrapping_offset(r as isize)
+                        };
+                        if ::slate_support::opaque_is_null(row) {
+                            continue;
+                        }
+                        g = 0;
+                        while g < UNI_ROW_GLYPHS {
+                            if !((unsafe { *row as i32 }) >= MAX_GLYPH) {
+                                if (ect as i32) < (ct as i32) {
+                                    let mut __v9: u64;
+                                    if __bf_cast_unsigned!(
+                                        (((const {
+                                                core::mem::size_of::<__SlateRecord_consolemap_c_804_3>()
+                                            }) as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(
+                                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                                            )
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                    as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(
+                                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                                )
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                        as u64,
+                                                                ),
+                                                    ) << 11i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(
+                                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                                )
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                        as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(
+                                                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                                                    )
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                            as u64,
+                                                                    ),
+                                                        )
+                                                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(15),
+                                            ) as u64
+                                    ) > __bf_cast_unsigned!(!0u64) {
+                                        unsafe { __compiletime_assert_545() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    let mut __v10: u64;
+                                    if false {
+                                        unsafe { __compiletime_assert_546() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    if ((((const {
+                                            core::mem::size_of::<__SlateRecord_consolemap_c_804_5>()
+                                        }) as i32) as u64)
+                                        .wrapping_add(
+                                            ((1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(
+                                                            (const { core::mem::size_of::<u64>() }) as u64,
+                                                        )
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ))
+                                                .wrapping_sub(1)
+                                                .wrapping_add(
+                                                    (1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(
+                                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                                            )
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ),
+                                                ) << 11i32
+                                                & ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(
+                                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                                            )
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(
+                                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                                )
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    )
+                                                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                                        .wrapping_mul(8)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(15),
+                                        ) as u64) == 0 {
+                                        unsafe { __compiletime_assert_547() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    if (if unsafe { __slate_intrinsic_1c5364fcd9da51fe(d) } {
+                                        !((((core::mem::size_of::<__SlateRecord_consolemap_c_804_6>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 11i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(15),
+                                            ) as u64)
+                                            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_7>()
+                                                        as i32) as u64)
+                                                    .wrapping_add(
+                                                        ((1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ))
+                                                            .wrapping_sub(1)
+                                                            .wrapping_add(
+                                                                (1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ),
+                                                            ) << 11i32
+                                                            & ((1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ))
+                                                                .wrapping_sub(1)
+                                                                .wrapping_add(
+                                                                    (1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ),
+                                                                )
+                                                                >> (core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_mul(8)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(15),
+                                                    ) as u64)
+                                                .trailing_zeros() as i32)) & (0u32.wrapping_add(d) as u64)
+                                    } else {
+                                        0u64
+                                    }) != 0 {
+                                        unsafe { __compiletime_assert_548() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    if (((core::mem::size_of::<__SlateRecord_consolemap_c_804_8>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 11i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(15),
+                                            ) as u64)
+                                        .wrapping_add(
+                                            1u64
+                                                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_9>()
+                                                            as i32) as u64)
+                                                        .wrapping_add(
+                                                            ((1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ))
+                                                                .wrapping_sub(1)
+                                                                .wrapping_add(
+                                                                    (1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ),
+                                                                ) << 11i32
+                                                                & ((1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ))
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_add(
+                                                                        (1i32 as u64)
+                                                                            << 8u64
+                                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                .wrapping_sub(1)
+                                                                                .wrapping_sub(
+                                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                ),
+                                                                    )
+                                                                    >> (core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_mul(8)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(15),
+                                                        ) as u64)
+                                                    .trailing_zeros() as i32),
+                                        )
+                                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_804_10>()
+                                                    as i32) as u64)
+                                                .wrapping_add(
+                                                    ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        ) << 11i32
+                                                        & ((1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ))
+                                                            .wrapping_sub(1)
+                                                            .wrapping_add(
+                                                                (1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ),
+                                                            )
+                                                            >> (core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_mul(8)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(15),
+                                                ) as u64)
+                                            .wrapping_add(
+                                                1u64
+                                                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_11>()
+                                                                as i32) as u64)
+                                                            .wrapping_add(
+                                                                ((1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ))
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_add(
+                                                                        (1i32 as u64)
+                                                                            << 8u64
+                                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                .wrapping_sub(1)
+                                                                                .wrapping_sub(
+                                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                ),
+                                                                    ) << 11i32
+                                                                    & ((1i32 as u64)
+                                                                            << 8u64
+                                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                .wrapping_sub(1)
+                                                                                .wrapping_sub(
+                                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                ))
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_add(
+                                                                            (1i32 as u64)
+                                                                                << 8u64
+                                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                    .wrapping_sub(1)
+                                                                                    .wrapping_sub(
+                                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                    ),
+                                                                        )
+                                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_mul(8)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(15),
+                                                            ) as u64)
+                                                        .trailing_zeros() as i32),
+                                            )
+                                            .wrapping_sub(1) != 0 {
+                                        unsafe { __compiletime_assert_549() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    __v10 = (d as u64)
+                                        << ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_13>()
+                                                    as i32) as u64)
+                                                .wrapping_add(
+                                                    ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        ) << 11i32
+                                                        & ((1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ))
+                                                            .wrapping_sub(1)
+                                                            .wrapping_add(
+                                                                (1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ),
+                                                            )
+                                                            >> (core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_mul(8)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(15),
+                                                ) as u64)
+                                            .trailing_zeros() as i32)
+                                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_804_14>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 11i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(15),
+                                            ) as u64);
+                                    __v9 = __v10;
+                                    let mut __v11: u64;
+                                    if __bf_cast_unsigned!(
+                                        (((const {
+                                                core::mem::size_of::<__SlateRecord_consolemap_c_804_17>()
+                                            }) as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(
+                                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                                            )
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                    as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(
+                                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                                )
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                        as u64,
+                                                                ),
+                                                    ) << 6i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(
+                                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                                )
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                        as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(
+                                                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                                                    )
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                            as u64,
+                                                                    ),
+                                                        )
+                                                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(10),
+                                            ) as u64
+                                    ) > __bf_cast_unsigned!(!0u64) {
+                                        unsafe { __compiletime_assert_550() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    let mut __v12: u64;
+                                    if false {
+                                        unsafe { __compiletime_assert_551() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    if ((((const {
+                                            core::mem::size_of::<__SlateRecord_consolemap_c_804_19>()
+                                        }) as i32) as u64)
+                                        .wrapping_add(
+                                            ((1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(
+                                                            (const { core::mem::size_of::<u64>() }) as u64,
+                                                        )
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ))
+                                                .wrapping_sub(1)
+                                                .wrapping_add(
+                                                    (1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(
+                                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                                            )
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ),
+                                                ) << 6i32
+                                                & ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(
+                                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                                            )
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(
+                                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                                )
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    )
+                                                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                                        .wrapping_mul(8)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(10),
+                                        ) as u64) == 0 {
+                                        unsafe { __compiletime_assert_552() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    if (if unsafe { __slate_intrinsic_1c5364fcd9da51fe(r) } {
+                                        !((((core::mem::size_of::<__SlateRecord_consolemap_c_804_20>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 6i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(10),
+                                            ) as u64)
+                                            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_21>()
+                                                        as i32) as u64)
+                                                    .wrapping_add(
+                                                        ((1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ))
+                                                            .wrapping_sub(1)
+                                                            .wrapping_add(
+                                                                (1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ),
+                                                            ) << 6i32
+                                                            & ((1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ))
+                                                                .wrapping_sub(1)
+                                                                .wrapping_add(
+                                                                    (1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ),
+                                                                )
+                                                                >> (core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_mul(8)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(10),
+                                                    ) as u64)
+                                                .trailing_zeros() as i32)) & (0u32.wrapping_add(r) as u64)
+                                    } else {
+                                        0u64
+                                    }) != 0 {
+                                        unsafe { __compiletime_assert_553() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    if (((core::mem::size_of::<__SlateRecord_consolemap_c_804_22>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 6i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(10),
+                                            ) as u64)
+                                        .wrapping_add(
+                                            1u64
+                                                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_23>()
+                                                            as i32) as u64)
+                                                        .wrapping_add(
+                                                            ((1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ))
+                                                                .wrapping_sub(1)
+                                                                .wrapping_add(
+                                                                    (1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ),
+                                                                ) << 6i32
+                                                                & ((1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ))
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_add(
+                                                                        (1i32 as u64)
+                                                                            << 8u64
+                                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                .wrapping_sub(1)
+                                                                                .wrapping_sub(
+                                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                ),
+                                                                    )
+                                                                    >> (core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_mul(8)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(10),
+                                                        ) as u64)
+                                                    .trailing_zeros() as i32),
+                                        )
+                                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_804_24>()
+                                                    as i32) as u64)
+                                                .wrapping_add(
+                                                    ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        ) << 6i32
+                                                        & ((1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ))
+                                                            .wrapping_sub(1)
+                                                            .wrapping_add(
+                                                                (1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ),
+                                                            )
+                                                            >> (core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_mul(8)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(10),
+                                                ) as u64)
+                                            .wrapping_add(
+                                                1u64
+                                                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_25>()
+                                                                as i32) as u64)
+                                                            .wrapping_add(
+                                                                ((1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ))
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_add(
+                                                                        (1i32 as u64)
+                                                                            << 8u64
+                                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                .wrapping_sub(1)
+                                                                                .wrapping_sub(
+                                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                ),
+                                                                    ) << 6i32
+                                                                    & ((1i32 as u64)
+                                                                            << 8u64
+                                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                .wrapping_sub(1)
+                                                                                .wrapping_sub(
+                                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                ))
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_add(
+                                                                            (1i32 as u64)
+                                                                                << 8u64
+                                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                    .wrapping_sub(1)
+                                                                                    .wrapping_sub(
+                                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                    ),
+                                                                        )
+                                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_mul(8)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(10),
+                                                            ) as u64)
+                                                        .trailing_zeros() as i32),
+                                            )
+                                            .wrapping_sub(1) != 0 {
+                                        unsafe { __compiletime_assert_554() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    __v12 = (r as u64)
+                                        << ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_27>()
+                                                    as i32) as u64)
+                                                .wrapping_add(
+                                                    ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        ) << 6i32
+                                                        & ((1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ))
+                                                            .wrapping_sub(1)
+                                                            .wrapping_add(
+                                                                (1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ),
+                                                            )
+                                                            >> (core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_mul(8)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(10),
+                                                ) as u64)
+                                            .trailing_zeros() as i32)
+                                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_804_28>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 6i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(10),
+                                            ) as u64);
+                                    __v11 = __v12;
+                                    let mut __v13: u64;
+                                    if __bf_cast_unsigned!(
+                                        (((const {
+                                                core::mem::size_of::<__SlateRecord_consolemap_c_804_31>()
+                                            }) as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(
+                                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                                            )
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                    as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(
+                                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                                )
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                        as u64,
+                                                                ),
+                                                    ) << 0i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(
+                                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                                )
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                        as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(
+                                                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                                                    )
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                                            as u64,
+                                                                    ),
+                                                        )
+                                                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(5),
+                                            ) as u64
+                                    ) > __bf_cast_unsigned!(!0u64) {
+                                        unsafe { __compiletime_assert_555() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    let mut __v14: u64;
+                                    if false {
+                                        unsafe { __compiletime_assert_556() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    if ((((const {
+                                            core::mem::size_of::<__SlateRecord_consolemap_c_804_33>()
+                                        }) as i32) as u64)
+                                        .wrapping_add(
+                                            ((1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(
+                                                            (const { core::mem::size_of::<u64>() }) as u64,
+                                                        )
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ))
+                                                .wrapping_sub(1)
+                                                .wrapping_add(
+                                                    (1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(
+                                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                                            )
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ),
+                                                ) << 0i32
+                                                & ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(
+                                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                                            )
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(
+                                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                                )
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    )
+                                                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                                        .wrapping_mul(8)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(5),
+                                        ) as u64) == 0 {
+                                        unsafe { __compiletime_assert_557() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    if (if unsafe { __slate_intrinsic_1c5364fcd9da51fe(g) } {
+                                        !((((core::mem::size_of::<__SlateRecord_consolemap_c_804_34>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 0i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(5),
+                                            ) as u64)
+                                            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_35>()
+                                                        as i32) as u64)
+                                                    .wrapping_add(
+                                                        ((1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ))
+                                                            .wrapping_sub(1)
+                                                            .wrapping_add(
+                                                                (1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ),
+                                                            ) << 0i32
+                                                            & ((1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ))
+                                                                .wrapping_sub(1)
+                                                                .wrapping_add(
+                                                                    (1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ),
+                                                                )
+                                                                >> (core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_mul(8)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(5),
+                                                    ) as u64)
+                                                .trailing_zeros() as i32)) & (0u32.wrapping_add(g) as u64)
+                                    } else {
+                                        0u64
+                                    }) != 0 {
+                                        unsafe { __compiletime_assert_558() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    if (((core::mem::size_of::<__SlateRecord_consolemap_c_804_36>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 0i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(5),
+                                            ) as u64)
+                                        .wrapping_add(
+                                            1u64
+                                                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_37>()
+                                                            as i32) as u64)
+                                                        .wrapping_add(
+                                                            ((1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ))
+                                                                .wrapping_sub(1)
+                                                                .wrapping_add(
+                                                                    (1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ),
+                                                                ) << 0i32
+                                                                & ((1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ))
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_add(
+                                                                        (1i32 as u64)
+                                                                            << 8u64
+                                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                .wrapping_sub(1)
+                                                                                .wrapping_sub(
+                                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                ),
+                                                                    )
+                                                                    >> (core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_mul(8)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(5),
+                                                        ) as u64)
+                                                    .trailing_zeros() as i32),
+                                        )
+                                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_804_38>()
+                                                    as i32) as u64)
+                                                .wrapping_add(
+                                                    ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        ) << 0i32
+                                                        & ((1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ))
+                                                            .wrapping_sub(1)
+                                                            .wrapping_add(
+                                                                (1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ),
+                                                            )
+                                                            >> (core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_mul(8)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(5),
+                                                ) as u64)
+                                            .wrapping_add(
+                                                1u64
+                                                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_39>()
+                                                                as i32) as u64)
+                                                            .wrapping_add(
+                                                                ((1i32 as u64)
+                                                                        << 8u64
+                                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(
+                                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                            ))
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_add(
+                                                                        (1i32 as u64)
+                                                                            << 8u64
+                                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                .wrapping_sub(1)
+                                                                                .wrapping_sub(
+                                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                ),
+                                                                    ) << 0i32
+                                                                    & ((1i32 as u64)
+                                                                            << 8u64
+                                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                .wrapping_sub(1)
+                                                                                .wrapping_sub(
+                                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                ))
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_add(
+                                                                            (1i32 as u64)
+                                                                                << 8u64
+                                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                                    .wrapping_sub(1)
+                                                                                    .wrapping_sub(
+                                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                                    ),
+                                                                        )
+                                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                                            .wrapping_mul(8)
+                                                                            .wrapping_sub(1)
+                                                                            .wrapping_sub(5),
+                                                            ) as u64)
+                                                        .trailing_zeros() as i32),
+                                            )
+                                            .wrapping_sub(1) != 0 {
+                                        unsafe { __compiletime_assert_559() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                    __v14 = (g as u64)
+                                        << ((((core::mem::size_of::<__SlateRecord_consolemap_c_804_41>()
+                                                    as i32) as u64)
+                                                .wrapping_add(
+                                                    ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        ) << 0i32
+                                                        & ((1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ))
+                                                            .wrapping_sub(1)
+                                                            .wrapping_add(
+                                                                (1i32 as u64)
+                                                                    << 8u64
+                                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                        .wrapping_sub(1)
+                                                                        .wrapping_sub(
+                                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                        ),
+                                                            )
+                                                            >> (core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_mul(8)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(5),
+                                                ) as u64)
+                                            .trailing_zeros() as i32)
+                                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_804_42>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 0i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(5),
+                                            ) as u64);
+                                    __v13 = __v14;
+                                    unsafe {
+                                        (*unilist.wrapping_offset(ect as isize)).unicode = (__v9
+                                            | __v11 | __v13) as u16;
+                                        (*unilist.wrapping_offset(ect as isize)).fontpos = *row;
+                                    }
+                                }
+                                ect = (ect as i32).wrapping_add(1) as u16;
+                            }
+                            g = g.wrapping_add(1);
+                            row = row.wrapping_offset(1 as isize);
+                        }
+                    }
+                }
+            }
+            break;
+        }
+    }
+    let mut __v15: i32;
+    let __UNIQUE_ID_x__560: u16 = ect;
+    let __UNIQUE_ID_y__561: u16 = ct;
+    if __types_ok__4!(__UNIQUE_ID_x__560, __UNIQUE_ID_y__561) == 0 {
+        unsafe { __compiletime_assert_562() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v15 = if (__UNIQUE_ID_x__560 as i32) < (__UNIQUE_ID_y__561 as i32) {
+        __UNIQUE_ID_x__560 as i32
+    } else {
+        __UNIQUE_ID_y__561 as i32
+    };
+    if copy_to_user(
+        list as *mut (),
+        unilist as *const (),
+        (__v15 as u64).wrapping_mul(core::mem::size_of::<unipair>() as u64),
+    ) != 0 {
+        return EFAULT.wrapping_neg();
+    }
+    let mut __v16: i64;
+    might_fault();
+    let mut __v17: i64;
+    let mut __ret_pu: i32 = 0;
+    let mut __ptr_pu: *mut () = core::ptr::null_mut();
+    let mut __val_pu: u16 = 0;
+    let mut __x: u16 = ect;
+    let __ptr: *mut u16 = uct;
+    __chk_user_ptr!();
+    __ptr_pu = __ptr as *mut ();
+    __val_pu = __x;
+    {
+        let __t0: u64;
+        unsafe {
+            core::arch::asm!(
+                "mov %rbx, {1:r}\ncall __put_user_{0}\nmov {1:r}, %rbx",
+                const 2u64,
+                out(reg) _,
+                inlateout("cx") __ptr_pu as u64 => __t0,
+                in("ax") __val_pu,
+                options(att_syntax),
+            );
+        }
+        __ret_pu = __t0 as i32;
+    }
+    instrument_put_user__4!(__x, __ptr);
+    __v17 = __ret_pu as i64;
+    __v16 = __v17;
+    if __v16 != 0 {
+        return EFAULT.wrapping_neg();
+    }
+    if (ect as i32) > (ct as i32) {
+        return ENOMEM.wrapping_neg();
+    }
+    0
 }
 
 /// 8-bit Latin-1 mapped to Unicode -- trivial mapping
 /// VT100 graphics mapped to Unicode
 /// IBM Codepage 437 mapped to Unicode
 /// User mapping -- default to codes for direct font mapping
-static mut translations: __SlateAlign16<[[u16; 256]; 4]> = __SlateAlign16([[0u16, 1u16, 2u16, 3u16, 4u16, 5u16, 6u16, 7u16, 8u16, 9u16, 10u16, 11u16, 12u16, 13u16, 14u16, 15u16, 16u16, 17u16, 18u16, 19u16, 20u16, 21u16, 22u16, 23u16, 24u16, 25u16, 26u16, 27u16, 28u16, 29u16, 30u16, 31u16, 32u16, 33u16, 34u16, 35u16, 36u16, 37u16, 38u16, 39u16, 40u16, 41u16, 42u16, 43u16, 44u16, 45u16, 46u16, 47u16, 48u16, 49u16, 50u16, 51u16, 52u16, 53u16, 54u16, 55u16, 56u16, 57u16, 58u16, 59u16, 60u16, 61u16, 62u16, 63u16, 64u16, 65u16, 66u16, 67u16, 68u16, 69u16, 70u16, 71u16, 72u16, 73u16, 74u16, 75u16, 76u16, 77u16, 78u16, 79u16, 80u16, 81u16, 82u16, 83u16, 84u16, 85u16, 86u16, 87u16, 88u16, 89u16, 90u16, 91u16, 92u16, 93u16, 94u16, 95u16, 96u16, 97u16, 98u16, 99u16, 100u16, 101u16, 102u16, 103u16, 104u16, 105u16, 106u16, 107u16, 108u16, 109u16, 110u16, 111u16, 112u16, 113u16, 114u16, 115u16, 116u16, 117u16, 118u16, 119u16, 120u16, 121u16, 122u16, 123u16, 124u16, 125u16, 126u16, 127u16, 128u16, 129u16, 130u16, 131u16, 132u16, 133u16, 134u16, 135u16, 136u16, 137u16, 138u16, 139u16, 140u16, 141u16, 142u16, 143u16, 144u16, 145u16, 146u16, 147u16, 148u16, 149u16, 150u16, 151u16, 152u16, 153u16, 154u16, 155u16, 156u16, 157u16, 158u16, 159u16, 160u16, 161u16, 162u16, 163u16, 164u16, 165u16, 166u16, 167u16, 168u16, 169u16, 170u16, 171u16, 172u16, 173u16, 174u16, 175u16, 176u16, 177u16, 178u16, 179u16, 180u16, 181u16, 182u16, 183u16, 184u16, 185u16, 186u16, 187u16, 188u16, 189u16, 190u16, 191u16, 192u16, 193u16, 194u16, 195u16, 196u16, 197u16, 198u16, 199u16, 200u16, 201u16, 202u16, 203u16, 204u16, 205u16, 206u16, 207u16, 208u16, 209u16, 210u16, 211u16, 212u16, 213u16, 214u16, 215u16, 216u16, 217u16, 218u16, 219u16, 220u16, 221u16, 222u16, 223u16, 224u16, 225u16, 226u16, 227u16, 228u16, 229u16, 230u16, 231u16, 232u16, 233u16, 234u16, 235u16, 236u16, 237u16, 238u16, 239u16, 240u16, 241u16, 242u16, 243u16, 244u16, 245u16, 246u16, 247u16, 248u16, 249u16, 250u16, 251u16, 252u16, 253u16, 254u16, 255u16], [0u16, 1u16, 2u16, 3u16, 4u16, 5u16, 6u16, 7u16, 8u16, 9u16, 10u16, 11u16, 12u16, 13u16, 14u16, 15u16, 16u16, 17u16, 18u16, 19u16, 20u16, 21u16, 22u16, 23u16, 24u16, 25u16, 26u16, 27u16, 28u16, 29u16, 30u16, 31u16, 32u16, 33u16, 34u16, 35u16, 36u16, 37u16, 38u16, 39u16, 40u16, 41u16, 42u16, 8594u16, 8592u16, 8593u16, 8595u16, 47u16, 9608u16, 49u16, 50u16, 51u16, 52u16, 53u16, 54u16, 55u16, 56u16, 57u16, 58u16, 59u16, 60u16, 61u16, 62u16, 63u16, 64u16, 65u16, 66u16, 67u16, 68u16, 69u16, 70u16, 71u16, 72u16, 73u16, 74u16, 75u16, 76u16, 77u16, 78u16, 79u16, 80u16, 81u16, 82u16, 83u16, 84u16, 85u16, 86u16, 87u16, 88u16, 89u16, 90u16, 91u16, 92u16, 93u16, 94u16, 160u16, 9670u16, 9618u16, 9225u16, 9228u16, 9229u16, 9226u16, 176u16, 177u16, 9617u16, 9227u16, 9496u16, 9488u16, 9484u16, 9492u16, 9532u16, 9146u16, 9147u16, 9472u16, 9148u16, 9149u16, 9500u16, 9508u16, 9524u16, 9516u16, 9474u16, 8804u16, 8805u16, 960u16, 8800u16, 163u16, 183u16, 127u16, 128u16, 129u16, 130u16, 131u16, 132u16, 133u16, 134u16, 135u16, 136u16, 137u16, 138u16, 139u16, 140u16, 141u16, 142u16, 143u16, 144u16, 145u16, 146u16, 147u16, 148u16, 149u16, 150u16, 151u16, 152u16, 153u16, 154u16, 155u16, 156u16, 157u16, 158u16, 159u16, 160u16, 161u16, 162u16, 163u16, 164u16, 165u16, 166u16, 167u16, 168u16, 169u16, 170u16, 171u16, 172u16, 173u16, 174u16, 175u16, 176u16, 177u16, 178u16, 179u16, 180u16, 181u16, 182u16, 183u16, 184u16, 185u16, 186u16, 187u16, 188u16, 189u16, 190u16, 191u16, 192u16, 193u16, 194u16, 195u16, 196u16, 197u16, 198u16, 199u16, 200u16, 201u16, 202u16, 203u16, 204u16, 205u16, 206u16, 207u16, 208u16, 209u16, 210u16, 211u16, 212u16, 213u16, 214u16, 215u16, 216u16, 217u16, 218u16, 219u16, 220u16, 221u16, 222u16, 223u16, 224u16, 225u16, 226u16, 227u16, 228u16, 229u16, 230u16, 231u16, 232u16, 233u16, 234u16, 235u16, 236u16, 237u16, 238u16, 239u16, 240u16, 241u16, 242u16, 243u16, 244u16, 245u16, 246u16, 247u16, 248u16, 249u16, 250u16, 251u16, 252u16, 253u16, 254u16, 255u16], [0u16, 9786u16, 9787u16, 9829u16, 9830u16, 9827u16, 9824u16, 8226u16, 9688u16, 9675u16, 9689u16, 9794u16, 9792u16, 9834u16, 9835u16, 9788u16, 9654u16, 9664u16, 8597u16, 8252u16, 182u16, 167u16, 9644u16, 8616u16, 8593u16, 8595u16, 8594u16, 8592u16, 8735u16, 8596u16, 9650u16, 9660u16, 32u16, 33u16, 34u16, 35u16, 36u16, 37u16, 38u16, 39u16, 40u16, 41u16, 42u16, 43u16, 44u16, 45u16, 46u16, 47u16, 48u16, 49u16, 50u16, 51u16, 52u16, 53u16, 54u16, 55u16, 56u16, 57u16, 58u16, 59u16, 60u16, 61u16, 62u16, 63u16, 64u16, 65u16, 66u16, 67u16, 68u16, 69u16, 70u16, 71u16, 72u16, 73u16, 74u16, 75u16, 76u16, 77u16, 78u16, 79u16, 80u16, 81u16, 82u16, 83u16, 84u16, 85u16, 86u16, 87u16, 88u16, 89u16, 90u16, 91u16, 92u16, 93u16, 94u16, 95u16, 96u16, 97u16, 98u16, 99u16, 100u16, 101u16, 102u16, 103u16, 104u16, 105u16, 106u16, 107u16, 108u16, 109u16, 110u16, 111u16, 112u16, 113u16, 114u16, 115u16, 116u16, 117u16, 118u16, 119u16, 120u16, 121u16, 122u16, 123u16, 124u16, 125u16, 126u16, 8962u16, 199u16, 252u16, 233u16, 226u16, 228u16, 224u16, 229u16, 231u16, 234u16, 235u16, 232u16, 239u16, 238u16, 236u16, 196u16, 197u16, 201u16, 230u16, 198u16, 244u16, 246u16, 242u16, 251u16, 249u16, 255u16, 214u16, 220u16, 162u16, 163u16, 165u16, 8359u16, 402u16, 225u16, 237u16, 243u16, 250u16, 241u16, 209u16, 170u16, 186u16, 191u16, 8976u16, 172u16, 189u16, 188u16, 161u16, 171u16, 187u16, 9617u16, 9618u16, 9619u16, 9474u16, 9508u16, 9569u16, 9570u16, 9558u16, 9557u16, 9571u16, 9553u16, 9559u16, 9565u16, 9564u16, 9563u16, 9488u16, 9492u16, 9524u16, 9516u16, 9500u16, 9472u16, 9532u16, 9566u16, 9567u16, 9562u16, 9556u16, 9577u16, 9574u16, 9568u16, 9552u16, 9580u16, 9575u16, 9576u16, 9572u16, 9573u16, 9561u16, 9560u16, 9554u16, 9555u16, 9579u16, 9578u16, 9496u16, 9484u16, 9608u16, 9604u16, 9612u16, 9616u16, 9600u16, 945u16, 223u16, 915u16, 960u16, 931u16, 963u16, 181u16, 964u16, 934u16, 920u16, 937u16, 948u16, 8734u16, 966u16, 949u16, 8745u16, 8801u16, 177u16, 8805u16, 8804u16, 8992u16, 8993u16, 247u16, 8776u16, 176u16, 8729u16, 183u16, 8730u16, 8319u16, 178u16, 9632u16, 160u16], [61440u16, 61441u16, 61442u16, 61443u16, 61444u16, 61445u16, 61446u16, 61447u16, 61448u16, 61449u16, 61450u16, 61451u16, 61452u16, 61453u16, 61454u16, 61455u16, 61456u16, 61457u16, 61458u16, 61459u16, 61460u16, 61461u16, 61462u16, 61463u16, 61464u16, 61465u16, 61466u16, 61467u16, 61468u16, 61469u16, 61470u16, 61471u16, 61472u16, 61473u16, 61474u16, 61475u16, 61476u16, 61477u16, 61478u16, 61479u16, 61480u16, 61481u16, 61482u16, 61483u16, 61484u16, 61485u16, 61486u16, 61487u16, 61488u16, 61489u16, 61490u16, 61491u16, 61492u16, 61493u16, 61494u16, 61495u16, 61496u16, 61497u16, 61498u16, 61499u16, 61500u16, 61501u16, 61502u16, 61503u16, 61504u16, 61505u16, 61506u16, 61507u16, 61508u16, 61509u16, 61510u16, 61511u16, 61512u16, 61513u16, 61514u16, 61515u16, 61516u16, 61517u16, 61518u16, 61519u16, 61520u16, 61521u16, 61522u16, 61523u16, 61524u16, 61525u16, 61526u16, 61527u16, 61528u16, 61529u16, 61530u16, 61531u16, 61532u16, 61533u16, 61534u16, 61535u16, 61536u16, 61537u16, 61538u16, 61539u16, 61540u16, 61541u16, 61542u16, 61543u16, 61544u16, 61545u16, 61546u16, 61547u16, 61548u16, 61549u16, 61550u16, 61551u16, 61552u16, 61553u16, 61554u16, 61555u16, 61556u16, 61557u16, 61558u16, 61559u16, 61560u16, 61561u16, 61562u16, 61563u16, 61564u16, 61565u16, 61566u16, 61567u16, 61568u16, 61569u16, 61570u16, 61571u16, 61572u16, 61573u16, 61574u16, 61575u16, 61576u16, 61577u16, 61578u16, 61579u16, 61580u16, 61581u16, 61582u16, 61583u16, 61584u16, 61585u16, 61586u16, 61587u16, 61588u16, 61589u16, 61590u16, 61591u16, 61592u16, 61593u16, 61594u16, 61595u16, 61596u16, 61597u16, 61598u16, 61599u16, 61600u16, 61601u16, 61602u16, 61603u16, 61604u16, 61605u16, 61606u16, 61607u16, 61608u16, 61609u16, 61610u16, 61611u16, 61612u16, 61613u16, 61614u16, 61615u16, 61616u16, 61617u16, 61618u16, 61619u16, 61620u16, 61621u16, 61622u16, 61623u16, 61624u16, 61625u16, 61626u16, 61627u16, 61628u16, 61629u16, 61630u16, 61631u16, 61632u16, 61633u16, 61634u16, 61635u16, 61636u16, 61637u16, 61638u16, 61639u16, 61640u16, 61641u16, 61642u16, 61643u16, 61644u16, 61645u16, 61646u16, 61647u16, 61648u16, 61649u16, 61650u16, 61651u16, 61652u16, 61653u16, 61654u16, 61655u16, 61656u16, 61657u16, 61658u16, 61659u16, 61660u16, 61661u16, 61662u16, 61663u16, 61664u16, 61665u16, 61666u16, 61667u16, 61668u16, 61669u16, 61670u16, 61671u16, 61672u16, 61673u16, 61674u16, 61675u16, 61676u16, 61677u16, 61678u16, 61679u16, 61680u16, 61681u16, 61682u16, 61683u16, 61684u16, 61685u16, 61686u16, 61687u16, 61688u16, 61689u16, 61690u16, 61691u16, 61692u16, 61693u16, 61694u16, 61695u16]]);
+static mut translations: __SlateAlign16<[[u16; 256]; 4]> = __SlateAlign16(
+    [
+        [
+            0x0000u16, 0x0001u16, 0x0002u16, 0x0003u16, 0x0004u16, 0x0005u16, 0x0006u16,
+            0x0007u16, 0x0008u16, 0x0009u16, 0x000au16, 0x000bu16, 0x000cu16, 0x000du16,
+            0x000eu16, 0x000fu16, 0x0010u16, 0x0011u16, 0x0012u16, 0x0013u16, 0x0014u16,
+            0x0015u16, 0x0016u16, 0x0017u16, 0x0018u16, 0x0019u16, 0x001au16, 0x001bu16,
+            0x001cu16, 0x001du16, 0x001eu16, 0x001fu16, 0x0020u16, 0x0021u16, 0x0022u16,
+            0x0023u16, 0x0024u16, 0x0025u16, 0x0026u16, 0x0027u16, 0x0028u16, 0x0029u16,
+            0x002au16, 0x002bu16, 0x002cu16, 0x002du16, 0x002eu16, 0x002fu16, 0x0030u16,
+            0x0031u16, 0x0032u16, 0x0033u16, 0x0034u16, 0x0035u16, 0x0036u16, 0x0037u16,
+            0x0038u16, 0x0039u16, 0x003au16, 0x003bu16, 0x003cu16, 0x003du16, 0x003eu16,
+            0x003fu16, 0x0040u16, 0x0041u16, 0x0042u16, 0x0043u16, 0x0044u16, 0x0045u16,
+            0x0046u16, 0x0047u16, 0x0048u16, 0x0049u16, 0x004au16, 0x004bu16, 0x004cu16,
+            0x004du16, 0x004eu16, 0x004fu16, 0x0050u16, 0x0051u16, 0x0052u16, 0x0053u16,
+            0x0054u16, 0x0055u16, 0x0056u16, 0x0057u16, 0x0058u16, 0x0059u16, 0x005au16,
+            0x005bu16, 0x005cu16, 0x005du16, 0x005eu16, 0x005fu16, 0x0060u16, 0x0061u16,
+            0x0062u16, 0x0063u16, 0x0064u16, 0x0065u16, 0x0066u16, 0x0067u16, 0x0068u16,
+            0x0069u16, 0x006au16, 0x006bu16, 0x006cu16, 0x006du16, 0x006eu16, 0x006fu16,
+            0x0070u16, 0x0071u16, 0x0072u16, 0x0073u16, 0x0074u16, 0x0075u16, 0x0076u16,
+            0x0077u16, 0x0078u16, 0x0079u16, 0x007au16, 0x007bu16, 0x007cu16, 0x007du16,
+            0x007eu16, 0x007fu16, 0x0080u16, 0x0081u16, 0x0082u16, 0x0083u16, 0x0084u16,
+            0x0085u16, 0x0086u16, 0x0087u16, 0x0088u16, 0x0089u16, 0x008au16, 0x008bu16,
+            0x008cu16, 0x008du16, 0x008eu16, 0x008fu16, 0x0090u16, 0x0091u16, 0x0092u16,
+            0x0093u16, 0x0094u16, 0x0095u16, 0x0096u16, 0x0097u16, 0x0098u16, 0x0099u16,
+            0x009au16, 0x009bu16, 0x009cu16, 0x009du16, 0x009eu16, 0x009fu16, 0x00a0u16,
+            0x00a1u16, 0x00a2u16, 0x00a3u16, 0x00a4u16, 0x00a5u16, 0x00a6u16, 0x00a7u16,
+            0x00a8u16, 0x00a9u16, 0x00aau16, 0x00abu16, 0x00acu16, 0x00adu16, 0x00aeu16,
+            0x00afu16, 0x00b0u16, 0x00b1u16, 0x00b2u16, 0x00b3u16, 0x00b4u16, 0x00b5u16,
+            0x00b6u16, 0x00b7u16, 0x00b8u16, 0x00b9u16, 0x00bau16, 0x00bbu16, 0x00bcu16,
+            0x00bdu16, 0x00beu16, 0x00bfu16, 0x00c0u16, 0x00c1u16, 0x00c2u16, 0x00c3u16,
+            0x00c4u16, 0x00c5u16, 0x00c6u16, 0x00c7u16, 0x00c8u16, 0x00c9u16, 0x00cau16,
+            0x00cbu16, 0x00ccu16, 0x00cdu16, 0x00ceu16, 0x00cfu16, 0x00d0u16, 0x00d1u16,
+            0x00d2u16, 0x00d3u16, 0x00d4u16, 0x00d5u16, 0x00d6u16, 0x00d7u16, 0x00d8u16,
+            0x00d9u16, 0x00dau16, 0x00dbu16, 0x00dcu16, 0x00ddu16, 0x00deu16, 0x00dfu16,
+            0x00e0u16, 0x00e1u16, 0x00e2u16, 0x00e3u16, 0x00e4u16, 0x00e5u16, 0x00e6u16,
+            0x00e7u16, 0x00e8u16, 0x00e9u16, 0x00eau16, 0x00ebu16, 0x00ecu16, 0x00edu16,
+            0x00eeu16, 0x00efu16, 0x00f0u16, 0x00f1u16, 0x00f2u16, 0x00f3u16, 0x00f4u16,
+            0x00f5u16, 0x00f6u16, 0x00f7u16, 0x00f8u16, 0x00f9u16, 0x00fau16, 0x00fbu16,
+            0x00fcu16, 0x00fdu16, 0x00feu16, 0x00ffu16,
+        ],
+        [
+            0x0000u16, 0x0001u16, 0x0002u16, 0x0003u16, 0x0004u16, 0x0005u16, 0x0006u16,
+            0x0007u16, 0x0008u16, 0x0009u16, 0x000au16, 0x000bu16, 0x000cu16, 0x000du16,
+            0x000eu16, 0x000fu16, 0x0010u16, 0x0011u16, 0x0012u16, 0x0013u16, 0x0014u16,
+            0x0015u16, 0x0016u16, 0x0017u16, 0x0018u16, 0x0019u16, 0x001au16, 0x001bu16,
+            0x001cu16, 0x001du16, 0x001eu16, 0x001fu16, 0x0020u16, 0x0021u16, 0x0022u16,
+            0x0023u16, 0x0024u16, 0x0025u16, 0x0026u16, 0x0027u16, 0x0028u16, 0x0029u16,
+            0x002au16, 0x2192u16, 0x2190u16, 0x2191u16, 0x2193u16, 0x002fu16, 0x2588u16,
+            0x0031u16, 0x0032u16, 0x0033u16, 0x0034u16, 0x0035u16, 0x0036u16, 0x0037u16,
+            0x0038u16, 0x0039u16, 0x003au16, 0x003bu16, 0x003cu16, 0x003du16, 0x003eu16,
+            0x003fu16, 0x0040u16, 0x0041u16, 0x0042u16, 0x0043u16, 0x0044u16, 0x0045u16,
+            0x0046u16, 0x0047u16, 0x0048u16, 0x0049u16, 0x004au16, 0x004bu16, 0x004cu16,
+            0x004du16, 0x004eu16, 0x004fu16, 0x0050u16, 0x0051u16, 0x0052u16, 0x0053u16,
+            0x0054u16, 0x0055u16, 0x0056u16, 0x0057u16, 0x0058u16, 0x0059u16, 0x005au16,
+            0x005bu16, 0x005cu16, 0x005du16, 0x005eu16, 0x00a0u16, 0x25c6u16, 0x2592u16,
+            0x2409u16, 0x240cu16, 0x240du16, 0x240au16, 0x00b0u16, 0x00b1u16, 0x2591u16,
+            0x240bu16, 0x2518u16, 0x2510u16, 0x250cu16, 0x2514u16, 0x253cu16, 0x23bau16,
+            0x23bbu16, 0x2500u16, 0x23bcu16, 0x23bdu16, 0x251cu16, 0x2524u16, 0x2534u16,
+            0x252cu16, 0x2502u16, 0x2264u16, 0x2265u16, 0x03c0u16, 0x2260u16, 0x00a3u16,
+            0x00b7u16, 0x007fu16, 0x0080u16, 0x0081u16, 0x0082u16, 0x0083u16, 0x0084u16,
+            0x0085u16, 0x0086u16, 0x0087u16, 0x0088u16, 0x0089u16, 0x008au16, 0x008bu16,
+            0x008cu16, 0x008du16, 0x008eu16, 0x008fu16, 0x0090u16, 0x0091u16, 0x0092u16,
+            0x0093u16, 0x0094u16, 0x0095u16, 0x0096u16, 0x0097u16, 0x0098u16, 0x0099u16,
+            0x009au16, 0x009bu16, 0x009cu16, 0x009du16, 0x009eu16, 0x009fu16, 0x00a0u16,
+            0x00a1u16, 0x00a2u16, 0x00a3u16, 0x00a4u16, 0x00a5u16, 0x00a6u16, 0x00a7u16,
+            0x00a8u16, 0x00a9u16, 0x00aau16, 0x00abu16, 0x00acu16, 0x00adu16, 0x00aeu16,
+            0x00afu16, 0x00b0u16, 0x00b1u16, 0x00b2u16, 0x00b3u16, 0x00b4u16, 0x00b5u16,
+            0x00b6u16, 0x00b7u16, 0x00b8u16, 0x00b9u16, 0x00bau16, 0x00bbu16, 0x00bcu16,
+            0x00bdu16, 0x00beu16, 0x00bfu16, 0x00c0u16, 0x00c1u16, 0x00c2u16, 0x00c3u16,
+            0x00c4u16, 0x00c5u16, 0x00c6u16, 0x00c7u16, 0x00c8u16, 0x00c9u16, 0x00cau16,
+            0x00cbu16, 0x00ccu16, 0x00cdu16, 0x00ceu16, 0x00cfu16, 0x00d0u16, 0x00d1u16,
+            0x00d2u16, 0x00d3u16, 0x00d4u16, 0x00d5u16, 0x00d6u16, 0x00d7u16, 0x00d8u16,
+            0x00d9u16, 0x00dau16, 0x00dbu16, 0x00dcu16, 0x00ddu16, 0x00deu16, 0x00dfu16,
+            0x00e0u16, 0x00e1u16, 0x00e2u16, 0x00e3u16, 0x00e4u16, 0x00e5u16, 0x00e6u16,
+            0x00e7u16, 0x00e8u16, 0x00e9u16, 0x00eau16, 0x00ebu16, 0x00ecu16, 0x00edu16,
+            0x00eeu16, 0x00efu16, 0x00f0u16, 0x00f1u16, 0x00f2u16, 0x00f3u16, 0x00f4u16,
+            0x00f5u16, 0x00f6u16, 0x00f7u16, 0x00f8u16, 0x00f9u16, 0x00fau16, 0x00fbu16,
+            0x00fcu16, 0x00fdu16, 0x00feu16, 0x00ffu16,
+        ],
+        [
+            0x0000u16, 0x263au16, 0x263bu16, 0x2665u16, 0x2666u16, 0x2663u16, 0x2660u16,
+            0x2022u16, 0x25d8u16, 0x25cbu16, 0x25d9u16, 0x2642u16, 0x2640u16, 0x266au16,
+            0x266bu16, 0x263cu16, 0x25b6u16, 0x25c0u16, 0x2195u16, 0x203cu16, 0x00b6u16,
+            0x00a7u16, 0x25acu16, 0x21a8u16, 0x2191u16, 0x2193u16, 0x2192u16, 0x2190u16,
+            0x221fu16, 0x2194u16, 0x25b2u16, 0x25bcu16, 0x0020u16, 0x0021u16, 0x0022u16,
+            0x0023u16, 0x0024u16, 0x0025u16, 0x0026u16, 0x0027u16, 0x0028u16, 0x0029u16,
+            0x002au16, 0x002bu16, 0x002cu16, 0x002du16, 0x002eu16, 0x002fu16, 0x0030u16,
+            0x0031u16, 0x0032u16, 0x0033u16, 0x0034u16, 0x0035u16, 0x0036u16, 0x0037u16,
+            0x0038u16, 0x0039u16, 0x003au16, 0x003bu16, 0x003cu16, 0x003du16, 0x003eu16,
+            0x003fu16, 0x0040u16, 0x0041u16, 0x0042u16, 0x0043u16, 0x0044u16, 0x0045u16,
+            0x0046u16, 0x0047u16, 0x0048u16, 0x0049u16, 0x004au16, 0x004bu16, 0x004cu16,
+            0x004du16, 0x004eu16, 0x004fu16, 0x0050u16, 0x0051u16, 0x0052u16, 0x0053u16,
+            0x0054u16, 0x0055u16, 0x0056u16, 0x0057u16, 0x0058u16, 0x0059u16, 0x005au16,
+            0x005bu16, 0x005cu16, 0x005du16, 0x005eu16, 0x005fu16, 0x0060u16, 0x0061u16,
+            0x0062u16, 0x0063u16, 0x0064u16, 0x0065u16, 0x0066u16, 0x0067u16, 0x0068u16,
+            0x0069u16, 0x006au16, 0x006bu16, 0x006cu16, 0x006du16, 0x006eu16, 0x006fu16,
+            0x0070u16, 0x0071u16, 0x0072u16, 0x0073u16, 0x0074u16, 0x0075u16, 0x0076u16,
+            0x0077u16, 0x0078u16, 0x0079u16, 0x007au16, 0x007bu16, 0x007cu16, 0x007du16,
+            0x007eu16, 0x2302u16, 0x00c7u16, 0x00fcu16, 0x00e9u16, 0x00e2u16, 0x00e4u16,
+            0x00e0u16, 0x00e5u16, 0x00e7u16, 0x00eau16, 0x00ebu16, 0x00e8u16, 0x00efu16,
+            0x00eeu16, 0x00ecu16, 0x00c4u16, 0x00c5u16, 0x00c9u16, 0x00e6u16, 0x00c6u16,
+            0x00f4u16, 0x00f6u16, 0x00f2u16, 0x00fbu16, 0x00f9u16, 0x00ffu16, 0x00d6u16,
+            0x00dcu16, 0x00a2u16, 0x00a3u16, 0x00a5u16, 0x20a7u16, 0x0192u16, 0x00e1u16,
+            0x00edu16, 0x00f3u16, 0x00fau16, 0x00f1u16, 0x00d1u16, 0x00aau16, 0x00bau16,
+            0x00bfu16, 0x2310u16, 0x00acu16, 0x00bdu16, 0x00bcu16, 0x00a1u16, 0x00abu16,
+            0x00bbu16, 0x2591u16, 0x2592u16, 0x2593u16, 0x2502u16, 0x2524u16, 0x2561u16,
+            0x2562u16, 0x2556u16, 0x2555u16, 0x2563u16, 0x2551u16, 0x2557u16, 0x255du16,
+            0x255cu16, 0x255bu16, 0x2510u16, 0x2514u16, 0x2534u16, 0x252cu16, 0x251cu16,
+            0x2500u16, 0x253cu16, 0x255eu16, 0x255fu16, 0x255au16, 0x2554u16, 0x2569u16,
+            0x2566u16, 0x2560u16, 0x2550u16, 0x256cu16, 0x2567u16, 0x2568u16, 0x2564u16,
+            0x2565u16, 0x2559u16, 0x2558u16, 0x2552u16, 0x2553u16, 0x256bu16, 0x256au16,
+            0x2518u16, 0x250cu16, 0x2588u16, 0x2584u16, 0x258cu16, 0x2590u16, 0x2580u16,
+            0x03b1u16, 0x00dfu16, 0x0393u16, 0x03c0u16, 0x03a3u16, 0x03c3u16, 0x00b5u16,
+            0x03c4u16, 0x03a6u16, 0x0398u16, 0x03a9u16, 0x03b4u16, 0x221eu16, 0x03c6u16,
+            0x03b5u16, 0x2229u16, 0x2261u16, 0x00b1u16, 0x2265u16, 0x2264u16, 0x2320u16,
+            0x2321u16, 0x00f7u16, 0x2248u16, 0x00b0u16, 0x2219u16, 0x00b7u16, 0x221au16,
+            0x207fu16, 0x00b2u16, 0x25a0u16, 0x00a0u16,
+        ],
+        [
+            61440u16, 61441u16, 61442u16, 61443u16, 61444u16, 61445u16, 61446u16,
+            61447u16, 61448u16, 61449u16, 61450u16, 61451u16, 61452u16, 61453u16,
+            61454u16, 61455u16, 61456u16, 61457u16, 61458u16, 61459u16, 61460u16,
+            61461u16, 61462u16, 61463u16, 61464u16, 61465u16, 61466u16, 61467u16,
+            61468u16, 61469u16, 61470u16, 61471u16, 61472u16, 61473u16, 61474u16,
+            61475u16, 61476u16, 61477u16, 61478u16, 61479u16, 61480u16, 61481u16,
+            61482u16, 61483u16, 61484u16, 61485u16, 61486u16, 61487u16, 61488u16,
+            61489u16, 61490u16, 61491u16, 61492u16, 61493u16, 61494u16, 61495u16,
+            61496u16, 61497u16, 61498u16, 61499u16, 61500u16, 61501u16, 61502u16,
+            61503u16, 61504u16, 61505u16, 61506u16, 61507u16, 61508u16, 61509u16,
+            61510u16, 61511u16, 61512u16, 61513u16, 61514u16, 61515u16, 61516u16,
+            61517u16, 61518u16, 61519u16, 61520u16, 61521u16, 61522u16, 61523u16,
+            61524u16, 61525u16, 61526u16, 61527u16, 61528u16, 61529u16, 61530u16,
+            61531u16, 61532u16, 61533u16, 61534u16, 61535u16, 61536u16, 61537u16,
+            61538u16, 61539u16, 61540u16, 61541u16, 61542u16, 61543u16, 61544u16,
+            61545u16, 61546u16, 61547u16, 61548u16, 61549u16, 61550u16, 61551u16,
+            61552u16, 61553u16, 61554u16, 61555u16, 61556u16, 61557u16, 61558u16,
+            61559u16, 61560u16, 61561u16, 61562u16, 61563u16, 61564u16, 61565u16,
+            61566u16, 61567u16, 61568u16, 61569u16, 61570u16, 61571u16, 61572u16,
+            61573u16, 61574u16, 61575u16, 61576u16, 61577u16, 61578u16, 61579u16,
+            61580u16, 61581u16, 61582u16, 61583u16, 61584u16, 61585u16, 61586u16,
+            61587u16, 61588u16, 61589u16, 61590u16, 61591u16, 61592u16, 61593u16,
+            61594u16, 61595u16, 61596u16, 61597u16, 61598u16, 61599u16, 61600u16,
+            61601u16, 61602u16, 61603u16, 61604u16, 61605u16, 61606u16, 61607u16,
+            61608u16, 61609u16, 61610u16, 61611u16, 61612u16, 61613u16, 61614u16,
+            61615u16, 61616u16, 61617u16, 61618u16, 61619u16, 61620u16, 61621u16,
+            61622u16, 61623u16, 61624u16, 61625u16, 61626u16, 61627u16, 61628u16,
+            61629u16, 61630u16, 61631u16, 61632u16, 61633u16, 61634u16, 61635u16,
+            61636u16, 61637u16, 61638u16, 61639u16, 61640u16, 61641u16, 61642u16,
+            61643u16, 61644u16, 61645u16, 61646u16, 61647u16, 61648u16, 61649u16,
+            61650u16, 61651u16, 61652u16, 61653u16, 61654u16, 61655u16, 61656u16,
+            61657u16, 61658u16, 61659u16, 61660u16, 61661u16, 61662u16, 61663u16,
+            61664u16, 61665u16, 61666u16, 61667u16, 61668u16, 61669u16, 61670u16,
+            61671u16, 61672u16, 61673u16, 61674u16, 61675u16, 61676u16, 61677u16,
+            61678u16, 61679u16, 61680u16, 61681u16, 61682u16, 61683u16, 61684u16,
+            61685u16, 61686u16, 61687u16, 61688u16, 61689u16, 61690u16, 61691u16,
+            61692u16, 61693u16, 61694u16, 61695u16,
+        ],
+    ],
+);
 
 // The standard kernel character-to-font mappings are not invertible
 // -- this is just a best effort.
-// Max possible glyph value
-static mut inv_translate: __SlateAlign16<[u32; 63]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut inv_translate: __SlateAlign16<[u32; 63]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 /// struct uni_pagedict - unicode directory
 ///
@@ -10794,270 +12967,1627 @@ struct uni_pagedict {
     inverse_trans_unicode: *mut u16,
 }
 
-
 static mut dflt: *mut uni_pagedict = unsafe { core::mem::zeroed() };
 
 fn set_inverse_transl(conp: *mut vc_data, dict: *mut uni_pagedict, m: u32) {
-let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let t: *mut u16 = unsafe { core::ptr::addr_of_mut!(translations.0[(m as u32) as usize]) as *mut u16 };
-let mut inv: *mut u8 = unsafe { core::mem::zeroed() };
-if dict.is_null() {
-return;
-}
-inv = unsafe { *((*dict).inverse_translations.as_mut_ptr() as *mut *mut u8).wrapping_offset((m as u32) as isize) };
-if inv.is_null() {
-let mut __v0: *mut ();
-let mut __v1: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(512u64, 3264u32, unsafe { *{
-__slate_compound_2 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_2)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(512u64, 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-}
-__v1 = _res;
-__v0 = __v1;
-let __v5: *mut u8 = __v0 as *mut u8;
-unsafe {
-*((*dict).inverse_translations.as_mut_ptr() as *mut *mut u8).wrapping_offset((m as u32) as isize) = __v5;
-}
-inv = __v5;
-if inv.is_null() {
-return;
-}
-}
-unsafe { memset(inv as *mut (), 0i32, 512u64) };
-let mut ch: u32 = 0;
-while (ch as u64) < ARRAY_SIZE__7!() {
-let glyph: i32 = conv_uni_to_pc(conp, (unsafe { *t.wrapping_offset(ch as isize) }) as i64);
-if glyph >= 0 && glyph < 512 && ((unsafe { *inv.wrapping_offset(glyph as isize) }) as i32) < 32 {
-// prefer '-' above SHY etc.
-unsafe {
-*inv.wrapping_offset(glyph as isize) = ch as u8;
-}
-}
-ch = ch.wrapping_add(1);
-}
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let t: *mut u16 = unsafe {
+        core::ptr::addr_of_mut!(translations.0[m as usize]) as *mut u16
+    };
+    let mut inv: *mut u8 = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(dict) {
+        return;
+    }
+    inv = unsafe {
+        *(*dict).inverse_translations.as_mut_ptr().wrapping_offset(m as isize)
+    };
+    if ::slate_support::opaque_is_null(inv) {
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kmalloc_noprof(
+                512u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_2)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kmalloc_noprof(
+                512u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_3)
+                    }
+                },
+            );
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        let __v4: *mut u8 = __v0 as *mut u8;
+        unsafe {
+            *(*dict).inverse_translations.as_mut_ptr().wrapping_offset(m as isize) = __v4;
+        }
+        inv = __v4;
+        if ::slate_support::opaque_is_null(inv) {
+            return;
+        }
+    }
+    unsafe { memset(inv as *mut (), 0i32, MAX_GLYPH as u64) };
+    let mut ch: u32 = 0;
+    while (ch as u64) < ARRAY_SIZE__33!() {
+        let glyph: i32 = conv_uni_to_pc(
+            conp,
+            unsafe { *t.wrapping_offset(ch as isize) as i64 },
+        );
+        if glyph >= 0 && glyph < MAX_GLYPH
+            && (unsafe { *inv.wrapping_offset(glyph as isize) as i32 }) < 32 {
+            // prefer '-' above SHY etc.
+            unsafe {
+                *inv.wrapping_offset(glyph as isize) = ch as u8;
+            }
+        }
+        ch = ch.wrapping_add(1);
+    }
 }
 
 fn set_inverse_trans_unicode(dict: *mut uni_pagedict) {
-let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut inv: *mut u16 = unsafe { core::mem::zeroed() };
-if dict.is_null() {
-return;
-}
-inv = unsafe { (*dict).inverse_trans_unicode };
-if inv.is_null() {
-let mut __v0: *mut ();
-let mut __v1: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_array_noprof(512u64, core::mem::size_of::<u16>() as u64, 3264u32, unsafe { *{
-__slate_compound_2 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_2)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_array_noprof(512u64, core::mem::size_of::<u16>() as u64, 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-}
-__v1 = _res;
-__v0 = __v1;
-let __v5: *mut u16 = __v0 as *mut u16;
-unsafe {
-(*dict).inverse_trans_unicode = __v5;
-}
-inv = __v5;
-if inv.is_null() {
-return;
-}
-}
-unsafe { memset(inv as *mut (), 0i32, 512u64.wrapping_mul(core::mem::size_of::<u16>() as u64)) };
-for d in 0u32..32u32 {
-let dir: *mut *mut u16 = unsafe { *((*dict).uni_pgdir.as_mut_ptr() as *mut *mut *mut u16).wrapping_offset(d as isize) };
-if !dir.is_null() {
-for r in 0u32..32u32 {
-let row: *mut u16 = unsafe { *dir.wrapping_offset(r as isize) };
-if !row.is_null() {
-for g in 0u32..64u32 {
-let glyph: u16 = unsafe { *row.wrapping_offset(g as isize) };
-if (glyph as i32) < 512 && ((unsafe { *inv.wrapping_offset((glyph as i32) as isize) }) as i32) < 32 {
-let mut __v8: u64;
-loop {
-if __bf_cast_unsigned!(((((const { core::mem::size_of::<__SlateRecord_consolemap_c_281_3>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15))) > __bf_cast_unsigned!(18446744073709551615u64) {
-unsafe { __compiletime_assert_505() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v10: u64;
-loop {
-if false {
-unsafe { __compiletime_assert_506() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_281_5>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)) == 0 {
-unsafe { __compiletime_assert_507() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if unsafe { __slate_intrinsic_1c5364fcd9da51fe(d) } { !((core::mem::size_of::<__SlateRecord_consolemap_c_281_6>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_281_7>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)) & (0u32.wrapping_add(d) as u64) } else { 0u64 }) != 0 {
-unsafe { __compiletime_assert_508() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_281_8>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_281_9>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_281_10>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_281_11>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_509() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v10 = (d as u64) << ((core::mem::size_of::<__SlateRecord_consolemap_c_281_13>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_consolemap_c_281_14>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15));
-__v8 = __v10;
-let mut __v15: u64;
-loop {
-if __bf_cast_unsigned!(((((const { core::mem::size_of::<__SlateRecord_consolemap_c_281_17>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10))) > __bf_cast_unsigned!(18446744073709551615u64) {
-unsafe { __compiletime_assert_510() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v17: u64;
-loop {
-if false {
-unsafe { __compiletime_assert_511() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_281_19>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)) == 0 {
-unsafe { __compiletime_assert_512() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if unsafe { __slate_intrinsic_1c5364fcd9da51fe(r) } { !((core::mem::size_of::<__SlateRecord_consolemap_c_281_20>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_281_21>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)) & (0u32.wrapping_add(r) as u64) } else { 0u64 }) != 0 {
-unsafe { __compiletime_assert_513() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_281_22>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_281_23>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_281_24>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_281_25>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_514() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v17 = (r as u64) << ((core::mem::size_of::<__SlateRecord_consolemap_c_281_27>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_consolemap_c_281_28>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10));
-__v15 = __v17;
-let mut __v22: u64;
-loop {
-if __bf_cast_unsigned!(((((const { core::mem::size_of::<__SlateRecord_consolemap_c_281_31>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5))) > __bf_cast_unsigned!(18446744073709551615u64) {
-unsafe { __compiletime_assert_515() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v24: u64;
-loop {
-if false {
-unsafe { __compiletime_assert_516() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_281_33>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) == 0 {
-unsafe { __compiletime_assert_517() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if unsafe { __slate_intrinsic_1c5364fcd9da51fe(g) } { !((core::mem::size_of::<__SlateRecord_consolemap_c_281_34>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_281_35>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)) & (0u32.wrapping_add(g) as u64) } else { 0u64 }) != 0 {
-unsafe { __compiletime_assert_518() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_281_36>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_281_37>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_281_38>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_281_39>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_519() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v24 = (g as u64) << ((core::mem::size_of::<__SlateRecord_consolemap_c_281_41>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32) & (core::mem::size_of::<__SlateRecord_consolemap_c_281_42>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5));
-__v22 = __v24;
-unsafe {
-*inv.wrapping_offset((glyph as i32) as isize) = (__v8 | __v15 | __v22) as u16;
-}
-}
-}
-}
-}
-}
-}
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut inv: *mut u16 = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(dict) {
+        return;
+    }
+    inv = unsafe { (*dict).inverse_trans_unicode };
+    if ::slate_support::opaque_is_null(inv) {
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kmalloc_array_noprof(
+                512u64,
+                core::mem::size_of::<u16>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_2)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kmalloc_array_noprof(
+                512u64,
+                core::mem::size_of::<u16>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_3)
+                    }
+                },
+            );
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        let __v4: *mut u16 = __v0 as *mut u16;
+        unsafe {
+            (*dict).inverse_trans_unicode = __v4;
+        }
+        inv = __v4;
+        if ::slate_support::opaque_is_null(inv) {
+            return;
+        }
+    }
+    unsafe {
+        memset(
+            inv as *mut (),
+            0i32,
+            (MAX_GLYPH as u64).wrapping_mul(core::mem::size_of::<u16>() as u64),
+        )
+    };
+    for d in 0..UNI_DIRS {
+        let dir: *mut *mut u16 = unsafe {
+            *(*dict).uni_pgdir.as_mut_ptr().wrapping_offset(d as isize)
+        };
+        if ::slate_support::opaque_is_null(dir) {
+            continue;
+        }
+        for r in 0..UNI_DIR_ROWS {
+            let row: *mut u16 = unsafe { *dir.wrapping_offset(r as isize) };
+            if ::slate_support::opaque_is_null(row) {
+                continue;
+            }
+            for g in 0..UNI_ROW_GLYPHS {
+                let glyph: u16 = unsafe { *row.wrapping_offset(g as isize) };
+                if (glyph as i32) < MAX_GLYPH
+                    && (unsafe { *inv.wrapping_offset(glyph as isize) as i32 }) < 32 {
+                    let mut __v7: u64;
+                    if __bf_cast_unsigned!(
+                        (((const {
+                                core::mem::size_of::<__SlateRecord_consolemap_c_281_3>()
+                            }) as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(
+                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                            )
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(
+                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                )
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) << 11i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(
+                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                )
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                        as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(
+                                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                                    )
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                            as u64,
+                                                    ),
+                                        )
+                                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(15),
+                            ) as u64
+                    ) > __bf_cast_unsigned!(!0u64) {
+                        unsafe { __compiletime_assert_505() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    let mut __v8: u64;
+                    if false {
+                        unsafe { __compiletime_assert_506() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    if ((((const {
+                            core::mem::size_of::<__SlateRecord_consolemap_c_281_5>()
+                        }) as i32) as u64)
+                        .wrapping_add(
+                            ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(
+                                            (const { core::mem::size_of::<u64>() }) as u64,
+                                        )
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(
+                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                            )
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                ) << 11i32
+                                & ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(
+                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                            )
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(
+                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                )
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(15),
+                        ) as u64) == 0 {
+                        unsafe { __compiletime_assert_507() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    if (if unsafe { __slate_intrinsic_1c5364fcd9da51fe(d) } {
+                        !((((core::mem::size_of::<__SlateRecord_consolemap_c_281_6>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 11i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(15),
+                            ) as u64)
+                            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_7>()
+                                        as i32) as u64)
+                                    .wrapping_add(
+                                        ((1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ))
+                                            .wrapping_sub(1)
+                                            .wrapping_add(
+                                                (1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ),
+                                            ) << 11i32
+                                            & ((1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ))
+                                                .wrapping_sub(1)
+                                                .wrapping_add(
+                                                    (1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ),
+                                                )
+                                                >> (core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_mul(8)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(15),
+                                    ) as u64)
+                                .trailing_zeros() as i32)) & (0u32.wrapping_add(d) as u64)
+                    } else {
+                        0u64
+                    }) != 0 {
+                        unsafe { __compiletime_assert_508() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    if (((core::mem::size_of::<__SlateRecord_consolemap_c_281_8>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 11i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(15),
+                            ) as u64)
+                        .wrapping_add(
+                            1u64
+                                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_9>()
+                                            as i32) as u64)
+                                        .wrapping_add(
+                                            ((1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ))
+                                                .wrapping_sub(1)
+                                                .wrapping_add(
+                                                    (1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ),
+                                                ) << 11i32
+                                                & ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    )
+                                                    >> (core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_mul(8)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(15),
+                                        ) as u64)
+                                    .trailing_zeros() as i32),
+                        )
+                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_281_10>()
+                                    as i32) as u64)
+                                .wrapping_add(
+                                    ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        ) << 11i32
+                                        & ((1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ))
+                                            .wrapping_sub(1)
+                                            .wrapping_add(
+                                                (1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ),
+                                            )
+                                            >> (core::mem::size_of::<u64>() as u64)
+                                                .wrapping_mul(8)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(15),
+                                ) as u64)
+                            .wrapping_add(
+                                1u64
+                                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_11>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 11i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(15),
+                                            ) as u64)
+                                        .trailing_zeros() as i32),
+                            )
+                            .wrapping_sub(1) != 0 {
+                        unsafe { __compiletime_assert_509() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v8 = (d as u64)
+                        << ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_13>()
+                                    as i32) as u64)
+                                .wrapping_add(
+                                    ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        ) << 11i32
+                                        & ((1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ))
+                                            .wrapping_sub(1)
+                                            .wrapping_add(
+                                                (1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ),
+                                            )
+                                            >> (core::mem::size_of::<u64>() as u64)
+                                                .wrapping_mul(8)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(15),
+                                ) as u64)
+                            .trailing_zeros() as i32)
+                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_281_14>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 11i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(15),
+                            ) as u64);
+                    __v7 = __v8;
+                    let mut __v9: u64;
+                    if __bf_cast_unsigned!(
+                        (((const {
+                                core::mem::size_of::<__SlateRecord_consolemap_c_281_17>()
+                            }) as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(
+                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                            )
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(
+                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                )
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) << 6i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(
+                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                )
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                        as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(
+                                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                                    )
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                            as u64,
+                                                    ),
+                                        )
+                                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(10),
+                            ) as u64
+                    ) > __bf_cast_unsigned!(!0u64) {
+                        unsafe { __compiletime_assert_510() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    let mut __v10: u64;
+                    if false {
+                        unsafe { __compiletime_assert_511() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    if ((((const {
+                            core::mem::size_of::<__SlateRecord_consolemap_c_281_19>()
+                        }) as i32) as u64)
+                        .wrapping_add(
+                            ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(
+                                            (const { core::mem::size_of::<u64>() }) as u64,
+                                        )
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(
+                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                            )
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                ) << 6i32
+                                & ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(
+                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                            )
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(
+                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                )
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(10),
+                        ) as u64) == 0 {
+                        unsafe { __compiletime_assert_512() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    if (if unsafe { __slate_intrinsic_1c5364fcd9da51fe(r) } {
+                        !((((core::mem::size_of::<__SlateRecord_consolemap_c_281_20>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 6i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(10),
+                            ) as u64)
+                            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_21>()
+                                        as i32) as u64)
+                                    .wrapping_add(
+                                        ((1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ))
+                                            .wrapping_sub(1)
+                                            .wrapping_add(
+                                                (1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ),
+                                            ) << 6i32
+                                            & ((1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ))
+                                                .wrapping_sub(1)
+                                                .wrapping_add(
+                                                    (1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ),
+                                                )
+                                                >> (core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_mul(8)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(10),
+                                    ) as u64)
+                                .trailing_zeros() as i32)) & (0u32.wrapping_add(r) as u64)
+                    } else {
+                        0u64
+                    }) != 0 {
+                        unsafe { __compiletime_assert_513() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    if (((core::mem::size_of::<__SlateRecord_consolemap_c_281_22>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 6i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(10),
+                            ) as u64)
+                        .wrapping_add(
+                            1u64
+                                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_23>()
+                                            as i32) as u64)
+                                        .wrapping_add(
+                                            ((1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ))
+                                                .wrapping_sub(1)
+                                                .wrapping_add(
+                                                    (1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ),
+                                                ) << 6i32
+                                                & ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    )
+                                                    >> (core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_mul(8)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(10),
+                                        ) as u64)
+                                    .trailing_zeros() as i32),
+                        )
+                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_281_24>()
+                                    as i32) as u64)
+                                .wrapping_add(
+                                    ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        ) << 6i32
+                                        & ((1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ))
+                                            .wrapping_sub(1)
+                                            .wrapping_add(
+                                                (1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ),
+                                            )
+                                            >> (core::mem::size_of::<u64>() as u64)
+                                                .wrapping_mul(8)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(10),
+                                ) as u64)
+                            .wrapping_add(
+                                1u64
+                                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_25>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 6i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(10),
+                                            ) as u64)
+                                        .trailing_zeros() as i32),
+                            )
+                            .wrapping_sub(1) != 0 {
+                        unsafe { __compiletime_assert_514() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v10 = (r as u64)
+                        << ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_27>()
+                                    as i32) as u64)
+                                .wrapping_add(
+                                    ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        ) << 6i32
+                                        & ((1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ))
+                                            .wrapping_sub(1)
+                                            .wrapping_add(
+                                                (1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ),
+                                            )
+                                            >> (core::mem::size_of::<u64>() as u64)
+                                                .wrapping_mul(8)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(10),
+                                ) as u64)
+                            .trailing_zeros() as i32)
+                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_281_28>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 6i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(10),
+                            ) as u64);
+                    __v9 = __v10;
+                    let mut __v11: u64;
+                    if __bf_cast_unsigned!(
+                        (((const {
+                                core::mem::size_of::<__SlateRecord_consolemap_c_281_31>()
+                            }) as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(
+                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                            )
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                    as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(
+                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                )
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                        as u64,
+                                                ),
+                                    ) << 0i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(
+                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                )
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                        as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(
+                                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                                    )
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                                            as u64,
+                                                    ),
+                                        )
+                                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(5),
+                            ) as u64
+                    ) > __bf_cast_unsigned!(!0u64) {
+                        unsafe { __compiletime_assert_515() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    let mut __v12: u64;
+                    if false {
+                        unsafe { __compiletime_assert_516() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    if ((((const {
+                            core::mem::size_of::<__SlateRecord_consolemap_c_281_33>()
+                        }) as i32) as u64)
+                        .wrapping_add(
+                            ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(
+                                            (const { core::mem::size_of::<u64>() }) as u64,
+                                        )
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(
+                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                            )
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                ) << 0i32
+                                & ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(
+                                                (const { core::mem::size_of::<u64>() }) as u64,
+                                            )
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(
+                                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                                )
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(5),
+                        ) as u64) == 0 {
+                        unsafe { __compiletime_assert_517() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    if (if unsafe { __slate_intrinsic_1c5364fcd9da51fe(g) } {
+                        !((((core::mem::size_of::<__SlateRecord_consolemap_c_281_34>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 0i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(5),
+                            ) as u64)
+                            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_35>()
+                                        as i32) as u64)
+                                    .wrapping_add(
+                                        ((1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ))
+                                            .wrapping_sub(1)
+                                            .wrapping_add(
+                                                (1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ),
+                                            ) << 0i32
+                                            & ((1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ))
+                                                .wrapping_sub(1)
+                                                .wrapping_add(
+                                                    (1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ),
+                                                )
+                                                >> (core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_mul(8)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(5),
+                                    ) as u64)
+                                .trailing_zeros() as i32)) & (0u32.wrapping_add(g) as u64)
+                    } else {
+                        0u64
+                    }) != 0 {
+                        unsafe { __compiletime_assert_518() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    if (((core::mem::size_of::<__SlateRecord_consolemap_c_281_36>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 0i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(5),
+                            ) as u64)
+                        .wrapping_add(
+                            1u64
+                                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_37>()
+                                            as i32) as u64)
+                                        .wrapping_add(
+                                            ((1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ))
+                                                .wrapping_sub(1)
+                                                .wrapping_add(
+                                                    (1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ),
+                                                ) << 0i32
+                                                & ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    )
+                                                    >> (core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_mul(8)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(5),
+                                        ) as u64)
+                                    .trailing_zeros() as i32),
+                        )
+                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_281_38>()
+                                    as i32) as u64)
+                                .wrapping_add(
+                                    ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        ) << 0i32
+                                        & ((1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ))
+                                            .wrapping_sub(1)
+                                            .wrapping_add(
+                                                (1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ),
+                                            )
+                                            >> (core::mem::size_of::<u64>() as u64)
+                                                .wrapping_mul(8)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(5),
+                                ) as u64)
+                            .wrapping_add(
+                                1u64
+                                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_39>()
+                                                as i32) as u64)
+                                            .wrapping_add(
+                                                ((1i32 as u64)
+                                                        << 8u64
+                                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(
+                                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                            ))
+                                                    .wrapping_sub(1)
+                                                    .wrapping_add(
+                                                        (1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ),
+                                                    ) << 0i32
+                                                    & ((1i32 as u64)
+                                                            << 8u64
+                                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                .wrapping_sub(1)
+                                                                .wrapping_sub(
+                                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                ))
+                                                        .wrapping_sub(1)
+                                                        .wrapping_add(
+                                                            (1i32 as u64)
+                                                                << 8u64
+                                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                                    .wrapping_sub(1)
+                                                                    .wrapping_sub(
+                                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                                    ),
+                                                        )
+                                                        >> (core::mem::size_of::<u64>() as u64)
+                                                            .wrapping_mul(8)
+                                                            .wrapping_sub(1)
+                                                            .wrapping_sub(5),
+                                            ) as u64)
+                                        .trailing_zeros() as i32),
+                            )
+                            .wrapping_sub(1) != 0 {
+                        unsafe { __compiletime_assert_519() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v12 = (g as u64)
+                        << ((((core::mem::size_of::<__SlateRecord_consolemap_c_281_41>()
+                                    as i32) as u64)
+                                .wrapping_add(
+                                    ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        ) << 0i32
+                                        & ((1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ))
+                                            .wrapping_sub(1)
+                                            .wrapping_add(
+                                                (1i32 as u64)
+                                                    << 8u64
+                                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                        .wrapping_sub(1)
+                                                        .wrapping_sub(
+                                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                        ),
+                                            )
+                                            >> (core::mem::size_of::<u64>() as u64)
+                                                .wrapping_mul(8)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(5),
+                                ) as u64)
+                            .trailing_zeros() as i32)
+                        & (((core::mem::size_of::<__SlateRecord_consolemap_c_281_42>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 0i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(5),
+                            ) as u64);
+                    __v11 = __v12;
+                    unsafe {
+                        *inv.wrapping_offset(glyph as isize) = (__v7 | __v9 | __v11)
+                            as u16;
+                    }
+                }
+            }
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn set_translate(m: u32, vc: *mut vc_data) -> *mut u16 {
-unsafe {
-inv_translate.0[((*vc).vc_num as i32) as usize] = m;
-}
-unsafe { core::ptr::addr_of_mut!(translations.0[(m as u32) as usize]) as *mut u16 }
+    unsafe {
+        inv_translate.0[(*vc).vc_num as usize] = m;
+    }
+    unsafe { core::ptr::addr_of_mut!(translations.0[m as usize]) as *mut u16 }
 }
 
 /// Inverse translation is impossible for several reasons:
@@ -11067,44 +14597,60 @@ unsafe { core::ptr::addr_of_mut!(translations.0[(m as u32) as usize]) as *mut u1
 /// Still, it is now possible to a certain extent to cut and paste non-ASCII.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.consolemap.inverse_translate")]
-extern "C" fn inverse_translate(conp: *const vc_data, glyph: u16, use_unicode: bool) -> u16 {
-let mut m: u32 = 0;
-if (glyph as i32) >= 512 {
-return 0;
-}
-let p: *mut uni_pagedict = unsafe { *(*conp).uni_pagedict_loc };
-if p.is_null() {
-return glyph;
-}
-if use_unicode {
-if unsafe { (*p).inverse_trans_unicode }.is_null() {
-return glyph;
-}
-return unsafe { *unsafe { (*p).inverse_trans_unicode }.wrapping_offset((glyph as i32) as isize) };
-}
-m = unsafe { inv_translate.0[((*conp).vc_num as i32) as usize] };
-if unsafe { *((*p).inverse_translations.as_mut_ptr() as *mut *mut u8).wrapping_offset((m as u32) as isize) }.is_null() {
-return glyph;
-}
-(unsafe { *unsafe { *((*p).inverse_translations.as_mut_ptr() as *mut *mut u8).wrapping_offset((m as u32) as isize) }.wrapping_offset((glyph as i32) as isize) }) as u16
+extern "C" fn inverse_translate(
+    conp: *const vc_data,
+    glyph: u16,
+    use_unicode: bool,
+) -> u16 {
+    let mut p: *mut uni_pagedict = core::ptr::null_mut();
+    let mut m: u32 = 0;
+    if (glyph as i32) >= MAX_GLYPH {
+        return 0;
+    }
+    p = unsafe { *(*conp).uni_pagedict_loc };
+    if ::slate_support::opaque_is_null(p) {
+        return glyph;
+    }
+    if use_unicode {
+        if ::slate_support::opaque_is_null(unsafe { (*p).inverse_trans_unicode }) {
+            return glyph;
+        }
+        return unsafe { *(*p).inverse_trans_unicode.wrapping_offset(glyph as isize) };
+    }
+    m = unsafe { inv_translate.0[(*conp).vc_num as usize] };
+    if ::slate_support::opaque_is_null(
+        unsafe { *(*p).inverse_translations.as_mut_ptr().wrapping_offset(m as isize) },
+    ) {
+        return glyph;
+    }
+    unsafe {
+        *(*(*p).inverse_translations.as_mut_ptr().wrapping_offset(m as isize))
+            .wrapping_offset(glyph as isize) as u16
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_inverse_translate_520: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const vc_data, u16, bool) -> u16>, *mut ()>(Some(inverse_translate)) };
+static mut __UNIQUE_ID_addressable_inverse_translate_520: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const vc_data, u16, bool) -> u16>, *mut ()>(
+        Some(inverse_translate),
+    )
+};
 
 fn update_user_maps() {
-let mut q: *mut uni_pagedict = core::ptr::null_mut::<uni_pagedict>();
-for i in 0i32..63i32 {
-if (unsafe { vc_cons_allocated(i as u32) }) != 0 {
-let p: *mut uni_pagedict = unsafe { *(*vc_cons[i as usize].d).uni_pagedict_loc };
-if !p.is_null() && p != q {
-set_inverse_transl(unsafe { vc_cons[i as usize].d }, p, 3u32);
-set_inverse_trans_unicode(p);
-q = p;
-}
-}
-}
+    let mut p: *mut uni_pagedict = core::ptr::null_mut();
+    let mut q: *mut uni_pagedict = core::ptr::null_mut::<uni_pagedict>();
+    for i in 0..MAX_NR_CONSOLES {
+        if (unsafe { vc_cons_allocated(i as u32) }) == 0 {
+            continue;
+        }
+        p = unsafe { *(*vc_cons[i as usize].d).uni_pagedict_loc };
+        if !::slate_support::opaque_is_null(p) && p != q {
+            set_inverse_transl(unsafe { vc_cons[i as usize].d }, p, USER_MAP);
+            set_inverse_trans_unicode(p);
+            q = p;
+        }
+    }
 }
 
 /// Load customizable translation table
@@ -11114,128 +14660,163 @@ q = p;
 /// 0xf000-0xf0ff "transparent" Unicodes) whereas the "new" variants set
 /// Unicodes explicitly.
 #[unsafe(no_mangle)]
-extern "C" fn con_set_trans_old(mut arg: *mut u8) -> i32 {
-let mut inbuf: __SlateAlign16<[u16; 256]> = __SlateAlign16([0u16; 256]);
-let mut i: u32 = 0;
-let mut ch: u8 = 0;
-while (i as u64) < ARRAY_SIZE__29!() {
-let mut __v0: i64;
-might_fault();
-let mut __v1: i64;
-let mut __ret_gu: i32 = 0;
-let mut __val_gu: u8 = 0;
-__chk_user_ptr!();
-unsafe {
-let __t0: u64;
-let __t1: u32;
-core::arch::asm!("call __get_user_{0}", const 1 as u64, inlateout("ax") arg.wrapping_offset(i as isize) as u64 => __t0, lateout("dx") __t1, options(att_syntax));
-__ret_gu = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-__val_gu = unsafe { core::mem::transmute::<u8, u8>(__t1 as u8) };
-}
-instrument_get_user__2!(__val_gu);
-ch = __val_gu;
-__v1 = __ret_gu as i64;
-__v0 = __v1;
-if __v0 != 0 {
-return 14i32.wrapping_neg();
-}
-inbuf.0[i as usize] = (61440 | (ch as i32)) as u16;
-i = i.wrapping_add(1);
-}
-let mut __UNIQUE_ID_guard_521: __SlateRecord_console_h_734 = class_console_lock_constructor();
-let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_521) as *mut _;
-let __slate_cleanup_7 = ::slate_support::Guard(&mut || class_console_lock_destructor(__slate_cleanup_ptr_7 as *mut _));
-unsafe { memcpy((core::ptr::addr_of_mut!(translations.0[3]) as *mut u16) as *mut (), inbuf.0.as_mut_ptr() as *const (), core::mem::size_of::<[u16; 256]>() as u64) };
-update_user_maps();
-0
+extern "C" fn con_set_trans_old(arg: *mut u8) -> i32 {
+    let mut inbuf: __SlateAlign16<[u16; 256]> = __SlateAlign16([0u16; 256]);
+    let mut i: u32 = 0;
+    let mut ch: u8 = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__32!() {
+        let mut __v0: i64;
+        might_fault();
+        let mut __v1: i64;
+        let mut __ret_gu: i32 = 0;
+        let mut __val_gu: u8 = 0;
+        __chk_user_ptr!();
+        {
+            let __t0: u64;
+            let __t1: u32;
+            unsafe {
+                core::arch::asm!(
+                    "call __get_user_{0}",
+                    const 1u64,
+                    inlateout("ax") arg.wrapping_offset(i as isize) as u64 => __t0,
+                    lateout("dx") __t1,
+                    options(att_syntax),
+                );
+            }
+            __ret_gu = __t0 as i32;
+            __val_gu = __t1 as u8;
+        }
+        instrument_get_user__2!(__val_gu);
+        ch = __val_gu as u8;
+        __v1 = __ret_gu as i64;
+        __v0 = __v1;
+        if __v0 != 0 {
+            return EFAULT.wrapping_neg();
+        }
+        inbuf.0[i as usize] = (UNI_DIRECT_BASE | (ch as i32)) as u16;
+        i = i.wrapping_add(1);
+    }
+    let mut __UNIQUE_ID_guard_521: __SlateRecord_console_h_734 = class_console_lock_constructor();
+    let __slate_cleanup_ptr_5 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_521) as *mut _;
+    let __slate_cleanup_5 = ::slate_support::Guard(
+        &mut || class_console_lock_destructor(__slate_cleanup_ptr_5 as *mut _),
+    );
+    unsafe {
+        memcpy(
+            core::ptr::addr_of_mut!(translations.0[3]) as *mut (),
+            inbuf.0.as_mut_ptr() as *const (),
+            core::mem::size_of::<[u16; 256]>() as u64,
+        )
+    };
+    update_user_maps();
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn con_get_trans_old(arg: *mut u8) -> i32 {
-let mut scope: core::mem::MaybeUninit<__SlateRecord_console_h_734> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut __SlateRecord_console_h_734 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_console_h_734;
-let mut outbuf: core::mem::MaybeUninit<__SlateAlign16<[u8; 256]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut [u8; 256] = core::ptr::addr_of_mut!(outbuf) as *mut [u8; 256];
-let mut p: *mut u16 = unsafe { core::mem::zeroed() };
-let mut ch: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut i32 = core::ptr::addr_of_mut!(ch) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let __slate_cleanup_ptr_2 = __slate_slot_2;
-let __slate_cleanup_armed_2 = core::cell::Cell::new(false);
-let __slate_cleanup_2 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_2.get() {
-unsafe { class_console_lock_destructor(__slate_cleanup_ptr_2 as *mut _) };
-}
-});
-unsafe {
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-p = core::ptr::addr_of_mut!(translations.0[3]) as *mut u16;
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 256usize);
-core::ptr::write(__slate_slot_2, class_console_lock_constructor());
-__slate_cleanup_armed_2.set(true);
-if !class_console_lock_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_2))).is_null() || !class_console_lock_is_conditional {
-if true {
-*__slate_slot_6 = 0;
-while (*__slate_slot_6 as u64) < ARRAY_SIZE__30!() {
-*__slate_slot_5 = conv_uni_to_pc(vc_cons[fg_console as usize].d, *p.wrapping_offset(*__slate_slot_6 as isize) as i64);
-(*__slate_slot_3)[*__slate_slot_6 as usize] = (if *__slate_slot_5 & !255 != 0 { 0i32 } else { *__slate_slot_5 }) as u8;
-let __v1: i32 = *__slate_slot_6;
-*__slate_slot_6 = __v1.wrapping_add(1);
-}
-}
-}
-__slate_cleanup_armed_2.set(false);
-class_console_lock_destructor(__slate_slot_2 as *mut _);
-return if copy_to_user(arg as *mut (), (*__slate_slot_3).as_mut_ptr() as *const (), core::mem::size_of::<[u8; 256]>() as u64) != 0 { 14i32.wrapping_neg() } else { 0 };
-}
+    let mut i: i32 = 0;
+    let mut ch: i32 = 0;
+    let p: *mut u16 = unsafe { core::ptr::addr_of_mut!(translations.0[3]) as *mut u16 };
+    let mut outbuf: __SlateAlign16<[u8; 256]> = __SlateAlign16([0u8; 256]);
+    {
+        let mut scope: __SlateRecord_console_h_734 = class_console_lock_constructor();
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_console_lock_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_console_lock_lock_ptr(&scope))
+            || !__is_cond_ptr!() {
+            if false {
+                break;
+            } else {
+                i = 0;
+                while (i as u64) < ARRAY_SIZE__23!() {
+                    ch = unsafe {
+                        conv_uni_to_pc(
+                            vc_cons[fg_console as usize].d,
+                            *p.wrapping_offset(i as isize) as i64,
+                        )
+                    };
+                    outbuf.0[i as usize] = (if ch & !0xff != 0 { 0i32 } else { ch })
+                        as u8;
+                    i = i.wrapping_add(1);
+                }
+            }
+            break;
+        }
+    }
+    if copy_to_user(
+        arg as *mut (),
+        outbuf.0.as_mut_ptr() as *const (),
+        core::mem::size_of::<[u8; 256]>() as u64,
+    ) != 0 {
+        EFAULT.wrapping_neg()
+    } else {
+        0
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn con_set_trans_new(arg: *mut u16) -> i32 {
-let mut inbuf: __SlateAlign16<[u16; 256]> = __SlateAlign16([0u16; 256]);
-if copy_from_user(inbuf.0.as_mut_ptr() as *mut (), arg as *const (), core::mem::size_of::<[u16; 256]>() as u64) != 0 {
-return 14i32.wrapping_neg();
-}
-let mut __UNIQUE_ID_guard_523: __SlateRecord_console_h_734 = class_console_lock_constructor();
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_523) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || class_console_lock_destructor(__slate_cleanup_ptr_0 as *mut _));
-unsafe { memcpy((core::ptr::addr_of_mut!(translations.0[3]) as *mut u16) as *mut (), inbuf.0.as_mut_ptr() as *const (), core::mem::size_of::<[u16; 256]>() as u64) };
-update_user_maps();
-0
+    let mut inbuf: __SlateAlign16<[u16; 256]> = __SlateAlign16([0u16; 256]);
+    if copy_from_user(
+        inbuf.0.as_mut_ptr() as *mut (),
+        arg as *const (),
+        core::mem::size_of::<[u16; 256]>() as u64,
+    ) != 0 {
+        return EFAULT.wrapping_neg();
+    }
+    let mut __UNIQUE_ID_guard_523: __SlateRecord_console_h_734 = class_console_lock_constructor();
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_523) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_console_lock_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    unsafe {
+        memcpy(
+            core::ptr::addr_of_mut!(translations.0[3]) as *mut (),
+            inbuf.0.as_mut_ptr() as *const (),
+            core::mem::size_of::<[u16; 256]>() as u64,
+        )
+    };
+    update_user_maps();
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn con_get_trans_new(arg: *mut u16) -> i32 {
-let mut scope: core::mem::MaybeUninit<__SlateRecord_console_h_734> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut __SlateRecord_console_h_734 = core::ptr::addr_of_mut!(scope) as *mut __SlateRecord_console_h_734;
-let mut outbuf: core::mem::MaybeUninit<__SlateAlign16<[u16; 256]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut [u16; 256] = core::ptr::addr_of_mut!(outbuf) as *mut [u16; 256];
-let __slate_cleanup_ptr_0 = __slate_slot_0;
-let __slate_cleanup_armed_0 = core::cell::Cell::new(false);
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || {
-if __slate_cleanup_armed_0.get() {
-unsafe { class_console_lock_destructor(__slate_cleanup_ptr_0 as *mut _) };
-}
-});
-unsafe {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 512usize);
-core::ptr::write(__slate_slot_0, class_console_lock_constructor());
-__slate_cleanup_armed_0.set(true);
-if !class_console_lock_lock_ptr(&mut (*core::ptr::addr_of_mut!(*__slate_slot_0))).is_null() || !class_console_lock_is_conditional {
-if true {
-memcpy((*__slate_slot_1).as_mut_ptr() as *mut (), (core::ptr::addr_of_mut!(translations.0[3]) as *mut u16) as *const (), core::mem::size_of::<[u16; 256]>() as u64);
-}
-}
-__slate_cleanup_armed_0.set(false);
-class_console_lock_destructor(__slate_slot_0 as *mut _);
-return if copy_to_user(arg as *mut (), (*__slate_slot_1).as_mut_ptr() as *const (), core::mem::size_of::<[u16; 256]>() as u64) != 0 { 14i32.wrapping_neg() } else { 0 };
-}
+    let mut outbuf: __SlateAlign16<[u16; 256]> = __SlateAlign16([0u16; 256]);
+    {
+        let mut scope: __SlateRecord_console_h_734 = class_console_lock_constructor();
+        let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(scope) as *mut _;
+        let __slate_cleanup_0 = ::slate_support::Guard(
+            &mut || class_console_lock_destructor(__slate_cleanup_ptr_0 as *mut _),
+        );
+        while !::slate_support::opaque_is_null(class_console_lock_lock_ptr(&scope))
+            || !__is_cond_ptr!() {
+            if false {
+                break;
+            } else {
+                unsafe {
+                    memcpy(
+                        outbuf.0.as_mut_ptr() as *mut (),
+                        core::ptr::addr_of_mut!(translations.0[3]) as *const (),
+                        core::mem::size_of::<[u16; 256]>() as u64,
+                    )
+                };
+            }
+            break;
+        }
+    }
+    if copy_to_user(
+        arg as *mut (),
+        outbuf.0.as_mut_ptr() as *const (),
+        core::mem::size_of::<[u16; 256]>() as u64,
+    ) != 0 {
+        EFAULT.wrapping_neg()
+    } else {
+        0
+    }
 }
 
 // Unicode -> current font conversion
@@ -11247,513 +14828,1879 @@ return if copy_to_user(arg as *mut (), (*__slate_slot_1).as_mut_ptr() as *const 
 // this 3-level paged table scheme to be comparable to a hash table.
 // Defined in console_defmap.c
 fn con_release_unimap(dict: *mut uni_pagedict) {
-let mut r: u32 = 0;
-if dict == unsafe { dflt } {
-unsafe {
-dflt = core::ptr::null_mut::<uni_pagedict>();
-}
-}
-for d in 0u32..32u32 {
-let dir: *mut *mut u16 = unsafe { *((*dict).uni_pgdir.as_mut_ptr() as *mut *mut *mut u16).wrapping_offset(d as isize) };
-if !dir.is_null() {
-r = 0;
-while r < 32 {
-unsafe { kfree(*dir.wrapping_offset(r as isize) as *const ()) };
-r = r.wrapping_add(1);
-}
-unsafe { kfree(dir as *const ()) };
-}
-unsafe {
-*((*dict).uni_pgdir.as_mut_ptr() as *mut *mut *mut u16).wrapping_offset(d as isize) = core::ptr::null_mut::<*mut u16>();
-}
-}
-r = 0;
-while (r as u64) < ARRAY_SIZE__16!() {
-unsafe { kfree(*((*dict).inverse_translations.as_mut_ptr() as *mut *mut u8).wrapping_offset(r as isize) as *const ()) };
-unsafe {
-*((*dict).inverse_translations.as_mut_ptr() as *mut *mut u8).wrapping_offset(r as isize) = core::ptr::null_mut::<u8>();
-}
-r = r.wrapping_add(1);
-}
-unsafe { kfree((*dict).inverse_trans_unicode as *const ()) };
-unsafe {
-(*dict).inverse_trans_unicode = core::ptr::null_mut::<u16>();
-}
+    let mut r: u32 = 0;
+    if dict == unsafe { dflt } {
+        unsafe {
+            dflt = core::ptr::null_mut::<uni_pagedict>();
+        }
+    }
+    for d in 0..UNI_DIRS {
+        let dir: *mut *mut u16 = unsafe {
+            *(*dict).uni_pgdir.as_mut_ptr().wrapping_offset(d as isize)
+        };
+        if !::slate_support::opaque_is_null(dir) {
+            r = 0;
+            while r < UNI_DIR_ROWS {
+                unsafe { kfree(*dir.wrapping_offset(r as isize) as *const ()) };
+                r = r.wrapping_add(1);
+            }
+            unsafe { kfree(dir as *const ()) };
+        }
+        unsafe {
+            *(*dict).uni_pgdir.as_mut_ptr().wrapping_offset(d as isize) = core::ptr::null_mut::<*mut u16>();
+        }
+    }
+    r = 0;
+    while (r as u64) < ARRAY_SIZE__29!() {
+        unsafe {
+            kfree(
+                *(*dict).inverse_translations.as_mut_ptr().wrapping_offset(r as isize)
+                    as *const (),
+            )
+        };
+        unsafe {
+            *(*dict).inverse_translations.as_mut_ptr().wrapping_offset(r as isize) = core::ptr::null_mut::<u8>();
+        }
+        r = r.wrapping_add(1);
+    }
+    unsafe { kfree((*dict).inverse_trans_unicode as *const ()) };
+    unsafe {
+        (*dict).inverse_trans_unicode = core::ptr::null_mut::<u16>();
+    }
 }
 
 /// Caller must hold the console lock
 #[unsafe(no_mangle)]
 extern "C" fn con_free_unimap(vc: *mut vc_data) {
-let p: *mut uni_pagedict = unsafe { *(*vc).uni_pagedict_loc };
-if p.is_null() {
-return;
-}
-unsafe {
-*(*vc).uni_pagedict_loc = core::ptr::null_mut::<uni_pagedict>();
-}
-let __v1: u64 = unsafe { (*p).refcount };
-let __v2: u64 = __v1.wrapping_sub(1);
-unsafe {
-(*p).refcount = __v2;
-}
-if __v2 != 0 {
-return;
-}
-con_release_unimap(p);
-unsafe { kfree(p as *const ()) };
+    let mut p: *mut uni_pagedict = core::ptr::null_mut();
+    p = unsafe { *(*vc).uni_pagedict_loc };
+    if ::slate_support::opaque_is_null(p) {
+        return;
+    }
+    unsafe {
+        *(*vc).uni_pagedict_loc = core::ptr::null_mut::<uni_pagedict>();
+    }
+    let __v0: u64 = unsafe { (*p).refcount.wrapping_sub(1) };
+    unsafe {
+        (*p).refcount = __v0;
+    }
+    if __v0 != 0 {
+        return;
+    }
+    con_release_unimap(p);
+    unsafe { kfree(p as *const ()) };
 }
 
 fn con_unify_unimap(conp: *mut vc_data, dict1: *mut uni_pagedict) -> i32 {
-let mut d: u32 = 0;
-let mut r: u32 = 0;
-for cons in 0u32..63u32 {
-if (unsafe { vc_cons_allocated(cons) }) != 0 {
-let dict2: *mut uni_pagedict = unsafe { *(*vc_cons[cons as usize].d).uni_pagedict_loc };
-if !(dict2.is_null() || dict2 == dict1 || (unsafe { (*dict2).sum }) != unsafe { (*dict1).sum }) {
-d = 0;
-while d < 32 {
-let dir1: *mut *mut u16 = unsafe { *((*dict1).uni_pgdir.as_mut_ptr() as *mut *mut *mut u16).wrapping_offset(d as isize) };
-let dir2: *mut *mut u16 = unsafe { *((*dict2).uni_pgdir.as_mut_ptr() as *mut *mut *mut u16).wrapping_offset(d as isize) };
-if !(dir1.is_null() && dir2.is_null()) {
-if dir1.is_null() || dir2.is_null() {
-break;
-}
-r = 0;
-while r < 32 {
-if !(unsafe { *dir1.wrapping_offset(r as isize) }.is_null() && unsafe { *dir2.wrapping_offset(r as isize) }.is_null()) {
-if unsafe { *dir1.wrapping_offset(r as isize) }.is_null() || unsafe { *dir2.wrapping_offset(r as isize) }.is_null() {
-break;
-}
-if (unsafe { memcmp(*dir1.wrapping_offset(r as isize) as *const (), *dir2.wrapping_offset(r as isize) as *const (), 64u64.wrapping_mul(core::mem::size_of::<u16>() as u64)) }) != 0 {
-break;
-}
-}
-r = r.wrapping_add(1);
-}
-if r < 32 {
-break;
-}
-}
-d = d.wrapping_add(1);
-}
-if d == 32 {
-let __v8: u64 = unsafe { (*dict2).refcount };
-unsafe {
-(*dict2).refcount = __v8.wrapping_add(1);
-}
-unsafe {
-*(*conp).uni_pagedict_loc = dict2;
-}
-con_release_unimap(dict1);
-unsafe { kfree(dict1 as *const ()) };
-return 1;
-}
-}
-}
-}
-0
+    let mut dict2: *mut uni_pagedict = core::ptr::null_mut();
+    let mut d: u32 = 0;
+    let mut r: u32 = 0;
+    for cons in 0..MAX_NR_CONSOLES as u32 {
+        if (unsafe { vc_cons_allocated(cons) }) == 0 {
+            continue;
+        }
+        dict2 = unsafe { *(*vc_cons[cons as usize].d).uni_pagedict_loc };
+        if ::slate_support::opaque_is_null(dict2) || dict2 == dict1
+            || unsafe { (*dict2).sum != (*dict1).sum } {
+            continue;
+        }
+        d = 0;
+        while d < UNI_DIRS {
+            let dir1: *mut *mut u16 = unsafe {
+                *(*dict1).uni_pgdir.as_mut_ptr().wrapping_offset(d as isize)
+            };
+            let dir2: *mut *mut u16 = unsafe {
+                *(*dict2).uni_pgdir.as_mut_ptr().wrapping_offset(d as isize)
+            };
+            if !(::slate_support::opaque_is_null(dir1)
+                && ::slate_support::opaque_is_null(dir2)) {
+                if ::slate_support::opaque_is_null(dir1)
+                    || ::slate_support::opaque_is_null(dir2) {
+                    break;
+                }
+                r = 0;
+                while r < UNI_DIR_ROWS {
+                    if !(::slate_support::opaque_is_null(
+                        unsafe { *dir1.wrapping_offset(r as isize) },
+                    )
+                        && ::slate_support::opaque_is_null(
+                            unsafe { *dir2.wrapping_offset(r as isize) },
+                        )) {
+                        if ::slate_support::opaque_is_null(
+                            unsafe { *dir1.wrapping_offset(r as isize) },
+                        )
+                            || ::slate_support::opaque_is_null(
+                                unsafe { *dir2.wrapping_offset(r as isize) },
+                            ) {
+                            break;
+                        }
+                        if (unsafe {
+                            memcmp(
+                                *dir1.wrapping_offset(r as isize) as *const (),
+                                *dir2.wrapping_offset(r as isize) as *const (),
+                                (UNI_ROW_GLYPHS as u64)
+                                    .wrapping_mul(core::mem::size_of::<u16>() as u64),
+                            )
+                        }) != 0 {
+                            break;
+                        }
+                    }
+                    r = r.wrapping_add(1);
+                }
+                if r < UNI_DIR_ROWS {
+                    break;
+                }
+            }
+            d = d.wrapping_add(1);
+        }
+        if d == UNI_DIRS {
+            unsafe {
+                (*dict2).refcount = (*dict2).refcount.wrapping_add(1);
+                *(*conp).uni_pagedict_loc = dict2;
+            }
+            con_release_unimap(dict1);
+            unsafe { kfree(dict1 as *const ()) };
+            return 1;
+        }
+    }
+    0
 }
 
 fn con_insert_unipair(p: *mut uni_pagedict, unicode: u16, fontpos: u16) -> i32 {
-let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_11: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_22: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_24: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut dir: *mut *mut u16 = unsafe { core::mem::zeroed() };
-let mut row: *mut u16 = unsafe { core::mem::zeroed() };
-let mut n: u32 = 0;
-let mut __v0: u64;
-loop {
-if __bf_cast_unsigned!(((((const { core::mem::size_of::<__SlateRecord_consolemap_c_511_3>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15))) > ((__bf_cast_unsigned__2!(18446744073709551615u64) as i32) as u64) {
-unsafe { __compiletime_assert_525() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v2: u64;
-loop {
-if false {
-unsafe { __compiletime_assert_526() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_511_5>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)) == 0 {
-unsafe { __compiletime_assert_527() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { !((core::mem::size_of::<__SlateRecord_consolemap_c_511_6>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_511_7>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)) & 0u64 } else { 0u64 }) != 0 {
-unsafe { __compiletime_assert_528() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_511_8>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_511_9>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_511_10>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_511_11>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_529() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v2 = (((unicode as i32) as u64) & (core::mem::size_of::<__SlateRecord_consolemap_c_511_13>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15))) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_511_14>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 11i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(15)).trailing_zeros() as i32);
-__v0 = __v2;
-n = __v0 as u32;
-dir = unsafe { *((*p).uni_pgdir.as_mut_ptr() as *mut *mut *mut u16).wrapping_offset(n as isize) };
-if dir.is_null() {
-let mut __v7: *mut ();
-let mut __v8: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_array_noprof(32u64, core::mem::size_of::<*mut u16>() as u64, 3520u32, unsafe { *{
-__slate_compound_9 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_9)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_array_noprof(32u64, core::mem::size_of::<*mut u16>() as u64, 3520u32, unsafe { *{
-__slate_compound_11 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_11)
-} });
-}
-__v8 = _res;
-__v7 = __v8;
-let __v12: *mut *mut u16 = __v7 as *mut *mut u16;
-unsafe {
-*((*p).uni_pgdir.as_mut_ptr() as *mut *mut *mut u16).wrapping_offset(n as isize) = __v12;
-}
-dir = __v12;
-if dir.is_null() {
-return 12i32.wrapping_neg();
-}
-}
-let mut __v13: u64;
-loop {
-if __bf_cast_unsigned!(((((const { core::mem::size_of::<__SlateRecord_consolemap_c_520_3>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10))) > ((__bf_cast_unsigned__2!(18446744073709551615u64) as i32) as u64) {
-unsafe { __compiletime_assert_530() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v15: u64;
-loop {
-if false {
-unsafe { __compiletime_assert_531() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_520_5>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)) == 0 {
-unsafe { __compiletime_assert_532() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { !((core::mem::size_of::<__SlateRecord_consolemap_c_520_6>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_520_7>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)) & 0u64 } else { 0u64 }) != 0 {
-unsafe { __compiletime_assert_533() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_520_8>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_520_9>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_520_10>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_520_11>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_534() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v15 = (((unicode as i32) as u64) & (core::mem::size_of::<__SlateRecord_consolemap_c_520_13>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10))) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_520_14>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 6i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(10)).trailing_zeros() as i32);
-__v13 = __v15;
-n = __v13 as u32;
-row = unsafe { *dir.wrapping_offset(n as isize) };
-if row.is_null() {
-let mut __v20: *mut ();
-let mut __v21: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_array_noprof(64u64, core::mem::size_of::<u16>() as u64, 3264u32, unsafe { *{
-__slate_compound_22 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_22)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_array_noprof(64u64, core::mem::size_of::<u16>() as u64, 3264u32, unsafe { *{
-__slate_compound_24 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_24)
-} });
-}
-__v21 = _res;
-__v20 = __v21;
-let __v25: *mut u16 = __v20 as *mut u16;
-unsafe {
-*dir.wrapping_offset(n as isize) = __v25;
-}
-row = __v25;
-if row.is_null() {
-return 12i32.wrapping_neg();
-}
-// No glyphs for the characters (yet)
-unsafe { memset(row as *mut (), 255i32, 64u64.wrapping_mul(core::mem::size_of::<u16>() as u64)) };
-}
-let mut __v26: u64;
-loop {
-if __bf_cast_unsigned!(((((const { core::mem::size_of::<__SlateRecord_consolemap_c_531_3>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5))) > ((__bf_cast_unsigned__2!(18446744073709551615u64) as i32) as u64) {
-unsafe { __compiletime_assert_535() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v28: u64;
-loop {
-if false {
-unsafe { __compiletime_assert_536() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_531_5>() }) as u64) as i32) as u64).wrapping_add((1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul((const { core::mem::size_of::<u64>() }) as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> ((const { core::mem::size_of::<u64>() }) as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) == 0 {
-unsafe { __compiletime_assert_537() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { !((core::mem::size_of::<__SlateRecord_consolemap_c_531_6>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_531_7>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)) & 0u64 } else { 0u64 }) != 0 {
-unsafe { __compiletime_assert_538() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (core::mem::size_of::<__SlateRecord_consolemap_c_531_8>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_531_9>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)) & (core::mem::size_of::<__SlateRecord_consolemap_c_531_10>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).wrapping_add(1u64 << ((core::mem::size_of::<__SlateRecord_consolemap_c_531_11>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_539() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v28 = (((unicode as i32) as u64) & (core::mem::size_of::<__SlateRecord_consolemap_c_531_13>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5))) >> ((core::mem::size_of::<__SlateRecord_consolemap_c_531_14>() as u64).wrapping_add((1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) << 0i32 & (1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)).wrapping_sub(1).wrapping_add(1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((((1i32.wrapping_neg() as u64) < 1) as i32) as u64)) >> (core::mem::size_of::<u64>() as u64).wrapping_mul(8).wrapping_sub(1).wrapping_sub(5)).trailing_zeros() as i32);
-__v26 = __v28;
-unsafe {
-*row.wrapping_offset(__v26 as isize) = fontpos;
-}
-let __v34: u64 = unsafe { (*p).sum };
-unsafe {
-(*p).sum = __v34.wrapping_add(((fontpos as i32) << 20u32).wrapping_add(unicode as i32) as u64);
-}
-0
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_11: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_12: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut dir: *mut *mut u16 = core::ptr::null_mut();
+    let mut row: *mut u16 = core::ptr::null_mut();
+    let mut n: u32 = 0;
+    let mut __v0: u64;
+    if __bf_cast_unsigned!(
+        (((const { core::mem::size_of::<__SlateRecord_consolemap_c_511_3>() }) as i32)
+                as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                    as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ),
+                    ) << 11i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(
+                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                    )
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                            as u64,
+                                    ),
+                        )
+                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(15),
+            ) as u64
+    ) > ((__bf_cast_unsigned__2!(!0u64) as i32) as u64) {
+        unsafe { __compiletime_assert_525() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v1: u64;
+    if false {
+        unsafe { __compiletime_assert_526() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_511_5>() }) as i32)
+            as u64)
+        .wrapping_add(
+            ((1i32 as u64)
+                    << 8u64
+                        .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_sub(1)
+                        .wrapping_sub((((-1i32 as u64) < (1i32 as u64)) as i32) as u64))
+                .wrapping_sub(1)
+                .wrapping_add(
+                    (1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ),
+                ) << 11i32
+                & ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    )
+                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_mul(8)
+                        .wrapping_sub(1)
+                        .wrapping_sub(15),
+        ) as u64) == 0 {
+        unsafe { __compiletime_assert_527() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (if true {
+        !((((core::mem::size_of::<__SlateRecord_consolemap_c_511_6>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 11i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(15),
+            ) as u64)
+            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_511_7>() as i32)
+                        as u64)
+                    .wrapping_add(
+                        ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            ) << 11i32
+                            & ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                )
+                                >> (core::mem::size_of::<u64>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(15),
+                    ) as u64)
+                .trailing_zeros() as i32)) & (0u32.wrapping_add(0u32) as u64)
+    } else {
+        0u64
+    }) != 0 {
+        unsafe { __compiletime_assert_528() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (((core::mem::size_of::<__SlateRecord_consolemap_c_511_8>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 11i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(15),
+            ) as u64)
+        .wrapping_add(
+            1u64
+                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_511_9>() as i32)
+                            as u64)
+                        .wrapping_add(
+                            ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                ) << 11i32
+                                & ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u64>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(15),
+                        ) as u64)
+                    .trailing_zeros() as i32),
+        )
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_511_10>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 11i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(15),
+                ) as u64)
+            .wrapping_add(
+                1u64
+                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_511_11>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 11i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(15),
+                            ) as u64)
+                        .trailing_zeros() as i32),
+            )
+            .wrapping_sub(1) != 0 {
+        unsafe { __compiletime_assert_529() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = (((unicode as u64)
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_511_13>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 11i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(15),
+            ) as u64))
+        >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_511_14>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 11i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(15),
+                ) as u64)
+            .trailing_zeros() as i32)) as u64;
+    __v0 = __v1;
+    n = __v0 as u32;
+    dir = unsafe { *(*p).uni_pgdir.as_mut_ptr().wrapping_offset(n as isize) };
+    if ::slate_support::opaque_is_null(dir) {
+        let mut __v2: *mut ();
+        let mut __v3: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kmalloc_array_noprof(
+                32u64,
+                core::mem::size_of::<*mut u16>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_4)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kmalloc_array_noprof(
+                32u64,
+                core::mem::size_of::<*mut u16>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_5)
+                    }
+                },
+            );
+        }
+        __v3 = _res;
+        __v2 = __v3;
+        let __v6: *mut *mut u16 = __v2 as *mut *mut u16;
+        unsafe {
+            *(*p).uni_pgdir.as_mut_ptr().wrapping_offset(n as isize) = __v6;
+        }
+        dir = __v6;
+        if ::slate_support::opaque_is_null(dir) {
+            return ENOMEM.wrapping_neg();
+        }
+    }
+    let mut __v7: u64;
+    if __bf_cast_unsigned!(
+        (((const { core::mem::size_of::<__SlateRecord_consolemap_c_520_3>() }) as i32)
+                as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                    as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ),
+                    ) << 6i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(
+                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                    )
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                            as u64,
+                                    ),
+                        )
+                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(10),
+            ) as u64
+    ) > ((__bf_cast_unsigned__2!(!0u64) as i32) as u64) {
+        unsafe { __compiletime_assert_530() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v8: u64;
+    if false {
+        unsafe { __compiletime_assert_531() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_520_5>() }) as i32)
+            as u64)
+        .wrapping_add(
+            ((1i32 as u64)
+                    << 8u64
+                        .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_sub(1)
+                        .wrapping_sub((((-1i32 as u64) < (1i32 as u64)) as i32) as u64))
+                .wrapping_sub(1)
+                .wrapping_add(
+                    (1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ),
+                ) << 6i32
+                & ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    )
+                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_mul(8)
+                        .wrapping_sub(1)
+                        .wrapping_sub(10),
+        ) as u64) == 0 {
+        unsafe { __compiletime_assert_532() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (if true {
+        !((((core::mem::size_of::<__SlateRecord_consolemap_c_520_6>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 6i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(10),
+            ) as u64)
+            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_520_7>() as i32)
+                        as u64)
+                    .wrapping_add(
+                        ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            ) << 6i32
+                            & ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                )
+                                >> (core::mem::size_of::<u64>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(10),
+                    ) as u64)
+                .trailing_zeros() as i32)) & (0u32.wrapping_add(0u32) as u64)
+    } else {
+        0u64
+    }) != 0 {
+        unsafe { __compiletime_assert_533() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (((core::mem::size_of::<__SlateRecord_consolemap_c_520_8>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 6i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(10),
+            ) as u64)
+        .wrapping_add(
+            1u64
+                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_520_9>() as i32)
+                            as u64)
+                        .wrapping_add(
+                            ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                ) << 6i32
+                                & ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u64>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(10),
+                        ) as u64)
+                    .trailing_zeros() as i32),
+        )
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_520_10>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 6i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(10),
+                ) as u64)
+            .wrapping_add(
+                1u64
+                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_520_11>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 6i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(10),
+                            ) as u64)
+                        .trailing_zeros() as i32),
+            )
+            .wrapping_sub(1) != 0 {
+        unsafe { __compiletime_assert_534() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v8 = (((unicode as u64)
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_520_13>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 6i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(10),
+            ) as u64))
+        >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_520_14>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 6i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(10),
+                ) as u64)
+            .trailing_zeros() as i32)) as u64;
+    __v7 = __v8;
+    n = __v7 as u32;
+    row = unsafe { *dir.wrapping_offset(n as isize) };
+    if ::slate_support::opaque_is_null(row) {
+        let mut __v9: *mut ();
+        let mut __v10: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kmalloc_array_noprof(
+                64u64,
+                core::mem::size_of::<u16>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_11 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_11)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kmalloc_array_noprof(
+                64u64,
+                core::mem::size_of::<u16>() as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_12 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_12)
+                    }
+                },
+            );
+        }
+        __v10 = _res;
+        __v9 = __v10;
+        let __v13: *mut u16 = __v9 as *mut u16;
+        unsafe {
+            *dir.wrapping_offset(n as isize) = __v13;
+        }
+        row = __v13;
+        if ::slate_support::opaque_is_null(row) {
+            return ENOMEM.wrapping_neg();
+        }
+        // No glyphs for the characters (yet)
+        unsafe {
+            memset(
+                row as *mut (),
+                0xffi32,
+                (UNI_ROW_GLYPHS as u64).wrapping_mul(core::mem::size_of::<u16>() as u64),
+            )
+        };
+    }
+    let mut __v14: u64;
+    if __bf_cast_unsigned!(
+        (((const { core::mem::size_of::<__SlateRecord_consolemap_c_531_3>() }) as i32)
+                as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                    as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ),
+                    ) << 0i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                        as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(
+                                        (const { core::mem::size_of::<u64>() }) as u64,
+                                    )
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((1i32.wrapping_neg() as u64) < (1i32 as u64)) as i32)
+                                            as u64,
+                                    ),
+                        )
+                        >> ((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(5),
+            ) as u64
+    ) > ((__bf_cast_unsigned__2!(!0u64) as i32) as u64) {
+        unsafe { __compiletime_assert_535() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v15: u64;
+    if false {
+        unsafe { __compiletime_assert_536() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if ((((const { core::mem::size_of::<__SlateRecord_consolemap_c_531_5>() }) as i32)
+            as u64)
+        .wrapping_add(
+            ((1i32 as u64)
+                    << 8u64
+                        .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_sub(1)
+                        .wrapping_sub((((-1i32 as u64) < (1i32 as u64)) as i32) as u64))
+                .wrapping_sub(1)
+                .wrapping_add(
+                    (1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ),
+                ) << 0i32
+                & ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul((const { core::mem::size_of::<u64>() }) as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(
+                                    (const { core::mem::size_of::<u64>() }) as u64,
+                                )
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    )
+                    >> ((const { core::mem::size_of::<u64>() }) as u64)
+                        .wrapping_mul(8)
+                        .wrapping_sub(1)
+                        .wrapping_sub(5),
+        ) as u64) == 0 {
+        unsafe { __compiletime_assert_537() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (if true {
+        !((((core::mem::size_of::<__SlateRecord_consolemap_c_531_6>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 0i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(5),
+            ) as u64)
+            >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_531_7>() as i32)
+                        as u64)
+                    .wrapping_add(
+                        ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            ) << 0i32
+                            & ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                )
+                                >> (core::mem::size_of::<u64>() as u64)
+                                    .wrapping_mul(8)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(5),
+                    ) as u64)
+                .trailing_zeros() as i32)) & (0u32.wrapping_add(0u32) as u64)
+    } else {
+        0u64
+    }) != 0 {
+        unsafe { __compiletime_assert_538() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (((core::mem::size_of::<__SlateRecord_consolemap_c_531_8>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 0i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(5),
+            ) as u64)
+        .wrapping_add(
+            1u64
+                << ((((core::mem::size_of::<__SlateRecord_consolemap_c_531_9>() as i32)
+                            as u64)
+                        .wrapping_add(
+                            ((1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ))
+                                .wrapping_sub(1)
+                                .wrapping_add(
+                                    (1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ),
+                                ) << 0i32
+                                & ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    )
+                                    >> (core::mem::size_of::<u64>() as u64)
+                                        .wrapping_mul(8)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(5),
+                        ) as u64)
+                    .trailing_zeros() as i32),
+        )
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_531_10>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 0i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(5),
+                ) as u64)
+            .wrapping_add(
+                1u64
+                    << ((((core::mem::size_of::<__SlateRecord_consolemap_c_531_11>()
+                                as i32) as u64)
+                            .wrapping_add(
+                                ((1i32 as u64)
+                                        << 8u64
+                                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(
+                                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                            ))
+                                    .wrapping_sub(1)
+                                    .wrapping_add(
+                                        (1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ),
+                                    ) << 0i32
+                                    & ((1i32 as u64)
+                                            << 8u64
+                                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                .wrapping_sub(1)
+                                                .wrapping_sub(
+                                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                ))
+                                        .wrapping_sub(1)
+                                        .wrapping_add(
+                                            (1i32 as u64)
+                                                << 8u64
+                                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                                    .wrapping_sub(1)
+                                                    .wrapping_sub(
+                                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                                    ),
+                                        )
+                                        >> (core::mem::size_of::<u64>() as u64)
+                                            .wrapping_mul(8)
+                                            .wrapping_sub(1)
+                                            .wrapping_sub(5),
+                            ) as u64)
+                        .trailing_zeros() as i32),
+            )
+            .wrapping_sub(1) != 0 {
+        unsafe { __compiletime_assert_539() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v15 = (((unicode as u64)
+        & (((core::mem::size_of::<__SlateRecord_consolemap_c_531_13>() as i32) as u64)
+            .wrapping_add(
+                ((1i32 as u64)
+                        << 8u64
+                            .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                            .wrapping_sub(1)
+                            .wrapping_sub(
+                                (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                            ))
+                    .wrapping_sub(1)
+                    .wrapping_add(
+                        (1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ),
+                    ) << 0i32
+                    & ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        )
+                        >> (core::mem::size_of::<u64>() as u64)
+                            .wrapping_mul(8)
+                            .wrapping_sub(1)
+                            .wrapping_sub(5),
+            ) as u64))
+        >> ((((core::mem::size_of::<__SlateRecord_consolemap_c_531_14>() as i32) as u64)
+                .wrapping_add(
+                    ((1i32 as u64)
+                            << 8u64
+                                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                .wrapping_sub(1)
+                                .wrapping_sub(
+                                    (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                ))
+                        .wrapping_sub(1)
+                        .wrapping_add(
+                            (1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ),
+                        ) << 0i32
+                        & ((1i32 as u64)
+                                << 8u64
+                                    .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                    .wrapping_sub(1)
+                                    .wrapping_sub(
+                                        (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                    ))
+                            .wrapping_sub(1)
+                            .wrapping_add(
+                                (1i32 as u64)
+                                    << 8u64
+                                        .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                                        .wrapping_sub(1)
+                                        .wrapping_sub(
+                                            (((-1i32 as u64) < (1i32 as u64)) as i32) as u64,
+                                        ),
+                            )
+                            >> (core::mem::size_of::<u64>() as u64)
+                                .wrapping_mul(8)
+                                .wrapping_sub(1)
+                                .wrapping_sub(5),
+                ) as u64)
+            .trailing_zeros() as i32)) as u64;
+    __v14 = __v15;
+    unsafe {
+        *row.wrapping_offset(__v14 as isize) = fontpos;
+        (*p).sum = (*p).sum
+            .wrapping_add(
+                ((fontpos as i32) << 20u32).wrapping_add(unicode as i32) as u64,
+            );
+    }
+    0
 }
 
 fn con_allocate_new(vc: *mut vc_data) -> i32 {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let old: *mut uni_pagedict = unsafe { *(*vc).uni_pagedict_loc };
-let mut __v0: *mut uni_pagedict;
-let __obj_size: u64 = size_mul(core::mem::size_of::<uni_pagedict>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut uni_pagedict;
-let new: *mut uni_pagedict = __v0;
-if new.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*new).refcount = 1;
-}
-unsafe {
-*(*vc).uni_pagedict_loc = new;
-}
-if !old.is_null() {
-let __v7: u64 = unsafe { (*old).refcount };
-unsafe {
-(*old).refcount = __v7.wrapping_sub(1);
-}
-}
-0
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut new: *mut uni_pagedict = core::ptr::null_mut();
+    let old: *mut uni_pagedict = unsafe { *(*vc).uni_pagedict_loc };
+    let mut __v0: *mut uni_pagedict;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<uni_pagedict>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut uni_pagedict;
+    new = __v0;
+    if ::slate_support::opaque_is_null(new) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*new).refcount = 1;
+        *(*vc).uni_pagedict_loc = new;
+    }
+    if !::slate_support::opaque_is_null(old) {
+        unsafe {
+            (*old).refcount = (*old).refcount.wrapping_sub(1);
+        }
+    }
+    0
 }
 
 /// Caller must hold the lock
 fn con_do_clear_unimap(vc: *mut vc_data) -> i32 {
-let old: *mut uni_pagedict = unsafe { *(*vc).uni_pagedict_loc };
-if old.is_null() || (unsafe { (*old).refcount }) > 1 {
-return con_allocate_new(vc);
-}
-unsafe {
-(*old).sum = 0;
-}
-con_release_unimap(old);
-0
+    let old: *mut uni_pagedict = unsafe { *(*vc).uni_pagedict_loc };
+    if ::slate_support::opaque_is_null(old) || (unsafe { (*old).refcount }) > 1 {
+        return con_allocate_new(vc);
+    }
+    unsafe {
+        (*old).sum = 0;
+    }
+    con_release_unimap(old);
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn con_clear_unimap(vc: *mut vc_data) -> i32 {
-let mut __UNIQUE_ID_guard_540: __SlateRecord_console_h_734 = class_console_lock_constructor();
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_540) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || class_console_lock_destructor(__slate_cleanup_ptr_0 as *mut _));
-con_do_clear_unimap(vc)
+    let mut __UNIQUE_ID_guard_540: __SlateRecord_console_h_734 = class_console_lock_constructor();
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_540) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || class_console_lock_destructor(__slate_cleanup_ptr_0 as *mut _),
+    );
+    con_do_clear_unimap(vc)
 }
 
 fn con_unshare_unimap(vc: *mut vc_data, old: *mut uni_pagedict) -> *mut uni_pagedict {
-let mut g: u32 = 0;
-let mut ret: i32 = con_allocate_new(vc);
-let mut uni: u16 = 0;
-if ret != 0 {
-return ERR_PTR(ret as i64) as *mut uni_pagedict;
-}
-let new: *mut uni_pagedict = unsafe { *(*vc).uni_pagedict_loc };
-// uni_pgdir is a 32*32*64 table with rows allocated when its first
-// entry is added. The unicode value must still be incremented for
-// empty rows. We are copying entries from "old" to "new".
-for d in 0u32..32u32 {
-let dir: *mut *mut u16 = unsafe { *((*old).uni_pgdir.as_mut_ptr() as *mut *mut *mut u16).wrapping_offset(d as isize) };
-if dir.is_null() {
-// Account for empty table
-uni = ((uni as i32) as u32).wrapping_add(2048u32) as u16;
-} else {
-for r in 0u32..32u32 {
-let row: *mut u16 = unsafe { *dir.wrapping_offset(r as isize) };
-if row.is_null() {
-// Account for row of 64 empty entries
-uni = ((uni as i32) as u32).wrapping_add(64) as u16;
-} else {
-g = 0;
-while g < 64 {
-if ((unsafe { *row.wrapping_offset(g as isize) }) as i32) != 65535 {
-// Found one, copy entry for unicode uni with
-// fontpos value row[g].
-ret = con_insert_unipair(new, uni, unsafe { *row.wrapping_offset(g as isize) });
-if ret != 0 {
-let __v8: u64 = unsafe { (*old).refcount };
-unsafe {
-(*old).refcount = __v8.wrapping_add(1);
-}
-unsafe {
-*(*vc).uni_pagedict_loc = old;
-}
-con_release_unimap(new);
-unsafe { kfree(new as *const ()) };
-return ERR_PTR(ret as i64) as *mut uni_pagedict;
-}
-}
-g = g.wrapping_add(1);
-uni = (uni as i32).wrapping_add(1) as u16;
-}
-}
-}
-}
-}
-new
+    let mut new: *mut uni_pagedict = core::ptr::null_mut();
+    let mut g: u32 = 0;
+    let mut ret: i32 = 0;
+    let mut uni: u16 = 0;
+    ret = con_allocate_new(vc);
+    if ret != 0 {
+        return ERR_PTR(ret as i64) as *mut uni_pagedict;
+    }
+    new = unsafe { *(*vc).uni_pagedict_loc };
+    // uni_pgdir is a 32*32*64 table with rows allocated when its first
+    // entry is added. The unicode value must still be incremented for
+    // empty rows. We are copying entries from "old" to "new".
+    for d in 0..UNI_DIRS {
+        let dir: *mut *mut u16 = unsafe {
+            *(*old).uni_pgdir.as_mut_ptr().wrapping_offset(d as isize)
+        };
+        if ::slate_support::opaque_is_null(dir) {
+            // Account for empty table
+            uni = (uni as u32).wrapping_add(UNI_DIR_ROWS.wrapping_mul(UNI_ROW_GLYPHS))
+                as u16;
+            continue;
+        }
+        for r in 0..UNI_DIR_ROWS {
+            let row: *mut u16 = unsafe { *dir.wrapping_offset(r as isize) };
+            if ::slate_support::opaque_is_null(row) {
+                // Account for row of 64 empty entries
+                uni = (uni as u32).wrapping_add(UNI_ROW_GLYPHS) as u16;
+                continue;
+            }
+            g = 0;
+            while g < UNI_ROW_GLYPHS {
+                if (unsafe { *row.wrapping_offset(g as isize) as i32 }) != 0xffff {
+                    // Found one, copy entry for unicode uni with
+                    // fontpos value row[g].
+                    ret = con_insert_unipair(
+                        new,
+                        uni,
+                        unsafe { *row.wrapping_offset(g as isize) },
+                    );
+                    if ret != 0 {
+                        unsafe {
+                            (*old).refcount = (*old).refcount.wrapping_add(1);
+                            *(*vc).uni_pagedict_loc = old;
+                        }
+                        con_release_unimap(new);
+                        unsafe { kfree(new as *const ()) };
+                        return ERR_PTR(ret as i64) as *mut uni_pagedict;
+                    }
+                }
+                g = g.wrapping_add(1);
+                uni = (uni as i32).wrapping_add(1) as u16;
+            }
+        }
+    }
+    new
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn con_set_unimap(vc: *mut vc_data, mut ct: u16, list: *mut unipair) -> i32 {
-let mut dict: *mut uni_pagedict = unsafe { core::mem::zeroed() };
-let mut plist: *mut unipair = unsafe { core::mem::zeroed() };
-let mut err: i32 = 0;
-if ct == 0 {
-return 0;
-}
-let mut unilist: *mut unipair = vmemdup_array_user(list as *const (), ct as u64, core::mem::size_of::<unipair>() as u64) as *mut unipair;
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(unilist) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || __free_kvfree(__slate_cleanup_ptr_0 as *mut _));
-if IS_ERR(unilist as *const ()) {
-return PTR_ERR(unilist as *const ()) as i32;
-}
-let mut __UNIQUE_ID_guard_541: __SlateRecord_console_h_734 = class_console_lock_constructor();
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_541) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || class_console_lock_destructor(__slate_cleanup_ptr_1 as *mut _));
-// Save original vc_unipagdir_loc in case we allocate a new one
-dict = unsafe { *(*vc).uni_pagedict_loc };
-if dict.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { (*dict).refcount }) > 1 {
-dict = con_unshare_unimap(vc, dict);
-if IS_ERR(dict as *const ()) {
-return PTR_ERR(dict as *const ()) as i32;
-}
-} else {
-if dict == unsafe { dflt } {
-unsafe {
-dflt = core::ptr::null_mut::<uni_pagedict>();
-}
-}
-}
-// Insert user specified unicode pairs into new table.
-plist = unilist;
-while ct != 0 {
-let err1: i32 = con_insert_unipair(dict, unsafe { (*plist).unicode }, unsafe { (*plist).fontpos });
-if err1 != 0 {
-err = err1;
-}
-ct = (ct as i32).wrapping_sub(1) as u16;
-let __v5: *mut unipair = plist;
-plist = __v5.wrapping_offset(1 as isize);
-}
-// Merge with fontmaps of any other virtual consoles.
-if con_unify_unimap(vc, dict) != 0 {
-return err;
-}
-let mut m: u32 = 0;
-while (m as u32) <= 3 {
-set_inverse_transl(vc, dict, m);
-m = (m as u32).wrapping_add(1) as u32;
-}
-set_inverse_trans_unicode(dict);
-err
+    let mut dict: *mut uni_pagedict = core::ptr::null_mut();
+    let mut plist: *mut unipair = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    if ct == 0 {
+        return 0;
+    }
+    let mut unilist: *mut unipair = vmemdup_array_user(
+        list as *const (),
+        ct as u64,
+        core::mem::size_of::<unipair>() as u64,
+    ) as *mut unipair;
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(unilist) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || __free_kvfree(__slate_cleanup_ptr_0 as *mut _),
+    );
+    if IS_ERR(unilist as *const ()) {
+        return PTR_ERR(unilist as *const ()) as i32;
+    }
+    let mut __UNIQUE_ID_guard_541: __SlateRecord_console_h_734 = class_console_lock_constructor();
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_541) as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || class_console_lock_destructor(__slate_cleanup_ptr_1 as *mut _),
+    );
+    // Save original vc_unipagdir_loc in case we allocate a new one
+    dict = unsafe { *(*vc).uni_pagedict_loc };
+    if ::slate_support::opaque_is_null(dict) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { (*dict).refcount }) > 1 {
+        dict = con_unshare_unimap(vc, dict);
+        if IS_ERR(dict as *const ()) {
+            return PTR_ERR(dict as *const ()) as i32;
+        }
+    } else {
+        if dict == unsafe { dflt } {
+            unsafe {
+                dflt = core::ptr::null_mut::<uni_pagedict>();
+            }
+        }
+    }
+    // Insert user specified unicode pairs into new table.
+    plist = unilist;
+    while ct != 0 {
+        let err1: i32 = unsafe {
+            con_insert_unipair(dict, (*plist).unicode, (*plist).fontpos)
+        };
+        if err1 != 0 {
+            err = err1;
+        }
+        ct = (ct as i32).wrapping_sub(1) as u16;
+        plist = plist.wrapping_offset(1 as isize);
+    }
+    // Merge with fontmaps of any other virtual consoles.
+    if con_unify_unimap(vc, dict) != 0 {
+        return err;
+    }
+    let mut m: u32 = FIRST_MAP;
+    while m <= LAST_MAP {
+        set_inverse_transl(vc, dict, m);
+        m = m.wrapping_add(1);
+    }
+    set_inverse_trans_unicode(dict);
+    err
 }
 
 /// con_set_default_unimap	-	set default unicode map
@@ -11768,80 +16715,80 @@ err
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.consolemap.con_set_default_unimap")]
 extern "C" fn con_set_default_unimap(vc: *mut vc_data) -> i32 {
-let mut dict: *mut uni_pagedict = unsafe { core::mem::zeroed() };
-let mut count: u32 = 0;
-let mut err: i32 = 0;
-let mut err1: i32 = 0;
-let mut dfont: *mut u16 = unsafe { core::mem::zeroed() };
-if !unsafe { dflt }.is_null() {
-dict = unsafe { *(*vc).uni_pagedict_loc };
-if dict == unsafe { dflt } {
-return 0;
-}
-let __v0: *mut uni_pagedict = unsafe { dflt };
-let __v1: u64 = unsafe { (*__v0).refcount };
-unsafe {
-(*__v0).refcount = __v1.wrapping_add(1);
-}
-unsafe {
-*(*vc).uni_pagedict_loc = dflt;
-}
-let __v3: bool = if !dict.is_null() {
-let __v5: u64 = unsafe { (*dict).refcount };
-let __v6: u64 = __v5.wrapping_sub(1);
-unsafe {
-(*dict).refcount = __v6;
-}
-__v6 == 0
-} else {
-false
-};
-if __v3 {
-con_release_unimap(dict);
-unsafe { kfree(dict as *const ()) };
-}
-return 0;
-}
-// The default font is always 256 characters
-err = con_do_clear_unimap(vc);
-if err != 0 {
-return err;
-}
-dict = unsafe { *(*vc).uni_pagedict_loc };
-dfont = unsafe { core::ptr::addr_of_mut!(dfont_unitable) as *mut u16 };
-for fontpos in 0u32..256u32 {
-count = (unsafe { *(core::ptr::addr_of_mut!(dfont_unicount) as *mut u8).wrapping_offset(fontpos as isize) }) as u32;
-while count != 0 {
-let __v7: *mut u16 = dfont;
-dfont = __v7.wrapping_offset(1 as isize);
-err1 = con_insert_unipair(dict, unsafe { *__v7 }, fontpos as u16);
-if err1 != 0 {
-err = err1;
-}
-count = count.wrapping_sub(1);
-}
-}
-if con_unify_unimap(vc, dict) != 0 {
-unsafe {
-dflt = *(*vc).uni_pagedict_loc;
-}
-return err;
-}
-let mut m: u32 = 0;
-while (m as u32) <= 3 {
-set_inverse_transl(vc, dict, m);
-m = (m as u32).wrapping_add(1) as u32;
-}
-set_inverse_trans_unicode(dict);
-unsafe {
-dflt = dict;
-}
-err
+    let mut dict: *mut uni_pagedict = core::ptr::null_mut();
+    let mut count: u32 = 0;
+    let mut err: i32 = 0;
+    let mut err1: i32 = 0;
+    let mut dfont: *mut u16 = core::ptr::null_mut();
+    if !::slate_support::opaque_is_null(unsafe { dflt }) {
+        dict = unsafe { *(*vc).uni_pagedict_loc };
+        if dict == unsafe { dflt } {
+            return 0;
+        }
+        unsafe {
+            (*dflt).refcount = (*dflt).refcount.wrapping_add(1);
+            *(*vc).uni_pagedict_loc = dflt;
+        }
+        if !::slate_support::opaque_is_null(dict)
+            && {
+                let __v0: u64 = unsafe { (*dict).refcount.wrapping_sub(1) };
+                unsafe {
+                    (*dict).refcount = __v0;
+                }
+                __v0 == 0
+            } {
+            con_release_unimap(dict);
+            unsafe { kfree(dict as *const ()) };
+        }
+        return 0;
+    }
+    // The default font is always 256 characters
+    err = con_do_clear_unimap(vc);
+    if err != 0 {
+        return err;
+    }
+    dict = unsafe { *(*vc).uni_pagedict_loc };
+    dfont = core::ptr::addr_of_mut!(dfont_unitable) as *mut u16;
+    for fontpos in 0u32..256u32 {
+        count = unsafe {
+            *(core::ptr::addr_of_mut!(dfont_unicount) as *mut u8)
+                .wrapping_offset(fontpos as isize) as u32
+        };
+        while count != 0 {
+            let __v1: *mut u16 = dfont;
+            dfont = __v1.wrapping_offset(1 as isize);
+            err1 = con_insert_unipair(dict, unsafe { *__v1 }, fontpos as u16);
+            if err1 != 0 {
+                err = err1;
+            }
+            count = count.wrapping_sub(1);
+        }
+    }
+    if con_unify_unimap(vc, dict) != 0 {
+        unsafe {
+            dflt = *(*vc).uni_pagedict_loc;
+        }
+        return err;
+    }
+    let mut m: u32 = FIRST_MAP;
+    while m <= LAST_MAP {
+        set_inverse_transl(vc, dict, m);
+        m = m.wrapping_add(1);
+    }
+    set_inverse_trans_unicode(dict);
+    unsafe {
+        dflt = dict;
+    }
+    err
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_con_set_default_unimap_542: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut vc_data) -> i32>, *mut ()>(Some(con_set_default_unimap)) };
+static mut __UNIQUE_ID_addressable_con_set_default_unimap_542: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut vc_data) -> i32>, *mut ()>(
+        Some(con_set_default_unimap),
+    )
+};
 
 /// con_copy_unimap		-	copy unimap between two vts
 /// @dst_vc: target
@@ -11851,27 +16798,29 @@ static mut __UNIQUE_ID_addressable_con_set_default_unimap_542: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.consolemap.con_copy_unimap")]
 extern "C" fn con_copy_unimap(dst_vc: *mut vc_data, src_vc: *mut vc_data) -> i32 {
-if unsafe { *(*src_vc).uni_pagedict_loc }.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { *(*dst_vc).uni_pagedict_loc }) == unsafe { *(*src_vc).uni_pagedict_loc } {
-return 0;
-}
-con_free_unimap(dst_vc);
-let src: *mut uni_pagedict = unsafe { *(*src_vc).uni_pagedict_loc };
-let __v1: u64 = unsafe { (*src).refcount };
-unsafe {
-(*src).refcount = __v1.wrapping_add(1);
-}
-unsafe {
-*(*dst_vc).uni_pagedict_loc = src;
-}
-0
+    let mut src: *mut uni_pagedict = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(unsafe { *(*src_vc).uni_pagedict_loc }) {
+        return EINVAL.wrapping_neg();
+    }
+    if unsafe { *(*dst_vc).uni_pagedict_loc == *(*src_vc).uni_pagedict_loc } {
+        return 0;
+    }
+    con_free_unimap(dst_vc);
+    src = unsafe { *(*src_vc).uni_pagedict_loc };
+    unsafe {
+        (*src).refcount = (*src).refcount.wrapping_add(1);
+        *(*dst_vc).uni_pagedict_loc = src;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_con_copy_unimap_543: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut vc_data, *mut vc_data) -> i32>, *mut ()>(Some(con_copy_unimap)) };
+static mut __UNIQUE_ID_addressable_con_copy_unimap_543: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut vc_data, *mut vc_data) -> i32>, *mut ()>(
+        Some(con_copy_unimap),
+    )
+};
 
 // con_get_unimap		-	get the unicode map
 //
@@ -11889,20 +16838,23 @@ static mut __UNIQUE_ID_addressable_con_copy_unimap_543: *mut () = unsafe { core:
 /// may be called during an interrupt
 #[unsafe(no_mangle)]
 extern "C" fn conv_8bit_to_uni(c: u8) -> u32 {
-let uni: u16 = unsafe { translations.0[3][(c as i32) as usize] };
-(if (uni as i32) == 61440 | (c as i32) { c as i32 } else { uni as i32 }) as u32
+    let uni: u16 = unsafe { translations.0[3][c as usize] };
+    (if (uni as i32) == 0xf000 | (c as i32) { c as i32 } else { uni as i32 }) as u32
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn conv_uni_to_8bit(uni: u32) -> i32 {
-let mut c: i32 = 0;
-while (c as u64) < ARRAY_SIZE__35!() {
-if (((unsafe { translations.0[3][c as usize] }) as i32) as u32) == uni || ((unsafe { translations.0[3][c as usize] }) as i32) == c | 61440 && uni == (c as u32) {
-return c;
-}
-c = c.wrapping_add(1);
-}
-1i32.wrapping_neg()
+    let mut c: i32 = 0;
+    c = 0;
+    while (c as u64) < ARRAY_SIZE__15!() {
+        if (unsafe { translations.0[3][c as usize] as u32 }) == uni
+            || (unsafe { translations.0[3][c as usize] as i32 }) == c | 0xf000
+                && uni == (c as u32) {
+            return c;
+        }
+        c = c.wrapping_add(1);
+    }
+    -1
 }
 
 /// This is called at sys_setup time, after memory and the console are
@@ -11911,16 +16863,19 @@ c = c.wrapping_add(1);
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn console_map_init() {
-for i in 0i32..63i32 {
-if (unsafe { vc_cons_allocated(i as u32) }) != 0 && unsafe { *(*vc_cons[i as usize].d).uni_pagedict_loc }.is_null() {
-con_set_default_unimap(unsafe { vc_cons[i as usize].d });
-}
-}
+    for i in 0..MAX_NR_CONSOLES {
+        if (unsafe { vc_cons_allocated(i as u32) }) != 0
+            && ::slate_support::opaque_is_null(
+                unsafe { *(*vc_cons[i as usize].d).uni_pagedict_loc },
+            ) {
+            con_set_default_unimap(unsafe { vc_cons[i as usize].d });
+        }
+    }
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
 static __slate_asm_string_check_copy_size_1: [u8; 1] = *b"\0";
 

@@ -445,15 +445,17 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
+const U32_MAX: u32 = !0u32 as u32;
+
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -478,15 +480,22 @@ statically_true!((($ux) as i64) >= 0)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__2 {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok__2 {
-($ux:expr, $uy:expr) => {
-__sign_use__2!($ux) & __sign_use__2!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__2!($ux) & __sign_use__2!($uy)
+    };
 }
 
 /// do_div - returns 2 values: calculate remainder and update new dividend
@@ -502,21 +511,22 @@ __sign_use__2!($ux) & __sign_use__2!($uy)
 /// NOTE: macro parameter @n is evaluated multiple times,
 /// beware of side effects!
 macro_rules! do_div {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __base: u32 = $base;
-let __rem: u32 = ((($n) as u64) % (__base as u64)) as u32;
-$n = (($n) as u64) / (__base as u64);
-__v = __rem;
-};
+    ($n:expr, $base:expr) => {
+        let mut __v: u32;
+        let __base: u32 = $base;
+        let mut __rem: u32 = 0;
+        __rem = ((($n) as u64) % (__base as u64)) as u32;
+        $n = (($n) as u64) / (__base as u64);
+        __v = __rem;
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__2 {
-() => {
-1i32.wrapping_neg() < 1
-};
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -525,15 +535,15 @@ macro_rules! is_signed_type__2 {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -559,7 +569,6 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
@@ -570,10 +579,8 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -584,12 +591,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
@@ -605,30 +609,32 @@ struct bug_entry {
     flags: u16,
 }
 
-
 // __ffs - find first set bit in word
 // @word: The word to search
 //
 // Undefined if no bit exists, so code should check against 0 first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[repr(C)]
@@ -639,50 +645,56 @@ struct reciprocal_value {
     sh2: u8,
 }
 
+impl reciprocal_value {
+    const ZERO: Self = Self {
+        m: 0u32,
+        sh1: 0u8,
+        sh2: 0u8,
+    };
+}
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.reciprocal_div.reciprocal_value")]
 extern "C" fn reciprocal_value(d: u32) -> reciprocal_value {
-let mut R: reciprocal_value = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(R) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-}
-let mut m: u64 = 0;
-let l: i32 = fls(d.wrapping_sub(1));
-m = 4294967296u64.wrapping_mul((1u64 << l).wrapping_sub(d as u64));
-do_div!(m, d);
-m = m.wrapping_add(1);
-R.m = m as u32;
-let mut __v3: i32;
-let __UNIQUE_ID_x__4: i32 = l;
-let __UNIQUE_ID_y__5: i32 = 1;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__4, __UNIQUE_ID_y__5) == 0 {
-unsafe { __compiletime_assert_6() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = if __UNIQUE_ID_x__4 < __UNIQUE_ID_y__5 { __UNIQUE_ID_x__4 } else { __UNIQUE_ID_y__5 };
-R.sh1 = __v3 as u8;
-let mut __v5: i32;
-let __UNIQUE_ID_x__7: i32 = l.wrapping_sub(1);
-let __UNIQUE_ID_y__8: i32 = 0;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__7, __UNIQUE_ID_y__8) == 0 {
-unsafe { __compiletime_assert_9() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = if __UNIQUE_ID_x__7 > __UNIQUE_ID_y__8 { __UNIQUE_ID_x__7 } else { __UNIQUE_ID_y__8 };
-R.sh2 = __v5 as u8;
-return R;
+    let mut R: reciprocal_value = reciprocal_value::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(R) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize) };
+    }
+    let mut m: u64 = 0;
+    let mut l: i32 = 0;
+    l = fls(d.wrapping_sub(1));
+    m = (1u64 << 32i32).wrapping_mul((1u64 << l).wrapping_sub(d as u64));
+    do_div!(m, d);
+    m = m.wrapping_add(1);
+    R.m = m as u32;
+    let mut __v1: i32;
+    let __UNIQUE_ID_x__4: i32 = l;
+    let __UNIQUE_ID_y__5: i32 = 1;
+    if __types_ok__2!(__UNIQUE_ID_x__4, __UNIQUE_ID_y__5) == 0 {
+        unsafe { __compiletime_assert_6() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = if __UNIQUE_ID_x__4 < __UNIQUE_ID_y__5 {
+        __UNIQUE_ID_x__4
+    } else {
+        __UNIQUE_ID_y__5
+    };
+    R.sh1 = __v1 as u8;
+    let mut __v2: i32;
+    let __UNIQUE_ID_x__7: i32 = l.wrapping_sub(1);
+    let __UNIQUE_ID_y__8: i32 = 0;
+    if __types_ok__2!(__UNIQUE_ID_x__7, __UNIQUE_ID_y__8) == 0 {
+        unsafe { __compiletime_assert_9() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v2 = if __UNIQUE_ID_x__7 > __UNIQUE_ID_y__8 {
+        __UNIQUE_ID_x__7
+    } else {
+        __UNIQUE_ID_y__8
+    };
+    R.sh2 = __v2 as u8;
+    return R;
 }
 
 #[repr(C)]
@@ -694,88 +706,123 @@ struct reciprocal_value_adv {
     is_wide_m: bool,
 }
 
+impl reciprocal_value_adv {
+    const ZERO: Self = Self {
+        m: 0u32,
+        sh: 0u8,
+        exp: 0u8,
+        is_wide_m: false,
+    };
+}
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_reciprocal_value: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_reciprocal_value_adv: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym reciprocal_value, sym reciprocal_value_adv, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_reciprocal_value: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_reciprocal_value_adv: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym reciprocal_value,
+    sym reciprocal_value_adv,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.reciprocal_div.reciprocal_value_adv")]
 extern "C" fn reciprocal_value_adv(d: u32, prec: u8) -> reciprocal_value_adv {
-let mut R: reciprocal_value_adv = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(R) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-}
-let mut l: u32 = 0;
-let mut post_shift: u32 = 0;
-let mut mhigh: u64 = 0;
-let mut mlow: u64 = 0;
-// ceil(log2(d))
-l = fls(d.wrapping_sub(1)) as u32;
-// NOTE: mlow/mhigh could overflow u64 when l == 32. This case needs to
-// be handled before calling "reciprocal_value_adv", please see the
-// comment at include/linux/reciprocal_div.h.
-let mut __v0: i64;
-let __ret_warn_on: i32 = (l == 32) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"ceil(log2(0x%08x)) == 32, %s doesn't support such divisor".as_ptr() as *const u8, d, c"reciprocal_value_adv".as_ptr() as *mut u8) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_reciprocal_value_adv_3, sym __slate_asm_string_reciprocal_value_adv_4, const 49 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2, d, c"reciprocal_value_adv".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-post_shift = l;
-mlow = 1u64 << 32u32.wrapping_add(l);
-do_div!(mlow, d);
-mhigh = (1u64 << 32u32.wrapping_add(l)).wrapping_add(1u64 << 32u32.wrapping_add(l).wrapping_sub((prec as i32) as u32));
-do_div!(mhigh, d);
-while post_shift > 0 {
-let lo: u64 = mlow >> 1i32;
-let hi: u64 = mhigh >> 1i32;
-if lo >= hi {
-break;
-}
-mlow = lo;
-mhigh = hi;
-post_shift = post_shift.wrapping_sub(1);
-}
-R.m = mhigh as u32;
-R.sh = post_shift as u8;
-R.exp = l as u8;
-R.is_wide_m = mhigh > 4294967295u64;
-return R;
+    let mut R: reciprocal_value_adv = reciprocal_value_adv::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(R) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize) };
+    }
+    let mut l: u32 = 0;
+    let mut post_shift: u32 = 0;
+    let mut mhigh: u64 = 0;
+    let mut mlow: u64 = 0;
+    // ceil(log2(d))
+    l = fls(d.wrapping_sub(1)) as u32;
+    // NOTE: mlow/mhigh could overflow u64 when l == 32. This case needs to
+    // be handled before calling "reciprocal_value_adv", please see the
+    // comment at include/linux/reciprocal_div.h.
+    let __ret_warn_on: i32 = (l == 32) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"ceil(log2(0x%08x)) == 32, %s doesn't support such divisor".as_ptr()
+                    as *const u8,
+                d,
+                c"reciprocal_value_adv".as_ptr() as *mut u8,
+            )
+        };
+        let mut __v0: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v0 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v1: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_reciprocal_value_adv_2,
+                sym __slate_asm_string_reciprocal_value_adv_3,
+                const 49i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v1 = bug;
+        unsafe { __v0.unwrap()(__v1, d, c"reciprocal_value_adv".as_ptr() as *mut u8) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    post_shift = l;
+    mlow = 1u64 << 32u32.wrapping_add(l);
+    do_div!(mlow, d);
+    mhigh = (1u64 << 32u32.wrapping_add(l))
+        .wrapping_add(1u64 << 32u32.wrapping_add(l).wrapping_sub(prec as u32));
+    do_div!(mhigh, d);
+    while post_shift > 0 {
+        let lo: u64 = mlow >> 1i32;
+        let hi: u64 = mhigh >> 1i32;
+        if lo >= hi {
+            break;
+        }
+        mlow = lo;
+        mhigh = hi;
+        post_shift = post_shift.wrapping_sub(1);
+    }
+    R.m = mhigh as u32;
+    R.sh = post_shift as u8;
+    R.exp = l as u8;
+    R.is_wide_m = mhigh > (U32_MAX as u64);
+    return R;
 }
 
 // For a description of the algorithm please have a look at
 // include/linux/reciprocal_div.h
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_reciprocal_value_10: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> reciprocal_value>, *mut ()>(Some(reciprocal_value)) };
+static mut __UNIQUE_ID_addressable_reciprocal_value_10: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> reciprocal_value>, *mut ()>(
+        Some(reciprocal_value),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_11: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_11: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_reciprocal_value_adv_12: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u8) -> reciprocal_value_adv>, *mut ()>(Some(reciprocal_value_adv)) };
+static mut __UNIQUE_ID_addressable_reciprocal_value_adv_12: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u8) -> reciprocal_value_adv>, *mut ()>(
+        Some(reciprocal_value_adv),
+    )
+};
 
-static __slate_asm_string_reciprocal_value_adv_3: [u8; 58] = *b"ceil(log2(0x%08x)) == 32, %s doesn't support such divisor\0";
+static __slate_asm_string_reciprocal_value_adv_2: [u8; 58] = *b"ceil(log2(0x%08x)) == 32, %s doesn't support such divisor\0";
 
-static __slate_asm_string_reciprocal_value_adv_4: [u8; 55] = *b"/home/takashi/c-corpus/linux/lib/math/reciprocal_div.c\0";
+static __slate_asm_string_reciprocal_value_adv_3: [u8; 55] = *b"/home/takashi/c-corpus/linux/lib/math/reciprocal_div.c\0";

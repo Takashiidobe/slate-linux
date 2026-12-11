@@ -243,16 +243,6 @@
 //!   feature is not active, the direct call is used as above via the
 //!   ALT_FLAG_DIRECT_CALL special case and the "always on" feature.
 //! @a is a power of 2 value
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
@@ -597,9 +587,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1218,7 +1205,6 @@
 // Device or resource busy
 // Invalid argument
 // Text file busy
-// No space left on device
 // Operation not supported on transport endpoint
 // IS_ERR_VALUE - Detect an error pointer.
 // @x: The pointer to check.
@@ -2099,138 +2085,168 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
-}
-
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 /// BUILD_BUG_ON_INVALID() permits the compiler to check the validity of the
 /// expression but avoids the generation of any code, even if that expression
 /// has side-effects.
 macro_rules! BUILD_BUG_ON_INVALID {
-() => {
-};
+    () => {
+        core::mem::size_of::<i64>() as u64;
+    };
 }
 
 macro_rules! DRM_MM_BUG_ON {
-() => {
-BUILD_BUG_ON_INVALID!();
-};
+    () => {
+        BUILD_BUG_ON_INVALID!();
+    };
 }
 
+const DRM_MM_NODE_ALLOCATED_BIT: i32 = 0i32;
+
+const ENOSPC: i32 = 28i32;
+
 macro_rules! HOLE_ADDR {
-($NODE:expr) => {
-__drm_mm_hole_node_start(($NODE) as *const drm_mm_node)
-};
+    ($NODE:expr) => {
+        __drm_mm_hole_node_start(($NODE) as *const drm_mm_node)
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 macro_rules! LAST {
-($node:expr) => {
-unsafe { (*$node).start }.wrapping_add(unsafe { (*$node).size }).wrapping_sub(1)
-};
+    ($node:expr) => {
+        unsafe { (*$node).start.wrapping_add((*$node).size).wrapping_sub(1) }
+    };
 }
+
+const RB_BLACK: i32 = 1i32;
 
 /// 'empty' nodes are nodes that are known not to be inserted in an rbtree
 macro_rules! RB_EMPTY_NODE {
-($node:expr) => {
-(unsafe { (*$node).__rb_parent_color }) == (($node) as u64)
-};
+    ($node:expr) => {
+        (unsafe { (*$node).__rb_parent_color }) == (($node) as u64)
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
+const U64_MAX: u64 = !0u64 as u64;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
 }
+
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
-macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
 }
-}
-};
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __WRITE_ONCE__3 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut rb_node, $val) };
-if true {
-break;
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut rb_node,
+                $val,
+            )
+        };
+    };
 }
-}
-};
+
+macro_rules! __WRITE_ONCE {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 macro_rules! __clear_bit {
-($nr:expr, $addr:expr) => {
-if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___clear_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___clear_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__10!($nr, $addr);
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2240,59 +2256,69 @@ ___clear_bit(($nr) as u64, ($addr) as *mut u64);
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__7 {
-() => {
-((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __rb_color {
-($pc:expr) => {
-($pc) & 1
-};
+    ($pc:expr) => {
+        ($pc) & 1
+    };
 }
 
 macro_rules! __rb_is_black {
-($pc:expr) => {
-__rb_color!($pc)
-};
+    ($pc:expr) => {
+        __rb_color!($pc)
+    };
 }
 
 macro_rules! __rb_parent {
-($pc:expr) => {
-(($pc) & 18446744073709551612u64) as *mut rb_node
-};
+    ($pc:expr) => {
+        (($pc) & (!3i32 as u64)) as *mut rb_node
+    };
 }
 
 /// The following macros are non-atomic versions of their non-underscored
 /// counterparts.
 macro_rules! __set_bit {
-($nr:expr, $addr:expr) => {
-if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___set_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___set_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__11!($nr, $addr);
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2317,21 +2343,103 @@ ___set_bit(($nr) as u64, ($addr) as *mut u64);
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__2 {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok__2 {
-($ux:expr, $uy:expr) => {
-__sign_use__2!($ux) & __sign_use__2!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__2!($ux) & __sign_use__2!($uy)
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__10 {
+    ($nr:expr, $addr:expr) => {
+        if 1i32 != 0i32
+            && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+            && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___clear_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___clear_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__11 {
+    ($nr:expr, $addr:expr) => {
+        if 1i32 != 0i32
+            && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+            && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___set_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___set_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2341,31 +2449,18 @@ RELOC_HIDE!(($val) as *mut (), 0i32)
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__27 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__86!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__33 {
-($ptr:expr) => {
-{
-let mut __v: *mut drm_mm_node;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__25!() as isize)) }) as *mut ()) as *mut drm_mm_node;
-__v
-}
-};
+macro_rules! container_of__23 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut drm_mm_node;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__84!() as isize)) as *mut ())
+                    as *mut drm_mm_node
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2375,31 +2470,18 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__17 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__26!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__43 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__72!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+macro_rules! container_of__36 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__72!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2409,14 +2491,18 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__44 {
-($ptr:expr) => {
-{
-let mut __v: *mut drm_mm_node;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__84!() as isize)) }) as *mut ()) as *mut drm_mm_node;
-__v
-}
-};
+macro_rules! container_of__37 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut drm_mm_node;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__25!() as isize)) as *mut ())
+                    as *mut drm_mm_node
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2426,14 +2512,60 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__61 {
-($ptr:expr) => {
-{
-let mut __v: *const drm_mm_node;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__25!() as isize)) }) as *mut ()) as *const drm_mm_node;
-__v
+macro_rules! container_of__19 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__26!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__57 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__86!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
+}
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__62 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__37!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2444,13 +2576,17 @@ __v
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__63 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__36!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: *const drm_mm_node;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__25!() as isize)) as *mut ())
+                    as *const drm_mm_node
+            };
+            __v
+        }
+    };
 }
 
 /// drm_mm_nodes - list of nodes under the drm_mm range manager
@@ -2464,29 +2600,33 @@ __v
 /// Returns:
 /// The node list, may be empty.
 macro_rules! drm_mm_nodes {
-($mm:expr) => {
-unsafe { core::ptr::addr_of!((*$mm).head_node.node_list) }
-};
+    ($mm:expr) => {
+        unsafe { core::ptr::addr_of!((*$mm).head_node.node_list) }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 /// kcsan_check_write - check regular write access for races
@@ -2494,42 +2634,19 @@ kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32 << 0i32);
+    };
 }
 
 macro_rules! kcsan_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! likely__3 {
-($x:expr) => {
-(($x) != 0) as i64
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__16 {
-($ptr:expr) => {
-container_of__61!($ptr)
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__17 {
-($ptr:expr) => {
-container_of__44!($ptr)
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2537,29 +2654,39 @@ container_of__44!($ptr)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__24 {
-($ptr:expr) => {
-container_of__33!($ptr)
-};
+    ($ptr:expr) => {
+        container_of__23!($ptr)
+    };
 }
 
 /// list_entry - get the struct for this entry
 /// @ptr:	the &struct list_head pointer.
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__39 {
-($ptr:expr, $type:ty) => {
-container_of__63!($ptr, $type)
-};
+macro_rules! list_entry__26 {
+    ($ptr:expr) => {
+        container_of__63!($ptr)
+    };
 }
 
-/// list_entry_is_head - test if the entry points to the head of the list
-/// @pos:	the type * to cursor
-/// @head:	the head for your list.
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+macro_rules! list_entry__31 {
+    ($ptr:expr) => {
+        container_of__37!($ptr)
+    };
+}
+
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry__40 {
+    ($ptr:expr, $type:ty) => {
+        container_of__62!($ptr, $type)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -2567,9 +2694,22 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const lis
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head__2 {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head(unsafe { core::ptr::addr_of!((*$pos).$member) }, $head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(unsafe { core::ptr::addr_of!((*$pos).$member) }, $head)
+    };
+}
+
+/// list_entry_is_head - test if the entry points to the head of the list
+/// @pos:	the type * to cursor
+/// @head:	the head for your list.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry_is_head {
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2578,10 +2718,10 @@ list_is_head(unsafe { core::ptr::addr_of!((*$pos).$member) }, $head)
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__25 {
-($ptr:expr) => {
-list_entry__17!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__20 {
+    ($ptr:expr) => {
+        unsafe { list_entry__24!((*$ptr).next) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2590,157 +2730,157 @@ list_entry__17!(unsafe { (*$ptr).next })
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__35 {
-($ptr:expr) => {
-list_entry__16!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__26 {
+    ($ptr:expr) => {
+        unsafe { list_entry__26!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__21 {
-($pos:expr, $member:ident) => {
-list_entry__16!(unsafe { (*$pos).$member.next })
-};
+macro_rules! list_next_entry__28 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__31!((*$pos).$member.next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__32 {
-($pos:expr, $member:ident) => {
-list_entry__24!(unsafe { (*$pos).$member.next })
-};
+macro_rules! list_next_entry__18 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__24!((*$pos).$member.next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__24 {
-($pos:expr, $member:ident) => {
-list_entry__17!(unsafe { (*$pos).$member.next })
-};
+macro_rules! list_next_entry__23 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__26!((*$pos).$member.next) }
+    };
 }
 
 /// list_prev_entry - get the prev element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_prev_entry__2 {
-($pos:expr, $member:ident) => {
-list_entry__24!(unsafe { (*$pos).$member.prev })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__31!((*$pos).$member.prev) }
+    };
 }
 
-macro_rules! offsetof__36 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, hole_stack) as u64
-};
+macro_rules! offsetof__37 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, hole_stack) as u64
+    };
 }
 
 macro_rules! offsetof__72 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, rb_hole_size) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, rb_hole_size) as u64
+    };
 }
 
 macro_rules! offsetof__25 {
-() => {
-core::mem::offset_of!(drm_mm_node, node_list) as u64
-};
+    () => {
+        core::mem::offset_of!(drm_mm_node, node_list) as u64
+    };
 }
 
 macro_rules! offsetof__26 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, rb) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, rb) as u64
+    };
 }
 
 macro_rules! offsetof__84 {
-() => {
-core::mem::offset_of!(drm_mm_node, hole_stack) as u64
-};
+    () => {
+        core::mem::offset_of!(drm_mm_node, hole_stack) as u64
+    };
 }
 
 macro_rules! offsetof__86 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, rb_hole_addr) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, rb_hole_addr) as u64
+    };
 }
 
 macro_rules! rb_color {
-($rb:expr) => {
-__rb_color!(unsafe { (*$rb).__rb_parent_color })
-};
+    ($rb:expr) => {
+        unsafe { __rb_color!((*$rb).__rb_parent_color) }
+    };
 }
 
 macro_rules! rb_entry {
-($ptr:expr, $type:ty) => {
-container_of__17!($ptr, $type)
-};
-}
-
-macro_rules! rb_entry__2 {
-($ptr:expr, $type:ty) => {
-container_of__27!($ptr, $type)
-};
+    ($ptr:expr, $type:ty) => {
+        container_of__19!($ptr, $type)
+    };
 }
 
 macro_rules! rb_entry__3 {
-($ptr:expr, $type:ty) => {
-container_of__43!($ptr, $type)
-};
+    ($ptr:expr, $type:ty) => {
+        container_of__36!($ptr, $type)
+    };
+}
+
+macro_rules! rb_entry__2 {
+    ($ptr:expr, $type:ty) => {
+        container_of__57!($ptr, $type)
+    };
 }
 
 macro_rules! rb_entry_safe {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-let __v2: *mut rb_node = $ptr;
-let __v3: *mut $type = if !__v2.is_null() {
-rb_entry__3!(__v2, $type)
-} else {
-core::ptr::null_mut::<drm_mm_node>()
-};
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            let ____ptr: *mut rb_node = $ptr;
+            let __v2: *mut drm_mm_node = if !::slate_support::opaque_is_null(____ptr) {
+                rb_entry__2!(____ptr, $type)
+            } else {
+                core::ptr::null_mut::<drm_mm_node>()
+            };
+            __v = __v2;
+            __v
+        }
+    };
 }
 
 macro_rules! rb_entry_safe__2 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-let __v2: *mut rb_node = $ptr;
-let __v3: *mut $type = if !__v2.is_null() {
-rb_entry__2!(__v2, $type)
-} else {
-core::ptr::null_mut::<drm_mm_node>()
-};
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            let ____ptr: *mut rb_node = $ptr;
+            let __v2: *mut drm_mm_node = if !::slate_support::opaque_is_null(____ptr) {
+                rb_entry__3!(____ptr, $type)
+            } else {
+                core::ptr::null_mut::<drm_mm_node>()
+            };
+            __v = __v2;
+            __v
+        }
+    };
 }
 
 /// Same as rb_first(), but O(1)
 macro_rules! rb_first_cached {
-($root:expr) => {
-unsafe { (*$root).rb_leftmost }
-};
+    ($root:expr) => {
+        unsafe { (*$root).rb_leftmost }
+    };
 }
 
 macro_rules! rb_is_black {
-($rb:expr) => {
-__rb_is_black!(unsafe { (*$rb).__rb_parent_color })
-};
+    ($rb:expr) => {
+        unsafe { __rb_is_black!((*$rb).__rb_parent_color) }
+    };
 }
 
 macro_rules! rb_parent {
-($r:expr) => {
-((unsafe { (*$r).__rb_parent_color }) & 18446744073709551612u64) as *mut rb_node
-};
+    ($r:expr) => {
+        ((unsafe { (*$r).__rb_parent_color }) & (!3i32 as u64)) as *mut rb_node
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2749,34 +2889,27 @@ macro_rules! rb_parent {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop!($nr, $addr)
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2793,11 +2926,19 @@ unsafe extern "C" {
     fn rb_erase(arg0: *mut rb_node, arg1: *mut rb_root);
     fn rb_next(arg0: *const rb_node) -> *mut rb_node;
     fn rb_prev(arg0: *const rb_node) -> *mut rb_node;
-    fn __rb_insert_augmented(arg0: *mut rb_node, arg1: *mut rb_root, arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>);
+    fn __rb_insert_augmented(
+        arg0: *mut rb_node,
+        arg1: *mut rb_root,
+        arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
+    );
     fn __compiletime_assert_117();
     fn __compiletime_assert_118();
     fn __compiletime_assert_119();
-    fn __rb_erase_color(arg0: *mut rb_node, arg1: *mut rb_root, arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>);
+    fn __rb_erase_color(
+        arg0: *mut rb_node,
+        arg1: *mut rb_root,
+        arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
+    );
     fn __compiletime_assert_129();
     fn __compiletime_assert_130();
     fn __compiletime_assert_131();
@@ -2831,17 +2972,15 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2968,13 +3107,11 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2982,7 +3119,6 @@ struct rb_root_cached {
     rb_root: rb_root,
     rb_leftmost: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2992,12 +3128,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3006,13 +3139,11 @@ struct static_call_site {
     key: i32,
 }
 
-
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -3024,10 +3155,8 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -3036,7 +3165,6 @@ struct va_format {
     fmt: *const u8,
     va: *mut core::ffi::VaList<'static>,
 }
-
 
 // printk - print a kernel message
 // @fmt: format string
@@ -3076,11 +3204,10 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[inline(always)]
 fn instrument_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_write!(v, size);
 }
 
 #[repr(C)]
@@ -3090,60 +3217,69 @@ struct __SlateRecord_drm_print_h_181 {
     counter: u32,
 }
 
+const DRM_MM_INSERT_LOW: u32 = 1;
+
+const DRM_MM_INSERT_HIGH: u32 = 2;
+
+const DRM_MM_INSERT_EVICT: u32 = 3;
+
+const DRM_MM_INSERT_ONCE: u32 = 2147483648;
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("8: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 8b - ., 3; .popsection\n# {0}", const 8 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("9: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 9b - ., 4; .popsection\n# {0}", const 9 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "8: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 8b - ., 3; .popsection\n# {0}",
+                    const 8i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "9: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 9b - ., 4; .popsection\n# {0}",
+                    const 9i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -3154,92 +3290,124 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn generic___set_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-unsafe {
-*p = *p | mask;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p |= mask;
+    }
 }
 
 #[inline(always)]
 fn generic___clear_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let __v2: u64 = (unsafe { *p }) & !mask;
-unsafe {
-*p = __v2;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p &= !mask;
+    }
 }
 
 // const_*() definitions provide good compile-time optimizations when
 // the passed arguments can be resolved at compile time.
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
-fn arch___set_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___set_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btsq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn arch_clear_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock andb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) !((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_clear_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock andb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) !(1i32 << (nr & 7i64)),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btrq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[inline(always)]
 fn arch_clear_bit_unlock(nr: i64, addr: *mut u64) {
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-arch_clear_bit(nr, addr);
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    arch_clear_bit(nr, addr);
 }
 
 #[inline(always)]
-fn arch___clear_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___clear_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btrq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -3252,33 +3420,59 @@ __v0 != 0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn ___set_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___set_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___set_bit(nr, addr);
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___drm_mm_interval_first: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_reserve_node: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_insert_node_in_range: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_remove_node: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_scan_init_with_range: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_scan_add_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_scan_remove_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_scan_color_evict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_takedown: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_print: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous", sym __drm_mm_interval_first, sym drm_mm_reserve_node, sym drm_mm_insert_node_in_range, sym drm_mm_remove_node, sym drm_mm_scan_init_with_range, sym drm_mm_scan_add_block, sym drm_mm_scan_remove_block, sym drm_mm_scan_color_evict, sym drm_mm_init, sym drm_mm_takedown, sym drm_mm_print, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol___drm_mm_interval_first: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_reserve_node: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_insert_node_in_range: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_remove_node: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_scan_init_with_range: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_scan_add_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_scan_remove_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_scan_color_evict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_takedown: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_mm_print: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous",
+    sym __drm_mm_interval_first,
+    sym drm_mm_reserve_node,
+    sym drm_mm_insert_node_in_range,
+    sym drm_mm_remove_node,
+    sym drm_mm_scan_init_with_range,
+    sym drm_mm_scan_add_block,
+    sym drm_mm_scan_remove_block,
+    sym drm_mm_scan_color_evict,
+    sym drm_mm_init,
+    sym drm_mm_takedown,
+    sym drm_mm_print,
+    options(att_syntax),
+);
 
 #[inline(always)]
 fn ___clear_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___clear_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___clear_bit(nr, addr);
 }
 
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 fn clear_bit_unlock(nr: i64, addr: *mut u64) {
-kcsan_release!();
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_clear_bit_unlock(nr, addr);
+    kcsan_release!();
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_clear_bit_unlock(nr, addr);
 }
 
 #[inline(always)]
 fn is_power_of_2(n: u64) -> bool {
-n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
+    n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
 }
 
 // ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -3301,137 +3495,114 @@ n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
 //  ob2(5) = 3
 //  ... and so on.
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_13() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_14() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_13() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).next, list);
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_14() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).prev, list);
+    }
 }
 
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_15() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_15() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 #[inline(always)]
 fn list_add(new: *mut list_head, head: *mut list_head) {
-__list_add(new, head, unsafe { (*head).next });
+    __list_add(new, head, unsafe { (*head).next });
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_18() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_18() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).next = ((256i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).next = (((0x100i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 fn list_empty(head: *const list_head) -> i32 {
-let mut __v0: *mut list_head;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_19() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *const *mut list_head) };
-(__v0 == (head as *mut list_head)) as i32
+    let mut __v0: *mut list_head;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_19() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*head).next) as *const *mut list_head,
+        )
+    };
+    (__v0 == (head as *mut list_head)) as i32
 }
 
 // list_first_entry_or_null - get the first element from a list
@@ -3448,10 +3619,8 @@ __v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *c
 // @head:	the head for your list.
 // @member:	the name of the list_head within the struct.
 fn div64_u64_rem(dividend: u64, divisor: u64, remainder: &mut u64) -> u64 {
-unsafe {
-*(remainder as *mut u64) = dividend % divisor;
-}
-dividend / divisor
+    *remainder = dividend % divisor;
+    dividend / divisor
 }
 
 // DIV_U64_ROUND_UP - unsigned 64bit divide with 32bit divisor rounded up
@@ -3463,40 +3632,38 @@ dividend / divisor
 //
 // Return: dividend / divisor rounded up
 fn rb_link_node(node: *mut rb_node, parent: *mut rb_node, rb_link: *mut *mut rb_node) {
-unsafe {
-(*node).__rb_parent_color = parent as u64;
-}
-unsafe {
-(*node).rb_right = core::ptr::null_mut::<rb_node>();
-}
-unsafe {
-(*node).rb_left = core::ptr::null_mut::<rb_node>();
-}
-unsafe {
-*rb_link = node;
-}
+    unsafe {
+        (*node).__rb_parent_color = parent as u64;
+        (*node).rb_right = core::ptr::null_mut::<rb_node>();
+        (*node).rb_left = core::ptr::null_mut::<rb_node>();
+        *rb_link = node;
+    }
 }
 
-fn rb_insert_color_cached(node: *mut rb_node, root: *mut rb_root_cached, leftmost: bool) {
-if leftmost {
-unsafe {
-(*root).rb_leftmost = node;
-}
-}
-unsafe { rb_insert_color(node, core::ptr::addr_of_mut!((*root).rb_root)) };
+fn rb_insert_color_cached(
+    node: *mut rb_node,
+    root: *mut rb_root_cached,
+    leftmost: bool,
+) {
+    if leftmost {
+        unsafe {
+            (*root).rb_leftmost = node;
+        }
+    }
+    unsafe { rb_insert_color(node, core::ptr::addr_of_mut!((*root).rb_root)) };
 }
 
 fn rb_erase_cached(node: *mut rb_node, root: *mut rb_root_cached) -> *mut rb_node {
-let mut leftmost: *mut rb_node = core::ptr::null_mut::<rb_node>();
-if (unsafe { (*root).rb_leftmost }) == node {
-let __v0: *mut rb_node = unsafe { rb_next(node as *const rb_node) };
-unsafe {
-(*root).rb_leftmost = __v0;
-}
-leftmost = __v0;
-}
-unsafe { rb_erase(node, core::ptr::addr_of_mut!((*root).rb_root)) };
-leftmost
+    let mut leftmost: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    if (unsafe { (*root).rb_leftmost }) == node {
+        let __v0: *mut rb_node = unsafe { rb_next(node as *const rb_node) };
+        unsafe {
+            (*root).rb_leftmost = __v0;
+        }
+        leftmost = __v0;
+    }
+    unsafe { rb_erase(node, core::ptr::addr_of_mut!((*root).rb_root)) };
+    leftmost
 }
 
 #[repr(C)]
@@ -3507,242 +3674,247 @@ struct rb_augment_callbacks {
     rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
 }
 
-
-fn rb_insert_augmented(node: *mut rb_node, root: *mut rb_root, augment: *const rb_augment_callbacks) {
-unsafe { __rb_insert_augmented(node, root, (*augment).rotate) };
+fn rb_insert_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment: *const rb_augment_callbacks,
+) {
+    unsafe { __rb_insert_augmented(node, root, (*augment).rotate) };
 }
 
-fn rb_insert_augmented_cached(node: *mut rb_node, root: *mut rb_root_cached, newleft: bool, augment: *const rb_augment_callbacks) {
-if newleft {
-unsafe {
-(*root).rb_leftmost = node;
-}
-}
-rb_insert_augmented(node, unsafe { core::ptr::addr_of_mut!((*root).rb_root) }, augment);
+fn rb_insert_augmented_cached(
+    node: *mut rb_node,
+    root: *mut rb_root_cached,
+    newleft: bool,
+    augment: *const rb_augment_callbacks,
+) {
+    if newleft {
+        unsafe {
+            (*root).rb_leftmost = node;
+        }
+    }
+    rb_insert_augmented(
+        node,
+        unsafe { core::ptr::addr_of_mut!((*root).rb_root) },
+        augment,
+    );
 }
 
 fn rb_set_parent(rb: *mut rb_node, p: *mut rb_node) {
-unsafe {
-(*rb).__rb_parent_color = rb_color!(rb).wrapping_add(p as u64);
-}
+    unsafe {
+        (*rb).__rb_parent_color = rb_color!(rb).wrapping_add(p as u64);
+    }
 }
 
 fn rb_set_parent_color(rb: *mut rb_node, p: *mut rb_node, color: i32) {
-unsafe {
-(*rb).__rb_parent_color = (p as u64).wrapping_add(color as u64);
-}
+    unsafe {
+        (*rb).__rb_parent_color = (p as u64).wrapping_add(color as u64);
+    }
 }
 
-fn __rb_change_child(old: *mut rb_node, new: *mut rb_node, parent: *mut rb_node, root: *mut rb_root) {
-if !parent.is_null() {
-if (unsafe { (*parent).rb_left }) == old {
-loop {
-loop {
-if !(__native_word__7!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_117() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, new);
-if true {
-break;
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word__7!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_118() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_right, new);
-if true {
-break;
-}
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word__7!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_119() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*root).rb_node, new);
-if true {
-break;
-}
-}
-}
+fn __rb_change_child(
+    old: *mut rb_node,
+    new: *mut rb_node,
+    parent: *mut rb_node,
+    root: *mut rb_root,
+) {
+    if !::slate_support::opaque_is_null(parent) {
+        if (unsafe { (*parent).rb_left }) == old {
+            if !(__native_word__7!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_117() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*parent).rb_left, new);
+            }
+        } else {
+            if !(__native_word__7!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_118() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*parent).rb_right, new);
+            }
+        }
+    } else {
+        if !(__native_word__7!()
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_119() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__3!((*root).rb_node, new);
+        }
+    }
 }
 
 #[inline(always)]
-fn __rb_erase_augmented(node: *mut rb_node, root: *mut rb_root, augment: *const rb_augment_callbacks) -> *mut rb_node {
-let child: *mut rb_node = unsafe { (*node).rb_right };
-let mut tmp: *mut rb_node = unsafe { (*node).rb_left };
-let mut parent: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut rebalance: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut pc: u64 = 0;
-if tmp.is_null() {
-// Case 1: node to erase has no more than 1 child (easy!)
-//
-// Note that if there is one child it must be red due to 5)
-// and node must be black due to 4). We adjust colors locally
-// so as to bypass __rb_erase_color() later on.
-pc = unsafe { (*node).__rb_parent_color };
-parent = __rb_parent!(pc);
-__rb_change_child(node, child, parent, root);
-if !child.is_null() {
-unsafe {
-(*child).__rb_parent_color = pc;
-}
-rebalance = core::ptr::null_mut::<rb_node>();
-} else {
-rebalance = if __rb_is_black!(pc) != 0 { parent } else { core::ptr::null_mut::<rb_node>() };
-}
-tmp = parent;
-} else {
-if child.is_null() {
-// Still case 1, but this time the child is node->rb_left
-let __v0: u64 = unsafe { (*node).__rb_parent_color };
-pc = __v0;
-unsafe {
-(*tmp).__rb_parent_color = __v0;
-}
-parent = __rb_parent!(pc);
-__rb_change_child(node, tmp, parent, root);
-rebalance = core::ptr::null_mut::<rb_node>();
-tmp = parent;
-} else {
-let mut successor: *mut rb_node = child;
-let mut child2: *mut rb_node = unsafe { core::mem::zeroed() };
-tmp = unsafe { (*child).rb_left };
-if tmp.is_null() {
-// Case 2: node's successor is its right child
-//
-//    (n)          (s)
-//    / \          / 			 *  (x) (s)  ->  (x) (c)
-//        			 *        (c)
-parent = successor;
-child2 = unsafe { (*successor).rb_right };
-unsafe { unsafe { (*augment).copy }.unwrap()(node, successor) };
-} else {
-// Case 3: node's successor is leftmost under
-// node's right child subtree
-//
-//    (n)          (s)
-//    / \          / 			 *  (x) (y)  ->  (x) (y)
-//      /            /
-//    (p)          (p)
-//    /            /
-//  (s)          (c)
-//    			 *    (c)
-loop {
-parent = successor;
-successor = tmp;
-tmp = unsafe { (*tmp).rb_left };
-if tmp.is_null() {
-break;
-}
-}
-child2 = unsafe { (*successor).rb_right };
-loop {
-loop {
-if !(__native_word__7!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_129() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, child2);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__7!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_130() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*successor).rb_right, child);
-if true {
-break;
-}
-}
-rb_set_parent(child, successor);
-unsafe { unsafe { (*augment).copy }.unwrap()(node, successor) };
-unsafe { unsafe { (*augment).propagate }.unwrap()(parent, successor) };
-}
-tmp = unsafe { (*node).rb_left };
-loop {
-loop {
-if !(__native_word__7!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_131() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*successor).rb_left, tmp);
-if true {
-break;
-}
-}
-rb_set_parent(tmp, successor);
-pc = unsafe { (*node).__rb_parent_color };
-tmp = __rb_parent!(pc);
-__rb_change_child(node, successor, tmp, root);
-if !child2.is_null() {
-rb_set_parent_color(child2, parent, 1i32);
-rebalance = core::ptr::null_mut::<rb_node>();
-} else {
-rebalance = if rb_is_black!(successor) != 0 { parent } else { core::ptr::null_mut::<rb_node>() };
-}
-unsafe {
-(*successor).__rb_parent_color = pc;
-}
-tmp = successor;
-}
-}
-unsafe { unsafe { (*augment).propagate }.unwrap()(tmp, core::ptr::null_mut::<rb_node>()) };
-rebalance
+fn __rb_erase_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment: *const rb_augment_callbacks,
+) -> *mut rb_node {
+    let child: *mut rb_node = unsafe { (*node).rb_right };
+    let mut tmp: *mut rb_node = unsafe { (*node).rb_left };
+    let mut parent: *mut rb_node = core::ptr::null_mut();
+    let mut rebalance: *mut rb_node = core::ptr::null_mut();
+    let mut pc: u64 = 0;
+    if ::slate_support::opaque_is_null(tmp) {
+        // Case 1: node to erase has no more than 1 child (easy!)
+        //
+        // Note that if there is one child it must be red due to 5)
+        // and node must be black due to 4). We adjust colors locally
+        // so as to bypass __rb_erase_color() later on.
+        pc = unsafe { (*node).__rb_parent_color };
+        parent = __rb_parent!(pc);
+        __rb_change_child(node, child, parent, root);
+        if !::slate_support::opaque_is_null(child) {
+            unsafe {
+                (*child).__rb_parent_color = pc;
+            }
+            rebalance = core::ptr::null_mut::<rb_node>();
+        } else {
+            rebalance = if __rb_is_black!(pc) != 0 {
+                parent
+            } else {
+                core::ptr::null_mut::<rb_node>()
+            };
+        }
+        tmp = parent;
+    } else {
+        if ::slate_support::opaque_is_null(child) {
+            // Still case 1, but this time the child is node->rb_left
+            let __v0: u64 = unsafe { (*node).__rb_parent_color };
+            pc = __v0;
+            unsafe {
+                (*tmp).__rb_parent_color = __v0;
+            }
+            parent = __rb_parent!(pc);
+            __rb_change_child(node, tmp, parent, root);
+            rebalance = core::ptr::null_mut::<rb_node>();
+            tmp = parent;
+        } else {
+            let mut successor: *mut rb_node = child;
+            let mut child2: *mut rb_node = core::ptr::null_mut();
+            tmp = unsafe { (*child).rb_left };
+            if ::slate_support::opaque_is_null(tmp) {
+                // Case 2: node's successor is its right child
+                //
+                //    (n)          (s)
+                //    / \          / 			 *  (x) (s)  ->  (x) (c)
+                //        			 *        (c)
+                parent = successor;
+                child2 = unsafe { (*successor).rb_right };
+                unsafe { (*augment).copy.unwrap()(node, successor) };
+            } else {
+                // Case 3: node's successor is leftmost under
+                // node's right child subtree
+                //
+                //    (n)          (s)
+                //    / \          / 			 *  (x) (y)  ->  (x) (y)
+                //      /            /
+                //    (p)          (p)
+                //    /            /
+                //  (s)          (c)
+                //    			 *    (c)
+                loop {
+                    parent = successor;
+                    successor = tmp;
+                    tmp = unsafe { (*tmp).rb_left };
+                    if ::slate_support::opaque_is_null(tmp) {
+                        break;
+                    }
+                }
+                child2 = unsafe { (*successor).rb_right };
+                if !(__native_word__7!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_129() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_left, child2);
+                }
+                if !(__native_word__7!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_130() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*successor).rb_right, child);
+                }
+                rb_set_parent(child, successor);
+                unsafe { (*augment).copy.unwrap()(node, successor) };
+                unsafe { (*augment).propagate.unwrap()(parent, successor) };
+            }
+            tmp = unsafe { (*node).rb_left };
+            if !(__native_word__7!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_131() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*successor).rb_left, tmp);
+            }
+            rb_set_parent(tmp, successor);
+            pc = unsafe { (*node).__rb_parent_color };
+            tmp = __rb_parent!(pc);
+            __rb_change_child(node, successor, tmp, root);
+            if !::slate_support::opaque_is_null(child2) {
+                rb_set_parent_color(child2, parent, RB_BLACK);
+                rebalance = core::ptr::null_mut::<rb_node>();
+            } else {
+                rebalance = if rb_is_black!(successor) != 0 {
+                    parent
+                } else {
+                    core::ptr::null_mut::<rb_node>()
+                };
+            }
+            unsafe {
+                (*successor).__rb_parent_color = pc;
+            }
+            tmp = successor;
+        }
+    }
+    unsafe { (*augment).propagate.unwrap()(tmp, core::ptr::null_mut::<rb_node>()) };
+    rebalance
 }
 
 #[inline(always)]
-fn rb_erase_augmented(node: *mut rb_node, root: *mut rb_root, augment: *const rb_augment_callbacks) {
-let rebalance: *mut rb_node = __rb_erase_augmented(node, root, augment);
-if !rebalance.is_null() {
-unsafe { __rb_erase_color(rebalance, root, (*augment).rotate) };
-}
+fn rb_erase_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment: *const rb_augment_callbacks,
+) {
+    let rebalance: *mut rb_node = __rb_erase_augmented(node, root, augment);
+    if !::slate_support::opaque_is_null(rebalance) {
+        unsafe { __rb_erase_color(rebalance, root, (*augment).rotate) };
+    }
 }
 
 #[inline(always)]
-fn rb_erase_augmented_cached(node: *mut rb_node, root: *mut rb_root_cached, augment: *const rb_augment_callbacks) {
-if (unsafe { (*root).rb_leftmost }) == node {
-unsafe {
-(*root).rb_leftmost = rb_next(node as *const rb_node);
-}
-}
-rb_erase_augmented(node, unsafe { core::ptr::addr_of_mut!((*root).rb_root) }, augment);
+fn rb_erase_augmented_cached(
+    node: *mut rb_node,
+    root: *mut rb_root_cached,
+    augment: *const rb_augment_callbacks,
+) {
+    if (unsafe { (*root).rb_leftmost }) == node {
+        unsafe {
+            (*root).rb_leftmost = rb_next(node as *const rb_node);
+        }
+    }
+    rb_erase_augmented(
+        node,
+        unsafe { core::ptr::addr_of_mut!((*root).rb_root) },
+        augment,
+    );
 }
 
 #[repr(C)]
@@ -3763,7 +3935,6 @@ struct drm_mm_node {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mm {
@@ -3775,7 +3946,6 @@ struct drm_mm {
     holes_addr: rb_root,
     scan_active: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3792,26 +3962,25 @@ struct drm_mm_scan {
     mode: u32,
 }
 
-
 fn drm_mm_node_allocated(node: *const drm_mm_node) -> bool {
-test_bit!(0i32, unsafe { core::ptr::addr_of!((*node).flags) }) != 0
+    (unsafe { test_bit!(0i32, core::ptr::addr_of!((*node).flags)) }) != 0
 }
 
 fn drm_mm_hole_follows(node: *const drm_mm_node) -> bool {
-(unsafe { (*node).hole_size }) != 0
+    (unsafe { (*node).hole_size }) != 0
 }
 
 fn __drm_mm_hole_node_start(hole_node: *const drm_mm_node) -> u64 {
-unsafe { (*hole_node).start }.wrapping_add(unsafe { (*hole_node).size })
+    unsafe { (*hole_node).start.wrapping_add((*hole_node).size) }
 }
 
 fn drm_mm_hole_node_start(hole_node: *const drm_mm_node) -> u64 {
-DRM_MM_BUG_ON!();
-__drm_mm_hole_node_start(hole_node)
+    DRM_MM_BUG_ON!();
+    __drm_mm_hole_node_start(hole_node)
 }
 
 fn __drm_mm_hole_node_end(hole_node: *const drm_mm_node) -> u64 {
-unsafe { (*list_next_entry__21!(hole_node, node_list)).start }
+    unsafe { (*list_next_entry__23!(hole_node, node_list)).start }
 }
 
 // drm_mm_for_each_node - iterator to walk over all allocated nodes
@@ -3822,297 +3991,320 @@ unsafe { (*list_next_entry__21!(hole_node, node_list)).start }
 // with list_for_each(), so not save against removal of elements.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_insert_node_in_range")]
-extern "C" fn drm_mm_insert_node_in_range(mm: *mut drm_mm, node: *mut drm_mm_node, size: u64, mut alignment: u64, color: u64, range_start: u64, range_end: u64, mut mode: u32) -> i32 {
-let mut hole: *mut drm_mm_node = unsafe { core::mem::zeroed() };
-let mut remainder_mask: u64 = 0;
-let mut once: bool = false;
-DRM_MM_BUG_ON!();
-if unlikely__2!(size == 0 || range_end.wrapping_sub(range_start) < size) != 0 {
-return 28i32.wrapping_neg();
-}
-if rb_to_hole_size_or_zero(rb_first_cached!(unsafe { core::ptr::addr_of_mut!((*mm).holes_size) })) < size {
-return 28i32.wrapping_neg();
-}
-if alignment <= 1 {
-alignment = 0;
-}
-once = (mode as u32) & 2147483648 != 0;
-let __v1: u32 = ((mode as u32) & !2147483648) as u32;
-mode = __v1;
-remainder_mask = if is_power_of_2(alignment) { alignment.wrapping_sub(1) } else { 0 };
-hole = first_hole(mm, range_start, range_end, size, mode);
-'__slate_break_2: while !hole.is_null() {
-'__slate_continue_2: {
-let hole_start: u64 = __drm_mm_hole_node_start(hole as *const drm_mm_node);
-let hole_end: u64 = hole_start.wrapping_add(unsafe { (*hole).hole_size });
-let mut adj_start: u64 = 0;
-let mut adj_end: u64 = 0;
-let mut col_start: u64 = 0;
-let mut col_end: u64 = 0;
-if (mode as u32) == 1 && hole_start >= range_end {
-break '__slate_break_2;
-}
-if (mode as u32) == 2 && hole_end <= range_start {
-break '__slate_break_2;
-}
-col_start = hole_start;
-col_end = hole_end;
-if (unsafe { (*mm).color_adjust }) != None {
-unsafe { unsafe { (*mm).color_adjust }.unwrap()(hole as *const drm_mm_node, color, core::ptr::addr_of_mut!(col_start), core::ptr::addr_of_mut!(col_end)) };
-}
-let mut __v3: u64;
-let __UNIQUE_ID_x__484: u64 = col_start;
-let __UNIQUE_ID_y__485: u64 = range_start;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__484, __UNIQUE_ID_y__485) == 0 {
-unsafe { __compiletime_assert_486() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = if __UNIQUE_ID_x__484 > __UNIQUE_ID_y__485 { __UNIQUE_ID_x__484 } else { __UNIQUE_ID_y__485 };
-adj_start = __v3;
-let mut __v5: u64;
-let __UNIQUE_ID_x__487: u64 = col_end;
-let __UNIQUE_ID_y__488: u64 = range_end;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__487, __UNIQUE_ID_y__488) == 0 {
-unsafe { __compiletime_assert_489() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = if __UNIQUE_ID_x__487 < __UNIQUE_ID_y__488 { __UNIQUE_ID_x__487 } else { __UNIQUE_ID_y__488 };
-adj_end = __v5;
-if !(adj_end <= adj_start || adj_end.wrapping_sub(adj_start) < size) {
-if (mode as u32) == 2 {
-adj_start = adj_end.wrapping_sub(size);
-}
-if alignment != 0 {
-let mut rem: u64 = 0;
-if likely__3!(remainder_mask) != 0 {
-rem = adj_start & remainder_mask;
-} else {
-div64_u64_rem(adj_start, alignment, unsafe { &mut (*core::ptr::addr_of_mut!(rem)) });
-}
-if rem != 0 {
-adj_start = adj_start.wrapping_sub(rem);
-if (mode as u32) != 2 {
-adj_start = adj_start.wrapping_add(alignment);
-}
-let mut __v11: u64;
-let __UNIQUE_ID_x__490: u64 = col_start;
-let __UNIQUE_ID_y__491: u64 = range_start;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__490, __UNIQUE_ID_y__491) == 0 {
-unsafe { __compiletime_assert_492() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v11 = if __UNIQUE_ID_x__490 > __UNIQUE_ID_y__491 { __UNIQUE_ID_x__490 } else { __UNIQUE_ID_y__491 };
-let __v13: bool = if adj_start < __v11 {
-true
-} else {
-let mut __v14: u64;
-let __UNIQUE_ID_x__493: u64 = col_end;
-let __UNIQUE_ID_y__494: u64 = range_end;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__493, __UNIQUE_ID_y__494) == 0 {
-unsafe { __compiletime_assert_495() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v14 = if __UNIQUE_ID_x__493 < __UNIQUE_ID_y__494 { __UNIQUE_ID_x__493 } else { __UNIQUE_ID_y__494 };
-__v14.wrapping_sub(adj_start) < size
-};
-if __v13 {
-break '__slate_continue_2;
-}
-if adj_end <= adj_start || adj_end.wrapping_sub(adj_start) < size {
-break '__slate_continue_2;
-}
-}
-}
-unsafe {
-(*node).mm = mm;
-}
-unsafe {
-(*node).size = size;
-}
-unsafe {
-(*node).start = adj_start;
-}
-unsafe {
-(*node).color = color;
-}
-unsafe {
-(*node).hole_size = 0;
-}
-__set_bit!(0i32, unsafe { core::ptr::addr_of_mut!((*node).flags) });
-list_add(unsafe { core::ptr::addr_of_mut!((*node).node_list) }, unsafe { core::ptr::addr_of_mut!((*hole).node_list) });
-drm_mm_interval_tree_add_node(hole, node);
-rm_hole(hole);
-if adj_start > hole_start {
-add_hole(hole);
-}
-if adj_start.wrapping_add(size) < hole_end {
-add_hole(node);
-}
-save_stack(node);
-return 0;
-}
-}
-let __v16: *mut drm_mm_node = if once {
-core::ptr::null_mut::<drm_mm_node>()
-} else {
-next_hole(mm, hole, size, mode)
-};
-hole = __v16;
-}
-28i32.wrapping_neg()
+extern "C" fn drm_mm_insert_node_in_range(
+    mm: *mut drm_mm,
+    node: *mut drm_mm_node,
+    size: u64,
+    mut alignment: u64,
+    color: u64,
+    range_start: u64,
+    range_end: u64,
+    mut mode: u32,
+) -> i32 {
+    let mut hole: *mut drm_mm_node = core::ptr::null_mut();
+    let mut remainder_mask: u64 = 0;
+    let mut once: bool = false;
+    DRM_MM_BUG_ON!();
+    if unlikely__2!(size == 0 || range_end.wrapping_sub(range_start) < size) != 0 {
+        return ENOSPC.wrapping_neg();
+    }
+    if rb_to_hole_size_or_zero(
+        unsafe { rb_first_cached!(core::ptr::addr_of_mut!((*mm).holes_size)) },
+    ) < size {
+        return ENOSPC.wrapping_neg();
+    }
+    if alignment <= 1 {
+        alignment = 0;
+    }
+    once = mode & DRM_MM_INSERT_ONCE != 0;
+    mode &= !DRM_MM_INSERT_ONCE;
+    remainder_mask = if is_power_of_2(alignment) {
+        alignment.wrapping_sub(1)
+    } else {
+        0
+    };
+    hole = first_hole(mm, range_start, range_end, size, mode);
+    '__slate_break_0: while !::slate_support::opaque_is_null(hole) {
+        '__slate_continue_0: {
+            let hole_start: u64 = __drm_mm_hole_node_start(hole as *const drm_mm_node);
+            let hole_end: u64 = hole_start.wrapping_add(unsafe { (*hole).hole_size });
+            let mut adj_start: u64 = 0;
+            let mut adj_end: u64 = 0;
+            let mut col_start: u64 = 0;
+            let mut col_end: u64 = 0;
+            if mode == DRM_MM_INSERT_LOW && hole_start >= range_end {
+                break '__slate_break_0;
+            }
+            if mode == DRM_MM_INSERT_HIGH && hole_end <= range_start {
+                break '__slate_break_0;
+            }
+            col_start = hole_start;
+            col_end = hole_end;
+            if (unsafe { (*mm).color_adjust }) != None {
+                unsafe {
+                    (*mm).color_adjust
+                        .unwrap()(
+                        hole as *const drm_mm_node,
+                        color,
+                        core::ptr::addr_of_mut!(col_start),
+                        core::ptr::addr_of_mut!(col_end),
+                    )
+                };
+            }
+            let mut __v1: u64;
+            let __UNIQUE_ID_x__484: u64 = col_start;
+            let __UNIQUE_ID_y__485: u64 = range_start;
+            if __types_ok__2!(__UNIQUE_ID_x__484, __UNIQUE_ID_y__485) == 0 {
+                unsafe { __compiletime_assert_486() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = if __UNIQUE_ID_x__484 > __UNIQUE_ID_y__485 {
+                __UNIQUE_ID_x__484
+            } else {
+                __UNIQUE_ID_y__485
+            };
+            adj_start = __v1;
+            let mut __v2: u64;
+            let __UNIQUE_ID_x__487: u64 = col_end;
+            let __UNIQUE_ID_y__488: u64 = range_end;
+            if __types_ok__2!(__UNIQUE_ID_x__487, __UNIQUE_ID_y__488) == 0 {
+                unsafe { __compiletime_assert_489() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v2 = if __UNIQUE_ID_x__487 < __UNIQUE_ID_y__488 {
+                __UNIQUE_ID_x__487
+            } else {
+                __UNIQUE_ID_y__488
+            };
+            adj_end = __v2;
+            if !(adj_end <= adj_start || adj_end.wrapping_sub(adj_start) < size) {
+                if mode == DRM_MM_INSERT_HIGH {
+                    adj_start = adj_end.wrapping_sub(size);
+                }
+                if alignment != 0 {
+                    let mut rem: u64 = 0;
+                    if likely__3!(remainder_mask) != 0 {
+                        rem = adj_start & remainder_mask;
+                    } else {
+                        div64_u64_rem(adj_start, alignment, &mut rem);
+                    }
+                    if rem != 0 {
+                        adj_start = adj_start.wrapping_sub(rem);
+                        if mode != DRM_MM_INSERT_HIGH {
+                            adj_start = adj_start.wrapping_add(alignment);
+                        }
+                        let mut __v3: u64;
+                        let __UNIQUE_ID_x__490: u64 = col_start;
+                        let __UNIQUE_ID_y__491: u64 = range_start;
+                        if __types_ok__2!(__UNIQUE_ID_x__490, __UNIQUE_ID_y__491) == 0 {
+                            unsafe { __compiletime_assert_492() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                        __v3 = if __UNIQUE_ID_x__490 > __UNIQUE_ID_y__491 {
+                            __UNIQUE_ID_x__490
+                        } else {
+                            __UNIQUE_ID_y__491
+                        };
+                        let __v4: bool = if adj_start < __v3 {
+                            true
+                        } else {
+                            let mut __v5: u64;
+                            let __UNIQUE_ID_x__493: u64 = col_end;
+                            let __UNIQUE_ID_y__494: u64 = range_end;
+                            if __types_ok__2!(__UNIQUE_ID_x__493, __UNIQUE_ID_y__494)
+                                == 0 {
+                                unsafe { __compiletime_assert_495() };
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                            __v5 = if __UNIQUE_ID_x__493 < __UNIQUE_ID_y__494 {
+                                __UNIQUE_ID_x__493
+                            } else {
+                                __UNIQUE_ID_y__494
+                            };
+                            __v5.wrapping_sub(adj_start) < size
+                        };
+                        if __v4 {
+                            break '__slate_continue_0;
+                        }
+                        if adj_end <= adj_start
+                            || adj_end.wrapping_sub(adj_start) < size {
+                            break '__slate_continue_0;
+                        }
+                    }
+                }
+                unsafe {
+                    (*node).mm = mm;
+                    (*node).size = size;
+                    (*node).start = adj_start;
+                    (*node).color = color;
+                    (*node).hole_size = 0;
+                    __set_bit!(0i32, core::ptr::addr_of_mut!((*node).flags));
+                }
+                unsafe {
+                    list_add(
+                        core::ptr::addr_of_mut!((*node).node_list),
+                        core::ptr::addr_of_mut!((*hole).node_list),
+                    )
+                };
+                drm_mm_interval_tree_add_node(hole, node);
+                rm_hole(hole);
+                if adj_start > hole_start {
+                    add_hole(hole);
+                }
+                if adj_start.wrapping_add(size) < hole_end {
+                    add_hole(node);
+                }
+                save_stack(node);
+                return 0;
+            }
+        }
+        hole = if once {
+            core::ptr::null_mut::<drm_mm_node>()
+        } else {
+            next_hole(mm, hole, size, mode)
+        };
+    }
+    ENOSPC.wrapping_neg()
 }
 
 fn drm_mm_clean(mm: *const drm_mm) -> bool {
-list_empty(drm_mm_nodes!(mm)) != 0
+    list_empty(drm_mm_nodes!(mm)) != 0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_scan_add_block")]
-extern "C" fn drm_mm_scan_add_block(scan: *mut drm_mm_scan, node: *mut drm_mm_node) -> bool {
-let mm: *mut drm_mm = unsafe { (*scan).mm };
-let mut hole_start: u64 = 0;
-let mut hole_end: u64 = 0;
-let mut col_start: u64 = 0;
-let mut col_end: u64 = 0;
-let mut adj_start: u64 = 0;
-let mut adj_end: u64 = 0;
-DRM_MM_BUG_ON!();
-DRM_MM_BUG_ON!();
-DRM_MM_BUG_ON!();
-__set_bit!(1i32, unsafe { core::ptr::addr_of_mut!((*node).flags) });
-let __v1: u64 = unsafe { (*mm).scan_active };
-unsafe {
-(*mm).scan_active = __v1.wrapping_add(1);
-}
-// Remove this block from the node_list so that we enlarge the hole
-// (distance between the end of our previous node and the start of
-// or next), without poisoning the link so that we can restore it
-// later in drm_mm_scan_remove_block().
-let hole: *mut drm_mm_node = list_prev_entry__2!(node, node_list);
-DRM_MM_BUG_ON!();
-__list_del_entry(unsafe { core::ptr::addr_of_mut!((*node).node_list) });
-hole_start = __drm_mm_hole_node_start(hole as *const drm_mm_node);
-hole_end = __drm_mm_hole_node_end(hole as *const drm_mm_node);
-col_start = hole_start;
-col_end = hole_end;
-if (unsafe { (*mm).color_adjust }) != None {
-unsafe { unsafe { (*mm).color_adjust }.unwrap()(hole as *const drm_mm_node, (*scan).color, core::ptr::addr_of_mut!(col_start), core::ptr::addr_of_mut!(col_end)) };
-}
-let mut __v4: u64;
-let __UNIQUE_ID_x__499: u64 = col_start;
-let __UNIQUE_ID_y__500: u64 = unsafe { (*scan).range_start };
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__499, __UNIQUE_ID_y__500) == 0 {
-unsafe { __compiletime_assert_501() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v4 = if __UNIQUE_ID_x__499 > __UNIQUE_ID_y__500 { __UNIQUE_ID_x__499 } else { __UNIQUE_ID_y__500 };
-adj_start = __v4;
-let mut __v6: u64;
-let __UNIQUE_ID_x__502: u64 = col_end;
-let __UNIQUE_ID_y__503: u64 = unsafe { (*scan).range_end };
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__502, __UNIQUE_ID_y__503) == 0 {
-unsafe { __compiletime_assert_504() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v6 = if __UNIQUE_ID_x__502 < __UNIQUE_ID_y__503 { __UNIQUE_ID_x__502 } else { __UNIQUE_ID_y__503 };
-adj_end = __v6;
-if adj_end <= adj_start || adj_end.wrapping_sub(adj_start) < unsafe { (*scan).size } {
-return false;
-}
-if ((unsafe { (*scan).mode }) as u32) == 2 {
-adj_start = adj_end.wrapping_sub(unsafe { (*scan).size });
-}
-if (unsafe { (*scan).alignment }) != 0 {
-let mut rem: u64 = 0;
-if likely__3!(unsafe { (*scan).remainder_mask }) != 0 {
-rem = adj_start & unsafe { (*scan).remainder_mask };
-} else {
-div64_u64_rem(adj_start, unsafe { (*scan).alignment }, unsafe { &mut (*core::ptr::addr_of_mut!(rem)) });
-}
-if rem != 0 {
-adj_start = adj_start.wrapping_sub(rem);
-if ((unsafe { (*scan).mode }) as u32) != 2 {
-adj_start = adj_start.wrapping_add(unsafe { (*scan).alignment });
-}
-let mut __v12: u64;
-let __UNIQUE_ID_x__505: u64 = col_start;
-let __UNIQUE_ID_y__506: u64 = unsafe { (*scan).range_start };
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__505, __UNIQUE_ID_y__506) == 0 {
-unsafe { __compiletime_assert_507() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v12 = if __UNIQUE_ID_x__505 > __UNIQUE_ID_y__506 { __UNIQUE_ID_x__505 } else { __UNIQUE_ID_y__506 };
-let __v14: bool = if adj_start < __v12 {
-true
-} else {
-let mut __v15: u64;
-let __UNIQUE_ID_x__508: u64 = col_end;
-let __UNIQUE_ID_y__509: u64 = unsafe { (*scan).range_end };
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__508, __UNIQUE_ID_y__509) == 0 {
-unsafe { __compiletime_assert_510() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v15 = if __UNIQUE_ID_x__508 < __UNIQUE_ID_y__509 { __UNIQUE_ID_x__508 } else { __UNIQUE_ID_y__509 };
-__v15.wrapping_sub(adj_start) < unsafe { (*scan).size }
-};
-if __v14 {
-return false;
-}
-if adj_end <= adj_start || adj_end.wrapping_sub(adj_start) < unsafe { (*scan).size } {
-return false;
-}
-}
-}
-unsafe {
-(*scan).hit_start = adj_start;
-}
-unsafe {
-(*scan).hit_end = adj_start.wrapping_add((*scan).size);
-}
-DRM_MM_BUG_ON!();
-DRM_MM_BUG_ON!();
-DRM_MM_BUG_ON!();
-true
+extern "C" fn drm_mm_scan_add_block(
+    scan: *mut drm_mm_scan,
+    node: *mut drm_mm_node,
+) -> bool {
+    let mm: *mut drm_mm = unsafe { (*scan).mm };
+    let mut hole: *mut drm_mm_node = core::ptr::null_mut();
+    let mut hole_start: u64 = 0;
+    let mut hole_end: u64 = 0;
+    let mut col_start: u64 = 0;
+    let mut col_end: u64 = 0;
+    let mut adj_start: u64 = 0;
+    let mut adj_end: u64 = 0;
+    DRM_MM_BUG_ON!();
+    DRM_MM_BUG_ON!();
+    DRM_MM_BUG_ON!();
+    unsafe {
+        __set_bit!(1i32, core::ptr::addr_of_mut!((*node).flags));
+        (*mm).scan_active = (*mm).scan_active.wrapping_add(1);
+    }
+    // Remove this block from the node_list so that we enlarge the hole
+    // (distance between the end of our previous node and the start of
+    // or next), without poisoning the link so that we can restore it
+    // later in drm_mm_scan_remove_block().
+    hole = list_prev_entry__2!(node, node_list);
+    DRM_MM_BUG_ON!();
+    __list_del_entry(unsafe { core::ptr::addr_of_mut!((*node).node_list) });
+    hole_start = __drm_mm_hole_node_start(hole as *const drm_mm_node);
+    hole_end = __drm_mm_hole_node_end(hole as *const drm_mm_node);
+    col_start = hole_start;
+    col_end = hole_end;
+    if (unsafe { (*mm).color_adjust }) != None {
+        unsafe {
+            (*mm).color_adjust
+                .unwrap()(
+                hole as *const drm_mm_node,
+                (*scan).color,
+                core::ptr::addr_of_mut!(col_start),
+                core::ptr::addr_of_mut!(col_end),
+            )
+        };
+    }
+    let mut __v1: u64;
+    let __UNIQUE_ID_x__499: u64 = col_start;
+    let __UNIQUE_ID_y__500: u64 = unsafe { (*scan).range_start };
+    if __types_ok__2!(__UNIQUE_ID_x__499, __UNIQUE_ID_y__500) == 0 {
+        unsafe { __compiletime_assert_501() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = if __UNIQUE_ID_x__499 > __UNIQUE_ID_y__500 {
+        __UNIQUE_ID_x__499
+    } else {
+        __UNIQUE_ID_y__500
+    };
+    adj_start = __v1;
+    let mut __v2: u64;
+    let __UNIQUE_ID_x__502: u64 = col_end;
+    let __UNIQUE_ID_y__503: u64 = unsafe { (*scan).range_end };
+    if __types_ok__2!(__UNIQUE_ID_x__502, __UNIQUE_ID_y__503) == 0 {
+        unsafe { __compiletime_assert_504() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v2 = if __UNIQUE_ID_x__502 < __UNIQUE_ID_y__503 {
+        __UNIQUE_ID_x__502
+    } else {
+        __UNIQUE_ID_y__503
+    };
+    adj_end = __v2;
+    if adj_end <= adj_start
+        || adj_end.wrapping_sub(adj_start) < unsafe { (*scan).size } {
+        return false;
+    }
+    if (unsafe { (*scan).mode }) == DRM_MM_INSERT_HIGH {
+        adj_start = adj_end.wrapping_sub(unsafe { (*scan).size });
+    }
+    if (unsafe { (*scan).alignment }) != 0 {
+        let mut rem: u64 = 0;
+        if (unsafe { likely__3!((*scan).remainder_mask) }) != 0 {
+            rem = adj_start & unsafe { (*scan).remainder_mask };
+        } else {
+            div64_u64_rem(adj_start, unsafe { (*scan).alignment }, &mut rem);
+        }
+        if rem != 0 {
+            adj_start = adj_start.wrapping_sub(rem);
+            if (unsafe { (*scan).mode }) != DRM_MM_INSERT_HIGH {
+                adj_start = adj_start.wrapping_add(unsafe { (*scan).alignment });
+            }
+            let mut __v3: u64;
+            let __UNIQUE_ID_x__505: u64 = col_start;
+            let __UNIQUE_ID_y__506: u64 = unsafe { (*scan).range_start };
+            if __types_ok__2!(__UNIQUE_ID_x__505, __UNIQUE_ID_y__506) == 0 {
+                unsafe { __compiletime_assert_507() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v3 = if __UNIQUE_ID_x__505 > __UNIQUE_ID_y__506 {
+                __UNIQUE_ID_x__505
+            } else {
+                __UNIQUE_ID_y__506
+            };
+            let __v4: bool = if adj_start < __v3 {
+                true
+            } else {
+                let mut __v5: u64;
+                let __UNIQUE_ID_x__508: u64 = col_end;
+                let __UNIQUE_ID_y__509: u64 = unsafe { (*scan).range_end };
+                if __types_ok__2!(__UNIQUE_ID_x__508, __UNIQUE_ID_y__509) == 0 {
+                    unsafe { __compiletime_assert_510() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v5 = if __UNIQUE_ID_x__508 < __UNIQUE_ID_y__509 {
+                    __UNIQUE_ID_x__508
+                } else {
+                    __UNIQUE_ID_y__509
+                };
+                __v5.wrapping_sub(adj_start) < unsafe { (*scan).size }
+            };
+            if __v4 {
+                return false;
+            }
+            if adj_end <= adj_start
+                || adj_end.wrapping_sub(adj_start) < unsafe { (*scan).size } {
+                return false;
+            }
+        }
+    }
+    unsafe {
+        (*scan).hit_start = adj_start;
+        (*scan).hit_end = adj_start.wrapping_add((*scan).size);
+    }
+    DRM_MM_BUG_ON!();
+    DRM_MM_BUG_ON!();
+    DRM_MM_BUG_ON!();
+    true
 }
 
 #[repr(C)]
@@ -4126,7 +4318,6 @@ struct drm_printer {
     line: __SlateRecord_drm_print_h_181,
     category: u32,
 }
-
 
 // Generic simple memory manager implementation. Intended to be used as a base
 // class implementation for more advanced memory managers.
@@ -4185,454 +4376,567 @@ struct drm_printer {
 // modifications with their own locking. The idea behind this is that for a full
 // memory manager additional data needs to be protected anyway, hence internal
 // locking would be fully redundant.
-fn save_stack(node: *mut drm_mm_node) {
-}
+fn save_stack(node: *mut drm_mm_node) {}
 
-fn show_leaks(mm: *mut drm_mm) {
-}
+fn show_leaks(mm: *mut drm_mm) {}
 
 fn drm_mm_interval_tree_augment_compute_max(node: *mut drm_mm_node, exit: bool) -> bool {
-let mut child: *mut drm_mm_node = unsafe { core::mem::zeroed() };
-let mut max: u64 = unsafe { (*node).start }.wrapping_add(unsafe { (*node).size }).wrapping_sub(1);
-if !unsafe { (*node).rb.rb_left }.is_null() {
-child = rb_entry!(unsafe { (*node).rb.rb_left }, drm_mm_node);
-if (unsafe { (*child).__subtree_last }) > max {
-max = unsafe { (*child).__subtree_last };
-}
-}
-if !unsafe { (*node).rb.rb_right }.is_null() {
-child = rb_entry!(unsafe { (*node).rb.rb_right }, drm_mm_node);
-if (unsafe { (*child).__subtree_last }) > max {
-max = unsafe { (*child).__subtree_last };
-}
-}
-if exit && (unsafe { (*node).__subtree_last }) == max {
-return true;
-}
-unsafe {
-(*node).__subtree_last = max;
-}
-false
+    let mut child: *mut drm_mm_node = core::ptr::null_mut();
+    let mut max: u64 = unsafe {
+        (*node).start.wrapping_add((*node).size).wrapping_sub(1)
+    };
+    if !::slate_support::opaque_is_null(unsafe { (*node).rb.rb_left }) {
+        child = unsafe { rb_entry!((*node).rb.rb_left, drm_mm_node) };
+        if (unsafe { (*child).__subtree_last }) > max {
+            max = unsafe { (*child).__subtree_last };
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*node).rb.rb_right }) {
+        child = unsafe { rb_entry!((*node).rb.rb_right, drm_mm_node) };
+        if (unsafe { (*child).__subtree_last }) > max {
+            max = unsafe { (*child).__subtree_last };
+        }
+    }
+    if exit && (unsafe { (*node).__subtree_last }) == max {
+        return true;
+    }
+    unsafe {
+        (*node).__subtree_last = max;
+    }
+    false
 }
 
-fn drm_mm_interval_tree_augment_copy_single(new: *mut drm_mm_node, old: *mut drm_mm_node) {
-unsafe {
-(*new).__subtree_last = (*old).__subtree_last;
-}
+fn drm_mm_interval_tree_augment_copy_single(
+    new: *mut drm_mm_node,
+    old: *mut drm_mm_node,
+) {
+    unsafe {
+        (*new).__subtree_last = (*old).__subtree_last;
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_interval_tree_augment_propagate")]
-extern "C" fn drm_mm_interval_tree_augment_propagate(mut rb: *mut rb_node, stop: *mut rb_node) {
-while rb != stop {
-let node: *mut drm_mm_node = rb_entry!(rb, drm_mm_node);
-if drm_mm_interval_tree_augment_compute_max(node, true) {
-break;
-}
-rb = rb_parent!(unsafe { core::ptr::addr_of_mut!((*node).rb) });
-}
+extern "C" fn drm_mm_interval_tree_augment_propagate(
+    mut rb: *mut rb_node,
+    stop: *mut rb_node,
+) {
+    while rb != stop {
+        let node: *mut drm_mm_node = rb_entry!(rb, drm_mm_node);
+        if drm_mm_interval_tree_augment_compute_max(node, true) {
+            break;
+        }
+        rb = unsafe { rb_parent!(core::ptr::addr_of_mut!((*node).rb)) };
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_interval_tree_augment_copy")]
-extern "C" fn drm_mm_interval_tree_augment_copy(rb_old: *mut rb_node, rb_new: *mut rb_node) {
-let old: *mut drm_mm_node = rb_entry!(rb_old, drm_mm_node);
-let new: *mut drm_mm_node = rb_entry!(rb_new, drm_mm_node);
-drm_mm_interval_tree_augment_copy_single(new, old);
+extern "C" fn drm_mm_interval_tree_augment_copy(
+    rb_old: *mut rb_node,
+    rb_new: *mut rb_node,
+) {
+    let old: *mut drm_mm_node = rb_entry!(rb_old, drm_mm_node);
+    let new: *mut drm_mm_node = rb_entry!(rb_new, drm_mm_node);
+    drm_mm_interval_tree_augment_copy_single(new, old);
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_interval_tree_augment_rotate")]
-extern "C" fn drm_mm_interval_tree_augment_rotate(rb_old: *mut rb_node, rb_new: *mut rb_node) {
-let old: *mut drm_mm_node = rb_entry!(rb_old, drm_mm_node);
-let new: *mut drm_mm_node = rb_entry!(rb_new, drm_mm_node);
-drm_mm_interval_tree_augment_copy_single(new, old);
-drm_mm_interval_tree_augment_compute_max(old, false);
+extern "C" fn drm_mm_interval_tree_augment_rotate(
+    rb_old: *mut rb_node,
+    rb_new: *mut rb_node,
+) {
+    let old: *mut drm_mm_node = rb_entry!(rb_old, drm_mm_node);
+    let new: *mut drm_mm_node = rb_entry!(rb_new, drm_mm_node);
+    drm_mm_interval_tree_augment_copy_single(new, old);
+    drm_mm_interval_tree_augment_compute_max(old, false);
 }
 
-static drm_mm_interval_tree_augment: __SlateConst<rb_augment_callbacks> = __SlateConst(rb_augment_callbacks { propagate: Some(drm_mm_interval_tree_augment_propagate), copy: Some(drm_mm_interval_tree_augment_copy), rotate: Some(drm_mm_interval_tree_augment_rotate) });
+static drm_mm_interval_tree_augment: __SlateConst<rb_augment_callbacks> = __SlateConst(
+    rb_augment_callbacks {
+        propagate: Some(drm_mm_interval_tree_augment_propagate),
+        copy: Some(drm_mm_interval_tree_augment_copy),
+        rotate: Some(drm_mm_interval_tree_augment_rotate),
+    },
+);
 
-fn drm_mm_interval_tree_insert(node: &mut drm_mm_node, root: &mut rb_root_cached) {
-let mut link: *mut *mut rb_node = unsafe { core::ptr::addr_of_mut!((*(root as *mut rb_root_cached)).rb_root.rb_node) };
-let mut rb_parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
-let start: u64 = unsafe { (*(node as *mut drm_mm_node)).start };
-let last: u64 = unsafe { (*(node as *mut drm_mm_node)).start }.wrapping_add(unsafe { (*(node as *mut drm_mm_node)).size }).wrapping_sub(1);
-let mut parent: *mut drm_mm_node = unsafe { core::mem::zeroed() };
-let mut leftmost: bool = true;
-while !unsafe { *link }.is_null() {
-rb_parent = unsafe { *link };
-parent = rb_entry!(rb_parent, drm_mm_node);
-if (unsafe { (*parent).__subtree_last }) < last {
-unsafe {
-(*parent).__subtree_last = last;
-}
-}
-if start < unsafe { (*parent).start } {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_left) };
-} else {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_right) };
-leftmost = false;
-}
-}
-unsafe {
-(*(node as *mut drm_mm_node)).__subtree_last = last;
-}
-rb_link_node(unsafe { core::ptr::addr_of_mut!((*(node as *mut drm_mm_node)).rb) }, rb_parent, link);
-rb_insert_augmented_cached(unsafe { core::ptr::addr_of_mut!((*(node as *mut drm_mm_node)).rb) }, root as *mut rb_root_cached, leftmost, unsafe { core::ptr::addr_of!(drm_mm_interval_tree_augment.0) });
+fn drm_mm_interval_tree_insert(node: *mut drm_mm_node, root: *mut rb_root_cached) {
+    let mut link: *mut *mut rb_node = unsafe {
+        core::ptr::addr_of_mut!((*root).rb_root.rb_node)
+    };
+    let mut rb_parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    let start: u64 = unsafe { (*node).start };
+    let last: u64 = unsafe { (*node).start.wrapping_add((*node).size).wrapping_sub(1) };
+    let mut parent: *mut drm_mm_node = core::ptr::null_mut();
+    let mut leftmost: bool = true;
+    while !::slate_support::opaque_is_null(unsafe { *link }) {
+        rb_parent = unsafe { *link };
+        parent = rb_entry!(rb_parent, drm_mm_node);
+        if (unsafe { (*parent).__subtree_last }) < last {
+            unsafe {
+                (*parent).__subtree_last = last;
+            }
+        }
+        if start < unsafe { (*parent).start } {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_left) };
+        } else {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_right) };
+            leftmost = false;
+        }
+    }
+    unsafe {
+        (*node).__subtree_last = last;
+    }
+    rb_link_node(unsafe { core::ptr::addr_of_mut!((*node).rb) }, rb_parent, link);
+    rb_insert_augmented_cached(
+        unsafe { core::ptr::addr_of_mut!((*node).rb) },
+        root,
+        leftmost,
+        core::ptr::addr_of!(drm_mm_interval_tree_augment.0),
+    );
 }
 
 fn drm_mm_interval_tree_remove(node: *mut drm_mm_node, root: *mut rb_root_cached) {
-rb_erase_augmented_cached(unsafe { core::ptr::addr_of_mut!((*node).rb) }, root, unsafe { core::ptr::addr_of!(drm_mm_interval_tree_augment.0) });
+    rb_erase_augmented_cached(
+        unsafe { core::ptr::addr_of_mut!((*node).rb) },
+        root,
+        core::ptr::addr_of!(drm_mm_interval_tree_augment.0),
+    );
 }
 
-fn drm_mm_interval_tree_subtree_search(mut node: *mut drm_mm_node, start: u64, last: u64) -> *mut drm_mm_node {
-while true {
-'__slate_continue_1: {
-if !unsafe { (*node).rb.rb_left }.is_null() {
-let left: *mut drm_mm_node = rb_entry!(unsafe { (*node).rb.rb_left }, drm_mm_node);
-if start <= unsafe { (*left).__subtree_last } {
-node = left;
-break '__slate_continue_1;
-}
-}
-if (unsafe { (*node).start }) <= last {
-if start <= unsafe { (*node).start }.wrapping_add(unsafe { (*node).size }).wrapping_sub(1) {
-return node;
-}
-node = rb_entry!(unsafe { (*node).rb.rb_right }, drm_mm_node);
-} else {
-return core::ptr::null_mut::<drm_mm_node>();
-}
-}
-}
-unsafe { core::mem::zeroed() }
-}
-
-fn drm_mm_interval_tree_iter_first(root: *mut rb_root_cached, start: u64, last: u64) -> *mut drm_mm_node {
-if unsafe { (*root).rb_root.rb_node }.is_null() {
-return core::ptr::null_mut::<drm_mm_node>();
-}
-let node: *mut drm_mm_node = rb_entry!(unsafe { (*root).rb_root.rb_node }, drm_mm_node);
-if (unsafe { (*node).__subtree_last }) < start {
-return core::ptr::null_mut::<drm_mm_node>();
-}
-let leftmost: *mut drm_mm_node = rb_entry!(unsafe { (*root).rb_leftmost }, drm_mm_node);
-if (unsafe { (*leftmost).start }) > last {
-return core::ptr::null_mut::<drm_mm_node>();
-}
-drm_mm_interval_tree_subtree_search(node, start, last)
+fn drm_mm_interval_tree_subtree_search(
+    mut node: *mut drm_mm_node,
+    start: u64,
+    last: u64,
+) -> *mut drm_mm_node {
+    loop {
+        if !::slate_support::opaque_is_null(unsafe { (*node).rb.rb_left }) {
+            let left: *mut drm_mm_node = unsafe {
+                rb_entry!((*node).rb.rb_left, drm_mm_node)
+            };
+            if start <= unsafe { (*left).__subtree_last } {
+                node = left;
+                continue;
+            }
+        }
+        if (unsafe { (*node).start }) <= last {
+            if start
+                <= unsafe { (*node).start.wrapping_add((*node).size).wrapping_sub(1) } {
+                return node;
+            }
+            node = unsafe { rb_entry!((*node).rb.rb_right, drm_mm_node) };
+            continue;
+        }
+        return core::ptr::null_mut::<drm_mm_node>();
+    }
+    unsafe { core::mem::zeroed() }
 }
 
-fn drm_mm_interval_tree_iter_next(mut node: *mut drm_mm_node, start: u64, last: u64) -> *mut drm_mm_node {
-let mut rb: *mut rb_node = unsafe { (*node).rb.rb_right };
-let mut prev: *mut rb_node = unsafe { core::mem::zeroed() };
-while true {
-if !rb.is_null() {
-let right: *mut drm_mm_node = rb_entry!(rb, drm_mm_node);
-if start <= unsafe { (*right).__subtree_last } {
-return drm_mm_interval_tree_subtree_search(right, start, last);
+fn drm_mm_interval_tree_iter_first(
+    root: *mut rb_root_cached,
+    start: u64,
+    last: u64,
+) -> *mut drm_mm_node {
+    let mut node: *mut drm_mm_node = core::ptr::null_mut();
+    let mut leftmost: *mut drm_mm_node = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(unsafe { (*root).rb_root.rb_node }) {
+        return core::ptr::null_mut::<drm_mm_node>();
+    }
+    node = unsafe { rb_entry!((*root).rb_root.rb_node, drm_mm_node) };
+    if (unsafe { (*node).__subtree_last }) < start {
+        return core::ptr::null_mut::<drm_mm_node>();
+    }
+    leftmost = unsafe { rb_entry!((*root).rb_leftmost, drm_mm_node) };
+    if (unsafe { (*leftmost).start }) > last {
+        return core::ptr::null_mut::<drm_mm_node>();
+    }
+    drm_mm_interval_tree_subtree_search(node, start, last)
 }
-}
-loop {
-rb = rb_parent!(unsafe { core::ptr::addr_of_mut!((*node).rb) });
-if rb.is_null() {
-return core::ptr::null_mut::<drm_mm_node>();
-}
-prev = unsafe { core::ptr::addr_of_mut!((*node).rb) };
-node = rb_entry!(rb, drm_mm_node);
-rb = unsafe { (*node).rb.rb_right };
-if prev != rb {
-break;
-}
-}
-if last < unsafe { (*node).start } {
-return core::ptr::null_mut::<drm_mm_node>();
-} else {
-if start <= unsafe { (*node).start }.wrapping_add(unsafe { (*node).size }).wrapping_sub(1) {
-return node;
-}
-}
-}
-unsafe { core::mem::zeroed() }
+
+fn drm_mm_interval_tree_iter_next(
+    mut node: *mut drm_mm_node,
+    start: u64,
+    last: u64,
+) -> *mut drm_mm_node {
+    let mut rb: *mut rb_node = unsafe { (*node).rb.rb_right };
+    let mut prev: *mut rb_node = core::ptr::null_mut();
+    loop {
+        if !::slate_support::opaque_is_null(rb) {
+            let right: *mut drm_mm_node = rb_entry!(rb, drm_mm_node);
+            if start <= unsafe { (*right).__subtree_last } {
+                return drm_mm_interval_tree_subtree_search(right, start, last);
+            }
+        }
+        loop {
+            rb = unsafe { rb_parent!(core::ptr::addr_of_mut!((*node).rb)) };
+            if ::slate_support::opaque_is_null(rb) {
+                return core::ptr::null_mut::<drm_mm_node>();
+            }
+            prev = unsafe { core::ptr::addr_of_mut!((*node).rb) };
+            node = rb_entry!(rb, drm_mm_node);
+            rb = unsafe { (*node).rb.rb_right };
+            if prev != rb {
+                break;
+            }
+        }
+        if last < unsafe { (*node).start } {
+            return core::ptr::null_mut::<drm_mm_node>();
+        } else {
+            if start
+                <= unsafe { (*node).start.wrapping_add((*node).size).wrapping_sub(1) } {
+                return node;
+            }
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.__drm_mm_interval_first")]
-extern "C" fn __drm_mm_interval_first(mm: *const drm_mm, start: u64, last: u64) -> *mut drm_mm_node {
-let __v0: *mut drm_mm_node = drm_mm_interval_tree_iter_first((unsafe { core::ptr::addr_of!((*mm).interval_tree) }) as *mut rb_root_cached, start, last);
-if !__v0.is_null() { __v0 } else { (unsafe { core::ptr::addr_of!((*mm).head_node) }) as *mut drm_mm_node }
+extern "C" fn __drm_mm_interval_first(
+    mm: *const drm_mm,
+    start: u64,
+    last: u64,
+) -> *mut drm_mm_node {
+    let __v0: *mut drm_mm_node = drm_mm_interval_tree_iter_first(
+        unsafe { core::ptr::addr_of!((*mm).interval_tree) as *mut rb_root_cached },
+        start,
+        last,
+    );
+    if !::slate_support::opaque_is_null(__v0) {
+        __v0
+    } else {
+        unsafe { core::ptr::addr_of!((*mm).head_node) as *mut drm_mm_node }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___drm_mm_interval_first_481: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_mm, u64, u64) -> *mut drm_mm_node>, *mut ()>(Some(__drm_mm_interval_first)) };
+static mut __UNIQUE_ID_addressable___drm_mm_interval_first_481: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_mm, u64, u64) -> *mut drm_mm_node>, *mut ()>(
+        Some(__drm_mm_interval_first),
+    )
+};
 
 fn drm_mm_interval_tree_add_node(hole_node: *mut drm_mm_node, node: *mut drm_mm_node) {
-let mm: *mut drm_mm = unsafe { (*hole_node).mm };
-let mut link: *mut *mut rb_node = unsafe { core::mem::zeroed() };
-let mut rb: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut parent: *mut drm_mm_node = unsafe { core::mem::zeroed() };
-let mut leftmost: bool = false;
-unsafe {
-(*node).__subtree_last = LAST!(node);
-}
-if drm_mm_node_allocated(hole_node as *const drm_mm_node) {
-rb = unsafe { core::ptr::addr_of_mut!((*hole_node).rb) };
-while !rb.is_null() {
-parent = rb_entry!(rb, drm_mm_node);
-if (unsafe { (*parent).__subtree_last }) >= unsafe { (*node).__subtree_last } {
-break;
-}
-unsafe {
-(*parent).__subtree_last = (*node).__subtree_last;
-}
-rb = rb_parent!(rb);
-}
-rb = unsafe { core::ptr::addr_of_mut!((*hole_node).rb) };
-link = unsafe { core::ptr::addr_of_mut!((*hole_node).rb.rb_right) };
-leftmost = false;
-} else {
-rb = core::ptr::null_mut::<rb_node>();
-link = unsafe { core::ptr::addr_of_mut!((*mm).interval_tree.rb_root.rb_node) };
-leftmost = true;
-}
-while !unsafe { *link }.is_null() {
-rb = unsafe { *link };
-parent = rb_entry!(rb, drm_mm_node);
-if (unsafe { (*parent).__subtree_last }) < unsafe { (*node).__subtree_last } {
-unsafe {
-(*parent).__subtree_last = (*node).__subtree_last;
-}
-}
-if (unsafe { (*node).start }) < unsafe { (*parent).start } {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_left) };
-} else {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_right) };
-leftmost = false;
-}
-}
-rb_link_node(unsafe { core::ptr::addr_of_mut!((*node).rb) }, rb, link);
-rb_insert_augmented_cached(unsafe { core::ptr::addr_of_mut!((*node).rb) }, unsafe { core::ptr::addr_of_mut!((*mm).interval_tree) }, leftmost, unsafe { core::ptr::addr_of!(drm_mm_interval_tree_augment.0) });
+    let mm: *mut drm_mm = unsafe { (*hole_node).mm };
+    let mut link: *mut *mut rb_node = core::ptr::null_mut();
+    let mut rb: *mut rb_node = core::ptr::null_mut();
+    let mut parent: *mut drm_mm_node = core::ptr::null_mut();
+    let mut leftmost: bool = false;
+    unsafe {
+        (*node).__subtree_last = LAST!(node);
+    }
+    if drm_mm_node_allocated(hole_node as *const drm_mm_node) {
+        rb = unsafe { core::ptr::addr_of_mut!((*hole_node).rb) };
+        while !::slate_support::opaque_is_null(rb) {
+            parent = rb_entry!(rb, drm_mm_node);
+            if unsafe { (*parent).__subtree_last >= (*node).__subtree_last } {
+                break;
+            }
+            unsafe {
+                (*parent).__subtree_last = (*node).__subtree_last;
+            }
+            rb = rb_parent!(rb);
+        }
+        rb = unsafe { core::ptr::addr_of_mut!((*hole_node).rb) };
+        link = unsafe { core::ptr::addr_of_mut!((*hole_node).rb.rb_right) };
+        leftmost = false;
+    } else {
+        rb = core::ptr::null_mut::<rb_node>();
+        link = unsafe { core::ptr::addr_of_mut!((*mm).interval_tree.rb_root.rb_node) };
+        leftmost = true;
+    }
+    while !::slate_support::opaque_is_null(unsafe { *link }) {
+        rb = unsafe { *link };
+        parent = rb_entry!(rb, drm_mm_node);
+        if unsafe { (*parent).__subtree_last < (*node).__subtree_last } {
+            unsafe {
+                (*parent).__subtree_last = (*node).__subtree_last;
+            }
+        }
+        if unsafe { (*node).start < (*parent).start } {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_left) };
+        } else {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_right) };
+            leftmost = false;
+        }
+    }
+    rb_link_node(unsafe { core::ptr::addr_of_mut!((*node).rb) }, rb, link);
+    unsafe {
+        rb_insert_augmented_cached(
+            core::ptr::addr_of_mut!((*node).rb),
+            core::ptr::addr_of_mut!((*mm).interval_tree),
+            leftmost,
+            core::ptr::addr_of!(drm_mm_interval_tree_augment.0),
+        )
+    };
 }
 
 fn rb_to_hole_size(rb: *mut rb_node) -> u64 {
-unsafe { (*rb_entry__3!(rb, drm_mm_node)).hole_size }
+    unsafe { (*rb_entry__3!(rb, drm_mm_node)).hole_size }
 }
 
 fn insert_hole_size(root: *mut rb_root_cached, node: *mut drm_mm_node) {
-let mut link: *mut *mut rb_node = unsafe { core::ptr::addr_of_mut!((*root).rb_root.rb_node) };
-let mut rb: *mut rb_node = core::ptr::null_mut::<rb_node>();
-let x: u64 = unsafe { (*node).hole_size };
-let mut first: bool = true;
-while !unsafe { *link }.is_null() {
-rb = unsafe { *link };
-if x > rb_to_hole_size(rb) {
-link = unsafe { core::ptr::addr_of_mut!((*rb).rb_left) };
-} else {
-link = unsafe { core::ptr::addr_of_mut!((*rb).rb_right) };
-first = false;
-}
-}
-rb_link_node(unsafe { core::ptr::addr_of_mut!((*node).rb_hole_size) }, rb, link);
-rb_insert_color_cached(unsafe { core::ptr::addr_of_mut!((*node).rb_hole_size) }, root, first);
+    let mut link: *mut *mut rb_node = unsafe {
+        core::ptr::addr_of_mut!((*root).rb_root.rb_node)
+    };
+    let mut rb: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    let x: u64 = unsafe { (*node).hole_size };
+    let mut first: bool = true;
+    while !::slate_support::opaque_is_null(unsafe { *link }) {
+        rb = unsafe { *link };
+        if x > rb_to_hole_size(rb) {
+            link = unsafe { core::ptr::addr_of_mut!((*rb).rb_left) };
+        } else {
+            link = unsafe { core::ptr::addr_of_mut!((*rb).rb_right) };
+            first = false;
+        }
+    }
+    rb_link_node(unsafe { core::ptr::addr_of_mut!((*node).rb_hole_size) }, rb, link);
+    rb_insert_color_cached(
+        unsafe { core::ptr::addr_of_mut!((*node).rb_hole_size) },
+        root,
+        first,
+    );
 }
 
 fn augment_callbacks_compute_max(node: *mut drm_mm_node, exit: bool) -> bool {
-let mut child: *mut drm_mm_node = unsafe { core::mem::zeroed() };
-let mut max: u64 = unsafe { (*node).hole_size };
-if !unsafe { (*node).rb_hole_addr.rb_left }.is_null() {
-child = rb_entry__2!(unsafe { (*node).rb_hole_addr.rb_left }, drm_mm_node);
-if (unsafe { (*child).subtree_max_hole }) > max {
-max = unsafe { (*child).subtree_max_hole };
-}
-}
-if !unsafe { (*node).rb_hole_addr.rb_right }.is_null() {
-child = rb_entry__2!(unsafe { (*node).rb_hole_addr.rb_right }, drm_mm_node);
-if (unsafe { (*child).subtree_max_hole }) > max {
-max = unsafe { (*child).subtree_max_hole };
-}
-}
-if exit && (unsafe { (*node).subtree_max_hole }) == max {
-return true;
-}
-unsafe {
-(*node).subtree_max_hole = max;
-}
-false
+    let mut child: *mut drm_mm_node = core::ptr::null_mut();
+    let mut max: u64 = unsafe { (*node).hole_size };
+    if !::slate_support::opaque_is_null(unsafe { (*node).rb_hole_addr.rb_left }) {
+        child = unsafe { rb_entry__2!((*node).rb_hole_addr.rb_left, drm_mm_node) };
+        if (unsafe { (*child).subtree_max_hole }) > max {
+            max = unsafe { (*child).subtree_max_hole };
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*node).rb_hole_addr.rb_right }) {
+        child = unsafe { rb_entry__2!((*node).rb_hole_addr.rb_right, drm_mm_node) };
+        if (unsafe { (*child).subtree_max_hole }) > max {
+            max = unsafe { (*child).subtree_max_hole };
+        }
+    }
+    if exit && (unsafe { (*node).subtree_max_hole }) == max {
+        return true;
+    }
+    unsafe {
+        (*node).subtree_max_hole = max;
+    }
+    false
 }
 
 fn augment_callbacks_copy_single(new: *mut drm_mm_node, old: *mut drm_mm_node) {
-unsafe {
-(*new).subtree_max_hole = (*old).subtree_max_hole;
-}
+    unsafe {
+        (*new).subtree_max_hole = (*old).subtree_max_hole;
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.augment_callbacks_propagate")]
 extern "C" fn augment_callbacks_propagate(mut rb: *mut rb_node, stop: *mut rb_node) {
-while rb != stop {
-let node: *mut drm_mm_node = rb_entry__2!(rb, drm_mm_node);
-if augment_callbacks_compute_max(node, true) {
-break;
-}
-rb = rb_parent!(unsafe { core::ptr::addr_of_mut!((*node).rb_hole_addr) });
-}
+    while rb != stop {
+        let node: *mut drm_mm_node = rb_entry__2!(rb, drm_mm_node);
+        if augment_callbacks_compute_max(node, true) {
+            break;
+        }
+        rb = unsafe { rb_parent!(core::ptr::addr_of_mut!((*node).rb_hole_addr)) };
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.augment_callbacks_copy")]
 extern "C" fn augment_callbacks_copy(rb_old: *mut rb_node, rb_new: *mut rb_node) {
-let old: *mut drm_mm_node = rb_entry__2!(rb_old, drm_mm_node);
-let new: *mut drm_mm_node = rb_entry__2!(rb_new, drm_mm_node);
-augment_callbacks_copy_single(new, old);
+    let old: *mut drm_mm_node = rb_entry__2!(rb_old, drm_mm_node);
+    let new: *mut drm_mm_node = rb_entry__2!(rb_new, drm_mm_node);
+    augment_callbacks_copy_single(new, old);
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.augment_callbacks_rotate")]
 extern "C" fn augment_callbacks_rotate(rb_old: *mut rb_node, rb_new: *mut rb_node) {
-let old: *mut drm_mm_node = rb_entry__2!(rb_old, drm_mm_node);
-let new: *mut drm_mm_node = rb_entry__2!(rb_new, drm_mm_node);
-augment_callbacks_copy_single(new, old);
-augment_callbacks_compute_max(old, false);
+    let old: *mut drm_mm_node = rb_entry__2!(rb_old, drm_mm_node);
+    let new: *mut drm_mm_node = rb_entry__2!(rb_new, drm_mm_node);
+    augment_callbacks_copy_single(new, old);
+    augment_callbacks_compute_max(old, false);
 }
 
-static augment_callbacks: __SlateConst<rb_augment_callbacks> = __SlateConst(rb_augment_callbacks { propagate: Some(augment_callbacks_propagate), copy: Some(augment_callbacks_copy), rotate: Some(augment_callbacks_rotate) });
+static augment_callbacks: __SlateConst<rb_augment_callbacks> = __SlateConst(
+    rb_augment_callbacks {
+        propagate: Some(augment_callbacks_propagate),
+        copy: Some(augment_callbacks_copy),
+        rotate: Some(augment_callbacks_rotate),
+    },
+);
 
 fn insert_hole_addr(root: *mut rb_root, node: *mut drm_mm_node) {
-let mut link: *mut *mut rb_node = unsafe { core::ptr::addr_of_mut!((*root).rb_node) };
-let mut rb_parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
-let start: u64 = HOLE_ADDR!(node);
-let subtree_max_hole: u64 = unsafe { (*node).subtree_max_hole };
-let mut parent: *mut drm_mm_node = unsafe { core::mem::zeroed() };
-while !unsafe { *link }.is_null() {
-rb_parent = unsafe { *link };
-parent = rb_entry__2!(rb_parent, drm_mm_node);
-if (unsafe { (*parent).subtree_max_hole }) < subtree_max_hole {
-unsafe {
-(*parent).subtree_max_hole = subtree_max_hole;
-}
-}
-if start < HOLE_ADDR!(parent) {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb_hole_addr.rb_left) };
-} else {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb_hole_addr.rb_right) };
-}
-}
-rb_link_node(unsafe { core::ptr::addr_of_mut!((*node).rb_hole_addr) }, rb_parent, link);
-rb_insert_augmented(unsafe { core::ptr::addr_of_mut!((*node).rb_hole_addr) }, root, unsafe { core::ptr::addr_of!(augment_callbacks.0) });
+    let mut link: *mut *mut rb_node = unsafe {
+        core::ptr::addr_of_mut!((*root).rb_node)
+    };
+    let mut rb_parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    let start: u64 = HOLE_ADDR!(node);
+    let subtree_max_hole: u64 = unsafe { (*node).subtree_max_hole };
+    let mut parent: *mut drm_mm_node = core::ptr::null_mut();
+    while !::slate_support::opaque_is_null(unsafe { *link }) {
+        rb_parent = unsafe { *link };
+        parent = rb_entry__2!(rb_parent, drm_mm_node);
+        if (unsafe { (*parent).subtree_max_hole }) < subtree_max_hole {
+            unsafe {
+                (*parent).subtree_max_hole = subtree_max_hole;
+            }
+        }
+        if start < HOLE_ADDR!(parent) {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb_hole_addr.rb_left) };
+        } else {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb_hole_addr.rb_right) };
+        }
+    }
+    rb_link_node(
+        unsafe { core::ptr::addr_of_mut!((*node).rb_hole_addr) },
+        rb_parent,
+        link,
+    );
+    rb_insert_augmented(
+        unsafe { core::ptr::addr_of_mut!((*node).rb_hole_addr) },
+        root,
+        core::ptr::addr_of!(augment_callbacks.0),
+    );
 }
 
 fn add_hole(node: *mut drm_mm_node) {
-let mm: *mut drm_mm = unsafe { (*node).mm };
-unsafe {
-(*node).hole_size = __drm_mm_hole_node_end(node as *const drm_mm_node).wrapping_sub(__drm_mm_hole_node_start(node as *const drm_mm_node));
-}
-unsafe {
-(*node).subtree_max_hole = (*node).hole_size;
-}
-DRM_MM_BUG_ON!();
-insert_hole_size(unsafe { core::ptr::addr_of_mut!((*mm).holes_size) }, node);
-insert_hole_addr(unsafe { core::ptr::addr_of_mut!((*mm).holes_addr) }, node);
-list_add(unsafe { core::ptr::addr_of_mut!((*node).hole_stack) }, unsafe { core::ptr::addr_of_mut!((*mm).hole_stack) });
+    let mm: *mut drm_mm = unsafe { (*node).mm };
+    unsafe {
+        (*node).hole_size = __drm_mm_hole_node_end(node as *const drm_mm_node)
+            .wrapping_sub(__drm_mm_hole_node_start(node as *const drm_mm_node));
+        (*node).subtree_max_hole = (*node).hole_size;
+    }
+    DRM_MM_BUG_ON!();
+    insert_hole_size(unsafe { core::ptr::addr_of_mut!((*mm).holes_size) }, node);
+    insert_hole_addr(unsafe { core::ptr::addr_of_mut!((*mm).holes_addr) }, node);
+    unsafe {
+        list_add(
+            core::ptr::addr_of_mut!((*node).hole_stack),
+            core::ptr::addr_of_mut!((*mm).hole_stack),
+        )
+    };
 }
 
 fn rm_hole(node: *mut drm_mm_node) {
-DRM_MM_BUG_ON!();
-list_del(unsafe { core::ptr::addr_of_mut!((*node).hole_stack) });
-rb_erase_cached(unsafe { core::ptr::addr_of_mut!((*node).rb_hole_size) }, unsafe { core::ptr::addr_of_mut!((*(*node).mm).holes_size) });
-rb_erase_augmented(unsafe { core::ptr::addr_of_mut!((*node).rb_hole_addr) }, unsafe { core::ptr::addr_of_mut!((*(*node).mm).holes_addr) }, unsafe { core::ptr::addr_of!(augment_callbacks.0) });
-unsafe {
-(*node).hole_size = 0;
-}
-unsafe {
-(*node).subtree_max_hole = 0;
-}
-DRM_MM_BUG_ON!();
+    DRM_MM_BUG_ON!();
+    list_del(unsafe { core::ptr::addr_of_mut!((*node).hole_stack) });
+    unsafe {
+        rb_erase_cached(
+            core::ptr::addr_of_mut!((*node).rb_hole_size),
+            core::ptr::addr_of_mut!((*(*node).mm).holes_size),
+        )
+    };
+    unsafe {
+        rb_erase_augmented(
+            core::ptr::addr_of_mut!((*node).rb_hole_addr),
+            core::ptr::addr_of_mut!((*(*node).mm).holes_addr),
+            core::ptr::addr_of!(augment_callbacks.0),
+        )
+    };
+    unsafe {
+        (*node).hole_size = 0;
+        (*node).subtree_max_hole = 0;
+    }
+    DRM_MM_BUG_ON!();
 }
 
 fn rb_hole_size_to_node(rb: *mut rb_node) -> *mut drm_mm_node {
-rb_entry_safe!(rb, drm_mm_node)
+    rb_entry_safe__2!(rb, drm_mm_node)
 }
 
 fn rb_hole_addr_to_node(rb: *mut rb_node) -> *mut drm_mm_node {
-rb_entry_safe__2!(rb, drm_mm_node)
+    rb_entry_safe!(rb, drm_mm_node)
 }
 
 fn best_hole(mm: *mut drm_mm, size: u64) -> *mut drm_mm_node {
-let mut rb: *mut rb_node = unsafe { (*mm).holes_size.rb_root.rb_node };
-let mut best: *mut drm_mm_node = core::ptr::null_mut::<drm_mm_node>();
-loop {
-let node: *mut drm_mm_node = rb_entry__3!(rb, drm_mm_node);
-if size <= unsafe { (*node).hole_size } {
-best = node;
-rb = unsafe { (*rb).rb_right };
-} else {
-rb = unsafe { (*rb).rb_left };
-}
-if rb.is_null() {
-break;
-}
-}
-best
+    let mut rb: *mut rb_node = unsafe { (*mm).holes_size.rb_root.rb_node };
+    let mut best: *mut drm_mm_node = core::ptr::null_mut::<drm_mm_node>();
+    loop {
+        let node: *mut drm_mm_node = rb_entry__3!(rb, drm_mm_node);
+        if size <= unsafe { (*node).hole_size } {
+            best = node;
+            rb = unsafe { (*rb).rb_right };
+        } else {
+            rb = unsafe { (*rb).rb_left };
+        }
+        if ::slate_support::opaque_is_null(rb) {
+            break;
+        }
+    }
+    best
 }
 
 fn usable_hole_addr(rb: *mut rb_node, size: u64) -> bool {
-!rb.is_null() && (unsafe { (*rb_hole_addr_to_node(rb)).subtree_max_hole }) >= size
+    !::slate_support::opaque_is_null(rb)
+        && (unsafe { (*rb_hole_addr_to_node(rb)).subtree_max_hole }) >= size
 }
 
 fn find_hole_addr(mm: *mut drm_mm, addr: u64, size: u64) -> *mut drm_mm_node {
-let mut rb: *mut rb_node = unsafe { (*mm).holes_addr.rb_node };
-let mut node: *mut drm_mm_node = core::ptr::null_mut::<drm_mm_node>();
-while !rb.is_null() {
-let mut hole_start: u64 = 0;
-if !usable_hole_addr(rb, size) {
-break;
-}
-node = rb_hole_addr_to_node(rb);
-hole_start = __drm_mm_hole_node_start(node as *const drm_mm_node);
-if addr < hole_start {
-rb = unsafe { (*node).rb_hole_addr.rb_left };
-} else {
-if addr > hole_start.wrapping_add(unsafe { (*node).hole_size }) {
-rb = unsafe { (*node).rb_hole_addr.rb_right };
-} else {
-break;
-}
-}
-}
-node
+    let mut rb: *mut rb_node = unsafe { (*mm).holes_addr.rb_node };
+    let mut node: *mut drm_mm_node = core::ptr::null_mut::<drm_mm_node>();
+    while !::slate_support::opaque_is_null(rb) {
+        let mut hole_start: u64 = 0;
+        if !usable_hole_addr(rb, size) {
+            break;
+        }
+        node = rb_hole_addr_to_node(rb);
+        hole_start = __drm_mm_hole_node_start(node as *const drm_mm_node);
+        if addr < hole_start {
+            rb = unsafe { (*node).rb_hole_addr.rb_left };
+        } else {
+            if addr > hole_start.wrapping_add(unsafe { (*node).hole_size }) {
+                rb = unsafe { (*node).rb_hole_addr.rb_right };
+            } else {
+                break;
+            }
+        }
+    }
+    node
 }
 
-fn first_hole(mm: *mut drm_mm, start: u64, end: u64, size: u64, mode: u32) -> *mut drm_mm_node {
-match mode as u32 {
-1 => {
-return find_hole_addr(mm, start, size);
-}
-2 => {
-return find_hole_addr(mm, end, size);
-}
-3 => {
-let mut __v0: *mut drm_mm_node;
-let head__: *mut list_head = unsafe { core::ptr::addr_of_mut!((*mm).hole_stack) };
-let mut __v1: *mut list_head;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_482() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*head__).next) as *const *mut list_head) };
-let pos__: *mut list_head = __v1;
-let __v3: *mut drm_mm_node = if pos__ != head__ {
-list_entry__39!(pos__, drm_mm_node)
-} else {
-core::ptr::null_mut::<drm_mm_node>()
-};
-__v0 = __v3;
-return __v0;
-}
-_ => {
-return best_hole(mm, size);
-}
-}
-unsafe { core::mem::zeroed() }
+fn first_hole(
+    mm: *mut drm_mm,
+    start: u64,
+    end: u64,
+    size: u64,
+    mode: u32,
+) -> *mut drm_mm_node {
+    match mode {
+        DRM_MM_INSERT_LOW => {
+            return find_hole_addr(mm, start, size);
+        }
+        DRM_MM_INSERT_HIGH => {
+            return find_hole_addr(mm, end, size);
+        }
+        DRM_MM_INSERT_EVICT => {
+            let mut __v0: *mut drm_mm_node;
+            let head__: *mut list_head = unsafe {
+                core::ptr::addr_of_mut!((*mm).hole_stack)
+            };
+            let mut __v1: *mut list_head;
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_482() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = unsafe {
+                core::ptr::read_volatile(
+                    core::ptr::addr_of_mut!((*head__).next) as *const *mut list_head,
+                )
+            };
+            let pos__: *mut list_head = __v1;
+            let __v2: *mut drm_mm_node = if pos__ != head__ {
+                list_entry__40!(pos__, drm_mm_node)
+            } else {
+                core::ptr::null_mut::<drm_mm_node>()
+            };
+            __v0 = __v2;
+            return __v0;
+        }
+        _ => {
+            return best_hole(mm, size);
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 // DECLARE_NEXT_HOLE_ADDR - macro to declare next hole functions
@@ -4644,70 +4948,94 @@ unsafe { core::mem::zeroed() }
 // While traversing the tree we take the searched size into account and only
 // visit branches with potential big enough holes.
 fn next_hole_high_addr(entry: *mut drm_mm_node, size: u64) -> *mut drm_mm_node {
-let mut parent: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut node: *mut rb_node = unsafe { core::ptr::addr_of_mut!((*entry).rb_hole_addr) };
-if entry.is_null() || RB_EMPTY_NODE!(node) {
-return core::ptr::null_mut::<drm_mm_node>();
-}
-if usable_hole_addr(unsafe { (*node).rb_left }, size) {
-node = unsafe { (*node).rb_left };
-while usable_hole_addr(unsafe { (*node).rb_right }, size) {
-node = unsafe { (*node).rb_right };
-}
-return rb_hole_addr_to_node(node);
-}
-loop {
-let __v1: *mut rb_node = rb_parent!(node);
-parent = __v1;
-if !(!__v1.is_null() && node == unsafe { (*parent).rb_left }) {
-break;
-}
-node = parent;
-}
-rb_hole_addr_to_node(parent)
+    let mut parent: *mut rb_node = core::ptr::null_mut();
+    let mut node: *mut rb_node = unsafe {
+        core::ptr::addr_of_mut!((*entry).rb_hole_addr)
+    };
+    if ::slate_support::opaque_is_null(entry) || RB_EMPTY_NODE!(node) {
+        return core::ptr::null_mut::<drm_mm_node>();
+    }
+    if usable_hole_addr(unsafe { (*node).rb_left }, size) {
+        node = unsafe { (*node).rb_left };
+        while usable_hole_addr(unsafe { (*node).rb_right }, size) {
+            node = unsafe { (*node).rb_right };
+        }
+        return rb_hole_addr_to_node(node);
+    }
+    loop {
+        let __v1: *mut rb_node = rb_parent!(node);
+        parent = __v1;
+        if !(!::slate_support::opaque_is_null(__v1)
+            && node == unsafe { (*parent).rb_left }) {
+            break;
+        }
+        node = parent;
+    }
+    rb_hole_addr_to_node(parent)
 }
 
 fn next_hole_low_addr(entry: *mut drm_mm_node, size: u64) -> *mut drm_mm_node {
-let mut parent: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut node: *mut rb_node = unsafe { core::ptr::addr_of_mut!((*entry).rb_hole_addr) };
-if entry.is_null() || RB_EMPTY_NODE!(node) {
-return core::ptr::null_mut::<drm_mm_node>();
-}
-if usable_hole_addr(unsafe { (*node).rb_right }, size) {
-node = unsafe { (*node).rb_right };
-while usable_hole_addr(unsafe { (*node).rb_left }, size) {
-node = unsafe { (*node).rb_left };
-}
-return rb_hole_addr_to_node(node);
-}
-loop {
-let __v1: *mut rb_node = rb_parent!(node);
-parent = __v1;
-if !(!__v1.is_null() && node == unsafe { (*parent).rb_right }) {
-break;
-}
-node = parent;
-}
-rb_hole_addr_to_node(parent)
+    let mut parent: *mut rb_node = core::ptr::null_mut();
+    let mut node: *mut rb_node = unsafe {
+        core::ptr::addr_of_mut!((*entry).rb_hole_addr)
+    };
+    if ::slate_support::opaque_is_null(entry) || RB_EMPTY_NODE!(node) {
+        return core::ptr::null_mut::<drm_mm_node>();
+    }
+    if usable_hole_addr(unsafe { (*node).rb_right }, size) {
+        node = unsafe { (*node).rb_right };
+        while usable_hole_addr(unsafe { (*node).rb_left }, size) {
+            node = unsafe { (*node).rb_left };
+        }
+        return rb_hole_addr_to_node(node);
+    }
+    loop {
+        let __v1: *mut rb_node = rb_parent!(node);
+        parent = __v1;
+        if !(!::slate_support::opaque_is_null(__v1)
+            && node == unsafe { (*parent).rb_right }) {
+            break;
+        }
+        node = parent;
+    }
+    rb_hole_addr_to_node(parent)
 }
 
-fn next_hole(mm: *mut drm_mm, mut node: *mut drm_mm_node, size: u64, mode: u32) -> *mut drm_mm_node {
-match mode as u32 {
-1 => {
-return next_hole_low_addr(node, size);
-}
-2 => {
-return next_hole_high_addr(node, size);
-}
-3 => {
-node = list_next_entry__24!(node, hole_stack);
-return if (unsafe { core::ptr::addr_of_mut!((*node).hole_stack) }) == unsafe { core::ptr::addr_of_mut!((*mm).hole_stack) } { core::ptr::null_mut::<drm_mm_node>() } else { node };
-}
-_ => {
-return rb_hole_size_to_node(unsafe { rb_prev(core::ptr::addr_of_mut!((*node).rb_hole_size) as *const rb_node) });
-}
-}
-unsafe { core::mem::zeroed() }
+fn next_hole(
+    mm: *mut drm_mm,
+    mut node: *mut drm_mm_node,
+    size: u64,
+    mode: u32,
+) -> *mut drm_mm_node {
+    match mode {
+        DRM_MM_INSERT_LOW => {
+            return next_hole_low_addr(node, size);
+        }
+        DRM_MM_INSERT_HIGH => {
+            return next_hole_high_addr(node, size);
+        }
+        DRM_MM_INSERT_EVICT => {
+            node = list_next_entry__18!(node, hole_stack);
+            return if unsafe {
+                core::ptr::addr_of_mut!((*node).hole_stack)
+                    == core::ptr::addr_of_mut!((*mm).hole_stack)
+            } {
+                core::ptr::null_mut::<drm_mm_node>()
+            } else {
+                node
+            };
+        }
+        _ => {
+            return rb_hole_size_to_node(
+                unsafe {
+                    rb_prev(
+                        core::ptr::addr_of_mut!((*node).rb_hole_size) as *const rb_node,
+                    )
+                },
+            );
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 /// drm_mm_reserve_node - insert an pre-initialized node
@@ -4725,63 +5053,76 @@ unsafe { core::mem::zeroed() }
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_reserve_node")]
 extern "C" fn drm_mm_reserve_node(mm: *mut drm_mm, node: *mut drm_mm_node) -> i32 {
-let mut hole: *mut drm_mm_node = unsafe { core::mem::zeroed() };
-let mut hole_start: u64 = 0;
-let mut hole_end: u64 = 0;
-let mut adj_start: u64 = 0;
-let mut adj_end: u64 = 0;
-let end: u64 = unsafe { (*node).start }.wrapping_add(unsafe { (*node).size });
-if unlikely__2!(end <= unsafe { (*node).start }) != 0 {
-return 28i32.wrapping_neg();
-}
-// Find the relevant hole to add our node to
-hole = find_hole_addr(mm, unsafe { (*node).start }, 0u64);
-if hole.is_null() {
-return 28i32.wrapping_neg();
-}
-let __v0: u64 = __drm_mm_hole_node_start(hole as *const drm_mm_node);
-hole_start = __v0;
-adj_start = __v0;
-let __v1: u64 = hole_start.wrapping_add(unsafe { (*hole).hole_size });
-hole_end = __v1;
-adj_end = __v1;
-if (unsafe { (*mm).color_adjust }) != None {
-unsafe { unsafe { (*mm).color_adjust }.unwrap()(hole as *const drm_mm_node, (*node).color, core::ptr::addr_of_mut!(adj_start), core::ptr::addr_of_mut!(adj_end)) };
-}
-if adj_start > unsafe { (*node).start } || adj_end < end {
-return 28i32.wrapping_neg();
-}
-unsafe {
-(*node).mm = mm;
-}
-__set_bit!(0i32, unsafe { core::ptr::addr_of_mut!((*node).flags) });
-list_add(unsafe { core::ptr::addr_of_mut!((*node).node_list) }, unsafe { core::ptr::addr_of_mut!((*hole).node_list) });
-drm_mm_interval_tree_add_node(hole, node);
-unsafe {
-(*node).hole_size = 0;
-}
-rm_hole(hole);
-if (unsafe { (*node).start }) > hole_start {
-add_hole(hole);
-}
-if end < hole_end {
-add_hole(node);
-}
-save_stack(node);
-0
+    let mut hole: *mut drm_mm_node = core::ptr::null_mut();
+    let mut hole_start: u64 = 0;
+    let mut hole_end: u64 = 0;
+    let mut adj_start: u64 = 0;
+    let mut adj_end: u64 = 0;
+    let mut end: u64 = 0;
+    end = unsafe { (*node).start.wrapping_add((*node).size) };
+    if unlikely__2!(end <= unsafe { (*node).start }) != 0 {
+        return ENOSPC.wrapping_neg();
+    }
+    // Find the relevant hole to add our node to
+    hole = find_hole_addr(mm, unsafe { (*node).start }, 0u64);
+    if ::slate_support::opaque_is_null(hole) {
+        return ENOSPC.wrapping_neg();
+    }
+    let __v0: u64 = __drm_mm_hole_node_start(hole as *const drm_mm_node);
+    hole_start = __v0;
+    adj_start = __v0;
+    let __v1: u64 = hole_start.wrapping_add(unsafe { (*hole).hole_size });
+    hole_end = __v1;
+    adj_end = __v1;
+    if (unsafe { (*mm).color_adjust }) != None {
+        unsafe {
+            (*mm).color_adjust
+                .unwrap()(
+                hole as *const drm_mm_node,
+                (*node).color,
+                core::ptr::addr_of_mut!(adj_start),
+                core::ptr::addr_of_mut!(adj_end),
+            )
+        };
+    }
+    if adj_start > unsafe { (*node).start } || adj_end < end {
+        return ENOSPC.wrapping_neg();
+    }
+    unsafe {
+        (*node).mm = mm;
+        __set_bit!(0i32, core::ptr::addr_of_mut!((*node).flags));
+    }
+    unsafe {
+        list_add(
+            core::ptr::addr_of_mut!((*node).node_list),
+            core::ptr::addr_of_mut!((*hole).node_list),
+        )
+    };
+    drm_mm_interval_tree_add_node(hole, node);
+    unsafe {
+        (*node).hole_size = 0;
+    }
+    rm_hole(hole);
+    if (unsafe { (*node).start }) > hole_start {
+        add_hole(hole);
+    }
+    if end < hole_end {
+        add_hole(node);
+    }
+    save_stack(node);
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mm_reserve_node_483: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm, *mut drm_mm_node) -> i32>, *mut ()>(Some(drm_mm_reserve_node)) };
+static mut __UNIQUE_ID_addressable_drm_mm_reserve_node_483: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm, *mut drm_mm_node) -> i32>, *mut ()>(
+        Some(drm_mm_reserve_node),
+    )
+};
 
 fn rb_to_hole_size_or_zero(rb: *mut rb_node) -> u64 {
-let __v0: u64 = if !rb.is_null() {
-rb_to_hole_size(rb)
-} else {
-0
-};
-__v0
+    if !::slate_support::opaque_is_null(rb) { rb_to_hole_size(rb) } else { 0 }
 }
 
 // drm_mm_insert_node_in_range - ranged search for space and insert @node
@@ -4800,10 +5141,14 @@ __v0
 // 0 on success, -ENOSPC if there's no suitable hole.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mm_insert_node_in_range_496: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm, *mut drm_mm_node, u64, u64, u64, u64, u64, u32) -> i32>, *mut ()>(Some(drm_mm_insert_node_in_range)) };
+static mut __UNIQUE_ID_addressable_drm_mm_insert_node_in_range_496: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm, *mut drm_mm_node, u64, u64, u64, u64, u64, u32) -> i32>, *mut ()>(
+        Some(drm_mm_insert_node_in_range),
+    )
+};
 
 fn drm_mm_node_scanned_block(node: *const drm_mm_node) -> bool {
-test_bit!(1i32, unsafe { core::ptr::addr_of!((*node).flags) }) != 0
+    (unsafe { test_bit!(1i32, core::ptr::addr_of!((*node).flags)) }) != 0
 }
 
 /// drm_mm_remove_node - Remove a memory node from the allocator.
@@ -4815,25 +5160,36 @@ test_bit!(1i32, unsafe { core::ptr::addr_of!((*node).flags) }) != 0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_remove_node")]
 extern "C" fn drm_mm_remove_node(node: *mut drm_mm_node) {
-let mm: *mut drm_mm = unsafe { (*node).mm };
-DRM_MM_BUG_ON!();
-DRM_MM_BUG_ON!();
-let prev_node: *mut drm_mm_node = list_prev_entry__2!(node, node_list);
-if drm_mm_hole_follows(node as *const drm_mm_node) {
-rm_hole(node);
-}
-drm_mm_interval_tree_remove(node, unsafe { core::ptr::addr_of_mut!((*mm).interval_tree) });
-list_del(unsafe { core::ptr::addr_of_mut!((*node).node_list) });
-if drm_mm_hole_follows(prev_node as *const drm_mm_node) {
-rm_hole(prev_node);
-}
-add_hole(prev_node);
-clear_bit_unlock(0i64, (unsafe { core::ptr::addr_of_mut!((*node).flags) }) as *mut u64);
+    let mm: *mut drm_mm = unsafe { (*node).mm };
+    let mut prev_node: *mut drm_mm_node = core::ptr::null_mut();
+    DRM_MM_BUG_ON!();
+    DRM_MM_BUG_ON!();
+    prev_node = list_prev_entry__2!(node, node_list);
+    if drm_mm_hole_follows(node as *const drm_mm_node) {
+        rm_hole(node);
+    }
+    drm_mm_interval_tree_remove(
+        node,
+        unsafe { core::ptr::addr_of_mut!((*mm).interval_tree) },
+    );
+    list_del(unsafe { core::ptr::addr_of_mut!((*node).node_list) });
+    if drm_mm_hole_follows(prev_node as *const drm_mm_node) {
+        rm_hole(prev_node);
+    }
+    add_hole(prev_node);
+    clear_bit_unlock(
+        DRM_MM_NODE_ALLOCATED_BIT as i64,
+        unsafe { core::ptr::addr_of_mut!((*node).flags) },
+    );
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mm_remove_node_497: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm_node)>, *mut ()>(Some(drm_mm_remove_node)) };
+static mut __UNIQUE_ID_addressable_drm_mm_remove_node_497: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm_node)>, *mut ()>(
+        Some(drm_mm_remove_node),
+    )
+};
 
 // DOC: lru scan roster
 //
@@ -4882,49 +5238,52 @@ static mut __UNIQUE_ID_addressable_drm_mm_remove_node_497: *mut () = unsafe { co
 /// adding/removing nodes to/from the scan list are allowed.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_scan_init_with_range")]
-extern "C" fn drm_mm_scan_init_with_range(scan: *mut drm_mm_scan, mm: *mut drm_mm, size: u64, mut alignment: u64, color: u64, start: u64, end: u64, mode: u32) {
-DRM_MM_BUG_ON!();
-DRM_MM_BUG_ON!();
-DRM_MM_BUG_ON!();
-unsafe {
-(*scan).mm = mm;
-}
-if alignment <= 1 {
-alignment = 0;
-}
-unsafe {
-(*scan).color = color;
-}
-unsafe {
-(*scan).alignment = alignment;
-}
-unsafe {
-(*scan).remainder_mask = if is_power_of_2(alignment) { alignment.wrapping_sub(1) } else { 0 };
-}
-unsafe {
-(*scan).size = size;
-}
-unsafe {
-(*scan).mode = mode;
-}
-DRM_MM_BUG_ON!();
-unsafe {
-(*scan).range_start = start;
-}
-unsafe {
-(*scan).range_end = end;
-}
-unsafe {
-(*scan).hit_start = !0;
-}
-unsafe {
-(*scan).hit_end = 0;
-}
+extern "C" fn drm_mm_scan_init_with_range(
+    scan: *mut drm_mm_scan,
+    mm: *mut drm_mm,
+    size: u64,
+    mut alignment: u64,
+    color: u64,
+    start: u64,
+    end: u64,
+    mode: u32,
+) {
+    DRM_MM_BUG_ON!();
+    DRM_MM_BUG_ON!();
+    DRM_MM_BUG_ON!();
+    unsafe {
+        (*scan).mm = mm;
+    }
+    if alignment <= 1 {
+        alignment = 0;
+    }
+    unsafe {
+        (*scan).color = color;
+        (*scan).alignment = alignment;
+        (*scan).remainder_mask = if is_power_of_2(alignment) {
+            alignment.wrapping_sub(1)
+        } else {
+            0
+        };
+        (*scan).size = size;
+        (*scan).mode = mode;
+    }
+    DRM_MM_BUG_ON!();
+    unsafe {
+        (*scan).range_start = start;
+        (*scan).range_end = end;
+        (*scan).hit_start = U64_MAX;
+        (*scan).hit_end = 0;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mm_scan_init_with_range_498: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm_scan, *mut drm_mm, u64, u64, u64, u64, u64, u32)>, *mut ()>(Some(drm_mm_scan_init_with_range)) };
+static mut __UNIQUE_ID_addressable_drm_mm_scan_init_with_range_498: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm_scan, *mut drm_mm, u64, u64, u64, u64, u64, u32)>, *mut ()>(
+        Some(drm_mm_scan_init_with_range),
+    )
+};
 
 // drm_mm_scan_add_block - add a node to the scan list
 // @scan: the active drm_mm scanner
@@ -4937,7 +5296,11 @@ static mut __UNIQUE_ID_addressable_drm_mm_scan_init_with_range_498: *mut () = un
 // True if a hole has been found, false otherwise.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mm_scan_add_block_511: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm_scan, *mut drm_mm_node) -> bool>, *mut ()>(Some(drm_mm_scan_add_block)) };
+static mut __UNIQUE_ID_addressable_drm_mm_scan_add_block_511: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm_scan, *mut drm_mm_node) -> bool>, *mut ()>(
+        Some(drm_mm_scan_add_block),
+    )
+};
 
 /// drm_mm_scan_remove_block - remove a node from the scan list
 /// @scan: the active drm_mm scanner
@@ -4958,33 +5321,48 @@ static mut __UNIQUE_ID_addressable_drm_mm_scan_add_block_511: *mut () = unsafe {
 /// return false when no hole has been found.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_scan_remove_block")]
-extern "C" fn drm_mm_scan_remove_block(scan: *mut drm_mm_scan, node: *mut drm_mm_node) -> bool {
-let mut prev_node: *mut drm_mm_node = unsafe { core::mem::zeroed() };
-DRM_MM_BUG_ON!();
-DRM_MM_BUG_ON!();
-__clear_bit!(1i32, unsafe { core::ptr::addr_of_mut!((*node).flags) });
-DRM_MM_BUG_ON!();
-let __v0: *mut drm_mm = unsafe { (*node).mm };
-let __v1: u64 = unsafe { (*__v0).scan_active };
-unsafe {
-(*__v0).scan_active = __v1.wrapping_sub(1);
-}
-// During drm_mm_scan_add_block() we decoupled this node leaving
-// its pointers intact. Now that the caller is walking back along
-// the eviction list we can restore this block into its rightful
-// place on the full node_list. To confirm that the caller is walking
-// backwards correctly we check that prev_node->next == node->next,
-// i.e. both believe the same node should be on the other side of the
-// hole.
-prev_node = list_prev_entry__2!(node, node_list);
-DRM_MM_BUG_ON!();
-list_add(unsafe { core::ptr::addr_of_mut!((*node).node_list) }, unsafe { core::ptr::addr_of_mut!((*prev_node).node_list) });
-unsafe { (*node).start }.wrapping_add(unsafe { (*node).size }) > unsafe { (*scan).hit_start } && (unsafe { (*node).start }) < unsafe { (*scan).hit_end }
+extern "C" fn drm_mm_scan_remove_block(
+    scan: *mut drm_mm_scan,
+    node: *mut drm_mm_node,
+) -> bool {
+    let mut prev_node: *mut drm_mm_node = core::ptr::null_mut();
+    DRM_MM_BUG_ON!();
+    DRM_MM_BUG_ON!();
+    unsafe {
+        __clear_bit!(1i32, core::ptr::addr_of_mut!((*node).flags));
+    }
+    DRM_MM_BUG_ON!();
+    unsafe {
+        (*(*node).mm).scan_active = (*(*node).mm).scan_active.wrapping_sub(1);
+    }
+    // During drm_mm_scan_add_block() we decoupled this node leaving
+    // its pointers intact. Now that the caller is walking back along
+    // the eviction list we can restore this block into its rightful
+    // place on the full node_list. To confirm that the caller is walking
+    // backwards correctly we check that prev_node->next == node->next,
+    // i.e. both believe the same node should be on the other side of the
+    // hole.
+    prev_node = list_prev_entry__2!(node, node_list);
+    DRM_MM_BUG_ON!();
+    unsafe {
+        list_add(
+            core::ptr::addr_of_mut!((*node).node_list),
+            core::ptr::addr_of_mut!((*prev_node).node_list),
+        )
+    };
+    unsafe {
+        (*node).start.wrapping_add((*node).size) > (*scan).hit_start
+            && (*node).start < (*scan).hit_end
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mm_scan_remove_block_512: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm_scan, *mut drm_mm_node) -> bool>, *mut ()>(Some(drm_mm_scan_remove_block)) };
+static mut __UNIQUE_ID_addressable_drm_mm_scan_remove_block_512: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm_scan, *mut drm_mm_node) -> bool>, *mut ()>(
+        Some(drm_mm_scan_remove_block),
+    )
+};
 
 /// drm_mm_scan_color_evict - evict overlapping nodes on either side of hole
 /// @scan: drm_mm scan with target hole
@@ -4998,46 +5376,66 @@ static mut __UNIQUE_ID_addressable_drm_mm_scan_remove_block_512: *mut () = unsaf
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_scan_color_evict")]
 extern "C" fn drm_mm_scan_color_evict(scan: *mut drm_mm_scan) -> *mut drm_mm_node {
-let mm: *mut drm_mm = unsafe { (*scan).mm };
-let mut hole: *mut drm_mm_node = unsafe { core::mem::zeroed() };
-let mut hole_start: u64 = 0;
-let mut hole_end: u64 = 0;
-DRM_MM_BUG_ON!();
-if (unsafe { (*mm).color_adjust }) == None {
-return core::ptr::null_mut::<drm_mm_node>();
-}
-// The hole found during scanning should ideally be the first element
-// in the hole_stack list, but due to side-effects in the driver it
-// may not be.
-hole = list_first_entry__25!(unsafe { core::ptr::addr_of_mut!((*mm).hole_stack) });
-while list_entry_is_head!(hole, unsafe { core::ptr::addr_of_mut!((*mm).hole_stack) }, hole_stack) == 0 {
-hole_start = __drm_mm_hole_node_start(hole as *const drm_mm_node);
-hole_end = hole_start.wrapping_add(unsafe { (*hole).hole_size });
-if hole_start <= unsafe { (*scan).hit_start } && hole_end >= unsafe { (*scan).hit_end } {
-break;
-}
-hole = list_next_entry__24!(hole, hole_stack);
-}
-// We should only be called after we found the hole previously
-DRM_MM_BUG_ON!();
-if unlikely__2!((unsafe { core::ptr::addr_of_mut!((*hole).hole_stack) }) == unsafe { core::ptr::addr_of_mut!((*mm).hole_stack) }) != 0 {
-return core::ptr::null_mut::<drm_mm_node>();
-}
-DRM_MM_BUG_ON!();
-DRM_MM_BUG_ON!();
-unsafe { unsafe { (*mm).color_adjust }.unwrap()(hole as *const drm_mm_node, (*scan).color, core::ptr::addr_of_mut!(hole_start), core::ptr::addr_of_mut!(hole_end)) };
-if hole_start > unsafe { (*scan).hit_start } {
-return hole;
-}
-if hole_end < unsafe { (*scan).hit_end } {
-return list_next_entry__32!(hole, node_list);
-}
-core::ptr::null_mut::<drm_mm_node>()
+    let mm: *mut drm_mm = unsafe { (*scan).mm };
+    let mut hole: *mut drm_mm_node = core::ptr::null_mut();
+    let mut hole_start: u64 = 0;
+    let mut hole_end: u64 = 0;
+    DRM_MM_BUG_ON!();
+    if (unsafe { (*mm).color_adjust }) == None {
+        return core::ptr::null_mut::<drm_mm_node>();
+    }
+    // The hole found during scanning should ideally be the first element
+    // in the hole_stack list, but due to side-effects in the driver it
+    // may not be.
+    hole = unsafe { list_first_entry__20!(core::ptr::addr_of_mut!((*mm).hole_stack)) };
+    while (unsafe {
+        list_entry_is_head!(hole, core::ptr::addr_of_mut!((*mm).hole_stack), hole_stack)
+    }) == 0 {
+        hole_start = __drm_mm_hole_node_start(hole as *const drm_mm_node);
+        hole_end = hole_start.wrapping_add(unsafe { (*hole).hole_size });
+        if hole_start <= unsafe { (*scan).hit_start }
+            && hole_end >= unsafe { (*scan).hit_end } {
+            break;
+        }
+        hole = list_next_entry__18!(hole, hole_stack);
+    }
+    // We should only be called after we found the hole previously
+    DRM_MM_BUG_ON!();
+    if (unsafe {
+        unlikely__2!(
+            core::ptr::addr_of_mut!((*hole).hole_stack)
+                == core::ptr::addr_of_mut!((*mm).hole_stack)
+        )
+    }) != 0 {
+        return core::ptr::null_mut::<drm_mm_node>();
+    }
+    DRM_MM_BUG_ON!();
+    DRM_MM_BUG_ON!();
+    unsafe {
+        (*mm).color_adjust
+            .unwrap()(
+            hole as *const drm_mm_node,
+            (*scan).color,
+            core::ptr::addr_of_mut!(hole_start),
+            core::ptr::addr_of_mut!(hole_end),
+        )
+    };
+    if hole_start > unsafe { (*scan).hit_start } {
+        return hole;
+    }
+    if hole_end < unsafe { (*scan).hit_end } {
+        return list_next_entry__28!(hole, node_list);
+    }
+    core::ptr::null_mut::<drm_mm_node>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mm_scan_color_evict_513: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm_scan) -> *mut drm_mm_node>, *mut ()>(Some(drm_mm_scan_color_evict)) };
+static mut __UNIQUE_ID_addressable_drm_mm_scan_color_evict_513: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm_scan) -> *mut drm_mm_node>, *mut ()>(
+        Some(drm_mm_scan_color_evict),
+    )
+};
 
 /// drm_mm_init - initialize a drm-mm allocator
 /// @mm: the drm_mm structure to initialize
@@ -5048,55 +5446,61 @@ static mut __UNIQUE_ID_addressable_drm_mm_scan_color_evict_513: *mut () = unsafe
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_init")]
 extern "C" fn drm_mm_init(mm: *mut drm_mm, start: u64, size: u64) {
-let mut __slate_compound_0: rb_root_cached = unsafe { core::mem::zeroed() };
-let mut __slate_compound_1: rb_root_cached = unsafe { core::mem::zeroed() };
-let mut __slate_compound_2: rb_root = unsafe { core::mem::zeroed() };
-DRM_MM_BUG_ON!();
-unsafe {
-(*mm).color_adjust = None;
-}
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*mm).hole_stack) });
-unsafe {
-(*mm).interval_tree = *{
-__slate_compound_0 = rb_root_cached { rb_root: rb_root { rb_node: core::ptr::null_mut::<rb_node>() }, rb_leftmost: core::ptr::null_mut::<rb_node>() };
-core::ptr::addr_of_mut!(__slate_compound_0)
-};
-}
-unsafe {
-(*mm).holes_size = *{
-__slate_compound_1 = rb_root_cached { rb_root: rb_root { rb_node: core::ptr::null_mut::<rb_node>() }, rb_leftmost: core::ptr::null_mut::<rb_node>() };
-core::ptr::addr_of_mut!(__slate_compound_1)
-};
-}
-unsafe {
-(*mm).holes_addr = *{
-__slate_compound_2 = rb_root { rb_node: core::ptr::null_mut::<rb_node>() };
-core::ptr::addr_of_mut!(__slate_compound_2)
-};
-}
-// Clever trick to avoid a special case in the free hole tracking.
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*mm).head_node.node_list) });
-unsafe {
-(*mm).head_node.flags = 0;
-}
-unsafe {
-(*mm).head_node.mm = mm;
-}
-unsafe {
-(*mm).head_node.start = start.wrapping_add(size);
-}
-unsafe {
-(*mm).head_node.size = size.wrapping_neg();
-}
-add_hole(unsafe { core::ptr::addr_of_mut!((*mm).head_node) });
-unsafe {
-(*mm).scan_active = 0;
-}
+    let mut __slate_compound_0: rb_root_cached = unsafe { core::mem::zeroed() };
+    let mut __slate_compound_1: rb_root_cached = unsafe { core::mem::zeroed() };
+    let mut __slate_compound_2: rb_root = unsafe { core::mem::zeroed() };
+    DRM_MM_BUG_ON!();
+    unsafe {
+        (*mm).color_adjust = None;
+    }
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*mm).hole_stack) });
+    unsafe {
+        (*mm).interval_tree = *{
+            __slate_compound_0 = rb_root_cached {
+                rb_root: rb_root {
+                    rb_node: core::ptr::null_mut::<rb_node>(),
+                },
+                rb_leftmost: core::ptr::null_mut::<rb_node>(),
+            };
+            core::ptr::addr_of_mut!(__slate_compound_0)
+        };
+        (*mm).holes_size = *{
+            __slate_compound_1 = rb_root_cached {
+                rb_root: rb_root {
+                    rb_node: core::ptr::null_mut::<rb_node>(),
+                },
+                rb_leftmost: core::ptr::null_mut::<rb_node>(),
+            };
+            core::ptr::addr_of_mut!(__slate_compound_1)
+        };
+        (*mm).holes_addr = *{
+            __slate_compound_2 = rb_root {
+                rb_node: core::ptr::null_mut::<rb_node>(),
+            };
+            core::ptr::addr_of_mut!(__slate_compound_2)
+        };
+    }
+    // Clever trick to avoid a special case in the free hole tracking.
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*mm).head_node.node_list) });
+    unsafe {
+        (*mm).head_node.flags = 0;
+        (*mm).head_node.mm = mm;
+        (*mm).head_node.start = start.wrapping_add(size);
+        (*mm).head_node.size = size.wrapping_neg();
+    }
+    add_hole(unsafe { core::ptr::addr_of_mut!((*mm).head_node) });
+    unsafe {
+        (*mm).scan_active = 0;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mm_init_514: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm, u64, u64)>, *mut ()>(Some(drm_mm_init)) };
+static mut __UNIQUE_ID_addressable_drm_mm_init_514: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm, u64, u64)>, *mut ()>(
+        Some(drm_mm_init),
+    )
+};
 
 /// drm_mm_takedown - clean up a drm_mm allocator
 /// @mm: drm_mm allocator to clean up
@@ -5106,53 +5510,77 @@ static mut __UNIQUE_ID_addressable_drm_mm_init_514: *mut () = unsafe { core::mem
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_takedown")]
 extern "C" fn drm_mm_takedown(mm: *mut drm_mm) {
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!(!drm_mm_clean(mm as *const drm_mm))) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"Memory manager not clean during takedown.\n".as_ptr() as *const u8) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_drm_mm_takedown_3, sym __slate_asm_string_drm_mm_takedown_4, const 966 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-show_leaks(mm);
-}
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = !drm_mm_clean(mm as *const drm_mm) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"Memory manager not clean during takedown.\n".as_ptr() as *const u8,
+            )
+        };
+        let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v1 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v2: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_drm_mm_takedown_3,
+                sym __slate_asm_string_drm_mm_takedown_4,
+                const 966i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v2 = bug;
+        unsafe { __v1.unwrap()(__v2) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        show_leaks(mm);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_515: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_515: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mm_takedown_516: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm)>, *mut ()>(Some(drm_mm_takedown)) };
+static mut __UNIQUE_ID_addressable_drm_mm_takedown_516: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mm)>, *mut ()>(
+        Some(drm_mm_takedown),
+    )
+};
 
 fn drm_mm_dump_hole(p: *mut drm_printer, entry: *const drm_mm_node) -> u64 {
-let mut start: u64 = 0;
-let size: u64 = unsafe { (*entry).hole_size };
-if size != 0 {
-start = drm_mm_hole_node_start(entry);
-unsafe { drm_printf(p, c"%#018llx-%#018llx: %llu: free\n".as_ptr() as *const u8, start, start.wrapping_add(size), size) };
-}
-size
+    let mut start: u64 = 0;
+    let mut size: u64 = 0;
+    size = unsafe { (*entry).hole_size };
+    if size != 0 {
+        start = drm_mm_hole_node_start(entry);
+        unsafe {
+            drm_printf(
+                p,
+                c"%#018llx-%#018llx: %llu: free\n".as_ptr() as *const u8,
+                start,
+                start.wrapping_add(size),
+                size,
+            )
+        };
+    }
+    size
 }
 
 /// drm_mm_print - print allocator state
@@ -5161,32 +5589,61 @@ size
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_mm.drm_mm_print")]
 extern "C" fn drm_mm_print(mm: *const drm_mm, p: *mut drm_printer) {
-let mut entry: *const drm_mm_node = unsafe { core::mem::zeroed() };
-let mut total_used: u64 = 0;
-let mut total_free: u64 = 0;
-let mut total: u64 = 0;
-let __v0: u64 = drm_mm_dump_hole(p, unsafe { core::ptr::addr_of!((*mm).head_node) });
-total_free = total_free.wrapping_add(__v0);
-entry = list_first_entry__35!(unsafe { core::ptr::addr_of!((*mm).head_node.node_list) });
-while list_entry_is_head__2!(entry, unsafe { core::ptr::addr_of!((*mm).head_node.node_list) }, node_list) == 0 {
-unsafe { drm_printf(p, c"%#018llx-%#018llx: %llu: used\n".as_ptr() as *const u8, (*entry).start, unsafe { (*entry).start }.wrapping_add((*entry).size), (*entry).size) };
-total_used = total_used.wrapping_add(unsafe { (*entry).size });
-let __v6: u64 = drm_mm_dump_hole(p, entry);
-total_free = total_free.wrapping_add(__v6);
-entry = list_next_entry__21!(entry, node_list);
-}
-total = total_free.wrapping_add(total_used);
-unsafe { drm_printf(p, c"total: %llu, used %llu free %llu\n".as_ptr() as *const u8, total, total_used, total_free) };
+    let mut entry: *const drm_mm_node = core::ptr::null();
+    let mut total_used: u64 = 0;
+    let mut total_free: u64 = 0;
+    let mut total: u64 = 0;
+    total_free = total_free
+        .wrapping_add(
+            drm_mm_dump_hole(p, unsafe { core::ptr::addr_of!((*mm).head_node) }),
+        );
+    entry = unsafe {
+        list_first_entry__26!(core::ptr::addr_of!((*mm).head_node.node_list))
+    };
+    while (unsafe {
+        list_entry_is_head__2!(
+            entry,
+            core::ptr::addr_of!((*mm).head_node.node_list),
+            node_list
+        )
+    }) == 0 {
+        unsafe {
+            drm_printf(
+                p,
+                c"%#018llx-%#018llx: %llu: used\n".as_ptr() as *const u8,
+                (*entry).start,
+                (*entry).start.wrapping_add((*entry).size),
+                (*entry).size,
+            )
+        };
+        total_used = total_used.wrapping_add(unsafe { (*entry).size });
+        total_free = total_free.wrapping_add(drm_mm_dump_hole(p, entry));
+        entry = list_next_entry__23!(entry, node_list);
+    }
+    total = total_free.wrapping_add(total_used);
+    unsafe {
+        drm_printf(
+            p,
+            c"total: %llu, used %llu free %llu\n".as_ptr() as *const u8,
+            total,
+            total_used,
+            total_free,
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mm_print_517: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_mm, *mut drm_printer)>, *mut ()>(Some(drm_mm_print)) };
+static mut __UNIQUE_ID_addressable_drm_mm_print_517: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_mm, *mut drm_printer)>, *mut ()>(
+        Some(drm_mm_print),
+    )
+};
 
 static __slate_asm_string_drm_mm_takedown_3: [u8; 43] = *b"Memory manager not clean during takedown.\n\0";
 
 static __slate_asm_string_drm_mm_takedown_4: [u8; 54] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_mm.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

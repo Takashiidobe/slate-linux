@@ -674,9 +674,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -2560,75 +2557,179 @@
 //
 // Return:	status code
 macro_rules! ALIGN_DOWN {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL!($x.wrapping_sub($a.wrapping_sub(1)), $a)
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL!($x.wrapping_sub($a.wrapping_sub(1)), $a)
+    };
 }
 
 macro_rules! BIT_ULL {
-($nr:expr) => {
-ULL!() << $nr
-};
+    ($nr:expr) => {
+        ULL!() << $nr
+    };
 }
+
+const EFI_ACPI_RECLAIM_MEMORY: i32 = 9i32;
+
+const EFI_ALLOCATE_ADDRESS: i32 = 2i32;
+
+const EFI_ALLOCATE_MAX_ADDRESS: i32 = 1i32;
+
+const EFI_ALLOC_ALIGN: u64 = 1u64 << 12i32;
+
+const EFI_BUFFER_TOO_SMALL: u64 = 5 | 1u64 << 64i32 - 1i32;
+
+const EFI_CONVENTIONAL_MEMORY: i32 = 7i32;
+
+const EFI_LOADER_DATA: i32 = 2i32;
+
+const EFI_LOAD_ERROR: u64 = 1 | 1u64 << 64i32 - 1i32;
+
+/// supports unplugging at runtime
+macro_rules! EFI_MEMORY_HOT_PLUGGABLE {
+    () => {
+        BIT_ULL!(20i32)
+    };
+}
+
+/// soft reserved
+macro_rules! EFI_MEMORY_SP {
+    () => {
+        BIT_ULL!(18i32)
+    };
+}
+
+const EFI_MMAP_NR_SLACK_SLOTS: i32 = 32i32;
+
+const EFI_NOT_FOUND: u64 = 14 | 1u64 << 64i32 - 1i32;
+
+const EFI_PAGE_SIZE: u64 = 1u64 << 12i32;
+
+const EFI_SUCCESS: i32 = 0i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 macro_rules! ULL {
-() => {
-_ULL!()
-};
+    () => {
+        _ULL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _ULL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
-macro_rules! __ALIGN_KERNEL_MASK__2 {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+macro_rules! __ALIGN_KERNEL_MASK {
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK__2!($x, (($a) as u64).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
-macro_rules! __get_and_null__2 {
-($p:expr) => {
-{
-let mut __v: *mut efi_boot_memmap;
-let __v2: *mut *mut efi_boot_memmap = core::ptr::addr_of_mut!($p);
-let __v3: *mut efi_boot_memmap = unsafe { *__v2 };
-unsafe {
-*__v2 = core::ptr::null_mut::<efi_boot_memmap>();
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
-__v = __v3;
-__v
+
+macro_rules! __efi_nargs___4 {
+    () => {
+        5i32
+    };
 }
-};
+
+macro_rules! __efi_nargs_ {
+    () => {
+        4i32
+    };
+}
+
+macro_rules! __efi_nargs___2 {
+    () => {
+        6i32
+    };
+}
+
+macro_rules! __efi_nargs___3 {
+    () => {
+        2i32
+    };
+}
+
+macro_rules! __efi_nargs___5 {
+    () => {
+        3i32
+    };
+}
+
+macro_rules! __efi_nargs__2 {
+    () => {
+        __efi_nargs___2!()
+    };
+}
+
+macro_rules! __efi_nargs {
+    () => {
+        __efi_nargs_!()
+    };
+}
+
+macro_rules! __efi_nargs__4 {
+    () => {
+        __efi_nargs___4!()
+    };
+}
+
+macro_rules! __efi_nargs__5 {
+    () => {
+        __efi_nargs___5!()
+    };
+}
+
+macro_rules! __efi_nargs__3 {
+    () => {
+        __efi_nargs___3!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2638,15 +2739,15 @@ __v
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// This looks more complex than it should be. But we need to
@@ -2654,9 +2755,9 @@ statically_true!((($ux) as i64) >= 0)
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
 macro_rules! __round_mask {
-($y:expr) => {
-$y.wrapping_sub(1)
-};
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u64
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2681,15 +2782,19 @@ $y.wrapping_sub(1)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2 + (__is_nonneg!($ux) as i32) } else { 1 + 2 * ((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2 + (__is_nonneg!($ux) as i32)
+        } else {
+            1 + 2 * ((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)
+        }
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 /// efi_memdesc_ptr - get the n-th EFI memmap descriptor
@@ -2710,23 +2815,21 @@ __sign_use!($ux) & __sign_use!($uy)
 /// during bootup since for_each_efi_memory_desc_xxx() is available after the
 /// kernel initializes the EFI subsystem to set up struct efi_memory_map.
 macro_rules! efi_memdesc_ptr {
-($map:expr, $desc_size:expr, $n:expr) => {
-((unsafe { ((($map) as *mut ()) as *const u8).offset((($n) as u64).wrapping_mul($desc_size) as isize) }) as *mut ()) as *mut __SlateRecord_efi_h_146
-};
+    ($map:expr, $desc_size:expr, $n:expr) => {
+        unsafe {
+            (((($map) as *mut ()) as *const u8)
+                .add((($n) as u64).wrapping_mul($desc_size) as usize) as *mut ())
+                as *mut __SlateRecord_efi_h_139
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-18446744073709551615u64 < 1
-};
-}
-
-macro_rules! no_free_ptr {
-($p:expr) => {
-__must_check_fn(__get_and_null__2!($p) as *const ()) as *mut efi_boot_memmap
-};
+    () => {
+        (-1i32 as u64) < (1i32 as u64)
+    };
 }
 
 /// round_up - round up to next specified power of 2
@@ -2736,9 +2839,9 @@ __must_check_fn(__get_and_null__2!($p) as *const ()) as *mut efi_boot_memmap
 /// Rounds @x up to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding up, use roundup() below.
 macro_rules! round_up {
-($x:expr, $y:expr) => {
-($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
-};
+    ($x:expr, $y:expr) => {
+        ($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2747,18 +2850,24 @@ macro_rules! round_up {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 unsafe extern "C" {
-    static mut efi_is64: bool;
-    static mut efi_system_table: *const __SlateRecord_efi_h_535;
+    static efi_is64: bool;
+    static mut efi_system_table: *const __SlateRecord_efi_h_518;
     fn __efi_soft_reserve_enabled() -> bool;
     fn __efi64_thunk(arg0: u32, ...) -> u64;
     fn __compiletime_assert_723();
-    fn efi_allocate_pages_aligned(arg0: u64, arg1: *mut u64, arg2: u64, arg3: u64, arg4: i32) -> u64;
+    fn efi_allocate_pages_aligned(
+        arg0: u64,
+        arg1: *mut u64,
+        arg2: u64,
+        arg3: u64,
+        arg4: i32,
+    ) -> u64;
     fn __compiletime_assert_726();
     fn __compiletime_assert_729();
     fn __compiletime_assert_732();
@@ -2777,7 +2886,7 @@ unsafe extern "llvm-intrinsic" {
 
 #[inline(always)]
 fn __must_check_fn(val: *const ()) -> *const () {
-val
+    val
 }
 
 // To support Context Analysis, we need to allow the compiler to see the
@@ -2811,11 +2920,11 @@ val
 // counterparts.
 // Check that the bitops prototypes are sane
 fn ror64(word: u64, shift: u32) -> u64 {
-word >> (shift & 63) | word << (shift.wrapping_neg() & 63)
+    word >> (shift & 63) | word << (shift.wrapping_neg() & 63)
 }
 
 fn rol32(word: u32, shift: u32) -> u32 {
-word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
+    word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
 }
 
 // assign_bit - Assign value to a bit in memory
@@ -2824,16 +2933,15 @@ word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
 // @value: the value to assign
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_17 {
+struct __SlateRecord_uuid_h_15 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_91 {
+struct __SlateRecord_efi_h_85 {
     signature: u64,
     revision: u32,
     headersize: u32,
@@ -2841,12 +2949,9 @@ struct __SlateRecord_efi_h_91 {
     reserved: u32,
 }
 
-
-// soft reserved
-// supports unplugging at runtime
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_146 {
+struct __SlateRecord_efi_h_139 {
     r#type: u32,
     pad: u32,
     phys_addr: u64,
@@ -2855,20 +2960,29 @@ struct __SlateRecord_efi_h_146 {
     attribute: u64,
 }
 
+impl __SlateRecord_efi_h_139 {
+    const ZERO: Self = Self {
+        r#type: 0u32,
+        pad: 0u32,
+        phys_addr: 0u64,
+        virt_addr: 0u64,
+        num_pages: 0u64,
+        attribute: 0u64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_153 {
-    guid: __SlateRecord_uuid_h_17,
+struct __SlateRecord_efi_h_148 {
+    guid: __SlateRecord_uuid_h_15,
     headersize: u32,
     flags: u32,
     imagesize: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_243 {
+struct __SlateRecord_efi_h_231 {
     year: u16,
     month: u8,
     day: u8,
@@ -2882,41 +2996,38 @@ struct __SlateRecord_efi_h_243 {
     pad2: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_249 {
+struct __SlateRecord_efi_h_245 {
     resolution: u32,
     accuracy: u32,
     sets_to_zero: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_337_2 {
-    hdr: __SlateRecord_efi_h_91,
-    get_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_243, *mut __SlateRecord_efi_h_249) -> u64>,
-    set_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_243) -> u64>,
-    get_wakeup_time: Option<unsafe extern "win64" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_wakeup_time: Option<unsafe extern "win64" fn(u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_virtual_address_map: Option<unsafe extern "win64" fn(u64, u64, u32, *mut __SlateRecord_efi_h_146) -> u64>,
+struct __SlateRecord_efi_h_319 {
+    hdr: __SlateRecord_efi_h_85,
+    get_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_231, *mut __SlateRecord_efi_h_245) -> u64>,
+    set_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_231) -> u64>,
+    get_wakeup_time: Option<unsafe extern "win64" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_wakeup_time: Option<unsafe extern "win64" fn(u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_virtual_address_map: Option<unsafe extern "win64" fn(u64, u64, u32, *mut __SlateRecord_efi_h_139) -> u64>,
     convert_pointer: *mut (),
-    get_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_17, *mut u32, *mut u64, *mut ()) -> u64>,
-    get_next_variable: Option<unsafe extern "win64" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_17) -> u64>,
-    set_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_17, u32, u64, *mut ()) -> u64>,
+    get_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_15, *mut u32, *mut u64, *mut ()) -> u64>,
+    get_next_variable: Option<unsafe extern "win64" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_15) -> u64>,
+    set_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_15, u32, u64, *mut ()) -> u64>,
     get_next_high_mono_count: Option<unsafe extern "win64" fn(*mut u32) -> u64>,
     reset_system: Option<unsafe extern "win64" fn(i32, u64, u64, *mut u16)>,
-    update_capsule: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_153, u64, u64) -> u64>,
-    query_capsule_caps: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_153, u64, *mut u64, *mut i32) -> u64>,
+    update_capsule: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_148, u64, u64) -> u64>,
+    query_capsule_caps: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_148, u64, *mut u64, *mut i32) -> u64>,
     query_variable_info: Option<unsafe extern "win64" fn(u32, *mut u64, *mut u64, *mut u64) -> u64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_282 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_266 {
+    hdr: __SlateRecord_efi_h_85,
     get_time: u32,
     set_time: u32,
     get_wakeup_time: u32,
@@ -2933,19 +3044,17 @@ struct __SlateRecord_efi_h_282 {
     query_variable_info: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_efi_h_337 {
-    __slate_anon_0: __SlateRecord_efi_h_337_2,
-    mixed_mode: __SlateRecord_efi_h_282,
+union __SlateRecord_efi_h_318 {
+    __slate_anon_0: __SlateRecord_efi_h_319,
+    mixed_mode: __SlateRecord_efi_h_266,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_513 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_499 {
+    hdr: __SlateRecord_efi_h_85,
     fw_vendor: u32,
     fw_revision: u32,
     con_in_handle: u32,
@@ -2960,19 +3069,17 @@ struct __SlateRecord_efi_h_513 {
     tables: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_efi_h_535 {
-    __slate_anon_0: __SlateRecord_efi_h_535_2,
-    mixed_mode: __SlateRecord_efi_h_513,
+union __SlateRecord_efi_h_518 {
+    __slate_anon_0: __SlateRecord_efi_h_519,
+    mixed_mode: __SlateRecord_efi_h_499,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_535_2 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_519 {
+    hdr: __SlateRecord_efi_h_85,
     fw_vendor: u64,
     fw_revision: u32,
     con_in_handle: u64,
@@ -2981,12 +3088,11 @@ struct __SlateRecord_efi_h_535_2 {
     con_out: *mut efi_simple_text_output_protocol,
     stderr_handle: u64,
     stderr: u64,
-    runtime: *mut __SlateRecord_efi_h_337,
+    runtime: *mut __SlateRecord_efi_h_318,
     boottime: *mut efi_boot_services,
     nr_tables: u64,
     tables: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2996,19 +3102,29 @@ struct efi_boot_memmap {
     desc_ver: u32,
     map_key: u64,
     buff_size: u64,
-    map: [__SlateRecord_efi_h_146; 0],
+    map: [__SlateRecord_efi_h_139; 0],
 }
 
+impl efi_boot_memmap {
+    const ZERO: Self = Self {
+        map_size: 0u64,
+        desc_size: 0u64,
+        desc_ver: 0u32,
+        map_key: 0u64,
+        buff_size: 0u64,
+        map: [__SlateRecord_efi_h_139::ZERO; 0],
+    };
+}
 
 // Is the firmware 64-bit?
 fn efi_soft_reserve_enabled() -> bool {
-IS_ENABLED!() != 0 && unsafe { __efi_soft_reserve_enabled() }
+    IS_ENABLED!() != 0 && unsafe { __efi_soft_reserve_enabled() }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_257 {
-    hdr: __SlateRecord_efi_h_91,
+    hdr: __SlateRecord_efi_h_85,
     raise_tpl: *mut (),
     restore_tpl: *mut (),
     allocate_pages: Option<unsafe extern "win64" fn(i32, i32, u64, *mut u64) -> u64>,
@@ -3025,12 +3141,12 @@ struct __SlateRecord_efistub_h_257 {
     install_protocol_interface: *mut (),
     reinstall_protocol_interface: *mut (),
     uninstall_protocol_interface: *mut (),
-    handle_protocol: Option<unsafe extern "win64" fn(*mut (), *mut __SlateRecord_uuid_h_17, *mut *mut ()) -> u64>,
+    handle_protocol: Option<unsafe extern "win64" fn(*mut (), *mut __SlateRecord_uuid_h_15, *mut *mut ()) -> u64>,
     __reserved: *mut (),
     register_protocol_notify: *mut (),
-    locate_handle: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_17, *mut (), *mut u64, *mut *mut ()) -> u64>,
-    locate_device_path: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut *mut efi_generic_dev_path, *mut *mut ()) -> u64>,
-    install_configuration_table: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut ()) -> u64>,
+    locate_handle: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_15, *mut (), *mut u64, *mut *mut ()) -> u64>,
+    locate_device_path: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut *mut efi_generic_dev_path, *mut *mut ()) -> u64>,
+    install_configuration_table: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut ()) -> u64>,
     load_image: Option<unsafe extern "win64" fn(bool, *mut (), *mut efi_generic_dev_path, *mut (), u64, *mut *mut ()) -> u64>,
     start_image: Option<unsafe extern "win64" fn(*mut (), *mut u64, *mut *mut u16) -> u64>,
     exit: Option<unsafe extern "win64" fn(*mut (), u64, u64, *mut u16) -> u64>,
@@ -3045,8 +3161,8 @@ struct __SlateRecord_efistub_h_257 {
     close_protocol: *mut (),
     open_protocol_information: *mut (),
     protocols_per_handle: *mut (),
-    locate_handle_buffer: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_17, *mut (), *mut u64, *mut *mut *mut ()) -> u64>,
-    locate_protocol: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut (), *mut *mut ()) -> u64>,
+    locate_handle_buffer: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_15, *mut (), *mut u64, *mut *mut *mut ()) -> u64>,
+    locate_protocol: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut (), *mut *mut ()) -> u64>,
     install_multiple_protocol_interfaces: Option<unsafe extern "win64" fn(*mut *mut (), ...) -> u64>,
     uninstall_multiple_protocol_interfaces: Option<unsafe extern "win64" fn(*mut (), ...) -> u64>,
     calculate_crc32: *mut (),
@@ -3055,11 +3171,10 @@ struct __SlateRecord_efistub_h_257 {
     create_event_ex: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_333 {
-    hdr: __SlateRecord_efi_h_91,
+    hdr: __SlateRecord_efi_h_85,
     raise_tpl: u32,
     restore_tpl: u32,
     allocate_pages: u32,
@@ -3106,7 +3221,6 @@ struct __SlateRecord_efistub_h_333 {
     create_event_ex: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct efi_generic_dev_path {
@@ -3115,15 +3229,13 @@ struct efi_generic_dev_path {
     length: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_494 {
     reset: *mut (),
-    read_keystroke: Option<unsafe extern "win64" fn(*mut efi_simple_text_input_protocol, *mut __SlateRecord_efistub_h_491) -> u64>,
+    read_keystroke: Option<unsafe extern "win64" fn(*mut efi_simple_text_input_protocol, *mut __SlateRecord_efistub_h_488) -> u64>,
     wait_for_key: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3133,7 +3245,6 @@ struct __SlateRecord_efistub_h_500 {
     wait_for_key: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_510 {
@@ -3141,7 +3252,6 @@ struct __SlateRecord_efistub_h_510 {
     output_string: Option<unsafe extern "win64" fn(*mut efi_simple_text_output_protocol, *mut u16) -> u64>,
     test_string: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3151,51 +3261,39 @@ struct __SlateRecord_efistub_h_516 {
     test_string: u32,
 }
 
-
 #[repr(C, align(4))]
 struct __SlateAlign4<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign4<T> {
-}
+unsafe impl<T> Sync for __SlateAlign4<T> {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // must have space for 3 args on the stack
 fn efi_is_64bit() -> bool {
-unsafe { efi_is64 }
+    unsafe { efi_is64 }
 }
 
 fn efi_is_native() -> bool {
-efi_is_64bit()
+    efi_is_64bit()
 }
 
 fn efi64_zero_upper(p: *mut ()) -> *mut () {
-if !p.is_null() {
-unsafe {
-*(p as *mut u32).add(1) = 0;
-}
-}
-p
+    if !p.is_null() {
+        unsafe {
+            *(p as *mut u32).add(1) = 0;
+        }
+    }
+    p
 }
 
 fn __efi64_widen_efi_status(status: u64) -> u64 {
-// use rotate to move the value of bit #31 into position #63
-ror64(rol32(status as u32, 1u32) as u64, 1u32)
+    // use rotate to move the value of bit #31 into position #63
+    ror64(rol32(status as u32, 1u32) as u64, 1u32)
 }
 
-// An efi_boot_memmap is used by efi_get_memory_map() to return the
-// EFI memory map in a dynamically allocated buffer.
-//
-// The buffer allocated for the EFI memory map includes extra room for
-// a minimum of EFI_MMAP_NR_SLACK_SLOTS additional EFI memory descriptors.
-// This facilitates the reuse of the EFI memory map buffer when a second
-// call to ExitBootServices() is needed because of intervening changes to
-// the EFI memory map. Other related structures, e.g. x86 e820ext, need
-// to factor in this headroom requirement as well.
 #[repr(C)]
 #[derive(Clone, Copy)]
 union efi_boot_services {
@@ -3203,14 +3301,12 @@ union efi_boot_services {
     mixed_mode: __SlateRecord_efistub_h_333,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efistub_h_491 {
+struct __SlateRecord_efistub_h_488 {
     scan_code: u16,
     unicode_char: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3219,7 +3315,6 @@ union efi_simple_text_input_protocol {
     mixed_mode: __SlateRecord_efistub_h_500,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union efi_simple_text_output_protocol {
@@ -3227,313 +3322,544 @@ union efi_simple_text_output_protocol {
     mixed_mode: __SlateRecord_efistub_h_516,
 }
 
-
 #[unsafe(no_mangle)]
 extern "C" fn efi_free(size: u64, addr: u64) {
-let mut nr_pages: u64 = 0;
-if size == 0 {
-return;
-}
-nr_pages = round_up!(size, 4096u64) / 4096u64;
-let __v0: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.free_pages }.unwrap()(addr, nr_pages) }
-} else {
-let mut __v1: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_747() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.free_pages, addr, 0i32, nr_pages, __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v1)
-};
+    if size == 0 {
+        return;
+    }
+    let nr_pages: u64 = round_up!(size, EFI_ALLOC_ALIGN) / EFI_PAGE_SIZE;
+    if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).__slate_anon_0.free_pages
+                .unwrap()(addr, nr_pages)
+        };
+    } else {
+        let mut __v0: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs!() > 9 {
+            unsafe { __compiletime_assert_747() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).mixed_mode.free_pages,
+                addr,
+                0i32,
+                nr_pages,
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v0);
+    }
 }
 
 #[inline(always)]
 fn __free_efi_pool(p: *mut ()) {
-let _T: *mut () = unsafe { *(p as *mut *mut ()) };
-if !_T.is_null() {
-let __v0: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.free_pool }.unwrap()(_T) }
-} else {
-let mut __v1: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_723() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.free_pool, _T, __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v1)
-};
-}
+    let _T: *mut () = unsafe { *(p as *mut *mut ()) };
+    if !_T.is_null() {
+        if efi_is_native() {
+            unsafe {
+                (*if efi_is_native() {
+                        (*efi_system_table).__slate_anon_0.boottime
+                    } else {
+                        ((*efi_system_table).mixed_mode.boottime as u64)
+                            as *mut efi_boot_services
+                    }).__slate_anon_0.free_pool
+                    .unwrap()(_T)
+            };
+        } else {
+            let mut __v0: u64;
+            let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+            if __efi_nargs__3!() > 9 {
+                unsafe { __compiletime_assert_723() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v0 = unsafe {
+                __efi64_thunk(
+                    (*if efi_is_native() {
+                        (*efi_system_table).__slate_anon_0.boottime
+                    } else {
+                        ((*efi_system_table).mixed_mode.boottime as u64)
+                            as *mut efi_boot_services
+                    }).mixed_mode.free_pool,
+                    _T,
+                    __pad.0.as_mut_ptr(),
+                )
+            };
+            __efi64_widen_efi_status(__v0);
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn efi_get_memory_map(map: *mut *mut efi_boot_memmap, install_cfg_tbl: bool) -> u64 {
-let mut __slate_compound_1: __SlateAlign4<__SlateRecord_uuid_h_17> = unsafe { core::mem::zeroed() };
-let mut tmp: efi_boot_memmap = unsafe { core::mem::zeroed() };
-let mut m: *mut efi_boot_memmap = core::ptr::null_mut::<efi_boot_memmap>();
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(m) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || __free_efi_pool(__slate_cleanup_ptr_0 as *mut _));
-let memtype: i32 = if install_cfg_tbl { 9 } else { 2 };
-let mut tbl_guid: __SlateAlign4<__SlateRecord_uuid_h_17> = __SlateAlign4(unsafe { *{
-__slate_compound_1.0 = __SlateRecord_uuid_h_17 { b: [63u8, 104u8, 15u8, 128u8, 139u8, 208u8, 58u8, 66u8, 162, 147, 150, 92, 60, 111, 226, 180] };
-core::ptr::addr_of_mut!(__slate_compound_1.0)
-} });
-let mut status: u64 = 0;
-let mut size: u64 = 0;
-tmp.map_size = 0;
-let __v2: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.get_memory_map }.unwrap()(core::ptr::addr_of_mut!(tmp.map_size), core::ptr::null_mut::<()>(), core::ptr::addr_of_mut!(tmp.map_key), core::ptr::addr_of_mut!(tmp.desc_size), core::ptr::addr_of_mut!(tmp.desc_ver)) }
-} else {
-let mut __v3: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_726() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.get_memory_map, core::ptr::addr_of_mut!(tmp.map_size), core::ptr::null_mut::<()>(), efi64_zero_upper(core::ptr::addr_of_mut!(tmp.map_key) as *mut ()), efi64_zero_upper(core::ptr::addr_of_mut!(tmp.desc_size) as *mut ()), core::ptr::addr_of_mut!(tmp.desc_ver), __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v3)
-};
-status = __v2;
-if status != 9223372036854775813u64 {
-return 9223372036854775809u64;
-}
-size = tmp.map_size.wrapping_add(tmp.desc_size.wrapping_mul(32));
-let __v5: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.allocate_pool }.unwrap()(memtype, 40u64.wrapping_add(size), core::ptr::addr_of_mut!(m) as *mut *mut ()) }
-} else {
-let mut __v6: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_729() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v6 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.allocate_pool, memtype, 40u64.wrapping_add(size), efi64_zero_upper((core::ptr::addr_of_mut!(m) as *mut *mut ()) as *mut ()), __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v6)
-};
-status = __v5;
-if status != 0 {
-return status;
-}
-if install_cfg_tbl {
-// Installing a configuration table might allocate memory, and
-// this may modify the memory map. This means we should install
-// the configuration table first, and re-install or delete it
-// as needed.
-let __v8: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.install_configuration_table }.unwrap()(core::ptr::addr_of_mut!(tbl_guid.0), m as *mut ()) }
-} else {
-let mut __v9: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_732() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v9 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.install_configuration_table, core::ptr::addr_of_mut!(tbl_guid.0), m, __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v9)
-};
-status = __v8;
-if status != 0 {
-return status;
-}
-}
-let __v11: u64 = size;
-unsafe {
-(*m).map_size = __v11;
-}
-unsafe {
-(*m).buff_size = __v11;
-}
-let __v12: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.get_memory_map }.unwrap()(core::ptr::addr_of_mut!((*m).map_size), (core::ptr::addr_of_mut!((*m).map) as *mut __SlateRecord_efi_h_146) as *mut (), core::ptr::addr_of_mut!((*m).map_key), core::ptr::addr_of_mut!((*m).desc_size), core::ptr::addr_of_mut!((*m).desc_ver)) }
-} else {
-let mut __v13: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_735() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v13 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.get_memory_map, core::ptr::addr_of_mut!((*m).map_size), core::ptr::addr_of_mut!((*m).map) as *mut __SlateRecord_efi_h_146, efi64_zero_upper(core::ptr::addr_of_mut!((*m).map_key) as *mut ()), efi64_zero_upper(core::ptr::addr_of_mut!((*m).desc_size) as *mut ()), core::ptr::addr_of_mut!((*m).desc_ver), __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v13)
-};
-status = __v12;
-if status != 0 {
-if install_cfg_tbl {
-let __v15: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.install_configuration_table }.unwrap()(core::ptr::addr_of_mut!(tbl_guid.0), core::ptr::null_mut::<()>()) }
-} else {
-let mut __v16: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_738() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v16 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.install_configuration_table, core::ptr::addr_of_mut!(tbl_guid.0), core::ptr::null_mut::<()>(), __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v16)
-};
-}
-return status;
-}
-unsafe {
-*map = no_free_ptr!(m);
-}
-0
+extern "C" fn efi_get_memory_map(
+    map: *mut *mut efi_boot_memmap,
+    install_cfg_tbl: bool,
+) -> u64 {
+    let mut __slate_compound_1: __SlateAlign4<__SlateRecord_uuid_h_15> = unsafe {
+        core::mem::zeroed()
+    };
+    let mut tmp: efi_boot_memmap = efi_boot_memmap::ZERO;
+    let mut m: *mut efi_boot_memmap = core::ptr::null_mut::<efi_boot_memmap>();
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(m) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || __free_efi_pool(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let memtype: i32 = if install_cfg_tbl {
+        EFI_ACPI_RECLAIM_MEMORY
+    } else {
+        EFI_LOADER_DATA
+    };
+    let mut tbl_guid: __SlateAlign4<__SlateRecord_uuid_h_15> = __SlateAlign4(
+        unsafe {
+            *{
+                __slate_compound_1.0 = __SlateRecord_uuid_h_15 {
+                    b: [
+                        (0x800f683fu32 & 0xffu32) as u8,
+                        (0x800f683fu32 >> 8i32 & 0xff) as u8,
+                        (0x800f683fu32 >> 16i32 & 0xff) as u8,
+                        (0x800f683fu32 >> 24i32 & 0xff) as u8,
+                        (0xd08bi32 & 0xffi32) as u8,
+                        (0xd08bi32 >> 8i32 & 0xff) as u8,
+                        (0x423ai32 & 0xffi32) as u8,
+                        (0x423ai32 >> 8i32 & 0xff) as u8,
+                        162,
+                        147,
+                        150,
+                        0x5c,
+                        0x3c,
+                        0x6f,
+                        226,
+                        180,
+                    ],
+                };
+                core::ptr::addr_of_mut!(__slate_compound_1.0)
+            }
+        },
+    );
+    tmp.map_size = 0;
+    let __v2: u64 = if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).__slate_anon_0.get_memory_map
+                .unwrap()(
+                core::ptr::addr_of_mut!(tmp.map_size),
+                core::ptr::null_mut::<()>(),
+                core::ptr::addr_of_mut!(tmp.map_key),
+                core::ptr::addr_of_mut!(tmp.desc_size),
+                core::ptr::addr_of_mut!(tmp.desc_ver),
+            )
+        }
+    } else {
+        let mut __v3: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs__2!() > 9 {
+            unsafe { __compiletime_assert_726() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v3 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).mixed_mode.get_memory_map,
+                core::ptr::addr_of_mut!(tmp.map_size),
+                core::ptr::null_mut::<()>(),
+                efi64_zero_upper(core::ptr::addr_of_mut!(tmp.map_key) as *mut ()),
+                efi64_zero_upper(core::ptr::addr_of_mut!(tmp.desc_size) as *mut ()),
+                core::ptr::addr_of_mut!(tmp.desc_ver),
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v3)
+    };
+    let mut status: u64 = __v2;
+    if status != EFI_BUFFER_TOO_SMALL {
+        return EFI_LOAD_ERROR;
+    }
+    let size: u64 = tmp.map_size
+        .wrapping_add(tmp.desc_size.wrapping_mul(EFI_MMAP_NR_SLACK_SLOTS as u64));
+    let __v4: u64 = if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).__slate_anon_0.allocate_pool
+                .unwrap()(
+                memtype,
+                40u64.wrapping_add(size),
+                core::ptr::addr_of_mut!(m) as *mut *mut (),
+            )
+        }
+    } else {
+        let mut __v5: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs!() > 9 {
+            unsafe { __compiletime_assert_729() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v5 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).mixed_mode.allocate_pool,
+                memtype,
+                40u64.wrapping_add(size),
+                efi64_zero_upper(
+                    (core::ptr::addr_of_mut!(m) as *mut *mut ()) as *mut (),
+                ),
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v5)
+    };
+    status = __v4;
+    if status != (EFI_SUCCESS as u64) {
+        return status;
+    }
+    if install_cfg_tbl {
+        // Installing a configuration table might allocate memory, and
+        // this may modify the memory map. This means we should install
+        // the configuration table first, and re-install or delete it
+        // as needed.
+        let __v6: u64 = if efi_is_native() {
+            unsafe {
+                (*if efi_is_native() {
+                        (*efi_system_table).__slate_anon_0.boottime
+                    } else {
+                        ((*efi_system_table).mixed_mode.boottime as u64)
+                            as *mut efi_boot_services
+                    }).__slate_anon_0.install_configuration_table
+                    .unwrap()(core::ptr::addr_of_mut!(tbl_guid.0), m as *mut ())
+            }
+        } else {
+            let mut __v7: u64;
+            let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+            if __efi_nargs__5!() > 9 {
+                unsafe { __compiletime_assert_732() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v7 = unsafe {
+                __efi64_thunk(
+                    (*if efi_is_native() {
+                        (*efi_system_table).__slate_anon_0.boottime
+                    } else {
+                        ((*efi_system_table).mixed_mode.boottime as u64)
+                            as *mut efi_boot_services
+                    }).mixed_mode.install_configuration_table,
+                    core::ptr::addr_of_mut!(tbl_guid.0),
+                    m,
+                    __pad.0.as_mut_ptr(),
+                )
+            };
+            __efi64_widen_efi_status(__v7)
+        };
+        status = __v6;
+        if status != (EFI_SUCCESS as u64) {
+            return status;
+        }
+    }
+    unsafe {
+        (*m).map_size = size;
+        (*m).buff_size = size;
+    }
+    let __v8: u64 = if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).__slate_anon_0.get_memory_map
+                .unwrap()(
+                core::ptr::addr_of_mut!((*m).map_size),
+                core::ptr::addr_of_mut!((*m).map) as *mut (),
+                core::ptr::addr_of_mut!((*m).map_key),
+                core::ptr::addr_of_mut!((*m).desc_size),
+                core::ptr::addr_of_mut!((*m).desc_ver),
+            )
+        }
+    } else {
+        let mut __v9: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs__2!() > 9 {
+            unsafe { __compiletime_assert_735() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v9 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).mixed_mode.get_memory_map,
+                core::ptr::addr_of_mut!((*m).map_size),
+                core::ptr::addr_of_mut!((*m).map) as *mut __SlateRecord_efi_h_139,
+                efi64_zero_upper(core::ptr::addr_of_mut!((*m).map_key) as *mut ()),
+                efi64_zero_upper(core::ptr::addr_of_mut!((*m).desc_size) as *mut ()),
+                core::ptr::addr_of_mut!((*m).desc_ver),
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v9)
+    };
+    status = __v8;
+    if status != (EFI_SUCCESS as u64) {
+        if install_cfg_tbl {
+            if efi_is_native() {
+                unsafe {
+                    (*if efi_is_native() {
+                            (*efi_system_table).__slate_anon_0.boottime
+                        } else {
+                            ((*efi_system_table).mixed_mode.boottime as u64)
+                                as *mut efi_boot_services
+                        }).__slate_anon_0.install_configuration_table
+                        .unwrap()(
+                        core::ptr::addr_of_mut!(tbl_guid.0),
+                        core::ptr::null_mut::<()>(),
+                    )
+                };
+            } else {
+                let mut __v10: u64;
+                let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+                if __efi_nargs__5!() > 9 {
+                    unsafe { __compiletime_assert_738() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v10 = unsafe {
+                    __efi64_thunk(
+                        (*if efi_is_native() {
+                            (*efi_system_table).__slate_anon_0.boottime
+                        } else {
+                            ((*efi_system_table).mixed_mode.boottime as u64)
+                                as *mut efi_boot_services
+                        }).mixed_mode.install_configuration_table,
+                        core::ptr::addr_of_mut!(tbl_guid.0),
+                        core::ptr::null_mut::<()>(),
+                        __pad.0.as_mut_ptr(),
+                    )
+                };
+                __efi64_widen_efi_status(__v10);
+            }
+        }
+        return status;
+    }
+    let mut __v11: *mut efi_boot_memmap;
+    let __ptr: *mut *mut efi_boot_memmap = core::ptr::addr_of_mut!(m);
+    let __val: *mut efi_boot_memmap = unsafe { *__ptr };
+    unsafe {
+        *__ptr = core::ptr::null_mut::<efi_boot_memmap>();
+    }
+    __v11 = __val;
+    unsafe {
+        *map = __must_check_fn(__v11 as *const ()) as *mut efi_boot_memmap;
+    }
+    EFI_SUCCESS as u64
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn efi_allocate_pages(size: u64, addr: *mut u64, mut max: u64) -> u64 {
-let mut alloc_addr: u64 = 0;
-let mut status: u64 = 0;
-let mut __v0: u64;
-let __UNIQUE_ID_x__741: u64 = max;
-let __UNIQUE_ID_y__742: u64 = if efi_is_64bit() { !0 } else { 4294967295u64 };
-loop {
-if __types_ok!(__UNIQUE_ID_x__741, __UNIQUE_ID_y__742) == 0 {
-unsafe { __compiletime_assert_743() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__741 < __UNIQUE_ID_y__742 { __UNIQUE_ID_x__741 } else { __UNIQUE_ID_y__742 };
-max = __v0;
-if 4096u64 > 4096u64 {
-return unsafe { efi_allocate_pages_aligned(size, addr, max, 4096u64, 2i32) };
-}
-alloc_addr = ALIGN_DOWN!(max.wrapping_add(1), 4096u64).wrapping_sub(1);
-let __v2: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.allocate_pages }.unwrap()(1i32, 2i32, size.wrapping_add(4096u64).wrapping_sub(1) / 4096u64, core::ptr::addr_of_mut!(alloc_addr)) }
-} else {
-let mut __v3: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_744() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.allocate_pages, 1i32, 2i32, size.wrapping_add(4096u64).wrapping_sub(1) / 4096u64, core::ptr::addr_of_mut!(alloc_addr), __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v3)
-};
-status = __v2;
-if status != 0 {
-return status;
-}
-unsafe {
-*addr = alloc_addr;
-}
-0
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__741: u64 = max;
+    let __UNIQUE_ID_y__742: u64 = if efi_is_64bit() {
+        !0
+    } else {
+        (!0u32 as u32) as u64
+    };
+    if __types_ok!(__UNIQUE_ID_x__741, __UNIQUE_ID_y__742) == 0 {
+        unsafe { __compiletime_assert_743() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__741 < __UNIQUE_ID_y__742 {
+        __UNIQUE_ID_x__741
+    } else {
+        __UNIQUE_ID_y__742
+    };
+    max = __v0;
+    if EFI_ALLOC_ALIGN > EFI_PAGE_SIZE {
+        return unsafe {
+            efi_allocate_pages_aligned(size, addr, max, EFI_ALLOC_ALIGN, EFI_LOADER_DATA)
+        };
+    }
+    let mut alloc_addr: u64 = ALIGN_DOWN!(max.wrapping_add(1), 1u64 << 12i32)
+        .wrapping_sub(1);
+    let __v1: u64 = if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).__slate_anon_0.allocate_pages
+                .unwrap()(
+                EFI_ALLOCATE_MAX_ADDRESS,
+                EFI_LOADER_DATA,
+                size.wrapping_add(1u64 << 12i32).wrapping_sub(1) / (1u64 << 12i32),
+                core::ptr::addr_of_mut!(alloc_addr),
+            )
+        }
+    } else {
+        let mut __v2: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs__4!() > 9 {
+            unsafe { __compiletime_assert_744() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v2 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).mixed_mode.allocate_pages,
+                EFI_ALLOCATE_MAX_ADDRESS,
+                EFI_LOADER_DATA,
+                size.wrapping_add(1u64 << 12i32).wrapping_sub(1) / (1u64 << 12i32),
+                core::ptr::addr_of_mut!(alloc_addr),
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v2)
+    };
+    let status: u64 = __v1;
+    if status != (EFI_SUCCESS as u64) {
+        return status;
+    }
+    unsafe {
+        *addr = alloc_addr;
+    }
+    EFI_SUCCESS as u64
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn efi_low_alloc_above(mut size: u64, mut align: u64, addr: *mut u64, min: u64) -> u64 {
-let mut map: *mut efi_boot_memmap = core::ptr::null_mut::<efi_boot_memmap>();
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(map) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || __free_efi_pool(__slate_cleanup_ptr_0 as *mut _));
-let mut status: u64 = efi_get_memory_map(core::ptr::addr_of_mut!(map), false);
-let mut nr_pages: u64 = 0;
-let mut i: i32 = 0;
-if status != 0 {
-return status;
-}
-// Enforce minimum alignment that EFI or Linux requires when
-// requesting a specific address.  We are doing page-based (or
-// larger) allocations, and both the address and size must meet
-// alignment constraints.
-if align < 4096u64 {
-align = 4096u64;
-}
-size = round_up!(size, 4096u64);
-nr_pages = size / 4096u64;
-while (i as u64) < (unsafe { (*map).map_size }) / unsafe { (*map).desc_size } {
-let m: u64 = (unsafe { core::ptr::addr_of_mut!((*map).map) as *mut __SlateRecord_efi_h_146 }) as u64;
-let mut start: u64 = 0;
-let mut end: u64 = 0;
-let desc: *mut __SlateRecord_efi_h_146 = efi_memdesc_ptr!(m, unsafe { (*map).desc_size }, i);
-if (unsafe { (*desc).r#type }) == 7 {
-if (unsafe { (*desc).attribute }) & BIT_ULL!(20i32) == 0 {
-if !(efi_soft_reserve_enabled() && (unsafe { (*desc).attribute }) & BIT_ULL!(18i32) != 0) {
-if (unsafe { (*desc).num_pages }) >= nr_pages {
-start = unsafe { (*desc).phys_addr };
-end = start.wrapping_add(unsafe { (*desc).num_pages }.wrapping_mul(4096u64));
-if start < min {
-start = min;
-}
-start = round_up!(start, align);
-if start.wrapping_add(size) <= end {
-let __v2: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.allocate_pages }.unwrap()(2i32, 2i32, nr_pages, core::ptr::addr_of_mut!(start)) }
-} else {
-let mut __v3: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_750() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.allocate_pages, 2i32, 2i32, nr_pages, core::ptr::addr_of_mut!(start), __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v3)
-};
-status = __v2;
-if status == 0 {
-unsafe {
-*addr = start;
-}
-break;
-}
-}
-}
-}
-}
-}
-i += 1;
-}
-if (i as u64) == (unsafe { (*map).map_size }) / unsafe { (*map).desc_size } {
-return 9223372036854775822u64;
-}
-0
+extern "C" fn efi_low_alloc_above(
+    mut size: u64,
+    mut align: u64,
+    addr: *mut u64,
+    min: u64,
+) -> u64 {
+    let mut map: *mut efi_boot_memmap = core::ptr::null_mut::<efi_boot_memmap>();
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(map) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || __free_efi_pool(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut status: u64 = efi_get_memory_map(core::ptr::addr_of_mut!(map), false);
+    if status != (EFI_SUCCESS as u64) {
+        return status;
+    }
+    // Enforce minimum alignment that EFI or Linux requires when
+    // requesting a specific address.  We are doing page-based (or
+    // larger) allocations, and both the address and size must meet
+    // alignment constraints.
+    if align < EFI_ALLOC_ALIGN {
+        align = EFI_ALLOC_ALIGN;
+    }
+    size = round_up!(size, EFI_ALLOC_ALIGN);
+    let nr_pages: u64 = size / EFI_PAGE_SIZE;
+    let mut i: i32 = 0;
+    while (i as u64) < unsafe { (*map).map_size / (*map).desc_size } {
+        let m: u64 = unsafe {
+            (core::ptr::addr_of_mut!((*map).map) as *mut __SlateRecord_efi_h_139) as u64
+        };
+        let mut start: u64 = 0;
+        let desc: *mut __SlateRecord_efi_h_139 = unsafe {
+            efi_memdesc_ptr!(m, (*map).desc_size, i)
+        };
+        if (unsafe { (*desc).r#type }) == (EFI_CONVENTIONAL_MEMORY as u32) {
+            if (unsafe { (*desc).attribute }) & EFI_MEMORY_HOT_PLUGGABLE!() == 0 {
+                if !(efi_soft_reserve_enabled()
+                    && (unsafe { (*desc).attribute }) & EFI_MEMORY_SP!() != 0) {
+                    if !((unsafe { (*desc).num_pages }) < nr_pages) {
+                        start = unsafe { (*desc).phys_addr };
+                        let end: u64 = start
+                            .wrapping_add(
+                                unsafe { (*desc).num_pages.wrapping_mul(EFI_PAGE_SIZE) },
+                            );
+                        if start < min {
+                            start = min;
+                        }
+                        start = round_up!(start, align);
+                        if !(start.wrapping_add(size) > end) {
+                            let __v2: u64 = if efi_is_native() {
+                                unsafe {
+                                    (*if efi_is_native() {
+                                            (*efi_system_table).__slate_anon_0.boottime
+                                        } else {
+                                            ((*efi_system_table).mixed_mode.boottime as u64)
+                                                as *mut efi_boot_services
+                                        }).__slate_anon_0.allocate_pages
+                                        .unwrap()(
+                                        EFI_ALLOCATE_ADDRESS,
+                                        EFI_LOADER_DATA,
+                                        nr_pages,
+                                        core::ptr::addr_of_mut!(start),
+                                    )
+                                }
+                            } else {
+                                let mut __v3: u64;
+                                let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16(
+                                    [0u64; 3],
+                                );
+                                if __efi_nargs__4!() > 9 {
+                                    unsafe { __compiletime_assert_750() };
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                }
+                                __v3 = unsafe {
+                                    __efi64_thunk(
+                                        (*if efi_is_native() {
+                                            (*efi_system_table).__slate_anon_0.boottime
+                                        } else {
+                                            ((*efi_system_table).mixed_mode.boottime as u64)
+                                                as *mut efi_boot_services
+                                        }).mixed_mode.allocate_pages,
+                                        EFI_ALLOCATE_ADDRESS,
+                                        EFI_LOADER_DATA,
+                                        nr_pages,
+                                        core::ptr::addr_of_mut!(start),
+                                        __pad.0.as_mut_ptr(),
+                                    )
+                                };
+                                __efi64_widen_efi_status(__v3)
+                            };
+                            status = __v2;
+                            if status == (EFI_SUCCESS as u64) {
+                                unsafe {
+                                    *addr = start;
+                                }
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        i += 1;
+    }
+    if (i as u64) == unsafe { (*map).map_size / (*map).desc_size } {
+        return EFI_NOT_FOUND;
+    }
+    EFI_SUCCESS as u64
 }

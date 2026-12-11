@@ -1327,28 +1327,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -2382,32 +2360,41 @@
 /// The yet supported machines all access the RTC index register via
 /// an ISA port access but the way to access the date register differs ...
 macro_rules! CMOS_READ {
-($addr:expr) => {
-unsafe { rtc_cmos_read(($addr) as u8) }
-};
+    ($addr:expr) => {
+        unsafe { rtc_cmos_read(($addr) as u8) }
+    };
 }
 
 macro_rules! CMOS_WRITE__2 {
-($val:expr, $addr:expr) => {
-unsafe { rtc_cmos_write($val, ($addr) as u8) };
-};
+    ($val:expr, $addr:expr) => {
+        unsafe { rtc_cmos_write($val, ($addr) as u8) };
+    };
 }
+
+const SBF_BOOTING: i32 = 1i32 << 1i32;
+
+const SBF_DIAG: i32 = 1i32 << 2i32;
+
+const SBF_PARITY: i32 = 1i32 << 7i32;
+
+const SBF_RESERVED: i32 = 0x78i32;
 
 /// __acquire() - function to acquire context lock exclusively
 /// @x: context lock instance pointer
 ///
 /// No-op function that acquires the given context lock instance @x exclusively.
 macro_rules! __acquire {
-() => {
-__acquire_ctx_lock!();
-};
+    () => {
+        __acquire_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_ctx_lock {
-() => {
-while false {
+    () => {};
 }
-};
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __release() - function to release context lock exclusively
@@ -2415,65 +2402,111 @@ while false {
 ///
 /// No-op function that releases the given context lock instance @x.
 macro_rules! __release {
-() => {
-__release_ctx_lock!();
-};
+    () => {
+        __release_ctx_lock!();
+    };
 }
 
 macro_rules! __release_ctx_lock {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 macro_rules! spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
-__release!();
-__acquire!();
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
+        __release!();
+        __acquire!();
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 unsafe extern "C" {
@@ -2489,17 +2522,15 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2516,28 +2547,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2545,15 +2573,14 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 // The following macros are non-atomic versions of their non-underscored
 // counterparts.
 // Check that the bitops prototypes are sane
 fn parity8(mut val: u8) -> i32 {
-// One explanation of this algorithm:
-// https://funloop.org/codex/problem/parity/README.html
-val = ((val as i32) ^ (val as i32) >> 4i32) as u8;
-27030i32 >> ((val as i32) & 15) & 1
+    // One explanation of this algorithm:
+    // https://funloop.org/codex/problem/parity/README.html
+    val = ((val as i32) ^ (val as i32) >> 4i32) as u8;
+    0x6996i32 >> ((val as i32) & 0xf) & 1
 }
 
 // assign_bit - Assign value to a bit in memory
@@ -2566,99 +2593,112 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 // Always evaluate the 'subclass' argument to avoid that the compiler
 // warns about set-but-not-used variables when building with
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spinlock_check(lock: *mut spinlock) -> *mut raw_spinlock {
-unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
+    unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
 }
 
-core::arch::global_asm!(".section\t\".initcall3.init\", \"a\"\t\t\n__initcall__kmod_bootflag__539_89_sbf_init3:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym sbf_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall3.init\", \"a\"\t\t\n__initcall__kmod_bootflag__539_89_sbf_init3:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym sbf_init,
+    options(att_syntax),
+);
 
 #[inline(always)]
 fn spin_unlock_irqrestore(lock: *mut spinlock, flags: u64) {
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }, flags);
+    unsafe {
+        raw_spin_unlock_irqrestore!(
+            core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock),
+            flags
+        );
+    }
 }
 
 /// set via acpi_boot_init()
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.data")]
-static mut sbf_port: i32 = 1i32.wrapping_neg();
+static mut sbf_port: i32 = -1;
 
 #[unsafe(link_section = ".init.text")]
 fn sbf_write(mut v: u8) {
-let mut flags: u64 = 0;
-if (unsafe { sbf_port }) != 1i32.wrapping_neg() {
-if parity8(v) == 0 {
-v = ((v as i32) ^ 128i32) as u8;
-}
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016Simple Boot Flag at 0x%x set to 0x%x\n".as_ptr() as *const u8, sbf_port, v as i32) };
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-CMOS_WRITE__2!(v, unsafe { sbf_port });
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-}
+    let mut flags: u64 = 0;
+    if (unsafe { sbf_port }) != -1 {
+        if parity8(v) == 0 {
+            v = ((v as i32) ^ SBF_PARITY) as u8;
+        }
+        unsafe {
+            printk__3!(
+                c"\x016Simple Boot Flag at 0x%x set to 0x%x\n".as_ptr() as *mut u8,
+                sbf_port,
+                v as i32
+            );
+        }
+        spin_lock_irqsave!(core::ptr::addr_of_mut!(rtc_lock), flags);
+        unsafe {
+            CMOS_WRITE__2!(v, sbf_port);
+        }
+        spin_unlock_irqrestore(core::ptr::addr_of_mut!(rtc_lock), flags);
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn sbf_read() -> u8 {
-let mut flags: u64 = 0;
-let mut v: u8 = 0;
-if (unsafe { sbf_port }) == 1i32.wrapping_neg() {
-return 0;
-}
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-v = CMOS_READ!(unsafe { sbf_port });
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-v
+    let mut flags: u64 = 0;
+    let mut v: u8 = 0;
+    if (unsafe { sbf_port }) == -1 {
+        return 0;
+    }
+    spin_lock_irqsave!(core::ptr::addr_of_mut!(rtc_lock), flags);
+    v = unsafe { CMOS_READ!(sbf_port) };
+    spin_unlock_irqrestore(core::ptr::addr_of_mut!(rtc_lock), flags);
+    v
 }
 
 #[unsafe(link_section = ".init.text")]
 fn sbf_value_valid(v: u8) -> bool {
-if (v as i32) & 120 != 0 {
-return false;
-}
-// Reserved bits
-if parity8(v) == 0 {
-return false;
-}
-true
+    if (v as i32) & SBF_RESERVED != 0 {
+        return false;
+    } // Reserved bits
+    if parity8(v) == 0 {
+        return false;
+    }
+    true
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn sbf_init() -> i32 {
-let mut v: u8 = 0;
-if (unsafe { sbf_port }) == 1i32.wrapping_neg() {
-return 0;
-}
-v = sbf_read();
-if !sbf_value_valid(v) {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014Simple Boot Flag value 0x%x read from CMOS RAM was invalid\n".as_ptr() as *const u8, v as i32) };
-}
-let __v3: u8 = ((v as i32) & !120) as u8;
-v = __v3;
-let __v5: u8 = ((v as i32) & -3i32) as u8;
-v = __v5;
-let __v7: u8 = ((v as i32) & -5i32) as u8;
-v = __v7;
-sbf_write(v);
-0
+    let mut v: u8 = 0;
+    if (unsafe { sbf_port }) == -1 {
+        return 0;
+    }
+    v = sbf_read();
+    if !sbf_value_valid(v) {
+        printk__2!(
+            c"\x014Simple Boot Flag value 0x%x read from CMOS RAM was invalid\n".as_ptr()
+                as *mut u8,
+            v as i32
+        );
+    }
+    v = ((v as i32) & !SBF_RESERVED) as u8;
+    v = ((v as i32) & !SBF_BOOTING) as u8;
+    v = ((v as i32) & !SBF_DIAG) as u8;
+    sbf_write(v);
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_sbf_init_540: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(sbf_init)) };
+static mut __UNIQUE_ID_addressable_sbf_init_540: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(sbf_init),
+    )
+};

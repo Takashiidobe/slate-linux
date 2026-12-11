@@ -1832,7 +1832,6 @@ struct acpi_resource_start_dependent {
     performance_robustness: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_io {
@@ -1843,14 +1842,12 @@ struct acpi_resource_io {
     maximum: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_fixed_io {
     address: u16,
     address_length: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1862,7 +1859,6 @@ struct acpi_resource_generic_register {
     address: u64,
 }
 
-
 // For values, see Producer/Consumer above
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1871,20 +1867,17 @@ struct aml_resource_start_dependent {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_start_dependent_noprio {
     descriptor_type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_end_dependent {
     descriptor_type: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1897,7 +1890,6 @@ struct aml_resource_io {
     address_length: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_fixed_io {
@@ -1906,14 +1898,12 @@ struct aml_resource_fixed_io {
     address_length: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_end_tag {
     descriptor_type: u8,
     checksum: u8,
 }
-
 
 // LARGE descriptors
 #[repr(C, packed)]
@@ -1928,7 +1918,6 @@ struct aml_resource_generic_register {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_rsconvert_info {
@@ -1938,14 +1927,34 @@ struct acpi_rsconvert_info {
     value: u8,
 }
 
+const ACPI_RSC_INITGET: u32 = 0;
+
+const ACPI_RSC_INITSET: u32 = 1;
+
+const ACPI_RSC_1BITFLAG: u32 = 3;
+
+const ACPI_RSC_2BITFLAG: u32 = 4;
+
+const ACPI_RSC_EXIT_EQ: u32 = 18;
+
+const ACPI_RSC_EXIT_NE: u32 = 20;
+
+const ACPI_RSC_LENGTH: u32 = 21;
+
+const ACPI_RSC_MOVE8: u32 = 26;
+
+const ACPI_RSC_MOVE16: u32 = 27;
+
+const ACPI_RSC_MOVE64: u32 = 29;
+
+const ACPI_RSC_SET8: u32 = 30;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static _acpi_module_name: [u8; 5] = [114, 115, 105, 111, 0];
+static _acpi_module_name: [u8; 5] = *b"rsio\0";
 
 /// acpi_rs_convert_io
 /// Decode flag
@@ -1955,14 +1964,80 @@ static _acpi_module_name: [u8; 5] = [114, 115, 105, 111, 0];
 /// Minimum Base Address
 /// Maximum Base Address
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_io: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 4u8, aml_offset: (8u64.wrapping_add(core::mem::size_of::<acpi_resource_io>() as u64) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 64u8, aml_offset: (core::mem::size_of::<aml_resource_io>() as u64) as u8, value: 0u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 8u8, aml_offset: 1u8, value: 0u8 }, acpi_rsconvert_info { opcode: 26u8, resource_offset: 9u8, aml_offset: 6u8, value: 2u8 }, acpi_rsconvert_info { opcode: 27u8, resource_offset: 11u8, aml_offset: 2u8, value: 2u8 }]);
+static mut acpi_rs_convert_io: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 4u8,
+            aml_offset: (8u64
+                .wrapping_add(core::mem::size_of::<acpi_resource_io>() as u64) as u32)
+                as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 0x40u8,
+            aml_offset: core::mem::size_of::<aml_resource_io>() as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 8u64 as u8,
+            aml_offset: 1u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE8 as u8,
+            resource_offset: 9u64 as u8,
+            aml_offset: 6u64 as u8,
+            value: 2u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE16 as u8,
+            resource_offset: 11u64 as u8,
+            aml_offset: 2u64 as u8,
+            value: 2u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_fixed_io
 /// These fields are contiguous in both the source and destination:
 /// Base Address
 /// Length
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_fixed_io: __SlateAlign16<[acpi_rsconvert_info; 4]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 5u8, aml_offset: (8u64.wrapping_add(core::mem::size_of::<acpi_resource_fixed_io>() as u64) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 4]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 72u8, aml_offset: (core::mem::size_of::<aml_resource_fixed_io>() as u64) as u8, value: 0u8 }, acpi_rsconvert_info { opcode: 26u8, resource_offset: 10u8, aml_offset: 3u8, value: 1u8 }, acpi_rsconvert_info { opcode: 27u8, resource_offset: 8u8, aml_offset: 1u8, value: 1u8 }]);
+static mut acpi_rs_convert_fixed_io: __SlateAlign16<[acpi_rsconvert_info; 4]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 5u8,
+            aml_offset: (8u64
+                .wrapping_add(core::mem::size_of::<acpi_resource_fixed_io>() as u64)
+                as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 0x48u8,
+            aml_offset: core::mem::size_of::<aml_resource_fixed_io>() as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE8 as u8,
+            resource_offset: 10u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 1u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE16 as u8,
+            resource_offset: 8u64 as u8,
+            aml_offset: 1u64 as u8,
+            value: 1u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_generic_reg
 /// These fields are contiguous in both the source and destination:
@@ -1972,18 +2047,81 @@ static mut acpi_rs_convert_fixed_io: __SlateAlign16<[acpi_rsconvert_info; 4]> = 
 /// Access Size
 /// Get the Register Address
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_generic_reg: __SlateAlign16<[acpi_rsconvert_info; 4]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 16u8, aml_offset: (8u64.wrapping_add(core::mem::size_of::<acpi_resource_generic_register>() as u64) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 4]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 130u8, aml_offset: (core::mem::size_of::<aml_resource_generic_register>() as u64) as u8, value: 0u8 }, acpi_rsconvert_info { opcode: 26u8, resource_offset: 8u8, aml_offset: 3u8, value: 4u8 }, acpi_rsconvert_info { opcode: 29u8, resource_offset: 12u8, aml_offset: 7u8, value: 1u8 }]);
+static mut acpi_rs_convert_generic_reg: __SlateAlign16<[acpi_rsconvert_info; 4]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 16u8,
+            aml_offset: (8u64
+                .wrapping_add(
+                    core::mem::size_of::<acpi_resource_generic_register>() as u64,
+                ) as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 130u8,
+            aml_offset: core::mem::size_of::<aml_resource_generic_register>() as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE8 as u8,
+            resource_offset: 8u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 4u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE64 as u8,
+            resource_offset: 12u64 as u8,
+            aml_offset: 7u64 as u8,
+            value: 1u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_end_dpf
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_end_dpf: [acpi_rsconvert_info; 2] = [acpi_rsconvert_info { opcode: 0u8, resource_offset: 3u8, aml_offset: ((12u64.wrapping_add((core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) & !(core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 2]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 56u8, aml_offset: (core::mem::size_of::<aml_resource_end_dependent>() as u64) as u8, value: 0u8 }];
+static mut acpi_rs_convert_end_dpf: [acpi_rsconvert_info; 2] = [
+    acpi_rsconvert_info {
+        opcode: ACPI_RSC_INITGET as u8,
+        resource_offset: 3u8,
+        aml_offset: (((12i32 as u64)
+            .wrapping_add((core::mem::size_of::<u64>() as u64).wrapping_sub(1u64))
+            & !(core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) as u32) as u8,
+        value: ((core::mem::size_of::<[acpi_rsconvert_info; 2]>() as u64)
+            / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+    },
+    acpi_rsconvert_info {
+        opcode: ACPI_RSC_INITSET as u8,
+        resource_offset: 0x38u8,
+        aml_offset: core::mem::size_of::<aml_resource_end_dependent>() as u8,
+        value: 0u8,
+    },
+];
 
 // acpi_rs_convert_end_tag
 /// Note: The checksum field is set to zero, meaning that the resource
 /// data is treated as if the checksum operation succeeded.
 /// (ACPI Spec 1.0b Section 6.4.2.8)
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_end_tag: [acpi_rsconvert_info; 2] = [acpi_rsconvert_info { opcode: 0u8, resource_offset: 7u8, aml_offset: ((12u64.wrapping_add((core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) & !(core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 2]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 120u8, aml_offset: (core::mem::size_of::<aml_resource_end_tag>() as u64) as u8, value: 0u8 }];
+static mut acpi_rs_convert_end_tag: [acpi_rsconvert_info; 2] = [
+    acpi_rsconvert_info {
+        opcode: ACPI_RSC_INITGET as u8,
+        resource_offset: 7u8,
+        aml_offset: (((12i32 as u64)
+            .wrapping_add((core::mem::size_of::<u64>() as u64).wrapping_sub(1u64))
+            & !(core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) as u32) as u8,
+        value: ((core::mem::size_of::<[acpi_rsconvert_info; 2]>() as u64)
+            / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+    },
+    acpi_rsconvert_info {
+        opcode: ACPI_RSC_INITSET as u8,
+        resource_offset: 0x78u8,
+        aml_offset: core::mem::size_of::<aml_resource_end_tag>() as u8,
+        value: 0u8,
+    },
+];
 
 // acpi_rs_get_start_dpf
 /// Defaults for Compatibility and Performance priorities
@@ -1991,7 +2129,50 @@ static mut acpi_rs_convert_end_tag: [acpi_rsconvert_info; 2] = [acpi_rsconvert_i
 /// All done if there is no flag byte present in the descriptor
 /// Flag byte is present, get the flags
 #[unsafe(no_mangle)]
-static mut acpi_rs_get_start_dpf: __SlateAlign16<[acpi_rsconvert_info; 6]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 2u8, aml_offset: (8u64.wrapping_add(core::mem::size_of::<acpi_resource_start_dependent>() as u64) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 6]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 30u8, resource_offset: 9u8, aml_offset: 1u8, value: 2u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 8u8, aml_offset: 0u8, value: 0u8 }, acpi_rsconvert_info { opcode: 20u8, resource_offset: 0u8, aml_offset: 0u8, value: 1u8 }, acpi_rsconvert_info { opcode: 4u8, resource_offset: 9u8, aml_offset: 1u8, value: 0u8 }, acpi_rsconvert_info { opcode: 4u8, resource_offset: 10u8, aml_offset: 1u8, value: 2u8 }]);
+static mut acpi_rs_get_start_dpf: __SlateAlign16<[acpi_rsconvert_info; 6]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 2u8,
+            aml_offset: (8u64
+                .wrapping_add(
+                    core::mem::size_of::<acpi_resource_start_dependent>() as u64,
+                ) as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_SET8 as u8,
+            resource_offset: 9u64 as u8,
+            aml_offset: 0x01i32 as u8,
+            value: 2u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 8u64 as u8,
+            aml_offset: 0u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_NE as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: 1u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_2BITFLAG as u8,
+            resource_offset: 9u64 as u8,
+            aml_offset: 1u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_2BITFLAG as u8,
+            resource_offset: 10u64 as u8,
+            aml_offset: 1u64 as u8,
+            value: 2u8,
+        },
+    ],
+);
 
 // acpi_rs_set_start_dpf
 /// Start with a default descriptor of length 1
@@ -2008,4 +2189,68 @@ static mut acpi_rs_get_start_dpf: __SlateAlign16<[acpi_rsconvert_info; 6]> = __S
 /// is not ACPI_ACCEPTABLE_CONFIGURATION
 /// Flag byte is not necessary
 #[unsafe(no_mangle)]
-static mut acpi_rs_set_start_dpf: __SlateAlign16<[acpi_rsconvert_info; 10]> = __SlateAlign16([acpi_rsconvert_info { opcode: 1u8, resource_offset: 48u8, aml_offset: (core::mem::size_of::<aml_resource_start_dependent>() as u64) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 10]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 4u8, resource_offset: 9u8, aml_offset: 1u8, value: 0u8 }, acpi_rsconvert_info { opcode: 4u8, resource_offset: 10u8, aml_offset: 1u8, value: 2u8 }, acpi_rsconvert_info { opcode: 18u8, resource_offset: 1u8, aml_offset: 8u8, value: 1u8 }, acpi_rsconvert_info { opcode: 21u8, resource_offset: 0u8, aml_offset: 0u8, value: (core::mem::size_of::<aml_resource_start_dependent_noprio>() as u64) as u8 }, acpi_rsconvert_info { opcode: 18u8, resource_offset: 1u8, aml_offset: 8u8, value: 0u8 }, acpi_rsconvert_info { opcode: 21u8, resource_offset: 0u8, aml_offset: 0u8, value: (core::mem::size_of::<aml_resource_start_dependent>() as u64) as u8 }, acpi_rsconvert_info { opcode: 20u8, resource_offset: 1u8, aml_offset: 9u8, value: 1u8 }, acpi_rsconvert_info { opcode: 20u8, resource_offset: 1u8, aml_offset: 10u8, value: 1u8 }, acpi_rsconvert_info { opcode: 21u8, resource_offset: 0u8, aml_offset: 0u8, value: (core::mem::size_of::<aml_resource_start_dependent_noprio>() as u64) as u8 }]);
+static mut acpi_rs_set_start_dpf: __SlateAlign16<[acpi_rsconvert_info; 10]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 0x30u8,
+            aml_offset: core::mem::size_of::<aml_resource_start_dependent>() as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 10]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_2BITFLAG as u8,
+            resource_offset: 9u64 as u8,
+            aml_offset: 1u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_2BITFLAG as u8,
+            resource_offset: 10u64 as u8,
+            aml_offset: 1u64 as u8,
+            value: 2u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_EQ as u8,
+            resource_offset: 1u8,
+            aml_offset: 8u64 as u8,
+            value: 1u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_LENGTH as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: core::mem::size_of::<aml_resource_start_dependent_noprio>() as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_EQ as u8,
+            resource_offset: 1u8,
+            aml_offset: 8u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_LENGTH as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: core::mem::size_of::<aml_resource_start_dependent>() as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_NE as u8,
+            resource_offset: 1u8,
+            aml_offset: 9u64 as u8,
+            value: 0x01i32 as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_NE as u8,
+            resource_offset: 1u8,
+            aml_offset: 10u64 as u8,
+            value: 0x01i32 as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_LENGTH as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: core::mem::size_of::<aml_resource_start_dependent_noprio>() as u8,
+        },
+    ],
+);

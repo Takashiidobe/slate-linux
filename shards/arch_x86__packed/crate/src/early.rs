@@ -2490,6 +2490,10 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const PCI_PROBE_CONF1: i32 = 0x0002i32;
+
+const PCI_PROBE_NOEARLY: i32 = 0x0010i32;
+
 unsafe extern "C" {
     static mut pci_probe: u32;
 }
@@ -2499,104 +2503,157 @@ unsafe extern "C" {
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[inline(always)]
-fn __outb(mut value: u8, mut port: u16) {
-unsafe {
-core::arch::asm!("outb %al, %dx", in("ax") (value as u8) as u32, in("dx") port as u16, options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-fn __inb(mut port: u16) -> u8 {
-let mut value: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("inb %dx, %al", lateout("ax") __t0, in("dx") port as u16, options(nostack, att_syntax));
-value = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-value
+fn __outb(value: u8, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outb %al, %dx",
+            in("ax") (value as u8) as u32,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn __outw(mut value: u16, mut port: u16) {
-unsafe {
-core::arch::asm!("outw %ax, %dx", in("ax") value as u16, in("dx") port as u16, options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-fn __inw(mut port: u16) -> u16 {
-let mut value: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("inw %dx, %ax", lateout("ax") __t0, in("dx") port as u16, options(nostack, att_syntax));
-value = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-value
-}
-
-#[inline(always)]
-fn __outl(mut value: u32, mut port: u16) {
-unsafe {
-core::arch::asm!("outl %eax, %dx", in("ax") value as u32, in("dx") port as u16, options(nostack, att_syntax));
-}
+fn __inb(port: u16) -> u8 {
+    let mut value: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "inb %dx, %al",
+                lateout("ax") __t0,
+                in("dx") port,
+                options(nostack, att_syntax),
+            );
+        }
+        value = __t0 as u8;
+    }
+    value
 }
 
 #[inline(always)]
-fn __inl(mut port: u16) -> u32 {
-let mut value: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("inl %dx, %eax", lateout("ax") __t0, in("dx") port as u16, options(nostack, att_syntax));
-value = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
+fn __outw(value: u16, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outw %ax, %dx",
+            in("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
 }
-value
+
+#[inline(always)]
+fn __inw(port: u16) -> u16 {
+    let mut value: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "inw %dx, %ax",
+            lateout("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
+    value
+}
+
+#[inline(always)]
+fn __outl(value: u32, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outl %eax, %dx",
+            in("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
+}
+
+#[inline(always)]
+fn __inl(port: u16) -> u32 {
+    let mut value: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "inl %dx, %eax",
+            lateout("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
+    value
 }
 
 // Direct PCI access. This is used for PCI accesses in early boot before
 // the PCI subsystem works.
 #[unsafe(no_mangle)]
 extern "C" fn read_pci_config(bus: u8, slot: u8, func: u8, offset: u8) -> u32 {
-let mut v: u32 = 0;
-__outl(2147483648 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32) | (((func as i32) << 8i32) as u32) | ((offset as i32) as u32), 3320u16);
-v = __inl(3324u16);
-v
+    let mut v: u32 = 0;
+    __outl(
+        0x80000000 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32)
+            | (((func as i32) << 8i32) as u32) | (offset as u32),
+        0xcf8u16,
+    );
+    v = __inl(0xcfcu16);
+    v
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn read_pci_config_byte(bus: u8, slot: u8, func: u8, offset: u8) -> u8 {
-let mut v: u8 = 0;
-__outl(2147483648 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32) | (((func as i32) << 8i32) as u32) | ((offset as i32) as u32), 3320u16);
-v = __inb(3324i32.wrapping_add((offset as i32) & 3) as u16);
-v
+    let mut v: u8 = 0;
+    __outl(
+        0x80000000 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32)
+            | (((func as i32) << 8i32) as u32) | (offset as u32),
+        0xcf8u16,
+    );
+    v = __inb(0xcfci32.wrapping_add((offset as i32) & 3) as u16);
+    v
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn read_pci_config_16(bus: u8, slot: u8, func: u8, offset: u8) -> u16 {
-let mut v: u16 = 0;
-__outl(2147483648 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32) | (((func as i32) << 8i32) as u32) | ((offset as i32) as u32), 3320u16);
-v = __inw(3324i32.wrapping_add((offset as i32) & 2) as u16);
-v
+    let mut v: u16 = 0;
+    __outl(
+        0x80000000 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32)
+            | (((func as i32) << 8i32) as u32) | (offset as u32),
+        0xcf8u16,
+    );
+    v = __inw(0xcfci32.wrapping_add((offset as i32) & 2) as u16);
+    v
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn write_pci_config(bus: u8, slot: u8, func: u8, offset: u8, val: u32) {
-__outl(2147483648 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32) | (((func as i32) << 8i32) as u32) | ((offset as i32) as u32), 3320u16);
-__outl(val, 3324u16);
+    __outl(
+        0x80000000 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32)
+            | (((func as i32) << 8i32) as u32) | (offset as u32),
+        0xcf8u16,
+    );
+    __outl(val, 0xcfcu16);
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn write_pci_config_byte(bus: u8, slot: u8, func: u8, offset: u8, val: u8) {
-__outl(2147483648 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32) | (((func as i32) << 8i32) as u32) | ((offset as i32) as u32), 3320u16);
-__outb(val, 3324i32.wrapping_add((offset as i32) & 3) as u16);
+    __outl(
+        0x80000000 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32)
+            | (((func as i32) << 8i32) as u32) | (offset as u32),
+        0xcf8u16,
+    );
+    __outb(val, 0xcfci32.wrapping_add((offset as i32) & 3) as u16);
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn write_pci_config_16(bus: u8, slot: u8, func: u8, offset: u8, val: u16) {
-__outl(2147483648 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32) | (((func as i32) << 8i32) as u32) | ((offset as i32) as u32), 3320u16);
-__outw(val, 3324i32.wrapping_add((offset as i32) & 2) as u16);
+    __outl(
+        0x80000000 | (((bus as i32) << 16i32) as u32) | (((slot as i32) << 11i32) as u32)
+            | (((func as i32) << 8i32) as u32) | (offset as u32),
+        0xcf8u16,
+    );
+    __outw(val, 0xcfci32.wrapping_add((offset as i32) & 2) as u16);
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn early_pci_allowed() -> i32 {
-((unsafe { pci_probe }) & 18u32 == 2) as i32
+    ((unsafe { pci_probe }) & ((PCI_PROBE_CONF1 | PCI_PROBE_NOEARLY) as u32)
+        == (PCI_PROBE_CONF1 as u32)) as i32
 }

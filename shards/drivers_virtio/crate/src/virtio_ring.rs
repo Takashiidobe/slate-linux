@@ -59,7 +59,6 @@
 //! actually be atomic in some cases (namely Armv7 + LPAE), but for others we
 //! rely on the access being split into 2x32-bit accesses for a 32-bit quantity
 //! (e.g. a virtual address) and a strong prevailing wind.
-//! Operation not permitted
 //! Value too large for defined data type
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
@@ -247,16 +246,6 @@
 //! Barriers for virtual machine guests when talking to an SMP host
 //! const_*() definitions provide good compile-time optimizations when
 //! the passed arguments can be resolved at compile time.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
@@ -546,7 +535,6 @@
 //! Generic info of form tag = "info"
 //! DMA_ATTR_WRITE_COMBINE: Specifies that writes to the mapping may be
 //! buffered to improve performance.
-//! This marks a buffer as continuing via the next field.
 //! Driver has used its parts of the config, and is happy
 // This header exists to force full rebuild when the compiler is upgraded.
 //
@@ -571,9 +559,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -934,22 +919,6 @@
 // the compiler that the inline asm absolutely may see the contents
 // of @ptr. See also: https://llvm.org/bugs/show_bug.cgi?id=15495
 // Format: __UNIQUE_ID_<name>_<__COUNTER__>
-// data_race - mark an expression as containing intentional data races
-//
-// This data_race() macro is useful for situations in which data races
-// should be forgiven.  One example is diagnostic code that accesses
-// shared variables but is not a part of the core synchronization design.
-// For example, if accesses to a given variable are protected by a lock,
-// except for diagnostic code, then the accesses under the lock should
-// be plain C-language accesses and those in the diagnostic code should
-// use data_race().  This way, KCSAN will complain if buggy lockless
-// accesses to that variable are introduced, even if the buggy accesses
-// are protected by READ_ONCE() or WRITE_ONCE().
-//
-// This macro *does not* affect normal code generation, but is a hint
-// to tooling that data races here are to be ignored.  If the access must
-// be atomic *and* KCSAN should ignore the access, use both data_race()
-// and READ_ONCE(), for example, data_race(READ_ONCE(x)).
 // Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
 // Force the compiler to emit 'sym' as a symbol, so that we can reference
 // it from inline assembler. Necessary in case 'sym' could be inlined
@@ -1022,17 +991,10 @@
 //   !(non_const_var * 8 % 4)
 //
 // For the general case, statically_true() is better.
-// No such file or directory
-// I/O error
 // No such device or address
-// Argument list too long
 // Try again
-// Out of memory
 // Bad address
-// Device or resource busy
-// Invalid argument
 // Text file busy
-// No space left on device
 // Operation not supported on transport endpoint
 // Memory page has hardware error
 // IS_ERR_VALUE - Detect an error pointer.
@@ -1121,23 +1083,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
 // printk - print a kernel message
 // @fmt: format string
 //
@@ -1166,37 +1111,7 @@
 //
 // This macro expands to a printk with KERN_WARNING loglevel. It uses pr_fmt()
 // to generate the format string.
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1270,27 +1185,6 @@
 // Allocating pages from the buddy with __GFP_NOFAIL and order > 1 is
 // not supported. Please consider using kvmalloc() instead.
 // Caller can reclaim
-// DOC: Action modifiers
-//
-// Action modifiers
-//
-// %__GFP_NOWARN suppresses allocation failure reports.
-//
-// %__GFP_COMP address compound page metadata.
-//
-// %__GFP_ZERO returns a zeroed page on success.
-//
-// %__GFP_ZEROTAGS zeroes memory tags at allocation time. Setting memory tags at
-// the same time as zeroing memory (e.g., with __GFP_ZERO) has minimal
-// additional performance impact. However, __GFP_ZEROTAGS also zeroes the tags
-// even if memory is not getting zeroed at allocation time (e.g.,
-// with init_on_free).
-//
-// %__GFP_SKIP_KASAN makes KASAN skip unpoisoning on page allocation.
-// Used for userspace and vmalloc pages; the latter are unpoisoned by
-// kasan_unpoison_vmalloc instead. If passed to vmalloc, kasan_unpoison_vmalloc
-// is skipped too. For userspace pages, results in poisoning being skipped as
-// well, see should_skip_kasan_poison for details. Only effective in HW_TAGS mode.
 // Disable lockdep for GFP context tracking
 // DOC: Useful GFP flag combinations
 //
@@ -1850,25 +1744,8 @@
 // buffered IO that drops the cache after reading or writing data
 // mask of flags supported by the kernel
 // Set the IDR flag and the IDR_FREE tag
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
 // Generate SD flag bits
 // Implementation specific max size
-// Virtio feature bits VIRTIO_TRANSPORT_F_START through
-// VIRTIO_TRANSPORT_F_END are reserved for the transport
-// being used (e.g. virtio_ring, virtio_pci etc.), the
-// rest are per-device feature bits.
-// v1.0 compliant.
-// If clear - device has the platform DMA (e.g. IOMMU) bypass quirk feature.
-// If set - use platform DMA tools to access the memory.
-//
-// Note the reverse polarity (compared to most other features),
-// this is for compatibility with legacy systems.
-// This feature indicates support for the packed virtqueue layout.
-// Inorder feature indicates that all buffers are used by the device
-// in the same order in which they have been made available.
-// This feature indicates that memory accesses by the driver and the
-// device are ordered in a way described by the platform.
 // This feature indicates that the driver passes extra data (besides
 // identifying the virtqueue) in its device notifications.
 // Skipped when running bindgen due to a libclang issue;
@@ -1891,188 +1768,415 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// @a is a power of 2 value
-macro_rules! ALIGN {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL!($x, $a)
-};
+macro_rules! ALIGN__2 {
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL__2!($x, $a)
+    };
 }
 
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_ULL {
-($nr:expr) => {
-ULL!() << $nr
-};
+    ($nr:expr) => {
+        ULL!() << $nr
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
+}
+
+const DMA_ATTR_DEBUGGING_IGNORE_CACHELINES: u64 = 1u64 << 11i32;
+
+const DMA_ATTR_NO_WARN: u64 = 1u64 << 8i32;
+
+const DMA_MAPPING_ERROR: u64 = !(0i32 as u64);
+
+const E2BIG: i32 = 7i32;
+
+const EBUSY: i32 = 16i32;
+
+const EINVAL: i32 = 22i32;
+
+const EIO: i32 = 5i32;
+
+const ENOENT: i32 = 2i32;
+
+const ENOMEM: i32 = 12i32;
+
+const ENOSPC: i32 = 28i32;
+
+const EPERM: i32 = 1i32;
+
+macro_rules! GFP_KERNEL {
+    () => {
+        ((BIT!(___GFP_DIRECT_RECLAIM_BIT as i32)
+            | BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            | (BIT!(___GFP_IO_BIT as i32) as u32) | (BIT!(___GFP_FS_BIT as i32) as u32)
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
 
 /// to align the pointer to the (next) page boundary
 macro_rules! PAGE_ALIGN {
-($addr:expr) => {
-ALIGN!($addr, 4096u64)
-};
+    ($addr:expr) => {
+        ALIGN__2!($addr, 1u64 << 12i32)
+    };
+}
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
 }
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! PFN_PHYS {
-($x:expr) => {
-(($x) as u64) << 12i32
-};
+    ($x:expr) => {
+        (($x) as u64) << 12i32
+    };
 }
 
+const SG_CHAIN: u64 = 0x01u64;
+
+const SG_END: u64 = 0x02u64;
+
+const SG_PAGE_LINK_MASK: u64 = 0x01u64 | 0x02u64;
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const UINT_MAX: u32 = !0u32;
+
 macro_rules! ULL {
-() => {
-_ULL!()
-};
+    () => {
+        _ULL!()
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! VIRTIO_BIT {
-($b:expr) => {
-BIT_ULL!(($b) & 63)
-};
+    ($b:expr) => {
+        BIT_ULL!(($b) & 0x3f)
+    };
 }
+
+macro_rules! VIRTIO_FEATURES_BITS {
+    () => {
+        2i32.wrapping_mul(64i32)
+    };
+}
+
+const VIRTIO_F_ACCESS_PLATFORM: i32 = 33i32;
+
+const VIRTIO_F_IN_ORDER: i32 = 35i32;
+
+const VIRTIO_F_ORDER_PLATFORM: i32 = 36i32;
+
+const VIRTIO_F_RING_PACKED: i32 = 34i32;
+
+const VIRTIO_F_VERSION_1: i32 = 32i32;
+
+const VIRTIO_RING_F_EVENT_IDX: i32 = 29i32;
+
+const VIRTIO_RING_F_INDIRECT_DESC: i32 = 28i32;
+
+const VIRTIO_TRANSPORT_F_END: i32 = 42i32;
+
+const VIRTIO_TRANSPORT_F_START: i32 = 28i32;
 
 macro_rules! VIRTIO_U64 {
-($b:expr) => {
-($b) >> 6i32
-};
+    ($b:expr) => {
+        ($b) >> 6i32
+    };
 }
 
+const VRING_AVAIL_F_NO_INTERRUPT: i32 = 1i32;
+
+const VRING_DESC_F_INDIRECT: i32 = 4i32;
+
+const VRING_DESC_F_NEXT: i32 = 1i32;
+
+const VRING_DESC_F_WRITE: i32 = 2i32;
+
+const VRING_PACKED_DESC_F_AVAIL: i32 = 7i32;
+
+const VRING_PACKED_DESC_F_USED: i32 = 15i32;
+
+const VRING_PACKED_EVENT_FLAG_DESC: i32 = 0x2i32;
+
+const VRING_PACKED_EVENT_FLAG_DISABLE: i32 = 0x1i32;
+
+const VRING_PACKED_EVENT_FLAG_ENABLE: i32 = 0x0i32;
+
+const VRING_PACKED_EVENT_F_WRAP_CTR: i32 = 15i32;
+
+const VRING_USED_F_NO_NOTIFY: i32 = 1i32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__3 {
-() => {
-18446744071562067968u64
-};
+    () => {
+        __AC__3!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _ULL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
+}
+
+macro_rules! __AC__3 {
+    () => {
+        0xffffffff80000000u64
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
-macro_rules! __ALIGN_KERNEL {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
-};
+macro_rules! __ALIGN_KERNEL__2 {
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
+    };
 }
 
-macro_rules! __WRITE_ONCE__3 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut bool, $val) };
-if true {
-break;
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
 }
+
+macro_rules! __GFP_HIGHMEM {
+    () => {
+        BIT!(___GFP_HIGHMEM_BIT as i32) as u32
+    };
 }
-};
+
+/// DOC: Action modifiers
+///
+/// Action modifiers
+///
+/// %__GFP_NOWARN suppresses allocation failure reports.
+///
+/// %__GFP_COMP address compound page metadata.
+///
+/// %__GFP_ZERO returns a zeroed page on success.
+///
+/// %__GFP_ZEROTAGS zeroes memory tags at allocation time. Setting memory tags at
+/// the same time as zeroing memory (e.g., with __GFP_ZERO) has minimal
+/// additional performance impact. However, __GFP_ZEROTAGS also zeroes the tags
+/// even if memory is not getting zeroed at allocation time (e.g.,
+/// with init_on_free).
+///
+/// %__GFP_SKIP_KASAN makes KASAN skip unpoisoning on page allocation.
+/// Used for userspace and vmalloc pages; the latter are unpoisoned by
+/// kasan_unpoison_vmalloc instead. If passed to vmalloc, kasan_unpoison_vmalloc
+/// is skipped too. For userspace pages, results in poisoning being skipped as
+/// well, see should_skip_kasan_poison for details. Only effective in HW_TAGS mode.
+macro_rules! __GFP_NOWARN {
+    () => {
+        BIT!(___GFP_NOWARN_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
+}
+
+macro_rules! __START_KERNEL_map {
+    () => {
+        _AC__3!()
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
-}
-};
+
+macro_rules! __WRITE_ONCE__3 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut bool, $val)
+        };
+    };
 }
 
 macro_rules! __WRITE_ONCE__2 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u16, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u16, $val)
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2082,87 +2186,133 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__5 {
-() => {
-((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<bool>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__6 {
-() => {
-((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u16>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u16>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u16>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u16>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! __pa {
-($x:expr) => {
-__phys_addr!(($x) as u64)
-};
+    ($x:expr) => {
+        __phys_addr!(($x) as u64)
+    };
 }
 
 macro_rules! __phys_addr {
-($x:expr) => {
-__phys_addr_nodebug($x)
-};
+    ($x:expr) => {
+        __phys_addr_nodebug($x)
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 macro_rules! __swab16 {
-($x:expr) => {
-unsafe { __slate_intrinsic_1a0c079c71348b00(($x) as u16) }
-};
+    ($x:expr) => {
+        unsafe { __slate_intrinsic_1a0c079c71348b00(($x) as u16) as u16 }
+    };
 }
 
 macro_rules! __swab32 {
-($x:expr) => {
-unsafe { __slate_intrinsic_e94e9cf815168b51(($x) as u32) }
-};
+    ($x:expr) => {
+        unsafe { __slate_intrinsic_e94e9cf815168b51(($x) as u32) as u32 }
+    };
 }
 
 macro_rules! __swab64 {
-($x:expr) => {
-unsafe { __slate_intrinsic_5c27152fac4a123f(($x) as u64) }
-};
+    ($x:expr) => {
+        unsafe { __slate_intrinsic_5c27152fac4a123f(($x) as u64) as u64 }
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2175,41 +2325,41 @@ unsafe { __slate_intrinsic_5c27152fac4a123f(($x) as u64) }
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__5 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2222,17 +2372,19 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2242,66 +2394,166 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__2 {
-($ptr:expr) => {
-{
-let mut __v: *mut virtqueue;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__3!() as isize)) }) as *mut ()) as *mut virtqueue;
-__v
+macro_rules! container_of__3 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut virtqueue;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__4!() as isize)) as *mut ())
+                    as *mut virtqueue
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__2!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
+}
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__8 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                ((($ptr) as *const u8).wrapping_offset(-(offsetof__2!($type) as isize))
+                    as *mut ()) as *mut $type
+            };
+            __v
+        }
+    };
+}
+
+/// data_race - mark an expression as containing intentional data races
+///
+/// This data_race() macro is useful for situations in which data races
+/// should be forgiven.  One example is diagnostic code that accesses
+/// shared variables but is not a part of the core synchronization design.
+/// For example, if accesses to a given variable are protected by a lock,
+/// except for diagnostic code, then the accesses under the lock should
+/// be plain C-language accesses and those in the diagnostic code should
+/// use data_race().  This way, KCSAN will complain if buggy lockless
+/// accesses to that variable are introduced, even if the buggy accesses
+/// are protected by READ_ONCE() or WRITE_ONCE().
+///
+/// This macro *does not* affect normal code generation, but is a hint
+/// to tooling that data races here are to be ignored.  If the access must
+/// be atomic *and* KCSAN should ignore the access, use both data_race()
+/// and READ_ONCE(), for example, data_race(READ_ONCE(x)).
+macro_rules! data_race {
+    ($expr:expr) => {
+        let mut __v: bool;
+        __kcsan_disable_current();
+        let __v2: bool = $expr;
+        __kcsan_enable_current();
+        __v = __v2;
+    };
+}
+
+macro_rules! dev_err {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        dev_printk_index_wrap!($dev, $fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_err(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__3 {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_warn(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_warn__2 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_printk_index_wrap__3!($dev, $fmt, $__VA_ARGS____0);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kcsan_rmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kcsan_wmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2309,9 +2561,9 @@ macro_rules! likely {
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry {
-($ptr:expr) => {
-container_of__2!($ptr)
-};
+    ($ptr:expr) => {
+        container_of__3!($ptr)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -2319,9 +2571,12 @@ container_of__2!($ptr)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2331,54 +2586,125 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const lis
 ///
 /// Note, that list is expected to be not empty.
 macro_rules! list_first_entry {
-($ptr:expr) => {
-list_entry!(unsafe { (*$ptr).next })
-};
+    ($ptr:expr) => {
+        unsafe { list_entry!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry {
-($pos:expr, $member:ident) => {
-list_entry!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry!((*$pos).$member.next) }
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk__2 {
+    ($fmt:expr) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8) };
+        }
+        __v = 0;
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe {
+                _printk(
+                    ($fmt) as *const u8,
+                    $__VA_ARGS____0,
+                    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue)>, *const u8>(
+                        $__VA_ARGS____1,
+                    ),
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+        __v = 0;
+    };
 }
 
 macro_rules! offset_in_page {
-($p:expr) => {
-(($p) as u64) & !(!(_AC!() << 12i32).wrapping_sub(1))
-};
-}
-
-macro_rules! offsetof__3 {
-() => {
-core::mem::offset_of!(virtqueue, list) as u64
-};
+    ($p:expr) => {
+        (($p) as u64) & !(!(_AC!() << 12i32).wrapping_sub(1))
+    };
 }
 
 macro_rules! offsetof__4 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, vq) as u64
-};
+    () => {
+        core::mem::offset_of!(virtqueue, list) as u64
+    };
+}
+
+macro_rules! offsetof__2 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, vq) as u64
+    };
 }
 
 macro_rules! page_to_phys {
-($page:expr) => {
-PFN_PHYS!(((unsafe { $page.offset_from(vmemmap_base as *mut page) }) as i64) as u64)
-};
+    ($page:expr) => {
+        unsafe {
+            PFN_PHYS!(
+                ($page.offset_from((vmemmap_base as *mut page) as *mut page) as i64)
+                    as u64
+            )
+        }
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
 }
 
 macro_rules! raw_spin_lock {
-($lock:expr) => {
-unsafe { _raw_spin_lock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock {
-($lock:expr) => {
-unsafe { _raw_spin_unlock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock($lock) };
+    };
 }
 
 /// These macros should be used after a dma_map_sg call has been done
@@ -2387,91 +2713,69 @@ unsafe { _raw_spin_unlock($lock) };
 /// returns, or alternatively stop on the first sg_dma_len(sg) which
 /// is 0.
 macro_rules! sg_dma_address {
-($sg:expr) => {
-unsafe { (*$sg).dma_address }
-};
+    ($sg:expr) => {
+        unsafe { (*$sg).dma_address }
+    };
 }
 
 macro_rules! sg_dma_len {
-($sg:expr) => {
-unsafe { (*$sg).dma_length }
-};
+    ($sg:expr) => {
+        unsafe { (*$sg).dma_length }
+    };
 }
 
 macro_rules! test_bit__3 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
-}
-
-macro_rules! to_vvq__2 {
-($_vq:expr) => {
-{
-let mut __v: *mut vring_virtqueue;
-__v = ((unsafe { ((($_vq) as *mut ()) as *const u8).wrapping_offset(-(offsetof__4!(vring_virtqueue) as isize)) }) as *mut ()) as *mut vring_virtqueue;
-__v as *const vring_virtqueue
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__5!($nr, $addr)
+    };
 }
 
 macro_rules! to_vvq {
-($_vq:expr) => {
-{
-let mut __v: *mut vring_virtqueue;
-__v = ((unsafe { ((($_vq) as *mut ()) as *const u8).wrapping_offset(-(offsetof__4!(vring_virtqueue) as isize)) }) as *mut ()) as *mut vring_virtqueue;
-__v
-}
-};
+    ($_vq:expr) => {
+        container_of!($_vq, vring_virtqueue)
+    };
 }
 
-macro_rules! to_vvq__3 {
-($_vq:expr) => {
-{
-let mut __v: *mut vring_virtqueue;
-__v = ((unsafe { (($_vq) as *const u8).wrapping_offset(-(offsetof__4!(vring_virtqueue) as isize)) }) as *mut ()) as *mut vring_virtqueue;
-__v
-}
-};
+macro_rules! to_vvq__2 {
+    ($_vq:expr) => {
+        container_of__8!($_vq, vring_virtqueue)
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// virt_to_page(kaddr) returns a valid pointer if and only if
 /// virt_addr_valid(kaddr) returns true.
 macro_rules! virt_to_page {
-($kaddr:expr) => {
-((unsafe { vmemmap_base }) as *mut page).wrapping_offset((__pa!($kaddr) >> 12i32) as isize)
-};
+    ($kaddr:expr) => {
+        unsafe {
+            (vmemmap_base as *mut page)
+                .wrapping_offset((__pa!($kaddr) >> 12i32) as isize)
+        }
+    };
 }
 
 macro_rules! xen_domain {
-() => {
-false
-};
+    () => {
+        (XEN_NATIVE as i32) != (XEN_NATIVE as i32)
+    };
 }
 
 unsafe extern "C" {
     static mut __SCK__WARN_trap: static_call_key;
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut phys_base: u64;
     static mut page_offset_base: u64;
     static mut vmemmap_base: u64;
@@ -2504,9 +2808,28 @@ unsafe extern "C" {
     fn _dev_err(arg0: *const device, arg1: *const u8, ...);
     fn _dev_warn(arg0: *const device, arg1: *const u8, ...);
     fn dev_driver_string(arg0: *const device) -> *const u8;
-    fn dma_map_page_attrs(arg0: *mut device, arg1: *mut page, arg2: u64, arg3: u64, arg4: u32, arg5: u64) -> u64;
-    fn dma_unmap_page_attrs(arg0: *mut device, arg1: u64, arg2: u64, arg3: u32, arg4: u64);
-    fn dma_alloc_attrs(arg0: *mut device, arg1: u64, arg2: *mut u64, arg3: u32, arg4: u64) -> *mut ();
+    fn dma_map_page_attrs(
+        arg0: *mut device,
+        arg1: *mut page,
+        arg2: u64,
+        arg3: u64,
+        arg4: u32,
+        arg5: u64,
+    ) -> u64;
+    fn dma_unmap_page_attrs(
+        arg0: *mut device,
+        arg1: u64,
+        arg2: u64,
+        arg3: u32,
+        arg4: u64,
+    );
+    fn dma_alloc_attrs(
+        arg0: *mut device,
+        arg1: u64,
+        arg2: *mut u64,
+        arg3: u32,
+        arg4: u64,
+    ) -> *mut ();
     fn dma_free_attrs(arg0: *mut device, arg1: u64, arg2: *mut (), arg3: u64, arg4: u64);
     fn dma_max_mapping_size(arg0: *mut device) -> u64;
     fn __dma_sync_single_for_cpu(arg0: *mut device, arg1: u64, arg2: u64, arg3: u32);
@@ -2557,17 +2880,15 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2576,13 +2897,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2591,7 +2910,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2599,30 +2917,25 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
-fn __kcsan_enable_current() {
-}
+fn __kcsan_enable_current() {}
 
-fn __kcsan_disable_current() {
-}
+fn __kcsan_disable_current() {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2747,7 +3060,7 @@ fn __kcsan_disable_current() {
 // @mask: only check for modifications to bits set in @mask
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 #[repr(C)]
@@ -2758,12 +3071,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 // check_add_overflow() - Calculate addition with overflow checking
 // @a: first addend
@@ -2785,11 +3095,11 @@ struct static_call_mod {
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
@@ -2800,31 +3110,27 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2833,22 +3139,19 @@ struct static_call_site {
     key: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -2860,18 +3163,15 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2889,22 +3189,17 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2912,19 +3207,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2936,7 +3229,6 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct orc_entry {
@@ -2944,7 +3236,6 @@ struct orc_entry {
     bp_offset: i16,
     __slate_bits_0: __slate_bits::__SlateBits103U0,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2954,20 +3245,17 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits104U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -2995,13 +3283,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -3010,47 +3296,49 @@ struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
 
-
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("11: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 11b - ., 3; .popsection\n# {0}", const 11 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("12: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 12b - ., 4; .popsection\n# {0}", const 12 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "11: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 11b - ., 3; .popsection\n# {0}",
+                    const 11i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "12: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 12b - ., 4; .popsection\n# {0}",
+                    const 12i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[repr(C, align(16))]
@@ -3059,12 +3347,11 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -3075,48 +3362,56 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -3129,8 +3424,11 @@ __v0 != 0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 #[repr(C)]
@@ -3138,7 +3436,6 @@ arch_test_bit(nr, addr)
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -3149,9 +3446,8 @@ struct cpumask {
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3159,10 +3455,9 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn is_power_of_2(n: u64) -> bool {
-n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
+    n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
 }
 
 // ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -3184,18 +3479,20 @@ n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
 //  ob2(4) = 2
 //  ob2(5) = 3
 //  ... and so on.
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[repr(C)]
@@ -3205,7 +3502,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3218,7 +3514,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3228,14 +3523,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3246,40 +3539,29 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_18() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_18() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 fn list_add_tail(new: *mut list_head, head: *mut list_head) {
-__list_add(new, unsafe { (*head).prev }, head);
+    __list_add(new, unsafe { (*head).prev }, head);
 }
 
 #[repr(C)]
@@ -3288,47 +3570,40 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_21() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_21() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).next = ((256i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).next = (((0x100i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -3340,88 +3615,104 @@ fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
 // @member:	the name of the list_head within the struct.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_57() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_57() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[inline(always)]
 fn __phys_addr_nodebug(mut x: u64) -> u64 {
-let y: u64 = x.wrapping_sub(_AC__3!());
-// use the carry flag to determine if x was < __START_KERNEL_map
-x = y.wrapping_add(if x > y { unsafe { phys_base } } else { _AC__3!().wrapping_sub(unsafe { page_offset_base }) });
-x
+    let y: u64 = x.wrapping_sub(__START_KERNEL_map!());
+    // use the carry flag to determine if x was < __START_KERNEL_map
+    x = y
+        .wrapping_add(
+            if x > y {
+                unsafe { phys_base }
+            } else {
+                __START_KERNEL_map!().wrapping_sub(unsafe { page_offset_base })
+            },
+        );
+    x
 }
 
 #[repr(C)]
@@ -3430,7 +3721,6 @@ struct range {
     start: u64,
     end: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3455,20 +3745,17 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3479,14 +3766,12 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3495,7 +3780,6 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -3503,7 +3787,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3514,7 +3797,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3522,44 +3804,40 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 // Always evaluate the 'subclass' argument to avoid that the compiler
 // warns about set-but-not-used variables when building with
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spin_lock(lock: *mut spinlock) {
-raw_spin_lock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock(lock: *mut spinlock) {
-raw_spin_unlock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3568,35 +3846,28 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3604,13 +3875,11 @@ struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3619,14 +3888,12 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3636,12 +3903,9 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3651,26 +3915,21 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3680,7 +3939,6 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -3689,13 +3947,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3704,14 +3960,12 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3722,7 +3976,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3730,7 +3983,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3742,14 +3994,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3761,7 +4011,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -3770,14 +4019,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3787,14 +4034,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3803,7 +4048,6 @@ struct __SlateRecord_siginfo_h_109 {
     _syscall: i32,
     _arch: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3816,22 +4060,18 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3841,10 +4081,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3854,13 +4093,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3869,20 +4106,17 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3892,13 +4126,11 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3907,12 +4139,9 @@ struct timerqueue_linked_node {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3928,12 +4157,9 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3944,14 +4170,12 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3962,14 +4186,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3979,14 +4201,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3995,15 +4215,13 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4012,14 +4230,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4028,13 +4244,11 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4042,7 +4256,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4056,21 +4269,18 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4078,9 +4288,8 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4088,14 +4297,12 @@ struct k_sigaction {
     sa: sigaction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4106,48 +4313,33 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4161,66 +4353,45 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4229,12 +4400,9 @@ struct posix_cputimer_base {
     tqhead: timerqueue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seq_file {
-}
-
+struct seq_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4244,7 +4412,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -4253,24 +4420,17 @@ struct posix_cputimers_work {
     scheduled: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4280,15 +4440,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4296,14 +4454,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4315,7 +4471,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -4324,19 +4479,15 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4355,7 +4506,6 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -4365,20 +4515,17 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4388,7 +4535,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4396,12 +4542,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4410,16 +4553,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -4470,7 +4611,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -4483,30 +4623,21 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4515,12 +4646,9 @@ struct load_weight {
     inv_weight: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4536,12 +4664,9 @@ struct sched_avg {
     util_est: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4572,7 +4697,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4605,7 +4729,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -4618,13 +4741,11 @@ struct sched_rt_entity {
     back: *mut sched_rt_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4646,12 +4767,9 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4659,7 +4777,6 @@ union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -4669,12 +4786,9 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4682,12 +4796,9 @@ struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4806,16 +4917,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4899,7 +5010,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // I am an IDLE thread
 // Allocating memory to free memory. See memalloc_noreclaim_save()
 // Kernel thread cloned from userspace thread
@@ -4924,7 +5034,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -4939,14 +5048,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -5077,17 +5184,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5096,12 +5201,9 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5110,14 +5212,12 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5127,7 +5227,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -5136,7 +5235,6 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
@@ -5144,14 +5242,12 @@ struct __SlateRecord_uprobes_h_44 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_48 {
     reg_offset: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5163,14 +5259,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5179,14 +5273,12 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5195,7 +5287,6 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
@@ -5203,16 +5294,13 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5221,14 +5309,13 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -5240,12 +5327,9 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5258,20 +5342,16 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5295,7 +5375,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_89 {
@@ -5306,7 +5385,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5315,7 +5393,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5326,14 +5403,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5342,22 +5417,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5366,14 +5437,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5386,7 +5455,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5409,14 +5477,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5425,19 +5492,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5447,14 +5512,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5466,7 +5529,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -5474,15 +5536,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5491,17 +5551,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5510,18 +5568,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5530,14 +5586,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5547,14 +5601,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5567,7 +5619,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe {
@@ -5577,7 +5628,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -5586,7 +5636,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -5594,7 +5643,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5612,7 +5660,6 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -5620,7 +5667,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5631,14 +5677,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5649,14 +5693,12 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5673,13 +5715,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5688,7 +5728,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -5696,20 +5735,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5717,7 +5752,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5728,18 +5762,13 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5752,11 +5781,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -5768,7 +5797,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -5789,53 +5818,46 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -5843,49 +5865,41 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5896,25 +5910,19 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5923,7 +5931,6 @@ union __SlateRecord_memremap_h_143 {
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_memremap_h_145 {
@@ -5931,12 +5938,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5945,7 +5949,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5956,15 +5959,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits398U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5975,13 +5976,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5998,7 +5998,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -6008,21 +6008,17 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6030,7 +6026,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -6043,7 +6038,7 @@ struct mm_struct {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits429U0,
@@ -6051,12 +6046,9 @@ struct percpu_ref_data {
     r#ref: *mut percpu_ref,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6065,12 +6057,9 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6082,12 +6071,9 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6102,9 +6088,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6117,7 +6102,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
@@ -6125,14 +6109,12 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
     desc_len: u16,
     desc: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6142,7 +6124,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6159,7 +6140,6 @@ struct dev_pagemap {
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -6167,12 +6147,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6181,14 +6158,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6200,14 +6175,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6216,12 +6189,9 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6230,145 +6200,149 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
 // kmalloc and friends return pointers aligned to both ARCH_KMALLOC_MINALIGN
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_257() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("258: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 258b - ., 3; .popsection\n# {0}", const 258 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_257() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "258: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 258b - ., 3; .popsection\n# {0}",
+                const 258i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[repr(C)]
@@ -6380,18 +6354,23 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -6433,7 +6412,6 @@ struct cacheinfo {
     r#priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct exception_table_entry {
@@ -6442,13 +6420,11 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6456,7 +6432,6 @@ struct assoc_array {
     root: *mut assoc_array_ptr,
     nr_leaves_on_tree: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6466,24 +6441,17 @@ struct key_tag {
     removed: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6495,14 +6463,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6514,14 +6480,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6530,7 +6494,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6543,8 +6506,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -6555,42 +6518,39 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -6610,7 +6570,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -6621,14 +6580,12 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6644,33 +6601,34 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
 
-
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -6681,7 +6639,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6695,7 +6652,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -6703,22 +6659,19 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6727,21 +6680,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -6756,7 +6707,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits283U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -6806,38 +6757,36 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_376() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_376() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backing_dev_info {
-}
-
+struct backing_dev_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct block_device {
-}
-
+struct block_device {}
 
 // Bits set in the VMA until the stack is in its final location
 // VMA basic access permission flags
@@ -6857,60 +6806,41 @@ struct vm_fault {
     prealloc_pte: *mut page,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct writeback_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct writeback_control {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6932,7 +6862,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -6991,8 +6920,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -7011,7 +6940,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xarray {
@@ -7019,7 +6947,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -7030,14 +6957,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7047,14 +6972,12 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7063,7 +6986,6 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
@@ -7071,19 +6993,15 @@ struct __SlateRecord_dcache_h_51 {
     len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7091,7 +7009,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7102,7 +7019,6 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_bl_node {
@@ -7110,19 +7026,15 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -7135,7 +7047,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -7143,28 +7054,22 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7173,18 +7078,13 @@ struct kqid {
     r#type: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7200,24 +7100,17 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7233,34 +7126,27 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7271,7 +7157,7 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
@@ -7279,12 +7165,9 @@ struct dquot {
     dq_dqb: mem_dqblk,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7299,7 +7182,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -7311,11 +7193,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7324,14 +7205,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7340,12 +7219,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7353,7 +7229,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7364,12 +7239,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7392,7 +7264,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -7408,7 +7279,6 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -7416,14 +7286,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7434,18 +7302,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7454,12 +7317,9 @@ struct qc_state {
     s_state: [qc_type_state; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7474,24 +7334,17 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ns_common {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ns_common {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7509,12 +7362,9 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7524,7 +7374,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7536,7 +7385,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -7546,7 +7394,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7581,7 +7428,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -7589,7 +7435,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7611,7 +7456,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -7632,7 +7477,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -7641,7 +7486,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -7662,23 +7507,19 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
 // Update the on-disk [acm]times lazily
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7687,14 +7528,12 @@ struct qstr {
     name: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
     is_visible: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, i32) -> u16>,
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7703,7 +7542,6 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 // 192 bytes
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7711,7 +7549,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7734,7 +7571,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -7755,14 +7591,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7771,15 +7605,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7790,36 +7622,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_419() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_419() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -7827,10 +7658,9 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -7857,7 +7687,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7871,7 +7700,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7896,12 +7724,9 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7910,7 +7735,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -7921,19 +7746,15 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7943,8 +7764,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -7975,12 +7796,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -7991,7 +7812,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -8001,11 +7821,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8018,7 +7837,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8041,9 +7859,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -8060,7 +7877,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8101,12 +7917,9 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8115,14 +7928,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8135,12 +7946,9 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_vec {
-}
-
+struct bio_vec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8149,7 +7957,6 @@ union __SlateRecord_uio_h_78 {
     folioq_slot: u8,
     xarray_start: i64,
 }
-
 
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
@@ -8182,7 +7989,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -8217,14 +8023,12 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
     mt: maple_tree,
     next_offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8235,7 +8039,6 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -8244,13 +8047,11 @@ union __SlateRecord_moduleparam_h_89 {
     arr: *const kparam_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8261,12 +8062,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -8280,7 +8080,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8298,7 +8097,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits614U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8318,7 +8116,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -8330,12 +8127,9 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8343,7 +8137,6 @@ struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8355,7 +8148,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8370,7 +8162,6 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
@@ -8378,36 +8169,25 @@ struct sysfs_ops {
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 // buffer for the variables
 #[repr(C)]
@@ -8423,23 +8203,19 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits566U0,
 }
 
-
 fn kobject_name(kobj: *const kobject) -> *const u8 {
-unsafe { (*kobj).name }
+    unsafe { (*kobj).name }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8449,33 +8225,24 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8487,7 +8254,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -8495,7 +8261,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8506,9 +8271,8 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 fn virt_to_phys(address: *mut ()) -> u64 {
-__pa!(address)
+    __pa!(address)
 }
 
 #[repr(C)]
@@ -8518,18 +8282,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8542,7 +8301,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -8550,7 +8308,6 @@ struct fwnode_endpoint {
     id: u32,
     local_fwnode: *const fwnode_handle,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8560,12 +8317,9 @@ struct fwnode_reference_args {
     args: [u64; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vduse_vq_group {
-}
-
+struct vduse_vq_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8595,7 +8349,6 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct scatterlist {
@@ -8607,22 +8360,16 @@ struct scatterlist {
     dma_flags: u32,
 }
 
-
-// We overload the LSB of the page pointer to indicate whether it's
-// a valid sg entry, or whether it points to the start of a new scatterlist.
-// Those low bits are there for everyone! (thanks mason :-)
 fn __sg_flags(sg: *mut scatterlist) -> u32 {
-((unsafe { (*sg).page_link }) & (1 | 2)) as u32
+    ((unsafe { (*sg).page_link }) & SG_PAGE_LINK_MASK) as u32
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vringh_config_ops {
-}
-
+struct vringh_config_ops {}
 
 fn sg_chain_ptr(sg: *mut scatterlist) -> *mut scatterlist {
-((unsafe { (*sg).page_link }) & !(1 | 2)) as *mut scatterlist
+    ((unsafe { (*sg).page_link }) & !SG_PAGE_LINK_MASK) as *mut scatterlist
 }
 
 #[repr(C)]
@@ -8632,33 +8379,31 @@ union __SlateRecord_virtio_h_184 {
     features_array: [u64; 2],
 }
 
-
 fn sg_is_chain(sg: *mut scatterlist) -> bool {
-(__sg_flags(sg) as u64) & 1 != 0
+    (__sg_flags(sg) as u64) & SG_CHAIN != 0
 }
 
 fn sg_is_last(sg: *mut scatterlist) -> bool {
-(__sg_flags(sg) as u64) & 2 != 0
+    (__sg_flags(sg) as u64) & SG_END != 0
 }
 
 fn sg_next(mut sg: *mut scatterlist) -> *mut scatterlist {
-if sg_is_last(sg) {
-return core::ptr::null_mut::<scatterlist>();
-}
-let __v0: *mut scatterlist = sg;
-sg = __v0.wrapping_offset(1 as isize);
-if unlikely!(sg_is_chain(sg)) != 0 {
-sg = sg_chain_ptr(sg);
-}
-sg
+    if sg_is_last(sg) {
+        return core::ptr::null_mut::<scatterlist>();
+    }
+    sg = sg.wrapping_offset(1 as isize);
+    if unlikely!(sg_is_chain(sg)) != 0 {
+        sg = sg_chain_ptr(sg);
+    }
+    sg
 }
 
 fn sg_page(sg: *mut scatterlist) -> *mut page {
-((unsafe { (*sg).page_link }) & !(1 | 2)) as *mut page
+    ((unsafe { (*sg).page_link }) & !SG_PAGE_LINK_MASK) as *mut page
 }
 
 fn sg_phys(sg: *mut scatterlist) -> u64 {
-page_to_phys!(sg_page(sg)).wrapping_add((unsafe { (*sg).offset }) as u64)
+    page_to_phys!(sg_page(sg)).wrapping_add(unsafe { (*sg).offset as u64 })
 }
 
 #[repr(C)]
@@ -8667,12 +8412,9 @@ struct pm_message {
     event: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_affinity {
-}
-
+struct irq_affinity {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8702,14 +8444,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8728,8 +8468,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits644U2,
     links_count: u32,
     request: u32,
@@ -8747,7 +8487,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits644U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -8759,7 +8498,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8788,7 +8526,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -8802,10 +8539,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8813,7 +8549,6 @@ struct iovec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8824,14 +8559,12 @@ struct __SlateRecord_virtio_ring_c_137 {
     device: *mut vring_packed_desc_event,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8844,14 +8577,12 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct used_entry {
     id: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8862,28 +8593,87 @@ union __SlateRecord_virtio_ring_c_249 {
     packed: vring_virtqueue_packed,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_virtio_ring_c_2012 {
-    __slate_anon_0: __SlateRecord_virtio_ring_c_2012_2,
+union __SlateRecord_virtio_ring_c_2006 {
+    __slate_anon_0: __SlateRecord_virtio_ring_c_2007,
     u32: u32,
 }
 
+impl __SlateRecord_virtio_ring_c_2006 {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_virtio_ring_c_2007::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_virtio_ring_c_2012_2 {
+struct __SlateRecord_virtio_ring_c_2007 {
     off_wrap: u16,
     flags: u16,
 }
 
+impl __SlateRecord_virtio_ring_c_2007 {
+    const ZERO: Self = Self {
+        off_wrap: 0u16,
+        flags: 0u16,
+    };
+}
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_HIGHMEM_BIT: u32 = 1;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_NOWARN_BIT: u32 = 13;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const DEV_FLAG_DMA_SKIP_SYNC: u32 = 3;
+
+const DMA_TO_DEVICE: u32 = 1;
+
+const DMA_FROM_DEVICE: u32 = 2;
+
+const IRQ_NONE: u32 = 0;
+
+const IRQ_HANDLED: u32 = 1;
+
+const XEN_NATIVE: u32 = 0;
+
+const VQ_LAYOUT_SPLIT: u32 = 0;
+
+const VQ_LAYOUT_PACKED: u32 = 1;
+
+const VQ_LAYOUT_SPLIT_IN_ORDER: u32 = 2;
+
+const VQ_LAYOUT_PACKED_IN_ORDER: u32 = 3;
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -8979,30 +8769,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits104U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits122U0 {
@@ -9044,18 +8813,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits103U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits398U0 {
@@ -9155,12 +8915,107 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits104U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits103U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9169,7 +9024,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9193,7 +9047,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -9205,7 +9058,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -9214,7 +9066,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9228,14 +9079,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9247,13 +9096,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9261,7 +9108,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9271,7 +9117,6 @@ struct mod_arch_specific {
     orc_unwind: *mut orc_entry,
     its_pages: its_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9283,7 +9128,6 @@ struct module_kobject {
     kobj_completion: *mut completion,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_attribute {
@@ -9294,7 +9138,6 @@ struct module_attribute {
     test: Option<unsafe extern "C" fn(*mut module) -> i32>,
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
-
 
 // The following license idents are currently accepted as indicating free
 // software modules
@@ -9346,7 +9189,6 @@ struct mod_tree_node {
     node: latch_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_memory {
@@ -9355,7 +9197,6 @@ struct module_memory {
     size: u32,
     mtn: mod_tree_node,
 }
-
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -9366,7 +9207,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9428,9 +9268,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9441,7 +9280,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -9450,7 +9288,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9477,12 +9314,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9490,11 +9324,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9503,7 +9336,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9514,14 +9346,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9532,7 +9362,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9577,9 +9406,8 @@ struct device {
     flags: [u64; 1],
 }
 
-
 fn dev_dma_skip_sync(dev: *const device) -> bool {
-test_bit__3!(3i32, unsafe { (*dev).flags.as_ptr() as *const u64 }) != 0
+    (unsafe { test_bit__3!(DEV_FLAG_DMA_SKIP_SYNC as i32, (*dev).flags.as_ptr()) }) != 0
 }
 
 #[repr(C)]
@@ -9606,13 +9434,12 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits641U0,
 }
 
-
 fn dev_name(dev: *const device) -> *const u8 {
-// Use the init name until the kobject becomes available
-if !unsafe { (*dev).init_name }.is_null() {
-return unsafe { (*dev).init_name };
-}
-kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
+    // Use the init name until the kobject becomes available
+    if !::slate_support::opaque_is_null(unsafe { (*dev).init_name }) {
+        return unsafe { (*dev).init_name };
+    }
+    kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
 }
 
 #[repr(C)]
@@ -9622,136 +9449,137 @@ struct virtio_device_id {
     vendor: u32,
 }
 
-
-// DMA_ATTR_NO_WARN: This tells the DMA-mapping subsystem to suppress
-// allocation failure reports (similarly to __GFP_NOWARN).
-// DMA_ATTR_DEBUGGING_IGNORE_CACHELINES: Indicates the CPU cache line can be
-// overlapped. All mappings sharing a cacheline must have this attribute for
-// this to be considered safe.
-// A dma_addr_t can hold any valid DMA or bus address for the platform.  It can
-// be given to a device to use as a DMA source or target.  It is specific to a
-// given device and there may be a translation between the CPU physical address
-// space and the bus address space.
-//
-// DMA_MAPPING_ERROR is the magic error code if a mapping failed.  It should not
-// be used directly in drivers, but checked for using dma_mapping_error()
-// instead.
 // Use the high bit to mark if we used swiotlb for one or more ranges.
-fn debug_dma_mapping_error(dev: *mut device, dma_addr: u64) {
-}
+fn debug_dma_mapping_error(dev: *mut device, dma_addr: u64) {}
 
 fn dma_mapping_error(dev: *mut device, dma_addr: u64) -> i32 {
-debug_dma_mapping_error(dev, dma_addr);
-if unlikely!(dma_addr == !0) != 0 {
-return 12i32.wrapping_neg();
-}
-0
+    debug_dma_mapping_error(dev, dma_addr);
+    if unlikely!(dma_addr == DMA_MAPPING_ERROR) != 0 {
+        return ENOMEM.wrapping_neg();
+    }
+    0
 }
 
 fn dma_dev_need_sync(dev: *const device) -> bool {
-// Always call DMA sync operations when debugging is enabled
-!dev_dma_skip_sync(dev) || IS_ENABLED!() != 0
+    // Always call DMA sync operations when debugging is enabled
+    !dev_dma_skip_sync(dev) || IS_ENABLED!() != 0
 }
 
 fn dma_sync_single_for_cpu(dev: *mut device, addr: u64, size: u64, dir: u32) {
-if dma_dev_need_sync(dev as *const device) {
-unsafe { __dma_sync_single_for_cpu(dev, addr, size, dir) };
-}
+    if dma_dev_need_sync(dev as *const device) {
+        unsafe { __dma_sync_single_for_cpu(dev, addr, size, dir) };
+    }
 }
 
 fn dma_sync_single_for_device(dev: *mut device, addr: u64, size: u64, dir: u32) {
-if dma_dev_need_sync(dev as *const device) {
-unsafe { __dma_sync_single_for_device(dev, addr, size, dir) };
-}
+    if dma_dev_need_sync(dev as *const device) {
+        unsafe { __dma_sync_single_for_device(dev, addr, size, dir) };
+    }
 }
 
 fn dma_need_sync(dev: *mut device, dma_addr: u64) -> bool {
-let __v0: i32 = if dma_dev_need_sync(dev as *const device) {
-(unsafe { __dma_need_sync(dev, dma_addr) }) as i32
-} else {
-0
-};
-__v0 != 0
+    dma_dev_need_sync(dev as *const device) && unsafe { __dma_need_sync(dev, dma_addr) }
 }
 
-fn dma_sync_single_range_for_cpu(dev: *mut device, addr: u64, offset: u64, size: u64, dir: u32) {
-dma_sync_single_for_cpu(dev, addr.wrapping_add(offset), size, dir);
-return;
+fn dma_sync_single_range_for_cpu(
+    dev: *mut device,
+    addr: u64,
+    offset: u64,
+    size: u64,
+    dir: u32,
+) {
+    dma_sync_single_for_cpu(dev, addr.wrapping_add(offset), size, dir);
+    return;
 }
 
-fn dma_sync_single_range_for_device(dev: *mut device, addr: u64, offset: u64, size: u64, dir: u32) {
-dma_sync_single_for_device(dev, addr.wrapping_add(offset), size, dir);
-return;
+fn dma_sync_single_range_for_device(
+    dev: *mut device,
+    addr: u64,
+    offset: u64,
+    size: u64,
+    dir: u32,
+) {
+    dma_sync_single_for_device(dev, addr.wrapping_add(offset), size, dir);
+    return;
 }
 
-fn dma_alloc_coherent(dev: *mut device, size: u64, dma_handle: *mut u64, gfp: u32) -> *mut () {
-unsafe { dma_alloc_attrs(dev, size, dma_handle, gfp, if gfp & (BIT!(13i32) as u32) != 0 { 256u64 } else { 0u64 }) }
+fn dma_alloc_coherent(
+    dev: *mut device,
+    size: u64,
+    dma_handle: *mut u64,
+    gfp: u32,
+) -> *mut () {
+    unsafe {
+        dma_alloc_attrs(
+            dev,
+            size,
+            dma_handle,
+            gfp,
+            if gfp & __GFP_NOWARN!() != 0 { DMA_ATTR_NO_WARN } else { 0u64 },
+        )
+    }
 }
 
 fn dma_free_coherent(dev: *mut device, size: u64, cpu_addr: *mut (), dma_handle: u64) {
-unsafe { dma_free_attrs(dev, size, cpu_addr, dma_handle, 0u64) };
-return;
+    unsafe { dma_free_attrs(dev, size, cpu_addr, dma_handle, 0u64) };
+    return;
 }
 
 fn virtio_features_chk_bit(bit: u32) -> bool {
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(bit) } {
-// Don't care returning the correct value: the build
-// will fail before any bad features access
-loop {
-if bit >= 128u32 {
-unsafe { __compiletime_assert_511() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-let mut __v1: i64;
-let __ret_warn_on: i32 = (bit >= 128u32) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("512: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 512b - ., 3; .popsection\n# {0}", const 512 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_virtio_features_chk_bit_2, sym __slate_asm_string_virtio_features_chk_bit_3, const 30 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("513: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 513b - ., 4; .popsection\n# {0}", const 513 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-if __v1 != 0 {
-return false;
-}
-}
-true
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(bit) } {
+        // Don't care returning the correct value: the build
+        // will fail before any bad features access
+        if bit >= (VIRTIO_FEATURES_BITS!() as u32) {
+            unsafe { __compiletime_assert_511() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        let mut __v0: i64;
+        let __ret_warn_on: i32 = (bit >= (VIRTIO_FEATURES_BITS!() as u32)) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "512: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 512b - ., 3; .popsection\n# {0}",
+                    const 512i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_virtio_features_chk_bit_1,
+                    sym __slate_asm_string_virtio_features_chk_bit_2,
+                    const 30i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "513: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 513b - ., 4; .popsection\n# {0}",
+                    const 513i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        __v0 = (__ret_warn_on != 0) as i64;
+        if __v0 != 0 {
+            return false;
+        }
+    }
+    true
 }
 
 fn virtio_features_test_bit(features: *const u64, bit: u32) -> bool {
-virtio_features_chk_bit(bit) && (unsafe { *features.wrapping_offset(VIRTIO_U64!(bit) as isize) }) & VIRTIO_BIT!(bit) != 0
+    virtio_features_chk_bit(bit)
+        && (unsafe { *features.wrapping_offset(VIRTIO_U64!(bit) as isize) })
+            & VIRTIO_BIT!(bit) != 0
 }
 
 fn virtio_features_clear_bit(features: *mut u64, bit: u32) {
-if virtio_features_chk_bit(bit) {
-let __v0: *mut u64 = features.wrapping_offset(VIRTIO_U64!(bit) as isize);
-let __v1: u64 = unsafe { *__v0 };
-let __v2: u64 = __v1 & !VIRTIO_BIT!(bit);
-unsafe {
-*__v0 = __v2;
-}
-}
+    if virtio_features_chk_bit(bit) {
+        unsafe {
+            *features.wrapping_offset(VIRTIO_U64!(bit) as isize) &= !VIRTIO_BIT!(bit);
+        }
+    }
 }
 
 #[repr(C)]
@@ -9768,7 +9596,6 @@ struct virtqueue {
     r#priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union virtio_map {
@@ -9776,23 +9603,22 @@ union virtio_map {
     group: *mut vduse_vq_group,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_is_broken")]
 extern "C" fn virtqueue_is_broken(_vq: *const virtqueue) -> bool {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-let mut __v1: bool;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_602() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*vq).broken) as *const bool) };
-__v1
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    let mut __v1: bool;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<bool>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_602() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of!((*vq).broken) as *const bool)
+    };
+    __v1
 }
 
 #[repr(C)]
@@ -9816,132 +9642,88 @@ struct virtio_device {
     vmap: virtio_map,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtio_break_device")]
 extern "C" fn virtio_break_device(dev: *mut virtio_device) {
-let mut _vq: *mut virtqueue = unsafe { core::mem::zeroed() };
-spin_lock(unsafe { core::ptr::addr_of_mut!((*dev).vqs_list_lock) });
-_vq = list_first_entry!(unsafe { core::ptr::addr_of_mut!((*dev).vqs) });
-while list_entry_is_head!(_vq, unsafe { core::ptr::addr_of_mut!((*dev).vqs) }, list) == 0 {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-// Pairs with READ_ONCE() in virtqueue_is_broken().
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_604() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*vq).broken, true);
-if true {
-break;
-}
-}
-_vq = list_next_entry!(_vq, list);
-}
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*dev).vqs_list_lock) });
+    let mut _vq: *mut virtqueue = core::ptr::null_mut();
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*dev).vqs_list_lock) });
+    _vq = unsafe { list_first_entry!(core::ptr::addr_of_mut!((*dev).vqs)) };
+    while (unsafe {
+        list_entry_is_head!(_vq, core::ptr::addr_of_mut!((*dev).vqs), list)
+    }) == 0 {
+        let vq: *mut vring_virtqueue = to_vvq!(_vq);
+        // Pairs with READ_ONCE() in virtqueue_is_broken().
+        if !(__native_word__5!()
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_604() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__3!((*vq).broken, 1i32 != 0i32);
+        }
+        _vq = list_next_entry!(_vq, list);
+    }
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*dev).vqs_list_lock) });
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.__virtio_unbreak_device")]
 extern "C" fn __virtio_unbreak_device(dev: *mut virtio_device) {
-let mut _vq: *mut virtqueue = unsafe { core::mem::zeroed() };
-spin_lock(unsafe { core::ptr::addr_of_mut!((*dev).vqs_list_lock) });
-_vq = list_first_entry!(unsafe { core::ptr::addr_of_mut!((*dev).vqs) });
-while list_entry_is_head!(_vq, unsafe { core::ptr::addr_of_mut!((*dev).vqs) }, list) == 0 {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-// Pairs with READ_ONCE() in virtqueue_is_broken().
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_606() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*vq).broken, false);
-if true {
-break;
-}
-}
-_vq = list_next_entry!(_vq, list);
-}
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*dev).vqs_list_lock) });
+    let mut _vq: *mut virtqueue = core::ptr::null_mut();
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*dev).vqs_list_lock) });
+    _vq = unsafe { list_first_entry!(core::ptr::addr_of_mut!((*dev).vqs)) };
+    while (unsafe {
+        list_entry_is_head!(_vq, core::ptr::addr_of_mut!((*dev).vqs), list)
+    }) == 0 {
+        let vq: *mut vring_virtqueue = to_vvq!(_vq);
+        // Pairs with READ_ONCE() in virtqueue_is_broken().
+        if !(__native_word__5!()
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_606() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__3!((*vq).broken, 0i32 != 0i32);
+        }
+        _vq = list_next_entry!(_vq, list);
+    }
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*dev).vqs_list_lock) });
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.__virtqueue_break")]
 extern "C" fn __virtqueue_break(_vq: *mut virtqueue) {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-// Pairs with READ_ONCE() in virtqueue_is_broken().
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_598() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*vq).broken, true);
-if true {
-break;
-}
-}
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    // Pairs with READ_ONCE() in virtqueue_is_broken().
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<bool>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_598() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__3!((*vq).broken, 1i32 != 0i32);
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.__virtqueue_unbreak")]
 extern "C" fn __virtqueue_unbreak(_vq: *mut virtqueue) {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-// Pairs with READ_ONCE() in virtqueue_is_broken().
-loop {
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<bool>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_600() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*vq).broken, false);
-if true {
-break;
-}
-}
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    // Pairs with READ_ONCE() in virtqueue_is_broken().
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<bool>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_600() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__3!((*vq).broken, 0i32 != 0i32);
+    }
 }
 
-// This marks a buffer as write-only (otherwise read-only).
-// This means the buffer contains a list of buffer descriptors.
-// Mark a descriptor as available or used in packed ring.
-// Notice: they are defined as shifts instead of shifted values.
-// The Host uses this in used->flags to advise the Guest: don't kick me when
-// you add a buffer.  It's unreliable, so it's simply an optimization.  Guest
-// will still kick if it's out of buffers.
-// The Guest uses this in avail->flags to advise the Host: don't interrupt me
-// when you consume a buffer.  It's unreliable, so it's simply an
-// optimization.
-// Enable events in packed ring.
-// Disable events in packed ring.
-// Enable events for a specific descriptor in packed ring.
-// (as specified by Descriptor Ring Change Event Offset/Wrap Counter).
-// Only valid if VIRTIO_RING_F_EVENT_IDX has been negotiated.
-// Wrap counter bit shift in event suppression structure
-// of packed ring.
-// We support indirect buffer descriptors
-// The Guest publishes the used index for which it expects an interrupt
-// at the end of the avail ring. Host should ignore the avail->flags field.
-//
-// The Host publishes the avail index for which it expects a kick
-// at the end of the used ring. Guest should ignore the used->flags field.
 // Alignment requirements for vring elements.
 // When using pre-virtio 1.0 layout, these fall out naturally.
 #[repr(C)]
@@ -9953,7 +9735,6 @@ struct vring_desc {
     next: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vring_avail {
@@ -9962,14 +9743,12 @@ struct vring_avail {
     ring: [u16; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vring_used_elem {
     id: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9978,7 +9757,6 @@ struct vring_used {
     idx: u16,
     ring: [vring_used_elem; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9989,8 +9767,59 @@ struct vring {
     used: *mut vring_used,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_virtio_max_dma_size: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_sgs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_outbuf: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_outbuf_premapped: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_inbuf: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_inbuf_cache_clean: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_inbuf_ctx: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_inbuf_premapped: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_dma_dev: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_kick_prepare: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_notify: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_kick: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_buf_ctx: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_buf: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_disable_cb: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_enable_cb_prepare: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_poll: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_enable_cb: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_enable_cb_delayed: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_detach_unused_buf: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_interrupt: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_create_virtqueue: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_create_virtqueue_map: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_resize: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_reset: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_new_virtqueue: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_del_virtqueue: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_notification_data: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_transport_features: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_vring_size: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___virtqueue_break: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___virtqueue_unbreak: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {31} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_is_broken: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {32} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtio_break_device: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {33} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___virtio_unbreak_device: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {34} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_desc_addr: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {35} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_avail_addr: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {36} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_used_addr: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {37} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_vring: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {38} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_alloc_coherent: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {39} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_free_coherent: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {40} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_page_attrs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {41} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_unmap_page_attrs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {42} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_single_attrs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {43} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_unmap_single_attrs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {44} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_mapping_error: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {45} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_need_sync: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {46} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_sync_single_range_for_cpu: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {47} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_sync_single_range_for_device: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {48} ; .previous", sym virtio_max_dma_size, sym virtqueue_add_sgs, sym virtqueue_add_outbuf, sym virtqueue_add_outbuf_premapped, sym virtqueue_add_inbuf, sym virtqueue_add_inbuf_cache_clean, sym virtqueue_add_inbuf_ctx, sym virtqueue_add_inbuf_premapped, sym virtqueue_dma_dev, sym virtqueue_kick_prepare, sym virtqueue_notify, sym virtqueue_kick, sym virtqueue_get_buf_ctx, sym virtqueue_get_buf, sym virtqueue_disable_cb, sym virtqueue_enable_cb_prepare, sym virtqueue_poll, sym virtqueue_enable_cb, sym virtqueue_enable_cb_delayed, sym virtqueue_detach_unused_buf, sym vring_interrupt, sym vring_create_virtqueue, sym vring_create_virtqueue_map, sym virtqueue_resize, sym virtqueue_reset, sym vring_new_virtqueue, sym vring_del_virtqueue, sym vring_notification_data, sym vring_transport_features, sym virtqueue_get_vring_size, sym __virtqueue_break, sym __virtqueue_unbreak, sym virtqueue_is_broken, sym virtio_break_device, sym __virtio_unbreak_device, sym virtqueue_get_desc_addr, sym virtqueue_get_avail_addr, sym virtqueue_get_used_addr, sym virtqueue_get_vring, sym virtqueue_map_alloc_coherent, sym virtqueue_map_free_coherent, sym virtqueue_map_page_attrs, sym virtqueue_unmap_page_attrs, sym virtqueue_map_single_attrs, sym virtqueue_unmap_single_attrs, sym virtqueue_map_mapping_error, sym virtqueue_map_need_sync, sym virtqueue_map_sync_single_range_for_cpu, sym virtqueue_map_sync_single_range_for_device, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_virtio_max_dma_size: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_sgs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_outbuf: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_outbuf_premapped: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_inbuf: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_inbuf_cache_clean: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_inbuf_ctx: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_add_inbuf_premapped: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_dma_dev: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_kick_prepare: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_notify: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_kick: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_buf_ctx: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_buf: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_disable_cb: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_enable_cb_prepare: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_poll: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_enable_cb: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_enable_cb_delayed: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_detach_unused_buf: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_interrupt: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_create_virtqueue: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_create_virtqueue_map: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_resize: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_reset: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_new_virtqueue: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_del_virtqueue: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_notification_data: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_vring_transport_features: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_vring_size: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___virtqueue_break: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___virtqueue_unbreak: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {31} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_is_broken: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {32} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtio_break_device: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {33} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___virtio_unbreak_device: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {34} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_desc_addr: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {35} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_avail_addr: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {36} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_used_addr: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {37} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_get_vring: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {38} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_alloc_coherent: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {39} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_free_coherent: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {40} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_page_attrs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {41} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_unmap_page_attrs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {42} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_single_attrs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {43} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_unmap_single_attrs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {44} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_mapping_error: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {45} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_need_sync: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {46} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_sync_single_range_for_cpu: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {47} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_virtqueue_map_sync_single_range_for_device: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {48} ; .previous",
+    sym virtio_max_dma_size,
+    sym virtqueue_add_sgs,
+    sym virtqueue_add_outbuf,
+    sym virtqueue_add_outbuf_premapped,
+    sym virtqueue_add_inbuf,
+    sym virtqueue_add_inbuf_cache_clean,
+    sym virtqueue_add_inbuf_ctx,
+    sym virtqueue_add_inbuf_premapped,
+    sym virtqueue_dma_dev,
+    sym virtqueue_kick_prepare,
+    sym virtqueue_notify,
+    sym virtqueue_kick,
+    sym virtqueue_get_buf_ctx,
+    sym virtqueue_get_buf,
+    sym virtqueue_disable_cb,
+    sym virtqueue_enable_cb_prepare,
+    sym virtqueue_poll,
+    sym virtqueue_enable_cb,
+    sym virtqueue_enable_cb_delayed,
+    sym virtqueue_detach_unused_buf,
+    sym vring_interrupt,
+    sym vring_create_virtqueue,
+    sym vring_create_virtqueue_map,
+    sym virtqueue_resize,
+    sym virtqueue_reset,
+    sym vring_new_virtqueue,
+    sym vring_del_virtqueue,
+    sym vring_notification_data,
+    sym vring_transport_features,
+    sym virtqueue_get_vring_size,
+    sym __virtqueue_break,
+    sym __virtqueue_unbreak,
+    sym virtqueue_is_broken,
+    sym virtio_break_device,
+    sym __virtio_unbreak_device,
+    sym virtqueue_get_desc_addr,
+    sym virtqueue_get_avail_addr,
+    sym virtqueue_get_used_addr,
+    sym virtqueue_get_vring,
+    sym virtqueue_map_alloc_coherent,
+    sym virtqueue_map_free_coherent,
+    sym virtqueue_map_page_attrs,
+    sym virtqueue_unmap_page_attrs,
+    sym virtqueue_map_single_attrs,
+    sym virtqueue_unmap_single_attrs,
+    sym virtqueue_map_mapping_error,
+    sym virtqueue_map_need_sync,
+    sym virtqueue_map_sync_single_range_for_cpu,
+    sym virtqueue_map_sync_single_range_for_device,
+    options(att_syntax),
+);
 
 // The standard layout for the ring is a continuous chunk of memory which looks
 // like this.  We assume num is a power of 2.
@@ -10019,31 +9848,45 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_vir
 // We publish the used event index at the end of the available ring, and vice
 // versa. They are at the end for backwards compatibility.
 fn vring_init(vr: *mut vring, num: u32, p: *mut (), align: u64) {
-unsafe {
-(*vr).num = num;
-}
-unsafe {
-(*vr).desc = p as *mut vring_desc;
-}
-unsafe {
-(*vr).avail = (p as *mut u8).wrapping_offset((num as u64).wrapping_mul(core::mem::size_of::<vring_desc>() as u64) as isize) as *mut vring_avail;
-}
-unsafe {
-(*vr).used = ((((core::ptr::addr_of_mut!((*(*vr).avail).ring) as *mut u16).wrapping_offset(num as isize) as u64).wrapping_add(core::mem::size_of::<u16>() as u64).wrapping_add(align).wrapping_sub(1) & !align.wrapping_sub(1)) as *mut ()) as *mut vring_used;
-}
+    unsafe {
+        (*vr).num = num;
+        (*vr).desc = p as *mut vring_desc;
+        (*vr).avail = (p as *mut u8)
+            .wrapping_offset(
+                (num as u64).wrapping_mul(core::mem::size_of::<vring_desc>() as u64)
+                    as isize,
+            ) as *mut vring_avail;
+        (*vr).used = ((((core::ptr::addr_of_mut!((*(*vr).avail).ring) as *mut u16)
+                .wrapping_offset(num as isize) as u64)
+            .wrapping_add(core::mem::size_of::<u16>() as u64)
+            .wrapping_add(align)
+            .wrapping_sub(1) & !align.wrapping_sub(1)) as *mut ()) as *mut vring_used;
+    }
 }
 
 fn vring_size(num: u32, align: u64) -> u32 {
-((core::mem::size_of::<vring_desc>() as u64).wrapping_mul(num as u64).wrapping_add((core::mem::size_of::<u16>() as u64).wrapping_mul(3u32.wrapping_add(num) as u64)).wrapping_add(align).wrapping_sub(1) & !align.wrapping_sub(1)).wrapping_add((core::mem::size_of::<u16>() as u64).wrapping_mul(3)).wrapping_add((core::mem::size_of::<vring_used_elem>() as u64).wrapping_mul(num as u64)) as u32
+    ((core::mem::size_of::<vring_desc>() as u64)
+            .wrapping_mul(num as u64)
+            .wrapping_add(
+                (core::mem::size_of::<u16>() as u64)
+                    .wrapping_mul(3u32.wrapping_add(num) as u64),
+            )
+            .wrapping_add(align)
+            .wrapping_sub(1) & !align.wrapping_sub(1))
+        .wrapping_add((core::mem::size_of::<u16>() as u64).wrapping_mul(3))
+        .wrapping_add(
+            (core::mem::size_of::<vring_used_elem>() as u64).wrapping_mul(num as u64),
+        ) as u32
 }
 
 fn vring_need_event(event_idx: u16, new_idx: u16, old: u16) -> i32 {
-// Note: Xen has similar logic for notification hold-off
-// in include/xen/interface/io/ring.h with req_event and req_prod
-// corresponding to event_idx + 1 and new_idx respectively.
-// Note also that req_event and req_prod in Xen start at 1,
-// event indexes in virtio start at 0.
-((((new_idx as i32).wrapping_sub(event_idx as i32).wrapping_sub(1) as u16) as i32) < (((new_idx as i32).wrapping_sub(old as i32) as u16) as i32)) as i32
+    // Note: Xen has similar logic for notification hold-off
+    // in include/xen/interface/io/ring.h with req_event and req_prod
+    // corresponding to event_idx + 1 and new_idx respectively.
+    // Note also that req_event and req_prod in Xen start at 1,
+    // event indexes in virtio start at 0.
+    ((((new_idx as i32).wrapping_sub(event_idx as i32).wrapping_sub(1) as u16) as i32)
+        < (((new_idx as i32).wrapping_sub(old as i32) as u16) as i32)) as i32
 }
 
 #[repr(C)]
@@ -10052,7 +9895,6 @@ struct vring_packed_desc_event {
     off_wrap: u16,
     flags: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10063,127 +9905,91 @@ struct vring_packed_desc {
     flags: u16,
 }
 
-
 fn virtio_mb(weak_barriers: bool) {
-if weak_barriers {
-loop {
-kcsan_mb!();
-unsafe {
-core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_mb!();
-unsafe {
-core::arch::asm!("mfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
+    if weak_barriers {
+        kcsan_mb!();
+        unsafe {
+            core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
+        }
+    } else {
+        kcsan_mb!();
+        unsafe {
+            core::arch::asm!("mfence", options(nostack, att_syntax));
+        }
+    }
 }
 
 fn virtio_rmb(weak_barriers: bool) {
-if weak_barriers {
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
+    if weak_barriers {
+        kcsan_rmb!();
+        kcsan_rmb!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+    } else {
+        kcsan_rmb!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+    }
 }
 
 fn virtio_wmb(weak_barriers: bool) {
-if weak_barriers {
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
+    if weak_barriers {
+        kcsan_wmb!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+    } else {
+        kcsan_wmb!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+    }
 }
 
 fn virtio_legacy_is_little_endian() -> bool {
-true
+    true
 }
 
 fn __virtio16_to_cpu(little_endian: bool, val: u16) -> u16 {
-if little_endian {
-return val;
-} else {
-return __swab16!(val);
-}
+    if little_endian {
+        return (val as u16) as u16;
+    } else {
+        return __swab16!((val as u16) as u16);
+    }
 }
 
 fn __cpu_to_virtio16(little_endian: bool, val: u16) -> u16 {
-if little_endian {
-return val;
-} else {
-return __swab16!(val);
-}
+    if little_endian {
+        return ((val as u16) as u16) as u16;
+    } else {
+        return (__swab16!(val) as u16) as u16;
+    }
 }
 
 fn __virtio32_to_cpu(little_endian: bool, val: u32) -> u32 {
-if little_endian {
-return val;
-} else {
-return __swab32!(val);
-}
+    if little_endian {
+        return (val as u32) as u32;
+    } else {
+        return __swab32!((val as u32) as u32);
+    }
 }
 
 fn __cpu_to_virtio32(little_endian: bool, val: u32) -> u32 {
-if little_endian {
-return val;
-} else {
-return __swab32!(val);
-}
+    if little_endian {
+        return ((val as u32) as u32) as u32;
+    } else {
+        return (__swab32!(val) as u32) as u32;
+    }
 }
 
 fn __cpu_to_virtio64(little_endian: bool, val: u64) -> u64 {
-if little_endian {
-return val;
-} else {
-return __swab64!(val);
-}
+    if little_endian {
+        return ((val as u64) as u64) as u64;
+    } else {
+        return (__swab64!(val) as u64) as u64;
+    }
 }
 
 #[repr(C)]
@@ -10193,7 +9999,6 @@ struct virtio_shm_region {
     len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct virtqueue_info {
@@ -10201,7 +10006,6 @@ struct virtqueue_info {
     callback: Option<unsafe extern "C" fn(*mut virtqueue)>,
     ctx: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10226,7 +10030,6 @@ struct virtio_config_ops {
     enable_vq_after_reset: Option<unsafe extern "C" fn(*mut virtqueue) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct virtio_map_ops {
@@ -10241,54 +10044,59 @@ struct virtio_map_ops {
     max_mapping_size: Option<unsafe extern "C" fn(virtio_map) -> u64>,
 }
 
-
 fn __virtio_test_bit(vdev: *const virtio_device, fbit: u32) -> bool {
-virtio_features_test_bit(unsafe { (*vdev).__slate_anon_13.features_array.as_ptr() as *const u64 }, fbit)
+    virtio_features_test_bit(
+        unsafe { (*vdev).__slate_anon_13.features_array.as_ptr() },
+        fbit,
+    )
 }
 
 fn __virtio_clear_bit(vdev: *mut virtio_device, fbit: u32) {
-virtio_features_clear_bit(unsafe { (*vdev).__slate_anon_13.features_array.as_mut_ptr() as *mut u64 }, fbit);
+    virtio_features_clear_bit(
+        unsafe { (*vdev).__slate_anon_13.features_array.as_mut_ptr() },
+        fbit,
+    );
 }
 
 fn virtio_has_feature(vdev: *const virtio_device, fbit: u32) -> bool {
-if fbit < 28 {
-unsafe { virtio_check_driver_offered_feature(vdev, fbit) };
-}
-__virtio_test_bit(vdev, fbit)
+    if fbit < (VIRTIO_TRANSPORT_F_START as u32) {
+        unsafe { virtio_check_driver_offered_feature(vdev, fbit) };
+    }
+    __virtio_test_bit(vdev, fbit)
 }
 
 fn virtio_has_dma_quirk(vdev: *const virtio_device) -> bool {
-// Note the reverse polarity of the quirk feature (compared to most
-// other features), this is for compatibility with legacy systems.
-!virtio_has_feature(vdev, 33u32)
+    // Note the reverse polarity of the quirk feature (compared to most
+    // other features), this is for compatibility with legacy systems.
+    !virtio_has_feature(vdev, VIRTIO_F_ACCESS_PLATFORM as u32)
 }
 
 fn virtio_is_little_endian(vdev: *mut virtio_device) -> bool {
-virtio_has_feature(vdev as *const virtio_device, 32u32) || virtio_legacy_is_little_endian()
+    virtio_has_feature(vdev as *const virtio_device, VIRTIO_F_VERSION_1 as u32)
+        || virtio_legacy_is_little_endian()
 }
 
 fn virtio16_to_cpu(vdev: *mut virtio_device, val: u16) -> u16 {
-__virtio16_to_cpu(virtio_is_little_endian(vdev), val)
+    __virtio16_to_cpu(virtio_is_little_endian(vdev), val)
 }
 
 fn cpu_to_virtio16(vdev: *mut virtio_device, val: u16) -> u16 {
-__cpu_to_virtio16(virtio_is_little_endian(vdev), val)
+    __cpu_to_virtio16(virtio_is_little_endian(vdev), val)
 }
 
 fn virtio32_to_cpu(vdev: *mut virtio_device, val: u32) -> u32 {
-__virtio32_to_cpu(virtio_is_little_endian(vdev), val)
+    __virtio32_to_cpu(virtio_is_little_endian(vdev), val)
 }
 
 fn cpu_to_virtio32(vdev: *mut virtio_device, val: u32) -> u32 {
-__cpu_to_virtio32(virtio_is_little_endian(vdev), val)
+    __cpu_to_virtio32(virtio_is_little_endian(vdev), val)
 }
 
 fn cpu_to_virtio64(vdev: *mut virtio_device, val: u64) -> u64 {
-__cpu_to_virtio64(virtio_is_little_endian(vdev), val)
+    __cpu_to_virtio64(virtio_is_little_endian(vdev), val)
 }
 
-fn kmsan_handle_dma(phys: u64, size: u64, dir: u32) {
-}
+fn kmsan_handle_dma(phys: u64, size: u64, dir: u32) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10300,7 +10108,6 @@ struct vring_desc_state_split {
     indir_desc: *mut vring_desc,
     total_in_len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10318,7 +10125,6 @@ struct vring_desc_state_packed {
     total_in_len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vring_desc_extra {
@@ -10331,7 +10137,6 @@ struct vring_desc_extra {
     /// The next desc state in a list.
     next: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10354,7 +10159,6 @@ struct vring_virtqueue_split {
     vring_align: u32,
     may_reduce_num: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10381,7 +10185,6 @@ struct vring_virtqueue_packed {
     event_size_in_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct virtqueue_ops {
@@ -10397,7 +10200,6 @@ struct virtqueue_ops {
     resize: Option<unsafe extern "C" fn(*mut vring_virtqueue, u32) -> i32>,
     reset: Option<unsafe extern "C" fn(*mut vring_virtqueue)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10444,129 +10246,154 @@ struct vring_virtqueue {
     map: virtio_map,
 }
 
-
 // Accessors for device-writable fields in virtio rings.
 // These fields are concurrently written by the device and read by the driver.
 // Use READ_ONCE() to prevent compiler optimizations, document the
 // intentional data race and prevent KCSAN warnings.
 fn vring_read_split_used_idx(vq: *const vring_virtqueue) -> u16 {
-let mut __v0: u16;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_517() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.used).idx) as *const u16) };
-virtio16_to_cpu(unsafe { (*vq).vq.vdev }, __v0)
+    let __v0: *mut virtio_device = unsafe { (*vq).vq.vdev };
+    let mut __v1: u16;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u16>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_517() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.used).idx)
+                as *const u16,
+        )
+    };
+    virtio16_to_cpu(__v0, __v1)
 }
 
 fn vring_read_split_used_id(vq: *const vring_virtqueue, idx: u16) -> u32 {
-let mut __v0: u32;
-loop {
-if !(__native_word__6!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_518() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*(core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.used).ring) as *mut vring_used_elem).wrapping_offset((idx as i32) as isize)).id) as *const u32) };
-virtio32_to_cpu(unsafe { (*vq).vq.vdev }, __v0)
+    let __v0: *mut virtio_device = unsafe { (*vq).vq.vdev };
+    let mut __v1: u32;
+    if !(__native_word__6!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_518() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.used).ring)
+                    as *mut vring_used_elem)
+                .wrapping_offset(idx as isize)).id) as *const u32,
+        )
+    };
+    virtio32_to_cpu(__v0, __v1)
 }
 
 fn vring_read_split_used_len(vq: *const vring_virtqueue, idx: u16) -> u32 {
-let mut __v0: u32;
-loop {
-if !(__native_word__6!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_519() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*(core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.used).ring) as *mut vring_used_elem).wrapping_offset((idx as i32) as isize)).len) as *const u32) };
-virtio32_to_cpu(unsafe { (*vq).vq.vdev }, __v0)
+    let __v0: *mut virtio_device = unsafe { (*vq).vq.vdev };
+    let mut __v1: u32;
+    if !(__native_word__6!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_519() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.used).ring)
+                    as *mut vring_used_elem)
+                .wrapping_offset(idx as isize)).len) as *const u32,
+        )
+    };
+    virtio32_to_cpu(__v0, __v1)
 }
 
 fn vring_read_split_avail_event(vq: *const vring_virtqueue) -> u16 {
-let mut __v0: u16;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_520() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(((core::ptr::addr_of_mut!((*(*core::ptr::addr_of!((*vq).__slate_anon_13.split.vring)).used).ring) as *mut vring_used_elem).wrapping_offset((*core::ptr::addr_of!((*vq).__slate_anon_13.split.vring)).num as isize) as *mut u16) as *const u16) };
-virtio16_to_cpu(unsafe { (*vq).vq.vdev }, __v0)
+    let __v0: *mut virtio_device = unsafe { (*vq).vq.vdev };
+    let mut __v1: u16;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u16>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_520() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            ((core::ptr::addr_of_mut!((*(*core::ptr::addr_of!((*vq).__slate_anon_13.split.vring)).used).ring)
+                    as *mut vring_used_elem)
+                .wrapping_offset(
+                    (*core::ptr::addr_of!((*vq).__slate_anon_13.split.vring)).num
+                        as isize,
+                ) as *mut u16) as *const u16,
+        )
+    };
+    virtio16_to_cpu(__v0, __v1)
 }
 
 fn vring_read_packed_desc_flags(vq: *const vring_virtqueue, idx: u16) -> u16 {
-let mut __v0: u16;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_521() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((idx as i32) as isize)).flags) as *const u16) };
-__v0
+    let mut __v0: u16;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u16>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_521() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.packed.vring.desc
+                .wrapping_offset(idx as isize)).flags) as *const u16,
+        )
+    };
+    (__v0 as u16) as u16
 }
 
 fn vring_read_packed_desc_id(vq: *const vring_virtqueue, idx: u16) -> u16 {
-let mut __v0: u16;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_522() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((idx as i32) as isize)).id) as *const u16) };
-__v0
+    let mut __v0: u16;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u16>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_522() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.packed.vring.desc
+                .wrapping_offset(idx as isize)).id) as *const u16,
+        )
+    };
+    (__v0 as u16) as u16
 }
 
 fn vring_read_packed_desc_len(vq: *const vring_virtqueue, idx: u16) -> u32 {
-let mut __v0: u32;
-loop {
-if !(__native_word__6!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_523() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((idx as i32) as isize)).len) as *const u32) };
-__v0
+    let mut __v0: u32;
+    if !(__native_word__6!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_523() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.packed.vring.desc
+                .wrapping_offset(idx as isize)).len) as *const u32,
+        )
+    };
+    (__v0 as u32) as u32
 }
 
 // Helpers.
 fn virtqueue_is_packed(vq: *const vring_virtqueue) -> bool {
-((unsafe { (*vq).layout }) as u32) == 1 || ((unsafe { (*vq).layout }) as u32) == 3
+    (unsafe { (*vq).layout }) == VQ_LAYOUT_PACKED
+        || (unsafe { (*vq).layout }) == VQ_LAYOUT_PACKED_IN_ORDER
 }
 
 fn virtqueue_is_in_order(vq: *const vring_virtqueue) -> bool {
-((unsafe { (*vq).layout }) as u32) == 2 || ((unsafe { (*vq).layout }) as u32) == 3
+    (unsafe { (*vq).layout }) == VQ_LAYOUT_SPLIT_IN_ORDER
+        || (unsafe { (*vq).layout }) == VQ_LAYOUT_PACKED_IN_ORDER
 }
 
 fn virtqueue_use_indirect(vq: *const vring_virtqueue, total_sg: u32) -> bool {
-// If the host supports indirect descriptor tables, and we have multiple
-// buffers, then go indirect. FIXME: tune this threshold
-(unsafe { (*vq).indirect }) && total_sg > 1 && (unsafe { (*vq).vq.num_free }) != 0
+    // If the host supports indirect descriptor tables, and we have multiple
+    // buffers, then go indirect. FIXME: tune this threshold
+    (unsafe { (*vq).indirect }) && total_sg > 1 && (unsafe { (*vq).vq.num_free }) != 0
 }
 
 // Modern virtio devices have feature bits to specify whether they need a
@@ -10593,3377 +10420,4294 @@ fn virtqueue_use_indirect(vq: *const vring_virtqueue, total_sg: u32) -> bool {
 // taking into account all the above quirks, and use the DMA API
 // unconditionally on data path.
 fn vring_use_map_api(vdev: *const virtio_device) -> bool {
-if !virtio_has_dma_quirk(vdev) {
-return true;
-}
-// Otherwise, we are left to guess.
-//
-// In theory, it's possible to have a buggy QEMU-supposed
-// emulated Q35 IOMMU and Xen enabled at the same time.  On
-// such a configuration, virtio has never worked and will
-// not work without an even larger kludge.  Instead, enable
-// the DMA API if we're a Xen guest, which at least allows
-// all of the sensible Xen configurations to work correctly.
-if xen_domain!() {
-return true;
-}
-false
+    if !virtio_has_dma_quirk(vdev) {
+        return true;
+    }
+    // Otherwise, we are left to guess.
+    //
+    // In theory, it's possible to have a buggy QEMU-supposed
+    // emulated Q35 IOMMU and Xen enabled at the same time.  On
+    // such a configuration, virtio has never worked and will
+    // not work without an even larger kludge.  Instead, enable
+    // the DMA API if we're a Xen guest, which at least allows
+    // all of the sensible Xen configurations to work correctly.
+    if xen_domain!() {
+        return true;
+    }
+    false
 }
 
-fn vring_need_unmap_buffer(vring: *const vring_virtqueue, extra: *const vring_desc_extra) -> bool {
-(unsafe { (*vring).use_map_api }) && (unsafe { (*extra).addr }) != !0
+fn vring_need_unmap_buffer(
+    vring: *const vring_virtqueue,
+    extra: *const vring_desc_extra,
+) -> bool {
+    (unsafe { (*vring).use_map_api }) && (unsafe { (*extra).addr }) != DMA_MAPPING_ERROR
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtio_max_dma_size")]
 extern "C" fn virtio_max_dma_size(vdev: *const virtio_device) -> u64 {
-let mut max_segment_size: u64 = !0;
-if vring_use_map_api(vdev) {
-if !unsafe { (*vdev).map }.is_null() {
-max_segment_size = unsafe { unsafe { (*(*vdev).map).max_mapping_size }.unwrap()((*vdev).vmap) };
-} else {
-max_segment_size = unsafe { dma_max_mapping_size((*vdev).dev.parent) };
-}
-}
-max_segment_size
+    let mut max_segment_size: u64 = SIZE_MAX;
+    if vring_use_map_api(vdev) {
+        if !::slate_support::opaque_is_null(unsafe { (*vdev).map }) {
+            max_segment_size = unsafe {
+                (*(*vdev).map).max_mapping_size.unwrap()((*vdev).vmap)
+            };
+        } else {
+            max_segment_size = unsafe { dma_max_mapping_size((*vdev).dev.parent) };
+        }
+    }
+    max_segment_size
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtio_max_dma_size_524: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtio_device) -> u64>, *mut ()>(Some(virtio_max_dma_size)) };
+static mut __UNIQUE_ID_addressable_virtio_max_dma_size_524: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtio_device) -> u64>, *mut ()>(
+        Some(virtio_max_dma_size),
+    )
+};
 
-fn vring_alloc_queue(vdev: *mut virtio_device, size: u64, map_handle: *mut u64, flag: u32, map: virtio_map) -> *mut () {
-if vring_use_map_api(vdev as *const virtio_device) {
-return virtqueue_map_alloc_coherent(vdev, map, size, map_handle, flag);
-} else {
-let queue: *mut () = alloc_hooks!(unsafe { alloc_pages_exact_noprof(size.wrapping_add(4095u64) & 18446744073709547520u64, flag) });
-if !queue.is_null() {
-let phys_addr: u64 = virt_to_phys(queue as *mut ());
-unsafe {
-*map_handle = phys_addr;
-}
-// Sanity check: make sure we dind't truncate
-// the address.  The only arches I can find that
-// have 64-bit phys_addr_t but 32-bit dma_addr_t
-// are certain non-highmem MIPS and x86
-// configurations, but these configurations
-// should never allocate physical pages above 32
-// bits, so this is fine.  Just in case, throw a
-// warning and abort if we end up with an
-// unrepresentable address.
-let mut __v5: i64;
-let __ret_warn_on: i32 = ((unsafe { *map_handle }) != phys_addr) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("525: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 525b - ., 3; .popsection\n# {0}", const 525 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_vring_alloc_queue_6, sym __slate_asm_string_vring_alloc_queue_7, const 450 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("526: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 526b - ., 4; .popsection\n# {0}", const 526 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-if __v5 != 0 {
-unsafe { free_pages_exact(queue, PAGE_ALIGN!(size)) };
-return core::ptr::null_mut::<()>();
-}
-}
-return queue;
-}
+fn vring_alloc_queue(
+    vdev: *mut virtio_device,
+    size: u64,
+    map_handle: *mut u64,
+    flag: u32,
+    map: virtio_map,
+) -> *mut () {
+    if vring_use_map_api(vdev as *const virtio_device) {
+        return virtqueue_map_alloc_coherent(vdev, map, size, map_handle, flag);
+    } else {
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = unsafe {
+                alloc_pages_exact_noprof(
+                    size.wrapping_add(((1u64 << 12i32) as u64).wrapping_sub(1))
+                        & !((1u64 << 12i32) as u64).wrapping_sub(1),
+                    flag,
+                )
+            };
+            alloc_tag_restore!();
+        } else {
+            _res = unsafe {
+                alloc_pages_exact_noprof(
+                    size.wrapping_add(((1u64 << 12i32) as u64).wrapping_sub(1))
+                        & !((1u64 << 12i32) as u64).wrapping_sub(1),
+                    flag,
+                )
+            };
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        let queue: *mut () = __v0;
+        if !::slate_support::opaque_is_null(queue) {
+            let phys_addr: u64 = virt_to_phys(queue);
+            unsafe {
+                *map_handle = phys_addr as u64;
+            }
+            // Sanity check: make sure we dind't truncate
+            // the address.  The only arches I can find that
+            // have 64-bit phys_addr_t but 32-bit dma_addr_t
+            // are certain non-highmem MIPS and x86
+            // configurations, but these configurations
+            // should never allocate physical pages above 32
+            // bits, so this is fine.  Just in case, throw a
+            // warning and abort if we end up with an
+            // unrepresentable address.
+            let mut __v2: i64;
+            let __ret_warn_on: i32 = ((unsafe { *map_handle }) != phys_addr) as i32;
+            if unlikely__2!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "525: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 525b - ., 3; .popsection\n# {0}",
+                        const 525i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_vring_alloc_queue_3,
+                        sym __slate_asm_string_vring_alloc_queue_4,
+                        const 450i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "526: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 526b - ., 4; .popsection\n# {0}",
+                        const 526i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            __v2 = (__ret_warn_on != 0) as i64;
+            if __v2 != 0 {
+                unsafe { free_pages_exact(queue, PAGE_ALIGN!(size)) };
+                return core::ptr::null_mut::<()>();
+            }
+        }
+        return queue;
+    }
 }
 
-fn vring_free_queue(vdev: *mut virtio_device, size: u64, queue: *mut (), map_handle: u64, map: virtio_map) {
-if vring_use_map_api(vdev as *const virtio_device) {
-virtqueue_map_free_coherent(vdev, map, size, queue, map_handle);
-} else {
-unsafe { free_pages_exact(queue, PAGE_ALIGN!(size)) };
-}
+fn vring_free_queue(
+    vdev: *mut virtio_device,
+    size: u64,
+    queue: *mut (),
+    map_handle: u64,
+    map: virtio_map,
+) {
+    if vring_use_map_api(vdev as *const virtio_device) {
+        virtqueue_map_free_coherent(vdev, map, size, queue, map_handle);
+    } else {
+        unsafe { free_pages_exact(queue, PAGE_ALIGN!(size)) };
+    }
 }
 
 /// The DMA ops on various arches are rather gnarly right now, and
 /// making all of the arch DMA ops work on the vring device itself
 /// is a mess.
 fn vring_dma_dev(vq: *const vring_virtqueue) -> *mut device {
-unsafe { (*vq).map.dma_dev }
+    unsafe { (*vq).map.dma_dev }
 }
 
 fn vring_mapping_error(vq: *const vring_virtqueue, addr: u64) -> i32 {
-let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
-if !unsafe { (*vq).use_map_api } {
-return 0;
-}
-if !unsafe { (*vdev).map }.is_null() {
-return unsafe { unsafe { (*(*vdev).map).mapping_error }.unwrap()((*vq).map, addr) };
-} else {
-return dma_mapping_error(vring_dma_dev(vq), addr);
-}
+    let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
+    if !unsafe { (*vq).use_map_api } {
+        return 0;
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*vdev).map }) {
+        return unsafe { (*(*vdev).map).mapping_error.unwrap()((*vq).map, addr) };
+    } else {
+        return dma_mapping_error(vring_dma_dev(vq), addr);
+    }
 }
 
 /// Map one sg entry.
-fn vring_map_one_sg(vq: *const vring_virtqueue, sg: *mut scatterlist, direction: u32, addr: &mut u64, len: &mut u32, premapped: bool, attr: u64) -> i32 {
-if premapped {
-unsafe {
-*(addr as *mut u64) = sg_dma_address!(sg);
-}
-unsafe {
-*(len as *mut u32) = sg_dma_len!(sg);
-}
-return 0;
-}
-unsafe {
-*(len as *mut u32) = (*sg).length;
-}
-if !unsafe { (*vq).use_map_api } {
-// If DMA is not used, KMSAN doesn't know that the scatterlist
-// is initialized by the hardware. Explicitly check/unpoison it
-// depending on the direction.
-kmsan_handle_dma(sg_phys(sg), (unsafe { (*sg).length }) as u64, direction);
-unsafe {
-*(addr as *mut u64) = sg_phys(sg);
-}
-return 0;
-}
-// We can't use dma_map_sg, because we don't use scatterlists in
-// the way it expects (we don't guarantee that the scatterlist
-// will exist for the lifetime of the mapping).
-unsafe {
-*(addr as *mut u64) = virtqueue_map_page_attrs(core::ptr::addr_of!((*vq).vq), sg_page(sg), (*sg).offset as u64, (*sg).length as u64, direction, attr);
-}
-if vring_mapping_error(vq, unsafe { *(addr as *mut u64) }) != 0 {
-return 12i32.wrapping_neg();
-}
-0
+fn vring_map_one_sg(
+    vq: *const vring_virtqueue,
+    sg: *mut scatterlist,
+    direction: u32,
+    addr: &mut u64,
+    len: &mut u32,
+    premapped: bool,
+    attr: u64,
+) -> i32 {
+    if premapped {
+        *addr = sg_dma_address!(sg);
+        *len = sg_dma_len!(sg);
+        return 0;
+    }
+    *len = unsafe { (*sg).length };
+    if !unsafe { (*vq).use_map_api } {
+        // If DMA is not used, KMSAN doesn't know that the scatterlist
+        // is initialized by the hardware. Explicitly check/unpoison it
+        // depending on the direction.
+        kmsan_handle_dma(sg_phys(sg), unsafe { (*sg).length as u64 }, direction);
+        *addr = sg_phys(sg);
+        return 0;
+    }
+    // We can't use dma_map_sg, because we don't use scatterlists in
+    // the way it expects (we don't guarantee that the scatterlist
+    // will exist for the lifetime of the mapping).
+    *addr = unsafe {
+        virtqueue_map_page_attrs(
+            core::ptr::addr_of!((*vq).vq),
+            sg_page(sg),
+            (*sg).offset as u64,
+            (*sg).length as u64,
+            direction,
+            attr,
+        )
+    };
+    if vring_mapping_error(vq, *addr) != 0 {
+        return ENOMEM.wrapping_neg();
+    }
+    0
 }
 
-fn vring_map_single(vq: *const vring_virtqueue, cpu_addr: *mut (), size: u64, direction: u32) -> u64 {
-if !unsafe { (*vq).use_map_api } {
-return virt_to_phys(cpu_addr as *mut ());
-}
-virtqueue_map_single_attrs(unsafe { core::ptr::addr_of!((*vq).vq) }, cpu_addr, size, direction, 0u64)
+fn vring_map_single(
+    vq: *const vring_virtqueue,
+    cpu_addr: *mut (),
+    size: u64,
+    direction: u32,
+) -> u64 {
+    if !unsafe { (*vq).use_map_api } {
+        return virt_to_phys(cpu_addr) as u64;
+    }
+    virtqueue_map_single_attrs(
+        unsafe { core::ptr::addr_of!((*vq).vq) },
+        cpu_addr,
+        size,
+        direction,
+        0u64,
+    )
 }
 
 fn virtqueue_init(vq: *mut vring_virtqueue, num: u32) {
-unsafe {
-(*vq).vq.num_free = num;
-}
-if virtqueue_is_packed(vq as *const vring_virtqueue) {
-unsafe {
-(*vq).last_used_idx = 32768u16;
-}
-} else {
-unsafe {
-(*vq).last_used_idx = 0;
-}
-}
-unsafe {
-(*vq).last_used = 0;
-}
-unsafe {
-(*vq).event_triggered = false;
-}
-unsafe {
-(*vq).num_added = 0;
-}
+    unsafe {
+        (*vq).vq.num_free = num;
+    }
+    if virtqueue_is_packed(vq as *const vring_virtqueue) {
+        unsafe {
+            (*vq).last_used_idx = (0 | 1i32 << VRING_PACKED_EVENT_F_WRAP_CTR) as u16;
+        }
+    } else {
+        unsafe {
+            (*vq).last_used_idx = 0;
+        }
+    }
+    unsafe {
+        (*vq).last_used = 0;
+        (*vq).event_triggered = false;
+        (*vq).num_added = 0;
+    }
 }
 
 // Split ring specific functions - *_split().
-fn vring_unmap_one_split(vq: *const vring_virtqueue, extra: *mut vring_desc_extra) -> u32 {
-let mut flags: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u16 = core::ptr::addr_of_mut!(flags) as *mut u16;
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-*__slate_slot_0 = (*extra).flags;
-if (*__slate_slot_0 as i32) & 4 != 0 {
-if !(*vq).use_map_api {
-break '__join_0;
-}
-} else {
-if !vring_need_unmap_buffer(vq, extra as *const vring_desc_extra) {
-break '__join_0;
-}
-}
-virtqueue_unmap_page_attrs(core::ptr::addr_of!((*vq).vq), (*extra).addr, (*extra).len as u64, (if (*__slate_slot_0 as i32) & 2 != 0 { 2i32 } else { 1i32 }) as u32, 0u64);
-}
-return (*extra).next as u32;
-}
-}
-
-fn alloc_indirect_split(vq: *mut vring_virtqueue, total_sg: u32, mut gfp: u32) -> *mut vring_desc {
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut size: u32 = 0;
-// We require lowmem mappings for the descriptors because
-// otherwise virt_to_phys will give us bogus addresses in the
-// virtqueue.
-let __v0: u32 = gfp;
-gfp = __v0 & !(BIT!(1i32) as u32);
-size = (core::mem::size_of::<vring_desc>() as u64).wrapping_mul(total_sg as u64).wrapping_add((core::mem::size_of::<vring_desc_extra>() as u64).wrapping_mul(total_sg as u64)) as u32;
-let mut __v2: *mut ();
-let mut __v3: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(size as u64, gfp, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(size as u64, gfp, unsafe { *{
-__slate_compound_6 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_6)
-} });
-}
-__v3 = _res;
-__v2 = __v3;
-let desc: *mut vring_desc = __v2 as *mut vring_desc;
-if desc.is_null() {
-return core::ptr::null_mut::<vring_desc>();
-}
-let extra: *mut vring_desc_extra = desc.wrapping_offset(total_sg as isize) as *mut vring_desc_extra;
-for i in 0..total_sg {
-unsafe {
-(*extra.wrapping_offset(i as isize)).next = i.wrapping_add(1) as u16;
-}
-}
-desc
+fn vring_unmap_one_split(
+    vq: *const vring_virtqueue,
+    extra: *mut vring_desc_extra,
+) -> u32 {
+    let mut flags: u16 = 0;
+    flags = unsafe { (*extra).flags };
+    '__slate_break_0: {
+        if (flags as i32) & VRING_DESC_F_INDIRECT != 0 {
+            if !unsafe { (*vq).use_map_api } {
+                break '__slate_break_0;
+            }
+        } else {
+            if !vring_need_unmap_buffer(vq, extra as *const vring_desc_extra) {
+                break '__slate_break_0;
+            }
+        }
+        unsafe {
+            virtqueue_unmap_page_attrs(
+                core::ptr::addr_of!((*vq).vq),
+                (*extra).addr,
+                (*extra).len as u64,
+                (if (flags as i32) & VRING_DESC_F_WRITE != 0 {
+                    DMA_FROM_DEVICE as i32
+                } else {
+                    DMA_TO_DEVICE as i32
+                }) as u32,
+                0u64,
+            )
+        };
+    }
+    unsafe { (*extra).next as u32 }
 }
 
-fn virtqueue_add_desc_split(vq: *mut vring_virtqueue, desc: *mut vring_desc, extra: *mut vring_desc_extra, i: u32, addr: u64, len: u32, flags: u16, premapped: bool) -> u32 {
-let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
-let mut next: u16 = 0;
-unsafe {
-(*desc.wrapping_offset(i as isize)).flags = cpu_to_virtio16(vdev, flags);
+fn alloc_indirect_split(
+    vq: *mut vring_virtqueue,
+    total_sg: u32,
+    mut gfp: u32,
+) -> *mut vring_desc {
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut extra: *mut vring_desc_extra = core::ptr::null_mut();
+    let mut desc: *mut vring_desc = core::ptr::null_mut();
+    let mut size: u32 = 0;
+    // We require lowmem mappings for the descriptors because
+    // otherwise virt_to_phys will give us bogus addresses in the
+    // virtqueue.
+    gfp &= !__GFP_HIGHMEM!();
+    size = (core::mem::size_of::<vring_desc>() as u64)
+        .wrapping_mul(total_sg as u64)
+        .wrapping_add(
+            (core::mem::size_of::<vring_desc_extra>() as u64)
+                .wrapping_mul(total_sg as u64),
+        ) as u32;
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            size as u64,
+            gfp,
+            unsafe {
+                *{
+                    __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_2)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            size as u64,
+            gfp,
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    desc = __v0 as *mut vring_desc;
+    if ::slate_support::opaque_is_null(desc) {
+        return core::ptr::null_mut::<vring_desc>();
+    }
+    extra = desc.wrapping_offset(total_sg as isize) as *mut vring_desc_extra;
+    for i in 0..total_sg {
+        unsafe {
+            (*extra.wrapping_offset(i as isize)).next = i.wrapping_add(1) as u16;
+        }
+    }
+    desc
 }
-unsafe {
-(*desc.wrapping_offset(i as isize)).addr = cpu_to_virtio64(vdev, addr);
-}
-unsafe {
-(*desc.wrapping_offset(i as isize)).len = cpu_to_virtio32(vdev, len);
-}
-unsafe {
-(*extra.wrapping_offset(i as isize)).addr = if premapped { !0 } else { addr };
-}
-unsafe {
-(*extra.wrapping_offset(i as isize)).len = len;
-}
-unsafe {
-(*extra.wrapping_offset(i as isize)).flags = flags;
-}
-next = unsafe { (*extra.wrapping_offset(i as isize)).next };
-unsafe {
-(*desc.wrapping_offset(i as isize)).next = cpu_to_virtio16(vdev, next);
-}
-next as u32
+
+fn virtqueue_add_desc_split(
+    vq: *mut vring_virtqueue,
+    desc: *mut vring_desc,
+    extra: *mut vring_desc_extra,
+    i: u32,
+    addr: u64,
+    len: u32,
+    flags: u16,
+    premapped: bool,
+) -> u32 {
+    let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
+    let mut next: u16 = 0;
+    unsafe {
+        (*desc.wrapping_offset(i as isize)).flags = cpu_to_virtio16(vdev, flags);
+        (*desc.wrapping_offset(i as isize)).addr = cpu_to_virtio64(vdev, addr);
+        (*desc.wrapping_offset(i as isize)).len = cpu_to_virtio32(vdev, len);
+        (*extra.wrapping_offset(i as isize)).addr = if premapped {
+            DMA_MAPPING_ERROR
+        } else {
+            addr
+        };
+        (*extra.wrapping_offset(i as isize)).len = len;
+        (*extra.wrapping_offset(i as isize)).flags = flags;
+    }
+    next = unsafe { (*extra.wrapping_offset(i as isize)).next };
+    unsafe {
+        (*desc.wrapping_offset(i as isize)).next = cpu_to_virtio16(vdev, next);
+    }
+    next as u32
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_add_split")]
-extern "C" fn virtqueue_add_split(vq: *mut vring_virtqueue, sgs: *mut *mut scatterlist, total_sg: u32, out_sgs: u32, in_sgs: u32, data: *mut (), ctx: *mut (), premapped: bool, gfp: u32, attr: u64) -> i32 {
-// Now that the indirect table is filled in, map it.
-let mut addr: u64 = unsafe { core::mem::zeroed() };
-let mut flags: u16 = unsafe { core::mem::zeroed() };
-let mut len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut u32 = core::ptr::addr_of_mut!(len) as *mut u32;
-let mut addr_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut u64 = core::ptr::addr_of_mut!(addr_1) as *mut u64;
-let mut flags_1: u16 = unsafe { core::mem::zeroed() };
-let mut len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_37: *mut u32 = core::ptr::addr_of_mut!(len) as *mut u32;
-let mut addr_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_38: *mut u64 = core::ptr::addr_of_mut!(addr_2) as *mut u64;
-let mut indirect: core::mem::MaybeUninit<bool> = core::mem::MaybeUninit::uninit();
-let __slate_slot_43: *mut bool = core::ptr::addr_of_mut!(indirect) as *mut bool;
-let mut head: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_44: *mut i32 = core::ptr::addr_of_mut!(head) as *mut i32;
-// Total length for in-order
-let mut total_in_len: u32 = unsafe { core::mem::zeroed() };
-let mut sg_count: u32 = unsafe { core::mem::zeroed() };
-let mut err_idx: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_47: *mut u32 = core::ptr::addr_of_mut!(err_idx) as *mut u32;
-let mut descs_used: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_48: *mut u32 = core::ptr::addr_of_mut!(descs_used) as *mut u32;
-let mut avail: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_49: *mut u32 = core::ptr::addr_of_mut!(avail) as *mut u32;
-let mut n: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_50: *mut u32 = core::ptr::addr_of_mut!(n) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_51: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut desc: core::mem::MaybeUninit<*mut vring_desc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_52: *mut *mut vring_desc = core::ptr::addr_of_mut!(desc) as *mut *mut vring_desc;
-let mut sg: core::mem::MaybeUninit<*mut scatterlist> = core::mem::MaybeUninit::uninit();
-let __slate_slot_53: *mut *mut scatterlist = core::ptr::addr_of_mut!(sg) as *mut *mut scatterlist;
-let mut extra: core::mem::MaybeUninit<*mut vring_desc_extra> = core::mem::MaybeUninit::uninit();
-let __slate_slot_54: *mut *mut vring_desc_extra = core::ptr::addr_of_mut!(extra) as *mut *mut vring_desc_extra;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_54 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_53 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_52 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_51 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_50 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_49 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_48 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_47 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 4usize);
-sg_count = 0;
-total_in_len = 0;
-let __slate_auto_bytes_10 = __slate_slot_44 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_11 = __slate_slot_43 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 1usize);
-'__join_72: {
-loop {
-if unlikely!(data.is_null()) != 0 {
-break '__join_72;
-} else {
-if true {
-break;
-}
-}
-}
-'__join_68: {
-loop {
-if unlikely!(!ctx.is_null() && (*vq).indirect) != 0 {
-break '__join_68;
-} else {
-if true {
-break;
-}
-}
-}
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return 5i32.wrapping_neg();
-} else {
-'__join_61: {
-loop {
-if unlikely!(total_sg == 0) != 0 {
-break '__join_61;
-} else {
-if true {
-break;
-}
-}
-}
-*__slate_slot_44 = (*vq).free_head as i32;
-if virtqueue_use_indirect(vq as *const vring_virtqueue, total_sg) {
-*__slate_slot_52 = alloc_indirect_split(vq, total_sg, gfp);
-} else {
-*__slate_slot_52 = core::ptr::null_mut::<vring_desc>();
-let __ret_warn_on: i32 = (total_sg > (*vq).__slate_anon_13.split.vring.num && !(*vq).indirect) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("530: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 530b - ., 3; .popsection\n# {0}", const 530 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_virtqueue_add_split_55, sym __slate_asm_string_virtqueue_add_split_56, const 688 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("531: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 531b - ., 4; .popsection\n# {0}", const 531 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-}
-if !(*__slate_slot_52).is_null() {
-// Use a single buffer which doesn't continue
-*__slate_slot_43 = true;
-// Set up rest to use this indirect table.
-*__slate_slot_51 = 0;
-*__slate_slot_48 = 1;
-*__slate_slot_54 = (*__slate_slot_52).wrapping_offset(total_sg as isize) as *mut vring_desc_extra;
-} else {
-*__slate_slot_43 = false;
-*__slate_slot_52 = (*vq).__slate_anon_13.split.vring.desc;
-*__slate_slot_54 = (*vq).__slate_anon_13.split.desc_extra;
-*__slate_slot_51 = *__slate_slot_44 as u32;
-*__slate_slot_48 = total_sg;
-}
-if unlikely!((*vq).vq.num_free < *__slate_slot_48) != 0 {
-// FIXME: for historical reasons, we force a notify here if
-// there are outgoing parts to the buffer.  Presumably the
-// host should service the ring ASAP.
-if out_sgs != 0 {
-unsafe { (*vq).notify }.unwrap()(core::ptr::addr_of_mut!((*vq).vq));
-}
-if *__slate_slot_43 {
-kfree(*__slate_slot_52 as *const ());
-}
-return 28i32.wrapping_neg();
-} else {
-*__slate_slot_50 = 0;
-'__join_9: {
-while *__slate_slot_50 < out_sgs {
-*__slate_slot_53 = *sgs.wrapping_offset(*__slate_slot_50 as isize);
-while !(*__slate_slot_53).is_null() {
-let __slate_auto_bytes_1 = __slate_slot_38 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_37 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-flags_1 = 0;
-let __v34: u32 = sg_count.wrapping_add(1);
-sg_count = __v34;
-if __v34 != total_sg {
-flags_1 = ((flags_1 as i32) | 1) as u16;
-}
-if vring_map_one_sg(vq as *const vring_virtqueue, *__slate_slot_53, 1u32, &mut (*core::ptr::addr_of_mut!(*__slate_slot_38)), &mut (*core::ptr::addr_of_mut!(*__slate_slot_37)), premapped, attr) != 0 {
-break '__join_9;
-} else {
-// Note that we trust indirect descriptor
-// table since it use stream DMA mapping.
-*__slate_slot_51 = virtqueue_add_desc_split(vq, *__slate_slot_52, *__slate_slot_54, *__slate_slot_51, *__slate_slot_38, *__slate_slot_37, flags_1, premapped);
-*__slate_slot_53 = sg_next(*__slate_slot_53);
-}
-}
-let __v31: u32 = *__slate_slot_50;
-*__slate_slot_50 = __v31.wrapping_add(1);
-}
-while *__slate_slot_50 < out_sgs.wrapping_add(in_sgs) {
-*__slate_slot_53 = *sgs.wrapping_offset(*__slate_slot_50 as isize);
-while !(*__slate_slot_53).is_null() {
-let __slate_auto_bytes_12 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-flags = 2;
-let __v25: u32 = sg_count.wrapping_add(1);
-sg_count = __v25;
-if __v25 != total_sg {
-flags = ((flags as i32) | 1) as u16;
-}
-if vring_map_one_sg(vq as *const vring_virtqueue, *__slate_slot_53, 2u32, &mut (*core::ptr::addr_of_mut!(*__slate_slot_29)), &mut (*core::ptr::addr_of_mut!(*__slate_slot_28)), premapped, attr) != 0 {
-break '__join_9;
-} else {
-// Note that we trust indirect descriptor
-// table since it use stream DMA mapping.
-*__slate_slot_51 = virtqueue_add_desc_split(vq, *__slate_slot_52, *__slate_slot_54, *__slate_slot_51, *__slate_slot_29, *__slate_slot_28, flags, premapped);
-total_in_len = total_in_len.wrapping_add(*__slate_slot_28);
-*__slate_slot_53 = sg_next(*__slate_slot_53);
-}
-}
-let __v20: u32 = *__slate_slot_50;
-*__slate_slot_50 = __v20.wrapping_add(1);
-}
-if *__slate_slot_43 {
-addr = vring_map_single(vq as *const vring_virtqueue, *__slate_slot_52 as *mut (), (total_sg as u64).wrapping_mul(core::mem::size_of::<vring_desc>() as u64), 1u32);
-if vring_mapping_error(vq as *const vring_virtqueue, addr) != 0 {
-break '__join_9;
-} else {
-virtqueue_add_desc_split(vq, (*vq).__slate_anon_13.split.vring.desc, (*vq).__slate_anon_13.split.desc_extra, *__slate_slot_44 as u32, addr, (total_sg as u64).wrapping_mul(core::mem::size_of::<vring_desc>() as u64) as u32, 4u16, false);
-}
-}
-// We're using some buffers from the free list.
-let __v16: u32 = (*vq).vq.num_free;
-(*vq).vq.num_free = __v16.wrapping_sub(*__slate_slot_48);
-// Update free pointer
-if virtqueue_is_in_order(vq as *const vring_virtqueue) {
-let __v13: u32 = (*vq).free_head;
-(*vq).free_head = __v13.wrapping_add(*__slate_slot_48);
-if (*vq).free_head >= (*vq).__slate_anon_13.split.vring.num {
-let __v10: u32 = (*vq).free_head;
-(*vq).free_head = __v10.wrapping_sub((*vq).__slate_anon_13.split.vring.num);
-}
-(*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(*__slate_slot_44 as isize)).total_in_len = total_in_len;
-} else {
-if *__slate_slot_43 {
-(*vq).free_head = (*unsafe { (*vq).__slate_anon_13.split.desc_extra }.wrapping_offset(*__slate_slot_44 as isize)).next as u32;
-} else {
-(*vq).free_head = *__slate_slot_51;
-}
-}
-// Store token and indirect buffer state.
-(*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(*__slate_slot_44 as isize)).data = data;
-if *__slate_slot_43 {
-(*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(*__slate_slot_44 as isize)).indir_desc = *__slate_slot_52;
-} else {
-(*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(*__slate_slot_44 as isize)).indir_desc = ctx as *mut vring_desc;
-}
-// Put entry in available array (but don't update avail->idx until they
-// do sync).
-*__slate_slot_49 = (((*vq).__slate_anon_13.split.avail_idx_shadow as i32) as u32) & unsafe { (*vq).__slate_anon_13.split.vring.num }.wrapping_sub(1);
-*(core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.avail).ring) as *mut u16).wrapping_offset(*__slate_slot_49 as isize) = cpu_to_virtio16((*vq).vq.vdev, *__slate_slot_44 as u16);
-// Descriptors and available array need to be set before we expose the
-// new available array entries.
-virtio_wmb((*vq).weak_barriers);
-(*vq).__slate_anon_13.split.avail_idx_shadow = ((*vq).__slate_anon_13.split.avail_idx_shadow as i32).wrapping_add(1) as u16;
-(*(*vq).__slate_anon_13.split.vring.avail).idx = cpu_to_virtio16((*vq).vq.vdev, (*vq).__slate_anon_13.split.avail_idx_shadow);
-let __v4: u32 = (*vq).num_added;
-(*vq).num_added = __v4.wrapping_add(1);
-// This is very unlikely, but theoretically possible.  Kick
-// just in case.
-if unlikely!((*vq).num_added == 65535u32) != 0 {
-virtqueue_kick(core::ptr::addr_of_mut!((*vq).vq));
-}
-return 0;
-}
-*__slate_slot_47 = *__slate_slot_51;
-if *__slate_slot_43 {
-*__slate_slot_51 = 0;
-} else {
-*__slate_slot_51 = *__slate_slot_44 as u32;
-}
-*__slate_slot_50 = 0;
-while *__slate_slot_50 < total_sg {
-if *__slate_slot_51 == *__slate_slot_47 {
-break;
-} else {
-*__slate_slot_51 = vring_unmap_one_split(vq as *const vring_virtqueue, (*__slate_slot_54).wrapping_offset(*__slate_slot_51 as isize));
-let __v1: u32 = *__slate_slot_50;
-*__slate_slot_50 = __v1.wrapping_add(1);
-}
-}
-if *__slate_slot_43 {
-kfree(*__slate_slot_52 as *const ());
-}
-return 12i32.wrapping_neg();
-}
-}
-core::arch::asm!("529: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 529b - ., 3; .popsection\n# {0}", const 529 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_split_57, sym __slate_asm_string_virtqueue_add_split_58, const 680 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-core::arch::asm!("528: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 528b - ., 3; .popsection\n# {0}", const 528 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_split_59, sym __slate_asm_string_virtqueue_add_split_60, const 671 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("527: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 527b - ., 3; .popsection\n# {0}", const 527 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_split_61, sym __slate_asm_string_virtqueue_add_split_62, const 670 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn virtqueue_add_split(
+    vq: *mut vring_virtqueue,
+    sgs: *mut *mut scatterlist,
+    total_sg: u32,
+    out_sgs: u32,
+    in_sgs: u32,
+    data: *mut (),
+    ctx: *mut (),
+    premapped: bool,
+    gfp: u32,
+    attr: u64,
+) -> i32 {
+    let mut extra: *mut vring_desc_extra = core::ptr::null_mut();
+    let mut sg: *mut scatterlist = core::ptr::null_mut();
+    let mut desc: *mut vring_desc = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let mut n: u32 = 0;
+    let mut avail: u32 = 0;
+    let mut descs_used: u32 = 0;
+    let mut err_idx: u32 = 0;
+    let mut sg_count: u32 = 0;
+    // Total length for in-order
+    let mut total_in_len: u32 = 0;
+    let mut head: i32 = 0;
+    let mut indirect: bool = false;
+    if unlikely!(::slate_support::opaque_is_null(data)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "527: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 527b - ., 3; .popsection\n# {0}",
+                const 527i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_add_split_0,
+                sym __slate_asm_string_virtqueue_add_split_1,
+                const 670i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(!::slate_support::opaque_is_null(ctx) && unsafe { (*vq).indirect })
+        != 0 {
+        unsafe {
+            core::arch::asm!(
+                "528: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 528b - ., 3; .popsection\n# {0}",
+                const 528i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_add_split_2,
+                sym __slate_asm_string_virtqueue_add_split_3,
+                const 671i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return EIO.wrapping_neg();
+    }
+    if unlikely!(total_sg == 0) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "529: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 529b - ., 3; .popsection\n# {0}",
+                const 529i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_add_split_4,
+                sym __slate_asm_string_virtqueue_add_split_5,
+                const 680i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    head = unsafe { (*vq).free_head as i32 };
+    if virtqueue_use_indirect(vq as *const vring_virtqueue, total_sg) {
+        desc = alloc_indirect_split(vq, total_sg, gfp);
+    } else {
+        desc = core::ptr::null_mut::<vring_desc>();
+        let __ret_warn_on: i32 = (total_sg
+            > unsafe { (*vq).__slate_anon_13.split.vring.num }
+            && !unsafe { (*vq).indirect }) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "530: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 530b - ., 3; .popsection\n# {0}",
+                    const 530i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_virtqueue_add_split_6,
+                    sym __slate_asm_string_virtqueue_add_split_7,
+                    const 688i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "531: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 531b - ., 4; .popsection\n# {0}",
+                    const 531i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
+    if !::slate_support::opaque_is_null(desc) {
+        // Use a single buffer which doesn't continue
+        indirect = true;
+        // Set up rest to use this indirect table.
+        i = 0;
+        descs_used = 1;
+        extra = desc.wrapping_offset(total_sg as isize) as *mut vring_desc_extra;
+    } else {
+        indirect = false;
+        desc = unsafe { (*vq).__slate_anon_13.split.vring.desc };
+        extra = unsafe { (*vq).__slate_anon_13.split.desc_extra };
+        i = head as u32;
+        descs_used = total_sg;
+    }
+    if unlikely!((unsafe { (*vq).vq.num_free }) < descs_used) != 0 {
+        unsafe {
+            no_printk!(
+                c"\x017Can't add buf len %i - avail = %i\n".as_ptr() as *mut u8,
+                descs_used,
+                (*vq).vq.num_free
+            );
+        }
+        // FIXME: for historical reasons, we force a notify here if
+        // there are outgoing parts to the buffer.  Presumably the
+        // host should service the ring ASAP.
+        if out_sgs != 0 {
+            unsafe { (*vq).notify.unwrap()(core::ptr::addr_of_mut!((*vq).vq)) };
+        }
+        if indirect {
+            unsafe { kfree(desc as *const ()) };
+        }
+        return ENOSPC.wrapping_neg();
+    }
+    '__slate_break_9: {
+        n = 0;
+        while n < out_sgs {
+            sg = unsafe { *sgs.wrapping_offset(n as isize) };
+            while !::slate_support::opaque_is_null(sg) {
+                let mut addr: u64 = 0;
+                let mut len: u32 = 0;
+                let mut flags: u16 = 0;
+                let __v10: u32 = sg_count.wrapping_add(1);
+                sg_count = __v10;
+                if __v10 != total_sg {
+                    flags = ((flags as i32) | VRING_DESC_F_NEXT) as u16;
+                }
+                if vring_map_one_sg(
+                    vq as *const vring_virtqueue,
+                    sg,
+                    DMA_TO_DEVICE,
+                    &mut addr,
+                    &mut len,
+                    premapped,
+                    attr,
+                ) != 0 {
+                    break '__slate_break_9;
+                }
+                // Note that we trust indirect descriptor
+                // table since it use stream DMA mapping.
+                i = virtqueue_add_desc_split(
+                    vq,
+                    desc,
+                    extra,
+                    i,
+                    addr,
+                    len,
+                    flags,
+                    premapped,
+                );
+                sg = sg_next(sg);
+            }
+            n = n.wrapping_add(1);
+        }
+        while n < out_sgs.wrapping_add(in_sgs) {
+            sg = unsafe { *sgs.wrapping_offset(n as isize) };
+            while !::slate_support::opaque_is_null(sg) {
+                let mut addr: u64 = 0;
+                let mut len: u32 = 0;
+                let mut flags: u16 = VRING_DESC_F_WRITE as u16;
+                let __v13: u32 = sg_count.wrapping_add(1);
+                sg_count = __v13;
+                if __v13 != total_sg {
+                    flags = ((flags as i32) | VRING_DESC_F_NEXT) as u16;
+                }
+                if vring_map_one_sg(
+                    vq as *const vring_virtqueue,
+                    sg,
+                    DMA_FROM_DEVICE,
+                    &mut addr,
+                    &mut len,
+                    premapped,
+                    attr,
+                ) != 0 {
+                    break '__slate_break_9;
+                }
+                // Note that we trust indirect descriptor
+                // table since it use stream DMA mapping.
+                i = virtqueue_add_desc_split(
+                    vq,
+                    desc,
+                    extra,
+                    i,
+                    addr,
+                    len,
+                    flags,
+                    premapped,
+                );
+                total_in_len = total_in_len.wrapping_add(len);
+                sg = sg_next(sg);
+            }
+            n = n.wrapping_add(1);
+        }
+        if indirect {
+            // Now that the indirect table is filled in, map it.
+            let addr: u64 = vring_map_single(
+                vq as *const vring_virtqueue,
+                desc as *mut (),
+                (total_sg as u64)
+                    .wrapping_mul(core::mem::size_of::<vring_desc>() as u64),
+                DMA_TO_DEVICE,
+            );
+            if vring_mapping_error(vq as *const vring_virtqueue, addr) != 0 {
+                break '__slate_break_9;
+            }
+            unsafe {
+                virtqueue_add_desc_split(
+                    vq,
+                    (*vq).__slate_anon_13.split.vring.desc,
+                    (*vq).__slate_anon_13.split.desc_extra,
+                    head as u32,
+                    addr,
+                    (total_sg as u64)
+                        .wrapping_mul(core::mem::size_of::<vring_desc>() as u64) as u32,
+                    VRING_DESC_F_INDIRECT as u16,
+                    false,
+                )
+            };
+        }
+        // We're using some buffers from the free list.
+        unsafe {
+            (*vq).vq.num_free = (*vq).vq.num_free.wrapping_sub(descs_used);
+        }
+        // Update free pointer
+        if virtqueue_is_in_order(vq as *const vring_virtqueue) {
+            unsafe {
+                (*vq).free_head = (*vq).free_head.wrapping_add(descs_used);
+            }
+            if unsafe { (*vq).free_head >= (*vq).__slate_anon_13.split.vring.num } {
+                unsafe {
+                    (*vq).free_head = (*vq).free_head
+                        .wrapping_sub((*vq).__slate_anon_13.split.vring.num);
+                }
+            }
+            unsafe {
+                (*(*vq).__slate_anon_13.split.desc_state
+                    .wrapping_offset(head as isize)).total_in_len = total_in_len;
+            }
+        } else {
+            if indirect {
+                unsafe {
+                    (*vq).free_head = (*(*vq).__slate_anon_13.split.desc_extra
+                        .wrapping_offset(head as isize)).next as u32;
+                }
+            } else {
+                unsafe {
+                    (*vq).free_head = i;
+                }
+            }
+        }
+        // Store token and indirect buffer state.
+        unsafe {
+            (*(*vq).__slate_anon_13.split.desc_state
+                .wrapping_offset(head as isize)).data = data;
+        }
+        if indirect {
+            unsafe {
+                (*(*vq).__slate_anon_13.split.desc_state
+                    .wrapping_offset(head as isize)).indir_desc = desc;
+            }
+        } else {
+            unsafe {
+                (*(*vq).__slate_anon_13.split.desc_state
+                    .wrapping_offset(head as isize)).indir_desc = ctx as *mut vring_desc;
+            }
+        }
+        // Put entry in available array (but don't update avail->idx until they
+        // do sync).
+        avail = unsafe {
+            ((*vq).__slate_anon_13.split.avail_idx_shadow as u32)
+                & (*vq).__slate_anon_13.split.vring.num.wrapping_sub(1)
+        };
+        unsafe {
+            *(core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.avail).ring)
+                    as *mut u16)
+                .wrapping_offset(avail as isize) = cpu_to_virtio16(
+                (*vq).vq.vdev,
+                head as u16,
+            );
+        }
+        // Descriptors and available array need to be set before we expose the
+        // new available array entries.
+        virtio_wmb(unsafe { (*vq).weak_barriers });
+        unsafe {
+            (*vq).__slate_anon_13.split.avail_idx_shadow = ((*vq).__slate_anon_13.split.avail_idx_shadow
+                    as i32)
+                .wrapping_add(1) as u16;
+            (*(*vq).__slate_anon_13.split.vring.avail).idx = cpu_to_virtio16(
+                (*vq).vq.vdev,
+                (*vq).__slate_anon_13.split.avail_idx_shadow,
+            );
+            (*vq).num_added = (*vq).num_added.wrapping_add(1);
+        }
+        no_printk!(c"\x017Added buffer head %i to %p\n".as_ptr() as *mut u8, head, vq);
+        // This is very unlikely, but theoretically possible.  Kick
+        // just in case.
+        if unlikely!(
+            (unsafe { (*vq).num_added }) == ((1i32 << 16i32).wrapping_sub(1) as u32)
+        ) != 0 {
+            virtqueue_kick(unsafe { core::ptr::addr_of_mut!((*vq).vq) });
+        }
+        return 0;
+    }
+    err_idx = i;
+    if indirect {
+        i = 0;
+    } else {
+        i = head as u32;
+    }
+    n = 0;
+    while n < total_sg {
+        if i == err_idx {
+            break;
+        }
+        i = vring_unmap_one_split(
+            vq as *const vring_virtqueue,
+            extra.wrapping_offset(i as isize),
+        );
+        n = n.wrapping_add(1);
+    }
+    if indirect {
+        unsafe { kfree(desc as *const ()) };
+    }
+    ENOMEM.wrapping_neg()
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_kick_prepare_split")]
 extern "C" fn virtqueue_kick_prepare_split(vq: *mut vring_virtqueue) -> bool {
-let mut new: u16 = 0;
-let mut old: u16 = 0;
-let mut needs_kick: bool = false;
-// We need to expose available array entries before checking avail
-// event.
-virtio_mb(unsafe { (*vq).weak_barriers });
-old = (((unsafe { (*vq).__slate_anon_13.split.avail_idx_shadow }) as i32) as u32).wrapping_sub(unsafe { (*vq).num_added }) as u16;
-new = unsafe { (*vq).__slate_anon_13.split.avail_idx_shadow };
-unsafe {
-(*vq).num_added = 0;
-}
-if unsafe { (*vq).event } {
-needs_kick = vring_need_event(vring_read_split_avail_event(vq as *const vring_virtqueue), new, old) != 0;
-} else {
-needs_kick = ((unsafe { (*(*vq).__slate_anon_13.split.vring.used).flags }) as i32) & (cpu_to_virtio16(unsafe { (*vq).vq.vdev }, 1u16) as i32) == 0;
-}
-needs_kick
+    let mut new: u16 = 0;
+    let mut old: u16 = 0;
+    let mut needs_kick: bool = false;
+    // We need to expose available array entries before checking avail
+    // event.
+    virtio_mb(unsafe { (*vq).weak_barriers });
+    old = unsafe {
+        ((*vq).__slate_anon_13.split.avail_idx_shadow as u32)
+            .wrapping_sub((*vq).num_added) as u16
+    };
+    new = unsafe { (*vq).__slate_anon_13.split.avail_idx_shadow };
+    unsafe {
+        (*vq).num_added = 0;
+    }
+    if unsafe { (*vq).event } {
+        needs_kick = vring_need_event(
+            vring_read_split_avail_event(vq as *const vring_virtqueue),
+            new,
+            old,
+        ) != 0;
+    } else {
+        needs_kick = (unsafe { (*(*vq).__slate_anon_13.split.vring.used).flags as i32 })
+            & (cpu_to_virtio16(unsafe { (*vq).vq.vdev }, VRING_USED_F_NO_NOTIFY as u16)
+                as i32) == 0;
+    }
+    needs_kick
 }
 
 fn detach_indirect_split(vq: *mut vring_virtqueue, head: u32) {
-let mut extra: *mut vring_desc_extra = unsafe { (*vq).__slate_anon_13.split.desc_extra };
-let indir_desc: *mut vring_desc = unsafe { (*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(head as isize)).indir_desc };
-let mut len: u32 = 0;
-let mut num: u32 = 0;
-// Free the indirect table, if any, now that it's unmapped.
-if indir_desc.is_null() {
-return;
-}
-len = unsafe { (*unsafe { (*vq).__slate_anon_13.split.desc_extra }.wrapping_offset(head as isize)).len };
-loop {
-if unlikely!(((unsafe { (*unsafe { (*vq).__slate_anon_13.split.desc_extra }.wrapping_offset(head as isize)).flags }) as i32) & 4 == 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("532: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 532b - ., 3; .popsection\n# {0}", const 532 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_detach_indirect_split_0, sym __slate_asm_string_detach_indirect_split_1, const 886 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-loop {
-if unlikely!(len == 0 || (len as u64) % (core::mem::size_of::<vring_desc>() as u64) != 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("533: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 533b - ., 3; .popsection\n# {0}", const 533 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_detach_indirect_split_5, sym __slate_asm_string_detach_indirect_split_6, const 887 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-num = ((len as u64) / (core::mem::size_of::<vring_desc>() as u64)) as u32;
-extra = indir_desc.wrapping_offset(num as isize) as *mut vring_desc_extra;
-if unsafe { (*vq).use_map_api } {
-for j in 0..num {
-vring_unmap_one_split(vq as *const vring_virtqueue, extra.wrapping_offset(j as isize));
-}
-}
-unsafe { kfree(indir_desc as *const ()) };
-unsafe {
-(*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(head as isize)).indir_desc = core::ptr::null_mut::<vring_desc>();
-}
+    let mut extra: *mut vring_desc_extra = unsafe {
+        (*vq).__slate_anon_13.split.desc_extra
+    };
+    let indir_desc: *mut vring_desc = unsafe {
+        (*(*vq).__slate_anon_13.split.desc_state
+            .wrapping_offset(head as isize)).indir_desc
+    };
+    let mut len: u32 = 0;
+    let mut num: u32 = 0;
+    // Free the indirect table, if any, now that it's unmapped.
+    if ::slate_support::opaque_is_null(indir_desc) {
+        return;
+    }
+    len = unsafe {
+        (*(*vq).__slate_anon_13.split.desc_extra.wrapping_offset(head as isize)).len
+    };
+    if unlikely!(
+        !((unsafe {
+            (*(*vq).__slate_anon_13.split.desc_extra
+                .wrapping_offset(head as isize)).flags as i32
+        }) & VRING_DESC_F_INDIRECT != 0)
+    ) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "532: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 532b - ., 3; .popsection\n# {0}",
+                const 532i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_detach_indirect_split_0,
+                sym __slate_asm_string_detach_indirect_split_1,
+                const 886i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(
+        len == 0 || (len as u64) % (core::mem::size_of::<vring_desc>() as u64) != 0
+    ) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "533: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 533b - ., 3; .popsection\n# {0}",
+                const 533i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_detach_indirect_split_2,
+                sym __slate_asm_string_detach_indirect_split_3,
+                const 887i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    num = ((len as u64) / (core::mem::size_of::<vring_desc>() as u64)) as u32;
+    extra = indir_desc.wrapping_offset(num as isize) as *mut vring_desc_extra;
+    if unsafe { (*vq).use_map_api } {
+        for j in 0..num {
+            vring_unmap_one_split(
+                vq as *const vring_virtqueue,
+                extra.wrapping_offset(j as isize),
+            );
+        }
+    }
+    unsafe { kfree(indir_desc as *const ()) };
+    unsafe {
+        (*(*vq).__slate_anon_13.split.desc_state
+            .wrapping_offset(head as isize)).indir_desc = core::ptr::null_mut::<vring_desc>();
+    }
 }
 
-fn detach_buf_split_in_order(vq: *mut vring_virtqueue, head: u32, ctx: *mut *mut ()) -> u32 {
-let mut i: u32 = 0;
-let nextflag: u16 = cpu_to_virtio16(unsafe { (*vq).vq.vdev }, 1u16);
-// Clear data ptr.
-unsafe {
-(*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(head as isize)).data = core::ptr::null_mut::<()>();
-}
-let extra: *mut vring_desc_extra = unsafe { (*vq).__slate_anon_13.split.desc_extra };
-// Put back on free list: unmap first-level descriptors and find end
-i = head;
-while ((unsafe { (*unsafe { (*vq).__slate_anon_13.split.vring.desc }.wrapping_offset(i as isize)).flags }) as i32) & (nextflag as i32) != 0 {
-i = vring_unmap_one_split(vq as *const vring_virtqueue, extra.wrapping_offset(i as isize));
-let __v1: u32 = unsafe { (*vq).vq.num_free };
-unsafe {
-(*vq).vq.num_free = __v1.wrapping_add(1);
-}
-}
-vring_unmap_one_split(vq as *const vring_virtqueue, extra.wrapping_offset(i as isize));
-// Plus final descriptor
-let __v5: u32 = unsafe { (*vq).vq.num_free };
-unsafe {
-(*vq).vq.num_free = __v5.wrapping_add(1);
-}
-if unsafe { (*vq).indirect } {
-detach_indirect_split(vq, head);
-} else {
-if !ctx.is_null() {
-unsafe {
-*ctx = (*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(head as isize)).indir_desc as *mut ();
-}
-}
-}
-i
+fn detach_buf_split_in_order(
+    vq: *mut vring_virtqueue,
+    head: u32,
+    ctx: *mut *mut (),
+) -> u32 {
+    let mut extra: *mut vring_desc_extra = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let nextflag: u16 = cpu_to_virtio16(
+        unsafe { (*vq).vq.vdev },
+        VRING_DESC_F_NEXT as u16,
+    );
+    // Clear data ptr.
+    unsafe {
+        (*(*vq).__slate_anon_13.split.desc_state.wrapping_offset(head as isize)).data = core::ptr::null_mut::<()>();
+    }
+    extra = unsafe { (*vq).__slate_anon_13.split.desc_extra };
+    // Put back on free list: unmap first-level descriptors and find end
+    i = head;
+    while (unsafe {
+        (*(*vq).__slate_anon_13.split.vring.desc.wrapping_offset(i as isize)).flags
+            as i32
+    }) & (nextflag as i32) != 0 {
+        i = vring_unmap_one_split(
+            vq as *const vring_virtqueue,
+            extra.wrapping_offset(i as isize),
+        );
+        unsafe {
+            (*vq).vq.num_free = (*vq).vq.num_free.wrapping_add(1);
+        }
+    }
+    vring_unmap_one_split(
+        vq as *const vring_virtqueue,
+        extra.wrapping_offset(i as isize),
+    );
+    // Plus final descriptor
+    unsafe {
+        (*vq).vq.num_free = (*vq).vq.num_free.wrapping_add(1);
+    }
+    if unsafe { (*vq).indirect } {
+        detach_indirect_split(vq, head);
+    } else {
+        if !::slate_support::opaque_is_null(ctx) {
+            unsafe {
+                *ctx = (*(*vq).__slate_anon_13.split.desc_state
+                    .wrapping_offset(head as isize)).indir_desc as *mut ();
+            }
+        }
+    }
+    i
 }
 
 fn detach_buf_split(vq: *mut vring_virtqueue, head: u32, ctx: *mut *mut ()) {
-let i: u32 = detach_buf_split_in_order(vq, head, ctx);
-unsafe {
-(*unsafe { (*vq).__slate_anon_13.split.desc_extra }.wrapping_offset(i as isize)).next = (*vq).free_head as u16;
-}
-unsafe {
-(*vq).free_head = head;
-}
+    let i: u32 = detach_buf_split_in_order(vq, head, ctx);
+    unsafe {
+        (*(*vq).__slate_anon_13.split.desc_extra.wrapping_offset(i as isize)).next = (*vq).free_head
+            as u16;
+        (*vq).free_head = head;
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_poll_split")]
-extern "C" fn virtqueue_poll_split(vq: *const vring_virtqueue, last_used_idx: u32) -> bool {
-((last_used_idx as u16) as i32) != (vring_read_split_used_idx(vq) as i32)
+extern "C" fn virtqueue_poll_split(
+    vq: *const vring_virtqueue,
+    last_used_idx: u32,
+) -> bool {
+    ((last_used_idx as u16) as i32) != (vring_read_split_used_idx(vq) as i32)
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.more_used_split")]
 extern "C" fn more_used_split(vq: *const vring_virtqueue) -> bool {
-virtqueue_poll_split(vq, (unsafe { (*vq).last_used_idx }) as u32)
+    virtqueue_poll_split(vq, unsafe { (*vq).last_used_idx as u32 })
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.more_used_split_in_order")]
 extern "C" fn more_used_split_in_order(vq: *const vring_virtqueue) -> bool {
-if (unsafe { (*vq).batch_last.id }) != !0 {
-return true;
-}
-virtqueue_poll_split(vq, (unsafe { (*vq).last_used_idx }) as u32)
+    if (unsafe { (*vq).batch_last.id }) != UINT_MAX {
+        return true;
+    }
+    virtqueue_poll_split(vq, unsafe { (*vq).last_used_idx as u32 })
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_buf_ctx_split")]
-extern "C" fn virtqueue_get_buf_ctx_split(vq: *mut vring_virtqueue, len: *mut u32, ctx: *mut *mut ()) -> *mut () {
-let mut i: u32 = 0;
-let mut last_used: u16 = 0;
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return core::ptr::null_mut::<()>();
-}
-if !more_used_split(vq as *const vring_virtqueue) {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017No more buffers in queue\n".as_ptr() as *const u8) };
-}
-__v0 = 0;
-return core::ptr::null_mut::<()>();
-}
-// Only get used array entries after they have been exposed by host.
-virtio_rmb(unsafe { (*vq).weak_barriers });
-last_used = ((((unsafe { (*vq).last_used_idx }) as i32) as u32) & unsafe { (*vq).__slate_anon_13.split.vring.num }.wrapping_sub(1)) as u16;
-i = vring_read_split_used_id(vq as *const vring_virtqueue, last_used);
-unsafe {
-*len = vring_read_split_used_len(vq as *const vring_virtqueue, last_used);
-}
-if unlikely!(i >= unsafe { (*vq).__slate_anon_13.split.vring.num }) != 0 {
-loop {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev) as *const device, c"%s:id %u out of range\n".as_ptr() as *const u8, (*vq).vq.name, i) };
-unsafe {
-(*vq).broken = true;
-}
-if true {
-break;
-}
-}
-return core::ptr::null_mut::<()>();
-}
-if unlikely!(unsafe { (*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(i as isize)).data }.is_null()) != 0 {
-loop {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev) as *const device, c"%s:id %u is not a head!\n".as_ptr() as *const u8, (*vq).vq.name, i) };
-unsafe {
-(*vq).broken = true;
-}
-if true {
-break;
-}
-}
-return core::ptr::null_mut::<()>();
-}
-// detach_buf_split clears data, so grab it now.
-let ret: *mut () = unsafe { (*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(i as isize)).data };
-detach_buf_split(vq, i, ctx);
-unsafe {
-(*vq).last_used_idx = ((*vq).last_used_idx as i32).wrapping_add(1) as u16;
-}
-// If we expect an interrupt for the next entry, tell host
-// by writing event index and flush out the write before
-// the read in the next get_buf call.
-if ((unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow }) as i32) & 1 == 0 {
-loop {
-if unsafe { (*vq).weak_barriers } {
-loop {
-kcsan_mb!();
-loop {
-let mut __v9: u16;
-let mut __ai_ptr: *mut u16 = unsafe { core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring) as *mut u16 }.wrapping_offset((unsafe { (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num }) as isize);
-kcsan_mb!();
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u16>() as u64);
-let mut __v11: u16;
-let mut __ret: u16 = cpu_to_virtio16(unsafe { (*vq).vq.vdev }, unsafe { (*vq).last_used_idx });
-match (const { core::mem::size_of::<u16>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u16;
-core::arch::asm!("xchgb {0:l}, ({1:r})", inlateout(reg) __ret as u16 => __t0, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-}
-2 => {
-unsafe {
-let __t1: u16;
-core::arch::asm!("xchgw {0:x}, ({1:r})", inlateout(reg) __ret as u16 => __t1, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-}
-4 => {
-unsafe {
-let __t2: u16;
-core::arch::asm!("xchgl {0:x}, ({1:r})", inlateout(reg) __ret as u16 => __t2, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t2 as u16) };
-}
-}
-8 => {
-unsafe {
-let __t3: u16;
-core::arch::asm!("xchgq {0:r}, ({1:r})", inlateout(reg) __ret as u16 => __t3, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t3 as u16) };
-}
-}
-_ => {
-unsafe { __xchg_wrong_size() };
-}
-}
-__v11 = __ret;
-__v9 = __v11;
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_534() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!(*unsafe { core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring) as *mut u16 }.wrapping_offset((unsafe { (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num }) as isize), cpu_to_virtio16(unsafe { (*vq).vq.vdev }, unsafe { (*vq).last_used_idx }));
-if true {
-break;
-}
-}
-loop {
-kcsan_mb!();
-unsafe {
-core::arch::asm!("mfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
-ret
+extern "C" fn virtqueue_get_buf_ctx_split(
+    vq: *mut vring_virtqueue,
+    len: *mut u32,
+    ctx: *mut *mut (),
+) -> *mut () {
+    let mut ret: *mut () = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let mut last_used: u16 = 0;
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    if !more_used_split(vq as *const vring_virtqueue) {
+        no_printk__2!(c"\x017No more buffers in queue\n".as_ptr() as *mut u8);
+        return core::ptr::null_mut::<()>();
+    }
+    // Only get used array entries after they have been exposed by host.
+    virtio_rmb(unsafe { (*vq).weak_barriers });
+    last_used = unsafe {
+        (((*vq).last_used_idx as u32)
+            & (*vq).__slate_anon_13.split.vring.num.wrapping_sub(1)) as u16
+    };
+    i = vring_read_split_used_id(vq as *const vring_virtqueue, last_used);
+    unsafe {
+        *len = vring_read_split_used_len(vq as *const vring_virtqueue, last_used);
+    }
+    if unlikely!(i >= unsafe { (*vq).__slate_anon_13.split.vring.num }) != 0 {
+        unsafe {
+            dev_err!(
+                core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev),
+                c"%s:id %u out of range\n".as_ptr() as *mut u8,
+                (*vq).vq.name,
+                i
+            );
+            (*vq).broken = true;
+        }
+        return core::ptr::null_mut::<()>();
+    }
+    if (unsafe {
+        unlikely!(
+            (*(*vq).__slate_anon_13.split.desc_state.wrapping_offset(i as isize)).data
+                .is_null()
+        )
+    }) != 0 {
+        unsafe {
+            dev_err!(
+                core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev),
+                c"%s:id %u is not a head!\n".as_ptr() as *mut u8,
+                (*vq).vq.name,
+                i
+            );
+            (*vq).broken = true;
+        }
+        return core::ptr::null_mut::<()>();
+    }
+    // detach_buf_split clears data, so grab it now.
+    ret = unsafe {
+        (*(*vq).__slate_anon_13.split.desc_state.wrapping_offset(i as isize)).data
+    };
+    detach_buf_split(vq, i, ctx);
+    unsafe {
+        (*vq).last_used_idx = ((*vq).last_used_idx as i32).wrapping_add(1) as u16;
+    }
+    // If we expect an interrupt for the next entry, tell host
+    // by writing event index and flush out the write before
+    // the read in the next get_buf call.
+    if (unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow as i32 })
+        & VRING_AVAIL_F_NO_INTERRUPT == 0 {
+        if unsafe { (*vq).weak_barriers } {
+            kcsan_mb!();
+            let __ai_ptr: *mut u16 = unsafe {
+                (core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring)
+                        as *mut u16)
+                    .wrapping_offset(
+                        (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num
+                            as isize,
+                    )
+            };
+            kcsan_mb!();
+            instrument_atomic_read_write(
+                __ai_ptr as *const (),
+                core::mem::size_of::<u16>() as u64,
+            );
+            let mut __v1: u16;
+            let mut __ret: u16 = unsafe {
+                cpu_to_virtio16((*vq).vq.vdev, (*vq).last_used_idx)
+            };
+            match (const { core::mem::size_of::<u16>() }) as u64 {
+                1 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgb {0:l}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                2 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgw {0:x}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                4 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgl {0:x}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                8 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgq {0:r}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                _ => {
+                    unsafe { __xchg_wrong_size() };
+                }
+            }
+            __v1 = __ret;
+        } else {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<u16>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_534() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__2!(
+                    *(core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring)
+                            as *mut u16)
+                        .wrapping_offset(
+                            (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num
+                                as isize,
+                        ),
+                    cpu_to_virtio16((*vq).vq.vdev, (*vq).last_used_idx)
+                );
+            }
+            kcsan_mb!();
+            unsafe {
+                core::arch::asm!("mfence", options(nostack, att_syntax));
+            }
+        }
+    }
+    ret
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_buf_ctx_split_in_order")]
-extern "C" fn virtqueue_get_buf_ctx_split_in_order(vq: *mut vring_virtqueue, len: *mut u32, ctx: *mut *mut ()) -> *mut () {
-let num: u32 = unsafe { (*vq).__slate_anon_13.split.vring.num };
-let num_free: u32 = unsafe { (*vq).vq.num_free };
-let mut last_used: u16 = 0;
-let mut last_used_idx: u16 = 0;
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return core::ptr::null_mut::<()>();
-}
-last_used = ((((unsafe { (*vq).last_used }) as i32) as u32) & num.wrapping_sub(1)) as u16;
-last_used_idx = ((((unsafe { (*vq).last_used_idx }) as i32) as u32) & num.wrapping_sub(1)) as u16;
-if (unsafe { (*vq).batch_last.id }) == !0 {
-if !more_used_split_in_order(vq as *const vring_virtqueue) {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017No more buffers in queue\n".as_ptr() as *const u8) };
-}
-__v0 = 0;
-return core::ptr::null_mut::<()>();
-}
-// Only get used array entries after they have been
-// exposed by host.
-virtio_rmb(unsafe { (*vq).weak_barriers });
-unsafe {
-(*vq).batch_last.id = vring_read_split_used_id(vq as *const vring_virtqueue, last_used_idx);
-}
-unsafe {
-(*vq).batch_last.len = vring_read_split_used_len(vq as *const vring_virtqueue, last_used_idx);
-}
-}
-if (unsafe { (*vq).batch_last.id }) == ((last_used as i32) as u32) {
-unsafe {
-(*vq).batch_last.id = !0;
-}
-unsafe {
-*len = (*vq).batch_last.len;
-}
-} else {
-unsafe {
-*len = (*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset((last_used as i32) as isize)).total_in_len;
-}
-}
-if unlikely!(unsafe { (*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset((last_used as i32) as isize)).data }.is_null()) != 0 {
-loop {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev) as *const device, c"%s:id %u is not a head!\n".as_ptr() as *const u8, (*vq).vq.name, last_used as i32) };
-unsafe {
-(*vq).broken = true;
-}
-if true {
-break;
-}
-}
-return core::ptr::null_mut::<()>();
-}
-// detach_buf_split clears data, so grab it now.
-let ret: *mut () = unsafe { (*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset((last_used as i32) as isize)).data };
-detach_buf_split_in_order(vq, last_used as u32, ctx);
-unsafe {
-(*vq).last_used_idx = ((*vq).last_used_idx as i32).wrapping_add(1) as u16;
-}
-unsafe {
-(*vq).last_used = (((*vq).last_used as i32) as u32).wrapping_add(unsafe { (*vq).vq.num_free }.wrapping_sub(num_free)) as u16;
-}
-// If we expect an interrupt for the next entry, tell host
-// by writing event index and flush out the write before
-// the read in the next get_buf call.
-if ((unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow }) as i32) & 1 == 0 {
-loop {
-if unsafe { (*vq).weak_barriers } {
-loop {
-kcsan_mb!();
-loop {
-let mut __v10: u16;
-let mut __ai_ptr: *mut u16 = unsafe { core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring) as *mut u16 }.wrapping_offset((unsafe { (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num }) as isize);
-kcsan_mb!();
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u16>() as u64);
-let mut __v12: u16;
-let mut __ret: u16 = cpu_to_virtio16(unsafe { (*vq).vq.vdev }, unsafe { (*vq).last_used_idx });
-match (const { core::mem::size_of::<u16>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u16;
-core::arch::asm!("xchgb {0:l}, ({1:r})", inlateout(reg) __ret as u16 => __t0, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-}
-2 => {
-unsafe {
-let __t1: u16;
-core::arch::asm!("xchgw {0:x}, ({1:r})", inlateout(reg) __ret as u16 => __t1, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-}
-4 => {
-unsafe {
-let __t2: u16;
-core::arch::asm!("xchgl {0:x}, ({1:r})", inlateout(reg) __ret as u16 => __t2, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t2 as u16) };
-}
-}
-8 => {
-unsafe {
-let __t3: u16;
-core::arch::asm!("xchgq {0:r}, ({1:r})", inlateout(reg) __ret as u16 => __t3, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t3 as u16) };
-}
-}
-_ => {
-unsafe { __xchg_wrong_size() };
-}
-}
-__v12 = __ret;
-__v10 = __v12;
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_535() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!(*unsafe { core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring) as *mut u16 }.wrapping_offset((unsafe { (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num }) as isize), cpu_to_virtio16(unsafe { (*vq).vq.vdev }, unsafe { (*vq).last_used_idx }));
-if true {
-break;
-}
-}
-loop {
-kcsan_mb!();
-unsafe {
-core::arch::asm!("mfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
-ret
+extern "C" fn virtqueue_get_buf_ctx_split_in_order(
+    vq: *mut vring_virtqueue,
+    len: *mut u32,
+    ctx: *mut *mut (),
+) -> *mut () {
+    let mut ret: *mut () = core::ptr::null_mut();
+    let num: u32 = unsafe { (*vq).__slate_anon_13.split.vring.num };
+    let num_free: u32 = unsafe { (*vq).vq.num_free };
+    let mut last_used: u16 = 0;
+    let mut last_used_idx: u16 = 0;
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    last_used = ((unsafe { (*vq).last_used as u32 }) & num.wrapping_sub(1)) as u16;
+    last_used_idx = ((unsafe { (*vq).last_used_idx as u32 }) & num.wrapping_sub(1))
+        as u16;
+    if (unsafe { (*vq).batch_last.id }) == UINT_MAX {
+        if !more_used_split_in_order(vq as *const vring_virtqueue) {
+            no_printk__2!(c"\x017No more buffers in queue\n".as_ptr() as *mut u8);
+            return core::ptr::null_mut::<()>();
+        }
+        // Only get used array entries after they have been
+        // exposed by host.
+        virtio_rmb(unsafe { (*vq).weak_barriers });
+        unsafe {
+            (*vq).batch_last.id = vring_read_split_used_id(
+                vq as *const vring_virtqueue,
+                last_used_idx,
+            );
+            (*vq).batch_last.len = vring_read_split_used_len(
+                vq as *const vring_virtqueue,
+                last_used_idx,
+            );
+        }
+    }
+    if (unsafe { (*vq).batch_last.id }) == (last_used as u32) {
+        unsafe {
+            (*vq).batch_last.id = UINT_MAX;
+            *len = (*vq).batch_last.len;
+        }
+    } else {
+        unsafe {
+            *len = (*(*vq).__slate_anon_13.split.desc_state
+                .wrapping_offset(last_used as isize)).total_in_len;
+        }
+    }
+    if (unsafe {
+        unlikely!(
+            (*(*vq).__slate_anon_13.split.desc_state
+                    .wrapping_offset(last_used as isize)).data
+                .is_null()
+        )
+    }) != 0 {
+        unsafe {
+            dev_err!(
+                core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev),
+                c"%s:id %u is not a head!\n".as_ptr() as *mut u8,
+                (*vq).vq.name,
+                last_used as i32
+            );
+            (*vq).broken = true;
+        }
+        return core::ptr::null_mut::<()>();
+    }
+    // detach_buf_split clears data, so grab it now.
+    ret = unsafe {
+        (*(*vq).__slate_anon_13.split.desc_state
+            .wrapping_offset(last_used as isize)).data
+    };
+    detach_buf_split_in_order(vq, last_used as u32, ctx);
+    unsafe {
+        (*vq).last_used_idx = ((*vq).last_used_idx as i32).wrapping_add(1) as u16;
+        (*vq).last_used = ((*vq).last_used as u32)
+            .wrapping_add((*vq).vq.num_free.wrapping_sub(num_free)) as u16;
+    }
+    // If we expect an interrupt for the next entry, tell host
+    // by writing event index and flush out the write before
+    // the read in the next get_buf call.
+    if (unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow as i32 })
+        & VRING_AVAIL_F_NO_INTERRUPT == 0 {
+        if unsafe { (*vq).weak_barriers } {
+            kcsan_mb!();
+            let __ai_ptr: *mut u16 = unsafe {
+                (core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring)
+                        as *mut u16)
+                    .wrapping_offset(
+                        (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num
+                            as isize,
+                    )
+            };
+            kcsan_mb!();
+            instrument_atomic_read_write(
+                __ai_ptr as *const (),
+                core::mem::size_of::<u16>() as u64,
+            );
+            let mut __v1: u16;
+            let mut __ret: u16 = unsafe {
+                cpu_to_virtio16((*vq).vq.vdev, (*vq).last_used_idx)
+            };
+            match (const { core::mem::size_of::<u16>() }) as u64 {
+                1 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgb {0:l}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                2 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgw {0:x}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                4 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgl {0:x}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                8 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgq {0:r}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                _ => {
+                    unsafe { __xchg_wrong_size() };
+                }
+            }
+            __v1 = __ret;
+        } else {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<u16>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_535() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__2!(
+                    *(core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring)
+                            as *mut u16)
+                        .wrapping_offset(
+                            (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num
+                                as isize,
+                        ),
+                    cpu_to_virtio16((*vq).vq.vdev, (*vq).last_used_idx)
+                );
+            }
+            kcsan_mb!();
+            unsafe {
+                core::arch::asm!("mfence", options(nostack, att_syntax));
+            }
+        }
+    }
+    ret
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_disable_cb_split")]
 extern "C" fn virtqueue_disable_cb_split(vq: *mut vring_virtqueue) {
-if ((unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow }) as i32) & 1 == 0 {
-unsafe {
-(*vq).__slate_anon_13.split.avail_flags_shadow = (((*vq).__slate_anon_13.split.avail_flags_shadow as i32) | 1) as u16;
-}
-// If device triggered an event already it won't trigger one again:
-// no need to disable.
-if unsafe { (*vq).event_triggered } {
-return;
-}
-if unsafe { (*vq).event } {
-unsafe {
-*(core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring) as *mut u16).wrapping_offset((*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num as isize) = 0;
-}
-} else {
-unsafe {
-(*(*vq).__slate_anon_13.split.vring.avail).flags = cpu_to_virtio16((*vq).vq.vdev, (*vq).__slate_anon_13.split.avail_flags_shadow);
-}
-}
-// TODO: this is a hack. Figure out a cleaner value to write.
-}
+    if (unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow as i32 })
+        & VRING_AVAIL_F_NO_INTERRUPT == 0 {
+        unsafe {
+            (*vq).__slate_anon_13.split.avail_flags_shadow = (((*vq).__slate_anon_13.split.avail_flags_shadow
+                as i32) | VRING_AVAIL_F_NO_INTERRUPT) as u16;
+        }
+        // If device triggered an event already it won't trigger one again:
+        // no need to disable.
+        if unsafe { (*vq).event_triggered } {
+            return;
+        }
+        if unsafe { (*vq).event } {
+            unsafe {
+                *(core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring)
+                        as *mut u16)
+                    .wrapping_offset(
+                        (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num
+                            as isize,
+                    ) = 0x0;
+            }
+        } else {
+            unsafe {
+                (*(*vq).__slate_anon_13.split.vring.avail).flags = cpu_to_virtio16(
+                    (*vq).vq.vdev,
+                    (*vq).__slate_anon_13.split.avail_flags_shadow,
+                );
+            }
+        } // TODO: this is a hack. Figure out a cleaner value to write.
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_enable_cb_prepare_split")]
 extern "C" fn virtqueue_enable_cb_prepare_split(vq: *mut vring_virtqueue) -> u32 {
-let mut last_used_idx: u16 = 0;
-// We optimistically turn back on interrupts, then check if there was
-// more to do.
-//
-// Depending on the VIRTIO_RING_F_EVENT_IDX feature, we need to
-// either clear the flags bit or point the event index at the next
-// entry. Always do both to keep code simple.
-if ((unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow }) as i32) & 1 != 0 {
-let __v2: u16 = (((unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow }) as i32) & !1) as u16;
-unsafe {
-(*vq).__slate_anon_13.split.avail_flags_shadow = __v2;
-}
-if !unsafe { (*vq).event } {
-unsafe {
-(*(*vq).__slate_anon_13.split.vring.avail).flags = cpu_to_virtio16((*vq).vq.vdev, (*vq).__slate_anon_13.split.avail_flags_shadow);
-}
-}
-}
-let __v3: u16 = unsafe { (*vq).last_used_idx };
-last_used_idx = __v3;
-unsafe {
-*(core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring) as *mut u16).wrapping_offset((*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num as isize) = cpu_to_virtio16((*vq).vq.vdev, __v3);
-}
-last_used_idx as u32
+    let mut last_used_idx: u16 = 0;
+    // We optimistically turn back on interrupts, then check if there was
+    // more to do.
+    //
+    // Depending on the VIRTIO_RING_F_EVENT_IDX feature, we need to
+    // either clear the flags bit or point the event index at the next
+    // entry. Always do both to keep code simple.
+    if (unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow as i32 })
+        & VRING_AVAIL_F_NO_INTERRUPT != 0 {
+        unsafe {
+            (*vq).__slate_anon_13.split.avail_flags_shadow = (((*vq).__slate_anon_13.split.avail_flags_shadow
+                as i32) & !VRING_AVAIL_F_NO_INTERRUPT) as u16;
+        }
+        if !unsafe { (*vq).event } {
+            unsafe {
+                (*(*vq).__slate_anon_13.split.vring.avail).flags = cpu_to_virtio16(
+                    (*vq).vq.vdev,
+                    (*vq).__slate_anon_13.split.avail_flags_shadow,
+                );
+            }
+        }
+    }
+    let __v0: u16 = unsafe { (*vq).last_used_idx };
+    last_used_idx = __v0;
+    unsafe {
+        *(core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring)
+                as *mut u16)
+            .wrapping_offset(
+                (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num
+                    as isize,
+            ) = cpu_to_virtio16((*vq).vq.vdev, __v0);
+    }
+    last_used_idx as u32
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_enable_cb_delayed_split")]
 extern "C" fn virtqueue_enable_cb_delayed_split(vq: *mut vring_virtqueue) -> bool {
-let mut bufs: u16 = 0;
-// We optimistically turn back on interrupts, then check if there was
-// more to do.
-//
-// Depending on the VIRTIO_RING_F_USED_EVENT_IDX feature, we need to
-// either clear the flags bit or point the event index at the next
-// entry. Always update the event index to keep code simple.
-if ((unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow }) as i32) & 1 != 0 {
-let __v2: u16 = (((unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow }) as i32) & !1) as u16;
-unsafe {
-(*vq).__slate_anon_13.split.avail_flags_shadow = __v2;
-}
-if !unsafe { (*vq).event } {
-unsafe {
-(*(*vq).__slate_anon_13.split.vring.avail).flags = cpu_to_virtio16((*vq).vq.vdev, (*vq).__slate_anon_13.split.avail_flags_shadow);
-}
-}
-}
-// TODO: tune this threshold
-bufs = (((((unsafe { (*vq).__slate_anon_13.split.avail_idx_shadow }) as i32).wrapping_sub((unsafe { (*vq).last_used_idx }) as i32) as u16) as i32).wrapping_mul(3) / 4) as u16;
-loop {
-if unsafe { (*vq).weak_barriers } {
-loop {
-kcsan_mb!();
-loop {
-let mut __v4: u16;
-let mut __ai_ptr: *mut u16 = unsafe { core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring) as *mut u16 }.wrapping_offset((unsafe { (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num }) as isize);
-kcsan_mb!();
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u16>() as u64);
-let mut __v6: u16;
-let mut __ret: u16 = cpu_to_virtio16(unsafe { (*vq).vq.vdev }, ((unsafe { (*vq).last_used_idx }) as i32).wrapping_add(bufs as i32) as u16);
-match (const { core::mem::size_of::<u16>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u16;
-core::arch::asm!("xchgb {0:l}, ({1:r})", inlateout(reg) __ret as u16 => __t0, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-}
-2 => {
-unsafe {
-let __t1: u16;
-core::arch::asm!("xchgw {0:x}, ({1:r})", inlateout(reg) __ret as u16 => __t1, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-}
-4 => {
-unsafe {
-let __t2: u16;
-core::arch::asm!("xchgl {0:x}, ({1:r})", inlateout(reg) __ret as u16 => __t2, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t2 as u16) };
-}
-}
-8 => {
-unsafe {
-let __t3: u16;
-core::arch::asm!("xchgq {0:r}, ({1:r})", inlateout(reg) __ret as u16 => __t3, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t3 as u16) };
-}
-}
-_ => {
-unsafe { __xchg_wrong_size() };
-}
-}
-__v6 = __ret;
-__v4 = __v6;
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_536() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!(*unsafe { core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring) as *mut u16 }.wrapping_offset((unsafe { (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num }) as isize), cpu_to_virtio16(unsafe { (*vq).vq.vdev }, ((unsafe { (*vq).last_used_idx }) as i32).wrapping_add(bufs as i32) as u16));
-if true {
-break;
-}
-}
-loop {
-kcsan_mb!();
-unsafe {
-core::arch::asm!("mfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if unlikely!((((vring_read_split_used_idx(vq as *const vring_virtqueue) as i32).wrapping_sub((unsafe { (*vq).last_used_idx }) as i32) as u16) as i32) > (bufs as i32)) != 0 {
-return false;
-}
-true
+    let mut bufs: u16 = 0;
+    // We optimistically turn back on interrupts, then check if there was
+    // more to do.
+    //
+    // Depending on the VIRTIO_RING_F_USED_EVENT_IDX feature, we need to
+    // either clear the flags bit or point the event index at the next
+    // entry. Always update the event index to keep code simple.
+    if (unsafe { (*vq).__slate_anon_13.split.avail_flags_shadow as i32 })
+        & VRING_AVAIL_F_NO_INTERRUPT != 0 {
+        unsafe {
+            (*vq).__slate_anon_13.split.avail_flags_shadow = (((*vq).__slate_anon_13.split.avail_flags_shadow
+                as i32) & !VRING_AVAIL_F_NO_INTERRUPT) as u16;
+        }
+        if !unsafe { (*vq).event } {
+            unsafe {
+                (*(*vq).__slate_anon_13.split.vring.avail).flags = cpu_to_virtio16(
+                    (*vq).vq.vdev,
+                    (*vq).__slate_anon_13.split.avail_flags_shadow,
+                );
+            }
+        }
+    }
+    // TODO: tune this threshold
+    bufs = ((unsafe {
+        ((((*vq).__slate_anon_13.split.avail_idx_shadow as i32)
+                .wrapping_sub((*vq).last_used_idx as i32) as u16) as i32)
+            .wrapping_mul(3)
+    }) / 4) as u16;
+    if unsafe { (*vq).weak_barriers } {
+        kcsan_mb!();
+        let __ai_ptr: *mut u16 = unsafe {
+            (core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring)
+                    as *mut u16)
+                .wrapping_offset(
+                    (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num
+                        as isize,
+                )
+        };
+        kcsan_mb!();
+        instrument_atomic_read_write(
+            __ai_ptr as *const (),
+            core::mem::size_of::<u16>() as u64,
+        );
+        let mut __v0: u16;
+        let mut __ret: u16 = unsafe {
+            cpu_to_virtio16(
+                (*vq).vq.vdev,
+                ((*vq).last_used_idx as i32).wrapping_add(bufs as i32) as u16,
+            )
+        };
+        match (const { core::mem::size_of::<u16>() }) as u64 {
+            1 => {
+                unsafe {
+                    core::arch::asm!(
+                        "xchgb {0:l}, ({1:r})",
+                        inlateout(reg) __ret => __ret,
+                        in(reg) __ai_ptr,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            2 => {
+                unsafe {
+                    core::arch::asm!(
+                        "xchgw {0:x}, ({1:r})",
+                        inlateout(reg) __ret => __ret,
+                        in(reg) __ai_ptr,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            4 => {
+                unsafe {
+                    core::arch::asm!(
+                        "xchgl {0:x}, ({1:r})",
+                        inlateout(reg) __ret => __ret,
+                        in(reg) __ai_ptr,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            8 => {
+                unsafe {
+                    core::arch::asm!(
+                        "xchgq {0:r}, ({1:r})",
+                        inlateout(reg) __ret => __ret,
+                        in(reg) __ai_ptr,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            _ => {
+                unsafe { __xchg_wrong_size() };
+            }
+        }
+        __v0 = __ret;
+    } else {
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<u16>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_536() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__2!(
+                *(core::ptr::addr_of_mut!((*(*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).avail).ring)
+                        as *mut u16)
+                    .wrapping_offset(
+                        (*core::ptr::addr_of_mut!((*vq).__slate_anon_13.split.vring)).num
+                            as isize,
+                    ),
+                cpu_to_virtio16(
+                    (*vq).vq.vdev,
+                    ((*vq).last_used_idx as i32).wrapping_add(bufs as i32) as u16,
+                )
+            );
+        }
+        kcsan_mb!();
+        unsafe {
+            core::arch::asm!("mfence", options(nostack, att_syntax));
+        }
+    }
+    if unlikely!(
+        (((vring_read_split_used_idx(vq as *const vring_virtqueue) as i32)
+            .wrapping_sub(unsafe { (*vq).last_used_idx as i32 }) as u16) as i32)
+            > (bufs as i32)
+    ) != 0 {
+        return false;
+    }
+    true
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_detach_unused_buf_split")]
 extern "C" fn virtqueue_detach_unused_buf_split(vq: *mut vring_virtqueue) -> *mut () {
-let mut i: u32 = 0;
-while i < unsafe { (*vq).__slate_anon_13.split.vring.num } {
-if !unsafe { (*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(i as isize)).data }.is_null() {
-// detach_buf_split clears data, so grab it now.
-let buf: *mut () = unsafe { (*unsafe { (*vq).__slate_anon_13.split.desc_state }.wrapping_offset(i as isize)).data };
-if virtqueue_is_in_order(vq as *const vring_virtqueue) {
-detach_buf_split_in_order(vq, i, core::ptr::null_mut::<*mut ()>());
-} else {
-detach_buf_split(vq, i, core::ptr::null_mut::<*mut ()>());
-}
-unsafe {
-(*vq).__slate_anon_13.split.avail_idx_shadow = ((*vq).__slate_anon_13.split.avail_idx_shadow as i32).wrapping_sub(1) as u16;
-}
-unsafe {
-(*(*vq).__slate_anon_13.split.vring.avail).idx = cpu_to_virtio16((*vq).vq.vdev, (*vq).__slate_anon_13.split.avail_idx_shadow);
-}
-return buf;
-}
-i = i.wrapping_add(1);
-}
-// That should have freed everything.
-loop {
-if unlikely!((unsafe { (*vq).vq.num_free }) != unsafe { (*vq).__slate_anon_13.split.vring.num }) != 0 {
-loop {
-unsafe {
-core::arch::asm!("537: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 537b - ., 3; .popsection\n# {0}", const 537 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_detach_unused_buf_split_6, sym __slate_asm_string_virtqueue_detach_unused_buf_split_7, const 1191 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-core::ptr::null_mut::<()>()
+    let mut i: u32 = 0;
+    let mut buf: *mut () = core::ptr::null_mut();
+    i = 0;
+    while i < unsafe { (*vq).__slate_anon_13.split.vring.num } {
+        if !::slate_support::opaque_is_null(
+            unsafe {
+                (*(*vq).__slate_anon_13.split.desc_state
+                    .wrapping_offset(i as isize)).data
+            },
+        ) {
+            // detach_buf_split clears data, so grab it now.
+            buf = unsafe {
+                (*(*vq).__slate_anon_13.split.desc_state
+                    .wrapping_offset(i as isize)).data
+            };
+            if virtqueue_is_in_order(vq as *const vring_virtqueue) {
+                detach_buf_split_in_order(vq, i, core::ptr::null_mut::<*mut ()>());
+            } else {
+                detach_buf_split(vq, i, core::ptr::null_mut::<*mut ()>());
+            }
+            unsafe {
+                (*vq).__slate_anon_13.split.avail_idx_shadow = ((*vq).__slate_anon_13.split.avail_idx_shadow
+                        as i32)
+                    .wrapping_sub(1) as u16;
+                (*(*vq).__slate_anon_13.split.vring.avail).idx = cpu_to_virtio16(
+                    (*vq).vq.vdev,
+                    (*vq).__slate_anon_13.split.avail_idx_shadow,
+                );
+            }
+            return buf;
+        }
+        i = i.wrapping_add(1);
+    }
+    // That should have freed everything.
+    if (unsafe { unlikely!((*vq).vq.num_free != (*vq).__slate_anon_13.split.vring.num) })
+        != 0 {
+        unsafe {
+            core::arch::asm!(
+                "537: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 537b - ., 3; .popsection\n# {0}",
+                const 537i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_detach_unused_buf_split_1,
+                sym __slate_asm_string_virtqueue_detach_unused_buf_split_2,
+                const 1191i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    core::ptr::null_mut::<()>()
 }
 
-fn virtqueue_vring_init_split(vring_split: *mut vring_virtqueue_split, vq: *mut vring_virtqueue) {
-let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
-unsafe {
-(*vring_split).avail_flags_shadow = 0;
-}
-unsafe {
-(*vring_split).avail_idx_shadow = 0;
-}
-// No callback?  Tell other side not to bother us.
-if (unsafe { (*vq).vq.callback }) == None {
-unsafe {
-(*vring_split).avail_flags_shadow = (((*vring_split).avail_flags_shadow as i32) | 1) as u16;
-}
-if !unsafe { (*vq).event } {
-unsafe {
-(*(*vring_split).vring.avail).flags = cpu_to_virtio16(vdev, (*vring_split).avail_flags_shadow);
-}
-}
-}
+fn virtqueue_vring_init_split(
+    vring_split: *mut vring_virtqueue_split,
+    vq: *mut vring_virtqueue,
+) {
+    let mut vdev: *mut virtio_device = core::ptr::null_mut();
+    vdev = unsafe { (*vq).vq.vdev };
+    unsafe {
+        (*vring_split).avail_flags_shadow = 0;
+        (*vring_split).avail_idx_shadow = 0;
+    }
+    // No callback?  Tell other side not to bother us.
+    if (unsafe { (*vq).vq.callback }) == None {
+        unsafe {
+            (*vring_split).avail_flags_shadow = (((*vring_split).avail_flags_shadow
+                as i32) | VRING_AVAIL_F_NO_INTERRUPT) as u16;
+        }
+        if !unsafe { (*vq).event } {
+            unsafe {
+                (*(*vring_split).vring.avail).flags = cpu_to_virtio16(
+                    vdev,
+                    (*vring_split).avail_flags_shadow,
+                );
+            }
+        }
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_reset_split")]
 extern "C" fn virtqueue_reset_split(vq: *mut vring_virtqueue) {
-let num: i32 = (unsafe { (*vq).__slate_anon_13.split.vring.num }) as i32;
-unsafe {
-(*(*vq).__slate_anon_13.split.vring.avail).flags = 0;
-}
-unsafe {
-(*(*vq).__slate_anon_13.split.vring.avail).idx = 0;
-}
-// reset avail event
-unsafe {
-*(core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.avail).ring) as *mut u16).wrapping_offset(num as isize) = 0;
-}
-unsafe {
-(*(*vq).__slate_anon_13.split.vring.used).flags = 0;
-}
-unsafe {
-(*(*vq).__slate_anon_13.split.vring.used).idx = 0;
-}
-// reset used event
-unsafe {
-*((core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.used).ring) as *mut vring_used_elem).wrapping_offset(num as isize) as *mut u16) = 0;
-}
-virtqueue_init(vq, num as u32);
-virtqueue_vring_init_split(unsafe { core::ptr::addr_of_mut!((*vq).__slate_anon_13.split) }, vq);
+    let mut num: i32 = 0;
+    num = unsafe { (*vq).__slate_anon_13.split.vring.num as i32 };
+    unsafe {
+        (*(*vq).__slate_anon_13.split.vring.avail).flags = 0;
+        (*(*vq).__slate_anon_13.split.vring.avail).idx = 0;
+    }
+    // reset avail event
+    unsafe {
+        *(core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.avail).ring)
+                as *mut u16)
+            .wrapping_offset(num as isize) = 0;
+        (*(*vq).__slate_anon_13.split.vring.used).flags = 0;
+        (*(*vq).__slate_anon_13.split.vring.used).idx = 0;
+    }
+    // reset used event
+    unsafe {
+        *((core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.split.vring.used).ring)
+                as *mut vring_used_elem)
+            .wrapping_offset(num as isize) as *mut u16) = 0;
+    }
+    virtqueue_init(vq, num as u32);
+    virtqueue_vring_init_split(
+        unsafe { core::ptr::addr_of_mut!((*vq).__slate_anon_13.split) },
+        vq,
+    );
 }
 
-fn virtqueue_vring_attach_split(vq: *mut vring_virtqueue, vring_split: *mut vring_virtqueue_split) {
-unsafe {
-(*vq).__slate_anon_13.split = *vring_split;
-}
-// Put everything in free lists.
-unsafe {
-(*vq).free_head = 0;
-}
-unsafe {
-(*vq).batch_last.id = !0;
-}
+fn virtqueue_vring_attach_split(
+    vq: *mut vring_virtqueue,
+    vring_split: *mut vring_virtqueue_split,
+) {
+    unsafe {
+        (*vq).__slate_anon_13.split = *vring_split;
+    }
+    // Put everything in free lists.
+    unsafe {
+        (*vq).free_head = 0;
+        (*vq).batch_last.id = UINT_MAX;
+    }
 }
 
 fn vring_alloc_state_extra_split(vring_split: *mut vring_virtqueue_split) -> i32 {
-let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_11: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut num: u32 = unsafe { core::mem::zeroed() };
-let mut extra: core::mem::MaybeUninit<*mut vring_desc_extra> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut vring_desc_extra = core::ptr::addr_of_mut!(extra) as *mut *mut vring_desc_extra;
-let mut state: core::mem::MaybeUninit<*mut vring_desc_state_split> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut vring_desc_state_split = core::ptr::addr_of_mut!(state) as *mut *mut vring_desc_state_split;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-num = (*vring_split).vring.num;
-__obj_size = size_mul(core::mem::size_of::<vring_desc_state_split>() as u64, num as u64);
-let __slate_auto_bytes_3 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_0 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_1 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_9 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_9)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_1 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_11 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_11)
-});
-}
-*__slate_slot_8 = *__slate_slot_1 as *mut vring_desc_state_split;
-if !(*__slate_slot_8).is_null() {
-*__slate_slot_7 = vring_alloc_desc_extra(num);
-if (*__slate_slot_7).is_null() {
-kfree(*__slate_slot_8 as *const ());
-} else {
-memset(*__slate_slot_8 as *mut (), 0i32, (num as u64).wrapping_mul(core::mem::size_of::<vring_desc_state_split>() as u64));
-(*vring_split).desc_state = *__slate_slot_8;
-(*vring_split).desc_extra = *__slate_slot_7;
-return 0;
-}
-}
-return 12i32.wrapping_neg();
-}
-}
-
-fn vring_free_split(vring_split: &vring_virtqueue_split, vdev: *mut virtio_device, map: virtio_map) {
-vring_free_queue(vdev, unsafe { (*(vring_split as *const vring_virtqueue_split)).queue_size_in_bytes }, (unsafe { (*(vring_split as *const vring_virtqueue_split)).vring.desc }) as *mut (), unsafe { (*(vring_split as *const vring_virtqueue_split)).queue_dma_addr }, map);
-unsafe { kfree((*(vring_split as *const vring_virtqueue_split)).desc_state as *const ()) };
-unsafe { kfree((*(vring_split as *const vring_virtqueue_split)).desc_extra as *const ()) };
-}
-
-fn vring_alloc_queue_split(vring_split: &mut vring_virtqueue_split, vdev: *mut virtio_device, mut num: u32, vring_align: u32, may_reduce_num: bool, map: virtio_map) -> i32 {
-let mut queue: *mut () = core::ptr::null_mut::<()>();
-let mut dma_addr: u64 = 0;
-// We assume num is a power of 2.
-if !is_power_of_2(num as u64) {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*vdev).dev) as *const device, c"Bad virtqueue length %u\n".as_ptr() as *const u8, num) };
-return 22i32.wrapping_neg();
-}
-// TODO: allocate each queue chunk individually
-loop {
-let __v2: bool = num != 0 && (vring_size(num, vring_align as u64) as u64) > _AC!() << 12i32;
-if !__v2 {
-break;
-}
-queue = vring_alloc_queue(vdev, vring_size(num, vring_align as u64) as u64, core::ptr::addr_of_mut!(dma_addr), ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32) | (BIT!(13i32) as u32) | (BIT!(8i32) as u32), map);
-if !queue.is_null() {
-break;
-}
-if !may_reduce_num {
-return 12i32.wrapping_neg();
-}
-num /= 2;
-}
-if num == 0 {
-return 12i32.wrapping_neg();
-}
-if queue.is_null() {
-// Try to get a single page. You are my only hope!
-queue = vring_alloc_queue(vdev, vring_size(num, vring_align as u64) as u64, core::ptr::addr_of_mut!(dma_addr), ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32) | (BIT!(8i32) as u32), map);
-}
-if queue.is_null() {
-return 12i32.wrapping_neg();
-}
-vring_init(unsafe { core::ptr::addr_of_mut!((*(vring_split as *mut vring_virtqueue_split)).vring) }, num, queue, vring_align as u64);
-unsafe {
-(*(vring_split as *mut vring_virtqueue_split)).queue_dma_addr = dma_addr;
-}
-unsafe {
-(*(vring_split as *mut vring_virtqueue_split)).queue_size_in_bytes = vring_size(num, vring_align as u64) as u64;
-}
-unsafe {
-(*(vring_split as *mut vring_virtqueue_split)).vring_align = vring_align;
-}
-unsafe {
-(*(vring_split as *mut vring_virtqueue_split)).may_reduce_num = may_reduce_num;
-}
-0
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut state: *mut vring_desc_state_split = core::ptr::null_mut();
+    let mut extra: *mut vring_desc_extra = core::ptr::null_mut();
+    let num: u32 = unsafe { (*vring_split).vring.num };
+    let mut __v0: *mut vring_desc_state_split;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<vring_desc_state_split>() as u64,
+        num as u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut vring_desc_state_split;
+    state = __v0;
+    if !::slate_support::opaque_is_null(state) {
+        extra = vring_alloc_desc_extra(num);
+        if !::slate_support::opaque_is_null(extra) {
+            unsafe {
+                memset(
+                    state as *mut (),
+                    0i32,
+                    (num as u64)
+                        .wrapping_mul(
+                            core::mem::size_of::<vring_desc_state_split>() as u64,
+                        ),
+                )
+            };
+            unsafe {
+                (*vring_split).desc_state = state;
+                (*vring_split).desc_extra = extra;
+            }
+            return 0;
+        }
+        unsafe { kfree(state as *const ()) };
+    }
+    ENOMEM.wrapping_neg()
 }
 
-fn __vring_new_virtqueue_split(index: u32, vring_split: *mut vring_virtqueue_split, vdev: *mut virtio_device, weak_barriers: bool, context: bool, notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, callback: Option<unsafe extern "C" fn(*mut virtqueue)>, name: *const u8, map: virtio_map) -> *mut virtqueue {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut vq: *mut vring_virtqueue = unsafe { core::mem::zeroed() };
-let mut err: i32 = 0;
-let mut __v0: *mut vring_virtqueue;
-let __obj_size: u64 = size_mul(core::mem::size_of::<vring_virtqueue>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut vring_virtqueue;
-vq = __v0;
-if vq.is_null() {
-return core::ptr::null_mut::<virtqueue>();
-}
-unsafe {
-(*vq).vq.callback = callback;
-}
-unsafe {
-(*vq).vq.vdev = vdev;
-}
-unsafe {
-(*vq).vq.name = name;
-}
-unsafe {
-(*vq).vq.index = index;
-}
-unsafe {
-(*vq).vq.reset = false;
-}
-unsafe {
-(*vq).we_own_ring = false;
-}
-unsafe {
-(*vq).notify = notify;
-}
-unsafe {
-(*vq).weak_barriers = weak_barriers;
-}
-unsafe {
-(*vq).broken = false;
-}
-unsafe {
-(*vq).map = map;
-}
-unsafe {
-(*vq).use_map_api = vring_use_map_api(vdev as *const virtio_device);
-}
-unsafe {
-(*vq).indirect = virtio_has_feature(vdev as *const virtio_device, 28u32) && !context;
-}
-unsafe {
-(*vq).event = virtio_has_feature(vdev as *const virtio_device, 29u32);
-}
-unsafe {
-(*vq).layout = (if virtio_has_feature(vdev as *const virtio_device, 35u32) { 2i32 } else { 0i32 }) as u32;
-}
-if virtio_has_feature(vdev as *const virtio_device, 36u32) {
-unsafe {
-(*vq).weak_barriers = false;
-}
-}
-err = vring_alloc_state_extra_split(vring_split);
-if err != 0 {
-unsafe { kfree(vq as *const ()) };
-return core::ptr::null_mut::<virtqueue>();
-}
-virtqueue_vring_init_split(vring_split, vq);
-virtqueue_init(vq, unsafe { (*vring_split).vring.num });
-virtqueue_vring_attach_split(vq, vring_split);
-spin_lock(unsafe { core::ptr::addr_of_mut!((*vdev).vqs_list_lock) });
-list_add_tail(unsafe { core::ptr::addr_of_mut!((*vq).vq.list) }, unsafe { core::ptr::addr_of_mut!((*vdev).vqs) });
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*vdev).vqs_list_lock) });
-unsafe { core::ptr::addr_of_mut!((*vq).vq) }
+fn vring_free_split(
+    vring_split: *mut vring_virtqueue_split,
+    vdev: *mut virtio_device,
+    map: virtio_map,
+) {
+    unsafe {
+        vring_free_queue(
+            vdev,
+            (*vring_split).queue_size_in_bytes,
+            (*vring_split).vring.desc as *mut (),
+            (*vring_split).queue_dma_addr,
+            map,
+        )
+    };
+    unsafe { kfree((*vring_split).desc_state as *const ()) };
+    unsafe { kfree((*vring_split).desc_extra as *const ()) };
 }
 
-fn vring_create_virtqueue_split(index: u32, num: u32, vring_align: u32, vdev: *mut virtio_device, weak_barriers: bool, may_reduce_num: bool, context: bool, notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, callback: Option<unsafe extern "C" fn(*mut virtqueue)>, name: *const u8, map: virtio_map) -> *mut virtqueue {
-let mut vring_split: vring_virtqueue_split = {
-let mut __t0: vring_virtqueue_split = unsafe { core::mem::zeroed() };
-__t0
-};
-let err: i32 = vring_alloc_queue_split(unsafe { &mut (*core::ptr::addr_of_mut!(vring_split)) }, vdev, num, vring_align, may_reduce_num, map);
-if err != 0 {
-return core::ptr::null_mut::<virtqueue>();
+fn vring_alloc_queue_split(
+    vring_split: *mut vring_virtqueue_split,
+    vdev: *mut virtio_device,
+    mut num: u32,
+    vring_align: u32,
+    may_reduce_num: bool,
+    map: virtio_map,
+) -> i32 {
+    let mut queue: *mut () = core::ptr::null_mut::<()>();
+    let mut dma_addr: u64 = 0;
+    // We assume num is a power of 2.
+    if !is_power_of_2(num as u64) {
+        unsafe {
+            dev_warn__2!(
+                core::ptr::addr_of_mut!((*vdev).dev),
+                c"Bad virtqueue length %u\n".as_ptr() as *mut u8,
+                num
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    // TODO: allocate each queue chunk individually
+    while num != 0 && (vring_size(num, vring_align as u64) as u64) > PAGE_SIZE!() {
+        queue = vring_alloc_queue(
+            vdev,
+            vring_size(num, vring_align as u64) as u64,
+            core::ptr::addr_of_mut!(dma_addr),
+            GFP_KERNEL!() | __GFP_NOWARN!() | __GFP_ZERO!(),
+            map,
+        );
+        if !::slate_support::opaque_is_null(queue) {
+            break;
+        }
+        if !may_reduce_num {
+            return ENOMEM.wrapping_neg();
+        }
+        num /= 2;
+    }
+    if num == 0 {
+        return ENOMEM.wrapping_neg();
+    }
+    if ::slate_support::opaque_is_null(queue) {
+        // Try to get a single page. You are my only hope!
+        queue = vring_alloc_queue(
+            vdev,
+            vring_size(num, vring_align as u64) as u64,
+            core::ptr::addr_of_mut!(dma_addr),
+            GFP_KERNEL!() | __GFP_ZERO!(),
+            map,
+        );
+    }
+    if ::slate_support::opaque_is_null(queue) {
+        return ENOMEM.wrapping_neg();
+    }
+    vring_init(
+        unsafe { core::ptr::addr_of_mut!((*vring_split).vring) },
+        num,
+        queue,
+        vring_align as u64,
+    );
+    unsafe {
+        (*vring_split).queue_dma_addr = dma_addr;
+        (*vring_split).queue_size_in_bytes = vring_size(num, vring_align as u64) as u64;
+        (*vring_split).vring_align = vring_align;
+        (*vring_split).may_reduce_num = may_reduce_num;
+    }
+    0
 }
-let vq: *mut virtqueue = __vring_new_virtqueue_split(index, core::ptr::addr_of_mut!(vring_split), vdev, weak_barriers, context, notify, callback, name, map);
-if vq.is_null() {
-vring_free_split(unsafe { &(*core::ptr::addr_of_mut!(vring_split)) }, vdev, map);
-return core::ptr::null_mut::<virtqueue>();
+
+fn __vring_new_virtqueue_split(
+    index: u32,
+    vring_split: *mut vring_virtqueue_split,
+    vdev: *mut virtio_device,
+    weak_barriers: bool,
+    context: bool,
+    notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>,
+    callback: Option<unsafe extern "C" fn(*mut virtqueue)>,
+    name: *const u8,
+    map: virtio_map,
+) -> *mut virtqueue {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut vq: *mut vring_virtqueue = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let mut __v0: *mut vring_virtqueue;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<vring_virtqueue>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut vring_virtqueue;
+    vq = __v0;
+    if ::slate_support::opaque_is_null(vq) {
+        return core::ptr::null_mut::<virtqueue>();
+    }
+    unsafe {
+        (*vq).vq.callback = callback;
+        (*vq).vq.vdev = vdev;
+        (*vq).vq.name = name;
+        (*vq).vq.index = index;
+        (*vq).vq.reset = false;
+        (*vq).we_own_ring = false;
+        (*vq).notify = notify;
+        (*vq).weak_barriers = weak_barriers;
+        (*vq).broken = false;
+        (*vq).map = map;
+        (*vq).use_map_api = vring_use_map_api(vdev as *const virtio_device);
+        (*vq).indirect = virtio_has_feature(
+            vdev as *const virtio_device,
+            VIRTIO_RING_F_INDIRECT_DESC as u32,
+        ) && !context;
+        (*vq).event = virtio_has_feature(
+            vdev as *const virtio_device,
+            VIRTIO_RING_F_EVENT_IDX as u32,
+        );
+        (*vq).layout = (if virtio_has_feature(
+            vdev as *const virtio_device,
+            VIRTIO_F_IN_ORDER as u32,
+        ) {
+            VQ_LAYOUT_SPLIT_IN_ORDER as i32
+        } else {
+            VQ_LAYOUT_SPLIT as i32
+        }) as u32;
+    }
+    if virtio_has_feature(vdev as *const virtio_device, VIRTIO_F_ORDER_PLATFORM as u32) {
+        unsafe {
+            (*vq).weak_barriers = false;
+        }
+    }
+    err = vring_alloc_state_extra_split(vring_split);
+    if err != 0 {
+        unsafe { kfree(vq as *const ()) };
+        return core::ptr::null_mut::<virtqueue>();
+    }
+    virtqueue_vring_init_split(vring_split, vq);
+    virtqueue_init(vq, unsafe { (*vring_split).vring.num });
+    virtqueue_vring_attach_split(vq, vring_split);
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*vdev).vqs_list_lock) });
+    unsafe {
+        list_add_tail(
+            core::ptr::addr_of_mut!((*vq).vq.list),
+            core::ptr::addr_of_mut!((*vdev).vqs),
+        )
+    };
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*vdev).vqs_list_lock) });
+    unsafe { core::ptr::addr_of_mut!((*vq).vq) }
 }
-unsafe {
-(*to_vvq!(vq)).we_own_ring = true;
-}
-vq
+
+fn vring_create_virtqueue_split(
+    index: u32,
+    num: u32,
+    vring_align: u32,
+    vdev: *mut virtio_device,
+    weak_barriers: bool,
+    may_reduce_num: bool,
+    context: bool,
+    notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>,
+    callback: Option<unsafe extern "C" fn(*mut virtqueue)>,
+    name: *const u8,
+    map: virtio_map,
+) -> *mut virtqueue {
+    let mut vring_split: vring_virtqueue_split = {
+        let mut __t0: vring_virtqueue_split = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    let mut vq: *mut virtqueue = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    err = vring_alloc_queue_split(
+        core::ptr::addr_of_mut!(vring_split),
+        vdev,
+        num,
+        vring_align,
+        may_reduce_num,
+        map,
+    );
+    if err != 0 {
+        return core::ptr::null_mut::<virtqueue>();
+    }
+    vq = __vring_new_virtqueue_split(
+        index,
+        core::ptr::addr_of_mut!(vring_split),
+        vdev,
+        weak_barriers,
+        context,
+        notify,
+        callback,
+        name,
+        map,
+    );
+    if ::slate_support::opaque_is_null(vq) {
+        vring_free_split(core::ptr::addr_of_mut!(vring_split), vdev, map);
+        return core::ptr::null_mut::<virtqueue>();
+    }
+    let mut __v0: *mut vring_virtqueue;
+    __v0 = unsafe {
+        (((vq as *mut ()) as *const u8)
+            .wrapping_offset(-(offsetof__2!(vring_virtqueue) as isize)) as *mut ())
+            as *mut vring_virtqueue
+    };
+    unsafe {
+        (*__v0).we_own_ring = true;
+    }
+    vq
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_resize_split")]
 extern "C" fn virtqueue_resize_split(vq: *mut vring_virtqueue, num: u32) -> i32 {
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut vdev: *mut virtio_device = unsafe { core::mem::zeroed() };
-let mut vring_split: core::mem::MaybeUninit<vring_virtqueue_split> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut vring_virtqueue_split = core::ptr::addr_of_mut!(vring_split) as *mut vring_virtqueue_split;
-unsafe {
-core::ptr::write(__slate_slot_2, {
-let mut __t0: vring_virtqueue_split = core::mem::zeroed();
-__t0
-});
-vdev = (*vq).vq.vdev;
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_0 = vring_alloc_queue_split(&mut (*core::ptr::addr_of_mut!(*__slate_slot_2)), vdev, num, (*vq).__slate_anon_13.split.vring_align, (*vq).__slate_anon_13.split.may_reduce_num, (*vq).map);
-if *__slate_slot_0 == 0 {
-*__slate_slot_0 = vring_alloc_state_extra_split(core::ptr::addr_of_mut!(*__slate_slot_2));
-if *__slate_slot_0 != 0 {
-vring_free_split(&(*core::ptr::addr_of_mut!(*__slate_slot_2)), vdev, (*vq).map);
-} else {
-vring_free(core::ptr::addr_of_mut!((*vq).vq));
-virtqueue_vring_init_split(core::ptr::addr_of_mut!(*__slate_slot_2), vq);
-virtqueue_init(vq, (*__slate_slot_2).vring.num);
-virtqueue_vring_attach_split(vq, core::ptr::addr_of_mut!(*__slate_slot_2));
-return 0;
-}
-}
-virtqueue_reset_split(vq);
-return 12i32.wrapping_neg();
-}
+    let mut vring_split: vring_virtqueue_split = {
+        let mut __t0: vring_virtqueue_split = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
+    let mut err: i32 = 0;
+    err = unsafe {
+        vring_alloc_queue_split(
+            core::ptr::addr_of_mut!(vring_split),
+            vdev,
+            num,
+            (*vq).__slate_anon_13.split.vring_align,
+            (*vq).__slate_anon_13.split.may_reduce_num,
+            (*vq).map,
+        )
+    };
+    if err == 0 {
+        err = vring_alloc_state_extra_split(core::ptr::addr_of_mut!(vring_split));
+        if err == 0 {
+            vring_free(unsafe { core::ptr::addr_of_mut!((*vq).vq) });
+            virtqueue_vring_init_split(core::ptr::addr_of_mut!(vring_split), vq);
+            virtqueue_init(vq, vring_split.vring.num);
+            virtqueue_vring_attach_split(vq, core::ptr::addr_of_mut!(vring_split));
+            return 0;
+        }
+        vring_free_split(
+            core::ptr::addr_of_mut!(vring_split),
+            vdev,
+            unsafe { (*vq).map },
+        );
+    }
+    virtqueue_reset_split(vq);
+    ENOMEM.wrapping_neg()
 }
 
 /// Packed ring specific functions - *_packed().
 fn packed_used_wrap_counter(last_used_idx: u16) -> bool {
-(last_used_idx as i32) & 32768i32 != 0
+    (last_used_idx as i32) & 1i32 << VRING_PACKED_EVENT_F_WRAP_CTR != 0
 }
 
 fn packed_last_used(last_used_idx: u16) -> u16 {
-((last_used_idx as i32) & !32768i32.wrapping_neg()) as u16
+    ((last_used_idx as i32) & !(1i32 << VRING_PACKED_EVENT_F_WRAP_CTR).wrapping_neg())
+        as u16
 }
 
 fn vring_unmap_extra_packed(vq: *const vring_virtqueue, extra: *const vring_desc_extra) {
-let flags: u16 = unsafe { (*extra).flags };
-if (flags as i32) & 4 != 0 {
-if !unsafe { (*vq).use_map_api } {
-return;
-}
-} else {
-if !vring_need_unmap_buffer(vq, extra) {
-return;
-}
-}
-virtqueue_unmap_page_attrs(unsafe { core::ptr::addr_of!((*vq).vq) }, unsafe { (*extra).addr }, (unsafe { (*extra).len }) as u64, (if (flags as i32) & 2 != 0 { 2i32 } else { 1i32 }) as u32, 0u64);
+    let mut flags: u16 = 0;
+    flags = unsafe { (*extra).flags };
+    if (flags as i32) & VRING_DESC_F_INDIRECT != 0 {
+        if !unsafe { (*vq).use_map_api } {
+            return;
+        }
+    } else {
+        if !vring_need_unmap_buffer(vq, extra) {
+            return;
+        }
+    }
+    unsafe {
+        virtqueue_unmap_page_attrs(
+            core::ptr::addr_of!((*vq).vq),
+            (*extra).addr,
+            (*extra).len as u64,
+            (if (flags as i32) & VRING_DESC_F_WRITE != 0 {
+                DMA_FROM_DEVICE as i32
+            } else {
+                DMA_TO_DEVICE as i32
+            }) as u32,
+            0u64,
+        )
+    };
 }
 
 fn alloc_indirect_packed(total_sg: u32, mut gfp: u32) -> *mut vring_packed_desc {
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut size: i32 = 0;
-// We require lowmem mappings for the descriptors because
-// otherwise virt_to_phys will give us bogus addresses in the
-// virtqueue.
-let __v0: u32 = gfp;
-gfp = __v0 & !(BIT!(1i32) as u32);
-size = (core::mem::size_of::<vring_packed_desc>() as u64).wrapping_add(core::mem::size_of::<vring_desc_extra>() as u64).wrapping_mul(total_sg as u64) as i32;
-let mut __v2: *mut ();
-let mut __v3: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(size as u64, gfp, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(size as u64, gfp, unsafe { *{
-__slate_compound_6 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_6)
-} });
-}
-__v3 = _res;
-__v2 = __v3;
-let desc: *mut vring_packed_desc = __v2 as *mut vring_packed_desc;
-if desc.is_null() {
-return core::ptr::null_mut::<vring_packed_desc>();
-}
-let extra: *mut vring_desc_extra = desc.wrapping_offset(total_sg as isize) as *mut vring_desc_extra;
-while (i as u32) < total_sg {
-unsafe {
-(*extra.wrapping_offset(i as isize)).next = i.wrapping_add(1) as u16;
-}
-i = i.wrapping_add(1);
-}
-desc
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut extra: *mut vring_desc_extra = core::ptr::null_mut();
+    let mut desc: *mut vring_packed_desc = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut size: i32 = 0;
+    // We require lowmem mappings for the descriptors because
+    // otherwise virt_to_phys will give us bogus addresses in the
+    // virtqueue.
+    gfp &= !__GFP_HIGHMEM!();
+    size = (core::mem::size_of::<vring_packed_desc>() as u64)
+        .wrapping_add(core::mem::size_of::<vring_desc_extra>() as u64)
+        .wrapping_mul(total_sg as u64) as i32;
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            size as u64,
+            gfp,
+            unsafe {
+                *{
+                    __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_2)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            size as u64,
+            gfp,
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    desc = __v0 as *mut vring_packed_desc;
+    if ::slate_support::opaque_is_null(desc) {
+        return core::ptr::null_mut::<vring_packed_desc>();
+    }
+    extra = desc.wrapping_offset(total_sg as isize) as *mut vring_desc_extra;
+    i = 0;
+    while (i as u32) < total_sg {
+        unsafe {
+            (*extra.wrapping_offset(i as isize)).next = i.wrapping_add(1) as u16;
+        }
+        i = i.wrapping_add(1);
+    }
+    desc
 }
 
-fn virtqueue_add_indirect_packed(vq: *mut vring_virtqueue, sgs: *mut *mut scatterlist, total_sg: u32, out_sgs: u32, in_sgs: u32, data: *mut (), premapped: bool, gfp: u32, id: u16, attr: u64) -> i32 {
-let mut addr: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut u64 = core::ptr::addr_of_mut!(addr) as *mut u64;
-let mut head: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut u16 = core::ptr::addr_of_mut!(head) as *mut u16;
-let mut total_in_len: u32 = unsafe { core::mem::zeroed() };
-let mut len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u32 = core::ptr::addr_of_mut!(len) as *mut u32;
-let mut err_idx: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u32 = core::ptr::addr_of_mut!(err_idx) as *mut u32;
-let mut n: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut u32 = core::ptr::addr_of_mut!(n) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut sg: core::mem::MaybeUninit<*mut scatterlist> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut *mut scatterlist = core::ptr::addr_of_mut!(sg) as *mut *mut scatterlist;
-let mut desc: core::mem::MaybeUninit<*mut vring_packed_desc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut *mut vring_packed_desc = core::ptr::addr_of_mut!(desc) as *mut *mut vring_packed_desc;
-let mut extra: core::mem::MaybeUninit<*mut vring_desc_extra> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut *mut vring_desc_extra = core::ptr::addr_of_mut!(extra) as *mut *mut vring_desc_extra;
-unsafe {
-let __slate_auto_bytes = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-total_in_len = 0;
-let __slate_auto_bytes_7 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_23 = (*vq).__slate_anon_13.packed.next_avail_idx;
-*__slate_slot_30 = alloc_indirect_packed(total_sg, gfp);
-if (*__slate_slot_30).is_null() {
-return 12i32.wrapping_neg();
-} else {
-*__slate_slot_31 = (*__slate_slot_30).wrapping_offset(total_sg as isize) as *mut vring_desc_extra;
-if unlikely!((*vq).vq.num_free < 1) != 0 {
-kfree(*__slate_slot_30 as *const ());
-return 28i32.wrapping_neg();
-} else {
-*__slate_slot_28 = 0;
-*__slate_slot_27 = 0;
-'__join_3: {
-while *__slate_slot_27 < out_sgs.wrapping_add(in_sgs) {
-*__slate_slot_29 = *sgs.wrapping_offset(*__slate_slot_27 as isize);
-while !(*__slate_slot_29).is_null() {
-if vring_map_one_sg(vq as *const vring_virtqueue, *__slate_slot_29, (if *__slate_slot_27 < out_sgs { 1i32 } else { 2i32 }) as u32, &mut (*core::ptr::addr_of_mut!(*__slate_slot_22)), &mut (*core::ptr::addr_of_mut!(*__slate_slot_25)), premapped, attr) != 0 {
-break '__join_3;
-} else {
-(*(*__slate_slot_30).wrapping_offset(*__slate_slot_28 as isize)).flags = (if *__slate_slot_27 < out_sgs { 0i32 } else { 2i32 }) as u16;
-(*(*__slate_slot_30).wrapping_offset(*__slate_slot_28 as isize)).addr = *__slate_slot_22;
-(*(*__slate_slot_30).wrapping_offset(*__slate_slot_28 as isize)).len = *__slate_slot_25;
-if unlikely!(unsafe { (*vq).use_map_api }) != 0 {
-(*(*__slate_slot_31).wrapping_offset(*__slate_slot_28 as isize)).addr = if premapped { !0 } else { *__slate_slot_22 };
-(*(*__slate_slot_31).wrapping_offset(*__slate_slot_28 as isize)).len = *__slate_slot_25;
-(*(*__slate_slot_31).wrapping_offset(*__slate_slot_28 as isize)).flags = (if *__slate_slot_27 < out_sgs { 0i32 } else { 2i32 }) as u16;
-}
-if *__slate_slot_27 >= out_sgs {
-total_in_len = total_in_len.wrapping_add(*__slate_slot_25);
-}
-let __v18: u32 = *__slate_slot_28;
-*__slate_slot_28 = __v18.wrapping_add(1);
-*__slate_slot_29 = sg_next(*__slate_slot_29);
-}
-}
-let __v16: u32 = *__slate_slot_27;
-*__slate_slot_27 = __v16.wrapping_add(1);
-}
-// Now that the indirect table is filled in, map it.
-*__slate_slot_22 = vring_map_single(vq as *const vring_virtqueue, *__slate_slot_30 as *mut (), (total_sg as u64).wrapping_mul(core::mem::size_of::<vring_packed_desc>() as u64), 1u32);
-if vring_mapping_error(vq as *const vring_virtqueue, *__slate_slot_22) == 0 {
-(*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((*__slate_slot_23 as i32) as isize)).addr = *__slate_slot_22;
-(*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((*__slate_slot_23 as i32) as isize)).len = (total_sg as u64).wrapping_mul(core::mem::size_of::<vring_packed_desc>() as u64) as u32;
-(*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((*__slate_slot_23 as i32) as isize)).id = id;
-if (*vq).use_map_api {
-(*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset((id as i32) as isize)).addr = *__slate_slot_22;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset((id as i32) as isize)).len = (total_sg as u64).wrapping_mul(core::mem::size_of::<vring_packed_desc>() as u64) as u32;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset((id as i32) as isize)).flags = (4 | ((*vq).__slate_anon_13.packed.avail_used_flags as i32)) as u16;
-}
-// A driver MUST NOT make the first descriptor in the list
-// available before all subsequent descriptors comprising
-// the list are made available.
-virtio_wmb((*vq).weak_barriers);
-(*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((*__slate_slot_23 as i32) as isize)).flags = (4 | ((*vq).__slate_anon_13.packed.avail_used_flags as i32)) as u16;
-// We're using some buffers from the free list.
-let __v13: u32 = (*vq).vq.num_free;
-(*vq).vq.num_free = __v13.wrapping_sub(1);
-// Update free pointer
-*__slate_slot_27 = (*__slate_slot_23 as i32).wrapping_add(1) as u32;
-if *__slate_slot_27 >= (*vq).__slate_anon_13.packed.vring.num {
-*__slate_slot_27 = 0;
-(*vq).__slate_anon_13.packed.avail_wrap_counter = ((*vq).__slate_anon_13.packed.avail_wrap_counter as i32) ^ 1 != 0;
-(*vq).__slate_anon_13.packed.avail_used_flags = (((*vq).__slate_anon_13.packed.avail_used_flags as i32) ^ 32896i32) as u16;
-}
-(*vq).__slate_anon_13.packed.next_avail_idx = *__slate_slot_27 as u16;
-if !virtqueue_is_in_order(vq as *const vring_virtqueue) {
-(*vq).free_head = (*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset((id as i32) as isize)).next as u32;
-}
-// Store token and indirect buffer state.
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((id as i32) as isize)).num = 1;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((id as i32) as isize)).data = data;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((id as i32) as isize)).indir_desc = *__slate_slot_30;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((id as i32) as isize)).last = id;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((id as i32) as isize)).total_in_len = total_in_len;
-let __v4: u32 = (*vq).num_added;
-(*vq).num_added = __v4.wrapping_add(1);
-return 0;
-}
-}
-*__slate_slot_26 = *__slate_slot_28;
-*__slate_slot_28 = 0;
-while *__slate_slot_28 < *__slate_slot_26 {
-vring_unmap_extra_packed(vq as *const vring_virtqueue, (*__slate_slot_31).wrapping_offset(*__slate_slot_28 as isize) as *const vring_desc_extra);
-let __v1: u32 = *__slate_slot_28;
-*__slate_slot_28 = __v1.wrapping_add(1);
-}
-kfree(*__slate_slot_30 as *const ());
-return 12i32.wrapping_neg();
-}
-}
-}
+fn virtqueue_add_indirect_packed(
+    vq: *mut vring_virtqueue,
+    sgs: *mut *mut scatterlist,
+    total_sg: u32,
+    out_sgs: u32,
+    in_sgs: u32,
+    data: *mut (),
+    premapped: bool,
+    gfp: u32,
+    id: u16,
+    attr: u64,
+) -> i32 {
+    let mut extra: *mut vring_desc_extra = core::ptr::null_mut();
+    let mut desc: *mut vring_packed_desc = core::ptr::null_mut();
+    let mut sg: *mut scatterlist = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let mut n: u32 = 0;
+    let mut err_idx: u32 = 0;
+    let mut len: u32 = 0;
+    let mut total_in_len: u32 = 0;
+    let mut head: u16 = 0;
+    let mut addr: u64 = 0;
+    head = unsafe { (*vq).__slate_anon_13.packed.next_avail_idx };
+    desc = alloc_indirect_packed(total_sg, gfp);
+    if ::slate_support::opaque_is_null(desc) {
+        return ENOMEM.wrapping_neg();
+    }
+    extra = desc.wrapping_offset(total_sg as isize) as *mut vring_desc_extra;
+    if unlikely!((unsafe { (*vq).vq.num_free }) < 1) != 0 {
+        no_printk__2!(c"\x017Can't add buf len 1 - avail = 0\n".as_ptr() as *mut u8);
+        unsafe { kfree(desc as *const ()) };
+        return ENOSPC.wrapping_neg();
+    }
+    i = 0;
+    '__slate_break_1: {
+        n = 0;
+        while n < out_sgs.wrapping_add(in_sgs) {
+            sg = unsafe { *sgs.wrapping_offset(n as isize) };
+            while !::slate_support::opaque_is_null(sg) {
+                if vring_map_one_sg(
+                    vq as *const vring_virtqueue,
+                    sg,
+                    (if n < out_sgs {
+                        DMA_TO_DEVICE as i32
+                    } else {
+                        DMA_FROM_DEVICE as i32
+                    }) as u32,
+                    &mut addr,
+                    &mut len,
+                    premapped,
+                    attr,
+                ) != 0 {
+                    break '__slate_break_1;
+                }
+                unsafe {
+                    (*desc.wrapping_offset(i as isize)).flags = ((if n < out_sgs {
+                        0i32
+                    } else {
+                        VRING_DESC_F_WRITE
+                    }) as u16) as u16;
+                    (*desc.wrapping_offset(i as isize)).addr = (addr as u64) as u64;
+                    (*desc.wrapping_offset(i as isize)).len = (len as u32) as u32;
+                }
+                if (unsafe { unlikely!((*vq).use_map_api) }) != 0 {
+                    unsafe {
+                        (*extra.wrapping_offset(i as isize)).addr = if premapped {
+                            DMA_MAPPING_ERROR
+                        } else {
+                            addr
+                        };
+                        (*extra.wrapping_offset(i as isize)).len = len;
+                        (*extra.wrapping_offset(i as isize)).flags = (if n < out_sgs {
+                            0i32
+                        } else {
+                            VRING_DESC_F_WRITE
+                        }) as u16;
+                    }
+                }
+                if n >= out_sgs {
+                    total_in_len = total_in_len.wrapping_add(len);
+                }
+                i = i.wrapping_add(1);
+                sg = sg_next(sg);
+            }
+            n = n.wrapping_add(1);
+        }
+        // Now that the indirect table is filled in, map it.
+        addr = vring_map_single(
+            vq as *const vring_virtqueue,
+            desc as *mut (),
+            (total_sg as u64)
+                .wrapping_mul(core::mem::size_of::<vring_packed_desc>() as u64),
+            DMA_TO_DEVICE,
+        );
+        if vring_mapping_error(vq as *const vring_virtqueue, addr) == 0 {
+            unsafe {
+                (*(*vq).__slate_anon_13.packed.vring.desc
+                    .wrapping_offset(head as isize)).addr = (addr as u64) as u64;
+                (*(*vq).__slate_anon_13.packed.vring.desc
+                    .wrapping_offset(head as isize)).len = (total_sg as u64)
+                    .wrapping_mul(core::mem::size_of::<vring_packed_desc>() as u64)
+                    as u32;
+                (*(*vq).__slate_anon_13.packed.vring.desc
+                    .wrapping_offset(head as isize)).id = (id as u16) as u16;
+            }
+            if unsafe { (*vq).use_map_api } {
+                unsafe {
+                    (*(*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(id as isize)).addr = addr;
+                    (*(*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(id as isize)).len = (total_sg as u64)
+                        .wrapping_mul(core::mem::size_of::<vring_packed_desc>() as u64)
+                        as u32;
+                    (*(*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(id as isize)).flags = (VRING_DESC_F_INDIRECT
+                        | ((*vq).__slate_anon_13.packed.avail_used_flags as i32)) as u16;
+                }
+            }
+            // A driver MUST NOT make the first descriptor in the list
+            // available before all subsequent descriptors comprising
+            // the list are made available.
+            virtio_wmb(unsafe { (*vq).weak_barriers });
+            unsafe {
+                (*(*vq).__slate_anon_13.packed.vring.desc
+                    .wrapping_offset(head as isize)).flags = ((VRING_DESC_F_INDIRECT
+                    | ((*vq).__slate_anon_13.packed.avail_used_flags as i32)) as u16)
+                    as u16;
+            }
+            // We're using some buffers from the free list.
+            unsafe {
+                (*vq).vq.num_free = (*vq).vq.num_free.wrapping_sub(1);
+            }
+            // Update free pointer
+            n = (head as i32).wrapping_add(1) as u32;
+            if n >= unsafe { (*vq).__slate_anon_13.packed.vring.num } {
+                n = 0;
+                unsafe {
+                    (*vq).__slate_anon_13.packed.avail_wrap_counter = ((*vq).__slate_anon_13.packed.avail_wrap_counter
+                        as i32) ^ 1 != 0;
+                    (*vq).__slate_anon_13.packed.avail_used_flags = (((*vq).__slate_anon_13.packed.avail_used_flags
+                        as i32)
+                        ^ (1i32 << VRING_PACKED_DESC_F_AVAIL
+                            | 1i32 << VRING_PACKED_DESC_F_USED)) as u16;
+                }
+            }
+            unsafe {
+                (*vq).__slate_anon_13.packed.next_avail_idx = n as u16;
+            }
+            if !virtqueue_is_in_order(vq as *const vring_virtqueue) {
+                unsafe {
+                    (*vq).free_head = (*(*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(id as isize)).next as u32;
+                }
+            }
+            // Store token and indirect buffer state.
+            unsafe {
+                (*(*vq).__slate_anon_13.packed.desc_state
+                    .wrapping_offset(id as isize)).num = 1;
+                (*(*vq).__slate_anon_13.packed.desc_state
+                    .wrapping_offset(id as isize)).data = data;
+                (*(*vq).__slate_anon_13.packed.desc_state
+                    .wrapping_offset(id as isize)).indir_desc = desc;
+                (*(*vq).__slate_anon_13.packed.desc_state
+                    .wrapping_offset(id as isize)).last = id;
+                (*(*vq).__slate_anon_13.packed.desc_state
+                    .wrapping_offset(id as isize)).total_in_len = total_in_len;
+                (*vq).num_added = (*vq).num_added.wrapping_add(1);
+            }
+            no_printk!(
+                c"\x017Added buffer head %i to %p\n".as_ptr() as *mut u8,
+                head as i32,
+                vq
+            );
+            return 0;
+        }
+    }
+    err_idx = i;
+    i = 0;
+    while i < err_idx {
+        vring_unmap_extra_packed(
+            vq as *const vring_virtqueue,
+            extra.wrapping_offset(i as isize) as *const vring_desc_extra,
+        );
+        i = i.wrapping_add(1);
+    }
+    unsafe { kfree(desc as *const ()) };
+    ENOMEM.wrapping_neg()
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_add_packed")]
-extern "C" fn virtqueue_add_packed(vq: *mut vring_virtqueue, sgs: *mut *mut scatterlist, total_sg: u32, out_sgs: u32, in_sgs: u32, data: *mut (), ctx: *mut (), premapped: bool, gfp: u32, attr: u64) -> i32 {
-let mut addr: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u64 = core::ptr::addr_of_mut!(addr) as *mut u64;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut unpub_flags: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut u16 = core::ptr::addr_of_mut!(unpub_flags) as *mut u16;
-let mut avail_used_flags: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut u16 = core::ptr::addr_of_mut!(avail_used_flags) as *mut u16;
-let mut curr: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut u16 = core::ptr::addr_of_mut!(curr) as *mut u16;
-let mut prev: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut u16 = core::ptr::addr_of_mut!(prev) as *mut u16;
-let mut id: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut u16 = core::ptr::addr_of_mut!(id) as *mut u16;
-let mut head: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut u16 = core::ptr::addr_of_mut!(head) as *mut u16;
-let mut flags: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_37: *mut u16 = core::ptr::addr_of_mut!(flags) as *mut u16;
-let mut head_flags: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_38: *mut u16 = core::ptr::addr_of_mut!(head_flags) as *mut u16;
-let mut len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_39: *mut u32 = core::ptr::addr_of_mut!(len) as *mut u32;
-let mut err_idx: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut u32 = core::ptr::addr_of_mut!(err_idx) as *mut u32;
-let mut descs_used: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_41: *mut u32 = core::ptr::addr_of_mut!(descs_used) as *mut u32;
-let mut c: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_42: *mut u32 = core::ptr::addr_of_mut!(c) as *mut u32;
-let mut n: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_43: *mut u32 = core::ptr::addr_of_mut!(n) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_44: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut sg: core::mem::MaybeUninit<*mut scatterlist> = core::mem::MaybeUninit::uninit();
-let __slate_slot_45: *mut *mut scatterlist = core::ptr::addr_of_mut!(sg) as *mut *mut scatterlist;
-let mut desc: core::mem::MaybeUninit<*mut vring_packed_desc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_46: *mut *mut vring_packed_desc = core::ptr::addr_of_mut!(desc) as *mut *mut vring_packed_desc;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_46 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_45 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_44 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_43 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_42 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_41 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_39 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_38 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_10 = __slate_slot_37 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_11 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_12 = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_13 = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_14 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_14.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_15 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_15.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_16 = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_16.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_17 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_17.add(0usize), 0u8, 4usize);
-'__join_59: {
-loop {
-if unlikely!(data.is_null()) != 0 {
-break '__join_59;
-} else {
-if true {
-break;
-}
-}
-}
-'__join_55: {
-loop {
-if unlikely!(!ctx.is_null() && (*vq).indirect) != 0 {
-break '__join_55;
-} else {
-if true {
-break;
-}
-}
-}
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return 5i32.wrapping_neg();
-} else {
-'__join_48: {
-loop {
-if unlikely!(total_sg == 0) != 0 {
-break '__join_48;
-} else {
-if true {
-break;
-}
-}
-}
-'__join_36: {
-if virtqueue_use_indirect(vq as *const vring_virtqueue, total_sg) {
-*__slate_slot_35 = (*vq).free_head as u16;
-'__join_42: {
-loop {
-if unlikely!(((*__slate_slot_35 as i32) as u32) == (*vq).__slate_anon_13.packed.vring.num) != 0 {
-break '__join_42;
-} else {
-if true {
-break;
-}
-}
-}
-*__slate_slot_30 = virtqueue_add_indirect_packed(vq, sgs, total_sg, out_sgs, in_sgs, data, premapped, gfp, *__slate_slot_35, attr);
-if *__slate_slot_30 != 12i32.wrapping_neg() {
-return *__slate_slot_30;
-} else {
-// fall back on direct
-break '__join_36;
-}
-}
-core::arch::asm!("541: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 541b - ., 3; .popsection\n# {0}", const 541 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_packed_51, sym __slate_asm_string_virtqueue_add_packed_52, const 1692 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-*__slate_slot_36 = (*vq).__slate_anon_13.packed.next_avail_idx;
-*__slate_slot_32 = (*vq).__slate_anon_13.packed.avail_used_flags;
-let __ret_warn_on: i32 = (total_sg > (*vq).__slate_anon_13.packed.vring.num && !(*vq).indirect) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("542: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 542b - ., 3; .popsection\n# {0}", const 542 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_virtqueue_add_packed_49, sym __slate_asm_string_virtqueue_add_packed_50, const 1707 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("543: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 543b - ., 4; .popsection\n# {0}", const 543 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-*__slate_slot_46 = (*vq).__slate_anon_13.packed.vring.desc;
-*__slate_slot_44 = *__slate_slot_36 as u32;
-*__slate_slot_41 = total_sg;
-if unlikely!((*vq).vq.num_free < *__slate_slot_41) != 0 {
-return 28i32.wrapping_neg();
-} else {
-*__slate_slot_35 = (*vq).free_head as u16;
-'__join_28: {
-loop {
-if unlikely!(((*__slate_slot_35 as i32) as u32) == (*vq).__slate_anon_13.packed.vring.num) != 0 {
-break '__join_28;
-} else {
-if true {
-break;
-}
-}
-}
-*__slate_slot_33 = *__slate_slot_35;
-*__slate_slot_42 = 0;
-*__slate_slot_43 = 0;
-'__join_8: {
-while *__slate_slot_43 < out_sgs.wrapping_add(in_sgs) {
-*__slate_slot_45 = *sgs.wrapping_offset(*__slate_slot_43 as isize);
-while !(*__slate_slot_45).is_null() {
-let __slate_auto_bytes = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if vring_map_one_sg(vq as *const vring_virtqueue, *__slate_slot_45, (if *__slate_slot_43 < out_sgs { 1i32 } else { 2i32 }) as u32, &mut (*core::ptr::addr_of_mut!(*__slate_slot_25)), &mut (*core::ptr::addr_of_mut!(*__slate_slot_39)), premapped, attr) != 0 {
-break '__join_8;
-} else {
-let __v24: u32 = *__slate_slot_42;
-let __v23: u32 = __v24.wrapping_add(1);
-*__slate_slot_42 = __v23;
-*__slate_slot_37 = (((*vq).__slate_anon_13.packed.avail_used_flags as i32) | if __v23 == total_sg { 0 } else { 1 } | if *__slate_slot_43 < out_sgs { 0 } else { 2 }) as u16;
-if *__slate_slot_44 == ((*__slate_slot_36 as i32) as u32) {
-*__slate_slot_38 = *__slate_slot_37;
-} else {
-(*(*__slate_slot_46).wrapping_offset(*__slate_slot_44 as isize)).flags = *__slate_slot_37;
-}
-(*(*__slate_slot_46).wrapping_offset(*__slate_slot_44 as isize)).addr = *__slate_slot_25;
-(*(*__slate_slot_46).wrapping_offset(*__slate_slot_44 as isize)).len = *__slate_slot_39;
-(*(*__slate_slot_46).wrapping_offset(*__slate_slot_44 as isize)).id = *__slate_slot_35;
-if unlikely!(unsafe { (*vq).use_map_api }) != 0 {
-(*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset((*__slate_slot_33 as i32) as isize)).addr = if premapped { !0 } else { *__slate_slot_25 };
-(*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset((*__slate_slot_33 as i32) as isize)).len = *__slate_slot_39;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset((*__slate_slot_33 as i32) as isize)).flags = *__slate_slot_37;
-}
-*__slate_slot_34 = *__slate_slot_33;
-*__slate_slot_33 = (*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset((*__slate_slot_33 as i32) as isize)).next;
-let __v22: u32 = *__slate_slot_44;
-let __v21: u32 = __v22.wrapping_add(1);
-*__slate_slot_44 = __v21;
-if __v21 >= (*vq).__slate_anon_13.packed.vring.num {
-*__slate_slot_44 = 0;
-(*vq).__slate_anon_13.packed.avail_used_flags = (((*vq).__slate_anon_13.packed.avail_used_flags as i32) ^ 32896i32) as u16;
-}
-*__slate_slot_45 = sg_next(*__slate_slot_45);
-}
-}
-let __v17: u32 = *__slate_slot_43;
-*__slate_slot_43 = __v17.wrapping_add(1);
-}
-if *__slate_slot_44 <= ((*__slate_slot_36 as i32) as u32) {
-(*vq).__slate_anon_13.packed.avail_wrap_counter = ((*vq).__slate_anon_13.packed.avail_wrap_counter as i32) ^ 1 != 0;
-}
-// We're using some buffers from the free list.
-let __v11: u32 = (*vq).vq.num_free;
-(*vq).vq.num_free = __v11.wrapping_sub(*__slate_slot_41);
-// Update free pointer
-(*vq).__slate_anon_13.packed.next_avail_idx = *__slate_slot_44 as u16;
-(*vq).free_head = *__slate_slot_33 as u32;
-// Store token.
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((*__slate_slot_35 as i32) as isize)).num = *__slate_slot_41 as u16;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((*__slate_slot_35 as i32) as isize)).data = data;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((*__slate_slot_35 as i32) as isize)).indir_desc = ctx as *mut vring_packed_desc;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((*__slate_slot_35 as i32) as isize)).last = *__slate_slot_34;
-// A driver MUST NOT make the first descriptor in the list
-// available before all subsequent descriptors comprising
-// the list are made available.
-virtio_wmb((*vq).weak_barriers);
-(*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((*__slate_slot_36 as i32) as isize)).flags = *__slate_slot_38;
-let __v8: u32 = (*vq).num_added;
-(*vq).num_added = __v8.wrapping_add(*__slate_slot_41);
-return 0;
-}
-*__slate_slot_40 = *__slate_slot_44;
-*__slate_slot_44 = *__slate_slot_36 as u32;
-*__slate_slot_33 = (*vq).free_head as u16;
-(*vq).__slate_anon_13.packed.avail_used_flags = *__slate_slot_32;
-*__slate_slot_31 = ((*__slate_slot_32 as i32) ^ 32896i32) as u16;
-*__slate_slot_43 = 0;
-while *__slate_slot_43 < total_sg {
-if *__slate_slot_44 == *__slate_slot_40 {
-break;
-} else {
-// The mapping loop made every descriptor but the head
-// available. Stamp the previous wrap counter's AVAIL and USED
-// bits on those, so that a later and shorter chain at this head
-// does not leave one of them available beyond its own last
-// descriptor. Marking them used instead would hand
-// is_used_desc_packed() a completion we never made.
-if *__slate_slot_44 != ((*__slate_slot_36 as i32) as u32) {
-(*(*__slate_slot_46).wrapping_offset(*__slate_slot_44 as isize)).flags = *__slate_slot_31;
-}
-vring_unmap_extra_packed(vq as *const vring_virtqueue, unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset((*__slate_slot_33 as i32) as isize) as *const vring_desc_extra);
-*__slate_slot_33 = (*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset((*__slate_slot_33 as i32) as isize)).next;
-let __v5: u32 = *__slate_slot_44;
-*__slate_slot_44 = __v5.wrapping_add(1);
-if *__slate_slot_44 >= (*vq).__slate_anon_13.packed.vring.num {
-*__slate_slot_44 = 0;
-*__slate_slot_31 = ((*__slate_slot_31 as i32) ^ 32896i32) as u16;
-}
-let __v1: u32 = *__slate_slot_43;
-*__slate_slot_43 = __v1.wrapping_add(1);
-}
-}
-return 5i32.wrapping_neg();
-}
-core::arch::asm!("544: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 544b - ., 3; .popsection\n# {0}", const 544 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_packed_47, sym __slate_asm_string_virtqueue_add_packed_48, const 1721 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-core::arch::asm!("540: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 540b - ., 3; .popsection\n# {0}", const 540 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_packed_53, sym __slate_asm_string_virtqueue_add_packed_54, const 1688 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-core::arch::asm!("539: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 539b - ., 3; .popsection\n# {0}", const 539 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_packed_55, sym __slate_asm_string_virtqueue_add_packed_56, const 1679 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("538: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 538b - ., 3; .popsection\n# {0}", const 538 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_packed_57, sym __slate_asm_string_virtqueue_add_packed_58, const 1678 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn virtqueue_add_packed(
+    vq: *mut vring_virtqueue,
+    sgs: *mut *mut scatterlist,
+    total_sg: u32,
+    out_sgs: u32,
+    in_sgs: u32,
+    data: *mut (),
+    ctx: *mut (),
+    premapped: bool,
+    gfp: u32,
+    attr: u64,
+) -> i32 {
+    let mut desc: *mut vring_packed_desc = core::ptr::null_mut();
+    let mut sg: *mut scatterlist = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let mut n: u32 = 0;
+    let mut c: u32 = 0;
+    let mut descs_used: u32 = 0;
+    let mut err_idx: u32 = 0;
+    let mut len: u32 = 0;
+    let mut head_flags: u16 = 0;
+    let mut flags: u16 = 0;
+    let mut head: u16 = 0;
+    let mut id: u16 = 0;
+    let mut prev: u16 = 0;
+    let mut curr: u16 = 0;
+    let mut avail_used_flags: u16 = 0;
+    let mut unpub_flags: u16 = 0;
+    let mut err: i32 = 0;
+    if unlikely!(::slate_support::opaque_is_null(data)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "538: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 538b - ., 3; .popsection\n# {0}",
+                const 538i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_add_packed_0,
+                sym __slate_asm_string_virtqueue_add_packed_1,
+                const 1678i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(!::slate_support::opaque_is_null(ctx) && unsafe { (*vq).indirect })
+        != 0 {
+        unsafe {
+            core::arch::asm!(
+                "539: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 539b - ., 3; .popsection\n# {0}",
+                const 539i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_add_packed_2,
+                sym __slate_asm_string_virtqueue_add_packed_3,
+                const 1679i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return EIO.wrapping_neg();
+    }
+    if unlikely!(total_sg == 0) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "540: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 540b - ., 3; .popsection\n# {0}",
+                const 540i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_add_packed_4,
+                sym __slate_asm_string_virtqueue_add_packed_5,
+                const 1688i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if virtqueue_use_indirect(vq as *const vring_virtqueue, total_sg) {
+        id = unsafe { (*vq).free_head as u16 };
+        if unlikely!((id as u32) == unsafe { (*vq).__slate_anon_13.packed.vring.num })
+            != 0 {
+            unsafe {
+                core::arch::asm!(
+                    "541: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 541b - ., 3; .popsection\n# {0}",
+                    const 541i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_add_packed_6,
+                    sym __slate_asm_string_virtqueue_add_packed_7,
+                    const 1692i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        err = virtqueue_add_indirect_packed(
+            vq,
+            sgs,
+            total_sg,
+            out_sgs,
+            in_sgs,
+            data,
+            premapped,
+            gfp,
+            id,
+            attr,
+        );
+        if err != ENOMEM.wrapping_neg() {
+            return err;
+        }
+        // fall back on direct
+    }
+    head = unsafe { (*vq).__slate_anon_13.packed.next_avail_idx };
+    avail_used_flags = unsafe { (*vq).__slate_anon_13.packed.avail_used_flags };
+    let __ret_warn_on: i32 = (total_sg
+        > unsafe { (*vq).__slate_anon_13.packed.vring.num }
+        && !unsafe { (*vq).indirect }) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "542: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 542b - ., 3; .popsection\n# {0}",
+                const 542i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_virtqueue_add_packed_8,
+                sym __slate_asm_string_virtqueue_add_packed_9,
+                const 1707i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "543: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 543b - ., 4; .popsection\n# {0}",
+                const 543i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    desc = unsafe { (*vq).__slate_anon_13.packed.vring.desc };
+    i = head as u32;
+    descs_used = total_sg;
+    if unlikely!((unsafe { (*vq).vq.num_free }) < descs_used) != 0 {
+        unsafe {
+            no_printk!(
+                c"\x017Can't add buf len %i - avail = %i\n".as_ptr() as *mut u8,
+                descs_used,
+                (*vq).vq.num_free
+            );
+        }
+        return ENOSPC.wrapping_neg();
+    }
+    id = unsafe { (*vq).free_head as u16 };
+    if unlikely!((id as u32) == unsafe { (*vq).__slate_anon_13.packed.vring.num }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "544: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 544b - ., 3; .popsection\n# {0}",
+                const 544i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_add_packed_11,
+                sym __slate_asm_string_virtqueue_add_packed_12,
+                const 1721i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    curr = id;
+    c = 0;
+    n = 0;
+    while n < out_sgs.wrapping_add(in_sgs) {
+        sg = unsafe { *sgs.wrapping_offset(n as isize) };
+        while !::slate_support::opaque_is_null(sg) {
+            let mut addr: u64 = 0;
+            if vring_map_one_sg(
+                vq as *const vring_virtqueue,
+                sg,
+                (if n < out_sgs { DMA_TO_DEVICE as i32 } else { DMA_FROM_DEVICE as i32 })
+                    as u32,
+                &mut addr,
+                &mut len,
+                premapped,
+                attr,
+            ) != 0 {
+                err_idx = i;
+                i = head as u32;
+                curr = unsafe { (*vq).free_head as u16 };
+                unsafe {
+                    (*vq).__slate_anon_13.packed.avail_used_flags = avail_used_flags;
+                }
+                unpub_flags = ((avail_used_flags as i32)
+                    ^ (1i32 << VRING_PACKED_DESC_F_AVAIL
+                        | 1i32 << VRING_PACKED_DESC_F_USED)) as u16;
+                n = 0;
+                while n < total_sg {
+                    if i == err_idx {
+                        break;
+                    }
+                    // The mapping loop made every descriptor but the head
+                    // available. Stamp the previous wrap counter's AVAIL and USED
+                    // bits on those, so that a later and shorter chain at this head
+                    // does not leave one of them available beyond its own last
+                    // descriptor. Marking them used instead would hand
+                    // is_used_desc_packed() a completion we never made.
+                    if i != (head as u32) {
+                        unsafe {
+                            (*desc.wrapping_offset(i as isize)).flags = (unpub_flags
+                                as u16) as u16;
+                        }
+                    }
+                    vring_unmap_extra_packed(
+                        vq as *const vring_virtqueue,
+                        unsafe {
+                            (*vq).__slate_anon_13.packed.desc_extra
+                                .wrapping_offset(curr as isize) as *const vring_desc_extra
+                        },
+                    );
+                    curr = unsafe {
+                        (*(*vq).__slate_anon_13.packed.desc_extra
+                            .wrapping_offset(curr as isize)).next
+                    };
+                    i = i.wrapping_add(1);
+                    if i >= unsafe { (*vq).__slate_anon_13.packed.vring.num } {
+                        i = 0;
+                        unpub_flags = ((unpub_flags as i32)
+                            ^ (1i32 << VRING_PACKED_DESC_F_AVAIL
+                                | 1i32 << VRING_PACKED_DESC_F_USED)) as u16;
+                    }
+                    n = n.wrapping_add(1);
+                }
+                return EIO.wrapping_neg();
+            }
+            let __v14: u32 = c.wrapping_add(1);
+            c = __v14;
+            flags = (((unsafe { (*vq).__slate_anon_13.packed.avail_used_flags as i32 })
+                | if __v14 == total_sg { 0 } else { VRING_DESC_F_NEXT }
+                | if n < out_sgs { 0 } else { VRING_DESC_F_WRITE }) as u16) as u16;
+            if i == (head as u32) {
+                head_flags = flags;
+            } else {
+                unsafe {
+                    (*desc.wrapping_offset(i as isize)).flags = flags;
+                }
+            }
+            unsafe {
+                (*desc.wrapping_offset(i as isize)).addr = (addr as u64) as u64;
+                (*desc.wrapping_offset(i as isize)).len = (len as u32) as u32;
+                (*desc.wrapping_offset(i as isize)).id = (id as u16) as u16;
+            }
+            if (unsafe { unlikely!((*vq).use_map_api) }) != 0 {
+                unsafe {
+                    (*(*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(curr as isize)).addr = if premapped {
+                        DMA_MAPPING_ERROR
+                    } else {
+                        addr
+                    };
+                    (*(*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(curr as isize)).len = len;
+                    (*(*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(curr as isize)).flags = flags as u16;
+                }
+            }
+            prev = curr;
+            curr = unsafe {
+                (*(*vq).__slate_anon_13.packed.desc_extra
+                    .wrapping_offset(curr as isize)).next
+            };
+            let __v15: u32 = i.wrapping_add(1);
+            i = __v15;
+            if ((__v15 >= unsafe { (*vq).__slate_anon_13.packed.vring.num }) as i64)
+                != 0 {
+                i = 0;
+                unsafe {
+                    (*vq).__slate_anon_13.packed.avail_used_flags = (((*vq).__slate_anon_13.packed.avail_used_flags
+                        as i32)
+                        ^ (1i32 << VRING_PACKED_DESC_F_AVAIL
+                            | 1i32 << VRING_PACKED_DESC_F_USED)) as u16;
+                }
+            }
+            sg = sg_next(sg);
+        }
+        n = n.wrapping_add(1);
+    }
+    if i <= (head as u32) {
+        unsafe {
+            (*vq).__slate_anon_13.packed.avail_wrap_counter = ((*vq).__slate_anon_13.packed.avail_wrap_counter
+                as i32) ^ 1 != 0;
+        }
+    }
+    // We're using some buffers from the free list.
+    unsafe {
+        (*vq).vq.num_free = (*vq).vq.num_free.wrapping_sub(descs_used);
+    }
+    // Update free pointer
+    unsafe {
+        (*vq).__slate_anon_13.packed.next_avail_idx = i as u16;
+        (*vq).free_head = curr as u32;
+    }
+    // Store token.
+    unsafe {
+        (*(*vq).__slate_anon_13.packed.desc_state.wrapping_offset(id as isize)).num = descs_used
+            as u16;
+        (*(*vq).__slate_anon_13.packed.desc_state.wrapping_offset(id as isize)).data = data;
+        (*(*vq).__slate_anon_13.packed.desc_state
+            .wrapping_offset(id as isize)).indir_desc = ctx as *mut vring_packed_desc;
+        (*(*vq).__slate_anon_13.packed.desc_state.wrapping_offset(id as isize)).last = prev;
+    }
+    // A driver MUST NOT make the first descriptor in the list
+    // available before all subsequent descriptors comprising
+    // the list are made available.
+    virtio_wmb(unsafe { (*vq).weak_barriers });
+    unsafe {
+        (*(*vq).__slate_anon_13.packed.vring.desc
+            .wrapping_offset(head as isize)).flags = head_flags;
+        (*vq).num_added = (*vq).num_added.wrapping_add(descs_used);
+    }
+    no_printk!(
+        c"\x017Added buffer head %i to %p\n".as_ptr() as *mut u8,
+        head as i32,
+        vq
+    );
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_add_packed_in_order")]
-extern "C" fn virtqueue_add_packed_in_order(vq: *mut vring_virtqueue, sgs: *mut *mut scatterlist, total_sg: u32, out_sgs: u32, in_sgs: u32, data: *mut (), ctx: *mut (), premapped: bool, gfp: u32, attr: u64) -> i32 {
-let mut len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut u32 = core::ptr::addr_of_mut!(len) as *mut u32;
-let mut addr: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut u64 = core::ptr::addr_of_mut!(addr) as *mut u64;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_39: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut avail_wrap_counter: core::mem::MaybeUninit<bool> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut bool = core::ptr::addr_of_mut!(avail_wrap_counter) as *mut bool;
-let mut unpub_flags: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_41: *mut u16 = core::ptr::addr_of_mut!(unpub_flags) as *mut u16;
-let mut avail_used_flags: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_42: *mut u16 = core::ptr::addr_of_mut!(avail_used_flags) as *mut u16;
-let mut head: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_43: *mut u16 = core::ptr::addr_of_mut!(head) as *mut u16;
-let mut flags: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_44: *mut u16 = core::ptr::addr_of_mut!(flags) as *mut u16;
-let mut head_flags: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_45: *mut u16 = core::ptr::addr_of_mut!(head_flags) as *mut u16;
-let mut total_in_len: u32 = unsafe { core::mem::zeroed() };
-let mut err_idx: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_47: *mut u32 = core::ptr::addr_of_mut!(err_idx) as *mut u32;
-let mut sg_count: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_48: *mut u32 = core::ptr::addr_of_mut!(sg_count) as *mut u32;
-let mut n: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_49: *mut u32 = core::ptr::addr_of_mut!(n) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_50: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut sg: core::mem::MaybeUninit<*mut scatterlist> = core::mem::MaybeUninit::uninit();
-let __slate_slot_51: *mut *mut scatterlist = core::ptr::addr_of_mut!(sg) as *mut *mut scatterlist;
-let mut desc: core::mem::MaybeUninit<*mut vring_packed_desc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_52: *mut *mut vring_packed_desc = core::ptr::addr_of_mut!(desc) as *mut *mut vring_packed_desc;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_52 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_51 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_50 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_49 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_48 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_47 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-total_in_len = 0;
-let __slate_auto_bytes_7 = __slate_slot_45 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_8 = __slate_slot_44 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_9 = __slate_slot_43 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_10 = __slate_slot_42 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_11 = __slate_slot_41 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_12 = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_13 = __slate_slot_39 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 4usize);
-'__join_53: {
-loop {
-if unlikely!(data.is_null()) != 0 {
-break '__join_53;
-} else {
-if true {
-break;
-}
-}
-}
-'__join_49: {
-loop {
-if unlikely!(!ctx.is_null() && (*vq).indirect) != 0 {
-break '__join_49;
-} else {
-if true {
-break;
-}
-}
-}
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return 5i32.wrapping_neg();
-} else {
-'__join_42: {
-loop {
-if unlikely!(total_sg == 0) != 0 {
-break '__join_42;
-} else {
-if true {
-break;
-}
-}
-}
-if virtqueue_use_indirect(vq as *const vring_virtqueue, total_sg) {
-*__slate_slot_39 = virtqueue_add_indirect_packed(vq, sgs, total_sg, out_sgs, in_sgs, data, premapped, gfp, (*vq).__slate_anon_13.packed.next_avail_idx, attr);
-if *__slate_slot_39 != 12i32.wrapping_neg() {
-return *__slate_slot_39;
-}
-// fall back on direct
-}
-*__slate_slot_43 = (*vq).__slate_anon_13.packed.next_avail_idx;
-*__slate_slot_42 = (*vq).__slate_anon_13.packed.avail_used_flags;
-*__slate_slot_40 = (*vq).__slate_anon_13.packed.avail_wrap_counter;
-let __ret_warn_on: i32 = (total_sg > (*vq).__slate_anon_13.packed.vring.num && !(*vq).indirect) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("548: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 548b - ., 3; .popsection\n# {0}", const 548 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_virtqueue_add_packed_in_order_53, sym __slate_asm_string_virtqueue_add_packed_in_order_54, const 1881 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("549: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 549b - ., 4; .popsection\n# {0}", const 549 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-*__slate_slot_52 = (*vq).__slate_anon_13.packed.vring.desc;
-*__slate_slot_50 = *__slate_slot_43 as u32;
-if unlikely!((*vq).vq.num_free < total_sg) != 0 {
-return 28i32.wrapping_neg();
-} else {
-*__slate_slot_48 = 0;
-*__slate_slot_49 = 0;
-'__join_8: {
-while *__slate_slot_49 < out_sgs.wrapping_add(in_sgs) {
-*__slate_slot_51 = *sgs.wrapping_offset(*__slate_slot_49 as isize);
-while !(*__slate_slot_51).is_null() {
-let __slate_auto_bytes = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_44 = 0;
-let __v32: u32 = *__slate_slot_48;
-let __v31: u32 = __v32.wrapping_add(1);
-*__slate_slot_48 = __v31;
-if __v31 != total_sg {
-*__slate_slot_44 = ((*__slate_slot_44 as i32) | 1) as u16;
-}
-if *__slate_slot_49 >= out_sgs {
-*__slate_slot_44 = ((*__slate_slot_44 as i32) | 2) as u16;
-}
-if vring_map_one_sg(vq as *const vring_virtqueue, *__slate_slot_51, (if *__slate_slot_49 < out_sgs { 1i32 } else { 2i32 }) as u32, &mut (*core::ptr::addr_of_mut!(*__slate_slot_34)), &mut (*core::ptr::addr_of_mut!(*__slate_slot_33)), premapped, attr) != 0 {
-break '__join_8;
-} else {
-*__slate_slot_44 = ((*__slate_slot_44 as i32) | ((*vq).__slate_anon_13.packed.avail_used_flags as i32)) as u16;
-if *__slate_slot_50 == ((*__slate_slot_43 as i32) as u32) {
-*__slate_slot_45 = *__slate_slot_44;
-} else {
-(*(*__slate_slot_52).wrapping_offset(*__slate_slot_50 as isize)).flags = *__slate_slot_44;
-}
-(*(*__slate_slot_52).wrapping_offset(*__slate_slot_50 as isize)).addr = *__slate_slot_34;
-(*(*__slate_slot_52).wrapping_offset(*__slate_slot_50 as isize)).len = *__slate_slot_33;
-(*(*__slate_slot_52).wrapping_offset(*__slate_slot_50 as isize)).id = *__slate_slot_43;
-if unlikely!(unsafe { (*vq).use_map_api }) != 0 {
-(*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset(*__slate_slot_50 as isize)).addr = if premapped { !0 } else { *__slate_slot_34 };
-(*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset(*__slate_slot_50 as isize)).len = *__slate_slot_33;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset(*__slate_slot_50 as isize)).flags = *__slate_slot_44;
-}
-let __v24: u32 = *__slate_slot_50;
-let __v23: u32 = __v24.wrapping_add(1);
-*__slate_slot_50 = __v23;
-if __v23 >= (*vq).__slate_anon_13.packed.vring.num {
-*__slate_slot_50 = 0;
-(*vq).__slate_anon_13.packed.avail_used_flags = (((*vq).__slate_anon_13.packed.avail_used_flags as i32) ^ 32896i32) as u16;
-(*vq).__slate_anon_13.packed.avail_wrap_counter = ((*vq).__slate_anon_13.packed.avail_wrap_counter as i32) ^ 1 != 0;
-}
-if *__slate_slot_49 >= out_sgs {
-total_in_len = total_in_len.wrapping_add(*__slate_slot_33);
-}
-*__slate_slot_51 = sg_next(*__slate_slot_51);
-}
-}
-let __v14: u32 = *__slate_slot_49;
-*__slate_slot_49 = __v14.wrapping_add(1);
-}
-// We're using some buffers from the free list.
-let __v11: u32 = (*vq).vq.num_free;
-(*vq).vq.num_free = __v11.wrapping_sub(total_sg);
-// Update free pointer
-(*vq).__slate_anon_13.packed.next_avail_idx = *__slate_slot_50 as u16;
-// Store token.
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((*__slate_slot_43 as i32) as isize)).num = total_sg as u16;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((*__slate_slot_43 as i32) as isize)).data = data;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((*__slate_slot_43 as i32) as isize)).indir_desc = ctx as *mut vring_packed_desc;
-(*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((*__slate_slot_43 as i32) as isize)).total_in_len = total_in_len;
-// A driver MUST NOT make the first descriptor in the list
-// available before all subsequent descriptors comprising
-// the list are made available.
-virtio_wmb((*vq).weak_barriers);
-(*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((*__slate_slot_43 as i32) as isize)).flags = *__slate_slot_45;
-let __v8: u32 = (*vq).num_added;
-(*vq).num_added = __v8.wrapping_add(total_sg);
-return 0;
-}
-*__slate_slot_47 = *__slate_slot_50;
-*__slate_slot_50 = *__slate_slot_43 as u32;
-(*vq).__slate_anon_13.packed.avail_used_flags = *__slate_slot_42;
-(*vq).__slate_anon_13.packed.avail_wrap_counter = *__slate_slot_40;
-*__slate_slot_41 = ((*__slate_slot_42 as i32) ^ 32896i32) as u16;
-*__slate_slot_49 = 0;
-while *__slate_slot_49 < total_sg {
-if *__slate_slot_50 == *__slate_slot_47 {
-break;
-} else {
-// The mapping loop made every descriptor but the head
-// available. Stamp the previous wrap counter's AVAIL and USED
-// bits on those, so that a later and shorter chain at this head
-// does not leave one of them available beyond its own last
-// descriptor. Marking them used instead would hand
-// is_used_desc_packed() a completion we never made.
-if *__slate_slot_50 != ((*__slate_slot_43 as i32) as u32) {
-(*(*__slate_slot_52).wrapping_offset(*__slate_slot_50 as isize)).flags = *__slate_slot_41;
-}
-vring_unmap_extra_packed(vq as *const vring_virtqueue, unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset(*__slate_slot_50 as isize) as *const vring_desc_extra);
-let __v5: u32 = *__slate_slot_50;
-*__slate_slot_50 = __v5.wrapping_add(1);
-if *__slate_slot_50 >= (*vq).__slate_anon_13.packed.vring.num {
-*__slate_slot_50 = 0;
-*__slate_slot_41 = ((*__slate_slot_41 as i32) ^ 32896i32) as u16;
-}
-let __v1: u32 = *__slate_slot_49;
-*__slate_slot_49 = __v1.wrapping_add(1);
-}
-}
-return 5i32.wrapping_neg();
-}
-}
-core::arch::asm!("547: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 547b - ., 3; .popsection\n# {0}", const 547 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_packed_in_order_55, sym __slate_asm_string_virtqueue_add_packed_in_order_56, const 1862 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-core::arch::asm!("546: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 546b - ., 3; .popsection\n# {0}", const 546 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_packed_in_order_57, sym __slate_asm_string_virtqueue_add_packed_in_order_58, const 1853 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("545: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 545b - ., 3; .popsection\n# {0}", const 545 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_packed_in_order_59, sym __slate_asm_string_virtqueue_add_packed_in_order_60, const 1852 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn virtqueue_add_packed_in_order(
+    vq: *mut vring_virtqueue,
+    sgs: *mut *mut scatterlist,
+    total_sg: u32,
+    out_sgs: u32,
+    in_sgs: u32,
+    data: *mut (),
+    ctx: *mut (),
+    premapped: bool,
+    gfp: u32,
+    attr: u64,
+) -> i32 {
+    let mut desc: *mut vring_packed_desc = core::ptr::null_mut();
+    let mut sg: *mut scatterlist = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let mut n: u32 = 0;
+    let mut sg_count: u32 = 0;
+    let mut err_idx: u32 = 0;
+    let mut total_in_len: u32 = 0;
+    let mut head_flags: u16 = 0;
+    let mut flags: u16 = 0;
+    let mut head: u16 = 0;
+    let mut avail_used_flags: u16 = 0;
+    let mut unpub_flags: u16 = 0;
+    let mut avail_wrap_counter: bool = false;
+    let mut err: i32 = 0;
+    if unlikely!(::slate_support::opaque_is_null(data)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "545: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 545b - ., 3; .popsection\n# {0}",
+                const 545i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_add_packed_in_order_0,
+                sym __slate_asm_string_virtqueue_add_packed_in_order_1,
+                const 1852i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(!::slate_support::opaque_is_null(ctx) && unsafe { (*vq).indirect })
+        != 0 {
+        unsafe {
+            core::arch::asm!(
+                "546: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 546b - ., 3; .popsection\n# {0}",
+                const 546i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_add_packed_in_order_2,
+                sym __slate_asm_string_virtqueue_add_packed_in_order_3,
+                const 1853i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return EIO.wrapping_neg();
+    }
+    if unlikely!(total_sg == 0) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "547: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 547b - ., 3; .popsection\n# {0}",
+                const 547i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_add_packed_in_order_4,
+                sym __slate_asm_string_virtqueue_add_packed_in_order_5,
+                const 1862i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if virtqueue_use_indirect(vq as *const vring_virtqueue, total_sg) {
+        err = virtqueue_add_indirect_packed(
+            vq,
+            sgs,
+            total_sg,
+            out_sgs,
+            in_sgs,
+            data,
+            premapped,
+            gfp,
+            unsafe { (*vq).__slate_anon_13.packed.next_avail_idx },
+            attr,
+        );
+        if err != ENOMEM.wrapping_neg() {
+            return err;
+        }
+        // fall back on direct
+    }
+    head = unsafe { (*vq).__slate_anon_13.packed.next_avail_idx };
+    avail_used_flags = unsafe { (*vq).__slate_anon_13.packed.avail_used_flags };
+    avail_wrap_counter = unsafe { (*vq).__slate_anon_13.packed.avail_wrap_counter };
+    let __ret_warn_on: i32 = (total_sg
+        > unsafe { (*vq).__slate_anon_13.packed.vring.num }
+        && !unsafe { (*vq).indirect }) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "548: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 548b - ., 3; .popsection\n# {0}",
+                const 548i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_virtqueue_add_packed_in_order_6,
+                sym __slate_asm_string_virtqueue_add_packed_in_order_7,
+                const 1881i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "549: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 549b - ., 4; .popsection\n# {0}",
+                const 549i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    desc = unsafe { (*vq).__slate_anon_13.packed.vring.desc };
+    i = head as u32;
+    if unlikely!((unsafe { (*vq).vq.num_free }) < total_sg) != 0 {
+        unsafe {
+            no_printk!(
+                c"\x017Can't add buf len %i - avail = %i\n".as_ptr() as *mut u8,
+                total_sg,
+                (*vq).vq.num_free
+            );
+        }
+        return ENOSPC.wrapping_neg();
+    }
+    sg_count = 0;
+    n = 0;
+    while n < out_sgs.wrapping_add(in_sgs) {
+        sg = unsafe { *sgs.wrapping_offset(n as isize) };
+        while !::slate_support::opaque_is_null(sg) {
+            let mut addr: u64 = 0;
+            let mut len: u32 = 0;
+            flags = 0;
+            let __v9: u32 = sg_count.wrapping_add(1);
+            sg_count = __v9;
+            if __v9 != total_sg {
+                flags = ((flags as i32) | (((VRING_DESC_F_NEXT as u16) as u16) as i32))
+                    as u16;
+            }
+            if n >= out_sgs {
+                flags = ((flags as i32) | (((VRING_DESC_F_WRITE as u16) as u16) as i32))
+                    as u16;
+            }
+            if vring_map_one_sg(
+                vq as *const vring_virtqueue,
+                sg,
+                (if n < out_sgs { DMA_TO_DEVICE as i32 } else { DMA_FROM_DEVICE as i32 })
+                    as u32,
+                &mut addr,
+                &mut len,
+                premapped,
+                attr,
+            ) != 0 {
+                err_idx = i;
+                i = head as u32;
+                unsafe {
+                    (*vq).__slate_anon_13.packed.avail_used_flags = avail_used_flags;
+                    (*vq).__slate_anon_13.packed.avail_wrap_counter = avail_wrap_counter;
+                }
+                unpub_flags = ((avail_used_flags as i32)
+                    ^ (1i32 << VRING_PACKED_DESC_F_AVAIL
+                        | 1i32 << VRING_PACKED_DESC_F_USED)) as u16;
+                n = 0;
+                while n < total_sg {
+                    if i == err_idx {
+                        break;
+                    }
+                    // The mapping loop made every descriptor but the head
+                    // available. Stamp the previous wrap counter's AVAIL and USED
+                    // bits on those, so that a later and shorter chain at this head
+                    // does not leave one of them available beyond its own last
+                    // descriptor. Marking them used instead would hand
+                    // is_used_desc_packed() a completion we never made.
+                    if i != (head as u32) {
+                        unsafe {
+                            (*desc.wrapping_offset(i as isize)).flags = (unpub_flags
+                                as u16) as u16;
+                        }
+                    }
+                    vring_unmap_extra_packed(
+                        vq as *const vring_virtqueue,
+                        unsafe {
+                            (*vq).__slate_anon_13.packed.desc_extra
+                                .wrapping_offset(i as isize) as *const vring_desc_extra
+                        },
+                    );
+                    i = i.wrapping_add(1);
+                    if i >= unsafe { (*vq).__slate_anon_13.packed.vring.num } {
+                        i = 0;
+                        unpub_flags = ((unpub_flags as i32)
+                            ^ (1i32 << VRING_PACKED_DESC_F_AVAIL
+                                | 1i32 << VRING_PACKED_DESC_F_USED)) as u16;
+                    }
+                    n = n.wrapping_add(1);
+                }
+                return EIO.wrapping_neg();
+            }
+            flags = ((flags as i32)
+                | unsafe {
+                    (((*vq).__slate_anon_13.packed.avail_used_flags as u16) as u16)
+                        as i32
+                }) as u16;
+            if i == (head as u32) {
+                head_flags = flags;
+            } else {
+                unsafe {
+                    (*desc.wrapping_offset(i as isize)).flags = flags;
+                }
+            }
+            unsafe {
+                (*desc.wrapping_offset(i as isize)).addr = (addr as u64) as u64;
+                (*desc.wrapping_offset(i as isize)).len = (len as u32) as u32;
+                (*desc.wrapping_offset(i as isize)).id = (head as u16) as u16;
+            }
+            if (unsafe { unlikely!((*vq).use_map_api) }) != 0 {
+                unsafe {
+                    (*(*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(i as isize)).addr = if premapped {
+                        DMA_MAPPING_ERROR
+                    } else {
+                        addr
+                    };
+                    (*(*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(i as isize)).len = len;
+                    (*(*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(i as isize)).flags = flags as u16;
+                }
+            }
+            let __v11: u32 = i.wrapping_add(1);
+            i = __v11;
+            if ((__v11 >= unsafe { (*vq).__slate_anon_13.packed.vring.num }) as i64)
+                != 0 {
+                i = 0;
+                unsafe {
+                    (*vq).__slate_anon_13.packed.avail_used_flags = (((*vq).__slate_anon_13.packed.avail_used_flags
+                        as i32)
+                        ^ (1i32 << VRING_PACKED_DESC_F_AVAIL
+                            | 1i32 << VRING_PACKED_DESC_F_USED)) as u16;
+                    (*vq).__slate_anon_13.packed.avail_wrap_counter = ((*vq).__slate_anon_13.packed.avail_wrap_counter
+                        as i32) ^ 1 != 0;
+                }
+            }
+            if n >= out_sgs {
+                total_in_len = total_in_len.wrapping_add(len);
+            }
+            sg = sg_next(sg);
+        }
+        n = n.wrapping_add(1);
+    }
+    // We're using some buffers from the free list.
+    unsafe {
+        (*vq).vq.num_free = (*vq).vq.num_free.wrapping_sub(total_sg);
+    }
+    // Update free pointer
+    unsafe {
+        (*vq).__slate_anon_13.packed.next_avail_idx = i as u16;
+    }
+    // Store token.
+    unsafe {
+        (*(*vq).__slate_anon_13.packed.desc_state.wrapping_offset(head as isize)).num = total_sg
+            as u16;
+        (*(*vq).__slate_anon_13.packed.desc_state.wrapping_offset(head as isize)).data = data;
+        (*(*vq).__slate_anon_13.packed.desc_state
+            .wrapping_offset(head as isize)).indir_desc = ctx as *mut vring_packed_desc;
+        (*(*vq).__slate_anon_13.packed.desc_state
+            .wrapping_offset(head as isize)).total_in_len = total_in_len;
+    }
+    // A driver MUST NOT make the first descriptor in the list
+    // available before all subsequent descriptors comprising
+    // the list are made available.
+    virtio_wmb(unsafe { (*vq).weak_barriers });
+    unsafe {
+        (*(*vq).__slate_anon_13.packed.vring.desc
+            .wrapping_offset(head as isize)).flags = head_flags;
+        (*vq).num_added = (*vq).num_added.wrapping_add(total_sg);
+    }
+    no_printk!(
+        c"\x017Added buffer head %i to %p\n".as_ptr() as *mut u8,
+        head as i32,
+        vq
+    );
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_kick_prepare_packed")]
 extern "C" fn virtqueue_kick_prepare_packed(vq: *mut vring_virtqueue) -> bool {
-let mut snapshot: core::mem::MaybeUninit<__SlateRecord_virtio_ring_c_2012> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut __SlateRecord_virtio_ring_c_2012 = core::ptr::addr_of_mut!(snapshot) as *mut __SlateRecord_virtio_ring_c_2012;
-let mut needs_kick: core::mem::MaybeUninit<bool> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut bool = core::ptr::addr_of_mut!(needs_kick) as *mut bool;
-let mut event_idx: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u16 = core::ptr::addr_of_mut!(event_idx) as *mut u16;
-let mut wrap_counter: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u16 = core::ptr::addr_of_mut!(wrap_counter) as *mut u16;
-let mut flags: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u16 = core::ptr::addr_of_mut!(flags) as *mut u16;
-let mut off_wrap: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u16 = core::ptr::addr_of_mut!(off_wrap) as *mut u16;
-let mut old: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u16 = core::ptr::addr_of_mut!(old) as *mut u16;
-let mut new: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u16 = core::ptr::addr_of_mut!(new) as *mut u16;
-unsafe {
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_2 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_3 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_4 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_5 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_6 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// We need to expose the new flags value before checking notification
-// suppressions.
-virtio_mb((*vq).weak_barriers);
-*__slate_slot_8 = (((*vq).__slate_anon_13.packed.next_avail_idx as i32) as u32).wrapping_sub((*vq).num_added) as u16;
-*__slate_slot_9 = (*vq).__slate_anon_13.packed.next_avail_idx;
-(*vq).num_added = 0;
-(*__slate_slot_2).u32 = *((*vq).__slate_anon_13.packed.vring.device as *mut u32);
-*__slate_slot_6 = (*__slate_slot_2).__slate_anon_0.flags;
-if (*__slate_slot_6 as i32) != 2 {
-*__slate_slot_3 = (*__slate_slot_6 as i32) != 1;
-} else {
-*__slate_slot_7 = (*__slate_slot_2).__slate_anon_0.off_wrap;
-*__slate_slot_5 = ((*__slate_slot_7 as i32) >> 15i32) as u16;
-*__slate_slot_4 = ((*__slate_slot_7 as i32) & -32769i32) as u16;
-if (*__slate_slot_5 as i32) != ((*vq).__slate_anon_13.packed.avail_wrap_counter as i32) {
-*__slate_slot_4 = ((*__slate_slot_4 as i32) as u32).wrapping_sub((*vq).__slate_anon_13.packed.vring.num) as u16;
-}
-*__slate_slot_3 = vring_need_event(*__slate_slot_4, *__slate_slot_9, *__slate_slot_8) != 0;
-}
-return *__slate_slot_3;
-}
+    let mut new: u16 = 0;
+    let mut old: u16 = 0;
+    let mut off_wrap: u16 = 0;
+    let mut flags: u16 = 0;
+    let mut wrap_counter: u16 = 0;
+    let mut event_idx: u16 = 0;
+    let mut needs_kick: bool = false;
+    let mut snapshot: __SlateRecord_virtio_ring_c_2006 = __SlateRecord_virtio_ring_c_2006::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(snapshot) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize) };
+    }
+    // We need to expose the new flags value before checking notification
+    // suppressions.
+    virtio_mb(unsafe { (*vq).weak_barriers });
+    old = unsafe {
+        ((*vq).__slate_anon_13.packed.next_avail_idx as u32)
+            .wrapping_sub((*vq).num_added) as u16
+    };
+    new = unsafe { (*vq).__slate_anon_13.packed.next_avail_idx };
+    unsafe {
+        (*vq).num_added = 0;
+    }
+    snapshot.u32 = unsafe { *((*vq).__slate_anon_13.packed.vring.device as *mut u32) };
+    flags = unsafe { snapshot.__slate_anon_0.flags as u16 };
+    if (flags as i32) != VRING_PACKED_EVENT_FLAG_DESC {
+        needs_kick = (flags as i32) != VRING_PACKED_EVENT_FLAG_DISABLE;
+    } else {
+        off_wrap = unsafe { snapshot.__slate_anon_0.off_wrap as u16 };
+        wrap_counter = ((off_wrap as i32) >> VRING_PACKED_EVENT_F_WRAP_CTR) as u16;
+        event_idx = ((off_wrap as i32) & !(1i32 << VRING_PACKED_EVENT_F_WRAP_CTR))
+            as u16;
+        if (wrap_counter as i32)
+            != unsafe { (*vq).__slate_anon_13.packed.avail_wrap_counter as i32 } {
+            event_idx = (event_idx as u32)
+                .wrapping_sub(unsafe { (*vq).__slate_anon_13.packed.vring.num }) as u16;
+        }
+        needs_kick = vring_need_event(event_idx, new, old) != 0;
+    }
+    needs_kick
 }
 
 fn detach_buf_packed_in_order(vq: *mut vring_virtqueue, id: u32, ctx: *mut *mut ()) {
-let mut state: *mut vring_desc_state_packed = core::ptr::null_mut::<vring_desc_state_packed>();
-let mut i: u32 = 0;
-let mut curr: u32 = 0;
-state = unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset(id as isize);
-// Clear data ptr.
-unsafe {
-(*state).data = core::ptr::null_mut::<()>();
-}
-let __v1: u32 = unsafe { (*vq).vq.num_free };
-unsafe {
-(*vq).vq.num_free = __v1.wrapping_add(((*state).num as i32) as u32);
-}
-if unlikely!(unsafe { (*vq).use_map_api }) != 0 {
-curr = id;
-i = 0;
-while i < (((unsafe { (*state).num }) as i32) as u32) {
-vring_unmap_extra_packed(vq as *const vring_virtqueue, unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset(curr as isize) as *const vring_desc_extra);
-curr = (unsafe { (*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset(curr as isize)).next }) as u32;
-i = i.wrapping_add(1);
-}
-}
-if unsafe { (*vq).indirect } {
-let mut len: u32 = 0;
-let mut num: u32 = 0;
-// Free the indirect table, if any, now that it's unmapped.
-let desc: *mut vring_packed_desc = unsafe { (*state).indir_desc };
-if desc.is_null() {
-return;
-}
-if unsafe { (*vq).use_map_api } {
-len = unsafe { (*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset(id as isize)).len };
-num = ((len as u64) / (core::mem::size_of::<vring_packed_desc>() as u64)) as u32;
-let extra: *mut vring_desc_extra = desc.wrapping_offset(num as isize) as *mut vring_desc_extra;
-i = 0;
-while i < num {
-vring_unmap_extra_packed(vq as *const vring_virtqueue, extra.wrapping_offset(i as isize) as *const vring_desc_extra);
-i = i.wrapping_add(1);
-}
-}
-unsafe { kfree(desc as *const ()) };
-unsafe {
-(*state).indir_desc = core::ptr::null_mut::<vring_packed_desc>();
-}
-} else {
-if !ctx.is_null() {
-unsafe {
-*ctx = (*state).indir_desc as *mut ();
-}
-}
-}
+    let mut state: *mut vring_desc_state_packed = core::ptr::null_mut::<vring_desc_state_packed>();
+    let mut desc: *mut vring_packed_desc = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let mut curr: u32 = 0;
+    state = unsafe {
+        (*vq).__slate_anon_13.packed.desc_state.wrapping_offset(id as isize)
+    };
+    // Clear data ptr.
+    unsafe {
+        (*state).data = core::ptr::null_mut::<()>();
+        (*vq).vq.num_free = (*vq).vq.num_free.wrapping_add((*state).num as u32);
+    }
+    if (unsafe { unlikely!((*vq).use_map_api) }) != 0 {
+        curr = id;
+        i = 0;
+        while i < unsafe { (*state).num as u32 } {
+            vring_unmap_extra_packed(
+                vq as *const vring_virtqueue,
+                unsafe {
+                    (*vq).__slate_anon_13.packed.desc_extra
+                        .wrapping_offset(curr as isize) as *const vring_desc_extra
+                },
+            );
+            curr = unsafe {
+                (*(*vq).__slate_anon_13.packed.desc_extra
+                    .wrapping_offset(curr as isize)).next as u32
+            };
+            i = i.wrapping_add(1);
+        }
+    }
+    if unsafe { (*vq).indirect } {
+        let mut extra: *mut vring_desc_extra = core::ptr::null_mut();
+        let mut len: u32 = 0;
+        let mut num: u32 = 0;
+        // Free the indirect table, if any, now that it's unmapped.
+        desc = unsafe { (*state).indir_desc };
+        if ::slate_support::opaque_is_null(desc) {
+            return;
+        }
+        if unsafe { (*vq).use_map_api } {
+            len = unsafe {
+                (*(*vq).__slate_anon_13.packed.desc_extra
+                    .wrapping_offset(id as isize)).len
+            };
+            num = ((len as u64) / (core::mem::size_of::<vring_packed_desc>() as u64))
+                as u32;
+            extra = desc.wrapping_offset(num as isize) as *mut vring_desc_extra;
+            i = 0;
+            while i < num {
+                vring_unmap_extra_packed(
+                    vq as *const vring_virtqueue,
+                    extra.wrapping_offset(i as isize) as *const vring_desc_extra,
+                );
+                i = i.wrapping_add(1);
+            }
+        }
+        unsafe { kfree(desc as *const ()) };
+        unsafe {
+            (*state).indir_desc = core::ptr::null_mut::<vring_packed_desc>();
+        }
+    } else {
+        if !::slate_support::opaque_is_null(ctx) {
+            unsafe {
+                *ctx = (*state).indir_desc as *mut ();
+            }
+        }
+    }
 }
 
 fn detach_buf_packed(vq: *mut vring_virtqueue, id: u32, ctx: *mut *mut ()) {
-let state: *mut vring_desc_state_packed = unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset(id as isize);
-unsafe {
-(*unsafe { (*vq).__slate_anon_13.packed.desc_extra }.wrapping_offset(((*state).last as i32) as isize)).next = (*vq).free_head as u16;
-}
-unsafe {
-(*vq).free_head = id;
-}
-detach_buf_packed_in_order(vq, id, ctx);
+    let state: *mut vring_desc_state_packed = unsafe {
+        (*vq).__slate_anon_13.packed.desc_state.wrapping_offset(id as isize)
+    };
+    unsafe {
+        (*(*vq).__slate_anon_13.packed.desc_extra
+            .wrapping_offset((*state).last as isize)).next = (*vq).free_head as u16;
+        (*vq).free_head = id;
+    }
+    detach_buf_packed_in_order(vq, id, ctx);
 }
 
-fn is_used_desc_packed(vq: *const vring_virtqueue, idx: u16, used_wrap_counter: bool) -> bool {
-let flags: u16 = vring_read_packed_desc_flags(vq, idx);
-let mut avail: bool = false;
-let mut used: bool = false;
-avail = (flags as i32) & 128i32 != 0;
-used = (flags as i32) & 32768i32 != 0;
-(avail as i32) == (used as i32) && (used as i32) == (used_wrap_counter as i32)
+fn is_used_desc_packed(
+    vq: *const vring_virtqueue,
+    idx: u16,
+    used_wrap_counter: bool,
+) -> bool {
+    let mut flags: u16 = 0;
+    let mut avail: bool = false;
+    let mut used: bool = false;
+    flags = vring_read_packed_desc_flags(vq, idx);
+    avail = (flags as i32) & 1i32 << VRING_PACKED_DESC_F_AVAIL != 0;
+    used = (flags as i32) & 1i32 << VRING_PACKED_DESC_F_USED != 0;
+    (avail as i32) == (used as i32) && (used as i32) == (used_wrap_counter as i32)
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_poll_packed")]
 extern "C" fn virtqueue_poll_packed(vq: *const vring_virtqueue, off_wrap: u32) -> bool {
-let mut wrap_counter: bool = false;
-let mut used_idx: u16 = 0;
-wrap_counter = off_wrap >> 15i32 != 0;
-used_idx = (off_wrap & 4294934527u32) as u16;
-is_used_desc_packed(vq, used_idx, wrap_counter)
+    let mut wrap_counter: bool = false;
+    let mut used_idx: u16 = 0;
+    wrap_counter = off_wrap >> VRING_PACKED_EVENT_F_WRAP_CTR != 0;
+    used_idx = (off_wrap & (!(1i32 << VRING_PACKED_EVENT_F_WRAP_CTR) as u32)) as u16;
+    is_used_desc_packed(vq, used_idx, wrap_counter)
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.more_used_packed")]
 extern "C" fn more_used_packed(vq: *const vring_virtqueue) -> bool {
-let mut __v0: u16;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_550() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*vq).last_used_idx) as *const u16) };
-virtqueue_poll_packed(vq, __v0 as u32)
+    let mut __v0: u16;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u16>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_550() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of!((*vq).last_used_idx) as *const u16)
+    };
+    virtqueue_poll_packed(vq, __v0 as u32)
 }
 
-fn update_last_used_idx_packed(vq: *mut vring_virtqueue, id: u16, mut last_used: u16, mut used_wrap_counter: u16) {
-last_used = (last_used as i32).wrapping_add((unsafe { (*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((id as i32) as isize)).num }) as i32) as u16;
-if unlikely!(((last_used as i32) as u32) >= unsafe { (*vq).__slate_anon_13.packed.vring.num }) != 0 {
-last_used = ((last_used as i32) as u32).wrapping_sub(unsafe { (*vq).__slate_anon_13.packed.vring.num }) as u16;
-used_wrap_counter = ((used_wrap_counter as i32) ^ 1) as u16;
-}
-last_used = ((last_used as i32) | (used_wrap_counter as i32) << 15i32) as u16;
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_551() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!((*vq).last_used_idx, last_used);
-if true {
-break;
-}
-}
-// If we expect an interrupt for the next entry, tell host
-// by writing event index and flush out the write before
-// the read in the next get_buf call.
-if ((unsafe { (*vq).__slate_anon_13.packed.event_flags_shadow }) as i32) == 2 {
-loop {
-if unsafe { (*vq).weak_barriers } {
-loop {
-kcsan_mb!();
-loop {
-let mut __v10: u16;
-let mut __ai_ptr: *mut u16 = unsafe { core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.packed.vring.driver).off_wrap) };
-kcsan_mb!();
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u16>() as u64);
-let mut __v12: u16;
-let mut __ret: u16 = unsafe { (*vq).last_used_idx };
-match (const { core::mem::size_of::<u16>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u16;
-core::arch::asm!("xchgb {0:l}, ({1:r})", inlateout(reg) __ret as u16 => __t0, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-}
-2 => {
-unsafe {
-let __t1: u16;
-core::arch::asm!("xchgw {0:x}, ({1:r})", inlateout(reg) __ret as u16 => __t1, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-}
-4 => {
-unsafe {
-let __t2: u16;
-core::arch::asm!("xchgl {0:x}, ({1:r})", inlateout(reg) __ret as u16 => __t2, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t2 as u16) };
-}
-}
-8 => {
-unsafe {
-let __t3: u16;
-core::arch::asm!("xchgq {0:r}, ({1:r})", inlateout(reg) __ret as u16 => __t3, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u16, u16>(__t3 as u16) };
-}
-}
-_ => {
-unsafe { __xchg_wrong_size() };
-}
-}
-__v12 = __ret;
-__v10 = __v12;
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_552() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!(*unsafe { core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.packed.vring.driver).off_wrap) }, unsafe { (*vq).last_used_idx });
-if true {
-break;
-}
-}
-loop {
-kcsan_mb!();
-unsafe {
-core::arch::asm!("mfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
+fn update_last_used_idx_packed(
+    vq: *mut vring_virtqueue,
+    id: u16,
+    mut last_used: u16,
+    mut used_wrap_counter: u16,
+) {
+    last_used = (last_used as i32)
+        .wrapping_add(
+            unsafe {
+                (*(*vq).__slate_anon_13.packed.desc_state
+                    .wrapping_offset(id as isize)).num as i32
+            },
+        ) as u16;
+    if unlikely!((last_used as u32) >= unsafe { (*vq).__slate_anon_13.packed.vring.num })
+        != 0 {
+        last_used = (last_used as u32)
+            .wrapping_sub(unsafe { (*vq).__slate_anon_13.packed.vring.num }) as u16;
+        used_wrap_counter = ((used_wrap_counter as i32) ^ 1) as u16;
+    }
+    last_used = ((last_used as i32)
+        | (used_wrap_counter as i32) << VRING_PACKED_EVENT_F_WRAP_CTR) as u16;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u16>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_551() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__2!((*vq).last_used_idx, last_used);
+    }
+    // If we expect an interrupt for the next entry, tell host
+    // by writing event index and flush out the write before
+    // the read in the next get_buf call.
+    if (unsafe { (*vq).__slate_anon_13.packed.event_flags_shadow as i32 })
+        == VRING_PACKED_EVENT_FLAG_DESC {
+        if unsafe { (*vq).weak_barriers } {
+            kcsan_mb!();
+            let __ai_ptr: *mut u16 = unsafe {
+                core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.packed.vring.driver).off_wrap)
+            };
+            kcsan_mb!();
+            instrument_atomic_read_write(
+                __ai_ptr as *const (),
+                core::mem::size_of::<u16>() as u64,
+            );
+            let mut __v0: u16;
+            let mut __ret: u16 = unsafe { ((*vq).last_used_idx as u16) as u16 };
+            match (const { core::mem::size_of::<u16>() }) as u64 {
+                1 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgb {0:l}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                2 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgw {0:x}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                4 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgl {0:x}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                8 => {
+                    unsafe {
+                        core::arch::asm!(
+                            "xchgq {0:r}, ({1:r})",
+                            inlateout(reg) __ret => __ret,
+                            in(reg) __ai_ptr,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                _ => {
+                    unsafe { __xchg_wrong_size() };
+                }
+            }
+            __v0 = __ret;
+        } else {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<u16>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_552() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__2!(
+                    *core::ptr::addr_of_mut!((*(*vq).__slate_anon_13.packed.vring.driver).off_wrap),
+                    ((*vq).last_used_idx as u16) as u16
+                );
+            }
+            kcsan_mb!();
+            unsafe {
+                core::arch::asm!("mfence", options(nostack, att_syntax));
+            }
+        }
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.more_used_packed_in_order")]
 extern "C" fn more_used_packed_in_order(vq: *const vring_virtqueue) -> bool {
-if (unsafe { (*vq).batch_last.id }) != !0 {
-return true;
-}
-let mut __v0: u16;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_553() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*vq).last_used_idx) as *const u16) };
-virtqueue_poll_packed(vq, __v0 as u32)
+    if (unsafe { (*vq).batch_last.id }) != UINT_MAX {
+        return true;
+    }
+    let mut __v0: u16;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u16>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_553() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of!((*vq).last_used_idx) as *const u16)
+    };
+    virtqueue_poll_packed(vq, __v0 as u32)
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_buf_ctx_packed_in_order")]
-extern "C" fn virtqueue_get_buf_ctx_packed_in_order(vq: *mut vring_virtqueue, len: *mut u32, ctx: *mut *mut ()) -> *mut () {
-let num: u32 = unsafe { (*vq).__slate_anon_13.packed.vring.num };
-let mut last_used: u16 = 0;
-let mut last_used_idx: u16 = 0;
-let mut used_wrap_counter: bool = false;
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return core::ptr::null_mut::<()>();
-}
-last_used_idx = unsafe { (*vq).last_used_idx };
-used_wrap_counter = packed_used_wrap_counter(last_used_idx);
-last_used = packed_last_used(last_used_idx);
-if (unsafe { (*vq).batch_last.id }) == !0 {
-if !more_used_packed_in_order(vq as *const vring_virtqueue) {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017No more buffers in queue\n".as_ptr() as *const u8) };
-}
-__v0 = 0;
-return core::ptr::null_mut::<()>();
-}
-// Only get used elements after they have been exposed by host.
-virtio_rmb(unsafe { (*vq).weak_barriers });
-unsafe {
-(*vq).batch_last.id = (*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((last_used as i32) as isize)).id as u32;
-}
-unsafe {
-(*vq).batch_last.len = (*unsafe { (*vq).__slate_anon_13.packed.vring.desc }.wrapping_offset((last_used as i32) as isize)).len;
-}
-}
-if (unsafe { (*vq).batch_last.id }) == ((last_used as i32) as u32) {
-unsafe {
-(*vq).batch_last.id = !0;
-}
-unsafe {
-*len = (*vq).batch_last.len;
-}
-} else {
-unsafe {
-*len = (*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((last_used as i32) as isize)).total_in_len;
-}
-}
-if unlikely!(((last_used as i32) as u32) >= num) != 0 {
-loop {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev) as *const device, c"%s:id %u out of range\n".as_ptr() as *const u8, (*vq).vq.name, last_used as i32) };
-unsafe {
-(*vq).broken = true;
-}
-if true {
-break;
-}
-}
-return core::ptr::null_mut::<()>();
-}
-if unlikely!(unsafe { (*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((last_used as i32) as isize)).data }.is_null()) != 0 {
-loop {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev) as *const device, c"%s:id %u is not a head!\n".as_ptr() as *const u8, (*vq).vq.name, last_used as i32) };
-unsafe {
-(*vq).broken = true;
-}
-if true {
-break;
-}
-}
-return core::ptr::null_mut::<()>();
-}
-// detach_buf_packed clears data, so grab it now.
-let ret: *mut () = unsafe { (*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((last_used as i32) as isize)).data };
-detach_buf_packed_in_order(vq, last_used as u32, ctx);
-update_last_used_idx_packed(vq, last_used, last_used, used_wrap_counter as u16);
-ret
+extern "C" fn virtqueue_get_buf_ctx_packed_in_order(
+    vq: *mut vring_virtqueue,
+    len: *mut u32,
+    ctx: *mut *mut (),
+) -> *mut () {
+    let num: u32 = unsafe { (*vq).__slate_anon_13.packed.vring.num };
+    let mut last_used: u16 = 0;
+    let mut last_used_idx: u16 = 0;
+    let mut used_wrap_counter: bool = false;
+    let mut ret: *mut () = core::ptr::null_mut();
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    last_used_idx = unsafe { (*vq).last_used_idx };
+    used_wrap_counter = packed_used_wrap_counter(last_used_idx);
+    last_used = packed_last_used(last_used_idx);
+    if (unsafe { (*vq).batch_last.id }) == UINT_MAX {
+        if !more_used_packed_in_order(vq as *const vring_virtqueue) {
+            no_printk__2!(c"\x017No more buffers in queue\n".as_ptr() as *mut u8);
+            return core::ptr::null_mut::<()>();
+        }
+        // Only get used elements after they have been exposed by host.
+        virtio_rmb(unsafe { (*vq).weak_barriers });
+        unsafe {
+            (*vq).batch_last.id = ((*(*vq).__slate_anon_13.packed.vring.desc
+                .wrapping_offset(last_used as isize)).id as u16) as u32;
+            (*vq).batch_last.len = (*(*vq).__slate_anon_13.packed.vring.desc
+                .wrapping_offset(last_used as isize)).len as u32;
+        }
+    }
+    if (unsafe { (*vq).batch_last.id }) == (last_used as u32) {
+        unsafe {
+            (*vq).batch_last.id = UINT_MAX;
+            *len = (*vq).batch_last.len;
+        }
+    } else {
+        unsafe {
+            *len = (*(*vq).__slate_anon_13.packed.desc_state
+                .wrapping_offset(last_used as isize)).total_in_len;
+        }
+    }
+    if unlikely!((last_used as u32) >= num) != 0 {
+        unsafe {
+            dev_err!(
+                core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev),
+                c"%s:id %u out of range\n".as_ptr() as *mut u8,
+                (*vq).vq.name,
+                last_used as i32
+            );
+            (*vq).broken = true;
+        }
+        return core::ptr::null_mut::<()>();
+    }
+    if (unsafe {
+        unlikely!(
+            (*(*vq).__slate_anon_13.packed.desc_state
+                    .wrapping_offset(last_used as isize)).data
+                .is_null()
+        )
+    }) != 0 {
+        unsafe {
+            dev_err!(
+                core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev),
+                c"%s:id %u is not a head!\n".as_ptr() as *mut u8,
+                (*vq).vq.name,
+                last_used as i32
+            );
+            (*vq).broken = true;
+        }
+        return core::ptr::null_mut::<()>();
+    }
+    // detach_buf_packed clears data, so grab it now.
+    ret = unsafe {
+        (*(*vq).__slate_anon_13.packed.desc_state
+            .wrapping_offset(last_used as isize)).data
+    };
+    detach_buf_packed_in_order(vq, last_used as u32, ctx);
+    update_last_used_idx_packed(vq, last_used, last_used, used_wrap_counter as u16);
+    ret
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_buf_ctx_packed")]
-extern "C" fn virtqueue_get_buf_ctx_packed(vq: *mut vring_virtqueue, len: *mut u32, ctx: *mut *mut ()) -> *mut () {
-let num: u32 = unsafe { (*vq).__slate_anon_13.packed.vring.num };
-let mut last_used: u16 = 0;
-let mut id: u16 = 0;
-let mut last_used_idx: u16 = 0;
-let mut used_wrap_counter: bool = false;
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return core::ptr::null_mut::<()>();
-}
-if !more_used_packed(vq as *const vring_virtqueue) {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017No more buffers in queue\n".as_ptr() as *const u8) };
-}
-__v0 = 0;
-return core::ptr::null_mut::<()>();
-}
-// Only get used elements after they have been exposed by host.
-virtio_rmb(unsafe { (*vq).weak_barriers });
-let mut __v1: u16;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_554() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*vq).last_used_idx) as *const u16) };
-last_used_idx = __v1;
-used_wrap_counter = packed_used_wrap_counter(last_used_idx);
-last_used = packed_last_used(last_used_idx);
-id = vring_read_packed_desc_id(vq as *const vring_virtqueue, last_used);
-unsafe {
-*len = vring_read_packed_desc_len(vq as *const vring_virtqueue, last_used);
-}
-if unlikely!(((id as i32) as u32) >= num) != 0 {
-loop {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev) as *const device, c"%s:id %u out of range\n".as_ptr() as *const u8, (*vq).vq.name, id as i32) };
-unsafe {
-(*vq).broken = true;
-}
-if true {
-break;
-}
-}
-return core::ptr::null_mut::<()>();
-}
-if unlikely!(unsafe { (*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((id as i32) as isize)).data }.is_null()) != 0 {
-loop {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev) as *const device, c"%s:id %u is not a head!\n".as_ptr() as *const u8, (*vq).vq.name, id as i32) };
-unsafe {
-(*vq).broken = true;
-}
-if true {
-break;
-}
-}
-return core::ptr::null_mut::<()>();
-}
-// detach_buf_packed clears data, so grab it now.
-let ret: *mut () = unsafe { (*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset((id as i32) as isize)).data };
-detach_buf_packed(vq, id as u32, ctx);
-update_last_used_idx_packed(vq, id, last_used, used_wrap_counter as u16);
-ret
+extern "C" fn virtqueue_get_buf_ctx_packed(
+    vq: *mut vring_virtqueue,
+    len: *mut u32,
+    ctx: *mut *mut (),
+) -> *mut () {
+    let num: u32 = unsafe { (*vq).__slate_anon_13.packed.vring.num };
+    let mut last_used: u16 = 0;
+    let mut id: u16 = 0;
+    let mut last_used_idx: u16 = 0;
+    let mut used_wrap_counter: bool = false;
+    let mut ret: *mut () = core::ptr::null_mut();
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    if !more_used_packed(vq as *const vring_virtqueue) {
+        no_printk__2!(c"\x017No more buffers in queue\n".as_ptr() as *mut u8);
+        return core::ptr::null_mut::<()>();
+    }
+    // Only get used elements after they have been exposed by host.
+    virtio_rmb(unsafe { (*vq).weak_barriers });
+    let mut __v1: u16;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u16>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_554() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*vq).last_used_idx) as *const u16,
+        )
+    };
+    last_used_idx = __v1;
+    used_wrap_counter = packed_used_wrap_counter(last_used_idx);
+    last_used = packed_last_used(last_used_idx);
+    id = vring_read_packed_desc_id(vq as *const vring_virtqueue, last_used);
+    unsafe {
+        *len = vring_read_packed_desc_len(vq as *const vring_virtqueue, last_used);
+    }
+    if unlikely!((id as u32) >= num) != 0 {
+        unsafe {
+            dev_err!(
+                core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev),
+                c"%s:id %u out of range\n".as_ptr() as *mut u8,
+                (*vq).vq.name,
+                id as i32
+            );
+            (*vq).broken = true;
+        }
+        return core::ptr::null_mut::<()>();
+    }
+    if (unsafe {
+        unlikely!(
+            (*(*vq).__slate_anon_13.packed.desc_state.wrapping_offset(id as isize)).data
+                .is_null()
+        )
+    }) != 0 {
+        unsafe {
+            dev_err!(
+                core::ptr::addr_of_mut!((*(*vq).vq.vdev).dev),
+                c"%s:id %u is not a head!\n".as_ptr() as *mut u8,
+                (*vq).vq.name,
+                id as i32
+            );
+            (*vq).broken = true;
+        }
+        return core::ptr::null_mut::<()>();
+    }
+    // detach_buf_packed clears data, so grab it now.
+    ret = unsafe {
+        (*(*vq).__slate_anon_13.packed.desc_state.wrapping_offset(id as isize)).data
+    };
+    detach_buf_packed(vq, id as u32, ctx);
+    update_last_used_idx_packed(vq, id, last_used, used_wrap_counter as u16);
+    ret
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_disable_cb_packed")]
 extern "C" fn virtqueue_disable_cb_packed(vq: *mut vring_virtqueue) {
-if ((unsafe { (*vq).__slate_anon_13.packed.event_flags_shadow }) as i32) != 1 {
-unsafe {
-(*vq).__slate_anon_13.packed.event_flags_shadow = 1;
-}
-// If device triggered an event already it won't trigger one again:
-// no need to disable.
-if unsafe { (*vq).event_triggered } {
-return;
-}
-unsafe {
-(*(*vq).__slate_anon_13.packed.vring.driver).flags = (*vq).__slate_anon_13.packed.event_flags_shadow;
-}
-}
+    if (unsafe { (*vq).__slate_anon_13.packed.event_flags_shadow as i32 })
+        != VRING_PACKED_EVENT_FLAG_DISABLE {
+        unsafe {
+            (*vq).__slate_anon_13.packed.event_flags_shadow = VRING_PACKED_EVENT_FLAG_DISABLE
+                as u16;
+        }
+        // If device triggered an event already it won't trigger one again:
+        // no need to disable.
+        if unsafe { (*vq).event_triggered } {
+            return;
+        }
+        unsafe {
+            (*(*vq).__slate_anon_13.packed.vring.driver).flags = ((*vq).__slate_anon_13.packed.event_flags_shadow
+                as u16) as u16;
+        }
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_enable_cb_prepare_packed")]
 extern "C" fn virtqueue_enable_cb_prepare_packed(vq: *mut vring_virtqueue) -> u32 {
-// We optimistically turn back on interrupts, then check if there was
-// more to do.
-if unsafe { (*vq).event } {
-unsafe {
-(*(*vq).__slate_anon_13.packed.vring.driver).off_wrap = (*vq).last_used_idx;
-}
-// We need to update event offset and event wrap
-// counter first before updating event flags.
-virtio_wmb(unsafe { (*vq).weak_barriers });
-}
-if ((unsafe { (*vq).__slate_anon_13.packed.event_flags_shadow }) as i32) == 1 {
-unsafe {
-(*vq).__slate_anon_13.packed.event_flags_shadow = (if (*vq).event { 2i32 } else { 0i32 }) as u16;
-}
-unsafe {
-(*(*vq).__slate_anon_13.packed.vring.driver).flags = (*vq).__slate_anon_13.packed.event_flags_shadow;
-}
-}
-(unsafe { (*vq).last_used_idx }) as u32
+    // We optimistically turn back on interrupts, then check if there was
+    // more to do.
+    if unsafe { (*vq).event } {
+        unsafe {
+            (*(*vq).__slate_anon_13.packed.vring.driver).off_wrap = ((*vq).last_used_idx
+                as u16) as u16;
+        }
+        // We need to update event offset and event wrap
+        // counter first before updating event flags.
+        virtio_wmb(unsafe { (*vq).weak_barriers });
+    }
+    if (unsafe { (*vq).__slate_anon_13.packed.event_flags_shadow as i32 })
+        == VRING_PACKED_EVENT_FLAG_DISABLE {
+        unsafe {
+            (*vq).__slate_anon_13.packed.event_flags_shadow = (if (*vq).event {
+                VRING_PACKED_EVENT_FLAG_DESC
+            } else {
+                VRING_PACKED_EVENT_FLAG_ENABLE
+            }) as u16;
+            (*(*vq).__slate_anon_13.packed.vring.driver).flags = ((*vq).__slate_anon_13.packed.event_flags_shadow
+                as u16) as u16;
+        }
+    }
+    unsafe { (*vq).last_used_idx as u32 }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_enable_cb_delayed_packed")]
 extern "C" fn virtqueue_enable_cb_delayed_packed(vq: *mut vring_virtqueue) -> bool {
-let mut used_idx: u16 = 0;
-let mut wrap_counter: u16 = 0;
-let mut last_used_idx: u16 = 0;
-let mut bufs: u16 = 0;
-// We optimistically turn back on interrupts, then check if there was
-// more to do.
-if unsafe { (*vq).event } {
-// TODO: tune this threshold
-bufs = (unsafe { (*vq).__slate_anon_13.packed.vring.num }.wrapping_sub(unsafe { (*vq).vq.num_free }).wrapping_mul(3) / 4) as u16;
-let mut __v0: u16;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_555() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*vq).last_used_idx) as *const u16) };
-last_used_idx = __v0;
-wrap_counter = packed_used_wrap_counter(last_used_idx) as u16;
-used_idx = (packed_last_used(last_used_idx) as i32).wrapping_add(bufs as i32) as u16;
-if ((used_idx as i32) as u32) >= unsafe { (*vq).__slate_anon_13.packed.vring.num } {
-used_idx = ((used_idx as i32) as u32).wrapping_sub(unsafe { (*vq).__slate_anon_13.packed.vring.num }) as u16;
-wrap_counter = ((wrap_counter as i32) ^ 1) as u16;
-}
-unsafe {
-(*(*vq).__slate_anon_13.packed.vring.driver).off_wrap = ((used_idx as i32) | (wrap_counter as i32) << 15i32) as u16;
-}
-// We need to update event offset and event wrap
-// counter first before updating event flags.
-virtio_wmb(unsafe { (*vq).weak_barriers });
-}
-if ((unsafe { (*vq).__slate_anon_13.packed.event_flags_shadow }) as i32) == 1 {
-unsafe {
-(*vq).__slate_anon_13.packed.event_flags_shadow = (if (*vq).event { 2i32 } else { 0i32 }) as u16;
-}
-unsafe {
-(*(*vq).__slate_anon_13.packed.vring.driver).flags = (*vq).__slate_anon_13.packed.event_flags_shadow;
-}
-}
-// We need to update event suppression structure first
-// before re-checking for more used buffers.
-virtio_mb(unsafe { (*vq).weak_barriers });
-let mut __v6: u16;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u16>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_556() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v6 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*vq).last_used_idx) as *const u16) };
-last_used_idx = __v6;
-wrap_counter = packed_used_wrap_counter(last_used_idx) as u16;
-used_idx = packed_last_used(last_used_idx);
-if is_used_desc_packed(vq as *const vring_virtqueue, used_idx, wrap_counter != 0) {
-return false;
-}
-true
+    let mut used_idx: u16 = 0;
+    let mut wrap_counter: u16 = 0;
+    let mut last_used_idx: u16 = 0;
+    let mut bufs: u16 = 0;
+    // We optimistically turn back on interrupts, then check if there was
+    // more to do.
+    if unsafe { (*vq).event } {
+        // TODO: tune this threshold
+        bufs = ((unsafe {
+            (*vq).__slate_anon_13.packed.vring.num
+                .wrapping_sub((*vq).vq.num_free)
+                .wrapping_mul(3)
+        }) / 4) as u16;
+        let mut __v0: u16;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<u16>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_555() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*vq).last_used_idx) as *const u16,
+            )
+        };
+        last_used_idx = __v0;
+        wrap_counter = packed_used_wrap_counter(last_used_idx) as u16;
+        used_idx = (packed_last_used(last_used_idx) as i32).wrapping_add(bufs as i32)
+            as u16;
+        if (used_idx as u32) >= unsafe { (*vq).__slate_anon_13.packed.vring.num } {
+            used_idx = (used_idx as u32)
+                .wrapping_sub(unsafe { (*vq).__slate_anon_13.packed.vring.num }) as u16;
+            wrap_counter = ((wrap_counter as i32) ^ 1) as u16;
+        }
+        unsafe {
+            (*(*vq).__slate_anon_13.packed.vring.driver).off_wrap = (((used_idx as i32)
+                | (wrap_counter as i32) << VRING_PACKED_EVENT_F_WRAP_CTR) as u16) as u16;
+        }
+        // We need to update event offset and event wrap
+        // counter first before updating event flags.
+        virtio_wmb(unsafe { (*vq).weak_barriers });
+    }
+    if (unsafe { (*vq).__slate_anon_13.packed.event_flags_shadow as i32 })
+        == VRING_PACKED_EVENT_FLAG_DISABLE {
+        unsafe {
+            (*vq).__slate_anon_13.packed.event_flags_shadow = (if (*vq).event {
+                VRING_PACKED_EVENT_FLAG_DESC
+            } else {
+                VRING_PACKED_EVENT_FLAG_ENABLE
+            }) as u16;
+            (*(*vq).__slate_anon_13.packed.vring.driver).flags = ((*vq).__slate_anon_13.packed.event_flags_shadow
+                as u16) as u16;
+        }
+    }
+    // We need to update event suppression structure first
+    // before re-checking for more used buffers.
+    virtio_mb(unsafe { (*vq).weak_barriers });
+    let mut __v1: u16;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u16>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_556() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*vq).last_used_idx) as *const u16,
+        )
+    };
+    last_used_idx = __v1;
+    wrap_counter = packed_used_wrap_counter(last_used_idx) as u16;
+    used_idx = packed_last_used(last_used_idx);
+    if is_used_desc_packed(vq as *const vring_virtqueue, used_idx, wrap_counter != 0) {
+        return false;
+    }
+    true
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_detach_unused_buf_packed")]
 extern "C" fn virtqueue_detach_unused_buf_packed(vq: *mut vring_virtqueue) -> *mut () {
-let mut i: u32 = 0;
-while i < unsafe { (*vq).__slate_anon_13.packed.vring.num } {
-if !unsafe { (*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset(i as isize)).data }.is_null() {
-// detach_buf clears data, so grab it now.
-let buf: *mut () = unsafe { (*unsafe { (*vq).__slate_anon_13.packed.desc_state }.wrapping_offset(i as isize)).data };
-if virtqueue_is_in_order(vq as *const vring_virtqueue) {
-detach_buf_packed_in_order(vq, i, core::ptr::null_mut::<*mut ()>());
-} else {
-detach_buf_packed(vq, i, core::ptr::null_mut::<*mut ()>());
-}
-return buf;
-}
-i = i.wrapping_add(1);
-}
-// That should have freed everything.
-loop {
-if unlikely!((unsafe { (*vq).vq.num_free }) != unsafe { (*vq).__slate_anon_13.packed.vring.num }) != 0 {
-loop {
-unsafe {
-core::arch::asm!("557: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 557b - ., 3; .popsection\n# {0}", const 557 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_detach_unused_buf_packed_3, sym __slate_asm_string_virtqueue_detach_unused_buf_packed_4, const 2414 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-core::ptr::null_mut::<()>()
+    let mut i: u32 = 0;
+    let mut buf: *mut () = core::ptr::null_mut();
+    i = 0;
+    while i < unsafe { (*vq).__slate_anon_13.packed.vring.num } {
+        if !::slate_support::opaque_is_null(
+            unsafe {
+                (*(*vq).__slate_anon_13.packed.desc_state
+                    .wrapping_offset(i as isize)).data
+            },
+        ) {
+            // detach_buf clears data, so grab it now.
+            buf = unsafe {
+                (*(*vq).__slate_anon_13.packed.desc_state
+                    .wrapping_offset(i as isize)).data
+            };
+            if virtqueue_is_in_order(vq as *const vring_virtqueue) {
+                detach_buf_packed_in_order(vq, i, core::ptr::null_mut::<*mut ()>());
+            } else {
+                detach_buf_packed(vq, i, core::ptr::null_mut::<*mut ()>());
+            }
+            return buf;
+        }
+        i = i.wrapping_add(1);
+    }
+    // That should have freed everything.
+    if (unsafe {
+        unlikely!((*vq).vq.num_free != (*vq).__slate_anon_13.packed.vring.num)
+    }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "557: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 557b - ., 3; .popsection\n# {0}",
+                const 557i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_detach_unused_buf_packed_1,
+                sym __slate_asm_string_virtqueue_detach_unused_buf_packed_2,
+                const 2414i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    core::ptr::null_mut::<()>()
 }
 
 fn vring_alloc_desc_extra(num: u32) -> *mut vring_desc_extra {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut i: u32 = 0;
-let mut __v0: *mut vring_desc_extra;
-let __obj_size: u64 = size_mul(core::mem::size_of::<vring_desc_extra>() as u64, num as u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut vring_desc_extra;
-let desc_extra: *mut vring_desc_extra = __v0;
-if desc_extra.is_null() {
-return core::ptr::null_mut::<vring_desc_extra>();
-}
-unsafe { memset(desc_extra as *mut (), 0i32, (num as u64).wrapping_mul(core::mem::size_of::<vring_desc_extra>() as u64)) };
-while i < num.wrapping_sub(1) {
-unsafe {
-(*desc_extra.wrapping_offset(i as isize)).next = i.wrapping_add(1) as u16;
-}
-i = i.wrapping_add(1);
-}
-unsafe {
-(*desc_extra.wrapping_offset(num.wrapping_sub(1) as isize)).next = 0;
-}
-desc_extra
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut desc_extra: *mut vring_desc_extra = core::ptr::null_mut();
+    let mut __v0: *mut vring_desc_extra;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<vring_desc_extra>() as u64,
+        num as u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut vring_desc_extra;
+    desc_extra = __v0;
+    if ::slate_support::opaque_is_null(desc_extra) {
+        return core::ptr::null_mut::<vring_desc_extra>();
+    }
+    unsafe {
+        memset(
+            desc_extra as *mut (),
+            0i32,
+            (num as u64).wrapping_mul(core::mem::size_of::<vring_desc_extra>() as u64),
+        )
+    };
+    for i in 0..num.wrapping_sub(1) {
+        unsafe {
+            (*desc_extra.wrapping_offset(i as isize)).next = i.wrapping_add(1) as u16;
+        }
+    }
+    unsafe {
+        (*desc_extra.wrapping_offset(num.wrapping_sub(1) as isize)).next = 0;
+    }
+    desc_extra
 }
 
-fn vring_free_packed(vring_packed: &mut vring_virtqueue_packed, vdev: *mut virtio_device, map: virtio_map) {
-if !unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).vring.desc }.is_null() {
-vring_free_queue(vdev, unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).ring_size_in_bytes }, (unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).vring.desc }) as *mut (), unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).ring_dma_addr }, map);
-}
-if !unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).vring.driver }.is_null() {
-vring_free_queue(vdev, unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).event_size_in_bytes }, (unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).vring.driver }) as *mut (), unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).driver_event_dma_addr }, map);
-}
-if !unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).vring.device }.is_null() {
-vring_free_queue(vdev, unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).event_size_in_bytes }, (unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).vring.device }) as *mut (), unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).device_event_dma_addr }, map);
-}
-unsafe { kfree((*(vring_packed as *mut vring_virtqueue_packed)).desc_state as *const ()) };
-unsafe { kfree((*(vring_packed as *mut vring_virtqueue_packed)).desc_extra as *const ()) };
+fn vring_free_packed(
+    vring_packed: &vring_virtqueue_packed,
+    vdev: *mut virtio_device,
+    map: virtio_map,
+) {
+    if !::slate_support::opaque_is_null((*vring_packed).vring.desc) {
+        vring_free_queue(
+            vdev,
+            (*vring_packed).ring_size_in_bytes,
+            (*vring_packed).vring.desc as *mut (),
+            (*vring_packed).ring_dma_addr,
+            map,
+        );
+    }
+    if !::slate_support::opaque_is_null((*vring_packed).vring.driver) {
+        vring_free_queue(
+            vdev,
+            (*vring_packed).event_size_in_bytes,
+            (*vring_packed).vring.driver as *mut (),
+            (*vring_packed).driver_event_dma_addr,
+            map,
+        );
+    }
+    if !::slate_support::opaque_is_null((*vring_packed).vring.device) {
+        vring_free_queue(
+            vdev,
+            (*vring_packed).event_size_in_bytes,
+            (*vring_packed).vring.device as *mut (),
+            (*vring_packed).device_event_dma_addr,
+            map,
+        );
+    }
+    unsafe { kfree((*vring_packed).desc_state as *const ()) };
+    unsafe { kfree((*vring_packed).desc_extra as *const ()) };
 }
 
-fn vring_alloc_queue_packed(vring_packed: &mut vring_virtqueue_packed, vdev: *mut virtio_device, num: u32, map: virtio_map) -> i32 {
-let mut event_size_in_bytes: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(event_size_in_bytes) as *mut u64;
-let mut ring_size_in_bytes: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u64 = core::ptr::addr_of_mut!(ring_size_in_bytes) as *mut u64;
-let mut device_event_dma_addr: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u64 = core::ptr::addr_of_mut!(device_event_dma_addr) as *mut u64;
-let mut driver_event_dma_addr: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u64 = core::ptr::addr_of_mut!(driver_event_dma_addr) as *mut u64;
-let mut ring_dma_addr: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u64 = core::ptr::addr_of_mut!(ring_dma_addr) as *mut u64;
-let mut device: core::mem::MaybeUninit<*mut vring_packed_desc_event> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut vring_packed_desc_event = core::ptr::addr_of_mut!(device) as *mut *mut vring_packed_desc_event;
-let mut driver: core::mem::MaybeUninit<*mut vring_packed_desc_event> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut vring_packed_desc_event = core::ptr::addr_of_mut!(driver) as *mut *mut vring_packed_desc_event;
-let mut ring: core::mem::MaybeUninit<*mut vring_packed_desc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut vring_packed_desc = core::ptr::addr_of_mut!(ring) as *mut *mut vring_packed_desc;
-unsafe {
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_1 = (num as u64).wrapping_mul(core::mem::size_of::<vring_packed_desc>() as u64);
-*__slate_slot_7 = vring_alloc_queue(vdev, *__slate_slot_1, core::ptr::addr_of_mut!(*__slate_slot_4), ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32) | (BIT!(13i32) as u32) | (BIT!(8i32) as u32), map) as *mut vring_packed_desc;
-if !(*__slate_slot_7).is_null() {
-(*(vring_packed as *mut vring_virtqueue_packed)).vring.desc = *__slate_slot_7;
-(*(vring_packed as *mut vring_virtqueue_packed)).ring_dma_addr = *__slate_slot_4;
-(*(vring_packed as *mut vring_virtqueue_packed)).ring_size_in_bytes = *__slate_slot_1;
-*__slate_slot_0 = core::mem::size_of::<vring_packed_desc_event>() as u64;
-*__slate_slot_6 = vring_alloc_queue(vdev, *__slate_slot_0, core::ptr::addr_of_mut!(*__slate_slot_3), ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32) | (BIT!(13i32) as u32) | (BIT!(8i32) as u32), map) as *mut vring_packed_desc_event;
-if !(*__slate_slot_6).is_null() {
-(*(vring_packed as *mut vring_virtqueue_packed)).vring.driver = *__slate_slot_6;
-(*(vring_packed as *mut vring_virtqueue_packed)).event_size_in_bytes = *__slate_slot_0;
-(*(vring_packed as *mut vring_virtqueue_packed)).driver_event_dma_addr = *__slate_slot_3;
-*__slate_slot_5 = vring_alloc_queue(vdev, *__slate_slot_0, core::ptr::addr_of_mut!(*__slate_slot_2), ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32) | (BIT!(13i32) as u32) | (BIT!(8i32) as u32), map) as *mut vring_packed_desc_event;
-if !(*__slate_slot_5).is_null() {
-(*(vring_packed as *mut vring_virtqueue_packed)).vring.device = *__slate_slot_5;
-(*(vring_packed as *mut vring_virtqueue_packed)).device_event_dma_addr = *__slate_slot_2;
-(*(vring_packed as *mut vring_virtqueue_packed)).vring.num = num;
-return 0;
-}
-}
-}
-vring_free_packed(vring_packed, vdev, map);
-return 12i32.wrapping_neg();
-}
+fn vring_alloc_queue_packed(
+    vring_packed: &mut vring_virtqueue_packed,
+    vdev: *mut virtio_device,
+    num: u32,
+    map: virtio_map,
+) -> i32 {
+    let mut ring: *mut vring_packed_desc = core::ptr::null_mut();
+    let mut driver: *mut vring_packed_desc_event = core::ptr::null_mut();
+    let mut device: *mut vring_packed_desc_event = core::ptr::null_mut();
+    let mut ring_dma_addr: u64 = 0;
+    let mut driver_event_dma_addr: u64 = 0;
+    let mut device_event_dma_addr: u64 = 0;
+    let mut ring_size_in_bytes: u64 = 0;
+    let mut event_size_in_bytes: u64 = 0;
+    ring_size_in_bytes = (num as u64)
+        .wrapping_mul(core::mem::size_of::<vring_packed_desc>() as u64);
+    ring = vring_alloc_queue(
+        vdev,
+        ring_size_in_bytes,
+        core::ptr::addr_of_mut!(ring_dma_addr),
+        GFP_KERNEL!() | __GFP_NOWARN!() | __GFP_ZERO!(),
+        map,
+    ) as *mut vring_packed_desc;
+    if !::slate_support::opaque_is_null(ring) {
+        (*vring_packed).vring.desc = ring;
+        (*vring_packed).ring_dma_addr = ring_dma_addr;
+        (*vring_packed).ring_size_in_bytes = ring_size_in_bytes;
+        event_size_in_bytes = core::mem::size_of::<vring_packed_desc_event>() as u64;
+        driver = vring_alloc_queue(
+            vdev,
+            event_size_in_bytes,
+            core::ptr::addr_of_mut!(driver_event_dma_addr),
+            GFP_KERNEL!() | __GFP_NOWARN!() | __GFP_ZERO!(),
+            map,
+        ) as *mut vring_packed_desc_event;
+        if !::slate_support::opaque_is_null(driver) {
+            (*vring_packed).vring.driver = driver;
+            (*vring_packed).event_size_in_bytes = event_size_in_bytes;
+            (*vring_packed).driver_event_dma_addr = driver_event_dma_addr;
+            device = vring_alloc_queue(
+                vdev,
+                event_size_in_bytes,
+                core::ptr::addr_of_mut!(device_event_dma_addr),
+                GFP_KERNEL!() | __GFP_NOWARN!() | __GFP_ZERO!(),
+                map,
+            ) as *mut vring_packed_desc_event;
+            if !::slate_support::opaque_is_null(device) {
+                (*vring_packed).vring.device = device;
+                (*vring_packed).device_event_dma_addr = device_event_dma_addr;
+                (*vring_packed).vring.num = num;
+                return 0;
+            }
+        }
+    }
+    vring_free_packed(vring_packed, vdev, map);
+    ENOMEM.wrapping_neg()
 }
 
 fn vring_alloc_state_extra_packed(vring_packed: &mut vring_virtqueue_packed) -> i32 {
-let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_11: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut num: u32 = unsafe { core::mem::zeroed() };
-let mut extra: core::mem::MaybeUninit<*mut vring_desc_extra> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut vring_desc_extra = core::ptr::addr_of_mut!(extra) as *mut *mut vring_desc_extra;
-let mut state: core::mem::MaybeUninit<*mut vring_desc_state_packed> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut vring_desc_state_packed = core::ptr::addr_of_mut!(state) as *mut *mut vring_desc_state_packed;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-num = (*(vring_packed as *mut vring_virtqueue_packed)).vring.num;
-__obj_size = size_mul(core::mem::size_of::<vring_desc_state_packed>() as u64, num as u64);
-let __slate_auto_bytes_3 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_0 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_1 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_9 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_9)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_1 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_11 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_11)
-});
-}
-*__slate_slot_8 = *__slate_slot_1 as *mut vring_desc_state_packed;
-if !(*__slate_slot_8).is_null() {
-memset(*__slate_slot_8 as *mut (), 0i32, (num as u64).wrapping_mul(core::mem::size_of::<vring_desc_state_packed>() as u64));
-*__slate_slot_7 = vring_alloc_desc_extra(num);
-if (*__slate_slot_7).is_null() {
-kfree(*__slate_slot_8 as *const ());
-} else {
-(*(vring_packed as *mut vring_virtqueue_packed)).desc_state = *__slate_slot_8;
-(*(vring_packed as *mut vring_virtqueue_packed)).desc_extra = *__slate_slot_7;
-return 0;
-}
-}
-return 12i32.wrapping_neg();
-}
-}
-
-fn virtqueue_vring_init_packed(vring_packed: *mut vring_virtqueue_packed, callback: bool) {
-unsafe {
-(*vring_packed).next_avail_idx = 0;
-}
-unsafe {
-(*vring_packed).avail_wrap_counter = true;
-}
-unsafe {
-(*vring_packed).event_flags_shadow = 0;
-}
-unsafe {
-(*vring_packed).avail_used_flags = 128u16;
-}
-// No callback?  Tell other side not to bother us.
-if !callback {
-unsafe {
-(*vring_packed).event_flags_shadow = 1;
-}
-unsafe {
-(*(*vring_packed).vring.driver).flags = (*vring_packed).event_flags_shadow;
-}
-}
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut state: *mut vring_desc_state_packed = core::ptr::null_mut();
+    let mut extra: *mut vring_desc_extra = core::ptr::null_mut();
+    let num: u32 = (*vring_packed).vring.num;
+    let mut __v0: *mut vring_desc_state_packed;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<vring_desc_state_packed>() as u64,
+        num as u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut vring_desc_state_packed;
+    state = __v0;
+    if !::slate_support::opaque_is_null(state) {
+        unsafe {
+            memset(
+                state as *mut (),
+                0i32,
+                (num as u64)
+                    .wrapping_mul(core::mem::size_of::<vring_desc_state_packed>() as u64),
+            )
+        };
+        extra = vring_alloc_desc_extra(num);
+        if !::slate_support::opaque_is_null(extra) {
+            (*vring_packed).desc_state = state;
+            (*vring_packed).desc_extra = extra;
+            return 0;
+        }
+        unsafe { kfree(state as *const ()) };
+    }
+    ENOMEM.wrapping_neg()
 }
 
-fn virtqueue_vring_attach_packed(vq: *mut vring_virtqueue, vring_packed: &mut vring_virtqueue_packed) {
-unsafe {
-(*vq).__slate_anon_13.packed = *(vring_packed as *mut vring_virtqueue_packed);
+fn virtqueue_vring_init_packed(
+    vring_packed: *mut vring_virtqueue_packed,
+    callback: bool,
+) {
+    unsafe {
+        (*vring_packed).next_avail_idx = 0;
+        (*vring_packed).avail_wrap_counter = true;
+        (*vring_packed).event_flags_shadow = 0;
+        (*vring_packed).avail_used_flags = (1i32 << VRING_PACKED_DESC_F_AVAIL) as u16;
+    }
+    // No callback?  Tell other side not to bother us.
+    if !callback {
+        unsafe {
+            (*vring_packed).event_flags_shadow = VRING_PACKED_EVENT_FLAG_DISABLE as u16;
+            (*(*vring_packed).vring.driver).flags = ((*vring_packed).event_flags_shadow
+                as u16) as u16;
+        }
+    }
 }
-if virtqueue_is_in_order(vq as *const vring_virtqueue) {
-unsafe {
-(*vq).batch_last.id = !0;
-}
-} else {
-// Put everything in free lists. Note that
-// next_avail_idx is sufficient with IN_ORDER so
-// free_head is unused.
-unsafe {
-(*vq).free_head = 0;
-}
-}
+
+fn virtqueue_vring_attach_packed(
+    vq: *mut vring_virtqueue,
+    vring_packed: &vring_virtqueue_packed,
+) {
+    unsafe {
+        (*vq).__slate_anon_13.packed = *vring_packed;
+    }
+    if virtqueue_is_in_order(vq as *const vring_virtqueue) {
+        unsafe {
+            (*vq).batch_last.id = UINT_MAX;
+        }
+    } else {
+        // Put everything in free lists. Note that
+        // next_avail_idx is sufficient with IN_ORDER so
+        // free_head is unused.
+        unsafe {
+            (*vq).free_head = 0;
+        }
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_reset_packed")]
 extern "C" fn virtqueue_reset_packed(vq: *mut vring_virtqueue) {
-unsafe { memset((*vq).__slate_anon_13.packed.vring.device as *mut (), 0i32, (*vq).__slate_anon_13.packed.event_size_in_bytes) };
-unsafe { memset((*vq).__slate_anon_13.packed.vring.driver as *mut (), 0i32, (*vq).__slate_anon_13.packed.event_size_in_bytes) };
-// we need to reset the desc.flags. For more, see is_used_desc_packed()
-unsafe { memset((*vq).__slate_anon_13.packed.vring.desc as *mut (), 0i32, (*vq).__slate_anon_13.packed.ring_size_in_bytes) };
-virtqueue_init(vq, unsafe { (*vq).__slate_anon_13.packed.vring.num });
-virtqueue_vring_init_packed(unsafe { core::ptr::addr_of_mut!((*vq).__slate_anon_13.packed) }, (unsafe { (*vq).vq.callback }) != None);
+    unsafe {
+        memset(
+            (*vq).__slate_anon_13.packed.vring.device as *mut (),
+            0i32,
+            (*vq).__slate_anon_13.packed.event_size_in_bytes,
+        )
+    };
+    unsafe {
+        memset(
+            (*vq).__slate_anon_13.packed.vring.driver as *mut (),
+            0i32,
+            (*vq).__slate_anon_13.packed.event_size_in_bytes,
+        )
+    };
+    // we need to reset the desc.flags. For more, see is_used_desc_packed()
+    unsafe {
+        memset(
+            (*vq).__slate_anon_13.packed.vring.desc as *mut (),
+            0i32,
+            (*vq).__slate_anon_13.packed.ring_size_in_bytes,
+        )
+    };
+    virtqueue_init(vq, unsafe { (*vq).__slate_anon_13.packed.vring.num });
+    virtqueue_vring_init_packed(
+        unsafe { core::ptr::addr_of_mut!((*vq).__slate_anon_13.packed) },
+        (unsafe { (*vq).vq.callback }) != None,
+    );
 }
 
-fn __vring_new_virtqueue_packed(index: u32, vring_packed: &mut vring_virtqueue_packed, vdev: *mut virtio_device, weak_barriers: bool, context: bool, notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, callback: Option<unsafe extern "C" fn(*mut virtqueue)>, name: *const u8, map: virtio_map) -> *mut virtqueue {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut vq: *mut vring_virtqueue = unsafe { core::mem::zeroed() };
-let mut err: i32 = 0;
-let mut __v0: *mut vring_virtqueue;
-let __obj_size: u64 = size_mul(core::mem::size_of::<vring_virtqueue>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut vring_virtqueue;
-vq = __v0;
-if vq.is_null() {
-return core::ptr::null_mut::<virtqueue>();
-}
-unsafe {
-(*vq).vq.callback = callback;
-}
-unsafe {
-(*vq).vq.vdev = vdev;
-}
-unsafe {
-(*vq).vq.name = name;
-}
-unsafe {
-(*vq).vq.index = index;
-}
-unsafe {
-(*vq).vq.reset = false;
-}
-unsafe {
-(*vq).we_own_ring = false;
-}
-unsafe {
-(*vq).notify = notify;
-}
-unsafe {
-(*vq).weak_barriers = weak_barriers;
-}
-unsafe {
-(*vq).broken = false;
-}
-unsafe {
-(*vq).map = map;
-}
-unsafe {
-(*vq).use_map_api = vring_use_map_api(vdev as *const virtio_device);
-}
-unsafe {
-(*vq).indirect = virtio_has_feature(vdev as *const virtio_device, 28u32) && !context;
-}
-unsafe {
-(*vq).event = virtio_has_feature(vdev as *const virtio_device, 29u32);
-}
-unsafe {
-(*vq).layout = (if virtio_has_feature(vdev as *const virtio_device, 35u32) { 3i32 } else { 1i32 }) as u32;
-}
-if virtio_has_feature(vdev as *const virtio_device, 36u32) {
-unsafe {
-(*vq).weak_barriers = false;
-}
-}
-err = vring_alloc_state_extra_packed(vring_packed);
-if err != 0 {
-unsafe { kfree(vq as *const ()) };
-return core::ptr::null_mut::<virtqueue>();
-}
-virtqueue_vring_init_packed(vring_packed as *mut vring_virtqueue_packed, callback != None);
-virtqueue_init(vq, unsafe { (*(vring_packed as *mut vring_virtqueue_packed)).vring.num });
-virtqueue_vring_attach_packed(vq, vring_packed);
-spin_lock(unsafe { core::ptr::addr_of_mut!((*vdev).vqs_list_lock) });
-list_add_tail(unsafe { core::ptr::addr_of_mut!((*vq).vq.list) }, unsafe { core::ptr::addr_of_mut!((*vdev).vqs) });
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*vdev).vqs_list_lock) });
-unsafe { core::ptr::addr_of_mut!((*vq).vq) }
+fn __vring_new_virtqueue_packed(
+    index: u32,
+    vring_packed: &mut vring_virtqueue_packed,
+    vdev: *mut virtio_device,
+    weak_barriers: bool,
+    context: bool,
+    notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>,
+    callback: Option<unsafe extern "C" fn(*mut virtqueue)>,
+    name: *const u8,
+    map: virtio_map,
+) -> *mut virtqueue {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut vq: *mut vring_virtqueue = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let mut __v0: *mut vring_virtqueue;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<vring_virtqueue>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut vring_virtqueue;
+    vq = __v0;
+    if ::slate_support::opaque_is_null(vq) {
+        return core::ptr::null_mut::<virtqueue>();
+    }
+    unsafe {
+        (*vq).vq.callback = callback;
+        (*vq).vq.vdev = vdev;
+        (*vq).vq.name = name;
+        (*vq).vq.index = index;
+        (*vq).vq.reset = false;
+        (*vq).we_own_ring = false;
+        (*vq).notify = notify;
+        (*vq).weak_barriers = weak_barriers;
+        (*vq).broken = false;
+        (*vq).map = map;
+        (*vq).use_map_api = vring_use_map_api(vdev as *const virtio_device);
+        (*vq).indirect = virtio_has_feature(
+            vdev as *const virtio_device,
+            VIRTIO_RING_F_INDIRECT_DESC as u32,
+        ) && !context;
+        (*vq).event = virtio_has_feature(
+            vdev as *const virtio_device,
+            VIRTIO_RING_F_EVENT_IDX as u32,
+        );
+        (*vq).layout = (if virtio_has_feature(
+            vdev as *const virtio_device,
+            VIRTIO_F_IN_ORDER as u32,
+        ) {
+            VQ_LAYOUT_PACKED_IN_ORDER as i32
+        } else {
+            VQ_LAYOUT_PACKED as i32
+        }) as u32;
+    }
+    if virtio_has_feature(vdev as *const virtio_device, VIRTIO_F_ORDER_PLATFORM as u32) {
+        unsafe {
+            (*vq).weak_barriers = false;
+        }
+    }
+    err = vring_alloc_state_extra_packed(vring_packed);
+    if err != 0 {
+        unsafe { kfree(vq as *const ()) };
+        return core::ptr::null_mut::<virtqueue>();
+    }
+    virtqueue_vring_init_packed(
+        vring_packed as *mut vring_virtqueue_packed,
+        callback != None,
+    );
+    virtqueue_init(vq, (*vring_packed).vring.num);
+    virtqueue_vring_attach_packed(vq, vring_packed);
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*vdev).vqs_list_lock) });
+    unsafe {
+        list_add_tail(
+            core::ptr::addr_of_mut!((*vq).vq.list),
+            core::ptr::addr_of_mut!((*vdev).vqs),
+        )
+    };
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*vdev).vqs_list_lock) });
+    unsafe { core::ptr::addr_of_mut!((*vq).vq) }
 }
 
-fn vring_create_virtqueue_packed(index: u32, num: u32, vring_align: u32, vdev: *mut virtio_device, weak_barriers: bool, may_reduce_num: bool, context: bool, notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, callback: Option<unsafe extern "C" fn(*mut virtqueue)>, name: *const u8, map: virtio_map) -> *mut virtqueue {
-let mut vring_packed: vring_virtqueue_packed = {
-let mut __t0: vring_virtqueue_packed = unsafe { core::mem::zeroed() };
-__t0
-};
-if vring_alloc_queue_packed(unsafe { &mut (*core::ptr::addr_of_mut!(vring_packed)) }, vdev, num, map) != 0 {
-return core::ptr::null_mut::<virtqueue>();
-}
-let vq: *mut virtqueue = __vring_new_virtqueue_packed(index, unsafe { &mut (*core::ptr::addr_of_mut!(vring_packed)) }, vdev, weak_barriers, context, notify, callback, name, map);
-if vq.is_null() {
-vring_free_packed(unsafe { &mut (*core::ptr::addr_of_mut!(vring_packed)) }, vdev, map);
-return core::ptr::null_mut::<virtqueue>();
-}
-unsafe {
-(*to_vvq!(vq)).we_own_ring = true;
-}
-vq
+fn vring_create_virtqueue_packed(
+    index: u32,
+    num: u32,
+    vring_align: u32,
+    vdev: *mut virtio_device,
+    weak_barriers: bool,
+    may_reduce_num: bool,
+    context: bool,
+    notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>,
+    callback: Option<unsafe extern "C" fn(*mut virtqueue)>,
+    name: *const u8,
+    map: virtio_map,
+) -> *mut virtqueue {
+    let mut vring_packed: vring_virtqueue_packed = {
+        let mut __t0: vring_virtqueue_packed = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    let mut vq: *mut virtqueue = core::ptr::null_mut();
+    if vring_alloc_queue_packed(&mut vring_packed, vdev, num, map) != 0 {
+        return core::ptr::null_mut::<virtqueue>();
+    }
+    vq = __vring_new_virtqueue_packed(
+        index,
+        &mut vring_packed,
+        vdev,
+        weak_barriers,
+        context,
+        notify,
+        callback,
+        name,
+        map,
+    );
+    if ::slate_support::opaque_is_null(vq) {
+        vring_free_packed(&vring_packed, vdev, map);
+        return core::ptr::null_mut::<virtqueue>();
+    }
+    let mut __v0: *mut vring_virtqueue;
+    __v0 = unsafe {
+        (((vq as *mut ()) as *const u8)
+            .wrapping_offset(-(offsetof__2!(vring_virtqueue) as isize)) as *mut ())
+            as *mut vring_virtqueue
+    };
+    unsafe {
+        (*__v0).we_own_ring = true;
+    }
+    vq
 }
 
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_resize_packed")]
 extern "C" fn virtqueue_resize_packed(vq: *mut vring_virtqueue, num: u32) -> i32 {
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut vdev: *mut virtio_device = unsafe { core::mem::zeroed() };
-let mut vring_packed: core::mem::MaybeUninit<vring_virtqueue_packed> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut vring_virtqueue_packed = core::ptr::addr_of_mut!(vring_packed) as *mut vring_virtqueue_packed;
-unsafe {
-core::ptr::write(__slate_slot_2, {
-let mut __t0: vring_virtqueue_packed = core::mem::zeroed();
-__t0
-});
-vdev = (*vq).vq.vdev;
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if vring_alloc_queue_packed(&mut (*core::ptr::addr_of_mut!(*__slate_slot_2)), vdev, num, (*vq).map) == 0 {
-*__slate_slot_0 = vring_alloc_state_extra_packed(&mut (*core::ptr::addr_of_mut!(*__slate_slot_2)));
-if *__slate_slot_0 != 0 {
-vring_free_packed(&mut (*core::ptr::addr_of_mut!(*__slate_slot_2)), vdev, (*vq).map);
-} else {
-vring_free(core::ptr::addr_of_mut!((*vq).vq));
-virtqueue_vring_init_packed(core::ptr::addr_of_mut!(*__slate_slot_2), (*vq).vq.callback != None);
-virtqueue_init(vq, (*__slate_slot_2).vring.num);
-virtqueue_vring_attach_packed(vq, &mut (*core::ptr::addr_of_mut!(*__slate_slot_2)));
-return 0;
-}
-}
-virtqueue_reset_packed(vq);
-return 12i32.wrapping_neg();
-}
+    let mut vring_packed: vring_virtqueue_packed = {
+        let mut __t0: vring_virtqueue_packed = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
+    let mut err: i32 = 0;
+    if ({
+        let __t1 = unsafe { (*vq).map };
+        vring_alloc_queue_packed(&mut vring_packed, vdev, num, __t1)
+    }) == 0 {
+        err = vring_alloc_state_extra_packed(&mut vring_packed);
+        if err == 0 {
+            vring_free(unsafe { core::ptr::addr_of_mut!((*vq).vq) });
+            virtqueue_vring_init_packed(
+                core::ptr::addr_of_mut!(vring_packed),
+                (unsafe { (*vq).vq.callback }) != None,
+            );
+            virtqueue_init(vq, vring_packed.vring.num);
+            virtqueue_vring_attach_packed(vq, &vring_packed);
+            return 0;
+        }
+        {
+            let __t2 = unsafe { (*vq).map };
+            vring_free_packed(&vring_packed, vdev, __t2)
+        };
+    }
+    virtqueue_reset_packed(vq);
+    ENOMEM.wrapping_neg()
 }
 
-static split_ops: __SlateConst<virtqueue_ops> = __SlateConst(virtqueue_ops { add: Some(virtqueue_add_split), get: Some(virtqueue_get_buf_ctx_split), kick_prepare: Some(virtqueue_kick_prepare_split), disable_cb: Some(virtqueue_disable_cb_split), enable_cb_delayed: Some(virtqueue_enable_cb_delayed_split), enable_cb_prepare: Some(virtqueue_enable_cb_prepare_split), poll: Some(virtqueue_poll_split), detach_unused_buf: Some(virtqueue_detach_unused_buf_split), more_used: Some(more_used_split), resize: Some(virtqueue_resize_split), reset: Some(virtqueue_reset_split) });
+static split_ops: __SlateConst<virtqueue_ops> = __SlateConst(
+    virtqueue_ops {
+        add: Some(virtqueue_add_split),
+        get: Some(virtqueue_get_buf_ctx_split),
+        kick_prepare: Some(virtqueue_kick_prepare_split),
+        disable_cb: Some(virtqueue_disable_cb_split),
+        enable_cb_delayed: Some(virtqueue_enable_cb_delayed_split),
+        enable_cb_prepare: Some(virtqueue_enable_cb_prepare_split),
+        poll: Some(virtqueue_poll_split),
+        detach_unused_buf: Some(virtqueue_detach_unused_buf_split),
+        more_used: Some(more_used_split),
+        resize: Some(virtqueue_resize_split),
+        reset: Some(virtqueue_reset_split),
+    },
+);
 
-static packed_ops: __SlateConst<virtqueue_ops> = __SlateConst(virtqueue_ops { add: Some(virtqueue_add_packed), get: Some(virtqueue_get_buf_ctx_packed), kick_prepare: Some(virtqueue_kick_prepare_packed), disable_cb: Some(virtqueue_disable_cb_packed), enable_cb_delayed: Some(virtqueue_enable_cb_delayed_packed), enable_cb_prepare: Some(virtqueue_enable_cb_prepare_packed), poll: Some(virtqueue_poll_packed), detach_unused_buf: Some(virtqueue_detach_unused_buf_packed), more_used: Some(more_used_packed), resize: Some(virtqueue_resize_packed), reset: Some(virtqueue_reset_packed) });
+static packed_ops: __SlateConst<virtqueue_ops> = __SlateConst(
+    virtqueue_ops {
+        add: Some(virtqueue_add_packed),
+        get: Some(virtqueue_get_buf_ctx_packed),
+        kick_prepare: Some(virtqueue_kick_prepare_packed),
+        disable_cb: Some(virtqueue_disable_cb_packed),
+        enable_cb_delayed: Some(virtqueue_enable_cb_delayed_packed),
+        enable_cb_prepare: Some(virtqueue_enable_cb_prepare_packed),
+        poll: Some(virtqueue_poll_packed),
+        detach_unused_buf: Some(virtqueue_detach_unused_buf_packed),
+        more_used: Some(more_used_packed),
+        resize: Some(virtqueue_resize_packed),
+        reset: Some(virtqueue_reset_packed),
+    },
+);
 
-static split_in_order_ops: __SlateConst<virtqueue_ops> = __SlateConst(virtqueue_ops { add: Some(virtqueue_add_split), get: Some(virtqueue_get_buf_ctx_split_in_order), kick_prepare: Some(virtqueue_kick_prepare_split), disable_cb: Some(virtqueue_disable_cb_split), enable_cb_delayed: Some(virtqueue_enable_cb_delayed_split), enable_cb_prepare: Some(virtqueue_enable_cb_prepare_split), poll: Some(virtqueue_poll_split), detach_unused_buf: Some(virtqueue_detach_unused_buf_split), more_used: Some(more_used_split_in_order), resize: Some(virtqueue_resize_split), reset: Some(virtqueue_reset_split) });
+static split_in_order_ops: __SlateConst<virtqueue_ops> = __SlateConst(
+    virtqueue_ops {
+        add: Some(virtqueue_add_split),
+        get: Some(virtqueue_get_buf_ctx_split_in_order),
+        kick_prepare: Some(virtqueue_kick_prepare_split),
+        disable_cb: Some(virtqueue_disable_cb_split),
+        enable_cb_delayed: Some(virtqueue_enable_cb_delayed_split),
+        enable_cb_prepare: Some(virtqueue_enable_cb_prepare_split),
+        poll: Some(virtqueue_poll_split),
+        detach_unused_buf: Some(virtqueue_detach_unused_buf_split),
+        more_used: Some(more_used_split_in_order),
+        resize: Some(virtqueue_resize_split),
+        reset: Some(virtqueue_reset_split),
+    },
+);
 
-static packed_in_order_ops: __SlateConst<virtqueue_ops> = __SlateConst(virtqueue_ops { add: Some(virtqueue_add_packed_in_order), get: Some(virtqueue_get_buf_ctx_packed_in_order), kick_prepare: Some(virtqueue_kick_prepare_packed), disable_cb: Some(virtqueue_disable_cb_packed), enable_cb_delayed: Some(virtqueue_enable_cb_delayed_packed), enable_cb_prepare: Some(virtqueue_enable_cb_prepare_packed), poll: Some(virtqueue_poll_packed), detach_unused_buf: Some(virtqueue_detach_unused_buf_packed), more_used: Some(more_used_packed_in_order), resize: Some(virtqueue_resize_packed), reset: Some(virtqueue_reset_packed) });
+static packed_in_order_ops: __SlateConst<virtqueue_ops> = __SlateConst(
+    virtqueue_ops {
+        add: Some(virtqueue_add_packed_in_order),
+        get: Some(virtqueue_get_buf_ctx_packed_in_order),
+        kick_prepare: Some(virtqueue_kick_prepare_packed),
+        disable_cb: Some(virtqueue_disable_cb_packed),
+        enable_cb_delayed: Some(virtqueue_enable_cb_delayed_packed),
+        enable_cb_prepare: Some(virtqueue_enable_cb_prepare_packed),
+        poll: Some(virtqueue_poll_packed),
+        detach_unused_buf: Some(virtqueue_detach_unused_buf_packed),
+        more_used: Some(more_used_packed_in_order),
+        resize: Some(virtqueue_resize_packed),
+        reset: Some(virtqueue_reset_packed),
+    },
+);
 
-fn virtqueue_disable_and_recycle(_vq: *mut virtqueue, recycle: Option<unsafe extern "C" fn(*mut virtqueue, *mut ())>) -> i32 {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
-let mut err: i32 = 0;
-if !unsafe { (*vq).we_own_ring } {
-return 1i32.wrapping_neg();
-}
-if (unsafe { (*(*vdev).config).disable_vq_and_reset }) == None {
-return 2i32.wrapping_neg();
-}
-if (unsafe { (*(*vdev).config).enable_vq_after_reset }) == None {
-return 2i32.wrapping_neg();
-}
-err = unsafe { unsafe { (*(*vdev).config).disable_vq_and_reset }.unwrap()(_vq) };
-if err != 0 {
-return err;
-}
-loop {
-let __v1: *mut () = virtqueue_detach_unused_buf(_vq);
-let buf: *mut () = __v1;
-if __v1.is_null() {
-break;
-}
-unsafe { recycle.unwrap()(_vq, buf) };
-}
-0
+fn virtqueue_disable_and_recycle(
+    _vq: *mut virtqueue,
+    recycle: Option<unsafe extern "C" fn(*mut virtqueue, *mut ())>,
+) -> i32 {
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
+    let mut buf: *mut () = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    if !unsafe { (*vq).we_own_ring } {
+        return EPERM.wrapping_neg();
+    }
+    if (unsafe { (*(*vdev).config).disable_vq_and_reset }) == None {
+        return ENOENT.wrapping_neg();
+    }
+    if (unsafe { (*(*vdev).config).enable_vq_after_reset }) == None {
+        return ENOENT.wrapping_neg();
+    }
+    err = unsafe { (*(*vdev).config).disable_vq_and_reset.unwrap()(_vq) };
+    if err != 0 {
+        return err;
+    }
+    loop {
+        let __v1: *mut () = virtqueue_detach_unused_buf(_vq);
+        buf = __v1;
+        if ::slate_support::opaque_is_null(__v1) {
+            break;
+        }
+        unsafe { recycle.unwrap()(_vq, buf) };
+    }
+    0
 }
 
 fn virtqueue_enable_after_reset(_vq: *mut virtqueue) -> i32 {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
-if (unsafe { unsafe { (*(*vdev).config).enable_vq_after_reset }.unwrap()(_vq) }) != 0 {
-return 16i32.wrapping_neg();
-}
-0
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    let vdev: *mut virtio_device = unsafe { (*vq).vq.vdev };
+    if (unsafe { (*(*vdev).config).enable_vq_after_reset.unwrap()(_vq) }) != 0 {
+        return EBUSY.wrapping_neg();
+    }
+    0
 }
 
 // Generic functions and exported symbols.
-fn virtqueue_add(_vq: *mut virtqueue, sgs: *mut *mut scatterlist, total_sg: u32, out_sgs: u32, in_sgs: u32, data: *mut (), ctx: *mut (), premapped: bool, gfp: u32, attr: u64) -> i32 {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-let mut __v1: i32;
-let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
-let mut ret: i32 = 0;
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-ret = unsafe { unsafe { split_ops.0.add }.unwrap()(__VIRTQUEUE_CALL_vq, sgs, total_sg, out_sgs, in_sgs, data, ctx, premapped, gfp, attr) };
-}
-1 => {
-ret = unsafe { unsafe { packed_ops.0.add }.unwrap()(__VIRTQUEUE_CALL_vq, sgs, total_sg, out_sgs, in_sgs, data, ctx, premapped, gfp, attr) };
-}
-2 => {
-ret = unsafe { unsafe { split_in_order_ops.0.add }.unwrap()(vq, sgs, total_sg, out_sgs, in_sgs, data, ctx, premapped, gfp, attr) };
-}
-3 => {
-ret = unsafe { unsafe { packed_in_order_ops.0.add }.unwrap()(vq, sgs, total_sg, out_sgs, in_sgs, data, ctx, premapped, gfp, attr) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("558: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 558b - ., 3; .popsection\n# {0}", const 558 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_add_3, sym __slate_asm_string_virtqueue_add_4, const 2871 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-__v1 = ret;
-__v1
+fn virtqueue_add(
+    _vq: *mut virtqueue,
+    sgs: *mut *mut scatterlist,
+    total_sg: u32,
+    out_sgs: u32,
+    in_sgs: u32,
+    data: *mut (),
+    ctx: *mut (),
+    premapped: bool,
+    gfp: u32,
+    attr: u64,
+) -> i32 {
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    let mut __v1: i32;
+    let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
+    let mut ret: i32 = 0;
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            ret = unsafe {
+                split_ops.0.add
+                    .unwrap()(
+                    __VIRTQUEUE_CALL_vq,
+                    sgs,
+                    total_sg,
+                    out_sgs,
+                    in_sgs,
+                    data,
+                    ctx,
+                    premapped,
+                    gfp,
+                    attr,
+                )
+            };
+        }
+        VQ_LAYOUT_PACKED => {
+            ret = unsafe {
+                packed_ops.0.add
+                    .unwrap()(
+                    __VIRTQUEUE_CALL_vq,
+                    sgs,
+                    total_sg,
+                    out_sgs,
+                    in_sgs,
+                    data,
+                    ctx,
+                    premapped,
+                    gfp,
+                    attr,
+                )
+            };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            ret = unsafe {
+                split_in_order_ops.0.add
+                    .unwrap()(
+                    vq,
+                    sgs,
+                    total_sg,
+                    out_sgs,
+                    in_sgs,
+                    data,
+                    ctx,
+                    premapped,
+                    gfp,
+                    attr,
+                )
+            };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            ret = unsafe {
+                packed_in_order_ops.0.add
+                    .unwrap()(
+                    vq,
+                    sgs,
+                    total_sg,
+                    out_sgs,
+                    in_sgs,
+                    data,
+                    ctx,
+                    premapped,
+                    gfp,
+                    attr,
+                )
+            };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "558: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 558b - ., 3; .popsection\n# {0}",
+                    const 558i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_add_3,
+                    sym __slate_asm_string_virtqueue_add_4,
+                    const 2871i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    __v1 = ret;
+    __v1
 }
 
 /// virtqueue_add_sgs - expose buffers to other end
@@ -13984,25 +14728,45 @@ __v1
 /// the operation can be retried after some buffers have been used.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_add_sgs")]
-extern "C" fn virtqueue_add_sgs(_vq: *mut virtqueue, sgs: *mut *mut scatterlist, out_sgs: u32, in_sgs: u32, data: *mut (), gfp: u32) -> i32 {
-// Count them first.
-let mut i: u32 = 0;
-let mut total_sg: u32 = 0;
-while i < out_sgs.wrapping_add(in_sgs) {
-let mut sg: *mut scatterlist = unsafe { core::mem::zeroed() };
-sg = unsafe { *sgs.wrapping_offset(i as isize) };
-while !sg.is_null() {
-total_sg = total_sg.wrapping_add(1);
-sg = sg_next(sg);
-}
-i = i.wrapping_add(1);
-}
-virtqueue_add(_vq, sgs, total_sg, out_sgs, in_sgs, data, core::ptr::null_mut::<()>(), false, gfp, 0u64)
+extern "C" fn virtqueue_add_sgs(
+    _vq: *mut virtqueue,
+    sgs: *mut *mut scatterlist,
+    out_sgs: u32,
+    in_sgs: u32,
+    data: *mut (),
+    gfp: u32,
+) -> i32 {
+    let mut total_sg: u32 = 0;
+    // Count them first.
+    for i in 0..out_sgs.wrapping_add(in_sgs) {
+        let mut sg: *mut scatterlist = core::ptr::null_mut();
+        sg = unsafe { *sgs.wrapping_offset(i as isize) };
+        while !::slate_support::opaque_is_null(sg) {
+            total_sg = total_sg.wrapping_add(1);
+            sg = sg_next(sg);
+        }
+    }
+    virtqueue_add(
+        _vq,
+        sgs,
+        total_sg,
+        out_sgs,
+        in_sgs,
+        data,
+        core::ptr::null_mut::<()>(),
+        false,
+        gfp,
+        0u64,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_add_sgs_559: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut *mut scatterlist, u32, u32, *mut (), u32) -> i32>, *mut ()>(Some(virtqueue_add_sgs)) };
+static mut __UNIQUE_ID_addressable_virtqueue_add_sgs_559: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut *mut scatterlist, u32, u32, *mut (), u32) -> i32>, *mut ()>(
+        Some(virtqueue_add_sgs),
+    )
+};
 
 /// virtqueue_add_outbuf - expose output buffers to other end
 /// @vq: the struct virtqueue we're talking about.
@@ -14017,13 +14781,34 @@ static mut __UNIQUE_ID_addressable_virtqueue_add_sgs_559: *mut () = unsafe { cor
 /// Returns zero or a negative error (ie. ENOSPC, ENOMEM, EIO).
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_add_outbuf")]
-extern "C" fn virtqueue_add_outbuf(vq: *mut virtqueue, mut sg: *mut scatterlist, num: u32, data: *mut (), gfp: u32) -> i32 {
-virtqueue_add(vq, core::ptr::addr_of_mut!(sg), num, 1u32, 0u32, data, core::ptr::null_mut::<()>(), false, gfp, 0u64)
+extern "C" fn virtqueue_add_outbuf(
+    vq: *mut virtqueue,
+    mut sg: *mut scatterlist,
+    num: u32,
+    data: *mut (),
+    gfp: u32,
+) -> i32 {
+    virtqueue_add(
+        vq,
+        core::ptr::addr_of_mut!(sg),
+        num,
+        1u32,
+        0u32,
+        data,
+        core::ptr::null_mut::<()>(),
+        false,
+        gfp,
+        0u64,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_add_outbuf_560: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), u32) -> i32>, *mut ()>(Some(virtqueue_add_outbuf)) };
+static mut __UNIQUE_ID_addressable_virtqueue_add_outbuf_560: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), u32) -> i32>, *mut ()>(
+        Some(virtqueue_add_outbuf),
+    )
+};
 
 /// virtqueue_add_outbuf_premapped - expose output buffers to other end
 /// @vq: the struct virtqueue we're talking about.
@@ -14039,13 +14824,34 @@ static mut __UNIQUE_ID_addressable_virtqueue_add_outbuf_560: *mut () = unsafe { 
 /// Returns zero or a negative error (ie. ENOSPC, ENOMEM, EIO).
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_add_outbuf_premapped")]
-extern "C" fn virtqueue_add_outbuf_premapped(vq: *mut virtqueue, mut sg: *mut scatterlist, num: u32, data: *mut (), gfp: u32) -> i32 {
-virtqueue_add(vq, core::ptr::addr_of_mut!(sg), num, 1u32, 0u32, data, core::ptr::null_mut::<()>(), true, gfp, 0u64)
+extern "C" fn virtqueue_add_outbuf_premapped(
+    vq: *mut virtqueue,
+    mut sg: *mut scatterlist,
+    num: u32,
+    data: *mut (),
+    gfp: u32,
+) -> i32 {
+    virtqueue_add(
+        vq,
+        core::ptr::addr_of_mut!(sg),
+        num,
+        1u32,
+        0u32,
+        data,
+        core::ptr::null_mut::<()>(),
+        true,
+        gfp,
+        0u64,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_add_outbuf_premapped_561: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), u32) -> i32>, *mut ()>(Some(virtqueue_add_outbuf_premapped)) };
+static mut __UNIQUE_ID_addressable_virtqueue_add_outbuf_premapped_561: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), u32) -> i32>, *mut ()>(
+        Some(virtqueue_add_outbuf_premapped),
+    )
+};
 
 /// virtqueue_add_inbuf - expose input buffers to other end
 /// @vq: the struct virtqueue we're talking about.
@@ -14060,13 +14866,34 @@ static mut __UNIQUE_ID_addressable_virtqueue_add_outbuf_premapped_561: *mut () =
 /// Returns zero or a negative error (ie. ENOSPC, ENOMEM, EIO).
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_add_inbuf")]
-extern "C" fn virtqueue_add_inbuf(vq: *mut virtqueue, mut sg: *mut scatterlist, num: u32, data: *mut (), gfp: u32) -> i32 {
-virtqueue_add(vq, core::ptr::addr_of_mut!(sg), num, 0u32, 1u32, data, core::ptr::null_mut::<()>(), false, gfp, 0u64)
+extern "C" fn virtqueue_add_inbuf(
+    vq: *mut virtqueue,
+    mut sg: *mut scatterlist,
+    num: u32,
+    data: *mut (),
+    gfp: u32,
+) -> i32 {
+    virtqueue_add(
+        vq,
+        core::ptr::addr_of_mut!(sg),
+        num,
+        0u32,
+        1u32,
+        data,
+        core::ptr::null_mut::<()>(),
+        false,
+        gfp,
+        0u64,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_562: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), u32) -> i32>, *mut ()>(Some(virtqueue_add_inbuf)) };
+static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_562: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), u32) -> i32>, *mut ()>(
+        Some(virtqueue_add_inbuf),
+    )
+};
 
 /// virtqueue_add_inbuf_cache_clean - expose input buffers with cache clean
 /// @vq: the struct virtqueue we're talking about.
@@ -14086,13 +14913,34 @@ static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_562: *mut () = unsafe { c
 /// Returns zero or a negative error (ie. ENOSPC, ENOMEM, EIO).
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_add_inbuf_cache_clean")]
-extern "C" fn virtqueue_add_inbuf_cache_clean(vq: *mut virtqueue, mut sg: *mut scatterlist, num: u32, data: *mut (), gfp: u32) -> i32 {
-virtqueue_add(vq, core::ptr::addr_of_mut!(sg), num, 0u32, 1u32, data, core::ptr::null_mut::<()>(), false, gfp, 2048u64)
+extern "C" fn virtqueue_add_inbuf_cache_clean(
+    vq: *mut virtqueue,
+    mut sg: *mut scatterlist,
+    num: u32,
+    data: *mut (),
+    gfp: u32,
+) -> i32 {
+    virtqueue_add(
+        vq,
+        core::ptr::addr_of_mut!(sg),
+        num,
+        0u32,
+        1u32,
+        data,
+        core::ptr::null_mut::<()>(),
+        false,
+        gfp,
+        DMA_ATTR_DEBUGGING_IGNORE_CACHELINES,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_cache_clean_563: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), u32) -> i32>, *mut ()>(Some(virtqueue_add_inbuf_cache_clean)) };
+static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_cache_clean_563: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), u32) -> i32>, *mut ()>(
+        Some(virtqueue_add_inbuf_cache_clean),
+    )
+};
 
 /// virtqueue_add_inbuf_ctx - expose input buffers to other end
 /// @vq: the struct virtqueue we're talking about.
@@ -14108,13 +14956,35 @@ static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_cache_clean_563: *mut () 
 /// Returns zero or a negative error (ie. ENOSPC, ENOMEM, EIO).
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_add_inbuf_ctx")]
-extern "C" fn virtqueue_add_inbuf_ctx(vq: *mut virtqueue, mut sg: *mut scatterlist, num: u32, data: *mut (), ctx: *mut (), gfp: u32) -> i32 {
-virtqueue_add(vq, core::ptr::addr_of_mut!(sg), num, 0u32, 1u32, data, ctx, false, gfp, 0u64)
+extern "C" fn virtqueue_add_inbuf_ctx(
+    vq: *mut virtqueue,
+    mut sg: *mut scatterlist,
+    num: u32,
+    data: *mut (),
+    ctx: *mut (),
+    gfp: u32,
+) -> i32 {
+    virtqueue_add(
+        vq,
+        core::ptr::addr_of_mut!(sg),
+        num,
+        0u32,
+        1u32,
+        data,
+        ctx,
+        false,
+        gfp,
+        0u64,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_ctx_564: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), *mut (), u32) -> i32>, *mut ()>(Some(virtqueue_add_inbuf_ctx)) };
+static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_ctx_564: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), *mut (), u32) -> i32>, *mut ()>(
+        Some(virtqueue_add_inbuf_ctx),
+    )
+};
 
 /// virtqueue_add_inbuf_premapped - expose input buffers to other end
 /// @vq: the struct virtqueue we're talking about.
@@ -14131,13 +15001,35 @@ static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_ctx_564: *mut () = unsafe
 /// Returns zero or a negative error (ie. ENOSPC, ENOMEM, EIO).
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_add_inbuf_premapped")]
-extern "C" fn virtqueue_add_inbuf_premapped(vq: *mut virtqueue, mut sg: *mut scatterlist, num: u32, data: *mut (), ctx: *mut (), gfp: u32) -> i32 {
-virtqueue_add(vq, core::ptr::addr_of_mut!(sg), num, 0u32, 1u32, data, ctx, true, gfp, 0u64)
+extern "C" fn virtqueue_add_inbuf_premapped(
+    vq: *mut virtqueue,
+    mut sg: *mut scatterlist,
+    num: u32,
+    data: *mut (),
+    ctx: *mut (),
+    gfp: u32,
+) -> i32 {
+    virtqueue_add(
+        vq,
+        core::ptr::addr_of_mut!(sg),
+        num,
+        0u32,
+        1u32,
+        data,
+        ctx,
+        true,
+        gfp,
+        0u64,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_premapped_565: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), *mut (), u32) -> i32>, *mut ()>(Some(virtqueue_add_inbuf_premapped)) };
+static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_premapped_565: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut scatterlist, u32, *mut (), *mut (), u32) -> i32>, *mut ()>(
+        Some(virtqueue_add_inbuf_premapped),
+    )
+};
 
 /// virtqueue_dma_dev - get the dma dev
 /// @_vq: the struct virtqueue we're talking about.
@@ -14146,17 +15038,22 @@ static mut __UNIQUE_ID_addressable_virtqueue_add_inbuf_premapped_565: *mut () = 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_dma_dev")]
 extern "C" fn virtqueue_dma_dev(_vq: *mut virtqueue) -> *mut device {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-if (unsafe { (*vq).use_map_api }) && unsafe { (*(*_vq).vdev).map }.is_null() {
-return unsafe { (*vq).map.dma_dev };
-} else {
-return core::ptr::null_mut::<device>();
-}
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    if (unsafe { (*vq).use_map_api })
+        && ::slate_support::opaque_is_null(unsafe { (*(*_vq).vdev).map }) {
+        return unsafe { (*vq).map.dma_dev };
+    } else {
+        return core::ptr::null_mut::<device>();
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_dma_dev_566: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> *mut device>, *mut ()>(Some(virtqueue_dma_dev)) };
+static mut __UNIQUE_ID_addressable_virtqueue_dma_dev_566: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> *mut device>, *mut ()>(
+        Some(virtqueue_dma_dev),
+    )
+};
 
 /// virtqueue_kick_prepare - first half of split virtqueue_kick call.
 /// @_vq: the struct virtqueue
@@ -14170,50 +15067,54 @@ static mut __UNIQUE_ID_addressable_virtqueue_dma_dev_566: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_kick_prepare")]
 extern "C" fn virtqueue_kick_prepare(_vq: *mut virtqueue) -> bool {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-let mut __v1: bool;
-let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
-let mut ret: bool = false;
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-ret = unsafe { unsafe { split_ops.0.kick_prepare }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-1 => {
-ret = unsafe { unsafe { packed_ops.0.kick_prepare }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-2 => {
-ret = unsafe { unsafe { split_in_order_ops.0.kick_prepare }.unwrap()(vq) };
-}
-3 => {
-ret = unsafe { unsafe { packed_in_order_ops.0.kick_prepare }.unwrap()(vq) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("567: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 567b - ., 3; .popsection\n# {0}", const 567 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_kick_prepare_3, sym __slate_asm_string_virtqueue_kick_prepare_4, const 3089 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-__v1 = ret;
-__v1
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    let mut __v1: bool;
+    let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
+    let mut ret: bool = false;
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            ret = unsafe { split_ops.0.kick_prepare.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_PACKED => {
+            ret = unsafe { packed_ops.0.kick_prepare.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            ret = unsafe { split_in_order_ops.0.kick_prepare.unwrap()(vq) };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            ret = unsafe { packed_in_order_ops.0.kick_prepare.unwrap()(vq) };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "567: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 567b - ., 3; .popsection\n# {0}",
+                    const 567i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_kick_prepare_3,
+                    sym __slate_asm_string_virtqueue_kick_prepare_4,
+                    const 3089i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    __v1 = ret;
+    __v1
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_kick_prepare_568: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, *mut ()>(Some(virtqueue_kick_prepare)) };
+static mut __UNIQUE_ID_addressable_virtqueue_kick_prepare_568: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, *mut ()>(
+        Some(virtqueue_kick_prepare),
+    )
+};
 
 /// virtqueue_notify - second half of split virtqueue_kick call.
 /// @_vq: the struct virtqueue
@@ -14224,23 +15125,27 @@ static mut __UNIQUE_ID_addressable_virtqueue_kick_prepare_568: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_notify")]
 extern "C" fn virtqueue_notify(_vq: *mut virtqueue) -> bool {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return false;
-}
-// Prod other side to tell it about changes.
-if !unsafe { unsafe { (*vq).notify }.unwrap()(_vq) } {
-unsafe {
-(*vq).broken = true;
-}
-return false;
-}
-true
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return false;
+    }
+    // Prod other side to tell it about changes.
+    if !unsafe { (*vq).notify.unwrap()(_vq) } {
+        unsafe {
+            (*vq).broken = true;
+        }
+        return false;
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_notify_569: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, *mut ()>(Some(virtqueue_notify)) };
+static mut __UNIQUE_ID_addressable_virtqueue_notify_569: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, *mut ()>(
+        Some(virtqueue_notify),
+    )
+};
 
 /// virtqueue_kick - update after add_buf
 /// @vq: the struct virtqueue
@@ -14255,15 +15160,19 @@ static mut __UNIQUE_ID_addressable_virtqueue_notify_569: *mut () = unsafe { core
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_kick")]
 extern "C" fn virtqueue_kick(vq: *mut virtqueue) -> bool {
-if virtqueue_kick_prepare(vq) {
-return virtqueue_notify(vq);
-}
-true
+    if virtqueue_kick_prepare(vq) {
+        return virtqueue_notify(vq);
+    }
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_kick_570: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, *mut ()>(Some(virtqueue_kick)) };
+static mut __UNIQUE_ID_addressable_virtqueue_kick_570: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, *mut ()>(
+        Some(virtqueue_kick),
+    )
+};
 
 /// virtqueue_get_buf_ctx - get the next used buffer
 /// @_vq: the struct virtqueue we're talking about.
@@ -14282,61 +15191,73 @@ static mut __UNIQUE_ID_addressable_virtqueue_kick_570: *mut () = unsafe { core::
 /// handed to virtqueue_add_*().
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_buf_ctx")]
-extern "C" fn virtqueue_get_buf_ctx(_vq: *mut virtqueue, len: *mut u32, ctx: *mut *mut ()) -> *mut () {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-let mut __v1: *mut ();
-let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
-let mut ret: *mut () = unsafe { core::mem::zeroed() };
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-ret = unsafe { unsafe { split_ops.0.get }.unwrap()(__VIRTQUEUE_CALL_vq, len, ctx) };
-}
-1 => {
-ret = unsafe { unsafe { packed_ops.0.get }.unwrap()(__VIRTQUEUE_CALL_vq, len, ctx) };
-}
-2 => {
-ret = unsafe { unsafe { split_in_order_ops.0.get }.unwrap()(vq, len, ctx) };
-}
-3 => {
-ret = unsafe { unsafe { packed_in_order_ops.0.get }.unwrap()(vq, len, ctx) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("571: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 571b - ., 3; .popsection\n# {0}", const 571 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_get_buf_ctx_3, sym __slate_asm_string_virtqueue_get_buf_ctx_4, const 3159 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-__v1 = ret;
-__v1
+extern "C" fn virtqueue_get_buf_ctx(
+    _vq: *mut virtqueue,
+    len: *mut u32,
+    ctx: *mut *mut (),
+) -> *mut () {
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    let mut __v1: *mut ();
+    let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
+    let mut ret: *mut () = core::ptr::null_mut();
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            ret = unsafe { split_ops.0.get.unwrap()(__VIRTQUEUE_CALL_vq, len, ctx) };
+        }
+        VQ_LAYOUT_PACKED => {
+            ret = unsafe { packed_ops.0.get.unwrap()(__VIRTQUEUE_CALL_vq, len, ctx) };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            ret = unsafe { split_in_order_ops.0.get.unwrap()(vq, len, ctx) };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            ret = unsafe { packed_in_order_ops.0.get.unwrap()(vq, len, ctx) };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "571: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 571b - ., 3; .popsection\n# {0}",
+                    const 571i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_get_buf_ctx_3,
+                    sym __slate_asm_string_virtqueue_get_buf_ctx_4,
+                    const 3159i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    __v1 = ret;
+    __v1
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_get_buf_ctx_572: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut u32, *mut *mut ()) -> *mut ()>, *mut ()>(Some(virtqueue_get_buf_ctx)) };
+static mut __UNIQUE_ID_addressable_virtqueue_get_buf_ctx_572: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut u32, *mut *mut ()) -> *mut ()>, *mut ()>(
+        Some(virtqueue_get_buf_ctx),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_buf")]
 extern "C" fn virtqueue_get_buf(_vq: *mut virtqueue, len: *mut u32) -> *mut () {
-virtqueue_get_buf_ctx(_vq, len, core::ptr::null_mut::<*mut ()>())
+    virtqueue_get_buf_ctx(_vq, len, core::ptr::null_mut::<*mut ()>())
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_get_buf_573: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut u32) -> *mut ()>, *mut ()>(Some(virtqueue_get_buf)) };
+static mut __UNIQUE_ID_addressable_virtqueue_get_buf_573: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, *mut u32) -> *mut ()>, *mut ()>(
+        Some(virtqueue_get_buf),
+    )
+};
 
 /// virtqueue_disable_cb - disable callbacks
 /// @_vq: the struct virtqueue we're talking about.
@@ -14348,46 +15269,50 @@ static mut __UNIQUE_ID_addressable_virtqueue_get_buf_573: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_disable_cb")]
 extern "C" fn virtqueue_disable_cb(_vq: *mut virtqueue) {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-unsafe { unsafe { split_ops.0.disable_cb }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-1 => {
-unsafe { unsafe { packed_ops.0.disable_cb }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-2 => {
-unsafe { unsafe { split_in_order_ops.0.disable_cb }.unwrap()(vq) };
-}
-3 => {
-unsafe { unsafe { packed_in_order_ops.0.disable_cb }.unwrap()(vq) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("574: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 574b - ., 3; .popsection\n# {0}", const 574 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_disable_cb_2, sym __slate_asm_string_virtqueue_disable_cb_3, const 3181 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            unsafe { split_ops.0.disable_cb.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_PACKED => {
+            unsafe { packed_ops.0.disable_cb.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            unsafe { split_in_order_ops.0.disable_cb.unwrap()(vq) };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            unsafe { packed_in_order_ops.0.disable_cb.unwrap()(vq) };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "574: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 574b - ., 3; .popsection\n# {0}",
+                    const 574i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_disable_cb_2,
+                    sym __slate_asm_string_virtqueue_disable_cb_3,
+                    const 3181i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_disable_cb_575: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue)>, *mut ()>(Some(virtqueue_disable_cb)) };
+static mut __UNIQUE_ID_addressable_virtqueue_disable_cb_575: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue)>, *mut ()>(
+        Some(virtqueue_disable_cb),
+    )
+};
 
 /// virtqueue_enable_cb_prepare - restart callbacks after disable_cb
 /// @_vq: the struct virtqueue we're talking about.
@@ -14402,55 +15327,61 @@ static mut __UNIQUE_ID_addressable_virtqueue_disable_cb_575: *mut () = unsafe { 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_enable_cb_prepare")]
 extern "C" fn virtqueue_enable_cb_prepare(_vq: *mut virtqueue) -> u32 {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-if unsafe { (*vq).event_triggered } {
-unsafe {
-(*vq).event_triggered = false;
-}
-}
-let mut __v1: u32;
-let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
-let mut ret: u32 = 0;
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-ret = unsafe { unsafe { split_ops.0.enable_cb_prepare }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-1 => {
-ret = unsafe { unsafe { packed_ops.0.enable_cb_prepare }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-2 => {
-ret = unsafe { unsafe { split_in_order_ops.0.enable_cb_prepare }.unwrap()(vq) };
-}
-3 => {
-ret = unsafe { unsafe { packed_in_order_ops.0.enable_cb_prepare }.unwrap()(vq) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("576: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 576b - ., 3; .popsection\n# {0}", const 576 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_enable_cb_prepare_3, sym __slate_asm_string_virtqueue_enable_cb_prepare_4, const 3204 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-__v1 = ret;
-__v1
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    if unsafe { (*vq).event_triggered } {
+        unsafe {
+            (*vq).event_triggered = false;
+        }
+    }
+    let mut __v1: u32;
+    let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
+    let mut ret: u32 = 0;
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            ret = unsafe { split_ops.0.enable_cb_prepare.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_PACKED => {
+            ret = unsafe {
+                packed_ops.0.enable_cb_prepare.unwrap()(__VIRTQUEUE_CALL_vq)
+            };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            ret = unsafe { split_in_order_ops.0.enable_cb_prepare.unwrap()(vq) };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            ret = unsafe { packed_in_order_ops.0.enable_cb_prepare.unwrap()(vq) };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "576: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 576b - ., 3; .popsection\n# {0}",
+                    const 576i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_enable_cb_prepare_3,
+                    sym __slate_asm_string_virtqueue_enable_cb_prepare_4,
+                    const 3204i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    __v1 = ret;
+    __v1
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_enable_cb_prepare_577: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> u32>, *mut ()>(Some(virtqueue_enable_cb_prepare)) };
+static mut __UNIQUE_ID_addressable_virtqueue_enable_cb_prepare_577: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> u32>, *mut ()>(
+        Some(virtqueue_enable_cb_prepare),
+    )
+};
 
 /// virtqueue_poll - query pending used buffers
 /// @_vq: the struct virtqueue we're talking about.
@@ -14462,54 +15393,76 @@ static mut __UNIQUE_ID_addressable_virtqueue_enable_cb_prepare_577: *mut () = un
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_poll")]
 extern "C" fn virtqueue_poll(_vq: *mut virtqueue, last_used_idx: u32) -> bool {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return false;
-}
-virtio_mb(unsafe { (*vq).weak_barriers });
-let mut __v1: bool;
-let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
-let mut ret: bool = false;
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-ret = unsafe { unsafe { split_ops.0.poll }.unwrap()(__VIRTQUEUE_CALL_vq as *const vring_virtqueue, last_used_idx) };
-}
-1 => {
-ret = unsafe { unsafe { packed_ops.0.poll }.unwrap()(__VIRTQUEUE_CALL_vq as *const vring_virtqueue, last_used_idx) };
-}
-2 => {
-ret = unsafe { unsafe { split_in_order_ops.0.poll }.unwrap()(vq as *const vring_virtqueue, last_used_idx) };
-}
-3 => {
-ret = unsafe { unsafe { packed_in_order_ops.0.poll }.unwrap()(vq as *const vring_virtqueue, last_used_idx) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("578: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 578b - ., 3; .popsection\n# {0}", const 578 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_poll_3, sym __slate_asm_string_virtqueue_poll_4, const 3226 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-__v1 = ret;
-__v1
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return false;
+    }
+    virtio_mb(unsafe { (*vq).weak_barriers });
+    let mut __v1: bool;
+    let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
+    let mut ret: bool = false;
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            ret = unsafe {
+                split_ops.0.poll
+                    .unwrap()(
+                    __VIRTQUEUE_CALL_vq as *const vring_virtqueue,
+                    last_used_idx,
+                )
+            };
+        }
+        VQ_LAYOUT_PACKED => {
+            ret = unsafe {
+                packed_ops.0.poll
+                    .unwrap()(
+                    __VIRTQUEUE_CALL_vq as *const vring_virtqueue,
+                    last_used_idx,
+                )
+            };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            ret = unsafe {
+                split_in_order_ops.0.poll
+                    .unwrap()(vq as *const vring_virtqueue, last_used_idx)
+            };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            ret = unsafe {
+                packed_in_order_ops.0.poll
+                    .unwrap()(vq as *const vring_virtqueue, last_used_idx)
+            };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "578: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 578b - ., 3; .popsection\n# {0}",
+                    const 578i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_poll_3,
+                    sym __slate_asm_string_virtqueue_poll_4,
+                    const 3226i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    __v1 = ret;
+    __v1
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_poll_579: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, u32) -> bool>, *mut ()>(Some(virtqueue_poll)) };
+static mut __UNIQUE_ID_addressable_virtqueue_poll_579: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, u32) -> bool>, *mut ()>(
+        Some(virtqueue_poll),
+    )
+};
 
 /// virtqueue_enable_cb - restart callbacks after disable_cb.
 /// @_vq: the struct virtqueue we're talking about.
@@ -14523,13 +15476,17 @@ static mut __UNIQUE_ID_addressable_virtqueue_poll_579: *mut () = unsafe { core::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_enable_cb")]
 extern "C" fn virtqueue_enable_cb(_vq: *mut virtqueue) -> bool {
-let last_used_idx: u32 = virtqueue_enable_cb_prepare(_vq);
-!virtqueue_poll(_vq, last_used_idx)
+    let last_used_idx: u32 = virtqueue_enable_cb_prepare(_vq);
+    !virtqueue_poll(_vq, last_used_idx)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_enable_cb_580: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, *mut ()>(Some(virtqueue_enable_cb)) };
+static mut __UNIQUE_ID_addressable_virtqueue_enable_cb_580: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, *mut ()>(
+        Some(virtqueue_enable_cb),
+    )
+};
 
 /// virtqueue_enable_cb_delayed - restart callbacks after disable_cb.
 /// @_vq: the struct virtqueue we're talking about.
@@ -14545,68 +15502,73 @@ static mut __UNIQUE_ID_addressable_virtqueue_enable_cb_580: *mut () = unsafe { c
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_enable_cb_delayed")]
 extern "C" fn virtqueue_enable_cb_delayed(_vq: *mut virtqueue) -> bool {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-// When the device is broken there is no point in polling used->idx,
-// the backend will never update it. Return true to let callers
-// exit their cleanup loops instead of spinning forever.
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return true;
-}
-if unsafe { (*vq).event_triggered } {
-let mut __v1: bool;
-__kcsan_disable_current();
-let mut __v: bool = false;
-let __v2: bool = false;
-unsafe {
-(*vq).event_triggered = __v2;
-}
-__v = __v2;
-__kcsan_enable_current();
-__v1 = __v;
-}
-let mut __v3: bool;
-let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
-let mut ret: bool = false;
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-ret = unsafe { unsafe { split_ops.0.enable_cb_delayed }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-1 => {
-ret = unsafe { unsafe { packed_ops.0.enable_cb_delayed }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-2 => {
-ret = unsafe { unsafe { split_in_order_ops.0.enable_cb_delayed }.unwrap()(vq) };
-}
-3 => {
-ret = unsafe { unsafe { packed_in_order_ops.0.enable_cb_delayed }.unwrap()(vq) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("581: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 581b - ., 3; .popsection\n# {0}", const 581 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_enable_cb_delayed_5, sym __slate_asm_string_virtqueue_enable_cb_delayed_6, const 3277 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-__v3 = ret;
-__v3
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    // When the device is broken there is no point in polling used->idx,
+    // the backend will never update it. Return true to let callers
+    // exit their cleanup loops instead of spinning forever.
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return true;
+    }
+    if unsafe { (*vq).event_triggered } {
+        data_race!(
+            {
+                let __v2: bool = 0i32 != 0i32;
+                unsafe {
+                    (*vq).event_triggered = __v2;
+                }
+                __v2
+            }
+        );
+    }
+    let mut __v3: bool;
+    let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
+    let mut ret: bool = false;
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            ret = unsafe { split_ops.0.enable_cb_delayed.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_PACKED => {
+            ret = unsafe {
+                packed_ops.0.enable_cb_delayed.unwrap()(__VIRTQUEUE_CALL_vq)
+            };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            ret = unsafe { split_in_order_ops.0.enable_cb_delayed.unwrap()(vq) };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            ret = unsafe { packed_in_order_ops.0.enable_cb_delayed.unwrap()(vq) };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "581: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 581b - ., 3; .popsection\n# {0}",
+                    const 581i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_enable_cb_delayed_5,
+                    sym __slate_asm_string_virtqueue_enable_cb_delayed_6,
+                    const 3277i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    __v3 = ret;
+    __v3
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_enable_cb_delayed_582: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, *mut ()>(Some(virtqueue_enable_cb_delayed)) };
+static mut __UNIQUE_ID_addressable_virtqueue_enable_cb_delayed_582: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, *mut ()>(
+        Some(virtqueue_enable_cb_delayed),
+    )
+};
 
 /// virtqueue_detach_unused_buf - detach first unused buffer
 /// @_vq: the struct virtqueue we're talking about.
@@ -14617,90 +15579,96 @@ static mut __UNIQUE_ID_addressable_virtqueue_enable_cb_delayed_582: *mut () = un
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_detach_unused_buf")]
 extern "C" fn virtqueue_detach_unused_buf(_vq: *mut virtqueue) -> *mut () {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-let mut __v1: *mut ();
-let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
-let mut ret: *mut () = unsafe { core::mem::zeroed() };
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-ret = unsafe { unsafe { split_ops.0.detach_unused_buf }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-1 => {
-ret = unsafe { unsafe { packed_ops.0.detach_unused_buf }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-2 => {
-ret = unsafe { unsafe { split_in_order_ops.0.detach_unused_buf }.unwrap()(vq) };
-}
-3 => {
-ret = unsafe { unsafe { packed_in_order_ops.0.detach_unused_buf }.unwrap()(vq) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("583: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 583b - ., 3; .popsection\n# {0}", const 583 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_detach_unused_buf_3, sym __slate_asm_string_virtqueue_detach_unused_buf_4, const 3293 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-__v1 = ret;
-__v1
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    let mut __v1: *mut ();
+    let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
+    let mut ret: *mut () = core::ptr::null_mut();
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            ret = unsafe { split_ops.0.detach_unused_buf.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_PACKED => {
+            ret = unsafe {
+                packed_ops.0.detach_unused_buf.unwrap()(__VIRTQUEUE_CALL_vq)
+            };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            ret = unsafe { split_in_order_ops.0.detach_unused_buf.unwrap()(vq) };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            ret = unsafe { packed_in_order_ops.0.detach_unused_buf.unwrap()(vq) };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "583: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 583b - ., 3; .popsection\n# {0}",
+                    const 583i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_detach_unused_buf_3,
+                    sym __slate_asm_string_virtqueue_detach_unused_buf_4,
+                    const 3293i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    __v1 = ret;
+    __v1
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_detach_unused_buf_584: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> *mut ()>, *mut ()>(Some(virtqueue_detach_unused_buf)) };
+static mut __UNIQUE_ID_addressable_virtqueue_detach_unused_buf_584: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> *mut ()>, *mut ()>(
+        Some(virtqueue_detach_unused_buf),
+    )
+};
 
 fn more_used(vq: *const vring_virtqueue) -> bool {
-let mut __v0: bool;
-let __VIRTQUEUE_CALL_vq: *const vring_virtqueue = vq;
-let mut ret: bool = false;
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-ret = unsafe { unsafe { split_ops.0.more_used }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-1 => {
-ret = unsafe { unsafe { packed_ops.0.more_used }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-2 => {
-ret = unsafe { unsafe { split_in_order_ops.0.more_used }.unwrap()(vq) };
-}
-3 => {
-ret = unsafe { unsafe { packed_in_order_ops.0.more_used }.unwrap()(vq) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("585: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 585b - ., 3; .popsection\n# {0}", const 585 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_more_used_2, sym __slate_asm_string_more_used_3, const 3299 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-__v0 = ret;
-__v0
+    let mut __v0: bool;
+    let __VIRTQUEUE_CALL_vq: *const vring_virtqueue = vq;
+    let mut ret: bool = false;
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            ret = unsafe { split_ops.0.more_used.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_PACKED => {
+            ret = unsafe { packed_ops.0.more_used.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            ret = unsafe { split_in_order_ops.0.more_used.unwrap()(vq) };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            ret = unsafe { packed_in_order_ops.0.more_used.unwrap()(vq) };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "585: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 585b - ., 3; .popsection\n# {0}",
+                    const 585i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_more_used_2,
+                    sym __slate_asm_string_more_used_3,
+                    const 3299i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    __v0 = ret;
+    __v0
 }
 
 /// vring_interrupt - notify a virtqueue on an interrupt
@@ -14712,72 +15680,157 @@ __v0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.vring_interrupt")]
 extern "C" fn vring_interrupt(irq: i32, _vq: *mut ()) -> u32 {
-let vq: *mut vring_virtqueue = to_vvq__3!(_vq);
-if !more_used(vq as *const vring_virtqueue) {
-let mut __v1: i32;
-if false {
-unsafe { _printk(c"\x017virtqueue interrupt with no work for %p\n".as_ptr() as *const u8, vq) };
-}
-__v1 = 0;
-return 0;
-}
-if unlikely!(unsafe { (*vq).broken }) != 0 {
-return 1;
-}
-// Just a hint for performance: so it's ok that this can be racy!
-if unsafe { (*vq).event } {
-let mut __v2: bool;
-__kcsan_disable_current();
-let mut __v: bool = false;
-let __v3: bool = true;
-unsafe {
-(*vq).event_triggered = __v3;
-}
-__v = __v3;
-__kcsan_enable_current();
-__v2 = __v;
-}
-let mut __v4: i32;
-if false {
-unsafe { _printk(c"\x017virtqueue callback for %p (%p)\n".as_ptr() as *const u8, vq, unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue)>, *const u8>((*vq).vq.callback) }) };
-}
-__v4 = 0;
-if (unsafe { (*vq).vq.callback }) != None {
-unsafe { unsafe { (*vq).vq.callback }.unwrap()(core::ptr::addr_of_mut!((*vq).vq)) };
-}
-1
+    let vq: *mut vring_virtqueue = to_vvq__2!(_vq);
+    if !more_used(vq as *const vring_virtqueue) {
+        no_printk!(
+            c"\x017virtqueue interrupt with no work for %p\n".as_ptr() as *mut u8,
+            vq
+        );
+        return IRQ_NONE;
+    }
+    if (unsafe { unlikely!((*vq).broken) }) != 0 {
+        return IRQ_HANDLED;
+    }
+    // Just a hint for performance: so it's ok that this can be racy!
+    if unsafe { (*vq).event } {
+        data_race!(
+            {
+                let __v3: bool = 1i32 != 0i32;
+                unsafe {
+                    (*vq).event_triggered = __v3;
+                }
+                __v3
+            }
+        );
+    }
+    unsafe {
+        no_printk__3!(
+            c"\x017virtqueue callback for %p (%p)\n".as_ptr() as *mut u8,
+            vq,
+            (*vq).vq.callback
+        );
+    }
+    if (unsafe { (*vq).vq.callback }) != None {
+        unsafe { (*vq).vq.callback.unwrap()(core::ptr::addr_of_mut!((*vq).vq)) };
+    }
+    IRQ_HANDLED
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_vring_interrupt_586: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32, *mut ()) -> u32>, *mut ()>(Some(vring_interrupt)) };
+static mut __UNIQUE_ID_addressable_vring_interrupt_586: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32, *mut ()) -> u32>, *mut ()>(
+        Some(vring_interrupt),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.vring_create_virtqueue")]
-extern "C" fn vring_create_virtqueue(index: u32, num: u32, vring_align: u32, vdev: *mut virtio_device, weak_barriers: bool, may_reduce_num: bool, context: bool, notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, callback: Option<unsafe extern "C" fn(*mut virtqueue)>, name: *const u8) -> *mut virtqueue {
-let map: virtio_map = virtio_map { dma_dev: unsafe { (*vdev).dev.parent } };
-if virtio_has_feature(vdev as *const virtio_device, 34u32) {
-return vring_create_virtqueue_packed(index, num, vring_align, vdev, weak_barriers, may_reduce_num, context, notify, callback, name, map);
-}
-vring_create_virtqueue_split(index, num, vring_align, vdev, weak_barriers, may_reduce_num, context, notify, callback, name, map)
+extern "C" fn vring_create_virtqueue(
+    index: u32,
+    num: u32,
+    vring_align: u32,
+    vdev: *mut virtio_device,
+    weak_barriers: bool,
+    may_reduce_num: bool,
+    context: bool,
+    notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>,
+    callback: Option<unsafe extern "C" fn(*mut virtqueue)>,
+    name: *const u8,
+) -> *mut virtqueue {
+    let map: virtio_map = virtio_map {
+        dma_dev: unsafe { (*vdev).dev.parent },
+    };
+    if virtio_has_feature(vdev as *const virtio_device, VIRTIO_F_RING_PACKED as u32) {
+        return vring_create_virtqueue_packed(
+            index,
+            num,
+            vring_align,
+            vdev,
+            weak_barriers,
+            may_reduce_num,
+            context,
+            notify,
+            callback,
+            name,
+            map,
+        );
+    }
+    vring_create_virtqueue_split(
+        index,
+        num,
+        vring_align,
+        vdev,
+        weak_barriers,
+        may_reduce_num,
+        context,
+        notify,
+        callback,
+        name,
+        map,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_vring_create_virtqueue_587: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, *mut virtio_device, bool, bool, bool, Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, Option<unsafe extern "C" fn(*mut virtqueue)>, *const u8) -> *mut virtqueue>, *mut ()>(Some(vring_create_virtqueue)) };
+static mut __UNIQUE_ID_addressable_vring_create_virtqueue_587: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, *mut virtio_device, bool, bool, bool, Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, Option<unsafe extern "C" fn(*mut virtqueue)>, *const u8) -> *mut virtqueue>, *mut ()>(
+        Some(vring_create_virtqueue),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.vring_create_virtqueue_map")]
-extern "C" fn vring_create_virtqueue_map(index: u32, num: u32, vring_align: u32, vdev: *mut virtio_device, weak_barriers: bool, may_reduce_num: bool, context: bool, notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, callback: Option<unsafe extern "C" fn(*mut virtqueue)>, name: *const u8, map: virtio_map) -> *mut virtqueue {
-if virtio_has_feature(vdev as *const virtio_device, 34u32) {
-return vring_create_virtqueue_packed(index, num, vring_align, vdev, weak_barriers, may_reduce_num, context, notify, callback, name, map);
-}
-vring_create_virtqueue_split(index, num, vring_align, vdev, weak_barriers, may_reduce_num, context, notify, callback, name, map)
+extern "C" fn vring_create_virtqueue_map(
+    index: u32,
+    num: u32,
+    vring_align: u32,
+    vdev: *mut virtio_device,
+    weak_barriers: bool,
+    may_reduce_num: bool,
+    context: bool,
+    notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>,
+    callback: Option<unsafe extern "C" fn(*mut virtqueue)>,
+    name: *const u8,
+    map: virtio_map,
+) -> *mut virtqueue {
+    if virtio_has_feature(vdev as *const virtio_device, VIRTIO_F_RING_PACKED as u32) {
+        return vring_create_virtqueue_packed(
+            index,
+            num,
+            vring_align,
+            vdev,
+            weak_barriers,
+            may_reduce_num,
+            context,
+            notify,
+            callback,
+            name,
+            map,
+        );
+    }
+    vring_create_virtqueue_split(
+        index,
+        num,
+        vring_align,
+        vdev,
+        weak_barriers,
+        may_reduce_num,
+        context,
+        notify,
+        callback,
+        name,
+        map,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_vring_create_virtqueue_map_588: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, *mut virtio_device, bool, bool, bool, Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, Option<unsafe extern "C" fn(*mut virtqueue)>, *const u8, virtio_map) -> *mut virtqueue>, *mut ()>(Some(vring_create_virtqueue_map)) };
+static mut __UNIQUE_ID_addressable_vring_create_virtqueue_map_588: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, *mut virtio_device, bool, bool, bool, Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, Option<unsafe extern "C" fn(*mut virtqueue)>, *const u8, virtio_map) -> *mut virtqueue>, *mut ()>(
+        Some(vring_create_virtqueue_map),
+    )
+};
 
 /// virtqueue_resize - resize the vring of vq
 /// @_vq: the struct virtqueue we're talking about.
@@ -14803,74 +15856,83 @@ static mut __UNIQUE_ID_addressable_vring_create_virtqueue_map_588: *mut () = uns
 /// -EPERM: Operation not permitted
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_resize")]
-extern "C" fn virtqueue_resize(_vq: *mut virtqueue, num: u32, recycle: Option<unsafe extern "C" fn(*mut virtqueue, *mut ())>, recycle_done: Option<unsafe extern "C" fn(*mut virtqueue)>) -> i32 {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-let mut err: i32 = 0;
-let mut err_reset: i32 = 0;
-if num > unsafe { (*vq).vq.num_max } {
-return 7i32.wrapping_neg();
-}
-if num == 0 {
-return 22i32.wrapping_neg();
-}
-if virtqueue_get_vring_size(_vq as *const virtqueue) == num {
-return 0;
-}
-err = virtqueue_disable_and_recycle(_vq, recycle);
-if err != 0 {
-return err;
-}
-if recycle_done != None {
-unsafe { recycle_done.unwrap()(_vq) };
-}
-let mut __v1: i32;
-let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
-let mut ret: i32 = 0;
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-ret = unsafe { unsafe { split_ops.0.resize }.unwrap()(__VIRTQUEUE_CALL_vq, num) };
-}
-1 => {
-ret = unsafe { unsafe { packed_ops.0.resize }.unwrap()(__VIRTQUEUE_CALL_vq, num) };
-}
-2 => {
-ret = unsafe { unsafe { split_in_order_ops.0.resize }.unwrap()(vq, num) };
-}
-3 => {
-ret = unsafe { unsafe { packed_in_order_ops.0.resize }.unwrap()(vq, num) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("589: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 589b - ., 3; .popsection\n# {0}", const 589 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_resize_3, sym __slate_asm_string_virtqueue_resize_4, const 3438 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-__v1 = ret;
-err = __v1;
-err_reset = virtqueue_enable_after_reset(_vq);
-if err_reset != 0 {
-return err_reset;
-}
-err
+extern "C" fn virtqueue_resize(
+    _vq: *mut virtqueue,
+    num: u32,
+    recycle: Option<unsafe extern "C" fn(*mut virtqueue, *mut ())>,
+    recycle_done: Option<unsafe extern "C" fn(*mut virtqueue)>,
+) -> i32 {
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    let mut err: i32 = 0;
+    let mut err_reset: i32 = 0;
+    if num > unsafe { (*vq).vq.num_max } {
+        return E2BIG.wrapping_neg();
+    }
+    if num == 0 {
+        return EINVAL.wrapping_neg();
+    }
+    if virtqueue_get_vring_size(_vq as *const virtqueue) == num {
+        return 0;
+    }
+    err = virtqueue_disable_and_recycle(_vq, recycle);
+    if err != 0 {
+        return err;
+    }
+    if recycle_done != None {
+        unsafe { recycle_done.unwrap()(_vq) };
+    }
+    let mut __v1: i32;
+    let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
+    let mut ret: i32 = 0;
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            ret = unsafe { split_ops.0.resize.unwrap()(__VIRTQUEUE_CALL_vq, num) };
+        }
+        VQ_LAYOUT_PACKED => {
+            ret = unsafe { packed_ops.0.resize.unwrap()(__VIRTQUEUE_CALL_vq, num) };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            ret = unsafe { split_in_order_ops.0.resize.unwrap()(vq, num) };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            ret = unsafe { packed_in_order_ops.0.resize.unwrap()(vq, num) };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "589: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 589b - ., 3; .popsection\n# {0}",
+                    const 589i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_resize_3,
+                    sym __slate_asm_string_virtqueue_resize_4,
+                    const 3438i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    __v1 = ret;
+    err = __v1;
+    err_reset = virtqueue_enable_after_reset(_vq);
+    if err_reset != 0 {
+        return err_reset;
+    }
+    err
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_resize_590: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, u32, Option<unsafe extern "C" fn(*mut virtqueue, *mut ())>, Option<unsafe extern "C" fn(*mut virtqueue)>) -> i32>, *mut ()>(Some(virtqueue_resize)) };
+static mut __UNIQUE_ID_addressable_virtqueue_resize_590: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, u32, Option<unsafe extern "C" fn(*mut virtqueue, *mut ())>, Option<unsafe extern "C" fn(*mut virtqueue)>) -> i32>, *mut ()>(
+        Some(virtqueue_resize),
+    )
+};
 
 /// virtqueue_reset - detach and recycle all unused buffers
 /// @_vq: the struct virtqueue we're talking about.
@@ -14887,163 +15949,253 @@ static mut __UNIQUE_ID_addressable_virtqueue_resize_590: *mut () = unsafe { core
 /// -EPERM: Operation not permitted
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_reset")]
-extern "C" fn virtqueue_reset(_vq: *mut virtqueue, recycle: Option<unsafe extern "C" fn(*mut virtqueue, *mut ())>, recycle_done: Option<unsafe extern "C" fn(*mut virtqueue)>) -> i32 {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-let err: i32 = virtqueue_disable_and_recycle(_vq, recycle);
-if err != 0 {
-return err;
-}
-if recycle_done != None {
-unsafe { recycle_done.unwrap()(_vq) };
-}
-let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
-match (unsafe { (*__VIRTQUEUE_CALL_vq).layout }) as u32 {
-0 => {
-unsafe { unsafe { split_ops.0.reset }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-1 => {
-unsafe { unsafe { packed_ops.0.reset }.unwrap()(__VIRTQUEUE_CALL_vq) };
-}
-2 => {
-unsafe { unsafe { split_in_order_ops.0.reset }.unwrap()(vq) };
-}
-3 => {
-unsafe { unsafe { packed_in_order_ops.0.reset }.unwrap()(vq) };
-}
-_ => {
-loop {
-unsafe {
-core::arch::asm!("591: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 591b - ., 3; .popsection\n# {0}", const 591 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_reset_2, sym __slate_asm_string_virtqueue_reset_3, const 3476 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-virtqueue_enable_after_reset(_vq)
+extern "C" fn virtqueue_reset(
+    _vq: *mut virtqueue,
+    recycle: Option<unsafe extern "C" fn(*mut virtqueue, *mut ())>,
+    recycle_done: Option<unsafe extern "C" fn(*mut virtqueue)>,
+) -> i32 {
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    let mut err: i32 = 0;
+    err = virtqueue_disable_and_recycle(_vq, recycle);
+    if err != 0 {
+        return err;
+    }
+    if recycle_done != None {
+        unsafe { recycle_done.unwrap()(_vq) };
+    }
+    let __VIRTQUEUE_CALL_vq: *mut vring_virtqueue = vq;
+    match unsafe { (*__VIRTQUEUE_CALL_vq).layout } {
+        VQ_LAYOUT_SPLIT => {
+            unsafe { split_ops.0.reset.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_PACKED => {
+            unsafe { packed_ops.0.reset.unwrap()(__VIRTQUEUE_CALL_vq) };
+        }
+        VQ_LAYOUT_SPLIT_IN_ORDER => {
+            unsafe { split_in_order_ops.0.reset.unwrap()(vq) };
+        }
+        VQ_LAYOUT_PACKED_IN_ORDER => {
+            unsafe { packed_in_order_ops.0.reset.unwrap()(vq) };
+        }
+        _ => {
+            unsafe {
+                core::arch::asm!(
+                    "591: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 591b - ., 3; .popsection\n# {0}",
+                    const 591i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_virtqueue_reset_2,
+                    sym __slate_asm_string_virtqueue_reset_3,
+                    const 3476i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    virtqueue_enable_after_reset(_vq)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_reset_592: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, Option<unsafe extern "C" fn(*mut virtqueue, *mut ())>, Option<unsafe extern "C" fn(*mut virtqueue)>) -> i32>, *mut ()>(Some(virtqueue_reset)) };
+static mut __UNIQUE_ID_addressable_virtqueue_reset_592: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue, Option<unsafe extern "C" fn(*mut virtqueue, *mut ())>, Option<unsafe extern "C" fn(*mut virtqueue)>) -> i32>, *mut ()>(
+        Some(virtqueue_reset),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.vring_new_virtqueue")]
-extern "C" fn vring_new_virtqueue(index: u32, num: u32, vring_align: u32, vdev: *mut virtio_device, weak_barriers: bool, context: bool, pages: *mut (), notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, callback: Option<unsafe extern "C" fn(*mut virtqueue)>, name: *const u8) -> *mut virtqueue {
-let mut vring_split: vring_virtqueue_split = {
-let mut __t0: vring_virtqueue_split = unsafe { core::mem::zeroed() };
-__t0
-};
-let map: virtio_map = virtio_map { dma_dev: unsafe { (*vdev).dev.parent } };
-if virtio_has_feature(vdev as *const virtio_device, 34u32) {
-let mut vring_packed: vring_virtqueue_packed = {
-let mut __t1: vring_virtqueue_packed = unsafe { core::mem::zeroed() };
-__t1
-};
-vring_packed.vring.num = num;
-vring_packed.vring.desc = pages as *mut vring_packed_desc;
-return __vring_new_virtqueue_packed(index, unsafe { &mut (*core::ptr::addr_of_mut!(vring_packed)) }, vdev, weak_barriers, context, notify, callback, name, map);
-}
-vring_init(core::ptr::addr_of_mut!(vring_split.vring), num, pages, vring_align as u64);
-__vring_new_virtqueue_split(index, core::ptr::addr_of_mut!(vring_split), vdev, weak_barriers, context, notify, callback, name, map)
+extern "C" fn vring_new_virtqueue(
+    index: u32,
+    num: u32,
+    vring_align: u32,
+    vdev: *mut virtio_device,
+    weak_barriers: bool,
+    context: bool,
+    pages: *mut (),
+    notify: Option<unsafe extern "C" fn(*mut virtqueue) -> bool>,
+    callback: Option<unsafe extern "C" fn(*mut virtqueue)>,
+    name: *const u8,
+) -> *mut virtqueue {
+    let mut vring_split: vring_virtqueue_split = {
+        let mut __t0: vring_virtqueue_split = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    let map: virtio_map = virtio_map {
+        dma_dev: unsafe { (*vdev).dev.parent },
+    };
+    if virtio_has_feature(vdev as *const virtio_device, VIRTIO_F_RING_PACKED as u32) {
+        let mut vring_packed: vring_virtqueue_packed = {
+            let mut __t1: vring_virtqueue_packed = unsafe { core::mem::zeroed() };
+            __t1
+        };
+        vring_packed.vring.num = num;
+        vring_packed.vring.desc = pages as *mut vring_packed_desc;
+        return __vring_new_virtqueue_packed(
+            index,
+            &mut vring_packed,
+            vdev,
+            weak_barriers,
+            context,
+            notify,
+            callback,
+            name,
+            map,
+        );
+    }
+    vring_init(
+        core::ptr::addr_of_mut!(vring_split.vring),
+        num,
+        pages,
+        vring_align as u64,
+    );
+    __vring_new_virtqueue_split(
+        index,
+        core::ptr::addr_of_mut!(vring_split),
+        vdev,
+        weak_barriers,
+        context,
+        notify,
+        callback,
+        name,
+        map,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_vring_new_virtqueue_593: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, *mut virtio_device, bool, bool, *mut (), Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, Option<unsafe extern "C" fn(*mut virtqueue)>, *const u8) -> *mut virtqueue>, *mut ()>(Some(vring_new_virtqueue)) };
+static mut __UNIQUE_ID_addressable_vring_new_virtqueue_593: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, *mut virtio_device, bool, bool, *mut (), Option<unsafe extern "C" fn(*mut virtqueue) -> bool>, Option<unsafe extern "C" fn(*mut virtqueue)>, *const u8) -> *mut virtqueue>, *mut ()>(
+        Some(vring_new_virtqueue),
+    )
+};
 
 fn vring_free(_vq: *mut virtqueue) {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-if unsafe { (*vq).we_own_ring } {
-if virtqueue_is_packed(vq as *const vring_virtqueue) {
-vring_free_queue(unsafe { (*vq).vq.vdev }, unsafe { (*vq).__slate_anon_13.packed.ring_size_in_bytes }, (unsafe { (*vq).__slate_anon_13.packed.vring.desc }) as *mut (), unsafe { (*vq).__slate_anon_13.packed.ring_dma_addr }, unsafe { (*vq).map });
-vring_free_queue(unsafe { (*vq).vq.vdev }, unsafe { (*vq).__slate_anon_13.packed.event_size_in_bytes }, (unsafe { (*vq).__slate_anon_13.packed.vring.driver }) as *mut (), unsafe { (*vq).__slate_anon_13.packed.driver_event_dma_addr }, unsafe { (*vq).map });
-vring_free_queue(unsafe { (*vq).vq.vdev }, unsafe { (*vq).__slate_anon_13.packed.event_size_in_bytes }, (unsafe { (*vq).__slate_anon_13.packed.vring.device }) as *mut (), unsafe { (*vq).__slate_anon_13.packed.device_event_dma_addr }, unsafe { (*vq).map });
-unsafe { kfree((*vq).__slate_anon_13.packed.desc_state as *const ()) };
-unsafe { kfree((*vq).__slate_anon_13.packed.desc_extra as *const ()) };
-} else {
-vring_free_queue(unsafe { (*vq).vq.vdev }, unsafe { (*vq).__slate_anon_13.split.queue_size_in_bytes }, (unsafe { (*vq).__slate_anon_13.split.vring.desc }) as *mut (), unsafe { (*vq).__slate_anon_13.split.queue_dma_addr }, unsafe { (*vq).map });
-}
-}
-if !virtqueue_is_packed(vq as *const vring_virtqueue) {
-unsafe { kfree((*vq).__slate_anon_13.split.desc_state as *const ()) };
-unsafe { kfree((*vq).__slate_anon_13.split.desc_extra as *const ()) };
-}
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    if unsafe { (*vq).we_own_ring } {
+        if virtqueue_is_packed(vq as *const vring_virtqueue) {
+            unsafe {
+                vring_free_queue(
+                    (*vq).vq.vdev,
+                    (*vq).__slate_anon_13.packed.ring_size_in_bytes,
+                    (*vq).__slate_anon_13.packed.vring.desc as *mut (),
+                    (*vq).__slate_anon_13.packed.ring_dma_addr,
+                    (*vq).map,
+                )
+            };
+            unsafe {
+                vring_free_queue(
+                    (*vq).vq.vdev,
+                    (*vq).__slate_anon_13.packed.event_size_in_bytes,
+                    (*vq).__slate_anon_13.packed.vring.driver as *mut (),
+                    (*vq).__slate_anon_13.packed.driver_event_dma_addr,
+                    (*vq).map,
+                )
+            };
+            unsafe {
+                vring_free_queue(
+                    (*vq).vq.vdev,
+                    (*vq).__slate_anon_13.packed.event_size_in_bytes,
+                    (*vq).__slate_anon_13.packed.vring.device as *mut (),
+                    (*vq).__slate_anon_13.packed.device_event_dma_addr,
+                    (*vq).map,
+                )
+            };
+            unsafe { kfree((*vq).__slate_anon_13.packed.desc_state as *const ()) };
+            unsafe { kfree((*vq).__slate_anon_13.packed.desc_extra as *const ()) };
+        } else {
+            unsafe {
+                vring_free_queue(
+                    (*vq).vq.vdev,
+                    (*vq).__slate_anon_13.split.queue_size_in_bytes,
+                    (*vq).__slate_anon_13.split.vring.desc as *mut (),
+                    (*vq).__slate_anon_13.split.queue_dma_addr,
+                    (*vq).map,
+                )
+            };
+        }
+    }
+    if !virtqueue_is_packed(vq as *const vring_virtqueue) {
+        unsafe { kfree((*vq).__slate_anon_13.split.desc_state as *const ()) };
+        unsafe { kfree((*vq).__slate_anon_13.split.desc_extra as *const ()) };
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.vring_del_virtqueue")]
 extern "C" fn vring_del_virtqueue(_vq: *mut virtqueue) {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-spin_lock(unsafe { core::ptr::addr_of_mut!((*(*vq).vq.vdev).vqs_list_lock) });
-list_del(unsafe { core::ptr::addr_of_mut!((*_vq).list) });
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*(*vq).vq.vdev).vqs_list_lock) });
-vring_free(_vq);
-unsafe { kfree(vq as *const ()) };
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*(*vq).vq.vdev).vqs_list_lock) });
+    list_del(unsafe { core::ptr::addr_of_mut!((*_vq).list) });
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*(*vq).vq.vdev).vqs_list_lock) });
+    vring_free(_vq);
+    unsafe { kfree(vq as *const ()) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_vring_del_virtqueue_594: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue)>, *mut ()>(Some(vring_del_virtqueue)) };
+static mut __UNIQUE_ID_addressable_vring_del_virtqueue_594: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue)>, *mut ()>(
+        Some(vring_del_virtqueue),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.vring_notification_data")]
 extern "C" fn vring_notification_data(_vq: *mut virtqueue) -> u32 {
-let vq: *mut vring_virtqueue = to_vvq!(_vq);
-let next: u16 = if virtqueue_is_packed(vq as *const vring_virtqueue) {
-(((unsafe { (*vq).__slate_anon_13.packed.next_avail_idx }) as i32) & !32768i32.wrapping_neg() | ((unsafe { (*vq).__slate_anon_13.packed.avail_wrap_counter }) as i32) << 15i32) as u16
-} else {
-unsafe { (*vq).__slate_anon_13.split.avail_idx_shadow }
-};
-(((next as i32) << 16i32) as u32) | unsafe { (*_vq).index }
+    let vq: *mut vring_virtqueue = to_vvq!(_vq);
+    let next: u16 = if virtqueue_is_packed(vq as *const vring_virtqueue) {
+        ((unsafe { (*vq).__slate_anon_13.packed.next_avail_idx as i32 })
+            & !(1i32 << VRING_PACKED_EVENT_F_WRAP_CTR).wrapping_neg()
+            | (unsafe { (*vq).__slate_anon_13.packed.avail_wrap_counter as i32 })
+                << VRING_PACKED_EVENT_F_WRAP_CTR) as u16
+    } else {
+        unsafe { (*vq).__slate_anon_13.split.avail_idx_shadow }
+    };
+    (((next as i32) << 16i32) as u32) | unsafe { (*_vq).index }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_vring_notification_data_595: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> u32>, *mut ()>(Some(vring_notification_data)) };
+static mut __UNIQUE_ID_addressable_vring_notification_data_595: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue) -> u32>, *mut ()>(
+        Some(vring_notification_data),
+    )
+};
 
 /// Manipulates transport-specific feature bits.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.vring_transport_features")]
 extern "C" fn vring_transport_features(vdev: *mut virtio_device) {
-for i in 28u32..42u32 {
-match i {
-28 => {
-}
-29 => {
-}
-32 => {
-}
-33 => {
-}
-34 => {
-}
-36 => {
-}
-38 => {
-}
-35 => {
-}
-_ => {
-__virtio_clear_bit(vdev, i); // We don't understand this bit.
-}
-}
-}
+    for i in VIRTIO_TRANSPORT_F_START as u32..VIRTIO_TRANSPORT_F_END as u32 {
+        match i {
+            28 => {}
+            29 => {}
+            32 => {}
+            33 => {}
+            34 => {}
+            36 => {}
+            38 => {}
+            35 => {}
+            _ => {
+                __virtio_clear_bit(vdev, i); // We don't understand this bit.
+            }
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_vring_transport_features_596: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtio_device)>, *mut ()>(Some(vring_transport_features)) };
+static mut __UNIQUE_ID_addressable_vring_transport_features_596: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtio_device)>, *mut ()>(
+        Some(vring_transport_features),
+    )
+};
 
 /// virtqueue_get_vring_size - return the size of the virtqueue's vring
 /// @_vq: the struct virtqueue containing the vring of interest.
@@ -15053,33 +16205,60 @@ static mut __UNIQUE_ID_addressable_vring_transport_features_596: *mut () = unsaf
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_vring_size")]
 extern "C" fn virtqueue_get_vring_size(_vq: *const virtqueue) -> u32 {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-if virtqueue_is_packed(vq) { unsafe { (*vq).__slate_anon_13.packed.vring.num } } else { unsafe { (*vq).__slate_anon_13.split.vring.num } }
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    unsafe {
+        if virtqueue_is_packed(vq) {
+            (*vq).__slate_anon_13.packed.vring.num
+        } else {
+            (*vq).__slate_anon_13.split.vring.num
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_get_vring_size_597: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> u32>, *mut ()>(Some(virtqueue_get_vring_size)) };
+static mut __UNIQUE_ID_addressable_virtqueue_get_vring_size_597: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> u32>, *mut ()>(
+        Some(virtqueue_get_vring_size),
+    )
+};
 
 // This function should only be called by the core, not directly by the driver.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___virtqueue_break_599: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue)>, *mut ()>(Some(__virtqueue_break)) };
+static mut __UNIQUE_ID_addressable___virtqueue_break_599: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue)>, *mut ()>(
+        Some(__virtqueue_break),
+    )
+};
 
 // This function should only be called by the core, not directly by the driver.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___virtqueue_unbreak_601: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue)>, *mut ()>(Some(__virtqueue_unbreak)) };
+static mut __UNIQUE_ID_addressable___virtqueue_unbreak_601: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtqueue)>, *mut ()>(
+        Some(__virtqueue_unbreak),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_is_broken_603: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> bool>, *mut ()>(Some(virtqueue_is_broken)) };
+static mut __UNIQUE_ID_addressable_virtqueue_is_broken_603: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> bool>, *mut ()>(
+        Some(virtqueue_is_broken),
+    )
+};
 
 // This should prevent the device from being used, allowing drivers to
 // recover.  You may need to grab appropriate locks to flush.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtio_break_device_605: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtio_device)>, *mut ()>(Some(virtio_break_device)) };
+static mut __UNIQUE_ID_addressable_virtio_break_device_605: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtio_device)>, *mut ()>(
+        Some(virtio_break_device),
+    )
+};
 
 // This should allow the device to be used by the driver. You may
 // need to grab appropriate locks to flush the write to
@@ -15088,132 +16267,159 @@ static mut __UNIQUE_ID_addressable_virtio_break_device_605: *mut () = unsafe { c
 // core, not directly by the driver.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___virtio_unbreak_device_607: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtio_device)>, *mut ()>(Some(__virtio_unbreak_device)) };
+static mut __UNIQUE_ID_addressable___virtio_unbreak_device_607: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtio_device)>, *mut ()>(
+        Some(__virtio_unbreak_device),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_desc_addr")]
 extern "C" fn virtqueue_get_desc_addr(_vq: *const virtqueue) -> u64 {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-loop {
-if unlikely!(!unsafe { (*vq).we_own_ring }) != 0 {
-loop {
-unsafe {
-core::arch::asm!("608: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 608b - ., 3; .popsection\n# {0}", const 608 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_get_desc_addr_1, sym __slate_asm_string_virtqueue_get_desc_addr_2, const 3710 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if virtqueue_is_packed(vq) {
-return unsafe { (*vq).__slate_anon_13.packed.ring_dma_addr };
-}
-unsafe { (*vq).__slate_anon_13.split.queue_dma_addr }
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    if unlikely!(!unsafe { (*vq).we_own_ring }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "608: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 608b - ., 3; .popsection\n# {0}",
+                const 608i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_get_desc_addr_1,
+                sym __slate_asm_string_virtqueue_get_desc_addr_2,
+                const 3710i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if virtqueue_is_packed(vq) {
+        return unsafe { (*vq).__slate_anon_13.packed.ring_dma_addr };
+    }
+    unsafe { (*vq).__slate_anon_13.split.queue_dma_addr }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_get_desc_addr_609: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> u64>, *mut ()>(Some(virtqueue_get_desc_addr)) };
+static mut __UNIQUE_ID_addressable_virtqueue_get_desc_addr_609: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> u64>, *mut ()>(
+        Some(virtqueue_get_desc_addr),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_avail_addr")]
 extern "C" fn virtqueue_get_avail_addr(_vq: *const virtqueue) -> u64 {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-loop {
-if unlikely!(!unsafe { (*vq).we_own_ring }) != 0 {
-loop {
-unsafe {
-core::arch::asm!("610: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 610b - ., 3; .popsection\n# {0}", const 610 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_get_avail_addr_1, sym __slate_asm_string_virtqueue_get_avail_addr_2, const 3723 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if virtqueue_is_packed(vq) {
-return unsafe { (*vq).__slate_anon_13.packed.driver_event_dma_addr };
-}
-unsafe { (*vq).__slate_anon_13.split.queue_dma_addr }.wrapping_add(((unsafe { ((*vq).__slate_anon_13.split.vring.avail as *mut u8).offset_from((*vq).__slate_anon_13.split.vring.desc as *mut u8) }) as i64) as u64)
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    if unlikely!(!unsafe { (*vq).we_own_ring }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "610: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 610b - ., 3; .popsection\n# {0}",
+                const 610i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_get_avail_addr_1,
+                sym __slate_asm_string_virtqueue_get_avail_addr_2,
+                const 3723i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if virtqueue_is_packed(vq) {
+        return unsafe { (*vq).__slate_anon_13.packed.driver_event_dma_addr };
+    }
+    unsafe {
+        (*vq).__slate_anon_13.split.queue_dma_addr
+            .wrapping_add(
+                (((*vq).__slate_anon_13.split.vring.avail as *mut u8)
+                    .offset_from(
+                        ((*vq).__slate_anon_13.split.vring.desc as *mut u8) as *mut u8,
+                    ) as i64) as u64,
+            )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_get_avail_addr_611: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> u64>, *mut ()>(Some(virtqueue_get_avail_addr)) };
+static mut __UNIQUE_ID_addressable_virtqueue_get_avail_addr_611: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> u64>, *mut ()>(
+        Some(virtqueue_get_avail_addr),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_used_addr")]
 extern "C" fn virtqueue_get_used_addr(_vq: *const virtqueue) -> u64 {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-loop {
-if unlikely!(!unsafe { (*vq).we_own_ring }) != 0 {
-loop {
-unsafe {
-core::arch::asm!("612: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 612b - ., 3; .popsection\n# {0}", const 612 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_virtqueue_get_used_addr_1, sym __slate_asm_string_virtqueue_get_used_addr_2, const 3737 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if virtqueue_is_packed(vq) {
-return unsafe { (*vq).__slate_anon_13.packed.device_event_dma_addr };
-}
-unsafe { (*vq).__slate_anon_13.split.queue_dma_addr }.wrapping_add(((unsafe { ((*vq).__slate_anon_13.split.vring.used as *mut u8).offset_from((*vq).__slate_anon_13.split.vring.desc as *mut u8) }) as i64) as u64)
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    if unlikely!(!unsafe { (*vq).we_own_ring }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "612: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 612b - ., 3; .popsection\n# {0}",
+                const 612i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_virtqueue_get_used_addr_1,
+                sym __slate_asm_string_virtqueue_get_used_addr_2,
+                const 3737i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if virtqueue_is_packed(vq) {
+        return unsafe { (*vq).__slate_anon_13.packed.device_event_dma_addr };
+    }
+    unsafe {
+        (*vq).__slate_anon_13.split.queue_dma_addr
+            .wrapping_add(
+                (((*vq).__slate_anon_13.split.vring.used as *mut u8)
+                    .offset_from(
+                        ((*vq).__slate_anon_13.split.vring.desc as *mut u8) as *mut u8,
+                    ) as i64) as u64,
+            )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_get_used_addr_613: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> u64>, *mut ()>(Some(virtqueue_get_used_addr)) };
+static mut __UNIQUE_ID_addressable_virtqueue_get_used_addr_613: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> u64>, *mut ()>(
+        Some(virtqueue_get_used_addr),
+    )
+};
 
 /// Only available for split ring
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_get_vring")]
 extern "C" fn virtqueue_get_vring(vq: *const virtqueue) -> *const vring {
-unsafe { core::ptr::addr_of!((*to_vvq__2!(vq)).__slate_anon_13.split.vring) }
+    unsafe {
+        core::ptr::addr_of!((*(container_of!(vq, vring_virtqueue)
+            as *const vring_virtqueue)).__slate_anon_13.split.vring)
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_get_vring_614: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> *const vring>, *mut ()>(Some(virtqueue_get_vring)) };
+static mut __UNIQUE_ID_addressable_virtqueue_get_vring_614: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue) -> *const vring>, *mut ()>(
+        Some(virtqueue_get_vring),
+    )
+};
 
 /// virtqueue_map_alloc_coherent - alloc coherent mapping
 /// @vdev: the virtio device we are talking to
@@ -15225,17 +16431,27 @@ static mut __UNIQUE_ID_addressable_virtqueue_get_vring_614: *mut () = unsafe { c
 /// return virtual address or NULL on error
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_map_alloc_coherent")]
-extern "C" fn virtqueue_map_alloc_coherent(vdev: *mut virtio_device, map: virtio_map, size: u64, map_handle: *mut u64, gfp: u32) -> *mut () {
-if !unsafe { (*vdev).map }.is_null() {
-return unsafe { unsafe { (*(*vdev).map).alloc }.unwrap()(map, size, map_handle, gfp) };
-} else {
-return dma_alloc_coherent(unsafe { map.dma_dev }, size, map_handle, gfp);
-}
+extern "C" fn virtqueue_map_alloc_coherent(
+    vdev: *mut virtio_device,
+    map: virtio_map,
+    size: u64,
+    map_handle: *mut u64,
+    gfp: u32,
+) -> *mut () {
+    if !::slate_support::opaque_is_null(unsafe { (*vdev).map }) {
+        return unsafe { (*(*vdev).map).alloc.unwrap()(map, size, map_handle, gfp) };
+    } else {
+        return dma_alloc_coherent(unsafe { map.dma_dev }, size, map_handle, gfp);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_map_alloc_coherent_615: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtio_device, virtio_map, u64, *mut u64, u32) -> *mut ()>, *mut ()>(Some(virtqueue_map_alloc_coherent)) };
+static mut __UNIQUE_ID_addressable_virtqueue_map_alloc_coherent_615: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtio_device, virtio_map, u64, *mut u64, u32) -> *mut ()>, *mut ()>(
+        Some(virtqueue_map_alloc_coherent),
+    )
+};
 
 /// virtqueue_map_free_coherent - free coherent mapping
 /// @vdev: the virtio device we are talking to
@@ -15245,17 +16461,27 @@ static mut __UNIQUE_ID_addressable_virtqueue_map_alloc_coherent_615: *mut () = u
 /// @map_handle: the mapped address that needs to be freed
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_map_free_coherent")]
-extern "C" fn virtqueue_map_free_coherent(vdev: *mut virtio_device, map: virtio_map, size: u64, vaddr: *mut (), map_handle: u64) {
-if !unsafe { (*vdev).map }.is_null() {
-unsafe { unsafe { (*(*vdev).map).free }.unwrap()(map, size, vaddr, map_handle, 0u64) };
-} else {
-dma_free_coherent(unsafe { map.dma_dev }, size, vaddr, map_handle);
-}
+extern "C" fn virtqueue_map_free_coherent(
+    vdev: *mut virtio_device,
+    map: virtio_map,
+    size: u64,
+    vaddr: *mut (),
+    map_handle: u64,
+) {
+    if !::slate_support::opaque_is_null(unsafe { (*vdev).map }) {
+        unsafe { (*(*vdev).map).free.unwrap()(map, size, vaddr, map_handle, 0u64) };
+    } else {
+        dma_free_coherent(unsafe { map.dma_dev }, size, vaddr, map_handle);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_map_free_coherent_616: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtio_device, virtio_map, u64, *mut (), u64)>, *mut ()>(Some(virtqueue_map_free_coherent)) };
+static mut __UNIQUE_ID_addressable_virtqueue_map_free_coherent_616: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut virtio_device, virtio_map, u64, *mut (), u64)>, *mut ()>(
+        Some(virtqueue_map_free_coherent),
+    )
+};
 
 /// virtqueue_map_page_attrs - map a page to the device
 /// @_vq: the virtqueue we are talking to
@@ -15268,18 +16494,32 @@ static mut __UNIQUE_ID_addressable_virtqueue_map_free_coherent_616: *mut () = un
 /// Returns mapped address. Caller should check that by virtqueue_map_mapping_error().
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_map_page_attrs")]
-extern "C" fn virtqueue_map_page_attrs(_vq: *const virtqueue, page: *mut page, offset: u64, size: u64, dir: u32, attrs: u64) -> u64 {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-let vdev: *mut virtio_device = unsafe { (*_vq).vdev };
-if !unsafe { (*vdev).map }.is_null() {
-return unsafe { unsafe { (*(*vdev).map).map_page }.unwrap()((*vq).map, page, offset, size, dir, attrs) };
-}
-unsafe { dma_map_page_attrs(vring_dma_dev(vq), page, offset, size, dir, attrs) }
+extern "C" fn virtqueue_map_page_attrs(
+    _vq: *const virtqueue,
+    page: *mut page,
+    offset: u64,
+    size: u64,
+    dir: u32,
+    attrs: u64,
+) -> u64 {
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    let vdev: *mut virtio_device = unsafe { (*_vq).vdev };
+    if !::slate_support::opaque_is_null(unsafe { (*vdev).map }) {
+        return unsafe {
+            (*(*vdev).map).map_page.unwrap()((*vq).map, page, offset, size, dir, attrs)
+        };
+    }
+    unsafe { dma_map_page_attrs(vring_dma_dev(vq), page, offset, size, dir, attrs) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_map_page_attrs_617: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, *mut page, u64, u64, u32, u64) -> u64>, *mut ()>(Some(virtqueue_map_page_attrs)) };
+static mut __UNIQUE_ID_addressable_virtqueue_map_page_attrs_617: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, *mut page, u64, u64, u32, u64) -> u64>, *mut ()>(
+        Some(virtqueue_map_page_attrs),
+    )
+};
 
 /// virtqueue_unmap_page_attrs - map a page to the device
 /// @_vq: the virtqueue we are talking to
@@ -15289,19 +16529,32 @@ static mut __UNIQUE_ID_addressable_virtqueue_map_page_attrs_617: *mut () = unsaf
 /// @attrs: unmapping attributes
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_unmap_page_attrs")]
-extern "C" fn virtqueue_unmap_page_attrs(_vq: *const virtqueue, map_handle: u64, size: u64, dir: u32, attrs: u64) {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-let vdev: *mut virtio_device = unsafe { (*_vq).vdev };
-if !unsafe { (*vdev).map }.is_null() {
-unsafe { unsafe { (*(*vdev).map).unmap_page }.unwrap()((*vq).map, map_handle, size, dir, attrs) };
-} else {
-unsafe { dma_unmap_page_attrs(vring_dma_dev(vq), map_handle, size, dir, attrs) };
-}
+extern "C" fn virtqueue_unmap_page_attrs(
+    _vq: *const virtqueue,
+    map_handle: u64,
+    size: u64,
+    dir: u32,
+    attrs: u64,
+) {
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    let vdev: *mut virtio_device = unsafe { (*_vq).vdev };
+    if !::slate_support::opaque_is_null(unsafe { (*vdev).map }) {
+        unsafe {
+            (*(*vdev).map).unmap_page.unwrap()((*vq).map, map_handle, size, dir, attrs)
+        };
+    } else {
+        unsafe { dma_unmap_page_attrs(vring_dma_dev(vq), map_handle, size, dir, attrs) };
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_unmap_page_attrs_618: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64, u64, u32, u64)>, *mut ()>(Some(virtqueue_unmap_page_attrs)) };
+static mut __UNIQUE_ID_addressable_virtqueue_unmap_page_attrs_618: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64, u64, u32, u64)>, *mut ()>(
+        Some(virtqueue_unmap_page_attrs),
+    )
+};
 
 /// virtqueue_map_single_attrs - map DMA for _vq
 /// @_vq: the struct virtqueue we're talking about.
@@ -15316,52 +16569,95 @@ static mut __UNIQUE_ID_addressable_virtqueue_unmap_page_attrs_618: *mut () = uns
 /// return mapped address. Caller should check that by virtqueue_map_mapping_error().
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_map_single_attrs")]
-extern "C" fn virtqueue_map_single_attrs(_vq: *const virtqueue, ptr: *mut (), size: u64, dir: u32, attrs: u64) -> u64 {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-if !unsafe { (*vq).use_map_api } {
-kmsan_handle_dma(virt_to_phys(ptr as *mut ()), size, dir);
-return virt_to_phys(ptr as *mut ());
-}
-// DMA must never operate on areas that might be remapped.
-let mut __v1: i32;
-let __ret_warn_on: i32 = !(!unsafe { is_vmalloc_addr(ptr as *const ()) }) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-2i32 | BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: rejecting DMA map of vmalloc memory\n".as_ptr() as *const u8, dev_driver_string(core::ptr::addr_of_mut!((*(*_vq).vdev).dev) as *const device), dev_name(core::ptr::addr_of_mut!((*(*_vq).vdev).dev) as *const device)) };
-let mut __v2: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v2 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v3: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_virtqueue_map_single_attrs_4, sym __slate_asm_string_virtqueue_map_single_attrs_5, const 3883 as i32, const 2323 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v3 = bug;
-unsafe { __v2.unwrap()(__v3, dev_driver_string(core::ptr::addr_of_mut!((*(*_vq).vdev).dev) as *const device), dev_name(core::ptr::addr_of_mut!((*(*_vq).vdev).dev) as *const device)) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = __ret_warn_on;
-if __v1 != 0 {
-return !0;
-}
-virtqueue_map_page_attrs(unsafe { core::ptr::addr_of!((*vq).vq) }, virt_to_page!(ptr), offset_in_page!(ptr), size, dir, attrs)
+extern "C" fn virtqueue_map_single_attrs(
+    _vq: *const virtqueue,
+    ptr: *mut (),
+    size: u64,
+    dir: u32,
+    attrs: u64,
+) -> u64 {
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    if !unsafe { (*vq).use_map_api } {
+        kmsan_handle_dma(virt_to_phys(ptr), size, dir);
+        return virt_to_phys(ptr) as u64;
+    }
+    // DMA must never operate on areas that might be remapped.
+    let mut __v1: i32;
+    let __ret_warn_on: i32 = unsafe { is_vmalloc_addr(ptr as *const ()) as i32 };
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 1i32 | BUGFLAG_TAINT!(9i32) | 1i32 << 0i32
+            | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"%s %s: rejecting DMA map of vmalloc memory\n".as_ptr() as *const u8,
+                dev_driver_string(
+                    core::ptr::addr_of_mut!((*(*_vq).vdev).dev) as *const device,
+                ),
+                dev_name(core::ptr::addr_of_mut!((*(*_vq).vdev).dev) as *const device),
+            )
+        };
+        let mut __v2: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v2 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v3: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_virtqueue_map_single_attrs_4,
+                sym __slate_asm_string_virtqueue_map_single_attrs_5,
+                const 3883i32,
+                const 2323i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v3 = bug;
+        unsafe {
+            __v2
+                .unwrap()(
+                __v3,
+                dev_driver_string(
+                    core::ptr::addr_of_mut!((*(*_vq).vdev).dev) as *const device,
+                ),
+                dev_name(core::ptr::addr_of_mut!((*(*_vq).vdev).dev) as *const device),
+            )
+        };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v1 = __ret_warn_on;
+    if __v1 != 0 {
+        return DMA_MAPPING_ERROR;
+    }
+    virtqueue_map_page_attrs(
+        unsafe { core::ptr::addr_of!((*vq).vq) },
+        virt_to_page!(ptr),
+        offset_in_page!(ptr),
+        size,
+        dir,
+        attrs,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_619: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_619: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_map_single_attrs_620: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, *mut (), u64, u32, u64) -> u64>, *mut ()>(Some(virtqueue_map_single_attrs)) };
+static mut __UNIQUE_ID_addressable_virtqueue_map_single_attrs_620: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, *mut (), u64, u32, u64) -> u64>, *mut ()>(
+        Some(virtqueue_map_single_attrs),
+    )
+};
 
 /// virtqueue_unmap_single_attrs - unmap map for _vq
 /// @_vq: the struct virtqueue we're talking about.
@@ -15373,17 +16669,28 @@ static mut __UNIQUE_ID_addressable_virtqueue_map_single_attrs_620: *mut () = uns
 /// Unmap the address that is mapped by the virtqueue_map_* APIs.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_unmap_single_attrs")]
-extern "C" fn virtqueue_unmap_single_attrs(_vq: *const virtqueue, addr: u64, size: u64, dir: u32, attrs: u64) {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-if !unsafe { (*vq).use_map_api } {
-return;
-}
-virtqueue_unmap_page_attrs(_vq, addr, size, dir, attrs);
+extern "C" fn virtqueue_unmap_single_attrs(
+    _vq: *const virtqueue,
+    addr: u64,
+    size: u64,
+    dir: u32,
+    attrs: u64,
+) {
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    if !unsafe { (*vq).use_map_api } {
+        return;
+    }
+    virtqueue_unmap_page_attrs(_vq, addr, size, dir, attrs);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_unmap_single_attrs_621: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64, u64, u32, u64)>, *mut ()>(Some(virtqueue_unmap_single_attrs)) };
+static mut __UNIQUE_ID_addressable_virtqueue_unmap_single_attrs_621: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64, u64, u32, u64)>, *mut ()>(
+        Some(virtqueue_unmap_single_attrs),
+    )
+};
 
 /// virtqueue_map_mapping_error - check dma address
 /// @_vq: the struct virtqueue we're talking about.
@@ -15393,13 +16700,18 @@ static mut __UNIQUE_ID_addressable_virtqueue_unmap_single_attrs_621: *mut () = u
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_map_mapping_error")]
 extern "C" fn virtqueue_map_mapping_error(_vq: *const virtqueue, addr: u64) -> i32 {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-vring_mapping_error(vq, addr)
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    vring_mapping_error(vq, addr)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_map_mapping_error_622: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64) -> i32>, *mut ()>(Some(virtqueue_map_mapping_error)) };
+static mut __UNIQUE_ID_addressable_virtqueue_map_mapping_error_622: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64) -> i32>, *mut ()>(
+        Some(virtqueue_map_mapping_error),
+    )
+};
 
 /// virtqueue_map_need_sync - check a dma address needs sync
 /// @_vq: the struct virtqueue we're talking about.
@@ -15412,21 +16724,26 @@ static mut __UNIQUE_ID_addressable_virtqueue_map_mapping_error_622: *mut () = un
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_map_need_sync")]
 extern "C" fn virtqueue_map_need_sync(_vq: *const virtqueue, addr: u64) -> bool {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-let vdev: *mut virtio_device = unsafe { (*_vq).vdev };
-if !unsafe { (*vq).use_map_api } {
-return false;
-}
-if !unsafe { (*vdev).map }.is_null() {
-return unsafe { unsafe { (*(*vdev).map).need_sync }.unwrap()((*vq).map, addr) };
-} else {
-return dma_need_sync(vring_dma_dev(vq), addr);
-}
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    let vdev: *mut virtio_device = unsafe { (*_vq).vdev };
+    if !unsafe { (*vq).use_map_api } {
+        return false;
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*vdev).map }) {
+        return unsafe { (*(*vdev).map).need_sync.unwrap()((*vq).map, addr) };
+    } else {
+        return dma_need_sync(vring_dma_dev(vq), addr);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_map_need_sync_623: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64) -> bool>, *mut ()>(Some(virtqueue_map_need_sync)) };
+static mut __UNIQUE_ID_addressable_virtqueue_map_need_sync_623: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64) -> bool>, *mut ()>(
+        Some(virtqueue_map_need_sync),
+    )
+};
 
 /// virtqueue_map_sync_single_range_for_cpu - map sync for cpu
 /// @_vq: the struct virtqueue we're talking about.
@@ -15439,22 +16756,36 @@ static mut __UNIQUE_ID_addressable_virtqueue_map_need_sync_623: *mut () = unsafe
 /// the DMA address really needs to be synchronized
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_map_sync_single_range_for_cpu")]
-extern "C" fn virtqueue_map_sync_single_range_for_cpu(_vq: *const virtqueue, addr: u64, offset: u64, size: u64, dir: u32) {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-let vdev: *mut virtio_device = unsafe { (*_vq).vdev };
-if !unsafe { (*vq).use_map_api } {
-return;
-}
-if !unsafe { (*vdev).map }.is_null() {
-unsafe { unsafe { (*(*vdev).map).sync_single_for_cpu }.unwrap()((*vq).map, addr.wrapping_add(offset), size, dir) };
-} else {
-dma_sync_single_range_for_cpu(vring_dma_dev(vq), addr, offset, size, dir);
-}
+extern "C" fn virtqueue_map_sync_single_range_for_cpu(
+    _vq: *const virtqueue,
+    addr: u64,
+    offset: u64,
+    size: u64,
+    dir: u32,
+) {
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    let vdev: *mut virtio_device = unsafe { (*_vq).vdev };
+    if !unsafe { (*vq).use_map_api } {
+        return;
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*vdev).map }) {
+        unsafe {
+            (*(*vdev).map).sync_single_for_cpu
+                .unwrap()((*vq).map, addr.wrapping_add(offset), size, dir)
+        };
+    } else {
+        dma_sync_single_range_for_cpu(vring_dma_dev(vq), addr, offset, size, dir);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_map_sync_single_range_for_cpu_624: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64, u64, u64, u32)>, *mut ()>(Some(virtqueue_map_sync_single_range_for_cpu)) };
+static mut __UNIQUE_ID_addressable_virtqueue_map_sync_single_range_for_cpu_624: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64, u64, u64, u32)>, *mut ()>(
+        Some(virtqueue_map_sync_single_range_for_cpu),
+    )
+};
 
 /// virtqueue_map_sync_single_range_for_device - map sync for device
 /// @_vq: the struct virtqueue we're talking about.
@@ -15467,130 +16798,144 @@ static mut __UNIQUE_ID_addressable_virtqueue_map_sync_single_range_for_cpu_624: 
 /// the DMA address really needs to be synchronized
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.virtio_ring.virtqueue_map_sync_single_range_for_device")]
-extern "C" fn virtqueue_map_sync_single_range_for_device(_vq: *const virtqueue, addr: u64, offset: u64, size: u64, dir: u32) {
-let vq: *const vring_virtqueue = to_vvq__2!(_vq);
-let vdev: *mut virtio_device = unsafe { (*_vq).vdev };
-if !unsafe { (*vq).use_map_api } {
-return;
-}
-if !unsafe { (*vdev).map }.is_null() {
-unsafe { unsafe { (*(*vdev).map).sync_single_for_device }.unwrap()((*vq).map, addr.wrapping_add(offset), size, dir) };
-} else {
-dma_sync_single_range_for_device(vring_dma_dev(vq), addr, offset, size, dir);
-}
+extern "C" fn virtqueue_map_sync_single_range_for_device(
+    _vq: *const virtqueue,
+    addr: u64,
+    offset: u64,
+    size: u64,
+    dir: u32,
+) {
+    let vq: *const vring_virtqueue = container_of!(_vq, vring_virtqueue)
+        as *const vring_virtqueue;
+    let vdev: *mut virtio_device = unsafe { (*_vq).vdev };
+    if !unsafe { (*vq).use_map_api } {
+        return;
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*vdev).map }) {
+        unsafe {
+            (*(*vdev).map).sync_single_for_device
+                .unwrap()((*vq).map, addr.wrapping_add(offset), size, dir)
+        };
+    } else {
+        dma_sync_single_range_for_device(vring_dma_dev(vq), addr, offset, size, dir);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_virtqueue_map_sync_single_range_for_device_625: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64, u64, u64, u32)>, *mut ()>(Some(virtqueue_map_sync_single_range_for_device)) };
+static mut __UNIQUE_ID_addressable_virtqueue_map_sync_single_range_for_device_625: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const virtqueue, u64, u64, u64, u32)>, *mut ()>(
+        Some(virtqueue_map_sync_single_range_for_device),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_626: [u8; 51] = [118, 105, 114, 116, 105, 111, 95, 114, 105, 110, 103, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 86, 105, 114, 116, 105, 111, 32, 114, 105, 110, 103, 32, 105, 109, 112, 108, 101, 109, 101, 110, 116, 97, 116, 105, 111, 110, 0];
+static __UNIQUE_ID_modinfo_626: [u8; 51] = *b"virtio_ring.description=Virtio ring implementation\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_627: [u8; 44] = [118, 105, 114, 116, 105, 111, 95, 114, 105, 110, 103, 46, 102, 105, 108, 101, 61, 100, 114, 105, 118, 101, 114, 115, 47, 118, 105, 114, 116, 105, 111, 47, 118, 105, 114, 116, 105, 111, 95, 114, 105, 110, 103, 0];
+static __UNIQUE_ID_modinfo_627: [u8; 44] = *b"virtio_ring.file=drivers/virtio/virtio_ring\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_628: [u8; 24] = [118, 105, 114, 116, 105, 111, 95, 114, 105, 110, 103, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_628: [u8; 24] = *b"virtio_ring.license=GPL\0";
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
 static __slate_asm_string_detach_indirect_split_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_detach_indirect_split_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_detach_indirect_split_5: [u8; 1] = *b"\0";
+static __slate_asm_string_detach_indirect_split_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_detach_indirect_split_6: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_detach_indirect_split_3: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
 
 static __slate_asm_string_more_used_2: [u8; 1] = *b"\0";
 
 static __slate_asm_string_more_used_3: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtio_features_chk_bit_2: [u8; 1] = *b"\0";
+static __slate_asm_string_virtio_features_chk_bit_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtio_features_chk_bit_3: [u8; 61] = *b"/home/takashi/c-corpus/linux/include/linux/virtio_features.h\0";
+static __slate_asm_string_virtio_features_chk_bit_2: [u8; 61] = *b"/home/takashi/c-corpus/linux/include/linux/virtio_features.h\0";
 
 static __slate_asm_string_virtqueue_add_3: [u8; 1] = *b"\0";
 
 static __slate_asm_string_virtqueue_add_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_packed_47: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_packed_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_packed_48: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_packed_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_packed_49: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_packed_11: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_packed_50: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_packed_12: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_packed_51: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_packed_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_packed_52: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_packed_3: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_packed_53: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_packed_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_packed_54: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_packed_5: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_packed_55: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_packed_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_packed_56: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_packed_7: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_packed_57: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_packed_8: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_packed_58: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_packed_9: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_packed_in_order_53: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_packed_in_order_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_packed_in_order_54: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_packed_in_order_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_packed_in_order_55: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_packed_in_order_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_packed_in_order_56: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_packed_in_order_3: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_packed_in_order_57: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_packed_in_order_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_packed_in_order_58: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_packed_in_order_5: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_packed_in_order_59: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_packed_in_order_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_packed_in_order_60: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_packed_in_order_7: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_split_55: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_split_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_split_56: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_split_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_split_57: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_split_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_split_58: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_split_3: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_split_59: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_split_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_split_60: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_split_5: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_add_split_61: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_add_split_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_add_split_62: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_add_split_7: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
 static __slate_asm_string_virtqueue_detach_unused_buf_3: [u8; 1] = *b"\0";
 
 static __slate_asm_string_virtqueue_detach_unused_buf_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_detach_unused_buf_packed_3: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_detach_unused_buf_packed_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_detach_unused_buf_packed_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_detach_unused_buf_packed_2: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_virtqueue_detach_unused_buf_split_6: [u8; 1] = *b"\0";
+static __slate_asm_string_virtqueue_detach_unused_buf_split_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_virtqueue_detach_unused_buf_split_7: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_virtqueue_detach_unused_buf_split_2: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
 static __slate_asm_string_virtqueue_disable_cb_2: [u8; 1] = *b"\0";
 
@@ -15640,6 +16985,6 @@ static __slate_asm_string_virtqueue_resize_3: [u8; 1] = *b"\0";
 
 static __slate_asm_string_virtqueue_resize_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
 
-static __slate_asm_string_vring_alloc_queue_6: [u8; 1] = *b"\0";
+static __slate_asm_string_vring_alloc_queue_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_vring_alloc_queue_7: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";
+static __slate_asm_string_vring_alloc_queue_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/virtio/virtio_ring.c\0";

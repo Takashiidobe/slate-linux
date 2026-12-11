@@ -496,10 +496,6 @@
 //! __GFP_HIGHMEM and __GFP_MOVABLE that are not permitted. One flag per
 //! entry starting with bit 0. Bit is set if the combination is not
 //! allowed.
-//! When maximum proportion of some event type is specified, this is the
-//! precision with which we allow limitting. Note that this creates an upper
-//! bound on the number of events per period like
-//!   ULLONG_MAX >> FPROP_FRAC_SHIFT.
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -523,9 +519,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1551,37 +1544,70 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const BITS_PER_LONG: i32 = 64i32;
+
+const FPROP_FRAC_BASE: u64 = 1u64 << 10i32;
+
+const FPROP_FRAC_SHIFT: i32 = 10i32;
+
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+macro_rules! X86_EFLAGS_IF {
+    () => {
+        _BITUL!(9i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1591,23 +1617,37 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__21 {
-() => {
-((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__5 {
-() => {
-((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -1618,185 +1658,116 @@ macro_rules! __native_word__5 {
 /// the massive ternary operator construction
 ///
 /// selects the appropriately-sized optimised version depending on sizeof(n)
-macro_rules! ilog2__3 {
-($n:expr) => {
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe($n) } { if ($n) < 2 { 0i32 } else { 63i32.wrapping_sub((($n) as u64).leading_zeros() as i32) } } else { if (core::mem::size_of::<u32>() as u64) <= 4 { __ilog2_u32($n) } else { __ilog2_u64(($n) as u64) } }
-};
+macro_rules! ilog2__2 {
+    ($n:expr) => {
+        if unsafe { __slate_intrinsic_1c5364fcd9da51fe($n) } {
+            if ($n) < 2 {
+                0i32
+            } else {
+                63i32.wrapping_sub((($n) as u64).leading_zeros() as i32)
+            }
+        } else if (core::mem::size_of::<u32>() as u64) <= 4 {
+            __ilog2_u32($n)
+        } else {
+            __ilog2_u64(($n) as u64)
+        }
+    };
 }
 
 macro_rules! kcsan_rmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kcsan_wmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! local_irq_restore {
-($flags:expr) => {
-loop {
-raw_local_irq_restore!($flags);
-if true {
-break;
-}
-}
-};
+    ($flags:expr) => {
+        raw_local_irq_restore!($flags);
+    };
 }
 
 macro_rules! local_irq_save {
-($flags:expr) => {
-loop {
-raw_local_irq_save!($flags);
-if true {
-break;
-}
-}
-};
+    ($flags:expr) => {
+        raw_local_irq_save!($flags);
+    };
 }
 
 macro_rules! lock_acquire {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! lock_acquire_exclusive {
-() => {
-lock_acquire!();
-};
+    () => {
+        lock_acquire!();
+    };
 }
 
 macro_rules! lock_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! lockdep_assert_preemption_disabled {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! lockdep_init_map {
-($name:expr, $key:expr) => {
-loop {
-$name;
-$key;
-if true {
-break;
-}
-}
-};
+    ($name:expr, $key:expr) => {
+        $name;
+        $key;
+    };
 }
 
 macro_rules! preempt_count_add {
-($val:expr) => {
-__preempt_count_add($val);
-};
+    ($val:expr) => {
+        __preempt_count_add($val);
+    };
 }
 
 macro_rules! preempt_count_dec_and_test {
-() => {
-__preempt_count_dec_and_test()
-};
+    () => {
+        __preempt_count_dec_and_test()
+    };
 }
 
 macro_rules! preempt_count_inc {
-() => {
-preempt_count_add!(1i32);
-};
+    () => {
+        preempt_count_add!(1i32);
+    };
 }
 
 macro_rules! raw_check_bogus_irq_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! raw_local_irq_restore {
-($flags:expr) => {
-loop {
-typecheck!(u64);
-raw_check_bogus_irq_restore!();
-arch_local_irq_restore($flags);
-if true {
-break;
-}
-}
-};
+    ($flags:expr) => {
+        typecheck!(u64);
+        raw_check_bogus_irq_restore!();
+        arch_local_irq_restore($flags);
+    };
 }
 
 macro_rules! raw_local_irq_save {
-($flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = arch_local_irq_save();
-if true {
-break;
-}
-}
-};
+    ($flags:expr) => {
+        typecheck!(u64);
+        $flags = arch_local_irq_save();
+    };
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
-}
-
-/// read_seqcount_begin() - begin a seqcount_t read critical section
-/// @s: Pointer to seqcount_t or any of the seqcount_LOCKNAME_t variants
-///
-/// Return: count to be passed to read_seqcount_retry()
-macro_rules! read_seqcount_begin {
-($s:expr) => {
-{
-let mut __v: u32;
-let mut __v2: u32;
-let mut __v3: u32 = 0;
-loop {
-let __v4: u32 = seqprop_sequence!($s);
-__v3 = __v4;
-if __v4 & 1 == 0 {
-break;
-}
-cpu_relax();
-}
-kcsan_atomic_next(1000i32);
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 /// read_seqcount_retry() - end a seqcount_t read critical section
@@ -1809,81 +1780,81 @@ __v
 ///
 /// Return: true if a read section retry is required, else false
 macro_rules! read_seqcount_retry {
-($s:expr, $start:expr) => {
-do_read_seqcount_retry(seqprop_const_ptr!($s), $start)
-};
+    ($s:expr, $start:expr) => {
+        do_read_seqcount_retry(seqprop_const_ptr!($s), $start)
+    };
 }
 
 macro_rules! seqcount_acquire {
-() => {
-lock_acquire_exclusive!();
-};
+    () => {
+        lock_acquire_exclusive!();
+    };
 }
 
 macro_rules! seqcount_init {
-($s:expr) => {
-__seqcount_init($s, core::ptr::null::<u8>(), core::ptr::null_mut::<lock_class_key>());
-};
+    ($s:expr) => {
+        __seqcount_init($s, None, None);
+    };
 }
 
 macro_rules! seqcount_release {
-() => {
-lock_release!();
-};
+    () => {
+        lock_release!();
+    };
 }
 
 macro_rules! seqprop_assert {
-($s:expr) => {
-__seqprop_assert(($s) as *const seqcount);
-};
+    ($s:expr) => {
+        __seqprop_assert(($s) as *const seqcount);
+    };
 }
 
 macro_rules! seqprop_const_ptr {
-($s:expr) => {
-__seqprop_const_ptr(($s) as *const seqcount)
-};
+    ($s:expr) => {
+        __seqprop_const_ptr(($s) as *const seqcount)
+    };
 }
 
 macro_rules! seqprop_preemptible {
-($s:expr) => {
-__seqprop_preemptible(($s) as *const seqcount)
-};
+    ($s:expr) => {
+        __seqprop_preemptible(($s) as *const seqcount)
+    };
 }
 
 macro_rules! seqprop_ptr {
-($s:expr) => {
-__seqprop_ptr($s)
-};
+    ($s:expr) => {
+        __seqprop_ptr($s)
+    };
 }
 
 macro_rules! seqprop_sequence {
-($s:expr) => {
-__seqprop_sequence(($s) as *const seqcount)
-};
+    ($s:expr) => {
+        __seqprop_sequence(($s) as *const seqcount)
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
-macro_rules! unlikely__4 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+macro_rules! unlikely__2 {
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -1893,7 +1864,13 @@ unsafe extern "C" {
     static mut percpu_counter_batch: i32;
     fn _raw_spin_lock_irqsave(arg0: *mut raw_spinlock) -> u64;
     fn _raw_spin_unlock_irqrestore(arg0: *mut raw_spinlock, arg1: u64);
-    fn __percpu_counter_init_many(arg0: *mut percpu_counter, arg1: i64, arg2: u32, arg3: u32, arg4: *mut lock_class_key) -> i32;
+    fn __percpu_counter_init_many(
+        arg0: *mut percpu_counter,
+        arg1: i64,
+        arg2: u32,
+        arg3: u32,
+        arg4: *mut lock_class_key,
+    ) -> i32;
     fn percpu_counter_destroy_many(arg0: *mut percpu_counter, arg1: u32);
     fn percpu_counter_set(arg0: *mut percpu_counter, arg1: i64);
     fn percpu_counter_add_batch(arg0: *mut percpu_counter, arg1: i64, arg2: i32);
@@ -1932,10 +1909,9 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1944,12 +1920,9 @@ struct list_head {
     prev: *mut list_head,
 }
 
+fn kcsan_nestable_atomic_begin() {}
 
-fn kcsan_nestable_atomic_begin() {
-}
-
-fn kcsan_nestable_atomic_end() {
-}
+fn kcsan_nestable_atomic_end() {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1959,15 +1932,11 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
+struct static_call_mod {}
 
-
-fn kcsan_atomic_next(n: i32) {
-}
+fn kcsan_atomic_next(n: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2036,28 +2005,25 @@ fn kcsan_atomic_next(n: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2065,7 +2031,6 @@ struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -2077,64 +2042,81 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 // We use the MSB for PREEMPT_NEED_RESCHED mostly because it is available.
 #[inline(always)]
 fn __preempt_count_add(val: i32) {
-loop {
-let pao_ID__: i32 = if (unsafe { __slate_intrinsic_a39e427d3b6c2df4(val) }) && (val == 1 || val == 1i32.wrapping_neg()) { val } else { 0 };
-if false {
-let pao_tmp__: u64 = val as u64;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incq %gs:{0}(%rip)", sym __preempt_count, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decq %gs:{0}(%rip)", sym __preempt_count, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u64 = val as u64;
-if false {
-let pto_tmp__: u64 = val as u64;
-}
-unsafe {
-core::arch::asm!("addq {1:r}, %gs:{0}(%rip)", sym __preempt_count, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
+    let pao_ID__: i32 = if (unsafe { __slate_intrinsic_a39e427d3b6c2df4(val) })
+        && (val == 1 || val == -1i32) {
+        val
+    } else {
+        0
+    };
+    if false {
+        let mut pao_tmp__: u64 = 0;
+        pao_tmp__ = val as u64;
+        pao_tmp__;
+    }
+    if pao_ID__ == 1 {
+        unsafe {
+            core::arch::asm!(
+                "incq %gs:{0}(%rip)",
+                sym __preempt_count,
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        if pao_ID__ == -1 {
+            unsafe {
+                core::arch::asm!(
+                    "decq %gs:{0}(%rip)",
+                    sym __preempt_count,
+                    options(nostack, att_syntax),
+                );
+            }
+        } else {
+            let pto_val__: u64 = val as u64;
+            if false {
+                let mut pto_tmp__: u64 = 0;
+                pto_tmp__ = val as u64;
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "addq {1:r}, %gs:{0}(%rip)",
+                    sym __preempt_count,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+    }
 }
 
 #[inline(always)]
 fn __preempt_count_dec_and_test() -> bool {
-let mut __v0: bool;
-let mut c: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!("decq %gs:{0}(%rip)\nsete {1}", sym __preempt_count, lateout(reg_byte) __t0, options(nostack, att_syntax));
-c = (__t0 as u8) != 0;
-}
-__v0 = c;
-__v0
+    let mut __v0: bool;
+    let mut c: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                "decq %gs:{0}(%rip)\nsete {1}",
+                sym __preempt_count,
+                lateout(reg_byte) __t0,
+                options(nostack, att_syntax),
+            );
+        }
+        c = __t0 != 0;
+    }
+    __v0 = c;
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2151,9 +2133,7 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2161,34 +2141,34 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[inline(always)]
 fn native_save_fl() -> u64 {
-let mut flags: u64 = 0;
-// "=rm" is safe here, because "pop" adjusts the stack before
-// it evaluates its effective address -- this is part of the
-// documented behavior of the "pop" instruction.
-unsafe {
-let __t0: u64;
-core::arch::asm!("# __raw_save_flags\n\tpushf ; pop {0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-flags = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-// no input
-flags
+    let mut flags: u64 = 0;
+    // "=rm" is safe here, because "pop" adjusts the stack before
+    // it evaluates its effective address -- this is part of the
+    // documented behavior of the "pop" instruction.
+    unsafe {
+        core::arch::asm!(
+            "# __raw_save_flags\n\tpushf ; pop {0:r}",
+            lateout(reg) flags,
+            options(nostack, att_syntax),
+        );
+    } // no input
+    flags
 }
 
 #[inline(always)]
 fn native_irq_disable() {
-unsafe {
-core::arch::asm!("cli", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!("cli", options(nostack, att_syntax));
+    }
 }
 
 #[inline(always)]
 fn native_irq_enable() {
-unsafe {
-core::arch::asm!("sti", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!("sti", options(nostack, att_syntax));
+    }
 }
 
 // __ffs - find first set bit in word
@@ -2200,51 +2180,57 @@ core::arch::asm!("sti", options(nostack, att_syntax));
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
 // order_base_2 - calculate the (rounded up) base 2 order of the argument
@@ -2260,60 +2246,58 @@ fls64(n).wrapping_sub(1)
 //  ... and so on.
 #[inline(always)]
 fn arch_local_save_flags() -> u64 {
-native_save_fl()
+    native_save_fl()
 }
 
 #[inline(always)]
 fn arch_local_irq_disable() {
-native_irq_disable();
+    native_irq_disable();
 }
 
 #[inline(always)]
 fn arch_local_irq_enable() {
-native_irq_enable();
+    native_irq_enable();
 }
 
 #[inline(always)]
 fn arch_local_irq_save() -> u64 {
-let flags: u64 = arch_local_save_flags();
-arch_local_irq_disable();
-flags
+    let flags: u64 = arch_local_save_flags();
+    arch_local_irq_disable();
+    flags
 }
 
 #[inline(always)]
 fn arch_irqs_disabled_flags(flags: u64) -> i32 {
-(flags & _BITUL!(9i32) == 0) as i32
+    (flags & X86_EFLAGS_IF!() == 0) as i32
 }
 
 #[inline(always)]
 fn arch_local_irq_restore(flags: u64) {
-if arch_irqs_disabled_flags(flags) == 0 {
-arch_local_irq_enable();
-}
+    if arch_irqs_disabled_flags(flags) == 0 {
+        arch_local_irq_enable();
+    }
 }
 
 #[inline(always)]
 fn native_pause() {
-unsafe {
-core::arch::asm!("pause", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!("pause", options(nostack, att_syntax));
+    }
 }
 
 #[inline(always)]
 fn cpu_relax() {
-native_pause();
+    native_pause();
 }
 
 fn div_u64_rem(dividend: u64, divisor: u32, remainder: &mut u32) -> u64 {
-unsafe {
-*(remainder as *mut u32) = (dividend % (divisor as u64)) as u32;
-}
-dividend / (divisor as u64)
+    *remainder = (dividend % (divisor as u64)) as u32;
+    dividend / (divisor as u64)
 }
 
 fn div_u64(dividend: u64, divisor: u32) -> u64 {
-let mut remainder: u32 = 0;
-div_u64_rem(dividend, divisor, unsafe { &mut (*core::ptr::addr_of_mut!(remainder)) })
+    let mut remainder: u32 = 0;
+    div_u64_rem(dividend, divisor, &mut remainder)
 }
 
 // DIV_U64_ROUND_UP - unsigned 64bit divide with 32bit divisor rounded up
@@ -2330,13 +2314,11 @@ struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_raw_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2344,20 +2326,17 @@ struct seqcount_spinlock {
     seqcount: seqcount,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_rwlock {
     seqcount: seqcount,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_mutex {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2368,50 +2347,54 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 fn percpu_counter_destroy(fbc: *mut percpu_counter) {
-unsafe { percpu_counter_destroy_many(fbc, 1u32) };
+    unsafe { percpu_counter_destroy_many(fbc, 1u32) };
 }
 
 fn percpu_counter_add(fbc: *mut percpu_counter, amount: i64) {
-unsafe { percpu_counter_add_batch(fbc, amount, percpu_counter_batch) };
+    unsafe { percpu_counter_add_batch(fbc, amount, percpu_counter_batch) };
 }
 
 fn percpu_counter_sum(fbc: *mut percpu_counter) -> i64 {
-unsafe { __percpu_counter_sum(fbc) }
+    unsafe { __percpu_counter_sum(fbc) }
 }
 
 fn percpu_counter_read(fbc: *mut percpu_counter) -> i64 {
-unsafe { (*fbc).count }
+    unsafe { (*fbc).count }
 }
 
 fn percpu_counter_read_positive(fbc: *mut percpu_counter) -> i64 {
-// Prevent reloads of fbc->count
-let mut ret: i64 = 0;
-let mut __v0: i64;
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_103() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*fbc).count) as *const i64) };
-ret = __v0;
-if ret >= 0 {
-return ret;
-}
-0
+    // Prevent reloads of fbc->count
+    let mut __v0: i64;
+    if !(__native_word__21!()
+        || ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_103() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!((*fbc).count) as *const i64)
+    };
+    let ret: i64 = __v0;
+    if ret >= 0 {
+        return ret;
+    }
+    0
 }
 
-fn __seqcount_init(s: *mut seqcount, name: *const u8, key: *mut lock_class_key) {
-// Make sure we are not reinitializing a held lock:
-lockdep_init_map!(name, key);
-unsafe {
-(*s).sequence = 0;
-}
+fn __seqcount_init(s: *mut seqcount, name: Option<&u8>, key: Option<&lock_class_key>) {
+    // Make sure we are not reinitializing a held lock:
+    lockdep_init_map!(
+        name.map_or(core::ptr::null::<u8>(), |name| name as *const u8),
+        key
+            .map_or(
+                core::ptr::null_mut::<lock_class_key>(),
+                |key| (key as *const lock_class_key) as *mut lock_class_key,
+            )
+    );
+    unsafe {
+        (*s).sequence = 0;
+    }
 }
 
 // SEQCOUNT_LOCKNAME()	- Instantiate seqcount_LOCKNAME_t and helpers
@@ -2424,415 +2407,352 @@ unsafe {
 // 									 * Re-read the sequence counter since the (possibly			 * preempted) writer made progress.
 // PREEMPT_RT relies on the above LOCK+UNLOCK
 fn __seqprop_ptr(s: *mut seqcount) -> *mut seqcount {
-s
+    s
 }
 
 fn __seqprop_const_ptr(s: *const seqcount) -> *const seqcount {
-s
+    s
 }
 
 fn __seqprop_sequence(s: *const seqcount) -> u32 {
-let mut __v0: u32;
-let mut ___p1: u32 = 0;
-let mut __v1: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_104() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*s).sequence) as *const u32) };
-___p1 = __v1;
-loop {
-if !__native_word__5!() {
-unsafe { __compiletime_assert_105() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v0 = ___p1;
-__v0
+    let mut __v0: u32;
+    let mut __v1: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_104() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of!((*s).sequence) as *const u32)
+    };
+    let ___p1: u32 = __v1;
+    if !__native_word__5!() {
+        unsafe { __compiletime_assert_105() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    __v0 = ___p1;
+    __v0
 }
 
 fn __seqprop_preemptible(s: *const seqcount) -> bool {
-false
+    false
 }
 
 fn __seqprop_assert(s: *const seqcount) {
-lockdep_assert_preemption_disabled!();
+    lockdep_assert_preemption_disabled!();
 }
 
 #[inline(always)]
-fn __seqprop_raw_spinlock_ptr(s: &mut seqcount_raw_spinlock) -> *mut seqcount {
-unsafe { core::ptr::addr_of_mut!((*(s as *mut seqcount_raw_spinlock)).seqcount) }
+fn __seqprop_raw_spinlock_ptr(s: &seqcount_raw_spinlock) -> *mut seqcount {
+    core::ptr::addr_of!((*s).seqcount) as *mut seqcount
 }
 
 #[inline(always)]
 fn __seqprop_raw_spinlock_const_ptr(s: &seqcount_raw_spinlock) -> *const seqcount {
-unsafe { core::ptr::addr_of!((*(s as *const seqcount_raw_spinlock)).seqcount) }
+    core::ptr::addr_of!((*s).seqcount) as *const seqcount
 }
 
 #[inline(always)]
 fn __seqprop_raw_spinlock_sequence(s: &seqcount_raw_spinlock) -> u32 {
-let mut seq: u32 = 0;
-let mut __v0: u32;
-{
-let mut ___p1: u32 = 0;
-let mut __v1: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_106() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(s as *const seqcount_raw_spinlock)).seqcount.sequence) as *const u32) };
-___p1 = __v1;
-loop {
-if !__native_word__5!() {
-unsafe { __compiletime_assert_107() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v0 = ___p1;
-}
-seq = __v0;
-if IS_ENABLED!() == 0 {
-return seq;
-}
-if false && unlikely__4!(seq & 1) != 0 {
-let mut __v4: u32;
-let mut ___p1: u32 = 0;
-let mut __v5: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_108() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(s as *const seqcount_raw_spinlock)).seqcount.sequence) as *const u32) };
-___p1 = __v5;
-loop {
-if !__native_word__5!() {
-unsafe { __compiletime_assert_109() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v4 = ___p1;
-seq = __v4;
-}
-seq
+    let mut __v0: u32;
+    let mut __v1: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_106() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*s).seqcount.sequence) as *const u32) as *const u32,
+        )
+    };
+    let ___p1: u32 = __v1;
+    if !__native_word__5!() {
+        unsafe { __compiletime_assert_107() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    __v0 = ___p1;
+    let mut seq: u32 = __v0;
+    if IS_ENABLED!() == 0 {
+        return seq;
+    }
+    if false && unlikely__2!(seq & 1) != 0 {
+        let mut __v2: u32;
+        let mut __v3: u32;
+        if !(__native_word__5!()
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_108() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v3 = unsafe {
+            core::ptr::read_volatile(
+                (core::ptr::addr_of!((*s).seqcount.sequence) as *const u32) as *const u32,
+            )
+        };
+        let ___p1: u32 = __v3;
+        if !__native_word__5!() {
+            unsafe { __compiletime_assert_109() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        __v2 = ___p1;
+        seq = __v2;
+    }
+    seq
 }
 
 #[inline(always)]
 fn __seqprop_raw_spinlock_preemptible(s: &seqcount_raw_spinlock) -> bool {
-if IS_ENABLED!() == 0 {
-return false;
-}
-false
-}
-
-#[inline(always)]
-fn __seqprop_raw_spinlock_assert(s: &seqcount_raw_spinlock) {
+    if IS_ENABLED!() == 0 {
+        return false;
+    }
+    false
 }
 
 #[inline(always)]
-fn __seqprop_spinlock_ptr(s: &mut seqcount_spinlock) -> *mut seqcount {
-unsafe { core::ptr::addr_of_mut!((*(s as *mut seqcount_spinlock)).seqcount) }
+fn __seqprop_raw_spinlock_assert(s: &seqcount_raw_spinlock) {}
+
+#[inline(always)]
+fn __seqprop_spinlock_ptr(s: &seqcount_spinlock) -> *mut seqcount {
+    core::ptr::addr_of!((*s).seqcount) as *mut seqcount
 }
 
 #[inline(always)]
 fn __seqprop_spinlock_const_ptr(s: &seqcount_spinlock) -> *const seqcount {
-unsafe { core::ptr::addr_of!((*(s as *const seqcount_spinlock)).seqcount) }
+    core::ptr::addr_of!((*s).seqcount) as *const seqcount
 }
 
 #[inline(always)]
 fn __seqprop_spinlock_sequence(s: &seqcount_spinlock) -> u32 {
-let mut seq: u32 = 0;
-let mut __v0: u32;
-{
-let mut ___p1: u32 = 0;
-let mut __v1: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_110() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(s as *const seqcount_spinlock)).seqcount.sequence) as *const u32) };
-___p1 = __v1;
-loop {
-if !__native_word__5!() {
-unsafe { __compiletime_assert_111() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v0 = ___p1;
-}
-seq = __v0;
-if IS_ENABLED!() == 0 {
-return seq;
-}
-if false && unlikely__4!(seq & 1) != 0 {
-let mut __v4: u32;
-let mut ___p1: u32 = 0;
-let mut __v5: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_112() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(s as *const seqcount_spinlock)).seqcount.sequence) as *const u32) };
-___p1 = __v5;
-loop {
-if !__native_word__5!() {
-unsafe { __compiletime_assert_113() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v4 = ___p1;
-seq = __v4;
-}
-seq
+    let mut __v0: u32;
+    let mut __v1: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_110() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*s).seqcount.sequence) as *const u32) as *const u32,
+        )
+    };
+    let ___p1: u32 = __v1;
+    if !__native_word__5!() {
+        unsafe { __compiletime_assert_111() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    __v0 = ___p1;
+    let mut seq: u32 = __v0;
+    if IS_ENABLED!() == 0 {
+        return seq;
+    }
+    if false && unlikely__2!(seq & 1) != 0 {
+        let mut __v2: u32;
+        let mut __v3: u32;
+        if !(__native_word__5!()
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_112() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v3 = unsafe {
+            core::ptr::read_volatile(
+                (core::ptr::addr_of!((*s).seqcount.sequence) as *const u32) as *const u32,
+            )
+        };
+        let ___p1: u32 = __v3;
+        if !__native_word__5!() {
+            unsafe { __compiletime_assert_113() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        __v2 = ___p1;
+        seq = __v2;
+    }
+    seq
 }
 
 #[inline(always)]
 fn __seqprop_spinlock_preemptible(s: &seqcount_spinlock) -> bool {
-if IS_ENABLED!() == 0 {
-return false;
-}
-false
-}
-
-#[inline(always)]
-fn __seqprop_spinlock_assert(s: &seqcount_spinlock) {
+    if IS_ENABLED!() == 0 {
+        return false;
+    }
+    false
 }
 
 #[inline(always)]
-fn __seqprop_rwlock_ptr(s: &mut seqcount_rwlock) -> *mut seqcount {
-unsafe { core::ptr::addr_of_mut!((*(s as *mut seqcount_rwlock)).seqcount) }
+fn __seqprop_spinlock_assert(s: &seqcount_spinlock) {}
+
+#[inline(always)]
+fn __seqprop_rwlock_ptr(s: &seqcount_rwlock) -> *mut seqcount {
+    core::ptr::addr_of!((*s).seqcount) as *mut seqcount
 }
 
 #[inline(always)]
 fn __seqprop_rwlock_const_ptr(s: &seqcount_rwlock) -> *const seqcount {
-unsafe { core::ptr::addr_of!((*(s as *const seqcount_rwlock)).seqcount) }
+    core::ptr::addr_of!((*s).seqcount) as *const seqcount
 }
 
 #[inline(always)]
 fn __seqprop_rwlock_sequence(s: &seqcount_rwlock) -> u32 {
-let mut seq: u32 = 0;
-let mut __v0: u32;
-{
-let mut ___p1: u32 = 0;
-let mut __v1: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_114() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(s as *const seqcount_rwlock)).seqcount.sequence) as *const u32) };
-___p1 = __v1;
-loop {
-if !__native_word__5!() {
-unsafe { __compiletime_assert_115() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v0 = ___p1;
-}
-seq = __v0;
-if IS_ENABLED!() == 0 {
-return seq;
-}
-if false && unlikely__4!(seq & 1) != 0 {
-let mut __v4: u32;
-let mut ___p1: u32 = 0;
-let mut __v5: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_116() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(s as *const seqcount_rwlock)).seqcount.sequence) as *const u32) };
-___p1 = __v5;
-loop {
-if !__native_word__5!() {
-unsafe { __compiletime_assert_117() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v4 = ___p1;
-seq = __v4;
-}
-seq
+    let mut __v0: u32;
+    let mut __v1: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_114() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*s).seqcount.sequence) as *const u32) as *const u32,
+        )
+    };
+    let ___p1: u32 = __v1;
+    if !__native_word__5!() {
+        unsafe { __compiletime_assert_115() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    __v0 = ___p1;
+    let mut seq: u32 = __v0;
+    if IS_ENABLED!() == 0 {
+        return seq;
+    }
+    if false && unlikely__2!(seq & 1) != 0 {
+        let mut __v2: u32;
+        let mut __v3: u32;
+        if !(__native_word__5!()
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_116() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v3 = unsafe {
+            core::ptr::read_volatile(
+                (core::ptr::addr_of!((*s).seqcount.sequence) as *const u32) as *const u32,
+            )
+        };
+        let ___p1: u32 = __v3;
+        if !__native_word__5!() {
+            unsafe { __compiletime_assert_117() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        __v2 = ___p1;
+        seq = __v2;
+    }
+    seq
 }
 
 #[inline(always)]
 fn __seqprop_rwlock_preemptible(s: &seqcount_rwlock) -> bool {
-if IS_ENABLED!() == 0 {
-return false;
-}
-false
-}
-
-#[inline(always)]
-fn __seqprop_rwlock_assert(s: &seqcount_rwlock) {
+    if IS_ENABLED!() == 0 {
+        return false;
+    }
+    false
 }
 
 #[inline(always)]
-fn __seqprop_mutex_ptr(s: &mut seqcount_mutex) -> *mut seqcount {
-unsafe { core::ptr::addr_of_mut!((*(s as *mut seqcount_mutex)).seqcount) }
+fn __seqprop_rwlock_assert(s: &seqcount_rwlock) {}
+
+#[inline(always)]
+fn __seqprop_mutex_ptr(s: &seqcount_mutex) -> *mut seqcount {
+    core::ptr::addr_of!((*s).seqcount) as *mut seqcount
 }
 
 #[inline(always)]
 fn __seqprop_mutex_const_ptr(s: &seqcount_mutex) -> *const seqcount {
-unsafe { core::ptr::addr_of!((*(s as *const seqcount_mutex)).seqcount) }
+    core::ptr::addr_of!((*s).seqcount) as *const seqcount
 }
 
 #[inline(always)]
 fn __seqprop_mutex_sequence(s: &seqcount_mutex) -> u32 {
-let mut seq: u32 = 0;
-let mut __v0: u32;
-{
-let mut ___p1: u32 = 0;
-let mut __v1: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_118() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(s as *const seqcount_mutex)).seqcount.sequence) as *const u32) };
-___p1 = __v1;
-loop {
-if !__native_word__5!() {
-unsafe { __compiletime_assert_119() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v0 = ___p1;
-}
-seq = __v0;
-if IS_ENABLED!() == 0 {
-return seq;
-}
-if true && unlikely__4!(seq & 1) != 0 {
-let mut __v4: u32;
-let mut ___p1: u32 = 0;
-let mut __v5: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_120() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(s as *const seqcount_mutex)).seqcount.sequence) as *const u32) };
-___p1 = __v5;
-loop {
-if !__native_word__5!() {
-unsafe { __compiletime_assert_121() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v4 = ___p1;
-seq = __v4;
-}
-seq
+    let mut __v0: u32;
+    let mut __v1: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_118() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*s).seqcount.sequence) as *const u32) as *const u32,
+        )
+    };
+    let ___p1: u32 = __v1;
+    if !__native_word__5!() {
+        unsafe { __compiletime_assert_119() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    __v0 = ___p1;
+    let mut seq: u32 = __v0;
+    if IS_ENABLED!() == 0 {
+        return seq;
+    }
+    if true && unlikely__2!(seq & 1) != 0 {
+        let mut __v2: u32;
+        let mut __v3: u32;
+        if !(__native_word__5!()
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_120() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v3 = unsafe {
+            core::ptr::read_volatile(
+                (core::ptr::addr_of!((*s).seqcount.sequence) as *const u32) as *const u32,
+            )
+        };
+        let ___p1: u32 = __v3;
+        if !__native_word__5!() {
+            unsafe { __compiletime_assert_121() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        __v2 = ___p1;
+        seq = __v2;
+    }
+    seq
 }
 
 #[inline(always)]
 fn __seqprop_mutex_preemptible(s: &seqcount_mutex) -> bool {
-if IS_ENABLED!() == 0 {
-return true;
-}
-false
+    if IS_ENABLED!() == 0 {
+        return true;
+    }
+    false
 }
 
 #[inline(always)]
-fn __seqprop_mutex_assert(s: &seqcount_mutex) {
-}
+fn __seqprop_mutex_assert(s: &seqcount_mutex) {}
 
 // __read_seqcount_begin() - begin a seqcount_t read section
 // @s: Pointer to seqcount_t or any of the seqcount_LOCKNAME_t variants
@@ -2842,78 +2762,57 @@ fn __seqprop_mutex_assert(s: &seqcount_mutex) {
 // @s: Pointer to seqcount_t or any of the seqcount_LOCKNAME_t variants
 //
 // Return: count to be passed to read_seqcount_retry()
+// read_seqcount_begin() - begin a seqcount_t read critical section
+// @s: Pointer to seqcount_t or any of the seqcount_LOCKNAME_t variants
+//
+// Return: count to be passed to read_seqcount_retry()
 fn do___read_seqcount_retry(s: *const seqcount, start: u32) -> i32 {
-kcsan_atomic_next(0i32);
-let mut __v0: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_122() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*s).sequence) as *const u32) };
-((__v0 != start) as i64) as i32
+    kcsan_atomic_next(0i32);
+    let mut __v0: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_122() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of!((*s).sequence) as *const u32)
+    };
+    ((__v0 != start) as i64) as i32
 }
 
 fn do_read_seqcount_retry(s: *const seqcount, start: u32) -> i32 {
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-do___read_seqcount_retry(s, start)
+    kcsan_rmb!();
+    kcsan_rmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    do___read_seqcount_retry(s, start)
 }
 
-fn do_raw_write_seqcount_begin(__v0: *mut seqcount) {
-kcsan_nestable_atomic_begin();
-let __v1: u32 = unsafe { (*__v0).sequence };
-unsafe {
-(*__v0).sequence = __v1.wrapping_add(1);
-}
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
+fn do_raw_write_seqcount_begin(s: *mut seqcount) {
+    kcsan_nestable_atomic_begin();
+    unsafe {
+        (*s).sequence = (*s).sequence.wrapping_add(1);
+    }
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
 }
 
-fn do_raw_write_seqcount_end(__v2: *mut seqcount) {
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-let __v3: u32 = unsafe { (*__v2).sequence };
-unsafe {
-(*__v2).sequence = __v3.wrapping_add(1);
-}
-kcsan_nestable_atomic_end();
+fn do_raw_write_seqcount_end(s: *mut seqcount) {
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+        (*s).sequence = (*s).sequence.wrapping_add(1);
+    }
+    kcsan_nestable_atomic_end();
 }
 
 fn do_write_seqcount_begin_nested(s: *mut seqcount, subclass: i32) {
-seqcount_acquire!();
-do_raw_write_seqcount_begin(s);
+    seqcount_acquire!();
+    do_raw_write_seqcount_begin(s);
 }
 
 // write_seqcount_begin() - start a seqcount_t write side critical section
@@ -2925,7 +2824,7 @@ do_raw_write_seqcount_begin(s);
 // preemptible.  If readers can be invoked from hardirq or softirq
 // context, interrupts or bottom halves must be respectively disabled.
 fn do_write_seqcount_begin(s: *mut seqcount) {
-do_write_seqcount_begin_nested(s, 0i32);
+    do_write_seqcount_begin_nested(s, 0i32);
 }
 
 // write_seqcount_end() - end a seqcount_t write side critical section
@@ -2934,8 +2833,8 @@ do_write_seqcount_begin_nested(s, 0i32);
 // Context: Preemption will be automatically re-enabled if and only if
 // the seqcount write serialization lock is associated, and preemptible.
 fn do_write_seqcount_end(s: *mut seqcount) {
-seqcount_release!();
-do_raw_write_seqcount_end(s);
+    seqcount_release!();
+    do_raw_write_seqcount_end(s);
 }
 
 // seqlock_init() - dynamic initializer for seqlock_t
@@ -2957,7 +2856,6 @@ struct fprop_global {
     sequence: seqcount,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fprop_local_percpu {
@@ -2966,29 +2864,38 @@ struct fprop_local_percpu {
     lock: raw_spinlock,
 }
 
-
 #[unsafe(no_mangle)]
 extern "C" fn fprop_global_init(p: *mut fprop_global, gfp: u32) -> i32 {
-let mut err: i32 = 0;
-unsafe {
-(*p).period = 0;
-}
-// Use 1 to avoid dealing with periods with 0 events...
-let mut __v0: i32;
-__v0 = unsafe { __percpu_counter_init_many(core::ptr::addr_of_mut!((*p).events), 1i64, gfp, 1u32, core::ptr::addr_of_mut!(__key__44)) };
-err = __v0;
-if err != 0 {
-return err;
-}
-seqcount_init!(unsafe { core::ptr::addr_of_mut!((*p).sequence) });
-0
+    let mut err: i32 = 0;
+    unsafe {
+        (*p).period = 0;
+    }
+    // Use 1 to avoid dealing with periods with 0 events...
+    let mut __v0: i32;
+    __v0 = unsafe {
+        __percpu_counter_init_many(
+            core::ptr::addr_of_mut!((*p).events),
+            1i64,
+            gfp,
+            1u32,
+            core::ptr::addr_of_mut!(__key__44),
+        )
+    };
+    err = __v0;
+    if err != 0 {
+        return err;
+    }
+    unsafe {
+        seqcount_init!(core::ptr::addr_of_mut!((*p).sequence));
+    }
+    0
 }
 
 static mut __key__44: lock_class_key = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
 extern "C" fn fprop_global_destroy(p: *mut fprop_global) {
-percpu_counter_destroy(unsafe { core::ptr::addr_of_mut!((*p).events) });
+    percpu_counter_destroy(unsafe { core::ptr::addr_of_mut!((*p).events) });
 }
 
 /// Declare @periods new periods. It is upto the caller to make sure period
@@ -2999,201 +2906,269 @@ percpu_counter_destroy(unsafe { core::ptr::addr_of_mut!((*p).events) });
 /// further periods has any effect.
 #[unsafe(no_mangle)]
 extern "C" fn fprop_new_period(p: *mut fprop_global, periods: i32) -> bool {
-let mut events: i64 = percpu_counter_sum(unsafe { core::ptr::addr_of_mut!((*p).events) });
-let mut flags: u64 = 0;
-// Don't do anything if there are no events.
-if events <= 1 {
-return false;
-}
-local_irq_save!(flags);
-loop {
-seqprop_assert!(unsafe { core::ptr::addr_of_mut!((*p).sequence) });
-if seqprop_preemptible!(unsafe { core::ptr::addr_of_mut!((*p).sequence) }) {
-loop {
-preempt_count_inc!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-do_write_seqcount_begin(seqprop_ptr!(unsafe { core::ptr::addr_of_mut!((*p).sequence) }));
-if true {
-break;
-}
-}
-if periods < 64 {
-events = events.wrapping_sub(events >> periods);
-}
-// Use addition to avoid losing events happening between sum and set
-percpu_counter_add(unsafe { core::ptr::addr_of_mut!((*p).events) }, events.wrapping_neg());
-let __v8: u32 = unsafe { (*p).period };
-unsafe {
-(*p).period = __v8.wrapping_add(periods as u32);
-}
-loop {
-do_write_seqcount_end(seqprop_ptr!(unsafe { core::ptr::addr_of_mut!((*p).sequence) }));
-if seqprop_preemptible!(unsafe { core::ptr::addr_of_mut!((*p).sequence) }) {
-loop {
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if unlikely!(preempt_count_dec_and_test!()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("call __SCT__preempt_schedule", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-local_irq_restore!(flags);
-true
+    let mut events: i64 = percpu_counter_sum(
+        unsafe { core::ptr::addr_of_mut!((*p).events) },
+    );
+    let mut flags: u64 = 0;
+    // Don't do anything if there are no events.
+    if events <= 1 {
+        return false;
+    }
+    local_irq_save!(flags);
+    unsafe {
+        seqprop_assert!(core::ptr::addr_of_mut!((*p).sequence));
+    }
+    if unsafe { seqprop_preemptible!(core::ptr::addr_of_mut!((*p).sequence)) } {
+        preempt_count_inc!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+    }
+    do_write_seqcount_begin(
+        unsafe { seqprop_ptr!(core::ptr::addr_of_mut!((*p).sequence)) },
+    );
+    if periods < 64 {
+        events = events.wrapping_sub(events >> periods);
+    }
+    // Use addition to avoid losing events happening between sum and set
+    percpu_counter_add(
+        unsafe { core::ptr::addr_of_mut!((*p).events) },
+        events.wrapping_neg(),
+    );
+    unsafe {
+        (*p).period = (*p).period.wrapping_add(periods as u32);
+    }
+    do_write_seqcount_end(
+        unsafe { seqprop_ptr!(core::ptr::addr_of_mut!((*p).sequence)) },
+    );
+    if unsafe { seqprop_preemptible!(core::ptr::addr_of_mut!((*p).sequence)) } {
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        if unlikely!(preempt_count_dec_and_test!()) != 0 {
+            unsafe {
+                core::arch::asm!("call __SCT__preempt_schedule", options(att_syntax));
+            }
+        }
+    }
+    local_irq_restore!(flags);
+    true
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__preempt_schedule_203: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__preempt_schedule) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__preempt_schedule_203: *mut () = core::ptr::addr_of_mut!(__SCK__preempt_schedule)
+    as *mut ();
 
 // ---- PERCPU ----
 #[unsafe(no_mangle)]
 extern "C" fn fprop_local_init_percpu(pl: *mut fprop_local_percpu, gfp: u32) -> i32 {
-let mut __slate_compound_1: raw_spinlock = unsafe { core::mem::zeroed() };
-let mut err: i32 = 0;
-let mut __v0: i32;
-__v0 = unsafe { __percpu_counter_init_many(core::ptr::addr_of_mut!((*pl).events), 0i64, gfp, 1u32, core::ptr::addr_of_mut!(__key__96)) };
-err = __v0;
-if err != 0 {
-return err;
-}
-unsafe {
-(*pl).period = 0;
-}
-'__slate_break_2: loop {
-unsafe {
-*core::ptr::addr_of_mut!((*pl).lock) = *{
-__slate_compound_1 = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t0: __SlateRecord_qspinlock_types_h_44 = core::mem::zeroed();
-__t0.val = __SlateRecord_types_h_190 { counter: 0 };
-__t0
-} } };
-core::ptr::addr_of_mut!(__slate_compound_1)
-};
-}
-if true {
-break;
-}
-}
-0
+    let mut __slate_compound_1: raw_spinlock = unsafe { core::mem::zeroed() };
+    let mut err: i32 = 0;
+    let mut __v0: i32;
+    __v0 = unsafe {
+        __percpu_counter_init_many(
+            core::ptr::addr_of_mut!((*pl).events),
+            0i64,
+            gfp,
+            1u32,
+            core::ptr::addr_of_mut!(__key__96),
+        )
+    };
+    err = __v0;
+    if err != 0 {
+        return err;
+    }
+    unsafe {
+        (*pl).period = 0;
+        *core::ptr::addr_of_mut!((*pl).lock) = *{
+            __slate_compound_1 = raw_spinlock {
+                raw_lock: qspinlock {
+                    __slate_anon_0: {
+                        let mut __t0: __SlateRecord_qspinlock_types_h_15 = core::mem::zeroed();
+                        __t0.val = __SlateRecord_types_h_188 {
+                            counter: 0,
+                        };
+                        __t0
+                    },
+                },
+            };
+            core::ptr::addr_of_mut!(__slate_compound_1)
+        };
+    }
+    0
 }
 
 static mut __key__96: lock_class_key = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
 extern "C" fn fprop_local_destroy_percpu(pl: *mut fprop_local_percpu) {
-percpu_counter_destroy(unsafe { core::ptr::addr_of_mut!((*pl).events) });
+    percpu_counter_destroy(unsafe { core::ptr::addr_of_mut!((*pl).events) });
 }
 
 fn fprop_reflect_period_percpu(p: *mut fprop_global, pl: *mut fprop_local_percpu) {
-let period: u32 = unsafe { (*p).period };
-let mut flags: u64 = 0;
-// Fast path - period didn't change
-if (unsafe { (*pl).period }) == period {
-return;
-}
-raw_spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!((*pl).lock) }, flags);
-// Someone updated pl->period while we were spinning?
-if (unsafe { (*pl).period }) >= period {
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!((*pl).lock) }, flags);
-return;
-}
-// Aging zeroed our fraction?
-if period.wrapping_sub(unsafe { (*pl).period }) < 64 {
-let mut val: i64 = percpu_counter_read(unsafe { core::ptr::addr_of_mut!((*pl).events) });
-if val < (unsafe { nr_cpu_ids }.wrapping_mul(8i32.wrapping_mul(1i32.wrapping_add(ilog2__3!(unsafe { nr_cpu_ids }))) as u32) as i64) {
-val = percpu_counter_sum(unsafe { core::ptr::addr_of_mut!((*pl).events) });
-}
-unsafe { percpu_counter_add_batch(core::ptr::addr_of_mut!((*pl).events), val.wrapping_neg().wrapping_add(val >> period.wrapping_sub((*pl).period)), 8i32.wrapping_mul(1i32.wrapping_add(ilog2__3!(unsafe { nr_cpu_ids })))) };
-} else {
-unsafe { percpu_counter_set(core::ptr::addr_of_mut!((*pl).events), 0i64) };
-}
-unsafe {
-(*pl).period = period;
-}
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!((*pl).lock) }, flags);
+    let period: u32 = unsafe { (*p).period };
+    let mut flags: u64 = 0;
+    // Fast path - period didn't change
+    if (unsafe { (*pl).period }) == period {
+        return;
+    }
+    unsafe {
+        raw_spin_lock_irqsave!(core::ptr::addr_of_mut!((*pl).lock), flags);
+    }
+    // Someone updated pl->period while we were spinning?
+    if (unsafe { (*pl).period }) >= period {
+        unsafe {
+            raw_spin_unlock_irqrestore!(core::ptr::addr_of_mut!((*pl).lock), flags);
+        }
+        return;
+    }
+    // Aging zeroed our fraction?
+    if period.wrapping_sub(unsafe { (*pl).period }) < (BITS_PER_LONG as u32) {
+        let mut val: i64 = percpu_counter_read(
+            unsafe { core::ptr::addr_of_mut!((*pl).events) },
+        );
+        if val
+            < unsafe {
+                nr_cpu_ids
+                    .wrapping_mul(
+                        8i32.wrapping_mul(1i32.wrapping_add(ilog2__2!(nr_cpu_ids)))
+                            as u32,
+                    ) as i64
+            } {
+            val = percpu_counter_sum(unsafe { core::ptr::addr_of_mut!((*pl).events) });
+        }
+        unsafe {
+            percpu_counter_add_batch(
+                core::ptr::addr_of_mut!((*pl).events),
+                val
+                    .wrapping_neg()
+                    .wrapping_add(val >> period.wrapping_sub((*pl).period)),
+                8i32.wrapping_mul(1i32.wrapping_add(ilog2__2!(nr_cpu_ids))),
+            )
+        };
+    } else {
+        unsafe { percpu_counter_set(core::ptr::addr_of_mut!((*pl).events), 0i64) };
+    }
+    unsafe {
+        (*pl).period = period;
+        raw_spin_unlock_irqrestore!(core::ptr::addr_of_mut!((*pl).lock), flags);
+    }
 }
 
 /// Event of type pl happened
 #[unsafe(no_mangle)]
-extern "C" fn __fprop_add_percpu(p: *mut fprop_global, pl: *mut fprop_local_percpu, nr: i64) {
-fprop_reflect_period_percpu(p, pl);
-unsafe { percpu_counter_add_batch(core::ptr::addr_of_mut!((*pl).events), nr, 8i32.wrapping_mul(1i32.wrapping_add(ilog2__3!(unsafe { nr_cpu_ids })))) };
-percpu_counter_add(unsafe { core::ptr::addr_of_mut!((*p).events) }, nr);
+extern "C" fn __fprop_add_percpu(
+    p: *mut fprop_global,
+    pl: *mut fprop_local_percpu,
+    nr: i64,
+) {
+    fprop_reflect_period_percpu(p, pl);
+    unsafe {
+        percpu_counter_add_batch(
+            core::ptr::addr_of_mut!((*pl).events),
+            nr,
+            8i32.wrapping_mul(1i32.wrapping_add(ilog2__2!(nr_cpu_ids))),
+        )
+    };
+    percpu_counter_add(unsafe { core::ptr::addr_of_mut!((*p).events) }, nr);
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn fprop_fraction_percpu(p: *mut fprop_global, pl: *mut fprop_local_percpu, numerator: *mut u64, denominator: *mut u64) {
-let mut seq: u32 = 0;
-let mut num: i64 = 0;
-let mut den: i64 = 0;
-loop {
-seq = read_seqcount_begin!(unsafe { core::ptr::addr_of_mut!((*p).sequence) });
-fprop_reflect_period_percpu(p, pl);
-num = percpu_counter_read_positive(unsafe { core::ptr::addr_of_mut!((*pl).events) });
-den = percpu_counter_read_positive(unsafe { core::ptr::addr_of_mut!((*p).events) });
-if read_seqcount_retry!(unsafe { core::ptr::addr_of_mut!((*p).sequence) }, seq) == 0 {
-break;
-}
-}
-// Make fraction <= 1 and denominator > 0 even in presence of percpu
-// counter errors
-if den <= num {
-if num != 0 {
-den = num;
-} else {
-den = 1;
-}
-}
-unsafe {
-*denominator = den as u64;
-}
-unsafe {
-*numerator = num as u64;
-}
+extern "C" fn fprop_fraction_percpu(
+    p: *mut fprop_global,
+    pl: *mut fprop_local_percpu,
+    numerator: *mut u64,
+    denominator: *mut u64,
+) {
+    let mut seq: u32 = 0;
+    let mut num: i64 = 0;
+    let mut den: i64 = 0;
+    loop {
+        let mut __v0: u32;
+        let mut __v1: u32;
+        let mut __seq: u32 = 0;
+        loop {
+            let __v2: u32 = unsafe {
+                seqprop_sequence!(core::ptr::addr_of_mut!((*p).sequence))
+            };
+            __seq = __v2;
+            if ((__v2 & 1 != 0) as i64) == 0 {
+                break;
+            }
+            cpu_relax();
+        }
+        kcsan_atomic_next(1000i32);
+        __v1 = __seq;
+        __v0 = __v1;
+        seq = __v0;
+        fprop_reflect_period_percpu(p, pl);
+        num = percpu_counter_read_positive(
+            unsafe { core::ptr::addr_of_mut!((*pl).events) },
+        );
+        den = percpu_counter_read_positive(
+            unsafe { core::ptr::addr_of_mut!((*p).events) },
+        );
+        if (unsafe { read_seqcount_retry!(core::ptr::addr_of_mut!((*p).sequence), seq) })
+            == 0 {
+            break;
+        }
+    }
+    // Make fraction <= 1 and denominator > 0 even in presence of percpu
+    // counter errors
+    if den <= num {
+        if num != 0 {
+            den = num;
+        } else {
+            den = 1;
+        }
+    }
+    unsafe {
+        *denominator = den as u64;
+        *numerator = num as u64;
+    }
 }
 
 /// Like __fprop_add_percpu() except that event is counted only if the given
 /// type has fraction smaller than @max_frac/FPROP_FRAC_BASE
 #[unsafe(no_mangle)]
-extern "C" fn __fprop_add_percpu_max(p: *mut fprop_global, pl: *mut fprop_local_percpu, max_frac: i32, mut nr: i64) {
-if unlikely!((max_frac as u64) < 1024u64) != 0 {
-let mut numerator: u64 = 0;
-let mut denominator: u64 = 0;
-let mut tmp: i64 = 0;
-fprop_fraction_percpu(p, pl, core::ptr::addr_of_mut!(numerator), core::ptr::addr_of_mut!(denominator));
-// Adding 'nr' to fraction exceeds max_frac/FPROP_FRAC_BASE?
-tmp = denominator.wrapping_mul(max_frac as u64).wrapping_sub(numerator << 10i32) as i64;
-if tmp < 0 {
-// Maximum fraction already exceeded?
-return;
-} else {
-if (tmp as u64) < (nr as u64).wrapping_mul(1024u64.wrapping_sub(max_frac as u64)) {
-// Add just enough for the fraction to saturate
-nr = div_u64((tmp as u64).wrapping_add(1024u64).wrapping_sub(max_frac as u64).wrapping_sub(1), 1024u64.wrapping_sub(max_frac as u64) as u32) as i64;
-}
-}
-}
-__fprop_add_percpu(p, pl, nr);
+extern "C" fn __fprop_add_percpu_max(
+    p: *mut fprop_global,
+    pl: *mut fprop_local_percpu,
+    max_frac: i32,
+    mut nr: i64,
+) {
+    if unlikely!((max_frac as u64) < FPROP_FRAC_BASE) != 0 {
+        let mut numerator: u64 = 0;
+        let mut denominator: u64 = 0;
+        let mut tmp: i64 = 0;
+        fprop_fraction_percpu(
+            p,
+            pl,
+            core::ptr::addr_of_mut!(numerator),
+            core::ptr::addr_of_mut!(denominator),
+        );
+        // Adding 'nr' to fraction exceeds max_frac/FPROP_FRAC_BASE?
+        tmp = (denominator as u64)
+            .wrapping_mul(max_frac as u64)
+            .wrapping_sub((numerator as u64) << FPROP_FRAC_SHIFT) as i64;
+        if tmp < 0 {
+            // Maximum fraction already exceeded?
+            return;
+        } else {
+            if (tmp as u64)
+                < (nr as u64)
+                    .wrapping_mul(FPROP_FRAC_BASE.wrapping_sub(max_frac as u64)) {
+                // Add just enough for the fraction to saturate
+                nr = div_u64(
+                    (tmp as u64)
+                        .wrapping_add(FPROP_FRAC_BASE)
+                        .wrapping_sub(max_frac as u64)
+                        .wrapping_sub(1),
+                    FPROP_FRAC_BASE.wrapping_sub(max_frac as u64) as u32,
+                ) as i64;
+            }
+        }
+    }
+    __fprop_add_percpu(p, pl, nr);
 }

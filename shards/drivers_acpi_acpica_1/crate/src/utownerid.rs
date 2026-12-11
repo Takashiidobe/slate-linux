@@ -469,11 +469,9 @@
 //! kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
 //! kmalloc and friends return pointers aligned to both ARCH_KMALLOC_MINALIGN
 //! and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
-//! 0xFFFFFFFF
 //! For values, see Producer/Consumer above
 //! Debug level macros that are used in the DEBUG_PRINT macros
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
-//! Internal caches, general purposes
 //! Common area for all objects.
 //!
 //! descriptor_type is used to differentiate between internal descriptors, and
@@ -1827,144 +1825,235 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
 macro_rules! ACPI_DIV_32 {
-($a:expr) => {
-_ACPI_DIV!($a, 5i32)
-};
+    ($a:expr) => {
+        _ACPI_DIV!($a, 5i32)
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_U32__2 {
-($value:expr) => {
-ACPI_TRACE_ENTRY__3!(u32, $value);
-};
+macro_rules! ACPI_FUNCTION_TRACE_U32__3 {
+    ($value:expr) => {
+        ACPI_TRACE_ENTRY__8!(u32, $value);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__4 {
-() => {
-unsafe { acpi_ut_trace(35u32, c"acpi_ut_allocate_owner_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                35u32,
+                c"acpi_ut_allocate_owner_id".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
 macro_rules! ACPI_MOD_32 {
-($a:expr) => {
-_ACPI_MOD!($a, 32i32)
-};
+    ($a:expr) => {
+        _ACPI_MOD!($a, 32i32)
+    };
 }
+
+const ACPI_MTX_CACHES: i32 = 4i32;
 
 macro_rules! ACPI_MUL_32 {
-($a:expr) => {
-_ACPI_MUL!($a, 5i32)
-};
+    ($a:expr) => {
+        _ACPI_MUL!($a, 5i32)
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__3 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_u32(147i32 as $type, c"acpi_ut_release_owner_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, ($param) as $type) };
-};
+const ACPI_NUM_OWNERID_MASKS: i32 = 128i32;
+
+macro_rules! ACPI_TRACE_ENTRY__8 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_u32(
+                147u32,
+                c"acpi_ut_release_owner_id".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+                ($param) as $type,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__54 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(123i32 as $type, c"acpi_ut_allocate_owner_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__82 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(42i32 as $type, c"acpi_ut_allocate_owner_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__47 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    49u32,
+                    c"acpi_ut_allocate_owner_id".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__114 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(49i32 as $type, c"acpi_ut_allocate_owner_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__83 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    123u32,
+                    c"acpi_ut_allocate_owner_id".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__115 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    42u32,
+                    c"acpi_ut_allocate_owner_id".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+const ACPI_UINT32_MAX: u32 = !(0i32 as u32);
+
+macro_rules! AE_ALREADY_EXISTS {
+    () => {
+        EXCEP_ENV!(0x0007i32)
+    };
+}
+
+macro_rules! AE_OWNER_ID_LIMIT {
+    () => {
+        EXCEP_ENV!(0x001bi32)
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 /// Fast power-of-two math macros for non-optimized compilers
 macro_rules! _ACPI_DIV {
-($value:expr, $power_of2:expr) => {
-((($value) as i32) >> $power_of2) as u32
-};
+    ($value:expr, $power_of2:expr) => {
+        ((($value) as i32) >> $power_of2) as u32
+    };
 }
 
 macro_rules! _ACPI_MOD {
-($value:expr, $divisor:expr) => {
-((($value) as i32) & $divisor.wrapping_sub(1)) as u32
-};
+    ($value:expr, $divisor:expr) => {
+        ((($value) as i32) & $divisor.wrapping_sub(1)) as u32
+    };
 }
 
 macro_rules! _ACPI_MUL {
-($value:expr, $power_of2:expr) => {
-($value) << $power_of2
-};
+    ($value:expr, $power_of2:expr) => {
+        ($value) << $power_of2
+    };
+}
+
+macro_rules! return_ACPI_STATUS__18 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__47!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_ACPI_STATUS__40 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__82!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__91 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__114!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__115!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__94 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__54!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__81 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__83!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -1974,16 +2063,36 @@ unsafe extern "C" {
     static mut acpi_gbl_last_owner_id_index: u8;
     static mut acpi_gbl_next_owner_id_offset: u8;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_trace_u32(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_trace_u32(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_acquire_mutex(arg0: u32) -> u32;
     fn acpi_ut_release_mutex(arg0: u32) -> u32;
 }
 
-static _acpi_module_name: [u8; 10] = [117, 116, 111, 119, 110, 101, 114, 105, 100, 0];
+static _acpi_module_name: [u8; 10] = *b"utownerid\0";
 
 /// FUNCTION:    acpi_ut_allocate_owner_id
 ///
@@ -1996,112 +2105,100 @@ static _acpi_module_name: [u8; 10] = [117, 116, 111, 119, 110, 101, 114, 105, 10
 ///              when the method exits or the table is unloaded.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_allocate_owner_id(owner_id: *mut u16) -> u32 {
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut k: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u32 = core::ptr::addr_of_mut!(k) as *mut u32;
-let mut j: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u32 = core::ptr::addr_of_mut!(j) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ACPI_FUNCTION_TRACE__4!();
-// Guard against multiple allocations of ID to the same location
-if *owner_id != 0 {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 40i32, c"Owner ID [0x%3.3X] already exists".as_ptr() as *mut u8, *owner_id as i32);
-return_ACPI_STATUS__40!(EXCEP_ENV!(7i32));
-}
-// Mutex for the global ID mask
-*__slate_slot_10 = acpi_ut_acquire_mutex(4u32);
-if ACPI_FAILURE!(*__slate_slot_10) != 0 {
-return_ACPI_STATUS__91!(*__slate_slot_10);
-}
-// Find a free owner ID, cycle through all possible IDs on repeated
-// allocations. (ACPI_NUM_OWNERID_MASKS + 1) because first index
-// may have to be scanned twice.
-*__slate_slot_13 = 0;
-*__slate_slot_12 = acpi_gbl_last_owner_id_index as u32;
-'__join_0: {
-'__join_9: {
-while *__slate_slot_13 < 129u32 {
-if *__slate_slot_12 >= 128 {
-*__slate_slot_12 = 0; // Wraparound to start of mask array
-}
-*__slate_slot_11 = acpi_gbl_next_owner_id_offset as u32;
-'__join_3: {
-loop {
-if *__slate_slot_11 < 32 {
-if acpi_gbl_owner_id_mask[*__slate_slot_12 as usize] == !0 {
-break;
-} else {
-// Note: the u32 cast ensures that 1 is stored as a unsigned
-// integer. Omitting the cast may result in 1 being stored as an
-// int. Some compilers or runtime error detection may flag this as
-// an error.
-if acpi_gbl_owner_id_mask[*__slate_slot_12 as usize] & 1u32 << *__slate_slot_11 == 0 {
-break '__join_9;
-} else {
-let __v5: u32 = *__slate_slot_11;
-*__slate_slot_11 = __v5.wrapping_add(1);
-}
-}
-} else {
-break '__join_3;
-}
-}
-// There are no free IDs in this mask
-}
-acpi_gbl_next_owner_id_offset = 0;
-let __v3: u32 = *__slate_slot_13;
-*__slate_slot_13 = __v3.wrapping_add(1);
-let __v1: u32 = *__slate_slot_12;
-*__slate_slot_12 = __v1.wrapping_add(1);
-}
-// All owner_ids have been allocated. This typically should
-// not happen since the IDs are reused after deallocation. The IDs are
-// allocated upon table load (one per table) and method execution, and
-// they are released when a table is unloaded or a method completes
-// execution.
-//
-// If this error happens, there may be very deep nesting of invoked
-// control methods, or there may be a bug where the IDs are not released.
-*__slate_slot_10 = EXCEP_ENV!(27i32);
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 118i32, c"Could not allocate new OwnerId (4095 max), AE_OWNER_ID_LIMIT".as_ptr() as *mut u8);
-break '__join_0;
-}
-// Found a free ID. The actual ID is the bit index plus one,
-// making zero an invalid Owner ID. Save this as the last ID
-// allocated and update the global ID mask.
-let __v8: *mut u32 = (core::ptr::addr_of_mut!(acpi_gbl_owner_id_mask) as *mut u32).wrapping_offset(*__slate_slot_12 as isize);
-*__v8 = *__v8 | 1u32 << *__slate_slot_11;
-acpi_gbl_last_owner_id_index = *__slate_slot_12 as u8;
-acpi_gbl_next_owner_id_offset = (*__slate_slot_11).wrapping_add(1) as u8;
-// Construct encoded ID from the index and bit position
-//
-// Note: Last [j].k (bit 4095) is never used and is marked
-// permanently allocated (prevents +1 overflow)
-*owner_id = (*__slate_slot_11).wrapping_add(1).wrapping_add(ACPI_MUL_32!(*__slate_slot_12)) as u16;
-loop {
-if ACPI_IS_DEBUG_ENABLED!(16384u32, 1i32) {
-acpi_debug_print(16384u32, 97u32, c"acpi_ut_allocate_owner_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"Allocated OwnerId: 0x%3.3X\n".as_ptr() as *const u8, *owner_id as u32);
-}
-if true {
-break;
-}
-}
-}
-acpi_ut_release_mutex(4u32);
-return_ACPI_STATUS__94!(*__slate_slot_10);
-}
-unsafe { core::mem::zeroed() }
+    let mut i: u32 = 0;
+    let mut j: u32 = 0;
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE!();
+    // Guard against multiple allocations of ID to the same location
+    if (unsafe { *owner_id }) != 0 {
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                40i32,
+                c"Owner ID [0x%3.3X] already exists".as_ptr() as *mut u8,
+                *owner_id as i32
+            );
+        }
+        return_ACPI_STATUS__40!(AE_ALREADY_EXISTS!());
+    }
+    // Mutex for the global ID mask
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_CACHES as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__18!(status);
+    }
+    // Find a free owner ID, cycle through all possible IDs on repeated
+    // allocations. (ACPI_NUM_OWNERID_MASKS + 1) because first index
+    // may have to be scanned twice.
+    '__slate_break_0: {
+        i = 0;
+        j = unsafe { acpi_gbl_last_owner_id_index as u32 };
+        while i < (ACPI_NUM_OWNERID_MASKS.wrapping_add(1) as u32) {
+            if j >= (ACPI_NUM_OWNERID_MASKS as u32) {
+                j = 0; // Wraparound to start of mask array
+            }
+            for k in unsafe { acpi_gbl_next_owner_id_offset as u32 }..32 {
+                if (unsafe { acpi_gbl_owner_id_mask[j as usize] }) == ACPI_UINT32_MAX {
+                    // There are no free IDs in this mask
+                    break;
+                }
+                // Note: the u32 cast ensures that 1 is stored as a unsigned
+                // integer. Omitting the cast may result in 1 being stored as an
+                // int. Some compilers or runtime error detection may flag this as
+                // an error.
+                if (unsafe { acpi_gbl_owner_id_mask[j as usize] }) & (1i32 as u32) << k
+                    == 0 {
+                    // Found a free ID. The actual ID is the bit index plus one,
+                    // making zero an invalid Owner ID. Save this as the last ID
+                    // allocated and update the global ID mask.
+                    unsafe {
+                        acpi_gbl_owner_id_mask[j as usize] |= (1i32 as u32) << k;
+                        acpi_gbl_last_owner_id_index = j as u8;
+                        acpi_gbl_next_owner_id_offset = k.wrapping_add(1) as u8;
+                    }
+                    // Construct encoded ID from the index and bit position
+                    //
+                    // Note: Last [j].k (bit 4095) is never used and is marked
+                    // permanently allocated (prevents +1 overflow)
+                    unsafe {
+                        *owner_id = k.wrapping_add(1).wrapping_add(ACPI_MUL_32!(j))
+                            as u16;
+                        ACPI_DEBUG_PRINT__2!(
+                            0x00004000i32 as u32,
+                            0x00000001i32,
+                            97i32,
+                            c"acpi_ut_allocate_owner_id".as_ptr() as *mut u8,
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            c"Allocated OwnerId: 0x%3.3X\n".as_ptr() as *mut u8,
+                            *owner_id as u32
+                        );
+                    }
+                    break '__slate_break_0;
+                }
+            }
+            unsafe {
+                acpi_gbl_next_owner_id_offset = 0;
+            }
+            i = i.wrapping_add(1);
+            j = j.wrapping_add(1);
+        }
+        // All owner_ids have been allocated. This typically should
+        // not happen since the IDs are reused after deallocation. The IDs are
+        // allocated upon table load (one per table) and method execution, and
+        // they are released when a table is unloaded or a method completes
+        // execution.
+        //
+        // If this error happens, there may be very deep nesting of invoked
+        // control methods, or there may be a bug where the IDs are not released.
+        status = AE_OWNER_ID_LIMIT!();
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            118i32,
+            c"Could not allocate new OwnerId (4095 max), AE_OWNER_ID_LIMIT".as_ptr()
+                as *mut u8
+        );
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_CACHES as u32) };
+    return_ACPI_STATUS__81!(status);
 }
 
 // FUNCTION:    acpi_ut_release_owner_id
@@ -2115,48 +2212,72 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Release a table or method owner ID. Valid IDs are 1 - 255
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_release_owner_id(owner_id_ptr: *mut u16) {
-let mut owner_id: u16 = unsafe { *owner_id_ptr };
-let mut status: u32 = 0;
-let mut index: u32 = 0;
-let mut bit: u32 = 0;
-ACPI_FUNCTION_TRACE_U32__2!(owner_id);
-// Always clear the input owner_id (zero is an invalid ID)
-unsafe {
-*owner_id_ptr = 0;
-}
-// Zero is not a valid owner_ID
-if (owner_id as i32) == 0 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 156i32, c"Invalid OwnerId: 0x%3.3X".as_ptr() as *mut u8, owner_id as i32);
-loop {
-unsafe { acpi_ut_exit(157u32, c"acpi_ut_release_owner_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-return;
-}
-}
-// Mutex for the global ID mask
-status = unsafe { acpi_ut_acquire_mutex(4u32) };
-if ACPI_FAILURE!(status) != 0 {
-loop {
-unsafe { acpi_ut_exit(164u32, c"acpi_ut_release_owner_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-return;
-}
-}
-// Normalize the ID to zero
-owner_id = (owner_id as i32).wrapping_sub(1) as u16;
-// Decode ID to index/offset pair
-index = ACPI_DIV_32!(owner_id);
-bit = 1u32 << ACPI_MOD_32!(owner_id);
-// Free the owner ID only if it is valid
-if (unsafe { acpi_gbl_owner_id_mask[index as usize] }) & bit != 0 {
-let __v4: *mut u32 = unsafe { core::ptr::addr_of_mut!(acpi_gbl_owner_id_mask) as *mut u32 }.wrapping_offset(index as isize);
-unsafe {
-*__v4 = *__v4 ^ bit;
-}
-} else {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 181i32, c"Attempted release of non-allocated OwnerId: 0x%3.3X".as_ptr() as *mut u8, (owner_id as i32).wrapping_add(1));
-}
-unsafe { acpi_ut_release_mutex(4u32) };
-loop {
-unsafe { acpi_ut_exit(187u32, c"acpi_ut_release_owner_id".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-return;
-}
+    let mut owner_id: u16 = unsafe { *owner_id_ptr };
+    let mut status: u32 = 0;
+    let mut index: u32 = 0;
+    let mut bit: u32 = 0;
+    ACPI_FUNCTION_TRACE_U32__3!(owner_id);
+    // Always clear the input owner_id (zero is an invalid ID)
+    unsafe {
+        *owner_id_ptr = 0;
+    }
+    // Zero is not a valid owner_ID
+    if (owner_id as i32) == 0 {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            156i32,
+            c"Invalid OwnerId: 0x%3.3X".as_ptr() as *mut u8,
+            owner_id as i32
+        );
+        unsafe {
+            acpi_ut_exit(
+                157u32,
+                c"acpi_ut_release_owner_id".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+        return;
+    }
+    // Mutex for the global ID mask
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_CACHES as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        unsafe {
+            acpi_ut_exit(
+                164u32,
+                c"acpi_ut_release_owner_id".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+        return;
+    }
+    // Normalize the ID to zero
+    owner_id = (owner_id as i32).wrapping_sub(1) as u16;
+    // Decode ID to index/offset pair
+    index = ACPI_DIV_32!(owner_id);
+    bit = (1i32 as u32) << ACPI_MOD_32!(owner_id);
+    // Free the owner ID only if it is valid
+    if (unsafe { acpi_gbl_owner_id_mask[index as usize] }) & bit != 0 {
+        unsafe {
+            acpi_gbl_owner_id_mask[index as usize] ^= bit;
+        }
+    } else {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            181i32,
+            c"Attempted release of non-allocated OwnerId: 0x%3.3X".as_ptr() as *mut u8,
+            (owner_id as i32).wrapping_add(1)
+        );
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_CACHES as u32) };
+    unsafe {
+        acpi_ut_exit(
+            187u32,
+            c"acpi_ut_release_owner_id".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000001u32,
+        )
+    };
+    return;
 }

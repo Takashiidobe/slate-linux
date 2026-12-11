@@ -1092,28 +1092,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1304,7 +1282,6 @@
 // Try again
 // Out of memory
 // Device or resource busy
-// Invalid argument
 // Operation is not supported
 // IS_ERR_VALUE - Detect an error pointer.
 // @x: The pointer to check.
@@ -1822,6 +1799,67 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const DELAY_CONST_MAX: i32 = 20000i32;
+
+const EINVAL: i32 = 22i32;
+
+const IO_DELAY_TYPE_0X80: i32 = 0i32;
+
+const IO_DELAY_TYPE_0XED: i32 = 1i32;
+
+const IO_DELAY_TYPE_NONE: i32 = 3i32;
+
+const IO_DELAY_TYPE_UDELAY: i32 = 2i32;
+
+/// The microseconds/nanosecond delay multiplicators are used to convert a
+/// constant microseconds/nanoseconds value to a value which can be used by the
+/// architectures specific implementation to transform it into loops.
+macro_rules! UDELAY_CONST_MULT {
+    () => {
+        ((1u64 << 32i32).wrapping_add(1000000).wrapping_sub(1) / 1000000) as u64
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
 unsafe extern "C" {
     fn _printk(arg0: *const u8, ...) -> i32;
     fn strcmp(arg0: *const u8, arg1: *const u8) -> i32;
@@ -1848,7 +1886,6 @@ struct obs_kernel_param {
     early: i32,
 }
 
-
 // Only for really core code.  See moduleparam.h for the normal way.
 //
 // Force the alignment so the compiler doesn't space elements of the
@@ -1857,22 +1894,17 @@ struct obs_kernel_param {
 // I.e., @fn returns 0 for no error or non-zero for error
 // (possibly @fn returns a -errno value, but it does not matter).
 // Emits warning if @fn returns non-zero.
-// The microseconds/nanosecond delay multiplicators are used to convert a
-// constant microseconds/nanoseconds value to a value which can be used by the
-// architectures specific implementation to transform it into loops.
-// The maximum constant udelay/ndelay value picked out of thin air to prevent
-// too long constant udelays/ndelays.
 #[inline(always)]
 fn udelay(usec: u64) {
-if unsafe { __slate_intrinsic_f217c4720f04f6db(usec) } {
-if usec >= 20000 {
-unsafe { __bad_udelay() };
-} else {
-unsafe { __const_udelay(usec.wrapping_mul(4295u64)) };
-}
-} else {
-unsafe { __udelay(usec) };
-}
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(usec) } {
+        if usec >= (DELAY_CONST_MAX as u64) {
+            unsafe { __bad_udelay() };
+        } else {
+            unsafe { __const_udelay(usec.wrapping_mul(UDELAY_CONST_MULT!())) };
+        }
+    } else {
+        unsafe { __udelay(usec) };
+    }
 }
 
 #[repr(C)]
@@ -1882,12 +1914,14 @@ struct dmi_strmatch {
     substr: [u8; 79],
 }
 
+const DMI_BOARD_VENDOR: u32 = 13;
+
+const DMI_BOARD_NAME: u32 = 14;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -1908,7 +1942,6 @@ struct dmi_system_id {
     driver_data: *mut (),
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".data..read_mostly")]
 static mut io_delay_type: i32 = 0;
@@ -1920,216 +1953,234 @@ static mut io_delay_override: i32 = unsafe { core::mem::zeroed() };
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.io_delay.native_io_delay")]
 extern "C" fn native_io_delay() {
-match unsafe { io_delay_type } {
-1 => {
-unsafe {
-core::arch::asm!("outb %al, $0xed", options(att_syntax));
-}
-}
-2 => {
-udelay(2u64);
-// 2 usecs is an upper-bound for the outb delay but
-// note that udelay doesn't have the bus-level
-// side-effects that outb does, nor does udelay() have
-// precise timings during very early bootup (the delays
-// are shorter until calibrated):
-}
-3 => {
-}
-_ => {
-unsafe {
-core::arch::asm!("outb %al, $0x80", options(att_syntax));
-}
-}
-}
+    match unsafe { io_delay_type } {
+        1 => {
+            unsafe {
+                core::arch::asm!("outb %al, $0xed", options(att_syntax));
+            }
+        }
+        2 => {
+            udelay(2u64);
+            // 2 usecs is an upper-bound for the outb delay but
+            // note that udelay doesn't have the bus-level
+            // side-effects that outb does, nor does udelay() have
+            // precise timings during very early bootup (the delays
+            // are shorter until calibrated):
+        }
+        3 => {}
+        _ => {
+            unsafe {
+                core::arch::asm!("outb %al, $0x80", options(att_syntax));
+            }
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_native_io_delay_228: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(Some(native_io_delay)) };
+static mut __UNIQUE_ID_addressable_native_io_delay_228: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+        Some(native_io_delay),
+    )
+};
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn dmi_io_delay_0xed_port(id: *const dmi_system_id) -> i32 {
-if (unsafe { io_delay_type }) == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015%s: using 0xed I/O delay port\n".as_ptr() as *const u8, (*id).ident) };
-unsafe {
-io_delay_type = 1;
-}
-}
-0
+    if (unsafe { io_delay_type }) == IO_DELAY_TYPE_0X80 {
+        unsafe {
+            printk__2!(
+                c"\x015%s: using 0xed I/O delay port\n".as_ptr() as *mut u8,
+                (*id).ident
+            );
+            io_delay_type = IO_DELAY_TYPE_0XED;
+        }
+    }
+    0
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_native_io_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym native_io_delay, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_native_io_delay: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym native_io_delay,
+    options(att_syntax),
+);
 
 // Quirk table for systems that misbehave (lock up, etc.) if port
 // 0x80 is used:
 #[unsafe(link_section = ".init.rodata")]
-static io_delay_0xed_port_dmi_table: __SlateAlign16<[dmi_system_id; 6]> = __SlateAlign16([{
-let mut __t0: dmi_system_id = unsafe { core::mem::zeroed() };
-__t0.callback = Some(dmi_io_delay_0xed_port);
-__t0.ident = (b"Compaq Presario V6000\0".as_ptr() as *mut u8) as *const u8;
-__t0.matches = {
-let mut __t1: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t1[0] = {
-let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t2.__slate_bits_0.__set_slot(13u8);
-__t2.substr = [81u8, 117u8, 97u8, 110u8, 116u8, 97u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t2
-};
-__t1[1] = {
-let mut __t3: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t3.__slate_bits_0.__set_slot(14u8);
-__t3.substr = [51u8, 48u8, 66u8, 55u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t3
-};
-__t1
-};
-__t0
-}, {
-let mut __t4: dmi_system_id = unsafe { core::mem::zeroed() };
-__t4.callback = Some(dmi_io_delay_0xed_port);
-__t4.ident = (b"HP Pavilion dv9000z\0".as_ptr() as *mut u8) as *const u8;
-__t4.matches = {
-let mut __t5: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t5[0] = {
-let mut __t6: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t6.__slate_bits_0.__set_slot(13u8);
-__t6.substr = [81u8, 117u8, 97u8, 110u8, 116u8, 97u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t6
-};
-__t5[1] = {
-let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t7.__slate_bits_0.__set_slot(14u8);
-__t7.substr = [51u8, 48u8, 66u8, 57u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t7
-};
-__t5
-};
-__t4
-}, {
-let mut __t8: dmi_system_id = unsafe { core::mem::zeroed() };
-__t8.callback = Some(dmi_io_delay_0xed_port);
-__t8.ident = (b"HP Pavilion dv6000\0".as_ptr() as *mut u8) as *const u8;
-__t8.matches = {
-let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t9[0] = {
-let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t10.__slate_bits_0.__set_slot(13u8);
-__t10.substr = [81u8, 117u8, 97u8, 110u8, 116u8, 97u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t10
-};
-__t9[1] = {
-let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t11.__slate_bits_0.__set_slot(14u8);
-__t11.substr = [51u8, 48u8, 66u8, 56u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t11
-};
-__t9
-};
-__t8
-}, {
-let mut __t12: dmi_system_id = unsafe { core::mem::zeroed() };
-__t12.callback = Some(dmi_io_delay_0xed_port);
-__t12.ident = (b"HP Pavilion tx1000\0".as_ptr() as *mut u8) as *const u8;
-__t12.matches = {
-let mut __t13: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t13[0] = {
-let mut __t14: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t14.__slate_bits_0.__set_slot(13u8);
-__t14.substr = [81u8, 117u8, 97u8, 110u8, 116u8, 97u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t14
-};
-__t13[1] = {
-let mut __t15: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t15.__slate_bits_0.__set_slot(14u8);
-__t15.substr = [51u8, 48u8, 66u8, 70u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t15
-};
-__t13
-};
-__t12
-}, {
-let mut __t16: dmi_system_id = unsafe { core::mem::zeroed() };
-__t16.callback = Some(dmi_io_delay_0xed_port);
-__t16.ident = (b"Presario F700\0".as_ptr() as *mut u8) as *const u8;
-__t16.matches = {
-let mut __t17: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t17[0] = {
-let mut __t18: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t18.__slate_bits_0.__set_slot(13u8);
-__t18.substr = [81u8, 117u8, 97u8, 110u8, 116u8, 97u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t18
-};
-__t17[1] = {
-let mut __t19: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t19.__slate_bits_0.__set_slot(14u8);
-__t19.substr = [51u8, 48u8, 68u8, 51u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t19
-};
-__t17
-};
-__t16
-}, {
-let mut __t20: dmi_system_id = unsafe { core::mem::zeroed() };
-__t20
-}]);
+static io_delay_0xed_port_dmi_table: __SlateAlign16<[dmi_system_id; 6]> = __SlateAlign16(
+    [
+        dmi_system_id {
+            callback: Some(dmi_io_delay_0xed_port),
+            ident: c"Compaq Presario V6000".as_ptr() as *const u8,
+            matches: {
+                let mut __t0: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t0[0] = {
+                    let mut __t1: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t1.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t1.substr = *b"Quanta\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t1
+                };
+                __t0[1] = {
+                    let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t2.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t2.substr = *b"30B7\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t2
+                };
+                __t0
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_io_delay_0xed_port),
+            ident: c"HP Pavilion dv9000z".as_ptr() as *const u8,
+            matches: {
+                let mut __t3: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t3[0] = {
+                    let mut __t4: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t4.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t4.substr = *b"Quanta\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t4
+                };
+                __t3[1] = {
+                    let mut __t5: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t5.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t5.substr = *b"30B9\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t5
+                };
+                __t3
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_io_delay_0xed_port),
+            ident: c"HP Pavilion dv6000".as_ptr() as *const u8,
+            matches: {
+                let mut __t6: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t6[0] = {
+                    let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t7.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t7.substr = *b"Quanta\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t7
+                };
+                __t6[1] = {
+                    let mut __t8: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t8.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t8.substr = *b"30B8\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t8
+                };
+                __t6
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_io_delay_0xed_port),
+            ident: c"HP Pavilion tx1000".as_ptr() as *const u8,
+            matches: {
+                let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t9[0] = {
+                    let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t10.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t10.substr = *b"Quanta\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t10
+                };
+                __t9[1] = {
+                    let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t11.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t11.substr = *b"30BF\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t11
+                };
+                __t9
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(dmi_io_delay_0xed_port),
+            ident: c"Presario F700".as_ptr() as *const u8,
+            matches: {
+                let mut __t12: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t12[0] = {
+                    let mut __t13: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t13.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t13.substr = *b"Quanta\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t13
+                };
+                __t12[1] = {
+                    let mut __t14: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t14.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t14.substr = *b"30D3\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t14
+                };
+                __t12
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        {
+            let mut __t15: dmi_system_id = unsafe { core::mem::zeroed() };
+            __t15
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn io_delay_init() {
-if (unsafe { io_delay_override }) == 0 {
-unsafe { dmi_check_system(core::ptr::addr_of!(io_delay_0xed_port_dmi_table.0) as *const dmi_system_id) };
-}
+    if (unsafe { io_delay_override }) == 0 {
+        unsafe {
+            dmi_check_system(
+                core::ptr::addr_of!(io_delay_0xed_port_dmi_table.0)
+                    as *const dmi_system_id,
+            )
+        };
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn io_delay_param(s: *mut u8) -> i32 {
-if s.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(s as *const u8, c"0x80".as_ptr() as *const u8) }) == 0 {
-unsafe {
-io_delay_type = 0;
-}
-} else {
-if (unsafe { strcmp(s as *const u8, c"0xed".as_ptr() as *const u8) }) == 0 {
-unsafe {
-io_delay_type = 1;
-}
-} else {
-if (unsafe { strcmp(s as *const u8, c"udelay".as_ptr() as *const u8) }) == 0 {
-unsafe {
-io_delay_type = 2;
-}
-} else {
-if (unsafe { strcmp(s as *const u8, c"none".as_ptr() as *const u8) }) == 0 {
-unsafe {
-io_delay_type = 3;
-}
-} else {
-return 22i32.wrapping_neg();
-}
-}
-}
-}
-unsafe {
-io_delay_override = 1;
-}
-0
+    if ::slate_support::opaque_is_null(s) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(s as *const u8, c"0x80".as_ptr() as *const u8) }) == 0 {
+        unsafe {
+            io_delay_type = IO_DELAY_TYPE_0X80;
+        }
+    } else {
+        if (unsafe { strcmp(s as *const u8, c"0xed".as_ptr() as *const u8) }) == 0 {
+            unsafe {
+                io_delay_type = IO_DELAY_TYPE_0XED;
+            }
+        } else {
+            if (unsafe { strcmp(s as *const u8, c"udelay".as_ptr() as *const u8) })
+                == 0 {
+                unsafe {
+                    io_delay_type = IO_DELAY_TYPE_UDELAY;
+                }
+            } else {
+                if (unsafe { strcmp(s as *const u8, c"none".as_ptr() as *const u8) })
+                    == 0 {
+                    unsafe {
+                        io_delay_type = IO_DELAY_TYPE_NONE;
+                    }
+                } else {
+                    return EINVAL.wrapping_neg();
+                }
+            }
+        }
+    }
+    unsafe {
+        io_delay_override = 1;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_io_delay_param: [u8; 9] = [105, 111, 95, 100, 101, 108, 97, 121, 0];
+static __setup_str_io_delay_param: [u8; 9] = *b"io_delay\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_io_delay_param: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_io_delay_param) as *const u8 };
-__t0.setup_func = Some(io_delay_param);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_io_delay_param) as *const u8;
+    __t0.setup_func = Some(io_delay_param);
+    __t0.early = 1i32;
+    __t0
 };

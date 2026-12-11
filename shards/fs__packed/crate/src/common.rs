@@ -1725,7 +1725,6 @@
 // This includes the protection key value.
 // No need to mask any bits for !PAE
 // No such file or directory
-// I/O error
 // No such device or address
 // Argument list too long
 // Bad file number
@@ -1756,7 +1755,6 @@
 // Connection timed out
 // Stale file handle
 // Structure needs cleaning
-// Remote I/O error
 // Quota exceeded
 // Required key not available
 // Memory page has hardware error
@@ -2662,91 +2660,221 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__11 {
-() => {
-((core::mem::size_of::<[__SlateRecord_common_c_157; 14]>() as u64) / (core::mem::size_of::<__SlateRecord_common_c_157>() as u64)).wrapping_add(__must_be_array__33!() as u64)
-};
+macro_rules! ARRAY_SIZE__5 {
+    () => {
+        ((core::mem::size_of::<[__SlateRecord_common_c_11; 29]>() as u64)
+                / (core::mem::size_of::<__SlateRecord_common_c_11>() as u64))
+            .wrapping_add(__must_be_array__18!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__12 {
-() => {
-((core::mem::size_of::<[__SlateRecord_common_c_14; 29]>() as u64) / (core::mem::size_of::<__SlateRecord_common_c_14>() as u64)).wrapping_add(__must_be_array__25!() as u64)
-};
+macro_rules! ARRAY_SIZE__18 {
+    () => {
+        ((core::mem::size_of::<[__SlateRecord_common_c_75; 26]>() as u64)
+                / (core::mem::size_of::<__SlateRecord_common_c_75>() as u64))
+            .wrapping_add(__must_be_array__11!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__13 {
-() => {
-((core::mem::size_of::<[__SlateRecord_common_c_78; 26]>() as u64) / (core::mem::size_of::<__SlateRecord_common_c_78>() as u64)).wrapping_add(__must_be_array__34!() as u64)
-};
+macro_rules! ARRAY_SIZE__21 {
+    () => {
+        ((core::mem::size_of::<[__SlateRecord_common_c_154; 14]>() as u64)
+                / (core::mem::size_of::<__SlateRecord_common_c_154>() as u64))
+            .wrapping_add(__must_be_array__14!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__23 {
-() => {
-((core::mem::size_of::<[__SlateRecord_common_c_78; 26]>() as u64) / (core::mem::size_of::<__SlateRecord_common_c_78>() as u64)).wrapping_add(__must_be_array__36!() as u64)
-};
+macro_rules! ARRAY_SIZE__22 {
+    () => {
+        ((core::mem::size_of::<[__SlateRecord_common_c_107; 5]>() as u64)
+                / (core::mem::size_of::<__SlateRecord_common_c_107>() as u64))
+            .wrapping_add(__must_be_array__38!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__31 {
-() => {
-((core::mem::size_of::<[__SlateRecord_common_c_110; 5]>() as u64) / (core::mem::size_of::<__SlateRecord_common_c_110>() as u64)).wrapping_add(__must_be_array__8!() as u64)
-};
+macro_rules! ARRAY_SIZE__37 {
+    () => {
+        ((core::mem::size_of::<[__SlateRecord_common_c_75; 26]>() as u64)
+                / (core::mem::size_of::<__SlateRecord_common_c_75>() as u64))
+            .wrapping_add(__must_be_array__22!() as u64)
+    };
 }
 
-macro_rules! __must_be_array__8 {
-() => {
-core::mem::size_of::<__SlateRecord_common_c_132>() as i32
-};
+const EIO: i32 = 5i32;
+
+const EREMOTEIO: i32 = 121i32;
+
+macro_rules! __must_be_array__11 {
+    () => {
+        core::mem::size_of::<__SlateRecord_common_c_127>() as i32
+    };
 }
 
-macro_rules! __must_be_array__25 {
-() => {
-core::mem::size_of::<__SlateRecord_common_c_60>() as i32
-};
+macro_rules! __must_be_array__14 {
+    () => {
+        core::mem::size_of::<__SlateRecord_common_c_189>() as i32
+    };
 }
 
-macro_rules! __must_be_array__33 {
-() => {
-core::mem::size_of::<__SlateRecord_common_c_189>() as i32
-};
+macro_rules! __must_be_array__18 {
+    () => {
+        core::mem::size_of::<__SlateRecord_common_c_60>() as i32
+    };
 }
 
-macro_rules! __must_be_array__34 {
-() => {
-core::mem::size_of::<__SlateRecord_common_c_184>() as i32
-};
+macro_rules! __must_be_array__22 {
+    () => {
+        core::mem::size_of::<__SlateRecord_common_c_184>() as i32
+    };
 }
 
-macro_rules! __must_be_array__36 {
-() => {
-core::mem::size_of::<__SlateRecord_common_c_127>() as i32
-};
+macro_rules! __must_be_array__38 {
+    () => {
+        core::mem::size_of::<__SlateRecord_common_c_132>() as i32
+    };
 }
 
 /// We need to translate between nfs status return values and
 /// the local errno values which may not be the same.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_common_c_14 {
+struct __SlateRecord_common_c_11 {
     stat: i32,
     errno: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_common_c_60 {
-}
+struct __SlateRecord_common_c_60 {}
 
-
-static nfs_errtbl: __SlateAlign16<[__SlateRecord_common_c_14; 29]> = __SlateAlign16([__SlateRecord_common_c_14 { stat: 0i32, errno: 0i32 }, __SlateRecord_common_c_14 { stat: 1i32, errno: 1i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 2i32, errno: 2i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 5i32, errno: 5i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 6i32, errno: 6i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 13i32, errno: 13i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 17i32, errno: 17i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 18i32, errno: 18i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 19i32, errno: 19i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 20i32, errno: 20i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 21i32, errno: 21i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 22i32, errno: 22i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 27i32, errno: 27i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 28i32, errno: 28i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 30i32, errno: 30i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 31i32, errno: 31i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 63i32, errno: 36i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 66i32, errno: 39i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 69i32, errno: 122i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 70i32, errno: 116i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 71i32, errno: 66i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 10001i32, errno: 521i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 10002i32, errno: 522i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 10003i32, errno: 523i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 10004i32, errno: 524i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 10005i32, errno: 525i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 10006i32, errno: 121i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 10007i32, errno: 527i32.wrapping_neg() }, __SlateRecord_common_c_14 { stat: 10008i32, errno: 528i32.wrapping_neg() }]);
+static nfs_errtbl: __SlateAlign16<[__SlateRecord_common_c_11; 29]> = __SlateAlign16(
+    [
+        __SlateRecord_common_c_11 {
+            stat: NFS_OK as i32,
+            errno: 0i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_PERM as i32,
+            errno: -1i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_NOENT as i32,
+            errno: -2i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_IO as i32,
+            errno: -5i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_NXIO as i32,
+            errno: -6i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_ACCES as i32,
+            errno: -13i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_EXIST as i32,
+            errno: -17i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_XDEV as i32,
+            errno: -18i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_NODEV as i32,
+            errno: -19i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_NOTDIR as i32,
+            errno: -20i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_ISDIR as i32,
+            errno: -21i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_INVAL as i32,
+            errno: -22i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_FBIG as i32,
+            errno: -27i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_NOSPC as i32,
+            errno: -28i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_ROFS as i32,
+            errno: -30i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_MLINK as i32,
+            errno: -31i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_NAMETOOLONG as i32,
+            errno: -36i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_NOTEMPTY as i32,
+            errno: -39i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_DQUOT as i32,
+            errno: -122i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_STALE as i32,
+            errno: -116i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_REMOTE as i32,
+            errno: -66i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_BADHANDLE as i32,
+            errno: -521i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_NOT_SYNC as i32,
+            errno: -522i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_BAD_COOKIE as i32,
+            errno: -523i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_NOTSUPP as i32,
+            errno: -524i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_TOOSMALL as i32,
+            errno: -525i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_SERVERFAULT as i32,
+            errno: -121i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_BADTYPE as i32,
+            errno: -527i32,
+        },
+        __SlateRecord_common_c_11 {
+            stat: NFSERR_JUKEBOX as i32,
+            errno: -528i32,
+        },
+    ],
+);
 
 /// nfs_stat_to_errno - convert an NFS status code to a local errno
 /// @status: NFS status code to convert
@@ -2756,49 +2884,167 @@ static nfs_errtbl: __SlateAlign16<[__SlateRecord_common_c_14; 29]> = __SlateAlig
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.common.nfs_stat_to_errno")]
 extern "C" fn nfs_stat_to_errno(status: u32) -> i32 {
-let mut i: i32 = 0;
-while (i as u64) < ARRAY_SIZE__12!() {
-if (unsafe { nfs_errtbl.0[i as usize].stat }) == ((status as u32) as i32) {
-return unsafe { nfs_errtbl.0[i as usize].errno };
-}
-i = i.wrapping_add(1);
-}
-5i32.wrapping_neg()
+    let mut i: i32 = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__5!() {
+        if nfs_errtbl.0[i as usize].stat == (status as i32) {
+            return nfs_errtbl.0[i as usize].errno;
+        }
+        i = i.wrapping_add(1);
+    }
+    EIO.wrapping_neg()
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_common_c_127 {
-}
-
+struct __SlateRecord_common_c_127 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_common_c_132 {
-}
-
+struct __SlateRecord_common_c_132 {}
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_nfs_stat_to_errno_615: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> i32>, *mut ()>(Some(nfs_stat_to_errno)) };
+static mut __UNIQUE_ID_addressable_nfs_stat_to_errno_615: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> i32>, *mut ()>(
+        Some(nfs_stat_to_errno),
+    )
+};
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_common_c_184 {
-}
-
+struct __SlateRecord_common_c_184 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_common_c_189 {
-}
+struct __SlateRecord_common_c_189 {}
 
+const NFS_OK: u32 = 0;
+
+const NFSERR_PERM: u32 = 1;
+
+const NFSERR_NOENT: u32 = 2;
+
+const NFSERR_IO: u32 = 5;
+
+const NFSERR_NXIO: u32 = 6;
+
+const NFSERR_ACCES: u32 = 13;
+
+const NFSERR_EXIST: u32 = 17;
+
+const NFSERR_XDEV: u32 = 18;
+
+const NFSERR_NODEV: u32 = 19;
+
+const NFSERR_NOTDIR: u32 = 20;
+
+const NFSERR_ISDIR: u32 = 21;
+
+const NFSERR_INVAL: u32 = 22;
+
+const NFSERR_FBIG: u32 = 27;
+
+const NFSERR_NOSPC: u32 = 28;
+
+const NFSERR_ROFS: u32 = 30;
+
+const NFSERR_MLINK: u32 = 31;
+
+const NFSERR_NAMETOOLONG: u32 = 63;
+
+const NFSERR_NOTEMPTY: u32 = 66;
+
+const NFSERR_DQUOT: u32 = 69;
+
+const NFSERR_STALE: u32 = 70;
+
+const NFSERR_REMOTE: u32 = 71;
+
+const NFSERR_BADHANDLE: u32 = 10001;
+
+const NFSERR_NOT_SYNC: u32 = 10002;
+
+const NFSERR_BAD_COOKIE: u32 = 10003;
+
+const NFSERR_NOTSUPP: u32 = 10004;
+
+const NFSERR_TOOSMALL: u32 = 10005;
+
+const NFSERR_SERVERFAULT: u32 = 10006;
+
+const NFSERR_BADTYPE: u32 = 10007;
+
+const NFSERR_JUKEBOX: u32 = 10008;
+
+const NFS4_OK: u32 = 0;
+
+const NFS4ERR_PERM: u32 = 1;
+
+const NFS4ERR_NOENT: u32 = 2;
+
+const NFS4ERR_IO: u32 = 5;
+
+const NFS4ERR_NXIO: u32 = 6;
+
+const NFS4ERR_ACCESS: u32 = 13;
+
+const NFS4ERR_EXIST: u32 = 17;
+
+const NFS4ERR_XDEV: u32 = 18;
+
+const NFS4ERR_NOTDIR: u32 = 20;
+
+const NFS4ERR_ISDIR: u32 = 21;
+
+const NFS4ERR_INVAL: u32 = 22;
+
+const NFS4ERR_FBIG: u32 = 27;
+
+const NFS4ERR_NOSPC: u32 = 28;
+
+const NFS4ERR_ROFS: u32 = 30;
+
+const NFS4ERR_MLINK: u32 = 31;
+
+const NFS4ERR_NAMETOOLONG: u32 = 63;
+
+const NFS4ERR_NOTEMPTY: u32 = 66;
+
+const NFS4ERR_DQUOT: u32 = 69;
+
+const NFS4ERR_STALE: u32 = 70;
+
+const NFS4ERR_BADHANDLE: u32 = 10001;
+
+const NFS4ERR_BAD_COOKIE: u32 = 10003;
+
+const NFS4ERR_NOTSUPP: u32 = 10004;
+
+const NFS4ERR_TOOSMALL: u32 = 10005;
+
+const NFS4ERR_SERVERFAULT: u32 = 10006;
+
+const NFS4ERR_BADTYPE: u32 = 10007;
+
+const NFS4ERR_DELAY: u32 = 10008;
+
+const NFS4ERR_LOCKED: u32 = 10012;
+
+const NFS4ERR_SYMLINK: u32 = 10029;
+
+const NFS4ERR_OP_ILLEGAL: u32 = 10044;
+
+const NFS4ERR_DEADLOCK: u32 = 10045;
+
+const NFS4ERR_NOXATTR: u32 = 10095;
+
+const NFS4ERR_XATTR2BIG: u32 = 10096;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 /// We need to translate between nfs v4 status return values and
 /// the local errno values which may not be the same.
@@ -2807,104 +3053,306 @@ unsafe impl<T> Sync for __SlateAlign16<T> {
 /// available in nfs4_errtbl[] or nfs4_errtbl_localio[].
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_common_c_78 {
+struct __SlateRecord_common_c_75 {
     stat: i32,
     errno: i32,
 }
 
-
-static nfs4_errtbl_common: __SlateAlign16<[__SlateRecord_common_c_78; 26]> = __SlateAlign16([__SlateRecord_common_c_78 { stat: 0i32, errno: 0i32 }, __SlateRecord_common_c_78 { stat: 1i32, errno: 1i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 2i32, errno: 2i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 5i32, errno: 5i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 6i32, errno: 6i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 13i32, errno: 13i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 17i32, errno: 17i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 18i32, errno: 18i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 20i32, errno: 20i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 21i32, errno: 21i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 22i32, errno: 22i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 27i32, errno: 27i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 28i32, errno: 28i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 30i32, errno: 30i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 31i32, errno: 31i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 63i32, errno: 36i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 66i32, errno: 39i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 69i32, errno: 122i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 70i32, errno: 116i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 10001i32, errno: 521i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 10003i32, errno: 523i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 10004i32, errno: 524i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 10005i32, errno: 525i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 10007i32, errno: 527i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 10029i32, errno: 40i32.wrapping_neg() }, __SlateRecord_common_c_78 { stat: 10045i32, errno: 35i32.wrapping_neg() }]);
+static nfs4_errtbl_common: __SlateAlign16<[__SlateRecord_common_c_75; 26]> = __SlateAlign16(
+    [
+        __SlateRecord_common_c_75 {
+            stat: NFS4_OK as i32,
+            errno: 0i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_PERM as i32,
+            errno: -1i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_NOENT as i32,
+            errno: -2i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_IO as i32,
+            errno: -5i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_NXIO as i32,
+            errno: -6i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_ACCESS as i32,
+            errno: -13i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_EXIST as i32,
+            errno: -17i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_XDEV as i32,
+            errno: -18i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_NOTDIR as i32,
+            errno: -20i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_ISDIR as i32,
+            errno: -21i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_INVAL as i32,
+            errno: -22i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_FBIG as i32,
+            errno: -27i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_NOSPC as i32,
+            errno: -28i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_ROFS as i32,
+            errno: -30i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_MLINK as i32,
+            errno: -31i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_NAMETOOLONG as i32,
+            errno: -36i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_NOTEMPTY as i32,
+            errno: -39i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_DQUOT as i32,
+            errno: -122i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_STALE as i32,
+            errno: -116i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_BADHANDLE as i32,
+            errno: -521i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_BAD_COOKIE as i32,
+            errno: -523i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_NOTSUPP as i32,
+            errno: -524i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_TOOSMALL as i32,
+            errno: -525i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_BADTYPE as i32,
+            errno: -527i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_SYMLINK as i32,
+            errno: -40i32,
+        },
+        __SlateRecord_common_c_75 {
+            stat: NFS4ERR_DEADLOCK as i32,
+            errno: -35i32,
+        },
+    ],
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_common_c_110 {
+struct __SlateRecord_common_c_107 {
     stat: i32,
     errno: i32,
 }
 
-
-static nfs4_errtbl: __SlateAlign16<[__SlateRecord_common_c_110; 5]> = __SlateAlign16([__SlateRecord_common_c_110 { stat: 10006i32, errno: 121i32.wrapping_neg() }, __SlateRecord_common_c_110 { stat: 10012i32, errno: 11i32.wrapping_neg() }, __SlateRecord_common_c_110 { stat: 10044i32, errno: 95i32.wrapping_neg() }, __SlateRecord_common_c_110 { stat: 10095i32, errno: 61i32.wrapping_neg() }, __SlateRecord_common_c_110 { stat: 10096i32, errno: 7i32.wrapping_neg() }]);
+static nfs4_errtbl: __SlateAlign16<[__SlateRecord_common_c_107; 5]> = __SlateAlign16(
+    [
+        __SlateRecord_common_c_107 {
+            stat: NFS4ERR_SERVERFAULT as i32,
+            errno: -121i32,
+        },
+        __SlateRecord_common_c_107 {
+            stat: NFS4ERR_LOCKED as i32,
+            errno: -11i32,
+        },
+        __SlateRecord_common_c_107 {
+            stat: NFS4ERR_OP_ILLEGAL as i32,
+            errno: -95i32,
+        },
+        __SlateRecord_common_c_107 {
+            stat: NFS4ERR_NOXATTR as i32,
+            errno: -61i32,
+        },
+        __SlateRecord_common_c_107 {
+            stat: NFS4ERR_XATTR2BIG as i32,
+            errno: -7i32,
+        },
+    ],
+);
 
 /// Convert an NFS error code to a local one.
 /// This one is used by NFSv4.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.common.nfs4_stat_to_errno")]
 extern "C" fn nfs4_stat_to_errno(stat: i32) -> i32 {
-// First check nfs4_errtbl_common
-let mut i: i32 = 0;
-while (i as u64) < ARRAY_SIZE__23!() {
-if (unsafe { nfs4_errtbl_common.0[i as usize].stat }) == stat {
-return unsafe { nfs4_errtbl_common.0[i as usize].errno };
-}
-i = i.wrapping_add(1);
-}
-// Then check nfs4_errtbl
-i = 0;
-while (i as u64) < ARRAY_SIZE__31!() {
-if (unsafe { nfs4_errtbl.0[i as usize].stat }) == stat {
-return unsafe { nfs4_errtbl.0[i as usize].errno };
-}
-i = i.wrapping_add(1);
-}
-if stat <= 10000 || stat > 10100 {
-// The server is looney tunes.
-return 121i32.wrapping_neg();
-}
-// If we cannot translate the error, the recovery routines should
-// handle it.
-// Note: remaining NFSv4 error codes have values > 10000, so should
-// not conflict with native Linux error codes.
-stat.wrapping_neg()
+    let mut i: i32 = 0;
+    // First check nfs4_errtbl_common
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__18!() {
+        if nfs4_errtbl_common.0[i as usize].stat == stat {
+            return nfs4_errtbl_common.0[i as usize].errno;
+        }
+        i = i.wrapping_add(1);
+    }
+    // Then check nfs4_errtbl
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__22!() {
+        if nfs4_errtbl.0[i as usize].stat == stat {
+            return nfs4_errtbl.0[i as usize].errno;
+        }
+        i = i.wrapping_add(1);
+    }
+    if stat <= 10000 || stat > 10100 {
+        // The server is looney tunes.
+        return EREMOTEIO.wrapping_neg();
+    }
+    // If we cannot translate the error, the recovery routines should
+    // handle it.
+    // Note: remaining NFSv4 error codes have values > 10000, so should
+    // not conflict with native Linux error codes.
+    stat.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_nfs4_stat_to_errno_616: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> i32>, *mut ()>(Some(nfs4_stat_to_errno)) };
+static mut __UNIQUE_ID_addressable_nfs4_stat_to_errno_616: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> i32>, *mut ()>(
+        Some(nfs4_stat_to_errno),
+    )
+};
 
 /// This table is useful for conversion from local errno to NFS error.
 /// It provides more logically correct mappings for use with LOCALIO
 /// (which is focused on converting from errno to NFS status).
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_common_c_157 {
+struct __SlateRecord_common_c_154 {
     stat: i32,
     errno: i32,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_nfs_stat_to_errno: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_nfs4_stat_to_errno: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_nfs_localio_errno_to_nfs4_stat: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym nfs_stat_to_errno, sym nfs4_stat_to_errno, sym nfs_localio_errno_to_nfs4_stat, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_nfs_stat_to_errno: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_nfs4_stat_to_errno: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_nfs_localio_errno_to_nfs4_stat: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym nfs_stat_to_errno,
+    sym nfs4_stat_to_errno,
+    sym nfs_localio_errno_to_nfs4_stat,
+    options(att_syntax),
+);
 
 /// Map errors differently than nfs4_errtbl
 /// Map errors not handled by nfs4_errtbl
-static nfs4_errtbl_localio: __SlateAlign16<[__SlateRecord_common_c_157; 14]> = __SlateAlign16([__SlateRecord_common_c_157 { stat: 5i32, errno: 121i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 10008i32, errno: 11i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 27i32, errno: 7i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 70i32, errno: 9i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 70i32, errno: 518i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 10008i32, errno: 110i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 10008i32, errno: 512i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 10008i32, errno: 12i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 5i32, errno: 26i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 5i32, errno: 16i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 10006i32, errno: 526i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 10006i32, errno: 23i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 5i32, errno: 117i32.wrapping_neg() }, __SlateRecord_common_c_157 { stat: 1i32, errno: 126i32.wrapping_neg() }]);
+static nfs4_errtbl_localio: __SlateAlign16<[__SlateRecord_common_c_154; 14]> = __SlateAlign16(
+    [
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_IO as i32,
+            errno: -121i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_DELAY as i32,
+            errno: -11i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_FBIG as i32,
+            errno: -7i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_STALE as i32,
+            errno: -9i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_STALE as i32,
+            errno: -518i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_DELAY as i32,
+            errno: -110i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_DELAY as i32,
+            errno: -512i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_DELAY as i32,
+            errno: -12i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_IO as i32,
+            errno: -26i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_IO as i32,
+            errno: -16i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_SERVERFAULT as i32,
+            errno: -526i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_SERVERFAULT as i32,
+            errno: -23i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_IO as i32,
+            errno: -117i32,
+        },
+        __SlateRecord_common_c_154 {
+            stat: NFS4ERR_PERM as i32,
+            errno: -126i32,
+        },
+    ],
+);
 
 /// Convert an errno to an NFS error code for LOCALIO.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.common.nfs_localio_errno_to_nfs4_stat")]
 extern "C" fn nfs_localio_errno_to_nfs4_stat(errno: i32) -> u32 {
-// First check nfs4_errtbl_common
-let mut i: i32 = 0;
-while (i as u64) < ARRAY_SIZE__13!() {
-if (unsafe { nfs4_errtbl_common.0[i as usize].errno }) == errno {
-return (unsafe { nfs4_errtbl_common.0[i as usize].stat }) as u32;
-}
-i = i.wrapping_add(1);
-}
-// Then check nfs4_errtbl_localio
-i = 0;
-while (i as u64) < ARRAY_SIZE__11!() {
-if (unsafe { nfs4_errtbl_localio.0[i as usize].errno }) == errno {
-return (unsafe { nfs4_errtbl_localio.0[i as usize].stat }) as u32;
-}
-i = i.wrapping_add(1);
-}
-// If we cannot translate the error, the recovery routines should
-// handle it.
-// Note: remaining NFSv4 error codes have values > 10000, so should
-// not conflict with native Linux error codes.
-10006
+    let mut i: i32 = 0;
+    // First check nfs4_errtbl_common
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__37!() {
+        if nfs4_errtbl_common.0[i as usize].errno == errno {
+            return nfs4_errtbl_common.0[i as usize].stat as u32;
+        }
+        i = i.wrapping_add(1);
+    }
+    // Then check nfs4_errtbl_localio
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__21!() {
+        if nfs4_errtbl_localio.0[i as usize].errno == errno {
+            return nfs4_errtbl_localio.0[i as usize].stat as u32;
+        }
+        i = i.wrapping_add(1);
+    }
+    // If we cannot translate the error, the recovery routines should
+    // handle it.
+    // Note: remaining NFSv4 error codes have values > 10000, so should
+    // not conflict with native Linux error codes.
+    NFS4ERR_SERVERFAULT
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_nfs_localio_errno_to_nfs4_stat_617: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> u32>, *mut ()>(Some(nfs_localio_errno_to_nfs4_stat)) };
+static mut __UNIQUE_ID_addressable_nfs_localio_errno_to_nfs4_stat_617: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> u32>, *mut ()>(
+        Some(nfs_localio_errno_to_nfs4_stat),
+    )
+};

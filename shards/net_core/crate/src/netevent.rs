@@ -6792,9 +6792,19 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 unsafe extern "C" {
-    fn atomic_notifier_chain_register(arg0: *mut atomic_notifier_head, arg1: *mut notifier_block) -> i32;
-    fn atomic_notifier_chain_unregister(arg0: *mut atomic_notifier_head, arg1: *mut notifier_block) -> i32;
-    fn atomic_notifier_call_chain(arg0: *mut atomic_notifier_head, arg1: u64, arg2: *mut ()) -> i32;
+    fn atomic_notifier_chain_register(
+        arg0: *mut atomic_notifier_head,
+        arg1: *mut notifier_block,
+    ) -> i32;
+    fn atomic_notifier_chain_unregister(
+        arg0: *mut atomic_notifier_head,
+        arg1: *mut notifier_block,
+    ) -> i32;
+    fn atomic_notifier_call_chain(
+        arg0: *mut atomic_notifier_head,
+        arg1: u64,
+        arg2: *mut (),
+    ) -> i32;
 }
 
 // generic data direction definitions
@@ -6805,17 +6815,15 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -6832,28 +6840,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6861,20 +6866,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6884,7 +6886,6 @@ struct notifier_block {
     priority: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct atomic_notifier_head {
@@ -6892,22 +6893,33 @@ struct atomic_notifier_head {
     head: *mut notifier_block,
 }
 
-
 // Suits me
 // Don't call further
 static mut netevent_notif_chain: atomic_notifier_head = {
-let mut __t0: atomic_notifier_head = unsafe { core::mem::zeroed() };
-__t0.lock = spinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_spinlock_types_h_18 = unsafe { core::mem::zeroed() };
-__t1.rlock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t2: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t2.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t2
-} } };
-__t1
-} };
-__t0.head = core::ptr::null_mut::<notifier_block>();
-__t0
+    let mut __t0: atomic_notifier_head = unsafe { core::mem::zeroed() };
+    __t0.lock = spinlock {
+        __slate_anon_0: {
+            let mut __t1: __SlateRecord_spinlock_types_h_18 = unsafe {
+                core::mem::zeroed()
+            };
+            __t1.rlock = raw_spinlock {
+                raw_lock: qspinlock {
+                    __slate_anon_0: {
+                        let mut __t2: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                            core::mem::zeroed()
+                        };
+                        __t2.val = __SlateRecord_types_h_188 {
+                            counter: 0i32,
+                        };
+                        __t2
+                    },
+                },
+            };
+            __t1
+        },
+    };
+    __t0.head = core::ptr::null_mut::<notifier_block>();
+    __t0
 };
 
 /// register_netevent_notifier - register a netevent notifier block
@@ -6920,12 +6932,18 @@ __t0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.netevent.register_netevent_notifier")]
 extern "C" fn register_netevent_notifier(nb: *mut notifier_block) -> i32 {
-unsafe { atomic_notifier_chain_register(core::ptr::addr_of_mut!(netevent_notif_chain), nb) }
+    unsafe {
+        atomic_notifier_chain_register(core::ptr::addr_of_mut!(netevent_notif_chain), nb)
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_register_netevent_notifier_762: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut notifier_block) -> i32>, *mut ()>(Some(register_netevent_notifier)) };
+static mut __UNIQUE_ID_addressable_register_netevent_notifier_762: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut notifier_block) -> i32>, *mut ()>(
+        Some(register_netevent_notifier),
+    )
+};
 
 // unregister_netevent_notifier - unregister a netevent notifier block
 // @nb: notifier
@@ -6937,14 +6955,29 @@ static mut __UNIQUE_ID_addressable_register_netevent_notifier_762: *mut () = uns
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.netevent.unregister_netevent_notifier")]
 extern "C" fn unregister_netevent_notifier(nb: *mut notifier_block) -> i32 {
-unsafe { atomic_notifier_chain_unregister(core::ptr::addr_of_mut!(netevent_notif_chain), nb) }
+    unsafe {
+        atomic_notifier_chain_unregister(
+            core::ptr::addr_of_mut!(netevent_notif_chain),
+            nb,
+        )
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_register_netevent_notifier: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_unregister_netevent_notifier: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_call_netevent_notifiers: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym register_netevent_notifier, sym unregister_netevent_notifier, sym call_netevent_notifiers, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_register_netevent_notifier: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_unregister_netevent_notifier: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_call_netevent_notifiers: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym register_netevent_notifier,
+    sym unregister_netevent_notifier,
+    sym call_netevent_notifiers,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_unregister_netevent_notifier_763: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut notifier_block) -> i32>, *mut ()>(Some(unregister_netevent_notifier)) };
+static mut __UNIQUE_ID_addressable_unregister_netevent_notifier_763: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut notifier_block) -> i32>, *mut ()>(
+        Some(unregister_netevent_notifier),
+    )
+};
 
 // call_netevent_notifiers - call all netevent notifier blocks
 //     @val: value passed unmodified to notifier function
@@ -6955,9 +6988,15 @@ static mut __UNIQUE_ID_addressable_unregister_netevent_notifier_763: *mut () = u
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.netevent.call_netevent_notifiers")]
 extern "C" fn call_netevent_notifiers(val: u64, v: *mut ()) -> i32 {
-unsafe { atomic_notifier_call_chain(core::ptr::addr_of_mut!(netevent_notif_chain), val, v) }
+    unsafe {
+        atomic_notifier_call_chain(core::ptr::addr_of_mut!(netevent_notif_chain), val, v)
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_call_netevent_notifiers_764: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, *mut ()) -> i32>, *mut ()>(Some(call_netevent_notifiers)) };
+static mut __UNIQUE_ID_addressable_call_netevent_notifiers_764: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, *mut ()) -> i32>, *mut ()>(
+        Some(call_netevent_notifiers),
+    )
+};

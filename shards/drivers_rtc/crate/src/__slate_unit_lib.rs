@@ -1479,7 +1479,6 @@
 // Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // Invalid system call number
 // Value too large for defined data type
@@ -2345,25 +2344,35 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const EINVAL: i32 = 22i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
+
+const KTIME_MAX: i64 = !((1i32 as u64) << 63i32) as i64;
+
+const KTIME_SEC_MAX: i64 = (!((1i32 as u64) << 63i32) as i64) / 1000000000;
+
+const NSEC_PER_SEC: i64 = 1000000000i64;
+
 /// Map the ktime_t to timespec conversion to ns_to_timespec function
 macro_rules! ktime_to_timespec64 {
-($kt:expr) => {
-unsafe { ns_to_timespec64($kt) }
-};
+    ($kt:expr) => {
+        unsafe { ns_to_timespec64($kt) }
+    };
 }
 
 /// lower_32_bits - return bits 0-31 of a number
 /// @n: the number we're accessing
 macro_rules! lower_32_bits {
-($n:expr) => {
-(($n) & 4294967295) as u32
-};
+    ($n:expr) => {
+        (($n) & 0xffffffff) as u32
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// upper_32_bits - return bits 32-63 of a number
@@ -2373,9 +2382,9 @@ macro_rules! unlikely {
 /// the "right shift count >= width of type" warning when that quantity is
 /// 32-bits.
 macro_rules! upper_32_bits {
-($n:expr) => {
-(($n) >> 16i32 >> 16i32) as u32
-};
+    ($n:expr) => {
+        (($n) >> 16i32 >> 16i32) as u32
+    };
 }
 
 unsafe extern "C" {
@@ -2389,10 +2398,8 @@ unsafe extern "C" {
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn div_s64_rem(dividend: i64, divisor: i32, remainder: &mut i32) -> i64 {
-unsafe {
-*(remainder as *mut i32) = (dividend % (divisor as i64)) as i32;
-}
-dividend / (divisor as i64)
+    *remainder = (dividend % (divisor as i64)) as i32;
+    dividend / (divisor as i64)
 }
 
 // DIV_U64_ROUND_UP - unsigned 64bit divide with 32bit divisor rounded up
@@ -2410,18 +2417,23 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
+impl timespec64 {
+    const ZERO: Self = Self {
+        tv_sec: 0i64,
+        tv_nsec: 0i64,
+    };
+}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn ktime_set(secs: i64, nsecs: u64) -> i64 {
-if unlikely!(secs >= 9223372036i64) != 0 {
-return 9223372036854775807i64;
-}
-secs.wrapping_mul(1000000000).wrapping_add(nsecs as i64)
+    if unlikely!(secs >= KTIME_SEC_MAX) != 0 {
+        return KTIME_MAX;
+    }
+    secs.wrapping_mul(NSEC_PER_SEC).wrapping_add(nsecs as i64)
 }
 
 // Subtract two ktime_t variables. rem = lhs -rhs:
@@ -2443,40 +2455,85 @@ struct rtc_time {
     tm_isdst: i32,
 }
 
+impl rtc_time {
+    const ZERO: Self = Self {
+        tm_sec: 0i32,
+        tm_min: 0i32,
+        tm_hour: 0i32,
+        tm_mday: 0i32,
+        tm_mon: 0i32,
+        tm_year: 0i32,
+        tm_wday: 0i32,
+        tm_yday: 0i32,
+        tm_isdst: 0i32,
+    };
+}
 
 fn is_leap_year(year: u32) -> bool {
-year % 4 == 0 && year % 100 != 0 || year % 400 == 0
+    year % 4 == 0 && year % 100 != 0 || year % 400 == 0
 }
 
 static rtc_days_in_month: [u8; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 /// Normal years
 /// Leap years
-static rtc_ydays: __SlateAlign16<[[u16; 13]; 2]> = __SlateAlign16([[0u16, 31u16, 59u16, 90u16, 120u16, 151u16, 181u16, 212u16, 243u16, 273u16, 304u16, 334u16, 365u16], [0u16, 31u16, 60u16, 91u16, 121u16, 152u16, 182u16, 213u16, 244u16, 274u16, 305u16, 335u16, 366u16]]);
+static rtc_ydays: __SlateAlign16<[[u16; 13]; 2]> = __SlateAlign16(
+    [
+        [
+            0u16, 31u16, 59u16, 90u16, 120u16, 151u16, 181u16, 212u16, 243u16, 273u16,
+            304u16, 334u16, 365u16,
+        ],
+        [
+            0u16, 31u16, 60u16, 91u16, 121u16, 152u16, 182u16, 213u16, 244u16, 274u16,
+            305u16, 335u16, 366u16,
+        ],
+    ],
+);
 
 /// The number of days in the month.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lib.rtc_month_days")]
 extern "C" fn rtc_month_days(month: u32, year: u32) -> i32 {
-((unsafe { rtc_days_in_month[month as usize] }) as i32).wrapping_add((is_leap_year(year) && month == 1) as i32)
+    (rtc_days_in_month[month as usize] as i32)
+        .wrapping_add((is_leap_year(year) && month == 1) as i32)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rtc_month_days_535: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32) -> i32>, *mut ()>(Some(rtc_month_days)) };
+static mut __UNIQUE_ID_addressable_rtc_month_days_535: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32) -> i32>, *mut ()>(
+        Some(rtc_month_days),
+    )
+};
 
 /// The number of days since January 1. (0 to 365)
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lib.rtc_year_days")]
 extern "C" fn rtc_year_days(day: u32, month: u32, year: u32) -> i32 {
-(((unsafe { rtc_ydays.0[(is_leap_year(year) as i32) as usize][month as usize] }) as i32) as u32).wrapping_add(day).wrapping_sub(1) as i32
+    (rtc_ydays.0[(is_leap_year(year) as i32) as usize][month as usize] as u32)
+        .wrapping_add(day)
+        .wrapping_sub(1) as i32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rtc_year_days_536: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32) -> i32>, *mut ()>(Some(rtc_year_days)) };
+static mut __UNIQUE_ID_addressable_rtc_year_days_536: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32) -> i32>, *mut ()>(
+        Some(rtc_year_days),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_rtc_month_days: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_year_days: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_time64_to_tm: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_valid_tm: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_tm_to_time64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_tm_to_ktime: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_ktime_to_tm: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous", sym rtc_month_days, sym rtc_year_days, sym rtc_time64_to_tm, sym rtc_valid_tm, sym rtc_tm_to_time64, sym rtc_tm_to_ktime, sym rtc_ktime_to_tm, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_rtc_month_days: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_year_days: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_time64_to_tm: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_valid_tm: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_tm_to_time64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_tm_to_ktime: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rtc_ktime_to_tm: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous",
+    sym rtc_month_days,
+    sym rtc_year_days,
+    sym rtc_time64_to_tm,
+    sym rtc_valid_tm,
+    sym rtc_tm_to_time64,
+    sym rtc_tm_to_ktime,
+    sym rtc_ktime_to_tm,
+    options(att_syntax),
+);
 
 /// rtc_time64_to_tm - converts time64_t to rtc_time.
 ///
@@ -2486,174 +2543,212 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_rtc
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lib.rtc_time64_to_tm")]
 extern "C" fn rtc_time64_to_tm(mut time: i64, tm: *mut rtc_time) {
-let mut secs: i32 = 0;
-let mut u64tmp: u64 = 0;
-let mut u32tmp: u32 = 0;
-let mut udays: u32 = 0;
-let mut century: u32 = 0;
-let mut day_of_century: u32 = 0;
-let mut year_of_century: u32 = 0;
-let mut year: u32 = 0;
-let mut day_of_year: u32 = 0;
-let mut month: u32 = 0;
-let mut day: u32 = 0;
-let mut is_Jan_or_Feb: bool = false;
-let mut is_leap_year: bool = false;
-// The time represented by `time` is given in seconds since 1970-01-01
-// (UTC). As the division done below might misbehave for negative
-// values, we convert it to seconds since 0000-03-01 and then assume it
-// will be non-negative.
-// Below we do 4 * udays + 3 which should fit into a 32 bit unsigned
-// variable. So the latest date this algorithm works for is 1073741823
-// days after 0000-03-01 which is in the year 2939805.
-time = (time as u64).wrapping_add(62162035200u64) as i64;
-udays = div_s64_rem(time, 86400i32, unsafe { &mut (*core::ptr::addr_of_mut!(secs)) }) as u32;
-// day of the week, 0000-03-01 was a Wednesday (in the proleptic
-// Gregorian calendar)
-unsafe {
-(*tm).tm_wday = (udays.wrapping_add(3) % 7) as i32;
-}
-// The following algorithm is, basically, Figure 12 of Neri
-// and Schneider [1]. In a few words: it works on the computational
-// (fictitious) calendar where the year starts in March, month = 2
-// (*), and finishes in February, month = 13. This calendar is
-// mathematically convenient because the day of the year does not
-// depend on whether the year is leap or not. For instance:
-//
-// March 1st		0-th day of the year;
-// ...
-// April 1st		31-st day of the year;
-// ...
-// January 1st		306-th day of the year; (Important!)
-// ...
-// February 28th	364-th day of the year;
-// February 29th	365-th day of the year (if it exists).
-//
-// After having worked out the date in the computational calendar
-// (using just arithmetics) it's easy to convert it to the
-// corresponding date in the Gregorian calendar.
-//
-// [1] Neri C, Schneider L. Euclidean affine functions and their
-//     application to calendar algorithms. Softw Pract Exper.
-//     2023;53(4):937-970. doi: 10.1002/spe.3172
-//     https://doi.org/10.1002/spe.3172
-//
-// (*) The numbering of months follows rtc_time more closely and
-// thus, is slightly different from [1].
-u32tmp = 4u32.wrapping_mul(udays).wrapping_add(3);
-century = u32tmp / 146097;
-day_of_century = u32tmp % 146097 / 4;
-u32tmp = 4u32.wrapping_mul(day_of_century).wrapping_add(3);
-u64tmp = 2939745u64.wrapping_mul(u32tmp as u64);
-year_of_century = upper_32_bits!(u64tmp);
-day_of_year = lower_32_bits!(u64tmp) / 2939745 / 4;
-year = 100u32.wrapping_mul(century).wrapping_add(year_of_century);
-is_leap_year = (if year_of_century != 0 { (year_of_century % 4 == 0) as i32 } else { (century % 4 == 0) as i32 }) != 0;
-u32tmp = 2141u32.wrapping_mul(day_of_year).wrapping_add(132377);
-month = u32tmp >> 16i32;
-day = (((u32tmp as u16) as i32) / 2141) as u32;
-// Recall that January 01 is the 306-th day of the year in the
-// computational (not Gregorian) calendar.
-is_Jan_or_Feb = day_of_year >= 306;
-// Converts to the Gregorian calendar.
-year = year.wrapping_add((is_Jan_or_Feb as i32) as u32);
-month = if is_Jan_or_Feb { month.wrapping_sub(12) } else { month };
-day = day.wrapping_add(1);
-day_of_year = if is_Jan_or_Feb { day_of_year.wrapping_sub(306) } else { day_of_year.wrapping_add(31).wrapping_add(28).wrapping_add((is_leap_year as i32) as u32) };
-// Converts to rtc_time's format.
-unsafe {
-(*tm).tm_year = year.wrapping_sub(1900) as i32;
-}
-unsafe {
-(*tm).tm_mon = month as i32;
-}
-unsafe {
-(*tm).tm_mday = day as i32;
-}
-unsafe {
-(*tm).tm_yday = (day_of_year as i32).wrapping_add(1);
-}
-unsafe {
-(*tm).tm_hour = secs / 3600;
-}
-secs = secs.wrapping_sub(unsafe { (*tm).tm_hour }.wrapping_mul(3600));
-unsafe {
-(*tm).tm_min = secs / 60;
-}
-unsafe {
-(*tm).tm_sec = secs.wrapping_sub(unsafe { (*tm).tm_min }.wrapping_mul(60));
-}
-unsafe {
-(*tm).tm_isdst = 0;
-}
+    let mut secs: i32 = 0;
+    let mut u64tmp: u64 = 0;
+    let mut u32tmp: u32 = 0;
+    let mut udays: u32 = 0;
+    let mut century: u32 = 0;
+    let mut day_of_century: u32 = 0;
+    let mut year_of_century: u32 = 0;
+    let mut year: u32 = 0;
+    let mut day_of_year: u32 = 0;
+    let mut month: u32 = 0;
+    let mut day: u32 = 0;
+    let mut is_Jan_or_Feb: bool = false;
+    let mut is_leap_year: bool = false;
+    // The time represented by `time` is given in seconds since 1970-01-01
+    // (UTC). As the division done below might misbehave for negative
+    // values, we convert it to seconds since 0000-03-01 and then assume it
+    // will be non-negative.
+    // Below we do 4 * udays + 3 which should fit into a 32 bit unsigned
+    // variable. So the latest date this algorithm works for is 1073741823
+    // days after 0000-03-01 which is in the year 2939805.
+    time = (time as u64).wrapping_add((719468i32 as u64).wrapping_mul(86400)) as i64;
+    udays = div_s64_rem(time, 86400i32, &mut secs) as u32;
+    // day of the week, 0000-03-01 was a Wednesday (in the proleptic
+    // Gregorian calendar)
+    unsafe {
+        (*tm).tm_wday = (udays.wrapping_add(3) % 7) as i32;
+    }
+    // The following algorithm is, basically, Figure 12 of Neri
+    // and Schneider [1]. In a few words: it works on the computational
+    // (fictitious) calendar where the year starts in March, month = 2
+    // (*), and finishes in February, month = 13. This calendar is
+    // mathematically convenient because the day of the year does not
+    // depend on whether the year is leap or not. For instance:
+    //
+    // March 1st		0-th day of the year;
+    // ...
+    // April 1st		31-st day of the year;
+    // ...
+    // January 1st		306-th day of the year; (Important!)
+    // ...
+    // February 28th	364-th day of the year;
+    // February 29th	365-th day of the year (if it exists).
+    //
+    // After having worked out the date in the computational calendar
+    // (using just arithmetics) it's easy to convert it to the
+    // corresponding date in the Gregorian calendar.
+    //
+    // [1] Neri C, Schneider L. Euclidean affine functions and their
+    //     application to calendar algorithms. Softw Pract Exper.
+    //     2023;53(4):937-970. doi: 10.1002/spe.3172
+    //     https://doi.org/10.1002/spe.3172
+    //
+    // (*) The numbering of months follows rtc_time more closely and
+    // thus, is slightly different from [1].
+    u32tmp = 4u32.wrapping_mul(udays).wrapping_add(3);
+    century = u32tmp / 146097;
+    day_of_century = u32tmp % 146097 / 4;
+    u32tmp = 4u32.wrapping_mul(day_of_century).wrapping_add(3);
+    u64tmp = 2939745u64.wrapping_mul(u32tmp as u64);
+    year_of_century = upper_32_bits!(u64tmp);
+    day_of_year = lower_32_bits!(u64tmp) / 2939745 / 4;
+    year = 100u32.wrapping_mul(century).wrapping_add(year_of_century);
+    is_leap_year = (if year_of_century != 0 {
+        (year_of_century % 4 == 0) as i32
+    } else {
+        (century % 4 == 0) as i32
+    }) != 0;
+    u32tmp = 2141u32.wrapping_mul(day_of_year).wrapping_add(132377);
+    month = u32tmp >> 16i32;
+    day = (((u32tmp as u16) as i32) / 2141) as u32;
+    // Recall that January 01 is the 306-th day of the year in the
+    // computational (not Gregorian) calendar.
+    is_Jan_or_Feb = day_of_year >= 306;
+    // Converts to the Gregorian calendar.
+    year = year.wrapping_add((is_Jan_or_Feb as i32) as u32);
+    month = if is_Jan_or_Feb { month.wrapping_sub(12) } else { month };
+    day = day.wrapping_add(1);
+    day_of_year = if is_Jan_or_Feb {
+        day_of_year.wrapping_sub(306)
+    } else {
+        day_of_year
+            .wrapping_add(31)
+            .wrapping_add(28)
+            .wrapping_add((is_leap_year as i32) as u32)
+    };
+    // Converts to rtc_time's format.
+    unsafe {
+        (*tm).tm_year = year.wrapping_sub(1900) as i32;
+        (*tm).tm_mon = month as i32;
+        (*tm).tm_mday = day as i32;
+        (*tm).tm_yday = (day_of_year as i32).wrapping_add(1);
+        (*tm).tm_hour = secs / 3600;
+    }
+    secs = secs.wrapping_sub(unsafe { (*tm).tm_hour.wrapping_mul(3600) });
+    unsafe {
+        (*tm).tm_min = secs / 60;
+        (*tm).tm_sec = secs.wrapping_sub((*tm).tm_min.wrapping_mul(60));
+        (*tm).tm_isdst = 0;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rtc_time64_to_tm_537: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i64, *mut rtc_time)>, *mut ()>(Some(rtc_time64_to_tm)) };
+static mut __UNIQUE_ID_addressable_rtc_time64_to_tm_537: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i64, *mut rtc_time)>, *mut ()>(
+        Some(rtc_time64_to_tm),
+    )
+};
 
 /// Does the rtc_time represent a valid date/time?
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lib.rtc_valid_tm")]
 extern "C" fn rtc_valid_tm(tm: *mut rtc_time) -> i32 {
-let __v0: bool = (unsafe { (*tm).tm_year }) < 70 || (unsafe { (*tm).tm_year }) > 2147481747i32 || ((unsafe { (*tm).tm_mon }) as u32) >= 12 || (unsafe { (*tm).tm_mday }) < 1 || (unsafe { (*tm).tm_mday }) > rtc_month_days((unsafe { (*tm).tm_mon }) as u32, ((unsafe { (*tm).tm_year }) as u32).wrapping_add(1900));
-if __v0 || ((unsafe { (*tm).tm_hour }) as u32) >= 24 || ((unsafe { (*tm).tm_min }) as u32) >= 60 || ((unsafe { (*tm).tm_sec }) as u32) >= 60 {
-return 22i32.wrapping_neg();
-}
-0
+    let __v0: bool = (unsafe { (*tm).tm_year }) < 70
+        || (unsafe { (*tm).tm_year }) > INT_MAX.wrapping_sub(1900)
+        || (unsafe { (*tm).tm_mon as u32 }) >= 12 || (unsafe { (*tm).tm_mday }) < 1
+        || unsafe {
+            (*tm).tm_mday
+                > rtc_month_days(
+                    (*tm).tm_mon as u32,
+                    ((*tm).tm_year as u32).wrapping_add(1900),
+                )
+        };
+    if __v0 || (unsafe { (*tm).tm_hour as u32 }) >= 24
+        || (unsafe { (*tm).tm_min as u32 }) >= 60
+        || (unsafe { (*tm).tm_sec as u32 }) >= 60 {
+        return EINVAL.wrapping_neg();
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rtc_valid_tm_538: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rtc_time) -> i32>, *mut ()>(Some(rtc_valid_tm)) };
+static mut __UNIQUE_ID_addressable_rtc_valid_tm_538: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rtc_time) -> i32>, *mut ()>(
+        Some(rtc_valid_tm),
+    )
+};
 
 /// rtc_tm_to_time64 - Converts rtc_time to time64_t.
 /// Convert Gregorian date to seconds since 01-01-1970 00:00:00.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lib.rtc_tm_to_time64")]
 extern "C" fn rtc_tm_to_time64(tm: *mut rtc_time) -> i64 {
-unsafe { mktime64(((*tm).tm_year as u32).wrapping_add(1900), unsafe { (*tm).tm_mon }.wrapping_add(1) as u32, (*tm).tm_mday as u32, (*tm).tm_hour as u32, (*tm).tm_min as u32, (*tm).tm_sec as u32) }
+    unsafe {
+        mktime64(
+            ((*tm).tm_year as u32).wrapping_add(1900),
+            (*tm).tm_mon.wrapping_add(1) as u32,
+            (*tm).tm_mday as u32,
+            (*tm).tm_hour as u32,
+            (*tm).tm_min as u32,
+            (*tm).tm_sec as u32,
+        )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rtc_tm_to_time64_539: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rtc_time) -> i64>, *mut ()>(Some(rtc_tm_to_time64)) };
+static mut __UNIQUE_ID_addressable_rtc_tm_to_time64_539: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rtc_time) -> i64>, *mut ()>(
+        Some(rtc_tm_to_time64),
+    )
+};
 
 /// Convert rtc_time to ktime
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lib.rtc_tm_to_ktime")]
 extern "C" fn rtc_tm_to_ktime(mut tm: rtc_time) -> i64 {
-ktime_set(rtc_tm_to_time64(core::ptr::addr_of_mut!(tm)), 0u64)
+    ktime_set(rtc_tm_to_time64(core::ptr::addr_of_mut!(tm)), 0u64)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rtc_tm_to_ktime_540: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(rtc_time) -> i64>, *mut ()>(Some(rtc_tm_to_ktime)) };
+static mut __UNIQUE_ID_addressable_rtc_tm_to_ktime_540: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(rtc_time) -> i64>, *mut ()>(
+        Some(rtc_tm_to_ktime),
+    )
+};
 
 /// Convert ktime to rtc_time
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lib.rtc_ktime_to_tm")]
 extern "C" fn rtc_ktime_to_tm(kt: i64) -> rtc_time {
-let mut ts: timespec64 = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(ts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-let mut ret: rtc_time = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(ret) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 36usize);
-}
-ts = ktime_to_timespec64!(kt);
-// Round up any ns
-if ts.tv_nsec != 0 {
-let __v0: i64 = ts.tv_sec;
-ts.tv_sec = __v0.wrapping_add(1);
-}
-rtc_time64_to_tm(ts.tv_sec, core::ptr::addr_of_mut!(ret));
-return ret;
+    let mut ts: timespec64 = timespec64::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(ts) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    let mut ret: rtc_time = rtc_time::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(ret) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 36usize) };
+    }
+    ts = ktime_to_timespec64!(kt);
+    // Round up any ns
+    if ts.tv_nsec != 0 {
+        ts.tv_sec = ts.tv_sec.wrapping_add(1);
+    }
+    rtc_time64_to_tm(ts.tv_sec, core::ptr::addr_of_mut!(ret));
+    return ret;
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rtc_ktime_to_tm_541: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i64) -> rtc_time>, *mut ()>(Some(rtc_ktime_to_tm)) };
+static mut __UNIQUE_ID_addressable_rtc_ktime_to_tm_541: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i64) -> rtc_time>, *mut ()>(
+        Some(rtc_ktime_to_tm),
+    )
+};

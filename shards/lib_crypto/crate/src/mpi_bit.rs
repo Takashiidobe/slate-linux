@@ -2435,6 +2435,23 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const A_LIMB_1: u64 = 1i32 as u64;
+
+const BITS_PER_LONG: i32 = 64i32;
+
+const BITS_PER_MPI_LIMB: i32 = 64i32;
+
+macro_rules! MPN_NORMALIZE {
+    ($d:expr, $n:expr) => {
+        while ($n) > 0 {
+            if (unsafe { *$d.wrapping_offset($n.wrapping_sub(1) as isize) }) != 0 {
+                break;
+            }
+            $n = $n.wrapping_sub(1);
+        }
+    };
+}
+
 unsafe extern "C" {
     fn mpi_resize(arg0: *mut gcry_mpi, arg1: u32) -> i32;
     fn mpihelp_rshift(arg0: *mut u64, arg1: *mut u64, arg2: i32, arg3: u32) -> u64;
@@ -2460,41 +2477,47 @@ unsafe extern "llvm-intrinsic" {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 #[repr(C)]
@@ -2508,242 +2531,264 @@ struct gcry_mpi {
     d: *mut u64,
 }
 
-
 fn RESIZE_IF_NEEDED(a: *mut gcry_mpi, b: u32) -> i32 {
-if ((unsafe { (*a).alloced }) as u32) < b {
-return unsafe { mpi_resize(a, b) };
-}
-0
+    if (unsafe { (*a).alloced as u32 }) < b {
+        return unsafe { mpi_resize(a, b) };
+    }
+    0
 }
 
 fn count_leading_zeros(x: u64) -> i32 {
-if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
-return 64i32.wrapping_sub(fls(x as u32));
-} else {
-return 64i32.wrapping_sub(fls64(x));
-}
+    if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
+        return BITS_PER_LONG.wrapping_sub(fls(x as u32));
+    } else {
+        return BITS_PER_LONG.wrapping_sub(fls64(x));
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_mpi_get_nbits: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mpi_test_bit: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mpi_set_bit: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mpi_rshift: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym mpi_get_nbits, sym mpi_test_bit, sym mpi_set_bit, sym mpi_rshift, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_mpi_get_nbits: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mpi_test_bit: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mpi_set_bit: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mpi_rshift: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym mpi_get_nbits,
+    sym mpi_test_bit,
+    sym mpi_set_bit,
+    sym mpi_rshift,
+    options(att_syntax),
+);
 
 /// Sometimes we have MSL (most significant limbs) which are 0;
 /// this is for some reasons not good, so this function removes them.
 #[unsafe(no_mangle)]
 extern "C" fn mpi_normalize(a: *mut gcry_mpi) {
-while (unsafe { (*a).nlimbs }) != 0 && (unsafe { *unsafe { (*a).d }.wrapping_offset(unsafe { (*a).nlimbs }.wrapping_sub(1) as isize) }) == 0 {
-let __v2: i32 = unsafe { (*a).nlimbs };
-unsafe {
-(*a).nlimbs = __v2.wrapping_sub(1);
-}
-}
+    while (unsafe { (*a).nlimbs }) != 0
+        && (unsafe { *(*a).d.wrapping_offset((*a).nlimbs.wrapping_sub(1) as isize) })
+            == 0 {
+        unsafe {
+            (*a).nlimbs = (*a).nlimbs.wrapping_sub(1);
+        }
+    }
 }
 
 /// Return the number of bits in A.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.mpi_bit.mpi_get_nbits")]
 extern "C" fn mpi_get_nbits(a: *mut gcry_mpi) -> u32 {
-let mut n: u32 = 0;
-mpi_normalize(a);
-if (unsafe { (*a).nlimbs }) != 0 {
-let alimb: u64 = unsafe { *unsafe { (*a).d }.wrapping_offset(unsafe { (*a).nlimbs }.wrapping_sub(1) as isize) };
-if alimb != 0 {
-n = count_leading_zeros(alimb) as u32;
-} else {
-n = 64;
-}
-n = 64u32.wrapping_sub(n).wrapping_add(unsafe { (*a).nlimbs }.wrapping_sub(1).wrapping_mul(64) as u32);
-} else {
-n = 0;
-}
-n
+    let mut n: u32 = 0;
+    mpi_normalize(a);
+    if (unsafe { (*a).nlimbs }) != 0 {
+        let alimb: u64 = unsafe {
+            *(*a).d.wrapping_offset((*a).nlimbs.wrapping_sub(1) as isize)
+        };
+        if alimb != 0 {
+            n = count_leading_zeros(alimb) as u32;
+        } else {
+            n = BITS_PER_MPI_LIMB as u32;
+        }
+        n = (BITS_PER_MPI_LIMB as u32)
+            .wrapping_sub(n)
+            .wrapping_add(
+                unsafe {
+                    (*a).nlimbs.wrapping_sub(1).wrapping_mul(BITS_PER_MPI_LIMB) as u32
+                },
+            );
+    } else {
+        n = 0;
+    }
+    n
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mpi_get_nbits_498: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi) -> u32>, *mut ()>(Some(mpi_get_nbits)) };
+static mut __UNIQUE_ID_addressable_mpi_get_nbits_498: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi) -> u32>, *mut ()>(
+        Some(mpi_get_nbits),
+    )
+};
 
 /// Test whether bit N is set.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.mpi_bit.mpi_test_bit")]
 extern "C" fn mpi_test_bit(a: *mut gcry_mpi, n: u32) -> i32 {
-let limbno: u32 = n / 64;
-let bitno: u32 = n % 64;
-let mut limb: u64 = 0;
-if limbno >= ((unsafe { (*a).nlimbs }) as u32) {
-return 0;
-}
-// too far left: this is a 0
-limb = unsafe { *unsafe { (*a).d }.wrapping_offset(limbno as isize) };
-if limb & 1u64 << bitno != 0 { 1 } else { 0 }
+    let mut limbno: u32 = 0;
+    let mut bitno: u32 = 0;
+    let mut limb: u64 = 0;
+    limbno = n / (BITS_PER_MPI_LIMB as u32);
+    bitno = n % (BITS_PER_MPI_LIMB as u32);
+    if limbno >= unsafe { (*a).nlimbs as u32 } {
+        return 0;
+    } // too far left: this is a 0
+    limb = unsafe { *(*a).d.wrapping_offset(limbno as isize) };
+    (limb & A_LIMB_1 << bitno != 0) as i32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mpi_test_bit_499: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, u32) -> i32>, *mut ()>(Some(mpi_test_bit)) };
+static mut __UNIQUE_ID_addressable_mpi_test_bit_499: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, u32) -> i32>, *mut ()>(
+        Some(mpi_test_bit),
+    )
+};
 
 /// Set bit N of A.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.mpi_bit.mpi_set_bit")]
 extern "C" fn mpi_set_bit(a: *mut gcry_mpi, n: u32) -> i32 {
-let mut i: u32 = 0;
-let limbno: u32 = n / 64;
-let bitno: u32 = n % 64;
-let mut err: i32 = 0;
-if limbno >= ((unsafe { (*a).nlimbs }) as u32) {
-i = (unsafe { (*a).nlimbs }) as u32;
-while i < ((unsafe { (*a).alloced }) as u32) {
-unsafe {
-*unsafe { (*a).d }.wrapping_offset(i as isize) = 0;
-}
-i = i.wrapping_add(1);
-}
-err = unsafe { mpi_resize(a, limbno.wrapping_add(1)) };
-if err != 0 {
-return err;
-}
-unsafe {
-(*a).nlimbs = limbno.wrapping_add(1) as i32;
-}
-}
-let __v3: *mut u64 = unsafe { (*a).d }.wrapping_offset(limbno as isize);
-unsafe {
-*__v3 = *__v3 | 1u64 << bitno;
-}
-0
+    let mut i: u32 = 0;
+    let mut limbno: u32 = 0;
+    let mut bitno: u32 = 0;
+    let mut err: i32 = 0;
+    limbno = n / (BITS_PER_MPI_LIMB as u32);
+    bitno = n % (BITS_PER_MPI_LIMB as u32);
+    if limbno >= unsafe { (*a).nlimbs as u32 } {
+        i = unsafe { (*a).nlimbs as u32 };
+        while i < unsafe { (*a).alloced as u32 } {
+            unsafe {
+                *(*a).d.wrapping_offset(i as isize) = 0;
+            }
+            i = i.wrapping_add(1);
+        }
+        err = unsafe { mpi_resize(a, limbno.wrapping_add(1)) };
+        if err != 0 {
+            return err;
+        }
+        unsafe {
+            (*a).nlimbs = limbno.wrapping_add(1) as i32;
+        }
+    }
+    unsafe {
+        *(*a).d.wrapping_offset(limbno as isize) |= A_LIMB_1 << bitno;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mpi_set_bit_500: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, u32) -> i32>, *mut ()>(Some(mpi_set_bit)) };
+static mut __UNIQUE_ID_addressable_mpi_set_bit_500: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, u32) -> i32>, *mut ()>(
+        Some(mpi_set_bit),
+    )
+};
 
 /// Shift A by N bits to the right.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.mpi_bit.mpi_rshift")]
 extern "C" fn mpi_rshift(x: *mut gcry_mpi, a: *mut gcry_mpi, n: u32) -> i32 {
-let mut xsize: i32 = 0;
-let mut i: u32 = 0;
-let nlimbs: u32 = n / 64;
-let nbits: u32 = n % 64;
-let mut err: i32 = 0;
-if x == a {
-// In-place operation.
-if nlimbs >= ((unsafe { (*x).nlimbs }) as u32) {
-unsafe {
-(*x).nlimbs = 0;
-}
-return 0;
-}
-if nlimbs != 0 {
-i = 0;
-while i < ((unsafe { (*x).nlimbs }) as u32).wrapping_sub(nlimbs) {
-unsafe {
-*unsafe { (*x).d }.wrapping_offset(i as isize) = *unsafe { (*x).d }.wrapping_offset(i.wrapping_add(nlimbs) as isize);
-}
-i = i.wrapping_add(1);
-}
-unsafe {
-*unsafe { (*x).d }.wrapping_offset(i as isize) = 0;
-}
-unsafe {
-(*x).nlimbs = ((*x).nlimbs as u32).wrapping_sub(nlimbs) as i32;
-}
-}
-if (unsafe { (*x).nlimbs }) != 0 && nbits != 0 {
-unsafe { mpihelp_rshift((*x).d, (*x).d, (*x).nlimbs, nbits) };
-}
-} else {
-if nlimbs != 0 {
-// Copy and shift by more or equal bits than in a limb.
-xsize = unsafe { (*a).nlimbs };
-unsafe {
-(*x).sign = (*a).sign;
-}
-err = RESIZE_IF_NEEDED(x, xsize as u32);
-if err != 0 {
-return err;
-}
-unsafe {
-(*x).nlimbs = xsize;
-}
-i = 0;
-while i < ((unsafe { (*a).nlimbs }) as u32) {
-unsafe {
-*unsafe { (*x).d }.wrapping_offset(i as isize) = *unsafe { (*a).d }.wrapping_offset(i as isize);
-}
-i = i.wrapping_add(1);
-}
-unsafe {
-(*x).nlimbs = i as i32;
-}
-if nlimbs >= ((unsafe { (*x).nlimbs }) as u32) {
-unsafe {
-(*x).nlimbs = 0;
-}
-return 0;
-}
-i = 0;
-while i < ((unsafe { (*x).nlimbs }) as u32).wrapping_sub(nlimbs) {
-unsafe {
-*unsafe { (*x).d }.wrapping_offset(i as isize) = *unsafe { (*x).d }.wrapping_offset(i.wrapping_add(nlimbs) as isize);
-}
-i = i.wrapping_add(1);
-}
-unsafe {
-*unsafe { (*x).d }.wrapping_offset(i as isize) = 0;
-}
-unsafe {
-(*x).nlimbs = ((*x).nlimbs as u32).wrapping_sub(nlimbs) as i32;
-}
-if (unsafe { (*x).nlimbs }) != 0 && nbits != 0 {
-unsafe { mpihelp_rshift((*x).d, (*x).d, (*x).nlimbs, nbits) };
-}
-} else {
-// Copy and shift by less than bits in a limb.
-xsize = unsafe { (*a).nlimbs };
-unsafe {
-(*x).sign = (*a).sign;
-}
-err = RESIZE_IF_NEEDED(x, xsize as u32);
-if err != 0 {
-return err;
-}
-unsafe {
-(*x).nlimbs = xsize;
-}
-if xsize != 0 {
-if nbits != 0 {
-unsafe { mpihelp_rshift((*x).d, (*a).d, (*x).nlimbs, nbits) };
-} else {
-// The rshift helper function is not specified for
-// NBITS==0, thus we do a plain copy here.
-i = 0;
-while i < ((unsafe { (*x).nlimbs }) as u32) {
-unsafe {
-*unsafe { (*x).d }.wrapping_offset(i as isize) = *unsafe { (*a).d }.wrapping_offset(i as isize);
-}
-i = i.wrapping_add(1);
-}
-}
-}
-}
-}
-loop {
-while (unsafe { (*x).nlimbs }) > 0 {
-if (unsafe { *unsafe { (*x).d }.wrapping_offset(unsafe { (*x).nlimbs }.wrapping_sub(1) as isize) }) != 0 {
-break;
-}
-let __v20: i32 = unsafe { (*x).nlimbs };
-unsafe {
-(*x).nlimbs = __v20.wrapping_sub(1);
-}
-}
-if true {
-break;
-}
-}
-0
+    let mut xsize: i32 = 0;
+    let mut i: u32 = 0;
+    let nlimbs: u32 = n / (BITS_PER_MPI_LIMB as u32);
+    let nbits: u32 = n % (BITS_PER_MPI_LIMB as u32);
+    let mut err: i32 = 0;
+    if x == a {
+        // In-place operation.
+        if nlimbs >= unsafe { (*x).nlimbs as u32 } {
+            unsafe {
+                (*x).nlimbs = 0;
+            }
+            return 0;
+        }
+        if nlimbs != 0 {
+            i = 0;
+            while i < unsafe { ((*x).nlimbs as u32).wrapping_sub(nlimbs) } {
+                unsafe {
+                    *(*x).d.wrapping_offset(i as isize) = *(*x).d
+                        .wrapping_offset(i.wrapping_add(nlimbs) as isize);
+                }
+                i = i.wrapping_add(1);
+            }
+            unsafe {
+                *(*x).d.wrapping_offset(i as isize) = 0;
+                (*x).nlimbs = ((*x).nlimbs as u32).wrapping_sub(nlimbs) as i32;
+            }
+        }
+        if (unsafe { (*x).nlimbs }) != 0 && nbits != 0 {
+            unsafe { mpihelp_rshift((*x).d, (*x).d, (*x).nlimbs, nbits) };
+        }
+    } else {
+        if nlimbs != 0 {
+            // Copy and shift by more or equal bits than in a limb.
+            xsize = unsafe { (*a).nlimbs };
+            unsafe {
+                (*x).sign = (*a).sign;
+            }
+            err = RESIZE_IF_NEEDED(x, xsize as u32);
+            if err != 0 {
+                return err;
+            }
+            unsafe {
+                (*x).nlimbs = xsize;
+            }
+            i = 0;
+            while i < unsafe { (*a).nlimbs as u32 } {
+                unsafe {
+                    *(*x).d.wrapping_offset(i as isize) = *(*a).d
+                        .wrapping_offset(i as isize);
+                }
+                i = i.wrapping_add(1);
+            }
+            unsafe {
+                (*x).nlimbs = i as i32;
+            }
+            if nlimbs >= unsafe { (*x).nlimbs as u32 } {
+                unsafe {
+                    (*x).nlimbs = 0;
+                }
+                return 0;
+            }
+            i = 0;
+            while i < unsafe { ((*x).nlimbs as u32).wrapping_sub(nlimbs) } {
+                unsafe {
+                    *(*x).d.wrapping_offset(i as isize) = *(*x).d
+                        .wrapping_offset(i.wrapping_add(nlimbs) as isize);
+                }
+                i = i.wrapping_add(1);
+            }
+            unsafe {
+                *(*x).d.wrapping_offset(i as isize) = 0;
+                (*x).nlimbs = ((*x).nlimbs as u32).wrapping_sub(nlimbs) as i32;
+            }
+            if (unsafe { (*x).nlimbs }) != 0 && nbits != 0 {
+                unsafe { mpihelp_rshift((*x).d, (*x).d, (*x).nlimbs, nbits) };
+            }
+        } else {
+            // Copy and shift by less than bits in a limb.
+            xsize = unsafe { (*a).nlimbs };
+            unsafe {
+                (*x).sign = (*a).sign;
+            }
+            err = RESIZE_IF_NEEDED(x, xsize as u32);
+            if err != 0 {
+                return err;
+            }
+            unsafe {
+                (*x).nlimbs = xsize;
+            }
+            if xsize != 0 {
+                if nbits != 0 {
+                    unsafe { mpihelp_rshift((*x).d, (*a).d, (*x).nlimbs, nbits) };
+                } else {
+                    // The rshift helper function is not specified for
+                    // NBITS==0, thus we do a plain copy here.
+                    i = 0;
+                    while i < unsafe { (*x).nlimbs as u32 } {
+                        unsafe {
+                            *(*x).d.wrapping_offset(i as isize) = *(*a).d
+                                .wrapping_offset(i as isize);
+                        }
+                        i = i.wrapping_add(1);
+                    }
+                }
+            }
+        }
+    }
+    unsafe {
+        MPN_NORMALIZE!((*x).d, (*x).nlimbs);
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mpi_rshift_501: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi, u32) -> i32>, *mut ()>(Some(mpi_rshift)) };
+static mut __UNIQUE_ID_addressable_mpi_rshift_501: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi, u32) -> i32>, *mut ()>(
+        Some(mpi_rshift),
+    )
+};

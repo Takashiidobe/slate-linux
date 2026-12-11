@@ -475,7 +475,6 @@
 //! as the only common data type - it will accommodate any type of pointer or
 //! any type of integer. It is up to the host-dependent OSL to cast the
 //! native thread ID type to a u64 (in acpi_os_get_thread_id).
-//! 16, 32 and 64-bit Address Descriptor resource types
 //! The module name is used primarily for error and debug messages.
 //! The __FILE__ macro is not very useful for this, because it
 //! usually includes the entire pathname to the module making the
@@ -1826,15 +1825,27 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
+
+const ACPI_IO_RANGE: u8 = 0x01i32 as u8;
+
+const ACPI_MEMORY_RANGE: u8 = 0x00i32 as u8;
 
 unsafe extern "C" {
     fn acpi_ut_track_stack_ptr();
-    fn acpi_rs_convert_aml_to_resource(arg0: *mut acpi_resource, arg1: *mut aml_resource, arg2: *mut acpi_rsconvert_info) -> u32;
-    fn acpi_rs_convert_resource_to_aml(arg0: *mut acpi_resource, arg1: *mut aml_resource, arg2: *mut acpi_rsconvert_info) -> u32;
+    fn acpi_rs_convert_aml_to_resource(
+        arg0: *mut acpi_resource,
+        arg1: *mut aml_resource,
+        arg2: *mut acpi_rsconvert_info,
+    ) -> u32;
+    fn acpi_rs_convert_resource_to_aml(
+        arg0: *mut acpi_resource,
+        arg1: *mut aml_resource,
+        arg2: *mut acpi_rsconvert_info,
+    ) -> u32;
 }
 
 #[repr(C)]
@@ -1849,14 +1860,12 @@ struct acpi_resource_irq {
     __slate_anon_6: __SlateRecord_acrestyp_h_145,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acrestyp_h_145 {
     interrupt: u8,
     __slate_anon_1: __SlateRecord_acrestyp_h_147,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1865,12 +1874,9 @@ struct __SlateRecord_acrestyp_h_147 {
     interrupts: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_acrestyp_h_147_2 {
-}
-
+struct __SlateRecord_acrestyp_h_147_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1882,14 +1888,12 @@ struct acpi_resource_dma {
     __slate_anon_4: __SlateRecord_acrestyp_h_156,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acrestyp_h_156 {
     channel: u8,
     __slate_anon_1: __SlateRecord_acrestyp_h_158,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1898,12 +1902,9 @@ struct __SlateRecord_acrestyp_h_158 {
     channels: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_acrestyp_h_158_2 {
-}
-
+struct __SlateRecord_acrestyp_h_158_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1912,7 +1913,6 @@ struct acpi_resource_start_dependent {
     compatibility_priority: u8,
     performance_robustness: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1924,14 +1924,12 @@ struct acpi_resource_io {
     maximum: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_fixed_io {
     address: u16,
     address_length: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1941,14 +1939,12 @@ struct acpi_resource_fixed_dma {
     width: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_vendor {
     byte_length: u16,
     byte_data: [u8; 0],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1959,13 +1955,11 @@ struct acpi_resource_vendor_typed {
     byte_data: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_end_tag {
     checksum: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1977,7 +1971,6 @@ struct acpi_resource_memory24 {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_memory32 {
@@ -1988,7 +1981,6 @@ struct acpi_resource_memory32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_fixed_memory32 {
@@ -1996,7 +1988,6 @@ struct acpi_resource_fixed_memory32 {
     address: u32,
     address_length: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2007,7 +1998,6 @@ struct acpi_memory_attribute {
     translation: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_io_attribute {
@@ -2017,7 +2007,6 @@ struct acpi_io_attribute {
     reserved1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_resource_attribute {
@@ -2026,14 +2015,12 @@ union acpi_resource_attribute {
     type_specific: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_label {
     string_length: u16,
     string_ptr: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2042,7 +2029,6 @@ struct acpi_resource_source {
     string_length: u16,
     string_ptr: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2054,7 +2040,6 @@ struct acpi_address16_attribute {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_address32_attribute {
@@ -2064,7 +2049,6 @@ struct acpi_address32_attribute {
     translation_offset: u32,
     address_length: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2076,7 +2060,6 @@ struct acpi_address64_attribute {
     address_length: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_address {
@@ -2087,7 +2070,6 @@ struct acpi_resource_address {
     max_address_fixed: u8,
     info: acpi_resource_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2102,7 +2084,6 @@ struct acpi_resource_address16 {
     resource_source: acpi_resource_source,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_address32 {
@@ -2116,7 +2097,6 @@ struct acpi_resource_address32 {
     resource_source: acpi_resource_source,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_address64 {
@@ -2129,7 +2109,6 @@ struct acpi_resource_address64 {
     address: acpi_address64_attribute,
     resource_source: acpi_resource_source,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2145,7 +2124,6 @@ struct acpi_resource_extended_address64 {
     type_specific: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_extended_irq {
@@ -2159,14 +2137,12 @@ struct acpi_resource_extended_irq {
     __slate_anon_7: __SlateRecord_acrestyp_h_341,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acrestyp_h_341 {
     interrupt: u32,
     __slate_anon_1: __SlateRecord_acrestyp_h_343,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2175,12 +2151,9 @@ struct __SlateRecord_acrestyp_h_343 {
     interrupts: [u32; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_acrestyp_h_343_2 {
-}
-
+struct __SlateRecord_acrestyp_h_343_2 {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2191,7 +2164,6 @@ struct acpi_resource_generic_register {
     access_size: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2214,7 +2186,6 @@ struct acpi_resource_gpio {
     vendor_data: *mut u8,
 }
 
-
 // For values, see Producer/Consumer above
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2230,7 +2201,6 @@ struct acpi_resource_common_serialbus {
     resource_source: acpi_resource_source,
     vendor_data: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2250,7 +2220,6 @@ struct acpi_resource_i2c_serialbus {
     connection_speed: u32,
     lvr: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2273,7 +2242,6 @@ struct acpi_resource_spi_serialbus {
     device_selection: u16,
     connection_speed: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2299,7 +2267,6 @@ struct acpi_resource_uart_serialbus {
     default_baud_rate: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_csi2_serialbus {
@@ -2317,7 +2284,6 @@ struct acpi_resource_csi2_serialbus {
     phy_type: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_pin_function {
@@ -2331,7 +2297,6 @@ struct acpi_resource_pin_function {
     pin_table: *mut u16,
     vendor_data: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2348,7 +2313,6 @@ struct acpi_resource_pin_config {
     vendor_data: *mut u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_clock_input {
@@ -2359,7 +2323,6 @@ struct acpi_resource_clock_input {
     frequency_numerator: u32,
     resource_source: acpi_resource_source,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2372,7 +2335,6 @@ struct acpi_resource_pin_group {
     resource_label: acpi_resource_label,
     vendor_data: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2387,7 +2349,6 @@ struct acpi_resource_pin_group_function {
     vendor_data: *mut u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_pin_group_config {
@@ -2401,7 +2362,6 @@ struct acpi_resource_pin_group_config {
     resource_source_label: acpi_resource_label,
     vendor_data: *mut u8,
 }
-
 
 // ACPI 3.0
 #[repr(C)]
@@ -2440,7 +2400,6 @@ union acpi_resource_data {
     address: acpi_resource_address,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource {
@@ -2449,13 +2408,11 @@ struct acpi_resource {
     data: acpi_resource_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_small_header {
     descriptor_type: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2465,7 +2422,6 @@ struct aml_resource_irq {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_dma {
@@ -2474,7 +2430,6 @@ struct aml_resource_dma {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_start_dependent {
@@ -2482,13 +2437,11 @@ struct aml_resource_start_dependent {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_end_dependent {
     descriptor_type: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2501,7 +2454,6 @@ struct aml_resource_io {
     address_length: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_fixed_io {
@@ -2510,13 +2462,11 @@ struct aml_resource_fixed_io {
     address_length: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_vendor_small {
     descriptor_type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2524,7 +2474,6 @@ struct aml_resource_end_tag {
     descriptor_type: u8,
     checksum: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2535,7 +2484,6 @@ struct aml_resource_fixed_dma {
     width: u8,
 }
 
-
 // LARGE descriptors
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2543,7 +2491,6 @@ struct aml_resource_large_header {
     descriptor_type: u8,
     resource_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2557,14 +2504,12 @@ struct aml_resource_memory24 {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_vendor_large {
     descriptor_type: u8,
     resource_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2578,7 +2523,6 @@ struct aml_resource_memory32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_fixed_memory32 {
@@ -2589,7 +2533,6 @@ struct aml_resource_fixed_memory32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_address {
@@ -2599,7 +2542,6 @@ struct aml_resource_address {
     flags: u8,
     specific_flags: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2619,7 +2561,6 @@ struct aml_resource_extended_address64 {
     type_specific: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_address64 {
@@ -2634,7 +2575,6 @@ struct aml_resource_address64 {
     translation_offset: u64,
     address_length: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2651,7 +2591,6 @@ struct aml_resource_address32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_address16 {
@@ -2667,7 +2606,6 @@ struct aml_resource_address16 {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_extended_irq {
@@ -2678,14 +2616,12 @@ struct aml_resource_extended_irq {
     __slate_anon_4: __SlateRecord_amlresrc_h_264,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 union __SlateRecord_amlresrc_h_264 {
     interrupt: u32,
     __slate_anon_1: __SlateRecord_amlresrc_h_266,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2694,12 +2630,9 @@ struct __SlateRecord_amlresrc_h_266 {
     interrupts: [u32; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_amlresrc_h_266_2 {
-}
-
+struct __SlateRecord_amlresrc_h_266_2 {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2712,7 +2645,6 @@ struct aml_resource_generic_register {
     access_size: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2733,7 +2665,6 @@ struct aml_resource_gpio {
     vendor_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_common_serialbus {
@@ -2748,7 +2679,6 @@ struct aml_resource_common_serialbus {
     type_data_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_csi2_serialbus {
@@ -2762,7 +2692,6 @@ struct aml_resource_csi2_serialbus {
     type_revision_id: u8,
     type_data_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2779,7 +2708,6 @@ struct aml_resource_i2c_serialbus {
     connection_speed: u32,
     slave_address: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2800,7 +2728,6 @@ struct aml_resource_spi_serialbus {
     device_selection: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_uart_serialbus {
@@ -2820,7 +2747,6 @@ struct aml_resource_uart_serialbus {
     lines_enabled: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_pin_function {
@@ -2836,7 +2762,6 @@ struct aml_resource_pin_function {
     vendor_offset: u16,
     vendor_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2854,7 +2779,6 @@ struct aml_resource_pin_config {
     vendor_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_clock_input {
@@ -2865,7 +2789,6 @@ struct aml_resource_clock_input {
     frequency_divisor: u16,
     frequency_numerator: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2879,7 +2802,6 @@ struct aml_resource_pin_group {
     vendor_offset: u16,
     vendor_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2896,7 +2818,6 @@ struct aml_resource_pin_group_function {
     vendor_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_pin_group_config {
@@ -2912,7 +2833,6 @@ struct aml_resource_pin_group_config {
     vendor_offset: u16,
     vendor_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2957,7 +2877,6 @@ union aml_resource {
     byte_item: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_rsconvert_info {
@@ -2967,14 +2886,34 @@ struct acpi_rsconvert_info {
     value: u8,
 }
 
+const ACPI_RSC_INITGET: u32 = 0;
+
+const ACPI_RSC_INITSET: u32 = 1;
+
+const ACPI_RSC_FLAGINIT: u32 = 2;
+
+const ACPI_RSC_1BITFLAG: u32 = 3;
+
+const ACPI_RSC_2BITFLAG: u32 = 4;
+
+const ACPI_RSC_ADDRESS: u32 = 7;
+
+const ACPI_RSC_MOVE8: u32 = 26;
+
+const ACPI_RSC_MOVE16: u32 = 27;
+
+const ACPI_RSC_MOVE32: u32 = 28;
+
+const ACPI_RSC_MOVE64: u32 = 29;
+
+const ACPI_RSC_SOURCE: u32 = 31;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static _acpi_module_name: [u8; 7] = [114, 115, 97, 100, 100, 114, 0];
+static _acpi_module_name: [u8; 7] = *b"rsaddr\0";
 
 /// acpi_rs_convert_address16 - All WORD (16-bit) address resources
 /// Resource Type, General Flags, and Type-Specific Flags
@@ -2986,7 +2925,43 @@ static _acpi_module_name: [u8; 7] = [114, 115, 97, 100, 100, 114, 0];
 /// Address Length
 /// Optional resource_source (Index and String)
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_address16: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 11u8, aml_offset: (8u64.wrapping_add(core::mem::size_of::<acpi_resource_address16>() as u64) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 136u8, aml_offset: (core::mem::size_of::<aml_resource_address16>() as u64) as u8, value: 0u8 }, acpi_rsconvert_info { opcode: 7u8, resource_offset: 0u8, aml_offset: 0u8, value: 0u8 }, acpi_rsconvert_info { opcode: 27u8, resource_offset: 17u8, aml_offset: 6u8, value: 5u8 }, acpi_rsconvert_info { opcode: 31u8, resource_offset: 27u8, aml_offset: 0u8, value: (core::mem::size_of::<aml_resource_address16>() as u64) as u8 }]);
+static mut acpi_rs_convert_address16: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 11u8,
+            aml_offset: (8u64
+                .wrapping_add(core::mem::size_of::<acpi_resource_address16>() as u64)
+                as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 136u8,
+            aml_offset: core::mem::size_of::<aml_resource_address16>() as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_ADDRESS as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE16 as u8,
+            resource_offset: 17u64 as u8,
+            aml_offset: 6u64 as u8,
+            value: 5u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_SOURCE as u8,
+            resource_offset: 27u64 as u8,
+            aml_offset: 0u8,
+            value: core::mem::size_of::<aml_resource_address16>() as u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_address32 - All DWORD (32-bit) address resources
 /// Resource Type, General Flags, and Type-Specific Flags
@@ -2998,7 +2973,43 @@ static mut acpi_rs_convert_address16: __SlateAlign16<[acpi_rsconvert_info; 5]> =
 /// Address Length
 /// Optional resource_source (Index and String)
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_address32: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 12u8, aml_offset: (8u64.wrapping_add(core::mem::size_of::<acpi_resource_address32>() as u64) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 135u8, aml_offset: (core::mem::size_of::<aml_resource_address32>() as u64) as u8, value: 0u8 }, acpi_rsconvert_info { opcode: 7u8, resource_offset: 0u8, aml_offset: 0u8, value: 0u8 }, acpi_rsconvert_info { opcode: 28u8, resource_offset: 17u8, aml_offset: 6u8, value: 5u8 }, acpi_rsconvert_info { opcode: 31u8, resource_offset: 37u8, aml_offset: 0u8, value: (core::mem::size_of::<aml_resource_address32>() as u64) as u8 }]);
+static mut acpi_rs_convert_address32: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 12u8,
+            aml_offset: (8u64
+                .wrapping_add(core::mem::size_of::<acpi_resource_address32>() as u64)
+                as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 135u8,
+            aml_offset: core::mem::size_of::<aml_resource_address32>() as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_ADDRESS as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE32 as u8,
+            resource_offset: 17u64 as u8,
+            aml_offset: 6u64 as u8,
+            value: 5u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_SOURCE as u8,
+            resource_offset: 37u64 as u8,
+            aml_offset: 0u8,
+            value: core::mem::size_of::<aml_resource_address32>() as u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_address64 - All QWORD (64-bit) address resources
 /// Resource Type, General Flags, and Type-Specific Flags
@@ -3010,7 +3021,43 @@ static mut acpi_rs_convert_address32: __SlateAlign16<[acpi_rsconvert_info; 5]> =
 /// Address Length
 /// Optional resource_source (Index and String)
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_address64: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 13u8, aml_offset: (8u64.wrapping_add(core::mem::size_of::<acpi_resource_address64>() as u64) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 138u8, aml_offset: (core::mem::size_of::<aml_resource_address64>() as u64) as u8, value: 0u8 }, acpi_rsconvert_info { opcode: 7u8, resource_offset: 0u8, aml_offset: 0u8, value: 0u8 }, acpi_rsconvert_info { opcode: 29u8, resource_offset: 17u8, aml_offset: 6u8, value: 5u8 }, acpi_rsconvert_info { opcode: 31u8, resource_offset: 57u8, aml_offset: 0u8, value: (core::mem::size_of::<aml_resource_address64>() as u64) as u8 }]);
+static mut acpi_rs_convert_address64: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 13u8,
+            aml_offset: (8u64
+                .wrapping_add(core::mem::size_of::<acpi_resource_address64>() as u64)
+                as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 138u8,
+            aml_offset: core::mem::size_of::<aml_resource_address64>() as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_ADDRESS as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE64 as u8,
+            resource_offset: 17u64 as u8,
+            aml_offset: 6u64 as u8,
+            value: 5u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_SOURCE as u8,
+            resource_offset: 57u64 as u8,
+            aml_offset: 0u8,
+            value: core::mem::size_of::<aml_resource_address64>() as u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_ext_address64 - All Extended (64-bit) address resources
 /// Resource Type, General Flags, and Type-Specific Flags
@@ -3023,20 +3070,159 @@ static mut acpi_rs_convert_address64: __SlateAlign16<[acpi_rsconvert_info; 5]> =
 /// Address Length
 /// Type-Specific Attribute
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_ext_address64: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 14u8, aml_offset: (8u64.wrapping_add(core::mem::size_of::<acpi_resource_extended_address64>() as u64) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 139u8, aml_offset: (core::mem::size_of::<aml_resource_extended_address64>() as u64) as u8, value: 0u8 }, acpi_rsconvert_info { opcode: 7u8, resource_offset: 0u8, aml_offset: 0u8, value: 0u8 }, acpi_rsconvert_info { opcode: 26u8, resource_offset: 17u8, aml_offset: 6u8, value: 1u8 }, acpi_rsconvert_info { opcode: 29u8, resource_offset: 18u8, aml_offset: 8u8, value: 6u8 }]);
+static mut acpi_rs_convert_ext_address64: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 14u8,
+            aml_offset: (8u64
+                .wrapping_add(
+                    core::mem::size_of::<acpi_resource_extended_address64>() as u64,
+                ) as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 139u8,
+            aml_offset: core::mem::size_of::<aml_resource_extended_address64>() as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_ADDRESS as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE8 as u8,
+            resource_offset: 17u64 as u8,
+            aml_offset: 6u64 as u8,
+            value: 1u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE64 as u8,
+            resource_offset: 18u64 as u8,
+            aml_offset: 8u64 as u8,
+            value: 6u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_general_flags - Flags common to all address descriptors
 /// Resource Type (Memory, Io, bus_number, etc.)
 /// General flags - Consume, Decode, min_fixed, max_fixed
-static mut acpi_rs_convert_general_flags: __SlateAlign16<[acpi_rsconvert_info; 6]> = __SlateAlign16([acpi_rsconvert_info { opcode: 2u8, resource_offset: 0u8, aml_offset: 4u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 6]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 26u8, resource_offset: 8u8, aml_offset: 3u8, value: 1u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 9u8, aml_offset: 4u8, value: 0u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 10u8, aml_offset: 4u8, value: 1u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 11u8, aml_offset: 4u8, value: 2u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 12u8, aml_offset: 4u8, value: 3u8 }]);
+static mut acpi_rs_convert_general_flags: __SlateAlign16<[acpi_rsconvert_info; 6]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_FLAGINIT as u8,
+            resource_offset: 0u8,
+            aml_offset: 4u64 as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE8 as u8,
+            resource_offset: 8u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 1u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 9u64 as u8,
+            aml_offset: 4u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 10u64 as u8,
+            aml_offset: 4u64 as u8,
+            value: 1u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 11u64 as u8,
+            aml_offset: 4u64 as u8,
+            value: 2u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 12u64 as u8,
+            aml_offset: 4u64 as u8,
+            value: 3u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_mem_flags - Flags common to Memory address descriptors
 /// Memory-specific flags
-static mut acpi_rs_convert_mem_flags: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16([acpi_rsconvert_info { opcode: 2u8, resource_offset: 0u8, aml_offset: 5u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 13u8, aml_offset: 5u8, value: 0u8 }, acpi_rsconvert_info { opcode: 4u8, resource_offset: 14u8, aml_offset: 5u8, value: 1u8 }, acpi_rsconvert_info { opcode: 4u8, resource_offset: 15u8, aml_offset: 5u8, value: 3u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 16u8, aml_offset: 5u8, value: 5u8 }]);
+static mut acpi_rs_convert_mem_flags: __SlateAlign16<[acpi_rsconvert_info; 5]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_FLAGINIT as u8,
+            resource_offset: 0u8,
+            aml_offset: 5u64 as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 5]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 13u64 as u8,
+            aml_offset: 5u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_2BITFLAG as u8,
+            resource_offset: 14u64 as u8,
+            aml_offset: 5u64 as u8,
+            value: 1u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_2BITFLAG as u8,
+            resource_offset: 15u64 as u8,
+            aml_offset: 5u64 as u8,
+            value: 3u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 16u64 as u8,
+            aml_offset: 5u64 as u8,
+            value: 5u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_io_flags - Flags common to I/O address descriptors
 /// I/O-specific flags
-static mut acpi_rs_convert_io_flags: __SlateAlign16<[acpi_rsconvert_info; 4]> = __SlateAlign16([acpi_rsconvert_info { opcode: 2u8, resource_offset: 0u8, aml_offset: 5u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 4]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 4u8, resource_offset: 13u8, aml_offset: 5u8, value: 0u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 14u8, aml_offset: 5u8, value: 4u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 15u8, aml_offset: 5u8, value: 5u8 }]);
+static mut acpi_rs_convert_io_flags: __SlateAlign16<[acpi_rsconvert_info; 4]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_FLAGINIT as u8,
+            resource_offset: 0u8,
+            aml_offset: 5u64 as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_2BITFLAG as u8,
+            resource_offset: 13u64 as u8,
+            aml_offset: 5u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 14u64 as u8,
+            aml_offset: 5u64 as u8,
+            value: 4u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 15u64 as u8,
+            aml_offset: 5u64 as u8,
+            value: 5u8,
+        },
+    ],
+);
 
 // FUNCTION:    acpi_rs_get_address_common
 //
@@ -3048,28 +3234,56 @@ static mut acpi_rs_convert_io_flags: __SlateAlign16<[acpi_rsconvert_info; 4]> = 
 // DESCRIPTION: Convert common flag fields from a raw AML resource descriptor
 //              to an internal resource descriptor
 #[unsafe(no_mangle)]
-extern "C" fn acpi_rs_get_address_common(resource: *mut acpi_resource, aml: *mut aml_resource) -> u8 {
-ACPI_FUNCTION_ENTRY!();
-// Validate the Resource Type
-if ((unsafe { (*aml).address.resource_type }) as i32) > 2 && ((unsafe { (*aml).address.resource_type }) as i32) < 192 && ((unsafe { (*aml).address.resource_type }) as i32) != 10 {
-return false as u8;
-}
-// Get the Resource Type and General Flags
-unsafe { acpi_rs_convert_aml_to_resource(resource, aml, core::ptr::addr_of_mut!(acpi_rs_convert_general_flags.0) as *mut acpi_rsconvert_info) };
-// Get the Type-Specific Flags (Memory and I/O descriptors only)
-if ((unsafe { (*resource).data.address.resource_type }) as i32) == 0 {
-unsafe { acpi_rs_convert_aml_to_resource(resource, aml, core::ptr::addr_of_mut!(acpi_rs_convert_mem_flags.0) as *mut acpi_rsconvert_info) };
-} else {
-if ((unsafe { (*resource).data.address.resource_type }) as i32) == 1 {
-unsafe { acpi_rs_convert_aml_to_resource(resource, aml, core::ptr::addr_of_mut!(acpi_rs_convert_io_flags.0) as *mut acpi_rsconvert_info) };
-} else {
-// Generic resource type, just grab the type_specific byte
-unsafe {
-(*resource).data.address.info.type_specific = (*aml).address.specific_flags;
-}
-}
-}
-true as u8
+extern "C" fn acpi_rs_get_address_common(
+    resource: *mut acpi_resource,
+    aml: *mut aml_resource,
+) -> u8 {
+    ACPI_FUNCTION_ENTRY!();
+    // Validate the Resource Type
+    if (unsafe { (*aml).address.resource_type as i32 }) > 2
+        && (unsafe { (*aml).address.resource_type as i32 }) < 0xc0
+        && (unsafe { (*aml).address.resource_type as i32 }) != 0x0a {
+        return false as u8;
+    }
+    // Get the Resource Type and General Flags
+    unsafe {
+        acpi_rs_convert_aml_to_resource(
+            resource,
+            aml,
+            core::ptr::addr_of_mut!(acpi_rs_convert_general_flags.0)
+                as *mut acpi_rsconvert_info,
+        )
+    };
+    // Get the Type-Specific Flags (Memory and I/O descriptors only)
+    if (unsafe { (*resource).data.address.resource_type as i32 })
+        == (ACPI_MEMORY_RANGE as i32) {
+        unsafe {
+            acpi_rs_convert_aml_to_resource(
+                resource,
+                aml,
+                core::ptr::addr_of_mut!(acpi_rs_convert_mem_flags.0)
+                    as *mut acpi_rsconvert_info,
+            )
+        };
+    } else {
+        if (unsafe { (*resource).data.address.resource_type as i32 })
+            == (ACPI_IO_RANGE as i32) {
+            unsafe {
+                acpi_rs_convert_aml_to_resource(
+                    resource,
+                    aml,
+                    core::ptr::addr_of_mut!(acpi_rs_convert_io_flags.0)
+                        as *mut acpi_rsconvert_info,
+                )
+            };
+        } else {
+            // Generic resource type, just grab the type_specific byte
+            unsafe {
+                (*resource).data.address.info.type_specific = (*aml).address.specific_flags;
+            }
+        }
+    }
+    true as u8
 }
 
 // FUNCTION:    acpi_rs_set_address_common
@@ -3082,21 +3296,47 @@ true as u8
 // DESCRIPTION: Convert common flag fields from a resource descriptor to an
 //              AML descriptor
 #[unsafe(no_mangle)]
-extern "C" fn acpi_rs_set_address_common(aml: *mut aml_resource, resource: *mut acpi_resource) {
-ACPI_FUNCTION_ENTRY!();
-// Set the Resource Type and General Flags
-unsafe { acpi_rs_convert_resource_to_aml(resource, aml, core::ptr::addr_of_mut!(acpi_rs_convert_general_flags.0) as *mut acpi_rsconvert_info) };
-// Set the Type-Specific Flags (Memory and I/O descriptors only)
-if ((unsafe { (*resource).data.address.resource_type }) as i32) == 0 {
-unsafe { acpi_rs_convert_resource_to_aml(resource, aml, core::ptr::addr_of_mut!(acpi_rs_convert_mem_flags.0) as *mut acpi_rsconvert_info) };
-} else {
-if ((unsafe { (*resource).data.address.resource_type }) as i32) == 1 {
-unsafe { acpi_rs_convert_resource_to_aml(resource, aml, core::ptr::addr_of_mut!(acpi_rs_convert_io_flags.0) as *mut acpi_rsconvert_info) };
-} else {
-// Generic resource type, just copy the type_specific byte
-unsafe {
-(*aml).address.specific_flags = (*resource).data.address.info.type_specific;
-}
-}
-}
+extern "C" fn acpi_rs_set_address_common(
+    aml: *mut aml_resource,
+    resource: *mut acpi_resource,
+) {
+    ACPI_FUNCTION_ENTRY!();
+    // Set the Resource Type and General Flags
+    unsafe {
+        acpi_rs_convert_resource_to_aml(
+            resource,
+            aml,
+            core::ptr::addr_of_mut!(acpi_rs_convert_general_flags.0)
+                as *mut acpi_rsconvert_info,
+        )
+    };
+    // Set the Type-Specific Flags (Memory and I/O descriptors only)
+    if (unsafe { (*resource).data.address.resource_type as i32 })
+        == (ACPI_MEMORY_RANGE as i32) {
+        unsafe {
+            acpi_rs_convert_resource_to_aml(
+                resource,
+                aml,
+                core::ptr::addr_of_mut!(acpi_rs_convert_mem_flags.0)
+                    as *mut acpi_rsconvert_info,
+            )
+        };
+    } else {
+        if (unsafe { (*resource).data.address.resource_type as i32 })
+            == (ACPI_IO_RANGE as i32) {
+            unsafe {
+                acpi_rs_convert_resource_to_aml(
+                    resource,
+                    aml,
+                    core::ptr::addr_of_mut!(acpi_rs_convert_io_flags.0)
+                        as *mut acpi_rsconvert_info,
+                )
+            };
+        } else {
+            // Generic resource type, just copy the type_specific byte
+            unsafe {
+                (*aml).address.specific_flags = (*resource).data.address.info.type_specific;
+            }
+        }
+    }
 }

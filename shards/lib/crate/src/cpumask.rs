@@ -59,13 +59,6 @@
 //! the symbol table so that objtool can reference it when it generates the
 //! .static_call_sites section.
 //! inhibit tail-call optimization
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
 //! LLVM integrated assembler cam merge adjacent string literals (like
@@ -2276,39 +2269,91 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__7 {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_97>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_67>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__2 {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_207>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__11 {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_316>() as i32
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_67>() as i32
-};
-}
-
-macro_rules! GENMASK_INPUT_CHECK__2 {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_207>() as i32
-};
-}
-
-macro_rules! GENMASK_INPUT_CHECK__8 {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_316>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO!()
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK__9 {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_97>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO__7!()
+    };
+}
+
+macro_rules! GENMASK_INPUT_CHECK__2 {
+    () => {
+        BUILD_BUG_ON_ZERO__2!()
+    };
+}
+
+macro_rules! GENMASK_INPUT_CHECK__11 {
+    () => {
+        BUILD_BUG_ON_ZERO__11!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2320,37 +2365,13 @@ core::mem::size_of::<__SlateRecord_find_h_97>() as i32
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE__2 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__2!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
-}
-
-/// Generate a mask for the specified type @t. Additional checks are made to
-/// guarantee the value returned fits in that type, relying on
-/// -Wshift-count-overflow compiler check to detect incompatible arguments.
-/// For example, all these create build errors or warnings:
-///
-/// - GENMASK(15, 20): wrong argument order
-/// - GENMASK(72, 15): doesn't fit unsigned long
-/// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
-}
-
-/// Generate a mask for the specified type @t. Additional checks are made to
-/// guarantee the value returned fits in that type, relying on
-/// -Wshift-count-overflow compiler check to detect incompatible arguments.
-/// For example, all these create build errors or warnings:
-///
-/// - GENMASK(15, 20): wrong argument order
-/// - GENMASK(72, 15): doesn't fit unsigned long
-/// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__8 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__9!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__2!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2362,39 +2383,79 @@ macro_rules! GENMASK_TYPE__8 {
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE__10 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__8!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__9!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
+}
+
+/// Generate a mask for the specified type @t. Additional checks are made to
+/// guarantee the value returned fits in that type, relying on
+/// -Wshift-count-overflow compiler check to detect incompatible arguments.
+/// For example, all these create build errors or warnings:
+///
+/// - GENMASK(15, 20): wrong argument order
+/// - GENMASK(72, 15): doesn't fit unsigned long
+/// - GENMASK_U32(33, 15): doesn't fit in a u32
+macro_rules! GENMASK_TYPE {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
+}
+
+/// Generate a mask for the specified type @t. Additional checks are made to
+/// guarantee the value returned fits in that type, relying on
+/// -Wshift-count-overflow compiler check to detect incompatible arguments.
+/// For example, all these create build errors or warnings:
+///
+/// - GENMASK(15, 20): wrong argument order
+/// - GENMASK(72, 15): doesn't fit unsigned long
+/// - GENMASK_U32(33, 15): doesn't fit in a u32
+macro_rules! GENMASK_TYPE__11 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__11!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
+}
+
+macro_rules! GENMASK__7 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__11!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK {
-($h:expr, $l:expr) => {
-GENMASK_TYPE!(u64, $h, $l)
-};
-}
-
-macro_rules! GENMASK__10 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__8!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK__2 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__2!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__2!(u64, $h, $l)
+    };
 }
 
-macro_rules! GENMASK__11 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__10!(u64, $h, $l)
-};
+macro_rules! GENMASK__10 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__10!(u64, $h, $l)
+    };
 }
 
 macro_rules! __READ_ONCE {
-($x:expr) => {
-unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i32) }
-};
+    ($x:expr) => {
+        unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i32) }
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -2402,9 +2463,13 @@ unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i32) }
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -2430,15 +2495,19 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros(
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2451,14 +2520,10 @@ __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr__2 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
+        __vpp_verify;
+    };
 }
 
 /// cpumask_bits - get the bits in a cpumask
@@ -2467,17 +2532,17 @@ break;
 /// You should only assume nr_cpu_ids bits of this mask are valid.  This is
 /// a macro so it's const-correct.
 macro_rules! cpumask_bits {
-($maskp:expr) => {
-unsafe { (*$maskp).bits.as_ptr() as *const u64 }
-};
+    ($maskp:expr) => {
+        unsafe { (*$maskp).bits.as_ptr() }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2488,36 +2553,44 @@ macro_rules! is_signed_type {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
+const small_cpumask_bits: u32 = 64i32 as u32;
+
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut nr_cpu_ids: u32;
     static mut __cpu_online_mask: cpumask;
-    static mut __num_online_cpus: __SlateRecord_types_h_190;
+    static mut __num_online_cpus: __SlateRecord_types_h_188;
     fn __bad_size_call_parameter();
     fn _find_next_bit(arg0: *const u64, arg1: u64, arg2: u64) -> u64;
-    fn _find_next_and_bit(arg0: *const u64, arg1: *const u64, arg2: u64, arg3: u64) -> u64;
+    fn _find_next_and_bit(
+        arg0: *const u64,
+        arg1: *const u64,
+        arg2: u64,
+        arg3: u64,
+    ) -> u64;
     fn _find_first_bit(arg0: *const u64, arg1: u64) -> u64;
     fn _find_first_and_bit(arg0: *const u64, arg1: *const u64, arg2: u64) -> u64;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
@@ -2532,10 +2605,9 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 // alpha modules require percpu variables to be defined as
 // weak to force the compiler to generate GOT based external
@@ -2573,8 +2645,7 @@ struct __SlateRecord_types_h_190 {
 // Add an offset to a pointer.  Use RELOC_HIDE() to prevent the compiler
 // from making incorrect assumptions about the pointer value.
 #[inline(always)]
-fn __this_cpu_preempt_check(op: *const u8) {
-}
+fn __this_cpu_preempt_check(op: *const u8) {}
 
 // Operations for contexts where we do not want to do any checks for
 // preemptions.  Unless strictly necessary, always use [__]this_cpu_*()
@@ -2591,48 +2662,43 @@ fn __this_cpu_preempt_check(op: *const u8) {
 // operations can be used without worrying about preemption or interrupt.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_67 {
-}
-
+struct __SlateRecord_find_h_67 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_97 {
-}
-
+struct __SlateRecord_find_h_97 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_207 {
-}
-
+struct __SlateRecord_find_h_207 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_316 {
-}
-
+struct __SlateRecord_find_h_316 {}
 
 #[inline(always)]
-fn arch_atomic_read(v: *const __SlateRecord_types_h_190) -> i32 {
-// Note for KASAN: we deliberately don't use READ_ONCE_NOCHECK() here,
-// it's non-inlined function that increases binary size and stack usage.
-__READ_ONCE!((*v).counter)
+fn arch_atomic_read(v: *const __SlateRecord_types_h_188) -> i32 {
+    // Note for KASAN: we deliberately don't use READ_ONCE_NOCHECK() here,
+    // it's non-inlined function that increases binary size and stack usage.
+    unsafe { __READ_ONCE!((*v).counter) }
 }
 
 #[inline(always)]
-fn raw_atomic_read(v: *const __SlateRecord_types_h_190) -> i32 {
-arch_atomic_read(v)
+fn raw_atomic_read(v: *const __SlateRecord_types_h_188) -> i32 {
+    arch_atomic_read(v)
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
@@ -2641,68 +2707,85 @@ word
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn find_next_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_next_bit(addr, size, offset) }
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_next_bit(addr, size, offset) }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_cpumask_local_spread: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_cpumask_any_and_distribute: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_cpumask_any_distribute: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym cpumask_local_spread, sym cpumask_any_and_distribute, sym cpumask_any_distribute, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_cpumask_local_spread: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_cpumask_any_and_distribute: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_cpumask_any_distribute: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym cpumask_local_spread,
+    sym cpumask_any_and_distribute,
+    sym cpumask_any_distribute,
+    options(att_syntax),
+);
 
 #[inline(always)]
-fn find_next_and_bit(addr1: *const u64, addr2: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr1 }) & unsafe { *addr2 } & GENMASK__10!(size.wrapping_sub(1), offset);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_next_and_bit(addr1, addr2, size, offset) }
+fn find_next_and_bit(
+    addr1: *const u64,
+    addr2: *const u64,
+    size: u64,
+    offset: u64,
+) -> u64 {
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr1 & *addr2 }) & GENMASK__10!(size.wrapping_sub(1), offset);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_next_and_bit(addr1, addr2, size, offset) }
 }
 
 #[inline(always)]
 fn find_first_bit(addr: *const u64, size: u64) -> u64 {
-if small_const_nbits!(size) {
-let val: u64 = (unsafe { *addr }) & GENMASK__2!(size.wrapping_sub(1), 0i32);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_first_bit(addr, size) }
+    if small_const_nbits!(size) {
+        let val: u64 = (unsafe { *addr }) & GENMASK__2!(size.wrapping_sub(1), 0i32);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_first_bit(addr, size) }
 }
 
 #[inline(always)]
 fn find_first_and_bit(addr1: *const u64, addr2: *const u64, size: u64) -> u64 {
-if small_const_nbits!(size) {
-let val: u64 = (unsafe { *addr1 }) & unsafe { *addr2 } & GENMASK__11!(size.wrapping_sub(1), 0i32);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_first_and_bit(addr1, addr2, size) }
+    if small_const_nbits!(size) {
+        let val: u64 = (unsafe { *addr1 & *addr2 })
+            & GENMASK__7!(size.wrapping_sub(1), 0i32);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_first_and_bit(addr1, addr2, size) }
 }
 
 #[inline(always)]
-fn find_next_and_bit_wrap(addr1: *const u64, addr2: *const u64, size: u64, offset: u64) -> u64 {
-let mut bit: u64 = find_next_and_bit(addr1, addr2, size, offset);
-if bit < size || offset == 0 {
-return bit;
-}
-bit = find_first_and_bit(addr1, addr2, offset);
-if bit < offset { bit } else { size }
+fn find_next_and_bit_wrap(
+    addr1: *const u64,
+    addr2: *const u64,
+    size: u64,
+    offset: u64,
+) -> u64 {
+    let mut bit: u64 = find_next_and_bit(addr1, addr2, size, offset);
+    if bit < size || offset == 0 {
+        return bit;
+    }
+    bit = find_first_and_bit(addr1, addr2, offset);
+    if bit < offset { bit } else { size }
 }
 
 #[inline(always)]
 fn find_next_bit_wrap(addr: *const u64, size: u64, offset: u64) -> u64 {
-let mut bit: u64 = find_next_bit(addr, size, offset);
-if bit < size || offset == 0 {
-return bit;
-}
-bit = find_first_bit(addr, offset);
-if bit < offset { bit } else { size }
+    let mut bit: u64 = find_next_bit(addr, size, offset);
+    if bit < size || offset == 0 {
+        return bit;
+    }
+    bit = find_first_bit(addr, offset);
+    if bit < offset { bit } else { size }
 }
 
 #[repr(C)]
@@ -2711,33 +2794,40 @@ struct cpumask {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
-fn cpu_max_bits_warn(cpu: u32, bits: u32) {
-}
+fn cpu_max_bits_warn(cpu: u32, bits: u32) {}
 
 #[inline(always)]
 fn cpumask_check(cpu: u32) -> u32 {
-cpu_max_bits_warn(cpu, 64u32);
-cpu
+    cpu_max_bits_warn(cpu, small_cpumask_bits);
+    cpu
 }
 
 #[inline(always)]
 fn cpumask_next_and_wrap(n: i32, src1p: *const cpumask, src2p: *const cpumask) -> u32 {
-// -1 is a legal arg here.
-if n != 1i32.wrapping_neg() {
-cpumask_check(n as u32);
-}
-find_next_and_bit_wrap(cpumask_bits!(src1p), cpumask_bits!(src2p), 64u64, n.wrapping_add(1) as u64) as u32
+    // -1 is a legal arg here.
+    if n != -1 {
+        cpumask_check(n as u32);
+    }
+    find_next_and_bit_wrap(
+        cpumask_bits!(src1p),
+        cpumask_bits!(src2p),
+        small_cpumask_bits as u64,
+        n.wrapping_add(1) as u64,
+    ) as u32
 }
 
 #[inline(always)]
 fn cpumask_next_wrap(n: i32, src: *const cpumask) -> u32 {
-// -1 is a legal arg here.
-if n != 1i32.wrapping_neg() {
-cpumask_check(n as u32);
-}
-find_next_bit_wrap(cpumask_bits!(src), 64u64, n.wrapping_add(1) as u64) as u32
+    // -1 is a legal arg here.
+    if n != -1 {
+        cpumask_check(n as u32);
+    }
+    find_next_bit_wrap(
+        cpumask_bits!(src),
+        small_cpumask_bits as u64,
+        n.wrapping_add(1) as u64,
+    ) as u32
 }
 
 // for_each_cpu - iterate over every cpu in a mask
@@ -2755,7 +2845,9 @@ find_next_bit_wrap(cpumask_bits!(src), 64u64, n.wrapping_add(1) as u64) as u32
 // This does the conversion, and can be used as a constant initializer.
 #[inline(always)]
 fn num_online_cpus() -> u32 {
-raw_atomic_read((unsafe { core::ptr::addr_of_mut!(__num_online_cpus) }) as *const __SlateRecord_types_h_190) as u32
+    raw_atomic_read(
+        core::ptr::addr_of_mut!(__num_online_cpus) as *const __SlateRecord_types_h_188,
+    ) as u32
 }
 
 /// These are not inline because of header tangles.
@@ -2790,41 +2882,52 @@ raw_atomic_read((unsafe { core::ptr::addr_of_mut!(__num_online_cpus) }) as *cons
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.cpumask.cpumask_local_spread")]
 extern "C" fn cpumask_local_spread(mut i: u32, node: i32) -> u32 {
-let mut cpu: u32 = 0;
-// Wrap: we always want a cpu.
-i %= num_online_cpus();
-cpu = (unsafe { sched_numa_find_nth_cpu(core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask, i as i32, node) }) as u32;
-let mut __v3: i64;
-let __ret_warn_on: i32 = (cpu >= unsafe { nr_cpu_ids }) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("485: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 485b - ., 3; .popsection\n# {0}", const 485 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_cpumask_local_spread_4, sym __slate_asm_string_cpumask_local_spread_5, const 117 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("486: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 486b - ., 4; .popsection\n# {0}", const 486 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-cpu
+    let mut cpu: u32 = 0;
+    // Wrap: we always want a cpu.
+    i %= num_online_cpus();
+    cpu = unsafe {
+        sched_numa_find_nth_cpu(
+            core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask,
+            i as i32,
+            node,
+        ) as u32
+    };
+    let __ret_warn_on: i32 = (cpu >= unsafe { nr_cpu_ids }) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "485: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 485b - ., 3; .popsection\n# {0}",
+                const 485i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_cpumask_local_spread_0,
+                sym __slate_asm_string_cpumask_local_spread_1,
+                const 117i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "486: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 486b - ., 4; .popsection\n# {0}",
+                const 486i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    cpu
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_cpumask_local_spread_487: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, i32) -> u32>, *mut ()>(Some(cpumask_local_spread)) };
+static mut __UNIQUE_ID_addressable_cpumask_local_spread_487: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, i32) -> u32>, *mut ()>(
+        Some(cpumask_local_spread),
+    )
+};
 
 #[unsafe(link_section = ".data..percpu")]
 static mut distribute_cpu_mask_prev: i32 = unsafe { core::mem::zeroed() };
@@ -2839,144 +2942,170 @@ static mut distribute_cpu_mask_prev: i32 = unsafe { core::mem::zeroed() };
 /// Return: >= nr_cpu_ids if the intersection is empty.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.cpumask.cpumask_any_and_distribute")]
-extern "C" fn cpumask_any_and_distribute(src1p: *const cpumask, src2p: *const cpumask) -> u32 {
-let mut next: u32 = 0;
-let mut prev: u32 = 0;
-// NOTE: our first selection will skip 0.
-let mut __v0: i32;
-__this_cpu_preempt_check(c"read".as_ptr() as *const u8);
-let mut __v1: i32;
-let mut pscr_ret__: i32 = 0;
-__verify_pcpu_ptr__2!();
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-let mut __v3: i32;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym distribute_cpu_mask_prev, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v3 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v3;
-}
-2 => {
-let mut __v5: i32;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym distribute_cpu_mask_prev, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v5 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v5;
-}
-4 => {
-let mut __v6: i32;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym distribute_cpu_mask_prev, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v6 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v6;
-}
-8 => {
-let mut __v7: i32;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym distribute_cpu_mask_prev, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v7 = pfo_val__ as i32;
-pscr_ret__ = __v7;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v1 = pscr_ret__;
-__v0 = __v1;
-prev = __v0 as u32;
-next = cpumask_next_and_wrap(prev as i32, src1p, src2p);
-if next < unsafe { nr_cpu_ids } {
-__this_cpu_preempt_check(c"write".as_ptr() as *const u8);
-loop {
-__verify_pcpu_ptr__2!();
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-loop {
-let mut pto_val__: u8 = ((next as u64) & 255) as u8;
-if false {
-let pto_tmp__: i32 = next as i32;
-}
-unsafe {
-core::arch::asm!("movb {1:l}, %gs:{0}(%rip)", sym distribute_cpu_mask_prev, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let mut pto_val__: u16 = ((next as u64) & 65535) as u16;
-if false {
-let pto_tmp__: i32 = next as i32;
-}
-unsafe {
-core::arch::asm!("movw {1:x}, %gs:{0}(%rip)", sym distribute_cpu_mask_prev, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let mut pto_val__: u32 = ((next as u64) & 4294967295) as u32;
-if false {
-let pto_tmp__: i32 = next as i32;
-}
-unsafe {
-core::arch::asm!("movl {1:e}, %gs:{0}(%rip)", sym distribute_cpu_mask_prev, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let mut pto_val__: u64 = next as u64;
-if false {
-let pto_tmp__: i32 = next as i32;
-}
-unsafe {
-core::arch::asm!("movq {1:r}, %gs:{0}(%rip)", sym distribute_cpu_mask_prev, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
-}
-next
+extern "C" fn cpumask_any_and_distribute(
+    src1p: *const cpumask,
+    src2p: *const cpumask,
+) -> u32 {
+    let mut next: u32 = 0;
+    let mut prev: u32 = 0;
+    // NOTE: our first selection will skip 0.
+    let mut __v0: i32;
+    __this_cpu_preempt_check(c"read".as_ptr() as *const u8);
+    let mut __v1: i32;
+    let mut pscr_ret__: i32 = 0;
+    __verify_pcpu_ptr__2!();
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            let mut __v2: i32;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym distribute_cpu_mask_prev,
+                        options(pure, readonly, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: i32;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym distribute_cpu_mask_prev,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: i32;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym distribute_cpu_mask_prev,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: i32;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym distribute_cpu_mask_prev,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v0 = __v1;
+    prev = __v0 as u32;
+    next = cpumask_next_and_wrap(prev as i32, src1p, src2p);
+    if next < unsafe { nr_cpu_ids } {
+        __this_cpu_preempt_check(c"write".as_ptr() as *const u8);
+        __verify_pcpu_ptr__2!();
+        match (const { core::mem::size_of::<i32>() }) as u64 {
+            1 => {
+                let pto_val__: u8 = ((next as u64) & 0xff) as u8;
+                if false {
+                    let mut pto_tmp__: i32 = 0;
+                    pto_tmp__ = next as i32;
+                    pto_tmp__;
+                }
+                unsafe {
+                    core::arch::asm!(
+                        "movb {1:l}, %gs:{0}(%rip)",
+                        sym distribute_cpu_mask_prev,
+                        in(reg) (pto_val__ as u8) as u32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            2 => {
+                let pto_val__: u16 = ((next as u64) & 0xffff) as u16;
+                if false {
+                    let mut pto_tmp__: i32 = 0;
+                    pto_tmp__ = next as i32;
+                    pto_tmp__;
+                }
+                unsafe {
+                    core::arch::asm!(
+                        "movw {1:x}, %gs:{0}(%rip)",
+                        sym distribute_cpu_mask_prev,
+                        in(reg) pto_val__,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            4 => {
+                let pto_val__: u32 = ((next as u64) & 0xffffffff) as u32;
+                if false {
+                    let mut pto_tmp__: i32 = 0;
+                    pto_tmp__ = next as i32;
+                    pto_tmp__;
+                }
+                unsafe {
+                    core::arch::asm!(
+                        "movl {1:e}, %gs:{0}(%rip)",
+                        sym distribute_cpu_mask_prev,
+                        in(reg) pto_val__,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            8 => {
+                let pto_val__: u64 = next as u64;
+                if false {
+                    let mut pto_tmp__: i32 = 0;
+                    pto_tmp__ = next as i32;
+                    pto_tmp__;
+                }
+                unsafe {
+                    core::arch::asm!(
+                        "movq {1:r}, %gs:{0}(%rip)",
+                        sym distribute_cpu_mask_prev,
+                        in(reg) pto_val__,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            _ => {
+                unsafe { __bad_size_call_parameter() };
+            }
+        }
+    }
+    next
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_cpumask_any_and_distribute_488: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const cpumask, *const cpumask) -> u32>, *mut ()>(Some(cpumask_any_and_distribute)) };
+static mut __UNIQUE_ID_addressable_cpumask_any_and_distribute_488: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const cpumask, *const cpumask) -> u32>, *mut ()>(
+        Some(cpumask_any_and_distribute),
+    )
+};
 
 /// cpumask_any_distribute - Return an arbitrary cpu from srcp
 /// @srcp: &cpumask for selection
@@ -2985,144 +3114,167 @@ static mut __UNIQUE_ID_addressable_cpumask_any_and_distribute_488: *mut () = uns
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.cpumask.cpumask_any_distribute")]
 extern "C" fn cpumask_any_distribute(srcp: *const cpumask) -> u32 {
-let mut next: u32 = 0;
-let mut prev: u32 = 0;
-// NOTE: our first selection will skip 0.
-let mut __v0: i32;
-__this_cpu_preempt_check(c"read".as_ptr() as *const u8);
-let mut __v1: i32;
-let mut pscr_ret__: i32 = 0;
-__verify_pcpu_ptr__2!();
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-let mut __v3: i32;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym distribute_cpu_mask_prev, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v3 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v3;
-}
-2 => {
-let mut __v5: i32;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym distribute_cpu_mask_prev, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v5 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v5;
-}
-4 => {
-let mut __v6: i32;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym distribute_cpu_mask_prev, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v6 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v6;
-}
-8 => {
-let mut __v7: i32;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym distribute_cpu_mask_prev, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v7 = pfo_val__ as i32;
-pscr_ret__ = __v7;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v1 = pscr_ret__;
-__v0 = __v1;
-prev = __v0 as u32;
-next = cpumask_next_wrap(prev as i32, srcp);
-if next < unsafe { nr_cpu_ids } {
-__this_cpu_preempt_check(c"write".as_ptr() as *const u8);
-loop {
-__verify_pcpu_ptr__2!();
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-loop {
-let mut pto_val__: u8 = ((next as u64) & 255) as u8;
-if false {
-let pto_tmp__: i32 = next as i32;
-}
-unsafe {
-core::arch::asm!("movb {1:l}, %gs:{0}(%rip)", sym distribute_cpu_mask_prev, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let mut pto_val__: u16 = ((next as u64) & 65535) as u16;
-if false {
-let pto_tmp__: i32 = next as i32;
-}
-unsafe {
-core::arch::asm!("movw {1:x}, %gs:{0}(%rip)", sym distribute_cpu_mask_prev, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let mut pto_val__: u32 = ((next as u64) & 4294967295) as u32;
-if false {
-let pto_tmp__: i32 = next as i32;
-}
-unsafe {
-core::arch::asm!("movl {1:e}, %gs:{0}(%rip)", sym distribute_cpu_mask_prev, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let mut pto_val__: u64 = next as u64;
-if false {
-let pto_tmp__: i32 = next as i32;
-}
-unsafe {
-core::arch::asm!("movq {1:r}, %gs:{0}(%rip)", sym distribute_cpu_mask_prev, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
-}
-next
+    let mut next: u32 = 0;
+    let mut prev: u32 = 0;
+    // NOTE: our first selection will skip 0.
+    let mut __v0: i32;
+    __this_cpu_preempt_check(c"read".as_ptr() as *const u8);
+    let mut __v1: i32;
+    let mut pscr_ret__: i32 = 0;
+    __verify_pcpu_ptr__2!();
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            let mut __v2: i32;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym distribute_cpu_mask_prev,
+                        options(pure, readonly, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: i32;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym distribute_cpu_mask_prev,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: i32;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym distribute_cpu_mask_prev,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: i32;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym distribute_cpu_mask_prev,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v0 = __v1;
+    prev = __v0 as u32;
+    next = cpumask_next_wrap(prev as i32, srcp);
+    if next < unsafe { nr_cpu_ids } {
+        __this_cpu_preempt_check(c"write".as_ptr() as *const u8);
+        __verify_pcpu_ptr__2!();
+        match (const { core::mem::size_of::<i32>() }) as u64 {
+            1 => {
+                let pto_val__: u8 = ((next as u64) & 0xff) as u8;
+                if false {
+                    let mut pto_tmp__: i32 = 0;
+                    pto_tmp__ = next as i32;
+                    pto_tmp__;
+                }
+                unsafe {
+                    core::arch::asm!(
+                        "movb {1:l}, %gs:{0}(%rip)",
+                        sym distribute_cpu_mask_prev,
+                        in(reg) (pto_val__ as u8) as u32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            2 => {
+                let pto_val__: u16 = ((next as u64) & 0xffff) as u16;
+                if false {
+                    let mut pto_tmp__: i32 = 0;
+                    pto_tmp__ = next as i32;
+                    pto_tmp__;
+                }
+                unsafe {
+                    core::arch::asm!(
+                        "movw {1:x}, %gs:{0}(%rip)",
+                        sym distribute_cpu_mask_prev,
+                        in(reg) pto_val__,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            4 => {
+                let pto_val__: u32 = ((next as u64) & 0xffffffff) as u32;
+                if false {
+                    let mut pto_tmp__: i32 = 0;
+                    pto_tmp__ = next as i32;
+                    pto_tmp__;
+                }
+                unsafe {
+                    core::arch::asm!(
+                        "movl {1:e}, %gs:{0}(%rip)",
+                        sym distribute_cpu_mask_prev,
+                        in(reg) pto_val__,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            8 => {
+                let pto_val__: u64 = next as u64;
+                if false {
+                    let mut pto_tmp__: i32 = 0;
+                    pto_tmp__ = next as i32;
+                    pto_tmp__;
+                }
+                unsafe {
+                    core::arch::asm!(
+                        "movq {1:r}, %gs:{0}(%rip)",
+                        sym distribute_cpu_mask_prev,
+                        in(reg) pto_val__,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            _ => {
+                unsafe { __bad_size_call_parameter() };
+            }
+        }
+    }
+    next
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_cpumask_any_distribute_489: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const cpumask) -> u32>, *mut ()>(Some(cpumask_any_distribute)) };
+static mut __UNIQUE_ID_addressable_cpumask_any_distribute_489: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const cpumask) -> u32>, *mut ()>(
+        Some(cpumask_any_distribute),
+    )
+};
 
-static __slate_asm_string_cpumask_local_spread_4: [u8; 1] = *b"\0";
+static __slate_asm_string_cpumask_local_spread_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_cpumask_local_spread_5: [u8; 43] = *b"/home/takashi/c-corpus/linux/lib/cpumask.c\0";
+static __slate_asm_string_cpumask_local_spread_1: [u8; 43] = *b"/home/takashi/c-corpus/linux/lib/cpumask.c\0";

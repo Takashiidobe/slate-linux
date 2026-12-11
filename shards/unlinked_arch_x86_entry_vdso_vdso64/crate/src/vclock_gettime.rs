@@ -397,10 +397,6 @@
 //! required.
 //! get_task_state():
 //! Instruction opcode for WRMSRNS supported in binutils >= 2.40
-//! The resolution of the clocks. The resolution value is returned in
-//! the clock_getres() system call to give application programmers an
-//! idea of the (in)accuracy of timers. Timer values are rounded up to
-//! this resolution values.
 //! Change timeval to jiffies, trying to avoid the
 //! most obvious overflows..
 //!
@@ -518,9 +514,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1938,81 +1931,188 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
+macro_rules! CLOCK_AUX_LAST {
+    () => {
+        16i32.wrapping_add(8i32).wrapping_sub(1)
+    };
+}
+
+const CLOCK_AUX: i32 = 16i32;
+
+const CLOCK_MONOTONIC_RAW: i32 = 4i32;
+
+const CLOCK_REALTIME: i32 = 0i32;
+
+const CS_HRES_COARSE: i32 = 0i32;
+
+const CS_RAW: i32 = 1i32;
+
 macro_rules! EAX_EDX_VAL {
-($low:expr, $high:expr) => {
-($low) | ($high) << 32i32
-};
+    ($low:expr, $high:expr) => {
+        ($low) | ($high) << 32i32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// The resolution of the clocks. The resolution value is returned in
+/// the clock_getres() system call to give application programmers an
+/// idea of the (in)accuracy of timers. Timer values are rounded up to
+/// this resolution values.
+macro_rules! LOW_RES_NSEC {
+    () => {
+        1000000000i64.wrapping_add((1000i32 / 2i32) as i64) / 1000
+    };
+}
+
+const NSEC_PER_SEC: i64 = 1000000000i64;
+
+const NSEC_PER_USEC: i64 = 1000i64;
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
+}
+
+const PVCLOCK_TSC_STABLE_BIT: i32 = 1i32 << 0i32;
+
+const S64_MAX: i64 = ((!0u64 as u64) >> 1i32) as i64;
+
+const U64_MAX: u64 = !0u64 as u64;
+
 macro_rules! UL {
-() => {
-_UL__2!()
-};
+    () => {
+        _UL__2!()
+    };
+}
+
+macro_rules! VDSO_AUX {
+    () => {
+        __GENMASK!(16i32.wrapping_add(8i32).wrapping_sub(1), 16i32)
+    };
+}
+
+const VDSO_BASE_AUX: i32 = 0i32;
+
+macro_rules! VDSO_COARSE {
+    () => {
+        BIT!(5i32) | BIT!(6i32)
+    };
+}
+
+macro_rules! VDSO_HRES {
+    () => {
+        BIT!(0i32) | BIT!(1i32) | BIT!(7i32) | BIT!(11i32)
+    };
+}
+
+macro_rules! VDSO_RAW {
+    () => {
+        BIT!(4i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-0u64
-};
-}
-
-macro_rules! _UL__2 {
-() => {
-_AC!()
-};
+    () => {
+        __AC__2!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC__2!()
-};
+    () => {
+        _AC__2!()
+    };
+}
+
+macro_rules! _UL__2 {
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0u64
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __GENMASK {
-($h:expr, $l:expr) => {
-!_UL!() << $l & !_UL!() >> 63i32.wrapping_sub($h)
-};
+    ($h:expr, $l:expr) => {
+        !_UL!() << $l & !_UL!() >> 64i32.wrapping_sub(1i32).wrapping_sub($h)
+    };
 }
 
+const __NR_clock_getres: i32 = 229i32;
+
+const __NR_clock_gettime: i32 = 228i32;
+
+const __NR_gettimeofday: i32 = 96i32;
+
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2022,60 +2122,89 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__4 {
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __sys_nr {
+    () => {
+        __NR_gettimeofday
+    };
+}
+
+macro_rules! __sys_nr__2 {
+    () => {
+        __NR_clock_gettime
+    };
+}
+
+macro_rules! __sys_nr__3 {
+    () => {
+        __NR_clock_getres
+    };
 }
 
 macro_rules! kcsan_rmb {
-() => {
-while false {
-}
-};
-}
-
-macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    () => {};
 }
 
 macro_rules! likely__2 {
-($x:expr) => {
-!$x.is_null() as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
+}
+
+macro_rules! likely {
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! likely__3 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !$x.is_null() as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2093,27 +2222,27 @@ unsafe extern "C" {
 
 #[inline(always)]
 fn __iter_div_u64_rem(mut dividend: u64, divisor: u32, remainder: &mut u64) -> u32 {
-let mut ret: u32 = 0;
-while dividend >= (divisor as u64) {
-// The following asm() prevents the compiler from
-// optimising this loop into a modulo operation.
-unsafe {
-let __t0: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) dividend as u64 => __t0, options(pure, nomem, nostack, att_syntax));
-dividend = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-dividend = dividend.wrapping_sub(divisor as u64);
-ret = ret.wrapping_add(1);
-}
-unsafe {
-*(remainder as *mut u64) = dividend;
-}
-ret
+    let mut ret: u32 = 0;
+    while dividend >= (divisor as u64) {
+        // The following asm() prevents the compiler from
+        // optimising this loop into a modulo operation.
+        unsafe {
+            core::arch::asm!(
+                "\n# {0:r}",
+                inlateout(reg) dividend => dividend,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+        dividend = dividend.wrapping_sub(divisor as u64);
+        ret = ret.wrapping_add(1);
+    }
+    *remainder = dividend;
+    ret
 }
 
 #[inline(always)]
 fn mul_u64_u32_add_u64_shr(a: u64, mul: u32, b: u64, shift: u32) -> u64 {
-((a as u128).wrapping_mul(mul as u128).wrapping_add(b as u128) >> shift) as u64
+    ((a as u128).wrapping_mul(mul as u128).wrapping_add(b as u128) >> shift) as u64
 }
 
 #[repr(C)]
@@ -2123,6 +2252,12 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
+impl __kernel_timespec {
+    const ZERO: Self = Self {
+        tv_sec: 0i64,
+        tv_nsec: 0i64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2131,7 +2266,6 @@ struct __kernel_old_timeval {
     tv_usec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timezone {
@@ -2139,22 +2273,16 @@ struct timezone {
     tz_dsttime: i32,
 }
 
-
-// The IDs of the various system clocks (for POSIX.1b interval timers):
-// AUX clock support. AUXiliary clocks are dynamically configured by
-// enabling a clock ID. These clock can be steered independently of the
-// core timekeeper. The kernel can support up to 8 auxiliary clocks, but
-// the actual limit depends on eventual architecture constraints vs. VDSO.
 #[inline(always)]
 fn native_pause() {
-unsafe {
-core::arch::asm!("pause", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!("pause", options(nostack, att_syntax));
+    }
 }
 
 #[inline(always)]
 fn cpu_relax() {
-native_pause();
+    native_pause();
 }
 
 #[repr(C)]
@@ -2164,32 +2292,32 @@ union __SlateRecord_datapage_h_104 {
     offset: [timens_offset; 12],
 }
 
-
 #[inline(always)]
 fn rdtsc_ordered() -> u64 {
-let mut low: u64 = 0;
-let mut high: u64 = 0;
-// The RDTSC instruction is not ordered relative to memory
-// access.  The Intel SDM and the AMD APM are both vague on this
-// point, but empirically an RDTSC instruction can be
-// speculatively executed before prior loads.  An RDTSC
-// immediately after an appropriate barrier appears to be
-// ordered as a normal load, that is, it provides the same
-// ordering guarantees as reading from a global memory location
-// that some other imaginary CPU is updating continuously with a
-// time stamp.
-//
-// Thus, use the preferred barrier on the respective CPU, aiming for
-// RDTSCP as the default.
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\trdtsc\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence; rdtsc\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 1*32+27)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\trdtscp\n775:\n.popsection\n", lateout("ax") __t0, lateout("dx") __t1, out("cx") _, options(nostack, att_syntax));
-low = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-high = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-// RDTSCP clobbers ECX with MSR_TSC_AUX.
-EAX_EDX_VAL!(low, high)
+    let mut low: u64 = 0;
+    let mut high: u64 = 0;
+    // The RDTSC instruction is not ordered relative to memory
+    // access.  The Intel SDM and the AMD APM are both vague on this
+    // point, but empirically an RDTSC instruction can be
+    // speculatively executed before prior loads.  An RDTSC
+    // immediately after an appropriate barrier appears to be
+    // ordered as a normal load, that is, it provides the same
+    // ordering guarantees as reading from a global memory location
+    // that some other imaginary CPU is updating continuously with a
+    // time stamp.
+    //
+    // Thus, use the preferred barrier on the respective CPU, aiming for
+    // RDTSCP as the default.
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\trdtsc\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence; rdtsc\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 1*32+27)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\trdtscp\n775:\n.popsection\n",
+            lateout("ax") low,
+            lateout("dx") high,
+            out("cx") _,
+            options(nostack, att_syntax),
+        );
+    } // RDTSCP clobbers ECX with MSR_TSC_AUX.
+    EAX_EDX_VAL!(low, high)
 }
 
 #[repr(C)]
@@ -2199,25 +2327,39 @@ struct timens_offset {
     nsec: u64,
 }
 
-
 #[inline(always)]
 fn aux_clock_resolution_ns() -> u64 {
-1
+    1
 }
 
-core::arch::global_asm!(".weak gettimeofday\n.set gettimeofday, {}", sym __vdso_gettimeofday);
+const VDSO_CLOCKMODE_NONE: u32 = 0;
 
-core::arch::global_asm!(".weak time\n.set time, {}", sym __vdso_time);
+const VDSO_CLOCKMODE_TSC: u32 = 1;
 
-core::arch::global_asm!(".weak clock_gettime\n.set clock_gettime, {}", sym __vdso_clock_gettime);
+const VDSO_CLOCKMODE_PVCLOCK: u32 = 2;
 
-core::arch::global_asm!(".weak clock_getres\n.set clock_getres, {}", sym __vdso_clock_getres);
+const VDSO_CLOCKMODE_TIMENS: u32 = 2147483647;
+
+core::arch::global_asm!(
+    ".weak gettimeofday\n.set gettimeofday, {0}",
+    sym __vdso_gettimeofday,
+);
+
+core::arch::global_asm!(".weak time\n.set time, {0}", sym __vdso_time);
+
+core::arch::global_asm!(
+    ".weak clock_gettime\n.set clock_gettime, {0}",
+    sym __vdso_clock_gettime,
+);
+
+core::arch::global_asm!(
+    ".weak clock_getres\n.set clock_getres, {0}",
+    sym __vdso_clock_getres,
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct arch_vdso_time_data {
-}
-
+struct arch_vdso_time_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2225,7 +2367,6 @@ struct vdso_timestamp {
     sec: u64,
     nsec: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2240,7 +2381,6 @@ struct vdso_clock {
     __slate_anon_7: __SlateRecord_datapage_h_104,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct vdso_time_data {
@@ -2253,127 +2393,91 @@ struct vdso_time_data {
     __unused: u32,
 }
 
-
 #[inline(always)]
 fn vdso_is_timens_clock(vc: *const vdso_clock) -> bool {
-IS_ENABLED!() != 0 && (unsafe { (*vc).clock_mode }) == 2147483647
+    IS_ENABLED!() != 0 && (unsafe { (*vc).clock_mode }) == (VDSO_CLOCKMODE_TIMENS as i32)
 }
 
 #[inline(always)]
 fn vdso_read_begin(vc: *const vdso_clock) -> u32 {
-let mut seq: u32 = 0;
-loop {
-let mut __v0: u32;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_101() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*vc).seq) as *const u32) };
-let __v2: u32 = __v0;
-seq = __v2;
-if __v2 & 1 == 0 {
-break;
-}
-cpu_relax();
-}
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-seq
+    let mut seq: u32 = 0;
+    loop {
+        let mut __v0: u32;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_101() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = unsafe {
+            core::ptr::read_volatile(core::ptr::addr_of!((*vc).seq) as *const u32)
+        };
+        let __v1: u32 = __v0;
+        seq = __v1;
+        if ((__v1 & 1 != 0) as i64) == 0 {
+            break;
+        }
+        cpu_relax();
+    }
+    kcsan_rmb!();
+    kcsan_rmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    seq
 }
 
 #[inline(always)]
 fn vdso_read_begin_timens(vc: *const vdso_clock, seq: &mut u32) -> bool {
-loop {
-let mut __v0: u32;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_102() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*vc).seq) as *const u32) };
-let __v2: u32 = __v0;
-unsafe {
-*(seq as *mut u32) = __v2;
-}
-if __v2 & 1 == 0 {
-break;
-}
-if vdso_is_timens_clock(vc) {
-return true;
-}
-cpu_relax();
-}
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-false
+    loop {
+        let mut __v0: u32;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_102() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = unsafe {
+            core::ptr::read_volatile(core::ptr::addr_of!((*vc).seq) as *const u32)
+        };
+        let __v1: u32 = __v0;
+        *seq = __v1;
+        if ((__v1 & 1 != 0) as i64) == 0 {
+            break;
+        }
+        if vdso_is_timens_clock(vc) {
+            return true;
+        }
+        cpu_relax();
+    }
+    kcsan_rmb!();
+    kcsan_rmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    false
 }
 
 #[inline(always)]
 fn vdso_read_retry(vc: *const vdso_clock, start: u32) -> u32 {
-let mut seq: u32 = 0;
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-let mut __v4: u32;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_103() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v4 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*vc).seq) as *const u32) };
-seq = __v4;
-unlikely!(seq != start) as u32
+    let mut seq: u32 = 0;
+    kcsan_rmb!();
+    kcsan_rmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    let mut __v0: u32;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_103() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of!((*vc).seq) as *const u32)
+    };
+    seq = __v0;
+    unlikely!(seq != start) as u32
 }
 
 #[repr(C, packed)]
@@ -2389,74 +2493,57 @@ struct pvclock_vcpu_time_info {
     pad: [u8; 2],
 }
 
-
 #[inline(always)]
 fn pvclock_read_begin(src: *const pvclock_vcpu_time_info) -> u32 {
-let version: u32 = (unsafe { (*src).version }) & 4294967294u32;
-// Make sure that the version is read before the data.
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-version
+    let version: u32 = (unsafe { (*src).version }) & (!1i32 as u32);
+    // Make sure that the version is read before the data.
+    kcsan_rmb!();
+    kcsan_rmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    version
 }
 
 #[inline(always)]
 fn pvclock_read_retry(src: *const pvclock_vcpu_time_info, version: u32) -> bool {
-// Make sure that the version is re-read after the data.
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-unlikely!(version != unsafe { (*src).version }) != 0
+    // Make sure that the version is re-read after the data.
+    kcsan_rmb!();
+    kcsan_rmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    unlikely!(version != unsafe { (*src).version }) != 0
 }
 
 #[inline(always)]
-fn pvclock_scale_delta(mut delta: u64, mut mul_frac: u32, shift: i32) -> u64 {
-let mut product: u64 = 0;
-let mut tmp: u64 = 0;
-if shift < 0 {
-delta >>= shift.wrapping_neg();
-} else {
-delta <<= shift;
-}
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!("mulq {0:r} ; shrd $32, %rdx, %rax", in(reg) mul_frac as u64, inlateout("ax") delta as u64 => __t0, lateout("dx") __t1, options(pure, nomem, nostack, att_syntax));
-product = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-tmp = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-product
+fn pvclock_scale_delta(mut delta: u64, mul_frac: u32, shift: i32) -> u64 {
+    let mut product: u64 = 0;
+    let mut tmp: u64 = 0;
+    if shift < 0 {
+        delta >>= shift.wrapping_neg();
+    } else {
+        delta <<= shift;
+    }
+    unsafe {
+        core::arch::asm!(
+            "mulq {0:r} ; shrd $32, %rdx, %rax",
+            in(reg) mul_frac as u64,
+            inlateout("ax") delta => product,
+            lateout("dx") tmp,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    product
 }
 
 #[inline(always)]
 fn __pvclock_read_cycles(src: *const pvclock_vcpu_time_info, tsc: u64) -> u64 {
-let delta: u64 = tsc.wrapping_sub(unsafe { (*src).tsc_timestamp });
-let offset: u64 = pvclock_scale_delta(delta, unsafe { (*src).tsc_to_system_mul }, (unsafe { (*src).tsc_shift }) as i32);
-unsafe { (*src).system_time }.wrapping_add(offset)
+    let delta: u64 = tsc.wrapping_sub(unsafe { (*src).tsc_timestamp });
+    let offset: u64 = unsafe {
+        pvclock_scale_delta(delta, (*src).tsc_to_system_mul, (*src).tsc_shift as i32)
+    };
+    unsafe { (*src).system_time.wrapping_add(offset) }
 }
 
 #[repr(C, align(64))]
@@ -2465,532 +2552,638 @@ struct pvclock_vsyscall_time_info {
     pvti: pvclock_vcpu_time_info,
 }
 
-
 #[inline(always)]
 fn clock_gettime_fallback(_clkid: i32, _ts: *mut __kernel_timespec) -> i64 {
-let mut __v0: i64;
-let mut _sys_arg1: i64 = _clkid as i64;
-let mut _sys_arg2: i64 = _ts as i64;
-let mut __v1: i64;
-let mut _sys_num_ret: i64 = 228;
-unsafe {
-let __t0: u64;
-core::arch::asm!("syscall", inlateout("ax") _sys_num_ret as u64 => __t0, in("di") _sys_arg1 as u64, in("si") _sys_arg2 as u64, out("cx") _, out("r11") _, options(nostack, att_syntax));
-_sys_num_ret = unsafe { core::mem::transmute::<u64, i64>(__t0 as u64) };
-}
-__v1 = _sys_num_ret;
-__v0 = __v1;
-__v0
+    let mut __v0: i64;
+    let _sys_arg1: i64 = _clkid as i64;
+    let _sys_arg2: i64 = _ts as i64;
+    let mut __v1: i64;
+    let mut _sys_num_ret: i64 = __sys_nr__2!() as i64;
+    unsafe {
+        core::arch::asm!(
+            "syscall",
+            inlateout("ax") _sys_num_ret => _sys_num_ret,
+            in("di") _sys_arg1,
+            in("si") _sys_arg2,
+            out("cx") _,
+            out("r11") _,
+            options(nostack, att_syntax),
+        );
+    }
+    __v1 = _sys_num_ret;
+    __v0 = __v1;
+    __v0
 }
 
 #[inline(always)]
 fn gettimeofday_fallback(_tv: *mut __kernel_old_timeval, _tz: *mut timezone) -> i64 {
-let mut __v0: i64;
-let mut _sys_arg1: i64 = _tv as i64;
-let mut _sys_arg2: i64 = _tz as i64;
-let mut __v1: i64;
-let mut _sys_num_ret: i64 = 96;
-unsafe {
-let __t0: u64;
-core::arch::asm!("syscall", inlateout("ax") _sys_num_ret as u64 => __t0, in("di") _sys_arg1 as u64, in("si") _sys_arg2 as u64, out("cx") _, out("r11") _, options(nostack, att_syntax));
-_sys_num_ret = unsafe { core::mem::transmute::<u64, i64>(__t0 as u64) };
-}
-__v1 = _sys_num_ret;
-__v0 = __v1;
-__v0
+    let mut __v0: i64;
+    let _sys_arg1: i64 = _tv as i64;
+    let _sys_arg2: i64 = _tz as i64;
+    let mut __v1: i64;
+    let mut _sys_num_ret: i64 = __sys_nr!() as i64;
+    unsafe {
+        core::arch::asm!(
+            "syscall",
+            inlateout("ax") _sys_num_ret => _sys_num_ret,
+            in("di") _sys_arg1,
+            in("si") _sys_arg2,
+            out("cx") _,
+            out("r11") _,
+            options(nostack, att_syntax),
+        );
+    }
+    __v1 = _sys_num_ret;
+    __v0 = __v1;
+    __v0
 }
 
 #[inline(always)]
 fn clock_getres_fallback(_clkid: i32, _ts: *mut __kernel_timespec) -> i64 {
-let mut __v0: i64;
-let mut _sys_arg1: i64 = _clkid as i64;
-let mut _sys_arg2: i64 = _ts as i64;
-let mut __v1: i64;
-let mut _sys_num_ret: i64 = 229;
-unsafe {
-let __t0: u64;
-core::arch::asm!("syscall", inlateout("ax") _sys_num_ret as u64 => __t0, in("di") _sys_arg1 as u64, in("si") _sys_arg2 as u64, out("cx") _, out("r11") _, options(nostack, att_syntax));
-_sys_num_ret = unsafe { core::mem::transmute::<u64, i64>(__t0 as u64) };
-}
-__v1 = _sys_num_ret;
-__v0 = __v1;
-__v0
+    let mut __v0: i64;
+    let _sys_arg1: i64 = _clkid as i64;
+    let _sys_arg2: i64 = _ts as i64;
+    let mut __v1: i64;
+    let mut _sys_num_ret: i64 = __sys_nr__3!() as i64;
+    unsafe {
+        core::arch::asm!(
+            "syscall",
+            inlateout("ax") _sys_num_ret => _sys_num_ret,
+            in("di") _sys_arg1,
+            in("si") _sys_arg2,
+            out("cx") _,
+            out("r11") _,
+            options(nostack, att_syntax),
+        );
+    }
+    __v1 = _sys_num_ret;
+    __v0 = __v1;
+    __v0
 }
 
 fn vread_pvclock() -> u64 {
-let pvti: *const pvclock_vcpu_time_info = (unsafe { core::ptr::addr_of_mut!(pvclock_page.pvti) }) as *const pvclock_vcpu_time_info;
-let mut version: u32 = 0;
-let mut ret: u64 = 0;
-// Note: The kernel and hypervisor must guarantee that cpu ID
-// number maps 1:1 to per-CPU pvclock time info.
-//
-// Because the hypervisor is entirely unaware of guest userspace
-// preemption, it cannot guarantee that per-CPU pvclock time
-// info is updated if the underlying CPU changes or that that
-// version is increased whenever underlying CPU changes.
-//
-// On KVM, we are guaranteed that pvti updates for any vCPU are
-// atomic as seen by *all* vCPUs.  This is an even stronger
-// guarantee than we get with a normal seqlock.
-//
-// On Xen, we don't appear to have that guarantee, but Xen still
-// supplies a valid seqlock using the version field.
-//
-// We only do pvclock vdso timing at all if
-// PVCLOCK_TSC_STABLE_BIT is set, and we interpret that bit to
-// mean that all vCPUs have matching pvti and that the TSC is
-// synced, so we can just look at vCPU 0's pvti.
-loop {
-version = pvclock_read_begin(pvti);
-if unlikely!(((unsafe { (*pvti).flags }) as i32) & 1i32 == 0) != 0 {
-return !0;
-}
-ret = __pvclock_read_cycles(pvti, rdtsc_ordered());
-if !pvclock_read_retry(pvti, version) {
-break;
-}
-}
-ret & 9223372036854775807u64
+    let pvti: *const pvclock_vcpu_time_info = unsafe {
+        core::ptr::addr_of_mut!(pvclock_page.pvti) as *const pvclock_vcpu_time_info
+    };
+    let mut version: u32 = 0;
+    let mut ret: u64 = 0;
+    // Note: The kernel and hypervisor must guarantee that cpu ID
+    // number maps 1:1 to per-CPU pvclock time info.
+    //
+    // Because the hypervisor is entirely unaware of guest userspace
+    // preemption, it cannot guarantee that per-CPU pvclock time
+    // info is updated if the underlying CPU changes or that that
+    // version is increased whenever underlying CPU changes.
+    //
+    // On KVM, we are guaranteed that pvti updates for any vCPU are
+    // atomic as seen by *all* vCPUs.  This is an even stronger
+    // guarantee than we get with a normal seqlock.
+    //
+    // On Xen, we don't appear to have that guarantee, but Xen still
+    // supplies a valid seqlock using the version field.
+    //
+    // We only do pvclock vdso timing at all if
+    // PVCLOCK_TSC_STABLE_BIT is set, and we interpret that bit to
+    // mean that all vCPUs have matching pvti and that the TSC is
+    // synced, so we can just look at vCPU 0's pvti.
+    loop {
+        version = pvclock_read_begin(pvti);
+        if unlikely!(!((unsafe { (*pvti).flags as i32 }) & PVCLOCK_TSC_STABLE_BIT != 0))
+            != 0 {
+            return U64_MAX;
+        }
+        ret = __pvclock_read_cycles(pvti, rdtsc_ordered());
+        if !pvclock_read_retry(pvti, version) {
+            break;
+        }
+    }
+    ret & (S64_MAX as u64)
 }
 
 fn __arch_get_hw_counter(clock_mode: i32, vd: *const vdso_time_data) -> u64 {
-if likely!(clock_mode == 1) != 0 {
-return rdtsc_ordered() & 9223372036854775807u64;
-}
-// For any memory-mapped vclock type, we need to make sure that gcc
-// doesn't cleverly hoist a load before the mode check.  Otherwise we
-// might end up touching the memory-mapped page even if the vclock in
-// question isn't enabled, which will segfault.  Hence the barriers.
-if clock_mode == 2 {
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-return vread_pvclock();
-}
-!0
+    if likely!(clock_mode == (VDSO_CLOCKMODE_TSC as i32)) != 0 {
+        return rdtsc_ordered() & (S64_MAX as u64);
+    }
+    // For any memory-mapped vclock type, we need to make sure that gcc
+    // doesn't cleverly hoist a load before the mode check.  Otherwise we
+    // might end up touching the memory-mapped page even if the vclock in
+    // question isn't enabled, which will segfault.  Hence the barriers.
+    if clock_mode == (VDSO_CLOCKMODE_PVCLOCK as i32) {
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        return vread_pvclock();
+    }
+    U64_MAX
 }
 
 fn arch_vdso_clocksource_ok(vc: *const vdso_clock) -> bool {
-true
+    true
 }
 
 fn arch_vdso_cycles_ok(cycles: u64) -> bool {
-(cycles as i64) >= 0
+    (cycles as i64) >= 0
 }
 
 #[inline(always)]
 fn vdso_calc_ns(vc: *const vdso_clock, cycles: u64, base: u64) -> u64 {
-let delta: u64 = cycles.wrapping_sub(unsafe { (*vc).cycle_last });
-// Negative motion and deltas which can cause multiplication
-// overflow require special treatment. This check covers both as
-// negative motion is guaranteed to be greater than @vc::max_cycles
-// due to unsigned comparison.
-//
-// Due to the MSB/Sign-bit being used as invalid marker (see
-// arch_vdso_cycles_ok() above), the effective mask is S64_MAX, but that
-// case is also unlikely and will also take the unlikely path here.
-if unlikely!(delta > unsafe { (*vc).max_cycles }) != 0 {
-// Due to the above mentioned TSC wobbles, filter out
-// negative motion.  Per the above masking, the effective
-// sign bit is now bit 62.
-if delta & 4611686018427387904u64 != 0 {
-return base >> unsafe { (*vc).shift };
-}
-// Handle multiplication overflow gracefully
-return mul_u64_u32_add_u64_shr(delta & 9223372036854775807u64, unsafe { (*vc).mult }, base, unsafe { (*vc).shift });
-}
-delta.wrapping_mul((unsafe { (*vc).mult }) as u64).wrapping_add(base) >> unsafe { (*vc).shift }
+    let delta: u64 = cycles.wrapping_sub(unsafe { (*vc).cycle_last });
+    // Negative motion and deltas which can cause multiplication
+    // overflow require special treatment. This check covers both as
+    // negative motion is guaranteed to be greater than @vc::max_cycles
+    // due to unsigned comparison.
+    //
+    // Due to the MSB/Sign-bit being used as invalid marker (see
+    // arch_vdso_cycles_ok() above), the effective mask is S64_MAX, but that
+    // case is also unlikely and will also take the unlikely path here.
+    if unlikely!(delta > unsafe { (*vc).max_cycles }) != 0 {
+        // Due to the above mentioned TSC wobbles, filter out
+        // negative motion.  Per the above masking, the effective
+        // sign bit is now bit 62.
+        if delta & 1u64 << 62i32 != 0 {
+            return base >> unsafe { (*vc).shift };
+        }
+        // Handle multiplication overflow gracefully
+        return unsafe {
+            mul_u64_u32_add_u64_shr(
+                delta & (S64_MAX as u64),
+                (*vc).mult,
+                base,
+                (*vc).shift,
+            )
+        };
+    }
+    delta.wrapping_mul(unsafe { (*vc).mult as u64 }).wrapping_add(base)
+        >> unsafe { (*vc).shift }
 }
 
 #[inline(always)]
 fn __arch_get_vdso_u_time_data() -> *const vdso_time_data {
-(unsafe { core::ptr::addr_of_mut!(vdso_u_time_data) }) as *const vdso_time_data
+    core::ptr::addr_of_mut!(vdso_u_time_data) as *const vdso_time_data
 }
 
 fn __arch_vdso_hres_capable() -> bool {
-true
+    true
 }
 
 #[inline(always)]
 fn vdso_clockid_valid(clock: i32) -> bool {
-// Check for negative values or invalid clocks
-likely!((clock as u32) <= 23u32) != 0
+    // Check for negative values or invalid clocks
+    likely!((clock as u32) <= (CLOCK_AUX_LAST!() as u32)) != 0
 }
 
 #[inline(always)]
 fn vdso_set_timespec(ts: *mut __kernel_timespec, sec: u64, mut ns: u64) {
-unsafe {
-(*ts).tv_sec = sec.wrapping_add(__iter_div_u64_rem(ns, 1000000000u32, &mut (*core::ptr::addr_of_mut!(ns))) as u64) as i64;
-}
-unsafe {
-(*ts).tv_nsec = ns as i64;
-}
+    unsafe {
+        (*ts).tv_sec = sec
+            .wrapping_add(__iter_div_u64_rem(ns, NSEC_PER_SEC as u32, &mut ns) as u64)
+            as i64;
+        (*ts).tv_nsec = ns as i64;
+    }
 }
 
 #[inline(always)]
-fn vdso_get_timestamp(vd: *const vdso_time_data, vc: *const vdso_clock, clkidx: u32, sec: &mut u64, ns: &mut u64) -> bool {
-let vdso_ts: *const vdso_timestamp = unsafe { (*vc).__slate_anon_7.basetime.as_ptr() as *const vdso_timestamp }.wrapping_offset(clkidx as isize);
-let mut cycles: u64 = 0;
-if unlikely!(!arch_vdso_clocksource_ok(vc)) != 0 {
-return false;
-}
-cycles = __arch_get_hw_counter(unsafe { (*vc).clock_mode }, vd);
-if unlikely!(!arch_vdso_cycles_ok(cycles)) != 0 {
-return false;
-}
-unsafe {
-*(ns as *mut u64) = vdso_calc_ns(vc, cycles, (*vdso_ts).nsec);
-}
-unsafe {
-*(sec as *mut u64) = (*vdso_ts).sec;
-}
-true
+fn vdso_get_timestamp(
+    vd: *const vdso_time_data,
+    vc: *const vdso_clock,
+    clkidx: u32,
+    sec: *mut u64,
+    ns: &mut u64,
+) -> bool {
+    let vdso_ts: *const vdso_timestamp = unsafe {
+        (*vc).__slate_anon_7.basetime.as_ptr().wrapping_offset(clkidx as isize)
+    };
+    let mut cycles: u64 = 0;
+    if unlikely!(!arch_vdso_clocksource_ok(vc)) != 0 {
+        return false;
+    }
+    cycles = __arch_get_hw_counter(unsafe { (*vc).clock_mode }, vd);
+    if unlikely!(!arch_vdso_cycles_ok(cycles)) != 0 {
+        return false;
+    }
+    *ns = vdso_calc_ns(vc, cycles, unsafe { (*vdso_ts).nsec });
+    unsafe {
+        *sec = (*vdso_ts).sec;
+    }
+    true
 }
 
 #[inline(always)]
 fn vdso_timens_data(vd: *const vdso_time_data) -> *const vdso_time_data {
-((unsafe { (vd as *const u8).wrapping_offset((_AC!() << 12i32) as isize) }) as *mut ()) as *const vdso_time_data
+    unsafe {
+        (((vd as *mut ()) as *const u8).wrapping_offset(PAGE_SIZE!() as isize)
+            as *mut ()) as *const vdso_time_data
+    }
 }
 
 #[inline(always)]
-fn do_hres_timens(vdns: *const vdso_time_data, vcns: *const vdso_clock, clk: i32, ts: *mut __kernel_timespec) -> bool {
-let vd: *const vdso_time_data = vdso_timens_data(vdns);
-let offs: *const timens_offset = unsafe { (*vcns).__slate_anon_7.offset.as_ptr() as *const timens_offset }.wrapping_offset(clk as isize);
-let mut vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() as *const vdso_clock };
-let mut seq: u32 = 0;
-let mut sec: i64 = 0;
-let mut ns: u64 = 0;
-if clk != 4 {
-vc = vc.wrapping_offset(0 as isize);
-} else {
-vc = vc.wrapping_offset(1 as isize);
-}
-loop {
-seq = vdso_read_begin(vc);
-if !vdso_get_timestamp(vd, vc, clk as u32, unsafe { &mut (*(core::ptr::addr_of_mut!(sec) as *mut u64)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ns)) }) {
-return false;
-}
-if vdso_read_retry(vc, seq) == 0 {
-break;
-}
-}
-// Add the namespace offset
-sec = sec.wrapping_add(unsafe { (*offs).sec });
-ns = ns.wrapping_add(unsafe { (*offs).nsec });
-vdso_set_timespec(ts, sec as u64, ns);
-true
-}
-
-#[inline(always)]
-fn do_hres(vd: *const vdso_time_data, vc: *const vdso_clock, clk: i32, ts: *mut __kernel_timespec) -> bool {
-let mut sec: u64 = 0;
-let mut ns: u64 = 0;
-let mut seq: u32 = 0;
-// Allows to compile the high resolution parts out
-if !__arch_vdso_hres_capable() {
-return false;
-}
-loop {
-if vdso_read_begin_timens(vc, unsafe { &mut (*core::ptr::addr_of_mut!(seq)) }) {
-return do_hres_timens(vd, vc, clk, ts);
-}
-if !vdso_get_timestamp(vd, vc, clk as u32, unsafe { &mut (*core::ptr::addr_of_mut!(sec)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ns)) }) {
-return false;
-}
-if vdso_read_retry(vc, seq) == 0 {
-break;
-}
-}
-vdso_set_timespec(ts, sec, ns);
-true
+fn do_hres_timens(
+    vdns: *const vdso_time_data,
+    vcns: *const vdso_clock,
+    clk: i32,
+    ts: *mut __kernel_timespec,
+) -> bool {
+    let vd: *const vdso_time_data = vdso_timens_data(vdns);
+    let offs: *const timens_offset = unsafe {
+        (*vcns).__slate_anon_7.offset.as_ptr().wrapping_offset(clk as isize)
+    };
+    let mut vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() };
+    let mut seq: u32 = 0;
+    let mut sec: i64 = 0;
+    let mut ns: u64 = 0;
+    if clk != CLOCK_MONOTONIC_RAW {
+        vc = vc.wrapping_offset(CS_HRES_COARSE as isize);
+    } else {
+        vc = vc.wrapping_offset(CS_RAW as isize);
+    }
+    loop {
+        seq = vdso_read_begin(vc);
+        if !vdso_get_timestamp(
+            vd,
+            vc,
+            clk as u32,
+            core::ptr::addr_of_mut!(sec) as *mut u64,
+            &mut ns,
+        ) {
+            return false;
+        }
+        if vdso_read_retry(vc, seq) == 0 {
+            break;
+        }
+    }
+    // Add the namespace offset
+    sec = sec.wrapping_add(unsafe { (*offs).sec });
+    ns = ns.wrapping_add(unsafe { (*offs).nsec });
+    vdso_set_timespec(ts, sec as u64, ns);
+    true
 }
 
 #[inline(always)]
-fn do_coarse_timens(vdns: *const vdso_time_data, vcns: *const vdso_clock, clk: i32, ts: *mut __kernel_timespec) -> bool {
-let vd: *const vdso_time_data = vdso_timens_data(vdns);
-let offs: *const timens_offset = unsafe { (*vcns).__slate_anon_7.offset.as_ptr() as *const timens_offset }.wrapping_offset(clk as isize);
-let vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() as *const vdso_clock };
-let mut nsec: u64 = 0;
-let mut sec: i64 = 0;
-let mut seq: i32 = 0;
-let vdso_ts: *const vdso_timestamp = unsafe { (*vc).__slate_anon_7.basetime.as_ptr() as *const vdso_timestamp }.wrapping_offset(clk as isize);
-loop {
-seq = vdso_read_begin(vc) as i32;
-sec = (unsafe { (*vdso_ts).sec }) as i64;
-nsec = unsafe { (*vdso_ts).nsec };
-if vdso_read_retry(vc, seq as u32) == 0 {
-break;
-}
-}
-// Add the namespace offset
-sec = sec.wrapping_add(unsafe { (*offs).sec });
-nsec = nsec.wrapping_add(unsafe { (*offs).nsec });
-vdso_set_timespec(ts, sec as u64, nsec);
-true
-}
-
-#[inline(always)]
-fn do_coarse(vd: *const vdso_time_data, vc: *const vdso_clock, clk: i32, ts: *mut __kernel_timespec) -> bool {
-let vdso_ts: *const vdso_timestamp = unsafe { (*vc).__slate_anon_7.basetime.as_ptr() as *const vdso_timestamp }.wrapping_offset(clk as isize);
-let mut seq: u32 = 0;
-loop {
-if vdso_read_begin_timens(vc, unsafe { &mut (*core::ptr::addr_of_mut!(seq)) }) {
-return do_coarse_timens(vd, vc, clk, ts);
-}
-unsafe {
-(*ts).tv_sec = (*vdso_ts).sec as i64;
-}
-unsafe {
-(*ts).tv_nsec = (*vdso_ts).nsec as i64;
-}
-if vdso_read_retry(vc, seq) == 0 {
-break;
-}
-}
-true
+fn do_hres(
+    vd: *const vdso_time_data,
+    vc: *const vdso_clock,
+    clk: i32,
+    ts: *mut __kernel_timespec,
+) -> bool {
+    let mut sec: u64 = 0;
+    let mut ns: u64 = 0;
+    let mut seq: u32 = 0;
+    // Allows to compile the high resolution parts out
+    if !__arch_vdso_hres_capable() {
+        return false;
+    }
+    loop {
+        if vdso_read_begin_timens(vc, &mut seq) {
+            return do_hres_timens(vd, vc, clk, ts);
+        }
+        if !vdso_get_timestamp(
+            vd,
+            vc,
+            clk as u32,
+            core::ptr::addr_of_mut!(sec),
+            &mut ns,
+        ) {
+            return false;
+        }
+        if vdso_read_retry(vc, seq) == 0 {
+            break;
+        }
+    }
+    vdso_set_timespec(ts, sec, ns);
+    true
 }
 
 #[inline(always)]
-fn do_aux(mut vd: *const vdso_time_data, clock: i32, ts: *mut __kernel_timespec) -> bool {
-let mut vc: *const vdso_clock = unsafe { core::mem::zeroed() };
-let mut seq: u32 = 0;
-let mut idx: u32 = 0;
-let mut sec: u64 = 0;
-let mut ns: u64 = 0;
-if IS_ENABLED__2!() == 0 {
-return false;
-}
-idx = clock.wrapping_sub(16) as u32;
-vc = unsafe { (*vd).aux_clock_data.as_ptr() as *const vdso_clock }.wrapping_offset(idx as isize);
-loop {
-while vdso_read_begin_timens(vc, unsafe { &mut (*core::ptr::addr_of_mut!(seq)) }) {
-// Re-read from the real time data page, reload seq by looping
-vd = vdso_timens_data(vd);
-vc = unsafe { (*vd).aux_clock_data.as_ptr() as *const vdso_clock }.wrapping_offset(idx as isize);
-}
-// Auxclock disabled?
-if (unsafe { (*vc).clock_mode }) == 0 {
-return false;
-}
-if !vdso_get_timestamp(vd, vc, 0u32, unsafe { &mut (*core::ptr::addr_of_mut!(sec)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ns)) }) {
-return false;
-}
-if vdso_read_retry(vc, seq) == 0 {
-break;
-}
-}
-vdso_set_timespec(ts, sec, ns);
-true
+fn do_coarse_timens(
+    vdns: *const vdso_time_data,
+    vcns: *const vdso_clock,
+    clk: i32,
+    ts: *mut __kernel_timespec,
+) -> bool {
+    let vd: *const vdso_time_data = vdso_timens_data(vdns);
+    let offs: *const timens_offset = unsafe {
+        (*vcns).__slate_anon_7.offset.as_ptr().wrapping_offset(clk as isize)
+    };
+    let vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() };
+    let mut vdso_ts: *const vdso_timestamp = core::ptr::null();
+    let mut nsec: u64 = 0;
+    let mut sec: i64 = 0;
+    let mut seq: i32 = 0;
+    vdso_ts = unsafe {
+        (*vc).__slate_anon_7.basetime.as_ptr().wrapping_offset(clk as isize)
+    };
+    loop {
+        seq = vdso_read_begin(vc) as i32;
+        sec = unsafe { (*vdso_ts).sec as i64 };
+        nsec = unsafe { (*vdso_ts).nsec };
+        if vdso_read_retry(vc, seq as u32) == 0 {
+            break;
+        }
+    }
+    // Add the namespace offset
+    sec = sec.wrapping_add(unsafe { (*offs).sec });
+    nsec = nsec.wrapping_add(unsafe { (*offs).nsec });
+    vdso_set_timespec(ts, sec as u64, nsec);
+    true
 }
 
 #[inline(always)]
-fn __cvdso_clock_gettime_common(vd: *const vdso_time_data, clock: i32, ts: *mut __kernel_timespec) -> bool {
-let mut vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() as *const vdso_clock };
-let mut msk: u32 = 0;
-if !vdso_clockid_valid(clock) {
-return false;
-}
-// Convert the clockid to a bitmask and use it to check which
-// clocks are handled in the VDSO directly.
-msk = 1u32 << clock;
-if likely__3!((msk as u64) & (BIT!(0i32) | BIT!(1i32) | BIT!(7i32) | BIT!(11i32))) != 0 {
-vc = vc.wrapping_offset(0 as isize);
-} else {
-if (msk as u64) & (BIT!(5i32) | BIT!(6i32)) != 0 {
-return do_coarse(vd, vc.wrapping_offset(0 as isize), clock, ts);
-} else {
-if (msk as u64) & BIT!(4i32) != 0 {
-vc = vc.wrapping_offset(1 as isize);
-} else {
-if (msk as u64) & __GENMASK!(23i32, 16i32) != 0 {
-return do_aux(vd, clock, ts);
-} else {
-return false;
-}
-}
-}
-}
-do_hres(vd, vc, clock, ts)
+fn do_coarse(
+    vd: *const vdso_time_data,
+    vc: *const vdso_clock,
+    clk: i32,
+    ts: *mut __kernel_timespec,
+) -> bool {
+    let vdso_ts: *const vdso_timestamp = unsafe {
+        (*vc).__slate_anon_7.basetime.as_ptr().wrapping_offset(clk as isize)
+    };
+    let mut seq: u32 = 0;
+    loop {
+        if vdso_read_begin_timens(vc, &mut seq) {
+            return do_coarse_timens(vd, vc, clk, ts);
+        }
+        unsafe {
+            (*ts).tv_sec = (*vdso_ts).sec as i64;
+            (*ts).tv_nsec = (*vdso_ts).nsec as i64;
+        }
+        if vdso_read_retry(vc, seq) == 0 {
+            break;
+        }
+    }
+    true
 }
 
-fn __cvdso_clock_gettime_data(vd: *const vdso_time_data, clock: i32, ts: *mut __kernel_timespec) -> i32 {
-let mut ok: bool = false;
-ok = __cvdso_clock_gettime_common(vd, clock, ts);
-if unlikely!(!ok) != 0 {
-return clock_gettime_fallback(clock, ts) as i32;
+#[inline(always)]
+fn do_aux(
+    mut vd: *const vdso_time_data,
+    clock: i32,
+    ts: *mut __kernel_timespec,
+) -> bool {
+    let mut vc: *const vdso_clock = core::ptr::null();
+    let mut seq: u32 = 0;
+    let mut idx: u32 = 0;
+    let mut sec: u64 = 0;
+    let mut ns: u64 = 0;
+    if IS_ENABLED__2!() == 0 {
+        return false;
+    }
+    idx = clock.wrapping_sub(CLOCK_AUX) as u32;
+    vc = unsafe { (*vd).aux_clock_data.as_ptr().wrapping_offset(idx as isize) };
+    loop {
+        while vdso_read_begin_timens(vc, &mut seq) {
+            // Re-read from the real time data page, reload seq by looping
+            vd = vdso_timens_data(vd);
+            vc = unsafe { (*vd).aux_clock_data.as_ptr().wrapping_offset(idx as isize) };
+        }
+        // Auxclock disabled?
+        if (unsafe { (*vc).clock_mode }) == (VDSO_CLOCKMODE_NONE as i32) {
+            return false;
+        }
+        if !vdso_get_timestamp(
+            vd,
+            vc,
+            VDSO_BASE_AUX as u32,
+            core::ptr::addr_of_mut!(sec),
+            &mut ns,
+        ) {
+            return false;
+        }
+        if vdso_read_retry(vc, seq) == 0 {
+            break;
+        }
+    }
+    vdso_set_timespec(ts, sec, ns);
+    true
 }
-0
+
+#[inline(always)]
+fn __cvdso_clock_gettime_common(
+    vd: *const vdso_time_data,
+    clock: i32,
+    ts: *mut __kernel_timespec,
+) -> bool {
+    let mut vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() };
+    let mut msk: u32 = 0;
+    if !vdso_clockid_valid(clock) {
+        return false;
+    }
+    // Convert the clockid to a bitmask and use it to check which
+    // clocks are handled in the VDSO directly.
+    msk = 1u32 << clock;
+    if likely__2!((msk as u64) & VDSO_HRES!()) != 0 {
+        vc = vc.wrapping_offset(CS_HRES_COARSE as isize);
+    } else {
+        if (msk as u64) & VDSO_COARSE!() != 0 {
+            return do_coarse(vd, vc.wrapping_offset(CS_HRES_COARSE as isize), clock, ts);
+        } else {
+            if (msk as u64) & VDSO_RAW!() != 0 {
+                vc = vc.wrapping_offset(CS_RAW as isize);
+            } else {
+                if (msk as u64) & VDSO_AUX!() != 0 {
+                    return do_aux(vd, clock, ts);
+                } else {
+                    return false;
+                }
+            }
+        }
+    }
+    do_hres(vd, vc, clock, ts)
+}
+
+fn __cvdso_clock_gettime_data(
+    vd: *const vdso_time_data,
+    clock: i32,
+    ts: *mut __kernel_timespec,
+) -> i32 {
+    let mut ok: bool = false;
+    ok = __cvdso_clock_gettime_common(vd, clock, ts);
+    if unlikely!(!ok) != 0 {
+        return clock_gettime_fallback(clock, ts) as i32;
+    }
+    0
 }
 
 fn __cvdso_clock_gettime(clock: i32, ts: *mut __kernel_timespec) -> i32 {
-__cvdso_clock_gettime_data(__arch_get_vdso_u_time_data(), clock, ts)
+    __cvdso_clock_gettime_data(__arch_get_vdso_u_time_data(), clock, ts)
 }
 
-fn __cvdso_gettimeofday_data(mut vd: *const vdso_time_data, tv: *mut __kernel_old_timeval, tz: *mut timezone) -> i32 {
-let vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() as *const vdso_clock };
-loop {
-if ((const { core::mem::size_of::<i64>() }) as u64) != 8 && IS_ENABLED!() == 0 {
-unsafe { __compiletime_assert_234() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-if likely!(!tv.is_null()) != 0 {
-let mut ts: __kernel_timespec = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(ts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-if !do_hres(vd, vc.wrapping_offset(0 as isize), 0i32, core::ptr::addr_of_mut!(ts)) {
-return gettimeofday_fallback(tv, tz) as i32;
-}
-unsafe {
-(*tv).tv_sec = ts.tv_sec;
-}
-unsafe {
-(*tv).tv_usec = ((ts.tv_nsec as u32) as i64) / 1000;
-}
-}
-if unlikely!(!tz.is_null()) != 0 {
-if vdso_is_timens_clock(vc) {
-vd = vdso_timens_data(vd);
-}
-unsafe {
-(*tz).tz_minuteswest = (*vd.wrapping_offset(0 as isize)).tz_minuteswest;
-}
-unsafe {
-(*tz).tz_dsttime = (*vd.wrapping_offset(0 as isize)).tz_dsttime;
-}
-}
-0
+fn __cvdso_gettimeofday_data(
+    mut vd: *const vdso_time_data,
+    tv: *mut __kernel_old_timeval,
+    tz: *mut timezone,
+) -> i32 {
+    let vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() };
+    if ((const { core::mem::size_of::<i64>() }) as u64) != 8 && IS_ENABLED!() == 0 {
+        unsafe { __compiletime_assert_234() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if likely!(!::slate_support::opaque_is_null(tv)) != 0 {
+        let mut ts: __kernel_timespec = __kernel_timespec::ZERO;
+        {
+            let __slate_auto_bytes = (core::ptr::addr_of_mut!(ts) as *mut _) as *mut u8;
+            unsafe {
+                core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize)
+            };
+        }
+        if !do_hres(
+            vd,
+            vc.wrapping_offset(CS_HRES_COARSE as isize),
+            CLOCK_REALTIME,
+            core::ptr::addr_of_mut!(ts),
+        ) {
+            return gettimeofday_fallback(tv, tz) as i32;
+        }
+        unsafe {
+            (*tv).tv_sec = ts.tv_sec;
+            (*tv).tv_usec = ((ts.tv_nsec as u32) as i64) / NSEC_PER_USEC;
+        }
+    }
+    if unlikely!(!::slate_support::opaque_is_null(tz)) != 0 {
+        if vdso_is_timens_clock(vc) {
+            vd = vdso_timens_data(vd);
+        }
+        unsafe {
+            (*tz).tz_minuteswest = (*vd
+                .wrapping_offset(CS_HRES_COARSE as isize)).tz_minuteswest;
+            (*tz).tz_dsttime = (*vd.wrapping_offset(CS_HRES_COARSE as isize)).tz_dsttime;
+        }
+    }
+    0
 }
 
 fn __cvdso_gettimeofday(tv: *mut __kernel_old_timeval, tz: *mut timezone) -> i32 {
-__cvdso_gettimeofday_data(__arch_get_vdso_u_time_data(), tv, tz)
+    __cvdso_gettimeofday_data(__arch_get_vdso_u_time_data(), tv, tz)
 }
 
 fn __cvdso_time_data(mut vd: *const vdso_time_data, time: *mut i64) -> i64 {
-let mut vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() as *const vdso_clock };
-let mut t: i64 = 0;
-loop {
-if ((const { core::mem::size_of::<i64>() }) as u64) != 8 && IS_ENABLED!() == 0 {
-unsafe { __compiletime_assert_235() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-if vdso_is_timens_clock(vc) {
-vd = vdso_timens_data(vd);
-vc = unsafe { (*vd).clock_data.as_ptr() as *const vdso_clock };
-}
-let mut __v1: u64;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_236() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*((*vc.wrapping_offset(0 as isize)).__slate_anon_7.basetime.as_ptr() as *const vdso_timestamp).wrapping_offset(0 as isize)).sec) as *const u64) };
-t = __v1 as i64;
-if !time.is_null() {
-unsafe {
-*time = t;
-}
-}
-t
+    let mut vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() };
+    let mut t: i64 = 0;
+    if ((const { core::mem::size_of::<i64>() }) as u64) != 8 && IS_ENABLED!() == 0 {
+        unsafe { __compiletime_assert_235() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if vdso_is_timens_clock(vc) {
+        vd = vdso_timens_data(vd);
+        vc = unsafe { (*vd).clock_data.as_ptr() };
+    }
+    let mut __v0: u64;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_236() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*(*vc
+                    .wrapping_offset(0 as isize)).__slate_anon_7.basetime
+                .as_ptr()
+                .wrapping_offset(0 as isize)).sec) as *const u64,
+        )
+    };
+    t = __v0 as i64;
+    if !::slate_support::opaque_is_null(time) {
+        unsafe {
+            *time = t;
+        }
+    }
+    t
 }
 
 fn __cvdso_time(time: *mut i64) -> i64 {
-__cvdso_time_data(__arch_get_vdso_u_time_data(), time)
+    __cvdso_time_data(__arch_get_vdso_u_time_data(), time)
 }
 
 #[inline(always)]
-fn __cvdso_clock_getres_common(mut vd: *const vdso_time_data, clock: i32, res: *mut __kernel_timespec) -> bool {
-let vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() as *const vdso_clock };
-let mut msk: u32 = 0;
-let mut ns: u64 = 0;
-if !vdso_clockid_valid(clock) {
-return false;
-}
-if vdso_is_timens_clock(vc) {
-vd = vdso_timens_data(vd);
-}
-// Convert the clockid to a bitmask and use it to check which
-// clocks are handled in the VDSO directly.
-msk = 1u32 << clock;
-if (msk as u64) & (BIT!(0i32) | BIT!(1i32) | BIT!(7i32) | BIT!(11i32) | BIT!(4i32)) != 0 {
-// Preserves the behaviour of posix_get_hrtimer_res().
-let mut __v0: u32;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_237() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*vd).hrtimer_res) as *const u32) };
-ns = __v0 as u64;
-} else {
-if (msk as u64) & (BIT!(5i32) | BIT!(6i32)) != 0 {
-// Preserves the behaviour of posix_get_coarse_res().
-ns = 1000000u64;
-} else {
-if (msk as u64) & __GENMASK!(23i32, 16i32) != 0 {
-ns = aux_clock_resolution_ns();
-} else {
-return false;
-}
-}
-}
-if likely__2!(res) != 0 {
-unsafe {
-(*res).tv_sec = 0;
-}
-unsafe {
-(*res).tv_nsec = ns as i64;
-}
-}
-true
+fn __cvdso_clock_getres_common(
+    mut vd: *const vdso_time_data,
+    clock: i32,
+    res: *mut __kernel_timespec,
+) -> bool {
+    let vc: *const vdso_clock = unsafe { (*vd).clock_data.as_ptr() };
+    let mut msk: u32 = 0;
+    let mut ns: u64 = 0;
+    if !vdso_clockid_valid(clock) {
+        return false;
+    }
+    if vdso_is_timens_clock(vc) {
+        vd = vdso_timens_data(vd);
+    }
+    // Convert the clockid to a bitmask and use it to check which
+    // clocks are handled in the VDSO directly.
+    msk = 1u32 << clock;
+    if (msk as u64) & (VDSO_HRES!() | VDSO_RAW!()) != 0 {
+        // Preserves the behaviour of posix_get_hrtimer_res().
+        let mut __v0: u32;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_237() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of!((*vd).hrtimer_res) as *const u32,
+            )
+        };
+        ns = __v0 as u64;
+    } else {
+        if (msk as u64) & VDSO_COARSE!() != 0 {
+            // Preserves the behaviour of posix_get_coarse_res().
+            ns = LOW_RES_NSEC!() as u64;
+        } else {
+            if (msk as u64) & VDSO_AUX!() != 0 {
+                ns = aux_clock_resolution_ns();
+            } else {
+                return false;
+            }
+        }
+    }
+    if likely__3!(res) != 0 {
+        unsafe {
+            (*res).tv_sec = 0;
+            (*res).tv_nsec = ns as i64;
+        }
+    }
+    true
 }
 
-fn __cvdso_clock_getres_data(vd: *const vdso_time_data, clock: i32, res: *mut __kernel_timespec) -> i32 {
-let mut ok: bool = false;
-ok = __cvdso_clock_getres_common(vd, clock, res);
-if unlikely!(!ok) != 0 {
-return clock_getres_fallback(clock, res) as i32;
-}
-0
+fn __cvdso_clock_getres_data(
+    vd: *const vdso_time_data,
+    clock: i32,
+    res: *mut __kernel_timespec,
+) -> i32 {
+    let mut ok: bool = false;
+    ok = __cvdso_clock_getres_common(vd, clock, res);
+    if unlikely!(!ok) != 0 {
+        return clock_getres_fallback(clock, res) as i32;
+    }
+    0
 }
 
 fn __cvdso_clock_getres(clock: i32, res: *mut __kernel_timespec) -> i32 {
-__cvdso_clock_getres_data(__arch_get_vdso_u_time_data(), clock, res)
+    __cvdso_clock_getres_data(__arch_get_vdso_u_time_data(), clock, res)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn __vdso_gettimeofday(tv: *mut __kernel_old_timeval, tz: *mut timezone) -> i32 {
-__cvdso_gettimeofday(tv, tz)
+extern "C" fn __vdso_gettimeofday(
+    tv: *mut __kernel_old_timeval,
+    tz: *mut timezone,
+) -> i32 {
+    __cvdso_gettimeofday(tv, tz)
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn __vdso_time(t: *mut i64) -> i64 {
-__cvdso_time(t)
+    __cvdso_time(t)
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn __vdso_clock_gettime(clock: i32, ts: *mut __kernel_timespec) -> i32 {
-__cvdso_clock_gettime(clock, ts)
+    __cvdso_clock_gettime(clock, ts)
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn __vdso_clock_getres(clock: i32, res: *mut __kernel_timespec) -> i32 {
-__cvdso_clock_getres(clock, res)
+    __cvdso_clock_getres(clock, res)
 }

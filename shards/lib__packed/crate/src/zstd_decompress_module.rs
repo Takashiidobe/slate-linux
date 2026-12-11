@@ -2377,25 +2377,50 @@ unsafe extern "C" {
     fn ZSTD_getErrorCode(arg0: u64) -> u32;
     fn ZSTD_getErrorName(arg0: u64) -> *const u8;
     fn ZSTD_freeDCtx(arg0: *mut ZSTD_DCtx_s) -> u64;
-    fn ZSTD_decompressDCtx(arg0: *mut ZSTD_DCtx_s, arg1: *mut (), arg2: u64, arg3: *const (), arg4: u64) -> u64;
+    fn ZSTD_decompressDCtx(
+        arg0: *mut ZSTD_DCtx_s,
+        arg1: *mut (),
+        arg2: u64,
+        arg3: *const (),
+        arg4: u64,
+    ) -> u64;
     fn ZSTD_DCtx_reset(arg0: *mut ZSTD_DCtx_s, arg1: u32) -> u64;
-    fn ZSTD_decompressStream(arg0: *mut ZSTD_DCtx_s, arg1: *mut ZSTD_outBuffer_s, arg2: *mut ZSTD_inBuffer_s) -> u64;
+    fn ZSTD_decompressStream(
+        arg0: *mut ZSTD_DCtx_s,
+        arg1: *mut ZSTD_outBuffer_s,
+        arg2: *mut ZSTD_inBuffer_s,
+    ) -> u64;
     fn ZSTD_freeDDict(arg0: *mut ZSTD_DDict_s) -> u64;
-    fn ZSTD_decompress_usingDDict(arg0: *mut ZSTD_DCtx_s, arg1: *mut (), arg2: u64, arg3: *const (), arg4: u64, arg5: *const ZSTD_DDict_s) -> u64;
-    fn ZSTD_getFrameHeader(arg0: *mut __SlateRecord_zstd_lib_h_1489, arg1: *const (), arg2: u64) -> u64;
+    fn ZSTD_decompress_usingDDict(
+        arg0: *mut ZSTD_DCtx_s,
+        arg1: *mut (),
+        arg2: u64,
+        arg3: *const (),
+        arg4: u64,
+        arg5: *const ZSTD_DDict_s,
+    ) -> u64;
+    fn ZSTD_getFrameHeader(
+        arg0: *mut __SlateRecord_zstd_lib_h_1479,
+        arg1: *const (),
+        arg2: u64,
+    ) -> u64;
     fn ZSTD_estimateDCtxSize() -> u64;
     fn ZSTD_estimateDStreamSize(arg0: u64) -> u64;
     fn ZSTD_initStaticDCtx(arg0: *mut (), arg1: u64) -> *mut ZSTD_DCtx_s;
     fn ZSTD_initStaticDStream(arg0: *mut (), arg1: u64) -> *mut ZSTD_DCtx_s;
     fn ZSTD_createDCtx_advanced(arg0: __SlateRecord_zstd_lib_h_1837) -> *mut ZSTD_DCtx_s;
-    fn ZSTD_createDDict_advanced(arg0: *const (), arg1: u64, arg2: u32, arg3: u32, arg4: __SlateRecord_zstd_lib_h_1837) -> *mut ZSTD_DDict_s;
+    fn ZSTD_createDDict_advanced(
+        arg0: *const (),
+        arg1: u64,
+        arg2: u32,
+        arg3: u32,
+        arg4: __SlateRecord_zstd_lib_h_1837,
+    ) -> *mut ZSTD_DDict_s;
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ZSTD_DCtx_s {
-}
-
+struct ZSTD_DCtx_s {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2405,7 +2430,6 @@ struct ZSTD_inBuffer_s {
     pos: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ZSTD_outBuffer_s {
@@ -2414,16 +2438,13 @@ struct ZSTD_outBuffer_s {
     pos: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ZSTD_DDict_s {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ZSTD_DDict_s {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_zstd_lib_h_1489 {
+struct __SlateRecord_zstd_lib_h_1479 {
     frameContentSize: u64,
     windowSize: u64,
     blockSizeMax: u32,
@@ -2435,7 +2456,6 @@ struct __SlateRecord_zstd_lib_h_1489 {
     _reserved2: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_zstd_lib_h_1837 {
@@ -2444,195 +2464,331 @@ struct __SlateRecord_zstd_lib_h_1837 {
     opaque: *mut (),
 }
 
+const ZSTD_reset_session_only: u32 = 1;
+
+const ZSTD_dct_auto: u32 = 0;
+
+const ZSTD_dlm_byRef: u32 = 1;
 
 // Common symbols. zstd_compress must depend on zstd_decompress.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_is_error")]
 extern "C" fn zstd_is_error(code: u64) -> u32 {
-unsafe { ZSTD_isError(code) }
+    unsafe { ZSTD_isError(code) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_is_error_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u32>, *mut ()>(Some(zstd_is_error)) };
+static mut __UNIQUE_ID_addressable_zstd_is_error_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u32>, *mut ()>(
+        Some(zstd_is_error),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_get_error_code")]
 extern "C" fn zstd_get_error_code(code: u64) -> u32 {
-unsafe { ZSTD_getErrorCode(code) }
+    unsafe { ZSTD_getErrorCode(code) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_get_error_code_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u32>, *mut ()>(Some(zstd_get_error_code)) };
+static mut __UNIQUE_ID_addressable_zstd_get_error_code_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u32>, *mut ()>(
+        Some(zstd_get_error_code),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_get_error_name")]
 extern "C" fn zstd_get_error_name(code: u64) -> *const u8 {
-unsafe { ZSTD_getErrorName(code) }
+    unsafe { ZSTD_getErrorName(code) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_get_error_name_443: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> *const u8>, *mut ()>(Some(zstd_get_error_name)) };
+static mut __UNIQUE_ID_addressable_zstd_get_error_name_443: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> *const u8>, *mut ()>(
+        Some(zstd_get_error_name),
+    )
+};
 
 // Decompression symbols.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_dctx_workspace_bound")]
 extern "C" fn zstd_dctx_workspace_bound() -> u64 {
-unsafe { ZSTD_estimateDCtxSize() }
+    unsafe { ZSTD_estimateDCtxSize() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_dctx_workspace_bound_444: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> u64>, *mut ()>(Some(zstd_dctx_workspace_bound)) };
+static mut __UNIQUE_ID_addressable_zstd_dctx_workspace_bound_444: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> u64>, *mut ()>(
+        Some(zstd_dctx_workspace_bound),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_create_dctx_advanced")]
-extern "C" fn zstd_create_dctx_advanced(custom_mem: __SlateRecord_zstd_lib_h_1837) -> *mut ZSTD_DCtx_s {
-unsafe { ZSTD_createDCtx_advanced(custom_mem) }
+extern "C" fn zstd_create_dctx_advanced(
+    custom_mem: __SlateRecord_zstd_lib_h_1837,
+) -> *mut ZSTD_DCtx_s {
+    unsafe { ZSTD_createDCtx_advanced(custom_mem) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_create_dctx_advanced_445: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(__SlateRecord_zstd_lib_h_1837) -> *mut ZSTD_DCtx_s>, *mut ()>(Some(zstd_create_dctx_advanced)) };
+static mut __UNIQUE_ID_addressable_zstd_create_dctx_advanced_445: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(__SlateRecord_zstd_lib_h_1837) -> *mut ZSTD_DCtx_s>, *mut ()>(
+        Some(zstd_create_dctx_advanced),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_free_dctx")]
 extern "C" fn zstd_free_dctx(dctx: *mut ZSTD_DCtx_s) -> u64 {
-unsafe { ZSTD_freeDCtx(dctx) }
+    unsafe { ZSTD_freeDCtx(dctx) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_free_dctx_446: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DCtx_s) -> u64>, *mut ()>(Some(zstd_free_dctx)) };
+static mut __UNIQUE_ID_addressable_zstd_free_dctx_446: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DCtx_s) -> u64>, *mut ()>(
+        Some(zstd_free_dctx),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_create_ddict_byreference")]
-extern "C" fn zstd_create_ddict_byreference(dict: *const (), dict_size: u64, custom_mem: __SlateRecord_zstd_lib_h_1837) -> *mut ZSTD_DDict_s {
-unsafe { ZSTD_createDDict_advanced(dict, dict_size, 1u32, 0u32, custom_mem) }
+extern "C" fn zstd_create_ddict_byreference(
+    dict: *const (),
+    dict_size: u64,
+    custom_mem: __SlateRecord_zstd_lib_h_1837,
+) -> *mut ZSTD_DDict_s {
+    unsafe {
+        ZSTD_createDDict_advanced(
+            dict,
+            dict_size,
+            ZSTD_dlm_byRef,
+            ZSTD_dct_auto,
+            custom_mem,
+        )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_create_ddict_byreference_447: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, __SlateRecord_zstd_lib_h_1837) -> *mut ZSTD_DDict_s>, *mut ()>(Some(zstd_create_ddict_byreference)) };
+static mut __UNIQUE_ID_addressable_zstd_create_ddict_byreference_447: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, __SlateRecord_zstd_lib_h_1837) -> *mut ZSTD_DDict_s>, *mut ()>(
+        Some(zstd_create_ddict_byreference),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_free_ddict")]
 extern "C" fn zstd_free_ddict(ddict: *mut ZSTD_DDict_s) -> u64 {
-unsafe { ZSTD_freeDDict(ddict) }
+    unsafe { ZSTD_freeDDict(ddict) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_free_ddict_448: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DDict_s) -> u64>, *mut ()>(Some(zstd_free_ddict)) };
+static mut __UNIQUE_ID_addressable_zstd_free_ddict_448: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DDict_s) -> u64>, *mut ()>(
+        Some(zstd_free_ddict),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_init_dctx")]
-extern "C" fn zstd_init_dctx(workspace: *mut (), workspace_size: u64) -> *mut ZSTD_DCtx_s {
-if workspace.is_null() {
-return core::ptr::null_mut::<ZSTD_DCtx_s>();
-}
-unsafe { ZSTD_initStaticDCtx(workspace, workspace_size) }
+extern "C" fn zstd_init_dctx(
+    workspace: *mut (),
+    workspace_size: u64,
+) -> *mut ZSTD_DCtx_s {
+    if ::slate_support::opaque_is_null(workspace) {
+        return core::ptr::null_mut::<ZSTD_DCtx_s>();
+    }
+    unsafe { ZSTD_initStaticDCtx(workspace, workspace_size) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_init_dctx_449: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u64) -> *mut ZSTD_DCtx_s>, *mut ()>(Some(zstd_init_dctx)) };
+static mut __UNIQUE_ID_addressable_zstd_init_dctx_449: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u64) -> *mut ZSTD_DCtx_s>, *mut ()>(
+        Some(zstd_init_dctx),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_decompress_dctx")]
-extern "C" fn zstd_decompress_dctx(dctx: *mut ZSTD_DCtx_s, dst: *mut (), dst_capacity: u64, src: *const (), src_size: u64) -> u64 {
-unsafe { ZSTD_decompressDCtx(dctx, dst, dst_capacity, src, src_size) }
+extern "C" fn zstd_decompress_dctx(
+    dctx: *mut ZSTD_DCtx_s,
+    dst: *mut (),
+    dst_capacity: u64,
+    src: *const (),
+    src_size: u64,
+) -> u64 {
+    unsafe { ZSTD_decompressDCtx(dctx, dst, dst_capacity, src, src_size) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_decompress_dctx_450: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DCtx_s, *mut (), u64, *const (), u64) -> u64>, *mut ()>(Some(zstd_decompress_dctx)) };
+static mut __UNIQUE_ID_addressable_zstd_decompress_dctx_450: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DCtx_s, *mut (), u64, *const (), u64) -> u64>, *mut ()>(
+        Some(zstd_decompress_dctx),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_zstd_is_error: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_get_error_code: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_get_error_name: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_dctx_workspace_bound: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_create_dctx_advanced: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_free_dctx: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_create_ddict_byreference: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_free_ddict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_init_dctx: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_decompress_dctx: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_decompress_using_ddict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_dstream_workspace_bound: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_init_dstream: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_reset_dstream: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_decompress_stream: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_find_frame_compressed_size: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_get_frame_header: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous", sym zstd_is_error, sym zstd_get_error_code, sym zstd_get_error_name, sym zstd_dctx_workspace_bound, sym zstd_create_dctx_advanced, sym zstd_free_dctx, sym zstd_create_ddict_byreference, sym zstd_free_ddict, sym zstd_init_dctx, sym zstd_decompress_dctx, sym zstd_decompress_using_ddict, sym zstd_dstream_workspace_bound, sym zstd_init_dstream, sym zstd_reset_dstream, sym zstd_decompress_stream, sym zstd_find_frame_compressed_size, sym zstd_get_frame_header, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_zstd_is_error: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_get_error_code: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_get_error_name: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_dctx_workspace_bound: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_create_dctx_advanced: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_free_dctx: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_create_ddict_byreference: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_free_ddict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_init_dctx: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_decompress_dctx: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_decompress_using_ddict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_dstream_workspace_bound: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_init_dstream: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_reset_dstream: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_decompress_stream: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_find_frame_compressed_size: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_zstd_get_frame_header: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous",
+    sym zstd_is_error,
+    sym zstd_get_error_code,
+    sym zstd_get_error_name,
+    sym zstd_dctx_workspace_bound,
+    sym zstd_create_dctx_advanced,
+    sym zstd_free_dctx,
+    sym zstd_create_ddict_byreference,
+    sym zstd_free_ddict,
+    sym zstd_init_dctx,
+    sym zstd_decompress_dctx,
+    sym zstd_decompress_using_ddict,
+    sym zstd_dstream_workspace_bound,
+    sym zstd_init_dstream,
+    sym zstd_reset_dstream,
+    sym zstd_decompress_stream,
+    sym zstd_find_frame_compressed_size,
+    sym zstd_get_frame_header,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_decompress_using_ddict")]
-extern "C" fn zstd_decompress_using_ddict(dctx: *mut ZSTD_DCtx_s, dst: *mut (), dst_capacity: u64, src: *const (), src_size: u64, ddict: *const ZSTD_DDict_s) -> u64 {
-unsafe { ZSTD_decompress_usingDDict(dctx, dst, dst_capacity, src, src_size, ddict) }
+extern "C" fn zstd_decompress_using_ddict(
+    dctx: *mut ZSTD_DCtx_s,
+    dst: *mut (),
+    dst_capacity: u64,
+    src: *const (),
+    src_size: u64,
+    ddict: *const ZSTD_DDict_s,
+) -> u64 {
+    unsafe { ZSTD_decompress_usingDDict(dctx, dst, dst_capacity, src, src_size, ddict) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_decompress_using_ddict_451: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DCtx_s, *mut (), u64, *const (), u64, *const ZSTD_DDict_s) -> u64>, *mut ()>(Some(zstd_decompress_using_ddict)) };
+static mut __UNIQUE_ID_addressable_zstd_decompress_using_ddict_451: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DCtx_s, *mut (), u64, *const (), u64, *const ZSTD_DDict_s) -> u64>, *mut ()>(
+        Some(zstd_decompress_using_ddict),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_dstream_workspace_bound")]
 extern "C" fn zstd_dstream_workspace_bound(max_window_size: u64) -> u64 {
-unsafe { ZSTD_estimateDStreamSize(max_window_size) }
+    unsafe { ZSTD_estimateDStreamSize(max_window_size) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_dstream_workspace_bound_452: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u64>, *mut ()>(Some(zstd_dstream_workspace_bound)) };
+static mut __UNIQUE_ID_addressable_zstd_dstream_workspace_bound_452: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u64>, *mut ()>(
+        Some(zstd_dstream_workspace_bound),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_init_dstream")]
-extern "C" fn zstd_init_dstream(max_window_size: u64, workspace: *mut (), workspace_size: u64) -> *mut ZSTD_DCtx_s {
-if workspace.is_null() {
-return core::ptr::null_mut::<ZSTD_DCtx_s>();
-}
-unsafe { ZSTD_initStaticDStream(workspace, workspace_size) }
+extern "C" fn zstd_init_dstream(
+    max_window_size: u64,
+    workspace: *mut (),
+    workspace_size: u64,
+) -> *mut ZSTD_DCtx_s {
+    if ::slate_support::opaque_is_null(workspace) {
+        return core::ptr::null_mut::<ZSTD_DCtx_s>();
+    }
+    max_window_size;
+    unsafe { ZSTD_initStaticDStream(workspace, workspace_size) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_init_dstream_453: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, *mut (), u64) -> *mut ZSTD_DCtx_s>, *mut ()>(Some(zstd_init_dstream)) };
+static mut __UNIQUE_ID_addressable_zstd_init_dstream_453: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, *mut (), u64) -> *mut ZSTD_DCtx_s>, *mut ()>(
+        Some(zstd_init_dstream),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_reset_dstream")]
 extern "C" fn zstd_reset_dstream(dstream: *mut ZSTD_DCtx_s) -> u64 {
-unsafe { ZSTD_DCtx_reset(dstream, 1u32) }
+    unsafe { ZSTD_DCtx_reset(dstream, ZSTD_reset_session_only) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_reset_dstream_454: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DCtx_s) -> u64>, *mut ()>(Some(zstd_reset_dstream)) };
+static mut __UNIQUE_ID_addressable_zstd_reset_dstream_454: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DCtx_s) -> u64>, *mut ()>(
+        Some(zstd_reset_dstream),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_decompress_stream")]
-extern "C" fn zstd_decompress_stream(dstream: *mut ZSTD_DCtx_s, output: *mut ZSTD_outBuffer_s, input: *mut ZSTD_inBuffer_s) -> u64 {
-unsafe { ZSTD_decompressStream(dstream, output, input) }
+extern "C" fn zstd_decompress_stream(
+    dstream: *mut ZSTD_DCtx_s,
+    output: *mut ZSTD_outBuffer_s,
+    input: *mut ZSTD_inBuffer_s,
+) -> u64 {
+    unsafe { ZSTD_decompressStream(dstream, output, input) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_decompress_stream_455: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DCtx_s, *mut ZSTD_outBuffer_s, *mut ZSTD_inBuffer_s) -> u64>, *mut ()>(Some(zstd_decompress_stream)) };
+static mut __UNIQUE_ID_addressable_zstd_decompress_stream_455: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ZSTD_DCtx_s, *mut ZSTD_outBuffer_s, *mut ZSTD_inBuffer_s) -> u64>, *mut ()>(
+        Some(zstd_decompress_stream),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_find_frame_compressed_size")]
 extern "C" fn zstd_find_frame_compressed_size(src: *const (), src_size: u64) -> u64 {
-unsafe { ZSTD_findFrameCompressedSize(src, src_size) }
+    unsafe { ZSTD_findFrameCompressedSize(src, src_size) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_find_frame_compressed_size_456: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64) -> u64>, *mut ()>(Some(zstd_find_frame_compressed_size)) };
+static mut __UNIQUE_ID_addressable_zstd_find_frame_compressed_size_456: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64) -> u64>, *mut ()>(
+        Some(zstd_find_frame_compressed_size),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_decompress_module.zstd_get_frame_header")]
-extern "C" fn zstd_get_frame_header(header: *mut __SlateRecord_zstd_lib_h_1489, src: *const (), src_size: u64) -> u64 {
-unsafe { ZSTD_getFrameHeader(header, src, src_size) }
+extern "C" fn zstd_get_frame_header(
+    header: *mut __SlateRecord_zstd_lib_h_1479,
+    src: *const (),
+    src_size: u64,
+) -> u64 {
+    unsafe { ZSTD_getFrameHeader(header, src, src_size) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_zstd_get_frame_header_457: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_zstd_lib_h_1489, *const (), u64) -> u64>, *mut ()>(Some(zstd_get_frame_header)) };
+static mut __UNIQUE_ID_addressable_zstd_get_frame_header_457: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_zstd_lib_h_1479, *const (), u64) -> u64>, *mut ()>(
+        Some(zstd_get_frame_header),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_458: [u8; 46] = [122, 115, 116, 100, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 122, 115, 116, 100, 47, 122, 115, 116, 100, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 0];
+static __UNIQUE_ID_modinfo_458: [u8; 46] = *b"zstd_decompress.file=lib/zstd/zstd_decompress\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_459: [u8; 37] = [122, 115, 116, 100, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 46, 108, 105, 99, 101, 110, 115, 101, 61, 68, 117, 97, 108, 32, 66, 83, 68, 47, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_459: [u8; 37] = *b"zstd_decompress.license=Dual BSD/GPL\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_460: [u8; 46] = [122, 115, 116, 100, 95, 100, 101, 99, 111, 109, 112, 114, 101, 115, 115, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 90, 115, 116, 100, 32, 68, 101, 99, 111, 109, 112, 114, 101, 115, 115, 111, 114, 0];
+static __UNIQUE_ID_modinfo_460: [u8; 46] = *b"zstd_decompress.description=Zstd Decompressor\0";

@@ -1314,28 +1314,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -2318,6 +2296,46 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
 unsafe extern "C" {
     fn _printk(arg0: *const u8, ...) -> i32;
 }
@@ -2329,7 +2347,6 @@ struct obs_kernel_param {
     setup_func: Option<unsafe extern "C" fn(*mut u8) -> i32>,
     early: i32,
 }
-
 
 // Only for really core code.  See moduleparam.h for the normal way.
 //
@@ -2343,37 +2360,45 @@ static mut video_nomodeset: bool = unsafe { core::mem::zeroed() };
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nomodeset.video_firmware_drivers_only")]
 extern "C" fn video_firmware_drivers_only() -> bool {
-unsafe { video_nomodeset }
+    unsafe { video_nomodeset }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_video_firmware_drivers_only_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> bool>, *mut ()>(Some(video_firmware_drivers_only)) };
+static mut __UNIQUE_ID_addressable_video_firmware_drivers_only_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> bool>, *mut ()>(
+        Some(video_firmware_drivers_only),
+    )
+};
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn disable_modeset(str: *mut u8) -> i32 {
-unsafe {
-video_nomodeset = true;
-}
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014Booted with the nomodeset parameter. Only the system framebuffer will be available\n".as_ptr() as *const u8) };
-1
+    unsafe {
+        video_nomodeset = true;
+    }
+    printk!(
+        c"\x014Booted with the nomodeset parameter. Only the system framebuffer will be available\n"
+            .as_ptr() as *mut u8
+    );
+    1
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_video_firmware_drivers_only: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym video_firmware_drivers_only, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_video_firmware_drivers_only: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym video_firmware_drivers_only,
+    options(att_syntax),
+);
 
 /// Disable kernel modesetting
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_disable_modeset: [u8; 10] = [110, 111, 109, 111, 100, 101, 115, 101, 116, 0];
+static __setup_str_disable_modeset: [u8; 10] = *b"nomodeset\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_disable_modeset: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_disable_modeset) as *const u8 };
-__t0.setup_func = Some(disable_modeset);
-__t0.early = 0i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_disable_modeset) as *const u8;
+    __t0.setup_func = Some(disable_modeset);
+    __t0.early = 0i32;
+    __t0
 };

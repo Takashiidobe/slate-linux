@@ -2361,11 +2361,12 @@
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn crc_ccitt_byte(crc: u16, c: u8) -> u16 {
-((crc as i32) >> 8i32 ^ ((unsafe { crc_ccitt_table.0[(((crc as i32) ^ (c as i32)) & 255) as usize] }) as i32)) as u16
+    ((crc as i32) >> 8i32
+        ^ (crc_ccitt_table.0[(((crc as i32) ^ (c as i32)) & 0xff) as usize] as i32))
+        as u16
 }
 
 /// This mysterious table is just the CRC of each possible byte. It can be
@@ -2373,11 +2374,50 @@ fn crc_ccitt_byte(crc: u16, c: u8) -> u16 {
 /// be seen in entry 128, 0x8408. This corresponds to x^0 + x^5 + x^12.
 /// Add the implicit x^16, and you have the standard CRC-CCITT.
 #[unsafe(no_mangle)]
-static crc_ccitt_table: __SlateAlign16<[u16; 256]> = __SlateAlign16([0u16, 4489u16, 8978u16, 12955u16, 17956u16, 22445u16, 25910u16, 29887u16, 35912u16, 40385u16, 44890u16, 48851u16, 51820u16, 56293u16, 59774u16, 63735u16, 4225u16, 264u16, 13203u16, 8730u16, 22181u16, 18220u16, 30135u16, 25662u16, 40137u16, 36160u16, 49115u16, 44626u16, 56045u16, 52068u16, 63999u16, 59510u16, 8450u16, 12427u16, 528u16, 5017u16, 26406u16, 30383u16, 17460u16, 21949u16, 44362u16, 48323u16, 36440u16, 40913u16, 60270u16, 64231u16, 51324u16, 55797u16, 12675u16, 8202u16, 4753u16, 792u16, 30631u16, 26158u16, 21685u16, 17724u16, 48587u16, 44098u16, 40665u16, 36688u16, 64495u16, 60006u16, 55549u16, 51572u16, 16900u16, 21389u16, 24854u16, 28831u16, 1056u16, 5545u16, 10034u16, 14011u16, 52812u16, 57285u16, 60766u16, 64727u16, 34920u16, 39393u16, 43898u16, 47859u16, 21125u16, 17164u16, 29079u16, 24606u16, 5281u16, 1320u16, 14259u16, 9786u16, 57037u16, 53060u16, 64991u16, 60502u16, 39145u16, 35168u16, 48123u16, 43634u16, 25350u16, 29327u16, 16404u16, 20893u16, 9506u16, 13483u16, 1584u16, 6073u16, 61262u16, 65223u16, 52316u16, 56789u16, 43370u16, 47331u16, 35448u16, 39921u16, 29575u16, 25102u16, 20629u16, 16668u16, 13731u16, 9258u16, 5809u16, 1848u16, 65487u16, 60998u16, 56541u16, 52564u16, 47595u16, 43106u16, 39673u16, 35696u16, 33800u16, 38273u16, 42778u16, 46739u16, 49708u16, 54181u16, 57662u16, 61623u16, 2112u16, 6601u16, 11090u16, 15067u16, 20068u16, 24557u16, 28022u16, 31999u16, 38025u16, 34048u16, 47003u16, 42514u16, 53933u16, 49956u16, 61887u16, 57398u16, 6337u16, 2376u16, 15315u16, 10842u16, 24293u16, 20332u16, 32247u16, 27774u16, 42250u16, 46211u16, 34328u16, 38801u16, 58158u16, 62119u16, 49212u16, 53685u16, 10562u16, 14539u16, 2640u16, 7129u16, 28518u16, 32495u16, 19572u16, 24061u16, 46475u16, 41986u16, 38553u16, 34576u16, 62383u16, 57894u16, 53437u16, 49460u16, 14787u16, 10314u16, 6865u16, 2904u16, 32743u16, 28270u16, 23797u16, 19836u16, 50700u16, 55173u16, 58654u16, 62615u16, 32808u16, 37281u16, 41786u16, 45747u16, 19012u16, 23501u16, 26966u16, 30943u16, 3168u16, 7657u16, 12146u16, 16123u16, 54925u16, 50948u16, 62879u16, 58390u16, 37033u16, 33056u16, 46011u16, 41522u16, 23237u16, 19276u16, 31191u16, 26718u16, 7393u16, 3432u16, 16371u16, 11898u16, 59150u16, 63111u16, 50204u16, 54677u16, 41258u16, 45219u16, 33336u16, 37809u16, 27462u16, 31439u16, 18516u16, 23005u16, 11618u16, 15595u16, 3696u16, 8185u16, 63375u16, 58886u16, 54429u16, 50452u16, 45483u16, 40994u16, 37561u16, 33584u16, 31687u16, 27214u16, 22741u16, 18780u16, 15843u16, 11370u16, 7921u16, 3960u16]);
+static crc_ccitt_table: __SlateAlign16<[u16; 256]> = __SlateAlign16(
+    [
+        0x0000u16, 0x1189u16, 0x2312u16, 0x329bu16, 0x4624u16, 0x57adu16, 0x6536u16,
+        0x74bfu16, 35912u16, 40385u16, 44890u16, 48851u16, 51820u16, 56293u16, 59774u16,
+        63735u16, 0x1081u16, 0x0108u16, 0x3393u16, 0x221au16, 0x56a5u16, 0x472cu16,
+        0x75b7u16, 0x643eu16, 40137u16, 36160u16, 49115u16, 44626u16, 56045u16, 52068u16,
+        63999u16, 59510u16, 0x2102u16, 0x308bu16, 0x0210u16, 0x1399u16, 0x6726u16,
+        0x76afu16, 0x4434u16, 0x55bdu16, 44362u16, 48323u16, 36440u16, 40913u16,
+        60270u16, 64231u16, 51324u16, 55797u16, 0x3183u16, 0x200au16, 0x1291u16,
+        0x0318u16, 0x77a7u16, 0x662eu16, 0x54b5u16, 0x453cu16, 48587u16, 44098u16,
+        40665u16, 36688u16, 64495u16, 60006u16, 55549u16, 51572u16, 0x4204u16, 0x538du16,
+        0x6116u16, 0x709fu16, 0x0420u16, 0x15a9u16, 0x2732u16, 0x36bbu16, 52812u16,
+        57285u16, 60766u16, 64727u16, 34920u16, 39393u16, 43898u16, 47859u16, 0x5285u16,
+        0x430cu16, 0x7197u16, 0x601eu16, 0x14a1u16, 0x0528u16, 0x37b3u16, 0x263au16,
+        57037u16, 53060u16, 64991u16, 60502u16, 39145u16, 35168u16, 48123u16, 43634u16,
+        0x6306u16, 0x728fu16, 0x4014u16, 0x519du16, 0x2522u16, 0x34abu16, 0x0630u16,
+        0x17b9u16, 61262u16, 65223u16, 52316u16, 56789u16, 43370u16, 47331u16, 35448u16,
+        39921u16, 0x7387u16, 0x620eu16, 0x5095u16, 0x411cu16, 0x35a3u16, 0x242au16,
+        0x16b1u16, 0x0738u16, 65487u16, 60998u16, 56541u16, 52564u16, 47595u16, 43106u16,
+        39673u16, 35696u16, 33800u16, 38273u16, 42778u16, 46739u16, 49708u16, 54181u16,
+        57662u16, 61623u16, 0x0840u16, 0x19c9u16, 0x2b52u16, 0x3adbu16, 0x4e64u16,
+        0x5fedu16, 0x6d76u16, 0x7cffu16, 38025u16, 34048u16, 47003u16, 42514u16,
+        53933u16, 49956u16, 61887u16, 57398u16, 0x18c1u16, 0x0948u16, 0x3bd3u16,
+        0x2a5au16, 0x5ee5u16, 0x4f6cu16, 0x7df7u16, 0x6c7eu16, 42250u16, 46211u16,
+        34328u16, 38801u16, 58158u16, 62119u16, 49212u16, 53685u16, 0x2942u16, 0x38cbu16,
+        0x0a50u16, 0x1bd9u16, 0x6f66u16, 0x7eefu16, 0x4c74u16, 0x5dfdu16, 46475u16,
+        41986u16, 38553u16, 34576u16, 62383u16, 57894u16, 53437u16, 49460u16, 0x39c3u16,
+        0x284au16, 0x1ad1u16, 0x0b58u16, 0x7fe7u16, 0x6e6eu16, 0x5cf5u16, 0x4d7cu16,
+        50700u16, 55173u16, 58654u16, 62615u16, 32808u16, 37281u16, 41786u16, 45747u16,
+        0x4a44u16, 0x5bcdu16, 0x6956u16, 0x78dfu16, 0x0c60u16, 0x1de9u16, 0x2f72u16,
+        0x3efbu16, 54925u16, 50948u16, 62879u16, 58390u16, 37033u16, 33056u16, 46011u16,
+        41522u16, 0x5ac5u16, 0x4b4cu16, 0x79d7u16, 0x685eu16, 0x1ce1u16, 0x0d68u16,
+        0x3ff3u16, 0x2e7au16, 59150u16, 63111u16, 50204u16, 54677u16, 41258u16, 45219u16,
+        33336u16, 37809u16, 0x6b46u16, 0x7acfu16, 0x4854u16, 0x59ddu16, 0x2d62u16,
+        0x3cebu16, 0x0e70u16, 0x1ff9u16, 63375u16, 58886u16, 54429u16, 50452u16,
+        45483u16, 40994u16, 37561u16, 33584u16, 0x7bc7u16, 0x6a4eu16, 0x58d5u16,
+        0x495cu16, 0x3de3u16, 0x2c6au16, 0x1ef1u16, 0x0f78u16,
+    ],
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_crc_ccitt_table_441: *mut () = (unsafe { core::ptr::addr_of!(crc_ccitt_table.0) }) as *mut ();
+static mut __UNIQUE_ID_addressable_crc_ccitt_table_441: *mut () = core::ptr::addr_of!(crc_ccitt_table.0)
+    as *mut ();
 
 /// crc_ccitt - recompute the CRC (CRC-CCITT variant) for the data
 /// buffer
@@ -2387,33 +2427,42 @@ static mut __UNIQUE_ID_addressable_crc_ccitt_table_441: *mut () = (unsafe { core
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.crc_ccitt.crc_ccitt")]
 extern "C" fn crc_ccitt(mut crc: u16, mut buffer: *const u8, mut len: u64) -> u16 {
-loop {
-let __v2: u64 = len;
-len = __v2.wrapping_sub(1);
-if __v2 == 0 {
-break;
-}
-let __v0: *const u8 = buffer;
-buffer = __v0.wrapping_offset(1 as isize);
-crc = crc_ccitt_byte(crc, unsafe { *__v0 });
-}
-crc
+    loop {
+        let __v1: u64 = len;
+        len = __v1.wrapping_sub(1);
+        if __v1 == 0 {
+            break;
+        }
+        let __v0: *const u8 = buffer;
+        buffer = __v0.wrapping_offset(1 as isize);
+        crc = crc_ccitt_byte(crc, unsafe { *__v0 });
+    }
+    crc
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_crc_ccitt_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u16, *const u8, u64) -> u16>, *mut ()>(Some(crc_ccitt)) };
+static mut __UNIQUE_ID_addressable_crc_ccitt_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u16, *const u8, u64) -> u16>, *mut ()>(
+        Some(crc_ccitt),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 45] = [99, 114, 99, 95, 99, 99, 105, 116, 116, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 67, 82, 67, 45, 67, 67, 73, 84, 84, 32, 99, 97, 108, 99, 117, 108, 97, 116, 105, 111, 110, 115, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 45] = *b"crc_ccitt.description=CRC-CCITT calculations\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_crc_ccitt_table: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_crc_ccitt: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym crc_ccitt_table, sym crc_ccitt, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_crc_ccitt_table: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_crc_ccitt: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym crc_ccitt_table,
+    sym crc_ccitt,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_444: [u8; 33] = [99, 114, 99, 95, 99, 99, 105, 116, 116, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 99, 114, 99, 47, 99, 114, 99, 45, 99, 99, 105, 116, 116, 0];
+static __UNIQUE_ID_modinfo_444: [u8; 33] = *b"crc_ccitt.file=lib/crc/crc-ccitt\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_445: [u8; 22] = [99, 114, 99, 95, 99, 99, 105, 116, 116, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_445: [u8; 22] = *b"crc_ccitt.license=GPL\0";

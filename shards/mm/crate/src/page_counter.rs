@@ -336,9 +336,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -660,22 +657,6 @@
 // the compiler that the inline asm absolutely may see the contents
 // of @ptr. See also: https://llvm.org/bugs/show_bug.cgi?id=15495
 // Format: __UNIQUE_ID_<name>_<__COUNTER__>
-// data_race - mark an expression as containing intentional data races
-//
-// This data_race() macro is useful for situations in which data races
-// should be forgiven.  One example is diagnostic code that accesses
-// shared variables but is not a part of the core synchronization design.
-// For example, if accesses to a given variable are protected by a lock,
-// except for diagnostic code, then the accesses under the lock should
-// be plain C-language accesses and those in the diagnostic code should
-// use data_race().  This way, KCSAN will complain if buggy lockless
-// accesses to that variable are introduced, even if the buggy accesses
-// are protected by READ_ONCE() or WRITE_ONCE().
-//
-// This macro *does not* affect normal code generation, but is a hint
-// to tooling that data races here are to be ignored.  If the access must
-// be atomic *and* KCSAN should ignore the access, use both data_race()
-// and READ_ONCE(), for example, data_race(READ_ONCE(x)).
 // Force the compiler to emit 'sym' as a symbol, so that we can reference
 // it from inline assembler. Necessary in case 'sym' could be inlined
 // otherwise, or eliminated entirely due to lack of references that are
@@ -921,8 +902,6 @@
 // @x: first value
 // @y: second value
 // Out of memory
-// Device or resource busy
-// Invalid argument
 // Operation is not supported
 // Generate a per-CPU add to memory instruction and optimize code
 // if one is added or subtracted.
@@ -1070,75 +1049,106 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const EBUSY: i32 = 16i32;
+
+const EINVAL: i32 = 22i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+macro_rules! PAGE_COUNTER_MAX {
+    () => {
+        (((!0u64 >> 1i32) as i64) as u64) / (_AC!() << 12i32)
+    };
+}
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __READ_ONCE__2 {
-($x:expr) => {
-unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i64) }
-};
+    ($x:expr) => {
+        unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i64) }
+    };
 }
 
 macro_rules! __WRITE_ONCE__8 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, ($val) as u64) };
-if true {
-break;
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut u64,
+                ($val) as u64,
+            )
+        };
+    };
 }
-}
-};
+
+macro_rules! __WRITE_ONCE__7 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, $val)
+        };
+    };
 }
 
 macro_rules! __WRITE_ONCE__4 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, $val) };
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! __WRITE_ONCE__6 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, $val)
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1148,22 +1158,29 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -1188,68 +1205,109 @@ macro_rules! __native_word {
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
-macro_rules! __types_ok__2 {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+macro_rules! __types_ok {
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! arch_atomic64_sub_return {
-($i:expr, $v:expr) => {
-arch_atomic64_add_return($i.wrapping_neg(), $v)
-};
+    ($i:expr, $v:expr) => {
+        arch_atomic64_add_return($i.wrapping_neg(), $v)
+    };
 }
 
-macro_rules! cond_resched__8 {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/mm/page_counter.c".as_ptr() as *const u8, 225i32, 0u32);
-__v = _cond_resched();
-};
+macro_rules! cond_resched__63 {
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/mm/page_counter.c".as_ptr() as *const u8,
+            225i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
+}
+
+/// data_race - mark an expression as containing intentional data races
+///
+/// This data_race() macro is useful for situations in which data races
+/// should be forgiven.  One example is diagnostic code that accesses
+/// shared variables but is not a part of the core synchronization design.
+/// For example, if accesses to a given variable are protected by a lock,
+/// except for diagnostic code, then the accesses under the lock should
+/// be plain C-language accesses and those in the diagnostic code should
+/// use data_race().  This way, KCSAN will complain if buggy lockless
+/// accesses to that variable are introduced, even if the buggy accesses
+/// are protected by READ_ONCE() or WRITE_ONCE().
+///
+/// This macro *does not* affect normal code generation, but is a hint
+/// to tooling that data races here are to be ignored.  If the access must
+/// be atomic *and* KCSAN should ignore the access, use both data_race()
+/// and READ_ONCE(), for example, data_race(READ_ONCE(x)).
+macro_rules! data_race__3 {
+    ($expr:expr) => {
+        let mut __v: u64;
+        __kcsan_disable_current();
+        let __v2: u64 = $expr;
+        __kcsan_enable_current();
+        __v = __v2;
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -1258,15 +1316,15 @@ while false {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -1305,21 +1363,19 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1329,12 +1385,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
@@ -1342,12 +1395,9 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
+fn __kcsan_enable_current() {}
 
-fn __kcsan_enable_current() {
-}
-
-fn __kcsan_disable_current() {
-}
+fn __kcsan_disable_current() {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -1368,7 +1418,6 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
@@ -1379,10 +1428,8 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -1395,281 +1442,343 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[inline(always)]
-fn arch_atomic64_read(v: *const __SlateRecord_types_h_197) -> i64 {
-__READ_ONCE__2!((*v).counter)
-}
-
-#[inline(always)]
-fn arch_atomic64_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-__WRITE_ONCE__6!((*v).counter, i);
+fn arch_atomic64_read(v: *const __SlateRecord_types_h_195) -> i64 {
+    unsafe { __READ_ONCE__2!((*v).counter) }
 }
 
 #[inline(always)]
-fn arch_atomic64_add(mut i: i64, mut v: *mut __SlateRecord_types_h_197) {
-unsafe {
-core::arch::asm!("lock addq {1:r}, ({0:r})\n# {2}", in(reg) core::ptr::addr_of_mut!((*v).counter), in(reg) i as u64, in(reg) core::ptr::addr_of!((*v).counter), options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-fn arch_atomic64_sub(mut i: i64, mut v: *mut __SlateRecord_types_h_197) {
-unsafe {
-core::arch::asm!("lock subq {1:r}, ({0:r})\n# {2}", in(reg) core::ptr::addr_of_mut!((*v).counter), in(reg) i as u64, in(reg) core::ptr::addr_of!((*v).counter), options(nostack, att_syntax));
-}
+fn arch_atomic64_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    unsafe {
+        __WRITE_ONCE__7!((*v).counter, i);
+    }
 }
 
 #[inline(always)]
-fn arch_atomic64_add_return(i: i64, mut v: *mut __SlateRecord_types_h_197) -> i64 {
-let mut __v0: i64;
-let mut __ret: i64 = i;
-match (const { core::mem::size_of::<i64>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u64;
-core::arch::asm!("lock xaddb {0:l}, ({1:r})", inlateout(reg) __ret as u64 => __t0, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t0 as u64) };
-}
-}
-2 => {
-unsafe {
-let __t1: u64;
-core::arch::asm!("lock xaddw {0:x}, ({1:r})", inlateout(reg) __ret as u64 => __t1, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t1 as u64) };
-}
-}
-4 => {
-unsafe {
-let __t2: u64;
-core::arch::asm!("lock xaddl {0:r}, ({1:r})", inlateout(reg) __ret as u64 => __t2, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t2 as u64) };
-}
-}
-8 => {
-unsafe {
-let __t3: u64;
-core::arch::asm!("lock xaddq {0:r}, ({1:r})", inlateout(reg) __ret as u64 => __t3, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t3 as u64) };
-}
-}
-_ => {
-unsafe { __xadd_wrong_size() };
-}
-}
-__v0 = __ret;
-i.wrapping_add(__v0)
+fn arch_atomic64_add(i: i64, v: *mut __SlateRecord_types_h_195) {
+    unsafe {
+        core::arch::asm!(
+            "lock addq {1:r}, ({0:r})\n# {2}",
+            in(reg) core::ptr::addr_of_mut!((*v).counter),
+            in(reg) i,
+            in(reg) core::ptr::addr_of!((*v).counter),
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn arch_atomic64_xchg(mut v: *mut __SlateRecord_types_h_197, mut __ret: i64) -> i64 {
-let mut __v0: i64;
-match (const { core::mem::size_of::<i64>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u64;
-core::arch::asm!("xchgb {0:l}, ({1:r})", inlateout(reg) __ret as u64 => __t0, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t0 as u64) };
-}
-}
-2 => {
-unsafe {
-let __t1: u64;
-core::arch::asm!("xchgw {0:x}, ({1:r})", inlateout(reg) __ret as u64 => __t1, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t1 as u64) };
-}
-}
-4 => {
-unsafe {
-let __t2: u64;
-core::arch::asm!("xchgl {0:r}, ({1:r})", inlateout(reg) __ret as u64 => __t2, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t2 as u64) };
-}
-}
-8 => {
-unsafe {
-let __t3: u64;
-core::arch::asm!("xchgq {0:r}, ({1:r})", inlateout(reg) __ret as u64 => __t3, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t3 as u64) };
-}
-}
-_ => {
-unsafe { __xchg_wrong_size() };
-}
-}
-__v0 = __ret;
-__v0
+fn arch_atomic64_sub(i: i64, v: *mut __SlateRecord_types_h_195) {
+    unsafe {
+        core::arch::asm!(
+            "lock subq {1:r}, ({0:r})\n# {2}",
+            in(reg) core::ptr::addr_of_mut!((*v).counter),
+            in(reg) i,
+            in(reg) core::ptr::addr_of!((*v).counter),
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn raw_atomic64_read(v: *const __SlateRecord_types_h_197) -> i64 {
-arch_atomic64_read(v)
+fn arch_atomic64_add_return(i: i64, v: *mut __SlateRecord_types_h_195) -> i64 {
+    let mut __v0: i64;
+    let mut __ret: i64 = i;
+    match (const { core::mem::size_of::<i64>() }) as u64 {
+        1 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddb {0:l}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddw {0:x}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddl {0:r}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddq {0:r}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __xadd_wrong_size() };
+        }
+    }
+    __v0 = __ret;
+    i.wrapping_add(__v0)
 }
 
 #[inline(always)]
-fn raw_atomic64_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-arch_atomic64_set(v, i);
+fn arch_atomic64_xchg(v: *mut __SlateRecord_types_h_195, new: i64) -> i64 {
+    let mut __v0: i64;
+    let mut __ret: i64 = new;
+    match (const { core::mem::size_of::<i64>() }) as u64 {
+        1 => {
+            unsafe {
+                core::arch::asm!(
+                    "xchgb {0:l}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            unsafe {
+                core::arch::asm!(
+                    "xchgw {0:x}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            unsafe {
+                core::arch::asm!(
+                    "xchgl {0:r}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            unsafe {
+                core::arch::asm!(
+                    "xchgq {0:r}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __xchg_wrong_size() };
+        }
+    }
+    __v0 = __ret;
+    __v0
 }
 
 #[inline(always)]
-fn raw_atomic64_add(i: i64, v: *mut __SlateRecord_types_h_197) {
-arch_atomic64_add(i, v);
+fn raw_atomic64_read(v: *const __SlateRecord_types_h_195) -> i64 {
+    arch_atomic64_read(v)
 }
 
 #[inline(always)]
-fn raw_atomic64_add_return(i: i64, v: *mut __SlateRecord_types_h_197) -> i64 {
-arch_atomic64_add_return(i, v)
+fn raw_atomic64_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    arch_atomic64_set(v, i);
 }
 
 #[inline(always)]
-fn raw_atomic64_sub(i: i64, v: *mut __SlateRecord_types_h_197) {
-arch_atomic64_sub(i, v);
+fn raw_atomic64_add(i: i64, v: *mut __SlateRecord_types_h_195) {
+    arch_atomic64_add(i, v);
 }
 
 #[inline(always)]
-fn raw_atomic64_sub_return(i: i64, v: *mut __SlateRecord_types_h_197) -> i64 {
-arch_atomic64_sub_return!(i, v)
+fn raw_atomic64_add_return(i: i64, v: *mut __SlateRecord_types_h_195) -> i64 {
+    arch_atomic64_add_return(i, v)
 }
 
 #[inline(always)]
-fn raw_atomic64_xchg(v: *mut __SlateRecord_types_h_197, new: i64) -> i64 {
-arch_atomic64_xchg(v, new)
+fn raw_atomic64_sub(i: i64, v: *mut __SlateRecord_types_h_195) {
+    arch_atomic64_sub(i, v);
 }
 
 #[inline(always)]
-fn raw_atomic_long_read(v: *const __SlateRecord_types_h_197) -> i64 {
-raw_atomic64_read(v)
+fn raw_atomic64_sub_return(i: i64, v: *mut __SlateRecord_types_h_195) -> i64 {
+    arch_atomic64_sub_return!(i, v)
 }
 
 #[inline(always)]
-fn raw_atomic_long_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-raw_atomic64_set(v, i);
+fn raw_atomic64_xchg(v: *mut __SlateRecord_types_h_195, new: i64) -> i64 {
+    arch_atomic64_xchg(v, new)
 }
 
 #[inline(always)]
-fn raw_atomic_long_add(i: i64, v: *mut __SlateRecord_types_h_197) {
-raw_atomic64_add(i, v);
+fn raw_atomic_long_read(v: *const __SlateRecord_types_h_195) -> i64 {
+    raw_atomic64_read(v)
 }
 
 #[inline(always)]
-fn raw_atomic_long_add_return(i: i64, v: *mut __SlateRecord_types_h_197) -> i64 {
-raw_atomic64_add_return(i, v)
+fn raw_atomic_long_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    raw_atomic64_set(v, i);
 }
 
 #[inline(always)]
-fn raw_atomic_long_sub(i: i64, v: *mut __SlateRecord_types_h_197) {
-raw_atomic64_sub(i, v);
+fn raw_atomic_long_add(i: i64, v: *mut __SlateRecord_types_h_195) {
+    raw_atomic64_add(i, v);
 }
 
 #[inline(always)]
-fn raw_atomic_long_sub_return(i: i64, v: *mut __SlateRecord_types_h_197) -> i64 {
-raw_atomic64_sub_return(i, v)
+fn raw_atomic_long_add_return(i: i64, v: *mut __SlateRecord_types_h_195) -> i64 {
+    raw_atomic64_add_return(i, v)
 }
 
 #[inline(always)]
-fn raw_atomic_long_xchg(v: *mut __SlateRecord_types_h_197, new: i64) -> i64 {
-raw_atomic64_xchg(v, new)
+fn raw_atomic_long_sub(i: i64, v: *mut __SlateRecord_types_h_195) {
+    raw_atomic64_sub(i, v);
+}
+
+#[inline(always)]
+fn raw_atomic_long_sub_return(i: i64, v: *mut __SlateRecord_types_h_195) -> i64 {
+    raw_atomic64_sub_return(i, v)
+}
+
+#[inline(always)]
+fn raw_atomic_long_xchg(v: *mut __SlateRecord_types_h_195, new: i64) -> i64 {
+    raw_atomic64_xchg(v, new)
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("8: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 8b - ., 3; .popsection\n# {0}", const 8 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("9: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 9b - ., 4; .popsection\n# {0}", const 9 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "8: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 8b - ., 3; .popsection\n# {0}",
+                    const 8i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "9: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 9b - ., 4; .popsection\n# {0}",
+                    const 9i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
-fn atomic_long_read(v: *const __SlateRecord_types_h_197) -> i64 {
-instrument_atomic_read(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_read(v)
+fn atomic_long_read(v: *const __SlateRecord_types_h_195) -> i64 {
+    instrument_atomic_read(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_read(v)
 }
 
 #[inline(always)]
-fn atomic_long_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-instrument_atomic_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_set(v, i);
+fn atomic_long_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    instrument_atomic_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_set(v, i);
 }
 
 #[inline(always)]
-fn atomic_long_add(i: i64, v: *mut __SlateRecord_types_h_197) {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_add(i, v);
+fn atomic_long_add(i: i64, v: *mut __SlateRecord_types_h_195) {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_add(i, v);
 }
 
 #[inline(always)]
-fn atomic_long_add_return(i: i64, v: *mut __SlateRecord_types_h_197) -> i64 {
-kcsan_mb!();
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_add_return(i, v)
+fn atomic_long_add_return(i: i64, v: *mut __SlateRecord_types_h_195) -> i64 {
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_add_return(i, v)
 }
 
 #[inline(always)]
-fn atomic_long_sub(i: i64, v: *mut __SlateRecord_types_h_197) {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_sub(i, v);
+fn atomic_long_sub(i: i64, v: *mut __SlateRecord_types_h_195) {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_sub(i, v);
 }
 
 #[inline(always)]
-fn atomic_long_sub_return(i: i64, v: *mut __SlateRecord_types_h_197) -> i64 {
-kcsan_mb!();
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_sub_return(i, v)
+fn atomic_long_sub_return(i: i64, v: *mut __SlateRecord_types_h_195) -> i64 {
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_sub_return(i, v)
 }
 
 #[inline(always)]
-fn atomic_long_xchg(v: *mut __SlateRecord_types_h_197, new: i64) -> i64 {
-kcsan_mb!();
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_xchg(v, new)
+fn atomic_long_xchg(v: *mut __SlateRecord_types_h_195, new: i64) -> i64 {
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_xchg(v, new)
 }
 
 #[repr(C, align(64))]
@@ -1678,19 +1787,18 @@ struct cacheline_padding {
     x: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct page_counter {
-    usage: __SlateRecord_types_h_197,
+    usage: __SlateRecord_types_h_195,
     failcnt: u64,
     _pad1_: cacheline_padding,
     emin: u64,
-    min_usage: __SlateRecord_types_h_197,
-    children_min_usage: __SlateRecord_types_h_197,
+    min_usage: __SlateRecord_types_h_195,
+    children_min_usage: __SlateRecord_types_h_195,
     elow: u64,
-    low_usage: __SlateRecord_types_h_197,
-    children_low_usage: __SlateRecord_types_h_197,
+    low_usage: __SlateRecord_types_h_195,
+    children_low_usage: __SlateRecord_types_h_195,
     watermark: u64,
     local_watermark: u64,
     _pad2_: cacheline_padding,
@@ -1703,268 +1811,294 @@ struct page_counter {
     parent: *mut page_counter,
 }
 
-
 fn page_counter_read(counter: *mut page_counter) -> u64 {
-atomic_long_read((unsafe { core::ptr::addr_of_mut!((*counter).usage) }) as *const __SlateRecord_types_h_197) as u64
+    atomic_long_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*counter).usage) as *const __SlateRecord_types_h_195
+        },
+    ) as u64
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn page_counter_charge(counter: *mut page_counter, nr_pages: u64) {
-let mut c: *mut page_counter = unsafe { core::mem::zeroed() };
-let protection: bool = track_protection(counter);
-c = counter;
-while !c.is_null() {
-let new: i64 = atomic_long_add_return(nr_pages as i64, unsafe { core::ptr::addr_of_mut!((*c).usage) });
-if protection {
-propagate_protected_usage(c, new as u64);
-}
-// This is indeed racy, but we can live with some
-// inaccuracy in the watermark.
-//
-// Notably, we have two watermarks to allow for both a globally
-// visible peak and one that can be reset at a smaller scope.
-//
-// Since we reset both watermarks when the global reset occurs,
-// we can guarantee that watermark >= local_watermark, so we
-// don't need to do both comparisons every time.
-//
-// On systems with branch predictors, the inner condition should
-// be almost free.
-let mut __v0: u64;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_113() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*c).local_watermark) as *const u64) };
-if (new as u64) > __v0 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_114() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__8!((*c).local_watermark, new);
-if true {
-break;
-}
-}
-let mut __v5: u64;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_115() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*c).watermark) as *const u64) };
-if (new as u64) > __v5 {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_116() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__8!((*c).watermark, new);
-if true {
-break;
-}
-}
-}
-}
-c = unsafe { (*c).parent };
-}
+    let mut c: *mut page_counter = core::ptr::null_mut();
+    let protection: bool = track_protection(counter);
+    c = counter;
+    while !::slate_support::opaque_is_null(c) {
+        let mut new: i64 = 0;
+        new = atomic_long_add_return(
+            nr_pages as i64,
+            unsafe { core::ptr::addr_of_mut!((*c).usage) },
+        );
+        if protection {
+            propagate_protected_usage(c, new as u64);
+        }
+        // This is indeed racy, but we can live with some
+        // inaccuracy in the watermark.
+        //
+        // Notably, we have two watermarks to allow for both a globally
+        // visible peak and one that can be reset at a smaller scope.
+        //
+        // Since we reset both watermarks when the global reset occurs,
+        // we can guarantee that watermark >= local_watermark, so we
+        // don't need to do both comparisons every time.
+        //
+        // On systems with branch predictors, the inner condition should
+        // be almost free.
+        let mut __v0: u64;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_113() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*c).local_watermark) as *const u64,
+            )
+        };
+        if (new as u64) > __v0 {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<u64>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_114() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__8!((*c).local_watermark, new);
+            }
+            let mut __v1: u64;
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<u64>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_115() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = unsafe {
+                core::ptr::read_volatile(
+                    core::ptr::addr_of_mut!((*c).watermark) as *const u64,
+                )
+            };
+            if (new as u64) > __v1 {
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<u64>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_116() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__8!((*c).watermark, new);
+                }
+            }
+        }
+        c = unsafe { (*c).parent };
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn page_counter_try_charge(counter: *mut page_counter, nr_pages: u64, fail: *mut *mut page_counter) -> bool {
-let mut new: core::mem::MaybeUninit<i64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut i64 = core::ptr::addr_of_mut!(new) as *mut i64;
-let mut track_failcnt: bool = unsafe { core::mem::zeroed() };
-let mut protection: bool = unsafe { core::mem::zeroed() };
-let mut c: core::mem::MaybeUninit<*mut page_counter> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut page_counter = core::ptr::addr_of_mut!(c) as *mut *mut page_counter;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-protection = track_protection(counter);
-track_failcnt = (*counter).track_failcnt;
-*__slate_slot_10 = counter;
-'__join_18: {
-while !(*__slate_slot_10).is_null() {
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-// Charge speculatively to avoid an expensive CAS.  If
-// a bigger charge fails, it might falsely lock out a
-// racing smaller charge and send it into reclaim
-// early, but the error is limited to the difference
-// between the two sizes, which is less than 2M/4M in
-// case of a THP locking out a regular page charge.
-//
-// The atomic_long_add_return() implies a full memory
-// barrier between incrementing the count and reading
-// the limit.  When racing with page_counter_set_max(),
-// we either see the new limit or the setter sees the
-// counter has changed and retries.
-*__slate_slot_7 = atomic_long_add_return(nr_pages as i64, core::ptr::addr_of_mut!((*(*__slate_slot_10)).usage));
-if (*__slate_slot_7 as u64) > (*(*__slate_slot_10)).max {
-break '__join_18;
-} else {
-if protection {
-propagate_protected_usage(*__slate_slot_10, *__slate_slot_7 as u64);
-}
-while false {
-}
-// see comment on page_counter_charge
-let __v1: u64 = core::ptr::read_volatile(core::ptr::addr_of_mut!((*(*__slate_slot_10)).local_watermark) as *const u64);
-if (*__slate_slot_7 as u64) > __v1 {
-loop {
-if true {
-__WRITE_ONCE__8!((*(*__slate_slot_10)).local_watermark, *__slate_slot_7);
-if true {
-break;
-}
-}
-}
-while false {
-}
-let __v0: u64 = core::ptr::read_volatile(core::ptr::addr_of_mut!((*(*__slate_slot_10)).watermark) as *const u64);
-if (*__slate_slot_7 as u64) > __v0 {
-loop {
-if true {
-__WRITE_ONCE__8!((*(*__slate_slot_10)).watermark, *__slate_slot_7);
-if true {
-break;
-}
-}
-}
-}
-}
-*__slate_slot_10 = (*(*__slate_slot_10)).parent;
-}
-}
-return true;
-}
-atomic_long_sub(nr_pages as i64, core::ptr::addr_of_mut!((*(*__slate_slot_10)).usage));
-// This is racy, but we can live with some
-// inaccuracy in the failcnt which is only used
-// to report stats.
-if track_failcnt {
-__kcsan_disable_current();
-let __v4: *mut page_counter = *__slate_slot_10;
-let __v3: u64 = (*__v4).failcnt;
-(*__v4).failcnt = __v3.wrapping_add(1);
-__kcsan_enable_current();
-}
-*fail = *__slate_slot_10;
-*__slate_slot_10 = counter;
-while *__slate_slot_10 != *fail {
-page_counter_cancel(*__slate_slot_10, nr_pages);
-*__slate_slot_10 = (*(*__slate_slot_10)).parent;
-}
-return false;
-}
+extern "C" fn page_counter_try_charge(
+    counter: *mut page_counter,
+    nr_pages: u64,
+    fail: *mut *mut page_counter,
+) -> bool {
+    let mut c: *mut page_counter = core::ptr::null_mut();
+    let protection: bool = track_protection(counter);
+    let track_failcnt: bool = unsafe { (*counter).track_failcnt };
+    c = counter;
+    while !::slate_support::opaque_is_null(c) {
+        let mut new: i64 = 0;
+        // Charge speculatively to avoid an expensive CAS.  If
+        // a bigger charge fails, it might falsely lock out a
+        // racing smaller charge and send it into reclaim
+        // early, but the error is limited to the difference
+        // between the two sizes, which is less than 2M/4M in
+        // case of a THP locking out a regular page charge.
+        //
+        // The atomic_long_add_return() implies a full memory
+        // barrier between incrementing the count and reading
+        // the limit.  When racing with page_counter_set_max(),
+        // we either see the new limit or the setter sees the
+        // counter has changed and retries.
+        new = atomic_long_add_return(
+            nr_pages as i64,
+            unsafe { core::ptr::addr_of_mut!((*c).usage) },
+        );
+        if (new as u64) > unsafe { (*c).max } {
+            atomic_long_sub(
+                nr_pages as i64,
+                unsafe { core::ptr::addr_of_mut!((*c).usage) },
+            );
+            // This is racy, but we can live with some
+            // inaccuracy in the failcnt which is only used
+            // to report stats.
+            if track_failcnt {
+                data_race__3!(
+                    {
+                        let __v1: *mut page_counter = c;
+                        let __v2: u64 = unsafe { (*__v1).failcnt };
+                        unsafe {
+                            (*__v1).failcnt = __v2.wrapping_add(1);
+                        }
+                        __v2
+                    }
+                );
+            }
+            unsafe {
+                *fail = c;
+            }
+            c = counter;
+            while c != unsafe { *fail } {
+                page_counter_cancel(c, nr_pages);
+                c = unsafe { (*c).parent };
+            }
+            return false;
+        }
+        if protection {
+            propagate_protected_usage(c, new as u64);
+        }
+        // see comment on page_counter_charge
+        let mut __v4: u64;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_117() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*c).local_watermark) as *const u64,
+            )
+        };
+        if (new as u64) > __v4 {
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<u64>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_118() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__8!((*c).local_watermark, new);
+            }
+            let mut __v5: u64;
+            if !(__native_word!()
+                || ((const { core::mem::size_of::<u64>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_119() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v5 = unsafe {
+                core::ptr::read_volatile(
+                    core::ptr::addr_of_mut!((*c).watermark) as *const u64,
+                )
+            };
+            if (new as u64) > __v5 {
+                if !(__native_word!()
+                    || ((const { core::mem::size_of::<u64>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_120() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__8!((*c).watermark, new);
+                }
+            }
+        }
+        c = unsafe { (*c).parent };
+    }
+    true
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn page_counter_set_min(counter: *mut page_counter, nr_pages: u64) {
-let mut c: *mut page_counter = unsafe { core::mem::zeroed() };
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_121() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__4!((*counter).min, nr_pages);
-if true {
-break;
-}
-}
-c = counter;
-while !c.is_null() {
-propagate_protected_usage(c, atomic_long_read((unsafe { core::ptr::addr_of_mut!((*c).usage) }) as *const __SlateRecord_types_h_197) as u64);
-c = unsafe { (*c).parent };
-}
+    let mut c: *mut page_counter = core::ptr::null_mut();
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_121() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__4!((*counter).min, nr_pages);
+    }
+    c = counter;
+    while !::slate_support::opaque_is_null(c) {
+        propagate_protected_usage(
+            c,
+            atomic_long_read(
+                unsafe {
+                    core::ptr::addr_of_mut!((*c).usage)
+                        as *const __SlateRecord_types_h_195
+                },
+            ) as u64,
+        );
+        c = unsafe { (*c).parent };
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn page_counter_set_low(counter: *mut page_counter, nr_pages: u64) {
-let mut c: *mut page_counter = unsafe { core::mem::zeroed() };
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_122() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__4!((*counter).low, nr_pages);
-if true {
-break;
-}
-}
-c = counter;
-while !c.is_null() {
-propagate_protected_usage(c, atomic_long_read((unsafe { core::ptr::addr_of_mut!((*c).usage) }) as *const __SlateRecord_types_h_197) as u64);
-c = unsafe { (*c).parent };
-}
+    let mut c: *mut page_counter = core::ptr::null_mut();
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_122() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__4!((*counter).low, nr_pages);
+    }
+    c = counter;
+    while !::slate_support::opaque_is_null(c) {
+        propagate_protected_usage(
+            c,
+            atomic_long_read(
+                unsafe {
+                    core::ptr::addr_of_mut!((*c).usage)
+                        as *const __SlateRecord_types_h_195
+                },
+            ) as u64,
+        );
+        c = unsafe { (*c).parent };
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn page_counter_memparse(buf: *const u8, max: *const u8, nr_pages: *mut u64) -> i32 {
-let mut end: *mut u8 = unsafe { core::mem::zeroed() };
-let mut bytes: u64 = 0;
-if (unsafe { strcmp(buf, max) }) == 0 {
-unsafe {
-*nr_pages = 9223372036854775807u64 / (_AC!() << 12i32);
-}
-return 0;
-}
-bytes = unsafe { memparse(buf, core::ptr::addr_of_mut!(end)) };
-if ((unsafe { *end }) as i32) != 0 {
-return 22i32.wrapping_neg();
-}
-let mut __v0: u64;
-let __UNIQUE_ID_x__123: u64 = bytes / (_AC!() << 12i32);
-let __UNIQUE_ID_y__124: u64 = 9223372036854775807u64 / (_AC!() << 12i32);
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__123, __UNIQUE_ID_y__124) == 0 {
-unsafe { __compiletime_assert_125() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__123 < __UNIQUE_ID_y__124 { __UNIQUE_ID_x__123 } else { __UNIQUE_ID_y__124 };
-unsafe {
-*nr_pages = __v0;
-}
-0
+extern "C" fn page_counter_memparse(
+    buf: *const u8,
+    max: *const u8,
+    nr_pages: *mut u64,
+) -> i32 {
+    let mut end: *mut u8 = core::ptr::null_mut();
+    let mut bytes: u64 = 0;
+    if (unsafe { strcmp(buf, max) }) == 0 {
+        unsafe {
+            *nr_pages = PAGE_COUNTER_MAX!();
+        }
+        return 0;
+    }
+    bytes = unsafe { memparse(buf, core::ptr::addr_of_mut!(end)) };
+    if (unsafe { *end as i32 }) != (b'\0' as i32) {
+        return EINVAL.wrapping_neg();
+    }
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__123: u64 = bytes / PAGE_SIZE!();
+    let __UNIQUE_ID_y__124: u64 = PAGE_COUNTER_MAX!() as u64;
+    if __types_ok!(__UNIQUE_ID_x__123, __UNIQUE_ID_y__124) == 0 {
+        unsafe { __compiletime_assert_125() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__123 < __UNIQUE_ID_y__124 {
+        __UNIQUE_ID_x__123
+    } else {
+        __UNIQUE_ID_y__124
+    };
+    unsafe {
+        *nr_pages = __v0;
+    }
+    0
 }
 
-fn __might_resched(file: *const u8, line: i32, offsets: u32) {
-}
+fn __might_resched(file: *const u8, line: i32, offsets: u32) {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -1982,94 +2116,113 @@ fn __might_resched(file: *const u8, line: i32, offsets: u32) {
 // Speculative Store Bypass clear on execve()
 #[inline(always)]
 fn _cond_resched() -> i32 {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__cond_resched as *const ()) };
-unsafe { __v0.unwrap()() }
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__cond_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__cond_resched_89: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__cond_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__cond_resched_89: *mut () = core::ptr::addr_of_mut!(__SCK__cond_resched)
+    as *mut ();
 
 fn track_protection(c: *mut page_counter) -> bool {
-unsafe { (*c).protection_support }
+    unsafe { (*c).protection_support }
 }
 
 fn propagate_protected_usage(c: *mut page_counter, usage: u64) {
-let mut protected: u64 = 0;
-let mut old_protected: u64 = 0;
-let mut delta: i64 = 0;
-if unsafe { (*c).parent }.is_null() {
-return;
-}
-let mut __v0: u64;
-let __UNIQUE_ID_x__105: u64 = usage;
-let mut __UNIQUE_ID_y__106: u64 = 0;
-let mut __v1: u64;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_104() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*c).min) as *const u64) };
-__UNIQUE_ID_y__106 = __v1;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__105, __UNIQUE_ID_y__106) == 0 {
-unsafe { __compiletime_assert_107() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__105 < __UNIQUE_ID_y__106 { __UNIQUE_ID_x__105 } else { __UNIQUE_ID_y__106 };
-protected = __v0;
-old_protected = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*c).min_usage) }) as *const __SlateRecord_types_h_197) as u64;
-if protected != old_protected {
-old_protected = atomic_long_xchg(unsafe { core::ptr::addr_of_mut!((*c).min_usage) }, protected as i64) as u64;
-delta = protected.wrapping_sub(old_protected) as i64;
-if delta != 0 {
-atomic_long_add(delta, unsafe { core::ptr::addr_of_mut!((*(*c).parent).children_min_usage) });
-}
-}
-let mut __v4: u64;
-let __UNIQUE_ID_x__109: u64 = usage;
-let mut __UNIQUE_ID_y__110: u64 = 0;
-let mut __v5: u64;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_108() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*c).low) as *const u64) };
-__UNIQUE_ID_y__110 = __v5;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__109, __UNIQUE_ID_y__110) == 0 {
-unsafe { __compiletime_assert_111() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v4 = if __UNIQUE_ID_x__109 < __UNIQUE_ID_y__110 { __UNIQUE_ID_x__109 } else { __UNIQUE_ID_y__110 };
-protected = __v4;
-old_protected = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*c).low_usage) }) as *const __SlateRecord_types_h_197) as u64;
-if protected != old_protected {
-old_protected = atomic_long_xchg(unsafe { core::ptr::addr_of_mut!((*c).low_usage) }, protected as i64) as u64;
-delta = protected.wrapping_sub(old_protected) as i64;
-if delta != 0 {
-atomic_long_add(delta, unsafe { core::ptr::addr_of_mut!((*(*c).parent).children_low_usage) });
-}
-}
+    let mut protected: u64 = 0;
+    let mut old_protected: u64 = 0;
+    let mut delta: i64 = 0;
+    if ::slate_support::opaque_is_null(unsafe { (*c).parent }) {
+        return;
+    }
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__105: u64 = usage;
+    let mut __v1: u64;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_104() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!((*c).min) as *const u64)
+    };
+    let __UNIQUE_ID_y__106: u64 = __v1;
+    if __types_ok!(__UNIQUE_ID_x__105, __UNIQUE_ID_y__106) == 0 {
+        unsafe { __compiletime_assert_107() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__105 < __UNIQUE_ID_y__106 {
+        __UNIQUE_ID_x__105
+    } else {
+        __UNIQUE_ID_y__106
+    };
+    protected = __v0;
+    old_protected = atomic_long_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*c).min_usage) as *const __SlateRecord_types_h_195
+        },
+    ) as u64;
+    if protected != old_protected {
+        old_protected = atomic_long_xchg(
+            unsafe { core::ptr::addr_of_mut!((*c).min_usage) },
+            protected as i64,
+        ) as u64;
+        delta = protected.wrapping_sub(old_protected) as i64;
+        if delta != 0 {
+            atomic_long_add(
+                delta,
+                unsafe { core::ptr::addr_of_mut!((*(*c).parent).children_min_usage) },
+            );
+        }
+    }
+    let mut __v2: u64;
+    let __UNIQUE_ID_x__109: u64 = usage;
+    let mut __v3: u64;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_108() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v3 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!((*c).low) as *const u64)
+    };
+    let __UNIQUE_ID_y__110: u64 = __v3;
+    if __types_ok!(__UNIQUE_ID_x__109, __UNIQUE_ID_y__110) == 0 {
+        unsafe { __compiletime_assert_111() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v2 = if __UNIQUE_ID_x__109 < __UNIQUE_ID_y__110 {
+        __UNIQUE_ID_x__109
+    } else {
+        __UNIQUE_ID_y__110
+    };
+    protected = __v2;
+    old_protected = atomic_long_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*c).low_usage) as *const __SlateRecord_types_h_195
+        },
+    ) as u64;
+    if protected != old_protected {
+        old_protected = atomic_long_xchg(
+            unsafe { core::ptr::addr_of_mut!((*c).low_usage) },
+            protected as i64,
+        ) as u64;
+        delta = protected.wrapping_sub(old_protected) as i64;
+        if delta != 0 {
+            atomic_long_add(
+                delta,
+                unsafe { core::ptr::addr_of_mut!((*(*c).parent).children_low_usage) },
+            );
+        }
+    }
 }
 
 /// page_counter_cancel - take pages out of the local counter
@@ -2077,46 +2230,64 @@ atomic_long_add(delta, unsafe { core::ptr::addr_of_mut!((*(*c).parent).children_
 /// @nr_pages: number of pages to cancel
 #[unsafe(no_mangle)]
 extern "C" fn page_counter_cancel(counter: *mut page_counter, nr_pages: u64) {
-let mut new: i64 = atomic_long_sub_return(nr_pages as i64, unsafe { core::ptr::addr_of_mut!((*counter).usage) });
-// More uncharges than charges?
-let mut __v0: i32;
-let __ret_warn_on: i32 = (new < 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-2i32 | BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"page_counter underflow: %ld nr_pages=%lu\n".as_ptr() as *const u8, new, nr_pages) };
-let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v1 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v2: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_page_counter_cancel_3, sym __slate_asm_string_page_counter_cancel_4, const 61 as i32, const 2323 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v2 = bug;
-unsafe { __v1.unwrap()(__v2, new, nr_pages) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = __ret_warn_on;
-if __v0 != 0 {
-new = 0;
-atomic_long_set(unsafe { core::ptr::addr_of_mut!((*counter).usage) }, new);
-}
-if track_protection(counter) {
-propagate_protected_usage(counter, new as u64);
-}
+    let mut new: i64 = 0;
+    new = atomic_long_sub_return(
+        nr_pages as i64,
+        unsafe { core::ptr::addr_of_mut!((*counter).usage) },
+    );
+    // More uncharges than charges?
+    let mut __v0: i32;
+    let __ret_warn_on: i32 = (new < 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 1i32 | BUGFLAG_TAINT!(9i32) | 1i32 << 0i32
+            | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"page_counter underflow: %ld nr_pages=%lu\n".as_ptr() as *const u8,
+                new,
+                nr_pages,
+            )
+        };
+        let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v1 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v2: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_page_counter_cancel_3,
+                sym __slate_asm_string_page_counter_cancel_4,
+                const 61i32,
+                const 2323i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v2 = bug;
+        unsafe { __v1.unwrap()(__v2, new, nr_pages) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v0 = __ret_warn_on;
+    if __v0 != 0 {
+        new = 0;
+        atomic_long_set(unsafe { core::ptr::addr_of_mut!((*counter).usage) }, new);
+    }
+    if track_protection(counter) {
+        propagate_protected_usage(counter, new as u64);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_112: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_112: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 // page_counter_charge - hierarchically charge pages
 // @counter: counter
@@ -2135,12 +2306,12 @@ static mut __UNIQUE_ID_addressable___SCK__WARN_trap_112: *mut () = (unsafe { cor
 /// @nr_pages: number of pages to uncharge
 #[unsafe(no_mangle)]
 extern "C" fn page_counter_uncharge(counter: *mut page_counter, nr_pages: u64) {
-let mut c: *mut page_counter = unsafe { core::mem::zeroed() };
-c = counter;
-while !c.is_null() {
-page_counter_cancel(c, nr_pages);
-c = unsafe { (*c).parent };
-}
+    let mut c: *mut page_counter = core::ptr::null_mut();
+    c = counter;
+    while !::slate_support::opaque_is_null(c) {
+        page_counter_cancel(c, nr_pages);
+        c = unsafe { (*c).parent };
+    }
 }
 
 /// page_counter_set_max - set the maximum number of pages allowed
@@ -2153,73 +2324,87 @@ c = unsafe { (*c).parent };
 /// The caller must serialize invocations on the same counter.
 #[unsafe(no_mangle)]
 extern "C" fn page_counter_set_max(counter: *mut page_counter, nr_pages: u64) -> i32 {
-loop {
-let mut old: u64 = 0;
-let mut usage: i64 = 0;
-// Update the limit while making sure that it's not
-// below the concurrently-changing counter value.
-//
-// The xchg implies two full memory barriers before
-// and after, so the read-swap-read is ordered and
-// ensures coherency with page_counter_try_charge():
-// that function modifies the count before checking
-// the limit, so if it sees the old limit, we see the
-// modified counter and retry.
-usage = page_counter_read(counter) as i64;
-if (usage as u64) > nr_pages {
-return 16i32.wrapping_neg();
-}
-let mut __v0: u64;
-let mut __ai_ptr: *mut u64 = unsafe { core::ptr::addr_of_mut!((*counter).max) };
-kcsan_mb!();
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u64>() as u64);
-let mut __v2: u64;
-let mut __ret: u64 = nr_pages;
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u64;
-core::arch::asm!("xchgb {0:l}, ({1:r})", inlateout(reg) __ret as u64 => __t0, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-}
-2 => {
-unsafe {
-let __t1: u64;
-core::arch::asm!("xchgw {0:x}, ({1:r})", inlateout(reg) __ret as u64 => __t1, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-}
-4 => {
-unsafe {
-let __t2: u64;
-core::arch::asm!("xchgl {0:r}, ({1:r})", inlateout(reg) __ret as u64 => __t2, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t2 as u64) };
-}
-}
-8 => {
-unsafe {
-let __t3: u64;
-core::arch::asm!("xchgq {0:r}, ({1:r})", inlateout(reg) __ret as u64 => __t3, in(reg) __ai_ptr, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-}
-_ => {
-unsafe { __xchg_wrong_size() };
-}
-}
-__v2 = __ret;
-__v0 = __v2;
-old = __v0;
-if page_counter_read(counter) <= (usage as u64) || nr_pages >= old {
-return 0;
-}
-unsafe {
-(*counter).max = old;
-}
-cond_resched__8!();
-}
-unsafe { core::mem::zeroed() }
+    loop {
+        let mut old: u64 = 0;
+        let mut usage: i64 = 0;
+        // Update the limit while making sure that it's not
+        // below the concurrently-changing counter value.
+        //
+        // The xchg implies two full memory barriers before
+        // and after, so the read-swap-read is ordered and
+        // ensures coherency with page_counter_try_charge():
+        // that function modifies the count before checking
+        // the limit, so if it sees the old limit, we see the
+        // modified counter and retry.
+        usage = page_counter_read(counter) as i64;
+        if (usage as u64) > nr_pages {
+            return EBUSY.wrapping_neg();
+        }
+        let mut __v0: u64;
+        let __ai_ptr: *mut u64 = unsafe { core::ptr::addr_of_mut!((*counter).max) };
+        kcsan_mb!();
+        instrument_atomic_read_write(
+            __ai_ptr as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let mut __v1: u64;
+        let mut __ret: u64 = nr_pages;
+        match (const { core::mem::size_of::<u64>() }) as u64 {
+            1 => {
+                unsafe {
+                    core::arch::asm!(
+                        "xchgb {0:l}, ({1:r})",
+                        inlateout(reg) __ret => __ret,
+                        in(reg) __ai_ptr,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            2 => {
+                unsafe {
+                    core::arch::asm!(
+                        "xchgw {0:x}, ({1:r})",
+                        inlateout(reg) __ret => __ret,
+                        in(reg) __ai_ptr,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            4 => {
+                unsafe {
+                    core::arch::asm!(
+                        "xchgl {0:r}, ({1:r})",
+                        inlateout(reg) __ret => __ret,
+                        in(reg) __ai_ptr,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            8 => {
+                unsafe {
+                    core::arch::asm!(
+                        "xchgq {0:r}, ({1:r})",
+                        inlateout(reg) __ret => __ret,
+                        in(reg) __ai_ptr,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            _ => {
+                unsafe { __xchg_wrong_size() };
+            }
+        }
+        __v1 = __ret;
+        __v0 = __v1;
+        old = __v0;
+        if page_counter_read(counter) <= (usage as u64) || nr_pages >= old {
+            return 0;
+        }
+        unsafe {
+            (*counter).max = old;
+        }
+        cond_resched__63!();
+    }
 }
 
 // page_counter_set_min - set the amount of protected memory
@@ -2239,9 +2424,9 @@ unsafe { core::mem::zeroed() }
 //
 // Returns -EINVAL, or 0 and @nr_pages on success.  @nr_pages will be
 // limited to %PAGE_COUNTER_MAX.
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
 
 static __slate_asm_string_page_counter_cancel_3: [u8; 42] = *b"page_counter underflow: %ld nr_pages=%lu\n\0";
 

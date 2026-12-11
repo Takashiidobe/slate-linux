@@ -419,27 +419,34 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 macro_rules! __WRITE_ONCE__2 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -449,31 +456,18 @@ macro_rules! __native_word__2 {
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__7 {
-($ptr:expr) => {
-{
-let mut __v: *mut plist_node;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__7!() as isize)) }) as *mut ()) as *mut plist_node;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__18 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__11!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+macro_rules! container_of__19 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__23!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -483,30 +477,45 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__25 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__22!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
+macro_rules! container_of__22 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__10!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__23 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut plist_node;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__20!() as isize)) as *mut ())
+                    as *mut plist_node
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__9 {
-($ptr:expr) => {
-container_of__7!($ptr)
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -514,9 +523,9 @@ container_of__7!($ptr)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__2 {
-($ptr:expr, $type:ty) => {
-container_of__25!($ptr, $type)
-};
+    ($ptr:expr, $type:ty) => {
+        container_of__19!($ptr, $type)
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -524,9 +533,19 @@ container_of__25!($ptr, $type)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry {
-($ptr:expr, $type:ty) => {
-container_of__18!($ptr, $type)
-};
+    ($ptr:expr, $type:ty) => {
+        container_of__22!($ptr, $type)
+    };
+}
+
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry__5 {
+    ($ptr:expr) => {
+        container_of__23!($ptr)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -534,61 +553,57 @@ container_of__18!($ptr, $type)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry {
-($pos:expr, $member:ident) => {
-list_entry__9!(unsafe { (*$pos).$member.next })
-};
+macro_rules! list_next_entry__2 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__5!((*$pos).$member.next) }
+    };
 }
 
-macro_rules! offsetof__11 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, prio_list) as u64
-};
+macro_rules! offsetof__10 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, prio_list) as u64
+    };
 }
 
-macro_rules! offsetof__7 {
-() => {
-core::mem::offset_of!(plist_node, node_list) as u64
-};
+macro_rules! offsetof__20 {
+    () => {
+        core::mem::offset_of!(plist_node, node_list) as u64
+    };
 }
 
-macro_rules! offsetof__22 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, node_list) as u64
-};
+macro_rules! offsetof__23 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, node_list) as u64
+    };
 }
 
 macro_rules! plist_check_head {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// plist_next - get the next entry in list
 /// @pos:	the type * to cursor
 macro_rules! plist_next {
-($pos:expr) => {
-{
-let mut __v: *mut plist_node;
-__v = ((unsafe { (((*$pos).node_list.next as *mut ()) as *const u8).wrapping_offset(-(offsetof__7!() as isize)) }) as *mut ()) as *mut plist_node;
-__v
-}
-};
+    ($pos:expr) => {
+        unsafe { list_entry__5!((*$pos).node_list.next) }
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -608,138 +623,114 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_0() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__2!((*list).next, list);
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__2!((*list).prev, list);
+    }
 }
 
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_2() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_2() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__2!((*prev).next, new);
+    }
 }
 
 #[inline(always)]
 fn list_add(new: *mut list_head, head: *mut list_head) {
-__list_add(new, head, unsafe { (*head).next });
+    __list_add(new, head, unsafe { (*head).next });
 }
 
 fn list_add_tail(new: *mut list_head, head: *mut list_head) {
-__list_add(new, unsafe { (*head).prev }, head);
+    __list_add(new, unsafe { (*head).prev }, head);
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_5() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_5() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__2!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del_init(entry: *mut list_head) {
-__list_del_entry(entry);
-INIT_LIST_HEAD(entry);
+    __list_del_entry(entry);
+    INIT_LIST_HEAD(entry);
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 fn list_empty(head: *const list_head) -> i32 {
-let mut __v0: *mut list_head;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_6() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *const *mut list_head) };
-(__v0 == (head as *mut list_head)) as i32
+    let mut __v0: *mut list_head;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_6() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*head).next) as *const *mut list_head,
+        )
+    };
+    (__v0 == (head as *mut list_head)) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -758,7 +749,6 @@ struct plist_head {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct plist_node {
@@ -767,196 +757,199 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[unsafe(no_mangle)]
 extern "C" fn plist_add(node: *mut plist_node, head: *mut plist_head) {
-let mut node_next: *mut list_head = unsafe { core::mem::zeroed() };
-let mut reverse_iter: core::mem::MaybeUninit<*mut plist_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut *mut plist_node = core::ptr::addr_of_mut!(reverse_iter) as *mut *mut plist_node;
-let mut last: core::mem::MaybeUninit<*mut plist_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut plist_node = core::ptr::addr_of_mut!(last) as *mut *mut plist_node;
-let mut prev: *mut plist_node = unsafe { core::mem::zeroed() };
-let mut iter: core::mem::MaybeUninit<*mut plist_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut plist_node = core::ptr::addr_of_mut!(iter) as *mut *mut plist_node;
-let mut first: core::mem::MaybeUninit<*mut plist_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut plist_node = core::ptr::addr_of_mut!(first) as *mut *mut plist_node;
-unsafe {
-{
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-prev = core::ptr::null_mut::<plist_node>();
-let __slate_auto_bytes_2 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-node_next = core::ptr::addr_of_mut!((*head).node_list);
-plist_check_head!();
-let __ret_warn_on: i32 = (plist_node_empty(node as *const plist_node) == 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-core::arch::asm!("29: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 29b - ., 3; .popsection\n# {0}", const 29 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_plist_add_21, sym __slate_asm_string_plist_add_22, const 79 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("30: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 30b - ., 4; .popsection\n# {0}", const 30 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-}
-let __ret_warn_on: i32 = (list_empty(core::ptr::addr_of_mut!((*node).prio_list) as *const list_head) == 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-core::arch::asm!("31: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 31b - ., 3; .popsection\n# {0}", const 31 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_plist_add_19, sym __slate_asm_string_plist_add_20, const 80 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("32: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 32b - ., 4; .popsection\n# {0}", const 32 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-if plist_head_empty(head as *const plist_head) == 0 {
-let __v1: *mut plist_node = plist_first(head as *const plist_head);
-*__slate_slot_12 = __v1;
-*__slate_slot_13 = __v1;
-let __v0: *mut plist_node = list_entry!(unsafe { (*(*__slate_slot_13)).prio_list.prev }, plist_node);
-*__slate_slot_9 = __v0;
-*__slate_slot_10 = __v0;
-'__join_2: {
-'__join_4: {
-loop {
-if (*node).prio < (*(*__slate_slot_12)).prio {
-break '__join_4;
-} else {
-if (*node).prio >= (*(*__slate_slot_9)).prio {
-break;
-} else {
-prev = *__slate_slot_12;
-*__slate_slot_12 = list_entry!(unsafe { (*(*__slate_slot_12)).prio_list.next }, plist_node);
-*__slate_slot_9 = list_entry!(unsafe { (*(*__slate_slot_9)).prio_list.prev }, plist_node);
-if *__slate_slot_12 == *__slate_slot_13 {
-break '__join_2;
-}
-}
-}
-}
-prev = *__slate_slot_9;
-*__slate_slot_12 = list_entry!(unsafe { (*(*__slate_slot_9)).prio_list.next }, plist_node);
-if likely!(*__slate_slot_9 != *__slate_slot_10) != 0 {
-node_next = core::ptr::addr_of_mut!((*(*__slate_slot_12)).node_list);
-break '__join_2;
-} else {
-break '__join_2;
-}
-}
-node_next = core::ptr::addr_of_mut!((*(*__slate_slot_12)).node_list);
-}
-if prev.is_null() || (*prev).prio != (*node).prio {
-list_add_tail(core::ptr::addr_of_mut!((*node).prio_list), core::ptr::addr_of_mut!((*(*__slate_slot_12)).prio_list));
-}
-}
-list_add_tail(core::ptr::addr_of_mut!((*node).node_list), node_next);
-plist_check_head!();
-}
+    let mut first: *mut plist_node = core::ptr::null_mut();
+    let mut iter: *mut plist_node = core::ptr::null_mut();
+    let mut prev: *mut plist_node = core::ptr::null_mut::<plist_node>();
+    let mut last: *mut plist_node = core::ptr::null_mut();
+    let mut reverse_iter: *mut plist_node = core::ptr::null_mut();
+    let mut node_next: *mut list_head = unsafe {
+        core::ptr::addr_of_mut!((*head).node_list)
+    };
+    plist_check_head!();
+    let __ret_warn_on: i32 = (plist_node_empty(node as *const plist_node) == 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "29: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 29b - ., 3; .popsection\n# {0}",
+                const 29i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_plist_add_0,
+                sym __slate_asm_string_plist_add_1,
+                const 79i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "30: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 30b - ., 4; .popsection\n# {0}",
+                const 30i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    let __ret_warn_on: i32 = (list_empty(
+        unsafe { core::ptr::addr_of_mut!((*node).prio_list) as *const list_head },
+    ) == 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "31: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 31b - ., 3; .popsection\n# {0}",
+                const 31i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_plist_add_2,
+                sym __slate_asm_string_plist_add_3,
+                const 80i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "32: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 32b - ., 4; .popsection\n# {0}",
+                const 32i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    if plist_head_empty(head as *const plist_head) == 0 {
+        let __v4: *mut plist_node = plist_first(head as *const plist_head);
+        iter = __v4;
+        first = __v4;
+        let __v5: *mut plist_node = unsafe {
+            list_entry!((*first).prio_list.prev, plist_node)
+        };
+        reverse_iter = __v5;
+        last = __v5;
+        loop {
+            if unsafe { (*node).prio < (*iter).prio } {
+                node_next = unsafe { core::ptr::addr_of_mut!((*iter).node_list) };
+                break;
+            } else {
+                if unsafe { (*node).prio >= (*reverse_iter).prio } {
+                    prev = reverse_iter;
+                    iter = unsafe {
+                        list_entry!((*reverse_iter).prio_list.next, plist_node)
+                    };
+                    if likely!(reverse_iter != last) != 0 {
+                        node_next = unsafe {
+                            core::ptr::addr_of_mut!((*iter).node_list)
+                        };
+                    }
+                    break;
+                }
+            }
+            prev = iter;
+            iter = unsafe { list_entry!((*iter).prio_list.next, plist_node) };
+            reverse_iter = unsafe {
+                list_entry!((*reverse_iter).prio_list.prev, plist_node)
+            };
+            if iter == first {
+                break;
+            }
+        }
+        if ::slate_support::opaque_is_null(prev)
+            || unsafe { (*prev).prio != (*node).prio } {
+            unsafe {
+                list_add_tail(
+                    core::ptr::addr_of_mut!((*node).prio_list),
+                    core::ptr::addr_of_mut!((*iter).prio_list),
+                )
+            };
+        }
+    }
+    list_add_tail(unsafe { core::ptr::addr_of_mut!((*node).node_list) }, node_next);
+    plist_check_head!();
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn plist_requeue(node: *mut plist_node, head: *mut plist_head) {
-let mut node_next: *mut list_head = unsafe { core::mem::zeroed() };
-let mut iter: core::mem::MaybeUninit<*mut plist_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut plist_node = core::ptr::addr_of_mut!(iter) as *mut *mut plist_node;
-unsafe {
-'__slate_dispatch: {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-node_next = core::ptr::addr_of_mut!((*head).node_list);
-plist_check_head!();
-'__join_18: {
-loop {
-if unlikely__2!(plist_head_empty(head as *const plist_head)) != 0 {
-break '__join_18;
-} else {
-if true {
-break;
-}
-}
-}
-'__join_14: {
-loop {
-if unlikely__2!(plist_node_empty(node as *const plist_node)) != 0 {
-break '__join_14;
-} else {
-if true {
-break;
-}
-}
-}
-if node == plist_last(head as *const plist_head) {
-return;
-} else {
-*__slate_slot_1 = plist_next!(node);
-if (*node).prio != (*(*__slate_slot_1)).prio {
-return;
-} else {
-'__join_0: {
-plist_del(node, head);
-// After plist_del(), iter is the replacement of the node.  If the node
-// was on prio_list, take shortcut to find node_next instead of looping.
-if list_empty(core::ptr::addr_of_mut!((*(*__slate_slot_1)).prio_list) as *const list_head) == 0 {
-*__slate_slot_1 = list_entry!(unsafe { (*(*__slate_slot_1)).prio_list.next }, plist_node);
-node_next = core::ptr::addr_of_mut!((*(*__slate_slot_1)).node_list);
-} else {
-*__slate_slot_1 = list_next_entry!(*__slate_slot_1, node_list);
-loop {
-if list_entry_is_head!(*__slate_slot_1, core::ptr::addr_of_mut!((*head).node_list), node_list) == 0 {
-if (*node).prio != (*(*__slate_slot_1)).prio {
-break;
-} else {
-*__slate_slot_1 = list_next_entry!(*__slate_slot_1, node_list);
-}
-} else {
-break '__join_0;
-}
-}
-node_next = core::ptr::addr_of_mut!((*(*__slate_slot_1)).node_list);
-}
-}
-list_add_tail(core::ptr::addr_of_mut!((*node).node_list), node_next);
-plist_check_head!();
-break '__slate_dispatch;
-}
-}
-}
-core::arch::asm!("34: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 34b - ., 3; .popsection\n# {0}", const 34 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_plist_requeue_7, sym __slate_asm_string_plist_requeue_8, const 162 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-core::arch::asm!("33: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 33b - ., 3; .popsection\n# {0}", const 33 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_plist_requeue_9, sym __slate_asm_string_plist_requeue_10, const 161 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
+    let mut iter: *mut plist_node = core::ptr::null_mut();
+    let mut node_next: *mut list_head = unsafe {
+        core::ptr::addr_of_mut!((*head).node_list)
+    };
+    plist_check_head!();
+    if unlikely__2!(plist_head_empty(head as *const plist_head)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "33: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 33b - ., 3; .popsection\n# {0}",
+                const 33i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_plist_requeue_0,
+                sym __slate_asm_string_plist_requeue_1,
+                const 161i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely__2!(plist_node_empty(node as *const plist_node)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "34: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 34b - ., 3; .popsection\n# {0}",
+                const 34i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_plist_requeue_2,
+                sym __slate_asm_string_plist_requeue_3,
+                const 162i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if node == plist_last(head as *const plist_head) {
+        return;
+    }
+    iter = plist_next!(node);
+    if unsafe { (*node).prio != (*iter).prio } {
+        return;
+    }
+    plist_del(node, head);
+    // After plist_del(), iter is the replacement of the node.  If the node
+    // was on prio_list, take shortcut to find node_next instead of looping.
+    if list_empty(
+        unsafe { core::ptr::addr_of_mut!((*iter).prio_list) as *const list_head },
+    ) == 0 {
+        iter = unsafe { list_entry!((*iter).prio_list.next, plist_node) };
+        node_next = unsafe { core::ptr::addr_of_mut!((*iter).node_list) };
+    } else {
+        iter = list_next_entry__2!(iter, node_list);
+        while (unsafe {
+            list_entry_is_head!(
+                iter,
+                core::ptr::addr_of_mut!((*head).node_list),
+                node_list
+            )
+        }) == 0 {
+            if unsafe { (*node).prio != (*iter).prio } {
+                node_next = unsafe { core::ptr::addr_of_mut!((*iter).node_list) };
+                break;
+            }
+            iter = list_next_entry__2!(iter, node_list);
+        }
+    }
+    list_add_tail(unsafe { core::ptr::addr_of_mut!((*node).node_list) }, node_next);
+    plist_check_head!();
 }
 
 // plist_for_each_continue - continue iteration over the plist
@@ -965,19 +958,19 @@ core::hint::unreachable_unchecked();
 //
 // Continue to iterate over plist, continuing after the current position.
 fn plist_head_empty(head: *const plist_head) -> i32 {
-list_empty(unsafe { core::ptr::addr_of!((*head).node_list) })
+    list_empty(unsafe { core::ptr::addr_of!((*head).node_list) })
 }
 
 fn plist_node_empty(node: *const plist_node) -> i32 {
-list_empty(unsafe { core::ptr::addr_of!((*node).node_list) })
+    list_empty(unsafe { core::ptr::addr_of!((*node).node_list) })
 }
 
 fn plist_first(head: *const plist_head) -> *mut plist_node {
-list_entry__2!(unsafe { (*head).node_list.next }, plist_node)
+    unsafe { list_entry__2!((*head).node_list.next, plist_node) }
 }
 
 fn plist_last(head: *const plist_head) -> *mut plist_node {
-list_entry__2!(unsafe { (*head).node_list.prev }, plist_node)
+    unsafe { list_entry__2!((*head).node_list.prev, plist_node) }
 }
 
 // plist_add - add @node to @head
@@ -990,20 +983,31 @@ list_entry__2!(unsafe { (*head).node_list.prev }, plist_node)
 /// @head:	&struct plist_head pointer - list head
 #[unsafe(no_mangle)]
 extern "C" fn plist_del(node: *mut plist_node, head: *mut plist_head) {
-plist_check_head!();
-if list_empty((unsafe { core::ptr::addr_of_mut!((*node).prio_list) }) as *const list_head) == 0 {
-if (unsafe { (*node).node_list.next }) != unsafe { core::ptr::addr_of_mut!((*head).node_list) } {
-let mut next: *mut plist_node = unsafe { core::mem::zeroed() };
-next = list_entry__2!(unsafe { (*node).node_list.next }, plist_node);
-// add the next plist_node into prio_list
-if list_empty((unsafe { core::ptr::addr_of_mut!((*next).prio_list) }) as *const list_head) != 0 {
-list_add(unsafe { core::ptr::addr_of_mut!((*next).prio_list) }, unsafe { core::ptr::addr_of_mut!((*node).prio_list) });
-}
-}
-list_del_init(unsafe { core::ptr::addr_of_mut!((*node).prio_list) });
-}
-list_del_init(unsafe { core::ptr::addr_of_mut!((*node).node_list) });
-plist_check_head!();
+    plist_check_head!();
+    if list_empty(
+        unsafe { core::ptr::addr_of_mut!((*node).prio_list) as *const list_head },
+    ) == 0 {
+        if unsafe {
+            (*node).node_list.next != core::ptr::addr_of_mut!((*head).node_list)
+        } {
+            let mut next: *mut plist_node = core::ptr::null_mut();
+            next = unsafe { list_entry__2!((*node).node_list.next, plist_node) };
+            // add the next plist_node into prio_list
+            if list_empty(
+                unsafe { core::ptr::addr_of_mut!((*next).prio_list) as *const list_head },
+            ) != 0 {
+                unsafe {
+                    list_add(
+                        core::ptr::addr_of_mut!((*next).prio_list),
+                        core::ptr::addr_of_mut!((*node).prio_list),
+                    )
+                };
+            }
+        }
+        list_del_init(unsafe { core::ptr::addr_of_mut!((*node).prio_list) });
+    }
+    list_del_init(unsafe { core::ptr::addr_of_mut!((*node).node_list) });
+    plist_check_head!();
 }
 
 // plist_requeue - Requeue @node at end of same-prio entries.
@@ -1014,18 +1018,18 @@ plist_check_head!();
 //
 // @node:	&struct plist_node pointer - entry to be moved
 // @head:	&struct plist_head pointer - list head
-static __slate_asm_string_plist_add_19: [u8; 1] = *b"\0";
+static __slate_asm_string_plist_add_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_plist_add_20: [u8; 41] = *b"/home/takashi/c-corpus/linux/lib/plist.c\0";
+static __slate_asm_string_plist_add_1: [u8; 41] = *b"/home/takashi/c-corpus/linux/lib/plist.c\0";
 
-static __slate_asm_string_plist_add_21: [u8; 1] = *b"\0";
+static __slate_asm_string_plist_add_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_plist_add_22: [u8; 41] = *b"/home/takashi/c-corpus/linux/lib/plist.c\0";
+static __slate_asm_string_plist_add_3: [u8; 41] = *b"/home/takashi/c-corpus/linux/lib/plist.c\0";
 
-static __slate_asm_string_plist_requeue_10: [u8; 41] = *b"/home/takashi/c-corpus/linux/lib/plist.c\0";
+static __slate_asm_string_plist_requeue_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_plist_requeue_7: [u8; 1] = *b"\0";
+static __slate_asm_string_plist_requeue_1: [u8; 41] = *b"/home/takashi/c-corpus/linux/lib/plist.c\0";
 
-static __slate_asm_string_plist_requeue_8: [u8; 41] = *b"/home/takashi/c-corpus/linux/lib/plist.c\0";
+static __slate_asm_string_plist_requeue_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_plist_requeue_9: [u8; 1] = *b"\0";
+static __slate_asm_string_plist_requeue_3: [u8; 41] = *b"/home/takashi/c-corpus/linux/lib/plist.c\0";

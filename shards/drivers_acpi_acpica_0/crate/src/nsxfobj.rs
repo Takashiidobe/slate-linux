@@ -486,7 +486,6 @@
 //! usually includes the entire pathname to the module making the
 //! debug output difficult to read.
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
-//! ACPI Namespace
 //! Common area for all objects.
 //!
 //! descriptor_type is used to differentiate between internal descriptors, and
@@ -1767,7 +1766,6 @@
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
 // Constants with special meanings
-// Programmer exceptions
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -1784,46 +1782,77 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_CAST_PTR__2 {
-($p:expr) => {
-(($p) as u64) as *mut ()
-};
+    ($p:expr) => {
+        (($p) as u64) as *mut ()
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
+const ACPI_MTX_NAMESPACE: i32 = 1i32;
+
 macro_rules! ACPI_TO_POINTER {
-($i:expr) => {
-ACPI_CAST_PTR__2!(($i) as u64)
-};
+    ($i:expr) => {
+        ACPI_CAST_PTR__2!(($i) as u64)
+    };
 }
+
+const ACPI_TYPE_ANY: i32 = 0x00i32;
+
+const ACPI_TYPE_EXTERNAL_MAX: i32 = 0x10i32;
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NOT_FOUND {
+    () => {
+        EXCEP_ENV!(0x0005i32)
+    };
+}
+
+macro_rules! AE_NULL_ENTRY {
+    () => {
+        EXCEP_ENV!(0x000ai32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 unsafe extern "C" {
     fn acpi_ut_acquire_mutex(arg0: u32) -> u32;
     fn acpi_ut_release_mutex(arg0: u32) -> u32;
-    fn acpi_ns_get_next_node_typed(arg0: u32, arg1: *mut acpi_namespace_node, arg2: *mut acpi_namespace_node) -> *mut acpi_namespace_node;
+    fn acpi_ns_get_next_node_typed(
+        arg0: u32,
+        arg1: *mut acpi_namespace_node,
+        arg2: *mut acpi_namespace_node,
+    ) -> *mut acpi_namespace_node;
     fn acpi_ns_validate_handle(arg0: *mut ()) -> *mut acpi_namespace_node;
 }
 
@@ -1837,7 +1866,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1853,7 +1881,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1864,14 +1891,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1880,7 +1905,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1893,14 +1917,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1913,7 +1935,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1932,7 +1953,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -1941,7 +1961,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -1954,7 +1973,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -1965,7 +1983,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1983,7 +2000,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -1999,7 +2015,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2010,7 +2025,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2027,7 +2041,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2042,7 +2055,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2054,14 +2066,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2077,7 +2087,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2092,7 +2101,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2105,7 +2113,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2116,7 +2123,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2157,7 +2163,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2179,7 +2184,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2225,7 +2229,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2233,7 +2236,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2250,7 +2252,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2265,7 +2266,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2277,7 +2277,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2295,7 +2294,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2310,7 +2308,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2327,7 +2324,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2338,7 +2334,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2359,7 +2354,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2376,7 +2370,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2398,7 +2391,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2414,7 +2406,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2428,14 +2419,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2450,7 +2439,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2467,7 +2455,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2479,7 +2466,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2513,7 +2499,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2538,7 +2523,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2559,7 +2543,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2582,7 +2565,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2604,7 +2586,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2619,7 +2600,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2640,7 +2620,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2660,7 +2639,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2676,7 +2654,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2689,7 +2666,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2700,7 +2676,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2732,7 +2707,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2791,8 +2765,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 8] = [110, 115, 120, 102, 111, 98, 106, 0];
+static _acpi_module_name: [u8; 8] = *b"nsxfobj\0";
 
 /// FUNCTION:    acpi_get_type
 ///
@@ -2806,38 +2779,43 @@ static _acpi_module_name: [u8; 8] = [110, 115, 120, 102, 111, 98, 106, 0];
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nsxfobj.acpi_get_type")]
 extern "C" fn acpi_get_type(handle: *mut (), ret_type: *mut u32) -> u32 {
-let mut status: u32 = 0;
-// Parameter Validation
-if ret_type.is_null() {
-return EXCEP_PGM!(1i32);
-}
-// Special case for the predefined Root Node (return type ANY)
-if handle == ACPI_TO_POINTER!(18446744073709551615u64) {
-unsafe {
-*ret_type = 0;
-}
-return 0;
-}
-status = unsafe { acpi_ut_acquire_mutex(1u32) };
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-// Convert and validate the handle
-let node: *mut acpi_namespace_node = unsafe { acpi_ns_validate_handle(handle) };
-if node.is_null() {
-unsafe { acpi_ut_release_mutex(1u32) };
-return EXCEP_PGM!(1i32);
-}
-unsafe {
-*ret_type = (*node).r#type as u32;
-}
-status = unsafe { acpi_ut_release_mutex(1u32) };
-status
+    let mut node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    // Parameter Validation
+    if ::slate_support::opaque_is_null(ret_type) {
+        return AE_BAD_PARAMETER!();
+    }
+    // Special case for the predefined Root Node (return type ANY)
+    if handle == ACPI_TO_POINTER!(!(0i32 as u64)) {
+        unsafe {
+            *ret_type = ACPI_TYPE_ANY as u32;
+        }
+        return AE_OK;
+    }
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_NAMESPACE as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    // Convert and validate the handle
+    node = unsafe { acpi_ns_validate_handle(handle) };
+    if ::slate_support::opaque_is_null(node) {
+        unsafe { acpi_ut_release_mutex(ACPI_MTX_NAMESPACE as u32) };
+        return AE_BAD_PARAMETER!();
+    }
+    unsafe {
+        *ret_type = (*node).r#type as u32;
+    }
+    status = unsafe { acpi_ut_release_mutex(ACPI_MTX_NAMESPACE as u32) };
+    status
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_type_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut u32) -> u32>, *mut ()>(Some(acpi_get_type)) };
+static mut __UNIQUE_ID_addressable_acpi_get_type_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut u32) -> u32>, *mut ()>(
+        Some(acpi_get_type),
+    )
+};
 
 /// FUNCTION:    acpi_get_parent
 ///
@@ -2851,56 +2829,54 @@ static mut __UNIQUE_ID_addressable_acpi_get_type_210: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nsxfobj.acpi_get_parent")]
 extern "C" fn acpi_get_parent(handle: *mut (), ret_handle: *mut *mut ()) -> u32 {
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut parent_node: core::mem::MaybeUninit<*mut acpi_namespace_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut acpi_namespace_node = core::ptr::addr_of_mut!(parent_node) as *mut *mut acpi_namespace_node;
-let mut node: core::mem::MaybeUninit<*mut acpi_namespace_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_namespace_node = core::ptr::addr_of_mut!(node) as *mut *mut acpi_namespace_node;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if ret_handle.is_null() {
-return EXCEP_PGM!(1i32);
-} else {
-// Special case for the predefined Root Node (no parent)
-if handle == ACPI_TO_POINTER!(18446744073709551615u64) {
-return EXCEP_ENV!(10i32);
-} else {
-*__slate_slot_0 = acpi_ut_acquire_mutex(1u32);
-if ACPI_FAILURE!(*__slate_slot_0) != 0 {
-return *__slate_slot_0;
-} else {
-// Convert and validate the handle
-*__slate_slot_2 = acpi_ns_validate_handle(handle);
-if (*__slate_slot_2).is_null() {
-*__slate_slot_0 = EXCEP_PGM!(1i32);
-} else {
-// Get the parent entry
-*__slate_slot_1 = (*(*__slate_slot_2)).parent;
-*ret_handle = ACPI_CAST_PTR!(*mut (), *__slate_slot_1) as *mut ();
-// Return exception if parent is null
-if (*__slate_slot_1).is_null() {
-*__slate_slot_0 = EXCEP_ENV!(10i32);
-}
-}
-acpi_ut_release_mutex(1u32);
-return *__slate_slot_0;
-}
-}
-}
-}
+    let mut node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut parent_node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    if ::slate_support::opaque_is_null(ret_handle) {
+        return AE_BAD_PARAMETER!();
+    }
+    // Special case for the predefined Root Node (no parent)
+    if handle == ACPI_TO_POINTER!(!(0i32 as u64)) {
+        return AE_NULL_ENTRY!();
+    }
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_NAMESPACE as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    // Convert and validate the handle
+    node = unsafe { acpi_ns_validate_handle(handle) };
+    if ::slate_support::opaque_is_null(node) {
+        status = AE_BAD_PARAMETER!();
+    } else {
+        // Get the parent entry
+        parent_node = unsafe { (*node).parent };
+        unsafe {
+            *ret_handle = ACPI_CAST_PTR!(*mut (), parent_node) as *mut ();
+        }
+        // Return exception if parent is null
+        if ::slate_support::opaque_is_null(parent_node) {
+            status = AE_NULL_ENTRY!();
+        }
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_NAMESPACE as u32) };
+    status
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_type: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_parent: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_next_object: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym acpi_get_type, sym acpi_get_parent, sym acpi_get_next_object, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_type: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_parent: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_next_object: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym acpi_get_type,
+    sym acpi_get_parent,
+    sym acpi_get_next_object,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_parent_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut *mut ()) -> u32>, *mut ()>(Some(acpi_get_parent)) };
+static mut __UNIQUE_ID_addressable_acpi_get_parent_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut *mut ()) -> u32>, *mut ()>(
+        Some(acpi_get_parent),
+    )
+};
 
 /// FUNCTION:    acpi_get_next_object
 ///
@@ -2917,64 +2893,63 @@ static mut __UNIQUE_ID_addressable_acpi_get_parent_211: *mut () = unsafe { core:
 ///              Scope is returned.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nsxfobj.acpi_get_next_object")]
-extern "C" fn acpi_get_next_object(r#type: u32, parent: *mut (), child: *mut (), ret_handle: *mut *mut ()) -> u32 {
-let mut child_node: *mut acpi_namespace_node = unsafe { core::mem::zeroed() };
-let mut parent_node: *mut acpi_namespace_node = unsafe { core::mem::zeroed() };
-let mut node: core::mem::MaybeUninit<*mut acpi_namespace_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_namespace_node = core::ptr::addr_of_mut!(node) as *mut *mut acpi_namespace_node;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-parent_node = core::ptr::null_mut::<acpi_namespace_node>();
-child_node = core::ptr::null_mut::<acpi_namespace_node>();
-// Parameter validation
-if r#type > 16 {
-return EXCEP_PGM!(1i32);
-} else {
-*__slate_slot_3 = acpi_ut_acquire_mutex(1u32);
-if ACPI_FAILURE!(*__slate_slot_3) != 0 {
-return *__slate_slot_3;
-} else {
-'__join_0: {
-// If null handle, use the parent
-if child.is_null() {
-// Start search at the beginning of the specified scope
-parent_node = acpi_ns_validate_handle(parent);
-if parent_node.is_null() {
-*__slate_slot_3 = EXCEP_PGM!(1i32);
-break '__join_0;
-}
-} else {
-// Non-null handle, ignore the parent
-//
-// Convert and validate the handle
-child_node = acpi_ns_validate_handle(child);
-if child_node.is_null() {
-*__slate_slot_3 = EXCEP_PGM!(1i32);
-break '__join_0;
-}
-}
-// Internal function does the real work
-*__slate_slot_2 = acpi_ns_get_next_node_typed(r#type, parent_node, child_node);
-if (*__slate_slot_2).is_null() {
-*__slate_slot_3 = EXCEP_ENV!(5i32);
-} else {
-if !ret_handle.is_null() {
-*ret_handle = ACPI_CAST_PTR!(*mut (), *__slate_slot_2) as *mut ();
-}
-}
-}
-acpi_ut_release_mutex(1u32);
-return *__slate_slot_3;
-}
-}
-}
+extern "C" fn acpi_get_next_object(
+    r#type: u32,
+    parent: *mut (),
+    child: *mut (),
+    ret_handle: *mut *mut (),
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut parent_node: *mut acpi_namespace_node = core::ptr::null_mut::<acpi_namespace_node>();
+    let mut child_node: *mut acpi_namespace_node = core::ptr::null_mut::<acpi_namespace_node>();
+    // Parameter validation
+    if r#type > (ACPI_TYPE_EXTERNAL_MAX as u32) {
+        return AE_BAD_PARAMETER!();
+    }
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_NAMESPACE as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    // If null handle, use the parent
+    '__slate_break_0: {
+        if ::slate_support::opaque_is_null(child) {
+            // Start search at the beginning of the specified scope
+            parent_node = unsafe { acpi_ns_validate_handle(parent) };
+            if ::slate_support::opaque_is_null(parent_node) {
+                status = AE_BAD_PARAMETER!();
+                break '__slate_break_0;
+            }
+        } else {
+            // Non-null handle, ignore the parent
+            //
+            // Convert and validate the handle
+            child_node = unsafe { acpi_ns_validate_handle(child) };
+            if ::slate_support::opaque_is_null(child_node) {
+                status = AE_BAD_PARAMETER!();
+                break '__slate_break_0;
+            }
+        }
+        // Internal function does the real work
+        node = unsafe { acpi_ns_get_next_node_typed(r#type, parent_node, child_node) };
+        if ::slate_support::opaque_is_null(node) {
+            status = AE_NOT_FOUND!();
+        } else {
+            if !::slate_support::opaque_is_null(ret_handle) {
+                unsafe {
+                    *ret_handle = ACPI_CAST_PTR!(*mut (), node) as *mut ();
+                }
+            }
+        }
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_NAMESPACE as u32) };
+    status
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_next_object_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, *mut (), *mut (), *mut *mut ()) -> u32>, *mut ()>(Some(acpi_get_next_object)) };
+static mut __UNIQUE_ID_addressable_acpi_get_next_object_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, *mut (), *mut (), *mut *mut ()) -> u32>, *mut ()>(
+        Some(acpi_get_next_object),
+    )
+};

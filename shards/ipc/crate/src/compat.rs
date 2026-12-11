@@ -1692,7 +1692,6 @@
 // Try again
 // Out of memory
 // Permission denied
-// Bad address
 // Device or resource busy
 // No such device
 // Invalid argument
@@ -6660,94 +6659,106 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const EFAULT: i32 = 14i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
-macro_rules! SET_GID {
-($var:expr, $gid:expr) => {
-loop {
-unsafe {
-$var = __convert_gid!(core::mem::size_of::<u16>() as u64, $gid) as u16;
-}
-if true {
-break;
-}
-}
-};
+macro_rules! SET_GID__2 {
+    ($var:expr, $gid:expr) => {
+        $var = __convert_gid!(core::mem::size_of::<u16>() as u64, $gid) as u16;
+    };
 }
 
 /// uid/gid input should be always 32bit uid_t
 macro_rules! SET_UID {
-($var:expr, $uid:expr) => {
-loop {
-unsafe {
-$var = __convert_uid!(core::mem::size_of::<u16>() as u64, $uid) as u16;
-}
-if true {
-break;
-}
-}
-};
+    ($var:expr, $uid:expr) => {
+        $var = __convert_uid!(core::mem::size_of::<u16>() as u64, $uid) as u16;
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __convert_gid {
-($size:expr, $gid:expr) => {
-if ($size) >= (core::mem::size_of::<u32>() as u64) { $gid } else { high2lowgid!($gid) as u32 }
-};
+    ($size:expr, $gid:expr) => {
+        if ($size) >= (core::mem::size_of::<u32>() as u64) {
+            $gid
+        } else {
+            high2lowgid!($gid) as u32
+        }
+    };
 }
 
 macro_rules! __convert_uid {
-($size:expr, $uid:expr) => {
-if ($size) >= (core::mem::size_of::<u32>() as u64) { $uid } else { high2lowuid!($uid) as u32 }
-};
+    ($size:expr, $uid:expr) => {
+        if ($size) >= (core::mem::size_of::<u32>() as u64) {
+            $uid
+        } else {
+            high2lowuid!($uid) as u32
+        }
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! high2lowgid {
-($gid:expr) => {
-if ($gid) & 4294901760u32 != 0 { ((unsafe { overflowgid }) as u16) as i32 } else { (($gid) as u16) as i32 }
-};
+    ($gid:expr) => {
+        if ($gid) & (!0xffffi32 as u32) != 0 {
+            unsafe { (overflowgid as u16) as i32 }
+        } else {
+            (($gid) as u16) as i32
+        }
+    };
 }
 
 /// prevent uid mod 65536 effect by returning a default value for high UIDs
 macro_rules! high2lowuid {
-($uid:expr) => {
-if ($uid) & 4294901760u32 != 0 { ((unsafe { overflowuid }) as u16) as i32 } else { (($uid) as u16) as i32 }
-};
+    ($uid:expr) => {
+        if ($uid) & (!0xffffi32 as u32) != 0 {
+            unsafe { (overflowuid as u16) as i32 }
+        } else {
+            (($uid) as u16) as i32
+        }
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -6762,7 +6773,12 @@ unsafe extern "C" {
 
 unsafe extern "llvm-intrinsic" {
     #[link_name = "llvm.objectsize.i64.p0"]
-    fn __slate_intrinsic_2913c0303de876b3(arg0: *const (), arg1: bool, arg2: bool, arg3: bool) -> u64;
+    fn __slate_intrinsic_2913c0303de876b3(
+        arg0: *const (),
+        arg1: bool,
+        arg2: bool,
+        arg3: bool,
+    ) -> u64;
     #[link_name = "llvm.is.constant.i64"]
     fn __slate_intrinsic_f217c4720f04f6db(arg0: u64) -> bool;
 }
@@ -6783,69 +6799,76 @@ struct ipc64_perm {
     __unused2: u64,
 }
 
-
-fn check_object_size(ptr: *const (), n: u64, to_user: bool) {
-}
+fn check_object_size(ptr: *const (), n: u64, to_user: bool) {}
 
 fn copy_overflow(size: i32, count: u64) {
-if IS_ENABLED__2!() != 0 {
-unsafe { __copy_overflow(size, count) };
-}
+    if IS_ENABLED__2!() != 0 {
+        unsafe { __copy_overflow(size, count) };
+    }
 }
 
 #[inline(always)]
 fn check_copy_size(addr: *const (), bytes: u64, is_source: bool) -> bool {
-let sz: i32 = (unsafe { __slate_intrinsic_2913c0303de876b3(addr, const { false as bool }, const { false as bool }, const { false as bool }) }) as i32;
-if unlikely!(sz >= 0 && (sz as u64) < bytes) != 0 {
-if !unsafe { __slate_intrinsic_f217c4720f04f6db(bytes) } {
-copy_overflow(sz, bytes);
-} else {
-if is_source {
-unsafe { __bad_copy_from() };
-} else {
-unsafe { __bad_copy_to() };
-}
-}
-return false;
-}
-let mut __v0: i64;
-let __ret_warn_on: i32 = (bytes > 2147483647u64) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("180: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 180b - ., 3; .popsection\n# {0}", const 180 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_check_copy_size_1, sym __slate_asm_string_check_copy_size_2, const 57 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("181: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 181b - ., 4; .popsection\n# {0}", const 181 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return false;
-}
-check_object_size(addr, bytes, is_source);
-true
+    let sz: i32 = unsafe {
+        __slate_intrinsic_2913c0303de876b3(
+            addr,
+            const { false },
+            const { false },
+            const { false },
+        ) as i32
+    };
+    if unlikely!(sz >= 0 && (sz as u64) < bytes) != 0 {
+        if !unsafe { __slate_intrinsic_f217c4720f04f6db(bytes) } {
+            copy_overflow(sz, bytes);
+        } else {
+            if is_source {
+                unsafe { __bad_copy_from() };
+            } else {
+                unsafe { __bad_copy_to() };
+            }
+        }
+        return false;
+    }
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (bytes > (INT_MAX as u64)) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "180: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 180b - ., 3; .popsection\n# {0}",
+                const 180i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_check_copy_size_1,
+                sym __slate_asm_string_check_copy_size_2,
+                const 57i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "181: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 181b - ., 4; .popsection\n# {0}",
+                const 181i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return false;
+    }
+    check_object_size(addr, bytes, is_source);
+    true
 }
 
 #[inline(always)]
 fn copy_from_user(to: *mut (), from: *const (), n: u64) -> u64 {
-if !check_copy_size(to as *const (), n, false) {
-return n;
-}
-unsafe { _copy_from_user(to, from, n) }
+    if !check_copy_size(to as *const (), n, false) {
+        return n;
+    }
+    unsafe { _copy_from_user(to, from, n) }
 }
 
 #[repr(C)]
@@ -6864,6 +6887,21 @@ struct compat_ipc64_perm {
     unused2: u32,
 }
 
+impl compat_ipc64_perm {
+    const ZERO: Self = Self {
+        key: 0i32,
+        uid: 0u32,
+        gid: 0u32,
+        cuid: 0u32,
+        cgid: 0u32,
+        mode: 0u16,
+        __pad1: [0u8; 2],
+        seq: 0u16,
+        __pad2: 0u16,
+        unused1: 0u32,
+        unused2: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6877,91 +6915,92 @@ struct compat_ipc_perm {
     seq: u16,
 }
 
-
-#[unsafe(no_mangle)]
-extern "C" fn get_compat_ipc64_perm(to: *mut ipc64_perm, from: *mut compat_ipc64_perm) -> i32 {
-let mut v: compat_ipc64_perm = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(v) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 36usize);
-}
-if copy_from_user(core::ptr::addr_of_mut!(v) as *mut (), from as *const (), core::mem::size_of::<compat_ipc64_perm>() as u64) != 0 {
-return 14i32.wrapping_neg();
-}
-unsafe {
-(*to).uid = v.uid;
-}
-unsafe {
-(*to).gid = v.gid;
-}
-unsafe {
-(*to).mode = v.mode as u32;
-}
-0
+impl compat_ipc_perm {
+    const ZERO: Self = Self {
+        key: 0i32,
+        uid: 0u16,
+        gid: 0u16,
+        cuid: 0u16,
+        cgid: 0u16,
+        mode: 0u16,
+        seq: 0u16,
+    };
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn get_compat_ipc_perm(to: *mut ipc64_perm, from: *mut compat_ipc_perm) -> i32 {
-let mut v: compat_ipc_perm = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(v) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
+extern "C" fn get_compat_ipc64_perm(
+    to: *mut ipc64_perm,
+    from: *mut compat_ipc64_perm,
+) -> i32 {
+    let mut v: compat_ipc64_perm = compat_ipc64_perm::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(v) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 36usize) };
+    }
+    if copy_from_user(
+        core::ptr::addr_of_mut!(v) as *mut (),
+        from as *const (),
+        core::mem::size_of::<compat_ipc64_perm>() as u64,
+    ) != 0 {
+        return EFAULT.wrapping_neg();
+    }
+    unsafe {
+        (*to).uid = v.uid;
+        (*to).gid = v.gid;
+        (*to).mode = v.mode as u32;
+    }
+    0
 }
-if copy_from_user(core::ptr::addr_of_mut!(v) as *mut (), from as *const (), core::mem::size_of::<compat_ipc_perm>() as u64) != 0 {
-return 14i32.wrapping_neg();
-}
-unsafe {
-(*to).uid = v.uid as u32;
-}
-unsafe {
-(*to).gid = v.gid as u32;
-}
-unsafe {
-(*to).mode = v.mode as u32;
-}
-0
+
+#[unsafe(no_mangle)]
+extern "C" fn get_compat_ipc_perm(
+    to: *mut ipc64_perm,
+    from: *mut compat_ipc_perm,
+) -> i32 {
+    let mut v: compat_ipc_perm = compat_ipc_perm::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(v) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    if copy_from_user(
+        core::ptr::addr_of_mut!(v) as *mut (),
+        from as *const (),
+        core::mem::size_of::<compat_ipc_perm>() as u64,
+    ) != 0 {
+        return EFAULT.wrapping_neg();
+    }
+    unsafe {
+        (*to).uid = v.uid as u32;
+        (*to).gid = v.gid as u32;
+        (*to).mode = v.mode as u32;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn to_compat_ipc64_perm(to: *mut compat_ipc64_perm, from: *mut ipc64_perm) {
-unsafe {
-(*to).key = (*from).key;
-}
-unsafe {
-(*to).uid = (*from).uid;
-}
-unsafe {
-(*to).gid = (*from).gid;
-}
-unsafe {
-(*to).cuid = (*from).cuid;
-}
-unsafe {
-(*to).cgid = (*from).cgid;
-}
-unsafe {
-(*to).mode = (*from).mode as u16;
-}
-unsafe {
-(*to).seq = (*from).seq;
-}
+    unsafe {
+        (*to).key = (*from).key;
+        (*to).uid = (*from).uid;
+        (*to).gid = (*from).gid;
+        (*to).cuid = (*from).cuid;
+        (*to).cgid = (*from).cgid;
+        (*to).mode = (*from).mode as u16;
+        (*to).seq = (*from).seq;
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn to_compat_ipc_perm(to: *mut compat_ipc_perm, from: *mut ipc64_perm) {
-unsafe {
-(*to).key = (*from).key;
-}
-SET_UID!((*to).uid, unsafe { (*from).uid });
-SET_GID!((*to).gid, unsafe { (*from).gid });
-SET_UID!((*to).cuid, unsafe { (*from).cuid });
-SET_GID!((*to).cgid, unsafe { (*from).cgid });
-unsafe {
-(*to).mode = (*from).mode as u16;
-}
-unsafe {
-(*to).seq = (*from).seq;
-}
+    unsafe {
+        (*to).key = (*from).key;
+        SET_UID!((*to).uid, (*from).uid);
+        SET_GID__2!((*to).gid, (*from).gid);
+        SET_UID!((*to).cuid, (*from).cuid);
+        SET_GID__2!((*to).cgid, (*from).cgid);
+        (*to).mode = (*from).mode as u16;
+        (*to).seq = (*from).seq;
+    }
 }
 
 static __slate_asm_string_check_copy_size_1: [u8; 1] = *b"\0";

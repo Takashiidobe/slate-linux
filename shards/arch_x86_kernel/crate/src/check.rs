@@ -156,7 +156,6 @@
 //! Mask off the address space ID and SME encryption bits.
 //! Begin/end of an instrumentation safe region
 //! error conditions
-//! Internal kernel timer frequency
 //! Bitfields in the atomic value:
 //!
 //! When NR_CPUS < 16K
@@ -1336,28 +1335,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1511,7 +1488,6 @@
 // Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // No space left on device
 // Operation not supported on transport endpoint
@@ -2386,39 +2362,79 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
+}
+
+const EINVAL: i32 = 22i32;
+
+const HZ: i32 = 1000i32;
+
+const MAX_SCAN_AREAS: i32 = 8i32;
+
+macro_rules! NUMA_NO_NODE {
+    () => {
+        1i32.wrapping_neg()
+    };
+}
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-18446744071562067968u64
-};
+    () => {
+        __AC__2!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xffffffff80000000u64
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+macro_rules! __START_KERNEL_map {
+    () => {
+        _AC__2!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 macro_rules! __pa {
-($x:expr) => {
-__phys_addr!(($x) as u64)
-};
+    ($x:expr) => {
+        __phys_addr!(($x) as u64)
+    };
 }
 
 macro_rules! __phys_addr {
-($x:expr) => {
-__phys_addr_nodebug($x)
-};
+    ($x:expr) => {
+        __phys_addr_nodebug($x)
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// This looks more complex than it should be. But we need to
@@ -2426,9 +2442,9 @@ __phys_addr_nodebug($x)
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
 macro_rules! __round_mask__2 {
-($y:expr) => {
-$y.wrapping_sub(1) as u32
-};
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u32
+    };
 }
 
 /// This looks more complex than it should be. But we need to
@@ -2436,9 +2452,9 @@ $y.wrapping_sub(1) as u32
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
 macro_rules! __round_mask {
-($y:expr) => {
-$y.wrapping_sub(1)
-};
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u64
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2463,29 +2479,139 @@ $y.wrapping_sub(1)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok3 {
-($ux:expr, $uy:expr, $uz:expr) => {
-__sign_use!($ux) & __sign_use!($uy) & __sign_use!($uz)
-};
+    ($ux:expr, $uy:expr, $uz:expr) => {
+        __sign_use!($ux) & __sign_use!($uy) & __sign_use!($uz)
+    };
 }
 
 macro_rules! __va {
-($x:expr) => {
-(($x) as u64).wrapping_add(unsafe { page_offset_base }) as *mut ()
-};
+    ($x:expr) => {
+        (($x) as u64).wrapping_add(unsafe { page_offset_base }) as *mut ()
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS____2);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// round_down - round down to next specified power of 2
@@ -2495,9 +2621,9 @@ macro_rules! is_signed_type {
 /// Rounds @x down to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding down, use rounddown() below.
 macro_rules! round_down {
-($x:expr, $y:expr) => {
-($x) & !__round_mask!($y)
-};
+    ($x:expr, $y:expr) => {
+        ($x) & !__round_mask!($y)
+    };
 }
 
 /// round_up - round up to next specified power of 2
@@ -2507,9 +2633,9 @@ macro_rules! round_down {
 /// Rounds @x up to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding up, use roundup() below.
 macro_rules! round_up__2 {
-($x:expr, $y:expr) => {
-($x.wrapping_sub(1) | __round_mask__2!($y)).wrapping_add(1)
-};
+    ($x:expr, $y:expr) => {
+        ($x.wrapping_sub(1) | __round_mask__2!($y)).wrapping_add(1)
+    };
 }
 
 /// round_up - round up to next specified power of 2
@@ -2519,9 +2645,9 @@ macro_rules! round_up__2 {
 /// Rounds @x up to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding up, use roundup() below.
 macro_rules! round_up {
-($x:expr, $y:expr) => {
-($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
-};
+    ($x:expr, $y:expr) => {
+        ($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2530,15 +2656,15 @@ macro_rules! round_up {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2556,9 +2682,23 @@ unsafe extern "C" {
     fn kstrtoull(arg0: *const u8, arg1: u32, arg2: *mut u64) -> i32;
     fn delayed_work_timer_fn(arg0: *mut timer_list);
     fn round_jiffies_relative(arg0: u64) -> u64;
-    fn queue_delayed_work_on(arg0: i32, arg1: *mut workqueue_struct, arg2: *mut delayed_work, arg3: u64) -> bool;
+    fn queue_delayed_work_on(
+        arg0: i32,
+        arg1: *mut workqueue_struct,
+        arg2: *mut delayed_work,
+        arg3: u64,
+    ) -> bool;
     fn __memblock_reserve(arg0: u64, arg1: u64, arg2: i32, arg3: u32) -> i32;
-    fn __next_mem_range(arg0: *mut u64, arg1: i32, arg2: u32, arg3: *mut memblock_type, arg4: *mut memblock_type, arg5: *mut u64, arg6: *mut u64, arg7: *mut i32);
+    fn __next_mem_range(
+        arg0: *mut u64,
+        arg1: i32,
+        arg2: u32,
+        arg3: *mut memblock_type,
+        arg4: *mut memblock_type,
+        arg5: *mut u64,
+        arg6: *mut u64,
+        arg7: *mut i32,
+    );
     fn __compiletime_assert_488();
     fn __compiletime_assert_489();
     fn __compiletime_assert_493();
@@ -2578,10 +2718,9 @@ unsafe extern "llvm-intrinsic" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2590,7 +2729,6 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_node {
@@ -2598,6 +2736,12 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
+impl hlist_node {
+    const ZERO: Self = Self {
+        next: core::ptr::null_mut(),
+        pprev: core::ptr::null_mut(),
+    };
+}
 
 // Format: <modname>__<counter>_<line>_<fn>
 // Format: __<prefix>__<iid><id>
@@ -2608,7 +2752,6 @@ struct obs_kernel_param {
     setup_func: Option<unsafe extern "C" fn(*mut u8) -> i32>,
     early: i32,
 }
-
 
 // Only for really core code.  See moduleparam.h for the normal way.
 //
@@ -2625,7 +2768,6 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
@@ -2636,10 +2778,8 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -2650,12 +2790,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2667,29 +2804,36 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[inline(always)]
 fn __phys_addr_nodebug(mut x: u64) -> u64 {
-let y: u64 = x.wrapping_sub(_AC__2!());
-// use the carry flag to determine if x was < __START_KERNEL_map
-x = y.wrapping_add(if x > y { unsafe { phys_base } } else { _AC__2!().wrapping_sub(unsafe { page_offset_base }) });
-x
+    let y: u64 = x.wrapping_sub(__START_KERNEL_map!());
+    // use the carry flag to determine if x was < __START_KERNEL_map
+    x = y
+        .wrapping_add(
+            if x > y {
+                unsafe { phys_base }
+            } else {
+                __START_KERNEL_map!().wrapping_sub(unsafe { page_offset_base })
+            },
+        );
+    x
 }
 
 fn kstrtoul(s: *const u8, base: u32, res: *mut u64) -> i32 {
-// We want to shortcut function call, but
-// __builtin_types_compatible_p(unsigned long, unsigned long long) = 0.
-if ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u64>() }) as u64) && ((const { core::mem::align_of::<u64>() }) as u64) == ((const { core::mem::align_of::<u64>() }) as u64) {
-return unsafe { kstrtoull(s, base, res as *mut u64) };
-} else {
-return unsafe { _kstrtoul(s, base, res) };
-}
+    // We want to shortcut function call, but
+    // __builtin_types_compatible_p(unsigned long, unsigned long long) = 0.
+    if ((const { core::mem::size_of::<u64>() }) as u64)
+        == ((const { core::mem::size_of::<u64>() }) as u64)
+        && ((const { core::mem::align_of::<u64>() }) as u64)
+            == ((const { core::mem::align_of::<u64>() }) as u64) {
+        return unsafe { kstrtoull(s, base, res as *mut u64) };
+    } else {
+        return unsafe { _kstrtoul(s, base, res) };
+    }
 }
 
 #[repr(C)]
@@ -2701,15 +2845,13 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2720,19 +2862,31 @@ struct delayed_work {
     cpu: i32,
 }
 
-
-fn queue_delayed_work(wq: *mut workqueue_struct, dwork: *mut delayed_work, delay: u64) -> bool {
-unsafe { queue_delayed_work_on(64i32, wq, dwork, delay) }
+fn queue_delayed_work(
+    wq: *mut workqueue_struct,
+    dwork: *mut delayed_work,
+    delay: u64,
+) -> bool {
+    unsafe { queue_delayed_work_on(WORK_CPU_UNBOUND as i32, wq, dwork, delay) }
 }
+
+const WORK_OFFQ_POOL_SHIFT: u32 = 21;
+
+const WORK_OFFQ_POOL_BITS: u32 = 31;
+
+const WORK_STRUCT_STATIC: u32 = 0;
+
+const WORK_CPU_UNBOUND: u32 = 64;
+
+const MEMBLOCK_NONE: u32 = 0;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn schedule_delayed_work(dwork: *mut delayed_work, delay: u64) -> bool {
-queue_delayed_work(unsafe { system_percpu_wq }, dwork, delay)
+    queue_delayed_work(unsafe { system_percpu_wq }, dwork, delay)
 }
 
 #[repr(C)]
@@ -2744,7 +2898,6 @@ struct memblock_region {
     nid: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct memblock_type {
@@ -2755,7 +2908,6 @@ struct memblock_type {
     name: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct memblock {
@@ -2765,10 +2917,9 @@ struct memblock {
     reserved: memblock_type,
 }
 
-
 #[inline(always)]
 fn memblock_reserve(base: u64, size: u64) -> i32 {
-unsafe { __memblock_reserve(base, size, 1i32.wrapping_neg(), 0u32) }
+    unsafe { __memblock_reserve(base, size, NUMA_NO_NODE!(), 0u32) }
 }
 
 // __for_each_mem_range - iterate through memblock areas from type_a and not
@@ -2795,113 +2946,126 @@ unsafe { __memblock_reserve(base, size, 1i32.wrapping_neg(), 0u32) }
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn setup_bios_corruption_check() {
-let mut start: u64 = 0;
-let mut end: u64 = 0;
-let mut i: u64 = 0;
-if (unsafe { memory_corruption_check }) == 1i32.wrapping_neg() {
-unsafe {
-memory_corruption_check = 1;
-}
-}
-if (unsafe { corruption_check_size }) == 0 {
-unsafe {
-memory_corruption_check = 0;
-}
-}
-if (unsafe { memory_corruption_check }) == 0 {
-return;
-}
-unsafe {
-corruption_check_size = round_up__2!(unsafe { corruption_check_size }, _AC!() << 12i32);
-}
-unsafe { __next_mem_range(core::ptr::addr_of_mut!(i), 1i32.wrapping_neg(), 0u32, core::ptr::addr_of_mut!(memblock.memory), core::ptr::addr_of_mut!(memblock.reserved), core::ptr::addr_of_mut!(start), core::ptr::addr_of_mut!(end), core::ptr::null_mut::<i32>()) };
-while i != !0 {
-let mut __v0: u64;
-let __UNIQUE_ID_v__485: u64 = round_up!(start, _AC!() << 12i32);
-let __UNIQUE_ID_l__486: u64 = _AC!() << 12i32;
-let __UNIQUE_ID_h__487: u64 = (unsafe { corruption_check_size }) as u64;
-loop {
-if !(!statically_true!(__UNIQUE_ID_l__486 > __UNIQUE_ID_h__487)) {
-unsafe { __compiletime_assert_488() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if __types_ok3!(__UNIQUE_ID_v__485, __UNIQUE_ID_l__486, __UNIQUE_ID_h__487) == 0 {
-unsafe { __compiletime_assert_489() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_v__485 >= __UNIQUE_ID_h__487 { __UNIQUE_ID_h__487 } else { if __UNIQUE_ID_v__485 <= __UNIQUE_ID_l__486 { __UNIQUE_ID_l__486 } else { __UNIQUE_ID_v__485 } };
-start = __v0;
-let mut __v3: u64;
-let __UNIQUE_ID_v__490: u64 = round_down!(end, _AC!() << 12i32);
-let __UNIQUE_ID_l__491: u64 = _AC!() << 12i32;
-let __UNIQUE_ID_h__492: u64 = (unsafe { corruption_check_size }) as u64;
-loop {
-if !(!statically_true!(__UNIQUE_ID_l__491 > __UNIQUE_ID_h__492)) {
-unsafe { __compiletime_assert_493() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if __types_ok3!(__UNIQUE_ID_v__490, __UNIQUE_ID_l__491, __UNIQUE_ID_h__492) == 0 {
-unsafe { __compiletime_assert_494() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = if __UNIQUE_ID_v__490 >= __UNIQUE_ID_h__492 { __UNIQUE_ID_h__492 } else { if __UNIQUE_ID_v__490 <= __UNIQUE_ID_l__491 { __UNIQUE_ID_l__491 } else { __UNIQUE_ID_v__490 } };
-end = __v3;
-if start < end {
-memblock_reserve(start, end.wrapping_sub(start));
-unsafe {
-scan_areas.0[num_scan_areas as usize].addr = start;
-}
-unsafe {
-scan_areas.0[num_scan_areas as usize].size = end.wrapping_sub(start);
-}
-// Assume we've already mapped this early memory
-unsafe { memset(__va!(start), 0i32, end.wrapping_sub(start)) };
-let __v7: i32 = unsafe { num_scan_areas };
-let __v8: i32 = __v7.wrapping_add(1);
-unsafe {
-num_scan_areas = __v8;
-}
-if __v8 >= 8 {
-break;
-}
-}
-unsafe { __next_mem_range(core::ptr::addr_of_mut!(i), 1i32.wrapping_neg(), 0u32, core::ptr::addr_of_mut!(memblock.memory), core::ptr::addr_of_mut!(memblock.reserved), core::ptr::addr_of_mut!(start), core::ptr::addr_of_mut!(end), core::ptr::null_mut::<i32>()) };
-}
-if (unsafe { num_scan_areas }) != 0 {
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"\x016check: Scanning %d areas for low memory corruption\n".as_ptr() as *const u8, num_scan_areas) };
-}
+    let mut start: u64 = 0;
+    let mut end: u64 = 0;
+    let mut i: u64 = 0;
+    if (unsafe { memory_corruption_check }) == -1 {
+        unsafe {
+            memory_corruption_check = 1;
+        }
+    }
+    if (unsafe { corruption_check_size }) == 0 {
+        unsafe {
+            memory_corruption_check = 0;
+        }
+    }
+    if (unsafe { memory_corruption_check }) == 0 {
+        return;
+    }
+    unsafe {
+        corruption_check_size = round_up__2!(corruption_check_size, PAGE_SIZE!());
+    }
+    i = 0;
+    unsafe {
+        __next_mem_range(
+            core::ptr::addr_of_mut!(i),
+            -1i32,
+            MEMBLOCK_NONE,
+            core::ptr::addr_of_mut!(memblock.memory),
+            core::ptr::addr_of_mut!(memblock.reserved),
+            core::ptr::addr_of_mut!(start),
+            core::ptr::addr_of_mut!(end),
+            core::ptr::null_mut::<i32>(),
+        )
+    };
+    while i != (!0u64 as u64) {
+        let mut __v0: u64;
+        let __UNIQUE_ID_v__485: u64 = round_up!(start, PAGE_SIZE!());
+        let __UNIQUE_ID_l__486: u64 = PAGE_SIZE!();
+        let __UNIQUE_ID_h__487: u64 = unsafe { corruption_check_size as u64 };
+        if statically_true!(__UNIQUE_ID_l__486 > __UNIQUE_ID_h__487) {
+            unsafe { __compiletime_assert_488() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if __types_ok3!(__UNIQUE_ID_v__485, __UNIQUE_ID_l__486, __UNIQUE_ID_h__487)
+            == 0 {
+            unsafe { __compiletime_assert_489() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = if __UNIQUE_ID_v__485 >= __UNIQUE_ID_h__487 {
+            __UNIQUE_ID_h__487
+        } else if __UNIQUE_ID_v__485 <= __UNIQUE_ID_l__486 {
+            __UNIQUE_ID_l__486
+        } else {
+            __UNIQUE_ID_v__485
+        };
+        start = __v0;
+        let mut __v1: u64;
+        let __UNIQUE_ID_v__490: u64 = round_down!(end, PAGE_SIZE!());
+        let __UNIQUE_ID_l__491: u64 = PAGE_SIZE!();
+        let __UNIQUE_ID_h__492: u64 = unsafe { corruption_check_size as u64 };
+        if statically_true!(__UNIQUE_ID_l__491 > __UNIQUE_ID_h__492) {
+            unsafe { __compiletime_assert_493() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if __types_ok3!(__UNIQUE_ID_v__490, __UNIQUE_ID_l__491, __UNIQUE_ID_h__492)
+            == 0 {
+            unsafe { __compiletime_assert_494() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = if __UNIQUE_ID_v__490 >= __UNIQUE_ID_h__492 {
+            __UNIQUE_ID_h__492
+        } else if __UNIQUE_ID_v__490 <= __UNIQUE_ID_l__491 {
+            __UNIQUE_ID_l__491
+        } else {
+            __UNIQUE_ID_v__490
+        };
+        end = __v1;
+        if !(start >= end) {
+            memblock_reserve(start, end.wrapping_sub(start));
+            unsafe {
+                scan_areas.0[num_scan_areas as usize].addr = start;
+                scan_areas.0[num_scan_areas as usize].size = end.wrapping_sub(start);
+            }
+            // Assume we've already mapped this early memory
+            unsafe { memset(__va!(start), 0i32, end.wrapping_sub(start)) };
+            let __v3: i32 = unsafe { num_scan_areas.wrapping_add(1) };
+            unsafe {
+                num_scan_areas = __v3;
+            }
+            if __v3 >= MAX_SCAN_AREAS {
+                break;
+            }
+        }
+        unsafe {
+            __next_mem_range(
+                core::ptr::addr_of_mut!(i),
+                -1i32,
+                MEMBLOCK_NONE,
+                core::ptr::addr_of_mut!(memblock.memory),
+                core::ptr::addr_of_mut!(memblock.reserved),
+                core::ptr::addr_of_mut!(start),
+                core::ptr::addr_of_mut!(end),
+                core::ptr::null_mut::<i32>(),
+            )
+        };
+    }
+    if (unsafe { num_scan_areas }) != 0 {
+        unsafe {
+            printk__2!(
+                c"\x016check: Scanning %d areas for low memory corruption\n".as_ptr()
+                    as *mut u8,
+                num_scan_areas
+            );
+        }
+    }
 }
 
-// Some BIOSes seem to corrupt the low 64k of memory during events
-// like suspend/resume and unplugging an HDMI cable.  Reserve all
-// remaining free memory in that area and fill it with a distinct
-// pattern.
 #[unsafe(link_section = ".data..read_mostly")]
-static mut memory_corruption_check: i32 = 1i32.wrapping_neg();
+static mut memory_corruption_check: i32 = -1;
 
 #[unsafe(link_section = ".data..read_mostly")]
-static mut corruption_check_size: u32 = 65536;
+static mut corruption_check_size: u32 = 64i32.wrapping_mul(1024i32) as u32;
 
 /// seconds
 #[unsafe(link_section = ".data..read_mostly")]
@@ -2914,213 +3078,270 @@ struct scan_area {
     size: u64,
 }
 
-
-static mut scan_areas: __SlateAlign16<[scan_area; 8]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut scan_areas: __SlateAlign16<[scan_area; 8]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 static mut num_scan_areas: i32 = unsafe { core::mem::zeroed() };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn set_corruption_check(arg: *mut u8) -> i32 {
-let mut ret: i64 = 0;
-let mut val: u64 = 0;
-if arg.is_null() {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013check: memory_corruption_check config string not provided\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-ret = kstrtoul(arg as *const u8, 10u32, core::ptr::addr_of_mut!(val)) as i64;
-if ret != 0 {
-return ret as i32;
-}
-unsafe {
-memory_corruption_check = val as i32;
-}
-0
+    let mut ret: i64 = 0;
+    let mut val: u64 = 0;
+    if ::slate_support::opaque_is_null(arg) {
+        printk!(
+            c"\x013check: memory_corruption_check config string not provided\n".as_ptr()
+                as *mut u8
+        );
+        return EINVAL.wrapping_neg();
+    }
+    ret = kstrtoul(arg as *const u8, 10u32, core::ptr::addr_of_mut!(val)) as i64;
+    if ret != 0 {
+        return ret as i32;
+    }
+    unsafe {
+        memory_corruption_check = val as i32;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_set_corruption_check: [u8; 24] = [109, 101, 109, 111, 114, 121, 95, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110, 95, 99, 104, 101, 99, 107, 0];
+static __setup_str_set_corruption_check: [u8; 24] = *b"memory_corruption_check\0";
 
-core::arch::global_asm!(".section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_check__496_186_start_periodic_check_for_corruption6:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym start_periodic_check_for_corruption, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_check__496_186_start_periodic_check_for_corruption6:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym start_periodic_check_for_corruption,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_set_corruption_check: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_set_corruption_check) as *const u8 };
-__t0.setup_func = Some(set_corruption_check);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_set_corruption_check) as *const u8;
+    __t0.setup_func = Some(set_corruption_check);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn set_corruption_check_period(arg: *mut u8) -> i32 {
-let mut ret: i64 = 0;
-let mut val: u64 = 0;
-if arg.is_null() {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013check: memory_corruption_check_period config string not provided\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-ret = kstrtoul(arg as *const u8, 10u32, core::ptr::addr_of_mut!(val)) as i64;
-if ret != 0 {
-return ret as i32;
-}
-unsafe {
-corruption_check_period = val as u32;
-}
-0
+    let mut ret: i64 = 0;
+    let mut val: u64 = 0;
+    if ::slate_support::opaque_is_null(arg) {
+        printk!(
+            c"\x013check: memory_corruption_check_period config string not provided\n"
+                .as_ptr() as *mut u8
+        );
+        return EINVAL.wrapping_neg();
+    }
+    ret = kstrtoul(arg as *const u8, 10u32, core::ptr::addr_of_mut!(val)) as i64;
+    if ret != 0 {
+        return ret as i32;
+    }
+    unsafe {
+        corruption_check_period = val as u32;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_set_corruption_check_period: [u8; 31] = [109, 101, 109, 111, 114, 121, 95, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110, 95, 99, 104, 101, 99, 107, 95, 112, 101, 114, 105, 111, 100, 0];
+static __setup_str_set_corruption_check_period: [u8; 31] = *b"memory_corruption_check_period\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_set_corruption_check_period: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_set_corruption_check_period) as *const u8 };
-__t0.setup_func = Some(set_corruption_check_period);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_set_corruption_check_period) as *const u8;
+    __t0.setup_func = Some(set_corruption_check_period);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn set_corruption_check_size(arg: *mut u8) -> i32 {
-let mut end: *mut u8 = unsafe { core::mem::zeroed() };
-let mut size: u32 = 0;
-if arg.is_null() {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013check: memory_corruption_check_size config string not provided\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-size = (unsafe { memparse(arg as *const u8, core::ptr::addr_of_mut!(end)) }) as u32;
-if ((unsafe { *end }) as i32) == 0 {
-unsafe {
-corruption_check_size = size;
-}
-}
-if size == unsafe { corruption_check_size } { 0 } else { 22i32.wrapping_neg() }
+    let mut end: *mut u8 = core::ptr::null_mut();
+    let mut size: u32 = 0;
+    if ::slate_support::opaque_is_null(arg) {
+        printk!(
+            c"\x013check: memory_corruption_check_size config string not provided\n"
+                .as_ptr() as *mut u8
+        );
+        return EINVAL.wrapping_neg();
+    }
+    size = unsafe { memparse(arg as *const u8, core::ptr::addr_of_mut!(end)) as u32 };
+    if (unsafe { *end as i32 }) == (b'\0' as i32) {
+        unsafe {
+            corruption_check_size = size;
+        }
+    }
+    if size == unsafe { corruption_check_size } { 0 } else { EINVAL.wrapping_neg() }
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_set_corruption_check_size: [u8; 29] = [109, 101, 109, 111, 114, 121, 95, 99, 111, 114, 114, 117, 112, 116, 105, 111, 110, 95, 99, 104, 101, 99, 107, 95, 115, 105, 122, 101, 0];
+static __setup_str_set_corruption_check_size: [u8; 29] = *b"memory_corruption_check_size\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_set_corruption_check_size: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_set_corruption_check_size) as *const u8 };
-__t0.setup_func = Some(set_corruption_check_size);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_set_corruption_check_size) as *const u8;
+    __t0.setup_func = Some(set_corruption_check_size);
+    __t0.early = 1i32;
+    __t0
 };
 
 fn check_for_bios_corruption() {
-let mut i: i32 = 0;
-let mut corruption: i32 = 0;
-if (unsafe { memory_corruption_check }) == 0 {
-return;
-}
-while i < unsafe { num_scan_areas } {
-let mut addr: *mut u64 = __va!(unsafe { scan_areas.0[i as usize].addr }) as *mut u64;
-let mut size: u64 = unsafe { scan_areas.0[i as usize].size };
-while size != 0 {
-if (unsafe { *addr }) != 0 {
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x013check: Corrupted low memory at %p (%lx phys) = %08lx\n".as_ptr() as *const u8, addr, __pa!(addr), *addr) };
-corruption = 1;
-unsafe {
-*addr = 0;
-}
-}
-let __v3: *mut u64 = addr;
-addr = __v3.wrapping_offset(1 as isize);
-size = size.wrapping_sub(core::mem::size_of::<u64>() as u64);
-}
-i = i.wrapping_add(1);
-}
-let mut __v10: i32;
-let __ret_warn_on: i32 = (corruption != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-2i32 | BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"\x013Memory corruption detected in low memory\n".as_ptr() as *const u8) };
-let mut __v11: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v11 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v12: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_check_for_bios_corruption_13, sym __slate_asm_string_check_for_bios_corruption_14, const 161 as i32, const 2323 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v12 = bug;
-unsafe { __v11.unwrap()(__v12) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v10 = __ret_warn_on;
+    let mut i: i32 = 0;
+    let mut corruption: bool = false;
+    if (unsafe { memory_corruption_check }) == 0 {
+        return;
+    }
+    i = 0;
+    while i < unsafe { num_scan_areas } {
+        let mut addr: *mut u64 = unsafe {
+            __va!(scan_areas.0[i as usize].addr) as *mut u64
+        };
+        let mut size: u64 = unsafe { scan_areas.0[i as usize].size };
+        while size != 0 {
+            if (unsafe { *addr }) != 0 {
+                unsafe {
+                    printk__4!(
+                        c"\x013check: Corrupted low memory at %p (%lx phys) = %08lx\n"
+                            .as_ptr() as *mut u8,
+                        addr,
+                        __pa!(addr),
+                        *addr
+                    );
+                }
+                corruption = true;
+                unsafe {
+                    *addr = 0;
+                }
+            }
+            addr = addr.wrapping_offset(1 as isize);
+            size = size.wrapping_sub(core::mem::size_of::<u64>() as u64);
+        }
+        i = i.wrapping_add(1);
+    }
+    let __ret_warn_on: i32 = corruption as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 1i32 | BUGFLAG_TAINT!(9i32) | 1i32 << 0i32
+            | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"\x013Memory corruption detected in low memory\n".as_ptr() as *const u8,
+            )
+        };
+        let mut __v3: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v3 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v4: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_check_for_bios_corruption_5,
+                sym __slate_asm_string_check_for_bios_corruption_6,
+                const 161i32,
+                const 2323i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v4 = bug;
+        unsafe { __v3.unwrap()(__v4) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __ret_warn_on;
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_495: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_495: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 static mut bios_check_work: delayed_work = {
-let mut __t0: delayed_work = unsafe { core::mem::zeroed() };
-__t0.work = work_struct { data: __SlateRecord_types_h_197 { counter: 4503599625273344i64 }, entry: list_head { next: unsafe { core::ptr::addr_of_mut!(bios_check_work.work.entry) }, prev: unsafe { core::ptr::addr_of_mut!(bios_check_work.work.entry) } }, func: Some(check_corruption) };
-__t0.timer = {
-let mut __t1: timer_list = unsafe { core::mem::zeroed() };
-__t1.entry = {
-let mut __t2: hlist_node = unsafe { core::mem::zeroed() };
-__t2.next = ((unsafe { ((768i32 as *mut ()) as *const u8).wrapping_offset(16045481047390945280u64 as isize) }) as *mut ()) as *mut hlist_node;
-__t2
-};
-__t1.function = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut timer_list)>>(delayed_work_timer_fn as *const ()) };
-__t1.flags = 2097152u32;
-__t1
-};
-__t0
+    let mut __t0: delayed_work = unsafe { core::mem::zeroed() };
+    __t0.work = work_struct {
+        data: __SlateRecord_types_h_195 {
+            counter: ((1u64 << (WORK_OFFQ_POOL_BITS as i32)).wrapping_sub(1u64)
+                << (WORK_OFFQ_POOL_SHIFT as i32) | (WORK_STRUCT_STATIC as u64)) as i64,
+        },
+        entry: unsafe {
+            list_head {
+                next: core::ptr::addr_of_mut!(bios_check_work.work.entry),
+                prev: core::ptr::addr_of_mut!(bios_check_work.work.entry),
+            }
+        },
+        func: Some(check_corruption),
+    };
+    __t0.timer = {
+        let mut __t1: timer_list = unsafe { core::mem::zeroed() };
+        __t1.entry = hlist_node {
+            next: unsafe {
+                (((0x300i32 as *mut ()) as *const u8)
+                    .wrapping_offset(0xdead000000000000u64 as isize) as *mut ())
+                    as *mut hlist_node
+            },
+            ..hlist_node::ZERO
+        };
+        __t1.function = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut timer_list)>>(
+                delayed_work_timer_fn as *const (),
+            )
+        };
+        __t1.flags = (0i32 | 0x00200000i32) as u32;
+        __t1
+    };
+    __t0
 };
 
 #[unsafe(link_section = ".text.slate_distinct.check.check_corruption")]
 extern "C" fn check_corruption(dummy: *mut work_struct) {
-check_for_bios_corruption();
-schedule_delayed_work(unsafe { core::ptr::addr_of_mut!(bios_check_work) }, unsafe { round_jiffies_relative(unsafe { corruption_check_period }.wrapping_mul(1000) as u64) });
+    check_for_bios_corruption();
+    schedule_delayed_work(
+        core::ptr::addr_of_mut!(bios_check_work),
+        unsafe {
+            round_jiffies_relative(
+                corruption_check_period.wrapping_mul(HZ as u32) as u64,
+            )
+        },
+    );
 }
 
 #[unsafe(link_section = ".text.slate_distinct.check.start_periodic_check_for_corruption")]
 extern "C" fn start_periodic_check_for_corruption() -> i32 {
-if (unsafe { num_scan_areas }) == 0 || (unsafe { memory_corruption_check }) == 0 || (unsafe { corruption_check_period }) == 0 {
-return 0;
-}
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016check: Scanning for low memory corruption every %d seconds\n".as_ptr() as *const u8, corruption_check_period) };
-// First time we run the checks right away
-schedule_delayed_work(unsafe { core::ptr::addr_of_mut!(bios_check_work) }, 0u64);
-0
+    if (unsafe { num_scan_areas }) == 0 || (unsafe { memory_corruption_check }) == 0
+        || (unsafe { corruption_check_period }) == 0 {
+        return 0;
+    }
+    unsafe {
+        printk__2!(
+            c"\x016check: Scanning for low memory corruption every %d seconds\n".as_ptr()
+                as *mut u8,
+            corruption_check_period
+        );
+    }
+    // First time we run the checks right away
+    schedule_delayed_work(core::ptr::addr_of_mut!(bios_check_work), 0u64);
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_start_periodic_check_for_corruption_497: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(start_periodic_check_for_corruption)) };
+static mut __UNIQUE_ID_addressable_start_periodic_check_for_corruption_497: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(start_periodic_check_for_corruption),
+    )
+};
 
-static __slate_asm_string_check_for_bios_corruption_13: [u8; 44] = *b"\x013Memory corruption detected in low memory\n\0";
+static __slate_asm_string_check_for_bios_corruption_5: [u8; 44] = *b"\x013Memory corruption detected in low memory\n\0";
 
-static __slate_asm_string_check_for_bios_corruption_14: [u8; 53] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/check.c\0";
+static __slate_asm_string_check_for_bios_corruption_6: [u8; 53] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/check.c\0";

@@ -612,7 +612,6 @@
 //! to users.  Use tag 0 to track whether a node has free space below it.
 //! number of env pointers
 //! Only touch one cacheline for common rbtree-for-core-layout case.
-//! preset dictionary flag in zlib header
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -2319,128 +2318,165 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const BASE: i64 = 65521i64;
+
+const BUSY_STATE: i32 = 113i32;
+
 /// Initialize the hash table (avoiding 64K overflow for 16 bit systems).
 /// prev[] will be initialized on the fly.
 macro_rules! CLEAR_HASH {
-($s:expr) => {
-unsafe {
-*unsafe { (*$s).head }.wrapping_offset(unsafe { (*$s).hash_size }.wrapping_sub(1) as isize) = 0;
-}
-unsafe { memset(((*$s).head as *mut u8) as *mut (), 0i32, (unsafe { (*$s).hash_size }.wrapping_sub(1) as u64).wrapping_mul(core::mem::size_of::<u16>() as u64)) };
-};
+    ($s:expr) => {
+        unsafe {
+            *(*$s).head.wrapping_offset((*$s).hash_size.wrapping_sub(1) as isize) = 0;
+        }
+        unsafe {
+            memset(
+                ((*$s).head as *mut u8) as *mut (),
+                0i32,
+                (((*$s).hash_size.wrapping_sub(1) as u32) as u64)
+                    .wrapping_mul(core::mem::size_of::<u16>() as u64),
+            )
+        };
+    };
 }
 
 macro_rules! DEFLATE_DFLTCC_ENABLED {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! DEFLATE_HOOK {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! DEFLATE_NEED_CHECKSUM {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
 }
 
 macro_rules! DEFLATE_RESET_HOOK {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! DO16 {
-($buf:expr, $s1:expr, $s2:expr) => {
-DO8!($buf, 0i32, $s1, $s2);
-DO8!($buf, 8i32, $s1, $s2);
-};
+    ($buf:expr, $s1:expr, $s2:expr) => {
+        DO8!($buf, 0i32, $s1, $s2);
+        DO8!($buf, 8i32, $s1, $s2);
+    };
 }
 
 macro_rules! DO1 {
-($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
-let __v: u64 = $s1;
-let __v2: u64 = __v.wrapping_add(((unsafe { *$buf.wrapping_offset(($i) as isize) }) as i32) as u64);
-$s1 = __v2;
-let __v3: u64 = $s2;
-let __v4: u64 = __v3.wrapping_add($s1);
-$s2 = __v4;
-};
+    ($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
+        $s1 = $s1.wrapping_add(unsafe { *$buf.wrapping_offset(($i) as isize) as u64 });
+        $s2 = $s2.wrapping_add($s1);
+    };
 }
 
 macro_rules! DO2 {
-($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
-DO1!($buf, $i, $s1, $s2);
-DO1!($buf, $i.wrapping_add(1), $s1, $s2);
-};
+    ($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
+        DO1!($buf, $i, $s1, $s2);
+        DO1!($buf, $i.wrapping_add(1), $s1, $s2);
+    };
 }
 
 macro_rules! DO4 {
-($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
-DO2!($buf, $i, $s1, $s2);
-DO2!($buf, $i.wrapping_add(2), $s1, $s2);
-};
+    ($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
+        DO2!($buf, $i, $s1, $s2);
+        DO2!($buf, $i.wrapping_add(2), $s1, $s2);
+    };
 }
 
 macro_rules! DO8 {
-($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
-DO4!($buf, $i, $s1, $s2);
-DO4!($buf, $i.wrapping_add(4), $s1, $s2);
-};
+    ($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
+        DO4!($buf, $i, $s1, $s2);
+        DO4!($buf, $i.wrapping_add(4), $s1, $s2);
+    };
 }
+
+const FINISH_STATE: i32 = 666i32;
 
 /// Flush the current block, with given end-of-file flag.
 /// IN assertion: strstart is set to the end of the current match.
 macro_rules! FLUSH_BLOCK_ONLY {
-($s:expr, $eof:expr) => {
-unsafe { zlib_tr_flush_block($s, if (*$s).block_start >= 0 { unsafe { (*$s).window }.wrapping_offset(((*$s).block_start as u32) as isize) as *mut u8 } else { core::ptr::null_mut::<u8>() }, ((*$s).strstart as i64).wrapping_sub((*$s).block_start) as u64, $eof) };
-unsafe {
-(*$s).block_start = (*$s).strstart as i64;
-}
-flush_pending(unsafe { (*$s).strm });
-};
+    ($s:expr, $eof:expr) => {
+        unsafe {
+            zlib_tr_flush_block(
+                $s,
+                if (*$s).block_start >= 0 {
+                    (*$s).window.wrapping_offset(((*$s).block_start as u32) as isize)
+                        as *mut u8
+                } else {
+                    core::ptr::null_mut::<u8>()
+                },
+                ((*$s).strstart as i64).wrapping_sub((*$s).block_start) as u64,
+                $eof,
+            )
+        };
+        unsafe {
+            (*$s).block_start = (*$s).strstart as i64;
+        }
+        flush_pending(unsafe { (*$s).strm });
+    };
 }
 
 /// Flush the current block, with given end-of-file flag.
 /// IN assertion: strstart is set to the end of the current match.
 macro_rules! FLUSH_BLOCK_ONLY__2 {
-($s:expr, $eof:expr) => {
-unsafe { zlib_tr_flush_block($s, if (*$s).block_start >= 0 { unsafe { (*$s).window }.wrapping_offset(((*$s).block_start as u32) as isize) as *mut u8 } else { core::ptr::null_mut::<u8>() }, ((*$s).strstart as i64).wrapping_sub((*$s).block_start) as u64, ($eof) as i32) };
-unsafe {
-(*$s).block_start = (*$s).strstart as i64;
-}
-flush_pending(unsafe { (*$s).strm });
-};
+    ($s:expr, $eof:expr) => {
+        unsafe {
+            zlib_tr_flush_block(
+                $s,
+                if (*$s).block_start >= 0 {
+                    (*$s).window.wrapping_offset(((*$s).block_start as u32) as isize)
+                        as *mut u8
+                } else {
+                    core::ptr::null_mut::<u8>()
+                },
+                ((*$s).strstart as i64).wrapping_sub((*$s).block_start) as u64,
+                ($eof) as i32,
+            )
+        };
+        unsafe {
+            (*$s).block_start = (*$s).strstart as i64;
+        }
+        flush_pending(unsafe { (*$s).strm });
+    };
 }
 
 /// Same but force premature exit if necessary.
 macro_rules! FLUSH_BLOCK__2 {
-($s:expr, $eof:expr) => {
-{
-FLUSH_BLOCK_ONLY__2!($s, $eof);
-if (unsafe { (*(*$s).strm).avail_out }) == 0 {
-return (if $eof { 2i32 } else { 0i32 }) as u32;
-}
-}
-};
+    ($s:expr, $eof:expr) => {
+        {
+            FLUSH_BLOCK_ONLY__2!($s, $eof);
+            if (unsafe { (*(*$s).strm).avail_out }) == 0 {
+                return (if $eof { finish_started as i32 } else { need_more as i32 })
+                    as u32;
+            }
+        }
+    };
 }
 
 /// Same but force premature exit if necessary.
 macro_rules! FLUSH_BLOCK {
-($s:expr, $eof:expr) => {
-{
-FLUSH_BLOCK_ONLY!($s, $eof);
-if (unsafe { (*(*$s).strm).avail_out }) == 0 {
-return (if ($eof) != 0 { 2i32 } else { 0i32 }) as u32;
+    ($s:expr, $eof:expr) => {
+        {
+            FLUSH_BLOCK_ONLY!($s, $eof);
+            if (unsafe { (*(*$s).strm).avail_out }) == 0 {
+                return (if ($eof) != 0 {
+                    finish_started as i32
+                } else {
+                    need_more as i32
+                }) as u32;
+            }
+        }
+    };
 }
-}
-};
-}
+
+const INIT_STATE: i32 = 42i32;
 
 /// Insert string str in the dictionary and set match_head to the previous head
 /// of the hash chain (the most recent string with same hash key). Return
@@ -2449,107 +2485,179 @@ return (if ($eof) != 0 { 2i32 } else { 0i32 }) as u32;
 ///    input characters and the first MIN_MATCH bytes of str are valid
 ///    (except for the last MIN_MATCH-1 bytes of the input file).
 macro_rules! INSERT_STRING {
-($s:expr, $str:expr, $match_head:expr) => {
-UPDATE_HASH__2!($s, (*$s).ins_h, unsafe { *unsafe { (*$s).window }.wrapping_offset($str.wrapping_add(2u32) as isize) });
-let __v: u32 = (unsafe { *unsafe { (*$s).head }.wrapping_offset((*$s).ins_h as isize) }) as u32;
-$match_head = __v;
-let __v2: u16 = __v as u16;
-unsafe {
-*unsafe { (*$s).prev }.wrapping_offset((($str) & (*$s).w_mask) as isize) = __v2;
-}
-let __v3: u16 = ($str) as u16;
-unsafe {
-*unsafe { (*$s).head }.wrapping_offset((*$s).ins_h as isize) = __v3;
-}
-};
+    ($s:expr, $str:expr, $match_head:expr) => {
+        unsafe {
+            (*$s).ins_h = ((*$s).ins_h << (*$s).hash_shift
+                ^ (*(*$s).window
+                    .wrapping_offset(
+                        $str.wrapping_add(3i32.wrapping_sub(1i32) as u32) as isize,
+                    ) as u32)) & (*$s).hash_mask;
+        }
+        let __v: u32 = unsafe {
+            *(*$s).head.wrapping_offset((*$s).ins_h as isize) as u32
+        };
+        $match_head = __v;
+        unsafe {
+            *(*$s).prev.wrapping_offset((($str) & (*$s).w_mask) as isize) = __v as u16;
+            *(*$s).head.wrapping_offset((*$s).ins_h as isize) = ($str) as u16;
+        }
+    };
 }
 
 macro_rules! MAX_DIST {
-($s:expr) => {
-unsafe { (*$s).w_size }.wrapping_sub(262u32)
-};
+    ($s:expr) => {
+        unsafe {
+            (*$s).w_size.wrapping_sub(258i32.wrapping_add(3i32).wrapping_add(1) as u32)
+        }
+    };
 }
+
+const MAX_MATCH: i32 = 258i32;
+
+const MAX_MEM_LEVEL: i32 = 8i32;
+
+macro_rules! MIN_LOOKAHEAD {
+    () => {
+        258i32.wrapping_add(3i32).wrapping_add(1)
+    };
+}
+
+const MIN_MATCH: i32 = 3i32;
+
+const NIL: i32 = 0i32;
+
+const NMAX: i32 = 5552i32;
+
+const PRESET_DICT: i32 = 0x20i32;
+
+const TOO_FAR: i32 = 4096i32;
 
 /// Update a hash value with the given input byte
 /// IN  assertion: all calls to UPDATE_HASH are made with consecutive
 ///    input characters, so that a running hash key can be computed from the
 ///    previous key instead of complete recalculation each time.
 macro_rules! UPDATE_HASH {
-($s:expr, $h:expr, $c:expr) => {
-unsafe {
-$h = (($h) << (*$s).hash_shift ^ ((($c) as i32) as u32)) & (*$s).hash_mask;
-}
-};
+    ($s:expr, $h:expr, $c:expr) => {
+        $h = (($h) << unsafe { (*$s).hash_shift } ^ ((($c) as i32) as u32))
+            & unsafe { (*$s).hash_mask };
+    };
 }
 
-/// Update a hash value with the given input byte
-/// IN  assertion: all calls to UPDATE_HASH are made with consecutive
-///    input characters, so that a running hash key can be computed from the
-///    previous key instead of complete recalculation each time.
-macro_rules! UPDATE_HASH__2 {
-($s:expr, $h:expr, $c:expr) => {
-{
-let __v: u32 = ((unsafe { $h }) << unsafe { (*$s).hash_shift } ^ ((($c) as i32) as u32)) & unsafe { (*$s).hash_mask };
-unsafe {
-$h = __v;
+macro_rules! Z_BUF_ERROR {
+    () => {
+        5i32.wrapping_neg()
+    };
 }
-__v
+
+macro_rules! Z_DATA_ERROR {
+    () => {
+        3i32.wrapping_neg()
+    };
 }
-};
+
+macro_rules! Z_DEFAULT_COMPRESSION {
+    () => {
+        1i32.wrapping_neg()
+    };
 }
+
+const Z_DEFLATED: i32 = 8i32;
+
+const Z_FILTERED: i32 = 1i32;
+
+const Z_FINISH: i32 = 5i32;
+
+const Z_FULL_FLUSH: i32 = 4i32;
+
+const Z_HUFFMAN_ONLY: i32 = 2i32;
+
+const Z_NO_FLUSH: i32 = 0i32;
+
+const Z_OK: i32 = 0i32;
+
+const Z_PACKET_FLUSH: i32 = 2i32;
+
+const Z_PARTIAL_FLUSH: i32 = 1i32;
+
+const Z_STREAM_END: i32 = 1i32;
+
+macro_rules! Z_STREAM_ERROR {
+    () => {
+        2i32.wrapping_neg()
+    };
+}
+
+const Z_UNKNOWN: i32 = 2i32;
 
 /// Output a byte on the stream.
 /// IN assertion: there is enough room in pending_buf.
 macro_rules! put_byte {
-($s:expr, $c:expr) => {
-let __v: *mut deflate_state = $s;
-let __v2: i32 = unsafe { (*__v).pending };
-unsafe {
-(*__v).pending = __v2.wrapping_add(1);
+    ($s:expr, $c:expr) => {
+        let __v: u8 = $c;
+        let __v2: *mut u8 = unsafe { (*$s).pending_buf };
+        let __v3: *mut deflate_state = $s;
+        let __v4: i32 = unsafe { (*__v3).pending };
+        unsafe {
+            (*__v3).pending = __v4.wrapping_add(1);
+            *__v2.wrapping_offset(__v4 as isize) = __v;
+        }
+    };
 }
-unsafe {
-*unsafe { (*$s).pending_buf }.wrapping_offset(__v2 as isize) = $c;
-}
-};
+
+/// Output a byte on the stream.
+/// IN assertion: there is enough room in pending_buf.
+macro_rules! put_byte__2 {
+    ($s:expr, $c:expr) => {
+        let __v: *mut u8 = unsafe { (*$s).pending_buf };
+        let __v2: *mut deflate_state = $s;
+        let __v3: i32 = unsafe { (*__v2).pending };
+        unsafe {
+            (*__v2).pending = __v3.wrapping_add(1);
+            *__v.wrapping_offset(__v3 as isize) = $c;
+        }
+    };
 }
 
 /// Output a short LSB first on the stream.
 /// IN assertion: there is enough room in pendingBuf.
 macro_rules! put_short {
-($s:expr, $w:expr) => {
-put_byte!($s, ((($w) as i32) & 255) as u8);
-put_byte!($s, (((($w) as u16) as i32) >> 8i32) as u8);
-};
+    ($s:expr, $w:expr) => {
+        put_byte!($s, ((($w) as i32) & 0xff) as u8);
+        put_byte!($s, (((($w) as u16) as i32) >> 8i32) as u8);
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! zlib_deflate_head_memsize {
-($memLevel:expr) => {
-((1i32 << $memLevel.wrapping_add(7)) as u64).wrapping_mul(core::mem::size_of::<u16>() as u64)
-};
+    ($memLevel:expr) => {
+        ((1i32 << $memLevel.wrapping_add(7)) as u64)
+            .wrapping_mul(core::mem::size_of::<u16>() as u64)
+    };
 }
 
 macro_rules! zlib_deflate_overlay_memsize {
-($memLevel:expr) => {
-((1i32 << $memLevel.wrapping_add(6)) as u64).wrapping_mul((core::mem::size_of::<u16>() as u64).wrapping_add(2))
-};
+    ($memLevel:expr) => {
+        ((1i32 << $memLevel.wrapping_add(6)) as u64)
+            .wrapping_mul((core::mem::size_of::<u16>() as u64).wrapping_add(2))
+    };
 }
 
 macro_rules! zlib_deflate_prev_memsize {
-($windowBits:expr) => {
-((1i32 << $windowBits) as u64).wrapping_mul(core::mem::size_of::<u16>() as u64)
-};
+    ($windowBits:expr) => {
+        ((1i32 << $windowBits) as u64).wrapping_mul(core::mem::size_of::<u16>() as u64)
+    };
 }
 
 macro_rules! zlib_deflate_window_memsize {
-($windowBits:expr) => {
-(2i32.wrapping_mul(1i32 << $windowBits) as u64).wrapping_mul(core::mem::size_of::<u8>() as u64)
-};
+    ($windowBits:expr) => {
+        (2i32.wrapping_mul(1i32 << $windowBits) as u64)
+            .wrapping_mul(core::mem::size_of::<u8>() as u64)
+    };
 }
 
 unsafe extern "C" {
@@ -2557,9 +2665,19 @@ unsafe extern "C" {
     fn memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
     fn zlib_tr_init(arg0: *mut deflate_state);
     fn zlib_tr_tally(arg0: *mut deflate_state, arg1: u32, arg2: u32) -> i32;
-    fn zlib_tr_flush_block(arg0: *mut deflate_state, arg1: *mut u8, arg2: u64, arg3: i32) -> u64;
+    fn zlib_tr_flush_block(
+        arg0: *mut deflate_state,
+        arg1: *mut u8,
+        arg2: u64,
+        arg3: i32,
+    ) -> u64;
     fn zlib_tr_align(arg0: *mut deflate_state);
-    fn zlib_tr_stored_block(arg0: *mut deflate_state, arg1: *mut u8, arg2: u64, arg3: i32);
+    fn zlib_tr_stored_block(
+        arg0: *mut deflate_state,
+        arg1: *mut u8,
+        arg2: u64,
+        arg3: i32,
+    );
     fn zlib_tr_stored_type_only(arg0: *mut deflate_state);
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn __builtin_unreachable();
@@ -2567,9 +2685,7 @@ unsafe extern "C" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct internal_state {
-}
-
+struct internal_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2588,109 +2704,99 @@ struct z_stream_s {
     reserved: u64,
 }
 
-
-// will be removed, use Z_SYNC_FLUSH instead
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.deflate.zlib_deflate_workspacesize")]
 extern "C" fn zlib_deflate_workspacesize(mut windowBits: i32, memLevel: i32) -> i32 {
-if windowBits < 0 {
-windowBits = windowBits.wrapping_neg();
-}
-// undocumented feature: suppress zlib header
-// Since the return value is typically passed to vmalloc() unchecked...
-loop {
-if unlikely!(memLevel < 1 || memLevel > 8 || windowBits < 9 || windowBits > 15) != 0 {
-loop {
-unsafe {
-core::arch::asm!("441: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 441b - ., 3; .popsection\n# {0}", const 441 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_zlib_deflate_workspacesize_0, sym __slate_asm_string_zlib_deflate_workspacesize_1, const 1137 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-(core::mem::size_of::<deflate_workspace>() as u64).wrapping_add(zlib_deflate_window_memsize!(windowBits)).wrapping_add(zlib_deflate_prev_memsize!(windowBits)).wrapping_add(zlib_deflate_head_memsize!(memLevel)).wrapping_add(zlib_deflate_overlay_memsize!(memLevel)) as i32
+    if windowBits < 0 {
+        windowBits = windowBits.wrapping_neg();
+    } // undocumented feature: suppress zlib header
+    // Since the return value is typically passed to vmalloc() unchecked...
+    if unlikely!(
+        memLevel < 1 || memLevel > MAX_MEM_LEVEL || windowBits < 9 || windowBits > 15
+    ) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "441: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 441b - ., 3; .popsection\n# {0}",
+                const 441i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_zlib_deflate_workspacesize_0,
+                sym __slate_asm_string_zlib_deflate_workspacesize_1,
+                const 1137i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    (core::mem::size_of::<deflate_workspace>() as u64)
+        .wrapping_add(zlib_deflate_window_memsize!(windowBits))
+        .wrapping_add(zlib_deflate_prev_memsize!(windowBits))
+        .wrapping_add(zlib_deflate_head_memsize!(memLevel))
+        .wrapping_add(zlib_deflate_overlay_memsize!(memLevel)) as i32
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_defutil_h_51 {
+union __SlateRecord_defutil_h_43 {
     freq: u16,
     code: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_defutil_h_51_2 {
+union __SlateRecord_defutil_h_47 {
     dad: u16,
     len: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_tree_desc_s {
-}
+struct static_tree_desc_s {}
 
-
-// largest prime smaller than 65536
 fn zlib_adler32(adler: u64, mut buf: *const u8, mut len: u32) -> u64 {
-let mut s1: u64 = adler & 65535;
-let mut s2: u64 = adler >> 16i32 & 65535;
-let mut k: i32 = 0;
-if buf.is_null() {
-return 1;
-}
-while len > 0 {
-k = (if len < 5552 { len } else { 5552u32 }) as i32;
-len = len.wrapping_sub(k as u32);
-while k >= 16 {
-DO16!(buf, s1, s2);
-let __v66: *const u8 = buf;
-buf = __v66.wrapping_offset(16 as isize);
-k = k.wrapping_sub(16);
-}
-if k != 0 {
-loop {
-let __v71: *const u8 = buf;
-buf = __v71.wrapping_offset(1 as isize);
-let __v73: u8 = unsafe { *__v71 };
-s1 = s1.wrapping_add((__v73 as i32) as u64);
-s2 = s2.wrapping_add(s1);
-let __v80: i32 = k.wrapping_sub(1);
-k = __v80;
-if __v80 == 0 {
-break;
-}
-}
-}
-s1 %= 65521;
-s2 %= 65521;
-}
-s2 << 16i32 | s1
+    let mut s1: u64 = adler & 0xffff;
+    let mut s2: u64 = adler >> 16i32 & 0xffff;
+    let mut k: i32 = 0;
+    if ::slate_support::opaque_is_null(buf) {
+        return 1;
+    }
+    while len > 0 {
+        k = (if len < (NMAX as u32) { len } else { NMAX as u32 }) as i32;
+        len = len.wrapping_sub(k as u32);
+        while k >= 16 {
+            DO16!(buf, s1, s2);
+            buf = buf.wrapping_offset(16 as isize);
+            k = k.wrapping_sub(16);
+        }
+        if k != 0 {
+            loop {
+                let __v1: *const u8 = buf;
+                buf = __v1.wrapping_offset(1 as isize);
+                s1 = s1.wrapping_add(unsafe { *__v1 as u64 });
+                s2 = s2.wrapping_add(s1);
+                let __v3: i32 = k.wrapping_sub(1);
+                k = __v3;
+                if __v3 == 0 {
+                    break;
+                }
+            }
+        }
+        s1 %= BASE as u64;
+        s2 %= BASE as u64;
+    }
+    s2 << 16i32 | s1
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ct_data_s {
-    fc: __SlateRecord_defutil_h_51,
-    dl: __SlateRecord_defutil_h_51_2,
+    fc: __SlateRecord_defutil_h_43,
+    dl: __SlateRecord_defutil_h_47,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2699,7 +2805,6 @@ struct tree_desc_s {
     max_code: i32,
     stat_desc: *mut static_tree_desc_s,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2764,74 +2869,71 @@ struct deflate_state {
     bi_valid: i32,
 }
 
+const need_more: u32 = 0;
+
+const block_done: u32 = 1;
+
+const finish_started: u32 = 2;
+
+const finish_done: u32 = 3;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn bi_flush(s: *mut deflate_state) {
-if (unsafe { (*s).bi_valid }) == 16 {
-put_short!(s, unsafe { (*s).bi_buf });
-unsafe {
-(*s).bi_buf = 0;
-}
-unsafe {
-(*s).bi_valid = 0;
-}
-} else {
-if (unsafe { (*s).bi_valid }) >= 8 {
-put_byte!(s, (unsafe { (*s).bi_buf }) as u8);
-unsafe {
-(*s).bi_buf = (((*s).bi_buf as i32) >> 8i32) as u16;
-}
-let __v13: i32 = unsafe { (*s).bi_valid };
-unsafe {
-(*s).bi_valid = __v13.wrapping_sub(8);
-}
-}
-}
+    if (unsafe { (*s).bi_valid }) == 16 {
+        unsafe {
+            put_short!(s, (*s).bi_buf);
+            (*s).bi_buf = 0;
+            (*s).bi_valid = 0;
+        }
+    } else {
+        if (unsafe { (*s).bi_valid }) >= 8 {
+            unsafe {
+                put_byte!(s, (*s).bi_buf as u8);
+                (*s).bi_buf = (((*s).bi_buf as i32) >> 8i32) as u16;
+                (*s).bi_valid = (*s).bi_valid.wrapping_sub(8);
+            }
+        }
+    }
 }
 
 fn flush_pending(strm: *mut z_stream_s) {
-let mut len: u32 = 0;
-let s: *mut deflate_state = (unsafe { (*strm).state }) as *mut deflate_state;
-bi_flush(s);
-len = (unsafe { (*s).pending }) as u32;
-if (len as u64) > unsafe { (*strm).avail_out } {
-len = (unsafe { (*strm).avail_out }) as u32;
-}
-if len == 0 {
-return;
-}
-if !unsafe { (*strm).next_out }.is_null() {
-unsafe { memcpy((*strm).next_out as *mut (), (*s).pending_out as *const (), len as u64) };
-let __v1: *mut u8 = unsafe { (*strm).next_out };
-unsafe {
-(*strm).next_out = __v1.wrapping_offset(len as isize);
-}
-}
-let __v4: *mut u8 = unsafe { (*s).pending_out };
-unsafe {
-(*s).pending_out = __v4.wrapping_offset(len as isize);
-}
-let __v7: u64 = unsafe { (*strm).total_out };
-unsafe {
-(*strm).total_out = __v7.wrapping_add(len as u64);
-}
-let __v10: u64 = unsafe { (*strm).avail_out };
-unsafe {
-(*strm).avail_out = __v10.wrapping_sub(len as u64);
-}
-unsafe {
-(*s).pending = ((*s).pending as u32).wrapping_sub(len) as i32;
-}
-if (unsafe { (*s).pending }) == 0 {
-unsafe {
-(*s).pending_out = (*s).pending_buf;
-}
-}
+    let mut len: u32 = 0;
+    let s: *mut deflate_state = unsafe { (*strm).state as *mut deflate_state };
+    bi_flush(s);
+    len = unsafe { (*s).pending as u32 };
+    if (len as u64) > unsafe { (*strm).avail_out } {
+        len = unsafe { (*strm).avail_out as u32 };
+    }
+    if len == 0 {
+        return;
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*strm).next_out }) {
+        unsafe {
+            memcpy(
+                (*strm).next_out as *mut (),
+                (*s).pending_out as *const (),
+                len as u64,
+            )
+        };
+        unsafe {
+            (*strm).next_out = (*strm).next_out.wrapping_offset(len as isize);
+        }
+    }
+    unsafe {
+        (*s).pending_out = (*s).pending_out.wrapping_offset(len as isize);
+        (*strm).total_out = (*strm).total_out.wrapping_add(len as u64);
+        (*strm).avail_out = (*strm).avail_out.wrapping_sub(len as u64);
+        (*s).pending = ((*s).pending as u32).wrapping_sub(len) as i32;
+    }
+    if (unsafe { (*s).pending }) == 0 {
+        unsafe {
+            (*s).pending_out = (*s).pending_buf;
+        }
+    }
 }
 
 // ALGORITHM
@@ -2894,7 +2996,6 @@ struct deflate_workspace {
     overlay_memory: *mut u8,
 }
 
-
 /// Values for max_lazy_match, good_match and max_chain_length, depending on
 /// the desired pack level (0..9). The values given below have been tuned to
 /// exclude worst case performance for pathological files. Better values may be
@@ -2912,7 +3013,6 @@ struct config_s {
     func: Option<unsafe extern "C" fn(*mut deflate_state, i32) -> u32>,
 }
 
-
 ///      good lazy nice chain
 ///
 /// 0
@@ -2929,353 +3029,403 @@ struct config_s {
 /// 8
 /// 9
 /// maximum compression
-static configuration_table: __SlateAlign16<[config_s; 10]> = __SlateAlign16([config_s { good_length: 0u16, max_lazy: 0u16, nice_length: 0u16, max_chain: 0u16, func: Some(deflate_stored) }, config_s { good_length: 4u16, max_lazy: 4u16, nice_length: 8u16, max_chain: 4u16, func: Some(deflate_fast) }, config_s { good_length: 4u16, max_lazy: 5u16, nice_length: 16u16, max_chain: 8u16, func: Some(deflate_fast) }, config_s { good_length: 4u16, max_lazy: 6u16, nice_length: 32u16, max_chain: 32u16, func: Some(deflate_fast) }, config_s { good_length: 4u16, max_lazy: 4u16, nice_length: 16u16, max_chain: 16u16, func: Some(deflate_slow) }, config_s { good_length: 8u16, max_lazy: 16u16, nice_length: 32u16, max_chain: 32u16, func: Some(deflate_slow) }, config_s { good_length: 8u16, max_lazy: 16u16, nice_length: 128u16, max_chain: 128u16, func: Some(deflate_slow) }, config_s { good_length: 8u16, max_lazy: 32u16, nice_length: 128u16, max_chain: 256u16, func: Some(deflate_slow) }, config_s { good_length: 32u16, max_lazy: 128u16, nice_length: 258u16, max_chain: 1024u16, func: Some(deflate_slow) }, config_s { good_length: 32u16, max_lazy: 258u16, nice_length: 258u16, max_chain: 4096u16, func: Some(deflate_slow) }]);
+static configuration_table: __SlateAlign16<[config_s; 10]> = __SlateAlign16(
+    [
+        config_s {
+            good_length: 0u16,
+            max_lazy: 0u16,
+            nice_length: 0u16,
+            max_chain: 0u16,
+            func: Some(deflate_stored),
+        },
+        config_s {
+            good_length: 4u16,
+            max_lazy: 4u16,
+            nice_length: 8u16,
+            max_chain: 4u16,
+            func: Some(deflate_fast),
+        },
+        config_s {
+            good_length: 4u16,
+            max_lazy: 5u16,
+            nice_length: 16u16,
+            max_chain: 8u16,
+            func: Some(deflate_fast),
+        },
+        config_s {
+            good_length: 4u16,
+            max_lazy: 6u16,
+            nice_length: 32u16,
+            max_chain: 32u16,
+            func: Some(deflate_fast),
+        },
+        config_s {
+            good_length: 4u16,
+            max_lazy: 4u16,
+            nice_length: 16u16,
+            max_chain: 16u16,
+            func: Some(deflate_slow),
+        },
+        config_s {
+            good_length: 8u16,
+            max_lazy: 16u16,
+            nice_length: 32u16,
+            max_chain: 32u16,
+            func: Some(deflate_slow),
+        },
+        config_s {
+            good_length: 8u16,
+            max_lazy: 16u16,
+            nice_length: 128u16,
+            max_chain: 128u16,
+            func: Some(deflate_slow),
+        },
+        config_s {
+            good_length: 8u16,
+            max_lazy: 32u16,
+            nice_length: 128u16,
+            max_chain: 256u16,
+            func: Some(deflate_slow),
+        },
+        config_s {
+            good_length: 32u16,
+            max_lazy: 128u16,
+            nice_length: 258u16,
+            max_chain: 1024u16,
+            func: Some(deflate_slow),
+        },
+        config_s {
+            good_length: 32u16,
+            max_lazy: 258u16,
+            nice_length: 258u16,
+            max_chain: 4096u16,
+            func: Some(deflate_slow),
+        },
+    ],
+);
 
 // Note: the deflate() code requires max_lazy >= MIN_MATCH and max_chain >= 4
 // For deflate_fast() (levels <= 3) good is ignored and lazy has a different
 // meaning.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.deflate.zlib_deflateInit2")]
-extern "C" fn zlib_deflateInit2(strm: *mut z_stream_s, mut level: i32, method: i32, mut windowBits: i32, memLevel: i32, strategy: i32) -> i32 {
-let mut noheader: i32 = 0;
-let mut mem: *mut deflate_workspace = unsafe { core::mem::zeroed() };
-let mut next: *mut u8 = unsafe { core::mem::zeroed() };
-// We overlay pending_buf and d_buf+l_buf. This works since the average
-// output size for (length,distance) codes is <= 24 bits.
-if strm.is_null() {
-return 2i32.wrapping_neg();
-}
-unsafe {
-(*strm).msg = core::ptr::null_mut::<u8>();
-}
-if level == 1i32.wrapping_neg() {
-level = 6;
-}
-mem = (unsafe { (*strm).workspace }) as *mut deflate_workspace;
-if windowBits < 0 {
-// undocumented feature: suppress zlib header
-noheader = 1;
-windowBits = windowBits.wrapping_neg();
-}
-if memLevel < 1 || memLevel > 8 || method != 8 || windowBits < 9 || windowBits > 15 || level < 0 || level > 9 || strategy < 0 || strategy > 2 {
-return 2i32.wrapping_neg();
-}
-// Direct the workspace's pointers to the chunks that were allocated
-// along with the deflate_workspace struct.
-next = mem as *mut u8;
-let __v0: *mut u8 = next;
-next = __v0.wrapping_offset(core::mem::size_of::<deflate_workspace>() as isize);
-unsafe {
-(*mem).window_memory = next as *mut u8;
-}
-let __v2: *mut u8 = next;
-next = __v2.wrapping_offset(zlib_deflate_window_memsize!(windowBits) as isize);
-unsafe {
-(*mem).prev_memory = next as *mut u16;
-}
-let __v4: *mut u8 = next;
-next = __v4.wrapping_offset(zlib_deflate_prev_memsize!(windowBits) as isize);
-unsafe {
-(*mem).head_memory = next as *mut u16;
-}
-let __v6: *mut u8 = next;
-next = __v6.wrapping_offset(zlib_deflate_head_memsize!(memLevel) as isize);
-unsafe {
-(*mem).overlay_memory = next;
-}
-let s: *mut deflate_state = unsafe { core::ptr::addr_of_mut!((*mem).deflate_memory) };
-unsafe {
-(*strm).state = s as *mut internal_state;
-}
-unsafe {
-(*s).strm = strm;
-}
-unsafe {
-(*s).noheader = noheader;
-}
-unsafe {
-(*s).w_bits = windowBits as u32;
-}
-unsafe {
-(*s).w_size = (1i32 << (*s).w_bits) as u32;
-}
-unsafe {
-(*s).w_mask = unsafe { (*s).w_size }.wrapping_sub(1);
-}
-unsafe {
-(*s).hash_bits = memLevel.wrapping_add(7) as u32;
-}
-unsafe {
-(*s).hash_size = (1i32 << (*s).hash_bits) as u32;
-}
-unsafe {
-(*s).hash_mask = unsafe { (*s).hash_size }.wrapping_sub(1);
-}
-unsafe {
-(*s).hash_shift = unsafe { (*s).hash_bits }.wrapping_add(3).wrapping_sub(1) / 3;
-}
-unsafe {
-(*s).window = (*mem).window_memory;
-}
-unsafe {
-(*s).prev = (*mem).prev_memory;
-}
-unsafe {
-(*s).head = (*mem).head_memory;
-}
-unsafe {
-(*s).lit_bufsize = (1i32 << memLevel.wrapping_add(6)) as u32;
-}
-// 16K elements by default
-let overlay: *mut u16 = (unsafe { (*mem).overlay_memory }) as *mut u16;
-unsafe {
-(*s).pending_buf = overlay as *mut u8;
-}
-unsafe {
-(*s).pending_buf_size = ((*s).lit_bufsize as u64).wrapping_mul((core::mem::size_of::<u16>() as u64).wrapping_add(2));
-}
-unsafe {
-(*s).d_buf = overlay.wrapping_offset((((*s).lit_bufsize as u64) / (core::mem::size_of::<u16>() as u64)) as isize);
-}
-unsafe {
-(*s).l_buf = unsafe { (*s).pending_buf }.wrapping_offset(1u64.wrapping_add(core::mem::size_of::<u16>() as u64).wrapping_mul((*s).lit_bufsize as u64) as isize);
-}
-unsafe {
-(*s).level = level;
-}
-unsafe {
-(*s).strategy = strategy;
-}
-unsafe {
-(*s).method = method as u8;
-}
-zlib_deflateReset(strm)
+extern "C" fn zlib_deflateInit2(
+    strm: *mut z_stream_s,
+    mut level: i32,
+    method: i32,
+    mut windowBits: i32,
+    memLevel: i32,
+    strategy: i32,
+) -> i32 {
+    let mut s: *mut deflate_state = core::ptr::null_mut();
+    let mut noheader: i32 = 0;
+    let mut mem: *mut deflate_workspace = core::ptr::null_mut();
+    let mut next: *mut u8 = core::ptr::null_mut();
+    let mut overlay: *mut u16 = core::ptr::null_mut();
+    // We overlay pending_buf and d_buf+l_buf. This works since the average
+    // output size for (length,distance) codes is <= 24 bits.
+    if ::slate_support::opaque_is_null(strm) {
+        return Z_STREAM_ERROR!();
+    }
+    unsafe {
+        (*strm).msg = core::ptr::null_mut::<u8>();
+    }
+    if level == Z_DEFAULT_COMPRESSION!() {
+        level = 6;
+    }
+    mem = unsafe { (*strm).workspace as *mut deflate_workspace };
+    if windowBits < 0 {
+        // undocumented feature: suppress zlib header
+        noheader = 1;
+        windowBits = windowBits.wrapping_neg();
+    }
+    if memLevel < 1 || memLevel > MAX_MEM_LEVEL || method != Z_DEFLATED || windowBits < 9
+        || windowBits > 15 || level < 0 || level > 9 || strategy < 0
+        || strategy > Z_HUFFMAN_ONLY {
+        return Z_STREAM_ERROR!();
+    }
+    // Direct the workspace's pointers to the chunks that were allocated
+    // along with the deflate_workspace struct.
+    next = mem as *mut u8;
+    next = next
+        .wrapping_offset((core::mem::size_of::<deflate_workspace>() as u64) as isize);
+    unsafe {
+        (*mem).window_memory = next as *mut u8;
+    }
+    next = next.wrapping_offset(zlib_deflate_window_memsize!(windowBits) as isize);
+    unsafe {
+        (*mem).prev_memory = next as *mut u16;
+    }
+    next = next.wrapping_offset(zlib_deflate_prev_memsize!(windowBits) as isize);
+    unsafe {
+        (*mem).head_memory = next as *mut u16;
+    }
+    next = next.wrapping_offset(zlib_deflate_head_memsize!(memLevel) as isize);
+    unsafe {
+        (*mem).overlay_memory = next;
+    }
+    s = unsafe { core::ptr::addr_of_mut!((*mem).deflate_memory) };
+    unsafe {
+        (*strm).state = s as *mut internal_state;
+        (*s).strm = strm;
+        (*s).noheader = noheader;
+        (*s).w_bits = windowBits as u32;
+        (*s).w_size = (1i32 << (*s).w_bits) as u32;
+        (*s).w_mask = (*s).w_size.wrapping_sub(1);
+        (*s).hash_bits = memLevel.wrapping_add(7) as u32;
+        (*s).hash_size = (1i32 << (*s).hash_bits) as u32;
+        (*s).hash_mask = (*s).hash_size.wrapping_sub(1);
+        (*s).hash_shift = (*s).hash_bits.wrapping_add(MIN_MATCH as u32).wrapping_sub(1)
+            / (MIN_MATCH as u32);
+        (*s).window = (*mem).window_memory;
+        (*s).prev = (*mem).prev_memory;
+        (*s).head = (*mem).head_memory;
+        (*s).lit_bufsize = (1i32 << memLevel.wrapping_add(6)) as u32;
+    } // 16K elements by default
+    overlay = unsafe { (*mem).overlay_memory as *mut u16 };
+    unsafe {
+        (*s).pending_buf = overlay as *mut u8;
+        (*s).pending_buf_size = ((*s).lit_bufsize as u64)
+            .wrapping_mul((core::mem::size_of::<u16>() as u64).wrapping_add(2));
+        (*s).d_buf = overlay
+            .wrapping_offset(
+                (((*s).lit_bufsize as u64) / (core::mem::size_of::<u16>() as u64))
+                    as isize,
+            );
+        (*s).l_buf = (*s).pending_buf
+            .wrapping_offset(
+                1u64
+                    .wrapping_add(core::mem::size_of::<u16>() as u64)
+                    .wrapping_mul((*s).lit_bufsize as u64) as isize,
+            );
+        (*s).level = level;
+        (*s).strategy = strategy;
+        (*s).method = method as u8;
+    }
+    zlib_deflateReset(strm)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.deflate.zlib_deflateReset")]
 extern "C" fn zlib_deflateReset(strm: *mut z_stream_s) -> i32 {
-if strm.is_null() || unsafe { (*strm).state }.is_null() {
-return 2i32.wrapping_neg();
-}
-unsafe {
-(*strm).total_out = 0;
-}
-unsafe {
-(*strm).total_in = 0;
-}
-unsafe {
-(*strm).msg = core::ptr::null_mut::<u8>();
-}
-unsafe {
-(*strm).data_type = 2;
-}
-let s: *mut deflate_state = (unsafe { (*strm).state }) as *mut deflate_state;
-unsafe {
-(*s).pending = 0;
-}
-unsafe {
-(*s).pending_out = (*s).pending_buf;
-}
-if (unsafe { (*s).noheader }) < 0 {
-unsafe {
-(*s).noheader = 0;
-}
-// was set to -1 by deflate(..., Z_FINISH);
-}
-unsafe {
-(*s).status = if (*s).noheader != 0 { 113 } else { 42 };
-}
-unsafe {
-(*strm).adler = 1;
-}
-unsafe {
-(*s).last_flush = 0;
-}
-unsafe { zlib_tr_init(s) };
-lm_init(s);
-DEFLATE_RESET_HOOK!();
-0
+    let mut s: *mut deflate_state = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(strm)
+        || ::slate_support::opaque_is_null(unsafe { (*strm).state }) {
+        return Z_STREAM_ERROR!();
+    }
+    unsafe {
+        (*strm).total_out = 0;
+        (*strm).total_in = 0;
+        (*strm).msg = core::ptr::null_mut::<u8>();
+        (*strm).data_type = Z_UNKNOWN;
+    }
+    s = unsafe { (*strm).state as *mut deflate_state };
+    unsafe {
+        (*s).pending = 0;
+        (*s).pending_out = (*s).pending_buf;
+    }
+    if (unsafe { (*s).noheader }) < 0 {
+        unsafe {
+            (*s).noheader = 0;
+        } // was set to -1 by deflate(..., Z_FINISH);
+    }
+    unsafe {
+        (*s).status = if (*s).noheader != 0 { BUSY_STATE } else { INIT_STATE };
+        (*strm).adler = 1;
+        (*s).last_flush = Z_NO_FLUSH;
+    }
+    unsafe { zlib_tr_init(s) };
+    lm_init(s);
+    DEFLATE_RESET_HOOK!();
+    Z_OK
 }
 
 /// Put a short in the pending buffer. The 16-bit value is put in MSB order.
 /// IN assertion: the stream state is correct and there is enough room in
 /// pending_buf.
 fn putShortMSB(s: *mut deflate_state, b: u32) {
-put_byte!(s, (b >> 8i32) as u8);
-put_byte!(s, (b & 255) as u8);
+    put_byte__2!(s, (b >> 8i32) as u8);
+    put_byte__2!(s, (b & 0xff) as u8);
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.deflate.zlib_deflate")]
 extern "C" fn zlib_deflate(strm: *mut z_stream_s, flush: i32) -> i32 {
-let mut old_flush: i32 = 0; // value of flush param for previous deflate call
-if strm.is_null() || unsafe { (*strm).state }.is_null() || flush > 5 || flush < 0 {
-return 2i32.wrapping_neg();
-}
-let s: *mut deflate_state = (unsafe { (*strm).state }) as *mut deflate_state;
-if unsafe { (*strm).next_in }.is_null() && (unsafe { (*strm).avail_in }) != 0 || (unsafe { (*s).status }) == 666 && flush != 5 {
-return 2i32.wrapping_neg();
-}
-if (unsafe { (*strm).avail_out }) == 0 {
-return 5i32.wrapping_neg();
-}
-unsafe {
-(*s).strm = strm;
-}
-// just in case
-old_flush = unsafe { (*s).last_flush };
-unsafe {
-(*s).last_flush = flush;
-}
-// Write the zlib header
-if (unsafe { (*s).status }) == 42 {
-let mut header: u32 = 8u32.wrapping_add(unsafe { (*s).w_bits }.wrapping_sub(8) << 4i32) << 8i32;
-let mut level_flags: u32 = (unsafe { (*s).level }.wrapping_sub(1) >> 1i32) as u32;
-if level_flags > 3 {
-level_flags = 3;
-}
-header |= level_flags << 6i32;
-if (unsafe { (*s).strstart }) != 0 {
-header |= 32;
-}
-header = header.wrapping_add(31u32.wrapping_sub(header % 31));
-unsafe {
-(*s).status = 113;
-}
-putShortMSB(s, header);
-// Save the adler32 of the preset dictionary:
-if (unsafe { (*s).strstart }) != 0 {
-putShortMSB(s, ((unsafe { (*strm).adler }) >> 16i32) as u32);
-putShortMSB(s, ((unsafe { (*strm).adler }) & 65535) as u32);
-}
-unsafe {
-(*strm).adler = 1;
-}
-}
-// Flush as much pending output as possible
-if (unsafe { (*s).pending }) != 0 {
-flush_pending(strm);
-if (unsafe { (*strm).avail_out }) == 0 {
-// Since avail_out is 0, deflate will be called again with
-// more output space, but possibly with both pending and
-// avail_in equal to zero. There won't be anything to do,
-// but this is not an error situation so make sure we
-// return OK instead of BUF_ERROR at next call of deflate:
-unsafe {
-(*s).last_flush = 1i32.wrapping_neg();
-}
-return 0;
-}
-// Make sure there is something to do and avoid duplicate consecutive
-// flushes. For repeated and useless calls with Z_FINISH, we keep
-// returning Z_STREAM_END instead of Z_BUFF_ERROR.
-} else {
-if (unsafe { (*strm).avail_in }) == 0 && flush <= old_flush && flush != 5 {
-return 5i32.wrapping_neg();
-}
-}
-// User must not provide more input after the first FINISH:
-if (unsafe { (*s).status }) == 666 && (unsafe { (*strm).avail_in }) != 0 {
-return 5i32.wrapping_neg();
-}
-// Start a new block or continue the current one.
-if (unsafe { (*strm).avail_in }) != 0 || (unsafe { (*s).lookahead }) != 0 || flush != 0 && (unsafe { (*s).status }) != 666 {
-let mut bstate: u32 = 0;
-let __v6: u32 = if DEFLATE_HOOK!() != 0 {
-bstate as u32
-} else {
-(unsafe { unsafe { configuration_table.0[(*s).level as usize].func }.unwrap()(s, flush) }) as u32
-};
-bstate = __v6 as u32;
-if (bstate as u32) == 2 || (bstate as u32) == 3 {
-unsafe {
-(*s).status = 666;
-}
-}
-if (bstate as u32) == 0 || (bstate as u32) == 2 {
-if (unsafe { (*strm).avail_out }) == 0 {
-unsafe {
-(*s).last_flush = 1i32.wrapping_neg();
-}
-// avoid BUF_ERROR next call, see above
-}
-return 0;
-// If flush != Z_NO_FLUSH && avail_out == 0, the next call
-// of deflate should use the same flush parameter to make sure
-// that the flush is complete. So we don't have to output an
-// empty block here, this will be done at next call. This also
-// ensures that for a very small output buffer, we emit at most
-// one empty block.
-}
-if (bstate as u32) == 1 {
-if flush == 1 {
-unsafe { zlib_tr_align(s) };
-} else {
-if flush == 2 {
-// Output just the 3-bit `stored' block type value,
-// but not a zero length.
-unsafe { zlib_tr_stored_type_only(s) };
-} else {
-// FULL_FLUSH or SYNC_FLUSH
-unsafe { zlib_tr_stored_block(s, core::ptr::null_mut::<u8>(), 0u64, 0i32) };
-// For a full flush, this empty block will be recognized
-// as a special marker by inflate_sync().
-if flush == 4 {
-CLEAR_HASH!(s);
-// forget history
-}
-}
-}
-flush_pending(strm);
-if (unsafe { (*strm).avail_out }) == 0 {
-unsafe {
-(*s).last_flush = 1i32.wrapping_neg();
-}
-// avoid BUF_ERROR at next call, see above
-return 0;
-}
-}
-}
-if flush != 5 {
-return 0;
-}
-if (unsafe { (*s).noheader }) == 0 {
-// Write zlib trailer (adler32)
-putShortMSB(s, ((unsafe { (*strm).adler }) >> 16i32) as u32);
-putShortMSB(s, ((unsafe { (*strm).adler }) & 65535) as u32);
-}
-flush_pending(strm);
-// If avail_out is zero, the application will call deflate again
-// to flush the rest.
-if (unsafe { (*s).noheader }) == 0 {
-unsafe {
-(*s).noheader = 1i32.wrapping_neg();
-}
-// write the trailer only once!
-}
-if (unsafe { (*s).pending }) == 0 {
-return 1;
-}
-0
+    let mut old_flush: i32 = 0; // value of flush param for previous deflate call
+    let mut s: *mut deflate_state = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(strm)
+        || ::slate_support::opaque_is_null(unsafe { (*strm).state }) || flush > Z_FINISH
+        || flush < 0 {
+        return Z_STREAM_ERROR!();
+    }
+    s = unsafe { (*strm).state as *mut deflate_state };
+    if ::slate_support::opaque_is_null(unsafe { (*strm).next_in })
+        && (unsafe { (*strm).avail_in }) != 0
+        || (unsafe { (*s).status }) == FINISH_STATE && flush != Z_FINISH {
+        return Z_STREAM_ERROR!();
+    }
+    if (unsafe { (*strm).avail_out }) == 0 {
+        return Z_BUF_ERROR!();
+    }
+    unsafe {
+        (*s).strm = strm;
+    } // just in case
+    old_flush = unsafe { (*s).last_flush };
+    unsafe {
+        (*s).last_flush = flush;
+    }
+    // Write the zlib header
+    if (unsafe { (*s).status }) == INIT_STATE {
+        let mut header: u32 = (Z_DEFLATED as u32)
+            .wrapping_add((unsafe { (*s).w_bits.wrapping_sub(8) }) << 4i32) << 8i32;
+        let mut level_flags: u32 = ((unsafe { (*s).level.wrapping_sub(1) }) >> 1i32)
+            as u32;
+        if level_flags > 3 {
+            level_flags = 3;
+        }
+        header |= level_flags << 6i32;
+        if (unsafe { (*s).strstart }) != 0 {
+            header |= PRESET_DICT as u32;
+        }
+        header = header.wrapping_add(31u32.wrapping_sub(header % 31));
+        unsafe {
+            (*s).status = BUSY_STATE;
+        }
+        putShortMSB(s, header);
+        // Save the adler32 of the preset dictionary:
+        if (unsafe { (*s).strstart }) != 0 {
+            putShortMSB(s, ((unsafe { (*strm).adler }) >> 16i32) as u32);
+            putShortMSB(s, ((unsafe { (*strm).adler }) & 0xffff) as u32);
+        }
+        unsafe {
+            (*strm).adler = 1;
+        }
+    }
+    // Flush as much pending output as possible
+    if (unsafe { (*s).pending }) != 0 {
+        flush_pending(strm);
+        if (unsafe { (*strm).avail_out }) == 0 {
+            // Since avail_out is 0, deflate will be called again with
+            // more output space, but possibly with both pending and
+            // avail_in equal to zero. There won't be anything to do,
+            // but this is not an error situation so make sure we
+            // return OK instead of BUF_ERROR at next call of deflate:
+            unsafe {
+                (*s).last_flush = -1;
+            }
+            return Z_OK;
+        }
+        // Make sure there is something to do and avoid duplicate consecutive
+        // flushes. For repeated and useless calls with Z_FINISH, we keep
+        // returning Z_STREAM_END instead of Z_BUFF_ERROR.
+    } else {
+        if (unsafe { (*strm).avail_in }) == 0 && flush <= old_flush
+            && flush != Z_FINISH {
+            return Z_BUF_ERROR!();
+        }
+    }
+    // User must not provide more input after the first FINISH:
+    if (unsafe { (*s).status }) == FINISH_STATE && (unsafe { (*strm).avail_in }) != 0 {
+        return Z_BUF_ERROR!();
+    }
+    // Start a new block or continue the current one.
+    if (unsafe { (*strm).avail_in }) != 0 || (unsafe { (*s).lookahead }) != 0
+        || flush != Z_NO_FLUSH && (unsafe { (*s).status }) != FINISH_STATE {
+        let mut bstate: u32 = 0;
+        let __v0: u32 = if DEFLATE_HOOK!() != 0 {
+            bstate
+        } else {
+            unsafe { configuration_table.0[(*s).level as usize].func.unwrap()(s, flush) }
+        };
+        bstate = __v0;
+        if bstate == finish_started || bstate == finish_done {
+            unsafe {
+                (*s).status = FINISH_STATE;
+            }
+        }
+        if bstate == need_more || bstate == finish_started {
+            if (unsafe { (*strm).avail_out }) == 0 {
+                unsafe {
+                    (*s).last_flush = -1;
+                } // avoid BUF_ERROR next call, see above
+            }
+            return Z_OK;
+            // If flush != Z_NO_FLUSH && avail_out == 0, the next call
+            // of deflate should use the same flush parameter to make sure
+            // that the flush is complete. So we don't have to output an
+            // empty block here, this will be done at next call. This also
+            // ensures that for a very small output buffer, we emit at most
+            // one empty block.
+        }
+        if bstate == block_done {
+            if flush == Z_PARTIAL_FLUSH {
+                unsafe { zlib_tr_align(s) };
+            } else {
+                if flush == Z_PACKET_FLUSH {
+                    // Output just the 3-bit `stored' block type value,
+                    // but not a zero length.
+                    unsafe { zlib_tr_stored_type_only(s) };
+                } else {
+                    // FULL_FLUSH or SYNC_FLUSH
+                    unsafe {
+                        zlib_tr_stored_block(s, core::ptr::null_mut::<u8>(), 0u64, 0i32)
+                    };
+                    // For a full flush, this empty block will be recognized
+                    // as a special marker by inflate_sync().
+                    if flush == Z_FULL_FLUSH {
+                        CLEAR_HASH!(s); // forget history
+                    }
+                }
+            }
+            flush_pending(strm);
+            if (unsafe { (*strm).avail_out }) == 0 {
+                unsafe {
+                    (*s).last_flush = -1;
+                } // avoid BUF_ERROR at next call, see above
+                return Z_OK;
+            }
+        }
+    }
+    if flush != Z_FINISH {
+        return Z_OK;
+    }
+    if (unsafe { (*s).noheader }) == 0 {
+        // Write zlib trailer (adler32)
+        putShortMSB(s, ((unsafe { (*strm).adler }) >> 16i32) as u32);
+        putShortMSB(s, ((unsafe { (*strm).adler }) & 0xffff) as u32);
+    }
+    flush_pending(strm);
+    // If avail_out is zero, the application will call deflate again
+    // to flush the rest.
+    if (unsafe { (*s).noheader }) == 0 {
+        unsafe {
+            (*s).noheader = -1;
+        } // write the trailer only once!
+    }
+    if (unsafe { (*s).pending }) == 0 {
+        return Z_STREAM_END;
+    }
+    Z_OK
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.deflate.zlib_deflateEnd")]
 extern "C" fn zlib_deflateEnd(strm: *mut z_stream_s) -> i32 {
-let mut status: i32 = 0;
-if strm.is_null() || unsafe { (*strm).state }.is_null() {
-return 2i32.wrapping_neg();
-}
-let s: *mut deflate_state = (unsafe { (*strm).state }) as *mut deflate_state;
-status = unsafe { (*s).status };
-if status != 42 && status != 113 && status != 666 {
-return 2i32.wrapping_neg();
-}
-unsafe {
-(*strm).state = core::ptr::null_mut::<internal_state>();
-}
-if status == 113 { 3i32.wrapping_neg() } else { 0 }
+    let mut status: i32 = 0;
+    let mut s: *mut deflate_state = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(strm)
+        || ::slate_support::opaque_is_null(unsafe { (*strm).state }) {
+        return Z_STREAM_ERROR!();
+    }
+    s = unsafe { (*strm).state as *mut deflate_state };
+    status = unsafe { (*s).status };
+    if status != INIT_STATE && status != BUSY_STATE && status != FINISH_STATE {
+        return Z_STREAM_ERROR!();
+    }
+    unsafe {
+        (*strm).state = core::ptr::null_mut::<internal_state>();
+    }
+    if status == BUSY_STATE { Z_DATA_ERROR!() } else { Z_OK }
 }
 
 /// Read a new buffer from the current input stream, update the adler32
@@ -3284,77 +3434,55 @@ if status == 113 { 3i32.wrapping_neg() } else { 0 }
 /// allocating a large strm->next_in buffer and copying from it.
 /// (See also flush_pending()).
 fn read_buf(strm: *mut z_stream_s, buf: *mut u8, size: u32) -> i32 {
-let mut len: u32 = (unsafe { (*strm).avail_in }) as u32;
-if len > size {
-len = size;
-}
-if len == 0 {
-return 0;
-}
-let __v1: u64 = unsafe { (*strm).avail_in };
-unsafe {
-(*strm).avail_in = __v1.wrapping_sub(len as u64);
-}
-if DEFLATE_NEED_CHECKSUM!() != 0 {
-if (unsafe { (*((*strm).state as *mut deflate_state)).noheader }) == 0 {
-unsafe {
-(*strm).adler = zlib_adler32((*strm).adler, (*strm).next_in, len);
-}
-}
-}
-unsafe { memcpy(buf as *mut (), (*strm).next_in as *const (), len as u64) };
-let __v4: *const u8 = unsafe { (*strm).next_in };
-unsafe {
-(*strm).next_in = __v4.wrapping_offset(len as isize);
-}
-let __v7: u64 = unsafe { (*strm).total_in };
-unsafe {
-(*strm).total_in = __v7.wrapping_add(len as u64);
-}
-len as i32
+    let mut len: u32 = unsafe { (*strm).avail_in as u32 };
+    if len > size {
+        len = size;
+    }
+    if len == 0 {
+        return 0;
+    }
+    unsafe {
+        (*strm).avail_in = (*strm).avail_in.wrapping_sub(len as u64);
+    }
+    if DEFLATE_NEED_CHECKSUM!() == 0 {} else {
+        if (unsafe { (*((*strm).state as *mut deflate_state)).noheader }) == 0 {
+            unsafe {
+                (*strm).adler = zlib_adler32((*strm).adler, (*strm).next_in, len);
+            }
+        }
+    }
+    unsafe { memcpy(buf as *mut (), (*strm).next_in as *const (), len as u64) };
+    unsafe {
+        (*strm).next_in = (*strm).next_in.wrapping_offset(len as isize);
+        (*strm).total_in = (*strm).total_in.wrapping_add(len as u64);
+    }
+    len as i32
 }
 
 /// Initialize the "longest match" routines for a new zlib stream
 fn lm_init(s: *mut deflate_state) {
-unsafe {
-(*s).window_size = 2u64.wrapping_mul((*s).w_size as u64);
-}
-CLEAR_HASH!(s);
-// Set the default configuration parameters:
-unsafe {
-(*s).max_lazy_match = configuration_table.0[(*s).level as usize].max_lazy as u32;
-}
-unsafe {
-(*s).good_match = configuration_table.0[(*s).level as usize].good_length as u32;
-}
-unsafe {
-(*s).nice_match = configuration_table.0[(*s).level as usize].nice_length as i32;
-}
-unsafe {
-(*s).max_chain_length = configuration_table.0[(*s).level as usize].max_chain as u32;
-}
-unsafe {
-(*s).strstart = 0;
-}
-unsafe {
-(*s).block_start = 0;
-}
-unsafe {
-(*s).lookahead = 0;
-}
-let __v0: u32 = 2u32;
-unsafe {
-(*s).prev_length = __v0;
-}
-unsafe {
-(*s).match_length = __v0;
-}
-unsafe {
-(*s).match_available = 0;
-}
-unsafe {
-(*s).ins_h = 0;
-}
+    unsafe {
+        (*s).window_size = (2i64 as u64).wrapping_mul((*s).w_size as u64);
+    }
+    CLEAR_HASH!(s);
+    // Set the default configuration parameters:
+    unsafe {
+        (*s).max_lazy_match = configuration_table.0[(*s).level as usize].max_lazy as u32;
+        (*s).good_match = configuration_table.0[(*s).level as usize].good_length as u32;
+        (*s).nice_match = configuration_table.0[(*s).level as usize].nice_length as i32;
+        (*s).max_chain_length = configuration_table.0[(*s).level as usize].max_chain
+            as u32;
+        (*s).strstart = 0;
+        (*s).block_start = 0;
+        (*s).lookahead = 0;
+    }
+    let __v0: u32 = MIN_MATCH.wrapping_sub(1) as u32;
+    unsafe {
+        (*s).prev_length = __v0;
+        (*s).match_length = __v0;
+        (*s).match_available = 0;
+        (*s).ins_h = 0;
+    }
 }
 
 /// Set match_start to the longest match starting at the given string and
@@ -3372,174 +3500,172 @@ unsafe {
 ///
 /// * `cur_match` - current match
 fn longest_match(s: *mut deflate_state, mut cur_match: u32) -> u32 {
-let mut chain_length: u32 = unsafe { (*s).max_chain_length }; // max hash chain length
-let mut scan: *mut u8 = unsafe { (*s).window }.wrapping_offset((unsafe { (*s).strstart }) as isize); // current string
-let mut r#match: *mut u8 = unsafe { core::mem::zeroed() }; // matched string
-let mut len: i32 = 0; // length of current match
-let mut best_len: i32 = (unsafe { (*s).prev_length }) as i32; // best match length so far
-let mut nice_match: i32 = unsafe { (*s).nice_match }; // stop if match long enough
-let limit: u32 = if (unsafe { (*s).strstart }) > MAX_DIST!(s) { unsafe { (*s).strstart }.wrapping_sub(MAX_DIST!(s)) } else { 0 };
-// Stop when cur_match becomes <= limit. To simplify the code,
-// we prevent matches with the string of window index 0.
-let prev: *mut u16 = unsafe { (*s).prev };
-let wmask: u32 = unsafe { (*s).w_mask };
-let strend: *mut u8 = unsafe { (*s).window }.wrapping_offset((unsafe { (*s).strstart }) as isize).wrapping_offset(258 as isize);
-let mut scan_end1: u8 = unsafe { *scan.wrapping_offset(best_len.wrapping_sub(1) as isize) };
-let mut scan_end: u8 = unsafe { *scan.wrapping_offset(best_len as isize) };
-// The code is optimized for HASH_BITS >= 8 and MAX_MATCH-2 multiple of 16.
-// It is easy to get rid of this optimization if necessary.
-// Do not waste too much time if we already have a good match:
-if (unsafe { (*s).prev_length }) >= unsafe { (*s).good_match } {
-chain_length >>= 2i32;
-}
-// Do not look for matches beyond the end of the input. This is necessary
-// to make deflate deterministic.
-if (nice_match as u32) > unsafe { (*s).lookahead } {
-nice_match = (unsafe { (*s).lookahead }) as i32;
-}
-loop {
-r#match = unsafe { (*s).window }.wrapping_offset(cur_match as isize);
-// Skip to next match if the match length cannot increase
-// or if the match length is less than 2:
-let __v2: bool = if ((unsafe { *r#match.wrapping_offset(best_len as isize) }) as i32) != (scan_end as i32) || ((unsafe { *r#match.wrapping_offset(best_len.wrapping_sub(1) as isize) }) as i32) != (scan_end1 as i32) || ((unsafe { *r#match }) as i32) != ((unsafe { *scan }) as i32) {
-true
-} else {
-let __v3: *mut u8 = r#match;
-let __v4: *mut u8 = __v3.wrapping_offset(1 as isize);
-r#match = __v4;
-((unsafe { *__v4 }) as i32) != ((unsafe { *scan.wrapping_offset(1 as isize) }) as i32)
-};
-if !__v2 {
-// The check at best_len-1 can be removed because it will be made
-// again later. (This heuristic is not always a win.)
-// It is not necessary to compare scan[2] and match[2] since they
-// are always equal when the other bytes match, given that
-// the hash keys are equal and that HASH_BITS >= 8.
-let __v6: *mut u8 = scan;
-scan = __v6.wrapping_offset(2 as isize);
-let __v8: *mut u8 = r#match;
-r#match = __v8.wrapping_offset(1 as isize);
-// We check for insufficient lookahead only every 8th comparison;
-// the 256th check will be made at strstart+258.
-loop {
-let __v11: *mut u8 = scan;
-let __v12: *mut u8 = __v11.wrapping_offset(1 as isize);
-scan = __v12;
-let __v13: *mut u8 = r#match;
-let __v14: *mut u8 = __v13.wrapping_offset(1 as isize);
-r#match = __v14;
-let __v15: bool = if ((unsafe { *__v12 }) as i32) == ((unsafe { *__v14 }) as i32) {
-let __v16: *mut u8 = scan;
-let __v17: *mut u8 = __v16.wrapping_offset(1 as isize);
-scan = __v17;
-let __v18: *mut u8 = r#match;
-let __v19: *mut u8 = __v18.wrapping_offset(1 as isize);
-r#match = __v19;
-((unsafe { *__v17 }) as i32) == ((unsafe { *__v19 }) as i32)
-} else {
-false
-};
-let __v20: bool = if __v15 {
-let __v21: *mut u8 = scan;
-let __v22: *mut u8 = __v21.wrapping_offset(1 as isize);
-scan = __v22;
-let __v23: *mut u8 = r#match;
-let __v24: *mut u8 = __v23.wrapping_offset(1 as isize);
-r#match = __v24;
-((unsafe { *__v22 }) as i32) == ((unsafe { *__v24 }) as i32)
-} else {
-false
-};
-let __v25: bool = if __v20 {
-let __v26: *mut u8 = scan;
-let __v27: *mut u8 = __v26.wrapping_offset(1 as isize);
-scan = __v27;
-let __v28: *mut u8 = r#match;
-let __v29: *mut u8 = __v28.wrapping_offset(1 as isize);
-r#match = __v29;
-((unsafe { *__v27 }) as i32) == ((unsafe { *__v29 }) as i32)
-} else {
-false
-};
-let __v30: bool = if __v25 {
-let __v31: *mut u8 = scan;
-let __v32: *mut u8 = __v31.wrapping_offset(1 as isize);
-scan = __v32;
-let __v33: *mut u8 = r#match;
-let __v34: *mut u8 = __v33.wrapping_offset(1 as isize);
-r#match = __v34;
-((unsafe { *__v32 }) as i32) == ((unsafe { *__v34 }) as i32)
-} else {
-false
-};
-let __v35: bool = if __v30 {
-let __v36: *mut u8 = scan;
-let __v37: *mut u8 = __v36.wrapping_offset(1 as isize);
-scan = __v37;
-let __v38: *mut u8 = r#match;
-let __v39: *mut u8 = __v38.wrapping_offset(1 as isize);
-r#match = __v39;
-((unsafe { *__v37 }) as i32) == ((unsafe { *__v39 }) as i32)
-} else {
-false
-};
-let __v40: bool = if __v35 {
-let __v41: *mut u8 = scan;
-let __v42: *mut u8 = __v41.wrapping_offset(1 as isize);
-scan = __v42;
-let __v43: *mut u8 = r#match;
-let __v44: *mut u8 = __v43.wrapping_offset(1 as isize);
-r#match = __v44;
-((unsafe { *__v42 }) as i32) == ((unsafe { *__v44 }) as i32)
-} else {
-false
-};
-let __v45: bool = if __v40 {
-let __v46: *mut u8 = scan;
-let __v47: *mut u8 = __v46.wrapping_offset(1 as isize);
-scan = __v47;
-let __v48: *mut u8 = r#match;
-let __v49: *mut u8 = __v48.wrapping_offset(1 as isize);
-r#match = __v49;
-((unsafe { *__v47 }) as i32) == ((unsafe { *__v49 }) as i32)
-} else {
-false
-};
-if !(__v45 && scan < strend) {
-break;
-}
-}
-len = 258i32.wrapping_sub(((unsafe { strend.offset_from(scan as *mut u8) }) as i64) as i32);
-scan = strend.wrapping_offset(-(258 as isize));
-if len > best_len {
-unsafe {
-(*s).match_start = cur_match;
-}
-best_len = len;
-if len >= nice_match {
-break;
-}
-scan_end1 = unsafe { *scan.wrapping_offset(best_len.wrapping_sub(1) as isize) };
-scan_end = unsafe { *scan.wrapping_offset(best_len as isize) };
-}
-}
-let __v50: u32 = (unsafe { *prev.wrapping_offset((cur_match & wmask) as isize) }) as u32;
-cur_match = __v50;
-let __v51: bool = if __v50 > limit {
-let __v53: u32 = chain_length.wrapping_sub(1);
-chain_length = __v53;
-__v53 != 0
-} else {
-false
-};
-if !__v51 {
-break;
-}
-}
-if (best_len as u32) <= unsafe { (*s).lookahead } {
-return best_len as u32;
-}
-unsafe { (*s).lookahead }
+    let mut chain_length: u32 = unsafe {
+        (*s).max_chain_length
+    }; // max hash chain length
+    let mut scan: *mut u8 = unsafe {
+        (*s).window.wrapping_offset((*s).strstart as isize)
+    }; // current string
+    let mut r#match: *mut u8 = core::ptr::null_mut(); // matched string
+    let mut len: i32 = 0; // length of current match
+    let mut best_len: i32 = unsafe {
+        (*s).prev_length as i32
+    }; // best match length so far
+    let mut nice_match: i32 = unsafe { (*s).nice_match }; // stop if match long enough
+    let limit: u32 = if (unsafe { (*s).strstart }) > (MAX_DIST!(s) as u32) {
+        unsafe { (*s).strstart.wrapping_sub(MAX_DIST!(s) as u32) }
+    } else {
+        NIL as u32
+    };
+    // Stop when cur_match becomes <= limit. To simplify the code,
+    // we prevent matches with the string of window index 0.
+    let prev: *mut u16 = unsafe { (*s).prev };
+    let wmask: u32 = unsafe { (*s).w_mask };
+    let strend: *mut u8 = unsafe {
+        (*s).window
+            .wrapping_offset((*s).strstart as isize)
+            .wrapping_offset(MAX_MATCH as isize)
+    };
+    let mut scan_end1: u8 = unsafe {
+        *scan.wrapping_offset(best_len.wrapping_sub(1) as isize)
+    };
+    let mut scan_end: u8 = unsafe { *scan.wrapping_offset(best_len as isize) };
+    // The code is optimized for HASH_BITS >= 8 and MAX_MATCH-2 multiple of 16.
+    // It is easy to get rid of this optimization if necessary.
+    // Do not waste too much time if we already have a good match:
+    if unsafe { (*s).prev_length >= (*s).good_match } {
+        chain_length >>= 2i32;
+    }
+    // Do not look for matches beyond the end of the input. This is necessary
+    // to make deflate deterministic.
+    if (nice_match as u32) > unsafe { (*s).lookahead } {
+        nice_match = unsafe { (*s).lookahead as i32 };
+    }
+    loop {
+        r#match = unsafe { (*s).window.wrapping_offset(cur_match as isize) };
+        // Skip to next match if the match length cannot increase
+        // or if the match length is less than 2:
+        if !((unsafe { *r#match.wrapping_offset(best_len as isize) as i32 })
+            != (scan_end as i32)
+            || (unsafe {
+                *r#match.wrapping_offset(best_len.wrapping_sub(1) as isize) as i32
+            }) != (scan_end1 as i32) || unsafe { (*r#match as i32) != (*scan as i32) }
+            || {
+                let __v0: *mut u8 = r#match.wrapping_offset(1 as isize);
+                r#match = __v0;
+                unsafe { (*__v0 as i32) != (*scan.wrapping_offset(1 as isize) as i32) }
+            }) {
+            // The check at best_len-1 can be removed because it will be made
+            // again later. (This heuristic is not always a win.)
+            // It is not necessary to compare scan[2] and match[2] since they
+            // are always equal when the other bytes match, given that
+            // the hash keys are equal and that HASH_BITS >= 8.
+            scan = scan.wrapping_offset(2 as isize);
+            r#match = r#match.wrapping_offset(1 as isize);
+            // We check for insufficient lookahead only every 8th comparison;
+            // the 256th check will be made at strstart+258.
+            loop {
+                let __v3: *mut u8 = scan.wrapping_offset(1 as isize);
+                scan = __v3;
+                let __v4: *mut u8 = r#match.wrapping_offset(1 as isize);
+                r#match = __v4;
+                let __v5: bool = if (unsafe { (*__v3 as i32) == (*__v4 as i32) })
+                    && {
+                        let __v6: *mut u8 = scan.wrapping_offset(1 as isize);
+                        scan = __v6;
+                        let __v7: *mut u8 = r#match.wrapping_offset(1 as isize);
+                        r#match = __v7;
+                        unsafe { (*__v6 as i32) == (*__v7 as i32) }
+                    } {
+                    let __v8: *mut u8 = scan.wrapping_offset(1 as isize);
+                    scan = __v8;
+                    let __v9: *mut u8 = r#match.wrapping_offset(1 as isize);
+                    r#match = __v9;
+                    unsafe { (*__v8 as i32) == (*__v9 as i32) }
+                } else {
+                    false
+                };
+                let __v10: bool = if __v5
+                    && {
+                        let __v11: *mut u8 = scan.wrapping_offset(1 as isize);
+                        scan = __v11;
+                        let __v12: *mut u8 = r#match.wrapping_offset(1 as isize);
+                        r#match = __v12;
+                        unsafe { (*__v11 as i32) == (*__v12 as i32) }
+                    } {
+                    let __v13: *mut u8 = scan.wrapping_offset(1 as isize);
+                    scan = __v13;
+                    let __v14: *mut u8 = r#match.wrapping_offset(1 as isize);
+                    r#match = __v14;
+                    unsafe { (*__v13 as i32) == (*__v14 as i32) }
+                } else {
+                    false
+                };
+                let __v15: bool = if __v10
+                    && {
+                        let __v16: *mut u8 = scan.wrapping_offset(1 as isize);
+                        scan = __v16;
+                        let __v17: *mut u8 = r#match.wrapping_offset(1 as isize);
+                        r#match = __v17;
+                        unsafe { (*__v16 as i32) == (*__v17 as i32) }
+                    } {
+                    let __v18: *mut u8 = scan.wrapping_offset(1 as isize);
+                    scan = __v18;
+                    let __v19: *mut u8 = r#match.wrapping_offset(1 as isize);
+                    r#match = __v19;
+                    unsafe { (*__v18 as i32) == (*__v19 as i32) }
+                } else {
+                    false
+                };
+                let __v20: bool = if __v15 {
+                    let __v21: *mut u8 = scan.wrapping_offset(1 as isize);
+                    scan = __v21;
+                    let __v22: *mut u8 = r#match.wrapping_offset(1 as isize);
+                    r#match = __v22;
+                    unsafe { (*__v21 as i32) == (*__v22 as i32) }
+                } else {
+                    false
+                };
+                if !(__v20 && scan < strend) {
+                    break;
+                }
+            }
+            len = MAX_MATCH
+                .wrapping_sub(
+                    unsafe { (strend.offset_from(scan as *mut u8) as i64) as i32 },
+                );
+            scan = strend.wrapping_offset(-(MAX_MATCH as isize));
+            if len > best_len {
+                unsafe {
+                    (*s).match_start = cur_match;
+                }
+                best_len = len;
+                if len >= nice_match {
+                    break;
+                }
+                scan_end1 = unsafe {
+                    *scan.wrapping_offset(best_len.wrapping_sub(1) as isize)
+                };
+                scan_end = unsafe { *scan.wrapping_offset(best_len as isize) };
+            }
+        }
+        let __v23: u32 = unsafe {
+            *prev.wrapping_offset((cur_match & wmask) as isize) as u32
+        };
+        cur_match = __v23;
+        if !(__v23 > limit
+            && {
+                let __v24: u32 = chain_length.wrapping_sub(1);
+                chain_length = __v24;
+                __v24 != 0
+            }) {
+            break;
+        }
+    }
+    if (best_len as u32) <= unsafe { (*s).lookahead } {
+        return best_len as u32;
+    }
+    unsafe { (*s).lookahead }
 }
 
 /// Fill the window when the lookahead becomes insufficient.
@@ -3551,113 +3677,137 @@ unsafe { (*s).lookahead }
 ///    performed for at least two bytes (required for the zip translate_eol
 ///    option -- not supported here).
 fn fill_window(s: *mut deflate_state) {
-let mut n: u32 = 0;
-let mut m: u32 = 0;
-let mut p: *mut u16 = unsafe { core::mem::zeroed() };
-let mut more: u32 = 0; // Amount of free space at the end of the window.
-let wsize: u32 = unsafe { (*s).w_size };
-loop {
-more = unsafe { (*s).window_size }.wrapping_sub((unsafe { (*s).lookahead }) as u64).wrapping_sub((unsafe { (*s).strstart }) as u64) as u32;
-// Deal with !@#$% 64K limit:
-if more == 0 && (unsafe { (*s).strstart }) == 0 && (unsafe { (*s).lookahead }) == 0 {
-more = wsize;
-} else {
-if more == (1i32.wrapping_neg() as u32) {
-// Very unlikely, but possible on 16 bit machine if strstart == 0
-// and lookahead == 1 (input done one byte at time)
-more = more.wrapping_sub(1);
-// If the window is almost full and there is insufficient lookahead,
-// move the upper half to the lower one to make room in the upper half.
-} else {
-if (unsafe { (*s).strstart }) >= wsize.wrapping_add(MAX_DIST!(s)) {
-unsafe { memcpy(((*s).window as *mut u8) as *mut (), ((*s).window as *mut u8).wrapping_offset(wsize as isize) as *const (), wsize as u64) };
-let __v3: u32 = unsafe { (*s).match_start };
-unsafe {
-(*s).match_start = __v3.wrapping_sub(wsize);
-}
-let __v6: u32 = unsafe { (*s).strstart };
-unsafe {
-(*s).strstart = __v6.wrapping_sub(wsize);
-}
-// we now have strstart >= MAX_DIST
-let __v9: i64 = unsafe { (*s).block_start };
-unsafe {
-(*s).block_start = __v9.wrapping_sub(wsize as i64);
-}
-// Slide the hash table (could be avoided with 32 bit values
-// at the expense of memory usage). We slide even when level == 0
-// to keep the hash table consistent if we switch back to level > 0
-// later. (Using level 0 permanently is not an optimal usage of
-// zlib, so we don't care about this pathological case.)
-n = unsafe { (*s).hash_size };
-p = unsafe { (*s).head }.wrapping_offset(n as isize);
-loop {
-let __v11: *mut u16 = p;
-let __v12: *mut u16 = __v11.wrapping_offset(-(1 as isize));
-p = __v12;
-m = (unsafe { *__v12 }) as u32;
-unsafe {
-*p = (if m >= wsize { m.wrapping_sub(wsize) } else { 0u32 }) as u16;
-}
-let __v15: u32 = n.wrapping_sub(1);
-n = __v15;
-if __v15 == 0 {
-break;
-}
-}
-n = wsize;
-p = unsafe { (*s).prev }.wrapping_offset(n as isize);
-loop {
-let __v16: *mut u16 = p;
-let __v17: *mut u16 = __v16.wrapping_offset(-(1 as isize));
-p = __v17;
-m = (unsafe { *__v17 }) as u32;
-unsafe {
-*p = (if m >= wsize { m.wrapping_sub(wsize) } else { 0u32 }) as u16;
-}
-// If n is not on any hash chain, prev[n] is garbage but
-// its value will never be used.
-let __v20: u32 = n.wrapping_sub(1);
-n = __v20;
-if __v20 == 0 {
-break;
-}
-}
-more = more.wrapping_add(wsize);
-}
-}
-}
-if (unsafe { (*(*s).strm).avail_in }) == 0 {
-return;
-}
-// If there was no sliding:
-//    strstart <= WSIZE+MAX_DIST-1 && lookahead <= MIN_LOOKAHEAD - 1 &&
-//    more == window_size - lookahead - strstart
-// => more >= window_size - (MIN_LOOKAHEAD-1 + WSIZE + MAX_DIST-1)
-// => more >= window_size - 2*WSIZE + 2
-// In the BIG_MEM or MMAP case (not yet supported),
-//   window_size == input_size + MIN_LOOKAHEAD  &&
-//   strstart + s->lookahead <= input_size => more >= MIN_LOOKAHEAD.
-// Otherwise, window_size == 2*WSIZE so more >= 2.
-// If there was sliding, more >= WSIZE. So in all cases, more >= 2.
-n = read_buf(unsafe { (*s).strm }, unsafe { (*s).window }.wrapping_offset((unsafe { (*s).strstart }) as isize).wrapping_offset((unsafe { (*s).lookahead }) as isize), more) as u32;
-let __v24: u32 = unsafe { (*s).lookahead };
-unsafe {
-(*s).lookahead = __v24.wrapping_add(n);
-}
-// Initialize the hash value now that we have some input:
-if (unsafe { (*s).lookahead }) >= 3 {
-unsafe {
-(*s).ins_h = *unsafe { (*s).window }.wrapping_offset((*s).strstart as isize) as u32;
-}
-UPDATE_HASH!(s, (*s).ins_h, unsafe { *unsafe { (*s).window }.wrapping_offset(unsafe { (*s).strstart }.wrapping_add(1) as isize) });
-}
-// If the whole input has less than MIN_MATCH bytes, ins_h is garbage,
-// but this is not important since only literal bytes will be emitted.
-if !((unsafe { (*s).lookahead }) < 262u32 && (unsafe { (*(*s).strm).avail_in }) != 0) {
-break;
-}
-}
+    let mut n: u32 = 0;
+    let mut m: u32 = 0;
+    let mut p: *mut u16 = core::ptr::null_mut();
+    let mut more: u32 = 0; // Amount of free space at the end of the window.
+    let wsize: u32 = unsafe { (*s).w_size };
+    loop {
+        more = unsafe {
+            (*s).window_size
+                .wrapping_sub((*s).lookahead as u64)
+                .wrapping_sub((*s).strstart as u64) as u32
+        };
+        // Deal with !@#$% 64K limit:
+        if more == 0 && (unsafe { (*s).strstart }) == 0
+            && (unsafe { (*s).lookahead }) == 0 {
+            more = wsize;
+        } else {
+            if more == (-1i32 as u32) {
+                // Very unlikely, but possible on 16 bit machine if strstart == 0
+                // and lookahead == 1 (input done one byte at time)
+                more = more.wrapping_sub(1);
+                // If the window is almost full and there is insufficient lookahead,
+                // move the upper half to the lower one to make room in the upper half.
+            } else {
+                if (unsafe { (*s).strstart }) >= wsize.wrapping_add(MAX_DIST!(s)) {
+                    unsafe {
+                        memcpy(
+                            ((*s).window as *mut u8) as *mut (),
+                            ((*s).window as *mut u8).wrapping_offset(wsize as isize)
+                                as *const (),
+                            (wsize as u32) as u64,
+                        )
+                    };
+                    unsafe {
+                        (*s).match_start = (*s).match_start.wrapping_sub(wsize);
+                        (*s).strstart = (*s).strstart.wrapping_sub(wsize);
+                    } // we now have strstart >= MAX_DIST
+                    unsafe {
+                        (*s).block_start = (*s).block_start.wrapping_sub(wsize as i64);
+                    }
+                    // Slide the hash table (could be avoided with 32 bit values
+                    // at the expense of memory usage). We slide even when level == 0
+                    // to keep the hash table consistent if we switch back to level > 0
+                    // later. (Using level 0 permanently is not an optimal usage of
+                    // zlib, so we don't care about this pathological case.)
+                    n = unsafe { (*s).hash_size };
+                    p = unsafe { (*s).head.wrapping_offset(n as isize) };
+                    loop {
+                        let __v0: *mut u16 = p.wrapping_offset(-(1 as isize));
+                        p = __v0;
+                        m = unsafe { *__v0 as u32 };
+                        unsafe {
+                            *p = (if m >= wsize {
+                                m.wrapping_sub(wsize)
+                            } else {
+                                NIL as u32
+                            }) as u16;
+                        }
+                        let __v2: u32 = n.wrapping_sub(1);
+                        n = __v2;
+                        if __v2 == 0 {
+                            break;
+                        }
+                    }
+                    n = wsize;
+                    p = unsafe { (*s).prev.wrapping_offset(n as isize) };
+                    loop {
+                        let __v3: *mut u16 = p.wrapping_offset(-(1 as isize));
+                        p = __v3;
+                        m = unsafe { *__v3 as u32 };
+                        unsafe {
+                            *p = (if m >= wsize {
+                                m.wrapping_sub(wsize)
+                            } else {
+                                NIL as u32
+                            }) as u16;
+                        }
+                        // If n is not on any hash chain, prev[n] is garbage but
+                        // its value will never be used.
+                        let __v5: u32 = n.wrapping_sub(1);
+                        n = __v5;
+                        if __v5 == 0 {
+                            break;
+                        }
+                    }
+                    more = more.wrapping_add(wsize);
+                }
+            }
+        }
+        if (unsafe { (*(*s).strm).avail_in }) == 0 {
+            return;
+        }
+        // If there was no sliding:
+        //    strstart <= WSIZE+MAX_DIST-1 && lookahead <= MIN_LOOKAHEAD - 1 &&
+        //    more == window_size - lookahead - strstart
+        // => more >= window_size - (MIN_LOOKAHEAD-1 + WSIZE + MAX_DIST-1)
+        // => more >= window_size - 2*WSIZE + 2
+        // In the BIG_MEM or MMAP case (not yet supported),
+        //   window_size == input_size + MIN_LOOKAHEAD  &&
+        //   strstart + s->lookahead <= input_size => more >= MIN_LOOKAHEAD.
+        // Otherwise, window_size == 2*WSIZE so more >= 2.
+        // If there was sliding, more >= WSIZE. So in all cases, more >= 2.
+        n = unsafe {
+            read_buf(
+                (*s).strm,
+                (*s).window
+                    .wrapping_offset((*s).strstart as isize)
+                    .wrapping_offset((*s).lookahead as isize),
+                more,
+            ) as u32
+        };
+        unsafe {
+            (*s).lookahead = (*s).lookahead.wrapping_add(n);
+        }
+        // Initialize the hash value now that we have some input:
+        if (unsafe { (*s).lookahead }) >= (MIN_MATCH as u32) {
+            unsafe {
+                (*s).ins_h = *(*s).window.wrapping_offset((*s).strstart as isize) as u32;
+                UPDATE_HASH!(
+                    s,
+                    (*s).ins_h,
+                    *(*s).window.wrapping_offset((*s).strstart.wrapping_add(1) as isize)
+                );
+            }
+        }
+        // If the whole input has less than MIN_MATCH bytes, ins_h is garbage,
+        // but this is not important since only literal bytes will be emitted.
+        if !((unsafe { (*s).lookahead }) < (MIN_LOOKAHEAD!() as u32)
+            && (unsafe { (*(*s).strm).avail_in }) != 0) {
+            break;
+        }
+    }
 }
 
 /// Copy without compression as much as possible from the input stream, return
@@ -3669,53 +3819,49 @@ break;
 /// window to pending_buf.
 #[unsafe(link_section = ".text.slate_distinct.deflate.deflate_stored")]
 extern "C" fn deflate_stored(s: *mut deflate_state, flush: i32) -> u32 {
-// Stored blocks are limited to 0xffff bytes, pending_buf is limited
-// to pending_buf_size, and each stored block has a 5 byte header:
-let mut max_block_size: u64 = 65535;
-let mut max_start: u64 = 0;
-if max_block_size > unsafe { (*s).pending_buf_size }.wrapping_sub(5) {
-max_block_size = unsafe { (*s).pending_buf_size }.wrapping_sub(5);
-}
-// Copy as much as possible from input to output:
-loop {
-// Fill the window as much as possible:
-if (unsafe { (*s).lookahead }) <= 1 {
-fill_window(s);
-if (unsafe { (*s).lookahead }) == 0 && flush == 0 {
-return 0;
-}
-if (unsafe { (*s).lookahead }) == 0 {
-break;
-}
-// flush the current block
-}
-let __v2: u32 = unsafe { (*s).strstart };
-unsafe {
-(*s).strstart = __v2.wrapping_add((*s).lookahead);
-}
-unsafe {
-(*s).lookahead = 0;
-}
-// Emit a stored block if pending_buf will be full:
-max_start = ((unsafe { (*s).block_start }) as u64).wrapping_add(max_block_size);
-if (unsafe { (*s).strstart }) == 0 || ((unsafe { (*s).strstart }) as u64) >= max_start {
-// strstart == 0 is possible when wraparound on 16-bit machine
-unsafe {
-(*s).lookahead = ((*s).strstart as u64).wrapping_sub(max_start) as u32;
-}
-unsafe {
-(*s).strstart = max_start as u32;
-}
-FLUSH_BLOCK!(s, 0i32);
-}
-// Flush if we may have to slide, otherwise block_start may become
-// negative and the data will be gone:
-if unsafe { (*s).strstart }.wrapping_sub((unsafe { (*s).block_start }) as u32) >= MAX_DIST!(s) {
-FLUSH_BLOCK!(s, 0i32);
-}
-}
-FLUSH_BLOCK__2!(s, flush == 5);
-(if flush == 5 { 3i32 } else { 1i32 }) as u32
+    // Stored blocks are limited to 0xffff bytes, pending_buf is limited
+    // to pending_buf_size, and each stored block has a 5 byte header:
+    let mut max_block_size: u64 = 0xffff;
+    let mut max_start: u64 = 0;
+    if max_block_size > unsafe { (*s).pending_buf_size.wrapping_sub(5) } {
+        max_block_size = unsafe { (*s).pending_buf_size.wrapping_sub(5) };
+    }
+    // Copy as much as possible from input to output:
+    loop {
+        // Fill the window as much as possible:
+        if (unsafe { (*s).lookahead }) <= 1 {
+            fill_window(s);
+            if (unsafe { (*s).lookahead }) == 0 && flush == Z_NO_FLUSH {
+                return need_more;
+            }
+            if (unsafe { (*s).lookahead }) == 0 {
+                break;
+            } // flush the current block
+        }
+        unsafe {
+            (*s).strstart = (*s).strstart.wrapping_add((*s).lookahead);
+            (*s).lookahead = 0;
+        }
+        // Emit a stored block if pending_buf will be full:
+        max_start = unsafe { ((*s).block_start as u64).wrapping_add(max_block_size) };
+        if (unsafe { (*s).strstart }) == 0
+            || (unsafe { (*s).strstart as u64 }) >= max_start {
+            // strstart == 0 is possible when wraparound on 16-bit machine
+            unsafe {
+                (*s).lookahead = ((*s).strstart as u64).wrapping_sub(max_start) as u32;
+                (*s).strstart = max_start as u32;
+            }
+            FLUSH_BLOCK!(s, 0i32);
+        }
+        // Flush if we may have to slide, otherwise block_start may become
+        // negative and the data will be gone:
+        if (unsafe { (*s).strstart.wrapping_sub((*s).block_start as u32) })
+            >= MAX_DIST!(s) {
+            FLUSH_BLOCK!(s, 0i32);
+        }
+    }
+    FLUSH_BLOCK__2!(s, flush == 5);
+    (if flush == Z_FINISH { finish_done as i32 } else { block_done as i32 }) as u32
 }
 
 /// Compress as much as possible from the input stream, return the current
@@ -3725,109 +3871,116 @@ FLUSH_BLOCK__2!(s, flush == 5);
 /// matches. It is used only for the fast compression options.
 #[unsafe(link_section = ".text.slate_distinct.deflate.deflate_fast")]
 extern "C" fn deflate_fast(s: *mut deflate_state, flush: i32) -> u32 {
-let mut hash_head: u32 = 0; // head of the hash chain
-let mut bflush: i32 = 0; // set if current block must be flushed
-loop {
-// Make sure that we always have enough lookahead, except
-// at the end of the input file. We need MAX_MATCH bytes
-// for the next match, plus MIN_MATCH bytes to insert the
-// string following the next match.
-if (unsafe { (*s).lookahead }) < 262u32 {
-fill_window(s);
-if (unsafe { (*s).lookahead }) < 262u32 && flush == 0 {
-return 0;
-}
-if (unsafe { (*s).lookahead }) == 0 {
-break;
-}
-// flush the current block
-}
-// Insert the string window[strstart .. strstart+2] in the
-// dictionary, and set hash_head to the head of the hash chain:
-if (unsafe { (*s).lookahead }) >= 3 {
-INSERT_STRING!(s, unsafe { (*s).strstart }, hash_head);
-}
-// Find the longest match, discarding those <= prev_length.
-// At this point we have always match_length < MIN_MATCH
-if hash_head != 0 && unsafe { (*s).strstart }.wrapping_sub(hash_head) <= MAX_DIST!(s) {
-// To simplify the code, we prevent matches with the string
-// of window index 0 (in particular we have to avoid a match
-// of the string with itself at the start of the input file).
-if (unsafe { (*s).strategy }) != 2 {
-unsafe {
-(*s).match_length = longest_match(s, hash_head);
-}
-}
-// longest_match() sets match_start
-}
-if (unsafe { (*s).match_length }) >= 3 {
-bflush = unsafe { zlib_tr_tally(s, unsafe { (*s).strstart }.wrapping_sub((*s).match_start), unsafe { (*s).match_length }.wrapping_sub(3)) };
-let __v6: u32 = unsafe { (*s).lookahead };
-unsafe {
-(*s).lookahead = __v6.wrapping_sub((*s).match_length);
-}
-// Insert new strings in the hash table only if the match length
-// is not too large. This saves time but degrades compression.
-if (unsafe { (*s).match_length }) <= unsafe { (*s).max_lazy_match } && (unsafe { (*s).lookahead }) >= 3 {
-let __v9: u32 = unsafe { (*s).match_length };
-unsafe {
-(*s).match_length = __v9.wrapping_sub(1);
-}
-// string at strstart already in hash table
-loop {
-let __v12: u32 = unsafe { (*s).strstart };
-unsafe {
-(*s).strstart = __v12.wrapping_add(1);
-}
-INSERT_STRING!(s, unsafe { (*s).strstart }, hash_head);
-// strstart never exceeds WSIZE-MAX_MATCH, so there are
-// always MIN_MATCH bytes ahead.
-let __v20: u32 = unsafe { (*s).match_length };
-let __v21: u32 = __v20.wrapping_sub(1);
-unsafe {
-(*s).match_length = __v21;
-}
-if __v21 == 0 {
-break;
-}
-}
-let __v23: u32 = unsafe { (*s).strstart };
-unsafe {
-(*s).strstart = __v23.wrapping_add(1);
-}
-} else {
-let __v26: u32 = unsafe { (*s).strstart };
-unsafe {
-(*s).strstart = __v26.wrapping_add((*s).match_length);
-}
-unsafe {
-(*s).match_length = 0;
-}
-unsafe {
-(*s).ins_h = *unsafe { (*s).window }.wrapping_offset((*s).strstart as isize) as u32;
-}
-UPDATE_HASH!(s, (*s).ins_h, unsafe { *unsafe { (*s).window }.wrapping_offset(unsafe { (*s).strstart }.wrapping_add(1) as isize) });
-// If lookahead < MIN_MATCH, ins_h is garbage, but it does not
-// matter since it will be recomputed at next deflate call.
-}
-} else {
-// No match, output a literal byte
-bflush = unsafe { zlib_tr_tally(s, 0u32, *unsafe { (*s).window }.wrapping_offset((*s).strstart as isize) as u32) };
-let __v29: u32 = unsafe { (*s).lookahead };
-unsafe {
-(*s).lookahead = __v29.wrapping_sub(1);
-}
-let __v32: u32 = unsafe { (*s).strstart };
-unsafe {
-(*s).strstart = __v32.wrapping_add(1);
-}
-}
-if bflush != 0 {
-FLUSH_BLOCK!(s, 0i32);
-}
-}
-FLUSH_BLOCK__2!(s, flush == 5);
-(if flush == 5 { 3i32 } else { 1i32 }) as u32
+    let mut hash_head: u32 = NIL as u32; // head of the hash chain
+    let mut bflush: i32 = 0; // set if current block must be flushed
+    loop {
+        // Make sure that we always have enough lookahead, except
+        // at the end of the input file. We need MAX_MATCH bytes
+        // for the next match, plus MIN_MATCH bytes to insert the
+        // string following the next match.
+        if (unsafe { (*s).lookahead }) < (MIN_LOOKAHEAD!() as u32) {
+            fill_window(s);
+            if (unsafe { (*s).lookahead }) < (MIN_LOOKAHEAD!() as u32)
+                && flush == Z_NO_FLUSH {
+                return need_more;
+            }
+            if (unsafe { (*s).lookahead }) == 0 {
+                break;
+            } // flush the current block
+        }
+        // Insert the string window[strstart .. strstart+2] in the
+        // dictionary, and set hash_head to the head of the hash chain:
+        if (unsafe { (*s).lookahead }) >= (MIN_MATCH as u32) {
+            unsafe {
+                INSERT_STRING!(s, (*s).strstart, hash_head);
+            }
+        }
+        // Find the longest match, discarding those <= prev_length.
+        // At this point we have always match_length < MIN_MATCH
+        if hash_head != (NIL as u32)
+            && (unsafe { (*s).strstart.wrapping_sub(hash_head) }) <= MAX_DIST!(s) {
+            // To simplify the code, we prevent matches with the string
+            // of window index 0 (in particular we have to avoid a match
+            // of the string with itself at the start of the input file).
+            if (unsafe { (*s).strategy }) != Z_HUFFMAN_ONLY {
+                unsafe {
+                    (*s).match_length = longest_match(s, hash_head);
+                }
+            }
+            // longest_match() sets match_start
+        }
+        if (unsafe { (*s).match_length }) >= (MIN_MATCH as u32) {
+            bflush = unsafe {
+                zlib_tr_tally(
+                    s,
+                    (*s).strstart.wrapping_sub((*s).match_start),
+                    (*s).match_length.wrapping_sub(MIN_MATCH as u32),
+                )
+            };
+            unsafe {
+                (*s).lookahead = (*s).lookahead.wrapping_sub((*s).match_length);
+            }
+            // Insert new strings in the hash table only if the match length
+            // is not too large. This saves time but degrades compression.
+            if (unsafe { (*s).match_length <= (*s).max_lazy_match })
+                && (unsafe { (*s).lookahead }) >= (MIN_MATCH as u32) {
+                unsafe {
+                    (*s).match_length = (*s).match_length.wrapping_sub(1);
+                } // string at strstart already in hash table
+                loop {
+                    unsafe {
+                        (*s).strstart = (*s).strstart.wrapping_add(1);
+                        INSERT_STRING!(s, (*s).strstart, hash_head);
+                    }
+                    // strstart never exceeds WSIZE-MAX_MATCH, so there are
+                    // always MIN_MATCH bytes ahead.
+                    let __v4: u32 = unsafe { (*s).match_length.wrapping_sub(1) };
+                    unsafe {
+                        (*s).match_length = __v4;
+                    }
+                    if __v4 == 0 {
+                        break;
+                    }
+                }
+                unsafe {
+                    (*s).strstart = (*s).strstart.wrapping_add(1);
+                }
+            } else {
+                unsafe {
+                    (*s).strstart = (*s).strstart.wrapping_add((*s).match_length);
+                    (*s).match_length = 0;
+                    (*s).ins_h = *(*s).window.wrapping_offset((*s).strstart as isize)
+                        as u32;
+                    UPDATE_HASH!(
+                        s,
+                        (*s).ins_h,
+                        *(*s).window
+                            .wrapping_offset((*s).strstart.wrapping_add(1) as isize)
+                    );
+                }
+                // If lookahead < MIN_MATCH, ins_h is garbage, but it does not
+                // matter since it will be recomputed at next deflate call.
+            }
+        } else {
+            // No match, output a literal byte
+            bflush = unsafe {
+                zlib_tr_tally(
+                    s,
+                    0u32,
+                    *(*s).window.wrapping_offset((*s).strstart as isize) as u32,
+                )
+            };
+            unsafe {
+                (*s).lookahead = (*s).lookahead.wrapping_sub(1);
+                (*s).strstart = (*s).strstart.wrapping_add(1);
+            }
+        }
+        if bflush != 0 {
+            FLUSH_BLOCK!(s, 0i32);
+        }
+    }
+    FLUSH_BLOCK__2!(s, flush == 5);
+    (if flush == Z_FINISH { finish_done as i32 } else { block_done as i32 }) as u32
 }
 
 /// Same as above, but achieves better compression. We use a lazy
@@ -3835,156 +3988,165 @@ FLUSH_BLOCK__2!(s, flush == 5);
 /// no better match at the next window position.
 #[unsafe(link_section = ".text.slate_distinct.deflate.deflate_slow")]
 extern "C" fn deflate_slow(s: *mut deflate_state, flush: i32) -> u32 {
-let mut hash_head: u32 = 0; // head of hash chain
-let mut bflush: i32 = 0; // set if current block must be flushed
-// Process the input block.
-loop {
-// Make sure that we always have enough lookahead, except
-// at the end of the input file. We need MAX_MATCH bytes
-// for the next match, plus MIN_MATCH bytes to insert the
-// string following the next match.
-if (unsafe { (*s).lookahead }) < 262u32 {
-fill_window(s);
-if (unsafe { (*s).lookahead }) < 262u32 && flush == 0 {
-return 0;
-}
-if (unsafe { (*s).lookahead }) == 0 {
-break;
-}
-// flush the current block
-}
-// Insert the string window[strstart .. strstart+2] in the
-// dictionary, and set hash_head to the head of the hash chain:
-if (unsafe { (*s).lookahead }) >= 3 {
-INSERT_STRING!(s, unsafe { (*s).strstart }, hash_head);
-}
-// Find the longest match, discarding those <= prev_length.
-unsafe {
-(*s).prev_length = (*s).match_length;
-}
-unsafe {
-(*s).prev_match = (*s).match_start;
-}
-unsafe {
-(*s).match_length = 2u32;
-}
-if hash_head != 0 && (unsafe { (*s).prev_length }) < unsafe { (*s).max_lazy_match } && unsafe { (*s).strstart }.wrapping_sub(hash_head) <= MAX_DIST!(s) {
-// To simplify the code, we prevent matches with the string
-// of window index 0 (in particular we have to avoid a match
-// of the string with itself at the start of the input file).
-if (unsafe { (*s).strategy }) != 2 {
-unsafe {
-(*s).match_length = longest_match(s, hash_head);
-}
-}
-// longest_match() sets match_start
-if (unsafe { (*s).match_length }) <= 5 && ((unsafe { (*s).strategy }) == 1 || (unsafe { (*s).match_length }) == 3 && unsafe { (*s).strstart }.wrapping_sub(unsafe { (*s).match_start }) > 4096) {
-// If prev_match is also MIN_MATCH, match_start is garbage
-// but we will ignore the current match anyway.
-unsafe {
-(*s).match_length = 2u32;
-}
-}
-}
-// If there was a match at the previous step and the current
-// match is not better, output the previous match:
-if (unsafe { (*s).prev_length }) >= 3 && (unsafe { (*s).match_length }) <= unsafe { (*s).prev_length } {
-let max_insert: u32 = unsafe { (*s).strstart }.wrapping_add(unsafe { (*s).lookahead }).wrapping_sub(3);
-// Do not insert strings in hash table beyond this.
-bflush = unsafe { zlib_tr_tally(s, unsafe { (*s).strstart }.wrapping_sub(1).wrapping_sub((*s).prev_match), unsafe { (*s).prev_length }.wrapping_sub(3)) };
-// Insert in hash table all strings up to the end of the match.
-// strstart-1 and strstart are already inserted. If there is not
-// enough lookahead, the last two strings are not inserted in
-// the hash table.
-let __v7: u32 = unsafe { (*s).lookahead };
-unsafe {
-(*s).lookahead = __v7.wrapping_sub(unsafe { (*s).prev_length }.wrapping_sub(1));
-}
-let __v10: u32 = unsafe { (*s).prev_length };
-unsafe {
-(*s).prev_length = __v10.wrapping_sub(2);
-}
-loop {
-let __v13: u32 = unsafe { (*s).strstart };
-let __v14: u32 = __v13.wrapping_add(1);
-unsafe {
-(*s).strstart = __v14;
-}
-if __v14 <= max_insert {
-INSERT_STRING!(s, unsafe { (*s).strstart }, hash_head);
-}
-let __v21: u32 = unsafe { (*s).prev_length };
-let __v22: u32 = __v21.wrapping_sub(1);
-unsafe {
-(*s).prev_length = __v22;
-}
-if __v22 == 0 {
-break;
-}
-}
-unsafe {
-(*s).match_available = 0;
-}
-unsafe {
-(*s).match_length = 2u32;
-}
-let __v24: u32 = unsafe { (*s).strstart };
-unsafe {
-(*s).strstart = __v24.wrapping_add(1);
-}
-if bflush != 0 {
-FLUSH_BLOCK!(s, 0i32);
-}
-} else {
-if (unsafe { (*s).match_available }) != 0 {
-// If there was no match at the previous position, output a
-// single literal. If there was a match but the current match
-// is longer, truncate the previous match to a single literal.
-if (unsafe { zlib_tr_tally(s, 0u32, *unsafe { (*s).window }.wrapping_offset(unsafe { (*s).strstart }.wrapping_sub(1) as isize) as u32) }) != 0 {
-FLUSH_BLOCK_ONLY!(s, 0i32);
-}
-let __v27: u32 = unsafe { (*s).strstart };
-unsafe {
-(*s).strstart = __v27.wrapping_add(1);
-}
-let __v30: u32 = unsafe { (*s).lookahead };
-unsafe {
-(*s).lookahead = __v30.wrapping_sub(1);
-}
-if (unsafe { (*(*s).strm).avail_out }) == 0 {
-return 0;
-}
-} else {
-// There is no previous match to compare with, wait for
-// the next step to decide.
-unsafe {
-(*s).match_available = 1;
-}
-let __v33: u32 = unsafe { (*s).strstart };
-unsafe {
-(*s).strstart = __v33.wrapping_add(1);
-}
-let __v36: u32 = unsafe { (*s).lookahead };
-unsafe {
-(*s).lookahead = __v36.wrapping_sub(1);
-}
-}
-}
-}
-if (unsafe { (*s).match_available }) != 0 {
-unsafe { zlib_tr_tally(s, 0u32, *unsafe { (*s).window }.wrapping_offset(unsafe { (*s).strstart }.wrapping_sub(1) as isize) as u32) };
-unsafe {
-(*s).match_available = 0;
-}
-}
-FLUSH_BLOCK__2!(s, flush == 5);
-(if flush == 5 { 3i32 } else { 1i32 }) as u32
+    let mut hash_head: u32 = NIL as u32; // head of hash chain
+    let mut bflush: i32 = 0; // set if current block must be flushed
+    // Process the input block.
+    loop {
+        // Make sure that we always have enough lookahead, except
+        // at the end of the input file. We need MAX_MATCH bytes
+        // for the next match, plus MIN_MATCH bytes to insert the
+        // string following the next match.
+        if (unsafe { (*s).lookahead }) < (MIN_LOOKAHEAD!() as u32) {
+            fill_window(s);
+            if (unsafe { (*s).lookahead }) < (MIN_LOOKAHEAD!() as u32)
+                && flush == Z_NO_FLUSH {
+                return need_more;
+            }
+            if (unsafe { (*s).lookahead }) == 0 {
+                break;
+            } // flush the current block
+        }
+        // Insert the string window[strstart .. strstart+2] in the
+        // dictionary, and set hash_head to the head of the hash chain:
+        if (unsafe { (*s).lookahead }) >= (MIN_MATCH as u32) {
+            unsafe {
+                INSERT_STRING!(s, (*s).strstart, hash_head);
+            }
+        }
+        // Find the longest match, discarding those <= prev_length.
+        unsafe {
+            (*s).prev_length = (*s).match_length;
+            (*s).prev_match = (*s).match_start;
+            (*s).match_length = MIN_MATCH.wrapping_sub(1) as u32;
+        }
+        if hash_head != (NIL as u32) && unsafe { (*s).prev_length < (*s).max_lazy_match }
+            && (unsafe { (*s).strstart.wrapping_sub(hash_head) }) <= MAX_DIST!(s) {
+            // To simplify the code, we prevent matches with the string
+            // of window index 0 (in particular we have to avoid a match
+            // of the string with itself at the start of the input file).
+            if (unsafe { (*s).strategy }) != Z_HUFFMAN_ONLY {
+                unsafe {
+                    (*s).match_length = longest_match(s, hash_head);
+                }
+            }
+            // longest_match() sets match_start
+            if (unsafe { (*s).match_length }) <= 5
+                && ((unsafe { (*s).strategy }) == Z_FILTERED
+                    || (unsafe { (*s).match_length }) == (MIN_MATCH as u32)
+                        && (unsafe { (*s).strstart.wrapping_sub((*s).match_start) })
+                            > (TOO_FAR as u32)) {
+                // If prev_match is also MIN_MATCH, match_start is garbage
+                // but we will ignore the current match anyway.
+                unsafe {
+                    (*s).match_length = MIN_MATCH.wrapping_sub(1) as u32;
+                }
+            }
+        }
+        // If there was a match at the previous step and the current
+        // match is not better, output the previous match:
+        if (unsafe { (*s).prev_length }) >= (MIN_MATCH as u32)
+            && unsafe { (*s).match_length <= (*s).prev_length } {
+            let max_insert: u32 = unsafe {
+                (*s).strstart.wrapping_add((*s).lookahead).wrapping_sub(MIN_MATCH as u32)
+            };
+            // Do not insert strings in hash table beyond this.
+            bflush = unsafe {
+                zlib_tr_tally(
+                    s,
+                    (*s).strstart.wrapping_sub(1).wrapping_sub((*s).prev_match),
+                    (*s).prev_length.wrapping_sub(MIN_MATCH as u32),
+                )
+            };
+            // Insert in hash table all strings up to the end of the match.
+            // strstart-1 and strstart are already inserted. If there is not
+            // enough lookahead, the last two strings are not inserted in
+            // the hash table.
+            unsafe {
+                (*s).lookahead = (*s).lookahead
+                    .wrapping_sub((*s).prev_length.wrapping_sub(1));
+                (*s).prev_length = (*s).prev_length.wrapping_sub(2);
+            }
+            loop {
+                let __v2: u32 = unsafe { (*s).strstart.wrapping_add(1) };
+                unsafe {
+                    (*s).strstart = __v2;
+                }
+                if __v2 <= max_insert {
+                    unsafe {
+                        INSERT_STRING!(s, (*s).strstart, hash_head);
+                    }
+                }
+                let __v5: u32 = unsafe { (*s).prev_length.wrapping_sub(1) };
+                unsafe {
+                    (*s).prev_length = __v5;
+                }
+                if __v5 == 0 {
+                    break;
+                }
+            }
+            unsafe {
+                (*s).match_available = 0;
+                (*s).match_length = MIN_MATCH.wrapping_sub(1) as u32;
+                (*s).strstart = (*s).strstart.wrapping_add(1);
+            }
+            if bflush != 0 {
+                FLUSH_BLOCK!(s, 0i32);
+            }
+        } else {
+            if (unsafe { (*s).match_available }) != 0 {
+                // If there was no match at the previous position, output a
+                // single literal. If there was a match but the current match
+                // is longer, truncate the previous match to a single literal.
+                if (unsafe {
+                    zlib_tr_tally(
+                        s,
+                        0u32,
+                        *(*s).window
+                            .wrapping_offset((*s).strstart.wrapping_sub(1) as isize)
+                            as u32,
+                    )
+                }) != 0 {
+                    FLUSH_BLOCK_ONLY!(s, 0i32);
+                }
+                unsafe {
+                    (*s).strstart = (*s).strstart.wrapping_add(1);
+                    (*s).lookahead = (*s).lookahead.wrapping_sub(1);
+                }
+                if (unsafe { (*(*s).strm).avail_out }) == 0 {
+                    return need_more;
+                }
+            } else {
+                // There is no previous match to compare with, wait for
+                // the next step to decide.
+                unsafe {
+                    (*s).match_available = 1;
+                    (*s).strstart = (*s).strstart.wrapping_add(1);
+                    (*s).lookahead = (*s).lookahead.wrapping_sub(1);
+                }
+            }
+        }
+    }
+    if (unsafe { (*s).match_available }) != 0 {
+        unsafe {
+            zlib_tr_tally(
+                s,
+                0u32,
+                *(*s).window.wrapping_offset((*s).strstart.wrapping_sub(1) as isize)
+                    as u32,
+            )
+        };
+        unsafe {
+            (*s).match_available = 0;
+        }
+    }
+    FLUSH_BLOCK__2!(s, flush == 5);
+    (if flush == Z_FINISH { finish_done as i32 } else { block_done as i32 }) as u32
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.deflate.zlib_deflate_dfltcc_enabled")]
 extern "C" fn zlib_deflate_dfltcc_enabled() -> i32 {
-DEFLATE_DFLTCC_ENABLED!()
+    DEFLATE_DFLTCC_ENABLED!()
 }
 
 static __slate_asm_string_zlib_deflate_workspacesize_0: [u8; 1] = *b"\0";

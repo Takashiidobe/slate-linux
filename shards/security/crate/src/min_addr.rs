@@ -76,7 +76,6 @@
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
 //! This counts to 15. Any more, it will return 16th argument.
-//! Operation not permitted
 //! Value too large for defined data type
 //! restart by calling sys_restart_syscall
 //! See linux/instrumentation.h
@@ -6559,22 +6558,30 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__5 {
-() => {
-((core::mem::size_of::<[ctl_table; 1]>() as u64) / (core::mem::size_of::<ctl_table>() as u64)).wrapping_add(__must_be_array__23!() as u64)
-};
+macro_rules! ARRAY_SIZE__2 {
+    () => {
+        ((core::mem::size_of::<[ctl_table; 1]>() as u64)
+                / (core::mem::size_of::<ctl_table>() as u64))
+            .wrapping_add(__must_be_array__27!() as u64)
+    };
 }
+
+const CAP_SYS_RAWIO: i32 = 17i32;
+
+const CONFIG_LSM_MMAP_MIN_ADDR: i32 = 65536i32;
+
+const EPERM: i32 = 1i32;
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
-macro_rules! __must_be_array__23 {
-() => {
-core::mem::size_of::<__SlateRecord_min_addr_c_57>() as i32
-};
+macro_rules! __must_be_array__27 {
+    () => {
+        core::mem::size_of::<__SlateRecord_min_addr_c_57>() as i32
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -6599,23 +6606,46 @@ core::mem::size_of::<__SlateRecord_min_addr_c_57>() as i32
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+macro_rules! register_sysctl_init__2 {
+    ($path:expr, $table:expr) => {
+        unsafe {
+            __register_sysctl_init(
+                ($path) as *const u8,
+                $table,
+                c"min_addr_sysctl_table".as_ptr() as *const u8,
+                ARRAY_SIZE__2!(),
+            )
+        };
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -6624,15 +6654,26 @@ macro_rules! is_signed_type {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 unsafe extern "C" {
     fn capable(arg0: i32) -> bool;
-    fn proc_doulongvec_minmax(arg0: *const ctl_table, arg1: i32, arg2: *mut (), arg3: *mut u64, arg4: *mut i64) -> i32;
-    fn __register_sysctl_init(arg0: *const u8, arg1: *const ctl_table, arg2: *const u8, arg3: u64);
+    fn proc_doulongvec_minmax(
+        arg0: *const ctl_table,
+        arg1: i32,
+        arg2: *mut (),
+        arg3: *mut u64,
+        arg4: *mut i64,
+    ) -> i32;
+    fn __register_sysctl_init(
+        arg0: *const u8,
+        arg1: *const ctl_table,
+        arg2: *const u8,
+        arg3: u64,
+    );
     fn __compiletime_assert_634();
 }
 
@@ -6649,10 +6690,9 @@ unsafe extern "llvm-intrinsic" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6661,13 +6701,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -6684,28 +6722,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6713,20 +6748,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6735,14 +6767,12 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6757,18 +6787,14 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_min_addr_c_57 {
-}
-
+struct __SlateRecord_min_addr_c_57 {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[unsafe(no_mangle)]
 static mut mmap_min_addr: u64 = unsafe { core::mem::zeroed() };
@@ -6781,58 +6807,82 @@ static mut dac_mmap_min_addr: u64 = 4096;
 // amount of vm to protect from userspace using the LSM = CONFIG_LSM_MMAP_MIN_ADDR
 // Update mmap_min_addr = max(dac_mmap_min_addr, CONFIG_LSM_MMAP_MIN_ADDR)
 fn update_mmap_min_addr() {
-let mut __v0: u64;
-let __UNIQUE_ID_x__632: u64 = unsafe { dac_mmap_min_addr }.wrapping_add(0).wrapping_add(0).wrapping_add(0);
-let __UNIQUE_ID_y__633: u64 = 65536u64;
-loop {
-if __types_ok!(__UNIQUE_ID_x__632, __UNIQUE_ID_y__633) == 0 {
-unsafe { __compiletime_assert_634() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__632 > __UNIQUE_ID_y__633 { __UNIQUE_ID_x__632 } else { __UNIQUE_ID_y__633 };
-unsafe {
-mmap_min_addr = __v0;
-}
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__632: u64 = unsafe {
+        dac_mmap_min_addr.wrapping_add(0).wrapping_add(0).wrapping_add(0)
+    };
+    let __UNIQUE_ID_y__633: u64 = ((CONFIG_LSM_MMAP_MIN_ADDR as u32).wrapping_add(0)
+            as u64)
+        .wrapping_add(0)
+        .wrapping_add(0);
+    if __types_ok!(__UNIQUE_ID_x__632, __UNIQUE_ID_y__633) == 0 {
+        unsafe { __compiletime_assert_634() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__632 > __UNIQUE_ID_y__633 {
+        __UNIQUE_ID_x__632
+    } else {
+        __UNIQUE_ID_y__633
+    };
+    unsafe {
+        mmap_min_addr = __v0;
+    }
 }
 
 /// sysctl handler which just sets dac_mmap_min_addr = the new value and then
 /// calls update_mmap_min_addr() so non MAP_FIXED hints get rounded properly
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.min_addr.mmap_min_addr_handler")]
-extern "C" fn mmap_min_addr_handler(table: *const ctl_table, write: i32, buffer: *mut (), lenp: *mut u64, ppos: *mut i64) -> i32 {
-let mut ret: i32 = 0;
-let __v0: bool = write != 0 && !unsafe { capable(17i32) };
-if __v0 {
-return 1i32.wrapping_neg();
-}
-ret = unsafe { proc_doulongvec_minmax(table, write, buffer, lenp, ppos) };
-update_mmap_min_addr();
-ret
+extern "C" fn mmap_min_addr_handler(
+    table: *const ctl_table,
+    write: i32,
+    buffer: *mut (),
+    lenp: *mut u64,
+    ppos: *mut i64,
+) -> i32 {
+    let mut ret: i32 = 0;
+    if write != 0 && !unsafe { capable(CAP_SYS_RAWIO) } {
+        return EPERM.wrapping_neg();
+    }
+    ret = unsafe { proc_doulongvec_minmax(table, write, buffer, lenp, ppos) };
+    update_mmap_min_addr();
+    ret
 }
 
-core::arch::global_asm!(".section\t\".initcall0.init\", \"a\"\t\t\n__initcall__kmod_min_addr__635_62_mmap_min_addr_init0:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym mmap_min_addr_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall0.init\", \"a\"\t\t\n__initcall__kmod_min_addr__635_62_mmap_min_addr_init0:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym mmap_min_addr_init,
+    options(att_syntax),
+);
 
-static min_addr_sysctl_table: __SlateAlign16<[ctl_table; 1]> = __SlateAlign16([{
-let mut __t0: ctl_table = unsafe { core::mem::zeroed() };
-__t0.procname = (b"mmap_min_addr\0".as_ptr() as *mut u8) as *const u8;
-__t0.data = (unsafe { core::ptr::addr_of_mut!(dac_mmap_min_addr) }) as *mut ();
-__t0.maxlen = (core::mem::size_of::<u64>() as u64) as i32;
-__t0.mode = 420u16;
-__t0.proc_handler = Some(mmap_min_addr_handler);
-__t0
-}]);
+static min_addr_sysctl_table: __SlateAlign16<[ctl_table; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: ctl_table = unsafe { core::mem::zeroed() };
+            __t0.procname = c"mmap_min_addr".as_ptr() as *const u8;
+            __t0.data = core::ptr::addr_of_mut!(dac_mmap_min_addr) as *mut ();
+            __t0.maxlen = core::mem::size_of::<u64>() as i32;
+            __t0.mode = 0o644u16;
+            __t0.proc_handler = Some(mmap_min_addr_handler);
+            __t0
+        },
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn mmap_min_addr_init() -> i32 {
-unsafe { __register_sysctl_init(c"vm".as_ptr() as *const u8, core::ptr::addr_of!(min_addr_sysctl_table.0) as *const ctl_table, c"min_addr_sysctl_table".as_ptr() as *const u8, ARRAY_SIZE__5!()) };
-update_mmap_min_addr();
-0
+    register_sysctl_init__2!(
+        c"vm".as_ptr() as *mut u8,
+        core::ptr::addr_of!(min_addr_sysctl_table.0) as *const ctl_table
+    );
+    update_mmap_min_addr();
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mmap_min_addr_init_636: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(mmap_min_addr_init)) };
+static mut __UNIQUE_ID_addressable_mmap_min_addr_init_636: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(mmap_min_addr_init),
+    )
+};

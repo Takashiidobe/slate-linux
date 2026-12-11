@@ -15,7 +15,6 @@
 //! in the COPYING file in the root directory of this source tree).
 //! You may select, at your option, one of the above-listed licenses.
 //! UNUSED_ATTR tells the compiler it is okay if the function is unused.
-//! valid since v0.7.0
 //! kcsan_check_read - check regular read access for races
 //!
 //! @ptr: address of access
@@ -310,11 +309,8 @@
 // behavior from approaches like type punning that require -fno-strict-aliasing
 // in order to be correct. The void* cast silences ubsan warnings.
 // disable assert (default)
-// disabled
-// disabled
 // cpuid(7): Extended Features.
 // number of repcodes
-// magic number size
 // C standard doesn't allow `static const` variable to be init using another `static const` variable
 // for static allocation
 // for static allocation
@@ -338,69 +334,169 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! ERROR__8 {
-() => {
-ZSTD_ERROR!()
-};
-}
-
-macro_rules! ERROR__4 {
-() => {
-ZSTD_ERROR__6!()
-};
+/// disabled
+macro_rules! DEBUGLOG {
+    () => {};
 }
 
 macro_rules! ERROR__7 {
-() => {
-ZSTD_ERROR__8!()
-};
+    () => {
+        ZSTD_ERROR__6!()
+    };
+}
+
+macro_rules! ERROR__8 {
+    () => {
+        ZSTD_ERROR__8!()
+    };
+}
+
+macro_rules! ERROR__6 {
+    () => {
+        ZSTD_ERROR!()
+    };
+}
+
+/// If the provided expression evaluates to an error code, returns that error code.
+///
+/// In debug modes, prints additional information.
+macro_rules! FORWARD_IF_ERROR {
+    ($err:expr, $__VA_ARGS____0:expr) => {
+        {
+            let err_code: u64 = $err;
+            if ERR_isError(err_code) != 0 {
+                RAWLOG!();
+                _FORCE_HAS_FORMAT_STRING!($__VA_ARGS____0);
+                RAWLOG!();
+                RAWLOG!();
+                return err_code;
+            }
+        }
+    };
+}
+
+macro_rules! PREFIX {
+    () => {
+        ZSTD_error_maxCode as i32
+    };
+}
+
+macro_rules! PREFIX__8 {
+    () => {
+        ZSTD_error_memory_allocation as i32
+    };
+}
+
+macro_rules! PREFIX__7 {
+    () => {
+        ZSTD_error_dictionary_corrupted as i32
+    };
+}
+
+/// disabled
+macro_rules! RAWLOG {
+    () => {};
+}
+
+/// Return the specified error if the condition evaluates to true.
+///
+/// In debug modes, prints additional information.
+/// In order to do that (particularly, printing the conditional that failed),
+/// this can't just wrap RETURN_ERROR().
+macro_rules! RETURN_ERROR_IF__4 {
+    ($cond:expr, $__VA_ARGS____0:expr) => {
+        {
+            if $cond {
+                RAWLOG!();
+                _FORCE_HAS_FORMAT_STRING!($__VA_ARGS____0);
+                RAWLOG!();
+                RAWLOG!();
+                return ERROR__7!();
+            }
+        }
+    };
 }
 
 macro_rules! ZSTD_ERROR__6 {
-() => {
-30i32.wrapping_neg() as u64
-};
-}
-
-macro_rules! ZSTD_ERROR__8 {
-() => {
-64i32.wrapping_neg() as u64
-};
+    () => {
+        PREFIX__7!().wrapping_neg() as u64
+    };
 }
 
 macro_rules! ZSTD_ERROR {
-() => {
-120i32.wrapping_neg() as u64
-};
+    () => {
+        PREFIX!().wrapping_neg() as u64
+    };
 }
 
+macro_rules! ZSTD_ERROR__8 {
+    () => {
+        PREFIX__8!().wrapping_neg() as u64
+    };
+}
+
+const ZSTD_FRAMEIDSIZE: i32 = 4i32;
+
+const ZSTD_HUFFDTABLE_CAPACITY_LOG: i32 = 12i32;
+
+const ZSTD_MAGIC_DICTIONARY: u32 = 0xec30a437u32;
+
 macro_rules! ZSTD_free {
-($p:expr) => {
-$p;
-};
+    ($p:expr) => {
+        $p;
+    };
 }
 
 macro_rules! ZSTD_malloc {
-($s:expr) => {
-{
-let mut __v: *mut ();
-$s;
-__v = core::ptr::null_mut::<()>();
-__v
-}
-};
-}
-
-macro_rules! ZSTD_memcpy__2 {
-($d:expr, $s:expr, $n:expr) => {
-unsafe { __builtin_memcpy(($d) as *mut (), $s, $n) };
-};
+    ($s:expr) => {
+        {
+            let mut __v: *mut ();
+            $s;
+            __v = core::ptr::null_mut::<()>();
+            __v
+        }
+    };
 }
 
 macro_rules! ZSTD_memcpy__5 {
-($d:expr, $s:expr, $n:expr) => {
-unsafe { __builtin_memcpy($d, $s, $n) };
-};
+    ($d:expr, $s:expr, $n:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                ($s) as *const u8,
+                ($d) as *mut u8,
+                ($n) as usize,
+            )
+        };
+    };
+}
+
+macro_rules! ZSTD_memcpy__2 {
+    ($d:expr, $s:expr, $n:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                ($s) as *const u8,
+                (($d) as *mut ()) as *mut u8,
+                ($n) as usize,
+            )
+        };
+    };
+}
+
+/// Ignore: this is an internal helper.
+///
+/// We want to force this function invocation to be syntactically correct, but
+/// we don't want to force runtime evaluation of its arguments.
+macro_rules! _FORCE_HAS_FORMAT_STRING {
+    ($__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                _force_has_format_string(
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -415,22 +511,32 @@ unsafe { __builtin_memcpy($d, $s, $n) };
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u32>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: $type = 0u32;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 unsafe extern "C" {
     #[link_name = "memcpy"]
     fn __builtin_memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
-    fn ZSTD_loadDEntropy(arg0: *mut __SlateRecord_zstd_decompress_internal_h_88, arg1: *const (), arg2: u64) -> u64;
+    fn ZSTD_loadDEntropy(
+        arg0: *mut __SlateRecord_zstd_decompress_internal_h_81,
+        arg1: *const (),
+        arg2: u64,
+    ) -> u64;
 }
 
 #[repr(C)]
@@ -441,11 +547,10 @@ struct ZSTD_outBuffer_s {
     pos: u64,
 }
 
-
 // can be useful for static allocation
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_zstd_lib_h_1489 {
+struct __SlateRecord_zstd_lib_h_1479 {
     frameContentSize: u64,
     windowSize: u64,
     blockSizeMax: u32,
@@ -457,7 +562,6 @@ struct __SlateRecord_zstd_lib_h_1489 {
     _reserved2: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_zstd_lib_h_1837 {
@@ -466,51 +570,55 @@ struct __SlateRecord_zstd_lib_h_1837 {
     opaque: *mut (),
 }
 
+fn ZSTD_customMalloc(size: u64, customMem: __SlateRecord_zstd_lib_h_1837) -> *mut () {
+    if customMem.customAlloc != None {
+        return unsafe { customMem.customAlloc.unwrap()(customMem.opaque, size) };
+    }
+    ZSTD_malloc!(size)
+}
 
-fn ZSTD_customMalloc(size: u64, mut customMem: __SlateRecord_zstd_lib_h_1837) -> *mut () {
-if customMem.customAlloc != None {
-return unsafe { customMem.customAlloc.unwrap()(customMem.opaque, size) };
-}
-ZSTD_malloc!(size)
-}
-
-fn ZSTD_customFree(ptr: *mut (), mut customMem: __SlateRecord_zstd_lib_h_1837) {
-if !ptr.is_null() {
-if customMem.customFree != None {
-unsafe { customMem.customFree.unwrap()(customMem.opaque, ptr) };
-} else {
-ZSTD_free!(ptr);
-}
-}
+fn ZSTD_customFree(ptr: *mut (), customMem: __SlateRecord_zstd_lib_h_1837) {
+    if !::slate_support::opaque_is_null(ptr) {
+        if customMem.customFree != None {
+            unsafe { customMem.customFree.unwrap()(customMem.opaque, ptr) };
+        } else {
+            ZSTD_free!(ptr);
+        }
+    }
 }
 
 fn get_unaligned_le32(p: *const ()) -> u32 {
-__get_unaligned_t!(u32, p)
+    (__get_unaligned_t!(u32, p) as u32) as u32
 }
 
 fn MEM_readLE32(memPtr: *const ()) -> u32 {
-get_unaligned_le32(memPtr)
+    get_unaligned_le32(memPtr)
 }
 
 fn ERR_isError(code: u64) -> u32 {
-(code > ERROR__8!()) as u32
+    (code > ERROR__6!()) as u32
 }
 
-unsafe extern "C" fn _force_has_format_string(format: *const u8, __va_args: ...) {
+unsafe extern "C" fn _force_has_format_string(format: *const u8, mut __va_args: ...) {
+    format;
 }
 
-// Ignore: this is an internal helper.
-//
-// We want to force this function invocation to be syntactically correct, but
-// we don't want to force runtime evaluation of its arguments.
-// Return the specified error if the condition evaluates to true.
-//
-// In debug modes, prints additional information.
-// In order to do that (particularly, printing the conditional that failed),
-// this can't just wrap RETURN_ERROR().
-// If the provided expression evaluates to an error code, returns that error code.
-//
-// In debug modes, prints additional information.
+const ZSTD_error_dictionary_corrupted: u32 = 30;
+
+const ZSTD_error_memory_allocation: u32 = 64;
+
+const ZSTD_error_maxCode: u32 = 120;
+
+const ZSTD_dct_auto: u32 = 0;
+
+const ZSTD_dct_rawContent: u32 = 1;
+
+const ZSTD_dct_fullDict: u32 = 2;
+
+const ZSTD_dlm_byCopy: u32 = 0;
+
+const ZSTD_dlm_byRef: u32 = 1;
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xxh64_state {
@@ -523,54 +631,50 @@ struct xxh64_state {
     memsize: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_zstd_decompress_internal_h_73 {
+struct __SlateRecord_zstd_decompress_internal_h_68 {
     nextState: u16,
     nbAdditionalBits: u8,
     nbBits: u8,
     baseValue: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_zstd_decompress_internal_h_88 {
-    LLTable: [__SlateRecord_zstd_decompress_internal_h_73; 513],
-    OFTable: [__SlateRecord_zstd_decompress_internal_h_73; 257],
-    MLTable: [__SlateRecord_zstd_decompress_internal_h_73; 513],
+struct __SlateRecord_zstd_decompress_internal_h_81 {
+    LLTable: [__SlateRecord_zstd_decompress_internal_h_68; 513],
+    OFTable: [__SlateRecord_zstd_decompress_internal_h_68; 257],
+    MLTable: [__SlateRecord_zstd_decompress_internal_h_68; 513],
     hufTable: [u32; 4097],
     rep: [u32; 3],
     workspace: [u32; 157],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_zstd_decompress_internal_h_109 {
+struct __SlateRecord_zstd_decompress_internal_h_105 {
     ddictPtrTable: *mut *const ZSTD_DDict_s,
     ddictPtrTableSize: u64,
     ddictPtrCount: u64,
 }
 
-
 // extra buffer, compensates when dst is not large enough to store litBuffer
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ZSTD_DCtx_s {
-    LLTptr: *const __SlateRecord_zstd_decompress_internal_h_73,
-    MLTptr: *const __SlateRecord_zstd_decompress_internal_h_73,
-    OFTptr: *const __SlateRecord_zstd_decompress_internal_h_73,
+    LLTptr: *const __SlateRecord_zstd_decompress_internal_h_68,
+    MLTptr: *const __SlateRecord_zstd_decompress_internal_h_68,
+    OFTptr: *const __SlateRecord_zstd_decompress_internal_h_68,
     HUFptr: *const u32,
-    entropy: __SlateRecord_zstd_decompress_internal_h_88,
+    entropy: __SlateRecord_zstd_decompress_internal_h_81,
     workspace: [u32; 640],
     previousDstEnd: *const (),
     prefixStart: *const (),
     virtualStart: *const (),
     dictEnd: *const (),
     expected: u64,
-    fParams: __SlateRecord_zstd_lib_h_1489,
+    fParams: __SlateRecord_zstd_lib_h_1479,
     processedCSize: u64,
     decodedSize: u64,
     bType: u32,
@@ -594,7 +698,7 @@ struct ZSTD_DCtx_s {
     dictID: u32,
     ddictIsCold: i32,
     dictUses: i32,
-    ddictSet: *mut __SlateRecord_zstd_decompress_internal_h_109,
+    ddictSet: *mut __SlateRecord_zstd_decompress_internal_h_105,
     refMultipleDDicts: u32,
     disableHufAsm: i32,
     maxBlockSizeParam: i32,
@@ -620,7 +724,6 @@ struct ZSTD_DCtx_s {
     oversizedDuration: u64,
 }
 
-
 // zstd_ddict.c :
 // concentrates all logic that needs to know the internals of ZSTD_DDict object
 // Dependencies
@@ -636,213 +739,189 @@ struct ZSTD_DDict_s {
     dictBuffer: *mut (),
     dictContent: *const (),
     dictSize: u64,
-    entropy: __SlateRecord_zstd_decompress_internal_h_88,
+    entropy: __SlateRecord_zstd_decompress_internal_h_81,
     dictID: u32,
     entropyPresent: u32,
     cMem: __SlateRecord_zstd_lib_h_1837,
 }
 
-
 #[unsafe(no_mangle)]
 extern "C" fn ZSTD_DDict_dictContent(ddict: *const ZSTD_DDict_s) -> *const () {
-unsafe { (*ddict).dictContent }
+    0i32;
+    unsafe { (*ddict).dictContent }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn ZSTD_DDict_dictSize(ddict: *const ZSTD_DDict_s) -> u64 {
-unsafe { (*ddict).dictSize }
+    0i32;
+    unsafe { (*ddict).dictSize }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn ZSTD_copyDDictParameters(dctx: *mut ZSTD_DCtx_s, ddict: *const ZSTD_DDict_s) {
-while false {
-}
-unsafe {
-(*dctx).dictID = (*ddict).dictID;
-}
-unsafe {
-(*dctx).prefixStart = (*ddict).dictContent;
-}
-unsafe {
-(*dctx).virtualStart = (*ddict).dictContent;
-}
-unsafe {
-(*dctx).dictEnd = ((*ddict).dictContent as *const u8).wrapping_offset((*ddict).dictSize as isize) as *const ();
-}
-unsafe {
-(*dctx).previousDstEnd = (*dctx).dictEnd;
-}
-if (unsafe { (*ddict).entropyPresent }) != 0 {
-unsafe {
-(*dctx).litEntropy = 1;
-}
-unsafe {
-(*dctx).fseEntropy = 1;
-}
-unsafe {
-(*dctx).LLTptr = (*ddict).entropy.LLTable.as_ptr() as *const __SlateRecord_zstd_decompress_internal_h_73;
-}
-unsafe {
-(*dctx).MLTptr = (*ddict).entropy.MLTable.as_ptr() as *const __SlateRecord_zstd_decompress_internal_h_73;
-}
-unsafe {
-(*dctx).OFTptr = (*ddict).entropy.OFTable.as_ptr() as *const __SlateRecord_zstd_decompress_internal_h_73;
-}
-unsafe {
-(*dctx).HUFptr = (*ddict).entropy.hufTable.as_ptr() as *const u32;
-}
-unsafe {
-*((*dctx).entropy.rep.as_mut_ptr() as *mut u32).wrapping_offset(0 as isize) = *((*ddict).entropy.rep.as_ptr() as *const u32).wrapping_offset(0 as isize);
-}
-unsafe {
-*((*dctx).entropy.rep.as_mut_ptr() as *mut u32).wrapping_offset(1 as isize) = *((*ddict).entropy.rep.as_ptr() as *const u32).wrapping_offset(1 as isize);
-}
-unsafe {
-*((*dctx).entropy.rep.as_mut_ptr() as *mut u32).wrapping_offset(2 as isize) = *((*ddict).entropy.rep.as_ptr() as *const u32).wrapping_offset(2 as isize);
-}
-} else {
-unsafe {
-(*dctx).litEntropy = 0;
-}
-unsafe {
-(*dctx).fseEntropy = 0;
-}
-}
+extern "C" fn ZSTD_copyDDictParameters(
+    dctx: *mut ZSTD_DCtx_s,
+    ddict: *const ZSTD_DDict_s,
+) {
+    DEBUGLOG!();
+    0i32;
+    0i32;
+    unsafe {
+        (*dctx).dictID = (*ddict).dictID;
+        (*dctx).prefixStart = (*ddict).dictContent;
+        (*dctx).virtualStart = (*ddict).dictContent;
+        (*dctx).dictEnd = ((*ddict).dictContent as *const u8)
+            .wrapping_offset((*ddict).dictSize as isize) as *const ();
+        (*dctx).previousDstEnd = (*dctx).dictEnd;
+    }
+    if (unsafe { (*ddict).entropyPresent }) != 0 {
+        unsafe {
+            (*dctx).litEntropy = 1;
+            (*dctx).fseEntropy = 1;
+            (*dctx).LLTptr = (*ddict).entropy.LLTable.as_ptr();
+            (*dctx).MLTptr = (*ddict).entropy.MLTable.as_ptr();
+            (*dctx).OFTptr = (*ddict).entropy.OFTable.as_ptr();
+            (*dctx).HUFptr = (*ddict).entropy.hufTable.as_ptr();
+            *(*dctx).entropy.rep.as_mut_ptr().wrapping_offset(0 as isize) = *(*ddict).entropy.rep
+                .as_ptr()
+                .wrapping_offset(0 as isize);
+            *(*dctx).entropy.rep.as_mut_ptr().wrapping_offset(1 as isize) = *(*ddict).entropy.rep
+                .as_ptr()
+                .wrapping_offset(1 as isize);
+            *(*dctx).entropy.rep.as_mut_ptr().wrapping_offset(2 as isize) = *(*ddict).entropy.rep
+                .as_ptr()
+                .wrapping_offset(2 as isize);
+        }
+    } else {
+        unsafe {
+            (*dctx).litEntropy = 0;
+            (*dctx).fseEntropy = 0;
+        }
+    }
 }
 
 fn ZSTD_loadEntropy_intoDDict(ddict: *mut ZSTD_DDict_s, dictContentType: u32) -> u64 {
-unsafe {
-(*ddict).dictID = 0;
-}
-unsafe {
-(*ddict).entropyPresent = 0;
-}
-if (dictContentType as u32) == 1 {
-return 0;
-}
-if (unsafe { (*ddict).dictSize }) < 8 {
-if (dictContentType as u32) == 2 {
-return ERROR__4!();
-}
-// only accept specified dictionaries
-return 0; // pure content mode
-}
-let magic: u32 = MEM_readLE32(unsafe { (*ddict).dictContent });
-if magic != 3962610743 {
-if (dictContentType as u32) == 2 {
-return ERROR__4!();
-}
-// only accept specified dictionaries
-return 0; // pure content mode
-}
-unsafe {
-(*ddict).dictID = MEM_readLE32(((*ddict).dictContent as *const u8).wrapping_offset(4 as isize) as *const ());
-}
-// load entropy tables
-loop {
-if ERR_isError(unsafe { ZSTD_loadDEntropy(core::ptr::addr_of_mut!((*ddict).entropy), (*ddict).dictContent, (*ddict).dictSize) }) != 0 {
-while false {
-}
-loop {
-if false {
-unsafe { _force_has_format_string(c"".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-while false {
-}
-while false {
-}
-return ERROR__4!();
-}
-if true {
-break;
-}
-}
-unsafe {
-(*ddict).entropyPresent = 1;
-}
-0
+    unsafe {
+        (*ddict).dictID = 0;
+        (*ddict).entropyPresent = 0;
+    }
+    if dictContentType == ZSTD_dct_rawContent {
+        return 0;
+    }
+    if (unsafe { (*ddict).dictSize }) < 8 {
+        if dictContentType == ZSTD_dct_fullDict {
+            return ERROR__7!();
+        } // only accept specified dictionaries
+        return 0; // pure content mode
+    }
+    let magic: u32 = MEM_readLE32(unsafe { (*ddict).dictContent });
+    if magic != ZSTD_MAGIC_DICTIONARY {
+        if dictContentType == ZSTD_dct_fullDict {
+            return ERROR__7!();
+        } // only accept specified dictionaries
+        return 0; // pure content mode
+    }
+    unsafe {
+        (*ddict).dictID = MEM_readLE32(
+            ((*ddict).dictContent as *const u8)
+                .wrapping_offset(ZSTD_FRAMEIDSIZE as isize) as *const (),
+        );
+    }
+    // load entropy tables
+    RETURN_ERROR_IF__4!(
+        ERR_isError(
+            unsafe {
+                ZSTD_loadDEntropy(
+                    core::ptr::addr_of_mut!((*ddict).entropy),
+                    (*ddict).dictContent,
+                    (*ddict).dictSize,
+                )
+            },
+        ) != 0,
+        c"".as_ptr() as *mut u8
+    );
+    unsafe {
+        (*ddict).entropyPresent = 1;
+    }
+    0
 }
 
-fn ZSTD_initDDict_internal(ddict: *mut ZSTD_DDict_s, dict: *const (), mut dictSize: u64, dictLoadMethod: u32, dictContentType: u32) -> u64 {
-if (dictLoadMethod as u32) == 1 || dict.is_null() || dictSize == 0 {
-unsafe {
-(*ddict).dictBuffer = core::ptr::null_mut::<()>();
-}
-unsafe {
-(*ddict).dictContent = dict;
-}
-if dict.is_null() {
-dictSize = 0;
-}
-} else {
-let internalBuffer: *mut () = ZSTD_customMalloc(dictSize, unsafe { (*ddict).cMem });
-unsafe {
-(*ddict).dictBuffer = internalBuffer;
-}
-unsafe {
-(*ddict).dictContent = internalBuffer as *const ();
-}
-if internalBuffer.is_null() {
-return ERROR__7!();
-}
-ZSTD_memcpy__5!(internalBuffer, dict, dictSize);
-}
-unsafe {
-(*ddict).dictSize = dictSize;
-}
-unsafe {
-*((*ddict).entropy.hufTable.as_mut_ptr() as *mut u32).wrapping_offset(0 as isize) = 201326604u32;
-}
-// cover both little and big endian
-// parse dictionary content
-loop {
-let err_code: u64 = ZSTD_loadEntropy_intoDDict(ddict, dictContentType);
-if ERR_isError(err_code) != 0 {
-while false {
-}
-loop {
-if false {
-unsafe { _force_has_format_string(c"".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-while false {
-}
-while false {
-}
-return err_code;
-}
-if true {
-break;
-}
-}
-0
+fn ZSTD_initDDict_internal(
+    ddict: *mut ZSTD_DDict_s,
+    dict: *const (),
+    mut dictSize: u64,
+    dictLoadMethod: u32,
+    dictContentType: u32,
+) -> u64 {
+    if dictLoadMethod == ZSTD_dlm_byRef || ::slate_support::opaque_is_null(dict)
+        || dictSize == 0 {
+        unsafe {
+            (*ddict).dictBuffer = core::ptr::null_mut::<()>();
+            (*ddict).dictContent = dict;
+        }
+        if ::slate_support::opaque_is_null(dict) {
+            dictSize = 0;
+        }
+    } else {
+        let internalBuffer: *mut () = ZSTD_customMalloc(
+            dictSize,
+            unsafe { (*ddict).cMem },
+        );
+        unsafe {
+            (*ddict).dictBuffer = internalBuffer;
+            (*ddict).dictContent = internalBuffer as *const ();
+        }
+        if ::slate_support::opaque_is_null(internalBuffer) {
+            return ERROR__8!();
+        }
+        ZSTD_memcpy__5!(internalBuffer, dict, dictSize);
+    }
+    unsafe {
+        (*ddict).dictSize = dictSize;
+        *(*ddict).entropy.hufTable.as_mut_ptr().wrapping_offset(0 as isize) = ZSTD_HUFFDTABLE_CAPACITY_LOG
+            .wrapping_mul(0x1000001) as u32;
+    } // cover both little and big endian
+    // parse dictionary content
+    FORWARD_IF_ERROR!(
+        ZSTD_loadEntropy_intoDDict(ddict, dictContentType),
+        c"".as_ptr() as *mut u8
+    );
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn ZSTD_createDDict_advanced(dict: *const (), dictSize: u64, dictLoadMethod: u32, dictContentType: u32, customMem: __SlateRecord_zstd_lib_h_1837) -> *mut ZSTD_DDict_s {
-if ((customMem.customAlloc == None) as i32) ^ ((customMem.customFree == None) as i32) != 0 {
-return core::ptr::null_mut::<ZSTD_DDict_s>();
-}
-let ddict: *mut ZSTD_DDict_s = ZSTD_customMalloc(core::mem::size_of::<ZSTD_DDict_s>() as u64, customMem) as *mut ZSTD_DDict_s;
-if ddict.is_null() {
-return core::ptr::null_mut::<ZSTD_DDict_s>();
-}
-unsafe {
-(*ddict).cMem = customMem;
-}
-let initResult: u64 = ZSTD_initDDict_internal(ddict, dict, dictSize, dictLoadMethod, dictContentType);
-if ERR_isError(initResult) != 0 {
-ZSTD_freeDDict(ddict);
-return core::ptr::null_mut::<ZSTD_DDict_s>();
-}
-ddict
+extern "C" fn ZSTD_createDDict_advanced(
+    dict: *const (),
+    dictSize: u64,
+    dictLoadMethod: u32,
+    dictContentType: u32,
+    customMem: __SlateRecord_zstd_lib_h_1837,
+) -> *mut ZSTD_DDict_s {
+    if ((customMem.customAlloc == None) as i32) ^ ((customMem.customFree == None) as i32)
+        != 0 {
+        return core::ptr::null_mut::<ZSTD_DDict_s>();
+    }
+    let ddict: *mut ZSTD_DDict_s = ZSTD_customMalloc(
+        core::mem::size_of::<ZSTD_DDict_s>() as u64,
+        customMem,
+    ) as *mut ZSTD_DDict_s;
+    if ::slate_support::opaque_is_null(ddict) {
+        return core::ptr::null_mut::<ZSTD_DDict_s>();
+    }
+    unsafe {
+        (*ddict).cMem = customMem;
+    }
+    let initResult: u64 = ZSTD_initDDict_internal(
+        ddict,
+        dict,
+        dictSize,
+        dictLoadMethod,
+        dictContentType,
+    );
+    if ERR_isError(initResult) != 0 {
+        ZSTD_freeDDict(ddict);
+        return core::ptr::null_mut::<ZSTD_DDict_s>();
+    }
+    ddict
 }
 
 /// ZSTD_createDDict() :
@@ -851,8 +930,12 @@ ddict
 /// Consequently, `dict` can be released after `ZSTD_DDict` creation
 #[unsafe(no_mangle)]
 extern "C" fn ZSTD_createDDict(dict: *const (), dictSize: u64) -> *mut ZSTD_DDict_s {
-let allocator: __SlateRecord_zstd_lib_h_1837 = __SlateRecord_zstd_lib_h_1837 { customAlloc: None, customFree: None, opaque: core::ptr::null_mut::<()>() };
-ZSTD_createDDict_advanced(dict, dictSize, 0u32, 0u32, allocator)
+    let allocator: __SlateRecord_zstd_lib_h_1837 = __SlateRecord_zstd_lib_h_1837 {
+        customAlloc: None,
+        customFree: None,
+        opaque: core::ptr::null_mut::<()>(),
+    };
+    ZSTD_createDDict_advanced(dict, dictSize, ZSTD_dlm_byCopy, ZSTD_dct_auto, allocator)
 }
 
 /// ZSTD_createDDict_byReference() :
@@ -860,42 +943,65 @@ ZSTD_createDDict_advanced(dict, dictSize, 0u32, 0u32, allocator)
 /// Dictionary content is simply referenced, it will be accessed during decompression.
 /// Warning : dictBuffer must outlive DDict (DDict must be freed before dictBuffer)
 #[unsafe(no_mangle)]
-extern "C" fn ZSTD_createDDict_byReference(dictBuffer: *const (), dictSize: u64) -> *mut ZSTD_DDict_s {
-let allocator: __SlateRecord_zstd_lib_h_1837 = __SlateRecord_zstd_lib_h_1837 { customAlloc: None, customFree: None, opaque: core::ptr::null_mut::<()>() };
-ZSTD_createDDict_advanced(dictBuffer, dictSize, 1u32, 0u32, allocator)
+extern "C" fn ZSTD_createDDict_byReference(
+    dictBuffer: *const (),
+    dictSize: u64,
+) -> *mut ZSTD_DDict_s {
+    let allocator: __SlateRecord_zstd_lib_h_1837 = __SlateRecord_zstd_lib_h_1837 {
+        customAlloc: None,
+        customFree: None,
+        opaque: core::ptr::null_mut::<()>(),
+    };
+    ZSTD_createDDict_advanced(
+        dictBuffer,
+        dictSize,
+        ZSTD_dlm_byRef,
+        ZSTD_dct_auto,
+        allocator,
+    )
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn ZSTD_initStaticDDict(sBuffer: *mut (), sBufferSize: u64, mut dict: *const (), dictSize: u64, dictLoadMethod: u32, dictContentType: u32) -> *const ZSTD_DDict_s {
-let neededSpace: u64 = (core::mem::size_of::<ZSTD_DDict_s>() as u64).wrapping_add(if (dictLoadMethod as u32) == 1 { 0 } else { dictSize });
-let ddict: *mut ZSTD_DDict_s = sBuffer as *mut ZSTD_DDict_s;
-if (sBuffer as u64) & 7 != 0 {
-return core::ptr::null::<ZSTD_DDict_s>();
-}
-// 8-aligned
-if sBufferSize < neededSpace {
-return core::ptr::null::<ZSTD_DDict_s>();
-}
-if (dictLoadMethod as u32) == 0 {
-ZSTD_memcpy__2!(ddict.wrapping_offset(1 as isize), dict, dictSize); // local copy
-dict = ddict.wrapping_offset(1 as isize) as *const ();
-}
-if ERR_isError(ZSTD_initDDict_internal(ddict, dict, dictSize, 1u32, dictContentType)) != 0 {
-return core::ptr::null::<ZSTD_DDict_s>();
-}
-ddict as *const ZSTD_DDict_s
+extern "C" fn ZSTD_initStaticDDict(
+    sBuffer: *mut (),
+    sBufferSize: u64,
+    mut dict: *const (),
+    dictSize: u64,
+    dictLoadMethod: u32,
+    dictContentType: u32,
+) -> *const ZSTD_DDict_s {
+    let neededSpace: u64 = (core::mem::size_of::<ZSTD_DDict_s>() as u64)
+        .wrapping_add(if dictLoadMethod == ZSTD_dlm_byRef { 0 } else { dictSize });
+    let ddict: *mut ZSTD_DDict_s = sBuffer as *mut ZSTD_DDict_s;
+    0i32;
+    0i32;
+    if (sBuffer as u64) & 7 != 0 {
+        return core::ptr::null::<ZSTD_DDict_s>();
+    } // 8-aligned
+    if sBufferSize < neededSpace {
+        return core::ptr::null::<ZSTD_DDict_s>();
+    }
+    if dictLoadMethod == ZSTD_dlm_byCopy {
+        ZSTD_memcpy__2!(ddict.wrapping_offset(1 as isize), dict, dictSize); // local copy
+        dict = ddict.wrapping_offset(1 as isize) as *const ();
+    }
+    if ERR_isError(
+        ZSTD_initDDict_internal(ddict, dict, dictSize, ZSTD_dlm_byRef, dictContentType),
+    ) != 0 {
+        return core::ptr::null::<ZSTD_DDict_s>();
+    }
+    ddict as *const ZSTD_DDict_s
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn ZSTD_freeDDict(ddict: *mut ZSTD_DDict_s) -> u64 {
-if ddict.is_null() {
-return 0;
-}
-// support free on NULL
-let cMem: __SlateRecord_zstd_lib_h_1837 = unsafe { (*ddict).cMem };
-ZSTD_customFree(unsafe { (*ddict).dictBuffer }, cMem);
-ZSTD_customFree(ddict as *mut (), cMem);
-0
+    if ::slate_support::opaque_is_null(ddict) {
+        return 0;
+    } // support free on NULL
+    let cMem: __SlateRecord_zstd_lib_h_1837 = unsafe { (*ddict).cMem };
+    ZSTD_customFree(unsafe { (*ddict).dictBuffer }, cMem);
+    ZSTD_customFree(ddict as *mut (), cMem);
+    0
 }
 
 /// ZSTD_estimateDDictSize() :
@@ -903,16 +1009,23 @@ ZSTD_customFree(ddict as *mut (), cMem);
 /// Note : dictionary created by reference using ZSTD_dlm_byRef are smaller
 #[unsafe(no_mangle)]
 extern "C" fn ZSTD_estimateDDictSize(dictSize: u64, dictLoadMethod: u32) -> u64 {
-(core::mem::size_of::<ZSTD_DDict_s>() as u64).wrapping_add(if (dictLoadMethod as u32) == 1 { 0 } else { dictSize })
+    (core::mem::size_of::<ZSTD_DDict_s>() as u64)
+        .wrapping_add(if dictLoadMethod == ZSTD_dlm_byRef { 0 } else { dictSize })
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn ZSTD_sizeof_DDict(ddict: *const ZSTD_DDict_s) -> u64 {
-if ddict.is_null() {
-return 0;
-}
-// support sizeof on NULL
-(core::mem::size_of::<ZSTD_DDict_s>() as u64).wrapping_add(if !unsafe { (*ddict).dictBuffer }.is_null() { unsafe { (*ddict).dictSize } } else { 0 })
+    if ::slate_support::opaque_is_null(ddict) {
+        return 0;
+    } // support sizeof on NULL
+    (core::mem::size_of::<ZSTD_DDict_s>() as u64)
+        .wrapping_add(
+            if !::slate_support::opaque_is_null(unsafe { (*ddict).dictBuffer }) {
+                unsafe { (*ddict).dictSize }
+            } else {
+                0
+            },
+        )
 }
 
 /// ZSTD_getDictID_fromDDict() :
@@ -921,8 +1034,8 @@ return 0;
 /// Non-conformant dictionaries can still be loaded, but as content-only dictionaries.
 #[unsafe(no_mangle)]
 extern "C" fn ZSTD_getDictID_fromDDict(ddict: *const ZSTD_DDict_s) -> u32 {
-if ddict.is_null() {
-return 0;
-}
-unsafe { (*ddict).dictID }
+    if ::slate_support::opaque_is_null(ddict) {
+        return 0;
+    }
+    unsafe { (*ddict).dictID }
 }

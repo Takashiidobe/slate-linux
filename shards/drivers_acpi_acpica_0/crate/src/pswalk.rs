@@ -488,9 +488,6 @@
 //! Note: The descriptor_type and Type fields must appear in the identical
 //! position in both the struct acpi_namespace_node and union acpi_operand_object
 //! structures.
-//! Internal opcodes
-//! Use only "Unknown" AML opcodes, don't attempt to use
-//! any valid ACPI ASCII values (A-Z, 0-9, '-')
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -1781,39 +1778,106 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-macro_rules! ACPI_FUNCTION_TRACE_PTR__16 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__85!(*mut (), $pointer);
-};
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
 }
 
-macro_rules! ACPI_IS_DEBUG_ENABLED__2 {
-($level:expr, $component:expr) => {
-(($level) as u32) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+macro_rules! ACPI_FUNCTION_TRACE_PTR__9 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__69!(*mut (), $pointer);
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__85 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(36u32, c"acpi_ps_delete_parse_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 32u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_IS_DEBUG_ENABLED__2 {
+    ($level:expr, $component:expr) => {
+        (($level) as u32) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
+
+const ACPI_LV_PARSE_TREES: i32 = 0x00800000i32;
+
+macro_rules! ACPI_TRACE_ENTRY__69 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                36u32,
+                c"acpi_ps_delete_parse_tree".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000020u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
+}
+
+const AML_INT_NAMEPATH_OP: u16 = 0x002di32 as u16;
+
+const AML_STRING_OP: u16 = 0x0di32 as u16;
+
+const _COMPONENT__2: i32 = 0x00000020i32;
 
 unsafe extern "C" {
     static mut acpi_dbg_level: u32;
     static mut acpi_dbg_layer: u32;
     fn acpi_os_printf(arg0: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
-    fn acpi_ut_trace_ptr(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const ());
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
+    fn acpi_ut_trace_ptr(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const (),
+    );
     fn acpi_ut_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
     fn acpi_ps_get_opcode_name(arg0: u16) -> *const u8;
-    fn acpi_ps_get_arg(arg0: *mut acpi_parse_object, arg1: u32) -> *mut acpi_parse_object;
+    fn acpi_ps_get_arg(
+        arg0: *mut acpi_parse_object,
+        arg1: u32,
+    ) -> *mut acpi_parse_object;
     fn acpi_ps_free_op(arg0: *mut acpi_parse_object);
 }
 
@@ -1827,7 +1891,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1843,7 +1906,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1854,14 +1916,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1870,7 +1930,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1883,14 +1942,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1903,7 +1960,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1922,7 +1978,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -1931,7 +1986,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -1944,7 +1998,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -1955,7 +2008,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1973,7 +2025,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -1989,7 +2040,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2000,7 +2050,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2017,7 +2066,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2032,7 +2080,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2044,14 +2091,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2067,7 +2112,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2082,7 +2126,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2095,7 +2138,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2106,7 +2148,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2147,7 +2188,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2169,7 +2209,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2215,7 +2254,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2223,7 +2261,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2240,7 +2277,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2255,7 +2291,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2267,7 +2302,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2285,7 +2319,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2300,7 +2333,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2317,7 +2349,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2328,7 +2359,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2349,7 +2379,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2366,7 +2395,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2388,7 +2416,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2404,7 +2431,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2418,14 +2444,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2440,7 +2464,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2457,7 +2480,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2469,7 +2491,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2503,7 +2524,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2528,7 +2548,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2549,7 +2568,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2572,7 +2590,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2594,7 +2611,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2609,7 +2625,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2630,7 +2645,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2650,7 +2664,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2666,7 +2679,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2679,7 +2691,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2690,7 +2701,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2722,7 +2732,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2781,8 +2790,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 7] = [112, 115, 119, 97, 108, 107, 0];
+static _acpi_module_name: [u8; 7] = *b"pswalk\0";
 
 // FUNCTION:    acpi_ps_delete_parse_tree
 //
@@ -2793,65 +2801,93 @@ static _acpi_module_name: [u8; 7] = [112, 115, 119, 97, 108, 107, 0];
 // DESCRIPTION: Delete a portion of or an entire parse tree.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ps_delete_parse_tree(subtree_root: *mut acpi_parse_object) {
-let mut op: *mut acpi_parse_object = subtree_root;
-let mut next: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
-let mut parent: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
-let mut level: u32 = 0;
-ACPI_FUNCTION_TRACE_PTR__16!(subtree_root);
-loop {
-if ACPI_IS_DEBUG_ENABLED!(8388608u32, 32i32) {
-unsafe { acpi_debug_print(8388608u32, 38u32, c"acpi_ps_delete_parse_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 32u32, c" root %p\n".as_ptr() as *const u8, subtree_root) };
-}
-if true {
-break;
-}
-}
-// Visit all nodes in the subtree
-while !op.is_null() {
-'__slate_continue_3: {
-if op != parent {
-// This is the descending case
-if ACPI_IS_DEBUG_ENABLED__2!(8388608i32, 32i32) {
-// This debug option will print the entire parse tree
-unsafe { acpi_os_printf(c"      %*s%s %p".as_ptr() as *const u8, level.wrapping_mul(4), c"".as_ptr() as *mut u8, acpi_ps_get_opcode_name((*op).common.aml_opcode), op) };
-if ((unsafe { (*op).named.aml_opcode }) as i32) == 45 {
-unsafe { acpi_os_printf(c"  %4.4s".as_ptr() as *const u8, (*op).common.value.string) };
-}
-if ((unsafe { (*op).named.aml_opcode }) as i32) == 13 {
-unsafe { acpi_os_printf(c"  %s".as_ptr() as *const u8, (*op).common.value.string) };
-}
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-// Look for an argument or child of the current op
-next = unsafe { acpi_ps_get_arg(op, 0u32) };
-if !next.is_null() {
-// Still going downward in tree (Op is not completed yet)
-op = next;
-level = level.wrapping_add(1);
-break '__slate_continue_3;
-}
-}
-// No more children, this Op is complete.
-next = unsafe { (*op).common.next };
-parent = unsafe { (*op).common.parent };
-unsafe { acpi_ps_free_op(op) };
-// If we are back to the starting point, the walk is complete.
-if op == subtree_root {
-loop {
-unsafe { acpi_ut_exit(93u32, c"acpi_ps_delete_parse_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 32u32) };
-return;
-}
-}
-if !next.is_null() {
-op = next;
-} else {
-level = level.wrapping_sub(1);
-op = parent;
-}
-}
-}
-loop {
-unsafe { acpi_ut_exit(104u32, c"acpi_ps_delete_parse_tree".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 32u32) };
-return;
-}
+    let mut op: *mut acpi_parse_object = subtree_root;
+    let mut next: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
+    let mut parent: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
+    let mut level: u32 = 0;
+    ACPI_FUNCTION_TRACE_PTR__9!(subtree_root);
+    ACPI_DEBUG_PRINT!(
+        0x00800000i32 as u32,
+        0x00000020i32,
+        38i32,
+        c"acpi_ps_delete_parse_tree".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c" root %p\n".as_ptr() as *mut u8,
+        subtree_root
+    );
+    // Visit all nodes in the subtree
+    while !::slate_support::opaque_is_null(op) {
+        if op != parent {
+            // This is the descending case
+            if ACPI_IS_DEBUG_ENABLED__2!(ACPI_LV_PARSE_TREES, _COMPONENT__2) {
+                // This debug option will print the entire parse tree
+                unsafe {
+                    acpi_os_printf(
+                        c"      %*s%s %p".as_ptr() as *const u8,
+                        level.wrapping_mul(4),
+                        c"".as_ptr() as *mut u8,
+                        acpi_ps_get_opcode_name((*op).common.aml_opcode),
+                        op,
+                    )
+                };
+                if (unsafe { (*op).named.aml_opcode as i32 })
+                    == (AML_INT_NAMEPATH_OP as i32) {
+                    unsafe {
+                        acpi_os_printf(
+                            c"  %4.4s".as_ptr() as *const u8,
+                            (*op).common.value.string,
+                        )
+                    };
+                }
+                if (unsafe { (*op).named.aml_opcode as i32 }) == (AML_STRING_OP as i32) {
+                    unsafe {
+                        acpi_os_printf(
+                            c"  %s".as_ptr() as *const u8,
+                            (*op).common.value.string,
+                        )
+                    };
+                }
+                unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+            }
+            // Look for an argument or child of the current op
+            next = unsafe { acpi_ps_get_arg(op, 0u32) };
+            if !::slate_support::opaque_is_null(next) {
+                // Still going downward in tree (Op is not completed yet)
+                op = next;
+                level = level.wrapping_add(1);
+                continue;
+            }
+        }
+        // No more children, this Op is complete.
+        next = unsafe { (*op).common.next };
+        parent = unsafe { (*op).common.parent };
+        unsafe { acpi_ps_free_op(op) };
+        // If we are back to the starting point, the walk is complete.
+        if op == subtree_root {
+            unsafe {
+                acpi_ut_exit(
+                    93u32,
+                    c"acpi_ps_delete_parse_tree".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000020u32,
+                )
+            };
+            return;
+        }
+        if !::slate_support::opaque_is_null(next) {
+            op = next;
+        } else {
+            level = level.wrapping_sub(1);
+            op = parent;
+        }
+    }
+    unsafe {
+        acpi_ut_exit(
+            104u32,
+            c"acpi_ps_delete_parse_tree".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000020u32,
+        )
+    };
+    return;
 }

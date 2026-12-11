@@ -2509,6 +2509,12 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+macro_rules! __KERNEL_CS {
+    () => {
+        2i32.wrapping_mul(8i32)
+    };
+}
+
 unsafe extern "C" {
     fn arch_rethook_trampoline();
     fn rethook_trampoline_handler(arg0: *mut pt_regs, arg1: u64) -> u64;
@@ -2522,10 +2528,9 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2534,13 +2539,11 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2548,20 +2551,17 @@ struct llist_node {
     next: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits22U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits23U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2589,7 +2589,6 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_144 {
@@ -2597,7 +2596,6 @@ union __SlateRecord_ptrace_h_144 {
     csx: u64,
     fred_cs: fred_cs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2607,10 +2605,9 @@ union __SlateRecord_ptrace_h_156 {
     fred_ss: fred_ss,
 }
 
-
 #[inline(always)]
 fn frame_pointer(regs: &pt_regs) -> u64 {
-unsafe { (*(regs as *const pt_regs)).bp }
+    (*regs).bp
 }
 
 #[repr(C, packed)]
@@ -2622,7 +2619,6 @@ struct objpool_slot {
     mask: u32,
     entries: [*mut (); 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2639,7 +2635,6 @@ struct objpool_head {
     context: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rethook {
@@ -2648,7 +2643,6 @@ struct rethook {
     pool: objpool_head,
     rcu: callback_head,
 }
-
 
 type __SlateImage__kbl_addr_arch_rethook_trampoline = u64;
 
@@ -2713,7 +2707,6 @@ struct rethook_node {
     frame: u64,
 }
 
-
 // This is only jumped from ret instruction
 // Push a fake return address to tell the unwinder it's a rethook.
 // Save the 'sp - 16', this will be fixed later.
@@ -2722,53 +2715,72 @@ struct rethook_node {
 /// arch_rethook_trampoline_callback(), which calls the rethook handler.
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_arch_rethook_trampoline: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_trampoline> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_trampoline> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(arch_rethook_trampoline as *const ()) }) });
-__t0
+static mut _kbl_addr_arch_rethook_trampoline: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_trampoline> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_trampoline> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        arch_rethook_trampoline as *const (),
+                    ),
+                ),
+            )
+    };
+    __t0
 };
 
 /// Called from arch_rethook_trampoline
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rethook.arch_rethook_trampoline_callback")]
 extern "C" fn arch_rethook_trampoline_callback(regs: *mut pt_regs) {
-// fixup registers
-unsafe {
-(*regs).__slate_anon_17.cs = 16u16;
-}
-unsafe {
-(*regs).ip = (unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, usize>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(arch_rethook_trampoline as *const ()) }) }) as u64;
-}
-unsafe {
-(*regs).orig_ax = !0;
-}
-let __v1: u64 = unsafe { (*regs).sp };
-unsafe {
-(*regs).sp = __v1.wrapping_add(2u64.wrapping_mul(core::mem::size_of::<i64>() as u64));
-}
-let frame_pointer: *mut u64 = (regs.wrapping_offset(1 as isize) as *mut i64) as *mut u64;
-// The return address at 'frame_pointer' is recovered by the
-// arch_rethook_fixup_return() which called from this
-// rethook_trampoline_handler().
-unsafe { rethook_trampoline_handler(regs, frame_pointer as u64) };
-// Copy FLAGS to 'pt_regs::ss' so that arch_rethook_trapmoline()
-// can do RET right after POPF.
-unsafe {
-*(core::ptr::addr_of_mut!((*regs).__slate_anon_20.ss) as *mut u64) = (*regs).flags;
-}
+    let mut frame_pointer: *mut u64 = core::ptr::null_mut();
+    // fixup registers
+    unsafe {
+        (*regs).__slate_anon_17.cs = __KERNEL_CS!() as u16;
+        (*regs).ip = core::mem::transmute::<Option<unsafe extern "C" fn()>, usize>(
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                arch_rethook_trampoline as *const (),
+            ),
+        ) as u64;
+        (*regs).orig_ax = !0;
+        (*regs).sp = (*regs).sp
+            .wrapping_add(2u64.wrapping_mul(core::mem::size_of::<i64>() as u64));
+    }
+    frame_pointer = (regs.wrapping_offset(1 as isize) as *mut i64) as *mut u64;
+    // The return address at 'frame_pointer' is recovered by the
+    // arch_rethook_fixup_return() which called from this
+    // rethook_trampoline_handler().
+    unsafe { rethook_trampoline_handler(regs, frame_pointer as u64) };
+    // Copy FLAGS to 'pt_regs::ss' so that arch_rethook_trapmoline()
+    // can do RET right after POPF.
+    unsafe {
+        *(core::ptr::addr_of_mut!((*regs).__slate_anon_20.ss) as *mut u64) = (*regs).flags;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_arch_rethook_trampoline_callback: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_trampoline_callback> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_trampoline_callback> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut pt_regs)>, *const ()>(Some(arch_rethook_trampoline_callback)) });
-__t0
+static mut _kbl_addr_arch_rethook_trampoline_callback: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_trampoline_callback> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_trampoline_callback> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut pt_regs)>, *const ()>(
+                    Some(arch_rethook_trampoline_callback),
+                ),
+            )
+    };
+    __t0
 };
 
-core::arch::global_asm!(".text\n.global arch_rethook_trampoline\n.type arch_rethook_trampoline, @function\narch_rethook_trampoline:\n911: .pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 911b - ., 1; .popsection\n\tpushq $arch_rethook_trampoline\n987: \n\t.pushsection .discard.unwind_hints\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t.long 987b - .\n\t.short 8\n\t.byte 3\n\t.byte 5\n\t.byte 0\n\t.balign 4 \n\t.popsection\n\t       pushq $(3*8)\n\tpushq %rsp\n\tpushfq\n\tsubq $24, %rsp\n\tpushq %rdi\n\tpushq %rsi\n\tpushq %rdx\n\tpushq %rcx\n\tpushq %rax\n\tpushq %r8\n\tpushq %r9\n\tpushq %r10\n\tpushq %r11\n\tpushq %rbx\n\tpushq %rbp\n\tpushq %r12\n\tpushq %r13\n\tpushq %r14\n\tpushq %r15\n\tmovq %rsp, %rdi\n\tcall {0}\n\tpopq %r15\n\tpopq %r14\n\tpopq %r13\n\tpopq %r12\n\tpopq %rbp\n\tpopq %rbx\n\tpopq %r11\n\tpopq %r10\n\tpopq %r9\n\tpopq %r8\n\tpopq %rax\n\tpopq %rcx\n\tpopq %rdx\n\tpopq %rsi\n\tpopq %rdi\n\taddq $24, %rsp\n\taddq $16, %rsp\n\tpopfq\njmp __x86_return_thunk\n\t.size arch_rethook_trampoline, .-arch_rethook_trampoline\n", sym arch_rethook_trampoline_callback, options(att_syntax));
+core::arch::global_asm!(
+    ".text\n.global arch_rethook_trampoline\n.type arch_rethook_trampoline, @function\narch_rethook_trampoline:\n911: .pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 911b - ., 1; .popsection\n\tpushq $arch_rethook_trampoline\n987: \n\t.pushsection .discard.unwind_hints\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t.long 987b - .\n\t.short 8\n\t.byte 3\n\t.byte 5\n\t.byte 0\n\t.balign 4 \n\t.popsection\n\t       pushq $(3*8)\n\tpushq %rsp\n\tpushfq\n\tsubq $24, %rsp\n\tpushq %rdi\n\tpushq %rsi\n\tpushq %rdx\n\tpushq %rcx\n\tpushq %rax\n\tpushq %r8\n\tpushq %r9\n\tpushq %r10\n\tpushq %r11\n\tpushq %rbx\n\tpushq %rbp\n\tpushq %r12\n\tpushq %r13\n\tpushq %r14\n\tpushq %r15\n\tmovq %rsp, %rdi\n\tcall {0}\n\tpopq %r15\n\tpopq %r14\n\tpopq %r13\n\tpopq %r12\n\tpopq %rbp\n\tpopq %rbx\n\tpopq %r11\n\tpopq %r10\n\tpopq %r9\n\tpopq %r8\n\tpopq %rax\n\tpopq %rcx\n\tpopq %rdx\n\tpopq %rsi\n\tpopq %rdi\n\taddq $24, %rsp\n\taddq $16, %rsp\n\tpopfq\njmp __x86_return_thunk\n\t.size arch_rethook_trampoline, .-arch_rethook_trampoline\n",
+    sym arch_rethook_trampoline_callback,
+    options(att_syntax),
+);
 
 /// arch_rethook_trampoline() skips updating frame pointer. The frame pointer
 /// saved in arch_rethook_trampoline_callback() points to the real caller
@@ -2780,43 +2792,64 @@ core::arch::global_asm!(".text\n.global arch_rethook_trampoline\n.type arch_reth
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rethook.arch_rethook_fixup_return")]
 extern "C" fn arch_rethook_fixup_return(regs: *mut pt_regs, correct_ret_addr: u64) {
-let frame_pointer: *mut u64 = (regs.wrapping_offset(1 as isize) as *mut ()) as *mut u64;
-// Replace fake return address with real one.
-unsafe {
-*frame_pointer = correct_ret_addr;
-}
+    let frame_pointer: *mut u64 = (regs.wrapping_offset(1 as isize) as *mut ())
+        as *mut u64;
+    // Replace fake return address with real one.
+    unsafe {
+        *frame_pointer = correct_ret_addr;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_arch_rethook_fixup_return: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_fixup_return> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_fixup_return> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut pt_regs, u64)>, *const ()>(Some(arch_rethook_fixup_return)) });
-__t0
+static mut _kbl_addr_arch_rethook_fixup_return: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_fixup_return> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_fixup_return> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut pt_regs, u64)>, *const ()>(
+                    Some(arch_rethook_fixup_return),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rethook.arch_rethook_prepare")]
-extern "C" fn arch_rethook_prepare(rh: *mut rethook_node, regs: *mut pt_regs, mcount: bool) {
-let stack: *mut u64 = (unsafe { (*regs).sp }) as *mut u64;
-unsafe {
-(*rh).ret_addr = *stack.wrapping_offset(0 as isize);
-}
-unsafe {
-(*rh).frame = (*regs).sp;
-}
-// Replace the return addr with trampoline addr
-unsafe {
-*stack.wrapping_offset(0 as isize) = (unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, usize>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(arch_rethook_trampoline as *const ()) }) }) as u64;
-}
+extern "C" fn arch_rethook_prepare(
+    rh: *mut rethook_node,
+    regs: *mut pt_regs,
+    mcount: bool,
+) {
+    let stack: *mut u64 = unsafe { (*regs).sp as *mut u64 };
+    unsafe {
+        (*rh).ret_addr = *stack.wrapping_offset(0 as isize);
+        (*rh).frame = (*regs).sp;
+    }
+    // Replace the return addr with trampoline addr
+    unsafe {
+        *stack.wrapping_offset(0 as isize) = core::mem::transmute::<Option<unsafe extern "C" fn()>, usize>(
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                arch_rethook_trampoline as *const (),
+            ),
+        ) as u64;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_arch_rethook_prepare: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_prepare> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_prepare> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rethook_node, *mut pt_regs, bool)>, *const ()>(Some(arch_rethook_prepare)) });
-__t0
+static mut _kbl_addr_arch_rethook_prepare: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_prepare> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_arch_rethook_prepare> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut rethook_node, *mut pt_regs, bool)>, *const ()>(
+                    Some(arch_rethook_prepare),
+                ),
+            )
+    };
+    __t0
 };

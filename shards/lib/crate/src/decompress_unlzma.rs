@@ -617,9 +617,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1554,37 +1551,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2285,83 +2252,395 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! ENDIAN_CONVERT {
-($x:expr) => {
-$x = read_int(core::ptr::addr_of_mut!($x) as *mut u8, core::mem::size_of::<u32>() as i32) as u32;
-};
+    ($x:expr) => {
+        $x = read_int(
+            core::ptr::addr_of_mut!($x) as *mut u8,
+            core::mem::size_of::<u32>() as i32,
+        ) as u32;
+    };
 }
 
 macro_rules! ENDIAN_CONVERT__2 {
-($x:expr) => {
-$x = read_int(core::ptr::addr_of_mut!($x) as *mut u8, core::mem::size_of::<u64>() as i32) as u64;
-};
+    ($x:expr) => {
+        $x = read_int(
+            core::ptr::addr_of_mut!($x) as *mut u8,
+            core::mem::size_of::<u64>() as i32,
+        ) as u64;
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+macro_rules! LZMA_ALIGN {
+    () => {
+        0i32
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(4i32 << 6i32)
+            .wrapping_add(1i32 << (14i32 >> 1i32))
+            .wrapping_sub(14)
+    };
+}
+
+const LZMA_BASE_SIZE: i32 = 1846i32;
+
+const LZMA_END_POS_MODEL_INDEX: i32 = 14i32;
+
+const LZMA_IOBUF_SIZE: i32 = 0x10000i32;
+
+const LZMA_IS_MATCH: i32 = 0i32;
+
+macro_rules! LZMA_IS_REP_0_LONG {
+    () => {
+        0i32
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+    };
+}
+
+macro_rules! LZMA_IS_REP_G0 {
+    () => {
+        0i32.wrapping_add(12i32 << 4i32).wrapping_add(12)
+    };
+}
+
+macro_rules! LZMA_IS_REP_G1 {
+    () => {
+        0i32.wrapping_add(12i32 << 4i32).wrapping_add(12).wrapping_add(12)
+    };
+}
+
+macro_rules! LZMA_IS_REP_G2 {
+    () => {
+        0i32
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+    };
+}
+
+macro_rules! LZMA_IS_REP {
+    () => {
+        0i32.wrapping_add(12i32 << 4i32)
+    };
+}
+
+macro_rules! LZMA_LEN_CHOICE_2 {
+    () => {
+        0i32.wrapping_add(1i32)
+    };
+}
+
+const LZMA_LEN_CHOICE: i32 = 0i32;
+
+macro_rules! LZMA_LEN_CODER {
+    () => {
+        0i32
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(4i32 << 6i32)
+            .wrapping_add(1i32 << (14i32 >> 1i32))
+            .wrapping_sub(14)
+            .wrapping_add(1i32 << 4i32)
+    };
+}
+
+macro_rules! LZMA_LEN_HIGH {
+    () => {
+        0i32
+            .wrapping_add(1i32)
+            .wrapping_add(1)
+            .wrapping_add(1i32 << 4i32.wrapping_add(3i32))
+            .wrapping_add(1i32 << 4i32.wrapping_add(3i32))
+    };
+}
+
+macro_rules! LZMA_LEN_LOW {
+    () => {
+        0i32.wrapping_add(1i32).wrapping_add(1)
+    };
+}
+
+macro_rules! LZMA_LEN_MID {
+    () => {
+        0i32
+            .wrapping_add(1i32)
+            .wrapping_add(1)
+            .wrapping_add(1i32 << 4i32.wrapping_add(3i32))
+    };
+}
+
+const LZMA_LEN_NUM_HIGH_BITS: i32 = 8i32;
+
+const LZMA_LEN_NUM_LOW_BITS: i32 = 3i32;
+
+const LZMA_LEN_NUM_MID_BITS: i32 = 3i32;
+
+macro_rules! LZMA_LITERAL {
+    () => {
+        0i32
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(4i32 << 6i32)
+            .wrapping_add(1i32 << (14i32 >> 1i32))
+            .wrapping_sub(14)
+            .wrapping_add(1i32 << 4i32)
+            .wrapping_add(
+                0i32
+                    .wrapping_add(1i32)
+                    .wrapping_add(1)
+                    .wrapping_add(1i32 << 4i32.wrapping_add(3i32))
+                    .wrapping_add(1i32 << 4i32.wrapping_add(3i32))
+                    .wrapping_add(1i32 << 8i32),
+            )
+            .wrapping_add(
+                0i32
+                    .wrapping_add(1i32)
+                    .wrapping_add(1)
+                    .wrapping_add(1i32 << 4i32.wrapping_add(3i32))
+                    .wrapping_add(1i32 << 4i32.wrapping_add(3i32))
+                    .wrapping_add(1i32 << 8i32),
+            )
+    };
+}
+
+const LZMA_LIT_SIZE: i32 = 768i32;
+
+const LZMA_MATCH_MIN_LEN: i32 = 2i32;
+
+const LZMA_NUM_ALIGN_BITS: i32 = 4i32;
+
+const LZMA_NUM_LEN_TO_POS_STATES: i32 = 4i32;
+
+const LZMA_NUM_LIT_STATES: i32 = 7i32;
+
+const LZMA_NUM_POS_BITS_MAX: i32 = 4i32;
+
+const LZMA_NUM_POS_SLOT_BITS: i32 = 6i32;
+
+macro_rules! LZMA_POS_SLOT {
+    () => {
+        0i32
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12i32 << 4i32)
+    };
+}
+
+macro_rules! LZMA_REP_LEN_CODER {
+    () => {
+        0i32
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(4i32 << 6i32)
+            .wrapping_add(1i32 << (14i32 >> 1i32))
+            .wrapping_sub(14)
+            .wrapping_add(1i32 << 4i32)
+            .wrapping_add(
+                0i32
+                    .wrapping_add(1i32)
+                    .wrapping_add(1)
+                    .wrapping_add(1i32 << 4i32.wrapping_add(3i32))
+                    .wrapping_add(1i32 << 4i32.wrapping_add(3i32))
+                    .wrapping_add(1i32 << 8i32),
+            )
+    };
+}
+
+macro_rules! LZMA_SPEC_POS {
+    () => {
+        0i32
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12)
+            .wrapping_add(12i32 << 4i32)
+            .wrapping_add(4i32 << 6i32)
+    };
+}
+
+const LZMA_START_POS_MODEL_INDEX: i32 = 4i32;
 
 /// Use these carefully: no type checking, and uses the arguments
 /// multiple times. Use for obvious constants only.
 macro_rules! MIN {
-($a:expr, $b:expr) => {
-if ($a) < (($b) as u64) { $a } else { ($b) as u64 }
-};
+    ($a:expr, $b:expr) => {
+        __cmp!($a, $b)
+    };
 }
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+const RC_MODEL_TOTAL_BITS: i32 = 11i32;
+
+const RC_MOVE_BITS: i32 = 5i32;
+
+const RC_TOP_BITS: i32 = 24i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
+}
+
+macro_rules! __cmp {
+    ($x:expr, $y:expr) => {
+        if ($x) < (($y) as u64) { $x } else { ($y) as u64 }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2371,78 +2650,43 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! free {
-($a:expr) => {
-unsafe { kfree(($a) as *const ()) };
-};
+    ($a:expr) => {
+        unsafe { kfree(($a) as *const ()) };
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! large_free {
-($a:expr) => {
-unsafe { vfree(($a) as *const ()) };
-};
-}
-
-macro_rules! large_malloc {
-($a:expr) => {
-alloc_hooks!(unsafe { vmalloc_noprof($a) })
-};
-}
-
-macro_rules! large_malloc__2 {
-($a:expr) => {
-alloc_hooks!(unsafe { vmalloc_noprof(($a) as u64) })
-};
+    ($a:expr) => {
+        unsafe { vfree(($a) as *const ()) };
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2474,14 +2718,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2490,22 +2732,17 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2513,154 +2750,193 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_390() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("391: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 391b - ., 3; .popsection\n# {0}", const 391 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_390() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "391: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 391b - ., 3; .popsection\n# {0}",
+                const 391i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
-}
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[unsafe(link_section = ".init.text")]
 fn read_int(ptr: *mut u8, size: i32) -> i64 {
-let mut ret: i64 = 0;
-for i in 0..size {
-ret = ret << 8i32 | (((unsafe { *ptr.wrapping_offset(size.wrapping_sub(i).wrapping_sub(1) as isize) }) as i32) as i64);
-}
-ret
+    let mut ret: i64 = 0;
+    for i in 0..size {
+        ret = ret << 8i32
+            | unsafe {
+                *ptr.wrapping_offset(size.wrapping_sub(i).wrapping_sub(1) as isize)
+                    as i64
+            };
+    }
+    ret
 }
 
 // Small range coder implementation for lzma.
@@ -2682,100 +2958,90 @@ struct rc {
     error: Option<unsafe extern "C" fn(*mut u8)>,
 }
 
+impl rc {
+    const ZERO: Self = Self {
+        fill: None,
+        ptr: core::ptr::null_mut(),
+        buffer: core::ptr::null_mut(),
+        buffer_end: core::ptr::null_mut(),
+        buffer_size: 0i64,
+        code: 0u32,
+        range: 0u32,
+        bound: 0u32,
+        error: None,
+    };
+}
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn nofill(buffer: *mut (), len: u64) -> i64 {
-1i32.wrapping_neg() as i64
+    -1
 }
 
 /// Called twice: once at startup and once in rc_normalize()
 #[unsafe(link_section = ".init.text")]
 fn rc_read(rc: &mut rc) {
-unsafe {
-(*(rc as *mut rc)).buffer_size = unsafe { (*(rc as *mut rc)).fill }.unwrap()(((*(rc as *mut rc)).buffer as *mut u8) as *mut (), 65536u64);
-}
-if (unsafe { (*(rc as *mut rc)).buffer_size }) <= 0 {
-unsafe { unsafe { (*(rc as *mut rc)).error }.unwrap()(c"unexpected EOF".as_ptr() as *mut u8) };
-}
-unsafe {
-(*(rc as *mut rc)).ptr = (*(rc as *mut rc)).buffer;
-}
-unsafe {
-(*(rc as *mut rc)).buffer_end = unsafe { (*(rc as *mut rc)).buffer }.wrapping_offset((*(rc as *mut rc)).buffer_size as isize);
-}
+    (*rc).buffer_size = unsafe {
+        (*rc).fill.unwrap()(((*rc).buffer as *mut u8) as *mut (), LZMA_IOBUF_SIZE as u64)
+    };
+    if (*rc).buffer_size <= 0 {
+        unsafe { (*rc).error.unwrap()(c"unexpected EOF".as_ptr() as *mut u8) };
+    }
+    (*rc).ptr = (*rc).buffer;
+    (*rc).buffer_end = (*rc).buffer.wrapping_offset((*rc).buffer_size as isize);
 }
 
 /// Called once
 #[unsafe(link_section = ".init.text")]
-fn rc_init(rc: &mut rc, fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, buffer: *mut u8, buffer_size: i64) {
-if fill != None {
-unsafe {
-(*(rc as *mut rc)).fill = fill;
-}
-} else {
-unsafe {
-(*(rc as *mut rc)).fill = Some(nofill);
-}
-}
-unsafe {
-(*(rc as *mut rc)).buffer = buffer as *mut u8;
-}
-unsafe {
-(*(rc as *mut rc)).buffer_size = buffer_size;
-}
-unsafe {
-(*(rc as *mut rc)).buffer_end = unsafe { (*(rc as *mut rc)).buffer }.wrapping_offset((*(rc as *mut rc)).buffer_size as isize);
-}
-unsafe {
-(*(rc as *mut rc)).ptr = (*(rc as *mut rc)).buffer;
-}
-unsafe {
-(*(rc as *mut rc)).code = 0;
-}
-unsafe {
-(*(rc as *mut rc)).range = 4294967295;
-}
+fn rc_init(
+    rc: &mut rc,
+    fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    buffer: *mut u8,
+    buffer_size: i64,
+) {
+    if fill != None {
+        (*rc).fill = fill;
+    } else {
+        (*rc).fill = Some(nofill);
+    }
+    (*rc).buffer = buffer as *mut u8;
+    (*rc).buffer_size = buffer_size;
+    (*rc).buffer_end = (*rc).buffer.wrapping_offset((*rc).buffer_size as isize);
+    (*rc).ptr = (*rc).buffer;
+    (*rc).code = 0;
+    (*rc).range = 0xffffffff;
 }
 
 #[unsafe(link_section = ".init.text")]
 fn rc_init_code(rc: &mut rc) {
-for i in 0i32..5i32 {
-if (unsafe { (*(rc as *mut rc)).ptr }) >= unsafe { (*(rc as *mut rc)).buffer_end } {
-rc_read(rc);
-}
-let __v1: *mut u8 = unsafe { (*rc).ptr };
-unsafe {
-(*rc).ptr = __v1.wrapping_offset(1 as isize);
-}
-unsafe {
-(*(rc as *mut rc)).code = (*(rc as *mut rc)).code << 8i32 | ((*__v1 as i32) as u32);
-}
-}
+    for i in 0i32..5i32 {
+        if (*rc).ptr >= (*rc).buffer_end {
+            rc_read(rc);
+        }
+        let __v0: u32 = (*rc).code << 8i32;
+        let __v1: *mut u8 = (*rc).ptr;
+        (*rc).ptr = __v1.wrapping_offset(1 as isize);
+        (*rc).code = __v0 | unsafe { *__v1 as u32 };
+    }
 }
 
 /// Called twice, but one callsite is in inline'd rc_is_bit_0_helper()
 #[unsafe(link_section = ".init.text")]
 fn rc_do_normalize(rc: &mut rc) {
-if (unsafe { (*(rc as *mut rc)).ptr }) >= unsafe { (*(rc as *mut rc)).buffer_end } {
-rc_read(rc);
-}
-unsafe {
-(*rc).range = (*rc).range << 8i32;
-}
-let __v4: *mut u8 = unsafe { (*rc).ptr };
-unsafe {
-(*rc).ptr = __v4.wrapping_offset(1 as isize);
-}
-unsafe {
-(*(rc as *mut rc)).code = (*(rc as *mut rc)).code << 8i32 | ((*__v4 as i32) as u32);
-}
+    if (*rc).ptr >= (*rc).buffer_end {
+        rc_read(rc);
+    }
+    (*rc).range <<= 8i32;
+    let __v0: u32 = (*rc).code << 8i32;
+    let __v1: *mut u8 = (*rc).ptr;
+    (*rc).ptr = __v1.wrapping_offset(1 as isize);
+    (*rc).code = __v0 | unsafe { *__v1 as u32 };
 }
 
 #[unsafe(link_section = ".init.text")]
 fn rc_normalize(rc: &mut rc) {
-if (unsafe { (*(rc as *mut rc)).range }) < 16777216u32 {
-rc_do_normalize(rc);
-}
+    if (*rc).range < ((1i32 << RC_TOP_BITS) as u32) {
+        rc_do_normalize(rc);
+    }
 }
 
 /// Called 9 times
@@ -2784,100 +3050,83 @@ rc_do_normalize(rc);
 /// Because we want to always expose (rc->code < rc->bound) to optimizer
 #[unsafe(link_section = ".init.text")]
 fn rc_is_bit_0_helper(rc: &mut rc, p: *mut u16) -> u32 {
-rc_normalize(rc);
-unsafe {
-(*(rc as *mut rc)).bound = ((*p as i32) as u32).wrapping_mul((*(rc as *mut rc)).range >> 11i32);
-}
-unsafe { (*(rc as *mut rc)).bound }
+    rc_normalize(rc);
+    (*rc).bound = unsafe {
+        (*p as u32).wrapping_mul((*rc).range >> RC_MODEL_TOTAL_BITS)
+    };
+    (*rc).bound
 }
 
 #[unsafe(link_section = ".init.text")]
 fn rc_is_bit_0(rc: &mut rc, p: *mut u16) -> i32 {
-let t: u32 = rc_is_bit_0_helper(rc, p);
-((unsafe { (*(rc as *mut rc)).code }) < t) as i32
+    let t: u32 = rc_is_bit_0_helper(rc, p);
+    ((*rc).code < t) as i32
 }
 
 /// Called ~10 times, but very small, thus inlined
 #[unsafe(link_section = ".init.text")]
 fn rc_update_bit_0(rc: &mut rc, p: *mut u16) {
-unsafe {
-(*(rc as *mut rc)).range = (*(rc as *mut rc)).bound;
-}
-unsafe {
-*p = (*p as i32).wrapping_add(2048i32.wrapping_sub(*p as i32) >> 5i32) as u16;
-}
+    (*rc).range = (*rc).bound;
+    unsafe {
+        *p = (*p as i32)
+            .wrapping_add(
+                (1i32 << RC_MODEL_TOTAL_BITS).wrapping_sub(*p as i32) >> RC_MOVE_BITS,
+            ) as u16;
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn rc_update_bit_1(rc: &mut rc, p: *mut u16) {
-let __v1: u32 = unsafe { (*rc).range };
-unsafe {
-(*rc).range = __v1.wrapping_sub((*(rc as *mut rc)).bound);
-}
-let __v4: u32 = unsafe { (*rc).code };
-unsafe {
-(*rc).code = __v4.wrapping_sub((*(rc as *mut rc)).bound);
-}
-unsafe {
-*p = (*p as i32).wrapping_sub((*p as i32) >> 5i32) as u16;
-}
+    (*rc).range = (*rc).range.wrapping_sub((*rc).bound);
+    (*rc).code = (*rc).code.wrapping_sub((*rc).bound);
+    unsafe {
+        *p = (*p as i32).wrapping_sub((*p as i32) >> RC_MOVE_BITS) as u16;
+    }
 }
 
 /// Called 4 times in unlzma loop
 #[unsafe(link_section = ".init.text")]
 fn rc_get_bit(rc: &mut rc, p: *mut u16, symbol: &mut i32) -> i32 {
-if rc_is_bit_0(rc, p) != 0 {
-rc_update_bit_0(rc, p);
-let __v1: i32 = unsafe { *symbol };
-unsafe {
-*symbol = __v1.wrapping_mul(2);
-}
-return 0;
-} else {
-rc_update_bit_1(rc, p);
-unsafe {
-*(symbol as *mut i32) = unsafe { *(symbol as *mut i32) }.wrapping_mul(2).wrapping_add(1);
-}
-return 1;
-}
+    if rc_is_bit_0(rc, p) != 0 {
+        rc_update_bit_0(rc, p);
+        *symbol = (*symbol).wrapping_mul(2);
+        return 0;
+    } else {
+        rc_update_bit_1(rc, p);
+        *symbol = (*symbol).wrapping_mul(2).wrapping_add(1);
+        return 1;
+    }
 }
 
 /// Called once
 #[unsafe(link_section = ".init.text")]
 fn rc_direct_bit(rc: &mut rc) -> i32 {
-rc_normalize(rc);
-unsafe {
-(*rc).range = (*rc).range >> 1i32;
-}
-if (unsafe { (*(rc as *mut rc)).code }) >= unsafe { (*(rc as *mut rc)).range } {
-let __v4: u32 = unsafe { (*rc).code };
-unsafe {
-(*rc).code = __v4.wrapping_sub((*(rc as *mut rc)).range);
-}
-return 1;
-}
-0
+    rc_normalize(rc);
+    (*rc).range >>= 1i32;
+    if (*rc).code >= (*rc).range {
+        (*rc).code = (*rc).code.wrapping_sub((*rc).range);
+        return 1;
+    }
+    0
 }
 
 /// Called twice
 #[unsafe(link_section = ".init.text")]
 fn rc_bit_tree_decode(rc: &mut rc, p: *mut u16, num_levels: i32, symbol: &mut i32) {
-let mut i: i32 = num_levels;
-unsafe {
-*(symbol as *mut i32) = 1;
-}
-loop {
-let __v0: i32 = i;
-i = __v0.wrapping_sub(1);
-if __v0 == 0 {
-break;
-}
-rc_get_bit(rc, p.wrapping_offset((unsafe { *(symbol as *mut i32) }) as isize), symbol);
-}
-let __v4: i32 = unsafe { *symbol };
-unsafe {
-*symbol = __v4.wrapping_sub(1i32 << num_levels);
-}
+    let mut i: i32 = num_levels;
+    *symbol = 1;
+    loop {
+        let __v0: i32 = i;
+        i = __v0.wrapping_sub(1);
+        if __v0 == 0 {
+            break;
+        }
+        {
+            let __t0 = p.wrapping_offset(*symbol as isize);
+            rc_get_bit(rc, __t0, symbol)
+        };
+    }
+    *symbol = (*symbol).wrapping_sub(1i32 << num_levels);
 }
 
 // Small lzma deflate implementation.
@@ -2893,6 +3142,13 @@ struct lzma_header {
     dst_size: u64,
 }
 
+impl lzma_header {
+    const ZERO: Self = Self {
+        pos: 0u8,
+        dict_size: 0u32,
+        dst_size: 0u64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2906,6 +3162,17 @@ struct writer {
     header: *mut lzma_header,
 }
 
+impl writer {
+    const ZERO: Self = Self {
+        buffer: core::ptr::null_mut(),
+        previous_byte: 0u8,
+        buffer_pos: 0u64,
+        bufsize: 0i32,
+        global_pos: 0u64,
+        flush: None,
+        header: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2917,297 +3184,336 @@ struct cstate {
     rep3: u32,
 }
 
-
-#[unsafe(link_section = ".init.text")]
-fn get_pos(wr: &mut writer) -> u64 {
-unsafe { (*(wr as *mut writer)).global_pos }.wrapping_add(unsafe { (*(wr as *mut writer)).buffer_pos })
+impl cstate {
+    const ZERO: Self = Self {
+        state: 0i32,
+        rep0: 0u32,
+        rep1: 0u32,
+        rep2: 0u32,
+        rep3: 0u32,
+    };
 }
 
 #[unsafe(link_section = ".init.text")]
-fn peek_old_byte(wr: &mut writer, mut offs: u32) -> u8 {
-if (unsafe { (*(wr as *mut writer)).flush }) == None {
-let mut pos: i32 = 0;
-while offs > unsafe { (*(*(wr as *mut writer)).header).dict_size } {
-offs = offs.wrapping_sub(unsafe { (*(*(wr as *mut writer)).header).dict_size });
-}
-pos = unsafe { (*(wr as *mut writer)).buffer_pos }.wrapping_sub(offs as u64) as i32;
-return unsafe { *unsafe { (*(wr as *mut writer)).buffer }.wrapping_offset(pos as isize) };
-} else {
-let mut pos: u32 = unsafe { (*(wr as *mut writer)).buffer_pos }.wrapping_sub(offs as u64) as u32;
-while pos >= unsafe { (*(*(wr as *mut writer)).header).dict_size } {
-pos = pos.wrapping_add(unsafe { (*(*(wr as *mut writer)).header).dict_size });
-}
-return unsafe { *unsafe { (*(wr as *mut writer)).buffer }.wrapping_offset(pos as isize) };
-}
+fn get_pos(wr: &writer) -> u64 {
+    (*wr).global_pos.wrapping_add((*wr).buffer_pos)
 }
 
 #[unsafe(link_section = ".init.text")]
-fn write_byte(wr: &mut writer, __v0: u8) -> i32 {
-unsafe {
-(*(wr as *mut writer)).previous_byte = __v0;
+fn peek_old_byte(wr: &writer, mut offs: u32) -> u8 {
+    if (*wr).flush == None {
+        let mut pos: i32 = 0;
+        while offs > unsafe { (*(*wr).header).dict_size } {
+            offs = offs.wrapping_sub(unsafe { (*(*wr).header).dict_size });
+        }
+        pos = (*wr).buffer_pos.wrapping_sub(offs as u64) as i32;
+        return unsafe { *(*wr).buffer.wrapping_offset(pos as isize) };
+    } else {
+        let mut pos: u32 = (*wr).buffer_pos.wrapping_sub(offs as u64) as u32;
+        while pos >= unsafe { (*(*wr).header).dict_size } {
+            pos = pos.wrapping_add(unsafe { (*(*wr).header).dict_size });
+        }
+        return unsafe { *(*wr).buffer.wrapping_offset(pos as isize) };
+    }
 }
-let __v2: u64 = unsafe { (*wr).buffer_pos };
-unsafe {
-(*wr).buffer_pos = __v2.wrapping_add(1);
-}
-unsafe {
-*unsafe { (*(wr as *mut writer)).buffer }.wrapping_offset(__v2 as isize) = __v0;
-}
-if (unsafe { (*(wr as *mut writer)).flush }) != None && (unsafe { (*(wr as *mut writer)).buffer_pos }) == ((unsafe { (*(*(wr as *mut writer)).header).dict_size }) as u64) {
-unsafe {
-(*(wr as *mut writer)).buffer_pos = 0;
-}
-let __v5: u64 = unsafe { (*wr).global_pos };
-unsafe {
-(*wr).global_pos = __v5.wrapping_add((*(*(wr as *mut writer)).header).dict_size as u64);
-}
-if (unsafe { unsafe { (*(wr as *mut writer)).flush }.unwrap()(((*(wr as *mut writer)).buffer as *mut u8) as *mut (), (*(*(wr as *mut writer)).header).dict_size as u64) }) != ((unsafe { (*(*(wr as *mut writer)).header).dict_size }) as i64) {
-return 1i32.wrapping_neg();
-}
-}
-0
+
+#[unsafe(link_section = ".init.text")]
+fn write_byte(wr: &mut writer, byte: u8) -> i32 {
+    (*wr).previous_byte = byte;
+    let __v0: *mut u8 = (*wr).buffer;
+    let __v1: u64 = (*wr).buffer_pos;
+    (*wr).buffer_pos = __v1.wrapping_add(1);
+    unsafe {
+        *__v0.wrapping_offset(__v1 as isize) = byte;
+    }
+    if (*wr).flush != None
+        && (*wr).buffer_pos == unsafe { (*(*wr).header).dict_size as u64 } {
+        (*wr).buffer_pos = 0;
+        (*wr).global_pos = (*wr).global_pos
+            .wrapping_add(unsafe { (*(*wr).header).dict_size as u64 });
+        if unsafe {
+            (*wr).flush
+                .unwrap()(
+                ((*wr).buffer as *mut u8) as *mut (),
+                (*(*wr).header).dict_size as u64,
+            ) != ((*(*wr).header).dict_size as i64)
+        } {
+            return -1;
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.text")]
 fn copy_byte(wr: &mut writer, offs: u32) -> i32 {
-{
-let __arg1 = peek_old_byte(wr, offs);
-write_byte(wr, __arg1)
-}
+    {
+        let __t0 = peek_old_byte(wr, offs);
+        write_byte(wr, __t0)
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn copy_bytes(wr: &mut writer, rep0: u32, mut len: i32) -> i32 {
-loop {
-if copy_byte(wr, rep0) != 0 {
-return 1i32.wrapping_neg();
-}
-len = len.wrapping_sub(1);
-if !(len != 0 && (unsafe { (*(wr as *mut writer)).buffer_pos }) < unsafe { (*(*(wr as *mut writer)).header).dst_size }) {
-break;
-}
-}
-len
-}
-
-#[unsafe(link_section = ".init.text")]
-fn process_bit0(wr: &mut writer, rc: &mut rc, cst: &mut cstate, p: *mut u16, pos_state: i32, mut prob: *mut u16, lc: i32, literal_pos_mask: u32) -> i32 {
-let mut mi: i32 = 1;
-rc_update_bit_0(rc, prob);
-prob = p.wrapping_offset(1846i32 as isize).wrapping_offset(768u64.wrapping_mul(((get_pos(wr) & (literal_pos_mask as u64)) << lc).wrapping_add((((unsafe { (*(wr as *mut writer)).previous_byte }) as i32) >> 8i32.wrapping_sub(lc)) as u64)) as isize);
-if (unsafe { (*(cst as *mut cstate)).state }) >= 7 {
-let mut match_byte: i32 = peek_old_byte(wr, unsafe { (*(cst as *mut cstate)).rep0 }) as i32;
-loop {
-let mut bit: i32 = 0;
-match_byte <<= 1i32;
-bit = match_byte & 256;
-let prob_lit: *mut u16 = prob.wrapping_offset(256 as isize).wrapping_offset(bit as isize).wrapping_offset(mi as isize);
-if rc_get_bit(rc, prob_lit, unsafe { &mut (*core::ptr::addr_of_mut!(mi)) }) != 0 {
-if bit == 0 {
-break;
-}
-} else {
-if bit != 0 {
-break;
-}
-}
-if mi >= 256 {
-break;
-}
-}
-}
-while mi < 256 {
-let prob_lit: *mut u16 = prob.wrapping_offset(mi as isize);
-rc_get_bit(rc, prob_lit, unsafe { &mut (*core::ptr::addr_of_mut!(mi)) });
-}
-if (unsafe { (*(cst as *mut cstate)).state }) < 4 {
-unsafe {
-(*(cst as *mut cstate)).state = 0;
-}
-} else {
-if (unsafe { (*(cst as *mut cstate)).state }) < 10 {
-let __v5: i32 = unsafe { (*cst).state };
-unsafe {
-(*cst).state = __v5.wrapping_sub(3);
-}
-} else {
-let __v8: i32 = unsafe { (*cst).state };
-unsafe {
-(*cst).state = __v8.wrapping_sub(6);
-}
-}
-}
-write_byte(wr, mi as u8)
+    loop {
+        if copy_byte(wr, rep0) != 0 {
+            return -1;
+        }
+        len = len.wrapping_sub(1);
+        if !(len != 0 && (*wr).buffer_pos < unsafe { (*(*wr).header).dst_size }) {
+            break;
+        }
+    }
+    len
 }
 
 #[unsafe(link_section = ".init.text")]
-fn process_bit1(wr: &mut writer, rc: &mut rc, cst: &mut cstate, p: *mut u16, pos_state: i32, mut prob: *mut u16) -> i32 {
-let mut offset: i32 = 0;
-let mut prob_len: *mut u16 = unsafe { core::mem::zeroed() };
-let mut num_bits: i32 = 0;
-let mut len: i32 = 0;
-rc_update_bit_1(rc, prob);
-prob = p.wrapping_offset(192i32 as isize).wrapping_offset((unsafe { (*(cst as *mut cstate)).state }) as isize);
-if rc_is_bit_0(rc, prob) != 0 {
-rc_update_bit_0(rc, prob);
-unsafe {
-(*(cst as *mut cstate)).rep3 = (*(cst as *mut cstate)).rep2;
+fn process_bit0(
+    wr: &mut writer,
+    rc: &mut rc,
+    cst: &mut cstate,
+    p: *mut u16,
+    pos_state: i32,
+    mut prob: *mut u16,
+    lc: i32,
+    literal_pos_mask: u32,
+) -> i32 {
+    let mut mi: i32 = 1;
+    rc_update_bit_0(rc, prob);
+    prob = p
+        .wrapping_offset(LZMA_LITERAL!() as isize)
+        .wrapping_offset(
+            (LZMA_LIT_SIZE as u64)
+                .wrapping_mul(
+                    ((get_pos(wr) & (literal_pos_mask as u64)) << lc)
+                        .wrapping_add(
+                            (((*wr).previous_byte as i32) >> 8i32.wrapping_sub(lc))
+                                as u64,
+                        ),
+                ) as isize,
+        );
+    if (*cst).state >= LZMA_NUM_LIT_STATES {
+        let mut match_byte: i32 = ({
+            let __t0 = (*cst).rep0;
+            peek_old_byte(wr, __t0)
+        }) as i32;
+        loop {
+            let mut bit: i32 = 0;
+            let mut prob_lit: *mut u16 = core::ptr::null_mut();
+            match_byte <<= 1i32;
+            bit = match_byte & 0x100;
+            prob_lit = prob
+                .wrapping_offset(0x100 as isize)
+                .wrapping_offset(bit as isize)
+                .wrapping_offset(mi as isize);
+            if rc_get_bit(rc, prob_lit, &mut mi) != 0 {
+                if bit == 0 {
+                    break;
+                }
+            } else {
+                if bit != 0 {
+                    break;
+                }
+            }
+            if mi >= 0x100 {
+                break;
+            }
+        }
+    }
+    while mi < 0x100 {
+        let prob_lit: *mut u16 = prob.wrapping_offset(mi as isize);
+        rc_get_bit(rc, prob_lit, &mut mi);
+    }
+    if (*cst).state < 4 {
+        (*cst).state = 0;
+    } else {
+        if (*cst).state < 10 {
+            (*cst).state = (*cst).state.wrapping_sub(3);
+        } else {
+            (*cst).state = (*cst).state.wrapping_sub(6);
+        }
+    }
+    write_byte(wr, mi as u8)
 }
-unsafe {
-(*(cst as *mut cstate)).rep2 = (*(cst as *mut cstate)).rep1;
-}
-unsafe {
-(*(cst as *mut cstate)).rep1 = (*(cst as *mut cstate)).rep0;
-}
-unsafe {
-(*(cst as *mut cstate)).state = if (*(cst as *mut cstate)).state < 7 { 0 } else { 3 };
-}
-prob = p.wrapping_offset(818i32 as isize);
-} else {
-rc_update_bit_1(rc, prob);
-prob = p.wrapping_offset(204i32 as isize).wrapping_offset((unsafe { (*(cst as *mut cstate)).state }) as isize);
-if rc_is_bit_0(rc, prob) != 0 {
-rc_update_bit_0(rc, prob);
-prob = p.wrapping_offset(240i32 as isize).wrapping_offset(((unsafe { (*(cst as *mut cstate)).state }) << 4i32) as isize).wrapping_offset(pos_state as isize);
-if rc_is_bit_0(rc, prob) != 0 {
-rc_update_bit_0(rc, prob);
-unsafe {
-(*(cst as *mut cstate)).state = if (*(cst as *mut cstate)).state < 7 { 9 } else { 11 };
-}
-return copy_byte(wr, unsafe { (*(cst as *mut cstate)).rep0 });
-} else {
-rc_update_bit_1(rc, prob);
-}
-} else {
-let mut distance: u32 = 0;
-rc_update_bit_1(rc, prob);
-prob = p.wrapping_offset(216i32 as isize).wrapping_offset((unsafe { (*(cst as *mut cstate)).state }) as isize);
-if rc_is_bit_0(rc, prob) != 0 {
-rc_update_bit_0(rc, prob);
-distance = unsafe { (*(cst as *mut cstate)).rep1 };
-} else {
-rc_update_bit_1(rc, prob);
-prob = p.wrapping_offset(228i32 as isize).wrapping_offset((unsafe { (*(cst as *mut cstate)).state }) as isize);
-if rc_is_bit_0(rc, prob) != 0 {
-rc_update_bit_0(rc, prob);
-distance = unsafe { (*(cst as *mut cstate)).rep2 };
-} else {
-rc_update_bit_1(rc, prob);
-distance = unsafe { (*(cst as *mut cstate)).rep3 };
-unsafe {
-(*(cst as *mut cstate)).rep3 = (*(cst as *mut cstate)).rep2;
-}
-}
-unsafe {
-(*(cst as *mut cstate)).rep2 = (*(cst as *mut cstate)).rep1;
-}
-}
-unsafe {
-(*(cst as *mut cstate)).rep1 = (*(cst as *mut cstate)).rep0;
-}
-unsafe {
-(*(cst as *mut cstate)).rep0 = distance;
-}
-}
-unsafe {
-(*(cst as *mut cstate)).state = if (*(cst as *mut cstate)).state < 7 { 8 } else { 11 };
-}
-prob = p.wrapping_offset(1332i32 as isize);
-}
-prob_len = prob.wrapping_offset(0 as isize);
-if rc_is_bit_0(rc, prob_len) != 0 {
-rc_update_bit_0(rc, prob_len);
-prob_len = prob.wrapping_offset(2i32 as isize).wrapping_offset((pos_state << 3i32) as isize);
-offset = 0;
-num_bits = 3;
-} else {
-rc_update_bit_1(rc, prob_len);
-prob_len = prob.wrapping_offset(1i32 as isize);
-if rc_is_bit_0(rc, prob_len) != 0 {
-rc_update_bit_0(rc, prob_len);
-prob_len = prob.wrapping_offset(130i32 as isize).wrapping_offset((pos_state << 3i32) as isize);
-offset = 8i32;
-num_bits = 3;
-} else {
-rc_update_bit_1(rc, prob_len);
-prob_len = prob.wrapping_offset(258i32 as isize);
-offset = 16i32;
-num_bits = 8;
-}
-}
-rc_bit_tree_decode(rc, prob_len, num_bits, unsafe { &mut (*core::ptr::addr_of_mut!(len)) });
-len = len.wrapping_add(offset);
-if (unsafe { (*(cst as *mut cstate)).state }) < 4 {
-let mut pos_slot: i32 = 0;
-let __v3: i32 = unsafe { (*cst).state };
-unsafe {
-(*cst).state = __v3.wrapping_add(7);
-}
-prob = p.wrapping_offset(432i32 as isize).wrapping_offset(((if len < 4 { len } else { 3i32 }) << 6i32) as isize);
-rc_bit_tree_decode(rc, prob, 6i32, unsafe { &mut (*core::ptr::addr_of_mut!(pos_slot)) });
-if pos_slot >= 4 {
-let mut i: i32 = 1;
-let mut mi: i32 = 1;
-num_bits = (pos_slot >> 1i32).wrapping_sub(1);
-unsafe {
-(*(cst as *mut cstate)).rep0 = (2 | pos_slot & 1) as u32;
-}
-if pos_slot < 14 {
-unsafe {
-(*cst).rep0 = (*cst).rep0 << num_bits;
-}
-prob = p.wrapping_offset(688i32 as isize).wrapping_offset((unsafe { (*(cst as *mut cstate)).rep0 }) as isize).wrapping_offset(-(pos_slot as isize)).wrapping_offset(-(1 as isize));
-} else {
-num_bits = num_bits.wrapping_sub(4);
-loop {
-let __v10: i32 = num_bits;
-num_bits = __v10.wrapping_sub(1);
-if __v10 == 0 {
-break;
-}
-unsafe {
-(*(cst as *mut cstate)).rep0 = (*(cst as *mut cstate)).rep0 << 1i32 | (rc_direct_bit(rc) as u32);
-}
-}
-prob = p.wrapping_offset(802i32 as isize);
-unsafe {
-(*cst).rep0 = (*cst).rep0 << 4i32;
-}
-num_bits = 4;
-}
-loop {
-let __v21: i32 = num_bits;
-num_bits = __v21.wrapping_sub(1);
-if __v21 == 0 {
-break;
-}
-if rc_get_bit(rc, prob.wrapping_offset(mi as isize), unsafe { &mut (*core::ptr::addr_of_mut!(mi)) }) != 0 {
-unsafe {
-(*cst).rep0 = (*cst).rep0 | (i as u32);
-}
-}
-i <<= 1i32;
-}
-} else {
-unsafe {
-(*(cst as *mut cstate)).rep0 = pos_slot as u32;
-}
-}
-let __v25: u32 = unsafe { (*cst).rep0 };
-let __v26: u32 = __v25.wrapping_add(1);
-unsafe {
-(*cst).rep0 = __v26;
-}
-if __v26 == 0 {
-return 0;
-}
-let __v27: bool = (unsafe { (*(cst as *mut cstate)).rep0 }) > unsafe { (*(*(wr as *mut writer)).header).dict_size } || ((unsafe { (*(cst as *mut cstate)).rep0 }) as u64) > get_pos(wr);
-if __v27 {
-return 1i32.wrapping_neg();
-}
-}
-len = len.wrapping_add(2);
-copy_bytes(wr, unsafe { (*(cst as *mut cstate)).rep0 }, len)
+
+#[unsafe(link_section = ".init.text")]
+fn process_bit1(
+    wr: &mut writer,
+    rc: &mut rc,
+    cst: &mut cstate,
+    p: *mut u16,
+    pos_state: i32,
+    mut prob: *mut u16,
+) -> i32 {
+    let mut offset: i32 = 0;
+    let mut prob_len: *mut u16 = core::ptr::null_mut();
+    let mut num_bits: i32 = 0;
+    let mut len: i32 = 0;
+    rc_update_bit_1(rc, prob);
+    prob = p
+        .wrapping_offset(LZMA_IS_REP!() as isize)
+        .wrapping_offset((*cst).state as isize);
+    if rc_is_bit_0(rc, prob) != 0 {
+        rc_update_bit_0(rc, prob);
+        (*cst).rep3 = (*cst).rep2;
+        (*cst).rep2 = (*cst).rep1;
+        (*cst).rep1 = (*cst).rep0;
+        (*cst).state = if (*cst).state < LZMA_NUM_LIT_STATES { 0 } else { 3 };
+        prob = p.wrapping_offset(LZMA_LEN_CODER!() as isize);
+    } else {
+        rc_update_bit_1(rc, prob);
+        prob = p
+            .wrapping_offset(LZMA_IS_REP_G0!() as isize)
+            .wrapping_offset((*cst).state as isize);
+        if rc_is_bit_0(rc, prob) != 0 {
+            rc_update_bit_0(rc, prob);
+            prob = p
+                .wrapping_offset(LZMA_IS_REP_0_LONG!() as isize)
+                .wrapping_offset(((*cst).state << LZMA_NUM_POS_BITS_MAX) as isize)
+                .wrapping_offset(pos_state as isize);
+            if rc_is_bit_0(rc, prob) != 0 {
+                rc_update_bit_0(rc, prob);
+                (*cst).state = if (*cst).state < LZMA_NUM_LIT_STATES { 9 } else { 11 };
+                return {
+                    let __t0 = (*cst).rep0;
+                    copy_byte(wr, __t0)
+                };
+            } else {
+                rc_update_bit_1(rc, prob);
+            }
+        } else {
+            let mut distance: u32 = 0;
+            rc_update_bit_1(rc, prob);
+            prob = p
+                .wrapping_offset(LZMA_IS_REP_G1!() as isize)
+                .wrapping_offset((*cst).state as isize);
+            if rc_is_bit_0(rc, prob) != 0 {
+                rc_update_bit_0(rc, prob);
+                distance = (*cst).rep1;
+            } else {
+                rc_update_bit_1(rc, prob);
+                prob = p
+                    .wrapping_offset(LZMA_IS_REP_G2!() as isize)
+                    .wrapping_offset((*cst).state as isize);
+                if rc_is_bit_0(rc, prob) != 0 {
+                    rc_update_bit_0(rc, prob);
+                    distance = (*cst).rep2;
+                } else {
+                    rc_update_bit_1(rc, prob);
+                    distance = (*cst).rep3;
+                    (*cst).rep3 = (*cst).rep2;
+                }
+                (*cst).rep2 = (*cst).rep1;
+            }
+            (*cst).rep1 = (*cst).rep0;
+            (*cst).rep0 = distance;
+        }
+        (*cst).state = if (*cst).state < LZMA_NUM_LIT_STATES { 8 } else { 11 };
+        prob = p.wrapping_offset(LZMA_REP_LEN_CODER!() as isize);
+    }
+    prob_len = prob.wrapping_offset(LZMA_LEN_CHOICE as isize);
+    if rc_is_bit_0(rc, prob_len) != 0 {
+        rc_update_bit_0(rc, prob_len);
+        prob_len = prob
+            .wrapping_offset(LZMA_LEN_LOW!() as isize)
+            .wrapping_offset((pos_state << LZMA_LEN_NUM_LOW_BITS) as isize);
+        offset = 0;
+        num_bits = LZMA_LEN_NUM_LOW_BITS;
+    } else {
+        rc_update_bit_1(rc, prob_len);
+        prob_len = prob.wrapping_offset(LZMA_LEN_CHOICE_2!() as isize);
+        if rc_is_bit_0(rc, prob_len) != 0 {
+            rc_update_bit_0(rc, prob_len);
+            prob_len = prob
+                .wrapping_offset(LZMA_LEN_MID!() as isize)
+                .wrapping_offset((pos_state << LZMA_LEN_NUM_MID_BITS) as isize);
+            offset = 1i32 << LZMA_LEN_NUM_LOW_BITS;
+            num_bits = LZMA_LEN_NUM_MID_BITS;
+        } else {
+            rc_update_bit_1(rc, prob_len);
+            prob_len = prob.wrapping_offset(LZMA_LEN_HIGH!() as isize);
+            offset = (1i32 << LZMA_LEN_NUM_LOW_BITS)
+                .wrapping_add(1i32 << LZMA_LEN_NUM_MID_BITS);
+            num_bits = LZMA_LEN_NUM_HIGH_BITS;
+        }
+    }
+    rc_bit_tree_decode(rc, prob_len, num_bits, &mut len);
+    len = len.wrapping_add(offset);
+    if (*cst).state < 4 {
+        let mut pos_slot: i32 = 0;
+        (*cst).state = (*cst).state.wrapping_add(LZMA_NUM_LIT_STATES);
+        prob = p
+            .wrapping_offset(LZMA_POS_SLOT!() as isize)
+            .wrapping_offset(
+                ((if len < LZMA_NUM_LEN_TO_POS_STATES {
+                    len
+                } else {
+                    LZMA_NUM_LEN_TO_POS_STATES.wrapping_sub(1)
+                }) << LZMA_NUM_POS_SLOT_BITS) as isize,
+            );
+        {
+            let __t1 = LZMA_NUM_POS_SLOT_BITS;
+            rc_bit_tree_decode(rc, prob, __t1, &mut pos_slot)
+        };
+        if pos_slot >= LZMA_START_POS_MODEL_INDEX {
+            let mut i: i32 = 0;
+            let mut mi: i32 = 0;
+            num_bits = (pos_slot >> 1i32).wrapping_sub(1);
+            (*cst).rep0 = (2 | pos_slot & 1) as u32;
+            if pos_slot < LZMA_END_POS_MODEL_INDEX {
+                (*cst).rep0 <<= num_bits;
+                prob = p
+                    .wrapping_offset(LZMA_SPEC_POS!() as isize)
+                    .wrapping_offset((*cst).rep0 as isize)
+                    .wrapping_offset(-(pos_slot as isize))
+                    .wrapping_offset(-(1 as isize));
+            } else {
+                num_bits = num_bits.wrapping_sub(LZMA_NUM_ALIGN_BITS);
+                loop {
+                    let __v0: i32 = num_bits;
+                    num_bits = __v0.wrapping_sub(1);
+                    if __v0 == 0 {
+                        break;
+                    }
+                    (*cst).rep0 = (*cst).rep0 << 1i32 | (rc_direct_bit(rc) as u32);
+                }
+                prob = p.wrapping_offset(LZMA_ALIGN!() as isize);
+                (*cst).rep0 <<= LZMA_NUM_ALIGN_BITS;
+                num_bits = LZMA_NUM_ALIGN_BITS;
+            }
+            i = 1;
+            mi = 1;
+            loop {
+                let __v2: i32 = num_bits;
+                num_bits = __v2.wrapping_sub(1);
+                if __v2 == 0 {
+                    break;
+                }
+                if ({
+                    let __t2 = prob.wrapping_offset(mi as isize);
+                    rc_get_bit(rc, __t2, &mut mi)
+                }) != 0 {
+                    (*cst).rep0 |= i as u32;
+                }
+                i <<= 1i32;
+            }
+        } else {
+            (*cst).rep0 = pos_slot as u32;
+        }
+        let __v4: u32 = (*cst).rep0.wrapping_add(1);
+        (*cst).rep0 = __v4;
+        if __v4 == 0 {
+            return 0;
+        }
+        if (*cst).rep0 > unsafe { (*(*wr).header).dict_size }
+            || ((*cst).rep0 as u64) > get_pos(wr) {
+            return -1;
+        }
+    }
+    len = len.wrapping_add(LZMA_MATCH_MIN_LEN);
+    {
+        let __t3 = (*cst).rep0;
+        copy_bytes(wr, __t3, len)
+    }
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -3216,225 +3522,279 @@ copy_bytes(wr, unsafe { (*(cst as *mut cstate)).rep0 }, len)
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn unlzma(buf: *mut u8, in_len: i64, fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, flush: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, output: *mut u8, posp: *mut i64, error: Option<unsafe extern "C" fn(*mut u8)>) -> i32 {
-let mut __slate_compound_46: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_48: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut prob: *mut u16 = unsafe { core::mem::zeroed() };
-let mut pos_state: i32 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut inbuf: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut u8 = core::ptr::addr_of_mut!(inbuf) as *mut *mut u8;
-let mut cst: core::mem::MaybeUninit<cstate> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut cstate = core::ptr::addr_of_mut!(cst) as *mut cstate;
-let mut wr: core::mem::MaybeUninit<writer> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut writer = core::ptr::addr_of_mut!(wr) as *mut writer;
-let mut mi: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut i32 = core::ptr::addr_of_mut!(mi) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut rc: core::mem::MaybeUninit<rc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut rc = core::ptr::addr_of_mut!(rc) as *mut rc;
-let mut num_probs: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut i32 = core::ptr::addr_of_mut!(num_probs) as *mut i32;
-let mut p: core::mem::MaybeUninit<*mut u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut *mut u16 = core::ptr::addr_of_mut!(p) as *mut *mut u16;
-let mut literal_pos_mask: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut u32 = core::ptr::addr_of_mut!(literal_pos_mask) as *mut u32;
-let mut pos_state_mask: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut u32 = core::ptr::addr_of_mut!(pos_state_mask) as *mut u32;
-let mut lp: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut i32 = core::ptr::addr_of_mut!(lp) as *mut i32;
-let mut pb: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut i32 = core::ptr::addr_of_mut!(pb) as *mut i32;
-let mut lc: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut i32 = core::ptr::addr_of_mut!(lc) as *mut i32;
-let mut header: core::mem::MaybeUninit<lzma_header> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut lzma_header = core::ptr::addr_of_mut!(header) as *mut lzma_header;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 13usize);
-let __slate_auto_bytes_3 = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_9 = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_10 = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 64usize);
-let __slate_auto_bytes_11 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_12 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_13 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 56usize);
-let __slate_auto_bytes_14 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_14.add(0usize), 0u8, 20usize);
-let __slate_auto_bytes_15 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_15.add(0usize), 0u8, 8usize);
-ret = 1i32.wrapping_neg();
-(*__slate_slot_27).error = error;
-if !buf.is_null() {
-*__slate_slot_22 = buf;
-} else {
-let __slate_auto_bytes_1 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_17 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_18 = _kmalloc_noprof(65536u64, 3264u32, *{
-__slate_compound_46 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_46)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_18 = _kmalloc_noprof(65536u64, 3264u32, *{
-__slate_compound_48 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_48)
-});
-}
-*__slate_slot_22 = *__slate_slot_18 as *mut u8;
-}
-if (*__slate_slot_22).is_null() {
-error.unwrap()(c"Could not allocate input buffer".as_ptr() as *mut u8);
-} else {
-(*__slate_slot_23).state = 0;
-(*__slate_slot_23).rep3 = 1;
-(*__slate_slot_23).rep2 = 1;
-(*__slate_slot_23).rep1 = 1;
-(*__slate_slot_23).rep0 = 1;
-(*__slate_slot_24).header = core::ptr::addr_of_mut!(*__slate_slot_35);
-(*__slate_slot_24).flush = flush;
-(*__slate_slot_24).global_pos = 0;
-(*__slate_slot_24).previous_byte = 0;
-(*__slate_slot_24).buffer_pos = 0;
-rc_init(&mut (*core::ptr::addr_of_mut!(*__slate_slot_27)), fill, *__slate_slot_22 as *mut u8, in_len);
-*__slate_slot_26 = 0;
-while (*__slate_slot_26 as u64) < (core::mem::size_of::<lzma_header>() as u64) {
-if (*__slate_slot_27).ptr >= (*__slate_slot_27).buffer_end {
-rc_read(&mut (*core::ptr::addr_of_mut!(*__slate_slot_27)));
-}
-let __v16: *mut u8 = (*__slate_slot_27).ptr;
-(*__slate_slot_27).ptr = __v16.wrapping_offset(1 as isize);
-*(core::ptr::addr_of_mut!(*__slate_slot_35) as *mut u8).wrapping_offset(*__slate_slot_26 as isize) = *__v16;
-let __v14: i32 = *__slate_slot_26;
-*__slate_slot_26 = __v14.wrapping_add(1);
-}
-if ((*__slate_slot_35).pos as i32) >= 225i32 {
-error.unwrap()(c"bad header".as_ptr() as *mut u8);
-} else {
-*__slate_slot_25 = 0;
-*__slate_slot_34 = (*__slate_slot_35).pos as i32;
-while *__slate_slot_34 >= 9 {
-let __v12: i32 = *__slate_slot_25;
-*__slate_slot_25 = __v12.wrapping_add(1);
-let __v10: i32 = *__slate_slot_34;
-*__slate_slot_34 = __v10.wrapping_sub(9);
-}
-*__slate_slot_33 = 0;
-*__slate_slot_32 = *__slate_slot_25;
-while *__slate_slot_32 >= 5 {
-let __v8: i32 = *__slate_slot_33;
-*__slate_slot_33 = __v8.wrapping_add(1);
-let __v6: i32 = *__slate_slot_32;
-*__slate_slot_32 = __v6.wrapping_sub(5);
-}
-*__slate_slot_31 = (1i32 << *__slate_slot_33).wrapping_sub(1) as u32;
-*__slate_slot_30 = (1i32 << *__slate_slot_32).wrapping_sub(1) as u32;
-ENDIAN_CONVERT!((*__slate_slot_35).dict_size);
-ENDIAN_CONVERT__2!((*__slate_slot_35).dst_size);
-if (*__slate_slot_35).dict_size == 0 {
-(*__slate_slot_35).dict_size = 1;
-}
-if !output.is_null() {
-(*__slate_slot_24).buffer = output;
-} else {
-(*__slate_slot_24).bufsize = MIN!((*__slate_slot_35).dst_size, (*__slate_slot_35).dict_size) as i32;
-(*__slate_slot_24).buffer = large_malloc__2!((*__slate_slot_24).bufsize) as *mut u8;
-}
-if !(*__slate_slot_24).buffer.is_null() {
-*__slate_slot_28 = 1846i32.wrapping_add(768i32 << (*__slate_slot_34).wrapping_add(*__slate_slot_32));
-*__slate_slot_29 = large_malloc!((*__slate_slot_28 as u64).wrapping_mul(core::mem::size_of::<u16>() as u64)) as *mut u16;
-if !(*__slate_slot_29).is_null() {
-*__slate_slot_28 = 1846i32.wrapping_add(768i32 << (*__slate_slot_34).wrapping_add(*__slate_slot_32));
-*__slate_slot_26 = 0;
-while *__slate_slot_26 < *__slate_slot_28 {
-*(*__slate_slot_29).wrapping_offset(*__slate_slot_26 as isize) = 1024u16;
-let __v4: i32 = *__slate_slot_26;
-*__slate_slot_26 = __v4.wrapping_add(1);
-}
-rc_init_code(&mut (*core::ptr::addr_of_mut!(*__slate_slot_27)));
-'__join_5: {
-'__join_15: {
-'__join_18: {
-while get_pos(&mut (*core::ptr::addr_of_mut!(*__slate_slot_24))) < (*__slate_slot_35).dst_size {
-pos_state = (get_pos(&mut (*core::ptr::addr_of_mut!(*__slate_slot_24))) & (*__slate_slot_31 as u64)) as i32;
-prob = (*__slate_slot_29).wrapping_offset(0 as isize).wrapping_offset(((*__slate_slot_23).state << 4i32) as isize).wrapping_offset(pos_state as isize);
-if rc_is_bit_0(&mut (*core::ptr::addr_of_mut!(*__slate_slot_27)), prob) != 0 {
-if process_bit0(&mut (*core::ptr::addr_of_mut!(*__slate_slot_24)), &mut (*core::ptr::addr_of_mut!(*__slate_slot_27)), &mut (*core::ptr::addr_of_mut!(*__slate_slot_23)), *__slate_slot_29, pos_state, prob, *__slate_slot_34, *__slate_slot_30) != 0 {
-break '__join_15;
-}
-} else {
-if process_bit1(&mut (*core::ptr::addr_of_mut!(*__slate_slot_24)), &mut (*core::ptr::addr_of_mut!(*__slate_slot_27)), &mut (*core::ptr::addr_of_mut!(*__slate_slot_23)), *__slate_slot_29, pos_state, prob) != 0 {
-break '__join_18;
-} else {
-if (*__slate_slot_23).rep0 == 0 {
-break;
-}
-}
-}
-if (*__slate_slot_27).buffer_size <= 0 {
-break '__join_5;
-}
-}
-if !posp.is_null() {
-*posp = (*__slate_slot_27).ptr.offset_from((*__slate_slot_27).buffer as *mut u8) as i64;
-}
-if (*__slate_slot_24).flush == None {
-__v0 = true;
-} else {
-__v0 = ((*__slate_slot_24).flush.unwrap()((*__slate_slot_24).buffer as *mut (), (*__slate_slot_24).buffer_pos) as u64) == (*__slate_slot_24).buffer_pos;
-}
-if __v0 {
-ret = 0;
-break '__join_5;
-} else {
-break '__join_5;
-}
-}
-error.unwrap()(c"LZMA data is corrupt".as_ptr() as *mut u8);
-break '__join_5;
-}
-error.unwrap()(c"LZMA data is corrupt".as_ptr() as *mut u8);
-}
-large_free!(*__slate_slot_29);
-}
-if output.is_null() {
-large_free!((*__slate_slot_24).buffer);
-}
-}
-}
-if buf.is_null() {
-free!(*__slate_slot_22);
-}
-}
-return ret;
-}
+extern "C" fn unlzma(
+    buf: *mut u8,
+    in_len: i64,
+    fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    flush: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    output: *mut u8,
+    posp: *mut i64,
+    error: Option<unsafe extern "C" fn(*mut u8)>,
+) -> i32 {
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut header: lzma_header = lzma_header::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(header) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 13usize) };
+    }
+    let mut lc: i32 = 0;
+    let mut pb: i32 = 0;
+    let mut lp: i32 = 0;
+    let mut pos_state_mask: u32 = 0;
+    let mut literal_pos_mask: u32 = 0;
+    let mut p: *mut u16 = core::ptr::null_mut();
+    let mut num_probs: i32 = 0;
+    let mut rc: rc = rc::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(rc) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 64usize) };
+    }
+    let mut i: i32 = 0;
+    let mut mi: i32 = 0;
+    let mut wr: writer = writer::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(wr) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 56usize) };
+    }
+    let mut cst: cstate = cstate::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(cst) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 20usize) };
+    }
+    let mut inbuf: *mut u8 = core::ptr::null_mut();
+    let mut ret: i32 = -1;
+    rc.error = error;
+    if !::slate_support::opaque_is_null(buf) {
+        inbuf = buf;
+    } else {
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kmalloc_noprof(
+                0x10000u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_2)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kmalloc_noprof(
+                0x10000u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_3)
+                    }
+                },
+            );
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        inbuf = __v0 as *mut u8;
+    }
+    if ::slate_support::opaque_is_null(inbuf) {
+        unsafe {
+            error.unwrap()(c"Could not allocate input buffer".as_ptr() as *mut u8)
+        };
+    } else {
+        cst.state = 0;
+        cst.rep3 = 1;
+        cst.rep2 = 1;
+        cst.rep1 = 1;
+        cst.rep0 = 1;
+        wr.header = core::ptr::addr_of_mut!(header);
+        wr.flush = flush;
+        wr.global_pos = 0;
+        wr.previous_byte = 0;
+        wr.buffer_pos = 0;
+        rc_init(&mut rc, fill, inbuf, in_len);
+        i = 0;
+        while (i as u64) < (core::mem::size_of::<lzma_header>() as u64) {
+            if rc.ptr >= rc.buffer_end {
+                rc_read(&mut rc);
+            }
+            let __v4: *mut u8 = rc.ptr;
+            rc.ptr = __v4.wrapping_offset(1 as isize);
+            unsafe {
+                *(core::ptr::addr_of_mut!(header) as *mut u8)
+                    .wrapping_offset(i as isize) = *__v4;
+            }
+            i = i.wrapping_add(1);
+        }
+        if (header.pos as i32) >= 9i32.wrapping_mul(5i32).wrapping_mul(5) {
+            unsafe { error.unwrap()(c"bad header".as_ptr() as *mut u8) };
+        } else {
+            mi = 0;
+            lc = header.pos as i32;
+            while lc >= 9 {
+                mi = mi.wrapping_add(1);
+                lc = lc.wrapping_sub(9);
+            }
+            pb = 0;
+            lp = mi;
+            while lp >= 5 {
+                pb = pb.wrapping_add(1);
+                lp = lp.wrapping_sub(5);
+            }
+            pos_state_mask = (1i32 << pb).wrapping_sub(1) as u32;
+            literal_pos_mask = (1i32 << lp).wrapping_sub(1) as u32;
+            ENDIAN_CONVERT!(header.dict_size);
+            ENDIAN_CONVERT__2!(header.dst_size);
+            if header.dict_size == 0 {
+                header.dict_size = 1;
+            }
+            if !::slate_support::opaque_is_null(output) {
+                wr.buffer = output;
+            } else {
+                wr.bufsize = MIN!(header.dst_size, header.dict_size) as i32;
+                let mut __v8: *mut ();
+                let mut __v9: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = unsafe { vmalloc_noprof(wr.bufsize as u64) };
+                    alloc_tag_restore!();
+                } else {
+                    _res = unsafe { vmalloc_noprof(wr.bufsize as u64) };
+                }
+                __v9 = _res;
+                __v8 = __v9;
+                wr.buffer = __v8 as *mut u8;
+            }
+            if !::slate_support::opaque_is_null(wr.buffer) {
+                num_probs = LZMA_BASE_SIZE
+                    .wrapping_add(LZMA_LIT_SIZE << lc.wrapping_add(lp));
+                let mut __v10: *mut ();
+                let mut __v11: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = unsafe {
+                        vmalloc_noprof(
+                            (num_probs as u64)
+                                .wrapping_mul(core::mem::size_of::<u16>() as u64),
+                        )
+                    };
+                    alloc_tag_restore!();
+                } else {
+                    _res = unsafe {
+                        vmalloc_noprof(
+                            (num_probs as u64)
+                                .wrapping_mul(core::mem::size_of::<u16>() as u64),
+                        )
+                    };
+                }
+                __v11 = _res;
+                __v10 = __v11;
+                p = __v10 as *mut u16;
+                if !::slate_support::opaque_is_null(p) {
+                    num_probs = LZMA_LITERAL!()
+                        .wrapping_add(LZMA_LIT_SIZE << lc.wrapping_add(lp));
+                    i = 0;
+                    while i < num_probs {
+                        unsafe {
+                            *p.wrapping_offset(i as isize) = (1i32 << RC_MODEL_TOTAL_BITS
+                                >> 1i32) as u16;
+                        }
+                        i = i.wrapping_add(1);
+                    }
+                    rc_init_code(&mut rc);
+                    '__slate_break_13: {
+                        while get_pos(&wr) < header.dst_size {
+                            let pos_state: i32 = (get_pos(&wr) & (pos_state_mask as u64))
+                                as i32;
+                            let prob: *mut u16 = p
+                                .wrapping_offset(LZMA_IS_MATCH as isize)
+                                .wrapping_offset(
+                                    (cst.state << LZMA_NUM_POS_BITS_MAX) as isize,
+                                )
+                                .wrapping_offset(pos_state as isize);
+                            if rc_is_bit_0(&mut rc, prob) != 0 {
+                                if process_bit0(
+                                    &mut wr,
+                                    &mut rc,
+                                    &mut cst,
+                                    p,
+                                    pos_state,
+                                    prob,
+                                    lc,
+                                    literal_pos_mask,
+                                ) != 0 {
+                                    unsafe {
+                                        error.unwrap()(c"LZMA data is corrupt".as_ptr() as *mut u8)
+                                    };
+                                    break '__slate_break_13;
+                                }
+                            } else {
+                                if process_bit1(
+                                    &mut wr,
+                                    &mut rc,
+                                    &mut cst,
+                                    p,
+                                    pos_state,
+                                    prob,
+                                ) != 0 {
+                                    unsafe {
+                                        error.unwrap()(c"LZMA data is corrupt".as_ptr() as *mut u8)
+                                    };
+                                    break '__slate_break_13;
+                                }
+                                if cst.rep0 == 0 {
+                                    break;
+                                }
+                            }
+                            if rc.buffer_size <= 0 {
+                                break '__slate_break_13;
+                            }
+                        }
+                        if !::slate_support::opaque_is_null(posp) {
+                            unsafe {
+                                *posp = rc.ptr.offset_from(rc.buffer as *mut u8) as i64;
+                            }
+                        }
+                        if wr.flush == None
+                            || (unsafe {
+                                wr.flush.unwrap()(wr.buffer as *mut (), wr.buffer_pos)
+                                    as u64
+                            }) == wr.buffer_pos {
+                            ret = 0;
+                        }
+                    }
+                    large_free!(p);
+                }
+                if ::slate_support::opaque_is_null(output) {
+                    large_free!(wr.buffer);
+                }
+            }
+        }
+        if ::slate_support::opaque_is_null(buf) {
+            free!(inbuf);
+        }
+    }
+    ret
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

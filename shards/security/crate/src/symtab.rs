@@ -940,8 +940,6 @@
 // @y: second value
 // Out of memory
 // Device or resource busy
-// File exists
-// Invalid argument
 // Operation is not supported
 // Generate a per-CPU add to memory instruction and optimize code
 // if one is added or subtracted.
@@ -1104,12 +1102,23 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EEXIST: i32 = 17i32;
+
+const EINVAL: i32 = 22i32;
+
+const HASHTAB_MAX_NODES: u32 = !0u32 as u32;
+
 macro_rules! cond_resched {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/security/selinux/ss/hashtab.h".as_ptr() as *const u8, 68i32, 0u32);
-__v = _cond_resched();
-};
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/security/selinux/ss/hashtab.h".as_ptr()
+                as *const u8,
+            68i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
 }
 
 unsafe extern "C" {
@@ -1118,7 +1127,12 @@ unsafe extern "C" {
     fn strcmp(arg0: *const u8, arg1: *const u8) -> i32;
     fn __SCT__cond_resched() -> i32;
     fn hashtab_init(arg0: *mut hashtab, arg1: u32) -> i32;
-    fn __hashtab_insert(arg0: *mut hashtab, arg1: *mut *mut hashtab_node, arg2: *mut (), arg3: *mut ()) -> i32;
+    fn __hashtab_insert(
+        arg0: *mut hashtab,
+        arg1: *mut *mut hashtab_node,
+        arg2: *mut (),
+        arg3: *mut (),
+    ) -> i32;
 }
 
 #[repr(C)]
@@ -1127,7 +1141,6 @@ struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -1139,7 +1152,6 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_static_call_types_h_65 {
@@ -1148,15 +1160,11 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
+struct static_call_mod {}
 
-
-fn __might_resched(file: *const u8, line: i32, offsets: u32) {
-}
+fn __might_resched(file: *const u8, line: i32, offsets: u32) {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -1174,14 +1182,19 @@ fn __might_resched(file: *const u8, line: i32, offsets: u32) {
 // Speculative Store Bypass clear on execve()
 #[inline(always)]
 fn _cond_resched() -> i32 {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__cond_resched as *const ()) };
-unsafe { __v0.unwrap()() }
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__cond_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__cond_resched_88: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__cond_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__cond_resched_88: *mut () = core::ptr::addr_of_mut!(__SCK__cond_resched)
+    as *mut ();
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1190,12 +1203,10 @@ struct hashtab_key_params {
     cmp: Option<unsafe extern "C" fn(*const (), *const ()) -> i32>,
 }
 
-
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1205,7 +1216,6 @@ struct hashtab_node {
     next: *mut hashtab_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hashtab {
@@ -1214,51 +1224,76 @@ struct hashtab {
     nel: u32,
 }
 
+fn hashtab_insert(
+    h: *mut hashtab,
+    key: *mut (),
+    datum: *mut (),
+    key_params: hashtab_key_params,
+) -> i32 {
+    let mut hvalue: u32 = 0;
+    let mut prev: *mut hashtab_node = core::ptr::null_mut();
+    let mut cur: *mut hashtab_node = core::ptr::null_mut();
+    cond_resched!();
+    if (unsafe { (*h).size }) == 0 || (unsafe { (*h).nel }) == HASHTAB_MAX_NODES {
+        return EINVAL.wrapping_neg();
+    }
+    hvalue = unsafe {
+        key_params.hash.unwrap()(key as *const ()) & (*h).size.wrapping_sub(1)
+    };
+    prev = core::ptr::null_mut::<hashtab_node>();
+    cur = unsafe { *(*h).htable.wrapping_offset(hvalue as isize) };
+    while !::slate_support::opaque_is_null(cur) {
+        let cmp: i32 = unsafe {
+            key_params.cmp.unwrap()(key as *const (), (*cur).key as *const ())
+        };
+        if cmp == 0 {
+            return EEXIST.wrapping_neg();
+        }
+        if cmp < 0 {
+            break;
+        }
+        prev = cur;
+        cur = unsafe { (*cur).next };
+    }
+    unsafe {
+        __hashtab_insert(
+            h,
+            if !::slate_support::opaque_is_null(prev) {
+                core::ptr::addr_of_mut!((*prev).next)
+            } else {
+                (*h).htable.wrapping_offset(hvalue as isize)
+            },
+            key,
+            datum,
+        )
+    }
+}
 
-fn hashtab_insert(h: *mut hashtab, key: *mut (), datum: *mut (), mut key_params: hashtab_key_params) -> i32 {
-let mut hvalue: u32 = 0;
-let mut prev: *mut hashtab_node = unsafe { core::mem::zeroed() };
-let mut cur: *mut hashtab_node = unsafe { core::mem::zeroed() };
-cond_resched!();
-if (unsafe { (*h).size }) == 0 || (unsafe { (*h).nel }) == !0 {
-return 22i32.wrapping_neg();
-}
-hvalue = (unsafe { key_params.hash.unwrap()(key as *const ()) }) & unsafe { (*h).size }.wrapping_sub(1);
-prev = core::ptr::null_mut::<hashtab_node>();
-cur = unsafe { *unsafe { (*h).htable }.wrapping_offset(hvalue as isize) };
-while !cur.is_null() {
-let cmp: i32 = unsafe { key_params.cmp.unwrap()(key as *const (), (*cur).key as *const ()) };
-if cmp == 0 {
-return 17i32.wrapping_neg();
-}
-if cmp < 0 {
-break;
-}
-prev = cur;
-cur = unsafe { (*cur).next };
-}
-unsafe { __hashtab_insert(h, if !prev.is_null() { core::ptr::addr_of_mut!((*prev).next) } else { unsafe { (*h).htable }.wrapping_offset(hvalue as isize) }, key, datum) }
-}
-
-fn hashtab_search(h: *const hashtab, key: *const (), mut key_params: hashtab_key_params) -> *mut () {
-let mut hvalue: u32 = 0;
-let mut cur: *const hashtab_node = unsafe { core::mem::zeroed() };
-if (unsafe { (*h).size }) == 0 {
-return core::ptr::null_mut::<()>();
-}
-hvalue = (unsafe { key_params.hash.unwrap()(key) }) & unsafe { (*h).size }.wrapping_sub(1);
-cur = (unsafe { *unsafe { (*h).htable }.wrapping_offset(hvalue as isize) }) as *const hashtab_node;
-while !cur.is_null() {
-let cmp: i32 = unsafe { key_params.cmp.unwrap()(key, (*cur).key as *const ()) };
-if cmp == 0 {
-return unsafe { (*cur).datum };
-}
-if cmp < 0 {
-break;
-}
-cur = (unsafe { (*cur).next }) as *const hashtab_node;
-}
-core::ptr::null_mut::<()>()
+fn hashtab_search(
+    h: *const hashtab,
+    key: *const (),
+    key_params: hashtab_key_params,
+) -> *mut () {
+    let mut hvalue: u32 = 0;
+    let mut cur: *const hashtab_node = core::ptr::null();
+    if (unsafe { (*h).size }) == 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    hvalue = unsafe { key_params.hash.unwrap()(key) & (*h).size.wrapping_sub(1) };
+    cur = unsafe {
+        *(*h).htable.wrapping_offset(hvalue as isize) as *const hashtab_node
+    };
+    while !::slate_support::opaque_is_null(cur) {
+        let cmp: i32 = unsafe { key_params.cmp.unwrap()(key, (*cur).key as *const ()) };
+        if cmp == 0 {
+            return unsafe { (*cur).datum };
+        }
+        if cmp < 0 {
+            break;
+        }
+        cur = unsafe { (*cur).next as *const hashtab_node };
+    }
+    core::ptr::null_mut::<()>()
 }
 
 #[repr(C)]
@@ -1268,49 +1303,64 @@ struct symtab {
     nprim: u32,
 }
 
-
 #[unsafe(link_section = ".text.slate_distinct.symtab.symhash")]
 extern "C" fn symhash(mut key: *const ()) -> u32 {
-// djb2a
-// Public domain from cdb v0.75
-let mut hash: u32 = 5381;
-let mut c: u8 = 0;
-loop {
-let __v0: *const () = key;
-key = (unsafe { (__v0 as *const u8).wrapping_offset(1 as isize) }) as *const ();
-let __v2: u8 = unsafe { *(__v0 as *const u8) };
-c = __v2;
-if __v2 == 0 {
-break;
-}
-hash = (hash << 5i32).wrapping_add(hash) ^ ((c as i32) as u32);
-}
-hash
+    // djb2a
+    // Public domain from cdb v0.75
+    let mut hash: u32 = 5381;
+    let mut c: u8 = 0;
+    loop {
+        let __v0: *const () = key;
+        key = unsafe { (__v0 as *const u8).wrapping_offset(1 as isize) as *const () };
+        let __v1: u8 = unsafe { *(__v0 as *const u8) };
+        c = __v1;
+        if __v1 == 0 {
+            break;
+        }
+        hash = (hash << 5i32).wrapping_add(hash) ^ (c as u32);
+    }
+    hash
 }
 
 #[unsafe(link_section = ".text.slate_distinct.symtab.symcmp")]
 extern "C" fn symcmp(key1: *const (), key2: *const ()) -> i32 {
-let keyp1: *const u8 = key1 as *const u8;
-let keyp2: *const u8 = key2 as *const u8;
-unsafe { strcmp(keyp1, keyp2) }
+    let mut keyp1: *const u8 = core::ptr::null();
+    let mut keyp2: *const u8 = core::ptr::null();
+    keyp1 = key1 as *const u8;
+    keyp2 = key2 as *const u8;
+    unsafe { strcmp(keyp1, keyp2) }
 }
 
-static symtab_key_params: __SlateConst<hashtab_key_params> = __SlateConst(hashtab_key_params { hash: Some(symhash), cmp: Some(symcmp) });
+static symtab_key_params: __SlateConst<hashtab_key_params> = __SlateConst(
+    hashtab_key_params {
+        hash: Some(symhash),
+        cmp: Some(symcmp),
+    },
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn symtab_init(s: *mut symtab, size: u32) -> i32 {
-unsafe {
-(*s).nprim = 0;
-}
-unsafe { hashtab_init(core::ptr::addr_of_mut!((*s).table), size) }
+    unsafe {
+        (*s).nprim = 0;
+    }
+    unsafe { hashtab_init(core::ptr::addr_of_mut!((*s).table), size) }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn symtab_insert(s: *mut symtab, name: *mut u8, datum: *mut ()) -> i32 {
-hashtab_insert(unsafe { core::ptr::addr_of_mut!((*s).table) }, name as *mut (), datum, unsafe { symtab_key_params.0 })
+    hashtab_insert(
+        unsafe { core::ptr::addr_of_mut!((*s).table) },
+        name as *mut (),
+        datum,
+        symtab_key_params.0,
+    )
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn symtab_search(s: *const symtab, name: *const u8) -> *mut () {
-hashtab_search(unsafe { core::ptr::addr_of!((*s).table) }, name as *const (), unsafe { symtab_key_params.0 })
+    hashtab_search(
+        unsafe { core::ptr::addr_of!((*s).table) },
+        name as *const (),
+        symtab_key_params.0,
+    )
 }

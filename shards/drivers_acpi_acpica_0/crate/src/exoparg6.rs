@@ -471,7 +471,6 @@
 //! kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
 //! kmalloc and friends return pointers aligned to both ARCH_KMALLOC_MINALIGN
 //! and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
-//! 0xFFFFFFFFFFFFFFFF
 //! For values, see Producer/Consumer above
 //! The module name is used primarily for error and debug messages.
 //! The __FILE__ macro is not very useful for this, because it
@@ -1767,8 +1766,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// AML exceptions. These are caused by problems with
-// the actual AML byte stream
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -1785,82 +1782,161 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FUNCTION_TRACE_STR__4 {
-($string:expr) => {
-ACPI_TRACE_ENTRY__43!(*const u8, $string);
-};
+    ($string:expr) => {
+        ACPI_TRACE_ENTRY__61!(*const u8, $string);
+    };
 }
 
 macro_rules! ACPI_HIDWORD {
-($integer64:expr) => {
-((($integer64) as u64) >> 32i32) as u32
-};
+    ($integer64:expr) => {
+        ((($integer64) as u64) >> 32i32) as u32
+    };
 }
 
-macro_rules! ACPI_LODWORD {
-($integer64:expr) => {
-(($integer64) as u64) as u32
-};
+macro_rules! ACPI_LODWORD__2 {
+    ($integer64:expr) => {
+        ($integer64) as u32
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__43 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_str(185u32, (c"acpi_ex_opcode_6A_0T_1R".as_ptr() as *mut u8) as $type, core::ptr::addr_of!(_acpi_module_name) as $type, 128u32, $param) };
-};
+macro_rules! ACPI_TRACE_ENTRY__61 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_str(
+                185u32,
+                c"acpi_ex_opcode_6A_0T_1R".as_ptr() as $type,
+                core::ptr::addr_of!(_acpi_module_name) as $type,
+                0x00000080u32,
+                $param,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__153 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(298i32 as $type, c"acpi_ex_opcode_6A_0T_1R".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__566 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    298u32,
+                    c"acpi_ex_opcode_6A_0T_1R".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+const ACPI_UINT64_MAX: u64 = !(0i32 as u64);
+
+/// AML exceptions. These are caused by problems with
+/// the actual AML byte stream
+macro_rules! AE_AML_BAD_OPCODE {
+    () => {
+        EXCEP_AML!(0x0001i32)
+    };
 }
-};
+
+macro_rules! AE_AML_OPERAND_VALUE {
+    () => {
+        EXCEP_AML!(0x0004i32)
+    };
 }
+
+macro_rules! AE_AML_PACKAGE_LIMIT {
+    () => {
+        EXCEP_AML!(0x000bi32)
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+const AML_LOGICAL_EQUAL_OP: u16 = 0x93i32 as u16;
+
+const AML_LOGICAL_GREATER_OP: u16 = 0x94i32 as u16;
+
+const AML_LOGICAL_LESS_OP: u16 = 0x95i32 as u16;
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__510 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__153!(u32, $status);
-}
-};
+const MAX_MATCH_OPERATOR: i32 = 5i32;
+
+macro_rules! return_ACPI_STATUS__974 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__566!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_ut_trace_str(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const u8);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_trace_str(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const u8,
+    );
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_remove_reference(arg0: *mut acpi_operand_object);
     fn acpi_ut_create_integer_object(arg0: u64) -> *mut acpi_operand_object;
-    fn acpi_ex_do_logical_op(arg0: u16, arg1: *mut acpi_operand_object, arg2: *mut acpi_operand_object, arg3: *mut u8) -> u32;
-    fn acpi_ex_load_table_op(arg0: *mut acpi_walk_state, arg1: *mut *mut acpi_operand_object) -> u32;
+    fn acpi_ex_do_logical_op(
+        arg0: u16,
+        arg1: *mut acpi_operand_object,
+        arg2: *mut acpi_operand_object,
+        arg3: *mut u8,
+    ) -> u32;
+    fn acpi_ex_load_table_op(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut *mut acpi_operand_object,
+    ) -> u32;
     fn acpi_ps_get_opcode_name(arg0: u16) -> *const u8;
 }
 
@@ -1874,7 +1950,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1890,7 +1965,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1901,14 +1975,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1917,7 +1989,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1930,14 +2001,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1950,7 +2019,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1969,7 +2037,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -1978,7 +2045,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -1991,7 +2057,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2002,7 +2067,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2020,7 +2084,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2036,7 +2099,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2047,7 +2109,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2064,7 +2125,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2079,7 +2139,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2091,14 +2150,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2114,7 +2171,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2129,7 +2185,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2142,7 +2197,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2153,7 +2207,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2194,7 +2247,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2216,7 +2268,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2262,7 +2313,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2270,7 +2320,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2287,7 +2336,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2302,7 +2350,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2314,7 +2361,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2332,7 +2378,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2347,7 +2392,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2364,7 +2408,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2375,7 +2418,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2396,7 +2438,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2413,7 +2454,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2435,7 +2475,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2451,7 +2490,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2465,14 +2503,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2487,7 +2523,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2504,7 +2539,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2516,7 +2550,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2550,7 +2583,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2575,7 +2607,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2596,7 +2627,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2619,7 +2649,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2641,7 +2670,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2656,7 +2684,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2677,7 +2704,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2697,7 +2723,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2713,7 +2738,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2726,7 +2750,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2737,7 +2760,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2769,7 +2791,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2828,8 +2849,19 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
+const MATCH_MTR: u32 = 0;
 
-static _acpi_module_name: [u8; 9] = [101, 120, 111, 112, 97, 114, 103, 54, 0];
+const MATCH_MEQ: u32 = 1;
+
+const MATCH_MLE: u32 = 2;
+
+const MATCH_MLT: u32 = 3;
+
+const MATCH_MGE: u32 = 4;
+
+const MATCH_MGT: u32 = 5;
+
+static _acpi_module_name: [u8; 9] = *b"exoparg6\0";
 
 // FUNCTION:    acpi_ex_do_match
 //
@@ -2864,70 +2896,109 @@ static _acpi_module_name: [u8; 9] = [101, 120, 111, 112, 97, 114, 103, 54, 0];
 /// !
 ///
 /// Local prototypes
-fn acpi_ex_do_match(match_op: u32, package_obj: *mut acpi_operand_object, match_obj: *mut acpi_operand_object) -> u8 {
-let mut logical_result: u8 = true as u8;
-let mut status: u32 = 0;
-// Note: Since the package_obj/match_obj ordering is opposite to that of
-// the standard logical operators, we have to reverse them when we call
-// do_logical_op in order to make the implicit conversion rules work
-// correctly. However, this means we have to flip the entire equation
-// also. A bit ugly perhaps, but overall, better than fussing the
-// parameters around at runtime, over and over again.
-//
-// Below, P[i] refers to the package element, M refers to the Match object.
-'__slate_break_0: {
-match match_op {
-0 => {
-break '__slate_break_0; // Always true
-}
-1 => {
-status = unsafe { acpi_ex_do_logical_op(147u16, match_obj, package_obj, core::ptr::addr_of_mut!(logical_result)) };
-// True if equal: (P[i] == M)
-// Change to:     (M == P[i])
-if ACPI_FAILURE!(status) != 0 {
-return false as u8;
-}
-}
-2 => {
-status = unsafe { acpi_ex_do_logical_op(149u16, match_obj, package_obj, core::ptr::addr_of_mut!(logical_result)) };
-// True if less than or equal: (P[i] <= M) (P[i] not_greater than M)
-// Change to:                  (M >= P[i]) (M not_less than P[i])
-if ACPI_FAILURE!(status) != 0 {
-return false as u8;
-}
-logical_result = (logical_result == 0) as u8;
-}
-3 => {
-status = unsafe { acpi_ex_do_logical_op(148u16, match_obj, package_obj, core::ptr::addr_of_mut!(logical_result)) };
-// True if less than: (P[i] < M)
-// Change to:         (M > P[i])
-if ACPI_FAILURE!(status) != 0 {
-return false as u8;
-}
-}
-4 => {
-status = unsafe { acpi_ex_do_logical_op(148u16, match_obj, package_obj, core::ptr::addr_of_mut!(logical_result)) };
-// True if greater than or equal: (P[i] >= M) (P[i] not_less than M)
-// Change to:                     (M <= P[i]) (M not_greater than P[i])
-if ACPI_FAILURE!(status) != 0 {
-return false as u8;
-}
-logical_result = (logical_result == 0) as u8;
-}
-5 => {
-status = unsafe { acpi_ex_do_logical_op(149u16, match_obj, package_obj, core::ptr::addr_of_mut!(logical_result)) };
-// True if greater than: (P[i] > M)
-// Change to:            (M < P[i])
-if ACPI_FAILURE!(status) != 0 {
-return false as u8;
-}
-}
-_ => {
-return false as u8; // Undefined
-}
-}
-}
-logical_result
+fn acpi_ex_do_match(
+    match_op: u32,
+    package_obj: *mut acpi_operand_object,
+    match_obj: *mut acpi_operand_object,
+) -> u8 {
+    let mut logical_result: u8 = true as u8;
+    let mut status: u32 = 0;
+    // Note: Since the package_obj/match_obj ordering is opposite to that of
+    // the standard logical operators, we have to reverse them when we call
+    // do_logical_op in order to make the implicit conversion rules work
+    // correctly. However, this means we have to flip the entire equation
+    // also. A bit ugly perhaps, but overall, better than fussing the
+    // parameters around at runtime, over and over again.
+    //
+    // Below, P[i] refers to the package element, M refers to the Match object.
+    '__slate_break_0: {
+        match match_op {
+            MATCH_MTR => {
+                break '__slate_break_0; // Always true
+            }
+            MATCH_MEQ => {
+                status = unsafe {
+                    acpi_ex_do_logical_op(
+                        AML_LOGICAL_EQUAL_OP,
+                        match_obj,
+                        package_obj,
+                        core::ptr::addr_of_mut!(logical_result),
+                    )
+                };
+                // True if equal: (P[i] == M)
+                // Change to:     (M == P[i])
+                if ACPI_FAILURE!(status) != 0 {
+                    return false as u8;
+                }
+            }
+            MATCH_MLE => {
+                status = unsafe {
+                    acpi_ex_do_logical_op(
+                        AML_LOGICAL_LESS_OP,
+                        match_obj,
+                        package_obj,
+                        core::ptr::addr_of_mut!(logical_result),
+                    )
+                };
+                // True if less than or equal: (P[i] <= M) (P[i] not_greater than M)
+                // Change to:                  (M >= P[i]) (M not_less than P[i])
+                if ACPI_FAILURE!(status) != 0 {
+                    return false as u8;
+                }
+                logical_result = (logical_result == 0) as u8;
+            }
+            MATCH_MLT => {
+                status = unsafe {
+                    acpi_ex_do_logical_op(
+                        AML_LOGICAL_GREATER_OP,
+                        match_obj,
+                        package_obj,
+                        core::ptr::addr_of_mut!(logical_result),
+                    )
+                };
+                // True if less than: (P[i] < M)
+                // Change to:         (M > P[i])
+                if ACPI_FAILURE!(status) != 0 {
+                    return false as u8;
+                }
+            }
+            MATCH_MGE => {
+                status = unsafe {
+                    acpi_ex_do_logical_op(
+                        AML_LOGICAL_GREATER_OP,
+                        match_obj,
+                        package_obj,
+                        core::ptr::addr_of_mut!(logical_result),
+                    )
+                };
+                // True if greater than or equal: (P[i] >= M) (P[i] not_less than M)
+                // Change to:                     (M <= P[i]) (M not_greater than P[i])
+                if ACPI_FAILURE!(status) != 0 {
+                    return false as u8;
+                }
+                logical_result = (logical_result == 0) as u8;
+            }
+            MATCH_MGT => {
+                status = unsafe {
+                    acpi_ex_do_logical_op(
+                        AML_LOGICAL_LESS_OP,
+                        match_obj,
+                        package_obj,
+                        core::ptr::addr_of_mut!(logical_result),
+                    )
+                };
+                // True if greater than: (P[i] > M)
+                // Change to:            (M < P[i])
+                if ACPI_FAILURE!(status) != 0 {
+                    return false as u8;
+                }
+            }
+            _ => {
+                return false as u8; // Undefined
+            }
+        }
+    }
+    logical_result
 }
 
 // FUNCTION:    acpi_ex_opcode_6A_0T_1R
@@ -2940,97 +3011,140 @@ logical_result
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.exoparg6.acpi_ex_opcode_6A_0T_1R")]
 extern "C" fn acpi_ex_opcode_6A_0T_1R(walk_state: *mut acpi_walk_state) -> u32 {
-let mut this_element: core::mem::MaybeUninit<*mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(this_element) as *mut *mut acpi_operand_object;
-let mut index: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u64 = core::ptr::addr_of_mut!(index) as *mut u64;
-let mut status: u32 = unsafe { core::mem::zeroed() };
-let mut return_desc: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut operand: *mut *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_3: {
-operand = ((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(0 as isize);
-return_desc = core::ptr::null_mut::<acpi_operand_object>();
-status = 0;
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE_STR__4!(acpi_ps_get_opcode_name((*walk_state).opcode));
-let __t0: i32 = (*walk_state).opcode as i32;
-if __t0 == 137 {
-if (*(*operand.wrapping_offset(1 as isize))).integer.value > 5 || (*(*operand.wrapping_offset(3 as isize))).integer.value > 5 {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 198i32, c"Match operator out of range".as_ptr() as *mut u8);
-status = EXCEP_AML!(4i32);
-} else {
-// Match (search_pkg[0], match_op1[1], match_obj1[2],
-//                      match_op2[3], match_obj2[4], start_index[5])
-// Validate both Match Term Operators (MTR, MEQ, etc.)
-// Get the package start_index, validate against the package length
-*__slate_slot_3 = (*(*operand.wrapping_offset(5 as isize))).integer.value;
-if *__slate_slot_3 >= ((*(*operand.wrapping_offset(0 as isize))).package.count as u64) {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 207i32, c"Index (0x%8.8X%8.8X) beyond package end (0x%X)".as_ptr() as *mut u8, ACPI_HIDWORD!(*__slate_slot_3), ACPI_LODWORD!(*__slate_slot_3), unsafe { (*(*operand.wrapping_offset(0 as isize))).package.count });
-status = EXCEP_AML!(11i32);
-} else {
-// Create an integer for the return value
-//
-// Default return value is ACPI_UINT64_MAX if no match found
-return_desc = acpi_ut_create_integer_object(18446744073709551615u64);
-if return_desc.is_null() {
-status = EXCEP_ENV!(4i32);
-} else {
-// Examine each element until a match is found. Both match conditions
-// must be satisfied for a match to occur. Within the loop,
-// "continue" signifies that the current element does not match
-// and the next should be examined.
-//
-// Upon finding a match, the loop will terminate via "break" at
-// the bottom. If it terminates "normally", match_value will be
-// ACPI_UINT64_MAX (Ones) (its initial value) indicating that no
-// match was found.
-loop {
-if *__slate_slot_3 < ((*(*operand.wrapping_offset(0 as isize))).package.count as u64) {
-// Get the current package element
-*__slate_slot_2 = *unsafe { (*(*operand.wrapping_offset(0 as isize))).package.elements }.wrapping_offset(*__slate_slot_3 as isize);
-// Treat any uninitialized (NULL) elements as non-matching
-if !(*__slate_slot_2).is_null() {
-// Both match conditions must be satisfied. Execution of a continue
-// (proceed to next iteration of enclosing for loop) signifies a
-// non-match.
-if acpi_ex_do_match((*(*operand.wrapping_offset(1 as isize))).integer.value as u32, *__slate_slot_2, *operand.wrapping_offset(2 as isize)) != 0 {
-if acpi_ex_do_match((*(*operand.wrapping_offset(3 as isize))).integer.value as u32, *__slate_slot_2, *operand.wrapping_offset(4 as isize)) != 0 {
-break;
-}
-}
-}
-let __v1: u64 = *__slate_slot_3;
-*__slate_slot_3 = __v1.wrapping_add(1);
-} else {
-break '__join_3;
-}
-}
-// Match found: Index is the return value
-(*return_desc).integer.value = *__slate_slot_3;
-}
-}
-}
-} else {
-if __t0 == 23327 {
-status = acpi_ex_load_table_op(walk_state, core::ptr::addr_of_mut!(return_desc));
-} else {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 277i32, c"Unknown AML opcode 0x%X".as_ptr() as *mut u8, (*walk_state).opcode as i32);
-status = EXCEP_AML!(1i32);
-}
-}
-}
-if ACPI_FAILURE!(status) != 0 {
-acpi_ut_remove_reference(return_desc);
-} else {
-(*walk_state).result_obj = return_desc;
-}
-// Delete return object on error
-// Save return object on success
-return_ACPI_STATUS__510!(status);
-}
-unsafe { core::mem::zeroed() }
+    let operand: *mut *mut acpi_operand_object = unsafe {
+        (*walk_state).operands.as_mut_ptr().wrapping_offset(0 as isize)
+    };
+    let mut return_desc: *mut acpi_operand_object = core::ptr::null_mut::<acpi_operand_object>();
+    let mut status: u32 = AE_OK;
+    let mut index: u64 = 0;
+    let mut this_element: *mut acpi_operand_object = core::ptr::null_mut();
+    unsafe {
+        ACPI_FUNCTION_TRACE_STR__4!(acpi_ps_get_opcode_name((*walk_state).opcode));
+    }
+    match unsafe { (*walk_state).opcode as i32 } {
+        0x89 => {
+            if (unsafe { (*(*operand.wrapping_offset(1 as isize))).integer.value })
+                > (MAX_MATCH_OPERATOR as u64)
+                || (unsafe { (*(*operand.wrapping_offset(3 as isize))).integer.value })
+                    > (MAX_MATCH_OPERATOR as u64) {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    198i32,
+                    c"Match operator out of range".as_ptr() as *mut u8
+                );
+                status = AE_AML_OPERAND_VALUE!();
+            } else {
+                // Match (search_pkg[0], match_op1[1], match_obj1[2],
+                //                      match_op2[3], match_obj2[4], start_index[5])
+                // Validate both Match Term Operators (MTR, MEQ, etc.)
+                // Get the package start_index, validate against the package length
+                index = unsafe {
+                    (*(*operand.wrapping_offset(5 as isize))).integer.value
+                };
+                if index
+                    >= unsafe {
+                        (*(*operand.wrapping_offset(0 as isize))).package.count as u64
+                    } {
+                    unsafe {
+                        ACPI_ERROR!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            207i32,
+                            c"Index (0x%8.8X%8.8X) beyond package end (0x%X)".as_ptr()
+                                as *mut u8,
+                            ACPI_HIDWORD!(index),
+                            ACPI_LODWORD__2!(index),
+                            (*(*operand.wrapping_offset(0 as isize))).package.count
+                        );
+                    }
+                    status = AE_AML_PACKAGE_LIMIT!();
+                } else {
+                    // Create an integer for the return value
+                    //
+                    // Default return value is ACPI_UINT64_MAX if no match found
+                    return_desc = unsafe {
+                        acpi_ut_create_integer_object(ACPI_UINT64_MAX)
+                    };
+                    if ::slate_support::opaque_is_null(return_desc) {
+                        status = AE_NO_MEMORY!();
+                    } else {
+                        // Examine each element until a match is found. Both match conditions
+                        // must be satisfied for a match to occur. Within the loop,
+                        // "continue" signifies that the current element does not match
+                        // and the next should be examined.
+                        //
+                        // Upon finding a match, the loop will terminate via "break" at
+                        // the bottom. If it terminates "normally", match_value will be
+                        // ACPI_UINT64_MAX (Ones) (its initial value) indicating that no
+                        // match was found.
+                        while index
+                            < unsafe {
+                                (*(*operand.wrapping_offset(0 as isize))).package.count
+                                    as u64
+                            } {
+                            // Get the current package element
+                            this_element = unsafe {
+                                *(*(*operand.wrapping_offset(0 as isize))).package.elements
+                                    .wrapping_offset(index as isize)
+                            };
+                            // Treat any uninitialized (NULL) elements as non-matching
+                            if !::slate_support::opaque_is_null(this_element) {
+                                // Both match conditions must be satisfied. Execution of a continue
+                                // (proceed to next iteration of enclosing for loop) signifies a
+                                // non-match.
+                                if (unsafe {
+                                    acpi_ex_do_match(
+                                        (*(*operand.wrapping_offset(1 as isize))).integer.value
+                                            as u32,
+                                        this_element,
+                                        *operand.wrapping_offset(2 as isize),
+                                    )
+                                }) != 0 {
+                                    if (unsafe {
+                                        acpi_ex_do_match(
+                                            (*(*operand.wrapping_offset(3 as isize))).integer.value
+                                                as u32,
+                                            this_element,
+                                            *operand.wrapping_offset(4 as isize),
+                                        )
+                                    }) != 0 {
+                                        // Match found: Index is the return value
+                                        unsafe {
+                                            (*return_desc).integer.value = index;
+                                        }
+                                        break;
+                                    }
+                                }
+                            }
+                            index = index.wrapping_add(1);
+                        }
+                    }
+                }
+            }
+        }
+        0x5b1f => {
+            status = unsafe {
+                acpi_ex_load_table_op(walk_state, core::ptr::addr_of_mut!(return_desc))
+            };
+        }
+        _ => {
+            unsafe {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    277i32,
+                    c"Unknown AML opcode 0x%X".as_ptr() as *mut u8,
+                    (*walk_state).opcode as i32
+                );
+            }
+            status = AE_AML_BAD_OPCODE!();
+        }
+    }
+    if ACPI_FAILURE!(status) != 0 {
+        unsafe { acpi_ut_remove_reference(return_desc) };
+    } else {
+        unsafe {
+            (*walk_state).result_obj = return_desc;
+        }
+    } // Delete return object on error
+    // Save return object on success
+    return_ACPI_STATUS__974!(status);
 }

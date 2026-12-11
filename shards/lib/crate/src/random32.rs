@@ -81,13 +81,6 @@
 //! __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 //! the symbol table so that objtool can reference it when it generates the
 //! .static_call_sites section.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
 //! LLVM integrated assembler cam merge adjacent string literals (like
@@ -1732,16 +1725,31 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const BITS_PER_BYTE: i32 = 8i32;
+
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_67>() as i32
+    };
 }
 
 macro_rules! GENMASK_INPUT_CHECK {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_67>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -1753,21 +1761,25 @@ core::mem::size_of::<__SlateRecord_find_h_67>() as i32
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 macro_rules! GENMASK {
-($h:expr, $l:expr) => {
-GENMASK_TYPE!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE!(u64, $h, $l)
+    };
 }
 
 macro_rules! TAUSWORTHE {
-($s:expr, $a:expr, $b:expr, $c:expr, $d:expr) => {
-(($s) & $c) << $d ^ (($s) << $a ^ $s) >> $b
-};
+    ($s:expr, $a:expr, $b:expr, $c:expr, $d:expr) => {
+        (($s) & $c) << $d ^ (($s) << $a ^ $s) >> $b
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -1775,9 +1787,13 @@ macro_rules! TAUSWORTHE {
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -1789,15 +1805,16 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros(
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u32 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u32>() as u64) };
-if true {
-break;
-}
-}
-};
+    ($val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: u32 = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                (($ptr) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u32>() as u64) as usize,
+            )
+        };
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -1823,15 +1840,19 @@ break;
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -1843,15 +1864,11 @@ __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
 ///
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__14 {
-() => {
-loop {
-let __v: *const () = core::ptr::null_mut::<rnd_state>() as *const ();
-if true {
-break;
-}
-}
-};
+macro_rules! __verify_pcpu_ptr__12 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<rnd_state>() as *const ();
+        __vpp_verify;
+    };
 }
 
 /// cpumask_bits - get the bits in a cpumask
@@ -1860,40 +1877,29 @@ break;
 /// You should only assume nr_cpu_ids bits of this mask are valid.  This is
 /// a macro so it's const-correct.
 macro_rules! cpumask_bits {
-($maskp:expr) => {
-unsafe { (*$maskp).bits.as_ptr() as *const u64 }
-};
+    ($maskp:expr) => {
+        unsafe { (*$maskp).bits.as_ptr() }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! per_cpu_offset {
-($x:expr) => {
-unsafe { __per_cpu_offset[($x) as usize] }
-};
-}
-
-macro_rules! per_cpu_ptr__5 {
-($ptr:expr, $cpu:expr) => {
-{
-let mut __v: *mut rnd_state;
-__verify_pcpu_ptr__14!();
-__v = (((($ptr) as u64) as *mut rnd_state) as u64).wrapping_add(per_cpu_offset!($cpu)) as *mut rnd_state;
-__v
-}
-};
+    ($x:expr) => {
+        unsafe { __per_cpu_offset[($x) as usize] }
+    };
 }
 
 macro_rules! put_unaligned {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t!($val, $ptr);
-};
+    ($val:expr, $ptr:expr) => {
+        __put_unaligned_t!($val, $ptr);
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -1904,21 +1910,22 @@ __put_unaligned_t!($val, $ptr);
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -1938,18 +1945,19 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_67 {
-}
-
+struct __SlateRecord_find_h_67 {}
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
@@ -1958,29 +1966,27 @@ word
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn find_next_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_next_bit(addr, size, offset) }
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_next_bit(addr, size, offset) }
 }
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1991,38 +1997,42 @@ struct rnd_state {
     s4: u32,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.random32.prandom_bytes_state")]
 extern "C" fn prandom_bytes_state(state: *mut rnd_state, buf: *mut (), mut bytes: u64) {
-let mut ptr: *mut u8 = buf as *mut u8;
-while bytes >= (core::mem::size_of::<u32>() as u64) {
-put_unaligned!(prandom_u32_state(state), ptr as *mut u32);
-let __v1: *mut u8 = ptr;
-ptr = __v1.wrapping_offset(core::mem::size_of::<u32>() as isize);
-bytes = bytes.wrapping_sub(core::mem::size_of::<u32>() as u64);
-}
-if bytes > 0 {
-let mut rem: u32 = prandom_u32_state(state);
-loop {
-let __v6: *mut u8 = ptr;
-ptr = __v6.wrapping_offset(1 as isize);
-unsafe {
-*__v6 = rem as u8;
-}
-bytes = bytes.wrapping_sub(1);
-rem >>= 8i32;
-if bytes <= 0 {
-break;
-}
-}
-}
+    let mut ptr: *mut u8 = buf as *mut u8;
+    while bytes >= (core::mem::size_of::<u32>() as u64) {
+        put_unaligned!(prandom_u32_state(state), ptr as *mut u32);
+        ptr = ptr.wrapping_offset((core::mem::size_of::<u32>() as u64) as isize);
+        bytes = bytes.wrapping_sub(core::mem::size_of::<u32>() as u64);
+    }
+    if bytes > 0 {
+        let mut rem: u32 = prandom_u32_state(state);
+        loop {
+            let __v1: *mut u8 = ptr;
+            ptr = __v1.wrapping_offset(1 as isize);
+            unsafe {
+                *__v1 = rem as u8;
+            }
+            bytes = bytes.wrapping_sub(1);
+            rem >>= BITS_PER_BYTE;
+            if bytes <= 0 {
+                break;
+            }
+        }
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_prandom_u32_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_prandom_bytes_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_prandom_seed_full_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym prandom_u32_state, sym prandom_bytes_state, sym prandom_seed_full_state, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_prandom_u32_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_prandom_bytes_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_prandom_seed_full_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym prandom_u32_state,
+    sym prandom_bytes_state,
+    sym prandom_seed_full_state,
+    options(att_syntax),
+);
 
 fn __seed(x: u32, m: u32) -> u32 {
-if x < m { x.wrapping_add(m) } else { x }
+    if x < m { x.wrapping_add(m) } else { x }
 }
 
 /// prandom_u32_state - seeded pseudo-random number generator.
@@ -2033,24 +2043,22 @@ if x < m { x.wrapping_add(m) } else { x }
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.random32.prandom_u32_state")]
 extern "C" fn prandom_u32_state(state: *mut rnd_state) -> u32 {
-unsafe {
-(*state).s1 = TAUSWORTHE!(unsafe { (*state).s1 }, 6u32, 13u32, 4294967294u32, 18u32);
-}
-unsafe {
-(*state).s2 = TAUSWORTHE!(unsafe { (*state).s2 }, 2u32, 27u32, 4294967288u32, 2u32);
-}
-unsafe {
-(*state).s3 = TAUSWORTHE!(unsafe { (*state).s3 }, 13u32, 21u32, 4294967280u32, 7u32);
-}
-unsafe {
-(*state).s4 = TAUSWORTHE!(unsafe { (*state).s4 }, 3u32, 12u32, 4294967168u32, 13u32);
-}
-(unsafe { (*state).s1 }) ^ unsafe { (*state).s2 } ^ unsafe { (*state).s3 } ^ unsafe { (*state).s4 }
+    unsafe {
+        (*state).s1 = TAUSWORTHE!((*state).s1, 6u32, 13u32, 4294967294u32, 18u32);
+        (*state).s2 = TAUSWORTHE!((*state).s2, 2u32, 27u32, 4294967288u32, 2u32);
+        (*state).s3 = TAUSWORTHE!((*state).s3, 13u32, 21u32, 4294967280u32, 7u32);
+        (*state).s4 = TAUSWORTHE!((*state).s4, 3u32, 12u32, 4294967168u32, 13u32);
+    }
+    unsafe { (*state).s1 ^ (*state).s2 ^ (*state).s3 ^ (*state).s4 }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_prandom_u32_state_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rnd_state) -> u32>, *mut ()>(Some(prandom_u32_state)) };
+static mut __UNIQUE_ID_addressable_prandom_u32_state_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rnd_state) -> u32>, *mut ()>(
+        Some(prandom_u32_state),
+    )
+};
 
 // prandom_bytes_state - get the requested number of pseudo-random bytes
 //
@@ -2062,53 +2070,71 @@ static mut __UNIQUE_ID_addressable_prandom_u32_state_210: *mut () = unsafe { cor
 // For more random results, use get_random_bytes().
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_prandom_bytes_state_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rnd_state, *mut (), u64)>, *mut ()>(Some(prandom_bytes_state)) };
+static mut __UNIQUE_ID_addressable_prandom_bytes_state_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rnd_state, *mut (), u64)>, *mut ()>(
+        Some(prandom_bytes_state),
+    )
+};
 
 /// Only declared here so that it has a prototype when made
 /// non-static for KUnit testing (avoids -Wmissing-prototypes).
 fn prandom_warmup(state: *mut rnd_state) {
-// Calling RNG ten times to satisfy recurrence condition
-prandom_u32_state(state);
-prandom_u32_state(state);
-prandom_u32_state(state);
-prandom_u32_state(state);
-prandom_u32_state(state);
-prandom_u32_state(state);
-prandom_u32_state(state);
-prandom_u32_state(state);
-prandom_u32_state(state);
-prandom_u32_state(state);
+    // Calling RNG ten times to satisfy recurrence condition
+    prandom_u32_state(state);
+    prandom_u32_state(state);
+    prandom_u32_state(state);
+    prandom_u32_state(state);
+    prandom_u32_state(state);
+    prandom_u32_state(state);
+    prandom_u32_state(state);
+    prandom_u32_state(state);
+    prandom_u32_state(state);
+    prandom_u32_state(state);
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.random32.prandom_seed_full_state")]
 extern "C" fn prandom_seed_full_state(pcpu_state: *mut rnd_state) {
-let mut i: i32 = 0;
-loop {
-i = find_next_bit(cpumask_bits!((unsafe { core::ptr::addr_of_mut!(__cpu_possible_mask) }) as *const cpumask), 64u64, i as u64) as i32;
-if (i as u32) >= 64 {
-break;
-}
-let state: *mut rnd_state = per_cpu_ptr__5!(pcpu_state, i);
-let mut seeds: __SlateAlign16<[u32; 4]> = __SlateAlign16([0u32; 4]);
-unsafe { get_random_bytes(core::ptr::addr_of_mut!(seeds.0) as *mut (), core::mem::size_of::<[u32; 4]>() as u64) };
-unsafe {
-(*state).s1 = __seed(seeds.0[0], 2u32);
-}
-unsafe {
-(*state).s2 = __seed(seeds.0[1], 8u32);
-}
-unsafe {
-(*state).s3 = __seed(seeds.0[2], 16u32);
-}
-unsafe {
-(*state).s4 = __seed(seeds.0[3], 128u32);
-}
-prandom_warmup(state);
-i = i.wrapping_add(1);
-}
+    let mut i: i32 = 0;
+    i = 0;
+    loop {
+        i = find_next_bit(
+            cpumask_bits!(
+                core::ptr::addr_of_mut!(__cpu_possible_mask) as *const cpumask
+            ),
+            (64i32 as u32) as u64,
+            i as u64,
+        ) as i32;
+        if (i as u32) >= (64i32 as u32) {
+            break;
+        }
+        let mut __v0: *mut rnd_state;
+        __verify_pcpu_ptr__12!();
+        __v0 = (((pcpu_state as u64) as *mut rnd_state) as u64)
+            .wrapping_add(per_cpu_offset!(i)) as *mut rnd_state;
+        let state: *mut rnd_state = __v0;
+        let mut seeds: __SlateAlign16<[u32; 4]> = __SlateAlign16([0u32; 4]);
+        unsafe {
+            get_random_bytes(
+                core::ptr::addr_of_mut!(seeds.0) as *mut (),
+                core::mem::size_of::<[u32; 4]>() as u64,
+            )
+        };
+        unsafe {
+            (*state).s1 = __seed(seeds.0[0], 2u32);
+            (*state).s2 = __seed(seeds.0[1], 8u32);
+            (*state).s3 = __seed(seeds.0[2], 16u32);
+            (*state).s4 = __seed(seeds.0[3], 128u32);
+        }
+        prandom_warmup(state);
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_prandom_seed_full_state_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rnd_state)>, *mut ()>(Some(prandom_seed_full_state)) };
+static mut __UNIQUE_ID_addressable_prandom_seed_full_state_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rnd_state)>, *mut ()>(
+        Some(prandom_seed_full_state),
+    )
+};

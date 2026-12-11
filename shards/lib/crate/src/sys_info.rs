@@ -47,13 +47,6 @@
 //! actually be atomic in some cases (namely Armv7 + LPAE), but for others we
 //! rely on the access being split into 2x32-bit accesses for a 32-bit quantity
 //! (e.g. a virtual address) and a strong prevailing wind.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! Check at compile time that something is of a particular type.
 //! Always evaluates to 1 so you may use it easily in comparisons.
 //! See linux/instrumentation.h
@@ -78,16 +71,6 @@
 //! strlen("ratelimit") + 1
 //! label
 //! Prevent speculative execution past this barrier.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! This counts to 15. Any more, it will return 16th argument.
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
@@ -386,7 +369,6 @@
 //! is not affected.
 //! Values for SRCU Tree srcu_data ->srcu_reader_flavor, but also used by rcutorture.
 //! Suits me
-//! __MAX_NR_ZONES
 //! percpu_counter batch for local add or sub
 //! Opaque type representing current VMA (vm_area_struct) flag state. Must be
 //! accessed via vma_flags_xxx() helper functions.
@@ -540,8 +522,6 @@
 //! by ptrace_stop to describe the current syscall-stop.
 //! SEIZE used, enable new behavior
 //! See the comment in asm-generic/io.h about ioremap_np().
-//! SYS_INFO_PANIC_CONSOLE_REPLAY is for panic case only, as it needs special
-//! handling which only fits panic case.
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -565,9 +545,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1220,7 +1197,6 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // No such device
@@ -1339,37 +1315,7 @@
 // This includes the protection key value.
 // No need to mask any bits for !PAE
 // Operation is not supported
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2166,56 +2112,77 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__3 {
-() => {
-((core::mem::size_of::<[ctl_table; 1]>() as u64) / (core::mem::size_of::<ctl_table>() as u64)).wrapping_add(__must_be_array__21!() as u64)
-};
-}
-
-/// ARRAY_SIZE - get the number of elements in array @arr
-/// @arr: array to be sized
-macro_rules! ARRAY_SIZE__4 {
-() => {
-((core::mem::size_of::<[*const u8; 8]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__2!() as u64)
-};
+macro_rules! ARRAY_SIZE {
+    () => {
+        ((core::mem::size_of::<[*const u8; 8]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__13!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__9 {
-() => {
-((core::mem::size_of::<[*const u8; 8]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__7!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[*const u8; 8]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__25!() as u64)
+    };
+}
+
+/// ARRAY_SIZE - get the number of elements in array @arr
+/// @arr: array to be sized
+macro_rules! ARRAY_SIZE__11 {
+    () => {
+        ((core::mem::size_of::<[ctl_table; 1]>() as u64)
+                / (core::mem::size_of::<ctl_table>() as u64))
+            .wrapping_add(__must_be_array__5!() as u64)
+    };
 }
 
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_67>() as i32
+    };
+}
+
+const ENOMEM: i32 = 12i32;
+
 macro_rules! GENMASK_INPUT_CHECK {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_67>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2227,33 +2194,37 @@ core::mem::size_of::<__SlateRecord_find_h_67>() as i32
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 macro_rules! GENMASK {
-($h:expr, $l:expr) => {
-GENMASK_TYPE!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE!(u64, $h, $l)
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -2261,62 +2232,163 @@ __is_defined!()
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const MAX_NR_ZONES: i32 = 4i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
+const SYS_INFO_ALL_BT: i32 = 0x00000040i32;
+
+const SYS_INFO_BLOCKED_TASKS: i32 = 0x00000080i32;
+
+const SYS_INFO_FTRACE: i32 = 0x00000010i32;
+
+const SYS_INFO_LOCKS: i32 = 0x00000008i32;
+
+const SYS_INFO_MEM: i32 = 0x00000002i32;
+
+const SYS_INFO_TASKS: i32 = 0x00000001i32;
+
+const SYS_INFO_TIMERS: i32 = 0x00000004i32;
+
+const TASK_UNINTERRUPTIBLE: i32 = 0x00000002i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
-macro_rules! __WRITE_ONCE__10 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, $val) };
-if true {
-break;
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
 }
-};
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
+}
+
+macro_rules! __WRITE_ONCE__11 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, $val)
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -2324,9 +2396,13 @@ macro_rules! ____or {
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2336,52 +2412,55 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros(
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__2 {
-() => {
-core::mem::size_of::<__SlateRecord_sys_info_c_43>() as i32
-};
+macro_rules! __must_be_array__5 {
+    () => {
+        core::mem::size_of::<__SlateRecord_sys_info_c_133>() as i32
+    };
 }
 
-macro_rules! __must_be_array__7 {
-() => {
-core::mem::size_of::<__SlateRecord_sys_info_c_104>() as i32
-};
+macro_rules! __must_be_array__13 {
+    () => {
+        core::mem::size_of::<__SlateRecord_sys_info_c_104>() as i32
+    };
 }
 
-macro_rules! __must_be_array__21 {
-() => {
-core::mem::size_of::<__SlateRecord_sys_info_c_133>() as i32
-};
+macro_rules! __must_be_array__25 {
+    () => {
+        core::mem::size_of::<__SlateRecord_sys_info_c_43>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// The following macros are non-atomic versions of their non-underscored
 /// counterparts.
 macro_rules! __set_bit__2 {
-($nr:expr, $addr:expr) => {
-if (unsafe { __slate_intrinsic_a39e427d3b6c2df4($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___set_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___set_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__5!($nr, $addr);
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -2407,36 +2486,61 @@ ___set_bit(($nr) as u64, ($addr) as *mut u64);
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__5 {
+    ($nr:expr, $addr:expr) => {
+        if (unsafe {
+            __slate_intrinsic_a39e427d3b6c2df4($nr)
+                && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+        }) && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___set_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___set_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 /// kcsan_check_write - check regular write access for races
@@ -2444,21 +2548,34 @@ macro_rules! is_signed_type {
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32 << 0i32);
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
+}
+
+macro_rules! register_sysctl_init {
+    ($path:expr, $table:expr) => {
+        unsafe {
+            __register_sysctl_init(
+                ($path) as *const u8,
+                $table,
+                c"sys_info_sysctls".as_ptr() as *const u8,
+                ARRAY_SIZE__11!(),
+            )
+        };
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2469,21 +2586,22 @@ macro_rules! likely {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2497,8 +2615,19 @@ unsafe extern "C" {
     fn match_string(arg0: *const *const u8, arg1: u64, arg2: *const u8) -> i32;
     fn scnprintf(arg0: *mut u8, arg1: u64, arg2: *const u8, ...) -> i32;
     fn ftrace_dump(arg0: u32);
-    fn proc_dostring(arg0: *const ctl_table, arg1: i32, arg2: *mut (), arg3: *mut u64, arg4: *mut i64) -> i32;
-    fn __register_sysctl_init(arg0: *const u8, arg1: *const ctl_table, arg2: *const u8, arg3: u64);
+    fn proc_dostring(
+        arg0: *const ctl_table,
+        arg1: i32,
+        arg2: *mut (),
+        arg3: *mut u64,
+        arg4: *mut i64,
+    ) -> i32;
+    fn __register_sysctl_init(
+        arg0: *const u8,
+        arg1: *const ctl_table,
+        arg2: *const u8,
+        arg3: u64,
+    );
     fn sysrq_timer_list_show();
     fn kfree(arg0: *const ());
     fn __compiletime_assert_387();
@@ -2528,10 +2657,9 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2540,38 +2668,33 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2693,9 +2816,8 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2712,9 +2834,7 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_67 {
-}
-
+struct __SlateRecord_find_h_67 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2722,14 +2842,13 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[inline(always)]
 fn generic___set_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-unsafe {
-*p = *p | mask;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p |= mask;
+    }
 }
 
 // const_*() definitions provide good compile-time optimizations when
@@ -2740,28 +2859,33 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[inline(always)]
-fn arch___set_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___set_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btsq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
@@ -2769,47 +2893,53 @@ word
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 #[inline(always)]
 fn instrument_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_write!(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2820,62 +2950,80 @@ kcsan_check_write!(v, size);
 // the userspace.
 #[inline(always)]
 fn ___set_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___set_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn IS_ERR_OR_NULL(ptr: *const ()) -> bool {
-unlikely!(ptr.is_null()) != 0 || IS_ERR_VALUE!(ptr as u64) != 0
+    unlikely!(ptr.is_null()) != 0 || IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_sys_info_c_43 {
-}
-
+struct __SlateRecord_sys_info_c_43 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_sys_info_c_84 {
-}
-
+struct __SlateRecord_sys_info_c_84 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_sys_info_c_84_2 {
-}
-
+struct __SlateRecord_sys_info_c_84_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_sys_info_c_104 {
-}
-
+struct __SlateRecord_sys_info_c_104 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_sys_info_c_133 {
-}
+struct __SlateRecord_sys_info_c_133 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const DUMP_ALL: u32 = 1;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[inline(always)]
 fn find_next_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_next_bit(addr, size, offset) }
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_next_bit(addr, size, offset) }
 }
 
 #[repr(C)]
@@ -2883,7 +3031,6 @@ unsafe { _find_next_bit(addr, size, offset) }
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -2896,17 +3043,20 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
-core::arch::global_asm!(".section\t\".initcall4.init\", \"a\"\t\t\n__initcall__kmod_sys_info__511_136_sys_info_sysctl_init4:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym sys_info_sysctl_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall4.init\", \"a\"\t\t\n__initcall__kmod_sys_info__511_136_sys_info_sysctl_init4:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym sys_info_sysctl_init,
+    options(att_syntax),
+);
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
 // ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -2947,14 +3097,12 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
     lock: spinlock,
     head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2966,14 +3114,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2982,21 +3128,18 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
-fn debug_show_all_locks() {
-}
+fn debug_show_all_locks() {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3011,20 +3154,30 @@ struct ctl_table {
     extra2: *mut (),
 }
 
+impl ctl_table {
+    const ZERO: Self = Self {
+        procname: core::ptr::null(),
+        data: core::ptr::null_mut(),
+        maxlen: 0i32,
+        mode: 0u16,
+        proc_handler: None,
+        poll: core::ptr::null_mut(),
+        extra1: core::ptr::null_mut(),
+        extra2: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 #[inline(always)]
 fn __free_kfree(p: *mut ()) {
-let _T: *mut () = unsafe { *(p as *mut *mut ()) };
-if !IS_ERR_OR_NULL(_T as *const ()) {
-unsafe { kfree(_T as *const ()) };
-}
+    let _T: *mut () = unsafe { *(p as *mut *mut ()) };
+    if !IS_ERR_OR_NULL(_T as *const ()) {
+        unsafe { kfree(_T as *const ()) };
+    }
 }
 
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -3032,149 +3185,162 @@ unsafe { kfree(_T as *const ()) };
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_387() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("388: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 388b - ., 3; .popsection\n# {0}", const 388 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_387() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "388: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 388b - ., 3; .popsection\n# {0}",
+                const 388i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 // VMA basic access permission flags
@@ -3220,7 +3386,13 @@ _kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
 // provides safe operation for get_user_pages(), folio_mkclean() and
 // other calls that race to set up page table entries.
 fn show_mem() {
-unsafe { __show_mem(0u32, core::ptr::null::<__SlateRecord_nodemask_types_h_17>(), 3i32) };
+    unsafe {
+        __show_mem(
+            0u32,
+            core::ptr::null::<__SlateRecord_nodemask_types_h_17>(),
+            MAX_NR_ZONES.wrapping_sub(1),
+        )
+    };
 }
 
 // Mask used for checking in page_pool_page_is_pp() below. page->pp_magic is
@@ -3229,15 +3401,31 @@ unsafe { __show_mem(0u32, core::ptr::null::<__SlateRecord_nodemask_types_h_17>()
 // bits used for the DMA index. page_is_pfmemalloc() is checked in
 // __page_pool_put_page() to avoid recycling the pfmemalloc page.
 fn trigger_all_cpu_backtrace() -> bool {
-unsafe { cpumask_backtrace(core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask, 1i32.wrapping_neg()) };
-true
+    unsafe {
+        cpumask_backtrace(
+            core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask,
+            -1i32,
+        )
+    };
+    true
 }
 
 fn show_state() {
-unsafe { show_state_filter(0u32) };
+    unsafe { show_state_filter(0u32) };
 }
 
-static si_names: __SlateAlign16<[*const u8; 8]> = __SlateAlign16([(b"tasks\0".as_ptr() as *mut u8) as *const u8, (b"mem\0".as_ptr() as *mut u8) as *const u8, (b"timers\0".as_ptr() as *mut u8) as *const u8, (b"locks\0".as_ptr() as *mut u8) as *const u8, (b"ftrace\0".as_ptr() as *mut u8) as *const u8, (b"\0".as_ptr() as *mut u8) as *const u8, (b"all_bt\0".as_ptr() as *mut u8) as *const u8, (b"blocked_tasks\0".as_ptr() as *mut u8) as *const u8]);
+static si_names: __SlateAlign16<[*const u8; 8]> = __SlateAlign16(
+    [
+        c"tasks".as_ptr() as *const u8,
+        c"mem".as_ptr() as *const u8,
+        c"timers".as_ptr() as *const u8,
+        c"locks".as_ptr() as *const u8,
+        c"ftrace".as_ptr() as *const u8,
+        c"".as_ptr() as *const u8,
+        c"all_bt".as_ptr() as *const u8,
+        c"blocked_tasks".as_ptr() as *const u8,
+    ],
+);
 
 /// Default kernel sys_info mask.
 /// If a kernel module calls sys_info() with "parameter == 0", then
@@ -3247,184 +3435,278 @@ static mut kernel_si_mask: u64 = unsafe { core::mem::zeroed() };
 /// Expecting string like "xxx_sys_info=tasks,mem,timers,locks,ftrace,..."
 #[unsafe(no_mangle)]
 extern "C" fn sys_info_parse_param(str: *mut u8) -> u64 {
-let mut si_bits: u64 = 0;
-let mut s: *mut u8 = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-s = str;
-loop {
-let __v0: *mut u8 = unsafe { strsep(core::ptr::addr_of_mut!(s), c",".as_ptr() as *const u8) };
-let name: *mut u8 = __v0;
-if !(!__v0.is_null() && (unsafe { *name }) != 0) {
-break;
-}
-i = unsafe { match_string(core::ptr::addr_of!(si_names.0) as *const *const u8, ARRAY_SIZE__4!(), name as *const u8) };
-if i >= 0 {
-__set_bit__2!(i, core::ptr::addr_of_mut!(si_bits));
-}
-}
-si_bits
-}
-
-fn sys_info_write_handler(table: *const ctl_table, buffer: *mut (), lenp: *mut u64, ppos: *mut i64, si_bits_global: *mut u64) -> i32 {
-let mut si_bits: u64 = 0;
-let ret: i32 = unsafe { proc_dostring(table, 1i32, buffer, lenp, ppos) };
-if ret != 0 {
-return ret;
-}
-si_bits = sys_info_parse_param((unsafe { (*table).data }) as *mut u8);
-// The access to the global value is not synchronized.
-loop {
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_509() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__10!(*si_bits_global, si_bits);
-if true {
-break;
-}
-}
-0
+    let mut si_bits: u64 = 0;
+    let mut s: *mut u8 = core::ptr::null_mut();
+    let mut name: *mut u8 = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    s = str;
+    loop {
+        let __v0: *mut u8 = unsafe {
+            strsep(core::ptr::addr_of_mut!(s), c",".as_ptr() as *const u8)
+        };
+        name = __v0;
+        if !(!::slate_support::opaque_is_null(__v0) && (unsafe { *name }) != 0) {
+            break;
+        }
+        i = unsafe {
+            match_string(
+                core::ptr::addr_of!(si_names.0) as *const *const u8,
+                ARRAY_SIZE__9!(),
+                name as *const u8,
+            )
+        };
+        if i >= 0 {
+            __set_bit__2!(i, core::ptr::addr_of_mut!(si_bits));
+        }
+    }
+    si_bits
 }
 
-fn sys_info_read_handler(table: *const ctl_table, buffer: *mut (), lenp: *mut u64, ppos: *mut i64, si_bits_global: *mut u64) -> i32 {
-let mut si_bits: u64 = 0;
-let mut len: u32 = 0;
-let mut delim: *mut u8 = c"".as_ptr() as *mut u8;
-let mut i: u32 = 0;
-// The access to the global value is not synchronized.
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_510() };
-unsafe { core::hint::unreachable_unchecked() };
+fn sys_info_write_handler(
+    table: *const ctl_table,
+    buffer: *mut (),
+    lenp: *mut u64,
+    ppos: *mut i64,
+    si_bits_global: *mut u64,
+) -> i32 {
+    let mut si_bits: u64 = 0;
+    let mut ret: i32 = 0;
+    ret = unsafe { proc_dostring(table, 1i32, buffer, lenp, ppos) };
+    if ret != 0 {
+        return ret;
+    }
+    si_bits = sys_info_parse_param(unsafe { (*table).data as *mut u8 });
+    // The access to the global value is not synchronized.
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_509() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__11!(*si_bits_global, si_bits);
+    }
+    0
 }
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(si_bits_global as *const u64) };
-si_bits = __v0;
-loop {
-i = find_next_bit(core::ptr::addr_of_mut!(si_bits) as *const u64, ((core::mem::size_of::<[*const u8; 8]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(core::mem::size_of::<__SlateRecord_sys_info_c_84>() as u64), i as u64) as u32;
-if (i as u64) >= ((core::mem::size_of::<[*const u8; 8]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(core::mem::size_of::<__SlateRecord_sys_info_c_84_2>() as u64) {
-break;
-}
-if (unsafe { *si_names.0[i as usize] }) != 0 {
-let __v2: i32 = unsafe { scnprintf((((*table).data as *const u8).wrapping_offset(len as isize) as *mut ()) as *mut u8, ((*table).maxlen as u32).wrapping_sub(len) as u64, c"%s%s".as_ptr() as *const u8, delim, si_names.0[i as usize]) };
-len = len.wrapping_add(__v2 as u32);
-delim = c",".as_ptr() as *mut u8;
-}
-i = i.wrapping_add(1);
-}
-unsafe { proc_dostring(table, 0i32, buffer, lenp, ppos) }
+
+fn sys_info_read_handler(
+    table: *const ctl_table,
+    buffer: *mut (),
+    lenp: *mut u64,
+    ppos: *mut i64,
+    si_bits_global: *mut u64,
+) -> i32 {
+    let mut si_bits: u64 = 0;
+    let mut len: u32 = 0;
+    let mut delim: *mut u8 = c"".as_ptr() as *mut u8;
+    let mut i: u32 = 0;
+    // The access to the global value is not synchronized.
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_510() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe { core::ptr::read_volatile(si_bits_global as *const u64) };
+    si_bits = __v0;
+    i = 0;
+    loop {
+        i = find_next_bit(
+            core::ptr::addr_of_mut!(si_bits) as *const u64,
+            ((core::mem::size_of::<[*const u8; 8]>() as u64)
+                    / (core::mem::size_of::<*const u8>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_sys_info_c_84>() as i32) as u64,
+                ),
+            i as u64,
+        ) as u32;
+        if (i as u64)
+            >= ((core::mem::size_of::<[*const u8; 8]>() as u64)
+                    / (core::mem::size_of::<*const u8>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_sys_info_c_84_2>() as i32) as u64,
+                ) {
+            break;
+        }
+        if (unsafe { *si_names.0[i as usize] }) != 0 {
+            len = len
+                .wrapping_add(
+                    unsafe {
+                        scnprintf(
+                            (((*table).data as *const u8).wrapping_offset(len as isize)
+                                as *mut ()) as *mut u8,
+                            ((*table).maxlen as u32).wrapping_sub(len) as u64,
+                            c"%s%s".as_ptr() as *const u8,
+                            delim,
+                            si_names.0[i as usize],
+                        ) as u32
+                    },
+                );
+            delim = c",".as_ptr() as *mut u8;
+        }
+        i = i.wrapping_add(1);
+    }
+    unsafe { proc_dostring(table, 0i32, buffer, lenp, ppos) }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.sys_info.sysctl_sys_info_handler")]
-extern "C" fn sysctl_sys_info_handler(ro_table: *const ctl_table, write: i32, buffer: *mut (), lenp: *mut u64, ppos: *mut i64) -> i32 {
-let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_11: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut table: ctl_table = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(table) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 56usize);
-}
-let mut i: u32 = 0;
-let mut maxlen: u64 = 0;
-while (i as u64) < ARRAY_SIZE__9!() {
-let __v0: u64 = unsafe { strlen(si_names.0[i as usize]) }.wrapping_add(1);
-maxlen = maxlen.wrapping_add(__v0);
-i = i.wrapping_add(1);
-}
-let mut names: *mut u8 = unsafe { core::mem::zeroed() };
-let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(names) as *mut _;
-let __slate_cleanup_6 = ::slate_support::Guard(&mut || __free_kfree(__slate_cleanup_ptr_6 as *mut _));
-let mut __v7: *mut ();
-let mut __v8: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(maxlen, 3264u32, unsafe { *{
-__slate_compound_9 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_9)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(maxlen, 3264u32, unsafe { *{
-__slate_compound_11 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_11)
-} });
-}
-__v8 = _res;
-__v7 = __v8;
-names = __v7 as *mut u8;
-if names.is_null() {
-return 12i32.wrapping_neg();
-}
-table = unsafe { *ro_table };
-table.data = names as *mut ();
-table.maxlen = maxlen as i32;
-if write != 0 {
-return sys_info_write_handler(core::ptr::addr_of_mut!(table) as *const ctl_table, buffer, lenp, ppos, (unsafe { (*ro_table).data }) as *mut u64);
-} else {
-return sys_info_read_handler(core::ptr::addr_of_mut!(table) as *const ctl_table, buffer, lenp, ppos, (unsafe { (*ro_table).data }) as *mut u64);
-}
+extern "C" fn sysctl_sys_info_handler(
+    ro_table: *const ctl_table,
+    write: i32,
+    buffer: *mut (),
+    lenp: *mut u64,
+    ppos: *mut i64,
+) -> i32 {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut table: ctl_table = ctl_table::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(table) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 56usize) };
+    }
+    let mut i: u32 = 0;
+    let mut maxlen: u64 = 0;
+    maxlen = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE!() {
+        maxlen = maxlen
+            .wrapping_add(unsafe { strlen(si_names.0[i as usize]).wrapping_add(1) });
+        i = i.wrapping_add(1);
+    }
+    let mut names: *mut u8 = core::ptr::null_mut();
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(names) as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __free_kfree(__slate_cleanup_ptr_1 as *mut _),
+    );
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            maxlen,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            maxlen,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                }
+            },
+        );
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    names = __v2 as *mut u8;
+    if ::slate_support::opaque_is_null(names) {
+        return ENOMEM.wrapping_neg();
+    }
+    table = unsafe { *ro_table };
+    table.data = names as *mut ();
+    table.maxlen = maxlen as i32;
+    if write != 0 {
+        return sys_info_write_handler(
+            core::ptr::addr_of_mut!(table) as *const ctl_table,
+            buffer,
+            lenp,
+            ppos,
+            unsafe { (*ro_table).data as *mut u64 },
+        );
+    } else {
+        return sys_info_read_handler(
+            core::ptr::addr_of_mut!(table) as *const ctl_table,
+            buffer,
+            lenp,
+            ppos,
+            unsafe { (*ro_table).data as *mut u64 },
+        );
+    }
 }
 
-static sys_info_sysctls: __SlateAlign16<[ctl_table; 1]> = __SlateAlign16([{
-let mut __t0: ctl_table = unsafe { core::mem::zeroed() };
-__t0.procname = (b"kernel_sys_info\0".as_ptr() as *mut u8) as *const u8;
-__t0.data = (unsafe { core::ptr::addr_of_mut!(kernel_si_mask) }) as *mut ();
-__t0.maxlen = (core::mem::size_of::<u64>() as u64) as i32;
-__t0.mode = 420u16;
-__t0.proc_handler = Some(sysctl_sys_info_handler);
-__t0
-}]);
+static sys_info_sysctls: __SlateAlign16<[ctl_table; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: ctl_table = unsafe { core::mem::zeroed() };
+            __t0.procname = c"kernel_sys_info".as_ptr() as *const u8;
+            __t0.data = core::ptr::addr_of_mut!(kernel_si_mask) as *mut ();
+            __t0.maxlen = core::mem::size_of::<u64>() as i32;
+            __t0.mode = 0o644u16;
+            __t0.proc_handler = Some(sysctl_sys_info_handler);
+            __t0
+        },
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn sys_info_sysctl_init() -> i32 {
-unsafe { __register_sysctl_init(c"kernel".as_ptr() as *const u8, core::ptr::addr_of!(sys_info_sysctls.0) as *const ctl_table, c"sys_info_sysctls".as_ptr() as *const u8, ARRAY_SIZE__3!()) };
-0
+    register_sysctl_init!(
+        c"kernel".as_ptr() as *mut u8,
+        core::ptr::addr_of!(sys_info_sysctls.0) as *const ctl_table
+    );
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_sys_info_sysctl_init_512: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(sys_info_sysctl_init)) };
+static mut __UNIQUE_ID_addressable_sys_info_sysctl_init_512: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(sys_info_sysctl_init),
+    )
+};
 
 fn __sys_info(si_mask: u64) {
-if si_mask & 1 != 0 {
-show_state();
-}
-if si_mask & 2 != 0 {
-show_mem();
-}
-if si_mask & 4 != 0 {
-unsafe { sysrq_timer_list_show() };
-}
-if si_mask & 8 != 0 {
-debug_show_all_locks();
-}
-if si_mask & 16 != 0 {
-unsafe { ftrace_dump(1u32) };
-}
-if si_mask & 64 != 0 {
-trigger_all_cpu_backtrace();
-}
-if si_mask & 128 != 0 {
-unsafe { show_state_filter(2u32) };
-}
+    if si_mask & (SYS_INFO_TASKS as u64) != 0 {
+        show_state();
+    }
+    if si_mask & (SYS_INFO_MEM as u64) != 0 {
+        show_mem();
+    }
+    if si_mask & (SYS_INFO_TIMERS as u64) != 0 {
+        unsafe { sysrq_timer_list_show() };
+    }
+    if si_mask & (SYS_INFO_LOCKS as u64) != 0 {
+        debug_show_all_locks();
+    }
+    if si_mask & (SYS_INFO_FTRACE as u64) != 0 {
+        unsafe { ftrace_dump(DUMP_ALL) };
+    }
+    if si_mask & (SYS_INFO_ALL_BT as u64) != 0 {
+        trigger_all_cpu_backtrace();
+    }
+    if si_mask & (SYS_INFO_BLOCKED_TASKS as u64) != 0 {
+        unsafe { show_state_filter(TASK_UNINTERRUPTIBLE as u32) };
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn sys_info(__v0: u64) {
-__sys_info(if __v0 != 0 { __v0 } else { unsafe { kernel_si_mask } });
+extern "C" fn sys_info(si_mask: u64) {
+    __sys_info(if si_mask != 0 { si_mask } else { unsafe { kernel_si_mask } });
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

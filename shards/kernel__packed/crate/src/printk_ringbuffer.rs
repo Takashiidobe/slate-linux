@@ -173,7 +173,6 @@
 //! Pointers end up being checked by the normal C type rules at the actual
 //! comparison, and these expressions only need to be careful to not cause
 //! warnings for pointer use.
-//! No such file or directory
 //! Value too large for defined data type
 //! IS_ERR_VALUE - Detect an error pointer.
 //! @x: The pointer to check.
@@ -517,9 +516,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1192,7 +1188,6 @@
 // Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Generate a per-CPU add to memory instruction and optimize code
 // if one is added or subtracted.
 // Add return operation
@@ -1916,17 +1911,17 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// @a is a power of 2 value
-macro_rules! ALIGN {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL!($x, $a)
-};
+macro_rules! ALIGN__2 {
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL!($x, $a)
+    };
 }
 
 /// @a is a power of 2 value
-macro_rules! ALIGN__2 {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL__2!($x, $a)
-};
+macro_rules! ALIGN {
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL__2!($x, $a)
+    };
 }
 
 /// Initiating Logical Value Overflows
@@ -1946,221 +1941,258 @@ __ALIGN_KERNEL__2!($x, $a)
 ///     index of the descriptor array (see Req3 above) and the ID value is such
 ///     that it will overflow on the second wrap.
 macro_rules! BLK0_LPOS {
-($sz_bits:expr) => {
-_DATA_SIZE!($sz_bits).wrapping_neg()
-};
+    ($sz_bits:expr) => {
+        _DATA_SIZE!($sz_bits).wrapping_neg()
+    };
 }
 
 macro_rules! BLK_DATALESS {
-($blk:expr) => {
-LPOS_DATALESS!(unsafe { (*$blk).begin }) != 0 && LPOS_DATALESS!(unsafe { (*$blk).next }) != 0
-};
+    ($blk:expr) => {
+        (unsafe { LPOS_DATALESS!((*$blk).begin) }) != 0
+            && (unsafe { LPOS_DATALESS!((*$blk).next) }) != 0
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 /// Determine the data array index from a logical position.
 macro_rules! DATA_INDEX {
-($data_ring:expr, $lpos:expr) => {
-($lpos) & DATA_SIZE_MASK!($data_ring)
-};
+    ($data_ring:expr, $lpos:expr) => {
+        ($lpos) & DATA_SIZE_MASK!($data_ring)
+    };
 }
 
 macro_rules! DATA_SIZE_MASK {
-($data_ring:expr) => {
-DATA_SIZE!($data_ring).wrapping_sub(1)
-};
+    ($data_ring:expr) => {
+        DATA_SIZE!($data_ring).wrapping_sub(1)
+    };
 }
 
 macro_rules! DATA_SIZE {
-($data_ring:expr) => {
-_DATA_SIZE!(unsafe { (*$data_ring).size_bits })
-};
+    ($data_ring:expr) => {
+        unsafe { _DATA_SIZE!((*$data_ring).size_bits) }
+    };
 }
 
 /// Get the logical position at index 0 of the current wrap.
 macro_rules! DATA_THIS_WRAP_START_LPOS {
-($data_ring:expr, $lpos:expr) => {
-($lpos) & !DATA_SIZE_MASK!($data_ring)
-};
+    ($data_ring:expr, $lpos:expr) => {
+        ($lpos) & !DATA_SIZE_MASK!($data_ring)
+    };
 }
 
 /// Determine how many times the data array has wrapped.
 macro_rules! DATA_WRAPS {
-($data_ring:expr, $lpos:expr) => {
-($lpos) >> unsafe { (*$data_ring).size_bits }
-};
+    ($data_ring:expr, $lpos:expr) => {
+        ($lpos) >> unsafe { (*$data_ring).size_bits }
+    };
 }
 
 macro_rules! DESC0_ID {
-($ct_bits:expr) => {
-DESC_ID!(_DESCS_COUNT!($ct_bits).wrapping_add(1).wrapping_neg())
-};
+    ($ct_bits:expr) => {
+        DESC_ID!(_DESCS_COUNT!($ct_bits).wrapping_add(1).wrapping_neg())
+    };
 }
 
 macro_rules! DESC0_SV {
-($ct_bits:expr) => {
-DESC_SV!(DESC0_ID!($ct_bits), 3i32)
-};
+    ($ct_bits:expr) => {
+        DESC_SV!(DESC0_ID!($ct_bits), desc_reusable)
+    };
 }
 
 macro_rules! DESCS_COUNT_MASK {
-($desc_ring:expr) => {
-DESCS_COUNT!($desc_ring).wrapping_sub(1)
-};
+    ($desc_ring:expr) => {
+        DESCS_COUNT!($desc_ring).wrapping_sub(1)
+    };
 }
 
 macro_rules! DESCS_COUNT {
-($desc_ring:expr) => {
-_DESCS_COUNT!(unsafe { (*$desc_ring).count_bits })
-};
+    ($desc_ring:expr) => {
+        unsafe { _DESCS_COUNT!((*$desc_ring).count_bits) }
+    };
 }
 
 /// Get the ID for the same index of the previous wrap as the given ID.
 macro_rules! DESC_ID_PREV_WRAP {
-($desc_ring:expr, $id:expr) => {
-DESC_ID!($id.wrapping_sub(DESCS_COUNT!($desc_ring)))
-};
-}
-
-macro_rules! DESC_ID__2 {
-($sv:expr) => {
-(($sv) as u64) & 4611686018427387903u64
-};
+    ($desc_ring:expr, $id:expr) => {
+        DESC_ID!($id.wrapping_sub(DESCS_COUNT!($desc_ring)))
+    };
 }
 
 macro_rules! DESC_ID {
-($sv:expr) => {
-($sv) & 4611686018427387903u64
-};
+    ($sv:expr) => {
+        ($sv) & !(3u64 << 64i32.wrapping_sub(2i32))
+    };
+}
+
+macro_rules! DESC_ID__2 {
+    ($sv:expr) => {
+        (($sv) as u64) & !(3u64 << 64i32.wrapping_sub(2i32))
+    };
 }
 
 /// Determine the desc array index from an ID or sequence number.
 macro_rules! DESC_INDEX {
-($desc_ring:expr, $n:expr) => {
-($n) & DESCS_COUNT_MASK!($desc_ring)
-};
+    ($desc_ring:expr, $n:expr) => {
+        ($n) & DESCS_COUNT_MASK!($desc_ring)
+    };
 }
 
 macro_rules! DESC_STATE {
-($sv:expr) => {
-3 & ($sv) >> 62i32
-};
+    ($sv:expr) => {
+        3 & ($sv) >> 64i32.wrapping_sub(2i32)
+    };
 }
 
 macro_rules! DESC_SV {
-($id:expr, $state:expr) => {
-(($state) as u64) << 62i32 | $id
-};
+    ($id:expr, $state:expr) => {
+        (($state) as u64) << 64i32.wrapping_sub(2i32) | $id
+    };
 }
+
+const EINVAL: i32 = 22i32;
+
+const EMPTY_LINE_LPOS: i32 = 0x3i32;
+
+const ENOENT: i32 = 2i32;
+
+const FAILED_LPOS: i32 = 0x1i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 /// Determine if a logical position refers to a data-less block.
 macro_rules! LPOS_DATALESS {
-($lpos:expr) => {
-($lpos) & 1
-};
+    ($lpos:expr) => {
+        ($lpos) & 1
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
+}
+
+macro_rules! X86_EFLAGS_IF {
+    () => {
+        _BITUL!(9i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _DATA_SIZE {
-($sz_bits:expr) => {
-1u64 << $sz_bits
-};
+    ($sz_bits:expr) => {
+        1u64 << $sz_bits
+    };
 }
 
 macro_rules! _DESCS_COUNT {
-($ct_bits:expr) => {
-1u64 << $ct_bits
-};
+    ($ct_bits:expr) => {
+        1u64 << $ct_bits
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u32).wrapping_sub(1))
+    };
 }
 
 macro_rules! __ALIGN_KERNEL__2 {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as u32).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
+    };
 }
 
 macro_rules! __READ_ONCE__2 {
-($x:expr) => {
-unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i64) }
-};
+    ($x:expr) => {
+        unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i64) }
+    };
 }
 
 macro_rules! __WRITE_ONCE__11 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, $val)
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 macro_rules! __cmp_once__2 {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = $x;
-let __v3: $type = ($y) as $type;
-__v = if __v2 < __v3 { __v2 } else { __v3 };
-__v
-}
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = $x;
+            let __UNIQUE_ID_y__1: $type = ($y) as $type;
+            __v = if __UNIQUE_ID_x__1 < __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2170,66 +2202,85 @@ __v
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__60 {
-() => {
-((const { core::mem::size_of::<__SlateRecord_types_h_197>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<__SlateRecord_types_h_197>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<__SlateRecord_types_h_197>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<__SlateRecord_types_h_197>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__65 {
+    () => {
+        ((const { core::mem::size_of::<__SlateRecord_types_h_195>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<__SlateRecord_types_h_195>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<__SlateRecord_types_h_195>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<__SlateRecord_types_h_195>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__14 {
-() => {
-((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 macro_rules! __smp_mb__after_atomic {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! __u64seq_to_ulseq {
-($u64seq:expr) => {
-$u64seq
-};
+    ($u64seq:expr) => {
+        $u64seq
+    };
 }
 
 macro_rules! __ulseq_to_u64seq {
-($ulseq:expr) => {
-$ulseq
-};
+    ($ulseq:expr) => {
+        $ulseq
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 /// kcsan_check_read_write - check regular read-write access for races
@@ -2237,52 +2288,33 @@ kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 3i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 1i32 | 1i32 << 0i32);
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kcsan_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kcsan_rmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! local_irq_restore {
-($flags:expr) => {
-loop {
-raw_local_irq_restore!($flags);
-if true {
-break;
-}
-}
-};
+    ($flags:expr) => {
+        raw_local_irq_restore!($flags);
+    };
 }
 
-macro_rules! local_irq_save__2 {
-($flags:expr) => {
-loop {
-raw_local_irq_save__2!($flags);
-if true {
-break;
-}
-}
-};
+macro_rules! local_irq_save {
+    ($flags:expr) => {
+        raw_local_irq_save!($flags);
+    };
 }
 
 /// min_t - return minimum of two values, using the specified type
@@ -2290,67 +2322,60 @@ break;
 /// @x: first value
 /// @y: second value
 macro_rules! min_t__2 {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once__2!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once__2!($type, $x, $y)
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! raw_check_bogus_irq_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! raw_local_irq_restore {
-($flags:expr) => {
-loop {
-typecheck!(u64);
-raw_check_bogus_irq_restore!();
-arch_local_irq_restore($flags);
-if true {
-break;
-}
-}
-};
+    ($flags:expr) => {
+        typecheck!(u64);
+        raw_check_bogus_irq_restore!();
+        arch_local_irq_restore($flags);
+    };
 }
 
-macro_rules! raw_local_irq_save__2 {
-($flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe {
-$flags = arch_local_irq_save();
-}
-if true {
-break;
-}
-}
-};
+macro_rules! raw_local_irq_save {
+    ($flags:expr) => {
+        typecheck!(u64);
+        $flags = arch_local_irq_save();
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2369,13 +2394,18 @@ unsafe extern "C" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
+impl __SlateRecord_types_h_195 {
+    const ZERO: Self = Self {
+        counter: 0i64,
+    };
+}
 
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 #[repr(C, align(16))]
@@ -2384,13 +2414,11 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2511,87 +2539,101 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[inline(always)]
 fn instrument_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_read_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_read_write!(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}", const 2 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}",
+                    const 2i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn native_save_fl() -> u64 {
-let mut flags: u64 = 0;
-// "=rm" is safe here, because "pop" adjusts the stack before
-// it evaluates its effective address -- this is part of the
-// documented behavior of the "pop" instruction.
-unsafe {
-let __t0: u64;
-core::arch::asm!("# __raw_save_flags\n\tpushf ; pop {0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-flags = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-// no input
-flags
+    let mut flags: u64 = 0;
+    // "=rm" is safe here, because "pop" adjusts the stack before
+    // it evaluates its effective address -- this is part of the
+    // documented behavior of the "pop" instruction.
+    unsafe {
+        core::arch::asm!(
+            "# __raw_save_flags\n\tpushf ; pop {0:r}",
+            lateout(reg) flags,
+            options(nostack, att_syntax),
+        );
+    } // no input
+    flags
 }
 
 #[inline(always)]
 fn native_irq_disable() {
-unsafe {
-core::arch::asm!("cli", options(nostack, att_syntax));
+    unsafe {
+        core::arch::asm!("cli", options(nostack, att_syntax));
+    }
 }
-}
+
+const desc_miss: i32 = -1;
+
+const desc_reserved: i32 = 0;
+
+const desc_committed: i32 = 1;
+
+const desc_finalized: i32 = 2;
+
+const desc_reusable: i32 = 3;
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2605,354 +2647,488 @@ mod __slate_bits {
 
 #[inline(always)]
 fn native_irq_enable() {
-unsafe {
-core::arch::asm!("sti", options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-fn arch_atomic64_read(v: *const __SlateRecord_types_h_197) -> i64 {
-__READ_ONCE__2!((*v).counter)
+    unsafe {
+        core::arch::asm!("sti", options(nostack, att_syntax));
+    }
 }
 
 #[inline(always)]
-fn arch_atomic64_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-__WRITE_ONCE__11!((*v).counter, i);
+fn arch_atomic64_read(v: *const __SlateRecord_types_h_195) -> i64 {
+    unsafe { __READ_ONCE__2!((*v).counter) }
 }
 
 #[inline(always)]
-fn arch_atomic64_inc(mut v: *mut __SlateRecord_types_h_197) {
-unsafe {
-core::arch::asm!("lock incq ({0:r})\n# {1}", in(reg) core::ptr::addr_of_mut!((*v).counter), in(reg) core::ptr::addr_of!((*v).counter), options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-fn arch_atomic64_cmpxchg(v: *mut __SlateRecord_types_h_197, mut __old: i64, mut __new: i64) -> i64 {
-let mut __v0: i64;
-let mut __ret: i64 = 0;
-match (const { core::mem::size_of::<i64>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u8;
-unsafe {
-let __t0: u64;
-core::arch::asm!("lock cmpxchgb {1:r}, ({0:r})", in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t0, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t0 as u64) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u16;
-unsafe {
-let __t1: u64;
-core::arch::asm!("lock cmpxchgw {1:r}, ({0:r})", in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t1, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t1 as u64) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u32;
-unsafe {
-let __t2: u64;
-core::arch::asm!("lock cmpxchgl {1:r}, ({0:r})", in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t2, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t2 as u64) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u64;
-unsafe {
-let __t3: u64;
-core::arch::asm!("lock cmpxchgq {1:r}, ({0:r})", in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t3, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, i64>(__t3 as u64) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-__v0 = __ret;
-__v0
+fn arch_atomic64_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    unsafe {
+        __WRITE_ONCE__11!((*v).counter, i);
+    }
 }
 
 #[inline(always)]
-fn arch_atomic64_try_cmpxchg(v: *mut __SlateRecord_types_h_197, _old: *mut i64, mut __new: i64) -> bool {
-let mut __v0: i64;
-let mut success: bool = false;
-let mut __old: i64 = unsafe { *_old };
-match (const { core::mem::size_of::<i64>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u8;
-unsafe {
-let __t0: u8;
-let __t1: u64;
-core::arch::asm!("lock cmpxchgb {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t0, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t1, options(nostack, att_syntax));
-success = (__t0 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, i64>(__t1 as u64) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u16;
-unsafe {
-let __t2: u8;
-let __t3: u64;
-core::arch::asm!("lock cmpxchgw {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t2, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t3, options(nostack, att_syntax));
-success = (__t2 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, i64>(__t3 as u64) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u32;
-unsafe {
-let __t4: u8;
-let __t5: u64;
-core::arch::asm!("lock cmpxchgl {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t4, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t5, options(nostack, att_syntax));
-success = (__t4 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, i64>(__t5 as u64) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u64;
-unsafe {
-let __t6: u8;
-let __t7: u64;
-core::arch::asm!("lock cmpxchgq {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t6, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t7, options(nostack, att_syntax));
-success = (__t6 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, i64>(__t7 as u64) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-if unlikely__2!(!success) != 0 {
-unsafe {
-*_old = __old;
-}
-}
-__v0 = success as i64;
-__v0 != 0
+fn arch_atomic64_inc(v: *mut __SlateRecord_types_h_195) {
+    unsafe {
+        core::arch::asm!(
+            "lock incq ({0:r})\n# {1}",
+            in(reg) core::ptr::addr_of_mut!((*v).counter),
+            in(reg) core::ptr::addr_of!((*v).counter),
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn raw_atomic64_read(v: *const __SlateRecord_types_h_197) -> i64 {
-arch_atomic64_read(v)
+fn arch_atomic64_cmpxchg(v: *mut __SlateRecord_types_h_195, old: i64, new: i64) -> i64 {
+    let mut __v0: i64;
+    let mut __ret: i64 = 0;
+    let __old: i64 = old;
+    let __new: i64 = new;
+    match (const { core::mem::size_of::<i64>() }) as u64 {
+        1 => {
+            let __ptr: *mut u8 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u8
+            };
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgb {1:r}, ({0:r})",
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __ret,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            let __ptr: *mut u16 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u16
+            };
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgw {1:r}, ({0:r})",
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __ret,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            let __ptr: *mut u32 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u32
+            };
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgl {1:r}, ({0:r})",
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __ret,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            let __ptr: *mut u64 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgq {1:r}, ({0:r})",
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __ret,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __cmpxchg_wrong_size() };
+        }
+    }
+    __v0 = __ret;
+    __v0
 }
 
 #[inline(always)]
-fn raw_atomic64_read_acquire(v: *const __SlateRecord_types_h_197) -> i64 {
-let mut ret: i64 = 0;
-if __native_word__60!() {
-let mut __v0: i64;
-let mut ___p1: i64 = 0;
-let mut __v1: i64;
-loop {
-if !(__native_word__14!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_9() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*v).counter) as *const i64) };
-___p1 = __v1;
-loop {
-if !__native_word__14!() {
-unsafe { __compiletime_assert_10() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v0 = ___p1;
-ret = __v0;
-} else {
-ret = raw_atomic64_read(v);
-loop {
-kcsan_mb!();
-__smp_mb__after_atomic!();
-if true {
-break;
-}
-}
-}
-ret
-}
-
-#[inline(always)]
-fn raw_atomic64_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-arch_atomic64_set(v, i);
-}
-
-#[inline(always)]
-fn raw_atomic64_inc(v: *mut __SlateRecord_types_h_197) {
-arch_atomic64_inc(v);
-}
-
-#[inline(always)]
-fn raw_atomic64_cmpxchg(v: *mut __SlateRecord_types_h_197, old: i64, new: i64) -> i64 {
-arch_atomic64_cmpxchg(v, old, new)
-}
-
-#[inline(always)]
-fn raw_atomic64_cmpxchg_relaxed(v: *mut __SlateRecord_types_h_197, old: i64, new: i64) -> i64 {
-arch_atomic64_cmpxchg(v, old, new)
-}
-
-#[inline(always)]
-fn raw_atomic64_try_cmpxchg(v: *mut __SlateRecord_types_h_197, old: *mut i64, new: i64) -> bool {
-arch_atomic64_try_cmpxchg(v, old, new)
-}
-
-#[inline(always)]
-fn raw_atomic64_try_cmpxchg_release(v: *mut __SlateRecord_types_h_197, old: *mut i64, new: i64) -> bool {
-arch_atomic64_try_cmpxchg(v, old, new)
-}
-
-#[inline(always)]
-fn raw_atomic64_try_cmpxchg_relaxed(v: *mut __SlateRecord_types_h_197, old: *mut i64, new: i64) -> bool {
-arch_atomic64_try_cmpxchg(v, old, new)
-}
-
-#[inline(always)]
-fn raw_atomic_long_read(v: *const __SlateRecord_types_h_197) -> i64 {
-raw_atomic64_read(v)
-}
-
-#[inline(always)]
-fn raw_atomic_long_read_acquire(v: *const __SlateRecord_types_h_197) -> i64 {
-raw_atomic64_read_acquire(v)
-}
-
-#[inline(always)]
-fn raw_atomic_long_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-raw_atomic64_set(v, i);
+fn arch_atomic64_try_cmpxchg(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    let mut __v0: i64;
+    let mut success: bool = false;
+    let _old: *mut i64 = old;
+    let mut __old: i64 = unsafe { *_old };
+    let __new: i64 = new;
+    match (const { core::mem::size_of::<i64>() }) as u64 {
+        1 => {
+            let __ptr: *mut u8 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u8
+            };
+            let __t0: u8;
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgb {2:r}, ({1:r})\nsetz {0}",
+                    lateout(reg_byte) __t0,
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __old,
+                    options(nostack, att_syntax),
+                );
+            }
+            success = __t0 != 0;
+        }
+        2 => {
+            let __ptr: *mut u16 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u16
+            };
+            let __t1: u8;
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgw {2:r}, ({1:r})\nsetz {0}",
+                    lateout(reg_byte) __t1,
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __old,
+                    options(nostack, att_syntax),
+                );
+            }
+            success = __t1 != 0;
+        }
+        4 => {
+            let __ptr: *mut u32 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u32
+            };
+            let __t2: u8;
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgl {2:r}, ({1:r})\nsetz {0}",
+                    lateout(reg_byte) __t2,
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __old,
+                    options(nostack, att_syntax),
+                );
+            }
+            success = __t2 != 0;
+        }
+        8 => {
+            let __ptr: *mut u64 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u64
+            };
+            let __t3: u8;
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgq {2:r}, ({1:r})\nsetz {0}",
+                    lateout(reg_byte) __t3,
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __old,
+                    options(nostack, att_syntax),
+                );
+            }
+            success = __t3 != 0;
+        }
+        _ => {
+            unsafe { __cmpxchg_wrong_size() };
+        }
+    }
+    if unlikely__2!(!success) != 0 {
+        unsafe {
+            *_old = __old;
+        }
+    }
+    __v0 = success as i64;
+    __v0 != 0
 }
 
 #[inline(always)]
-fn raw_atomic_long_inc(v: *mut __SlateRecord_types_h_197) {
-raw_atomic64_inc(v);
+fn raw_atomic64_read(v: *const __SlateRecord_types_h_195) -> i64 {
+    arch_atomic64_read(v)
 }
 
 #[inline(always)]
-fn raw_atomic_long_cmpxchg(v: *mut __SlateRecord_types_h_197, old: i64, new: i64) -> i64 {
-raw_atomic64_cmpxchg(v, old, new)
+fn raw_atomic64_read_acquire(v: *const __SlateRecord_types_h_195) -> i64 {
+    let mut ret: i64 = 0;
+    if __native_word__65!() {
+        let mut __v0: i64;
+        let mut __v1: i64;
+        if !(__native_word__14!()
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_9() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = unsafe {
+            core::ptr::read_volatile(core::ptr::addr_of!((*v).counter) as *const i64)
+        };
+        let ___p1: i64 = __v1;
+        if !__native_word__14!() {
+            unsafe { __compiletime_assert_10() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        __v0 = ___p1;
+        ret = __v0;
+    } else {
+        ret = raw_atomic64_read(v);
+        kcsan_mb!();
+        __smp_mb__after_atomic!();
+    }
+    ret
 }
 
 #[inline(always)]
-fn raw_atomic_long_cmpxchg_relaxed(v: *mut __SlateRecord_types_h_197, old: i64, new: i64) -> i64 {
-raw_atomic64_cmpxchg_relaxed(v, old, new)
+fn raw_atomic64_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    arch_atomic64_set(v, i);
 }
 
 #[inline(always)]
-fn raw_atomic_long_try_cmpxchg(v: *mut __SlateRecord_types_h_197, old: *mut i64, new: i64) -> bool {
-raw_atomic64_try_cmpxchg(v, old as *mut i64, new)
+fn raw_atomic64_inc(v: *mut __SlateRecord_types_h_195) {
+    arch_atomic64_inc(v);
 }
 
 #[inline(always)]
-fn raw_atomic_long_try_cmpxchg_release(v: *mut __SlateRecord_types_h_197, old: *mut i64, new: i64) -> bool {
-raw_atomic64_try_cmpxchg_release(v, old as *mut i64, new)
+fn raw_atomic64_cmpxchg(v: *mut __SlateRecord_types_h_195, old: i64, new: i64) -> i64 {
+    arch_atomic64_cmpxchg(v, old, new)
 }
 
 #[inline(always)]
-fn raw_atomic_long_try_cmpxchg_relaxed(v: *mut __SlateRecord_types_h_197, old: *mut i64, new: i64) -> bool {
-raw_atomic64_try_cmpxchg_relaxed(v, old as *mut i64, new)
+fn raw_atomic64_cmpxchg_relaxed(
+    v: *mut __SlateRecord_types_h_195,
+    old: i64,
+    new: i64,
+) -> i64 {
+    arch_atomic64_cmpxchg(v, old, new)
 }
 
 #[inline(always)]
-fn atomic_long_read(v: *const __SlateRecord_types_h_197) -> i64 {
-instrument_atomic_read(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_read(v)
+fn raw_atomic64_try_cmpxchg(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    arch_atomic64_try_cmpxchg(v, old, new)
 }
 
 #[inline(always)]
-fn atomic_long_read_acquire(v: *const __SlateRecord_types_h_197) -> i64 {
-instrument_atomic_read(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_read_acquire(v)
+fn raw_atomic64_try_cmpxchg_release(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    arch_atomic64_try_cmpxchg(v, old, new)
 }
 
 #[inline(always)]
-fn atomic_long_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-instrument_atomic_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_set(v, i);
+fn raw_atomic64_try_cmpxchg_relaxed(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    arch_atomic64_try_cmpxchg(v, old, new)
 }
 
 #[inline(always)]
-fn atomic_long_inc(v: *mut __SlateRecord_types_h_197) {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_inc(v);
+fn raw_atomic_long_read(v: *const __SlateRecord_types_h_195) -> i64 {
+    raw_atomic64_read(v)
 }
 
 #[inline(always)]
-fn atomic_long_cmpxchg(v: *mut __SlateRecord_types_h_197, old: i64, new: i64) -> i64 {
-kcsan_mb!();
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_cmpxchg(v, old, new)
+fn raw_atomic_long_read_acquire(v: *const __SlateRecord_types_h_195) -> i64 {
+    raw_atomic64_read_acquire(v)
 }
 
 #[inline(always)]
-fn atomic_long_cmpxchg_relaxed(v: *mut __SlateRecord_types_h_197, old: i64, new: i64) -> i64 {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_cmpxchg_relaxed(v, old, new)
+fn raw_atomic_long_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    raw_atomic64_set(v, i);
 }
 
 #[inline(always)]
-fn atomic_long_try_cmpxchg(v: *mut __SlateRecord_types_h_197, old: *mut i64, new: i64) -> bool {
-kcsan_mb!();
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-instrument_read_write(old as *const (), core::mem::size_of::<i64>() as u64);
-raw_atomic_long_try_cmpxchg(v, old, new)
+fn raw_atomic_long_inc(v: *mut __SlateRecord_types_h_195) {
+    raw_atomic64_inc(v);
 }
 
 #[inline(always)]
-fn atomic_long_try_cmpxchg_release(v: *mut __SlateRecord_types_h_197, old: *mut i64, new: i64) -> bool {
-kcsan_release!();
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-instrument_read_write(old as *const (), core::mem::size_of::<i64>() as u64);
-raw_atomic_long_try_cmpxchg_release(v, old, new)
+fn raw_atomic_long_cmpxchg(
+    v: *mut __SlateRecord_types_h_195,
+    old: i64,
+    new: i64,
+) -> i64 {
+    raw_atomic64_cmpxchg(v, old, new)
 }
 
 #[inline(always)]
-fn atomic_long_try_cmpxchg_relaxed(v: *mut __SlateRecord_types_h_197, old: *mut i64, new: i64) -> bool {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-instrument_read_write(old as *const (), core::mem::size_of::<i64>() as u64);
-raw_atomic_long_try_cmpxchg_relaxed(v, old, new)
+fn raw_atomic_long_cmpxchg_relaxed(
+    v: *mut __SlateRecord_types_h_195,
+    old: i64,
+    new: i64,
+) -> i64 {
+    raw_atomic64_cmpxchg_relaxed(v, old, new)
+}
+
+#[inline(always)]
+fn raw_atomic_long_try_cmpxchg(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    raw_atomic64_try_cmpxchg(v, old as *mut i64, new)
+}
+
+#[inline(always)]
+fn raw_atomic_long_try_cmpxchg_release(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    raw_atomic64_try_cmpxchg_release(v, old as *mut i64, new)
+}
+
+#[inline(always)]
+fn raw_atomic_long_try_cmpxchg_relaxed(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    raw_atomic64_try_cmpxchg_relaxed(v, old as *mut i64, new)
+}
+
+#[inline(always)]
+fn atomic_long_read(v: *const __SlateRecord_types_h_195) -> i64 {
+    instrument_atomic_read(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_read(v)
+}
+
+#[inline(always)]
+fn atomic_long_read_acquire(v: *const __SlateRecord_types_h_195) -> i64 {
+    instrument_atomic_read(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_read_acquire(v)
+}
+
+#[inline(always)]
+fn atomic_long_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    instrument_atomic_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_set(v, i);
+}
+
+#[inline(always)]
+fn atomic_long_inc(v: *mut __SlateRecord_types_h_195) {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_inc(v);
+}
+
+#[inline(always)]
+fn atomic_long_cmpxchg(v: *mut __SlateRecord_types_h_195, old: i64, new: i64) -> i64 {
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_cmpxchg(v, old, new)
+}
+
+#[inline(always)]
+fn atomic_long_cmpxchg_relaxed(
+    v: *mut __SlateRecord_types_h_195,
+    old: i64,
+    new: i64,
+) -> i64 {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_cmpxchg_relaxed(v, old, new)
+}
+
+#[inline(always)]
+fn atomic_long_try_cmpxchg(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    instrument_read_write(old as *const (), core::mem::size_of::<i64>() as u64);
+    raw_atomic_long_try_cmpxchg(v, old, new)
+}
+
+#[inline(always)]
+fn atomic_long_try_cmpxchg_release(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    kcsan_release!();
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    instrument_read_write(old as *const (), core::mem::size_of::<i64>() as u64);
+    raw_atomic_long_try_cmpxchg_release(v, old, new)
+}
+
+#[inline(always)]
+fn atomic_long_try_cmpxchg_relaxed(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    instrument_read_write(old as *const (), core::mem::size_of::<i64>() as u64);
+    raw_atomic_long_try_cmpxchg_relaxed(v, old, new)
 }
 
 #[inline(always)]
 fn arch_local_save_flags() -> u64 {
-native_save_fl()
+    native_save_fl()
 }
 
 #[inline(always)]
 fn arch_local_irq_disable() {
-native_irq_disable();
+    native_irq_disable();
 }
 
 #[inline(always)]
 fn arch_local_irq_enable() {
-native_irq_enable();
+    native_irq_enable();
 }
 
 #[inline(always)]
 fn arch_local_irq_save() -> u64 {
-let flags: u64 = arch_local_save_flags();
-arch_local_irq_disable();
-flags
+    let flags: u64 = arch_local_save_flags();
+    arch_local_irq_disable();
+    flags
 }
 
 #[inline(always)]
 fn arch_irqs_disabled_flags(flags: u64) -> i32 {
-(flags & _BITUL!(9i32) == 0) as i32
+    (flags & X86_EFLAGS_IF!() == 0) as i32
 }
 
 #[inline(always)]
 fn arch_local_irq_restore(flags: u64) {
-if arch_irqs_disabled_flags(flags) == 0 {
-arch_local_irq_enable();
-}
+    if arch_irqs_disabled_flags(flags) == 0 {
+        arch_local_irq_enable();
+    }
 }
 
 #[repr(C)]
@@ -2961,7 +3137,6 @@ struct dev_printk_info {
     subsystem: [u8; 16],
     device: [u8; 48],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2975,7 +3150,6 @@ struct printk_info {
     dev_info: dev_printk_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct printk_record {
@@ -2984,6 +3158,13 @@ struct printk_record {
     text_buf_size: u32,
 }
 
+impl printk_record {
+    const ZERO: Self = Self {
+        info: core::ptr::null_mut(),
+        text_buf: core::ptr::null_mut(),
+        text_buf_size: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2992,24 +3173,35 @@ struct prb_data_blk_lpos {
     next: u64,
 }
 
+impl prb_data_blk_lpos {
+    const ZERO: Self = Self {
+        begin: 0u64,
+        next: 0u64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct prb_desc {
-    state_var: __SlateRecord_types_h_197,
+    state_var: __SlateRecord_types_h_195,
     text_blk_lpos: prb_data_blk_lpos,
 }
 
+impl prb_desc {
+    const ZERO: Self = Self {
+        state_var: __SlateRecord_types_h_195::ZERO,
+        text_blk_lpos: prb_data_blk_lpos::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct prb_data_ring {
     size_bits: u32,
     data: *mut u8,
-    head_lpos: __SlateRecord_types_h_197,
-    tail_lpos: __SlateRecord_types_h_197,
+    head_lpos: __SlateRecord_types_h_195,
+    tail_lpos: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3017,20 +3209,18 @@ struct prb_desc_ring {
     count_bits: u32,
     descs: *mut prb_desc,
     infos: *mut printk_info,
-    head_id: __SlateRecord_types_h_197,
-    tail_id: __SlateRecord_types_h_197,
-    last_finalized_seq: __SlateRecord_types_h_197,
+    head_id: __SlateRecord_types_h_195,
+    tail_id: __SlateRecord_types_h_195,
+    last_finalized_seq: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct printk_ringbuffer {
     desc_ring: prb_desc_ring,
     text_data_ring: prb_data_ring,
-    fail: __SlateRecord_types_h_197,
+    fail: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3041,28 +3231,15 @@ struct prb_reserved_entry {
     text_space: u32,
 }
 
-
-// Special data block logical position values (for fields of
-// @prb_desc.text_blk_lpos).
-//
-// - Bit0 is used to identify if the record has no data block. (Implemented in
-//   the LPOS_DATALESS() macro.)
-//
-// - Bit1 specifies the reason for not having a data block.
-//
-// These special values could never be real lpos values because of the
-// meta data and alignment padding of data blocks. (See to_blk_size() for
-// details.)
-fn prb_rec_init_rd(r: &mut printk_record, info: *mut printk_info, text_buf: *mut u8, text_buf_size: u32) {
-unsafe {
-(*(r as *mut printk_record)).info = info;
-}
-unsafe {
-(*(r as *mut printk_record)).text_buf = text_buf;
-}
-unsafe {
-(*(r as *mut printk_record)).text_buf_size = text_buf_size;
-}
+fn prb_rec_init_rd(
+    r: &mut printk_record,
+    info: *mut printk_info,
+    text_buf: *mut u8,
+    text_buf_size: u32,
+) {
+    (*r).info = info;
+    (*r).text_buf = text_buf;
+    (*r).text_buf_size = text_buf_size;
 }
 
 // DOC: printk_ringbuffer overview
@@ -3369,30 +3546,32 @@ struct prb_data_block {
     data: [u8; 0],
 }
 
-
 /// Return the descriptor associated with @n. @n can be either a
 /// descriptor ID or a sequence number.
 fn to_desc(desc_ring: *mut prb_desc_ring, n: u64) -> *mut prb_desc {
-unsafe { (*desc_ring).descs }.wrapping_offset(DESC_INDEX!(desc_ring, n) as isize)
+    unsafe { (*desc_ring).descs.wrapping_offset(DESC_INDEX!(desc_ring, n) as isize) }
 }
 
 /// Return the printk_info associated with @n. @n can be either a
 /// descriptor ID or a sequence number.
 fn to_info(desc_ring: *mut prb_desc_ring, n: u64) -> *mut printk_info {
-unsafe { (*desc_ring).infos }.wrapping_offset(DESC_INDEX!(desc_ring, n) as isize)
+    unsafe { (*desc_ring).infos.wrapping_offset(DESC_INDEX!(desc_ring, n) as isize) }
 }
 
 fn to_block(data_ring: *mut prb_data_ring, begin_lpos: u64) -> *mut prb_data_block {
-(unsafe { (*data_ring).data }.wrapping_offset(DATA_INDEX!(data_ring, begin_lpos) as isize) as *mut ()) as *mut prb_data_block
+    unsafe {
+        ((*data_ring).data.wrapping_offset(DATA_INDEX!(data_ring, begin_lpos) as isize)
+            as *mut ()) as *mut prb_data_block
+    }
 }
 
 /// Increase the data size to account for data block meta data plus any
 /// padding so that the adjacent data block is aligned on the ID size.
 fn to_blk_size(mut size: u32) -> u32 {
-core::ptr::null_mut::<prb_data_block>();
-size = (size as u64).wrapping_add(8) as u32;
-size = ALIGN__2!(size, core::mem::size_of::<u64>() as u64);
-size
+    let db: Option<&prb_data_block> = None;
+    size = (size as u64).wrapping_add(8) as u32;
+    size = ALIGN__2!(size, core::mem::size_of::<u64>() as u64);
+    size
 }
 
 /// Sanity checker for reserve size. The ringbuffer code assumes that a data
@@ -3401,14 +3580,14 @@ size
 /// assumption is safe. In particular, it guarantees that data_push_tail() will
 /// never attempt to push the tail beyond the head.
 fn data_check_size(data_ring: *mut prb_data_ring, size: u32) -> bool {
-// Data-less blocks take no space.
-if size == 0 {
-return true;
-}
-// If data blocks were allowed to be larger than half the data ring
-// size, a wrapping data block could require more space than the full
-// ringbuffer.
-(to_blk_size(size) as u64) <= DATA_SIZE!(data_ring) / 2
+    // Data-less blocks take no space.
+    if size == 0 {
+        return true;
+    }
+    // If data blocks were allowed to be larger than half the data ring
+    // size, a wrapping data block could require more space than the full
+    // ringbuffer.
+    (to_blk_size(size) as u64) <= DATA_SIZE!(data_ring) / 2
 }
 
 /// Compare the current and requested logical position and decide
@@ -3419,16 +3598,20 @@ return true;
 /// Also return false when the difference between the positions is bigger
 /// than the size of the data buffer. It might happen only when the caller
 /// raced with another CPU(s) which already made and used the space.
-fn need_more_space(data_ring: *mut prb_data_ring, lpos_current: u64, lpos_target: u64) -> bool {
-lpos_target.wrapping_sub(lpos_current).wrapping_sub(1) < DATA_SIZE!(data_ring)
+fn need_more_space(
+    data_ring: *mut prb_data_ring,
+    lpos_current: u64,
+    lpos_target: u64,
+) -> bool {
+    lpos_target.wrapping_sub(lpos_current).wrapping_sub(1) < DATA_SIZE!(data_ring)
 }
 
 /// Query the state of a descriptor.
 fn get_desc_state(id: u64, state_val: u64) -> i32 {
-if id != DESC_ID!(state_val) {
-return -1;
-}
-DESC_STATE!(state_val) as i32
+    if id != DESC_ID!(state_val) {
+        return desc_miss;
+    }
+    DESC_STATE!(state_val) as i32
 }
 
 /// Get a copy of a specified descriptor and return its queried state. If the
@@ -3438,143 +3621,139 @@ DESC_STATE!(state_val) as i32
 /// The sequence number and caller_id can be optionally retrieved. Like all
 /// non-state_var data, they are only valid if the descriptor is in a
 /// consistent state.
-fn desc_read(desc_ring: *mut prb_desc_ring, id: u64, desc_out: *mut prb_desc, seq_out: *mut u64, caller_id_out: *mut u32) -> i32 {
-let mut state_val: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(state_val) as *mut u64;
-let mut d_state: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut i32 = core::ptr::addr_of_mut!(d_state) as *mut i32;
-let mut state_var: *mut __SlateRecord_types_h_197 = unsafe { core::mem::zeroed() };
-let mut desc: *mut prb_desc = unsafe { core::mem::zeroed() };
-let mut info: *mut printk_info = unsafe { core::mem::zeroed() };
-unsafe {
-info = to_info(desc_ring, id);
-desc = to_desc(desc_ring, id);
-state_var = core::ptr::addr_of_mut!((*desc).state_var);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-// Check the descriptor state.
-*__slate_slot_0 = atomic_long_read(state_var as *const __SlateRecord_types_h_197) as u64; // LMM(desc_read:A)
-*__slate_slot_1 = get_desc_state(id, *__slate_slot_0);
-if (*__slate_slot_1 as i32) == -1 || (*__slate_slot_1 as i32) == 0 {
-// The descriptor is in an inconsistent state. Set at least
-// @state_var so that the caller can see the details of
-// the inconsistent state.
-} else {
-// Guarantee the state is loaded before copying the descriptor
-// content. This avoids copying obsolete descriptor content that might
-// not apply to the descriptor state. This pairs with _prb_commit:B.
-//
-// Memory barrier involvement:
-//
-// If desc_read:A reads from _prb_commit:B, then desc_read:C reads
-// from _prb_commit:A.
-//
-// Relies on:
-//
-// WMB from _prb_commit:A to _prb_commit:B
-//    matching
-// RMB from desc_read:A to desc_read:C
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-core::arch::asm!("", options(nostack, att_syntax));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-// LMM(desc_read:B)
-// Copy the descriptor data. The data is not valid until the
-// state has been re-checked. A memcpy() for all of @desc
-// cannot be used because of the atomic_t @state_var field.
-if !desc_out.is_null() {
-memcpy(core::ptr::addr_of_mut!((*desc_out).text_blk_lpos) as *mut (), core::ptr::addr_of_mut!((*desc).text_blk_lpos) as *const (), core::mem::size_of::<prb_data_blk_lpos>() as u64); // LMM(desc_read:C)
-}
-if !seq_out.is_null() {
-*seq_out = (*info).seq;
-}
-// also part of desc_read:C
-if !caller_id_out.is_null() {
-*caller_id_out = (*info).caller_id;
-}
-// also part of desc_read:C
-// 1. Guarantee the descriptor content is loaded before re-checking
-//    the state. This avoids reading an obsolete descriptor state
-//    that may not apply to the copied content. This pairs with
-//    desc_reserve:F.
-//
-//    Memory barrier involvement:
-//
-//    If desc_read:C reads from desc_reserve:G, then desc_read:E
-//    reads from desc_reserve:F.
-//
-//    Relies on:
-//
-//    WMB from desc_reserve:F to desc_reserve:G
-//       matching
-//    RMB from desc_read:C to desc_read:E
-//
-// 2. Guarantee the record data is loaded before re-checking the
-//    state. This avoids reading an obsolete descriptor state that may
-//    not apply to the copied data. This pairs with data_alloc:A and
-//    data_realloc:A.
-//
-//    Memory barrier involvement:
-//
-//    If copy_data:A reads from data_alloc:B, then desc_read:E
-//    reads from desc_make_reusable:A.
-//
-//    Relies on:
-//
-//    MB from desc_make_reusable:A to data_alloc:B
-//       matching
-//    RMB from desc_read:C to desc_read:E
-//
-//    Note: desc_make_reusable:A and data_alloc:B can be different
-//          CPUs. However, the data_alloc:B CPU (which performs the
-//          full memory barrier) must have previously seen
-//          desc_make_reusable:A.
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-core::arch::asm!("", options(nostack, att_syntax));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-// LMM(desc_read:D)
-// The data has been copied. Return the current descriptor state,
-// which may have changed since the load above.
-*__slate_slot_0 = atomic_long_read(state_var as *const __SlateRecord_types_h_197) as u64; // LMM(desc_read:E)
-*__slate_slot_1 = get_desc_state(id, *__slate_slot_0);
-}
-if !desc_out.is_null() {
-atomic_long_set(core::ptr::addr_of_mut!((*desc_out).state_var), *__slate_slot_0 as i64);
-}
-return *__slate_slot_1;
-}
+fn desc_read(
+    desc_ring: *mut prb_desc_ring,
+    id: u64,
+    desc_out: *mut prb_desc,
+    seq_out: Option<&mut u64>,
+    caller_id_out: Option<&mut u32>,
+) -> i32 {
+    let mut seq_out = seq_out;
+    let mut caller_id_out = caller_id_out;
+    let info: *mut printk_info = to_info(desc_ring, id);
+    let desc: *mut prb_desc = to_desc(desc_ring, id);
+    let state_var: *mut __SlateRecord_types_h_195 = unsafe {
+        core::ptr::addr_of_mut!((*desc).state_var)
+    };
+    let mut d_state: i32 = 0;
+    let mut state_val: u64 = 0;
+    // Check the descriptor state.
+    state_val = atomic_long_read(state_var as *const __SlateRecord_types_h_195)
+        as u64; // LMM(desc_read:A)
+    d_state = get_desc_state(id, state_val);
+    if d_state == desc_miss || d_state == desc_reserved {
+        // The descriptor is in an inconsistent state. Set at least
+        // @state_var so that the caller can see the details of
+        // the inconsistent state.
+    } else {
+        // Guarantee the state is loaded before copying the descriptor
+        // content. This avoids copying obsolete descriptor content that might
+        // not apply to the descriptor state. This pairs with _prb_commit:B.
+        //
+        // Memory barrier involvement:
+        //
+        // If desc_read:A reads from _prb_commit:B, then desc_read:C reads
+        // from _prb_commit:A.
+        //
+        // Relies on:
+        //
+        // WMB from _prb_commit:A to _prb_commit:B
+        //    matching
+        // RMB from desc_read:A to desc_read:C
+        kcsan_rmb!();
+        kcsan_rmb!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        } // LMM(desc_read:B)
+        // Copy the descriptor data. The data is not valid until the
+        // state has been re-checked. A memcpy() for all of @desc
+        // cannot be used because of the atomic_t @state_var field.
+        if !::slate_support::opaque_is_null(desc_out) {
+            unsafe {
+                memcpy(
+                    core::ptr::addr_of_mut!((*desc_out).text_blk_lpos) as *mut (),
+                    core::ptr::addr_of_mut!((*desc).text_blk_lpos) as *const (),
+                    core::mem::size_of::<prb_data_blk_lpos>() as u64,
+                )
+            }; // LMM(desc_read:C)
+        }
+        if let Some(seq_out) = seq_out.as_deref_mut() {
+            *seq_out = unsafe { (*info).seq };
+        } // also part of desc_read:C
+        if let Some(caller_id_out) = caller_id_out.as_deref_mut() {
+            *caller_id_out = unsafe { (*info).caller_id };
+        } // also part of desc_read:C
+        // 1. Guarantee the descriptor content is loaded before re-checking
+        //    the state. This avoids reading an obsolete descriptor state
+        //    that may not apply to the copied content. This pairs with
+        //    desc_reserve:F.
+        //
+        //    Memory barrier involvement:
+        //
+        //    If desc_read:C reads from desc_reserve:G, then desc_read:E
+        //    reads from desc_reserve:F.
+        //
+        //    Relies on:
+        //
+        //    WMB from desc_reserve:F to desc_reserve:G
+        //       matching
+        //    RMB from desc_read:C to desc_read:E
+        //
+        // 2. Guarantee the record data is loaded before re-checking the
+        //    state. This avoids reading an obsolete descriptor state that may
+        //    not apply to the copied data. This pairs with data_alloc:A and
+        //    data_realloc:A.
+        //
+        //    Memory barrier involvement:
+        //
+        //    If copy_data:A reads from data_alloc:B, then desc_read:E
+        //    reads from desc_make_reusable:A.
+        //
+        //    Relies on:
+        //
+        //    MB from desc_make_reusable:A to data_alloc:B
+        //       matching
+        //    RMB from desc_read:C to desc_read:E
+        //
+        //    Note: desc_make_reusable:A and data_alloc:B can be different
+        //          CPUs. However, the data_alloc:B CPU (which performs the
+        //          full memory barrier) must have previously seen
+        //          desc_make_reusable:A.
+        kcsan_rmb!();
+        kcsan_rmb!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        } // LMM(desc_read:D)
+        // The data has been copied. Return the current descriptor state,
+        // which may have changed since the load above.
+        state_val = atomic_long_read(state_var as *const __SlateRecord_types_h_195)
+            as u64; // LMM(desc_read:E)
+        d_state = get_desc_state(id, state_val);
+    }
+    if !::slate_support::opaque_is_null(desc_out) {
+        atomic_long_set(
+            unsafe { core::ptr::addr_of_mut!((*desc_out).state_var) },
+            state_val as i64,
+        );
+    }
+    d_state
 }
 
 /// Take a specified descriptor out of the finalized state by attempting
 /// the transition from finalized to reusable. Either this context or some
 /// other context will have been successful.
 fn desc_make_reusable(desc_ring: *mut prb_desc_ring, id: u64) {
-let val_finalized: u64 = DESC_SV!(id, 2i32);
-let val_reusable: u64 = DESC_SV!(id, 3i32);
-let desc: *mut prb_desc = to_desc(desc_ring, id);
-let state_var: *mut __SlateRecord_types_h_197 = unsafe { core::ptr::addr_of_mut!((*desc).state_var) };
-atomic_long_cmpxchg_relaxed(state_var, val_finalized as i64, val_reusable as i64); // LMM(desc_make_reusable:A)
+    let val_finalized: u64 = DESC_SV!(id, desc_finalized);
+    let val_reusable: u64 = DESC_SV!(id, desc_reusable);
+    let desc: *mut prb_desc = to_desc(desc_ring, id);
+    let state_var: *mut __SlateRecord_types_h_195 = unsafe {
+        core::ptr::addr_of_mut!((*desc).state_var)
+    };
+    atomic_long_cmpxchg_relaxed(
+        state_var,
+        val_finalized as i64,
+        val_reusable as i64,
+    ); // LMM(desc_make_reusable:A)
 }
 
 /// Given the text data ring, put the associated descriptor of each
@@ -3584,185 +3763,203 @@ atomic_long_cmpxchg_relaxed(state_var, val_finalized as i64, val_reusable as i64
 /// the descriptor has not yet been finalized or another writer context has
 /// already pushed the tail lpos past the problematic data block. Regardless,
 /// on error the caller can re-load the tail lpos to determine the situation.
-fn data_make_reusable(rb: *mut printk_ringbuffer, mut lpos_begin: u64, lpos_end: u64, lpos_out: &mut u64) -> bool {
-let data_ring: *mut prb_data_ring = unsafe { core::ptr::addr_of_mut!((*rb).text_data_ring) };
-let desc_ring: *mut prb_desc_ring = unsafe { core::ptr::addr_of_mut!((*rb).desc_ring) };
-let mut d_state: i32 = 0;
-let mut desc: prb_desc = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-let blk_lpos: *mut prb_data_blk_lpos = core::ptr::addr_of_mut!(desc.text_blk_lpos);
-let mut id: u64 = 0;
-// Loop until @lpos_begin has advanced to or beyond @lpos_end.
-while need_more_space(data_ring, lpos_begin, lpos_end) {
-let blk: *mut prb_data_block = to_block(data_ring, lpos_begin);
-// Load the block ID from the data block. This is a data race
-// against a writer that may have newly reserved this data
-// area. If the loaded value matches a valid descriptor ID,
-// the blk_lpos of that descriptor will be checked to make
-// sure it points back to this data block. If the check fails,
-// the data area has been recycled by another writer.
-id = unsafe { (*blk).id }; // LMM(data_make_reusable:A)
-d_state = desc_read(desc_ring, id, core::ptr::addr_of_mut!(desc), core::ptr::null_mut::<u64>(), core::ptr::null_mut::<u32>()); // LMM(data_make_reusable:B)
-match d_state as i32 {
--1..=1 => {
-return false;
-}
-2 => {
-if (unsafe { (*blk_lpos).begin }) != lpos_begin {
-return false;
-}
-// This data block is invalid if the descriptor
-// does not point back to it.
-desc_make_reusable(desc_ring, id);
-}
-3 => {
-if (unsafe { (*blk_lpos).begin }) != lpos_begin {
-return false;
-}
-// This data block is invalid if the descriptor
-// does not point back to it.
-}
-_ => {
-}
-}
-// Advance @lpos_begin to the next data block.
-lpos_begin = unsafe { (*blk_lpos).next };
-}
-unsafe {
-*(lpos_out as *mut u64) = lpos_begin;
-}
-true
+fn data_make_reusable(
+    rb: *mut printk_ringbuffer,
+    mut lpos_begin: u64,
+    lpos_end: u64,
+    lpos_out: &mut u64,
+) -> bool {
+    let data_ring: *mut prb_data_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).text_data_ring)
+    };
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let mut blk: *mut prb_data_block = core::ptr::null_mut();
+    let mut d_state: i32 = 0;
+    let mut desc: prb_desc = prb_desc::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let blk_lpos: *mut prb_data_blk_lpos = core::ptr::addr_of_mut!(desc.text_blk_lpos);
+    let mut id: u64 = 0;
+    // Loop until @lpos_begin has advanced to or beyond @lpos_end.
+    while need_more_space(data_ring, lpos_begin, lpos_end) {
+        blk = to_block(data_ring, lpos_begin);
+        // Load the block ID from the data block. This is a data race
+        // against a writer that may have newly reserved this data
+        // area. If the loaded value matches a valid descriptor ID,
+        // the blk_lpos of that descriptor will be checked to make
+        // sure it points back to this data block. If the check fails,
+        // the data area has been recycled by another writer.
+        id = unsafe { (*blk).id }; // LMM(data_make_reusable:A)
+        d_state = desc_read(
+            desc_ring,
+            id,
+            core::ptr::addr_of_mut!(desc),
+            None,
+            None,
+        ); // LMM(data_make_reusable:B)
+        match d_state {
+            desc_miss | desc_reserved | desc_committed => {
+                return false;
+            }
+            desc_finalized => {
+                if (unsafe { (*blk_lpos).begin }) != lpos_begin {
+                    return false;
+                }
+                // This data block is invalid if the descriptor
+                // does not point back to it.
+                desc_make_reusable(desc_ring, id);
+            }
+            desc_reusable => {
+                if (unsafe { (*blk_lpos).begin }) != lpos_begin {
+                    return false;
+                }
+                // This data block is invalid if the descriptor
+                // does not point back to it.
+            }
+            _ => {}
+        }
+        // Advance @lpos_begin to the next data block.
+        lpos_begin = unsafe { (*blk_lpos).next };
+    }
+    *lpos_out = lpos_begin;
+    true
 }
 
 /// Advance the data ring tail to at least @lpos. This function puts
 /// descriptors into the reusable state if the tail is pushed beyond
 /// their associated data block.
 fn data_push_tail(rb: *mut printk_ringbuffer, lpos: u64) -> bool {
-let data_ring: *mut prb_data_ring = unsafe { core::ptr::addr_of_mut!((*rb).text_data_ring) };
-let mut tail_lpos_new: u64 = 0;
-let mut tail_lpos: u64 = 0;
-let mut next_lpos: u64 = 0;
-// If @lpos is from a data-less block, there is nothing to do.
-if LPOS_DATALESS!(lpos) != 0 {
-return true;
-}
-// Any descriptor states that have transitioned to reusable due to the
-// data tail being pushed to this loaded value will be visible to this
-// CPU. This pairs with data_push_tail:D.
-//
-// Memory barrier involvement:
-//
-// If data_push_tail:A reads from data_push_tail:D, then this CPU can
-// see desc_make_reusable:A.
-//
-// Relies on:
-//
-// MB from desc_make_reusable:A to data_push_tail:D
-//    matches
-// READFROM from data_push_tail:D to data_push_tail:A
-//    thus
-// READFROM from desc_make_reusable:A to this CPU
-tail_lpos = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*data_ring).tail_lpos) }) as *const __SlateRecord_types_h_197) as u64; // LMM(data_push_tail:A)
-// Loop until the tail lpos is at or beyond @lpos. This condition
-// may already be satisfied, resulting in no full memory barrier
-// from data_push_tail:D being performed. However, since this CPU
-// sees the new tail lpos, any descriptor states that transitioned to
-// the reusable state must already be visible.
-while need_more_space(data_ring, tail_lpos, lpos) {
-// Make all descriptors reusable that are associated with
-// data blocks before @lpos.
-if !data_make_reusable(rb, tail_lpos, lpos, unsafe { &mut (*core::ptr::addr_of_mut!(next_lpos)) }) {
-// 1. Guarantee the block ID loaded in
-//    data_make_reusable() is performed before
-//    reloading the tail lpos. The failed
-//    data_make_reusable() may be due to a newly
-//    recycled data area causing the tail lpos to
-//    have been previously pushed. This pairs with
-//    data_alloc:A and data_realloc:A.
-//
-//    Memory barrier involvement:
-//
-//    If data_make_reusable:A reads from data_alloc:B,
-//    then data_push_tail:C reads from
-//    data_push_tail:D.
-//
-//    Relies on:
-//
-//    MB from data_push_tail:D to data_alloc:B
-//       matching
-//    RMB from data_make_reusable:A to
-//    data_push_tail:C
-//
-//    Note: data_push_tail:D and data_alloc:B can be
-//          different CPUs. However, the data_alloc:B
-//          CPU (which performs the full memory
-//          barrier) must have previously seen
-//          data_push_tail:D.
-//
-// 2. Guarantee the descriptor state loaded in
-//    data_make_reusable() is performed before
-//    reloading the tail lpos. The failed
-//    data_make_reusable() may be due to a newly
-//    recycled descriptor causing the tail lpos to
-//    have been previously pushed. This pairs with
-//    desc_reserve:D.
-//
-//    Memory barrier involvement:
-//
-//    If data_make_reusable:B reads from
-//    desc_reserve:F, then data_push_tail:C reads
-//    from data_push_tail:D.
-//
-//    Relies on:
-//
-//    MB from data_push_tail:D to desc_reserve:F
-//       matching
-//    RMB from data_make_reusable:B to
-//    data_push_tail:C
-//
-//    Note: data_push_tail:D and desc_reserve:F can
-//          be different CPUs. However, the
-//          desc_reserve:F CPU (which performs the
-//          full memory barrier) must have previously
-//          seen data_push_tail:D.
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-// LMM(data_push_tail:B)
-tail_lpos_new = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*data_ring).tail_lpos) }) as *const __SlateRecord_types_h_197) as u64; // LMM(data_push_tail:C)
-if tail_lpos_new == tail_lpos {
-return false;
-}
-// Another CPU pushed the tail. Try again.
-tail_lpos = tail_lpos_new;
-} else {
-// Guarantee any descriptor states that have transitioned to
-// reusable are stored before pushing the tail lpos. A full
-// memory barrier is needed since other CPUs may have made
-// the descriptor states reusable. This pairs with
-// data_push_tail:A.
-if atomic_long_try_cmpxchg(unsafe { core::ptr::addr_of_mut!((*data_ring).tail_lpos) }, core::ptr::addr_of_mut!(tail_lpos) as *mut i64, next_lpos as i64) {
-// LMM(data_push_tail:D)
-break;
-}
-}
-}
-true
+    let data_ring: *mut prb_data_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).text_data_ring)
+    };
+    let mut tail_lpos_new: u64 = 0;
+    let mut tail_lpos: u64 = 0;
+    let mut next_lpos: u64 = 0;
+    // If @lpos is from a data-less block, there is nothing to do.
+    if LPOS_DATALESS!(lpos) != 0 {
+        return true;
+    }
+    // Any descriptor states that have transitioned to reusable due to the
+    // data tail being pushed to this loaded value will be visible to this
+    // CPU. This pairs with data_push_tail:D.
+    //
+    // Memory barrier involvement:
+    //
+    // If data_push_tail:A reads from data_push_tail:D, then this CPU can
+    // see desc_make_reusable:A.
+    //
+    // Relies on:
+    //
+    // MB from desc_make_reusable:A to data_push_tail:D
+    //    matches
+    // READFROM from data_push_tail:D to data_push_tail:A
+    //    thus
+    // READFROM from desc_make_reusable:A to this CPU
+    tail_lpos = atomic_long_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*data_ring).tail_lpos)
+                as *const __SlateRecord_types_h_195
+        },
+    ) as u64; // LMM(data_push_tail:A)
+    // Loop until the tail lpos is at or beyond @lpos. This condition
+    // may already be satisfied, resulting in no full memory barrier
+    // from data_push_tail:D being performed. However, since this CPU
+    // sees the new tail lpos, any descriptor states that transitioned to
+    // the reusable state must already be visible.
+    while need_more_space(data_ring, tail_lpos, lpos) {
+        // Make all descriptors reusable that are associated with
+        // data blocks before @lpos.
+        if !data_make_reusable(rb, tail_lpos, lpos, &mut next_lpos) {
+            // 1. Guarantee the block ID loaded in
+            //    data_make_reusable() is performed before
+            //    reloading the tail lpos. The failed
+            //    data_make_reusable() may be due to a newly
+            //    recycled data area causing the tail lpos to
+            //    have been previously pushed. This pairs with
+            //    data_alloc:A and data_realloc:A.
+            //
+            //    Memory barrier involvement:
+            //
+            //    If data_make_reusable:A reads from data_alloc:B,
+            //    then data_push_tail:C reads from
+            //    data_push_tail:D.
+            //
+            //    Relies on:
+            //
+            //    MB from data_push_tail:D to data_alloc:B
+            //       matching
+            //    RMB from data_make_reusable:A to
+            //    data_push_tail:C
+            //
+            //    Note: data_push_tail:D and data_alloc:B can be
+            //          different CPUs. However, the data_alloc:B
+            //          CPU (which performs the full memory
+            //          barrier) must have previously seen
+            //          data_push_tail:D.
+            //
+            // 2. Guarantee the descriptor state loaded in
+            //    data_make_reusable() is performed before
+            //    reloading the tail lpos. The failed
+            //    data_make_reusable() may be due to a newly
+            //    recycled descriptor causing the tail lpos to
+            //    have been previously pushed. This pairs with
+            //    desc_reserve:D.
+            //
+            //    Memory barrier involvement:
+            //
+            //    If data_make_reusable:B reads from
+            //    desc_reserve:F, then data_push_tail:C reads
+            //    from data_push_tail:D.
+            //
+            //    Relies on:
+            //
+            //    MB from data_push_tail:D to desc_reserve:F
+            //       matching
+            //    RMB from data_make_reusable:B to
+            //    data_push_tail:C
+            //
+            //    Note: data_push_tail:D and desc_reserve:F can
+            //          be different CPUs. However, the
+            //          desc_reserve:F CPU (which performs the
+            //          full memory barrier) must have previously
+            //          seen data_push_tail:D.
+            kcsan_rmb!();
+            kcsan_rmb!();
+            unsafe {
+                core::arch::asm!("", options(nostack, att_syntax));
+            } // LMM(data_push_tail:B)
+            tail_lpos_new = atomic_long_read(
+                unsafe {
+                    core::ptr::addr_of_mut!((*data_ring).tail_lpos)
+                        as *const __SlateRecord_types_h_195
+                },
+            ) as u64; // LMM(data_push_tail:C)
+            if tail_lpos_new == tail_lpos {
+                return false;
+            }
+            // Another CPU pushed the tail. Try again.
+            tail_lpos = tail_lpos_new;
+            continue;
+        }
+        // Guarantee any descriptor states that have transitioned to
+        // reusable are stored before pushing the tail lpos. A full
+        // memory barrier is needed since other CPUs may have made
+        // the descriptor states reusable. This pairs with
+        // data_push_tail:A.
+        if atomic_long_try_cmpxchg(
+            unsafe { core::ptr::addr_of_mut!((*data_ring).tail_lpos) },
+            core::ptr::addr_of_mut!(tail_lpos) as *mut i64,
+            next_lpos as i64,
+        ) {
+            // LMM(data_push_tail:D)
+            break;
+        }
+    }
+    true
 }
 
 /// Advance the desc ring tail. This function advances the tail by one
@@ -3772,409 +3969,451 @@ true
 /// ring tail is pushed past the data block of the descriptor being made
 /// reusable).
 fn desc_push_tail(rb: *mut printk_ringbuffer, tail_id: u64) -> bool {
-let desc_ring: *mut prb_desc_ring = unsafe { core::ptr::addr_of_mut!((*rb).desc_ring) };
-let mut d_state: i32 = 0;
-let mut desc: prb_desc = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-d_state = desc_read(desc_ring, tail_id, core::ptr::addr_of_mut!(desc), core::ptr::null_mut::<u64>(), core::ptr::null_mut::<u32>());
-match d_state as i32 {
--1 => {
-if DESC_ID__2!(atomic_long_read(core::ptr::addr_of_mut!(desc.state_var) as *const __SlateRecord_types_h_197)) == DESC_ID_PREV_WRAP!(desc_ring, tail_id) {
-return false;
-}
-// If the ID is exactly 1 wrap behind the expected, it is
-// in the process of being reserved by another writer and
-// must be considered reserved.
-// The ID has changed. Another writer must have pushed the
-// tail and recycled the descriptor already. Success is
-// returned because the caller is only interested in the
-// specified tail being pushed, which it was.
-return true;
-}
-0 | 1 => {
-return false;
-}
-2 => {
-desc_make_reusable(desc_ring, tail_id);
-}
-3 => {
-}
-_ => {
-}
-}
-// Data blocks must be invalidated before their associated
-// descriptor can be made available for recycling. Invalidating
-// them later is not possible because there is no way to trust
-// data blocks once their associated descriptor is gone.
-if !data_push_tail(rb, desc.text_blk_lpos.next) {
-return false;
-}
-// Check the next descriptor after @tail_id before pushing the tail
-// to it because the tail must always be in a finalized or reusable
-// state. The implementation of prb_first_seq() relies on this.
-//
-// A successful read implies that the next descriptor is less than or
-// equal to @head_id so there is no risk of pushing the tail past the
-// head.
-d_state = desc_read(desc_ring, DESC_ID!(tail_id.wrapping_add(1)), core::ptr::addr_of_mut!(desc), core::ptr::null_mut::<u64>(), core::ptr::null_mut::<u32>()); // LMM(desc_push_tail:A)
-if (d_state as i32) == 2 || (d_state as i32) == 3 {
-// Guarantee any descriptor states that have transitioned to
-// reusable are stored before pushing the tail ID. This allows
-// verifying the recycled descriptor state. A full memory
-// barrier is needed since other CPUs may have made the
-// descriptor states reusable. This pairs with desc_reserve:D.
-atomic_long_cmpxchg(unsafe { core::ptr::addr_of_mut!((*desc_ring).tail_id) }, tail_id as i64, DESC_ID!(tail_id.wrapping_add(1)) as i64); // LMM(desc_push_tail:B)
-} else {
-// Guarantee the last state load from desc_read() is before
-// reloading @tail_id in order to see a new tail ID in the
-// case that the descriptor has been recycled. This pairs
-// with desc_reserve:D.
-//
-// Memory barrier involvement:
-//
-// If desc_push_tail:A reads from desc_reserve:F, then
-// desc_push_tail:D reads from desc_push_tail:B.
-//
-// Relies on:
-//
-// MB from desc_push_tail:B to desc_reserve:F
-//    matching
-// RMB from desc_push_tail:A to desc_push_tail:D
-//
-// Note: desc_push_tail:B and desc_reserve:F can be different
-//       CPUs. However, the desc_reserve:F CPU (which performs
-//       the full memory barrier) must have previously seen
-//       desc_push_tail:B.
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-// LMM(desc_push_tail:C)
-// Re-check the tail ID. The descriptor following @tail_id is
-// not in an allowed tail state. But if the tail has since
-// been moved by another CPU, then it does not matter.
-if (atomic_long_read((unsafe { core::ptr::addr_of_mut!((*desc_ring).tail_id) }) as *const __SlateRecord_types_h_197) as u64) == tail_id {
-return false;
-}
-// LMM(desc_push_tail:D)
-}
-true
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let mut d_state: i32 = 0;
+    let mut desc: prb_desc = prb_desc::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    d_state = desc_read(desc_ring, tail_id, core::ptr::addr_of_mut!(desc), None, None);
+    match d_state {
+        desc_miss => {
+            if DESC_ID__2!(
+                atomic_long_read(
+                    core::ptr::addr_of_mut!(desc.state_var)
+                        as *const __SlateRecord_types_h_195,
+                )
+            ) == DESC_ID_PREV_WRAP!(desc_ring, tail_id) {
+                return false;
+            }
+            // If the ID is exactly 1 wrap behind the expected, it is
+            // in the process of being reserved by another writer and
+            // must be considered reserved.
+            // The ID has changed. Another writer must have pushed the
+            // tail and recycled the descriptor already. Success is
+            // returned because the caller is only interested in the
+            // specified tail being pushed, which it was.
+            return true;
+        }
+        desc_reserved | desc_committed => {
+            return false;
+        }
+        desc_finalized => {
+            desc_make_reusable(desc_ring, tail_id);
+        }
+        desc_reusable => {}
+        _ => {}
+    }
+    // Data blocks must be invalidated before their associated
+    // descriptor can be made available for recycling. Invalidating
+    // them later is not possible because there is no way to trust
+    // data blocks once their associated descriptor is gone.
+    if !data_push_tail(rb, desc.text_blk_lpos.next) {
+        return false;
+    }
+    // Check the next descriptor after @tail_id before pushing the tail
+    // to it because the tail must always be in a finalized or reusable
+    // state. The implementation of prb_first_seq() relies on this.
+    //
+    // A successful read implies that the next descriptor is less than or
+    // equal to @head_id so there is no risk of pushing the tail past the
+    // head.
+    d_state = desc_read(
+        desc_ring,
+        DESC_ID!(tail_id.wrapping_add(1)),
+        core::ptr::addr_of_mut!(desc),
+        None,
+        None,
+    ); // LMM(desc_push_tail:A)
+    if d_state == desc_finalized || d_state == desc_reusable {
+        // Guarantee any descriptor states that have transitioned to
+        // reusable are stored before pushing the tail ID. This allows
+        // verifying the recycled descriptor state. A full memory
+        // barrier is needed since other CPUs may have made the
+        // descriptor states reusable. This pairs with desc_reserve:D.
+        atomic_long_cmpxchg(
+            unsafe { core::ptr::addr_of_mut!((*desc_ring).tail_id) },
+            tail_id as i64,
+            DESC_ID!(tail_id.wrapping_add(1)) as i64,
+        ); // LMM(desc_push_tail:B)
+    } else {
+        // Guarantee the last state load from desc_read() is before
+        // reloading @tail_id in order to see a new tail ID in the
+        // case that the descriptor has been recycled. This pairs
+        // with desc_reserve:D.
+        //
+        // Memory barrier involvement:
+        //
+        // If desc_push_tail:A reads from desc_reserve:F, then
+        // desc_push_tail:D reads from desc_push_tail:B.
+        //
+        // Relies on:
+        //
+        // MB from desc_push_tail:B to desc_reserve:F
+        //    matching
+        // RMB from desc_push_tail:A to desc_push_tail:D
+        //
+        // Note: desc_push_tail:B and desc_reserve:F can be different
+        //       CPUs. However, the desc_reserve:F CPU (which performs
+        //       the full memory barrier) must have previously seen
+        //       desc_push_tail:B.
+        kcsan_rmb!();
+        kcsan_rmb!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        } // LMM(desc_push_tail:C)
+        // Re-check the tail ID. The descriptor following @tail_id is
+        // not in an allowed tail state. But if the tail has since
+        // been moved by another CPU, then it does not matter.
+        if (atomic_long_read(
+            unsafe {
+                core::ptr::addr_of_mut!((*desc_ring).tail_id)
+                    as *const __SlateRecord_types_h_195
+            },
+        ) as u64) == tail_id {
+            return false;
+        } // LMM(desc_push_tail:D)
+    }
+    true
 }
 
 /// Reserve a new descriptor, invalidating the oldest if necessary.
 fn desc_reserve(rb: *mut printk_ringbuffer, id_out: &mut u64) -> bool {
-let desc_ring: *mut prb_desc_ring = unsafe { core::ptr::addr_of_mut!((*rb).desc_ring) };
-let mut prev_state_val: u64 = 0;
-let mut id_prev_wrap: u64 = 0;
-let mut desc: *mut prb_desc = unsafe { core::mem::zeroed() };
-// LMM(desc_reserve:A)
-let mut head_id: u64 = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*desc_ring).head_id) }) as *const __SlateRecord_types_h_197) as u64;
-let mut id: u64 = 0;
-loop {
-id = DESC_ID!(head_id.wrapping_add(1));
-id_prev_wrap = DESC_ID_PREV_WRAP!(desc_ring, id);
-// Guarantee the head ID is read before reading the tail ID.
-// Since the tail ID is updated before the head ID, this
-// guarantees that @id_prev_wrap is never ahead of the tail
-// ID. This pairs with desc_reserve:D.
-//
-// Memory barrier involvement:
-//
-// If desc_reserve:A reads from desc_reserve:D, then
-// desc_reserve:C reads from desc_push_tail:B.
-//
-// Relies on:
-//
-// MB from desc_push_tail:B to desc_reserve:D
-//    matching
-// RMB from desc_reserve:A to desc_reserve:C
-//
-// Note: desc_push_tail:B and desc_reserve:D can be different
-//       CPUs. However, the desc_reserve:D CPU (which performs
-//       the full memory barrier) must have previously seen
-//       desc_push_tail:B.
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-// LMM(desc_reserve:B)
-if id_prev_wrap == (atomic_long_read((unsafe { core::ptr::addr_of_mut!((*desc_ring).tail_id) }) as *const __SlateRecord_types_h_197) as u64) {
-// LMM(desc_reserve:C)
-// Make space for the new descriptor by
-// advancing the tail.
-if !desc_push_tail(rb, id_prev_wrap) {
-return false;
-}
-}
-// 1. Guarantee the tail ID is read before validating the
-//    recycled descriptor state. A read memory barrier is
-//    sufficient for this. This pairs with desc_push_tail:B.
-//
-//    Memory barrier involvement:
-//
-//    If desc_reserve:C reads from desc_push_tail:B, then
-//    desc_reserve:E reads from desc_make_reusable:A.
-//
-//    Relies on:
-//
-//    MB from desc_make_reusable:A to desc_push_tail:B
-//       matching
-//    RMB from desc_reserve:C to desc_reserve:E
-//
-//    Note: desc_make_reusable:A and desc_push_tail:B can be
-//          different CPUs. However, the desc_push_tail:B CPU
-//          (which performs the full memory barrier) must have
-//          previously seen desc_make_reusable:A.
-//
-// 2. Guarantee the tail ID is stored before storing the head
-//    ID. This pairs with desc_reserve:B.
-//
-// 3. Guarantee any data ring tail changes are stored before
-//    recycling the descriptor. Data ring tail changes can
-//    happen via desc_push_tail()->data_push_tail(). A full
-//    memory barrier is needed since another CPU may have
-//    pushed the data ring tails. This pairs with
-//    data_push_tail:B.
-//
-// 4. Guarantee a new tail ID is stored before recycling the
-//    descriptor. A full memory barrier is needed since
-//    another CPU may have pushed the tail ID. This pairs
-//    with desc_push_tail:C and this also pairs with
-//    prb_first_seq:C.
-//
-// 5. Guarantee the head ID is stored before trying to
-//    finalize the previous descriptor. This pairs with
-//    _prb_commit:B.
-if !(!atomic_long_try_cmpxchg(unsafe { core::ptr::addr_of_mut!((*desc_ring).head_id) }, core::ptr::addr_of_mut!(head_id) as *mut i64, id as i64)) {
-break;
-}
-}
-// LMM(desc_reserve:D)
-desc = to_desc(desc_ring, id);
-// If the descriptor has been recycled, verify the old state val.
-// See "ABA Issues" about why this verification is performed.
-prev_state_val = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*desc).state_var) }) as *const __SlateRecord_types_h_197) as u64; // LMM(desc_reserve:E)
-let __v5: bool = prev_state_val != 0 && (get_desc_state(id_prev_wrap, prev_state_val) as i32) != 3;
-if __v5 {
-let mut __v6: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("357: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 357b - ., 3; .popsection\n# {0}", const 357 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_desc_reserve_7, sym __slate_asm_string_desc_reserve_8, const 995 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("358: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 358b - ., 4; .popsection\n# {0}", const 358 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v6 = (__ret_warn_on != 0) as i64;
-return false;
-}
-// Assign the descriptor a new ID and set its state to reserved.
-// See "ABA Issues" about why cmpxchg() instead of set() is used.
-//
-// Guarantee the new descriptor ID and state is stored before making
-// any other changes. A write memory barrier is sufficient for this.
-// This pairs with desc_read:D.
-if !atomic_long_try_cmpxchg(unsafe { core::ptr::addr_of_mut!((*desc).state_var) }, core::ptr::addr_of_mut!(prev_state_val) as *mut i64, DESC_SV!(id, 0i32) as i64) {
-// LMM(desc_reserve:F)
-let mut __v11: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("359: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 359b - ., 3; .popsection\n# {0}", const 359 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_desc_reserve_12, sym __slate_asm_string_desc_reserve_13, const 1009 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("360: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 360b - ., 4; .popsection\n# {0}", const 360 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v11 = (__ret_warn_on != 0) as i64;
-return false;
-}
-// Now data in @desc can be modified: LMM(desc_reserve:G)
-unsafe {
-*(id_out as *mut u64) = id;
-}
-true
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let mut prev_state_val: u64 = 0;
+    let mut id_prev_wrap: u64 = 0;
+    let mut desc: *mut prb_desc = core::ptr::null_mut();
+    let mut head_id: u64 = 0;
+    let mut id: u64 = 0;
+    head_id = atomic_long_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*desc_ring).head_id)
+                as *const __SlateRecord_types_h_195
+        },
+    ) as u64; // LMM(desc_reserve:A)
+    loop {
+        id = DESC_ID!(head_id.wrapping_add(1));
+        id_prev_wrap = DESC_ID_PREV_WRAP!(desc_ring, id);
+        // Guarantee the head ID is read before reading the tail ID.
+        // Since the tail ID is updated before the head ID, this
+        // guarantees that @id_prev_wrap is never ahead of the tail
+        // ID. This pairs with desc_reserve:D.
+        //
+        // Memory barrier involvement:
+        //
+        // If desc_reserve:A reads from desc_reserve:D, then
+        // desc_reserve:C reads from desc_push_tail:B.
+        //
+        // Relies on:
+        //
+        // MB from desc_push_tail:B to desc_reserve:D
+        //    matching
+        // RMB from desc_reserve:A to desc_reserve:C
+        //
+        // Note: desc_push_tail:B and desc_reserve:D can be different
+        //       CPUs. However, the desc_reserve:D CPU (which performs
+        //       the full memory barrier) must have previously seen
+        //       desc_push_tail:B.
+        kcsan_rmb!();
+        kcsan_rmb!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        } // LMM(desc_reserve:B)
+        if id_prev_wrap
+            == (atomic_long_read(
+                unsafe {
+                    core::ptr::addr_of_mut!((*desc_ring).tail_id)
+                        as *const __SlateRecord_types_h_195
+                },
+            ) as u64) {
+            // LMM(desc_reserve:C)
+            // Make space for the new descriptor by
+            // advancing the tail.
+            if !desc_push_tail(rb, id_prev_wrap) {
+                return false;
+            }
+        }
+        // 1. Guarantee the tail ID is read before validating the
+        //    recycled descriptor state. A read memory barrier is
+        //    sufficient for this. This pairs with desc_push_tail:B.
+        //
+        //    Memory barrier involvement:
+        //
+        //    If desc_reserve:C reads from desc_push_tail:B, then
+        //    desc_reserve:E reads from desc_make_reusable:A.
+        //
+        //    Relies on:
+        //
+        //    MB from desc_make_reusable:A to desc_push_tail:B
+        //       matching
+        //    RMB from desc_reserve:C to desc_reserve:E
+        //
+        //    Note: desc_make_reusable:A and desc_push_tail:B can be
+        //          different CPUs. However, the desc_push_tail:B CPU
+        //          (which performs the full memory barrier) must have
+        //          previously seen desc_make_reusable:A.
+        //
+        // 2. Guarantee the tail ID is stored before storing the head
+        //    ID. This pairs with desc_reserve:B.
+        //
+        // 3. Guarantee any data ring tail changes are stored before
+        //    recycling the descriptor. Data ring tail changes can
+        //    happen via desc_push_tail()->data_push_tail(). A full
+        //    memory barrier is needed since another CPU may have
+        //    pushed the data ring tails. This pairs with
+        //    data_push_tail:B.
+        //
+        // 4. Guarantee a new tail ID is stored before recycling the
+        //    descriptor. A full memory barrier is needed since
+        //    another CPU may have pushed the tail ID. This pairs
+        //    with desc_push_tail:C and this also pairs with
+        //    prb_first_seq:C.
+        //
+        // 5. Guarantee the head ID is stored before trying to
+        //    finalize the previous descriptor. This pairs with
+        //    _prb_commit:B.
+        if atomic_long_try_cmpxchg(
+            unsafe { core::ptr::addr_of_mut!((*desc_ring).head_id) },
+            core::ptr::addr_of_mut!(head_id) as *mut i64,
+            id as i64,
+        ) {
+            break;
+        }
+    } // LMM(desc_reserve:D)
+    desc = to_desc(desc_ring, id);
+    // If the descriptor has been recycled, verify the old state val.
+    // See "ABA Issues" about why this verification is performed.
+    prev_state_val = atomic_long_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*desc).state_var)
+                as *const __SlateRecord_types_h_195
+        },
+    ) as u64; // LMM(desc_reserve:E)
+    if prev_state_val != 0
+        && get_desc_state(id_prev_wrap, prev_state_val) != desc_reusable {
+        let __ret_warn_on: i32 = true as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "357: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 357b - ., 3; .popsection\n# {0}",
+                    const 357i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_desc_reserve_1,
+                    sym __slate_asm_string_desc_reserve_2,
+                    const 995i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "358: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 358b - ., 4; .popsection\n# {0}",
+                    const 358i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        return false;
+    }
+    // Assign the descriptor a new ID and set its state to reserved.
+    // See "ABA Issues" about why cmpxchg() instead of set() is used.
+    //
+    // Guarantee the new descriptor ID and state is stored before making
+    // any other changes. A write memory barrier is sufficient for this.
+    // This pairs with desc_read:D.
+    if !atomic_long_try_cmpxchg(
+        unsafe { core::ptr::addr_of_mut!((*desc).state_var) },
+        core::ptr::addr_of_mut!(prev_state_val) as *mut i64,
+        DESC_SV!(id, desc_reserved) as i64,
+    ) {
+        // LMM(desc_reserve:F)
+        let __ret_warn_on: i32 = true as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "359: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 359b - ., 3; .popsection\n# {0}",
+                    const 359i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_desc_reserve_3,
+                    sym __slate_asm_string_desc_reserve_4,
+                    const 1009i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "360: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 360b - ., 4; .popsection\n# {0}",
+                    const 360i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        return false;
+    }
+    // Now data in @desc can be modified: LMM(desc_reserve:G)
+    *id_out = id;
+    true
 }
 
-fn is_blk_wrapped(data_ring: *mut prb_data_ring, begin_lpos: u64, next_lpos: u64) -> bool {
-// Subtract one from next_lpos since it's not actually part of this data
-// block. This allows perfectly fitting records to not wrap.
-DATA_WRAPS!(data_ring, begin_lpos) != DATA_WRAPS!(data_ring, next_lpos.wrapping_sub(1))
+fn is_blk_wrapped(
+    data_ring: *mut prb_data_ring,
+    begin_lpos: u64,
+    next_lpos: u64,
+) -> bool {
+    // Subtract one from next_lpos since it's not actually part of this data
+    // block. This allows perfectly fitting records to not wrap.
+    DATA_WRAPS!(data_ring, begin_lpos)
+        != DATA_WRAPS!(data_ring, next_lpos.wrapping_sub(1))
 }
 
 /// Determine the end of a data block.
 fn get_next_lpos(data_ring: *mut prb_data_ring, lpos: u64, size: u32) -> u64 {
-let begin_lpos: u64 = lpos;
-let next_lpos: u64 = lpos.wrapping_add(size as u64);
-// First check if the data block does not wrap.
-if !is_blk_wrapped(data_ring, begin_lpos, next_lpos) {
-return next_lpos;
-}
-// Wrapping data blocks store their data at the beginning.
-DATA_THIS_WRAP_START_LPOS!(data_ring, next_lpos).wrapping_add(size as u64)
+    let mut begin_lpos: u64 = 0;
+    let mut next_lpos: u64 = 0;
+    begin_lpos = lpos;
+    next_lpos = lpos.wrapping_add(size as u64);
+    // First check if the data block does not wrap.
+    if !is_blk_wrapped(data_ring, begin_lpos, next_lpos) {
+        return next_lpos;
+    }
+    // Wrapping data blocks store their data at the beginning.
+    DATA_THIS_WRAP_START_LPOS!(data_ring, next_lpos).wrapping_add(size as u64)
 }
 
 /// Allocate a new data block, invalidating the oldest data block(s)
 /// if necessary. This function also associates the data block with
 /// a specified descriptor.
-fn data_alloc(rb: *mut printk_ringbuffer, mut size: u32, blk_lpos: *mut prb_data_blk_lpos, id: u64) -> *mut u8 {
-let data_ring: *mut prb_data_ring = unsafe { core::ptr::addr_of_mut!((*rb).text_data_ring) };
-let mut blk: *mut prb_data_block = unsafe { core::mem::zeroed() };
-let mut begin_lpos: u64 = 0;
-let mut next_lpos: u64 = 0;
-if size == 0 {
-// Data blocks are not created for empty lines. Instead, the
-// reader will recognize these special lpos values and handle
-// it appropriately.
-unsafe {
-(*blk_lpos).begin = 3;
-}
-unsafe {
-(*blk_lpos).next = 3;
-}
-return core::ptr::null_mut::<u8>();
-}
-size = to_blk_size(size);
-begin_lpos = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*data_ring).head_lpos) }) as *const __SlateRecord_types_h_197) as u64;
-loop {
-next_lpos = get_next_lpos(data_ring, begin_lpos, size);
-// data_check_size() prevents data block allocation that could
-// cause illegal ringbuffer states. But double check that the
-// used space will not be bigger than the ring buffer. Wrapped
-// messages need to reserve more space, see get_next_lpos().
-//
-// Specify a data-less block when the check or the allocation
-// fails.
-let mut __v0: i64;
-let __ret_warn_on: i32 = (next_lpos.wrapping_sub(begin_lpos) > DATA_SIZE!(data_ring)) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("361: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 361b - ., 3; .popsection\n# {0}", const 361 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_data_alloc_1, sym __slate_asm_string_data_alloc_2, const 1088 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("362: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 362b - ., 4; .popsection\n# {0}", const 362 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-let __v5: bool = __v0 != 0 || !data_push_tail(rb, next_lpos.wrapping_sub(DATA_SIZE!(data_ring)));
-if __v5 {
-unsafe {
-(*blk_lpos).begin = 1;
-}
-unsafe {
-(*blk_lpos).next = 1;
-}
-return core::ptr::null_mut::<u8>();
-}
-// 1. Guarantee any descriptor states that have transitioned
-//    to reusable are stored before modifying the newly
-//    allocated data area. A full memory barrier is needed
-//    since other CPUs may have made the descriptor states
-//    reusable. See data_push_tail:A about why the reusable
-//    states are visible. This pairs with desc_read:D.
-//
-// 2. Guarantee any updated tail lpos is stored before
-//    modifying the newly allocated data area. Another CPU may
-//    be in data_make_reusable() and is reading a block ID
-//    from this area. data_make_reusable() can handle reading
-//    a garbage block ID value, but then it must be able to
-//    load a new tail lpos. A full memory barrier is needed
-//    since other CPUs may have updated the tail lpos. This
-//    pairs with data_push_tail:B.
-if !(!atomic_long_try_cmpxchg(unsafe { core::ptr::addr_of_mut!((*data_ring).head_lpos) }, core::ptr::addr_of_mut!(begin_lpos) as *mut i64, next_lpos as i64)) {
-break;
-}
-}
-// LMM(data_alloc:A)
-blk = to_block(data_ring, begin_lpos);
-unsafe {
-(*blk).id = id;
-}
-// LMM(data_alloc:B)
-if is_blk_wrapped(data_ring, begin_lpos, next_lpos) {
-// Wrapping data blocks store their data at the beginning.
-blk = to_block(data_ring, 0u64);
-// Store the ID on the wrapped block for consistency.
-// The printk_ringbuffer does not actually use it.
-unsafe {
-(*blk).id = id;
-}
-}
-unsafe {
-(*blk_lpos).begin = begin_lpos;
-}
-unsafe {
-(*blk_lpos).next = next_lpos;
-}
-unsafe { core::ptr::addr_of_mut!((*blk).data) as *mut u8 }.wrapping_offset(0 as isize)
+fn data_alloc(
+    rb: *mut printk_ringbuffer,
+    mut size: u32,
+    blk_lpos: *mut prb_data_blk_lpos,
+    id: u64,
+) -> *mut u8 {
+    let data_ring: *mut prb_data_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).text_data_ring)
+    };
+    let mut blk: *mut prb_data_block = core::ptr::null_mut();
+    let mut begin_lpos: u64 = 0;
+    let mut next_lpos: u64 = 0;
+    if size == 0 {
+        // Data blocks are not created for empty lines. Instead, the
+        // reader will recognize these special lpos values and handle
+        // it appropriately.
+        unsafe {
+            (*blk_lpos).begin = EMPTY_LINE_LPOS as u64;
+            (*blk_lpos).next = EMPTY_LINE_LPOS as u64;
+        }
+        return core::ptr::null_mut::<u8>();
+    }
+    size = to_blk_size(size);
+    begin_lpos = atomic_long_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*data_ring).head_lpos)
+                as *const __SlateRecord_types_h_195
+        },
+    ) as u64;
+    loop {
+        next_lpos = get_next_lpos(data_ring, begin_lpos, size);
+        // data_check_size() prevents data block allocation that could
+        // cause illegal ringbuffer states. But double check that the
+        // used space will not be bigger than the ring buffer. Wrapped
+        // messages need to reserve more space, see get_next_lpos().
+        //
+        // Specify a data-less block when the check or the allocation
+        // fails.
+        let mut __v0: i64;
+        let __ret_warn_on: i32 = (next_lpos.wrapping_sub(begin_lpos)
+            > DATA_SIZE!(data_ring)) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "361: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 361b - ., 3; .popsection\n# {0}",
+                    const 361i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_data_alloc_1,
+                    sym __slate_asm_string_data_alloc_2,
+                    const 1088i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "362: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 362b - ., 4; .popsection\n# {0}",
+                    const 362i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        __v0 = (__ret_warn_on != 0) as i64;
+        if __v0 != 0
+            || !data_push_tail(rb, next_lpos.wrapping_sub(DATA_SIZE!(data_ring))) {
+            unsafe {
+                (*blk_lpos).begin = FAILED_LPOS as u64;
+                (*blk_lpos).next = FAILED_LPOS as u64;
+            }
+            return core::ptr::null_mut::<u8>();
+        }
+        // 1. Guarantee any descriptor states that have transitioned
+        //    to reusable are stored before modifying the newly
+        //    allocated data area. A full memory barrier is needed
+        //    since other CPUs may have made the descriptor states
+        //    reusable. See data_push_tail:A about why the reusable
+        //    states are visible. This pairs with desc_read:D.
+        //
+        // 2. Guarantee any updated tail lpos is stored before
+        //    modifying the newly allocated data area. Another CPU may
+        //    be in data_make_reusable() and is reading a block ID
+        //    from this area. data_make_reusable() can handle reading
+        //    a garbage block ID value, but then it must be able to
+        //    load a new tail lpos. A full memory barrier is needed
+        //    since other CPUs may have updated the tail lpos. This
+        //    pairs with data_push_tail:B.
+        if atomic_long_try_cmpxchg(
+            unsafe { core::ptr::addr_of_mut!((*data_ring).head_lpos) },
+            core::ptr::addr_of_mut!(begin_lpos) as *mut i64,
+            next_lpos as i64,
+        ) {
+            break;
+        }
+    } // LMM(data_alloc:A)
+    blk = to_block(data_ring, begin_lpos);
+    unsafe {
+        (*blk).id = id;
+    } // LMM(data_alloc:B)
+    if is_blk_wrapped(data_ring, begin_lpos, next_lpos) {
+        // Wrapping data blocks store their data at the beginning.
+        blk = to_block(data_ring, 0u64);
+        // Store the ID on the wrapped block for consistency.
+        // The printk_ringbuffer does not actually use it.
+        unsafe {
+            (*blk).id = id;
+        }
+    }
+    unsafe {
+        (*blk_lpos).begin = begin_lpos;
+        (*blk_lpos).next = next_lpos;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*blk).data) as *mut u8).wrapping_offset(0 as isize)
+    }
 }
 
 /// Try to resize an existing data block associated with the descriptor
@@ -4187,111 +4426,150 @@ unsafe { core::ptr::addr_of_mut!((*blk).data) as *mut u8 }.wrapping_offset(0 as 
 ///
 /// Return a pointer to the beginning of the entire data buffer or NULL on
 /// failure.
-fn data_realloc(rb: *mut printk_ringbuffer, mut size: u32, blk_lpos: *mut prb_data_blk_lpos, id: u64) -> *mut u8 {
-let data_ring: *mut prb_data_ring = unsafe { core::ptr::addr_of_mut!((*rb).text_data_ring) };
-let mut blk: *mut prb_data_block = unsafe { core::mem::zeroed() };
-let mut head_lpos: u64 = 0;
-let mut next_lpos: u64 = 0;
-let mut wrapped: bool = false;
-// Reallocation only works if @blk_lpos is the newest data block.
-head_lpos = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*data_ring).head_lpos) }) as *const __SlateRecord_types_h_197) as u64;
-if head_lpos != unsafe { (*blk_lpos).next } {
-return core::ptr::null_mut::<u8>();
-}
-// Keep track if @blk_lpos was a wrapping data block.
-wrapped = is_blk_wrapped(data_ring, unsafe { (*blk_lpos).begin }, unsafe { (*blk_lpos).next });
-size = to_blk_size(size);
-next_lpos = get_next_lpos(data_ring, unsafe { (*blk_lpos).begin }, size);
-// Use the current data block when the size does not increase, i.e.
-// when @head_lpos is already able to accommodate the new @next_lpos.
-//
-// Note that need_more_space() could never return false here because
-// the difference between the positions was bigger than the data
-// buffer size. The data block is reopened and can't get reused.
-if !need_more_space(data_ring, head_lpos, next_lpos) {
-if wrapped {
-blk = to_block(data_ring, 0u64);
-} else {
-blk = to_block(data_ring, unsafe { (*blk_lpos).begin });
-}
-return unsafe { core::ptr::addr_of_mut!((*blk).data) as *mut u8 }.wrapping_offset(0 as isize);
-}
-// data_check_size() prevents data block reallocation that could
-// cause illegal ringbuffer states. But double check that the
-// new used space will not be bigger than the ring buffer. Wrapped
-// messages need to reserve more space, see get_next_lpos().
-//
-// Specify failure when the check or the allocation fails.
-let mut __v0: i64;
-let __ret_warn_on: i32 = (next_lpos.wrapping_sub(unsafe { (*blk_lpos).begin }) > DATA_SIZE!(data_ring)) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("363: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 363b - ., 3; .popsection\n# {0}", const 363 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_data_realloc_1, sym __slate_asm_string_data_realloc_2, const 1192 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("364: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 364b - ., 4; .popsection\n# {0}", const 364 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-let __v5: bool = __v0 != 0 || !data_push_tail(rb, next_lpos.wrapping_sub(DATA_SIZE!(data_ring)));
-if __v5 {
-return core::ptr::null_mut::<u8>();
-}
-// The memory barrier involvement is the same as data_alloc:A.
-if !atomic_long_try_cmpxchg(unsafe { core::ptr::addr_of_mut!((*data_ring).head_lpos) }, core::ptr::addr_of_mut!(head_lpos) as *mut i64, next_lpos as i64) {
-// LMM(data_realloc:A)
-return core::ptr::null_mut::<u8>();
-}
-blk = to_block(data_ring, unsafe { (*blk_lpos).begin });
-if is_blk_wrapped(data_ring, unsafe { (*blk_lpos).begin }, next_lpos) {
-let old_blk: *mut prb_data_block = blk;
-// Wrapping data blocks store their data at the beginning.
-blk = to_block(data_ring, 0u64);
-// Store the ID on the wrapped block for consistency.
-// The printk_ringbuffer does not actually use it.
-unsafe {
-(*blk).id = id;
-}
-if !wrapped {
-// Since the allocated space is now in the newly
-// created wrapping data block, copy the content
-// from the old data block.
-unsafe { memcpy((core::ptr::addr_of_mut!((*blk).data) as *mut u8).wrapping_offset(0 as isize) as *mut (), (core::ptr::addr_of_mut!((*old_blk).data) as *mut u8).wrapping_offset(0 as isize) as *const (), unsafe { (*blk_lpos).next }.wrapping_sub((*blk_lpos).begin).wrapping_sub(core::mem::size_of::<u64>() as u64)) };
-}
-}
-unsafe {
-(*blk_lpos).next = next_lpos;
-}
-unsafe { core::ptr::addr_of_mut!((*blk).data) as *mut u8 }.wrapping_offset(0 as isize)
+fn data_realloc(
+    rb: *mut printk_ringbuffer,
+    mut size: u32,
+    blk_lpos: *mut prb_data_blk_lpos,
+    id: u64,
+) -> *mut u8 {
+    let data_ring: *mut prb_data_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).text_data_ring)
+    };
+    let mut blk: *mut prb_data_block = core::ptr::null_mut();
+    let mut head_lpos: u64 = 0;
+    let mut next_lpos: u64 = 0;
+    let mut wrapped: bool = false;
+    // Reallocation only works if @blk_lpos is the newest data block.
+    head_lpos = atomic_long_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*data_ring).head_lpos)
+                as *const __SlateRecord_types_h_195
+        },
+    ) as u64;
+    if head_lpos != unsafe { (*blk_lpos).next } {
+        return core::ptr::null_mut::<u8>();
+    }
+    // Keep track if @blk_lpos was a wrapping data block.
+    wrapped = unsafe { is_blk_wrapped(data_ring, (*blk_lpos).begin, (*blk_lpos).next) };
+    size = to_blk_size(size);
+    next_lpos = get_next_lpos(data_ring, unsafe { (*blk_lpos).begin }, size);
+    // Use the current data block when the size does not increase, i.e.
+    // when @head_lpos is already able to accommodate the new @next_lpos.
+    //
+    // Note that need_more_space() could never return false here because
+    // the difference between the positions was bigger than the data
+    // buffer size. The data block is reopened and can't get reused.
+    if !need_more_space(data_ring, head_lpos, next_lpos) {
+        if wrapped {
+            blk = to_block(data_ring, 0u64);
+        } else {
+            blk = to_block(data_ring, unsafe { (*blk_lpos).begin });
+        }
+        return unsafe {
+            (core::ptr::addr_of_mut!((*blk).data) as *mut u8).wrapping_offset(0 as isize)
+        };
+    }
+    // data_check_size() prevents data block reallocation that could
+    // cause illegal ringbuffer states. But double check that the
+    // new used space will not be bigger than the ring buffer. Wrapped
+    // messages need to reserve more space, see get_next_lpos().
+    //
+    // Specify failure when the check or the allocation fails.
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (next_lpos.wrapping_sub(unsafe { (*blk_lpos).begin })
+        > DATA_SIZE!(data_ring)) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "363: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 363b - ., 3; .popsection\n# {0}",
+                const 363i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_data_realloc_1,
+                sym __slate_asm_string_data_realloc_2,
+                const 1192i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "364: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 364b - ., 4; .popsection\n# {0}",
+                const 364i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 || !data_push_tail(rb, next_lpos.wrapping_sub(DATA_SIZE!(data_ring))) {
+        return core::ptr::null_mut::<u8>();
+    }
+    // The memory barrier involvement is the same as data_alloc:A.
+    if !atomic_long_try_cmpxchg(
+        unsafe { core::ptr::addr_of_mut!((*data_ring).head_lpos) },
+        core::ptr::addr_of_mut!(head_lpos) as *mut i64,
+        next_lpos as i64,
+    ) {
+        // LMM(data_realloc:A)
+        return core::ptr::null_mut::<u8>();
+    }
+    blk = to_block(data_ring, unsafe { (*blk_lpos).begin });
+    if is_blk_wrapped(data_ring, unsafe { (*blk_lpos).begin }, next_lpos) {
+        let old_blk: *mut prb_data_block = blk;
+        // Wrapping data blocks store their data at the beginning.
+        blk = to_block(data_ring, 0u64);
+        // Store the ID on the wrapped block for consistency.
+        // The printk_ringbuffer does not actually use it.
+        unsafe {
+            (*blk).id = id;
+        }
+        if !wrapped {
+            // Since the allocated space is now in the newly
+            // created wrapping data block, copy the content
+            // from the old data block.
+            unsafe {
+                memcpy(
+                    (core::ptr::addr_of_mut!((*blk).data) as *mut u8)
+                        .wrapping_offset(0 as isize) as *mut (),
+                    (core::ptr::addr_of_mut!((*old_blk).data) as *mut u8)
+                        .wrapping_offset(0 as isize) as *const (),
+                    (*blk_lpos).next
+                        .wrapping_sub((*blk_lpos).begin)
+                        .wrapping_sub(core::mem::size_of::<u64>() as u64),
+                )
+            };
+        }
+    }
+    unsafe {
+        (*blk_lpos).next = next_lpos;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*blk).data) as *mut u8).wrapping_offset(0 as isize)
+    }
 }
 
 /// Return the number of bytes used by a data block.
 fn space_used(data_ring: *mut prb_data_ring, blk_lpos: *mut prb_data_blk_lpos) -> u32 {
-// Data-less blocks take no space.
-if BLK_DATALESS!(blk_lpos) {
-return 0;
-}
-if !is_blk_wrapped(data_ring, unsafe { (*blk_lpos).begin }, unsafe { (*blk_lpos).next }) {
-// Data block does not wrap.
-return DATA_INDEX!(data_ring, unsafe { (*blk_lpos).next }).wrapping_sub(DATA_INDEX!(data_ring, unsafe { (*blk_lpos).begin })) as u32;
-}
-// For wrapping data blocks, the trailing (wasted) space is
-// also counted.
-DATA_INDEX!(data_ring, unsafe { (*blk_lpos).next }).wrapping_add(DATA_SIZE!(data_ring)).wrapping_sub(DATA_INDEX!(data_ring, unsafe { (*blk_lpos).begin })) as u32
+    // Data-less blocks take no space.
+    if BLK_DATALESS!(blk_lpos) {
+        return 0;
+    }
+    if !unsafe { is_blk_wrapped(data_ring, (*blk_lpos).begin, (*blk_lpos).next) } {
+        // Data block does not wrap.
+        return unsafe {
+            DATA_INDEX!(data_ring, (*blk_lpos).next)
+                .wrapping_sub(DATA_INDEX!(data_ring, (*blk_lpos).begin)) as u32
+        };
+    }
+    // For wrapping data blocks, the trailing (wasted) space is
+    // also counted.
+    unsafe {
+        DATA_INDEX!(data_ring, (*blk_lpos).next)
+            .wrapping_add(DATA_SIZE!(data_ring))
+            .wrapping_sub(DATA_INDEX!(data_ring, (*blk_lpos).begin)) as u32
+    }
 }
 
 /// Given @blk_lpos, return a pointer to the writer data from the data block
@@ -4301,238 +4579,275 @@ DATA_INDEX!(data_ring, unsafe { (*blk_lpos).next }).wrapping_add(DATA_SIZE!(data
 /// This function (used by readers) performs strict validation on the lpos
 /// values to possibly detect bugs in the writer code. A WARN_ON_ONCE() is
 /// triggered if an internal error is detected.
-fn get_data(data_ring: *mut prb_data_ring, blk_lpos: *mut prb_data_blk_lpos, data_size: &mut u32) -> *const u8 {
-let mut db: *mut prb_data_block = unsafe { core::mem::zeroed() };
-// Data-less data block description.
-if BLK_DATALESS!(blk_lpos) {
-// Records that are just empty lines are also valid, even
-// though they do not have a data block. For such records
-// explicitly return empty string data to signify success.
-if (unsafe { (*blk_lpos).begin }) == 3 && (unsafe { (*blk_lpos).next }) == 3 {
-unsafe {
-*(data_size as *mut u32) = 0;
-}
-return c"".as_ptr() as *const u8;
-}
-// Data lost, invalid, or otherwise unavailable.
-return core::ptr::null::<u8>();
-}
-// Regular data block: @begin and @next in the same wrap.
-if !is_blk_wrapped(data_ring, unsafe { (*blk_lpos).begin }, unsafe { (*blk_lpos).next }) {
-db = to_block(data_ring, unsafe { (*blk_lpos).begin });
-unsafe {
-*(data_size as *mut u32) = unsafe { (*blk_lpos).next }.wrapping_sub((*blk_lpos).begin) as u32;
-}
-// Wrapping data block: @begin is one wrap behind @next.
-} else {
-if !is_blk_wrapped(data_ring, unsafe { (*blk_lpos).begin }.wrapping_add(DATA_SIZE!(data_ring)), unsafe { (*blk_lpos).next }) {
-db = to_block(data_ring, 0u64);
-unsafe {
-*(data_size as *mut u32) = DATA_INDEX!(data_ring, unsafe { (*blk_lpos).next }) as u32;
-}
-// Illegal block description.
-} else {
-let mut __v0: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("365: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 365b - ., 3; .popsection\n# {0}", const 365 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_get_data_1, sym __slate_asm_string_get_data_2, const 1301 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("366: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 366b - ., 4; .popsection\n# {0}", const 366 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-return core::ptr::null::<u8>();
-}
-}
-// A valid data block will always be aligned to the ID size.
-let mut __v5: i64;
-{
-let __ret_warn_on: i32 = ((unsafe { (*blk_lpos).begin }) != ALIGN!(unsafe { (*blk_lpos).begin }, core::mem::size_of::<u64>() as u64)) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("367: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 367b - ., 3; .popsection\n# {0}", const 367 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_get_data_6, sym __slate_asm_string_get_data_7, const 1306 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("368: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 368b - ., 4; .popsection\n# {0}", const 368 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-}
-let __v10: bool = if __v5 != 0 {
-true
-} else {
-let mut __v11: i64;
-let __ret_warn_on: i32 = ((unsafe { (*blk_lpos).next }) != ALIGN!(unsafe { (*blk_lpos).next }, core::mem::size_of::<u64>() as u64)) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("369: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 369b - ., 3; .popsection\n# {0}", const 369 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_get_data_12, sym __slate_asm_string_get_data_13, const 1307 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("370: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 370b - ., 4; .popsection\n# {0}", const 370 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v11 = (__ret_warn_on != 0) as i64;
-__v11 != 0
-};
-if __v10 {
-return core::ptr::null::<u8>();
-}
-// A regular data block will always have an ID and at least
-// 1 byte of data. Data-less blocks were handled earlier.
-let mut __v16: i64;
-{
-let __ret_warn_on: i32 = (((unsafe { *(data_size as *mut u32) }) as u64) <= (core::mem::size_of::<u64>() as u64)) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("371: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 371b - ., 3; .popsection\n# {0}", const 371 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_get_data_17, sym __slate_asm_string_get_data_18, const 1315 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("372: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 372b - ., 4; .popsection\n# {0}", const 372 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v16 = (__ret_warn_on != 0) as i64;
-}
-if __v16 != 0 {
-return core::ptr::null::<u8>();
-}
-// Subtract block ID space from size to reflect data size.
-unsafe {
-*data_size = (*data_size as u64).wrapping_sub(core::mem::size_of::<u64>() as u64) as u32;
-}
-// Sanity check the max size of the regular data block.
-let mut __v24: i64;
-let __ret_warn_on: i32 = !(!(!data_check_size(data_ring, unsafe { *(data_size as *mut u32) }))) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("373: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 373b - ., 3; .popsection\n# {0}", const 373 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_get_data_25, sym __slate_asm_string_get_data_26, const 1322 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("374: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 374b - ., 4; .popsection\n# {0}", const 374 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v24 = (__ret_warn_on != 0) as i64;
-if __v24 != 0 {
-return core::ptr::null::<u8>();
-}
-unsafe { core::ptr::addr_of_mut!((*db).data) as *mut u8 }.wrapping_offset(0 as isize) as *const u8
+fn get_data(
+    data_ring: *mut prb_data_ring,
+    blk_lpos: *mut prb_data_blk_lpos,
+    data_size: &mut u32,
+) -> *const u8 {
+    let mut db: *mut prb_data_block = core::ptr::null_mut();
+    // Data-less data block description.
+    if BLK_DATALESS!(blk_lpos) {
+        // Records that are just empty lines are also valid, even
+        // though they do not have a data block. For such records
+        // explicitly return empty string data to signify success.
+        if (unsafe { (*blk_lpos).begin }) == (EMPTY_LINE_LPOS as u64)
+            && (unsafe { (*blk_lpos).next }) == (EMPTY_LINE_LPOS as u64) {
+            *data_size = 0;
+            return c"".as_ptr() as *const u8;
+        }
+        // Data lost, invalid, or otherwise unavailable.
+        return core::ptr::null::<u8>();
+    }
+    // Regular data block: @begin and @next in the same wrap.
+    if !unsafe { is_blk_wrapped(data_ring, (*blk_lpos).begin, (*blk_lpos).next) } {
+        db = to_block(data_ring, unsafe { (*blk_lpos).begin });
+        *data_size = unsafe { (*blk_lpos).next.wrapping_sub((*blk_lpos).begin) as u32 };
+        // Wrapping data block: @begin is one wrap behind @next.
+    } else {
+        if !unsafe {
+            is_blk_wrapped(
+                data_ring,
+                (*blk_lpos).begin.wrapping_add(DATA_SIZE!(data_ring)),
+                (*blk_lpos).next,
+            )
+        } {
+            db = to_block(data_ring, 0u64);
+            *data_size = unsafe { DATA_INDEX!(data_ring, (*blk_lpos).next) as u32 };
+            // Illegal block description.
+        } else {
+            let __ret_warn_on: i32 = true as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "365: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 365b - ., 3; .popsection\n# {0}",
+                        const 365i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_get_data_0,
+                        sym __slate_asm_string_get_data_1,
+                        const 1301i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "366: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 366b - ., 4; .popsection\n# {0}",
+                        const 366i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            return core::ptr::null::<u8>();
+        }
+    }
+    // A valid data block will always be aligned to the ID size.
+    let mut __v2: i64;
+    let __ret_warn_on: i32 = unsafe {
+        ((*blk_lpos).begin
+            != ALIGN!((*blk_lpos).begin, core::mem::size_of::<u64>() as u64)) as i32
+    };
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "367: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 367b - ., 3; .popsection\n# {0}",
+                const 367i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_get_data_3,
+                sym __slate_asm_string_get_data_4,
+                const 1306i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "368: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 368b - ., 4; .popsection\n# {0}",
+                const 368i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v2 = (__ret_warn_on != 0) as i64;
+    let __v5: bool = if __v2 != 0 {
+        true
+    } else {
+        let mut __v6: i64;
+        let __ret_warn_on: i32 = unsafe {
+            ((*blk_lpos).next
+                != ALIGN!((*blk_lpos).next, core::mem::size_of::<u64>() as u64)) as i32
+        };
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "369: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 369b - ., 3; .popsection\n# {0}",
+                    const 369i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_get_data_7,
+                    sym __slate_asm_string_get_data_8,
+                    const 1307i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "370: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 370b - ., 4; .popsection\n# {0}",
+                    const 370i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        __v6 = (__ret_warn_on != 0) as i64;
+        __v6 != 0
+    };
+    if __v5 {
+        return core::ptr::null::<u8>();
+    }
+    // A regular data block will always have an ID and at least
+    // 1 byte of data. Data-less blocks were handled earlier.
+    let mut __v9: i64;
+    let __ret_warn_on: i32 = ((*data_size as u64)
+        <= (core::mem::size_of::<u64>() as u64)) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "371: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 371b - ., 3; .popsection\n# {0}",
+                const 371i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_get_data_10,
+                sym __slate_asm_string_get_data_11,
+                const 1315i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "372: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 372b - ., 4; .popsection\n# {0}",
+                const 372i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v9 = (__ret_warn_on != 0) as i64;
+    if __v9 != 0 {
+        return core::ptr::null::<u8>();
+    }
+    // Subtract block ID space from size to reflect data size.
+    *data_size = (*data_size as u64).wrapping_sub(core::mem::size_of::<u64>() as u64)
+        as u32;
+    // Sanity check the max size of the regular data block.
+    let mut __v12: i64;
+    let __ret_warn_on: i32 = !data_check_size(data_ring, *data_size) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "373: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 373b - ., 3; .popsection\n# {0}",
+                const 373i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_get_data_13,
+                sym __slate_asm_string_get_data_14,
+                const 1322i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "374: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 374b - ., 4; .popsection\n# {0}",
+                const 374i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v12 = (__ret_warn_on != 0) as i64;
+    if __v12 != 0 {
+        return core::ptr::null::<u8>();
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*db).data) as *mut u8).wrapping_offset(0 as isize)
+            as *const u8
+    }
 }
 
 /// Attempt to transition the newest descriptor from committed back to reserved
 /// so that the record can be modified by a writer again. This is only possible
 /// if the descriptor is not yet finalized and the provided @caller_id matches.
-fn desc_reopen_last(desc_ring: *mut prb_desc_ring, caller_id: u32, id_out: &mut u64) -> *mut prb_desc {
-let mut prev_state_val: u64 = 0;
-let mut d_state: i32 = 0;
-let mut desc: prb_desc = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-let mut d: *mut prb_desc = unsafe { core::mem::zeroed() };
-let id: u64 = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*desc_ring).head_id) }) as *const __SlateRecord_types_h_197) as u64;
-let mut cid: u32 = 0;
-// To reduce unnecessarily reopening, first check if the descriptor
-// state and caller ID are correct.
-d_state = desc_read(desc_ring, id, core::ptr::addr_of_mut!(desc), core::ptr::null_mut::<u64>(), core::ptr::addr_of_mut!(cid));
-if (d_state as i32) != 1 || cid != caller_id {
-return core::ptr::null_mut::<prb_desc>();
-}
-d = to_desc(desc_ring, id);
-prev_state_val = DESC_SV!(id, 1i32);
-// Guarantee the reserved state is stored before reading any
-// record data. A full memory barrier is needed because @state_var
-// modification is followed by reading. This pairs with _prb_commit:B.
-//
-// Memory barrier involvement:
-//
-// If desc_reopen_last:A reads from _prb_commit:B, then
-// prb_reserve_in_last:A reads from _prb_commit:A.
-//
-// Relies on:
-//
-// WMB from _prb_commit:A to _prb_commit:B
-//    matching
-// MB from desc_reopen_last:A to prb_reserve_in_last:A
-if !atomic_long_try_cmpxchg(unsafe { core::ptr::addr_of_mut!((*d).state_var) }, core::ptr::addr_of_mut!(prev_state_val) as *mut i64, DESC_SV!(id, 0i32) as i64) {
-// LMM(desc_reopen_last:A)
-return core::ptr::null_mut::<prb_desc>();
-}
-unsafe {
-*(id_out as *mut u64) = id;
-}
-d
+fn desc_reopen_last(
+    desc_ring: *mut prb_desc_ring,
+    caller_id: u32,
+    id_out: &mut u64,
+) -> *mut prb_desc {
+    let mut prev_state_val: u64 = 0;
+    let mut d_state: i32 = 0;
+    let mut desc: prb_desc = prb_desc::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut d: *mut prb_desc = core::ptr::null_mut();
+    let mut id: u64 = 0;
+    let mut cid: u32 = 0;
+    id = atomic_long_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*desc_ring).head_id)
+                as *const __SlateRecord_types_h_195
+        },
+    ) as u64;
+    // To reduce unnecessarily reopening, first check if the descriptor
+    // state and caller ID are correct.
+    d_state = desc_read(
+        desc_ring,
+        id,
+        core::ptr::addr_of_mut!(desc),
+        None,
+        Some(&mut cid),
+    );
+    if d_state != desc_committed || cid != caller_id {
+        return core::ptr::null_mut::<prb_desc>();
+    }
+    d = to_desc(desc_ring, id);
+    prev_state_val = DESC_SV!(id, desc_committed);
+    // Guarantee the reserved state is stored before reading any
+    // record data. A full memory barrier is needed because @state_var
+    // modification is followed by reading. This pairs with _prb_commit:B.
+    //
+    // Memory barrier involvement:
+    //
+    // If desc_reopen_last:A reads from _prb_commit:B, then
+    // prb_reserve_in_last:A reads from _prb_commit:A.
+    //
+    // Relies on:
+    //
+    // WMB from _prb_commit:A to _prb_commit:B
+    //    matching
+    // MB from desc_reopen_last:A to prb_reserve_in_last:A
+    if !atomic_long_try_cmpxchg(
+        unsafe { core::ptr::addr_of_mut!((*d).state_var) },
+        core::ptr::addr_of_mut!(prev_state_val) as *mut i64,
+        DESC_SV!(id, desc_reserved) as i64,
+    ) {
+        // LMM(desc_reopen_last:A)
+        return core::ptr::null_mut::<prb_desc>();
+    }
+    *id_out = id;
+    d
 }
 
 /// prb_reserve_in_last() - Re-reserve and extend the space in the ringbuffer
@@ -4576,158 +4891,237 @@ d
 ///            where concatenation begins and writers should update
 ///            @r->info->text_len after concatenating.
 #[unsafe(no_mangle)]
-extern "C" fn prb_reserve_in_last(e: *mut prb_reserved_entry, rb: *mut printk_ringbuffer, r: *mut printk_record, caller_id: u32, max_size: u32) -> bool {
-let mut __ret_once: bool = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut __ret_once_1: bool = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on_1: i32 = unsafe { core::mem::zeroed() };
-let mut id: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut u64 = core::ptr::addr_of_mut!(id) as *mut u64;
-let mut d: core::mem::MaybeUninit<*mut prb_desc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut prb_desc = core::ptr::addr_of_mut!(d) as *mut *mut prb_desc;
-let mut data_size: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut u32 = core::ptr::addr_of_mut!(data_size) as *mut u32;
-let mut info: core::mem::MaybeUninit<*mut printk_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut *mut printk_info = core::ptr::addr_of_mut!(info) as *mut *mut printk_info;
-let mut desc_ring: *mut prb_desc_ring = unsafe { core::mem::zeroed() };
-unsafe {
-desc_ring = core::ptr::addr_of_mut!((*rb).desc_ring);
-let __slate_auto_bytes = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-local_irq_save__2!((*e).irqflags);
-// Transition the newest descriptor back to the reserved state.
-*__slate_slot_22 = desc_reopen_last(desc_ring, caller_id, &mut (*core::ptr::addr_of_mut!(*__slate_slot_21)));
-if (*__slate_slot_22).is_null() {
-local_irq_restore!(unsafe { (*e).irqflags });
-} else {
-'__join_1: {
-// Now the writer has exclusive access: LMM(prb_reserve_in_last:A)
-*__slate_slot_24 = to_info(desc_ring, *__slate_slot_21);
-// Set the @e fields here so that prb_commit() can be used if
-// anything fails from now on.
-(*e).rb = rb;
-(*e).id = *__slate_slot_21;
-// desc_reopen_last() checked the caller_id, but there was no
-// exclusive access at that point. The descriptor may have
-// changed since then.
-if caller_id == (*(*__slate_slot_24)).caller_id {
-if BLK_DATALESS!(core::ptr::addr_of_mut!((*(*__slate_slot_22)).text_blk_lpos)) {
-__ret_warn_on = (((*(*__slate_slot_24)).text_len as i32) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("375: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 375b - ., 3; .popsection\n# {0}", const 375 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_prb_reserve_in_last_26, sym __slate_asm_string_prb_reserve_in_last_27, const 1462 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("376: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 376b - ., 4; .popsection\n# {0}", const 376 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v8: i64 = (__ret_warn_on != 0) as i64;
-if __v8 != 0 {
-let __ret_do_once: bool = true;
-let __ret_cond: bool = __ret_do_once;
-__ret_once = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!__already_done__1463) != 0 {
-__already_done__1463 = true;
-__ret_once = true;
-}
-let __v3: i64 = __ret_once as i64;
-if __v3 != 0 {
-while false {
-}
-_printk(c"\x014wrong text_len value (%hu, expecting 0)\n".as_ptr() as *const u8, (*(*__slate_slot_24)).text_len as i32);
-}
-(*(*__slate_slot_24)).text_len = 0;
-}
-if !data_check_size(core::ptr::addr_of_mut!((*rb).text_data_ring), (*r).text_buf_size) {
-break '__join_1;
-} else {
-if (*r).text_buf_size > max_size {
-break '__join_1;
-} else {
-(*r).text_buf = data_alloc(rb, (*r).text_buf_size, core::ptr::addr_of_mut!((*(*__slate_slot_22)).text_blk_lpos), *__slate_slot_21);
-}
-}
-} else {
-if get_data(core::ptr::addr_of_mut!((*rb).text_data_ring), core::ptr::addr_of_mut!((*(*__slate_slot_22)).text_blk_lpos), &mut (*core::ptr::addr_of_mut!(*__slate_slot_23))).is_null() {
-break '__join_1;
-} else {
-__ret_warn_on_1 = ((((*(*__slate_slot_24)).text_len as i32) as u32) > *__slate_slot_23) as i32;
-if unlikely!(__ret_warn_on_1) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("377: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 377b - ., 3; .popsection\n# {0}", const 377 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_prb_reserve_in_last_28, sym __slate_asm_string_prb_reserve_in_last_29, const 1485 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("378: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 378b - ., 4; .popsection\n# {0}", const 378 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-// Increase the buffer size to include the original size. If
-// the meta data (@text_len) is not sane, use the full data
-// block size.
-let __v20: i64 = (__ret_warn_on_1 != 0) as i64;
-if __v20 != 0 {
-let __ret_do_once: bool = true;
-let __ret_cond: bool = __ret_do_once;
-__ret_once_1 = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!__already_done__1486) != 0 {
-__already_done__1486 = true;
-__ret_once_1 = true;
-}
-let __v15: i64 = __ret_once_1 as i64;
-if __v15 != 0 {
-while false {
-}
-_printk(c"\x014wrong text_len value (%hu, expecting <=%u)\n".as_ptr() as *const u8, (*(*__slate_slot_24)).text_len as i32, *__slate_slot_23);
-}
-(*(*__slate_slot_24)).text_len = *__slate_slot_23 as u16;
-}
-let __v10: u32 = (*r).text_buf_size;
-(*r).text_buf_size = __v10.wrapping_add(((*(*__slate_slot_24)).text_len as i32) as u32);
-if !data_check_size(core::ptr::addr_of_mut!((*rb).text_data_ring), (*r).text_buf_size) {
-break '__join_1;
-} else {
-if (*r).text_buf_size > max_size {
-break '__join_1;
-} else {
-(*r).text_buf = data_realloc(rb, (*r).text_buf_size, core::ptr::addr_of_mut!((*(*__slate_slot_22)).text_blk_lpos), *__slate_slot_21);
-}
-}
-}
-}
-if !((*r).text_buf_size != 0 && unsafe { (*r).text_buf }.is_null()) {
-(*r).info = *__slate_slot_24;
-(*e).text_space = space_used(core::ptr::addr_of_mut!((*rb).text_data_ring), core::ptr::addr_of_mut!((*(*__slate_slot_22)).text_blk_lpos));
-return true;
-}
-}
-}
-prb_commit(e);
-// prb_commit() re-enabled interrupts.
-}
-memset(r as *mut (), 0i32, core::mem::size_of::<printk_record>() as u64); // Make it clear to the caller that the re-reserve failed.
-return false;
-}
+extern "C" fn prb_reserve_in_last(
+    e: *mut prb_reserved_entry,
+    rb: *mut printk_ringbuffer,
+    r: *mut printk_record,
+    caller_id: u32,
+    max_size: u32,
+) -> bool {
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let mut info: *mut printk_info = core::ptr::null_mut();
+    let mut data_size: u32 = 0;
+    let mut d: *mut prb_desc = core::ptr::null_mut();
+    let mut id: u64 = 0;
+    unsafe {
+        local_irq_save!((*e).irqflags);
+    }
+    // Transition the newest descriptor back to the reserved state.
+    d = desc_reopen_last(desc_ring, caller_id, &mut id);
+    if ::slate_support::opaque_is_null(d) {
+        unsafe {
+            local_irq_restore!((*e).irqflags);
+        }
+    } else {
+        // Now the writer has exclusive access: LMM(prb_reserve_in_last:A)
+        info = to_info(desc_ring, id);
+        // Set the @e fields here so that prb_commit() can be used if
+        // anything fails from now on.
+        unsafe {
+            (*e).rb = rb;
+            (*e).id = id;
+        }
+        // desc_reopen_last() checked the caller_id, but there was no
+        // exclusive access at that point. The descriptor may have
+        // changed since then.
+        '__slate_break_2: {
+            if caller_id == unsafe { (*info).caller_id } {
+                if unsafe {
+                    BLK_DATALESS!(core::ptr::addr_of_mut!((*d).text_blk_lpos))
+                } {
+                    let mut __v3: i64;
+                    let __ret_warn_on: i32 = ((unsafe { (*info).text_len as i32 }) != 0)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32
+                            | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                        unsafe {
+                            core::arch::asm!(
+                                "375: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 375b - ., 3; .popsection\n# {0}",
+                                const 375i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_prb_reserve_in_last_4,
+                                sym __slate_asm_string_prb_reserve_in_last_5,
+                                const 1462i32,
+                                const 2307i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "376: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 376b - ., 4; .popsection\n# {0}",
+                                const 376i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    __v3 = (__ret_warn_on != 0) as i64;
+                    if __v3 != 0 {
+                        let __ret_do_once: bool = true;
+                        let mut __v6: i64;
+                        let __ret_cond: bool = __ret_do_once;
+                        let mut __ret_once: bool = false;
+                        if unlikely__2!(__ret_cond) != 0
+                            && unlikely__2!(!unsafe { __already_done__1463 }) != 0 {
+                            unsafe {
+                                __already_done__1463 = true;
+                            }
+                            __ret_once = true;
+                        }
+                        __v6 = __ret_once as i64;
+                        if __v6 != 0 {
+                            unsafe {
+                                printk_index_wrap!(
+                                    c"\x014wrong text_len value (%hu, expecting 0)\n".as_ptr()
+                                        as *mut u8,
+                                    (*info).text_len as i32
+                                );
+                            }
+                        }
+                        __ret_do_once as i64;
+                        unsafe {
+                            (*info).text_len = 0;
+                        }
+                    }
+                    if !unsafe {
+                        data_check_size(
+                            core::ptr::addr_of_mut!((*rb).text_data_ring),
+                            (*r).text_buf_size,
+                        )
+                    } {
+                        break '__slate_break_2;
+                    }
+                    if (unsafe { (*r).text_buf_size }) > max_size {
+                        break '__slate_break_2;
+                    }
+                    unsafe {
+                        (*r).text_buf = data_alloc(
+                            rb,
+                            (*r).text_buf_size,
+                            core::ptr::addr_of_mut!((*d).text_blk_lpos),
+                            id,
+                        );
+                    }
+                } else {
+                    if ::slate_support::opaque_is_null(
+                        unsafe {
+                            get_data(
+                                core::ptr::addr_of_mut!((*rb).text_data_ring),
+                                core::ptr::addr_of_mut!((*d).text_blk_lpos),
+                                &mut data_size,
+                            )
+                        },
+                    ) {
+                        break '__slate_break_2;
+                    }
+                    // Increase the buffer size to include the original size. If
+                    // the meta data (@text_len) is not sane, use the full data
+                    // block size.
+                    let mut __v8: i64;
+                    let __ret_warn_on: i32 = ((unsafe { (*info).text_len as u32 })
+                        > data_size) as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32
+                            | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                        unsafe {
+                            core::arch::asm!(
+                                "377: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 377b - ., 3; .popsection\n# {0}",
+                                const 377i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_prb_reserve_in_last_9,
+                                sym __slate_asm_string_prb_reserve_in_last_10,
+                                const 1485i32,
+                                const 2307i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "378: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 378b - ., 4; .popsection\n# {0}",
+                                const 378i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    __v8 = (__ret_warn_on != 0) as i64;
+                    if __v8 != 0 {
+                        let __ret_do_once: bool = true;
+                        let mut __v11: i64;
+                        let __ret_cond: bool = __ret_do_once;
+                        let mut __ret_once: bool = false;
+                        if unlikely__2!(__ret_cond) != 0
+                            && unlikely__2!(!unsafe { __already_done__1486 }) != 0 {
+                            unsafe {
+                                __already_done__1486 = true;
+                            }
+                            __ret_once = true;
+                        }
+                        __v11 = __ret_once as i64;
+                        if __v11 != 0 {
+                            unsafe {
+                                printk_index_wrap!(
+                                    c"\x014wrong text_len value (%hu, expecting <=%u)\n"
+                                        .as_ptr() as *mut u8,
+                                    (*info).text_len as i32,
+                                    data_size
+                                );
+                            }
+                        }
+                        __ret_do_once as i64;
+                        unsafe {
+                            (*info).text_len = data_size as u16;
+                        }
+                    }
+                    unsafe {
+                        (*r).text_buf_size = (*r).text_buf_size
+                            .wrapping_add((*info).text_len as u32);
+                    }
+                    if !unsafe {
+                        data_check_size(
+                            core::ptr::addr_of_mut!((*rb).text_data_ring),
+                            (*r).text_buf_size,
+                        )
+                    } {
+                        break '__slate_break_2;
+                    }
+                    if (unsafe { (*r).text_buf_size }) > max_size {
+                        break '__slate_break_2;
+                    }
+                    unsafe {
+                        (*r).text_buf = data_realloc(
+                            rb,
+                            (*r).text_buf_size,
+                            core::ptr::addr_of_mut!((*d).text_blk_lpos),
+                            id,
+                        );
+                    }
+                }
+                if !((unsafe { (*r).text_buf_size }) != 0
+                    && ::slate_support::opaque_is_null(unsafe { (*r).text_buf })) {
+                    unsafe {
+                        (*r).info = info;
+                        (*e).text_space = space_used(
+                            core::ptr::addr_of_mut!((*rb).text_data_ring),
+                            core::ptr::addr_of_mut!((*d).text_blk_lpos),
+                        );
+                    }
+                    return true;
+                }
+            }
+        }
+        prb_commit(e);
+        // prb_commit() re-enabled interrupts.
+    }
+    unsafe {
+        memset(r as *mut (), 0i32, core::mem::size_of::<printk_record>() as u64)
+    }; // Make it clear to the caller that the re-reserve failed.
+    false
 }
 
 #[unsafe(link_section = ".data..once")]
@@ -4752,98 +5146,103 @@ static mut __already_done__1486: bool = unsafe { core::mem::zeroed() };
 /// directly print or trigger deferred printing of all available unprinted
 /// records, all printk() messages will get printed.
 fn desc_last_finalized_seq(rb: *mut printk_ringbuffer) -> u64 {
-let desc_ring: *mut prb_desc_ring = unsafe { core::ptr::addr_of_mut!((*rb).desc_ring) };
-let mut ulseq: u64 = 0;
-// Guarantee the sequence number is loaded before loading the
-// associated record in order to guarantee that the record can be
-// seen by this CPU. This pairs with desc_update_last_finalized:A.
-ulseq = atomic_long_read_acquire((unsafe { core::ptr::addr_of_mut!((*desc_ring).last_finalized_seq) }) as *const __SlateRecord_types_h_197) as u64; // LMM(desc_last_finalized_seq:A)
-__ulseq_to_u64seq!(ulseq)
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let mut ulseq: u64 = 0;
+    // Guarantee the sequence number is loaded before loading the
+    // associated record in order to guarantee that the record can be
+    // seen by this CPU. This pairs with desc_update_last_finalized:A.
+    ulseq = atomic_long_read_acquire(
+        unsafe {
+            core::ptr::addr_of_mut!((*desc_ring).last_finalized_seq)
+                as *const __SlateRecord_types_h_195
+        },
+    ) as u64; // LMM(desc_last_finalized_seq:A)
+    __ulseq_to_u64seq!(ulseq)
 }
 
 /// Check if there are records directly following @last_finalized_seq that are
 /// finalized. If so, update @last_finalized_seq to the latest of these
 /// records. It is not allowed to skip over records that are not yet finalized.
 fn desc_update_last_finalized(rb: *mut printk_ringbuffer) {
-let mut try_seq: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u64 = core::ptr::addr_of_mut!(try_seq) as *mut u64;
-let mut finalized_seq: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u64 = core::ptr::addr_of_mut!(finalized_seq) as *mut u64;
-let mut newval: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u64 = core::ptr::addr_of_mut!(newval) as *mut u64;
-let mut oldval: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(oldval) as *mut u64;
-let mut old_seq: u64 = unsafe { core::mem::zeroed() };
-let mut desc_ring: *mut prb_desc_ring = unsafe { core::mem::zeroed() };
-unsafe {
-desc_ring = core::ptr::addr_of_mut!((*rb).desc_ring);
-old_seq = desc_last_finalized_seq(rb);
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-loop {
-*__slate_slot_3 = old_seq;
-*__slate_slot_2 = (*__slate_slot_3).wrapping_add(1);
-// Try to find later finalized records.
-while _prb_read_valid(rb, &mut (*core::ptr::addr_of_mut!(*__slate_slot_2)), core::ptr::null_mut::<printk_record>(), core::ptr::null_mut::<u32>()) {
-*__slate_slot_3 = *__slate_slot_2;
-let __v1: u64 = *__slate_slot_2;
-*__slate_slot_2 = __v1.wrapping_add(1);
-}
-// No update needed if no later finalized record was found.
-if *__slate_slot_3 == old_seq {
-return;
-} else {
-*__slate_slot_5 = __u64seq_to_ulseq!(old_seq);
-*__slate_slot_4 = __u64seq_to_ulseq!(*__slate_slot_3);
-// Set the sequence number of a later finalized record that has been
-// seen.
-//
-// Guarantee the record data is visible to other CPUs before storing
-// its sequence number. This pairs with desc_last_finalized_seq:A.
-//
-// Memory barrier involvement:
-//
-// If desc_last_finalized_seq:A reads from
-// desc_update_last_finalized:A, then desc_read:A reads from
-// _prb_commit:B.
-//
-// Relies on:
-//
-// RELEASE from _prb_commit:B to desc_update_last_finalized:A
-//    matching
-// ACQUIRE from desc_last_finalized_seq:A to desc_read:A
-//
-// Note: _prb_commit:B and desc_update_last_finalized:A can be
-//       different CPUs. However, the desc_update_last_finalized:A
-//       CPU (which performs the release) must have previously seen
-//       _prb_commit:B.
-if !atomic_long_try_cmpxchg_release(core::ptr::addr_of_mut!((*desc_ring).last_finalized_seq), core::ptr::addr_of_mut!(*__slate_slot_5) as *mut i64, *__slate_slot_4 as i64) {
-// LMM(desc_update_last_finalized:A)
-old_seq = __ulseq_to_u64seq!(*__slate_slot_5);
-} else {
-break;
-}
-}
-}
-}
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let mut old_seq: u64 = desc_last_finalized_seq(rb);
+    let mut oldval: u64 = 0;
+    let mut newval: u64 = 0;
+    let mut finalized_seq: u64 = 0;
+    let mut try_seq: u64 = 0;
+    loop {
+        finalized_seq = old_seq;
+        try_seq = finalized_seq.wrapping_add(1);
+        // Try to find later finalized records.
+        while {
+            let __t0 = core::ptr::null_mut::<printk_record>();
+            let __t1 = core::ptr::null_mut::<u32>();
+            _prb_read_valid(rb, &mut try_seq, __t0, __t1)
+        } {
+            finalized_seq = try_seq;
+            try_seq = try_seq.wrapping_add(1);
+        }
+        // No update needed if no later finalized record was found.
+        if finalized_seq == old_seq {
+            return;
+        }
+        oldval = __u64seq_to_ulseq!(old_seq);
+        newval = __u64seq_to_ulseq!(finalized_seq);
+        // Set the sequence number of a later finalized record that has been
+        // seen.
+        //
+        // Guarantee the record data is visible to other CPUs before storing
+        // its sequence number. This pairs with desc_last_finalized_seq:A.
+        //
+        // Memory barrier involvement:
+        //
+        // If desc_last_finalized_seq:A reads from
+        // desc_update_last_finalized:A, then desc_read:A reads from
+        // _prb_commit:B.
+        //
+        // Relies on:
+        //
+        // RELEASE from _prb_commit:B to desc_update_last_finalized:A
+        //    matching
+        // ACQUIRE from desc_last_finalized_seq:A to desc_read:A
+        //
+        // Note: _prb_commit:B and desc_update_last_finalized:A can be
+        //       different CPUs. However, the desc_update_last_finalized:A
+        //       CPU (which performs the release) must have previously seen
+        //       _prb_commit:B.
+        if !atomic_long_try_cmpxchg_release(
+            unsafe { core::ptr::addr_of_mut!((*desc_ring).last_finalized_seq) },
+            core::ptr::addr_of_mut!(oldval) as *mut i64,
+            newval as i64,
+        ) {
+            // LMM(desc_update_last_finalized:A)
+            old_seq = __ulseq_to_u64seq!(oldval);
+            continue;
+        }
+        break;
+    }
 }
 
 /// Attempt to finalize a specified descriptor. If this fails, the descriptor
 /// is either already final or it will finalize itself when the writer commits.
 fn desc_make_final(rb: *mut printk_ringbuffer, id: u64) {
-let desc_ring: *mut prb_desc_ring = unsafe { core::ptr::addr_of_mut!((*rb).desc_ring) };
-let mut prev_state_val: u64 = DESC_SV!(id, 1i32);
-let d: *mut prb_desc = to_desc(desc_ring, id);
-if atomic_long_try_cmpxchg_relaxed(unsafe { core::ptr::addr_of_mut!((*d).state_var) }, core::ptr::addr_of_mut!(prev_state_val) as *mut i64, DESC_SV!(id, 2i32) as i64) {
-// LMM(desc_make_final:A)
-desc_update_last_finalized(rb);
-}
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let mut prev_state_val: u64 = DESC_SV!(id, desc_committed);
+    let d: *mut prb_desc = to_desc(desc_ring, id);
+    if atomic_long_try_cmpxchg_relaxed(
+        unsafe { core::ptr::addr_of_mut!((*d).state_var) },
+        core::ptr::addr_of_mut!(prev_state_val) as *mut i64,
+        DESC_SV!(id, desc_finalized) as i64,
+    ) {
+        // LMM(desc_make_final:A)
+        desc_update_last_finalized(rb);
+    }
 }
 
 /// prb_reserve() - Reserve space in the ringbuffer.
@@ -4870,144 +5269,180 @@ desc_update_last_finalized(rb);
 ///            order for data to be readable and/or extended. Its value
 ///            is initialized to 0.
 #[unsafe(no_mangle)]
-extern "C" fn prb_reserve(e: *mut prb_reserved_entry, rb: *mut printk_ringbuffer, r: *mut printk_record) -> bool {
-let mut seq: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(seq) as *mut u64;
-let mut id: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u64 = core::ptr::addr_of_mut!(id) as *mut u64;
-let mut d: core::mem::MaybeUninit<*mut prb_desc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut prb_desc = core::ptr::addr_of_mut!(d) as *mut *mut prb_desc;
-let mut info: core::mem::MaybeUninit<*mut printk_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut printk_info = core::ptr::addr_of_mut!(info) as *mut *mut printk_info;
-let mut desc_ring: *mut prb_desc_ring = unsafe { core::mem::zeroed() };
-unsafe {
-desc_ring = core::ptr::addr_of_mut!((*rb).desc_ring);
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if data_check_size(core::ptr::addr_of_mut!((*rb).text_data_ring), (*r).text_buf_size) {
-// Descriptors in the reserved state act as blockers to all further
-// reservations once the desc_ring has fully wrapped. Disable
-// interrupts during the reserve/commit window in order to minimize
-// the likelihood of this happening.
-local_irq_save__2!((*e).irqflags);
-if !desc_reserve(rb, &mut (*core::ptr::addr_of_mut!(*__slate_slot_1))) {
-// Descriptor reservation failures are tracked.
-atomic_long_inc(core::ptr::addr_of_mut!((*rb).fail));
-local_irq_restore!(unsafe { (*e).irqflags });
-} else {
-*__slate_slot_2 = to_desc(desc_ring, *__slate_slot_1);
-*__slate_slot_3 = to_info(desc_ring, *__slate_slot_1);
-// All @info fields (except @seq) are cleared and must be filled in
-// by the writer. Save @seq before clearing because it is used to
-// determine the new sequence number.
-*__slate_slot_0 = (*(*__slate_slot_3)).seq;
-memset(*__slate_slot_3 as *mut (), 0i32, core::mem::size_of::<printk_info>() as u64);
-// Set the @e fields here so that prb_commit() can be used if
-// text data allocation fails.
-(*e).rb = rb;
-(*e).id = *__slate_slot_1;
-// Initialize the sequence number if it has "never been set".
-// Otherwise just increment it by a full wrap.
-//
-// @seq is considered "never been set" if it has a value of 0,
-// _except_ for @infos[0], which was specially setup by the ringbuffer
-// initializer and therefore is always considered as set.
-//
-// See the "Bootstrap" comment block in printk_ringbuffer.h for
-// details about how the initializer bootstraps the descriptors.
-if *__slate_slot_0 == 0 && DESC_INDEX!(desc_ring, *__slate_slot_1) != 0 {
-(*(*__slate_slot_3)).seq = DESC_INDEX!(desc_ring, *__slate_slot_1);
-} else {
-(*(*__slate_slot_3)).seq = (*__slate_slot_0).wrapping_add(DESCS_COUNT!(desc_ring));
-}
-// New data is about to be reserved. Once that happens, previous
-// descriptors are no longer able to be extended. Finalize the
-// previous descriptor now so that it can be made available to
-// readers. (For seq==0 there is no previous descriptor.)
-if (*(*__slate_slot_3)).seq > 0 {
-desc_make_final(rb, DESC_ID!((*__slate_slot_1).wrapping_sub(1)));
-}
-(*r).text_buf = data_alloc(rb, (*r).text_buf_size, core::ptr::addr_of_mut!((*(*__slate_slot_2)).text_blk_lpos), *__slate_slot_1);
-// If text data allocation fails, a data-less record is committed.
-if (*r).text_buf_size != 0 && unsafe { (*r).text_buf }.is_null() {
-prb_commit(e);
-// prb_commit() re-enabled interrupts.
-} else {
-(*r).info = *__slate_slot_3;
-// Record full text space used by record.
-(*e).text_space = space_used(core::ptr::addr_of_mut!((*rb).text_data_ring), core::ptr::addr_of_mut!((*(*__slate_slot_2)).text_blk_lpos));
-return true;
-}
-}
-}
-memset(r as *mut (), 0i32, core::mem::size_of::<printk_record>() as u64); // Make it clear to the caller that the reserve failed.
-return false;
-}
+extern "C" fn prb_reserve(
+    e: *mut prb_reserved_entry,
+    rb: *mut printk_ringbuffer,
+    r: *mut printk_record,
+) -> bool {
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let mut info: *mut printk_info = core::ptr::null_mut();
+    let mut d: *mut prb_desc = core::ptr::null_mut();
+    let mut id: u64 = 0;
+    let mut seq: u64 = 0;
+    if unsafe {
+        data_check_size(
+            core::ptr::addr_of_mut!((*rb).text_data_ring),
+            (*r).text_buf_size,
+        )
+    } {
+        // Descriptors in the reserved state act as blockers to all further
+        // reservations once the desc_ring has fully wrapped. Disable
+        // interrupts during the reserve/commit window in order to minimize
+        // the likelihood of this happening.
+        unsafe {
+            local_irq_save!((*e).irqflags);
+        }
+        if !desc_reserve(rb, &mut id) {
+            // Descriptor reservation failures are tracked.
+            atomic_long_inc(unsafe { core::ptr::addr_of_mut!((*rb).fail) });
+            unsafe {
+                local_irq_restore!((*e).irqflags);
+            }
+        } else {
+            d = to_desc(desc_ring, id);
+            info = to_info(desc_ring, id);
+            // All @info fields (except @seq) are cleared and must be filled in
+            // by the writer. Save @seq before clearing because it is used to
+            // determine the new sequence number.
+            seq = unsafe { (*info).seq };
+            unsafe {
+                memset(info as *mut (), 0i32, core::mem::size_of::<printk_info>() as u64)
+            };
+            // Set the @e fields here so that prb_commit() can be used if
+            // text data allocation fails.
+            unsafe {
+                (*e).rb = rb;
+                (*e).id = id;
+            }
+            // Initialize the sequence number if it has "never been set".
+            // Otherwise just increment it by a full wrap.
+            //
+            // @seq is considered "never been set" if it has a value of 0,
+            // _except_ for @infos[0], which was specially setup by the ringbuffer
+            // initializer and therefore is always considered as set.
+            //
+            // See the "Bootstrap" comment block in printk_ringbuffer.h for
+            // details about how the initializer bootstraps the descriptors.
+            if seq == 0 && DESC_INDEX!(desc_ring, id) != 0 {
+                unsafe {
+                    (*info).seq = DESC_INDEX!(desc_ring, id);
+                }
+            } else {
+                unsafe {
+                    (*info).seq = seq.wrapping_add(DESCS_COUNT!(desc_ring));
+                }
+            }
+            // New data is about to be reserved. Once that happens, previous
+            // descriptors are no longer able to be extended. Finalize the
+            // previous descriptor now so that it can be made available to
+            // readers. (For seq==0 there is no previous descriptor.)
+            if (unsafe { (*info).seq }) > 0 {
+                desc_make_final(rb, DESC_ID!(id.wrapping_sub(1)));
+            }
+            unsafe {
+                (*r).text_buf = data_alloc(
+                    rb,
+                    (*r).text_buf_size,
+                    core::ptr::addr_of_mut!((*d).text_blk_lpos),
+                    id,
+                );
+            }
+            // If text data allocation fails, a data-less record is committed.
+            if (unsafe { (*r).text_buf_size }) != 0
+                && ::slate_support::opaque_is_null(unsafe { (*r).text_buf }) {
+                prb_commit(e);
+                // prb_commit() re-enabled interrupts.
+            } else {
+                unsafe {
+                    (*r).info = info;
+                }
+                // Record full text space used by record.
+                unsafe {
+                    (*e).text_space = space_used(
+                        core::ptr::addr_of_mut!((*rb).text_data_ring),
+                        core::ptr::addr_of_mut!((*d).text_blk_lpos),
+                    );
+                }
+                return true;
+            }
+        }
+    }
+    unsafe {
+        memset(r as *mut (), 0i32, core::mem::size_of::<printk_record>() as u64)
+    }; // Make it clear to the caller that the reserve failed.
+    false
 }
 
 /// Commit the data (possibly finalizing it) and restore interrupts.
 fn _prb_commit(e: *mut prb_reserved_entry, state_val: u64) {
-let desc_ring: *mut prb_desc_ring = unsafe { core::ptr::addr_of_mut!((*(*e).rb).desc_ring) };
-let d: *mut prb_desc = to_desc(desc_ring, unsafe { (*e).id });
-let mut prev_state_val: u64 = DESC_SV!(unsafe { (*e).id }, 0i32);
-// Now the writer has finished all writing: LMM(_prb_commit:A)
-// Set the descriptor as committed. See "ABA Issues" about why
-// cmpxchg() instead of set() is used.
-//
-// 1  Guarantee all record data is stored before the descriptor state
-//    is stored as committed. A write memory barrier is sufficient
-//    for this. This pairs with desc_read:B and desc_reopen_last:A.
-//
-// 2. Guarantee the descriptor state is stored as committed before
-//    re-checking the head ID in order to possibly finalize this
-//    descriptor. This pairs with desc_reserve:D.
-//
-//    Memory barrier involvement:
-//
-//    If prb_commit:A reads from desc_reserve:D, then
-//    desc_make_final:A reads from _prb_commit:B.
-//
-//    Relies on:
-//
-//    MB from _prb_commit:B to prb_commit:A
-//       matching
-//    MB from desc_reserve:D to desc_make_final:A
-if !atomic_long_try_cmpxchg(unsafe { core::ptr::addr_of_mut!((*d).state_var) }, core::ptr::addr_of_mut!(prev_state_val) as *mut i64, DESC_SV!(unsafe { (*e).id }, state_val) as i64) {
-// LMM(_prb_commit:B)
-let mut __v0: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("379: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 379b - ., 3; .popsection\n# {0}", const 379 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string__prb_commit_1, sym __slate_asm_string__prb_commit_2, const 1782 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("380: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 380b - ., 4; .popsection\n# {0}", const 380 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-// Restore interrupts, the reserve/commit window is finished.
-local_irq_restore!(unsafe { (*e).irqflags });
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*(*e).rb).desc_ring)
+    };
+    let d: *mut prb_desc = to_desc(desc_ring, unsafe { (*e).id });
+    let mut prev_state_val: u64 = unsafe { DESC_SV!((*e).id, desc_reserved) };
+    // Now the writer has finished all writing: LMM(_prb_commit:A)
+    // Set the descriptor as committed. See "ABA Issues" about why
+    // cmpxchg() instead of set() is used.
+    //
+    // 1  Guarantee all record data is stored before the descriptor state
+    //    is stored as committed. A write memory barrier is sufficient
+    //    for this. This pairs with desc_read:B and desc_reopen_last:A.
+    //
+    // 2. Guarantee the descriptor state is stored as committed before
+    //    re-checking the head ID in order to possibly finalize this
+    //    descriptor. This pairs with desc_reserve:D.
+    //
+    //    Memory barrier involvement:
+    //
+    //    If prb_commit:A reads from desc_reserve:D, then
+    //    desc_make_final:A reads from _prb_commit:B.
+    //
+    //    Relies on:
+    //
+    //    MB from _prb_commit:B to prb_commit:A
+    //       matching
+    //    MB from desc_reserve:D to desc_make_final:A
+    if !unsafe {
+        atomic_long_try_cmpxchg(
+            core::ptr::addr_of_mut!((*d).state_var),
+            core::ptr::addr_of_mut!(prev_state_val) as *mut i64,
+            DESC_SV!((*e).id, state_val) as i64,
+        )
+    } {
+        // LMM(_prb_commit:B)
+        let __ret_warn_on: i32 = true as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "379: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 379b - ., 3; .popsection\n# {0}",
+                    const 379i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string__prb_commit_0,
+                    sym __slate_asm_string__prb_commit_1,
+                    const 1782i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "380: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 380b - ., 4; .popsection\n# {0}",
+                    const 380i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
+    // Restore interrupts, the reserve/commit window is finished.
+    unsafe {
+        local_irq_restore!((*e).irqflags);
+    }
 }
 
 /// prb_commit() - Commit (previously reserved) data to the ringbuffer.
@@ -5026,16 +5461,23 @@ local_irq_restore!(unsafe { (*e).irqflags });
 /// Context: Any context. Enables local interrupts.
 #[unsafe(no_mangle)]
 extern "C" fn prb_commit(e: *mut prb_reserved_entry) {
-let desc_ring: *mut prb_desc_ring = unsafe { core::ptr::addr_of_mut!((*(*e).rb).desc_ring) };
-let mut head_id: u64 = 0;
-_prb_commit(e, 1u64);
-// If this descriptor is no longer the head (i.e. a new record has
-// been allocated), extending the data for this record is no longer
-// allowed and therefore it must be finalized.
-head_id = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*desc_ring).head_id) }) as *const __SlateRecord_types_h_197) as u64; // LMM(prb_commit:A)
-if head_id != unsafe { (*e).id } {
-desc_make_final(unsafe { (*e).rb }, unsafe { (*e).id });
-}
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*(*e).rb).desc_ring)
+    };
+    let mut head_id: u64 = 0;
+    _prb_commit(e, desc_committed as u64);
+    // If this descriptor is no longer the head (i.e. a new record has
+    // been allocated), extending the data for this record is no longer
+    // allowed and therefore it must be finalized.
+    head_id = atomic_long_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*desc_ring).head_id)
+                as *const __SlateRecord_types_h_195
+        },
+    ) as u64; // LMM(prb_commit:A)
+    if head_id != unsafe { (*e).id } {
+        unsafe { desc_make_final((*e).rb, (*e).id) };
+    }
 }
 
 /// prb_final_commit() - Commit and finalize (previously reserved) data to
@@ -5053,28 +5495,30 @@ desc_make_final(unsafe { (*e).rb }, unsafe { (*e).id });
 /// Context: Any context. Enables local interrupts.
 #[unsafe(no_mangle)]
 extern "C" fn prb_final_commit(e: *mut prb_reserved_entry) {
-_prb_commit(e, 2u64);
-desc_update_last_finalized(unsafe { (*e).rb });
+    _prb_commit(e, desc_finalized as u64);
+    desc_update_last_finalized(unsafe { (*e).rb });
 }
 
 /// Count the number of lines in provided text. All text has at least 1 line
 /// (even if @text_size is 0). Each '\n' processed is counted as an additional
 /// line.
 fn count_lines(text: *const u8, text_size: u32) -> u32 {
-let mut next_size: u32 = text_size;
-let mut line_count: u32 = 1;
-let mut next: *const u8 = text;
-while next_size != 0 {
-next = (unsafe { memchr(next as *const (), 10i32, next_size as u64) }) as *const u8;
-if next.is_null() {
-break;
-}
-line_count = line_count.wrapping_add(1);
-let __v3: *const u8 = next;
-next = __v3.wrapping_offset(1 as isize);
-next_size = (text_size as i64).wrapping_sub((unsafe { next.offset_from(text as *const u8) }) as i64) as u32;
-}
-line_count
+    let mut next_size: u32 = text_size;
+    let mut line_count: u32 = 1;
+    let mut next: *const u8 = text;
+    while next_size != 0 {
+        next = unsafe {
+            memchr(next as *const (), b'\n' as i32, next_size as u64) as *const u8
+        };
+        if ::slate_support::opaque_is_null(next) {
+            break;
+        }
+        line_count = line_count.wrapping_add(1);
+        next = next.wrapping_offset(1 as isize);
+        next_size = (text_size as i64)
+            .wrapping_sub(unsafe { next.offset_from(text as *const u8) as i64 }) as u32;
+    }
+    line_count
 }
 
 /// Given @blk_lpos, copy an expected @len of data into the provided buffer.
@@ -5083,37 +5527,52 @@ line_count
 /// This function (used by readers) performs strict validation on the data
 /// size to possibly detect bugs in the writer code. A WARN_ON_ONCE() is
 /// triggered if an internal error is detected.
-fn copy_data(data_ring: *mut prb_data_ring, blk_lpos: *mut prb_data_blk_lpos, len: u16, buf: *mut u8, buf_size: u32, line_count: *mut u32) -> bool {
-let mut data_size: u32 = 0;
-// Caller might not want any data.
-if (buf.is_null() || buf_size == 0) && line_count.is_null() {
-return true;
-}
-let data: *const u8 = get_data(data_ring, blk_lpos, unsafe { &mut (*core::ptr::addr_of_mut!(data_size)) });
-if data.is_null() {
-return false;
-}
-// Actual cannot be less than expected. It can be more than expected
-// because of the trailing alignment padding.
-//
-// Note that invalid @len values can occur because the caller loads
-// the value during an allowed data race.
-if data_size < (len as u32) {
-return false;
-}
-// Caller interested in the line count?
-if !line_count.is_null() {
-unsafe {
-*line_count = count_lines(data, len as u32);
-}
-}
-// Caller interested in the data content?
-if buf.is_null() || buf_size == 0 {
-return true;
-}
-data_size = min_t__2!(u32, buf_size, len);
-unsafe { memcpy(buf.wrapping_offset(0 as isize) as *mut (), data as *const (), data_size as u64) }; // LMM(copy_data:A)
-true
+fn copy_data(
+    data_ring: *mut prb_data_ring,
+    blk_lpos: *mut prb_data_blk_lpos,
+    len: u16,
+    buf: *mut u8,
+    buf_size: u32,
+    line_count: *mut u32,
+) -> bool {
+    let mut data_size: u32 = 0;
+    let mut data: *const u8 = core::ptr::null();
+    // Caller might not want any data.
+    if (::slate_support::opaque_is_null(buf) || buf_size == 0)
+        && ::slate_support::opaque_is_null(line_count) {
+        return true;
+    }
+    data = get_data(data_ring, blk_lpos, &mut data_size);
+    if ::slate_support::opaque_is_null(data) {
+        return false;
+    }
+    // Actual cannot be less than expected. It can be more than expected
+    // because of the trailing alignment padding.
+    //
+    // Note that invalid @len values can occur because the caller loads
+    // the value during an allowed data race.
+    if data_size < (len as u32) {
+        return false;
+    }
+    // Caller interested in the line count?
+    if !::slate_support::opaque_is_null(line_count) {
+        unsafe {
+            *line_count = count_lines(data, len as u32);
+        }
+    }
+    // Caller interested in the data content?
+    if ::slate_support::opaque_is_null(buf) || buf_size == 0 {
+        return true;
+    }
+    data_size = min_t__2!(u32, buf_size, len);
+    unsafe {
+        memcpy(
+            buf.wrapping_offset(0 as isize) as *mut (),
+            data as *const (),
+            data_size as u64,
+        )
+    }; // LMM(copy_data:A)
+    true
 }
 
 /// This is an extended version of desc_read(). It gets a copy of a specified
@@ -5125,116 +5584,152 @@ true
 /// -ENOENT: A finalized record with sequence number @seq exists, but its data
 ///          is not available. This is a valid record, so readers should
 ///          continue with the next record.
-fn desc_read_finalized_seq(desc_ring: *mut prb_desc_ring, id: u64, seq: u64, desc_out: *mut prb_desc) -> i32 {
-let blk_lpos: *mut prb_data_blk_lpos = unsafe { core::ptr::addr_of_mut!((*desc_out).text_blk_lpos) };
-let mut d_state: i32 = 0;
-let mut s: u64 = 0;
-d_state = desc_read(desc_ring, id, desc_out, core::ptr::addr_of_mut!(s), core::ptr::null_mut::<u32>());
-// An unexpected @id (desc_miss) or @seq mismatch means the record
-// does not exist. A descriptor in the reserved or committed state
-// means the record does not yet exist for the reader.
-if (d_state as i32) == -1 || (d_state as i32) == 0 || (d_state as i32) == 1 || s != seq {
-return 22i32.wrapping_neg();
-}
-// A descriptor in the reusable state may no longer have its data
-// available; report it as existing but with lost data. Or the record
-// may actually be a record with lost data.
-if (d_state as i32) == 3 || (unsafe { (*blk_lpos).begin }) == 1 && (unsafe { (*blk_lpos).next }) == 1 {
-return 2i32.wrapping_neg();
-}
-0
+fn desc_read_finalized_seq(
+    desc_ring: *mut prb_desc_ring,
+    id: u64,
+    seq: u64,
+    desc_out: *mut prb_desc,
+) -> i32 {
+    let blk_lpos: *mut prb_data_blk_lpos = unsafe {
+        core::ptr::addr_of_mut!((*desc_out).text_blk_lpos)
+    };
+    let mut d_state: i32 = 0;
+    let mut s: u64 = 0;
+    d_state = desc_read(desc_ring, id, desc_out, Some(&mut s), None);
+    // An unexpected @id (desc_miss) or @seq mismatch means the record
+    // does not exist. A descriptor in the reserved or committed state
+    // means the record does not yet exist for the reader.
+    if d_state == desc_miss || d_state == desc_reserved || d_state == desc_committed
+        || s != seq {
+        return EINVAL.wrapping_neg();
+    }
+    // A descriptor in the reusable state may no longer have its data
+    // available; report it as existing but with lost data. Or the record
+    // may actually be a record with lost data.
+    if d_state == desc_reusable
+        || (unsafe { (*blk_lpos).begin }) == (FAILED_LPOS as u64)
+            && (unsafe { (*blk_lpos).next }) == (FAILED_LPOS as u64) {
+        return ENOENT.wrapping_neg();
+    }
+    0
 }
 
 /// Copy the ringbuffer data from the record with @seq to the provided
 /// @r buffer. On success, 0 is returned.
 ///
 /// See desc_read_finalized_seq() for error return values.
-fn prb_read(rb: *mut printk_ringbuffer, seq: u64, r: *mut printk_record, line_count: *mut u32) -> i32 {
-let desc_ring: *mut prb_desc_ring = unsafe { core::ptr::addr_of_mut!((*rb).desc_ring) };
-let info: *mut printk_info = to_info(desc_ring, seq);
-let rdesc: *mut prb_desc = to_desc(desc_ring, seq);
-let state_var: *mut __SlateRecord_types_h_197 = unsafe { core::ptr::addr_of_mut!((*rdesc).state_var) };
-let mut desc: prb_desc = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-let mut id: u64 = 0;
-let mut err: i32 = 0;
-// Extract the ID, used to specify the descriptor to read.
-id = DESC_ID__2!(atomic_long_read(state_var as *const __SlateRecord_types_h_197));
-// Get a local copy of the correct descriptor (if available).
-err = desc_read_finalized_seq(desc_ring, id, seq, core::ptr::addr_of_mut!(desc));
-// If @r is NULL, the caller is only interested in the availability
-// of the record.
-if err != 0 || r.is_null() {
-return err;
-}
-// If requested, copy meta data.
-if !unsafe { (*r).info }.is_null() {
-unsafe { memcpy((*r).info as *mut (), info as *const (), core::mem::size_of::<printk_info>() as u64) };
-}
-// Copy text data. If it fails, this is a data-less record.
-if !copy_data(unsafe { core::ptr::addr_of_mut!((*rb).text_data_ring) }, core::ptr::addr_of_mut!(desc.text_blk_lpos), unsafe { (*info).text_len }, unsafe { (*r).text_buf }, unsafe { (*r).text_buf_size }, line_count) {
-return 2i32.wrapping_neg();
-}
-// Ensure the record is still finalized and has the same @seq.
-desc_read_finalized_seq(desc_ring, id, seq, core::ptr::addr_of_mut!(desc))
+fn prb_read(
+    rb: *mut printk_ringbuffer,
+    seq: u64,
+    r: *mut printk_record,
+    line_count: *mut u32,
+) -> i32 {
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let info: *mut printk_info = to_info(desc_ring, seq);
+    let rdesc: *mut prb_desc = to_desc(desc_ring, seq);
+    let state_var: *mut __SlateRecord_types_h_195 = unsafe {
+        core::ptr::addr_of_mut!((*rdesc).state_var)
+    };
+    let mut desc: prb_desc = prb_desc::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut id: u64 = 0;
+    let mut err: i32 = 0;
+    // Extract the ID, used to specify the descriptor to read.
+    id = DESC_ID__2!(atomic_long_read(state_var as *const __SlateRecord_types_h_195));
+    // Get a local copy of the correct descriptor (if available).
+    err = desc_read_finalized_seq(desc_ring, id, seq, core::ptr::addr_of_mut!(desc));
+    // If @r is NULL, the caller is only interested in the availability
+    // of the record.
+    if err != 0 || ::slate_support::opaque_is_null(r) {
+        return err;
+    }
+    // If requested, copy meta data.
+    if !::slate_support::opaque_is_null(unsafe { (*r).info }) {
+        unsafe {
+            memcpy(
+                (*r).info as *mut (),
+                info as *const (),
+                core::mem::size_of::<printk_info>() as u64,
+            )
+        };
+    }
+    // Copy text data. If it fails, this is a data-less record.
+    if !unsafe {
+        copy_data(
+            core::ptr::addr_of_mut!((*rb).text_data_ring),
+            core::ptr::addr_of_mut!(desc.text_blk_lpos),
+            (*info).text_len,
+            (*r).text_buf,
+            (*r).text_buf_size,
+            line_count,
+        )
+    } {
+        return ENOENT.wrapping_neg();
+    }
+    // Ensure the record is still finalized and has the same @seq.
+    desc_read_finalized_seq(desc_ring, id, seq, core::ptr::addr_of_mut!(desc))
 }
 
 /// Get the sequence number of the tail descriptor.
 #[unsafe(no_mangle)]
 extern "C" fn prb_first_seq(rb: *mut printk_ringbuffer) -> u64 {
-let desc_ring: *mut prb_desc_ring = unsafe { core::ptr::addr_of_mut!((*rb).desc_ring) };
-let mut d_state: i32 = 0;
-let mut desc: prb_desc = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-let mut id: u64 = 0;
-let mut seq: u64 = 0;
-loop {
-id = atomic_long_read((unsafe { core::ptr::addr_of_mut!((*rb).desc_ring.tail_id) }) as *const __SlateRecord_types_h_197) as u64; // LMM(prb_first_seq:A)
-d_state = desc_read(desc_ring, id, core::ptr::addr_of_mut!(desc), core::ptr::addr_of_mut!(seq), core::ptr::null_mut::<u32>()); // LMM(prb_first_seq:B)
-// This loop will not be infinite because the tail is
-// _always_ in the finalized or reusable state.
-if (d_state as i32) == 2 || (d_state as i32) == 3 {
-break;
-}
-// Guarantee the last state load from desc_read() is before
-// reloading @tail_id in order to see a new tail in the case
-// that the descriptor has been recycled. This pairs with
-// desc_reserve:D.
-//
-// Memory barrier involvement:
-//
-// If prb_first_seq:B reads from desc_reserve:F, then
-// prb_first_seq:A reads from desc_push_tail:B.
-//
-// Relies on:
-//
-// MB from desc_push_tail:B to desc_reserve:F
-//    matching
-// RMB from prb_first_seq:B to prb_first_seq:A
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-// LMM(prb_first_seq:C)
-}
-seq
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let mut d_state: i32 = 0;
+    let mut desc: prb_desc = prb_desc::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut id: u64 = 0;
+    let mut seq: u64 = 0;
+    loop {
+        id = atomic_long_read(
+            unsafe {
+                core::ptr::addr_of_mut!((*rb).desc_ring.tail_id)
+                    as *const __SlateRecord_types_h_195
+            },
+        ) as u64; // LMM(prb_first_seq:A)
+        d_state = desc_read(
+            desc_ring,
+            id,
+            core::ptr::addr_of_mut!(desc),
+            Some(&mut seq),
+            None,
+        ); // LMM(prb_first_seq:B)
+        // This loop will not be infinite because the tail is
+        // _always_ in the finalized or reusable state.
+        if d_state == desc_finalized || d_state == desc_reusable {
+            break;
+        }
+        // Guarantee the last state load from desc_read() is before
+        // reloading @tail_id in order to see a new tail in the case
+        // that the descriptor has been recycled. This pairs with
+        // desc_reserve:D.
+        //
+        // Memory barrier involvement:
+        //
+        // If prb_first_seq:B reads from desc_reserve:F, then
+        // prb_first_seq:A reads from desc_push_tail:B.
+        //
+        // Relies on:
+        //
+        // MB from desc_push_tail:B to desc_reserve:F
+        //    matching
+        // RMB from prb_first_seq:B to prb_first_seq:A
+        kcsan_rmb!();
+        kcsan_rmb!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        } // LMM(prb_first_seq:C)
+    }
+    seq
 }
 
 /// prb_next_reserve_seq() - Get the sequence number after the most recently
@@ -5253,104 +5748,94 @@ seq
 ///         reserved.
 #[unsafe(no_mangle)]
 extern "C" fn prb_next_reserve_seq(rb: *mut printk_ringbuffer) -> u64 {
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut d: core::mem::MaybeUninit<*mut prb_desc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut prb_desc = core::ptr::addr_of_mut!(d) as *mut *mut prb_desc;
-let mut diff: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u64 = core::ptr::addr_of_mut!(diff) as *mut u64;
-let mut desc: core::mem::MaybeUninit<prb_desc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut prb_desc = core::ptr::addr_of_mut!(desc) as *mut prb_desc;
-let mut head_id: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u64 = core::ptr::addr_of_mut!(head_id) as *mut u64;
-let mut last_finalized_seq: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(last_finalized_seq) as *mut u64;
-let mut state_var: core::mem::MaybeUninit<*mut __SlateRecord_types_h_197> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut __SlateRecord_types_h_197 = core::ptr::addr_of_mut!(state_var) as *mut *mut __SlateRecord_types_h_197;
-let mut last_finalized_id: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(last_finalized_id) as *mut u64;
-let mut desc_ring: *mut prb_desc_ring = unsafe { core::mem::zeroed() };
-unsafe {
-desc_ring = core::ptr::addr_of_mut!((*rb).desc_ring);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 24usize);
-let __slate_auto_bytes_5 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// It may not be possible to read a sequence number for @head_id.
-// So the ID of @last_finailzed_seq is used to calculate what the
-// sequence number of @head_id will be.
-'__join_0: {
-loop {
-*__slate_slot_5 = desc_last_finalized_seq(rb);
-// @head_id is loaded after @last_finalized_seq to ensure that
-// it points to the record with @last_finalized_seq or newer.
-//
-// Memory barrier involvement:
-//
-// If desc_last_finalized_seq:A reads from
-// desc_update_last_finalized:A, then
-// prb_next_reserve_seq:A reads from desc_reserve:D.
-//
-// Relies on:
-//
-// RELEASE from desc_reserve:D to desc_update_last_finalized:A
-//    matching
-// ACQUIRE from desc_last_finalized_seq:A to prb_next_reserve_seq:A
-//
-// Note: desc_reserve:D and desc_update_last_finalized:A can be
-//       different CPUs. However, the desc_update_last_finalized:A CPU
-//       (which performs the release) must have previously seen
-//       desc_read:C, which implies desc_reserve:D can be seen.
-*__slate_slot_4 = atomic_long_read(core::ptr::addr_of_mut!((*desc_ring).head_id) as *const __SlateRecord_types_h_197) as u64; // LMM(prb_next_reserve_seq:A)
-*__slate_slot_1 = to_desc(desc_ring, *__slate_slot_5);
-*__slate_slot_6 = core::ptr::addr_of_mut!((*(*__slate_slot_1)).state_var);
-// Extract the ID, used to specify the descriptor to read.
-*__slate_slot_7 = DESC_ID__2!(atomic_long_read(*__slate_slot_6 as *const __SlateRecord_types_h_197));
-// Ensure @last_finalized_id is correct.
-*__slate_slot_0 = desc_read_finalized_seq(desc_ring, *__slate_slot_7, *__slate_slot_5, core::ptr::addr_of_mut!(*__slate_slot_3));
-if *__slate_slot_0 == 22i32.wrapping_neg() {
-if *__slate_slot_5 == 0 {
-break;
-}
-// Record must have been overwritten. Try again.
-} else {
-break '__join_0;
-}
-}
-// No record has been finalized or even reserved yet.
-//
-// The @head_id is initialized such that the first
-// increment will yield the first record (seq=0).
-// Handle it separately to avoid a negative @diff
-// below.
-if *__slate_slot_4 == DESC0_ID!(unsafe { (*desc_ring).count_bits }) {
-return 0;
-} else {
-// One or more descriptors are already reserved. Use
-// the descriptor ID of the first one (@seq=0) for
-// the @diff below.
-*__slate_slot_7 = DESC0_ID!(unsafe { (*desc_ring).count_bits }).wrapping_add(1);
-}
-}
-// Diff of known descriptor IDs to compute related sequence numbers.
-*__slate_slot_2 = (*__slate_slot_4).wrapping_sub(*__slate_slot_7);
-// @head_id points to the most recently reserved record, but this
-// function returns the sequence number that will be assigned to the
-// next (not yet reserved) record. Thus +1 is needed.
-return (*__slate_slot_5).wrapping_add(*__slate_slot_2).wrapping_add(1);
-}
+    let desc_ring: *mut prb_desc_ring = unsafe {
+        core::ptr::addr_of_mut!((*rb).desc_ring)
+    };
+    let mut last_finalized_id: u64 = 0;
+    let mut state_var: *mut __SlateRecord_types_h_195 = core::ptr::null_mut();
+    let mut last_finalized_seq: u64 = 0;
+    let mut head_id: u64 = 0;
+    let mut desc: prb_desc = prb_desc::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut diff: u64 = 0;
+    let mut d: *mut prb_desc = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    // It may not be possible to read a sequence number for @head_id.
+    // So the ID of @last_finailzed_seq is used to calculate what the
+    // sequence number of @head_id will be.
+    loop {
+        last_finalized_seq = desc_last_finalized_seq(rb);
+        // @head_id is loaded after @last_finalized_seq to ensure that
+        // it points to the record with @last_finalized_seq or newer.
+        //
+        // Memory barrier involvement:
+        //
+        // If desc_last_finalized_seq:A reads from
+        // desc_update_last_finalized:A, then
+        // prb_next_reserve_seq:A reads from desc_reserve:D.
+        //
+        // Relies on:
+        //
+        // RELEASE from desc_reserve:D to desc_update_last_finalized:A
+        //    matching
+        // ACQUIRE from desc_last_finalized_seq:A to prb_next_reserve_seq:A
+        //
+        // Note: desc_reserve:D and desc_update_last_finalized:A can be
+        //       different CPUs. However, the desc_update_last_finalized:A CPU
+        //       (which performs the release) must have previously seen
+        //       desc_read:C, which implies desc_reserve:D can be seen.
+        head_id = atomic_long_read(
+            unsafe {
+                core::ptr::addr_of_mut!((*desc_ring).head_id)
+                    as *const __SlateRecord_types_h_195
+            },
+        ) as u64; // LMM(prb_next_reserve_seq:A)
+        d = to_desc(desc_ring, last_finalized_seq);
+        state_var = unsafe { core::ptr::addr_of_mut!((*d).state_var) };
+        // Extract the ID, used to specify the descriptor to read.
+        last_finalized_id = DESC_ID__2!(
+            atomic_long_read(state_var as *const __SlateRecord_types_h_195)
+        );
+        // Ensure @last_finalized_id is correct.
+        err = desc_read_finalized_seq(
+            desc_ring,
+            last_finalized_id,
+            last_finalized_seq,
+            core::ptr::addr_of_mut!(desc),
+        );
+        if err == EINVAL.wrapping_neg() {
+            if last_finalized_seq == 0 {
+                // No record has been finalized or even reserved yet.
+                //
+                // The @head_id is initialized such that the first
+                // increment will yield the first record (seq=0).
+                // Handle it separately to avoid a negative @diff
+                // below.
+                if head_id == unsafe { DESC0_ID!((*desc_ring).count_bits) } {
+                    return 0;
+                }
+                // One or more descriptors are already reserved. Use
+                // the descriptor ID of the first one (@seq=0) for
+                // the @diff below.
+                last_finalized_id = unsafe {
+                    DESC0_ID!((*desc_ring).count_bits).wrapping_add(1)
+                };
+            } else {
+                // Record must have been overwritten. Try again.
+                continue;
+            }
+        }
+        break;
+    }
+    // Diff of known descriptor IDs to compute related sequence numbers.
+    diff = head_id.wrapping_sub(last_finalized_id);
+    // @head_id points to the most recently reserved record, but this
+    // function returns the sequence number that will be assigned to the
+    // next (not yet reserved) record. Thus +1 is needed.
+    last_finalized_seq.wrapping_add(diff).wrapping_add(1)
 }
 
 /// Non-blocking read of a record.
@@ -5364,59 +5849,58 @@ return (*__slate_slot_5).wrapping_add(*__slate_slot_2).wrapping_add(1);
 /// Note: When the current CPU is in panic, this function will skip over any
 ///       non-existent/non-finalized records in order to allow the panic CPU
 ///       to print any and all records that have been finalized.
-fn _prb_read_valid(rb: *mut printk_ringbuffer, seq: &mut u64, r: *mut printk_record, line_count: *mut u32) -> bool {
-let mut tail_seq: u64 = 0;
-let mut err: i32 = 0;
-loop {
-let __v7: i32 = prb_read(rb, unsafe { *(seq as *mut u64) }, r, line_count);
-err = __v7;
-if __v7 == 0 {
-break;
-}
-tail_seq = prb_first_seq(rb);
-if (unsafe { *(seq as *mut u64) }) < tail_seq {
-// Behind the tail. Catch up and try again. This
-// can happen for -ENOENT and -EINVAL cases.
-unsafe {
-*(seq as *mut u64) = tail_seq;
-}
-} else {
-if err == 2i32.wrapping_neg() {
-// Record exists, but the data was lost. Skip.
-let __v1: u64 = unsafe { *seq };
-unsafe {
-*seq = __v1.wrapping_add(1);
-}
-} else {
-// Non-existent/non-finalized record. Must stop.
-//
-// For panic situations it cannot be expected that
-// non-finalized records will become finalized. But
-// there may be other finalized records beyond that
-// need to be printed for a panic situation. If this
-// is the panic CPU, skip this
-// non-existent/non-finalized record unless non-panic
-// CPUs are still running and their debugging is
-// explicitly enabled.
-//
-// Note that new messages printed on panic CPU are
-// finalized when we are here. The only exception
-// might be the last message without trailing newline.
-// But it would have the sequence number returned
-// by "prb_next_reserve_seq() - 1".
-let __v3: bool = (unsafe { panic_on_this_cpu() }) && (!unsafe { debug_non_panic_cpus } || unsafe { legacy_allow_panic_sync }) && unsafe { *(seq as *mut u64) }.wrapping_add(1) < prb_next_reserve_seq(rb);
-if __v3 {
-let __v5: u64 = unsafe { *seq };
-unsafe {
-*seq = __v5.wrapping_add(1);
-}
-} else {
-return false;
-}
-}
-}
-}
-true
+fn _prb_read_valid(
+    rb: *mut printk_ringbuffer,
+    seq: &mut u64,
+    r: *mut printk_record,
+    line_count: *mut u32,
+) -> bool {
+    let mut tail_seq: u64 = 0;
+    let mut err: i32 = 0;
+    loop {
+        let __v0: i32 = prb_read(rb, *seq, r, line_count);
+        err = __v0;
+        if __v0 == 0 {
+            break;
+        }
+        tail_seq = prb_first_seq(rb);
+        if *seq < tail_seq {
+            // Behind the tail. Catch up and try again. This
+            // can happen for -ENOENT and -EINVAL cases.
+            *seq = tail_seq;
+        } else {
+            if err == ENOENT.wrapping_neg() {
+                // Record exists, but the data was lost. Skip.
+                *seq = (*seq).wrapping_add(1);
+            } else {
+                // Non-existent/non-finalized record. Must stop.
+                //
+                // For panic situations it cannot be expected that
+                // non-finalized records will become finalized. But
+                // there may be other finalized records beyond that
+                // need to be printed for a panic situation. If this
+                // is the panic CPU, skip this
+                // non-existent/non-finalized record unless non-panic
+                // CPUs are still running and their debugging is
+                // explicitly enabled.
+                //
+                // Note that new messages printed on panic CPU are
+                // finalized when we are here. The only exception
+                // might be the last message without trailing newline.
+                // But it would have the sequence number returned
+                // by "prb_next_reserve_seq() - 1".
+                if (unsafe { panic_on_this_cpu() })
+                    && (!unsafe { debug_non_panic_cpus }
+                        || unsafe { legacy_allow_panic_sync })
+                    && (*seq).wrapping_add(1) < prb_next_reserve_seq(rb) {
+                    *seq = (*seq).wrapping_add(1);
+                } else {
+                    return false;
+                }
+            }
+        }
+    }
+    true
 }
 
 /// prb_read_valid() - Non-blocking read of a requested record or (if gone)
@@ -5441,8 +5925,15 @@ true
 ///
 /// Failure means @seq refers to a record not yet available to the reader.
 #[unsafe(no_mangle)]
-extern "C" fn prb_read_valid(rb: *mut printk_ringbuffer, mut seq: u64, r: *mut printk_record) -> bool {
-_prb_read_valid(rb, unsafe { &mut (*core::ptr::addr_of_mut!(seq)) }, r, core::ptr::null_mut::<u32>())
+extern "C" fn prb_read_valid(
+    rb: *mut printk_ringbuffer,
+    mut seq: u64,
+    r: *mut printk_record,
+) -> bool {
+    {
+        let __t0 = core::ptr::null_mut::<u32>();
+        _prb_read_valid(rb, &mut seq, r, __t0)
+    }
 }
 
 /// prb_read_valid_info() - Non-blocking read of meta data for a requested
@@ -5468,14 +5959,25 @@ _prb_read_valid(rb, unsafe { &mut (*core::ptr::addr_of_mut!(seq)) }, r, core::pt
 ///
 /// Failure means @seq refers to a record not yet available to the reader.
 #[unsafe(no_mangle)]
-extern "C" fn prb_read_valid_info(rb: *mut printk_ringbuffer, mut seq: u64, info: *mut printk_info, line_count: *mut u32) -> bool {
-let mut r: printk_record = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(r) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-prb_rec_init_rd(unsafe { &mut (*core::ptr::addr_of_mut!(r)) }, info, core::ptr::null_mut::<u8>(), 0u32);
-_prb_read_valid(rb, unsafe { &mut (*core::ptr::addr_of_mut!(seq)) }, core::ptr::addr_of_mut!(r), line_count)
+extern "C" fn prb_read_valid_info(
+    rb: *mut printk_ringbuffer,
+    mut seq: u64,
+    info: *mut printk_info,
+    line_count: *mut u32,
+) -> bool {
+    let mut r: printk_record = printk_record::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(r) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    {
+        let __t0 = core::ptr::null_mut::<u8>();
+        prb_rec_init_rd(&mut r, info, __t0, 0u32)
+    };
+    {
+        let __t1 = core::ptr::addr_of_mut!(r);
+        _prb_read_valid(rb, &mut seq, __t1, line_count)
+    }
 }
 
 /// prb_first_valid_seq() - Get the sequence number of the oldest available
@@ -5493,11 +5995,15 @@ _prb_read_valid(rb, unsafe { &mut (*core::ptr::addr_of_mut!(seq)) }, core::ptr::
 ///         ringbuffer is empty, 0 is returned.
 #[unsafe(no_mangle)]
 extern "C" fn prb_first_valid_seq(rb: *mut printk_ringbuffer) -> u64 {
-let mut seq: u64 = 0;
-if !_prb_read_valid(rb, unsafe { &mut (*core::ptr::addr_of_mut!(seq)) }, core::ptr::null_mut::<printk_record>(), core::ptr::null_mut::<u32>()) {
-return 0;
-}
-seq
+    let mut seq: u64 = 0;
+    if !{
+        let __t0 = core::ptr::null_mut::<printk_record>();
+        let __t1 = core::ptr::null_mut::<u32>();
+        _prb_read_valid(rb, &mut seq, __t0, __t1)
+    } {
+        return 0;
+    }
+    seq
 }
 
 /// prb_next_seq() - Get the sequence number after the last available record.
@@ -5517,21 +6023,26 @@ seq
 ///         for readers.
 #[unsafe(no_mangle)]
 extern "C" fn prb_next_seq(rb: *mut printk_ringbuffer) -> u64 {
-let mut seq: u64 = desc_last_finalized_seq(rb);
-// Begin searching after the last finalized record.
-//
-// On 0, the search must begin at 0 because of hack#2
-// of the bootstrapping phase it is not known if a
-// record at index 0 exists.
-if seq != 0 {
-seq = seq.wrapping_add(1);
-}
-// The information about the last finalized @seq might be inaccurate.
-// Search forward to find the current one.
-while _prb_read_valid(rb, unsafe { &mut (*core::ptr::addr_of_mut!(seq)) }, core::ptr::null_mut::<printk_record>(), core::ptr::null_mut::<u32>()) {
-seq = seq.wrapping_add(1);
-}
-seq
+    let mut seq: u64 = 0;
+    seq = desc_last_finalized_seq(rb);
+    // Begin searching after the last finalized record.
+    //
+    // On 0, the search must begin at 0 because of hack#2
+    // of the bootstrapping phase it is not known if a
+    // record at index 0 exists.
+    if seq != 0 {
+        seq = seq.wrapping_add(1);
+    }
+    // The information about the last finalized @seq might be inaccurate.
+    // Search forward to find the current one.
+    while {
+        let __t0 = core::ptr::null_mut::<printk_record>();
+        let __t1 = core::ptr::null_mut::<u32>();
+        _prb_read_valid(rb, &mut seq, __t0, __t1)
+    } {
+        seq = seq.wrapping_add(1);
+    }
+    seq
 }
 
 /// prb_init() - Initialize a ringbuffer to use provided external buffers.
@@ -5550,43 +6061,81 @@ seq
 ///
 /// Context: Any context.
 #[unsafe(no_mangle)]
-extern "C" fn prb_init(rb: *mut printk_ringbuffer, text_buf: *mut u8, textbits: u32, descs: *mut prb_desc, descbits: u32, infos: *mut printk_info) {
-unsafe { memset(descs as *mut (), 0i32, _DESCS_COUNT!(descbits).wrapping_mul(core::mem::size_of::<prb_desc>() as u64)) };
-unsafe { memset(infos as *mut (), 0i32, _DESCS_COUNT!(descbits).wrapping_mul(core::mem::size_of::<printk_info>() as u64)) };
-unsafe {
-(*rb).desc_ring.count_bits = descbits;
-}
-unsafe {
-(*rb).desc_ring.descs = descs;
-}
-unsafe {
-(*rb).desc_ring.infos = infos;
-}
-atomic_long_set(unsafe { core::ptr::addr_of_mut!((*rb).desc_ring.head_id) }, DESC0_ID!(descbits) as i64);
-atomic_long_set(unsafe { core::ptr::addr_of_mut!((*rb).desc_ring.tail_id) }, DESC0_ID!(descbits) as i64);
-atomic_long_set(unsafe { core::ptr::addr_of_mut!((*rb).desc_ring.last_finalized_seq) }, 0i64);
-unsafe {
-(*rb).text_data_ring.size_bits = textbits;
-}
-unsafe {
-(*rb).text_data_ring.data = text_buf;
-}
-atomic_long_set(unsafe { core::ptr::addr_of_mut!((*rb).text_data_ring.head_lpos) }, BLK0_LPOS!(textbits) as i64);
-atomic_long_set(unsafe { core::ptr::addr_of_mut!((*rb).text_data_ring.tail_lpos) }, BLK0_LPOS!(textbits) as i64);
-atomic_long_set(unsafe { core::ptr::addr_of_mut!((*rb).fail) }, 0i64);
-atomic_long_set(unsafe { core::ptr::addr_of_mut!((*descs.wrapping_offset(_DESCS_COUNT!(descbits).wrapping_sub(1) as isize)).state_var) }, DESC0_SV!(descbits) as i64);
-unsafe {
-(*descs.wrapping_offset(_DESCS_COUNT!(descbits).wrapping_sub(1) as isize)).text_blk_lpos.begin = 1;
-}
-unsafe {
-(*descs.wrapping_offset(_DESCS_COUNT!(descbits).wrapping_sub(1) as isize)).text_blk_lpos.next = 1;
-}
-unsafe {
-(*infos.wrapping_offset(0 as isize)).seq = _DESCS_COUNT!(descbits).wrapping_neg();
-}
-unsafe {
-(*infos.wrapping_offset(_DESCS_COUNT!(descbits).wrapping_sub(1) as isize)).seq = 0;
-}
+extern "C" fn prb_init(
+    rb: *mut printk_ringbuffer,
+    text_buf: *mut u8,
+    textbits: u32,
+    descs: *mut prb_desc,
+    descbits: u32,
+    infos: *mut printk_info,
+) {
+    unsafe {
+        memset(
+            descs as *mut (),
+            0i32,
+            _DESCS_COUNT!(descbits).wrapping_mul(core::mem::size_of::<prb_desc>() as u64),
+        )
+    };
+    unsafe {
+        memset(
+            infos as *mut (),
+            0i32,
+            _DESCS_COUNT!(descbits)
+                .wrapping_mul(core::mem::size_of::<printk_info>() as u64),
+        )
+    };
+    unsafe {
+        (*rb).desc_ring.count_bits = descbits;
+        (*rb).desc_ring.descs = descs;
+        (*rb).desc_ring.infos = infos;
+    }
+    atomic_long_set(
+        unsafe { core::ptr::addr_of_mut!((*rb).desc_ring.head_id) },
+        DESC0_ID!(descbits) as i64,
+    );
+    atomic_long_set(
+        unsafe { core::ptr::addr_of_mut!((*rb).desc_ring.tail_id) },
+        DESC0_ID!(descbits) as i64,
+    );
+    atomic_long_set(
+        unsafe { core::ptr::addr_of_mut!((*rb).desc_ring.last_finalized_seq) },
+        0i64,
+    );
+    unsafe {
+        (*rb).text_data_ring.size_bits = textbits;
+        (*rb).text_data_ring.data = text_buf;
+    }
+    atomic_long_set(
+        unsafe { core::ptr::addr_of_mut!((*rb).text_data_ring.head_lpos) },
+        BLK0_LPOS!(textbits) as i64,
+    );
+    atomic_long_set(
+        unsafe { core::ptr::addr_of_mut!((*rb).text_data_ring.tail_lpos) },
+        BLK0_LPOS!(textbits) as i64,
+    );
+    atomic_long_set(unsafe { core::ptr::addr_of_mut!((*rb).fail) }, 0i64);
+    atomic_long_set(
+        unsafe {
+            core::ptr::addr_of_mut!((*descs
+                .wrapping_offset(
+                    _DESCS_COUNT!(descbits).wrapping_sub(1) as isize,
+                )).state_var)
+        },
+        DESC0_SV!(descbits) as i64,
+    );
+    unsafe {
+        (*descs
+            .wrapping_offset(
+                _DESCS_COUNT!(descbits).wrapping_sub(1) as isize,
+            )).text_blk_lpos.begin = FAILED_LPOS as u64;
+        (*descs
+            .wrapping_offset(
+                _DESCS_COUNT!(descbits).wrapping_sub(1) as isize,
+            )).text_blk_lpos.next = FAILED_LPOS as u64;
+        (*infos.wrapping_offset(0 as isize)).seq = (_DESCS_COUNT!(descbits) as u64)
+            .wrapping_neg();
+        (*infos.wrapping_offset(_DESCS_COUNT!(descbits).wrapping_sub(1) as isize)).seq = 0;
+    }
 }
 
 /// prb_record_text_space() - Query the full actual used ringbuffer space for
@@ -5605,12 +6154,12 @@ unsafe {
 /// Return: The size in bytes used by the text data of the associated record.
 #[unsafe(no_mangle)]
 extern "C" fn prb_record_text_space(e: *mut prb_reserved_entry) -> u32 {
-unsafe { (*e).text_space }
+    unsafe { (*e).text_space }
 }
 
-static __slate_asm_string__prb_commit_1: [u8; 1] = *b"\0";
+static __slate_asm_string__prb_commit_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string__prb_commit_2: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
+static __slate_asm_string__prb_commit_1: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
 static __slate_asm_string_data_alloc_1: [u8; 1] = *b"\0";
 
@@ -5620,42 +6169,42 @@ static __slate_asm_string_data_realloc_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string_data_realloc_2: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
-static __slate_asm_string_desc_reserve_12: [u8; 1] = *b"\0";
+static __slate_asm_string_desc_reserve_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_desc_reserve_13: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
+static __slate_asm_string_desc_reserve_2: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
-static __slate_asm_string_desc_reserve_7: [u8; 1] = *b"\0";
+static __slate_asm_string_desc_reserve_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_desc_reserve_8: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
+static __slate_asm_string_desc_reserve_4: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
-static __slate_asm_string_get_data_1: [u8; 1] = *b"\0";
+static __slate_asm_string_get_data_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_get_data_12: [u8; 1] = *b"\0";
+static __slate_asm_string_get_data_1: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
-static __slate_asm_string_get_data_13: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
+static __slate_asm_string_get_data_10: [u8; 1] = *b"\0";
 
-static __slate_asm_string_get_data_17: [u8; 1] = *b"\0";
+static __slate_asm_string_get_data_11: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
-static __slate_asm_string_get_data_18: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
+static __slate_asm_string_get_data_13: [u8; 1] = *b"\0";
 
-static __slate_asm_string_get_data_2: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
+static __slate_asm_string_get_data_14: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
-static __slate_asm_string_get_data_25: [u8; 1] = *b"\0";
+static __slate_asm_string_get_data_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_get_data_26: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
+static __slate_asm_string_get_data_4: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
-static __slate_asm_string_get_data_6: [u8; 1] = *b"\0";
+static __slate_asm_string_get_data_7: [u8; 1] = *b"\0";
 
-static __slate_asm_string_get_data_7: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
+static __slate_asm_string_get_data_8: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
 
-static __slate_asm_string_prb_reserve_in_last_26: [u8; 1] = *b"\0";
+static __slate_asm_string_prb_reserve_in_last_10: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
-static __slate_asm_string_prb_reserve_in_last_27: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
+static __slate_asm_string_prb_reserve_in_last_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_prb_reserve_in_last_28: [u8; 1] = *b"\0";
+static __slate_asm_string_prb_reserve_in_last_5: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
 
-static __slate_asm_string_prb_reserve_in_last_29: [u8; 63] = *b"/home/takashi/c-corpus/linux/kernel/printk/printk_ringbuffer.c\0";
+static __slate_asm_string_prb_reserve_in_last_9: [u8; 1] = *b"\0";

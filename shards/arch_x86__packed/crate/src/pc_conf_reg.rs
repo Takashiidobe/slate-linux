@@ -1067,17 +1067,15 @@
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -1094,28 +1092,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1123,10 +1118,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[unsafe(no_mangle)]
-static mut pc_conf_lock: raw_spinlock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t0: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t0.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t0
-} } };
+static mut pc_conf_lock: raw_spinlock = raw_spinlock {
+    raw_lock: qspinlock {
+        __slate_anon_0: {
+            let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                core::mem::zeroed()
+            };
+            __t0.val = __SlateRecord_types_h_188 {
+                counter: 0i32,
+            };
+            __t0
+        },
+    },
+};

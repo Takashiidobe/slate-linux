@@ -144,7 +144,6 @@
 //! the symbol table so that objtool can reference it when it generates the
 //! .static_call_sites section.
 //! normal but significant condition
-//! Internal kernel timer frequency
 //! Bitfields in the atomic value:
 //!
 //! When NR_CPUS < 16K
@@ -903,28 +902,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_info - Print an info-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1125,24 +1102,14 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
-/// @ptr and is invoked once before a percpu area is accessed by all
-/// accessors and operations.  This is performed in the generic part of
-/// percpu and arch overrides don't need to worry about it; however, if an
-/// arch wants to implement an arch-specific percpu accessor or operation,
-/// it may use __verify_pcpu_ptr() to verify the parameters.
-///
-/// + 0 is required in order to convert the pointer type from a
-/// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__8 {
-() => {
-loop {
-let __v: *const () = core::ptr::null_mut::<u64>() as *const ();
-if true {
-break;
-}
-}
-};
+const HZ: i32 = 1000i32;
+
+const LPS_PREC: i32 = 8i32;
+
+const MAX_DIRECT_CALIBRATION_RETRIES: i32 = 5i32;
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -1154,93 +1121,148 @@ break;
 ///
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__5 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
-if true {
-break;
-}
-}
-};
+macro_rules! __verify_pcpu_ptr__2 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<u64>() as *const ();
+        __vpp_verify;
+    };
 }
 
-macro_rules! per_cpu {
-($var:expr, $cpu:expr) => {
-unsafe { *per_cpu_ptr!(core::ptr::addr_of_mut!($var), $cpu) }
-};
+/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
+/// @ptr and is invoked once before a percpu area is accessed by all
+/// accessors and operations.  This is performed in the generic part of
+/// percpu and arch overrides don't need to worry about it; however, if an
+/// arch wants to implement an arch-specific percpu accessor or operation,
+/// it may use __verify_pcpu_ptr() to verify the parameters.
+///
+/// + 0 is required in order to convert the pointer type from a
+/// potential array type to a pointer to a single item of the array.
+macro_rules! __verify_pcpu_ptr__3 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! per_cpu_offset {
-($x:expr) => {
-unsafe { __per_cpu_offset[($x) as usize] }
-};
+    ($x:expr) => {
+        unsafe { __per_cpu_offset[($x) as usize] }
+    };
 }
 
-macro_rules! per_cpu_ptr {
-($ptr:expr, $cpu:expr) => {
-{
-let mut __v: *mut u64;
-__verify_pcpu_ptr__8!();
-__v = (((($ptr) as u64) as *mut u64) as u64).wrapping_add(per_cpu_offset!($cpu)) as *mut u64;
-__v
-}
-};
-}
-
-/// time_after_eq - returns true if the time a is after or the same as time b.
-/// @a: first comparable as unsigned long
-/// @b: second comparable as unsigned long
+/// printk - print a kernel message
+/// @fmt: format string
 ///
-/// Return: %true is time a is after or the same as time b, otherwise %false.
-macro_rules! time_after_eq {
-($a:expr, $b:expr) => {
-{
-let __v: bool = typecheck__3!(u64) != 0 && typecheck__4!(u64) != 0;
-__v && ($a.wrapping_sub($b) as i64) >= 0
-}
-};
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS____2);
+    };
 }
 
-/// time_before_eq - returns true if the time a is before or the same as time b.
-/// @a: first comparable as unsigned long
-/// @b: second comparable as unsigned long
+/// printk - print a kernel message
+/// @fmt: format string
 ///
-/// Return: %true is time a is before or the same as time b, otherwise %false.
-macro_rules! time_before_eq {
-($a:expr, $b:expr) => {
-time_after_eq!($b, $a)
-};
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
-macro_rules! typecheck__3 {
-($type:ty) => {
-{
-let mut __v: i32;
-let mut __v2: $type = 0;
-let mut __v3: $type = 0;
-core::ptr::addr_of_mut!(__v2) == core::ptr::addr_of_mut!(__v3);
-__v = 1;
-__v
-}
-};
-}
-
-/// Check at compile time that something is of a particular type.
-/// Always evaluates to 1 so you may use it easily in comparisons.
-macro_rules! typecheck__4 {
-($type:ty) => {
-{
-let mut __v: i32;
-let mut __v2: $type = 0;
-let mut __v3: $type = 0;
-core::ptr::addr_of_mut!(__v2) == (core::ptr::addr_of_mut!(__v3) as *mut $type);
-__v = 1;
-__v
-}
-};
+macro_rules! typecheck__2 {
+    ($type:ty) => {
+        {
+            let mut __v: i32;
+            let mut __dummy: $type = 0u64;
+            let mut __dummy2: $type = 0u64;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            __v = 1i32;
+            __v
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -1292,8 +1314,7 @@ unsafe extern "C" {
 // Add an offset to a pointer.  Use RELOC_HIDE() to prevent the compiler
 // from making incorrect assumptions about the pointer value.
 #[inline(always)]
-fn __this_cpu_preempt_check(op: *const u8) {
-}
+fn __this_cpu_preempt_check(op: *const u8) {}
 
 // Operations for contexts where we do not want to do any checks for
 // preemptions.  Unless strictly necessary, always use [__]this_cpu_*()
@@ -1309,8 +1330,7 @@ fn __this_cpu_preempt_check(op: *const u8) {
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1320,7 +1340,6 @@ struct obs_kernel_param {
     early: i32,
 }
 
-
 // Only for really core code.  See moduleparam.h for the normal way.
 //
 // Force the alignment so the compiler doesn't space elements of the
@@ -1329,15 +1348,28 @@ struct obs_kernel_param {
 // @fn returns 1 (or non-zero) if the option argument is "handled"
 // and returns 0 if the option argument is "not handled".
 fn kstrtoul(s: *const u8, base: u32, res: *mut u64) -> i32 {
-// We want to shortcut function call, but
-// __builtin_types_compatible_p(unsigned long, unsigned long long) = 0.
-if ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u64>() }) as u64) && ((const { core::mem::align_of::<u64>() }) as u64) == ((const { core::mem::align_of::<u64>() }) as u64) {
-return unsafe { kstrtoull(s, base, res as *mut u64) };
-} else {
-return unsafe { _kstrtoul(s, base, res) };
-}
+    // We want to shortcut function call, but
+    // __builtin_types_compatible_p(unsigned long, unsigned long long) = 0.
+    if ((const { core::mem::size_of::<u64>() }) as u64)
+        == ((const { core::mem::size_of::<u64>() }) as u64)
+        && ((const { core::mem::align_of::<u64>() }) as u64)
+            == ((const { core::mem::align_of::<u64>() }) as u64) {
+        return unsafe { kstrtoull(s, base, res as *mut u64) };
+    } else {
+        return unsafe { _kstrtoul(s, base, res) };
+    }
 }
 
+// time_after_eq - returns true if the time a is after or the same as time b.
+// @a: first comparable as unsigned long
+// @b: second comparable as unsigned long
+//
+// Return: %true is time a is after or the same as time b, otherwise %false.
+// time_before_eq - returns true if the time a is before or the same as time b.
+// @a: first comparable as unsigned long
+// @b: second comparable as unsigned long
+//
+// Return: %true is time a is before or the same as time b, otherwise %false.
 // Change timeval to jiffies, trying to avoid the
 // most obvious overflows..
 //
@@ -1356,20 +1388,20 @@ static mut lpj_fine: u64 = unsafe { core::mem::zeroed() };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn lpj_setup(str: *mut u8) -> i32 {
-(kstrtoul(str as *const u8, 0u32, unsafe { core::ptr::addr_of_mut!(preset_lpj) }) == 0) as i32
+    (kstrtoul(str as *const u8, 0u32, core::ptr::addr_of_mut!(preset_lpj)) == 0) as i32
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_lpj_setup: [u8; 5] = [108, 112, 106, 61, 0];
+static __setup_str_lpj_setup: [u8; 5] = *b"lpj=\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_lpj_setup: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_lpj_setup) as *const u8 };
-__t0.setup_func = Some(lpj_setup);
-__t0.early = 0i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_lpj_setup) as *const u8;
+    __t0.setup_func = Some(lpj_setup);
+    __t0.early = 0i32;
+    __t0
 };
 
 // This routine uses the delay_read_timer() routine and gets the
@@ -1377,233 +1409,238 @@ __t0
 // Also, this code tries to handle non-maskable asynchronous events
 // (like SMIs)
 fn calibrate_delay_direct() -> u64 {
-let mut pre_start: u64 = 0;
-let mut start: u64 = 0;
-let mut post_start: u64 = 0;
-let mut pre_end: u64 = 0;
-let mut end: u64 = 0;
-let mut post_end: u64 = 0;
-let mut start_jiffies: u64 = 0;
-let mut timer_rate_min: u64 = 0;
-let mut timer_rate_max: u64 = 0;
-let mut good_timer_sum: u64 = 0;
-let mut good_timer_count: u64 = 0;
-let mut measured_times: __SlateAlign16<[u64; 5]> = __SlateAlign16([0u64; 5]);
-let mut max: i32 = 1i32.wrapping_neg(); // index of measured_times with max/min values or not set
-let mut min: i32 = 1i32.wrapping_neg();
-let mut i: i32 = 0;
-if !unsafe { delay_read_timer(core::ptr::addr_of_mut!(pre_start)) } {
-return 0;
-}
-// A simple loop like
-// 	while ( jiffies < start_jiffies+1)
-// 		start = delay_read_timer();
-// will not do. As we don't really know whether jiffy switch
-// happened first or timer_value was read first. And some asynchronous
-// event can happen between these two events introducing errors in lpj.
-//
-// So, we do
-// 1. pre_start <- When we are sure that jiffy switch hasn't happened
-// 2. check jiffy switch
-// 3. start <- timer value before or after jiffy switch
-// 4. post_start <- When we are sure that jiffy switch has happened
-//
-// Note, we don't know anything about order of 2 and 3.
-// Now, by looking at post_start and pre_start difference, we can
-// check whether any asynchronous event happened or not
-while i < 5 {
-pre_start = 0;
-unsafe { delay_read_timer(core::ptr::addr_of_mut!(start)) };
-start_jiffies = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) };
-while time_before_eq!(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) }, start_jiffies.wrapping_add(1)) {
-pre_start = start;
-unsafe { delay_read_timer(core::ptr::addr_of_mut!(start)) };
-}
-unsafe { delay_read_timer(core::ptr::addr_of_mut!(post_start)) };
-pre_end = 0;
-end = post_start;
-while time_before_eq!(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) }, start_jiffies.wrapping_add(1).wrapping_add((if false { 1i32 } else { 10i32 }) as u64)) {
-pre_end = end;
-unsafe { delay_read_timer(core::ptr::addr_of_mut!(end)) };
-}
-unsafe { delay_read_timer(core::ptr::addr_of_mut!(post_end)) };
-timer_rate_max = post_end.wrapping_sub(pre_start) / ((if false { 1i32 } else { 10i32 }) as u64);
-timer_rate_min = pre_end.wrapping_sub(post_start) / ((if false { 1i32 } else { 10i32 }) as u64);
-// If the upper limit and lower limit of the timer_rate is
-// >= 12.5% apart, redo calibration.
-if start >= post_end {
-let mut __v16: i32;
-while false {
-}
-__v16 = unsafe { _printk(c"\x015calibrate_delay_direct() ignoring timer_rate as we had a TSC wrap around start=%lu >=post_end=%lu\n".as_ptr() as *const u8, start, post_end) };
-}
-if start < post_end && pre_start != 0 && pre_end != 0 && timer_rate_max.wrapping_sub(timer_rate_min) < timer_rate_max >> 3i32 {
-good_timer_count = good_timer_count.wrapping_add(1);
-good_timer_sum = good_timer_sum.wrapping_add(timer_rate_max);
-measured_times.0[i as usize] = timer_rate_max;
-if max < 0 || timer_rate_max > measured_times.0[max as usize] {
-max = i;
-}
-if min < 0 || timer_rate_max < measured_times.0[min as usize] {
-min = i;
-}
-} else {
-measured_times.0[i as usize] = 0;
-}
-i = i.wrapping_add(1);
-}
-// Find the maximum & minimum - if they differ too much throw out the
-// one with the largest difference from the mean and try again...
-while good_timer_count > 1 {
-let mut estimate: u64 = 0;
-let mut maxdiff: u64 = 0;
-// compute the estimate
-estimate = good_timer_sum / good_timer_count;
-maxdiff = estimate >> 3i32;
-// if range is within 12% let's take it
-if measured_times.0[max as usize].wrapping_sub(measured_times.0[min as usize]) < maxdiff {
-return estimate;
-}
-// ok - drop the worse value and try again...
-good_timer_sum = 0;
-good_timer_count = 0;
-if measured_times.0[max as usize].wrapping_sub(estimate) < estimate.wrapping_sub(measured_times.0[min as usize]) {
-let mut __v25: i32;
-while false {
-}
-__v25 = unsafe { _printk(c"\x015calibrate_delay_direct() dropping min bogoMips estimate %d = %lu\n".as_ptr() as *const u8, min, measured_times.0[min as usize]) };
-measured_times.0[min as usize] = 0;
-min = max;
-} else {
-let mut __v27: i32;
-while false {
-}
-__v27 = unsafe { _printk(c"\x015calibrate_delay_direct() dropping max bogoMips estimate %d = %lu\n".as_ptr() as *const u8, max, measured_times.0[max as usize]) };
-measured_times.0[max as usize] = 0;
-max = min;
-}
-i = 0;
-while i < 5 {
-if measured_times.0[i as usize] != 0 {
-good_timer_count = good_timer_count.wrapping_add(1);
-good_timer_sum = good_timer_sum.wrapping_add(measured_times.0[i as usize]);
-if measured_times.0[i as usize] < measured_times.0[min as usize] {
-min = i;
-}
-if measured_times.0[i as usize] > measured_times.0[max as usize] {
-max = i;
-}
-}
-i = i.wrapping_add(1);
-}
-}
-let mut __v37: i32;
-while false {
-}
-__v37 = unsafe { _printk(c"\x015calibrate_delay_direct() failed to get a good estimate for loops_per_jiffy.\nProbably due to long platform interrupts. Consider using \"lpj=\" boot option.\n".as_ptr() as *const u8) };
-0
+    let mut pre_start: u64 = 0;
+    let mut start: u64 = 0;
+    let mut post_start: u64 = 0;
+    let mut pre_end: u64 = 0;
+    let mut end: u64 = 0;
+    let mut post_end: u64 = 0;
+    let mut start_jiffies: u64 = 0;
+    let mut timer_rate_min: u64 = 0;
+    let mut timer_rate_max: u64 = 0;
+    let mut good_timer_sum: u64 = 0;
+    let mut good_timer_count: u64 = 0;
+    let mut measured_times: __SlateAlign16<[u64; 5]> = __SlateAlign16([0u64; 5]);
+    let mut max: i32 = -1; // index of measured_times with max/min values or not set
+    let mut min: i32 = -1;
+    if !unsafe { delay_read_timer(core::ptr::addr_of_mut!(pre_start)) } {
+        return 0;
+    }
+    // A simple loop like
+    // 	while ( jiffies < start_jiffies+1)
+    // 		start = delay_read_timer();
+    // will not do. As we don't really know whether jiffy switch
+    // happened first or timer_value was read first. And some asynchronous
+    // event can happen between these two events introducing errors in lpj.
+    //
+    // So, we do
+    // 1. pre_start <- When we are sure that jiffy switch hasn't happened
+    // 2. check jiffy switch
+    // 3. start <- timer value before or after jiffy switch
+    // 4. post_start <- When we are sure that jiffy switch has happened
+    //
+    // Note, we don't know anything about order of 2 and 3.
+    // Now, by looking at post_start and pre_start difference, we can
+    // check whether any asynchronous event happened or not
+    for i in 0..MAX_DIRECT_CALIBRATION_RETRIES {
+        pre_start = 0;
+        unsafe { delay_read_timer(core::ptr::addr_of_mut!(start)) };
+        start_jiffies = unsafe {
+            core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+        };
+        loop {
+            let mut __v0: i32;
+            let mut __v1: u64 = 0;
+            let mut __v2: u64 = 0;
+            core::ptr::addr_of_mut!(__v1) == core::ptr::addr_of_mut!(__v2);
+            __v0 = 1;
+            let __v3: bool = __v0 != 0 && typecheck__2!(u64) != 0;
+            if !(__v3
+                && (start_jiffies
+                    .wrapping_add(1)
+                    .wrapping_sub(
+                        unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) },
+                    ) as i64) >= 0) {
+                break;
+            }
+            pre_start = start;
+            unsafe { delay_read_timer(core::ptr::addr_of_mut!(start)) };
+        }
+        unsafe { delay_read_timer(core::ptr::addr_of_mut!(post_start)) };
+        pre_end = 0;
+        end = post_start;
+        loop {
+            let mut __v6: i32;
+            let mut __v7: u64 = 0;
+            let mut __v8: u64 = 0;
+            core::ptr::addr_of_mut!(__v7) == core::ptr::addr_of_mut!(__v8);
+            __v6 = 1;
+            let __v9: bool = __v6 != 0 && typecheck__2!(u64) != 0;
+            if !(__v9
+                && (start_jiffies
+                    .wrapping_add(1)
+                    .wrapping_add((if false { 1i32 } else { 1000i32 / 100i32 }) as u64)
+                    .wrapping_sub(
+                        unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) },
+                    ) as i64) >= 0) {
+                break;
+            }
+            pre_end = end;
+            unsafe { delay_read_timer(core::ptr::addr_of_mut!(end)) };
+        }
+        unsafe { delay_read_timer(core::ptr::addr_of_mut!(post_end)) };
+        timer_rate_max = post_end.wrapping_sub(pre_start)
+            / ((if false { 1i32 } else { 1000i32 / 100i32 }) as u64);
+        timer_rate_min = pre_end.wrapping_sub(post_start)
+            / ((if false { 1i32 } else { 1000i32 / 100i32 }) as u64);
+        // If the upper limit and lower limit of the timer_rate is
+        // >= 12.5% apart, redo calibration.
+        if start >= post_end {
+            printk__3!(
+                c"\x015calibrate_delay_direct() ignoring timer_rate as we had a TSC wrap around start=%lu >=post_end=%lu\n"
+                    .as_ptr() as *mut u8,
+                start,
+                post_end
+            );
+        }
+        if start < post_end && pre_start != 0 && pre_end != 0
+            && timer_rate_max.wrapping_sub(timer_rate_min) < timer_rate_max >> 3i32 {
+            good_timer_count = good_timer_count.wrapping_add(1);
+            good_timer_sum = good_timer_sum.wrapping_add(timer_rate_max);
+            measured_times.0[i as usize] = timer_rate_max;
+            if max < 0 || timer_rate_max > measured_times.0[max as usize] {
+                max = i;
+            }
+            if min < 0 || timer_rate_max < measured_times.0[min as usize] {
+                min = i;
+            }
+        } else {
+            measured_times.0[i as usize] = 0;
+        }
+    }
+    // Find the maximum & minimum - if they differ too much throw out the
+    // one with the largest difference from the mean and try again...
+    while good_timer_count > 1 {
+        let mut estimate: u64 = 0;
+        let mut maxdiff: u64 = 0;
+        // compute the estimate
+        estimate = good_timer_sum / good_timer_count;
+        maxdiff = estimate >> 3i32;
+        // if range is within 12% let's take it
+        if measured_times.0[max as usize].wrapping_sub(measured_times.0[min as usize])
+            < maxdiff {
+            return estimate;
+        }
+        // ok - drop the worse value and try again...
+        good_timer_sum = 0;
+        good_timer_count = 0;
+        if measured_times.0[max as usize].wrapping_sub(estimate)
+            < estimate.wrapping_sub(measured_times.0[min as usize]) {
+            printk__3!(
+                c"\x015calibrate_delay_direct() dropping min bogoMips estimate %d = %lu\n"
+                    .as_ptr() as *mut u8,
+                min,
+                measured_times.0[min as usize]
+            );
+            measured_times.0[min as usize] = 0;
+            min = max;
+        } else {
+            printk__3!(
+                c"\x015calibrate_delay_direct() dropping max bogoMips estimate %d = %lu\n"
+                    .as_ptr() as *mut u8,
+                max,
+                measured_times.0[max as usize]
+            );
+            measured_times.0[max as usize] = 0;
+            max = min;
+        }
+        for i in 0..MAX_DIRECT_CALIBRATION_RETRIES {
+            if measured_times.0[i as usize] == 0 {
+                continue;
+            }
+            good_timer_count = good_timer_count.wrapping_add(1);
+            good_timer_sum = good_timer_sum.wrapping_add(measured_times.0[i as usize]);
+            if measured_times.0[i as usize] < measured_times.0[min as usize] {
+                min = i;
+            }
+            if measured_times.0[i as usize] > measured_times.0[max as usize] {
+                max = i;
+            }
+        }
+    }
+    printk!(
+        c"\x015calibrate_delay_direct() failed to get a good estimate for loops_per_jiffy.\nProbably due to long platform interrupts. Consider using \"lpj=\" boot option.\n"
+            .as_ptr() as *mut u8
+    );
+    0
 }
 
-// This is the number of bits of precision for the loops_per_jiffy.  Each
-// time we refine our estimate after the first takes 1.5/HZ seconds, so try
-// to start with a good estimate.
-// For the boot cpu we can skip the delay calibration and assign it a value
-// calculated based on the timer frequency.
-// For the rest of the CPUs we cannot assume that the timer frequency is same as
-// the cpu frequency, hence do the calibration for those.
 fn calibrate_delay_converge() -> u64 {
-let mut trial_in_band: i32 = unsafe { core::mem::zeroed() };
-let mut band: i32 = unsafe { core::mem::zeroed() };
-let mut trials: i32 = unsafe { core::mem::zeroed() };
-let mut chop_limit: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut u64 = core::ptr::addr_of_mut!(chop_limit) as *mut u64;
-let mut loopadd_base: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut u64 = core::ptr::addr_of_mut!(loopadd_base) as *mut u64;
-let mut loopadd: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut u64 = core::ptr::addr_of_mut!(loopadd) as *mut u64;
-let mut ticks: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut u64 = core::ptr::addr_of_mut!(ticks) as *mut u64;
-let mut lpj_base: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut u64 = core::ptr::addr_of_mut!(lpj_base) as *mut u64;
-// First stage - slowly accelerate to find initial bounds
-let mut lpj: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut u64 = core::ptr::addr_of_mut!(lpj) as *mut u64;
-unsafe {
-let __slate_auto_bytes = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-trials = 0;
-band = 0;
-trial_in_band = 0;
-*__slate_slot_24 = 4096u64;
-// wait for "start of" clock tick
-*__slate_slot_22 = core::ptr::read_volatile(core::ptr::addr_of!(jiffies));
-while *__slate_slot_22 == core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) {
-}
-// nothing
-// Go ..
-*__slate_slot_22 = core::ptr::read_volatile(core::ptr::addr_of!(jiffies));
-loop {
-let __v14: i32 = trial_in_band.wrapping_add(1);
-trial_in_band = __v14;
-if __v14 == 1i32 << band {
-band = band.wrapping_add(1);
-trial_in_band = 0;
-}
-__delay((*__slate_slot_24).wrapping_mul(band as u64));
-trials = trials.wrapping_add(band);
-if *__slate_slot_22 != core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) {
-break;
-}
-}
-// We overshot, so retreat to a clear underestimate. Then estimate
-// the largest likely undershoot. This defines our chop bounds.
-trials = trials.wrapping_sub(band);
-*__slate_slot_20 = (*__slate_slot_24).wrapping_mul(band as u64);
-*__slate_slot_23 = (*__slate_slot_24).wrapping_mul(trials as u64);
-loop {
-*__slate_slot_24 = *__slate_slot_23;
-*__slate_slot_21 = *__slate_slot_20;
-// Do a binary approximation to get lpj set to
-// equal one clock (up to LPS_PREC bits)
-*__slate_slot_19 = *__slate_slot_24 >> 8i32;
-while *__slate_slot_21 > *__slate_slot_19 {
-let __v7: u64 = *__slate_slot_24;
-*__slate_slot_24 = __v7.wrapping_add(*__slate_slot_21);
-*__slate_slot_22 = core::ptr::read_volatile(core::ptr::addr_of!(jiffies));
-while *__slate_slot_22 == core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) {
-}
-// nothing
-*__slate_slot_22 = core::ptr::read_volatile(core::ptr::addr_of!(jiffies));
-__delay(*__slate_slot_24);
-if core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) != *__slate_slot_22 {
-let __v5: u64 = *__slate_slot_24;
-*__slate_slot_24 = __v5.wrapping_sub(*__slate_slot_21);
-}
-// longer than 1 tick
-*__slate_slot_21 >>= 1i32;
-}
-// If we incremented every single time possible, presume we've
-// massively underestimated initially, and retry with a higher
-// start, and larger range. (Only seen on x86_64, due to SMIs)
-if (*__slate_slot_24).wrapping_add((*__slate_slot_21).wrapping_mul(2)) == (*__slate_slot_23).wrapping_add((*__slate_slot_20).wrapping_mul(2)) {
-*__slate_slot_23 = *__slate_slot_24;
-*__slate_slot_20 <<= 2i32;
-} else {
-break;
-}
-}
-return *__slate_slot_24;
-}
+    // First stage - slowly accelerate to find initial bounds
+    let mut lpj: u64 = 0;
+    let mut lpj_base: u64 = 0;
+    let mut ticks: u64 = 0;
+    let mut loopadd: u64 = 0;
+    let mut loopadd_base: u64 = 0;
+    let mut chop_limit: u64 = 0;
+    let mut trials: i32 = 0;
+    let mut band: i32 = 0;
+    let mut trial_in_band: i32 = 0;
+    lpj = (1i32 << 12i32) as u64;
+    // wait for "start of" clock tick
+    ticks = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) };
+    while ticks == unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) } {} // nothing
+    // Go ..
+    ticks = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) };
+    loop {
+        let __v1: i32 = trial_in_band.wrapping_add(1);
+        trial_in_band = __v1;
+        if __v1 == 1i32 << band {
+            band = band.wrapping_add(1);
+            trial_in_band = 0;
+        }
+        unsafe { __delay(lpj.wrapping_mul(band as u64)) };
+        trials = trials.wrapping_add(band);
+        if ticks != unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) } {
+            break;
+        }
+    }
+    // We overshot, so retreat to a clear underestimate. Then estimate
+    // the largest likely undershoot. This defines our chop bounds.
+    trials = trials.wrapping_sub(band);
+    loopadd_base = lpj.wrapping_mul(band as u64);
+    lpj_base = lpj.wrapping_mul(trials as u64);
+    loop {
+        lpj = lpj_base;
+        loopadd = loopadd_base;
+        // Do a binary approximation to get lpj set to
+        // equal one clock (up to LPS_PREC bits)
+        chop_limit = lpj >> LPS_PREC;
+        while loopadd > chop_limit {
+            lpj = lpj.wrapping_add(loopadd);
+            ticks = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) };
+            while ticks
+                == unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) } {} // nothing
+            ticks = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) };
+            unsafe { __delay(lpj) };
+            if (unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) })
+                != ticks {
+                lpj = lpj.wrapping_sub(loopadd);
+            } // longer than 1 tick
+            loopadd >>= 1i32;
+        }
+        // If we incremented every single time possible, presume we've
+        // massively underestimated initially, and retry with a higher
+        // start, and larger range. (Only seen on x86_64, due to SMIs)
+        if lpj.wrapping_add(loopadd.wrapping_mul(2))
+            == lpj_base.wrapping_add(loopadd_base.wrapping_mul(2)) {
+            lpj_base = lpj;
+            loopadd_base <<= 2i32;
+            continue;
+        }
+        break;
+    }
+    lpj
 }
 
 #[unsafe(link_section = ".data..percpu")]
@@ -1618,143 +1655,169 @@ static mut cpu_loops_per_jiffy: u64 = 0;
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 extern "C" fn calibrate_delay_is_known() -> u64 {
-0
+    0
 }
 
 // Indicate the cpu delay calibration is done. This can be used by
 // architectures to stop accepting delay timer registrations after this point.
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
-extern "C" fn calibration_delay_done() {
-}
+extern "C" fn calibration_delay_done() {}
 
 #[unsafe(no_mangle)]
 extern "C" fn calibrate_delay() {
-let mut lpj: u64 = 0;
-let mut this_cpu: i32 = 0;
-let mut __v0: i32;
-__this_cpu_preempt_check(c"read".as_ptr() as *const u8);
-let mut __v1: i32;
-let mut pscr_ret__: i32 = 0;
-__verify_pcpu_ptr__5!();
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-let mut __v3: i32;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym cpu_number, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v3 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v3;
-}
-2 => {
-let mut __v5: i32;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym cpu_number, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v5 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v5;
-}
-4 => {
-let mut __v6: i32;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym cpu_number, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v6 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v6;
-}
-8 => {
-let mut __v7: i32;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym cpu_number, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v7 = pfo_val__ as i32;
-pscr_ret__ = __v7;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v1 = pscr_ret__;
-__v0 = __v1;
-this_cpu = __v0;
-if per_cpu!(cpu_loops_per_jiffy, this_cpu) != 0 {
-lpj = per_cpu!(cpu_loops_per_jiffy, this_cpu);
-if !unsafe { printed } {
-let mut __v14: i32;
-while false {
-}
-__v14 = unsafe { _printk(c"\x016Calibrating delay loop (skipped) already calibrated this CPU".as_ptr() as *const u8) };
-}
-} else {
-if (unsafe { preset_lpj }) != 0 {
-lpj = unsafe { preset_lpj };
-if !unsafe { printed } {
-let mut __v16: i32;
-while false {
-}
-__v16 = unsafe { _printk(c"\x016Calibrating delay loop (skipped) preset value.. ".as_ptr() as *const u8) };
-}
-} else {
-if !unsafe { printed } && (unsafe { lpj_fine }) != 0 {
-lpj = unsafe { lpj_fine };
-let mut __v18: i32;
-while false {
-}
-__v18 = unsafe { _printk(c"\x016Calibrating delay loop (skipped), value calculated using timer frequency.. ".as_ptr() as *const u8) };
-} else {
-let __v20: u64 = calibrate_delay_is_known();
-lpj = __v20;
-if __v20 == 0 {
-let __v21: u64 = calibrate_delay_direct();
-lpj = __v21;
-if __v21 != 0 {
-if !unsafe { printed } {
-let mut __v22: i32;
-while false {
-}
-__v22 = unsafe { _printk(c"\x016Calibrating delay using timer specific routine.. ".as_ptr() as *const u8) };
-}
-} else {
-if !unsafe { printed } {
-let mut __v24: i32;
-while false {
-}
-__v24 = unsafe { _printk(c"\x016Calibrating delay loop... ".as_ptr() as *const u8) };
-}
-lpj = calibrate_delay_converge();
-}
-}
-}
-}
-}
-unsafe {
-*per_cpu_ptr!(core::ptr::addr_of_mut!(cpu_loops_per_jiffy), this_cpu) = lpj;
-}
-if !unsafe { printed } {
-let mut __v29: i32;
-while false {
-}
-__v29 = unsafe { _printk(c"\x01c%lu.%02lu BogoMIPS (lpj=%lu)\n".as_ptr() as *const u8, lpj / 500u64, lpj / 5u64 % 100, lpj) };
-}
-unsafe {
-loops_per_jiffy = lpj;
-}
-unsafe {
-printed = true;
-}
-calibration_delay_done();
+    let mut lpj: u64 = 0;
+    let mut __v0: i32;
+    __this_cpu_preempt_check(c"read".as_ptr() as *const u8);
+    let mut __v1: i32;
+    let mut pscr_ret__: i32 = 0;
+    __verify_pcpu_ptr__3!();
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            let mut __v2: i32;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym cpu_number,
+                        options(pure, readonly, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: i32;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: i32;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: i32;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v0 = __v1;
+    let this_cpu: i32 = __v0;
+    let mut __v7: *mut u64;
+    __verify_pcpu_ptr__2!();
+    __v7 = (((core::ptr::addr_of_mut!(cpu_loops_per_jiffy) as u64) as *mut u64) as u64)
+        .wrapping_add(per_cpu_offset!(this_cpu)) as *mut u64;
+    if (unsafe { *__v7 }) != 0 {
+        let mut __v8: *mut u64;
+        __verify_pcpu_ptr__2!();
+        __v8 = (((core::ptr::addr_of_mut!(cpu_loops_per_jiffy) as u64) as *mut u64)
+                as u64)
+            .wrapping_add(per_cpu_offset!(this_cpu)) as *mut u64;
+        lpj = unsafe { *__v8 };
+        if !unsafe { printed } {
+            printk!(
+                c"\x016Calibrating delay loop (skipped) already calibrated this CPU"
+                    .as_ptr() as *mut u8
+            );
+        }
+    } else {
+        if (unsafe { preset_lpj }) != 0 {
+            lpj = unsafe { preset_lpj };
+            if !unsafe { printed } {
+                printk!(
+                    c"\x016Calibrating delay loop (skipped) preset value.. ".as_ptr()
+                        as *mut u8
+                );
+            }
+        } else {
+            if !unsafe { printed } && (unsafe { lpj_fine }) != 0 {
+                lpj = unsafe { lpj_fine };
+                printk!(
+                    c"\x016Calibrating delay loop (skipped), value calculated using timer frequency.. "
+                        .as_ptr() as *mut u8
+                );
+            } else {
+                let __v12: u64 = calibrate_delay_is_known();
+                lpj = __v12;
+                if __v12 != 0 {} else {
+                    let __v13: u64 = calibrate_delay_direct();
+                    lpj = __v13;
+                    if __v13 != 0 {
+                        if !unsafe { printed } {
+                            printk!(
+                                c"\x016Calibrating delay using timer specific routine.. "
+                                    .as_ptr() as *mut u8
+                            );
+                        }
+                    } else {
+                        if !unsafe { printed } {
+                            printk!(
+                                c"\x016Calibrating delay loop... ".as_ptr() as *mut u8
+                            );
+                        }
+                        lpj = calibrate_delay_converge();
+                    }
+                }
+            }
+        }
+    }
+    let mut __v16: *mut u64;
+    __verify_pcpu_ptr__2!();
+    __v16 = (((core::ptr::addr_of_mut!(cpu_loops_per_jiffy) as u64) as *mut u64) as u64)
+        .wrapping_add(per_cpu_offset!(this_cpu)) as *mut u64;
+    unsafe {
+        *__v16 = lpj;
+    }
+    if !unsafe { printed } {
+        printk__4!(
+            c"\x01c%lu.%02lu BogoMIPS (lpj=%lu)\n".as_ptr() as *mut u8,
+            lpj / ((500000 / HZ) as u64),
+            lpj / ((5000 / HZ) as u64) % 100,
+            lpj
+        );
+    }
+    unsafe {
+        loops_per_jiffy = lpj;
+        printed = true;
+    }
+    calibration_delay_done();
 }
 
 static mut printed: bool = unsafe { core::mem::zeroed() };

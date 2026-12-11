@@ -1306,7 +1306,6 @@
 // Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
 // Operation is not supported
@@ -2403,6 +2402,8 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const EINVAL: i32 = 22i32;
+
 /// __get_unaligned_t - read an unaligned value from memory.
 /// @type:	the type to load from the pointer.
 /// @ptr:	the pointer to load from.
@@ -2415,16 +2416,22 @@
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u32>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: $type = 0u32;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -2438,30 +2445,36 @@ __v
 /// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__4 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u64>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+macro_rules! __get_unaligned_t__2 {
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u64> = None;
+            let mut __get_unaligned_val: $type = 0u64;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// Macros
 macro_rules! xxh_rotl32 {
-($x:expr, $r:expr) => {
-($x) << $r | ($x) >> 32i32.wrapping_sub($r)
-};
+    ($x:expr, $r:expr) => {
+        ($x) << $r | ($x) >> 32i32.wrapping_sub($r)
+    };
 }
 
 macro_rules! xxh_rotl64 {
-($x:expr, $r:expr) => {
-($x) << $r | ($x) >> 64i32.wrapping_sub($r)
-};
+    ($x:expr, $r:expr) => {
+        ($x) << $r | ($x) >> 64i32.wrapping_sub($r)
+    };
 }
 
 unsafe extern "C" {
@@ -2476,11 +2489,11 @@ unsafe extern "C" {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn get_unaligned_le32(p: *const ()) -> u32 {
-__get_unaligned_t!(u32, p)
+    (__get_unaligned_t!(u32, p) as u32) as u32
 }
 
 fn get_unaligned_le64(p: *const ()) -> u64 {
-__get_unaligned_t__4!(u64, p)
+    (__get_unaligned_t__2!(u64, p) as u64) as u64
 }
 
 #[repr(C)]
@@ -2495,6 +2508,17 @@ struct xxh64_state {
     memsize: u32,
 }
 
+impl xxh64_state {
+    const ZERO: Self = Self {
+        total_len: 0u64,
+        v1: 0u64,
+        v2: 0u64,
+        v3: 0u64,
+        v4: 0u64,
+        mem64: [0u64; 4],
+        memsize: 0u32,
+    };
+}
 
 /// Constants
 static PRIME32_1: u32 = 2654435761;
@@ -2507,348 +2531,402 @@ static PRIME32_4: u32 = 668265263;
 
 static PRIME32_5: u32 = 374761393;
 
-static PRIME64_1: u64 = 11400714785074694791u64;
+static PRIME64_1: u64 = 11400714785074694791;
 
-static PRIME64_2: u64 = 14029467366897019727u64;
+static PRIME64_2: u64 = 14029467366897019727;
 
 static PRIME64_3: u64 = 1609587929392839161;
 
-static PRIME64_4: u64 = 9650029242287828579u64;
+static PRIME64_4: u64 = 9650029242287828579;
 
 static PRIME64_5: u64 = 2870177450012600261;
 
 /// Simple Hash Functions
 fn xxh32_round(mut seed: u32, input: u32) -> u32 {
-seed = seed.wrapping_add(input.wrapping_mul(unsafe { PRIME32_2 }));
-seed = xxh_rotl32!(seed, 13i32);
-seed = seed.wrapping_mul(unsafe { PRIME32_1 });
-seed
+    seed = seed.wrapping_add(input.wrapping_mul(unsafe { PRIME32_2 }));
+    seed = xxh_rotl32!(seed, 13i32);
+    seed = seed.wrapping_mul(unsafe { PRIME32_1 });
+    seed
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xxhash.xxh32")]
 extern "C" fn xxh32(input: *const (), len: u64, seed: u32) -> u32 {
-let mut p: *const u8 = input as *const u8;
-let b_end: *const u8 = p.wrapping_offset(len as isize);
-let mut h32: u32 = if len >= 16 {
-let limit: *const u8 = b_end.wrapping_offset(-(16 as isize));
-let mut v1: u32 = seed.wrapping_add(unsafe { PRIME32_1 }).wrapping_add(unsafe { PRIME32_2 });
-let mut v2: u32 = seed.wrapping_add(unsafe { PRIME32_2 });
-let mut v3: u32 = seed.wrapping_add(0);
-let mut v4: u32 = seed.wrapping_sub(unsafe { PRIME32_1 });
-loop {
-v1 = xxh32_round(v1, get_unaligned_le32(p as *const ()));
-let __v0: *const u8 = p;
-p = __v0.wrapping_offset(4 as isize);
-v2 = xxh32_round(v2, get_unaligned_le32(p as *const ()));
-let __v2: *const u8 = p;
-p = __v2.wrapping_offset(4 as isize);
-v3 = xxh32_round(v3, get_unaligned_le32(p as *const ()));
-let __v4: *const u8 = p;
-p = __v4.wrapping_offset(4 as isize);
-v4 = xxh32_round(v4, get_unaligned_le32(p as *const ()));
-let __v6: *const u8 = p;
-p = __v6.wrapping_offset(4 as isize);
-if !(p <= limit) {
-break;
-}
-}
-xxh_rotl32!(v1, 1i32).wrapping_add(xxh_rotl32!(v2, 7i32)).wrapping_add(xxh_rotl32!(v3, 12i32)).wrapping_add(xxh_rotl32!(v4, 18i32))
-} else {
-seed.wrapping_add(unsafe { PRIME32_5 })
-};
-h32 = h32.wrapping_add(len as u32);
-while p.wrapping_offset(4 as isize) <= b_end {
-let __v11: u32 = get_unaligned_le32(p as *const ()).wrapping_mul(unsafe { PRIME32_3 });
-h32 = h32.wrapping_add(__v11);
-h32 = xxh_rotl32!(h32, 17i32).wrapping_mul(unsafe { PRIME32_4 });
-let __v14: *const u8 = p;
-p = __v14.wrapping_offset(4 as isize);
-}
-while p < b_end {
-h32 = h32.wrapping_add((((unsafe { *p }) as i32) as u32).wrapping_mul(unsafe { PRIME32_5 }));
-h32 = xxh_rotl32!(h32, 11i32).wrapping_mul(unsafe { PRIME32_1 });
-let __v19: *const u8 = p;
-p = __v19.wrapping_offset(1 as isize);
-}
-h32 ^= h32 >> 15i32;
-h32 = h32.wrapping_mul(unsafe { PRIME32_2 });
-h32 ^= h32 >> 13i32;
-h32 = h32.wrapping_mul(unsafe { PRIME32_3 });
-h32 ^= h32 >> 16i32;
-h32
+    let mut p: *const u8 = input as *const u8;
+    let b_end: *const u8 = p.wrapping_offset(len as isize);
+    let mut h32: u32 = if len >= 16 {
+        let limit: *const u8 = b_end.wrapping_offset(-(16 as isize));
+        let mut v1: u32 = seed
+            .wrapping_add(unsafe { PRIME32_1 })
+            .wrapping_add(unsafe { PRIME32_2 });
+        let mut v2: u32 = seed.wrapping_add(unsafe { PRIME32_2 });
+        let mut v3: u32 = seed.wrapping_add(0);
+        let mut v4: u32 = seed.wrapping_sub(unsafe { PRIME32_1 });
+        loop {
+            v1 = xxh32_round(v1, get_unaligned_le32(p as *const ()));
+            p = p.wrapping_offset(4 as isize);
+            v2 = xxh32_round(v2, get_unaligned_le32(p as *const ()));
+            p = p.wrapping_offset(4 as isize);
+            v3 = xxh32_round(v3, get_unaligned_le32(p as *const ()));
+            p = p.wrapping_offset(4 as isize);
+            v4 = xxh32_round(v4, get_unaligned_le32(p as *const ()));
+            p = p.wrapping_offset(4 as isize);
+            if p > limit {
+                break;
+            }
+        }
+        xxh_rotl32!(v1, 1i32)
+            .wrapping_add(xxh_rotl32!(v2, 7i32))
+            .wrapping_add(xxh_rotl32!(v3, 12i32))
+            .wrapping_add(xxh_rotl32!(v4, 18i32))
+    } else {
+        seed.wrapping_add(unsafe { PRIME32_5 })
+    };
+    h32 = h32.wrapping_add(len as u32);
+    while p.wrapping_offset(4 as isize) <= b_end {
+        h32 = h32
+            .wrapping_add(
+                get_unaligned_le32(p as *const ()).wrapping_mul(unsafe { PRIME32_3 }),
+            );
+        h32 = xxh_rotl32!(h32, 17i32).wrapping_mul(unsafe { PRIME32_4 });
+        p = p.wrapping_offset(4 as isize);
+    }
+    while p < b_end {
+        h32 = h32.wrapping_add(unsafe { (*p as u32).wrapping_mul(PRIME32_5) });
+        h32 = xxh_rotl32!(h32, 11i32).wrapping_mul(unsafe { PRIME32_1 });
+        p = p.wrapping_offset(1 as isize);
+    }
+    h32 ^= h32 >> 15i32;
+    h32 = h32.wrapping_mul(unsafe { PRIME32_2 });
+    h32 ^= h32 >> 13i32;
+    h32 = h32.wrapping_mul(unsafe { PRIME32_3 });
+    h32 ^= h32 >> 16i32;
+    h32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xxh32_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, u32) -> u32>, *mut ()>(Some(xxh32)) };
+static mut __UNIQUE_ID_addressable_xxh32_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, u32) -> u32>, *mut ()>(
+        Some(xxh32),
+    )
+};
 
 fn xxh64_round(mut acc: u64, input: u64) -> u64 {
-acc = acc.wrapping_add(input.wrapping_mul(unsafe { PRIME64_2 }));
-acc = xxh_rotl64!(acc, 31i32);
-acc = acc.wrapping_mul(unsafe { PRIME64_1 });
-acc
+    acc = acc.wrapping_add(input.wrapping_mul(unsafe { PRIME64_2 }));
+    acc = xxh_rotl64!(acc, 31i32);
+    acc = acc.wrapping_mul(unsafe { PRIME64_1 });
+    acc
 }
 
 fn xxh64_merge_round(mut acc: u64, mut val: u64) -> u64 {
-val = xxh64_round(0u64, val);
-acc ^= val;
-acc = acc.wrapping_mul(unsafe { PRIME64_1 }).wrapping_add(unsafe { PRIME64_4 });
-acc
+    val = xxh64_round(0u64, val);
+    acc ^= val;
+    acc = acc.wrapping_mul(unsafe { PRIME64_1 }).wrapping_add(unsafe { PRIME64_4 });
+    acc
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xxhash.xxh64")]
 extern "C" fn xxh64(input: *const (), len: u64, seed: u64) -> u64 {
-let mut p: *const u8 = input as *const u8;
-let b_end: *const u8 = p.wrapping_offset(len as isize);
-let mut h64: u64 = 0;
-if len >= 32 {
-let limit: *const u8 = b_end.wrapping_offset(-(32 as isize));
-let mut v1: u64 = seed.wrapping_add(unsafe { PRIME64_1 }).wrapping_add(unsafe { PRIME64_2 });
-let mut v2: u64 = seed.wrapping_add(unsafe { PRIME64_2 });
-let mut v3: u64 = seed.wrapping_add(0);
-let mut v4: u64 = seed.wrapping_sub(unsafe { PRIME64_1 });
-loop {
-v1 = xxh64_round(v1, get_unaligned_le64(p as *const ()));
-let __v0: *const u8 = p;
-p = __v0.wrapping_offset(8 as isize);
-v2 = xxh64_round(v2, get_unaligned_le64(p as *const ()));
-let __v2: *const u8 = p;
-p = __v2.wrapping_offset(8 as isize);
-v3 = xxh64_round(v3, get_unaligned_le64(p as *const ()));
-let __v4: *const u8 = p;
-p = __v4.wrapping_offset(8 as isize);
-v4 = xxh64_round(v4, get_unaligned_le64(p as *const ()));
-let __v6: *const u8 = p;
-p = __v6.wrapping_offset(8 as isize);
-if !(p <= limit) {
-break;
-}
-}
-h64 = xxh_rotl64!(v1, 1i32).wrapping_add(xxh_rotl64!(v2, 7i32)).wrapping_add(xxh_rotl64!(v3, 12i32)).wrapping_add(xxh_rotl64!(v4, 18i32));
-h64 = xxh64_merge_round(h64, v1);
-h64 = xxh64_merge_round(h64, v2);
-h64 = xxh64_merge_round(h64, v3);
-h64 = xxh64_merge_round(h64, v4);
-} else {
-h64 = seed.wrapping_add(unsafe { PRIME64_5 });
-}
-h64 = h64.wrapping_add(len);
-while p.wrapping_offset(8 as isize) <= b_end {
-let k1: u64 = xxh64_round(0u64, get_unaligned_le64(p as *const ()));
-h64 ^= k1;
-h64 = xxh_rotl64!(h64, 27i32).wrapping_mul(unsafe { PRIME64_1 }).wrapping_add(unsafe { PRIME64_4 });
-let __v13: *const u8 = p;
-p = __v13.wrapping_offset(8 as isize);
-}
-if p.wrapping_offset(4 as isize) <= b_end {
-let __v16: u64 = (get_unaligned_le32(p as *const ()) as u64).wrapping_mul(unsafe { PRIME64_1 });
-h64 ^= __v16;
-h64 = xxh_rotl64!(h64, 23i32).wrapping_mul(unsafe { PRIME64_2 }).wrapping_add(unsafe { PRIME64_3 });
-let __v19: *const u8 = p;
-p = __v19.wrapping_offset(4 as isize);
-}
-while p < b_end {
-h64 ^= (((unsafe { *p }) as i32) as u64).wrapping_mul(unsafe { PRIME64_5 });
-h64 = xxh_rotl64!(h64, 11i32).wrapping_mul(unsafe { PRIME64_1 });
-let __v23: *const u8 = p;
-p = __v23.wrapping_offset(1 as isize);
-}
-h64 ^= h64 >> 33i32;
-h64 = h64.wrapping_mul(unsafe { PRIME64_2 });
-h64 ^= h64 >> 29i32;
-h64 = h64.wrapping_mul(unsafe { PRIME64_3 });
-h64 ^= h64 >> 32i32;
-h64
+    let mut p: *const u8 = input as *const u8;
+    let b_end: *const u8 = p.wrapping_offset(len as isize);
+    let mut h64: u64 = 0;
+    if len >= 32 {
+        let limit: *const u8 = b_end.wrapping_offset(-(32 as isize));
+        let mut v1: u64 = seed
+            .wrapping_add(unsafe { PRIME64_1 })
+            .wrapping_add(unsafe { PRIME64_2 });
+        let mut v2: u64 = seed.wrapping_add(unsafe { PRIME64_2 });
+        let mut v3: u64 = seed.wrapping_add(0);
+        let mut v4: u64 = seed.wrapping_sub(unsafe { PRIME64_1 });
+        loop {
+            v1 = xxh64_round(v1, get_unaligned_le64(p as *const ()));
+            p = p.wrapping_offset(8 as isize);
+            v2 = xxh64_round(v2, get_unaligned_le64(p as *const ()));
+            p = p.wrapping_offset(8 as isize);
+            v3 = xxh64_round(v3, get_unaligned_le64(p as *const ()));
+            p = p.wrapping_offset(8 as isize);
+            v4 = xxh64_round(v4, get_unaligned_le64(p as *const ()));
+            p = p.wrapping_offset(8 as isize);
+            if p > limit {
+                break;
+            }
+        }
+        h64 = xxh_rotl64!(v1, 1i32)
+            .wrapping_add(xxh_rotl64!(v2, 7i32))
+            .wrapping_add(xxh_rotl64!(v3, 12i32))
+            .wrapping_add(xxh_rotl64!(v4, 18i32));
+        h64 = xxh64_merge_round(h64, v1);
+        h64 = xxh64_merge_round(h64, v2);
+        h64 = xxh64_merge_round(h64, v3);
+        h64 = xxh64_merge_round(h64, v4);
+    } else {
+        h64 = seed.wrapping_add(unsafe { PRIME64_5 });
+    }
+    h64 = h64.wrapping_add(len as u64);
+    while p.wrapping_offset(8 as isize) <= b_end {
+        let k1: u64 = xxh64_round(0u64, get_unaligned_le64(p as *const ()));
+        h64 ^= k1;
+        h64 = xxh_rotl64!(h64, 27i32)
+            .wrapping_mul(unsafe { PRIME64_1 })
+            .wrapping_add(unsafe { PRIME64_4 });
+        p = p.wrapping_offset(8 as isize);
+    }
+    if p.wrapping_offset(4 as isize) <= b_end {
+        h64 ^= (get_unaligned_le32(p as *const ()) as u64)
+            .wrapping_mul(unsafe { PRIME64_1 });
+        h64 = xxh_rotl64!(h64, 23i32)
+            .wrapping_mul(unsafe { PRIME64_2 })
+            .wrapping_add(unsafe { PRIME64_3 });
+        p = p.wrapping_offset(4 as isize);
+    }
+    while p < b_end {
+        h64 ^= unsafe { (*p as u64).wrapping_mul(PRIME64_5) };
+        h64 = xxh_rotl64!(h64, 11i32).wrapping_mul(unsafe { PRIME64_1 });
+        p = p.wrapping_offset(1 as isize);
+    }
+    h64 ^= h64 >> 33i32;
+    h64 = h64.wrapping_mul(unsafe { PRIME64_2 });
+    h64 ^= h64 >> 29i32;
+    h64 = h64.wrapping_mul(unsafe { PRIME64_3 });
+    h64 ^= h64 >> 32i32;
+    h64
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_xxh32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xxh64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xxh64_reset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xxh64_update: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xxh64_digest: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous", sym xxh32, sym xxh64, sym xxh64_reset, sym xxh64_update, sym xxh64_digest, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_xxh32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xxh64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xxh64_reset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xxh64_update: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_xxh64_digest: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous",
+    sym xxh32,
+    sym xxh64,
+    sym xxh64_reset,
+    sym xxh64_update,
+    sym xxh64_digest,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xxh64_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, u64) -> u64>, *mut ()>(Some(xxh64)) };
+static mut __UNIQUE_ID_addressable_xxh64_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, u64) -> u64>, *mut ()>(
+        Some(xxh64),
+    )
+};
 
 /// Advanced Hash Functions
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xxhash.xxh64_reset")]
 extern "C" fn xxh64_reset(statePtr: *mut xxh64_state, seed: u64) {
-// use a local state for memcpy() to avoid strict-aliasing warnings
-let mut state: xxh64_state = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(state) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 80usize);
-}
-unsafe { memset(core::ptr::addr_of_mut!(state) as *mut (), 0i32, core::mem::size_of::<xxh64_state>() as u64) };
-state.v1 = seed.wrapping_add(unsafe { PRIME64_1 }).wrapping_add(unsafe { PRIME64_2 });
-state.v2 = seed.wrapping_add(unsafe { PRIME64_2 });
-state.v3 = seed.wrapping_add(0);
-state.v4 = seed.wrapping_sub(unsafe { PRIME64_1 });
-unsafe { memcpy(statePtr as *mut (), core::ptr::addr_of_mut!(state) as *const (), core::mem::size_of::<xxh64_state>() as u64) };
+    // use a local state for memcpy() to avoid strict-aliasing warnings
+    let mut state: xxh64_state = xxh64_state::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(state) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 80usize) };
+    }
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!(state) as *mut (),
+            0i32,
+            core::mem::size_of::<xxh64_state>() as u64,
+        )
+    };
+    state.v1 = seed
+        .wrapping_add(unsafe { PRIME64_1 })
+        .wrapping_add(unsafe { PRIME64_2 });
+    state.v2 = seed.wrapping_add(unsafe { PRIME64_2 });
+    state.v3 = seed.wrapping_add(0);
+    state.v4 = seed.wrapping_sub(unsafe { PRIME64_1 });
+    unsafe {
+        memcpy(
+            statePtr as *mut (),
+            core::ptr::addr_of_mut!(state) as *const (),
+            core::mem::size_of::<xxh64_state>() as u64,
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xxh64_reset_443: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xxh64_state, u64)>, *mut ()>(Some(xxh64_reset)) };
+static mut __UNIQUE_ID_addressable_xxh64_reset_443: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xxh64_state, u64)>, *mut ()>(
+        Some(xxh64_reset),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xxhash.xxh64_update")]
 extern "C" fn xxh64_update(state: *mut xxh64_state, input: *const (), len: u64) -> i32 {
-let mut p: *const u8 = input as *const u8;
-let b_end: *const u8 = p.wrapping_offset(len as isize);
-if input.is_null() {
-return 22i32.wrapping_neg();
-}
-let __v1: u64 = unsafe { (*state).total_len };
-unsafe {
-(*state).total_len = __v1.wrapping_add(len);
-}
-if ((unsafe { (*state).memsize }) as u64).wrapping_add(len) < 32 {
-// fill in tmp buffer
-unsafe { memcpy((((*state).mem64.as_mut_ptr() as *mut u64) as *mut u8).wrapping_offset((*state).memsize as isize) as *mut (), input, len) };
-let __v4: u32 = unsafe { (*state).memsize };
-unsafe {
-(*state).memsize = __v4.wrapping_add(len as u32);
-}
-return 0;
-}
-if (unsafe { (*state).memsize }) != 0 {
-// tmp buffer is full
-let mut p64: *mut u64 = unsafe { (*state).mem64.as_mut_ptr() as *mut u64 };
-unsafe { memcpy((p64 as *mut u8).wrapping_offset((*state).memsize as isize) as *mut (), input, 32u32.wrapping_sub((*state).memsize) as u64) };
-unsafe {
-(*state).v1 = xxh64_round((*state).v1, get_unaligned_le64(p64 as *const ()));
-}
-let __v6: *mut u64 = p64;
-p64 = __v6.wrapping_offset(1 as isize);
-unsafe {
-(*state).v2 = xxh64_round((*state).v2, get_unaligned_le64(p64 as *const ()));
-}
-let __v8: *mut u64 = p64;
-p64 = __v8.wrapping_offset(1 as isize);
-unsafe {
-(*state).v3 = xxh64_round((*state).v3, get_unaligned_le64(p64 as *const ()));
-}
-let __v10: *mut u64 = p64;
-p64 = __v10.wrapping_offset(1 as isize);
-unsafe {
-(*state).v4 = xxh64_round((*state).v4, get_unaligned_le64(p64 as *const ()));
-}
-let __v12: *const u8 = p;
-p = __v12.wrapping_offset(32u32.wrapping_sub(unsafe { (*state).memsize }) as isize);
-unsafe {
-(*state).memsize = 0;
-}
-}
-if p.wrapping_offset(32 as isize) <= b_end {
-let limit: *const u8 = b_end.wrapping_offset(-(32 as isize));
-let mut v1: u64 = unsafe { (*state).v1 };
-let mut v2: u64 = unsafe { (*state).v2 };
-let mut v3: u64 = unsafe { (*state).v3 };
-let mut v4: u64 = unsafe { (*state).v4 };
-loop {
-v1 = xxh64_round(v1, get_unaligned_le64(p as *const ()));
-let __v14: *const u8 = p;
-p = __v14.wrapping_offset(8 as isize);
-v2 = xxh64_round(v2, get_unaligned_le64(p as *const ()));
-let __v16: *const u8 = p;
-p = __v16.wrapping_offset(8 as isize);
-v3 = xxh64_round(v3, get_unaligned_le64(p as *const ()));
-let __v18: *const u8 = p;
-p = __v18.wrapping_offset(8 as isize);
-v4 = xxh64_round(v4, get_unaligned_le64(p as *const ()));
-let __v20: *const u8 = p;
-p = __v20.wrapping_offset(8 as isize);
-if !(p <= limit) {
-break;
-}
-}
-unsafe {
-(*state).v1 = v1;
-}
-unsafe {
-(*state).v2 = v2;
-}
-unsafe {
-(*state).v3 = v3;
-}
-unsafe {
-(*state).v4 = v4;
-}
-}
-if p < b_end {
-unsafe { memcpy(((*state).mem64.as_mut_ptr() as *mut u64) as *mut (), p as *const (), (b_end.offset_from(p as *const u8) as i64) as u64) };
-unsafe {
-(*state).memsize = (b_end.offset_from(p as *const u8) as i64) as u32;
-}
-}
-0
+    let mut p: *const u8 = input as *const u8;
+    let b_end: *const u8 = p.wrapping_offset(len as isize);
+    if ::slate_support::opaque_is_null(input) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*state).total_len = (*state).total_len.wrapping_add(len);
+    }
+    if (unsafe { ((*state).memsize as u64).wrapping_add(len) }) < 32 {
+        // fill in tmp buffer
+        unsafe {
+            memcpy(
+                ((*state).mem64.as_mut_ptr() as *mut u8)
+                    .wrapping_offset((*state).memsize as isize) as *mut (),
+                input,
+                len,
+            )
+        };
+        unsafe {
+            (*state).memsize = (*state).memsize.wrapping_add(len as u32);
+        }
+        return 0;
+    }
+    if (unsafe { (*state).memsize }) != 0 {
+        // tmp buffer is full
+        let mut p64: *mut u64 = unsafe { (*state).mem64.as_mut_ptr() };
+        unsafe {
+            memcpy(
+                (p64 as *mut u8).wrapping_offset((*state).memsize as isize) as *mut (),
+                input,
+                32u32.wrapping_sub((*state).memsize) as u64,
+            )
+        };
+        unsafe {
+            (*state).v1 = xxh64_round((*state).v1, get_unaligned_le64(p64 as *const ()));
+        }
+        p64 = p64.wrapping_offset(1 as isize);
+        unsafe {
+            (*state).v2 = xxh64_round((*state).v2, get_unaligned_le64(p64 as *const ()));
+        }
+        p64 = p64.wrapping_offset(1 as isize);
+        unsafe {
+            (*state).v3 = xxh64_round((*state).v3, get_unaligned_le64(p64 as *const ()));
+        }
+        p64 = p64.wrapping_offset(1 as isize);
+        unsafe {
+            (*state).v4 = xxh64_round((*state).v4, get_unaligned_le64(p64 as *const ()));
+        }
+        p = p.wrapping_offset(32u32.wrapping_sub(unsafe { (*state).memsize }) as isize);
+        unsafe {
+            (*state).memsize = 0;
+        }
+    }
+    if p.wrapping_offset(32 as isize) <= b_end {
+        let limit: *const u8 = b_end.wrapping_offset(-(32 as isize));
+        let mut v1: u64 = unsafe { (*state).v1 };
+        let mut v2: u64 = unsafe { (*state).v2 };
+        let mut v3: u64 = unsafe { (*state).v3 };
+        let mut v4: u64 = unsafe { (*state).v4 };
+        loop {
+            v1 = xxh64_round(v1, get_unaligned_le64(p as *const ()));
+            p = p.wrapping_offset(8 as isize);
+            v2 = xxh64_round(v2, get_unaligned_le64(p as *const ()));
+            p = p.wrapping_offset(8 as isize);
+            v3 = xxh64_round(v3, get_unaligned_le64(p as *const ()));
+            p = p.wrapping_offset(8 as isize);
+            v4 = xxh64_round(v4, get_unaligned_le64(p as *const ()));
+            p = p.wrapping_offset(8 as isize);
+            if p > limit {
+                break;
+            }
+        }
+        unsafe {
+            (*state).v1 = v1;
+            (*state).v2 = v2;
+            (*state).v3 = v3;
+            (*state).v4 = v4;
+        }
+    }
+    if p < b_end {
+        unsafe {
+            memcpy(
+                (*state).mem64.as_mut_ptr() as *mut (),
+                p as *const (),
+                (b_end.offset_from(p as *const u8) as i64) as u64,
+            )
+        };
+        unsafe {
+            (*state).memsize = (b_end.offset_from(p as *const u8) as i64) as u32;
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xxh64_update_444: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut xxh64_state, *const (), u64) -> i32>, *mut ()>(Some(xxh64_update)) };
+static mut __UNIQUE_ID_addressable_xxh64_update_444: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut xxh64_state, *const (), u64) -> i32>, *mut ()>(
+        Some(xxh64_update),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xxhash.xxh64_digest")]
 extern "C" fn xxh64_digest(state: *const xxh64_state) -> u64 {
-let mut p: *const u8 = (unsafe { (*state).mem64.as_ptr() as *const u64 }) as *const u8;
-let b_end: *const u8 = ((unsafe { (*state).mem64.as_ptr() as *const u64 }) as *const u8).wrapping_offset((unsafe { (*state).memsize }) as isize);
-let mut h64: u64 = 0;
-if (unsafe { (*state).total_len }) >= 32 {
-let v1: u64 = unsafe { (*state).v1 };
-let v2: u64 = unsafe { (*state).v2 };
-let v3: u64 = unsafe { (*state).v3 };
-let v4: u64 = unsafe { (*state).v4 };
-h64 = xxh_rotl64!(v1, 1i32).wrapping_add(xxh_rotl64!(v2, 7i32)).wrapping_add(xxh_rotl64!(v3, 12i32)).wrapping_add(xxh_rotl64!(v4, 18i32));
-h64 = xxh64_merge_round(h64, v1);
-h64 = xxh64_merge_round(h64, v2);
-h64 = xxh64_merge_round(h64, v3);
-h64 = xxh64_merge_round(h64, v4);
-} else {
-h64 = unsafe { (*state).v3 }.wrapping_add(unsafe { PRIME64_5 });
-}
-h64 = h64.wrapping_add(unsafe { (*state).total_len });
-while p.wrapping_offset(8 as isize) <= b_end {
-let k1: u64 = xxh64_round(0u64, get_unaligned_le64(p as *const ()));
-h64 ^= k1;
-h64 = xxh_rotl64!(h64, 27i32).wrapping_mul(unsafe { PRIME64_1 }).wrapping_add(unsafe { PRIME64_4 });
-let __v4: *const u8 = p;
-p = __v4.wrapping_offset(8 as isize);
-}
-if p.wrapping_offset(4 as isize) <= b_end {
-let __v7: u64 = (get_unaligned_le32(p as *const ()) as u64).wrapping_mul(unsafe { PRIME64_1 });
-h64 ^= __v7;
-h64 = xxh_rotl64!(h64, 23i32).wrapping_mul(unsafe { PRIME64_2 }).wrapping_add(unsafe { PRIME64_3 });
-let __v10: *const u8 = p;
-p = __v10.wrapping_offset(4 as isize);
-}
-while p < b_end {
-h64 ^= (((unsafe { *p }) as i32) as u64).wrapping_mul(unsafe { PRIME64_5 });
-h64 = xxh_rotl64!(h64, 11i32).wrapping_mul(unsafe { PRIME64_1 });
-let __v14: *const u8 = p;
-p = __v14.wrapping_offset(1 as isize);
-}
-h64 ^= h64 >> 33i32;
-h64 = h64.wrapping_mul(unsafe { PRIME64_2 });
-h64 ^= h64 >> 29i32;
-h64 = h64.wrapping_mul(unsafe { PRIME64_3 });
-h64 ^= h64 >> 32i32;
-h64
+    let mut p: *const u8 = unsafe { (*state).mem64.as_ptr() as *const u8 };
+    let b_end: *const u8 = unsafe {
+        ((*state).mem64.as_ptr() as *const u8).wrapping_offset((*state).memsize as isize)
+    };
+    let mut h64: u64 = 0;
+    if (unsafe { (*state).total_len }) >= 32 {
+        let v1: u64 = unsafe { (*state).v1 };
+        let v2: u64 = unsafe { (*state).v2 };
+        let v3: u64 = unsafe { (*state).v3 };
+        let v4: u64 = unsafe { (*state).v4 };
+        h64 = xxh_rotl64!(v1, 1i32)
+            .wrapping_add(xxh_rotl64!(v2, 7i32))
+            .wrapping_add(xxh_rotl64!(v3, 12i32))
+            .wrapping_add(xxh_rotl64!(v4, 18i32));
+        h64 = xxh64_merge_round(h64, v1);
+        h64 = xxh64_merge_round(h64, v2);
+        h64 = xxh64_merge_round(h64, v3);
+        h64 = xxh64_merge_round(h64, v4);
+    } else {
+        h64 = unsafe { (*state).v3.wrapping_add(PRIME64_5) };
+    }
+    h64 = h64.wrapping_add(unsafe { (*state).total_len });
+    while p.wrapping_offset(8 as isize) <= b_end {
+        let k1: u64 = xxh64_round(0u64, get_unaligned_le64(p as *const ()));
+        h64 ^= k1;
+        h64 = xxh_rotl64!(h64, 27i32)
+            .wrapping_mul(unsafe { PRIME64_1 })
+            .wrapping_add(unsafe { PRIME64_4 });
+        p = p.wrapping_offset(8 as isize);
+    }
+    if p.wrapping_offset(4 as isize) <= b_end {
+        h64 ^= (get_unaligned_le32(p as *const ()) as u64)
+            .wrapping_mul(unsafe { PRIME64_1 });
+        h64 = xxh_rotl64!(h64, 23i32)
+            .wrapping_mul(unsafe { PRIME64_2 })
+            .wrapping_add(unsafe { PRIME64_3 });
+        p = p.wrapping_offset(4 as isize);
+    }
+    while p < b_end {
+        h64 ^= unsafe { (*p as u64).wrapping_mul(PRIME64_5) };
+        h64 = xxh_rotl64!(h64, 11i32).wrapping_mul(unsafe { PRIME64_1 });
+        p = p.wrapping_offset(1 as isize);
+    }
+    h64 ^= h64 >> 33i32;
+    h64 = h64.wrapping_mul(unsafe { PRIME64_2 });
+    h64 ^= h64 >> 29i32;
+    h64 = h64.wrapping_mul(unsafe { PRIME64_3 });
+    h64 ^= h64 >> 32i32;
+    h64
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_xxh64_digest_445: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const xxh64_state) -> u64>, *mut ()>(Some(xxh64_digest)) };
+static mut __UNIQUE_ID_addressable_xxh64_digest_445: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const xxh64_state) -> u64>, *mut ()>(
+        Some(xxh64_digest),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_446: [u8; 23] = [120, 120, 104, 97, 115, 104, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 120, 120, 104, 97, 115, 104, 0];
+static __UNIQUE_ID_modinfo_446: [u8; 23] = *b"xxhash.file=lib/xxhash\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_447: [u8; 28] = [120, 120, 104, 97, 115, 104, 46, 108, 105, 99, 101, 110, 115, 101, 61, 68, 117, 97, 108, 32, 66, 83, 68, 47, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_447: [u8; 28] = *b"xxhash.license=Dual BSD/GPL\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_448: [u8; 26] = [120, 120, 104, 97, 115, 104, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 120, 120, 72, 97, 115, 104, 0];
+static __UNIQUE_ID_modinfo_448: [u8; 26] = *b"xxhash.description=xxHash\0";

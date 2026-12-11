@@ -352,7 +352,6 @@
 //! get_task_state():
 //! Dependency order vs. p above.
 //! Instruction opcode for WRMSRNS supported in binutils >= 2.40
-//! TICK_NSEC is the time between ticks in nsec
 //! Change timeval to jiffies, trying to avoid the
 //! most obvious overflows..
 //!
@@ -430,8 +429,6 @@
 //! to users.  Use tag 0 to track whether a node has free space below it.
 //! number of env pointers
 //! See the comment in asm-generic/io.h about ioremap_np().
-//! Idle state target residency threshold used for deciding whether or not to
-//! check the time till the closest expected timer event.
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -1773,8 +1770,6 @@
 // the entry from the tree.
 // Set the IDR flag and the IDR_FREE tag
 // buffer for the variables
-// If the closest timer is in this range, the governor idle state selection need
-// not be adjusted after the scheduler tick has been stopped.
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -1795,39 +1790,99 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
+
+const BUCKETS: i32 = 6i32;
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
+/// polling state
+macro_rules! CPUIDLE_FLAG_POLLING {
+    () => {
+        BIT!(0i32)
+    };
+}
+
+const DECAY: i32 = 8i32;
+
+const INTERVALS: u64 = 1u64 << 3i32;
+
+const INTERVAL_SHIFT: i32 = 3i32;
+
+const KTIME_MAX: i64 = !((1i32 as u64) << 63i32) as i64;
+
+macro_rules! MAX_INTERESTING {
+    () => {
+        50000i64.wrapping_mul(1000i64)
+    };
+}
+
+const NSEC_PER_USEC: i64 = 1000i64;
+
+/// Idle state target residency threshold used for deciding whether or not to
+/// check the time till the closest expected timer event.
+macro_rules! RESIDENCY_THRESHOLD_NS {
+    () => {
+        15i64.wrapping_mul(1000i64)
+    };
+}
+
+const RESOLUTION: i32 = 1024i32;
+
+/// If the closest timer is in this range, the governor idle state selection need
+/// not be adjusted after the scheduler tick has been stopped.
+macro_rules! SAFE_TIMER_RANGE_NS {
+    () => {
+        2i64.wrapping_mul(1000000000i64.wrapping_add((1000i32 / 2i32) as i64) / 1000)
+    };
+}
+
+/// TICK_NSEC is the time between ticks in nsec
+macro_rules! TICK_NSEC {
+    () => {
+        1000000000i64.wrapping_add((1000i32 / 2i32) as i64) / 1000
+    };
+}
+
+const U64_MAX: u64 = !0u64 as u64;
+
+const UINT_MAX: u32 = !0u32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -1852,15 +1907,25 @@ statically_true!((($ux) as i64) >= 0)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__3 {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok__3 {
-($ux:expr, $uy:expr) => {
-__sign_use__3!($ux) & __sign_use__3!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__3!($ux) & __sign_use__3!($uy)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -1872,35 +1937,11 @@ __sign_use__3!($ux) & __sign_use__3!($uy)
 ///
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__9 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<menu_device>() as *const ();
-if true {
-break;
-}
-}
-};
-}
-
-/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
-/// @ptr and is invoked once before a percpu area is accessed by all
-/// accessors and operations.  This is performed in the generic part of
-/// percpu and arch overrides don't need to worry about it; however, if an
-/// arch wants to implement an arch-specific percpu accessor or operation,
-/// it may use __verify_pcpu_ptr() to verify the parameters.
-///
-/// + 0 is required in order to convert the pointer type from a
-/// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__36 {
-() => {
-loop {
-let __v: *const () = core::ptr::null_mut::<menu_device>() as *const ();
-if true {
-break;
-}
-}
-};
+macro_rules! __verify_pcpu_ptr__12 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<menu_device>() as *const ();
+        __vpp_verify;
+    };
 }
 
 /// do_div - returns 2 values: calculate remainder and update new dividend
@@ -1916,44 +1957,34 @@ break;
 /// NOTE: macro parameter @n is evaluated multiple times,
 /// beware of side effects!
 macro_rules! do_div {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __base: u32 = $base;
-let __rem: u32 = ((($n) as u64) % (__base as u64)) as u32;
-$n = (($n) as u64) / (__base as u64);
-__v = __rem;
-};
+    ($n:expr, $base:expr) => {
+        let mut __v: u32;
+        let __base: u32 = $base;
+        let mut __rem: u32 = 0;
+        __rem = ((($n) as u64) % (__base as u64)) as u32;
+        $n = (($n) as u64) / (__base as u64);
+        __v = __rem;
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! per_cpu_offset {
-($x:expr) => {
-unsafe { __per_cpu_offset[($x) as usize] }
-};
-}
-
-macro_rules! per_cpu_ptr__19 {
-($ptr:expr, $cpu:expr) => {
-{
-let mut __v: *mut menu_device;
-__verify_pcpu_ptr__36!();
-__v = (((($ptr) as u64) as *mut menu_device) as u64).wrapping_add(per_cpu_offset!($cpu)) as *mut menu_device;
-__v
-}
-};
+    ($x:expr) => {
+        unsafe { __per_cpu_offset[($x) as usize] }
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -1962,21 +1993,21 @@ __v
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2004,12 +2035,9 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module {
-}
-
+struct module {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2017,26 +2045,23 @@ struct cpumask {
     bits: [u64; 1],
 }
 
-
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
 //
 // You should only assume nr_cpu_ids bits of this mask are valid.  This is
 // a macro so it's const-correct.
 fn div_u64_rem(dividend: u64, divisor: u32, remainder: &mut u32) -> u64 {
-unsafe {
-*(remainder as *mut u32) = (dividend % (divisor as u64)) as u32;
-}
-dividend / (divisor as u64)
+    *remainder = (dividend % (divisor as u64)) as u32;
+    dividend / (divisor as u64)
 }
 
 fn div64_u64(dividend: u64, divisor: u64) -> u64 {
-dividend / divisor
+    dividend / divisor
 }
 
 fn div_u64(dividend: u64, divisor: u32) -> u64 {
-let mut remainder: u32 = 0;
-div_u64_rem(dividend, divisor, unsafe { &mut (*core::ptr::addr_of_mut!(remainder)) })
+    let mut remainder: u32 = 0;
+    div_u64_rem(dividend, divisor, &mut remainder)
 }
 
 // DIV_U64_ROUND_UP - unsigned 64bit divide with 32bit divisor rounded up
@@ -2053,56 +2078,51 @@ div_u64_rem(dividend, divisor, unsafe { &mut (*core::ptr::addr_of_mut!(remainder
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_divns(kt: i64, div: i64) -> i64 {
-// 32-bit implementation cannot handle negative divisors,
-// so catch them on 64bit as well.
-let mut __v0: i64;
-let __ret_warn_on: i32 = (div < 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("124: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 124b - ., 3; .popsection\n# {0}", const 124 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_ktime_divns_1, sym __slate_asm_string_ktime_divns_2, const 152 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("125: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 125b - ., 4; .popsection\n# {0}", const 125 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-kt / div
+    // 32-bit implementation cannot handle negative divisors,
+    // so catch them on 64bit as well.
+    let __ret_warn_on: i32 = (div < 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "124: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 124b - ., 3; .popsection\n# {0}",
+                const 124i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_ktime_divns_0,
+                sym __slate_asm_string_ktime_divns_1,
+                const 152i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "125: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 125b - ., 4; .popsection\n# {0}",
+                const 125i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    kt / div
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cpuidle_device_kobj {
-}
-
+struct cpuidle_device_kobj {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cpuidle_state_kobj {
-}
-
+struct cpuidle_state_kobj {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cpuidle_driver_kobj {
-}
-
+struct cpuidle_driver_kobj {}
 
 fn ktime_to_us(kt: i64) -> i64 {
-ktime_divns(kt, 1000i64)
+    ktime_divns(kt, NSEC_PER_USEC)
 }
 
 #[repr(C)]
@@ -2117,7 +2137,6 @@ struct cpuidle_state_usage {
     s2idle_usage: u64,
     s2idle_time: u64,
 }
-
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2156,8 +2175,6 @@ struct cpuidle_state {
     enter_s2idle: Option<unsafe extern "C" fn(*mut cpuidle_device, *mut cpuidle_driver, i32) -> i32>,
 }
 
-
-// polling state
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpuidle_device {
@@ -2175,7 +2192,6 @@ struct cpuidle_device {
     device_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpuidle_driver {
@@ -2189,8 +2205,11 @@ struct cpuidle_driver {
     governor: *const u8,
 }
 
-
-core::arch::global_asm!(".section\t\".initcall2.init\", \"a\"\t\t\n__initcall__kmod_menu__238_544_init_menu2:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym init_menu, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall2.init\", \"a\"\t\t\n__initcall__kmod_menu__238_544_init_menu2:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym init_menu,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2203,7 +2222,6 @@ struct cpuidle_governor {
     select: Option<unsafe extern "C" fn(*mut cpuidle_driver, *mut cpuidle_device, *mut bool) -> i32>,
     reflect: Option<unsafe extern "C" fn(*mut cpuidle_device, i32)>,
 }
-
 
 // Concepts and ideas behind the menu governor
 //
@@ -2253,44 +2271,41 @@ struct menu_device {
     interval_ptr: i32,
 }
 
-
 fn which_bucket(duration_ns: u64) -> i32 {
-let bucket: i32 = 0;
-if duration_ns < 10000u64 {
-return bucket;
-}
-if duration_ns < 100000u64 {
-return bucket.wrapping_add(1);
-}
-if duration_ns < 1000000u64 {
-return bucket.wrapping_add(2);
-}
-if duration_ns < 10000000u64 {
-return bucket.wrapping_add(3);
-}
-if duration_ns < 100000000u64 {
-return bucket.wrapping_add(4);
-}
-bucket.wrapping_add(5)
+    let bucket: i32 = 0;
+    if duration_ns < 10u64.wrapping_mul(NSEC_PER_USEC as u64) {
+        return bucket;
+    }
+    if duration_ns < 100u64.wrapping_mul(NSEC_PER_USEC as u64) {
+        return bucket.wrapping_add(1);
+    }
+    if duration_ns < 1000u64.wrapping_mul(NSEC_PER_USEC as u64) {
+        return bucket.wrapping_add(2);
+    }
+    if duration_ns < 10000u64.wrapping_mul(NSEC_PER_USEC as u64) {
+        return bucket.wrapping_add(3);
+    }
+    if duration_ns < 100000u64.wrapping_mul(NSEC_PER_USEC as u64) {
+        return bucket.wrapping_add(4);
+    }
+    bucket.wrapping_add(5)
 }
 
 #[unsafe(link_section = ".data..percpu")]
 static mut menu_devices: menu_device = unsafe { core::mem::zeroed() };
 
 fn menu_update_intervals(data: *mut menu_device, interval_us: u32) {
-// Update the repeating-pattern data.
-let __v1: i32 = unsafe { (*data).interval_ptr };
-unsafe {
-(*data).interval_ptr = __v1.wrapping_add(1);
-}
-unsafe {
-*((*data).intervals.as_mut_ptr() as *mut u32).wrapping_offset(__v1 as isize) = interval_us;
-}
-if ((unsafe { (*data).interval_ptr }) as u64) >= 8u64 {
-unsafe {
-(*data).interval_ptr = 0;
-}
-}
+    // Update the repeating-pattern data.
+    let __v0: i32 = unsafe { (*data).interval_ptr };
+    unsafe {
+        (*data).interval_ptr = __v0.wrapping_add(1);
+        *(*data).intervals.as_mut_ptr().wrapping_offset(__v0 as isize) = interval_us;
+    }
+    if (unsafe { (*data).interval_ptr as u64 }) >= INTERVALS {
+        unsafe {
+            (*data).interval_ptr = 0;
+        }
+    }
 }
 
 /// Try detecting repeating patterns by keeping track of the last 8
@@ -2298,128 +2313,96 @@ unsafe {
 /// of points is below a threshold. If it is... then use the
 /// average of these 8 points as the estimated value.
 fn get_typical_interval(data: *mut menu_device) -> u32 {
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut avg_sq: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u64 = core::ptr::addr_of_mut!(avg_sq) as *mut u64;
-let mut variance: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u64 = core::ptr::addr_of_mut!(variance) as *mut u64;
-let mut avg: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u64 = core::ptr::addr_of_mut!(avg) as *mut u64;
-let mut divisor: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut u32 = core::ptr::addr_of_mut!(divisor) as *mut u32;
-let mut min: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut u32 = core::ptr::addr_of_mut!(min) as *mut u32;
-let mut max: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut u32 = core::ptr::addr_of_mut!(max) as *mut u32;
-let mut max_thresh: i64 = unsafe { core::mem::zeroed() };
-let mut min_thresh: i64 = unsafe { core::mem::zeroed() };
-let mut value: core::mem::MaybeUninit<i64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut i64 = core::ptr::addr_of_mut!(value) as *mut i64;
-unsafe {
-let __slate_auto_bytes = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-min_thresh = 1i32.wrapping_neg() as i64;
-max_thresh = 4294967295i64;
-let __slate_auto_bytes_1 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-loop {
-*__slate_slot_20 = 0; // Compute the average and variance of past intervals.
-*__slate_slot_19 = !0;
-*__slate_slot_17 = 0;
-*__slate_slot_16 = 0;
-*__slate_slot_18 = 0;
-*__slate_slot_14 = 0;
-while (*__slate_slot_14 as u64) < 8u64 {
-*__slate_slot_23 = *((*data).intervals.as_mut_ptr() as *mut u32).wrapping_offset(*__slate_slot_14 as isize) as i64;
-// Discard the samples outside the interval between the min and
-// max thresholds.
-if !(*__slate_slot_23 <= min_thresh || *__slate_slot_23 >= max_thresh) {
-let __v13: u32 = *__slate_slot_18;
-*__slate_slot_18 = __v13.wrapping_add(1);
-let __v11: u64 = *__slate_slot_17;
-*__slate_slot_17 = __v11.wrapping_add(*__slate_slot_23 as u64);
-let __v9: u64 = *__slate_slot_16;
-*__slate_slot_16 = __v9.wrapping_add((*__slate_slot_23).wrapping_mul(*__slate_slot_23) as u64);
-if *__slate_slot_23 > (*__slate_slot_20 as i64) {
-*__slate_slot_20 = *__slate_slot_23 as u32;
-}
-if *__slate_slot_23 < (*__slate_slot_19 as i64) {
-*__slate_slot_19 = *__slate_slot_23 as u32;
-}
-}
-let __v7: i32 = *__slate_slot_14;
-*__slate_slot_14 = __v7.wrapping_add(1);
-}
-if *__slate_slot_20 == 0 {
-return !0;
-} else {
-if (*__slate_slot_18 as u64) == 8u64 {
-*__slate_slot_17 >>= 3i32;
-*__slate_slot_16 >>= 3i32;
-} else {
-do_div!(*__slate_slot_17, *__slate_slot_18);
-do_div!(*__slate_slot_16, *__slate_slot_18);
-}
-*__slate_slot_15 = (*__slate_slot_17).wrapping_mul(*__slate_slot_17);
-let __v1: u64 = *__slate_slot_16;
-*__slate_slot_16 = __v1.wrapping_sub(*__slate_slot_15);
-// The typical interval is obtained when standard deviation is
-// small (stddev <= 20 us, variance <= 400 us^2) or standard
-// deviation is small compared to the average interval (avg >
-// 6*stddev, avg^2 > 36*variance). The average is smaller than
-// UINT_MAX aka U32_MAX, so computing its square does not
-// overflow a u64. We simply reject this candidate average if
-// the standard deviation is greater than 715 s (which is
-// rather unlikely).
-//
-// Use this result only if there is no timer to wake us up sooner.
-if likely!(*__slate_slot_16 <= !0 / 36) != 0 {
-if *__slate_slot_15 > (*__slate_slot_16).wrapping_mul(36) && ((*__slate_slot_18).wrapping_mul(4) as u64) >= 24u64 || *__slate_slot_16 <= 400 {
-return *__slate_slot_17 as u32;
-}
-}
-// If there are outliers, discard them by setting thresholds to exclude
-// data points at a large enough distance from the average, then
-// calculate the average and standard deviation again. Once we get
-// down to the last 3/4 of our samples, stop excluding samples.
-//
-// This can deal with workloads that have long pauses interspersed
-// with sporadic activity with a bunch of short pauses.
-//
-// However, if the number of remaining samples is too small to exclude
-// any more outliers, allow the deepest available idle state to be
-// selected because there are systems where the time spent by CPUs in
-// deep idle states is correlated to the maximum frequency the CPUs
-// can get to.  On those systems, shallow idle states should be avoided
-// unless there is a clear indication that the given CPU is most likley
-// going to be woken up shortly.
-if ((*__slate_slot_18).wrapping_mul(4) as u64) <= 24u64 {
-break;
-} else {
-// Update the thresholds for the next round.
-if (*__slate_slot_17).wrapping_sub(*__slate_slot_19 as u64) > (*__slate_slot_20 as u64).wrapping_sub(*__slate_slot_17) {
-min_thresh = *__slate_slot_19 as i64;
-} else {
-max_thresh = *__slate_slot_20 as i64;
-}
-}
-}
-}
-return !0;
-}
+    let mut value: i64 = 0;
+    let mut min_thresh: i64 = -1;
+    let mut max_thresh: i64 = UINT_MAX as i64;
+    let mut max: u32 = 0;
+    let mut min: u32 = 0;
+    let mut divisor: u32 = 0;
+    let mut avg: u64 = 0;
+    let mut variance: u64 = 0;
+    let mut avg_sq: u64 = 0;
+    let mut i: i32 = 0;
+    loop {
+        max = 0; // Compute the average and variance of past intervals.
+        min = UINT_MAX;
+        avg = 0;
+        variance = 0;
+        divisor = 0;
+        i = 0;
+        while (i as u64) < INTERVALS {
+            value = unsafe {
+                *(*data).intervals.as_mut_ptr().wrapping_offset(i as isize) as i64
+            };
+            // Discard the samples outside the interval between the min and
+            // max thresholds.
+            if !(value <= min_thresh || value >= max_thresh) {
+                divisor = divisor.wrapping_add(1);
+                avg = avg.wrapping_add(value as u64);
+                variance = variance.wrapping_add(value.wrapping_mul(value) as u64);
+                if value > (max as i64) {
+                    max = value as u32;
+                }
+                if value < (min as i64) {
+                    min = value as u32;
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        if max == 0 {
+            return UINT_MAX;
+        }
+        if (divisor as u64) == INTERVALS {
+            avg >>= INTERVAL_SHIFT;
+            variance >>= INTERVAL_SHIFT;
+        } else {
+            do_div!(avg, divisor);
+            do_div!(variance, divisor);
+        }
+        avg_sq = avg.wrapping_mul(avg);
+        variance = variance.wrapping_sub(avg_sq);
+        // The typical interval is obtained when standard deviation is
+        // small (stddev <= 20 us, variance <= 400 us^2) or standard
+        // deviation is small compared to the average interval (avg >
+        // 6*stddev, avg^2 > 36*variance). The average is smaller than
+        // UINT_MAX aka U32_MAX, so computing its square does not
+        // overflow a u64. We simply reject this candidate average if
+        // the standard deviation is greater than 715 s (which is
+        // rather unlikely).
+        //
+        // Use this result only if there is no timer to wake us up sooner.
+        if likely!(variance <= U64_MAX / 36) != 0 {
+            if avg_sq > variance.wrapping_mul(36)
+                && (divisor.wrapping_mul(4) as u64) >= INTERVALS.wrapping_mul(3)
+                || variance <= 400 {
+                return avg as u32;
+            }
+        }
+        // If there are outliers, discard them by setting thresholds to exclude
+        // data points at a large enough distance from the average, then
+        // calculate the average and standard deviation again. Once we get
+        // down to the last 3/4 of our samples, stop excluding samples.
+        //
+        // This can deal with workloads that have long pauses interspersed
+        // with sporadic activity with a bunch of short pauses.
+        //
+        // However, if the number of remaining samples is too small to exclude
+        // any more outliers, allow the deepest available idle state to be
+        // selected because there are systems where the time spent by CPUs in
+        // deep idle states is correlated to the maximum frequency the CPUs
+        // can get to.  On those systems, shallow idle states should be avoided
+        // unless there is a clear indication that the given CPU is most likley
+        // going to be woken up shortly.
+        if (divisor.wrapping_mul(4) as u64) <= INTERVALS.wrapping_mul(3) {
+            return UINT_MAX;
+        }
+        // Update the thresholds for the next round.
+        if avg.wrapping_sub(min as u64) > (max as u64).wrapping_sub(avg) {
+            min_thresh = min as i64;
+        } else {
+            max_thresh = max as i64;
+        }
+    }
 }
 
 // menu_select - selects the next idle state to enter
@@ -2427,189 +2410,260 @@ return !0;
 // @dev: the CPU
 // @stop_tick: indication on whether or not to stop the tick
 #[unsafe(link_section = ".text.slate_distinct.menu.menu_select")]
-extern "C" fn menu_select(drv: *mut cpuidle_driver, dev: *mut cpuidle_device, stop_tick: *mut bool) -> i32 {
-let mut __v0: *mut menu_device;
-__verify_pcpu_ptr__9!();
-let mut __v2: *mut menu_device;
-let mut tcp_ptr__: u64 = 0;
-let mut __v3: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t0, sym this_cpu_off, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v3 = pfo_val__;
-tcp_ptr__ = __v3;
-let __v5: u64 = tcp_ptr__.wrapping_add((unsafe { core::ptr::addr_of_mut!(menu_devices) }) as u64);
-tcp_ptr__ = __v5;
-__v2 = tcp_ptr__ as *mut menu_device;
-__v0 = __v2;
-let data: *mut menu_device = __v0;
-let latency_req: i64 = unsafe { cpuidle_governor_latency_req((*dev).cpu) };
-let mut predicted_ns: u64 = 0;
-let mut delta: i64 = 0;
-let mut delta_tick: i64 = 0;
-let mut i: i32 = 0;
-let mut idx: i32 = 0;
-if (unsafe { (*data).needs_update }) != 0 {
-menu_update(drv, dev);
-unsafe {
-(*data).needs_update = 0;
-}
-} else {
-if (unsafe { (*dev).last_residency_ns }) == 0 {
-// This happens when the driver rejects the previously selected
-// idle state and returns an error, so update the recent
-// intervals table to prevent invalid information from being
-// used going forward.
-menu_update_intervals(data, 4294967295u32);
-}
-}
-// Find the shortest expected idle interval.
-predicted_ns = (get_typical_interval(data) as i64).wrapping_mul(1000) as u64;
-let __v6: bool = predicted_ns > 15000u64 || unsafe { tick_nohz_tick_stopped() };
-if __v6 {
-let mut timer_us: u32 = 0;
-// Determine the time till the closest timer.
-delta = unsafe { tick_nohz_get_sleep_length(core::ptr::addr_of_mut!(delta_tick)) };
-if unlikely!(delta < 0) != 0 {
-delta = 0;
-delta_tick = 0;
-}
-unsafe {
-(*data).next_timer_ns = delta as u64;
-}
-unsafe {
-(*data).bucket = which_bucket((*data).next_timer_ns) as u32;
-}
-// Round up the result for half microseconds.
-timer_us = div_u64(4096000u64.wrapping_add(unsafe { (*data).next_timer_ns }.wrapping_mul((unsafe { *((*data).correction_factor.as_mut_ptr() as *mut u32).wrapping_offset((*data).bucket as isize) }) as u64)), 8192000u32) as u32;
-// Use the lowest expected idle interval to pick the idle state.
-let mut __v7: u64;
-let __UNIQUE_ID_x__235: u64 = (timer_us as u64).wrapping_mul(1000);
-let __UNIQUE_ID_y__236: u64 = predicted_ns;
-loop {
-if __types_ok__3!(__UNIQUE_ID_x__235, __UNIQUE_ID_y__236) == 0 {
-unsafe { __compiletime_assert_237() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v7 = if __UNIQUE_ID_x__235 < __UNIQUE_ID_y__236 { __UNIQUE_ID_x__235 } else { __UNIQUE_ID_y__236 };
-predicted_ns = __v7;
-// If the tick is already stopped, the cost of possible short
-// idle duration misprediction is higher because the CPU may get
-// stuck in a shallow idle state then.  To avoid that, if
-// predicted_ns is small enough, say it might be mispredicted
-// and use the known time till the closest timer for idle state
-// selection unless that timer is going to trigger within
-// SAFE_TIMER_RANGE_NS in which case it can be regarded as a
-// sufficient safety net.
-if (unsafe { tick_nohz_tick_stopped() }) && predicted_ns < 1000000u64 && (unsafe { (*data).next_timer_ns }) > 2000000u64 {
-predicted_ns = unsafe { (*data).next_timer_ns };
-}
-} else {
-// Because the next timer event is not going to be determined
-// in this case, assume that without the tick the closest timer
-// will be in distant future and that the closest tick will occur
-// after 1/2 of the tick period.
-unsafe {
-(*data).next_timer_ns = 9223372036854775807u64;
-}
-delta_tick = 500000i64;
-unsafe {
-(*data).bucket = 5u32;
-}
-}
-if latency_req == 0 || ((unsafe { (*data).next_timer_ns }) < ((unsafe { (*((*drv).states.as_mut_ptr() as *mut cpuidle_state).wrapping_offset(1 as isize)).target_residency_ns }) as u64) || latency_req < unsafe { (*((*drv).states.as_mut_ptr() as *mut cpuidle_state).wrapping_offset(1 as isize)).exit_latency_ns }) && (unsafe { (*((*dev).states_usage.as_mut_ptr() as *mut cpuidle_state_usage).wrapping_offset(0 as isize)).disable }) == 0 {
-// In this case state[0] will be used no matter what, so return
-// it right away and keep the tick running if state[0] is a
-// polling one.
-unsafe {
-*stop_tick = ((*((*drv).states.as_mut_ptr() as *mut cpuidle_state).wrapping_offset(0 as isize)).flags as u64) & BIT!(0i32) == 0;
-}
-return 0;
-}
-// Find the idle state with the lowest power while satisfying
-// our constraints.
-idx = 1i32.wrapping_neg();
-while i < unsafe { (*drv).state_count } {
-let s: *mut cpuidle_state = unsafe { (*drv).states.as_mut_ptr() as *mut cpuidle_state }.wrapping_offset(i as isize);
-if (unsafe { (*((*dev).states_usage.as_mut_ptr() as *mut cpuidle_state_usage).wrapping_offset(i as isize)).disable }) == 0 {
-if idx == 1i32.wrapping_neg() {
-idx = i;
-}
-// first enabled state
-if (unsafe { (*s).exit_latency_ns }) > latency_req {
-break;
-}
-if ((unsafe { (*s).target_residency_ns }) as u64) <= predicted_ns {
-idx = i;
-} else {
-// Use a physical idle state instead of busy polling so long as
-// its target residency is below the residency threshold, its
-// exit latency is not greater than the predicted idle duration,
-// and the next timer doesn't expire soon.
-if ((unsafe { (*((*drv).states.as_mut_ptr() as *mut cpuidle_state).wrapping_offset(idx as isize)).flags }) as u64) & BIT!(0i32) != 0 && (unsafe { (*s).target_residency_ns }) < 15000i64 && ((unsafe { (*s).target_residency_ns }) as u64) <= unsafe { (*data).next_timer_ns } && ((unsafe { (*s).exit_latency_ns }) as u64) <= predicted_ns {
-predicted_ns = (unsafe { (*s).target_residency_ns }) as u64;
-idx = i;
-break;
-}
-if predicted_ns < 1000000u64 {
-break;
-}
-if !unsafe { tick_nohz_tick_stopped() } {
-// If the state selected so far is shallow, waking up
-// early won't hurt, so retain the tick in that case and
-// let the governor run again in the next iteration of
-// the idle loop.
-predicted_ns = (unsafe { (*((*drv).states.as_mut_ptr() as *mut cpuidle_state).wrapping_offset(idx as isize)).target_residency_ns }) as u64;
-break;
-}
-// If the state selected so far is shallow and this state's
-// target residency matches the time till the closest timer
-// event, select this one to avoid getting stuck in the shallow
-// one for too long.
-if (unsafe { (*((*drv).states.as_mut_ptr() as *mut cpuidle_state).wrapping_offset(idx as isize)).target_residency_ns }) < 1000000i64 && (unsafe { (*s).target_residency_ns }) <= delta_tick {
-idx = i;
-}
-return idx;
-}
-}
-i = i.wrapping_add(1);
-}
-if idx == 1i32.wrapping_neg() {
-idx = 0;
-}
-// No states enabled. Must use 0.
-// Don't stop the tick if the selected state is a polling one or if the
-// expected idle duration is shorter than the tick period length.
-let __v12: bool = (((unsafe { (*((*drv).states.as_mut_ptr() as *mut cpuidle_state).wrapping_offset(idx as isize)).flags }) as u64) & BIT!(0i32) != 0 || predicted_ns < 1000000u64) && !unsafe { tick_nohz_tick_stopped() };
-if __v12 {
-unsafe {
-*stop_tick = false;
-}
-if idx > 0 && (unsafe { (*((*drv).states.as_mut_ptr() as *mut cpuidle_state).wrapping_offset(idx as isize)).target_residency_ns }) > delta_tick {
-// The tick is not going to be stopped and the target
-// residency of the state to be returned is not within
-// the time until the next timer event including the
-// tick, so try to correct that.
-i = idx.wrapping_sub(1);
-while i >= 0 {
-if (unsafe { (*((*dev).states_usage.as_mut_ptr() as *mut cpuidle_state_usage).wrapping_offset(i as isize)).disable }) == 0 {
-idx = i;
-if (unsafe { (*((*drv).states.as_mut_ptr() as *mut cpuidle_state).wrapping_offset(i as isize)).target_residency_ns }) <= delta_tick {
-break;
-}
-}
-i = i.wrapping_sub(1);
-}
-}
-}
-idx
+extern "C" fn menu_select(
+    drv: *mut cpuidle_driver,
+    dev: *mut cpuidle_device,
+    stop_tick: *mut bool,
+) -> i32 {
+    let mut __v0: *mut menu_device;
+    __verify_pcpu_ptr__12!();
+    let mut __v1: *mut menu_device;
+    let mut __v2: u64;
+    let mut pfo_val__: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movq %gs:{1}(%rip), {0:r}",
+            lateout(reg) pfo_val__,
+            sym this_cpu_off,
+            options(pure, readonly, nostack, att_syntax),
+        );
+    }
+    __v2 = (pfo_val__ as u64) as u64;
+    let mut tcp_ptr__: u64 = __v2;
+    tcp_ptr__ = tcp_ptr__.wrapping_add(core::ptr::addr_of_mut!(menu_devices) as u64);
+    __v1 = tcp_ptr__ as *mut menu_device;
+    __v0 = __v1;
+    let data: *mut menu_device = __v0;
+    let latency_req: i64 = unsafe { cpuidle_governor_latency_req((*dev).cpu) };
+    let mut predicted_ns: u64 = 0;
+    let mut delta: i64 = 0;
+    let mut delta_tick: i64 = 0;
+    let mut i: i32 = 0;
+    let mut idx: i32 = 0;
+    if (unsafe { (*data).needs_update }) != 0 {
+        menu_update(drv, dev);
+        unsafe {
+            (*data).needs_update = 0;
+        }
+    } else {
+        if (unsafe { (*dev).last_residency_ns }) == 0 {
+            // This happens when the driver rejects the previously selected
+            // idle state and returns an error, so update the recent
+            // intervals table to prevent invalid information from being
+            // used going forward.
+            menu_update_intervals(data, UINT_MAX);
+        }
+    }
+    // Find the shortest expected idle interval.
+    predicted_ns = (get_typical_interval(data) as i64).wrapping_mul(NSEC_PER_USEC)
+        as u64;
+    if predicted_ns > (RESIDENCY_THRESHOLD_NS!() as u64)
+        || unsafe { tick_nohz_tick_stopped() } {
+        let mut timer_us: u32 = 0;
+        // Determine the time till the closest timer.
+        delta = unsafe {
+            tick_nohz_get_sleep_length(core::ptr::addr_of_mut!(delta_tick))
+        };
+        if unlikely!(delta < 0) != 0 {
+            delta = 0;
+            delta_tick = 0;
+        }
+        unsafe {
+            (*data).next_timer_ns = delta as u64;
+            (*data).bucket = which_bucket((*data).next_timer_ns) as u32;
+        }
+        // Round up the result for half microseconds.
+        timer_us = div_u64(
+            (((RESOLUTION.wrapping_mul(DECAY) as i64).wrapping_mul(NSEC_PER_USEC) / 2)
+                    as u64)
+                .wrapping_add(
+                    unsafe {
+                        (*data).next_timer_ns
+                            .wrapping_mul(
+                                *(*data).correction_factor
+                                    .as_mut_ptr()
+                                    .wrapping_offset((*data).bucket as isize) as u64,
+                            )
+                    },
+                ),
+            (RESOLUTION.wrapping_mul(DECAY) as i64).wrapping_mul(NSEC_PER_USEC) as u32,
+        ) as u32;
+        // Use the lowest expected idle interval to pick the idle state.
+        let mut __v3: u64;
+        let __UNIQUE_ID_x__235: u64 = (timer_us as u64)
+            .wrapping_mul(NSEC_PER_USEC as u64);
+        let __UNIQUE_ID_y__236: u64 = predicted_ns;
+        if __types_ok__3!(__UNIQUE_ID_x__235, __UNIQUE_ID_y__236) == 0 {
+            unsafe { __compiletime_assert_237() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v3 = if __UNIQUE_ID_x__235 < __UNIQUE_ID_y__236 {
+            __UNIQUE_ID_x__235
+        } else {
+            __UNIQUE_ID_y__236
+        };
+        predicted_ns = __v3;
+        // If the tick is already stopped, the cost of possible short
+        // idle duration misprediction is higher because the CPU may get
+        // stuck in a shallow idle state then.  To avoid that, if
+        // predicted_ns is small enough, say it might be mispredicted
+        // and use the known time till the closest timer for idle state
+        // selection unless that timer is going to trigger within
+        // SAFE_TIMER_RANGE_NS in which case it can be regarded as a
+        // sufficient safety net.
+        if (unsafe { tick_nohz_tick_stopped() }) && predicted_ns < (TICK_NSEC!() as u64)
+            && (unsafe { (*data).next_timer_ns }) > (SAFE_TIMER_RANGE_NS!() as u64) {
+            predicted_ns = unsafe { (*data).next_timer_ns };
+        }
+    } else {
+        // Because the next timer event is not going to be determined
+        // in this case, assume that without the tick the closest timer
+        // will be in distant future and that the closest tick will occur
+        // after 1/2 of the tick period.
+        unsafe {
+            (*data).next_timer_ns = KTIME_MAX as u64;
+        }
+        delta_tick = TICK_NSEC!() / 2;
+        unsafe {
+            (*data).bucket = BUCKETS.wrapping_sub(1) as u32;
+        }
+    }
+    if latency_req == 0
+        || ((unsafe {
+            (*data).next_timer_ns
+                < ((*(*drv).states
+                    .as_mut_ptr()
+                    .wrapping_offset(1 as isize)).target_residency_ns as u64)
+        })
+            || latency_req
+                < unsafe {
+                    (*(*drv).states
+                        .as_mut_ptr()
+                        .wrapping_offset(1 as isize)).exit_latency_ns
+                })
+            && (unsafe {
+                (*(*dev).states_usage.as_mut_ptr().wrapping_offset(0 as isize)).disable
+            }) == 0 {
+        // In this case state[0] will be used no matter what, so return
+        // it right away and keep the tick running if state[0] is a
+        // polling one.
+        unsafe {
+            *stop_tick = ((*(*drv).states.as_mut_ptr().wrapping_offset(0 as isize)).flags
+                as u64) & CPUIDLE_FLAG_POLLING!() == 0;
+        }
+        return 0;
+    }
+    // Find the idle state with the lowest power while satisfying
+    // our constraints.
+    idx = -1;
+    i = 0;
+    while i < unsafe { (*drv).state_count } {
+        let s: *mut cpuidle_state = unsafe {
+            (*drv).states.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        if (unsafe {
+            (*(*dev).states_usage.as_mut_ptr().wrapping_offset(i as isize)).disable
+        }) == 0 {
+            if idx == -1 {
+                idx = i;
+            } // first enabled state
+            if (unsafe { (*s).exit_latency_ns }) > latency_req {
+                break;
+            }
+            if (unsafe { (*s).target_residency_ns as u64 }) <= predicted_ns {
+                idx = i;
+            } else {
+                // Use a physical idle state instead of busy polling so long as
+                // its target residency is below the residency threshold, its
+                // exit latency is not greater than the predicted idle duration,
+                // and the next timer doesn't expire soon.
+                if (unsafe {
+                    (*(*drv).states.as_mut_ptr().wrapping_offset(idx as isize)).flags
+                        as u64
+                }) & CPUIDLE_FLAG_POLLING!() != 0
+                    && (unsafe { (*s).target_residency_ns }) < RESIDENCY_THRESHOLD_NS!()
+                    && unsafe {
+                        ((*s).target_residency_ns as u64) <= (*data).next_timer_ns
+                    } && (unsafe { (*s).exit_latency_ns as u64 }) <= predicted_ns {
+                    predicted_ns = unsafe { (*s).target_residency_ns as u64 };
+                    idx = i;
+                    break;
+                }
+                if predicted_ns < (TICK_NSEC!() as u64) {
+                    break;
+                }
+                if !unsafe { tick_nohz_tick_stopped() } {
+                    // If the state selected so far is shallow, waking up
+                    // early won't hurt, so retain the tick in that case and
+                    // let the governor run again in the next iteration of
+                    // the idle loop.
+                    predicted_ns = unsafe {
+                        (*(*drv).states
+                            .as_mut_ptr()
+                            .wrapping_offset(idx as isize)).target_residency_ns as u64
+                    };
+                    break;
+                }
+                // If the state selected so far is shallow and this state's
+                // target residency matches the time till the closest timer
+                // event, select this one to avoid getting stuck in the shallow
+                // one for too long.
+                if (unsafe {
+                    (*(*drv).states
+                        .as_mut_ptr()
+                        .wrapping_offset(idx as isize)).target_residency_ns
+                }) < TICK_NSEC!()
+                    && (unsafe { (*s).target_residency_ns }) <= delta_tick {
+                    idx = i;
+                }
+                return idx;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if idx == -1 {
+        idx = 0;
+    } // No states enabled. Must use 0.
+    // Don't stop the tick if the selected state is a polling one or if the
+    // expected idle duration is shorter than the tick period length.
+    if ((unsafe {
+        (*(*drv).states.as_mut_ptr().wrapping_offset(idx as isize)).flags as u64
+    }) & CPUIDLE_FLAG_POLLING!() != 0 || predicted_ns < (TICK_NSEC!() as u64))
+        && !unsafe { tick_nohz_tick_stopped() } {
+        unsafe {
+            *stop_tick = false;
+        }
+        if idx > 0
+            && (unsafe {
+                (*(*drv).states
+                    .as_mut_ptr()
+                    .wrapping_offset(idx as isize)).target_residency_ns
+            }) > delta_tick {
+            // The tick is not going to be stopped and the target
+            // residency of the state to be returned is not within
+            // the time until the next timer event including the
+            // tick, so try to correct that.
+            i = idx.wrapping_sub(1);
+            while i >= 0 {
+                if (unsafe {
+                    (*(*dev).states_usage
+                        .as_mut_ptr()
+                        .wrapping_offset(i as isize)).disable
+                }) == 0 {
+                    idx = i;
+                    if (unsafe {
+                        (*(*drv).states
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize)).target_residency_ns
+                    }) <= delta_tick {
+                        break;
+                    }
+                }
+                i = i.wrapping_sub(1);
+            }
+        }
+    }
+    idx
 }
 
 /// menu_reflect - records that data structures need update
@@ -2620,165 +2674,194 @@ idx
 ///       the overall exit latency.
 #[unsafe(link_section = ".text.slate_distinct.menu.menu_reflect")]
 extern "C" fn menu_reflect(dev: *mut cpuidle_device, index: i32) {
-let mut __v0: *mut menu_device;
-__verify_pcpu_ptr__9!();
-let mut __v2: *mut menu_device;
-let mut tcp_ptr__: u64 = 0;
-let mut __v3: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t0, sym this_cpu_off, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v3 = pfo_val__;
-tcp_ptr__ = __v3;
-let __v5: u64 = tcp_ptr__.wrapping_add((unsafe { core::ptr::addr_of_mut!(menu_devices) }) as u64);
-tcp_ptr__ = __v5;
-__v2 = tcp_ptr__ as *mut menu_device;
-__v0 = __v2;
-unsafe {
-(*dev).last_state_idx = index;
-}
-unsafe {
-(*__v0).needs_update = 1;
-}
-unsafe {
-(*__v0).tick_wakeup = tick_nohz_idle_got_tick() as i32;
-}
+    let mut __v0: *mut menu_device;
+    __verify_pcpu_ptr__12!();
+    let mut __v1: *mut menu_device;
+    let mut __v2: u64;
+    let mut pfo_val__: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movq %gs:{1}(%rip), {0:r}",
+            lateout(reg) pfo_val__,
+            sym this_cpu_off,
+            options(pure, readonly, nostack, att_syntax),
+        );
+    }
+    __v2 = (pfo_val__ as u64) as u64;
+    let mut tcp_ptr__: u64 = __v2;
+    tcp_ptr__ = tcp_ptr__.wrapping_add(core::ptr::addr_of_mut!(menu_devices) as u64);
+    __v1 = tcp_ptr__ as *mut menu_device;
+    __v0 = __v1;
+    let data: *mut menu_device = __v0;
+    unsafe {
+        (*dev).last_state_idx = index;
+        (*data).needs_update = 1;
+        (*data).tick_wakeup = tick_nohz_idle_got_tick() as i32;
+    }
 }
 
 /// menu_update - attempts to guess what happened after entry
 /// @drv: cpuidle driver containing state data
 /// @dev: the CPU
 fn menu_update(drv: *mut cpuidle_driver, dev: *mut cpuidle_device) {
-let mut __v0: *mut menu_device;
-__verify_pcpu_ptr__9!();
-let mut __v2: *mut menu_device;
-let mut tcp_ptr__: u64 = 0;
-let mut __v3: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t0, sym this_cpu_off, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v3 = pfo_val__;
-tcp_ptr__ = __v3;
-let __v5: u64 = tcp_ptr__.wrapping_add((unsafe { core::ptr::addr_of_mut!(menu_devices) }) as u64);
-tcp_ptr__ = __v5;
-__v2 = tcp_ptr__ as *mut menu_device;
-__v0 = __v2;
-let data: *mut menu_device = __v0;
-let last_idx: i32 = unsafe { (*dev).last_state_idx };
-let target: *mut cpuidle_state = unsafe { (*drv).states.as_mut_ptr() as *mut cpuidle_state }.wrapping_offset(last_idx as isize);
-let mut measured_ns: u64 = 0;
-let mut new_factor: u32 = 0;
-// Try to figure out how much time passed between entry to low
-// power state and occurrence of the wakeup event.
-//
-// If the entered idle state didn't support residency measurements,
-// we use them anyway if they are short, and if long,
-// truncate to the whole expected time.
-//
-// Any measured amount of time will include the exit latency.
-// Since we are interested in when the wakeup begun, not when it
-// was completed, we must subtract the exit latency. However, if
-// the measured amount of time is less than the exit latency,
-// assume the state was never reached and the exit latency is 0.
-if (unsafe { (*data).tick_wakeup }) != 0 && (unsafe { (*data).next_timer_ns }) > 1000000u64 {
-// The nohz code said that there wouldn't be any events within
-// the tick boundary (if the tick was stopped), but the idle
-// duration predictor had a differing opinion.  Since the CPU
-// was woken up by a tick (that wasn't stopped after all), the
-// predictor was not quite right, so assume that the CPU could
-// have been idle long (but not forever) to help the idle
-// duration predictor do a better job next time.
-measured_ns = 45000000u64;
-} else {
-if ((unsafe { (*((*drv).states.as_mut_ptr() as *mut cpuidle_state).wrapping_offset(last_idx as isize)).flags }) as u64) & BIT!(0i32) != 0 && ((unsafe { (*dev).__slate_bits_0.__get_poll_time_limit() }) as i32) != 0 {
-// The CPU exited the "polling" state due to a time limit, so
-// the idle duration prediction leading to the selection of that
-// state was inaccurate.  If a better prediction had been made,
-// the CPU might have been woken up from idle by the next timer.
-// Assume that to be the case.
-measured_ns = unsafe { (*data).next_timer_ns };
-} else {
-// measured value
-measured_ns = unsafe { (*dev).last_residency_ns };
-// Deduct exit latency
-if measured_ns > (2i64.wrapping_mul(unsafe { (*target).exit_latency_ns }) as u64) {
-measured_ns = measured_ns.wrapping_sub((unsafe { (*target).exit_latency_ns }) as u64);
-} else {
-measured_ns /= 2;
-}
-}
-}
-// Make sure our coefficients do not exceed unity
-if measured_ns > unsafe { (*data).next_timer_ns } {
-measured_ns = unsafe { (*data).next_timer_ns };
-}
-// Update our correction ratio
-new_factor = unsafe { *((*data).correction_factor.as_mut_ptr() as *mut u32).wrapping_offset((*data).bucket as isize) };
-new_factor = new_factor.wrapping_sub(new_factor / 8);
-if (unsafe { (*data).next_timer_ns }) > 0 && measured_ns < 50000000u64 {
-let __v12: u64 = div64_u64(1024u64.wrapping_mul(measured_ns), unsafe { (*data).next_timer_ns });
-new_factor = (new_factor as u64).wrapping_add(__v12) as u32;
-} else {
-new_factor = new_factor.wrapping_add(1024);
-}
-// we were idle so long that we count it as a perfect
-// prediction
-// We don't want 0 as factor; we always want at least
-// a tiny bit of estimated time. Fortunately, due to rounding,
-// new_factor will stay nonzero regardless of measured_us values
-// and the compiler can eliminate this test as long as DECAY > 1.
-if false && unlikely!(new_factor == 0) != 0 {
-new_factor = 1;
-}
-unsafe {
-*((*data).correction_factor.as_mut_ptr() as *mut u32).wrapping_offset((*data).bucket as isize) = new_factor;
-}
-menu_update_intervals(data, ktime_to_us(measured_ns as i64) as u32);
+    let mut __v0: *mut menu_device;
+    __verify_pcpu_ptr__12!();
+    let mut __v1: *mut menu_device;
+    let mut __v2: u64;
+    let mut pfo_val__: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movq %gs:{1}(%rip), {0:r}",
+            lateout(reg) pfo_val__,
+            sym this_cpu_off,
+            options(pure, readonly, nostack, att_syntax),
+        );
+    }
+    __v2 = (pfo_val__ as u64) as u64;
+    let mut tcp_ptr__: u64 = __v2;
+    tcp_ptr__ = tcp_ptr__.wrapping_add(core::ptr::addr_of_mut!(menu_devices) as u64);
+    __v1 = tcp_ptr__ as *mut menu_device;
+    __v0 = __v1;
+    let data: *mut menu_device = __v0;
+    let last_idx: i32 = unsafe { (*dev).last_state_idx };
+    let target: *mut cpuidle_state = unsafe {
+        (*drv).states.as_mut_ptr().wrapping_offset(last_idx as isize)
+    };
+    let mut measured_ns: u64 = 0;
+    let mut new_factor: u32 = 0;
+    // Try to figure out how much time passed between entry to low
+    // power state and occurrence of the wakeup event.
+    //
+    // If the entered idle state didn't support residency measurements,
+    // we use them anyway if they are short, and if long,
+    // truncate to the whole expected time.
+    //
+    // Any measured amount of time will include the exit latency.
+    // Since we are interested in when the wakeup begun, not when it
+    // was completed, we must subtract the exit latency. However, if
+    // the measured amount of time is less than the exit latency,
+    // assume the state was never reached and the exit latency is 0.
+    if (unsafe { (*data).tick_wakeup }) != 0
+        && (unsafe { (*data).next_timer_ns }) > (TICK_NSEC!() as u64) {
+        // The nohz code said that there wouldn't be any events within
+        // the tick boundary (if the tick was stopped), but the idle
+        // duration predictor had a differing opinion.  Since the CPU
+        // was woken up by a tick (that wasn't stopped after all), the
+        // predictor was not quite right, so assume that the CPU could
+        // have been idle long (but not forever) to help the idle
+        // duration predictor do a better job next time.
+        measured_ns = (9i64.wrapping_mul(MAX_INTERESTING!()) / 10) as u64;
+    } else {
+        if (unsafe {
+            (*(*drv).states.as_mut_ptr().wrapping_offset(last_idx as isize)).flags as u64
+        }) & CPUIDLE_FLAG_POLLING!() != 0
+            && (unsafe { (*dev).__slate_bits_0.__get_poll_time_limit() as i32 }) != 0 {
+            // The CPU exited the "polling" state due to a time limit, so
+            // the idle duration prediction leading to the selection of that
+            // state was inaccurate.  If a better prediction had been made,
+            // the CPU might have been woken up from idle by the next timer.
+            // Assume that to be the case.
+            measured_ns = unsafe { (*data).next_timer_ns };
+        } else {
+            // measured value
+            measured_ns = unsafe { (*dev).last_residency_ns };
+            // Deduct exit latency
+            if measured_ns
+                > (2i64.wrapping_mul(unsafe { (*target).exit_latency_ns }) as u64) {
+                measured_ns = measured_ns
+                    .wrapping_sub(unsafe { (*target).exit_latency_ns as u64 });
+            } else {
+                measured_ns /= 2;
+            }
+        }
+    }
+    // Make sure our coefficients do not exceed unity
+    if measured_ns > unsafe { (*data).next_timer_ns } {
+        measured_ns = unsafe { (*data).next_timer_ns };
+    }
+    // Update our correction ratio
+    new_factor = unsafe {
+        *(*data).correction_factor.as_mut_ptr().wrapping_offset((*data).bucket as isize)
+    };
+    new_factor = new_factor.wrapping_sub(new_factor / (DECAY as u32));
+    if (unsafe { (*data).next_timer_ns }) > 0
+        && measured_ns < (MAX_INTERESTING!() as u64) {
+        new_factor = (new_factor as u64)
+            .wrapping_add(
+                div64_u64(
+                    (RESOLUTION as u64).wrapping_mul(measured_ns),
+                    unsafe { (*data).next_timer_ns },
+                ),
+            ) as u32;
+    } else {
+        new_factor = new_factor.wrapping_add(RESOLUTION as u32);
+    }
+    // we were idle so long that we count it as a perfect
+    // prediction
+    // We don't want 0 as factor; we always want at least
+    // a tiny bit of estimated time. Fortunately, due to rounding,
+    // new_factor will stay nonzero regardless of measured_us values
+    // and the compiler can eliminate this test as long as DECAY > 1.
+    if DECAY == 1 && unlikely!(new_factor == 0) != 0 {
+        new_factor = 1;
+    }
+    unsafe {
+        *(*data).correction_factor
+            .as_mut_ptr()
+            .wrapping_offset((*data).bucket as isize) = new_factor;
+    }
+    menu_update_intervals(data, ktime_to_us(measured_ns as i64) as u32);
 }
 
 /// menu_enable_device - scans a CPU's states and does setup
 /// @drv: cpuidle driver
 /// @dev: the CPU
 #[unsafe(link_section = ".text.slate_distinct.menu.menu_enable_device")]
-extern "C" fn menu_enable_device(drv: *mut cpuidle_driver, dev: *mut cpuidle_device) -> i32 {
-let data: *mut menu_device = per_cpu_ptr__19!(unsafe { core::ptr::addr_of_mut!(menu_devices) }, unsafe { (*dev).cpu });
-unsafe { memset(data as *mut (), 0i32, core::mem::size_of::<menu_device>() as u64) };
-// if the correction factor is 0 (eg first time init or cpu hotplug
-// etc), we actually want to start out with a unity factor.
-for i in 0i32..6i32 {
-unsafe {
-*((*data).correction_factor.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) = 8192u32;
-}
-}
-0
+extern "C" fn menu_enable_device(
+    drv: *mut cpuidle_driver,
+    dev: *mut cpuidle_device,
+) -> i32 {
+    let mut __v0: *mut menu_device;
+    __verify_pcpu_ptr__12!();
+    __v0 = (((core::ptr::addr_of_mut!(menu_devices) as u64) as *mut menu_device) as u64)
+        .wrapping_add(unsafe { per_cpu_offset!((*dev).cpu) }) as *mut menu_device;
+    let data: *mut menu_device = __v0;
+    unsafe { memset(data as *mut (), 0i32, core::mem::size_of::<menu_device>() as u64) };
+    // if the correction factor is 0 (eg first time init or cpu hotplug
+    // etc), we actually want to start out with a unity factor.
+    for i in 0..BUCKETS {
+        unsafe {
+            *(*data).correction_factor.as_mut_ptr().wrapping_offset(i as isize) = RESOLUTION
+                .wrapping_mul(DECAY) as u32;
+        }
+    }
+    0
 }
 
 static mut menu_governor: cpuidle_governor = {
-let mut __t0: cpuidle_governor = unsafe { core::mem::zeroed() };
-__t0.name = [109u8, 101u8, 110u8, 117u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t0.rating = 20u32;
-__t0.enable = Some(menu_enable_device);
-__t0.select = Some(menu_select);
-__t0.reflect = Some(menu_reflect);
-__t0
+    let mut __t0: cpuidle_governor = unsafe { core::mem::zeroed() };
+    __t0.name = *b"menu\0\0\0\0\0\0\0\0\0\0\0\0";
+    __t0.rating = 20u32;
+    __t0.enable = Some(menu_enable_device);
+    __t0.select = Some(menu_select);
+    __t0.reflect = Some(menu_reflect);
+    __t0
 };
 
 /// init_menu - initializes the governor
 #[unsafe(link_section = ".init.text")]
 extern "C" fn init_menu() -> i32 {
-unsafe { cpuidle_register_governor(core::ptr::addr_of_mut!(menu_governor)) }
+    unsafe { cpuidle_register_governor(core::ptr::addr_of_mut!(menu_governor)) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_init_menu_239: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(init_menu)) };
+static mut __UNIQUE_ID_addressable_init_menu_239: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(init_menu),
+    )
+};
 
-static __slate_asm_string_ktime_divns_1: [u8; 1] = *b"\0";
+static __slate_asm_string_ktime_divns_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_ktime_divns_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/include/linux/ktime.h\0";
+static __slate_asm_string_ktime_divns_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/include/linux/ktime.h\0";

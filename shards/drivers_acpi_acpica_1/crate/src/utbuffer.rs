@@ -1826,42 +1826,51 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ACPI_LV_TABLES: i32 = 0x00002000i32;
+
 macro_rules! ACPI_MOVE_16_TO_32 {
-($d:expr, $s:expr) => {
-unsafe {
-*((($d) as *mut ()) as *mut u32) = *((($s) as *mut ()) as *mut u16) as u32;
-}
-};
+    ($d:expr, $s:expr) => {
+        unsafe {
+            *((($d) as *mut ()) as *mut u32) = *((($s) as *mut ()) as *mut u16) as u32;
+        }
+    };
 }
 
 macro_rules! ACPI_MOVE_32_TO_32 {
-($d:expr, $s:expr) => {
-unsafe {
-*((($d) as *mut ()) as *mut u32) = *((($s) as *mut ()) as *mut u32);
-}
-};
+    ($d:expr, $s:expr) => {
+        unsafe {
+            *((($d) as *mut ()) as *mut u32) = *((($s) as *mut ()) as *mut u32);
+        }
+    };
 }
 
+const DB_BYTE_DISPLAY: i32 = 0x01i32;
+
+const DB_DISPLAY_DATA_ONLY: i32 = 0x10i32;
+
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 macro_rules! isprint {
-($c:expr) => {
-(__ismask!($c) as i32) & (16 | 1 | 2 | 4 | 128) != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & (0x10 | 0x01 | 0x02 | 0x04 | 0x80) != 0
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     static mut acpi_dbg_level: u32;
     static mut acpi_dbg_layer: u32;
     fn acpi_os_printf(arg0: *const u8, ...);
 }
 
-static _acpi_module_name: [u8; 9] = [117, 116, 98, 117, 102, 102, 101, 114, 0];
+static _acpi_module_name: [u8; 9] = *b"utbuffer\0";
 
 /// FUNCTION:    acpi_ut_dump_buffer
 ///
@@ -1878,86 +1887,132 @@ static _acpi_module_name: [u8; 9] = [117, 116, 98, 117, 102, 102, 101, 114, 0];
 ///
 /// DESCRIPTION: Generic dump buffer in both hex and ascii.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_dump_buffer(buffer: *mut u8, count: u32, mut display: u32, base_offset: u32) {
-let mut i: u32 = 0;
-let mut j: u32 = 0;
-let mut temp32: u32 = 0;
-let mut buf_char: u8 = 0;
-let display_data_only: u32 = display & 16;
-let __v1: u32 = display & 4294967279u32;
-display = __v1;
-if buffer.is_null() {
-unsafe { acpi_os_printf(c"Null Buffer Pointer in DumpBuffer!\n".as_ptr() as *const u8) };
-return;
-}
-if count < 4 || count & 1 != 0 {
-display = 1;
-}
-// Nasty little dump buffer routine!
-while i < count {
-// Print current offset
-if display_data_only == 0 {
-unsafe { acpi_os_printf(c"%8.4X: ".as_ptr() as *const u8, base_offset.wrapping_add(i)) };
-}
-// Print 16 hex chars
-j = 0;
-while j < 16 {
-if i.wrapping_add(j) >= count {
-// Dump fill spaces
-unsafe { acpi_os_printf(c"%*s".as_ptr() as *const u8, display.wrapping_mul(2).wrapping_add(1), c" ".as_ptr() as *mut u8) };
-j = j.wrapping_add(display);
-} else {
-match display {
-2 => {
-ACPI_MOVE_16_TO_32!(core::ptr::addr_of_mut!(temp32), buffer.wrapping_offset((i as u64).wrapping_add(j as u64) as isize));
-unsafe { acpi_os_printf(c"%04X ".as_ptr() as *const u8, temp32) };
-}
-4 => {
-ACPI_MOVE_32_TO_32!(core::ptr::addr_of_mut!(temp32), buffer.wrapping_offset((i as u64).wrapping_add(j as u64) as isize));
-unsafe { acpi_os_printf(c"%08X ".as_ptr() as *const u8, temp32) };
-}
-8 => {
-ACPI_MOVE_32_TO_32!(core::ptr::addr_of_mut!(temp32), buffer.wrapping_offset((i as u64).wrapping_add(j as u64) as isize));
-unsafe { acpi_os_printf(c"%08X".as_ptr() as *const u8, temp32) };
-ACPI_MOVE_32_TO_32!(core::ptr::addr_of_mut!(temp32), buffer.wrapping_offset((i as u64).wrapping_add(j as u64).wrapping_add(4) as isize));
-unsafe { acpi_os_printf(c"%08X ".as_ptr() as *const u8, temp32) };
-}
-_ => {
-unsafe { acpi_os_printf(c"%02X ".as_ptr() as *const u8, *buffer.wrapping_offset((i as u64).wrapping_add(j as u64) as isize) as i32) }; // Default is BYTE display
-}
-}
-j = j.wrapping_add(display);
-}
-}
-// Print the ASCII equivalent characters but watch out for the bad
-// unprintable ones (printable chars are 0x20 through 0x7E)
-if display_data_only == 0 {
-unsafe { acpi_os_printf(c" ".as_ptr() as *const u8) };
-j = 0;
-while j < 16 {
-if i.wrapping_add(j) >= count {
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-return;
-}
-// Add comment characters so rest of line is ignored when
-// compiled
-if j == 0 {
-unsafe { acpi_os_printf(c"// ".as_ptr() as *const u8) };
-}
-buf_char = unsafe { *buffer.wrapping_offset((i as u64).wrapping_add(j as u64) as isize) };
-if isprint!(buf_char) {
-unsafe { acpi_os_printf(c"%c".as_ptr() as *const u8, buf_char as i32) };
-} else {
-unsafe { acpi_os_printf(c".".as_ptr() as *const u8) };
-}
-j = j.wrapping_add(1);
-}
-// Done with that line.
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-}
-i = i.wrapping_add(16);
-}
-return;
+extern "C" fn acpi_ut_dump_buffer(
+    buffer: *mut u8,
+    count: u32,
+    mut display: u32,
+    base_offset: u32,
+) {
+    let mut i: u32 = 0;
+    let mut j: u32 = 0;
+    let mut temp32: u32 = 0;
+    let mut buf_char: u8 = 0;
+    let display_data_only: u32 = display & (DB_DISPLAY_DATA_ONLY as u32);
+    display &= !DB_DISPLAY_DATA_ONLY as u32;
+    if ::slate_support::opaque_is_null(buffer) {
+        unsafe {
+            acpi_os_printf(c"Null Buffer Pointer in DumpBuffer!\n".as_ptr() as *const u8)
+        };
+        return;
+    }
+    if count < 4 || count & 0x01 != 0 {
+        display = DB_BYTE_DISPLAY as u32;
+    }
+    // Nasty little dump buffer routine!
+    while i < count {
+        // Print current offset
+        if display_data_only == 0 {
+            unsafe {
+                acpi_os_printf(
+                    c"%8.4X: ".as_ptr() as *const u8,
+                    base_offset.wrapping_add(i),
+                )
+            };
+        }
+        // Print 16 hex chars
+        j = 0;
+        while j < 16 {
+            if i.wrapping_add(j) >= count {
+                // Dump fill spaces
+                unsafe {
+                    acpi_os_printf(
+                        c"%*s".as_ptr() as *const u8,
+                        display.wrapping_mul(2).wrapping_add(1),
+                        c" ".as_ptr() as *mut u8,
+                    )
+                };
+                j = j.wrapping_add(display);
+                continue;
+            }
+            match display {
+                0x02 => {
+                    ACPI_MOVE_16_TO_32!(
+                        core::ptr::addr_of_mut!(temp32),
+                        buffer
+                            .wrapping_offset((i as u64).wrapping_add(j as u64) as isize)
+                    );
+                    unsafe { acpi_os_printf(c"%04X ".as_ptr() as *const u8, temp32) };
+                }
+                0x04 => {
+                    ACPI_MOVE_32_TO_32!(
+                        core::ptr::addr_of_mut!(temp32),
+                        buffer
+                            .wrapping_offset((i as u64).wrapping_add(j as u64) as isize)
+                    );
+                    unsafe { acpi_os_printf(c"%08X ".as_ptr() as *const u8, temp32) };
+                }
+                0x08 => {
+                    ACPI_MOVE_32_TO_32!(
+                        core::ptr::addr_of_mut!(temp32),
+                        buffer
+                            .wrapping_offset((i as u64).wrapping_add(j as u64) as isize)
+                    );
+                    unsafe { acpi_os_printf(c"%08X".as_ptr() as *const u8, temp32) };
+                    ACPI_MOVE_32_TO_32!(
+                        core::ptr::addr_of_mut!(temp32),
+                        buffer
+                            .wrapping_offset(
+                                (i as u64).wrapping_add(j as u64).wrapping_add(4) as isize,
+                            )
+                    );
+                    unsafe { acpi_os_printf(c"%08X ".as_ptr() as *const u8, temp32) };
+                }
+                _ => {
+                    unsafe {
+                        acpi_os_printf(
+                            c"%02X ".as_ptr() as *const u8,
+                            *buffer
+                                .wrapping_offset((i as u64).wrapping_add(j as u64) as isize)
+                                as i32,
+                        )
+                    }; // Default is BYTE display
+                }
+            }
+            j = j.wrapping_add(display);
+        }
+        // Print the ASCII equivalent characters but watch out for the bad
+        // unprintable ones (printable chars are 0x20 through 0x7E)
+        if display_data_only == 0 {
+            unsafe { acpi_os_printf(c" ".as_ptr() as *const u8) };
+            j = 0;
+            while j < 16 {
+                if i.wrapping_add(j) >= count {
+                    unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+                    return;
+                }
+                // Add comment characters so rest of line is ignored when
+                // compiled
+                if j == 0 {
+                    unsafe { acpi_os_printf(c"// ".as_ptr() as *const u8) };
+                }
+                buf_char = unsafe {
+                    *buffer.wrapping_offset((i as u64).wrapping_add(j as u64) as isize)
+                };
+                if isprint!(buf_char) {
+                    unsafe {
+                        acpi_os_printf(c"%c".as_ptr() as *const u8, buf_char as i32)
+                    };
+                } else {
+                    unsafe { acpi_os_printf(c".".as_ptr() as *const u8) };
+                }
+                j = j.wrapping_add(1);
+            }
+            // Done with that line.
+            unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+        }
+        i = i.wrapping_add(16);
+    }
+    return;
 }
 
 // FUNCTION:    acpi_ut_debug_dump_buffer
@@ -1975,10 +2030,16 @@ return;
 //
 // DESCRIPTION: Generic dump buffer in both hex and ascii.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_debug_dump_buffer(buffer: *mut u8, count: u32, display: u32, component_id: u32) {
-// Only dump the buffer if tracing is enabled
-if !(8192 & unsafe { acpi_dbg_level } != 0 && component_id & unsafe { acpi_dbg_layer } != 0) {
-return;
-}
-acpi_ut_dump_buffer(buffer, count, display, 0u32);
+extern "C" fn acpi_ut_debug_dump_buffer(
+    buffer: *mut u8,
+    count: u32,
+    display: u32,
+    component_id: u32,
+) {
+    // Only dump the buffer if tracing is enabled
+    if !((ACPI_LV_TABLES as u32) & unsafe { acpi_dbg_level } != 0
+        && component_id & unsafe { acpi_dbg_layer } != 0) {
+        return;
+    }
+    acpi_ut_dump_buffer(buffer, count, display, 0u32);
 }

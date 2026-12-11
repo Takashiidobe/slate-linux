@@ -496,15 +496,15 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -514,8 +514,7 @@ unsafe extern "C" {
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // Optional: only supported since gcc >= 15, clang >= 19
 //
@@ -523,81 +522,118 @@ unsafe impl<T> Sync for __SlateAlign16<T> {
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.base64.base64_decode")]
-extern "C" fn base64_decode(src: *const u8, mut srclen: i32, dst: *mut u8, mut padding: bool, variant: u32) -> i32 {
-let mut bp: *mut u8 = dst;
-let mut input: [i8; 4] = [0i8; 4];
-let mut val: i32 = 0;
-let mut s: *const u8 = src as *const u8;
-let base64_rev_tables: *const i8 = unsafe { core::ptr::addr_of!(base64_rev_maps.0[(variant as u32) as usize]) as *const i8 };
-while srclen >= 4 {
-input[0] = unsafe { *base64_rev_tables.wrapping_offset((*s.wrapping_offset(0 as isize) as i32) as isize) };
-input[1] = unsafe { *base64_rev_tables.wrapping_offset((*s.wrapping_offset(1 as isize) as i32) as isize) };
-input[2] = unsafe { *base64_rev_tables.wrapping_offset((*s.wrapping_offset(2 as isize) as i32) as isize) };
-input[3] = unsafe { *base64_rev_tables.wrapping_offset((*s.wrapping_offset(3 as isize) as i32) as isize) };
-val = (input[0] as i32) << 18i32 | (input[1] as i32) << 12i32 | (input[2] as i32) << 6i32 | (input[3] as i32);
-if unlikely!(val < 0) != 0 {
-if !padding || srclen != 4 || ((unsafe { *s.wrapping_offset(3 as isize) }) as i32) != 61 {
-return 1i32.wrapping_neg();
-}
-padding = false;
-srclen = if ((unsafe { *s.wrapping_offset(2 as isize) }) as i32) == 61 { 2 } else { 3 };
-break;
-}
-let __v1: *mut u8 = bp;
-bp = __v1.wrapping_offset(1 as isize);
-unsafe {
-*__v1 = (val >> 16i32) as u8;
-}
-let __v3: *mut u8 = bp;
-bp = __v3.wrapping_offset(1 as isize);
-unsafe {
-*__v3 = (val >> 8i32) as u8;
-}
-let __v5: *mut u8 = bp;
-bp = __v5.wrapping_offset(1 as isize);
-unsafe {
-*__v5 = val as u8;
-}
-let __v7: *const u8 = s;
-s = __v7.wrapping_offset(4 as isize);
-srclen = srclen.wrapping_sub(4);
-}
-if likely!(srclen == 0) != 0 {
-return ((unsafe { bp.offset_from(dst as *mut u8) }) as i64) as i32;
-}
-if padding || srclen == 1 {
-return 1i32.wrapping_neg();
-}
-val = ((unsafe { *base64_rev_tables.wrapping_offset((*s.wrapping_offset(0 as isize) as i32) as isize) }) as i32) << 12i32 | ((unsafe { *base64_rev_tables.wrapping_offset((*s.wrapping_offset(1 as isize) as i32) as isize) }) as i32) << 6i32;
-if srclen == 2 {
-if (val as u32) & 2147484671 != 0 {
-return 1i32.wrapping_neg();
-}
-let __v11: *mut u8 = bp;
-bp = __v11.wrapping_offset(1 as isize);
-unsafe {
-*__v11 = (val >> 10i32) as u8;
-}
-} else {
-val |= (unsafe { *base64_rev_tables.wrapping_offset((*s.wrapping_offset(2 as isize) as i32) as isize) }) as i32;
-if (val as u32) & 2147483651 != 0 {
-return 1i32.wrapping_neg();
-}
-let __v15: *mut u8 = bp;
-bp = __v15.wrapping_offset(1 as isize);
-unsafe {
-*__v15 = (val >> 10i32) as u8;
-}
-let __v17: *mut u8 = bp;
-bp = __v17.wrapping_offset(1 as isize);
-unsafe {
-*__v17 = (val >> 2i32) as u8;
-}
-}
-((unsafe { bp.offset_from(dst as *mut u8) }) as i64) as i32
+extern "C" fn base64_decode(
+    src: *const u8,
+    mut srclen: i32,
+    dst: *mut u8,
+    mut padding: bool,
+    variant: u32,
+) -> i32 {
+    let mut bp: *mut u8 = dst;
+    let mut input: [i8; 4] = [0i8; 4];
+    let mut val: i32 = 0;
+    let mut s: *const u8 = src as *const u8;
+    let base64_rev_tables: *const i8 = core::ptr::addr_of!(base64_rev_maps.0[variant
+        as usize]) as *const i8;
+    while srclen >= 4 {
+        input[0] = unsafe {
+            *base64_rev_tables.wrapping_offset(*s.wrapping_offset(0 as isize) as isize)
+        };
+        input[1] = unsafe {
+            *base64_rev_tables.wrapping_offset(*s.wrapping_offset(1 as isize) as isize)
+        };
+        input[2] = unsafe {
+            *base64_rev_tables.wrapping_offset(*s.wrapping_offset(2 as isize) as isize)
+        };
+        input[3] = unsafe {
+            *base64_rev_tables.wrapping_offset(*s.wrapping_offset(3 as isize) as isize)
+        };
+        val = (input[0] as i32) << 18i32 | (input[1] as i32) << 12i32
+            | (input[2] as i32) << 6i32 | (input[3] as i32);
+        if unlikely!(val < 0) != 0 {
+            if !padding || srclen != 4
+                || (unsafe { *s.wrapping_offset(3 as isize) as i32 }) != (b'=' as i32) {
+                return -1;
+            }
+            padding = false;
+            srclen = if (unsafe { *s.wrapping_offset(2 as isize) as i32 })
+                == (b'=' as i32) {
+                2
+            } else {
+                3
+            };
+            break;
+        }
+        let __v1: *mut u8 = bp;
+        bp = __v1.wrapping_offset(1 as isize);
+        unsafe {
+            *__v1 = (val >> 16i32) as u8;
+        }
+        let __v2: *mut u8 = bp;
+        bp = __v2.wrapping_offset(1 as isize);
+        unsafe {
+            *__v2 = (val >> 8i32) as u8;
+        }
+        let __v3: *mut u8 = bp;
+        bp = __v3.wrapping_offset(1 as isize);
+        unsafe {
+            *__v3 = val as u8;
+        }
+        s = s.wrapping_offset(4 as isize);
+        srclen = srclen.wrapping_sub(4);
+    }
+    if likely!(!(srclen != 0)) != 0 {
+        return unsafe { (bp.offset_from(dst as *mut u8) as i64) as i32 };
+    }
+    if padding || srclen == 1 {
+        return -1;
+    }
+    val = (unsafe {
+        *base64_rev_tables.wrapping_offset(*s.wrapping_offset(0 as isize) as isize)
+            as i32
+    }) << 12i32
+        | (unsafe {
+            *base64_rev_tables.wrapping_offset(*s.wrapping_offset(1 as isize) as isize)
+                as i32
+        }) << 6i32;
+    if srclen == 2 {
+        if (val as u32) & 0x800003ff != 0 {
+            return -1;
+        }
+        let __v4: *mut u8 = bp;
+        bp = __v4.wrapping_offset(1 as isize);
+        unsafe {
+            *__v4 = (val >> 10i32) as u8;
+        }
+    } else {
+        val |= unsafe {
+            *base64_rev_tables.wrapping_offset(*s.wrapping_offset(2 as isize) as isize)
+                as i32
+        };
+        if (val as u32) & 0x80000003 != 0 {
+            return -1;
+        }
+        let __v5: *mut u8 = bp;
+        bp = __v5.wrapping_offset(1 as isize);
+        unsafe {
+            *__v5 = (val >> 10i32) as u8;
+        }
+        let __v6: *mut u8 = bp;
+        bp = __v6.wrapping_offset(1 as isize);
+        unsafe {
+            *__v6 = (val >> 2i32) as u8;
+        }
+    }
+    unsafe { (bp.offset_from(dst as *mut u8) as i64) as i32 }
 }
 
-static base64_tables: __SlateAlign16<[[u8; 65]; 3]> = __SlateAlign16([[65u8, 66u8, 67u8, 68u8, 69u8, 70u8, 71u8, 72u8, 73u8, 74u8, 75u8, 76u8, 77u8, 78u8, 79u8, 80u8, 81u8, 82u8, 83u8, 84u8, 85u8, 86u8, 87u8, 88u8, 89u8, 90u8, 97u8, 98u8, 99u8, 100u8, 101u8, 102u8, 103u8, 104u8, 105u8, 106u8, 107u8, 108u8, 109u8, 110u8, 111u8, 112u8, 113u8, 114u8, 115u8, 116u8, 117u8, 118u8, 119u8, 120u8, 121u8, 122u8, 48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8, 43u8, 47u8, 0u8], [65u8, 66u8, 67u8, 68u8, 69u8, 70u8, 71u8, 72u8, 73u8, 74u8, 75u8, 76u8, 77u8, 78u8, 79u8, 80u8, 81u8, 82u8, 83u8, 84u8, 85u8, 86u8, 87u8, 88u8, 89u8, 90u8, 97u8, 98u8, 99u8, 100u8, 101u8, 102u8, 103u8, 104u8, 105u8, 106u8, 107u8, 108u8, 109u8, 110u8, 111u8, 112u8, 113u8, 114u8, 115u8, 116u8, 117u8, 118u8, 119u8, 120u8, 121u8, 122u8, 48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8, 45u8, 95u8, 0u8], [65u8, 66u8, 67u8, 68u8, 69u8, 70u8, 71u8, 72u8, 73u8, 74u8, 75u8, 76u8, 77u8, 78u8, 79u8, 80u8, 81u8, 82u8, 83u8, 84u8, 85u8, 86u8, 87u8, 88u8, 89u8, 90u8, 97u8, 98u8, 99u8, 100u8, 101u8, 102u8, 103u8, 104u8, 105u8, 106u8, 107u8, 108u8, 109u8, 110u8, 111u8, 112u8, 113u8, 114u8, 115u8, 116u8, 117u8, 118u8, 119u8, 120u8, 121u8, 122u8, 48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8, 43u8, 44u8, 0u8]]);
+static base64_tables: __SlateAlign16<[[u8; 65]; 3]> = __SlateAlign16(
+    [
+        *b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+/\0",
+        *b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_\0",
+        *b"ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789+,\0",
+    ],
+);
 
 // Initialize the base64 reverse mapping for a single character
 // This macro maps a character to its corresponding base64 value,
@@ -607,340 +643,1045 @@ static base64_tables: __SlateAlign16<[[u8; 65]; 3]> = __SlateAlign16([[65u8, 66u
 // Recursive macros to generate multiple Base64 reverse mapping table entries.
 // Each macro generates a sequence of entries in the lookup table:
 // INIT_2 generates 2 entries, INIT_4 generates 4, INIT_8 generates 8, and so on up to INIT_32.
-static base64_rev_maps: __SlateAlign16<[[i8; 256]; 3]> = __SlateAlign16([{
-let mut __t0: [i8; 256] = unsafe { core::mem::zeroed() };
-let __t1 = 1i32.wrapping_neg() as i8;
-let mut __t2: usize = 0;
-while __t2 <= 31 {
-__t0[__t2] = __t1;
-__t2 += 1;
-}
-__t0[32] = 1i32.wrapping_neg() as i8;
-__t0[33] = 1i32.wrapping_neg() as i8;
-__t0[34] = 1i32.wrapping_neg() as i8;
-__t0[35] = 1i32.wrapping_neg() as i8;
-__t0[36] = 1i32.wrapping_neg() as i8;
-__t0[37] = 1i32.wrapping_neg() as i8;
-__t0[38] = 1i32.wrapping_neg() as i8;
-__t0[39] = 1i32.wrapping_neg() as i8;
-__t0[40] = 1i32.wrapping_neg() as i8;
-__t0[41] = 1i32.wrapping_neg() as i8;
-__t0[42] = 1i32.wrapping_neg() as i8;
-__t0[43] = 62i8;
-__t0[44] = 1i32.wrapping_neg() as i8;
-__t0[45] = 1i32.wrapping_neg() as i8;
-__t0[46] = 1i32.wrapping_neg() as i8;
-__t0[47] = 63i8;
-__t0[48] = 52i8;
-__t0[49] = 53i8;
-__t0[50] = 54i8;
-__t0[51] = 55i8;
-__t0[52] = 56i8;
-__t0[53] = 57i8;
-__t0[54] = 58i8;
-__t0[55] = 59i8;
-__t0[56] = 60i8;
-__t0[57] = 61i8;
-__t0[58] = 1i32.wrapping_neg() as i8;
-__t0[59] = 1i32.wrapping_neg() as i8;
-__t0[60] = 1i32.wrapping_neg() as i8;
-__t0[61] = 1i32.wrapping_neg() as i8;
-__t0[62] = 1i32.wrapping_neg() as i8;
-__t0[63] = 1i32.wrapping_neg() as i8;
-__t0[64] = 1i32.wrapping_neg() as i8;
-__t0[65] = 0i8;
-__t0[66] = 1i8;
-__t0[67] = 2i8;
-__t0[68] = 3i8;
-__t0[69] = 4i8;
-__t0[70] = 5i8;
-__t0[71] = 6i8;
-__t0[72] = 7i8;
-__t0[73] = 8i8;
-__t0[74] = 9i8;
-__t0[75] = 10i8;
-__t0[76] = 11i8;
-__t0[77] = 12i8;
-__t0[78] = 13i8;
-__t0[79] = 14i8;
-__t0[80] = 15i8;
-__t0[81] = 16i8;
-__t0[82] = 17i8;
-__t0[83] = 18i8;
-__t0[84] = 19i8;
-__t0[85] = 20i8;
-__t0[86] = 21i8;
-__t0[87] = 22i8;
-__t0[88] = 23i8;
-__t0[89] = 24i8;
-__t0[90] = 25i8;
-__t0[91] = 1i32.wrapping_neg() as i8;
-__t0[92] = 1i32.wrapping_neg() as i8;
-__t0[93] = 1i32.wrapping_neg() as i8;
-__t0[94] = 1i32.wrapping_neg() as i8;
-__t0[95] = 1i32.wrapping_neg() as i8;
-__t0[96] = 1i32.wrapping_neg() as i8;
-__t0[97] = 26i8;
-__t0[98] = 27i8;
-__t0[99] = 28i8;
-__t0[100] = 29i8;
-__t0[101] = 30i8;
-__t0[102] = 31i8;
-__t0[103] = 32i8;
-__t0[104] = 33i8;
-__t0[105] = 34i8;
-__t0[106] = 35i8;
-__t0[107] = 36i8;
-__t0[108] = 37i8;
-__t0[109] = 38i8;
-__t0[110] = 39i8;
-__t0[111] = 40i8;
-__t0[112] = 41i8;
-__t0[113] = 42i8;
-__t0[114] = 43i8;
-__t0[115] = 44i8;
-__t0[116] = 45i8;
-__t0[117] = 46i8;
-__t0[118] = 47i8;
-__t0[119] = 48i8;
-__t0[120] = 49i8;
-__t0[121] = 50i8;
-__t0[122] = 51i8;
-__t0[123] = 1i32.wrapping_neg() as i8;
-__t0[124] = 1i32.wrapping_neg() as i8;
-__t0[125] = 1i32.wrapping_neg() as i8;
-__t0[126] = 1i32.wrapping_neg() as i8;
-__t0[127] = 1i32.wrapping_neg() as i8;
-let __t3 = 1i32.wrapping_neg() as i8;
-let mut __t4: usize = 128;
-while __t4 <= 255 {
-__t0[__t4] = __t3;
-__t4 += 1;
-}
-__t0
-}, {
-let mut __t5: [i8; 256] = unsafe { core::mem::zeroed() };
-let __t6 = 1i32.wrapping_neg() as i8;
-let mut __t7: usize = 0;
-while __t7 <= 31 {
-__t5[__t7] = __t6;
-__t7 += 1;
-}
-__t5[32] = 1i32.wrapping_neg() as i8;
-__t5[33] = 1i32.wrapping_neg() as i8;
-__t5[34] = 1i32.wrapping_neg() as i8;
-__t5[35] = 1i32.wrapping_neg() as i8;
-__t5[36] = 1i32.wrapping_neg() as i8;
-__t5[37] = 1i32.wrapping_neg() as i8;
-__t5[38] = 1i32.wrapping_neg() as i8;
-__t5[39] = 1i32.wrapping_neg() as i8;
-__t5[40] = 1i32.wrapping_neg() as i8;
-__t5[41] = 1i32.wrapping_neg() as i8;
-__t5[42] = 1i32.wrapping_neg() as i8;
-__t5[43] = 1i32.wrapping_neg() as i8;
-__t5[44] = 1i32.wrapping_neg() as i8;
-__t5[45] = 62i8;
-__t5[46] = 1i32.wrapping_neg() as i8;
-__t5[47] = 1i32.wrapping_neg() as i8;
-__t5[48] = 52i8;
-__t5[49] = 53i8;
-__t5[50] = 54i8;
-__t5[51] = 55i8;
-__t5[52] = 56i8;
-__t5[53] = 57i8;
-__t5[54] = 58i8;
-__t5[55] = 59i8;
-__t5[56] = 60i8;
-__t5[57] = 61i8;
-__t5[58] = 1i32.wrapping_neg() as i8;
-__t5[59] = 1i32.wrapping_neg() as i8;
-__t5[60] = 1i32.wrapping_neg() as i8;
-__t5[61] = 1i32.wrapping_neg() as i8;
-__t5[62] = 1i32.wrapping_neg() as i8;
-__t5[63] = 1i32.wrapping_neg() as i8;
-__t5[64] = 1i32.wrapping_neg() as i8;
-__t5[65] = 0i8;
-__t5[66] = 1i8;
-__t5[67] = 2i8;
-__t5[68] = 3i8;
-__t5[69] = 4i8;
-__t5[70] = 5i8;
-__t5[71] = 6i8;
-__t5[72] = 7i8;
-__t5[73] = 8i8;
-__t5[74] = 9i8;
-__t5[75] = 10i8;
-__t5[76] = 11i8;
-__t5[77] = 12i8;
-__t5[78] = 13i8;
-__t5[79] = 14i8;
-__t5[80] = 15i8;
-__t5[81] = 16i8;
-__t5[82] = 17i8;
-__t5[83] = 18i8;
-__t5[84] = 19i8;
-__t5[85] = 20i8;
-__t5[86] = 21i8;
-__t5[87] = 22i8;
-__t5[88] = 23i8;
-__t5[89] = 24i8;
-__t5[90] = 25i8;
-__t5[91] = 1i32.wrapping_neg() as i8;
-__t5[92] = 1i32.wrapping_neg() as i8;
-__t5[93] = 1i32.wrapping_neg() as i8;
-__t5[94] = 1i32.wrapping_neg() as i8;
-__t5[95] = 63i8;
-__t5[96] = 1i32.wrapping_neg() as i8;
-__t5[97] = 26i8;
-__t5[98] = 27i8;
-__t5[99] = 28i8;
-__t5[100] = 29i8;
-__t5[101] = 30i8;
-__t5[102] = 31i8;
-__t5[103] = 32i8;
-__t5[104] = 33i8;
-__t5[105] = 34i8;
-__t5[106] = 35i8;
-__t5[107] = 36i8;
-__t5[108] = 37i8;
-__t5[109] = 38i8;
-__t5[110] = 39i8;
-__t5[111] = 40i8;
-__t5[112] = 41i8;
-__t5[113] = 42i8;
-__t5[114] = 43i8;
-__t5[115] = 44i8;
-__t5[116] = 45i8;
-__t5[117] = 46i8;
-__t5[118] = 47i8;
-__t5[119] = 48i8;
-__t5[120] = 49i8;
-__t5[121] = 50i8;
-__t5[122] = 51i8;
-__t5[123] = 1i32.wrapping_neg() as i8;
-__t5[124] = 1i32.wrapping_neg() as i8;
-__t5[125] = 1i32.wrapping_neg() as i8;
-__t5[126] = 1i32.wrapping_neg() as i8;
-__t5[127] = 1i32.wrapping_neg() as i8;
-let __t8 = 1i32.wrapping_neg() as i8;
-let mut __t9: usize = 128;
-while __t9 <= 255 {
-__t5[__t9] = __t8;
-__t9 += 1;
-}
-__t5
-}, {
-let mut __t10: [i8; 256] = unsafe { core::mem::zeroed() };
-let __t11 = 1i32.wrapping_neg() as i8;
-let mut __t12: usize = 0;
-while __t12 <= 31 {
-__t10[__t12] = __t11;
-__t12 += 1;
-}
-__t10[32] = 1i32.wrapping_neg() as i8;
-__t10[33] = 1i32.wrapping_neg() as i8;
-__t10[34] = 1i32.wrapping_neg() as i8;
-__t10[35] = 1i32.wrapping_neg() as i8;
-__t10[36] = 1i32.wrapping_neg() as i8;
-__t10[37] = 1i32.wrapping_neg() as i8;
-__t10[38] = 1i32.wrapping_neg() as i8;
-__t10[39] = 1i32.wrapping_neg() as i8;
-__t10[40] = 1i32.wrapping_neg() as i8;
-__t10[41] = 1i32.wrapping_neg() as i8;
-__t10[42] = 1i32.wrapping_neg() as i8;
-__t10[43] = 62i8;
-__t10[44] = 63i8;
-__t10[45] = 1i32.wrapping_neg() as i8;
-__t10[46] = 1i32.wrapping_neg() as i8;
-__t10[47] = 1i32.wrapping_neg() as i8;
-__t10[48] = 52i8;
-__t10[49] = 53i8;
-__t10[50] = 54i8;
-__t10[51] = 55i8;
-__t10[52] = 56i8;
-__t10[53] = 57i8;
-__t10[54] = 58i8;
-__t10[55] = 59i8;
-__t10[56] = 60i8;
-__t10[57] = 61i8;
-__t10[58] = 1i32.wrapping_neg() as i8;
-__t10[59] = 1i32.wrapping_neg() as i8;
-__t10[60] = 1i32.wrapping_neg() as i8;
-__t10[61] = 1i32.wrapping_neg() as i8;
-__t10[62] = 1i32.wrapping_neg() as i8;
-__t10[63] = 1i32.wrapping_neg() as i8;
-__t10[64] = 1i32.wrapping_neg() as i8;
-__t10[65] = 0i8;
-__t10[66] = 1i8;
-__t10[67] = 2i8;
-__t10[68] = 3i8;
-__t10[69] = 4i8;
-__t10[70] = 5i8;
-__t10[71] = 6i8;
-__t10[72] = 7i8;
-__t10[73] = 8i8;
-__t10[74] = 9i8;
-__t10[75] = 10i8;
-__t10[76] = 11i8;
-__t10[77] = 12i8;
-__t10[78] = 13i8;
-__t10[79] = 14i8;
-__t10[80] = 15i8;
-__t10[81] = 16i8;
-__t10[82] = 17i8;
-__t10[83] = 18i8;
-__t10[84] = 19i8;
-__t10[85] = 20i8;
-__t10[86] = 21i8;
-__t10[87] = 22i8;
-__t10[88] = 23i8;
-__t10[89] = 24i8;
-__t10[90] = 25i8;
-__t10[91] = 1i32.wrapping_neg() as i8;
-__t10[92] = 1i32.wrapping_neg() as i8;
-__t10[93] = 1i32.wrapping_neg() as i8;
-__t10[94] = 1i32.wrapping_neg() as i8;
-__t10[95] = 1i32.wrapping_neg() as i8;
-__t10[96] = 1i32.wrapping_neg() as i8;
-__t10[97] = 26i8;
-__t10[98] = 27i8;
-__t10[99] = 28i8;
-__t10[100] = 29i8;
-__t10[101] = 30i8;
-__t10[102] = 31i8;
-__t10[103] = 32i8;
-__t10[104] = 33i8;
-__t10[105] = 34i8;
-__t10[106] = 35i8;
-__t10[107] = 36i8;
-__t10[108] = 37i8;
-__t10[109] = 38i8;
-__t10[110] = 39i8;
-__t10[111] = 40i8;
-__t10[112] = 41i8;
-__t10[113] = 42i8;
-__t10[114] = 43i8;
-__t10[115] = 44i8;
-__t10[116] = 45i8;
-__t10[117] = 46i8;
-__t10[118] = 47i8;
-__t10[119] = 48i8;
-__t10[120] = 49i8;
-__t10[121] = 50i8;
-__t10[122] = 51i8;
-__t10[123] = 1i32.wrapping_neg() as i8;
-__t10[124] = 1i32.wrapping_neg() as i8;
-__t10[125] = 1i32.wrapping_neg() as i8;
-__t10[126] = 1i32.wrapping_neg() as i8;
-__t10[127] = 1i32.wrapping_neg() as i8;
-let __t13 = 1i32.wrapping_neg() as i8;
-let mut __t14: usize = 128;
-while __t14 <= 255 {
-__t10[__t14] = __t13;
-__t14 += 1;
-}
-__t10
-}]);
+static base64_rev_maps: __SlateAlign16<[[i8; 256]; 3]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: [i8; 256] = unsafe { core::mem::zeroed() };
+            let __t1 = -1i8;
+            let mut __t2: usize = 0;
+            while __t2 <= 31 {
+                __t0[__t2] = __t1;
+                __t2 += 1;
+            }
+            __t0[32] = -1i8;
+            __t0[33] = -1i8;
+            __t0[34] = -1i8;
+            __t0[35] = -1i8;
+            __t0[36] = -1i8;
+            __t0[37] = -1i8;
+            __t0[38] = -1i8;
+            __t0[39] = -1i8;
+            __t0[40] = -1i8;
+            __t0[41] = -1i8;
+            __t0[42] = -1i8;
+            __t0[43] = 62i8;
+            __t0[44] = -1i8;
+            __t0[45] = -1i8;
+            __t0[46] = -1i8;
+            __t0[47] = 63i8;
+            __t0[48] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t0[49] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t0[50] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t0[51] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t0[52] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t0[53] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t0[54] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t0[55] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t0[56] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t0[57] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t0[58] = -1i8;
+            __t0[59] = -1i8;
+            __t0[60] = -1i8;
+            __t0[61] = -1i8;
+            __t0[62] = -1i8;
+            __t0[63] = -1i8;
+            __t0[64] = -1i8;
+            __t0[65] = 0x40i32.wrapping_add(1i32).wrapping_sub(b'A' as i32) as i8;
+            __t0[66] = 0x40i32.wrapping_add(2i32).wrapping_sub(b'A' as i32) as i8;
+            __t0[67] = 0x40i32
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[68] = 0x40i32.wrapping_add(4i32).wrapping_sub(b'A' as i32) as i8;
+            __t0[69] = 0x40i32
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[70] = 0x40i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[71] = 0x40i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[72] = 0x40i32.wrapping_add(8i32).wrapping_sub(b'A' as i32) as i8;
+            __t0[73] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[74] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[75] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[76] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[77] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[78] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[79] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[80] = 0x40i32.wrapping_add(16i32).wrapping_sub(b'A' as i32) as i8;
+            __t0[81] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[82] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[83] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[84] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[85] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[86] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[87] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[88] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[89] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[90] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t0[91] = -1i8;
+            __t0[92] = -1i8;
+            __t0[93] = -1i8;
+            __t0[94] = -1i8;
+            __t0[95] = -1i8;
+            __t0[96] = -1i8;
+            __t0[97] = 0x60i32
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[98] = 0x60i32
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[99] = 0x60i32
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[100] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[101] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[102] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[103] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[104] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[105] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[106] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[107] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[108] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[109] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[110] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[111] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[112] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[113] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[114] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[115] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[116] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[117] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[118] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[119] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[120] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[121] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[122] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t0[123] = -1i8;
+            __t0[124] = -1i8;
+            __t0[125] = -1i8;
+            __t0[126] = -1i8;
+            __t0[127] = -1i8;
+            let __t3 = -1i8;
+            let mut __t4: usize = 128;
+            while __t4 <= 255 {
+                __t0[__t4] = __t3;
+                __t4 += 1;
+            }
+            __t0
+        },
+        {
+            let mut __t5: [i8; 256] = unsafe { core::mem::zeroed() };
+            let __t6 = -1i8;
+            let mut __t7: usize = 0;
+            while __t7 <= 31 {
+                __t5[__t7] = __t6;
+                __t7 += 1;
+            }
+            __t5[32] = -1i8;
+            __t5[33] = -1i8;
+            __t5[34] = -1i8;
+            __t5[35] = -1i8;
+            __t5[36] = -1i8;
+            __t5[37] = -1i8;
+            __t5[38] = -1i8;
+            __t5[39] = -1i8;
+            __t5[40] = -1i8;
+            __t5[41] = -1i8;
+            __t5[42] = -1i8;
+            __t5[43] = -1i8;
+            __t5[44] = -1i8;
+            __t5[45] = 62i8;
+            __t5[46] = -1i8;
+            __t5[47] = -1i8;
+            __t5[48] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t5[49] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t5[50] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t5[51] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t5[52] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t5[53] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t5[54] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t5[55] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t5[56] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t5[57] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t5[58] = -1i8;
+            __t5[59] = -1i8;
+            __t5[60] = -1i8;
+            __t5[61] = -1i8;
+            __t5[62] = -1i8;
+            __t5[63] = -1i8;
+            __t5[64] = -1i8;
+            __t5[65] = 0x40i32.wrapping_add(1i32).wrapping_sub(b'A' as i32) as i8;
+            __t5[66] = 0x40i32.wrapping_add(2i32).wrapping_sub(b'A' as i32) as i8;
+            __t5[67] = 0x40i32
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[68] = 0x40i32.wrapping_add(4i32).wrapping_sub(b'A' as i32) as i8;
+            __t5[69] = 0x40i32
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[70] = 0x40i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[71] = 0x40i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[72] = 0x40i32.wrapping_add(8i32).wrapping_sub(b'A' as i32) as i8;
+            __t5[73] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[74] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[75] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[76] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[77] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[78] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[79] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[80] = 0x40i32.wrapping_add(16i32).wrapping_sub(b'A' as i32) as i8;
+            __t5[81] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[82] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[83] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[84] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[85] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[86] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[87] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[88] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[89] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[90] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t5[91] = -1i8;
+            __t5[92] = -1i8;
+            __t5[93] = -1i8;
+            __t5[94] = -1i8;
+            __t5[95] = 63i8;
+            __t5[96] = -1i8;
+            __t5[97] = 0x60i32
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[98] = 0x60i32
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[99] = 0x60i32
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[100] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[101] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[102] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[103] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[104] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[105] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[106] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[107] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[108] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[109] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[110] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[111] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[112] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[113] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[114] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[115] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[116] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[117] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[118] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[119] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[120] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[121] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[122] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t5[123] = -1i8;
+            __t5[124] = -1i8;
+            __t5[125] = -1i8;
+            __t5[126] = -1i8;
+            __t5[127] = -1i8;
+            let __t8 = -1i8;
+            let mut __t9: usize = 128;
+            while __t9 <= 255 {
+                __t5[__t9] = __t8;
+                __t9 += 1;
+            }
+            __t5
+        },
+        {
+            let mut __t10: [i8; 256] = unsafe { core::mem::zeroed() };
+            let __t11 = -1i8;
+            let mut __t12: usize = 0;
+            while __t12 <= 31 {
+                __t10[__t12] = __t11;
+                __t12 += 1;
+            }
+            __t10[32] = -1i8;
+            __t10[33] = -1i8;
+            __t10[34] = -1i8;
+            __t10[35] = -1i8;
+            __t10[36] = -1i8;
+            __t10[37] = -1i8;
+            __t10[38] = -1i8;
+            __t10[39] = -1i8;
+            __t10[40] = -1i8;
+            __t10[41] = -1i8;
+            __t10[42] = -1i8;
+            __t10[43] = 62i8;
+            __t10[44] = 63i8;
+            __t10[45] = -1i8;
+            __t10[46] = -1i8;
+            __t10[47] = -1i8;
+            __t10[48] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t10[49] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t10[50] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t10[51] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t10[52] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t10[53] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t10[54] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t10[55] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t10[56] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t10[57] = 0x20i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_add(52i32) as i8;
+            __t10[58] = -1i8;
+            __t10[59] = -1i8;
+            __t10[60] = -1i8;
+            __t10[61] = -1i8;
+            __t10[62] = -1i8;
+            __t10[63] = -1i8;
+            __t10[64] = -1i8;
+            __t10[65] = 0x40i32.wrapping_add(1i32).wrapping_sub(b'A' as i32) as i8;
+            __t10[66] = 0x40i32.wrapping_add(2i32).wrapping_sub(b'A' as i32) as i8;
+            __t10[67] = 0x40i32
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[68] = 0x40i32.wrapping_add(4i32).wrapping_sub(b'A' as i32) as i8;
+            __t10[69] = 0x40i32
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[70] = 0x40i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[71] = 0x40i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[72] = 0x40i32.wrapping_add(8i32).wrapping_sub(b'A' as i32) as i8;
+            __t10[73] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[74] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[75] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[76] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[77] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[78] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[79] = 0x40i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[80] = 0x40i32.wrapping_add(16i32).wrapping_sub(b'A' as i32) as i8;
+            __t10[81] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[82] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[83] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[84] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[85] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[86] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[87] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[88] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[89] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[90] = 0x40i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'A' as i32) as i8;
+            __t10[91] = -1i8;
+            __t10[92] = -1i8;
+            __t10[93] = -1i8;
+            __t10[94] = -1i8;
+            __t10[95] = -1i8;
+            __t10[96] = -1i8;
+            __t10[97] = 0x60i32
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[98] = 0x60i32
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[99] = 0x60i32
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[100] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[101] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[102] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[103] = 0x60i32
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[104] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[105] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[106] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[107] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[108] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[109] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[110] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[111] = 0x60i32
+                .wrapping_add(8i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[112] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[113] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[114] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[115] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[116] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[117] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[118] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[119] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(4i32)
+                .wrapping_add(2i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[120] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[121] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(1i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[122] = 0x60i32
+                .wrapping_add(16i32)
+                .wrapping_add(8i32)
+                .wrapping_add(2i32)
+                .wrapping_sub(b'a' as i32)
+                .wrapping_add(26i32) as i8;
+            __t10[123] = -1i8;
+            __t10[124] = -1i8;
+            __t10[125] = -1i8;
+            __t10[126] = -1i8;
+            __t10[127] = -1i8;
+            let __t13 = -1i8;
+            let mut __t14: usize = 128;
+            while __t14 <= 255 {
+                __t10[__t14] = __t13;
+                __t14 += 1;
+            }
+            __t10
+        },
+    ],
+);
 
 /// base64_encode() - Base64-encode some binary data
 /// @src: the binary data to encode
@@ -954,98 +1695,115 @@ __t10
 /// Return: the length of the resulting Base64-encoded string in bytes.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.base64.base64_encode")]
-extern "C" fn base64_encode(mut src: *const u8, mut srclen: i32, dst: *mut u8, padding: bool, variant: u32) -> i32 {
-let mut ac: u32 = 0;
-let mut cp: *mut u8 = dst;
-let base64_table: *const u8 = unsafe { core::ptr::addr_of!(base64_tables.0[(variant as u32) as usize]) as *const u8 };
-while srclen >= 3 {
-ac = (((unsafe { *src.wrapping_offset(0 as isize) }) as i32) << 16i32 | ((unsafe { *src.wrapping_offset(1 as isize) }) as i32) << 8i32 | ((unsafe { *src.wrapping_offset(2 as isize) }) as i32)) as u32;
-let __v0: *mut u8 = cp;
-cp = __v0.wrapping_offset(1 as isize);
-unsafe {
-*__v0 = *base64_table.wrapping_offset((ac >> 18i32) as isize);
-}
-let __v2: *mut u8 = cp;
-cp = __v2.wrapping_offset(1 as isize);
-unsafe {
-*__v2 = *base64_table.wrapping_offset((ac >> 12i32 & 63) as isize);
-}
-let __v4: *mut u8 = cp;
-cp = __v4.wrapping_offset(1 as isize);
-unsafe {
-*__v4 = *base64_table.wrapping_offset((ac >> 6i32 & 63) as isize);
-}
-let __v6: *mut u8 = cp;
-cp = __v6.wrapping_offset(1 as isize);
-unsafe {
-*__v6 = *base64_table.wrapping_offset((ac & 63) as isize);
-}
-let __v8: *const u8 = src;
-src = __v8.wrapping_offset(3 as isize);
-srclen = srclen.wrapping_sub(3);
-}
-match srclen {
-2 => {
-ac = (((unsafe { *src.wrapping_offset(0 as isize) }) as i32) << 16i32 | ((unsafe { *src.wrapping_offset(1 as isize) }) as i32) << 8i32) as u32;
-let __v13: *mut u8 = cp;
-cp = __v13.wrapping_offset(1 as isize);
-unsafe {
-*__v13 = *base64_table.wrapping_offset((ac >> 18i32) as isize);
-}
-let __v15: *mut u8 = cp;
-cp = __v15.wrapping_offset(1 as isize);
-unsafe {
-*__v15 = *base64_table.wrapping_offset((ac >> 12i32 & 63) as isize);
-}
-let __v17: *mut u8 = cp;
-cp = __v17.wrapping_offset(1 as isize);
-unsafe {
-*__v17 = *base64_table.wrapping_offset((ac >> 6i32 & 63) as isize);
-}
-if padding {
-let __v19: *mut u8 = cp;
-cp = __v19.wrapping_offset(1 as isize);
-unsafe {
-*__v19 = 61;
-}
-}
-}
-1 => {
-ac = (((unsafe { *src.wrapping_offset(0 as isize) }) as i32) << 16i32) as u32;
-let __v22: *mut u8 = cp;
-cp = __v22.wrapping_offset(1 as isize);
-unsafe {
-*__v22 = *base64_table.wrapping_offset((ac >> 18i32) as isize);
-}
-let __v24: *mut u8 = cp;
-cp = __v24.wrapping_offset(1 as isize);
-unsafe {
-*__v24 = *base64_table.wrapping_offset((ac >> 12i32 & 63) as isize);
-}
-if padding {
-let __v26: *mut u8 = cp;
-cp = __v26.wrapping_offset(1 as isize);
-unsafe {
-*__v26 = 61;
-}
-let __v28: *mut u8 = cp;
-cp = __v28.wrapping_offset(1 as isize);
-unsafe {
-*__v28 = 61;
-}
-}
-}
-_ => {
-}
-}
-((unsafe { cp.offset_from(dst as *mut u8) }) as i64) as i32
+extern "C" fn base64_encode(
+    mut src: *const u8,
+    mut srclen: i32,
+    dst: *mut u8,
+    padding: bool,
+    variant: u32,
+) -> i32 {
+    let mut ac: u32 = 0;
+    let mut cp: *mut u8 = dst;
+    let base64_table: *const u8 = core::ptr::addr_of!(base64_tables.0[variant as usize])
+        as *const u8;
+    while srclen >= 3 {
+        ac = ((unsafe { *src.wrapping_offset(0 as isize) as i32 }) << 16i32
+            | (unsafe { *src.wrapping_offset(1 as isize) as i32 }) << 8i32
+            | unsafe { *src.wrapping_offset(2 as isize) as i32 }) as u32;
+        let __v0: *mut u8 = cp;
+        cp = __v0.wrapping_offset(1 as isize);
+        unsafe {
+            *__v0 = *base64_table.wrapping_offset((ac >> 18i32) as isize);
+        }
+        let __v1: *mut u8 = cp;
+        cp = __v1.wrapping_offset(1 as isize);
+        unsafe {
+            *__v1 = *base64_table.wrapping_offset((ac >> 12i32 & 0x3f) as isize);
+        }
+        let __v2: *mut u8 = cp;
+        cp = __v2.wrapping_offset(1 as isize);
+        unsafe {
+            *__v2 = *base64_table.wrapping_offset((ac >> 6i32 & 0x3f) as isize);
+        }
+        let __v3: *mut u8 = cp;
+        cp = __v3.wrapping_offset(1 as isize);
+        unsafe {
+            *__v3 = *base64_table.wrapping_offset((ac & 0x3f) as isize);
+        }
+        src = src.wrapping_offset(3 as isize);
+        srclen = srclen.wrapping_sub(3);
+    }
+    match srclen {
+        2 => {
+            ac = ((unsafe { *src.wrapping_offset(0 as isize) as i32 }) << 16i32
+                | (unsafe { *src.wrapping_offset(1 as isize) as i32 }) << 8i32) as u32;
+            let __v5: *mut u8 = cp;
+            cp = __v5.wrapping_offset(1 as isize);
+            unsafe {
+                *__v5 = *base64_table.wrapping_offset((ac >> 18i32) as isize);
+            }
+            let __v6: *mut u8 = cp;
+            cp = __v6.wrapping_offset(1 as isize);
+            unsafe {
+                *__v6 = *base64_table.wrapping_offset((ac >> 12i32 & 0x3f) as isize);
+            }
+            let __v7: *mut u8 = cp;
+            cp = __v7.wrapping_offset(1 as isize);
+            unsafe {
+                *__v7 = *base64_table.wrapping_offset((ac >> 6i32 & 0x3f) as isize);
+            }
+            if padding {
+                let __v8: *mut u8 = cp;
+                cp = __v8.wrapping_offset(1 as isize);
+                unsafe {
+                    *__v8 = b'=';
+                }
+            }
+        }
+        1 => {
+            ac = ((unsafe { *src.wrapping_offset(0 as isize) as i32 }) << 16i32) as u32;
+            let __v10: *mut u8 = cp;
+            cp = __v10.wrapping_offset(1 as isize);
+            unsafe {
+                *__v10 = *base64_table.wrapping_offset((ac >> 18i32) as isize);
+            }
+            let __v11: *mut u8 = cp;
+            cp = __v11.wrapping_offset(1 as isize);
+            unsafe {
+                *__v11 = *base64_table.wrapping_offset((ac >> 12i32 & 0x3f) as isize);
+            }
+            if padding {
+                let __v12: *mut u8 = cp;
+                cp = __v12.wrapping_offset(1 as isize);
+                unsafe {
+                    *__v12 = b'=';
+                }
+                let __v13: *mut u8 = cp;
+                cp = __v13.wrapping_offset(1 as isize);
+                unsafe {
+                    *__v13 = b'=';
+                }
+            }
+        }
+        _ => {}
+    }
+    unsafe { (cp.offset_from(dst as *mut u8) as i64) as i32 }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_base64_encode: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_base64_decode: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym base64_encode, sym base64_decode, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_base64_encode: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_base64_decode: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym base64_encode,
+    sym base64_decode,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_base64_encode_5: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, *mut u8, bool, u32) -> i32>, *mut ()>(Some(base64_encode)) };
+static mut __UNIQUE_ID_addressable_base64_encode_5: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, *mut u8, bool, u32) -> i32>, *mut ()>(
+        Some(base64_encode),
+    )
+};
 
 // base64_decode() - Base64-decode a string
 // @src: the string to decode.  Doesn't need to be NUL-terminated.
@@ -1060,4 +1818,8 @@ static mut __UNIQUE_ID_addressable_base64_encode_5: *mut () = unsafe { core::mem
 // 	   or -1 if the string isn't a valid Base64 string.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_base64_decode_6: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, *mut u8, bool, u32) -> i32>, *mut ()>(Some(base64_decode)) };
+static mut __UNIQUE_ID_addressable_base64_decode_6: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, i32, *mut u8, bool, u32) -> i32>, *mut ()>(
+        Some(base64_decode),
+    )
+};

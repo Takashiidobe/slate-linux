@@ -585,9 +585,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1467,37 +1464,7 @@
 //
 // xadd() is locked when multiple CPUs are online
 // Operation is not supported
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2241,118 +2208,215 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// @a is a power of 2 value
 macro_rules! ALIGN__2 {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL__2!($x, $a)
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL!($x, $a)
+    };
 }
 
 macro_rules! BITMAP_LAST_WORD_MASK {
-($nbits:expr) => {
-18446744073709551615u64 >> ($nbits.wrapping_neg() & 63u32)
-};
+    ($nbits:expr) => {
+        !0u64 >> ($nbits.wrapping_neg() & (64i32.wrapping_sub(1i32) as u32))
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const IRQ_AFFINITY_MAX_SETS: i32 = 4i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
-macro_rules! __ALIGN_KERNEL__2 {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as u32).wrapping_sub(1))
-};
+macro_rules! __ALIGN_KERNEL {
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u32).wrapping_sub(1))
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __const_hweight16 {
-($w:expr) => {
-__const_hweight8!($w).wrapping_add(__const_hweight8!(($w) >> 8i32))
-};
+    ($w:expr) => {
+        __const_hweight8!($w).wrapping_add(__const_hweight8!(($w) >> 8i32))
+    };
 }
 
 macro_rules! __const_hweight32 {
-($w:expr) => {
-__const_hweight16!($w).wrapping_add(__const_hweight16!(($w) >> 16i32))
-};
+    ($w:expr) => {
+        __const_hweight16!($w).wrapping_add(__const_hweight16!(($w) >> 16i32))
+    };
 }
 
 macro_rules! __const_hweight64 {
-($w:expr) => {
-__const_hweight32!($w).wrapping_add(__const_hweight32!(($w) >> 32i32))
-};
+    ($w:expr) => {
+        __const_hweight32!($w).wrapping_add(__const_hweight32!(($w) >> 32i32))
+    };
 }
 
 /// Compile time versions of __arch_hweightN()
 macro_rules! __const_hweight8 {
-($w:expr) => {
-((($w) & 1u64 != 0) as i32).wrapping_add((($w) & 2u64 != 0) as i32).wrapping_add((($w) & 4u64 != 0) as i32).wrapping_add((($w) & 8u64 != 0) as i32).wrapping_add((($w) & 16u64 != 0) as i32).wrapping_add((($w) & 32u64 != 0) as i32).wrapping_add((($w) & 64u64 != 0) as i32).wrapping_add((($w) & 128u64 != 0) as i32) as u32
-};
+    ($w:expr) => {
+        (!(!(($w) & 1u64 << 0i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 1i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 2i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 3i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 4i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 5i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 6i32 != 0)) as i32)
+            .wrapping_add(!(!(($w) & 1u64 << 7i32 != 0)) as i32) as u32
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2362,21 +2426,21 @@ macro_rules! __const_hweight8 {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2401,28 +2465,35 @@ ____or!()
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__4 {
-($ux:expr) => {
-if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u32>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__3!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u32>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
-macro_rules! __types_ok__6 {
-($ux:expr, $uy:expr) => {
-__sign_use__4!($ux) & __sign_use__4!($uy)
-};
+macro_rules! __types_ok__4 {
+    ($ux:expr, $uy:expr) => {
+        __sign_use__4!($ux) & __sign_use__4!($uy)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! bitmap_size {
-($nbits:expr) => {
-ALIGN__2!($nbits, 64i32) / 8
-};
+    ($nbits:expr) => {
+        ALIGN__2!($nbits, 64i32) / 8
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2435,17 +2506,19 @@ ALIGN__2!($nbits, 64i32) / 8
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// cpumask_bits - get the bits in a cpumask
@@ -2454,9 +2527,9 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// You should only assume nr_cpu_ids bits of this mask are valid.  This is
 /// a macro so it's const-correct.
 macro_rules! cpumask_bits__2 {
-($maskp:expr) => {
-unsafe { (*$maskp).bits.as_mut_ptr() as *mut u64 }
-};
+    ($maskp:expr) => {
+        unsafe { (*$maskp).bits.as_mut_ptr() }
+    };
 }
 
 /// cpumask_bits - get the bits in a cpumask
@@ -2465,55 +2538,57 @@ unsafe { (*$maskp).bits.as_mut_ptr() as *mut u64 }
 /// You should only assume nr_cpu_ids bits of this mask are valid.  This is
 /// a macro so it's const-correct.
 macro_rules! cpumask_bits {
-($maskp:expr) => {
-unsafe { (*$maskp).bits.as_ptr() as *const u64 }
-};
+    ($maskp:expr) => {
+        unsafe { (*$maskp).bits.as_ptr() }
+    };
 }
 
 macro_rules! hweight32 {
-($w:expr) => {
-{
-let __v: u32 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
-__const_hweight32!($w)
-} else {
-__arch_hweight32(($w) as u32)
-};
-__v
-}
-};
+    ($w:expr) => {
+        {
+            let __v: u32 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
+                __const_hweight32!($w)
+            } else {
+                __arch_hweight32(($w) as u32)
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! hweight64 {
-($w:expr) => {
-{
-let __v: u64 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
-__const_hweight64!($w) as u64
-} else {
-__arch_hweight64($w)
-};
-__v
-}
-};
+    ($w:expr) => {
+        {
+            let __v: u64 = if unsafe { __slate_intrinsic_f217c4720f04f6db($w) } {
+                __const_hweight64!($w) as u64
+            } else {
+                __arch_hweight64($w)
+            };
+            __v
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__3 {
-() => {
-(1i32.wrapping_neg() as u32) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u32) < (1i32 as u32)
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
+const large_cpumask_bits: u32 = 64i32 as u32;
+
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2524,10 +2599,13 @@ macro_rules! likely {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
+
+const small_cpumask_bits: u32 = 64i32 as u32;
 
 /// Useful shorthand for "is this condition known at compile-time?"
 ///
@@ -2535,21 +2613,21 @@ macro_rules! small_const_nbits {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2580,7 +2658,7 @@ unsafe extern "llvm-intrinsic" {
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely__2!(overflow) != 0
+    unlikely__2!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -2603,33 +2681,39 @@ unlikely__2!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
-}
-
-#[inline(always)]
-fn __arch_hweight32(mut w: u32) -> u32 {
-let mut res: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tcall __sw_hweight32\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntl %edi, %eax\n775:\n.popsection\n", lateout("ax") __t0, in("di") w as u32, options(pure, nomem, att_syntax));
-res = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-res
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[inline(always)]
-fn __arch_hweight64(mut w: u64) -> u64 {
-let mut res: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tcall __sw_hweight64\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntq %rdi, %rax\n775:\n.popsection\n", lateout("ax") __t0, in("di") w as u64, options(pure, nomem, att_syntax));
-res = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
+fn __arch_hweight32(w: u32) -> u32 {
+    let mut res: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tcall __sw_hweight32\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntl %edi, %eax\n775:\n.popsection\n",
+            lateout("ax") res,
+            in("di") w,
+            options(pure, nomem, att_syntax),
+        );
+    }
+    res
 }
-res
+
+#[inline(always)]
+fn __arch_hweight64(w: u64) -> u64 {
+    let mut res: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tcall __sw_hweight64\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntq %rdi, %rax\n775:\n.popsection\n",
+            lateout("ax") res,
+            in("di") w,
+            options(pure, nomem, att_syntax),
+        );
+    }
+    res
 }
 
 // The following macros are non-atomic versions of their non-underscored
@@ -2637,12 +2721,12 @@ res
 // Check that the bitops prototypes are sane
 #[inline(always)]
 fn hweight_long(w: u64) -> u64 {
-let __v0: u64 = if (core::mem::size_of::<u64>() as u64) == 4 {
-hweight32!(w) as u64
-} else {
-hweight64!(w)
-};
-__v0
+    let __v0: u64 = if (core::mem::size_of::<u64>() as u64) == 4 {
+        hweight32!(w) as u64
+    } else {
+        hweight64!(w as u64)
+    };
+    __v0
 }
 
 // assign_bit - Assign value to a bit in memory
@@ -2659,24 +2743,45 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[inline(always)]
 fn bitmap_copy(dst: *mut u64, src: *const u64, nbits: u32) {
-let len: u32 = bitmap_size!(nbits);
-if small_const_nbits!(nbits) {
-unsafe {
-*dst = *src;
+    let len: u32 = bitmap_size!(nbits);
+    if small_const_nbits!(nbits) {
+        unsafe {
+            *dst = *src;
+        }
+    } else {
+        unsafe { memcpy(dst as *mut (), src as *const (), len as u64) };
+    }
 }
-} else {
-unsafe { memcpy(dst as *mut (), src as *const (), len as u64) };
-}
-}
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2690,10 +2795,10 @@ mod __slate_bits {
 
 #[inline(always)]
 fn bitmap_weight(src: *const u64, nbits: u32) -> u32 {
-if small_const_nbits!(nbits) {
-return hweight_long((unsafe { *src }) & BITMAP_LAST_WORD_MASK!(nbits)) as u32;
-}
-unsafe { __bitmap_weight(src, nbits) }
+    if small_const_nbits!(nbits) {
+        return hweight_long((unsafe { *src }) & BITMAP_LAST_WORD_MASK!(nbits)) as u32;
+    }
+    unsafe { __bitmap_weight(src, nbits) }
 }
 
 #[repr(C)]
@@ -2702,7 +2807,6 @@ struct cpumask {
     bits: [u64; 1],
 }
 
-
 // for_each_cpu - iterate over every cpu in a mask
 // @cpu: the (optionally unsigned) integer iterator
 // @mask: the cpumask pointer
@@ -2710,12 +2814,12 @@ struct cpumask {
 // After the loop, cpu is >= nr_cpu_ids.
 #[inline(always)]
 fn cpumask_weight(srcp: *const cpumask) -> u32 {
-bitmap_weight(cpumask_bits!(srcp), 64u32)
+    bitmap_weight(cpumask_bits!(srcp), small_cpumask_bits)
 }
 
 #[inline(always)]
 fn cpumask_copy(dstp: *mut cpumask, srcp: *const cpumask) {
-bitmap_copy(cpumask_bits__2!(dstp), cpumask_bits!(srcp), 64u32);
+    bitmap_copy(cpumask_bits__2!(dstp), cpumask_bits!(srcp), large_cpumask_bits);
 }
 
 // to_cpumask - convert a NR_CPUS bitmap to a struct cpumask *
@@ -2733,7 +2837,6 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag {
@@ -2741,9 +2844,8 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -2757,7 +2859,6 @@ struct irq_affinity {
     r#priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_affinity_desc {
@@ -2765,40 +2866,42 @@ struct irq_affinity_desc {
     __slate_bits_0: __slate_bits::__SlateBits22U0,
 }
 
-
 #[unsafe(no_mangle)]
-extern "C" fn irq_calc_affinity_vectors(minvec: u32, maxvec: u32, affd: *const irq_affinity) -> u32 {
-let resv: u32 = unsafe { (*affd).pre_vectors }.wrapping_add(unsafe { (*affd).post_vectors });
-let mut set_vecs: u32 = 0;
-if resv > minvec {
-return 0;
-}
-if (unsafe { (*affd).calc_sets }) != None {
-set_vecs = maxvec.wrapping_sub(resv);
-} else {
-set_vecs = cpumask_weight((unsafe { core::ptr::addr_of_mut!(__cpu_possible_mask) }) as *const cpumask);
-}
-let mut __v0: u32;
-let __UNIQUE_ID_x__461: u32 = set_vecs;
-let __UNIQUE_ID_y__462: u32 = maxvec.wrapping_sub(resv);
-loop {
-if __types_ok__6!(__UNIQUE_ID_x__461, __UNIQUE_ID_y__462) == 0 {
-unsafe { __compiletime_assert_463() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__461 < __UNIQUE_ID_y__462 { __UNIQUE_ID_x__461 } else { __UNIQUE_ID_y__462 };
-resv.wrapping_add(__v0)
+extern "C" fn irq_calc_affinity_vectors(
+    minvec: u32,
+    maxvec: u32,
+    affd: *const irq_affinity,
+) -> u32 {
+    let resv: u32 = unsafe { (*affd).pre_vectors.wrapping_add((*affd).post_vectors) };
+    let mut set_vecs: u32 = 0;
+    if resv > minvec {
+        return 0;
+    }
+    if (unsafe { (*affd).calc_sets }) != None {
+        set_vecs = maxvec.wrapping_sub(resv);
+    } else {
+        set_vecs = cpumask_weight(
+            core::ptr::addr_of_mut!(__cpu_possible_mask) as *const cpumask,
+        );
+    }
+    let mut __v0: u32;
+    let __UNIQUE_ID_x__461: u32 = set_vecs;
+    let __UNIQUE_ID_y__462: u32 = maxvec.wrapping_sub(resv);
+    if __types_ok__4!(__UNIQUE_ID_x__461, __UNIQUE_ID_y__462) == 0 {
+        unsafe { __compiletime_assert_463() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__461 < __UNIQUE_ID_y__462 {
+        __UNIQUE_ID_x__461
+    } else {
+        __UNIQUE_ID_y__462
+    };
+    resv.wrapping_add(__v0)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2806,145 +2909,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_209() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("210: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 210b - ., 3; .popsection\n# {0}", const 210 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_209() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "210: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 210b - ., 3; .popsection\n# {0}",
+                const 210i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -2956,17 +3072,15 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // Returns: Newly allocated pointer to (first) @TYPE of @COUNT-many
 // allocated @TYPE objects, or NULL on failure.
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[unsafe(link_section = ".text.slate_distinct.affinity.default_calc_sets")]
 extern "C" fn default_calc_sets(affd: *mut irq_affinity, affvecs: u32) {
-unsafe {
-(*affd).nr_sets = 1;
-}
-unsafe {
-*((*affd).set_size.as_mut_ptr() as *mut u32).wrapping_offset(0 as isize) = affvecs;
-}
+    unsafe {
+        (*affd).nr_sets = 1;
+        *(*affd).set_size.as_mut_ptr().wrapping_offset(0 as isize) = affvecs;
+    }
 }
 
 /// irq_create_affinity_masks - Create affinity masks for multiqueue spreading
@@ -2975,142 +3089,199 @@ unsafe {
 ///
 /// Returns the irq_affinity_desc pointer or NULL if allocation failed.
 #[unsafe(no_mangle)]
-extern "C" fn irq_create_affinity_masks(nvecs: u32, affd: *mut irq_affinity) -> *mut irq_affinity_desc {
-let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_10: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut affvecs: u32 = 0;
-// Fill out vectors at the beginning that don't need affinity
-let mut curvec: u32 = 0;
-let mut usedvecs: u32 = 0;
-// Spread on present CPUs starting from affd->pre_vectors. If we
-// have multiple sets, build each sets affinity mask separately.
-let mut i: u32 = 0;
-let mut masks: *mut irq_affinity_desc = core::ptr::null_mut::<irq_affinity_desc>();
-// Determine the number of vectors which need interrupt affinities
-// assigned. If the pre/post request exhausts the available vectors
-// then nothing to do here except for invoking the calc_sets()
-// callback so the device driver can adjust to the situation.
-if nvecs > unsafe { (*affd).pre_vectors }.wrapping_add(unsafe { (*affd).post_vectors }) {
-affvecs = nvecs.wrapping_sub(unsafe { (*affd).pre_vectors }).wrapping_sub(unsafe { (*affd).post_vectors });
-} else {
-affvecs = 0;
-}
-// Simple invocations do not provide a calc_sets() callback. Install
-// the generic one.
-if (unsafe { (*affd).calc_sets }) == None {
-unsafe {
-(*affd).calc_sets = Some(default_calc_sets);
-}
-}
-// Recalculate the sets
-unsafe { unsafe { (*affd).calc_sets }.unwrap()(affd, affvecs) };
-let mut __v0: i64;
-let __ret_warn_on: i32 = ((unsafe { (*affd).nr_sets }) > 4) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("459: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 459b - ., 3; .popsection\n# {0}", const 459 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_irq_create_affinity_masks_1, sym __slate_asm_string_irq_create_affinity_masks_2, const 52 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("460: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 460b - ., 4; .popsection\n# {0}", const 460 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return core::ptr::null_mut::<irq_affinity_desc>();
-}
-// Nothing to assign?
-if affvecs == 0 {
-return core::ptr::null_mut::<irq_affinity_desc>();
-}
-let mut __v5: *mut irq_affinity_desc;
-let __obj_size: u64 = size_mul(core::mem::size_of::<irq_affinity_desc>() as u64, nvecs as u64);
-let mut __v6: *mut ();
-let mut __v7: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_8 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_8)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_10 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_10)
-} });
-}
-__v7 = _res;
-__v6 = __v7;
-__v5 = __v6 as *mut irq_affinity_desc;
-masks = __v5;
-if masks.is_null() {
-return core::ptr::null_mut::<irq_affinity_desc>();
-}
-while curvec < unsafe { (*affd).pre_vectors } {
-cpumask_copy(unsafe { core::ptr::addr_of_mut!((*masks.wrapping_offset(curvec as isize)).mask) }, (unsafe { core::ptr::addr_of_mut!(irq_default_affinity) as *mut cpumask }) as *const cpumask);
-curvec = curvec.wrapping_add(1);
-}
-while i < unsafe { (*affd).nr_sets } {
-let mut nr_masks: u32 = 0;
-let this_vecs: u32 = unsafe { *((*affd).set_size.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) };
-let result: *mut cpumask = unsafe { group_cpus_evenly(this_vecs, core::ptr::addr_of_mut!(nr_masks)) };
-if result.is_null() {
-unsafe { kfree(masks as *const ()) };
-return core::ptr::null_mut::<irq_affinity_desc>();
-}
-let mut j: i32 = 0;
-while (j as u32) < nr_masks {
-cpumask_copy(unsafe { core::ptr::addr_of_mut!((*masks.wrapping_offset(curvec.wrapping_add(j as u32) as isize)).mask) }, result.wrapping_offset(j as isize) as *const cpumask);
-j = j.wrapping_add(1);
-}
-unsafe { kfree(result as *const ()) };
-curvec = curvec.wrapping_add(nr_masks);
-usedvecs = usedvecs.wrapping_add(nr_masks);
-i = i.wrapping_add(1);
-}
-// Fill out vectors at the end that don't need affinity
-if usedvecs >= affvecs {
-curvec = unsafe { (*affd).pre_vectors }.wrapping_add(affvecs);
-} else {
-curvec = unsafe { (*affd).pre_vectors }.wrapping_add(usedvecs);
-}
-while curvec < nvecs {
-cpumask_copy(unsafe { core::ptr::addr_of_mut!((*masks.wrapping_offset(curvec as isize)).mask) }, (unsafe { core::ptr::addr_of_mut!(irq_default_affinity) as *mut cpumask }) as *const cpumask);
-curvec = curvec.wrapping_add(1);
-}
-// Mark the managed interrupts
-i = unsafe { (*affd).pre_vectors };
-while i < nvecs.wrapping_sub(unsafe { (*affd).post_vectors }) {
-unsafe {
-(*masks.wrapping_offset(i as isize)).__slate_bits_0.__set_is_managed(1u32);
-}
-i = i.wrapping_add(1);
-}
-masks
+extern "C" fn irq_create_affinity_masks(
+    nvecs: u32,
+    affd: *mut irq_affinity,
+) -> *mut irq_affinity_desc {
+    let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut affvecs: u32 = 0;
+    let mut curvec: u32 = 0;
+    let mut usedvecs: u32 = 0;
+    let mut i: u32 = 0;
+    let mut masks: *mut irq_affinity_desc = core::ptr::null_mut::<irq_affinity_desc>();
+    // Determine the number of vectors which need interrupt affinities
+    // assigned. If the pre/post request exhausts the available vectors
+    // then nothing to do here except for invoking the calc_sets()
+    // callback so the device driver can adjust to the situation.
+    if nvecs > unsafe { (*affd).pre_vectors.wrapping_add((*affd).post_vectors) } {
+        affvecs = nvecs
+            .wrapping_sub(unsafe { (*affd).pre_vectors })
+            .wrapping_sub(unsafe { (*affd).post_vectors });
+    } else {
+        affvecs = 0;
+    }
+    // Simple invocations do not provide a calc_sets() callback. Install
+    // the generic one.
+    if (unsafe { (*affd).calc_sets }) == None {
+        unsafe {
+            (*affd).calc_sets = Some(default_calc_sets);
+        }
+    }
+    // Recalculate the sets
+    unsafe { (*affd).calc_sets.unwrap()(affd, affvecs) };
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = ((unsafe { (*affd).nr_sets })
+        > (IRQ_AFFINITY_MAX_SETS as u32)) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "459: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 459b - ., 3; .popsection\n# {0}",
+                const 459i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_irq_create_affinity_masks_1,
+                sym __slate_asm_string_irq_create_affinity_masks_2,
+                const 52i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "460: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 460b - ., 4; .popsection\n# {0}",
+                const 460i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return core::ptr::null_mut::<irq_affinity_desc>();
+    }
+    // Nothing to assign?
+    if affvecs == 0 {
+        return core::ptr::null_mut::<irq_affinity_desc>();
+    }
+    let mut __v3: *mut irq_affinity_desc;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<irq_affinity_desc>() as u64,
+        nvecs as u64,
+    );
+    let mut __v4: *mut ();
+    let mut __v5: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_6 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_6)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_7)
+                }
+            },
+        );
+    }
+    __v5 = _res;
+    __v4 = __v5;
+    __v3 = __v4 as *mut irq_affinity_desc;
+    masks = __v3;
+    if ::slate_support::opaque_is_null(masks) {
+        return core::ptr::null_mut::<irq_affinity_desc>();
+    }
+    // Fill out vectors at the beginning that don't need affinity
+    curvec = 0;
+    while curvec < unsafe { (*affd).pre_vectors } {
+        cpumask_copy(
+            unsafe {
+                core::ptr::addr_of_mut!((*masks.wrapping_offset(curvec as isize)).mask)
+            },
+            core::ptr::addr_of_mut!(irq_default_affinity) as *const cpumask,
+        );
+        curvec = curvec.wrapping_add(1);
+    }
+    // Spread on present CPUs starting from affd->pre_vectors. If we
+    // have multiple sets, build each sets affinity mask separately.
+    i = 0;
+    usedvecs = 0;
+    while i < unsafe { (*affd).nr_sets } {
+        let mut nr_masks: u32 = 0;
+        let this_vecs: u32 = unsafe {
+            *(*affd).set_size.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        let result: *mut cpumask = unsafe {
+            group_cpus_evenly(this_vecs, core::ptr::addr_of_mut!(nr_masks))
+        };
+        if ::slate_support::opaque_is_null(result) {
+            unsafe { kfree(masks as *const ()) };
+            return core::ptr::null_mut::<irq_affinity_desc>();
+        }
+        let mut j: i32 = 0;
+        while (j as u32) < nr_masks {
+            cpumask_copy(
+                unsafe {
+                    core::ptr::addr_of_mut!((*masks
+                        .wrapping_offset(curvec.wrapping_add(j as u32) as isize)).mask)
+                },
+                result.wrapping_offset(j as isize) as *const cpumask,
+            );
+            j = j.wrapping_add(1);
+        }
+        unsafe { kfree(result as *const ()) };
+        curvec = curvec.wrapping_add(nr_masks);
+        usedvecs = usedvecs.wrapping_add(nr_masks);
+        i = i.wrapping_add(1);
+    }
+    // Fill out vectors at the end that don't need affinity
+    if usedvecs >= affvecs {
+        curvec = unsafe { (*affd).pre_vectors.wrapping_add(affvecs) };
+    } else {
+        curvec = unsafe { (*affd).pre_vectors.wrapping_add(usedvecs) };
+    }
+    while curvec < nvecs {
+        cpumask_copy(
+            unsafe {
+                core::ptr::addr_of_mut!((*masks.wrapping_offset(curvec as isize)).mask)
+            },
+            core::ptr::addr_of_mut!(irq_default_affinity) as *const cpumask,
+        );
+        curvec = curvec.wrapping_add(1);
+    }
+    // Mark the managed interrupts
+    i = unsafe { (*affd).pre_vectors };
+    while i < nvecs.wrapping_sub(unsafe { (*affd).post_vectors }) {
+        unsafe {
+            (*masks.wrapping_offset(i as isize)).__slate_bits_0.__set_is_managed(1u32)
+        };
+        i = i.wrapping_add(1);
+    }
+    masks
 }
 
 // irq_calc_affinity_vectors - Calculate the optimal number of vectors
 // @minvec:	The minimum number of vectors available
 // @maxvec:	The maximum number of vectors available
 // @affd:	Description of the affinity requirements
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
 static __slate_asm_string_irq_create_affinity_masks_1: [u8; 1] = *b"\0";
 

@@ -265,15 +265,15 @@
 /// (Typed on and submitted from hpa's mobile phone.)
 #[unsafe(no_mangle)]
 extern "C" fn num_digits(mut val: i32) -> i32 {
-let mut m: i64 = 10;
-let mut d: i32 = 1;
-if val < 0 {
-d = d.wrapping_add(1);
-val = val.wrapping_neg();
-}
-while (val as i64) >= m {
-m = m.wrapping_mul(10);
-d = d.wrapping_add(1);
-}
-d
+    let mut m: i64 = 10;
+    let mut d: i32 = 1;
+    if val < 0 {
+        d = d.wrapping_add(1);
+        val = val.wrapping_neg();
+    }
+    while (val as i64) >= m {
+        m = m.wrapping_mul(10);
+        d = d.wrapping_add(1);
+    }
+    d
 }

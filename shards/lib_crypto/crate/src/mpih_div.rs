@@ -2428,23 +2428,24 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const BITS_PER_LONG: i32 = 64i32;
+
+const BITS_PER_MPI_LIMB: i32 = 64i32;
+
 macro_rules! MPN_COPY_DECR {
-($d:expr, $s:expr, $n:expr) => {
-loop {
-let mut _i: i32 = $n.wrapping_sub(1);
-while _i >= 0 {
-unsafe {
-*$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
+    ($d:expr, $s:expr, $n:expr) => {
+        let mut _i: i32 = 0;
+        _i = $n.wrapping_sub(1);
+        while _i >= 0 {
+            unsafe {
+                *$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
+            }
+            _i = _i.wrapping_sub(1);
+        }
+    };
 }
-let __v: i32 = _i;
-_i = __v.wrapping_sub(1);
-}
-if true {
-break;
-}
-}
-};
-}
+
+const UDIV_NEEDS_NORMALIZATION: i32 = 1i32;
 
 /// Divide the two-limb number in (NH,,NL) by D, with DI being the largest
 /// limb not larger than (2**(2*BITS_PER_MP_LIMB))/D - (2**BITS_PER_MP_LIMB).
@@ -2453,132 +2454,74 @@ break;
 /// has to be set.  Put the quotient in Q and the remainder in R.
 /// DI is 2**BITS_PER_MPI_LIMB too small
 macro_rules! UDIV_QRNND_PREINV {
-($q:expr, $r:expr, $nh:expr, $nl:expr, $d:expr, $di:expr) => {
-loop {
-let mut _ql: u64 = 0;
-let mut _q: u64 = 0;
-let mut _r: u64 = 0;
-let mut _xh: u64 = 0;
-let mut _xl: u64 = 0;
-umul_ppmm!(_q, _ql, $nh, $di);
-let __v: u64 = _q;
-_q = __v.wrapping_add($nh);
-umul_ppmm!(_xh, _xl, _q, $d);
-sub_ddmmss__2!(_xh, _r, $nh, $nl, _xh, _xl);
-if _xh != 0 {
-sub_ddmmss!(_xh, _r, _xh, _r, 0i32, $d);
-_q = _q.wrapping_add(1);
-if _xh != 0 {
-sub_ddmmss!(_xh, _r, _xh, _r, 0i32, $d);
-_q = _q.wrapping_add(1);
-}
-}
-if _r >= $d {
-let __v7: u64 = _r;
-_r = __v7.wrapping_sub($d);
-_q = _q.wrapping_add(1);
-}
-$r = _r;
-unsafe {
-$q = _q;
-}
-if true {
-break;
-}
-}
-};
+    ($q:expr, $r:expr, $nh:expr, $nl:expr, $d:expr, $di:expr) => {
+        let mut _ql: u64 = 0;
+        let mut _q: u64 = 0;
+        let mut _r: u64 = 0;
+        let mut _xh: u64 = 0;
+        let mut _xl: u64 = 0;
+        umul_ppmm!(_q, _ql, $nh, $di);
+        _q = _q.wrapping_add($nh);
+        umul_ppmm!(_xh, _xl, _q, $d);
+        sub_ddmmss__2!(_xh, _r, $nh, $nl, _xh, _xl);
+        if _xh != 0 {
+            sub_ddmmss!(_xh, _r, _xh, _r, 0i32, $d);
+            _q = _q.wrapping_add(1);
+            if _xh != 0 {
+                sub_ddmmss!(_xh, _r, _xh, _r, 0i32, $d);
+                _q = _q.wrapping_add(1);
+            }
+        }
+        if _r >= $d {
+            _r = _r.wrapping_sub($d);
+            _q = _q.wrapping_add(1);
+        }
+        $r = _r;
+        $q = _q;
+    };
 }
 
-/// Divide the two-limb number in (NH,,NL) by D, with DI being the largest
-/// limb not larger than (2**(2*BITS_PER_MP_LIMB))/D - (2**BITS_PER_MP_LIMB).
-/// If this would yield overflow, DI should be the largest possible number
-/// (i.e., only ones).  For correct operation, the most significant bit of D
-/// has to be set.  Put the quotient in Q and the remainder in R.
-/// DI is 2**BITS_PER_MPI_LIMB too small
-macro_rules! UDIV_QRNND_PREINV__2 {
-($q:expr, $r:expr, $nh:expr, $nl:expr, $d:expr, $di:expr) => {
-loop {
-let mut _ql: u64 = 0;
-let mut _q: u64 = 0;
-let mut _r: u64 = 0;
-let mut _xh: u64 = 0;
-let mut _xl: u64 = 0;
-umul_ppmm!(_q, _ql, $nh, $di);
-let __v: u64 = _q;
-_q = __v.wrapping_add($nh);
-umul_ppmm!(_xh, _xl, _q, $d);
-sub_ddmmss__2!(_xh, _r, $nh, $nl, _xh, _xl);
-if _xh != 0 {
-sub_ddmmss!(_xh, _r, _xh, _r, 0i32, $d);
-_q = _q.wrapping_add(1);
-if _xh != 0 {
-sub_ddmmss!(_xh, _r, _xh, _r, 0i32, $d);
-_q = _q.wrapping_add(1);
-}
-}
-if _r >= $d {
-let __v7: u64 = _r;
-_r = __v7.wrapping_sub($d);
-_q = _q.wrapping_add(1);
-}
-$r = _r;
-$q = _q;
-if true {
-break;
-}
-}
-};
-}
+const UDIV_TIME: i32 = 1i32;
+
+const UMUL_TIME: i32 = 1i32;
 
 macro_rules! __ll_highpart {
-($t:expr) => {
-(($t) as u64) >> 32i32
-};
+    ($t:expr) => {
+        (($t) as u64) >> 64i32 / 2i32
+    };
 }
 
 macro_rules! __ll_lowpart {
-($t:expr) => {
-(($t) as u64) & 4294967295u64
-};
+    ($t:expr) => {
+        (($t) as u64) & ((1i32 as u64) << 64i32 / 2i32).wrapping_sub(1)
+    };
 }
 
 macro_rules! add_ssaaaa {
-($sh:expr, $sl:expr, $ah:expr, $al:expr, $bh:expr, $bl:expr) => {
-loop {
-let __x: u64 = $al.wrapping_add($bl);
-$sh = $ah.wrapping_add(($bh) as u64).wrapping_add(((__x < $al) as i32) as u64);
-$sl = __x;
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! sub_ddmmss__2 {
-($sh:expr, $sl:expr, $ah:expr, $al:expr, $bh:expr, $bl:expr) => {
-loop {
-let __x: u64 = $al.wrapping_sub($bl);
-$sh = $ah.wrapping_sub($bh).wrapping_sub(((__x > $al) as i32) as u64);
-$sl = __x;
-if true {
-break;
-}
-}
-};
+    ($sh:expr, $sl:expr, $ah:expr, $al:expr, $bh:expr, $bl:expr) => {
+        let mut __x: u64 = 0;
+        __x = $al.wrapping_add($bl);
+        $sh = $ah.wrapping_add(($bh) as u64).wrapping_add(((__x < $al) as i32) as u64);
+        $sl = __x;
+    };
 }
 
 macro_rules! sub_ddmmss {
-($sh:expr, $sl:expr, $ah:expr, $al:expr, $bh:expr, $bl:expr) => {
-loop {
-let __x: u64 = $al.wrapping_sub($bl);
-$sh = $ah.wrapping_sub(($bh) as u64).wrapping_sub(((__x > $al) as i32) as u64);
-$sl = __x;
-if true {
-break;
+    ($sh:expr, $sl:expr, $ah:expr, $al:expr, $bh:expr, $bl:expr) => {
+        let mut __x: u64 = 0;
+        __x = $al.wrapping_sub($bl);
+        $sh = $ah.wrapping_sub(($bh) as u64).wrapping_sub(((__x > $al) as i32) as u64);
+        $sl = __x;
+    };
 }
-}
-};
+
+macro_rules! sub_ddmmss__2 {
+    ($sh:expr, $sl:expr, $ah:expr, $al:expr, $bh:expr, $bl:expr) => {
+        let mut __x: u64 = 0;
+        __x = $al.wrapping_sub($bl);
+        $sh = $ah.wrapping_sub($bh).wrapping_sub(((__x > $al) as i32) as u64);
+        $sl = __x;
+    };
 }
 
 /// this can't give carry
@@ -2586,39 +2529,33 @@ break;
 /// did we get it?
 /// yes, add it in the proper pos.
 macro_rules! umul_ppmm {
-($w1:expr, $w0:expr, $u:expr, $v:expr) => {
-loop {
-let mut __x: u64 = 0;
-let mut __x2: u64 = 0;
-let mut __x3: u64 = 0;
-let mut __x4: u64 = 0;
-let mut __ul: u32 = 0;
-let mut __vl: u32 = 0;
-let mut __uh: u32 = 0;
-let mut __vh: u32 = 0;
-let __u: u64 = $u;
-let __v: u64 = $v;
-__ul = __ll_lowpart!(__u) as u32;
-__uh = __ll_highpart!(__u) as u32;
-__vl = __ll_lowpart!(__v) as u32;
-__vh = __ll_highpart!(__v) as u32;
-__x = (__ul as u64).wrapping_mul(__vl as u64);
-__x2 = (__ul as u64).wrapping_mul(__vh as u64);
-__x3 = (__uh as u64).wrapping_mul(__vl as u64);
-__x4 = (__uh as u64).wrapping_mul(__vh as u64);
-let __v2: u64 = __x2;
-__x2 = __v2.wrapping_add(__ll_highpart!(__x));
-__x2 = __x2.wrapping_add(__x3);
-if __x2 < __x3 {
-__x4 = __x4.wrapping_add(4294967296u64);
-}
-$w1 = __x4.wrapping_add(__ll_highpart!(__x2));
-$w0 = (__ll_lowpart!(__x2) << 32i32).wrapping_add(__ll_lowpart!(__x));
-if true {
-break;
-}
-}
-};
+    ($w1:expr, $w0:expr, $u:expr, $v:expr) => {
+        let mut __x: u64 = 0;
+        let mut __x2: u64 = 0;
+        let mut __x3: u64 = 0;
+        let mut __x4: u64 = 0;
+        let mut __ul: u32 = 0;
+        let mut __vl: u32 = 0;
+        let mut __uh: u32 = 0;
+        let mut __vh: u32 = 0;
+        let __u: u64 = $u;
+        let __v: u64 = $v;
+        __ul = __ll_lowpart!(__u) as u32;
+        __uh = __ll_highpart!(__u) as u32;
+        __vl = __ll_lowpart!(__v) as u32;
+        __vh = __ll_highpart!(__v) as u32;
+        __x = (__ul as u64).wrapping_mul(__vl as u64);
+        __x2 = (__ul as u64).wrapping_mul(__vh as u64);
+        __x3 = (__uh as u64).wrapping_mul(__vl as u64);
+        __x4 = (__uh as u64).wrapping_mul(__vh as u64);
+        __x2 = __x2.wrapping_add(__ll_highpart!(__x));
+        __x2 = __x2.wrapping_add(__x3);
+        if __x2 < __x3 {
+            __x4 = __x4.wrapping_add((1i32 as u64) << 64i32 / 2i32);
+        }
+        $w1 = __x4.wrapping_add(__ll_highpart!(__x2));
+        $w0 = (__ll_lowpart!(__x2) << 64i32 / 2i32).wrapping_add(__ll_lowpart!(__x));
+    };
 }
 
 unsafe extern "C" {
@@ -2648,375 +2585,415 @@ unsafe extern "llvm-intrinsic" {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 fn count_leading_zeros(x: u64) -> i32 {
-if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
-return 64i32.wrapping_sub(fls(x as u32));
-} else {
-return 64i32.wrapping_sub(fls64(x));
-}
+    if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
+        return BITS_PER_LONG.wrapping_sub(fls(x as u32));
+    } else {
+        return BITS_PER_LONG.wrapping_sub(fls64(x));
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn mpihelp_mod_1(dividend_ptr: *mut u64, dividend_size: i32, mut divisor_limb: u64) -> u64 {
-let mut i: i32 = 0;
-let mut n1: u64 = 0;
-let mut n0: u64 = 0;
-let mut r: u64 = 0;
-let mut dummy: u64 = 0;
-// Botch: Should this be handled at all?  Rely on callers?
-if dividend_size == 0 {
-return 0;
-}
-// If multiplication is much faster than division, and the
-// dividend is large, pre-invert the divisor, and use
-// only multiplications in the inner loop.
-//
-// This test should be read:
-// 	 Does it ever help to use udiv_qrnnd_preinv?
-// 	   && Does what we save compensate for the inversion overhead?
-if 1 > 8i32 && (-7i32).wrapping_mul(dividend_size) > 1 {
-let normalization_steps: i32 = count_leading_zeros(divisor_limb);
-if normalization_steps != 0 {
-let mut divisor_limb_inverted: u64 = 0;
-divisor_limb <<= normalization_steps;
-// Compute (2**2N - 2**N * DIVISOR_LIMB) / DIVISOR_LIMB.  The
-// result is a (N+1)-bit approximation to 1/DIVISOR_LIMB, with the
-// most significant bit (with weight 2**N) implicit.
-//
-// Special case for DIVISOR_LIMB == 100...000.
-if divisor_limb << 1i32 == 0 {
-divisor_limb_inverted = !0;
-} else {
-loop {
-let __d1: u64 = __ll_highpart!(divisor_limb);
-let __d0: u64 = __ll_lowpart!(divisor_limb);
-let mut __q1: u64 = 0;
-let mut __q0: u64 = 0;
-let mut __r1: u64 = divisor_limb.wrapping_neg() % __d1;
-let mut __r0: u64 = 0;
-let mut __m: u64 = 0;
-__q1 = divisor_limb.wrapping_neg() / __d1;
-__m = __q1.wrapping_mul(__d0);
-__r1 = __r1.wrapping_mul(4294967296u64) | __ll_highpart!(0i32);
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-if __r1 >= divisor_limb {
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-}
-}
-}
-__r1 = __r1.wrapping_sub(__m);
-__r0 = __r1 % __d1;
-__q0 = __r1 / __d1;
-__m = __q0.wrapping_mul(__d0);
-__r0 = __r0.wrapping_mul(4294967296u64) | __ll_lowpart!(0i32);
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-if __r0 >= divisor_limb {
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-}
-}
-}
-__r0 = __r0.wrapping_sub(__m);
-divisor_limb_inverted = __q1.wrapping_mul(4294967296u64) | __q0;
-dummy = __r0;
-if true {
-break;
-}
-}
-}
-n1 = unsafe { *dividend_ptr.wrapping_offset(dividend_size.wrapping_sub(1) as isize) };
-r = n1 >> 64i32.wrapping_sub(normalization_steps);
-// Possible optimization:
-// if (r == 0
-// && divisor_limb > ((n1 << normalization_steps)
-// 		       | (dividend_ptr[dividend_size - 2] >> ...)))
-// ...one division less...
-i = dividend_size.wrapping_sub(2);
-while i >= 0 {
-n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-UDIV_QRNND_PREINV__2!(dummy, r, r, n1 << normalization_steps | n0 >> 64i32.wrapping_sub(normalization_steps), divisor_limb, divisor_limb_inverted);
-n1 = n0;
-i = i.wrapping_sub(1);
-}
-UDIV_QRNND_PREINV__2!(dummy, r, r, n1 << normalization_steps, divisor_limb, divisor_limb_inverted);
-return r >> normalization_steps;
-} else {
-let mut divisor_limb_inverted: u64 = 0;
-// Compute (2**2N - 2**N * DIVISOR_LIMB) / DIVISOR_LIMB.  The
-// result is a (N+1)-bit approximation to 1/DIVISOR_LIMB, with the
-// most significant bit (with weight 2**N) implicit.
-//
-// Special case for DIVISOR_LIMB == 100...000.
-if divisor_limb << 1i32 == 0 {
-divisor_limb_inverted = !0;
-} else {
-loop {
-let __d1: u64 = __ll_highpart!(divisor_limb);
-let __d0: u64 = __ll_lowpart!(divisor_limb);
-let mut __q1: u64 = 0;
-let mut __q0: u64 = 0;
-let mut __r1: u64 = divisor_limb.wrapping_neg() % __d1;
-let mut __r0: u64 = 0;
-let mut __m: u64 = 0;
-__q1 = divisor_limb.wrapping_neg() / __d1;
-__m = __q1.wrapping_mul(__d0);
-__r1 = __r1.wrapping_mul(4294967296u64) | __ll_highpart!(0i32);
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-if __r1 >= divisor_limb {
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-}
-}
-}
-__r1 = __r1.wrapping_sub(__m);
-__r0 = __r1 % __d1;
-__q0 = __r1 / __d1;
-__m = __q0.wrapping_mul(__d0);
-__r0 = __r0.wrapping_mul(4294967296u64) | __ll_lowpart!(0i32);
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-if __r0 >= divisor_limb {
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-}
-}
-}
-__r0 = __r0.wrapping_sub(__m);
-divisor_limb_inverted = __q1.wrapping_mul(4294967296u64) | __q0;
-dummy = __r0;
-if true {
-break;
-}
-}
-}
-i = dividend_size.wrapping_sub(1);
-r = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-if r >= divisor_limb {
-r = 0;
-} else {
-i = i.wrapping_sub(1);
-}
-while i >= 0 {
-n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-UDIV_QRNND_PREINV__2!(dummy, r, r, n0, divisor_limb, divisor_limb_inverted);
-i = i.wrapping_sub(1);
-}
-return r;
-}
-} else {
-if true {
-let normalization_steps: i32 = count_leading_zeros(divisor_limb);
-if normalization_steps != 0 {
-divisor_limb <<= normalization_steps;
-n1 = unsafe { *dividend_ptr.wrapping_offset(dividend_size.wrapping_sub(1) as isize) };
-r = n1 >> 64i32.wrapping_sub(normalization_steps);
-// Possible optimization:
-// if (r == 0
-// && divisor_limb > ((n1 << normalization_steps)
-// 		   | (dividend_ptr[dividend_size - 2] >> ...)))
-// ...one division less...
-i = dividend_size.wrapping_sub(2);
-while i >= 0 {
-n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-loop {
-let __d1: u64 = __ll_highpart!(divisor_limb);
-let __d0: u64 = __ll_lowpart!(divisor_limb);
-let mut __q1: u64 = 0;
-let mut __q0: u64 = 0;
-let mut __r1: u64 = r % __d1;
-let mut __r0: u64 = 0;
-let mut __m: u64 = 0;
-__q1 = r / __d1;
-__m = __q1.wrapping_mul(__d0);
-__r1 = __r1.wrapping_mul(4294967296u64) | __ll_highpart!(n1 << normalization_steps | n0 >> 64i32.wrapping_sub(normalization_steps));
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-if __r1 >= divisor_limb {
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-}
-}
-}
-__r1 = __r1.wrapping_sub(__m);
-__r0 = __r1 % __d1;
-__q0 = __r1 / __d1;
-__m = __q0.wrapping_mul(__d0);
-__r0 = __r0.wrapping_mul(4294967296u64) | __ll_lowpart!(n1 << normalization_steps | n0 >> 64i32.wrapping_sub(normalization_steps));
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-if __r0 >= divisor_limb {
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-}
-}
-}
-__r0 = __r0.wrapping_sub(__m);
-dummy = __q1.wrapping_mul(4294967296u64) | __q0;
-r = __r0;
-if true {
-break;
-}
-}
-n1 = n0;
-i = i.wrapping_sub(1);
-}
-loop {
-let __d1: u64 = __ll_highpart!(divisor_limb);
-let __d0: u64 = __ll_lowpart!(divisor_limb);
-let mut __q1: u64 = 0;
-let mut __q0: u64 = 0;
-let mut __r1: u64 = r % __d1;
-let mut __r0: u64 = 0;
-let mut __m: u64 = 0;
-__q1 = r / __d1;
-__m = __q1.wrapping_mul(__d0);
-__r1 = __r1.wrapping_mul(4294967296u64) | __ll_highpart!(n1 << normalization_steps);
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-if __r1 >= divisor_limb {
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-}
-}
-}
-__r1 = __r1.wrapping_sub(__m);
-__r0 = __r1 % __d1;
-__q0 = __r1 / __d1;
-__m = __q0.wrapping_mul(__d0);
-__r0 = __r0.wrapping_mul(4294967296u64) | __ll_lowpart!(n1 << normalization_steps);
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-if __r0 >= divisor_limb {
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-}
-}
-}
-__r0 = __r0.wrapping_sub(__m);
-dummy = __q1.wrapping_mul(4294967296u64) | __q0;
-r = __r0;
-if true {
-break;
-}
-}
-return r >> normalization_steps;
-}
-}
-// No normalization needed, either because udiv_qrnnd doesn't require
-// it, or because DIVISOR_LIMB is already normalized.
-i = dividend_size.wrapping_sub(1);
-r = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-if r >= divisor_limb {
-r = 0;
-} else {
-i = i.wrapping_sub(1);
-}
-while i >= 0 {
-n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-loop {
-let __d1: u64 = __ll_highpart!(divisor_limb);
-let __d0: u64 = __ll_lowpart!(divisor_limb);
-let mut __q1: u64 = 0;
-let mut __q0: u64 = 0;
-let mut __r1: u64 = r % __d1;
-let mut __r0: u64 = 0;
-let mut __m: u64 = 0;
-__q1 = r / __d1;
-__m = __q1.wrapping_mul(__d0);
-__r1 = __r1.wrapping_mul(4294967296u64) | __ll_highpart!(n0);
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-if __r1 >= divisor_limb {
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-}
-}
-}
-__r1 = __r1.wrapping_sub(__m);
-__r0 = __r1 % __d1;
-__q0 = __r1 / __d1;
-__m = __q0.wrapping_mul(__d0);
-__r0 = __r0.wrapping_mul(4294967296u64) | __ll_lowpart!(n0);
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-if __r0 >= divisor_limb {
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-}
-}
-}
-__r0 = __r0.wrapping_sub(__m);
-dummy = __q1.wrapping_mul(4294967296u64) | __q0;
-r = __r0;
-if true {
-break;
-}
-}
-i = i.wrapping_sub(1);
-}
-return r;
-}
+extern "C" fn mpihelp_mod_1(
+    dividend_ptr: *mut u64,
+    dividend_size: i32,
+    mut divisor_limb: u64,
+) -> u64 {
+    let mut i: i32 = 0;
+    let mut n1: u64 = 0;
+    let mut n0: u64 = 0;
+    let mut r: u64 = 0;
+    let mut dummy: u64 = 0;
+    // Botch: Should this be handled at all?  Rely on callers?
+    if dividend_size == 0 {
+        return 0;
+    }
+    // If multiplication is much faster than division, and the
+    // dividend is large, pre-invert the divisor, and use
+    // only multiplications in the inner loop.
+    //
+    // This test should be read:
+    // 	 Does it ever help to use udiv_qrnnd_preinv?
+    // 	   && Does what we save compensate for the inversion overhead?
+    if UDIV_TIME > 2i32.wrapping_mul(UMUL_TIME).wrapping_add(6)
+        && UDIV_TIME
+            .wrapping_sub(2i32.wrapping_mul(UMUL_TIME).wrapping_add(6))
+            .wrapping_mul(dividend_size) > UDIV_TIME {
+        let mut normalization_steps: i32 = 0;
+        normalization_steps = count_leading_zeros(divisor_limb);
+        if normalization_steps != 0 {
+            let mut divisor_limb_inverted: u64 = 0;
+            divisor_limb <<= normalization_steps;
+            // Compute (2**2N - 2**N * DIVISOR_LIMB) / DIVISOR_LIMB.  The
+            // result is a (N+1)-bit approximation to 1/DIVISOR_LIMB, with the
+            // most significant bit (with weight 2**N) implicit.
+            //
+            // Special case for DIVISOR_LIMB == 100...000.
+            if divisor_limb << 1i32 == 0 {
+                divisor_limb_inverted = !(0i32 as u64);
+            } else {
+                let mut __d1: u64 = 0;
+                let mut __d0: u64 = 0;
+                let mut __q1: u64 = 0;
+                let mut __q0: u64 = 0;
+                let mut __r1: u64 = 0;
+                let mut __r0: u64 = 0;
+                let mut __m: u64 = 0;
+                __d1 = __ll_highpart!(divisor_limb);
+                __d0 = __ll_lowpart!(divisor_limb);
+                __r1 = divisor_limb.wrapping_neg() % __d1;
+                __q1 = divisor_limb.wrapping_neg() / __d1;
+                __m = __q1.wrapping_mul(__d0);
+                __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_highpart!(0i32);
+                if __r1 < __m {
+                    __q1 = __q1.wrapping_sub(1);
+                    __r1 = __r1.wrapping_add(divisor_limb);
+                    if __r1 >= divisor_limb {
+                        if __r1 < __m {
+                            __q1 = __q1.wrapping_sub(1);
+                            __r1 = __r1.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r1 = __r1.wrapping_sub(__m);
+                __r0 = __r1 % __d1;
+                __q0 = __r1 / __d1;
+                __m = __q0.wrapping_mul(__d0);
+                __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_lowpart!(0i32);
+                if __r0 < __m {
+                    __q0 = __q0.wrapping_sub(1);
+                    __r0 = __r0.wrapping_add(divisor_limb);
+                    if __r0 >= divisor_limb {
+                        if __r0 < __m {
+                            __q0 = __q0.wrapping_sub(1);
+                            __r0 = __r0.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r0 = __r0.wrapping_sub(__m);
+                divisor_limb_inverted = __q1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __q0;
+                dummy = __r0;
+            }
+            n1 = unsafe {
+                *dividend_ptr.wrapping_offset(dividend_size.wrapping_sub(1) as isize)
+            };
+            r = n1 >> BITS_PER_MPI_LIMB.wrapping_sub(normalization_steps);
+            // Possible optimization:
+            // if (r == 0
+            // && divisor_limb > ((n1 << normalization_steps)
+            // 		       | (dividend_ptr[dividend_size - 2] >> ...)))
+            // ...one division less...
+            i = dividend_size.wrapping_sub(2);
+            while i >= 0 {
+                n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+                UDIV_QRNND_PREINV!(
+                    dummy,
+                    r,
+                    r,
+                    n1 << normalization_steps
+                        | n0 >> 64i32.wrapping_sub(normalization_steps),
+                    divisor_limb,
+                    divisor_limb_inverted
+                );
+                n1 = n0;
+                i = i.wrapping_sub(1);
+            }
+            UDIV_QRNND_PREINV!(
+                dummy,
+                r,
+                r,
+                n1 << normalization_steps,
+                divisor_limb,
+                divisor_limb_inverted
+            );
+            return r >> normalization_steps;
+        } else {
+            let mut divisor_limb_inverted: u64 = 0;
+            // Compute (2**2N - 2**N * DIVISOR_LIMB) / DIVISOR_LIMB.  The
+            // result is a (N+1)-bit approximation to 1/DIVISOR_LIMB, with the
+            // most significant bit (with weight 2**N) implicit.
+            //
+            // Special case for DIVISOR_LIMB == 100...000.
+            if divisor_limb << 1i32 == 0 {
+                divisor_limb_inverted = !(0i32 as u64);
+            } else {
+                let mut __d1: u64 = 0;
+                let mut __d0: u64 = 0;
+                let mut __q1: u64 = 0;
+                let mut __q0: u64 = 0;
+                let mut __r1: u64 = 0;
+                let mut __r0: u64 = 0;
+                let mut __m: u64 = 0;
+                __d1 = __ll_highpart!(divisor_limb);
+                __d0 = __ll_lowpart!(divisor_limb);
+                __r1 = divisor_limb.wrapping_neg() % __d1;
+                __q1 = divisor_limb.wrapping_neg() / __d1;
+                __m = __q1.wrapping_mul(__d0);
+                __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_highpart!(0i32);
+                if __r1 < __m {
+                    __q1 = __q1.wrapping_sub(1);
+                    __r1 = __r1.wrapping_add(divisor_limb);
+                    if __r1 >= divisor_limb {
+                        if __r1 < __m {
+                            __q1 = __q1.wrapping_sub(1);
+                            __r1 = __r1.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r1 = __r1.wrapping_sub(__m);
+                __r0 = __r1 % __d1;
+                __q0 = __r1 / __d1;
+                __m = __q0.wrapping_mul(__d0);
+                __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_lowpart!(0i32);
+                if __r0 < __m {
+                    __q0 = __q0.wrapping_sub(1);
+                    __r0 = __r0.wrapping_add(divisor_limb);
+                    if __r0 >= divisor_limb {
+                        if __r0 < __m {
+                            __q0 = __q0.wrapping_sub(1);
+                            __r0 = __r0.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r0 = __r0.wrapping_sub(__m);
+                divisor_limb_inverted = __q1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __q0;
+                dummy = __r0;
+            }
+            i = dividend_size.wrapping_sub(1);
+            r = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+            if r >= divisor_limb {
+                r = 0;
+            } else {
+                i = i.wrapping_sub(1);
+            }
+            while i >= 0 {
+                n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+                UDIV_QRNND_PREINV!(dummy, r, r, n0, divisor_limb, divisor_limb_inverted);
+                i = i.wrapping_sub(1);
+            }
+            return r;
+        }
+    } else {
+        if UDIV_NEEDS_NORMALIZATION != 0 {
+            let mut normalization_steps: i32 = 0;
+            normalization_steps = count_leading_zeros(divisor_limb);
+            if normalization_steps != 0 {
+                divisor_limb <<= normalization_steps;
+                n1 = unsafe {
+                    *dividend_ptr.wrapping_offset(dividend_size.wrapping_sub(1) as isize)
+                };
+                r = n1 >> BITS_PER_MPI_LIMB.wrapping_sub(normalization_steps);
+                // Possible optimization:
+                // if (r == 0
+                // && divisor_limb > ((n1 << normalization_steps)
+                // 		   | (dividend_ptr[dividend_size - 2] >> ...)))
+                // ...one division less...
+                i = dividend_size.wrapping_sub(2);
+                while i >= 0 {
+                    n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+                    let mut __d1: u64 = 0;
+                    let mut __d0: u64 = 0;
+                    let mut __q1: u64 = 0;
+                    let mut __q0: u64 = 0;
+                    let mut __r1: u64 = 0;
+                    let mut __r0: u64 = 0;
+                    let mut __m: u64 = 0;
+                    __d1 = __ll_highpart!(divisor_limb);
+                    __d0 = __ll_lowpart!(divisor_limb);
+                    __r1 = r % __d1;
+                    __q1 = r / __d1;
+                    __m = __q1.wrapping_mul(__d0);
+                    __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                        | __ll_highpart!(
+                            n1 << normalization_steps
+                                | n0 >> 64i32.wrapping_sub(normalization_steps)
+                        );
+                    if __r1 < __m {
+                        __q1 = __q1.wrapping_sub(1);
+                        __r1 = __r1.wrapping_add(divisor_limb);
+                        if __r1 >= divisor_limb {
+                            if __r1 < __m {
+                                __q1 = __q1.wrapping_sub(1);
+                                __r1 = __r1.wrapping_add(divisor_limb);
+                            }
+                        }
+                    }
+                    __r1 = __r1.wrapping_sub(__m);
+                    __r0 = __r1 % __d1;
+                    __q0 = __r1 / __d1;
+                    __m = __q0.wrapping_mul(__d0);
+                    __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                        | __ll_lowpart!(
+                            n1 << normalization_steps
+                                | n0 >> 64i32.wrapping_sub(normalization_steps)
+                        );
+                    if __r0 < __m {
+                        __q0 = __q0.wrapping_sub(1);
+                        __r0 = __r0.wrapping_add(divisor_limb);
+                        if __r0 >= divisor_limb {
+                            if __r0 < __m {
+                                __q0 = __q0.wrapping_sub(1);
+                                __r0 = __r0.wrapping_add(divisor_limb);
+                            }
+                        }
+                    }
+                    __r0 = __r0.wrapping_sub(__m);
+                    dummy = __q1.wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __q0;
+                    r = __r0;
+                    n1 = n0;
+                    i = i.wrapping_sub(1);
+                }
+                let mut __d1: u64 = 0;
+                let mut __d0: u64 = 0;
+                let mut __q1: u64 = 0;
+                let mut __q0: u64 = 0;
+                let mut __r1: u64 = 0;
+                let mut __r0: u64 = 0;
+                let mut __m: u64 = 0;
+                __d1 = __ll_highpart!(divisor_limb);
+                __d0 = __ll_lowpart!(divisor_limb);
+                __r1 = r % __d1;
+                __q1 = r / __d1;
+                __m = __q1.wrapping_mul(__d0);
+                __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_highpart!(n1 << normalization_steps);
+                if __r1 < __m {
+                    __q1 = __q1.wrapping_sub(1);
+                    __r1 = __r1.wrapping_add(divisor_limb);
+                    if __r1 >= divisor_limb {
+                        if __r1 < __m {
+                            __q1 = __q1.wrapping_sub(1);
+                            __r1 = __r1.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r1 = __r1.wrapping_sub(__m);
+                __r0 = __r1 % __d1;
+                __q0 = __r1 / __d1;
+                __m = __q0.wrapping_mul(__d0);
+                __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_lowpart!(n1 << normalization_steps);
+                if __r0 < __m {
+                    __q0 = __q0.wrapping_sub(1);
+                    __r0 = __r0.wrapping_add(divisor_limb);
+                    if __r0 >= divisor_limb {
+                        if __r0 < __m {
+                            __q0 = __q0.wrapping_sub(1);
+                            __r0 = __r0.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r0 = __r0.wrapping_sub(__m);
+                dummy = __q1.wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __q0;
+                r = __r0;
+                return r >> normalization_steps;
+            }
+        }
+        // No normalization needed, either because udiv_qrnnd doesn't require
+        // it, or because DIVISOR_LIMB is already normalized.
+        i = dividend_size.wrapping_sub(1);
+        r = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+        if r >= divisor_limb {
+            r = 0;
+        } else {
+            i = i.wrapping_sub(1);
+        }
+        while i >= 0 {
+            n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+            let mut __d1: u64 = 0;
+            let mut __d0: u64 = 0;
+            let mut __q1: u64 = 0;
+            let mut __q0: u64 = 0;
+            let mut __r1: u64 = 0;
+            let mut __r0: u64 = 0;
+            let mut __m: u64 = 0;
+            __d1 = __ll_highpart!(divisor_limb);
+            __d0 = __ll_lowpart!(divisor_limb);
+            __r1 = r % __d1;
+            __q1 = r / __d1;
+            __m = __q1.wrapping_mul(__d0);
+            __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __ll_highpart!(n0);
+            if __r1 < __m {
+                __q1 = __q1.wrapping_sub(1);
+                __r1 = __r1.wrapping_add(divisor_limb);
+                if __r1 >= divisor_limb {
+                    if __r1 < __m {
+                        __q1 = __q1.wrapping_sub(1);
+                        __r1 = __r1.wrapping_add(divisor_limb);
+                    }
+                }
+            }
+            __r1 = __r1.wrapping_sub(__m);
+            __r0 = __r1 % __d1;
+            __q0 = __r1 / __d1;
+            __m = __q0.wrapping_mul(__d0);
+            __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __ll_lowpart!(n0);
+            if __r0 < __m {
+                __q0 = __q0.wrapping_sub(1);
+                __r0 = __r0.wrapping_add(divisor_limb);
+                if __r0 >= divisor_limb {
+                    if __r0 < __m {
+                        __q0 = __q0.wrapping_sub(1);
+                        __r0 = __r0.wrapping_add(divisor_limb);
+                    }
+                }
+            }
+            __r0 = __r0.wrapping_sub(__m);
+            dummy = __q1.wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __q0;
+            r = __r0;
+            i = i.wrapping_sub(1);
+        }
+        return r;
+    }
 }
 
 // Divide num (NP/NSIZE) by den (DP/DSIZE) and write
@@ -3035,577 +3012,389 @@ return r;
 //    remainder in NUM.
 // 3. NSIZE >= DSIZE, even if QEXTRA_LIMBS is non-zero.
 #[unsafe(no_mangle)]
-extern "C" fn mpihelp_divrem(mut qp: *mut u64, qextra_limbs: i32, mut np: *mut u64, nsize: i32, dp: *mut u64, dsize: i32) -> u64 {
-let mut __m: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut u64 = core::ptr::addr_of_mut!(__m) as *mut u64;
-let mut __r0: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut u64 = core::ptr::addr_of_mut!(__r0) as *mut u64;
-let mut __r1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut u64 = core::ptr::addr_of_mut!(__r1) as *mut u64;
-let mut __q0: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut u64 = core::ptr::addr_of_mut!(__q0) as *mut u64;
-let mut __q1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut u64 = core::ptr::addr_of_mut!(__q1) as *mut u64;
-let mut __d0: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_37: *mut u64 = core::ptr::addr_of_mut!(__d0) as *mut u64;
-let mut __d1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_38: *mut u64 = core::ptr::addr_of_mut!(__d1) as *mut u64;
-let mut r: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_39: *mut u64 = core::ptr::addr_of_mut!(r) as *mut u64;
-let mut cy_limb: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_42: *mut u64 = core::ptr::addr_of_mut!(cy_limb) as *mut u64;
-let mut n2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_43: *mut u64 = core::ptr::addr_of_mut!(n2) as *mut u64;
-let mut n1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_44: *mut u64 = core::ptr::addr_of_mut!(n1) as *mut u64;
-let mut q: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_45: *mut u64 = core::ptr::addr_of_mut!(q) as *mut u64;
-let mut __v46: bool = unsafe { core::mem::zeroed() };
-let mut n0: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_49: *mut u64 = core::ptr::addr_of_mut!(n0) as *mut u64;
-let mut d1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_50: *mut u64 = core::ptr::addr_of_mut!(d1) as *mut u64;
-let mut dX: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_51: *mut u64 = core::ptr::addr_of_mut!(dX) as *mut u64;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_52: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut __m_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_79: *mut u64 = core::ptr::addr_of_mut!(__m_1) as *mut u64;
-let mut __r0_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_80: *mut u64 = core::ptr::addr_of_mut!(__r0_1) as *mut u64;
-let mut __r1_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_81: *mut u64 = core::ptr::addr_of_mut!(__r1_1) as *mut u64;
-let mut __q0_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_82: *mut u64 = core::ptr::addr_of_mut!(__q0_1) as *mut u64;
-let mut __q1_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_83: *mut u64 = core::ptr::addr_of_mut!(__q1_1) as *mut u64;
-let mut __d0_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_84: *mut u64 = core::ptr::addr_of_mut!(__d0_1) as *mut u64;
-let mut __d1_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_85: *mut u64 = core::ptr::addr_of_mut!(__d1_1) as *mut u64;
-let mut r: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_88: *mut u64 = core::ptr::addr_of_mut!(r) as *mut u64;
-let mut q: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_89: *mut u64 = core::ptr::addr_of_mut!(q) as *mut u64;
-let mut d0: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_92: *mut u64 = core::ptr::addr_of_mut!(d0) as *mut u64;
-let mut d1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_93: *mut u64 = core::ptr::addr_of_mut!(d1) as *mut u64;
-let mut n2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_94: *mut u64 = core::ptr::addr_of_mut!(n2) as *mut u64;
-let mut n0: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_95: *mut u64 = core::ptr::addr_of_mut!(n0) as *mut u64;
-let mut n1_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_96: *mut u64 = core::ptr::addr_of_mut!(n1_1) as *mut u64;
-let mut i_1: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_97: *mut i32 = core::ptr::addr_of_mut!(i_1) as *mut i32;
-let mut __m_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_120: *mut u64 = core::ptr::addr_of_mut!(__m_2) as *mut u64;
-let mut __r0_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_121: *mut u64 = core::ptr::addr_of_mut!(__r0_2) as *mut u64;
-let mut __r1_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_122: *mut u64 = core::ptr::addr_of_mut!(__r1_2) as *mut u64;
-let mut __q0_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_123: *mut u64 = core::ptr::addr_of_mut!(__q0_2) as *mut u64;
-let mut __q1_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_124: *mut u64 = core::ptr::addr_of_mut!(__q1_2) as *mut u64;
-let mut __d0_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_125: *mut u64 = core::ptr::addr_of_mut!(__d0_2) as *mut u64;
-let mut __d1_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_126: *mut u64 = core::ptr::addr_of_mut!(__d1_2) as *mut u64;
-let mut __m: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_151: *mut u64 = core::ptr::addr_of_mut!(__m) as *mut u64;
-let mut __r0: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_152: *mut u64 = core::ptr::addr_of_mut!(__r0) as *mut u64;
-let mut __r1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_153: *mut u64 = core::ptr::addr_of_mut!(__r1) as *mut u64;
-let mut __q0: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_154: *mut u64 = core::ptr::addr_of_mut!(__q0) as *mut u64;
-let mut __q1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_155: *mut u64 = core::ptr::addr_of_mut!(__q1) as *mut u64;
-let mut __d0: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_156: *mut u64 = core::ptr::addr_of_mut!(__d0) as *mut u64;
-let mut __d1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_157: *mut u64 = core::ptr::addr_of_mut!(__d1) as *mut u64;
-let mut d: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_162: *mut u64 = core::ptr::addr_of_mut!(d) as *mut u64;
-let mut n1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_163: *mut u64 = core::ptr::addr_of_mut!(n1) as *mut u64;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_164: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut most_significant_q_limb: u64 = unsafe { core::mem::zeroed() };
-unsafe {
-most_significant_q_limb = 0;
-let __t0: i32 = dsize;
-if __t0 == 0 {
-return (1 / dsize) as u64;
-} else {
-if __t0 == 1 {
-{
-let __slate_auto_bytes_37 = __slate_slot_164 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_37.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_38 = __slate_slot_163 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_38.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_162 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_162 = *dp.wrapping_offset(0 as isize);
-*__slate_slot_163 = *np.wrapping_offset(nsize.wrapping_sub(1) as isize);
-if *__slate_slot_163 >= *__slate_slot_162 {
-let __v161: u64 = *__slate_slot_163;
-*__slate_slot_163 = __v161.wrapping_sub(*__slate_slot_162);
-most_significant_q_limb = 1;
-}
-}
-let __v159: *mut u64 = qp;
-qp = __v159.wrapping_offset(qextra_limbs as isize);
-*__slate_slot_164 = nsize.wrapping_sub(2);
-while *__slate_slot_164 >= 0 {
-loop {
-let __slate_auto_bytes_31 = __slate_slot_157 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_31.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_32 = __slate_slot_156 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_32.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_33 = __slate_slot_155 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_33.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_34 = __slate_slot_154 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_34.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_35 = __slate_slot_153 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_35.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_36 = __slate_slot_152 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_36.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_151 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_157 = __ll_highpart!(*__slate_slot_162);
-*__slate_slot_156 = __ll_lowpart!(*__slate_slot_162);
-*__slate_slot_153 = *__slate_slot_163 % *__slate_slot_157;
-*__slate_slot_155 = *__slate_slot_163 / *__slate_slot_157;
-*__slate_slot_151 = (*__slate_slot_155).wrapping_mul(*__slate_slot_156);
-*__slate_slot_153 = (*__slate_slot_153).wrapping_mul(4294967296u64) | __ll_highpart!(unsafe { *np.wrapping_offset(*__slate_slot_164 as isize) });
-if *__slate_slot_153 < *__slate_slot_151 {
-let __v150: u64 = *__slate_slot_155;
-*__slate_slot_155 = __v150.wrapping_sub(1);
-let __v148: u64 = *__slate_slot_153;
-*__slate_slot_153 = __v148.wrapping_add(*__slate_slot_162);
-if *__slate_slot_153 >= *__slate_slot_162 {
-if *__slate_slot_153 < *__slate_slot_151 {
-let __v146: u64 = *__slate_slot_155;
-*__slate_slot_155 = __v146.wrapping_sub(1);
-let __v144: u64 = *__slate_slot_153;
-*__slate_slot_153 = __v144.wrapping_add(*__slate_slot_162);
-}
-}
-}
-let __v142: u64 = *__slate_slot_153;
-*__slate_slot_153 = __v142.wrapping_sub(*__slate_slot_151);
-*__slate_slot_152 = *__slate_slot_153 % *__slate_slot_157;
-*__slate_slot_154 = *__slate_slot_153 / *__slate_slot_157;
-*__slate_slot_151 = (*__slate_slot_154).wrapping_mul(*__slate_slot_156);
-*__slate_slot_152 = (*__slate_slot_152).wrapping_mul(4294967296u64) | __ll_lowpart!(unsafe { *np.wrapping_offset(*__slate_slot_164 as isize) });
-if *__slate_slot_152 < *__slate_slot_151 {
-let __v140: u64 = *__slate_slot_154;
-*__slate_slot_154 = __v140.wrapping_sub(1);
-let __v138: u64 = *__slate_slot_152;
-*__slate_slot_152 = __v138.wrapping_add(*__slate_slot_162);
-if *__slate_slot_152 >= *__slate_slot_162 {
-if *__slate_slot_152 < *__slate_slot_151 {
-let __v136: u64 = *__slate_slot_154;
-*__slate_slot_154 = __v136.wrapping_sub(1);
-let __v134: u64 = *__slate_slot_152;
-*__slate_slot_152 = __v134.wrapping_add(*__slate_slot_162);
-}
-}
-}
-let __v132: u64 = *__slate_slot_152;
-*__slate_slot_152 = __v132.wrapping_sub(*__slate_slot_151);
-*qp.wrapping_offset(*__slate_slot_164 as isize) = (*__slate_slot_155).wrapping_mul(4294967296u64) | *__slate_slot_154;
-*__slate_slot_163 = *__slate_slot_152;
-if true {
-break;
-}
-}
-let __v130: i32 = *__slate_slot_164;
-*__slate_slot_164 = __v130.wrapping_sub(1);
-}
-let __v128: *mut u64 = qp;
-qp = __v128.wrapping_offset(-(qextra_limbs as isize));
-*__slate_slot_164 = qextra_limbs.wrapping_sub(1);
-while *__slate_slot_164 >= 0 {
-loop {
-let __slate_auto_bytes_25 = __slate_slot_126 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_25.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_26 = __slate_slot_125 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_26.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_27 = __slate_slot_124 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_27.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_28 = __slate_slot_123 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_28.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_29 = __slate_slot_122 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_29.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_30 = __slate_slot_121 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_30.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_120 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_126 = __ll_highpart!(*__slate_slot_162);
-*__slate_slot_125 = __ll_lowpart!(*__slate_slot_162);
-*__slate_slot_122 = *__slate_slot_163 % *__slate_slot_126;
-*__slate_slot_124 = *__slate_slot_163 / *__slate_slot_126;
-*__slate_slot_120 = (*__slate_slot_124).wrapping_mul(*__slate_slot_125);
-*__slate_slot_122 = (*__slate_slot_122).wrapping_mul(4294967296u64) | __ll_highpart!(0i32);
-if *__slate_slot_122 < *__slate_slot_120 {
-let __v119: u64 = *__slate_slot_124;
-*__slate_slot_124 = __v119.wrapping_sub(1);
-let __v117: u64 = *__slate_slot_122;
-*__slate_slot_122 = __v117.wrapping_add(*__slate_slot_162);
-if *__slate_slot_122 >= *__slate_slot_162 {
-if *__slate_slot_122 < *__slate_slot_120 {
-let __v115: u64 = *__slate_slot_124;
-*__slate_slot_124 = __v115.wrapping_sub(1);
-let __v113: u64 = *__slate_slot_122;
-*__slate_slot_122 = __v113.wrapping_add(*__slate_slot_162);
-}
-}
-}
-let __v111: u64 = *__slate_slot_122;
-*__slate_slot_122 = __v111.wrapping_sub(*__slate_slot_120);
-*__slate_slot_121 = *__slate_slot_122 % *__slate_slot_126;
-*__slate_slot_123 = *__slate_slot_122 / *__slate_slot_126;
-*__slate_slot_120 = (*__slate_slot_123).wrapping_mul(*__slate_slot_125);
-*__slate_slot_121 = (*__slate_slot_121).wrapping_mul(4294967296u64) | __ll_lowpart!(0i32);
-if *__slate_slot_121 < *__slate_slot_120 {
-let __v109: u64 = *__slate_slot_123;
-*__slate_slot_123 = __v109.wrapping_sub(1);
-let __v107: u64 = *__slate_slot_121;
-*__slate_slot_121 = __v107.wrapping_add(*__slate_slot_162);
-if *__slate_slot_121 >= *__slate_slot_162 {
-if *__slate_slot_121 < *__slate_slot_120 {
-let __v105: u64 = *__slate_slot_123;
-*__slate_slot_123 = __v105.wrapping_sub(1);
-let __v103: u64 = *__slate_slot_121;
-*__slate_slot_121 = __v103.wrapping_add(*__slate_slot_162);
-}
-}
-}
-let __v101: u64 = *__slate_slot_121;
-*__slate_slot_121 = __v101.wrapping_sub(*__slate_slot_120);
-*qp.wrapping_offset(*__slate_slot_164 as isize) = (*__slate_slot_124).wrapping_mul(4294967296u64) | *__slate_slot_123;
-*__slate_slot_163 = *__slate_slot_121;
-if true {
-break;
-}
-}
-let __v99: i32 = *__slate_slot_164;
-*__slate_slot_164 = __v99.wrapping_sub(1);
-}
-*np.wrapping_offset(0 as isize) = *__slate_slot_163;
-} else {
-if __t0 == 2 {
-{
-let __slate_auto_bytes_20 = __slate_slot_97 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_20.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_21 = __slate_slot_96 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_21.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_22 = __slate_slot_95 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_22.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_23 = __slate_slot_94 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_23.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_24 = __slate_slot_93 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_24.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_92 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __v91: *mut u64 = np;
-np = __v91.wrapping_offset(nsize.wrapping_sub(2) as isize);
-*__slate_slot_93 = *dp.wrapping_offset(1 as isize);
-*__slate_slot_92 = *dp.wrapping_offset(0 as isize);
-*__slate_slot_96 = *np.wrapping_offset(1 as isize);
-*__slate_slot_95 = *np.wrapping_offset(0 as isize);
-if *__slate_slot_96 >= *__slate_slot_93 && (*__slate_slot_96 > *__slate_slot_93 || *__slate_slot_95 >= *__slate_slot_92) {
-sub_ddmmss__2!(*__slate_slot_96, *__slate_slot_95, *__slate_slot_96, *__slate_slot_95, *__slate_slot_93, *__slate_slot_92);
-most_significant_q_limb = 1;
-}
-}
-*__slate_slot_97 = qextra_limbs.wrapping_add(nsize).wrapping_sub(2).wrapping_sub(1);
-while *__slate_slot_97 >= 0 {
-{
-let __slate_auto_bytes_19 = __slate_slot_89 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_19.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_88 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if *__slate_slot_97 >= qextra_limbs {
-let __v87: *mut u64 = np;
-np = __v87.wrapping_offset(-(1 as isize));
-} else {
-*np.wrapping_offset(0 as isize) = 0;
-}
-}
-'__join_33: {
-if *__slate_slot_96 == *__slate_slot_93 {
-// Q should be either 111..111 or 111..110.  Need special
-// treatment of this rare case as normal division would
-// give overflow.
-*__slate_slot_89 = !0;
-*__slate_slot_88 = (*__slate_slot_95).wrapping_add(*__slate_slot_93);
-if *__slate_slot_88 < *__slate_slot_93 {
-// Carry in the addition?
-add_ssaaaa!(*__slate_slot_96, *__slate_slot_95, (*__slate_slot_88).wrapping_sub(*__slate_slot_92), unsafe { *np.wrapping_offset(0 as isize) }, 0i32, *__slate_slot_92);
-*qp.wrapping_offset(*__slate_slot_97 as isize) = *__slate_slot_89;
-break '__join_33;
-} else {
-*__slate_slot_96 = (*__slate_slot_92).wrapping_sub((if *__slate_slot_92 != 0 { 1i32 } else { 0i32 }) as u64);
-*__slate_slot_95 = (*__slate_slot_92).wrapping_neg();
-}
-} else {
-loop {
-let __slate_auto_bytes_13 = __slate_slot_85 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_14 = __slate_slot_84 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_14.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_15 = __slate_slot_83 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_15.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_16 = __slate_slot_82 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_16.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_17 = __slate_slot_81 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_17.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_18 = __slate_slot_80 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_18.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_79 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_85 = __ll_highpart!(*__slate_slot_93);
-*__slate_slot_84 = __ll_lowpart!(*__slate_slot_93);
-*__slate_slot_81 = *__slate_slot_96 % *__slate_slot_85;
-*__slate_slot_83 = *__slate_slot_96 / *__slate_slot_85;
-*__slate_slot_79 = (*__slate_slot_83).wrapping_mul(*__slate_slot_84);
-*__slate_slot_81 = (*__slate_slot_81).wrapping_mul(4294967296u64) | __ll_highpart!(*__slate_slot_95);
-if *__slate_slot_81 < *__slate_slot_79 {
-let __v78: u64 = *__slate_slot_83;
-*__slate_slot_83 = __v78.wrapping_sub(1);
-let __v76: u64 = *__slate_slot_81;
-*__slate_slot_81 = __v76.wrapping_add(*__slate_slot_93);
-if *__slate_slot_81 >= *__slate_slot_93 {
-if *__slate_slot_81 < *__slate_slot_79 {
-let __v74: u64 = *__slate_slot_83;
-*__slate_slot_83 = __v74.wrapping_sub(1);
-let __v72: u64 = *__slate_slot_81;
-*__slate_slot_81 = __v72.wrapping_add(*__slate_slot_93);
-}
-}
-}
-let __v70: u64 = *__slate_slot_81;
-*__slate_slot_81 = __v70.wrapping_sub(*__slate_slot_79);
-*__slate_slot_80 = *__slate_slot_81 % *__slate_slot_85;
-*__slate_slot_82 = *__slate_slot_81 / *__slate_slot_85;
-*__slate_slot_79 = (*__slate_slot_82).wrapping_mul(*__slate_slot_84);
-*__slate_slot_80 = (*__slate_slot_80).wrapping_mul(4294967296u64) | __ll_lowpart!(*__slate_slot_95);
-if *__slate_slot_80 < *__slate_slot_79 {
-let __v68: u64 = *__slate_slot_82;
-*__slate_slot_82 = __v68.wrapping_sub(1);
-let __v66: u64 = *__slate_slot_80;
-*__slate_slot_80 = __v66.wrapping_add(*__slate_slot_93);
-if *__slate_slot_80 >= *__slate_slot_93 {
-if *__slate_slot_80 < *__slate_slot_79 {
-let __v64: u64 = *__slate_slot_82;
-*__slate_slot_82 = __v64.wrapping_sub(1);
-let __v62: u64 = *__slate_slot_80;
-*__slate_slot_80 = __v62.wrapping_add(*__slate_slot_93);
-}
-}
-}
-let __v60: u64 = *__slate_slot_80;
-*__slate_slot_80 = __v60.wrapping_sub(*__slate_slot_79);
-*__slate_slot_89 = (*__slate_slot_83).wrapping_mul(4294967296u64) | *__slate_slot_82;
-*__slate_slot_88 = *__slate_slot_80;
-if true {
-break;
-}
-}
-umul_ppmm!(*__slate_slot_96, *__slate_slot_95, *__slate_slot_92, *__slate_slot_89);
-}
-*__slate_slot_94 = *np.wrapping_offset(0 as isize);
-'__join_34: {
-loop {
-if *__slate_slot_96 > *__slate_slot_88 || *__slate_slot_96 == *__slate_slot_88 && *__slate_slot_95 > *__slate_slot_94 {
-// The estimated Q was too large.
-let __v58: u64 = *__slate_slot_89;
-*__slate_slot_89 = __v58.wrapping_sub(1);
-sub_ddmmss!(*__slate_slot_96, *__slate_slot_95, *__slate_slot_96, *__slate_slot_95, 0i32, *__slate_slot_92);
-let __v56: u64 = *__slate_slot_88;
-*__slate_slot_88 = __v56.wrapping_add(*__slate_slot_93);
-if !(*__slate_slot_88 >= *__slate_slot_93) {
-break;
-}
-} else {
-break '__join_34;
-}
-}
-// If not carry, test Q again.
-}
-*qp.wrapping_offset(*__slate_slot_97 as isize) = *__slate_slot_89;
-sub_ddmmss__2!(*__slate_slot_96, *__slate_slot_95, *__slate_slot_88, *__slate_slot_94, *__slate_slot_96, *__slate_slot_95);
-}
-let __v54: i32 = *__slate_slot_97;
-*__slate_slot_97 = __v54.wrapping_sub(1);
-}
-*np.wrapping_offset(1 as isize) = *__slate_slot_96;
-*np.wrapping_offset(0 as isize) = *__slate_slot_95;
-} else {
-{
-let __slate_auto_bytes_10 = __slate_slot_52 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_11 = __slate_slot_51 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_12 = __slate_slot_50 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_49 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __v48: *mut u64 = np;
-np = __v48.wrapping_offset(nsize.wrapping_sub(dsize) as isize);
-*__slate_slot_51 = *dp.wrapping_offset(dsize.wrapping_sub(1) as isize);
-*__slate_slot_50 = *dp.wrapping_offset(dsize.wrapping_sub(2) as isize);
-*__slate_slot_49 = *np.wrapping_offset(dsize.wrapping_sub(1) as isize);
-if *__slate_slot_49 >= *__slate_slot_51 {
-if *__slate_slot_49 > *__slate_slot_51 {
-__v46 = true;
-} else {
-__v46 = mpihelp_cmp(np, dp, dsize.wrapping_sub(1)) >= 0;
-}
-if __v46 {
-mpihelp_sub_n(np, np, dp, dsize);
-*__slate_slot_49 = *np.wrapping_offset(dsize.wrapping_sub(1) as isize);
-most_significant_q_limb = 1;
-}
-}
-}
-*__slate_slot_52 = qextra_limbs.wrapping_add(nsize).wrapping_sub(dsize).wrapping_sub(1);
-while *__slate_slot_52 >= 0 {
-{
-let __slate_auto_bytes_7 = __slate_slot_45 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_44 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_9 = __slate_slot_43 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_42 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if *__slate_slot_52 >= qextra_limbs {
-let __v41: *mut u64 = np;
-np = __v41.wrapping_offset(-(1 as isize));
-*__slate_slot_43 = *np.wrapping_offset(dsize as isize);
-} else {
-*__slate_slot_43 = *np.wrapping_offset(dsize.wrapping_sub(1) as isize);
-MPN_COPY_DECR!(np.wrapping_offset(1 as isize), np, dsize.wrapping_sub(1));
-*np.wrapping_offset(0 as isize) = 0;
-}
-}
-if *__slate_slot_49 == *__slate_slot_51 {
-// This might over-estimate q, but it's probably not worth
-// the extra code here to find out.
-*__slate_slot_45 = !0;
-} else {
-let __slate_auto_bytes_6 = __slate_slot_39 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-loop {
-let __slate_auto_bytes_39 = __slate_slot_38 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_39.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_37 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_38 = __ll_highpart!(*__slate_slot_51);
-*__slate_slot_37 = __ll_lowpart!(*__slate_slot_51);
-*__slate_slot_34 = *__slate_slot_49 % *__slate_slot_38;
-*__slate_slot_36 = *__slate_slot_49 / *__slate_slot_38;
-*__slate_slot_32 = (*__slate_slot_36).wrapping_mul(*__slate_slot_37);
-*__slate_slot_34 = (*__slate_slot_34).wrapping_mul(4294967296u64) | __ll_highpart!(unsafe { *np.wrapping_offset(dsize.wrapping_sub(1) as isize) });
-if *__slate_slot_34 < *__slate_slot_32 {
-let __v31: u64 = *__slate_slot_36;
-*__slate_slot_36 = __v31.wrapping_sub(1);
-let __v29: u64 = *__slate_slot_34;
-*__slate_slot_34 = __v29.wrapping_add(*__slate_slot_51);
-if *__slate_slot_34 >= *__slate_slot_51 {
-if *__slate_slot_34 < *__slate_slot_32 {
-let __v27: u64 = *__slate_slot_36;
-*__slate_slot_36 = __v27.wrapping_sub(1);
-let __v25: u64 = *__slate_slot_34;
-*__slate_slot_34 = __v25.wrapping_add(*__slate_slot_51);
-}
-}
-}
-let __v23: u64 = *__slate_slot_34;
-*__slate_slot_34 = __v23.wrapping_sub(*__slate_slot_32);
-*__slate_slot_33 = *__slate_slot_34 % *__slate_slot_38;
-*__slate_slot_35 = *__slate_slot_34 / *__slate_slot_38;
-*__slate_slot_32 = (*__slate_slot_35).wrapping_mul(*__slate_slot_37);
-*__slate_slot_33 = (*__slate_slot_33).wrapping_mul(4294967296u64) | __ll_lowpart!(unsafe { *np.wrapping_offset(dsize.wrapping_sub(1) as isize) });
-if *__slate_slot_33 < *__slate_slot_32 {
-let __v21: u64 = *__slate_slot_35;
-*__slate_slot_35 = __v21.wrapping_sub(1);
-let __v19: u64 = *__slate_slot_33;
-*__slate_slot_33 = __v19.wrapping_add(*__slate_slot_51);
-if *__slate_slot_33 >= *__slate_slot_51 {
-if *__slate_slot_33 < *__slate_slot_32 {
-let __v17: u64 = *__slate_slot_35;
-*__slate_slot_35 = __v17.wrapping_sub(1);
-let __v15: u64 = *__slate_slot_33;
-*__slate_slot_33 = __v15.wrapping_add(*__slate_slot_51);
-}
-}
-}
-let __v13: u64 = *__slate_slot_33;
-*__slate_slot_33 = __v13.wrapping_sub(*__slate_slot_32);
-*__slate_slot_45 = (*__slate_slot_36).wrapping_mul(4294967296u64) | *__slate_slot_35;
-*__slate_slot_39 = *__slate_slot_33;
-if true {
-break;
-}
-}
-umul_ppmm!(*__slate_slot_44, *__slate_slot_49, *__slate_slot_50, *__slate_slot_45);
-while *__slate_slot_44 > *__slate_slot_39 || *__slate_slot_44 == *__slate_slot_39 && *__slate_slot_49 > *np.wrapping_offset(dsize.wrapping_sub(2) as isize) {
-let __v11: u64 = *__slate_slot_45;
-*__slate_slot_45 = __v11.wrapping_sub(1);
-let __v9: u64 = *__slate_slot_39;
-*__slate_slot_39 = __v9.wrapping_add(*__slate_slot_51);
-if *__slate_slot_39 < *__slate_slot_51 {
-break;
-} else {
-// I.e. "carry in previous addition?"
-let __v7: u64 = *__slate_slot_44;
-*__slate_slot_44 = __v7.wrapping_sub(((*__slate_slot_49 < *__slate_slot_50) as i32) as u64);
-let __v5: u64 = *__slate_slot_49;
-*__slate_slot_49 = __v5.wrapping_sub(*__slate_slot_50);
-}
-}
-}
-// Possible optimization: We already have (q * n0) and (1 * n1)
-// after the calculation of q.  Taking advantage of that, we
-// could make this loop make two iterations less.
-*__slate_slot_42 = mpihelp_submul_1(np, dp, dsize, *__slate_slot_45);
-if *__slate_slot_43 != *__slate_slot_42 {
-mpihelp_add_n(np, np, dp, dsize);
-let __v3: u64 = *__slate_slot_45;
-*__slate_slot_45 = __v3.wrapping_sub(1);
-}
-*qp.wrapping_offset(*__slate_slot_52 as isize) = *__slate_slot_45;
-*__slate_slot_49 = *np.wrapping_offset(dsize.wrapping_sub(1) as isize);
-let __v1: i32 = *__slate_slot_52;
-*__slate_slot_52 = __v1.wrapping_sub(1);
-}
-}
-}
-}
-return most_significant_q_limb;
-}
-// We are asked to divide by zero, so go ahead and do it!  (To make
-// the compiler not remove this statement, return the value.)
-//
-// existing clients of this function have been modified
-// not to call it with dsize == 0, so this should not happen
+extern "C" fn mpihelp_divrem(
+    mut qp: *mut u64,
+    qextra_limbs: i32,
+    mut np: *mut u64,
+    nsize: i32,
+    dp: *mut u64,
+    dsize: i32,
+) -> u64 {
+    let mut most_significant_q_limb: u64 = 0;
+    match dsize {
+        0 => {
+            return (1 / dsize) as u64;
+            // We are asked to divide by zero, so go ahead and do it!  (To make
+            // the compiler not remove this statement, return the value.)
+            //
+            // existing clients of this function have been modified
+            // not to call it with dsize == 0, so this should not happen
+        }
+        1 => {
+            let mut i: i32 = 0;
+            let mut n1: u64 = 0;
+            let mut d: u64 = 0;
+            d = unsafe { *dp.wrapping_offset(0 as isize) };
+            n1 = unsafe { *np.wrapping_offset(nsize.wrapping_sub(1) as isize) };
+            if n1 >= d {
+                n1 = n1.wrapping_sub(d);
+                most_significant_q_limb = 1;
+            }
+            qp = qp.wrapping_offset(qextra_limbs as isize);
+            i = nsize.wrapping_sub(2);
+            while i >= 0 {
+                let mut __d1: u64 = 0;
+                let mut __d0: u64 = 0;
+                let mut __q1: u64 = 0;
+                let mut __q0: u64 = 0;
+                let mut __r1: u64 = 0;
+                let mut __r0: u64 = 0;
+                let mut __m: u64 = 0;
+                __d1 = __ll_highpart!(d);
+                __d0 = __ll_lowpart!(d);
+                __r1 = n1 % __d1;
+                __q1 = n1 / __d1;
+                __m = __q1.wrapping_mul(__d0);
+                __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | unsafe { __ll_highpart!(*np.wrapping_offset(i as isize)) };
+                if __r1 < __m {
+                    __q1 = __q1.wrapping_sub(1);
+                    __r1 = __r1.wrapping_add(d);
+                    if __r1 >= d {
+                        if __r1 < __m {
+                            __q1 = __q1.wrapping_sub(1);
+                            __r1 = __r1.wrapping_add(d);
+                        }
+                    }
+                }
+                __r1 = __r1.wrapping_sub(__m);
+                __r0 = __r1 % __d1;
+                __q0 = __r1 / __d1;
+                __m = __q0.wrapping_mul(__d0);
+                __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | unsafe { __ll_lowpart!(*np.wrapping_offset(i as isize)) };
+                if __r0 < __m {
+                    __q0 = __q0.wrapping_sub(1);
+                    __r0 = __r0.wrapping_add(d);
+                    if __r0 >= d {
+                        if __r0 < __m {
+                            __q0 = __q0.wrapping_sub(1);
+                            __r0 = __r0.wrapping_add(d);
+                        }
+                    }
+                }
+                __r0 = __r0.wrapping_sub(__m);
+                unsafe {
+                    *qp.wrapping_offset(i as isize) = __q1
+                        .wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __q0;
+                }
+                n1 = __r0;
+                i = i.wrapping_sub(1);
+            }
+            qp = qp.wrapping_offset(-(qextra_limbs as isize));
+            i = qextra_limbs.wrapping_sub(1);
+            while i >= 0 {
+                let mut __d1: u64 = 0;
+                let mut __d0: u64 = 0;
+                let mut __q1: u64 = 0;
+                let mut __q0: u64 = 0;
+                let mut __r1: u64 = 0;
+                let mut __r0: u64 = 0;
+                let mut __m: u64 = 0;
+                __d1 = __ll_highpart!(d);
+                __d0 = __ll_lowpart!(d);
+                __r1 = n1 % __d1;
+                __q1 = n1 / __d1;
+                __m = __q1.wrapping_mul(__d0);
+                __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_highpart!(0i32);
+                if __r1 < __m {
+                    __q1 = __q1.wrapping_sub(1);
+                    __r1 = __r1.wrapping_add(d);
+                    if __r1 >= d {
+                        if __r1 < __m {
+                            __q1 = __q1.wrapping_sub(1);
+                            __r1 = __r1.wrapping_add(d);
+                        }
+                    }
+                }
+                __r1 = __r1.wrapping_sub(__m);
+                __r0 = __r1 % __d1;
+                __q0 = __r1 / __d1;
+                __m = __q0.wrapping_mul(__d0);
+                __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_lowpart!(0i32);
+                if __r0 < __m {
+                    __q0 = __q0.wrapping_sub(1);
+                    __r0 = __r0.wrapping_add(d);
+                    if __r0 >= d {
+                        if __r0 < __m {
+                            __q0 = __q0.wrapping_sub(1);
+                            __r0 = __r0.wrapping_add(d);
+                        }
+                    }
+                }
+                __r0 = __r0.wrapping_sub(__m);
+                unsafe {
+                    *qp.wrapping_offset(i as isize) = __q1
+                        .wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __q0;
+                }
+                n1 = __r0;
+                i = i.wrapping_sub(1);
+            }
+            unsafe {
+                *np.wrapping_offset(0 as isize) = n1;
+            }
+        }
+        2 => {
+            let mut i: i32 = 0;
+            let mut n1: u64 = 0;
+            let mut n0: u64 = 0;
+            let mut n2: u64 = 0;
+            let mut d1: u64 = 0;
+            let mut d0: u64 = 0;
+            np = np.wrapping_offset(nsize.wrapping_sub(2) as isize);
+            d1 = unsafe { *dp.wrapping_offset(1 as isize) };
+            d0 = unsafe { *dp.wrapping_offset(0 as isize) };
+            n1 = unsafe { *np.wrapping_offset(1 as isize) };
+            n0 = unsafe { *np.wrapping_offset(0 as isize) };
+            if n1 >= d1 && (n1 > d1 || n0 >= d0) {
+                sub_ddmmss__2!(n1, n0, n1, n0, d1, d0);
+                most_significant_q_limb = 1;
+            }
+            i = qextra_limbs.wrapping_add(nsize).wrapping_sub(2).wrapping_sub(1);
+            while i >= 0 {
+                '__slate_continue_3: {
+                    let mut q: u64 = 0;
+                    let mut r: u64 = 0;
+                    if i >= qextra_limbs {
+                        np = np.wrapping_offset(-(1 as isize));
+                    } else {
+                        unsafe {
+                            *np.wrapping_offset(0 as isize) = 0;
+                        }
+                    }
+                    if n1 == d1 {
+                        // Q should be either 111..111 or 111..110.  Need special
+                        // treatment of this rare case as normal division would
+                        // give overflow.
+                        q = !(0i32 as u64);
+                        r = n0.wrapping_add(d1);
+                        if r < d1 {
+                            // Carry in the addition?
+                            unsafe {
+                                add_ssaaaa!(
+                                    n1,
+                                    n0,
+                                    r.wrapping_sub(d0),
+                                    *np.wrapping_offset(0 as isize),
+                                    0i32,
+                                    d0
+                                );
+                                *qp.wrapping_offset(i as isize) = q;
+                            }
+                            break '__slate_continue_3;
+                        }
+                        n1 = d0.wrapping_sub(((d0 != 0) as i32) as u64);
+                        n0 = d0.wrapping_neg();
+                    } else {
+                        let mut __d1: u64 = 0;
+                        let mut __d0: u64 = 0;
+                        let mut __q1: u64 = 0;
+                        let mut __q0: u64 = 0;
+                        let mut __r1: u64 = 0;
+                        let mut __r0: u64 = 0;
+                        let mut __m: u64 = 0;
+                        __d1 = __ll_highpart!(d1);
+                        __d0 = __ll_lowpart!(d1);
+                        __r1 = n1 % __d1;
+                        __q1 = n1 / __d1;
+                        __m = __q1.wrapping_mul(__d0);
+                        __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                            | __ll_highpart!(n0);
+                        if __r1 < __m {
+                            __q1 = __q1.wrapping_sub(1);
+                            __r1 = __r1.wrapping_add(d1);
+                            if __r1 >= d1 {
+                                if __r1 < __m {
+                                    __q1 = __q1.wrapping_sub(1);
+                                    __r1 = __r1.wrapping_add(d1);
+                                }
+                            }
+                        }
+                        __r1 = __r1.wrapping_sub(__m);
+                        __r0 = __r1 % __d1;
+                        __q0 = __r1 / __d1;
+                        __m = __q0.wrapping_mul(__d0);
+                        __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                            | __ll_lowpart!(n0);
+                        if __r0 < __m {
+                            __q0 = __q0.wrapping_sub(1);
+                            __r0 = __r0.wrapping_add(d1);
+                            if __r0 >= d1 {
+                                if __r0 < __m {
+                                    __q0 = __q0.wrapping_sub(1);
+                                    __r0 = __r0.wrapping_add(d1);
+                                }
+                            }
+                        }
+                        __r0 = __r0.wrapping_sub(__m);
+                        q = __q1.wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __q0;
+                        r = __r0;
+                        umul_ppmm!(n1, n0, d0, q);
+                    }
+                    n2 = unsafe { *np.wrapping_offset(0 as isize) };
+                    loop {
+                        if n1 > r || n1 == r && n0 > n2 {
+                            // The estimated Q was too large.
+                            q = q.wrapping_sub(1);
+                            sub_ddmmss!(n1, n0, n1, n0, 0i32, d0);
+                            r = r.wrapping_add(d1);
+                            if r >= d1 {
+                                continue;
+                            } // If not carry, test Q again.
+                        }
+                        break;
+                    }
+                    unsafe {
+                        *qp.wrapping_offset(i as isize) = q;
+                    }
+                    sub_ddmmss__2!(n1, n0, r, n2, n1, n0);
+                }
+                i = i.wrapping_sub(1);
+            }
+            unsafe {
+                *np.wrapping_offset(1 as isize) = n1;
+                *np.wrapping_offset(0 as isize) = n0;
+            }
+        }
+        _ => {
+            let mut i: i32 = 0;
+            let mut dX: u64 = 0;
+            let mut d1: u64 = 0;
+            let mut n0: u64 = 0;
+            np = np.wrapping_offset(nsize.wrapping_sub(dsize) as isize);
+            dX = unsafe { *dp.wrapping_offset(dsize.wrapping_sub(1) as isize) };
+            d1 = unsafe { *dp.wrapping_offset(dsize.wrapping_sub(2) as isize) };
+            n0 = unsafe { *np.wrapping_offset(dsize.wrapping_sub(1) as isize) };
+            if n0 >= dX {
+                if n0 > dX
+                    || (unsafe { mpihelp_cmp(np, dp, dsize.wrapping_sub(1)) }) >= 0 {
+                    unsafe { mpihelp_sub_n(np, np, dp, dsize) };
+                    n0 = unsafe { *np.wrapping_offset(dsize.wrapping_sub(1) as isize) };
+                    most_significant_q_limb = 1;
+                }
+            }
+            i = qextra_limbs.wrapping_add(nsize).wrapping_sub(dsize).wrapping_sub(1);
+            while i >= 0 {
+                let mut q: u64 = 0;
+                let mut n1: u64 = 0;
+                let mut n2: u64 = 0;
+                let mut cy_limb: u64 = 0;
+                if i >= qextra_limbs {
+                    np = np.wrapping_offset(-(1 as isize));
+                    n2 = unsafe { *np.wrapping_offset(dsize as isize) };
+                } else {
+                    n2 = unsafe { *np.wrapping_offset(dsize.wrapping_sub(1) as isize) };
+                    MPN_COPY_DECR!(
+                        np.wrapping_offset(1 as isize),
+                        np,
+                        dsize.wrapping_sub(1)
+                    );
+                    unsafe {
+                        *np.wrapping_offset(0 as isize) = 0;
+                    }
+                }
+                if n0 == dX {
+                    // This might over-estimate q, but it's probably not worth
+                    // the extra code here to find out.
+                    q = !(0i32 as u64);
+                } else {
+                    let mut r: u64 = 0;
+                    let mut __d1: u64 = 0;
+                    let mut __d0: u64 = 0;
+                    let mut __q1: u64 = 0;
+                    let mut __q0: u64 = 0;
+                    let mut __r1: u64 = 0;
+                    let mut __r0: u64 = 0;
+                    let mut __m: u64 = 0;
+                    __d1 = __ll_highpart!(dX);
+                    __d0 = __ll_lowpart!(dX);
+                    __r1 = n0 % __d1;
+                    __q1 = n0 / __d1;
+                    __m = __q1.wrapping_mul(__d0);
+                    __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                        | unsafe {
+                            __ll_highpart!(
+                                *np.wrapping_offset(dsize.wrapping_sub(1) as isize)
+                            )
+                        };
+                    if __r1 < __m {
+                        __q1 = __q1.wrapping_sub(1);
+                        __r1 = __r1.wrapping_add(dX);
+                        if __r1 >= dX {
+                            if __r1 < __m {
+                                __q1 = __q1.wrapping_sub(1);
+                                __r1 = __r1.wrapping_add(dX);
+                            }
+                        }
+                    }
+                    __r1 = __r1.wrapping_sub(__m);
+                    __r0 = __r1 % __d1;
+                    __q0 = __r1 / __d1;
+                    __m = __q0.wrapping_mul(__d0);
+                    __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                        | unsafe {
+                            __ll_lowpart!(
+                                *np.wrapping_offset(dsize.wrapping_sub(1) as isize)
+                            )
+                        };
+                    if __r0 < __m {
+                        __q0 = __q0.wrapping_sub(1);
+                        __r0 = __r0.wrapping_add(dX);
+                        if __r0 >= dX {
+                            if __r0 < __m {
+                                __q0 = __q0.wrapping_sub(1);
+                                __r0 = __r0.wrapping_add(dX);
+                            }
+                        }
+                    }
+                    __r0 = __r0.wrapping_sub(__m);
+                    q = __q1.wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __q0;
+                    r = __r0;
+                    umul_ppmm!(n1, n0, d1, q);
+                    while n1 > r
+                        || n1 == r
+                            && n0
+                                > unsafe {
+                                    *np.wrapping_offset(dsize.wrapping_sub(2) as isize)
+                                } {
+                        q = q.wrapping_sub(1);
+                        r = r.wrapping_add(dX);
+                        if r < dX {
+                            break;
+                        } // I.e. "carry in previous addition?"
+                        n1 = n1.wrapping_sub(((n0 < d1) as i32) as u64);
+                        n0 = n0.wrapping_sub(d1);
+                    }
+                }
+                // Possible optimization: We already have (q * n0) and (1 * n1)
+                // after the calculation of q.  Taking advantage of that, we
+                // could make this loop make two iterations less.
+                cy_limb = unsafe { mpihelp_submul_1(np, dp, dsize, q) };
+                if n2 != cy_limb {
+                    unsafe { mpihelp_add_n(np, np, dp, dsize) };
+                    q = q.wrapping_sub(1);
+                }
+                unsafe {
+                    *qp.wrapping_offset(i as isize) = q;
+                }
+                n0 = unsafe { *np.wrapping_offset(dsize.wrapping_sub(1) as isize) };
+                i = i.wrapping_sub(1);
+            }
+        }
+    }
+    most_significant_q_limb
 }
 
 // Divide (DIVIDEND_PTR,,DIVIDEND_SIZE) by DIVISOR_LIMB.
@@ -3615,340 +3404,391 @@ return most_significant_q_limb;
 //
 // QUOT_PTR and DIVIDEND_PTR might point to the same limb.
 #[unsafe(no_mangle)]
-extern "C" fn mpihelp_divmod_1(quot_ptr: *mut u64, dividend_ptr: *mut u64, dividend_size: i32, mut divisor_limb: u64) -> u64 {
-let mut i: i32 = 0;
-let mut n1: u64 = 0;
-let mut n0: u64 = 0;
-let mut r: u64 = 0;
-let mut dummy: u64 = 0;
-if dividend_size == 0 {
-return 0;
-}
-// If multiplication is much faster than division, and the
-// dividend is large, pre-invert the divisor, and use
-// only multiplications in the inner loop.
-//
-// This test should be read:
-// Does it ever help to use udiv_qrnnd_preinv?
-// && Does what we save compensate for the inversion overhead?
-if 1 > 8i32 && (-7i32).wrapping_mul(dividend_size) > 1 {
-let normalization_steps: i32 = count_leading_zeros(divisor_limb);
-if normalization_steps != 0 {
-let mut divisor_limb_inverted: u64 = 0;
-divisor_limb <<= normalization_steps;
-// Compute (2**2N - 2**N * DIVISOR_LIMB) / DIVISOR_LIMB.  The
-// result is a (N+1)-bit approximation to 1/DIVISOR_LIMB, with the
-// most significant bit (with weight 2**N) implicit.
-//
-// Special case for DIVISOR_LIMB == 100...000.
-if divisor_limb << 1i32 == 0 {
-divisor_limb_inverted = !0;
-} else {
-loop {
-let __d1: u64 = __ll_highpart!(divisor_limb);
-let __d0: u64 = __ll_lowpart!(divisor_limb);
-let mut __q1: u64 = 0;
-let mut __q0: u64 = 0;
-let mut __r1: u64 = divisor_limb.wrapping_neg() % __d1;
-let mut __r0: u64 = 0;
-let mut __m: u64 = 0;
-__q1 = divisor_limb.wrapping_neg() / __d1;
-__m = __q1.wrapping_mul(__d0);
-__r1 = __r1.wrapping_mul(4294967296u64) | __ll_highpart!(0i32);
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-if __r1 >= divisor_limb {
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-}
-}
-}
-__r1 = __r1.wrapping_sub(__m);
-__r0 = __r1 % __d1;
-__q0 = __r1 / __d1;
-__m = __q0.wrapping_mul(__d0);
-__r0 = __r0.wrapping_mul(4294967296u64) | __ll_lowpart!(0i32);
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-if __r0 >= divisor_limb {
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-}
-}
-}
-__r0 = __r0.wrapping_sub(__m);
-divisor_limb_inverted = __q1.wrapping_mul(4294967296u64) | __q0;
-dummy = __r0;
-if true {
-break;
-}
-}
-}
-n1 = unsafe { *dividend_ptr.wrapping_offset(dividend_size.wrapping_sub(1) as isize) };
-r = n1 >> 64i32.wrapping_sub(normalization_steps);
-// Possible optimization:
-// if (r == 0
-// && divisor_limb > ((n1 << normalization_steps)
-// 		       | (dividend_ptr[dividend_size - 2] >> ...)))
-// ...one division less...
-i = dividend_size.wrapping_sub(2);
-while i >= 0 {
-n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-UDIV_QRNND_PREINV!(*quot_ptr.wrapping_offset(i.wrapping_add(1) as isize), r, r, n1 << normalization_steps | n0 >> 64i32.wrapping_sub(normalization_steps), divisor_limb, divisor_limb_inverted);
-n1 = n0;
-i = i.wrapping_sub(1);
-}
-UDIV_QRNND_PREINV!(*quot_ptr.wrapping_offset(0 as isize), r, r, n1 << normalization_steps, divisor_limb, divisor_limb_inverted);
-return r >> normalization_steps;
-} else {
-let mut divisor_limb_inverted: u64 = 0;
-// Compute (2**2N - 2**N * DIVISOR_LIMB) / DIVISOR_LIMB.  The
-// result is a (N+1)-bit approximation to 1/DIVISOR_LIMB, with the
-// most significant bit (with weight 2**N) implicit.
-//
-// Special case for DIVISOR_LIMB == 100...000.
-if divisor_limb << 1i32 == 0 {
-divisor_limb_inverted = !0;
-} else {
-loop {
-let __d1: u64 = __ll_highpart!(divisor_limb);
-let __d0: u64 = __ll_lowpart!(divisor_limb);
-let mut __q1: u64 = 0;
-let mut __q0: u64 = 0;
-let mut __r1: u64 = divisor_limb.wrapping_neg() % __d1;
-let mut __r0: u64 = 0;
-let mut __m: u64 = 0;
-__q1 = divisor_limb.wrapping_neg() / __d1;
-__m = __q1.wrapping_mul(__d0);
-__r1 = __r1.wrapping_mul(4294967296u64) | __ll_highpart!(0i32);
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-if __r1 >= divisor_limb {
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-}
-}
-}
-__r1 = __r1.wrapping_sub(__m);
-__r0 = __r1 % __d1;
-__q0 = __r1 / __d1;
-__m = __q0.wrapping_mul(__d0);
-__r0 = __r0.wrapping_mul(4294967296u64) | __ll_lowpart!(0i32);
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-if __r0 >= divisor_limb {
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-}
-}
-}
-__r0 = __r0.wrapping_sub(__m);
-divisor_limb_inverted = __q1.wrapping_mul(4294967296u64) | __q0;
-dummy = __r0;
-if true {
-break;
-}
-}
-}
-i = dividend_size.wrapping_sub(1);
-r = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-if r >= divisor_limb {
-r = 0;
-} else {
-let __v103: i32 = i;
-i = __v103.wrapping_sub(1);
-unsafe {
-*quot_ptr.wrapping_offset(__v103 as isize) = 0;
-}
-}
-while i >= 0 {
-n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-UDIV_QRNND_PREINV!(*quot_ptr.wrapping_offset(i as isize), r, r, n0, divisor_limb, divisor_limb_inverted);
-i = i.wrapping_sub(1);
-}
-return r;
-}
-} else {
-if true {
-let normalization_steps: i32 = count_leading_zeros(divisor_limb);
-if normalization_steps != 0 {
-divisor_limb <<= normalization_steps;
-n1 = unsafe { *dividend_ptr.wrapping_offset(dividend_size.wrapping_sub(1) as isize) };
-r = n1 >> 64i32.wrapping_sub(normalization_steps);
-// Possible optimization:
-// if (r == 0
-// && divisor_limb > ((n1 << normalization_steps)
-// 		   | (dividend_ptr[dividend_size - 2] >> ...)))
-// ...one division less...
-i = dividend_size.wrapping_sub(2);
-while i >= 0 {
-n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-loop {
-let __d1: u64 = __ll_highpart!(divisor_limb);
-let __d0: u64 = __ll_lowpart!(divisor_limb);
-let mut __q1: u64 = 0;
-let mut __q0: u64 = 0;
-let mut __r1: u64 = r % __d1;
-let mut __r0: u64 = 0;
-let mut __m: u64 = 0;
-__q1 = r / __d1;
-__m = __q1.wrapping_mul(__d0);
-__r1 = __r1.wrapping_mul(4294967296u64) | __ll_highpart!(n1 << normalization_steps | n0 >> 64i32.wrapping_sub(normalization_steps));
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-if __r1 >= divisor_limb {
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-}
-}
-}
-__r1 = __r1.wrapping_sub(__m);
-__r0 = __r1 % __d1;
-__q0 = __r1 / __d1;
-__m = __q0.wrapping_mul(__d0);
-__r0 = __r0.wrapping_mul(4294967296u64) | __ll_lowpart!(n1 << normalization_steps | n0 >> 64i32.wrapping_sub(normalization_steps));
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-if __r0 >= divisor_limb {
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-}
-}
-}
-__r0 = __r0.wrapping_sub(__m);
-unsafe {
-*quot_ptr.wrapping_offset(i.wrapping_add(1) as isize) = __q1.wrapping_mul(4294967296u64) | __q0;
-}
-r = __r0;
-if true {
-break;
-}
-}
-n1 = n0;
-i = i.wrapping_sub(1);
-}
-loop {
-let __d1: u64 = __ll_highpart!(divisor_limb);
-let __d0: u64 = __ll_lowpart!(divisor_limb);
-let mut __q1: u64 = 0;
-let mut __q0: u64 = 0;
-let mut __r1: u64 = r % __d1;
-let mut __r0: u64 = 0;
-let mut __m: u64 = 0;
-__q1 = r / __d1;
-__m = __q1.wrapping_mul(__d0);
-__r1 = __r1.wrapping_mul(4294967296u64) | __ll_highpart!(n1 << normalization_steps);
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-if __r1 >= divisor_limb {
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-}
-}
-}
-__r1 = __r1.wrapping_sub(__m);
-__r0 = __r1 % __d1;
-__q0 = __r1 / __d1;
-__m = __q0.wrapping_mul(__d0);
-__r0 = __r0.wrapping_mul(4294967296u64) | __ll_lowpart!(n1 << normalization_steps);
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-if __r0 >= divisor_limb {
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-}
-}
-}
-__r0 = __r0.wrapping_sub(__m);
-unsafe {
-*quot_ptr.wrapping_offset(0 as isize) = __q1.wrapping_mul(4294967296u64) | __q0;
-}
-r = __r0;
-if true {
-break;
-}
-}
-return r >> normalization_steps;
-}
-}
-// No normalization needed, either because udiv_qrnnd doesn't require
-// it, or because DIVISOR_LIMB is already normalized.
-i = dividend_size.wrapping_sub(1);
-r = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-if r >= divisor_limb {
-r = 0;
-} else {
-let __v183: i32 = i;
-i = __v183.wrapping_sub(1);
-unsafe {
-*quot_ptr.wrapping_offset(__v183 as isize) = 0;
-}
-}
-while i >= 0 {
-n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
-loop {
-let __d1: u64 = __ll_highpart!(divisor_limb);
-let __d0: u64 = __ll_lowpart!(divisor_limb);
-let mut __q1: u64 = 0;
-let mut __q0: u64 = 0;
-let mut __r1: u64 = r % __d1;
-let mut __r0: u64 = 0;
-let mut __m: u64 = 0;
-__q1 = r / __d1;
-__m = __q1.wrapping_mul(__d0);
-__r1 = __r1.wrapping_mul(4294967296u64) | __ll_highpart!(n0);
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-if __r1 >= divisor_limb {
-if __r1 < __m {
-__q1 = __q1.wrapping_sub(1);
-__r1 = __r1.wrapping_add(divisor_limb);
-}
-}
-}
-__r1 = __r1.wrapping_sub(__m);
-__r0 = __r1 % __d1;
-__q0 = __r1 / __d1;
-__m = __q0.wrapping_mul(__d0);
-__r0 = __r0.wrapping_mul(4294967296u64) | __ll_lowpart!(n0);
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-if __r0 >= divisor_limb {
-if __r0 < __m {
-__q0 = __q0.wrapping_sub(1);
-__r0 = __r0.wrapping_add(divisor_limb);
-}
-}
-}
-__r0 = __r0.wrapping_sub(__m);
-unsafe {
-*quot_ptr.wrapping_offset(i as isize) = __q1.wrapping_mul(4294967296u64) | __q0;
-}
-r = __r0;
-if true {
-break;
-}
-}
-i = i.wrapping_sub(1);
-}
-return r;
-}
+extern "C" fn mpihelp_divmod_1(
+    quot_ptr: *mut u64,
+    dividend_ptr: *mut u64,
+    dividend_size: i32,
+    mut divisor_limb: u64,
+) -> u64 {
+    let mut i: i32 = 0;
+    let mut n1: u64 = 0;
+    let mut n0: u64 = 0;
+    let mut r: u64 = 0;
+    let mut dummy: u64 = 0;
+    if dividend_size == 0 {
+        return 0;
+    }
+    // If multiplication is much faster than division, and the
+    // dividend is large, pre-invert the divisor, and use
+    // only multiplications in the inner loop.
+    //
+    // This test should be read:
+    // Does it ever help to use udiv_qrnnd_preinv?
+    // && Does what we save compensate for the inversion overhead?
+    if UDIV_TIME > 2i32.wrapping_mul(UMUL_TIME).wrapping_add(6)
+        && UDIV_TIME
+            .wrapping_sub(2i32.wrapping_mul(UMUL_TIME).wrapping_add(6))
+            .wrapping_mul(dividend_size) > UDIV_TIME {
+        let mut normalization_steps: i32 = 0;
+        normalization_steps = count_leading_zeros(divisor_limb);
+        if normalization_steps != 0 {
+            let mut divisor_limb_inverted: u64 = 0;
+            divisor_limb <<= normalization_steps;
+            // Compute (2**2N - 2**N * DIVISOR_LIMB) / DIVISOR_LIMB.  The
+            // result is a (N+1)-bit approximation to 1/DIVISOR_LIMB, with the
+            // most significant bit (with weight 2**N) implicit.
+            //
+            // Special case for DIVISOR_LIMB == 100...000.
+            if divisor_limb << 1i32 == 0 {
+                divisor_limb_inverted = !(0i32 as u64);
+            } else {
+                let mut __d1: u64 = 0;
+                let mut __d0: u64 = 0;
+                let mut __q1: u64 = 0;
+                let mut __q0: u64 = 0;
+                let mut __r1: u64 = 0;
+                let mut __r0: u64 = 0;
+                let mut __m: u64 = 0;
+                __d1 = __ll_highpart!(divisor_limb);
+                __d0 = __ll_lowpart!(divisor_limb);
+                __r1 = divisor_limb.wrapping_neg() % __d1;
+                __q1 = divisor_limb.wrapping_neg() / __d1;
+                __m = __q1.wrapping_mul(__d0);
+                __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_highpart!(0i32);
+                if __r1 < __m {
+                    __q1 = __q1.wrapping_sub(1);
+                    __r1 = __r1.wrapping_add(divisor_limb);
+                    if __r1 >= divisor_limb {
+                        if __r1 < __m {
+                            __q1 = __q1.wrapping_sub(1);
+                            __r1 = __r1.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r1 = __r1.wrapping_sub(__m);
+                __r0 = __r1 % __d1;
+                __q0 = __r1 / __d1;
+                __m = __q0.wrapping_mul(__d0);
+                __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_lowpart!(0i32);
+                if __r0 < __m {
+                    __q0 = __q0.wrapping_sub(1);
+                    __r0 = __r0.wrapping_add(divisor_limb);
+                    if __r0 >= divisor_limb {
+                        if __r0 < __m {
+                            __q0 = __q0.wrapping_sub(1);
+                            __r0 = __r0.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r0 = __r0.wrapping_sub(__m);
+                divisor_limb_inverted = __q1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __q0;
+                dummy = __r0;
+            }
+            n1 = unsafe {
+                *dividend_ptr.wrapping_offset(dividend_size.wrapping_sub(1) as isize)
+            };
+            r = n1 >> BITS_PER_MPI_LIMB.wrapping_sub(normalization_steps);
+            // Possible optimization:
+            // if (r == 0
+            // && divisor_limb > ((n1 << normalization_steps)
+            // 		       | (dividend_ptr[dividend_size - 2] >> ...)))
+            // ...one division less...
+            i = dividend_size.wrapping_sub(2);
+            while i >= 0 {
+                n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+                unsafe {
+                    UDIV_QRNND_PREINV!(
+                        *quot_ptr.wrapping_offset(i.wrapping_add(1) as isize),
+                        r,
+                        r,
+                        n1 << normalization_steps
+                            | n0 >> 64i32.wrapping_sub(normalization_steps),
+                        divisor_limb,
+                        divisor_limb_inverted
+                    );
+                }
+                n1 = n0;
+                i = i.wrapping_sub(1);
+            }
+            unsafe {
+                UDIV_QRNND_PREINV!(
+                    *quot_ptr.wrapping_offset(0 as isize),
+                    r,
+                    r,
+                    n1 << normalization_steps,
+                    divisor_limb,
+                    divisor_limb_inverted
+                );
+            }
+            return r >> normalization_steps;
+        } else {
+            let mut divisor_limb_inverted: u64 = 0;
+            // Compute (2**2N - 2**N * DIVISOR_LIMB) / DIVISOR_LIMB.  The
+            // result is a (N+1)-bit approximation to 1/DIVISOR_LIMB, with the
+            // most significant bit (with weight 2**N) implicit.
+            //
+            // Special case for DIVISOR_LIMB == 100...000.
+            if divisor_limb << 1i32 == 0 {
+                divisor_limb_inverted = !(0i32 as u64);
+            } else {
+                let mut __d1: u64 = 0;
+                let mut __d0: u64 = 0;
+                let mut __q1: u64 = 0;
+                let mut __q0: u64 = 0;
+                let mut __r1: u64 = 0;
+                let mut __r0: u64 = 0;
+                let mut __m: u64 = 0;
+                __d1 = __ll_highpart!(divisor_limb);
+                __d0 = __ll_lowpart!(divisor_limb);
+                __r1 = divisor_limb.wrapping_neg() % __d1;
+                __q1 = divisor_limb.wrapping_neg() / __d1;
+                __m = __q1.wrapping_mul(__d0);
+                __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_highpart!(0i32);
+                if __r1 < __m {
+                    __q1 = __q1.wrapping_sub(1);
+                    __r1 = __r1.wrapping_add(divisor_limb);
+                    if __r1 >= divisor_limb {
+                        if __r1 < __m {
+                            __q1 = __q1.wrapping_sub(1);
+                            __r1 = __r1.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r1 = __r1.wrapping_sub(__m);
+                __r0 = __r1 % __d1;
+                __q0 = __r1 / __d1;
+                __m = __q0.wrapping_mul(__d0);
+                __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_lowpart!(0i32);
+                if __r0 < __m {
+                    __q0 = __q0.wrapping_sub(1);
+                    __r0 = __r0.wrapping_add(divisor_limb);
+                    if __r0 >= divisor_limb {
+                        if __r0 < __m {
+                            __q0 = __q0.wrapping_sub(1);
+                            __r0 = __r0.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r0 = __r0.wrapping_sub(__m);
+                divisor_limb_inverted = __q1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __q0;
+                dummy = __r0;
+            }
+            i = dividend_size.wrapping_sub(1);
+            r = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+            if r >= divisor_limb {
+                r = 0;
+            } else {
+                let __v1: i32 = i;
+                i = __v1.wrapping_sub(1);
+                unsafe {
+                    *quot_ptr.wrapping_offset(__v1 as isize) = 0;
+                }
+            }
+            while i >= 0 {
+                n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+                unsafe {
+                    UDIV_QRNND_PREINV!(
+                        *quot_ptr.wrapping_offset(i as isize),
+                        r,
+                        r,
+                        n0,
+                        divisor_limb,
+                        divisor_limb_inverted
+                    );
+                }
+                i = i.wrapping_sub(1);
+            }
+            return r;
+        }
+    } else {
+        if UDIV_NEEDS_NORMALIZATION != 0 {
+            let mut normalization_steps: i32 = 0;
+            normalization_steps = count_leading_zeros(divisor_limb);
+            if normalization_steps != 0 {
+                divisor_limb <<= normalization_steps;
+                n1 = unsafe {
+                    *dividend_ptr.wrapping_offset(dividend_size.wrapping_sub(1) as isize)
+                };
+                r = n1 >> BITS_PER_MPI_LIMB.wrapping_sub(normalization_steps);
+                // Possible optimization:
+                // if (r == 0
+                // && divisor_limb > ((n1 << normalization_steps)
+                // 		   | (dividend_ptr[dividend_size - 2] >> ...)))
+                // ...one division less...
+                i = dividend_size.wrapping_sub(2);
+                while i >= 0 {
+                    n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+                    let mut __d1: u64 = 0;
+                    let mut __d0: u64 = 0;
+                    let mut __q1: u64 = 0;
+                    let mut __q0: u64 = 0;
+                    let mut __r1: u64 = 0;
+                    let mut __r0: u64 = 0;
+                    let mut __m: u64 = 0;
+                    __d1 = __ll_highpart!(divisor_limb);
+                    __d0 = __ll_lowpart!(divisor_limb);
+                    __r1 = r % __d1;
+                    __q1 = r / __d1;
+                    __m = __q1.wrapping_mul(__d0);
+                    __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                        | __ll_highpart!(
+                            n1 << normalization_steps
+                                | n0 >> 64i32.wrapping_sub(normalization_steps)
+                        );
+                    if __r1 < __m {
+                        __q1 = __q1.wrapping_sub(1);
+                        __r1 = __r1.wrapping_add(divisor_limb);
+                        if __r1 >= divisor_limb {
+                            if __r1 < __m {
+                                __q1 = __q1.wrapping_sub(1);
+                                __r1 = __r1.wrapping_add(divisor_limb);
+                            }
+                        }
+                    }
+                    __r1 = __r1.wrapping_sub(__m);
+                    __r0 = __r1 % __d1;
+                    __q0 = __r1 / __d1;
+                    __m = __q0.wrapping_mul(__d0);
+                    __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                        | __ll_lowpart!(
+                            n1 << normalization_steps
+                                | n0 >> 64i32.wrapping_sub(normalization_steps)
+                        );
+                    if __r0 < __m {
+                        __q0 = __q0.wrapping_sub(1);
+                        __r0 = __r0.wrapping_add(divisor_limb);
+                        if __r0 >= divisor_limb {
+                            if __r0 < __m {
+                                __q0 = __q0.wrapping_sub(1);
+                                __r0 = __r0.wrapping_add(divisor_limb);
+                            }
+                        }
+                    }
+                    __r0 = __r0.wrapping_sub(__m);
+                    unsafe {
+                        *quot_ptr.wrapping_offset(i.wrapping_add(1) as isize) = __q1
+                            .wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __q0;
+                    }
+                    r = __r0;
+                    n1 = n0;
+                    i = i.wrapping_sub(1);
+                }
+                let mut __d1: u64 = 0;
+                let mut __d0: u64 = 0;
+                let mut __q1: u64 = 0;
+                let mut __q0: u64 = 0;
+                let mut __r1: u64 = 0;
+                let mut __r0: u64 = 0;
+                let mut __m: u64 = 0;
+                __d1 = __ll_highpart!(divisor_limb);
+                __d0 = __ll_lowpart!(divisor_limb);
+                __r1 = r % __d1;
+                __q1 = r / __d1;
+                __m = __q1.wrapping_mul(__d0);
+                __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_highpart!(n1 << normalization_steps);
+                if __r1 < __m {
+                    __q1 = __q1.wrapping_sub(1);
+                    __r1 = __r1.wrapping_add(divisor_limb);
+                    if __r1 >= divisor_limb {
+                        if __r1 < __m {
+                            __q1 = __q1.wrapping_sub(1);
+                            __r1 = __r1.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r1 = __r1.wrapping_sub(__m);
+                __r0 = __r1 % __d1;
+                __q0 = __r1 / __d1;
+                __m = __q0.wrapping_mul(__d0);
+                __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32)
+                    | __ll_lowpart!(n1 << normalization_steps);
+                if __r0 < __m {
+                    __q0 = __q0.wrapping_sub(1);
+                    __r0 = __r0.wrapping_add(divisor_limb);
+                    if __r0 >= divisor_limb {
+                        if __r0 < __m {
+                            __q0 = __q0.wrapping_sub(1);
+                            __r0 = __r0.wrapping_add(divisor_limb);
+                        }
+                    }
+                }
+                __r0 = __r0.wrapping_sub(__m);
+                unsafe {
+                    *quot_ptr.wrapping_offset(0 as isize) = __q1
+                        .wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __q0;
+                }
+                r = __r0;
+                return r >> normalization_steps;
+            }
+        }
+        // No normalization needed, either because udiv_qrnnd doesn't require
+        // it, or because DIVISOR_LIMB is already normalized.
+        i = dividend_size.wrapping_sub(1);
+        r = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+        if r >= divisor_limb {
+            r = 0;
+        } else {
+            let __v4: i32 = i;
+            i = __v4.wrapping_sub(1);
+            unsafe {
+                *quot_ptr.wrapping_offset(__v4 as isize) = 0;
+            }
+        }
+        while i >= 0 {
+            n0 = unsafe { *dividend_ptr.wrapping_offset(i as isize) };
+            let mut __d1: u64 = 0;
+            let mut __d0: u64 = 0;
+            let mut __q1: u64 = 0;
+            let mut __q0: u64 = 0;
+            let mut __r1: u64 = 0;
+            let mut __r0: u64 = 0;
+            let mut __m: u64 = 0;
+            __d1 = __ll_highpart!(divisor_limb);
+            __d0 = __ll_lowpart!(divisor_limb);
+            __r1 = r % __d1;
+            __q1 = r / __d1;
+            __m = __q1.wrapping_mul(__d0);
+            __r1 = __r1.wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __ll_highpart!(n0);
+            if __r1 < __m {
+                __q1 = __q1.wrapping_sub(1);
+                __r1 = __r1.wrapping_add(divisor_limb);
+                if __r1 >= divisor_limb {
+                    if __r1 < __m {
+                        __q1 = __q1.wrapping_sub(1);
+                        __r1 = __r1.wrapping_add(divisor_limb);
+                    }
+                }
+            }
+            __r1 = __r1.wrapping_sub(__m);
+            __r0 = __r1 % __d1;
+            __q0 = __r1 / __d1;
+            __m = __q0.wrapping_mul(__d0);
+            __r0 = __r0.wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __ll_lowpart!(n0);
+            if __r0 < __m {
+                __q0 = __q0.wrapping_sub(1);
+                __r0 = __r0.wrapping_add(divisor_limb);
+                if __r0 >= divisor_limb {
+                    if __r0 < __m {
+                        __q0 = __q0.wrapping_sub(1);
+                        __r0 = __r0.wrapping_add(divisor_limb);
+                    }
+                }
+            }
+            __r0 = __r0.wrapping_sub(__m);
+            unsafe {
+                *quot_ptr.wrapping_offset(i as isize) = __q1
+                    .wrapping_mul((1i32 as u64) << 64i32 / 2i32) | __q0;
+            }
+            r = __r0;
+            i = i.wrapping_sub(1);
+        }
+        return r;
+    }
 }

@@ -1,7 +1,7 @@
 {
   "units": [
     {
-      "file": "build-clang/.vmlinux.export.c",
+      "file": ".vmlinux.export.c",
       "module": "__slate_unit__vmlinux_export"
     }
   ],

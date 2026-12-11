@@ -2414,9 +2414,34 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 unsafe extern "C" {
-    fn FSE_readNCount(arg0: *mut i16, arg1: *mut u32, arg2: *mut u32, arg3: *const (), arg4: u64) -> u64;
-    fn HUF_readStats(arg0: *mut u8, arg1: u64, arg2: *mut u32, arg3: *mut u32, arg4: *mut u32, arg5: *const (), arg6: u64) -> u64;
-    fn HUF_readStats_wksp(arg0: *mut u8, arg1: u64, arg2: *mut u32, arg3: *mut u32, arg4: *mut u32, arg5: *const (), arg6: u64, arg7: *mut (), arg8: u64, arg9: i32) -> u64;
+    fn FSE_readNCount(
+        arg0: *mut i16,
+        arg1: *mut u32,
+        arg2: *mut u32,
+        arg3: *const (),
+        arg4: u64,
+    ) -> u64;
+    fn HUF_readStats(
+        arg0: *mut u8,
+        arg1: u64,
+        arg2: *mut u32,
+        arg3: *mut u32,
+        arg4: *mut u32,
+        arg5: *const (),
+        arg6: u64,
+    ) -> u64;
+    fn HUF_readStats_wksp(
+        arg0: *mut u8,
+        arg1: u64,
+        arg2: *mut u32,
+        arg3: *mut u32,
+        arg4: *mut u32,
+        arg5: *const (),
+        arg6: u64,
+        arg7: *mut (),
+        arg8: u64,
+        arg9: i32,
+    ) -> u64;
     fn ZSTD_isError(arg0: u64) -> u32;
     fn ZSTD_getErrorCode(arg0: u64) -> u32;
     fn ZSTD_getErrorName(arg0: u64) -> *const u8;
@@ -2426,38 +2451,77 @@ unsafe extern "C" {
 // defined within zstd_internal.h
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_FSE_readNCount_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut i16, *mut u32, *mut u32, *const (), u64) -> u64>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut i16, *mut u32, *mut u32, *const (), u64) -> u64>>(FSE_readNCount as *const ()) }) };
+static mut __UNIQUE_ID_addressable_FSE_readNCount_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut i16, *mut u32, *mut u32, *const (), u64) -> u64>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut i16, *mut u32, *mut u32, *const (), u64) -> u64>>(
+            FSE_readNCount as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_HUF_readStats_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, u64, *mut u32, *mut u32, *mut u32, *const (), u64) -> u64>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, u64, *mut u32, *mut u32, *mut u32, *const (), u64) -> u64>>(HUF_readStats as *const ()) }) };
+static mut __UNIQUE_ID_addressable_HUF_readStats_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, u64, *mut u32, *mut u32, *mut u32, *const (), u64) -> u64>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, u64, *mut u32, *mut u32, *mut u32, *const (), u64) -> u64>>(
+            HUF_readStats as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_HUF_readStats_wksp_443: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, u64, *mut u32, *mut u32, *mut u32, *const (), u64, *mut (), u64, i32) -> u64>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, u64, *mut u32, *mut u32, *mut u32, *const (), u64, *mut (), u64, i32) -> u64>>(HUF_readStats_wksp as *const ()) }) };
+static mut __UNIQUE_ID_addressable_HUF_readStats_wksp_443: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, u64, *mut u32, *mut u32, *mut u32, *const (), u64, *mut (), u64, i32) -> u64>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, u64, *mut u32, *mut u32, *mut u32, *const (), u64, *mut (), u64, i32) -> u64>>(
+            HUF_readStats_wksp as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ZSTD_isError_444: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u64) -> u32>>(ZSTD_isError as *const ()) }) };
+static mut __UNIQUE_ID_addressable_ZSTD_isError_444: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u64) -> u32>>(
+            ZSTD_isError as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ZSTD_getErrorName_445: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> *const u8>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u64) -> *const u8>>(ZSTD_getErrorName as *const ()) }) };
+static mut __UNIQUE_ID_addressable_ZSTD_getErrorName_445: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> *const u8>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u64) -> *const u8>>(
+            ZSTD_getErrorName as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ZSTD_getErrorCode_446: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u64) -> u32>>(ZSTD_getErrorCode as *const ()) }) };
+static mut __UNIQUE_ID_addressable_ZSTD_getErrorCode_446: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> u32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u64) -> u32>>(
+            ZSTD_getErrorCode as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_447: [u8; 38] = [122, 115, 116, 100, 95, 99, 111, 109, 109, 111, 110, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 122, 115, 116, 100, 47, 122, 115, 116, 100, 95, 99, 111, 109, 109, 111, 110, 0];
+static __UNIQUE_ID_modinfo_447: [u8; 38] = *b"zstd_common.file=lib/zstd/zstd_common\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_448: [u8; 33] = [122, 115, 116, 100, 95, 99, 111, 109, 109, 111, 110, 46, 108, 105, 99, 101, 110, 115, 101, 61, 68, 117, 97, 108, 32, 66, 83, 68, 47, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_448: [u8; 33] = *b"zstd_common.license=Dual BSD/GPL\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_449: [u8; 36] = [122, 115, 116, 100, 95, 99, 111, 109, 109, 111, 110, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 90, 115, 116, 100, 32, 67, 111, 109, 109, 111, 110, 0];
+static __UNIQUE_ID_modinfo_449: [u8; 36] = *b"zstd_common.description=Zstd Common\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_FSE_readNCount: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad FSE_readNCount ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_HUF_readStats: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad HUF_readStats ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_HUF_readStats_wksp: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad HUF_readStats_wksp ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ZSTD_isError: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad ZSTD_isError ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ZSTD_getErrorName: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad ZSTD_getErrorName ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ZSTD_getErrorCode: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad ZSTD_getErrorCode ; .previous", options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_FSE_readNCount: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad FSE_readNCount ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_HUF_readStats: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad HUF_readStats ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_HUF_readStats_wksp: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad HUF_readStats_wksp ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ZSTD_isError: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad ZSTD_isError ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ZSTD_getErrorName: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad ZSTD_getErrorName ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ZSTD_getErrorCode: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad ZSTD_getErrorCode ; .previous",
+    options(att_syntax),
+);

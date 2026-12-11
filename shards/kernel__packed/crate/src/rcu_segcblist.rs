@@ -2249,187 +2249,296 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE {
-() => {
-(((const { core::mem::size_of::<[*mut *mut callback_head; 4]>() }) as u64) / ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)).wrapping_add(__must_be_array__89!() as u64)
-};
+macro_rules! ARRAY_SIZE__17 {
+    () => {
+        (((const { core::mem::size_of::<[rcu_gp_seq; 4]>() }) as u64)
+                / ((const { core::mem::size_of::<rcu_gp_seq>() }) as u64))
+            .wrapping_add(__must_be_array__100!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__36 {
-() => {
-(((const { core::mem::size_of::<[rcu_gp_seq; 4]>() }) as u64) / ((const { core::mem::size_of::<rcu_gp_seq>() }) as u64)).wrapping_add(__must_be_array!() as u64)
-};
+macro_rules! ARRAY_SIZE__44 {
+    () => {
+        (((const { core::mem::size_of::<[rcu_gp_seq; 4]>() }) as u64)
+                / ((const { core::mem::size_of::<rcu_gp_seq>() }) as u64))
+            .wrapping_add(__must_be_array__122!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__65 {
-() => {
-(((const { core::mem::size_of::<[rcu_gp_seq; 4]>() }) as u64) / ((const { core::mem::size_of::<rcu_gp_seq>() }) as u64)).wrapping_add(__must_be_array__47!() as u64)
-};
+macro_rules! ARRAY_SIZE__101 {
+    () => {
+        (((const { core::mem::size_of::<[*mut *mut callback_head; 4]>() }) as u64)
+                / ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64))
+            .wrapping_add(__must_be_array__35!() as u64)
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
+}
+
+const RCU_CBLIST_NSEGS: i32 = 4i32;
+
+const RCU_DONE_TAIL: i32 = 0i32;
+
+const RCU_GET_STATE_NOT_TRACKED: i32 = 0x2i32;
+
+const RCU_NEXT_READY_TAIL: i32 = 2i32;
+
+const RCU_NEXT_TAIL: i32 = 3i32;
+
+const RCU_WAIT_TAIL: i32 = 1i32;
+
+///                      ==NOCB De-Offloading state machine==
+///
+///
+/// |--------------------------------------------------------------------------|
+/// |                           SEGCBLIST_LOCKING    |                         |
+/// |                           SEGCBLIST_OFFLOADED  |                         |
+/// |                           SEGCBLIST_KTHREAD_GP                           |
+/// |                           + unparked CB kthread                          |
+/// |                                                                          |
+/// |   CB/GP kthreads handle callbacks holding nocb_lock, local rcu_core()    |
+/// |   ignores callbacks. Bypass enqueue is enabled.                          |
+///                                     |
+///                                     v
+/// |--------------------------------------------------------------------------|
+/// |                           SEGCBLIST_RCU_CORE   |                         |
+/// |                           SEGCBLIST_LOCKING    |                         |
+/// |                           SEGCBLIST_OFFLOADED  |                         |
+/// |                           SEGCBLIST_KTHREAD_GP                           |
+/// |                           + unparked CB kthread                          |
+/// |                                                                          |
+/// |   CB/GP kthreads handle callbacks holding nocb_lock, local rcu_core()    |
+/// |   handles callbacks concurrently. Bypass enqueue is disabled.            |
+/// |   Invoke RCU core so we make sure not to preempt it in the middle with   |
+/// |   leaving some urgent work unattended within a jiffy.                    |
+///                                     |
+///                                     v
+/// |--------------------------------------------------------------------------|
+/// |                           SEGCBLIST_RCU_CORE   |                         |
+/// |                           SEGCBLIST_LOCKING    |                         |
+/// |                           SEGCBLIST_KTHREAD_GP                           |
+/// |                           + unparked CB kthread                          |
+/// |                                                                          |
+/// |   CB/GP kthreads and local rcu_core() handle callbacks concurrently      |
+/// |   holding nocb_lock. Wake up GP kthread if necessary.                    |
+///                                     |
+///                                     v
+/// |--------------------------------------------------------------------------|
+/// |                           SEGCBLIST_RCU_CORE   |                         |
+/// |                           SEGCBLIST_LOCKING    |                         |
+/// |                           + unparked CB kthread                          |
+/// |                                                                          |
+/// |   GP kthread woke up and acknowledged the fact that SEGCBLIST_OFFLOADED  |
+/// |   got cleared. The callbacks from the target CPU will be ignored from the|
+/// |   GP kthread loop.                                                       |
+///                                     |
+///                                     v
+/// |                SEGCBLIST_RCU_CORE | SEGCBLIST_LOCKING                    |
+/// |                          + parked CB kthread                             |
+/// |                                                                          |
+/// | CB kthread is parked. Callbacks processed by rcu_core() from softirqs or |
+/// | local rcuc kthread, while holding nocb_lock.                             |
+///                                     |
+///                                     v
+/// |                         SEGCBLIST_RCU_CORE                               |
+/// |                                                                          |
+/// |  Callbacks processed by rcu_core() from softirqs or local                |
+/// |  rcuc kthread, without holding nocb_lock.                                |
+macro_rules! SEGCBLIST_ENABLED {
+    () => {
+        BIT!(0i32)
+    };
 }
 
 macro_rules! ULONG_CMP_LT {
-($a:expr, $b:expr) => {
-!0 / 2 < $a.wrapping_sub($b)
-};
+    ($a:expr, $b:expr) => {
+        !0 / 2 < $a.wrapping_sub($b)
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
-macro_rules! __WRITE_ONCE__5 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u8, ($val) as u8) };
-if true {
-break;
-}
-}
-};
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
-macro_rules! __WRITE_ONCE__15 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut *mut callback_head, $val) };
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! __WRITE_ONCE__20 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut callback_head, $val) };
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! __WRITE_ONCE__46 {
-($x:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut callback_head, core::ptr::null_mut::<callback_head>()) };
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! __WRITE_ONCE__71 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, ($val) as i64) };
-if true {
-break;
-}
-}
-};
+macro_rules! __WRITE_ONCE__14 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut *mut callback_head,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! __WRITE_ONCE__11 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, $val)
+        };
+    };
 }
 
-macro_rules! __must_be_array {
-() => {
-((const { core::mem::size_of::<__SlateRecord_rcu_segcblist_c_242>() }) as u64) as i32
-};
+macro_rules! __WRITE_ONCE__60 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut i64,
+                ($val) as i64,
+            )
+        };
+    };
 }
 
-macro_rules! __must_be_array__47 {
-() => {
-((const { core::mem::size_of::<__SlateRecord_rcu_segcblist_c_243_2>() }) as u64) as i32
-};
+macro_rules! __WRITE_ONCE__5 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut u8,
+                ($val) as u8,
+            )
+        };
+    };
 }
 
-macro_rules! __must_be_array__89 {
-() => {
-((const { core::mem::size_of::<__SlateRecord_rcu_segcblist_c_243>() }) as u64) as i32
-};
+macro_rules! __WRITE_ONCE__21 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut callback_head,
+                $val,
+            )
+        };
+    };
+}
+
+macro_rules! __WRITE_ONCE__48 {
+    ($x:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut callback_head,
+                core::ptr::null_mut::<callback_head>(),
+            )
+        };
+    };
+}
+
+macro_rules! __must_be_array__35 {
+    () => {
+        (const { core::mem::size_of::<__SlateRecord_rcu_segcblist_c_243>() }) as i32
+    };
+}
+
+macro_rules! __must_be_array__100 {
+    () => {
+        (const { core::mem::size_of::<__SlateRecord_rcu_segcblist_c_242>() }) as i32
+    };
+}
+
+macro_rules! __must_be_array__122 {
+    () => {
+        (const { core::mem::size_of::<__SlateRecord_rcu_segcblist_c_243_2>() }) as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__21 {
-() => {
-((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__25 {
+    () => {
+        ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__14 {
-() => {
-((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__24 {
-() => {
-((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__27 {
+    () => {
+        ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__11 {
-() => {
-((const { core::mem::size_of::<u8>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u8>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u8>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u8>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u8>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u8>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u8>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u8>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2482,14 +2591,12 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -2617,96 +2724,14 @@ struct rcu_cblist {
     len: i64,
 }
 
+impl rcu_cblist {
+    const ZERO: Self = Self {
+        head: core::ptr::null_mut(),
+        tail: core::ptr::null_mut(),
+        len: 0i64,
+    };
+}
 
-// Index values for segments in rcu_segcblist structure.
-//
-// The segments are as follows:
-//
-// [head, *tails[RCU_DONE_TAIL]):
-// 	Callbacks whose grace period has elapsed, and thus can be invoked.
-// [*tails[RCU_DONE_TAIL], *tails[RCU_WAIT_TAIL]):
-// 	Callbacks waiting for the current GP from the current CPU's viewpoint.
-// [*tails[RCU_WAIT_TAIL], *tails[RCU_NEXT_READY_TAIL]):
-// 	Callbacks that arrived before the next GP started, again from
-// 	the current CPU's viewpoint.  These can be handled by the next GP.
-// [*tails[RCU_NEXT_READY_TAIL], *tails[RCU_NEXT_TAIL]):
-// 	Callbacks that might have arrived after the next GP started.
-// 	There is some uncertainty as to when a given GP starts and
-// 	ends, but a CPU knows the exact times if it is the one starting
-// 	or ending the GP.  Other CPUs know that the previous GP ends
-// 	before the next one starts.
-//
-// Note that RCU_WAIT_TAIL cannot be empty unless RCU_NEXT_READY_TAIL is also
-// empty.
-//
-// The ->gp_seq[] array contains the grace-period state at which the
-// corresponding segment of callbacks will be ready to invoke.  This tracks
-// both normal and expedited grace periods, allowing callbacks to complete
-// when either type of GP finishes.  A given element of this array is
-// meaningful only when the corresponding segment is non-empty, and it is
-// never valid for RCU_DONE_TAIL (whose callbacks are already ready to
-// invoke) or for RCU_NEXT_TAIL (whose callbacks have not yet been assigned
-// a grace-period state).
-// Also RCU_WAIT head.
-// Also RCU_NEXT_READY head.
-// Also RCU_NEXT head.
-//                      ==NOCB De-Offloading state machine==
-//
-//
-// |--------------------------------------------------------------------------|
-// |                           SEGCBLIST_LOCKING    |                         |
-// |                           SEGCBLIST_OFFLOADED  |                         |
-// |                           SEGCBLIST_KTHREAD_GP                           |
-// |                           + unparked CB kthread                          |
-// |                                                                          |
-// |   CB/GP kthreads handle callbacks holding nocb_lock, local rcu_core()    |
-// |   ignores callbacks. Bypass enqueue is enabled.                          |
-//                                     |
-//                                     v
-// |--------------------------------------------------------------------------|
-// |                           SEGCBLIST_RCU_CORE   |                         |
-// |                           SEGCBLIST_LOCKING    |                         |
-// |                           SEGCBLIST_OFFLOADED  |                         |
-// |                           SEGCBLIST_KTHREAD_GP                           |
-// |                           + unparked CB kthread                          |
-// |                                                                          |
-// |   CB/GP kthreads handle callbacks holding nocb_lock, local rcu_core()    |
-// |   handles callbacks concurrently. Bypass enqueue is disabled.            |
-// |   Invoke RCU core so we make sure not to preempt it in the middle with   |
-// |   leaving some urgent work unattended within a jiffy.                    |
-//                                     |
-//                                     v
-// |--------------------------------------------------------------------------|
-// |                           SEGCBLIST_RCU_CORE   |                         |
-// |                           SEGCBLIST_LOCKING    |                         |
-// |                           SEGCBLIST_KTHREAD_GP                           |
-// |                           + unparked CB kthread                          |
-// |                                                                          |
-// |   CB/GP kthreads and local rcu_core() handle callbacks concurrently      |
-// |   holding nocb_lock. Wake up GP kthread if necessary.                    |
-//                                     |
-//                                     v
-// |--------------------------------------------------------------------------|
-// |                           SEGCBLIST_RCU_CORE   |                         |
-// |                           SEGCBLIST_LOCKING    |                         |
-// |                           + unparked CB kthread                          |
-// |                                                                          |
-// |   GP kthread woke up and acknowledged the fact that SEGCBLIST_OFFLOADED  |
-// |   got cleared. The callbacks from the target CPU will be ignored from the|
-// |   GP kthread loop.                                                       |
-//                                     |
-//                                     v
-// |                SEGCBLIST_RCU_CORE | SEGCBLIST_LOCKING                    |
-// |                          + parked CB kthread                             |
-// |                                                                          |
-// | CB kthread is parked. Callbacks processed by rcu_core() from softirqs or |
-// | local rcuc kthread, while holding nocb_lock.                             |
-//                                     |
-//                                     v
-// |                         SEGCBLIST_RCU_CORE                               |
-// |                                                                          |
-// |  Callbacks processed by rcu_core() from softirqs or local                |
-// |  rcuc kthread, without holding nocb_lock.                                |
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_segcblist {
@@ -2718,947 +2743,872 @@ struct rcu_segcblist {
     flags: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_rcu_segcblist_c_242 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_rcu_segcblist_c_242 {
-}
-
+struct __SlateRecord_rcu_segcblist_c_243 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_rcu_segcblist_c_243 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_rcu_segcblist_c_243_2 {
-}
-
+struct __SlateRecord_rcu_segcblist_c_243_2 {}
 
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_get_seglen(rsclp: *mut rcu_segcblist, seg: i32) -> i64 {
-let mut __v0: i64;
-loop {
-if !(__native_word__14!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_645() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(((*rsclp).seglen.as_mut_ptr() as *mut i64).wrapping_offset(seg as isize) as *const i64) };
-__v0
+    let mut __v0: i64;
+    if !(__native_word__14!()
+        || ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_645() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (*rsclp).seglen.as_mut_ptr().wrapping_offset(seg as isize) as *const i64,
+        )
+    };
+    __v0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn rcu_cblist_enqueue(rclp: *mut rcu_cblist, rhp: *mut callback_head) {
-unsafe {
-*(*rclp).tail = rhp;
-}
-unsafe {
-(*rclp).tail = core::ptr::addr_of_mut!((*rhp).next);
-}
-loop {
-loop {
-if !(__native_word__14!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_642() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__11!((*rclp).len, unsafe { (*rclp).len }.wrapping_add(1));
-if true {
-break;
-}
-}
+    unsafe {
+        *(*rclp).tail = rhp;
+        (*rclp).tail = core::ptr::addr_of_mut!((*rhp).next);
+    }
+    if !(__native_word__14!()
+        || ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_642() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__11!((*rclp).len, (*rclp).len.wrapping_add(1));
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rcu_cblist_flush_enqueue(drclp: *mut rcu_cblist, srclp: *mut rcu_cblist, rhp: *mut callback_head) {
-unsafe {
-(*drclp).head = (*srclp).head;
-}
-if !unsafe { (*drclp).head }.is_null() {
-unsafe {
-(*drclp).tail = (*srclp).tail;
-}
-} else {
-unsafe {
-(*drclp).tail = core::ptr::addr_of_mut!((*drclp).head);
-}
-}
-unsafe {
-(*drclp).len = (*srclp).len;
-}
-if rhp.is_null() {
-rcu_cblist_init(srclp);
-} else {
-unsafe {
-(*rhp).next = core::ptr::null_mut::<callback_head>();
-}
-unsafe {
-(*srclp).head = rhp;
-}
-unsafe {
-(*srclp).tail = core::ptr::addr_of_mut!((*rhp).next);
-}
-loop {
-loop {
-if !(__native_word__14!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_643() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__71!((*srclp).len, 1i32);
-if true {
-break;
-}
-}
-}
+extern "C" fn rcu_cblist_flush_enqueue(
+    drclp: *mut rcu_cblist,
+    srclp: *mut rcu_cblist,
+    rhp: *mut callback_head,
+) {
+    unsafe {
+        (*drclp).head = (*srclp).head;
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*drclp).head }) {
+        unsafe {
+            (*drclp).tail = (*srclp).tail;
+        }
+    } else {
+        unsafe {
+            (*drclp).tail = core::ptr::addr_of_mut!((*drclp).head);
+        }
+    }
+    unsafe {
+        (*drclp).len = (*srclp).len;
+    }
+    if ::slate_support::opaque_is_null(rhp) {
+        rcu_cblist_init(srclp);
+    } else {
+        unsafe {
+            (*rhp).next = core::ptr::null_mut::<callback_head>();
+            (*srclp).head = rhp;
+            (*srclp).tail = core::ptr::addr_of_mut!((*rhp).next);
+        }
+        if !(__native_word__14!()
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_643() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__60!((*srclp).len, 1i32);
+        }
+    }
 }
 
 fn rcu_segcblist_empty(rsclp: *mut rcu_segcblist) -> bool {
-let mut __v0: *mut callback_head;
-loop {
-if !(__native_word__24!() || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_635() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsclp).head) as *const *mut callback_head) };
-__v0.is_null()
+    let mut __v0: *mut callback_head;
+    if !(__native_word__27!()
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_635() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*rsclp).head) as *const *mut callback_head,
+        )
+    };
+    ::slate_support::opaque_is_null(__v0)
 }
 
 fn rcu_segcblist_n_cbs(rsclp: *mut rcu_segcblist) -> i64 {
-let mut __v0: i64;
-loop {
-if !(__native_word__14!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_636() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsclp).len) as *const i64) };
-__v0
+    let mut __v0: i64;
+    if !(__native_word__14!()
+        || ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_636() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsclp).len) as *const i64)
+    };
+    __v0
 }
 
 fn rcu_segcblist_set_flags(rsclp: *mut rcu_segcblist, flags: i32) {
-loop {
-loop {
-if !(__native_word__11!() || ((const { core::mem::size_of::<u8>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_637() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__5!((*rsclp).flags, ((unsafe { (*rsclp).flags }) as i32) | flags);
-if true {
-break;
-}
-}
+    if !(__native_word__11!()
+        || ((const { core::mem::size_of::<u8>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_637() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__5!((*rsclp).flags, ((*rsclp).flags as i32) | flags);
+    }
 }
 
 fn rcu_segcblist_clear_flags(rsclp: *mut rcu_segcblist, flags: i32) {
-loop {
-loop {
-if !(__native_word__11!() || ((const { core::mem::size_of::<u8>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_638() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__5!((*rsclp).flags, ((unsafe { (*rsclp).flags }) as i32) & !flags);
-if true {
-break;
-}
-}
+    if !(__native_word__11!()
+        || ((const { core::mem::size_of::<u8>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_638() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__5!((*rsclp).flags, ((*rsclp).flags as i32) & !flags);
+    }
 }
 
 fn rcu_segcblist_test_flags(rsclp: *mut rcu_segcblist, flags: i32) -> bool {
-let mut __v0: u8;
-loop {
-if !(__native_word__11!() || ((const { core::mem::size_of::<u8>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_639() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsclp).flags) as *const u8) };
-(__v0 as i32) & flags != 0
+    let mut __v0: u8;
+    if !(__native_word__11!()
+        || ((const { core::mem::size_of::<u8>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_639() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!((*rsclp).flags) as *const u8)
+    };
+    (__v0 as i32) & flags != 0
 }
 
 fn rcu_segcblist_is_enabled(rsclp: *mut rcu_segcblist) -> bool {
-rcu_segcblist_test_flags(rsclp, BIT!(0i32) as i32)
+    rcu_segcblist_test_flags(rsclp, SEGCBLIST_ENABLED!() as i32)
 }
 
 fn rcu_segcblist_restempty(rsclp: *mut rcu_segcblist, seg: i32) -> bool {
-let mut __v0: *mut callback_head;
-loop {
-if !(((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_641() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v2: *mut *mut callback_head;
-loop {
-if !(((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_640() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v2 = unsafe { core::ptr::read_volatile(((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(seg as isize) as *const *mut *mut callback_head) };
-__v0 = unsafe { core::ptr::read_volatile(__v2 as *const *mut callback_head) };
-__v0.is_null()
+    let mut __v0: *mut callback_head;
+    if !(((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_641() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v1: *mut *mut callback_head;
+    if !(((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_640() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            (*rsclp).tails.as_mut_ptr().wrapping_offset(seg as isize)
+                as *const *mut *mut callback_head,
+        )
+    };
+    __v0 = unsafe { core::ptr::read_volatile(__v1 as *const *mut callback_head) };
+    ::slate_support::opaque_is_null(__v0)
 }
 
 fn rcu_segcblist_segempty(rsclp: *mut rcu_segcblist, seg: i32) -> bool {
-if seg == 0 {
-return (unsafe { core::ptr::addr_of_mut!((*rsclp).head) }) == unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize) };
-}
-(unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(seg.wrapping_sub(1) as isize) }) == unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(seg as isize) }
+    if seg == RCU_DONE_TAIL {
+        return unsafe {
+            core::ptr::addr_of_mut!((*rsclp).head)
+                == *(*rsclp).tails.as_mut_ptr().wrapping_offset(RCU_DONE_TAIL as isize)
+        };
+    }
+    unsafe {
+        *(*rsclp).tails.as_mut_ptr().wrapping_offset(seg.wrapping_sub(1) as isize)
+            == *(*rsclp).tails.as_mut_ptr().wrapping_offset(seg as isize)
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_add_len(rsclp: *mut rcu_segcblist, v: i64) {
-loop {
-kcsan_mb!();
-unsafe {
-core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-// Read header comment above.
-loop {
-loop {
-if !(__native_word__14!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_648() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__11!((*rsclp).len, unsafe { (*rsclp).len }.wrapping_add(v));
-if true {
-break;
-}
-}
-loop {
-kcsan_mb!();
-unsafe {
-core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-// Read header comment above.
+    kcsan_mb!();
+    unsafe {
+        core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
+    } // Read header comment above.
+    if !(__native_word__14!()
+        || ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_648() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__11!((*rsclp).len, (*rsclp).len.wrapping_add(v));
+    }
+    kcsan_mb!();
+    unsafe {
+        core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
+    } // Read header comment above.
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_init(rsclp: *mut rcu_segcblist) {
-loop {
-if 4u64 != ARRAY_SIZE__36!() {
-unsafe { __compiletime_assert_649() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if ARRAY_SIZE!() != ARRAY_SIZE__65!() {
-unsafe { __compiletime_assert_650() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-(*rsclp).head = core::ptr::null_mut::<callback_head>();
-}
-for i in 0i32..4i32 {
-unsafe {
-*((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(i as isize) = core::ptr::addr_of_mut!((*rsclp).head);
-}
-rcu_segcblist_set_seglen(rsclp, i, 0i64);
-}
-rcu_segcblist_set_len(rsclp, 0i64);
-rcu_segcblist_set_flags(rsclp, BIT!(0i32) as i32);
+    if (RCU_NEXT_TAIL.wrapping_add(1) as u64) != ARRAY_SIZE__17!() {
+        unsafe { __compiletime_assert_649() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if ARRAY_SIZE__101!() != ARRAY_SIZE__44!() {
+        unsafe { __compiletime_assert_650() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        (*rsclp).head = core::ptr::null_mut::<callback_head>();
+    }
+    for i in 0..RCU_CBLIST_NSEGS {
+        unsafe {
+            *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize) = core::ptr::addr_of_mut!((*rsclp).head);
+        }
+        rcu_segcblist_set_seglen(rsclp, i, 0i64);
+    }
+    rcu_segcblist_set_len(rsclp, 0i64);
+    rcu_segcblist_set_flags(rsclp, SEGCBLIST_ENABLED!() as i32);
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_disable(rsclp: *mut rcu_segcblist) {
-let mut __v0: i64;
-{
-let __ret_warn_on: i32 = !(!(!rcu_segcblist_empty(rsclp))) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("651: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 651b - ., 3; .popsection\n# {0}", const 651 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_segcblist_disable_1, sym __slate_asm_string_rcu_segcblist_disable_2, const 259 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("652: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 652b - ., 4; .popsection\n# {0}", const 652 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-let mut __v5: i64;
-let __ret_warn_on: i32 = (rcu_segcblist_n_cbs(rsclp) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("653: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 653b - ., 3; .popsection\n# {0}", const 653 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_segcblist_disable_6, sym __slate_asm_string_rcu_segcblist_disable_7, const 260 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("654: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 654b - ., 4; .popsection\n# {0}", const 654 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-rcu_segcblist_clear_flags(rsclp, BIT!(0i32) as i32);
+    let __ret_warn_on: i32 = !rcu_segcblist_empty(rsclp) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "651: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 651b - ., 3; .popsection\n# {0}",
+                const 651i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_rcu_segcblist_disable_0,
+                sym __slate_asm_string_rcu_segcblist_disable_1,
+                const 259i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "652: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 652b - ., 4; .popsection\n# {0}",
+                const 652i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    let __ret_warn_on: i32 = (rcu_segcblist_n_cbs(rsclp) != 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "653: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 653b - ., 3; .popsection\n# {0}",
+                const 653i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_rcu_segcblist_disable_2,
+                sym __slate_asm_string_rcu_segcblist_disable_3,
+                const 260i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "654: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 654b - ., 4; .popsection\n# {0}",
+                const 654i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    rcu_segcblist_clear_flags(rsclp, SEGCBLIST_ENABLED!() as i32);
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_ready_cbs(rsclp: *mut rcu_segcblist) -> bool {
-let __v0: bool = if rcu_segcblist_is_enabled(rsclp) {
-let mut __v1: *mut *mut callback_head;
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_655() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize) as *const *mut *mut callback_head) };
-(unsafe { core::ptr::addr_of_mut!((*rsclp).head) }) != __v1
-} else {
-false
-};
-__v0
+    let __v0: bool = if rcu_segcblist_is_enabled(rsclp) {
+        let mut __v1: *mut *mut callback_head;
+        if !(__native_word__25!()
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_655() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = unsafe {
+            core::ptr::read_volatile(
+                (*rsclp).tails.as_mut_ptr().wrapping_offset(0 as isize)
+                    as *const *mut *mut callback_head,
+            )
+        };
+        (unsafe { core::ptr::addr_of_mut!((*rsclp).head) }) != __v1
+    } else {
+        false
+    };
+    __v0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_enqueue(rsclp: *mut rcu_segcblist, rhp: *mut callback_head) {
-rcu_segcblist_inc_len(rsclp);
-rcu_segcblist_inc_seglen(rsclp, 3i32);
-unsafe {
-(*rhp).next = core::ptr::null_mut::<callback_head>();
-}
-loop {
-loop {
-if !(__native_word__24!() || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_656() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__20!(*unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(3 as isize) }, rhp);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_657() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(3 as isize), unsafe { core::ptr::addr_of_mut!((*rhp).next) });
-if true {
-break;
-}
-}
+    rcu_segcblist_inc_len(rsclp);
+    rcu_segcblist_inc_seglen(rsclp, RCU_NEXT_TAIL);
+    unsafe {
+        (*rhp).next = core::ptr::null_mut::<callback_head>();
+    }
+    if !(__native_word__27!()
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_656() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__21!(
+            *(*(*rsclp).tails.as_mut_ptr().wrapping_offset(3 as isize)),
+            rhp
+        );
+    }
+    if !(__native_word__25!()
+        || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_657() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__14!(
+            *(*rsclp).tails.as_mut_ptr().wrapping_offset(3 as isize),
+            core::ptr::addr_of_mut!((*rhp).next)
+        );
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rcu_segcblist_entrain(rsclp: *mut rcu_segcblist, rhp: *mut callback_head) -> bool {
-let mut i: i32 = 3;
-if rcu_segcblist_n_cbs(rsclp) == 0 {
-return false;
-}
-rcu_segcblist_inc_len(rsclp);
-loop {
-kcsan_mb!();
-unsafe {
-core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-// Ensure counts are updated before callback is entrained.
-unsafe {
-(*rhp).next = core::ptr::null_mut::<callback_head>();
-}
-while i > 0 {
-if !rcu_segcblist_segempty(rsclp, i) {
-break;
-}
-i = i.wrapping_sub(1);
-}
-rcu_segcblist_inc_seglen(rsclp, i);
-loop {
-loop {
-if !(__native_word__24!() || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_658() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__20!(*unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(i as isize) }, rhp);
-if true {
-break;
-}
-}
-while i <= 3 {
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_659() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(i as isize), unsafe { core::ptr::addr_of_mut!((*rhp).next) });
-if true {
-break;
-}
-}
-i = i.wrapping_add(1);
-}
-true
+extern "C" fn rcu_segcblist_entrain(
+    rsclp: *mut rcu_segcblist,
+    rhp: *mut callback_head,
+) -> bool {
+    let mut i: i32 = 0;
+    if rcu_segcblist_n_cbs(rsclp) == 0 {
+        return false;
+    }
+    rcu_segcblist_inc_len(rsclp);
+    kcsan_mb!();
+    unsafe {
+        core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
+    } // Ensure counts are updated before callback is entrained.
+    unsafe {
+        (*rhp).next = core::ptr::null_mut::<callback_head>();
+    }
+    i = RCU_NEXT_TAIL;
+    while i > RCU_DONE_TAIL {
+        if !rcu_segcblist_segempty(rsclp, i) {
+            break;
+        }
+        i = i.wrapping_sub(1);
+    }
+    rcu_segcblist_inc_seglen(rsclp, i);
+    if !(__native_word__27!()
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_658() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__21!(
+            *(*(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize)),
+            rhp
+        );
+    }
+    while i <= RCU_NEXT_TAIL {
+        if !(__native_word__25!()
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_659() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__14!(
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize),
+                core::ptr::addr_of_mut!((*rhp).next)
+            );
+        }
+        i = i.wrapping_add(1);
+    }
+    true
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rcu_segcblist_extract_done_cbs(rsclp: *mut rcu_segcblist, rclp: *mut rcu_cblist) {
-let mut i: i32 = 0;
-if !rcu_segcblist_ready_cbs(rsclp) {
-return;
-}
-// Nothing to do.
-unsafe {
-(*rclp).len = rcu_segcblist_get_seglen(rsclp, 0i32);
-}
-unsafe {
-*(*rclp).tail = (*rsclp).head;
-}
-loop {
-loop {
-if !(__native_word__24!() || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_660() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__20!((*rsclp).head, unsafe { *(*((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize)) });
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__24!() || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_661() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__46!(*unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize) });
-if true {
-break;
-}
-}
-unsafe {
-(*rclp).tail = *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize);
-}
-i = 3i32;
-while i >= 0 {
-if (unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(i as isize) }) == unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize) } {
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_662() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(i as isize), unsafe { core::ptr::addr_of_mut!((*rsclp).head) });
-if true {
-break;
-}
-}
-}
-i = i.wrapping_sub(1);
-}
-rcu_segcblist_set_seglen(rsclp, 0i32, 0i64);
+extern "C" fn rcu_segcblist_extract_done_cbs(
+    rsclp: *mut rcu_segcblist,
+    rclp: *mut rcu_cblist,
+) {
+    let mut i: i32 = 0;
+    if !rcu_segcblist_ready_cbs(rsclp) {
+        return;
+    } // Nothing to do.
+    unsafe {
+        (*rclp).len = rcu_segcblist_get_seglen(rsclp, RCU_DONE_TAIL);
+        *(*rclp).tail = (*rsclp).head;
+    }
+    if !(__native_word__27!()
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_660() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__21!(
+            (*rsclp).head,
+            *(*(*rsclp).tails.as_mut_ptr().wrapping_offset(RCU_DONE_TAIL as isize))
+        );
+    }
+    if !(__native_word__27!()
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_661() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__48!(*(*(*rsclp).tails.as_mut_ptr().wrapping_offset(0 as isize)));
+        (*rclp).tail = *(*rsclp).tails
+            .as_mut_ptr()
+            .wrapping_offset(RCU_DONE_TAIL as isize);
+    }
+    i = RCU_CBLIST_NSEGS.wrapping_sub(1);
+    while i >= RCU_DONE_TAIL {
+        if unsafe {
+            *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize)
+                == *(*rsclp).tails.as_mut_ptr().wrapping_offset(RCU_DONE_TAIL as isize)
+        } {
+            if !(__native_word__25!()
+                || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_662() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__14!(
+                    *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize),
+                    core::ptr::addr_of_mut!((*rsclp).head)
+                );
+            }
+        }
+        i = i.wrapping_sub(1);
+    }
+    rcu_segcblist_set_seglen(rsclp, RCU_DONE_TAIL, 0i64);
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rcu_segcblist_extract_pend_cbs(rsclp: *mut rcu_segcblist, rclp: *mut rcu_cblist) {
-if !rcu_segcblist_pend_cbs(rsclp) {
-return;
-}
-// Nothing to do.
-unsafe {
-(*rclp).len = 0;
-}
-unsafe {
-*(*rclp).tail = *(*((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize));
-}
-unsafe {
-(*rclp).tail = *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(3 as isize);
-}
-loop {
-loop {
-if !(__native_word__24!() || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_663() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__46!(*unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize) });
-if true {
-break;
-}
-}
-for i in 1i32..4 {
-let __v3: i64 = rcu_segcblist_get_seglen(rsclp, i);
-let __v5: i64 = unsafe { (*rclp).len };
-unsafe {
-(*rclp).len = __v5.wrapping_add(__v3);
-}
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_664() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(i as isize), unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize) });
-if true {
-break;
-}
-}
-rcu_segcblist_set_seglen(rsclp, i, 0i64);
-}
+extern "C" fn rcu_segcblist_extract_pend_cbs(
+    rsclp: *mut rcu_segcblist,
+    rclp: *mut rcu_cblist,
+) {
+    if !rcu_segcblist_pend_cbs(rsclp) {
+        return;
+    } // Nothing to do.
+    unsafe {
+        (*rclp).len = 0;
+        *(*rclp).tail = *(*(*rsclp).tails
+            .as_mut_ptr()
+            .wrapping_offset(RCU_DONE_TAIL as isize));
+        (*rclp).tail = *(*rsclp).tails
+            .as_mut_ptr()
+            .wrapping_offset(RCU_NEXT_TAIL as isize);
+    }
+    if !(__native_word__27!()
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_663() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__48!(*(*(*rsclp).tails.as_mut_ptr().wrapping_offset(0 as isize)));
+    }
+    for i in RCU_DONE_TAIL.wrapping_add(1)..RCU_CBLIST_NSEGS {
+        let __v0: i64 = rcu_segcblist_get_seglen(rsclp, i);
+        unsafe {
+            (*rclp).len = (*rclp).len.wrapping_add(__v0);
+        }
+        if !(__native_word__25!()
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_664() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__14!(
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize),
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(RCU_DONE_TAIL as isize)
+            );
+        }
+        rcu_segcblist_set_seglen(rsclp, i, 0i64);
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rcu_segcblist_insert_done_cbs(rsclp: *mut rcu_segcblist, rclp: *mut rcu_cblist) {
-if unsafe { (*rclp).head }.is_null() {
-return;
-}
-// No callbacks to move.
-rcu_segcblist_add_seglen(rsclp, 0i32, unsafe { (*rclp).len });
-unsafe {
-*(*rclp).tail = (*rsclp).head;
-}
-loop {
-loop {
-if !(__native_word__24!() || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_665() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__20!((*rsclp).head, unsafe { (*rclp).head });
-if true {
-break;
-}
-}
-for i in 0i32..4i32 {
-if (unsafe { core::ptr::addr_of_mut!((*rsclp).head) }) == unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(i as isize) } {
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_666() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(i as isize), unsafe { (*rclp).tail });
-if true {
-break;
-}
-}
-} else {
-break;
-}
-}
-unsafe {
-(*rclp).head = core::ptr::null_mut::<callback_head>();
-}
-unsafe {
-(*rclp).tail = core::ptr::addr_of_mut!((*rclp).head);
-}
+extern "C" fn rcu_segcblist_insert_done_cbs(
+    rsclp: *mut rcu_segcblist,
+    rclp: *mut rcu_cblist,
+) {
+    if ::slate_support::opaque_is_null(unsafe { (*rclp).head }) {
+        return;
+    } // No callbacks to move.
+    rcu_segcblist_add_seglen(rsclp, RCU_DONE_TAIL, unsafe { (*rclp).len });
+    unsafe {
+        *(*rclp).tail = (*rsclp).head;
+    }
+    if !(__native_word__27!()
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_665() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__21!((*rsclp).head, (*rclp).head);
+    }
+    for i in RCU_DONE_TAIL..RCU_CBLIST_NSEGS {
+        if unsafe {
+            core::ptr::addr_of_mut!((*rsclp).head)
+                == *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize)
+        } {
+            if !(__native_word__25!()
+                || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_666() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__14!(
+                    *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize),
+                    (*rclp).tail
+                );
+            }
+        } else {
+            break;
+        }
+    }
+    unsafe {
+        (*rclp).head = core::ptr::null_mut::<callback_head>();
+        (*rclp).tail = core::ptr::addr_of_mut!((*rclp).head);
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rcu_segcblist_insert_pend_cbs(rsclp: *mut rcu_segcblist, rclp: *mut rcu_cblist) {
-if unsafe { (*rclp).head }.is_null() {
-return;
-}
-// Nothing to do.
-rcu_segcblist_add_seglen(rsclp, 3i32, unsafe { (*rclp).len });
-loop {
-loop {
-if !(__native_word__24!() || ((const { core::mem::size_of::<*mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_667() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__20!(*unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(3 as isize) }, unsafe { (*rclp).head });
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_668() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(3 as isize), unsafe { (*rclp).tail });
-if true {
-break;
-}
-}
+extern "C" fn rcu_segcblist_insert_pend_cbs(
+    rsclp: *mut rcu_segcblist,
+    rclp: *mut rcu_cblist,
+) {
+    if ::slate_support::opaque_is_null(unsafe { (*rclp).head }) {
+        return;
+    } // Nothing to do.
+    rcu_segcblist_add_seglen(rsclp, RCU_NEXT_TAIL, unsafe { (*rclp).len });
+    if !(__native_word__27!()
+        || ((const { core::mem::size_of::<*mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_667() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__21!(
+            *(*(*rsclp).tails.as_mut_ptr().wrapping_offset(3 as isize)),
+            (*rclp).head
+        );
+    }
+    if !(__native_word__25!()
+        || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_668() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__14!(
+            *(*rsclp).tails.as_mut_ptr().wrapping_offset(3 as isize),
+            (*rclp).tail
+        );
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_advance(rsclp: *mut rcu_segcblist) {
-// Find all callbacks whose grace periods have completed (either
-// normal or expedited) and put them into the RCU_DONE_TAIL segment.
-// We check against the current global GP state, which includes
-// proper memory barriers and handles special completion values.
-let mut i: i32 = 1;
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!(!rcu_segcblist_is_enabled(rsclp))) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("671: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 671b - ., 3; .popsection\n# {0}", const 671 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_segcblist_advance_1, sym __slate_asm_string_rcu_segcblist_advance_2, const 505 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("672: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 672b - ., 4; .popsection\n# {0}", const 672 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if rcu_segcblist_restempty(rsclp, 0i32) {
-return;
-}
-while i < 3 {
-if !unsafe { poll_state_synchronize_rcu_full(((*rsclp).gp_seq.as_mut_ptr() as *mut rcu_gp_seq).wrapping_offset(i as isize)) } {
-break;
-}
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_673() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(0 as isize), unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(i as isize) });
-if true {
-break;
-}
-}
-rcu_segcblist_move_seglen(rsclp, i, 0i32);
-i = i.wrapping_add(1);
-}
-// If no callbacks moved, nothing more need be done.
-if i == 1 {
-return;
-}
-rcu_segcblist_advance_compact(rsclp, i);
+    let mut i: i32 = 0;
+    let __ret_warn_on: i32 = !rcu_segcblist_is_enabled(rsclp) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "671: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 671b - ., 3; .popsection\n# {0}",
+                const 671i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_rcu_segcblist_advance_0,
+                sym __slate_asm_string_rcu_segcblist_advance_1,
+                const 505i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "672: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 672b - ., 4; .popsection\n# {0}",
+                const 672i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    if rcu_segcblist_restempty(rsclp, RCU_DONE_TAIL) {
+        return;
+    }
+    // Find all callbacks whose grace periods have completed (either
+    // normal or expedited) and put them into the RCU_DONE_TAIL segment.
+    // We check against the current global GP state, which includes
+    // proper memory barriers and handles special completion values.
+    i = RCU_WAIT_TAIL;
+    while i < RCU_NEXT_TAIL {
+        if !unsafe {
+            poll_state_synchronize_rcu_full(
+                (*rsclp).gp_seq.as_mut_ptr().wrapping_offset(i as isize),
+            )
+        } {
+            break;
+        }
+        if !(__native_word__25!()
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_673() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__14!(
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(0 as isize),
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize)
+            );
+        }
+        rcu_segcblist_move_seglen(rsclp, i, RCU_DONE_TAIL);
+        i = i.wrapping_add(1);
+    }
+    // If no callbacks moved, nothing more need be done.
+    if i == RCU_WAIT_TAIL {
+        return;
+    }
+    rcu_segcblist_advance_compact(rsclp, i);
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rcu_segcblist_accelerate(rsclp: *mut rcu_segcblist, gsp: *mut rcu_gp_seq) -> bool {
-// Find the segment preceding the oldest segment of callbacks
-// whose grace period completion is at or after that passed in via
-// "gsp", skipping any empty segments.  This oldest segment, along
-// with any later segments, can be merged in with any newly arrived
-// callbacks in the RCU_NEXT_TAIL segment, and assigned "gsp"
-// as their grace-period completion state.
-let mut i: i32 = 2;
-let mut j: i32 = 0;
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!(!rcu_segcblist_is_enabled(rsclp))) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("674: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 674b - ., 3; .popsection\n# {0}", const 674 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_rcu_segcblist_accelerate_1, sym __slate_asm_string_rcu_segcblist_accelerate_2, const 548 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("675: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 675b - ., 4; .popsection\n# {0}", const 675 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if rcu_segcblist_restempty(rsclp, 0i32) {
-return false;
-}
-while i > 0 {
-if !rcu_segcblist_segempty(rsclp, i) && ULONG_CMP_LT!(unsafe { (*((*rsclp).gp_seq.as_mut_ptr() as *mut rcu_gp_seq).wrapping_offset(i as isize)).norm }, unsafe { (*gsp).norm }) {
-break;
-}
-i = i.wrapping_sub(1);
-}
-// If all the segments contain callbacks that correspond to
-// earlier grace-period sequence numbers than "gsp", leave.
-// Assuming that the rcu_segcblist structure has enough
-// segments in its arrays, this can only happen if some of
-// the non-done segments contain callbacks that really are
-// ready to invoke.  This situation will get straightened
-// out by the next call to rcu_segcblist_advance().
-//
-// Also advance to the oldest segment of callbacks whose
-// ->gp_seq[] completion is at or after that passed in via "gsp",
-// skipping any empty segments.
-//
-// Note that segment "i" (and any lower-numbered segments
-// containing older callbacks) will be unaffected, and their
-// grace-period states remain unchanged.  For example, if i ==
-// WAIT_TAIL, then neither WAIT_TAIL nor DONE_TAIL will be touched.
-// Instead, the CBs in NEXT_TAIL will be merged with those in
-// NEXT_READY_TAIL and the grace-period state of NEXT_READY_TAIL
-// would be updated.  NEXT_TAIL would then be empty.
-let __v8: bool = if rcu_segcblist_restempty(rsclp, i) {
-true
-} else {
-let __v10: i32 = i.wrapping_add(1);
-i = __v10;
-__v10 >= 3
-};
-if __v8 {
-return false;
-}
-// Accounting: everything below i is about to get merged into i.
-j = i.wrapping_add(1);
-while j <= 3 {
-rcu_segcblist_move_seglen(rsclp, j, i);
-j = j.wrapping_add(1);
-}
-// Merge all later callbacks, including newly arrived callbacks,
-// into the segment located by the for-loop above.  Assign "gsp"
-// as the grace-period state in order to correctly handle the case
-// where there were no pending callbacks in the rcu_segcblist
-// structure other than in the RCU_NEXT_TAIL segment.
-while i < 3 {
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_676() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(i as isize), unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(3 as isize) });
-if true {
-break;
-}
-}
-unsafe {
-*((*rsclp).gp_seq.as_mut_ptr() as *mut rcu_gp_seq).wrapping_offset(i as isize) = *gsp;
-}
-i = i.wrapping_add(1);
-}
-true
+extern "C" fn rcu_segcblist_accelerate(
+    rsclp: *mut rcu_segcblist,
+    gsp: *mut rcu_gp_seq,
+) -> bool {
+    let mut i: i32 = 0;
+    let __ret_warn_on: i32 = !rcu_segcblist_is_enabled(rsclp) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "674: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 674b - ., 3; .popsection\n# {0}",
+                const 674i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_rcu_segcblist_accelerate_0,
+                sym __slate_asm_string_rcu_segcblist_accelerate_1,
+                const 548i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "675: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 675b - ., 4; .popsection\n# {0}",
+                const 675i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    if rcu_segcblist_restempty(rsclp, RCU_DONE_TAIL) {
+        return false;
+    }
+    // Find the segment preceding the oldest segment of callbacks
+    // whose grace period completion is at or after that passed in via
+    // "gsp", skipping any empty segments.  This oldest segment, along
+    // with any later segments, can be merged in with any newly arrived
+    // callbacks in the RCU_NEXT_TAIL segment, and assigned "gsp"
+    // as their grace-period completion state.
+    i = RCU_NEXT_READY_TAIL;
+    while i > RCU_DONE_TAIL {
+        if !rcu_segcblist_segempty(rsclp, i)
+            && unsafe {
+                ULONG_CMP_LT!(
+                    (*(*rsclp).gp_seq.as_mut_ptr().wrapping_offset(i as isize)).norm,
+                    (*gsp).norm
+                )
+            } {
+            break;
+        }
+        i = i.wrapping_sub(1);
+    }
+    // If all the segments contain callbacks that correspond to
+    // earlier grace-period sequence numbers than "gsp", leave.
+    // Assuming that the rcu_segcblist structure has enough
+    // segments in its arrays, this can only happen if some of
+    // the non-done segments contain callbacks that really are
+    // ready to invoke.  This situation will get straightened
+    // out by the next call to rcu_segcblist_advance().
+    //
+    // Also advance to the oldest segment of callbacks whose
+    // ->gp_seq[] completion is at or after that passed in via "gsp",
+    // skipping any empty segments.
+    //
+    // Note that segment "i" (and any lower-numbered segments
+    // containing older callbacks) will be unaffected, and their
+    // grace-period states remain unchanged.  For example, if i ==
+    // WAIT_TAIL, then neither WAIT_TAIL nor DONE_TAIL will be touched.
+    // Instead, the CBs in NEXT_TAIL will be merged with those in
+    // NEXT_READY_TAIL and the grace-period state of NEXT_READY_TAIL
+    // would be updated.  NEXT_TAIL would then be empty.
+    let __v3: bool = if rcu_segcblist_restempty(rsclp, i) {
+        true
+    } else {
+        let __v4: i32 = i.wrapping_add(1);
+        i = __v4;
+        __v4 >= RCU_NEXT_TAIL
+    };
+    if __v3 {
+        return false;
+    }
+    // Accounting: everything below i is about to get merged into i.
+    for j in i.wrapping_add(1)..(RCU_NEXT_TAIL + 1) {
+        rcu_segcblist_move_seglen(rsclp, j, i);
+    }
+    // Merge all later callbacks, including newly arrived callbacks,
+    // into the segment located by the for-loop above.  Assign "gsp"
+    // as the grace-period state in order to correctly handle the case
+    // where there were no pending callbacks in the rcu_segcblist
+    // structure other than in the RCU_NEXT_TAIL segment.
+    while i < RCU_NEXT_TAIL {
+        if !(__native_word__25!()
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_676() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__14!(
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize),
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(RCU_NEXT_TAIL as isize)
+            );
+            *(*rsclp).gp_seq.as_mut_ptr().wrapping_offset(i as isize) = *gsp;
+        }
+        i = i.wrapping_add(1);
+    }
+    true
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn srcu_segcblist_advance(rsclp: *mut rcu_segcblist, seq: u64) {
-// Find all callbacks whose normal GP sequence numbers indicate
-// that they are ready to invoke.  For SRCU, we only check norm.
-let mut i: i32 = 1;
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!(!rcu_segcblist_is_enabled(rsclp))) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("677: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 677b - ., 3; .popsection\n# {0}", const 677 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_srcu_segcblist_advance_1, sym __slate_asm_string_srcu_segcblist_advance_2, const 646 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("678: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 678b - ., 4; .popsection\n# {0}", const 678 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if rcu_segcblist_restempty(rsclp, 0i32) {
-return;
-}
-while i < 3 {
-if ULONG_CMP_LT!(seq, unsafe { (*((*rsclp).gp_seq.as_mut_ptr() as *mut rcu_gp_seq).wrapping_offset(i as isize)).norm }) {
-break;
-}
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_679() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(0 as isize), unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(i as isize) });
-if true {
-break;
-}
-}
-rcu_segcblist_move_seglen(rsclp, i, 0i32);
-i = i.wrapping_add(1);
-}
-// If no callbacks moved, nothing more need be done.
-if i == 1 {
-return;
-}
-rcu_segcblist_advance_compact(rsclp, i);
+    let mut i: i32 = 0;
+    let __ret_warn_on: i32 = !rcu_segcblist_is_enabled(rsclp) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "677: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 677b - ., 3; .popsection\n# {0}",
+                const 677i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_srcu_segcblist_advance_0,
+                sym __slate_asm_string_srcu_segcblist_advance_1,
+                const 646i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "678: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 678b - ., 4; .popsection\n# {0}",
+                const 678i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    if rcu_segcblist_restempty(rsclp, RCU_DONE_TAIL) {
+        return;
+    }
+    // Find all callbacks whose normal GP sequence numbers indicate
+    // that they are ready to invoke.  For SRCU, we only check norm.
+    i = RCU_WAIT_TAIL;
+    while i < RCU_NEXT_TAIL {
+        if unsafe {
+            ULONG_CMP_LT!(
+                seq,
+                (*(*rsclp).gp_seq.as_mut_ptr().wrapping_offset(i as isize)).norm
+            )
+        } {
+            break;
+        }
+        if !(__native_word__25!()
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_679() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__14!(
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(0 as isize),
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize)
+            );
+        }
+        rcu_segcblist_move_seglen(rsclp, i, RCU_DONE_TAIL);
+        i = i.wrapping_add(1);
+    }
+    // If no callbacks moved, nothing more need be done.
+    if i == RCU_WAIT_TAIL {
+        return;
+    }
+    rcu_segcblist_advance_compact(rsclp, i);
 }
 
 /// Initialize simple callback list.
 #[unsafe(no_mangle)]
 extern "C" fn rcu_cblist_init(rclp: *mut rcu_cblist) {
-unsafe {
-(*rclp).head = core::ptr::null_mut::<callback_head>();
-}
-unsafe {
-(*rclp).tail = core::ptr::addr_of_mut!((*rclp).head);
-}
-unsafe {
-(*rclp).len = 0;
-}
+    unsafe {
+        (*rclp).head = core::ptr::null_mut::<callback_head>();
+        (*rclp).tail = core::ptr::addr_of_mut!((*rclp).head);
+        (*rclp).len = 0;
+    }
 }
 
 // Enqueue an rcu_head structure onto the specified callback list.
@@ -3672,111 +3622,96 @@ unsafe {
 /// list.
 #[unsafe(no_mangle)]
 extern "C" fn rcu_cblist_dequeue(rclp: *mut rcu_cblist) -> *mut callback_head {
-let rhp: *mut callback_head = unsafe { (*rclp).head };
-if rhp.is_null() {
-return core::ptr::null_mut::<callback_head>();
-}
-let __v1: i64 = unsafe { (*rclp).len };
-unsafe {
-(*rclp).len = __v1.wrapping_sub(1);
-}
-unsafe {
-(*rclp).head = (*rhp).next;
-}
-if unsafe { (*rclp).head }.is_null() {
-unsafe {
-(*rclp).tail = core::ptr::addr_of_mut!((*rclp).head);
-}
-}
-rhp
+    let mut rhp: *mut callback_head = core::ptr::null_mut();
+    rhp = unsafe { (*rclp).head };
+    if ::slate_support::opaque_is_null(rhp) {
+        return core::ptr::null_mut::<callback_head>();
+    }
+    unsafe {
+        (*rclp).len = (*rclp).len.wrapping_sub(1);
+        (*rclp).head = (*rhp).next;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*rclp).head }) {
+        unsafe {
+            (*rclp).tail = core::ptr::addr_of_mut!((*rclp).head);
+        }
+    }
+    rhp
 }
 
 // Set the length of an rcu_segcblist structure.
 fn rcu_segcblist_set_len(rsclp: *mut rcu_segcblist, v: i64) {
-loop {
-loop {
-if !(__native_word__14!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_644() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__11!((*rsclp).len, v);
-if true {
-break;
-}
-}
+    if !(__native_word__14!()
+        || ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_644() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__11!((*rsclp).len, v);
+    }
 }
 
 // Get the length of a segment of the rcu_segcblist structure.
 /// Return number of callbacks in segmented callback list by summing seglen.
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_n_segment_cbs(rsclp: *mut rcu_segcblist) -> i64 {
-let mut len: i64 = 0;
-for i in 0i32..4i32 {
-let __v0: i64 = rcu_segcblist_get_seglen(rsclp, i);
-len = len.wrapping_add(__v0);
-}
-len
+    let mut len: i64 = 0;
+    for i in RCU_DONE_TAIL..RCU_CBLIST_NSEGS {
+        len = len.wrapping_add(rcu_segcblist_get_seglen(rsclp, i));
+    }
+    len
 }
 
 // Set the length of a segment of the rcu_segcblist structure.
 fn rcu_segcblist_set_seglen(rsclp: *mut rcu_segcblist, seg: i32, v: i64) {
-loop {
-loop {
-if !(__native_word__14!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_646() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__11!(*unsafe { (*rsclp).seglen.as_mut_ptr() as *mut i64 }.wrapping_offset(seg as isize), v);
-if true {
-break;
-}
-}
+    if !(__native_word__14!()
+        || ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_646() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__11!(
+            *(*rsclp).seglen.as_mut_ptr().wrapping_offset(seg as isize),
+            v
+        );
+    }
 }
 
 // Increase the numeric length of a segment by a specified amount.
 fn rcu_segcblist_add_seglen(rsclp: *mut rcu_segcblist, seg: i32, v: i64) {
-loop {
-loop {
-if !(__native_word__14!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_647() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__11!(*unsafe { (*rsclp).seglen.as_mut_ptr() as *mut i64 }.wrapping_offset(seg as isize), unsafe { *((*rsclp).seglen.as_mut_ptr() as *mut i64).wrapping_offset(seg as isize) }.wrapping_add(v));
-if true {
-break;
-}
-}
+    if !(__native_word__14!()
+        || ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_647() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__11!(
+            *(*rsclp).seglen.as_mut_ptr().wrapping_offset(seg as isize),
+            (*(*rsclp).seglen.as_mut_ptr().wrapping_offset(seg as isize)).wrapping_add(v)
+        );
+    }
 }
 
 /// Move from's segment length to to's segment.
 fn rcu_segcblist_move_seglen(rsclp: *mut rcu_segcblist, from: i32, to: i32) {
-let mut len: i64 = 0;
-if from == to {
-return;
-}
-len = rcu_segcblist_get_seglen(rsclp, from);
-if len == 0 {
-return;
-}
-rcu_segcblist_add_seglen(rsclp, to, len);
-rcu_segcblist_set_seglen(rsclp, from, 0i64);
+    let mut len: i64 = 0;
+    if from == to {
+        return;
+    }
+    len = rcu_segcblist_get_seglen(rsclp, from);
+    if len == 0 {
+        return;
+    }
+    rcu_segcblist_add_seglen(rsclp, to, len);
+    rcu_segcblist_set_seglen(rsclp, from, 0i64);
 }
 
 /// Increment segment's length.
 fn rcu_segcblist_inc_seglen(rsclp: *mut rcu_segcblist, seg: i32) {
-rcu_segcblist_add_seglen(rsclp, seg, 1i64);
+    rcu_segcblist_add_seglen(rsclp, seg, 1i64);
 }
 
 // Increase the numeric length of an rcu_segcblist structure by the
@@ -3849,7 +3784,7 @@ rcu_segcblist_add_seglen(rsclp, seg, 1i64);
 /// to the callers accesses both before and after.
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_inc_len(rsclp: *mut rcu_segcblist) {
-rcu_segcblist_add_len(rsclp, 1i64);
+    rcu_segcblist_add_len(rsclp, 1i64);
 }
 
 // Initialize an rcu_segcblist structure.
@@ -3861,17 +3796,17 @@ rcu_segcblist_add_len(rsclp, 1i64);
 /// are still pending, that is, not yet ready to be invoked?
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_pend_cbs(rsclp: *mut rcu_segcblist) -> bool {
-rcu_segcblist_is_enabled(rsclp) && !rcu_segcblist_restempty(rsclp, 0i32)
+    rcu_segcblist_is_enabled(rsclp) && !rcu_segcblist_restempty(rsclp, RCU_DONE_TAIL)
 }
 
 /// Return a pointer to the first callback in the specified rcu_segcblist
 /// structure.  This is useful for diagnostics.
 #[unsafe(no_mangle)]
 extern "C" fn rcu_segcblist_first_cb(rsclp: *mut rcu_segcblist) -> *mut callback_head {
-if rcu_segcblist_is_enabled(rsclp) {
-return unsafe { (*rsclp).head };
-}
-core::ptr::null_mut::<callback_head>()
+    if rcu_segcblist_is_enabled(rsclp) {
+        return unsafe { (*rsclp).head };
+    }
+    core::ptr::null_mut::<callback_head>()
 }
 
 /// Return a pointer to the first pending callback in the specified
@@ -3880,24 +3815,31 @@ core::ptr::null_mut::<callback_head>()
 /// you cannot rely on someone else having already started up the required
 /// grace period.
 #[unsafe(no_mangle)]
-extern "C" fn rcu_segcblist_first_pend_cb(rsclp: *mut rcu_segcblist) -> *mut callback_head {
-if rcu_segcblist_is_enabled(rsclp) {
-return unsafe { *(*((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize)) };
-}
-core::ptr::null_mut::<callback_head>()
+extern "C" fn rcu_segcblist_first_pend_cb(
+    rsclp: *mut rcu_segcblist,
+) -> *mut callback_head {
+    if rcu_segcblist_is_enabled(rsclp) {
+        return unsafe {
+            *(*(*rsclp).tails.as_mut_ptr().wrapping_offset(RCU_DONE_TAIL as isize))
+        };
+    }
+    core::ptr::null_mut::<callback_head>()
 }
 
 /// Return false if there are no CBs awaiting grace periods, otherwise,
 /// return true and store the nearest waited-upon grace period state into *gsp.
 #[unsafe(no_mangle)]
-extern "C" fn rcu_segcblist_nextgp(rsclp: *mut rcu_segcblist, gsp: *mut rcu_gp_seq) -> bool {
-if !rcu_segcblist_pend_cbs(rsclp) {
-return false;
-}
-unsafe {
-*gsp = *((*rsclp).gp_seq.as_mut_ptr() as *mut rcu_gp_seq).wrapping_offset(1 as isize);
-}
-true
+extern "C" fn rcu_segcblist_nextgp(
+    rsclp: *mut rcu_segcblist,
+    gsp: *mut rcu_gp_seq,
+) -> bool {
+    if !rcu_segcblist_pend_cbs(rsclp) {
+        return false;
+    }
+    unsafe {
+        *gsp = *(*rsclp).gp_seq.as_mut_ptr().wrapping_offset(RCU_WAIT_TAIL as isize);
+    }
+    true
 }
 
 // Enqueue the specified callback onto the specified rcu_segcblist
@@ -3926,8 +3868,11 @@ true
 /// Insert counts from the specified rcu_cblist structure in the
 /// specified rcu_segcblist structure.
 #[unsafe(no_mangle)]
-extern "C" fn rcu_segcblist_insert_count(rsclp: *mut rcu_segcblist, rclp: *mut rcu_cblist) {
-rcu_segcblist_add_len(rsclp, unsafe { (*rclp).len });
+extern "C" fn rcu_segcblist_insert_count(
+    rsclp: *mut rcu_segcblist,
+    rclp: *mut rcu_cblist,
+) {
+    rcu_segcblist_add_len(rsclp, unsafe { (*rclp).len });
 }
 
 // Move callbacks from the specified rcu_cblist to the beginning of the
@@ -3940,58 +3885,57 @@ rcu_segcblist_add_len(rsclp, unsafe { (*rclp).len });
 // moved to RCU_DONE_TAIL). This function fixes up tail pointers and compacts
 // any gaps left by the moved segments.
 fn rcu_segcblist_advance_compact(rsclp: *mut rcu_segcblist, mut i: i32) {
-// Clean up tail pointers that might have been misordered above.
-let mut j: i32 = 1;
-while j < i {
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_669() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(j as isize), unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(0 as isize) });
-if true {
-break;
-}
-}
-j = j.wrapping_add(1);
-}
-// Callbacks moved, so there might be an empty RCU_WAIT_TAIL
-// and a non-empty RCU_NEXT_READY_TAIL.  If so, copy the
-// RCU_NEXT_READY_TAIL segment to fill the RCU_WAIT_TAIL gap
-// created by the now-ready-to-invoke segments.
-j = 1;
-while i < 3 {
-if (unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(j as isize) }) == unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(3 as isize) } {
-break;
-}
-// No more callbacks.
-loop {
-loop {
-if !(__native_word__21!() || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_670() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__15!(*unsafe { (*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head }.wrapping_offset(j as isize), unsafe { *((*rsclp).tails.as_mut_ptr() as *mut *mut *mut callback_head).wrapping_offset(i as isize) });
-if true {
-break;
-}
-}
-rcu_segcblist_move_seglen(rsclp, i, j);
-unsafe {
-*((*rsclp).gp_seq.as_mut_ptr() as *mut rcu_gp_seq).wrapping_offset(j as isize) = *((*rsclp).gp_seq.as_mut_ptr() as *mut rcu_gp_seq).wrapping_offset(i as isize);
-}
-i = i.wrapping_add(1);
-j = j.wrapping_add(1);
-}
+    let mut j: i32 = 0;
+    // Clean up tail pointers that might have been misordered above.
+    j = RCU_WAIT_TAIL;
+    while j < i {
+        if !(__native_word__25!()
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_669() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__14!(
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(j as isize),
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(RCU_DONE_TAIL as isize)
+            );
+        }
+        j = j.wrapping_add(1);
+    }
+    // Callbacks moved, so there might be an empty RCU_WAIT_TAIL
+    // and a non-empty RCU_NEXT_READY_TAIL.  If so, copy the
+    // RCU_NEXT_READY_TAIL segment to fill the RCU_WAIT_TAIL gap
+    // created by the now-ready-to-invoke segments.
+    j = RCU_WAIT_TAIL;
+    while i < RCU_NEXT_TAIL {
+        if unsafe {
+            *(*rsclp).tails.as_mut_ptr().wrapping_offset(j as isize)
+                == *(*rsclp).tails.as_mut_ptr().wrapping_offset(RCU_NEXT_TAIL as isize)
+        } {
+            break;
+        } // No more callbacks.
+        if !(__native_word__25!()
+            || ((const { core::mem::size_of::<*mut *mut callback_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_670() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__14!(
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(j as isize),
+                *(*rsclp).tails.as_mut_ptr().wrapping_offset(i as isize)
+            );
+        }
+        rcu_segcblist_move_seglen(rsclp, i, j);
+        unsafe {
+            *(*rsclp).gp_seq.as_mut_ptr().wrapping_offset(j as isize) = *(*rsclp).gp_seq
+                .as_mut_ptr()
+                .wrapping_offset(i as isize);
+        }
+        i = i.wrapping_add(1);
+        j = j.wrapping_add(1);
+    }
 }
 
 // Advance the callbacks in the specified rcu_segcblist structure based
@@ -4016,30 +3960,33 @@ j = j.wrapping_add(1);
 /// advance and accelerate both the destination and the source
 /// before merging.
 #[unsafe(no_mangle)]
-extern "C" fn rcu_segcblist_merge(dst_rsclp: *mut rcu_segcblist, src_rsclp: *mut rcu_segcblist) {
-let mut donecbs: rcu_cblist = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(donecbs) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-let mut pendcbs: rcu_cblist = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(pendcbs) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-unsafe { lockdep_assert_cpus_held() };
-rcu_cblist_init(core::ptr::addr_of_mut!(donecbs));
-rcu_cblist_init(core::ptr::addr_of_mut!(pendcbs));
-rcu_segcblist_extract_done_cbs(src_rsclp, core::ptr::addr_of_mut!(donecbs));
-rcu_segcblist_extract_pend_cbs(src_rsclp, core::ptr::addr_of_mut!(pendcbs));
-// No need smp_mb() before setting length to 0, because CPU hotplug
-// lock excludes rcu_barrier.
-rcu_segcblist_set_len(src_rsclp, 0i64);
-rcu_segcblist_insert_count(dst_rsclp, core::ptr::addr_of_mut!(donecbs));
-rcu_segcblist_insert_count(dst_rsclp, core::ptr::addr_of_mut!(pendcbs));
-rcu_segcblist_insert_done_cbs(dst_rsclp, core::ptr::addr_of_mut!(donecbs));
-rcu_segcblist_insert_pend_cbs(dst_rsclp, core::ptr::addr_of_mut!(pendcbs));
-rcu_segcblist_init(src_rsclp);
+extern "C" fn rcu_segcblist_merge(
+    dst_rsclp: *mut rcu_segcblist,
+    src_rsclp: *mut rcu_segcblist,
+) {
+    let mut donecbs: rcu_cblist = rcu_cblist::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(donecbs) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut pendcbs: rcu_cblist = rcu_cblist::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(pendcbs) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    unsafe { lockdep_assert_cpus_held() };
+    rcu_cblist_init(core::ptr::addr_of_mut!(donecbs));
+    rcu_cblist_init(core::ptr::addr_of_mut!(pendcbs));
+    rcu_segcblist_extract_done_cbs(src_rsclp, core::ptr::addr_of_mut!(donecbs));
+    rcu_segcblist_extract_pend_cbs(src_rsclp, core::ptr::addr_of_mut!(pendcbs));
+    // No need smp_mb() before setting length to 0, because CPU hotplug
+    // lock excludes rcu_barrier.
+    rcu_segcblist_set_len(src_rsclp, 0i64);
+    rcu_segcblist_insert_count(dst_rsclp, core::ptr::addr_of_mut!(donecbs));
+    rcu_segcblist_insert_count(dst_rsclp, core::ptr::addr_of_mut!(pendcbs));
+    rcu_segcblist_insert_done_cbs(dst_rsclp, core::ptr::addr_of_mut!(donecbs));
+    rcu_segcblist_insert_pend_cbs(dst_rsclp, core::ptr::addr_of_mut!(pendcbs));
+    rcu_segcblist_init(src_rsclp);
 }
 
 /// SRCU wrapper for rcu_segcblist_accelerate() - converts SRCU's unsigned
@@ -4048,26 +3995,29 @@ rcu_segcblist_init(src_rsclp);
 /// and calls the core rcu_segcblist_accelerate().
 #[unsafe(no_mangle)]
 extern "C" fn srcu_segcblist_accelerate(rsclp: *mut rcu_segcblist, seq: u64) -> bool {
-let mut gs: rcu_gp_seq = rcu_gp_seq { norm: seq, exp: 2 };
-rcu_segcblist_accelerate(rsclp, core::ptr::addr_of_mut!(gs))
+    let mut gs: rcu_gp_seq = rcu_gp_seq {
+        norm: seq,
+        exp: RCU_GET_STATE_NOT_TRACKED as u64,
+    };
+    rcu_segcblist_accelerate(rsclp, core::ptr::addr_of_mut!(gs))
 }
 
-static __slate_asm_string_rcu_segcblist_accelerate_1: [u8; 1] = *b"\0";
+static __slate_asm_string_rcu_segcblist_accelerate_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rcu_segcblist_accelerate_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/kernel/rcu/rcu_segcblist.c\0";
+static __slate_asm_string_rcu_segcblist_accelerate_1: [u8; 56] = *b"/home/takashi/c-corpus/linux/kernel/rcu/rcu_segcblist.c\0";
 
-static __slate_asm_string_rcu_segcblist_advance_1: [u8; 1] = *b"\0";
+static __slate_asm_string_rcu_segcblist_advance_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rcu_segcblist_advance_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/kernel/rcu/rcu_segcblist.c\0";
+static __slate_asm_string_rcu_segcblist_advance_1: [u8; 56] = *b"/home/takashi/c-corpus/linux/kernel/rcu/rcu_segcblist.c\0";
 
-static __slate_asm_string_rcu_segcblist_disable_1: [u8; 1] = *b"\0";
+static __slate_asm_string_rcu_segcblist_disable_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rcu_segcblist_disable_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/kernel/rcu/rcu_segcblist.c\0";
+static __slate_asm_string_rcu_segcblist_disable_1: [u8; 56] = *b"/home/takashi/c-corpus/linux/kernel/rcu/rcu_segcblist.c\0";
 
-static __slate_asm_string_rcu_segcblist_disable_6: [u8; 1] = *b"\0";
+static __slate_asm_string_rcu_segcblist_disable_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_rcu_segcblist_disable_7: [u8; 56] = *b"/home/takashi/c-corpus/linux/kernel/rcu/rcu_segcblist.c\0";
+static __slate_asm_string_rcu_segcblist_disable_3: [u8; 56] = *b"/home/takashi/c-corpus/linux/kernel/rcu/rcu_segcblist.c\0";
 
-static __slate_asm_string_srcu_segcblist_advance_1: [u8; 1] = *b"\0";
+static __slate_asm_string_srcu_segcblist_advance_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_srcu_segcblist_advance_2: [u8; 56] = *b"/home/takashi/c-corpus/linux/kernel/rcu/rcu_segcblist.c\0";
+static __slate_asm_string_srcu_segcblist_advance_1: [u8; 56] = *b"/home/takashi/c-corpus/linux/kernel/rcu/rcu_segcblist.c\0";

@@ -1111,12 +1111,16 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! cond_resched {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/lib/sort.c".as_ptr() as *const u8, 268i32, 0u32);
-__v = _cond_resched();
-};
+macro_rules! cond_resched__3 {
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/lib/sort.c".as_ptr() as *const u8,
+            268i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
 }
 
 unsafe extern "C" {
@@ -1138,8 +1142,9 @@ unsafe extern "C" {
 /// to "if ((a | b) & mask)", so we do that by hand.
 #[inline(always)]
 fn is_aligned(base: *const (), size: u64, align: u8) -> bool {
-let lsbits: u8 = size as u8;
-(lsbits as i32) & (align as i32).wrapping_sub(1) == 0
+    let lsbits: u8 = size as u8;
+    base;
+    (lsbits as i32) & (align as i32).wrapping_sub(1) == 0
 }
 
 /// swap_words_32 - swap two elements in 32-bit chunks
@@ -1155,21 +1160,22 @@ let lsbits: u8 = size as u8;
 /// subtract (since the intervening mov instructions don't alter the flags).
 /// Gcc 8.1.0 doesn't have that problem.
 fn swap_words_32(a: *mut (), b: *mut (), mut n: u64) {
-loop {
-let mut t: u32 = 0;
-let __v1: u64 = n.wrapping_sub(4);
-n = __v1;
-t = unsafe { *(((a as *const u8).wrapping_offset(__v1 as isize) as *mut ()) as *mut u32) };
-unsafe {
-*(((a as *const u8).wrapping_offset(n as isize) as *mut ()) as *mut u32) = *(((b as *const u8).wrapping_offset(n as isize) as *mut ()) as *mut u32);
-}
-unsafe {
-*(((b as *const u8).wrapping_offset(n as isize) as *mut ()) as *mut u32) = t;
-}
-if n == 0 {
-break;
-}
-}
+    loop {
+        let __v0: u64 = n.wrapping_sub(4);
+        n = __v0;
+        let t: u32 = unsafe {
+            *(((a as *const u8).wrapping_offset(__v0 as isize) as *mut ()) as *mut u32)
+        };
+        unsafe {
+            *(((a as *const u8).wrapping_offset(n as isize) as *mut ()) as *mut u32) = *(((b
+                    as *const u8)
+                .wrapping_offset(n as isize) as *mut ()) as *mut u32);
+            *(((b as *const u8).wrapping_offset(n as isize) as *mut ()) as *mut u32) = t;
+        }
+        if n == 0 {
+            break;
+        }
+    }
 }
 
 /// swap_words_64 - swap two elements in 64-bit chunks
@@ -1187,21 +1193,22 @@ break;
 /// but it's possible to have 64-bit loads without 64-bit pointers (e.g.
 /// x32 ABI).  Are there any cases the kernel needs to worry about?
 fn swap_words_64(a: *mut (), b: *mut (), mut n: u64) {
-loop {
-let mut t: u64 = 0;
-let __v1: u64 = n.wrapping_sub(8);
-n = __v1;
-t = unsafe { *(((a as *const u8).wrapping_offset(__v1 as isize) as *mut ()) as *mut u64) };
-unsafe {
-*(((a as *const u8).wrapping_offset(n as isize) as *mut ()) as *mut u64) = *(((b as *const u8).wrapping_offset(n as isize) as *mut ()) as *mut u64);
-}
-unsafe {
-*(((b as *const u8).wrapping_offset(n as isize) as *mut ()) as *mut u64) = t;
-}
-if n == 0 {
-break;
-}
-}
+    loop {
+        let __v0: u64 = n.wrapping_sub(8);
+        n = __v0;
+        let t: u64 = unsafe {
+            *(((a as *const u8).wrapping_offset(__v0 as isize) as *mut ()) as *mut u64)
+        };
+        unsafe {
+            *(((a as *const u8).wrapping_offset(n as isize) as *mut ()) as *mut u64) = *(((b
+                    as *const u8)
+                .wrapping_offset(n as isize) as *mut ()) as *mut u64);
+            *(((b as *const u8).wrapping_offset(n as isize) as *mut ()) as *mut u64) = t;
+        }
+        if n == 0 {
+            break;
+        }
+    }
 }
 
 #[repr(C)]
@@ -1212,12 +1219,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 /// swap_bytes - swap two elements a byte at a time
 /// @a: pointer to the first element to swap
@@ -1226,21 +1230,19 @@ struct static_call_mod {
 ///
 /// This is the fallback if alignment doesn't allow using larger chunks.
 fn swap_bytes(a: *mut (), b: *mut (), mut n: u64) {
-loop {
-let mut t: u8 = 0;
-let __v1: u64 = n.wrapping_sub(1);
-n = __v1;
-t = unsafe { *(a as *mut u8).wrapping_offset(__v1 as isize) };
-unsafe {
-*(a as *mut u8).wrapping_offset(n as isize) = *(b as *mut u8).wrapping_offset(n as isize);
-}
-unsafe {
-*(b as *mut u8).wrapping_offset(n as isize) = t;
-}
-if n == 0 {
-break;
-}
-}
+    loop {
+        let __v0: u64 = n.wrapping_sub(1);
+        n = __v0;
+        let t: u8 = unsafe { *(a as *mut u8).wrapping_offset(__v0 as isize) };
+        unsafe {
+            *(a as *mut u8).wrapping_offset(n as isize) = *(b as *mut u8)
+                .wrapping_offset(n as isize);
+            *(b as *mut u8).wrapping_offset(n as isize) = t;
+        }
+        if n == 0 {
+            break;
+        }
+    }
 }
 
 // The values are arbitrary as long as they can't be confused with
@@ -1253,34 +1255,59 @@ struct wrapper {
     swap: Option<unsafe extern "C" fn(*mut (), *mut (), i32)>,
 }
 
-
 /// The function pointer is last to make tail calls most efficient if the
 /// compiler decides not to inline this function.
-fn do_swap(a: *mut (), b: *mut (), size: u64, swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>, r#priv: *const ()) {
-if swap_func == unsafe { core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(3 as usize) } {
-unsafe { unsafe { (*(r#priv as *const wrapper)).swap }.unwrap()(a, b, size as i32) };
-return;
-}
-if swap_func == None {
-swap_words_64(a, b, size);
-} else {
-if swap_func == unsafe { core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(1 as usize) } {
-swap_words_32(a, b, size);
-} else {
-if swap_func == unsafe { core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(2 as usize) } {
-swap_bytes(a, b, size);
-} else {
-unsafe { swap_func.unwrap()(a, b, size as i32, r#priv) };
-}
-}
-}
+fn do_swap(
+    a: *mut (),
+    b: *mut (),
+    size: u64,
+    swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>,
+    r#priv: *const (),
+) {
+    if swap_func
+        == unsafe {
+            core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(
+                3i32 as usize,
+            )
+        } {
+        unsafe { (*(r#priv as *const wrapper)).swap.unwrap()(a, b, size as i32) };
+        return;
+    }
+    if swap_func == None {
+        swap_words_64(a, b, size);
+    } else {
+        if swap_func
+            == unsafe {
+                core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(
+                    1i32 as usize,
+                )
+            } {
+            swap_words_32(a, b, size);
+        } else {
+            if swap_func
+                == unsafe {
+                    core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(
+                        2i32 as usize,
+                    )
+                } {
+                swap_bytes(a, b, size);
+            } else {
+                unsafe { swap_func.unwrap()(a, b, size as i32, r#priv) };
+            }
+        }
+    }
 }
 
-fn do_cmp(a: *const (), b: *const (), cmp: Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>, r#priv: *const ()) -> i32 {
-if cmp == None {
-return unsafe { unsafe { (*(r#priv as *const wrapper)).cmp }.unwrap()(a, b) };
-}
-unsafe { cmp.unwrap()(a, b, r#priv) }
+fn do_cmp(
+    a: *const (),
+    b: *const (),
+    cmp: Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>,
+    r#priv: *const (),
+) -> i32 {
+    if cmp == None {
+        return unsafe { (*(r#priv as *const wrapper)).cmp.unwrap()(a, b) };
+    }
+    unsafe { cmp.unwrap()(a, b, r#priv) }
 }
 
 /// parent - given the offset of the child, find the offset of the parent.
@@ -1301,12 +1328,19 @@ unsafe { cmp.unwrap()(a, b, r#priv) }
 /// code instead.
 #[inline(always)]
 fn parent(mut i: u64, lsbit: u32, size: u64) -> u64 {
-i = i.wrapping_sub(size);
-i = i.wrapping_sub(size & (i & (lsbit as u64)).wrapping_neg());
-i / 2
+    i = i.wrapping_sub(size);
+    i = i.wrapping_sub(size & (i & (lsbit as u64)).wrapping_neg());
+    i / 2
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_sort_r: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_sort_r_nonatomic: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_sort: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_sort_nonatomic: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym sort_r, sym sort_r_nonatomic, sym sort, sym sort_nonatomic, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_sort_r: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_sort_r_nonatomic: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_sort: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_sort_nonatomic: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym sort_r,
+    sym sort_r_nonatomic,
+    sym sort,
+    sym sort_nonatomic,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1314,7 +1348,6 @@ struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -1326,9 +1359,7 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
-fn __might_resched(file: *const u8, line: i32, offsets: u32) {
-}
+fn __might_resched(file: *const u8, line: i32, offsets: u32) {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -1346,114 +1377,210 @@ fn __might_resched(file: *const u8, line: i32, offsets: u32) {
 // Speculative Store Bypass clear on execve()
 #[inline(always)]
 fn _cond_resched() -> i32 {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__cond_resched as *const ()) };
-unsafe { __v0.unwrap()() }
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__cond_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__cond_resched_88: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__cond_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__cond_resched_88: *mut () = core::ptr::addr_of_mut!(__SCK__cond_resched)
+    as *mut ();
 
-fn __sort_r(base: *mut (), num: u64, size: u64, cmp_func: Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>, mut swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>, r#priv: *const (), may_schedule: bool) {
-// pre-scale counters for performance
-let mut n: u64 = num.wrapping_mul(size);
-let mut a: u64 = (num / 2).wrapping_mul(size);
-let lsbit: u32 = (size & size.wrapping_neg()) as u32; // Used to find parent
-let mut shift: u64 = 0;
-if a == 0 {
-return;
-}
-// num < 2 || size == 0
-// called from 'sort' without swap function, let's pick the default
-if swap_func == unsafe { core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(3 as usize) } && (unsafe { (*(r#priv as *mut wrapper)).swap }) == None {
-swap_func = None;
-}
-if swap_func == None {
-if is_aligned(base as *const (), size, 8u8) {
-swap_func = None;
-} else {
-if is_aligned(base as *const (), size, 4u8) {
-swap_func = unsafe { core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(1 as usize) };
-} else {
-swap_func = unsafe { core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(2 as usize) };
-}
-}
-}
-// Loop invariants:
-// 1. elements [a,n) satisfy the heap property (compare greater than
-//    all of their children),
-// 2. elements [n,num*size) are sorted, and
-// 3. a <= b <= c <= d <= n (whenever they are valid).
-loop {
-let mut b: u64 = 0;
-let mut c: u64 = 0;
-let mut d: u64 = 0;
-if a != 0 {
-a = a.wrapping_sub(size << shift);
-} else {
-if n > 3u64.wrapping_mul(size) {
-// Sorting: Extract two largest elements
-n = n.wrapping_sub(size);
-do_swap(base, (unsafe { (base as *const u8).wrapping_offset(n as isize) }) as *mut (), size, swap_func, r#priv);
-shift = (do_cmp(((unsafe { (base as *const u8).wrapping_offset(size as isize) }) as *mut ()) as *const (), ((unsafe { (base as *const u8).wrapping_offset(2u64.wrapping_mul(size) as isize) }) as *mut ()) as *const (), cmp_func, r#priv) <= 0) as u64;
-a = size << shift;
-n = n.wrapping_sub(size);
-do_swap((unsafe { (base as *const u8).wrapping_offset(a as isize) }) as *mut (), (unsafe { (base as *const u8).wrapping_offset(n as isize) }) as *mut (), size, swap_func, r#priv);
-} else {
-// Sort complete
-break;
-}
-}
-// Building heap: sift down a
-// Sift element at "a" down into heap.  This is the
-// "bottom-up" variant, which significantly reduces
-// calls to cmp_func(): we find the sift-down path all
-// the way to the leaves (one compare per level), then
-// backtrack to find where to insert the target element.
-//
-// Because elements tend to sift down close to the leaves,
-// this uses fewer compares than doing two per level
-// on the way down.  (A bit more than half as many on
-// average, 3/4 worst-case.)
-b = a;
-loop {
-c = 2u64.wrapping_mul(b).wrapping_add(size);
-let __v7: u64 = c.wrapping_add(size);
-d = __v7;
-if __v7 >= n {
-break;
-}
-b = if do_cmp(((unsafe { (base as *const u8).wrapping_offset(c as isize) }) as *mut ()) as *const (), ((unsafe { (base as *const u8).wrapping_offset(d as isize) }) as *mut ()) as *const (), cmp_func, r#priv) > 0 { c } else { d };
-}
-if d == n {
-b = c;
-}
-// Special case last leaf with no sibling
-// Now backtrack from "b" to the correct location for "a"
-loop {
-let __v9: bool = b != a && do_cmp(((unsafe { (base as *const u8).wrapping_offset(a as isize) }) as *mut ()) as *const (), ((unsafe { (base as *const u8).wrapping_offset(b as isize) }) as *mut ()) as *const (), cmp_func, r#priv) >= 0;
-if !__v9 {
-break;
-}
-b = parent(b, lsbit, size);
-}
-c = b; // Where "a" belongs
-while b != a {
-// Shift it into place
-b = parent(b, lsbit, size);
-do_swap((unsafe { (base as *const u8).wrapping_offset(b as isize) }) as *mut (), (unsafe { (base as *const u8).wrapping_offset(c as isize) }) as *mut (), size, swap_func, r#priv);
-}
-if may_schedule {
-cond_resched!();
-}
-}
-n = n.wrapping_sub(size);
-do_swap(base, (unsafe { (base as *const u8).wrapping_offset(n as isize) }) as *mut (), size, swap_func, r#priv);
-let __v15: bool = n == size.wrapping_mul(2) && do_cmp(base as *const (), ((unsafe { (base as *const u8).wrapping_offset(size as isize) }) as *mut ()) as *const (), cmp_func, r#priv) > 0;
-if __v15 {
-do_swap(base, (unsafe { (base as *const u8).wrapping_offset(size as isize) }) as *mut (), size, swap_func, r#priv);
-}
+fn __sort_r(
+    base: *mut (),
+    num: u64,
+    size: u64,
+    cmp_func: Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>,
+    mut swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>,
+    r#priv: *const (),
+    may_schedule: bool,
+) {
+    // pre-scale counters for performance
+    let mut n: u64 = num.wrapping_mul(size);
+    let mut a: u64 = (num / 2).wrapping_mul(size);
+    let lsbit: u32 = (size & size.wrapping_neg()) as u32; // Used to find parent
+    let mut shift: u64 = 0;
+    if a == 0 {
+        return;
+    } // num < 2 || size == 0
+    // called from 'sort' without swap function, let's pick the default
+    if swap_func
+        == unsafe {
+            core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(
+                3i32 as usize,
+            )
+        } && (unsafe { (*(r#priv as *mut wrapper)).swap }) == None {
+        swap_func = None;
+    }
+    if swap_func == None {
+        if is_aligned(base as *const (), size, 8u8) {
+            swap_func = None;
+        } else {
+            if is_aligned(base as *const (), size, 4u8) {
+                swap_func = unsafe {
+                    core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(
+                        1i32 as usize,
+                    )
+                };
+            } else {
+                swap_func = unsafe {
+                    core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(
+                        2i32 as usize,
+                    )
+                };
+            }
+        }
+    }
+    // Loop invariants:
+    // 1. elements [a,n) satisfy the heap property (compare greater than
+    //    all of their children),
+    // 2. elements [n,num*size) are sorted, and
+    // 3. a <= b <= c <= d <= n (whenever they are valid).
+    loop {
+        let mut b: u64 = 0;
+        let mut c: u64 = 0;
+        let mut d: u64 = 0;
+        if a != 0 {
+            a = a.wrapping_sub(size << shift);
+        } else {
+            if n > 3u64.wrapping_mul(size) {
+                // Sorting: Extract two largest elements
+                n = n.wrapping_sub(size);
+                do_swap(
+                    base,
+                    unsafe {
+                        (base as *const u8).wrapping_offset(n as isize) as *mut ()
+                    },
+                    size,
+                    swap_func,
+                    r#priv,
+                );
+                shift = ((unsafe {
+                    do_cmp(
+                        ((base as *const u8).wrapping_offset(size as isize) as *mut ())
+                            as *const (),
+                        ((base as *const u8)
+                            .wrapping_offset(2u64.wrapping_mul(size) as isize)
+                            as *mut ()) as *const (),
+                        cmp_func,
+                        r#priv,
+                    )
+                }) <= 0) as u64;
+                a = size << shift;
+                n = n.wrapping_sub(size);
+                unsafe {
+                    do_swap(
+                        (base as *const u8).wrapping_offset(a as isize) as *mut (),
+                        (base as *const u8).wrapping_offset(n as isize) as *mut (),
+                        size,
+                        swap_func,
+                        r#priv,
+                    )
+                };
+            } else {
+                // Sort complete
+                break;
+            }
+        } // Building heap: sift down a
+        // Sift element at "a" down into heap.  This is the
+        // "bottom-up" variant, which significantly reduces
+        // calls to cmp_func(): we find the sift-down path all
+        // the way to the leaves (one compare per level), then
+        // backtrack to find where to insert the target element.
+        //
+        // Because elements tend to sift down close to the leaves,
+        // this uses fewer compares than doing two per level
+        // on the way down.  (A bit more than half as many on
+        // average, 3/4 worst-case.)
+        b = a;
+        loop {
+            c = 2u64.wrapping_mul(b).wrapping_add(size);
+            let __v1: u64 = c.wrapping_add(size);
+            d = __v1;
+            if __v1 >= n {
+                break;
+            }
+            b = if (unsafe {
+                do_cmp(
+                    ((base as *const u8).wrapping_offset(c as isize) as *mut ())
+                        as *const (),
+                    ((base as *const u8).wrapping_offset(d as isize) as *mut ())
+                        as *const (),
+                    cmp_func,
+                    r#priv,
+                )
+            }) > 0 {
+                c
+            } else {
+                d
+            };
+        }
+        if d == n {
+            b = c;
+        } // Special case last leaf with no sibling
+        // Now backtrack from "b" to the correct location for "a"
+        while b != a
+            && (unsafe {
+                do_cmp(
+                    ((base as *const u8).wrapping_offset(a as isize) as *mut ())
+                        as *const (),
+                    ((base as *const u8).wrapping_offset(b as isize) as *mut ())
+                        as *const (),
+                    cmp_func,
+                    r#priv,
+                )
+            }) >= 0 {
+            b = parent(b, lsbit, size);
+        }
+        c = b; // Where "a" belongs
+        while b != a {
+            // Shift it into place
+            b = parent(b, lsbit, size);
+            unsafe {
+                do_swap(
+                    (base as *const u8).wrapping_offset(b as isize) as *mut (),
+                    (base as *const u8).wrapping_offset(c as isize) as *mut (),
+                    size,
+                    swap_func,
+                    r#priv,
+                )
+            };
+        }
+        if may_schedule {
+            cond_resched__3!();
+        }
+    }
+    n = n.wrapping_sub(size);
+    do_swap(
+        base,
+        unsafe { (base as *const u8).wrapping_offset(n as isize) as *mut () },
+        size,
+        swap_func,
+        r#priv,
+    );
+    if n == size.wrapping_mul(2)
+        && do_cmp(
+            base as *const (),
+            unsafe {
+                ((base as *const u8).wrapping_offset(size as isize) as *mut ())
+                    as *const ()
+            },
+            cmp_func,
+            r#priv,
+        ) > 0 {
+        do_swap(
+            base,
+            unsafe { (base as *const u8).wrapping_offset(size as isize) as *mut () },
+            size,
+            swap_func,
+            r#priv,
+        );
+    }
 }
 
 /// sort_r - sort an array of elements
@@ -1482,13 +1609,24 @@ do_swap(base, (unsafe { (base as *const u8).wrapping_offset(size as isize) }) as
 /// it less suitable for kernel use.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.sort.sort_r")]
-extern "C" fn sort_r(base: *mut (), num: u64, size: u64, cmp_func: Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>, swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>, r#priv: *const ()) {
-__sort_r(base, num, size, cmp_func, swap_func, r#priv, false);
+extern "C" fn sort_r(
+    base: *mut (),
+    num: u64,
+    size: u64,
+    cmp_func: Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>,
+    swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>,
+    r#priv: *const (),
+) {
+    __sort_r(base, num, size, cmp_func, swap_func, r#priv, false);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_sort_r_103: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u64, u64, Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>, *const ())>, *mut ()>(Some(sort_r)) };
+static mut __UNIQUE_ID_addressable_sort_r_103: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u64, u64, Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>, *const ())>, *mut ()>(
+        Some(sort_r),
+    )
+};
 
 /// sort_r_nonatomic - sort an array of elements, with cond_resched
 /// @base: pointer to data to sort
@@ -1502,34 +1640,95 @@ static mut __UNIQUE_ID_addressable_sort_r_103: *mut () = unsafe { core::mem::tra
 /// cond_resched().
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.sort.sort_r_nonatomic")]
-extern "C" fn sort_r_nonatomic(base: *mut (), num: u64, size: u64, cmp_func: Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>, swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>, r#priv: *const ()) {
-__sort_r(base, num, size, cmp_func, swap_func, r#priv, true);
+extern "C" fn sort_r_nonatomic(
+    base: *mut (),
+    num: u64,
+    size: u64,
+    cmp_func: Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>,
+    swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>,
+    r#priv: *const (),
+) {
+    __sort_r(base, num, size, cmp_func, swap_func, r#priv, true);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_sort_r_nonatomic_104: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u64, u64, Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>, *const ())>, *mut ()>(Some(sort_r_nonatomic)) };
+static mut __UNIQUE_ID_addressable_sort_r_nonatomic_104: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u64, u64, Option<unsafe extern "C" fn(*const (), *const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>, *const ())>, *mut ()>(
+        Some(sort_r_nonatomic),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.sort.sort")]
-extern "C" fn sort(base: *mut (), num: u64, size: u64, cmp_func: Option<unsafe extern "C" fn(*const (), *const ()) -> i32>, swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32)>) {
-let mut w: wrapper = wrapper { cmp: cmp_func, swap: swap_func };
-__sort_r(base, num, size, None, unsafe { core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(3 as usize) }, core::ptr::addr_of_mut!(w) as *const (), false);
-return;
+extern "C" fn sort(
+    base: *mut (),
+    num: u64,
+    size: u64,
+    cmp_func: Option<unsafe extern "C" fn(*const (), *const ()) -> i32>,
+    swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32)>,
+) {
+    let mut w: wrapper = wrapper {
+        cmp: cmp_func,
+        swap: swap_func,
+    };
+    __sort_r(
+        base,
+        num,
+        size,
+        None,
+        unsafe {
+            core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(
+                3i32 as usize,
+            )
+        },
+        core::ptr::addr_of_mut!(w) as *const (),
+        false,
+    );
+    return;
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_sort_105: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u64, u64, Option<unsafe extern "C" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*mut (), *mut (), i32)>)>, *mut ()>(Some(sort)) };
+static mut __UNIQUE_ID_addressable_sort_105: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u64, u64, Option<unsafe extern "C" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*mut (), *mut (), i32)>)>, *mut ()>(
+        Some(sort),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.sort.sort_nonatomic")]
-extern "C" fn sort_nonatomic(base: *mut (), num: u64, size: u64, cmp_func: Option<unsafe extern "C" fn(*const (), *const ()) -> i32>, swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32)>) {
-let mut w: wrapper = wrapper { cmp: cmp_func, swap: swap_func };
-__sort_r(base, num, size, None, unsafe { core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(3 as usize) }, core::ptr::addr_of_mut!(w) as *const (), true);
-return;
+extern "C" fn sort_nonatomic(
+    base: *mut (),
+    num: u64,
+    size: u64,
+    cmp_func: Option<unsafe extern "C" fn(*const (), *const ()) -> i32>,
+    swap_func: Option<unsafe extern "C" fn(*mut (), *mut (), i32)>,
+) {
+    let mut w: wrapper = wrapper {
+        cmp: cmp_func,
+        swap: swap_func,
+    };
+    __sort_r(
+        base,
+        num,
+        size,
+        None,
+        unsafe {
+            core::mem::transmute::<usize, Option<unsafe extern "C" fn(*mut (), *mut (), i32, *const ())>>(
+                3i32 as usize,
+            )
+        },
+        core::ptr::addr_of_mut!(w) as *const (),
+        true,
+    );
+    return;
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_sort_nonatomic_106: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u64, u64, Option<unsafe extern "C" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*mut (), *mut (), i32)>)>, *mut ()>(Some(sort_nonatomic)) };
+static mut __UNIQUE_ID_addressable_sort_nonatomic_106: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u64, u64, Option<unsafe extern "C" fn(*const (), *const ()) -> i32>, Option<unsafe extern "C" fn(*mut (), *mut (), i32)>)>, *mut ()>(
+        Some(sort_nonatomic),
+    )
+};

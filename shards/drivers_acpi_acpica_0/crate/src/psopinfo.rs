@@ -495,7 +495,6 @@
 //! Reserved ASCII characters. Do not use any of these for
 //! internal opcodes, since they are used to differentiate
 //! name strings from AML opcodes
-//! Prefix for 2-byte opcodes
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -1790,7 +1789,6 @@
 // Value to store into the Bank or Index register
 // Bit offset within first field datum (0-63)
 // For serial regions/fields
-// 6 Args, 0 Target, 1 ret_val
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -1806,8 +1804,16 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const AML_EXTENDED_OPCODE: u16 = 0x5b00i32 as u16;
+
+const AML_TYPE_EXEC_6A_0T_1R: i32 = 0x0bi32;
+
+const MAX_EXTENDED_OPCODE: i32 = 0x88i32;
+
+const _UNK: i32 = 0x6bi32;
+
 unsafe extern "C" {
-    static mut acpi_gbl_aml_op_info: [acpi_opcode_info; 131];
+    static acpi_gbl_aml_op_info: [acpi_opcode_info; 131];
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -1825,7 +1831,6 @@ struct acpi_opcode_info {
     class: u8,
     r#type: u8,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -1851,10 +1856,9 @@ struct acpi_opcode_info {
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static _acpi_module_name: [u8; 9] = [112, 115, 111, 112, 105, 110, 102, 111, 0];
+static _acpi_module_name: [u8; 9] = *b"psopinfo\0";
 
 static acpi_gbl_argument_count: [u8; 12] = [0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 6];
 
@@ -1868,16 +1872,30 @@ static acpi_gbl_argument_count: [u8; 12] = [0, 1, 1, 1, 1, 2, 2, 2, 2, 3, 3, 6];
 //              NOTE: This procedure must ALWAYS return a valid pointer!
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ps_get_opcode_info(opcode: u16) -> *const acpi_opcode_info {
-// Detect normal 8-bit opcode or extended 16-bit opcode
-if (opcode as i32) & 65280 == 0 {
-// Simple (8-bit) opcode: 0-255, can't index beyond table
-return unsafe { core::ptr::addr_of!(acpi_gbl_aml_op_info) as *const acpi_opcode_info }.wrapping_offset(((unsafe { *(core::ptr::addr_of!(acpi_gbl_short_op_index.0) as *const u8).wrapping_offset(((opcode as u8) as i32) as isize) }) as i32) as isize);
-}
-if (opcode as i32) & 65280 == 23296 && ((opcode as u8) as i32) <= 136 {
-// Valid extended (16-bit) opcode
-return unsafe { core::ptr::addr_of!(acpi_gbl_aml_op_info) as *const acpi_opcode_info }.wrapping_offset(((unsafe { *(core::ptr::addr_of!(acpi_gbl_long_op_index.0) as *const u8).wrapping_offset(((opcode as u8) as i32) as isize) }) as i32) as isize);
-}
-unsafe { core::ptr::addr_of!(acpi_gbl_aml_op_info) as *const acpi_opcode_info }.wrapping_offset(107 as isize)
+    // Detect normal 8-bit opcode or extended 16-bit opcode
+    if (opcode as i32) & 0xff00 == 0 {
+        // Simple (8-bit) opcode: 0-255, can't index beyond table
+        return (core::ptr::addr_of!(acpi_gbl_aml_op_info) as *const acpi_opcode_info)
+            .wrapping_offset(
+                unsafe {
+                    *(core::ptr::addr_of!(acpi_gbl_short_op_index.0) as *const u8)
+                        .wrapping_offset((opcode as u8) as isize) as isize
+                },
+            );
+    }
+    if (opcode as i32) & 0xff00 == (AML_EXTENDED_OPCODE as i32)
+        && ((opcode as u8) as i32) <= MAX_EXTENDED_OPCODE {
+        // Valid extended (16-bit) opcode
+        return (core::ptr::addr_of!(acpi_gbl_aml_op_info) as *const acpi_opcode_info)
+            .wrapping_offset(
+                unsafe {
+                    *(core::ptr::addr_of!(acpi_gbl_long_op_index.0) as *const u8)
+                        .wrapping_offset((opcode as u8) as isize) as isize
+                },
+            );
+    }
+    (core::ptr::addr_of!(acpi_gbl_aml_op_info) as *const acpi_opcode_info)
+        .wrapping_offset(_UNK as isize)
 }
 
 // FUNCTION:    acpi_ps_get_opcode_name
@@ -1890,9 +1908,10 @@ unsafe { core::ptr::addr_of!(acpi_gbl_aml_op_info) as *const acpi_opcode_info }.
 // DESCRIPTION: Translate an opcode into a human-readable string
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ps_get_opcode_name(opcode: u16) -> *const u8 {
-let op: *const acpi_opcode_info = acpi_ps_get_opcode_info(opcode);
-// Always guaranteed to return a valid pointer
-(unsafe { (*op).name }) as *const u8
+    let mut op: *const acpi_opcode_info = core::ptr::null();
+    op = acpi_ps_get_opcode_info(opcode);
+    // Always guaranteed to return a valid pointer
+    unsafe { (*op).name as *const u8 }
 }
 
 // FUNCTION:    acpi_ps_get_argument_count
@@ -1904,10 +1923,10 @@ let op: *const acpi_opcode_info = acpi_ps_get_opcode_info(opcode);
 // DESCRIPTION: Obtain the number of expected arguments for an AML opcode
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ps_get_argument_count(op_type: u32) -> u8 {
-if op_type <= 11 {
-return unsafe { acpi_gbl_argument_count[op_type as usize] };
-}
-0
+    if op_type <= (AML_TYPE_EXEC_6A_0T_1R as u32) {
+        return acpi_gbl_argument_count[op_type as usize];
+    }
+    0
 }
 
 /// This table is directly indexed by the opcodes It returns
@@ -1949,7 +1968,36 @@ return unsafe { acpi_gbl_argument_count[op_type as usize] };
 /// 0xF0
 /// 0xF8
 #[unsafe(no_mangle)]
-static acpi_gbl_short_op_index: __SlateAlign16<[u8; 256]> = __SlateAlign16([0u8, 1u8, 107u8, 107u8, 107u8, 107u8, 2u8, 107u8, 3u8, 107u8, 4u8, 5u8, 6u8, 7u8, 110u8, 107u8, 8u8, 9u8, 10u8, 111u8, 11u8, 129u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 99u8, 109u8, 109u8, 103u8, 102u8, 104u8, 101u8, 105u8, 100u8, 106u8, 125u8, 127u8, 128u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 108u8, 107u8, 109u8, 107u8, 109u8, 108u8, 12u8, 13u8, 14u8, 15u8, 16u8, 17u8, 18u8, 19u8, 20u8, 21u8, 22u8, 23u8, 24u8, 25u8, 26u8, 107u8, 27u8, 28u8, 29u8, 30u8, 31u8, 32u8, 33u8, 34u8, 35u8, 36u8, 37u8, 38u8, 39u8, 40u8, 41u8, 42u8, 43u8, 44u8, 45u8, 46u8, 112u8, 113u8, 47u8, 48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 114u8, 56u8, 57u8, 58u8, 59u8, 60u8, 61u8, 115u8, 116u8, 117u8, 118u8, 107u8, 107u8, 119u8, 120u8, 121u8, 122u8, 62u8, 63u8, 64u8, 65u8, 66u8, 67u8, 96u8, 97u8, 98u8, 130u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 68u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 69u8]);
+static acpi_gbl_short_op_index: __SlateAlign16<[u8; 256]> = __SlateAlign16(
+    [
+        0x00u8, 0x01u8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x02u8, 0x6bu8, 0x03u8, 0x6bu8,
+        0x04u8, 0x05u8, 0x06u8, 0x07u8, 0x6eu8, 0x6bu8, 0x08u8, 0x09u8, 0x0au8, 0x6fu8,
+        0x0bu8, 129u8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x63u8, 0x6du8, 0x6du8, 0x67u8, 0x66u8,
+        0x68u8, 0x65u8, 0x69u8, 0x64u8, 0x6au8, 0x7du8, 0x7fu8, 128u8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8,
+        0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8,
+        0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8, 0x6cu8,
+        0x6cu8, 0x6bu8, 0x6du8, 0x6bu8, 0x6du8, 0x6cu8, 0x0cu8, 0x0du8, 0x0eu8, 0x0fu8,
+        0x10u8, 0x11u8, 0x12u8, 0x13u8, 0x14u8, 0x15u8, 0x16u8, 0x17u8, 0x18u8, 0x19u8,
+        0x1au8, 0x6bu8, 0x1bu8, 0x1cu8, 0x1du8, 0x1eu8, 0x1fu8, 0x20u8, 0x21u8, 0x22u8,
+        0x23u8, 0x24u8, 0x25u8, 0x26u8, 0x27u8, 0x28u8, 0x29u8, 0x2au8, 0x2bu8, 0x2cu8,
+        0x2du8, 0x2eu8, 0x70u8, 0x71u8, 0x2fu8, 0x30u8, 0x31u8, 0x32u8, 0x33u8, 0x34u8,
+        0x35u8, 0x36u8, 0x37u8, 0x72u8, 0x38u8, 0x39u8, 0x3au8, 0x3bu8, 0x3cu8, 0x3du8,
+        0x73u8, 0x74u8, 0x75u8, 0x76u8, 0x6bu8, 0x6bu8, 0x77u8, 0x78u8, 0x79u8, 0x7au8,
+        0x3eu8, 0x3fu8, 0x40u8, 0x41u8, 0x42u8, 0x43u8, 0x60u8, 0x61u8, 0x62u8, 130u8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x44u8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x45u8,
+    ],
+);
 
 /// This table is indexed by the second opcode of the extended opcode
 /// pair. It returns an index into the opcode table (acpi_gbl_aml_op_info)
@@ -1976,4 +2024,21 @@ static acpi_gbl_short_op_index: __SlateAlign16<[u8; 256]> = __SlateAlign16([0u8,
 /// 0x80
 /// 0x88
 #[unsafe(no_mangle)]
-static acpi_gbl_long_op_index: __SlateAlign16<[u8; 137]> = __SlateAlign16([107u8, 70u8, 71u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 72u8, 73u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 123u8, 74u8, 75u8, 76u8, 77u8, 78u8, 79u8, 80u8, 81u8, 82u8, 83u8, 84u8, 107u8, 107u8, 107u8, 107u8, 107u8, 85u8, 86u8, 87u8, 126u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 107u8, 88u8, 89u8, 90u8, 91u8, 92u8, 93u8, 94u8, 95u8, 124u8]);
+static acpi_gbl_long_op_index: __SlateAlign16<[u8; 137]> = __SlateAlign16(
+    [
+        0x6bu8, 0x46u8, 0x47u8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x48u8, 0x49u8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x7bu8, 0x4au8, 0x4bu8, 0x4cu8, 0x4du8, 0x4eu8, 0x4fu8, 0x50u8, 0x51u8,
+        0x52u8, 0x53u8, 0x54u8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x55u8, 0x56u8,
+        0x57u8, 0x7eu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8,
+        0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x6bu8, 0x58u8, 0x59u8,
+        0x5au8, 0x5bu8, 0x5cu8, 0x5du8, 0x5eu8, 0x5fu8, 0x7cu8,
+    ],
+);

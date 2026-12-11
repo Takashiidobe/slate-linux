@@ -234,10 +234,6 @@
 //! Defines x86 CPU feature bits
 //! 64bit FS base
 //! Bit size and mask of CPU number stored in the per CPU data (and TSC_AUX)
-//! PAGE_SHIFT determines the page size.
-//!
-//! Note: This definition is required because PAGE_SHIFT is used
-//! in several places throughout the codebase.
 //! writeable
 //! 4th level page in 5-level paging case
 //! Use alternative patching for paravirt calls:
@@ -356,6 +352,13 @@
 //! enabling a clock ID. These clock can be steered independently of the
 //! core timekeeper. The kernel can support up to 8 auxiliary clocks, but
 //! the actual limit depends on eventual architecture constraints vs. VDSO.
+//! This is the default CPU features testing macro to use in code.
+//!
+//! It is for detection of features which need kernel infrastructure to be
+//! used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
+//! if you want true runtime testing of CPU features, like in hypervisor code
+//! where you are supporting a possible guest feature where host support for it
+//! is not relevant.
 //! signal pending
 //! 32-bit address space on 64 bits
 //! If !LOCKDEP, the value is meaningless
@@ -654,9 +657,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1254,7 +1254,6 @@
 // true, while static_assert() fails the build if the expression is
 // false.
 // Concatenate two parameters, but allow them to be expanded beforehand.
-// No such file or directory
 // No such device or address
 // Argument list too long
 // Try again
@@ -1262,7 +1261,6 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // No space left on device
 // Operation not supported on transport endpoint
@@ -1360,28 +1358,6 @@
 // suspicious, but generally harmless related to the firmware.
 //
 // Use it for information or very low priority BIOS bugs.
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -2531,71 +2507,156 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__6 {
-() => {
-((core::mem::size_of::<[e820_entry; 320]>() as u64) / (core::mem::size_of::<e820_entry>() as u64)).wrapping_add(__must_be_array__24!() as u64)
-};
+macro_rules! ARRAY_SIZE {
+    () => {
+        ((core::mem::size_of::<[e820_entry; 320]>() as u64)
+                / (core::mem::size_of::<e820_entry>() as u64))
+            .wrapping_add(__must_be_array__25!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__22 {
-() => {
-((core::mem::size_of::<[e820_entry; 320]>() as u64) / (core::mem::size_of::<e820_entry>() as u64)).wrapping_add(__must_be_array__17!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[e820_entry; 320]>() as u64)
+                / (core::mem::size_of::<e820_entry>() as u64))
+            .wrapping_add(__must_be_array!() as u64)
+    };
 }
+
+const BITS_PER_LONG: i32 = 64i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENOENT: i32 = 2i32;
+
+const HIGH_MEMORY: i32 = 0x00100000i32;
+
+const IORESOURCE_BUSY: u32 = 0x80000000u32;
+
+const IORESOURCE_MEM: i32 = 0x00000200i32;
+
+const IORESOURCE_SYSTEM_RAM: i32 = 0x00000200i32 | 0x01000000i32;
+
+const ISA_END_ADDRESS: i32 = 0x00100000i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 /// Do NOT EVER look at the BIOS memory size location.
 /// It does not work on many machines.
 macro_rules! LOWMEMSIZE {
-() => {
-651264i32
-};
+    () => {
+        0x9f000i32
+    };
+}
+
+macro_rules! MAX_GAP_END {
+    () => {
+        _AC__4!()
+    };
+}
+
+macro_rules! MAX_RESOURCE_SIZE {
+    () => {
+        1i32.wrapping_neg() as u64
+    };
+}
+
+const MEMBLOCK_ALLOC_ACCESSIBLE: i32 = 0i32;
+
+macro_rules! NUMA_NO_NODE {
+    () => {
+        1i32.wrapping_neg()
+    };
+}
+
+const PAGE_SHIFT: i32 = 12i32;
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
 }
 
 macro_rules! PFN_DOWN {
-($x:expr) => {
-($x) >> 12i32
-};
+    ($x:expr) => {
+        ($x) >> 12i32
+    };
 }
 
 macro_rules! PFN_PHYS {
-($x:expr) => {
-(($x) as u64) << 12i32
-};
+    ($x:expr) => {
+        (($x) as u64) << 12i32
+    };
 }
 
 macro_rules! PFN_UP {
-($x:expr) => {
-$x.wrapping_add(_AC!() << 12i32).wrapping_sub(1) >> 12i32
-};
+    ($x:expr) => {
+        $x.wrapping_add(_AC!() << 12i32).wrapping_sub(1) >> 12i32
+    };
 }
+
+const SMP_CACHE_BYTES: i32 = 1i32 << 6i32;
+
+const SZ_1M: i32 = 0x00100000i32;
+
+const SZ_4M: i32 = 0x00400000i32;
+
+const ULLONG_MAX: u64 = !0u64;
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
-macro_rules! _AC__3 {
-() => {
-4294967296u64
-};
+macro_rules! _AC__4 {
+    () => {
+        __AC__3!()
+    };
+}
+
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
+macro_rules! __AC__3 {
+    () => {
+        0x100000000u64
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2605,27 +2666,31 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
-macro_rules! __must_be_array__17 {
-() => {
-core::mem::size_of::<__SlateRecord_e820_c_170>() as i32
-};
+macro_rules! __must_be_array {
+    () => {
+        core::mem::size_of::<__SlateRecord_e820_c_347>() as i32
+    };
 }
 
-macro_rules! __must_be_array__24 {
-() => {
-core::mem::size_of::<__SlateRecord_e820_c_347>() as i32
-};
+macro_rules! __must_be_array__25 {
+    () => {
+        core::mem::size_of::<__SlateRecord_e820_c_170>() as i32
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// This looks more complex than it should be. But we need to
@@ -2633,9 +2698,9 @@ core::mem::size_of::<__SlateRecord_e820_c_347>() as i32
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
 macro_rules! __round_mask {
-($y:expr) => {
-$y.wrapping_sub(1)
-};
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u64
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2660,93 +2725,189 @@ $y.wrapping_sub(1)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
-}
-
-macro_rules! _static_cpu_has {
-($bit:expr) => {
-__static_cpu_has__const1(($bit) as u16) as i32
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
-}
-
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled {
-($bit:expr) => {
-_static_cpu_has!($bit)
-};
+    () => {};
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! likely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! memblock_alloc_or_panic {
-($size:expr, $align:expr) => {
-unsafe { __memblock_alloc_or_panic($size, ($align) as u64, c"e820__reserve_resources".as_ptr() as *const u8) }
-};
+    ($size:expr, $align:expr) => {
+        unsafe {
+            __memblock_alloc_or_panic(
+                $size,
+                ($align) as u64,
+                c"e820__reserve_resources".as_ptr() as *const u8,
+            )
+        }
+    };
 }
 
 macro_rules! offsetof__4 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, entries) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, entries) as u64
+    };
 }
 
-macro_rules! pgtable_l5_enabled__2 {
-() => {
-cpu_feature_enabled!(528i32)
-};
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS____2);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// round_up - round up to next specified power of 2
@@ -2756,9 +2917,9 @@ cpu_feature_enabled!(528i32)
 /// Rounds @x up to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding up, use roundup() below.
 macro_rules! round_up {
-($x:expr, $y:expr) => {
-($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
-};
+    ($x:expr, $y:expr) => {
+        ($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2767,15 +2928,15 @@ macro_rules! round_up {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2796,7 +2957,12 @@ unsafe extern "C" {
     fn kmemdup_noprof(arg0: *const (), arg1: u64, arg2: u32) -> *mut ();
     fn memparse(arg0: *const u8, arg1: *mut *mut u8) -> u64;
     fn simple_strtoull(arg0: *const u8, arg1: *mut *mut u8, arg2: u32) -> u64;
-    fn reserve_region_with_split(arg0: *mut resource, arg1: u64, arg2: u64, arg3: *const u8);
+    fn reserve_region_with_split(
+        arg0: *mut resource,
+        arg1: u64,
+        arg2: u64,
+        arg3: *const u8,
+    );
     fn insert_resource(arg0: *mut resource, arg1: *mut resource) -> i32;
     fn insert_resource_expand_to_fit(arg0: *mut resource, arg1: *mut resource);
     fn early_memremap(arg0: u64, arg1: u64) -> *mut ();
@@ -2814,7 +2980,13 @@ unsafe extern "C" {
     fn register_nosave_region(arg0: u64, arg1: u64);
     fn acpi_nvs_register(arg0: u64, arg1: u64) -> i32;
     fn firmware_map_add_early(arg0: u64, arg1: u64, arg2: *const u8) -> i32;
-    fn sort(arg0: *mut (), arg1: u64, arg2: u64, arg3: Option<unsafe extern "C" fn(*const (), *const ()) -> i32>, arg4: Option<unsafe extern "C" fn(*mut (), *mut (), i32)>);
+    fn sort(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u64,
+        arg3: Option<unsafe extern "C" fn(*const (), *const ()) -> i32>,
+        arg4: Option<unsafe extern "C" fn(*mut (), *mut (), i32)>,
+    );
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn __builtin_unreachable();
     fn __compiletime_assert_630();
@@ -2857,7 +3029,6 @@ struct obs_kernel_param {
     early: i32,
 }
 
-
 // Only for really core code.  See moduleparam.h for the normal way.
 //
 // Force the alignment so the compiler doesn't space elements of the
@@ -2867,29 +3038,41 @@ struct obs_kernel_param {
 // (possibly @fn returns a -errno value, but it does not matter).
 // Emits warning if @fn returns non-zero.
 #[inline(always)]
-fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+fn constant_test_bit(nr: i64, addr: &[u64]) -> bool {
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.as_ptr().wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: &u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) (addr as *const u64) as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
-fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+fn arch_test_bit(nr: u64, addr: &[u64]) -> bool {
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, &addr[0usize]) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -2906,20 +3089,17 @@ struct leaf_0x0_0 {
     __slate_bits_0: __slate_bits::__SlateBits30U0,
 }
 
-
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
 struct leaf_0x1_0 {
     __slate_bits_0: __slate_bits::__SlateBits31U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct leaf_parse_info {
     nr_entries: u32,
 }
-
 
 // __CPUID_LEAF() - Define a CPUID output and parse info entry
 // @_name:	Struct type name of the CPUID leaf/subleaf (e.g. 'leaf_0x7_0'). Such
@@ -2947,13 +3127,11 @@ struct cpuid_leaves {
     leaf_0x1_0_info: leaf_parse_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpuid_table {
     leaves: cpuid_leaves,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2963,13 +3141,11 @@ union __SlateRecord_processor_h_111 {
     __slate_anon_2: __SlateRecord_processor_h_119,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_processor_h_113 {
     __slate_bits_0: __slate_bits::__SlateBits38U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2977,14 +3153,12 @@ struct __SlateRecord_processor_h_119 {
     __slate_bits_0: __slate_bits::__SlateBits39U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_136 {
     __slate_anon_0: __SlateRecord_processor_h_142,
     x86_vfm: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2995,7 +3169,6 @@ struct __SlateRecord_processor_h_142 {
     x86_reserved: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_154 {
@@ -3003,14 +3176,12 @@ union __SlateRecord_processor_h_154 {
     amd_unused: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_177 {
     x86_capability: [u32; 24],
     x86_capability_alignment: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3030,7 +3201,6 @@ struct cpuinfo_topology {
     __slate_anon_12: __SlateRecord_processor_h_111,
     cpu_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3066,23 +3236,30 @@ struct cpuinfo_x86 {
     __slate_bits_0: __slate_bits::__SlateBits29U0,
 }
 
-
 #[inline(always)]
 fn __static_cpu_has__const1(bit: u16) -> bool {
-unsafe {
-let mut __slate_asm_target: usize = 0usize;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+114(%rip)\n jnz {3}\n jmp {4}\n.popsection\n", const 528 as u16, const 1 as i32, sym boot_cpu_data, label {
-__slate_asm_target = 1usize;
-}, label {
-__slate_asm_target = 2usize;
-}, options(nostack, att_syntax));
-if __slate_asm_target != 1usize {
-if __slate_asm_target == 2usize {
-return false;
-}
-}
-return true;
-}
+    let mut __slate_asm_target: usize = 0usize;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+114(%rip)\n jnz {3}\n jmp {4}\n.popsection\n",
+            const 528u16,
+            const 1i32,
+            sym boot_cpu_data,
+            label {
+                __slate_asm_target = 1usize;
+            },
+            label {
+                __slate_asm_target = 2usize;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target != 1usize {
+        if __slate_asm_target == 2usize {
+            return false;
+        }
+    }
+    true
 }
 
 #[repr(C)]
@@ -3095,12 +3272,9 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3109,7 +3283,6 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag {
@@ -3117,9 +3290,8 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -3131,7 +3303,6 @@ struct x86_init_mpparse {
     parse_smp_cfg: Option<unsafe extern "C" fn()>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_init_resources {
@@ -3141,7 +3312,6 @@ struct x86_init_resources {
     dmi_setup: Option<unsafe extern "C" fn()>,
     realmode_limit: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3153,7 +3323,6 @@ struct x86_init_irqs {
     create_pci_msi_domain: Option<unsafe extern "C" fn() -> *mut irq_domain>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_init_oem {
@@ -3161,13 +3330,11 @@ struct x86_init_oem {
     banner: Option<unsafe extern "C" fn()>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_init_paging {
     pagetable_init: Option<unsafe extern "C" fn()>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3177,13 +3344,11 @@ struct x86_init_timers {
     wallclock_init: Option<unsafe extern "C" fn()>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_init_iommu {
     iommu_init: Option<unsafe extern "C" fn() -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3193,7 +3358,6 @@ struct x86_init_pci {
     init_irq: Option<unsafe extern "C" fn()>,
     fixup_irqs: Option<unsafe extern "C" fn()>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3206,7 +3370,6 @@ struct x86_hyper_init {
     init_after_bootmem: Option<unsafe extern "C" fn()>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_init_acpi {
@@ -3214,7 +3377,6 @@ struct x86_init_acpi {
     get_root_pointer: Option<unsafe extern "C" fn() -> u64>,
     reduced_hw_early_init: Option<unsafe extern "C" fn()>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3231,7 +3393,6 @@ struct x86_init_ops {
     acpi: x86_init_acpi,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct resource {
@@ -3245,15 +3406,12 @@ struct resource {
     child: *mut resource,
 }
 
-
 // Resource type
 // Resource extended types
 // No address assigned yet
-// Driver has marked this resource busy
-// I/O resource extended types
 #[inline(always)]
 fn memblock_reserve(base: u64, size: u64) -> i32 {
-unsafe { __memblock_reserve(base, size, 1i32.wrapping_neg(), 0u32) }
+    unsafe { __memblock_reserve(base, size, NUMA_NO_NODE!(), 0u32) }
 }
 
 #[repr(C)]
@@ -3267,7 +3425,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -3275,7 +3432,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3287,13 +3443,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3301,20 +3455,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3331,7 +3482,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -3341,7 +3491,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3354,7 +3503,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -3364,14 +3512,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3380,14 +3526,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3396,7 +3540,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -3404,7 +3547,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3416,7 +3558,6 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
@@ -3424,11 +3565,12 @@ struct __SlateRecord_edd_h_164 {
     reserved2: u64,
 }
 
-
 // We are using top down, so it is safe to use 0 here
 #[inline(always)]
 fn memblock_phys_alloc(size: u64, align: u64) -> u64 {
-unsafe { memblock_phys_alloc_range(size, align, 0u64, 0u64) }
+    unsafe {
+        memblock_phys_alloc_range(size, align, 0u64, MEMBLOCK_ALLOC_ACCESSIBLE as u64)
+    }
 }
 
 #[repr(C)]
@@ -3440,7 +3582,6 @@ struct setup_data {
     data: [u8; 0],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct boot_e820_entry {
@@ -3448,7 +3589,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3491,7 +3631,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -3521,7 +3660,6 @@ struct apm_bios_info {
     dseg_len: u16,
 }
 
-
 // max number of signatures to store
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3546,7 +3684,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct edd_info {
@@ -3559,7 +3696,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ist_info {
@@ -3569,19 +3705,15 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_e820_c_170 {
-}
-
+struct __SlateRecord_e820_c_170 {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3627,18 +3759,52 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_e820_c_347 {
-}
+struct __SlateRecord_e820_c_347 {}
 
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const IORES_DESC_NONE: u32 = 0;
+
+const IORES_DESC_ACPI_TABLES: u32 = 2;
+
+const IORES_DESC_ACPI_NV_STORAGE: u32 = 3;
+
+const IORES_DESC_PERSISTENT_MEMORY: u32 = 4;
+
+const IORES_DESC_PERSISTENT_MEMORY_LEGACY: u32 = 5;
+
+const IORES_DESC_RESERVED: u32 = 7;
+
+const IORES_DESC_SOFT_RESERVED: u32 = 8;
+
+const E820_TYPE_RAM: u32 = 1;
+
+const E820_TYPE_RESERVED: u32 = 2;
+
+const E820_TYPE_ACPI: u32 = 3;
+
+const E820_TYPE_NVS: u32 = 4;
+
+const E820_TYPE_UNUSABLE: u32 = 5;
+
+const E820_TYPE_PMEM: u32 = 7;
+
+const E820_TYPE_PRAM: u32 = 12;
+
+const E820_TYPE_SOFT_RESERVED: u32 = 4026531839;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u32, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -3659,171 +3825,13 @@ mod __slate_bits {
         #[bits(4)]
         pub amd_type: u32,
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits30U0 {
-        #[bits(32)]
-        pub max_std_leaf: u32,
-        #[bits(32)]
-        pub cpu_vendorid_0: u32,
-        #[bits(32)]
-        pub cpu_vendorid_2: u32,
-        #[bits(32)]
-        pub cpu_vendorid_1: u32,
+        pub bytes: [u8; 16],
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits31U0 {
-        #[bits(4)]
-        pub stepping: u32,
-        #[bits(4)]
-        pub base_model: u32,
-        #[bits(4)]
-        pub base_family_id: u32,
-        #[bits(2)]
-        pub cpu_type: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_4: u8,
-        #[bits(4)]
-        pub ext_model: u32,
-        #[bits(8)]
-        pub ext_family: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_7: u8,
-        #[bits(8)]
-        pub brand_id: u32,
-        #[bits(8)]
-        pub clflush_size: u32,
-        #[bits(8)]
-        pub n_logical_cpu: u32,
-        #[bits(8)]
-        pub local_apic_id: u32,
-        #[bits(1)]
-        pub sse3: u32,
-        #[bits(1)]
-        pub pclmulqdq: u32,
-        #[bits(1)]
-        pub dtes64: u32,
-        #[bits(1)]
-        pub monitor: u32,
-        #[bits(1)]
-        pub dscpl: u32,
-        #[bits(1)]
-        pub vmx: u32,
-        #[bits(1)]
-        pub smx: u32,
-        #[bits(1)]
-        pub est: u32,
-        #[bits(1)]
-        pub tm2: u32,
-        #[bits(1)]
-        pub ssse3: u32,
-        #[bits(1)]
-        pub cntxt_id: u32,
-        #[bits(1)]
-        pub sdbg: u32,
-        #[bits(1)]
-        pub fma: u32,
-        #[bits(1)]
-        pub cx16: u32,
-        #[bits(1)]
-        pub xtpr_update: u32,
-        #[bits(1)]
-        pub pdcm: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_28: u8,
-        #[bits(1)]
-        pub pcid: u32,
-        #[bits(1)]
-        pub dca: u32,
-        #[bits(1)]
-        pub sse4_1: u32,
-        #[bits(1)]
-        pub sse4_2: u32,
-        #[bits(1)]
-        pub x2apic: u32,
-        #[bits(1)]
-        pub movbe: u32,
-        #[bits(1)]
-        pub popcnt: u32,
-        #[bits(1)]
-        pub tsc_deadline_timer: u32,
-        #[bits(1)]
-        pub aes: u32,
-        #[bits(1)]
-        pub xsave: u32,
-        #[bits(1)]
-        pub osxsave: u32,
-        #[bits(1)]
-        pub avx: u32,
-        #[bits(1)]
-        pub f16c: u32,
-        #[bits(1)]
-        pub rdrand: u32,
-        #[bits(1)]
-        pub guest_status: u32,
-        #[bits(1)]
-        pub fpu: u32,
-        #[bits(1)]
-        pub vme: u32,
-        #[bits(1)]
-        pub de: u32,
-        #[bits(1)]
-        pub pse: u32,
-        #[bits(1)]
-        pub tsc: u32,
-        #[bits(1)]
-        pub msr: u32,
-        #[bits(1)]
-        pub pae: u32,
-        #[bits(1)]
-        pub mce: u32,
-        #[bits(1)]
-        pub cx8: u32,
-        #[bits(1)]
-        pub apic: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_54: u8,
-        #[bits(1)]
-        pub sep: u32,
-        #[bits(1)]
-        pub mtrr: u32,
-        #[bits(1)]
-        pub pge: u32,
-        #[bits(1)]
-        pub mca: u32,
-        #[bits(1)]
-        pub cmov: u32,
-        #[bits(1)]
-        pub pat: u32,
-        #[bits(1)]
-        pub pse36: u32,
-        #[bits(1)]
-        pub psn: u32,
-        #[bits(1)]
-        pub clflush: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_64: u8,
-        #[bits(1)]
-        pub ds: u32,
-        #[bits(1)]
-        pub acpi: u32,
-        #[bits(1)]
-        pub mmx: u32,
-        #[bits(1)]
-        pub fxsr: u32,
-        #[bits(1)]
-        pub sse: u32,
-        #[bits(1)]
-        pub sse2: u32,
-        #[bits(1)]
-        pub selfsnoop: u32,
-        #[bits(1)]
-        pub htt: u32,
-        #[bits(1)]
-        pub tm: u32,
-        #[bits(1)]
-        pub ia64: u32,
-        #[bits(1)]
-        pub pbe: u32,
+        pub bytes: [u8; 16],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits29U0 {
@@ -3834,13 +3842,468 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits30U0 {
+    const fn __get_max_std_leaf(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 32) as u32
+    }
+    const fn __set_max_std_leaf(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_0(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 32) as u32
+    }
+    const fn __set_cpu_vendorid_0(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 32) as u32
+    }
+    const fn __set_cpu_vendorid_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 32) as u32
+    }
+    const fn __set_cpu_vendorid_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 32, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits31U0 {
+    const fn __get_stepping(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_stepping(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_base_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_base_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_base_family_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 4) as u32
+    }
+    const fn __set_base_family_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_cpu_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 2) as u32
+    }
+    const fn __set_cpu_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 2, value as u128)
+    }
+    const fn __get_ext_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 4) as u32
+    }
+    const fn __set_ext_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_ext_family(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 8) as u32
+    }
+    const fn __set_ext_family(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 8, value as u128)
+    }
+    const fn __get_brand_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 8) as u32
+    }
+    const fn __set_brand_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 8, value as u128)
+    }
+    const fn __get_clflush_size(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 8) as u32
+    }
+    const fn __set_clflush_size(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 8, value as u128)
+    }
+    const fn __get_n_logical_cpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 48, 8) as u32
+    }
+    const fn __set_n_logical_cpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 48, 8, value as u128)
+    }
+    const fn __get_local_apic_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 56, 8) as u32
+    }
+    const fn __set_local_apic_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 56, 8, value as u128)
+    }
+    const fn __get_sse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 1) as u32
+    }
+    const fn __set_sse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 1, value as u128)
+    }
+    const fn __get_pclmulqdq(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 65, 1) as u32
+    }
+    const fn __set_pclmulqdq(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 65, 1, value as u128)
+    }
+    const fn __get_dtes64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 66, 1) as u32
+    }
+    const fn __set_dtes64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 66, 1, value as u128)
+    }
+    const fn __get_monitor(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 67, 1) as u32
+    }
+    const fn __set_monitor(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 67, 1, value as u128)
+    }
+    const fn __get_dscpl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 68, 1) as u32
+    }
+    const fn __set_dscpl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 68, 1, value as u128)
+    }
+    const fn __get_vmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 69, 1) as u32
+    }
+    const fn __set_vmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 69, 1, value as u128)
+    }
+    const fn __get_smx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 70, 1) as u32
+    }
+    const fn __set_smx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 70, 1, value as u128)
+    }
+    const fn __get_est(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 71, 1) as u32
+    }
+    const fn __set_est(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 71, 1, value as u128)
+    }
+    const fn __get_tm2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 72, 1) as u32
+    }
+    const fn __set_tm2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 72, 1, value as u128)
+    }
+    const fn __get_ssse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 73, 1) as u32
+    }
+    const fn __set_ssse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 73, 1, value as u128)
+    }
+    const fn __get_cntxt_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 74, 1) as u32
+    }
+    const fn __set_cntxt_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 74, 1, value as u128)
+    }
+    const fn __get_sdbg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 75, 1) as u32
+    }
+    const fn __set_sdbg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 75, 1, value as u128)
+    }
+    const fn __get_fma(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 76, 1) as u32
+    }
+    const fn __set_fma(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 76, 1, value as u128)
+    }
+    const fn __get_cx16(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 77, 1) as u32
+    }
+    const fn __set_cx16(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 77, 1, value as u128)
+    }
+    const fn __get_xtpr_update(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 78, 1) as u32
+    }
+    const fn __set_xtpr_update(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 78, 1, value as u128)
+    }
+    const fn __get_pdcm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 79, 1) as u32
+    }
+    const fn __set_pdcm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 79, 1, value as u128)
+    }
+    const fn __get_pcid(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 81, 1) as u32
+    }
+    const fn __set_pcid(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 81, 1, value as u128)
+    }
+    const fn __get_dca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 82, 1) as u32
+    }
+    const fn __set_dca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 82, 1, value as u128)
+    }
+    const fn __get_sse4_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 83, 1) as u32
+    }
+    const fn __set_sse4_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 83, 1, value as u128)
+    }
+    const fn __get_sse4_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 84, 1) as u32
+    }
+    const fn __set_sse4_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 84, 1, value as u128)
+    }
+    const fn __get_x2apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 85, 1) as u32
+    }
+    const fn __set_x2apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 85, 1, value as u128)
+    }
+    const fn __get_movbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 86, 1) as u32
+    }
+    const fn __set_movbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 86, 1, value as u128)
+    }
+    const fn __get_popcnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 87, 1) as u32
+    }
+    const fn __set_popcnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 87, 1, value as u128)
+    }
+    const fn __get_tsc_deadline_timer(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 88, 1) as u32
+    }
+    const fn __set_tsc_deadline_timer(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 88, 1, value as u128)
+    }
+    const fn __get_aes(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 89, 1) as u32
+    }
+    const fn __set_aes(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 89, 1, value as u128)
+    }
+    const fn __get_xsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 90, 1) as u32
+    }
+    const fn __set_xsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 90, 1, value as u128)
+    }
+    const fn __get_osxsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 91, 1) as u32
+    }
+    const fn __set_osxsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 91, 1, value as u128)
+    }
+    const fn __get_avx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 92, 1) as u32
+    }
+    const fn __set_avx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 92, 1, value as u128)
+    }
+    const fn __get_f16c(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 93, 1) as u32
+    }
+    const fn __set_f16c(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 93, 1, value as u128)
+    }
+    const fn __get_rdrand(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 94, 1) as u32
+    }
+    const fn __set_rdrand(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 94, 1, value as u128)
+    }
+    const fn __get_guest_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 95, 1) as u32
+    }
+    const fn __set_guest_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 95, 1, value as u128)
+    }
+    const fn __get_fpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 1) as u32
+    }
+    const fn __set_fpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 1, value as u128)
+    }
+    const fn __get_vme(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 97, 1) as u32
+    }
+    const fn __set_vme(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 97, 1, value as u128)
+    }
+    const fn __get_de(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 98, 1) as u32
+    }
+    const fn __set_de(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 98, 1, value as u128)
+    }
+    const fn __get_pse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 99, 1) as u32
+    }
+    const fn __set_pse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 99, 1, value as u128)
+    }
+    const fn __get_tsc(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 100, 1) as u32
+    }
+    const fn __set_tsc(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 100, 1, value as u128)
+    }
+    const fn __get_msr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 101, 1) as u32
+    }
+    const fn __set_msr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 101, 1, value as u128)
+    }
+    const fn __get_pae(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 102, 1) as u32
+    }
+    const fn __set_pae(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 102, 1, value as u128)
+    }
+    const fn __get_mce(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 103, 1) as u32
+    }
+    const fn __set_mce(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 103, 1, value as u128)
+    }
+    const fn __get_cx8(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 104, 1) as u32
+    }
+    const fn __set_cx8(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 104, 1, value as u128)
+    }
+    const fn __get_apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 105, 1) as u32
+    }
+    const fn __set_apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 105, 1, value as u128)
+    }
+    const fn __get_sep(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 107, 1) as u32
+    }
+    const fn __set_sep(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 107, 1, value as u128)
+    }
+    const fn __get_mtrr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 108, 1) as u32
+    }
+    const fn __set_mtrr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 108, 1, value as u128)
+    }
+    const fn __get_pge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 109, 1) as u32
+    }
+    const fn __set_pge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 109, 1, value as u128)
+    }
+    const fn __get_mca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 110, 1) as u32
+    }
+    const fn __set_mca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 110, 1, value as u128)
+    }
+    const fn __get_cmov(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 111, 1) as u32
+    }
+    const fn __set_cmov(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 111, 1, value as u128)
+    }
+    const fn __get_pat(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 112, 1) as u32
+    }
+    const fn __set_pat(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 112, 1, value as u128)
+    }
+    const fn __get_pse36(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 113, 1) as u32
+    }
+    const fn __set_pse36(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 113, 1, value as u128)
+    }
+    const fn __get_psn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 114, 1) as u32
+    }
+    const fn __set_psn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 114, 1, value as u128)
+    }
+    const fn __get_clflush(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 115, 1) as u32
+    }
+    const fn __set_clflush(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 115, 1, value as u128)
+    }
+    const fn __get_ds(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 117, 1) as u32
+    }
+    const fn __set_ds(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 117, 1, value as u128)
+    }
+    const fn __get_acpi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 118, 1) as u32
+    }
+    const fn __set_acpi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 118, 1, value as u128)
+    }
+    const fn __get_mmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 119, 1) as u32
+    }
+    const fn __set_mmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 119, 1, value as u128)
+    }
+    const fn __get_fxsr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 120, 1) as u32
+    }
+    const fn __set_fxsr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 120, 1, value as u128)
+    }
+    const fn __get_sse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 121, 1) as u32
+    }
+    const fn __set_sse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 121, 1, value as u128)
+    }
+    const fn __get_sse2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 122, 1) as u32
+    }
+    const fn __set_sse2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 122, 1, value as u128)
+    }
+    const fn __get_selfsnoop(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 123, 1) as u32
+    }
+    const fn __set_selfsnoop(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 123, 1, value as u128)
+    }
+    const fn __get_htt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 124, 1) as u32
+    }
+    const fn __set_htt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 124, 1, value as u128)
+    }
+    const fn __get_tm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 125, 1) as u32
+    }
+    const fn __set_tm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 125, 1, value as u128)
+    }
+    const fn __get_ia64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 126, 1) as u32
+    }
+    const fn __set_ia64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 126, 1, value as u128)
+    }
+    const fn __get_pbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 127, 1) as u32
+    }
+    const fn __set_pbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 127, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3850,7 +4313,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3864,7 +4326,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -3908,7 +4369,6 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct e820_entry {
@@ -3917,7 +4377,6 @@ struct e820_entry {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e820_table {
@@ -3925,277 +4384,318 @@ struct e820_table {
     entries: [e820_entry; 320],
 }
 
-
 // Various well-known legacy memory ranges in physical memory:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__range_remove(start: u64, mut size: u64, filter_type: u32) {
-let mut idx: u32 = 0;
-let mut end: u64 = 0;
-if size > 18446744073709551615u64.wrapping_sub(start) {
-size = 18446744073709551615u64.wrapping_sub(start);
-}
-end = start.wrapping_add(size);
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x017e820: remove [mem %#010Lx-%#010Lx]".as_ptr() as *const u8, start, end.wrapping_sub(1)) };
-if (filter_type as u32) != 0 {
-e820_print_type(filter_type);
-}
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x01c\n".as_ptr() as *const u8) };
-while idx < unsafe { (*e820_table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-let mut final_start: u64 = 0;
-let mut final_end: u64 = 0;
-let mut entry_end: u64 = 0;
-if !((filter_type as u32) != 0 && ((unsafe { (*entry).r#type }) as u32) != (filter_type as u32)) {
-entry_end = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size });
-// Completely covered?
-if (unsafe { (*entry).addr }) >= start && entry_end <= end {
-unsafe { memset(entry as *mut (), 0i32, core::mem::size_of::<e820_entry>() as u64) };
-} else {
-// Is the new range completely covered?
-if (unsafe { (*entry).addr }) < start && entry_end > end {
-e820__range_add(end, entry_end.wrapping_sub(end), unsafe { (*entry).r#type });
-unsafe {
-(*entry).size = start.wrapping_sub((*entry).addr);
-}
-} else {
-// Partially covered:
-let mut __v5: u64;
-let __UNIQUE_ID_x__634: u64 = start;
-let __UNIQUE_ID_y__635: u64 = unsafe { (*entry).addr };
-loop {
-if __types_ok!(__UNIQUE_ID_x__634, __UNIQUE_ID_y__635) == 0 {
-unsafe { __compiletime_assert_636() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = if __UNIQUE_ID_x__634 > __UNIQUE_ID_y__635 { __UNIQUE_ID_x__634 } else { __UNIQUE_ID_y__635 };
-final_start = __v5;
-let mut __v7: u64;
-let __UNIQUE_ID_x__637: u64 = end;
-let __UNIQUE_ID_y__638: u64 = entry_end;
-loop {
-if __types_ok!(__UNIQUE_ID_x__637, __UNIQUE_ID_y__638) == 0 {
-unsafe { __compiletime_assert_639() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v7 = if __UNIQUE_ID_x__637 < __UNIQUE_ID_y__638 { __UNIQUE_ID_x__637 } else { __UNIQUE_ID_y__638 };
-final_end = __v7;
-if final_start < final_end {
-// Left range could be head or tail, so need to update
-// the size first:
-let __v10: u64 = unsafe { (*entry).size };
-unsafe {
-(*entry).size = __v10.wrapping_sub(final_end.wrapping_sub(final_start));
-}
-if (unsafe { (*entry).addr }) >= final_start {
-unsafe {
-(*entry).addr = final_end;
-}
-}
-}
-}
-}
-}
-idx = idx.wrapping_add(1);
-}
+    let mut idx: u32 = 0;
+    let mut end: u64 = 0;
+    if size > ULLONG_MAX.wrapping_sub(start) {
+        size = ULLONG_MAX.wrapping_sub(start);
+    }
+    end = start.wrapping_add(size);
+    printk__3!(
+        c"\x017e820: remove [mem %#010Lx-%#010Lx]".as_ptr() as *mut u8,
+        start,
+        end.wrapping_sub(1)
+    );
+    if filter_type != 0 {
+        e820_print_type(filter_type);
+    }
+    printk!(c"\x01c\n".as_ptr() as *mut u8);
+    idx = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        let mut final_start: u64 = 0;
+        let mut final_end: u64 = 0;
+        let mut entry_end: u64 = 0;
+        if !(filter_type != 0 && (unsafe { (*entry).r#type }) != filter_type) {
+            entry_end = unsafe { (*entry).addr.wrapping_add((*entry).size) };
+            // Completely covered?
+            if (unsafe { (*entry).addr }) >= start && entry_end <= end {
+                unsafe {
+                    memset(
+                        entry as *mut (),
+                        0i32,
+                        core::mem::size_of::<e820_entry>() as u64,
+                    )
+                };
+            } else {
+                // Is the new range completely covered?
+                if (unsafe { (*entry).addr }) < start && entry_end > end {
+                    e820__range_add(
+                        end,
+                        entry_end.wrapping_sub(end),
+                        unsafe { (*entry).r#type },
+                    );
+                    unsafe {
+                        (*entry).size = start.wrapping_sub((*entry).addr);
+                    }
+                } else {
+                    // Partially covered:
+                    let mut __v3: u64;
+                    let __UNIQUE_ID_x__634: u64 = start;
+                    let __UNIQUE_ID_y__635: u64 = unsafe { (*entry).addr };
+                    if __types_ok!(__UNIQUE_ID_x__634, __UNIQUE_ID_y__635) == 0 {
+                        unsafe { __compiletime_assert_636() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v3 = if __UNIQUE_ID_x__634 > __UNIQUE_ID_y__635 {
+                        __UNIQUE_ID_x__634
+                    } else {
+                        __UNIQUE_ID_y__635
+                    };
+                    final_start = __v3;
+                    let mut __v4: u64;
+                    let __UNIQUE_ID_x__637: u64 = end;
+                    let __UNIQUE_ID_y__638: u64 = entry_end;
+                    if __types_ok!(__UNIQUE_ID_x__637, __UNIQUE_ID_y__638) == 0 {
+                        unsafe { __compiletime_assert_639() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v4 = if __UNIQUE_ID_x__637 < __UNIQUE_ID_y__638 {
+                        __UNIQUE_ID_x__637
+                    } else {
+                        __UNIQUE_ID_y__638
+                    };
+                    final_end = __v4;
+                    if !(final_start >= final_end) {
+                        // Left range could be head or tail, so need to update
+                        // the size first:
+                        unsafe {
+                            (*entry).size = (*entry).size
+                                .wrapping_sub(final_end.wrapping_sub(final_start));
+                        }
+                        if !((unsafe { (*entry).addr }) < final_start) {
+                            unsafe {
+                                (*entry).addr = final_end;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        idx = idx.wrapping_add(1);
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__update_table(table: *mut e820_table) -> i32 {
-let entries: *mut e820_entry = unsafe { (*table).entries.as_mut_ptr() as *mut e820_entry };
-let max_nr_entries: u32 = ARRAY_SIZE__6!() as u32;
-let mut current_type: u32 = 0;
-// Start with undefined memory type
-let mut last_type: u32 = 0;
-// Start with 0 as last starting address
-let mut last_addr: u64 = 0;
-// Index for creating new map entries
-let mut new_nr_entries: u32 = 0;
-// Create a new memory map, removing overlaps:
-// Number of entries in the overlap table
-let mut overlap_entries: u32 = 0;
-// Bail out if we find any unreasonable addresses in the map:
-let mut idx: u32 = 0;
-// Record all known change-points (starting and ending addresses),
-// omitting empty memory regions:
-let mut chg_idx: u32 = 0;
-let mut chg_nr: u32 = 0;
-// If there's only one memory region, don't bother:
-if (unsafe { (*table).nr_entries }) < 2 {
-return 1i32.wrapping_neg();
-}
-loop {
-if unlikely!((unsafe { (*table).nr_entries }) > max_nr_entries) != 0 {
-loop {
-unsafe {
-core::arch::asm!("626: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 626b - ., 3; .popsection\n# {0}", const 626 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_e820__update_table_0, sym __slate_asm_string_e820__update_table_1, const 357 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-while idx < unsafe { (*table).nr_entries } {
-if unsafe { (*entries.wrapping_offset(idx as isize)).addr }.wrapping_add(unsafe { (*entries.wrapping_offset(idx as isize)).size }) < unsafe { (*entries.wrapping_offset(idx as isize)).addr } {
-return 1i32.wrapping_neg();
-}
-idx = idx.wrapping_add(1);
-}
-// Create pointers for initial change-point information (for sorting):
-idx = 0;
-while idx < 2u32.wrapping_mul(unsafe { (*table).nr_entries }) {
-unsafe {
-change_point.0[idx as usize] = (core::ptr::addr_of_mut!(change_point_list.0) as *mut change_member).wrapping_offset(idx as isize);
-}
-idx = idx.wrapping_add(1);
-}
-idx = 0;
-while idx < unsafe { (*table).nr_entries } {
-if (unsafe { (*entries.wrapping_offset(idx as isize)).size }) != 0 {
-unsafe {
-(*change_point.0[chg_idx as usize]).addr = (*entries.wrapping_offset(idx as isize)).addr;
-}
-let __v11: u32 = chg_idx;
-chg_idx = __v11.wrapping_add(1);
-unsafe {
-(*change_point.0[__v11 as usize]).entry = entries.wrapping_offset(idx as isize);
-}
-unsafe {
-(*change_point.0[chg_idx as usize]).addr = unsafe { (*entries.wrapping_offset(idx as isize)).addr }.wrapping_add((*entries.wrapping_offset(idx as isize)).size);
-}
-let __v13: u32 = chg_idx;
-chg_idx = __v13.wrapping_add(1);
-unsafe {
-(*change_point.0[__v13 as usize]).entry = entries.wrapping_offset(idx as isize);
-}
-}
-idx = idx.wrapping_add(1);
-}
-chg_nr = chg_idx;
-// Sort change-point list by memory addresses (low -> high):
-unsafe { sort((core::ptr::addr_of_mut!(change_point.0) as *mut *mut change_member) as *mut (), chg_nr as u64, core::mem::size_of::<*mut change_member>() as u64, Some(cpcompare), None) };
-// Loop through change-points, determining effect on the new map:
-chg_idx = 0;
-while chg_idx < chg_nr {
-// Keep track of all overlapping entries
-if (unsafe { (*change_point.0[chg_idx as usize]).addr }) == unsafe { (*(*change_point.0[chg_idx as usize]).entry).addr } {
-// Add map entry to overlap list (> 1 entry implies an overlap)
-let __v18: u32 = overlap_entries;
-overlap_entries = __v18.wrapping_add(1);
-unsafe {
-overlap_list.0[__v18 as usize] = (*change_point.0[chg_idx as usize]).entry;
-}
-} else {
-// Remove entry from list (order independent, so swap with last):
-idx = 0;
-while idx < overlap_entries {
-if (unsafe { overlap_list.0[idx as usize] }) == unsafe { (*change_point.0[chg_idx as usize]).entry } {
-unsafe {
-overlap_list.0[idx as usize] = overlap_list.0[overlap_entries.wrapping_sub(1) as usize];
-}
-}
-idx = idx.wrapping_add(1);
-}
-overlap_entries = overlap_entries.wrapping_sub(1);
-}
-// If there are overlapping entries, decide which
-// "type" to use (larger value takes precedence --
-// 1=usable, 2,3,4,4+=unusable)
-current_type = 0;
-idx = 0;
-while idx < overlap_entries {
-if ((unsafe { (*overlap_list.0[idx as usize]).r#type }) as u32) > (current_type as u32) {
-current_type = unsafe { (*overlap_list.0[idx as usize]).r#type };
-}
-idx = idx.wrapping_add(1);
-}
-// Continue building up new map based on this information:
-let __v28: bool = (current_type as u32) != (last_type as u32) || !e820_type_mergeable(current_type);
-if __v28 {
-if (last_type as u32) != 0 {
-unsafe {
-new_entries.0[new_nr_entries as usize].size = unsafe { (*change_point.0[chg_idx as usize]).addr }.wrapping_sub(last_addr);
-}
-// Move forward only if the new size was non-zero:
-if (unsafe { new_entries.0[new_nr_entries as usize].size }) != 0 {
-let __v30: u32 = new_nr_entries.wrapping_add(1);
-new_nr_entries = __v30;
-if __v30 >= max_nr_entries {
-break;
-}
-}
-// No more space left for new entries?
-}
-if (current_type as u32) != 0 {
-unsafe {
-new_entries.0[new_nr_entries as usize].addr = (*change_point.0[chg_idx as usize]).addr;
-}
-unsafe {
-new_entries.0[new_nr_entries as usize].r#type = current_type;
-}
-last_addr = unsafe { (*change_point.0[chg_idx as usize]).addr };
-}
-last_type = current_type;
-}
-chg_idx = chg_idx.wrapping_add(1);
-}
-// Copy the new entries into the original location:
-unsafe { memcpy(entries as *mut (), (core::ptr::addr_of_mut!(new_entries.0) as *mut e820_entry) as *const (), (new_nr_entries as u64).wrapping_mul(core::mem::size_of::<e820_entry>() as u64)) };
-unsafe {
-(*table).nr_entries = new_nr_entries;
-}
-0
+    let entries: *mut e820_entry = unsafe { (*table).entries.as_mut_ptr() };
+    let max_nr_entries: u32 = ARRAY_SIZE__22!() as u32;
+    let mut current_type: u32 = 0;
+    let mut last_type: u32 = 0;
+    let mut last_addr: u64 = 0;
+    let mut new_nr_entries: u32 = 0;
+    let mut overlap_entries: u32 = 0;
+    let mut idx: u32 = 0;
+    let mut chg_idx: u32 = 0;
+    let mut chg_nr: u32 = 0;
+    // If there's only one memory region, don't bother:
+    if (unsafe { (*table).nr_entries }) < 2 {
+        return -1;
+    }
+    if unlikely!((unsafe { (*table).nr_entries }) > max_nr_entries) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "626: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 626b - ., 3; .popsection\n# {0}",
+                const 626i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_e820__update_table_0,
+                sym __slate_asm_string_e820__update_table_1,
+                const 357i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Bail out if we find any unreasonable addresses in the map:
+    idx = 0;
+    while idx < unsafe { (*table).nr_entries } {
+        if unsafe {
+            (*entries.wrapping_offset(idx as isize)).addr
+                .wrapping_add((*entries.wrapping_offset(idx as isize)).size)
+                < (*entries.wrapping_offset(idx as isize)).addr
+        } {
+            return -1;
+        }
+        idx = idx.wrapping_add(1);
+    }
+    // Create pointers for initial change-point information (for sorting):
+    idx = 0;
+    while idx < 2u32.wrapping_mul(unsafe { (*table).nr_entries }) {
+        unsafe {
+            change_point.0[idx as usize] = (core::ptr::addr_of_mut!(change_point_list.0)
+                    as *mut change_member)
+                .wrapping_offset(idx as isize);
+        }
+        idx = idx.wrapping_add(1);
+    }
+    // Record all known change-points (starting and ending addresses),
+    // omitting empty memory regions:
+    chg_idx = 0;
+    idx = 0;
+    while idx < unsafe { (*table).nr_entries } {
+        if (unsafe { (*entries.wrapping_offset(idx as isize)).size }) != 0 {
+            unsafe {
+                (*change_point.0[chg_idx as usize]).addr = (*entries
+                    .wrapping_offset(idx as isize)).addr;
+            }
+            let __v4: u32 = chg_idx;
+            chg_idx = __v4.wrapping_add(1);
+            unsafe {
+                (*change_point.0[__v4 as usize]).entry = entries
+                    .wrapping_offset(idx as isize);
+                (*change_point.0[chg_idx as usize]).addr = (*entries
+                        .wrapping_offset(idx as isize)).addr
+                    .wrapping_add((*entries.wrapping_offset(idx as isize)).size);
+            }
+            let __v5: u32 = chg_idx;
+            chg_idx = __v5.wrapping_add(1);
+            unsafe {
+                (*change_point.0[__v5 as usize]).entry = entries
+                    .wrapping_offset(idx as isize);
+            }
+        }
+        idx = idx.wrapping_add(1);
+    }
+    chg_nr = chg_idx;
+    // Sort change-point list by memory addresses (low -> high):
+    unsafe {
+        sort(
+            core::ptr::addr_of_mut!(change_point.0) as *mut (),
+            chg_nr as u64,
+            core::mem::size_of::<*mut change_member>() as u64,
+            Some(cpcompare),
+            None,
+        )
+    };
+    // Create a new memory map, removing overlaps:
+    overlap_entries = 0; // Number of entries in the overlap table
+    new_nr_entries = 0; // Index for creating new map entries
+    last_type = 0; // Start with undefined memory type
+    last_addr = 0; // Start with 0 as last starting address
+    // Loop through change-points, determining effect on the new map:
+    chg_idx = 0;
+    while chg_idx < chg_nr {
+        // Keep track of all overlapping entries
+        if unsafe {
+            (*change_point.0[chg_idx as usize]).addr
+                == (*(*change_point.0[chg_idx as usize]).entry).addr
+        } {
+            // Add map entry to overlap list (> 1 entry implies an overlap)
+            let __v7: u32 = overlap_entries;
+            overlap_entries = __v7.wrapping_add(1);
+            unsafe {
+                overlap_list.0[__v7 as usize] = (*change_point.0[chg_idx
+                    as usize]).entry;
+            }
+        } else {
+            // Remove entry from list (order independent, so swap with last):
+            idx = 0;
+            while idx < overlap_entries {
+                if unsafe {
+                    overlap_list.0[idx as usize]
+                        == (*change_point.0[chg_idx as usize]).entry
+                } {
+                    unsafe {
+                        overlap_list.0[idx as usize] = overlap_list.0[overlap_entries
+                            .wrapping_sub(1) as usize];
+                    }
+                }
+                idx = idx.wrapping_add(1);
+            }
+            overlap_entries = overlap_entries.wrapping_sub(1);
+        }
+        // If there are overlapping entries, decide which
+        // "type" to use (larger value takes precedence --
+        // 1=usable, 2,3,4,4+=unusable)
+        current_type = 0;
+        idx = 0;
+        while idx < overlap_entries {
+            if (unsafe { (*overlap_list.0[idx as usize]).r#type }) > current_type {
+                current_type = unsafe { (*overlap_list.0[idx as usize]).r#type };
+            }
+            idx = idx.wrapping_add(1);
+        }
+        // Continue building up new map based on this information:
+        if current_type != last_type || !e820_type_mergeable(current_type) {
+            if last_type != 0 {
+                unsafe {
+                    new_entries.0[new_nr_entries as usize].size = (*change_point.0[chg_idx
+                            as usize]).addr
+                        .wrapping_sub(last_addr);
+                }
+                // Move forward only if the new size was non-zero:
+                if (unsafe { new_entries.0[new_nr_entries as usize].size }) != 0 {
+                    let __v10: u32 = new_nr_entries.wrapping_add(1);
+                    new_nr_entries = __v10;
+                    if __v10 >= max_nr_entries {
+                        break;
+                    }
+                } // No more space left for new entries?
+            }
+            if current_type != 0 {
+                unsafe {
+                    new_entries.0[new_nr_entries as usize].addr = (*change_point.0[chg_idx
+                        as usize]).addr;
+                    new_entries.0[new_nr_entries as usize].r#type = current_type;
+                }
+                last_addr = unsafe { (*change_point.0[chg_idx as usize]).addr };
+            }
+            last_type = current_type;
+        }
+        chg_idx = chg_idx.wrapping_add(1);
+    }
+    // Copy the new entries into the original location:
+    unsafe {
+        memcpy(
+            entries as *mut (),
+            core::ptr::addr_of_mut!(new_entries.0) as *const (),
+            (new_nr_entries as u64)
+                .wrapping_mul(core::mem::size_of::<e820_entry>() as u64),
+        )
+    };
+    unsafe {
+        (*table).nr_entries = new_nr_entries;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__memory_setup() {
-// This is a firmware interface ABI - make sure we don't break it:
-loop {
-if ((const { core::mem::size_of::<boot_e820_entry>() }) as u64) != 20 {
-unsafe { __compiletime_assert_648() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let who: *mut u8 = unsafe { unsafe { x86_init.resources.memory_setup }.unwrap()() };
-unsafe { memcpy(e820_table_kexec as *mut (), e820_table as *const (), core::mem::size_of::<e820_table>() as u64) };
-unsafe { memcpy(e820_table_firmware as *mut (), e820_table as *const (), core::mem::size_of::<e820_table>() as u64) };
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x016BIOS-provided physical RAM map:\n".as_ptr() as *const u8) };
-e820__print_table(who as *const u8);
+    let mut who: *mut u8 = core::ptr::null_mut();
+    // This is a firmware interface ABI - make sure we don't break it:
+    if ((const { core::mem::size_of::<boot_e820_entry>() }) as u64) != 20 {
+        unsafe { __compiletime_assert_648() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    who = unsafe { x86_init.resources.memory_setup.unwrap()() };
+    unsafe {
+        memcpy(
+            e820_table_kexec as *mut (),
+            e820_table as *const (),
+            core::mem::size_of::<e820_table>() as u64,
+        )
+    };
+    unsafe {
+        memcpy(
+            e820_table_firmware as *mut (),
+            e820_table as *const (),
+            core::mem::size_of::<e820_table>() as u64,
+        )
+    };
+    printk!(c"\x016BIOS-provided physical RAM map:\n".as_ptr() as *mut u8);
+    e820__print_table(who as *const u8);
 }
 
 /// We organize the E820 table into three main data structures:
@@ -4243,220 +4743,222 @@ static mut e820_table_firmware_init: e820_table = unsafe { core::mem::zeroed() }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".ref.data")]
-static mut e820_table: *mut e820_table = unsafe { core::ptr::addr_of_mut!(e820_table_init) };
+static mut e820_table: *mut e820_table = core::ptr::addr_of_mut!(e820_table_init);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".ref.data")]
-static mut e820_table_kexec: *mut e820_table = unsafe { core::ptr::addr_of_mut!(e820_table_kexec_init) };
+static mut e820_table_kexec: *mut e820_table = core::ptr::addr_of_mut!(e820_table_kexec_init);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".ref.data")]
-static mut e820_table_firmware: *mut e820_table = unsafe { core::ptr::addr_of_mut!(e820_table_firmware_init) };
+static mut e820_table_firmware: *mut e820_table = core::ptr::addr_of_mut!(e820_table_firmware_init);
 
 /// For PCI or other memory-mapped resources
 #[unsafe(no_mangle)]
-static mut pci_mem_start: u64 = 2934815422;
+static mut pci_mem_start: u64 = 0xaeedbabe;
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_pci_mem_start_624: *mut () = (unsafe { core::ptr::addr_of_mut!(pci_mem_start) }) as *mut ();
+static mut __UNIQUE_ID_addressable_pci_mem_start_624: *mut () = core::ptr::addr_of_mut!(pci_mem_start)
+    as *mut ();
 
 /// This function checks if any part of the range <start,end> is mapped
 /// with type.
 fn _e820__mapped_any(table: *mut e820_table, start: u64, end: u64, r#type: u32) -> bool {
-let mut idx: u32 = 0;
-while idx < unsafe { (*table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-if !((r#type as u32) != 0 && ((unsafe { (*entry).r#type }) as u32) != (r#type as u32)) {
-if !((unsafe { (*entry).addr }) >= end || unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size }) <= start) {
-return true;
-}
-}
-idx = idx.wrapping_add(1);
-}
-false
+    let mut idx: u32 = 0;
+    idx = 0;
+    while idx < unsafe { (*table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        if !(r#type != 0 && (unsafe { (*entry).r#type }) != r#type) {
+            if !((unsafe { (*entry).addr }) >= end
+                || (unsafe { (*entry).addr.wrapping_add((*entry).size) }) <= start) {
+                return true;
+            }
+        }
+        idx = idx.wrapping_add(1);
+    }
+    false
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn e820__mapped_raw_any(start: u64, end: u64, r#type: u32) -> bool {
-_e820__mapped_any(unsafe { e820_table_firmware }, start, end, r#type)
+    _e820__mapped_any(unsafe { e820_table_firmware }, start, end, r#type)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.e820.e820__mapped_any")]
 extern "C" fn e820__mapped_any(start: u64, end: u64, r#type: u32) -> bool {
-_e820__mapped_any(unsafe { e820_table }, start, end, r#type)
+    _e820__mapped_any(unsafe { e820_table }, start, end, r#type)
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_pci_mem_start: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_e820__mapped_any: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section\t\".initcall1.init\", \"a\"\t\t\n__initcall__kmod_e820__646_822_e820__register_nvs_regions1:\t\t\t\n.long\t{2} - .\t\n.previous\t\t\t\t\t\n", sym pci_mem_start, sym e820__mapped_any, sym e820__register_nvs_regions, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_pci_mem_start: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_e820__mapped_any: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section\t\".initcall1.init\", \"a\"\t\t\n__initcall__kmod_e820__646_822_e820__register_nvs_regions1:\t\t\t\n.long\t{2} - .\t\n.previous\t\t\t\t\t\n",
+    sym pci_mem_start,
+    sym e820__mapped_any,
+    sym e820__register_nvs_regions,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_e820__mapped_any_625: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64, u32) -> bool>, *mut ()>(Some(e820__mapped_any)) };
+static mut __UNIQUE_ID_addressable_e820__mapped_any_625: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64, u32) -> bool>, *mut ()>(
+        Some(e820__mapped_any),
+    )
+};
 
 /// This function checks if the entire <start,end> range is mapped with 'type'.
 ///
 /// Note: this function only works correctly once the E820 table is sorted and
 /// not-overlapping (at least for the range specified), which is the case normally.
 fn __e820__mapped_all(mut start: u64, end: u64, r#type: u32) -> *mut e820_entry {
-let mut idx: u32 = 0;
-while idx < unsafe { (*e820_table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-if !((r#type as u32) != 0 && ((unsafe { (*entry).r#type }) as u32) != (r#type as u32)) {
-// Is the region (part) in overlap with the current region?
-if !((unsafe { (*entry).addr }) >= end || unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size }) <= start) {
-// If the region is at the beginning of <start,end> we move
-// 'start' to the end of the region since it's ok until there
-if (unsafe { (*entry).addr }) <= start {
-start = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size });
-}
-// If 'start' is now at or beyond 'end', we're done, full
-// coverage of the desired range exists:
-if start >= end {
-return entry;
-}
-}
-}
-idx = idx.wrapping_add(1);
-}
-core::ptr::null_mut::<e820_entry>()
+    let mut idx: u32 = 0;
+    idx = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        if !(r#type != 0 && (unsafe { (*entry).r#type }) != r#type) {
+            // Is the region (part) in overlap with the current region?
+            if !((unsafe { (*entry).addr }) >= end
+                || (unsafe { (*entry).addr.wrapping_add((*entry).size) }) <= start) {
+                // If the region is at the beginning of <start,end> we move
+                // 'start' to the end of the region since it's ok until there
+                if (unsafe { (*entry).addr }) <= start {
+                    start = unsafe { (*entry).addr.wrapping_add((*entry).size) };
+                }
+                // If 'start' is now at or beyond 'end', we're done, full
+                // coverage of the desired range exists:
+                if start >= end {
+                    return entry;
+                }
+            }
+        }
+        idx = idx.wrapping_add(1);
+    }
+    core::ptr::null_mut::<e820_entry>()
 }
 
 /// This function checks if the entire range <start,end> is mapped with type.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__mapped_all(start: u64, end: u64, r#type: u32) -> bool {
-!__e820__mapped_all(start, end, r#type).is_null()
+    !::slate_support::opaque_is_null(__e820__mapped_all(start, end, r#type))
 }
 
 /// This function returns the type associated with the range <start,end>.
 #[unsafe(no_mangle)]
 extern "C" fn e820__get_entry_type(start: u64, end: u64) -> i32 {
-let entry: *mut e820_entry = __e820__mapped_all(start, end, 0u32);
-(if !entry.is_null() { (unsafe { (*entry).r#type }) as u32 } else { 22i32.wrapping_neg() as u32 }) as i32
+    let entry: *mut e820_entry = __e820__mapped_all(start, end, 0u32);
+    (if !::slate_support::opaque_is_null(entry) {
+        unsafe { (*entry).r#type }
+    } else {
+        EINVAL.wrapping_neg() as u32
+    }) as i32
 }
 
 /// Add a memory region to the kernel E820 map.
 #[unsafe(link_section = ".init.text")]
 fn __e820__range_add(table: *mut e820_table, start: u64, size: u64, r#type: u32) {
-let idx: u32 = unsafe { (*table).nr_entries };
-if (idx as u64) >= ARRAY_SIZE__22!() {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013E820 table full; ignoring [mem %#010llx-%#010llx]\n".as_ptr() as *const u8, start, start.wrapping_add(size).wrapping_sub(1)) };
-return;
-}
-let entry_new: *mut e820_entry = unsafe { (*table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-unsafe {
-(*entry_new).addr = start;
-}
-unsafe {
-(*entry_new).size = size;
-}
-unsafe {
-(*entry_new).r#type = r#type;
-}
-let __v3: u32 = unsafe { (*table).nr_entries };
-unsafe {
-(*table).nr_entries = __v3.wrapping_add(1);
-}
+    let idx: u32 = unsafe { (*table).nr_entries };
+    let mut entry_new: *mut e820_entry = core::ptr::null_mut();
+    if (idx as u64) >= ARRAY_SIZE!() {
+        printk__3!(
+            c"\x013E820 table full; ignoring [mem %#010llx-%#010llx]\n".as_ptr()
+                as *mut u8,
+            start,
+            start.wrapping_add(size).wrapping_sub(1)
+        );
+        return;
+    }
+    entry_new = unsafe { (*table).entries.as_mut_ptr().wrapping_offset(idx as isize) };
+    unsafe {
+        (*entry_new).addr = start;
+        (*entry_new).size = size;
+        (*entry_new).r#type = r#type;
+        (*table).nr_entries = (*table).nr_entries.wrapping_add(1);
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__range_add(start: u64, size: u64, r#type: u32) {
-__e820__range_add(unsafe { e820_table }, start, size, r#type);
+    __e820__range_add(unsafe { e820_table }, start, size, r#type);
 }
 
 #[unsafe(link_section = ".init.text")]
 fn e820_print_type(r#type: u32) {
-match r#type as u32 {
-1 => {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x01c System RAM".as_ptr() as *const u8) };
-}
-2 => {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x01c device reserved".as_ptr() as *const u8) };
-}
-4026531839 => {
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x01c soft reserved".as_ptr() as *const u8) };
-}
-3 => {
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x01c ACPI data".as_ptr() as *const u8) };
-}
-4 => {
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"\x01c ACPI NVS".as_ptr() as *const u8) };
-}
-5 => {
-let mut __v11: i32;
-while false {
-}
-__v11 = unsafe { _printk(c"\x01c unusable".as_ptr() as *const u8) };
-}
-7 | 12 => {
-let mut __v13: i32;
-while false {
-}
-__v13 = unsafe { _printk(c"\x01c persistent RAM (type %u)".as_ptr() as *const u8, r#type as u32) };
-// Fall through:
-}
-_ => {
-let mut __v15: i32;
-while false {
-}
-__v15 = unsafe { _printk(c"\x01c type %u".as_ptr() as *const u8, r#type as u32) };
-}
-}
+    match r#type {
+        E820_TYPE_RAM => {
+            printk!(c"\x01c System RAM".as_ptr() as *mut u8);
+        }
+        E820_TYPE_RESERVED => {
+            printk!(c"\x01c device reserved".as_ptr() as *mut u8);
+        }
+        E820_TYPE_SOFT_RESERVED => {
+            printk!(c"\x01c soft reserved".as_ptr() as *mut u8);
+        }
+        E820_TYPE_ACPI => {
+            printk!(c"\x01c ACPI data".as_ptr() as *mut u8);
+        }
+        E820_TYPE_NVS => {
+            printk!(c"\x01c ACPI NVS".as_ptr() as *mut u8);
+        }
+        E820_TYPE_UNUSABLE => {
+            printk!(c"\x01c unusable".as_ptr() as *mut u8);
+        }
+        E820_TYPE_PMEM | E820_TYPE_PRAM => {
+            printk__2!(
+                c"\x01c persistent RAM (type %u)".as_ptr() as *mut u8,
+                r#type
+            ); // Fall through:
+        }
+        _ => {
+            printk__2!(c"\x01c type %u".as_ptr() as *mut u8, r#type);
+        }
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn e820__print_table(who: *const u8) {
-let mut range_end_prev: u64 = 0;
-let mut idx: u32 = 0;
-while idx < unsafe { (*e820_table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-let range_start: u64 = unsafe { (*entry).addr };
-let range_end: u64 = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size });
-// Out of order E820 maps should not happen:
-if range_start < range_end_prev {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016[Firmware Bug]: out of order E820 entry!\n".as_ptr() as *const u8) };
-}
-if range_start > range_end_prev {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016%s: [gap %#018Lx-%#018Lx]\n".as_ptr() as *const u8, who, range_end_prev, range_start.wrapping_sub(1)) };
-}
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"\x016%s: [mem %#018Lx-%#018Lx] ".as_ptr() as *const u8, who, range_start, range_end.wrapping_sub(1)) };
-e820_print_type(unsafe { (*entry).r#type });
-let mut __v6: i32;
-while false {
-}
-__v6 = unsafe { _printk(c"\x01c\n".as_ptr() as *const u8) };
-range_end_prev = range_end;
-idx = idx.wrapping_add(1);
-}
+    let mut range_end_prev: u64 = 0;
+    let mut idx: u32 = 0;
+    idx = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        let mut range_start: u64 = 0;
+        let mut range_end: u64 = 0;
+        range_start = unsafe { (*entry).addr };
+        range_end = unsafe { (*entry).addr.wrapping_add((*entry).size) };
+        // Out of order E820 maps should not happen:
+        if range_start < range_end_prev {
+            printk!(
+                c"\x016[Firmware Bug]: out of order E820 entry!\n".as_ptr() as *mut u8
+            );
+        }
+        if range_start > range_end_prev {
+            printk__4!(
+                c"\x016%s: [gap %#018Lx-%#018Lx]\n".as_ptr() as *mut u8,
+                who,
+                range_end_prev,
+                range_start.wrapping_sub(1)
+            );
+        }
+        printk__4!(
+            c"\x016%s: [mem %#018Lx-%#018Lx] ".as_ptr() as *mut u8,
+            who,
+            range_start,
+            range_end.wrapping_sub(1)
+        );
+        e820_print_type(unsafe { (*entry).r#type });
+        printk!(c"\x01c\n".as_ptr() as *mut u8);
+        range_end_prev = range_end;
+        idx = idx.wrapping_add(1);
+    }
 }
 
 /// Sanitize an E820 map.
@@ -4527,290 +5029,313 @@ struct change_member {
     addr: u64,
 }
 
+#[unsafe(link_section = ".init.data")]
+static mut change_point_list: __SlateAlign16<[change_member; 640]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(link_section = ".init.data")]
-static mut change_point_list: __SlateAlign16<[change_member; 640]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut change_point: __SlateAlign16<[*mut change_member; 640]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(link_section = ".init.data")]
-static mut change_point: __SlateAlign16<[*mut change_member; 640]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut overlap_list: __SlateAlign16<[*mut e820_entry; 320]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(link_section = ".init.data")]
-static mut overlap_list: __SlateAlign16<[*mut e820_entry; 320]> = __SlateAlign16(unsafe { core::mem::zeroed() });
-
-#[unsafe(link_section = ".init.data")]
-static mut new_entries: __SlateAlign16<[e820_entry; 320]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut new_entries: __SlateAlign16<[e820_entry; 320]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn cpcompare(a: *const (), b: *const ()) -> i32 {
-let ap: *const change_member = (unsafe { *(a as *const *mut change_member) }) as *const change_member;
-let bp: *const change_member = (unsafe { *(b as *const *mut change_member) }) as *const change_member;
-// Inputs are pointers to two elements of change_point[].  If their
-// addresses are not equal, their difference dominates.  If the addresses
-// are equal, then consider one that represents the end of its region
-// to be greater than one that does not.
-if (unsafe { (*ap).addr }) != unsafe { (*bp).addr } {
-return if (unsafe { (*ap).addr }) > unsafe { (*bp).addr } { 1 } else { 1i32.wrapping_neg() };
-}
-(((unsafe { (*ap).addr }) != unsafe { (*(*ap).entry).addr }) as i32).wrapping_sub(((unsafe { (*bp).addr }) != unsafe { (*(*bp).entry).addr }) as i32)
+    let app: *const *mut change_member = a as *const *mut change_member;
+    let bpp: *const *mut change_member = b as *const *mut change_member;
+    let ap: *const change_member = unsafe { *app as *const change_member };
+    let bp: *const change_member = unsafe { *bpp as *const change_member };
+    // Inputs are pointers to two elements of change_point[].  If their
+    // addresses are not equal, their difference dominates.  If the addresses
+    // are equal, then consider one that represents the end of its region
+    // to be greater than one that does not.
+    if unsafe { (*ap).addr != (*bp).addr } {
+        return if unsafe { (*ap).addr > (*bp).addr } { 1 } else { -1 };
+    }
+    unsafe {
+        (((*ap).addr != (*(*ap).entry).addr) as i32)
+            .wrapping_sub(((*bp).addr != (*(*bp).entry).addr) as i32)
+    }
 }
 
 /// Can two consecutive E820 entries of this same E820 type be merged?
 fn e820_type_mergeable(r#type: u32) -> bool {
-// These types may indicate distinct platform ranges aligned to
-// NUMA node, protection domain, performance domain, or other
-// boundaries. Do not merge them.
-if (r#type as u32) == 12 {
-return false;
-}
-if (r#type as u32) == 4026531839 {
-return false;
-}
-true
+    // These types may indicate distinct platform ranges aligned to
+    // NUMA node, protection domain, performance domain, or other
+    // boundaries. Do not merge them.
+    if r#type == E820_TYPE_PRAM {
+        return false;
+    }
+    if r#type == E820_TYPE_SOFT_RESERVED {
+        return false;
+    }
+    true
 }
 
 /// Copy the BIOS E820 map into the kernel's e820_table.
 ///
 /// Sanity-check it while we're at it..
 #[unsafe(link_section = ".init.text")]
-fn append_e820_table(mut entry: *mut boot_e820_entry, mut nr_entries: u32) -> i32 {
-// If there aren't any entries, we'll want to fall back to another source:
-if nr_entries == 0 {
-return 2i32.wrapping_neg();
-}
-while nr_entries != 0 {
-let start: u64 = unsafe { (*entry).addr };
-let size: u64 = unsafe { (*entry).size };
-let end: u64 = start.wrapping_add(size).wrapping_sub(1);
-let r#type: u32 = unsafe { (*entry).r#type };
-// Ignore the remaining entries on 64-bit overflow:
-if start > end && likely__2!(size) != 0 {
-return 22i32.wrapping_neg();
-}
-e820__range_add(start, size, r#type as u32);
-let __v0: *mut boot_e820_entry = entry;
-entry = __v0.wrapping_offset(1 as isize);
-nr_entries = nr_entries.wrapping_sub(1);
-}
-0
+fn append_e820_table(entries: *mut boot_e820_entry, mut nr_entries: u32) -> i32 {
+    let mut entry: *mut boot_e820_entry = entries;
+    // If there aren't any entries, we'll want to fall back to another source:
+    if nr_entries == 0 {
+        return ENOENT.wrapping_neg();
+    }
+    while nr_entries != 0 {
+        let start: u64 = unsafe { (*entry).addr };
+        let size: u64 = unsafe { (*entry).size };
+        let end: u64 = start.wrapping_add(size).wrapping_sub(1);
+        let r#type: u32 = unsafe { (*entry).r#type };
+        // Ignore the remaining entries on 64-bit overflow:
+        if start > end && likely__2!(size) != 0 {
+            return EINVAL.wrapping_neg();
+        }
+        e820__range_add(start, size, r#type);
+        entry = entry.wrapping_offset(1 as isize);
+        nr_entries = nr_entries.wrapping_sub(1);
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.text")]
-fn __e820__range_update(table: *mut e820_table, start: u64, mut size: u64, old_type: u32, new_type: u32) -> u64 {
-let mut end: u64 = 0;
-let mut idx: u32 = 0;
-let mut real_updated_size: u64 = 0;
-loop {
-if unlikely!((old_type as u32) == (new_type as u32)) != 0 {
-loop {
-unsafe {
-core::arch::asm!("627: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 627b - ., 3; .popsection\n# {0}", const 627 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___e820__range_update_0, sym __slate_asm_string___e820__range_update_1, const 482 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if size > 18446744073709551615u64.wrapping_sub(start) {
-size = 18446744073709551615u64.wrapping_sub(start);
-}
-end = start.wrapping_add(size);
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x017e820: update [mem %#010Lx-%#010Lx]".as_ptr() as *const u8, start, end.wrapping_sub(1)) };
-e820_print_type(old_type);
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x01c ==>".as_ptr() as *const u8) };
-e820_print_type(new_type);
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"\x01c\n".as_ptr() as *const u8) };
-while idx < unsafe { (*table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-let mut final_start: u64 = 0;
-let mut final_end: u64 = 0;
-let mut entry_end: u64 = 0;
-if ((unsafe { (*entry).r#type }) as u32) == (old_type as u32) {
-entry_end = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size });
-// Completely covered by new range?
-if (unsafe { (*entry).addr }) >= start && entry_end <= end {
-unsafe {
-(*entry).r#type = new_type;
-}
-real_updated_size = real_updated_size.wrapping_add(unsafe { (*entry).size });
-} else {
-// New range is completely covered?
-if (unsafe { (*entry).addr }) < start && entry_end > end {
-__e820__range_add(table, start, size, new_type);
-__e820__range_add(table, end, entry_end.wrapping_sub(end), unsafe { (*entry).r#type });
-unsafe {
-(*entry).size = start.wrapping_sub((*entry).addr);
-}
-real_updated_size = real_updated_size.wrapping_add(size);
-} else {
-// Partially covered:
-let mut __v16: u64;
-let __UNIQUE_ID_x__628: u64 = start;
-let __UNIQUE_ID_y__629: u64 = unsafe { (*entry).addr };
-loop {
-if __types_ok!(__UNIQUE_ID_x__628, __UNIQUE_ID_y__629) == 0 {
-unsafe { __compiletime_assert_630() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v16 = if __UNIQUE_ID_x__628 > __UNIQUE_ID_y__629 { __UNIQUE_ID_x__628 } else { __UNIQUE_ID_y__629 };
-final_start = __v16;
-let mut __v18: u64;
-let __UNIQUE_ID_x__631: u64 = end;
-let __UNIQUE_ID_y__632: u64 = entry_end;
-loop {
-if __types_ok!(__UNIQUE_ID_x__631, __UNIQUE_ID_y__632) == 0 {
-unsafe { __compiletime_assert_633() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v18 = if __UNIQUE_ID_x__631 < __UNIQUE_ID_y__632 { __UNIQUE_ID_x__631 } else { __UNIQUE_ID_y__632 };
-final_end = __v18;
-if final_start < final_end {
-__e820__range_add(table, final_start, final_end.wrapping_sub(final_start), new_type);
-real_updated_size = real_updated_size.wrapping_add(final_end.wrapping_sub(final_start));
-// Left range could be head or tail, so need to update
-// its size first:
-let __v23: u64 = unsafe { (*entry).size };
-unsafe {
-(*entry).size = __v23.wrapping_sub(final_end.wrapping_sub(final_start));
-}
-if (unsafe { (*entry).addr }) >= final_start {
-unsafe {
-(*entry).addr = final_end;
-}
-}
-}
-}
-}
-}
-idx = idx.wrapping_add(1);
-}
-real_updated_size
+fn __e820__range_update(
+    table: *mut e820_table,
+    start: u64,
+    mut size: u64,
+    old_type: u32,
+    new_type: u32,
+) -> u64 {
+    let mut end: u64 = 0;
+    let mut idx: u32 = 0;
+    let mut real_updated_size: u64 = 0;
+    if unlikely!(old_type == new_type) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "627: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 627b - ., 3; .popsection\n# {0}",
+                const 627i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___e820__range_update_0,
+                sym __slate_asm_string___e820__range_update_1,
+                const 482i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if size > ULLONG_MAX.wrapping_sub(start) {
+        size = ULLONG_MAX.wrapping_sub(start);
+    }
+    end = start.wrapping_add(size);
+    printk__3!(
+        c"\x017e820: update [mem %#010Lx-%#010Lx]".as_ptr() as *mut u8,
+        start,
+        end.wrapping_sub(1)
+    );
+    e820_print_type(old_type);
+    printk!(c"\x01c ==>".as_ptr() as *mut u8);
+    e820_print_type(new_type);
+    printk!(c"\x01c\n".as_ptr() as *mut u8);
+    idx = 0;
+    while idx < unsafe { (*table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        let mut final_start: u64 = 0;
+        let mut final_end: u64 = 0;
+        let mut entry_end: u64 = 0;
+        if (unsafe { (*entry).r#type }) == old_type {
+            entry_end = unsafe { (*entry).addr.wrapping_add((*entry).size) };
+            // Completely covered by new range?
+            if (unsafe { (*entry).addr }) >= start && entry_end <= end {
+                unsafe {
+                    (*entry).r#type = new_type;
+                }
+                real_updated_size = real_updated_size
+                    .wrapping_add(unsafe { (*entry).size });
+            } else {
+                // New range is completely covered?
+                if (unsafe { (*entry).addr }) < start && entry_end > end {
+                    __e820__range_add(table, start, size, new_type);
+                    __e820__range_add(
+                        table,
+                        end,
+                        entry_end.wrapping_sub(end),
+                        unsafe { (*entry).r#type },
+                    );
+                    unsafe {
+                        (*entry).size = start.wrapping_sub((*entry).addr);
+                    }
+                    real_updated_size = real_updated_size.wrapping_add(size);
+                } else {
+                    // Partially covered:
+                    let mut __v6: u64;
+                    let __UNIQUE_ID_x__628: u64 = start;
+                    let __UNIQUE_ID_y__629: u64 = unsafe { (*entry).addr };
+                    if __types_ok!(__UNIQUE_ID_x__628, __UNIQUE_ID_y__629) == 0 {
+                        unsafe { __compiletime_assert_630() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v6 = if __UNIQUE_ID_x__628 > __UNIQUE_ID_y__629 {
+                        __UNIQUE_ID_x__628
+                    } else {
+                        __UNIQUE_ID_y__629
+                    };
+                    final_start = __v6;
+                    let mut __v7: u64;
+                    let __UNIQUE_ID_x__631: u64 = end;
+                    let __UNIQUE_ID_y__632: u64 = entry_end;
+                    if __types_ok!(__UNIQUE_ID_x__631, __UNIQUE_ID_y__632) == 0 {
+                        unsafe { __compiletime_assert_633() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v7 = if __UNIQUE_ID_x__631 < __UNIQUE_ID_y__632 {
+                        __UNIQUE_ID_x__631
+                    } else {
+                        __UNIQUE_ID_y__632
+                    };
+                    final_end = __v7;
+                    if !(final_start >= final_end) {
+                        __e820__range_add(
+                            table,
+                            final_start,
+                            final_end.wrapping_sub(final_start),
+                            new_type,
+                        );
+                        real_updated_size = real_updated_size
+                            .wrapping_add(final_end.wrapping_sub(final_start));
+                        // Left range could be head or tail, so need to update
+                        // its size first:
+                        unsafe {
+                            (*entry).size = (*entry).size
+                                .wrapping_sub(final_end.wrapping_sub(final_start));
+                        }
+                        if !((unsafe { (*entry).addr }) < final_start) {
+                            unsafe {
+                                (*entry).addr = final_end;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        idx = idx.wrapping_add(1);
+    }
+    real_updated_size
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn e820__range_update(start: u64, size: u64, old_type: u32, new_type: u32) -> u64 {
-__e820__range_update(unsafe { e820_table }, start, size, old_type, new_type)
+extern "C" fn e820__range_update(
+    start: u64,
+    size: u64,
+    old_type: u32,
+    new_type: u32,
+) -> u64 {
+    __e820__range_update(unsafe { e820_table }, start, size, old_type, new_type)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn e820__range_update_table(t: *mut e820_table, start: u64, size: u64, old_type: u32, new_type: u32) -> u64 {
-__e820__range_update(t, start, size, old_type, new_type)
+extern "C" fn e820__range_update_table(
+    t: *mut e820_table,
+    start: u64,
+    size: u64,
+    old_type: u32,
+    new_type: u32,
+) -> u64 {
+    __e820__range_update(t, start, size, old_type, new_type)
 }
 
 // Remove a range of memory from the E820 table:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__update_table_print() {
-if e820__update_table(unsafe { e820_table }) != 0 {
-return;
-}
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016modified physical RAM map:\n".as_ptr() as *const u8) };
-e820__print_table(c"modified".as_ptr() as *const u8);
+    if e820__update_table(unsafe { e820_table }) != 0 {
+        return;
+    }
+    printk!(c"\x016modified physical RAM map:\n".as_ptr() as *mut u8);
+    e820__print_table(c"modified".as_ptr() as *const u8);
 }
 
 #[unsafe(link_section = ".init.text")]
 fn e820__update_table_kexec() {
-e820__update_table(unsafe { e820_table_kexec });
+    e820__update_table(unsafe { e820_table_kexec });
 }
 
 // Search for a gap in the E820 memory space from 0 to MAX_GAP_END (4GB).
 #[unsafe(link_section = ".init.text")]
 fn e820_search_gap(max_gap_start: &mut u64, max_gap_size: &mut u64) -> i32 {
-let mut entry: *mut e820_entry = unsafe { core::mem::zeroed() };
-let mut range_end_prev: u64 = 0;
-let mut found: i32 = 0;
-let mut idx: u32 = 0;
-while idx < unsafe { (*e820_table).nr_entries } {
-let mut range_start: u64 = 0;
-let mut range_end: u64 = 0;
-entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-range_start = unsafe { (*entry).addr };
-range_end = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size });
-// Process any gap before this entry:
-if range_start > range_end_prev {
-let gap_start: u64 = range_end_prev;
-let mut gap_end: u64 = range_start;
-let mut gap_size: u64 = 0;
-if gap_start < _AC__3!() {
-// Make sure the entirety of the gap is below MAX_GAP_END:
-let mut __v0: u64;
-let __UNIQUE_ID_x__640: u64 = gap_end;
-let __UNIQUE_ID_y__641: u64 = _AC__3!();
-loop {
-if __types_ok!(__UNIQUE_ID_x__640, __UNIQUE_ID_y__641) == 0 {
-unsafe { __compiletime_assert_642() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__640 < __UNIQUE_ID_y__641 { __UNIQUE_ID_x__640 } else { __UNIQUE_ID_y__641 };
-gap_end = __v0;
-gap_size = gap_end.wrapping_sub(gap_start);
-if gap_size >= unsafe { *(max_gap_size as *mut u64) } {
-unsafe {
-*(max_gap_start as *mut u64) = gap_start;
-}
-unsafe {
-*(max_gap_size as *mut u64) = gap_size;
-}
-found = 1;
-}
-}
-}
-range_end_prev = range_end;
-idx = idx.wrapping_add(1);
-}
-// Is there a usable gap beyond the last entry:
-if unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size }) < _AC__3!() {
-let gap_start: u64 = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size });
-let gap_size: u64 = _AC__3!().wrapping_sub(gap_start);
-if gap_size >= unsafe { *(max_gap_size as *mut u64) } {
-unsafe {
-*(max_gap_start as *mut u64) = gap_start;
-}
-unsafe {
-*(max_gap_size as *mut u64) = gap_size;
-}
-found = 1;
-}
-}
-found
+    let mut entry: *mut e820_entry = core::ptr::null_mut();
+    let mut range_end_prev: u64 = 0;
+    let mut found: i32 = 0;
+    let mut idx: u32 = 0;
+    idx = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let mut range_start: u64 = 0;
+        let mut range_end: u64 = 0;
+        entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        range_start = unsafe { (*entry).addr };
+        range_end = unsafe { (*entry).addr.wrapping_add((*entry).size) };
+        // Process any gap before this entry:
+        if range_start > range_end_prev {
+            let gap_start: u64 = range_end_prev;
+            let mut gap_end: u64 = range_start;
+            let mut gap_size: u64 = 0;
+            if gap_start < MAX_GAP_END!() {
+                // Make sure the entirety of the gap is below MAX_GAP_END:
+                let mut __v0: u64;
+                let __UNIQUE_ID_x__640: u64 = gap_end;
+                let __UNIQUE_ID_y__641: u64 = MAX_GAP_END!();
+                if __types_ok!(__UNIQUE_ID_x__640, __UNIQUE_ID_y__641) == 0 {
+                    unsafe { __compiletime_assert_642() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v0 = if __UNIQUE_ID_x__640 < __UNIQUE_ID_y__641 {
+                    __UNIQUE_ID_x__640
+                } else {
+                    __UNIQUE_ID_y__641
+                };
+                gap_end = __v0;
+                gap_size = gap_end.wrapping_sub(gap_start);
+                if gap_size >= *max_gap_size {
+                    *max_gap_start = gap_start;
+                    *max_gap_size = gap_size;
+                    found = 1;
+                }
+            }
+        }
+        range_end_prev = range_end;
+        idx = idx.wrapping_add(1);
+    }
+    // Is there a usable gap beyond the last entry:
+    if (unsafe { (*entry).addr.wrapping_add((*entry).size) }) < MAX_GAP_END!() {
+        let gap_start: u64 = unsafe { (*entry).addr.wrapping_add((*entry).size) };
+        let gap_size: u64 = MAX_GAP_END!().wrapping_sub(gap_start);
+        if gap_size >= *max_gap_size {
+            *max_gap_start = gap_start;
+            *max_gap_size = gap_size;
+            found = 1;
+        }
+    }
+    found
 }
 
 /// Search for the biggest gap in the low 32 bits of the E820
@@ -4822,29 +5347,32 @@ found
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__setup_pci_gap() {
-let mut max_gap_start: u64 = 0;
-// The minimum eligible gap size is 4MB:
-let mut max_gap_size: u64 = 4194304;
-let found: i32 = e820_search_gap(unsafe { &mut (*core::ptr::addr_of_mut!(max_gap_start)) }, unsafe { &mut (*core::ptr::addr_of_mut!(max_gap_size)) });
-if found == 0 {
-max_gap_start = ((unsafe { max_pfn }) << 12i32).wrapping_add(1048576);
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Cannot find an available gap in the 32-bit address range\n".as_ptr() as *const u8) };
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x013PCI devices with unassigned 32-bit BARs may not work!\n".as_ptr() as *const u8) };
-}
-// e820__reserve_resources_late() protects stolen RAM already:
-unsafe {
-pci_mem_start = max_gap_start;
-}
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"\x016[gap %#010lx-%#010lx] available for PCI devices\n".as_ptr() as *const u8, max_gap_start, max_gap_start.wrapping_add(max_gap_size).wrapping_sub(1)) };
+    let mut max_gap_start: u64 = 0;
+    let mut max_gap_size: u64 = 0;
+    let mut found: i32 = 0;
+    // The minimum eligible gap size is 4MB:
+    max_gap_size = SZ_4M as u64;
+    found = e820_search_gap(&mut max_gap_start, &mut max_gap_size);
+    if found == 0 {
+        max_gap_start = ((unsafe { max_pfn }) << PAGE_SHIFT).wrapping_add(SZ_1M as u64);
+        printk!(
+            c"\x013Cannot find an available gap in the 32-bit address range\n".as_ptr()
+                as *mut u8
+        );
+        printk!(
+            c"\x013PCI devices with unassigned 32-bit BARs may not work!\n".as_ptr()
+                as *mut u8
+        );
+    }
+    // e820__reserve_resources_late() protects stolen RAM already:
+    unsafe {
+        pci_mem_start = max_gap_start;
+    }
+    printk__3!(
+        c"\x016[gap %#010lx-%#010lx] available for PCI devices\n".as_ptr() as *mut u8,
+        max_gap_start,
+        max_gap_start.wrapping_add(max_gap_size).wrapping_sub(1)
+    );
 }
 
 /// Called late during init, in free_initmem().
@@ -4860,94 +5388,185 @@ __v4 = unsafe { _printk(c"\x016[gap %#010lx-%#010lx] available for PCI devices\n
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__reallocate_tables() {
-let mut n: *mut e820_table = unsafe { core::mem::zeroed() };
-let mut size: i32 = offsetof__4!(e820_table).wrapping_add((core::mem::size_of::<e820_entry>() as u64).wrapping_mul((unsafe { (*e820_table).nr_entries }) as u64)) as i32;
-n = alloc_hooks!(unsafe { kmemdup_noprof(e820_table as *const (), size as u64, 3264u32) }) as *mut e820_table;
-loop {
-if unlikely!(n.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("643: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 643b - ., 3; .popsection\n# {0}", const 643 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_e820__reallocate_tables_5, sym __slate_asm_string_e820__reallocate_tables_6, const 735 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-e820_table = n;
-}
-size = offsetof__4!(e820_table).wrapping_add((core::mem::size_of::<e820_entry>() as u64).wrapping_mul((unsafe { (*e820_table_kexec).nr_entries }) as u64)) as i32;
-n = alloc_hooks!(unsafe { kmemdup_noprof(e820_table_kexec as *const (), size as u64, 3264u32) }) as *mut e820_table;
-loop {
-if unlikely!(n.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("644: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 644b - ., 3; .popsection\n# {0}", const 644 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_e820__reallocate_tables_15, sym __slate_asm_string_e820__reallocate_tables_16, const 740 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-e820_table_kexec = n;
-}
-size = offsetof__4!(e820_table).wrapping_add((core::mem::size_of::<e820_entry>() as u64).wrapping_mul((unsafe { (*e820_table_firmware).nr_entries }) as u64)) as i32;
-n = alloc_hooks!(unsafe { kmemdup_noprof(e820_table_firmware as *const (), size as u64, 3264u32) }) as *mut e820_table;
-loop {
-if unlikely!(n.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("645: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 645b - ., 3; .popsection\n# {0}", const 645 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_e820__reallocate_tables_25, sym __slate_asm_string_e820__reallocate_tables_26, const 745 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-e820_table_firmware = n;
-}
+    let mut n: *mut e820_table = core::ptr::null_mut();
+    let mut size: i32 = 0;
+    size = offsetof__4!(e820_table)
+        .wrapping_add(
+            (core::mem::size_of::<e820_entry>() as u64)
+                .wrapping_mul(unsafe { (*e820_table).nr_entries as u64 }),
+        ) as i32;
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmemdup_noprof(
+                e820_table as *const (),
+                size as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmemdup_noprof(
+                e820_table as *const (),
+                size as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    n = __v0 as *mut e820_table;
+    if unlikely!(n.is_null()) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "643: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 643b - ., 3; .popsection\n# {0}",
+                const 643i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_e820__reallocate_tables_2,
+                sym __slate_asm_string_e820__reallocate_tables_3,
+                const 735i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        e820_table = n;
+    }
+    size = offsetof__4!(e820_table)
+        .wrapping_add(
+            (core::mem::size_of::<e820_entry>() as u64)
+                .wrapping_mul(unsafe { (*e820_table_kexec).nr_entries as u64 }),
+        ) as i32;
+    let mut __v4: *mut ();
+    let mut __v5: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmemdup_noprof(
+                e820_table_kexec as *const (),
+                size as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmemdup_noprof(
+                e820_table_kexec as *const (),
+                size as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v5 = _res;
+    __v4 = __v5;
+    n = __v4 as *mut e820_table;
+    if unlikely!(n.is_null()) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "644: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 644b - ., 3; .popsection\n# {0}",
+                const 644i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_e820__reallocate_tables_6,
+                sym __slate_asm_string_e820__reallocate_tables_7,
+                const 740i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        e820_table_kexec = n;
+    }
+    size = offsetof__4!(e820_table)
+        .wrapping_add(
+            (core::mem::size_of::<e820_entry>() as u64)
+                .wrapping_mul(unsafe { (*e820_table_firmware).nr_entries as u64 }),
+        ) as i32;
+    let mut __v8: *mut ();
+    let mut __v9: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmemdup_noprof(
+                e820_table_firmware as *const (),
+                size as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmemdup_noprof(
+                e820_table_firmware as *const (),
+                size as u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v9 = _res;
+    __v8 = __v9;
+    n = __v8 as *mut e820_table;
+    if unlikely!(n.is_null()) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "645: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 645b - ., 3; .popsection\n# {0}",
+                const 645i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_e820__reallocate_tables_10,
+                sym __slate_asm_string_e820__reallocate_tables_11,
+                const 745i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        e820_table_firmware = n;
+    }
 }
 
 /// Because of the small fixed size of struct boot_params, only the first
@@ -4957,21 +5576,32 @@ e820_table_firmware = n;
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__memory_setup_extended(phys_addr: u64, data_len: u32) {
-let mut entries: i32 = 0;
-let mut sdata: *mut setup_data = unsafe { core::mem::zeroed() };
-sdata = (unsafe { early_memremap(phys_addr, data_len as u64) }) as *mut setup_data;
-entries = (((unsafe { (*sdata).len }) as u64) / (core::mem::size_of::<boot_e820_entry>() as u64)) as i32;
-let extmap: *mut boot_e820_entry = (unsafe { core::ptr::addr_of_mut!((*sdata).data) as *mut u8 }) as *mut boot_e820_entry;
-append_e820_table(extmap, entries as u32);
-e820__update_table(unsafe { e820_table });
-unsafe { memcpy(e820_table_kexec as *mut (), e820_table as *const (), core::mem::size_of::<e820_table>() as u64) };
-unsafe { memcpy(e820_table_firmware as *mut (), e820_table as *const (), core::mem::size_of::<e820_table>() as u64) };
-unsafe { early_memunmap(sdata as *mut (), data_len as u64) };
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016extended physical RAM map:\n".as_ptr() as *const u8) };
-e820__print_table(c"extended".as_ptr() as *const u8);
+    let mut entries: i32 = 0;
+    let mut extmap: *mut boot_e820_entry = core::ptr::null_mut();
+    let mut sdata: *mut setup_data = core::ptr::null_mut();
+    sdata = unsafe { early_memremap(phys_addr, data_len as u64) as *mut setup_data };
+    entries = ((unsafe { (*sdata).len as u64 })
+        / (core::mem::size_of::<boot_e820_entry>() as u64)) as i32;
+    extmap = unsafe { core::ptr::addr_of_mut!((*sdata).data) as *mut boot_e820_entry };
+    append_e820_table(extmap, entries as u32);
+    e820__update_table(unsafe { e820_table });
+    unsafe {
+        memcpy(
+            e820_table_kexec as *mut (),
+            e820_table as *const (),
+            core::mem::size_of::<e820_table>() as u64,
+        )
+    };
+    unsafe {
+        memcpy(
+            e820_table_firmware as *mut (),
+            e820_table as *const (),
+            core::mem::size_of::<e820_table>() as u64,
+        )
+    };
+    unsafe { early_memunmap(sdata as *mut (), data_len as u64) };
+    printk!(c"\x016extended physical RAM map:\n".as_ptr() as *mut u8);
+    e820__print_table(c"extended".as_ptr() as *const u8);
 }
 
 /// Find the ranges of physical addresses that do not correspond to
@@ -4983,39 +5613,51 @@ e820__print_table(c"extended".as_ptr() as *const u8);
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__register_nosave_regions(limit_pfn: u64) {
-let mut idx: u32 = 0;
-let mut last_addr: u64 = 0;
-while idx < unsafe { (*e820_table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-if ((unsafe { (*entry).r#type }) as u32) == 1 {
-if last_addr < unsafe { (*entry).addr } {
-unsafe { register_nosave_region(PFN_DOWN!(last_addr), PFN_UP!(unsafe { (*entry).addr })) };
-}
-last_addr = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size });
-}
-idx = idx.wrapping_add(1);
-}
-unsafe { register_nosave_region(PFN_DOWN!(last_addr), limit_pfn) };
+    let mut idx: u32 = 0;
+    let mut last_addr: u64 = 0;
+    idx = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        if (unsafe { (*entry).r#type }) == E820_TYPE_RAM {
+            if last_addr < unsafe { (*entry).addr } {
+                unsafe {
+                    register_nosave_region(PFN_DOWN!(last_addr), PFN_UP!((*entry).addr))
+                };
+            }
+            last_addr = unsafe { (*entry).addr.wrapping_add((*entry).size) };
+        }
+        idx = idx.wrapping_add(1);
+    }
+    unsafe { register_nosave_region(PFN_DOWN!(last_addr), limit_pfn) };
 }
 
 /// Register ACPI NVS memory regions, so that we can save/restore them during
 /// hibernation and the subsequent resume:
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__register_nvs_regions() -> i32 {
-let mut idx: u32 = 0;
-while idx < unsafe { (*e820_table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-if ((unsafe { (*entry).r#type }) as u32) == 4 {
-unsafe { acpi_nvs_register((*entry).addr, (*entry).size) };
-}
-idx = idx.wrapping_add(1);
-}
-0
+    let mut idx: u32 = 0;
+    idx = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        if (unsafe { (*entry).r#type }) == E820_TYPE_NVS {
+            unsafe { acpi_nvs_register((*entry).addr, (*entry).size) };
+        }
+        idx = idx.wrapping_add(1);
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_e820__register_nvs_regions_647: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(e820__register_nvs_regions)) };
+static mut __UNIQUE_ID_addressable_e820__register_nvs_regions_647: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(e820__register_nvs_regions),
+    )
+};
 
 /// Allocate the requested number of bytes with the requested alignment
 /// and return (the physical address) to the caller. Also register this
@@ -5026,63 +5668,92 @@ static mut __UNIQUE_ID_addressable_e820__register_nvs_regions_647: *mut () = uns
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__memblock_alloc_reserved(size: u64, align: u64) -> u64 {
-let addr: u64 = memblock_phys_alloc(size, align);
-if addr != 0 {
-e820__range_update_table(unsafe { e820_table_kexec }, addr, size, 1u32, 2u32);
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016update e820_table_kexec for e820__memblock_alloc_reserved()\n".as_ptr() as *const u8) };
-e820__update_table_kexec();
-}
-addr
+    let mut addr: u64 = 0;
+    addr = memblock_phys_alloc(size, align);
+    if addr != 0 {
+        e820__range_update_table(
+            unsafe { e820_table_kexec },
+            addr,
+            size,
+            E820_TYPE_RAM,
+            E820_TYPE_RESERVED,
+        );
+        printk!(
+            c"\x016update e820_table_kexec for e820__memblock_alloc_reserved()\n"
+                .as_ptr() as *mut u8
+        );
+        e820__update_table_kexec();
+    }
+    addr
 }
 
 /// Find the highest page frame number we have available
 #[unsafe(link_section = ".init.text")]
 fn e820__end_ram_pfn(limit_pfn: u64) -> u64 {
-let mut idx: u32 = 0;
-let mut last_pfn: u64 = 0;
-let max_arch_pfn: u64 = 1u64 << if pgtable_l5_enabled__2!() != 0 { 52i32 } else { 46i32 } >> 12i32;
-while idx < unsafe { (*e820_table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-let mut start_pfn: u64 = 0;
-let mut end_pfn: u64 = 0;
-if !(((unsafe { (*entry).r#type }) as u32) != 1 && ((unsafe { (*entry).r#type }) as u32) != 3) {
-start_pfn = (unsafe { (*entry).addr }) >> 12i32;
-end_pfn = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size }) >> 12i32;
-if start_pfn < limit_pfn {
-if end_pfn > limit_pfn {
-last_pfn = limit_pfn;
-break;
-}
-if end_pfn > last_pfn {
-last_pfn = end_pfn;
-}
-}
-}
-idx = idx.wrapping_add(1);
-}
-if last_pfn > max_arch_pfn {
-last_pfn = max_arch_pfn;
-}
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x016last_pfn = %#lx max_arch_pfn = %#lx\n".as_ptr() as *const u8, last_pfn, max_arch_pfn) };
-last_pfn
+    let mut idx: u32 = 0;
+    let mut last_pfn: u64 = 0;
+    let max_arch_pfn: u64 = 1u64
+        << if __static_cpu_has__const1(
+            16i32.wrapping_mul(32i32).wrapping_add(16) as u16,
+        ) {
+            52i32
+        } else {
+            46i32
+        } >> 12i32;
+    idx = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        let mut start_pfn: u64 = 0;
+        let mut end_pfn: u64 = 0;
+        if !((unsafe { (*entry).r#type }) != E820_TYPE_RAM
+            && (unsafe { (*entry).r#type }) != E820_TYPE_ACPI) {
+            start_pfn = (unsafe { (*entry).addr }) >> PAGE_SHIFT;
+            end_pfn = (unsafe { (*entry).addr.wrapping_add((*entry).size) })
+                >> PAGE_SHIFT;
+            if !(start_pfn >= limit_pfn) {
+                if end_pfn > limit_pfn {
+                    last_pfn = limit_pfn;
+                    break;
+                }
+                if end_pfn > last_pfn {
+                    last_pfn = end_pfn;
+                }
+            }
+        }
+        idx = idx.wrapping_add(1);
+    }
+    if last_pfn > max_arch_pfn {
+        last_pfn = max_arch_pfn;
+    }
+    printk__3!(
+        c"\x016last_pfn = %#lx max_arch_pfn = %#lx\n".as_ptr() as *mut u8,
+        last_pfn,
+        max_arch_pfn
+    );
+    last_pfn
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__end_of_ram_pfn() -> u64 {
-e820__end_ram_pfn(1u64 << if pgtable_l5_enabled__2!() != 0 { 52i32 } else { 46i32 } >> 12i32)
+    e820__end_ram_pfn(
+        1u64
+            << if __static_cpu_has__const1(
+                16i32.wrapping_mul(32i32).wrapping_add(16) as u16,
+            ) {
+                52i32
+            } else {
+                46i32
+            } >> 12i32,
+    )
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__end_of_low_ram_pfn() -> u64 {
-e820__end_ram_pfn(1048576u64)
+    e820__end_ram_pfn(1u64 << 32i32.wrapping_sub(PAGE_SHIFT))
 }
 
 #[unsafe(link_section = ".init.data")]
@@ -5091,142 +5762,183 @@ static mut userdef: i32 = unsafe { core::mem::zeroed() };
 /// The "mem=nopentium" boot option disables 4MB page tables on 32-bit kernels:
 #[unsafe(link_section = ".init.text")]
 extern "C" fn parse_memopt(mut p: *mut u8) -> i32 {
-let mut mem_size: u64 = 0;
-if p.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strcmp(p as *const u8, c"nopentium".as_ptr() as *const u8) }) == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014mem=nopentium ignored! (only supported on x86_32)\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-unsafe {
-userdef = 1;
-}
-mem_size = unsafe { memparse(p as *const u8, core::ptr::addr_of_mut!(p)) };
-// Don't remove all memory when getting "mem={invalid}" parameter:
-if mem_size == 0 {
-return 22i32.wrapping_neg();
-}
-e820__range_remove(mem_size, 18446744073709551615u64.wrapping_sub(mem_size), 1u32);
-0
+    let mut mem_size: u64 = 0;
+    if ::slate_support::opaque_is_null(p) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp(p as *const u8, c"nopentium".as_ptr() as *const u8) }) == 0 {
+        printk!(
+            c"\x014mem=nopentium ignored! (only supported on x86_32)\n".as_ptr()
+                as *mut u8
+        );
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        userdef = 1;
+    }
+    mem_size = unsafe { memparse(p as *const u8, core::ptr::addr_of_mut!(p)) };
+    // Don't remove all memory when getting "mem={invalid}" parameter:
+    if mem_size == 0 {
+        return EINVAL.wrapping_neg();
+    }
+    e820__range_remove(mem_size, ULLONG_MAX.wrapping_sub(mem_size), E820_TYPE_RAM);
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_parse_memopt: [u8; 4] = [109, 101, 109, 0];
+static __setup_str_parse_memopt: [u8; 4] = *b"mem\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_parse_memopt: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_parse_memopt) as *const u8 };
-__t0.setup_func = Some(parse_memopt);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_parse_memopt) as *const u8;
+    __t0.setup_func = Some(parse_memopt);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn parse_memmap_one(mut p: *mut u8) -> i32 {
-let mut start_at: u64 = 0;
-let mut mem_size: u64 = 0;
-if p.is_null() {
-return 22i32.wrapping_neg();
-}
-if (unsafe { strncmp(p as *const u8, c"exactmap".as_ptr() as *const u8, 8u64) }) == 0 {
-unsafe {
-(*e820_table).nr_entries = 0;
-}
-unsafe {
-userdef = 1;
-}
-return 0;
-}
-let oldp: *mut u8 = p;
-mem_size = unsafe { memparse(p as *const u8, core::ptr::addr_of_mut!(p)) };
-if p == oldp {
-return 22i32.wrapping_neg();
-}
-unsafe {
-userdef = 1;
-}
-if ((unsafe { *p }) as i32) == 64 {
-start_at = unsafe { memparse(p.wrapping_offset(1 as isize) as *const u8, core::ptr::addr_of_mut!(p)) };
-e820__range_add(start_at, mem_size, 1u32);
-} else {
-if ((unsafe { *p }) as i32) == 35 {
-start_at = unsafe { memparse(p.wrapping_offset(1 as isize) as *const u8, core::ptr::addr_of_mut!(p)) };
-e820__range_add(start_at, mem_size, 3u32);
-} else {
-if ((unsafe { *p }) as i32) == 36 {
-start_at = unsafe { memparse(p.wrapping_offset(1 as isize) as *const u8, core::ptr::addr_of_mut!(p)) };
-e820__range_add(start_at, mem_size, 2u32);
-} else {
-if ((unsafe { *p }) as i32) == 33 {
-start_at = unsafe { memparse(p.wrapping_offset(1 as isize) as *const u8, core::ptr::addr_of_mut!(p)) };
-e820__range_add(start_at, mem_size, 12u32);
-} else {
-if ((unsafe { *p }) as i32) == 37 {
-let mut from: u32 = 0;
-let mut to: u32 = 0;
-start_at = unsafe { memparse(p.wrapping_offset(1 as isize) as *const u8, core::ptr::addr_of_mut!(p)) };
-if ((unsafe { *p }) as i32) == 45 {
-from = (unsafe { simple_strtoull(p.wrapping_offset(1 as isize) as *const u8, core::ptr::addr_of_mut!(p), 0u32) }) as u32;
-}
-if ((unsafe { *p }) as i32) == 43 {
-to = (unsafe { simple_strtoull(p.wrapping_offset(1 as isize) as *const u8, core::ptr::addr_of_mut!(p), 0u32) }) as u32;
-}
-if ((unsafe { *p }) as i32) != 0 {
-return 22i32.wrapping_neg();
-}
-if (from as u32) != 0 && (to as u32) != 0 {
-e820__range_update(start_at, mem_size, from, to);
-} else {
-if (to as u32) != 0 {
-e820__range_add(start_at, mem_size, to);
-} else {
-e820__range_remove(start_at, mem_size, from);
-}
-}
-} else {
-e820__range_remove(mem_size, 18446744073709551615u64.wrapping_sub(mem_size), 1u32);
-}
-}
-}
-}
-}
-if ((unsafe { *p }) as i32) == 0 { 0 } else { 22i32.wrapping_neg() }
+    let mut oldp: *mut u8 = core::ptr::null_mut();
+    let mut start_at: u64 = 0;
+    let mut mem_size: u64 = 0;
+    if ::slate_support::opaque_is_null(p) {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strncmp(p as *const u8, c"exactmap".as_ptr() as *const u8, 8u64) })
+        == 0 {
+        unsafe {
+            (*e820_table).nr_entries = 0;
+            userdef = 1;
+        }
+        return 0;
+    }
+    oldp = p;
+    mem_size = unsafe { memparse(p as *const u8, core::ptr::addr_of_mut!(p)) };
+    if p == oldp {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        userdef = 1;
+    }
+    if (unsafe { *p as i32 }) == (b'@' as i32) {
+        start_at = unsafe {
+            memparse(
+                p.wrapping_offset(1 as isize) as *const u8,
+                core::ptr::addr_of_mut!(p),
+            )
+        };
+        e820__range_add(start_at, mem_size, E820_TYPE_RAM);
+    } else {
+        if (unsafe { *p as i32 }) == (b'#' as i32) {
+            start_at = unsafe {
+                memparse(
+                    p.wrapping_offset(1 as isize) as *const u8,
+                    core::ptr::addr_of_mut!(p),
+                )
+            };
+            e820__range_add(start_at, mem_size, E820_TYPE_ACPI);
+        } else {
+            if (unsafe { *p as i32 }) == (b'$' as i32) {
+                start_at = unsafe {
+                    memparse(
+                        p.wrapping_offset(1 as isize) as *const u8,
+                        core::ptr::addr_of_mut!(p),
+                    )
+                };
+                e820__range_add(start_at, mem_size, E820_TYPE_RESERVED);
+            } else {
+                if (unsafe { *p as i32 }) == (b'!' as i32) {
+                    start_at = unsafe {
+                        memparse(
+                            p.wrapping_offset(1 as isize) as *const u8,
+                            core::ptr::addr_of_mut!(p),
+                        )
+                    };
+                    e820__range_add(start_at, mem_size, E820_TYPE_PRAM);
+                } else {
+                    if (unsafe { *p as i32 }) == (b'%' as i32) {
+                        let mut from: u32 = 0;
+                        let mut to: u32 = 0;
+                        start_at = unsafe {
+                            memparse(
+                                p.wrapping_offset(1 as isize) as *const u8,
+                                core::ptr::addr_of_mut!(p),
+                            )
+                        };
+                        if (unsafe { *p as i32 }) == (b'-' as i32) {
+                            from = unsafe {
+                                simple_strtoull(
+                                    p.wrapping_offset(1 as isize) as *const u8,
+                                    core::ptr::addr_of_mut!(p),
+                                    0u32,
+                                ) as u32
+                            };
+                        }
+                        if (unsafe { *p as i32 }) == (b'+' as i32) {
+                            to = unsafe {
+                                simple_strtoull(
+                                    p.wrapping_offset(1 as isize) as *const u8,
+                                    core::ptr::addr_of_mut!(p),
+                                    0u32,
+                                ) as u32
+                            };
+                        }
+                        if (unsafe { *p as i32 }) != (b'\0' as i32) {
+                            return EINVAL.wrapping_neg();
+                        }
+                        if from != 0 && to != 0 {
+                            e820__range_update(start_at, mem_size, from, to);
+                        } else {
+                            if to != 0 {
+                                e820__range_add(start_at, mem_size, to);
+                            } else {
+                                e820__range_remove(start_at, mem_size, from);
+                            }
+                        }
+                    } else {
+                        e820__range_remove(
+                            mem_size,
+                            ULLONG_MAX.wrapping_sub(mem_size),
+                            E820_TYPE_RAM,
+                        );
+                    }
+                }
+            }
+        }
+    }
+    if (unsafe { *p as i32 }) == (b'\0' as i32) { 0 } else { EINVAL.wrapping_neg() }
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn parse_memmap_opt(mut str: *mut u8) -> i32 {
-while !str.is_null() {
-let mut k: *mut u8 = unsafe { strchr(str as *const u8, 44i32) };
-if !k.is_null() {
-let __v0: *mut u8 = k;
-k = __v0.wrapping_offset(1 as isize);
-unsafe {
-*__v0 = 0;
-}
-}
-parse_memmap_one(str);
-str = k;
-}
-0
+    while !::slate_support::opaque_is_null(str) {
+        let mut k: *mut u8 = unsafe { strchr(str as *const u8, b',' as i32) };
+        if !::slate_support::opaque_is_null(k) {
+            let __v0: *mut u8 = k;
+            k = __v0.wrapping_offset(1 as isize);
+            unsafe {
+                *__v0 = 0;
+            }
+        }
+        parse_memmap_one(str);
+        str = k;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_parse_memmap_opt: [u8; 7] = [109, 101, 109, 109, 97, 112, 0];
+static __setup_str_parse_memmap_opt: [u8; 7] = *b"memmap\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_parse_memmap_opt: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_parse_memmap_opt) as *const u8 };
-__t0.setup_func = Some(parse_memmap_opt);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_parse_memmap_opt) as *const u8;
+    __t0.setup_func = Some(parse_memmap_opt);
+    __t0.early = 1i32;
+    __t0
 };
 
 /// Called after parse_early_param(), after early parameters (such as mem=)
@@ -5235,99 +5947,96 @@ __t0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__finish_early_params() {
-if (unsafe { userdef }) != 0 {
-if e820__update_table(unsafe { e820_table }) < 0 {
-unsafe { panic(c"Invalid user supplied memory map".as_ptr() as *const u8) };
-unsafe { core::hint::unreachable_unchecked() };
-}
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016user-defined physical RAM map:\n".as_ptr() as *const u8) };
-e820__print_table(c"user".as_ptr() as *const u8);
-}
+    if (unsafe { userdef }) != 0 {
+        if e820__update_table(unsafe { e820_table }) < 0 {
+            unsafe { panic(c"Invalid user supplied memory map".as_ptr() as *const u8) };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        printk!(c"\x016user-defined physical RAM map:\n".as_ptr() as *mut u8);
+        e820__print_table(c"user".as_ptr() as *const u8);
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn e820_type_to_string(entry: *mut e820_entry) -> *const u8 {
-match (unsafe { (*entry).r#type }) as u32 {
-1 => {
-return c"System RAM".as_ptr() as *const u8;
-}
-3 => {
-return c"ACPI Tables".as_ptr() as *const u8;
-}
-4 => {
-return c"ACPI Non-volatile Storage".as_ptr() as *const u8;
-}
-5 => {
-return c"Unusable memory".as_ptr() as *const u8;
-}
-12 => {
-return c"Persistent Memory (legacy)".as_ptr() as *const u8;
-}
-7 => {
-return c"Persistent Memory".as_ptr() as *const u8;
-}
-2 => {
-return c"Reserved".as_ptr() as *const u8;
-}
-4026531839 => {
-return c"Soft Reserved".as_ptr() as *const u8;
-}
-_ => {
-return c"Unknown E820 type".as_ptr() as *const u8;
-}
-}
-unsafe { core::mem::zeroed() }
+    match unsafe { (*entry).r#type } {
+        E820_TYPE_RAM => {
+            return c"System RAM".as_ptr() as *const u8;
+        }
+        E820_TYPE_ACPI => {
+            return c"ACPI Tables".as_ptr() as *const u8;
+        }
+        E820_TYPE_NVS => {
+            return c"ACPI Non-volatile Storage".as_ptr() as *const u8;
+        }
+        E820_TYPE_UNUSABLE => {
+            return c"Unusable memory".as_ptr() as *const u8;
+        }
+        E820_TYPE_PRAM => {
+            return c"Persistent Memory (legacy)".as_ptr() as *const u8;
+        }
+        E820_TYPE_PMEM => {
+            return c"Persistent Memory".as_ptr() as *const u8;
+        }
+        E820_TYPE_RESERVED => {
+            return c"Reserved".as_ptr() as *const u8;
+        }
+        E820_TYPE_SOFT_RESERVED => {
+            return c"Soft Reserved".as_ptr() as *const u8;
+        }
+        _ => {
+            return c"Unknown E820 type".as_ptr() as *const u8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn e820_type_to_iomem_type(entry: *mut e820_entry) -> u64 {
-match (unsafe { (*entry).r#type }) as u32 {
-1 => {
-return 16777728u64;
-}
-_ => {
-return 512; // Fall-through:
-// Fall-through:
-// Fall-through:
-// Fall-through:
-// Fall-through:
-// Fall-through:
-// Fall-through:
-}
-}
-unsafe { core::mem::zeroed() }
+    match unsafe { (*entry).r#type } {
+        E820_TYPE_RAM => {
+            return IORESOURCE_SYSTEM_RAM as u64;
+        }
+        _ => {
+            return IORESOURCE_MEM as u64; // Fall-through:
+            // Fall-through:
+            // Fall-through:
+            // Fall-through:
+            // Fall-through:
+            // Fall-through:
+            // Fall-through:
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn e820_type_to_iores_desc(entry: *mut e820_entry) -> u64 {
-match (unsafe { (*entry).r#type }) as u32 {
-3 => {
-return 2;
-}
-4 => {
-return 3;
-}
-7 => {
-return 4;
-}
-12 => {
-return 5;
-}
-2 => {
-return 7;
-}
-4026531839 => {
-return 8;
-}
-_ => {
-return 0; // Fall-through:
-// Fall-through:
-}
-}
-unsafe { core::mem::zeroed() }
+    match unsafe { (*entry).r#type } {
+        E820_TYPE_ACPI => {
+            return IORES_DESC_ACPI_TABLES as u64;
+        }
+        E820_TYPE_NVS => {
+            return IORES_DESC_ACPI_NV_STORAGE as u64;
+        }
+        E820_TYPE_PMEM => {
+            return IORES_DESC_PERSISTENT_MEMORY as u64;
+        }
+        E820_TYPE_PRAM => {
+            return IORES_DESC_PERSISTENT_MEMORY_LEGACY as u64;
+        }
+        E820_TYPE_RESERVED => {
+            return IORES_DESC_RESERVED as u64;
+        }
+        E820_TYPE_SOFT_RESERVED => {
+            return IORES_DESC_SOFT_RESERVED as u64;
+        }
+        _ => {
+            return IORES_DESC_NONE as u64; // Fall-through:
+            // Fall-through:
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 /// We assign one resource entry for each E820 map entry:
@@ -5338,179 +6047,212 @@ static mut e820_res: *mut resource = unsafe { core::mem::zeroed() };
 /// (Versus system address regions that we register & lock early.)
 #[unsafe(link_section = ".init.text")]
 fn e820_device_region(r#type: u32, res: *mut resource) -> bool {
-// This is the legacy BIOS/DOS ROM-shadow + MMIO region:
-if (unsafe { (*res).start }) < 1048576 {
-return false;
-}
-// Treat persistent memory and other special memory ranges like
-// device memory, i.e. keep it available for exclusive use of a
-// driver:
-match r#type as u32 {
-2 | 7 | 12 | 4026531839 => {
-return true;
-}
-_ => {
-return false;
-}
-}
-unsafe { core::mem::zeroed() }
+    // This is the legacy BIOS/DOS ROM-shadow + MMIO region:
+    if (unsafe { (*res).start }) < (SZ_1M as u64) {
+        return false;
+    }
+    // Treat persistent memory and other special memory ranges like
+    // device memory, i.e. keep it available for exclusive use of a
+    // driver:
+    match r#type {
+        E820_TYPE_RESERVED | E820_TYPE_SOFT_RESERVED | E820_TYPE_PRAM
+            | E820_TYPE_PMEM => {
+            return true;
+        }
+        _ => {
+            return false;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 /// Mark E820 system regions as busy for the resource manager:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__reserve_resources() {
-let mut idx: u32 = 0;
-let mut res: *mut resource = unsafe { core::mem::zeroed() };
-let mut end: u64 = 0;
-res = memblock_alloc_or_panic!((core::mem::size_of::<resource>() as u64).wrapping_mul((unsafe { (*e820_table).nr_entries }) as u64), 64i32) as *mut resource;
-unsafe {
-e820_res = res;
-}
-while idx < unsafe { (*e820_table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-end = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size }).wrapping_sub(1);
-if end != end {
-let __v0: *mut resource = res;
-res = __v0.wrapping_offset(1 as isize);
-} else {
-unsafe {
-(*res).start = (*entry).addr;
-}
-unsafe {
-(*res).end = end;
-}
-unsafe {
-(*res).name = e820_type_to_string(entry);
-}
-unsafe {
-(*res).flags = e820_type_to_iomem_type(entry);
-}
-unsafe {
-(*res).desc = e820_type_to_iores_desc(entry);
-}
-// Skip and don't register device regions that could be conflicted
-// with PCI device BAR resources. They get inserted later in
-// pcibios_resource_survey() -> e820__reserve_resources_late():
-if !e820_device_region(unsafe { (*entry).r#type }, res) {
-unsafe {
-(*res).flags = (*res).flags | 2147483648;
-}
-unsafe { insert_resource(core::ptr::addr_of_mut!(iomem_resource), res) };
-}
-let __v6: *mut resource = res;
-res = __v6.wrapping_offset(1 as isize);
-}
-idx = idx.wrapping_add(1);
-}
-// Expose the kexec e820 table to sysfs:
-idx = 0;
-while idx < unsafe { (*e820_table_kexec).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table_kexec).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-unsafe { firmware_map_add_early((*entry).addr, unsafe { (*entry).addr }.wrapping_add((*entry).size), e820_type_to_string(entry)) };
-idx = idx.wrapping_add(1);
-}
+    let mut idx: u32 = 0;
+    let mut res: *mut resource = core::ptr::null_mut();
+    let mut end: u64 = 0;
+    res = memblock_alloc_or_panic!(
+        (core::mem::size_of::<resource>() as u64)
+            .wrapping_mul(unsafe { (*e820_table).nr_entries as u64 }),
+        SMP_CACHE_BYTES
+    ) as *mut resource;
+    unsafe {
+        e820_res = res;
+    }
+    idx = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        end = unsafe { (*entry).addr.wrapping_add((*entry).size).wrapping_sub(1) };
+        if end != (end as u64) {
+            res = res.wrapping_offset(1 as isize);
+        } else {
+            unsafe {
+                (*res).start = (*entry).addr;
+                (*res).end = end;
+                (*res).name = e820_type_to_string(entry);
+                (*res).flags = e820_type_to_iomem_type(entry);
+                (*res).desc = e820_type_to_iores_desc(entry);
+            }
+            // Skip and don't register device regions that could be conflicted
+            // with PCI device BAR resources. They get inserted later in
+            // pcibios_resource_survey() -> e820__reserve_resources_late():
+            if !e820_device_region(unsafe { (*entry).r#type }, res) {
+                unsafe {
+                    (*res).flags |= IORESOURCE_BUSY as u64;
+                }
+                unsafe { insert_resource(core::ptr::addr_of_mut!(iomem_resource), res) };
+            }
+            res = res.wrapping_offset(1 as isize);
+        }
+        idx = idx.wrapping_add(1);
+    }
+    // Expose the kexec e820 table to sysfs:
+    idx = 0;
+    while idx < unsafe { (*e820_table_kexec).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*e820_table_kexec).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        unsafe {
+            firmware_map_add_early(
+                (*entry).addr,
+                (*entry).addr.wrapping_add((*entry).size),
+                e820_type_to_string(entry),
+            )
+        };
+        idx = idx.wrapping_add(1);
+    }
 }
 
 /// How much should we pad the end of RAM, depending on where it is?
 #[unsafe(link_section = ".init.text")]
 fn ram_alignment(pos: u64) -> u64 {
-let mb: u64 = pos >> 20i32;
-// To 64kB in the first megabyte
-if mb == 0 {
-return 65536u64;
-}
-// To 1MB in the first 16MB
-if mb < 16 {
-return 1048576u64;
-}
-// To 64MB for anything above that
-67108864u64
+    let mb: u64 = pos >> 20i32;
+    // To 64kB in the first megabyte
+    if mb == 0 {
+        return 64i32.wrapping_mul(1024i32) as u64;
+    }
+    // To 1MB in the first 16MB
+    if mb < 16 {
+        return 1024i32.wrapping_mul(1024i32) as u64;
+    }
+    // To 64MB for anything above that
+    64i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__reserve_resources_late() {
-// Register device address regions listed in the E820 map,
-// these can be claimed by device drivers later on:
-{
-let mut idx: u32 = 0;
-while idx < unsafe { (*e820_table).nr_entries } {
-let res: *mut resource = unsafe { e820_res }.wrapping_offset(idx as isize);
-// skip added or uninitialized resources
-if !(!unsafe { (*res).parent }.is_null() || (unsafe { (*res).end }) == 0) {
-// set aside soft-reserved resources for driver consideration
-if (unsafe { (*res).desc }) == 8 {
-unsafe { insert_resource_expand_to_fit(core::ptr::addr_of_mut!(soft_reserve_resource), res) };
-} else {
-// publish the rest immediately
-unsafe { insert_resource_expand_to_fit(core::ptr::addr_of_mut!(iomem_resource), res) };
-}
-}
-idx = idx.wrapping_add(1);
-}
-}
-// Create additional 'gaps' at the end of RAM regions,
-// rounding them up to 64k/1MB/64MB boundaries, should
-// they be weirdly sized, and register extra, locked
-// resource regions for them, to make sure drivers
-// won't claim those addresses.
-//
-// These are basically blind guesses and heuristics to
-// avoid resource conflicts with broken firmware that
-// doesn't properly list 'stolen RAM' as a system region
-// in the E820 map.
-let mut idx: u32 = 0;
-while idx < unsafe { (*e820_table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-let mut start: u64 = 0;
-let mut end: u64 = 0;
-if ((unsafe { (*entry).r#type }) as u32) == 1 {
-start = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size });
-end = round_up!(start, ram_alignment(start)).wrapping_sub(1);
-if end > (1i32.wrapping_neg() as u64) {
-end = 1i32.wrapping_neg() as u64;
-}
-if start < end {
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"\x016e820: register RAM buffer resource [mem %#010llx-%#010llx]\n".as_ptr() as *const u8, start, end) };
-unsafe { reserve_region_with_split(core::ptr::addr_of_mut!(iomem_resource), start, end, c"RAM buffer".as_ptr() as *const u8) };
-}
-}
-idx = idx.wrapping_add(1);
-}
+    // Register device address regions listed in the E820 map,
+    // these can be claimed by device drivers later on:
+    let mut idx: u32 = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let res: *mut resource = unsafe { e820_res.wrapping_offset(idx as isize) };
+        // skip added or uninitialized resources
+        if !(!::slate_support::opaque_is_null(unsafe { (*res).parent })
+            || (unsafe { (*res).end }) == 0) {
+            // set aside soft-reserved resources for driver consideration
+            if (unsafe { (*res).desc }) == (IORES_DESC_SOFT_RESERVED as u64) {
+                unsafe {
+                    insert_resource_expand_to_fit(
+                        core::ptr::addr_of_mut!(soft_reserve_resource),
+                        res,
+                    )
+                };
+            } else {
+                // publish the rest immediately
+                unsafe {
+                    insert_resource_expand_to_fit(
+                        core::ptr::addr_of_mut!(iomem_resource),
+                        res,
+                    )
+                };
+            }
+        }
+        idx = idx.wrapping_add(1);
+    }
+    // Create additional 'gaps' at the end of RAM regions,
+    // rounding them up to 64k/1MB/64MB boundaries, should
+    // they be weirdly sized, and register extra, locked
+    // resource regions for them, to make sure drivers
+    // won't claim those addresses.
+    //
+    // These are basically blind guesses and heuristics to
+    // avoid resource conflicts with broken firmware that
+    // doesn't properly list 'stolen RAM' as a system region
+    // in the E820 map.
+    let mut idx: u32 = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        let mut start: u64 = 0;
+        let mut end: u64 = 0;
+        if (unsafe { (*entry).r#type }) == E820_TYPE_RAM {
+            start = unsafe { (*entry).addr.wrapping_add((*entry).size) };
+            end = round_up!(start, ram_alignment(start)).wrapping_sub(1);
+            if end > MAX_RESOURCE_SIZE!() {
+                end = MAX_RESOURCE_SIZE!();
+            }
+            if !(start >= end) {
+                printk__3!(
+                    c"\x016e820: register RAM buffer resource [mem %#010llx-%#010llx]\n"
+                        .as_ptr() as *mut u8,
+                    start,
+                    end
+                );
+                unsafe {
+                    reserve_region_with_split(
+                        core::ptr::addr_of_mut!(iomem_resource),
+                        start,
+                        end,
+                        c"RAM buffer".as_ptr() as *const u8,
+                    )
+                };
+            }
+        }
+        idx = idx.wrapping_add(1);
+    }
 }
 
 /// Pass the firmware (bootloader) E820 map to the kernel and process it:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__memory_setup_default() -> *mut u8 {
-let mut who: *mut u8 = c"BIOS-e820".as_ptr() as *mut u8;
-// Try to copy the BIOS-supplied E820-map.
-//
-// Otherwise fake a memory map; one section from 0k->640k,
-// the next section from 1mb->appropriate_mem_k
-if append_e820_table(unsafe { core::ptr::addr_of_mut!(boot_params.e820_table) as *mut boot_e820_entry }, (unsafe { boot_params.e820_entries }) as u32) < 0 {
-let mut mem_size: u64 = 0;
-// Compare results from other methods and take the one that gives more RAM:
-if (unsafe { boot_params.alt_mem_k }) < (((unsafe { boot_params.screen_info.ext_mem_k }) as i32) as u32) {
-mem_size = (unsafe { boot_params.screen_info.ext_mem_k }) as u64;
-who = c"BIOS-88".as_ptr() as *mut u8;
-} else {
-mem_size = (unsafe { boot_params.alt_mem_k }) as u64;
-who = c"BIOS-e801".as_ptr() as *mut u8;
-}
-unsafe {
-(*e820_table).nr_entries = 0;
-}
-e820__range_add(0u64, LOWMEMSIZE!() as u64, 1u32);
-e820__range_add(1048576u64, mem_size << 10i32, 1u32);
-}
-// We just appended a lot of ranges, sanitize the table:
-e820__update_table(unsafe { e820_table });
-who
+    let mut who: *mut u8 = c"BIOS-e820".as_ptr() as *mut u8;
+    // Try to copy the BIOS-supplied E820-map.
+    //
+    // Otherwise fake a memory map; one section from 0k->640k,
+    // the next section from 1mb->appropriate_mem_k
+    if (unsafe {
+        append_e820_table(
+            core::ptr::addr_of_mut!(boot_params.e820_table) as *mut boot_e820_entry,
+            boot_params.e820_entries as u32,
+        )
+    }) < 0 {
+        let mut mem_size: u64 = 0;
+        // Compare results from other methods and take the one that gives more RAM:
+        if unsafe {
+            boot_params.alt_mem_k < (boot_params.screen_info.ext_mem_k as u32)
+        } {
+            mem_size = unsafe { boot_params.screen_info.ext_mem_k as u64 };
+            who = c"BIOS-88".as_ptr() as *mut u8;
+        } else {
+            mem_size = unsafe { boot_params.alt_mem_k as u64 };
+            who = c"BIOS-e801".as_ptr() as *mut u8;
+        }
+        unsafe {
+            (*e820_table).nr_entries = 0;
+        }
+        e820__range_add(0u64, LOWMEMSIZE!() as u64, E820_TYPE_RAM);
+        e820__range_add(HIGH_MEMORY as u64, mem_size << 10i32, E820_TYPE_RAM);
+    }
+    // We just appended a lot of ranges, sanitize the table:
+    e820__update_table(unsafe { e820_table });
+    who
 }
 
 // Calls e820__memory_setup_default() in essence to pick up the firmware/bootloader
@@ -5519,73 +6261,76 @@ who
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn e820__memblock_setup() {
-let mut idx: u32 = 0;
-let mut end: u64 = 0;
-// At this point only the first megabyte is mapped for sure, the
-// rest of the memory cannot be used for memblock resizing
-unsafe { memblock_set_current_limit(1048576u64) };
-// The bootstrap memblock region count maximum is 128 entries
-// (INIT_MEMBLOCK_REGIONS), but EFI might pass us more E820 entries
-// than that - so allow memblock resizing.
-//
-// This is safe, because this call happens pretty late during x86 setup,
-// so we know about reserved memory regions already. (This is important
-// so that memblock resizing does no stomp over reserved areas.)
-unsafe { memblock_allow_resize() };
-while idx < unsafe { (*e820_table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(idx as isize);
-end = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size });
-if end == end {
-if ((unsafe { (*entry).r#type }) as u32) == 4026531839 {
-memblock_reserve(unsafe { (*entry).addr }, unsafe { (*entry).size });
-}
-if ((unsafe { (*entry).r#type }) as u32) == 1 {
-unsafe { memblock_add((*entry).addr, (*entry).size) };
-}
-}
-idx = idx.wrapping_add(1);
-}
-// At this point memblock is only allowed to allocate from memory
-// below 1M (aka ISA_END_ADDRESS) up until direct map is completely set
-// up in init_mem_mapping().
-//
-// KHO kernels are special and use only scratch memory for memblock
-// allocations, but memory below 1M is ignored by kernel after early
-// boot and cannot be naturally marked as scratch.
-//
-// To allow allocation of the real-mode trampoline and a few (if any)
-// other very early allocations from below 1M forcibly mark the memory
-// below 1M as scratch.
-//
-// After real mode trampoline is allocated, we clear that scratch
-// marking.
-unsafe { memblock_mark_kho_scratch(0u64, 1048576u64) };
-// 32-bit systems are limited to 4BG of memory even with HIGHMEM and
-// to even less without it.
-// Discard memory after max_pfn - the actual limit detected at runtime.
-if IS_ENABLED!() != 0 {
-unsafe { memblock_remove(PFN_PHYS!(unsafe { max_pfn }), 1i32.wrapping_neg() as u64) };
-}
-// Throw away partial pages:
-unsafe { memblock_trim_memory(_AC!() << 12i32) };
-unsafe { memblock_dump_all() };
+    let mut idx: u32 = 0;
+    let mut end: u64 = 0;
+    // At this point only the first megabyte is mapped for sure, the
+    // rest of the memory cannot be used for memblock resizing
+    unsafe { memblock_set_current_limit(ISA_END_ADDRESS as u64) };
+    // The bootstrap memblock region count maximum is 128 entries
+    // (INIT_MEMBLOCK_REGIONS), but EFI might pass us more E820 entries
+    // than that - so allow memblock resizing.
+    //
+    // This is safe, because this call happens pretty late during x86 setup,
+    // so we know about reserved memory regions already. (This is important
+    // so that memblock resizing does no stomp over reserved areas.)
+    unsafe { memblock_allow_resize() };
+    idx = 0;
+    while idx < unsafe { (*e820_table).nr_entries } {
+        let entry: *mut e820_entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(idx as isize)
+        };
+        end = unsafe { (*entry).addr.wrapping_add((*entry).size) };
+        if end == (end as u64) {
+            if (unsafe { (*entry).r#type }) == E820_TYPE_SOFT_RESERVED {
+                unsafe { memblock_reserve((*entry).addr, (*entry).size) };
+            }
+            if (unsafe { (*entry).r#type }) == E820_TYPE_RAM {
+                unsafe { memblock_add((*entry).addr, (*entry).size) };
+            }
+        }
+        idx = idx.wrapping_add(1);
+    }
+    // At this point memblock is only allowed to allocate from memory
+    // below 1M (aka ISA_END_ADDRESS) up until direct map is completely set
+    // up in init_mem_mapping().
+    //
+    // KHO kernels are special and use only scratch memory for memblock
+    // allocations, but memory below 1M is ignored by kernel after early
+    // boot and cannot be naturally marked as scratch.
+    //
+    // To allow allocation of the real-mode trampoline and a few (if any)
+    // other very early allocations from below 1M forcibly mark the memory
+    // below 1M as scratch.
+    //
+    // After real mode trampoline is allocated, we clear that scratch
+    // marking.
+    unsafe { memblock_mark_kho_scratch(0u64, SZ_1M as u64) };
+    // 32-bit systems are limited to 4BG of memory even with HIGHMEM and
+    // to even less without it.
+    // Discard memory after max_pfn - the actual limit detected at runtime.
+    if IS_ENABLED!() != 0 {
+        unsafe { memblock_remove(PFN_PHYS!(max_pfn), 18446744073709551615u64) };
+    }
+    // Throw away partial pages:
+    unsafe { memblock_trim_memory(PAGE_SIZE!()) };
+    unsafe { memblock_dump_all() };
 }
 
 static __slate_asm_string___e820__range_update_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string___e820__range_update_1: [u8; 52] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/e820.c\0";
 
-static __slate_asm_string_e820__reallocate_tables_15: [u8; 1] = *b"\0";
+static __slate_asm_string_e820__reallocate_tables_10: [u8; 1] = *b"\0";
 
-static __slate_asm_string_e820__reallocate_tables_16: [u8; 52] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/e820.c\0";
+static __slate_asm_string_e820__reallocate_tables_11: [u8; 52] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/e820.c\0";
 
-static __slate_asm_string_e820__reallocate_tables_25: [u8; 1] = *b"\0";
+static __slate_asm_string_e820__reallocate_tables_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_e820__reallocate_tables_26: [u8; 52] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/e820.c\0";
+static __slate_asm_string_e820__reallocate_tables_3: [u8; 52] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/e820.c\0";
 
-static __slate_asm_string_e820__reallocate_tables_5: [u8; 1] = *b"\0";
+static __slate_asm_string_e820__reallocate_tables_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_e820__reallocate_tables_6: [u8; 52] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/e820.c\0";
+static __slate_asm_string_e820__reallocate_tables_7: [u8; 52] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/e820.c\0";
 
 static __slate_asm_string_e820__update_table_0: [u8; 1] = *b"\0";
 

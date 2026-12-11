@@ -2422,24 +2422,82 @@
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // not defined in include/crypto/
 // not defined in include/crypto/
 // not defined in include/crypto/
 #[unsafe(no_mangle)]
-static hash_algo_name: __SlateAlign16<[*const u8; 23]> = __SlateAlign16([(b"md4\0".as_ptr() as *mut u8) as *const u8, (b"md5\0".as_ptr() as *mut u8) as *const u8, (b"sha1\0".as_ptr() as *mut u8) as *const u8, (b"rmd160\0".as_ptr() as *mut u8) as *const u8, (b"sha256\0".as_ptr() as *mut u8) as *const u8, (b"sha384\0".as_ptr() as *mut u8) as *const u8, (b"sha512\0".as_ptr() as *mut u8) as *const u8, (b"sha224\0".as_ptr() as *mut u8) as *const u8, (b"rmd128\0".as_ptr() as *mut u8) as *const u8, (b"rmd256\0".as_ptr() as *mut u8) as *const u8, (b"rmd320\0".as_ptr() as *mut u8) as *const u8, (b"wp256\0".as_ptr() as *mut u8) as *const u8, (b"wp384\0".as_ptr() as *mut u8) as *const u8, (b"wp512\0".as_ptr() as *mut u8) as *const u8, (b"tgr128\0".as_ptr() as *mut u8) as *const u8, (b"tgr160\0".as_ptr() as *mut u8) as *const u8, (b"tgr192\0".as_ptr() as *mut u8) as *const u8, (b"sm3\0".as_ptr() as *mut u8) as *const u8, (b"streebog256\0".as_ptr() as *mut u8) as *const u8, (b"streebog512\0".as_ptr() as *mut u8) as *const u8, (b"sha3-256\0".as_ptr() as *mut u8) as *const u8, (b"sha3-384\0".as_ptr() as *mut u8) as *const u8, (b"sha3-512\0".as_ptr() as *mut u8) as *const u8]);
+static hash_algo_name: __SlateAlign16<[*const u8; 23]> = __SlateAlign16(
+    [
+        c"md4".as_ptr() as *const u8,
+        c"md5".as_ptr() as *const u8,
+        c"sha1".as_ptr() as *const u8,
+        c"rmd160".as_ptr() as *const u8,
+        c"sha256".as_ptr() as *const u8,
+        c"sha384".as_ptr() as *const u8,
+        c"sha512".as_ptr() as *const u8,
+        c"sha224".as_ptr() as *const u8,
+        c"rmd128".as_ptr() as *const u8,
+        c"rmd256".as_ptr() as *const u8,
+        c"rmd320".as_ptr() as *const u8,
+        c"wp256".as_ptr() as *const u8,
+        c"wp384".as_ptr() as *const u8,
+        c"wp512".as_ptr() as *const u8,
+        c"tgr128".as_ptr() as *const u8,
+        c"tgr160".as_ptr() as *const u8,
+        c"tgr192".as_ptr() as *const u8,
+        c"sm3".as_ptr() as *const u8,
+        c"streebog256".as_ptr() as *const u8,
+        c"streebog512".as_ptr() as *const u8,
+        c"sha3-256".as_ptr() as *const u8,
+        c"sha3-384".as_ptr() as *const u8,
+        c"sha3-512".as_ptr() as *const u8,
+    ],
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hash_algo_name_490: *mut () = (unsafe { core::ptr::addr_of!(hash_algo_name.0) }) as *mut ();
+static mut __UNIQUE_ID_addressable_hash_algo_name_490: *mut () = core::ptr::addr_of!(hash_algo_name.0)
+    as *mut ();
 
 #[unsafe(no_mangle)]
-static hash_digest_size: __SlateAlign16<[i32; 23]> = __SlateAlign16([16i32, 16i32, 20i32, 20i32, 32i32, 48i32, 64i32, 28i32, 16i32, 32i32, 40i32, 32i32, 48i32, 64i32, 16i32, 20i32, 24i32, 32i32, 32i32, 64i32, 32i32, 48i32, 64i32]);
+static hash_digest_size: __SlateAlign16<[i32; 23]> = __SlateAlign16(
+    [
+        16i32,
+        16i32,
+        20i32,
+        20i32,
+        32i32,
+        48i32,
+        64i32,
+        28i32,
+        16i32,
+        32i32,
+        40i32,
+        32i32,
+        48i32,
+        64i32,
+        16i32,
+        20i32,
+        24i32,
+        32i32,
+        32i32,
+        64i32,
+        256i32 / 8i32,
+        384i32 / 8i32,
+        512i32 / 8i32,
+    ],
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hash_digest_size_491: *mut () = (unsafe { core::ptr::addr_of!(hash_digest_size.0) }) as *mut ();
+static mut __UNIQUE_ID_addressable_hash_digest_size_491: *mut () = core::ptr::addr_of!(hash_digest_size.0)
+    as *mut ();
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_hash_algo_name: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hash_digest_size: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym hash_algo_name, sym hash_digest_size, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_hash_algo_name: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hash_digest_size: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym hash_algo_name,
+    sym hash_digest_size,
+    options(att_syntax),
+);

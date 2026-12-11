@@ -1610,7 +1610,6 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // Invalid argument
@@ -2424,60 +2423,30 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-/// Copy N limbs from S to D.
-macro_rules! MPN_COPY {
-($d:expr, $s:expr, $n:expr) => {
-loop {
-let mut _i: i32 = 0;
-while _i < $n {
-unsafe {
-*$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
-}
-let __v: i32 = _i;
-_i = __v.wrapping_add(1);
-}
-if true {
-break;
-}
-}
-};
-}
+const BITS_PER_LONG: i32 = 64i32;
+
+const ENOMEM: i32 = 12i32;
 
 /// Copy N limbs from S to D.
-macro_rules! MPN_COPY__5 {
-($d:expr, $s:expr, $n:expr) => {
-loop {
-let mut _i: i32 = 0;
-while _i < $n {
-unsafe {
-*unsafe { $d }.wrapping_offset(_i as isize) = *unsafe { $s }.wrapping_offset(_i as isize);
-}
-let __v: i32 = _i;
-_i = __v.wrapping_add(1);
-}
-if true {
-break;
-}
-}
-};
+macro_rules! MPN_COPY {
+    ($d:expr, $s:expr, $n:expr) => {
+        for _i in 0..$n {
+            unsafe {
+                *$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
+            }
+        }
+    };
 }
 
 macro_rules! MPN_NORMALIZE {
-($d:expr, $n:expr) => {
-loop {
-while ($n) > 0 {
-if (unsafe { *$d.wrapping_offset($n.wrapping_sub(1) as isize) }) != 0 {
-break;
-}
-let __v: i32 = $n;
-let __v2: i32 = __v.wrapping_sub(1);
-$n = __v2;
-}
-if true {
-break;
-}
-}
-};
+    ($d:expr, $n:expr) => {
+        while ($n) > 0 {
+            if (unsafe { *$d.wrapping_offset($n.wrapping_sub(1) as isize) }) != 0 {
+                break;
+            }
+            $n = $n.wrapping_sub(1);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2488,7 +2457,14 @@ unsafe extern "C" {
     fn mpi_alloc_limb_space(arg0: u32) -> *mut u64;
     fn mpi_free_limb_space(arg0: *mut u64);
     fn mpihelp_mod_1(arg0: *mut u64, arg1: i32, arg2: u64) -> u64;
-    fn mpihelp_divrem(arg0: *mut u64, arg1: i32, arg2: *mut u64, arg3: i32, arg4: *mut u64, arg5: i32) -> u64;
+    fn mpihelp_divrem(
+        arg0: *mut u64,
+        arg1: i32,
+        arg2: *mut u64,
+        arg3: i32,
+        arg4: *mut u64,
+        arg5: i32,
+    ) -> u64;
     fn mpihelp_divmod_1(arg0: *mut u64, arg1: *mut u64, arg2: i32, arg3: u64) -> u64;
     fn mpihelp_lshift(arg0: *mut u64, arg1: *mut u64, arg2: i32, arg3: u32) -> u64;
     fn mpihelp_rshift(arg0: *mut u64, arg1: *mut u64, arg2: i32, arg3: u32) -> u64;
@@ -2514,47 +2490,52 @@ unsafe extern "llvm-intrinsic" {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 #[repr(C)]
@@ -2568,46 +2549,42 @@ struct gcry_mpi {
     d: *mut u64,
 }
 
-
 fn count_leading_zeros(x: u64) -> i32 {
-if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
-return 64i32.wrapping_sub(fls(x as u32));
-} else {
-return 64i32.wrapping_sub(fls64(x));
-}
+    if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
+        return BITS_PER_LONG.wrapping_sub(fls(x as u32));
+    } else {
+        return BITS_PER_LONG.wrapping_sub(fls64(x));
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn mpi_fdiv_r(rem: *mut gcry_mpi, dividend: *mut gcry_mpi, mut divisor: *mut gcry_mpi) -> i32 {
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut temp_divisor: *mut gcry_mpi = unsafe { core::mem::zeroed() };
-let mut divisor_sign: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-divisor_sign = (*divisor).sign;
-temp_divisor = core::ptr::null_mut::<gcry_mpi>();
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// We need the original value of the divisor after the remainder has been
-// preliminary calculated.	We have to copy it to temporary space if it's
-// the same variable as REM.
-if rem == divisor {
-temp_divisor = mpi_copy(divisor);
-if temp_divisor.is_null() {
-return 12i32.wrapping_neg();
-} else {
-divisor = temp_divisor;
-}
-}
-*__slate_slot_0 = mpi_tdiv_r(rem, dividend, divisor);
-if *__slate_slot_0 == 0 {
-if (if divisor_sign != 0 { 1 } else { 0 }) ^ if (*dividend).sign != 0 { 1 } else { 0 } != 0 && (*rem).nlimbs != 0 {
-*__slate_slot_0 = mpi_add(rem, rem, divisor);
-}
-}
-mpi_free(temp_divisor);
-return *__slate_slot_0;
-}
+extern "C" fn mpi_fdiv_r(
+    rem: *mut gcry_mpi,
+    dividend: *mut gcry_mpi,
+    mut divisor: *mut gcry_mpi,
+) -> i32 {
+    let divisor_sign: i32 = unsafe { (*divisor).sign };
+    let mut temp_divisor: *mut gcry_mpi = core::ptr::null_mut::<gcry_mpi>();
+    let mut err: i32 = 0;
+    // We need the original value of the divisor after the remainder has been
+    // preliminary calculated.	We have to copy it to temporary space if it's
+    // the same variable as REM.
+    if rem == divisor {
+        temp_divisor = unsafe { mpi_copy(divisor) };
+        if ::slate_support::opaque_is_null(temp_divisor) {
+            return ENOMEM.wrapping_neg();
+        }
+        divisor = temp_divisor;
+    }
+    err = mpi_tdiv_r(rem, dividend, divisor);
+    if err == 0 {
+        if ((divisor_sign != 0) as i32) ^ (((unsafe { (*dividend).sign }) != 0) as i32)
+            != 0 && (unsafe { (*rem).nlimbs }) != 0 {
+            err = unsafe { mpi_add(rem, rem, divisor) };
+        }
+    }
+    unsafe { mpi_free(temp_divisor) };
+    err
 }
 
 // If den == quot, den needs temporary storage.
@@ -2616,233 +2593,213 @@ return *__slate_slot_0;
 // If den has temporary storage, it can be normalized while being copied,
 //   i.e no extra storage should be allocated.
 #[unsafe(no_mangle)]
-extern "C" fn mpi_tdiv_r(rem: *mut gcry_mpi, num: *mut gcry_mpi, den: *mut gcry_mpi) -> i32 {
-mpi_tdiv_qr(core::ptr::null_mut::<gcry_mpi>(), rem, num, den)
+extern "C" fn mpi_tdiv_r(
+    rem: *mut gcry_mpi,
+    num: *mut gcry_mpi,
+    den: *mut gcry_mpi,
+) -> i32 {
+    mpi_tdiv_qr(core::ptr::null_mut::<gcry_mpi>(), rem, num, den)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn mpi_tdiv_qr(quot: *mut gcry_mpi, rem: *mut gcry_mpi, num: *mut gcry_mpi, den: *mut gcry_mpi) -> i32 {
-let mut nlimb: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u64 = core::ptr::addr_of_mut!(nlimb) as *mut u64;
-let mut tp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut u64 = core::ptr::addr_of_mut!(tp) as *mut *mut u64;
-let mut tp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut *mut u64 = core::ptr::addr_of_mut!(tp) as *mut *mut u64;
-let mut rlimb: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut u64 = core::ptr::addr_of_mut!(rlimb) as *mut u64;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut markidx: i32 = unsafe { core::mem::zeroed() };
-let mut marker: core::mem::MaybeUninit<__SlateAlign16<[*mut u64; 5]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut [*mut u64; 5] = core::ptr::addr_of_mut!(marker) as *mut [*mut u64; 5];
-let mut q_limb: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut u64 = core::ptr::addr_of_mut!(q_limb) as *mut u64;
-let mut normalization_steps: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u32 = core::ptr::addr_of_mut!(normalization_steps) as *mut u32;
-let mut sign_quotient: i32 = unsafe { core::mem::zeroed() };
-let mut sign_remainder: i32 = unsafe { core::mem::zeroed() };
-let mut rsize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut i32 = core::ptr::addr_of_mut!(rsize) as *mut i32;
-let mut qsize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut i32 = core::ptr::addr_of_mut!(qsize) as *mut i32;
-let mut dsize: i32 = unsafe { core::mem::zeroed() };
-let mut nsize: i32 = unsafe { core::mem::zeroed() };
-let mut rp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut *mut u64 = core::ptr::addr_of_mut!(rp) as *mut *mut u64;
-let mut qp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut *mut u64 = core::ptr::addr_of_mut!(qp) as *mut *mut u64;
-let mut dp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut *mut u64 = core::ptr::addr_of_mut!(dp) as *mut *mut u64;
-let mut np: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut *mut u64 = core::ptr::addr_of_mut!(np) as *mut *mut u64;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-nsize = (*num).nlimbs;
-dsize = (*den).nlimbs;
-let __slate_auto_bytes_5 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-sign_remainder = (*num).sign;
-sign_quotient = (*num).sign ^ (*den).sign;
-let __slate_auto_bytes_7 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_9 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 40usize);
-markidx = 0;
-let __slate_auto_bytes_10 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 4usize);
-// Ensure space is enough for quotient and remainder.
-// We need space for an extra limb in the remainder, because it's
-// up-shifted (normalized) below.
-*__slate_slot_28 = nsize.wrapping_add(1);
-*__slate_slot_21 = mpi_resize(rem, *__slate_slot_28 as u32);
-if *__slate_slot_21 != 0 {
-return *__slate_slot_21;
-} else {
-*__slate_slot_29 = (*__slate_slot_28).wrapping_sub(dsize); // qsize cannot be bigger than this.
-if *__slate_slot_29 <= 0 {
-if num != rem {
-(*rem).nlimbs = (*num).nlimbs;
-(*rem).sign = (*num).sign;
-MPN_COPY__5!((*rem).d, (*num).d, nsize);
-}
-if !quot.is_null() {
-// This needs to follow the assignment to rem, in case the
-// numerator and quotient are the same.
-(*quot).nlimbs = 0;
-(*quot).sign = 0;
-}
-return 0;
-} else {
-if !quot.is_null() {
-*__slate_slot_21 = mpi_resize(quot, *__slate_slot_29 as u32);
-if *__slate_slot_21 != 0 {
-return *__slate_slot_21;
-}
-}
-// Read pointers here, when reallocation is finished.
-*__slate_slot_35 = (*num).d;
-*__slate_slot_34 = (*den).d;
-*__slate_slot_32 = (*rem).d;
-// Optimize division by a single-limb divisor.
-if dsize == 1 {
-let __slate_auto_bytes = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if !quot.is_null() {
-*__slate_slot_33 = (*quot).d;
-*__slate_slot_20 = mpihelp_divmod_1(*__slate_slot_33, *__slate_slot_35, nsize, *(*__slate_slot_34).wrapping_offset(0 as isize));
-let __v19: i32 = *__slate_slot_29;
-*__slate_slot_29 = __v19.wrapping_sub((*(*__slate_slot_33).wrapping_offset((*__slate_slot_29).wrapping_sub(1) as isize) == 0) as i32);
-(*quot).nlimbs = *__slate_slot_29;
-(*quot).sign = sign_quotient;
-} else {
-*__slate_slot_20 = mpihelp_mod_1(*__slate_slot_35, nsize, *(*__slate_slot_34).wrapping_offset(0 as isize));
-}
-*(*__slate_slot_32).wrapping_offset(0 as isize) = *__slate_slot_20;
-*__slate_slot_28 = if *__slate_slot_20 != 0 { 1 } else { 0 };
-(*rem).nlimbs = *__slate_slot_28;
-(*rem).sign = sign_remainder;
-return 0;
-} else {
-'__join_1: {
-*__slate_slot_21 = 12i32.wrapping_neg();
-if !quot.is_null() {
-*__slate_slot_33 = (*quot).d;
-// Make sure QP and NP point to different objects.  Otherwise the
-// numerator would be gradually overwritten by the quotient limbs.
-if *__slate_slot_33 == *__slate_slot_35 {
-// Copy NP object to temporary space.
-let __v17: i32 = markidx;
-markidx = __v17.wrapping_add(1);
-let __v15: *mut u64 = mpi_alloc_limb_space(nsize as u32);
-(*__slate_slot_23)[__v17 as usize] = __v15;
-*__slate_slot_35 = __v15;
-if (*__slate_slot_35).is_null() {
-break '__join_1;
-} else {
-MPN_COPY!(*__slate_slot_35, *__slate_slot_33, nsize);
-}
-}
-} else {
-*__slate_slot_33 = (*__slate_slot_32).wrapping_offset(dsize as isize);
-}
-// Put quotient at top of remainder.
-*__slate_slot_25 = count_leading_zeros(*(*__slate_slot_34).wrapping_offset(dsize.wrapping_sub(1) as isize)) as u32;
-// Normalize the denominator, i.e. make its most significant bit set by
-// shifting it NORMALIZATION_STEPS bits to the left.  Also shift the
-// numerator the same number of steps (to keep the quotient the same!).
-if *__slate_slot_25 != 0 {
-let __slate_auto_bytes_11 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-// Shift up the denominator setting the most significant bit of
-// the most significant word.  Use temporary storage not to clobber
-// the original contents of the denominator.
-let __v8: i32 = markidx;
-markidx = __v8.wrapping_add(1);
-let __v6: *mut u64 = mpi_alloc_limb_space(dsize as u32);
-(*__slate_slot_23)[__v8 as usize] = __v6;
-*__slate_slot_10 = __v6;
-if (*__slate_slot_10).is_null() {
-break '__join_1;
-} else {
-mpihelp_lshift(*__slate_slot_10, *__slate_slot_34, dsize, *__slate_slot_25);
-*__slate_slot_34 = *__slate_slot_10;
-// Shift up the numerator, possibly introducing a new most
-// significant word.  Move the shifted numerator in the remainder
-// meanwhile.
-*__slate_slot_9 = mpihelp_lshift(*__slate_slot_32, *__slate_slot_35, nsize, *__slate_slot_25);
-if *__slate_slot_9 != 0 {
-*(*__slate_slot_32).wrapping_offset(nsize as isize) = *__slate_slot_9;
-*__slate_slot_28 = nsize.wrapping_add(1);
-} else {
-*__slate_slot_28 = nsize;
-}
-}
-} else {
-// The denominator is already normalized, as required.	Copy it to
-// temporary space if it overlaps with the quotient or remainder.
-if *__slate_slot_34 == *__slate_slot_32 || !quot.is_null() && *__slate_slot_34 == *__slate_slot_33 {
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __v13: i32 = markidx;
-markidx = __v13.wrapping_add(1);
-let __v11: *mut u64 = mpi_alloc_limb_space(dsize as u32);
-(*__slate_slot_23)[__v13 as usize] = __v11;
-*__slate_slot_14 = __v11;
-if (*__slate_slot_14).is_null() {
-break '__join_1;
-} else {
-MPN_COPY!(*__slate_slot_14, *__slate_slot_34, dsize);
-*__slate_slot_34 = *__slate_slot_14;
-}
-}
-// Move the numerator to the remainder.
-if *__slate_slot_32 != *__slate_slot_35 {
-MPN_COPY!(*__slate_slot_32, *__slate_slot_35, nsize);
-}
-*__slate_slot_28 = nsize;
-}
-*__slate_slot_24 = mpihelp_divrem(*__slate_slot_33, 0i32, *__slate_slot_32, *__slate_slot_28, *__slate_slot_34, dsize);
-if !quot.is_null() {
-*__slate_slot_29 = (*__slate_slot_28).wrapping_sub(dsize);
-if *__slate_slot_24 != 0 {
-*(*__slate_slot_33).wrapping_offset(*__slate_slot_29 as isize) = *__slate_slot_24;
-let __v5: i32 = *__slate_slot_29;
-*__slate_slot_29 = __v5.wrapping_add(1);
-}
-(*quot).nlimbs = *__slate_slot_29;
-(*quot).sign = sign_quotient;
-}
-*__slate_slot_28 = dsize;
-MPN_NORMALIZE!(*__slate_slot_32, *__slate_slot_28);
-if *__slate_slot_25 != 0 && *__slate_slot_28 != 0 {
-mpihelp_rshift(*__slate_slot_32, *__slate_slot_32, *__slate_slot_28, *__slate_slot_25);
-let __v3: i32 = *__slate_slot_28;
-*__slate_slot_28 = __v3.wrapping_sub(if *(*__slate_slot_32).wrapping_offset((*__slate_slot_28).wrapping_sub(1) as isize) == 0 { 1 } else { 0 });
-}
-(*rem).nlimbs = *__slate_slot_28;
-(*rem).sign = sign_remainder;
-*__slate_slot_21 = 0;
-}
-while markidx != 0 {
-markidx = markidx.wrapping_sub(1);
-mpi_free_limb_space((*__slate_slot_23)[markidx as usize]);
-}
-return *__slate_slot_21;
-}
-}
-}
-}
+extern "C" fn mpi_tdiv_qr(
+    quot: *mut gcry_mpi,
+    rem: *mut gcry_mpi,
+    num: *mut gcry_mpi,
+    den: *mut gcry_mpi,
+) -> i32 {
+    let mut np: *mut u64 = core::ptr::null_mut();
+    let mut dp: *mut u64 = core::ptr::null_mut();
+    let mut qp: *mut u64 = core::ptr::null_mut();
+    let mut rp: *mut u64 = core::ptr::null_mut();
+    let nsize: i32 = unsafe { (*num).nlimbs };
+    let dsize: i32 = unsafe { (*den).nlimbs };
+    let mut qsize: i32 = 0;
+    let mut rsize: i32 = 0;
+    let sign_remainder: i32 = unsafe { (*num).sign };
+    let sign_quotient: i32 = unsafe { (*num).sign ^ (*den).sign };
+    let mut normalization_steps: u32 = 0;
+    let mut q_limb: u64 = 0;
+    let mut marker: __SlateAlign16<[*mut u64; 5]> = __SlateAlign16([0 as *mut u64; 5]);
+    let mut markidx: i32 = 0;
+    let mut err: i32 = 0;
+    // Ensure space is enough for quotient and remainder.
+    // We need space for an extra limb in the remainder, because it's
+    // up-shifted (normalized) below.
+    rsize = nsize.wrapping_add(1);
+    err = unsafe { mpi_resize(rem, rsize as u32) };
+    if err != 0 {
+        return err;
+    }
+    qsize = rsize.wrapping_sub(dsize); // qsize cannot be bigger than this.
+    if qsize <= 0 {
+        if num != rem {
+            unsafe {
+                (*rem).nlimbs = (*num).nlimbs;
+                (*rem).sign = (*num).sign;
+                MPN_COPY!((*rem).d, (*num).d, nsize);
+            }
+        }
+        if !::slate_support::opaque_is_null(quot) {
+            // This needs to follow the assignment to rem, in case the
+            // numerator and quotient are the same.
+            unsafe {
+                (*quot).nlimbs = 0;
+                (*quot).sign = 0;
+            }
+        }
+        return 0;
+    }
+    if !::slate_support::opaque_is_null(quot) {
+        err = unsafe { mpi_resize(quot, qsize as u32) };
+        if err != 0 {
+            return err;
+        }
+    }
+    // Read pointers here, when reallocation is finished.
+    np = unsafe { (*num).d };
+    dp = unsafe { (*den).d };
+    rp = unsafe { (*rem).d };
+    // Optimize division by a single-limb divisor.
+    if dsize == 1 {
+        let mut rlimb: u64 = 0;
+        if !::slate_support::opaque_is_null(quot) {
+            qp = unsafe { (*quot).d };
+            rlimb = unsafe {
+                mpihelp_divmod_1(qp, np, nsize, *dp.wrapping_offset(0 as isize))
+            };
+            qsize = qsize
+                .wrapping_sub(
+                    ((unsafe { *qp.wrapping_offset(qsize.wrapping_sub(1) as isize) })
+                        == 0) as i32,
+                );
+            unsafe {
+                (*quot).nlimbs = qsize;
+                (*quot).sign = sign_quotient;
+            }
+        } else {
+            rlimb = unsafe { mpihelp_mod_1(np, nsize, *dp.wrapping_offset(0 as isize)) };
+        }
+        unsafe {
+            *rp.wrapping_offset(0 as isize) = rlimb;
+        }
+        rsize = (rlimb != 0) as i32;
+        unsafe {
+            (*rem).nlimbs = rsize;
+            (*rem).sign = sign_remainder;
+        }
+        return 0;
+    }
+    err = ENOMEM.wrapping_neg();
+    '__slate_break_1: {
+        if !::slate_support::opaque_is_null(quot) {
+            qp = unsafe { (*quot).d };
+            // Make sure QP and NP point to different objects.  Otherwise the
+            // numerator would be gradually overwritten by the quotient limbs.
+            if qp == np {
+                // Copy NP object to temporary space.
+                let __v2: i32 = markidx;
+                markidx = __v2.wrapping_add(1);
+                let __v3: *mut u64 = unsafe { mpi_alloc_limb_space(nsize as u32) };
+                marker.0[__v2 as usize] = __v3;
+                np = __v3;
+                if ::slate_support::opaque_is_null(np) {
+                    break '__slate_break_1;
+                }
+                MPN_COPY!(np, qp, nsize);
+            }
+        } else {
+            qp = rp.wrapping_offset(dsize as isize);
+        } // Put quotient at top of remainder.
+        normalization_steps = count_leading_zeros(
+            unsafe { *dp.wrapping_offset(dsize.wrapping_sub(1) as isize) },
+        ) as u32;
+        // Normalize the denominator, i.e. make its most significant bit set by
+        // shifting it NORMALIZATION_STEPS bits to the left.  Also shift the
+        // numerator the same number of steps (to keep the quotient the same!).
+        if normalization_steps != 0 {
+            let mut tp: *mut u64 = core::ptr::null_mut();
+            let mut nlimb: u64 = 0;
+            // Shift up the denominator setting the most significant bit of
+            // the most significant word.  Use temporary storage not to clobber
+            // the original contents of the denominator.
+            let __v5: i32 = markidx;
+            markidx = __v5.wrapping_add(1);
+            let __v6: *mut u64 = unsafe { mpi_alloc_limb_space(dsize as u32) };
+            marker.0[__v5 as usize] = __v6;
+            tp = __v6;
+            if ::slate_support::opaque_is_null(tp) {
+                break '__slate_break_1;
+            }
+            unsafe { mpihelp_lshift(tp, dp, dsize, normalization_steps) };
+            dp = tp;
+            // Shift up the numerator, possibly introducing a new most
+            // significant word.  Move the shifted numerator in the remainder
+            // meanwhile.
+            nlimb = unsafe { mpihelp_lshift(rp, np, nsize, normalization_steps) };
+            if nlimb != 0 {
+                unsafe {
+                    *rp.wrapping_offset(nsize as isize) = nlimb;
+                }
+                rsize = nsize.wrapping_add(1);
+            } else {
+                rsize = nsize;
+            }
+        } else {
+            // The denominator is already normalized, as required.	Copy it to
+            // temporary space if it overlaps with the quotient or remainder.
+            if dp == rp || !::slate_support::opaque_is_null(quot) && dp == qp {
+                let mut tp: *mut u64 = core::ptr::null_mut();
+                let __v7: i32 = markidx;
+                markidx = __v7.wrapping_add(1);
+                let __v8: *mut u64 = unsafe { mpi_alloc_limb_space(dsize as u32) };
+                marker.0[__v7 as usize] = __v8;
+                tp = __v8;
+                if ::slate_support::opaque_is_null(tp) {
+                    break '__slate_break_1;
+                }
+                MPN_COPY!(tp, dp, dsize);
+                dp = tp;
+            }
+            // Move the numerator to the remainder.
+            if rp != np {
+                MPN_COPY!(rp, np, nsize);
+            }
+            rsize = nsize;
+        }
+        q_limb = unsafe { mpihelp_divrem(qp, 0i32, rp, rsize, dp, dsize) };
+        if !::slate_support::opaque_is_null(quot) {
+            qsize = rsize.wrapping_sub(dsize);
+            if q_limb != 0 {
+                unsafe {
+                    *qp.wrapping_offset(qsize as isize) = q_limb;
+                }
+                qsize = qsize.wrapping_add(1);
+            }
+            unsafe {
+                (*quot).nlimbs = qsize;
+                (*quot).sign = sign_quotient;
+            }
+        }
+        rsize = dsize;
+        MPN_NORMALIZE!(rp, rsize);
+        if normalization_steps != 0 && rsize != 0 {
+            unsafe { mpihelp_rshift(rp, rp, rsize, normalization_steps) };
+            rsize = rsize
+                .wrapping_sub(
+                    ((unsafe { *rp.wrapping_offset(rsize.wrapping_sub(1) as isize) })
+                        == 0) as i32,
+                );
+        }
+        unsafe {
+            (*rem).nlimbs = rsize;
+            (*rem).sign = sign_remainder;
+        }
+        err = 0;
+    }
+    while markidx != 0 {
+        markidx = markidx.wrapping_sub(1);
+        unsafe { mpi_free_limb_space(marker.0[markidx as usize]) };
+    }
+    err
 }

@@ -502,25 +502,31 @@
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[inline(always)]
 fn __iter_div_u64_rem(mut dividend: u64, divisor: u32, remainder: *mut u64) -> u32 {
-let mut ret: u32 = 0;
-while dividend >= (divisor as u64) {
-// The following asm() prevents the compiler from
-// optimising this loop into a modulo operation.
-unsafe {
-let __t0: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) dividend as u64 => __t0, options(pure, nomem, nostack, att_syntax));
-dividend = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-dividend = dividend.wrapping_sub(divisor as u64);
-ret = ret.wrapping_add(1);
-}
-unsafe {
-*remainder = dividend;
-}
-ret
+    let mut ret: u32 = 0;
+    while dividend >= (divisor as u64) {
+        // The following asm() prevents the compiler from
+        // optimising this loop into a modulo operation.
+        unsafe {
+            core::arch::asm!(
+                "\n# {0:r}",
+                inlateout(reg) dividend => dividend,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+        dividend = dividend.wrapping_sub(divisor as u64);
+        ret = ret.wrapping_add(1);
+    }
+    unsafe {
+        *remainder = dividend;
+    }
+    ret
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_iter_div_u64_rem: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym iter_div_u64_rem, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_iter_div_u64_rem: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym iter_div_u64_rem,
+    options(att_syntax),
+);
 
 // Not needed on 64bit architectures
 /// Iterative div/mod for use when dividend is not expected to be much
@@ -528,9 +534,13 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_ite
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.div64.iter_div_u64_rem")]
 extern "C" fn iter_div_u64_rem(dividend: u64, divisor: u32, remainder: *mut u64) -> u32 {
-__iter_div_u64_rem(dividend, divisor, remainder)
+    __iter_div_u64_rem(dividend, divisor, remainder)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_iter_div_u64_rem_4: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u32, *mut u64) -> u32>, *mut ()>(Some(iter_div_u64_rem)) };
+static mut __UNIQUE_ID_addressable_iter_div_u64_rem_4: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u32, *mut u64) -> u32>, *mut ()>(
+        Some(iter_div_u64_rem),
+    )
+};

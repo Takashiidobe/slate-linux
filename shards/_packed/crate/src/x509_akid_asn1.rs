@@ -270,11 +270,41 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 unsafe extern "C" {
-    fn x509_akid_note_kid(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_akid_note_name(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_akid_note_serial(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_extract_name_segment(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_OID(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
+    fn x509_akid_note_kid(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_akid_note_name(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_akid_note_serial(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_extract_name_segment(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_OID(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
 }
 
 #[repr(C)]
@@ -285,20 +315,91 @@ struct asn1_decoder {
     actions: *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
 }
 
+const ASN1_UNIV: u32 = 0;
+
+const ASN1_CONT: u32 = 2;
+
+const ASN1_PRIM: u32 = 0;
+
+const ASN1_CONS: u32 = 1;
+
+const ASN1_OID: u32 = 6;
+
+const ASN1_SEQ: u32 = 16;
+
+const ASN1_SET: u32 = 17;
+
+const ASN1_OP_MATCH: u32 = 0;
+
+const ASN1_OP_MATCH_ACT: u32 = 2;
+
+const ASN1_OP_MATCH_ACT_OR_SKIP: u32 = 3;
+
+const ASN1_OP_MATCH_JUMP_OR_SKIP: u32 = 5;
+
+const ASN1_OP_MATCH_ANY: u32 = 8;
+
+const ASN1_OP_MATCH_ANY_ACT: u32 = 10;
+
+const ASN1_OP_COND_MATCH_OR_SKIP: u32 = 17;
+
+const ASN1_OP_COND_MATCH_JUMP_OR_SKIP: u32 = 21;
+
+const ASN1_OP_COND_FAIL: u32 = 28;
+
+const ASN1_OP_COMPLETE: u32 = 29;
+
+const ASN1_OP_ACT: u32 = 30;
+
+const ASN1_OP_END_SEQ: u32 = 32;
+
+const ASN1_OP_END_SEQ_OF: u32 = 34;
+
+const ASN1_OP_END_SET_OF: u32 = 35;
+
+const ASN1_OP_RETURN: u32 = 40;
+
+const ACT_x509_akid_note_kid: u32 = 0;
+
+const ACT_x509_akid_note_name: u32 = 1;
+
+const ACT_x509_akid_note_serial: u32 = 2;
+
+const ACT_x509_extract_name_segment: u32 = 3;
+
+const ACT_x509_note_OID: u32 = 4;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
-static x509_akid_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>; 5]> = __SlateAlign16([unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_akid_note_kid as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_akid_note_name as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_akid_note_serial as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_extract_name_segment as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_OID as *const ()) }]);
+static x509_akid_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>; 5]> = __SlateAlign16(
+    unsafe {
+        [
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_akid_note_kid as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_akid_note_name as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_akid_note_serial as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_extract_name_segment as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_OID as *const (),
+            ),
+        ]
+    },
+);
 
 /// AuthorityKeyIdentifier
 /// KeyIdentifier
@@ -336,7 +437,105 @@ static x509_akid_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut 
 /// partyName
 /// partyName
 /// nameAssigner
-static x509_akid_machine: __SlateAlign16<[u8; 82]> = __SlateAlign16([0u8, 48u8, 3u8, 128u8, 0u8, 5u8, 161u8, 13u8, 3u8, 130u8, 2u8, 32u8, 29u8, 5u8, 160u8, 39u8, 17u8, 129u8, 17u8, 130u8, 21u8, 163u8, 47u8, 21u8, 164u8, 50u8, 21u8, 165u8, 70u8, 17u8, 134u8, 17u8, 135u8, 17u8, 136u8, 28u8, 34u8, 13u8, 40u8, 0u8, 6u8, 0u8, 160u8, 8u8, 32u8, 32u8, 40u8, 8u8, 32u8, 40u8, 0u8, 48u8, 0u8, 49u8, 0u8, 48u8, 2u8, 6u8, 4u8, 10u8, 3u8, 32u8, 35u8, 54u8, 34u8, 52u8, 30u8, 1u8, 32u8, 40u8, 5u8, 160u8, 79u8, 0u8, 161u8, 8u8, 32u8, 32u8, 40u8, 8u8, 32u8, 40u8]);
+static x509_akid_machine: __SlateAlign16<[u8; 82]> = __SlateAlign16(
+    [
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | 0i32) as u8,
+        ACT_x509_akid_note_kid as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 1i32) as u8,
+        13u8,
+        ASN1_OP_MATCH_ACT_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | 2i32) as u8,
+        ACT_x509_akid_note_serial as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_COMPLETE as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 0i32) as u8,
+        39u8,
+        ASN1_OP_COND_MATCH_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | 1i32) as u8,
+        ASN1_OP_COND_MATCH_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | 2i32) as u8,
+        ASN1_OP_COND_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 3i32) as u8,
+        47u8,
+        ASN1_OP_COND_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 4i32) as u8,
+        50u8,
+        ASN1_OP_COND_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 5i32) as u8,
+        70u8,
+        ASN1_OP_COND_MATCH_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | 6i32) as u8,
+        ASN1_OP_COND_MATCH_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | 7i32) as u8,
+        ASN1_OP_COND_MATCH_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | 8i32) as u8,
+        ASN1_OP_COND_FAIL as u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        13u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 0i32) as u8,
+        ASN1_OP_MATCH_ANY as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_ANY as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SET as i32))
+            as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ACT_x509_note_OID as u8,
+        ASN1_OP_MATCH_ANY_ACT as u8,
+        ACT_x509_extract_name_segment as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_END_SET_OF as u8,
+        54u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        52u8,
+        ASN1_OP_ACT as u8,
+        ACT_x509_akid_note_name as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 0i32) as u8,
+        79u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 1i32) as u8,
+        ASN1_OP_MATCH_ANY as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_ANY as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static x509_akid_decoder: __SlateConst<asn1_decoder> = __SlateConst(asn1_decoder { machine: unsafe { core::ptr::addr_of!(x509_akid_machine.0) as *const u8 }, machlen: core::mem::size_of::<[u8; 82]>() as u64, actions: unsafe { core::ptr::addr_of!(x509_akid_action_table.0) as *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32> } });
+static x509_akid_decoder: __SlateConst<asn1_decoder> = __SlateConst(
+    asn1_decoder {
+        machine: core::ptr::addr_of!(x509_akid_machine.0) as *const u8,
+        machlen: core::mem::size_of::<[u8; 82]>() as u64,
+        actions: core::ptr::addr_of!(x509_akid_action_table.0)
+            as *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
+    },
+);

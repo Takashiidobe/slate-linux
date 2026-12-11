@@ -1,10 +1,27 @@
 #![no_std]
-#![allow(non_camel_case_types, non_upper_case_globals)]
+#![feature(core_intrinsics)]
+#![allow(non_camel_case_types, non_upper_case_globals, internal_features)]
 
-#[cfg(feature = "hosted")]
+mod strings;
+pub use strings::*;
+
+#[cfg(feature = "std")]
+extern crate std;
+
+#[cfg(feature = "std")]
 mod hosted;
-#[cfg(feature = "hosted")]
+#[cfg(feature = "std")]
 pub use hosted::*;
+
+#[cfg(feature = "std")]
+mod process;
+#[cfg(feature = "std")]
+pub use process::*;
+
+#[cfg(feature = "std")]
+mod vec;
+#[cfg(feature = "std")]
+pub use vec::VecExt;
 
 #[cfg(target_vendor = "apple")]
 pub use mach2 as mach;
@@ -75,6 +92,18 @@ mod string_intrinsics {
 #[cfg(all(windows, any(target_arch = "x86", target_arch = "x86_64")))]
 pub use string_intrinsics::*;
 
+#[cfg(all(windows, any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[inline]
+pub fn __mulh(a: i64, b: i64) -> i64 {
+    ((a as i128 * b as i128) >> 64) as i64
+}
+
+#[cfg(all(windows, any(target_arch = "x86_64", target_arch = "aarch64")))]
+#[inline]
+pub fn __umulh(a: u64, b: u64) -> u64 {
+    ((a as u128 * b as u128) >> 64) as u64
+}
+
 #[cfg(all(windows, any(target_arch = "x86", target_arch = "x86_64")))]
 mod machine_intrinsics {
     #[cfg(target_arch = "x86")]
@@ -124,6 +153,14 @@ mod machine_intrinsics {
         let diff = a as i128 - b as i128 - (borrow != 0) as i128;
         unsafe { out.write(diff as u64) };
         (diff < 0) as u8
+    }
+
+    #[cfg(target_arch = "x86_64")]
+    #[inline]
+    pub unsafe fn _mul128(a: i64, b: i64, high: *mut i64) -> i64 {
+        let product = a as i128 * b as i128;
+        unsafe { high.write((product >> 64) as i64) };
+        product as i64
     }
 
     #[cfg(target_arch = "x86_64")]
@@ -270,4 +307,20 @@ impl Drop for Guard<'_> {
     fn drop(&mut self) {
         (self.0)()
     }
+}
+
+#[inline(always)]
+pub fn opaque_is_null<T: ?Sized>(pointer: *const T) -> bool {
+    let mut address = pointer.cast::<u8>();
+    if core::intrinsics::is_val_statically_known(address) {
+        return address.is_null();
+    }
+    unsafe {
+        core::arch::asm!(
+            "/* {0} */",
+            inout(reg) address,
+            options(pure, nomem, nostack, preserves_flags)
+        )
+    };
+    address.is_null()
 }

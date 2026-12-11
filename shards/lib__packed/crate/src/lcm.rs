@@ -309,30 +309,42 @@ unsafe extern "C" {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lcm.lcm")]
 extern "C" fn lcm(a: u64, b: u64) -> u64 {
-if a != 0 && b != 0 {
-return (a / unsafe { gcd(a, b) }).wrapping_mul(b);
-} else {
-return 0;
-}
+    if a != 0 && b != 0 {
+        return (a / unsafe { gcd(a, b) }).wrapping_mul(b);
+    } else {
+        return 0;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_lcm_0: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64) -> u64>, *mut ()>(Some(lcm)) };
+static mut __UNIQUE_ID_addressable_lcm_0: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64) -> u64>, *mut ()>(
+        Some(lcm),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_lcm: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lcm_not_zero: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym lcm, sym lcm_not_zero, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_lcm: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_lcm_not_zero: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym lcm,
+    sym lcm_not_zero,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lcm.lcm_not_zero")]
 extern "C" fn lcm_not_zero(a: u64, b: u64) -> u64 {
-let l: u64 = lcm(a, b);
-if l != 0 {
-return l;
-}
-let __v0: u64 = b;
-if __v0 != 0 { __v0 } else { a }
+    let l: u64 = lcm(a, b);
+    if l != 0 {
+        return l;
+    }
+    if b != 0 { b } else { a }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_lcm_not_zero_1: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64) -> u64>, *mut ()>(Some(lcm_not_zero)) };
+static mut __UNIQUE_ID_addressable_lcm_not_zero_1: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64) -> u64>, *mut ()>(
+        Some(lcm_not_zero),
+    )
+};

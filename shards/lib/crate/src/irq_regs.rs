@@ -1129,13 +1129,11 @@ struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits11U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits12U0,
 }
-
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
@@ -1167,7 +1165,6 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_144 {
@@ -1176,7 +1173,6 @@ union __SlateRecord_ptrace_h_144 {
     fred_cs: fred_cs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_156 {
@@ -1184,7 +1180,6 @@ union __SlateRecord_ptrace_h_156 {
     ssx: u64,
     fred_ss: fred_ss,
 }
-
 
 mod __slate_bits {
     #[bitfields::bitfield(u64, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -1237,6 +1232,11 @@ static mut __irq_regs: *mut pt_regs = unsafe { core::mem::zeroed() };
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___irq_regs_103: *mut () = (unsafe { core::ptr::addr_of_mut!(__irq_regs) }) as *mut ();
+static mut __UNIQUE_ID_addressable___irq_regs_103: *mut () = core::ptr::addr_of_mut!(__irq_regs)
+    as *mut ();
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___irq_regs: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym __irq_regs, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol___irq_regs: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym __irq_regs,
+    options(att_syntax),
+);

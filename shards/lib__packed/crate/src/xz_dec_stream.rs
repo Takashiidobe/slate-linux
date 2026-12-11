@@ -469,9 +469,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1155,36 +1152,6 @@
 // Use memcpy to affect an unaligned type sized store avoiding undefined
 // behavior from approaches like type punning that require -fno-strict-aliasing
 // in order to be correct. The void* cast silences ubsan warnings.
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1682,7 +1649,6 @@
 // entry starting with bit 0. Bit is set if the combination is not
 // allowed.
 // reset direct map and flush TLB on unmap, can't be freed in atomic context
-// Maximum possible Check ID
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -1703,69 +1669,165 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! DEC_IS_SINGLE {
-($mode:expr) => {
-(($mode) as u32) == 0
-};
+    ($mode:expr) => {
+        ($mode) == XZ_SINGLE
+    };
 }
+
+const FOOTER_MAGIC_SIZE: i32 = 2i32;
+
+const HEADER_MAGIC_SIZE: i32 = 6i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const STREAM_HEADER_SIZE: i32 = 12i32;
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
+macro_rules! VLI_UNKNOWN {
+    () => {
+        1i32.wrapping_neg() as u64
+    };
+}
+
+const XZ_CHECK_MAX: i32 = 15i32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1775,21 +1837,21 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -1814,22 +1876,29 @@ ____or!()
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -1842,61 +1911,63 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 macro_rules! get_le32 {
-($p:expr) => {
-__le32_to_cpup(($p) as *const u32)
-};
+    ($p:expr) => {
+        __le32_to_cpup(($p) as *const u32)
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! memeq {
-($a:expr, $b:expr, $size:expr) => {
-(unsafe { memcmp(($a) as *const (), ($b) as *const (), ($size) as u64) }) == 0
-};
+    ($a:expr, $b:expr, $size:expr) => {
+        (unsafe { memcmp(($a) as *const (), ($b) as *const (), ($size) as u64) }) == 0
+    };
 }
 
 macro_rules! memeq__2 {
-($a:expr, $b:expr, $size:expr) => {
-(unsafe { memcmp(($a) as *const (), ($b) as *const (), $size) }) == 0
-};
+    ($a:expr, $b:expr, $size:expr) => {
+        (unsafe { memcmp(($a) as *const (), ($b) as *const (), $size) }) == 0
+    };
 }
 
 macro_rules! memzero {
-($buf:expr, $size:expr) => {
-unsafe { memset(($buf) as *mut (), 0i32, $size) };
-};
+    ($buf:expr, $size:expr) => {
+        unsafe { memset(($buf) as *mut (), 0i32, $size) };
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -1905,34 +1976,34 @@ unsafe { memset(($buf) as *mut (), 0i32, $size) };
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-macro_rules! xz_crc32__2 {
-($buf:expr, $size:expr, $crc:expr) => {
-!unsafe { crc32_le(!(($crc) as u32), ($buf) as *const (), ($size) as u64) }
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! xz_crc32 {
-($buf:expr, $size:expr, $crc:expr) => {
-!unsafe { crc32_le(!(($crc) as u32), ($buf) as *const (), $size) }
-};
+    ($buf:expr, $size:expr, $crc:expr) => {
+        !unsafe { crc32_le(!(($crc) as u32), ($buf) as *const (), $size) }
+    };
+}
+
+macro_rules! xz_crc32__2 {
+    ($buf:expr, $size:expr, $crc:expr) => {
+        !unsafe { crc32_le(!(($crc) as u32), ($buf) as *const (), ($size) as u64) }
+    };
 }
 
 /// Free the memory allocated for the BCJ filters.
 macro_rules! xz_dec_bcj_end {
-($s:expr) => {
-unsafe { kfree(($s) as *const ()) };
-};
+    ($s:expr) => {
+        unsafe { kfree(($s) as *const ()) };
+    };
 }
 
 unsafe extern "C" {
@@ -1953,7 +2024,11 @@ unsafe extern "C" {
     fn xz_dec_lzma2_end(arg0: *mut xz_dec_lzma2);
     fn xz_dec_bcj_create(arg0: bool) -> *mut xz_dec_bcj;
     fn xz_dec_bcj_reset(arg0: *mut xz_dec_bcj, arg1: u8) -> u32;
-    fn xz_dec_bcj_run(arg0: *mut xz_dec_bcj, arg1: *mut xz_dec_lzma2, arg2: *mut xz_buf) -> u32;
+    fn xz_dec_bcj_run(
+        arg0: *mut xz_dec_bcj,
+        arg1: *mut xz_dec_lzma2,
+        arg2: *mut xz_buf,
+    ) -> u32;
     fn crc32_le(arg0: u32, arg1: *const (), arg2: u64) -> u32;
     fn __compiletime_assert_212();
 }
@@ -1976,10 +2051,9 @@ struct xz_buf {
     out_size: u64,
 }
 
-
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -2002,16 +2076,16 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[inline(always)]
 fn __le32_to_cpup(p: *const u32) -> u32 {
-unsafe { *p }
+    unsafe { *p as u32 }
 }
 
 #[repr(C)]
@@ -2024,12 +2098,9 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2038,18 +2109,13 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xz_dec_lzma2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xz_dec_lzma2 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct xz_dec_bcj {
-}
-
+struct xz_dec_bcj {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2057,7 +2123,6 @@ struct alloc_tag {
     ct: codetag,
     counters: *mut alloc_tag_counters,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2071,7 +2136,6 @@ struct __SlateRecord_xz_dec_stream_c_60 {
     /// Size of the Block Header field
     size: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2087,7 +2151,6 @@ struct __SlateRecord_xz_dec_stream_c_78 {
     hash: xz_dec_hash,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_xz_dec_stream_c_96 {
@@ -2102,7 +2165,6 @@ struct __SlateRecord_xz_dec_stream_c_96 {
     hash: xz_dec_hash,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_xz_dec_stream_c_124 {
@@ -2111,16 +2173,77 @@ struct __SlateRecord_xz_dec_stream_c_124 {
     buf: [u8; 1024],
 }
 
+const XZ_SINGLE: u32 = 0;
+
+const XZ_OK: u32 = 0;
+
+const XZ_STREAM_END: u32 = 1;
+
+const XZ_FORMAT_ERROR: u32 = 5;
+
+const XZ_OPTIONS_ERROR: u32 = 6;
+
+const XZ_DATA_ERROR: u32 = 7;
+
+const XZ_BUF_ERROR: u32 = 8;
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const XZ_CHECK_CRC32: u32 = 1;
+
+const SEQ_STREAM_HEADER: u32 = 0;
+
+const SEQ_BLOCK_START: u32 = 1;
+
+const SEQ_BLOCK_HEADER: u32 = 2;
+
+const SEQ_BLOCK_UNCOMPRESS: u32 = 3;
+
+const SEQ_BLOCK_PADDING: u32 = 4;
+
+const SEQ_BLOCK_CHECK: u32 = 5;
+
+const SEQ_INDEX: u32 = 6;
+
+const SEQ_INDEX_PADDING: u32 = 7;
+
+const SEQ_INDEX_CRC32: u32 = 8;
+
+const SEQ_STREAM_FOOTER: u32 = 9;
+
+const SEQ_INDEX_COUNT: u32 = 0;
+
+const SEQ_INDEX_UNPADDED: u32 = 1;
+
+const SEQ_INDEX_UNCOMPRESSED: u32 = 2;
 
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2128,145 +2251,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // .xz Stream decoder
@@ -2294,7 +2430,6 @@ struct xz_dec_hash {
     uncompressed: u64,
     crc32: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2334,81 +2469,79 @@ struct xz_dec {
     bcj_active: bool,
 }
 
-
 // Fill s->temp by copying data starting from b->in[b->in_pos]. Caller
 // must have set s->temp.pos to indicate how much data we are supposed
 // to copy into s->temp.buf. Return true once s->temp.pos has reached
 // s->temp.size.
 fn fill_temp(s: *mut xz_dec, b: *mut xz_buf) -> bool {
-let mut copy_size: u64 = 0;
-let mut __v0: u64;
-let __UNIQUE_ID_x__210: u64 = unsafe { (*b).in_size }.wrapping_sub(unsafe { (*b).in_pos });
-let __UNIQUE_ID_y__211: u64 = unsafe { (*s).temp.size }.wrapping_sub(unsafe { (*s).temp.pos });
-loop {
-if __types_ok!(__UNIQUE_ID_x__210, __UNIQUE_ID_y__211) == 0 {
-unsafe { __compiletime_assert_212() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__210 < __UNIQUE_ID_y__211 { __UNIQUE_ID_x__210 } else { __UNIQUE_ID_y__211 };
-copy_size = __v0;
-unsafe { memcpy(((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset((*s).temp.pos as isize) as *mut (), unsafe { (*b).r#in }.wrapping_offset((*b).in_pos as isize) as *const (), copy_size) };
-let __v3: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v3.wrapping_add(copy_size);
-}
-let __v6: u64 = unsafe { (*s).temp.pos };
-unsafe {
-(*s).temp.pos = __v6.wrapping_add(copy_size);
-}
-if (unsafe { (*s).temp.pos }) == unsafe { (*s).temp.size } {
-unsafe {
-(*s).temp.pos = 0;
-}
-return true;
-}
-false
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__210: u64 = unsafe { (*b).in_size.wrapping_sub((*b).in_pos) };
+    let __UNIQUE_ID_y__211: u64 = unsafe { (*s).temp.size.wrapping_sub((*s).temp.pos) };
+    if __types_ok!(__UNIQUE_ID_x__210, __UNIQUE_ID_y__211) == 0 {
+        unsafe { __compiletime_assert_212() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__210 < __UNIQUE_ID_y__211 {
+        __UNIQUE_ID_x__210
+    } else {
+        __UNIQUE_ID_y__211
+    };
+    let copy_size: u64 = __v0;
+    unsafe {
+        memcpy(
+            (*s).temp.buf.as_mut_ptr().wrapping_offset((*s).temp.pos as isize)
+                as *mut (),
+            (*b).r#in.wrapping_offset((*b).in_pos as isize) as *const (),
+            copy_size,
+        )
+    };
+    unsafe {
+        (*b).in_pos = (*b).in_pos.wrapping_add(copy_size);
+        (*s).temp.pos = (*s).temp.pos.wrapping_add(copy_size);
+    }
+    if unsafe { (*s).temp.pos == (*s).temp.size } {
+        unsafe {
+            (*s).temp.pos = 0;
+        }
+        return true;
+    }
+    false
 }
 
 /// Decode a variable-length integer (little-endian base-128 encoding)
 fn dec_vli(s: *mut xz_dec, r#in: *const u8, in_pos: *mut u64, in_size: u64) -> u32 {
-let mut byte: u8 = 0;
-if (unsafe { (*s).pos }) == 0 {
-unsafe {
-(*s).vli = 0;
-}
-}
-while (unsafe { *in_pos }) < in_size {
-byte = unsafe { *r#in.wrapping_offset(*in_pos as isize) };
-let __v1: u64 = unsafe { *in_pos };
-unsafe {
-*in_pos = __v1.wrapping_add(1);
-}
-unsafe {
-(*s).vli = (*s).vli | (((byte as i32) & 127) as u64) << (*s).pos;
-}
-if (byte as i32) & 128 == 0 {
-// Don't allow non-minimal encodings.
-if (byte as i32) == 0 && (unsafe { (*s).pos }) != 0 {
-return 7;
-}
-unsafe {
-(*s).pos = 0;
-}
-return 1;
-}
-let __v7: u32 = unsafe { (*s).pos };
-unsafe {
-(*s).pos = __v7.wrapping_add(7);
-}
-if ((unsafe { (*s).pos }) as u64) == 7u64.wrapping_mul((core::mem::size_of::<u64>() as u64).wrapping_mul(8) / 7) {
-return 7;
-}
-}
-0
+    let mut byte: u8 = 0;
+    if (unsafe { (*s).pos }) == 0 {
+        unsafe {
+            (*s).vli = 0;
+        }
+    }
+    while (unsafe { *in_pos }) < in_size {
+        byte = unsafe { *r#in.wrapping_offset(*in_pos as isize) };
+        unsafe {
+            *in_pos = (*in_pos).wrapping_add(1);
+            (*s).vli |= (((byte as i32) & 0x7f) as u64) << (*s).pos;
+        }
+        if (byte as i32) & 0x80 == 0 {
+            // Don't allow non-minimal encodings.
+            if (byte as i32) == 0 && (unsafe { (*s).pos }) != 0 {
+                return XZ_DATA_ERROR;
+            }
+            unsafe {
+                (*s).pos = 0;
+            }
+            return XZ_STREAM_END;
+        }
+        unsafe {
+            (*s).pos = (*s).pos.wrapping_add(7);
+        }
+        if (unsafe { (*s).pos as u64 })
+            == 7u64
+                .wrapping_mul((core::mem::size_of::<u64>() as u64).wrapping_mul(8) / 7) {
+            return XZ_DATA_ERROR;
+        }
+    }
+    XZ_OK
 }
 
 /// Decode the Compressed Data field from a Block. Update and validate
@@ -2422,78 +2555,84 @@ return 7;
 /// the sizes possibly stored in the Block Header. Update the hash and
 /// Block count, which are later used to validate the Index field.
 fn dec_block(s: *mut xz_dec, b: *mut xz_buf) -> u32 {
-let mut ret: u32 = 0;
-unsafe {
-(*s).in_start = (*b).in_pos;
-}
-unsafe {
-(*s).out_start = (*b).out_pos;
-}
-if unsafe { (*s).bcj_active } {
-ret = unsafe { xz_dec_bcj_run((*s).bcj, (*s).lzma2, b) };
-} else {
-ret = unsafe { xz_dec_lzma2_run((*s).lzma2, b) };
-}
-let __v1: u64 = unsafe { (*s).block.compressed };
-unsafe {
-(*s).block.compressed = __v1.wrapping_add(unsafe { (*b).in_pos }.wrapping_sub((*s).in_start));
-}
-let __v4: u64 = unsafe { (*s).block.uncompressed };
-unsafe {
-(*s).block.uncompressed = __v4.wrapping_add(unsafe { (*b).out_pos }.wrapping_sub((*s).out_start));
-}
-// There is no need to separately check for VLI_UNKNOWN, since
-// the observed sizes are always smaller than VLI_UNKNOWN.
-if (unsafe { (*s).block.compressed }) > unsafe { (*s).block_header.compressed } || (unsafe { (*s).block.uncompressed }) > unsafe { (*s).block_header.uncompressed } {
-return 7;
-}
-if ((unsafe { (*s).check_type }) as u32) == 1 {
-unsafe {
-(*s).crc32 = xz_crc32!(unsafe { (*b).out }.wrapping_offset((*s).out_start as isize), unsafe { (*b).out_pos }.wrapping_sub((*s).out_start), unsafe { (*s).crc32 });
-}
-}
-if (ret as u32) == 1 {
-if (unsafe { (*s).block_header.compressed }) != (1i32.wrapping_neg() as u64) && (unsafe { (*s).block_header.compressed }) != unsafe { (*s).block.compressed } {
-return 7;
-}
-if (unsafe { (*s).block_header.uncompressed }) != (1i32.wrapping_neg() as u64) && (unsafe { (*s).block_header.uncompressed }) != unsafe { (*s).block.uncompressed } {
-return 7;
-}
-let __v7: u64 = unsafe { (*s).block.hash.unpadded };
-unsafe {
-(*s).block.hash.unpadded = __v7.wrapping_add(((*s).block_header.size as u64).wrapping_add((*s).block.compressed));
-}
-if ((unsafe { (*s).check_type }) as u32) == 1 {
-let __v10: u64 = unsafe { (*s).block.hash.unpadded };
-unsafe {
-(*s).block.hash.unpadded = __v10.wrapping_add(4);
-}
-}
-let __v13: u64 = unsafe { (*s).block.hash.uncompressed };
-unsafe {
-(*s).block.hash.uncompressed = __v13.wrapping_add((*s).block.uncompressed);
-}
-unsafe {
-(*s).block.hash.crc32 = xz_crc32!(core::ptr::addr_of_mut!((*s).block.hash) as *const u8, core::mem::size_of::<xz_dec_hash>() as u64, unsafe { (*s).block.hash.crc32 });
-}
-let __v16: u64 = unsafe { (*s).block.count };
-unsafe {
-(*s).block.count = __v16.wrapping_add(1);
-}
-}
-ret
+    let mut ret: u32 = 0;
+    unsafe {
+        (*s).in_start = (*b).in_pos;
+        (*s).out_start = (*b).out_pos;
+    }
+    if unsafe { (*s).bcj_active } {
+        ret = unsafe { xz_dec_bcj_run((*s).bcj, (*s).lzma2, b) };
+    } else {
+        ret = unsafe { xz_dec_lzma2_run((*s).lzma2, b) };
+    }
+    unsafe {
+        (*s).block.compressed = (*s).block.compressed
+            .wrapping_add((*b).in_pos.wrapping_sub((*s).in_start));
+        (*s).block.uncompressed = (*s).block.uncompressed
+            .wrapping_add((*b).out_pos.wrapping_sub((*s).out_start));
+    }
+    // There is no need to separately check for VLI_UNKNOWN, since
+    // the observed sizes are always smaller than VLI_UNKNOWN.
+    if unsafe {
+        (*s).block.compressed > (*s).block_header.compressed
+            || (*s).block.uncompressed > (*s).block_header.uncompressed
+    } {
+        return XZ_DATA_ERROR;
+    }
+    if (unsafe { (*s).check_type }) == XZ_CHECK_CRC32 {
+        unsafe {
+            (*s).crc32 = xz_crc32!(
+                (*b).out.wrapping_offset((*s).out_start as isize),
+                (*b).out_pos.wrapping_sub((*s).out_start),
+                (*s).crc32
+            );
+        }
+    }
+    if ret == XZ_STREAM_END {
+        if (unsafe { (*s).block_header.compressed }) != VLI_UNKNOWN!()
+            && unsafe { (*s).block_header.compressed != (*s).block.compressed } {
+            return XZ_DATA_ERROR;
+        }
+        if (unsafe { (*s).block_header.uncompressed }) != VLI_UNKNOWN!()
+            && unsafe { (*s).block_header.uncompressed != (*s).block.uncompressed } {
+            return XZ_DATA_ERROR;
+        }
+        unsafe {
+            (*s).block.hash.unpadded = (*s).block.hash.unpadded
+                .wrapping_add(
+                    ((*s).block_header.size as u64).wrapping_add((*s).block.compressed),
+                );
+        }
+        if (unsafe { (*s).check_type }) == XZ_CHECK_CRC32 {
+            unsafe {
+                (*s).block.hash.unpadded = (*s).block.hash.unpadded.wrapping_add(4);
+            }
+        }
+        unsafe {
+            (*s).block.hash.uncompressed = (*s).block.hash.uncompressed
+                .wrapping_add((*s).block.uncompressed);
+            (*s).block.hash.crc32 = xz_crc32!(
+                core::ptr::addr_of_mut!((*s).block.hash) as *const u8,
+                core::mem::size_of::<xz_dec_hash>() as u64,
+                (*s).block.hash.crc32
+            );
+            (*s).block.count = (*s).block.count.wrapping_add(1);
+        }
+    }
+    ret
 }
 
 /// Update the Index size and the CRC32 value.
 fn index_update(s: *mut xz_dec, b: *const xz_buf) {
-let in_used: u64 = unsafe { (*b).in_pos }.wrapping_sub(unsafe { (*s).in_start });
-let __v1: u64 = unsafe { (*s).index.size };
-unsafe {
-(*s).index.size = __v1.wrapping_add(in_used);
-}
-unsafe {
-(*s).crc32 = xz_crc32!(unsafe { (*b).r#in }.wrapping_offset((*s).in_start as isize), in_used, unsafe { (*s).crc32 });
-}
+    let in_used: u64 = unsafe { (*b).in_pos.wrapping_sub((*s).in_start) };
+    unsafe {
+        (*s).index.size = (*s).index.size.wrapping_add(in_used);
+        (*s).crc32 = xz_crc32!(
+            (*b).r#in.wrapping_offset((*s).in_start as isize),
+            in_used,
+            (*s).crc32
+        );
+    }
 }
 
 /// Decode the Number of Records, Unpadded Size, and Uncompressed Size
@@ -2503,471 +2642,561 @@ unsafe {
 /// This can return XZ_OK (more input needed), XZ_STREAM_END (everything
 /// successfully decoded), or XZ_DATA_ERROR (input is corrupt).
 fn dec_index(s: *mut xz_dec, b: *mut xz_buf) -> u32 {
-let mut ret: u32 = 0;
-loop {
-ret = dec_vli(s, unsafe { (*b).r#in }, unsafe { core::ptr::addr_of_mut!((*b).in_pos) }, unsafe { (*b).in_size });
-if (ret as u32) != 1 {
-index_update(s, b as *const xz_buf);
-return ret;
-}
-match (unsafe { (*s).index.sequence }) as u32 {
-0 => {
-unsafe {
-(*s).index.count = (*s).vli;
-}
-// Validate that the Number of Records field
-// indicates the same number of Records as
-// there were Blocks in the Stream.
-if (unsafe { (*s).index.count }) != unsafe { (*s).block.count } {
-return 7;
-}
-unsafe {
-(*s).index.sequence = 1;
-}
-}
-1 => {
-let __v2: u64 = unsafe { (*s).index.hash.unpadded };
-unsafe {
-(*s).index.hash.unpadded = __v2.wrapping_add((*s).vli);
-}
-unsafe {
-(*s).index.sequence = 2;
-}
-}
-2 => {
-let __v5: u64 = unsafe { (*s).index.hash.uncompressed };
-unsafe {
-(*s).index.hash.uncompressed = __v5.wrapping_add((*s).vli);
-}
-unsafe {
-(*s).index.hash.crc32 = xz_crc32!(core::ptr::addr_of_mut!((*s).index.hash) as *const u8, core::mem::size_of::<xz_dec_hash>() as u64, unsafe { (*s).index.hash.crc32 });
-}
-let __v8: u64 = unsafe { (*s).index.count };
-unsafe {
-(*s).index.count = __v8.wrapping_sub(1);
-}
-unsafe {
-(*s).index.sequence = 1;
-}
-}
-_ => {
-}
-}
-if (unsafe { (*s).index.count }) <= 0 {
-break;
-}
-}
-1
+    let mut ret: u32 = 0;
+    loop {
+        ret = unsafe {
+            dec_vli(s, (*b).r#in, core::ptr::addr_of_mut!((*b).in_pos), (*b).in_size)
+        };
+        if ret != XZ_STREAM_END {
+            index_update(s, b as *const xz_buf);
+            return ret;
+        }
+        match unsafe { (*s).index.sequence } {
+            SEQ_INDEX_COUNT => {
+                unsafe {
+                    (*s).index.count = (*s).vli;
+                }
+                // Validate that the Number of Records field
+                // indicates the same number of Records as
+                // there were Blocks in the Stream.
+                if unsafe { (*s).index.count != (*s).block.count } {
+                    return XZ_DATA_ERROR;
+                }
+                unsafe {
+                    (*s).index.sequence = SEQ_INDEX_UNPADDED;
+                }
+            }
+            SEQ_INDEX_UNPADDED => {
+                unsafe {
+                    (*s).index.hash.unpadded = (*s).index.hash.unpadded
+                        .wrapping_add((*s).vli);
+                    (*s).index.sequence = SEQ_INDEX_UNCOMPRESSED;
+                }
+            }
+            SEQ_INDEX_UNCOMPRESSED => {
+                unsafe {
+                    (*s).index.hash.uncompressed = (*s).index.hash.uncompressed
+                        .wrapping_add((*s).vli);
+                    (*s).index.hash.crc32 = xz_crc32!(
+                        core::ptr::addr_of_mut!((*s).index.hash) as *const u8,
+                        core::mem::size_of::<xz_dec_hash>() as u64,
+                        (*s).index.hash.crc32
+                    );
+                    (*s).index.count = (*s).index.count.wrapping_sub(1);
+                    (*s).index.sequence = SEQ_INDEX_UNPADDED;
+                }
+            }
+            _ => {}
+        }
+        if (unsafe { (*s).index.count }) <= 0 {
+            break;
+        }
+    }
+    XZ_STREAM_END
 }
 
 /// Validate that the next four input bytes match the value of s->crc32.
 /// s->pos must be zero when starting to validate the first byte.
 fn crc32_validate(s: *mut xz_dec, b: *mut xz_buf) -> u32 {
-loop {
-if (unsafe { (*b).in_pos }) == unsafe { (*b).in_size } {
-return 0;
-}
-let __v1: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v1.wrapping_add(1);
-}
-if (unsafe { (*s).crc32 }) >> unsafe { (*s).pos } & 255 != (((unsafe { *unsafe { (*b).r#in }.wrapping_offset(__v1 as isize) }) as i32) as u32) {
-return 7;
-}
-let __v4: u32 = unsafe { (*s).pos };
-unsafe {
-(*s).pos = __v4.wrapping_add(8);
-}
-if (unsafe { (*s).pos }) >= 32 {
-break;
-}
-}
-unsafe {
-(*s).crc32 = 0;
-}
-unsafe {
-(*s).pos = 0;
-}
-1
+    loop {
+        if unsafe { (*b).in_pos == (*b).in_size } {
+            return XZ_OK;
+        }
+        let __v0: u32 = (unsafe { (*s).crc32 >> (*s).pos }) & 0xff;
+        let __v1: *const u8 = unsafe { (*b).r#in };
+        let __v2: u64 = unsafe { (*b).in_pos };
+        unsafe {
+            (*b).in_pos = __v2.wrapping_add(1);
+        }
+        if __v0 != unsafe { *__v1.wrapping_offset(__v2 as isize) as u32 } {
+            return XZ_DATA_ERROR;
+        }
+        unsafe {
+            (*s).pos = (*s).pos.wrapping_add(8);
+        }
+        if (unsafe { (*s).pos }) >= 32 {
+            break;
+        }
+    }
+    unsafe {
+        (*s).crc32 = 0;
+        (*s).pos = 0;
+    }
+    XZ_STREAM_END
 }
 
 /// Decode the Stream Header field (the first 12 bytes of the .xz Stream).
 fn dec_stream_header(s: *mut xz_dec) -> u32 {
-if !memeq!(unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }, c"\xfd7zXZ".as_ptr() as *mut u8, 6i32) {
-return 5;
-}
-if xz_crc32__2!(unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }.wrapping_offset(6 as isize), 2i32, 0i32) != get_le32!(unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }.wrapping_offset(6 as isize).wrapping_offset(2 as isize)) {
-return 7;
-}
-if ((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(6 as isize) }) as i32) != 0 {
-return 6;
-}
-// Of integrity checks, we support only none (Check ID = 0) and
-// CRC32 (Check ID = 1). However, if XZ_DEC_ANY_CHECK is defined,
-// we will accept other check types too, but then the check won't
-// be verified and a warning (XZ_UNSUPPORTED_CHECK) will be given.
-if ((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(7i32 as isize) }) as i32) > 15 {
-return 6;
-}
-unsafe {
-(*s).check_type = *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(7i32 as isize) as u32;
-}
-if ((unsafe { (*s).check_type }) as u32) > 1 {
-return 6;
-}
-0
+    if !unsafe {
+        memeq!(
+            (*s).temp.buf.as_mut_ptr(),
+            c"\xfd7zXZ".as_ptr() as *mut u8,
+            HEADER_MAGIC_SIZE
+        )
+    } {
+        return XZ_FORMAT_ERROR;
+    }
+    if unsafe {
+        xz_crc32__2!(
+            (*s).temp.buf.as_mut_ptr().wrapping_offset(HEADER_MAGIC_SIZE as isize),
+            2i32,
+            0i32
+        )
+            != get_le32!(
+                (*s).temp.buf
+                    .as_mut_ptr()
+                    .wrapping_offset(HEADER_MAGIC_SIZE as isize)
+                    .wrapping_offset(2 as isize)
+            )
+    } {
+        return XZ_DATA_ERROR;
+    }
+    if (unsafe {
+        *(*s).temp.buf.as_mut_ptr().wrapping_offset(HEADER_MAGIC_SIZE as isize) as i32
+    }) != 0 {
+        return XZ_OPTIONS_ERROR;
+    }
+    // Of integrity checks, we support only none (Check ID = 0) and
+    // CRC32 (Check ID = 1). However, if XZ_DEC_ANY_CHECK is defined,
+    // we will accept other check types too, but then the check won't
+    // be verified and a warning (XZ_UNSUPPORTED_CHECK) will be given.
+    if (unsafe {
+        *(*s).temp.buf
+            .as_mut_ptr()
+            .wrapping_offset(HEADER_MAGIC_SIZE.wrapping_add(1) as isize) as i32
+    }) > XZ_CHECK_MAX {
+        return XZ_OPTIONS_ERROR;
+    }
+    unsafe {
+        (*s).check_type = *(*s).temp.buf
+            .as_mut_ptr()
+            .wrapping_offset(HEADER_MAGIC_SIZE.wrapping_add(1) as isize) as u32;
+    }
+    if (unsafe { (*s).check_type }) > XZ_CHECK_CRC32 {
+        return XZ_OPTIONS_ERROR;
+    }
+    XZ_OK
 }
 
 /// Decode the Stream Footer field (the last 12 bytes of the .xz Stream)
 fn dec_stream_footer(s: *mut xz_dec) -> u32 {
-if !memeq!(unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }.wrapping_offset(10 as isize), c"YZ".as_ptr() as *mut u8, 2i32) {
-return 7;
-}
-if xz_crc32__2!(unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }.wrapping_offset(4 as isize), 6i32, 0i32) != get_le32!(unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }) {
-return 7;
-}
-// Validate Backward Size. Note that we never added the size of the
-// Index CRC32 field to s->index.size, thus we use s->index.size / 4
-// instead of s->index.size / 4 - 1.
-if (unsafe { (*s).index.size }) >> 2i32 != (get_le32!(unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }.wrapping_offset(4 as isize)) as u64) {
-return 7;
-}
-if ((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(8 as isize) }) as i32) != 0 || (((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(9 as isize) }) as i32) as u32) != ((unsafe { (*s).check_type }) as u32) {
-return 7;
-}
-// Use XZ_STREAM_END instead of XZ_OK to be more convenient
-// for the caller.
-1
+    if !unsafe {
+        memeq!(
+            (*s).temp.buf.as_mut_ptr().wrapping_offset(10 as isize),
+            c"YZ".as_ptr() as *mut u8,
+            FOOTER_MAGIC_SIZE
+        )
+    } {
+        return XZ_DATA_ERROR;
+    }
+    if unsafe {
+        xz_crc32__2!((*s).temp.buf.as_mut_ptr().wrapping_offset(4 as isize), 6i32, 0i32)
+            != get_le32!((*s).temp.buf.as_mut_ptr())
+    } {
+        return XZ_DATA_ERROR;
+    }
+    // Validate Backward Size. Note that we never added the size of the
+    // Index CRC32 field to s->index.size, thus we use s->index.size / 4
+    // instead of s->index.size / 4 - 1.
+    if (unsafe { (*s).index.size }) >> 2i32
+        != unsafe {
+            get_le32!((*s).temp.buf.as_mut_ptr().wrapping_offset(4 as isize)) as u64
+        } {
+        return XZ_DATA_ERROR;
+    }
+    if (unsafe { *(*s).temp.buf.as_mut_ptr().wrapping_offset(8 as isize) as i32 }) != 0
+        || unsafe {
+            (*(*s).temp.buf.as_mut_ptr().wrapping_offset(9 as isize) as u32)
+                != (*s).check_type
+        } {
+        return XZ_DATA_ERROR;
+    }
+    // Use XZ_STREAM_END instead of XZ_OK to be more convenient
+    // for the caller.
+    XZ_STREAM_END
 }
 
 /// Decode the Block Header and initialize the filter chain.
 fn dec_block_header(s: *mut xz_dec) -> u32 {
-let mut ret: u32 = 0;
-// Validate the CRC32. We know that the temp buffer is at least
-// eight bytes so this is safe.
-let __v1: u64 = unsafe { (*s).temp.size };
-unsafe {
-(*s).temp.size = __v1.wrapping_sub(4);
-}
-if xz_crc32!(unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }, unsafe { (*s).temp.size }, 0i32) != get_le32!(unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }.wrapping_offset((unsafe { (*s).temp.size }) as isize)) {
-return 7;
-}
-unsafe {
-(*s).temp.pos = 2;
-}
-// Catch unsupported Block Flags. We support only one or two filters
-// in the chain, so we catch that with the same test.
-if ((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as i32) & 62 != 0 {
-return 6;
-}
-// Compressed Size
-if ((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as i32) & 64 != 0 {
-if (dec_vli(s, (unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }) as *const u8, unsafe { core::ptr::addr_of_mut!((*s).temp.pos) }, unsafe { (*s).temp.size }) as u32) != 1 {
-return 7;
-}
-unsafe {
-(*s).block_header.compressed = (*s).vli;
-}
-} else {
-unsafe {
-(*s).block_header.compressed = 1i32.wrapping_neg() as u64;
-}
-}
-// Uncompressed Size
-if ((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as i32) & 128 != 0 {
-if (dec_vli(s, (unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }) as *const u8, unsafe { core::ptr::addr_of_mut!((*s).temp.pos) }, unsafe { (*s).temp.size }) as u32) != 1 {
-return 7;
-}
-unsafe {
-(*s).block_header.uncompressed = (*s).vli;
-}
-} else {
-unsafe {
-(*s).block_header.uncompressed = 1i32.wrapping_neg() as u64;
-}
-}
-// If there are two filters, the first one must be a BCJ filter.
-unsafe {
-(*s).bcj_active = (*((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) as i32) & 1 != 0;
-}
-if unsafe { (*s).bcj_active } {
-if unsafe { (*s).temp.size }.wrapping_sub(unsafe { (*s).temp.pos }) < 2 {
-return 6;
-}
-let __v4: u64 = unsafe { (*s).temp.pos };
-unsafe {
-(*s).temp.pos = __v4.wrapping_add(1);
-}
-ret = unsafe { xz_dec_bcj_reset((*s).bcj, *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(__v4 as isize)) };
-if (ret as u32) != 0 {
-return ret;
-}
-// We don't support custom start offset,
-// so Size of Properties must be zero.
-let __v7: u64 = unsafe { (*s).temp.pos };
-unsafe {
-(*s).temp.pos = __v7.wrapping_add(1);
-}
-if ((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(__v7 as isize) }) as i32) != 0 {
-return 6;
-}
-}
-// Valid Filter Flags always take at least two bytes.
-if unsafe { (*s).temp.size }.wrapping_sub(unsafe { (*s).temp.pos }) < 2 {
-return 7;
-}
-// Filter ID = LZMA2
-let __v10: u64 = unsafe { (*s).temp.pos };
-unsafe {
-(*s).temp.pos = __v10.wrapping_add(1);
-}
-if ((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(__v10 as isize) }) as i32) != 33 {
-return 6;
-}
-// Size of Properties = 1-byte Filter Properties
-let __v13: u64 = unsafe { (*s).temp.pos };
-unsafe {
-(*s).temp.pos = __v13.wrapping_add(1);
-}
-if ((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(__v13 as isize) }) as i32) != 1 {
-return 6;
-}
-// Filter Properties contains LZMA2 dictionary size.
-if unsafe { (*s).temp.size }.wrapping_sub(unsafe { (*s).temp.pos }) < 1 {
-return 7;
-}
-let __v16: u64 = unsafe { (*s).temp.pos };
-unsafe {
-(*s).temp.pos = __v16.wrapping_add(1);
-}
-ret = unsafe { xz_dec_lzma2_reset((*s).lzma2, *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(__v16 as isize)) };
-if (ret as u32) != 0 {
-return ret;
-}
-// The rest must be Header Padding.
-while (unsafe { (*s).temp.pos }) < unsafe { (*s).temp.size } {
-let __v19: u64 = unsafe { (*s).temp.pos };
-unsafe {
-(*s).temp.pos = __v19.wrapping_add(1);
-}
-if ((unsafe { *((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset(__v19 as isize) }) as i32) != 0 {
-return 6;
-}
-}
-unsafe {
-(*s).temp.pos = 0;
-}
-unsafe {
-(*s).block.compressed = 0;
-}
-unsafe {
-(*s).block.uncompressed = 0;
-}
-0
+    let mut ret: u32 = 0;
+    // Validate the CRC32. We know that the temp buffer is at least
+    // eight bytes so this is safe.
+    unsafe {
+        (*s).temp.size = (*s).temp.size.wrapping_sub(4);
+    }
+    if unsafe {
+        xz_crc32!((*s).temp.buf.as_mut_ptr(), (*s).temp.size, 0i32)
+            != get_le32!(
+                (*s).temp.buf.as_mut_ptr().wrapping_offset((*s).temp.size as isize)
+            )
+    } {
+        return XZ_DATA_ERROR;
+    }
+    unsafe {
+        (*s).temp.pos = 2;
+    }
+    // Catch unsupported Block Flags. We support only one or two filters
+    // in the chain, so we catch that with the same test.
+    if (unsafe { *(*s).temp.buf.as_mut_ptr().wrapping_offset(1 as isize) as i32 }) & 0x3e
+        != 0 {
+        return XZ_OPTIONS_ERROR;
+    }
+    // Compressed Size
+    if (unsafe { *(*s).temp.buf.as_mut_ptr().wrapping_offset(1 as isize) as i32 }) & 0x40
+        != 0 {
+        if (unsafe {
+            dec_vli(
+                s,
+                (*s).temp.buf.as_mut_ptr() as *const u8,
+                core::ptr::addr_of_mut!((*s).temp.pos),
+                (*s).temp.size,
+            )
+        }) != XZ_STREAM_END {
+            return XZ_DATA_ERROR;
+        }
+        unsafe {
+            (*s).block_header.compressed = (*s).vli;
+        }
+    } else {
+        unsafe {
+            (*s).block_header.compressed = VLI_UNKNOWN!();
+        }
+    }
+    // Uncompressed Size
+    if (unsafe { *(*s).temp.buf.as_mut_ptr().wrapping_offset(1 as isize) as i32 }) & 0x80
+        != 0 {
+        if (unsafe {
+            dec_vli(
+                s,
+                (*s).temp.buf.as_mut_ptr() as *const u8,
+                core::ptr::addr_of_mut!((*s).temp.pos),
+                (*s).temp.size,
+            )
+        }) != XZ_STREAM_END {
+            return XZ_DATA_ERROR;
+        }
+        unsafe {
+            (*s).block_header.uncompressed = (*s).vli;
+        }
+    } else {
+        unsafe {
+            (*s).block_header.uncompressed = VLI_UNKNOWN!();
+        }
+    }
+    // If there are two filters, the first one must be a BCJ filter.
+    unsafe {
+        (*s).bcj_active = (*(*s).temp.buf.as_mut_ptr().wrapping_offset(1 as isize)
+            as i32) & 0x01 != 0;
+    }
+    if unsafe { (*s).bcj_active } {
+        if (unsafe { (*s).temp.size.wrapping_sub((*s).temp.pos) }) < 2 {
+            return XZ_OPTIONS_ERROR;
+        }
+        let __v0: *mut xz_dec_bcj = unsafe { (*s).bcj };
+        let __v1: u64 = unsafe { (*s).temp.pos };
+        unsafe {
+            (*s).temp.pos = __v1.wrapping_add(1);
+        }
+        ret = unsafe {
+            xz_dec_bcj_reset(
+                __v0,
+                *(*s).temp.buf.as_mut_ptr().wrapping_offset(__v1 as isize),
+            )
+        };
+        if ret != XZ_OK {
+            return ret;
+        }
+        // We don't support custom start offset,
+        // so Size of Properties must be zero.
+        let __v2: u64 = unsafe { (*s).temp.pos };
+        unsafe {
+            (*s).temp.pos = __v2.wrapping_add(1);
+        }
+        if (unsafe { *(*s).temp.buf.as_mut_ptr().wrapping_offset(__v2 as isize) as i32 })
+            != 0x00 {
+            return XZ_OPTIONS_ERROR;
+        }
+    }
+    // Valid Filter Flags always take at least two bytes.
+    if (unsafe { (*s).temp.size.wrapping_sub((*s).temp.pos) }) < 2 {
+        return XZ_DATA_ERROR;
+    }
+    // Filter ID = LZMA2
+    let __v3: u64 = unsafe { (*s).temp.pos };
+    unsafe {
+        (*s).temp.pos = __v3.wrapping_add(1);
+    }
+    if (unsafe { *(*s).temp.buf.as_mut_ptr().wrapping_offset(__v3 as isize) as i32 })
+        != 0x21 {
+        return XZ_OPTIONS_ERROR;
+    }
+    // Size of Properties = 1-byte Filter Properties
+    let __v4: u64 = unsafe { (*s).temp.pos };
+    unsafe {
+        (*s).temp.pos = __v4.wrapping_add(1);
+    }
+    if (unsafe { *(*s).temp.buf.as_mut_ptr().wrapping_offset(__v4 as isize) as i32 })
+        != 0x01 {
+        return XZ_OPTIONS_ERROR;
+    }
+    // Filter Properties contains LZMA2 dictionary size.
+    if (unsafe { (*s).temp.size.wrapping_sub((*s).temp.pos) }) < 1 {
+        return XZ_DATA_ERROR;
+    }
+    let __v5: *mut xz_dec_lzma2 = unsafe { (*s).lzma2 };
+    let __v6: u64 = unsafe { (*s).temp.pos };
+    unsafe {
+        (*s).temp.pos = __v6.wrapping_add(1);
+    }
+    ret = unsafe {
+        xz_dec_lzma2_reset(
+            __v5,
+            *(*s).temp.buf.as_mut_ptr().wrapping_offset(__v6 as isize),
+        )
+    };
+    if ret != XZ_OK {
+        return ret;
+    }
+    // The rest must be Header Padding.
+    while unsafe { (*s).temp.pos < (*s).temp.size } {
+        let __v7: u64 = unsafe { (*s).temp.pos };
+        unsafe {
+            (*s).temp.pos = __v7.wrapping_add(1);
+        }
+        if (unsafe { *(*s).temp.buf.as_mut_ptr().wrapping_offset(__v7 as isize) as i32 })
+            != 0x00 {
+            return XZ_OPTIONS_ERROR;
+        }
+    }
+    unsafe {
+        (*s).temp.pos = 0;
+        (*s).block.compressed = 0;
+        (*s).block.uncompressed = 0;
+    }
+    XZ_OK
 }
 
 fn dec_main(s: *mut xz_dec, b: *mut xz_buf) -> u32 {
-let mut ret: u32 = 0;
-// Store the start position for the case when we are in the middle
-// of the Index field.
-unsafe {
-(*s).in_start = (*b).in_pos;
-}
-while true {
-let mut __t0: i64 = match (unsafe { (*s).sequence }) as u32 { 0 => 0, 1 => 1, 2 => 2, 3 => 3, 4 => 4, 5 => 5, 6 => 6, 7 => 7, 8 => 8, 9 => 9, _ => -1 };
-loop {
-match __t0 {
-0 => {
-if !fill_temp(s, b) {
-return 0;
-}
-// Stream Header is copied to s->temp, and then
-// decoded from there. This way if the caller
-// gives us only little input at a time, we can
-// still keep the Stream Header decoding code
-// simple. Similar approach is used in many places
-// in this file.
-// If dec_stream_header() returns
-// XZ_UNSUPPORTED_CHECK, it is still possible
-// to continue decoding if working in multi-call
-// mode. Thus, update s->sequence before calling
-// dec_stream_header().
-unsafe {
-(*s).sequence = 1;
-}
-ret = dec_stream_header(s);
-if (ret as u32) != 0 {
-return ret;
-}
-__t0 = 1;
-continue;
-}
-1 => {
-if (unsafe { (*b).in_pos }) == unsafe { (*b).in_size } {
-return 0;
-}
-// We need one byte of input to continue.
-// See if this is the beginning of the Index field.
-if ((unsafe { *unsafe { (*b).r#in }.wrapping_offset((*b).in_pos as isize) }) as i32) == 0 {
-let __v2: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v2.wrapping_add(1);
-}
-unsafe {
-(*s).in_start = __v2;
-}
-unsafe {
-(*s).sequence = 6;
-}
-break;
-}
-// Calculate the size of the Block Header and
-// prepare to decode it.
-unsafe {
-(*s).block_header.size = (*unsafe { (*b).r#in }.wrapping_offset((*b).in_pos as isize) as u32).wrapping_add(1).wrapping_mul(4);
-}
-unsafe {
-(*s).temp.size = (*s).block_header.size as u64;
-}
-unsafe {
-(*s).temp.pos = 0;
-}
-unsafe {
-(*s).sequence = 2;
-}
-__t0 = 2;
-continue;
-}
-2 => {
-if !fill_temp(s, b) {
-return 0;
-}
-ret = dec_block_header(s);
-if (ret as u32) != 0 {
-return ret;
-}
-unsafe {
-(*s).sequence = 3;
-}
-__t0 = 3;
-continue;
-}
-3 => {
-ret = dec_block(s, b);
-if (ret as u32) != 1 {
-return ret;
-}
-unsafe {
-(*s).sequence = 4;
-}
-__t0 = 4;
-continue;
-}
-4 => {
-while (unsafe { (*s).block.compressed }) & 3 != 0 {
-if (unsafe { (*b).in_pos }) == unsafe { (*b).in_size } {
-return 0;
-}
-let __v5: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v5.wrapping_add(1);
-}
-if ((unsafe { *unsafe { (*b).r#in }.wrapping_offset(__v5 as isize) }) as i32) != 0 {
-return 7;
-}
-let __v8: u64 = unsafe { (*s).block.compressed };
-unsafe {
-(*s).block.compressed = __v8.wrapping_add(1);
-}
-}
-// Size of Compressed Data + Block Padding
-// must be a multiple of four. We don't need
-// s->block.compressed for anything else
-// anymore, so we use it here to test the size
-// of the Block Padding field.
-unsafe {
-(*s).sequence = 5;
-}
-__t0 = 5;
-continue;
-}
-5 => {
-if ((unsafe { (*s).check_type }) as u32) == 1 {
-ret = crc32_validate(s, b);
-if (ret as u32) != 1 {
-return ret;
-}
-}
-unsafe {
-(*s).sequence = 1;
-}
-break;
-}
-6 => {
-ret = dec_index(s, b);
-if (ret as u32) != 1 {
-return ret;
-}
-unsafe {
-(*s).sequence = 7;
-}
-__t0 = 7;
-continue;
-}
-7 => {
-while unsafe { (*s).index.size }.wrapping_add(unsafe { (*b).in_pos }.wrapping_sub(unsafe { (*s).in_start })) & 3 != 0 {
-if (unsafe { (*b).in_pos }) == unsafe { (*b).in_size } {
-index_update(s, b as *const xz_buf);
-return 0;
-}
-let __v12: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v12.wrapping_add(1);
-}
-if ((unsafe { *unsafe { (*b).r#in }.wrapping_offset(__v12 as isize) }) as i32) != 0 {
-return 7;
-}
-}
-// Finish the CRC32 value and Index size.
-index_update(s, b as *const xz_buf);
-// Compare the hashes to validate the Index field.
-if !memeq__2!(unsafe { core::ptr::addr_of_mut!((*s).block.hash) }, unsafe { core::ptr::addr_of_mut!((*s).index.hash) }, core::mem::size_of::<xz_dec_hash>() as u64) {
-return 7;
-}
-unsafe {
-(*s).sequence = 8;
-}
-__t0 = 8;
-continue;
-}
-8 => {
-ret = crc32_validate(s, b);
-if (ret as u32) != 1 {
-return ret;
-}
-unsafe {
-(*s).temp.size = 12;
-}
-unsafe {
-(*s).sequence = 9;
-}
-__t0 = 9;
-continue;
-}
-9 => {
-if !fill_temp(s, b) {
-return 0;
-}
-return dec_stream_footer(s);
-}
-_ => {
-break;
-}
-}
-}
-}
-// Never reached
-unsafe { core::mem::zeroed() }
+    let mut ret: u32 = 0;
+    // Store the start position for the case when we are in the middle
+    // of the Index field.
+    unsafe {
+        (*s).in_start = (*b).in_pos;
+    }
+    loop {
+        let mut __t0: i64 = unsafe {
+            match (*s).sequence {
+                SEQ_STREAM_HEADER => 0,
+                SEQ_BLOCK_START => 1,
+                SEQ_BLOCK_HEADER => 2,
+                SEQ_BLOCK_UNCOMPRESS => 3,
+                SEQ_BLOCK_PADDING => 4,
+                SEQ_BLOCK_CHECK => 5,
+                SEQ_INDEX => 6,
+                SEQ_INDEX_PADDING => 7,
+                SEQ_INDEX_CRC32 => 8,
+                SEQ_STREAM_FOOTER => 9,
+                _ => -1,
+            }
+        };
+        loop {
+            match __t0 {
+                0 => {
+                    if !fill_temp(s, b) {
+                        return XZ_OK;
+                    }
+                    // Stream Header is copied to s->temp, and then
+                    // decoded from there. This way if the caller
+                    // gives us only little input at a time, we can
+                    // still keep the Stream Header decoding code
+                    // simple. Similar approach is used in many places
+                    // in this file.
+                    // If dec_stream_header() returns
+                    // XZ_UNSUPPORTED_CHECK, it is still possible
+                    // to continue decoding if working in multi-call
+                    // mode. Thus, update s->sequence before calling
+                    // dec_stream_header().
+                    unsafe {
+                        (*s).sequence = SEQ_BLOCK_START;
+                    }
+                    ret = dec_stream_header(s);
+                    if ret != XZ_OK {
+                        return ret;
+                    }
+                    __t0 = 1;
+                    continue;
+                }
+                1 => {
+                    if unsafe { (*b).in_pos == (*b).in_size } {
+                        return XZ_OK;
+                    } // We need one byte of input to continue.
+                    // See if this is the beginning of the Index field.
+                    if (unsafe {
+                        *(*b).r#in.wrapping_offset((*b).in_pos as isize) as i32
+                    }) == 0 {
+                        let __v0: u64 = unsafe { (*b).in_pos };
+                        unsafe {
+                            (*b).in_pos = __v0.wrapping_add(1);
+                            (*s).in_start = __v0;
+                            (*s).sequence = SEQ_INDEX;
+                        }
+                        break;
+                    }
+                    // Calculate the size of the Block Header and
+                    // prepare to decode it.
+                    unsafe {
+                        (*s).block_header.size = (*(*b).r#in
+                                .wrapping_offset((*b).in_pos as isize) as u32)
+                            .wrapping_add(1)
+                            .wrapping_mul(4);
+                        (*s).temp.size = (*s).block_header.size as u64;
+                        (*s).temp.pos = 0;
+                        (*s).sequence = SEQ_BLOCK_HEADER;
+                    }
+                    __t0 = 2;
+                    continue;
+                }
+                2 => {
+                    if !fill_temp(s, b) {
+                        return XZ_OK;
+                    }
+                    ret = dec_block_header(s);
+                    if ret != XZ_OK {
+                        return ret;
+                    }
+                    unsafe {
+                        (*s).sequence = SEQ_BLOCK_UNCOMPRESS;
+                    }
+                    __t0 = 3;
+                    continue;
+                }
+                3 => {
+                    ret = dec_block(s, b);
+                    if ret != XZ_STREAM_END {
+                        return ret;
+                    }
+                    unsafe {
+                        (*s).sequence = SEQ_BLOCK_PADDING;
+                    }
+                    __t0 = 4;
+                    continue;
+                }
+                4 => {
+                    while (unsafe { (*s).block.compressed }) & 3 != 0 {
+                        if unsafe { (*b).in_pos == (*b).in_size } {
+                            return XZ_OK;
+                        }
+                        let __v2: *const u8 = unsafe { (*b).r#in };
+                        let __v3: u64 = unsafe { (*b).in_pos };
+                        unsafe {
+                            (*b).in_pos = __v3.wrapping_add(1);
+                        }
+                        if (unsafe { *__v2.wrapping_offset(__v3 as isize) as i32 })
+                            != 0 {
+                            return XZ_DATA_ERROR;
+                        }
+                        unsafe {
+                            (*s).block.compressed = (*s).block.compressed
+                                .wrapping_add(1);
+                        }
+                    }
+                    // Size of Compressed Data + Block Padding
+                    // must be a multiple of four. We don't need
+                    // s->block.compressed for anything else
+                    // anymore, so we use it here to test the size
+                    // of the Block Padding field.
+                    unsafe {
+                        (*s).sequence = SEQ_BLOCK_CHECK;
+                    }
+                    __t0 = 5;
+                    continue;
+                }
+                5 => {
+                    if (unsafe { (*s).check_type }) == XZ_CHECK_CRC32 {
+                        ret = crc32_validate(s, b);
+                        if ret != XZ_STREAM_END {
+                            return ret;
+                        }
+                    }
+                    unsafe {
+                        (*s).sequence = SEQ_BLOCK_START;
+                    }
+                    break;
+                }
+                6 => {
+                    ret = dec_index(s, b);
+                    if ret != XZ_STREAM_END {
+                        return ret;
+                    }
+                    unsafe {
+                        (*s).sequence = SEQ_INDEX_PADDING;
+                    }
+                    __t0 = 7;
+                    continue;
+                }
+                7 => {
+                    while (unsafe {
+                        (*s).index.size
+                            .wrapping_add((*b).in_pos.wrapping_sub((*s).in_start))
+                    }) & 3 != 0 {
+                        if unsafe { (*b).in_pos == (*b).in_size } {
+                            index_update(s, b as *const xz_buf);
+                            return XZ_OK;
+                        }
+                        let __v5: *const u8 = unsafe { (*b).r#in };
+                        let __v6: u64 = unsafe { (*b).in_pos };
+                        unsafe {
+                            (*b).in_pos = __v6.wrapping_add(1);
+                        }
+                        if (unsafe { *__v5.wrapping_offset(__v6 as isize) as i32 })
+                            != 0 {
+                            return XZ_DATA_ERROR;
+                        }
+                    }
+                    // Finish the CRC32 value and Index size.
+                    index_update(s, b as *const xz_buf);
+                    // Compare the hashes to validate the Index field.
+                    if !unsafe {
+                        memeq__2!(
+                            core::ptr::addr_of_mut!((*s).block.hash),
+                            core::ptr::addr_of_mut!((*s).index.hash),
+                            core::mem::size_of::<xz_dec_hash>() as u64
+                        )
+                    } {
+                        return XZ_DATA_ERROR;
+                    }
+                    unsafe {
+                        (*s).sequence = SEQ_INDEX_CRC32;
+                    }
+                    __t0 = 8;
+                    continue;
+                }
+                8 => {
+                    ret = crc32_validate(s, b);
+                    if ret != XZ_STREAM_END {
+                        return ret;
+                    }
+                    unsafe {
+                        (*s).temp.size = STREAM_HEADER_SIZE as u64;
+                        (*s).sequence = SEQ_STREAM_FOOTER;
+                    }
+                    __t0 = 9;
+                    continue;
+                }
+                9 => {
+                    if !fill_temp(s, b) {
+                        return XZ_OK;
+                    }
+                    return dec_stream_footer(s);
+                }
+                _ => {
+                    break;
+                }
+            }
+        }
+    }
+    // Never reached
+    unsafe { core::mem::zeroed() }
 }
 
 /// xz_dec_run() is a wrapper for dec_main() to handle some special cases in
@@ -2996,130 +3225,153 @@ unsafe { core::mem::zeroed() }
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xz_dec_stream.xz_dec_run")]
 extern "C" fn xz_dec_run(s: *mut xz_dec, b: *mut xz_buf) -> u32 {
-let mut in_start: u64 = 0;
-let mut out_start: u64 = 0;
-let mut ret: u32 = 0;
-if DEC_IS_SINGLE!(unsafe { (*s).mode }) {
-xz_dec_reset(s);
-}
-in_start = unsafe { (*b).in_pos };
-out_start = unsafe { (*b).out_pos };
-ret = dec_main(s, b);
-if DEC_IS_SINGLE!(unsafe { (*s).mode }) {
-if (ret as u32) == 0 {
-ret = (if (unsafe { (*b).in_pos }) == unsafe { (*b).in_size } { 7i32 } else { 8i32 }) as u32;
-}
-if (ret as u32) != 1 {
-unsafe {
-(*b).in_pos = in_start;
-}
-unsafe {
-(*b).out_pos = out_start;
-}
-}
-} else {
-if (ret as u32) == 0 && in_start == unsafe { (*b).in_pos } && out_start == unsafe { (*b).out_pos } {
-if unsafe { (*s).allow_buf_error } {
-ret = 8;
-}
-unsafe {
-(*s).allow_buf_error = true;
-}
-} else {
-unsafe {
-(*s).allow_buf_error = false;
-}
-}
-}
-ret
+    let mut in_start: u64 = 0;
+    let mut out_start: u64 = 0;
+    let mut ret: u32 = 0;
+    if unsafe { DEC_IS_SINGLE!((*s).mode) } {
+        xz_dec_reset(s);
+    }
+    in_start = unsafe { (*b).in_pos };
+    out_start = unsafe { (*b).out_pos };
+    ret = dec_main(s, b);
+    if unsafe { DEC_IS_SINGLE!((*s).mode) } {
+        if ret == XZ_OK {
+            ret = (if unsafe { (*b).in_pos == (*b).in_size } {
+                XZ_DATA_ERROR as i32
+            } else {
+                XZ_BUF_ERROR as i32
+            }) as u32;
+        }
+        if ret != XZ_STREAM_END {
+            unsafe {
+                (*b).in_pos = in_start;
+                (*b).out_pos = out_start;
+            }
+        }
+    } else {
+        if ret == XZ_OK && in_start == unsafe { (*b).in_pos }
+            && out_start == unsafe { (*b).out_pos } {
+            if unsafe { (*s).allow_buf_error } {
+                ret = XZ_BUF_ERROR;
+            }
+            unsafe {
+                (*s).allow_buf_error = true;
+            }
+        } else {
+            unsafe {
+                (*s).allow_buf_error = false;
+            }
+        }
+    }
+    ret
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xz_dec_stream.xz_dec_init")]
 extern "C" fn xz_dec_init(mode: u32, dict_max: u32) -> *mut xz_dec {
-let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut s: *mut xz_dec = unsafe { core::mem::zeroed() };
-unsafe {
-__obj_size = size_mul(core::mem::size_of::<xz_dec>() as u64, 1u64);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_0 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_1 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_7 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_7)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_1 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_9 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_9)
-});
-}
-s = *__slate_slot_1 as *mut xz_dec;
-if s.is_null() {
-return core::ptr::null_mut::<xz_dec>();
-} else {
-(*s).mode = mode;
-(*s).bcj = xz_dec_bcj_create(DEC_IS_SINGLE!(mode));
-if !unsafe { (*s).bcj }.is_null() {
-(*s).lzma2 = xz_dec_lzma2_create(mode, dict_max);
-if unsafe { (*s).lzma2 }.is_null() {
-xz_dec_bcj_end!(unsafe { (*s).bcj });
-} else {
-xz_dec_reset(s);
-return s;
-}
-}
-kfree(s as *const ());
-return core::ptr::null_mut::<xz_dec>();
-}
-}
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __v0: *mut xz_dec;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<xz_dec>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut xz_dec;
+    let s: *mut xz_dec = __v0;
+    if ::slate_support::opaque_is_null(s) {
+        return core::ptr::null_mut::<xz_dec>();
+    }
+    unsafe {
+        (*s).mode = mode;
+        (*s).bcj = xz_dec_bcj_create(DEC_IS_SINGLE!(mode));
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*s).bcj }) {
+        unsafe {
+            (*s).lzma2 = xz_dec_lzma2_create(mode, dict_max);
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*s).lzma2 }) {
+            xz_dec_reset(s);
+            return s;
+        }
+        unsafe {
+            xz_dec_bcj_end!((*s).bcj);
+        }
+    }
+    unsafe { kfree(s as *const ()) };
+    core::ptr::null_mut::<xz_dec>()
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xz_dec_stream.xz_dec_reset")]
 extern "C" fn xz_dec_reset(s: *mut xz_dec) {
-unsafe {
-(*s).sequence = 0;
-}
-unsafe {
-(*s).allow_buf_error = false;
-}
-unsafe {
-(*s).pos = 0;
-}
-unsafe {
-(*s).crc32 = 0;
-}
-memzero!(unsafe { core::ptr::addr_of_mut!((*s).block) }, core::mem::size_of::<__SlateRecord_xz_dec_stream_c_78>() as u64);
-memzero!(unsafe { core::ptr::addr_of_mut!((*s).index) }, core::mem::size_of::<__SlateRecord_xz_dec_stream_c_96>() as u64);
-unsafe {
-(*s).temp.pos = 0;
-}
-unsafe {
-(*s).temp.size = 12;
-}
+    unsafe {
+        (*s).sequence = SEQ_STREAM_HEADER;
+        (*s).allow_buf_error = false;
+        (*s).pos = 0;
+        (*s).crc32 = 0;
+        memzero!(
+            core::ptr::addr_of_mut!((*s).block),
+            core::mem::size_of::<__SlateRecord_xz_dec_stream_c_78>() as u64
+        );
+        memzero!(
+            core::ptr::addr_of_mut!((*s).index),
+            core::mem::size_of::<__SlateRecord_xz_dec_stream_c_96>() as u64
+        );
+        (*s).temp.pos = 0;
+        (*s).temp.size = STREAM_HEADER_SIZE as u64;
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.xz_dec_stream.xz_dec_end")]
 extern "C" fn xz_dec_end(s: *mut xz_dec) {
-if !s.is_null() {
-unsafe { xz_dec_lzma2_end((*s).lzma2) };
-xz_dec_bcj_end!(unsafe { (*s).bcj });
-unsafe { kfree(s as *const ()) };
-}
+    if !::slate_support::opaque_is_null(s) {
+        unsafe { xz_dec_lzma2_end((*s).lzma2) };
+        unsafe {
+            xz_dec_bcj_end!((*s).bcj);
+        }
+        unsafe { kfree(s as *const ()) };
+    }
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

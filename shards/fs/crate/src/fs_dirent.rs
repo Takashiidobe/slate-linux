@@ -351,7 +351,6 @@
 //! required.
 //! get_task_state():
 //! Instruction opcode for WRMSRNS supported in binutils >= 2.40
-//! these are defined by POSIX and also present in glibc's dirent.h
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -1139,17 +1138,20 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const DT_UNKNOWN: i32 = 0i32;
+
+const FT_MAX: i32 = 8i32;
+
 macro_rules! S_DT {
-($mode:expr) => {
-((($mode) as i32) & 61440) >> 12i32
-};
+    ($mode:expr) => {
+        ((($mode) as i32) & 0o0170000) >> 12i32
+    };
 }
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 /// fs on-disk file type to dirent file type conversion
 static fs_dtype_by_ftype: [u8; 8] = [0, 8, 4, 2, 6, 1, 12, 10];
@@ -1173,29 +1175,25 @@ static fs_dtype_by_ftype: [u8; 8] = [0, 8, 4, 2, 6, 1, 12, 10];
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fs_dirent.fs_ftype_to_dtype")]
 extern "C" fn fs_ftype_to_dtype(filetype: u32) -> u8 {
-if filetype >= 8 {
-return 0;
-}
-unsafe { fs_dtype_by_ftype[filetype as usize] }
+    if filetype >= (FT_MAX as u32) {
+        return DT_UNKNOWN as u8;
+    }
+    fs_dtype_by_ftype[filetype as usize]
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_fs_ftype_to_dtype_103: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u8>, *mut ()>(Some(fs_ftype_to_dtype)) };
+static mut __UNIQUE_ID_addressable_fs_ftype_to_dtype_103: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u8>, *mut ()>(
+        Some(fs_ftype_to_dtype),
+    )
+};
 
 /// dirent file type to fs on-disk file type conversion
 /// Values not initialized explicitly are FT_UNKNOWN (0).
-static fs_ftype_by_dtype: __SlateAlign16<[u8; 16]> = __SlateAlign16({
-let mut __t0: [u8; 16] = unsafe { core::mem::zeroed() };
-__t0[1] = 5u8;
-__t0[2] = 3u8;
-__t0[4] = 2u8;
-__t0[6] = 4u8;
-__t0[8] = 1u8;
-__t0[10] = 7u8;
-__t0[12] = 6u8;
-__t0
-});
+static fs_ftype_by_dtype: __SlateAlign16<[u8; 16]> = __SlateAlign16(
+    [0u8, 5u8, 3u8, 0u8, 2u8, 0u8, 4u8, 0u8, 1u8, 0u8, 7u8, 0u8, 6u8, 0u8, 0u8, 0u8],
+);
 
 /// fs_umode_to_ftype() - file mode to on-disk file type.
 /// @mode: The file mode to convert.
@@ -1215,14 +1213,24 @@ __t0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fs_dirent.fs_umode_to_ftype")]
 extern "C" fn fs_umode_to_ftype(mode: u16) -> u8 {
-unsafe { fs_ftype_by_dtype.0[S_DT!(mode) as usize] }
+    fs_ftype_by_dtype.0[S_DT!(mode) as usize]
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_fs_ftype_to_dtype: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_fs_umode_to_ftype: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_fs_umode_to_dtype: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym fs_ftype_to_dtype, sym fs_umode_to_ftype, sym fs_umode_to_dtype, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_fs_ftype_to_dtype: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_fs_umode_to_ftype: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_fs_umode_to_dtype: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym fs_ftype_to_dtype,
+    sym fs_umode_to_ftype,
+    sym fs_umode_to_dtype,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_fs_umode_to_ftype_104: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u16) -> u8>, *mut ()>(Some(fs_umode_to_ftype)) };
+static mut __UNIQUE_ID_addressable_fs_umode_to_ftype_104: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u16) -> u8>, *mut ()>(
+        Some(fs_umode_to_ftype),
+    )
+};
 
 /// fs_umode_to_dtype() - file mode to dirent file type.
 /// @mode: The file mode to convert.
@@ -1243,9 +1251,13 @@ static mut __UNIQUE_ID_addressable_fs_umode_to_ftype_104: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fs_dirent.fs_umode_to_dtype")]
 extern "C" fn fs_umode_to_dtype(mode: u16) -> u8 {
-fs_ftype_to_dtype(fs_umode_to_ftype(mode) as u32)
+    fs_ftype_to_dtype(fs_umode_to_ftype(mode) as u32)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_fs_umode_to_dtype_105: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u16) -> u8>, *mut ()>(Some(fs_umode_to_dtype)) };
+static mut __UNIQUE_ID_addressable_fs_umode_to_dtype_105: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u16) -> u8>, *mut ()>(
+        Some(fs_umode_to_dtype),
+    )
+};

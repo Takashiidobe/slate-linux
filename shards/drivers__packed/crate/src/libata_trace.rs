@@ -2637,9 +2637,9 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2664,23 +2664,33 @@ statically_true!((($ux) as i64) >= 0)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__3 {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok__3 {
-($ux:expr, $uy:expr) => {
-__sign_use__3!($ux) & __sign_use__3!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__3!($ux) & __sign_use__3!($uy)
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2689,9 +2699,9 @@ macro_rules! is_signed_type {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 unsafe extern "C" {
@@ -2717,23 +2727,145 @@ struct seq_buf {
     len: u64,
 }
 
-
 fn seq_buf_used(s: *mut seq_buf) -> u32 {
-let mut __v0: u64;
-let __UNIQUE_ID_x__426: u64 = unsafe { (*s).len };
-let __UNIQUE_ID_y__427: u64 = unsafe { (*s).size };
-loop {
-if __types_ok__3!(__UNIQUE_ID_x__426, __UNIQUE_ID_y__427) == 0 {
-unsafe { __compiletime_assert_428() };
-unsafe { core::hint::unreachable_unchecked() };
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__426: u64 = unsafe { (*s).len };
+    let __UNIQUE_ID_y__427: u64 = unsafe { (*s).size };
+    if __types_ok__3!(__UNIQUE_ID_x__426, __UNIQUE_ID_y__427) == 0 {
+        unsafe { __compiletime_assert_428() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__426 < __UNIQUE_ID_y__427 {
+        __UNIQUE_ID_x__426
+    } else {
+        __UNIQUE_ID_y__427
+    };
+    __v0 as u32
 }
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__426 < __UNIQUE_ID_y__427 { __UNIQUE_ID_x__426 } else { __UNIQUE_ID_y__427 };
-__v0 as u32
-}
+
+const ATA_DMA_INTR: i32 = 4;
+
+const ATA_DMA_ERR: i32 = 2;
+
+const ATA_DMA_ACTIVE: i32 = 1;
+
+const ATA_BUSY: i32 = 128;
+
+const ATA_DRDY: i32 = 64;
+
+const ATA_DF: i32 = 32;
+
+const ATA_DSC: i32 = 16;
+
+const ATA_DRQ: i32 = 8;
+
+const ATA_CORR: i32 = 4;
+
+const ATA_SENSE: i32 = 2;
+
+const ATA_ERR: i32 = 1;
+
+const ATA_CMD_NCQ_NON_DATA: i32 = 99;
+
+const ATA_CMD_FPDMA_SEND: i32 = 100;
+
+const ATA_CMD_FPDMA_RECV: i32 = 101;
+
+const ATA_CMD_ZAC_MGMT_IN: i32 = 74;
+
+const ATA_CMD_ZAC_MGMT_OUT: i32 = 159;
+
+const ATA_SUBCMD_FPDMA_RECV_RD_LOG_DMA_EXT: i32 = 1;
+
+const ATA_SUBCMD_FPDMA_RECV_ZAC_MGMT_IN: i32 = 2;
+
+const ATA_SUBCMD_FPDMA_SEND_DSM: i32 = 0;
+
+const ATA_SUBCMD_FPDMA_SEND_WR_LOG_DMA_EXT: i32 = 2;
+
+const ATA_SUBCMD_NCQ_NON_DATA_ABORT_QUEUE: i32 = 0;
+
+const ATA_SUBCMD_NCQ_NON_DATA_SET_FEATURES: i32 = 5;
+
+const ATA_SUBCMD_NCQ_NON_DATA_ZERO_EXT: i32 = 6;
+
+const ATA_SUBCMD_NCQ_NON_DATA_ZAC_MGMT_OUT: i32 = 7;
+
+const ATA_SUBCMD_ZAC_MGMT_IN_REPORT_ZONES: i32 = 0;
+
+const ATA_SUBCMD_ZAC_MGMT_OUT_CLOSE_ZONE: i32 = 1;
+
+const ATA_SUBCMD_ZAC_MGMT_OUT_FINISH_ZONE: i32 = 2;
+
+const ATA_SUBCMD_ZAC_MGMT_OUT_OPEN_ZONE: i32 = 3;
+
+const ATA_SUBCMD_ZAC_MGMT_OUT_RESET_WRITE_POINTER: i32 = 4;
+
+const ATA_TFLAG_LBA48: i32 = 1;
+
+const ATA_TFLAG_ISADDR: i32 = 2;
+
+const ATA_TFLAG_DEVICE: i32 = 4;
+
+const ATA_TFLAG_WRITE: i32 = 8;
+
+const ATA_TFLAG_LBA: i32 = 16;
+
+const ATA_TFLAG_FUA: i32 = 32;
+
+const ATA_TFLAG_POLLING: i32 = 64;
+
+const ATA_QCFLAG_ACTIVE: i32 = 1;
+
+const ATA_QCFLAG_DMAMAP: i32 = 2;
+
+const ATA_QCFLAG_IO: i32 = 8;
+
+const ATA_QCFLAG_RESULT_TF: i32 = 16;
+
+const ATA_QCFLAG_CLEAR_EXCL: i32 = 32;
+
+const ATA_QCFLAG_QUIET: i32 = 64;
+
+const ATA_QCFLAG_RETRY: i32 = 128;
+
+const ATA_QCFLAG_EH: i32 = 65536;
+
+const ATA_QCFLAG_SENSE_VALID: i32 = 131072;
+
+const ATA_QCFLAG_EH_SCHEDULED: i32 = 262144;
+
+const ATA_EH_REVALIDATE: i32 = 1;
+
+const ATA_EH_SOFTRESET: i32 = 2;
+
+const ATA_EH_HARDRESET: i32 = 4;
+
+const ATA_EH_ENABLE_LINK: i32 = 8;
+
+const ATA_EH_PARK: i32 = 32;
+
+const AC_ERR_DEV: u32 = 1;
+
+const AC_ERR_HSM: u32 = 2;
+
+const AC_ERR_TIMEOUT: u32 = 4;
+
+const AC_ERR_MEDIA: u32 = 8;
+
+const AC_ERR_ATA_BUS: u32 = 16;
+
+const AC_ERR_HOST_BUS: u32 = 32;
+
+const AC_ERR_SYSTEM: u32 = 64;
+
+const AC_ERR_INVALID: u32 = 128;
+
+const AC_ERR_OTHER: u32 = 256;
+
+const AC_ERR_NODEV_HINT: u32 = 512;
+
+const AC_ERR_NCQ: u32 = 1024;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2744,290 +2876,330 @@ struct trace_seq {
     buffer: [u8; 8156],
 }
 
-
 fn trace_seq_buffer_ptr(s: *mut trace_seq) -> *mut u8 {
-unsafe { (*s).buffer.as_mut_ptr() as *mut u8 }.wrapping_offset(seq_buf_used(unsafe { core::ptr::addr_of_mut!((*s).seq) }) as isize)
+    unsafe {
+        (*s).buffer
+            .as_mut_ptr()
+            .wrapping_offset(seq_buf_used(core::ptr::addr_of_mut!((*s).seq)) as isize)
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn libata_trace_parse_status(p: *mut trace_seq, status: u8) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
-if (status as i32) & 128 != 0 {
-unsafe { trace_seq_printf(p, c"BUSY ".as_ptr() as *const u8) };
-}
-if (status as i32) & 64 != 0 {
-unsafe { trace_seq_printf(p, c"DRDY ".as_ptr() as *const u8) };
-}
-if (status as i32) & 32 != 0 {
-unsafe { trace_seq_printf(p, c"DF ".as_ptr() as *const u8) };
-}
-if (status as i32) & 16 != 0 {
-unsafe { trace_seq_printf(p, c"DSC ".as_ptr() as *const u8) };
-}
-if (status as i32) & 8 != 0 {
-unsafe { trace_seq_printf(p, c"DRQ ".as_ptr() as *const u8) };
-}
-if (status as i32) & 4 != 0 {
-unsafe { trace_seq_printf(p, c"CORR ".as_ptr() as *const u8) };
-}
-if (status as i32) & 2 != 0 {
-unsafe { trace_seq_printf(p, c"SENSE ".as_ptr() as *const u8) };
-}
-if (status as i32) & 1 != 0 {
-unsafe { trace_seq_printf(p, c"ERR ".as_ptr() as *const u8) };
-}
-unsafe { trace_seq_putc(p, 125u8) };
-unsafe { trace_seq_putc(p, 0u8) };
-ret
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn libata_trace_parse_host_stat(p: *mut trace_seq, host_stat: u8) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
-if (host_stat as i32) & 4 != 0 {
-unsafe { trace_seq_printf(p, c"INTR ".as_ptr() as *const u8) };
-}
-if (host_stat as i32) & 2 != 0 {
-unsafe { trace_seq_printf(p, c"ERR ".as_ptr() as *const u8) };
-}
-if (host_stat as i32) & 1 != 0 {
-unsafe { trace_seq_printf(p, c"ACTIVE ".as_ptr() as *const u8) };
-}
-unsafe { trace_seq_putc(p, 125u8) };
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
+    if (status as i32) & ATA_BUSY != 0 {
+        unsafe { trace_seq_printf(p, c"BUSY ".as_ptr() as *const u8) };
+    }
+    if (status as i32) & ATA_DRDY != 0 {
+        unsafe { trace_seq_printf(p, c"DRDY ".as_ptr() as *const u8) };
+    }
+    if (status as i32) & ATA_DF != 0 {
+        unsafe { trace_seq_printf(p, c"DF ".as_ptr() as *const u8) };
+    }
+    if (status as i32) & ATA_DSC != 0 {
+        unsafe { trace_seq_printf(p, c"DSC ".as_ptr() as *const u8) };
+    }
+    if (status as i32) & ATA_DRQ != 0 {
+        unsafe { trace_seq_printf(p, c"DRQ ".as_ptr() as *const u8) };
+    }
+    if (status as i32) & ATA_CORR != 0 {
+        unsafe { trace_seq_printf(p, c"CORR ".as_ptr() as *const u8) };
+    }
+    if (status as i32) & ATA_SENSE != 0 {
+        unsafe { trace_seq_printf(p, c"SENSE ".as_ptr() as *const u8) };
+    }
+    if (status as i32) & ATA_ERR != 0 {
+        unsafe { trace_seq_printf(p, c"ERR ".as_ptr() as *const u8) };
+    }
+    unsafe { trace_seq_putc(p, b'}') };
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn libata_trace_parse_eh_action(p: *mut trace_seq, eh_action: u32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-unsafe { trace_seq_printf(p, c"%x".as_ptr() as *const u8, eh_action) };
-if eh_action != 0 {
-unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
-if eh_action & 1 != 0 {
-unsafe { trace_seq_printf(p, c"REVALIDATE ".as_ptr() as *const u8) };
-}
-if eh_action & 6u32 != 0 {
-unsafe { trace_seq_printf(p, c"RESET ".as_ptr() as *const u8) };
-} else {
-if eh_action & 2 != 0 {
-unsafe { trace_seq_printf(p, c"SOFTRESET ".as_ptr() as *const u8) };
-} else {
-if eh_action & 4 != 0 {
-unsafe { trace_seq_printf(p, c"HARDRESET ".as_ptr() as *const u8) };
-}
-}
-}
-if eh_action & 8 != 0 {
-unsafe { trace_seq_printf(p, c"ENABLE_LINK ".as_ptr() as *const u8) };
-}
-if eh_action & 32 != 0 {
-unsafe { trace_seq_printf(p, c"PARK ".as_ptr() as *const u8) };
-}
-unsafe { trace_seq_putc(p, 125u8) };
-}
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+extern "C" fn libata_trace_parse_host_stat(
+    p: *mut trace_seq,
+    host_stat: u8,
+) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
+    if (host_stat as i32) & ATA_DMA_INTR != 0 {
+        unsafe { trace_seq_printf(p, c"INTR ".as_ptr() as *const u8) };
+    }
+    if (host_stat as i32) & ATA_DMA_ERR != 0 {
+        unsafe { trace_seq_printf(p, c"ERR ".as_ptr() as *const u8) };
+    }
+    if (host_stat as i32) & ATA_DMA_ACTIVE != 0 {
+        unsafe { trace_seq_printf(p, c"ACTIVE ".as_ptr() as *const u8) };
+    }
+    unsafe { trace_seq_putc(p, b'}') };
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn libata_trace_parse_eh_err_mask(p: *mut trace_seq, eh_err_mask: u32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-unsafe { trace_seq_printf(p, c"%x".as_ptr() as *const u8, eh_err_mask) };
-if eh_err_mask != 0 {
-unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
-if eh_err_mask & 1 != 0 {
-unsafe { trace_seq_printf(p, c"DEV ".as_ptr() as *const u8) };
-}
-if eh_err_mask & 2 != 0 {
-unsafe { trace_seq_printf(p, c"HSM ".as_ptr() as *const u8) };
-}
-if eh_err_mask & 4 != 0 {
-unsafe { trace_seq_printf(p, c"TIMEOUT ".as_ptr() as *const u8) };
-}
-if eh_err_mask & 8 != 0 {
-unsafe { trace_seq_printf(p, c"MEDIA ".as_ptr() as *const u8) };
-}
-if eh_err_mask & 16 != 0 {
-unsafe { trace_seq_printf(p, c"ATA_BUS ".as_ptr() as *const u8) };
-}
-if eh_err_mask & 32 != 0 {
-unsafe { trace_seq_printf(p, c"HOST_BUS ".as_ptr() as *const u8) };
-}
-if eh_err_mask & 64 != 0 {
-unsafe { trace_seq_printf(p, c"SYSTEM ".as_ptr() as *const u8) };
-}
-if eh_err_mask & 128 != 0 {
-unsafe { trace_seq_printf(p, c"INVALID ".as_ptr() as *const u8) };
-}
-if eh_err_mask & 256 != 0 {
-unsafe { trace_seq_printf(p, c"OTHER ".as_ptr() as *const u8) };
-}
-if eh_err_mask & 512 != 0 {
-unsafe { trace_seq_printf(p, c"NODEV_HINT ".as_ptr() as *const u8) };
-}
-if eh_err_mask & 1024 != 0 {
-unsafe { trace_seq_printf(p, c"NCQ ".as_ptr() as *const u8) };
-}
-unsafe { trace_seq_putc(p, 125u8) };
-}
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+extern "C" fn libata_trace_parse_eh_action(
+    p: *mut trace_seq,
+    eh_action: u32,
+) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    unsafe { trace_seq_printf(p, c"%x".as_ptr() as *const u8, eh_action) };
+    if eh_action != 0 {
+        unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
+        if eh_action & (ATA_EH_REVALIDATE as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"REVALIDATE ".as_ptr() as *const u8) };
+        }
+        if eh_action & ((ATA_EH_SOFTRESET | ATA_EH_HARDRESET) as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"RESET ".as_ptr() as *const u8) };
+        } else {
+            if eh_action & (ATA_EH_SOFTRESET as u32) != 0 {
+                unsafe { trace_seq_printf(p, c"SOFTRESET ".as_ptr() as *const u8) };
+            } else {
+                if eh_action & (ATA_EH_HARDRESET as u32) != 0 {
+                    unsafe { trace_seq_printf(p, c"HARDRESET ".as_ptr() as *const u8) };
+                }
+            }
+        }
+        if eh_action & (ATA_EH_ENABLE_LINK as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"ENABLE_LINK ".as_ptr() as *const u8) };
+        }
+        if eh_action & (ATA_EH_PARK as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"PARK ".as_ptr() as *const u8) };
+        }
+        unsafe { trace_seq_putc(p, b'}') };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn libata_trace_parse_qc_flags(p: *mut trace_seq, qc_flags: u32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-unsafe { trace_seq_printf(p, c"%x".as_ptr() as *const u8, qc_flags) };
-if qc_flags != 0 {
-unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
-if qc_flags & 1 != 0 {
-unsafe { trace_seq_printf(p, c"ACTIVE ".as_ptr() as *const u8) };
-}
-if qc_flags & 2 != 0 {
-unsafe { trace_seq_printf(p, c"DMAMAP ".as_ptr() as *const u8) };
-}
-if qc_flags & 8 != 0 {
-unsafe { trace_seq_printf(p, c"IO ".as_ptr() as *const u8) };
-}
-if qc_flags & 16 != 0 {
-unsafe { trace_seq_printf(p, c"RESULT_TF ".as_ptr() as *const u8) };
-}
-if qc_flags & 32 != 0 {
-unsafe { trace_seq_printf(p, c"CLEAR_EXCL ".as_ptr() as *const u8) };
-}
-if qc_flags & 64 != 0 {
-unsafe { trace_seq_printf(p, c"QUIET ".as_ptr() as *const u8) };
-}
-if qc_flags & 128 != 0 {
-unsafe { trace_seq_printf(p, c"RETRY ".as_ptr() as *const u8) };
-}
-if qc_flags & 65536 != 0 {
-unsafe { trace_seq_printf(p, c"FAILED ".as_ptr() as *const u8) };
-}
-if qc_flags & 131072 != 0 {
-unsafe { trace_seq_printf(p, c"SENSE_VALID ".as_ptr() as *const u8) };
-}
-if qc_flags & 262144 != 0 {
-unsafe { trace_seq_printf(p, c"EH_SCHEDULED ".as_ptr() as *const u8) };
-}
-unsafe { trace_seq_putc(p, 125u8) };
-}
-unsafe { trace_seq_putc(p, 0u8) };
-ret
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn libata_trace_parse_tf_flags(p: *mut trace_seq, tf_flags: u32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-unsafe { trace_seq_printf(p, c"%x".as_ptr() as *const u8, tf_flags) };
-if tf_flags != 0 {
-unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
-if tf_flags & 1 != 0 {
-unsafe { trace_seq_printf(p, c"LBA48 ".as_ptr() as *const u8) };
-}
-if tf_flags & 2 != 0 {
-unsafe { trace_seq_printf(p, c"ISADDR ".as_ptr() as *const u8) };
-}
-if tf_flags & 4 != 0 {
-unsafe { trace_seq_printf(p, c"DEV ".as_ptr() as *const u8) };
-}
-if tf_flags & 8 != 0 {
-unsafe { trace_seq_printf(p, c"WRITE ".as_ptr() as *const u8) };
-}
-if tf_flags & 16 != 0 {
-unsafe { trace_seq_printf(p, c"LBA ".as_ptr() as *const u8) };
-}
-if tf_flags & 32 != 0 {
-unsafe { trace_seq_printf(p, c"FUA ".as_ptr() as *const u8) };
-}
-if tf_flags & 64 != 0 {
-unsafe { trace_seq_printf(p, c"POLL ".as_ptr() as *const u8) };
-}
-unsafe { trace_seq_putc(p, 125u8) };
-}
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+extern "C" fn libata_trace_parse_eh_err_mask(
+    p: *mut trace_seq,
+    eh_err_mask: u32,
+) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    unsafe { trace_seq_printf(p, c"%x".as_ptr() as *const u8, eh_err_mask) };
+    if eh_err_mask != 0 {
+        unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
+        if eh_err_mask & AC_ERR_DEV != 0 {
+            unsafe { trace_seq_printf(p, c"DEV ".as_ptr() as *const u8) };
+        }
+        if eh_err_mask & AC_ERR_HSM != 0 {
+            unsafe { trace_seq_printf(p, c"HSM ".as_ptr() as *const u8) };
+        }
+        if eh_err_mask & AC_ERR_TIMEOUT != 0 {
+            unsafe { trace_seq_printf(p, c"TIMEOUT ".as_ptr() as *const u8) };
+        }
+        if eh_err_mask & AC_ERR_MEDIA != 0 {
+            unsafe { trace_seq_printf(p, c"MEDIA ".as_ptr() as *const u8) };
+        }
+        if eh_err_mask & AC_ERR_ATA_BUS != 0 {
+            unsafe { trace_seq_printf(p, c"ATA_BUS ".as_ptr() as *const u8) };
+        }
+        if eh_err_mask & AC_ERR_HOST_BUS != 0 {
+            unsafe { trace_seq_printf(p, c"HOST_BUS ".as_ptr() as *const u8) };
+        }
+        if eh_err_mask & AC_ERR_SYSTEM != 0 {
+            unsafe { trace_seq_printf(p, c"SYSTEM ".as_ptr() as *const u8) };
+        }
+        if eh_err_mask & AC_ERR_INVALID != 0 {
+            unsafe { trace_seq_printf(p, c"INVALID ".as_ptr() as *const u8) };
+        }
+        if eh_err_mask & AC_ERR_OTHER != 0 {
+            unsafe { trace_seq_printf(p, c"OTHER ".as_ptr() as *const u8) };
+        }
+        if eh_err_mask & AC_ERR_NODEV_HINT != 0 {
+            unsafe { trace_seq_printf(p, c"NODEV_HINT ".as_ptr() as *const u8) };
+        }
+        if eh_err_mask & AC_ERR_NCQ != 0 {
+            unsafe { trace_seq_printf(p, c"NCQ ".as_ptr() as *const u8) };
+        }
+        unsafe { trace_seq_putc(p, b'}') };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn libata_trace_parse_subcmd(p: *mut trace_seq, cmd: u8, feature: u8, hob_nsect: u8) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-match cmd as i32 {
-101 => {
-match (hob_nsect as i32) & 95 {
-1 => {
-unsafe { trace_seq_printf(p, c" READ_LOG_DMA_EXT".as_ptr() as *const u8) };
+extern "C" fn libata_trace_parse_qc_flags(
+    p: *mut trace_seq,
+    qc_flags: u32,
+) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    unsafe { trace_seq_printf(p, c"%x".as_ptr() as *const u8, qc_flags) };
+    if qc_flags != 0 {
+        unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
+        if qc_flags & (ATA_QCFLAG_ACTIVE as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"ACTIVE ".as_ptr() as *const u8) };
+        }
+        if qc_flags & (ATA_QCFLAG_DMAMAP as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"DMAMAP ".as_ptr() as *const u8) };
+        }
+        if qc_flags & (ATA_QCFLAG_IO as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"IO ".as_ptr() as *const u8) };
+        }
+        if qc_flags & (ATA_QCFLAG_RESULT_TF as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"RESULT_TF ".as_ptr() as *const u8) };
+        }
+        if qc_flags & (ATA_QCFLAG_CLEAR_EXCL as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"CLEAR_EXCL ".as_ptr() as *const u8) };
+        }
+        if qc_flags & (ATA_QCFLAG_QUIET as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"QUIET ".as_ptr() as *const u8) };
+        }
+        if qc_flags & (ATA_QCFLAG_RETRY as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"RETRY ".as_ptr() as *const u8) };
+        }
+        if qc_flags & (ATA_QCFLAG_EH as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"FAILED ".as_ptr() as *const u8) };
+        }
+        if qc_flags & (ATA_QCFLAG_SENSE_VALID as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"SENSE_VALID ".as_ptr() as *const u8) };
+        }
+        if qc_flags & (ATA_QCFLAG_EH_SCHEDULED as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"EH_SCHEDULED ".as_ptr() as *const u8) };
+        }
+        unsafe { trace_seq_putc(p, b'}') };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
-2 => {
-unsafe { trace_seq_printf(p, c" ZAC_MGMT_IN".as_ptr() as *const u8) };
+
+#[unsafe(no_mangle)]
+extern "C" fn libata_trace_parse_tf_flags(
+    p: *mut trace_seq,
+    tf_flags: u32,
+) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    unsafe { trace_seq_printf(p, c"%x".as_ptr() as *const u8, tf_flags) };
+    if tf_flags != 0 {
+        unsafe { trace_seq_printf(p, c"{ ".as_ptr() as *const u8) };
+        if tf_flags & (ATA_TFLAG_LBA48 as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"LBA48 ".as_ptr() as *const u8) };
+        }
+        if tf_flags & (ATA_TFLAG_ISADDR as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"ISADDR ".as_ptr() as *const u8) };
+        }
+        if tf_flags & (ATA_TFLAG_DEVICE as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"DEV ".as_ptr() as *const u8) };
+        }
+        if tf_flags & (ATA_TFLAG_WRITE as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"WRITE ".as_ptr() as *const u8) };
+        }
+        if tf_flags & (ATA_TFLAG_LBA as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"LBA ".as_ptr() as *const u8) };
+        }
+        if tf_flags & (ATA_TFLAG_FUA as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"FUA ".as_ptr() as *const u8) };
+        }
+        if tf_flags & (ATA_TFLAG_POLLING as u32) != 0 {
+            unsafe { trace_seq_printf(p, c"POLL ".as_ptr() as *const u8) };
+        }
+        unsafe { trace_seq_putc(p, b'}') };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
-_ => {
-}
-}
-}
-100 => {
-match (hob_nsect as i32) & 95 {
-2 => {
-unsafe { trace_seq_printf(p, c" WRITE_LOG_DMA_EXT".as_ptr() as *const u8) };
-}
-0 => {
-unsafe { trace_seq_printf(p, c" DATASET_MANAGEMENT".as_ptr() as *const u8) };
-}
-_ => {
-}
-}
-}
-99 => {
-match feature as i32 {
-0 => {
-unsafe { trace_seq_printf(p, c" ABORT_QUEUE".as_ptr() as *const u8) };
-}
-5 => {
-unsafe { trace_seq_printf(p, c" SET_FEATURES".as_ptr() as *const u8) };
-}
-6 => {
-unsafe { trace_seq_printf(p, c" ZERO_EXT".as_ptr() as *const u8) };
-}
-7 => {
-unsafe { trace_seq_printf(p, c" ZAC_MGMT_OUT".as_ptr() as *const u8) };
-}
-_ => {
-}
-}
-}
-74 => {
-match feature as i32 {
-0 => {
-unsafe { trace_seq_printf(p, c" REPORT_ZONES".as_ptr() as *const u8) };
-}
-_ => {
-}
-}
-}
-159 => {
-match feature as i32 {
-1 => {
-unsafe { trace_seq_printf(p, c" CLOSE_ZONE".as_ptr() as *const u8) };
-}
-2 => {
-unsafe { trace_seq_printf(p, c" FINISH_ZONE".as_ptr() as *const u8) };
-}
-3 => {
-unsafe { trace_seq_printf(p, c" OPEN_ZONE".as_ptr() as *const u8) };
-}
-4 => {
-unsafe { trace_seq_printf(p, c" RESET_WRITE_POINTER".as_ptr() as *const u8) };
-}
-_ => {
-}
-}
-}
-_ => {
-}
-}
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+
+#[unsafe(no_mangle)]
+extern "C" fn libata_trace_parse_subcmd(
+    p: *mut trace_seq,
+    cmd: u8,
+    feature: u8,
+    hob_nsect: u8,
+) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    match cmd as i32 {
+        ATA_CMD_FPDMA_RECV => {
+            match (hob_nsect as i32) & 0x5f {
+                ATA_SUBCMD_FPDMA_RECV_RD_LOG_DMA_EXT => {
+                    unsafe {
+                        trace_seq_printf(p, c" READ_LOG_DMA_EXT".as_ptr() as *const u8)
+                    };
+                }
+                ATA_SUBCMD_FPDMA_RECV_ZAC_MGMT_IN => {
+                    unsafe {
+                        trace_seq_printf(p, c" ZAC_MGMT_IN".as_ptr() as *const u8)
+                    };
+                }
+                _ => {}
+            }
+        }
+        ATA_CMD_FPDMA_SEND => {
+            match (hob_nsect as i32) & 0x5f {
+                ATA_SUBCMD_FPDMA_SEND_WR_LOG_DMA_EXT => {
+                    unsafe {
+                        trace_seq_printf(p, c" WRITE_LOG_DMA_EXT".as_ptr() as *const u8)
+                    };
+                }
+                ATA_SUBCMD_FPDMA_SEND_DSM => {
+                    unsafe {
+                        trace_seq_printf(p, c" DATASET_MANAGEMENT".as_ptr() as *const u8)
+                    };
+                }
+                _ => {}
+            }
+        }
+        ATA_CMD_NCQ_NON_DATA => {
+            match feature as i32 {
+                ATA_SUBCMD_NCQ_NON_DATA_ABORT_QUEUE => {
+                    unsafe {
+                        trace_seq_printf(p, c" ABORT_QUEUE".as_ptr() as *const u8)
+                    };
+                }
+                ATA_SUBCMD_NCQ_NON_DATA_SET_FEATURES => {
+                    unsafe {
+                        trace_seq_printf(p, c" SET_FEATURES".as_ptr() as *const u8)
+                    };
+                }
+                ATA_SUBCMD_NCQ_NON_DATA_ZERO_EXT => {
+                    unsafe { trace_seq_printf(p, c" ZERO_EXT".as_ptr() as *const u8) };
+                }
+                ATA_SUBCMD_NCQ_NON_DATA_ZAC_MGMT_OUT => {
+                    unsafe {
+                        trace_seq_printf(p, c" ZAC_MGMT_OUT".as_ptr() as *const u8)
+                    };
+                }
+                _ => {}
+            }
+        }
+        ATA_CMD_ZAC_MGMT_IN => {
+            match feature as i32 {
+                ATA_SUBCMD_ZAC_MGMT_IN_REPORT_ZONES => {
+                    unsafe {
+                        trace_seq_printf(p, c" REPORT_ZONES".as_ptr() as *const u8)
+                    };
+                }
+                _ => {}
+            }
+        }
+        ATA_CMD_ZAC_MGMT_OUT => {
+            match feature as i32 {
+                ATA_SUBCMD_ZAC_MGMT_OUT_CLOSE_ZONE => {
+                    unsafe { trace_seq_printf(p, c" CLOSE_ZONE".as_ptr() as *const u8) };
+                }
+                ATA_SUBCMD_ZAC_MGMT_OUT_FINISH_ZONE => {
+                    unsafe {
+                        trace_seq_printf(p, c" FINISH_ZONE".as_ptr() as *const u8)
+                    };
+                }
+                ATA_SUBCMD_ZAC_MGMT_OUT_OPEN_ZONE => {
+                    unsafe { trace_seq_printf(p, c" OPEN_ZONE".as_ptr() as *const u8) };
+                }
+                ATA_SUBCMD_ZAC_MGMT_OUT_RESET_WRITE_POINTER => {
+                    unsafe {
+                        trace_seq_printf(
+                            p,
+                            c" RESET_WRITE_POINTER".as_ptr() as *const u8,
+                        )
+                    };
+                }
+                _ => {}
+            }
+        }
+        _ => {}
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }

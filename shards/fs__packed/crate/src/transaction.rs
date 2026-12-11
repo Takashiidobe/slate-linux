@@ -97,12 +97,10 @@
 //! and round up.
 //!
 //! Return: dividend / divisor rounded up
-//! Parameters used to convert the timespec values:
 //! AUX clock support. AUXiliary clocks are dynamically configured by
 //! enabling a clock ID. These clock can be steered independently of the
 //! core timekeeper. The kernel can support up to 8 auxiliary clocks, but
 //! the actual limit depends on eventual architecture constraints vs. VDSO.
-//! Internal kernel timer frequency
 //! Sign Flag
 //! Force a compilation error if condition is true, but also produce a
 //! result (of value 0 and type int), so the expression can be used
@@ -184,10 +182,6 @@
 //! strlen("ratelimit") + 1
 //! label
 //! Bit size and mask of CPU number stored in the per CPU data (and TSC_AUX)
-//! PAGE_SHIFT determines the page size.
-//!
-//! Note: This definition is required because PAGE_SHIFT is used
-//! in several places throughout the codebase.
 //! This counts to 15. Any more, it will return 16th argument.
 //! The generic per-CPU infrastrucutre is not suitable for
 //! reading const-qualified variables.
@@ -209,16 +203,6 @@
 //! virt_to_page(kaddr) returns a valid pointer if and only if
 //! virt_addr_valid(kaddr) returns true.
 //! Prevent speculative execution past this barrier.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
@@ -300,27 +284,6 @@
 //! Returns the number of characters copied in @dst (not including the
 //! trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
 //! truncated.
-//! __sign_use for integer expressions:
-//!   bit #0 set if ok for unsigned comparisons
-//!   bit #1 set if ok for signed comparisons
-//!
-//! In particular, statically non-negative signed integer expressions
-//! are ok for both.
-//!
-//! NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
-//! in expressions, and are accepted for signed conversions for now.
-//! This is debatable.
-//!
-//! Note that 'x' is the original expression, and 'ux' is the unique variable
-//! that contains the value.
-//!
-//! We use 'ux' for pure type checking, and 'x' for when we need to look at the
-//! value (but without evaluating it for side effects!
-//! Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
-//!
-//! Pointers end up being checked by the normal C type rules at the actual
-//! comparison, and these expressions only need to be careful to not cause
-//! warnings for pointer use.
 //! container_of - cast a member of a structure out to the containing structure
 //! @ptr:	the pointer to the member.
 //! @type:	the type of the container struct this is embedded in.
@@ -567,9 +530,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -963,13 +923,6 @@
 // - The equality comparison to "sizeof(int)" therefore depends on (x):
 //     sizeof(int) == sizeof(int)     (x) was a constant expression
 //     sizeof(int) != sizeof(void)    (x) was not a constant expression
-// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-// bool and also pointer types.
-// Useful shorthand for "is this condition known at compile-time?"
-//
-// Note that the condition may involve non-constant values,
-// but the compiler may know enough about the details of the
-// values to determine that the condition is statically true.
 // Similar to statically_true() but produces a constant expression
 //
 // To be used in conjunction with macros, such as BUILD_BUG_ON_ZERO(),
@@ -1118,30 +1071,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_emerg - Print an emergency-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1335,19 +1264,12 @@
 // bf(4) = 3
 // ... and so on.
 // No such file or directory
-// I/O error
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
-// Device or resource busy
-// Invalid argument
 // Text file busy
-// No space left on device
-// Read-only file system
 // Operation not supported on transport endpoint
-// Structure needs cleaning
 // Memory page has hardware error
 // Operation is not supported
 // An exchange-type operation, which takes a value and a pointer, and
@@ -1363,37 +1285,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1817,212 +1709,405 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
-}
-
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
+const BJ_Forget: i32 = 2i32;
+
+const BJ_Metadata: i32 = 1i32;
+
+const BJ_None: i32 = 0i32;
+
+const BJ_Reserved: i32 = 4i32;
+
+const BJ_Shadow: i32 = 3i32;
+
+const BJ_Types: i32 = 5i32;
+
 macro_rules! BUFFER_TRACE {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 /// BUILD_BUG_ON_INVALID() permits the compiler to check the validity of the
 /// expression but avoids the generation of any code, even if that expression
 /// has side-effects.
 macro_rules! BUILD_BUG_ON_INVALID {
-() => {
-};
+    () => {
+        core::mem::size_of::<i64>() as u64;
+    };
 }
+
+const EBUSY: i32 = 16i32;
+
+const EINVAL: i32 = 22i32;
+
+const EIO: i32 = 5i32;
+
+const ENOMEM: i32 = 12i32;
+
+const ENOSPC: i32 = 28i32;
+
+const EROFS: i32 = 30i32;
+
+const EUCLEAN: i32 = 117i32;
+
+macro_rules! GFP_NOFS {
+    () => {
+        ((BIT!(___GFP_DIRECT_RECLAIM_BIT as i32)
+            | BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            | (BIT!(___GFP_IO_BIT as i32) as u32)
+    };
+}
+
+const HZ: i32 = 1000i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
-macro_rules! JBUFFER_TRACE {
-() => {
-while false {
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
-};
+
+const JBD2_ABORT: i32 = 0x002i32;
+
+const JBD2_ACK_ERR: i32 = 0x004i32;
+
+const JBD2_UNMOUNT: i32 = 0x001i32;
+
+macro_rules! JBUFFER_TRACE {
+    () => {};
+}
+
+const JI_WAIT_DATA: i32 = 1i32 << 2i32;
+
+const JI_WRITE_DATA: i32 = 1i32 << 1i32;
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const LLONG_MAX: i64 = (!0u64 >> 1i32) as i64;
+
+/// Change timeval to jiffies, trying to avoid the
+/// most obvious overflows..
+///
+/// And some not so obvious.
+///
+/// Note that we don't want to return LONG_MAX, because
+/// for various timeout reasons we often end up having
+/// to wait "jiffies+1" in order to guarantee that we wait
+/// at _least_ "jiffies" - so "jiffies+1" had better still
+/// be positive.
+macro_rules! MAX_JIFFY_OFFSET {
+    () => {
+        (((!0u64 >> 1i32) as i64) >> 1i32).wrapping_sub(1)
+    };
+}
+
+const MSEC_PER_SEC: i64 = 1000i64;
+
+const PAGE_SHIFT: i32 = 12i32;
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
 }
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! PFN_PHYS {
-($x:expr) => {
-(($x) as u64) << 12i32
-};
+    ($x:expr) => {
+        (($x) as u64) << 12i32
+    };
 }
 
+const PF_MEMALLOC_NOFS: i32 = 0x00040000i32;
+
+const PF_MEMALLOC: i32 = 0x00000800i32;
+
 macro_rules! RCU_LOCKDEP_WARN {
-($c:expr) => {
-loop {
-let __v: bool = false && $c;
-if !__v {
-break;
-}
-}
-};
+    ($c:expr) => {
+        loop {
+            let __v: bool = if 0i32 != 0i32 {
+                $c
+            } else {
+                false
+            };
+            if !__v {
+                break;
+            }
+        }
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
+/// define SLAB_HWCACHE_ALIGN - Align objects on cache line boundaries.
+///
+/// Sufficiently large objects are aligned on cache line boundary. For object
+/// size smaller than a half of cache line size, the alignment is on the half of
+/// cache line size. In general, if object size is smaller than 1/2^n of cache
+/// line size, the alignment is adjusted to 1/2^n.
+///
+/// If explicit alignment is also requested by the respective
+/// &struct kmem_cache_args field, the greater of both is alignments is applied.
+macro_rules! SLAB_HWCACHE_ALIGN {
+    () => {
+        __SLAB_FLAG_BIT!(_SLAB_HWCACHE_ALIGN as i32)
+    };
+}
+
+/// Objects are short-lived
+macro_rules! SLAB_TEMPORARY {
+    () => {
+        __SLAB_FLAG_BIT!(_SLAB_RECLAIM_ACCOUNT as i32)
+    };
+}
+
+const SRCU_READ_FLAVOR_FAST: i32 = 0x4i32;
+
+const TASK_UNINTERRUPTIBLE: i32 = 0x00000002i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! VM_BUG_ON_PGFLAGS {
-() => {
-BUILD_BUG_ON_INVALID!();
-};
+    () => {
+        BUILD_BUG_ON_INVALID!();
+    };
 }
 
 macro_rules! ZERO_OR_NULL_PTR {
-($x:expr) => {
-(($x) as u64) <= ((16i32 as *mut ()) as u64)
-};
+    ($x:expr) => {
+        (($x) as u64) <= ((16i32 as *mut ()) as u64)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_FS {
+    () => {
+        BIT!(___GFP_FS_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_NOFAIL {
+    () => {
+        BIT!(___GFP_NOFAIL_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
 }
 
 macro_rules! __READ_ONCE {
-($x:expr) => {
-unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i32) }
-};
+    ($x:expr) => {
+        unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i32) }
+    };
 }
 
 macro_rules! __SLAB_FLAG_BIT {
-($nr:expr) => {
-1u32 << $nr
-};
+    ($nr:expr) => {
+        (1u32 << $nr) as u32
+    };
 }
 
-macro_rules! __WRITE_ONCE__6 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i32, $val) };
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
-}
-}
-};
+macro_rules! __WRITE_ONCE__24 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut transaction_s,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! __WRITE_ONCE__25 {
-($x:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut transaction_s, core::ptr::null_mut::<transaction_s>()) };
-if true {
-break;
+    ($x:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut transaction_s,
+                core::ptr::null_mut::<transaction_s>(),
+            )
+        };
+    };
 }
-}
-};
+
+macro_rules! __WRITE_ONCE {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! __WRITE_ONCE__8 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, $val)
+        };
+    };
 }
 
-macro_rules! __WRITE_ONCE__27 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut transaction_s, $val) };
-if true {
-break;
-}
-}
-};
+macro_rules! __WRITE_ONCE__5 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i32, $val)
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
+}
+
+macro_rules! ___wait_is_interruptible {
+    ($state:expr) => {
+        !(1i32 != 0i32) || ($state) & (0x00000001 | 0x00000100) != 0
+    };
 }
 
 /// __acquire() - function to acquire context lock exclusively
@@ -2030,16 +2115,13 @@ macro_rules! ____or {
 ///
 /// No-op function that acquires the given context lock instance @x exclusively.
 macro_rules! __acquire {
-() => {
-__acquire_ctx_lock!();
-};
+    () => {
+        __acquire_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// __acquire_shared() - function to acquire context lock shared
@@ -2048,51 +2130,51 @@ while false {
 /// No-op function that acquires the given context lock instance @x with shared
 /// access.
 macro_rules! __acquire_shared {
-() => {
-__acquire_shared_ctx_lock!();
-};
+    () => {
+        __acquire_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_shared_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! __assume_ctx_lock {
-($var:expr) => {
-loop {
-$var;
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! __cmp_once__4 {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = $x;
-let __v3: $type = ($y) as $type;
-__v = if __v2 > __v3 { __v2 } else { __v3 };
-__v
-}
-};
+    ($var:expr) => {
+        $var;
+    };
 }
 
 macro_rules! __cmp_once__3 {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = $x;
-let __v3: $type = ($y) as $type;
-__v = if __v2 < __v3 { __v2 } else { __v3 };
-__v
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = $x;
+            let __UNIQUE_ID_y__1: $type = ($y) as $type;
+            __v = if __UNIQUE_ID_x__1 < __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
-};
+
+macro_rules! __cmp_once__4 {
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = $x;
+            let __UNIQUE_ID_y__1: $type = ($y) as $type;
+            __v = if __UNIQUE_ID_x__1 > __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2102,64 +2184,137 @@ __v
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
+}
+
+macro_rules! __is_nonneg {
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__23 {
-() => {
-((const { core::mem::size_of::<*mut transaction_s>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__21 {
+    () => {
+        ((const { core::mem::size_of::<*mut transaction_s>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__7 {
-() => {
-((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__9 {
-() => {
-((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__10 {
+    () => {
+        ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
+}
+
+/// Is this type a native word size -- useful for atomic operations
+macro_rules! __native_word__6 {
+    () => {
+        ((const { core::mem::size_of::<*mut ()>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __release() - function to release context lock exclusively
@@ -2167,16 +2322,13 @@ ____or!()
 ///
 /// No-op function that releases the given context lock instance @x.
 macro_rules! __release {
-() => {
-__release_ctx_lock!();
-};
+    () => {
+        __release_ctx_lock!();
+    };
 }
 
 macro_rules! __release_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// __release_shared() - function to release context lock shared
@@ -2185,62 +2337,62 @@ while false {
 /// No-op function that releases the given context lock instance @x with shared
 /// access.
 macro_rules! __release_shared {
-() => {
-__release_shared_ctx_lock!();
-};
+    () => {
+        __release_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __release_shared_ctx_lock {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// __sign_use for integer expressions:
+///   bit #0 set if ok for unsigned comparisons
+///   bit #1 set if ok for signed comparisons
+///
+/// In particular, statically non-negative signed integer expressions
+/// are ok for both.
+///
+/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
+/// in expressions, and are accepted for signed conversions for now.
+/// This is debatable.
+///
+/// Note that 'x' is the original expression, and 'ux' is the unique variable
+/// that contains the value.
+///
+/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
+/// value (but without evaluating it for side effects!
+/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
+///
+/// Pointers end up being checked by the normal C type rules at the actual
+/// comparison, and these expressions only need to be careful to not cause
+/// warnings for pointer use.
+macro_rules! __sign_use {
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
+}
+
+macro_rules! __types_ok {
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! __va {
-($x:expr) => {
-(($x) as u64).wrapping_add(unsafe { page_offset_base }) as *mut ()
-};
-}
-
-/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
-/// @ptr and is invoked once before a percpu area is accessed by all
-/// accessors and operations.  This is performed in the generic part of
-/// percpu and arch overrides don't need to worry about it; however, if an
-/// arch wants to implement an arch-specific percpu accessor or operation,
-/// it may use __verify_pcpu_ptr() to verify the parameters.
-///
-/// + 0 is required in order to convert the pointer type from a
-/// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__2 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<__SlateRecord_types_h_197>() as *const ();
-if true {
-break;
-}
-}
-};
-}
-
-/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
-/// @ptr and is invoked once before a percpu area is accessed by all
-/// accessors and operations.  This is performed in the generic part of
-/// percpu and arch overrides don't need to worry about it; however, if an
-/// arch wants to implement an arch-specific percpu accessor or operation,
-/// it may use __verify_pcpu_ptr() to verify the parameters.
-///
-/// + 0 is required in order to convert the pointer type from a
-/// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__3 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i64>() as *const ();
-if true {
-break;
-}
-}
-};
+    ($x:expr) => {
+        (($x) as u64).wrapping_add(unsafe { page_offset_base }) as *mut ()
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2253,55 +2405,254 @@ break;
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
+
+/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
+/// @ptr and is invoked once before a percpu area is accessed by all
+/// accessors and operations.  This is performed in the generic part of
+/// percpu and arch overrides don't need to worry about it; however, if an
+/// arch wants to implement an arch-specific percpu accessor or operation,
+/// it may use __verify_pcpu_ptr() to verify the parameters.
+///
+/// + 0 is required in order to convert the pointer type from a
+/// potential array type to a pointer to a single item of the array.
+macro_rules! __verify_pcpu_ptr__2 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<__SlateRecord_types_h_195>()
+            as *const ();
+        __vpp_verify;
+    };
 }
-};
+
+/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
+/// @ptr and is invoked once before a percpu area is accessed by all
+/// accessors and operations.  This is performed in the generic part of
+/// percpu and arch overrides don't need to worry about it; however, if an
+/// arch wants to implement an arch-specific percpu accessor or operation,
+/// it may use __verify_pcpu_ptr() to verify the parameters.
+///
+/// + 0 is required in order to convert the pointer type from a
+/// potential array type to a pointer to a single item of the array.
+macro_rules! __verify_pcpu_ptr__3 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<i64>() as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// Remapping spinlock architecture specific functions to the corresponding
 /// queued spinlock functions.
 macro_rules! arch_spin_is_locked {
-($l:expr) => {
-queued_spin_is_locked($l)
-};
+    ($l:expr) => {
+        queued_spin_is_locked($l)
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__5 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                generic_test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__16 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_a39e427d3b6c2df4($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                generic_test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__3 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: bool = if 1i32 != 0i32 && 0i32 != 0i32 {
+                (($addr) as u64) != 0
+            } else {
+                false
+            };
+            let __v2: i32 = if __v && 0i32 != 0i32 {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v2
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__2 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 0i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__4 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// data_race - mark an expression as containing intentional data races
+///
+/// This data_race() macro is useful for situations in which data races
+/// should be forgiven.  One example is diagnostic code that accesses
+/// shared variables but is not a part of the core synchronization design.
+/// For example, if accesses to a given variable are protected by a lock,
+/// except for diagnostic code, then the accesses under the lock should
+/// be plain C-language accesses and those in the diagnostic code should
+/// use data_race().  This way, KCSAN will complain if buggy lockless
+/// accesses to that variable are introduced, even if the buggy accesses
+/// are protected by READ_ONCE() or WRITE_ONCE().
+///
+/// This macro *does not* affect normal code generation, but is a hint
+/// to tooling that data races here are to be ignored.  If the access must
+/// be atomic *and* KCSAN should ignore the access, use both data_race()
+/// and READ_ONCE(), for example, data_race(READ_ONCE(x)).
+macro_rules! data_race__3 {
+    ($expr:expr) => {
+        {
+            let mut __v: *mut transaction_s;
+            __kcsan_disable_current();
+            let __v2: *mut transaction_s = $expr;
+            __kcsan_enable_current();
+            __v = __v2;
+            __v
+        }
+    };
 }
 
 /// data_race - mark an expression as containing intentional data races
@@ -2321,177 +2672,189 @@ queued_spin_is_locked($l)
 /// be atomic *and* KCSAN should ignore the access, use both data_race()
 /// and READ_ONCE(), for example, data_race(READ_ONCE(x)).
 macro_rules! data_race {
-($expr:expr) => {
-{
-let mut __v: i32;
-__kcsan_disable_current();
-let __v2: i32 = ($expr) as i32;
-__kcsan_enable_current();
-__v = __v2;
-__v
-}
-};
-}
-
-/// data_race - mark an expression as containing intentional data races
-///
-/// This data_race() macro is useful for situations in which data races
-/// should be forgiven.  One example is diagnostic code that accesses
-/// shared variables but is not a part of the core synchronization design.
-/// For example, if accesses to a given variable are protected by a lock,
-/// except for diagnostic code, then the accesses under the lock should
-/// be plain C-language accesses and those in the diagnostic code should
-/// use data_race().  This way, KCSAN will complain if buggy lockless
-/// accesses to that variable are introduced, even if the buggy accesses
-/// are protected by READ_ONCE() or WRITE_ONCE().
-///
-/// This macro *does not* affect normal code generation, but is a hint
-/// to tooling that data races here are to be ignored.  If the access must
-/// be atomic *and* KCSAN should ignore the access, use both data_race()
-/// and READ_ONCE(), for example, data_race(READ_ONCE(x)).
-macro_rules! data_race__4 {
-($expr:expr) => {
-{
-let mut __v: *mut transaction_s;
-__kcsan_disable_current();
-let __v2: *mut transaction_s = $expr;
-__kcsan_enable_current();
-__v = __v2;
-__v
-}
-};
+    ($expr:expr) => {
+        {
+            let mut __v: i32;
+            __kcsan_disable_current();
+            let __v2: i32 = ($expr) as i32;
+            __kcsan_enable_current();
+            __v = __v2;
+            __v
+        }
+    };
 }
 
 macro_rules! debug_normal_state_change {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! folio_buffers {
-($folio:expr) => {
-folio_get_private(($folio) as *const folio)
-};
+    ($folio:expr) => {
+        folio_get_private(($folio) as *const folio)
+    };
 }
 
-/// This specialized allocator has to be a macro for its allocations to be
-/// accounted separately (to have a separate alloc_tag). The typecast is
-/// intentional to enforce typesafety.
-macro_rules! jbd2_alloc_handle {
-($_gfp_flags:expr) => {
-kmem_cache_zalloc!(unsafe { jbd2_handle_cache }, $_gfp_flags) as *mut jbd2_journal_handle
-};
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type {
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+macro_rules! jbd2_debug__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        no_printk!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! jbd2_debug {
+    () => {
+        no_printk__2!();
+    };
+}
+
+macro_rules! jbd2_debug__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        no_printk!($fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! jbd2_debug__7 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        no_printk!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
 }
 
 macro_rules! jbd2_might_wait_for_commit {
-() => {
-loop {
-rwsem_acquire!();
-rwsem_release!();
-if true {
-break;
-}
-}
-};
+    () => {
+        rwsem_acquire!();
+        rwsem_release!();
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kcsan_wmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
-/// Shortcuts
-macro_rules! kmem_cache_zalloc {
-($_k:expr, $_flags:expr) => {
-alloc_hooks!(unsafe { kmem_cache_alloc_noprof($_k, ($_flags) | 256u32) })
-};
+/// kmem_cache_create - Create a kmem cache.
+/// @__name: A string which is used in /proc/slabinfo to identify this cache.
+/// @__object_size: The size of objects to be created in this cache.
+/// @__args: Optional arguments, see &struct kmem_cache_args. Passing %NULL
+/// 	    means defaults will be used for all the arguments.
+///
+/// This is currently implemented as a macro using ``_Generic()`` to call
+/// either the new variant of the function, or a legacy one.
+///
+/// The new variant has 4 parameters:
+/// ``kmem_cache_create(name, object_size, args, flags)``
+///
+/// See __kmem_cache_create_args() which implements this.
+///
+/// The legacy variant has 5 parameters:
+/// ``kmem_cache_create(name, object_size, align, flags, ctor)``
+///
+/// The align and ctor parameters map to the respective fields of
+/// &struct kmem_cache_args
+///
+/// Context: Cannot be called within a interrupt, but can be interrupted.
+///
+/// Return: a pointer to the cache on success, NULL on failure.
+macro_rules! kmem_cache_create__2 {
+    ($__name:expr, $__object_size:expr, $__args:expr, $__VA_ARGS____0:expr) => {
+        __kmem_cache_create(
+            ($__name) as *const u8,
+            ($__object_size) as u32,
+            ($__args) as u32,
+            $__VA_ARGS____0,
+            None,
+        )
+    };
 }
 
 /// Add a ktime_t variable and a scalar nanosecond value.
 /// res = kt + nsval:
 macro_rules! ktime_add_ns {
-($kt:expr, $nsval:expr) => {
-(($kt) as u64).wrapping_add($nsval)
-};
+    ($kt:expr, $nsval:expr) => {
+        (($kt) as u64).wrapping_add($nsval)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! lock_acquire {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! lock_acquire_exclusive {
-() => {
-lock_acquire!();
-};
+    () => {
+        lock_acquire!();
+    };
 }
 
 macro_rules! lock_acquire_shared {
-() => {
-lock_acquire!();
-};
+    () => {
+        lock_acquire!();
+    };
 }
 
 macro_rules! lock_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! lockdep_assert_held {
-($l:expr) => {
-__assume_ctx_lock!($l);
-};
+    ($l:expr) => {
+        __assume_ctx_lock!($l);
+    };
 }
 
 /// max_t - return maximum of two values, using the specified type
@@ -2499,20 +2862,15 @@ __assume_ctx_lock!($l);
 /// @x: first value
 /// @y: second value
 macro_rules! max_t {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once__4!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once__4!($type, $x, $y)
+    };
 }
 
 macro_rules! might_sleep {
-() => {
-loop {
-might_resched();
-if true {
-break;
-}
-}
-};
+    () => {
+        might_resched();
+    };
 }
 
 /// min_t - return minimum of two values, using the specified type
@@ -2520,234 +2878,425 @@ break;
 /// @x: first value
 /// @y: second value
 macro_rules! min_t__3 {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once__3!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once__3!($type, $x, $y)
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk__2 {
+    () => {
+        let mut __v: i32;
+        __v = 0;
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
 }
 
 macro_rules! page_address {
-($page:expr) => {
-lowmem_page_address($page)
-};
+    ($page:expr) => {
+        lowmem_page_address($page)
+    };
 }
 
 macro_rules! page_to_virt {
-($x:expr) => {
-__va!(PFN_PHYS!(((unsafe { $x.offset_from((vmemmap_base as *mut page) as *const page) }) as i64) as u64))
-};
+    ($x:expr) => {
+        unsafe {
+            __va!(
+                PFN_PHYS!(
+                    ($x.offset_from((vmemmap_base as *mut page) as *const page) as i64)
+                        as u64
+                )
+            )
+        }
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__10 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8
+        );
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__5 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__8 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5
+        );
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! raw_spin_is_locked {
-($lock:expr) => {
-arch_spin_is_locked!(unsafe { core::ptr::addr_of_mut!((*$lock).raw_lock) })
-};
+    ($lock:expr) => {
+        unsafe { arch_spin_is_locked!(core::ptr::addr_of_mut!((*$lock).raw_lock)) }
+    };
 }
 
 macro_rules! raw_spin_lock {
-($lock:expr) => {
-unsafe { _raw_spin_lock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock {
-($lock:expr) => {
-unsafe { _raw_spin_unlock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock($lock) };
+    };
 }
 
 macro_rules! rcu_lock_acquire {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! rcu_lock_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! read_lock {
-($lock:expr) => {
-unsafe { _raw_read_lock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_read_lock($lock) };
+    };
 }
 
 macro_rules! read_unlock {
-($lock:expr) => {
-unsafe { _raw_read_unlock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_read_unlock($lock) };
+    };
 }
 
 macro_rules! rwsem_acquire {
-() => {
-lock_acquire_exclusive!();
-};
+    () => {
+        lock_acquire_exclusive!();
+    };
 }
 
 macro_rules! rwsem_acquire_read {
-() => {
-lock_acquire_shared!();
-};
+    () => {
+        lock_acquire_shared!();
+    };
 }
 
 macro_rules! rwsem_release {
-() => {
-lock_release!();
-};
+    () => {
+        lock_release!();
+    };
 }
 
-macro_rules! static_branch_unlikely {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const1(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
-}
+const small_cpumask_bits: u32 = 64i32 as u32;
 
-macro_rules! static_branch_unlikely__4 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const4(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
+macro_rules! static_branch_unlikely__6 {
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const6(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
 
 macro_rules! static_branch_unlikely__3 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const3(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
-}
-
-macro_rules! static_branch_unlikely__2 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const2(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const3(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
 
-macro_rules! static_branch_unlikely__6 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const6(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
+macro_rules! static_branch_unlikely {
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const1(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
 
 macro_rules! static_branch_unlikely__5 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const5(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const5(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
 
-macro_rules! test_bit__4 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if false && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
+macro_rules! static_branch_unlikely__2 {
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const2(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
-};
+
+macro_rules! static_branch_unlikely__4 {
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const4(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
+}
+
+/// Useful shorthand for "is this condition known at compile-time?"
+///
+/// Note that the condition may involve non-constant values,
+/// but the compiler may know enough about the details of the
+/// values to determine that the condition is statically true.
+macro_rules! statically_true {
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__2!($nr, $addr)
+    };
 }
 
 macro_rules! test_bit__2 {
-($nr:expr, $addr:expr) => {
-{
-let __v: bool = true && false && (($addr) as u64) != 0;
-let __v2: i32 = if __v && false {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v2
+    ($nr:expr, $addr:expr) => {
+        bitop__3!($nr, $addr)
+    };
 }
-};
+
+macro_rules! test_bit__4 {
+    ($nr:expr, $addr:expr) => {
+        bitop!($nr, $addr)
+    };
 }
 
 macro_rules! test_bit__3 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
-}
-
-macro_rules! test_bit_acquire__2 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_a39e427d3b6c2df4($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic_test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__4!($nr, $addr)
+    };
 }
 
 macro_rules! test_bit_acquire {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-generic_test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
+    ($nr:expr, $addr:expr) => {
+        bitop__5!($nr, $addr)
+    };
 }
-};
+
+macro_rules! test_bit_acquire__2 {
+    ($nr:expr, $addr:expr) => {
+        bitop__16!($nr, $addr)
+    };
 }
 
 /// time_after - returns true if the time a is after time b.
@@ -2759,13 +3308,22 @@ __v
 /// wouldn't care). Gcc is currently neither.
 ///
 /// Return: %true is time a is after time b, otherwise %false.
-macro_rules! time_after__2 {
-($a:expr, $b:expr) => {
-{
-let __v: bool = typecheck__2!(u64) != 0 && typecheck__2!(u64) != 0;
-__v && ($b.wrapping_sub($a) as i64) < 0
-}
-};
+macro_rules! time_after {
+    ($a:expr, $b:expr) => {
+        {
+            let mut __v: i32;
+            let mut __dummy: u64 = 0u64;
+            let mut __dummy2: u64 = 0u64;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            __v = 1i32;
+            let __v2: bool = if __v != 0 {
+                typecheck__2!(u64) != 0
+            } else {
+                false
+            };
+            __v2 && ($b.wrapping_sub($a) as i64) < 0
+        }
+    };
 }
 
 /// time_after_eq - returns true if the time a is after or the same as time b.
@@ -2774,111 +3332,118 @@ __v && ($b.wrapping_sub($a) as i64) < 0
 ///
 /// Return: %true is time a is after or the same as time b, otherwise %false.
 macro_rules! time_after_eq {
-($a:expr, $b:expr) => {
-{
-let __v: bool = typecheck__3!(u64) != 0 && typecheck__2!(u64) != 0;
-__v && ($a.wrapping_sub($b) as i64) >= 0
-}
-};
+    ($a:expr, $b:expr) => {
+        {
+            let mut __v: i32;
+            let mut __dummy: u64 = 0u64;
+            let mut __dummy2: u64 = 0u64;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            __v = 1i32;
+            let __v2: bool = if __v != 0 {
+                typecheck__2!(u64) != 0
+            } else {
+                false
+            };
+            __v2 && ($a.wrapping_sub($b) as i64) >= 0
+        }
+    };
 }
 
 macro_rules! trace_set_current_state {
-($state_value:expr) => {
-loop {
-if static_branch_unlikely!(unsafe { core::ptr::addr_of_mut!(__tracepoint_sched_set_state_tp.key) }) != 0 {
-unsafe { __trace_set_current_state($state_value) };
+    ($state_value:expr) => {
+        if tracepoint_enabled__2!() != 0 {
+            unsafe { __trace_set_current_state($state_value) };
+        }
+    };
 }
-if true {
-break;
-}
-}
-};
+
+macro_rules! tracepoint_enabled__2 {
+    () => {
+        unsafe {
+            static_branch_unlikely!(
+                core::ptr::addr_of_mut!(__tracepoint_sched_set_state_tp.key)
+            )
+        }
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck__2 {
-($type:ty) => {
-{
-let mut __v: i32;
-let mut __v2: $type = 0;
-let mut __v3: $type = 0;
-core::ptr::addr_of_mut!(__v2) == core::ptr::addr_of_mut!(__v3);
-__v = 1;
-__v
-}
-};
-}
-
-/// Check at compile time that something is of a particular type.
-/// Always evaluates to 1 so you may use it easily in comparisons.
-macro_rules! typecheck__3 {
-($type:ty) => {
-{
-let mut __v: i32;
-let mut __v2: $type = 0;
-let mut __v3: $type = 0;
-core::ptr::addr_of_mut!(__v2) == (core::ptr::addr_of_mut!(__v3) as *mut $type);
-__v = 1;
-__v
-}
-};
+    ($type:ty) => {
+        {
+            let mut __v: i32;
+            let mut __dummy: $type = 0u64;
+            let mut __dummy2: $type = 0u64;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            __v = 1i32;
+            __v
+        }
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
-macro_rules! unlikely__5 {
-($x:expr) => {
-(($x) != 0) as i64
-};
-}
-
-macro_rules! unlikely__6 {
-($x:expr) => {
-!$x.is_null() as i64
-};
+macro_rules! unlikely__3 {
+    ($x:expr) => {
+        !$x.is_null() as i64
+    };
 }
 
 macro_rules! wake_up {
-($x:expr) => {
-unsafe { __wake_up($x, 3u32, 1i32, core::ptr::null_mut::<()>()) };
-};
+    ($x:expr) => {
+        unsafe {
+            __wake_up(
+                $x,
+                (0x00000001i32 | 0x00000002i32) as u32,
+                1i32,
+                core::ptr::null_mut::<()>(),
+            )
+        };
+    };
 }
 
 macro_rules! wake_up_all {
-($x:expr) => {
-unsafe { __wake_up($x, 3u32, 0i32, core::ptr::null_mut::<()>()) };
-};
+    ($x:expr) => {
+        unsafe {
+            __wake_up(
+                $x,
+                (0x00000001i32 | 0x00000002i32) as u32,
+                0i32,
+                core::ptr::null_mut::<()>(),
+            )
+        };
+    };
 }
 
 macro_rules! write_lock {
-($lock:expr) => {
-unsafe { _raw_write_lock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_write_lock($lock) };
+    };
 }
 
 macro_rules! write_unlock {
-($lock:expr) => {
-unsafe { _raw_write_unlock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_write_unlock($lock) };
+    };
 }
 
 unsafe extern "C" {
     static mut __SCK__WARN_trap: static_call_key;
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut this_cpu_off: u64;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut page_offset_base: u64;
     static mut vmemmap_base: u64;
     static mut __SCK__might_resched: static_call_key;
@@ -2929,11 +3494,28 @@ unsafe extern "C" {
     fn errseq_check(arg0: *mut u32, arg1: u32) -> i32;
     fn __wake_up(arg0: *mut wait_queue_head, arg1: u32, arg2: i32, arg3: *mut ()) -> i32;
     fn init_wait_entry(arg0: *mut wait_queue_entry, arg1: i32);
-    fn prepare_to_wait(arg0: *mut wait_queue_head, arg1: *mut wait_queue_entry, arg2: i32);
-    fn prepare_to_wait_exclusive(arg0: *mut wait_queue_head, arg1: *mut wait_queue_entry, arg2: i32) -> bool;
-    fn prepare_to_wait_event(arg0: *mut wait_queue_head, arg1: *mut wait_queue_entry, arg2: i32) -> i64;
+    fn prepare_to_wait(
+        arg0: *mut wait_queue_head,
+        arg1: *mut wait_queue_entry,
+        arg2: i32,
+    );
+    fn prepare_to_wait_exclusive(
+        arg0: *mut wait_queue_head,
+        arg1: *mut wait_queue_entry,
+        arg2: i32,
+    ) -> bool;
+    fn prepare_to_wait_event(
+        arg0: *mut wait_queue_head,
+        arg1: *mut wait_queue_entry,
+        arg2: i32,
+    ) -> i64;
     fn finish_wait(arg0: *mut wait_queue_head, arg1: *mut wait_queue_entry);
-    fn autoremove_wake_function(arg0: *mut wait_queue_entry, arg1: u32, arg2: i32, arg3: *mut ()) -> i32;
+    fn autoremove_wake_function(
+        arg0: *mut wait_queue_entry,
+        arg1: u32,
+        arg2: i32,
+        arg3: *mut (),
+    ) -> i32;
     fn mutex_lock(arg0: *mut mutex);
     fn mutex_unlock(arg0: *mut mutex);
     fn __rcu_read_lock();
@@ -2947,10 +3529,20 @@ unsafe extern "C" {
     fn hrtimer_start_range_ns(arg0: *mut hrtimer, arg1: i64, arg2: u64, arg3: u32);
     fn schedule_hrtimeout(arg0: *mut i64, arg1: u32) -> i32;
     fn __compiletime_assert_359();
-    fn out_of_line_wait_on_bit(arg0: *mut u64, arg1: i32, arg2: Option<unsafe extern "C" fn(*mut wait_bit_key, i32) -> i32>, arg3: u32) -> i32;
+    fn out_of_line_wait_on_bit(
+        arg0: *mut u64,
+        arg1: i32,
+        arg2: Option<unsafe extern "C" fn(*mut wait_bit_key, i32) -> i32>,
+        arg3: u32,
+    ) -> i32;
     fn bit_wait_io(arg0: *mut wait_bit_key, arg1: i32) -> i32;
     fn __compiletime_assert_384();
-    fn __kmem_cache_create_args(arg0: *const u8, arg1: u32, arg2: *mut kmem_cache_args, arg3: u32) -> *mut kmem_cache;
+    fn __kmem_cache_create_args(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut kmem_cache_args,
+        arg3: u32,
+    ) -> *mut kmem_cache;
     fn kmem_cache_destroy(arg0: *mut kmem_cache);
     fn kfree(arg0: *const ());
     fn __compiletime_assert_390();
@@ -2975,22 +3567,89 @@ unsafe extern "C" {
     fn jbd2_journal_add_journal_head(arg0: *mut buffer_head) -> *mut journal_head;
     fn jbd2_journal_grab_journal_head(arg0: *mut buffer_head) -> *mut journal_head;
     fn jbd2_journal_put_journal_head(arg0: *mut journal_head);
-    fn jbd2_journal_cancel_revoke(arg0: *mut jbd2_journal_handle, arg1: *mut journal_head);
+    fn jbd2_journal_cancel_revoke(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut journal_head,
+    );
     fn jbd2_log_start_commit(arg0: *mut journal_s, arg1: u32) -> i32;
     fn jbd2_log_wait_commit(arg0: *mut journal_s, arg1: u32) -> i32;
     fn __jbd2_log_wait_for_space(arg0: *mut journal_s);
     fn __compiletime_assert_597();
-    fn __traceiter_jbd2_handle_start(arg0: *mut (), arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: i32) -> i32;
-    fn __SCT__tp_func_jbd2_handle_start(arg0: *mut (), arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: i32) -> i32;
+    fn __traceiter_jbd2_handle_start(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+        arg4: u32,
+        arg5: i32,
+    ) -> i32;
+    fn __SCT__tp_func_jbd2_handle_start(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+        arg4: u32,
+        arg5: i32,
+    ) -> i32;
     fn __compiletime_assert_667();
-    fn __traceiter_jbd2_handle_restart(arg0: *mut (), arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: i32) -> i32;
-    fn __SCT__tp_func_jbd2_handle_restart(arg0: *mut (), arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: i32) -> i32;
+    fn __traceiter_jbd2_handle_restart(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+        arg4: u32,
+        arg5: i32,
+    ) -> i32;
+    fn __SCT__tp_func_jbd2_handle_restart(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+        arg4: u32,
+        arg5: i32,
+    ) -> i32;
     fn __compiletime_assert_674();
-    fn __traceiter_jbd2_handle_extend(arg0: *mut (), arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: i32, arg6: i32) -> i32;
-    fn __SCT__tp_func_jbd2_handle_extend(arg0: *mut (), arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: i32, arg6: i32) -> i32;
+    fn __traceiter_jbd2_handle_extend(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+        arg4: u32,
+        arg5: i32,
+        arg6: i32,
+    ) -> i32;
+    fn __SCT__tp_func_jbd2_handle_extend(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+        arg4: u32,
+        arg5: i32,
+        arg6: i32,
+    ) -> i32;
     fn __compiletime_assert_681();
-    fn __traceiter_jbd2_handle_stats(arg0: *mut (), arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: i32, arg6: i32, arg7: i32, arg8: i32) -> i32;
-    fn __SCT__tp_func_jbd2_handle_stats(arg0: *mut (), arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: i32, arg6: i32, arg7: i32, arg8: i32) -> i32;
+    fn __traceiter_jbd2_handle_stats(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+        arg4: u32,
+        arg5: i32,
+        arg6: i32,
+        arg7: i32,
+        arg8: i32,
+    ) -> i32;
+    fn __SCT__tp_func_jbd2_handle_stats(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+        arg4: u32,
+        arg5: i32,
+        arg6: i32,
+        arg7: i32,
+        arg8: i32,
+    ) -> i32;
     fn __compiletime_assert_688();
     fn __traceiter_jbd2_lock_buffer_stall(arg0: *mut (), arg1: u32, arg2: u64) -> i32;
     fn __SCT__tp_func_jbd2_lock_buffer_stall(arg0: *mut (), arg1: u32, arg2: u64) -> i32;
@@ -3027,17 +3686,15 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3046,13 +3703,18 @@ struct list_head {
     prev: *mut list_head,
 }
 
+impl list_head {
+    const ZERO: Self = Self {
+        next: core::ptr::null_mut(),
+        prev: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3061,7 +3723,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -3069,30 +3730,25 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
-fn __kcsan_enable_current() {
-}
+fn __kcsan_enable_current() {}
 
-fn __kcsan_disable_current() {
-}
+fn __kcsan_disable_current() {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -3217,9 +3873,7 @@ fn __kcsan_disable_current() {
 // @mask: only check for modifications to bits set in @mask
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3228,14 +3882,12 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3244,7 +3896,6 @@ struct static_call_site {
     key: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_static_call_types_h_65 {
@@ -3252,7 +3903,6 @@ union __SlateRecord_static_call_types_h_65 {
     mods: *mut static_call_mod,
     sites: *mut static_call_site,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -3264,43 +3914,37 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -3317,39 +3961,32 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3357,19 +3994,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3381,77 +4016,87 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_0() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -3461,38 +4106,28 @@ struct range {
     end: u64,
 }
 
-
 #[inline(always)]
 fn generic_test_bit_acquire(nr: u64, addr: *const u64) -> bool {
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mut __v0: u64;
-let mut ___p1: u64 = 0;
-let mut __v1: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(p as *const u64) };
-___p1 = __v1;
-loop {
-if !__native_word__3!() {
-unsafe { __compiletime_assert_2() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v0 = ___p1;
-1 & __v0 >> (nr & 63u64) != 0
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mut __v0: u64;
+    let mut __v1: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe { core::ptr::read_volatile(p as *const u64) };
+    let ___p1: u64 = __v1;
+    if !__native_word__3!() {
+        unsafe { __compiletime_assert_2() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    __v0 = ___p1;
+    1 & __v0 >> (nr & (BITS_PER_LONG.wrapping_sub(1) as u64)) != 0
 }
 
 #[repr(C, align(16))]
@@ -3501,88 +4136,138 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 // const_*() definitions provide good compile-time optimizations when
 // the passed arguments can be resolved at compile time.
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
-fn arch_set_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock orb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) ((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
-}
-
-#[inline(always)]
-fn arch_clear_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock andb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) !((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_set_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock orb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) 1i32 << (nr & 7i64),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[inline(always)]
-fn arch_test_and_set_bit(mut nr: i64, mut addr: *mut u64) -> bool {
-let mut __v0: bool;
-let mut c: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!("lock  btsq  {2:r}, ({0:r})\nsetc {1}", in(reg) addr, lateout(reg_byte) __t0, in(reg) nr as u64, options(nostack, att_syntax));
-c = (__t0 as u8) != 0;
+fn arch_clear_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock andb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) !(1i32 << (nr & 7i64)),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btrq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
-__v0 = c;
-__v0
+
+#[inline(always)]
+fn arch_test_and_set_bit(nr: i64, addr: *mut u64) -> bool {
+    let mut __v0: bool;
+    let mut c: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {2:r}, ({0:r})\nsetc {1}",
+                in(reg) addr,
+                lateout(reg_byte) __t0,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        c = __t0 != 0;
+    }
+    __v0 = c;
+    __v0
 }
 
 #[inline(always)]
 fn arch_test_and_set_bit_lock(nr: i64, addr: *mut u64) -> bool {
-arch_test_and_set_bit(nr, addr)
+    arch_test_and_set_bit(nr, addr)
 }
 
 #[inline(always)]
-fn arch_test_and_clear_bit(mut nr: i64, mut addr: *mut u64) -> bool {
-let mut __v0: bool;
-let mut c: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!("lock  btrq  {2:r}, ({0:r})\nsetc {1}", in(reg) addr, lateout(reg_byte) __t0, in(reg) nr as u64, options(nostack, att_syntax));
-c = (__t0 as u8) != 0;
-}
-__v0 = c;
-__v0
+fn arch_test_and_clear_bit(nr: i64, addr: *mut u64) -> bool {
+    let mut __v0: bool;
+    let mut c: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                "lock  btrq  {2:r}, ({0:r})\nsetc {1}",
+                in(reg) addr,
+                lateout(reg_byte) __t0,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        c = __t0 != 0;
+    }
+    __v0 = c;
+    __v0
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[repr(C)]
@@ -3593,26 +4278,22 @@ union __SlateRecord_jump_label_h_95 {
     next: *mut static_key_mod,
 }
 
-
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_key_mod {
-}
-
+struct static_key_mod {}
 
 #[inline(always)]
 fn arch_test_bit_acquire(nr: u64, addr: *const u64) -> bool {
-(variable_test_bit(nr as i64, addr) as i32) != 0
+    variable_test_bit(nr as i64, addr)
 }
 
 // __ffs - find first set bit in word
@@ -3625,58 +4306,61 @@ fn arch_test_bit_acquire(nr: u64, addr: *const u64) -> bool {
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}", const 4 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}",
+                    const 4i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -3687,53 +4371,68 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn set_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_set_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn clear_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_clear_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_clear_bit(nr, addr);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[inline(always)]
 fn test_and_clear_bit(nr: i64, addr: *mut u64) -> bool {
-kcsan_mb!();
-instrument_atomic_read_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_and_clear_bit(nr, addr)
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_and_clear_bit(nr, addr)
 }
 
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 #[inline(always)]
 fn _test_bit_acquire(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit_acquire(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit_acquire(nr, addr)
 }
 
 fn test_and_set_bit_lock(nr: i64, addr: *mut u64) -> bool {
-instrument_atomic_read_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_and_set_bit_lock(nr, addr)
+    instrument_atomic_read_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_and_set_bit_lock(nr, addr)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3741,19 +4440,15 @@ struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // 4th level page in 5-level paging case
 // 3rd level page
@@ -3769,7 +4464,6 @@ union __SlateRecord_restart_block_h_29 {
     poll: __SlateRecord_restart_block_h_50,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_31 {
@@ -3781,7 +4475,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3791,14 +4484,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3808,7 +4499,6 @@ struct __SlateRecord_restart_block_h_50 {
     has_timeout: i32,
     end_time: timespec64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -3830,13 +4520,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -3844,7 +4532,6 @@ struct __SlateRecord_pgtable_types_h_295 {
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3854,14 +4541,13 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits117U0,
 }
 
-
 // IS_ERR_VALUE - Detect an error pointer.
 // @x: The pointer to check.
 //
 // Like IS_ERR(), but does not generate a compiler warning if result is unused.
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[repr(C)]
@@ -3870,127 +4556,153 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key {
-    enabled: __SlateRecord_types_h_190,
+    enabled: __SlateRecord_types_h_188,
     __slate_anon_1: __SlateRecord_jump_label_h_95,
 }
 
-
 #[inline(always)]
 fn arch_static_branch__const1(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t", sym __tracepoint_sched_set_state_tp, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t",
+            sym __tracepoint_sched_set_state_tp,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[inline(always)]
 fn arch_static_branch__const2(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t", sym __tracepoint_jbd2_handle_start, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t",
+            sym __tracepoint_jbd2_handle_start,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[inline(always)]
 fn arch_static_branch__const3(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t", sym __tracepoint_jbd2_handle_restart, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t",
+            sym __tracepoint_jbd2_handle_restart,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[inline(always)]
 fn arch_static_branch__const4(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t", sym __tracepoint_jbd2_handle_extend, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t",
+            sym __tracepoint_jbd2_handle_extend,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[inline(always)]
 fn arch_static_branch__const5(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t", sym __tracepoint_jbd2_handle_stats, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t",
+            sym __tracepoint_jbd2_handle_stats,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[inline(always)]
 fn arch_static_branch__const6(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t", sym __tracepoint_jbd2_lock_buffer_stall, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t",
+            sym __tracepoint_jbd2_lock_buffer_stall,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[repr(C)]
@@ -4001,25 +4713,19 @@ struct jump_entry {
     key: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_false {
     key: static_key,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -4029,144 +4735,174 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits124U0,
 }
 
-
 #[inline(always)]
-fn arch_atomic_read(v: *const __SlateRecord_types_h_190) -> i32 {
-// Note for KASAN: we deliberately don't use READ_ONCE_NOCHECK() here,
-// it's non-inlined function that increases binary size and stack usage.
-__READ_ONCE!((*v).counter)
-}
-
-#[inline(always)]
-fn arch_atomic_set(v: *mut __SlateRecord_types_h_190, i: i32) {
-__WRITE_ONCE__6!((*v).counter, i);
+fn arch_atomic_read(v: *const __SlateRecord_types_h_188) -> i32 {
+    // Note for KASAN: we deliberately don't use READ_ONCE_NOCHECK() here,
+    // it's non-inlined function that increases binary size and stack usage.
+    unsafe { __READ_ONCE!((*v).counter) }
 }
 
 #[inline(always)]
-fn arch_atomic_sub(mut i: i32, mut v: *mut __SlateRecord_types_h_190) {
-unsafe {
-core::arch::asm!("lock subl {1:e}, ({0:r})", in(reg) core::ptr::addr_of_mut!((*v).counter), in(reg) i as u32, options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-fn arch_atomic_inc(mut v: *mut __SlateRecord_types_h_190) {
-unsafe {
-core::arch::asm!("lock incl ({0:r})", in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-}
+fn arch_atomic_set(v: *mut __SlateRecord_types_h_188, i: i32) {
+    unsafe {
+        __WRITE_ONCE__5!((*v).counter, i);
+    }
 }
 
 #[inline(always)]
-fn arch_atomic_dec_and_test(mut v: *mut __SlateRecord_types_h_190) -> bool {
-let mut __v0: bool;
-let mut c: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!("lock decl ({0:r})\nsete {1}", in(reg) core::ptr::addr_of_mut!((*v).counter), lateout(reg_byte) __t0, options(nostack, att_syntax));
-c = (__t0 as u8) != 0;
-}
-__v0 = c;
-__v0
-}
-
-#[inline(always)]
-fn arch_atomic_add_return(i: i32, mut v: *mut __SlateRecord_types_h_190) -> i32 {
-let mut __v0: i32;
-let mut __ret: i32 = i;
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u32;
-core::arch::asm!("lock xaddb {0:l}, ({1:r})", inlateout(reg) __ret as u32 => __t0, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-}
-2 => {
-unsafe {
-let __t1: u32;
-core::arch::asm!("lock xaddw {0:x}, ({1:r})", inlateout(reg) __ret as u32 => __t1, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t1 as u32) };
-}
-}
-4 => {
-unsafe {
-let __t2: u32;
-core::arch::asm!("lock xaddl {0:e}, ({1:r})", inlateout(reg) __ret as u32 => __t2, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t2 as u32) };
-}
-}
-8 => {
-unsafe {
-let __t3: u32;
-core::arch::asm!("lock xaddq {0:r}, ({1:r})", inlateout(reg) __ret as u32 => __t3, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t3 as u32) };
-}
-}
-_ => {
-unsafe { __xadd_wrong_size() };
-}
-}
-__v0 = __ret;
-i.wrapping_add(__v0)
+fn arch_atomic_sub(i: i32, v: *mut __SlateRecord_types_h_188) {
+    unsafe {
+        core::arch::asm!(
+            "lock subl {1:e}, ({0:r})",
+            in(reg) core::ptr::addr_of_mut!((*v).counter),
+            in(reg) i,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn arch_atomic64_inc(mut v: *mut __SlateRecord_types_h_197) {
-unsafe {
-core::arch::asm!("lock incq ({0:r})\n# {1}", in(reg) core::ptr::addr_of_mut!((*v).counter), in(reg) core::ptr::addr_of!((*v).counter), options(nostack, att_syntax));
+fn arch_atomic_inc(v: *mut __SlateRecord_types_h_188) {
+    unsafe {
+        core::arch::asm!(
+            "lock incl ({0:r})",
+            in(reg) core::ptr::addr_of_mut!((*v).counter),
+            options(nostack, att_syntax),
+        );
+    }
 }
+
+#[inline(always)]
+fn arch_atomic_dec_and_test(v: *mut __SlateRecord_types_h_188) -> bool {
+    let mut __v0: bool;
+    let mut c: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                "lock decl ({0:r})\nsete {1}",
+                in(reg) core::ptr::addr_of_mut!((*v).counter),
+                lateout(reg_byte) __t0,
+                options(nostack, att_syntax),
+            );
+        }
+        c = __t0 != 0;
+    }
+    __v0 = c;
+    __v0
+}
+
+#[inline(always)]
+fn arch_atomic_add_return(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    let mut __v0: i32;
+    let mut __ret: i32 = i;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddb {0:l}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddw {0:x}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddl {0:e}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddq {0:r}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __xadd_wrong_size() };
+        }
+    }
+    __v0 = __ret;
+    i.wrapping_add(__v0)
+}
+
+#[inline(always)]
+fn arch_atomic64_inc(v: *mut __SlateRecord_types_h_195) {
+    unsafe {
+        core::arch::asm!(
+            "lock incq ({0:r})\n# {1}",
+            in(reg) core::ptr::addr_of_mut!((*v).counter),
+            in(reg) core::ptr::addr_of!((*v).counter),
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[inline(always)]
-fn raw_atomic_read(v: *const __SlateRecord_types_h_190) -> i32 {
-arch_atomic_read(v)
+fn raw_atomic_read(v: *const __SlateRecord_types_h_188) -> i32 {
+    arch_atomic_read(v)
 }
 
 #[inline(always)]
-fn raw_atomic_set(v: *mut __SlateRecord_types_h_190, i: i32) {
-arch_atomic_set(v, i);
+fn raw_atomic_set(v: *mut __SlateRecord_types_h_188, i: i32) {
+    arch_atomic_set(v, i);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[inline(always)]
-fn raw_atomic_add_return(i: i32, v: *mut __SlateRecord_types_h_190) -> i32 {
-arch_atomic_add_return(i, v)
-}
-
-#[inline(always)]
-fn raw_atomic_sub(i: i32, v: *mut __SlateRecord_types_h_190) {
-arch_atomic_sub(i, v);
+fn raw_atomic_add_return(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    arch_atomic_add_return(i, v)
 }
 
 #[inline(always)]
-fn raw_atomic_inc(v: *mut __SlateRecord_types_h_190) {
-arch_atomic_inc(v);
+fn raw_atomic_sub(i: i32, v: *mut __SlateRecord_types_h_188) {
+    arch_atomic_sub(i, v);
 }
 
 #[inline(always)]
-fn raw_atomic_dec_and_test(v: *mut __SlateRecord_types_h_190) -> bool {
-arch_atomic_dec_and_test(v)
+fn raw_atomic_inc(v: *mut __SlateRecord_types_h_188) {
+    arch_atomic_inc(v);
 }
 
 #[inline(always)]
-fn raw_atomic64_inc(v: *mut __SlateRecord_types_h_197) {
-arch_atomic64_inc(v);
+fn raw_atomic_dec_and_test(v: *mut __SlateRecord_types_h_188) -> bool {
+    arch_atomic_dec_and_test(v)
 }
 
 #[inline(always)]
-fn raw_atomic_long_inc(v: *mut __SlateRecord_types_h_197) {
-raw_atomic64_inc(v);
+fn raw_atomic64_inc(v: *mut __SlateRecord_types_h_195) {
+    arch_atomic64_inc(v);
+}
+
+#[inline(always)]
+fn raw_atomic_long_inc(v: *mut __SlateRecord_types_h_195) {
+    raw_atomic64_inc(v);
 }
 
 #[repr(C)]
@@ -4175,7 +4911,6 @@ struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4186,7 +4921,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -4194,7 +4928,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4206,14 +4939,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4225,7 +4956,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4234,14 +4964,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4251,14 +4979,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4268,65 +4994,82 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[inline(always)]
-fn atomic_read(v: *const __SlateRecord_types_h_190) -> i32 {
-instrument_atomic_read(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_read(v)
+fn atomic_read(v: *const __SlateRecord_types_h_188) -> i32 {
+    instrument_atomic_read(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_read(v)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 #[inline(always)]
-fn atomic_set(v: *mut __SlateRecord_types_h_190, i: i32) {
-instrument_atomic_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_set(v, i);
-}
-
-#[inline(always)]
-fn atomic_add_return(i: i32, v: *mut __SlateRecord_types_h_190) -> i32 {
-kcsan_mb!();
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_add_return(i, v)
+fn atomic_set(v: *mut __SlateRecord_types_h_188, i: i32) {
+    instrument_atomic_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_set(v, i);
 }
 
 #[inline(always)]
-fn atomic_sub(i: i32, v: *mut __SlateRecord_types_h_190) {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_sub(i, v);
+fn atomic_add_return(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_add_return(i, v)
 }
 
 #[inline(always)]
-fn atomic_inc(v: *mut __SlateRecord_types_h_190) {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_inc(v);
+fn atomic_sub(i: i32, v: *mut __SlateRecord_types_h_188) {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_sub(i, v);
 }
 
 #[inline(always)]
-fn atomic_dec_and_test(v: *mut __SlateRecord_types_h_190) -> bool {
-kcsan_mb!();
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_dec_and_test(v)
+fn atomic_inc(v: *mut __SlateRecord_types_h_188) {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_inc(v);
 }
 
 #[inline(always)]
-fn atomic_long_inc(v: *mut __SlateRecord_types_h_197) {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_inc(v);
+fn atomic_dec_and_test(v: *mut __SlateRecord_types_h_188) -> bool {
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_dec_and_test(v)
+}
+
+#[inline(always)]
+fn atomic_long_inc(v: *mut __SlateRecord_types_h_195) {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_inc(v);
 }
 
 #[repr(C)]
@@ -4334,7 +5077,6 @@ raw_atomic_long_inc(v);
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -4347,89 +5089,75 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn might_resched() {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__might_resched as *const ()) };
-unsafe { __v0.unwrap()() };
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__might_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__might_resched_13: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__might_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__might_resched_13: *mut () = core::ptr::addr_of_mut!(__SCK__might_resched)
+    as *mut ();
 
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_14() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_15() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_14() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).next, list);
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_15() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).prev, list);
+    }
 }
 
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_16() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_16() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 #[inline(always)]
 fn list_add(new: *mut list_head, head: *mut list_head) {
-__list_add(new, head, unsafe { (*head).next });
+    __list_add(new, head, unsafe { (*head).next });
 }
 
 // list_entry - get the struct for this entry
@@ -4457,26 +5185,21 @@ __list_add(new, head, unsafe { (*head).next });
 // @head:	the head for your list.
 // @member:	the name of the list_head within the struct.
 #[inline(always)]
-fn cpu_max_bits_warn(cpu: u32, bits: u32) {
-}
+fn cpu_max_bits_warn(cpu: u32, bits: u32) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[inline(always)]
 fn cpumask_check(cpu: u32) -> u32 {
-cpu_max_bits_warn(cpu, 64u32);
-cpu
+    cpu_max_bits_warn(cpu, small_cpumask_bits);
+    cpu
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 // for_each_cpu - iterate over every cpu in a mask
 // @cpu: the (optionally unsigned) integer iterator
@@ -4485,7 +5208,7 @@ struct rseq {
 // After the loop, cpu is >= nr_cpu_ids.
 #[inline(always)]
 fn cpumask_test_cpu(cpu: i32, cpumask: *const cpumask) -> bool {
-test_bit__4!(cpumask_check(cpu as u32), unsafe { (*cpumask).bits.as_ptr() as *const u64 }) != 0
+    (unsafe { test_bit__4!(cpumask_check(cpu as u32), (*cpumask).bits.as_ptr()) }) != 0
 }
 
 #[repr(C)]
@@ -4494,7 +5217,6 @@ union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4505,14 +5227,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4522,7 +5242,6 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
@@ -4530,14 +5249,12 @@ union __SlateRecord_rseq_types_h_52 {
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_54 {
     fatal: u8,
     slowpath: u8,
 }
-
 
 // to_cpumask - convert a NR_CPUS bitmap to a struct cpumask *
 // @bitmap: the bitmap
@@ -4549,7 +5266,10 @@ struct __SlateRecord_rseq_types_h_54 {
 // This does the conversion, and can be used as a constant initializer.
 #[inline(always)]
 fn cpu_online(cpu: u32) -> bool {
-cpumask_test_cpu(cpu as i32, (unsafe { core::ptr::addr_of_mut!(__cpu_online_mask) }) as *const cpumask)
+    cpumask_test_cpu(
+        cpu as i32,
+        core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask,
+    )
 }
 
 #[repr(C)]
@@ -4559,14 +5279,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4591,7 +5309,6 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct codetag {
@@ -4602,20 +5319,17 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4626,7 +5340,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -4634,7 +5347,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4645,7 +5357,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4654,7 +5365,6 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag {
@@ -4662,17 +5372,15 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4681,19 +5389,15 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4701,40 +5405,30 @@ struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4747,66 +5441,45 @@ struct futex_sched_data {
     state: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4816,16 +5489,13 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seq_file {
-}
-
+struct seq_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4835,31 +5505,23 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4868,20 +5530,17 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4891,7 +5550,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -4899,7 +5557,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4909,19 +5566,15 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4929,7 +5582,6 @@ struct rb_root_cached {
     rb_root: rb_root,
     rb_leftmost: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4940,13 +5592,11 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4954,7 +5604,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4970,7 +5619,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4978,12 +5626,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4994,22 +5639,19 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5018,37 +5660,27 @@ struct rlimit {
     rlim_max: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct css_set {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5056,7 +5688,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5070,33 +5701,26 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5104,16 +5728,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5123,7 +5745,6 @@ struct tracepoint_func {
     prio: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tracepoint_ext {
@@ -5132,12 +5753,9 @@ struct tracepoint_ext {
     __slate_bits_0: __slate_bits::__SlateBits218U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5151,7 +5769,6 @@ struct tracepoint {
     funcs: *mut tracepoint_func,
     ext: *mut tracepoint_ext,
 }
-
 
 // If a tracepoint needs to be called from a header file, it is not
 // recommended to call it directly, as tracepoints in header files
@@ -5177,9 +5794,14 @@ struct tracepoint {
 //   but is safe to have in headers, where trace_foo_bar_enabled() is not.
 #[inline(always)]
 fn queued_spin_is_locked(lock: *mut qspinlock) -> i32 {
-// Any !0 state indicates it is locked, even if _Q_LOCKED_VAL
-// isn't immediately observable.
-atomic_read((unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.val) }) as *const __SlateRecord_types_h_190)
+    // Any !0 state indicates it is locked, even if _Q_LOCKED_VAL
+    // isn't immediately observable.
+    atomic_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*lock).__slate_anon_0.val)
+                as *const __SlateRecord_types_h_188
+        },
+    )
 }
 
 // Always evaluate the 'subclass' argument to avoid that the compiler
@@ -5187,12 +5809,16 @@ atomic_read((unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.val) }) as 
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spin_lock(lock: *mut spinlock) {
-raw_spin_lock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock(lock: *mut spinlock) {
-raw_spin_unlock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[repr(C)]
@@ -5200,7 +5826,6 @@ raw_spin_unlock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) 
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5211,18 +5836,13 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5230,7 +5850,6 @@ struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5240,7 +5859,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -5248,7 +5866,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5262,14 +5879,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5279,7 +5894,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -5287,7 +5901,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5297,21 +5910,17 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5319,7 +5928,6 @@ union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5329,7 +5937,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -5338,14 +5945,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5354,13 +5959,11 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5368,7 +5971,6 @@ struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5380,14 +5982,12 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5396,14 +5996,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5413,19 +6011,15 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5444,26 +6038,21 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5472,13 +6061,11 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5490,7 +6077,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5499,7 +6085,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5510,14 +6095,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5526,22 +6109,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5550,21 +6129,18 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5574,7 +6150,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_406 {
@@ -5582,19 +6157,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5604,14 +6177,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5620,7 +6191,6 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -5628,15 +6198,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5645,17 +6213,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5664,18 +6230,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5684,14 +6248,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5701,14 +6263,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5721,16 +6281,14 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // Convenience macros for the sake of set_current_state:
 // get_task_state():
@@ -5782,7 +6340,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -5795,14 +6352,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5811,7 +6366,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5822,14 +6376,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5839,7 +6391,6 @@ struct __SlateRecord_mm_types_h_841 {
     nr_pages: u64,
     pgoff: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5854,7 +6405,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5885,7 +6435,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5918,14 +6467,12 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_926 {
     __slate_anon_0: __SlateRecord_mm_types_h_927,
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5934,20 +6481,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5955,7 +6498,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5969,18 +6511,13 @@ struct sched_rt_entity {
     back: *mut sched_rt_entity,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5993,11 +6530,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -6009,7 +6546,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -6030,47 +6567,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6092,7 +6622,6 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
@@ -6100,18 +6629,13 @@ union rcu_special {
     s: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -6121,19 +6645,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6252,16 +6772,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -6345,13 +6865,10 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
-// Allocating memory to free memory. See memalloc_noreclaim_save()
 // Kernel thread cloned from userspace thread
-// All allocations inherit GFP_NOFS. See memalloc_nfs_save()
 // All allocations inherit GFP_NOIO. See memalloc_noio_save()
 // I am a kernel thread
 // Userland is not allowed to meddle with cpus_mask
@@ -6373,7 +6890,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -6388,12 +6904,9 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6401,7 +6914,6 @@ struct old_timespec32 {
     tv_sec: i32,
     tv_nsec: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6415,8 +6927,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -6435,7 +6947,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_entry {
@@ -6445,12 +6956,18 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
+impl wait_queue_entry {
+    const ZERO: Self = Self {
+        flags: 0u32,
+        private: core::ptr::null_mut(),
+        func: None,
+        entry: list_head::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6458,7 +6975,6 @@ struct wait_queue_head {
     lock: spinlock,
     head: list_head,
 }
-
 
 // explicit shadow
 // wait_event - sleep until a condition gets true
@@ -6473,9 +6989,7 @@ struct wait_queue_head {
 // change the result of the wait condition.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6484,12 +6998,9 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6497,7 +7008,6 @@ struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6509,7 +7019,6 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
@@ -6517,14 +7026,12 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
     desc_len: u16,
     desc: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6539,16 +7046,14 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6557,12 +7062,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6571,14 +7073,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6590,14 +7090,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6606,7 +7104,6 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
@@ -6614,14 +7111,12 @@ struct rcu_gp_seq {
     exp: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cred_h_147 {
     non_rcu: i32,
     rcu: callback_head,
 }
-
 
 // Defined as a macro as it is a very low level header included from
 // areas that don't even know about current.  This gives the rcu_read_lock()
@@ -6747,23 +7242,21 @@ union __SlateRecord_cred_h_147 {
 // This is a simple wrapper around rcu_dereference_check().
 #[inline(always)]
 fn rcu_read_lock() {
-unsafe { __rcu_read_lock() };
-__acquire_shared!();
-rcu_lock_acquire!();
-RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
+    unsafe { __rcu_read_lock() };
+    __acquire_shared!();
+    rcu_lock_acquire!();
+    RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 fn rcu_read_unlock() {
-RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
-rcu_lock_release!(); // Keep acq info for rls diags.
-__release_shared!();
-unsafe { __rcu_read_unlock() };
+    RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
+    rcu_lock_release!(); // Keep acq info for rls diags.
+    __release_shared!();
+    unsafe { __rcu_read_unlock() };
 }
 
 #[repr(C)]
@@ -6774,7 +7267,6 @@ struct __SlateRecord_pid_h_62 {
     stashed: *mut dentry,
     attr: *mut pidfs_attr,
 }
-
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -6787,37 +7279,25 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
 
-
-// Change timeval to jiffies, trying to avoid the
-// most obvious overflows..
-//
-// And some not so obvious.
-//
-// Note that we don't want to return LONG_MAX, because
-// for various timeout reasons we often end up having
-// to wait "jiffies+1" in order to guarantee that we wait
-// at _least_ "jiffies" - so "jiffies+1" had better still
-// be positive.
 fn jiffies_to_msecs(j: u64) -> u32 {
-1u64.wrapping_mul(j) as u32
+    ((MSEC_PER_SEC / (HZ as i64)) as u64).wrapping_mul(j) as u32
 }
 
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -6828,7 +7308,6 @@ struct delayed_work {
     wq: *mut workqueue_struct,
     cpu: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6841,32 +7320,24 @@ struct rcu_segcblist {
     flags: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6890,7 +7361,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -6902,7 +7372,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6925,14 +7394,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6944,414 +7412,483 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 fn __srcu_read_lock_fast(ssp: *mut srcu_struct) -> *mut srcu_ctr {
-let mut scp: *mut srcu_ctr = unsafe { core::mem::zeroed() };
-let mut __v0: *mut srcu_ctr;
-loop {
-if !(__native_word__9!() || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_167() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*ssp).srcu_ctrp) as *const *mut srcu_ctr) };
-scp = __v0;
-if IS_ENABLED!() == 0 {
-loop {
-__verify_pcpu_ptr__3!();
-match (const { core::mem::size_of::<i64>() }) as u64 {
-1 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incb %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decb %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u8 = 1u8;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addb {1:l}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incw %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decw %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u16 = 1u16;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addw {1:x}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incl %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decl %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u32 = 1u32;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addl {1:e}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incq %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decq %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u64 = 1;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addq {1:r}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
-} else {
-let mut __v13: *mut __SlateRecord_types_h_197;
-__verify_pcpu_ptr__2!();
-let mut __v15: *mut __SlateRecord_types_h_197;
-let mut tcp_ptr__: u64 = 0;
-let mut __v16: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t0, sym this_cpu_off, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v16 = pfo_val__;
-tcp_ptr__ = __v16;
-let __v18: u64 = tcp_ptr__.wrapping_add((unsafe { core::ptr::addr_of_mut!((*scp).srcu_locks) }) as u64);
-tcp_ptr__ = __v18;
-__v15 = tcp_ptr__ as *mut __SlateRecord_types_h_197;
-__v13 = __v15;
-atomic_long_inc(__v13);
-}
-// Y, and implicit RCU reader.
-// Y, and implicit RCU reader.
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-// Avoid leaking the critical section.
-__acquire_shared!();
-scp
+    let mut __v0: *mut srcu_ctr;
+    if !(__native_word__10!()
+        || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_167() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*ssp).srcu_ctrp) as *const *mut srcu_ctr,
+        )
+    };
+    let scp: *mut srcu_ctr = __v0;
+    if IS_ENABLED!() == 0 {
+        __verify_pcpu_ptr__3!();
+        match (const { core::mem::size_of::<i64>() }) as u64 {
+            1 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incb %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decb %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u8 = ((1i32 as u64) & 0xff) as u8;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addb {1:l}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) (pto_val__ as u8) as u32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            2 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incw %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decw %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u16 = ((1i32 as u64) & 0xffff) as u16;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addw {1:x}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            4 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incl %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decl %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u32 = ((1i32 as u64) & 0xffffffff) as u32;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addl {1:e}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            8 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incq %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decq %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u64 = 1i32 as u64;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addq {1:r}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            _ => {
+                unsafe { __bad_size_call_parameter() };
+            }
+        }
+    } else {
+        let mut __v2: *mut __SlateRecord_types_h_195;
+        __verify_pcpu_ptr__2!();
+        let mut __v3: *mut __SlateRecord_types_h_195;
+        let mut __v4: u64;
+        let mut pfo_val__: u64 = 0;
+        unsafe {
+            core::arch::asm!(
+                "movq %gs:{1}(%rip), {0:r}",
+                lateout(reg) pfo_val__,
+                sym this_cpu_off,
+                options(pure, readonly, nostack, att_syntax),
+            );
+        }
+        __v4 = (pfo_val__ as u64) as u64;
+        let mut tcp_ptr__: u64 = __v4;
+        tcp_ptr__ = tcp_ptr__
+            .wrapping_add(unsafe { core::ptr::addr_of_mut!((*scp).srcu_locks) as u64 });
+        __v3 = tcp_ptr__ as *mut __SlateRecord_types_h_195;
+        __v2 = __v3;
+        atomic_long_inc(__v2);
+    } // Y, and implicit RCU reader.
+    // Y, and implicit RCU reader.
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    } // Avoid leaking the critical section.
+    __acquire_shared!();
+    scp
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
 
-
-fn __srcu_read_unlock_fast(ssp: *mut srcu_struct, mut scp: *mut srcu_ctr) {
-__release_shared!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-// Avoid leaking the critical section.
-if IS_ENABLED!() == 0 {
-loop {
-__verify_pcpu_ptr__3!();
-match (const { core::mem::size_of::<i64>() }) as u64 {
-1 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incb %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decb %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u8 = 1u8;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addb {1:l}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incw %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decw %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u16 = 1u16;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addw {1:x}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incl %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decl %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u32 = 1u32;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addl {1:e}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incq %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decq %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u64 = 1;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addq {1:r}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
-} else {
-let mut __v12: *mut __SlateRecord_types_h_197;
-__verify_pcpu_ptr__2!();
-let mut __v14: *mut __SlateRecord_types_h_197;
-let mut tcp_ptr__: u64 = 0;
-let mut __v15: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t0, sym this_cpu_off, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v15 = pfo_val__;
-tcp_ptr__ = __v15;
-let __v17: u64 = tcp_ptr__.wrapping_add((unsafe { core::ptr::addr_of_mut!((*scp).srcu_unlocks) }) as u64);
-tcp_ptr__ = __v17;
-__v14 = tcp_ptr__ as *mut __SlateRecord_types_h_197;
-__v12 = __v14;
-atomic_long_inc(__v12);
-}
-// Z, and implicit RCU reader.
-// Z, and implicit RCU reader.
+fn __srcu_read_unlock_fast(ssp: *mut srcu_struct, scp: *mut srcu_ctr) {
+    __release_shared!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    } // Avoid leaking the critical section.
+    if IS_ENABLED!() == 0 {
+        __verify_pcpu_ptr__3!();
+        match (const { core::mem::size_of::<i64>() }) as u64 {
+            1 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incb %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decb %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u8 = ((1i32 as u64) & 0xff) as u8;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addb {1:l}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) (pto_val__ as u8) as u32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            2 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incw %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decw %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u16 = ((1i32 as u64) & 0xffff) as u16;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addw {1:x}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            4 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incl %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decl %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u32 = ((1i32 as u64) & 0xffffffff) as u32;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addl {1:e}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            8 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incq %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decq %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u64 = 1i32 as u64;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addq {1:r}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            _ => {
+                unsafe { __bad_size_call_parameter() };
+            }
+        }
+    } else {
+        let mut __v1: *mut __SlateRecord_types_h_195;
+        __verify_pcpu_ptr__2!();
+        let mut __v2: *mut __SlateRecord_types_h_195;
+        let mut __v3: u64;
+        let mut pfo_val__: u64 = 0;
+        unsafe {
+            core::arch::asm!(
+                "movq %gs:{1}(%rip), {0:r}",
+                lateout(reg) pfo_val__,
+                sym this_cpu_off,
+                options(pure, readonly, nostack, att_syntax),
+            );
+        }
+        __v3 = (pfo_val__ as u64) as u64;
+        let mut tcp_ptr__: u64 = __v3;
+        tcp_ptr__ = tcp_ptr__
+            .wrapping_add(
+                unsafe { core::ptr::addr_of_mut!((*scp).srcu_unlocks) as u64 },
+            );
+        __v2 = tcp_ptr__ as *mut __SlateRecord_types_h_195;
+        __v1 = __v2;
+        atomic_long_inc(__v1);
+    } // Z, and implicit RCU reader.
+    // Z, and implicit RCU reader.
 }
 
 fn srcu_check_read_flavor(ssp: *mut srcu_struct, read_flavor: i32) {
-if IS_ENABLED!() != 0 {
-unsafe { __srcu_check_read_flavor(ssp, read_flavor) };
-}
+    if IS_ENABLED!() != 0 {
+        unsafe { __srcu_check_read_flavor(ssp, read_flavor) };
+    }
 }
 
 // srcu_read_lock().
 // srcu_read_lock_nmisafe().
-// 					0x4		// SRCU-lite is no longer with us.
-// srcu_read_lock_fast(), also NMI-safe.
 // srcu_read_lock_fast_updown().
 fn srcu_read_lock_fast_notrace(ssp: *mut srcu_struct) -> *mut srcu_ctr {
-srcu_check_read_flavor(ssp, 4i32);
-let retval: *mut srcu_ctr = __srcu_read_lock_fast(ssp);
-retval
+    let mut retval: *mut srcu_ctr = core::ptr::null_mut();
+    srcu_check_read_flavor(ssp, SRCU_READ_FLAVOR_FAST);
+    retval = __srcu_read_lock_fast(ssp);
+    retval
 }
 
 fn srcu_read_unlock_fast_notrace(ssp: *mut srcu_struct, scp: *mut srcu_ctr) {
-srcu_check_read_flavor(ssp, 4i32);
-__srcu_read_unlock_fast(ssp, scp);
+    srcu_check_read_flavor(ssp, SRCU_READ_FLAVOR_FAST);
+    __srcu_read_unlock_fast(ssp, scp);
 }
 
 #[repr(C)]
@@ -7361,29 +7898,33 @@ struct __SlateRecord_srcu_h_645 {
     scp: *mut srcu_ctr,
 }
 
+impl __SlateRecord_srcu_h_645 {
+    const ZERO: Self = Self {
+        lock: core::ptr::null_mut(),
+        scp: core::ptr::null_mut(),
+    };
+}
 
 #[inline(always)]
 fn class_srcu_fast_notrace_destructor(_T: *mut __SlateRecord_srcu_h_645) {
-srcu_read_unlock_fast_notrace(unsafe { (*_T).lock }, unsafe { (*_T).scp });
+    unsafe { srcu_read_unlock_fast_notrace((*_T).lock, (*_T).scp) };
 }
 
 #[inline(always)]
 fn class_srcu_fast_notrace_constructor(l: *mut srcu_struct) -> __SlateRecord_srcu_h_645 {
-let mut _t: __SlateRecord_srcu_h_645 = {
-let mut __t0: __SlateRecord_srcu_h_645 = unsafe { core::mem::zeroed() };
-__t0.lock = l;
-__t0
-};
-let _T: *mut __SlateRecord_srcu_h_645 = core::ptr::addr_of_mut!(_t);
-unsafe {
-(*_T).scp = srcu_read_lock_fast_notrace((*_T).lock);
-}
-return _t;
+    let mut _t: __SlateRecord_srcu_h_645 = __SlateRecord_srcu_h_645 {
+        lock: l,
+        ..__SlateRecord_srcu_h_645::ZERO
+    };
+    let _T: *mut __SlateRecord_srcu_h_645 = core::ptr::addr_of_mut!(_t);
+    unsafe {
+        (*_T).scp = srcu_read_lock_fast_notrace((*_T).lock);
+    }
+    return _t;
 }
 
 #[inline(always)]
-fn __class_srcu_fast_notrace_cleanup_ctx(_T: *mut *mut __SlateRecord_srcu_h_645) {
-}
+fn __class_srcu_fast_notrace_cleanup_ctx(_T: *mut *mut __SlateRecord_srcu_h_645) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7394,7 +7935,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -7403,7 +7943,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -7411,7 +7950,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7429,14 +7967,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7453,49 +7989,35 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7506,24 +8028,19 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -7531,30 +8048,27 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7563,7 +8077,6 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
@@ -7571,13 +8084,11 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7588,14 +8099,12 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
     __slate_anon_0: __SlateRecord_dcache_h_51,
     hash_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7604,16 +8113,13 @@ struct __SlateRecord_dcache_h_51 {
     len: u32,
 }
 
-
 fn folio_get_private(folio: *const folio) -> *mut () {
-unsafe { (*folio).__slate_anon_0.__slate_anon_0.__slate_anon_4.private }
+    unsafe { (*folio).__slate_anon_0.__slate_anon_0.__slate_anon_4.private }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7621,7 +8127,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7632,19 +8137,15 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7654,12 +8155,9 @@ struct pfnmap_track_ctx {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7670,15 +8168,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits410U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7689,13 +8185,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7712,7 +8207,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -7722,15 +8217,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7738,7 +8231,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -7767,10 +8259,10 @@ struct mm_struct {
 // check that the page number lies within @folio; the caller is presumed
 // to have a reference to the page.
 fn const_folio_flags(folio: *const folio, n: u32) -> *const u64 {
-let page: *const page = unsafe { core::ptr::addr_of!((*folio).__slate_anon_0.page) };
-VM_BUG_ON_PGFLAGS!();
-VM_BUG_ON_PGFLAGS!();
-unsafe { core::ptr::addr_of!((*page.wrapping_offset(n as isize)).flags.f) }
+    let page: *const page = unsafe { core::ptr::addr_of!((*folio).__slate_anon_0.page) };
+    VM_BUG_ON_PGFLAGS!();
+    VM_BUG_ON_PGFLAGS!();
+    unsafe { core::ptr::addr_of!((*page.wrapping_offset(n as isize)).flags.f) }
 }
 
 // Page flags policies wrt compound pages
@@ -7798,7 +8290,7 @@ unsafe { core::ptr::addr_of!((*page.wrapping_offset(n as isize)).flags.f) }
 // Macros to create function definitions for page flags
 #[inline(always)]
 fn folio_test_locked(folio: *const folio) -> bool {
-test_bit__2!(0i32, const_folio_flags(folio, 0u32)) != 0
+    test_bit__2!(PG_locked as i32, const_folio_flags(folio, 0u32)) != 0
 }
 
 // On an anonymous folio mapped into a user virtual memory area,
@@ -7822,72 +8314,59 @@ test_bit__2!(0i32, const_folio_flags(folio, 0u32)) != 0
 // See mm/slab.h.
 #[inline(always)]
 fn folio_test_head(folio: *const folio) -> bool {
-test_bit__2!(6i32, const_folio_flags(folio, 0u32)) != 0
+    test_bit__2!(PG_head as i32, const_folio_flags(folio, 0u32)) != 0
 }
 
 fn folio_test_large(folio: *const folio) -> bool {
-folio_test_head(folio)
+    folio_test_head(folio)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 fn memalloc_flags_save(flags: u32) -> u32 {
-let oldflags: u32 = !unsafe { (*get_current()).flags } & flags;
-let __v0: *mut task_struct = get_current();
-unsafe {
-(*__v0).flags = (*__v0).flags | flags;
-}
-oldflags
+    let oldflags: u32 = !unsafe { (*get_current()).flags } & flags;
+    let __v0: *mut task_struct = get_current();
+    unsafe {
+        (*__v0).flags |= flags;
+    }
+    oldflags
 }
 
 fn memalloc_flags_restore(flags: u32) {
-let __v0: *mut task_struct = get_current();
-let __v2: u32 = (unsafe { (*__v0).flags }) & !flags;
-unsafe {
-(*__v0).flags = __v2;
-}
+    let __v0: *mut task_struct = get_current();
+    unsafe {
+        (*__v0).flags &= !flags;
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct swap_info_struct {}
 
 fn memalloc_nofs_save() -> u32 {
-memalloc_flags_save(262144u32)
+    memalloc_flags_save(PF_MEMALLOC_NOFS as u32)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 fn memalloc_nofs_restore(flags: u32) {
-memalloc_flags_restore(flags);
+    memalloc_flags_restore(flags);
 }
 
 #[repr(C)]
@@ -7897,7 +8376,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -7921,18 +8399,16 @@ struct xarray {
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7942,21 +8418,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7965,19 +8438,15 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -7989,14 +8458,12 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_790 {
     i_nlink: u32,
     __i_nlink: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8005,7 +8472,6 @@ union __SlateRecord_fs_h_834 {
     i_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_846 {
@@ -8013,12 +8479,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8026,7 +8489,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8037,19 +8499,15 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8058,7 +8516,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -8066,14 +8523,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8084,18 +8539,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8105,12 +8555,9 @@ struct key_tag {
     removed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8122,14 +8569,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8138,7 +8583,6 @@ union __SlateRecord_memremap_h_143 {
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_memremap_h_145 {
@@ -8146,12 +8590,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8160,7 +8601,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8173,8 +8613,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -8185,29 +8625,26 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8219,7 +8656,6 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
@@ -8227,37 +8663,30 @@ union __SlateRecord_mm_h_768 {
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ns_common {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ns_common {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -8277,16 +8706,13 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
 // since nobody else can modify it.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8294,14 +8720,12 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8317,9 +8741,8 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 #[repr(C)]
@@ -8330,26 +8753,26 @@ union __SlateRecord_kernfs_h_221 {
     attr: kernfs_elem_attr,
 }
 
-
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -8359,14 +8782,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8376,7 +8797,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8390,7 +8810,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -8398,22 +8817,19 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8422,21 +8838,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -8451,7 +8865,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits284U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -8501,25 +8915,27 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_359() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_359() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -8531,12 +8947,9 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8545,22 +8958,18 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8568,7 +8977,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8584,12 +8992,9 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fwnode_handle {
-}
-
+struct fwnode_handle {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8605,7 +9010,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -8615,14 +9019,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8637,7 +9040,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -8649,17 +9051,14 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8668,14 +9067,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8688,7 +9085,6 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_78 {
@@ -8696,7 +9092,6 @@ union __SlateRecord_uio_h_78 {
     folioq_slot: u8,
     xarray_start: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8719,7 +9114,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -8735,14 +9129,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8757,7 +9149,6 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -8765,7 +9156,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8783,7 +9173,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -8792,7 +9181,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8804,7 +9192,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -8814,7 +9201,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8849,7 +9235,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -8870,7 +9255,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -8891,7 +9276,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -8900,7 +9285,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -8921,23 +9306,19 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
 // Update the on-disk [acm]times lazily
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8946,7 +9327,6 @@ struct qstr {
     name: *const u8,
 }
 
-
 // 192 bytes
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8954,7 +9334,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8977,30 +9356,21 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
+struct trace_event_call {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9022,7 +9392,6 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_bit_key {
@@ -9031,27 +9400,32 @@ struct wait_bit_key {
     timeout: u64,
 }
 
-
 fn wait_on_bit_io(word: *mut u64, bit: i32, mode: u32) -> i32 {
-might_sleep!();
-if test_bit_acquire__2!(bit, word) == 0 {
-return 0;
-}
-unsafe { out_of_line_wait_on_bit(word, bit, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut wait_bit_key, i32) -> i32>>(bit_wait_io as *const ()) }, mode) }
+    might_sleep!();
+    if test_bit_acquire__2!(bit, word) == 0 {
+        return 0;
+    }
+    unsafe {
+        out_of_line_wait_on_bit(
+            word,
+            bit,
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut wait_bit_key, i32) -> i32>>(
+                bit_wait_io as *const (),
+            ),
+            mode,
+        )
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9060,30 +9434,21 @@ struct path {
     dentry: *mut dentry,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9092,15 +9457,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9111,21 +9474,22 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_384() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_384() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
@@ -9135,38 +9499,29 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -9175,14 +9530,13 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits558U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9191,12 +9545,9 @@ union __SlateRecord_blk_types_h_239 {
     __bi_nr_segments: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blkcg_gq {
-}
-
+struct blkcg_gq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9205,7 +9556,6 @@ union __SlateRecord_buffer_head_h_62 {
     b_folio: *mut folio,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref {
@@ -9213,17 +9563,6 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
-// define SLAB_HWCACHE_ALIGN - Align objects on cache line boundaries.
-//
-// Sufficiently large objects are aligned on cache line boundary. For object
-// size smaller than a half of cache line size, the alignment is on the half of
-// cache line size. In general, if object size is smaller than 1/2^n of cache
-// line size, the alignment is adjusted to 1/2^n.
-//
-// If explicit alignment is also requested by the respective
-// &struct kmem_cache_args field, the greater of both is alignments is applied.
-// Objects are short-lived
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kmem_cache_args {
@@ -9236,88 +9575,82 @@ struct kmem_cache_args {
     sheaf_capacity: u32,
 }
 
-
-fn __kmem_cache_create(name: *const u8, size: u32, align: u32, flags: u32, ctor: Option<unsafe extern "C" fn(*mut ())>) -> *mut kmem_cache {
-let mut kmem_args: kmem_cache_args = {
-let mut __t0: kmem_cache_args = unsafe { core::mem::zeroed() };
-__t0.align = align;
-__t0.ctor = ctor;
-__t0
-};
-unsafe { __kmem_cache_create_args(name, size, core::ptr::addr_of_mut!(kmem_args), flags) }
+fn __kmem_cache_create(
+    name: *const u8,
+    size: u32,
+    align: u32,
+    flags: u32,
+    ctor: Option<unsafe extern "C" fn(*mut ())>,
+) -> *mut kmem_cache {
+    let mut kmem_args: kmem_cache_args = {
+        let mut __t0: kmem_cache_args = unsafe { core::mem::zeroed() };
+        __t0.align = align;
+        __t0.ctor = ctor;
+        __t0
+    };
+    unsafe {
+        __kmem_cache_create_args(name, size, core::ptr::addr_of_mut!(kmem_args), flags)
+    }
 }
 
-fn __kmem_cache_default_args(name: *const u8, size: u32, args: *mut kmem_cache_args, flags: u32) -> *mut kmem_cache {
-let mut kmem_default_args: kmem_cache_args = {
-let mut __t0: kmem_cache_args = unsafe { core::mem::zeroed() };
-__t0
-};
-// Make sure we don't get passed garbage.
-let mut __v0: i64;
-let __ret_warn_on: i32 = !args.is_null() as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("388: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 388b - ., 3; .popsection\n# {0}", const 388 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___kmem_cache_default_args_1, sym __slate_asm_string___kmem_cache_default_args_2, const 448 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("389: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 389b - ., 4; .popsection\n# {0}", const 389 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *mut kmem_cache;
-}
-unsafe { __kmem_cache_create_args(name, size, core::ptr::addr_of_mut!(kmem_default_args), flags) }
+fn __kmem_cache_default_args(
+    name: *const u8,
+    size: u32,
+    args: &kmem_cache_args,
+    flags: u32,
+) -> *mut kmem_cache {
+    let mut kmem_default_args: kmem_cache_args = {
+        let mut __t0: kmem_cache_args = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    // Make sure we don't get passed garbage.
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = true as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "388: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 388b - ., 3; .popsection\n# {0}",
+                const 388i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___kmem_cache_default_args_1,
+                sym __slate_asm_string___kmem_cache_default_args_2,
+                const 448i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "389: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 389b - ., 4; .popsection\n# {0}",
+                const 389i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return ERR_PTR(EINVAL.wrapping_neg() as i64) as *mut kmem_cache;
+    }
+    unsafe {
+        __kmem_cache_create_args(
+            name,
+            size,
+            core::ptr::addr_of_mut!(kmem_default_args),
+            flags,
+        )
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request {
-}
+struct request {}
 
-
-// kmem_cache_create - Create a kmem cache.
-// @__name: A string which is used in /proc/slabinfo to identify this cache.
-// @__object_size: The size of objects to be created in this cache.
-// @__args: Optional arguments, see &struct kmem_cache_args. Passing %NULL
-// 	    means defaults will be used for all the arguments.
-//
-// This is currently implemented as a macro using ``_Generic()`` to call
-// either the new variant of the function, or a legacy one.
-//
-// The new variant has 4 parameters:
-// ``kmem_cache_create(name, object_size, args, flags)``
-//
-// See __kmem_cache_create_args() which implements this.
-//
-// The legacy variant has 5 parameters:
-// ``kmem_cache_create(name, object_size, align, flags, ctor)``
-//
-// The align and ctor parameters map to the respective fields of
-// &struct kmem_cache_args
-//
-// Context: Cannot be called within a interrupt, but can be interrupted.
-//
-// Return: a pointer to the cache on success, NULL on failure.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -9325,231 +9658,218 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_alloc_cache {
-}
-
+struct bio_alloc_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct elevator_queue {
-}
-
+struct elevator_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_trace {
-}
-
+struct blk_trace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_flush_queue {
-}
-
+struct blk_flush_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pr_ops {
-}
-
+struct pr_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_qos {
-}
-
+struct rq_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hd_geometry {
-}
-
+struct hd_geometry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_report_zones_args {
-}
-
+struct blk_report_zones_args {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_queue_stats {
-}
-
+struct blk_queue_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_events {
-}
-
+struct disk_events {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct badblocks {
-}
-
+struct badblocks {}
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_390() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("391: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 391b - ., 3; .popsection\n# {0}", const 391 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_390() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "391: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 391b - ., 3; .popsection\n# {0}",
+                const 391i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
-}
+
+// Shortcuts
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct timer_rand_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct timer_rand_state {
-}
-
+struct cdrom_device_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdrom_device_info {
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
-}
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -9576,36 +9896,25 @@ struct iattr {
     ia_file: *mut file,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct blk_mq_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_mq_ops {
-}
-
+struct blk_mq_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_mq_ctx {
-}
-
+struct blk_mq_hw_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_mq_hw_ctx {
-}
-
+struct blk_mq_tags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_mq_tags {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct blk_mq_tag_set {
-}
-
+struct blk_mq_tag_set {}
 
 // non-RWF related bits - start at 16
 #[repr(C)]
@@ -9620,7 +9929,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9645,7 +9953,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mapping_metadata_bhs {
@@ -9654,7 +9961,6 @@ struct mapping_metadata_bhs {
     list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -9662,7 +9968,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -9673,7 +9979,6 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9681,12 +9986,9 @@ struct inode_state_flags {
     __state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct jbd2_revoke_table_s {
-}
-
+struct jbd2_revoke_table_s {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9694,7 +9996,6 @@ union __SlateRecord_jbd2_h_499 {
     h_transaction: *mut transaction_s,
     h_journal: *mut journal_s,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9704,8 +10005,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -9736,12 +10037,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -9752,7 +10053,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -9762,11 +10062,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9780,12 +10079,9 @@ struct file_ra_state {
     prev_pos: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9808,15 +10104,79 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_NOFAIL_BIT: u32 = 15;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const PG_locked: u32 = 0;
+
+const PG_head: u32 = 6;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const _SLAB_HWCACHE_ALIGN: u32 = 4;
+
+const _SLAB_RECLAIM_ACCOUNT: u32 = 14;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const BH_Uptodate: u32 = 0;
+
+const BH_Dirty: u32 = 1;
+
+const BH_Lock: u32 = 2;
+
+const BH_Req: u32 = 3;
+
+const BH_Mapped: u32 = 4;
+
+const BH_New: u32 = 5;
+
+const BH_Delay: u32 = 8;
+
+const BH_Unwritten: u32 = 11;
+
+const BH_JBD: u32 = 17;
+
+const BH_Freed: u32 = 19;
+
+const BH_JBDDirty: u32 = 22;
+
+const BH_Shadow: u32 = 24;
+
+const T_RUNNING: u32 = 0;
+
+const T_SWITCH: u32 = 2;
+
+const T_FLUSH: u32 = 3;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -10029,30 +10389,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits117U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits125U0 {
@@ -10092,18 +10431,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits124U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits218U0 {
@@ -10134,6 +10464,102 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits117U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits124U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
 // Multigrain timestamps
 //
 // Conditionally use fine-grained ctime and mtime timestamps when there
@@ -10149,7 +10575,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10190,7 +10615,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10222,7 +10646,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -10257,14 +10680,12 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
     mt: maple_tree,
     next_offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10277,7 +10698,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -10286,7 +10706,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10302,7 +10721,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10322,7 +10740,6 @@ struct cacheinfo {
     r#priv: *mut (),
 }
 
-
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
 #[repr(C)]
@@ -10339,7 +10756,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10362,7 +10778,6 @@ struct vm_operations_struct {
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
 
-
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
 //
@@ -10375,22 +10790,27 @@ struct vm_operations_struct {
 //
 // if (vma_flags_test_all(flags, VMA_READ_BIT, VMA_MAYREAD_BIT)) { ... }
 fn folio_large_order(folio: *const folio) -> u32 {
-((unsafe { (*folio).__slate_anon_1.__slate_anon_0._flags_1 }) & 255) as u32
+    ((unsafe { (*folio).__slate_anon_1.__slate_anon_0._flags_1 }) & 0xff) as u32
 }
 
 fn compound_order(page: *const page) -> u32 {
-let folio: *const folio = page as *const folio;
-if test_bit__3!(6i32, unsafe { core::ptr::addr_of!((*folio).__slate_anon_0.__slate_anon_0.flags.f) }) == 0 {
-return 0;
-}
-folio_large_order(folio)
+    let folio: *const folio = (page as *mut folio) as *const folio;
+    if (unsafe {
+        test_bit__3!(
+            PG_head as i32,
+            core::ptr::addr_of!((*folio).__slate_anon_0.__slate_anon_0.flags.f)
+        )
+    }) == 0 {
+        return 0;
+    }
+    folio_large_order(folio)
 }
 
 fn folio_order(folio: *const folio) -> u32 {
-if !folio_test_large(folio) {
-return 0;
-}
-folio_large_order(folio)
+    if !folio_test_large(folio) {
+        return 0;
+    }
+    folio_large_order(folio)
 }
 
 #[repr(C)]
@@ -10402,13 +10822,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10419,12 +10837,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -10438,7 +10855,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10456,7 +10872,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits635U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10476,7 +10891,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -10488,14 +10902,12 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10508,8 +10920,16 @@ struct attribute_group {
     bin_attrs: *const *const bin_attribute,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_jbd2__journal_start: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_jbd2_journal_start: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_jbd2_journal_free_reserved: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_jbd2_journal_start_reserved: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_jbd2__journal_restart: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_jbd2_journal_restart: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous", sym jbd2__journal_start, sym jbd2_journal_start, sym jbd2_journal_free_reserved, sym jbd2_journal_start_reserved, sym jbd2__journal_restart, sym jbd2_journal_restart, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_jbd2__journal_start: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_jbd2_journal_start: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_jbd2_journal_free_reserved: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_jbd2_journal_start_reserved: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_jbd2__journal_restart: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_jbd2_journal_restart: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous",
+    sym jbd2__journal_start,
+    sym jbd2_journal_start,
+    sym jbd2_journal_free_reserved,
+    sym jbd2_journal_start_reserved,
+    sym jbd2__journal_restart,
+    sym jbd2_journal_restart,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10524,14 +10944,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -10547,7 +10965,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits573U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -10556,9 +10973,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10570,7 +10986,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -10578,7 +10993,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10589,9 +11003,8 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 fn page_size(page: *const page) -> u64 {
-_AC!() << 12i32 << compound_order(page)
+    PAGE_SIZE!() << compound_order(page)
 }
 
 // 127: arbitrary random number, small enough to assemble well
@@ -10624,16 +11037,16 @@ _AC!() << 12i32 << compound_order(page)
 // provides safe operation for get_user_pages(), folio_mkclean() and
 // other calls that race to set up page table entries.
 fn folio_size(folio: *const folio) -> u64 {
-_AC!() << 12i32 << folio_order(folio)
+    PAGE_SIZE!() << folio_order(folio)
 }
 
 #[inline(always)]
 fn lowmem_page_address(page: *const page) -> *mut () {
-page_to_virt!(page)
+    page_to_virt!(page)
 }
 
 fn folio_address(folio: *const folio) -> *mut () {
-page_address!(unsafe { core::ptr::addr_of!((*folio).__slate_anon_0.page) })
+    unsafe { page_address!(core::ptr::addr_of!((*folio).__slate_anon_0.page)) }
 }
 
 // Mask used for checking in page_pool_page_is_pp() below. page->pp_magic is
@@ -10642,11 +11055,12 @@ page_address!(unsafe { core::ptr::addr_of!((*folio).__slate_anon_0.page) })
 // bits used for the DMA index. page_is_pfmemalloc() is checked in
 // __page_pool_put_page() to avoid recycling the pfmemalloc page.
 fn kmap_local_folio(folio: *const folio, offset: u64) -> *mut () {
-(unsafe { (folio_address(folio) as *const u8).wrapping_offset(offset as isize) }) as *mut ()
+    unsafe {
+        (folio_address(folio) as *const u8).wrapping_offset(offset as isize) as *mut ()
+    }
 }
 
-fn __kunmap_local(addr: *const ()) {
-}
+fn __kunmap_local(addr: *const ()) {}
 
 // kunmap_local - Unmap a page mapped via kmap_local_page().
 // @__addr: An address within the page mapped
@@ -10664,7 +11078,6 @@ struct bio_vec {
     bv_offset: u32,
 }
 
-
 #[repr(C, packed(4))]
 #[derive(Clone, Copy)]
 struct bvec_iter {
@@ -10674,13 +11087,11 @@ struct bvec_iter {
     bi_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10710,14 +11121,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10736,8 +11145,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits661U2,
     links_count: u32,
     request: u32,
@@ -10755,7 +11164,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits661U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -10767,7 +11175,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10796,7 +11203,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -10810,10 +11216,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10822,14 +11227,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10842,13 +11245,11 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10857,7 +11258,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10881,7 +11281,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -10893,7 +11292,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -10902,7 +11300,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10916,14 +11313,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10935,13 +11330,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10949,7 +11342,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10960,7 +11352,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -10970,7 +11361,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10983,14 +11373,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11001,7 +11389,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11011,7 +11398,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -11073,9 +11459,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11086,7 +11471,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -11095,7 +11479,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11122,12 +11505,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11135,11 +11515,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11148,7 +11527,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11159,14 +11537,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11177,7 +11553,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11222,7 +11597,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -11247,7 +11621,6 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits658U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct block_device {
@@ -11257,10 +11630,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -11268,14 +11641,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 // BLK_STS_AGAIN should only be returned if RQF_NOWAIT is set
 // and the bio would block (cf bio_wouldblock_error())
@@ -11291,7 +11663,7 @@ struct bio {
     bi_write_stream: u8,
     bi_status: u8,
     bi_bvec_gap_bit: u8,
-    __bi_remaining: __SlateRecord_types_h_190,
+    __bi_remaining: __SlateRecord_types_h_188,
     bi_io_vec: *mut bio_vec,
     bi_iter: bvec_iter,
     __slate_anon_12: __SlateRecord_blk_types_h_239,
@@ -11302,10 +11674,9 @@ struct bio {
     bi_iocost_cost: u64,
     bi_vcnt: u16,
     bi_max_vecs: u16,
-    __bi_cnt: __SlateRecord_types_h_190,
+    __bi_cnt: __SlateRecord_types_h_188,
     bi_pool: *mut bio_set,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11314,7 +11685,6 @@ struct wait_page_queue {
     bit_nr: i32,
     wait: wait_queue_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11330,7 +11700,6 @@ struct readahead_control {
     _pflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct buffer_head {
@@ -11344,10 +11713,9 @@ struct buffer_head {
     b_private: *mut (),
     b_assoc_buffers: list_head,
     b_mmb: *mut mapping_metadata_bhs,
-    b_count: __SlateRecord_types_h_190,
+    b_count: __SlateRecord_types_h_188,
     b_uptodate_lock: spinlock,
 }
-
 
 // macro tricks to expand the set_buffer_foo(), clear_buffer_foo()
 // and buffer_foo() functions.
@@ -11356,76 +11724,86 @@ struct buffer_head {
 // test_set_buffer_foo() and test_clear_buffer_foo()
 #[inline(always)]
 fn clear_buffer_dirty(bh: *mut buffer_head) {
-clear_bit(1i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
+    clear_bit(BH_Dirty as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
 }
 
 #[inline(always)]
 fn buffer_dirty(bh: *const buffer_head) -> i32 {
-test_bit__3!(1i32, unsafe { core::ptr::addr_of!((*bh).b_state) })
+    unsafe { test_bit__3!(BH_Dirty as i32, core::ptr::addr_of!((*bh).b_state)) }
 }
 
 #[inline(always)]
 fn test_clear_buffer_dirty(bh: *mut buffer_head) -> i32 {
-test_and_clear_bit(1i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64) as i32
+    test_and_clear_bit(
+        BH_Dirty as i64,
+        unsafe { core::ptr::addr_of_mut!((*bh).b_state) },
+    ) as i32
 }
 
 #[inline(always)]
 fn buffer_locked(bh: *const buffer_head) -> i32 {
-test_bit__3!(2i32, unsafe { core::ptr::addr_of!((*bh).b_state) })
+    unsafe { test_bit__3!(BH_Lock as i32, core::ptr::addr_of!((*bh).b_state)) }
 }
 
 #[inline(always)]
 fn clear_buffer_req(bh: *mut buffer_head) {
-clear_bit(3i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
+    clear_bit(BH_Req as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
 }
 
 #[inline(always)]
 fn clear_buffer_mapped(bh: *mut buffer_head) {
-clear_bit(4i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
+    clear_bit(BH_Mapped as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
 }
 
 #[inline(always)]
 fn clear_buffer_new(bh: *mut buffer_head) {
-clear_bit(5i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
+    clear_bit(BH_New as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
 }
 
 #[inline(always)]
 fn clear_buffer_delay(bh: *mut buffer_head) {
-clear_bit(8i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
+    clear_bit(BH_Delay as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
 }
 
 #[inline(always)]
 fn clear_buffer_unwritten(bh: *mut buffer_head) {
-clear_bit(11i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
+    clear_bit(BH_Unwritten as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
 }
 
 #[inline(always)]
 fn buffer_uptodate(bh: *const buffer_head) -> i32 {
-// make it consistent with folio_test_uptodate
-// pairs with smp_mb__before_atomic in set_buffer_uptodate
-test_bit_acquire!(0i32, unsafe { core::ptr::addr_of!((*bh).b_state) })
+    // make it consistent with folio_test_uptodate
+    // pairs with smp_mb__before_atomic in set_buffer_uptodate
+    unsafe { test_bit_acquire!(BH_Uptodate as i32, core::ptr::addr_of!((*bh).b_state)) }
 }
 
 fn bh_offset(bh: *const buffer_head) -> u64 {
-((unsafe { (*bh).b_data }) as u64) & page_size((unsafe { (*bh).__slate_anon_2.b_page }) as *const page).wrapping_sub(1)
+    (unsafe { (*bh).b_data as u64 })
+        & page_size(unsafe { (*bh).__slate_anon_2.b_page as *const page })
+            .wrapping_sub(1)
 }
 
 fn wait_on_buffer(bh: *mut buffer_head) {
-might_sleep!();
-if buffer_locked(bh as *const buffer_head) != 0 {
-unsafe { __wait_on_buffer(bh) };
-}
+    might_sleep!();
+    if buffer_locked(bh as *const buffer_head) != 0 {
+        unsafe { __wait_on_buffer(bh) };
+    }
 }
 
 fn trylock_buffer(bh: *mut buffer_head) -> i32 {
-likely!(!test_and_set_bit_lock(2i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64)) as i32
+    likely!(
+        !test_and_set_bit_lock(
+            BH_Lock as i64,
+            unsafe { core::ptr::addr_of_mut!((*bh).b_state) },
+        )
+    ) as i32
 }
 
 fn lock_buffer(bh: *mut buffer_head) {
-might_sleep!();
-if trylock_buffer(bh) == 0 {
-unsafe { __lock_buffer(bh) };
-}
+    might_sleep!();
+    if trylock_buffer(bh) == 0 {
+        unsafe { __lock_buffer(bh) };
+    }
 }
 
 #[repr(C)]
@@ -11449,14 +11827,12 @@ struct journal_head {
     b_frozen_triggers: *mut jbd2_buffer_trigger_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rq_list {
     head: *mut request,
     tail: *mut request,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11471,7 +11847,6 @@ struct blk_plug {
     cb_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mempool {
@@ -11485,14 +11860,12 @@ struct mempool {
     wait: wait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_list {
     head: *mut bio,
     tail: *mut bio,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11510,7 +11883,6 @@ struct bio_set {
     cpuhp_dead: hlist_node,
 }
 
-
 // Enough for the string representation of any kind of UUID plus NULL.
 // EFI UUID is 36 characters. MSDOS UUID is 11 characters.
 #[repr(C)]
@@ -11519,7 +11891,6 @@ struct partition_meta_info {
     uuid: [u8; 37],
     volname: [u8; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11532,7 +11903,6 @@ struct blk_integrity {
     tag_size: u8,
     pi_tuple_size: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11568,7 +11938,6 @@ struct gendisk {
     ia_ranges: *mut blk_independent_access_ranges,
     rqos_state_mutex: mutex,
 }
-
 
 // supports a volatile write cache
 // supports passing on the FUA bit
@@ -11629,7 +11998,6 @@ struct queue_limits {
     integrity: blk_integrity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blk_independent_access_range {
@@ -11637,7 +12005,6 @@ struct blk_independent_access_range {
     sector: u64,
     nr_sectors: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11647,7 +12014,6 @@ struct blk_independent_access_ranges {
     nr_ia_ranges: u32,
     ia_range: [blk_independent_access_range; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11675,7 +12041,7 @@ struct request_queue {
     limits: queue_limits,
     dev: *mut device,
     rpm_status: i32,
-    pm_only: __SlateRecord_types_h_190,
+    pm_only: __SlateRecord_types_h_188,
     stats: *mut blk_queue_stats,
     rq_qos: *mut rq_qos,
     rq_qos_mutex: mutex,
@@ -11684,7 +12050,7 @@ struct request_queue {
     async_depth: u32,
     timeout: timer_list,
     timeout_work: work_struct,
-    nr_active_requests_shared_tags: __SlateRecord_types_h_190,
+    nr_active_requests_shared_tags: __SlateRecord_types_h_188,
     sched_shared_tags: *mut blk_mq_tags,
     icq_list: list_head,
     blkcg_pols: [u64; 1],
@@ -11715,7 +12081,6 @@ struct request_queue {
     debugfs_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct block_device_operations {
@@ -11739,7 +12104,6 @@ struct block_device_operations {
     alternative_gpt_sector: Option<unsafe extern "C" fn(*mut gendisk, *mut u64) -> i32>,
 }
 
-
 // Largest string for a blockdev identifier
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11750,7 +12114,6 @@ struct blk_holder_ops {
     thaw: Option<unsafe extern "C" fn(*mut block_device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_comp_batch {
@@ -11760,7 +12123,6 @@ struct io_comp_batch {
     poll_ctx: *mut (),
 }
 
-
 // Maximum contiguous integrity buffer allocation.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11769,7 +12131,6 @@ struct journal_header_s {
     h_blocktype: u32,
     h_sequence: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11798,61 +12159,63 @@ struct journal_superblock_s {
     s_users: [u8; 768],
 }
 
-
 #[inline(always)]
 fn buffer_jbd(bh: *const buffer_head) -> i32 {
-test_bit__3!(17i32, unsafe { core::ptr::addr_of!((*bh).b_state) })
+    unsafe { test_bit__3!(BH_JBD as i32, core::ptr::addr_of!((*bh).b_state)) }
 }
 
 #[inline(always)]
 fn set_buffer_jbddirty(bh: *mut buffer_head) {
-if test_bit!(22i32, unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) == 0 {
-set_bit(22i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
-}
+    if (unsafe { test_bit!(BH_JBDDirty as i32, core::ptr::addr_of_mut!((*bh).b_state)) })
+        == 0 {
+        set_bit(BH_JBDDirty as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
+    }
 }
 
 #[inline(always)]
 fn clear_buffer_jbddirty(bh: *mut buffer_head) {
-clear_bit(22i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
+    clear_bit(BH_JBDDirty as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
 }
 
 #[inline(always)]
 fn buffer_jbddirty(bh: *const buffer_head) -> i32 {
-test_bit__3!(22i32, unsafe { core::ptr::addr_of!((*bh).b_state) })
+    unsafe { test_bit__3!(BH_JBDDirty as i32, core::ptr::addr_of!((*bh).b_state)) }
 }
 
 #[inline(always)]
 fn test_clear_buffer_jbddirty(bh: *mut buffer_head) -> i32 {
-test_and_clear_bit(22i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64) as i32
+    test_and_clear_bit(
+        BH_JBDDirty as i64,
+        unsafe { core::ptr::addr_of_mut!((*bh).b_state) },
+    ) as i32
 }
 
 #[inline(always)]
 fn set_buffer_freed(bh: *mut buffer_head) {
-if test_bit!(19i32, unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) == 0 {
-set_bit(19i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
-}
+    if (unsafe { test_bit!(BH_Freed as i32, core::ptr::addr_of_mut!((*bh).b_state)) })
+        == 0 {
+        set_bit(BH_Freed as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
+    }
 }
 
 #[inline(always)]
 fn buffer_freed(bh: *const buffer_head) -> i32 {
-test_bit__3!(19i32, unsafe { core::ptr::addr_of!((*bh).b_state) })
+    unsafe { test_bit__3!(BH_Freed as i32, core::ptr::addr_of!((*bh).b_state)) }
 }
 
 #[inline(always)]
 fn buffer_shadow(bh: *const buffer_head) -> i32 {
-test_bit__3!(24i32, unsafe { core::ptr::addr_of!((*bh).b_state) })
+    unsafe { test_bit__3!(BH_Shadow as i32, core::ptr::addr_of!((*bh).b_state)) }
 }
 
 fn jh2bh(jh: *mut journal_head) -> *mut buffer_head {
-unsafe { (*jh).b_bh }
+    unsafe { (*jh).b_bh }
 }
 
 fn bh2jh(bh: *mut buffer_head) -> *mut journal_head {
-(unsafe { (*bh).b_private }) as *mut journal_head
+    unsafe { (*bh).b_private as *mut journal_head }
 }
 
-// Write allocated dirty buffers in this inode before commit
-// Wait for outstanding data writes for this inode before commit
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct jbd2_inode {
@@ -11864,7 +12227,6 @@ struct jbd2_inode {
     i_dirty_start_page: u64,
     i_dirty_end_page: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11884,7 +12246,6 @@ struct jbd2_journal_handle {
     saved_alloc_context: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct transaction_chp_stats_s {
@@ -11893,7 +12254,6 @@ struct transaction_chp_stats_s {
     cs_written: u32,
     cs_dropped: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11913,10 +12273,10 @@ struct transaction_s {
     t_start: u64,
     t_requested: u64,
     t_chp_stats: transaction_chp_stats_s,
-    t_updates: __SlateRecord_types_h_190,
-    t_outstanding_credits: __SlateRecord_types_h_190,
-    t_outstanding_revokes: __SlateRecord_types_h_190,
-    t_handle_count: __SlateRecord_types_h_190,
+    t_updates: __SlateRecord_types_h_188,
+    t_outstanding_credits: __SlateRecord_types_h_188,
+    t_outstanding_revokes: __SlateRecord_types_h_188,
+    t_handle_count: __SlateRecord_types_h_188,
     t_cpnext: *mut transaction_s,
     t_cpprev: *mut transaction_s,
     t_expires: u64,
@@ -11924,7 +12284,6 @@ struct transaction_s {
     __slate_bits_0: __slate_bits::__SlateBits744U0,
     t_need_data_flush: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11940,7 +12299,6 @@ struct transaction_run_stats_s {
     rs_blocks_logged: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct transaction_stats_s {
@@ -11949,12 +12307,11 @@ struct transaction_stats_s {
     run: transaction_run_stats_s,
 }
 
-
 fn jbd2_time_diff(start: u64, end: u64) -> u64 {
-if end >= start {
-return end.wrapping_sub(start);
-}
-end.wrapping_add(4611686018427387902u64.wrapping_sub(start))
+    if end >= start {
+        return end.wrapping_sub(start);
+    }
+    end.wrapping_add((MAX_JIFFY_OFFSET!() as u64).wrapping_sub(start))
 }
 
 #[repr(C)]
@@ -11997,7 +12354,7 @@ struct journal_s {
     j_fs_dev: *mut block_device,
     j_fs_dev_wb_err: u32,
     j_total_len: u32,
-    j_reserved_credits: __SlateRecord_types_h_190,
+    j_reserved_credits: __SlateRecord_types_h_188,
     j_list_lock: spinlock,
     j_inode: *mut inode,
     j_tail_sequence: u32,
@@ -12037,150 +12394,126 @@ struct journal_s {
     j_bmap: Option<unsafe extern "C" fn(*mut journal_s, *mut u64) -> i32>,
 }
 
-
 // journal feature predicate functions
-// Journal flag definitions
-// Journal thread is being destroyed
-// Journaling has been aborted for errors.
-// The errno in the sb has been acked
 #[unsafe(no_mangle)]
 extern "C" fn __jbd2_journal_refile_buffer(jh: *mut journal_head) -> bool {
-let mut was_dirty: i32 = 0;
-let mut jlist: i32 = 0;
-let bh: *mut buffer_head = jh2bh(jh);
-lockdep_assert_held!(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
-if !unsafe { (*jh).b_transaction }.is_null() {
-loop {
-if unlikely!(raw_spin_is_locked!(unsafe { core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*(*(*jh).b_transaction).t_journal).j_list_lock)).__slate_anon_0.rlock) }) == 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("835: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 835b - ., 3; .popsection\n# {0}", const 835 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_refile_buffer_1, sym __slate_asm_string___jbd2_journal_refile_buffer_2, const 2632 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
-// If the buffer is now unused, just drop it.
-if unsafe { (*jh).b_next_transaction }.is_null() {
-__jbd2_journal_unfile_buffer(jh);
-return true;
-}
-// It has been modified by a later transaction: add it to the new
-// transaction's metadata list.
-was_dirty = test_clear_buffer_jbddirty(bh);
-__jbd2_journal_temp_unlink_buffer(jh);
-// b_transaction must be set, otherwise the new b_transaction won't
-// be holding jh reference
-loop {
-if unlikely!(unsafe { (*jh).b_transaction }.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("836: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 836b - ., 3; .popsection\n# {0}", const 836 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_refile_buffer_6, sym __slate_asm_string___jbd2_journal_refile_buffer_7, const 2652 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-// We set b_transaction here because b_next_transaction will inherit
-// our jh reference and thus __jbd2_journal_file_buffer() must not
-// take a new one.
-loop {
-loop {
-if !(__native_word__23!() || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_837() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__27!((*jh).b_transaction, unsafe { (*jh).b_next_transaction });
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__23!() || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_838() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__25!((*jh).b_next_transaction);
-if true {
-break;
-}
-}
-if buffer_freed(bh as *const buffer_head) != 0 {
-jlist = 2;
-} else {
-if (unsafe { (*jh).b_modified }) != 0 {
-jlist = 1;
-} else {
-jlist = 4;
-}
-}
-__jbd2_journal_file_buffer(jh, unsafe { (*jh).b_transaction }, jlist);
-loop {
-if unlikely!(((unsafe { (*(*jh).b_transaction).t_state }) as u32) != 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("839: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 839b - ., 3; .popsection\n# {0}", const 839 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_refile_buffer_17, sym __slate_asm_string___jbd2_journal_refile_buffer_18, const 2668 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if was_dirty != 0 {
-set_buffer_jbddirty(bh);
-}
-false
+    let mut was_dirty: i32 = 0;
+    let mut jlist: i32 = 0;
+    let bh: *mut buffer_head = jh2bh(jh);
+    unsafe {
+        lockdep_assert_held!(core::ptr::addr_of_mut!((*jh).b_state_lock));
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*jh).b_transaction }) {
+        if unlikely!(
+            !((unsafe {
+                raw_spin_is_locked!(
+                    core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*(*(*jh).b_transaction).t_journal).j_list_lock)).__slate_anon_0.rlock)
+                )
+            }) != 0)
+        ) != 0 {
+            unsafe {
+                core::arch::asm!(
+                    "835: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 835b - ., 3; .popsection\n# {0}",
+                    const 835i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string___jbd2_journal_refile_buffer_0,
+                    sym __slate_asm_string___jbd2_journal_refile_buffer_1,
+                    const 2632i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    // If the buffer is now unused, just drop it.
+    if ::slate_support::opaque_is_null(unsafe { (*jh).b_next_transaction }) {
+        __jbd2_journal_unfile_buffer(jh);
+        return true;
+    }
+    // It has been modified by a later transaction: add it to the new
+    // transaction's metadata list.
+    was_dirty = test_clear_buffer_jbddirty(bh);
+    __jbd2_journal_temp_unlink_buffer(jh);
+    // b_transaction must be set, otherwise the new b_transaction won't
+    // be holding jh reference
+    if (unsafe { unlikely!((*jh).b_transaction.is_null()) }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "836: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 836b - ., 3; .popsection\n# {0}",
+                const 836i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___jbd2_journal_refile_buffer_2,
+                sym __slate_asm_string___jbd2_journal_refile_buffer_3,
+                const 2652i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // We set b_transaction here because b_next_transaction will inherit
+    // our jh reference and thus __jbd2_journal_file_buffer() must not
+    // take a new one.
+    if !(__native_word__21!()
+        || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_837() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__24!((*jh).b_transaction, (*jh).b_next_transaction);
+    }
+    if !(__native_word__21!()
+        || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_838() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__25!((*jh).b_next_transaction);
+    }
+    if buffer_freed(bh as *const buffer_head) != 0 {
+        jlist = BJ_Forget;
+    } else {
+        if (unsafe { (*jh).b_modified }) != 0 {
+            jlist = BJ_Metadata;
+        } else {
+            jlist = BJ_Reserved;
+        }
+    }
+    __jbd2_journal_file_buffer(jh, unsafe { (*jh).b_transaction }, jlist);
+    if unlikely!(!((unsafe { (*(*jh).b_transaction).t_state }) == T_RUNNING)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "839: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 839b - ., 3; .popsection\n# {0}",
+                const 839i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___jbd2_journal_refile_buffer_4,
+                sym __slate_asm_string___jbd2_journal_refile_buffer_5,
+                const 2668i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if was_dirty != 0 {
+        set_buffer_jbddirty(bh);
+    }
+    false
 }
 
 #[repr(C)]
@@ -12190,110 +12523,139 @@ struct jbd2_buffer_trigger_type {
     t_abort: Option<unsafe extern "C" fn(*mut jbd2_buffer_trigger_type, *mut buffer_head)>,
 }
 
-
 fn journal_current_handle() -> *mut jbd2_journal_handle {
-(unsafe { (*get_current()).journal_info }) as *mut jbd2_journal_handle
+    unsafe { (*get_current()).journal_info as *mut jbd2_journal_handle }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_begin_ordered_truncate")]
-extern "C" fn jbd2_journal_begin_ordered_truncate(journal: *mut journal_s, jinode: *mut jbd2_inode, new_size: i64) -> i32 {
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut commit_trans: core::mem::MaybeUninit<*mut transaction_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut transaction_s = core::ptr::addr_of_mut!(commit_trans) as *mut *mut transaction_s;
-let mut inode_trans: core::mem::MaybeUninit<*mut transaction_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut transaction_s = core::ptr::addr_of_mut!(inode_trans) as *mut *mut transaction_s;
-unsafe {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ret = 0;
-while false {
-}
-// This is a quick check to avoid locking if not necessary
-let __v0: *mut transaction_s = core::ptr::read_volatile(core::ptr::addr_of_mut!((*jinode).i_transaction) as *const *mut transaction_s);
-if !__v0.is_null() {
-// Locks are here just to force reading of recent values, it is
-// enough that the transaction was not committing before we started
-// a transaction adding the inode to orphan list
-read_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-*__slate_slot_2 = (*journal).j_committing_transaction;
-read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-spin_lock(core::ptr::addr_of_mut!((*journal).j_list_lock));
-*__slate_slot_3 = (*jinode).i_transaction;
-spin_unlock(core::ptr::addr_of_mut!((*journal).j_list_lock));
-if *__slate_slot_3 == *__slate_slot_2 {
-ret = filemap_fdatawrite_range((*(*jinode).i_vfs_inode).i_mapping, new_size, 9223372036854775807i64);
-if ret != 0 {
-jbd2_journal_abort(journal, ret);
-}
-}
-}
-return ret;
-}
+extern "C" fn jbd2_journal_begin_ordered_truncate(
+    journal: *mut journal_s,
+    jinode: *mut jbd2_inode,
+    new_size: i64,
+) -> i32 {
+    let mut inode_trans: *mut transaction_s = core::ptr::null_mut();
+    let mut commit_trans: *mut transaction_s = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    // This is a quick check to avoid locking if not necessary
+    let mut __v0: *mut transaction_s;
+    if !(__native_word__21!()
+        || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_855() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*jinode).i_transaction) as *const *mut transaction_s,
+        )
+    };
+    if !::slate_support::opaque_is_null(__v0) {
+        // Locks are here just to force reading of recent values, it is
+        // enough that the transaction was not committing before we started
+        // a transaction adding the inode to orphan list
+        unsafe {
+            read_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        commit_trans = unsafe { (*journal).j_committing_transaction };
+        unsafe {
+            read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        spin_lock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+        inode_trans = unsafe { (*jinode).i_transaction };
+        spin_unlock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+        if inode_trans == commit_trans {
+            ret = unsafe {
+                filemap_fdatawrite_range(
+                    (*(*jinode).i_vfs_inode).i_mapping,
+                    new_size,
+                    LLONG_MAX,
+                )
+            };
+            if ret != 0 {
+                unsafe { jbd2_journal_abort(journal, ret) };
+            }
+        }
+    }
+    ret
 }
 
+// This specialized allocator has to be a macro for its allocations to be
+// accounted separately (to have a separate alloc_tag). The typecast is
+// intentional to enforce typesafety.
 fn jbd2_free_handle(handle: *mut jbd2_journal_handle) {
-unsafe { kmem_cache_free(jbd2_handle_cache, handle as *mut ()) };
+    unsafe { kmem_cache_free(jbd2_handle_cache, handle as *mut ()) };
 }
 
 fn is_journal_aborted(journal: *mut journal_s) -> i32 {
-((unsafe { (*journal).j_flags }) & 2) as i32
+    ((unsafe { (*journal).j_flags }) & (JBD2_ABORT as u64)) as i32
 }
 
 fn is_handle_aborted(handle: *mut jbd2_journal_handle) -> i32 {
-if ((unsafe { (*handle).__slate_bits_0.__get_h_aborted() }) as i32) != 0 || unsafe { (*handle).__slate_anon_0.h_transaction }.is_null() {
-return 1;
-}
-is_journal_aborted(unsafe { (*(*handle).__slate_anon_0.h_transaction).t_journal })
+    if (unsafe { (*handle).__slate_bits_0.__get_h_aborted() as i32 }) != 0
+        || ::slate_support::opaque_is_null(
+            unsafe { (*handle).__slate_anon_0.h_transaction },
+        ) {
+        return 1;
+    }
+    is_journal_aborted(unsafe { (*(*handle).__slate_anon_0.h_transaction).t_journal })
 }
 
 fn jbd2_check_fs_dev_write_error(journal: *mut journal_s) -> i32 {
-let mapping: *mut address_space = unsafe { (*(*journal).j_fs_dev).bd_mapping };
-let mut __v0: u32;
-loop {
-if !(__native_word__7!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_597() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*journal).j_fs_dev_wb_err) as *const u32) };
-unsafe { errseq_check(core::ptr::addr_of_mut!((*mapping).wb_err), __v0) }
+    let mapping: *mut address_space = unsafe { (*(*journal).j_fs_dev).bd_mapping };
+    let mut __v0: u32;
+    if !(__native_word__7!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_597() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*journal).j_fs_dev_wb_err) as *const u32,
+        )
+    };
+    unsafe { errseq_check(core::ptr::addr_of_mut!((*mapping).wb_err), __v0) }
 }
 
 fn tid_geq(x: u32, y: u32) -> i32 {
-let difference: i32 = x.wrapping_sub(y) as i32;
-(difference >= 0) as i32
+    let difference: i32 = x.wrapping_sub(y) as i32;
+    (difference >= 0) as i32
 }
 
 fn jbd2_log_space_left(journal: *mut journal_s) -> u64 {
-// Allow for rounding errors
-let mut free: i64 = unsafe { (*journal).j_free }.wrapping_sub(32) as i64;
-if !unsafe { (*journal).j_committing_transaction }.is_null() {
-let __v0: i32 = atomic_read((unsafe { core::ptr::addr_of_mut!((*(*journal).j_committing_transaction).t_outstanding_credits) }) as *const __SlateRecord_types_h_190);
-free = free.wrapping_sub(__v0 as i64);
-}
-max_t!(i64, free, 0i32) as u64
+    // Allow for rounding errors
+    let mut free: i64 = unsafe { (*journal).j_free.wrapping_sub(32) as i64 };
+    if !::slate_support::opaque_is_null(unsafe { (*journal).j_committing_transaction }) {
+        free = free
+            .wrapping_sub(
+                atomic_read(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*(*journal).j_committing_transaction).t_outstanding_credits)
+                            as *const __SlateRecord_types_h_188
+                    },
+                ) as i64,
+            );
+    }
+    max_t!(i64, free, 0i32) as u64
 }
 
-// journaling buffer types
-// Not journaled
-// Normal journaled metadata
-// Buffer superseded by this transaction
-// Buffer contents being shadowed to the log
-// Buffer is reserved for access by journal
 fn jbd2_handle_buffer_credits(handle: *mut jbd2_journal_handle) -> i32 {
-let mut journal: *mut journal_s = unsafe { core::mem::zeroed() };
-if ((unsafe { (*handle).__slate_bits_0.__get_h_reserved() }) as i32) == 0 {
-journal = unsafe { (*(*handle).__slate_anon_0.h_transaction).t_journal };
-} else {
-journal = unsafe { (*handle).__slate_anon_0.h_journal };
-}
-unsafe { (*handle).h_total_credits }.wrapping_sub(unsafe { (*handle).h_revoke_credits_requested }.wrapping_add(unsafe { (*journal).j_revoke_records_per_block }).wrapping_sub(1) / unsafe { (*journal).j_revoke_records_per_block })
+    let journal: *mut journal_s = if (unsafe {
+        (*handle).__slate_bits_0.__get_h_reserved() as i32
+    }) == 0 {
+        unsafe { (*(*handle).__slate_anon_0.h_transaction).t_journal }
+    } else {
+        unsafe { (*handle).__slate_anon_0.h_journal }
+    };
+    unsafe {
+        (*handle).h_total_credits
+            .wrapping_sub(
+                (*handle).h_revoke_credits_requested
+                    .wrapping_add((*journal).j_revoke_records_per_block)
+                    .wrapping_sub(1) / (*journal).j_revoke_records_per_block,
+            )
+    }
 }
 
 #[repr(C)]
@@ -12303,7 +12665,6 @@ struct fprop_local_percpu {
     period: u32,
     lock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12316,7 +12677,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -12335,7 +12696,6 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct backing_dev_info {
@@ -12349,7 +12709,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -12360,7 +12720,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct folio_batch {
@@ -12369,7 +12728,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12385,7 +12743,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_call_mod {
@@ -12394,7 +12751,6 @@ struct static_call_mod {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct trace_eval_map {
@@ -12402,7 +12758,6 @@ struct trace_eval_map {
     eval_string: *const u8,
     eval_value: u64,
 }
-
 
 // When a tracepoint is used, it's name is added to the __tracepoint_check
 // section. This section is only used at build time to make sure all
@@ -12416,627 +12771,894 @@ struct trace_eval_map {
 // require RCU to be active, and it should always warn at the tracepoint
 // site if it is not watching, as it will need to be active when the
 // tracepoint is enabled.
-fn __do_trace_jbd2_handle_start(dev: u32, tid: u32, r#type: u32, line_no: u32, requested_blocks: i32) {
-let mut __v0: i32;
-let mut pscr_ret__: i32 = 0;
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
-if true {
-break;
-}
-}
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-let mut __v2: i32;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v2 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v2;
-}
-2 => {
-let mut __v4: i32;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v4 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v4;
-}
-4 => {
-let mut __v5: i32;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v5 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v5;
-}
-8 => {
-let mut __v6: i32;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v6 = pfo_val__ as i32;
-pscr_ret__ = __v6;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v0 = pscr_ret__;
-if cpu_online(__v0 as u32) {
-let mut __UNIQUE_ID_guard_664: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) });
-let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_664) as *mut _;
-let __slate_cleanup_7 = ::slate_support::Guard(&mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_7 as *mut _));
-let mut __UNIQUE_ID_unlock_665: *mut __SlateRecord_srcu_h_645 = ((unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) }) as u64) as *mut __SlateRecord_srcu_h_645;
-let __slate_cleanup_ptr_8 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_665) as *mut _;
-let __slate_cleanup_8 = ::slate_support::Guard(&mut || __class_srcu_fast_notrace_cleanup_ctx(__slate_cleanup_ptr_8 as *mut _));
-loop {
-let mut __v9: *mut tracepoint_func;
-let mut __v10: *mut tracepoint_func;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_667() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v10 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_start)).funcs) as *const *mut tracepoint_func) };
-let __UNIQUE_ID_rcu_666: *mut tracepoint_func = __v10;
-__v9 = __UNIQUE_ID_rcu_666;
-let it_func_ptr: *mut tracepoint_func = __v9;
-if !it_func_ptr.is_null() {
-let __data: *mut () = unsafe { (*it_func_ptr).data };
-let mut __v12: Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32) -> i32>;
-__v12 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32) -> i32>>(__SCT__tp_func_jbd2_handle_start as *const ()) };
-unsafe { __v12.unwrap()(__data, dev, tid, r#type, line_no, requested_blocks) };
-}
-if true {
-break;
-}
-}
-}
-}
-
-#[used(compiler)]
-#[unsafe(link_section = "__tracepoint_check")]
-static __trace_check_jbd2_handle_start: __SlateAlign16<[u8; 18]> = __SlateAlign16([106u8, 98u8, 100u8, 50u8, 95u8, 104u8, 97u8, 110u8, 100u8, 108u8, 101u8, 95u8, 115u8, 116u8, 97u8, 114u8, 116u8, 0u8]);
-
-#[used(compiler)]
-#[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__tp_func_jbd2_handle_start_668: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__tp_func_jbd2_handle_start) }) as *mut ();
-
-fn trace_jbd2_handle_start(dev: u32, tid: u32, r#type: u32, line_no: u32, requested_blocks: i32) {
-if static_branch_unlikely__2!(unsafe { core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_start.key) }) != 0 {
-__do_trace_jbd2_handle_start(dev, tid, r#type, line_no, requested_blocks);
-}
-}
-
-#[used(compiler)]
-#[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_669: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
-
-fn __do_trace_jbd2_handle_restart(dev: u32, tid: u32, r#type: u32, line_no: u32, requested_blocks: i32) {
-let mut __v0: i32;
-let mut pscr_ret__: i32 = 0;
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
-if true {
-break;
-}
-}
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-let mut __v2: i32;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v2 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v2;
-}
-2 => {
-let mut __v4: i32;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v4 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v4;
-}
-4 => {
-let mut __v5: i32;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v5 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v5;
-}
-8 => {
-let mut __v6: i32;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v6 = pfo_val__ as i32;
-pscr_ret__ = __v6;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v0 = pscr_ret__;
-if cpu_online(__v0 as u32) {
-let mut __UNIQUE_ID_guard_671: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) });
-let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_671) as *mut _;
-let __slate_cleanup_7 = ::slate_support::Guard(&mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_7 as *mut _));
-let mut __UNIQUE_ID_unlock_672: *mut __SlateRecord_srcu_h_645 = ((unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) }) as u64) as *mut __SlateRecord_srcu_h_645;
-let __slate_cleanup_ptr_8 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_672) as *mut _;
-let __slate_cleanup_8 = ::slate_support::Guard(&mut || __class_srcu_fast_notrace_cleanup_ctx(__slate_cleanup_ptr_8 as *mut _));
-loop {
-let mut __v9: *mut tracepoint_func;
-let mut __v10: *mut tracepoint_func;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_674() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v10 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_restart)).funcs) as *const *mut tracepoint_func) };
-let __UNIQUE_ID_rcu_673: *mut tracepoint_func = __v10;
-__v9 = __UNIQUE_ID_rcu_673;
-let it_func_ptr: *mut tracepoint_func = __v9;
-if !it_func_ptr.is_null() {
-let __data: *mut () = unsafe { (*it_func_ptr).data };
-let mut __v12: Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32) -> i32>;
-__v12 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32) -> i32>>(__SCT__tp_func_jbd2_handle_restart as *const ()) };
-unsafe { __v12.unwrap()(__data, dev, tid, r#type, line_no, requested_blocks) };
-}
-if true {
-break;
-}
-}
-}
+fn __do_trace_jbd2_handle_start(
+    dev: u32,
+    tid: u32,
+    r#type: u32,
+    line_no: u32,
+    requested_blocks: i32,
+) {
+    let mut __v0: i32;
+    let mut pscr_ret__: i32 = 0;
+    let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
+    __vpp_verify;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            let mut __v1: i32;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym cpu_number,
+                        options(nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v1 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v1;
+        }
+        2 => {
+            let mut __v3: i32;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v3 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v3;
+        }
+        4 => {
+            let mut __v4: i32;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v4;
+        }
+        8 => {
+            let mut __v5: i32;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v5;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v0 = pscr_ret__;
+    if cpu_online(__v0 as u32) {
+        let mut __UNIQUE_ID_guard_664: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(
+            core::ptr::addr_of_mut!(tracepoint_srcu),
+        );
+        let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_664)
+            as *mut _;
+        let __slate_cleanup_6 = ::slate_support::Guard(
+            &mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_6 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_665: *mut __SlateRecord_srcu_h_645 = ((core::ptr::addr_of_mut!(tracepoint_srcu)
+            as u64) as *mut ()) as *mut __SlateRecord_srcu_h_645;
+        let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_665)
+            as *mut _;
+        let __slate_cleanup_7 = ::slate_support::Guard(
+            &mut || __class_srcu_fast_notrace_cleanup_ctx(
+                __slate_cleanup_ptr_7 as *mut _,
+            ),
+        );
+        let mut it_func_ptr: *mut tracepoint_func = core::ptr::null_mut();
+        let mut __data: *mut () = core::ptr::null_mut();
+        let mut __v8: *mut tracepoint_func;
+        let mut __v9: *mut tracepoint_func;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_667() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v9 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_start)).funcs)
+                    as *const *mut tracepoint_func,
+            )
+        };
+        let __UNIQUE_ID_rcu_666: *mut tracepoint_func = __v9;
+        __v8 = __UNIQUE_ID_rcu_666;
+        it_func_ptr = __v8;
+        if !::slate_support::opaque_is_null(it_func_ptr) {
+            __data = unsafe { (*it_func_ptr).data };
+            let mut __v10: Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32) -> i32>;
+            __v10 = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32) -> i32>>(
+                    __SCT__tp_func_jbd2_handle_start as *const (),
+                )
+            };
+            unsafe {
+                __v10.unwrap()(__data, dev, tid, r#type, line_no, requested_blocks)
+            };
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "__tracepoint_check")]
-static __trace_check_jbd2_handle_restart: __SlateAlign16<[u8; 20]> = __SlateAlign16([106u8, 98u8, 100u8, 50u8, 95u8, 104u8, 97u8, 110u8, 100u8, 108u8, 101u8, 95u8, 114u8, 101u8, 115u8, 116u8, 97u8, 114u8, 116u8, 0u8]);
+static __trace_check_jbd2_handle_start: __SlateAlign16<[u8; 18]> = __SlateAlign16(
+    *b"jbd2_handle_start\0",
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__tp_func_jbd2_handle_restart_675: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__tp_func_jbd2_handle_restart) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__tp_func_jbd2_handle_start_668: *mut () = core::ptr::addr_of_mut!(__SCK__tp_func_jbd2_handle_start)
+    as *mut ();
 
-fn trace_jbd2_handle_restart(dev: u32, tid: u32, r#type: u32, line_no: u32, requested_blocks: i32) {
-if static_branch_unlikely__3!(unsafe { core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_restart.key) }) != 0 {
-__do_trace_jbd2_handle_restart(dev, tid, r#type, line_no, requested_blocks);
-}
+fn trace_jbd2_handle_start(
+    dev: u32,
+    tid: u32,
+    r#type: u32,
+    line_no: u32,
+    requested_blocks: i32,
+) {
+    if (unsafe {
+        static_branch_unlikely__2!(
+            core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_start.key)
+        )
+    }) != 0 {
+        __do_trace_jbd2_handle_start(dev, tid, r#type, line_no, requested_blocks);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_676: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_669: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
-fn __do_trace_jbd2_handle_extend(dev: u32, tid: u32, r#type: u32, line_no: u32, buffer_credits: i32, requested_blocks: i32) {
-let mut __v0: i32;
-let mut pscr_ret__: i32 = 0;
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
-if true {
-break;
-}
-}
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-let mut __v2: i32;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v2 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v2;
-}
-2 => {
-let mut __v4: i32;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v4 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v4;
-}
-4 => {
-let mut __v5: i32;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v5 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v5;
-}
-8 => {
-let mut __v6: i32;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v6 = pfo_val__ as i32;
-pscr_ret__ = __v6;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v0 = pscr_ret__;
-if cpu_online(__v0 as u32) {
-let mut __UNIQUE_ID_guard_678: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) });
-let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_678) as *mut _;
-let __slate_cleanup_7 = ::slate_support::Guard(&mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_7 as *mut _));
-let mut __UNIQUE_ID_unlock_679: *mut __SlateRecord_srcu_h_645 = ((unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) }) as u64) as *mut __SlateRecord_srcu_h_645;
-let __slate_cleanup_ptr_8 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_679) as *mut _;
-let __slate_cleanup_8 = ::slate_support::Guard(&mut || __class_srcu_fast_notrace_cleanup_ctx(__slate_cleanup_ptr_8 as *mut _));
-loop {
-let mut __v9: *mut tracepoint_func;
-let mut __v10: *mut tracepoint_func;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_681() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v10 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_extend)).funcs) as *const *mut tracepoint_func) };
-let __UNIQUE_ID_rcu_680: *mut tracepoint_func = __v10;
-__v9 = __UNIQUE_ID_rcu_680;
-let it_func_ptr: *mut tracepoint_func = __v9;
-if !it_func_ptr.is_null() {
-let __data: *mut () = unsafe { (*it_func_ptr).data };
-let mut __v12: Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32, i32) -> i32>;
-__v12 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32, i32) -> i32>>(__SCT__tp_func_jbd2_handle_extend as *const ()) };
-unsafe { __v12.unwrap()(__data, dev, tid, r#type, line_no, buffer_credits, requested_blocks) };
-}
-if true {
-break;
-}
-}
-}
+fn __do_trace_jbd2_handle_restart(
+    dev: u32,
+    tid: u32,
+    r#type: u32,
+    line_no: u32,
+    requested_blocks: i32,
+) {
+    let mut __v0: i32;
+    let mut pscr_ret__: i32 = 0;
+    let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
+    __vpp_verify;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            let mut __v1: i32;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym cpu_number,
+                        options(nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v1 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v1;
+        }
+        2 => {
+            let mut __v3: i32;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v3 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v3;
+        }
+        4 => {
+            let mut __v4: i32;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v4;
+        }
+        8 => {
+            let mut __v5: i32;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v5;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v0 = pscr_ret__;
+    if cpu_online(__v0 as u32) {
+        let mut __UNIQUE_ID_guard_671: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(
+            core::ptr::addr_of_mut!(tracepoint_srcu),
+        );
+        let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_671)
+            as *mut _;
+        let __slate_cleanup_6 = ::slate_support::Guard(
+            &mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_6 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_672: *mut __SlateRecord_srcu_h_645 = ((core::ptr::addr_of_mut!(tracepoint_srcu)
+            as u64) as *mut ()) as *mut __SlateRecord_srcu_h_645;
+        let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_672)
+            as *mut _;
+        let __slate_cleanup_7 = ::slate_support::Guard(
+            &mut || __class_srcu_fast_notrace_cleanup_ctx(
+                __slate_cleanup_ptr_7 as *mut _,
+            ),
+        );
+        let mut it_func_ptr: *mut tracepoint_func = core::ptr::null_mut();
+        let mut __data: *mut () = core::ptr::null_mut();
+        let mut __v8: *mut tracepoint_func;
+        let mut __v9: *mut tracepoint_func;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_674() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v9 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_restart)).funcs)
+                    as *const *mut tracepoint_func,
+            )
+        };
+        let __UNIQUE_ID_rcu_673: *mut tracepoint_func = __v9;
+        __v8 = __UNIQUE_ID_rcu_673;
+        it_func_ptr = __v8;
+        if !::slate_support::opaque_is_null(it_func_ptr) {
+            __data = unsafe { (*it_func_ptr).data };
+            let mut __v10: Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32) -> i32>;
+            __v10 = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32) -> i32>>(
+                    __SCT__tp_func_jbd2_handle_restart as *const (),
+                )
+            };
+            unsafe {
+                __v10.unwrap()(__data, dev, tid, r#type, line_no, requested_blocks)
+            };
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "__tracepoint_check")]
-static __trace_check_jbd2_handle_extend: __SlateAlign16<[u8; 19]> = __SlateAlign16([106u8, 98u8, 100u8, 50u8, 95u8, 104u8, 97u8, 110u8, 100u8, 108u8, 101u8, 95u8, 101u8, 120u8, 116u8, 101u8, 110u8, 100u8, 0u8]);
+static __trace_check_jbd2_handle_restart: __SlateAlign16<[u8; 20]> = __SlateAlign16(
+    *b"jbd2_handle_restart\0",
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__tp_func_jbd2_handle_extend_682: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__tp_func_jbd2_handle_extend) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__tp_func_jbd2_handle_restart_675: *mut () = core::ptr::addr_of_mut!(__SCK__tp_func_jbd2_handle_restart)
+    as *mut ();
 
-fn trace_jbd2_handle_extend(dev: u32, tid: u32, r#type: u32, line_no: u32, buffer_credits: i32, requested_blocks: i32) {
-if static_branch_unlikely__4!(unsafe { core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_extend.key) }) != 0 {
-__do_trace_jbd2_handle_extend(dev, tid, r#type, line_no, buffer_credits, requested_blocks);
-}
+fn trace_jbd2_handle_restart(
+    dev: u32,
+    tid: u32,
+    r#type: u32,
+    line_no: u32,
+    requested_blocks: i32,
+) {
+    if (unsafe {
+        static_branch_unlikely__3!(
+            core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_restart.key)
+        )
+    }) != 0 {
+        __do_trace_jbd2_handle_restart(dev, tid, r#type, line_no, requested_blocks);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_683: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_676: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
-fn __do_trace_jbd2_handle_stats(dev: u32, tid: u32, r#type: u32, line_no: u32, interval: i32, sync: i32, requested_blocks: i32, dirtied_blocks: i32) {
-let mut __v0: i32;
-let mut pscr_ret__: i32 = 0;
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
-if true {
-break;
-}
-}
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-let mut __v2: i32;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v2 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v2;
-}
-2 => {
-let mut __v4: i32;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v4 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v4;
-}
-4 => {
-let mut __v5: i32;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v5 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v5;
-}
-8 => {
-let mut __v6: i32;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v6 = pfo_val__ as i32;
-pscr_ret__ = __v6;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v0 = pscr_ret__;
-if cpu_online(__v0 as u32) {
-let mut __UNIQUE_ID_guard_685: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) });
-let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_685) as *mut _;
-let __slate_cleanup_7 = ::slate_support::Guard(&mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_7 as *mut _));
-let mut __UNIQUE_ID_unlock_686: *mut __SlateRecord_srcu_h_645 = ((unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) }) as u64) as *mut __SlateRecord_srcu_h_645;
-let __slate_cleanup_ptr_8 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_686) as *mut _;
-let __slate_cleanup_8 = ::slate_support::Guard(&mut || __class_srcu_fast_notrace_cleanup_ctx(__slate_cleanup_ptr_8 as *mut _));
-loop {
-let mut __v9: *mut tracepoint_func;
-let mut __v10: *mut tracepoint_func;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_688() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v10 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_stats)).funcs) as *const *mut tracepoint_func) };
-let __UNIQUE_ID_rcu_687: *mut tracepoint_func = __v10;
-__v9 = __UNIQUE_ID_rcu_687;
-let it_func_ptr: *mut tracepoint_func = __v9;
-if !it_func_ptr.is_null() {
-let __data: *mut () = unsafe { (*it_func_ptr).data };
-let mut __v12: Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32, i32, i32, i32) -> i32>;
-__v12 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32, i32, i32, i32) -> i32>>(__SCT__tp_func_jbd2_handle_stats as *const ()) };
-unsafe { __v12.unwrap()(__data, dev, tid, r#type, line_no, interval, sync, requested_blocks, dirtied_blocks) };
-}
-if true {
-break;
-}
-}
-}
+fn __do_trace_jbd2_handle_extend(
+    dev: u32,
+    tid: u32,
+    r#type: u32,
+    line_no: u32,
+    buffer_credits: i32,
+    requested_blocks: i32,
+) {
+    let mut __v0: i32;
+    let mut pscr_ret__: i32 = 0;
+    let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
+    __vpp_verify;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            let mut __v1: i32;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym cpu_number,
+                        options(nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v1 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v1;
+        }
+        2 => {
+            let mut __v3: i32;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v3 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v3;
+        }
+        4 => {
+            let mut __v4: i32;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v4;
+        }
+        8 => {
+            let mut __v5: i32;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v5;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v0 = pscr_ret__;
+    if cpu_online(__v0 as u32) {
+        let mut __UNIQUE_ID_guard_678: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(
+            core::ptr::addr_of_mut!(tracepoint_srcu),
+        );
+        let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_678)
+            as *mut _;
+        let __slate_cleanup_6 = ::slate_support::Guard(
+            &mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_6 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_679: *mut __SlateRecord_srcu_h_645 = ((core::ptr::addr_of_mut!(tracepoint_srcu)
+            as u64) as *mut ()) as *mut __SlateRecord_srcu_h_645;
+        let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_679)
+            as *mut _;
+        let __slate_cleanup_7 = ::slate_support::Guard(
+            &mut || __class_srcu_fast_notrace_cleanup_ctx(
+                __slate_cleanup_ptr_7 as *mut _,
+            ),
+        );
+        let mut it_func_ptr: *mut tracepoint_func = core::ptr::null_mut();
+        let mut __data: *mut () = core::ptr::null_mut();
+        let mut __v8: *mut tracepoint_func;
+        let mut __v9: *mut tracepoint_func;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_681() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v9 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_extend)).funcs)
+                    as *const *mut tracepoint_func,
+            )
+        };
+        let __UNIQUE_ID_rcu_680: *mut tracepoint_func = __v9;
+        __v8 = __UNIQUE_ID_rcu_680;
+        it_func_ptr = __v8;
+        if !::slate_support::opaque_is_null(it_func_ptr) {
+            __data = unsafe { (*it_func_ptr).data };
+            let mut __v10: Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32, i32) -> i32>;
+            __v10 = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32, i32) -> i32>>(
+                    __SCT__tp_func_jbd2_handle_extend as *const (),
+                )
+            };
+            unsafe {
+                __v10
+                    .unwrap()(
+                    __data,
+                    dev,
+                    tid,
+                    r#type,
+                    line_no,
+                    buffer_credits,
+                    requested_blocks,
+                )
+            };
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "__tracepoint_check")]
-static __trace_check_jbd2_handle_stats: __SlateAlign16<[u8; 18]> = __SlateAlign16([106u8, 98u8, 100u8, 50u8, 95u8, 104u8, 97u8, 110u8, 100u8, 108u8, 101u8, 95u8, 115u8, 116u8, 97u8, 116u8, 115u8, 0u8]);
+static __trace_check_jbd2_handle_extend: __SlateAlign16<[u8; 19]> = __SlateAlign16(
+    *b"jbd2_handle_extend\0",
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__tp_func_jbd2_handle_stats_689: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__tp_func_jbd2_handle_stats) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__tp_func_jbd2_handle_extend_682: *mut () = core::ptr::addr_of_mut!(__SCK__tp_func_jbd2_handle_extend)
+    as *mut ();
 
-fn trace_jbd2_handle_stats(dev: u32, tid: u32, r#type: u32, line_no: u32, interval: i32, sync: i32, requested_blocks: i32, dirtied_blocks: i32) {
-if static_branch_unlikely__5!(unsafe { core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_stats.key) }) != 0 {
-__do_trace_jbd2_handle_stats(dev, tid, r#type, line_no, interval, sync, requested_blocks, dirtied_blocks);
-}
+fn trace_jbd2_handle_extend(
+    dev: u32,
+    tid: u32,
+    r#type: u32,
+    line_no: u32,
+    buffer_credits: i32,
+    requested_blocks: i32,
+) {
+    if (unsafe {
+        static_branch_unlikely__4!(
+            core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_extend.key)
+        )
+    }) != 0 {
+        __do_trace_jbd2_handle_extend(
+            dev,
+            tid,
+            r#type,
+            line_no,
+            buffer_credits,
+            requested_blocks,
+        );
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_690: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_683: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
+
+fn __do_trace_jbd2_handle_stats(
+    dev: u32,
+    tid: u32,
+    r#type: u32,
+    line_no: u32,
+    interval: i32,
+    sync: i32,
+    requested_blocks: i32,
+    dirtied_blocks: i32,
+) {
+    let mut __v0: i32;
+    let mut pscr_ret__: i32 = 0;
+    let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
+    __vpp_verify;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            let mut __v1: i32;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym cpu_number,
+                        options(nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v1 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v1;
+        }
+        2 => {
+            let mut __v3: i32;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v3 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v3;
+        }
+        4 => {
+            let mut __v4: i32;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v4;
+        }
+        8 => {
+            let mut __v5: i32;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v5;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v0 = pscr_ret__;
+    if cpu_online(__v0 as u32) {
+        let mut __UNIQUE_ID_guard_685: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(
+            core::ptr::addr_of_mut!(tracepoint_srcu),
+        );
+        let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_685)
+            as *mut _;
+        let __slate_cleanup_6 = ::slate_support::Guard(
+            &mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_6 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_686: *mut __SlateRecord_srcu_h_645 = ((core::ptr::addr_of_mut!(tracepoint_srcu)
+            as u64) as *mut ()) as *mut __SlateRecord_srcu_h_645;
+        let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_686)
+            as *mut _;
+        let __slate_cleanup_7 = ::slate_support::Guard(
+            &mut || __class_srcu_fast_notrace_cleanup_ctx(
+                __slate_cleanup_ptr_7 as *mut _,
+            ),
+        );
+        let mut it_func_ptr: *mut tracepoint_func = core::ptr::null_mut();
+        let mut __data: *mut () = core::ptr::null_mut();
+        let mut __v8: *mut tracepoint_func;
+        let mut __v9: *mut tracepoint_func;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_688() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v9 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_stats)).funcs)
+                    as *const *mut tracepoint_func,
+            )
+        };
+        let __UNIQUE_ID_rcu_687: *mut tracepoint_func = __v9;
+        __v8 = __UNIQUE_ID_rcu_687;
+        it_func_ptr = __v8;
+        if !::slate_support::opaque_is_null(it_func_ptr) {
+            __data = unsafe { (*it_func_ptr).data };
+            let mut __v10: Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32, i32, i32, i32) -> i32>;
+            __v10 = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, u32, u32, u32, i32, i32, i32, i32) -> i32>>(
+                    __SCT__tp_func_jbd2_handle_stats as *const (),
+                )
+            };
+            unsafe {
+                __v10
+                    .unwrap()(
+                    __data,
+                    dev,
+                    tid,
+                    r#type,
+                    line_no,
+                    interval,
+                    sync,
+                    requested_blocks,
+                    dirtied_blocks,
+                )
+            };
+        }
+    }
+}
+
+#[used(compiler)]
+#[unsafe(link_section = "__tracepoint_check")]
+static __trace_check_jbd2_handle_stats: __SlateAlign16<[u8; 18]> = __SlateAlign16(
+    *b"jbd2_handle_stats\0",
+);
+
+#[used(compiler)]
+#[unsafe(link_section = ".discard.addressable")]
+static mut __UNIQUE_ID_addressable___SCK__tp_func_jbd2_handle_stats_689: *mut () = core::ptr::addr_of_mut!(__SCK__tp_func_jbd2_handle_stats)
+    as *mut ();
+
+fn trace_jbd2_handle_stats(
+    dev: u32,
+    tid: u32,
+    r#type: u32,
+    line_no: u32,
+    interval: i32,
+    sync: i32,
+    requested_blocks: i32,
+    dirtied_blocks: i32,
+) {
+    if (unsafe {
+        static_branch_unlikely__5!(
+            core::ptr::addr_of_mut!(__tracepoint_jbd2_handle_stats.key)
+        )
+    }) != 0 {
+        __do_trace_jbd2_handle_stats(
+            dev,
+            tid,
+            r#type,
+            line_no,
+            interval,
+            sync,
+            requested_blocks,
+            dirtied_blocks,
+        );
+    }
+}
+
+#[used(compiler)]
+#[unsafe(link_section = ".discard.addressable")]
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_690: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 fn __do_trace_jbd2_lock_buffer_stall(dev: u32, stall_ms: u64) {
-let mut __v0: i32;
-let mut pscr_ret__: i32 = 0;
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
-if true {
-break;
-}
-}
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-let mut __v2: i32;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v2 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v2;
-}
-2 => {
-let mut __v4: i32;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v4 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v4;
-}
-4 => {
-let mut __v5: i32;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v5 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v5;
-}
-8 => {
-let mut __v6: i32;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v6 = pfo_val__ as i32;
-pscr_ret__ = __v6;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v0 = pscr_ret__;
-if cpu_online(__v0 as u32) {
-let mut __UNIQUE_ID_guard_720: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) });
-let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_720) as *mut _;
-let __slate_cleanup_7 = ::slate_support::Guard(&mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_7 as *mut _));
-let mut __UNIQUE_ID_unlock_721: *mut __SlateRecord_srcu_h_645 = ((unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) }) as u64) as *mut __SlateRecord_srcu_h_645;
-let __slate_cleanup_ptr_8 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_721) as *mut _;
-let __slate_cleanup_8 = ::slate_support::Guard(&mut || __class_srcu_fast_notrace_cleanup_ctx(__slate_cleanup_ptr_8 as *mut _));
-loop {
-let mut __v9: *mut tracepoint_func;
-let mut __v10: *mut tracepoint_func;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_723() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v10 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_jbd2_lock_buffer_stall)).funcs) as *const *mut tracepoint_func) };
-let __UNIQUE_ID_rcu_722: *mut tracepoint_func = __v10;
-__v9 = __UNIQUE_ID_rcu_722;
-let it_func_ptr: *mut tracepoint_func = __v9;
-if !it_func_ptr.is_null() {
-let __data: *mut () = unsafe { (*it_func_ptr).data };
-let mut __v12: Option<unsafe extern "C" fn(*mut (), u32, u64) -> i32>;
-__v12 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, u64) -> i32>>(__SCT__tp_func_jbd2_lock_buffer_stall as *const ()) };
-unsafe { __v12.unwrap()(__data, dev, stall_ms) };
-}
-if true {
-break;
-}
-}
-}
+    let mut __v0: i32;
+    let mut pscr_ret__: i32 = 0;
+    let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
+    __vpp_verify;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            let mut __v1: i32;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym cpu_number,
+                        options(nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v1 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v1;
+        }
+        2 => {
+            let mut __v3: i32;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v3 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v3;
+        }
+        4 => {
+            let mut __v4: i32;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v4;
+        }
+        8 => {
+            let mut __v5: i32;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v5;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v0 = pscr_ret__;
+    if cpu_online(__v0 as u32) {
+        let mut __UNIQUE_ID_guard_720: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(
+            core::ptr::addr_of_mut!(tracepoint_srcu),
+        );
+        let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_720)
+            as *mut _;
+        let __slate_cleanup_6 = ::slate_support::Guard(
+            &mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_6 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_721: *mut __SlateRecord_srcu_h_645 = ((core::ptr::addr_of_mut!(tracepoint_srcu)
+            as u64) as *mut ()) as *mut __SlateRecord_srcu_h_645;
+        let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_721)
+            as *mut _;
+        let __slate_cleanup_7 = ::slate_support::Guard(
+            &mut || __class_srcu_fast_notrace_cleanup_ctx(
+                __slate_cleanup_ptr_7 as *mut _,
+            ),
+        );
+        let mut it_func_ptr: *mut tracepoint_func = core::ptr::null_mut();
+        let mut __data: *mut () = core::ptr::null_mut();
+        let mut __v8: *mut tracepoint_func;
+        let mut __v9: *mut tracepoint_func;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_723() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v9 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_jbd2_lock_buffer_stall)).funcs)
+                    as *const *mut tracepoint_func,
+            )
+        };
+        let __UNIQUE_ID_rcu_722: *mut tracepoint_func = __v9;
+        __v8 = __UNIQUE_ID_rcu_722;
+        it_func_ptr = __v8;
+        if !::slate_support::opaque_is_null(it_func_ptr) {
+            __data = unsafe { (*it_func_ptr).data };
+            let mut __v10: Option<unsafe extern "C" fn(*mut (), u32, u64) -> i32>;
+            __v10 = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u32, u64) -> i32>>(
+                    __SCT__tp_func_jbd2_lock_buffer_stall as *const (),
+                )
+            };
+            unsafe { __v10.unwrap()(__data, dev, stall_ms) };
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "__tracepoint_check")]
-static __trace_check_jbd2_lock_buffer_stall: __SlateAlign16<[u8; 23]> = __SlateAlign16([106u8, 98u8, 100u8, 50u8, 95u8, 108u8, 111u8, 99u8, 107u8, 95u8, 98u8, 117u8, 102u8, 102u8, 101u8, 114u8, 95u8, 115u8, 116u8, 97u8, 108u8, 108u8, 0u8]);
+static __trace_check_jbd2_lock_buffer_stall: __SlateAlign16<[u8; 23]> = __SlateAlign16(
+    *b"jbd2_lock_buffer_stall\0",
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__tp_func_jbd2_lock_buffer_stall_724: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__tp_func_jbd2_lock_buffer_stall) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__tp_func_jbd2_lock_buffer_stall_724: *mut () = core::ptr::addr_of_mut!(__SCK__tp_func_jbd2_lock_buffer_stall)
+    as *mut ();
 
 fn trace_jbd2_lock_buffer_stall(dev: u32, stall_ms: u64) {
-if static_branch_unlikely__6!(unsafe { core::ptr::addr_of_mut!(__tracepoint_jbd2_lock_buffer_stall.key) }) != 0 {
-__do_trace_jbd2_lock_buffer_stall(dev, stall_ms);
-}
+    if (unsafe {
+        static_branch_unlikely__6!(
+            core::ptr::addr_of_mut!(__tracepoint_jbd2_lock_buffer_stall.key)
+        )
+    }) != 0 {
+        __do_trace_jbd2_lock_buffer_stall(dev, stall_ms);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_725: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_725: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 static mut transaction_cache: *mut kmem_cache = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn jbd2_journal_init_transaction_cache() -> i32 {
-loop {
-if unlikely!(!unsafe { transaction_cache }.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("754: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 754b - ., 3; .popsection\n# {0}", const 754 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_jbd2_journal_init_transaction_cache_0, sym __slate_asm_string_jbd2_journal_init_transaction_cache_1, const 39 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-transaction_cache = __kmem_cache_create(c"jbd2_transaction_s".as_ptr() as *const u8, core::mem::size_of::<transaction_s>() as u32, 0u32, __SLAB_FLAG_BIT!(4i32) | __SLAB_FLAG_BIT!(14i32), None);
-}
-if unsafe { transaction_cache }.is_null() {
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x010JBD2: failed to create transaction cache\n".as_ptr() as *const u8) };
-return 12i32.wrapping_neg();
-}
-0
+    if unlikely!(!unsafe { transaction_cache.is_null() }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "754: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 754b - ., 3; .popsection\n# {0}",
+                const 754i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_jbd2_journal_init_transaction_cache_0,
+                sym __slate_asm_string_jbd2_journal_init_transaction_cache_1,
+                const 39i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        transaction_cache = kmem_cache_create__2!(
+            c"jbd2_transaction_s".as_ptr() as *mut u8,
+            core::mem::size_of::<transaction_s>() as u64,
+            0i32,
+            SLAB_HWCACHE_ALIGN!() | SLAB_TEMPORARY!()
+        );
+    }
+    if ::slate_support::opaque_is_null(unsafe { transaction_cache }) {
+        printk!(c"\x010JBD2: failed to create transaction cache\n".as_ptr() as *mut u8);
+        return ENOMEM.wrapping_neg();
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn jbd2_journal_destroy_transaction_cache() {
-unsafe { kmem_cache_destroy(transaction_cache) };
-unsafe {
-transaction_cache = core::ptr::null_mut::<kmem_cache>();
-}
+    unsafe { kmem_cache_destroy(transaction_cache) };
+    unsafe {
+        transaction_cache = core::ptr::null_mut::<kmem_cache>();
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn jbd2_journal_free_transaction(transaction: *mut transaction_s) {
-if unlikely!(ZERO_OR_NULL_PTR!(transaction)) != 0 {
-return;
-}
-unsafe { kmem_cache_free(transaction_cache, transaction as *mut ()) };
+    if unlikely!(ZERO_OR_NULL_PTR!(transaction)) != 0 {
+        return;
+    }
+    unsafe { kmem_cache_free(transaction_cache, transaction as *mut ()) };
 }
 
 // jbd2_get_transaction: obtain a new transaction_t object.
@@ -13051,71 +13673,67 @@ unsafe { kmem_cache_free(transaction_cache, transaction as *mut ()) };
 // 	new transaction	and we can't block without protecting against other
 // 	processes trying to touch the journal while it is in transition.
 fn jbd2_get_transaction(journal: *mut journal_s, transaction: *mut transaction_s) {
-unsafe {
-(*transaction).t_journal = journal;
-}
-unsafe {
-(*transaction).t_state = 0;
-}
-unsafe {
-(*transaction).t_start_time = ktime_get();
-}
-let __v1: u32 = unsafe { (*journal).j_transaction_sequence };
-unsafe {
-(*journal).j_transaction_sequence = __v1.wrapping_add(1);
-}
-unsafe {
-(*transaction).t_tid = __v1;
-}
-unsafe {
-(*transaction).t_expires = core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add((*journal).j_commit_interval);
-}
-atomic_set(unsafe { core::ptr::addr_of_mut!((*transaction).t_updates) }, 0i32);
-atomic_set(unsafe { core::ptr::addr_of_mut!((*transaction).t_outstanding_credits) }, unsafe { (*journal).j_transaction_overhead_buffers }.wrapping_add(atomic_read((unsafe { core::ptr::addr_of_mut!((*journal).j_reserved_credits) }) as *const __SlateRecord_types_h_190)));
-atomic_set(unsafe { core::ptr::addr_of_mut!((*transaction).t_outstanding_revokes) }, 0i32);
-atomic_set(unsafe { core::ptr::addr_of_mut!((*transaction).t_handle_count) }, 0i32);
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*transaction).t_inode_list) });
-// Set up the commit timer for the new transaction.
-unsafe {
-(*journal).j_commit_timer.expires = round_jiffies_up((*transaction).t_expires);
-}
-unsafe { add_timer(core::ptr::addr_of_mut!((*journal).j_commit_timer)) };
-loop {
-if unlikely!(!unsafe { (*journal).j_running_transaction }.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("755: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 755b - ., 3; .popsection\n# {0}", const 755 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_jbd2_get_transaction_3, sym __slate_asm_string_jbd2_get_transaction_4, const 100 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-(*journal).j_running_transaction = transaction;
-}
-unsafe {
-(*transaction).t_max_wait = 0;
-}
-unsafe {
-(*transaction).t_start = core::ptr::read_volatile(core::ptr::addr_of!(jiffies));
-}
-unsafe {
-(*transaction).t_requested = 0;
-}
+    unsafe {
+        (*transaction).t_journal = journal;
+        (*transaction).t_state = T_RUNNING;
+        (*transaction).t_start_time = ktime_get();
+    }
+    let __v0: u32 = unsafe { (*journal).j_transaction_sequence };
+    unsafe {
+        (*journal).j_transaction_sequence = __v0.wrapping_add(1);
+        (*transaction).t_tid = __v0;
+        (*transaction).t_expires = core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+            .wrapping_add((*journal).j_commit_interval);
+    }
+    atomic_set(unsafe { core::ptr::addr_of_mut!((*transaction).t_updates) }, 0i32);
+    unsafe {
+        atomic_set(
+            core::ptr::addr_of_mut!((*transaction).t_outstanding_credits),
+            (*journal).j_transaction_overhead_buffers
+                .wrapping_add(
+                    atomic_read(
+                        core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                            as *const __SlateRecord_types_h_188,
+                    ),
+                ),
+        )
+    };
+    atomic_set(
+        unsafe { core::ptr::addr_of_mut!((*transaction).t_outstanding_revokes) },
+        0i32,
+    );
+    atomic_set(unsafe { core::ptr::addr_of_mut!((*transaction).t_handle_count) }, 0i32);
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*transaction).t_inode_list) });
+    // Set up the commit timer for the new transaction.
+    unsafe {
+        (*journal).j_commit_timer.expires = round_jiffies_up((*transaction).t_expires);
+    }
+    unsafe { add_timer(core::ptr::addr_of_mut!((*journal).j_commit_timer)) };
+    if unlikely!(!unsafe { (*journal).j_running_transaction.is_null() }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "755: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 755b - ., 3; .popsection\n# {0}",
+                const 755i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_jbd2_get_transaction_1,
+                sym __slate_asm_string_jbd2_get_transaction_2,
+                const 100i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        (*journal).j_running_transaction = transaction;
+        (*transaction).t_max_wait = 0;
+        (*transaction).t_start = core::ptr::read_volatile(core::ptr::addr_of!(jiffies));
+        (*transaction).t_requested = 0;
+    }
 }
 
 // Handle management.
@@ -13127,159 +13745,235 @@ unsafe {
 // Note that there could be multiplre threads trying to do this simultaneously
 // hence using cmpxchg to avoid any use of locks in this case.
 fn update_t_max_wait(transaction: *mut transaction_s, ts: u64) {
-let mut oldts: u64 = 0;
-let mut newts: u64 = 0;
-if time_after__2!(unsafe { (*transaction).t_start }, ts) {
-newts = jbd2_time_diff(ts, unsafe { (*transaction).t_start });
-let mut __v7: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_756() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v7 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*transaction).t_max_wait) as *const u64) };
-oldts = __v7;
-while oldts < newts {
-let mut __v9: u64;
-let __ai_ptr: *mut u64 = unsafe { core::ptr::addr_of_mut!((*transaction).t_max_wait) };
-kcsan_mb!();
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u64>() as u64);
-let mut __v11: u64;
-let mut __ret: u64 = 0;
-let mut __old: u64 = oldts;
-let mut __new: u64 = newts;
-match (const { core::mem::size_of::<u64>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = __ai_ptr as *mut u8;
-unsafe {
-let __t0: u64;
-core::arch::asm!("lock cmpxchgb {1:r}, ({0:r})", in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t0, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = __ai_ptr as *mut u16;
-unsafe {
-let __t1: u64;
-core::arch::asm!("lock cmpxchgw {1:r}, ({0:r})", in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t1, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = __ai_ptr as *mut u32;
-unsafe {
-let __t2: u64;
-core::arch::asm!("lock cmpxchgl {1:r}, ({0:r})", in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t2, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t2 as u64) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = __ai_ptr as *mut u64;
-unsafe {
-let __t3: u64;
-core::arch::asm!("lock cmpxchgq {1:r}, ({0:r})", in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t3, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-__v11 = __ret;
-__v9 = __v11;
-oldts = __v9;
-}
-}
+    let mut oldts: u64 = 0;
+    let mut newts: u64 = 0;
+    if unsafe { time_after!((*transaction).t_start, ts) } {
+        newts = jbd2_time_diff(ts, unsafe { (*transaction).t_start });
+        let mut __v3: u64;
+        if !(__native_word__3!()
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_756() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v3 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*transaction).t_max_wait) as *const u64,
+            )
+        };
+        oldts = __v3;
+        while oldts < newts {
+            let mut __v4: u64;
+            let __ai_ptr: *mut u64 = unsafe {
+                core::ptr::addr_of_mut!((*transaction).t_max_wait)
+            };
+            kcsan_mb!();
+            instrument_atomic_read_write(
+                __ai_ptr as *const (),
+                core::mem::size_of::<u64>() as u64,
+            );
+            let mut __v5: u64;
+            let mut __ret: u64 = 0;
+            let __old: u64 = oldts;
+            let __new: u64 = newts;
+            match (const { core::mem::size_of::<u64>() }) as u64 {
+                1 => {
+                    let __ptr: *mut u8 = __ai_ptr as *mut u8;
+                    unsafe {
+                        core::arch::asm!(
+                            "lock cmpxchgb {1:r}, ({0:r})",
+                            in(reg) __ptr,
+                            in(reg) __new,
+                            inlateout("ax") __old => __ret,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                2 => {
+                    let __ptr: *mut u16 = __ai_ptr as *mut u16;
+                    unsafe {
+                        core::arch::asm!(
+                            "lock cmpxchgw {1:r}, ({0:r})",
+                            in(reg) __ptr,
+                            in(reg) __new,
+                            inlateout("ax") __old => __ret,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                4 => {
+                    let __ptr: *mut u32 = __ai_ptr as *mut u32;
+                    unsafe {
+                        core::arch::asm!(
+                            "lock cmpxchgl {1:r}, ({0:r})",
+                            in(reg) __ptr,
+                            in(reg) __new,
+                            inlateout("ax") __old => __ret,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                8 => {
+                    let __ptr: *mut u64 = __ai_ptr as *mut u64;
+                    unsafe {
+                        core::arch::asm!(
+                            "lock cmpxchgq {1:r}, ({0:r})",
+                            in(reg) __ptr,
+                            in(reg) __new,
+                            inlateout("ax") __old => __ret,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                _ => {
+                    unsafe { __cmpxchg_wrong_size() };
+                }
+            }
+            __v5 = __ret;
+            __v4 = __v5;
+            oldts = __v4;
+        }
+    }
 }
 
 /// Wait until running transaction passes to T_FLUSH state and new transaction
 /// can thus be started. Also starts the commit if needed. The function expects
 /// running transaction to exist and releases j_state_lock.
 fn wait_transaction_locked(journal: *mut journal_s) {
-let mut wait: wait_queue_entry = unsafe { core::mem::zeroed() };
-wait = {
-let mut __t0: wait_queue_entry = unsafe { core::mem::zeroed() };
-__t0.private = get_current() as *mut ();
-__t0.func = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut wait_queue_entry, u32, i32, *mut ()) -> i32>>(autoremove_wake_function as *const ()) };
-__t0.entry = list_head { next: core::ptr::addr_of_mut!(wait.entry), prev: core::ptr::addr_of_mut!(wait.entry) };
-__t0
-};
-let mut need_to_start: i32 = 0;
-let tid: u32 = unsafe { (*(*journal).j_running_transaction).t_tid };
-unsafe { prepare_to_wait_exclusive(core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked), core::ptr::addr_of_mut!(wait), 2i32) };
-need_to_start = (tid_geq(unsafe { (*journal).j_commit_request }, tid) == 0) as i32;
-read_unlock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-if need_to_start != 0 {
-unsafe { jbd2_log_start_commit(journal, tid) };
-}
-jbd2_might_wait_for_commit!();
-unsafe { schedule() };
-unsafe { finish_wait(core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked), core::ptr::addr_of_mut!(wait)) };
+    let mut wait: wait_queue_entry = wait_queue_entry::ZERO;
+    wait = {
+        let mut __t0: wait_queue_entry = unsafe { core::mem::zeroed() };
+        __t0.private = get_current() as *mut ();
+        __t0.func = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut wait_queue_entry, u32, i32, *mut ()) -> i32>>(
+                autoremove_wake_function as *const (),
+            )
+        };
+        __t0.entry = list_head {
+            next: core::ptr::addr_of_mut!(wait.entry),
+            prev: core::ptr::addr_of_mut!(wait.entry),
+        };
+        __t0
+    };
+    let mut need_to_start: bool = false;
+    let tid: u32 = unsafe { (*(*journal).j_running_transaction).t_tid };
+    unsafe {
+        prepare_to_wait_exclusive(
+            core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked),
+            core::ptr::addr_of_mut!(wait),
+            TASK_UNINTERRUPTIBLE,
+        )
+    };
+    need_to_start = tid_geq(unsafe { (*journal).j_commit_request }, tid) == 0;
+    unsafe {
+        read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+    }
+    if need_to_start {
+        unsafe { jbd2_log_start_commit(journal, tid) };
+    }
+    jbd2_might_wait_for_commit!();
+    unsafe { schedule() };
+    unsafe {
+        finish_wait(
+            core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked),
+            core::ptr::addr_of_mut!(wait),
+        )
+    };
 }
 
 /// Wait until running transaction transitions from T_SWITCH to T_FLUSH
 /// state and new transaction can thus be started. The function releases
 /// j_state_lock.
 fn wait_transaction_switching(journal: *mut journal_s) {
-let mut wait: wait_queue_entry = unsafe { core::mem::zeroed() };
-wait = {
-let mut __t0: wait_queue_entry = unsafe { core::mem::zeroed() };
-__t0.private = get_current() as *mut ();
-__t0.func = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut wait_queue_entry, u32, i32, *mut ()) -> i32>>(autoremove_wake_function as *const ()) };
-__t0.entry = list_head { next: core::ptr::addr_of_mut!(wait.entry), prev: core::ptr::addr_of_mut!(wait.entry) };
-__t0
-};
-let mut __v0: i64;
-let __ret_warn_on: i32 = (unsafe { (*journal).j_running_transaction }.is_null() || ((unsafe { (*(*journal).j_running_transaction).t_state }) as u32) != 2) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("757: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 757b - ., 3; .popsection\n# {0}", const 757 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_wait_transaction_switching_1, sym __slate_asm_string_wait_transaction_switching_2, const 167 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("758: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 758b - ., 4; .popsection\n# {0}", const 758 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-read_unlock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-return;
-}
-unsafe { prepare_to_wait_exclusive(core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked), core::ptr::addr_of_mut!(wait), 2i32) };
-read_unlock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-// We don't call jbd2_might_wait_for_commit() here as there's no
-// waiting for outstanding handles happening anymore in T_SWITCH state
-// and handling of reserved handles actually relies on that for
-// correctness.
-unsafe { schedule() };
-unsafe { finish_wait(core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked), core::ptr::addr_of_mut!(wait)) };
+    let mut wait: wait_queue_entry = wait_queue_entry::ZERO;
+    wait = {
+        let mut __t0: wait_queue_entry = unsafe { core::mem::zeroed() };
+        __t0.private = get_current() as *mut ();
+        __t0.func = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut wait_queue_entry, u32, i32, *mut ()) -> i32>>(
+                autoremove_wake_function as *const (),
+            )
+        };
+        __t0.entry = list_head {
+            next: core::ptr::addr_of_mut!(wait.entry),
+            prev: core::ptr::addr_of_mut!(wait.entry),
+        };
+        __t0
+    };
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (::slate_support::opaque_is_null(
+        unsafe { (*journal).j_running_transaction },
+    ) || (unsafe { (*(*journal).j_running_transaction).t_state }) != T_SWITCH) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "757: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 757b - ., 3; .popsection\n# {0}",
+                const 757i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_wait_transaction_switching_1,
+                sym __slate_asm_string_wait_transaction_switching_2,
+                const 167i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "758: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 758b - ., 4; .popsection\n# {0}",
+                const 758i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        unsafe {
+            read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        return;
+    }
+    unsafe {
+        prepare_to_wait_exclusive(
+            core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked),
+            core::ptr::addr_of_mut!(wait),
+            TASK_UNINTERRUPTIBLE,
+        )
+    };
+    unsafe {
+        read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+    }
+    // We don't call jbd2_might_wait_for_commit() here as there's no
+    // waiting for outstanding handles happening anymore in T_SWITCH state
+    // and handling of reserved handles actually relies on that for
+    // correctness.
+    unsafe { schedule() };
+    unsafe {
+        finish_wait(
+            core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked),
+            core::ptr::addr_of_mut!(wait),
+        )
+    };
 }
 
 fn sub_reserved_credits(journal: *mut journal_s, blocks: i32) {
-atomic_sub(blocks, unsafe { core::ptr::addr_of_mut!((*journal).j_reserved_credits) });
-wake_up!(unsafe { core::ptr::addr_of_mut!((*journal).j_wait_reserved) });
+    atomic_sub(
+        blocks,
+        unsafe { core::ptr::addr_of_mut!((*journal).j_reserved_credits) },
+    );
+    unsafe {
+        wake_up!(core::ptr::addr_of_mut!((*journal).j_wait_reserved));
+    }
 }
 
 /// Maximum number of blocks for user transaction payload
 fn jbd2_max_user_trans_buffers(journal: *mut journal_s) -> i32 {
-unsafe { (*journal).j_max_transaction_buffers }.wrapping_sub(unsafe { (*journal).j_transaction_overhead_buffers })
+    unsafe {
+        (*journal).j_max_transaction_buffers
+            .wrapping_sub((*journal).j_transaction_overhead_buffers)
+    }
 }
 
 /// Wait until we can add credits for handle to the running transaction.  Called
@@ -13291,460 +13985,733 @@ unsafe { (*journal).j_max_transaction_buffers }.wrapping_sub(unsafe { (*journal)
 /// value, we need to fake out sparse so ti doesn't complain about a
 /// locking imbalance.  Callers of add_transaction_credits will need to
 /// make a similar accomodation.
-fn add_transaction_credits(journal: *mut journal_s, blocks: i32, rsv_blocks: i32) -> i32 {
-let mut __wq_entry: core::mem::MaybeUninit<wait_queue_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut wait_queue_entry = core::ptr::addr_of_mut!(__wq_entry) as *mut wait_queue_entry;
-let mut __wq_entry: core::mem::MaybeUninit<wait_queue_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut wait_queue_entry = core::ptr::addr_of_mut!(__wq_entry) as *mut wait_queue_entry;
-let mut total: i32 = unsafe { core::mem::zeroed() };
-let mut needed: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut i32 = core::ptr::addr_of_mut!(needed) as *mut i32;
-let mut t: *mut transaction_s = unsafe { core::mem::zeroed() };
-unsafe {
-t = (*journal).j_running_transaction;
-let __slate_auto_bytes_1 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-total = blocks.wrapping_add(rsv_blocks);
-// If the current transaction is locked down for commit, wait
-// for the lock to be released.
-if ((*t).t_state as u32) != 0 {
-let __ret_warn_on: i32 = (((*t).t_state as u32) >= 3) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("759: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 759b - ., 3; .popsection\n# {0}", const 759 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_add_transaction_credits_30, sym __slate_asm_string_add_transaction_credits_31, const 221 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("760: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 760b - ., 4; .popsection\n# {0}", const 760 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-wait_transaction_locked(journal);
-__acquire!(); // fake out sparse
-return 1;
-} else {
-// If there is not enough space left in the log to write all
-// potential buffers requested by this operation, we need to
-// stall pending a log checkpoint to free some more log space.
-*__slate_slot_12 = atomic_add_return(total, core::ptr::addr_of_mut!((*t).t_outstanding_credits));
-if *__slate_slot_12 > (*journal).j_max_transaction_buffers {
-// If the current transaction is already too large,
-// then start to commit it: we can then go back and
-// attach this handle to a new transaction.
-atomic_sub(total, core::ptr::addr_of_mut!((*t).t_outstanding_credits));
-// Is the number of reserved credits in the current transaction too
-// big to fit this handle? Wait until reserved credits are freed.
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190).wrapping_add(total) > jbd2_max_user_trans_buffers(journal) {
-read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-jbd2_might_wait_for_commit!();
-loop {
-might_sleep!();
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190).wrapping_add(total) <= jbd2_max_user_trans_buffers(journal) {
-break;
-} else {
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize);
-init_wait_entry(core::ptr::addr_of_mut!(*__slate_slot_6), if false { 1i32 } else { 0i32 });
-loop {
-prepare_to_wait_event(core::ptr::addr_of_mut!((*journal).j_wait_reserved), core::ptr::addr_of_mut!(*__slate_slot_6), 2i32);
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190).wrapping_add(total) <= jbd2_max_user_trans_buffers(journal) {
-break;
-} else {
-schedule();
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190).wrapping_add(total) <= jbd2_max_user_trans_buffers(journal) {
-break;
-}
-}
-}
-finish_wait(core::ptr::addr_of_mut!((*journal).j_wait_reserved), core::ptr::addr_of_mut!(*__slate_slot_6));
-if true {
-break;
-}
-}
-}
-__acquire!(); // fake out sparse
-return 1;
-} else {
-wait_transaction_locked(journal);
-__acquire!(); // fake out sparse
-return 1;
-}
-} else {
-// The commit code assumes that it can get enough log space
-// without forcing a checkpoint.  This is *critical* for
-// correctness: a checkpoint of a buffer which is also
-// associated with a committing transaction creates a deadlock,
-// so commit simply cannot force through checkpoints.
-//
-// We must therefore ensure the necessary space in the journal
-// *before* starting to dirty potentially checkpointed buffers
-// in the new transaction.
-if jbd2_log_space_left(journal) < ((*journal).j_max_transaction_buffers as u64) {
-atomic_sub(total, core::ptr::addr_of_mut!((*t).t_outstanding_credits));
-read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-jbd2_might_wait_for_commit!();
-write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-if jbd2_log_space_left(journal) < ((*journal).j_max_transaction_buffers as u64) {
-__jbd2_log_wait_for_space(journal);
-}
-write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-__acquire!(); // fake out sparse
-return 1;
-} else {
-// No reservation? We are done...
-if rsv_blocks == 0 {
-return 0;
-} else {
-*__slate_slot_12 = atomic_add_return(rsv_blocks, core::ptr::addr_of_mut!((*journal).j_reserved_credits));
-// We allow at most half of a transaction to be reserved
-if *__slate_slot_12 > jbd2_max_user_trans_buffers(journal) / 2 {
-sub_reserved_credits(journal, rsv_blocks);
-atomic_sub(total, core::ptr::addr_of_mut!((*t).t_outstanding_credits));
-read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-jbd2_might_wait_for_commit!();
-loop {
-might_sleep!();
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190).wrapping_add(rsv_blocks) <= jbd2_max_user_trans_buffers(journal) / 2 {
-break;
-} else {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize);
-init_wait_entry(core::ptr::addr_of_mut!(*__slate_slot_2), if false { 1i32 } else { 0i32 });
-loop {
-prepare_to_wait_event(core::ptr::addr_of_mut!((*journal).j_wait_reserved), core::ptr::addr_of_mut!(*__slate_slot_2), 2i32);
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190).wrapping_add(rsv_blocks) <= jbd2_max_user_trans_buffers(journal) / 2 {
-break;
-} else {
-schedule();
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190).wrapping_add(rsv_blocks) <= jbd2_max_user_trans_buffers(journal) / 2 {
-break;
-}
-}
-}
-finish_wait(core::ptr::addr_of_mut!((*journal).j_wait_reserved), core::ptr::addr_of_mut!(*__slate_slot_2));
-if true {
-break;
-}
-}
-}
-__acquire!(); // fake out sparse
-return 1;
-} else {
-return 0;
-}
-}
-}
-}
-}
-}
+fn add_transaction_credits(
+    journal: *mut journal_s,
+    blocks: i32,
+    rsv_blocks: i32,
+) -> i32 {
+    let t: *mut transaction_s = unsafe { (*journal).j_running_transaction };
+    let mut needed: i32 = 0;
+    let total: i32 = blocks.wrapping_add(rsv_blocks);
+    // If the current transaction is locked down for commit, wait
+    // for the lock to be released.
+    if (unsafe { (*t).t_state }) != T_RUNNING {
+        let __ret_warn_on: i32 = ((unsafe { (*t).t_state }) >= T_FLUSH) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "759: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 759b - ., 3; .popsection\n# {0}",
+                    const 759i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_add_transaction_credits_0,
+                    sym __slate_asm_string_add_transaction_credits_1,
+                    const 221i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "760: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 760b - ., 4; .popsection\n# {0}",
+                    const 760i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        wait_transaction_locked(journal);
+        __acquire!(); // fake out sparse
+        return 1;
+    }
+    // If there is not enough space left in the log to write all
+    // potential buffers requested by this operation, we need to
+    // stall pending a log checkpoint to free some more log space.
+    needed = atomic_add_return(
+        total,
+        unsafe { core::ptr::addr_of_mut!((*t).t_outstanding_credits) },
+    );
+    if needed > unsafe { (*journal).j_max_transaction_buffers } {
+        // If the current transaction is already too large,
+        // then start to commit it: we can then go back and
+        // attach this handle to a new transaction.
+        atomic_sub(
+            total,
+            unsafe { core::ptr::addr_of_mut!((*t).t_outstanding_credits) },
+        );
+        // Is the number of reserved credits in the current transaction too
+        // big to fit this handle? Wait until reserved credits are freed.
+        if atomic_read(
+                unsafe {
+                    core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                        as *const __SlateRecord_types_h_188
+                },
+            )
+            .wrapping_add(total) > jbd2_max_user_trans_buffers(journal) {
+            unsafe {
+                read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+            }
+            jbd2_might_wait_for_commit!();
+            might_sleep!();
+            if atomic_read(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                            as *const __SlateRecord_types_h_188
+                    },
+                )
+                .wrapping_add(total) > jbd2_max_user_trans_buffers(journal) {
+                let mut __wq_entry: wait_queue_entry = wait_queue_entry::ZERO;
+                {
+                    let __slate_auto_bytes = (core::ptr::addr_of_mut!(__wq_entry)
+                        as *mut _) as *mut u8;
+                    unsafe {
+                        core::ptr::write_bytes(
+                            __slate_auto_bytes.add(0usize),
+                            0u8,
+                            40usize,
+                        )
+                    };
+                }
+                let mut __ret: i64 = 0;
+                unsafe {
+                    init_wait_entry(core::ptr::addr_of_mut!(__wq_entry), false as i32)
+                };
+                '__slate_break_2: {
+                    loop {
+                        let __int: i64 = unsafe {
+                            prepare_to_wait_event(
+                                core::ptr::addr_of_mut!((*journal).j_wait_reserved),
+                                core::ptr::addr_of_mut!(__wq_entry),
+                                0x00000002i32,
+                            )
+                        };
+                        if atomic_read(
+                                unsafe {
+                                    core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                                        as *const __SlateRecord_types_h_188
+                                },
+                            )
+                            .wrapping_add(total)
+                            <= jbd2_max_user_trans_buffers(journal) {
+                            break;
+                        }
+                        if ___wait_is_interruptible!(0x00000002i32) && __int != 0 {
+                            __ret = __int;
+                            break '__slate_break_2;
+                        }
+                        unsafe { schedule() };
+                        if atomic_read(
+                                unsafe {
+                                    core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                                        as *const __SlateRecord_types_h_188
+                                },
+                            )
+                            .wrapping_add(total)
+                            <= jbd2_max_user_trans_buffers(journal) {
+                            break;
+                        }
+                    }
+                    unsafe {
+                        finish_wait(
+                            core::ptr::addr_of_mut!((*journal).j_wait_reserved),
+                            core::ptr::addr_of_mut!(__wq_entry),
+                        )
+                    };
+                }
+                __ret;
+            }
+            __acquire!(); // fake out sparse
+            return 1;
+        }
+        wait_transaction_locked(journal);
+        __acquire!(); // fake out sparse
+        return 1;
+    }
+    // The commit code assumes that it can get enough log space
+    // without forcing a checkpoint.  This is *critical* for
+    // correctness: a checkpoint of a buffer which is also
+    // associated with a committing transaction creates a deadlock,
+    // so commit simply cannot force through checkpoints.
+    //
+    // We must therefore ensure the necessary space in the journal
+    // *before* starting to dirty potentially checkpointed buffers
+    // in the new transaction.
+    if jbd2_log_space_left(journal)
+        < unsafe { (*journal).j_max_transaction_buffers as u64 } {
+        atomic_sub(
+            total,
+            unsafe { core::ptr::addr_of_mut!((*t).t_outstanding_credits) },
+        );
+        unsafe {
+            read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        jbd2_might_wait_for_commit!();
+        unsafe {
+            write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        if jbd2_log_space_left(journal)
+            < unsafe { (*journal).j_max_transaction_buffers as u64 } {
+            unsafe { __jbd2_log_wait_for_space(journal) };
+        }
+        unsafe {
+            write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        __acquire!(); // fake out sparse
+        return 1;
+    }
+    // No reservation? We are done...
+    if rsv_blocks == 0 {
+        return 0;
+    }
+    needed = atomic_add_return(
+        rsv_blocks,
+        unsafe { core::ptr::addr_of_mut!((*journal).j_reserved_credits) },
+    );
+    // We allow at most half of a transaction to be reserved
+    if needed > jbd2_max_user_trans_buffers(journal) / 2 {
+        sub_reserved_credits(journal, rsv_blocks);
+        atomic_sub(
+            total,
+            unsafe { core::ptr::addr_of_mut!((*t).t_outstanding_credits) },
+        );
+        unsafe {
+            read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        jbd2_might_wait_for_commit!();
+        might_sleep!();
+        if atomic_read(
+                unsafe {
+                    core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                        as *const __SlateRecord_types_h_188
+                },
+            )
+            .wrapping_add(rsv_blocks) > jbd2_max_user_trans_buffers(journal) / 2 {
+            let mut __wq_entry: wait_queue_entry = wait_queue_entry::ZERO;
+            {
+                let __slate_auto_bytes = (core::ptr::addr_of_mut!(__wq_entry) as *mut _)
+                    as *mut u8;
+                unsafe {
+                    core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize)
+                };
+            }
+            let mut __ret: i64 = 0;
+            unsafe {
+                init_wait_entry(core::ptr::addr_of_mut!(__wq_entry), false as i32)
+            };
+            '__slate_break_4: {
+                loop {
+                    let __int: i64 = unsafe {
+                        prepare_to_wait_event(
+                            core::ptr::addr_of_mut!((*journal).j_wait_reserved),
+                            core::ptr::addr_of_mut!(__wq_entry),
+                            0x00000002i32,
+                        )
+                    };
+                    if atomic_read(
+                            unsafe {
+                                core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                                    as *const __SlateRecord_types_h_188
+                            },
+                        )
+                        .wrapping_add(rsv_blocks)
+                        <= jbd2_max_user_trans_buffers(journal) / 2 {
+                        break;
+                    }
+                    if ___wait_is_interruptible!(0x00000002i32) && __int != 0 {
+                        __ret = __int;
+                        break '__slate_break_4;
+                    }
+                    unsafe { schedule() };
+                    if atomic_read(
+                            unsafe {
+                                core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                                    as *const __SlateRecord_types_h_188
+                            },
+                        )
+                        .wrapping_add(rsv_blocks)
+                        <= jbd2_max_user_trans_buffers(journal) / 2 {
+                        break;
+                    }
+                }
+                unsafe {
+                    finish_wait(
+                        core::ptr::addr_of_mut!((*journal).j_wait_reserved),
+                        core::ptr::addr_of_mut!(__wq_entry),
+                    )
+                };
+            }
+            __ret;
+        }
+        __acquire!(); // fake out sparse
+        return 1;
+    }
+    0
 }
 
 // start_this_handle: Given a handle, deal with any locking or stalling
 // needed to make sure that there is enough journal space for the handle
 // to begin.  Attach the handle to a transaction and set up the
 // transaction's buffer credits.
-fn start_this_handle(journal: *mut journal_s, handle: *mut jbd2_journal_handle, mut gfp_mask: u32) -> i32 {
-let mut __wq_entry: core::mem::MaybeUninit<wait_queue_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut wait_queue_entry = core::ptr::addr_of_mut!(__wq_entry) as *mut wait_queue_entry;
-// Limit the number of reserved credits to 1/2 of maximum transaction
-// size and limit the number of total credits to not exceed maximum
-// transaction size per operation.
-let mut __v12: bool = unsafe { core::mem::zeroed() };
-let mut ts: u64 = unsafe { core::mem::zeroed() };
-let mut rsv_blocks: i32 = unsafe { core::mem::zeroed() };
-let mut blocks: i32 = unsafe { core::mem::zeroed() };
-let mut new_transaction: *mut transaction_s = unsafe { core::mem::zeroed() };
-let mut transaction: core::mem::MaybeUninit<*mut transaction_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut transaction_s = core::ptr::addr_of_mut!(transaction) as *mut *mut transaction_s;
-unsafe {
-{
-let __slate_auto_bytes = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-new_transaction = core::ptr::null_mut::<transaction_s>();
-blocks = (*handle).h_total_credits;
-rsv_blocks = 0;
-ts = core::ptr::read_volatile(core::ptr::addr_of!(jiffies));
-if !unsafe { (*handle).h_rsv_handle }.is_null() {
-rsv_blocks = (*(*handle).h_rsv_handle).h_total_credits;
-}
-}
-if rsv_blocks > jbd2_max_user_trans_buffers(journal) / 2 {
-__v12 = true;
-} else {
-__v12 = rsv_blocks.wrapping_add(blocks) > jbd2_max_user_trans_buffers(journal);
-}
-if __v12 {
-while false {
-}
-_printk(c"\x013JBD2: %s wants too many credits credits:%d rsv_credits:%d max:%d\n".as_ptr() as *const u8, (*get_current()).comm.as_mut_ptr() as *mut u8, blocks, rsv_blocks, jbd2_max_user_trans_buffers(journal));
-let __ret_warn_on: i32 = true as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-core::arch::asm!("761: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 761b - ., 3; .popsection\n# {0}", const 761 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_start_this_handle_30, sym __slate_asm_string_start_this_handle_31, const 334 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("762: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 762b - ., 4; .popsection\n# {0}", const 762 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-return 28i32.wrapping_neg();
-} else {
-'__join_23: {
-'__join_0: {
-'__loop_31: loop {
-if data_race__4!(unsafe { (*journal).j_running_transaction }).is_null() {
-// If __GFP_FS is not present, then we may be being called from
-// inside the fs writeback layer, so we MUST NOT fail.
-if gfp_mask & (BIT!(7i32) as u32) == 0 {
-let __v7: u32 = gfp_mask;
-gfp_mask = __v7 | (BIT!(15i32) as u32);
-}
-new_transaction = kmem_cache_zalloc!(unsafe { transaction_cache }, gfp_mask) as *mut transaction_s;
-if new_transaction.is_null() {
-return 12i32.wrapping_neg();
-}
-}
-// This check is racy but it is just an optimization of allocating new
-// transaction early if there are high chances we'll need it. If we
-// guess wrong, we'll retry or free unused transaction.
-// We need to hold j_state_lock until t_updates has been incremented,
-// for proper journal barrier handling
-'__loop_25: loop {
-read_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-loop {
-if unlikely__5!((*journal).j_flags & 1) != 0 {
-break '__join_23;
-} else {
-if true {
-break;
-}
-}
-}
-if is_journal_aborted(journal) != 0 || (*journal).j_errno != 0 && (*journal).j_flags & 4 == 0 {
-read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-jbd2_journal_free_transaction(new_transaction);
-return 30i32.wrapping_neg();
-} else {
-// Wait on the journal's transaction barrier if necessary. Specifically
-// we allow reserved handles to proceed because otherwise commit could
-// deadlock on page writeback not being able to complete.
-if ((*handle).__slate_bits_0.__get_h_reserved() as i32) == 0 && (*journal).j_barrier_count != 0 {
-read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-loop {
-might_sleep!();
-if (*journal).j_barrier_count == 0 {
-continue '__loop_25;
-} else {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize);
-init_wait_entry(core::ptr::addr_of_mut!(*__slate_slot_3), if false { 1i32 } else { 0i32 });
-loop {
-prepare_to_wait_event(core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked), core::ptr::addr_of_mut!(*__slate_slot_3), 2i32);
-if (*journal).j_barrier_count == 0 {
-break;
-} else {
-schedule();
-if (*journal).j_barrier_count == 0 {
-break;
-}
-}
-}
-finish_wait(core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked), core::ptr::addr_of_mut!(*__slate_slot_3));
-if true {
-continue '__loop_25;
-}
-}
-}
-} else {
-if unsafe { (*journal).j_running_transaction }.is_null() {
-read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-if new_transaction.is_null() {
-continue '__loop_31;
-} else {
-write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-if unsafe { (*journal).j_running_transaction }.is_null() && (((*handle).__slate_bits_0.__get_h_reserved() as i32) != 0 || (*journal).j_barrier_count == 0) {
-jbd2_get_transaction(journal, new_transaction);
-new_transaction = core::ptr::null_mut::<transaction_s>();
-}
-write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-}
-} else {
-*__slate_slot_17 = (*journal).j_running_transaction;
-if ((*handle).__slate_bits_0.__get_h_reserved() as i32) == 0 {
-// We may have dropped j_state_lock - restart in that case
-if add_transaction_credits(journal, blocks, rsv_blocks) != 0 {
-// add_transaction_credits releases
-// j_state_lock on a non-zero return
-__release!();
-} else {
-break '__join_0;
-}
-} else {
-// We have handle reserved so we are allowed to join T_LOCKED
-// transaction and we don't have to check for transaction size
-// and journal space. But we still have to wait while running
-// transaction is being switched to a committing one as it
-// won't wait for any handles anymore.
-if ((*(*__slate_slot_17)).t_state as u32) == 2 {
-wait_transaction_switching(journal);
-} else {
-break '__loop_31;
-}
-}
-}
-}
-}
-}
-}
-sub_reserved_credits(journal, blocks);
-(*handle).__slate_bits_0.__set_h_reserved(0u8);
-}
-// OK, account for the buffers that this operation expects to
-// use and add the handle to the running transaction.
-update_t_max_wait(*__slate_slot_17, ts);
-(*handle).__slate_anon_0.h_transaction = *__slate_slot_17;
-(*handle).h_requested_credits = blocks as u32;
-(*handle).h_revoke_credits_requested = (*handle).h_revoke_credits;
-(*handle).h_start_jiffies = core::ptr::read_volatile(core::ptr::addr_of!(jiffies));
-atomic_inc(core::ptr::addr_of_mut!((*(*__slate_slot_17)).t_updates));
-atomic_inc(core::ptr::addr_of_mut!((*(*__slate_slot_17)).t_handle_count));
-read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-(*get_current()).journal_info = handle as *mut ();
-rwsem_acquire_read!();
-jbd2_journal_free_transaction(new_transaction);
-// Ensure that no allocations done while the transaction is open are
-// going to recurse back to the fs layer.
-(*handle).saved_alloc_context = memalloc_nofs_save();
-return 0;
-}
-core::arch::asm!("763: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 763b - ., 3; .popsection\n# {0}", const 763 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_start_this_handle_21, sym __slate_asm_string_start_this_handle_22, const 365 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-unsafe { core::mem::zeroed() }
+fn start_this_handle(
+    journal: *mut journal_s,
+    handle: *mut jbd2_journal_handle,
+    mut gfp_mask: u32,
+) -> i32 {
+    let mut transaction: *mut transaction_s = core::ptr::null_mut();
+    let mut new_transaction: *mut transaction_s = core::ptr::null_mut::<transaction_s>();
+    let blocks: i32 = unsafe { (*handle).h_total_credits };
+    let mut rsv_blocks: i32 = 0;
+    let ts: u64 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) };
+    if !::slate_support::opaque_is_null(unsafe { (*handle).h_rsv_handle }) {
+        rsv_blocks = unsafe { (*(*handle).h_rsv_handle).h_total_credits };
+    }
+    // Limit the number of reserved credits to 1/2 of maximum transaction
+    // size and limit the number of total credits to not exceed maximum
+    // transaction size per operation.
+    if rsv_blocks > jbd2_max_user_trans_buffers(journal) / 2
+        || rsv_blocks.wrapping_add(blocks) > jbd2_max_user_trans_buffers(journal) {
+        unsafe {
+            printk__5!(
+                c"\x013JBD2: %s wants too many credits credits:%d rsv_credits:%d max:%d\n"
+                    .as_ptr() as *mut u8,
+                (*get_current()).comm.as_mut_ptr(),
+                blocks,
+                rsv_blocks,
+                jbd2_max_user_trans_buffers(journal)
+            );
+        }
+        let __ret_warn_on: i32 = true as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "761: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 761b - ., 3; .popsection\n# {0}",
+                    const 761i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_start_this_handle_1,
+                    sym __slate_asm_string_start_this_handle_2,
+                    const 334i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "762: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 762b - ., 4; .popsection\n# {0}",
+                    const 762i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        return ENOSPC.wrapping_neg();
+    }
+    let mut __wq_entry: core::mem::MaybeUninit<wait_queue_entry> = core::mem::MaybeUninit::uninit();
+    let __slate_slot_3: *mut wait_queue_entry = core::ptr::addr_of_mut!(__wq_entry)
+        as *mut wait_queue_entry;
+    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+    let mut _res: *mut () = core::ptr::null_mut();
+    '__join_0: {
+        '__loop_30: loop {
+            if ::slate_support::opaque_is_null(
+                unsafe { data_race__3!((*journal).j_running_transaction) },
+            ) {
+                // If __GFP_FS is not present, then we may be being called from
+                // inside the fs writeback layer, so we MUST NOT fail.
+                if gfp_mask & __GFP_FS!() == 0 {
+                    gfp_mask |= __GFP_NOFAIL!();
+                }
+                let __slate_auto_bytes = (core::ptr::addr_of_mut!(_res) as *mut *mut ())
+                    as *mut u8;
+                unsafe {
+                    core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize)
+                };
+                if mem_alloc_profiling_enabled() {
+                    let __slate_auto_bytes = (core::ptr::addr_of_mut!(_old)
+                        as *mut *mut alloc_tag) as *mut u8;
+                    unsafe {
+                        core::ptr::write_bytes(
+                            __slate_auto_bytes.add(0usize),
+                            0u8,
+                            8usize,
+                        )
+                    };
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = unsafe {
+                        kmem_cache_alloc_noprof(
+                            transaction_cache,
+                            gfp_mask | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+                        )
+                    };
+                    alloc_tag_restore!();
+                } else {
+                    _res = unsafe {
+                        kmem_cache_alloc_noprof(
+                            transaction_cache,
+                            gfp_mask | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+                        )
+                    };
+                }
+                let __v4: *mut () = _res;
+                let __v5: *mut () = __v4;
+                new_transaction = __v5 as *mut transaction_s;
+                if ::slate_support::opaque_is_null(new_transaction) {
+                    return ENOMEM.wrapping_neg();
+                }
+            }
+            // This check is racy but it is just an optimization of allocating new
+            // transaction early if there are high chances we'll need it. If we
+            // guess wrong, we'll retry or free unused transaction.
+            jbd2_debug__2!(c"New handle %p going live.\n".as_ptr() as *mut u8, handle);
+            // We need to hold j_state_lock until t_updates has been incremented,
+            // for proper journal barrier handling
+            loop {
+                unsafe {
+                    read_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+                }
+                if unlikely__2!((unsafe { (*journal).j_flags }) & (JBD2_UNMOUNT as u64))
+                    != 0 {
+                    unsafe {
+                        core::arch::asm!(
+                            "763: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 763b - ., 3; .popsection\n# {0}",
+                            const 763i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                            sym __slate_asm_string_start_this_handle_6,
+                            sym __slate_asm_string_start_this_handle_7,
+                            const 365i32,
+                            const 0i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                if is_journal_aborted(journal) != 0
+                    || (unsafe { (*journal).j_errno }) != 0
+                        && (unsafe { (*journal).j_flags }) & (JBD2_ACK_ERR as u64) == 0 {
+                    unsafe {
+                        read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+                    }
+                    jbd2_journal_free_transaction(new_transaction);
+                    return EROFS.wrapping_neg();
+                } else {
+                    // Wait on the journal's transaction barrier if necessary. Specifically
+                    // we allow reserved handles to proceed because otherwise commit could
+                    // deadlock on page writeback not being able to complete.
+                    if (unsafe { (*handle).__slate_bits_0.__get_h_reserved() as i32 })
+                        == 0 && (unsafe { (*journal).j_barrier_count }) != 0 {
+                        unsafe {
+                            read_unlock!(
+                                core::ptr::addr_of_mut!((*journal).j_state_lock)
+                            );
+                        }
+                        might_sleep!();
+                        if (unsafe { (*journal).j_barrier_count }) != 0 {
+                            let __slate_auto_bytes = __slate_slot_3 as *mut u8;
+                            unsafe {
+                                core::ptr::write_bytes(
+                                    __slate_auto_bytes.add(0usize),
+                                    0u8,
+                                    40usize,
+                                )
+                            };
+                            let mut __ret: i64 = 0;
+                            unsafe {
+                                init_wait_entry(
+                                    core::ptr::addr_of_mut!(*__slate_slot_3),
+                                    false as i32,
+                                )
+                            };
+                            loop {
+                                let __int: i64 = unsafe {
+                                    prepare_to_wait_event(
+                                        core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked),
+                                        core::ptr::addr_of_mut!(*__slate_slot_3),
+                                        0x00000002i32,
+                                    )
+                                };
+                                if (unsafe { (*journal).j_barrier_count }) == 0 {
+                                    break;
+                                } else {
+                                    unsafe { schedule() };
+                                    if (unsafe { (*journal).j_barrier_count }) == 0 {
+                                        break;
+                                    }
+                                }
+                            }
+                            unsafe {
+                                finish_wait(
+                                    core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked),
+                                    core::ptr::addr_of_mut!(*__slate_slot_3),
+                                )
+                            };
+                            __ret;
+                        }
+                    } else {
+                        if ::slate_support::opaque_is_null(
+                            unsafe { (*journal).j_running_transaction },
+                        ) {
+                            unsafe {
+                                read_unlock!(
+                                    core::ptr::addr_of_mut!((*journal).j_state_lock)
+                                );
+                            }
+                            if ::slate_support::opaque_is_null(new_transaction) {
+                                continue '__loop_30;
+                            } else {
+                                unsafe {
+                                    write_lock!(
+                                        core::ptr::addr_of_mut!((*journal).j_state_lock)
+                                    );
+                                }
+                                if ::slate_support::opaque_is_null(
+                                    unsafe { (*journal).j_running_transaction },
+                                )
+                                    && ((unsafe {
+                                        (*handle).__slate_bits_0.__get_h_reserved() as i32
+                                    }) != 0 || (unsafe { (*journal).j_barrier_count }) == 0) {
+                                    jbd2_get_transaction(journal, new_transaction);
+                                    new_transaction = core::ptr::null_mut::<transaction_s>();
+                                }
+                                unsafe {
+                                    write_unlock!(
+                                        core::ptr::addr_of_mut!((*journal).j_state_lock)
+                                    );
+                                }
+                            }
+                        } else {
+                            transaction = unsafe { (*journal).j_running_transaction };
+                            if (unsafe {
+                                (*handle).__slate_bits_0.__get_h_reserved() as i32
+                            }) == 0 {
+                                // We may have dropped j_state_lock - restart in that case
+                                if add_transaction_credits(journal, blocks, rsv_blocks)
+                                    != 0 {
+                                    // add_transaction_credits releases
+                                    // j_state_lock on a non-zero return
+                                    __release!();
+                                } else {
+                                    break '__join_0;
+                                }
+                            } else {
+                                // We have handle reserved so we are allowed to join T_LOCKED
+                                // transaction and we don't have to check for transaction size
+                                // and journal space. But we still have to wait while running
+                                // transaction is being switched to a committing one as it
+                                // won't wait for any handles anymore.
+                                if (unsafe { (*transaction).t_state }) == T_SWITCH {
+                                    wait_transaction_switching(journal);
+                                } else {
+                                    break '__loop_30;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        sub_reserved_credits(journal, blocks);
+        unsafe { (*handle).__slate_bits_0.__set_h_reserved(0u8) };
+    }
+    // OK, account for the buffers that this operation expects to
+    // use and add the handle to the running transaction.
+    update_t_max_wait(transaction, ts);
+    unsafe {
+        (*handle).__slate_anon_0.h_transaction = transaction;
+        (*handle).h_requested_credits = blocks as u32;
+        (*handle).h_revoke_credits_requested = (*handle).h_revoke_credits;
+        (*handle).h_start_jiffies = core::ptr::read_volatile(
+            core::ptr::addr_of!(jiffies),
+        );
+    }
+    atomic_inc(unsafe { core::ptr::addr_of_mut!((*transaction).t_updates) });
+    atomic_inc(unsafe { core::ptr::addr_of_mut!((*transaction).t_handle_count) });
+    jbd2_debug__7!(
+        c"Handle %p given %d credits (total %d, free %lu)\n".as_ptr() as *mut u8,
+        handle,
+        blocks,
+        atomic_read(
+            unsafe {
+                core::ptr::addr_of_mut!((*transaction).t_outstanding_credits)
+                    as *const __SlateRecord_types_h_188
+            },
+        ),
+        jbd2_log_space_left(journal)
+    );
+    unsafe {
+        read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        (*get_current()).journal_info = handle as *mut ();
+    }
+    rwsem_acquire_read!();
+    jbd2_journal_free_transaction(new_transaction);
+    // Ensure that no allocations done while the transaction is open are
+    // going to recurse back to the fs layer.
+    unsafe {
+        (*handle).saved_alloc_context = memalloc_nofs_save();
+    }
+    0
 }
 
 /// Allocate a new handle.  This should probably be in a slab...
 fn new_handle(nblocks: i32) -> *mut jbd2_journal_handle {
-let handle: *mut jbd2_journal_handle = jbd2_alloc_handle!(3136u32);
-if handle.is_null() {
-return core::ptr::null_mut::<jbd2_journal_handle>();
-}
-unsafe {
-(*handle).h_total_credits = nblocks;
-}
-unsafe {
-(*handle).h_ref = 1;
-}
-handle
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmem_cache_alloc_noprof(
+                jbd2_handle_cache,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmem_cache_alloc_noprof(
+                jbd2_handle_cache,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    let handle: *mut jbd2_journal_handle = __v0 as *mut jbd2_journal_handle;
+    if ::slate_support::opaque_is_null(handle) {
+        return core::ptr::null_mut::<jbd2_journal_handle>();
+    }
+    unsafe {
+        (*handle).h_total_credits = nblocks;
+        (*handle).h_ref = 1;
+    }
+    handle
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2__journal_start")]
-extern "C" fn jbd2__journal_start(journal: *mut journal_s, mut nblocks: i32, rsv_blocks: i32, revoke_records: i32, gfp_mask: u32, r#type: u32, line_no: u32) -> *mut jbd2_journal_handle {
-let mut handle: *mut jbd2_journal_handle = journal_current_handle();
-let mut err: i32 = 0;
-if journal.is_null() {
-return ERR_PTR(30i32.wrapping_neg() as i64) as *mut jbd2_journal_handle;
-}
-if !handle.is_null() {
-let mut __v0: i64;
-let __ret_warn_on: i32 = ((unsafe { (*(*handle).__slate_anon_0.h_transaction).t_journal }) != journal) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("764: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 764b - ., 3; .popsection\n# {0}", const 764 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2__journal_start_1, sym __slate_asm_string_jbd2__journal_start_2, const 477 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("765: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 765b - ., 4; .popsection\n# {0}", const 765 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *mut jbd2_journal_handle;
-}
-let __v6: i32 = unsafe { (*handle).h_ref };
-unsafe {
-(*handle).h_ref = __v6.wrapping_add(1);
-}
-return handle;
-}
-nblocks = nblocks.wrapping_add(revoke_records.wrapping_add(unsafe { (*journal).j_revoke_records_per_block }).wrapping_sub(1) / unsafe { (*journal).j_revoke_records_per_block });
-handle = new_handle(nblocks);
-if handle.is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut jbd2_journal_handle;
-}
-if rsv_blocks != 0 {
-let rsv_handle: *mut jbd2_journal_handle = new_handle(rsv_blocks);
-if rsv_handle.is_null() {
-jbd2_free_handle(handle);
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut jbd2_journal_handle;
-}
-unsafe {
-(*rsv_handle).__slate_bits_0.__set_h_reserved(1u8);
-}
-unsafe {
-(*rsv_handle).__slate_anon_0.h_journal = journal;
-}
-unsafe {
-(*handle).h_rsv_handle = rsv_handle;
-}
-}
-unsafe {
-(*handle).h_revoke_credits = revoke_records;
-}
-err = start_this_handle(journal, handle, gfp_mask);
-if err < 0 {
-if !unsafe { (*handle).h_rsv_handle }.is_null() {
-jbd2_free_handle(unsafe { (*handle).h_rsv_handle });
-}
-jbd2_free_handle(handle);
-return ERR_PTR(err as i64) as *mut jbd2_journal_handle;
-}
-unsafe {
-(*handle).h_type = r#type as u8;
-}
-unsafe {
-(*handle).h_line_no = line_no as u16;
-}
-trace_jbd2_handle_start(unsafe { (*(*journal).j_fs_dev).bd_dev }, unsafe { (*(*handle).__slate_anon_0.h_transaction).t_tid }, r#type, line_no, nblocks);
-handle
+extern "C" fn jbd2__journal_start(
+    journal: *mut journal_s,
+    mut nblocks: i32,
+    rsv_blocks: i32,
+    revoke_records: i32,
+    gfp_mask: u32,
+    r#type: u32,
+    line_no: u32,
+) -> *mut jbd2_journal_handle {
+    let mut handle: *mut jbd2_journal_handle = journal_current_handle();
+    let mut err: i32 = 0;
+    if ::slate_support::opaque_is_null(journal) {
+        return ERR_PTR(EROFS.wrapping_neg() as i64) as *mut jbd2_journal_handle;
+    }
+    if !::slate_support::opaque_is_null(handle) {
+        let mut __v0: i64;
+        let __ret_warn_on: i32 = ((unsafe {
+            (*(*handle).__slate_anon_0.h_transaction).t_journal
+        }) != journal) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "764: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 764b - ., 3; .popsection\n# {0}",
+                    const 764i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_jbd2__journal_start_1,
+                    sym __slate_asm_string_jbd2__journal_start_2,
+                    const 477i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "765: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 765b - ., 4; .popsection\n# {0}",
+                    const 765i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        __v0 = (__ret_warn_on != 0) as i64;
+        if __v0 != 0 {
+            return ERR_PTR(EINVAL.wrapping_neg() as i64) as *mut jbd2_journal_handle;
+        }
+        unsafe {
+            (*handle).h_ref = (*handle).h_ref.wrapping_add(1);
+        }
+        return handle;
+    }
+    nblocks = nblocks
+        .wrapping_add(
+            revoke_records
+                .wrapping_add(unsafe { (*journal).j_revoke_records_per_block })
+                .wrapping_sub(1) / unsafe { (*journal).j_revoke_records_per_block },
+        );
+    handle = new_handle(nblocks);
+    if ::slate_support::opaque_is_null(handle) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut jbd2_journal_handle;
+    }
+    if rsv_blocks != 0 {
+        let mut rsv_handle: *mut jbd2_journal_handle = core::ptr::null_mut();
+        rsv_handle = new_handle(rsv_blocks);
+        if ::slate_support::opaque_is_null(rsv_handle) {
+            jbd2_free_handle(handle);
+            return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut jbd2_journal_handle;
+        }
+        unsafe { (*rsv_handle).__slate_bits_0.__set_h_reserved(1u8) };
+        unsafe {
+            (*rsv_handle).__slate_anon_0.h_journal = journal;
+            (*handle).h_rsv_handle = rsv_handle;
+        }
+    }
+    unsafe {
+        (*handle).h_revoke_credits = revoke_records;
+    }
+    err = start_this_handle(journal, handle, gfp_mask);
+    if err < 0 {
+        if !::slate_support::opaque_is_null(unsafe { (*handle).h_rsv_handle }) {
+            jbd2_free_handle(unsafe { (*handle).h_rsv_handle });
+        }
+        jbd2_free_handle(handle);
+        return ERR_PTR(err as i64) as *mut jbd2_journal_handle;
+    }
+    unsafe {
+        (*handle).h_type = r#type as u8;
+        (*handle).h_line_no = line_no as u16;
+    }
+    unsafe {
+        trace_jbd2_handle_start(
+            (*(*journal).j_fs_dev).bd_dev,
+            (*(*handle).__slate_anon_0.h_transaction).t_tid,
+            r#type,
+            line_no,
+            nblocks,
+        )
+    };
+    handle
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_jbd2__journal_start_766: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut journal_s, i32, i32, i32, u32, u32, u32) -> *mut jbd2_journal_handle>, *mut ()>(Some(jbd2__journal_start)) };
+static mut __UNIQUE_ID_addressable_jbd2__journal_start_766: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut journal_s, i32, i32, i32, u32, u32, u32) -> *mut jbd2_journal_handle>, *mut ()>(
+        Some(jbd2__journal_start),
+    )
+};
 
 /// jbd2_journal_start() - Obtain a new handle.
 /// @journal: Journal to start transaction on.
@@ -13765,61 +14732,87 @@ static mut __UNIQUE_ID_addressable_jbd2__journal_start_766: *mut () = unsafe { c
 /// on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_start")]
-extern "C" fn jbd2_journal_start(journal: *mut journal_s, nblocks: i32) -> *mut jbd2_journal_handle {
-jbd2__journal_start(journal, nblocks, 0i32, 0i32, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32), 0u32, 0u32)
+extern "C" fn jbd2_journal_start(
+    journal: *mut journal_s,
+    nblocks: i32,
+) -> *mut jbd2_journal_handle {
+    jbd2__journal_start(journal, nblocks, 0i32, 0i32, GFP_NOFS!(), 0u32, 0u32)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_jbd2_journal_start_767: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut journal_s, i32) -> *mut jbd2_journal_handle>, *mut ()>(Some(jbd2_journal_start)) };
+static mut __UNIQUE_ID_addressable_jbd2_journal_start_767: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut journal_s, i32) -> *mut jbd2_journal_handle>, *mut ()>(
+        Some(jbd2_journal_start),
+    )
+};
 
-fn __jbd2_journal_unreserve_handle(handle: *mut jbd2_journal_handle, t: *mut transaction_s) {
-let journal: *mut journal_s = unsafe { (*handle).__slate_anon_0.h_journal };
-let mut __v0: i64;
-let __ret_warn_on: i32 = (((unsafe { (*handle).__slate_bits_0.__get_h_reserved() }) as i32) == 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("768: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 768b - ., 3; .popsection\n# {0}", const 768 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___jbd2_journal_unreserve_handle_1, sym __slate_asm_string___jbd2_journal_unreserve_handle_2, const 549 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("769: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 769b - ., 4; .popsection\n# {0}", const 769 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-sub_reserved_credits(journal, unsafe { (*handle).h_total_credits });
-if !t.is_null() {
-atomic_sub(unsafe { (*handle).h_total_credits }, unsafe { core::ptr::addr_of_mut!((*t).t_outstanding_credits) });
-}
+fn __jbd2_journal_unreserve_handle(
+    handle: *mut jbd2_journal_handle,
+    t: *mut transaction_s,
+) {
+    let journal: *mut journal_s = unsafe { (*handle).__slate_anon_0.h_journal };
+    let __ret_warn_on: i32 = ((unsafe {
+        (*handle).__slate_bits_0.__get_h_reserved() as i32
+    }) == 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "768: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 768b - ., 3; .popsection\n# {0}",
+                const 768i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string___jbd2_journal_unreserve_handle_0,
+                sym __slate_asm_string___jbd2_journal_unreserve_handle_1,
+                const 549i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "769: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 769b - ., 4; .popsection\n# {0}",
+                const 769i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    sub_reserved_credits(journal, unsafe { (*handle).h_total_credits });
+    if !::slate_support::opaque_is_null(t) {
+        unsafe {
+            atomic_sub(
+                (*handle).h_total_credits,
+                core::ptr::addr_of_mut!((*t).t_outstanding_credits),
+            )
+        };
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_free_reserved")]
 extern "C" fn jbd2_journal_free_reserved(handle: *mut jbd2_journal_handle) {
-let journal: *mut journal_s = unsafe { (*handle).__slate_anon_0.h_journal };
-// Get j_state_lock to pin running transaction if it exists
-read_lock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-__jbd2_journal_unreserve_handle(handle, unsafe { (*journal).j_running_transaction });
-read_unlock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-jbd2_free_handle(handle);
+    let journal: *mut journal_s = unsafe { (*handle).__slate_anon_0.h_journal };
+    // Get j_state_lock to pin running transaction if it exists
+    unsafe {
+        read_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+    }
+    __jbd2_journal_unreserve_handle(handle, unsafe { (*journal).j_running_transaction });
+    unsafe {
+        read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+    }
+    jbd2_free_handle(handle);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_jbd2_journal_free_reserved_770: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut jbd2_journal_handle)>, *mut ()>(Some(jbd2_journal_free_reserved)) };
+static mut __UNIQUE_ID_addressable_jbd2_journal_free_reserved_770: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut jbd2_journal_handle)>, *mut ()>(
+        Some(jbd2_journal_free_reserved),
+    )
+};
 
 /// jbd2_journal_start_reserved() - start reserved handle
 /// @handle: handle to start
@@ -13835,98 +14828,118 @@ static mut __UNIQUE_ID_addressable_jbd2_journal_free_reserved_770: *mut () = uns
 /// Return 0 on success, non-zero on error - handle is freed in that case.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_start_reserved")]
-extern "C" fn jbd2_journal_start_reserved(handle: *mut jbd2_journal_handle, r#type: u32, line_no: u32) -> i32 {
-let journal: *mut journal_s = unsafe { (*handle).__slate_anon_0.h_journal };
-let mut ret: i32 = 5i32.wrapping_neg();
-let mut __v0: i64;
-{
-let __ret_warn_on: i32 = (((unsafe { (*handle).__slate_bits_0.__get_h_reserved() }) as i32) == 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("771: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 771b - ., 3; .popsection\n# {0}", const 771 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_start_reserved_1, sym __slate_asm_string_jbd2_journal_start_reserved_2, const 587 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("772: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 772b - ., 4; .popsection\n# {0}", const 772 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-if __v0 != 0 {
-// Someone passed in normal handle? Just stop it.
-jbd2_journal_stop(handle);
-return ret;
-}
-// Usefulness of mixing of reserved and unreserved handles is
-// questionable. So far nobody seems to need it so just error out.
-let mut __v5: i64;
-let __ret_warn_on: i32 = !unsafe { (*get_current()).journal_info }.is_null() as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("773: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 773b - ., 3; .popsection\n# {0}", const 773 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_start_reserved_6, sym __slate_asm_string_jbd2_journal_start_reserved_7, const 596 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("774: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 774b - ., 4; .popsection\n# {0}", const 774 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-if __v5 != 0 {
-jbd2_journal_free_reserved(handle);
-return ret;
-}
-unsafe {
-(*handle).__slate_anon_0.h_journal = core::ptr::null_mut::<journal_s>();
-}
-// GFP_NOFS is here because callers are likely from writeback or
-// similarly constrained call sites
-ret = start_this_handle(journal, handle, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32));
-if ret < 0 {
-unsafe {
-(*handle).__slate_anon_0.h_journal = journal;
-}
-jbd2_journal_free_reserved(handle);
-return ret;
-}
-unsafe {
-(*handle).h_type = r#type as u8;
-}
-unsafe {
-(*handle).h_line_no = line_no as u16;
-}
-trace_jbd2_handle_start(unsafe { (*(*journal).j_fs_dev).bd_dev }, unsafe { (*(*handle).__slate_anon_0.h_transaction).t_tid }, r#type, line_no, unsafe { (*handle).h_total_credits });
-0
+extern "C" fn jbd2_journal_start_reserved(
+    handle: *mut jbd2_journal_handle,
+    r#type: u32,
+    line_no: u32,
+) -> i32 {
+    let journal: *mut journal_s = unsafe { (*handle).__slate_anon_0.h_journal };
+    let mut ret: i32 = EIO.wrapping_neg();
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = ((unsafe {
+        (*handle).__slate_bits_0.__get_h_reserved() as i32
+    }) == 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "771: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 771b - ., 3; .popsection\n# {0}",
+                const 771i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_jbd2_journal_start_reserved_1,
+                sym __slate_asm_string_jbd2_journal_start_reserved_2,
+                const 587i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "772: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 772b - ., 4; .popsection\n# {0}",
+                const 772i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        // Someone passed in normal handle? Just stop it.
+        jbd2_journal_stop(handle);
+        return ret;
+    }
+    // Usefulness of mixing of reserved and unreserved handles is
+    // questionable. So far nobody seems to need it so just error out.
+    let mut __v3: i64;
+    let __ret_warn_on: i32 = !::slate_support::opaque_is_null(
+        unsafe { (*get_current()).journal_info },
+    ) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "773: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 773b - ., 3; .popsection\n# {0}",
+                const 773i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_jbd2_journal_start_reserved_4,
+                sym __slate_asm_string_jbd2_journal_start_reserved_5,
+                const 596i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "774: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 774b - ., 4; .popsection\n# {0}",
+                const 774i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v3 = (__ret_warn_on != 0) as i64;
+    if __v3 != 0 {
+        jbd2_journal_free_reserved(handle);
+        return ret;
+    }
+    unsafe {
+        (*handle).__slate_anon_0.h_journal = core::ptr::null_mut::<journal_s>();
+    }
+    // GFP_NOFS is here because callers are likely from writeback or
+    // similarly constrained call sites
+    ret = start_this_handle(journal, handle, GFP_NOFS!());
+    if ret < 0 {
+        unsafe {
+            (*handle).__slate_anon_0.h_journal = journal;
+        }
+        jbd2_journal_free_reserved(handle);
+        return ret;
+    }
+    unsafe {
+        (*handle).h_type = r#type as u8;
+        (*handle).h_line_no = line_no as u16;
+    }
+    unsafe {
+        trace_jbd2_handle_start(
+            (*(*journal).j_fs_dev).bd_dev,
+            (*(*handle).__slate_anon_0.h_transaction).t_tid,
+            r#type,
+            line_no,
+            (*handle).h_total_credits,
+        )
+    };
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_jbd2_journal_start_reserved_775: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut jbd2_journal_handle, u32, u32) -> i32>, *mut ()>(Some(jbd2_journal_start_reserved)) };
+static mut __UNIQUE_ID_addressable_jbd2_journal_start_reserved_775: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut jbd2_journal_handle, u32, u32) -> i32>, *mut ()>(
+        Some(jbd2_journal_start_reserved),
+    )
+};
 
 /// jbd2_journal_extend() - extend buffer credits.
 /// @handle:  handle to 'extend'
@@ -13949,160 +14962,211 @@ static mut __UNIQUE_ID_addressable_jbd2_journal_start_reserved_775: *mut () = un
 /// return code > 0 implies normal transaction-full status.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_extend")]
-extern "C" fn jbd2_journal_extend(handle: *mut jbd2_journal_handle, mut nblocks: i32, revoke_records: i32) -> i32 {
-let mut wanted: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut i32 = core::ptr::addr_of_mut!(wanted) as *mut i32;
-let mut result: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut i32 = core::ptr::addr_of_mut!(result) as *mut i32;
-let mut journal: core::mem::MaybeUninit<*mut journal_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut journal_s = core::ptr::addr_of_mut!(journal) as *mut *mut journal_s;
-let mut transaction: *mut transaction_s = unsafe { core::mem::zeroed() };
-unsafe {
-transaction = (*handle).__slate_anon_0.h_transaction;
-let __slate_auto_bytes = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if is_handle_aborted(handle) != 0 {
-return 30i32.wrapping_neg();
-} else {
-*__slate_slot_19 = (*transaction).t_journal;
-*__slate_slot_18 = 1;
-read_lock!(core::ptr::addr_of_mut!((*(*__slate_slot_19)).j_state_lock));
-// Don't extend a locked-down transaction!
-if ((*transaction).t_state as u32) == 0 {
-nblocks = nblocks.wrapping_add((unsafe { (*handle).h_revoke_credits_requested }.wrapping_add(revoke_records).wrapping_add((*(*__slate_slot_19)).j_revoke_records_per_block).wrapping_sub(1) / (*(*__slate_slot_19)).j_revoke_records_per_block).wrapping_sub(unsafe { (*handle).h_revoke_credits_requested }.wrapping_add((*(*__slate_slot_19)).j_revoke_records_per_block).wrapping_sub(1) / (*(*__slate_slot_19)).j_revoke_records_per_block));
-*__slate_slot_17 = atomic_add_return(nblocks, core::ptr::addr_of_mut!((*transaction).t_outstanding_credits));
-if *__slate_slot_17 > (*(*__slate_slot_19)).j_max_transaction_buffers {
-atomic_sub(nblocks, core::ptr::addr_of_mut!((*transaction).t_outstanding_credits));
-} else {
-trace_jbd2_handle_extend((*(*(*__slate_slot_19)).j_fs_dev).bd_dev, (*transaction).t_tid, (*handle).h_type as u32, (*handle).h_line_no as u32, (*handle).h_total_credits, nblocks);
-let __v11: i32 = (*handle).h_total_credits;
-(*handle).h_total_credits = __v11.wrapping_add(nblocks);
-let __v8: u32 = (*handle).h_requested_credits;
-(*handle).h_requested_credits = __v8.wrapping_add(nblocks as u32);
-let __v5: i32 = (*handle).h_revoke_credits;
-(*handle).h_revoke_credits = __v5.wrapping_add(revoke_records);
-let __v2: i32 = (*handle).h_revoke_credits_requested;
-(*handle).h_revoke_credits_requested = __v2.wrapping_add(revoke_records);
-*__slate_slot_18 = 0;
-}
-}
-read_unlock!(core::ptr::addr_of_mut!((*(*__slate_slot_19)).j_state_lock));
-return *__slate_slot_18;
-}
-}
+extern "C" fn jbd2_journal_extend(
+    handle: *mut jbd2_journal_handle,
+    mut nblocks: i32,
+    revoke_records: i32,
+) -> i32 {
+    let transaction: *mut transaction_s = unsafe {
+        (*handle).__slate_anon_0.h_transaction
+    };
+    let mut journal: *mut journal_s = core::ptr::null_mut();
+    let mut result: i32 = 0;
+    let mut wanted: i32 = 0;
+    if is_handle_aborted(handle) != 0 {
+        return EROFS.wrapping_neg();
+    }
+    journal = unsafe { (*transaction).t_journal };
+    result = 1;
+    unsafe {
+        read_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+    }
+    // Don't extend a locked-down transaction!
+    if (unsafe { (*transaction).t_state }) != T_RUNNING {
+        jbd2_debug!();
+    } else {
+        nblocks = nblocks
+            .wrapping_add(
+                unsafe {
+                    ((*handle).h_revoke_credits_requested
+                            .wrapping_add(revoke_records)
+                            .wrapping_add((*journal).j_revoke_records_per_block)
+                            .wrapping_sub(1) / (*journal).j_revoke_records_per_block)
+                        .wrapping_sub(
+                            (*handle).h_revoke_credits_requested
+                                .wrapping_add((*journal).j_revoke_records_per_block)
+                                .wrapping_sub(1) / (*journal).j_revoke_records_per_block,
+                        )
+                },
+            );
+        wanted = atomic_add_return(
+            nblocks,
+            unsafe { core::ptr::addr_of_mut!((*transaction).t_outstanding_credits) },
+        );
+        if wanted > unsafe { (*journal).j_max_transaction_buffers } {
+            jbd2_debug!();
+            atomic_sub(
+                nblocks,
+                unsafe { core::ptr::addr_of_mut!((*transaction).t_outstanding_credits) },
+            );
+        } else {
+            unsafe {
+                trace_jbd2_handle_extend(
+                    (*(*journal).j_fs_dev).bd_dev,
+                    (*transaction).t_tid,
+                    (*handle).h_type as u32,
+                    (*handle).h_line_no as u32,
+                    (*handle).h_total_credits,
+                    nblocks,
+                )
+            };
+            unsafe {
+                (*handle).h_total_credits = (*handle).h_total_credits
+                    .wrapping_add(nblocks);
+                (*handle).h_requested_credits = (*handle).h_requested_credits
+                    .wrapping_add(nblocks as u32);
+                (*handle).h_revoke_credits = (*handle).h_revoke_credits
+                    .wrapping_add(revoke_records);
+                (*handle).h_revoke_credits_requested = (*handle).h_revoke_credits_requested
+                    .wrapping_add(revoke_records);
+            }
+            result = 0;
+            jbd2_debug!();
+        }
+    }
+    unsafe {
+        read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+    }
+    result
 }
 
 fn stop_this_handle(handle: *mut jbd2_journal_handle) {
-let transaction: *mut transaction_s = unsafe { (*handle).__slate_anon_0.h_transaction };
-let journal: *mut journal_s = unsafe { (*transaction).t_journal };
-let mut revokes: i32 = 0;
-loop {
-if unlikely!(journal_current_handle() != handle) != 0 {
-loop {
-unsafe {
-core::arch::asm!("776: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 776b - ., 3; .popsection\n# {0}", const 776 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_stop_this_handle_0, sym __slate_asm_string_stop_this_handle_1, const 704 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-loop {
-if unlikely!(atomic_read((unsafe { core::ptr::addr_of_mut!((*transaction).t_updates) }) as *const __SlateRecord_types_h_190) <= 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("777: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 777b - ., 3; .popsection\n# {0}", const 777 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_stop_this_handle_5, sym __slate_asm_string_stop_this_handle_6, const 705 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-(*get_current()).journal_info = core::ptr::null_mut::<()>();
-}
-// Subtract necessary revoke descriptor blocks from handle credits. We
-// take care to account only for revoke descriptor blocks the
-// transaction will really need as large sequences of transactions with
-// small numbers of revokes are relatively common.
-revokes = unsafe { (*handle).h_revoke_credits_requested }.wrapping_sub(unsafe { (*handle).h_revoke_credits });
-if revokes != 0 {
-let mut t_revokes: i32 = 0;
-let mut revoke_descriptors: i32 = 0;
-let rr_per_blk: i32 = unsafe { (*journal).j_revoke_records_per_block };
-let mut __v10: i64;
-let __ret_warn_on: i32 = (revokes.wrapping_add(rr_per_blk).wrapping_sub(1) / rr_per_blk > unsafe { (*handle).h_total_credits }) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("778: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 778b - ., 3; .popsection\n# {0}", const 778 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_stop_this_handle_11, sym __slate_asm_string_stop_this_handle_12, const 719 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("779: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 779b - ., 4; .popsection\n# {0}", const 779 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v10 = (__ret_warn_on != 0) as i64;
-t_revokes = atomic_add_return(revokes, unsafe { core::ptr::addr_of_mut!((*transaction).t_outstanding_revokes) });
-revoke_descriptors = (t_revokes.wrapping_add(rr_per_blk).wrapping_sub(1) / rr_per_blk).wrapping_sub(t_revokes.wrapping_sub(revokes).wrapping_add(rr_per_blk).wrapping_sub(1) / rr_per_blk);
-let __v16: i32 = unsafe { (*handle).h_total_credits };
-unsafe {
-(*handle).h_total_credits = __v16.wrapping_sub(revoke_descriptors);
-}
-}
-atomic_sub(unsafe { (*handle).h_total_credits }, unsafe { core::ptr::addr_of_mut!((*transaction).t_outstanding_credits) });
-if !unsafe { (*handle).h_rsv_handle }.is_null() {
-__jbd2_journal_unreserve_handle(unsafe { (*handle).h_rsv_handle }, transaction);
-}
-if atomic_dec_and_test(unsafe { core::ptr::addr_of_mut!((*transaction).t_updates) }) {
-wake_up!(unsafe { core::ptr::addr_of_mut!((*journal).j_wait_updates) });
-}
-rwsem_release!();
-// Scope of the GFP_NOFS context is over here and so we can restore the
-// original alloc context.
-memalloc_nofs_restore(unsafe { (*handle).saved_alloc_context });
+    let transaction: *mut transaction_s = unsafe {
+        (*handle).__slate_anon_0.h_transaction
+    };
+    let journal: *mut journal_s = unsafe { (*transaction).t_journal };
+    let mut revokes: i32 = 0;
+    if unlikely!(!(journal_current_handle() == handle)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "776: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 776b - ., 3; .popsection\n# {0}",
+                const 776i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_stop_this_handle_0,
+                sym __slate_asm_string_stop_this_handle_1,
+                const 704i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(
+        !(atomic_read(
+            unsafe {
+                core::ptr::addr_of_mut!((*transaction).t_updates)
+                    as *const __SlateRecord_types_h_188
+            },
+        ) > 0)
+    ) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "777: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 777b - ., 3; .popsection\n# {0}",
+                const 777i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_stop_this_handle_2,
+                sym __slate_asm_string_stop_this_handle_3,
+                const 705i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        (*get_current()).journal_info = core::ptr::null_mut::<()>();
+    }
+    // Subtract necessary revoke descriptor blocks from handle credits. We
+    // take care to account only for revoke descriptor blocks the
+    // transaction will really need as large sequences of transactions with
+    // small numbers of revokes are relatively common.
+    revokes = unsafe {
+        (*handle).h_revoke_credits_requested.wrapping_sub((*handle).h_revoke_credits)
+    };
+    if revokes != 0 {
+        let mut t_revokes: i32 = 0;
+        let mut revoke_descriptors: i32 = 0;
+        let rr_per_blk: i32 = unsafe { (*journal).j_revoke_records_per_block };
+        let __ret_warn_on: i32 = (revokes.wrapping_add(rr_per_blk).wrapping_sub(1)
+            / rr_per_blk > unsafe { (*handle).h_total_credits }) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "778: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 778b - ., 3; .popsection\n# {0}",
+                    const 778i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_stop_this_handle_4,
+                    sym __slate_asm_string_stop_this_handle_5,
+                    const 719i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "779: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 779b - ., 4; .popsection\n# {0}",
+                    const 779i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        t_revokes = atomic_add_return(
+            revokes,
+            unsafe { core::ptr::addr_of_mut!((*transaction).t_outstanding_revokes) },
+        );
+        revoke_descriptors = (t_revokes.wrapping_add(rr_per_blk).wrapping_sub(1)
+                / rr_per_blk)
+            .wrapping_sub(
+                t_revokes.wrapping_sub(revokes).wrapping_add(rr_per_blk).wrapping_sub(1)
+                    / rr_per_blk,
+            );
+        unsafe {
+            (*handle).h_total_credits = (*handle).h_total_credits
+                .wrapping_sub(revoke_descriptors);
+        }
+    }
+    unsafe {
+        atomic_sub(
+            (*handle).h_total_credits,
+            core::ptr::addr_of_mut!((*transaction).t_outstanding_credits),
+        )
+    };
+    if !::slate_support::opaque_is_null(unsafe { (*handle).h_rsv_handle }) {
+        __jbd2_journal_unreserve_handle(unsafe { (*handle).h_rsv_handle }, transaction);
+    }
+    if atomic_dec_and_test(
+        unsafe { core::ptr::addr_of_mut!((*transaction).t_updates) },
+    ) {
+        unsafe {
+            wake_up!(core::ptr::addr_of_mut!((*journal).j_wait_updates));
+        }
+    }
+    rwsem_release!();
+    // Scope of the GFP_NOFS context is over here and so we can restore the
+    // original alloc context.
+    memalloc_nofs_restore(unsafe { (*handle).saved_alloc_context });
 }
 
 /// jbd2__journal_restart() - restart a handle .
@@ -14122,95 +15186,165 @@ memalloc_nofs_restore(unsafe { (*handle).saved_alloc_context });
 /// passed in handle.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2__journal_restart")]
-extern "C" fn jbd2__journal_restart(handle: *mut jbd2_journal_handle, nblocks: i32, revoke_records: i32, gfp_mask: u32) -> i32 {
-let transaction: *mut transaction_s = unsafe { (*handle).__slate_anon_0.h_transaction };
-let mut journal: *mut journal_s = unsafe { core::mem::zeroed() };
-let mut tid: u32 = 0;
-let mut need_to_start: i32 = 0;
-let mut ret: i32 = 0;
-// If we've had an abort of any type, don't even think about
-// actually doing the restart!
-if is_handle_aborted(handle) != 0 {
-return 0;
-}
-journal = unsafe { (*transaction).t_journal };
-tid = unsafe { (*transaction).t_tid };
-// First unlink the handle from its current transaction, and start the
-// commit on that.
-let mut __v0: i32;
-__v0 = 0;
-stop_this_handle(handle);
-unsafe {
-(*handle).__slate_anon_0.h_transaction = core::ptr::null_mut::<transaction_s>();
-}
-// TODO: If we use READ_ONCE / WRITE_ONCE for j_commit_request we can
-// get rid of pointless j_state_lock traffic like this.
-read_lock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-need_to_start = (tid_geq(unsafe { (*journal).j_commit_request }, tid) == 0) as i32;
-read_unlock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-if need_to_start != 0 {
-unsafe { jbd2_log_start_commit(journal, tid) };
-}
-unsafe {
-(*handle).h_total_credits = nblocks.wrapping_add(revoke_records.wrapping_add((*journal).j_revoke_records_per_block).wrapping_sub(1) / (*journal).j_revoke_records_per_block);
-}
-unsafe {
-(*handle).h_revoke_credits = revoke_records;
-}
-ret = start_this_handle(journal, handle, gfp_mask);
-trace_jbd2_handle_restart(unsafe { (*(*journal).j_fs_dev).bd_dev }, if ret != 0 { 0u32 } else { unsafe { (*(*handle).__slate_anon_0.h_transaction).t_tid } }, (unsafe { (*handle).h_type }) as u32, (unsafe { (*handle).h_line_no }) as u32, unsafe { (*handle).h_total_credits });
-ret
+extern "C" fn jbd2__journal_restart(
+    handle: *mut jbd2_journal_handle,
+    nblocks: i32,
+    revoke_records: i32,
+    gfp_mask: u32,
+) -> i32 {
+    let transaction: *mut transaction_s = unsafe {
+        (*handle).__slate_anon_0.h_transaction
+    };
+    let mut journal: *mut journal_s = core::ptr::null_mut();
+    let mut tid: u32 = 0;
+    let mut need_to_start: bool = false;
+    let mut ret: i32 = 0;
+    // If we've had an abort of any type, don't even think about
+    // actually doing the restart!
+    if is_handle_aborted(handle) != 0 {
+        return 0;
+    }
+    journal = unsafe { (*transaction).t_journal };
+    tid = unsafe { (*transaction).t_tid };
+    // First unlink the handle from its current transaction, and start the
+    // commit on that.
+    jbd2_debug!();
+    stop_this_handle(handle);
+    unsafe {
+        (*handle).__slate_anon_0.h_transaction = core::ptr::null_mut::<transaction_s>();
+    }
+    // TODO: If we use READ_ONCE / WRITE_ONCE for j_commit_request we can
+    // get rid of pointless j_state_lock traffic like this.
+    unsafe {
+        read_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+    }
+    need_to_start = tid_geq(unsafe { (*journal).j_commit_request }, tid) == 0;
+    unsafe {
+        read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+    }
+    if need_to_start {
+        unsafe { jbd2_log_start_commit(journal, tid) };
+    }
+    unsafe {
+        (*handle).h_total_credits = nblocks
+            .wrapping_add(
+                revoke_records
+                    .wrapping_add((*journal).j_revoke_records_per_block)
+                    .wrapping_sub(1) / (*journal).j_revoke_records_per_block,
+            );
+        (*handle).h_revoke_credits = revoke_records;
+    }
+    ret = start_this_handle(journal, handle, gfp_mask);
+    unsafe {
+        trace_jbd2_handle_restart(
+            (*(*journal).j_fs_dev).bd_dev,
+            if ret != 0 {
+                0u32
+            } else {
+                (*(*handle).__slate_anon_0.h_transaction).t_tid
+            },
+            (*handle).h_type as u32,
+            (*handle).h_line_no as u32,
+            (*handle).h_total_credits,
+        )
+    };
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_jbd2__journal_restart_780: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut jbd2_journal_handle, i32, i32, u32) -> i32>, *mut ()>(Some(jbd2__journal_restart)) };
+static mut __UNIQUE_ID_addressable_jbd2__journal_restart_780: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut jbd2_journal_handle, i32, i32, u32) -> i32>, *mut ()>(
+        Some(jbd2__journal_restart),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_restart")]
-extern "C" fn jbd2_journal_restart(handle: *mut jbd2_journal_handle, nblocks: i32) -> i32 {
-jbd2__journal_restart(handle, nblocks, 0i32, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32))
+extern "C" fn jbd2_journal_restart(
+    handle: *mut jbd2_journal_handle,
+    nblocks: i32,
+) -> i32 {
+    jbd2__journal_restart(handle, nblocks, 0i32, GFP_NOFS!())
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_jbd2_journal_restart_781: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut jbd2_journal_handle, i32) -> i32>, *mut ()>(Some(jbd2_journal_restart)) };
+static mut __UNIQUE_ID_addressable_jbd2_journal_restart_781: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut jbd2_journal_handle, i32) -> i32>, *mut ()>(
+        Some(jbd2_journal_restart),
+    )
+};
 
 /// Waits for any outstanding t_updates to finish.
 /// This is called with write j_state_lock held.
 #[unsafe(no_mangle)]
 extern "C" fn jbd2_journal_wait_updates(journal: *mut journal_s) {
-let mut wait: wait_queue_entry = unsafe { core::mem::zeroed() };
-wait = {
-let mut __t0: wait_queue_entry = unsafe { core::mem::zeroed() };
-__t0.private = get_current() as *mut ();
-__t0.func = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut wait_queue_entry, u32, i32, *mut ()) -> i32>>(autoremove_wake_function as *const ()) };
-__t0.entry = list_head { next: core::ptr::addr_of_mut!(wait.entry), prev: core::ptr::addr_of_mut!(wait.entry) };
-__t0
-};
-while true {
-// Note that the running transaction can get freed under us if
-// this transaction is getting committed in
-// jbd2_journal_commit_transaction() ->
-// jbd2_journal_free_transaction(). This can only happen when we
-// release j_state_lock -> schedule() -> acquire j_state_lock.
-// Hence we should everytime retrieve new j_running_transaction
-// value (after j_state_lock release acquire cycle), else it may
-// lead to use-after-free of old freed transaction.
-let transaction: *mut transaction_s = unsafe { (*journal).j_running_transaction };
-if transaction.is_null() {
-break;
-}
-unsafe { prepare_to_wait(core::ptr::addr_of_mut!((*journal).j_wait_updates), core::ptr::addr_of_mut!(wait), 2i32) };
-if atomic_read((unsafe { core::ptr::addr_of_mut!((*transaction).t_updates) }) as *const __SlateRecord_types_h_190) == 0 {
-unsafe { finish_wait(core::ptr::addr_of_mut!((*journal).j_wait_updates), core::ptr::addr_of_mut!(wait)) };
-break;
-}
-write_unlock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-unsafe { schedule() };
-unsafe { finish_wait(core::ptr::addr_of_mut!((*journal).j_wait_updates), core::ptr::addr_of_mut!(wait)) };
-write_lock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-}
+    let mut wait: wait_queue_entry = wait_queue_entry::ZERO;
+    wait = {
+        let mut __t0: wait_queue_entry = unsafe { core::mem::zeroed() };
+        __t0.private = get_current() as *mut ();
+        __t0.func = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut wait_queue_entry, u32, i32, *mut ()) -> i32>>(
+                autoremove_wake_function as *const (),
+            )
+        };
+        __t0.entry = list_head {
+            next: core::ptr::addr_of_mut!(wait.entry),
+            prev: core::ptr::addr_of_mut!(wait.entry),
+        };
+        __t0
+    };
+    loop {
+        // Note that the running transaction can get freed under us if
+        // this transaction is getting committed in
+        // jbd2_journal_commit_transaction() ->
+        // jbd2_journal_free_transaction(). This can only happen when we
+        // release j_state_lock -> schedule() -> acquire j_state_lock.
+        // Hence we should everytime retrieve new j_running_transaction
+        // value (after j_state_lock release acquire cycle), else it may
+        // lead to use-after-free of old freed transaction.
+        let transaction: *mut transaction_s = unsafe {
+            (*journal).j_running_transaction
+        };
+        if ::slate_support::opaque_is_null(transaction) {
+            break;
+        }
+        unsafe {
+            prepare_to_wait(
+                core::ptr::addr_of_mut!((*journal).j_wait_updates),
+                core::ptr::addr_of_mut!(wait),
+                TASK_UNINTERRUPTIBLE,
+            )
+        };
+        if atomic_read(
+            unsafe {
+                core::ptr::addr_of_mut!((*transaction).t_updates)
+                    as *const __SlateRecord_types_h_188
+            },
+        ) == 0 {
+            unsafe {
+                finish_wait(
+                    core::ptr::addr_of_mut!((*journal).j_wait_updates),
+                    core::ptr::addr_of_mut!(wait),
+                )
+            };
+            break;
+        }
+        unsafe {
+            write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        unsafe { schedule() };
+        unsafe {
+            finish_wait(
+                core::ptr::addr_of_mut!((*journal).j_wait_updates),
+                core::ptr::addr_of_mut!(wait),
+            )
+        };
+        unsafe {
+            write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+    }
 }
 
 /// jbd2_journal_lock_updates () - establish a transaction barrier.
@@ -14224,52 +15358,94 @@ write_lock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_lock_updates")]
 extern "C" fn jbd2_journal_lock_updates(journal: *mut journal_s) {
-let mut __wq_entry: core::mem::MaybeUninit<wait_queue_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut wait_queue_entry = core::ptr::addr_of_mut!(__wq_entry) as *mut wait_queue_entry;
-unsafe {
-jbd2_might_wait_for_commit!();
-write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-let __v5: i32 = (*journal).j_barrier_count;
-(*journal).j_barrier_count = __v5.wrapping_add(1);
-// Wait until there are no reserved handles
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190) != 0 {
-write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-loop {
-might_sleep!();
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190) == 0 {
-break;
-} else {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize);
-init_wait_entry(core::ptr::addr_of_mut!(*__slate_slot_2), if false { 1i32 } else { 0i32 });
-loop {
-prepare_to_wait_event(core::ptr::addr_of_mut!((*journal).j_wait_reserved), core::ptr::addr_of_mut!(*__slate_slot_2), 2i32);
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190) == 0 {
-break;
-} else {
-schedule();
-if atomic_read(core::ptr::addr_of_mut!((*journal).j_reserved_credits) as *const __SlateRecord_types_h_190) == 0 {
-break;
-}
-}
-}
-finish_wait(core::ptr::addr_of_mut!((*journal).j_wait_reserved), core::ptr::addr_of_mut!(*__slate_slot_2));
-if true {
-break;
-}
-}
-}
-write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-}
-// Wait until there are no running t_updates
-jbd2_journal_wait_updates(journal);
-write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-// We have now established a barrier against other normal updates, but
-// we also need to barrier against other jbd2_journal_lock_updates() calls
-// to make sure that we serialise special journal-locked operations
-// too.
-mutex_lock(core::ptr::addr_of_mut!((*journal).j_barrier));
-}
+    jbd2_might_wait_for_commit!();
+    unsafe {
+        write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        (*journal).j_barrier_count = (*journal).j_barrier_count.wrapping_add(1);
+    }
+    // Wait until there are no reserved handles
+    if atomic_read(
+        unsafe {
+            core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                as *const __SlateRecord_types_h_188
+        },
+    ) != 0 {
+        unsafe {
+            write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        might_sleep!();
+        if atomic_read(
+            unsafe {
+                core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                    as *const __SlateRecord_types_h_188
+            },
+        ) != 0 {
+            let mut __wq_entry: wait_queue_entry = wait_queue_entry::ZERO;
+            {
+                let __slate_auto_bytes = (core::ptr::addr_of_mut!(__wq_entry) as *mut _)
+                    as *mut u8;
+                unsafe {
+                    core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize)
+                };
+            }
+            let mut __ret: i64 = 0;
+            unsafe {
+                init_wait_entry(core::ptr::addr_of_mut!(__wq_entry), false as i32)
+            };
+            '__slate_break_0: {
+                loop {
+                    let __int: i64 = unsafe {
+                        prepare_to_wait_event(
+                            core::ptr::addr_of_mut!((*journal).j_wait_reserved),
+                            core::ptr::addr_of_mut!(__wq_entry),
+                            0x00000002i32,
+                        )
+                    };
+                    if atomic_read(
+                        unsafe {
+                            core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                                as *const __SlateRecord_types_h_188
+                        },
+                    ) == 0 {
+                        break;
+                    }
+                    if ___wait_is_interruptible!(0x00000002i32) && __int != 0 {
+                        __ret = __int;
+                        break '__slate_break_0;
+                    }
+                    unsafe { schedule() };
+                    if atomic_read(
+                        unsafe {
+                            core::ptr::addr_of_mut!((*journal).j_reserved_credits)
+                                as *const __SlateRecord_types_h_188
+                        },
+                    ) == 0 {
+                        break;
+                    }
+                }
+                unsafe {
+                    finish_wait(
+                        core::ptr::addr_of_mut!((*journal).j_wait_reserved),
+                        core::ptr::addr_of_mut!(__wq_entry),
+                    )
+                };
+            }
+            __ret;
+        }
+        unsafe {
+            write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+    }
+    // Wait until there are no running t_updates
+    jbd2_journal_wait_updates(journal);
+    unsafe {
+        write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+    }
+    // We have now established a barrier against other normal updates, but
+    // we also need to barrier against other jbd2_journal_lock_updates() calls
+    // to make sure that we serialise special journal-locked operations
+    // too.
+    unsafe { mutex_lock(core::ptr::addr_of_mut!((*journal).j_barrier)) };
 }
 
 /// jbd2_journal_unlock_updates () - release barrier
@@ -14281,80 +15457,72 @@ mutex_lock(core::ptr::addr_of_mut!((*journal).j_barrier));
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_unlock_updates")]
 extern "C" fn jbd2_journal_unlock_updates(journal: *mut journal_s) {
-loop {
-if unlikely!((unsafe { (*journal).j_barrier_count }) == 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("782: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 782b - ., 3; .popsection\n# {0}", const 782 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_jbd2_journal_unlock_updates_0, sym __slate_asm_string_jbd2_journal_unlock_updates_1, const 899 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe { mutex_unlock(core::ptr::addr_of_mut!((*journal).j_barrier)) };
-write_lock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-let __v6: i32 = unsafe { (*journal).j_barrier_count };
-unsafe {
-(*journal).j_barrier_count = __v6.wrapping_sub(1);
-}
-write_unlock!(unsafe { core::ptr::addr_of_mut!((*journal).j_state_lock) });
-wake_up_all!(unsafe { core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked) });
+    if unlikely!(!((unsafe { (*journal).j_barrier_count }) != 0)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "782: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 782b - ., 3; .popsection\n# {0}",
+                const 782i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_jbd2_journal_unlock_updates_0,
+                sym __slate_asm_string_jbd2_journal_unlock_updates_1,
+                const 899i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!((*journal).j_barrier)) };
+    unsafe {
+        write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        (*journal).j_barrier_count = (*journal).j_barrier_count.wrapping_sub(1);
+        write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        wake_up_all!(core::ptr::addr_of_mut!((*journal).j_wait_transaction_locked));
+    }
 }
 
 fn warn_dirty_buffer(bh: *mut buffer_head) {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014JBD2: Spotted dirty metadata buffer (dev = %pg, blocknr = %llu). There's a risk of filesystem corruption in case of system crash.\n".as_ptr() as *const u8, (*bh).b_bdev, (*bh).b_blocknr) };
+    unsafe {
+        printk__3!(
+            c"\x014JBD2: Spotted dirty metadata buffer (dev = %pg, blocknr = %llu). There's a risk of filesystem corruption in case of system crash.\n"
+                .as_ptr() as *mut u8,
+            (*bh).b_bdev,
+            (*bh).b_blocknr as u64
+        );
+    }
 }
 
 // Call t_frozen trigger and copy buffer data into jh->b_frozen_data.
 fn jbd2_freeze_jh_data(jh: *mut journal_head) {
-let bh: *mut buffer_head = jh2bh(jh);
-let mut __v0: i32;
-let val: i32 = buffer_uptodate(bh as *const buffer_head);
-if val == 0 {
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x013JBD2 unexpected failure: %s: %s;\n".as_ptr() as *const u8, c"jbd2_freeze_jh_data".as_ptr() as *mut u8, c"buffer_uptodate(bh)".as_ptr() as *mut u8) };
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x013Possible IO failure.\n\n".as_ptr() as *const u8) };
-}
-__v0 = val;
-let source: *mut u8 = kmap_local_folio((unsafe { (*bh).__slate_anon_2.b_folio }) as *const folio, bh_offset(bh as *const buffer_head)) as *mut u8;
-// Fire data frozen trigger just before we copy the data
-jbd2_buffer_frozen_trigger(jh, source as *mut (), unsafe { (*jh).b_triggers });
-unsafe { memcpy((*jh).b_frozen_data as *mut (), source as *const (), (*bh).b_size) };
-loop {
-while false {
-}
-__kunmap_local(source as *const ());
-if true {
-break;
-}
-}
-// Now that the frozen data is saved off, we need to store any matching
-// triggers.
-unsafe {
-(*jh).b_frozen_triggers = (*jh).b_triggers;
-}
+    let mut source: *mut u8 = core::ptr::null_mut();
+    let bh: *mut buffer_head = jh2bh(jh);
+    let val: i32 = buffer_uptodate(bh as *const buffer_head);
+    if val == 0 {
+        printk__3!(
+            c"\x013JBD2 unexpected failure: %s: %s;\n".as_ptr() as *mut u8,
+            c"jbd2_freeze_jh_data".as_ptr() as *mut u8,
+            c"buffer_uptodate(bh)".as_ptr() as *mut u8
+        );
+        printk!(c"\x013Possible IO failure.\n\n".as_ptr() as *mut u8);
+    }
+    val;
+    source = kmap_local_folio(
+        unsafe { (*bh).__slate_anon_2.b_folio as *const folio },
+        bh_offset(bh as *const buffer_head),
+    ) as *mut u8;
+    // Fire data frozen trigger just before we copy the data
+    jbd2_buffer_frozen_trigger(jh, source as *mut (), unsafe { (*jh).b_triggers });
+    unsafe { memcpy((*jh).b_frozen_data as *mut (), source as *const (), (*bh).b_size) };
+    __kunmap_local(source as *const ());
+    // Now that the frozen data is saved off, we need to store any matching
+    // triggers.
+    unsafe {
+        (*jh).b_frozen_triggers = (*jh).b_triggers;
+    }
 }
 
 /// If the buffer is already part of the current transaction, then there
@@ -14364,387 +15532,469 @@ unsafe {
 /// preserve the copy going to disk.  We also account the buffer against
 /// the handle's metadata buffer credits (unless the buffer is already
 /// part of the transaction, that is).
-fn do_get_write_access(handle: *mut jbd2_journal_handle, jh: *mut journal_head, force_copy: i32) -> i32 {
-let mut __slate_compound_24: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_26: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on_1: i32 = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on_2: i32 = unsafe { core::mem::zeroed() };
-let mut time_lock: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u64 = core::ptr::addr_of_mut!(time_lock) as *mut u64;
-let mut start_lock: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u64 = core::ptr::addr_of_mut!(start_lock) as *mut u64;
-let mut frozen_buffer: *mut u8 = unsafe { core::mem::zeroed() };
-let mut error: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut i32 = core::ptr::addr_of_mut!(error) as *mut i32;
-let mut journal: core::mem::MaybeUninit<*mut journal_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut journal_s = core::ptr::addr_of_mut!(journal) as *mut *mut journal_s;
-let mut transaction: *mut transaction_s = unsafe { core::mem::zeroed() };
-let mut bh: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh) as *mut *mut buffer_head;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-transaction = (*handle).__slate_anon_0.h_transaction;
-let __slate_auto_bytes_3 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-frozen_buffer = core::ptr::null_mut::<u8>();
-let __slate_auto_bytes_5 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-*__slate_slot_19 = (*transaction).t_journal;
-JBUFFER_TRACE!();
-'__join_2: {
-'__join_43: {
-'__join_3: {
-'__join_41: {
-'__join_39: {
-'__join_5: {
-'__join_27: {
-'__join_16: {
-loop {
-*__slate_slot_21 = jh2bh(jh);
-// @@@ Need to check for errors here at some point.
-*__slate_slot_16 = core::ptr::read_volatile(core::ptr::addr_of!(jiffies));
-lock_buffer(*__slate_slot_21);
-spin_lock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-// If it takes too long to lock the buffer, trace it
-*__slate_slot_15 = jbd2_time_diff(*__slate_slot_16, core::ptr::read_volatile(core::ptr::addr_of!(jiffies)));
-if *__slate_slot_15 > 100u64 {
-trace_jbd2_lock_buffer_stall((*(*(*__slate_slot_21)).b_bdev).bd_dev, jiffies_to_msecs(*__slate_slot_15) as u64);
-}
-// We now hold the buffer lock so it is safe to query the buffer
-// state.  Is the buffer dirty?
-//
-// If so, there are two possibilities.  The buffer may be
-// non-journaled, and undergoing a quite legitimate writeback.
-// Otherwise, it is journaled, and we don't expect dirty buffers
-// in that state (the buffers should be marked JBD_Dirty
-// instead.)  So either the IO is being done under our own
-// control and this is a bug, or it's a third party IO such as
-// dump(8) (which may leave the buffer scheduled for read ---
-// ie. locked but not dirty) or tune2fs (which may actually have
-// the buffer dirtied, ugh.)
-if buffer_dirty(*__slate_slot_21 as *const buffer_head) != 0 && !unsafe { (*jh).b_transaction }.is_null() {
-warn_dirty_buffer(*__slate_slot_21);
-// We need to clean the dirty flag and we must do it under the
-// buffer lock to be sure we don't race with running write-out.
-JBUFFER_TRACE!();
-clear_buffer_dirty(*__slate_slot_21);
-// The buffer is going to be added to BJ_Reserved list now and
-// nothing guarantees jbd2_journal_dirty_metadata() will be
-// ever called for it. So we need to set jbddirty bit here to
-// make sure the buffer is dirtied and written out when the
-// journaling machinery is done with it.
-set_buffer_jbddirty(*__slate_slot_21);
-}
-*__slate_slot_18 = 30i32.wrapping_neg();
-if is_handle_aborted(handle) != 0 {
-break '__join_43;
-} else {
-*__slate_slot_18 = 0;
-// The buffer is already part of this transaction if b_transaction or
-// b_next_transaction points to it
-if (*jh).b_transaction == transaction || (*jh).b_next_transaction == transaction {
-break '__join_41;
-} else {
-// this is the first time this transaction is touching this buffer,
-// reset the modified flag
-(*jh).b_modified = 0;
-// If the buffer is not journaled right now, we need to make sure it
-// doesn't get written to disk before the caller actually commits the
-// new data
-if unsafe { (*jh).b_transaction }.is_null() {
-break '__join_39;
-} else {
-unlock_buffer(*__slate_slot_21);
-// If there is already a copy-out version of this buffer, then we don't
-// need to make another one
-if !unsafe { (*jh).b_frozen_data }.is_null() {
-break '__join_27;
-} else {
-JBUFFER_TRACE!();
-__ret_warn_on = (!unsafe { (*jh).b_next_transaction }.is_null() || (*jh).b_transaction != (*(*__slate_slot_19)).j_committing_transaction) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("788: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 788b - ., 3; .popsection\n# {0}", const 788 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_do_get_write_access_30, sym __slate_asm_string_do_get_write_access_31, const 1091 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("789: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 789b - ., 4; .popsection\n# {0}", const 789 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v7: i64 = (__ret_warn_on != 0) as i64;
-if __v7 != 0 {
-break '__join_16;
-} else {
-// There is one case we have to be very careful about.  If the
-// committing transaction is currently writing this buffer out to disk
-// and has NOT made a copy-out, then we cannot modify the buffer
-// contents at all right now.  The essence of copy-out is that it is
-// the extra copy, not the primary copy, which gets journaled.  If the
-// primary copy is already going to disk then we cannot do copy-out
-// here.
-if buffer_shadow(*__slate_slot_21 as *const buffer_head) != 0 {
-JBUFFER_TRACE!();
-spin_unlock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-wait_on_bit_io(core::ptr::addr_of_mut!((*(*__slate_slot_21)).b_state), 24i32, 2u32);
-} else {
-// Only do the copy if the currently-owning transaction still needs it.
-// If buffer isn't on BJ_Metadata list, the committing transaction is
-// past that stage (here we use the fact that BH_Shadow is set under
-// bh_state lock together with refiling to BJ_Shadow list and at this
-// point we know the buffer doesn't have BH_Shadow set).
-//
-// Subtle point, though: if this is a get_undo_access, then we will be
-// relying on the frozen_data to contain the new value of the
-// committed_data record after the transaction, so we HAVE to force the
-// frozen_data copy in that case.
-if (*jh).b_jlist == 1 || force_copy != 0 {
-JBUFFER_TRACE!();
-if frozen_buffer.is_null() {
-JBUFFER_TRACE!();
-spin_unlock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_0 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_1 = _kmalloc_noprof((*jh2bh(jh)).b_size, 35904u32, *{
-__slate_compound_24 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_24)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_1 = _kmalloc_noprof((*jh2bh(jh)).b_size, 35904u32, *{
-__slate_compound_26 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_26)
-});
-}
-frozen_buffer = *__slate_slot_1 as *mut u8;
-} else {
-break;
-}
-} else {
-break '__join_5;
-}
-}
-}
-}
-}
-}
-}
-}
-(*jh).b_frozen_data = frozen_buffer;
-frozen_buffer = core::ptr::null_mut::<u8>();
-jbd2_freeze_jh_data(jh);
-break '__join_5;
-}
-while false {
-}
-_printk(c"\x013JBD2: %s: assertion failure: b_next_transaction=%p b_transaction=%p j_committing_transaction=%p\n".as_ptr() as *const u8, (*(*__slate_slot_19)).j_devname.as_mut_ptr() as *mut u8, (*jh).b_next_transaction, (*jh).b_transaction, (*(*__slate_slot_19)).j_committing_transaction);
-spin_unlock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-*__slate_slot_18 = 22i32.wrapping_neg();
-jbd2_journal_abort(*__slate_slot_19, *__slate_slot_18);
-break '__join_2;
-}
-JBUFFER_TRACE!();
-__ret_warn_on_1 = !unsafe { (*jh).b_next_transaction }.is_null() as i32;
-if unlikely__2!(__ret_warn_on_1) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("786: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 786b - ., 3; .popsection\n# {0}", const 786 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_do_get_write_access_33, sym __slate_asm_string_do_get_write_access_34, const 1079 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("787: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 787b - ., 4; .popsection\n# {0}", const 787 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v10: i64 = (__ret_warn_on_1 != 0) as i64;
-if __v10 != 0 {
-spin_unlock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-*__slate_slot_18 = 22i32.wrapping_neg();
-jbd2_journal_abort(*__slate_slot_19, *__slate_slot_18);
-break '__join_2;
-}
-}
-loop {
-kcsan_wmb!();
-core::arch::asm!("", options(nostack, att_syntax));
-if true {
-break;
-}
-}
-// Make sure all stores to jh (b_modified, b_frozen_data) are visible
-// before attaching it to the running transaction. Paired with barrier
-// in jbd2_write_access_granted()
-(*jh).b_next_transaction = transaction;
-break '__join_3;
-}
-JBUFFER_TRACE!();
-__ret_warn_on_2 = !unsafe { (*jh).b_next_transaction }.is_null() as i32;
-if unlikely__2!(__ret_warn_on_2) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("784: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 784b - ., 3; .popsection\n# {0}", const 784 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_do_get_write_access_39, sym __slate_asm_string_do_get_write_access_40, const 1040 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("785: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 785b - ., 4; .popsection\n# {0}", const 785 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v13: i64 = (__ret_warn_on_2 != 0) as i64;
-if __v13 != 0 {
-spin_unlock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-unlock_buffer(*__slate_slot_21);
-*__slate_slot_18 = 22i32.wrapping_neg();
-jbd2_journal_abort(*__slate_slot_19, *__slate_slot_18);
-break '__join_2;
-} else {
-JBUFFER_TRACE!();
-// Make sure all stores to jh (b_modified, b_frozen_data) are
-// visible before attaching it to the running transaction.
-// Paired with barrier in jbd2_write_access_granted()
-loop {
-kcsan_wmb!();
-core::arch::asm!("", options(nostack, att_syntax));
-if true {
-break;
-}
-}
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_19)).j_list_lock));
-if test_clear_buffer_dirty(*__slate_slot_21) != 0 {
-// Execute buffer dirty clearing and jh->b_transaction
-// assignment under journal->j_list_lock locked to
-// prevent bh being removed from checkpoint list if
-// the buffer is in an intermediate state (not dirty
-// and jh->b_transaction is NULL).
-JBUFFER_TRACE!();
-set_buffer_jbddirty(*__slate_slot_21);
-}
-__jbd2_journal_file_buffer(jh, transaction, 4i32);
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_19)).j_list_lock));
-unlock_buffer(*__slate_slot_21);
-break '__join_3;
-}
-}
-unlock_buffer(*__slate_slot_21);
-}
-spin_unlock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-// If we are about to journal a buffer, then any revoke pending on it is
-// no longer valid
-jbd2_journal_cancel_revoke(handle, jh);
-break '__join_2;
-}
-spin_unlock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-unlock_buffer(*__slate_slot_21);
-}
-if unlikely__6!(frozen_buffer) != 0 {
-kfree(frozen_buffer as *const ());
-}
-// It's usually NULL
-JBUFFER_TRACE!();
-return *__slate_slot_18;
-}
+fn do_get_write_access(
+    handle: *mut jbd2_journal_handle,
+    jh: *mut journal_head,
+    force_copy: i32,
+) -> i32 {
+    let mut __slate_compound_16: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_17: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let transaction: *mut transaction_s = unsafe {
+        (*handle).__slate_anon_0.h_transaction
+    };
+    let mut journal: *mut journal_s = core::ptr::null_mut();
+    let mut error: i32 = 0;
+    let mut frozen_buffer: *mut u8 = core::ptr::null_mut::<u8>();
+    let mut start_lock: u64 = 0;
+    let mut time_lock: u64 = 0;
+    journal = unsafe { (*transaction).t_journal };
+    jbd2_debug!();
+    JBUFFER_TRACE!();
+    '__slate_break_1: {
+        '__slate_break_2: {
+            loop {
+                bh = jh2bh(jh);
+                // @@@ Need to check for errors here at some point.
+                start_lock = unsafe {
+                    core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+                };
+                lock_buffer(bh);
+                spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                // If it takes too long to lock the buffer, trace it
+                time_lock = jbd2_time_diff(
+                    start_lock,
+                    unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) },
+                );
+                if time_lock > ((HZ / 10) as u64) {
+                    trace_jbd2_lock_buffer_stall(
+                        unsafe { (*(*bh).b_bdev).bd_dev },
+                        jiffies_to_msecs(time_lock) as u64,
+                    );
+                }
+                // We now hold the buffer lock so it is safe to query the buffer
+                // state.  Is the buffer dirty?
+                //
+                // If so, there are two possibilities.  The buffer may be
+                // non-journaled, and undergoing a quite legitimate writeback.
+                // Otherwise, it is journaled, and we don't expect dirty buffers
+                // in that state (the buffers should be marked JBD_Dirty
+                // instead.)  So either the IO is being done under our own
+                // control and this is a bug, or it's a third party IO such as
+                // dump(8) (which may leave the buffer scheduled for read ---
+                // ie. locked but not dirty) or tune2fs (which may actually have
+                // the buffer dirtied, ugh.)
+                if buffer_dirty(bh as *const buffer_head) != 0
+                    && !::slate_support::opaque_is_null(unsafe { (*jh).b_transaction }) {
+                    warn_dirty_buffer(bh);
+                    // We need to clean the dirty flag and we must do it under the
+                    // buffer lock to be sure we don't race with running write-out.
+                    JBUFFER_TRACE!();
+                    clear_buffer_dirty(bh);
+                    // The buffer is going to be added to BJ_Reserved list now and
+                    // nothing guarantees jbd2_journal_dirty_metadata() will be
+                    // ever called for it. So we need to set jbddirty bit here to
+                    // make sure the buffer is dirtied and written out when the
+                    // journaling machinery is done with it.
+                    set_buffer_jbddirty(bh);
+                }
+                error = EROFS.wrapping_neg();
+                if is_handle_aborted(handle) != 0 {
+                    spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                    unsafe { unlock_buffer(bh) };
+                    break '__slate_break_1;
+                }
+                error = 0;
+                // The buffer is already part of this transaction if b_transaction or
+                // b_next_transaction points to it
+                if (unsafe { (*jh).b_transaction }) == transaction
+                    || (unsafe { (*jh).b_next_transaction }) == transaction {
+                    unsafe { unlock_buffer(bh) };
+                    break '__slate_break_2;
+                }
+                // this is the first time this transaction is touching this buffer,
+                // reset the modified flag
+                unsafe {
+                    (*jh).b_modified = 0;
+                }
+                // If the buffer is not journaled right now, we need to make sure it
+                // doesn't get written to disk before the caller actually commits the
+                // new data
+                if ::slate_support::opaque_is_null(unsafe { (*jh).b_transaction }) {
+                    JBUFFER_TRACE!();
+                    let mut __v3: i64;
+                    let __ret_warn_on: i32 = !::slate_support::opaque_is_null(
+                        unsafe { (*jh).b_next_transaction },
+                    ) as i32;
+                    if unlikely__2!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32
+                            | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                        unsafe {
+                            core::arch::asm!(
+                                "784: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 784b - ., 3; .popsection\n# {0}",
+                                const 784i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_do_get_write_access_4,
+                                sym __slate_asm_string_do_get_write_access_5,
+                                const 1040i32,
+                                const 2307i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "785: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 785b - ., 4; .popsection\n# {0}",
+                                const 785i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    __v3 = (__ret_warn_on != 0) as i64;
+                    if __v3 != 0 {
+                        spin_unlock(
+                            unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) },
+                        );
+                        unsafe { unlock_buffer(bh) };
+                        error = EINVAL.wrapping_neg();
+                        unsafe { jbd2_journal_abort(journal, error) };
+                        break '__slate_break_1;
+                    }
+                    JBUFFER_TRACE!();
+                    // Make sure all stores to jh (b_modified, b_frozen_data) are
+                    // visible before attaching it to the running transaction.
+                    // Paired with barrier in jbd2_write_access_granted()
+                    kcsan_wmb!();
+                    unsafe {
+                        core::arch::asm!("", options(nostack, att_syntax));
+                    }
+                    spin_lock(
+                        unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                    );
+                    if test_clear_buffer_dirty(bh) != 0 {
+                        // Execute buffer dirty clearing and jh->b_transaction
+                        // assignment under journal->j_list_lock locked to
+                        // prevent bh being removed from checkpoint list if
+                        // the buffer is in an intermediate state (not dirty
+                        // and jh->b_transaction is NULL).
+                        JBUFFER_TRACE!();
+                        set_buffer_jbddirty(bh);
+                    }
+                    __jbd2_journal_file_buffer(jh, transaction, BJ_Reserved);
+                    spin_unlock(
+                        unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                    );
+                    unsafe { unlock_buffer(bh) };
+                    break '__slate_break_2;
+                }
+                unsafe { unlock_buffer(bh) };
+                // If there is already a copy-out version of this buffer, then we don't
+                // need to make another one
+                if !::slate_support::opaque_is_null(unsafe { (*jh).b_frozen_data }) {
+                    JBUFFER_TRACE!();
+                    let mut __v6: i64;
+                    let __ret_warn_on: i32 = !::slate_support::opaque_is_null(
+                        unsafe { (*jh).b_next_transaction },
+                    ) as i32;
+                    if unlikely__2!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32
+                            | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                        unsafe {
+                            core::arch::asm!(
+                                "786: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 786b - ., 3; .popsection\n# {0}",
+                                const 786i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_do_get_write_access_7,
+                                sym __slate_asm_string_do_get_write_access_8,
+                                const 1079i32,
+                                const 2307i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "787: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 787b - ., 4; .popsection\n# {0}",
+                                const 787i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    __v6 = (__ret_warn_on != 0) as i64;
+                    if __v6 != 0 {
+                        spin_unlock(
+                            unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) },
+                        );
+                        error = EINVAL.wrapping_neg();
+                        unsafe { jbd2_journal_abort(journal, error) };
+                        break '__slate_break_1;
+                    }
+                } else {
+                    JBUFFER_TRACE!();
+                    let mut __v9: i64;
+                    let __ret_warn_on: i32 = (!::slate_support::opaque_is_null(
+                        unsafe { (*jh).b_next_transaction },
+                    )
+                        || unsafe {
+                            (*jh).b_transaction != (*journal).j_committing_transaction
+                        }) as i32;
+                    if unlikely__2!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32
+                            | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                        unsafe {
+                            core::arch::asm!(
+                                "788: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 788b - ., 3; .popsection\n# {0}",
+                                const 788i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_do_get_write_access_10,
+                                sym __slate_asm_string_do_get_write_access_11,
+                                const 1091i32,
+                                const 2307i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "789: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 789b - ., 4; .popsection\n# {0}",
+                                const 789i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    __v9 = (__ret_warn_on != 0) as i64;
+                    if __v9 != 0 {
+                        unsafe {
+                            printk__5!(
+                                c"\x013JBD2: %s: assertion failure: b_next_transaction=%p b_transaction=%p j_committing_transaction=%p\n"
+                                    .as_ptr() as *mut u8,
+                                (*journal).j_devname.as_mut_ptr(),
+                                (*jh).b_next_transaction,
+                                (*jh).b_transaction,
+                                (*journal).j_committing_transaction
+                            );
+                        }
+                        spin_unlock(
+                            unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) },
+                        );
+                        error = EINVAL.wrapping_neg();
+                        unsafe { jbd2_journal_abort(journal, error) };
+                        break '__slate_break_1;
+                    }
+                    // There is one case we have to be very careful about.  If the
+                    // committing transaction is currently writing this buffer out to disk
+                    // and has NOT made a copy-out, then we cannot modify the buffer
+                    // contents at all right now.  The essence of copy-out is that it is
+                    // the extra copy, not the primary copy, which gets journaled.  If the
+                    // primary copy is already going to disk then we cannot do copy-out
+                    // here.
+                    if buffer_shadow(bh as *const buffer_head) != 0 {
+                        JBUFFER_TRACE!();
+                        spin_unlock(
+                            unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) },
+                        );
+                        wait_on_bit_io(
+                            unsafe { core::ptr::addr_of_mut!((*bh).b_state) },
+                            BH_Shadow as i32,
+                            TASK_UNINTERRUPTIBLE as u32,
+                        );
+                        continue;
+                    }
+                    // Only do the copy if the currently-owning transaction still needs it.
+                    // If buffer isn't on BJ_Metadata list, the committing transaction is
+                    // past that stage (here we use the fact that BH_Shadow is set under
+                    // bh_state lock together with refiling to BJ_Shadow list and at this
+                    // point we know the buffer doesn't have BH_Shadow set).
+                    //
+                    // Subtle point, though: if this is a get_undo_access, then we will be
+                    // relying on the frozen_data to contain the new value of the
+                    // committed_data record after the transaction, so we HAVE to force the
+                    // frozen_data copy in that case.
+                    if (unsafe { (*jh).b_jlist }) == (BJ_Metadata as u32)
+                        || force_copy != 0 {
+                        JBUFFER_TRACE!();
+                        if ::slate_support::opaque_is_null(frozen_buffer) {
+                            JBUFFER_TRACE!();
+                            spin_unlock(
+                                unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) },
+                            );
+                            let mut __v14: *mut ();
+                            let mut __v15: *mut ();
+                            let mut _res: *mut () = core::ptr::null_mut();
+                            if mem_alloc_profiling_enabled() {
+                                let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                                _old = core::ptr::null_mut::<alloc_tag>();
+                                _res = unsafe {
+                                    _kmalloc_noprof(
+                                        (*jh2bh(jh)).b_size,
+                                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                            | ((1u64 << (___GFP_NOFAIL_BIT as i32)) as u32),
+                                        *{
+                                            __slate_compound_16 = __SlateRecord_slab_h_532 {};
+                                            core::ptr::addr_of_mut!(__slate_compound_16)
+                                        },
+                                    )
+                                };
+                                alloc_tag_restore!();
+                            } else {
+                                _res = unsafe {
+                                    _kmalloc_noprof(
+                                        (*jh2bh(jh)).b_size,
+                                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                            | ((1u64 << (___GFP_NOFAIL_BIT as i32)) as u32),
+                                        *{
+                                            __slate_compound_17 = __SlateRecord_slab_h_532 {};
+                                            core::ptr::addr_of_mut!(__slate_compound_17)
+                                        },
+                                    )
+                                };
+                            }
+                            __v15 = _res;
+                            __v14 = __v15;
+                            frozen_buffer = __v14 as *mut u8;
+                            continue;
+                        }
+                        unsafe {
+                            (*jh).b_frozen_data = frozen_buffer;
+                        }
+                        frozen_buffer = core::ptr::null_mut::<u8>();
+                        jbd2_freeze_jh_data(jh);
+                    }
+                }
+                break;
+            }
+            kcsan_wmb!();
+            unsafe {
+                core::arch::asm!("", options(nostack, att_syntax));
+            }
+            // Make sure all stores to jh (b_modified, b_frozen_data) are visible
+            // before attaching it to the running transaction. Paired with barrier
+            // in jbd2_write_access_granted()
+            unsafe {
+                (*jh).b_next_transaction = transaction;
+            }
+        }
+        spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+        // If we are about to journal a buffer, then any revoke pending on it is
+        // no longer valid
+        unsafe { jbd2_journal_cancel_revoke(handle, jh) };
+    }
+    if unlikely__3!(frozen_buffer) != 0 {
+        unsafe { kfree(frozen_buffer as *const ()) };
+    } // It's usually NULL
+    JBUFFER_TRACE!();
+    error
 }
 
 // Fast check whether buffer is already attached to the required transaction
-fn jbd2_write_access_granted(handle: *mut jbd2_journal_handle, bh: *mut buffer_head, undo: bool) -> bool {
-let mut __v1: bool = unsafe { core::mem::zeroed() };
-let mut ret: bool = unsafe { core::mem::zeroed() };
-let mut jh: core::mem::MaybeUninit<*mut journal_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut journal_head = core::ptr::addr_of_mut!(jh) as *mut *mut journal_head;
-unsafe {
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ret = false;
-// Dirty buffers require special handling...
-if buffer_dirty(bh as *const buffer_head) != 0 {
-return false;
-} else {
-// RCU protects us from dereferencing freed pages. So the checks we do
-// are guaranteed not to oops. However the jh slab object can get freed
-// & reallocated while we work with it. So we have to be careful. When
-// we see jh attached to the running transaction, we know it must stay
-// so until the transaction is committed. Thus jh won't be freed and
-// will be attached to the same bh while we run.  However it can
-// happen jh gets freed, reallocated, and attached to the transaction
-// just after we get pointer to it from bh. So we have to be careful
-// and recheck jh still belongs to our bh before we return success.
-rcu_read_lock();
-if buffer_jbd(bh as *const buffer_head) != 0 {
-while false {
-}
-// This should be bh2jh() but that doesn't work with inline functions
-let __v3: *mut () = core::ptr::read_volatile(core::ptr::addr_of_mut!((*bh).b_private) as *const *mut ());
-*__slate_slot_5 = __v3 as *mut journal_head;
-if !(*__slate_slot_5).is_null() {
-// For undo access buffer must have data copied
-if !(undo && unsafe { (*(*__slate_slot_5)).b_committed_data }.is_null()) {
-while false {
-}
-let __v2: *mut transaction_s = core::ptr::read_volatile(core::ptr::addr_of_mut!((*(*__slate_slot_5)).b_transaction) as *const *mut transaction_s);
-if __v2 != (*handle).__slate_anon_0.h_transaction {
-while false {
-}
-let __v0: *mut transaction_s = core::ptr::read_volatile(core::ptr::addr_of_mut!((*(*__slate_slot_5)).b_next_transaction) as *const *mut transaction_s);
-__v1 = __v0 != (*handle).__slate_anon_0.h_transaction;
-} else {
-__v1 = false;
-}
-if !__v1 {
-// There are two reasons for the barrier here:
-// 1) Make sure to fetch b_bh after we did previous checks so that we
-// detect when jh went through free, realloc, attach to transaction
-// while we were checking. Paired with implicit barrier in that path.
-// 2) So that access to bh done after jbd2_write_access_granted()
-// doesn't get reordered and see inconsistent state of concurrent
-// do_get_write_access().
-loop {
-kcsan_mb!();
-core::arch::asm!("lock addl $0,-4(%rsp)", options(nostack, att_syntax));
-if true {
-break;
-}
-}
-if unlikely!((*(*__slate_slot_5)).b_bh != bh) == 0 {
-ret = true;
-}
-}
-}
-}
-}
-rcu_read_unlock();
-return ret;
-}
-}
+fn jbd2_write_access_granted(
+    handle: *mut jbd2_journal_handle,
+    bh: *mut buffer_head,
+    undo: bool,
+) -> bool {
+    let mut jh: *mut journal_head = core::ptr::null_mut();
+    let mut ret: bool = false;
+    // Dirty buffers require special handling...
+    if buffer_dirty(bh as *const buffer_head) != 0 {
+        return false;
+    }
+    // RCU protects us from dereferencing freed pages. So the checks we do
+    // are guaranteed not to oops. However the jh slab object can get freed
+    // & reallocated while we work with it. So we have to be careful. When
+    // we see jh attached to the running transaction, we know it must stay
+    // so until the transaction is committed. Thus jh won't be freed and
+    // will be attached to the same bh while we run.  However it can
+    // happen jh gets freed, reallocated, and attached to the transaction
+    // just after we get pointer to it from bh. So we have to be careful
+    // and recheck jh still belongs to our bh before we return success.
+    rcu_read_lock();
+    if buffer_jbd(bh as *const buffer_head) != 0 {
+        // This should be bh2jh() but that doesn't work with inline functions
+        let mut __v0: *mut ();
+        if !(__native_word__6!()
+            || ((const { core::mem::size_of::<*mut ()>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_790() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*bh).b_private) as *const *mut (),
+            )
+        };
+        jh = __v0 as *mut journal_head;
+        if !::slate_support::opaque_is_null(jh) {
+            // For undo access buffer must have data copied
+            if !(undo
+                && ::slate_support::opaque_is_null(unsafe { (*jh).b_committed_data })) {
+                let mut __v1: *mut transaction_s;
+                if !(__native_word__21!()
+                    || ((const { core::mem::size_of::<*mut transaction_s>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_791() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v1 = unsafe {
+                    core::ptr::read_volatile(
+                        core::ptr::addr_of_mut!((*jh).b_transaction)
+                            as *const *mut transaction_s,
+                    )
+                };
+                let __v2: bool = if __v1
+                    != unsafe { (*handle).__slate_anon_0.h_transaction } {
+                    let mut __v3: *mut transaction_s;
+                    if !(__native_word__21!()
+                        || ((const { core::mem::size_of::<*mut transaction_s>() })
+                            as u64)
+                            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                        unsafe { __compiletime_assert_792() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v3 = unsafe {
+                        core::ptr::read_volatile(
+                            core::ptr::addr_of_mut!((*jh).b_next_transaction)
+                                as *const *mut transaction_s,
+                        )
+                    };
+                    __v3 != unsafe { (*handle).__slate_anon_0.h_transaction }
+                } else {
+                    false
+                };
+                if !__v2 {
+                    // There are two reasons for the barrier here:
+                    // 1) Make sure to fetch b_bh after we did previous checks so that we
+                    // detect when jh went through free, realloc, attach to transaction
+                    // while we were checking. Paired with implicit barrier in that path.
+                    // 2) So that access to bh done after jbd2_write_access_granted()
+                    // doesn't get reordered and see inconsistent state of concurrent
+                    // do_get_write_access().
+                    kcsan_mb!();
+                    unsafe {
+                        core::arch::asm!(
+                            "lock addl $0,-4(%rsp)",
+                            options(nostack, att_syntax),
+                        );
+                    }
+                    if unlikely!((unsafe { (*jh).b_bh }) != bh) == 0 {
+                        ret = true;
+                    }
+                }
+            }
+        }
+    }
+    rcu_read_unlock();
+    ret
 }
 
 // jbd2_journal_get_write_access() - notify intent to modify a buffer
@@ -14758,32 +16008,37 @@ return ret;
 // because we're ``write()ing`` a buffer which is also part of a shared mapping.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_get_write_access")]
-extern "C" fn jbd2_journal_get_write_access(handle: *mut jbd2_journal_handle, bh: *mut buffer_head) -> i32 {
-let mut rc: i32 = 0;
-if is_handle_aborted(handle) != 0 {
-return 30i32.wrapping_neg();
-}
-let journal: *mut journal_s = unsafe { (*(*handle).__slate_anon_0.h_transaction).t_journal };
-rc = jbd2_check_fs_dev_write_error(journal);
-if rc != 0 {
-// If the fs dev has writeback errors, it may have failed
-// to async write out metadata buffers in the background.
-// In this case, we could read old data from disk and write
-// it out again, which may lead to on-disk filesystem
-// inconsistency. Aborting journal can avoid it happen.
-unsafe { jbd2_journal_abort(journal, rc) };
-return 5i32.wrapping_neg();
-}
-if jbd2_write_access_granted(handle, bh, false) {
-return 0;
-}
-let jh: *mut journal_head = unsafe { jbd2_journal_add_journal_head(bh) };
-// We do not want to get caught playing with fields which the
-// log thread also manipulates.  Make sure that the buffer
-// completes any outstanding IO before proceeding.
-rc = do_get_write_access(handle, jh, 0i32);
-unsafe { jbd2_journal_put_journal_head(jh) };
-rc
+extern "C" fn jbd2_journal_get_write_access(
+    handle: *mut jbd2_journal_handle,
+    bh: *mut buffer_head,
+) -> i32 {
+    let mut jh: *mut journal_head = core::ptr::null_mut();
+    let mut journal: *mut journal_s = core::ptr::null_mut();
+    let mut rc: i32 = 0;
+    if is_handle_aborted(handle) != 0 {
+        return EROFS.wrapping_neg();
+    }
+    journal = unsafe { (*(*handle).__slate_anon_0.h_transaction).t_journal };
+    rc = jbd2_check_fs_dev_write_error(journal);
+    if rc != 0 {
+        // If the fs dev has writeback errors, it may have failed
+        // to async write out metadata buffers in the background.
+        // In this case, we could read old data from disk and write
+        // it out again, which may lead to on-disk filesystem
+        // inconsistency. Aborting journal can avoid it happen.
+        unsafe { jbd2_journal_abort(journal, rc) };
+        return EIO.wrapping_neg();
+    }
+    if jbd2_write_access_granted(handle, bh, false) {
+        return 0;
+    }
+    jh = unsafe { jbd2_journal_add_journal_head(bh) };
+    // We do not want to get caught playing with fields which the
+    // log thread also manipulates.  Make sure that the buffer
+    // completes any outstanding IO before proceeding.
+    rc = do_get_write_access(handle, jh, 0i32);
+    unsafe { jbd2_journal_put_journal_head(jh) };
+    rc
 }
 
 // When the user wants to journal a newly created buffer_head
@@ -14803,104 +16058,129 @@ rc
 /// Call this if you create a new bh.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_get_create_access")]
-extern "C" fn jbd2_journal_get_create_access(handle: *mut jbd2_journal_handle, bh: *mut buffer_head) -> i32 {
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut jh: *mut journal_head = unsafe { core::mem::zeroed() };
-let mut journal: core::mem::MaybeUninit<*mut journal_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut journal_s = core::ptr::addr_of_mut!(journal) as *mut *mut journal_s;
-let mut transaction: *mut transaction_s = unsafe { core::mem::zeroed() };
-unsafe {
-transaction = (*handle).__slate_anon_0.h_transaction;
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-jh = jbd2_journal_add_journal_head(bh);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_4 = 30i32.wrapping_neg();
-if is_handle_aborted(handle) == 0 {
-*__slate_slot_6 = (*transaction).t_journal;
-*__slate_slot_4 = 0;
-JBUFFER_TRACE!();
-// The buffer may already belong to this transaction due to pre-zeroing
-// in the filesystem's new_block code.  It may also be on the previous,
-// committing transaction's lists, but it HAS to be in Forget state in
-// that case: the transaction must have deleted the buffer for it to be
-// reused here.
-// In the case of file system data inconsistency, for example, if the
-// block bitmap of a referenced block is not set, it can lead to the
-// situation where a block being committed is allocated and used again.
-// As a result, the following condition will not be satisfied, so here
-// we directly trigger a JBD abort instead of immediately invoking
-// bugon.
-spin_lock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-if !((*jh).b_transaction == transaction || unsafe { (*jh).b_transaction }.is_null() || (*jh).b_transaction == (*(*__slate_slot_6)).j_committing_transaction && (*jh).b_jlist == 2) || !unsafe { (*jh).b_next_transaction }.is_null() {
-*__slate_slot_4 = 30i32.wrapping_neg();
-spin_unlock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-jbd2_journal_abort(*__slate_slot_6, *__slate_slot_4);
-} else {
-__ret_warn_on = (buffer_locked(jh2bh(jh) as *const buffer_head) == 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("793: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 793b - ., 3; .popsection\n# {0}", const 793 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_get_create_access_11, sym __slate_asm_string_jbd2_journal_get_create_access_12, const 1326 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("794: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 794b - ., 4; .popsection\n# {0}", const 794 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v2: i64 = (__ret_warn_on != 0) as i64;
-if __v2 != 0 {
-*__slate_slot_4 = 22i32.wrapping_neg();
-spin_unlock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-jbd2_journal_abort(*__slate_slot_6, *__slate_slot_4);
-} else {
-if unsafe { (*jh).b_transaction }.is_null() {
-// Previous jbd2_journal_forget() could have left the buffer
-// with jbddirty bit set because it was being committed. When
-// the commit finished, we've filed the buffer for
-// checkpointing and marked it dirty. Now we are reallocating
-// the buffer so the transaction freeing it must have
-// committed and so it's safe to clear the dirty bit.
-clear_buffer_dirty(jh2bh(jh));
-// first access by this transaction
-(*jh).b_modified = 0;
-JBUFFER_TRACE!();
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_6)).j_list_lock));
-__jbd2_journal_file_buffer(jh, transaction, 4i32);
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_6)).j_list_lock));
-} else {
-if (*jh).b_transaction == (*(*__slate_slot_6)).j_committing_transaction {
-// first access by this transaction
-(*jh).b_modified = 0;
-JBUFFER_TRACE!();
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_6)).j_list_lock));
-(*jh).b_next_transaction = transaction;
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_6)).j_list_lock));
-}
-}
-spin_unlock(core::ptr::addr_of_mut!((*jh).b_state_lock));
-// akpm: I added this.  ext3_alloc_branch can pick up new indirect
-// blocks which contain freed but then revoked metadata.  We need
-// to cancel the revoke in case we end up freeing it yet again
-// and the reallocating as data - this would cause a second revoke,
-// which hits an assertion error.
-JBUFFER_TRACE!();
-jbd2_journal_cancel_revoke(handle, jh);
-}
-}
-}
-jbd2_journal_put_journal_head(jh);
-return *__slate_slot_4;
-}
+extern "C" fn jbd2_journal_get_create_access(
+    handle: *mut jbd2_journal_handle,
+    bh: *mut buffer_head,
+) -> i32 {
+    let transaction: *mut transaction_s = unsafe {
+        (*handle).__slate_anon_0.h_transaction
+    };
+    let mut journal: *mut journal_s = core::ptr::null_mut();
+    let jh: *mut journal_head = unsafe { jbd2_journal_add_journal_head(bh) };
+    let mut err: i32 = 0;
+    jbd2_debug__2!(c"journal_head %p\n".as_ptr() as *mut u8, jh);
+    err = EROFS.wrapping_neg();
+    if is_handle_aborted(handle) == 0 {
+        journal = unsafe { (*transaction).t_journal };
+        err = 0;
+        JBUFFER_TRACE!();
+        // The buffer may already belong to this transaction due to pre-zeroing
+        // in the filesystem's new_block code.  It may also be on the previous,
+        // committing transaction's lists, but it HAS to be in Forget state in
+        // that case: the transaction must have deleted the buffer for it to be
+        // reused here.
+        // In the case of file system data inconsistency, for example, if the
+        // block bitmap of a referenced block is not set, it can lead to the
+        // situation where a block being committed is allocated and used again.
+        // As a result, the following condition will not be satisfied, so here
+        // we directly trigger a JBD abort instead of immediately invoking
+        // bugon.
+        spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+        if !((unsafe { (*jh).b_transaction }) == transaction
+            || ::slate_support::opaque_is_null(unsafe { (*jh).b_transaction })
+            || (unsafe { (*jh).b_transaction == (*journal).j_committing_transaction })
+                && (unsafe { (*jh).b_jlist }) == (BJ_Forget as u32))
+            || !::slate_support::opaque_is_null(unsafe { (*jh).b_next_transaction }) {
+            err = EROFS.wrapping_neg();
+            spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+            unsafe { jbd2_journal_abort(journal, err) };
+        } else {
+            let mut __v1: i64;
+            let __ret_warn_on: i32 = (buffer_locked(jh2bh(jh) as *const buffer_head)
+                == 0) as i32;
+            if unlikely__2!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "793: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 793b - ., 3; .popsection\n# {0}",
+                        const 793i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_jbd2_journal_get_create_access_2,
+                        sym __slate_asm_string_jbd2_journal_get_create_access_3,
+                        const 1326i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "794: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 794b - ., 4; .popsection\n# {0}",
+                        const 794i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            __v1 = (__ret_warn_on != 0) as i64;
+            if __v1 != 0 {
+                err = EINVAL.wrapping_neg();
+                spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                unsafe { jbd2_journal_abort(journal, err) };
+            } else {
+                if ::slate_support::opaque_is_null(unsafe { (*jh).b_transaction }) {
+                    // Previous jbd2_journal_forget() could have left the buffer
+                    // with jbddirty bit set because it was being committed. When
+                    // the commit finished, we've filed the buffer for
+                    // checkpointing and marked it dirty. Now we are reallocating
+                    // the buffer so the transaction freeing it must have
+                    // committed and so it's safe to clear the dirty bit.
+                    clear_buffer_dirty(jh2bh(jh));
+                    // first access by this transaction
+                    unsafe {
+                        (*jh).b_modified = 0;
+                    }
+                    JBUFFER_TRACE!();
+                    spin_lock(
+                        unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                    );
+                    __jbd2_journal_file_buffer(jh, transaction, BJ_Reserved);
+                    spin_unlock(
+                        unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                    );
+                } else {
+                    if unsafe {
+                        (*jh).b_transaction == (*journal).j_committing_transaction
+                    } {
+                        // first access by this transaction
+                        unsafe {
+                            (*jh).b_modified = 0;
+                        }
+                        JBUFFER_TRACE!();
+                        spin_lock(
+                            unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                        );
+                        unsafe {
+                            (*jh).b_next_transaction = transaction;
+                        }
+                        spin_unlock(
+                            unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                        );
+                    }
+                }
+                spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                // akpm: I added this.  ext3_alloc_branch can pick up new indirect
+                // blocks which contain freed but then revoked metadata.  We need
+                // to cancel the revoke in case we end up freeing it yet again
+                // and the reallocating as data - this would cause a second revoke,
+                // which hits an assertion error.
+                JBUFFER_TRACE!();
+                unsafe { jbd2_journal_cancel_revoke(handle, jh) };
+            }
+        }
+    }
+    unsafe { jbd2_journal_put_journal_head(jh) };
+    err
 }
 
 /// jbd2_journal_get_undo_access() -  Notify intent to modify metadata with
@@ -14929,87 +16209,103 @@ return *__slate_slot_4;
 /// Returns error number or 0 on success.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_get_undo_access")]
-extern "C" fn jbd2_journal_get_undo_access(handle: *mut jbd2_journal_handle, bh: *mut buffer_head) -> i32 {
-let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_10: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut committed_data: *mut u8 = unsafe { core::mem::zeroed() };
-let mut jh: core::mem::MaybeUninit<*mut journal_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut journal_head = core::ptr::addr_of_mut!(jh) as *mut *mut journal_head;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-committed_data = core::ptr::null_mut::<u8>();
-if is_handle_aborted(handle) != 0 {
-return 30i32.wrapping_neg();
-} else {
-if jbd2_write_access_granted(handle, bh, true) {
-return 0;
-} else {
-*__slate_slot_5 = jbd2_journal_add_journal_head(bh);
-JBUFFER_TRACE!();
-// Do this first --- it can drop the journal lock, so we want to
-// make sure that obtaining the committed_data is done
-// atomically wrt. completion of any outstanding commits.
-*__slate_slot_6 = do_get_write_access(handle, *__slate_slot_5, 1i32);
-if *__slate_slot_6 == 0 {
-'__join_3: {
-loop {
-if unsafe { (*(*__slate_slot_5)).b_committed_data }.is_null() {
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_0 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_1 = _kmalloc_noprof((*jh2bh(*__slate_slot_5)).b_size, 35904u32, *{
-__slate_compound_8 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_8)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_1 = _kmalloc_noprof((*jh2bh(*__slate_slot_5)).b_size, 35904u32, *{
-__slate_compound_10 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_10)
-});
-}
-committed_data = *__slate_slot_1 as *mut u8;
-}
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_5)).b_state_lock));
-if unsafe { (*(*__slate_slot_5)).b_committed_data }.is_null() {
-// Copy out the current buffer contents into the
-// preserved, committed copy.
-JBUFFER_TRACE!();
-if committed_data.is_null() {
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_5)).b_state_lock));
-} else {
-break;
-}
-} else {
-break '__join_3;
-}
-}
-(*(*__slate_slot_5)).b_committed_data = committed_data;
-committed_data = core::ptr::null_mut::<u8>();
-memcpy((*(*__slate_slot_5)).b_committed_data as *mut (), (*bh).b_data as *const (), (*bh).b_size);
-}
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_5)).b_state_lock));
-}
-jbd2_journal_put_journal_head(*__slate_slot_5);
-if unlikely__6!(committed_data) != 0 {
-kfree(committed_data as *const ());
-}
-return *__slate_slot_6;
-}
-}
-}
+extern "C" fn jbd2_journal_get_undo_access(
+    handle: *mut jbd2_journal_handle,
+    bh: *mut buffer_head,
+) -> i32 {
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut err: i32 = 0;
+    let mut jh: *mut journal_head = core::ptr::null_mut();
+    let mut committed_data: *mut u8 = core::ptr::null_mut::<u8>();
+    if is_handle_aborted(handle) != 0 {
+        return EROFS.wrapping_neg();
+    }
+    if jbd2_write_access_granted(handle, bh, true) {
+        return 0;
+    }
+    jh = unsafe { jbd2_journal_add_journal_head(bh) };
+    JBUFFER_TRACE!();
+    // Do this first --- it can drop the journal lock, so we want to
+    // make sure that obtaining the committed_data is done
+    // atomically wrt. completion of any outstanding commits.
+    err = do_get_write_access(handle, jh, 1i32);
+    if err == 0 {
+        loop {
+            if ::slate_support::opaque_is_null(unsafe { (*jh).b_committed_data }) {
+                let mut __v0: *mut ();
+                let mut __v1: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = unsafe {
+                        _kmalloc_noprof(
+                            (*jh2bh(jh)).b_size,
+                            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_NOFAIL_BIT as i32)) as u32),
+                            *{
+                                __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_2)
+                            },
+                        )
+                    };
+                    alloc_tag_restore!();
+                } else {
+                    _res = unsafe {
+                        _kmalloc_noprof(
+                            (*jh2bh(jh)).b_size,
+                            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_NOFAIL_BIT as i32)) as u32),
+                            *{
+                                __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_3)
+                            },
+                        )
+                    };
+                }
+                __v1 = _res;
+                __v0 = __v1;
+                committed_data = __v0 as *mut u8;
+            }
+            spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+            if ::slate_support::opaque_is_null(unsafe { (*jh).b_committed_data }) {
+                // Copy out the current buffer contents into the
+                // preserved, committed copy.
+                JBUFFER_TRACE!();
+                if ::slate_support::opaque_is_null(committed_data) {
+                    spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                    continue;
+                }
+                unsafe {
+                    (*jh).b_committed_data = committed_data;
+                }
+                committed_data = core::ptr::null_mut::<u8>();
+                unsafe {
+                    memcpy(
+                        (*jh).b_committed_data as *mut (),
+                        (*bh).b_data as *const (),
+                        (*bh).b_size,
+                    )
+                };
+            }
+            break;
+        }
+        spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+    }
+    unsafe { jbd2_journal_put_journal_head(jh) };
+    if unlikely__3!(committed_data) != 0 {
+        unsafe { kfree(committed_data as *const ()) };
+    }
+    err
 }
 
 /// jbd2_journal_set_triggers() - Add triggers for commit writeout
@@ -15023,57 +16319,71 @@ return *__slate_slot_6;
 /// Call with NULL to clear the triggers.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_set_triggers")]
-extern "C" fn jbd2_journal_set_triggers(bh: *mut buffer_head, r#type: *mut jbd2_buffer_trigger_type) {
-let jh: *mut journal_head = unsafe { jbd2_journal_grab_journal_head(bh) };
-let mut __v0: i64;
-let __ret_warn_on: i32 = jh.is_null() as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("795: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 795b - ., 3; .popsection\n# {0}", const 795 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_set_triggers_1, sym __slate_asm_string_jbd2_journal_set_triggers_2, const 1468 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("796: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 796b - ., 4; .popsection\n# {0}", const 796 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return;
-}
-unsafe {
-(*jh).b_triggers = r#type;
-}
-unsafe { jbd2_journal_put_journal_head(jh) };
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn jbd2_buffer_frozen_trigger(jh: *mut journal_head, mapped_data: *mut (), triggers: *mut jbd2_buffer_trigger_type) {
-let bh: *mut buffer_head = jh2bh(jh);
-if triggers.is_null() || (unsafe { (*triggers).t_frozen }) == None {
-return;
-}
-unsafe { unsafe { (*triggers).t_frozen }.unwrap()(triggers, bh, mapped_data, (*bh).b_size) };
+extern "C" fn jbd2_journal_set_triggers(
+    bh: *mut buffer_head,
+    r#type: *mut jbd2_buffer_trigger_type,
+) {
+    let jh: *mut journal_head = unsafe { jbd2_journal_grab_journal_head(bh) };
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = ::slate_support::opaque_is_null(jh) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "795: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 795b - ., 3; .popsection\n# {0}",
+                const 795i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_jbd2_journal_set_triggers_1,
+                sym __slate_asm_string_jbd2_journal_set_triggers_2,
+                const 1468i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "796: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 796b - ., 4; .popsection\n# {0}",
+                const 796i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return;
+    }
+    unsafe {
+        (*jh).b_triggers = r#type;
+    }
+    unsafe { jbd2_journal_put_journal_head(jh) };
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn jbd2_buffer_abort_trigger(jh: *mut journal_head, triggers: *mut jbd2_buffer_trigger_type) {
-if triggers.is_null() || (unsafe { (*triggers).t_abort }) == None {
-return;
+extern "C" fn jbd2_buffer_frozen_trigger(
+    jh: *mut journal_head,
+    mapped_data: *mut (),
+    triggers: *mut jbd2_buffer_trigger_type,
+) {
+    let bh: *mut buffer_head = jh2bh(jh);
+    if ::slate_support::opaque_is_null(triggers)
+        || (unsafe { (*triggers).t_frozen }) == None {
+        return;
+    }
+    unsafe { (*triggers).t_frozen.unwrap()(triggers, bh, mapped_data, (*bh).b_size) };
 }
-unsafe { unsafe { (*triggers).t_abort }.unwrap()(triggers, jh2bh(jh)) };
+
+#[unsafe(no_mangle)]
+extern "C" fn jbd2_buffer_abort_trigger(
+    jh: *mut journal_head,
+    triggers: *mut jbd2_buffer_trigger_type,
+) {
+    if ::slate_support::opaque_is_null(triggers)
+        || (unsafe { (*triggers).t_abort }) == None {
+        return;
+    }
+    unsafe { (*triggers).t_abort.unwrap()(triggers, jh2bh(jh)) };
 }
 
 /// jbd2_journal_dirty_metadata() -  mark a buffer as containing dirty metadata
@@ -15099,234 +16409,347 @@ unsafe { unsafe { (*triggers).t_abort }.unwrap()(triggers, jh2bh(jh)) };
 /// completes its commit.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_dirty_metadata")]
-extern "C" fn jbd2_journal_dirty_metadata(handle: *mut jbd2_journal_handle, bh: *mut buffer_head) -> i32 {
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on_1: i32 = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on_2: i32 = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on_3: i32 = unsafe { core::mem::zeroed() };
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut jh: core::mem::MaybeUninit<*mut journal_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut *mut journal_head = core::ptr::addr_of_mut!(jh) as *mut *mut journal_head;
-let mut journal: core::mem::MaybeUninit<*mut journal_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut *mut journal_s = core::ptr::addr_of_mut!(journal) as *mut *mut journal_s;
-let mut transaction: core::mem::MaybeUninit<*mut transaction_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut *mut transaction_s = core::ptr::addr_of_mut!(transaction) as *mut *mut transaction_s;
-unsafe {
-let __slate_auto_bytes = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ret = 0;
-if is_handle_aborted(handle) != 0 {
-return 30i32.wrapping_neg();
-} else {
-if buffer_jbd(bh as *const buffer_head) == 0 {
-return 117i32.wrapping_neg();
-} else {
-'__join_0: {
-'__join_1: {
-*__slate_slot_26 = (*handle).__slate_anon_0.h_transaction;
-*__slate_slot_25 = (*(*__slate_slot_26)).t_journal;
-// We don't grab jh reference here since the buffer must be part
-// of the running transaction.
-*__slate_slot_24 = bh2jh(bh);
-JBUFFER_TRACE!();
-// This and the following assertions are unreliable since we may see jh
-// in inconsistent state unless we grab bh_state lock. But this is
-// crucial to catch bugs so let's do a reliable check until the
-// lockless handling is fully proven.
-if data_race!((*(*__slate_slot_24)).b_transaction != *__slate_slot_26 && (*(*__slate_slot_24)).b_next_transaction != *__slate_slot_26) != 0 {
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_24)).b_state_lock));
-__ret_warn_on_3 = ((*(*__slate_slot_24)).b_transaction != *__slate_slot_26 && (*(*__slate_slot_24)).b_next_transaction != *__slate_slot_26) as i32;
-if unlikely__2!(__ret_warn_on_3) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("797: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 797b - ., 3; .popsection\n# {0}", const 797 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_dirty_metadata_43, sym __slate_asm_string_jbd2_journal_dirty_metadata_44, const 1550 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("798: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 798b - ., 4; .popsection\n# {0}", const 798 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v21: i64 = (__ret_warn_on_3 != 0) as i64;
-if __v21 != 0 {
-while false {
-}
-_printk(c"\x013JBD2: %s: assertion failure: b_transaction=%p transaction=%p b_next_transaction=%p\n".as_ptr() as *const u8, (*(*__slate_slot_25)).j_devname.as_mut_ptr() as *mut u8, (*(*__slate_slot_24)).b_transaction, *__slate_slot_26, (*(*__slate_slot_24)).b_next_transaction);
-ret = 22i32.wrapping_neg();
-break '__join_1;
-} else {
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_24)).b_state_lock));
-}
-}
-if data_race!((*(*__slate_slot_24)).b_modified == 1) != 0 {
-// If it's in our transaction it must be in BJ_Metadata list.
-if data_race!((*(*__slate_slot_24)).b_transaction == *__slate_slot_26 && (*(*__slate_slot_24)).b_jlist != 1) != 0 {
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_24)).b_state_lock));
-__ret_warn_on_2 = ((*(*__slate_slot_24)).b_transaction == *__slate_slot_26 && (*(*__slate_slot_24)).b_jlist != 1) as i32;
-if unlikely__2!(__ret_warn_on_2) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("799: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 799b - ., 3; .popsection\n# {0}", const 799 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_dirty_metadata_37, sym __slate_asm_string_jbd2_journal_dirty_metadata_38, const 1565 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("800: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 800b - ., 4; .popsection\n# {0}", const 800 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v17: i64 = (__ret_warn_on_2 != 0) as i64;
-if __v17 != 0 {
-while false {
-}
-_printk(c"\x013JBD2: assertion failure: h_type=%u h_line_no=%u block_no=%llu jlist=%u\n".as_ptr() as *const u8, (*handle).h_type as i32, (*handle).h_line_no as i32, (*bh).b_blocknr, (*(*__slate_slot_24)).b_jlist);
-ret = 22i32.wrapping_neg();
-} else {
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_24)).b_state_lock));
-break '__join_0;
-}
-} else {
-break '__join_0;
-}
-} else {
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_24)).b_state_lock));
-if is_handle_aborted(handle) != 0 {
-// Check journal aborting with @jh->b_state_lock locked,
-// since 'jh->b_transaction' could be replaced with
-// 'jh->b_next_transaction' during old transaction
-// committing if journal aborted, which may fail
-// assertion on 'jh->b_frozen_data == NULL'.
-ret = 30i32.wrapping_neg();
-} else {
-if (*(*__slate_slot_24)).b_modified == 0 {
-__ret_warn_on_1 = (jbd2_handle_buffer_credits(handle) <= 0) as i32;
-if unlikely__2!(__ret_warn_on_1) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("801: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 801b - ., 3; .popsection\n# {0}", const 801 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_dirty_metadata_35, sym __slate_asm_string_jbd2_journal_dirty_metadata_36, const 1598 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("802: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 802b - ., 4; .popsection\n# {0}", const 802 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-// This buffer's got modified and becoming part
-// of the transaction. This needs to be done
-// once a transaction -bzzz
-if __ret_warn_on_1 != 0 {
-ret = 28i32.wrapping_neg();
-break '__join_1;
-} else {
-(*(*__slate_slot_24)).b_modified = 1;
-let __v9: i32 = (*handle).h_total_credits;
-(*handle).h_total_credits = __v9.wrapping_sub(1);
-}
-}
-// fastpath, to avoid expensive locking.  If this buffer is already
-// on the running transaction's metadata list there is nothing to do.
-// Nobody can take it off again because there is a handle open.
-// I _think_ we're OK here with SMP barriers - a mistaken decision will
-// result in this test being false, so we go in and take the locks.
-if (*(*__slate_slot_24)).b_transaction == *__slate_slot_26 && (*(*__slate_slot_24)).b_jlist == 1 {
-JBUFFER_TRACE!();
-if unlikely!((*(*__slate_slot_24)).b_transaction != (*(*__slate_slot_25)).j_running_transaction) != 0 {
-while false {
-}
-_printk(c"\x013JBD2: %s: jh->b_transaction (%llu, %p, %u) != journal->j_running_transaction (%p, %u)\n".as_ptr() as *const u8, (*(*__slate_slot_25)).j_devname.as_mut_ptr() as *mut u8, (*bh).b_blocknr, (*(*__slate_slot_24)).b_transaction, if !unsafe { (*(*__slate_slot_24)).b_transaction }.is_null() { (*(*(*__slate_slot_24)).b_transaction).t_tid } else { 0u32 }, (*(*__slate_slot_25)).j_running_transaction, if !unsafe { (*(*__slate_slot_25)).j_running_transaction }.is_null() { (*(*(*__slate_slot_25)).j_running_transaction).t_tid } else { 0u32 });
-ret = 22i32.wrapping_neg();
-}
-} else {
-set_buffer_jbddirty(bh);
-// Metadata already on the current transaction list doesn't
-// need to be filed.  Metadata on another transaction's list must
-// be committing, and will be refiled once the commit completes:
-// leave it alone for now.
-if (*(*__slate_slot_24)).b_transaction != *__slate_slot_26 {
-JBUFFER_TRACE!();
-if unlikely!((*(*__slate_slot_24)).b_transaction != (*(*__slate_slot_25)).j_committing_transaction || (*(*__slate_slot_24)).b_next_transaction != *__slate_slot_26) != 0 {
-while false {
-}
-_printk(c"\x013jbd2_journal_dirty_metadata: %s: bad jh for block %llu: transaction (%p, %u), jh->b_transaction (%p, %u), jh->b_next_transaction (%p, %u), jlist %u\n".as_ptr() as *const u8, (*(*__slate_slot_25)).j_devname.as_mut_ptr() as *mut u8, (*bh).b_blocknr, *__slate_slot_26, (*(*__slate_slot_26)).t_tid, (*(*__slate_slot_24)).b_transaction, if !unsafe { (*(*__slate_slot_24)).b_transaction }.is_null() { (*(*(*__slate_slot_24)).b_transaction).t_tid } else { 0u32 }, (*(*__slate_slot_24)).b_next_transaction, if !unsafe { (*(*__slate_slot_24)).b_next_transaction }.is_null() { (*(*(*__slate_slot_24)).b_next_transaction).t_tid } else { 0u32 }, (*(*__slate_slot_24)).b_jlist);
-let __ret_warn_on: i32 = true as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-core::arch::asm!("803: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 803b - ., 3; .popsection\n# {0}", const 803 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_dirty_metadata_31, sym __slate_asm_string_jbd2_journal_dirty_metadata_32, const 1660 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("804: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 804b - ., 4; .popsection\n# {0}", const 804 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-ret = 22i32.wrapping_neg();
-}
-// And this case is illegal: we can't reuse another
-// transaction's data buffer, ever.
-} else {
-__ret_warn_on = !unsafe { (*(*__slate_slot_24)).b_frozen_data }.is_null() as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("805: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 805b - ., 3; .popsection\n# {0}", const 805 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_dirty_metadata_29, sym __slate_asm_string_jbd2_journal_dirty_metadata_30, const 1669 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("806: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 806b - ., 4; .popsection\n# {0}", const 806 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-// That test should have eliminated the following case:
-let __v2: i64 = (__ret_warn_on != 0) as i64;
-if __v2 != 0 {
-ret = 22i32.wrapping_neg();
-} else {
-JBUFFER_TRACE!();
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_25)).j_list_lock));
-__jbd2_journal_file_buffer(*__slate_slot_24, *__slate_slot_26, 1i32);
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_25)).j_list_lock));
-}
-}
-}
-}
-}
-}
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_24)).b_state_lock));
-}
-JBUFFER_TRACE!();
-return ret;
-}
-}
-}
+extern "C" fn jbd2_journal_dirty_metadata(
+    handle: *mut jbd2_journal_handle,
+    bh: *mut buffer_head,
+) -> i32 {
+    let mut transaction: *mut transaction_s = core::ptr::null_mut();
+    let mut journal: *mut journal_s = core::ptr::null_mut();
+    let mut jh: *mut journal_head = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    if is_handle_aborted(handle) != 0 {
+        return EROFS.wrapping_neg();
+    }
+    if buffer_jbd(bh as *const buffer_head) == 0 {
+        return EUCLEAN.wrapping_neg();
+    }
+    transaction = unsafe { (*handle).__slate_anon_0.h_transaction };
+    journal = unsafe { (*transaction).t_journal };
+    // We don't grab jh reference here since the buffer must be part
+    // of the running transaction.
+    jh = bh2jh(bh);
+    jbd2_debug__2!(c"journal_head %p\n".as_ptr() as *mut u8, jh);
+    JBUFFER_TRACE!();
+    // This and the following assertions are unreliable since we may see jh
+    // in inconsistent state unless we grab bh_state lock. But this is
+    // crucial to catch bugs so let's do a reliable check until the
+    // lockless handling is fully proven.
+    '__slate_break_1: {
+        '__slate_break_2: {
+            if data_race!(
+                (unsafe { (*jh).b_transaction }) != transaction
+                    && (unsafe { (*jh).b_next_transaction }) != transaction
+            ) != 0 {
+                spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                let mut __v4: i64;
+                let __ret_warn_on: i32 = ((unsafe { (*jh).b_transaction }) != transaction
+                    && (unsafe { (*jh).b_next_transaction }) != transaction) as i32;
+                if unlikely__2!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32
+                        | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                    unsafe {
+                        core::arch::asm!(
+                            "797: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 797b - ., 3; .popsection\n# {0}",
+                            const 797i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_jbd2_journal_dirty_metadata_5,
+                            sym __slate_asm_string_jbd2_journal_dirty_metadata_6,
+                            const 1550i32,
+                            const 2307i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "798: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 798b - ., 4; .popsection\n# {0}",
+                            const 798i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                __v4 = (__ret_warn_on != 0) as i64;
+                if __v4 != 0 {
+                    unsafe {
+                        printk__5!(
+                            c"\x013JBD2: %s: assertion failure: b_transaction=%p transaction=%p b_next_transaction=%p\n"
+                                .as_ptr() as *mut u8,
+                            (*journal).j_devname.as_mut_ptr(),
+                            (*jh).b_transaction,
+                            transaction,
+                            (*jh).b_next_transaction
+                        );
+                    }
+                    ret = EINVAL.wrapping_neg();
+                    break '__slate_break_2;
+                }
+                spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+            }
+            if data_race!((unsafe { (*jh).b_modified }) == 1) != 0 {
+                // If it's in our transaction it must be in BJ_Metadata list.
+                if data_race!(
+                    (unsafe { (*jh).b_transaction }) == transaction
+                        && (unsafe { (*jh).b_jlist }) != (BJ_Metadata as u32)
+                ) != 0 {
+                    spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                    let mut __v10: i64;
+                    let __ret_warn_on: i32 = ((unsafe { (*jh).b_transaction })
+                        == transaction
+                        && (unsafe { (*jh).b_jlist }) != (BJ_Metadata as u32)) as i32;
+                    if unlikely__2!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32
+                            | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                        unsafe {
+                            core::arch::asm!(
+                                "799: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 799b - ., 3; .popsection\n# {0}",
+                                const 799i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_jbd2_journal_dirty_metadata_11,
+                                sym __slate_asm_string_jbd2_journal_dirty_metadata_12,
+                                const 1565i32,
+                                const 2307i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "800: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 800b - ., 4; .popsection\n# {0}",
+                                const 800i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    __v10 = (__ret_warn_on != 0) as i64;
+                    if __v10 != 0 {
+                        unsafe {
+                            printk__5!(
+                                c"\x013JBD2: assertion failure: h_type=%u h_line_no=%u block_no=%llu jlist=%u\n"
+                                    .as_ptr() as *mut u8,
+                                (*handle).h_type as i32,
+                                (*handle).h_line_no as i32,
+                                (*bh).b_blocknr as u64,
+                                (*jh).b_jlist
+                            );
+                        }
+                        ret = EINVAL.wrapping_neg();
+                        break '__slate_break_2;
+                    }
+                    spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                }
+                break '__slate_break_1;
+            }
+            spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+            if is_handle_aborted(handle) != 0 {
+                // Check journal aborting with @jh->b_state_lock locked,
+                // since 'jh->b_transaction' could be replaced with
+                // 'jh->b_next_transaction' during old transaction
+                // committing if journal aborted, which may fail
+                // assertion on 'jh->b_frozen_data == NULL'.
+                ret = EROFS.wrapping_neg();
+            } else {
+                if (unsafe { (*jh).b_modified }) == 0 {
+                    // This buffer's got modified and becoming part
+                    // of the transaction. This needs to be done
+                    // once a transaction -bzzz
+                    let mut __v14: i64;
+                    let __ret_warn_on: i32 = (jbd2_handle_buffer_credits(handle) <= 0)
+                        as i32;
+                    if unlikely__2!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32
+                            | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                        unsafe {
+                            core::arch::asm!(
+                                "801: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 801b - ., 3; .popsection\n# {0}",
+                                const 801i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_jbd2_journal_dirty_metadata_15,
+                                sym __slate_asm_string_jbd2_journal_dirty_metadata_16,
+                                const 1598i32,
+                                const 2307i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "802: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 802b - ., 4; .popsection\n# {0}",
+                                const 802i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    __v14 = (__ret_warn_on != 0) as i64;
+                    if __v14 != 0 {
+                        ret = ENOSPC.wrapping_neg();
+                        break '__slate_break_2;
+                    }
+                    unsafe {
+                        (*jh).b_modified = 1;
+                        (*handle).h_total_credits = (*handle).h_total_credits
+                            .wrapping_sub(1);
+                    }
+                }
+                // fastpath, to avoid expensive locking.  If this buffer is already
+                // on the running transaction's metadata list there is nothing to do.
+                // Nobody can take it off again because there is a handle open.
+                // I _think_ we're OK here with SMP barriers - a mistaken decision will
+                // result in this test being false, so we go in and take the locks.
+                if (unsafe { (*jh).b_transaction }) == transaction
+                    && (unsafe { (*jh).b_jlist }) == (BJ_Metadata as u32) {
+                    JBUFFER_TRACE!();
+                    if (unsafe {
+                        unlikely!(
+                            (*jh).b_transaction != (*journal).j_running_transaction
+                        )
+                    }) != 0 {
+                        unsafe {
+                            printk__8!(
+                                c"\x013JBD2: %s: jh->b_transaction (%llu, %p, %u) != journal->j_running_transaction (%p, %u)\n"
+                                    .as_ptr() as *mut u8,
+                                (*journal).j_devname.as_mut_ptr(),
+                                (*bh).b_blocknr as u64,
+                                (*jh).b_transaction,
+                                if !::slate_support::opaque_is_null((*jh).b_transaction) {
+                                    (*(*jh).b_transaction).t_tid
+                                } else {
+                                    0u32
+                                },
+                                (*journal).j_running_transaction,
+                                if !::slate_support::opaque_is_null(
+                                    (*journal).j_running_transaction,
+                                ) {
+                                    (*(*journal).j_running_transaction).t_tid
+                                } else {
+                                    0u32
+                                }
+                            );
+                        }
+                        ret = EINVAL.wrapping_neg();
+                    }
+                } else {
+                    set_buffer_jbddirty(bh);
+                    // Metadata already on the current transaction list doesn't
+                    // need to be filed.  Metadata on another transaction's list must
+                    // be committing, and will be refiled once the commit completes:
+                    // leave it alone for now.
+                    if (unsafe { (*jh).b_transaction }) != transaction {
+                        JBUFFER_TRACE!();
+                        if unlikely!(
+                            (unsafe {
+                                (*jh).b_transaction != (*journal).j_committing_transaction
+                            }) || (unsafe { (*jh).b_next_transaction }) != transaction
+                        ) != 0 {
+                            unsafe {
+                                printk__10!(
+                                    c"\x013jbd2_journal_dirty_metadata: %s: bad jh for block %llu: transaction (%p, %u), jh->b_transaction (%p, %u), jh->b_next_transaction (%p, %u), jlist %u\n"
+                                        .as_ptr() as *mut u8,
+                                    (*journal).j_devname.as_mut_ptr(),
+                                    (*bh).b_blocknr as u64,
+                                    transaction,
+                                    (*transaction).t_tid,
+                                    (*jh).b_transaction,
+                                    if !::slate_support::opaque_is_null((*jh).b_transaction) {
+                                        (*(*jh).b_transaction).t_tid
+                                    } else {
+                                        0u32
+                                    },
+                                    (*jh).b_next_transaction,
+                                    if !::slate_support::opaque_is_null(
+                                        (*jh).b_next_transaction,
+                                    ) {
+                                        (*(*jh).b_next_transaction).t_tid
+                                    } else {
+                                        0u32
+                                    },
+                                    (*jh).b_jlist
+                                );
+                            }
+                            let __ret_warn_on: i32 = true as i32;
+                            if unlikely__2!(__ret_warn_on) != 0 {
+                                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                                unsafe {
+                                    core::arch::asm!(
+                                        "803: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 803b - ., 3; .popsection\n# {0}",
+                                        const 803i32,
+                                        options(nostack, att_syntax),
+                                    );
+                                    core::arch::asm!(
+                                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                        sym __slate_asm_string_jbd2_journal_dirty_metadata_19,
+                                        sym __slate_asm_string_jbd2_journal_dirty_metadata_20,
+                                        const 1660i32,
+                                        const 2305i32,
+                                        const 16u64,
+                                        options(nostack, att_syntax),
+                                    );
+                                    core::arch::asm!(
+                                        "804: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 804b - ., 4; .popsection\n# {0}",
+                                        const 804i32,
+                                        options(nostack, att_syntax),
+                                    );
+                                }
+                            }
+                            (__ret_warn_on != 0) as i64;
+                            ret = EINVAL.wrapping_neg();
+                        }
+                        // And this case is illegal: we can't reuse another
+                        // transaction's data buffer, ever.
+                    } else {
+                        // That test should have eliminated the following case:
+                        let mut __v21: i64;
+                        let __ret_warn_on: i32 = !::slate_support::opaque_is_null(
+                            unsafe { (*jh).b_frozen_data },
+                        ) as i32;
+                        if unlikely__2!(__ret_warn_on) != 0 {
+                            let __flags: i32 = 1i32 << 0i32
+                                | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                            unsafe {
+                                core::arch::asm!(
+                                    "805: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 805b - ., 3; .popsection\n# {0}",
+                                    const 805i32,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                    sym __slate_asm_string_jbd2_journal_dirty_metadata_22,
+                                    sym __slate_asm_string_jbd2_journal_dirty_metadata_23,
+                                    const 1669i32,
+                                    const 2307i32,
+                                    const 16u64,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "806: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 806b - ., 4; .popsection\n# {0}",
+                                    const 806i32,
+                                    options(nostack, att_syntax),
+                                );
+                            }
+                        }
+                        __v21 = (__ret_warn_on != 0) as i64;
+                        if __v21 != 0 {
+                            ret = EINVAL.wrapping_neg();
+                        } else {
+                            JBUFFER_TRACE!();
+                            spin_lock(
+                                unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                            );
+                            __jbd2_journal_file_buffer(jh, transaction, BJ_Metadata);
+                            spin_unlock(
+                                unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+    }
+    JBUFFER_TRACE!();
+    ret
 }
 
 /// jbd2_journal_forget() - bforget() for potentially-journaled buffers.
@@ -15346,230 +16769,269 @@ return ret;
 /// the caller's cleanup after an abort.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_forget")]
-extern "C" fn jbd2_journal_forget(handle: *mut jbd2_journal_handle, bh: *mut buffer_head) -> i32 {
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on_1: i32 = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on_2: i32 = unsafe { core::mem::zeroed() };
-let mut val: i32 = unsafe { core::mem::zeroed() };
-let mut abort_journal: i32 = unsafe { core::mem::zeroed() };
-let mut wait_for_writeback: i32 = unsafe { core::mem::zeroed() };
-let mut was_modified: i32 = unsafe { core::mem::zeroed() };
-let mut err: i32 = unsafe { core::mem::zeroed() };
-let mut drop_reserve: i32 = unsafe { core::mem::zeroed() };
-let mut jh: core::mem::MaybeUninit<*mut journal_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut *mut journal_head = core::ptr::addr_of_mut!(jh) as *mut *mut journal_head;
-let mut journal: core::mem::MaybeUninit<*mut journal_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut journal_s = core::ptr::addr_of_mut!(journal) as *mut *mut journal_s;
-let mut transaction: *mut transaction_s = unsafe { core::mem::zeroed() };
-unsafe {
-transaction = (*handle).__slate_anon_0.h_transaction;
-let __slate_auto_bytes = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-drop_reserve = 0;
-err = 0;
-was_modified = 0;
-wait_for_writeback = 0;
-abort_journal = 0;
-if is_handle_aborted(handle) != 0 {
-return 30i32.wrapping_neg();
-} else {
-*__slate_slot_22 = (*transaction).t_journal;
-BUFFER_TRACE!();
-*__slate_slot_21 = jbd2_journal_grab_journal_head(bh);
-if (*__slate_slot_21).is_null() {
-__bforget(bh);
-return 0;
-} else {
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_21)).b_state_lock));
-val = unsafe { (*(*__slate_slot_21)).b_committed_data }.is_null() as i32;
-if val == 0 {
-while false {
-}
-_printk(c"\x013JBD2 unexpected failure: %s: %s;\n".as_ptr() as *const u8, c"jbd2_journal_forget".as_ptr() as *mut u8, c"!jh->b_committed_data".as_ptr() as *mut u8);
-while false {
-}
-_printk(c"\x013inconsistent data on disk\n".as_ptr() as *const u8);
-}
-// Critical error: attempting to delete a bitmap buffer, maybe?
-// Don't do any jbd operations, and return an error.
-let __v15: i32 = val;
-if __v15 == 0 {
-err = 5i32.wrapping_neg();
-} else {
-// keep track of whether or not this transaction modified us
-was_modified = (*(*__slate_slot_21)).b_modified as i32;
-// The buffer's going from the transaction, we must drop
-// all references -bzzz
-(*(*__slate_slot_21)).b_modified = 0;
-if (*(*__slate_slot_21)).b_transaction == transaction {
-__ret_warn_on = !unsafe { (*(*__slate_slot_21)).b_frozen_data }.is_null() as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("807: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 807b - ., 3; .popsection\n# {0}", const 807 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_forget_25, sym __slate_asm_string_jbd2_journal_forget_26, const 1745 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("808: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 808b - ., 4; .popsection\n# {0}", const 808 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v5: i64 = (__ret_warn_on != 0) as i64;
-if __v5 != 0 {
-err = 22i32.wrapping_neg();
-abort_journal = 1;
-} else {
-// If we are forgetting a buffer which is already part
-// of this transaction, then we can just drop it from
-// the transaction immediately.
-clear_buffer_dirty(bh);
-clear_buffer_jbddirty(bh);
-JBUFFER_TRACE!();
-// we only want to drop a reference if this transaction
-// modified the buffer
-if was_modified != 0 {
-drop_reserve = 1;
-}
-// We are no longer going to journal this buffer.
-// However, the commit of this transaction is still
-// important to the buffer: the delete that we are now
-// processing might obsolete an old log entry, so by
-// committing, we can satisfy the buffer's checkpoint.
-//
-// So, if we have a checkpoint on the buffer, we should
-// now refile the buffer on our BJ_Forget list so that
-// we know to remove the checkpoint after we commit.
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_22)).j_list_lock));
-if !unsafe { (*(*__slate_slot_21)).b_cp_transaction }.is_null() {
-__jbd2_journal_temp_unlink_buffer(*__slate_slot_21);
-__jbd2_journal_file_buffer(*__slate_slot_21, transaction, 2i32);
-} else {
-__jbd2_journal_unfile_buffer(*__slate_slot_21);
-jbd2_journal_put_journal_head(*__slate_slot_21);
-}
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_22)).j_list_lock));
-}
-} else {
-if !unsafe { (*(*__slate_slot_21)).b_transaction }.is_null() {
-__ret_warn_on_2 = ((*(*__slate_slot_21)).b_transaction != (*(*__slate_slot_22)).j_committing_transaction) as i32;
-if unlikely__2!(__ret_warn_on_2) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("809: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 809b - ., 3; .popsection\n# {0}", const 809 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_forget_30, sym __slate_asm_string_jbd2_journal_forget_31, const 1788 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("810: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 810b - ., 4; .popsection\n# {0}", const 810 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v11: i64 = (__ret_warn_on_2 != 0) as i64;
-if __v11 != 0 {
-err = 22i32.wrapping_neg();
-abort_journal = 1;
-} else {
-// However, if the buffer is still owned by a prior
-// (committing) transaction, we can't drop it yet...
-JBUFFER_TRACE!();
-// ... but we CAN drop it from the new transaction through
-// marking the buffer as freed and set j_next_transaction to
-// the new transaction, so that not only the commit code
-// knows it should clear dirty bits when it is done with the
-// buffer, but also the buffer can be checkpointed only
-// after the new transaction commits.
-set_buffer_freed(bh);
-if unsafe { (*(*__slate_slot_21)).b_next_transaction }.is_null() {
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_22)).j_list_lock));
-(*(*__slate_slot_21)).b_next_transaction = transaction;
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_22)).j_list_lock));
-} else {
-__ret_warn_on_1 = ((*(*__slate_slot_21)).b_next_transaction != transaction) as i32;
-if unlikely__2!(__ret_warn_on_1) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("811: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 811b - ., 3; .popsection\n# {0}", const 811 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_forget_27, sym __slate_asm_string_jbd2_journal_forget_28, const 1810 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("812: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 812b - ., 4; .popsection\n# {0}", const 812 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-if __ret_warn_on_1 != 0 {
-err = 22i32.wrapping_neg();
-abort_journal = 1;
-} else {
-// only drop a reference if this transaction modified
-// the buffer
-if was_modified != 0 {
-drop_reserve = 1;
-}
-}
-}
-}
-} else {
-// Finally, if the buffer is not belongs to any
-// transaction, we can just drop it now if it has no
-// checkpoint.
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_22)).j_list_lock));
-if unsafe { (*(*__slate_slot_21)).b_cp_transaction }.is_null() {
-JBUFFER_TRACE!();
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_22)).j_list_lock));
-} else {
-// Otherwise, if the buffer has been written to disk,
-// it is safe to remove the checkpoint and drop it.
-if jbd2_journal_try_remove_checkpoint(*__slate_slot_21) >= 0 {
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_22)).j_list_lock));
-} else {
-// The buffer has not yet been written to disk. We should
-// either clear the buffer or ensure that the ongoing I/O
-// is completed, and attach this buffer to current
-// transaction so that the buffer can be checkpointed only
-// after the current transaction commits.
-clear_buffer_dirty(bh);
-wait_for_writeback = 1;
-__jbd2_journal_file_buffer(*__slate_slot_21, transaction, 2i32);
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_22)).j_list_lock));
-}
-}
-}
-}
-}
-__brelse(bh);
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_21)).b_state_lock));
-if abort_journal != 0 {
-jbd2_journal_abort(*__slate_slot_22, err);
-}
-if wait_for_writeback != 0 {
-wait_on_buffer(bh);
-}
-jbd2_journal_put_journal_head(*__slate_slot_21);
-if drop_reserve != 0 {
-// no need to reserve log space for this block -bzzz
-let __v1: i32 = (*handle).h_total_credits;
-(*handle).h_total_credits = __v1.wrapping_add(1);
-}
-return err;
-}
-}
-}
+extern "C" fn jbd2_journal_forget(
+    handle: *mut jbd2_journal_handle,
+    bh: *mut buffer_head,
+) -> i32 {
+    let transaction: *mut transaction_s = unsafe {
+        (*handle).__slate_anon_0.h_transaction
+    };
+    let mut journal: *mut journal_s = core::ptr::null_mut();
+    let mut jh: *mut journal_head = core::ptr::null_mut();
+    let mut drop_reserve: bool = false;
+    let mut err: i32 = 0;
+    let mut was_modified: i32 = 0;
+    let mut wait_for_writeback: bool = false;
+    let mut abort_journal: bool = false;
+    if is_handle_aborted(handle) != 0 {
+        return EROFS.wrapping_neg();
+    }
+    journal = unsafe { (*transaction).t_journal };
+    BUFFER_TRACE!();
+    jh = unsafe { jbd2_journal_grab_journal_head(bh) };
+    if ::slate_support::opaque_is_null(jh) {
+        unsafe { __bforget(bh) };
+        return 0;
+    }
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+    // Critical error: attempting to delete a bitmap buffer, maybe?
+    // Don't do any jbd operations, and return an error.
+    let mut __v0: i32;
+    let val: i32 = ::slate_support::opaque_is_null(unsafe { (*jh).b_committed_data })
+        as i32;
+    if val == 0 {
+        printk__3!(
+            c"\x013JBD2 unexpected failure: %s: %s;\n".as_ptr() as *mut u8,
+            c"jbd2_journal_forget".as_ptr() as *mut u8,
+            c"!jh->b_committed_data".as_ptr() as *mut u8
+        );
+        printk!(c"\x013inconsistent data on disk\n".as_ptr() as *mut u8);
+    }
+    __v0 = val;
+    if __v0 == 0 {
+        err = EIO.wrapping_neg();
+    } else {
+        // keep track of whether or not this transaction modified us
+        was_modified = unsafe { (*jh).b_modified as i32 };
+        // The buffer's going from the transaction, we must drop
+        // all references -bzzz
+        unsafe {
+            (*jh).b_modified = 0;
+        }
+        if (unsafe { (*jh).b_transaction }) == transaction {
+            let mut __v3: i64;
+            let __ret_warn_on: i32 = !::slate_support::opaque_is_null(
+                unsafe { (*jh).b_frozen_data },
+            ) as i32;
+            if unlikely__2!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "807: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 807b - ., 3; .popsection\n# {0}",
+                        const 807i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_jbd2_journal_forget_4,
+                        sym __slate_asm_string_jbd2_journal_forget_5,
+                        const 1745i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "808: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 808b - ., 4; .popsection\n# {0}",
+                        const 808i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            __v3 = (__ret_warn_on != 0) as i64;
+            if __v3 != 0 {
+                err = EINVAL.wrapping_neg();
+                abort_journal = true;
+            } else {
+                // If we are forgetting a buffer which is already part
+                // of this transaction, then we can just drop it from
+                // the transaction immediately.
+                clear_buffer_dirty(bh);
+                clear_buffer_jbddirty(bh);
+                JBUFFER_TRACE!();
+                // we only want to drop a reference if this transaction
+                // modified the buffer
+                if was_modified != 0 {
+                    drop_reserve = true;
+                }
+                // We are no longer going to journal this buffer.
+                // However, the commit of this transaction is still
+                // important to the buffer: the delete that we are now
+                // processing might obsolete an old log entry, so by
+                // committing, we can satisfy the buffer's checkpoint.
+                //
+                // So, if we have a checkpoint on the buffer, we should
+                // now refile the buffer on our BJ_Forget list so that
+                // we know to remove the checkpoint after we commit.
+                spin_lock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+                if !::slate_support::opaque_is_null(unsafe { (*jh).b_cp_transaction }) {
+                    __jbd2_journal_temp_unlink_buffer(jh);
+                    __jbd2_journal_file_buffer(jh, transaction, BJ_Forget);
+                } else {
+                    __jbd2_journal_unfile_buffer(jh);
+                    unsafe { jbd2_journal_put_journal_head(jh) };
+                }
+                spin_unlock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+            }
+        } else {
+            if !::slate_support::opaque_is_null(unsafe { (*jh).b_transaction }) {
+                let mut __v6: i64;
+                let __ret_warn_on: i32 = unsafe {
+                    ((*jh).b_transaction != (*journal).j_committing_transaction) as i32
+                };
+                if unlikely__2!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32
+                        | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                    unsafe {
+                        core::arch::asm!(
+                            "809: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 809b - ., 3; .popsection\n# {0}",
+                            const 809i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_jbd2_journal_forget_7,
+                            sym __slate_asm_string_jbd2_journal_forget_8,
+                            const 1788i32,
+                            const 2307i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "810: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 810b - ., 4; .popsection\n# {0}",
+                            const 810i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                __v6 = (__ret_warn_on != 0) as i64;
+                if __v6 != 0 {
+                    err = EINVAL.wrapping_neg();
+                    abort_journal = true;
+                } else {
+                    // However, if the buffer is still owned by a prior
+                    // (committing) transaction, we can't drop it yet...
+                    JBUFFER_TRACE!();
+                    // ... but we CAN drop it from the new transaction through
+                    // marking the buffer as freed and set j_next_transaction to
+                    // the new transaction, so that not only the commit code
+                    // knows it should clear dirty bits when it is done with the
+                    // buffer, but also the buffer can be checkpointed only
+                    // after the new transaction commits.
+                    set_buffer_freed(bh);
+                    if ::slate_support::opaque_is_null(
+                        unsafe { (*jh).b_next_transaction },
+                    ) {
+                        spin_lock(
+                            unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                        );
+                        unsafe {
+                            (*jh).b_next_transaction = transaction;
+                        }
+                        spin_unlock(
+                            unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                        );
+                    } else {
+                        let mut __v9: i64;
+                        let __ret_warn_on: i32 = ((unsafe { (*jh).b_next_transaction })
+                            != transaction) as i32;
+                        if unlikely__2!(__ret_warn_on) != 0 {
+                            let __flags: i32 = 1i32 << 0i32
+                                | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                            unsafe {
+                                core::arch::asm!(
+                                    "811: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 811b - ., 3; .popsection\n# {0}",
+                                    const 811i32,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                    sym __slate_asm_string_jbd2_journal_forget_10,
+                                    sym __slate_asm_string_jbd2_journal_forget_11,
+                                    const 1810i32,
+                                    const 2307i32,
+                                    const 16u64,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "812: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 812b - ., 4; .popsection\n# {0}",
+                                    const 812i32,
+                                    options(nostack, att_syntax),
+                                );
+                            }
+                        }
+                        __v9 = (__ret_warn_on != 0) as i64;
+                        if __v9 != 0 {
+                            err = EINVAL.wrapping_neg();
+                            abort_journal = true;
+                        } else {
+                            // only drop a reference if this transaction modified
+                            // the buffer
+                            if was_modified != 0 {
+                                drop_reserve = true;
+                            }
+                        }
+                    }
+                }
+            } else {
+                // Finally, if the buffer is not belongs to any
+                // transaction, we can just drop it now if it has no
+                // checkpoint.
+                spin_lock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+                if ::slate_support::opaque_is_null(unsafe { (*jh).b_cp_transaction }) {
+                    JBUFFER_TRACE!();
+                    spin_unlock(
+                        unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                    );
+                } else {
+                    // Otherwise, if the buffer has been written to disk,
+                    // it is safe to remove the checkpoint and drop it.
+                    if (unsafe { jbd2_journal_try_remove_checkpoint(jh) }) >= 0 {
+                        spin_unlock(
+                            unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                        );
+                    } else {
+                        // The buffer has not yet been written to disk. We should
+                        // either clear the buffer or ensure that the ongoing I/O
+                        // is completed, and attach this buffer to current
+                        // transaction so that the buffer can be checkpointed only
+                        // after the current transaction commits.
+                        clear_buffer_dirty(bh);
+                        wait_for_writeback = true;
+                        __jbd2_journal_file_buffer(jh, transaction, BJ_Forget);
+                        spin_unlock(
+                            unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                        );
+                    }
+                }
+            }
+        }
+    }
+    unsafe { __brelse(bh) };
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+    if abort_journal {
+        unsafe { jbd2_journal_abort(journal, err) };
+    }
+    if wait_for_writeback {
+        wait_on_buffer(bh);
+    }
+    unsafe { jbd2_journal_put_journal_head(jh) };
+    if drop_reserve {
+        // no need to reserve log space for this block -bzzz
+        unsafe {
+            (*handle).h_total_credits = (*handle).h_total_credits.wrapping_add(1);
+        }
+    }
+    err
 }
 
 /// jbd2_journal_stop() - complete a transaction
@@ -15589,171 +17051,220 @@ return err;
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_stop")]
 extern "C" fn jbd2_journal_stop(handle: *mut jbd2_journal_handle) -> i32 {
-// Special case: JBD2_SYNC synchronous updates require us
-// to wait for the commit to complete.
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-// If the handle is marked SYNC, we need to set another commit
-// going!  We also want to force a commit if the transaction is too
-// old now.
-let mut __v2: bool = unsafe { core::mem::zeroed() };
-let mut __ret: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u32 = core::ptr::addr_of_mut!(__ret) as *mut u32;
-let mut __ai_ptr: core::mem::MaybeUninit<*mut u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut u32 = core::ptr::addr_of_mut!(__ai_ptr) as *mut *mut u32;
-let mut expires: i64 = unsafe { core::mem::zeroed() };
-let mut trans_time: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u64 = core::ptr::addr_of_mut!(trans_time) as *mut u64;
-let mut commit_time: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u64 = core::ptr::addr_of_mut!(commit_time) as *mut u64;
-let mut pid: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut i32 = core::ptr::addr_of_mut!(pid) as *mut i32;
-let mut tid: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u32 = core::ptr::addr_of_mut!(tid) as *mut u32;
-let mut wait_for_commit: i32 = unsafe { core::mem::zeroed() };
-let mut err: i32 = unsafe { core::mem::zeroed() };
-let mut journal: core::mem::MaybeUninit<*mut journal_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut journal_s = core::ptr::addr_of_mut!(journal) as *mut *mut journal_s;
-let mut transaction: *mut transaction_s = unsafe { core::mem::zeroed() };
-unsafe {
-transaction = (*handle).__slate_anon_0.h_transaction;
-let __slate_auto_bytes_1 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-err = 0;
-wait_for_commit = 0;
-let __slate_auto_bytes_2 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __v13: i32 = (*handle).h_ref;
-let __v12: i32 = __v13.wrapping_sub(1);
-(*handle).h_ref = __v12;
-if __v12 > 0 {
-if is_handle_aborted(handle) != 0 {
-return 5i32.wrapping_neg();
-} else {
-return 0;
-}
-} else {
-if transaction.is_null() {
-// Handle is already detached from the transaction so there is
-// nothing to do other than free the handle.
-memalloc_nofs_restore((*handle).saved_alloc_context);
-} else {
-*__slate_slot_19 = (*transaction).t_journal;
-*__slate_slot_16 = (*transaction).t_tid;
-if is_handle_aborted(handle) != 0 {
-err = 5i32.wrapping_neg();
-}
-trace_jbd2_handle_stats((*(*(*__slate_slot_19)).j_fs_dev).bd_dev, *__slate_slot_16, (*handle).h_type as u32, (*handle).h_line_no as u32, core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_sub((*handle).h_start_jiffies) as i32, (*handle).__slate_bits_0.__get_h_sync() as i32, (*handle).h_requested_credits as i32, unsafe { (*handle).h_requested_credits }.wrapping_sub((*handle).h_total_credits as u32) as i32);
-// Implement synchronous transaction batching.  If the handle
-// was synchronous, don't force a commit immediately.  Let's
-// yield and let another thread piggyback onto this
-// transaction.  Keep doing that while new threads continue to
-// arrive.  It doesn't cost much - we're about to run a commit
-// and sleep on IO anyway.  Speeds up many-threaded, many-dir
-// operations by 30x or more...
-//
-// We try and optimize the sleep time against what the
-// underlying disk can do, instead of having a static sleep
-// time.  This is useful for the case where our storage is so
-// fast that it is more optimal to go ahead and force a flush
-// and wait for the transaction to be committed than it is to
-// wait for an arbitrary amount of time for new writers to
-// join the transaction.  We achieve this by measuring how
-// long it takes to commit a transaction, and compare it with
-// how long this transaction has been running, and if run time
-// < commit time then we sleep for the delta and commit.  This
-// greatly helps super fast disks that would see slowdowns as
-// more threads started doing fsyncs.
-//
-// But don't do this if this process was the most recent one
-// to perform a synchronous write.  We do this to detect the
-// case where a single process is doing a stream of sync
-// writes.  No point in waiting for joiners in that case.
-//
-// Setting max_batch_time to 0 disables this completely.
-*__slate_slot_15 = (*get_current()).pid;
-if ((*handle).__slate_bits_0.__get_h_sync() as i32) != 0 && (*(*__slate_slot_19)).j_last_sync_writer != *__slate_slot_15 && (*(*__slate_slot_19)).j_max_batch_time != 0 {
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-(*(*__slate_slot_19)).j_last_sync_writer = *__slate_slot_15;
-read_lock!(core::ptr::addr_of_mut!((*(*__slate_slot_19)).j_state_lock));
-*__slate_slot_9 = (*(*__slate_slot_19)).j_average_commit_time;
-read_unlock!(core::ptr::addr_of_mut!((*(*__slate_slot_19)).j_state_lock));
-*__slate_slot_8 = ktime_to_ns(ktime_sub!(ktime_get(), unsafe { (*transaction).t_start_time })) as u64;
-*__slate_slot_9 = max_t!(u64, *__slate_slot_9, 1000u32.wrapping_mul((*(*__slate_slot_19)).j_min_batch_time));
-*__slate_slot_9 = min_t__3!(u64, *__slate_slot_9, 1000u32.wrapping_mul((*(*__slate_slot_19)).j_max_batch_time));
-if *__slate_slot_8 < *__slate_slot_9 {
-expires = ktime_add_ns!(ktime_get(), *__slate_slot_9) as i64;
-loop {
-debug_normal_state_change!();
-trace_set_current_state!(2i32);
-loop {
-kcsan_mb!();
-loop {
-core::ptr::write(__slate_slot_5, core::ptr::addr_of_mut!((*get_current()).__state));
-kcsan_mb!();
-instrument_atomic_read_write(*__slate_slot_5 as *const (), core::mem::size_of::<u32>() as u64);
-core::ptr::write(__slate_slot_3, 2u32);
-let __t0: u32;
-core::arch::asm!("xchgl {0:e}, ({1:r})", inlateout(reg) *__slate_slot_3 as u32 => __t0, in(reg) *__slate_slot_5, options(nostack, att_syntax));
-*__slate_slot_3 = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-schedule_hrtimeout(core::ptr::addr_of_mut!(expires), 0u32);
-}
-}
-if ((*handle).__slate_bits_0.__get_h_sync() as i32) != 0 {
-(*transaction).__slate_bits_0.__set_t_synchronous_commit(1u32);
-}
-if ((*handle).__slate_bits_0.__get_h_sync() as i32) != 0 {
-__v2 = true;
-} else {
-__v2 = time_after_eq!(core::ptr::read_volatile(core::ptr::addr_of!(jiffies)), unsafe { (*transaction).t_expires });
-}
-if __v2 {
-// Do this even for aborted journals: an abort still
-// completes the commit thread, it just doesn't write
-// anything to disk.
-// This is non-blocking
-jbd2_log_start_commit(*__slate_slot_19, *__slate_slot_16);
-if ((*handle).__slate_bits_0.__get_h_sync() as i32) != 0 {
-__v0 = (*get_current()).flags & 2048 == 0;
-} else {
-__v0 = false;
-}
-if __v0 {
-wait_for_commit = 1;
-}
-}
-// Once stop_this_handle() drops t_updates, the transaction could start
-// committing on us and eventually disappear.  So we must not
-// dereference transaction pointer again after calling
-// stop_this_handle().
-stop_this_handle(handle);
-if wait_for_commit != 0 {
-err = jbd2_log_wait_commit(*__slate_slot_19, *__slate_slot_16);
-}
-}
-if !unsafe { (*handle).h_rsv_handle }.is_null() {
-jbd2_free_handle((*handle).h_rsv_handle);
-}
-jbd2_free_handle(handle);
-return err;
-}
-}
+    let transaction: *mut transaction_s = unsafe {
+        (*handle).__slate_anon_0.h_transaction
+    };
+    let mut journal: *mut journal_s = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let mut wait_for_commit: bool = false;
+    let mut tid: u32 = 0;
+    let mut pid: i32 = 0;
+    let __v0: i32 = unsafe { (*handle).h_ref.wrapping_sub(1) };
+    unsafe {
+        (*handle).h_ref = __v0;
+    }
+    if __v0 > 0 {
+        jbd2_debug!();
+        if is_handle_aborted(handle) != 0 {
+            return EIO.wrapping_neg();
+        }
+        return 0;
+    }
+    if ::slate_support::opaque_is_null(transaction) {
+        // Handle is already detached from the transaction so there is
+        // nothing to do other than free the handle.
+        memalloc_nofs_restore(unsafe { (*handle).saved_alloc_context });
+    } else {
+        journal = unsafe { (*transaction).t_journal };
+        tid = unsafe { (*transaction).t_tid };
+        if is_handle_aborted(handle) != 0 {
+            err = EIO.wrapping_neg();
+        }
+        jbd2_debug!();
+        unsafe {
+            trace_jbd2_handle_stats(
+                (*(*journal).j_fs_dev).bd_dev,
+                tid,
+                (*handle).h_type as u32,
+                (*handle).h_line_no as u32,
+                core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+                    .wrapping_sub((*handle).h_start_jiffies) as i32,
+                (*handle).__slate_bits_0.__get_h_sync() as i32,
+                (*handle).h_requested_credits as i32,
+                (*handle).h_requested_credits
+                    .wrapping_sub((*handle).h_total_credits as u32) as i32,
+            )
+        };
+        // Implement synchronous transaction batching.  If the handle
+        // was synchronous, don't force a commit immediately.  Let's
+        // yield and let another thread piggyback onto this
+        // transaction.  Keep doing that while new threads continue to
+        // arrive.  It doesn't cost much - we're about to run a commit
+        // and sleep on IO anyway.  Speeds up many-threaded, many-dir
+        // operations by 30x or more...
+        //
+        // We try and optimize the sleep time against what the
+        // underlying disk can do, instead of having a static sleep
+        // time.  This is useful for the case where our storage is so
+        // fast that it is more optimal to go ahead and force a flush
+        // and wait for the transaction to be committed than it is to
+        // wait for an arbitrary amount of time for new writers to
+        // join the transaction.  We achieve this by measuring how
+        // long it takes to commit a transaction, and compare it with
+        // how long this transaction has been running, and if run time
+        // < commit time then we sleep for the delta and commit.  This
+        // greatly helps super fast disks that would see slowdowns as
+        // more threads started doing fsyncs.
+        //
+        // But don't do this if this process was the most recent one
+        // to perform a synchronous write.  We do this to detect the
+        // case where a single process is doing a stream of sync
+        // writes.  No point in waiting for joiners in that case.
+        //
+        // Setting max_batch_time to 0 disables this completely.
+        pid = unsafe { (*get_current()).pid };
+        if (unsafe { (*handle).__slate_bits_0.__get_h_sync() as i32 }) != 0
+            && (unsafe { (*journal).j_last_sync_writer }) != pid
+            && (unsafe { (*journal).j_max_batch_time }) != 0 {
+            let mut commit_time: u64 = 0;
+            let mut trans_time: u64 = 0;
+            unsafe {
+                (*journal).j_last_sync_writer = pid;
+                read_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+            }
+            commit_time = unsafe { (*journal).j_average_commit_time };
+            unsafe {
+                read_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+            }
+            trans_time = ktime_to_ns(
+                unsafe { ktime_sub!(ktime_get(), (*transaction).t_start_time) },
+            ) as u64;
+            commit_time = max_t!(
+                u64,
+                commit_time,
+                1000u32.wrapping_mul(unsafe { (*journal).j_min_batch_time })
+            );
+            commit_time = min_t__3!(
+                u64,
+                commit_time,
+                1000u32.wrapping_mul(unsafe { (*journal).j_max_batch_time })
+            );
+            if trans_time < commit_time {
+                let mut expires: i64 = unsafe {
+                    ktime_add_ns!(ktime_get(), commit_time) as i64
+                };
+                debug_normal_state_change!();
+                trace_set_current_state!(0x00000002i32);
+                kcsan_mb!();
+                let __ai_ptr: *mut u32 = unsafe {
+                    core::ptr::addr_of_mut!((*get_current()).__state)
+                };
+                kcsan_mb!();
+                instrument_atomic_read_write(
+                    __ai_ptr as *const (),
+                    core::mem::size_of::<u32>() as u64,
+                );
+                let mut __v7: u32;
+                let mut __ret: u32 = 0x00000002;
+                match (const { core::mem::size_of::<u32>() }) as u64 {
+                    1 => {
+                        unsafe {
+                            core::arch::asm!(
+                                "xchgb {0:l}, ({1:r})",
+                                inlateout(reg) __ret => __ret,
+                                in(reg) __ai_ptr,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    2 => {
+                        unsafe {
+                            core::arch::asm!(
+                                "xchgw {0:x}, ({1:r})",
+                                inlateout(reg) __ret => __ret,
+                                in(reg) __ai_ptr,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    4 => {
+                        unsafe {
+                            core::arch::asm!(
+                                "xchgl {0:e}, ({1:r})",
+                                inlateout(reg) __ret => __ret,
+                                in(reg) __ai_ptr,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    8 => {
+                        unsafe {
+                            core::arch::asm!(
+                                "xchgq {0:r}, ({1:r})",
+                                inlateout(reg) __ret => __ret,
+                                in(reg) __ai_ptr,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    _ => {
+                        unsafe { __xchg_wrong_size() };
+                    }
+                }
+                __v7 = __ret;
+                unsafe {
+                    schedule_hrtimeout(
+                        core::ptr::addr_of_mut!(expires),
+                        HRTIMER_MODE_ABS,
+                    )
+                };
+            }
+        }
+        if (unsafe { (*handle).__slate_bits_0.__get_h_sync() as i32 }) != 0 {
+            unsafe { (*transaction).__slate_bits_0.__set_t_synchronous_commit(1u32) };
+        }
+        // If the handle is marked SYNC, we need to set another commit
+        // going!  We also want to force a commit if the transaction is too
+        // old now.
+        let __v9: bool = if (unsafe { (*handle).__slate_bits_0.__get_h_sync() as i32 })
+            != 0 {
+            true
+        } else {
+            unsafe {
+                time_after_eq!(
+                    core::ptr::read_volatile(core::ptr::addr_of!(jiffies)),
+                    (*transaction).t_expires
+                )
+            }
+        };
+        if __v9 {
+            // Do this even for aborted journals: an abort still
+            // completes the commit thread, it just doesn't write
+            // anything to disk.
+            jbd2_debug!();
+            // This is non-blocking
+            unsafe { jbd2_log_start_commit(journal, tid) };
+            // Special case: JBD2_SYNC synchronous updates require us
+            // to wait for the commit to complete.
+            if (unsafe { (*handle).__slate_bits_0.__get_h_sync() as i32 }) != 0
+                && (unsafe { (*get_current()).flags }) & (PF_MEMALLOC as u32) == 0 {
+                wait_for_commit = true;
+            }
+        }
+        // Once stop_this_handle() drops t_updates, the transaction could start
+        // committing on us and eventually disappear.  So we must not
+        // dereference transaction pointer again after calling
+        // stop_this_handle().
+        stop_this_handle(handle);
+        if wait_for_commit {
+            err = unsafe { jbd2_log_wait_commit(journal, tid) };
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*handle).h_rsv_handle }) {
+        jbd2_free_handle(unsafe { (*handle).h_rsv_handle });
+    }
+    jbd2_free_handle(handle);
+    err
 }
 
 // List management code snippets: various functions for manipulating the
@@ -15765,35 +17276,23 @@ return err;
 //
 // jh->b_state_lock is held.
 fn __blist_add_buffer(list: *mut *mut journal_head, jh: *mut journal_head) {
-if unsafe { *list }.is_null() {
-let __v0: *mut journal_head = jh;
-unsafe {
-(*jh).b_tprev = __v0;
-}
-unsafe {
-(*jh).b_tnext = __v0;
-}
-unsafe {
-*list = jh;
-}
-} else {
-// Insert at the tail of the list to preserve order
-let first: *mut journal_head = unsafe { *list };
-let last: *mut journal_head = unsafe { (*first).b_tprev };
-unsafe {
-(*jh).b_tprev = last;
-}
-unsafe {
-(*jh).b_tnext = first;
-}
-let __v1: *mut journal_head = jh;
-unsafe {
-(*first).b_tprev = __v1;
-}
-unsafe {
-(*last).b_tnext = __v1;
-}
-}
+    if ::slate_support::opaque_is_null(unsafe { *list }) {
+        unsafe {
+            (*jh).b_tprev = jh;
+            (*jh).b_tnext = jh;
+            *list = jh;
+        }
+    } else {
+        // Insert at the tail of the list to preserve order
+        let first: *mut journal_head = unsafe { *list };
+        let last: *mut journal_head = unsafe { (*first).b_tprev };
+        unsafe {
+            (*jh).b_tprev = last;
+            (*jh).b_tnext = first;
+            (*first).b_tprev = jh;
+            (*last).b_tnext = jh;
+        }
+    }
 }
 
 // Remove a buffer from a transaction list, given the transaction's list
@@ -15803,22 +17302,20 @@ unsafe {
 //
 // jh->b_state_lock is held.
 fn __blist_del_buffer(list: *mut *mut journal_head, jh: *mut journal_head) {
-if (unsafe { *list }) == jh {
-unsafe {
-*list = (*jh).b_tnext;
-}
-if (unsafe { *list }) == jh {
-unsafe {
-*list = core::ptr::null_mut::<journal_head>();
-}
-}
-}
-unsafe {
-(*(*jh).b_tprev).b_tnext = (*jh).b_tnext;
-}
-unsafe {
-(*(*jh).b_tnext).b_tprev = (*jh).b_tprev;
-}
+    if (unsafe { *list }) == jh {
+        unsafe {
+            *list = (*jh).b_tnext;
+        }
+        if (unsafe { *list }) == jh {
+            unsafe {
+                *list = core::ptr::null_mut::<journal_head>();
+            }
+        }
+    }
+    unsafe {
+        (*(*jh).b_tprev).b_tnext = (*jh).b_tnext;
+        (*(*jh).b_tnext).b_tprev = (*jh).b_tprev;
+    }
 }
 
 /// Remove a buffer from the appropriate transaction list.
@@ -15831,147 +17328,133 @@ unsafe {
 ///
 /// Called under j_list_lock.
 fn __jbd2_journal_temp_unlink_buffer(jh: *mut journal_head) {
-let mut list: *mut *mut journal_head = core::ptr::null_mut::<*mut journal_head>();
-let mut transaction: *mut transaction_s = unsafe { core::mem::zeroed() };
-let bh: *mut buffer_head = jh2bh(jh);
-lockdep_assert_held!(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
-transaction = unsafe { (*jh).b_transaction };
-if !transaction.is_null() {
-loop {
-if unlikely!(raw_spin_is_locked!(unsafe { core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*(*transaction).t_journal).j_list_lock)).__slate_anon_0.rlock) }) == 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("817: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 817b - ., 3; .popsection\n# {0}", const 817 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_1, sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_2, const 2098 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
-loop {
-if unlikely!((unsafe { (*jh).b_jlist }) >= 5) != 0 {
-loop {
-unsafe {
-core::arch::asm!("818: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 818b - ., 3; .popsection\n# {0}", const 818 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_6, sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_7, const 2100 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if (unsafe { (*jh).b_jlist }) != 0 {
-loop {
-if unlikely!(transaction.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("819: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 819b - ., 3; .popsection\n# {0}", const 819 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_11, sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_12, const 2102 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
-match unsafe { (*jh).b_jlist } {
-0 => {
-return;
-}
-1 => {
-let __v17: i32 = unsafe { (*transaction).t_nr_buffers };
-unsafe {
-(*transaction).t_nr_buffers = __v17.wrapping_sub(1);
-}
-loop {
-if unlikely!((unsafe { (*transaction).t_nr_buffers }) < 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("820: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 820b - ., 3; .popsection\n# {0}", const 820 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_19, sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_20, const 2109 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-list = unsafe { core::ptr::addr_of_mut!((*transaction).t_buffers) };
-}
-2 => {
-list = unsafe { core::ptr::addr_of_mut!((*transaction).t_forget) };
-}
-3 => {
-list = unsafe { core::ptr::addr_of_mut!((*transaction).t_shadow_list) };
-}
-4 => {
-list = unsafe { core::ptr::addr_of_mut!((*transaction).t_reserved_list) };
-}
-_ => {
-}
-}
-__blist_del_buffer(list, jh);
-unsafe {
-(*jh).b_jlist = 0;
-}
-let __v25: bool = !transaction.is_null() && is_journal_aborted(unsafe { (*transaction).t_journal }) != 0;
-if __v25 {
-clear_buffer_jbddirty(bh);
-} else {
-if test_clear_buffer_jbddirty(bh) != 0 {
-unsafe { mark_buffer_dirty(bh) };
-}
-}
-// Expose it to the VM
+    let mut list: *mut *mut journal_head = core::ptr::null_mut::<*mut journal_head>();
+    let mut transaction: *mut transaction_s = core::ptr::null_mut();
+    let bh: *mut buffer_head = jh2bh(jh);
+    unsafe {
+        lockdep_assert_held!(core::ptr::addr_of_mut!((*jh).b_state_lock));
+    }
+    transaction = unsafe { (*jh).b_transaction };
+    if !::slate_support::opaque_is_null(transaction) {
+        if unlikely!(
+            !((unsafe {
+                raw_spin_is_locked!(
+                    core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*(*transaction).t_journal).j_list_lock)).__slate_anon_0.rlock)
+                )
+            }) != 0)
+        ) != 0 {
+            unsafe {
+                core::arch::asm!(
+                    "817: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 817b - ., 3; .popsection\n# {0}",
+                    const 817i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_0,
+                    sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_1,
+                    const 2098i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    if unlikely!(!((unsafe { (*jh).b_jlist }) < (BJ_Types as u32))) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "818: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 818b - ., 3; .popsection\n# {0}",
+                const 818i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_2,
+                sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_3,
+                const 2100i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (unsafe { (*jh).b_jlist }) != (BJ_None as u32) {
+        if unlikely!(transaction.is_null()) != 0 {
+            unsafe {
+                core::arch::asm!(
+                    "819: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 819b - ., 3; .popsection\n# {0}",
+                    const 819i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_4,
+                    sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_5,
+                    const 2102i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    match unsafe { (*jh).b_jlist } {
+        0 => {
+            return;
+        }
+        1 => {
+            unsafe {
+                (*transaction).t_nr_buffers = (*transaction).t_nr_buffers
+                    .wrapping_sub(1);
+            }
+            if unlikely!(!((unsafe { (*transaction).t_nr_buffers }) >= 0)) != 0 {
+                unsafe {
+                    core::arch::asm!(
+                        "820: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 820b - ., 3; .popsection\n# {0}",
+                        const 820i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                        sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_6,
+                        sym __slate_asm_string___jbd2_journal_temp_unlink_buffer_7,
+                        const 2109i32,
+                        const 0i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            list = unsafe { core::ptr::addr_of_mut!((*transaction).t_buffers) };
+        }
+        2 => {
+            list = unsafe { core::ptr::addr_of_mut!((*transaction).t_forget) };
+        }
+        3 => {
+            list = unsafe { core::ptr::addr_of_mut!((*transaction).t_shadow_list) };
+        }
+        4 => {
+            list = unsafe { core::ptr::addr_of_mut!((*transaction).t_reserved_list) };
+        }
+        _ => {}
+    }
+    __blist_del_buffer(list, jh);
+    unsafe {
+        (*jh).b_jlist = BJ_None as u32;
+    }
+    if !::slate_support::opaque_is_null(transaction)
+        && is_journal_aborted(unsafe { (*transaction).t_journal }) != 0 {
+        clear_buffer_jbddirty(bh);
+    } else {
+        if test_clear_buffer_jbddirty(bh) != 0 {
+            unsafe { mark_buffer_dirty(bh) };
+        }
+    } // Expose it to the VM
 }
 
 /// Remove buffer from all transactions. The caller is responsible for dropping
@@ -15979,58 +17462,48 @@ unsafe { mark_buffer_dirty(bh) };
 ///
 /// Called with bh_state lock and j_list_lock
 fn __jbd2_journal_unfile_buffer(jh: *mut journal_head) {
-loop {
-if unlikely!(unsafe { (*jh).b_transaction }.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("821: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 821b - ., 3; .popsection\n# {0}", const 821 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_unfile_buffer_0, sym __slate_asm_string___jbd2_journal_unfile_buffer_1, const 2139 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-loop {
-if unlikely!(!unsafe { (*jh).b_next_transaction }.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("822: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 822b - ., 3; .popsection\n# {0}", const 822 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_unfile_buffer_5, sym __slate_asm_string___jbd2_journal_unfile_buffer_6, const 2140 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-__jbd2_journal_temp_unlink_buffer(jh);
-unsafe {
-(*jh).b_transaction = core::ptr::null_mut::<transaction_s>();
-}
+    if (unsafe { unlikely!((*jh).b_transaction.is_null()) }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "821: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 821b - ., 3; .popsection\n# {0}",
+                const 821i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___jbd2_journal_unfile_buffer_0,
+                sym __slate_asm_string___jbd2_journal_unfile_buffer_1,
+                const 2139i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(!unsafe { (*jh).b_next_transaction.is_null() }) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "822: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 822b - ., 3; .popsection\n# {0}",
+                const 822i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___jbd2_journal_unfile_buffer_2,
+                sym __slate_asm_string___jbd2_journal_unfile_buffer_3,
+                const 2140i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __jbd2_journal_temp_unlink_buffer(jh);
+    unsafe {
+        (*jh).b_transaction = core::ptr::null_mut::<transaction_s>();
+    }
 }
 
 /// jbd2_journal_try_to_free_buffers() - try to free page buffers.
@@ -16067,81 +17540,86 @@ unsafe {
 /// Return false on failure, true on success
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_try_to_free_buffers")]
-extern "C" fn jbd2_journal_try_to_free_buffers(journal: *mut journal_s, folio: *mut folio) -> bool {
-let mut jh: core::mem::MaybeUninit<*mut journal_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut journal_head = core::ptr::addr_of_mut!(jh) as *mut *mut journal_head;
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut ret: bool = unsafe { core::mem::zeroed() };
-let mut bh: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh) as *mut *mut buffer_head;
-let mut head: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut buffer_head = core::ptr::addr_of_mut!(head) as *mut *mut buffer_head;
-unsafe {
-{
-let __slate_auto_bytes_1 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ret = false;
-__ret_warn_on = !(!(!folio_test_locked(folio as *const folio))) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("823: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 823b - ., 3; .popsection\n# {0}", const 823 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_try_to_free_buffers_8, sym __slate_asm_string_jbd2_journal_try_to_free_buffers_9, const 2186 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("824: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 824b - ., 4; .popsection\n# {0}", const 824 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-}
-let __v4: i64 = (__ret_warn_on != 0) as i64;
-if __v4 != 0 {
-return false;
-} else {
-*__slate_slot_7 = folio_buffers!(folio) as *mut buffer_head;
-*__slate_slot_6 = *__slate_slot_7;
-'__join_0: {
-loop {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-// We take our own ref against the journal_head here to avoid
-// having to add tons of locking around each instance of
-// jbd2_journal_put_journal_head().
-*__slate_slot_1 = jbd2_journal_grab_journal_head(*__slate_slot_6);
-if !(*__slate_slot_1).is_null() {
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_1)).b_state_lock));
-if unsafe { (*(*__slate_slot_1)).b_transaction }.is_null() && unsafe { (*(*__slate_slot_1)).b_next_transaction }.is_null() {
-spin_lock(core::ptr::addr_of_mut!((*journal).j_list_lock));
-// Remove written-back checkpointed metadata buffer
-if !unsafe { (*(*__slate_slot_1)).b_cp_transaction }.is_null() {
-jbd2_journal_try_remove_checkpoint(*__slate_slot_1);
-}
-spin_unlock(core::ptr::addr_of_mut!((*journal).j_list_lock));
-}
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_1)).b_state_lock));
-jbd2_journal_put_journal_head(*__slate_slot_1);
-if buffer_jbd(*__slate_slot_6 as *const buffer_head) != 0 {
-break '__join_0;
-}
-}
-let __v0: *mut buffer_head = (*(*__slate_slot_6)).b_this_page;
-*__slate_slot_6 = __v0;
-if __v0 == *__slate_slot_7 {
-break;
-}
-}
-ret = try_to_free_buffers(folio);
-}
-return ret;
-}
-}
+extern "C" fn jbd2_journal_try_to_free_buffers(
+    journal: *mut journal_s,
+    folio: *mut folio,
+) -> bool {
+    let mut head: *mut buffer_head = core::ptr::null_mut();
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut ret: bool = false;
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = !folio_test_locked(folio as *const folio) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "823: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 823b - ., 3; .popsection\n# {0}",
+                const 823i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_jbd2_journal_try_to_free_buffers_1,
+                sym __slate_asm_string_jbd2_journal_try_to_free_buffers_2,
+                const 2186i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "824: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 824b - ., 4; .popsection\n# {0}",
+                const 824i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return false;
+    }
+    head = folio_buffers!(folio) as *mut buffer_head;
+    bh = head;
+    '__slate_break_3: {
+        loop {
+            let mut jh: *mut journal_head = core::ptr::null_mut();
+            // We take our own ref against the journal_head here to avoid
+            // having to add tons of locking around each instance of
+            // jbd2_journal_put_journal_head().
+            jh = unsafe { jbd2_journal_grab_journal_head(bh) };
+            if !::slate_support::opaque_is_null(jh) {
+                spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                if ::slate_support::opaque_is_null(unsafe { (*jh).b_transaction })
+                    && ::slate_support::opaque_is_null(
+                        unsafe { (*jh).b_next_transaction },
+                    ) {
+                    spin_lock(
+                        unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                    );
+                    // Remove written-back checkpointed metadata buffer
+                    if !::slate_support::opaque_is_null(
+                        unsafe { (*jh).b_cp_transaction },
+                    ) {
+                        unsafe { jbd2_journal_try_remove_checkpoint(jh) };
+                    }
+                    spin_unlock(
+                        unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                    );
+                }
+                spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                unsafe { jbd2_journal_put_journal_head(jh) };
+                if buffer_jbd(bh as *const buffer_head) != 0 {
+                    break '__slate_break_3;
+                }
+            }
+            let __v5: *mut buffer_head = unsafe { (*bh).b_this_page };
+            bh = __v5;
+            if __v5 == head {
+                break;
+            }
+        }
+        ret = unsafe { try_to_free_buffers(folio) };
+    }
+    ret
 }
 
 /// This buffer is no longer needed.  If it is on an older transaction's
@@ -16155,23 +17633,23 @@ return ret;
 ///
 /// Called under jh->b_state_lock.
 fn __dispose_buffer(jh: *mut journal_head, transaction: *mut transaction_s) -> i32 {
-let mut may_free: i32 = 1;
-let bh: *mut buffer_head = jh2bh(jh);
-if !unsafe { (*jh).b_cp_transaction }.is_null() {
-JBUFFER_TRACE!();
-__jbd2_journal_temp_unlink_buffer(jh);
-// We don't want to write the buffer anymore, clear the
-// bit so that we don't confuse checks in
-// __jbd2_journal_file_buffer
-clear_buffer_dirty(bh);
-__jbd2_journal_file_buffer(jh, transaction, 2i32);
-may_free = 0;
-} else {
-JBUFFER_TRACE!();
-__jbd2_journal_unfile_buffer(jh);
-unsafe { jbd2_journal_put_journal_head(jh) };
-}
-may_free
+    let mut may_free: i32 = 1;
+    let bh: *mut buffer_head = jh2bh(jh);
+    if !::slate_support::opaque_is_null(unsafe { (*jh).b_cp_transaction }) {
+        JBUFFER_TRACE!();
+        __jbd2_journal_temp_unlink_buffer(jh);
+        // We don't want to write the buffer anymore, clear the
+        // bit so that we don't confuse checks in
+        // __jbd2_journal_file_buffer
+        clear_buffer_dirty(bh);
+        __jbd2_journal_file_buffer(jh, transaction, BJ_Forget);
+        may_free = 0;
+    } else {
+        JBUFFER_TRACE!();
+        __jbd2_journal_unfile_buffer(jh);
+        unsafe { jbd2_journal_put_journal_head(jh) };
+    }
+    may_free
 }
 
 // jbd2_journal_invalidate_folio
@@ -16216,200 +17694,217 @@ may_free
 ///
 /// We're outside-transaction here.  Either or both of j_running_transaction
 /// and j_committing_transaction may be NULL.
-fn journal_unmap_buffer(journal: *mut journal_s, bh: *mut buffer_head, partial_page: i32) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut may_free: i32 = unsafe { core::mem::zeroed() };
-let mut jh: core::mem::MaybeUninit<*mut journal_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut journal_head = core::ptr::addr_of_mut!(jh) as *mut *mut journal_head;
-let mut transaction: core::mem::MaybeUninit<*mut transaction_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut transaction_s = core::ptr::addr_of_mut!(transaction) as *mut *mut transaction_s;
-unsafe {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-may_free = 1;
-BUFFER_TRACE!();
-// It is safe to proceed here without the j_list_lock because the
-// buffers cannot be stolen by try_to_free_buffers as long as we are
-// holding the page lock. --sct
-*__slate_slot_2 = jbd2_journal_grab_journal_head(bh);
-if !(*__slate_slot_2).is_null() {
-'__join_6: {
-// OK, we have data buffer in journaled mode
-write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_2)).b_state_lock));
-spin_lock(core::ptr::addr_of_mut!((*journal).j_list_lock));
-// We cannot remove the buffer from checkpoint lists until the
-// transaction adding inode to orphan list (let's call it T)
-// is committed.  Otherwise if the transaction changing the
-// buffer would be cleaned from the journal before T is
-// committed, a crash will cause that the correct contents of
-// the buffer will be lost.  On the other hand we have to
-// clear the buffer dirty bit at latest at the moment when the
-// transaction marking the buffer as freed in the filesystem
-// structures is committed because from that moment on the
-// block can be reallocated and used by a different page.
-// Since the block hasn't been freed yet but the inode has
-// already been added to orphan list, it is safe for us to add
-// the buffer to BJ_Forget list of the newest transaction.
-//
-// Also we have to clear buffer_mapped flag of a truncated buffer
-// because the buffer_head may be attached to the page straddling
-// i_size (can happen only when blocksize < pagesize) and thus the
-// buffer_head can be reused when the file is extended again. So we end
-// up keeping around invalidated buffers attached to transactions'
-// BJ_Forget list just to stop checkpointing code from cleaning up
-// the transaction this buffer was modified in.
-*__slate_slot_3 = (*(*__slate_slot_2)).b_transaction;
-if (*__slate_slot_3).is_null() {
-// First case: not on any transaction.  If it
-// has no checkpoint link, then we can zap it:
-// it's a writeback-mode buffer so we don't care
-// if it hits disk safely.
-if unsafe { (*(*__slate_slot_2)).b_cp_transaction }.is_null() {
-JBUFFER_TRACE!();
-} else {
-if buffer_dirty(bh as *const buffer_head) == 0 {
-// bdflush has written it.  We can drop it now
-__jbd2_journal_remove_checkpoint(*__slate_slot_2);
-} else {
-// OK, it must be in the journal but still not
-// written fully to disk: it's metadata or
-// journaled data...
-if !unsafe { (*journal).j_running_transaction }.is_null() {
-// ... and once the current transaction has
-// committed, the buffer won't be needed any
-// longer.
-JBUFFER_TRACE!();
-may_free = __dispose_buffer(*__slate_slot_2, (*journal).j_running_transaction);
-} else {
-// There is no currently-running transaction. So the
-// orphan record which we wrote for this file must have
-// passed into commit.  We must attach this buffer to
-// the committing transaction, if it exists.
-if !unsafe { (*journal).j_committing_transaction }.is_null() {
-JBUFFER_TRACE!();
-may_free = __dispose_buffer(*__slate_slot_2, (*journal).j_committing_transaction);
-} else {
-// The orphan record's transaction has
-// committed.  We can cleanse this buffer
-clear_buffer_jbddirty(bh);
-__jbd2_journal_remove_checkpoint(*__slate_slot_2);
-}
-}
-}
-}
-} else {
-if *__slate_slot_3 == (*journal).j_committing_transaction {
-JBUFFER_TRACE!();
-// The buffer is committing, we simply cannot touch
-// it. If the page is straddling i_size we have to wait
-// for commit and try again.
-if partial_page != 0 {
-spin_unlock(core::ptr::addr_of_mut!((*journal).j_list_lock));
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_2)).b_state_lock));
-write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-jbd2_journal_put_journal_head(*__slate_slot_2);
-// Already zapped buffer? Nothing to do...
-if unsafe { (*bh).b_bdev }.is_null() {
-return 0;
-} else {
-return 16i32.wrapping_neg();
-}
-} else {
-// OK, buffer won't be reachable after truncate. We just clear
-// b_modified to not confuse transaction credit accounting, and
-// set j_next_transaction to the running transaction (if there
-// is one) and mark buffer as freed so that commit code knows
-// it should clear dirty bits when it is done with the buffer.
-set_buffer_freed(bh);
-if !unsafe { (*journal).j_running_transaction }.is_null() {
-__v0 = buffer_jbddirty(bh as *const buffer_head) != 0;
-} else {
-__v0 = false;
-}
-if __v0 {
-(*(*__slate_slot_2)).b_next_transaction = (*journal).j_running_transaction;
-}
-(*(*__slate_slot_2)).b_modified = 0;
-spin_unlock(core::ptr::addr_of_mut!((*journal).j_list_lock));
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_2)).b_state_lock));
-write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-jbd2_journal_put_journal_head(*__slate_slot_2);
-return 0;
-}
-} else {
-// Good, the buffer belongs to the running transaction.
-// We are writing our own transaction's data, not any
-// previous one's, so it is safe to throw it away
-// (remember that we expect the filesystem to have set
-// i_size already for this truncate so recovery will not
-// expose the disk blocks we are discarding here.)
-'__join_29: {
-loop {
-if unlikely!(*__slate_slot_3 != (*journal).j_running_transaction) != 0 {
-break '__join_29;
-} else {
-if true {
-break;
-}
-}
-}
-JBUFFER_TRACE!();
-may_free = __dispose_buffer(*__slate_slot_2, *__slate_slot_3);
-break '__join_6;
-}
-core::arch::asm!("825: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 825b - ., 3; .popsection\n# {0}", const 825 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_journal_unmap_buffer_11, sym __slate_asm_string_journal_unmap_buffer_12, const 2439 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-}
-(*(*__slate_slot_2)).b_modified = 0;
-// This is tricky. Although the buffer is truncated, it may be reused
-// if blocksize < pagesize and it is attached to the page straddling
-// EOF. Since the buffer might have been added to BJ_Forget list of the
-// running transaction, journal_get_write_access() won't clear
-// b_modified and credit accounting gets confused. So clear b_modified
-// here.
-spin_unlock(core::ptr::addr_of_mut!((*journal).j_list_lock));
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_2)).b_state_lock));
-write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
-jbd2_journal_put_journal_head(*__slate_slot_2);
-}
-clear_buffer_dirty(bh);
-'__join_3: {
-loop {
-if unlikely!(buffer_jbddirty(bh as *const buffer_head) != 0) != 0 {
-break '__join_3;
-} else {
-if true {
-break;
-}
-}
-}
-clear_buffer_mapped(bh);
-clear_buffer_req(bh);
-clear_buffer_new(bh);
-clear_buffer_delay(bh);
-clear_buffer_unwritten(bh);
-(*bh).b_bdev = core::ptr::null_mut::<block_device>();
-return may_free;
-}
-core::arch::asm!("826: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 826b - ., 3; .popsection\n# {0}", const 826 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_journal_unmap_buffer_4, sym __slate_asm_string_journal_unmap_buffer_5, const 2460 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-unsafe { core::mem::zeroed() }
+fn journal_unmap_buffer(
+    journal: *mut journal_s,
+    bh: *mut buffer_head,
+    partial_page: i32,
+) -> i32 {
+    let mut transaction: *mut transaction_s = core::ptr::null_mut();
+    let mut jh: *mut journal_head = core::ptr::null_mut();
+    let mut may_free: i32 = 1;
+    BUFFER_TRACE!();
+    // It is safe to proceed here without the j_list_lock because the
+    // buffers cannot be stolen by try_to_free_buffers as long as we are
+    // holding the page lock. --sct
+    jh = unsafe { jbd2_journal_grab_journal_head(bh) };
+    if !::slate_support::opaque_is_null(jh) {
+        // OK, we have data buffer in journaled mode
+        unsafe {
+            write_lock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+        spin_lock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+        // We cannot remove the buffer from checkpoint lists until the
+        // transaction adding inode to orphan list (let's call it T)
+        // is committed.  Otherwise if the transaction changing the
+        // buffer would be cleaned from the journal before T is
+        // committed, a crash will cause that the correct contents of
+        // the buffer will be lost.  On the other hand we have to
+        // clear the buffer dirty bit at latest at the moment when the
+        // transaction marking the buffer as freed in the filesystem
+        // structures is committed because from that moment on the
+        // block can be reallocated and used by a different page.
+        // Since the block hasn't been freed yet but the inode has
+        // already been added to orphan list, it is safe for us to add
+        // the buffer to BJ_Forget list of the newest transaction.
+        //
+        // Also we have to clear buffer_mapped flag of a truncated buffer
+        // because the buffer_head may be attached to the page straddling
+        // i_size (can happen only when blocksize < pagesize) and thus the
+        // buffer_head can be reused when the file is extended again. So we end
+        // up keeping around invalidated buffers attached to transactions'
+        // BJ_Forget list just to stop checkpointing code from cleaning up
+        // the transaction this buffer was modified in.
+        transaction = unsafe { (*jh).b_transaction };
+        if ::slate_support::opaque_is_null(transaction) {
+            // First case: not on any transaction.  If it
+            // has no checkpoint link, then we can zap it:
+            // it's a writeback-mode buffer so we don't care
+            // if it hits disk safely.
+            if ::slate_support::opaque_is_null(unsafe { (*jh).b_cp_transaction }) {
+                JBUFFER_TRACE!();
+            } else {
+                if buffer_dirty(bh as *const buffer_head) == 0 {
+                    // bdflush has written it.  We can drop it now
+                    unsafe { __jbd2_journal_remove_checkpoint(jh) };
+                } else {
+                    // OK, it must be in the journal but still not
+                    // written fully to disk: it's metadata or
+                    // journaled data...
+                    if !::slate_support::opaque_is_null(
+                        unsafe { (*journal).j_running_transaction },
+                    ) {
+                        // ... and once the current transaction has
+                        // committed, the buffer won't be needed any
+                        // longer.
+                        JBUFFER_TRACE!();
+                        may_free = __dispose_buffer(
+                            jh,
+                            unsafe { (*journal).j_running_transaction },
+                        );
+                    } else {
+                        // There is no currently-running transaction. So the
+                        // orphan record which we wrote for this file must have
+                        // passed into commit.  We must attach this buffer to
+                        // the committing transaction, if it exists.
+                        if !::slate_support::opaque_is_null(
+                            unsafe { (*journal).j_committing_transaction },
+                        ) {
+                            JBUFFER_TRACE!();
+                            may_free = __dispose_buffer(
+                                jh,
+                                unsafe { (*journal).j_committing_transaction },
+                            );
+                        } else {
+                            // The orphan record's transaction has
+                            // committed.  We can cleanse this buffer
+                            clear_buffer_jbddirty(bh);
+                            unsafe { __jbd2_journal_remove_checkpoint(jh) };
+                        }
+                    }
+                }
+            }
+        } else {
+            if transaction == unsafe { (*journal).j_committing_transaction } {
+                JBUFFER_TRACE!();
+                // The buffer is committing, we simply cannot touch
+                // it. If the page is straddling i_size we have to wait
+                // for commit and try again.
+                if partial_page != 0 {
+                    spin_unlock(
+                        unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) },
+                    );
+                    spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                    unsafe {
+                        write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+                    }
+                    unsafe { jbd2_journal_put_journal_head(jh) };
+                    // Already zapped buffer? Nothing to do...
+                    if ::slate_support::opaque_is_null(unsafe { (*bh).b_bdev }) {
+                        return 0;
+                    }
+                    return EBUSY.wrapping_neg();
+                }
+                // OK, buffer won't be reachable after truncate. We just clear
+                // b_modified to not confuse transaction credit accounting, and
+                // set j_next_transaction to the running transaction (if there
+                // is one) and mark buffer as freed so that commit code knows
+                // it should clear dirty bits when it is done with the buffer.
+                set_buffer_freed(bh);
+                if !::slate_support::opaque_is_null(
+                    unsafe { (*journal).j_running_transaction },
+                ) && buffer_jbddirty(bh as *const buffer_head) != 0 {
+                    unsafe {
+                        (*jh).b_next_transaction = (*journal).j_running_transaction;
+                    }
+                }
+                unsafe {
+                    (*jh).b_modified = 0;
+                }
+                spin_unlock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+                spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+                unsafe {
+                    write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+                }
+                unsafe { jbd2_journal_put_journal_head(jh) };
+                return 0;
+            } else {
+                // Good, the buffer belongs to the running transaction.
+                // We are writing our own transaction's data, not any
+                // previous one's, so it is safe to throw it away
+                // (remember that we expect the filesystem to have set
+                // i_size already for this truncate so recovery will not
+                // expose the disk blocks we are discarding here.)
+                if unlikely!(
+                    !(transaction == unsafe { (*journal).j_running_transaction })
+                ) != 0 {
+                    unsafe {
+                        core::arch::asm!(
+                            "825: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 825b - ., 3; .popsection\n# {0}",
+                            const 825i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                            sym __slate_asm_string_journal_unmap_buffer_0,
+                            sym __slate_asm_string_journal_unmap_buffer_1,
+                            const 2439i32,
+                            const 0i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                JBUFFER_TRACE!();
+                may_free = __dispose_buffer(jh, transaction);
+            }
+        }
+        unsafe {
+            (*jh).b_modified = 0;
+        }
+        // This is tricky. Although the buffer is truncated, it may be reused
+        // if blocksize < pagesize and it is attached to the page straddling
+        // EOF. Since the buffer might have been added to BJ_Forget list of the
+        // running transaction, journal_get_write_access() won't clear
+        // b_modified and credit accounting gets confused. So clear b_modified
+        // here.
+        spin_unlock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+        spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+        unsafe {
+            write_unlock!(core::ptr::addr_of_mut!((*journal).j_state_lock));
+        }
+        unsafe { jbd2_journal_put_journal_head(jh) };
+    }
+    clear_buffer_dirty(bh);
+    if unlikely!(!(!(buffer_jbddirty(bh as *const buffer_head) != 0))) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "826: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 826b - ., 3; .popsection\n# {0}",
+                const 826i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_journal_unmap_buffer_2,
+                sym __slate_asm_string_journal_unmap_buffer_3,
+                const 2460i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    clear_buffer_mapped(bh);
+    clear_buffer_req(bh);
+    clear_buffer_new(bh);
+    clear_buffer_delay(bh);
+    clear_buffer_unwritten(bh);
+    unsafe {
+        (*bh).b_bdev = core::ptr::null_mut::<block_device>();
+    }
+    may_free
 }
 
 /// jbd2_journal_invalidate_folio()
@@ -16424,311 +17919,307 @@ unsafe { core::mem::zeroed() }
 /// and try again.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_invalidate_folio")]
-extern "C" fn jbd2_journal_invalidate_folio(journal: *mut journal_s, folio: *mut folio, offset: u64, length: u64) -> i32 {
-let mut bh: *mut buffer_head = unsafe { core::mem::zeroed() };
-let stop: u32 = offset.wrapping_add(length) as u32;
-let mut curr_off: u32 = 0;
-let mut partial_page: i32 = 0;
-let __v0: bool = offset != 0 || length < folio_size(folio as *const folio);
-partial_page = __v0 as i32;
-let mut may_free: i32 = 1;
-let mut ret: i32 = 0;
-if !folio_test_locked(folio as *const folio) {
-loop {
-unsafe {
-core::arch::asm!("827: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 827b - ., 3; .popsection\n# {0}", const 827 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_jbd2_journal_invalidate_folio_1, sym __slate_asm_string_jbd2_journal_invalidate_folio_2, const 2493 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-let head: *mut buffer_head = folio_buffers!(folio) as *mut buffer_head;
-if head.is_null() {
-return 0;
-}
-loop {
-if unlikely!((stop as u64) > folio_size(folio as *const folio) || (stop as u64) < length) != 0 {
-loop {
-unsafe {
-core::arch::asm!("828: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 828b - ., 3; .popsection\n# {0}", const 828 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_jbd2_journal_invalidate_folio_5, sym __slate_asm_string_jbd2_journal_invalidate_folio_6, const 2498 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-// We will potentially be playing with lists other than just the
-// data lists (especially for journaled data mode), so be
-// cautious in our locking.
-bh = head;
-loop {
-let next_off: u32 = (curr_off as u64).wrapping_add(unsafe { (*bh).b_size }) as u32;
-let next: *mut buffer_head = unsafe { (*bh).b_this_page };
-if next_off > stop {
-return 0;
-}
-if offset <= (curr_off as u64) {
-// This block is wholly outside the truncation point
-lock_buffer(bh);
-ret = journal_unmap_buffer(journal, bh, partial_page);
-unsafe { unlock_buffer(bh) };
-if ret < 0 {
-return ret;
-}
-may_free &= ret;
-}
-curr_off = next_off;
-bh = next;
-if bh == head {
-break;
-}
-}
-if partial_page == 0 {
-let __v13: bool = may_free != 0 && unsafe { try_to_free_buffers(folio) };
-if __v13 {
-loop {
-if unlikely!(!folio_buffers!(folio).is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("829: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 829b - ., 3; .popsection\n# {0}", const 829 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_jbd2_journal_invalidate_folio_14, sym __slate_asm_string_jbd2_journal_invalidate_folio_15, const 2528 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-}
-}
-0
+extern "C" fn jbd2_journal_invalidate_folio(
+    journal: *mut journal_s,
+    folio: *mut folio,
+    offset: u64,
+    length: u64,
+) -> i32 {
+    let mut head: *mut buffer_head = core::ptr::null_mut();
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut next: *mut buffer_head = core::ptr::null_mut();
+    let stop: u32 = offset.wrapping_add(length) as u32;
+    let mut curr_off: u32 = 0;
+    let partial_page: i32 = (offset != 0 || length < folio_size(folio as *const folio))
+        as i32;
+    let mut may_free: i32 = 1;
+    let mut ret: i32 = 0;
+    if !folio_test_locked(folio as *const folio) {
+        unsafe {
+            core::arch::asm!(
+                "827: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 827b - ., 3; .popsection\n# {0}",
+                const 827i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_jbd2_journal_invalidate_folio_0,
+                sym __slate_asm_string_jbd2_journal_invalidate_folio_1,
+                const 2493i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    head = folio_buffers!(folio) as *mut buffer_head;
+    if ::slate_support::opaque_is_null(head) {
+        return 0;
+    }
+    if unlikely!(
+        (stop as u64) > folio_size(folio as *const folio) || (stop as u64) < length
+    ) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "828: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 828b - ., 3; .popsection\n# {0}",
+                const 828i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_jbd2_journal_invalidate_folio_2,
+                sym __slate_asm_string_jbd2_journal_invalidate_folio_3,
+                const 2498i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // We will potentially be playing with lists other than just the
+    // data lists (especially for journaled data mode), so be
+    // cautious in our locking.
+    bh = head;
+    loop {
+        let next_off: u32 = (curr_off as u64).wrapping_add(unsafe { (*bh).b_size })
+            as u32;
+        next = unsafe { (*bh).b_this_page };
+        if next_off > stop {
+            return 0;
+        }
+        if offset <= (curr_off as u64) {
+            // This block is wholly outside the truncation point
+            lock_buffer(bh);
+            ret = journal_unmap_buffer(journal, bh, partial_page);
+            unsafe { unlock_buffer(bh) };
+            if ret < 0 {
+                return ret;
+            }
+            may_free &= ret;
+        }
+        curr_off = next_off;
+        bh = next;
+        if bh == head {
+            break;
+        }
+    }
+    if partial_page == 0 {
+        if may_free != 0 && unsafe { try_to_free_buffers(folio) } {
+            if unlikely!(!folio_buffers!(folio).is_null()) != 0 {
+                unsafe {
+                    core::arch::asm!(
+                        "829: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 829b - ., 3; .popsection\n# {0}",
+                        const 829i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                        sym __slate_asm_string_jbd2_journal_invalidate_folio_5,
+                        sym __slate_asm_string_jbd2_journal_invalidate_folio_6,
+                        const 2528i32,
+                        const 0i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+        }
+    }
+    0
 }
 
 /// File a buffer on the given transaction list.
 #[unsafe(no_mangle)]
-extern "C" fn __jbd2_journal_file_buffer(jh: *mut journal_head, transaction: *mut transaction_s, jlist: i32) {
-let mut list: *mut *mut journal_head = core::ptr::null_mut::<*mut journal_head>();
-let mut was_dirty: i32 = 0;
-let bh: *mut buffer_head = jh2bh(jh);
-lockdep_assert_held!(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
-loop {
-if unlikely!(raw_spin_is_locked!(unsafe { core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*(*transaction).t_journal).j_list_lock)).__slate_anon_0.rlock) }) == 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("830: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 830b - ., 3; .popsection\n# {0}", const 830 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_file_buffer_1, sym __slate_asm_string___jbd2_journal_file_buffer_2, const 2544 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-loop {
-if unlikely!((unsafe { (*jh).b_jlist }) >= 5) != 0 {
-loop {
-unsafe {
-core::arch::asm!("831: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 831b - ., 3; .popsection\n# {0}", const 831 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_file_buffer_6, sym __slate_asm_string___jbd2_journal_file_buffer_7, const 2546 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-loop {
-if unlikely!(!((unsafe { (*jh).b_transaction }) == transaction || unsafe { (*jh).b_transaction }.is_null())) != 0 {
-loop {
-unsafe {
-core::arch::asm!("832: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 832b - ., 3; .popsection\n# {0}", const 832 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_file_buffer_11, sym __slate_asm_string___jbd2_journal_file_buffer_12, const 2548 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if !unsafe { (*jh).b_transaction }.is_null() && (unsafe { (*jh).b_jlist }) == (jlist as u32) {
-return;
-}
-if jlist == 1 || jlist == 4 || jlist == 3 || jlist == 2 {
-// For metadata buffers, we track dirty bit in buffer_jbddirty
-// instead of buffer_dirty. We should not see a dirty bit set
-// here because we clear it in do_get_write_access but e.g.
-// tune2fs can modify the sb and set the dirty bit at any time
-// so we try to gracefully handle that.
-if buffer_dirty(bh as *const buffer_head) != 0 {
-warn_dirty_buffer(bh);
-}
-let __v16: bool = test_clear_buffer_dirty(bh) != 0 || test_clear_buffer_jbddirty(bh) != 0;
-if __v16 {
-was_dirty = 1;
-}
-}
-if !unsafe { (*jh).b_transaction }.is_null() {
-__jbd2_journal_temp_unlink_buffer(jh);
-} else {
-unsafe { jbd2_journal_grab_journal_head(bh) };
-}
-unsafe {
-(*jh).b_transaction = transaction;
-}
-match jlist {
-0 => {
-loop {
-if unlikely!(!unsafe { (*jh).b_committed_data }.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("833: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 833b - ., 3; .popsection\n# {0}", const 833 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_file_buffer_17, sym __slate_asm_string___jbd2_journal_file_buffer_18, const 2577 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-loop {
-if unlikely!(!unsafe { (*jh).b_frozen_data }.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("834: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 834b - ., 3; .popsection\n# {0}", const 834 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___jbd2_journal_file_buffer_22, sym __slate_asm_string___jbd2_journal_file_buffer_23, const 2578 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-return;
-}
-1 => {
-let __v28: i32 = unsafe { (*transaction).t_nr_buffers };
-unsafe {
-(*transaction).t_nr_buffers = __v28.wrapping_add(1);
-}
-list = unsafe { core::ptr::addr_of_mut!((*transaction).t_buffers) };
-}
-2 => {
-list = unsafe { core::ptr::addr_of_mut!((*transaction).t_forget) };
-}
-3 => {
-list = unsafe { core::ptr::addr_of_mut!((*transaction).t_shadow_list) };
-}
-4 => {
-list = unsafe { core::ptr::addr_of_mut!((*transaction).t_reserved_list) };
-}
-_ => {
-}
-}
-__blist_add_buffer(list, jh);
-unsafe {
-(*jh).b_jlist = jlist as u32;
-}
-if was_dirty != 0 {
-set_buffer_jbddirty(bh);
-}
+extern "C" fn __jbd2_journal_file_buffer(
+    jh: *mut journal_head,
+    transaction: *mut transaction_s,
+    jlist: i32,
+) {
+    let mut list: *mut *mut journal_head = core::ptr::null_mut::<*mut journal_head>();
+    let mut was_dirty: bool = false;
+    let bh: *mut buffer_head = jh2bh(jh);
+    unsafe {
+        lockdep_assert_held!(core::ptr::addr_of_mut!((*jh).b_state_lock));
+    }
+    if unlikely!(
+        !((unsafe {
+            raw_spin_is_locked!(
+                core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*(*transaction).t_journal).j_list_lock)).__slate_anon_0.rlock)
+            )
+        }) != 0)
+    ) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "830: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 830b - ., 3; .popsection\n# {0}",
+                const 830i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___jbd2_journal_file_buffer_0,
+                sym __slate_asm_string___jbd2_journal_file_buffer_1,
+                const 2544i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(!((unsafe { (*jh).b_jlist }) < (BJ_Types as u32))) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "831: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 831b - ., 3; .popsection\n# {0}",
+                const 831i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___jbd2_journal_file_buffer_2,
+                sym __slate_asm_string___jbd2_journal_file_buffer_3,
+                const 2546i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(
+        !((unsafe { (*jh).b_transaction }) == transaction
+            || ::slate_support::opaque_is_null(unsafe { (*jh).b_transaction }))
+    ) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "832: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 832b - ., 3; .popsection\n# {0}",
+                const 832i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___jbd2_journal_file_buffer_4,
+                sym __slate_asm_string___jbd2_journal_file_buffer_5,
+                const 2548i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*jh).b_transaction })
+        && (unsafe { (*jh).b_jlist }) == (jlist as u32) {
+        return;
+    }
+    if jlist == BJ_Metadata || jlist == BJ_Reserved || jlist == BJ_Shadow
+        || jlist == BJ_Forget {
+        // For metadata buffers, we track dirty bit in buffer_jbddirty
+        // instead of buffer_dirty. We should not see a dirty bit set
+        // here because we clear it in do_get_write_access but e.g.
+        // tune2fs can modify the sb and set the dirty bit at any time
+        // so we try to gracefully handle that.
+        if buffer_dirty(bh as *const buffer_head) != 0 {
+            warn_dirty_buffer(bh);
+        }
+        if test_clear_buffer_dirty(bh) != 0 || test_clear_buffer_jbddirty(bh) != 0 {
+            was_dirty = true;
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*jh).b_transaction }) {
+        __jbd2_journal_temp_unlink_buffer(jh);
+    } else {
+        unsafe { jbd2_journal_grab_journal_head(bh) };
+    }
+    unsafe {
+        (*jh).b_transaction = transaction;
+    }
+    match jlist {
+        0 => {
+            if unlikely!(!unsafe { (*jh).b_committed_data.is_null() }) != 0 {
+                unsafe {
+                    core::arch::asm!(
+                        "833: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 833b - ., 3; .popsection\n# {0}",
+                        const 833i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                        sym __slate_asm_string___jbd2_journal_file_buffer_6,
+                        sym __slate_asm_string___jbd2_journal_file_buffer_7,
+                        const 2577i32,
+                        const 0i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if unlikely!(!unsafe { (*jh).b_frozen_data.is_null() }) != 0 {
+                unsafe {
+                    core::arch::asm!(
+                        "834: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 834b - ., 3; .popsection\n# {0}",
+                        const 834i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                        sym __slate_asm_string___jbd2_journal_file_buffer_8,
+                        sym __slate_asm_string___jbd2_journal_file_buffer_9,
+                        const 2578i32,
+                        const 0i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                }
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            return;
+        }
+        1 => {
+            unsafe {
+                (*transaction).t_nr_buffers = (*transaction).t_nr_buffers
+                    .wrapping_add(1);
+            }
+            list = unsafe { core::ptr::addr_of_mut!((*transaction).t_buffers) };
+        }
+        2 => {
+            list = unsafe { core::ptr::addr_of_mut!((*transaction).t_forget) };
+        }
+        3 => {
+            list = unsafe { core::ptr::addr_of_mut!((*transaction).t_shadow_list) };
+        }
+        4 => {
+            list = unsafe { core::ptr::addr_of_mut!((*transaction).t_reserved_list) };
+        }
+        _ => {}
+    }
+    __blist_add_buffer(list, jh);
+    unsafe {
+        (*jh).b_jlist = jlist as u32;
+    }
+    if was_dirty {
+        set_buffer_jbddirty(bh);
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn jbd2_journal_file_buffer(jh: *mut journal_head, transaction: *mut transaction_s, jlist: i32) {
-spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
-spin_lock(unsafe { core::ptr::addr_of_mut!((*(*transaction).t_journal).j_list_lock) });
-__jbd2_journal_file_buffer(jh, transaction, jlist);
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*(*transaction).t_journal).j_list_lock) });
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+extern "C" fn jbd2_journal_file_buffer(
+    jh: *mut journal_head,
+    transaction: *mut transaction_s,
+    jlist: i32,
+) {
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+    spin_lock(
+        unsafe { core::ptr::addr_of_mut!((*(*transaction).t_journal).j_list_lock) },
+    );
+    __jbd2_journal_file_buffer(jh, transaction, jlist);
+    spin_unlock(
+        unsafe { core::ptr::addr_of_mut!((*(*transaction).t_journal).j_list_lock) },
+    );
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
 }
 
 // Remove a buffer from its current buffer list in preparation for
@@ -16747,200 +18238,280 @@ spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
 ///
 /// The jh and bh may be freed by this call.
 #[unsafe(no_mangle)]
-extern "C" fn jbd2_journal_refile_buffer(journal: *mut journal_s, jh: *mut journal_head) {
-let mut drop: bool = false;
-spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
-spin_lock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
-drop = __jbd2_journal_refile_buffer(jh);
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
-if drop {
-unsafe { jbd2_journal_put_journal_head(jh) };
-}
+extern "C" fn jbd2_journal_refile_buffer(
+    journal: *mut journal_s,
+    jh: *mut journal_head,
+) {
+    let mut drop: bool = false;
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+    drop = __jbd2_journal_refile_buffer(jh);
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*jh).b_state_lock) });
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+    if drop {
+        unsafe { jbd2_journal_put_journal_head(jh) };
+    }
 }
 
 // File inode in the inode list of the handle's transaction
-fn jbd2_journal_file_inode(handle: *mut jbd2_journal_handle, jinode: *mut jbd2_inode, flags: u64, start_byte: i64, end_byte: i64) -> i32 {
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut __ret_warn_on_1: i32 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_y__846: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__845: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_y__842: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__841: u64 = unsafe { core::mem::zeroed() };
-let mut abort_transaction: i32 = unsafe { core::mem::zeroed() };
-let mut err: i32 = unsafe { core::mem::zeroed() };
-let mut end_page: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u64 = core::ptr::addr_of_mut!(end_page) as *mut u64;
-let mut start_page: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u64 = core::ptr::addr_of_mut!(start_page) as *mut u64;
-let mut journal: core::mem::MaybeUninit<*mut journal_s> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut *mut journal_s = core::ptr::addr_of_mut!(journal) as *mut *mut journal_s;
-let mut transaction: *mut transaction_s = unsafe { core::mem::zeroed() };
-unsafe {
-transaction = (*handle).__slate_anon_0.h_transaction;
-let __slate_auto_bytes = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-err = 0;
-abort_transaction = 0;
-if is_handle_aborted(handle) != 0 {
-return 30i32.wrapping_neg();
-} else {
-*__slate_slot_18 = (*transaction).t_journal;
-*__slate_slot_17 = (start_byte >> 12i32) as u64;
-*__slate_slot_16 = ((end_byte >> 12i32) as u64).wrapping_add(1);
-spin_lock(core::ptr::addr_of_mut!((*(*__slate_slot_18)).j_list_lock));
-loop {
-if true {
-__WRITE_ONCE__8!((*jinode).i_flags, (*jinode).i_flags | flags);
-if true {
-break;
-}
-}
-}
-if (*jinode).i_dirty_start_page != (*jinode).i_dirty_end_page {
-loop {
-if true {
-loop {
-__UNIQUE_ID_x__841 = (*jinode).i_dirty_start_page;
-__UNIQUE_ID_y__842 = *__slate_slot_17;
-while false {
-}
-core::ptr::write_volatile(core::ptr::addr_of_mut!((*jinode).i_dirty_start_page) as *mut u64, if __UNIQUE_ID_x__841 < __UNIQUE_ID_y__842 { __UNIQUE_ID_x__841 } else { __UNIQUE_ID_y__842 });
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-loop {
-if true {
-loop {
-__UNIQUE_ID_x__845 = (*jinode).i_dirty_end_page;
-__UNIQUE_ID_y__846 = *__slate_slot_16;
-while false {
-}
-core::ptr::write_volatile(core::ptr::addr_of_mut!((*jinode).i_dirty_end_page) as *mut u64, if __UNIQUE_ID_x__845 > __UNIQUE_ID_y__846 { __UNIQUE_ID_x__845 } else { __UNIQUE_ID_y__846 });
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-} else {
-// Publish a new non-empty range by making end visible first.
-loop {
-if true {
-__WRITE_ONCE__8!((*jinode).i_dirty_end_page, *__slate_slot_16);
-if true {
-break;
-}
-}
-}
-loop {
-if true {
-__WRITE_ONCE__8!((*jinode).i_dirty_start_page, *__slate_slot_17);
-if true {
-break;
-}
-}
-}
-}
-// Is inode already attached where we need it?
-if !((*jinode).i_transaction == transaction || (*jinode).i_next_transaction == transaction) {
-// We only ever set this variable to 1 so the test is safe. Since
-// t_need_data_flush is likely to be set, we do the test to save some
-// cacheline bouncing
-if (*transaction).t_need_data_flush == 0 {
-(*transaction).t_need_data_flush = 1;
-}
-// On some different transaction's list - should be
-// the committing one
-if !unsafe { (*jinode).i_transaction }.is_null() {
-__ret_warn_on_1 = (!unsafe { (*jinode).i_next_transaction }.is_null() || (*jinode).i_transaction != (*(*__slate_slot_18)).j_committing_transaction) as i32;
-if unlikely__2!(__ret_warn_on_1) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("851: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 851b - ., 3; .popsection\n# {0}", const 851 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_file_inode_22, sym __slate_asm_string_jbd2_journal_file_inode_23, const 2747 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("852: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 852b - ., 4; .popsection\n# {0}", const 852 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v6: i64 = (__ret_warn_on_1 != 0) as i64;
-if __v6 != 0 {
-while false {
-}
-_printk(c"\x013JBD2: %s: assertion failure: i_next_transaction=%p i_transaction=%p j_committing_transaction=%p\n".as_ptr() as *const u8, (*(*__slate_slot_18)).j_devname.as_mut_ptr() as *mut u8, (*jinode).i_next_transaction, (*jinode).i_transaction, (*(*__slate_slot_18)).j_committing_transaction);
-err = 22i32.wrapping_neg();
-abort_transaction = 1;
-} else {
-(*jinode).i_next_transaction = transaction;
-}
-} else {
-__ret_warn_on = !unsafe { (*jinode).i_next_transaction }.is_null() as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("853: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 853b - ., 3; .popsection\n# {0}", const 853 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_jbd2_journal_file_inode_20, sym __slate_asm_string_jbd2_journal_file_inode_21, const 2760 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("854: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 854b - ., 4; .popsection\n# {0}", const 854 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-// Not on any transaction list...
-let __v2: i64 = (__ret_warn_on != 0) as i64;
-if __v2 != 0 {
-err = 22i32.wrapping_neg();
-abort_transaction = 1;
-} else {
-(*jinode).i_transaction = transaction;
-list_add(core::ptr::addr_of_mut!((*jinode).i_list), core::ptr::addr_of_mut!((*transaction).t_inode_list));
-}
-}
-}
-spin_unlock(core::ptr::addr_of_mut!((*(*__slate_slot_18)).j_list_lock));
-if abort_transaction != 0 {
-jbd2_journal_abort(*__slate_slot_18, err);
-}
-return err;
-}
-}
+fn jbd2_journal_file_inode(
+    handle: *mut jbd2_journal_handle,
+    jinode: *mut jbd2_inode,
+    flags: u64,
+    start_byte: i64,
+    end_byte: i64,
+) -> i32 {
+    let transaction: *mut transaction_s = unsafe {
+        (*handle).__slate_anon_0.h_transaction
+    };
+    let mut journal: *mut journal_s = core::ptr::null_mut();
+    let mut start_page: u64 = 0;
+    let mut end_page: u64 = 0;
+    let mut err: i32 = 0;
+    let mut abort_transaction: bool = false;
+    if is_handle_aborted(handle) != 0 {
+        return EROFS.wrapping_neg();
+    }
+    journal = unsafe { (*transaction).t_journal };
+    unsafe {
+        jbd2_debug__3!(
+            c"Adding inode %llu, tid:%d\n".as_ptr() as *mut u8,
+            (*(*jinode).i_vfs_inode).i_ino,
+            (*transaction).t_tid
+        );
+    }
+    start_page = (start_byte >> PAGE_SHIFT) as u64;
+    end_page = ((end_byte >> PAGE_SHIFT) as u64).wrapping_add(1);
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_840() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__8!((*jinode).i_flags, (*jinode).i_flags | flags);
+    }
+    if unsafe { (*jinode).i_dirty_start_page != (*jinode).i_dirty_end_page } {
+        if !(__native_word__3!()
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_844() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        let mut __v1: u64;
+        let __UNIQUE_ID_x__841: u64 = unsafe { (*jinode).i_dirty_start_page };
+        let __UNIQUE_ID_y__842: u64 = start_page;
+        if __types_ok!(__UNIQUE_ID_x__841, __UNIQUE_ID_y__842) == 0 {
+            unsafe { __compiletime_assert_843() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = if __UNIQUE_ID_x__841 < __UNIQUE_ID_y__842 {
+            __UNIQUE_ID_x__841
+        } else {
+            __UNIQUE_ID_y__842
+        };
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!((*jinode).i_dirty_start_page) as *mut u64,
+                __v1,
+            )
+        };
+        if !(__native_word__3!()
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_848() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        let mut __v2: u64;
+        let __UNIQUE_ID_x__845: u64 = unsafe { (*jinode).i_dirty_end_page };
+        let __UNIQUE_ID_y__846: u64 = end_page;
+        if __types_ok!(__UNIQUE_ID_x__845, __UNIQUE_ID_y__846) == 0 {
+            unsafe { __compiletime_assert_847() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v2 = if __UNIQUE_ID_x__845 > __UNIQUE_ID_y__846 {
+            __UNIQUE_ID_x__845
+        } else {
+            __UNIQUE_ID_y__846
+        };
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!((*jinode).i_dirty_end_page) as *mut u64,
+                __v2,
+            )
+        };
+    } else {
+        // Publish a new non-empty range by making end visible first.
+        if !(__native_word__3!()
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_849() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__8!((*jinode).i_dirty_end_page, end_page);
+        }
+        if !(__native_word__3!()
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_850() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__8!((*jinode).i_dirty_start_page, start_page);
+        }
+    }
+    // Is inode already attached where we need it?
+    if !((unsafe { (*jinode).i_transaction }) == transaction
+        || (unsafe { (*jinode).i_next_transaction }) == transaction) {
+        // We only ever set this variable to 1 so the test is safe. Since
+        // t_need_data_flush is likely to be set, we do the test to save some
+        // cacheline bouncing
+        if (unsafe { (*transaction).t_need_data_flush }) == 0 {
+            unsafe {
+                (*transaction).t_need_data_flush = 1;
+            }
+        }
+        // On some different transaction's list - should be
+        // the committing one
+        if !::slate_support::opaque_is_null(unsafe { (*jinode).i_transaction }) {
+            let mut __v3: i64;
+            let __ret_warn_on: i32 = (!::slate_support::opaque_is_null(
+                unsafe { (*jinode).i_next_transaction },
+            )
+                || unsafe {
+                    (*jinode).i_transaction != (*journal).j_committing_transaction
+                }) as i32;
+            if unlikely__2!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "851: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 851b - ., 3; .popsection\n# {0}",
+                        const 851i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_jbd2_journal_file_inode_4,
+                        sym __slate_asm_string_jbd2_journal_file_inode_5,
+                        const 2747i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "852: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 852b - ., 4; .popsection\n# {0}",
+                        const 852i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            __v3 = (__ret_warn_on != 0) as i64;
+            if __v3 != 0 {
+                unsafe {
+                    printk__5!(
+                        c"\x013JBD2: %s: assertion failure: i_next_transaction=%p i_transaction=%p j_committing_transaction=%p\n"
+                            .as_ptr() as *mut u8,
+                        (*journal).j_devname.as_mut_ptr(),
+                        (*jinode).i_next_transaction,
+                        (*jinode).i_transaction,
+                        (*journal).j_committing_transaction
+                    );
+                }
+                err = EINVAL.wrapping_neg();
+                abort_transaction = true;
+            } else {
+                unsafe {
+                    (*jinode).i_next_transaction = transaction;
+                }
+            }
+        } else {
+            // Not on any transaction list...
+            let mut __v7: i64;
+            let __ret_warn_on: i32 = !::slate_support::opaque_is_null(
+                unsafe { (*jinode).i_next_transaction },
+            ) as i32;
+            if unlikely__2!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "853: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 853b - ., 3; .popsection\n# {0}",
+                        const 853i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_jbd2_journal_file_inode_8,
+                        sym __slate_asm_string_jbd2_journal_file_inode_9,
+                        const 2760i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "854: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 854b - ., 4; .popsection\n# {0}",
+                        const 854i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            __v7 = (__ret_warn_on != 0) as i64;
+            if __v7 != 0 {
+                err = EINVAL.wrapping_neg();
+                abort_transaction = true;
+            } else {
+                unsafe {
+                    (*jinode).i_transaction = transaction;
+                }
+                unsafe {
+                    list_add(
+                        core::ptr::addr_of_mut!((*jinode).i_list),
+                        core::ptr::addr_of_mut!((*transaction).t_inode_list),
+                    )
+                };
+            }
+        }
+    }
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*journal).j_list_lock) });
+    if abort_transaction {
+        unsafe { jbd2_journal_abort(journal, err) };
+    }
+    err
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_inode_ranged_write")]
-extern "C" fn jbd2_journal_inode_ranged_write(handle: *mut jbd2_journal_handle, jinode: *mut jbd2_inode, start_byte: i64, length: i64) -> i32 {
-jbd2_journal_file_inode(handle, jinode, 6u64, start_byte, start_byte.wrapping_add(length).wrapping_sub(1))
+extern "C" fn jbd2_journal_inode_ranged_write(
+    handle: *mut jbd2_journal_handle,
+    jinode: *mut jbd2_inode,
+    start_byte: i64,
+    length: i64,
+) -> i32 {
+    jbd2_journal_file_inode(
+        handle,
+        jinode,
+        (JI_WRITE_DATA | JI_WAIT_DATA) as u64,
+        start_byte,
+        start_byte.wrapping_add(length).wrapping_sub(1),
+    )
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.transaction.jbd2_journal_inode_ranged_wait")]
-extern "C" fn jbd2_journal_inode_ranged_wait(handle: *mut jbd2_journal_handle, jinode: *mut jbd2_inode, start_byte: i64, length: i64) -> i32 {
-jbd2_journal_file_inode(handle, jinode, 4u64, start_byte, start_byte.wrapping_add(length).wrapping_sub(1))
+extern "C" fn jbd2_journal_inode_ranged_wait(
+    handle: *mut jbd2_journal_handle,
+    jinode: *mut jbd2_inode,
+    start_byte: i64,
+    length: i64,
+) -> i32 {
+    jbd2_journal_file_inode(
+        handle,
+        jinode,
+        JI_WAIT_DATA as u64,
+        start_byte,
+        start_byte.wrapping_add(length).wrapping_sub(1),
+    )
 }
 
 // File truncate and transaction commit interact with each other in a
@@ -16961,49 +18532,49 @@ jbd2_journal_file_inode(handle, jinode, 4u64, start_byte, start_byte.wrapping_ad
 // allows us to optimize the case where the addition to orphan list
 // happens in the same transaction as write --- we don't have to write
 // any data in such case).
-static __slate_asm_string___jbd2_journal_file_buffer_1: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_file_buffer_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_file_buffer_11: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_file_buffer_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___jbd2_journal_file_buffer_12: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_file_buffer_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_file_buffer_17: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_file_buffer_3: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___jbd2_journal_file_buffer_18: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_file_buffer_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_file_buffer_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
-
-static __slate_asm_string___jbd2_journal_file_buffer_22: [u8; 1] = *b"\0";
-
-static __slate_asm_string___jbd2_journal_file_buffer_23: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_file_buffer_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
 static __slate_asm_string___jbd2_journal_file_buffer_6: [u8; 1] = *b"\0";
 
 static __slate_asm_string___jbd2_journal_file_buffer_7: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___jbd2_journal_refile_buffer_1: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_file_buffer_8: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_refile_buffer_17: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_file_buffer_9: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___jbd2_journal_refile_buffer_18: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_refile_buffer_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_refile_buffer_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_refile_buffer_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___jbd2_journal_refile_buffer_6: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_refile_buffer_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_refile_buffer_7: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_refile_buffer_3: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___jbd2_journal_temp_unlink_buffer_1: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_refile_buffer_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_temp_unlink_buffer_11: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_refile_buffer_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___jbd2_journal_temp_unlink_buffer_12: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_temp_unlink_buffer_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_temp_unlink_buffer_19: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_temp_unlink_buffer_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___jbd2_journal_temp_unlink_buffer_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_temp_unlink_buffer_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_temp_unlink_buffer_20: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_temp_unlink_buffer_3: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+
+static __slate_asm_string___jbd2_journal_temp_unlink_buffer_4: [u8; 1] = *b"\0";
+
+static __slate_asm_string___jbd2_journal_temp_unlink_buffer_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
 static __slate_asm_string___jbd2_journal_temp_unlink_buffer_6: [u8; 1] = *b"\0";
 
@@ -17013,105 +18584,105 @@ static __slate_asm_string___jbd2_journal_unfile_buffer_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string___jbd2_journal_unfile_buffer_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___jbd2_journal_unfile_buffer_5: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_unfile_buffer_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_unfile_buffer_6: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_unfile_buffer_3: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___jbd2_journal_unreserve_handle_1: [u8; 1] = *b"\0";
+static __slate_asm_string___jbd2_journal_unreserve_handle_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___jbd2_journal_unreserve_handle_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string___jbd2_journal_unreserve_handle_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
 static __slate_asm_string___kmem_cache_default_args_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string___kmem_cache_default_args_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_add_transaction_credits_30: [u8; 1] = *b"\0";
+static __slate_asm_string_add_transaction_credits_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_add_transaction_credits_31: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_add_transaction_credits_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_do_get_write_access_30: [u8; 1] = *b"\0";
+static __slate_asm_string_do_get_write_access_10: [u8; 1] = *b"\0";
 
-static __slate_asm_string_do_get_write_access_31: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_do_get_write_access_11: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_do_get_write_access_33: [u8; 1] = *b"\0";
+static __slate_asm_string_do_get_write_access_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_do_get_write_access_34: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_do_get_write_access_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_do_get_write_access_39: [u8; 1] = *b"\0";
+static __slate_asm_string_do_get_write_access_7: [u8; 1] = *b"\0";
 
-static __slate_asm_string_do_get_write_access_40: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_do_get_write_access_8: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
 
 static __slate_asm_string_jbd2__journal_start_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string_jbd2__journal_start_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_get_transaction_3: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_get_transaction_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_get_transaction_4: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_get_transaction_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_dirty_metadata_29: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_dirty_metadata_11: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_dirty_metadata_30: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_dirty_metadata_12: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_dirty_metadata_31: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_dirty_metadata_15: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_dirty_metadata_32: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_dirty_metadata_16: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_dirty_metadata_35: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_dirty_metadata_19: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_dirty_metadata_36: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_dirty_metadata_20: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_dirty_metadata_37: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_dirty_metadata_22: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_dirty_metadata_38: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_dirty_metadata_23: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_dirty_metadata_43: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_dirty_metadata_5: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_dirty_metadata_44: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_dirty_metadata_6: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_file_inode_20: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_file_inode_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_file_inode_21: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_file_inode_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_file_inode_22: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_file_inode_8: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_file_inode_23: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_file_inode_9: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_forget_25: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_forget_10: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_forget_26: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_forget_11: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_forget_27: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_forget_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_forget_28: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_forget_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_forget_30: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_forget_7: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_forget_31: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_forget_8: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_get_create_access_11: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_get_create_access_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_get_create_access_12: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_get_create_access_3: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
 static __slate_asm_string_jbd2_journal_init_transaction_cache_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_jbd2_journal_init_transaction_cache_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_invalidate_folio_1: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_invalidate_folio_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_invalidate_folio_14: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_invalidate_folio_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_invalidate_folio_15: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_invalidate_folio_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_invalidate_folio_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_invalidate_folio_3: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
 static __slate_asm_string_jbd2_journal_invalidate_folio_5: [u8; 1] = *b"\0";
 
@@ -17125,45 +18696,45 @@ static __slate_asm_string_jbd2_journal_start_reserved_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string_jbd2_journal_start_reserved_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_start_reserved_6: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_start_reserved_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_start_reserved_7: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_start_reserved_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_jbd2_journal_try_to_free_buffers_8: [u8; 1] = *b"\0";
+static __slate_asm_string_jbd2_journal_try_to_free_buffers_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_jbd2_journal_try_to_free_buffers_9: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_jbd2_journal_try_to_free_buffers_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
 static __slate_asm_string_jbd2_journal_unlock_updates_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_jbd2_journal_unlock_updates_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_journal_unmap_buffer_11: [u8; 1] = *b"\0";
+static __slate_asm_string_journal_unmap_buffer_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_journal_unmap_buffer_12: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_journal_unmap_buffer_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_journal_unmap_buffer_4: [u8; 1] = *b"\0";
+static __slate_asm_string_journal_unmap_buffer_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_journal_unmap_buffer_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_journal_unmap_buffer_3: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_start_this_handle_21: [u8; 1] = *b"\0";
+static __slate_asm_string_start_this_handle_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_start_this_handle_22: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_start_this_handle_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_start_this_handle_30: [u8; 1] = *b"\0";
+static __slate_asm_string_start_this_handle_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_start_this_handle_31: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_start_this_handle_7: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
 static __slate_asm_string_stop_this_handle_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_stop_this_handle_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_stop_this_handle_11: [u8; 1] = *b"\0";
+static __slate_asm_string_stop_this_handle_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_stop_this_handle_12: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_stop_this_handle_3: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
-static __slate_asm_string_stop_this_handle_5: [u8; 1] = *b"\0";
+static __slate_asm_string_stop_this_handle_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_stop_this_handle_6: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
+static __slate_asm_string_stop_this_handle_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/fs/jbd2/transaction.c\0";
 
 static __slate_asm_string_wait_transaction_switching_1: [u8; 1] = *b"\0";
 

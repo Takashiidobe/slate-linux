@@ -1825,128 +1825,333 @@
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
-static mut acpi_gbl_bm_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"NotBusMaster\0".as_ptr() as *mut u8) as *const u8, (b"BusMaster\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_bm_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"NotBusMaster".as_ptr() as *const u8, c"BusMaster".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_config_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"0 - Good Configuration\0".as_ptr() as *mut u8) as *const u8, (b"1 - Acceptable Configuration\0".as_ptr() as *mut u8) as *const u8, (b"2 - Suboptimal Configuration\0".as_ptr() as *mut u8) as *const u8, (b"3 - ***Invalid Configuration***\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_config_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"0 - Good Configuration".as_ptr() as *const u8,
+        c"1 - Acceptable Configuration".as_ptr() as *const u8,
+        c"2 - Suboptimal Configuration".as_ptr() as *const u8,
+        c"3 - ***Invalid Configuration***".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_consume_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"ResourceProducer\0".as_ptr() as *mut u8) as *const u8, (b"ResourceConsumer\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_consume_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [
+        c"ResourceProducer".as_ptr() as *const u8,
+        c"ResourceConsumer".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_dec_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"PosDecode\0".as_ptr() as *mut u8) as *const u8, (b"SubDecode\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_dec_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"PosDecode".as_ptr() as *const u8, c"SubDecode".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_he_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"Level\0".as_ptr() as *mut u8) as *const u8, (b"Edge\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_he_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"Level".as_ptr() as *const u8, c"Edge".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_io_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"Decode10\0".as_ptr() as *mut u8) as *const u8, (b"Decode16\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_io_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"Decode10".as_ptr() as *const u8, c"Decode16".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_ll_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"ActiveHigh\0".as_ptr() as *mut u8) as *const u8, (b"ActiveLow\0".as_ptr() as *mut u8) as *const u8, (b"ActiveBoth\0".as_ptr() as *mut u8) as *const u8, (b"Reserved\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_ll_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"ActiveHigh".as_ptr() as *const u8,
+        c"ActiveLow".as_ptr() as *const u8,
+        c"ActiveBoth".as_ptr() as *const u8,
+        c"Reserved".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_max_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"MaxNotFixed\0".as_ptr() as *mut u8) as *const u8, (b"MaxFixed\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_max_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"MaxNotFixed".as_ptr() as *const u8, c"MaxFixed".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_mem_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"NonCacheable\0".as_ptr() as *mut u8) as *const u8, (b"Cacheable\0".as_ptr() as *mut u8) as *const u8, (b"WriteCombining\0".as_ptr() as *mut u8) as *const u8, (b"Prefetchable\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_mem_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"NonCacheable".as_ptr() as *const u8,
+        c"Cacheable".as_ptr() as *const u8,
+        c"WriteCombining".as_ptr() as *const u8,
+        c"Prefetchable".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_min_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"MinNotFixed\0".as_ptr() as *mut u8) as *const u8, (b"MinFixed\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_min_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"MinNotFixed".as_ptr() as *const u8, c"MinFixed".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_mtp_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"AddressRangeMemory\0".as_ptr() as *mut u8) as *const u8, (b"AddressRangeReserved\0".as_ptr() as *mut u8) as *const u8, (b"AddressRangeACPI\0".as_ptr() as *mut u8) as *const u8, (b"AddressRangeNVS\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_mtp_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"AddressRangeMemory".as_ptr() as *const u8,
+        c"AddressRangeReserved".as_ptr() as *const u8,
+        c"AddressRangeACPI".as_ptr() as *const u8,
+        c"AddressRangeNVS".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_phy_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"Type C\0".as_ptr() as *mut u8) as *const u8, (b"Type D\0".as_ptr() as *mut u8) as *const u8, (b"Unknown Type\0".as_ptr() as *mut u8) as *const u8, (b"Unknown Type\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_phy_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"Type C".as_ptr() as *const u8,
+        c"Type D".as_ptr() as *const u8,
+        c"Unknown Type".as_ptr() as *const u8,
+        c"Unknown Type".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_rng_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"InvalidRanges\0".as_ptr() as *mut u8) as *const u8, (b"NonISAOnlyRanges\0".as_ptr() as *mut u8) as *const u8, (b"ISAOnlyRanges\0".as_ptr() as *mut u8) as *const u8, (b"EntireRange\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_rng_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"InvalidRanges".as_ptr() as *const u8,
+        c"NonISAOnlyRanges".as_ptr() as *const u8,
+        c"ISAOnlyRanges".as_ptr() as *const u8,
+        c"EntireRange".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_rw_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"ReadOnly\0".as_ptr() as *mut u8) as *const u8, (b"ReadWrite\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_rw_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"ReadOnly".as_ptr() as *const u8, c"ReadWrite".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_shr_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"Exclusive\0".as_ptr() as *mut u8) as *const u8, (b"Shared\0".as_ptr() as *mut u8) as *const u8, (b"ExclusiveAndWake\0".as_ptr() as *mut u8) as *const u8, (b"SharedAndWake\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_shr_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"Exclusive".as_ptr() as *const u8,
+        c"Shared".as_ptr() as *const u8,
+        c"ExclusiveAndWake".as_ptr() as *const u8,
+        c"SharedAndWake".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_siz_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"Transfer8\0".as_ptr() as *mut u8) as *const u8, (b"Transfer8_16\0".as_ptr() as *mut u8) as *const u8, (b"Transfer16\0".as_ptr() as *mut u8) as *const u8, (b"InvalidSize\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_siz_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"Transfer8".as_ptr() as *const u8,
+        c"Transfer8_16".as_ptr() as *const u8,
+        c"Transfer16".as_ptr() as *const u8,
+        c"InvalidSize".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_trs_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"DenseTranslation\0".as_ptr() as *mut u8) as *const u8, (b"SparseTranslation\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_trs_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [
+        c"DenseTranslation".as_ptr() as *const u8,
+        c"SparseTranslation".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_ttp_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"TypeStatic\0".as_ptr() as *mut u8) as *const u8, (b"TypeTranslation\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_ttp_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"TypeStatic".as_ptr() as *const u8, c"TypeTranslation".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_typ_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"Compatibility\0".as_ptr() as *mut u8) as *const u8, (b"TypeA\0".as_ptr() as *mut u8) as *const u8, (b"TypeB\0".as_ptr() as *mut u8) as *const u8, (b"TypeF\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_typ_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"Compatibility".as_ptr() as *const u8,
+        c"TypeA".as_ptr() as *const u8,
+        c"TypeB".as_ptr() as *const u8,
+        c"TypeF".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_ppc_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"PullDefault\0".as_ptr() as *mut u8) as *const u8, (b"PullUp\0".as_ptr() as *mut u8) as *const u8, (b"PullDown\0".as_ptr() as *mut u8) as *const u8, (b"PullNone\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_ppc_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"PullDefault".as_ptr() as *const u8,
+        c"PullUp".as_ptr() as *const u8,
+        c"PullDown".as_ptr() as *const u8,
+        c"PullNone".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_ior_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"IoRestrictionNone\0".as_ptr() as *mut u8) as *const u8, (b"IoRestrictionInputOnly\0".as_ptr() as *mut u8) as *const u8, (b"IoRestrictionOutputOnly\0".as_ptr() as *mut u8) as *const u8, (b"IoRestrictionNoneAndPreserve\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_ior_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"IoRestrictionNone".as_ptr() as *const u8,
+        c"IoRestrictionInputOnly".as_ptr() as *const u8,
+        c"IoRestrictionOutputOnly".as_ptr() as *const u8,
+        c"IoRestrictionNoneAndPreserve".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_dts_decode: __SlateAlign16<[*const u8; 6]> = __SlateAlign16([(b"Width8bit\0".as_ptr() as *mut u8) as *const u8, (b"Width16bit\0".as_ptr() as *mut u8) as *const u8, (b"Width32bit\0".as_ptr() as *mut u8) as *const u8, (b"Width64bit\0".as_ptr() as *mut u8) as *const u8, (b"Width128bit\0".as_ptr() as *mut u8) as *const u8, (b"Width256bit\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_dts_decode: __SlateAlign16<[*const u8; 6]> = __SlateAlign16(
+    [
+        c"Width8bit".as_ptr() as *const u8,
+        c"Width16bit".as_ptr() as *const u8,
+        c"Width32bit".as_ptr() as *const u8,
+        c"Width64bit".as_ptr() as *const u8,
+        c"Width128bit".as_ptr() as *const u8,
+        c"Width256bit".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_ct_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"Interrupt\0".as_ptr() as *mut u8) as *const u8, (b"I/O\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_ct_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"Interrupt".as_ptr() as *const u8, c"I/O".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_sbt_decode: __SlateAlign16<[*const u8; 5]> = __SlateAlign16([(b"/* UNKNOWN serial bus type */\0".as_ptr() as *mut u8) as *const u8, (b"I2C\0".as_ptr() as *mut u8) as *const u8, (b"SPI\0".as_ptr() as *mut u8) as *const u8, (b"UART\0".as_ptr() as *mut u8) as *const u8, (b"CSI2\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_sbt_decode: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"/* UNKNOWN serial bus type */".as_ptr() as *const u8,
+        c"I2C".as_ptr() as *const u8,
+        c"SPI".as_ptr() as *const u8,
+        c"UART".as_ptr() as *const u8,
+        c"CSI2".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_am_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"AddressingMode7Bit\0".as_ptr() as *mut u8) as *const u8, (b"AddressingMode10Bit\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_am_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [
+        c"AddressingMode7Bit".as_ptr() as *const u8,
+        c"AddressingMode10Bit".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_sm_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"ControllerInitiated\0".as_ptr() as *mut u8) as *const u8, (b"DeviceInitiated\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_sm_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [
+        c"ControllerInitiated".as_ptr() as *const u8,
+        c"DeviceInitiated".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_wm_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"FourWireMode\0".as_ptr() as *mut u8) as *const u8, (b"ThreeWireMode\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_wm_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"FourWireMode".as_ptr() as *const u8, c"ThreeWireMode".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_cph_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"ClockPhaseFirst\0".as_ptr() as *mut u8) as *const u8, (b"ClockPhaseSecond\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_cph_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"ClockPhaseFirst".as_ptr() as *const u8, c"ClockPhaseSecond".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_cpo_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"ClockPolarityLow\0".as_ptr() as *mut u8) as *const u8, (b"ClockPolarityHigh\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_cpo_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [
+        c"ClockPolarityLow".as_ptr() as *const u8,
+        c"ClockPolarityHigh".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_dp_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"PolarityLow\0".as_ptr() as *mut u8) as *const u8, (b"PolarityHigh\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_dp_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"PolarityLow".as_ptr() as *const u8, c"PolarityHigh".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_ed_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"LittleEndian\0".as_ptr() as *mut u8) as *const u8, (b"BigEndian\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_ed_decode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"LittleEndian".as_ptr() as *const u8, c"BigEndian".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_bpb_decode: __SlateAlign16<[*const u8; 8]> = __SlateAlign16([(b"DataBitsFive\0".as_ptr() as *mut u8) as *const u8, (b"DataBitsSix\0".as_ptr() as *mut u8) as *const u8, (b"DataBitsSeven\0".as_ptr() as *mut u8) as *const u8, (b"DataBitsEight\0".as_ptr() as *mut u8) as *const u8, (b"DataBitsNine\0".as_ptr() as *mut u8) as *const u8, (b"/* UNKNOWN Bits per byte */\0".as_ptr() as *mut u8) as *const u8, (b"/* UNKNOWN Bits per byte */\0".as_ptr() as *mut u8) as *const u8, (b"/* UNKNOWN Bits per byte */\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_bpb_decode: __SlateAlign16<[*const u8; 8]> = __SlateAlign16(
+    [
+        c"DataBitsFive".as_ptr() as *const u8,
+        c"DataBitsSix".as_ptr() as *const u8,
+        c"DataBitsSeven".as_ptr() as *const u8,
+        c"DataBitsEight".as_ptr() as *const u8,
+        c"DataBitsNine".as_ptr() as *const u8,
+        c"/* UNKNOWN Bits per byte */".as_ptr() as *const u8,
+        c"/* UNKNOWN Bits per byte */".as_ptr() as *const u8,
+        c"/* UNKNOWN Bits per byte */".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_sb_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"StopBitsZero\0".as_ptr() as *mut u8) as *const u8, (b"StopBitsOne\0".as_ptr() as *mut u8) as *const u8, (b"StopBitsOnePlusHalf\0".as_ptr() as *mut u8) as *const u8, (b"StopBitsTwo\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_sb_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"StopBitsZero".as_ptr() as *const u8,
+        c"StopBitsOne".as_ptr() as *const u8,
+        c"StopBitsOnePlusHalf".as_ptr() as *const u8,
+        c"StopBitsTwo".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_fc_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"FlowControlNone\0".as_ptr() as *mut u8) as *const u8, (b"FlowControlHardware\0".as_ptr() as *mut u8) as *const u8, (b"FlowControlXON\0".as_ptr() as *mut u8) as *const u8, (b"/* UNKNOWN flow control keyword */\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_fc_decode: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"FlowControlNone".as_ptr() as *const u8,
+        c"FlowControlHardware".as_ptr() as *const u8,
+        c"FlowControlXON".as_ptr() as *const u8,
+        c"/* UNKNOWN flow control keyword */".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_pt_decode: __SlateAlign16<[*const u8; 8]> = __SlateAlign16([(b"ParityTypeNone\0".as_ptr() as *mut u8) as *const u8, (b"ParityTypeEven\0".as_ptr() as *mut u8) as *const u8, (b"ParityTypeOdd\0".as_ptr() as *mut u8) as *const u8, (b"ParityTypeMark\0".as_ptr() as *mut u8) as *const u8, (b"ParityTypeSpace\0".as_ptr() as *mut u8) as *const u8, (b"/* UNKNOWN parity keyword */\0".as_ptr() as *mut u8) as *const u8, (b"/* UNKNOWN parity keyword */\0".as_ptr() as *mut u8) as *const u8, (b"/* UNKNOWN parity keyword */\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_pt_decode: __SlateAlign16<[*const u8; 8]> = __SlateAlign16(
+    [
+        c"ParityTypeNone".as_ptr() as *const u8,
+        c"ParityTypeEven".as_ptr() as *const u8,
+        c"ParityTypeOdd".as_ptr() as *const u8,
+        c"ParityTypeMark".as_ptr() as *const u8,
+        c"ParityTypeSpace".as_ptr() as *const u8,
+        c"/* UNKNOWN parity keyword */".as_ptr() as *const u8,
+        c"/* UNKNOWN parity keyword */".as_ptr() as *const u8,
+        c"/* UNKNOWN parity keyword */".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_ptyp_decode: __SlateAlign16<[*const u8; 14]> = __SlateAlign16([(b"Default\0".as_ptr() as *mut u8) as *const u8, (b"Bias Pull-up\0".as_ptr() as *mut u8) as *const u8, (b"Bias Pull-down\0".as_ptr() as *mut u8) as *const u8, (b"Bias Default\0".as_ptr() as *mut u8) as *const u8, (b"Bias Disable\0".as_ptr() as *mut u8) as *const u8, (b"Bias High Impedance\0".as_ptr() as *mut u8) as *const u8, (b"Bias Bus Hold\0".as_ptr() as *mut u8) as *const u8, (b"Drive Open Drain\0".as_ptr() as *mut u8) as *const u8, (b"Drive Open Source\0".as_ptr() as *mut u8) as *const u8, (b"Drive Push Pull\0".as_ptr() as *mut u8) as *const u8, (b"Drive Strength\0".as_ptr() as *mut u8) as *const u8, (b"Slew Rate\0".as_ptr() as *mut u8) as *const u8, (b"Input Debounce\0".as_ptr() as *mut u8) as *const u8, (b"Input Schmitt Trigger\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_ptyp_decode: __SlateAlign16<[*const u8; 14]> = __SlateAlign16(
+    [
+        c"Default".as_ptr() as *const u8,
+        c"Bias Pull-up".as_ptr() as *const u8,
+        c"Bias Pull-down".as_ptr() as *const u8,
+        c"Bias Default".as_ptr() as *const u8,
+        c"Bias Disable".as_ptr() as *const u8,
+        c"Bias High Impedance".as_ptr() as *const u8,
+        c"Bias Bus Hold".as_ptr() as *const u8,
+        c"Drive Open Drain".as_ptr() as *const u8,
+        c"Drive Open Source".as_ptr() as *const u8,
+        c"Drive Push Pull".as_ptr() as *const u8,
+        c"Drive Strength".as_ptr() as *const u8,
+        c"Slew Rate".as_ptr() as *const u8,
+        c"Input Debounce".as_ptr() as *const u8,
+        c"Input Schmitt Trigger".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_clock_input_mode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16([(b"Fixed\0".as_ptr() as *mut u8) as *const u8, (b"Variable\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_clock_input_mode: __SlateAlign16<[*const u8; 2]> = __SlateAlign16(
+    [c"Fixed".as_ptr() as *const u8, c"Variable".as_ptr() as *const u8],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_clock_input_scale: __SlateAlign16<[*const u8; 3]> = __SlateAlign16([(b"Hz\0".as_ptr() as *mut u8) as *const u8, (b"KHz\0".as_ptr() as *mut u8) as *const u8, (b"MHz\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_clock_input_scale: __SlateAlign16<[*const u8; 3]> = __SlateAlign16(
+    [
+        c"Hz".as_ptr() as *const u8,
+        c"KHz".as_ptr() as *const u8,
+        c"MHz".as_ptr() as *const u8,
+    ],
+);
 
-static _acpi_module_name: [u8; 12] = [117, 116, 114, 101, 115, 100, 101, 99, 111, 100, 101, 0];
+static _acpi_module_name: [u8; 12] = *b"utresdecode\0";
 
 // GPIO connection type
 // Serial bus type

@@ -2516,6 +2516,8 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const IVHD_SPECIAL_IOAPIC: i32 = 1i32;
+
 unsafe extern "C" {
     fn dmi_check_system(arg0: *const dmi_system_id) -> i32;
     fn add_special_device(arg0: u8, arg1: u8, arg2: *mut u32, arg3: bool) -> i32;
@@ -2532,7 +2534,6 @@ struct dmi_strmatch {
     substr: [u8; 79],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dmi_system_id {
@@ -2541,7 +2542,6 @@ struct dmi_system_id {
     matches: [dmi_strmatch; 4],
     driver_data: *mut (),
 }
-
 
 // Quirks for AMD IOMMU
 //
@@ -2553,12 +2553,20 @@ struct ivrs_quirk_entry {
     devid: u32,
 }
 
+const DMI_SYS_VENDOR: u32 = 6;
+
+const DMI_PRODUCT_NAME: u32 = 7;
+
+const DELL_INSPIRON_7375: u32 = 0;
+
+const DELL_LATITUDE_5495: u32 = 1;
+
+const LENOVO_IDEAPAD_330S_15ARR: u32 = 2;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2574,132 +2582,187 @@ mod __slate_bits {
 /// ivrs_ioapic[4]=00:14.0
 /// ivrs_ioapic[32]=00:14.0
 #[unsafe(link_section = ".init.rodata")]
-static ivrs_ioapic_quirks: __SlateAlign16<[[ivrs_quirk_entry; 3]; 4]> = __SlateAlign16([[{
-let mut __t0: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
-__t0.id = 4u8;
-__t0.devid = 160u32;
-__t0
-}, {
-let mut __t1: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
-__t1.id = 5u8;
-__t1.devid = 2u32;
-__t1
-}, {
-let mut __t2: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
-__t2
-}], {
-let mut __t3: [ivrs_quirk_entry; 3] = unsafe { core::mem::zeroed() };
-__t3[0] = {
-let mut __t4: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
-__t4.id = 4u8;
-__t4.devid = 160u32;
-__t4
-};
-__t3[1] = {
-let mut __t5: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
-__t5
-};
-__t3
-}, {
-let mut __t6: [ivrs_quirk_entry; 3] = unsafe { core::mem::zeroed() };
-__t6[0] = {
-let mut __t7: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
-__t7.id = 32u8;
-__t7.devid = 160u32;
-__t7
-};
-__t6[1] = {
-let mut __t8: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
-__t8
-};
-__t6
-}, {
-let mut __t9: [ivrs_quirk_entry; 3] = unsafe { core::mem::zeroed() };
-__t9
-}]);
+static ivrs_ioapic_quirks: __SlateAlign16<[[ivrs_quirk_entry; 3]; 4]> = __SlateAlign16(
+    [
+        [
+            {
+                let mut __t0: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
+                __t0.id = 4u8;
+                __t0.devid = 0xa0u32;
+                __t0
+            },
+            {
+                let mut __t1: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
+                __t1.id = 5u8;
+                __t1.devid = 0x2u32;
+                __t1
+            },
+            {
+                let mut __t2: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
+                __t2
+            },
+        ],
+        {
+            let mut __t3: [ivrs_quirk_entry; 3] = unsafe { core::mem::zeroed() };
+            __t3[0] = {
+                let mut __t4: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
+                __t4.id = 4u8;
+                __t4.devid = 0xa0u32;
+                __t4
+            };
+            __t3[1] = {
+                let mut __t5: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
+                __t5
+            };
+            __t3
+        },
+        {
+            let mut __t6: [ivrs_quirk_entry; 3] = unsafe { core::mem::zeroed() };
+            __t6[0] = {
+                let mut __t7: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
+                __t7.id = 32u8;
+                __t7.devid = 0xa0u32;
+                __t7
+            };
+            __t6[1] = {
+                let mut __t8: ivrs_quirk_entry = unsafe { core::mem::zeroed() };
+                __t8
+            };
+            __t6
+        },
+        {
+            let mut __t9: [ivrs_quirk_entry; 3] = unsafe { core::mem::zeroed() };
+            __t9
+        },
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn ivrs_ioapic_quirk_cb(d: *const dmi_system_id) -> i32 {
-let mut i: *const ivrs_quirk_entry = unsafe { core::mem::zeroed() };
-i = (unsafe { (*d).driver_data }) as *const ivrs_quirk_entry;
-while ((unsafe { (*i).id }) as i32) != 0 && (unsafe { (*i).devid }) != 0 {
-unsafe { add_special_device(1u8, (*i).id, core::ptr::addr_of!((*i).devid) as *mut u32, false) };
-let __v1: *const ivrs_quirk_entry = i;
-i = __v1.wrapping_offset(1 as isize);
-}
-0
+    let mut i: *const ivrs_quirk_entry = core::ptr::null();
+    i = unsafe { (*d).driver_data as *const ivrs_quirk_entry };
+    while (unsafe { (*i).id as i32 }) != 0 && (unsafe { (*i).devid }) != 0 {
+        unsafe {
+            add_special_device(
+                IVHD_SPECIAL_IOAPIC as u8,
+                (*i).id,
+                core::ptr::addr_of!((*i).devid) as *mut u32,
+                false,
+            )
+        };
+        i = i.wrapping_offset(1 as isize);
+    }
+    0
 }
 
 /// Acer Aspire A315-41 requires the very same workaround as
 /// Dell Latitude 5495
 #[unsafe(link_section = ".init.rodata")]
-static ivrs_quirks: __SlateAlign16<[dmi_system_id; 5]> = __SlateAlign16([dmi_system_id { callback: Some(ivrs_ioapic_quirk_cb), ident: (b"Dell Inspiron 7375\0".as_ptr() as *mut u8) as *const u8, matches: {
-let mut __t0: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t0[0] = {
-let mut __t1: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t1.__slate_bits_0.__set_slot(6u8);
-__t1.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t1
-};
-__t0[1] = {
-let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t2.__slate_bits_0.__set_slot(7u8);
-__t2.substr = [73u8, 110u8, 115u8, 112u8, 105u8, 114u8, 111u8, 110u8, 32u8, 55u8, 51u8, 55u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t2
-};
-__t0
-}, driver_data: unsafe { core::ptr::addr_of!(ivrs_ioapic_quirks.0) as *const [ivrs_quirk_entry; 3] }.wrapping_offset(0i32 as isize) as *mut () }, dmi_system_id { callback: Some(ivrs_ioapic_quirk_cb), ident: (b"Dell Latitude 5495\0".as_ptr() as *mut u8) as *const u8, matches: {
-let mut __t3: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t3[0] = {
-let mut __t4: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t4.__slate_bits_0.__set_slot(6u8);
-__t4.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t4
-};
-__t3[1] = {
-let mut __t5: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t5.__slate_bits_0.__set_slot(7u8);
-__t5.substr = [76u8, 97u8, 116u8, 105u8, 116u8, 117u8, 100u8, 101u8, 32u8, 53u8, 52u8, 57u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t5
-};
-__t3
-}, driver_data: unsafe { core::ptr::addr_of!(ivrs_ioapic_quirks.0) as *const [ivrs_quirk_entry; 3] }.wrapping_offset(1i32 as isize) as *mut () }, dmi_system_id { callback: Some(ivrs_ioapic_quirk_cb), ident: (b"Acer Aspire A315-41\0".as_ptr() as *mut u8) as *const u8, matches: {
-let mut __t6: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t6[0] = {
-let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t7.__slate_bits_0.__set_slot(6u8);
-__t7.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t7
-};
-__t6[1] = {
-let mut __t8: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t8.__slate_bits_0.__set_slot(7u8);
-__t8.substr = [65u8, 115u8, 112u8, 105u8, 114u8, 101u8, 32u8, 65u8, 51u8, 49u8, 53u8, 45u8, 52u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t8
-};
-__t6
-}, driver_data: unsafe { core::ptr::addr_of!(ivrs_ioapic_quirks.0) as *const [ivrs_quirk_entry; 3] }.wrapping_offset(1i32 as isize) as *mut () }, dmi_system_id { callback: Some(ivrs_ioapic_quirk_cb), ident: (b"Lenovo ideapad 330S-15ARR\0".as_ptr() as *mut u8) as *const u8, matches: {
-let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t9[0] = {
-let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t10.__slate_bits_0.__set_slot(6u8);
-__t10.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t10
-};
-__t9[1] = {
-let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t11.__slate_bits_0.__set_slot(7u8);
-__t11.substr = [56u8, 49u8, 70u8, 66u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t11
-};
-__t9
-}, driver_data: unsafe { core::ptr::addr_of!(ivrs_ioapic_quirks.0) as *const [ivrs_quirk_entry; 3] }.wrapping_offset(2i32 as isize) as *mut () }, {
-let mut __t12: dmi_system_id = unsafe { core::mem::zeroed() };
-__t12
-}]);
+static ivrs_quirks: __SlateAlign16<[dmi_system_id; 5]> = __SlateAlign16(
+    [
+        dmi_system_id {
+            callback: Some(ivrs_ioapic_quirk_cb),
+            ident: c"Dell Inspiron 7375".as_ptr() as *const u8,
+            matches: {
+                let mut __t0: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t0[0] = {
+                    let mut __t1: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t1.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t1.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t1
+                };
+                __t0[1] = {
+                    let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t2.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t2.substr = *b"Inspiron 7375\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t2
+                };
+                __t0
+            },
+            driver_data: (core::ptr::addr_of!(ivrs_ioapic_quirks.0)
+                    as *const [ivrs_quirk_entry; 3])
+                .wrapping_offset((DELL_INSPIRON_7375 as i32) as isize) as *mut (),
+        },
+        dmi_system_id {
+            callback: Some(ivrs_ioapic_quirk_cb),
+            ident: c"Dell Latitude 5495".as_ptr() as *const u8,
+            matches: {
+                let mut __t3: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t3[0] = {
+                    let mut __t4: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t4.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t4.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t4
+                };
+                __t3[1] = {
+                    let mut __t5: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t5.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t5.substr = *b"Latitude 5495\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t5
+                };
+                __t3
+            },
+            driver_data: (core::ptr::addr_of!(ivrs_ioapic_quirks.0)
+                    as *const [ivrs_quirk_entry; 3])
+                .wrapping_offset((DELL_LATITUDE_5495 as i32) as isize) as *mut (),
+        },
+        dmi_system_id {
+            callback: Some(ivrs_ioapic_quirk_cb),
+            ident: c"Acer Aspire A315-41".as_ptr() as *const u8,
+            matches: {
+                let mut __t6: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t6[0] = {
+                    let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t7.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t7.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t7
+                };
+                __t6[1] = {
+                    let mut __t8: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t8.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t8.substr = *b"Aspire A315-41\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t8
+                };
+                __t6
+            },
+            driver_data: (core::ptr::addr_of!(ivrs_ioapic_quirks.0)
+                    as *const [ivrs_quirk_entry; 3])
+                .wrapping_offset((DELL_LATITUDE_5495 as i32) as isize) as *mut (),
+        },
+        dmi_system_id {
+            callback: Some(ivrs_ioapic_quirk_cb),
+            ident: c"Lenovo ideapad 330S-15ARR".as_ptr() as *const u8,
+            matches: {
+                let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t9[0] = {
+                    let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t10.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t10.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t10
+                };
+                __t9[1] = {
+                    let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t11.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t11.substr = *b"81FB\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t11
+                };
+                __t9
+            },
+            driver_data: (core::ptr::addr_of!(ivrs_ioapic_quirks.0)
+                    as *const [ivrs_quirk_entry; 3])
+                .wrapping_offset((LENOVO_IDEAPAD_330S_15ARR as i32) as isize) as *mut (),
+        },
+        {
+            let mut __t12: dmi_system_id = unsafe { core::mem::zeroed() };
+            __t12
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn amd_iommu_apply_ivrs_quirks() {
-unsafe { dmi_check_system(core::ptr::addr_of!(ivrs_quirks.0) as *const dmi_system_id) };
+    unsafe {
+        dmi_check_system(core::ptr::addr_of!(ivrs_quirks.0) as *const dmi_system_id)
+    };
 }

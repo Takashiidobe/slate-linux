@@ -1762,7 +1762,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Byte/Word/Dword/Zero/One/Ones
 // byte_const, multiple data_term/Constant/super_name
 // Name, multiple Node
 // Name, multiple Node
@@ -1787,52 +1786,91 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__32 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__93!(*mut (), $pointer);
-};
+const ACPI_DESC_TYPE_NAMED: i32 = 0x0fi32;
+
+const ACPI_DESC_TYPE_OPERAND: i32 = 0x0ei32;
+
+macro_rules! ACPI_DO_DEBUG_PRINT__2 {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print_raw(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
-macro_rules! ACPI_GET_DESCRIPTOR_TYPE__2 {
-($d:expr) => {
-unsafe { (*(($d) as *mut acpi_descriptor)).common.descriptor_type }
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__34 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__11!(*mut (), $pointer);
+    };
 }
 
 macro_rules! ACPI_GET_DESCRIPTOR_TYPE {
-($d:expr) => {
-unsafe { (*((($d) as *mut ()) as *mut acpi_descriptor)).common.descriptor_type }
-};
+    ($d:expr) => {
+        unsafe { (*((($d) as *mut ()) as *mut acpi_descriptor)).common.descriptor_type }
+    };
+}
+
+macro_rules! ACPI_GET_DESCRIPTOR_TYPE__2 {
+    ($d:expr) => {
+        unsafe { (*(($d) as *mut acpi_descriptor)).common.descriptor_type }
+    };
 }
 
 macro_rules! ACPI_HIDWORD {
-($integer64:expr) => {
-((($integer64) as u64) >> 32i32) as u32
-};
+    ($integer64:expr) => {
+        ((($integer64) as u64) >> 32i32) as u32
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_LODWORD {
-($integer64:expr) => {
-(($integer64) as u64) as u32
-};
+macro_rules! ACPI_LODWORD__2 {
+    ($integer64:expr) => {
+        ($integer64) as u32
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__93 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(48u32, c"acpi_ex_do_debug_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, (($param) as $type) as *const ()) };
-};
+const ACPI_LV_DEBUG_OBJECT: i32 = 0x00000002i32;
+
+macro_rules! ACPI_TRACE_ENTRY__11 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                48u32,
+                c"acpi_ex_do_debug_object".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
+
+const ACPI_TYPE_INTEGER: i32 = 0x01i32;
+
+const ACPI_TYPE_STRING: i32 = 0x02i32;
+
+const DB_BYTE_DISPLAY: i32 = 0x01i32;
 
 unsafe extern "C" {
     static mut acpi_gbl_enable_aml_debug_object: u8;
@@ -1842,11 +1880,25 @@ unsafe extern "C" {
     static mut acpi_gbl_integer_byte_width: u8;
     fn acpi_os_get_timer() -> u64;
     fn acpi_os_printf(arg0: *const u8, ...);
-    fn acpi_debug_print_raw(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print_raw(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_get_type_name(arg0: u32) -> *const u8;
     fn acpi_ut_get_reference_name(arg0: *mut acpi_operand_object) -> *const u8;
     fn acpi_ut_get_object_type_name(arg0: *mut acpi_operand_object) -> *const u8;
-    fn acpi_ut_trace_ptr(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const ());
+    fn acpi_ut_trace_ptr(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const (),
+    );
     fn acpi_ut_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
     fn acpi_ut_dump_buffer(arg0: *mut u8, arg1: u32, arg2: u32, arg3: u32);
     fn acpi_ut_valid_internal_object(arg0: *mut ()) -> u8;
@@ -1863,7 +1915,6 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_namespace_node {
@@ -1878,7 +1929,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1889,14 +1939,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1905,7 +1953,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1918,14 +1965,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1938,7 +1983,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1957,7 +2001,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -1966,7 +2009,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -1979,7 +2021,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -1990,7 +2031,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2008,7 +2048,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2024,7 +2063,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2035,7 +2073,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2052,7 +2089,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2067,7 +2103,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2079,14 +2114,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2102,7 +2135,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2117,7 +2149,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2130,7 +2161,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2141,7 +2171,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2182,7 +2211,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2204,7 +2232,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2250,7 +2277,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2258,7 +2284,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2275,7 +2300,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2290,7 +2314,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2302,7 +2325,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2320,7 +2342,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2335,7 +2356,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2352,7 +2372,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2363,7 +2382,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2384,7 +2402,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2401,7 +2418,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2423,7 +2439,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2439,7 +2454,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2453,14 +2467,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2475,7 +2487,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2492,7 +2503,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2504,7 +2514,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2538,7 +2547,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2563,7 +2571,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2584,7 +2591,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2607,7 +2613,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2629,7 +2634,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2644,7 +2648,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2665,7 +2668,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2685,7 +2687,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2701,7 +2702,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2714,7 +2714,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2725,7 +2724,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2758,14 +2756,12 @@ union acpi_operand_object {
     node: acpi_namespace_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_common_descriptor {
     common_pointer: *mut (),
     descriptor_type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2775,7 +2771,6 @@ union acpi_descriptor {
     node: acpi_namespace_node,
     op: acpi_parse_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2834,8 +2829,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 8] = [101, 120, 100, 101, 98, 117, 103, 0];
+static _acpi_module_name: [u8; 8] = *b"exdebug\0";
 
 /// FUNCTION:    acpi_ex_do_debug_object
 ///
@@ -2855,190 +2849,400 @@ static _acpi_module_name: [u8; 8] = [101, 120, 100, 101, 98, 117, 103, 0];
 /// operational case, stores to the debug object are ignored but can be easily
 /// enabled if necessary.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_do_debug_object(source_desc: *mut acpi_operand_object, level: u32, index: u32) {
-let mut i: u32 = 0;
-let mut timer: u32 = 0;
-let mut value: u32 = 0;
-ACPI_FUNCTION_TRACE_PTR__32!(source_desc);
-// Output must be enabled via the debug_object global or the dbg_level
-if (unsafe { acpi_gbl_enable_aml_debug_object }) == 0 && (unsafe { acpi_dbg_level }) & 2 == 0 {
-loop {
-unsafe { acpi_ut_exit(54u32, c"acpi_ex_do_debug_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-return;
-}
-}
-// Newline -- don't emit the line header
-if !source_desc.is_null() && (ACPI_GET_DESCRIPTOR_TYPE!(source_desc) as i32) == 14 && ((unsafe { (*source_desc).common.r#type }) as i32) == 2 {
-if (unsafe { (*source_desc).string.length }) == 1 && ((unsafe { *(*source_desc).string.pointer }) as i32) == 10 {
-unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
-loop {
-unsafe { acpi_ut_exit(65u32, c"acpi_ex_do_debug_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-return;
-}
-}
-}
-// Print line header as long as we are not in the middle of an
-// object display
-if !(level > 0 && index == 0) {
-if (unsafe { acpi_gbl_display_debug_timer }) != 0 {
-// We will emit the current timer value (in microseconds) with each
-// debug output. Only need the lower 26 bits. This allows for 67
-// million microseconds or 67 seconds before rollover.
-//
-// Convert 100 nanosecond units to microseconds
-timer = ((unsafe { acpi_os_get_timer() }) as u32) / 10;
-timer &= 67108863;
-unsafe { acpi_os_printf(c"ACPI Debug: T=0x%8.8X %*s".as_ptr() as *const u8, timer, level, c" ".as_ptr() as *mut u8) };
-} else {
-unsafe { acpi_os_printf(c"ACPI Debug: %*s".as_ptr() as *const u8, level, c" ".as_ptr() as *mut u8) };
-}
-}
-// Display the index for package output only
-if index > 0 {
-unsafe { acpi_os_printf(c"(%.2u) ".as_ptr() as *const u8, index.wrapping_sub(1)) };
-}
-if source_desc.is_null() {
-unsafe { acpi_os_printf(c"[Null Object]\n".as_ptr() as *const u8) };
-loop {
-unsafe { acpi_ut_exit(100u32, c"acpi_ex_do_debug_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-return;
-}
-}
-if (ACPI_GET_DESCRIPTOR_TYPE!(source_desc) as i32) == 14 {
-// No object type prefix needed for integers and strings
-if ((unsafe { (*source_desc).common.r#type }) as i32) != 1 && ((unsafe { (*source_desc).common.r#type }) as i32) != 2 {
-unsafe { acpi_os_printf(c"%s ".as_ptr() as *const u8, acpi_ut_get_object_type_name(source_desc)) };
-}
-if (unsafe { acpi_ut_valid_internal_object(source_desc as *mut ()) }) == 0 {
-unsafe { acpi_os_printf(c"%p, Invalid Internal Object!\n".as_ptr() as *const u8, source_desc) };
-loop {
-unsafe { acpi_ut_exit(117u32, c"acpi_ex_do_debug_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-return;
-}
-}
-} else {
-if (ACPI_GET_DESCRIPTOR_TYPE!(source_desc) as i32) == 15 {
-unsafe { acpi_os_printf(c"%s (Node %p)\n".as_ptr() as *const u8, acpi_ut_get_type_name((*(source_desc as *mut acpi_namespace_node)).r#type as u32), source_desc) };
-loop {
-unsafe { acpi_ut_exit(126u32, c"acpi_ex_do_debug_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-return;
-}
-} else {
-loop {
-unsafe { acpi_ut_exit(128u32, c"acpi_ex_do_debug_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-return;
-}
-}
-}
-// source_desc is of type ACPI_DESC_TYPE_OPERAND
-match (unsafe { (*source_desc).common.r#type }) as i32 {
-1 => {
-if ((unsafe { acpi_gbl_integer_byte_width }) as i32) == 4 {
-unsafe { acpi_os_printf(c"0x%8.8X\n".as_ptr() as *const u8, (*source_desc).integer.value as u32) };
-} else {
-unsafe { acpi_os_printf(c"0x%8.8X%8.8X\n".as_ptr() as *const u8, ACPI_HIDWORD!(unsafe { (*source_desc).integer.value }), ACPI_LODWORD!(unsafe { (*source_desc).integer.value })) };
-}
-// Output correct integer width
-}
-3 => {
-unsafe { acpi_os_printf(c"[0x%.2X]\n".as_ptr() as *const u8, (*source_desc).buffer.length) };
-unsafe { acpi_ut_dump_buffer((*source_desc).buffer.pointer, if (*source_desc).buffer.length < 256 { (*source_desc).buffer.length } else { 256u32 }, 1u32, 0u32) };
-}
-2 => {
-unsafe { acpi_os_printf(c"\"%s\"\n".as_ptr() as *const u8, (*source_desc).string.pointer) };
-}
-4 => {
-unsafe { acpi_os_printf(c"(Contains 0x%.2X Elements):\n".as_ptr() as *const u8, (*source_desc).package.count) };
-// Output the entire contents of the package
-i = 0;
-while i < unsafe { (*source_desc).package.count } {
-acpi_ex_do_debug_object(unsafe { *unsafe { (*source_desc).package.elements }.wrapping_offset(i as isize) }, level.wrapping_add(4), i.wrapping_add(1));
-i = i.wrapping_add(1);
-}
-}
-20 => {
-unsafe { acpi_os_printf(c"[%s] ".as_ptr() as *const u8, acpi_ut_get_reference_name(source_desc)) };
-// Decode the reference
-// Case for ddb_handle
-match (unsafe { (*source_desc).reference.class }) as i32 {
-3 => {
-unsafe { acpi_os_printf(c"0x%X\n".as_ptr() as *const u8, (*source_desc).reference.value) };
-}
-4 => {
-unsafe { acpi_os_printf(c"Table Index 0x%X\n".as_ptr() as *const u8, (*source_desc).reference.value) }; // Case for ddb_handle
-loop {
-unsafe { acpi_ut_exit(194u32, c"acpi_ex_do_debug_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-return;
-}
-}
-_ => {
-}
-}
-unsafe { acpi_os_printf(c" ".as_ptr() as *const u8) };
-// Check for valid node first, then valid object
-if !unsafe { (*source_desc).reference.node }.is_null() {
-if (ACPI_GET_DESCRIPTOR_TYPE!(unsafe { (*source_desc).reference.node }) as i32) != 15 {
-unsafe { acpi_os_printf(c" %p - Not a valid namespace node\n".as_ptr() as *const u8, (*source_desc).reference.node) };
-} else {
-unsafe { acpi_os_printf(c"Node %p [%4.4s] ".as_ptr() as *const u8, (*source_desc).reference.node, (*(*source_desc).reference.node).name.ascii.as_mut_ptr() as *mut u8) };
-match (unsafe { (*(*source_desc).reference.node).r#type }) as i32 {
-6 => {
-// These types have no attached object
-unsafe { acpi_os_printf(c"Device\n".as_ptr() as *const u8) };
-}
-13 => {
-unsafe { acpi_os_printf(c"Thermal Zone\n".as_ptr() as *const u8) };
-}
-_ => {
-acpi_ex_do_debug_object(unsafe { (*(*source_desc).reference.node).object }, level.wrapping_add(4), 0u32);
-}
-}
-}
-} else {
-if !unsafe { (*source_desc).reference.object }.is_null() {
-if (ACPI_GET_DESCRIPTOR_TYPE__2!(unsafe { (*source_desc).reference.object }) as i32) == 15 {
-// Reference object is a namespace node
-acpi_ex_do_debug_object(ACPI_CAST_PTR!(acpi_operand_object, unsafe { (*source_desc).reference.object }), level.wrapping_add(4), 0u32);
-} else {
-let object_desc: *mut acpi_operand_object = (unsafe { (*source_desc).reference.object }) as *mut acpi_operand_object;
-value = unsafe { (*source_desc).reference.value };
-match (unsafe { (*object_desc).common.r#type }) as i32 {
-3 => {
-unsafe { acpi_os_printf(c"Buffer[%u] = 0x%2.2X\n".as_ptr() as *const u8, value, *(*source_desc).reference.index_pointer as i32) };
-}
-2 => {
-unsafe { acpi_os_printf(c"String[%u] = \"%c\" (0x%2.2X)\n".as_ptr() as *const u8, value, *(*source_desc).reference.index_pointer as i32, *(*source_desc).reference.index_pointer as i32) };
-}
-4 => {
-unsafe { acpi_os_printf(c"Package[%u] = ".as_ptr() as *const u8, value) };
-if unsafe { *(*source_desc).reference.r#where }.is_null() {
-unsafe { acpi_os_printf(c"[Uninitialized Package Element]\n".as_ptr() as *const u8) };
-} else {
-acpi_ex_do_debug_object(unsafe { *(*source_desc).reference.r#where }, level.wrapping_add(4), 0u32);
-}
-}
-_ => {
-unsafe { acpi_os_printf(c"Unknown Reference object type %X\n".as_ptr() as *const u8, (*object_desc).common.r#type as i32) };
-}
-}
-}
-}
-}
-}
-_ => {
-unsafe { acpi_os_printf(c"(Descriptor %p)\n".as_ptr() as *const u8, source_desc) };
-}
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print_raw(512u32, 305u32, c"acpi_ex_do_debug_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-loop {
-unsafe { acpi_ut_exit(306u32, c"acpi_ex_do_debug_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-return;
-}
+extern "C" fn acpi_ex_do_debug_object(
+    source_desc: *mut acpi_operand_object,
+    level: u32,
+    index: u32,
+) {
+    let mut i: u32 = 0;
+    let mut timer: u32 = 0;
+    let mut object_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut value: u32 = 0;
+    ACPI_FUNCTION_TRACE_PTR__34!(source_desc);
+    // Output must be enabled via the debug_object global or the dbg_level
+    if (unsafe { acpi_gbl_enable_aml_debug_object }) == 0
+        && (unsafe { acpi_dbg_level }) & (ACPI_LV_DEBUG_OBJECT as u32) == 0 {
+        unsafe {
+            acpi_ut_exit(
+                54u32,
+                c"acpi_ex_do_debug_object".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+        return;
+    }
+    // Newline -- don't emit the line header
+    if !::slate_support::opaque_is_null(source_desc)
+        && (ACPI_GET_DESCRIPTOR_TYPE!(source_desc) as i32) == ACPI_DESC_TYPE_OPERAND
+        && (unsafe { (*source_desc).common.r#type as i32 }) == ACPI_TYPE_STRING {
+        if (unsafe { (*source_desc).string.length }) == 1
+            && (unsafe { *(*source_desc).string.pointer as i32 }) == (b'\n' as i32) {
+            unsafe { acpi_os_printf(c"\n".as_ptr() as *const u8) };
+            unsafe {
+                acpi_ut_exit(
+                    65u32,
+                    c"acpi_ex_do_debug_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                )
+            };
+            return;
+        }
+    }
+    // Print line header as long as we are not in the middle of an
+    // object display
+    if !(level > 0 && index == 0) {
+        if (unsafe { acpi_gbl_display_debug_timer }) != 0 {
+            // We will emit the current timer value (in microseconds) with each
+            // debug output. Only need the lower 26 bits. This allows for 67
+            // million microseconds or 67 seconds before rollover.
+            //
+            // Convert 100 nanosecond units to microseconds
+            timer = (unsafe { acpi_os_get_timer() as u32 }) / 10;
+            timer &= 0x03ffffff;
+            unsafe {
+                acpi_os_printf(
+                    c"ACPI Debug: T=0x%8.8X %*s".as_ptr() as *const u8,
+                    timer,
+                    level,
+                    c" ".as_ptr() as *mut u8,
+                )
+            };
+        } else {
+            unsafe {
+                acpi_os_printf(
+                    c"ACPI Debug: %*s".as_ptr() as *const u8,
+                    level,
+                    c" ".as_ptr() as *mut u8,
+                )
+            };
+        }
+    }
+    // Display the index for package output only
+    if index > 0 {
+        unsafe {
+            acpi_os_printf(c"(%.2u) ".as_ptr() as *const u8, index.wrapping_sub(1))
+        };
+    }
+    if ::slate_support::opaque_is_null(source_desc) {
+        unsafe { acpi_os_printf(c"[Null Object]\n".as_ptr() as *const u8) };
+        unsafe {
+            acpi_ut_exit(
+                100u32,
+                c"acpi_ex_do_debug_object".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+        return;
+    }
+    if (ACPI_GET_DESCRIPTOR_TYPE!(source_desc) as i32) == ACPI_DESC_TYPE_OPERAND {
+        // No object type prefix needed for integers and strings
+        if (unsafe { (*source_desc).common.r#type as i32 }) != ACPI_TYPE_INTEGER
+            && (unsafe { (*source_desc).common.r#type as i32 }) != ACPI_TYPE_STRING {
+            unsafe {
+                acpi_os_printf(
+                    c"%s ".as_ptr() as *const u8,
+                    acpi_ut_get_object_type_name(source_desc),
+                )
+            };
+        }
+        if (unsafe { acpi_ut_valid_internal_object(source_desc as *mut ()) }) == 0 {
+            unsafe {
+                acpi_os_printf(
+                    c"%p, Invalid Internal Object!\n".as_ptr() as *const u8,
+                    source_desc,
+                )
+            };
+            unsafe {
+                acpi_ut_exit(
+                    117u32,
+                    c"acpi_ex_do_debug_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                )
+            };
+            return;
+        }
+    } else {
+        if (ACPI_GET_DESCRIPTOR_TYPE!(source_desc) as i32) == ACPI_DESC_TYPE_NAMED {
+            unsafe {
+                acpi_os_printf(
+                    c"%s (Node %p)\n".as_ptr() as *const u8,
+                    acpi_ut_get_type_name(
+                        (*(source_desc as *mut acpi_namespace_node)).r#type as u32,
+                    ),
+                    source_desc,
+                )
+            };
+            unsafe {
+                acpi_ut_exit(
+                    126u32,
+                    c"acpi_ex_do_debug_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                )
+            };
+            return;
+        } else {
+            unsafe {
+                acpi_ut_exit(
+                    128u32,
+                    c"acpi_ex_do_debug_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                )
+            };
+            return;
+        }
+    }
+    // source_desc is of type ACPI_DESC_TYPE_OPERAND
+    match unsafe { (*source_desc).common.r#type as i32 } {
+        0x01 => {
+            if (unsafe { acpi_gbl_integer_byte_width as i32 }) == 4 {
+                unsafe {
+                    acpi_os_printf(
+                        c"0x%8.8X\n".as_ptr() as *const u8,
+                        (*source_desc).integer.value as u32,
+                    )
+                };
+            } else {
+                unsafe {
+                    acpi_os_printf(
+                        c"0x%8.8X%8.8X\n".as_ptr() as *const u8,
+                        ACPI_HIDWORD!((*source_desc).integer.value),
+                        ACPI_LODWORD__2!((*source_desc).integer.value),
+                    )
+                };
+            } // Output correct integer width
+        }
+        0x03 => {
+            unsafe {
+                acpi_os_printf(
+                    c"[0x%.2X]\n".as_ptr() as *const u8,
+                    (*source_desc).buffer.length,
+                )
+            };
+            unsafe {
+                acpi_ut_dump_buffer(
+                    (*source_desc).buffer.pointer,
+                    if (*source_desc).buffer.length < 256 {
+                        (*source_desc).buffer.length
+                    } else {
+                        256u32
+                    },
+                    DB_BYTE_DISPLAY as u32,
+                    0u32,
+                )
+            };
+        }
+        0x02 => {
+            unsafe {
+                acpi_os_printf(
+                    c"\"%s\"\n".as_ptr() as *const u8,
+                    (*source_desc).string.pointer,
+                )
+            };
+        }
+        0x04 => {
+            unsafe {
+                acpi_os_printf(
+                    c"(Contains 0x%.2X Elements):\n".as_ptr() as *const u8,
+                    (*source_desc).package.count,
+                )
+            };
+            // Output the entire contents of the package
+            i = 0;
+            while i < unsafe { (*source_desc).package.count } {
+                acpi_ex_do_debug_object(
+                    unsafe {
+                        *(*source_desc).package.elements.wrapping_offset(i as isize)
+                    },
+                    level.wrapping_add(4),
+                    i.wrapping_add(1),
+                );
+                i = i.wrapping_add(1);
+            }
+        }
+        0x14 => {
+            unsafe {
+                acpi_os_printf(
+                    c"[%s] ".as_ptr() as *const u8,
+                    acpi_ut_get_reference_name(source_desc),
+                )
+            };
+            // Decode the reference
+            match unsafe { (*source_desc).reference.class as i32 } {
+                3 => {
+                    unsafe {
+                        acpi_os_printf(
+                            c"0x%X\n".as_ptr() as *const u8,
+                            (*source_desc).reference.value,
+                        )
+                    };
+                }
+                4 => {
+                    unsafe {
+                        acpi_os_printf(
+                            c"Table Index 0x%X\n".as_ptr() as *const u8,
+                            (*source_desc).reference.value,
+                        )
+                    }; // Case for ddb_handle
+                    unsafe {
+                        acpi_ut_exit(
+                            194u32,
+                            c"acpi_ex_do_debug_object".as_ptr() as *const u8,
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            0x00000080u32,
+                        )
+                    };
+                    return;
+                }
+                _ => {}
+            }
+            unsafe { acpi_os_printf(c" ".as_ptr() as *const u8) };
+            // Check for valid node first, then valid object
+            if !::slate_support::opaque_is_null(
+                unsafe { (*source_desc).reference.node },
+            ) {
+                if (unsafe {
+                    ACPI_GET_DESCRIPTOR_TYPE!((*source_desc).reference.node) as i32
+                }) != ACPI_DESC_TYPE_NAMED {
+                    unsafe {
+                        acpi_os_printf(
+                            c" %p - Not a valid namespace node\n".as_ptr() as *const u8,
+                            (*source_desc).reference.node,
+                        )
+                    };
+                } else {
+                    unsafe {
+                        acpi_os_printf(
+                            c"Node %p [%4.4s] ".as_ptr() as *const u8,
+                            (*source_desc).reference.node,
+                            (*(*source_desc).reference.node).name.ascii.as_mut_ptr(),
+                        )
+                    };
+                    match unsafe { (*(*source_desc).reference.node).r#type as i32 } {
+                        0x06 => {
+                            // These types have no attached object
+                            unsafe { acpi_os_printf(c"Device\n".as_ptr() as *const u8) };
+                        }
+                        0x0d => {
+                            unsafe {
+                                acpi_os_printf(c"Thermal Zone\n".as_ptr() as *const u8)
+                            };
+                        }
+                        _ => {
+                            acpi_ex_do_debug_object(
+                                unsafe { (*(*source_desc).reference.node).object },
+                                level.wrapping_add(4),
+                                0u32,
+                            );
+                        }
+                    }
+                }
+            } else {
+                if !::slate_support::opaque_is_null(
+                    unsafe { (*source_desc).reference.object },
+                ) {
+                    if (unsafe {
+                        ACPI_GET_DESCRIPTOR_TYPE__2!((*source_desc).reference.object)
+                            as i32
+                    }) == ACPI_DESC_TYPE_NAMED {
+                        // Reference object is a namespace node
+                        acpi_ex_do_debug_object(
+                            unsafe {
+                                ACPI_CAST_PTR!(
+                                    acpi_operand_object,
+                                    (*source_desc).reference.object
+                                )
+                            },
+                            level.wrapping_add(4),
+                            0u32,
+                        );
+                    } else {
+                        object_desc = unsafe {
+                            (*source_desc).reference.object as *mut acpi_operand_object
+                        };
+                        value = unsafe { (*source_desc).reference.value };
+                        match unsafe { (*object_desc).common.r#type as i32 } {
+                            0x03 => {
+                                unsafe {
+                                    acpi_os_printf(
+                                        c"Buffer[%u] = 0x%2.2X\n".as_ptr() as *const u8,
+                                        value,
+                                        *(*source_desc).reference.index_pointer as i32,
+                                    )
+                                };
+                            }
+                            0x02 => {
+                                unsafe {
+                                    acpi_os_printf(
+                                        c"String[%u] = \"%c\" (0x%2.2X)\n".as_ptr() as *const u8,
+                                        value,
+                                        *(*source_desc).reference.index_pointer as i32,
+                                        *(*source_desc).reference.index_pointer as i32,
+                                    )
+                                };
+                            }
+                            0x04 => {
+                                unsafe {
+                                    acpi_os_printf(
+                                        c"Package[%u] = ".as_ptr() as *const u8,
+                                        value,
+                                    )
+                                };
+                                if ::slate_support::opaque_is_null(
+                                    unsafe { *(*source_desc).reference.r#where },
+                                ) {
+                                    unsafe {
+                                        acpi_os_printf(
+                                            c"[Uninitialized Package Element]\n".as_ptr() as *const u8,
+                                        )
+                                    };
+                                } else {
+                                    acpi_ex_do_debug_object(
+                                        unsafe { *(*source_desc).reference.r#where },
+                                        level.wrapping_add(4),
+                                        0u32,
+                                    );
+                                }
+                            }
+                            _ => {
+                                unsafe {
+                                    acpi_os_printf(
+                                        c"Unknown Reference object type %X\n".as_ptr() as *const u8,
+                                        (*object_desc).common.r#type as i32,
+                                    )
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        _ => {
+            unsafe {
+                acpi_os_printf(c"(Descriptor %p)\n".as_ptr() as *const u8, source_desc)
+            };
+        }
+    }
+    ACPI_DO_DEBUG_PRINT__2!(
+        0x00000200i32 as u32,
+        305i32,
+        c"acpi_ex_do_debug_object".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        0x00000080i32,
+        c"\n".as_ptr() as *mut u8
+    );
+    unsafe {
+        acpi_ut_exit(
+            306u32,
+            c"acpi_ex_do_debug_object".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000080u32,
+        )
+    };
+    return;
 }

@@ -13,12 +13,6 @@
 //! actually be atomic in some cases (namely Armv7 + LPAE), but for others we
 //! rely on the access being split into 2x32-bit accesses for a 32-bit quantity
 //! (e.g. a virtual address) and a strong prevailing wind.
-//! Kernel pointers have redundant information, so we can use a
-//! scheme where we can return either an error code or a normal
-//! pointer with the same return value.
-//!
-//! This should be a per-architecture thing, to allow different
-//! error and pointer decisions.
 //! See linux/instrumentation.h
 //! Begin/end of an instrumentation safe region
 //! 64 bit
@@ -97,9 +91,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -439,24 +430,41 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const MAX_ERRNO: i32 = 4095i32;
+
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -466,16 +474,23 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__5 {
-() => {
-((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -487,40 +502,47 @@ macro_rules! __native_word__5 {
 ///
 /// selects the appropriately-sized optimised version depending on sizeof(n)
 macro_rules! ilog2 {
-($n:expr) => {
-if true { if ($n) < 2 { 0i32 } else { 63i32.wrapping_sub((($n) as u64).leading_zeros() as i32) } } else { if (core::mem::size_of::<i32>() as u64) <= 4 { __ilog2_u32(($n) as u32) } else { __ilog2_u64(($n) as u64) } }
-};
+    ($n:expr) => {
+        if 1i32 != 0i32 {
+            if ($n) < 2 {
+                0i32
+            } else {
+                63i32.wrapping_sub((($n) as u64).leading_zeros() as i32)
+            }
+        } else if (core::mem::size_of::<i32>() as u64) <= 4 {
+            __ilog2_u32(($n) as u32)
+        } else {
+            __ilog2_u64(($n) as u64)
+        }
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -543,11 +565,10 @@ unsafe extern "llvm-intrinsic" {
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -568,7 +589,6 @@ struct static_call_site {
     key: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_static_call_types_h_65 {
@@ -577,19 +597,15 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -601,10 +617,8 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -617,308 +631,354 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("8: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 8b - ., 3; .popsection\n# {0}", const 8 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("9: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 9b - ., 4; .popsection\n# {0}", const 9 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "8: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 8b - ., 3; .popsection\n# {0}",
+                    const 8i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "9: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 9b - ., 4; .popsection\n# {0}",
+                    const 9i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_errseq_set: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_errseq_sample: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_errseq_check: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_errseq_check_and_advance: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym errseq_set, sym errseq_sample, sym errseq_check, sym errseq_check_and_advance, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_errseq_set: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_errseq_sample: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_errseq_check: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_errseq_check_and_advance: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym errseq_set,
+    sym errseq_sample,
+    sym errseq_check,
+    sym errseq_check_and_advance,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.errseq.errseq_set")]
 extern "C" fn errseq_set(eseq: *mut u32, err: i32) -> u32 {
-let mut cur: u32 = 0;
-let mut old: u32 = 0;
-// Ensure the error code actually fits where we want it to go. If it
-// doesn't then just throw a warning and don't record anything. We
-// also don't accept zero here as that would effectively clear a
-// previous error.
-let mut __v0: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_12() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(eseq as *const u32) };
-old = __v0;
-let mut __v2: i64;
-let __ret_warn_on: i32 = (unlikely!(err == 0 || (err.wrapping_neg() as u32) > 4095) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"err = %d\n".as_ptr() as *const u8, err) };
-let mut __v3: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v3 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v4: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_errseq_set_5, sym __slate_asm_string_errseq_set_6, const 76 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v4 = bug;
-unsafe { __v3.unwrap()(__v4, err) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-if __v2 != 0 {
-return old;
-}
-loop {
-let mut new: u32 = 0;
-// Clear out error bits and set new error
-new = old & (!((1i32 << ilog2!(4095i32).wrapping_add(1)).wrapping_sub(1) | 1i32 << ilog2!(4095i32).wrapping_add(1)) as u32) | (err.wrapping_neg() as u32);
-// Only increment if someone has looked at it
-if old & ((1i32 << ilog2!(4095i32).wrapping_add(1)) as u32) != 0 {
-let __v8: u32 = new;
-new = __v8.wrapping_add((1i32 << ilog2!(4095i32).wrapping_add(1).wrapping_add(1)) as u32);
-}
-// If there would be no change, then call it done
-if new == old {
-cur = new;
-break;
-}
-// Try to swap the new value into place
-let mut __v11: u32;
-let __ai_ptr: *mut u32 = eseq;
-kcsan_mb!();
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u32>() as u64);
-let mut __v13: u32;
-let mut __ret: u32 = 0;
-let mut __old: u32 = old;
-let mut __new: u32 = new;
-match (const { core::mem::size_of::<u32>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = __ai_ptr as *mut u8;
-unsafe {
-let __t1: u32;
-core::arch::asm!("lock cmpxchgb {1:e}, ({0:r})", in(reg) __ptr, in(reg) __new as u32, inlateout("ax") __old as u32 => __t1, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = __ai_ptr as *mut u16;
-unsafe {
-let __t2: u32;
-core::arch::asm!("lock cmpxchgw {1:e}, ({0:r})", in(reg) __ptr, in(reg) __new as u32, inlateout("ax") __old as u32 => __t2, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = __ai_ptr as *mut u32;
-unsafe {
-let __t3: u32;
-core::arch::asm!("lock cmpxchgl {1:e}, ({0:r})", in(reg) __ptr, in(reg) __new as u32, inlateout("ax") __old as u32 => __t3, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, u32>(__t3 as u32) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = __ai_ptr as *mut u64;
-unsafe {
-let __t4: u32;
-core::arch::asm!("lock cmpxchgq {1:e}, ({0:r})", in(reg) __ptr, in(reg) __new as u32, inlateout("ax") __old as u32 => __t4, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, u32>(__t4 as u32) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-__v13 = __ret;
-__v11 = __v13;
-cur = __v11;
-// Call it success if we did the swap or someone else beat us
-// to it for the same value.
-if likely!(cur == old || cur == new) != 0 {
-break;
-}
-// Raced with an update, try again
-old = cur;
-}
-cur
+    let mut cur: u32 = 0;
+    let mut old: u32 = 0;
+    // Ensure the error code actually fits where we want it to go. If it
+    // doesn't then just throw a warning and don't record anything. We
+    // also don't accept zero here as that would effectively clear a
+    // previous error.
+    let mut __v0: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_12() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe { core::ptr::read_volatile(eseq as *const u32) };
+    old = __v0;
+    let mut __v1: i64;
+    let __ret_warn_on: i32 = (unlikely!(
+        err == 0 || (err.wrapping_neg() as u32) > (MAX_ERRNO as u32)
+    ) != 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe { __WARN_validate_printf(c"err = %d\n".as_ptr() as *const u8, err) };
+        let mut __v2: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v2 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v3: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_errseq_set_4,
+                sym __slate_asm_string_errseq_set_5,
+                const 76i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v3 = bug;
+        unsafe { __v2.unwrap()(__v3, err) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    __v1 = (__ret_warn_on != 0) as i64;
+    if __v1 != 0 {
+        return old;
+    }
+    loop {
+        let mut new: u32 = 0;
+        // Clear out error bits and set new error
+        new = old
+            & (!((1i32 << ilog2!(4095i32).wrapping_add(1)).wrapping_sub(1)
+                | 1i32 << ilog2!(4095i32).wrapping_add(1)) as u32)
+            | (err.wrapping_neg() as u32);
+        // Only increment if someone has looked at it
+        if old & ((1i32 << ilog2!(4095i32).wrapping_add(1)) as u32) != 0 {
+            new = new
+                .wrapping_add(
+                    (1i32 << ilog2!(4095i32).wrapping_add(1).wrapping_add(1)) as u32,
+                );
+        }
+        // If there would be no change, then call it done
+        if new == old {
+            cur = new;
+            break;
+        }
+        // Try to swap the new value into place
+        let mut __v7: u32;
+        let __ai_ptr: *mut u32 = eseq;
+        kcsan_mb!();
+        instrument_atomic_read_write(
+            __ai_ptr as *const (),
+            core::mem::size_of::<u32>() as u64,
+        );
+        let mut __v8: u32;
+        let mut __ret: u32 = 0;
+        let __old: u32 = old;
+        let __new: u32 = new;
+        match (const { core::mem::size_of::<u32>() }) as u64 {
+            1 => {
+                let __ptr: *mut u8 = __ai_ptr as *mut u8;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgb {1:e}, ({0:r})",
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __ret,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            2 => {
+                let __ptr: *mut u16 = __ai_ptr as *mut u16;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgw {1:e}, ({0:r})",
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __ret,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            4 => {
+                let __ptr: *mut u32 = __ai_ptr as *mut u32;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgl {1:e}, ({0:r})",
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __ret,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            8 => {
+                let __ptr: *mut u64 = __ai_ptr as *mut u64;
+                unsafe {
+                    core::arch::asm!(
+                        "lock cmpxchgq {1:e}, ({0:r})",
+                        in(reg) __ptr,
+                        in(reg) __new,
+                        inlateout("ax") __old => __ret,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            _ => {
+                unsafe { __cmpxchg_wrong_size() };
+            }
+        }
+        __v8 = __ret;
+        __v7 = __v8;
+        cur = __v7;
+        // Call it success if we did the swap or someone else beat us
+        // to it for the same value.
+        if likely!(cur == old || cur == new) != 0 {
+            break;
+        }
+        // Raced with an update, try again
+        old = cur;
+    }
+    cur
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.errseq.errseq_sample")]
 extern "C" fn errseq_sample(eseq: *mut u32) -> u32 {
-let mut old: u32 = 0;
-let mut __v0: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_15() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(eseq as *const u32) };
-old = __v0;
-// If nobody has seen this error yet, then we can be the first.
-if old & ((1i32 << ilog2!(4095i32).wrapping_add(1)) as u32) == 0 {
-old = 0;
-}
-old
+    let mut __v0: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_15() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe { core::ptr::read_volatile(eseq as *const u32) };
+    let mut old: u32 = __v0;
+    // If nobody has seen this error yet, then we can be the first.
+    if old & ((1i32 << ilog2!(4095i32).wrapping_add(1)) as u32) == 0 {
+        old = 0;
+    }
+    old
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.errseq.errseq_check")]
 extern "C" fn errseq_check(eseq: *mut u32, since: u32) -> i32 {
-let mut cur: u32 = 0;
-let mut __v0: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_17() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(eseq as *const u32) };
-cur = __v0;
-if likely!(cur == since) != 0 {
-return 0;
-}
-(cur & ((1i32 << ilog2!(4095i32).wrapping_add(1)).wrapping_sub(1) as u32)).wrapping_neg() as i32
+    let mut __v0: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_17() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe { core::ptr::read_volatile(eseq as *const u32) };
+    let cur: u32 = __v0;
+    if likely!(cur == since) != 0 {
+        return 0;
+    }
+    (cur & ((1i32 << ilog2!(4095i32).wrapping_add(1)).wrapping_sub(1) as u32))
+        .wrapping_neg() as i32
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.errseq.errseq_check_and_advance")]
 extern "C" fn errseq_check_and_advance(eseq: *mut u32, since: *mut u32) -> i32 {
-let mut err: i32 = 0;
-let mut old: u32 = 0;
-let mut new: u32 = 0;
-// Most callers will want to use the inline wrapper to check this,
-// so that the common case of no error is handled without needing
-// to take the lock that protects the "since" value.
-let mut __v0: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_19() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(eseq as *const u32) };
-old = __v0;
-if old != unsafe { *since } {
-// Set the flag and try to swap it into place if it has
-// changed.
-//
-// We don't care about the outcome of the swap here. If the
-// swap doesn't occur, then it has either been updated by a
-// writer who is altering the value in some way (updating
-// counter or resetting the error), or another reader who is
-// just setting the "seen" flag. Either outcome is OK, and we
-// can advance "since" and return an error based on what we
-// have.
-new = old | ((1i32 << ilog2!(4095i32).wrapping_add(1)) as u32);
-if new != old {
-let mut __v2: u32;
-let __ai_ptr: *mut u32 = eseq;
-kcsan_mb!();
-instrument_atomic_read_write(__ai_ptr as *const (), core::mem::size_of::<u32>() as u64);
-let mut __v4: u32;
-let mut __ret: u32 = 0;
-let mut __old: u32 = old;
-let mut __new: u32 = new;
-match (const { core::mem::size_of::<u32>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = __ai_ptr as *mut u8;
-unsafe {
-let __t0: u32;
-core::arch::asm!("lock cmpxchgb {1:e}, ({0:r})", in(reg) __ptr, in(reg) __new as u32, inlateout("ax") __old as u32 => __t0, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = __ai_ptr as *mut u16;
-unsafe {
-let __t1: u32;
-core::arch::asm!("lock cmpxchgw {1:e}, ({0:r})", in(reg) __ptr, in(reg) __new as u32, inlateout("ax") __old as u32 => __t1, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = __ai_ptr as *mut u32;
-unsafe {
-let __t2: u32;
-core::arch::asm!("lock cmpxchgl {1:e}, ({0:r})", in(reg) __ptr, in(reg) __new as u32, inlateout("ax") __old as u32 => __t2, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = __ai_ptr as *mut u64;
-unsafe {
-let __t3: u32;
-core::arch::asm!("lock cmpxchgq {1:e}, ({0:r})", in(reg) __ptr, in(reg) __new as u32, inlateout("ax") __old as u32 => __t3, options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, u32>(__t3 as u32) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-__v4 = __ret;
-__v2 = __v4;
-}
-unsafe {
-*since = new;
-}
-err = (new & ((1i32 << ilog2!(4095i32).wrapping_add(1)).wrapping_sub(1) as u32)).wrapping_neg() as i32;
-}
-err
+    let mut err: i32 = 0;
+    let mut old: u32 = 0;
+    let mut new: u32 = 0;
+    // Most callers will want to use the inline wrapper to check this,
+    // so that the common case of no error is handled without needing
+    // to take the lock that protects the "since" value.
+    let mut __v0: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_19() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe { core::ptr::read_volatile(eseq as *const u32) };
+    old = __v0;
+    if old != unsafe { *since } {
+        // Set the flag and try to swap it into place if it has
+        // changed.
+        //
+        // We don't care about the outcome of the swap here. If the
+        // swap doesn't occur, then it has either been updated by a
+        // writer who is altering the value in some way (updating
+        // counter or resetting the error), or another reader who is
+        // just setting the "seen" flag. Either outcome is OK, and we
+        // can advance "since" and return an error based on what we
+        // have.
+        new = old | ((1i32 << ilog2!(4095i32).wrapping_add(1)) as u32);
+        if new != old {
+            let __ai_ptr: *mut u32 = eseq;
+            kcsan_mb!();
+            instrument_atomic_read_write(
+                __ai_ptr as *const (),
+                core::mem::size_of::<u32>() as u64,
+            );
+            let mut __v1: u32;
+            let mut __ret: u32 = 0;
+            let __old: u32 = old;
+            let __new: u32 = new;
+            match (const { core::mem::size_of::<u32>() }) as u64 {
+                1 => {
+                    let __ptr: *mut u8 = __ai_ptr as *mut u8;
+                    unsafe {
+                        core::arch::asm!(
+                            "lock cmpxchgb {1:e}, ({0:r})",
+                            in(reg) __ptr,
+                            in(reg) __new,
+                            inlateout("ax") __old => __ret,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                2 => {
+                    let __ptr: *mut u16 = __ai_ptr as *mut u16;
+                    unsafe {
+                        core::arch::asm!(
+                            "lock cmpxchgw {1:e}, ({0:r})",
+                            in(reg) __ptr,
+                            in(reg) __new,
+                            inlateout("ax") __old => __ret,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                4 => {
+                    let __ptr: *mut u32 = __ai_ptr as *mut u32;
+                    unsafe {
+                        core::arch::asm!(
+                            "lock cmpxchgl {1:e}, ({0:r})",
+                            in(reg) __ptr,
+                            in(reg) __new,
+                            inlateout("ax") __old => __ret,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                8 => {
+                    let __ptr: *mut u64 = __ai_ptr as *mut u64;
+                    unsafe {
+                        core::arch::asm!(
+                            "lock cmpxchgq {1:e}, ({0:r})",
+                            in(reg) __ptr,
+                            in(reg) __new,
+                            inlateout("ax") __old => __ret,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                _ => {
+                    unsafe { __cmpxchg_wrong_size() };
+                }
+            }
+            __v1 = __ret;
+        }
+        unsafe {
+            *since = new;
+        }
+        err = (new & ((1i32 << ilog2!(4095i32).wrapping_add(1)).wrapping_sub(1) as u32))
+            .wrapping_neg() as i32;
+    }
+    err
 }
 
 // __ffs - find first set bit in word
@@ -926,51 +986,57 @@ err
 //
 // Undefined if no bit exists, so code should check against 0 first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
 // order_base_2 - calculate the (rounded up) base 2 order of the argument
@@ -1027,11 +1093,16 @@ fls64(n).wrapping_sub(1)
 // calls as it will not have the SEEN flag set.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_13: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_13: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_errseq_set_14: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32, i32) -> u32>, *mut ()>(Some(errseq_set)) };
+static mut __UNIQUE_ID_addressable_errseq_set_14: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32, i32) -> u32>, *mut ()>(
+        Some(errseq_set),
+    )
+};
 
 // errseq_sample() - Grab current errseq_t value.
 // @eseq: Pointer to errseq_t to be sampled.
@@ -1045,7 +1116,11 @@ static mut __UNIQUE_ID_addressable_errseq_set_14: *mut () = unsafe { core::mem::
 // Return: The current errseq value.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_errseq_sample_16: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32) -> u32>, *mut ()>(Some(errseq_sample)) };
+static mut __UNIQUE_ID_addressable_errseq_sample_16: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32) -> u32>, *mut ()>(
+        Some(errseq_sample),
+    )
+};
 
 // errseq_check() - Has an error occurred since a particular sample point?
 // @eseq: Pointer to errseq_t value to be checked.
@@ -1058,7 +1133,11 @@ static mut __UNIQUE_ID_addressable_errseq_sample_16: *mut () = unsafe { core::me
 // Return: The latest error set in the errseq_t or 0 if it hasn't changed.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_errseq_check_18: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32, u32) -> i32>, *mut ()>(Some(errseq_check)) };
+static mut __UNIQUE_ID_addressable_errseq_check_18: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32, u32) -> i32>, *mut ()>(
+        Some(errseq_check),
+    )
+};
 
 // errseq_check_and_advance() - Check an errseq_t and advance to current value.
 // @eseq: Pointer to value being checked and reported.
@@ -1080,12 +1159,16 @@ static mut __UNIQUE_ID_addressable_errseq_check_18: *mut () = unsafe { core::mem
 // occurred.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_errseq_check_and_advance_20: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32, *mut u32) -> i32>, *mut ()>(Some(errseq_check_and_advance)) };
+static mut __UNIQUE_ID_addressable_errseq_check_and_advance_20: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32, *mut u32) -> i32>, *mut ()>(
+        Some(errseq_check_and_advance),
+    )
+};
 
-static __slate_asm_string_errseq_set_5: [u8; 10] = *b"err = %d\n\0";
+static __slate_asm_string_errseq_set_4: [u8; 10] = *b"err = %d\n\0";
 
-static __slate_asm_string_errseq_set_6: [u8; 42] = *b"/home/takashi/c-corpus/linux/lib/errseq.c\0";
+static __slate_asm_string_errseq_set_5: [u8; 42] = *b"/home/takashi/c-corpus/linux/lib/errseq.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

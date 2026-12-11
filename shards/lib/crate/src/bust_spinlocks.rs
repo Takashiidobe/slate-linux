@@ -2454,20 +2454,18 @@ unsafe extern "C" {
 
 #[unsafe(no_mangle)]
 extern "C" fn bust_spinlocks(yes: i32) {
-if yes != 0 {
-let __v0: i32 = unsafe { oops_in_progress };
-unsafe {
-oops_in_progress = __v0.wrapping_add(1);
-}
-} else {
-unsafe { console_unblank() };
-let __v2: i32 = unsafe { oops_in_progress };
-let __v3: i32 = __v2.wrapping_sub(1);
-unsafe {
-oops_in_progress = __v3;
-}
-if __v3 == 0 {
-unsafe { wake_up_klogd() };
-}
-}
+    if yes != 0 {
+        unsafe {
+            oops_in_progress = oops_in_progress.wrapping_add(1);
+        }
+    } else {
+        unsafe { console_unblank() };
+        let __v0: i32 = unsafe { oops_in_progress.wrapping_sub(1) };
+        unsafe {
+            oops_in_progress = __v0;
+        }
+        if __v0 == 0 {
+            unsafe { wake_up_klogd() };
+        }
+    }
 }

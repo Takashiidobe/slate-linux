@@ -444,4 +444,6 @@
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
-static kernel_version: [i8; 92] = [55, 46, 51, 46, 48, 45, 114, 99, 53, 45, 103, 54, 97, 100, 100, 98, 52, 102, 51, 56, 53, 53, 55, 32, 40, 116, 97, 107, 97, 115, 104, 105, 64, 99, 97, 99, 104, 121, 41, 32, 35, 50, 32, 83, 77, 80, 32, 80, 82, 69, 69, 77, 80, 84, 95, 68, 89, 78, 65, 77, 73, 67, 32, 83, 117, 110, 32, 78, 111, 118, 32, 49, 53, 32, 48, 48, 58, 50, 48, 58, 53, 51, 32, 69, 83, 84, 32, 50, 48, 50, 54, 0];
+static kernel_version: [i8; 92] = slate_support::__slate_chars(
+    b"7.3.0-rc5-g6addb4f38557 (takashi@cachy) #2 SMP PREEMPT_DYNAMIC Sun Nov 15 00:20:53 EST 2026\0",
+);

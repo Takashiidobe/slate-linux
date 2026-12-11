@@ -328,6 +328,13 @@
 //!
 //! Return: dividend / divisor rounded up
 //! Parameters used to convert the timespec values:
+//! This is the default CPU features testing macro to use in code.
+//!
+//! It is for detection of features which need kernel infrastructure to be
+//! used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
+//! if you want true runtime testing of CPU features, like in hypervisor code
+//! where you are supporting a possible guest feature where host support for it
+//! is not relevant.
 //! rescheduling necessary
 //! We use the MSB for PREEMPT_NEED_RESCHED mostly because it is available.
 //! Macros to retrieve the current execution context:
@@ -1777,10 +1784,56 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ACPI_BITREG_SLEEP_ENABLE: i32 = 0x12i32;
+
+const ACPI_BITREG_SLEEP_TYPE: i32 = 0x11i32;
+
+const ACPI_BITREG_WAKE_STATUS: i32 = 0x06i32;
+
+const ACPI_CLEAR_STATUS: i32 = 1i32;
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+const ACPI_ENABLE_EVENT: i32 = 1i32;
+
+const ACPI_EVENT_POWER_BUTTON: i32 = 2i32;
+
+const ACPI_EVENT_SLEEP_BUTTON: i32 = 3i32;
+
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 /// ACPI_FLUSH_CPU_CACHE() flushes caches on entering sleep states.
@@ -1790,392 +1843,513 @@ $a
 /// Changing sleep state in a virtual machine doesn't affect the host system
 /// sleep state and cannot lead to data loss.
 macro_rules! ACPI_FLUSH_CPU_CACHE {
-() => {
-loop {
-if cpu_feature_enabled!(159i32) == 0 {
-wbinvd();
-}
-if true {
-break;
-}
-}
-};
+    () => {
+        if !((__static_cpu_has__const1(4i32.wrapping_mul(32i32).wrapping_add(31) as u16)
+            as i32) != 0) {
+            wbinvd();
+        }
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__13 {
-() => {
-unsafe { acpi_ut_trace(250u32, c"acpi_hw_legacy_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__31 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                39u32,
+                c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__14 {
-() => {
-unsafe { acpi_ut_trace(39u32, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__100 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                250u32,
+                c"acpi_hw_legacy_wake".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__183 {
-() => {
-unsafe { acpi_ut_trace(190u32, c"acpi_hw_legacy_wake_prep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__154 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                190u32,
+                c"acpi_hw_legacy_wake_prep".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
+
+const ACPI_REGISTER_PM1_CONTROL: i32 = 0x03i32;
+
+const ACPI_SLEEP_TYPE_INVALID: i32 = 0xffi32;
+
+const ACPI_SST_WAKING: i32 = 2i32;
+
+const ACPI_SST_WORKING: i32 = 1i32;
+
+const ACPI_STATE_S3: u8 = 3i32 as u8;
+
+const ACPI_STATE_S4: u8 = 4i32 as u8;
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__23 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(165i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__41 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(51i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__36 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    68u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__118 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(119i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__134 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(315i32 as $type, c"acpi_hw_legacy_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__38 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    160u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__137 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(57i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__176 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(160i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__81 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    129u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__181 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(68i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__196 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(76i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__171 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    122u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__275 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(129i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__418 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(61i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__238 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    267u32,
+                    c"acpi_hw_legacy_wake".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__466 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(122i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__510 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(230i32 as $type, c"acpi_hw_legacy_wake_prep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__260 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    76u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__557 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(267i32 as $type, c"acpi_hw_legacy_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__691 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(272i32 as $type, c"acpi_hw_legacy_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__280 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    165u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__861 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(150i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__405 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    57u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__957 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(103i32 as $type, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__658 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    119u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__677 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    103u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__731 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    51u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__778 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    230u32,
+                    c"acpi_hw_legacy_wake_prep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__808 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    61u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__876 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    272u32,
+                    c"acpi_hw_legacy_wake".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__991 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    150u32,
+                    c"acpi_hw_legacy_sleep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1127 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    315u32,
+                    c"acpi_hw_legacy_wake".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const ACPI_USEC_PER_SEC: i64 = 1000000i64;
+
+macro_rules! AE_CTRL_TERMINATE {
+    () => {
+        EXCEP_CTL!(0x0003i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+const BITS_PER_LONG: i32 = 64i32;
 
 macro_rules! EXCEP_CTL {
-($code:expr) => {
-(($code) | 16384) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x4000) as u32
+    };
 }
 
-macro_rules! _static_cpu_has {
-($bit:expr) => {
-__static_cpu_has__const1(($bit) as u16) as i32
-};
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
+macro_rules! return_ACPI_STATUS__68 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__36!(u32, $status);
+        }
+    };
 }
 
-/// This is the default CPU features testing macro to use in code.
-///
-/// It is for detection of features which need kernel infrastructure to be
-/// used.  It may *not* directly test the CPU itself.  Use the cpu_has() family
-/// if you want true runtime testing of CPU features, like in hypervisor code
-/// where you are supporting a possible guest feature where host support for it
-/// is not relevant.
-macro_rules! cpu_feature_enabled {
-($bit:expr) => {
-_static_cpu_has!($bit)
-};
+macro_rules! return_ACPI_STATUS__124 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__38!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__71 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__181!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__154 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__466!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__153 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__81!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__179 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__118!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__213 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__691!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__174 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__876!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__235 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__196!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__591 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__23!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__366 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__991!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__598 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__418!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__656 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__957!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__392 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__658!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__694 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__557!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__801 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__275!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__401 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__405!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__999 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__510!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__1009 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__134!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__465 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__731!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1065 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__861!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__1075 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__176!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__511 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__260!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1079 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__41!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__704 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__280!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1083 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__137!(u32, $status);
+macro_rules! return_ACPI_STATUS__875 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__238!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__892 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__778!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__960 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1127!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1016 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__171!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1060 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__677!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1081 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__808!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2194,7 +2368,15 @@ unsafe extern "C" {
     fn acpi_hw_enable_all_wakeup_gpes() -> u32;
     fn acpi_read_bit_register(arg0: u32, arg1: *mut u32) -> u32;
     fn acpi_write_bit_register(arg0: u32, arg1: u32) -> u32;
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_hw_get_bit_register_info(arg0: u32) -> *mut acpi_bit_register_info;
     fn acpi_hw_write_pm1_control(arg0: u32, arg1: u32) -> u32;
     fn acpi_hw_register_read(arg0: u32, arg1: *mut u32) -> u32;
@@ -2203,7 +2385,13 @@ unsafe extern "C" {
     fn acpi_hw_execute_sleep_method(arg0: *mut u8, arg1: u32);
     fn acpi_hw_enable_all_runtime_gpes() -> u32;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
 }
 
 unsafe extern "llvm-intrinsic" {
@@ -2212,29 +2400,41 @@ unsafe extern "llvm-intrinsic" {
 }
 
 #[inline(always)]
-fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+fn constant_test_bit(nr: i64, addr: &[u64]) -> bool {
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.as_ptr().wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: &u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) (addr as *const u64) as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
-fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+fn arch_test_bit(nr: u64, addr: &[u64]) -> bool {
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, &addr[0usize]) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -2251,20 +2451,17 @@ struct leaf_0x0_0 {
     __slate_bits_0: __slate_bits::__SlateBits16U0,
 }
 
-
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
 struct leaf_0x1_0 {
     __slate_bits_0: __slate_bits::__SlateBits17U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct leaf_parse_info {
     nr_entries: u32,
 }
-
 
 // __CPUID_LEAF() - Define a CPUID output and parse info entry
 // @_name:	Struct type name of the CPUID leaf/subleaf (e.g. 'leaf_0x7_0'). Such
@@ -2292,7 +2489,6 @@ struct cpuid_leaves {
     leaf_0x1_0_info: leaf_parse_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_111 {
@@ -2301,13 +2497,11 @@ union __SlateRecord_processor_h_111 {
     __slate_anon_2: __SlateRecord_processor_h_119,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_processor_h_113 {
     __slate_bits_0: __slate_bits::__SlateBits24U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2315,14 +2509,12 @@ struct __SlateRecord_processor_h_119 {
     __slate_bits_0: __slate_bits::__SlateBits25U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_136 {
     __slate_anon_0: __SlateRecord_processor_h_142,
     x86_vfm: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2333,14 +2525,12 @@ struct __SlateRecord_processor_h_142 {
     x86_reserved: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_154 {
     intel_platform_id: u8,
     amd_unused: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2349,19 +2539,17 @@ union __SlateRecord_processor_h_177 {
     x86_capability_alignment: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpuid_table {
     leaves: cpuid_leaves,
 }
 
-
 #[inline(always)]
 fn wbinvd() {
-unsafe {
-core::arch::asm!("wbinvd", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!("wbinvd", options(nostack, att_syntax));
+    }
 }
 
 // Instruction encoding provided for binutils backwards compatibility.
@@ -2384,171 +2572,13 @@ mod __slate_bits {
         #[bits(4)]
         pub amd_type: u32,
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits16U0 {
-        #[bits(32)]
-        pub max_std_leaf: u32,
-        #[bits(32)]
-        pub cpu_vendorid_0: u32,
-        #[bits(32)]
-        pub cpu_vendorid_2: u32,
-        #[bits(32)]
-        pub cpu_vendorid_1: u32,
+        pub bytes: [u8; 16],
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits17U0 {
-        #[bits(4)]
-        pub stepping: u32,
-        #[bits(4)]
-        pub base_model: u32,
-        #[bits(4)]
-        pub base_family_id: u32,
-        #[bits(2)]
-        pub cpu_type: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_4: u8,
-        #[bits(4)]
-        pub ext_model: u32,
-        #[bits(8)]
-        pub ext_family: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_7: u8,
-        #[bits(8)]
-        pub brand_id: u32,
-        #[bits(8)]
-        pub clflush_size: u32,
-        #[bits(8)]
-        pub n_logical_cpu: u32,
-        #[bits(8)]
-        pub local_apic_id: u32,
-        #[bits(1)]
-        pub sse3: u32,
-        #[bits(1)]
-        pub pclmulqdq: u32,
-        #[bits(1)]
-        pub dtes64: u32,
-        #[bits(1)]
-        pub monitor: u32,
-        #[bits(1)]
-        pub dscpl: u32,
-        #[bits(1)]
-        pub vmx: u32,
-        #[bits(1)]
-        pub smx: u32,
-        #[bits(1)]
-        pub est: u32,
-        #[bits(1)]
-        pub tm2: u32,
-        #[bits(1)]
-        pub ssse3: u32,
-        #[bits(1)]
-        pub cntxt_id: u32,
-        #[bits(1)]
-        pub sdbg: u32,
-        #[bits(1)]
-        pub fma: u32,
-        #[bits(1)]
-        pub cx16: u32,
-        #[bits(1)]
-        pub xtpr_update: u32,
-        #[bits(1)]
-        pub pdcm: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_28: u8,
-        #[bits(1)]
-        pub pcid: u32,
-        #[bits(1)]
-        pub dca: u32,
-        #[bits(1)]
-        pub sse4_1: u32,
-        #[bits(1)]
-        pub sse4_2: u32,
-        #[bits(1)]
-        pub x2apic: u32,
-        #[bits(1)]
-        pub movbe: u32,
-        #[bits(1)]
-        pub popcnt: u32,
-        #[bits(1)]
-        pub tsc_deadline_timer: u32,
-        #[bits(1)]
-        pub aes: u32,
-        #[bits(1)]
-        pub xsave: u32,
-        #[bits(1)]
-        pub osxsave: u32,
-        #[bits(1)]
-        pub avx: u32,
-        #[bits(1)]
-        pub f16c: u32,
-        #[bits(1)]
-        pub rdrand: u32,
-        #[bits(1)]
-        pub guest_status: u32,
-        #[bits(1)]
-        pub fpu: u32,
-        #[bits(1)]
-        pub vme: u32,
-        #[bits(1)]
-        pub de: u32,
-        #[bits(1)]
-        pub pse: u32,
-        #[bits(1)]
-        pub tsc: u32,
-        #[bits(1)]
-        pub msr: u32,
-        #[bits(1)]
-        pub pae: u32,
-        #[bits(1)]
-        pub mce: u32,
-        #[bits(1)]
-        pub cx8: u32,
-        #[bits(1)]
-        pub apic: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_54: u8,
-        #[bits(1)]
-        pub sep: u32,
-        #[bits(1)]
-        pub mtrr: u32,
-        #[bits(1)]
-        pub pge: u32,
-        #[bits(1)]
-        pub mca: u32,
-        #[bits(1)]
-        pub cmov: u32,
-        #[bits(1)]
-        pub pat: u32,
-        #[bits(1)]
-        pub pse36: u32,
-        #[bits(1)]
-        pub psn: u32,
-        #[bits(1)]
-        pub clflush: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_64: u8,
-        #[bits(1)]
-        pub ds: u32,
-        #[bits(1)]
-        pub acpi: u32,
-        #[bits(1)]
-        pub mmx: u32,
-        #[bits(1)]
-        pub fxsr: u32,
-        #[bits(1)]
-        pub sse: u32,
-        #[bits(1)]
-        pub sse2: u32,
-        #[bits(1)]
-        pub selfsnoop: u32,
-        #[bits(1)]
-        pub htt: u32,
-        #[bits(1)]
-        pub tm: u32,
-        #[bits(1)]
-        pub ia64: u32,
-        #[bits(1)]
-        pub pbe: u32,
+        pub bytes: [u8; 16],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits15U0 {
@@ -2556,6 +2586,462 @@ mod __slate_bits {
         pub initialized: u32,
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
+    }
+}
+
+impl __slate_bits::__SlateBits16U0 {
+    const fn __get_max_std_leaf(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 32) as u32
+    }
+    const fn __set_max_std_leaf(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_0(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 32) as u32
+    }
+    const fn __set_cpu_vendorid_0(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 32) as u32
+    }
+    const fn __set_cpu_vendorid_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 32) as u32
+    }
+    const fn __set_cpu_vendorid_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 32, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits17U0 {
+    const fn __get_stepping(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_stepping(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_base_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_base_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_base_family_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 4) as u32
+    }
+    const fn __set_base_family_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_cpu_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 2) as u32
+    }
+    const fn __set_cpu_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 2, value as u128)
+    }
+    const fn __get_ext_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 4) as u32
+    }
+    const fn __set_ext_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_ext_family(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 8) as u32
+    }
+    const fn __set_ext_family(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 8, value as u128)
+    }
+    const fn __get_brand_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 8) as u32
+    }
+    const fn __set_brand_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 8, value as u128)
+    }
+    const fn __get_clflush_size(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 8) as u32
+    }
+    const fn __set_clflush_size(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 8, value as u128)
+    }
+    const fn __get_n_logical_cpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 48, 8) as u32
+    }
+    const fn __set_n_logical_cpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 48, 8, value as u128)
+    }
+    const fn __get_local_apic_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 56, 8) as u32
+    }
+    const fn __set_local_apic_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 56, 8, value as u128)
+    }
+    const fn __get_sse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 1) as u32
+    }
+    const fn __set_sse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 1, value as u128)
+    }
+    const fn __get_pclmulqdq(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 65, 1) as u32
+    }
+    const fn __set_pclmulqdq(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 65, 1, value as u128)
+    }
+    const fn __get_dtes64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 66, 1) as u32
+    }
+    const fn __set_dtes64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 66, 1, value as u128)
+    }
+    const fn __get_monitor(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 67, 1) as u32
+    }
+    const fn __set_monitor(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 67, 1, value as u128)
+    }
+    const fn __get_dscpl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 68, 1) as u32
+    }
+    const fn __set_dscpl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 68, 1, value as u128)
+    }
+    const fn __get_vmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 69, 1) as u32
+    }
+    const fn __set_vmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 69, 1, value as u128)
+    }
+    const fn __get_smx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 70, 1) as u32
+    }
+    const fn __set_smx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 70, 1, value as u128)
+    }
+    const fn __get_est(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 71, 1) as u32
+    }
+    const fn __set_est(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 71, 1, value as u128)
+    }
+    const fn __get_tm2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 72, 1) as u32
+    }
+    const fn __set_tm2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 72, 1, value as u128)
+    }
+    const fn __get_ssse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 73, 1) as u32
+    }
+    const fn __set_ssse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 73, 1, value as u128)
+    }
+    const fn __get_cntxt_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 74, 1) as u32
+    }
+    const fn __set_cntxt_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 74, 1, value as u128)
+    }
+    const fn __get_sdbg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 75, 1) as u32
+    }
+    const fn __set_sdbg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 75, 1, value as u128)
+    }
+    const fn __get_fma(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 76, 1) as u32
+    }
+    const fn __set_fma(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 76, 1, value as u128)
+    }
+    const fn __get_cx16(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 77, 1) as u32
+    }
+    const fn __set_cx16(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 77, 1, value as u128)
+    }
+    const fn __get_xtpr_update(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 78, 1) as u32
+    }
+    const fn __set_xtpr_update(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 78, 1, value as u128)
+    }
+    const fn __get_pdcm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 79, 1) as u32
+    }
+    const fn __set_pdcm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 79, 1, value as u128)
+    }
+    const fn __get_pcid(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 81, 1) as u32
+    }
+    const fn __set_pcid(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 81, 1, value as u128)
+    }
+    const fn __get_dca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 82, 1) as u32
+    }
+    const fn __set_dca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 82, 1, value as u128)
+    }
+    const fn __get_sse4_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 83, 1) as u32
+    }
+    const fn __set_sse4_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 83, 1, value as u128)
+    }
+    const fn __get_sse4_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 84, 1) as u32
+    }
+    const fn __set_sse4_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 84, 1, value as u128)
+    }
+    const fn __get_x2apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 85, 1) as u32
+    }
+    const fn __set_x2apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 85, 1, value as u128)
+    }
+    const fn __get_movbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 86, 1) as u32
+    }
+    const fn __set_movbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 86, 1, value as u128)
+    }
+    const fn __get_popcnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 87, 1) as u32
+    }
+    const fn __set_popcnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 87, 1, value as u128)
+    }
+    const fn __get_tsc_deadline_timer(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 88, 1) as u32
+    }
+    const fn __set_tsc_deadline_timer(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 88, 1, value as u128)
+    }
+    const fn __get_aes(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 89, 1) as u32
+    }
+    const fn __set_aes(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 89, 1, value as u128)
+    }
+    const fn __get_xsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 90, 1) as u32
+    }
+    const fn __set_xsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 90, 1, value as u128)
+    }
+    const fn __get_osxsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 91, 1) as u32
+    }
+    const fn __set_osxsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 91, 1, value as u128)
+    }
+    const fn __get_avx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 92, 1) as u32
+    }
+    const fn __set_avx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 92, 1, value as u128)
+    }
+    const fn __get_f16c(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 93, 1) as u32
+    }
+    const fn __set_f16c(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 93, 1, value as u128)
+    }
+    const fn __get_rdrand(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 94, 1) as u32
+    }
+    const fn __set_rdrand(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 94, 1, value as u128)
+    }
+    const fn __get_guest_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 95, 1) as u32
+    }
+    const fn __set_guest_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 95, 1, value as u128)
+    }
+    const fn __get_fpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 1) as u32
+    }
+    const fn __set_fpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 1, value as u128)
+    }
+    const fn __get_vme(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 97, 1) as u32
+    }
+    const fn __set_vme(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 97, 1, value as u128)
+    }
+    const fn __get_de(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 98, 1) as u32
+    }
+    const fn __set_de(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 98, 1, value as u128)
+    }
+    const fn __get_pse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 99, 1) as u32
+    }
+    const fn __set_pse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 99, 1, value as u128)
+    }
+    const fn __get_tsc(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 100, 1) as u32
+    }
+    const fn __set_tsc(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 100, 1, value as u128)
+    }
+    const fn __get_msr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 101, 1) as u32
+    }
+    const fn __set_msr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 101, 1, value as u128)
+    }
+    const fn __get_pae(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 102, 1) as u32
+    }
+    const fn __set_pae(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 102, 1, value as u128)
+    }
+    const fn __get_mce(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 103, 1) as u32
+    }
+    const fn __set_mce(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 103, 1, value as u128)
+    }
+    const fn __get_cx8(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 104, 1) as u32
+    }
+    const fn __set_cx8(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 104, 1, value as u128)
+    }
+    const fn __get_apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 105, 1) as u32
+    }
+    const fn __set_apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 105, 1, value as u128)
+    }
+    const fn __get_sep(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 107, 1) as u32
+    }
+    const fn __set_sep(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 107, 1, value as u128)
+    }
+    const fn __get_mtrr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 108, 1) as u32
+    }
+    const fn __set_mtrr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 108, 1, value as u128)
+    }
+    const fn __get_pge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 109, 1) as u32
+    }
+    const fn __set_pge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 109, 1, value as u128)
+    }
+    const fn __get_mca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 110, 1) as u32
+    }
+    const fn __set_mca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 110, 1, value as u128)
+    }
+    const fn __get_cmov(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 111, 1) as u32
+    }
+    const fn __set_cmov(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 111, 1, value as u128)
+    }
+    const fn __get_pat(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 112, 1) as u32
+    }
+    const fn __set_pat(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 112, 1, value as u128)
+    }
+    const fn __get_pse36(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 113, 1) as u32
+    }
+    const fn __set_pse36(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 113, 1, value as u128)
+    }
+    const fn __get_psn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 114, 1) as u32
+    }
+    const fn __set_psn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 114, 1, value as u128)
+    }
+    const fn __get_clflush(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 115, 1) as u32
+    }
+    const fn __set_clflush(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 115, 1, value as u128)
+    }
+    const fn __get_ds(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 117, 1) as u32
+    }
+    const fn __set_ds(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 117, 1, value as u128)
+    }
+    const fn __get_acpi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 118, 1) as u32
+    }
+    const fn __set_acpi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 118, 1, value as u128)
+    }
+    const fn __get_mmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 119, 1) as u32
+    }
+    const fn __set_mmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 119, 1, value as u128)
+    }
+    const fn __get_fxsr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 120, 1) as u32
+    }
+    const fn __set_fxsr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 120, 1, value as u128)
+    }
+    const fn __get_sse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 121, 1) as u32
+    }
+    const fn __set_sse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 121, 1, value as u128)
+    }
+    const fn __get_sse2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 122, 1) as u32
+    }
+    const fn __set_sse2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 122, 1, value as u128)
+    }
+    const fn __get_selfsnoop(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 123, 1) as u32
+    }
+    const fn __set_selfsnoop(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 123, 1, value as u128)
+    }
+    const fn __get_htt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 124, 1) as u32
+    }
+    const fn __set_htt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 124, 1, value as u128)
+    }
+    const fn __get_tm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 125, 1) as u32
+    }
+    const fn __set_tm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 125, 1, value as u128)
+    }
+    const fn __get_ia64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 126, 1) as u32
+    }
+    const fn __set_ia64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 126, 1, value as u128)
+    }
+    const fn __get_pbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 127, 1) as u32
+    }
+    const fn __set_pbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 127, 1, value as u128)
     }
 }
 
@@ -2577,7 +3063,6 @@ struct cpuinfo_topology {
     __slate_anon_12: __SlateRecord_processor_h_111,
     cpu_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2613,23 +3098,30 @@ struct cpuinfo_x86 {
     __slate_bits_0: __slate_bits::__SlateBits15U0,
 }
 
-
 #[inline(always)]
 fn __static_cpu_has__const1(bit: u16) -> bool {
-unsafe {
-let mut __slate_asm_target: usize = 0usize;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+67(%rip)\n jnz {3}\n jmp {4}\n.popsection\n", const 159 as u16, const 128 as i32, sym boot_cpu_data, label {
-__slate_asm_target = 1usize;
-}, label {
-__slate_asm_target = 2usize;
-}, options(nostack, att_syntax));
-if __slate_asm_target != 1usize {
-if __slate_asm_target == 2usize {
-return false;
-}
-}
-return true;
-}
+    let mut __slate_asm_target: usize = 0usize;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\tjmp 6f\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 3*32+21)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tjmp {4}\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte {0}\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t\n775:\n.popsection\n.pushsection .altinstr_aux,\"ax\"\n6:\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n testb ${1}, {2}+67(%rip)\n jnz {3}\n jmp {4}\n.popsection\n",
+            const 159u16,
+            const 128i32,
+            sym boot_cpu_data,
+            label {
+                __slate_asm_target = 1usize;
+            },
+            label {
+                __slate_asm_target = 2usize;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target != 1usize {
+        if __slate_asm_target == 2usize {
+            return false;
+        }
+    }
+    true
 }
 
 #[repr(C)]
@@ -2640,7 +3132,6 @@ struct acpi_fixed_event_info {
     status_bit_mask: u16,
     enable_bit_mask: u16,
 }
-
 
 // To differentiate various internal objs
 // Parent op
@@ -2672,8 +3163,7 @@ struct acpi_bit_register_info {
     access_bit_mask: u16,
 }
 
-
-static _acpi_module_name: [u8; 8] = [104, 119, 115, 108, 101, 101, 112, 0];
+static _acpi_module_name: [u8; 8] = *b"hwsleep\0";
 
 /// FUNCTION:    acpi_hw_legacy_sleep
 ///
@@ -2685,109 +3175,140 @@ static _acpi_module_name: [u8; 8] = [104, 119, 115, 108, 101, 101, 112, 0];
 ///              THIS FUNCTION MUST BE CALLED WITH INTERRUPTS DISABLED
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_legacy_sleep(sleep_state: u8) -> u32 {
-let mut pm1a_control: u32 = 0;
-let mut pm1b_control: u32 = 0;
-let mut in_value: u32 = 0;
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__14!();
-let sleep_type_reg_info: *mut acpi_bit_register_info = unsafe { acpi_hw_get_bit_register_info(17u32) };
-let sleep_enable_reg_info: *mut acpi_bit_register_info = unsafe { acpi_hw_get_bit_register_info(18u32) };
-// Clear wake status
-status = unsafe { acpi_write_bit_register(6u32, 1u32) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1079!(status);
-}
-// Disable all GPEs
-status = unsafe { acpi_hw_disable_all_gpes() };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1083!(status);
-}
-status = unsafe { acpi_hw_clear_acpi_status() };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__598!(status);
-}
-unsafe {
-acpi_gbl_system_awake_and_running = false as u8;
-}
-// Enable all wakeup GPEs
-status = unsafe { acpi_hw_enable_all_wakeup_gpes() };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__71!(status);
-}
-// Get current value of PM1A control
-status = unsafe { acpi_hw_register_read(3u32, core::ptr::addr_of_mut!(pm1a_control)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__235!(status);
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1u32, 2i32) {
-unsafe { acpi_debug_print(1u32, 78u32, c"acpi_hw_legacy_sleep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32, c"Entering sleep state [S%u]\n".as_ptr() as *const u8, sleep_state as i32) };
-}
-if true {
-break;
-}
-}
-// Clear the SLP_EN and SLP_TYP fields
-let __v7: u32 = pm1a_control & (!(((unsafe { (*sleep_type_reg_info).access_bit_mask }) as i32) | ((unsafe { (*sleep_enable_reg_info).access_bit_mask }) as i32)) as u32);
-pm1a_control = __v7;
-pm1b_control = pm1a_control;
-// Insert the SLP_TYP bits
-pm1a_control |= (((unsafe { acpi_gbl_sleep_type_a }) as i32) << ((unsafe { (*sleep_type_reg_info).bit_position }) as i32)) as u32;
-pm1b_control |= (((unsafe { acpi_gbl_sleep_type_b }) as i32) << ((unsafe { (*sleep_type_reg_info).bit_position }) as i32)) as u32;
-// We split the writes of SLP_TYP and SLP_EN to workaround
-// poorly implemented hardware.
-// Write #1: write the SLP_TYP data to the PM1 Control registers
-status = unsafe { acpi_hw_write_pm1_control(pm1a_control, pm1b_control) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__656!(status);
-}
-// Insert the sleep enable (SLP_EN) bit
-pm1a_control |= ((unsafe { (*sleep_enable_reg_info).access_bit_mask }) as i32) as u32;
-pm1b_control |= ((unsafe { (*sleep_enable_reg_info).access_bit_mask }) as i32) as u32;
-// Flush caches, as per ACPI specification
-if (sleep_state as i32) < 4 {
-ACPI_FLUSH_CPU_CACHE!();
-}
-status = unsafe { acpi_os_enter_sleep(sleep_state, pm1a_control, pm1b_control) };
-if status == EXCEP_CTL!(3i32) {
-return_ACPI_STATUS__179!(0u32);
-}
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__154!(status);
-}
-// Write #2: Write both SLP_TYP + SLP_EN
-status = unsafe { acpi_hw_write_pm1_control(pm1a_control, pm1b_control) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__801!(status);
-}
-if (sleep_state as i32) > 3 {
-// We wanted to sleep > S3, but it didn't happen (by virtue of the
-// fact that we are still executing!)
-//
-// Wait ten seconds, then try again. This is to get S4/S5 to work on
-// all machines.
-//
-// We wait so long to allow chipsets that poll this reg very slowly
-// to still read the right value. Ideally, this block would go
-// away entirely.
-unsafe { acpi_os_stall(10000000u32) };
-status = unsafe { acpi_hw_register_write(3u32, (*sleep_enable_reg_info).access_bit_mask as u32) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1065!(status);
-}
-}
-// Wait for transition back to Working State
-loop {
-status = unsafe { acpi_read_bit_register(6u32, core::ptr::addr_of_mut!(in_value)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1075!(status);
-}
-if in_value != 0 {
-break;
-}
-}
-return_ACPI_STATUS__591!(0u32);
-unsafe { core::mem::zeroed() }
+    let mut sleep_type_reg_info: *mut acpi_bit_register_info = core::ptr::null_mut();
+    let mut sleep_enable_reg_info: *mut acpi_bit_register_info = core::ptr::null_mut();
+    let mut pm1a_control: u32 = 0;
+    let mut pm1b_control: u32 = 0;
+    let mut in_value: u32 = 0;
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__31!();
+    sleep_type_reg_info = unsafe {
+        acpi_hw_get_bit_register_info(ACPI_BITREG_SLEEP_TYPE as u32)
+    };
+    sleep_enable_reg_info = unsafe {
+        acpi_hw_get_bit_register_info(ACPI_BITREG_SLEEP_ENABLE as u32)
+    };
+    // Clear wake status
+    status = unsafe {
+        acpi_write_bit_register(ACPI_BITREG_WAKE_STATUS as u32, ACPI_CLEAR_STATUS as u32)
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__465!(status);
+    }
+    // Disable all GPEs
+    status = unsafe { acpi_hw_disable_all_gpes() };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__401!(status);
+    }
+    status = unsafe { acpi_hw_clear_acpi_status() };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__1081!(status);
+    }
+    unsafe {
+        acpi_gbl_system_awake_and_running = false as u8;
+    }
+    // Enable all wakeup GPEs
+    status = unsafe { acpi_hw_enable_all_wakeup_gpes() };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__68!(status);
+    }
+    // Get current value of PM1A control
+    status = unsafe {
+        acpi_hw_register_read(
+            ACPI_REGISTER_PM1_CONTROL as u32,
+            core::ptr::addr_of_mut!(pm1a_control),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__511!(status);
+    }
+    ACPI_DEBUG_PRINT!(
+        0x00000001i32 as u32,
+        0x00000002i32,
+        78i32,
+        c"acpi_hw_legacy_sleep".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c"Entering sleep state [S%u]\n".as_ptr() as *mut u8,
+        sleep_state as i32
+    );
+    // Clear the SLP_EN and SLP_TYP fields
+    pm1a_control &= !unsafe {
+        ((*sleep_type_reg_info).access_bit_mask as i32)
+            | ((*sleep_enable_reg_info).access_bit_mask as i32)
+    } as u32;
+    pm1b_control = pm1a_control;
+    // Insert the SLP_TYP bits
+    pm1a_control |= unsafe {
+        ((acpi_gbl_sleep_type_a as i32) << ((*sleep_type_reg_info).bit_position as i32))
+            as u32
+    };
+    pm1b_control |= unsafe {
+        ((acpi_gbl_sleep_type_b as i32) << ((*sleep_type_reg_info).bit_position as i32))
+            as u32
+    };
+    // We split the writes of SLP_TYP and SLP_EN to workaround
+    // poorly implemented hardware.
+    // Write #1: write the SLP_TYP data to the PM1 Control registers
+    status = unsafe { acpi_hw_write_pm1_control(pm1a_control, pm1b_control) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__1060!(status);
+    }
+    // Insert the sleep enable (SLP_EN) bit
+    pm1a_control |= unsafe { (*sleep_enable_reg_info).access_bit_mask as u32 };
+    pm1b_control |= unsafe { (*sleep_enable_reg_info).access_bit_mask as u32 };
+    // Flush caches, as per ACPI specification
+    if (sleep_state as i32) < (ACPI_STATE_S4 as i32) {
+        ACPI_FLUSH_CPU_CACHE!();
+    }
+    status = unsafe { acpi_os_enter_sleep(sleep_state, pm1a_control, pm1b_control) };
+    if status == AE_CTRL_TERMINATE!() {
+        return_ACPI_STATUS__392!(AE_OK);
+    }
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__1016!(status);
+    }
+    // Write #2: Write both SLP_TYP + SLP_EN
+    status = unsafe { acpi_hw_write_pm1_control(pm1a_control, pm1b_control) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__153!(status);
+    }
+    if (sleep_state as i32) > (ACPI_STATE_S3 as i32) {
+        // We wanted to sleep > S3, but it didn't happen (by virtue of the
+        // fact that we are still executing!)
+        //
+        // Wait ten seconds, then try again. This is to get S4/S5 to work on
+        // all machines.
+        //
+        // We wait so long to allow chipsets that poll this reg very slowly
+        // to still read the right value. Ideally, this block would go
+        // away entirely.
+        unsafe { acpi_os_stall(10i64.wrapping_mul(ACPI_USEC_PER_SEC) as u32) };
+        status = unsafe {
+            acpi_hw_register_write(
+                ACPI_REGISTER_PM1_CONTROL as u32,
+                (*sleep_enable_reg_info).access_bit_mask as u32,
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__366!(status);
+        }
+    }
+    // Wait for transition back to Working State
+    loop {
+        status = unsafe {
+            acpi_read_bit_register(
+                ACPI_BITREG_WAKE_STATUS as u32,
+                core::ptr::addr_of_mut!(in_value),
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__124!(status);
+        }
+        if in_value != 0 {
+            break;
+        }
+    }
+    return_ACPI_STATUS__704!(AE_OK);
 }
 
 // FUNCTION:    acpi_hw_legacy_wake_prep
@@ -2801,32 +3322,50 @@ unsafe { core::mem::zeroed() }
 //              Called with interrupts ENABLED.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_legacy_wake_prep(sleep_state: u8) -> u32 {
-let mut status: u32 = 0;
-let mut pm1a_control: u32 = 0;
-let mut pm1b_control: u32 = 0;
-ACPI_FUNCTION_TRACE__183!();
-// Set SLP_TYPE and SLP_EN to state S0.
-// This is unclear from the ACPI Spec, but it is required
-// by some machines.
-if ((unsafe { acpi_gbl_sleep_type_a_s0 }) as i32) != 255 {
-let sleep_type_reg_info: *mut acpi_bit_register_info = unsafe { acpi_hw_get_bit_register_info(17u32) };
-let sleep_enable_reg_info: *mut acpi_bit_register_info = unsafe { acpi_hw_get_bit_register_info(18u32) };
-// Get current value of PM1A control
-status = unsafe { acpi_hw_register_read(3u32, core::ptr::addr_of_mut!(pm1a_control)) };
-if ACPI_SUCCESS!(status) {
-// Clear the SLP_EN and SLP_TYP fields
-let __v1: u32 = pm1a_control & (!(((unsafe { (*sleep_type_reg_info).access_bit_mask }) as i32) | ((unsafe { (*sleep_enable_reg_info).access_bit_mask }) as i32)) as u32);
-pm1a_control = __v1;
-pm1b_control = pm1a_control;
-// Insert the SLP_TYP bits
-pm1a_control |= (((unsafe { acpi_gbl_sleep_type_a_s0 }) as i32) << ((unsafe { (*sleep_type_reg_info).bit_position }) as i32)) as u32;
-pm1b_control |= (((unsafe { acpi_gbl_sleep_type_b_s0 }) as i32) << ((unsafe { (*sleep_type_reg_info).bit_position }) as i32)) as u32;
-// Write the control registers and ignore any errors
-unsafe { acpi_hw_write_pm1_control(pm1a_control, pm1b_control) };
-}
-}
-return_ACPI_STATUS__999!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = AE_OK;
+    let mut sleep_type_reg_info: *mut acpi_bit_register_info = core::ptr::null_mut();
+    let mut sleep_enable_reg_info: *mut acpi_bit_register_info = core::ptr::null_mut();
+    let mut pm1a_control: u32 = 0;
+    let mut pm1b_control: u32 = 0;
+    ACPI_FUNCTION_TRACE__154!();
+    // Set SLP_TYPE and SLP_EN to state S0.
+    // This is unclear from the ACPI Spec, but it is required
+    // by some machines.
+    if (unsafe { acpi_gbl_sleep_type_a_s0 as i32 }) != ACPI_SLEEP_TYPE_INVALID {
+        sleep_type_reg_info = unsafe {
+            acpi_hw_get_bit_register_info(ACPI_BITREG_SLEEP_TYPE as u32)
+        };
+        sleep_enable_reg_info = unsafe {
+            acpi_hw_get_bit_register_info(ACPI_BITREG_SLEEP_ENABLE as u32)
+        };
+        // Get current value of PM1A control
+        status = unsafe {
+            acpi_hw_register_read(
+                ACPI_REGISTER_PM1_CONTROL as u32,
+                core::ptr::addr_of_mut!(pm1a_control),
+            )
+        };
+        if ACPI_SUCCESS!(status) {
+            // Clear the SLP_EN and SLP_TYP fields
+            pm1a_control &= !unsafe {
+                ((*sleep_type_reg_info).access_bit_mask as i32)
+                    | ((*sleep_enable_reg_info).access_bit_mask as i32)
+            } as u32;
+            pm1b_control = pm1a_control;
+            // Insert the SLP_TYP bits
+            pm1a_control |= unsafe {
+                ((acpi_gbl_sleep_type_a_s0 as i32)
+                    << ((*sleep_type_reg_info).bit_position as i32)) as u32
+            };
+            pm1b_control |= unsafe {
+                ((acpi_gbl_sleep_type_b_s0 as i32)
+                    << ((*sleep_type_reg_info).bit_position as i32)) as u32
+            };
+            // Write the control registers and ignore any errors
+            unsafe { acpi_hw_write_pm1_control(pm1a_control, pm1b_control) };
+        }
+    }
+    return_ACPI_STATUS__892!(status);
 }
 
 // FUNCTION:    acpi_hw_legacy_wake
@@ -2839,44 +3378,81 @@ unsafe { core::mem::zeroed() }
 //              Called with interrupts ENABLED.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_legacy_wake(sleep_state: u8) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__13!();
-// Ensure enter_sleep_state_prep -> enter_sleep_state ordering
-unsafe {
-acpi_gbl_sleep_type_a = 255;
-}
-unsafe { acpi_hw_execute_sleep_method(c"\\_SI._SST".as_ptr() as *mut u8, 2u32) };
-// GPEs must be enabled before _WAK is called as GPEs
-// might get fired there
-//
-// Restore the GPEs:
-// 1) Disable all GPEs
-// 2) Enable all runtime GPEs
-status = unsafe { acpi_hw_disable_all_gpes() };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__694!(status);
-}
-status = unsafe { acpi_hw_enable_all_runtime_gpes() };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__213!(status);
-}
-// Now we can execute _WAK, etc. Some machines require that the GPEs
-// are enabled before the wake methods are executed.
-unsafe { acpi_hw_execute_sleep_method(c"\\_WAK".as_ptr() as *mut u8, sleep_state as u32) };
-// Some BIOS code assumes that WAK_STS will be cleared on resume
-// and use it to determine whether the system is rebooting or
-// resuming. Clear WAK_STS for compatibility.
-unsafe { acpi_write_bit_register(6u32, 1u32) };
-unsafe {
-acpi_gbl_system_awake_and_running = true as u8;
-}
-// Enable power button
-unsafe { acpi_write_bit_register(acpi_gbl_fixed_event_info[2].enable_register_id as u32, 1u32) };
-unsafe { acpi_write_bit_register(acpi_gbl_fixed_event_info[2].status_register_id as u32, 1u32) };
-// Enable sleep button
-unsafe { acpi_write_bit_register(acpi_gbl_fixed_event_info[3].enable_register_id as u32, 1u32) };
-unsafe { acpi_write_bit_register(acpi_gbl_fixed_event_info[3].status_register_id as u32, 1u32) };
-unsafe { acpi_hw_execute_sleep_method(c"\\_SI._SST".as_ptr() as *mut u8, 1u32) };
-return_ACPI_STATUS__1009!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__100!();
+    // Ensure enter_sleep_state_prep -> enter_sleep_state ordering
+    unsafe {
+        acpi_gbl_sleep_type_a = ACPI_SLEEP_TYPE_INVALID as u8;
+    }
+    unsafe {
+        acpi_hw_execute_sleep_method(
+            c"\\_SI._SST".as_ptr() as *mut u8,
+            ACPI_SST_WAKING as u32,
+        )
+    };
+    // GPEs must be enabled before _WAK is called as GPEs
+    // might get fired there
+    //
+    // Restore the GPEs:
+    // 1) Disable all GPEs
+    // 2) Enable all runtime GPEs
+    status = unsafe { acpi_hw_disable_all_gpes() };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__875!(status);
+    }
+    status = unsafe { acpi_hw_enable_all_runtime_gpes() };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__174!(status);
+    }
+    // Now we can execute _WAK, etc. Some machines require that the GPEs
+    // are enabled before the wake methods are executed.
+    unsafe {
+        acpi_hw_execute_sleep_method(c"\\_WAK".as_ptr() as *mut u8, sleep_state as u32)
+    };
+    // Some BIOS code assumes that WAK_STS will be cleared on resume
+    // and use it to determine whether the system is rebooting or
+    // resuming. Clear WAK_STS for compatibility.
+    unsafe {
+        acpi_write_bit_register(ACPI_BITREG_WAKE_STATUS as u32, ACPI_CLEAR_STATUS as u32)
+    };
+    unsafe {
+        acpi_gbl_system_awake_and_running = true as u8;
+    }
+    // Enable power button
+    unsafe {
+        acpi_write_bit_register(
+            acpi_gbl_fixed_event_info[ACPI_EVENT_POWER_BUTTON
+                as usize].enable_register_id as u32,
+            ACPI_ENABLE_EVENT as u32,
+        )
+    };
+    unsafe {
+        acpi_write_bit_register(
+            acpi_gbl_fixed_event_info[ACPI_EVENT_POWER_BUTTON
+                as usize].status_register_id as u32,
+            ACPI_CLEAR_STATUS as u32,
+        )
+    };
+    // Enable sleep button
+    unsafe {
+        acpi_write_bit_register(
+            acpi_gbl_fixed_event_info[ACPI_EVENT_SLEEP_BUTTON
+                as usize].enable_register_id as u32,
+            ACPI_ENABLE_EVENT as u32,
+        )
+    };
+    unsafe {
+        acpi_write_bit_register(
+            acpi_gbl_fixed_event_info[ACPI_EVENT_SLEEP_BUTTON
+                as usize].status_register_id as u32,
+            ACPI_CLEAR_STATUS as u32,
+        )
+    };
+    unsafe {
+        acpi_hw_execute_sleep_method(
+            c"\\_SI._SST".as_ptr() as *mut u8,
+            ACPI_SST_WORKING as u32,
+        )
+    };
+    return_ACPI_STATUS__960!(status);
 }

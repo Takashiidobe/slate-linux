@@ -480,7 +480,6 @@
 //! size, but hv_input_get_partition_property_ex is identical so it suffices
 //! For AVIC, the max index allowed for physical APIC ID table is 0xfe (254), as
 //! 0xff is a broadcast to all CPUs, i.e. can't be targeted individually.
-//! VMM Communication Exception
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -1583,10 +1582,24 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+macro_rules! GDT_SIZE {
+    () => {
+        16i32.wrapping_mul(8i32)
+    };
+}
+
+const X86_TRAP_VC: i32 = 29i32;
+
+macro_rules! __KERNEL_CS {
+    () => {
+        2i32.wrapping_mul(8i32)
+    };
+}
+
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -1610,13 +1623,11 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits12U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct idt_bits {
     __slate_bits_0: __slate_bits::__SlateBits14U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1626,7 +1637,6 @@ struct idt_data {
     bits: idt_bits,
     addr: *const (),
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1639,7 +1649,6 @@ struct gate_struct {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct desc_ptr {
@@ -1647,72 +1656,150 @@ struct desc_ptr {
     address: u64,
 }
 
-
 #[inline(always)]
 fn rip_rel_ptr__const1(mut p: *mut ()) -> *mut () {
-unsafe {
-let __t0: u64;
-core::arch::asm!("leaq {1}(%rip), {0:r}", lateout(reg) __t0, sym gdt_page, options(pure, nomem, nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
+    unsafe {
+        core::arch::asm!(
+            "leaq {1}(%rip), {0:r}",
+            lateout(reg) p,
+            sym gdt_page,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    p
 }
-p
-}
+
+const GATE_INTERRUPT: u32 = 14;
 
 #[repr(C, align(4096))]
 struct __SlateAlign4096<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign4096<T> {
-}
+unsafe impl<T> Sync for __SlateAlign4096<T> {}
 
 mod __slate_bits {
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits12U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits14U0 {
-        #[bits(3)]
-        pub ist: u16,
-        #[bits(5)]
-        pub zero: u16,
-        #[bits(5)]
-        pub r#type: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
+        pub bytes: [u8; 2],
+    }
+}
+
+impl __slate_bits::__SlateBits12U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits14U0 {
+    const fn __get_ist(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 3) as u16
+    }
+    const fn __set_ist(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 3, value as u128)
+    }
+    const fn __get_zero(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 3, 5) as u16
+    }
+    const fn __set_zero(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 3, 5, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 5) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 5, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
     }
 }
 
 #[inline(always)]
 fn rip_rel_ptr__const2(mut p: *mut ()) -> *mut () {
-unsafe {
-let __t0: u64;
-core::arch::asm!("leaq {1}(%rip), {0:r}", lateout(reg) __t0, sym bringup_idt_table, options(pure, nomem, nostack, att_syntax));
-p = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-}
-p
+    unsafe {
+        core::arch::asm!(
+            "leaq {1}(%rip), {0:r}",
+            lateout(reg) p,
+            sym bringup_idt_table,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    p
 }
 
 #[repr(C, align(4096))]
@@ -1721,87 +1808,77 @@ struct gdt_page {
     gdt: [desc_struct; 16],
 }
 
-
 fn native_write_idt_entry(idt: *mut gate_struct, entry: i32, gate: *const gate_struct) {
-unsafe { memcpy(idt.wrapping_offset(entry as isize) as *mut (), gate as *const (), core::mem::size_of::<gate_struct>() as u64) };
+    unsafe {
+        memcpy(
+            idt.wrapping_offset(entry as isize) as *mut (),
+            gate as *const (),
+            core::mem::size_of::<gate_struct>() as u64,
+        )
+    };
 }
 
-fn native_load_gdt(mut dtr: &mut desc_ptr) {
-unsafe {
-core::arch::asm!("lgdt ({0:r})", in(reg) dtr as *mut desc_ptr, options(nostack, att_syntax));
-}
+fn native_load_gdt(dtr: &desc_ptr) {
+    unsafe {
+        core::arch::asm!(
+            "lgdt ({0:r})",
+            in(reg) dtr as *const desc_ptr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn native_load_idt(mut dtr: &mut desc_ptr) {
-unsafe {
-core::arch::asm!("lidt ({0:r})", in(reg) dtr as *mut desc_ptr, options(nostack, att_syntax));
-}
+fn native_load_idt(dtr: &desc_ptr) {
+    unsafe {
+        core::arch::asm!(
+            "lidt ({0:r})",
+            in(reg) dtr as *const desc_ptr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 fn init_idt_data(data: *mut idt_data, n: u32, addr: *const ()) {
-loop {
-if unlikely!(n > 255) != 0 {
-loop {
-unsafe {
-core::arch::asm!("186: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 186b - ., 3; .popsection\n# {0}", const 186 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_init_idt_data_0, sym __slate_asm_string_init_idt_data_1, const 408 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe { memset(data as *mut (), 0i32, core::mem::size_of::<idt_data>() as u64) };
-unsafe {
-(*data).vector = n;
-}
-unsafe {
-(*data).addr = addr;
-}
-unsafe {
-(*data).segment = 16u32;
-}
-unsafe {
-(*data).bits.__slate_bits_0.__set_type(14u16);
-}
-unsafe {
-(*data).bits.__slate_bits_0.__set_p(1u16);
-}
+    if unlikely!(n > 0xff) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "186: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 186b - ., 3; .popsection\n# {0}",
+                const 186i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_init_idt_data_0,
+                sym __slate_asm_string_init_idt_data_1,
+                const 408i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe { memset(data as *mut (), 0i32, core::mem::size_of::<idt_data>() as u64) };
+    unsafe {
+        (*data).vector = n;
+        (*data).addr = addr;
+        (*data).segment = __KERNEL_CS!() as u32;
+    }
+    unsafe { (*data).bits.__slate_bits_0.__set_type(GATE_INTERRUPT as u16) };
+    unsafe { (*data).bits.__slate_bits_0.__set_p(1u16) };
 }
 
-fn idt_init_desc(gate: &mut gate_struct, d: &idt_data) {
-let addr: u64 = (unsafe { (*(d as *const idt_data)).addr }) as u64;
-unsafe {
-(*(gate as *mut gate_struct)).offset_low = addr as u16;
-}
-unsafe {
-(*(gate as *mut gate_struct)).segment = (*(d as *const idt_data)).segment as u16;
-}
-unsafe {
-(*(gate as *mut gate_struct)).bits = (*(d as *const idt_data)).bits;
-}
-unsafe {
-(*(gate as *mut gate_struct)).offset_middle = (addr >> 16i32) as u16;
-}
-unsafe {
-(*(gate as *mut gate_struct)).offset_high = (addr >> 32i32) as u32;
-}
-unsafe {
-(*(gate as *mut gate_struct)).reserved = 0;
-}
+fn idt_init_desc(gate: *mut gate_struct, d: *const idt_data) {
+    let addr: u64 = unsafe { (*d).addr as u64 };
+    unsafe {
+        (*gate).offset_low = addr as u16;
+        (*gate).segment = (*d).segment as u16;
+        (*gate).bits = (*d).bits;
+        (*gate).offset_middle = (addr >> 16i32) as u16;
+        (*gate).offset_high = (addr >> 32i32) as u32;
+        (*gate).reserved = 0;
+    }
 }
 
 /// Data structures and code used for IDT setup in head_64.S. The bringup-IDT is
@@ -1815,45 +1892,73 @@ unsafe {
 /// configured which require certain CPU state to be setup already (like TSS),
 /// which also hasn't happened yet in early CPU bringup.
 #[unsafe(link_section = ".data..page_aligned")]
-static mut bringup_idt_table: __SlateAlign4096<[gate_struct; 32]> = __SlateAlign4096(unsafe { core::mem::zeroed() });
+static mut bringup_idt_table: __SlateAlign4096<[gate_struct; 32]> = __SlateAlign4096(
+    unsafe { core::mem::zeroed() },
+);
 
 /// This may run while still in the direct mapping
 #[unsafe(no_mangle)]
 extern "C" fn startup_64_load_idt(vc_handler: *mut ()) {
-let mut desc: desc_ptr = desc_ptr { size: (core::mem::size_of::<[gate_struct; 32]>() as u64).wrapping_sub(1) as u16, address: rip_rel_ptr__const2((unsafe { core::ptr::addr_of_mut!(bringup_idt_table.0) as *mut gate_struct }) as *mut ()) as u64 };
-let mut data: idt_data = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(data) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-let mut idt_desc: gate_struct = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(idt_desc) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-// @vc_handler is set only for a VMM Communication Exception
-if !vc_handler.is_null() {
-init_idt_data(core::ptr::addr_of_mut!(data), 29u32, vc_handler as *const ());
-idt_init_desc(unsafe { &mut (*core::ptr::addr_of_mut!(idt_desc)) }, unsafe { &(*(core::ptr::addr_of_mut!(data) as *const idt_data)) });
-native_write_idt_entry(desc.address as *mut gate_struct, 29i32, core::ptr::addr_of_mut!(idt_desc) as *const gate_struct);
-}
-native_load_idt(unsafe { &mut (*(core::ptr::addr_of_mut!(desc) as *mut desc_ptr)) });
+    let desc: desc_ptr = desc_ptr {
+        size: (core::mem::size_of::<[gate_struct; 32]>() as u64).wrapping_sub(1) as u16,
+        address: rip_rel_ptr__const2(
+            unsafe { core::ptr::addr_of_mut!(bringup_idt_table.0) as *mut () },
+        ) as u64,
+    };
+    let mut data: idt_data = unsafe { core::mem::zeroed() };
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(data) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut idt_desc: gate_struct = unsafe { core::mem::zeroed() };
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(idt_desc) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    // @vc_handler is set only for a VMM Communication Exception
+    if !::slate_support::opaque_is_null(vc_handler) {
+        init_idt_data(
+            core::ptr::addr_of_mut!(data),
+            X86_TRAP_VC as u32,
+            vc_handler as *const (),
+        );
+        idt_init_desc(
+            core::ptr::addr_of_mut!(idt_desc),
+            core::ptr::addr_of_mut!(data) as *const idt_data,
+        );
+        native_write_idt_entry(
+            desc.address as *mut gate_struct,
+            X86_TRAP_VC,
+            core::ptr::addr_of_mut!(idt_desc) as *const gate_struct,
+        );
+    }
+    native_load_idt(&desc);
 }
 
 /// Setup boot CPU state needed before kernel switches to virtual addresses.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn startup_64_setup_gdt_idt() {
-let gp: *mut gdt_page = rip_rel_ptr__const1(((unsafe { core::ptr::addr_of_mut!(gdt_page) }) as u64) as *mut ()) as *mut gdt_page;
-let handler: *mut () = core::ptr::null_mut::<()>();
-let mut startup_gdt_descr: desc_ptr = desc_ptr { size: 127u16, address: (unsafe { (*gp).gdt.as_mut_ptr() as *mut desc_struct }) as u64 };
-// Load GDT
-native_load_gdt(unsafe { &mut (*(core::ptr::addr_of_mut!(startup_gdt_descr) as *mut desc_ptr)) });
-// New GDT is live - reload data segment registers
-unsafe {
-core::arch::asm!("movl %eax, %ds\nmovl %eax, %ss\nmovl %eax, %es\n", in("ax") (3 as i32).wrapping_mul(8 as i32) as u32, options(nostack, att_syntax));
-}
-startup_64_load_idt(handler);
+    let gp: *mut gdt_page = rip_rel_ptr__const1(
+        (core::ptr::addr_of_mut!(gdt_page) as u64) as *mut (),
+    ) as *mut gdt_page;
+    let handler: *mut () = core::ptr::null_mut::<()>();
+    let startup_gdt_descr: desc_ptr = desc_ptr {
+        size: GDT_SIZE!().wrapping_sub(1) as u16,
+        address: unsafe { (*gp).gdt.as_mut_ptr() as u64 },
+    };
+    // Load GDT
+    native_load_gdt(&startup_gdt_descr);
+    // New GDT is live - reload data segment registers
+    unsafe {
+        core::arch::asm!(
+            "movl %eax, %ds\nmovl %eax, %ss\nmovl %eax, %es\n",
+            in("ax") 3i32.wrapping_mul(8i32),
+            options(nostack, att_syntax),
+        );
+    }
+    startup_64_load_idt(handler);
 }
 
 static __slate_asm_string_init_idt_data_0: [u8; 1] = *b"\0";

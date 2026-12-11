@@ -1089,28 +1089,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_info - Print an info-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1596,30 +1574,72 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__16 {
-() => {
-((core::mem::size_of::<[*const hypervisor_x86; 3]>() as u64) / (core::mem::size_of::<*const hypervisor_x86>() as u64)).wrapping_add(__must_be_array__6!() as u64)
-};
+macro_rules! ARRAY_SIZE__5 {
+    () => {
+        ((core::mem::size_of::<[*const hypervisor_x86; 3]>() as u64)
+                / (core::mem::size_of::<*const hypervisor_x86>() as u64))
+            .wrapping_add(__must_be_array__19!() as u64)
+    };
 }
 
-macro_rules! __must_be_array__6 {
-() => {
-core::mem::size_of::<__SlateRecord_hypervisor_c_70>() as i32
-};
+macro_rules! __must_be_array__19 {
+    () => {
+        core::mem::size_of::<__SlateRecord_hypervisor_c_70>() as i32
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut x86_init: x86_init_ops;
     static mut x86_platform: x86_platform_ops;
-    static mut x86_hyper_vmware: hypervisor_x86;
-    static mut x86_hyper_ms_hyperv: hypervisor_x86;
-    static mut x86_hyper_kvm: hypervisor_x86;
+    static x86_hyper_vmware: hypervisor_x86;
+    static x86_hyper_ms_hyperv: hypervisor_x86;
+    static x86_hyper_kvm: hypervisor_x86;
     fn _printk(arg0: *const u8, ...) -> i32;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
 }
@@ -1631,7 +1651,6 @@ struct obs_kernel_param {
     setup_func: Option<unsafe extern "C" fn(*mut u8) -> i32>,
     early: i32,
 }
-
 
 // Only for really core code.  See moduleparam.h for the normal way.
 //
@@ -1647,13 +1666,11 @@ struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits18U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits19U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1681,7 +1698,6 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_144 {
@@ -1689,7 +1705,6 @@ union __SlateRecord_ptrace_h_144 {
     csx: u64,
     fred_cs: fred_cs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1699,7 +1714,6 @@ union __SlateRecord_ptrace_h_156 {
     fred_ss: fred_ss,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
@@ -1707,18 +1721,13 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ghcb {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ghcb {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1728,7 +1737,6 @@ struct x86_init_mpparse {
     early_parse_smp_cfg: Option<unsafe extern "C" fn()>,
     parse_smp_cfg: Option<unsafe extern "C" fn()>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1740,7 +1748,6 @@ struct x86_init_resources {
     realmode_limit: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_init_irqs {
@@ -1751,7 +1758,6 @@ struct x86_init_irqs {
     create_pci_msi_domain: Option<unsafe extern "C" fn() -> *mut irq_domain>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_init_oem {
@@ -1759,13 +1765,11 @@ struct x86_init_oem {
     banner: Option<unsafe extern "C" fn()>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_init_paging {
     pagetable_init: Option<unsafe extern "C" fn()>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1775,13 +1779,11 @@ struct x86_init_timers {
     wallclock_init: Option<unsafe extern "C" fn()>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_init_iommu {
     iommu_init: Option<unsafe extern "C" fn() -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1791,7 +1793,6 @@ struct x86_init_pci {
     init_irq: Option<unsafe extern "C" fn()>,
     fixup_irqs: Option<unsafe extern "C" fn()>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1804,7 +1805,6 @@ struct x86_hyper_init {
     init_after_bootmem: Option<unsafe extern "C" fn()>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_init_acpi {
@@ -1812,7 +1812,6 @@ struct x86_init_acpi {
     get_root_pointer: Option<unsafe extern "C" fn() -> u64>,
     reduced_hw_early_init: Option<unsafe extern "C" fn()>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1824,7 +1823,6 @@ struct x86_guest {
     enc_kexec_begin: Option<unsafe extern "C" fn()>,
     enc_kexec_finish: Option<unsafe extern "C" fn()>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1841,13 +1839,11 @@ struct x86_init_ops {
     acpi: x86_init_acpi,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_legacy_devices {
     pnpbios: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1860,7 +1856,6 @@ struct x86_legacy_features {
     devices: x86_legacy_devices,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_hyper_runtime {
@@ -1869,7 +1864,6 @@ struct x86_hyper_runtime {
     sev_es_hcall_finish: Option<unsafe extern "C" fn(*mut ghcb, *mut pt_regs) -> bool>,
     is_private_mmio: Option<unsafe extern "C" fn(u64) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1893,7 +1887,6 @@ struct x86_platform_ops {
     guest: x86_guest,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hypervisor_x86 {
@@ -1905,18 +1898,14 @@ struct hypervisor_x86 {
     ignore_nopv: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_hypervisor_c_70 {
-}
-
+struct __SlateRecord_hypervisor_c_70 {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u64, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -1971,88 +1960,113 @@ static mut nopv: bool = unsafe { core::mem::zeroed() };
 static mut x86_hyper_type: u32 = unsafe { core::mem::zeroed() };
 
 #[unsafe(link_section = ".init.rodata")]
-static hypervisors: __SlateAlign16<[*const hypervisor_x86; 3]> = __SlateAlign16([unsafe { core::ptr::addr_of!(x86_hyper_vmware) }, unsafe { core::ptr::addr_of!(x86_hyper_ms_hyperv) }, unsafe { core::ptr::addr_of!(x86_hyper_kvm) }]);
+static hypervisors: __SlateAlign16<[*const hypervisor_x86; 3]> = __SlateAlign16(
+    [
+        core::ptr::addr_of!(x86_hyper_vmware),
+        core::ptr::addr_of!(x86_hyper_ms_hyperv),
+        core::ptr::addr_of!(x86_hyper_kvm),
+    ],
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_x86_hyper_type_228: *mut () = (unsafe { core::ptr::addr_of_mut!(x86_hyper_type) }) as *mut ();
+static mut __UNIQUE_ID_addressable_x86_hyper_type_228: *mut () = core::ptr::addr_of_mut!(x86_hyper_type)
+    as *mut ();
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn parse_nopv(arg: *mut u8) -> i32 {
-unsafe {
-nopv = true;
-}
-0
+    unsafe {
+        nopv = true;
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_parse_nopv: [u8; 5] = [110, 111, 112, 118, 0];
+static __setup_str_parse_nopv: [u8; 5] = *b"nopv\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_x86_hyper_type: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym x86_hyper_type, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_x86_hyper_type: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym x86_hyper_type,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_parse_nopv: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_parse_nopv) as *const u8 };
-__t0.setup_func = Some(parse_nopv);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_parse_nopv) as *const u8;
+    __t0.setup_func = Some(parse_nopv);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn detect_hypervisor_vendor() -> *const hypervisor_x86 {
-let mut h: *const hypervisor_x86 = core::ptr::null::<hypervisor_x86>();
-let mut p: *const *const hypervisor_x86 = unsafe { core::mem::zeroed() };
-let mut pri: u32 = 0;
-let mut max_pri: u32 = 0;
-p = unsafe { core::ptr::addr_of!(hypervisors.0) as *const *const hypervisor_x86 };
-while p < unsafe { core::ptr::addr_of!(hypervisors.0) as *const *const hypervisor_x86 }.wrapping_offset(ARRAY_SIZE__16!() as isize) {
-if !(unlikely__2!(unsafe { nopv }) != 0 && !unsafe { (*(*p)).ignore_nopv }) {
-pri = unsafe { unsafe { (*(*p)).detect }.unwrap()() };
-if pri > max_pri {
-max_pri = pri;
-h = unsafe { *p };
-}
-}
-let __v1: *const *const hypervisor_x86 = p;
-p = __v1.wrapping_offset(1 as isize);
-}
-if !h.is_null() {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x016Hypervisor detected: %s\n".as_ptr() as *const u8, (*h).name) };
-}
-h
+    let mut h: *const hypervisor_x86 = core::ptr::null::<hypervisor_x86>();
+    let mut p: *const *const hypervisor_x86 = core::ptr::null();
+    let mut pri: u32 = 0;
+    let mut max_pri: u32 = 0;
+    p = core::ptr::addr_of!(hypervisors.0) as *const *const hypervisor_x86;
+    while p
+        < (core::ptr::addr_of!(hypervisors.0) as *const *const hypervisor_x86)
+            .wrapping_offset(ARRAY_SIZE__5!() as isize) {
+        if !((unsafe { unlikely__2!(nopv) }) != 0 && !unsafe { (*(*p)).ignore_nopv }) {
+            pri = unsafe { (*(*p)).detect.unwrap()() };
+            if pri > max_pri {
+                max_pri = pri;
+                h = unsafe { *p };
+            }
+        }
+        p = p.wrapping_offset(1 as isize);
+    }
+    if !::slate_support::opaque_is_null(h) {
+        unsafe {
+            printk__2!(c"\x016Hypervisor detected: %s\n".as_ptr() as *mut u8, (*h).name);
+        }
+    }
+    h
 }
 
 #[unsafe(link_section = ".init.text")]
 fn copy_array(src: *const (), target: *mut (), size: u32) {
-let n: u32 = ((size as u64) / (core::mem::size_of::<*mut ()>() as u64)) as u32;
-let from: *const *const () = src as *const *const ();
-let to: *mut *const () = target as *mut *const ();
-for i in 0..n {
-if !unsafe { *from.wrapping_offset(i as isize) }.is_null() {
-unsafe {
-*to.wrapping_offset(i as isize) = *from.wrapping_offset(i as isize);
-}
-}
-}
+    let n: u32 = ((size as u64) / (core::mem::size_of::<*mut ()>() as u64)) as u32;
+    let from: *const *const () = src as *const *const ();
+    let to: *mut *const () = target as *mut *const ();
+    for i in 0..n {
+        if !::slate_support::opaque_is_null(
+            unsafe { *from.wrapping_offset(i as isize) },
+        ) {
+            unsafe {
+                *to.wrapping_offset(i as isize) = *from.wrapping_offset(i as isize);
+            }
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn init_hypervisor_platform() {
-let mut h: *const hypervisor_x86 = unsafe { core::mem::zeroed() };
-h = detect_hypervisor_vendor();
-if h.is_null() {
-return;
-}
-copy_array((unsafe { core::ptr::addr_of!((*h).init) }) as *const (), (unsafe { core::ptr::addr_of_mut!(x86_init.hyper) }) as *mut (), core::mem::size_of::<x86_hyper_init>() as u32);
-copy_array((unsafe { core::ptr::addr_of!((*h).runtime) }) as *const (), (unsafe { core::ptr::addr_of_mut!(x86_platform.hyper) }) as *mut (), core::mem::size_of::<x86_hyper_runtime>() as u32);
-unsafe {
-x86_hyper_type = (*h).r#type;
-}
-unsafe { unsafe { x86_init.hyper.init_platform }.unwrap()() };
+    let mut h: *const hypervisor_x86 = core::ptr::null();
+    h = detect_hypervisor_vendor();
+    if ::slate_support::opaque_is_null(h) {
+        return;
+    }
+    unsafe {
+        copy_array(
+            core::ptr::addr_of!((*h).init) as *const (),
+            core::ptr::addr_of_mut!(x86_init.hyper) as *mut (),
+            core::mem::size_of::<x86_hyper_init>() as u32,
+        )
+    };
+    unsafe {
+        copy_array(
+            core::ptr::addr_of!((*h).runtime) as *const (),
+            core::ptr::addr_of_mut!(x86_platform.hyper) as *mut (),
+            core::mem::size_of::<x86_hyper_runtime>() as u32,
+        )
+    };
+    unsafe {
+        x86_hyper_type = (*h).r#type;
+    }
+    unsafe { x86_init.hyper.init_platform.unwrap()() };
 }

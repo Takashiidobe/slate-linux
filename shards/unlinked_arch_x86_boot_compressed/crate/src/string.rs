@@ -32,7 +32,6 @@
 //!
 //! @ptr: address of access
 //! @size: size of access
-//! Invalid argument
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -286,7 +285,6 @@
 // supplied condition is *false*, emitting the supplied error message if the
 // compiler has support to do so.
 // Helpers for emitting diagnostics in pragmas.
-// Math result not representable
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -306,17 +304,25 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EINVAL: i32 = 22i32;
+
+const ERANGE: i32 = 34i32;
+
+const KSTRTOX_OVERFLOW: u32 = 1u32 << 31i32;
+
 /// Works only for digits and letters, but small and fast
 macro_rules! TOLOWER {
-($x:expr) => {
-(($x) as i32) | 32
-};
+    ($x:expr) => {
+        (($x) as i32) | 0x20
+    };
 }
 
-macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+const ULLONG_MAX: u64 = !0u64;
+
+macro_rules! unlikely {
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -326,422 +332,443 @@ unsafe extern "C" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_string_c_205 {
+union __SlateRecord_string_c_202 {
     v64: u64,
     v32: [u32; 2],
 }
 
-
 fn isdigit(ch: i32) -> i32 {
-(ch >= 48 && ch <= 57) as i32
+    (ch >= (b'0' as i32) && ch <= (b'9' as i32)) as i32
 }
 
 fn isxdigit(ch: i32) -> i32 {
-if isdigit(ch) != 0 {
-return 1;
-}
-if ch >= 97 && ch <= 102 {
-return 1;
-}
-(ch >= 65 && ch <= 70) as i32
+    if isdigit(ch) != 0 {
+        return 1;
+    }
+    if ch >= (b'a' as i32) && ch <= (b'f' as i32) {
+        return 1;
+    }
+    (ch >= (b'A' as i32) && ch <= (b'F' as i32)) as i32
 }
 
 #[unsafe(export_name = "memcpy")]
-unsafe extern "C" fn __slate_export_memcpy(dest: *mut core::ffi::c_void, src: *const core::ffi::c_void, n: usize) -> *mut core::ffi::c_void {
-memcpy(dest as *mut (), src as *const (), n as u64) as *mut core::ffi::c_void
+unsafe extern "C" fn __slate_export_memcpy(
+    dest: *mut core::ffi::c_void,
+    src: *const core::ffi::c_void,
+    n: usize,
+) -> *mut core::ffi::c_void {
+    memcpy(dest as *mut (), src as *const (), n as u64) as *mut core::ffi::c_void
 }
 
 fn memcmp(mut s1: *const (), mut s2: *const (), mut len: u64) -> i32 {
-let mut diff: bool = false;
-// Make sure ZF is properly set in the len==0 case because in it,
-// RCX==0 and the REPE; CMPSB won't get executed.
-unsafe {
-let __t0: u8;
-let __t1: u64;
-let __t2: u64;
-let __t3: u64;
-core::arch::asm!("test %rcx, %rcx\n\trepe cmpsb\nsetnz {0}", lateout(reg_byte) __t0, inlateout("di") s1 as u64 => __t1, inlateout("si") s2 as u64 => __t2, inlateout("cx") len as u64 => __t3, options(nostack, att_syntax));
-diff = (__t0 as u8) != 0;
-s1 = unsafe { core::mem::transmute::<u64, *const ()>(__t1 as u64) };
-s2 = unsafe { core::mem::transmute::<u64, *const ()>(__t2 as u64) };
-len = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-diff as i32
+    let mut diff: bool = false;
+    // Make sure ZF is properly set in the len==0 case because in it,
+    // RCX==0 and the REPE; CMPSB won't get executed.
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                "test %rcx, %rcx\n\trepe cmpsb\nsetnz {0}",
+                lateout(reg_byte) __t0,
+                inlateout("di") s1 => s1,
+                inlateout("si") s2 => s2,
+                inlateout("cx") len => len,
+                options(nostack, att_syntax),
+            );
+        }
+        diff = __t0 != 0;
+    }
+    diff as i32
 }
 
 #[unsafe(export_name = "memmove")]
-unsafe extern "C" fn __slate_export_memmove(dest: *mut core::ffi::c_void, src: *const core::ffi::c_void, n: usize) -> *mut core::ffi::c_void {
-memmove(dest as *mut (), src as *const (), n as u64) as *mut core::ffi::c_void
+unsafe extern "C" fn __slate_export_memmove(
+    dest: *mut core::ffi::c_void,
+    src: *const core::ffi::c_void,
+    n: usize,
+) -> *mut core::ffi::c_void {
+    memmove(dest as *mut (), src as *const (), n as u64) as *mut core::ffi::c_void
 }
 
 fn bcmp(s1: *const (), s2: *const (), len: u64) -> i32 {
-memcmp(s1, s2, len)
+    memcmp(s1, s2, len)
 }
 
 #[unsafe(export_name = "memset")]
-unsafe extern "C" fn __slate_export_memset(s: *mut core::ffi::c_void, c: core::ffi::c_int, n: usize) -> *mut core::ffi::c_void {
-memset(s as *mut (), c as i32, n as u64) as *mut core::ffi::c_void
+unsafe extern "C" fn __slate_export_memset(
+    s: *mut core::ffi::c_void,
+    c: core::ffi::c_int,
+    n: usize,
+) -> *mut core::ffi::c_void {
+    memset(s as *mut (), c as i32, n as u64) as *mut core::ffi::c_void
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn strcmp(str1: *const i8, str2: *const i8) -> i32 {
-let mut s1: *const u8 = str1 as *const u8;
-let mut s2: *const u8 = str2 as *const u8;
-let mut delta: i32 = 0;
-while (unsafe { *s1 }) != 0 || (unsafe { *s2 }) != 0 {
-delta = ((unsafe { *s1 }) as i32) - ((unsafe { *s2 }) as i32);
-if delta != 0 {
-return delta;
-}
-let __v0: *const u8 = s1;
-s1 = unsafe { __v0.add(1) };
-let __v2: *const u8 = s2;
-s2 = unsafe { __v2.add(1) };
-}
-0
+    let mut s1: *const u8 = str1 as *const u8;
+    let mut s2: *const u8 = str2 as *const u8;
+    while (unsafe { *s1 }) != 0 || (unsafe { *s2 }) != 0 {
+        let delta: i32 = unsafe { (*s1 as i32) - (*s2 as i32) };
+        if delta != 0 {
+            return delta;
+        }
+        s1 = unsafe { s1.add(1) };
+        s2 = unsafe { s2.add(1) };
+    }
+    0
 }
 
 #[unsafe(export_name = "memcmp")]
-unsafe extern "C" fn __slate_export_memcmp(s1: *const core::ffi::c_void, s2: *const core::ffi::c_void, len: usize) -> core::ffi::c_int {
-return memcmp(s1 as *const (), s2 as *const (), len as u64) as core::ffi::c_int;
+unsafe extern "C" fn __slate_export_memcmp(
+    s1: *const core::ffi::c_void,
+    s2: *const core::ffi::c_void,
+    len: usize,
+) -> core::ffi::c_int {
+    return memcmp(s1 as *const (), s2 as *const (), len as u64) as core::ffi::c_int;
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn strncmp(mut cs: *const i8, mut ct: *const i8, mut count: u64) -> i32 {
-let mut c1: u8 = 0;
-let mut c2: u8 = 0;
-while count != 0 {
-let __v0: *const i8 = cs;
-cs = unsafe { __v0.add(1) };
-c1 = (unsafe { *__v0 }) as u8;
-let __v2: *const i8 = ct;
-ct = unsafe { __v2.add(1) };
-c2 = (unsafe { *__v2 }) as u8;
-if (c1 as i32) != (c2 as i32) {
-return if (c1 as i32) < (c2 as i32) { -1 } else { 1 };
-}
-if c1 == 0 {
-break;
-}
-count = count.wrapping_sub(1);
-}
-0
+    while count != 0 {
+        let __v0: *const i8 = cs;
+        cs = unsafe { __v0.add(1) };
+        let c1: u8 = unsafe { *__v0 as u8 };
+        let __v1: *const i8 = ct;
+        ct = unsafe { __v1.add(1) };
+        let c2: u8 = unsafe { *__v1 as u8 };
+        if (c1 as i32) != (c2 as i32) {
+            return if (c1 as i32) < (c2 as i32) { -1 } else { 1 };
+        }
+        if c1 == 0 {
+            break;
+        }
+        count = count.wrapping_sub(1);
+    }
+    0
 }
 
 #[unsafe(export_name = "bcmp")]
-unsafe extern "C" fn __slate_export_bcmp(s1: *const core::ffi::c_void, s2: *const core::ffi::c_void, len: usize) -> core::ffi::c_int {
-return bcmp(s1 as *const (), s2 as *const (), len as u64) as core::ffi::c_int;
+unsafe extern "C" fn __slate_export_bcmp(
+    s1: *const core::ffi::c_void,
+    s2: *const core::ffi::c_void,
+    len: usize,
+) -> core::ffi::c_int {
+    return bcmp(s1 as *const (), s2 as *const (), len as u64) as core::ffi::c_int;
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn strnlen(s: *const i8, mut maxlen: u64) -> u64 {
-let mut es: *const i8 = s;
-while (unsafe { *es }) != 0 && maxlen != 0 {
-let __v0: *const i8 = es;
-es = unsafe { __v0.add(1) };
-maxlen = maxlen.wrapping_sub(1);
-}
-((unsafe { es.offset_from(s as *const i8) }) as i64) as u64
+    let mut es: *const i8 = s;
+    while (unsafe { *es }) != 0 && maxlen != 0 {
+        es = unsafe { es.add(1) };
+        maxlen = maxlen.wrapping_sub(1);
+    }
+    unsafe { (es.offset_from(s as *const i8) as i64) as u64 }
 }
 
 fn simple_guess_base(cp: *const i8) -> u32 {
-if ((unsafe { *cp.add(0) }) as i32) == 48 {
-let __v0: bool = TOLOWER!(unsafe { *cp.add(1) }) == 120 && isxdigit((unsafe { *cp.add(2) }) as i32) != 0;
-if __v0 {
-return 16;
-} else {
-return 8;
-}
-} else {
-return 10;
-}
+    if (unsafe { *cp.add(0) as i32 }) == (b'0' as i32) {
+        if (unsafe { TOLOWER!(*cp.add(1)) }) == (b'x' as i32)
+            && isxdigit(unsafe { *cp.add(2) as i32 }) != 0 {
+            return 16;
+        } else {
+            return 8;
+        }
+    } else {
+        return 10;
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn simple_strtoull(mut cp: *const i8, endp: *mut *mut i8, mut base: u32) -> u64 {
-let mut result: u64 = 0;
-if base == 0 {
-base = simple_guess_base(cp);
-}
-if base == 16 && ((unsafe { *cp.add(0) }) as i32) == 48 && TOLOWER!(unsafe { *cp.add(1) }) == 120 {
-let __v0: *const i8 = cp;
-cp = unsafe { __v0.add(2) };
-}
-while isxdigit((unsafe { *cp }) as i32) != 0 {
-let value: u32 = (if isdigit((unsafe { *cp }) as i32) != 0 { ((unsafe { *cp }) as i32) - 48 } else { TOLOWER!(unsafe { *cp }) - 97 + 10 }) as u32;
-if value >= base {
-break;
-}
-result = result.wrapping_mul(base as u64).wrapping_add(value as u64);
-let __v3: *const i8 = cp;
-cp = unsafe { __v3.add(1) };
-}
-if !endp.is_null() {
-unsafe {
-*endp = cp as *mut i8;
-}
-}
-result
+extern "C" fn simple_strtoull(
+    mut cp: *const i8,
+    endp: *mut *mut i8,
+    mut base: u32,
+) -> u64 {
+    let mut result: u64 = 0;
+    if base == 0 {
+        base = simple_guess_base(cp);
+    }
+    if base == 16 && (unsafe { *cp.add(0) as i32 }) == (b'0' as i32)
+        && (unsafe { TOLOWER!(*cp.add(1)) }) == (b'x' as i32) {
+        cp = unsafe { cp.add(2) };
+    }
+    while isxdigit(unsafe { *cp as i32 }) != 0 {
+        let value: u32 = (if isdigit(unsafe { *cp as i32 }) != 0 {
+            (unsafe { *cp as i32 }) - (b'0' as i32)
+        } else {
+            (unsafe { TOLOWER!(*cp) }) - (b'a' as i32) + 10
+        }) as u32;
+        if value >= base {
+            break;
+        }
+        result = result.wrapping_mul(base as u64).wrapping_add(value as u64);
+        cp = unsafe { cp.add(1) };
+    }
+    if !endp.is_null() {
+        unsafe {
+            *endp = cp as *mut i8;
+        }
+    }
+    result
 }
 
 #[unsafe(export_name = "strlen")]
 unsafe extern "C" fn __slate_export_strlen(s: *const core::ffi::c_char) -> usize {
-strlen(s as *const i8) as usize
+    strlen(s as *const i8) as usize
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn simple_strtol(cp: *const i8, endp: *mut *mut i8, base: u32) -> i64 {
-if ((unsafe { *cp }) as i32) == 45 {
-return simple_strtoull(unsafe { cp.add(1) }, endp, base).wrapping_neg() as i64;
-}
-simple_strtoull(cp, endp, base) as i64
+    if (unsafe { *cp as i32 }) == (b'-' as i32) {
+        return simple_strtoull(unsafe { cp.add(1) }, endp, base).wrapping_neg() as i64;
+    }
+    simple_strtoull(cp, endp, base) as i64
 }
 
 fn strlen(s: *const i8) -> u64 {
-let mut sc: *const i8 = unsafe { core::mem::zeroed() };
-sc = s;
-while ((unsafe { *sc }) as i32) != 0 {
-let __v1: *const i8 = sc;
-sc = unsafe { __v1.add(1) };
-}
-// nothing
-((unsafe { sc.offset_from(s as *const i8) }) as i64) as u64
+    let mut sc: *const i8 = s;
+    while (unsafe { *sc as i32 }) != (b'\0' as i32) {
+        sc = unsafe { sc.add(1) };
+    } // nothing
+    unsafe { (sc.offset_from(s as *const i8) as i64) as u64 }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn strstr(mut s1: *const i8, s2: *const i8) -> *mut i8 {
-let mut l1: u64 = 0;
-let l2: u64 = strlen(s2);
-if l2 == 0 {
-return s1 as *mut i8;
-}
-l1 = strlen(s1);
-while l1 >= l2 {
-l1 = l1.wrapping_sub(1);
-if memcmp(s1 as *const (), s2 as *const (), l2) == 0 {
-return s1 as *mut i8;
-}
-let __v2: *const i8 = s1;
-s1 = unsafe { __v2.add(1) };
-}
-core::ptr::null_mut::<i8>()
+    let l2: u64 = strlen(s2);
+    if l2 == 0 {
+        return s1 as *mut i8;
+    }
+    let mut l1: u64 = strlen(s1);
+    while l1 >= l2 {
+        l1 = l1.wrapping_sub(1);
+        if memcmp(s1 as *const (), s2 as *const (), l2) == 0 {
+            return s1 as *mut i8;
+        }
+        s1 = unsafe { s1.add(1) };
+    }
+    core::ptr::null_mut::<i8>()
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn strchr(mut s: *const i8, c: i32) -> *mut i8 {
-while ((unsafe { *s }) as i32) != ((c as i8) as i32) {
-let __v0: *const i8 = s;
-s = unsafe { __v0.add(1) };
-if ((unsafe { *__v0 }) as i32) == 0 {
-return core::ptr::null_mut::<i8>();
-}
-}
-s as *mut i8
+    while (unsafe { *s as i32 }) != ((c as i8) as i32) {
+        let __v0: *const i8 = s;
+        s = unsafe { __v0.add(1) };
+        if (unsafe { *__v0 as i32 }) == (b'\0' as i32) {
+            return core::ptr::null_mut::<i8>();
+        }
+    }
+    s as *mut i8
 }
 
-fn __div_u64_rem(dividend: u64, mut divisor: u32, remainder: &mut u32) -> u64 {
-let mut d: __SlateRecord_string_c_205 = __SlateRecord_string_c_205 { v64: dividend };
-let mut upper: u32 = unsafe { d.v32[1] };
-unsafe {
-d.v32[1] = 0;
-}
-if upper >= divisor {
-unsafe {
-d.v32[1] = upper / divisor;
-}
-upper %= divisor;
-}
-unsafe {
-let __t0: u32;
-let __t1: u32;
-core::arch::asm!("divl {0:e}", in(reg) divisor as u32, inlateout("ax") d.v32[0] as u32 => __t0, inlateout("dx") upper as u32 => __t1, options(pure, nomem, nostack, att_syntax));
-d.v32[0] = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-*(remainder as *mut u32) = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-}
-unsafe { d.v64 }
+fn __div_u64_rem(dividend: u64, divisor: u32, remainder: &mut u32) -> u64 {
+    let mut d: __SlateRecord_string_c_202 = __SlateRecord_string_c_202 {
+        v64: dividend,
+    };
+    let mut upper: u32 = unsafe { d.v32[1] };
+    unsafe {
+        d.v32[1] = 0;
+    }
+    if upper >= divisor {
+        unsafe {
+            d.v32[1] = upper / divisor;
+        }
+        upper %= divisor;
+    }
+    {
+        let __t0: u32;
+        let __t1: u32;
+        unsafe {
+            core::arch::asm!(
+                "divl {0:e}",
+                in(reg) divisor,
+                inlateout("ax") d.v32[0] as u32 => __t0,
+                inlateout("dx") upper as u32 => __t1,
+                options(pure, nomem, nostack, att_syntax),
+            );
+            d.v32[0] = __t0;
+        }
+        *remainder = __t1;
+    }
+    unsafe { d.v64 }
 }
 
 fn __div_u64(dividend: u64, divisor: u32) -> u64 {
-let mut remainder: u32 = 0;
-__div_u64_rem(dividend, divisor, unsafe { &mut (*core::ptr::addr_of_mut!(remainder)) })
+    let mut remainder: u32 = 0;
+    __div_u64_rem(dividend, divisor, &mut remainder)
 }
 
 fn _tolower(c: i8) -> i8 {
-((c as i32) | 32) as i8
+    ((c as i32) | 0x20) as i8
 }
 
 fn _parse_integer_fixup_radix(mut s: *const i8, base: &mut u32) -> *const i8 {
-if (unsafe { *(base as *mut u32) }) == 0 {
-if ((unsafe { *s.add(0) }) as i32) == 48 {
-let __v0: bool = (_tolower(unsafe { *s.add(1) }) as i32) == 120 && isxdigit((unsafe { *s.add(2) }) as i32) != 0;
-if __v0 {
-unsafe {
-*(base as *mut u32) = 16;
-}
-} else {
-unsafe {
-*(base as *mut u32) = 8;
-}
-}
-} else {
-unsafe {
-*(base as *mut u32) = 10;
-}
-}
-}
-let __v1: bool = (unsafe { *(base as *mut u32) }) == 16 && ((unsafe { *s.add(0) }) as i32) == 48 && (_tolower(unsafe { *s.add(1) }) as i32) == 120;
-if __v1 {
-let __v2: *const i8 = s;
-s = unsafe { __v2.add(2) };
-}
-s
+    if *base == 0 {
+        if (unsafe { *s.add(0) as i32 }) == (b'0' as i32) {
+            if (_tolower(unsafe { *s.add(1) }) as i32) == (b'x' as i32)
+                && isxdigit(unsafe { *s.add(2) as i32 }) != 0 {
+                *base = 16;
+            } else {
+                *base = 8;
+            }
+        } else {
+            *base = 10;
+        }
+    }
+    if *base == 16 && (unsafe { *s.add(0) as i32 }) == (b'0' as i32)
+        && (_tolower(unsafe { *s.add(1) }) as i32) == (b'x' as i32) {
+        s = unsafe { s.add(2) };
+    }
+    s
 }
 
 fn _parse_integer(mut s: *const i8, base: u32, p: &mut u64) -> u32 {
-let mut res: u64 = 0;
-let mut rv: u32 = 0;
-while true {
-let c: u32 = (unsafe { *s }) as u32;
-let lc: u32 = c | 32; // don't tolower() this line
-let mut val: u32 = 0;
-if 48 <= c && c <= 57 {
-val = c.wrapping_sub(48);
-} else {
-if 97 <= lc && lc <= 102 {
-val = lc.wrapping_sub(97).wrapping_add(10);
-} else {
-break;
-}
-}
-if val >= base {
-break;
-}
-// Check for overflow only if we are within range of
-// it in the max base we support (16)
-if unlikely__2!(res & 17293822569102704640u64) != 0 {
-if res > __div_u64(18446744073709551615u64.wrapping_sub(val as u64), base) {
-rv |= 2147483648u32;
-}
-}
-res = res.wrapping_mul(base as u64).wrapping_add(val as u64);
-rv = rv.wrapping_add(1);
-let __v5: *const i8 = s;
-s = unsafe { __v5.add(1) };
-}
-unsafe {
-*(p as *mut u64) = res;
-}
-rv
+    let mut res: u64 = 0;
+    let mut rv: u32 = 0;
+    loop {
+        let c: u32 = unsafe { *s as u32 };
+        let lc: u32 = c | 0x20; // don't tolower() this line
+        let mut val: u32 = 0;
+        if (b'0' as u32) <= c && c <= (b'9' as u32) {
+            val = c.wrapping_sub(b'0' as u32);
+        } else {
+            if (b'a' as u32) <= lc && lc <= (b'f' as u32) {
+                val = lc.wrapping_sub(b'a' as u32).wrapping_add(10);
+            } else {
+                break;
+            }
+        }
+        if val >= base {
+            break;
+        }
+        // Check for overflow only if we are within range of
+        // it in the max base we support (16)
+        if unlikely!(res & !0u64 << 60i32) != 0 {
+            if res > __div_u64(ULLONG_MAX.wrapping_sub(val as u64), base) {
+                rv |= KSTRTOX_OVERFLOW;
+            }
+        }
+        res = res.wrapping_mul(base as u64).wrapping_add(val as u64);
+        rv = rv.wrapping_add(1);
+        s = unsafe { s.add(1) };
+    }
+    *p = res;
+    rv
 }
 
 fn _kstrtoull(mut s: *const i8, mut base: u32, res: *mut u64) -> i32 {
-let mut _res: u64 = 0;
-let mut rv: u32 = 0;
-if ((unsafe { *s.add(0) }) as i32) == 43 {
-let __v0: *const i8 = s;
-s = unsafe { __v0.add(1) };
-}
-s = _parse_integer_fixup_radix(s, unsafe { &mut (*core::ptr::addr_of_mut!(base)) });
-rv = _parse_integer(s, base, unsafe { &mut (*core::ptr::addr_of_mut!(_res)) });
-if rv & 2147483648u32 != 0 {
-return -34;
-}
-if rv == 0 {
-return -22;
-}
-let __v2: *const i8 = s;
-s = unsafe { __v2.add(rv as usize) };
-if ((unsafe { *s }) as i32) == 10 {
-let __v4: *const i8 = s;
-s = unsafe { __v4.add(1) };
-}
-if (unsafe { *s }) != 0 {
-return -22;
-}
-unsafe {
-*res = _res;
-}
-0
+    let mut _res: u64 = 0;
+    if (unsafe { *s.add(0) as i32 }) == (b'+' as i32) {
+        s = unsafe { s.add(1) };
+    }
+    s = _parse_integer_fixup_radix(s, &mut base);
+    let rv: u32 = _parse_integer(s, base, &mut _res);
+    if rv & KSTRTOX_OVERFLOW != 0 {
+        return -ERANGE;
+    }
+    if rv == 0 {
+        return -EINVAL;
+    }
+    s = unsafe { s.add(rv as usize) };
+    if (unsafe { *s as i32 }) == (b'\n' as i32) {
+        s = unsafe { s.add(1) };
+    }
+    if (unsafe { *s }) != 0 {
+        return -EINVAL;
+    }
+    unsafe {
+        *res = _res;
+    }
+    0
 }
 
 fn _kstrtoul(s: *const i8, base: u32, res: *mut u64) -> i32 {
-let mut tmp: u64 = 0;
-let rv: i32 = _kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
-if rv < 0 {
-return rv;
-}
-if tmp != tmp {
-return -34;
-}
-unsafe {
-*res = tmp;
-}
-0
+    let mut tmp: u64 = 0;
+    let rv: i32 = _kstrtoull(s, base, core::ptr::addr_of_mut!(tmp));
+    if rv < 0 {
+        return rv;
+    }
+    if tmp != (tmp as u64) {
+        return -ERANGE;
+    }
+    unsafe {
+        *res = tmp;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn boot_kstrtoul(s: *const i8, base: u32, res: *mut u64) -> i32 {
-// We want to shortcut function call, but
-// __builtin_types_compatible_p(unsigned long, unsigned long long) = 0.
-if ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u64>() }) as u64) && ((const { core::mem::align_of::<u64>() }) as u64) == ((const { core::mem::align_of::<u64>() }) as u64) {
-return _kstrtoull(s, base, res as *mut u64);
-} else {
-return _kstrtoul(s, base, res);
-}
+    // We want to shortcut function call, but
+    // __builtin_types_compatible_p(unsigned long, unsigned long long) = 0.
+    if ((const { core::mem::size_of::<u64>() }) as u64)
+        == ((const { core::mem::size_of::<u64>() }) as u64)
+        && ((const { core::mem::align_of::<u64>() }) as u64)
+            == ((const { core::mem::align_of::<u64>() }) as u64) {
+        return _kstrtoull(s, base, res as *mut u64);
+    } else {
+        return _kstrtoul(s, base, res);
+    }
 }
 
-fn ____memcpy(mut dest: *mut (), mut src: *const (), mut n: u64) -> *mut () {
-let mut d0: i64 = 0;
-let mut d1: i64 = 0;
-let mut d2: i64 = 0;
-unsafe {
-let __t0: u64;
-let __t1: u64;
-let __t2: u64;
-core::arch::asm!("rep movsq\n\tmovq {0:r},%rcx\n\trep movsb", in(reg) (n & ((7 as i32) as u64)) as u64, inout("cx") (n >> (3 as i32)) as u64 => __t0, inout("di") dest as u64 => __t1, inout("si") src as u64 => __t2, options(nostack, att_syntax));
-d0 = unsafe { core::mem::transmute::<u64, i64>(__t0 as u64) };
-d1 = unsafe { core::mem::transmute::<u64, i64>(__t1 as u64) };
-d2 = unsafe { core::mem::transmute::<u64, i64>(__t2 as u64) };
-}
-dest
+fn ____memcpy(dest: *mut (), src: *const (), n: u64) -> *mut () {
+    let mut d0: i64 = 0;
+    let mut d1: i64 = 0;
+    let mut d2: i64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "rep movsq\n\tmovq {0:r},%rcx\n\trep movsb",
+            in(reg) n & 7u64,
+            inout("cx") n >> 3i32 => d0,
+            inout("di") dest => d1,
+            inout("si") src => d2,
+            options(nostack, att_syntax),
+        );
+    }
+    dest
 }
 
 fn memset(s: *mut (), c: i32, n: u64) -> *mut () {
-let mut i: i32 = 0;
-let ss: *mut i8 = s as *mut i8;
-while (i as u64) < n {
-unsafe {
-*ss.offset(i as isize) = c as i8;
-}
-i += 1;
-}
-s
+    let ss: *mut i8 = s as *mut i8;
+    let mut i: i32 = 0;
+    while (i as u64) < n {
+        unsafe {
+            *ss.offset(i as isize) = c as i8;
+        }
+        i += 1;
+    }
+    s
 }
 
 fn memmove(dest: *mut (), src: *const (), mut n: u64) -> *mut () {
-let d: *mut u8 = dest as *mut u8;
-let s: *const u8 = src as *const u8;
-if d <= (s as *mut u8) || (((unsafe { d.offset_from(s as *mut u8) }) as i64) as u64) >= n {
-return ____memcpy(dest, src, n);
-}
-loop {
-let __v0: u64 = n;
-n = __v0.wrapping_sub(1);
-if __v0 <= 0 {
-break;
-}
-unsafe {
-*d.add(n as usize) = *s.add(n as usize);
-}
-}
-dest
+    let d: *mut u8 = dest as *mut u8;
+    let s: *const u8 = src as *const u8;
+    if d <= (s as *mut u8)
+        || (unsafe { (d.offset_from(s as *mut u8) as i64) as u64 }) >= n {
+        return ____memcpy(dest, src, n);
+    }
+    loop {
+        let __v0: u64 = n;
+        n = __v0.wrapping_sub(1);
+        if __v0 <= 0 {
+            break;
+        }
+        unsafe {
+            *d.add(n as usize) = *s.add(n as usize);
+        }
+    }
+    dest
 }
 
 /// Detect and warn about potential overlaps, but handle them with memmove.
 fn memcpy(dest: *mut (), src: *const (), n: u64) -> *mut () {
-if dest > (src as *mut ()) && (((unsafe { (dest as *const u8).offset_from(src as *const u8) }) as i64) as u64) < n {
-unsafe { warn(c"Avoiding potentially unsafe overlapping memcpy()!".as_ptr()) };
-return memmove(dest, src, n);
-}
-____memcpy(dest, src, n)
+    if dest > (src as *mut ())
+        && (unsafe { ((dest as *const u8).offset_from(src as *const u8) as i64) as u64 })
+            < n {
+        unsafe { warn(c"Avoiding potentially unsafe overlapping memcpy()!".as_ptr()) };
+        return memmove(dest, src, n);
+    }
+    ____memcpy(dest, src, n)
 }

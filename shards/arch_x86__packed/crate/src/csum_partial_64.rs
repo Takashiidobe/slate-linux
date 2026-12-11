@@ -440,9 +440,9 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -454,112 +454,157 @@ unsafe extern "C" {
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn csum_fold(mut sum: u32) -> u16 {
-unsafe {
-let __t0: u32;
-core::arch::asm!("  addl {1:e},{0:e}\n  adcl $0xffff,{0:e}", inlateout(reg) (sum & (4294901760 as u32)) as u32 => __t0, in(reg) (sum << (16 as i32)) as u32, options(pure, nomem, nostack, att_syntax));
-sum = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-(!sum >> 16i32) as u16
+    unsafe {
+        core::arch::asm!(
+            "  addl {1:e},{0:e}\n  adcl $0xffff,{0:e}",
+            inlateout(reg) (sum as u32) & 0xffff0000u32 => sum,
+            in(reg) (sum as u32) << 16i32,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    (!(sum as u32) >> 16i32) as u16
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.csum_partial_64.csum_partial")]
 extern "C" fn csum_partial(mut buff: *const (), mut len: i32, sum: u32) -> u32 {
-let mut temp64: u64 = sum as u64;
-// Do two 40-byte chunks in parallel to get better ILP
-if likely!(len >= 80) != 0 {
-let mut temp64_2: u64 = 0;
-loop {
-temp64 = update_csum_40b(temp64, buff as *const u64);
-temp64_2 = update_csum_40b(temp64_2, ((unsafe { (buff as *const u8).wrapping_offset(40 as isize) }) as *const ()) as *const u64);
-buff = (unsafe { (buff as *const u8).wrapping_offset(80 as isize) }) as *const ();
-len = len.wrapping_sub(80);
-if len < 80 {
-break;
-}
-}
-unsafe {
-let __t0: u64;
-core::arch::asm!("addq {1:r},{0:r}\n\tadcq $0,{0:r}", inlateout(reg) temp64 as u64 => __t0, in(reg) temp64_2 as u64, options(pure, nomem, nostack, att_syntax));
-temp64 = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-}
-// len == 40 is the hot case due to IPv6 headers, so return
-// early for that exact case without checking the tail bytes.
-if len >= 40 {
-temp64 = update_csum_40b(temp64, buff as *const u64);
-len = len.wrapping_sub(40);
-if len == 0 {
-return csum_finalize_sum(temp64);
-}
-buff = (unsafe { (buff as *const u8).wrapping_offset(40 as isize) }) as *const ();
-}
-if len & 32 != 0 {
-unsafe {
-let __t1: u64;
-core::arch::asm!("addq 0*8({1:r}),{0:r}\n\tadcq 1*8({1:r}),{0:r}\n\tadcq 2*8({1:r}),{0:r}\n\tadcq 3*8({1:r}),{0:r}\n\tadcq $0,{0:r}\n# {2}", inlateout(reg) temp64 as u64 => __t1, in(reg) buff as u64, in(reg) buff as *const [u8; 32], options(pure, readonly, nostack, att_syntax));
-temp64 = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-buff = (unsafe { (buff as *const u8).wrapping_offset(32 as isize) }) as *const ();
-}
-if len & 16 != 0 {
-unsafe {
-let __t2: u64;
-core::arch::asm!("addq 0*8({1:r}),{0:r}\n\tadcq 1*8({1:r}),{0:r}\n\tadcq $0,{0:r}\n# {2}", inlateout(reg) temp64 as u64 => __t2, in(reg) buff as u64, in(reg) buff as *const [u8; 16], options(pure, readonly, nostack, att_syntax));
-temp64 = unsafe { core::mem::transmute::<u64, u64>(__t2 as u64) };
-}
-buff = (unsafe { (buff as *const u8).wrapping_offset(16 as isize) }) as *const ();
-}
-if len & 8 != 0 {
-unsafe {
-let __t3: u64;
-core::arch::asm!("addq 0*8({1:r}),{0:r}\n\tadcq $0,{0:r}\n# {2}", inlateout(reg) temp64 as u64 => __t3, in(reg) buff as u64, in(reg) buff as *const [u8; 8], options(pure, readonly, nostack, att_syntax));
-temp64 = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-buff = (unsafe { (buff as *const u8).wrapping_offset(8 as isize) }) as *const ();
-}
-if len & 7 != 0 {
-let shift: u32 = (len.wrapping_neg() << 3i32 & 63) as u32;
-let mut trail: u64 = load_unaligned_zeropad(buff) << shift >> shift;
-unsafe {
-let __t4: u64;
-core::arch::asm!("addq {1:r},{0:r}\n\tadcq $0,{0:r}", inlateout(reg) temp64 as u64 => __t4, in(reg) trail as u64, options(pure, nomem, nostack, att_syntax));
-temp64 = unsafe { core::mem::transmute::<u64, u64>(__t4 as u64) };
-}
-}
-csum_finalize_sum(temp64)
+    let mut temp64: u64 = sum as u64;
+    // Do two 40-byte chunks in parallel to get better ILP
+    if likely!(len >= 80) != 0 {
+        let mut temp64_2: u64 = 0;
+        loop {
+            temp64 = update_csum_40b(temp64, buff as *const u64);
+            temp64_2 = update_csum_40b(
+                temp64_2,
+                unsafe {
+                    ((buff as *const u8).wrapping_offset(40 as isize) as *const ())
+                        as *const u64
+                },
+            );
+            buff = unsafe {
+                (buff as *const u8).wrapping_offset(80 as isize) as *const ()
+            };
+            len = len.wrapping_sub(80);
+            if len < 80 {
+                break;
+            }
+        }
+        unsafe {
+            core::arch::asm!(
+                "addq {1:r},{0:r}\n\tadcq $0,{0:r}",
+                inlateout(reg) temp64 => temp64,
+                in(reg) temp64_2,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+    }
+    // len == 40 is the hot case due to IPv6 headers, so return
+    // early for that exact case without checking the tail bytes.
+    if len >= 40 {
+        temp64 = update_csum_40b(temp64, buff as *const u64);
+        len = len.wrapping_sub(40);
+        if len == 0 {
+            return csum_finalize_sum(temp64);
+        }
+        buff = unsafe { (buff as *const u8).wrapping_offset(40 as isize) as *const () };
+    }
+    if len & 32 != 0 {
+        unsafe {
+            core::arch::asm!(
+                "addq 0*8({1:r}),{0:r}\n\tadcq 1*8({1:r}),{0:r}\n\tadcq 2*8({1:r}),{0:r}\n\tadcq 3*8({1:r}),{0:r}\n\tadcq $0,{0:r}\n# {2}",
+                inlateout(reg) temp64 => temp64,
+                in(reg) buff,
+                in(reg) buff as *const [u8; 32],
+                options(pure, readonly, nostack, att_syntax),
+            );
+        }
+        buff = unsafe { (buff as *const u8).wrapping_offset(32 as isize) as *const () };
+    }
+    if len & 16 != 0 {
+        unsafe {
+            core::arch::asm!(
+                "addq 0*8({1:r}),{0:r}\n\tadcq 1*8({1:r}),{0:r}\n\tadcq $0,{0:r}\n# {2}",
+                inlateout(reg) temp64 => temp64,
+                in(reg) buff,
+                in(reg) buff as *const [u8; 16],
+                options(pure, readonly, nostack, att_syntax),
+            );
+        }
+        buff = unsafe { (buff as *const u8).wrapping_offset(16 as isize) as *const () };
+    }
+    if len & 8 != 0 {
+        unsafe {
+            core::arch::asm!(
+                "addq 0*8({1:r}),{0:r}\n\tadcq $0,{0:r}\n# {2}",
+                inlateout(reg) temp64 => temp64,
+                in(reg) buff,
+                in(reg) buff as *const [u8; 8],
+                options(pure, readonly, nostack, att_syntax),
+            );
+        }
+        buff = unsafe { (buff as *const u8).wrapping_offset(8 as isize) as *const () };
+    }
+    if len & 7 != 0 {
+        let shift: u32 = (len.wrapping_neg() << 3i32 & 63) as u32;
+        let mut trail: u64 = 0;
+        trail = load_unaligned_zeropad(buff) << shift >> shift;
+        unsafe {
+            core::arch::asm!(
+                "addq {1:r},{0:r}\n\tadcq $0,{0:r}",
+                inlateout(reg) temp64 => temp64,
+                in(reg) trail,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+    }
+    csum_finalize_sum(temp64)
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_csum_partial: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ip_compute_csum: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym csum_partial, sym ip_compute_csum, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_csum_partial: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ip_compute_csum: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym csum_partial,
+    sym ip_compute_csum,
+    options(att_syntax),
+);
 
 // The following macros are non-atomic versions of their non-underscored
 // counterparts.
 // Check that the bitops prototypes are sane
 fn ror64(word: u64, shift: u32) -> u64 {
-word >> (shift & 63) | word << (shift.wrapping_neg() & 63)
+    word >> (shift & 63) | word << (shift.wrapping_neg() & 63)
 }
 
-fn load_unaligned_zeropad(mut addr: *const ()) -> u64 {
-let mut ret: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("1:\tmov ({1:r}), {0:r}\n2:\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long (2b) - .\n .long 20 \n .popsection\n", lateout(reg) __t0, in(reg) addr as *mut u64, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-ret
+fn load_unaligned_zeropad(addr: *const ()) -> u64 {
+    let mut ret: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "1:\tmov ({1:r}), {0:r}\n2:\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long (2b) - .\n .long 20 \n .popsection\n",
+            lateout(reg) ret,
+            in(reg) addr as *mut u64,
+            options(nostack, att_syntax),
+        );
+    }
+    ret
 }
 
 fn csum_finalize_sum(temp64: u64) -> u32 {
-(temp64.wrapping_add(ror64(temp64, 32u32)) >> 32i32) as u32
+    (temp64.wrapping_add(ror64(temp64, 32u32)) >> 32i32) as u32
 }
 
-fn update_csum_40b(mut sum: u64, mut m: *const u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("addq ({1:r}),{0:r}\n\tadcq ({2:r}),{0:r}\n\tadcq ({3:r}),{0:r}\n\tadcq ({4:r}),{0:r}\n\tadcq ({5:r}),{0:r}\n\tadcq $0,{0:r}", inlateout(reg) sum as u64 => __t0, in(reg) m.wrapping_offset((0 as i32) as isize), in(reg) m.wrapping_offset((1 as i32) as isize), in(reg) m.wrapping_offset((2 as i32) as isize), in(reg) m.wrapping_offset((3 as i32) as isize), in(reg) m.wrapping_offset((4 as i32) as isize), options(pure, readonly, nostack, att_syntax));
-sum = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-sum
+fn update_csum_40b(mut sum: u64, m: *const u64) -> u64 {
+    unsafe {
+        core::arch::asm!(
+            "addq ({1:r}),{0:r}\n\tadcq ({2:r}),{0:r}\n\tadcq ({3:r}),{0:r}\n\tadcq ({4:r}),{0:r}\n\tadcq ({5:r}),{0:r}\n\tadcq $0,{0:r}",
+            inlateout(reg) sum => sum,
+            in(reg) m.wrapping_offset(0 as isize),
+            in(reg) m.wrapping_offset(1 as isize),
+            in(reg) m.wrapping_offset(2 as isize),
+            in(reg) m.wrapping_offset(3 as isize),
+            in(reg) m.wrapping_offset(4 as isize),
+            options(pure, readonly, nostack, att_syntax),
+        );
+    }
+    sum
 }
 
 // Do a checksum on an arbitrary memory area.
@@ -573,16 +618,24 @@ sum
 // it's best to have buff aligned on a 64-bit boundary
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_csum_partial_4: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), i32, u32) -> u32>, *mut ()>(Some(csum_partial)) };
+static mut __UNIQUE_ID_addressable_csum_partial_4: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), i32, u32) -> u32>, *mut ()>(
+        Some(csum_partial),
+    )
+};
 
 /// this routine is used for miscellaneous IP-like checksums, mainly
 /// in icmp.c
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.csum_partial_64.ip_compute_csum")]
 extern "C" fn ip_compute_csum(buff: *const (), len: i32) -> u16 {
-csum_fold(csum_partial(buff, len, 0u32))
+    csum_fold(csum_partial(buff, len, 0u32))
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ip_compute_csum_5: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), i32) -> u16>, *mut ()>(Some(ip_compute_csum)) };
+static mut __UNIQUE_ID_addressable_ip_compute_csum_5: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), i32) -> u16>, *mut ()>(
+        Some(ip_compute_csum),
+    )
+};

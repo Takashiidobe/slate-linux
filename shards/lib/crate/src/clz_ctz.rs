@@ -475,9 +475,13 @@
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs__2 {
-($word:expr) => {
-if unsafe { __slate_intrinsic_a39e427d3b6c2df4($word) } { ((($word) as u64).trailing_zeros() as i32) as u64 } else { variable__ffs(($word) as u64) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_a39e427d3b6c2df4($word) } {
+            ((($word) as u64).trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs(($word) as u64)
+        }
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -485,9 +489,13 @@ if unsafe { __slate_intrinsic_a39e427d3b6c2df4($word) } { ((($word) as u64).trai
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 unsafe extern "llvm-intrinsic" {
@@ -505,101 +513,133 @@ unsafe extern "llvm-intrinsic" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
-}
-
-#[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+
+#[inline(always)]
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 // The following macros are non-atomic versions of their non-underscored
 // counterparts.
 // Check that the bitops prototypes are sane
 fn __ffs64(word: u64) -> u32 {
-__ffs!(word) as u32
+    __ffs!(word as u64) as u32
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___ctzsi2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___clzsi2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___clzdi2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___ctzdi2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym __ctzsi2, sym __clzsi2, sym __clzdi2, sym __ctzdi2, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol___ctzsi2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___clzsi2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___clzdi2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___ctzdi2: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym __ctzsi2,
+    sym __clzsi2,
+    sym __clzdi2,
+    sym __ctzdi2,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 #[unsafe(link_section = ".text.slate_distinct.clz_ctz.__ctzsi2")]
 extern "C" fn __ctzsi2(val: i32) -> i32 {
-__ffs__2!(val) as i32
+    __ffs__2!(val) as i32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___ctzsi2_5: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> i32>, *mut ()>(Some(__ctzsi2)) };
+static mut __UNIQUE_ID_addressable___ctzsi2_5: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> i32>, *mut ()>(
+        Some(__ctzsi2),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 #[unsafe(link_section = ".text.slate_distinct.clz_ctz.__clzsi2")]
 extern "C" fn __clzsi2(val: i32) -> i32 {
-32i32.wrapping_sub(fls(val as u32))
+    32i32.wrapping_sub(fls(val as u32))
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___clzsi2_6: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> i32>, *mut ()>(Some(__clzsi2)) };
+static mut __UNIQUE_ID_addressable___clzsi2_6: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> i32>, *mut ()>(
+        Some(__clzsi2),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 #[unsafe(link_section = ".text.slate_distinct.clz_ctz.__clzdi2")]
 extern "C" fn __clzdi2(val: u64) -> i32 {
-64i32.wrapping_sub(fls64(val))
+    64i32.wrapping_sub(fls64(val))
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___clzdi2_7: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> i32>, *mut ()>(Some(__clzdi2)) };
+static mut __UNIQUE_ID_addressable___clzdi2_7: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> i32>, *mut ()>(
+        Some(__clzdi2),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[linkage = "weak"]
 #[unsafe(link_section = ".text.slate_distinct.clz_ctz.__ctzdi2")]
 extern "C" fn __ctzdi2(val: u64) -> i32 {
-__ffs64(val) as i32
+    __ffs64(val) as i32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___ctzdi2_8: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> i32>, *mut ()>(Some(__ctzdi2)) };
+static mut __UNIQUE_ID_addressable___ctzdi2_8: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64) -> i32>, *mut ()>(
+        Some(__ctzdi2),
+    )
+};

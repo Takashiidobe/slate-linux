@@ -1687,12 +1687,10 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // No space left on device
 // Math result not representable
 // Value too large for defined data type
-// Operation not supported on transport endpoint
 // Required key not available
 // Memory page has hardware error
 // Operation is not supported
@@ -6650,6 +6648,10 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const EINVAL: i32 = 22i32;
+
+const EOPNOTSUPP: i32 = 95i32;
+
 unsafe extern "C" {
     fn keyctl_get_keyring_ID(arg0: i32, arg1: i32) -> i64;
     fn keyctl_join_session_keyring(arg0: *const u8) -> i64;
@@ -6660,7 +6662,12 @@ unsafe extern "C" {
     fn keyctl_keyring_move(arg0: i32, arg1: i32, arg2: i32, arg3: u32) -> i64;
     fn keyctl_keyring_unlink(arg0: i32, arg1: i32) -> i64;
     fn keyctl_describe_key(arg0: i32, arg1: *mut u8, arg2: u64) -> i64;
-    fn keyctl_keyring_search(arg0: i32, arg1: *const u8, arg2: *const u8, arg3: i32) -> i64;
+    fn keyctl_keyring_search(
+        arg0: i32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: i32,
+    ) -> i64;
     fn keyctl_read_key(arg0: i32, arg1: *mut u8, arg2: u64) -> i64;
     fn keyctl_chown_key(arg0: i32, arg1: u32, arg2: u32) -> i64;
     fn keyctl_setperm_key(arg0: i32, arg1: u32) -> i64;
@@ -6672,12 +6679,32 @@ unsafe extern "C" {
     fn keyctl_get_security(arg0: i32, arg1: *mut u8, arg2: u64) -> i64;
     fn keyctl_session_to_parent() -> i64;
     fn keyctl_reject_key(arg0: i32, arg1: u32, arg2: u32, arg3: i32) -> i64;
-    fn keyctl_instantiate_key_iov(arg0: i32, arg1: *const iovec, arg2: u32, arg3: i32) -> i64;
+    fn keyctl_instantiate_key_iov(
+        arg0: i32,
+        arg1: *const iovec,
+        arg2: u32,
+        arg3: i32,
+    ) -> i64;
     fn keyctl_invalidate_key(arg0: i32) -> i64;
     fn keyctl_restrict_keyring(arg0: i32, arg1: *const u8, arg2: *const u8) -> i64;
-    fn keyctl_pkey_query(arg0: i32, arg1: *const u8, arg2: *mut keyctl_pkey_query) -> i64;
-    fn keyctl_pkey_verify(arg0: *const keyctl_pkey_params, arg1: *const u8, arg2: *const (), arg3: *const ()) -> i64;
-    fn keyctl_pkey_e_d_s(arg0: i32, arg1: *const keyctl_pkey_params, arg2: *const u8, arg3: *const (), arg4: *mut ()) -> i64;
+    fn keyctl_pkey_query(
+        arg0: i32,
+        arg1: *const u8,
+        arg2: *mut keyctl_pkey_query,
+    ) -> i64;
+    fn keyctl_pkey_verify(
+        arg0: *const keyctl_pkey_params,
+        arg1: *const u8,
+        arg2: *const (),
+        arg3: *const (),
+    ) -> i64;
+    fn keyctl_pkey_e_d_s(
+        arg0: i32,
+        arg1: *const keyctl_pkey_params,
+        arg2: *const u8,
+        arg3: *const (),
+        arg4: *mut (),
+    ) -> i64;
     fn keyctl_capabilities(arg0: *mut u8, arg1: u64) -> i64;
 }
 
@@ -6687,13 +6714,11 @@ struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits24U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits25U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6721,7 +6746,6 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
@@ -6733,7 +6757,6 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_144 {
@@ -6741,7 +6764,6 @@ union __SlateRecord_ptrace_h_144 {
     csx: u64,
     fred_cs: fred_cs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6751,9 +6773,8 @@ union __SlateRecord_ptrace_h_156 {
     fred_ss: fred_ss,
 }
 
-
 fn compat_ptr(uptr: u32) -> *mut () {
-(uptr as u64) as *mut ()
+    (uptr as u64) as *mut ()
 }
 
 #[repr(C)]
@@ -6762,7 +6783,6 @@ union __SlateRecord_keyctl_h_76 {
     private: i32,
     r#priv: i32,
 }
-
 
 // ask for a keyring's ID
 // join or start named session keyring
@@ -6805,7 +6825,6 @@ struct keyctl_dh_params {
     base: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct keyctl_kdf_params {
@@ -6814,7 +6833,6 @@ struct keyctl_kdf_params {
     otherinfolen: u32,
     __spare: [u32; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6828,14 +6846,12 @@ struct keyctl_pkey_query {
     __spare: [u32; 10],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_keyctl_h_111 {
     out_len: u32,
     in2_len: u32,
 }
-
 
 mod __slate_bits {
     #[bitfields::bitfield(u64, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -6891,130 +6907,237 @@ struct keyctl_pkey_params {
     __spare: [u32; 7],
 }
 
-
 fn keyctl_get_persistent(uid: u32, destring: i32) -> i64 {
-95i32.wrapping_neg() as i64
+    EOPNOTSUPP.wrapping_neg() as i64
 }
 
-fn compat_keyctl_dh_compute(params: *mut keyctl_dh_params, buffer: *mut u8, buflen: u64, kdf: *mut keyctl_kdf_params) -> i64 {
-95i32.wrapping_neg() as i64
+fn compat_keyctl_dh_compute(
+    params: *mut keyctl_dh_params,
+    buffer: *mut u8,
+    buflen: u64,
+    kdf: *mut keyctl_kdf_params,
+) -> i64 {
+    EOPNOTSUPP.wrapping_neg() as i64
 }
 
 fn keyctl_watch_key(key_id: i32, watch_fd: i32, watch_id: i32) -> i64 {
-95i32.wrapping_neg() as i64
+    EOPNOTSUPP.wrapping_neg() as i64
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn __ia32_compat_sys_keyctl(regs: *const pt_regs) -> i64 {
-__se_compat_sys_keyctl(((unsafe { (*regs).bx }) as u32) as i64, ((unsafe { (*regs).cx }) as u32) as i64, ((unsafe { (*regs).dx }) as u32) as i64, ((unsafe { (*regs).si }) as u32) as i64, ((unsafe { (*regs).di }) as u32) as i64)
+    unsafe {
+        __se_compat_sys_keyctl(
+            ((*regs).bx as u32) as i64,
+            ((*regs).cx as u32) as i64,
+            ((*regs).dx as u32) as i64,
+            ((*regs).si as u32) as i64,
+            ((*regs).di as u32) as i64,
+        )
+    }
 }
 
 /// The key control system call, 32-bit compatibility version for 64-bit archs
-fn __se_compat_sys_keyctl(option: i64, arg2: i64, arg3: i64, arg4: i64, arg5: i64) -> i64 {
-__do_compat_sys_keyctl((option as u64) as u32, (arg2 as u64) as u32, (arg3 as u64) as u32, (arg4 as u64) as u32, (arg5 as u64) as u32)
+fn __se_compat_sys_keyctl(
+    option: i64,
+    arg2: i64,
+    arg3: i64,
+    arg4: i64,
+    arg5: i64,
+) -> i64 {
+    __do_compat_sys_keyctl(
+        (option as u64) as u32,
+        (arg2 as u64) as u32,
+        (arg3 as u64) as u32,
+        (arg4 as u64) as u32,
+        (arg5 as u64) as u32,
+    )
 }
 
-fn __do_compat_sys_keyctl(option: u32, arg2: u32, arg3: u32, arg4: u32, arg5: u32) -> i64 {
-match option {
-0 => {
-return unsafe { keyctl_get_keyring_ID(arg2 as i32, arg3 as i32) };
-}
-1 => {
-return unsafe { keyctl_join_session_keyring(compat_ptr(arg2) as *const u8) };
-}
-2 => {
-return unsafe { keyctl_update_key(arg2 as i32, compat_ptr(arg3) as *const (), arg4 as u64) };
-}
-3 => {
-return unsafe { keyctl_revoke_key(arg2 as i32) };
-}
-6 => {
-return unsafe { keyctl_describe_key(arg2 as i32, compat_ptr(arg3) as *mut u8, arg4 as u64) };
-}
-7 => {
-return unsafe { keyctl_keyring_clear(arg2 as i32) };
-}
-8 => {
-return unsafe { keyctl_keyring_link(arg2 as i32, arg3 as i32) };
-}
-9 => {
-return unsafe { keyctl_keyring_unlink(arg2 as i32, arg3 as i32) };
-}
-10 => {
-return unsafe { keyctl_keyring_search(arg2 as i32, compat_ptr(arg3) as *const u8, compat_ptr(arg4) as *const u8, arg5 as i32) };
-}
-11 => {
-return unsafe { keyctl_read_key(arg2 as i32, compat_ptr(arg3) as *mut u8, arg4 as u64) };
-}
-4 => {
-return unsafe { keyctl_chown_key(arg2 as i32, arg3, arg4) };
-}
-5 => {
-return unsafe { keyctl_setperm_key(arg2 as i32, arg3) };
-}
-12 => {
-return unsafe { keyctl_instantiate_key(arg2 as i32, compat_ptr(arg3) as *const (), arg4 as u64, arg5 as i32) };
-}
-13 => {
-return unsafe { keyctl_negate_key(arg2 as i32, arg3, arg4 as i32) };
-}
-14 => {
-return unsafe { keyctl_set_reqkey_keyring(arg2 as i32) };
-}
-15 => {
-return unsafe { keyctl_set_timeout(arg2 as i32, arg3) };
-}
-16 => {
-return unsafe { keyctl_assume_authority(arg2 as i32) };
-}
-17 => {
-return unsafe { keyctl_get_security(arg2 as i32, compat_ptr(arg3) as *mut u8, arg4 as u64) };
-}
-18 => {
-return unsafe { keyctl_session_to_parent() };
-}
-19 => {
-return unsafe { keyctl_reject_key(arg2 as i32, arg3, arg4, arg5 as i32) };
-}
-20 => {
-return unsafe { keyctl_instantiate_key_iov(arg2 as i32, compat_ptr(arg3) as *const iovec, arg4, arg5 as i32) };
-}
-21 => {
-return unsafe { keyctl_invalidate_key(arg2 as i32) };
-}
-22 => {
-return keyctl_get_persistent(arg2, arg3 as i32);
-}
-23 => {
-return compat_keyctl_dh_compute(compat_ptr(arg2) as *mut keyctl_dh_params, compat_ptr(arg3) as *mut u8, arg4 as u64, compat_ptr(arg5) as *mut keyctl_kdf_params);
-}
-29 => {
-return unsafe { keyctl_restrict_keyring(arg2 as i32, compat_ptr(arg3) as *const u8, compat_ptr(arg4) as *const u8) };
-}
-24 => {
-if arg3 != 0 {
-return 22i32.wrapping_neg() as i64;
-}
-return unsafe { keyctl_pkey_query(arg2 as i32, compat_ptr(arg4) as *const u8, compat_ptr(arg5) as *mut keyctl_pkey_query) };
-}
-25..=27 => {
-return unsafe { keyctl_pkey_e_d_s(option as i32, compat_ptr(arg2) as *const keyctl_pkey_params, compat_ptr(arg3) as *const u8, compat_ptr(arg4) as *const (), compat_ptr(arg5)) };
-}
-28 => {
-return unsafe { keyctl_pkey_verify(compat_ptr(arg2) as *const keyctl_pkey_params, compat_ptr(arg3) as *const u8, compat_ptr(arg4) as *const (), compat_ptr(arg5) as *const ()) };
-}
-30 => {
-return unsafe { keyctl_keyring_move(arg2 as i32, arg3 as i32, arg4 as i32, arg5) };
-}
-31 => {
-return unsafe { keyctl_capabilities(compat_ptr(arg2) as *mut u8, arg3 as u64) };
-}
-32 => {
-return keyctl_watch_key(arg2 as i32, arg3 as i32, arg4 as i32);
-}
-_ => {
-return 95i32.wrapping_neg() as i64;
-}
-}
-unsafe { core::mem::zeroed() }
+fn __do_compat_sys_keyctl(
+    option: u32,
+    arg2: u32,
+    arg3: u32,
+    arg4: u32,
+    arg5: u32,
+) -> i64 {
+    match option {
+        0 => {
+            return unsafe { keyctl_get_keyring_ID(arg2 as i32, arg3 as i32) };
+        }
+        1 => {
+            return unsafe { keyctl_join_session_keyring(compat_ptr(arg2) as *const u8) };
+        }
+        2 => {
+            return unsafe {
+                keyctl_update_key(
+                    arg2 as i32,
+                    compat_ptr(arg3) as *const (),
+                    arg4 as u64,
+                )
+            };
+        }
+        3 => {
+            return unsafe { keyctl_revoke_key(arg2 as i32) };
+        }
+        6 => {
+            return unsafe {
+                keyctl_describe_key(
+                    arg2 as i32,
+                    compat_ptr(arg3) as *mut u8,
+                    arg4 as u64,
+                )
+            };
+        }
+        7 => {
+            return unsafe { keyctl_keyring_clear(arg2 as i32) };
+        }
+        8 => {
+            return unsafe { keyctl_keyring_link(arg2 as i32, arg3 as i32) };
+        }
+        9 => {
+            return unsafe { keyctl_keyring_unlink(arg2 as i32, arg3 as i32) };
+        }
+        10 => {
+            return unsafe {
+                keyctl_keyring_search(
+                    arg2 as i32,
+                    compat_ptr(arg3) as *const u8,
+                    compat_ptr(arg4) as *const u8,
+                    arg5 as i32,
+                )
+            };
+        }
+        11 => {
+            return unsafe {
+                keyctl_read_key(arg2 as i32, compat_ptr(arg3) as *mut u8, arg4 as u64)
+            };
+        }
+        4 => {
+            return unsafe { keyctl_chown_key(arg2 as i32, arg3, arg4) };
+        }
+        5 => {
+            return unsafe { keyctl_setperm_key(arg2 as i32, arg3) };
+        }
+        12 => {
+            return unsafe {
+                keyctl_instantiate_key(
+                    arg2 as i32,
+                    compat_ptr(arg3) as *const (),
+                    arg4 as u64,
+                    arg5 as i32,
+                )
+            };
+        }
+        13 => {
+            return unsafe { keyctl_negate_key(arg2 as i32, arg3, arg4 as i32) };
+        }
+        14 => {
+            return unsafe { keyctl_set_reqkey_keyring(arg2 as i32) };
+        }
+        15 => {
+            return unsafe { keyctl_set_timeout(arg2 as i32, arg3) };
+        }
+        16 => {
+            return unsafe { keyctl_assume_authority(arg2 as i32) };
+        }
+        17 => {
+            return unsafe {
+                keyctl_get_security(
+                    arg2 as i32,
+                    compat_ptr(arg3) as *mut u8,
+                    arg4 as u64,
+                )
+            };
+        }
+        18 => {
+            return unsafe { keyctl_session_to_parent() };
+        }
+        19 => {
+            return unsafe { keyctl_reject_key(arg2 as i32, arg3, arg4, arg5 as i32) };
+        }
+        20 => {
+            return unsafe {
+                keyctl_instantiate_key_iov(
+                    arg2 as i32,
+                    compat_ptr(arg3) as *const iovec,
+                    arg4,
+                    arg5 as i32,
+                )
+            };
+        }
+        21 => {
+            return unsafe { keyctl_invalidate_key(arg2 as i32) };
+        }
+        22 => {
+            return keyctl_get_persistent(arg2, arg3 as i32);
+        }
+        23 => {
+            return compat_keyctl_dh_compute(
+                compat_ptr(arg2) as *mut keyctl_dh_params,
+                compat_ptr(arg3) as *mut u8,
+                arg4 as u64,
+                compat_ptr(arg5) as *mut keyctl_kdf_params,
+            );
+        }
+        29 => {
+            return unsafe {
+                keyctl_restrict_keyring(
+                    arg2 as i32,
+                    compat_ptr(arg3) as *const u8,
+                    compat_ptr(arg4) as *const u8,
+                )
+            };
+        }
+        24 => {
+            if arg3 != 0 {
+                return EINVAL.wrapping_neg() as i64;
+            }
+            return unsafe {
+                keyctl_pkey_query(
+                    arg2 as i32,
+                    compat_ptr(arg4) as *const u8,
+                    compat_ptr(arg5) as *mut keyctl_pkey_query,
+                )
+            };
+        }
+        25..=27 => {
+            return unsafe {
+                keyctl_pkey_e_d_s(
+                    option as i32,
+                    compat_ptr(arg2) as *const keyctl_pkey_params,
+                    compat_ptr(arg3) as *const u8,
+                    compat_ptr(arg4) as *const (),
+                    compat_ptr(arg5),
+                )
+            };
+        }
+        28 => {
+            return unsafe {
+                keyctl_pkey_verify(
+                    compat_ptr(arg2) as *const keyctl_pkey_params,
+                    compat_ptr(arg3) as *const u8,
+                    compat_ptr(arg4) as *const (),
+                    compat_ptr(arg5) as *const (),
+                )
+            };
+        }
+        30 => {
+            return unsafe {
+                keyctl_keyring_move(arg2 as i32, arg3 as i32, arg4 as i32, arg5)
+            };
+        }
+        31 => {
+            return unsafe {
+                keyctl_capabilities(compat_ptr(arg2) as *mut u8, arg3 as u64)
+            };
+        }
+        32 => {
+            return keyctl_watch_key(arg2 as i32, arg3 as i32, arg4 as i32);
+        }
+        _ => {
+            return EOPNOTSUPP.wrapping_neg() as i64;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }

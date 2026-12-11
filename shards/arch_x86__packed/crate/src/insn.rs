@@ -73,13 +73,10 @@
 //! the massive ternary operator construction
 //!
 //! selects the appropriately-sized optimised version depending on sizeof(n)
-//! Invalid argument
-//! No data available
 //! IS_ERR_VALUE - Detect an error pointer.
 //! @x: The pointer to check.
 //!
 //! Like IS_ERR(), but does not generate a compiler warning if result is unused.
-//! Legacy last prefixes
 //! ud2 ; .ascii "xen"
 // This header exists to force full rebuild when the compiler is upgraded.
 //
@@ -512,113 +509,291 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EINVAL: i32 = 22i32;
+
+const ENODATA: i32 = 61i32;
+
+macro_rules! INAT_ESC_MASK {
+    () => {
+        (1i32 << 2i32).wrapping_sub(1) << 0i32.wrapping_add(5i32)
+    };
+}
+
+macro_rules! INAT_EVEXONLY {
+    () => {
+        1i32
+            << 0i32
+                .wrapping_add(5i32)
+                .wrapping_add(2)
+                .wrapping_add(5)
+                .wrapping_add(3)
+                .wrapping_add(7)
+    };
+}
+
+macro_rules! INAT_EVEX_SCALABLE {
+    () => {
+        1i32
+            << 0i32
+                .wrapping_add(5i32)
+                .wrapping_add(2)
+                .wrapping_add(5)
+                .wrapping_add(3)
+                .wrapping_add(10)
+    };
+}
+
+macro_rules! INAT_FORCE64 {
+    () => {
+        1i32
+            << 0i32
+                .wrapping_add(5i32)
+                .wrapping_add(2)
+                .wrapping_add(5)
+                .wrapping_add(3)
+                .wrapping_add(1)
+    };
+}
+
+macro_rules! INAT_GRP_MASK {
+    () => {
+        (1i32 << 5i32).wrapping_sub(1) << 0i32.wrapping_add(5i32).wrapping_add(2)
+    };
+}
+
+macro_rules! INAT_IMM_MASK {
+    () => {
+        (1i32 << 3i32).wrapping_sub(1)
+            << 0i32.wrapping_add(5i32).wrapping_add(2).wrapping_add(5)
+    };
+}
+
+/// Immediates
+macro_rules! INAT_IMM_OFFS {
+    () => {
+        0i32.wrapping_add(5i32).wrapping_add(2).wrapping_add(5)
+    };
+}
+
+macro_rules! INAT_INV64 {
+    () => {
+        1i32
+            << 0i32
+                .wrapping_add(5i32)
+                .wrapping_add(2)
+                .wrapping_add(5)
+                .wrapping_add(3)
+                .wrapping_add(11)
+    };
+}
+
+const INAT_LGCPFX_MAX: i32 = 11i32;
+
+macro_rules! INAT_MODRM {
+    () => {
+        1i32 << 0i32.wrapping_add(5i32).wrapping_add(2).wrapping_add(5).wrapping_add(3)
+    };
+}
+
+macro_rules! INAT_MOFFSET {
+    () => {
+        1i32
+            << 0i32
+                .wrapping_add(5i32)
+                .wrapping_add(2)
+                .wrapping_add(5)
+                .wrapping_add(3)
+                .wrapping_add(3)
+    };
+}
+
+const INAT_PFX_ADDRSZ: i32 = 11i32;
+
+const INAT_PFX_EVEX: i32 = 15i32;
+
+macro_rules! INAT_PFX_MASK {
+    () => {
+        (1i32 << 5i32).wrapping_sub(1) << 0i32
+    };
+}
+
+const INAT_PFX_OPNDSZ: i32 = 1i32;
+
+const INAT_PFX_REX2: i32 = 16i32;
+
+const INAT_PFX_REX: i32 = 12i32;
+
+const INAT_PFX_VEX2: i32 = 13i32;
+
+const INAT_PFX_VEX3: i32 = 14i32;
+
+const INAT_PFX_XOP: i32 = 17i32;
+
+macro_rules! INAT_SCNDIMM {
+    () => {
+        1i32
+            << 0i32
+                .wrapping_add(5i32)
+                .wrapping_add(2)
+                .wrapping_add(5)
+                .wrapping_add(3)
+                .wrapping_add(2)
+    };
+}
+
+macro_rules! INAT_VEXOK {
+    () => {
+        1i32
+            << 0i32
+                .wrapping_add(5i32)
+                .wrapping_add(2)
+                .wrapping_add(5)
+                .wrapping_add(3)
+                .wrapping_add(5)
+    };
+}
+
+macro_rules! INAT_VEXONLY {
+    () => {
+        1i32
+            << 0i32
+                .wrapping_add(5i32)
+                .wrapping_add(2)
+                .wrapping_add(5)
+                .wrapping_add(3)
+                .wrapping_add(6)
+    };
+}
+
+macro_rules! INAT_XOPOK {
+    () => {
+        1i32
+            << 0i32
+                .wrapping_add(5i32)
+                .wrapping_add(2)
+                .wrapping_add(5)
+                .wrapping_add(3)
+                .wrapping_add(5)
+    };
+}
+
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
+
+const MAX_INSN_SIZE: i32 = 15i32;
 
 /// VEX bit fields
 /// EVEX Byte1
 macro_rules! X86_EVEX_M {
-($vex:expr) => {
-(($vex) as i32) & 7
-};
-}
-
-macro_rules! X86_MODRM_MOD__2 {
-($modrm:expr) => {
-((($modrm) as i32) & 192) >> 6i32
-};
+    ($vex:expr) => {
+        (($vex) as i32) & 0x07
+    };
 }
 
 macro_rules! X86_MODRM_MOD {
-($modrm:expr) => {
-(($modrm) & 192) >> 6i32
-};
+    ($modrm:expr) => {
+        (($modrm) & 0xc0) >> 6i32
+    };
+}
+
+macro_rules! X86_MODRM_MOD__2 {
+    ($modrm:expr) => {
+        ((($modrm) as i32) & 0xc0) >> 6i32
+    };
 }
 
 macro_rules! X86_MODRM_REG {
-($modrm:expr) => {
-((($modrm) as i32) & 56) >> 3i32
-};
-}
-
-macro_rules! X86_MODRM_RM {
-($modrm:expr) => {
-($modrm) & 7
-};
+    ($modrm:expr) => {
+        ((($modrm) as i32) & 0x38) >> 3i32
+    };
 }
 
 macro_rules! X86_MODRM_RM__2 {
-($modrm:expr) => {
-(($modrm) as i32) & 7
-};
+    ($modrm:expr) => {
+        (($modrm) as i32) & 0x07
+    };
+}
+
+macro_rules! X86_MODRM_RM {
+    ($modrm:expr) => {
+        ($modrm) & 0x07
+    };
 }
 
 /// REX2 M0
 macro_rules! X86_REX2_M {
-($rex:expr) => {
-(($rex) as i32) & 128
-};
+    ($rex:expr) => {
+        (($rex) as i32) & 0x80
+    };
 }
 
 /// REX or REX2 W
 macro_rules! X86_REX_W {
-($rex:expr) => {
-(($rex) as i32) & 8
-};
+    ($rex:expr) => {
+        (($rex) as i32) & 8
+    };
 }
 
 macro_rules! X86_SIB_BASE {
-($sib:expr) => {
-($sib) & 7
-};
+    ($sib:expr) => {
+        ($sib) & 0x07
+    };
 }
+
+const X86_VEX2_M: i32 = 1i32;
 
 /// VEX3 Byte1
 macro_rules! X86_VEX3_M {
-($vex:expr) => {
-(($vex) as i32) & 31
-};
+    ($vex:expr) => {
+        (($vex) as i32) & 0x1f
+    };
 }
 
 /// VEX3 Byte2, VEX2 Byte1
 macro_rules! X86_VEX_P {
-($vex:expr) => {
-(($vex) as i32) & 3
-};
+    ($vex:expr) => {
+        (($vex) as i32) & 0x03
+    };
 }
 
 /// VEX bit flags
 /// VEX3 Byte2
 macro_rules! X86_VEX_W {
-($vex:expr) => {
-(($vex) as i32) & 128
-};
+    ($vex:expr) => {
+        (($vex) as i32) & 0x80
+    };
 }
 
 /// XOP Byte2
 macro_rules! X86_XOP_M {
-($xop:expr) => {
-(($xop) as i32) & 31
-};
+    ($xop:expr) => {
+        (($xop) as i32) & 0x1f
+    };
 }
 
 /// XOP Byte3
 macro_rules! X86_XOP_P {
-($xop:expr) => {
-(($xop) as i32) & 3
-};
+    ($xop:expr) => {
+        (($xop) as i32) & 0x03
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -633,16 +808,22 @@ macro_rules! ____or {
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t {
-($ptr:expr) => {
-{
-let mut __v: i32;
-core::ptr::null_mut::<i32>();
-let mut __v3: i32 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<i32>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: u8;
+            let __get_unaligned_ctrl_type: Option<&u8> = None;
+            let mut __get_unaligned_val: u8 = 0u8;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val),
+                    (core::mem::size_of::<u8>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -657,16 +838,22 @@ __v
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t__2 {
-($ptr:expr) => {
-{
-let mut __v: i16;
-core::ptr::null_mut::<i16>();
-let mut __v3: i16 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<i16>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: i16;
+            let __get_unaligned_ctrl_type: Option<&i16> = None;
+            let mut __get_unaligned_val: i16 = 0i16;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<i16>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -681,16 +868,22 @@ __v
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t__3 {
-($ptr:expr) => {
-{
-let mut __v: u16;
-core::ptr::null_mut::<u16>();
-let mut __v3: u16 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u16>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: i8;
+            let __get_unaligned_ctrl_type: Option<&i8> = None;
+            let mut __get_unaligned_val: i8 = 0i8;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<i8>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -705,16 +898,22 @@ __v
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t__4 {
-($ptr:expr) => {
-{
-let mut __v: i8;
-core::ptr::null_mut::<i8>();
-let mut __v3: i8 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<i8>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: i32;
+            let __get_unaligned_ctrl_type: Option<&i32> = None;
+            let mut __get_unaligned_val: i32 = 0i32;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<i32>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -729,77 +928,81 @@ __v
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t__5 {
-($ptr:expr) => {
-{
-let mut __v: u8;
-core::ptr::null_mut::<u8>();
-let mut __v3: u8 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u8>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: u16;
+            let __get_unaligned_ctrl_type: Option<&u16> = None;
+            let mut __get_unaligned_val: u16 = 0u16;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u16>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
-}
-
-macro_rules! get_unaligned__4 {
-($ptr:expr) => {
-__get_unaligned_t__4!($ptr)
-};
-}
-
-macro_rules! get_unaligned__3 {
-($ptr:expr) => {
-__get_unaligned_t__2!($ptr)
-};
-}
-
-macro_rules! get_unaligned__5 {
-($ptr:expr) => {
-__get_unaligned_t__3!($ptr)
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! get_unaligned__2 {
-($ptr:expr) => {
-__get_unaligned_t!($ptr)
-};
+    ($ptr:expr) => {
+        __get_unaligned_t__4!($ptr)
+    };
 }
 
 macro_rules! get_unaligned {
-($ptr:expr) => {
-__get_unaligned_t__5!($ptr)
-};
+    ($ptr:expr) => {
+        __get_unaligned_t!($ptr)
+    };
+}
+
+macro_rules! get_unaligned__5 {
+    ($ptr:expr) => {
+        __get_unaligned_t__5!($ptr)
+    };
+}
+
+macro_rules! get_unaligned__3 {
+    ($ptr:expr) => {
+        __get_unaligned_t__2!($ptr)
+    };
+}
+
+macro_rules! get_unaligned__4 {
+    ($ptr:expr) => {
+        __get_unaligned_t__3!($ptr)
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-macro_rules! unlikely__9 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// Verify next sizeof(t) bytes can be on the same instruction
 macro_rules! validate_next {
-($t:ty, $insn:expr, $n:expr) => {
-unsafe { (*$insn).next_byte }.wrapping_offset(core::mem::size_of::<$t>() as isize).wrapping_offset(($n) as isize) <= unsafe { (*$insn).end_kaddr }
-};
+    ($t:ty, $insn:expr, $n:expr) => {
+        unsafe {
+            (*$insn).next_byte
+                .wrapping_offset((core::mem::size_of::<$t>() as u64) as isize)
+                .wrapping_offset(($n) as isize) <= (*$insn).end_kaddr
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -851,27 +1054,12 @@ unsafe extern "C" {
     fn __compiletime_assert_40();
 }
 
-// 0x66
-//
-// LPFX1
-// 0x67
-// x86-64 REX prefix
-// 0x4X
-// AVX VEX prefixes
-// 2-bytes VEX prefix
-// 3-bytes VEX prefix
-// EVEX prefix
-// x86-64 REX2 prefix
-// 0xD5
-// AMD XOP prefix
-// 0x8F
 // Immediate size
 // Escape opcodes
 // Group opcodes (1-16)
-// Immediates
 fn inat_is_legacy_prefix(mut attr: u32) -> i32 {
-attr &= 31u32;
-(attr != 0 && attr <= 11) as i32
+    attr &= INAT_PFX_MASK!() as u32;
+    (attr != 0 && attr <= (INAT_LGCPFX_MAX as u32)) as i32
 }
 
 #[repr(C)]
@@ -881,9 +1069,8 @@ union __SlateRecord_insn_h_17 {
     bytes: [u8; 4],
 }
 
-
 fn inat_is_address_size_prefix(attr: u32) -> i32 {
-(attr & 31u32 == 11) as i32
+    (attr & (INAT_PFX_MASK!() as u32) == (INAT_PFX_ADDRSZ as u32)) as i32
 }
 
 #[repr(C)]
@@ -893,7 +1080,6 @@ union __SlateRecord_insn_h_74 {
     xop_prefix: insn_field,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_insn_h_86 {
@@ -902,7 +1088,6 @@ union __SlateRecord_insn_h_86 {
     immediate1: insn_field,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_insn_h_91 {
@@ -910,90 +1095,94 @@ union __SlateRecord_insn_h_91 {
     immediate2: insn_field,
 }
 
+const INSN_MODE_64: u32 = 1;
+
+const INSN_MODE_KERN: u32 = 2;
 
 fn inat_is_operand_size_prefix(attr: u32) -> i32 {
-(attr & 31u32 == 1) as i32
+    (attr & (INAT_PFX_MASK!() as u32) == (INAT_PFX_OPNDSZ as u32)) as i32
 }
 
 fn inat_is_rex_prefix(attr: u32) -> i32 {
-(attr & 31u32 == 12) as i32
+    (attr & (INAT_PFX_MASK!() as u32) == (INAT_PFX_REX as u32)) as i32
 }
 
 fn inat_is_rex2_prefix(attr: u32) -> i32 {
-(attr & 31u32 == 16) as i32
+    (attr & (INAT_PFX_MASK!() as u32) == (INAT_PFX_REX2 as u32)) as i32
 }
 
 fn inat_is_vex_prefix(mut attr: u32) -> i32 {
-attr &= 31u32;
-(attr == 13 || attr == 14 || attr == 15) as i32
+    attr &= INAT_PFX_MASK!() as u32;
+    (attr == (INAT_PFX_VEX2 as u32) || attr == (INAT_PFX_VEX3 as u32)
+        || attr == (INAT_PFX_EVEX as u32)) as i32
 }
 
 fn inat_is_evex_prefix(attr: u32) -> i32 {
-(attr & 31u32 == 15) as i32
+    (attr & (INAT_PFX_MASK!() as u32) == (INAT_PFX_EVEX as u32)) as i32
 }
 
 fn inat_is_vex3_prefix(attr: u32) -> i32 {
-(attr & 31u32 == 14) as i32
+    (attr & (INAT_PFX_MASK!() as u32) == (INAT_PFX_VEX3 as u32)) as i32
 }
 
 fn inat_is_xop_prefix(attr: u32) -> i32 {
-(attr & 31u32 == 17) as i32
+    (attr & (INAT_PFX_MASK!() as u32) == (INAT_PFX_XOP as u32)) as i32
 }
 
 fn inat_is_escape(attr: u32) -> i32 {
-(attr & 96u32) as i32
+    (attr & (INAT_ESC_MASK!() as u32)) as i32
 }
 
 fn inat_is_group(attr: u32) -> i32 {
-(attr & 3968u32) as i32
+    (attr & (INAT_GRP_MASK!() as u32)) as i32
 }
 
 fn inat_has_immediate(attr: u32) -> i32 {
-(attr & 28672u32) as i32
+    (attr & (INAT_IMM_MASK!() as u32)) as i32
 }
 
 fn inat_immediate_size(attr: u32) -> i32 {
-((attr & 28672u32) >> 12i32) as i32
+    ((attr & (INAT_IMM_MASK!() as u32)) >> INAT_IMM_OFFS!()) as i32
 }
 
 fn inat_has_modrm(attr: u32) -> i32 {
-(attr & 32768u32) as i32
+    (attr & (INAT_MODRM!() as u32)) as i32
 }
 
 fn inat_is_force64(attr: u32) -> i32 {
-(attr & 65536u32) as i32
+    (attr & (INAT_FORCE64!() as u32)) as i32
 }
 
 fn inat_has_second_immediate(attr: u32) -> i32 {
-(attr & 131072u32) as i32
+    (attr & (INAT_SCNDIMM!() as u32)) as i32
 }
 
 fn inat_has_moffset(attr: u32) -> i32 {
-(attr & 262144u32) as i32
+    (attr & (INAT_MOFFSET!() as u32)) as i32
 }
 
 fn inat_accept_vex(attr: u32) -> i32 {
-(attr & 1048576u32) as i32
+    (attr & (INAT_VEXOK!() as u32)) as i32
 }
 
 fn inat_accept_xop(attr: u32) -> i32 {
-(attr & 1048576u32) as i32
+    (attr & (INAT_XOPOK!() as u32)) as i32
 }
 
 fn inat_must_vex(attr: u32) -> i32 {
-(attr & 6291456u32) as i32
+    (attr & ((INAT_VEXONLY!() | INAT_EVEXONLY!()) as u32)) as i32
 }
 
 fn inat_must_evex(attr: u32) -> i32 {
-(attr & 4194304u32) as i32
+    (attr & (INAT_EVEXONLY!() as u32)) as i32
 }
 
 fn inat_evex_scalable(attr: u32) -> i32 {
-(attr & 33554432u32) as i32
+    (attr & (INAT_EVEX_SCALABLE!() as u32)) as i32
 }
 
 fn inat_is_invalid64(attr: u32) -> i32 {
-(attr & 67108864u32) as i32
+    (attr & (INAT_INV64!() as u32)) as i32
 }
 
 #[repr(C)]
@@ -1004,20 +1193,17 @@ struct insn_field {
     nbytes: u8,
 }
 
-
 fn insn_field_set(p: *mut insn_field, v: i32, n: u8) {
-unsafe {
-(*p).__slate_anon_0.value = v;
-}
-unsafe {
-(*p).nbytes = n;
-}
+    unsafe {
+        (*p).__slate_anon_0.value = v;
+        (*p).nbytes = n;
+    }
 }
 
 fn insn_set_byte(p: *mut insn_field, n: u8, v: u8) {
-unsafe {
-*((*p).__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset((n as i32) as isize) = v;
-}
+    unsafe {
+        *(*p).__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(n as isize) = v;
+    }
 }
 
 #[repr(C)]
@@ -1043,912 +1229,1523 @@ struct insn {
     next_byte: *const u8,
 }
 
-
-// VEX2.M always 1
 #[unsafe(no_mangle)]
 extern "C" fn insn_get_prefixes(insn: *mut insn) -> i32 {
-let mut v: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u8 = core::ptr::addr_of_mut!(v) as *mut u8;
-let mut v_1: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u8 = core::ptr::addr_of_mut!(v_1) as *mut u8;
-let mut v_2: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u8 = core::ptr::addr_of_mut!(v_2) as *mut u8;
-let mut __v24: bool = unsafe { core::mem::zeroed() };
-let mut v_3: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u8 = core::ptr::addr_of_mut!(v_3) as *mut u8;
-let mut b2: u8 = unsafe { core::mem::zeroed() };
-let mut __v31: bool = unsafe { core::mem::zeroed() };
-let mut v_4: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut u8 = core::ptr::addr_of_mut!(v_4) as *mut u8;
-let mut v_5: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_43: *mut u8 = core::ptr::addr_of_mut!(v_5) as *mut u8;
-let mut v_6: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_48: *mut u8 = core::ptr::addr_of_mut!(v_6) as *mut u8;
-let mut v_7: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_55: *mut u8 = core::ptr::addr_of_mut!(v_7) as *mut u8;
-let mut v: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_79: *mut u8 = core::ptr::addr_of_mut!(v) as *mut u8;
-let mut nb: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_84: *mut i32 = core::ptr::addr_of_mut!(nb) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_85: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut lb: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_86: *mut u8 = core::ptr::addr_of_mut!(lb) as *mut u8;
-let mut b: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_87: *mut u8 = core::ptr::addr_of_mut!(b) as *mut u8;
-let mut attr: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_88: *mut u32 = core::ptr::addr_of_mut!(attr) as *mut u32;
-let mut prefixes: *mut insn_field = unsafe { core::mem::zeroed() };
-unsafe {
-prefixes = core::ptr::addr_of_mut!((*insn).prefixes);
-let __slate_auto_bytes_5 = __slate_slot_88 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_87 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_7 = __slate_slot_86 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_8 = __slate_slot_85 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_84 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 4usize);
-if (*prefixes).got != 0 {
-return 0;
-} else {
-'__join_0: {
-insn_get_emulate_prefix(insn);
-*__slate_slot_84 = 0;
-*__slate_slot_86 = 0;
-if unlikely__2!(!validate_next!(u8, insn, 0i32)) == 0 {
-let r_4: u8 = get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(0 as isize));
-let __slate_auto_bytes_4 = __slate_slot_79 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 1usize);
-*__slate_slot_79 = r_4;
-*__slate_slot_87 = *__slate_slot_79;
-*__slate_slot_88 = inat_get_opcode_attribute(*__slate_slot_87);
-'__loop_46: while inat_is_legacy_prefix(*__slate_slot_88) != 0 {
-// Skip if same prefix
-*__slate_slot_85 = 0;
-'__join_48: {
-while *__slate_slot_85 < *__slate_slot_84 {
-if (*((*prefixes).__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_85 as isize) as i32) == (*__slate_slot_87 as i32) {
-break '__join_48;
-} else {
-let __v78: i32 = *__slate_slot_85;
-*__slate_slot_85 = __v78.wrapping_add(1);
-}
-}
-if *__slate_slot_84 == 4 {
-break '__loop_46;
-} else {
-// Invalid instruction
-let __v76: i32 = *__slate_slot_84;
-*__slate_slot_84 = __v76.wrapping_add(1);
-*((*prefixes).__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(__v76 as isize) = *__slate_slot_87;
-if inat_is_address_size_prefix(*__slate_slot_88) != 0 {
-// address size switches 2/4 or 4/8
-if (*insn).x86_64 != 0 {
-(*insn).addr_bytes = (((*insn).addr_bytes as i32) ^ 12) as u8;
-} else {
-(*insn).addr_bytes = (((*insn).addr_bytes as i32) ^ 6) as u8;
-}
-} else {
-if inat_is_operand_size_prefix(*__slate_slot_88) != 0 {
-// oprand size switches 2/4
-(*insn).opnd_bytes = (((*insn).opnd_bytes as i32) ^ 6) as u8;
-}
-}
-}
-}
-(*prefixes).nbytes = ((*prefixes).nbytes as i32).wrapping_add(1) as u8;
-let __v61: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v61.wrapping_offset(1 as isize);
-*__slate_slot_86 = *__slate_slot_87;
-if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: u8 = get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(0 as isize));
-let __slate_auto_bytes = __slate_slot_55 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_55 = r;
-*__slate_slot_87 = *__slate_slot_55;
-*__slate_slot_88 = inat_get_opcode_attribute(*__slate_slot_87);
-}
-}
-// Set the last prefix
-if *__slate_slot_86 != 0 && (*__slate_slot_86 as i32) != (*((*insn).prefixes.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(3 as isize) as i32) {
-if unlikely__9!(unsafe { *((*insn).prefixes.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(3 as isize) }) != 0 {
-// Swap the last prefix
-*__slate_slot_87 = *((*insn).prefixes.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(3 as isize);
-*__slate_slot_85 = 0;
-while *__slate_slot_85 < *__slate_slot_84 {
-if (*((*prefixes).__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(*__slate_slot_85 as isize) as i32) == (*__slate_slot_86 as i32) {
-insn_set_byte(prefixes, *__slate_slot_85 as u8, *__slate_slot_87);
-}
-let __v54: i32 = *__slate_slot_85;
-*__slate_slot_85 = __v54.wrapping_add(1);
-}
-}
-insn_set_byte(core::ptr::addr_of_mut!((*insn).prefixes), 3u8, *__slate_slot_86);
-}
-'__join_1: {
-// Decode REX prefix
-if (*insn).x86_64 != 0 {
-if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r_3: u8 = get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(0 as isize));
-let __slate_auto_bytes_3 = __slate_slot_48 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 1usize);
-*__slate_slot_48 = r_3;
-*__slate_slot_87 = *__slate_slot_48;
-*__slate_slot_88 = inat_get_opcode_attribute(*__slate_slot_87);
-if inat_is_rex_prefix(*__slate_slot_88) != 0 {
-insn_field_set(core::ptr::addr_of_mut!((*insn).rex_prefix), *__slate_slot_87 as i32, 1u8);
-let __v38: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v38.wrapping_offset(1 as isize);
-if X86_REX_W!(*__slate_slot_87) != 0 {
-(*insn).opnd_bytes = 8;
-}
-// REX.W overrides opnd_size
-} else {
-if inat_is_rex2_prefix(*__slate_slot_88) != 0 {
-insn_set_byte(core::ptr::addr_of_mut!((*insn).rex_prefix), 0u8, *__slate_slot_87);
-if unlikely__2!(!validate_next!(u8, insn, 1i32)) != 0 {
-break '__join_0;
-} else {
-let r: u8 = get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(1 as isize));
-let __slate_auto_bytes = __slate_slot_43 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_43 = r;
-*__slate_slot_87 = *__slate_slot_43;
-insn_set_byte(core::ptr::addr_of_mut!((*insn).rex_prefix), 1u8, *__slate_slot_87);
-(*insn).rex_prefix.nbytes = 2;
-let __v41: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v41.wrapping_offset(2 as isize);
-if X86_REX_W!(*__slate_slot_87) != 0 {
-(*insn).opnd_bytes = 8;
-}
-// REX.W overrides opnd_size
-(*insn).rex_prefix.got = 1;
-break '__join_1;
-}
-}
-}
-}
-}
-(*insn).rex_prefix.got = 1;
-if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-{
-let r: u8 = get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(0 as isize));
-let __slate_auto_bytes = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_32 = r;
-let __v35: u8 = *__slate_slot_32;
-// Decode VEX/XOP prefix
-*__slate_slot_87 = __v35;
-if inat_is_vex_prefix(*__slate_slot_88) != 0 {
-__v31 = true;
-} else {
-__v31 = inat_is_xop_prefix(*__slate_slot_88) != 0;
-}
-}
-if __v31 {
-if unlikely__2!(!validate_next!(u8, insn, 1i32)) != 0 {
-break '__join_0;
-} else {
-let r_2: u8 = get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(1 as isize));
-let __slate_auto_bytes_2 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 1usize);
-*__slate_slot_25 = r_2;
-b2 = *__slate_slot_25;
-if inat_is_xop_prefix(*__slate_slot_88) != 0 && X86_MODRM_REG!(b2) == 0 {
-// Grp1A.0 is always POP Ev
-} else {
-if (*insn).x86_64 == 0 {
-// In 32-bits mode, if the [7:6] bits (mod bits of
-// ModRM) on the second byte are not 11b, it is
-// LDS or LES or BOUND.
-if X86_MODRM_MOD__2!(b2) != 3 {
-break '__join_1;
-}
-}
-insn_set_byte(core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix), 0u8, *__slate_slot_87);
-insn_set_byte(core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix), 1u8, b2);
-if inat_is_evex_prefix(*__slate_slot_88) != 0 {
-if unlikely__2!(!validate_next!(u8, insn, 2i32)) != 0 {
-break '__join_0;
-} else {
-let r_1: u8 = get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(2 as isize));
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-*__slate_slot_8 = r_1;
-b2 = *__slate_slot_8;
-insn_set_byte(core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix), 2u8, b2);
-if unlikely__2!(!validate_next!(u8, insn, 3i32)) != 0 {
-break '__join_0;
-} else {
-let r: u8 = get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(3 as isize));
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_3 = r;
-b2 = *__slate_slot_3;
-insn_set_byte(core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix), 3u8, b2);
-(*insn).__slate_anon_2.vex_prefix.nbytes = 4;
-let __v1: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v1.wrapping_offset(4 as isize);
-if (*insn).x86_64 != 0 && X86_VEX_W!(b2) != 0 {
-(*insn).opnd_bytes = 8;
-}
-// VEX.W overrides opnd_size
-}
-}
-} else {
-if inat_is_vex3_prefix(*__slate_slot_88) != 0 {
-__v24 = true;
-} else {
-__v24 = inat_is_xop_prefix(*__slate_slot_88) != 0;
-}
-if __v24 {
-if unlikely__2!(!validate_next!(u8, insn, 2i32)) != 0 {
-break '__join_0;
-} else {
-let r: u8 = get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(2 as isize));
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_16 = r;
-b2 = *__slate_slot_16;
-insn_set_byte(core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix), 2u8, b2);
-(*insn).__slate_anon_2.vex_prefix.nbytes = 3;
-let __v14: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v14.wrapping_offset(3 as isize);
-if (*insn).x86_64 != 0 && X86_VEX_W!(b2) != 0 {
-(*insn).opnd_bytes = 8;
-}
-// VEX.W/XOP.W overrides opnd_size
-}
-} else {
-// For VEX2, fake VEX3-like byte#2.
-// Makes it easier to decode vex.W, vex.vvvv,
-// vex.L and vex.pp. Masking with 0x7f sets vex.W == 0.
-insn_set_byte(core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix), 2u8, ((b2 as i32) & 127) as u8);
-(*insn).__slate_anon_2.vex_prefix.nbytes = 2;
-let __v22: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v22.wrapping_offset(2 as isize);
-}
-}
-}
-}
-}
-}
-}
-(*insn).__slate_anon_2.vex_prefix.got = 1;
-(*prefixes).got = 1;
-return 0;
-}
-}
-return 61i32.wrapping_neg();
-}
-}
+    let prefixes: *mut insn_field = unsafe { core::ptr::addr_of_mut!((*insn).prefixes) };
+    let mut attr: u32 = 0;
+    let mut b: u8 = 0;
+    let mut lb: u8 = 0;
+    let mut nb: i32 = 0;
+    if (unsafe { (*prefixes).got }) != 0 {
+        return 0;
+    }
+    insn_get_emulate_prefix(insn);
+    nb = 0;
+    lb = 0;
+    let mut __v0: u8;
+    '__slate_break_1: {
+        if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
+            break '__slate_break_1;
+        }
+        let mut __v2: u8;
+        let r: u8 = unsafe {
+            get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(0 as isize))
+        };
+        let mut __v4: u8;
+        let mut v: u8 = 0;
+        match (const { core::mem::size_of::<u8>() }) as u64 {
+            4 => {
+                v = (r as u32) as u8;
+            }
+            2 => {
+                v = (r as u16) as u8;
+            }
+            1 => {
+                v = r;
+            }
+            _ => {
+                if true {
+                    unsafe { __compiletime_assert_6() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+            }
+        }
+        __v4 = v;
+        __v2 = __v4;
+        __v0 = __v2;
+        b = __v0;
+        attr = unsafe { inat_get_opcode_attribute(b) };
+        '__slate_break_8: while inat_is_legacy_prefix(attr) != 0 {
+            // Skip if same prefix
+            '__slate_break_6: {
+                for i in 0..nb {
+                    if (unsafe {
+                        *(*prefixes).__slate_anon_0.bytes
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize) as i32
+                    }) == (b as i32) {
+                        break '__slate_break_6;
+                    }
+                }
+                if nb == 4 {
+                    break '__slate_break_8;
+                } // Invalid instruction
+                let __v9: i32 = nb;
+                nb = __v9.wrapping_add(1);
+                unsafe {
+                    *(*prefixes).__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(__v9 as isize) = b;
+                }
+                if inat_is_address_size_prefix(attr) != 0 {
+                    // address size switches 2/4 or 4/8
+                    if (unsafe { (*insn).x86_64 }) != 0 {
+                        unsafe {
+                            (*insn).addr_bytes = (((*insn).addr_bytes as i32) ^ 12)
+                                as u8;
+                        }
+                    } else {
+                        unsafe {
+                            (*insn).addr_bytes = (((*insn).addr_bytes as i32) ^ 6) as u8;
+                        }
+                    }
+                } else {
+                    if inat_is_operand_size_prefix(attr) != 0 {
+                        // oprand size switches 2/4
+                        unsafe {
+                            (*insn).opnd_bytes = (((*insn).opnd_bytes as i32) ^ 6) as u8;
+                        }
+                    }
+                }
+            }
+            unsafe {
+                (*prefixes).nbytes = ((*prefixes).nbytes as i32).wrapping_add(1) as u8;
+                (*insn).next_byte = (*insn).next_byte.wrapping_offset(1 as isize);
+            }
+            lb = b;
+            let mut __v10: u8;
+            if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
+                break '__slate_break_1;
+            }
+            let mut __v11: u8;
+            let r: u8 = unsafe {
+                get_unaligned!(
+                    ((*insn).next_byte as *mut u8).wrapping_offset(0 as isize)
+                )
+            };
+            let mut __v13: u8;
+            let mut v: u8 = 0;
+            match (const { core::mem::size_of::<u8>() }) as u64 {
+                4 => {
+                    v = (r as u32) as u8;
+                }
+                2 => {
+                    v = (r as u16) as u8;
+                }
+                1 => {
+                    v = r;
+                }
+                _ => {
+                    if true {
+                        unsafe { __compiletime_assert_7() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                }
+            }
+            __v13 = v;
+            __v11 = __v13;
+            __v10 = __v11;
+            b = __v10;
+            attr = unsafe { inat_get_opcode_attribute(b) };
+        }
+        // Set the last prefix
+        if lb != 0
+            && (lb as i32)
+                != unsafe {
+                    *(*insn).prefixes.__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(3 as isize) as i32
+                } {
+            if (unsafe {
+                unlikely!(
+                    *(*insn).prefixes.__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(3 as isize)
+                )
+            }) != 0 {
+                // Swap the last prefix
+                b = unsafe {
+                    *(*insn).prefixes.__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(3 as isize)
+                };
+                for i in 0..nb {
+                    if (unsafe {
+                        *(*prefixes).__slate_anon_0.bytes
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize) as i32
+                    }) == (lb as i32) {
+                        insn_set_byte(prefixes, i as u8, b);
+                    }
+                }
+            }
+            insn_set_byte(unsafe { core::ptr::addr_of_mut!((*insn).prefixes) }, 3u8, lb);
+        }
+        // Decode REX prefix
+        '__slate_break_16: {
+            if (unsafe { (*insn).x86_64 }) != 0 {
+                let mut __v17: u8;
+                if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
+                    break '__slate_break_1;
+                }
+                let mut __v18: u8;
+                let r: u8 = unsafe {
+                    get_unaligned!(
+                        ((*insn).next_byte as *mut u8).wrapping_offset(0 as isize)
+                    )
+                };
+                let mut __v20: u8;
+                let mut v: u8 = 0;
+                match (const { core::mem::size_of::<u8>() }) as u64 {
+                    4 => {
+                        v = (r as u32) as u8;
+                    }
+                    2 => {
+                        v = (r as u16) as u8;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_8() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v20 = v;
+                __v18 = __v20;
+                __v17 = __v18;
+                b = __v17;
+                attr = unsafe { inat_get_opcode_attribute(b) };
+                if inat_is_rex_prefix(attr) != 0 {
+                    insn_field_set(
+                        unsafe { core::ptr::addr_of_mut!((*insn).rex_prefix) },
+                        b as i32,
+                        1u8,
+                    );
+                    unsafe {
+                        (*insn).next_byte = (*insn).next_byte
+                            .wrapping_offset(1 as isize);
+                    }
+                    if X86_REX_W!(b) != 0 {
+                        unsafe {
+                            (*insn).opnd_bytes = 8;
+                        }
+                    } // REX.W overrides opnd_size
+                } else {
+                    if inat_is_rex2_prefix(attr) != 0 {
+                        insn_set_byte(
+                            unsafe { core::ptr::addr_of_mut!((*insn).rex_prefix) },
+                            0u8,
+                            b,
+                        );
+                        let mut __v22: u8;
+                        if unlikely__2!(!validate_next!(u8, insn, 1i32)) != 0 {
+                            break '__slate_break_1;
+                        }
+                        let mut __v23: u8;
+                        let r: u8 = unsafe {
+                            get_unaligned!(
+                                ((*insn).next_byte as *mut u8).wrapping_offset(1 as isize)
+                            )
+                        };
+                        let mut __v25: u8;
+                        let mut v: u8 = 0;
+                        match (const { core::mem::size_of::<u8>() }) as u64 {
+                            4 => {
+                                v = (r as u32) as u8;
+                            }
+                            2 => {
+                                v = (r as u16) as u8;
+                            }
+                            1 => {
+                                v = r;
+                            }
+                            _ => {
+                                if true {
+                                    unsafe { __compiletime_assert_9() };
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                }
+                            }
+                        }
+                        __v25 = v;
+                        __v23 = __v25;
+                        __v22 = __v23;
+                        b = __v22;
+                        insn_set_byte(
+                            unsafe { core::ptr::addr_of_mut!((*insn).rex_prefix) },
+                            1u8,
+                            b,
+                        );
+                        unsafe {
+                            (*insn).rex_prefix.nbytes = 2;
+                            (*insn).next_byte = (*insn).next_byte
+                                .wrapping_offset(2 as isize);
+                        }
+                        if X86_REX_W!(b) != 0 {
+                            unsafe {
+                                (*insn).opnd_bytes = 8;
+                            }
+                        } // REX.W overrides opnd_size
+                        unsafe {
+                            (*insn).rex_prefix.got = 1;
+                        }
+                        break '__slate_break_16;
+                    }
+                }
+            }
+            unsafe {
+                (*insn).rex_prefix.got = 1;
+            }
+            // Decode VEX/XOP prefix
+            let mut __v27: u8;
+            if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
+                break '__slate_break_1;
+            }
+            let mut __v28: u8;
+            let r: u8 = unsafe {
+                get_unaligned!(
+                    ((*insn).next_byte as *mut u8).wrapping_offset(0 as isize)
+                )
+            };
+            let mut __v30: u8;
+            let mut v: u8 = 0;
+            match (const { core::mem::size_of::<u8>() }) as u64 {
+                4 => {
+                    v = (r as u32) as u8;
+                }
+                2 => {
+                    v = (r as u16) as u8;
+                }
+                1 => {
+                    v = r;
+                }
+                _ => {
+                    if true {
+                        unsafe { __compiletime_assert_10() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                }
+            }
+            __v30 = v;
+            __v28 = __v30;
+            __v27 = __v28;
+            b = __v27;
+            if inat_is_vex_prefix(attr) != 0 || inat_is_xop_prefix(attr) != 0 {
+                let mut __v32: u8;
+                if unlikely__2!(!validate_next!(u8, insn, 1i32)) != 0 {
+                    break '__slate_break_1;
+                }
+                let mut __v33: u8;
+                let r: u8 = unsafe {
+                    get_unaligned!(
+                        ((*insn).next_byte as *mut u8).wrapping_offset(1 as isize)
+                    )
+                };
+                let mut __v35: u8;
+                let mut v: u8 = 0;
+                match (const { core::mem::size_of::<u8>() }) as u64 {
+                    4 => {
+                        v = (r as u32) as u8;
+                    }
+                    2 => {
+                        v = (r as u16) as u8;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_11() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v35 = v;
+                __v33 = __v35;
+                __v32 = __v33;
+                let mut b2: u8 = __v32;
+                if inat_is_xop_prefix(attr) != 0 && X86_MODRM_REG!(b2) == 0 {
+                    // Grp1A.0 is always POP Ev
+                    break '__slate_break_16;
+                } else {
+                    if (unsafe { (*insn).x86_64 }) == 0 {
+                        // In 32-bits mode, if the [7:6] bits (mod bits of
+                        // ModRM) on the second byte are not 11b, it is
+                        // LDS or LES or BOUND.
+                        if X86_MODRM_MOD__2!(b2) != 3 {
+                            break '__slate_break_16;
+                        }
+                    }
+                }
+                insn_set_byte(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix)
+                    },
+                    0u8,
+                    b,
+                );
+                insn_set_byte(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix)
+                    },
+                    1u8,
+                    b2,
+                );
+                if inat_is_evex_prefix(attr) != 0 {
+                    let mut __v37: u8;
+                    if unlikely__2!(!validate_next!(u8, insn, 2i32)) != 0 {
+                        break '__slate_break_1;
+                    }
+                    let mut __v38: u8;
+                    let r: u8 = unsafe {
+                        get_unaligned!(
+                            ((*insn).next_byte as *mut u8).wrapping_offset(2 as isize)
+                        )
+                    };
+                    let mut __v40: u8;
+                    let mut v: u8 = 0;
+                    match (const { core::mem::size_of::<u8>() }) as u64 {
+                        4 => {
+                            v = (r as u32) as u8;
+                        }
+                        2 => {
+                            v = (r as u16) as u8;
+                        }
+                        1 => {
+                            v = r;
+                        }
+                        _ => {
+                            if true {
+                                unsafe { __compiletime_assert_12() };
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                        }
+                    }
+                    __v40 = v;
+                    __v38 = __v40;
+                    __v37 = __v38;
+                    b2 = __v37;
+                    insn_set_byte(
+                        unsafe {
+                            core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix)
+                        },
+                        2u8,
+                        b2,
+                    );
+                    let mut __v42: u8;
+                    if unlikely__2!(!validate_next!(u8, insn, 3i32)) != 0 {
+                        break '__slate_break_1;
+                    }
+                    let mut __v43: u8;
+                    let r: u8 = unsafe {
+                        get_unaligned!(
+                            ((*insn).next_byte as *mut u8).wrapping_offset(3 as isize)
+                        )
+                    };
+                    let mut __v45: u8;
+                    let mut v: u8 = 0;
+                    match (const { core::mem::size_of::<u8>() }) as u64 {
+                        4 => {
+                            v = (r as u32) as u8;
+                        }
+                        2 => {
+                            v = (r as u16) as u8;
+                        }
+                        1 => {
+                            v = r;
+                        }
+                        _ => {
+                            if true {
+                                unsafe { __compiletime_assert_13() };
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                        }
+                    }
+                    __v45 = v;
+                    __v43 = __v45;
+                    __v42 = __v43;
+                    b2 = __v42;
+                    insn_set_byte(
+                        unsafe {
+                            core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix)
+                        },
+                        3u8,
+                        b2,
+                    );
+                    unsafe {
+                        (*insn).__slate_anon_2.vex_prefix.nbytes = 4;
+                        (*insn).next_byte = (*insn).next_byte
+                            .wrapping_offset(4 as isize);
+                    }
+                    if (unsafe { (*insn).x86_64 }) != 0 && X86_VEX_W!(b2) != 0 {
+                        unsafe {
+                            (*insn).opnd_bytes = 8;
+                        }
+                    } // VEX.W overrides opnd_size
+                } else {
+                    if inat_is_vex3_prefix(attr) != 0 || inat_is_xop_prefix(attr) != 0 {
+                        let mut __v47: u8;
+                        if unlikely__2!(!validate_next!(u8, insn, 2i32)) != 0 {
+                            break '__slate_break_1;
+                        }
+                        let mut __v48: u8;
+                        let r: u8 = unsafe {
+                            get_unaligned!(
+                                ((*insn).next_byte as *mut u8).wrapping_offset(2 as isize)
+                            )
+                        };
+                        let mut __v50: u8;
+                        let mut v: u8 = 0;
+                        match (const { core::mem::size_of::<u8>() }) as u64 {
+                            4 => {
+                                v = (r as u32) as u8;
+                            }
+                            2 => {
+                                v = (r as u16) as u8;
+                            }
+                            1 => {
+                                v = r;
+                            }
+                            _ => {
+                                if true {
+                                    unsafe { __compiletime_assert_14() };
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                }
+                            }
+                        }
+                        __v50 = v;
+                        __v48 = __v50;
+                        __v47 = __v48;
+                        b2 = __v47;
+                        insn_set_byte(
+                            unsafe {
+                                core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix)
+                            },
+                            2u8,
+                            b2,
+                        );
+                        unsafe {
+                            (*insn).__slate_anon_2.vex_prefix.nbytes = 3;
+                            (*insn).next_byte = (*insn).next_byte
+                                .wrapping_offset(3 as isize);
+                        }
+                        if (unsafe { (*insn).x86_64 }) != 0 && X86_VEX_W!(b2) != 0 {
+                            unsafe {
+                                (*insn).opnd_bytes = 8;
+                            }
+                        } // VEX.W/XOP.W overrides opnd_size
+                    } else {
+                        // For VEX2, fake VEX3-like byte#2.
+                        // Makes it easier to decode vex.W, vex.vvvv,
+                        // vex.L and vex.pp. Masking with 0x7f sets vex.W == 0.
+                        insn_set_byte(
+                            unsafe {
+                                core::ptr::addr_of_mut!((*insn).__slate_anon_2.vex_prefix)
+                            },
+                            2u8,
+                            ((b2 as i32) & 0x7f) as u8,
+                        );
+                        unsafe {
+                            (*insn).__slate_anon_2.vex_prefix.nbytes = 2;
+                            (*insn).next_byte = (*insn).next_byte
+                                .wrapping_offset(2 as isize);
+                        }
+                    }
+                }
+            }
+        }
+        unsafe {
+            (*insn).__slate_anon_2.vex_prefix.got = 1;
+            (*prefixes).got = 1;
+        }
+        return 0;
+    }
+    ENODATA.wrapping_neg()
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn insn_get_opcode(insn: *mut insn) -> i32 {
-let mut v: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u8 = core::ptr::addr_of_mut!(v) as *mut u8;
-let mut __v14: bool = unsafe { core::mem::zeroed() };
-let mut __v16: bool = unsafe { core::mem::zeroed() };
-let mut __v17: bool = unsafe { core::mem::zeroed() };
-let mut __v18: bool = unsafe { core::mem::zeroed() };
-// SCALABLE EVEX uses p bits to encode operand size
-let mut __v19: bool = unsafe { core::mem::zeroed() };
-let mut p: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut u8 = core::ptr::addr_of_mut!(p) as *mut u8;
-let mut m: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut u8 = core::ptr::addr_of_mut!(m) as *mut u8;
-let mut v: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut u8 = core::ptr::addr_of_mut!(v) as *mut u8;
-let mut op: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut u8 = core::ptr::addr_of_mut!(op) as *mut u8;
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut pfx_id: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut i32 = core::ptr::addr_of_mut!(pfx_id) as *mut i32;
-let mut opcode: *mut insn_field = unsafe { core::mem::zeroed() };
-unsafe {
-opcode = core::ptr::addr_of_mut!((*insn).opcode);
-let __slate_auto_bytes_3 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 1usize);
-if (*opcode).got != 0 {
-return 0;
-} else {
-*__slate_slot_31 = insn_get_prefixes(insn);
-if *__slate_slot_31 != 0 {
-return *__slate_slot_31;
-} else {
-'__join_0: {
-if unlikely__2!(!validate_next!(u8, insn, 0i32)) == 0 {
-let r_1: u8 = get_unaligned!((*insn).next_byte as *mut u8);
-let __v25: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v25.wrapping_offset(core::mem::size_of::<u8>() as isize);
-let __slate_auto_bytes_2 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 1usize);
-*__slate_slot_22 = r_1;
-let __v28: u8 = *__slate_slot_22;
-// Get first opcode
-*__slate_slot_30 = __v28;
-insn_set_byte(opcode, 0u8, *__slate_slot_30);
-(*opcode).nbytes = 1;
-// Check if there is VEX/XOP prefix or not
-if insn_is_avx_or_xop(insn) != 0 {
-let __slate_auto_bytes_1 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-// XOP prefix has different encoding
-if unlikely!(avx_insn_is_xop(insn)) != 0 {
-*__slate_slot_21 = insn_xop_map_bits(insn);
-(*insn).attr = inat_get_xop_attribute(*__slate_slot_30, *__slate_slot_21);
-if inat_accept_xop((*insn).attr) == 0 {
-(*insn).attr = 0;
-return 22i32.wrapping_neg();
-}
-// XOP has only 1 byte for opcode
-} else {
-*__slate_slot_21 = insn_vex_m_bits(insn);
-*__slate_slot_20 = insn_vex_p_bits(insn);
-(*insn).attr = inat_get_avx_attribute(*__slate_slot_30, *__slate_slot_21, *__slate_slot_20);
-if inat_evex_scalable((*insn).attr) != 0 {
-__v19 = insn_vex_w_bit(insn) == 0;
-} else {
-__v19 = false;
-}
-if __v19 && (*__slate_slot_20 as i32) == 1 {
-(*insn).opnd_bytes = 2;
-}
-if inat_must_evex((*insn).attr) != 0 {
-__v18 = insn_is_evex(insn) == 0;
-} else {
-__v18 = false;
-}
-if __v18 {
-__v17 = true;
-} else {
-if inat_accept_vex((*insn).attr) == 0 {
-__v16 = inat_is_group((*insn).attr) == 0;
-} else {
-__v16 = false;
-}
-__v17 = __v16;
-}
-if __v17 {
-// This instruction is bad
-(*insn).attr = 0;
-return 22i32.wrapping_neg();
-}
-// VEX has only 1 byte for opcode
-}
-} else {
-// Check if there is REX2 prefix or not
-if insn_is_rex2(insn) != 0 {
-if insn_rex2_m_bit(insn) != 0 {
-// map 1 is escape 0x0f
-let esc_attr: u32 = inat_get_opcode_attribute(15u8);
-*__slate_slot_32 = insn_last_prefix_id(insn);
-(*insn).attr = inat_get_escape_attribute(*__slate_slot_30, *__slate_slot_32, esc_attr);
-} else {
-(*insn).attr = inat_get_opcode_attribute(*__slate_slot_30);
-}
-} else {
-(*insn).attr = inat_get_opcode_attribute(*__slate_slot_30);
-if (*insn).x86_64 != 0 {
-__v14 = inat_is_invalid64((*insn).attr) != 0;
-} else {
-__v14 = false;
-}
-if __v14 {
-// This instruction is invalid, like UD2. Stop decoding.
-(*insn).attr = (*insn).attr & 67108864u32;
-}
-while inat_is_escape((*insn).attr) != 0 {
-if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: u8 = get_unaligned!((*insn).next_byte as *mut u8);
-let __v6: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v6.wrapping_offset(core::mem::size_of::<u8>() as isize);
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_3 = r;
-let __v9: u8 = *__slate_slot_3;
-// Get escaped opcode
-*__slate_slot_30 = __v9;
-let __v1: u8 = (*opcode).nbytes;
-(*opcode).nbytes = (__v1 as i32).wrapping_add(1) as u8;
-*((*opcode).__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset((__v1 as i32) as isize) = *__slate_slot_30;
-*__slate_slot_32 = insn_last_prefix_id(insn);
-(*insn).attr = inat_get_escape_attribute(*__slate_slot_30, *__slate_slot_32, (*insn).attr);
-}
-}
-if inat_must_vex((*insn).attr) != 0 {
-// This instruction is bad
-(*insn).attr = 0;
-return 22i32.wrapping_neg();
-}
-}
-}
-(*opcode).got = 1;
-return 0;
-}
-}
-return 61i32.wrapping_neg();
-}
-}
-}
+    let opcode: *mut insn_field = unsafe { core::ptr::addr_of_mut!((*insn).opcode) };
+    let mut pfx_id: i32 = 0;
+    let mut ret: i32 = 0;
+    let mut op: u8 = 0;
+    if (unsafe { (*opcode).got }) != 0 {
+        return 0;
+    }
+    ret = insn_get_prefixes(insn);
+    if ret != 0 {
+        return ret;
+    }
+    // Get first opcode
+    let mut __v0: u8;
+    '__slate_break_1: {
+        if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
+            break '__slate_break_1;
+        }
+        let mut __v2: u8;
+        let r: u8 = unsafe { get_unaligned!((*insn).next_byte as *mut u8) };
+        unsafe {
+            (*insn).next_byte = (*insn).next_byte
+                .wrapping_offset((core::mem::size_of::<u8>() as u64) as isize);
+        }
+        let mut __v4: u8;
+        let mut v: u8 = 0;
+        match (const { core::mem::size_of::<u8>() }) as u64 {
+            4 => {
+                v = (r as u32) as u8;
+            }
+            2 => {
+                v = (r as u16) as u8;
+            }
+            1 => {
+                v = r;
+            }
+            _ => {
+                if true {
+                    unsafe { __compiletime_assert_15() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+            }
+        }
+        __v4 = v;
+        __v2 = __v4;
+        __v0 = __v2;
+        op = __v0;
+        insn_set_byte(opcode, 0u8, op);
+        unsafe {
+            (*opcode).nbytes = 1;
+        }
+        // Check if there is VEX/XOP prefix or not
+        '__slate_break_6: {
+            if insn_is_avx_or_xop(insn) != 0 {
+                let mut m: u8 = 0;
+                let mut p: u8 = 0;
+                // XOP prefix has different encoding
+                if unlikely!(avx_insn_is_xop(insn)) != 0 {
+                    m = insn_xop_map_bits(insn);
+                    unsafe {
+                        (*insn).attr = inat_get_xop_attribute(op, m);
+                    }
+                    if inat_accept_xop(unsafe { (*insn).attr }) == 0 {
+                        unsafe {
+                            (*insn).attr = 0;
+                        }
+                        return EINVAL.wrapping_neg();
+                    }
+                    // XOP has only 1 byte for opcode
+                } else {
+                    m = insn_vex_m_bits(insn);
+                    p = insn_vex_p_bits(insn);
+                    unsafe {
+                        (*insn).attr = inat_get_avx_attribute(op, m, p);
+                    }
+                    // SCALABLE EVEX uses p bits to encode operand size
+                    if inat_evex_scalable(unsafe { (*insn).attr }) != 0
+                        && insn_vex_w_bit(insn) == 0 && (p as i32) == INAT_PFX_OPNDSZ {
+                        unsafe {
+                            (*insn).opnd_bytes = 2;
+                        }
+                    }
+                    if inat_must_evex(unsafe { (*insn).attr }) != 0
+                        && insn_is_evex(insn) == 0
+                        || inat_accept_vex(unsafe { (*insn).attr }) == 0
+                            && inat_is_group(unsafe { (*insn).attr }) == 0 {
+                        // This instruction is bad
+                        unsafe {
+                            (*insn).attr = 0;
+                        }
+                        return EINVAL.wrapping_neg();
+                    }
+                    // VEX has only 1 byte for opcode
+                }
+                break '__slate_break_6;
+            }
+            // Check if there is REX2 prefix or not
+            if insn_is_rex2(insn) != 0 {
+                if insn_rex2_m_bit(insn) != 0 {
+                    // map 1 is escape 0x0f
+                    let esc_attr: u32 = unsafe { inat_get_opcode_attribute(0x0fu8) };
+                    pfx_id = insn_last_prefix_id(insn);
+                    unsafe {
+                        (*insn).attr = inat_get_escape_attribute(op, pfx_id, esc_attr);
+                    }
+                } else {
+                    unsafe {
+                        (*insn).attr = inat_get_opcode_attribute(op);
+                    }
+                }
+            } else {
+                unsafe {
+                    (*insn).attr = inat_get_opcode_attribute(op);
+                }
+                if (unsafe { (*insn).x86_64 }) != 0
+                    && inat_is_invalid64(unsafe { (*insn).attr }) != 0 {
+                    // This instruction is invalid, like UD2. Stop decoding.
+                    unsafe {
+                        (*insn).attr &= INAT_INV64!() as u32;
+                    }
+                }
+                while inat_is_escape(unsafe { (*insn).attr }) != 0 {
+                    // Get escaped opcode
+                    let mut __v7: u8;
+                    if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
+                        break '__slate_break_1;
+                    }
+                    let mut __v8: u8;
+                    let r: u8 = unsafe { get_unaligned!((*insn).next_byte as *mut u8) };
+                    unsafe {
+                        (*insn).next_byte = (*insn).next_byte
+                            .wrapping_offset(
+                                (core::mem::size_of::<u8>() as u64) as isize,
+                            );
+                    }
+                    let mut __v10: u8;
+                    let mut v: u8 = 0;
+                    match (const { core::mem::size_of::<u8>() }) as u64 {
+                        4 => {
+                            v = (r as u32) as u8;
+                        }
+                        2 => {
+                            v = (r as u16) as u8;
+                        }
+                        1 => {
+                            v = r;
+                        }
+                        _ => {
+                            if true {
+                                unsafe { __compiletime_assert_16() };
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                        }
+                    }
+                    __v10 = v;
+                    __v8 = __v10;
+                    __v7 = __v8;
+                    op = __v7;
+                    let __v12: u8 = unsafe { (*opcode).nbytes };
+                    unsafe {
+                        (*opcode).nbytes = (__v12 as i32).wrapping_add(1) as u8;
+                        *(*opcode).__slate_anon_0.bytes
+                            .as_mut_ptr()
+                            .wrapping_offset(__v12 as isize) = op;
+                    }
+                    pfx_id = insn_last_prefix_id(insn);
+                    unsafe {
+                        (*insn).attr = inat_get_escape_attribute(
+                            op,
+                            pfx_id,
+                            (*insn).attr,
+                        );
+                    }
+                }
+                if inat_must_vex(unsafe { (*insn).attr }) != 0 {
+                    // This instruction is bad
+                    unsafe {
+                        (*insn).attr = 0;
+                    }
+                    return EINVAL.wrapping_neg();
+                }
+            }
+        }
+        unsafe {
+            (*opcode).got = 1;
+        }
+        return 0;
+    }
+    ENODATA.wrapping_neg()
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn insn_get_modrm(insn: *mut insn) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut __v1: bool = unsafe { core::mem::zeroed() };
-let mut __v2: bool = unsafe { core::mem::zeroed() };
-let mut v: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u8 = core::ptr::addr_of_mut!(v) as *mut u8;
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut r#mod: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u8 = core::ptr::addr_of_mut!(r#mod) as *mut u8;
-let mut pfx_id: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u8 = core::ptr::addr_of_mut!(pfx_id) as *mut u8;
-let mut modrm: *mut insn_field = unsafe { core::mem::zeroed() };
-unsafe {
-modrm = core::ptr::addr_of_mut!((*insn).modrm);
-let __slate_auto_bytes_1 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_2 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_3 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-if (*modrm).got != 0 {
-return 0;
-} else {
-*__slate_slot_11 = insn_get_opcode(insn);
-if *__slate_slot_11 != 0 {
-return *__slate_slot_11;
-} else {
-if inat_has_modrm((*insn).attr) != 0 {
-if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
-return 61i32.wrapping_neg();
-} else {
-let r: u8 = get_unaligned!((*insn).next_byte as *mut u8);
-let __v6: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v6.wrapping_offset(core::mem::size_of::<u8>() as isize);
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_3 = r;
-*__slate_slot_12 = *__slate_slot_3;
-insn_field_set(modrm, *__slate_slot_12 as i32, 1u8);
-if inat_is_group((*insn).attr) != 0 {
-*__slate_slot_13 = insn_last_prefix_id(insn) as u8;
-(*insn).attr = inat_get_group_attribute(*__slate_slot_12, *__slate_slot_13 as i32, (*insn).attr);
-if insn_is_avx_or_xop(insn) != 0 {
-__v2 = inat_accept_vex((*insn).attr) == 0;
-} else {
-__v2 = false;
-}
-if __v2 {
-__v1 = inat_accept_xop((*insn).attr) == 0;
-} else {
-__v1 = false;
-}
-if __v1 {
-// Bad insn
-(*insn).attr = 0;
-return 22i32.wrapping_neg();
-}
-}
-}
-}
-if (*insn).x86_64 != 0 {
-__v0 = inat_is_force64((*insn).attr) != 0;
-} else {
-__v0 = false;
-}
-if __v0 {
-(*insn).opnd_bytes = 8;
-}
-(*modrm).got = 1;
-return 0;
-}
-}
-}
+    let modrm: *mut insn_field = unsafe { core::ptr::addr_of_mut!((*insn).modrm) };
+    let mut pfx_id: u8 = 0;
+    let mut r#mod: u8 = 0;
+    let mut ret: i32 = 0;
+    if (unsafe { (*modrm).got }) != 0 {
+        return 0;
+    }
+    ret = insn_get_opcode(insn);
+    if ret != 0 {
+        return ret;
+    }
+    if inat_has_modrm(unsafe { (*insn).attr }) != 0 {
+        let mut __v0: u8;
+        if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
+            return ENODATA.wrapping_neg();
+        }
+        let mut __v1: u8;
+        let r: u8 = unsafe { get_unaligned!((*insn).next_byte as *mut u8) };
+        unsafe {
+            (*insn).next_byte = (*insn).next_byte
+                .wrapping_offset((core::mem::size_of::<u8>() as u64) as isize);
+        }
+        let mut __v3: u8;
+        let mut v: u8 = 0;
+        match (const { core::mem::size_of::<u8>() }) as u64 {
+            4 => {
+                v = (r as u32) as u8;
+            }
+            2 => {
+                v = (r as u16) as u8;
+            }
+            1 => {
+                v = r;
+            }
+            _ => {
+                if true {
+                    unsafe { __compiletime_assert_17() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+            }
+        }
+        __v3 = v;
+        __v1 = __v3;
+        __v0 = __v1;
+        r#mod = __v0;
+        insn_field_set(modrm, r#mod as i32, 1u8);
+        if inat_is_group(unsafe { (*insn).attr }) != 0 {
+            pfx_id = insn_last_prefix_id(insn) as u8;
+            unsafe {
+                (*insn).attr = inat_get_group_attribute(
+                    r#mod,
+                    pfx_id as i32,
+                    (*insn).attr,
+                );
+            }
+            if insn_is_avx_or_xop(insn) != 0
+                && inat_accept_vex(unsafe { (*insn).attr }) == 0
+                && inat_accept_xop(unsafe { (*insn).attr }) == 0 {
+                // Bad insn
+                unsafe {
+                    (*insn).attr = 0;
+                }
+                return EINVAL.wrapping_neg();
+            }
+        }
+    }
+    if (unsafe { (*insn).x86_64 }) != 0
+        && inat_is_force64(unsafe { (*insn).attr }) != 0 {
+        unsafe {
+            (*insn).opnd_bytes = 8;
+        }
+    }
+    unsafe {
+        (*modrm).got = 1;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn insn_get_sib(insn: *mut insn) -> i32 {
-let mut v: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u8 = core::ptr::addr_of_mut!(v) as *mut u8;
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut modrm: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u8 = core::ptr::addr_of_mut!(modrm) as *mut u8;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_2 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-if (*insn).sib.got != 0 {
-return 0;
-} else {
-*__slate_slot_8 = insn_get_modrm(insn);
-if *__slate_slot_8 != 0 {
-return *__slate_slot_8;
-} else {
-if (*insn).modrm.nbytes != 0 {
-*__slate_slot_9 = *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize);
-if ((*insn).addr_bytes as i32) != 2 && X86_MODRM_MOD__2!(*__slate_slot_9) != 3 && X86_MODRM_RM__2!(*__slate_slot_9) == 4 {
-if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
-return 61i32.wrapping_neg();
-} else {
-let r: u8 = get_unaligned!((*insn).next_byte as *mut u8);
-let __v3: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v3.wrapping_offset(core::mem::size_of::<u8>() as isize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_0 = r;
-insn_field_set(core::ptr::addr_of_mut!((*insn).sib), *__slate_slot_0 as i32, 1u8);
-}
-}
-}
-(*insn).sib.got = 1;
-return 0;
-}
-}
-}
+    let mut modrm: u8 = 0;
+    let mut ret: i32 = 0;
+    if (unsafe { (*insn).sib.got }) != 0 {
+        return 0;
+    }
+    ret = insn_get_modrm(insn);
+    if ret != 0 {
+        return ret;
+    }
+    if (unsafe { (*insn).modrm.nbytes }) != 0 {
+        modrm = unsafe {
+            *(*insn).modrm.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+        };
+        if (unsafe { (*insn).addr_bytes as i32 }) != 2 && X86_MODRM_MOD__2!(modrm) != 3
+            && X86_MODRM_RM__2!(modrm) == 4 {
+            let mut __v0: u8;
+            if unlikely__2!(!validate_next!(u8, insn, 0i32)) != 0 {
+                return ENODATA.wrapping_neg();
+            }
+            let mut __v1: u8;
+            let r: u8 = unsafe { get_unaligned!((*insn).next_byte as *mut u8) };
+            unsafe {
+                (*insn).next_byte = (*insn).next_byte
+                    .wrapping_offset((core::mem::size_of::<u8>() as u64) as isize);
+            }
+            let mut __v3: u8;
+            let mut v: u8 = 0;
+            match (const { core::mem::size_of::<u8>() }) as u64 {
+                4 => {
+                    v = (r as u32) as u8;
+                }
+                2 => {
+                    v = (r as u16) as u8;
+                }
+                1 => {
+                    v = r;
+                }
+                _ => {
+                    if true {
+                        unsafe { __compiletime_assert_18() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                }
+            }
+            __v3 = v;
+            __v1 = __v3;
+            __v0 = __v1;
+            insn_field_set(
+                unsafe { core::ptr::addr_of_mut!((*insn).sib) },
+                __v0 as i32,
+                1u8,
+            );
+        }
+    }
+    unsafe {
+        (*insn).sib.got = 1;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn insn_get_displacement(insn: *mut insn) -> i32 {
-let mut v: core::mem::MaybeUninit<i8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i8 = core::ptr::addr_of_mut!(v) as *mut i8;
-let mut v_1: core::mem::MaybeUninit<i16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i16 = core::ptr::addr_of_mut!(v_1) as *mut i16;
-let mut v: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut i32 = core::ptr::addr_of_mut!(v) as *mut i32;
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut base: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u8 = core::ptr::addr_of_mut!(base) as *mut u8;
-let mut rm: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u8 = core::ptr::addr_of_mut!(rm) as *mut u8;
-let mut r#mod: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut u8 = core::ptr::addr_of_mut!(r#mod) as *mut u8;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_2 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_3 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_4 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-if (*insn).displacement.got != 0 {
-return 0;
-} else {
-*__slate_slot_24 = insn_get_sib(insn);
-if *__slate_slot_24 != 0 {
-return *__slate_slot_24;
-} else {
-'__join_1: {
-if (*insn).modrm.nbytes != 0 {
-// Interpreting the modrm byte:
-// mod = 00 - no displacement fields (exceptions below)
-// mod = 01 - 1-byte displacement field
-// mod = 10 - displacement field is 4 bytes, or 2 bytes if
-// 	address size = 2 (0x67 prefix in 32-bit mode)
-// mod = 11 - no memory operand
-//
-// If address size = 2...
-// mod = 00, r/m = 110 - displacement field is 2 bytes
-//
-// If address size != 2...
-// mod != 11, r/m = 100 - SIB byte exists
-// mod = 00, SIB base = 101 - displacement field is 4 bytes
-// mod = 00, r/m = 101 - rip-relative addressing, displacement
-// 	field is 4 bytes
-*__slate_slot_27 = X86_MODRM_MOD!(unsafe { (*insn).modrm.__slate_anon_0.value }) as u8;
-*__slate_slot_26 = X86_MODRM_RM!(unsafe { (*insn).modrm.__slate_anon_0.value }) as u8;
-*__slate_slot_25 = X86_SIB_BASE!(unsafe { (*insn).sib.__slate_anon_0.value }) as u8;
-if (*__slate_slot_27 as i32) != 3 {
-if (*__slate_slot_27 as i32) == 1 {
-if unlikely__2!(!validate_next!(i8, insn, 0i32)) == 0 {
-let r: i8 = get_unaligned__4!((*insn).next_byte as *mut i8);
-let __v3: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v3.wrapping_offset(core::mem::size_of::<i8>() as isize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_0 = r;
-insn_field_set(core::ptr::addr_of_mut!((*insn).displacement), *__slate_slot_0 as i32, 1u8);
-break '__join_1;
-}
-} else {
-if ((*insn).addr_bytes as i32) == 2 {
-if (*__slate_slot_27 as i32) == 0 && (*__slate_slot_26 as i32) == 6 || (*__slate_slot_27 as i32) == 2 {
-if unlikely__2!(!validate_next!(i16, insn, 0i32)) == 0 {
-let r: i16 = get_unaligned__3!((*insn).next_byte as *mut i16);
-let __v11: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v11.wrapping_offset(core::mem::size_of::<i16>() as isize);
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-*__slate_slot_8 = (r as u16) as i16;
-insn_field_set(core::ptr::addr_of_mut!((*insn).displacement), *__slate_slot_8 as i32, 2u8);
-break '__join_1;
-}
-} else {
-break '__join_1;
-}
-} else {
-if (*__slate_slot_27 as i32) == 0 && (*__slate_slot_26 as i32) == 5 || (*__slate_slot_27 as i32) == 2 || (*__slate_slot_27 as i32) == 0 && (*__slate_slot_25 as i32) == 5 {
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) == 0 {
-let r: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v19: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v19.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_16 = (r as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).displacement), *__slate_slot_16, 4u8);
-break '__join_1;
-}
-} else {
-break '__join_1;
-}
-}
-}
-return 61i32.wrapping_neg();
-}
-}
-}
-(*insn).displacement.got = 1;
-return 0;
-}
-}
-}
+    let mut r#mod: u8 = 0;
+    let mut rm: u8 = 0;
+    let mut base: u8 = 0;
+    let mut ret: i32 = 0;
+    if (unsafe { (*insn).displacement.got }) != 0 {
+        return 0;
+    }
+    ret = insn_get_sib(insn);
+    if ret != 0 {
+        return ret;
+    }
+    '__slate_break_0: {
+        if (unsafe { (*insn).modrm.nbytes }) != 0 {
+            // Interpreting the modrm byte:
+            // mod = 00 - no displacement fields (exceptions below)
+            // mod = 01 - 1-byte displacement field
+            // mod = 10 - displacement field is 4 bytes, or 2 bytes if
+            // 	address size = 2 (0x67 prefix in 32-bit mode)
+            // mod = 11 - no memory operand
+            //
+            // If address size = 2...
+            // mod = 00, r/m = 110 - displacement field is 2 bytes
+            //
+            // If address size != 2...
+            // mod != 11, r/m = 100 - SIB byte exists
+            // mod = 00, SIB base = 101 - displacement field is 4 bytes
+            // mod = 00, r/m = 101 - rip-relative addressing, displacement
+            // 	field is 4 bytes
+            r#mod = unsafe { X86_MODRM_MOD!((*insn).modrm.__slate_anon_0.value) as u8 };
+            rm = unsafe { X86_MODRM_RM!((*insn).modrm.__slate_anon_0.value) as u8 };
+            base = unsafe { X86_SIB_BASE!((*insn).sib.__slate_anon_0.value) as u8 };
+            if (r#mod as i32) != 3 {
+                if (r#mod as i32) == 1 {
+                    let mut __v2: i8;
+                    if unlikely__2!(!validate_next!(i8, insn, 0i32)) != 0 {
+                        break '__slate_break_0;
+                    }
+                    let mut __v3: i8;
+                    let r: i8 = unsafe {
+                        get_unaligned__4!((*insn).next_byte as *mut i8)
+                    };
+                    unsafe {
+                        (*insn).next_byte = (*insn).next_byte
+                            .wrapping_offset(
+                                (core::mem::size_of::<i8>() as u64) as isize,
+                            );
+                    }
+                    let mut __v5: i8;
+                    let mut v: i8 = 0;
+                    match (const { core::mem::size_of::<i8>() }) as u64 {
+                        4 => {
+                            v = ((r as u32) as u32) as i8;
+                        }
+                        2 => {
+                            v = ((r as u16) as u16) as i8;
+                        }
+                        1 => {
+                            v = r;
+                        }
+                        _ => {
+                            if true {
+                                unsafe { __compiletime_assert_19() };
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                        }
+                    }
+                    __v5 = v;
+                    __v3 = __v5;
+                    __v2 = __v3;
+                    insn_field_set(
+                        unsafe { core::ptr::addr_of_mut!((*insn).displacement) },
+                        __v2 as i32,
+                        1u8,
+                    );
+                } else {
+                    if (unsafe { (*insn).addr_bytes as i32 }) == 2 {
+                        if (r#mod as i32) == 0 && (rm as i32) == 6
+                            || (r#mod as i32) == 2 {
+                            let mut __v7: i16;
+                            if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
+                                break '__slate_break_0;
+                            }
+                            let mut __v8: i16;
+                            let r: i16 = unsafe {
+                                get_unaligned__3!((*insn).next_byte as *mut i16)
+                            };
+                            unsafe {
+                                (*insn).next_byte = (*insn).next_byte
+                                    .wrapping_offset(
+                                        (core::mem::size_of::<i16>() as u64) as isize,
+                                    );
+                            }
+                            let mut __v10: i16;
+                            let mut v: i16 = 0;
+                            match (const { core::mem::size_of::<i16>() }) as u64 {
+                                4 => {
+                                    v = ((r as u32) as u32) as i16;
+                                }
+                                2 => {
+                                    v = ((r as u16) as u16) as i16;
+                                }
+                                1 => {
+                                    v = r;
+                                }
+                                _ => {
+                                    if true {
+                                        unsafe { __compiletime_assert_20() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                }
+                            }
+                            __v10 = v;
+                            __v8 = __v10;
+                            __v7 = __v8;
+                            insn_field_set(
+                                unsafe { core::ptr::addr_of_mut!((*insn).displacement) },
+                                __v7 as i32,
+                                2u8,
+                            );
+                        }
+                    } else {
+                        if (r#mod as i32) == 0 && (rm as i32) == 5 || (r#mod as i32) == 2
+                            || (r#mod as i32) == 0 && (base as i32) == 5 {
+                            let mut __v12: i32;
+                            if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                                break '__slate_break_0;
+                            }
+                            let mut __v13: i32;
+                            let r: i32 = unsafe {
+                                get_unaligned__2!((*insn).next_byte as *mut i32)
+                            };
+                            unsafe {
+                                (*insn).next_byte = (*insn).next_byte
+                                    .wrapping_offset(
+                                        (core::mem::size_of::<i32>() as u64) as isize,
+                                    );
+                            }
+                            let mut __v15: i32;
+                            let mut v: i32 = 0;
+                            match (const { core::mem::size_of::<i32>() }) as u64 {
+                                4 => {
+                                    v = ((r as u32) as u32) as i32;
+                                }
+                                2 => {
+                                    v = ((r as u16) as u16) as i32;
+                                }
+                                1 => {
+                                    v = r;
+                                }
+                                _ => {
+                                    if true {
+                                        unsafe { __compiletime_assert_21() };
+                                        unsafe { core::hint::unreachable_unchecked() };
+                                    }
+                                }
+                            }
+                            __v15 = v;
+                            __v13 = __v15;
+                            __v12 = __v13;
+                            insn_field_set(
+                                unsafe { core::ptr::addr_of_mut!((*insn).displacement) },
+                                __v12,
+                                4u8,
+                            );
+                        }
+                    }
+                }
+            }
+        }
+        unsafe {
+            (*insn).displacement.got = 1;
+        }
+        return 0;
+    }
+    ENODATA.wrapping_neg()
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn insn_get_immediate(insn: *mut insn) -> i32 {
-let mut v: core::mem::MaybeUninit<i8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i8 = core::ptr::addr_of_mut!(v) as *mut i8;
-let mut v_1: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(v_1) as *mut i32;
-let mut v_2: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut i32 = core::ptr::addr_of_mut!(v_2) as *mut i32;
-let mut v_3: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut i32 = core::ptr::addr_of_mut!(v_3) as *mut i32;
-let mut v_4: core::mem::MaybeUninit<i16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut i16 = core::ptr::addr_of_mut!(v_4) as *mut i16;
-let mut v: core::mem::MaybeUninit<i8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut i8 = core::ptr::addr_of_mut!(v) as *mut i8;
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_48: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_48 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-if (*insn).__slate_anon_7.immediate.got != 0 {
-return 0;
-} else {
-*__slate_slot_48 = insn_get_displacement(insn);
-if *__slate_slot_48 != 0 {
-return *__slate_slot_48;
-} else {
-'__join_0: {
-if inat_has_moffset((*insn).attr) != 0 {
-if __get_moffset(insn) == 0 {
-break '__join_0;
-}
-} else {
-if inat_has_immediate((*insn).attr) != 0 {
-let __t0: i32 = inat_immediate_size((*insn).attr);
-if __t0 == 1 {
-if unlikely__2!(!validate_next!(i8, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i8 = get_unaligned__4!((*insn).next_byte as *mut i8);
-let __v43: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v43.wrapping_offset(core::mem::size_of::<i8>() as isize);
-let __slate_auto_bytes = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_40 = r;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate), *__slate_slot_40 as i32, 1u8);
-}
-} else {
-if __t0 == 2 {
-if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i16 = get_unaligned__3!((*insn).next_byte as *mut i16);
-let __v35: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v35.wrapping_offset(core::mem::size_of::<i16>() as isize);
-let __slate_auto_bytes = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-*__slate_slot_32 = (r as u16) as i16;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate), *__slate_slot_32 as i32, 2u8);
-}
-} else {
-if __t0 == 3 {
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v27: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v27.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_24 = (r as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate), *__slate_slot_24, 4u8);
-}
-} else {
-if __t0 == 4 {
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r_1: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v19: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v19.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes_1 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-*__slate_slot_16 = (r_1 as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1), *__slate_slot_16, 4u8);
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v11: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v11.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_8 = (r as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_8.immediate2), *__slate_slot_8, 4u8);
-}
-}
-} else {
-if __t0 == 5 {
-if __get_immptr(insn) == 0 {
-break '__join_0;
-}
-} else {
-if __t0 == 6 {
-if __get_immv32(insn) == 0 {
-break '__join_0;
-}
-} else {
-if __t0 == 7 {
-if __get_immv(insn) == 0 {
-break '__join_0;
-}
-} else {
-break '__join_0;
-}
-}
-}
-}
-}
-}
-}
-if inat_has_second_immediate((*insn).attr) != 0 {
-if unlikely__2!(!validate_next!(i8, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i8 = get_unaligned__4!((*insn).next_byte as *mut i8);
-let __v3: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v3.wrapping_offset(core::mem::size_of::<i8>() as isize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_0 = r;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_8.immediate2), *__slate_slot_0 as i32, 1u8);
-}
-}
-}
-}
-(*insn).__slate_anon_7.immediate.got = 1;
-return 0;
-}
-return 61i32.wrapping_neg();
-}
-}
-}
-// Here, insn must have an immediate, but failed
+    let mut ret: i32 = 0;
+    if (unsafe { (*insn).__slate_anon_7.immediate.got }) != 0 {
+        return 0;
+    }
+    ret = insn_get_displacement(insn);
+    if ret != 0 {
+        return ret;
+    }
+    '__slate_break_0: {
+        if inat_has_moffset(unsafe { (*insn).attr }) != 0 {
+            if __get_moffset(insn) == 0 {
+                break '__slate_break_0;
+            }
+        } else {
+            if inat_has_immediate(unsafe { (*insn).attr }) != 0 {
+                match inat_immediate_size(unsafe { (*insn).attr }) {
+                    1 => {
+                        let mut __v2: i8;
+                        if unlikely__2!(!validate_next!(i8, insn, 0i32)) != 0 {
+                            break '__slate_break_0;
+                        }
+                        let mut __v3: i8;
+                        let r: i8 = unsafe {
+                            get_unaligned__4!((*insn).next_byte as *mut i8)
+                        };
+                        unsafe {
+                            (*insn).next_byte = (*insn).next_byte
+                                .wrapping_offset(
+                                    (core::mem::size_of::<i8>() as u64) as isize,
+                                );
+                        }
+                        let mut __v5: i8;
+                        let mut v: i8 = 0;
+                        match (const { core::mem::size_of::<i8>() }) as u64 {
+                            4 => {
+                                v = ((r as u32) as u32) as i8;
+                            }
+                            2 => {
+                                v = ((r as u16) as u16) as i8;
+                            }
+                            1 => {
+                                v = r;
+                            }
+                            _ => {
+                                if true {
+                                    unsafe { __compiletime_assert_35() };
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                }
+                            }
+                        }
+                        __v5 = v;
+                        __v3 = __v5;
+                        __v2 = __v3;
+                        insn_field_set(
+                            unsafe {
+                                core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate)
+                            },
+                            __v2 as i32,
+                            1u8,
+                        );
+                    }
+                    2 => {
+                        let mut __v8: i16;
+                        if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
+                            break '__slate_break_0;
+                        }
+                        let mut __v9: i16;
+                        let r: i16 = unsafe {
+                            get_unaligned__3!((*insn).next_byte as *mut i16)
+                        };
+                        unsafe {
+                            (*insn).next_byte = (*insn).next_byte
+                                .wrapping_offset(
+                                    (core::mem::size_of::<i16>() as u64) as isize,
+                                );
+                        }
+                        let mut __v11: i16;
+                        let mut v: i16 = 0;
+                        match (const { core::mem::size_of::<i16>() }) as u64 {
+                            4 => {
+                                v = ((r as u32) as u32) as i16;
+                            }
+                            2 => {
+                                v = ((r as u16) as u16) as i16;
+                            }
+                            1 => {
+                                v = r;
+                            }
+                            _ => {
+                                if true {
+                                    unsafe { __compiletime_assert_36() };
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                }
+                            }
+                        }
+                        __v11 = v;
+                        __v9 = __v11;
+                        __v8 = __v9;
+                        insn_field_set(
+                            unsafe {
+                                core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate)
+                            },
+                            __v8 as i32,
+                            2u8,
+                        );
+                    }
+                    3 => {
+                        let mut __v13: i32;
+                        if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                            break '__slate_break_0;
+                        }
+                        let mut __v14: i32;
+                        let r: i32 = unsafe {
+                            get_unaligned__2!((*insn).next_byte as *mut i32)
+                        };
+                        unsafe {
+                            (*insn).next_byte = (*insn).next_byte
+                                .wrapping_offset(
+                                    (core::mem::size_of::<i32>() as u64) as isize,
+                                );
+                        }
+                        let mut __v16: i32;
+                        let mut v: i32 = 0;
+                        match (const { core::mem::size_of::<i32>() }) as u64 {
+                            4 => {
+                                v = ((r as u32) as u32) as i32;
+                            }
+                            2 => {
+                                v = ((r as u16) as u16) as i32;
+                            }
+                            1 => {
+                                v = r;
+                            }
+                            _ => {
+                                if true {
+                                    unsafe { __compiletime_assert_37() };
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                }
+                            }
+                        }
+                        __v16 = v;
+                        __v14 = __v16;
+                        __v13 = __v14;
+                        insn_field_set(
+                            unsafe {
+                                core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate)
+                            },
+                            __v13,
+                            4u8,
+                        );
+                    }
+                    4 => {
+                        let mut __v18: i32;
+                        if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                            break '__slate_break_0;
+                        }
+                        let mut __v19: i32;
+                        let r: i32 = unsafe {
+                            get_unaligned__2!((*insn).next_byte as *mut i32)
+                        };
+                        unsafe {
+                            (*insn).next_byte = (*insn).next_byte
+                                .wrapping_offset(
+                                    (core::mem::size_of::<i32>() as u64) as isize,
+                                );
+                        }
+                        let mut __v21: i32;
+                        let mut v: i32 = 0;
+                        match (const { core::mem::size_of::<i32>() }) as u64 {
+                            4 => {
+                                v = ((r as u32) as u32) as i32;
+                            }
+                            2 => {
+                                v = ((r as u16) as u16) as i32;
+                            }
+                            1 => {
+                                v = r;
+                            }
+                            _ => {
+                                if true {
+                                    unsafe { __compiletime_assert_38() };
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                }
+                            }
+                        }
+                        __v21 = v;
+                        __v19 = __v21;
+                        __v18 = __v19;
+                        insn_field_set(
+                            unsafe {
+                                core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1)
+                            },
+                            __v18,
+                            4u8,
+                        );
+                        let mut __v23: i32;
+                        if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                            break '__slate_break_0;
+                        }
+                        let mut __v24: i32;
+                        let r: i32 = unsafe {
+                            get_unaligned__2!((*insn).next_byte as *mut i32)
+                        };
+                        unsafe {
+                            (*insn).next_byte = (*insn).next_byte
+                                .wrapping_offset(
+                                    (core::mem::size_of::<i32>() as u64) as isize,
+                                );
+                        }
+                        let mut __v26: i32;
+                        let mut v: i32 = 0;
+                        match (const { core::mem::size_of::<i32>() }) as u64 {
+                            4 => {
+                                v = ((r as u32) as u32) as i32;
+                            }
+                            2 => {
+                                v = ((r as u16) as u16) as i32;
+                            }
+                            1 => {
+                                v = r;
+                            }
+                            _ => {
+                                if true {
+                                    unsafe { __compiletime_assert_39() };
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                }
+                            }
+                        }
+                        __v26 = v;
+                        __v24 = __v26;
+                        __v23 = __v24;
+                        insn_field_set(
+                            unsafe {
+                                core::ptr::addr_of_mut!((*insn).__slate_anon_8.immediate2)
+                            },
+                            __v23,
+                            4u8,
+                        );
+                    }
+                    5 => {
+                        if __get_immptr(insn) == 0 {
+                            break '__slate_break_0;
+                        }
+                    }
+                    6 => {
+                        if __get_immv32(insn) == 0 {
+                            break '__slate_break_0;
+                        }
+                    }
+                    7 => {
+                        if __get_immv(insn) == 0 {
+                            break '__slate_break_0;
+                        }
+                    }
+                    _ => {
+                        break '__slate_break_0; // Here, insn must have an immediate, but failed
+                    }
+                }
+                if inat_has_second_immediate(unsafe { (*insn).attr }) != 0 {
+                    let mut __v28: i8;
+                    if unlikely__2!(!validate_next!(i8, insn, 0i32)) != 0 {
+                        break '__slate_break_0;
+                    }
+                    let mut __v29: i8;
+                    let r: i8 = unsafe {
+                        get_unaligned__4!((*insn).next_byte as *mut i8)
+                    };
+                    unsafe {
+                        (*insn).next_byte = (*insn).next_byte
+                            .wrapping_offset(
+                                (core::mem::size_of::<i8>() as u64) as isize,
+                            );
+                    }
+                    let mut __v31: i8;
+                    let mut v: i8 = 0;
+                    match (const { core::mem::size_of::<i8>() }) as u64 {
+                        4 => {
+                            v = ((r as u32) as u32) as i8;
+                        }
+                        2 => {
+                            v = ((r as u16) as u16) as i8;
+                        }
+                        1 => {
+                            v = r;
+                        }
+                        _ => {
+                            if true {
+                                unsafe { __compiletime_assert_40() };
+                                unsafe { core::hint::unreachable_unchecked() };
+                            }
+                        }
+                    }
+                    __v31 = v;
+                    __v29 = __v31;
+                    __v28 = __v29;
+                    insn_field_set(
+                        unsafe {
+                            core::ptr::addr_of_mut!((*insn).__slate_anon_8.immediate2)
+                        },
+                        __v28 as i32,
+                        1u8,
+                    );
+                }
+            }
+        }
+        unsafe {
+            (*insn).__slate_anon_7.immediate.got = 1;
+        }
+        return 0;
+    }
+    ENODATA.wrapping_neg()
 }
 
 fn insn_is_rex2(insn: *mut insn) -> i32 {
-if (unsafe { (*insn).prefixes.got }) == 0 {
-insn_get_prefixes(insn);
-}
-(((unsafe { (*insn).rex_prefix.nbytes }) as i32) == 2) as i32
+    if (unsafe { (*insn).prefixes.got }) == 0 {
+        insn_get_prefixes(insn);
+    }
+    ((unsafe { (*insn).rex_prefix.nbytes as i32 }) == 2) as i32
 }
 
 fn insn_rex2_m_bit(insn: *mut insn) -> u8 {
-X86_REX2_M!(unsafe { *((*insn).rex_prefix.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as u8
+    unsafe {
+        X86_REX2_M!(
+            *(*insn).rex_prefix.__slate_anon_0.bytes
+                .as_mut_ptr()
+                .wrapping_offset(1 as isize)
+        ) as u8
+    }
 }
 
 fn insn_is_avx_or_xop(insn: *mut insn) -> i32 {
-if (unsafe { (*insn).prefixes.got }) == 0 {
-insn_get_prefixes(insn);
-}
-((unsafe { (*insn).__slate_anon_2.vex_prefix.__slate_anon_0.value }) != 0) as i32
+    if (unsafe { (*insn).prefixes.got }) == 0 {
+        insn_get_prefixes(insn);
+    }
+    ((unsafe { (*insn).__slate_anon_2.vex_prefix.__slate_anon_0.value }) != 0) as i32
 }
 
 fn insn_is_evex(insn: *mut insn) -> i32 {
-if (unsafe { (*insn).prefixes.got }) == 0 {
-insn_get_prefixes(insn);
-}
-(((unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes }) as i32) == 4) as i32
+    if (unsafe { (*insn).prefixes.got }) == 0 {
+        insn_get_prefixes(insn);
+    }
+    ((unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes as i32 }) == 4) as i32
 }
 
 fn avx_insn_is_xop(insn: *mut insn) -> i32 {
-let attr: u32 = unsafe { inat_get_opcode_attribute(*((*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize)) };
-inat_is_xop_prefix(attr)
+    let attr: u32 = unsafe {
+        inat_get_opcode_attribute(
+            *(*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes
+                .as_mut_ptr()
+                .wrapping_offset(0 as isize),
+        )
+    };
+    inat_is_xop_prefix(attr)
 }
 
 fn insn_vex_m_bits(insn: *mut insn) -> u8 {
-if ((unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes }) as i32) == 2 {
-return 1;
-} else {
-if ((unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes }) as i32) == 3 {
-return X86_VEX3_M!(unsafe { *((*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as u8;
-} else {
-return X86_EVEX_M!(unsafe { *((*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as u8;
-}
-}
-// 2 bytes VEX
-// 3 bytes VEX
-// EVEX
+    if (unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes as i32 }) == 2 {
+        return X86_VEX2_M as u8;
+    } else {
+        if (unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes as i32 }) == 3 {
+            return unsafe {
+                X86_VEX3_M!(
+                    *(*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(1 as isize)
+                ) as u8
+            };
+        } else {
+            return unsafe {
+                X86_EVEX_M!(
+                    *(*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(1 as isize)
+                ) as u8
+            };
+        }
+    } // 2 bytes VEX
+    // 3 bytes VEX
+    // EVEX
 }
 
 fn insn_vex_p_bits(insn: *mut insn) -> u8 {
-if ((unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes }) as i32) == 2 {
-return X86_VEX_P!(unsafe { *((*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as u8;
-} else {
-return X86_VEX_P!(unsafe { *((*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(2 as isize) }) as u8;
-}
-// 2 bytes VEX
+    if (unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes as i32 }) == 2 {
+        return unsafe {
+            X86_VEX_P!(
+                *(*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes
+                    .as_mut_ptr()
+                    .wrapping_offset(1 as isize)
+            ) as u8
+        };
+    } else {
+        return unsafe {
+            X86_VEX_P!(
+                *(*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes
+                    .as_mut_ptr()
+                    .wrapping_offset(2 as isize)
+            ) as u8
+        };
+    } // 2 bytes VEX
 }
 
 fn insn_vex_w_bit(insn: *mut insn) -> u8 {
-if ((unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes }) as i32) < 3 {
-return 0;
-}
-X86_VEX_W!(unsafe { *((*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(2 as isize) }) as u8
+    if (unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes as i32 }) < 3 {
+        return 0;
+    }
+    unsafe {
+        X86_VEX_W!(
+            *(*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes
+                .as_mut_ptr()
+                .wrapping_offset(2 as isize)
+        ) as u8
+    }
 }
 
 fn insn_xop_map_bits(insn: *mut insn) -> u8 {
-if ((unsafe { (*insn).__slate_anon_2.xop_prefix.nbytes }) as i32) < 3 {
-return 0;
-}
-// XOP is 3 bytes
-X86_XOP_M!(unsafe { *((*insn).__slate_anon_2.xop_prefix.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as u8
+    if (unsafe { (*insn).__slate_anon_2.xop_prefix.nbytes as i32 }) < 3 {
+        return 0;
+    } // XOP is 3 bytes
+    unsafe {
+        X86_XOP_M!(
+            *(*insn).__slate_anon_2.xop_prefix.__slate_anon_0.bytes
+                .as_mut_ptr()
+                .wrapping_offset(1 as isize)
+        ) as u8
+    }
 }
 
 fn insn_xop_p_bits(insn: *mut insn) -> u8 {
-X86_XOP_P!(unsafe { *((*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(2 as isize) }) as u8
+    unsafe {
+        X86_XOP_P!(
+            *(*insn).__slate_anon_2.vex_prefix.__slate_anon_0.bytes
+                .as_mut_ptr()
+                .wrapping_offset(2 as isize)
+        ) as u8
+    }
 }
 
 fn insn_last_prefix_id(insn: *mut insn) -> i32 {
-if insn_is_avx_or_xop(insn) != 0 {
-if avx_insn_is_xop(insn) != 0 {
-return insn_xop_p_bits(insn) as i32;
-}
-return insn_vex_p_bits(insn) as i32; // VEX_p is a SIMD prefix id
-}
-if (unsafe { *((*insn).prefixes.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(3 as isize) }) != 0 {
-return unsafe { inat_get_last_prefix_id(*((*insn).prefixes.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(3 as isize)) };
-}
-0
+    if insn_is_avx_or_xop(insn) != 0 {
+        if avx_insn_is_xop(insn) != 0 {
+            return insn_xop_p_bits(insn) as i32;
+        }
+        return insn_vex_p_bits(insn) as i32; // VEX_p is a SIMD prefix id
+    }
+    if (unsafe {
+        *(*insn).prefixes.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(3 as isize)
+    }) != 0 {
+        return unsafe {
+            inat_get_last_prefix_id(
+                *(*insn).prefixes.__slate_anon_0.bytes
+                    .as_mut_ptr()
+                    .wrapping_offset(3 as isize),
+            )
+        };
+    }
+    0
 }
 
 // __ignore_sync_check__
@@ -1961,83 +2758,102 @@ return unsafe { inat_get_last_prefix_id(*((*insn).prefixes.__slate_anon_0.bytes.
 /// @buf_len:	length of the insn buffer at @kaddr
 /// @x86_64:	!0 for 64-bit kernel or 64-bit app
 #[unsafe(no_mangle)]
-extern "C" fn insn_init(insn: *mut insn, kaddr: *const (), mut buf_len: i32, x86_64: i32) {
-// Instructions longer than MAX_INSN_SIZE (15 bytes) are invalid
-// even if the input buffer is long enough to hold them.
-if buf_len > 15 {
-buf_len = 15;
-}
-unsafe { memset(insn as *mut (), 0i32, core::mem::size_of::<insn>() as u64) };
-unsafe {
-(*insn).kaddr = kaddr as *const u8;
-}
-unsafe {
-(*insn).end_kaddr = ((kaddr as *const u8).wrapping_offset(buf_len as isize) as *const ()) as *const u8;
-}
-unsafe {
-(*insn).next_byte = kaddr as *const u8;
-}
-unsafe {
-(*insn).x86_64 = x86_64 as u8;
-}
-unsafe {
-(*insn).opnd_bytes = 4;
-}
-if x86_64 != 0 {
-unsafe {
-(*insn).addr_bytes = 8;
-}
-} else {
-unsafe {
-(*insn).addr_bytes = 4;
-}
-}
+extern "C" fn insn_init(
+    insn: *mut insn,
+    kaddr: *const (),
+    mut buf_len: i32,
+    x86_64: i32,
+) {
+    // Instructions longer than MAX_INSN_SIZE (15 bytes) are invalid
+    // even if the input buffer is long enough to hold them.
+    if buf_len > MAX_INSN_SIZE {
+        buf_len = MAX_INSN_SIZE;
+    }
+    unsafe { memset(insn as *mut (), 0i32, core::mem::size_of::<insn>() as u64) };
+    unsafe {
+        (*insn).kaddr = kaddr as *const u8;
+        (*insn).end_kaddr = ((kaddr as *const u8).wrapping_offset(buf_len as isize)
+            as *const ()) as *const u8;
+        (*insn).next_byte = kaddr as *const u8;
+        (*insn).x86_64 = x86_64 as u8;
+        (*insn).opnd_bytes = 4;
+    }
+    if x86_64 != 0 {
+        unsafe {
+            (*insn).addr_bytes = 8;
+        }
+    } else {
+        unsafe {
+            (*insn).addr_bytes = 4;
+        }
+    }
 }
 
-static xen_prefix: [u8; 5] = [15, 11, 120, 101, 110];
+static xen_prefix: [u8; 5] = [0x0f, 0x0b, 0x78, 0x65, 0x6e];
 
-static kvm_prefix: [u8; 5] = [15, 11, 107, 118, 109];
+static kvm_prefix: [u8; 5] = [0x0f, 0x0b, 0x6b, 0x76, 0x6d];
 
-fn __insn_get_emulate_prefix(insn: *mut insn, prefix: *const u8, len: u64) -> i32 {
-let mut v: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u8 = core::ptr::addr_of_mut!(v) as *mut u8;
-let mut i: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u64 = core::ptr::addr_of_mut!(i) as *mut u64;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-*__slate_slot_10 = 0;
-'__join_0: {
-while *__slate_slot_10 < len {
-if unlikely__2!(!validate_next!(u8, insn, *__slate_slot_10)) != 0 {
-break '__join_0;
-} else {
-let r: u8 = get_unaligned!(((*insn).next_byte as *mut u8).wrapping_offset(*__slate_slot_10 as isize));
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-*__slate_slot_5 = r;
-if (*__slate_slot_5 as i32) != (*prefix.wrapping_offset(*__slate_slot_10 as isize) as i32) {
-break '__join_0;
-} else {
-let __v4: u64 = *__slate_slot_10;
-*__slate_slot_10 = __v4.wrapping_add(1);
-}
-}
-}
-(*insn).emulate_prefix_size = len as i32;
-let __v1: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v1.wrapping_offset(len as isize);
-return 1;
-}
-return 0;
-}
+fn __insn_get_emulate_prefix(insn: *mut insn, prefix: &[u8], len: u64) -> i32 {
+    '__slate_break_0: {
+        for i in 0..len {
+            let mut __v1: u8;
+            if unlikely__2!(!validate_next!(u8, insn, i)) != 0 {
+                break '__slate_break_0;
+            }
+            let mut __v2: u8;
+            let r: u8 = unsafe {
+                get_unaligned!(
+                    ((*insn).next_byte as *mut u8).wrapping_offset(i as isize)
+                )
+            };
+            let mut __v4: u8;
+            let mut v: u8 = 0;
+            match (const { core::mem::size_of::<u8>() }) as u64 {
+                4 => {
+                    v = (r as u32) as u8;
+                }
+                2 => {
+                    v = (r as u16) as u8;
+                }
+                1 => {
+                    v = r;
+                }
+                _ => {
+                    if true {
+                        unsafe { __compiletime_assert_5() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                }
+            }
+            __v4 = v;
+            __v2 = __v4;
+            __v1 = __v2;
+            if (__v1 as i32) != (prefix[i as usize] as i32) {
+                break '__slate_break_0;
+            }
+        }
+        unsafe {
+            (*insn).emulate_prefix_size = len as i32;
+            (*insn).next_byte = (*insn).next_byte.wrapping_offset(len as isize);
+        }
+        return 1;
+    }
+    0
 }
 
 fn insn_get_emulate_prefix(insn: *mut insn) {
-if __insn_get_emulate_prefix(insn, unsafe { core::ptr::addr_of!(xen_prefix) as *const u8 }, core::mem::size_of::<[u8; 5]>() as u64) != 0 {
-return;
-}
-__insn_get_emulate_prefix(insn, unsafe { core::ptr::addr_of!(kvm_prefix) as *const u8 }, core::mem::size_of::<[u8; 5]>() as u64);
+    if __insn_get_emulate_prefix(
+        insn,
+        xen_prefix.as_slice(),
+        core::mem::size_of::<[u8; 5]>() as u64,
+    ) != 0 {
+        return;
+    }
+    __insn_get_emulate_prefix(
+        insn,
+        kvm_prefix.as_slice(),
+        core::mem::size_of::<[u8; 5]>() as u64,
+    );
 }
 
 // insn_get_prefixes - scan x86 instruction prefix bytes
@@ -2079,18 +2895,22 @@ __insn_get_emulate_prefix(insn, unsafe { core::ptr::addr_of!(kvm_prefix) as *con
 /// ModRM byte.  No effect if @insn->x86_64 is 0.
 #[unsafe(no_mangle)]
 extern "C" fn insn_rip_relative(insn: *mut insn) -> i32 {
-let modrm: *mut insn_field = unsafe { core::ptr::addr_of_mut!((*insn).modrm) };
-let mut ret: i32 = 0;
-if (unsafe { (*insn).x86_64 }) == 0 {
-return 0;
-}
-ret = insn_get_modrm(insn);
-if ret != 0 {
-return 0;
-}
-// For rip-relative instructions, the mod field (top 2 bits)
-// is zero and the r/m field (bottom 3 bits) is 0x5.
-((unsafe { (*modrm).nbytes }) != 0 && ((unsafe { *((*modrm).__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) & 199 == 5) as i32
+    let modrm: *mut insn_field = unsafe { core::ptr::addr_of_mut!((*insn).modrm) };
+    let mut ret: i32 = 0;
+    if (unsafe { (*insn).x86_64 }) == 0 {
+        return 0;
+    }
+    ret = insn_get_modrm(insn);
+    if ret != 0 {
+        return 0;
+    }
+    // For rip-relative instructions, the mod field (top 2 bits)
+    // is zero and the r/m field (bottom 3 bits) is 0x5.
+    ((unsafe { (*modrm).nbytes }) != 0
+        && (unsafe {
+            *(*modrm).__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+                as i32
+        }) & 0xc7 == 0x5) as i32
 }
 
 // insn_get_sib() - Get the SIB byte of instruction
@@ -2114,267 +2934,585 @@ return 0;
 // < 0: otherwise.
 // Decode moffset16/32/64. Return 0 if failed
 fn __get_moffset(insn: *mut insn) -> i32 {
-let mut v: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(v) as *mut i32;
-let mut v_1: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(v_1) as *mut i32;
-let mut v_2: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut i32 = core::ptr::addr_of_mut!(v_2) as *mut i32;
-let mut v: core::mem::MaybeUninit<i16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut i16 = core::ptr::addr_of_mut!(v) as *mut i16;
-unsafe {
-'__join_0: {
-let __t0: i32 = (*insn).addr_bytes as i32;
-if __t0 == 2 {
-if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i16 = get_unaligned__3!((*insn).next_byte as *mut i16);
-let __v27: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v27.wrapping_offset(core::mem::size_of::<i16>() as isize);
-let __slate_auto_bytes = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-*__slate_slot_24 = (r as u16) as i16;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.moffset1), *__slate_slot_24 as i32, 2u8);
-}
-} else {
-if __t0 == 4 {
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v19: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v19.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_16 = (r as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.moffset1), *__slate_slot_16, 4u8);
-}
-} else {
-if __t0 == 8 {
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r_1: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v11: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v11.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-*__slate_slot_8 = (r_1 as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.moffset1), *__slate_slot_8, 4u8);
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v3: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v3.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_0 = (r as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_8.moffset2), *__slate_slot_0, 4u8);
-}
-}
-} else {
-break '__join_0;
-}
-}
-}
-(*insn).__slate_anon_8.moffset2.got = 1;
-(*insn).__slate_anon_7.moffset1.got = 1;
-return 1;
-}
-return 0;
-}
-// opnd_bytes must be modified manually
+    '__slate_break_0: {
+        match unsafe { (*insn).addr_bytes as i32 } {
+            2 => {
+                let mut __v1: i16;
+                if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v2: i16;
+                let r: i16 = unsafe { get_unaligned__3!((*insn).next_byte as *mut i16) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i16>() as u64) as isize);
+                }
+                let mut __v4: i16;
+                let mut v: i16 = 0;
+                match (const { core::mem::size_of::<i16>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i16;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i16;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_22() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v4 = v;
+                __v2 = __v4;
+                __v1 = __v2;
+                insn_field_set(
+                    unsafe { core::ptr::addr_of_mut!((*insn).__slate_anon_7.moffset1) },
+                    __v1 as i32,
+                    2u8,
+                );
+            }
+            4 => {
+                let mut __v7: i32;
+                if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v8: i32;
+                let r: i32 = unsafe { get_unaligned__2!((*insn).next_byte as *mut i32) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i32>() as u64) as isize);
+                }
+                let mut __v10: i32;
+                let mut v: i32 = 0;
+                match (const { core::mem::size_of::<i32>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i32;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i32;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_23() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v10 = v;
+                __v8 = __v10;
+                __v7 = __v8;
+                insn_field_set(
+                    unsafe { core::ptr::addr_of_mut!((*insn).__slate_anon_7.moffset1) },
+                    __v7,
+                    4u8,
+                );
+            }
+            8 => {
+                let mut __v12: i32;
+                if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v13: i32;
+                let r: i32 = unsafe { get_unaligned__2!((*insn).next_byte as *mut i32) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i32>() as u64) as isize);
+                }
+                let mut __v15: i32;
+                let mut v: i32 = 0;
+                match (const { core::mem::size_of::<i32>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i32;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i32;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_24() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v15 = v;
+                __v13 = __v15;
+                __v12 = __v13;
+                insn_field_set(
+                    unsafe { core::ptr::addr_of_mut!((*insn).__slate_anon_7.moffset1) },
+                    __v12,
+                    4u8,
+                );
+                let mut __v17: i32;
+                if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v18: i32;
+                let r: i32 = unsafe { get_unaligned__2!((*insn).next_byte as *mut i32) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i32>() as u64) as isize);
+                }
+                let mut __v20: i32;
+                let mut v: i32 = 0;
+                match (const { core::mem::size_of::<i32>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i32;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i32;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_25() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v20 = v;
+                __v18 = __v20;
+                __v17 = __v18;
+                insn_field_set(
+                    unsafe { core::ptr::addr_of_mut!((*insn).__slate_anon_8.moffset2) },
+                    __v17,
+                    4u8,
+                );
+            }
+            _ => {
+                break '__slate_break_0; // opnd_bytes must be modified manually
+            }
+        }
+        unsafe {
+            (*insn).__slate_anon_8.moffset2.got = 1;
+            (*insn).__slate_anon_7.moffset1.got = 1;
+        }
+        return 1;
+    }
+    0
 }
 
 // Decode imm v32(Iz). Return 0 if failed
 fn __get_immv32(insn: *mut insn) -> i32 {
-let mut v: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(v) as *mut i32;
-let mut v: core::mem::MaybeUninit<i16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i16 = core::ptr::addr_of_mut!(v) as *mut i16;
-unsafe {
-'__join_0: {
-'__join_1: {
-let __t0: i32 = (*insn).opnd_bytes as i32;
-if __t0 == 2 {
-if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i16 = get_unaligned__3!((*insn).next_byte as *mut i16);
-let __v11: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v11.wrapping_offset(core::mem::size_of::<i16>() as isize);
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-*__slate_slot_8 = (r as u16) as i16;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate), *__slate_slot_8 as i32, 2u8);
-break '__join_1;
-}
-} else {
-if __t0 != 4 {
-if __t0 != 8 {
-break '__join_0;
-}
-}
-}
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v3: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v3.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_0 = (r as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate), *__slate_slot_0, 4u8);
-}
-}
-return 1;
-}
-return 0;
-}
-// opnd_bytes must be modified manually
+    '__slate_break_0: {
+        match unsafe { (*insn).opnd_bytes as i32 } {
+            2 => {
+                let mut __v1: i16;
+                if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v2: i16;
+                let r: i16 = unsafe { get_unaligned__3!((*insn).next_byte as *mut i16) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i16>() as u64) as isize);
+                }
+                let mut __v4: i16;
+                let mut v: i16 = 0;
+                match (const { core::mem::size_of::<i16>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i16;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i16;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_26() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v4 = v;
+                __v2 = __v4;
+                __v1 = __v2;
+                insn_field_set(
+                    unsafe { core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate) },
+                    __v1 as i32,
+                    2u8,
+                );
+            }
+            4 | 8 => {
+                let mut __v7: i32;
+                if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v8: i32;
+                let r: i32 = unsafe { get_unaligned__2!((*insn).next_byte as *mut i32) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i32>() as u64) as isize);
+                }
+                let mut __v10: i32;
+                let mut v: i32 = 0;
+                match (const { core::mem::size_of::<i32>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i32;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i32;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_27() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v10 = v;
+                __v8 = __v10;
+                __v7 = __v8;
+                insn_field_set(
+                    unsafe { core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate) },
+                    __v7,
+                    4u8,
+                );
+            }
+            _ => {
+                break '__slate_break_0; // opnd_bytes must be modified manually
+            }
+        }
+        return 1;
+    }
+    0
 }
 
 // Decode imm v64(Iv/Ov), Return 0 if failed
 fn __get_immv(insn: *mut insn) -> i32 {
-let mut v: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(v) as *mut i32;
-let mut v_1: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(v_1) as *mut i32;
-let mut v_2: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut i32 = core::ptr::addr_of_mut!(v_2) as *mut i32;
-let mut v: core::mem::MaybeUninit<i16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut i16 = core::ptr::addr_of_mut!(v) as *mut i16;
-unsafe {
-'__join_0: {
-let __t0: i32 = (*insn).opnd_bytes as i32;
-if __t0 == 2 {
-if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i16 = get_unaligned__3!((*insn).next_byte as *mut i16);
-let __v27: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v27.wrapping_offset(core::mem::size_of::<i16>() as isize);
-let __slate_auto_bytes = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-*__slate_slot_24 = (r as u16) as i16;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1), *__slate_slot_24 as i32, 2u8);
-}
-} else {
-if __t0 == 4 {
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v19: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v19.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_16 = (r as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1), *__slate_slot_16, 4u8);
-(*insn).__slate_anon_7.immediate1.nbytes = 4;
-}
-} else {
-if __t0 == 8 {
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r_1: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v11: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v11.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-*__slate_slot_8 = (r_1 as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1), *__slate_slot_8, 4u8);
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v3: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v3.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_0 = (r as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_8.immediate2), *__slate_slot_0, 4u8);
-}
-}
-} else {
-break '__join_0;
-}
-}
-}
-(*insn).__slate_anon_8.immediate2.got = 1;
-(*insn).__slate_anon_7.immediate1.got = 1;
-return 1;
-}
-return 0;
-}
-// opnd_bytes must be modified manually
+    '__slate_break_0: {
+        match unsafe { (*insn).opnd_bytes as i32 } {
+            2 => {
+                let mut __v1: i16;
+                if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v2: i16;
+                let r: i16 = unsafe { get_unaligned__3!((*insn).next_byte as *mut i16) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i16>() as u64) as isize);
+                }
+                let mut __v4: i16;
+                let mut v: i16 = 0;
+                match (const { core::mem::size_of::<i16>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i16;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i16;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_28() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v4 = v;
+                __v2 = __v4;
+                __v1 = __v2;
+                insn_field_set(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1)
+                    },
+                    __v1 as i32,
+                    2u8,
+                );
+            }
+            4 => {
+                let mut __v7: i32;
+                if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v8: i32;
+                let r: i32 = unsafe { get_unaligned__2!((*insn).next_byte as *mut i32) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i32>() as u64) as isize);
+                }
+                let mut __v10: i32;
+                let mut v: i32 = 0;
+                match (const { core::mem::size_of::<i32>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i32;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i32;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_29() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v10 = v;
+                __v8 = __v10;
+                __v7 = __v8;
+                insn_field_set(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1)
+                    },
+                    __v7,
+                    4u8,
+                );
+                unsafe {
+                    (*insn).__slate_anon_7.immediate1.nbytes = 4;
+                }
+            }
+            8 => {
+                let mut __v12: i32;
+                if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v13: i32;
+                let r: i32 = unsafe { get_unaligned__2!((*insn).next_byte as *mut i32) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i32>() as u64) as isize);
+                }
+                let mut __v15: i32;
+                let mut v: i32 = 0;
+                match (const { core::mem::size_of::<i32>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i32;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i32;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_30() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v15 = v;
+                __v13 = __v15;
+                __v12 = __v13;
+                insn_field_set(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1)
+                    },
+                    __v12,
+                    4u8,
+                );
+                let mut __v17: i32;
+                if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v18: i32;
+                let r: i32 = unsafe { get_unaligned__2!((*insn).next_byte as *mut i32) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i32>() as u64) as isize);
+                }
+                let mut __v20: i32;
+                let mut v: i32 = 0;
+                match (const { core::mem::size_of::<i32>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i32;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i32;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_31() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v20 = v;
+                __v18 = __v20;
+                __v17 = __v18;
+                insn_field_set(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*insn).__slate_anon_8.immediate2)
+                    },
+                    __v17,
+                    4u8,
+                );
+            }
+            _ => {
+                break '__slate_break_0; // opnd_bytes must be modified manually
+            }
+        }
+        unsafe {
+            (*insn).__slate_anon_8.immediate2.got = 1;
+            (*insn).__slate_anon_7.immediate1.got = 1;
+        }
+        return 1;
+    }
+    0
 }
 
 // Decode ptr16:16/32(Ap)
 fn __get_immptr(insn: *mut insn) -> i32 {
-let mut v: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u16 = core::ptr::addr_of_mut!(v) as *mut u16;
-let mut v_1: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(v_1) as *mut i32;
-let mut v: core::mem::MaybeUninit<i16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut i16 = core::ptr::addr_of_mut!(v) as *mut i16;
-unsafe {
-'__join_0: {
-let __t0: i32 = (*insn).opnd_bytes as i32;
-if __t0 == 2 {
-if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i16 = get_unaligned__3!((*insn).next_byte as *mut i16);
-let __v19: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v19.wrapping_offset(core::mem::size_of::<i16>() as isize);
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-*__slate_slot_16 = (r as u16) as i16;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1), *__slate_slot_16 as i32, 2u8);
-}
-} else {
-if __t0 == 4 {
-if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
-break '__join_0;
-} else {
-let r: i32 = get_unaligned__2!((*insn).next_byte as *mut i32);
-let __v11: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v11.wrapping_offset(core::mem::size_of::<i32>() as isize);
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_8 = (r as u32) as i32;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1), *__slate_slot_8, 4u8);
-}
-} else {
-if __t0 == 8 {
-return 0;
-} else {
-break '__join_0;
-}
-}
-}
-if unlikely__2!(!validate_next!(u16, insn, 0i32)) == 0 {
-let r: u16 = get_unaligned__5!((*insn).next_byte as *mut u16);
-let __v3: *const u8 = (*insn).next_byte;
-(*insn).next_byte = __v3.wrapping_offset(core::mem::size_of::<u16>() as isize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-*__slate_slot_0 = r;
-insn_field_set(core::ptr::addr_of_mut!((*insn).__slate_anon_8.immediate2), *__slate_slot_0 as i32, 2u8);
-(*insn).__slate_anon_8.immediate2.got = 1;
-(*insn).__slate_anon_7.immediate1.got = 1;
-return 1;
-}
-}
-return 0;
-}
-// ptr16:64 is not exist (no segment)
-// opnd_bytes must be modified manually
+    '__slate_break_0: {
+        match unsafe { (*insn).opnd_bytes as i32 } {
+            2 => {
+                let mut __v1: i16;
+                if unlikely__2!(!validate_next!(i16, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v2: i16;
+                let r: i16 = unsafe { get_unaligned__3!((*insn).next_byte as *mut i16) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i16>() as u64) as isize);
+                }
+                let mut __v4: i16;
+                let mut v: i16 = 0;
+                match (const { core::mem::size_of::<i16>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i16;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i16;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_32() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v4 = v;
+                __v2 = __v4;
+                __v1 = __v2;
+                insn_field_set(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1)
+                    },
+                    __v1 as i32,
+                    2u8,
+                );
+            }
+            4 => {
+                let mut __v7: i32;
+                if unlikely__2!(!validate_next!(i32, insn, 0i32)) != 0 {
+                    break '__slate_break_0;
+                }
+                let mut __v8: i32;
+                let r: i32 = unsafe { get_unaligned__2!((*insn).next_byte as *mut i32) };
+                unsafe {
+                    (*insn).next_byte = (*insn).next_byte
+                        .wrapping_offset((core::mem::size_of::<i32>() as u64) as isize);
+                }
+                let mut __v10: i32;
+                let mut v: i32 = 0;
+                match (const { core::mem::size_of::<i32>() }) as u64 {
+                    4 => {
+                        v = ((r as u32) as u32) as i32;
+                    }
+                    2 => {
+                        v = ((r as u16) as u16) as i32;
+                    }
+                    1 => {
+                        v = r;
+                    }
+                    _ => {
+                        if true {
+                            unsafe { __compiletime_assert_33() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                    }
+                }
+                __v10 = v;
+                __v8 = __v10;
+                __v7 = __v8;
+                insn_field_set(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate1)
+                    },
+                    __v7,
+                    4u8,
+                );
+            }
+            8 => {
+                return 0; // ptr16:64 is not exist (no segment)
+            }
+            _ => {
+                break '__slate_break_0; // opnd_bytes must be modified manually
+            }
+        }
+        let mut __v12: u16;
+        if unlikely__2!(!validate_next!(u16, insn, 0i32)) != 0 {
+            break '__slate_break_0;
+        }
+        let mut __v13: u16;
+        let r: u16 = unsafe { get_unaligned__5!((*insn).next_byte as *mut u16) };
+        unsafe {
+            (*insn).next_byte = (*insn).next_byte
+                .wrapping_offset((core::mem::size_of::<u16>() as u64) as isize);
+        }
+        let mut __v15: u16;
+        let mut v: u16 = 0;
+        match (const { core::mem::size_of::<u16>() }) as u64 {
+            4 => {
+                v = (r as u32) as u16;
+            }
+            2 => {
+                v = (r as u16) as u16;
+            }
+            1 => {
+                v = r;
+            }
+            _ => {
+                if true {
+                    unsafe { __compiletime_assert_34() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+            }
+        }
+        __v15 = v;
+        __v13 = __v15;
+        __v12 = __v13;
+        insn_field_set(
+            unsafe { core::ptr::addr_of_mut!((*insn).__slate_anon_8.immediate2) },
+            __v12 as i32,
+            2u8,
+        );
+        unsafe {
+            (*insn).__slate_anon_8.immediate2.got = 1;
+            (*insn).__slate_anon_7.immediate1.got = 1;
+        }
+        return 1;
+    }
+    0
 }
 
 // insn_get_immediate() - Get the immediate in an instruction
@@ -2399,23 +3537,27 @@ return 0;
 ///  - < 0 on error
 #[unsafe(no_mangle)]
 extern "C" fn insn_get_length(insn: *mut insn) -> i32 {
-let mut ret: i32 = 0;
-if (unsafe { (*insn).length }) != 0 {
-return 0;
-}
-ret = insn_get_immediate(insn);
-if ret != 0 {
-return ret;
-}
-unsafe {
-(*insn).length = ((*insn).next_byte as u64).wrapping_sub((*insn).kaddr as u64) as u8;
-}
-0
+    let mut ret: i32 = 0;
+    if (unsafe { (*insn).length }) != 0 {
+        return 0;
+    }
+    ret = insn_get_immediate(insn);
+    if ret != 0 {
+        return ret;
+    }
+    unsafe {
+        (*insn).length = ((*insn).next_byte as u64).wrapping_sub((*insn).kaddr as u64)
+            as u8;
+    }
+    0
 }
 
 /// Ensure this instruction is decoded completely
 fn insn_complete(insn: *mut insn) -> i32 {
-((unsafe { (*insn).opcode.got }) != 0 && (unsafe { (*insn).modrm.got }) != 0 && (unsafe { (*insn).sib.got }) != 0 && (unsafe { (*insn).displacement.got }) != 0 && (unsafe { (*insn).__slate_anon_7.immediate.got }) != 0) as i32
+    ((unsafe { (*insn).opcode.got }) != 0 && (unsafe { (*insn).modrm.got }) != 0
+        && (unsafe { (*insn).sib.got }) != 0
+        && (unsafe { (*insn).displacement.got }) != 0
+        && (unsafe { (*insn).__slate_anon_7.immediate.got }) != 0) as i32
 }
 
 /// insn_decode() - Decode an x86 instruction
@@ -2428,20 +3570,25 @@ fn insn_complete(insn: *mut insn) -> i32 {
 /// 0: if decoding succeeded
 /// < 0: otherwise.
 #[unsafe(no_mangle)]
-extern "C" fn insn_decode(insn: *mut insn, kaddr: *const (), buf_len: i32, m: u32) -> i32 {
-let mut ret: i32 = 0;
-// #define INSN_MODE_KERN	-1 __ignore_sync_check__ mode is only valid in the kernel
-if (m as u32) == 2 {
-insn_init(insn, kaddr, buf_len, IS_ENABLED__2!());
-} else {
-insn_init(insn, kaddr, buf_len, ((m as u32) == 1) as i32);
-}
-ret = insn_get_length(insn);
-if ret != 0 {
-return ret;
-}
-if insn_complete(insn) != 0 {
-return 0;
-}
-22i32.wrapping_neg()
+extern "C" fn insn_decode(
+    insn: *mut insn,
+    kaddr: *const (),
+    buf_len: i32,
+    m: u32,
+) -> i32 {
+    let mut ret: i32 = 0;
+    // #define INSN_MODE_KERN	-1 __ignore_sync_check__ mode is only valid in the kernel
+    if m == INSN_MODE_KERN {
+        insn_init(insn, kaddr, buf_len, IS_ENABLED__2!());
+    } else {
+        insn_init(insn, kaddr, buf_len, (m == INSN_MODE_64) as i32);
+    }
+    ret = insn_get_length(insn);
+    if ret != 0 {
+        return ret;
+    }
+    if insn_complete(insn) != 0 {
+        return 0;
+    }
+    EINVAL.wrapping_neg()
 }

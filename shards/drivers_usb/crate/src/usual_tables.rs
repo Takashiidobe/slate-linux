@@ -73,13 +73,6 @@
 //!
 //! Take an error message as an optional second argument. If omitted,
 //! default to the stringification of the tested expression.
-//! container_of - cast a member of a structure out to the containing structure
-//! @ptr:	the pointer to the member.
-//! @type:	the type of the container struct this is embedded in.
-//! @member:	the name of the member within the struct.
-//!
-//! WARNING: any const qualifier of @ptr is lost.
-//! Do not use container_of() in new code.
 //! We need to compute the minimum and maximum values representable in a given
 //! type. These macros may also be useful elsewhere. It would seem more obvious
 //! to do something like:
@@ -616,9 +609,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1557,7 +1547,6 @@
 // We borrow bit 3 to remember PG_anon_exclusive.
 // No such file or directory
 // I/O error
-// No such device or address
 // Argument list too long
 // Try again
 // Out of memory
@@ -2120,19 +2109,36 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ENXIO: i32 = 6i32;
+
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2142,23 +2148,37 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__5 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2171,59 +2191,63 @@ macro_rules! __native_word__4 {
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
-}
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! interface_to_usbdev {
-($intf:expr) => {
-__intf_to_usbdev($intf)
-};
+    ($intf:expr) => {
+        __intf_to_usbdev($intf)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! offsetof {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, dev) as u64
-};
-}
-
-macro_rules! to_usb_device__2 {
-($__dev:expr) => {
-{
-let mut __v: *mut usb_device;
-__v = ((unsafe { ((($__dev) as *mut ()) as *const u8).wrapping_offset(-(offsetof!(usb_device) as isize)) }) as *mut ()) as *mut usb_device;
-__v as *const usb_device
-}
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, dev) as u64
+    };
 }
 
 macro_rules! to_usb_device {
-($__dev:expr) => {
-{
-let mut __v: *mut usb_device;
-__v = ((unsafe { ((($__dev) as *mut ()) as *const u8).wrapping_offset(-(offsetof!(usb_device) as isize)) }) as *mut ()) as *mut usb_device;
-__v
-}
-};
+    ($__dev:expr) => {
+        container_of!($__dev, usb_device)
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     fn __bad_size_call_parameter();
     fn __compiletime_assert_34();
     fn hrtimer_start_range_ns(arg0: *mut hrtimer, arg1: i64, arg2: u64, arg3: u32);
@@ -2239,17 +2263,15 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2258,13 +2280,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2273,7 +2293,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2281,13 +2300,11 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2296,16 +2313,14 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2323,47 +2338,39 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
+struct lockdep_map {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2371,22 +2378,19 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2394,12 +2398,11 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2411,14 +2414,12 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2427,77 +2428,87 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_34() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_34() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 // was written to (raised by CPU)
@@ -2520,13 +2531,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C, packed)]
@@ -2537,7 +2546,6 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits100U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct jump_entry {
@@ -2545,7 +2553,6 @@ struct jump_entry {
     target: i32,
     key: i64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2555,19 +2562,15 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits105U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -2579,7 +2582,6 @@ struct cpumask {
 struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2604,20 +2606,17 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2628,7 +2627,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -2636,7 +2634,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2647,14 +2644,12 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2662,29 +2657,24 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2697,7 +2687,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -2706,10 +2695,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2719,14 +2707,12 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2734,12 +2720,9 @@ struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2748,7 +2731,6 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_29 {
@@ -2756,7 +2738,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2769,7 +2750,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -2779,14 +2759,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2797,20 +2775,17 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2820,13 +2795,11 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2836,7 +2809,6 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -2845,12 +2817,9 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2858,18 +2827,13 @@ struct rb_root {
     rb_node: *mut rb_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2878,19 +2842,15 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2898,7 +2858,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2914,7 +2873,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -2924,34 +2882,27 @@ struct timer_list {
     flags: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2960,13 +2911,11 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2974,7 +2923,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2988,21 +2936,18 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3010,22 +2955,18 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3036,12 +2977,9 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3049,7 +2987,6 @@ struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3059,7 +2996,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -3067,7 +3003,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3081,14 +3016,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3098,14 +3031,12 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3116,7 +3047,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3124,7 +3054,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3136,14 +3065,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3155,7 +3082,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -3164,14 +3090,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3181,14 +3105,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3198,7 +3120,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -3207,22 +3128,18 @@ struct posix_cputimers_work {
     scheduled: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3232,15 +3149,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3248,14 +3163,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3267,7 +3180,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -3276,13 +3188,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3301,20 +3211,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3323,32 +3230,25 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3358,14 +3258,12 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3376,14 +3274,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3393,14 +3289,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3409,14 +3303,12 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
     __slate_anon_0: __SlateRecord_unwind_deferred_types_h_28,
     id: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3425,7 +3317,6 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
@@ -3433,16 +3324,14 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -3493,7 +3382,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -3506,14 +3394,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3528,7 +3414,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3559,7 +3444,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3592,7 +3476,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -3604,7 +3487,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3626,14 +3508,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -3643,7 +3523,6 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
@@ -3651,54 +3530,37 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3706,66 +3568,45 @@ struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3884,16 +3725,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -3977,12 +3818,9 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seq_file {
-}
-
+struct seq_file {}
 
 // Per process flags
 // I'm a virtual CPU
@@ -4010,7 +3848,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -4025,24 +3862,17 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4050,7 +3880,6 @@ struct old_timespec32 {
     tv_sec: i32,
     tv_nsec: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4064,8 +3893,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -4084,7 +3913,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -4092,13 +3920,11 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4106,7 +3932,6 @@ struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -4237,23 +4062,19 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4261,7 +4082,6 @@ struct swait_queue_head {
     lock: raw_spinlock,
     task_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4272,7 +4092,6 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
@@ -4280,14 +4099,13 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -4299,7 +4117,6 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4307,12 +4124,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4325,14 +4139,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4356,7 +4168,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -4369,30 +4180,21 @@ struct srcu_node {
     grphi: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4415,7 +4217,7 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
@@ -4423,12 +4225,9 @@ struct srcu_usage {
     srcu_ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4440,12 +4239,9 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4456,12 +4252,9 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4471,7 +4264,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -4479,7 +4271,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4497,14 +4288,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4521,20 +4310,17 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4545,18 +4331,15 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -4564,43 +4347,37 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4611,19 +4388,15 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4633,12 +4406,9 @@ struct pfnmap_track_ctx {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4649,14 +4419,12 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits378U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4666,7 +4434,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -4675,14 +4442,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4691,15 +4456,13 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4710,13 +4473,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4733,7 +4495,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -4743,14 +4505,12 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4759,7 +4519,6 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
@@ -4767,21 +4526,17 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4790,13 +4545,11 @@ struct mm_struct {
     flexible_array: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4805,12 +4558,9 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4818,7 +4568,6 @@ struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4831,12 +4580,9 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4848,7 +4594,6 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_89 {
@@ -4859,7 +4604,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -4868,7 +4612,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4879,14 +4622,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4895,22 +4636,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4919,14 +4656,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4941,9 +4676,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4952,19 +4686,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4974,7 +4706,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -4982,12 +4713,9 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pagemap {
-}
-
+struct dev_pagemap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4996,15 +4724,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5013,17 +4739,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5032,18 +4756,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5052,14 +4774,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5069,14 +4789,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5089,7 +4807,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xarray {
@@ -5097,7 +4814,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -5109,21 +4825,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5132,7 +4845,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5143,14 +4855,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5161,7 +4871,6 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_bl_node {
@@ -5169,21 +4878,17 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_operations_struct {
-}
-
+struct vm_operations_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5192,7 +4897,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -5200,20 +4904,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5221,7 +4921,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5231,18 +4930,13 @@ struct exception_table_entry {
     data: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5255,11 +4949,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -5271,7 +4965,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -5292,66 +4986,54 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5360,12 +5042,9 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5374,7 +5053,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5386,7 +5064,6 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_58 {
@@ -5394,14 +5071,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5414,12 +5089,9 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_vec {
-}
-
+struct bio_vec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5427,7 +5099,6 @@ union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5437,12 +5108,9 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5451,7 +5119,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5464,8 +5131,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -5476,42 +5143,39 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -5531,7 +5195,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -5542,7 +5205,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5558,37 +5220,35 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5599,12 +5259,9 @@ struct sighand_struct {
     action: [k_sigaction; 64],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5618,14 +5275,12 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
     expires: u64,
     incr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5634,7 +5289,6 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
@@ -5642,22 +5296,19 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5666,12 +5317,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5680,14 +5328,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5699,14 +5345,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5715,14 +5359,12 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_thread {
     task: *mut task_struct,
     next: *mut core_thread,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5731,21 +5373,17 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5756,12 +5394,11 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -5776,7 +5413,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits257U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -5826,25 +5463,27 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_361() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_361() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -5856,7 +5495,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -5864,34 +5502,26 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5899,7 +5529,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5915,7 +5544,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -5930,7 +5558,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -5940,14 +5567,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5962,7 +5588,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -5974,20 +5599,18 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6010,7 +5633,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -6026,14 +5648,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6047,7 +5667,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6065,7 +5684,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -6074,7 +5692,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6086,7 +5703,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -6096,7 +5712,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6131,7 +5746,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -6152,7 +5766,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -6173,7 +5787,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -6182,7 +5796,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -6203,7 +5817,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -6214,7 +5827,6 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
@@ -6222,18 +5834,13 @@ struct qstr {
     name: *const u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct backing_dev_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backing_dev_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct block_device {
-}
-
+struct block_device {}
 
 // 192 bytes
 #[repr(C)]
@@ -6243,60 +5850,41 @@ union shortname_store {
     words: [u64; 5],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct writeback_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct writeback_control {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6319,7 +5907,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -6340,14 +5927,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6356,14 +5941,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6372,15 +5955,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6389,14 +5970,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6407,12 +5986,9 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6420,7 +5996,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6431,42 +6006,39 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_386() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_386() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -6474,22 +6046,17 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -6516,7 +6083,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6531,36 +6097,25 @@ struct kiocb {
     ki_waitq: *mut wait_page_queue,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6585,34 +6140,27 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6621,7 +6169,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -6632,19 +6180,15 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6654,8 +6198,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -6686,12 +6230,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -6702,14 +6246,12 @@ struct inode {
     i_private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_790 {
     i_nlink: u32,
     __i_nlink: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6718,7 +6260,6 @@ union __SlateRecord_fs_h_834 {
     i_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_846 {
@@ -6726,12 +6267,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6739,7 +6277,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6750,12 +6287,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
@@ -6766,11 +6300,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6784,7 +6317,6 @@ struct file_ra_state {
     prev_pos: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -6792,14 +6324,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6810,18 +6340,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6844,15 +6369,12 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 // Multigrain timestamps
 //
@@ -6869,7 +6391,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6910,7 +6431,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6943,24 +6463,17 @@ struct inode_operations {
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ns_common {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ns_common {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -6995,12 +6508,9 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7009,13 +6519,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7024,7 +6532,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7048,7 +6555,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -7056,7 +6562,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7069,7 +6574,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_dir {
@@ -7079,13 +6583,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7096,12 +6598,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -7116,7 +6617,6 @@ struct kernfs_node {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
@@ -7124,14 +6624,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7149,7 +6647,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits587U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7169,7 +6666,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -7181,14 +6677,12 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7200,7 +6694,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7215,14 +6708,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7231,7 +6722,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -7247,7 +6737,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits531U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -7256,9 +6745,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7270,7 +6758,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -7278,7 +6765,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7289,7 +6775,6 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -7299,12 +6784,9 @@ struct kernel_param_ops {
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7318,14 +6800,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7337,43 +6817,31 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7381,7 +6849,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7392,7 +6859,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -7402,7 +6868,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7415,7 +6880,6 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 // Format: __mod_device_table__kmod_<modname>__<type>__<name>
 // Parts of the string `__kmod_` and `__` are used as delimiters when parsing
 // a symbol in file2alias.c
@@ -7427,7 +6891,6 @@ struct mod_tree_node {
     node: latch_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_memory {
@@ -7436,7 +6899,6 @@ struct module_memory {
     size: u32,
     mtn: mod_tree_node,
 }
-
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -7447,7 +6909,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7509,9 +6970,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7530,7 +6990,6 @@ struct usb_device_id {
     bInterfaceNumber: u8,
     driver_info: u64,
 }
-
 
 // to device
 // to host
@@ -7554,7 +7013,6 @@ struct usb_device_descriptor {
     bNumConfigurations: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct usb_config_descriptor {
@@ -7567,7 +7025,6 @@ struct usb_config_descriptor {
     bmAttributes: u8,
     bMaxPower: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7583,7 +7040,6 @@ struct usb_interface_descriptor {
     iInterface: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct usb_endpoint_descriptor {
@@ -7596,7 +7052,6 @@ struct usb_endpoint_descriptor {
     bRefresh: u8,
     bSynchAddress: u8,
 }
-
 
 // Endpoints
 // in bEndpointAddress
@@ -7611,14 +7066,12 @@ struct usb_eusb2_isoc_ep_comp_descriptor {
     dwBytesPerInterval: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ch9_h_1010 {
     legacy_padding: u32,
     __slate_anon_1: __SlateRecord_ch9_h_1013,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7627,12 +7080,9 @@ struct __SlateRecord_ch9_h_1013 {
     bmSublinkSpeedAttr: [u32; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ch9_h_1013_2 {
-}
-
+struct __SlateRecord_ch9_h_1013_2 {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -7643,7 +7093,6 @@ struct usb_ssp_isoc_ep_comp_descriptor {
     dwBytesPerInterval: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct usb_ss_ep_comp_descriptor {
@@ -7653,7 +7102,6 @@ struct usb_ss_ep_comp_descriptor {
     bmAttributes: u8,
     wBytesPerInterval: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7668,7 +7116,6 @@ struct usb_interface_assoc_descriptor {
     iFunction: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct usb_bos_descriptor {
@@ -7678,12 +7125,9 @@ struct usb_bos_descriptor {
     bNumDeviceCaps: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -7693,7 +7137,6 @@ struct usb_ext_cap_descriptor {
     bDevCapabilityType: u8,
     bmAttributes: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -7708,12 +7151,9 @@ struct usb_ss_cap_descriptor {
     bU2DevExitLat: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7724,7 +7164,6 @@ struct usb_ss_container_id_descriptor {
     bReserved: u8,
     ContainerID: [u8; 16],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -7739,12 +7178,9 @@ struct usb_ssp_cap_descriptor {
     __slate_anon_7: __SlateRecord_ch9_h_1010,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fwnode_handle {
-}
-
+struct fwnode_handle {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7754,13 +7190,11 @@ struct usb_ptm_cap_descriptor {
     bDevCapabilityType: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7790,14 +7224,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7816,8 +7248,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits654U2,
     links_count: u32,
     request: u32,
@@ -7835,19 +7267,15 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits654U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7861,30 +7289,21 @@ struct dev_pm_domain {
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7913,7 +7332,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -7927,10 +7345,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7941,7 +7358,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -7951,7 +7367,6 @@ struct of_device_id {
     data: *const (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -7959,18 +7374,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7997,18 +7407,13 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ep_device {
-}
-
+struct ep_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8016,11 +7421,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8029,7 +7433,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8040,14 +7443,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8058,7 +7459,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8103,7 +7503,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_link {
@@ -8120,18 +7519,13 @@ struct device_link {
     supplier_preactivated: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mon_bus {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mon_bus {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct usb_tt {
-}
-
+struct usb_tt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8157,7 +7551,6 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits651U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb_host_endpoint {
@@ -8174,7 +7567,6 @@ struct usb_host_endpoint {
     streams: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb_host_interface {
@@ -8185,12 +7577,70 @@ struct usb_host_interface {
     string: *mut u8,
 }
 
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const US_FL_SINGLE_LUN: u32 = 1;
+
+const US_FL_NEED_OVERRIDE: u32 = 2;
+
+const US_FL_SCM_MULT_TARG: u32 = 4;
+
+const US_FL_FIX_INQUIRY: u32 = 8;
+
+const US_FL_FIX_CAPACITY: u32 = 16;
+
+const US_FL_IGNORE_RESIDUE: u32 = 32;
+
+const US_FL_BULK32: u32 = 64;
+
+const US_FL_NOT_LOCKABLE: u32 = 128;
+
+const US_FL_GO_SLOW: u32 = 256;
+
+const US_FL_NO_WP_DETECT: u32 = 512;
+
+const US_FL_MAX_SECTORS_64: u32 = 1024;
+
+const US_FL_IGNORE_DEVICE: u32 = 2048;
+
+const US_FL_CAPACITY_HEURISTICS: u32 = 4096;
+
+const US_FL_MAX_SECTORS_MIN: u32 = 8192;
+
+const US_FL_BULK_IGNORE_TAG: u32 = 16384;
+
+const US_FL_SANE_SENSE: u32 = 32768;
+
+const US_FL_CAPACITY_OK: u32 = 65536;
+
+const US_FL_BAD_SENSE: u32 = 131072;
+
+const US_FL_NO_READ_DISC_INFO: u32 = 262144;
+
+const US_FL_NO_READ_CAPACITY_16: u32 = 524288;
+
+const US_FL_INITIAL_READ10: u32 = 1048576;
+
+const US_FL_WRITE_CACHE: u32 = 2097152;
+
+const US_FL_NEEDS_CAP16: u32 = 4194304;
+
+const US_FL_IGNORE_UAS: u32 = 8388608;
+
+const US_FL_BROKEN_FUA: u32 = 16777216;
+
+const US_FL_NO_ATA_1X: u32 = 33554432;
+
+const US_FL_NO_REPORT_OPCODES: u32 = 67108864;
+
+const US_FL_ALWAYS_SYNC: u32 = 536870912;
+
+const US_FL_SENSE_AFTER_SYNC: u32 = 2147483648;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -8286,30 +7736,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits100U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits106U0 {
@@ -8342,18 +7771,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits105U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits378U0 {
@@ -8483,38 +7903,9 @@ mod __slate_bits {
         #[bits(1)]
         pub authorized: u32,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits690U0 {
-        #[bits(1)]
-        pub can_submit: u32,
-        #[bits(1)]
-        pub persist_enabled: u32,
-        #[bits(1)]
-        pub reset_in_progress: u32,
-        #[bits(1)]
-        pub have_langid: u32,
-        #[bits(1)]
-        pub authorized: u32,
-        #[bits(1)]
-        pub authenticated: u32,
-        #[bits(1)]
-        pub lpm_capable: u32,
-        #[bits(1)]
-        pub lpm_devinit_allow: u32,
-        #[bits(1)]
-        pub usb2_hw_lpm_capable: u32,
-        #[bits(1)]
-        pub usb2_hw_lpm_besl_capable: u32,
-        #[bits(1)]
-        pub usb2_hw_lpm_enabled: u32,
-        #[bits(1)]
-        pub usb2_hw_lpm_allowed: u32,
-        #[bits(1)]
-        pub usb3_lpm_u1_enabled: u32,
-        #[bits(1)]
-        pub usb3_lpm_u2_enabled: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_14: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits690U1 {
@@ -8538,6 +7929,189 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits100U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits105U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits690U0 {
+    const fn __get_can_submit(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_can_submit(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_persist_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_persist_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_reset_in_progress(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_reset_in_progress(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_have_langid(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 1) as u32
+    }
+    const fn __set_have_langid(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_authorized(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 1) as u32
+    }
+    const fn __set_authorized(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_authenticated(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_authenticated(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_lpm_capable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_lpm_capable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_lpm_devinit_allow(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_lpm_devinit_allow(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_usb2_hw_lpm_capable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_usb2_hw_lpm_capable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_usb2_hw_lpm_besl_capable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_usb2_hw_lpm_besl_capable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_usb2_hw_lpm_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 1) as u32
+    }
+    const fn __set_usb2_hw_lpm_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_usb2_hw_lpm_allowed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_usb2_hw_lpm_allowed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_usb3_lpm_u1_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_usb3_lpm_u1_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_usb3_lpm_u2_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_usb3_lpm_u2_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb_interface {
@@ -8555,7 +8129,6 @@ struct usb_interface {
     reset_ws: work_struct,
 }
 
-
 // this maximum is arbitrary
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8564,7 +8137,6 @@ struct usb_interface_cache {
     r#ref: kref,
     altsetting: [usb_host_interface; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8578,7 +8150,6 @@ struct usb_host_config {
     extralen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb_host_bos {
@@ -8589,7 +8160,6 @@ struct usb_host_bos {
     ss_id: *mut usb_ss_container_id_descriptor,
     ptm_cap: *mut usb_ptm_cap_descriptor,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8615,14 +8185,12 @@ struct usb_bus {
     monitored: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb2_lpm_parameters {
     besl: u32,
     timeout: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8632,7 +8200,6 @@ struct usb3_lpm_parameters {
     sel: u32,
     timeout: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8671,7 +8238,7 @@ struct usb_device {
     filelist: list_head,
     maxchild: i32,
     quirks: u32,
-    urbnum: __SlateRecord_types_h_190,
+    urbnum: __SlateRecord_types_h_188,
     active_duration: u64,
     connect_time: u64,
     __slate_bits_1: __slate_bits::__SlateBits690U1,
@@ -8688,13 +8255,12 @@ struct usb_device {
     __slate_bits_2: __slate_bits::__SlateBits690U2,
 }
 
-
 fn __intf_to_usbdev(intf: *mut usb_interface) -> *mut usb_device {
-to_usb_device!(unsafe { (*intf).dev.parent })
+    unsafe { to_usb_device!((*intf).dev.parent) }
 }
 
-fn __intf_to_usbdev_const(intf: *const usb_interface) -> *const usb_device {
-to_usb_device__2!((unsafe { (*intf).dev.parent }) as *const device)
+fn __intf_to_usbdev_const(intf: &usb_interface) -> *const usb_device {
+    container_of!((*intf).dev.parent as *const device, usb_device) as *const usb_device
 }
 
 // USB_DEVICE_VER - describe a specific usb device with a version range
@@ -8717,3043 +8283,3617 @@ to_usb_device__2!((unsafe { (*intf).dev.parent }) as *const device)
 // The table of devices
 /// Terminating entry
 #[unsafe(no_mangle)]
-static usb_storage_usb_ids: __SlateAlign16<[usb_device_id; 342]> = __SlateAlign16([{
-let mut __t0: usb_device_id = unsafe { core::mem::zeroed() };
-__t0.match_flags = 15u16;
-__t0.idVendor = 1003u16;
-__t0.idProduct = 8194u16;
-__t0.bcdDevice_lo = 256u16;
-__t0.bcdDevice_hi = 256u16;
-__t0.driver_info = 32u64;
-__t0
-}, {
-let mut __t1: usb_device_id = unsafe { core::mem::zeroed() };
-__t1.match_flags = 15u16;
-__t1.idVendor = 1006u16;
-__t1.idProduct = 26886u16;
-__t1.bcdDevice_lo = 3u16;
-__t1.bcdDevice_hi = 3u16;
-__t1.driver_info = 32u64;
-__t1
-}, {
-let mut __t2: usb_device_id = unsafe { core::mem::zeroed() };
-__t2.match_flags = 15u16;
-__t2.idVendor = 1008u16;
-__t2.idProduct = 263u16;
-__t2.bcdDevice_lo = 512u16;
-__t2.bcdDevice_hi = 512u16;
-__t2.driver_info = 0u64;
-__t2
-}, {
-let mut __t3: usb_device_id = unsafe { core::mem::zeroed() };
-__t3.match_flags = 15u16;
-__t3.idVendor = 1008u16;
-__t3.idProduct = 1804u16;
-__t3.bcdDevice_lo = 0u16;
-__t3.bcdDevice_hi = 0u16;
-__t3.driver_info = 32768u64;
-__t3
-}, {
-let mut __t4: usb_device_id = unsafe { core::mem::zeroed() };
-__t4.match_flags = 15u16;
-__t4.idVendor = 1008u16;
-__t4.idProduct = 16386u16;
-__t4.bcdDevice_lo = 1u16;
-__t4.bcdDevice_hi = 1u16;
-__t4.driver_info = 16u64;
-__t4
-}, {
-let mut __t5: usb_device_id = unsafe { core::mem::zeroed() };
-__t5.match_flags = 15u16;
-__t5.idVendor = 1011u16;
-__t5.idProduct = 1u16;
-__t5.bcdDevice_lo = 0u16;
-__t5.bcdDevice_hi = 39321u16;
-__t5.driver_info = 4u64;
-__t5
-}, {
-let mut __t6: usb_device_id = unsafe { core::mem::zeroed() };
-__t6.match_flags = 15u16;
-__t6.idVendor = 1033u16;
-__t6.idProduct = 64u16;
-__t6.bcdDevice_lo = 0u16;
-__t6.bcdDevice_hi = 39321u16;
-__t6.driver_info = 1u64;
-__t6
-}, {
-let mut __t7: usb_device_id = unsafe { core::mem::zeroed() };
-__t7.match_flags = 15u16;
-__t7.idVendor = 1037u16;
-__t7.idProduct = 25093u16;
-__t7.bcdDevice_lo = 3u16;
-__t7.bcdDevice_hi = 3u16;
-__t7.driver_info = 32u64;
-__t7
-}, {
-let mut __t8: usb_device_id = unsafe { core::mem::zeroed() };
-__t8.match_flags = 15u16;
-__t8.idVendor = 1041u16;
-__t8.idProduct = 28u16;
-__t8.bcdDevice_lo = 275u16;
-__t8.bcdDevice_hi = 275u16;
-__t8.driver_info = 8u64;
-__t8
-}, {
-let mut __t9: usb_device_id = unsafe { core::mem::zeroed() };
-__t9.match_flags = 15u16;
-__t9.idVendor = 1049u16;
-__t9.idProduct = 256u16;
-__t9.bcdDevice_lo = 256u16;
-__t9.bcdDevice_hi = 256u16;
-__t9.driver_info = 32u64;
-__t9
-}, {
-let mut __t10: usb_device_id = unsafe { core::mem::zeroed() };
-__t10.match_flags = 15u16;
-__t10.idVendor = 1049u16;
-__t10.idProduct = 43726u16;
-__t10.bcdDevice_lo = 256u16;
-__t10.bcdDevice_hi = 256u16;
-__t10.driver_info = 32u64;
-__t10
-}, {
-let mut __t11: usb_device_id = unsafe { core::mem::zeroed() };
-__t11.match_flags = 15u16;
-__t11.idVendor = 1049u16;
-__t11.idProduct = 43765u16;
-__t11.bcdDevice_lo = 256u16;
-__t11.bcdDevice_hi = 256u16;
-__t11.driver_info = 160u64;
-__t11
-}, {
-let mut __t12: usb_device_id = unsafe { core::mem::zeroed() };
-__t12.match_flags = 15u16;
-__t12.idVendor = 1049u16;
-__t12.idProduct = 43766u16;
-__t12.bcdDevice_lo = 256u16;
-__t12.bcdDevice_hi = 256u16;
-__t12.driver_info = 32u64;
-__t12
-}, {
-let mut __t13: usb_device_id = unsafe { core::mem::zeroed() };
-__t13.match_flags = 15u16;
-__t13.idVendor = 1056u16;
-__t13.idProduct = 1u16;
-__t13.bcdDevice_lo = 256u16;
-__t13.bcdDevice_hi = 256u16;
-__t13.driver_info = 32u64;
-__t13
-}, {
-let mut __t14: usb_device_id = unsafe { core::mem::zeroed() };
-__t14.match_flags = 15u16;
-__t14.idVendor = 1057u16;
-__t14.idProduct = 25u16;
-__t14.bcdDevice_lo = 1426u16;
-__t14.bcdDevice_hi = 1552u16;
-__t14.driver_info = 1024u64;
-__t14
-}, {
-let mut __t15: usb_device_id = unsafe { core::mem::zeroed() };
-__t15.match_flags = 15u16;
-__t15.idVendor = 1057u16;
-__t15.idProduct = 1070u16;
-__t15.bcdDevice_lo = 256u16;
-__t15.bcdDevice_hi = 256u16;
-__t15.driver_info = 48u64;
-__t15
-}, {
-let mut __t16: usb_device_id = unsafe { core::mem::zeroed() };
-__t16.match_flags = 15u16;
-__t16.idVendor = 1057u16;
-__t16.idProduct = 1075u16;
-__t16.bcdDevice_lo = 256u16;
-__t16.bcdDevice_hi = 256u16;
-__t16.driver_info = 48u64;
-__t16
-}, {
-let mut __t17: usb_device_id = unsafe { core::mem::zeroed() };
-__t17.match_flags = 15u16;
-__t17.idVendor = 1057u16;
-__t17.idProduct = 1076u16;
-__t17.bcdDevice_lo = 256u16;
-__t17.bcdDevice_hi = 256u16;
-__t17.driver_info = 48u64;
-__t17
-}, {
-let mut __t18: usb_device_id = unsafe { core::mem::zeroed() };
-__t18.match_flags = 15u16;
-__t18.idVendor = 1057u16;
-__t18.idProduct = 1092u16;
-__t18.bcdDevice_lo = 256u16;
-__t18.bcdDevice_hi = 256u16;
-__t18.driver_info = 48u64;
-__t18
-}, {
-let mut __t19: usb_device_id = unsafe { core::mem::zeroed() };
-__t19.match_flags = 15u16;
-__t19.idVendor = 1057u16;
-__t19.idProduct = 1094u16;
-__t19.bcdDevice_lo = 256u16;
-__t19.bcdDevice_hi = 256u16;
-__t19.driver_info = 48u64;
-__t19
-}, {
-let mut __t20: usb_device_id = unsafe { core::mem::zeroed() };
-__t20.match_flags = 15u16;
-__t20.idVendor = 1057u16;
-__t20.idProduct = 1102u16;
-__t20.bcdDevice_lo = 256u16;
-__t20.bcdDevice_hi = 256u16;
-__t20.driver_info = 48u64;
-__t20
-}, {
-let mut __t21: usb_device_id = unsafe { core::mem::zeroed() };
-__t21.match_flags = 15u16;
-__t21.idVendor = 1057u16;
-__t21.idProduct = 1148u16;
-__t21.bcdDevice_lo = 880u16;
-__t21.bcdDevice_hi = 1552u16;
-__t21.driver_info = 1024u64;
-__t21
-}, {
-let mut __t22: usb_device_id = unsafe { core::mem::zeroed() };
-__t22.match_flags = 15u16;
-__t22.idVendor = 1057u16;
-__t22.idProduct = 1170u16;
-__t22.bcdDevice_lo = 1106u16;
-__t22.bcdDevice_hi = 39321u16;
-__t22.driver_info = 1024u64;
-__t22
-}, {
-let mut __t23: usb_device_id = unsafe { core::mem::zeroed() };
-__t23.match_flags = 15u16;
-__t23.idVendor = 1057u16;
-__t23.idProduct = 1173u16;
-__t23.bcdDevice_lo = 880u16;
-__t23.bcdDevice_hi = 880u16;
-__t23.driver_info = 1024u64;
-__t23
-}, {
-let mut __t24: usb_device_id = unsafe { core::mem::zeroed() };
-__t24.match_flags = 15u16;
-__t24.idVendor = 1057u16;
-__t24.idProduct = 1209u16;
-__t24.bcdDevice_lo = 848u16;
-__t24.bcdDevice_hi = 848u16;
-__t24.driver_info = 1024u64;
-__t24
-}, {
-let mut __t25: usb_device_id = unsafe { core::mem::zeroed() };
-__t25.match_flags = 15u16;
-__t25.idVendor = 1057u16;
-__t25.idProduct = 1455u16;
-__t25.bcdDevice_lo = 1858u16;
-__t25.bcdDevice_hi = 1858u16;
-__t25.driver_info = 1024u64;
-__t25
-}, {
-let mut __t26: usb_device_id = unsafe { core::mem::zeroed() };
-__t26.match_flags = 15u16;
-__t26.idVendor = 1057u16;
-__t26.idProduct = 1706u16;
-__t26.bcdDevice_lo = 4368u16;
-__t26.bcdDevice_hi = 4368u16;
-__t26.driver_info = 1024u64;
-__t26
-}, {
-let mut __t27: usb_device_id = unsafe { core::mem::zeroed() };
-__t27.match_flags = 15u16;
-__t27.idVendor = 1057u16;
-__t27.idProduct = 1730u16;
-__t27.bcdDevice_lo = 0u16;
-__t27.bcdDevice_hi = 1030u16;
-__t27.driver_info = 1024u64;
-__t27
-}, {
-let mut __t28: usb_device_id = unsafe { core::mem::zeroed() };
-__t28.match_flags = 15u16;
-__t28.idVendor = 1078u16;
-__t28.idProduct = 5u16;
-__t28.bcdDevice_lo = 256u16;
-__t28.bcdDevice_hi = 256u16;
-__t28.driver_info = 1u64;
-__t28
-}, {
-let mut __t29: usb_device_id = unsafe { core::mem::zeroed() };
-__t29.match_flags = 15u16;
-__t29.idVendor = 1105u16;
-__t29.idProduct = 21526u16;
-__t29.bcdDevice_lo = 256u16;
-__t29.bcdDevice_hi = 256u16;
-__t29.driver_info = 2u64;
-__t29
-}, {
-let mut __t30: usb_device_id = unsafe { core::mem::zeroed() };
-__t30.match_flags = 15u16;
-__t30.idVendor = 1111u16;
-__t30.idProduct = 336u16;
-__t30.bcdDevice_lo = 256u16;
-__t30.bcdDevice_hi = 256u16;
-__t30.driver_info = 128u64;
-__t30
-}, {
-let mut __t31: usb_device_id = unsafe { core::mem::zeroed() };
-__t31.match_flags = 15u16;
-__t31.idVendor = 1111u16;
-__t31.idProduct = 337u16;
-__t31.bcdDevice_lo = 256u16;
-__t31.bcdDevice_hi = 256u16;
-__t31.driver_info = 128u64;
-__t31
-}, {
-let mut __t32: usb_device_id = unsafe { core::mem::zeroed() };
-__t32.match_flags = 15u16;
-__t32.idVendor = 1118u16;
-__t32.idProduct = 65535u16;
-__t32.bcdDevice_lo = 0u16;
-__t32.bcdDevice_hi = 0u16;
-__t32.driver_info = 1024u64;
-__t32
-}, {
-let mut __t33: usb_device_id = unsafe { core::mem::zeroed() };
-__t33.match_flags = 15u16;
-__t33.idVendor = 1131u16;
-__t33.idProduct = 65344u16;
-__t33.bcdDevice_lo = 256u16;
-__t33.bcdDevice_hi = 256u16;
-__t33.driver_info = 512u64;
-__t33
-}, {
-let mut __t34: usb_device_id = unsafe { core::mem::zeroed() };
-__t34.match_flags = 15u16;
-__t34.idVendor = 1152u16;
-__t34.idProduct = 53264u16;
-__t34.bcdDevice_lo = 256u16;
-__t34.bcdDevice_hi = 39321u16;
-__t34.driver_info = 536870912u64;
-__t34
-}, {
-let mut __t35: usb_device_id = unsafe { core::mem::zeroed() };
-__t35.match_flags = 15u16;
-__t35.idVendor = 1154u16;
-__t35.idProduct = 256u16;
-__t35.bcdDevice_lo = 256u16;
-__t35.bcdDevice_hi = 256u16;
-__t35.driver_info = 8u64;
-__t35
-}, {
-let mut __t36: usb_device_id = unsafe { core::mem::zeroed() };
-__t36.match_flags = 15u16;
-__t36.idVendor = 1154u16;
-__t36.idProduct = 257u16;
-__t36.bcdDevice_lo = 256u16;
-__t36.bcdDevice_hi = 256u16;
-__t36.driver_info = 8u64;
-__t36
-}, {
-let mut __t37: usb_device_id = unsafe { core::mem::zeroed() };
-__t37.match_flags = 15u16;
-__t37.idVendor = 1154u16;
-__t37.idProduct = 259u16;
-__t37.bcdDevice_lo = 256u16;
-__t37.bcdDevice_hi = 256u16;
-__t37.driver_info = 8u64;
-__t37
-}, {
-let mut __t38: usb_device_id = unsafe { core::mem::zeroed() };
-__t38.match_flags = 15u16;
-__t38.idVendor = 1154u16;
-__t38.idProduct = 263u16;
-__t38.bcdDevice_lo = 256u16;
-__t38.bcdDevice_hi = 256u16;
-__t38.driver_info = 144u64;
-__t38
-}, {
-let mut __t39: usb_device_id = unsafe { core::mem::zeroed() };
-__t39.match_flags = 15u16;
-__t39.idVendor = 1188u16;
-__t39.idProduct = 4u16;
-__t39.bcdDevice_lo = 1u16;
-__t39.bcdDevice_hi = 1u16;
-__t39.driver_info = 1u64;
-__t39
-}, {
-let mut __t40: usb_device_id = unsafe { core::mem::zeroed() };
-__t40.match_flags = 15u16;
-__t40.idVendor = 1189u16;
-__t40.idProduct = 12304u16;
-__t40.bcdDevice_lo = 256u16;
-__t40.bcdDevice_hi = 256u16;
-__t40.driver_info = 32u64;
-__t40
-}, {
-let mut __t41: usb_device_id = unsafe { core::mem::zeroed() };
-__t41.match_flags = 15u16;
-__t41.idVendor = 1200u16;
-__t41.idProduct = 769u16;
-__t41.bcdDevice_lo = 16u16;
-__t41.bcdDevice_hi = 16u16;
-__t41.driver_info = 128u64;
-__t41
-}, {
-let mut __t42: usb_device_id = unsafe { core::mem::zeroed() };
-__t42.match_flags = 15u16;
-__t42.idVendor = 1203u16;
-__t42.idProduct = 16385u16;
-__t42.bcdDevice_lo = 272u16;
-__t42.bcdDevice_hi = 272u16;
-__t42.driver_info = 8192u64;
-__t42
-}, {
-let mut __t43: usb_device_id = unsafe { core::mem::zeroed() };
-__t43.match_flags = 15u16;
-__t43.idVendor = 1204u16;
-__t43.idProduct = 46856u16;
-__t43.bcdDevice_lo = 0u16;
-__t43.bcdDevice_hi = 65535u16;
-__t43.driver_info = 33554432u64;
-__t43
-}, {
-let mut __t44: usb_device_id = unsafe { core::mem::zeroed() };
-__t44.match_flags = 15u16;
-__t44.idVendor = 1208u16;
-__t44.idProduct = 1537u16;
-__t44.bcdDevice_lo = 256u16;
-__t44.bcdDevice_hi = 256u16;
-__t44.driver_info = 8u64;
-__t44
-}, {
-let mut __t45: usb_device_id = unsafe { core::mem::zeroed() };
-__t45.match_flags = 15u16;
-__t45.idVendor = 1208u16;
-__t45.idProduct = 1538u16;
-__t45.bcdDevice_lo = 272u16;
-__t45.bcdDevice_hi = 272u16;
-__t45.driver_info = 1u64;
-__t45
-}, {
-let mut __t46: usb_device_id = unsafe { core::mem::zeroed() };
-__t46.match_flags = 15u16;
-__t46.idVendor = 1221u16;
-__t46.idProduct = 8232u16;
-__t46.bcdDevice_lo = 1u16;
-__t46.bcdDevice_hi = 1u16;
-__t46.driver_info = 128u64;
-__t46
-}, {
-let mut __t47: usb_device_id = unsafe { core::mem::zeroed() };
-__t47.match_flags = 15u16;
-__t47.idVendor = 1227u16;
-__t47.idProduct = 256u16;
-__t47.bcdDevice_lo = 0u16;
-__t47.bcdDevice_hi = 8720u16;
-__t47.driver_info = 9u64;
-__t47
-}, {
-let mut __t48: usb_device_id = unsafe { core::mem::zeroed() };
-__t48.match_flags = 15u16;
-__t48.idVendor = 1230u16;
-__t48.idProduct = 2u16;
-__t48.bcdDevice_lo = 0u16;
-__t48.bcdDevice_hi = 619u16;
-__t48.driver_info = 16400u64;
-__t48
-}, {
-let mut __t49: usb_device_id = unsafe { core::mem::zeroed() };
-__t49.match_flags = 15u16;
-__t49.idVendor = 1230u16;
-__t49.idProduct = 2u16;
-__t49.bcdDevice_lo = 620u16;
-__t49.bcdDevice_hi = 620u16;
-__t49.driver_info = 16u64;
-__t49
-}, {
-let mut __t50: usb_device_id = unsafe { core::mem::zeroed() };
-__t50.match_flags = 15u16;
-__t50.idVendor = 1242u16;
-__t50.idProduct = 2305u16;
-__t50.bcdDevice_lo = 256u16;
-__t50.bcdDevice_hi = 512u16;
-__t50.driver_info = 0u64;
-__t50
-}, {
-let mut __t51: usb_device_id = unsafe { core::mem::zeroed() };
-__t51.match_flags = 15u16;
-__t51.idVendor = 1242u16;
-__t51.idProduct = 3333u16;
-__t51.bcdDevice_lo = 0u16;
-__t51.bcdDevice_hi = 0u16;
-__t51.driver_info = 0u64;
-__t51
-}, {
-let mut __t52: usb_device_id = unsafe { core::mem::zeroed() };
-__t52.match_flags = 15u16;
-__t52.idVendor = 1242u16;
-__t52.idProduct = 9074u16;
-__t52.bcdDevice_lo = 0u16;
-__t52.bcdDevice_hi = 39321u16;
-__t52.driver_info = 144u64;
-__t52
-}, {
-let mut __t53: usb_device_id = unsafe { core::mem::zeroed() };
-__t53.match_flags = 15u16;
-__t53.idVendor = 1242u16;
-__t53.idProduct = 9075u16;
-__t53.bcdDevice_lo = 0u16;
-__t53.bcdDevice_hi = 39321u16;
-__t53.driver_info = 144u64;
-__t53
-}, {
-let mut __t54: usb_device_id = unsafe { core::mem::zeroed() };
-__t54.match_flags = 15u16;
-__t54.idVendor = 1254u16;
-__t54.idProduct = 1u16;
-__t54.bcdDevice_lo = 512u16;
-__t54.bcdDevice_hi = 512u16;
-__t54.driver_info = 0u64;
-__t54
-}, {
-let mut __t55: usb_device_id = unsafe { core::mem::zeroed() };
-__t55.match_flags = 15u16;
-__t55.idVendor = 1254u16;
-__t55.idProduct = 2u16;
-__t55.bcdDevice_lo = 256u16;
-__t55.bcdDevice_hi = 256u16;
-__t55.driver_info = 4u64;
-__t55
-}, {
-let mut __t56: usb_device_id = unsafe { core::mem::zeroed() };
-__t56.match_flags = 15u16;
-__t56.idVendor = 1254u16;
-__t56.idProduct = 5u16;
-__t56.bcdDevice_lo = 256u16;
-__t56.bcdDevice_hi = 520u16;
-__t56.driver_info = 1u64;
-__t56
-}, {
-let mut __t57: usb_device_id = unsafe { core::mem::zeroed() };
-__t57.match_flags = 15u16;
-__t57.idVendor = 1254u16;
-__t57.idProduct = 6u16;
-__t57.bcdDevice_lo = 256u16;
-__t57.bcdDevice_hi = 256u16;
-__t57.driver_info = 1u64;
-__t57
-}, {
-let mut __t58: usb_device_id = unsafe { core::mem::zeroed() };
-__t58.match_flags = 15u16;
-__t58.idVendor = 1254u16;
-__t58.idProduct = 6u16;
-__t58.bcdDevice_lo = 517u16;
-__t58.bcdDevice_hi = 517u16;
-__t58.driver_info = 1u64;
-__t58
-}, {
-let mut __t59: usb_device_id = unsafe { core::mem::zeroed() };
-__t59.match_flags = 15u16;
-__t59.idVendor = 1254u16;
-__t59.idProduct = 7u16;
-__t59.bcdDevice_lo = 256u16;
-__t59.bcdDevice_hi = 512u16;
-__t59.driver_info = 1u64;
-__t59
-}, {
-let mut __t60: usb_device_id = unsafe { core::mem::zeroed() };
-__t60.match_flags = 15u16;
-__t60.idVendor = 1254u16;
-__t60.idProduct = 9u16;
-__t60.bcdDevice_lo = 512u16;
-__t60.bcdDevice_hi = 512u16;
-__t60.driver_info = 0u64;
-__t60
-}, {
-let mut __t61: usb_device_id = unsafe { core::mem::zeroed() };
-__t61.match_flags = 15u16;
-__t61.idVendor = 1254u16;
-__t61.idProduct = 10u16;
-__t61.bcdDevice_lo = 512u16;
-__t61.bcdDevice_hi = 512u16;
-__t61.driver_info = 0u64;
-__t61
-}, {
-let mut __t62: usb_device_id = unsafe { core::mem::zeroed() };
-__t62.match_flags = 15u16;
-__t62.idVendor = 1254u16;
-__t62.idProduct = 11u16;
-__t62.bcdDevice_lo = 256u16;
-__t62.bcdDevice_hi = 256u16;
-__t62.driver_info = 4u64;
-__t62
-}, {
-let mut __t63: usb_device_id = unsafe { core::mem::zeroed() };
-__t63.match_flags = 15u16;
-__t63.idVendor = 1254u16;
-__t63.idProduct = 12u16;
-__t63.bcdDevice_lo = 256u16;
-__t63.bcdDevice_hi = 256u16;
-__t63.driver_info = 4u64;
-__t63
-}, {
-let mut __t64: usb_device_id = unsafe { core::mem::zeroed() };
-__t64.match_flags = 15u16;
-__t64.idVendor = 1254u16;
-__t64.idProduct = 15u16;
-__t64.bcdDevice_lo = 0u16;
-__t64.bcdDevice_hi = 39321u16;
-__t64.driver_info = 4u64;
-__t64
-}, {
-let mut __t65: usb_device_id = unsafe { core::mem::zeroed() };
-__t65.match_flags = 15u16;
-__t65.idVendor = 1254u16;
-__t65.idProduct = 257u16;
-__t65.bcdDevice_lo = 512u16;
-__t65.bcdDevice_hi = 512u16;
-__t65.driver_info = 0u64;
-__t65
-}, {
-let mut __t66: usb_device_id = unsafe { core::mem::zeroed() };
-__t66.match_flags = 15u16;
-__t66.idVendor = 1256u16;
-__t66.idProduct = 20604u16;
-__t66.bcdDevice_lo = 544u16;
-__t66.bcdDevice_hi = 544u16;
-__t66.driver_info = 1024u64;
-__t66
-}, {
-let mut __t67: usb_device_id = unsafe { core::mem::zeroed() };
-__t67.match_flags = 15u16;
-__t67.idVendor = 1256u16;
-__t67.idProduct = 20770u16;
-__t67.bcdDevice_lo = 0u16;
-__t67.bcdDevice_hi = 39321u16;
-__t67.driver_info = 17408u64;
-__t67
-}, {
-let mut __t68: usb_device_id = unsafe { core::mem::zeroed() };
-__t68.match_flags = 15u16;
-__t68.idVendor = 1256u16;
-__t68.idProduct = 20790u16;
-__t68.bcdDevice_lo = 0u16;
-__t68.bcdDevice_hi = 39321u16;
-__t68.driver_info = 1024u64;
-__t68
-}, {
-let mut __t69: usb_device_id = unsafe { core::mem::zeroed() };
-__t69.match_flags = 15u16;
-__t69.idVendor = 1276u16;
-__t69.idProduct = 32962u16;
-__t69.bcdDevice_lo = 256u16;
-__t69.bcdDevice_hi = 256u16;
-__t69.driver_info = 64u64;
-__t69
-}, {
-let mut __t70: usb_device_id = unsafe { core::mem::zeroed() };
-__t70.match_flags = 15u16;
-__t70.idVendor = 1293u16;
-__t70.idProduct = 277u16;
-__t70.bcdDevice_lo = 307u16;
-__t70.bcdDevice_hi = 307u16;
-__t70.driver_info = 4u64;
-__t70
-}, {
-let mut __t71: usb_device_id = unsafe { core::mem::zeroed() };
-__t71.match_flags = 15u16;
-__t71.idVendor = 1317u16;
-__t71.idProduct = 41280u16;
-__t71.bcdDevice_lo = 256u16;
-__t71.bcdDevice_hi = 256u16;
-__t71.driver_info = 8u64;
-__t71
-}, {
-let mut __t72: usb_device_id = unsafe { core::mem::zeroed() };
-__t72.match_flags = 15u16;
-__t72.idVendor = 1317u16;
-__t72.idProduct = 42149u16;
-__t72.bcdDevice_lo = 0u16;
-__t72.bcdDevice_hi = 39321u16;
-__t72.driver_info = 65536u64;
-__t72
-}, {
-let mut __t73: usb_device_id = unsafe { core::mem::zeroed() };
-__t73.match_flags = 15u16;
-__t73.idVendor = 1323u16;
-__t73.idProduct = 6145u16;
-__t73.bcdDevice_lo = 256u16;
-__t73.bcdDevice_hi = 256u16;
-__t73.driver_info = 32u64;
-__t73
-}, {
-let mut __t74: usb_device_id = unsafe { core::mem::zeroed() };
-__t74.match_flags = 15u16;
-__t74.idVendor = 1323u16;
-__t74.idProduct = 6148u16;
-__t74.bcdDevice_lo = 256u16;
-__t74.bcdDevice_hi = 256u16;
-__t74.driver_info = 32u64;
-__t74
-}, {
-let mut __t75: usb_device_id = unsafe { core::mem::zeroed() };
-__t75.match_flags = 15u16;
-__t75.idVendor = 1323u16;
-__t75.idProduct = 6151u16;
-__t75.bcdDevice_lo = 256u16;
-__t75.bcdDevice_hi = 256u16;
-__t75.driver_info = 32u64;
-__t75
-}, {
-let mut __t76: usb_device_id = unsafe { core::mem::zeroed() };
-__t76.match_flags = 15u16;
-__t76.idVendor = 1323u16;
-__t76.idProduct = 6405u16;
-__t76.bcdDevice_lo = 256u16;
-__t76.bcdDevice_hi = 256u16;
-__t76.driver_info = 32u64;
-__t76
-}, {
-let mut __t77: usb_device_id = unsafe { core::mem::zeroed() };
-__t77.match_flags = 15u16;
-__t77.idVendor = 1323u16;
-__t77.idProduct = 6417u16;
-__t77.bcdDevice_lo = 256u16;
-__t77.bcdDevice_hi = 256u16;
-__t77.driver_info = 32u64;
-__t77
-}, {
-let mut __t78: usb_device_id = unsafe { core::mem::zeroed() };
-__t78.match_flags = 15u16;
-__t78.idVendor = 1356u16;
-__t78.idProduct = 16u16;
-__t78.bcdDevice_lo = 262u16;
-__t78.bcdDevice_hi = 1104u16;
-__t78.driver_info = 641u64;
-__t78
-}, {
-let mut __t79: usb_device_id = unsafe { core::mem::zeroed() };
-__t79.match_flags = 15u16;
-__t79.idVendor = 1356u16;
-__t79.idProduct = 16u16;
-__t79.bcdDevice_lo = 1280u16;
-__t79.bcdDevice_hi = 1552u16;
-__t79.driver_info = 1u64;
-__t79
-}, {
-let mut __t80: usb_device_id = unsafe { core::mem::zeroed() };
-__t80.match_flags = 15u16;
-__t80.idVendor = 1356u16;
-__t80.idProduct = 37u16;
-__t80.bcdDevice_lo = 256u16;
-__t80.bcdDevice_hi = 256u16;
-__t80.driver_info = 1u64;
-__t80
-}, {
-let mut __t81: usb_device_id = unsafe { core::mem::zeroed() };
-__t81.match_flags = 15u16;
-__t81.idVendor = 1356u16;
-__t81.idProduct = 44u16;
-__t81.bcdDevice_lo = 1281u16;
-__t81.bcdDevice_hi = 8192u16;
-__t81.driver_info = 1u64;
-__t81
-}, {
-let mut __t82: usb_device_id = unsafe { core::mem::zeroed() };
-__t82.match_flags = 15u16;
-__t82.idVendor = 1356u16;
-__t82.idProduct = 45u16;
-__t82.bcdDevice_lo = 256u16;
-__t82.bcdDevice_hi = 256u16;
-__t82.driver_info = 1u64;
-__t82
-}, {
-let mut __t83: usb_device_id = unsafe { core::mem::zeroed() };
-__t83.match_flags = 15u16;
-__t83.idVendor = 1356u16;
-__t83.idProduct = 46u16;
-__t83.bcdDevice_lo = 262u16;
-__t83.bcdDevice_hi = 784u16;
-__t83.driver_info = 1u64;
-__t83
-}, {
-let mut __t84: usb_device_id = unsafe { core::mem::zeroed() };
-__t84.match_flags = 15u16;
-__t84.idVendor = 1356u16;
-__t84.idProduct = 46u16;
-__t84.bcdDevice_lo = 1280u16;
-__t84.bcdDevice_hi = 1280u16;
-__t84.driver_info = 1u64;
-__t84
-}, {
-let mut __t85: usb_device_id = unsafe { core::mem::zeroed() };
-__t85.match_flags = 15u16;
-__t85.idVendor = 1356u16;
-__t85.idProduct = 50u16;
-__t85.bcdDevice_lo = 0u16;
-__t85.bcdDevice_hi = 39321u16;
-__t85.driver_info = 1u64;
-__t85
-}, {
-let mut __t86: usb_device_id = unsafe { core::mem::zeroed() };
-__t86.match_flags = 15u16;
-__t86.idVendor = 1356u16;
-__t86.idProduct = 88u16;
-__t86.bcdDevice_lo = 0u16;
-__t86.bcdDevice_hi = 39321u16;
-__t86.driver_info = 8u64;
-__t86
-}, {
-let mut __t87: usb_device_id = unsafe { core::mem::zeroed() };
-__t87.match_flags = 15u16;
-__t87.idVendor = 1356u16;
-__t87.idProduct = 105u16;
-__t87.bcdDevice_lo = 0u16;
-__t87.bcdDevice_hi = 39321u16;
-__t87.driver_info = 1u64;
-__t87
-}, {
-let mut __t88: usb_device_id = unsafe { core::mem::zeroed() };
-__t88.match_flags = 15u16;
-__t88.idVendor = 1356u16;
-__t88.idProduct = 109u16;
-__t88.bcdDevice_lo = 0u16;
-__t88.bcdDevice_hi = 39321u16;
-__t88.driver_info = 8u64;
-__t88
-}, {
-let mut __t89: usb_device_id = unsafe { core::mem::zeroed() };
-__t89.match_flags = 15u16;
-__t89.idVendor = 1356u16;
-__t89.idProduct = 153u16;
-__t89.bcdDevice_lo = 0u16;
-__t89.bcdDevice_hi = 39321u16;
-__t89.driver_info = 8u64;
-__t89
-}, {
-let mut __t90: usb_device_id = unsafe { core::mem::zeroed() };
-__t90.match_flags = 15u16;
-__t90.idVendor = 1356u16;
-__t90.idProduct = 362u16;
-__t90.bcdDevice_lo = 0u16;
-__t90.bcdDevice_hi = 39321u16;
-__t90.driver_info = 8u64;
-__t90
-}, {
-let mut __t91: usb_device_id = unsafe { core::mem::zeroed() };
-__t91.match_flags = 15u16;
-__t91.idVendor = 1356u16;
-__t91.idProduct = 677u16;
-__t91.bcdDevice_lo = 256u16;
-__t91.bcdDevice_hi = 256u16;
-__t91.driver_info = 524288u64;
-__t91
-}, {
-let mut __t92: usb_device_id = unsafe { core::mem::zeroed() };
-__t92.match_flags = 15u16;
-__t92.idVendor = 1373u16;
-__t92.idProduct = 8224u16;
-__t92.bcdDevice_lo = 0u16;
-__t92.bcdDevice_hi = 528u16;
-__t92.driver_info = 1u64;
-__t92
-}, {
-let mut __t93: usb_device_id = unsafe { core::mem::zeroed() };
-__t93.match_flags = 15u16;
-__t93.idVendor = 1403u16;
-__t93.idProduct = 0u16;
-__t93.bcdDevice_lo = 0u16;
-__t93.bcdDevice_hi = 665u16;
-__t93.driver_info = 1u64;
-__t93
-}, {
-let mut __t94: usb_device_id = unsafe { core::mem::zeroed() };
-__t94.match_flags = 15u16;
-__t94.idVendor = 1403u16;
-__t94.idProduct = 34u16;
-__t94.bcdDevice_lo = 0u16;
-__t94.bcdDevice_hi = 39321u16;
-__t94.driver_info = 0u64;
-__t94
-}, {
-let mut __t95: usb_device_id = unsafe { core::mem::zeroed() };
-__t95.match_flags = 15u16;
-__t95.idVendor = 1423u16;
-__t95.idProduct = 25479u16;
-__t95.bcdDevice_lo = 321u16;
-__t95.bcdDevice_hi = 321u16;
-__t95.driver_info = 1024u64;
-__t95
-}, {
-let mut __t96: usb_device_id = unsafe { core::mem::zeroed() };
-__t96.match_flags = 15u16;
-__t96.idVendor = 1429u16;
-__t96.idProduct = 17219u16;
-__t96.bcdDevice_lo = 0u16;
-__t96.bcdDevice_hi = 8720u16;
-__t96.driver_info = 0u64;
-__t96
-}, {
-let mut __t97: usb_device_id = unsafe { core::mem::zeroed() };
-__t97.match_flags = 15u16;
-__t97.idVendor = 1435u16;
-__t97.idProduct = 1u16;
-__t97.bcdDevice_lo = 256u16;
-__t97.bcdDevice_hi = 256u16;
-__t97.driver_info = 1u64;
-__t97
-}, {
-let mut __t98: usb_device_id = unsafe { core::mem::zeroed() };
-__t98.match_flags = 15u16;
-__t98.idVendor = 1435u16;
-__t98.idProduct = 64u16;
-__t98.bcdDevice_lo = 256u16;
-__t98.bcdDevice_hi = 256u16;
-__t98.driver_info = 1u64;
-__t98
-}, {
-let mut __t99: usb_device_id = unsafe { core::mem::zeroed() };
-__t99.match_flags = 15u16;
-__t99.idVendor = 1439u16;
-__t99.idProduct = 1603u16;
-__t99.bcdDevice_lo = 0u16;
-__t99.bcdDevice_hi = 0u16;
-__t99.driver_info = 256u64;
-__t99
-}, {
-let mut __t100: usb_device_id = unsafe { core::mem::zeroed() };
-__t100.match_flags = 15u16;
-__t100.idVendor = 1439u16;
-__t100.idProduct = 1617u16;
-__t100.bcdDevice_lo = 0u16;
-__t100.bcdDevice_hi = 0u16;
-__t100.driver_info = 512u64;
-__t100
-}, {
-let mut __t101: usb_device_id = unsafe { core::mem::zeroed() };
-__t101.match_flags = 15u16;
-__t101.idVendor = 1451u16;
-__t101.idProduct = 96u16;
-__t101.bcdDevice_lo = 4356u16;
-__t101.bcdDevice_hi = 4368u16;
-__t101.driver_info = 2u64;
-__t101
-}, {
-let mut __t102: usb_device_id = unsafe { core::mem::zeroed() };
-__t102.match_flags = 15u16;
-__t102.idVendor = 1452u16;
-__t102.idProduct = 4610u16;
-__t102.bcdDevice_lo = 0u16;
-__t102.bcdDevice_hi = 39321u16;
-__t102.driver_info = 16u64;
-__t102
-}, {
-let mut __t103: usb_device_id = unsafe { core::mem::zeroed() };
-__t103.match_flags = 15u16;
-__t103.idVendor = 1452u16;
-__t103.idProduct = 4611u16;
-__t103.bcdDevice_lo = 0u16;
-__t103.bcdDevice_hi = 39321u16;
-__t103.driver_info = 16u64;
-__t103
-}, {
-let mut __t104: usb_device_id = unsafe { core::mem::zeroed() };
-__t104.match_flags = 15u16;
-__t104.idVendor = 1452u16;
-__t104.idProduct = 4612u16;
-__t104.bcdDevice_lo = 0u16;
-__t104.bcdDevice_hi = 39321u16;
-__t104.driver_info = 144u64;
-__t104
-}, {
-let mut __t105: usb_device_id = unsafe { core::mem::zeroed() };
-__t105.match_flags = 15u16;
-__t105.idVendor = 1452u16;
-__t105.idProduct = 4613u16;
-__t105.bcdDevice_lo = 0u16;
-__t105.bcdDevice_hi = 39321u16;
-__t105.driver_info = 16u64;
-__t105
-}, {
-let mut __t106: usb_device_id = unsafe { core::mem::zeroed() };
-__t106.match_flags = 15u16;
-__t106.idVendor = 1452u16;
-__t106.idProduct = 4618u16;
-__t106.bcdDevice_lo = 0u16;
-__t106.bcdDevice_hi = 39321u16;
-__t106.driver_info = 16u64;
-__t106
-}, {
-let mut __t107: usb_device_id = unsafe { core::mem::zeroed() };
-__t107.match_flags = 15u16;
-__t107.idVendor = 1478u16;
-__t107.idProduct = 4096u16;
-__t107.bcdDevice_lo = 0u16;
-__t107.bcdDevice_hi = 39321u16;
-__t107.driver_info = 0u64;
-__t107
-}, {
-let mut __t108: usb_device_id = unsafe { core::mem::zeroed() };
-__t108.match_flags = 15u16;
-__t108.idVendor = 1500u16;
-__t108.idProduct = 45058u16;
-__t108.bcdDevice_lo = 0u16;
-__t108.bcdDevice_hi = 275u16;
-__t108.driver_info = 8u64;
-__t108
-}, {
-let mut __t109: usb_device_id = unsafe { core::mem::zeroed() };
-__t109.match_flags = 15u16;
-__t109.idVendor = 1507u16;
-__t109.idProduct = 1793u16;
-__t109.bcdDevice_lo = 0u16;
-__t109.bcdDevice_hi = 65535u16;
-__t109.driver_info = 1312u64;
-__t109
-}, {
-let mut __t110: usb_device_id = unsafe { core::mem::zeroed() };
-__t110.match_flags = 15u16;
-__t110.idVendor = 1507u16;
-__t110.idProduct = 1794u16;
-__t110.bcdDevice_lo = 0u16;
-__t110.bcdDevice_hi = 65535u16;
-__t110.driver_info = 1312u64;
-__t110
-}, {
-let mut __t111: usb_device_id = unsafe { core::mem::zeroed() };
-__t111.match_flags = 15u16;
-__t111.idVendor = 1507u16;
-__t111.idProduct = 1827u16;
-__t111.bcdDevice_lo = 37969u16;
-__t111.bcdDevice_hi = 37969u16;
-__t111.driver_info = 32768u64;
-__t111
-}, {
-let mut __t112: usb_device_id = unsafe { core::mem::zeroed() };
-__t112.match_flags = 15u16;
-__t112.idVendor = 1539u16;
-__t112.idProduct = 34321u16;
-__t112.bcdDevice_lo = 0u16;
-__t112.bcdDevice_hi = 65535u16;
-__t112.driver_info = 16384u64;
-__t112
-}, {
-let mut __t113: usb_device_id = unsafe { core::mem::zeroed() };
-__t113.match_flags = 15u16;
-__t113.idVendor = 1590u16;
-__t113.idProduct = 3u16;
-__t113.bcdDevice_lo = 0u16;
-__t113.bcdDevice_hi = 39321u16;
-__t113.driver_info = 8u64;
-__t113
-}, {
-let mut __t114: usb_device_id = unsafe { core::mem::zeroed() };
-__t114.match_flags = 15u16;
-__t114.idVendor = 1604u16;
-__t114.idProduct = 0u16;
-__t114.bcdDevice_lo = 256u16;
-__t114.bcdDevice_hi = 256u16;
-__t114.driver_info = 0u64;
-__t114
-}, {
-let mut __t115: usb_device_id = unsafe { core::mem::zeroed() };
-__t115.match_flags = 15u16;
-__t115.idVendor = 1647u16;
-__t115.idProduct = 32768u16;
-__t115.bcdDevice_lo = 1u16;
-__t115.bcdDevice_hi = 1u16;
-__t115.driver_info = 16u64;
-__t115
-}, {
-let mut __t116: usb_device_id = unsafe { core::mem::zeroed() };
-__t116.match_flags = 15u16;
-__t116.idVendor = 1659u16;
-__t116.idProduct = 4195u16;
-__t116.bcdDevice_lo = 256u16;
-__t116.bcdDevice_hi = 256u16;
-__t116.driver_info = 131072u64;
-__t116
-}, {
-let mut __t117: usb_device_id = unsafe { core::mem::zeroed() };
-__t117.match_flags = 15u16;
-__t117.idVendor = 1659u16;
-__t117.idProduct = 8983u16;
-__t117.bcdDevice_lo = 1u16;
-__t117.bcdDevice_hi = 1u16;
-__t117.driver_info = 128u64;
-__t117
-}, {
-let mut __t118: usb_device_id = unsafe { core::mem::zeroed() };
-__t118.match_flags = 15u16;
-__t118.idVendor = 1659u16;
-__t118.idProduct = 9479u16;
-__t118.bcdDevice_lo = 1u16;
-__t118.bcdDevice_hi = 256u16;
-__t118.driver_info = 272u64;
-__t118
-}, {
-let mut __t119: usb_device_id = unsafe { core::mem::zeroed() };
-__t119.match_flags = 15u16;
-__t119.idVendor = 1659u16;
-__t119.idProduct = 13575u16;
-__t119.bcdDevice_lo = 1u16;
-__t119.bcdDevice_hi = 257u16;
-__t119.driver_info = 272u64;
-__t119
-}, {
-let mut __t120: usb_device_id = unsafe { core::mem::zeroed() };
-__t120.match_flags = 15u16;
-__t120.idVendor = 1670u16;
-__t120.idProduct = 16401u16;
-__t120.bcdDevice_lo = 1u16;
-__t120.bcdDevice_hi = 1u16;
-__t120.driver_info = 0u64;
-__t120
-}, {
-let mut __t121: usb_device_id = unsafe { core::mem::zeroed() };
-__t121.match_flags = 15u16;
-__t121.idVendor = 1670u16;
-__t121.idProduct = 16407u16;
-__t121.bcdDevice_lo = 1u16;
-__t121.bcdDevice_hi = 1u16;
-__t121.driver_info = 0u64;
-__t121
-}, {
-let mut __t122: usb_device_id = unsafe { core::mem::zeroed() };
-__t122.match_flags = 15u16;
-__t122.idVendor = 1683u16;
-__t122.idProduct = 5u16;
-__t122.bcdDevice_lo = 256u16;
-__t122.bcdDevice_hi = 256u16;
-__t122.driver_info = 0u64;
-__t122
-}, {
-let mut __t123: usb_device_id = unsafe { core::mem::zeroed() };
-__t123.match_flags = 15u16;
-__t123.idVendor = 1691u16;
-__t123.idProduct = 12292u16;
-__t123.bcdDevice_lo = 1u16;
-__t123.bcdDevice_hi = 1u16;
-__t123.driver_info = 16u64;
-__t123
-}, {
-let mut __t124: usb_device_id = unsafe { core::mem::zeroed() };
-__t124.match_flags = 15u16;
-__t124.idVendor = 1738u16;
-__t124.idProduct = 8195u16;
-__t124.bcdDevice_lo = 256u16;
-__t124.bcdDevice_hi = 256u16;
-__t124.driver_info = 4u64;
-__t124
-}, {
-let mut __t125: usb_device_id = unsafe { core::mem::zeroed() };
-__t125.match_flags = 15u16;
-__t125.idVendor = 1819u16;
-__t125.idProduct = 12803u16;
-__t125.bcdDevice_lo = 0u16;
-__t125.bcdDevice_hi = 0u16;
-__t125.driver_info = 525824u64;
-__t125
-}, {
-let mut __t126: usb_device_id = unsafe { core::mem::zeroed() };
-__t126.match_flags = 15u16;
-__t126.idVendor = 1819u16;
-__t126.idProduct = 12987u16;
-__t126.bcdDevice_lo = 0u16;
-__t126.bcdDevice_hi = 0u16;
-__t126.driver_info = 1536u64;
-__t126
-}, {
-let mut __t127: usb_device_id = unsafe { core::mem::zeroed() };
-__t127.match_flags = 15u16;
-__t127.idVendor = 1819u16;
-__t127.idProduct = 12803u16;
-__t127.bcdDevice_lo = 256u16;
-__t127.bcdDevice_hi = 256u16;
-__t127.driver_info = 1024u64;
-__t127
-}, {
-let mut __t128: usb_device_id = unsafe { core::mem::zeroed() };
-__t128.match_flags = 15u16;
-__t128.idVendor = 1831u16;
-__t128.idProduct = 774u16;
-__t128.bcdDevice_lo = 256u16;
-__t128.bcdDevice_hi = 256u16;
-__t128.driver_info = 32u64;
-__t128
-}, {
-let mut __t129: usb_device_id = unsafe { core::mem::zeroed() };
-__t129.match_flags = 15u16;
-__t129.idVendor = 1921u16;
-__t129.idProduct = 1u16;
-__t129.bcdDevice_lo = 512u16;
-__t129.bcdDevice_hi = 512u16;
-__t129.driver_info = 1u64;
-__t129
-}, {
-let mut __t130: usb_device_id = unsafe { core::mem::zeroed() };
-__t130.match_flags = 15u16;
-__t130.idVendor = 1921u16;
-__t130.idProduct = 2u16;
-__t130.bcdDevice_lo = 9u16;
-__t130.bcdDevice_hi = 9u16;
-__t130.driver_info = 16u64;
-__t130
-}, {
-let mut __t131: usb_device_id = unsafe { core::mem::zeroed() };
-__t131.match_flags = 15u16;
-__t131.idVendor = 1921u16;
-__t131.idProduct = 256u16;
-__t131.bcdDevice_lo = 256u16;
-__t131.bcdDevice_hi = 256u16;
-__t131.driver_info = 1u64;
-__t131
-}, {
-let mut __t132: usb_device_id = unsafe { core::mem::zeroed() };
-__t132.match_flags = 15u16;
-__t132.idVendor = 1963u16;
-__t132.idProduct = 64717u16;
-__t132.bcdDevice_lo = 0u16;
-__t132.bcdDevice_hi = 39321u16;
-__t132.driver_info = 16u64;
-__t132
-}, {
-let mut __t133: usb_device_id = unsafe { core::mem::zeroed() };
-__t133.match_flags = 15u16;
-__t133.idVendor = 1967u16;
-__t133.idProduct = 4u16;
-__t133.bcdDevice_lo = 256u16;
-__t133.bcdDevice_hi = 307u16;
-__t133.driver_info = 4u64;
-__t133
-}, {
-let mut __t134: usb_device_id = unsafe { core::mem::zeroed() };
-__t134.match_flags = 15u16;
-__t134.idVendor = 1967u16;
-__t134.idProduct = 5u16;
-__t134.bcdDevice_lo = 256u16;
-__t134.bcdDevice_hi = 256u16;
-__t134.driver_info = 4u64;
-__t134
-}, {
-let mut __t135: usb_device_id = unsafe { core::mem::zeroed() };
-__t135.match_flags = 15u16;
-__t135.idVendor = 1967u16;
-__t135.idProduct = 6u16;
-__t135.bcdDevice_lo = 256u16;
-__t135.bcdDevice_hi = 256u16;
-__t135.driver_info = 1u64;
-__t135
-}, {
-let mut __t136: usb_device_id = unsafe { core::mem::zeroed() };
-__t136.match_flags = 15u16;
-__t136.idVendor = 1988u16;
-__t136.idProduct = 41984u16;
-__t136.bcdDevice_lo = 0u16;
-__t136.bcdDevice_hi = 65535u16;
-__t136.driver_info = 24u64;
-__t136
-}, {
-let mut __t137: usb_device_id = unsafe { core::mem::zeroed() };
-__t137.match_flags = 15u16;
-__t137.idVendor = 1988u16;
-__t137.idProduct = 42149u16;
-__t137.bcdDevice_lo = 0u16;
-__t137.bcdDevice_hi = 65535u16;
-__t137.driver_info = 1056u64;
-__t137
-}, {
-let mut __t138: usb_device_id = unsafe { core::mem::zeroed() };
-__t138.match_flags = 15u16;
-__t138.idVendor = 1999u16;
-__t138.idProduct = 4097u16;
-__t138.bcdDevice_lo = 4096u16;
-__t138.bcdDevice_hi = 39321u16;
-__t138.driver_info = 10u64;
-__t138
-}, {
-let mut __t139: usb_device_id = unsafe { core::mem::zeroed() };
-__t139.match_flags = 15u16;
-__t139.idVendor = 1999u16;
-__t139.idProduct = 4455u16;
-__t139.bcdDevice_lo = 256u16;
-__t139.bcdDevice_hi = 256u16;
-__t139.driver_info = 0u64;
-__t139
-}, {
-let mut __t140: usb_device_id = unsafe { core::mem::zeroed() };
-__t140.match_flags = 15u16;
-__t140.idVendor = 2105u16;
-__t140.idProduct = 10u16;
-__t140.bcdDevice_lo = 1u16;
-__t140.bcdDevice_hi = 1u16;
-__t140.driver_info = 8u64;
-__t140
-}, {
-let mut __t141: usb_device_id = unsafe { core::mem::zeroed() };
-__t141.match_flags = 15u16;
-__t141.idVendor = 2112u16;
-__t141.idProduct = 130u16;
-__t141.bcdDevice_lo = 1u16;
-__t141.bcdDevice_hi = 1u16;
-__t141.driver_info = 16u64;
-__t141
-}, {
-let mut __t142: usb_device_id = unsafe { core::mem::zeroed() };
-__t142.match_flags = 15u16;
-__t142.idVendor = 2112u16;
-__t142.idProduct = 132u16;
-__t142.bcdDevice_lo = 1u16;
-__t142.bcdDevice_hi = 1u16;
-__t142.driver_info = 16u64;
-__t142
-}, {
-let mut __t143: usb_device_id = unsafe { core::mem::zeroed() };
-__t143.match_flags = 15u16;
-__t143.idVendor = 2112u16;
-__t143.idProduct = 133u16;
-__t143.bcdDevice_lo = 1u16;
-__t143.bcdDevice_hi = 1u16;
-__t143.driver_info = 16u64;
-__t143
-}, {
-let mut __t144: usb_device_id = unsafe { core::mem::zeroed() };
-__t144.match_flags = 15u16;
-__t144.idVendor = 2123u16;
-__t144.idProduct = 40961u16;
-__t144.bcdDevice_lo = 0u16;
-__t144.bcdDevice_hi = 39321u16;
-__t144.driver_info = 4u64;
-__t144
-}, {
-let mut __t145: usb_device_id = unsafe { core::mem::zeroed() };
-__t145.match_flags = 15u16;
-__t145.idVendor = 2125u16;
-__t145.idProduct = 17u16;
-__t145.bcdDevice_lo = 272u16;
-__t145.bcdDevice_hi = 272u16;
-__t145.driver_info = 64u64;
-__t145
-}, {
-let mut __t146: usb_device_id = unsafe { core::mem::zeroed() };
-__t146.match_flags = 15u16;
-__t146.idVendor = 2129u16;
-__t146.idProduct = 5442u16;
-__t146.bcdDevice_lo = 2u16;
-__t146.bcdDevice_hi = 2u16;
-__t146.driver_info = 0u64;
-__t146
-}, {
-let mut __t147: usb_device_id = unsafe { core::mem::zeroed() };
-__t147.match_flags = 15u16;
-__t147.idVendor = 2129u16;
-__t147.idProduct = 5443u16;
-__t147.bcdDevice_lo = 512u16;
-__t147.bcdDevice_hi = 512u16;
-__t147.driver_info = 128u64;
-__t147
-}, {
-let mut __t148: usb_device_id = unsafe { core::mem::zeroed() };
-__t148.match_flags = 15u16;
-__t148.idVendor = 2138u16;
-__t148.idProduct = 38u16;
-__t148.bcdDevice_lo = 256u16;
-__t148.bcdDevice_hi = 307u16;
-__t148.driver_info = 4u64;
-__t148
-}, {
-let mut __t149: usb_device_id = unsafe { core::mem::zeroed() };
-__t149.match_flags = 15u16;
-__t149.idVendor = 2138u16;
-__t149.idProduct = 40u16;
-__t149.bcdDevice_lo = 256u16;
-__t149.bcdDevice_hi = 307u16;
-__t149.driver_info = 4u64;
-__t149
-}, {
-let mut __t150: usb_device_id = unsafe { core::mem::zeroed() };
-__t150.match_flags = 15u16;
-__t150.idVendor = 2237u16;
-__t150.idProduct = 4352u16;
-__t150.bcdDevice_lo = 0u16;
-__t150.bcdDevice_hi = 0u16;
-__t150.driver_info = 1u64;
-__t150
-}, {
-let mut __t151: usb_device_id = unsafe { core::mem::zeroed() };
-__t151.match_flags = 15u16;
-__t151.idVendor = 2250u16;
-__t151.idProduct = 12547u16;
-__t151.bcdDevice_lo = 256u16;
-__t151.bcdDevice_hi = 256u16;
-__t151.driver_info = 32u64;
-__t151
-}, {
-let mut __t152: usb_device_id = unsafe { core::mem::zeroed() };
-__t152.match_flags = 15u16;
-__t152.idVendor = 2314u16;
-__t152.idProduct = 4097u16;
-__t152.bcdDevice_lo = 256u16;
-__t152.bcdDevice_hi = 256u16;
-__t152.driver_info = 2u64;
-__t152
-}, {
-let mut __t153: usb_device_id = unsafe { core::mem::zeroed() };
-__t153.match_flags = 15u16;
-__t153.idVendor = 2314u16;
-__t153.idProduct = 4176u16;
-__t153.bcdDevice_lo = 256u16;
-__t153.bcdDevice_hi = 256u16;
-__t153.driver_info = 0u64;
-__t153
-}, {
-let mut __t154: usb_device_id = unsafe { core::mem::zeroed() };
-__t154.match_flags = 15u16;
-__t154.idVendor = 2314u16;
-__t154.idProduct = 4608u16;
-__t154.bcdDevice_lo = 0u16;
-__t154.bcdDevice_hi = 39321u16;
-__t154.driver_info = 0u64;
-__t154
-}, {
-let mut __t155: usb_device_id = unsafe { core::mem::zeroed() };
-__t155.match_flags = 15u16;
-__t155.idVendor = 2316u16;
-__t155.idProduct = 4402u16;
-__t155.bcdDevice_lo = 0u16;
-__t155.bcdDevice_hi = 65535u16;
-__t155.driver_info = 16u64;
-__t155
-}, {
-let mut __t156: usb_device_id = unsafe { core::mem::zeroed() };
-__t156.match_flags = 15u16;
-__t156.idVendor = 2316u16;
-__t156.idProduct = 13136u16;
-__t156.bcdDevice_lo = 0u16;
-__t156.bcdDevice_hi = 65535u16;
-__t156.driver_info = 131072u64;
-__t156
-}, {
-let mut __t157: usb_device_id = unsafe { core::mem::zeroed() };
-__t157.match_flags = 15u16;
-__t157.idVendor = 2316u16;
-__t157.idProduct = 24576u16;
-__t157.bcdDevice_lo = 256u16;
-__t157.bcdDevice_hi = 256u16;
-__t157.driver_info = 1048576u64;
-__t157
-}, {
-let mut __t158: usb_device_id = unsafe { core::mem::zeroed() };
-__t158.match_flags = 15u16;
-__t158.idVendor = 2385u16;
-__t158.idProduct = 5783u16;
-__t158.bcdDevice_lo = 256u16;
-__t158.bcdDevice_hi = 256u16;
-__t158.driver_info = 512u64;
-__t158
-}, {
-let mut __t159: usb_device_id = unsafe { core::mem::zeroed() };
-__t159.match_flags = 15u16;
-__t159.idVendor = 2583u16;
-__t159.idProduct = 4u16;
-__t159.bcdDevice_lo = 4096u16;
-__t159.bcdDevice_hi = 4096u16;
-__t159.driver_info = 8u64;
-__t159
-}, {
-let mut __t160: usb_device_id = unsafe { core::mem::zeroed() };
-__t160.match_flags = 15u16;
-__t160.idVendor = 2766u16;
-__t160.idProduct = 8209u16;
-__t160.bcdDevice_lo = 257u16;
-__t160.bcdDevice_hi = 257u16;
-__t160.driver_info = 2048u64;
-__t160
-}, {
-let mut __t161: usb_device_id = unsafe { core::mem::zeroed() };
-__t161.match_flags = 15u16;
-__t161.idVendor = 2766u16;
-__t161.idProduct = 8447u16;
-__t161.bcdDevice_lo = 257u16;
-__t161.bcdDevice_hi = 257u16;
-__t161.driver_info = 2048u64;
-__t161
-}, {
-let mut __t162: usb_device_id = unsafe { core::mem::zeroed() };
-__t162.match_flags = 15u16;
-__t162.idVendor = 2800u16;
-__t162.idProduct = 26993u16;
-__t162.bcdDevice_lo = 0u16;
-__t162.bcdDevice_hi = 39321u16;
-__t162.driver_info = 0u64;
-__t162
-}, {
-let mut __t163: usb_device_id = unsafe { core::mem::zeroed() };
-__t163.match_flags = 15u16;
-__t163.idVendor = 2800u16;
-__t163.idProduct = 29697u16;
-__t163.bcdDevice_lo = 0u16;
-__t163.bcdDevice_hi = 0u16;
-__t163.driver_info = 0u64;
-__t163
-}, {
-let mut __t164: usb_device_id = unsafe { core::mem::zeroed() };
-__t164.match_flags = 15u16;
-__t164.idVendor = 2800u16;
-__t164.idProduct = 29953u16;
-__t164.bcdDevice_lo = 0u16;
-__t164.bcdDevice_hi = 0u16;
-__t164.driver_info = 0u64;
-__t164
-}, {
-let mut __t165: usb_device_id = unsafe { core::mem::zeroed() };
-__t165.match_flags = 15u16;
-__t165.idVendor = 2800u16;
-__t165.idProduct = 30465u16;
-__t165.bcdDevice_lo = 0u16;
-__t165.bcdDevice_hi = 0u16;
-__t165.driver_info = 0u64;
-__t165
-}, {
-let mut __t166: usb_device_id = unsafe { core::mem::zeroed() };
-__t166.match_flags = 15u16;
-__t166.idVendor = 2800u16;
-__t166.idProduct = 30470u16;
-__t166.bcdDevice_lo = 0u16;
-__t166.bcdDevice_hi = 0u16;
-__t166.driver_info = 0u64;
-__t166
-}, {
-let mut __t167: usb_device_id = unsafe { core::mem::zeroed() };
-__t167.match_flags = 15u16;
-__t167.idVendor = 2800u16;
-__t167.idProduct = 30977u16;
-__t167.bcdDevice_lo = 0u16;
-__t167.bcdDevice_hi = 0u16;
-__t167.driver_info = 0u64;
-__t167
-}, {
-let mut __t168: usb_device_id = unsafe { core::mem::zeroed() };
-__t168.match_flags = 15u16;
-__t168.idVendor = 2800u16;
-__t168.idProduct = 31233u16;
-__t168.bcdDevice_lo = 0u16;
-__t168.bcdDevice_hi = 0u16;
-__t168.driver_info = 0u64;
-__t168
-}, {
-let mut __t169: usb_device_id = unsafe { core::mem::zeroed() };
-__t169.match_flags = 15u16;
-__t169.idVendor = 2800u16;
-__t169.idProduct = 31237u16;
-__t169.bcdDevice_lo = 0u16;
-__t169.bcdDevice_hi = 0u16;
-__t169.driver_info = 0u64;
-__t169
-}, {
-let mut __t170: usb_device_id = unsafe { core::mem::zeroed() };
-__t170.match_flags = 15u16;
-__t170.idVendor = 2800u16;
-__t170.idProduct = 33536u16;
-__t170.bcdDevice_lo = 0u16;
-__t170.bcdDevice_hi = 0u16;
-__t170.driver_info = 0u64;
-__t170
-}, {
-let mut __t171: usb_device_id = unsafe { core::mem::zeroed() };
-__t171.match_flags = 15u16;
-__t171.idVendor = 2800u16;
-__t171.idProduct = 33538u16;
-__t171.bcdDevice_lo = 0u16;
-__t171.bcdDevice_hi = 0u16;
-__t171.driver_info = 0u64;
-__t171
-}, {
-let mut __t172: usb_device_id = unsafe { core::mem::zeroed() };
-__t172.match_flags = 15u16;
-__t172.idVendor = 2800u16;
-__t172.idProduct = 33540u16;
-__t172.bcdDevice_lo = 0u16;
-__t172.bcdDevice_hi = 0u16;
-__t172.driver_info = 0u64;
-__t172
-}, {
-let mut __t173: usb_device_id = unsafe { core::mem::zeroed() };
-__t173.match_flags = 15u16;
-__t173.idVendor = 2800u16;
-__t173.idProduct = 49408u16;
-__t173.bcdDevice_lo = 0u16;
-__t173.bcdDevice_hi = 0u16;
-__t173.driver_info = 0u64;
-__t173
-}, {
-let mut __t174: usb_device_id = unsafe { core::mem::zeroed() };
-__t174.match_flags = 15u16;
-__t174.idVendor = 2800u16;
-__t174.idProduct = 53335u16;
-__t174.bcdDevice_lo = 0u16;
-__t174.bcdDevice_hi = 0u16;
-__t174.driver_info = 0u64;
-__t174
-}, {
-let mut __t175: usb_device_id = unsafe { core::mem::zeroed() };
-__t175.match_flags = 15u16;
-__t175.idVendor = 2800u16;
-__t175.idProduct = 53336u16;
-__t175.bcdDevice_lo = 0u16;
-__t175.bcdDevice_hi = 0u16;
-__t175.driver_info = 0u64;
-__t175
-}, {
-let mut __t176: usb_device_id = unsafe { core::mem::zeroed() };
-__t176.match_flags = 15u16;
-__t176.idVendor = 2800u16;
-__t176.idProduct = 53591u16;
-__t176.bcdDevice_lo = 0u16;
-__t176.bcdDevice_hi = 0u16;
-__t176.driver_info = 0u64;
-__t176
-}, {
-let mut __t177: usb_device_id = unsafe { core::mem::zeroed() };
-__t177.match_flags = 15u16;
-__t177.idVendor = 2800u16;
-__t177.idProduct = 53847u16;
-__t177.bcdDevice_lo = 0u16;
-__t177.bcdDevice_hi = 0u16;
-__t177.driver_info = 0u64;
-__t177
-}, {
-let mut __t178: usb_device_id = unsafe { core::mem::zeroed() };
-__t178.match_flags = 15u16;
-__t178.idVendor = 2800u16;
-__t178.idProduct = 54103u16;
-__t178.bcdDevice_lo = 0u16;
-__t178.bcdDevice_hi = 0u16;
-__t178.driver_info = 0u64;
-__t178
-}, {
-let mut __t179: usb_device_id = unsafe { core::mem::zeroed() };
-__t179.match_flags = 15u16;
-__t179.idVendor = 3010u16;
-__t179.idProduct = 8960u16;
-__t179.bcdDevice_lo = 0u16;
-__t179.bcdDevice_hi = 39321u16;
-__t179.driver_info = 2097152u64;
-__t179
-}, {
-let mut __t180: usb_device_id = unsafe { core::mem::zeroed() };
-__t180.match_flags = 15u16;
-__t180.idVendor = 3010u16;
-__t180.idProduct = 12304u16;
-__t180.bcdDevice_lo = 0u16;
-__t180.bcdDevice_hi = 0u16;
-__t180.driver_info = 32768u64;
-__t180
-}, {
-let mut __t181: usb_device_id = unsafe { core::mem::zeroed() };
-__t181.match_flags = 15u16;
-__t181.idVendor = 3010u16;
-__t181.idProduct = 13106u16;
-__t181.bcdDevice_lo = 0u16;
-__t181.bcdDevice_hi = 39321u16;
-__t181.driver_info = 512u64;
-__t181
-}, {
-let mut __t182: usb_device_id = unsafe { core::mem::zeroed() };
-__t182.match_flags = 15u16;
-__t182.idVendor = 3034u16;
-__t182.idProduct = 6699u16;
-__t182.bcdDevice_lo = 0u16;
-__t182.bcdDevice_hi = 65535u16;
-__t182.driver_info = 2048u64;
-__t182
-}, {
-let mut __t183: usb_device_id = unsafe { core::mem::zeroed() };
-__t183.match_flags = 15u16;
-__t183.idVendor = 3034u16;
-__t183.idProduct = 41362u16;
-__t183.bcdDevice_lo = 0u16;
-__t183.bcdDevice_hi = 65535u16;
-__t183.driver_info = 2048u64;
-__t183
-}, {
-let mut __t184: usb_device_id = unsafe { core::mem::zeroed() };
-__t184.match_flags = 15u16;
-__t184.idVendor = 3401u16;
-__t184.idProduct = 29456u16;
-__t184.bcdDevice_lo = 0u16;
-__t184.bcdDevice_hi = 39321u16;
-__t184.driver_info = 32768u64;
-__t184
-}, {
-let mut __t185: usb_device_id = unsafe { core::mem::zeroed() };
-__t185.match_flags = 15u16;
-__t185.idVendor = 3141u16;
-__t185.idProduct = 4192u16;
-__t185.bcdDevice_lo = 256u16;
-__t185.bcdDevice_hi = 256u16;
-__t185.driver_info = 1u64;
-__t185
-}, {
-let mut __t186: usb_device_id = unsafe { core::mem::zeroed() };
-__t186.match_flags = 15u16;
-__t186.idVendor = 3478u16;
-__t186.idProduct = 16650u16;
-__t186.bcdDevice_lo = 1u16;
-__t186.bcdDevice_hi = 65535u16;
-__t186.driver_info = 8u64;
-__t186
-}, {
-let mut __t187: usb_device_id = unsafe { core::mem::zeroed() };
-__t187.match_flags = 15u16;
-__t187.idVendor = 3478u16;
-__t187.idProduct = 20992u16;
-__t187.bcdDevice_lo = 1u16;
-__t187.bcdDevice_hi = 512u16;
-__t187.driver_info = 8u64;
-__t187
-}, {
-let mut __t188: usb_device_id = unsafe { core::mem::zeroed() };
-__t188.match_flags = 15u16;
-__t188.idVendor = 3524u16;
-__t188.idProduct = 115u16;
-__t188.bcdDevice_lo = 0u16;
-__t188.bcdDevice_hi = 0u16;
-__t188.driver_info = 16u64;
-__t188
-}, {
-let mut __t189: usb_device_id = unsafe { core::mem::zeroed() };
-__t189.match_flags = 15u16;
-__t189.idVendor = 3544u16;
-__t189.idProduct = 4192u16;
-__t189.bcdDevice_lo = 0u16;
-__t189.bcdDevice_hi = 65535u16;
-__t189.driver_info = 8u64;
-__t189
-}, {
-let mut __t190: usb_device_id = unsafe { core::mem::zeroed() };
-__t190.match_flags = 15u16;
-__t190.idVendor = 3544u16;
-__t190.idProduct = 53762u16;
-__t190.bcdDevice_lo = 0u16;
-__t190.bcdDevice_hi = 39321u16;
-__t190.driver_info = 32u64;
-__t190
-}, {
-let mut __t191: usb_device_id = unsafe { core::mem::zeroed() };
-__t191.match_flags = 15u16;
-__t191.idVendor = 3546u16;
-__t191.idProduct = 1u16;
-__t191.bcdDevice_lo = 18u16;
-__t191.bcdDevice_hi = 18u16;
-__t191.driver_info = 32u64;
-__t191
-}, {
-let mut __t192: usb_device_id = unsafe { core::mem::zeroed() };
-__t192.match_flags = 15u16;
-__t192.idVendor = 3546u16;
-__t192.idProduct = 769u16;
-__t192.bcdDevice_lo = 18u16;
-__t192.bcdDevice_hi = 18u16;
-__t192.driver_info = 32u64;
-__t192
-}, {
-let mut __t193: usb_device_id = unsafe { core::mem::zeroed() };
-__t193.match_flags = 15u16;
-__t193.idVendor = 3617u16;
-__t193.idProduct = 1312u16;
-__t193.bcdDevice_lo = 256u16;
-__t193.bcdDevice_hi = 256u16;
-__t193.driver_info = 2u64;
-__t193
-}, {
-let mut __t194: usb_device_id = unsafe { core::mem::zeroed() };
-__t194.match_flags = 15u16;
-__t194.idVendor = 3793u16;
-__t194.idProduct = 26208u16;
-__t194.bcdDevice_lo = 256u16;
-__t194.bcdDevice_hi = 768u16;
-__t194.driver_info = 8u64;
-__t194
-}, {
-let mut __t195: usb_device_id = unsafe { core::mem::zeroed() };
-__t195.match_flags = 15u16;
-__t195.idVendor = 3744u16;
-__t195.idProduct = 8552u16;
-__t195.bcdDevice_lo = 272u16;
-__t195.bcdDevice_hi = 272u16;
-__t195.driver_info = 32u64;
-__t195
-}, {
-let mut __t196: usb_device_id = unsafe { core::mem::zeroed() };
-__t196.match_flags = 15u16;
-__t196.idVendor = 3744u16;
-__t196.idProduct = 26664u16;
-__t196.bcdDevice_lo = 272u16;
-__t196.bcdDevice_hi = 272u16;
-__t196.driver_info = 32u64;
-__t196
-}, {
-let mut __t197: usb_device_id = unsafe { core::mem::zeroed() };
-__t197.match_flags = 15u16;
-__t197.idVendor = 3793u16;
-__t197.idProduct = 30262u16;
-__t197.bcdDevice_lo = 259u16;
-__t197.bcdDevice_hi = 259u16;
-__t197.driver_info = 1312u64;
-__t197
-}, {
-let mut __t198: usb_device_id = unsafe { core::mem::zeroed() };
-__t198.match_flags = 15u16;
-__t198.idVendor = 3865u16;
-__t198.idProduct = 259u16;
-__t198.bcdDevice_lo = 256u16;
-__t198.bcdDevice_hi = 256u16;
-__t198.driver_info = 32u64;
-__t198
-}, {
-let mut __t199: usb_device_id = unsafe { core::mem::zeroed() };
-__t199.match_flags = 15u16;
-__t199.idVendor = 3865u16;
-__t199.idProduct = 261u16;
-__t199.bcdDevice_lo = 256u16;
-__t199.bcdDevice_hi = 256u16;
-__t199.driver_info = 32u64;
-__t199
-}, {
-let mut __t200: usb_device_id = unsafe { core::mem::zeroed() };
-__t200.match_flags = 15u16;
-__t200.idVendor = 3976u16;
-__t200.idProduct = 1070u16;
-__t200.bcdDevice_lo = 256u16;
-__t200.bcdDevice_hi = 256u16;
-__t200.driver_info = 16u64;
-__t200
-}, {
-let mut __t201: usb_device_id = unsafe { core::mem::zeroed() };
-__t201.match_flags = 15u16;
-__t201.idVendor = 4042u16;
-__t201.idProduct = 32772u16;
-__t201.bcdDevice_lo = 513u16;
-__t201.bcdDevice_hi = 513u16;
-__t201.driver_info = 1024u64;
-__t201
-}, {
-let mut __t202: usb_device_id = unsafe { core::mem::zeroed() };
-__t202.match_flags = 15u16;
-__t202.idVendor = 4046u16;
-__t202.idProduct = 53256u16;
-__t202.bcdDevice_lo = 0u16;
-__t202.bcdDevice_hi = 0u16;
-__t202.driver_info = 512u64;
-__t202
-}, {
-let mut __t203: usb_device_id = unsafe { core::mem::zeroed() };
-__t203.match_flags = 15u16;
-__t203.idVendor = 4046u16;
-__t203.idProduct = 53473u16;
-__t203.bcdDevice_lo = 0u16;
-__t203.bcdDevice_hi = 0u16;
-__t203.driver_info = 2048u64;
-__t203
-}, {
-let mut __t204: usb_device_id = unsafe { core::mem::zeroed() };
-__t204.match_flags = 15u16;
-__t204.idVendor = 4046u16;
-__t204.idProduct = 57392u16;
-__t204.bcdDevice_lo = 0u16;
-__t204.bcdDevice_hi = 0u16;
-__t204.driver_info = 48u64;
-__t204
-}, {
-let mut __t205: usb_device_id = unsafe { core::mem::zeroed() };
-__t205.match_flags = 15u16;
-__t205.idVendor = 4046u16;
-__t205.idProduct = 57393u16;
-__t205.bcdDevice_lo = 0u16;
-__t205.bcdDevice_hi = 0u16;
-__t205.driver_info = 48u64;
-__t205
-}, {
-let mut __t206: usb_device_id = unsafe { core::mem::zeroed() };
-__t206.match_flags = 15u16;
-__t206.idVendor = 4046u16;
-__t206.idProduct = 57490u16;
-__t206.bcdDevice_lo = 0u16;
-__t206.bcdDevice_hi = 0u16;
-__t206.driver_info = 32u64;
-__t206
-}, {
-let mut __t207: usb_device_id = unsafe { core::mem::zeroed() };
-__t207.match_flags = 15u16;
-__t207.idVendor = 4121u16;
-__t207.idProduct = 3157u16;
-__t207.bcdDevice_lo = 0u16;
-__t207.bcdDevice_hi = 272u16;
-__t207.driver_info = 0u64;
-__t207
-}, {
-let mut __t208: usb_device_id = unsafe { core::mem::zeroed() };
-__t208.match_flags = 15u16;
-__t208.idVendor = 4184u16;
-__t208.idProduct = 1796u16;
-__t208.bcdDevice_lo = 0u16;
-__t208.bcdDevice_hi = 39321u16;
-__t208.driver_info = 32768u64;
-__t208
-}, {
-let mut __t209: usb_device_id = unsafe { core::mem::zeroed() };
-__t209.match_flags = 15u16;
-__t209.idVendor = 4184u16;
-__t209.idProduct = 1802u16;
-__t209.bcdDevice_lo = 0u16;
-__t209.bcdDevice_hi = 39321u16;
-__t209.driver_info = 2097152u64;
-__t209
-}, {
-let mut __t210: usb_device_id = unsafe { core::mem::zeroed() };
-__t210.match_flags = 15u16;
-__t210.idVendor = 4310u16;
-__t210.idProduct = 8704u16;
-__t210.bcdDevice_lo = 256u16;
-__t210.bcdDevice_hi = 256u16;
-__t210.driver_info = 0u64;
-__t210
-}, {
-let mut __t211: usb_device_id = unsafe { core::mem::zeroed() };
-__t211.match_flags = 15u16;
-__t211.idVendor = 4486u16;
-__t211.idProduct = 15876u16;
-__t211.bcdDevice_lo = 0u16;
-__t211.bcdDevice_hi = 0u16;
-__t211.driver_info = 2048u64;
-__t211
-}, {
-let mut __t212: usb_device_id = unsafe { core::mem::zeroed() };
-__t212.match_flags = 15u16;
-__t212.idVendor = 4505u16;
-__t212.idProduct = 4095u16;
-__t212.bcdDevice_lo = 0u16;
-__t212.bcdDevice_hi = 39321u16;
-__t212.driver_info = 0u64;
-__t212
-}, {
-let mut __t213: usb_device_id = unsafe { core::mem::zeroed() };
-__t213.match_flags = 15u16;
-__t213.idVendor = 4624u16;
-__t213.idProduct = 3u16;
-__t213.bcdDevice_lo = 256u16;
-__t213.bcdDevice_hi = 256u16;
-__t213.driver_info = 32u64;
-__t213
-}, {
-let mut __t214: usb_device_id = unsafe { core::mem::zeroed() };
-__t214.match_flags = 15u16;
-__t214.idVendor = 4817u16;
-__t214.idProduct = 4097u16;
-__t214.bcdDevice_lo = 0u16;
-__t214.bcdDevice_hi = 0u16;
-__t214.driver_info = 0u64;
-__t214
-}, {
-let mut __t215: usb_device_id = unsafe { core::mem::zeroed() };
-__t215.match_flags = 15u16;
-__t215.idVendor = 4817u16;
-__t215.idProduct = 4099u16;
-__t215.bcdDevice_lo = 0u16;
-__t215.bcdDevice_hi = 0u16;
-__t215.driver_info = 0u64;
-__t215
-}, {
-let mut __t216: usb_device_id = unsafe { core::mem::zeroed() };
-__t216.match_flags = 15u16;
-__t216.idVendor = 4817u16;
-__t216.idProduct = 4100u16;
-__t216.bcdDevice_lo = 0u16;
-__t216.bcdDevice_hi = 0u16;
-__t216.driver_info = 0u64;
-__t216
-}, {
-let mut __t217: usb_device_id = unsafe { core::mem::zeroed() };
-__t217.match_flags = 15u16;
-__t217.idVendor = 4817u16;
-__t217.idProduct = 5121u16;
-__t217.bcdDevice_lo = 0u16;
-__t217.bcdDevice_hi = 0u16;
-__t217.driver_info = 0u64;
-__t217
-}, {
-let mut __t218: usb_device_id = unsafe { core::mem::zeroed() };
-__t218.match_flags = 15u16;
-__t218.idVendor = 4817u16;
-__t218.idProduct = 5122u16;
-__t218.bcdDevice_lo = 0u16;
-__t218.bcdDevice_hi = 0u16;
-__t218.driver_info = 0u64;
-__t218
-}, {
-let mut __t219: usb_device_id = unsafe { core::mem::zeroed() };
-__t219.match_flags = 15u16;
-__t219.idVendor = 4817u16;
-__t219.idProduct = 5123u16;
-__t219.bcdDevice_lo = 0u16;
-__t219.bcdDevice_hi = 0u16;
-__t219.driver_info = 0u64;
-__t219
-}, {
-let mut __t220: usb_device_id = unsafe { core::mem::zeroed() };
-__t220.match_flags = 15u16;
-__t220.idVendor = 4817u16;
-__t220.idProduct = 5124u16;
-__t220.bcdDevice_lo = 0u16;
-__t220.bcdDevice_hi = 0u16;
-__t220.driver_info = 0u64;
-__t220
-}, {
-let mut __t221: usb_device_id = unsafe { core::mem::zeroed() };
-__t221.match_flags = 15u16;
-__t221.idVendor = 4817u16;
-__t221.idProduct = 5125u16;
-__t221.bcdDevice_lo = 0u16;
-__t221.bcdDevice_hi = 0u16;
-__t221.driver_info = 0u64;
-__t221
-}, {
-let mut __t222: usb_device_id = unsafe { core::mem::zeroed() };
-__t222.match_flags = 15u16;
-__t222.idVendor = 4817u16;
-__t222.idProduct = 5126u16;
-__t222.bcdDevice_lo = 0u16;
-__t222.bcdDevice_hi = 0u16;
-__t222.driver_info = 0u64;
-__t222
-}, {
-let mut __t223: usb_device_id = unsafe { core::mem::zeroed() };
-__t223.match_flags = 15u16;
-__t223.idVendor = 4817u16;
-__t223.idProduct = 5127u16;
-__t223.bcdDevice_lo = 0u16;
-__t223.bcdDevice_hi = 0u16;
-__t223.driver_info = 0u64;
-__t223
-}, {
-let mut __t224: usb_device_id = unsafe { core::mem::zeroed() };
-__t224.match_flags = 15u16;
-__t224.idVendor = 4817u16;
-__t224.idProduct = 5128u16;
-__t224.bcdDevice_lo = 0u16;
-__t224.bcdDevice_hi = 0u16;
-__t224.driver_info = 0u64;
-__t224
-}, {
-let mut __t225: usb_device_id = unsafe { core::mem::zeroed() };
-__t225.match_flags = 15u16;
-__t225.idVendor = 4817u16;
-__t225.idProduct = 5129u16;
-__t225.bcdDevice_lo = 0u16;
-__t225.bcdDevice_hi = 0u16;
-__t225.driver_info = 0u64;
-__t225
-}, {
-let mut __t226: usb_device_id = unsafe { core::mem::zeroed() };
-__t226.match_flags = 15u16;
-__t226.idVendor = 4817u16;
-__t226.idProduct = 5130u16;
-__t226.bcdDevice_lo = 0u16;
-__t226.bcdDevice_hi = 0u16;
-__t226.driver_info = 0u64;
-__t226
-}, {
-let mut __t227: usb_device_id = unsafe { core::mem::zeroed() };
-__t227.match_flags = 15u16;
-__t227.idVendor = 4817u16;
-__t227.idProduct = 5131u16;
-__t227.bcdDevice_lo = 0u16;
-__t227.bcdDevice_hi = 0u16;
-__t227.driver_info = 0u64;
-__t227
-}, {
-let mut __t228: usb_device_id = unsafe { core::mem::zeroed() };
-__t228.match_flags = 15u16;
-__t228.idVendor = 4817u16;
-__t228.idProduct = 5132u16;
-__t228.bcdDevice_lo = 0u16;
-__t228.bcdDevice_hi = 0u16;
-__t228.driver_info = 0u64;
-__t228
-}, {
-let mut __t229: usb_device_id = unsafe { core::mem::zeroed() };
-__t229.match_flags = 15u16;
-__t229.idVendor = 4817u16;
-__t229.idProduct = 5133u16;
-__t229.bcdDevice_lo = 0u16;
-__t229.bcdDevice_hi = 0u16;
-__t229.driver_info = 0u64;
-__t229
-}, {
-let mut __t230: usb_device_id = unsafe { core::mem::zeroed() };
-__t230.match_flags = 15u16;
-__t230.idVendor = 4817u16;
-__t230.idProduct = 5134u16;
-__t230.bcdDevice_lo = 0u16;
-__t230.bcdDevice_hi = 0u16;
-__t230.driver_info = 0u64;
-__t230
-}, {
-let mut __t231: usb_device_id = unsafe { core::mem::zeroed() };
-__t231.match_flags = 15u16;
-__t231.idVendor = 4817u16;
-__t231.idProduct = 5135u16;
-__t231.bcdDevice_lo = 0u16;
-__t231.bcdDevice_hi = 0u16;
-__t231.driver_info = 0u64;
-__t231
-}, {
-let mut __t232: usb_device_id = unsafe { core::mem::zeroed() };
-__t232.match_flags = 15u16;
-__t232.idVendor = 4817u16;
-__t232.idProduct = 5136u16;
-__t232.bcdDevice_lo = 0u16;
-__t232.bcdDevice_hi = 0u16;
-__t232.driver_info = 0u64;
-__t232
-}, {
-let mut __t233: usb_device_id = unsafe { core::mem::zeroed() };
-__t233.match_flags = 15u16;
-__t233.idVendor = 4817u16;
-__t233.idProduct = 5137u16;
-__t233.bcdDevice_lo = 0u16;
-__t233.bcdDevice_hi = 0u16;
-__t233.driver_info = 0u64;
-__t233
-}, {
-let mut __t234: usb_device_id = unsafe { core::mem::zeroed() };
-__t234.match_flags = 15u16;
-__t234.idVendor = 4817u16;
-__t234.idProduct = 5138u16;
-__t234.bcdDevice_lo = 0u16;
-__t234.bcdDevice_hi = 0u16;
-__t234.driver_info = 0u64;
-__t234
-}, {
-let mut __t235: usb_device_id = unsafe { core::mem::zeroed() };
-__t235.match_flags = 15u16;
-__t235.idVendor = 4817u16;
-__t235.idProduct = 5139u16;
-__t235.bcdDevice_lo = 0u16;
-__t235.bcdDevice_hi = 0u16;
-__t235.driver_info = 0u64;
-__t235
-}, {
-let mut __t236: usb_device_id = unsafe { core::mem::zeroed() };
-__t236.match_flags = 15u16;
-__t236.idVendor = 4817u16;
-__t236.idProduct = 5140u16;
-__t236.bcdDevice_lo = 0u16;
-__t236.bcdDevice_hi = 0u16;
-__t236.driver_info = 0u64;
-__t236
-}, {
-let mut __t237: usb_device_id = unsafe { core::mem::zeroed() };
-__t237.match_flags = 15u16;
-__t237.idVendor = 4817u16;
-__t237.idProduct = 5141u16;
-__t237.bcdDevice_lo = 0u16;
-__t237.bcdDevice_hi = 0u16;
-__t237.driver_info = 0u64;
-__t237
-}, {
-let mut __t238: usb_device_id = unsafe { core::mem::zeroed() };
-__t238.match_flags = 15u16;
-__t238.idVendor = 4817u16;
-__t238.idProduct = 5142u16;
-__t238.bcdDevice_lo = 0u16;
-__t238.bcdDevice_hi = 0u16;
-__t238.driver_info = 0u64;
-__t238
-}, {
-let mut __t239: usb_device_id = unsafe { core::mem::zeroed() };
-__t239.match_flags = 15u16;
-__t239.idVendor = 4817u16;
-__t239.idProduct = 5143u16;
-__t239.bcdDevice_lo = 0u16;
-__t239.bcdDevice_hi = 0u16;
-__t239.driver_info = 0u64;
-__t239
-}, {
-let mut __t240: usb_device_id = unsafe { core::mem::zeroed() };
-__t240.match_flags = 15u16;
-__t240.idVendor = 4817u16;
-__t240.idProduct = 5144u16;
-__t240.bcdDevice_lo = 0u16;
-__t240.bcdDevice_hi = 0u16;
-__t240.driver_info = 0u64;
-__t240
-}, {
-let mut __t241: usb_device_id = unsafe { core::mem::zeroed() };
-__t241.match_flags = 15u16;
-__t241.idVendor = 4817u16;
-__t241.idProduct = 5145u16;
-__t241.bcdDevice_lo = 0u16;
-__t241.bcdDevice_hi = 0u16;
-__t241.driver_info = 0u64;
-__t241
-}, {
-let mut __t242: usb_device_id = unsafe { core::mem::zeroed() };
-__t242.match_flags = 15u16;
-__t242.idVendor = 4817u16;
-__t242.idProduct = 5146u16;
-__t242.bcdDevice_lo = 0u16;
-__t242.bcdDevice_hi = 0u16;
-__t242.driver_info = 0u64;
-__t242
-}, {
-let mut __t243: usb_device_id = unsafe { core::mem::zeroed() };
-__t243.match_flags = 15u16;
-__t243.idVendor = 4817u16;
-__t243.idProduct = 5147u16;
-__t243.bcdDevice_lo = 0u16;
-__t243.bcdDevice_hi = 0u16;
-__t243.driver_info = 0u64;
-__t243
-}, {
-let mut __t244: usb_device_id = unsafe { core::mem::zeroed() };
-__t244.match_flags = 15u16;
-__t244.idVendor = 4817u16;
-__t244.idProduct = 5148u16;
-__t244.bcdDevice_lo = 0u16;
-__t244.bcdDevice_hi = 0u16;
-__t244.driver_info = 0u64;
-__t244
-}, {
-let mut __t245: usb_device_id = unsafe { core::mem::zeroed() };
-__t245.match_flags = 15u16;
-__t245.idVendor = 4817u16;
-__t245.idProduct = 5149u16;
-__t245.bcdDevice_lo = 0u16;
-__t245.bcdDevice_hi = 0u16;
-__t245.driver_info = 0u64;
-__t245
-}, {
-let mut __t246: usb_device_id = unsafe { core::mem::zeroed() };
-__t246.match_flags = 15u16;
-__t246.idVendor = 4817u16;
-__t246.idProduct = 5150u16;
-__t246.bcdDevice_lo = 0u16;
-__t246.bcdDevice_hi = 0u16;
-__t246.driver_info = 0u64;
-__t246
-}, {
-let mut __t247: usb_device_id = unsafe { core::mem::zeroed() };
-__t247.match_flags = 15u16;
-__t247.idVendor = 4817u16;
-__t247.idProduct = 5151u16;
-__t247.bcdDevice_lo = 0u16;
-__t247.bcdDevice_hi = 0u16;
-__t247.driver_info = 0u64;
-__t247
-}, {
-let mut __t248: usb_device_id = unsafe { core::mem::zeroed() };
-__t248.match_flags = 15u16;
-__t248.idVendor = 4817u16;
-__t248.idProduct = 5152u16;
-__t248.bcdDevice_lo = 0u16;
-__t248.bcdDevice_hi = 0u16;
-__t248.driver_info = 0u64;
-__t248
-}, {
-let mut __t249: usb_device_id = unsafe { core::mem::zeroed() };
-__t249.match_flags = 15u16;
-__t249.idVendor = 4817u16;
-__t249.idProduct = 5153u16;
-__t249.bcdDevice_lo = 0u16;
-__t249.bcdDevice_hi = 0u16;
-__t249.driver_info = 0u64;
-__t249
-}, {
-let mut __t250: usb_device_id = unsafe { core::mem::zeroed() };
-__t250.match_flags = 15u16;
-__t250.idVendor = 4817u16;
-__t250.idProduct = 5154u16;
-__t250.bcdDevice_lo = 0u16;
-__t250.bcdDevice_hi = 0u16;
-__t250.driver_info = 0u64;
-__t250
-}, {
-let mut __t251: usb_device_id = unsafe { core::mem::zeroed() };
-__t251.match_flags = 15u16;
-__t251.idVendor = 4817u16;
-__t251.idProduct = 5155u16;
-__t251.bcdDevice_lo = 0u16;
-__t251.bcdDevice_hi = 0u16;
-__t251.driver_info = 0u64;
-__t251
-}, {
-let mut __t252: usb_device_id = unsafe { core::mem::zeroed() };
-__t252.match_flags = 15u16;
-__t252.idVendor = 4817u16;
-__t252.idProduct = 5156u16;
-__t252.bcdDevice_lo = 0u16;
-__t252.bcdDevice_hi = 0u16;
-__t252.driver_info = 0u64;
-__t252
-}, {
-let mut __t253: usb_device_id = unsafe { core::mem::zeroed() };
-__t253.match_flags = 15u16;
-__t253.idVendor = 4817u16;
-__t253.idProduct = 5157u16;
-__t253.bcdDevice_lo = 0u16;
-__t253.bcdDevice_hi = 0u16;
-__t253.driver_info = 0u64;
-__t253
-}, {
-let mut __t254: usb_device_id = unsafe { core::mem::zeroed() };
-__t254.match_flags = 15u16;
-__t254.idVendor = 4817u16;
-__t254.idProduct = 5158u16;
-__t254.bcdDevice_lo = 0u16;
-__t254.bcdDevice_hi = 0u16;
-__t254.driver_info = 0u64;
-__t254
-}, {
-let mut __t255: usb_device_id = unsafe { core::mem::zeroed() };
-__t255.match_flags = 15u16;
-__t255.idVendor = 4817u16;
-__t255.idProduct = 5159u16;
-__t255.bcdDevice_lo = 0u16;
-__t255.bcdDevice_hi = 0u16;
-__t255.driver_info = 0u64;
-__t255
-}, {
-let mut __t256: usb_device_id = unsafe { core::mem::zeroed() };
-__t256.match_flags = 15u16;
-__t256.idVendor = 4817u16;
-__t256.idProduct = 5160u16;
-__t256.bcdDevice_lo = 0u16;
-__t256.bcdDevice_hi = 0u16;
-__t256.driver_info = 0u64;
-__t256
-}, {
-let mut __t257: usb_device_id = unsafe { core::mem::zeroed() };
-__t257.match_flags = 15u16;
-__t257.idVendor = 4817u16;
-__t257.idProduct = 5161u16;
-__t257.bcdDevice_lo = 0u16;
-__t257.bcdDevice_hi = 0u16;
-__t257.driver_info = 0u64;
-__t257
-}, {
-let mut __t258: usb_device_id = unsafe { core::mem::zeroed() };
-__t258.match_flags = 15u16;
-__t258.idVendor = 4817u16;
-__t258.idProduct = 5162u16;
-__t258.bcdDevice_lo = 0u16;
-__t258.bcdDevice_hi = 0u16;
-__t258.driver_info = 0u64;
-__t258
-}, {
-let mut __t259: usb_device_id = unsafe { core::mem::zeroed() };
-__t259.match_flags = 15u16;
-__t259.idVendor = 4817u16;
-__t259.idProduct = 5163u16;
-__t259.bcdDevice_lo = 0u16;
-__t259.bcdDevice_hi = 0u16;
-__t259.driver_info = 0u64;
-__t259
-}, {
-let mut __t260: usb_device_id = unsafe { core::mem::zeroed() };
-__t260.match_flags = 15u16;
-__t260.idVendor = 4817u16;
-__t260.idProduct = 5164u16;
-__t260.bcdDevice_lo = 0u16;
-__t260.bcdDevice_hi = 0u16;
-__t260.driver_info = 0u64;
-__t260
-}, {
-let mut __t261: usb_device_id = unsafe { core::mem::zeroed() };
-__t261.match_flags = 15u16;
-__t261.idVendor = 4817u16;
-__t261.idProduct = 5165u16;
-__t261.bcdDevice_lo = 0u16;
-__t261.bcdDevice_hi = 0u16;
-__t261.driver_info = 0u64;
-__t261
-}, {
-let mut __t262: usb_device_id = unsafe { core::mem::zeroed() };
-__t262.match_flags = 15u16;
-__t262.idVendor = 4817u16;
-__t262.idProduct = 5166u16;
-__t262.bcdDevice_lo = 0u16;
-__t262.bcdDevice_hi = 0u16;
-__t262.driver_info = 0u64;
-__t262
-}, {
-let mut __t263: usb_device_id = unsafe { core::mem::zeroed() };
-__t263.match_flags = 15u16;
-__t263.idVendor = 4817u16;
-__t263.idProduct = 5167u16;
-__t263.bcdDevice_lo = 0u16;
-__t263.bcdDevice_hi = 0u16;
-__t263.driver_info = 0u64;
-__t263
-}, {
-let mut __t264: usb_device_id = unsafe { core::mem::zeroed() };
-__t264.match_flags = 15u16;
-__t264.idVendor = 4817u16;
-__t264.idProduct = 5168u16;
-__t264.bcdDevice_lo = 0u16;
-__t264.bcdDevice_hi = 0u16;
-__t264.driver_info = 0u64;
-__t264
-}, {
-let mut __t265: usb_device_id = unsafe { core::mem::zeroed() };
-__t265.match_flags = 15u16;
-__t265.idVendor = 4817u16;
-__t265.idProduct = 5169u16;
-__t265.bcdDevice_lo = 0u16;
-__t265.bcdDevice_hi = 0u16;
-__t265.driver_info = 0u64;
-__t265
-}, {
-let mut __t266: usb_device_id = unsafe { core::mem::zeroed() };
-__t266.match_flags = 15u16;
-__t266.idVendor = 4817u16;
-__t266.idProduct = 5170u16;
-__t266.bcdDevice_lo = 0u16;
-__t266.bcdDevice_hi = 0u16;
-__t266.driver_info = 0u64;
-__t266
-}, {
-let mut __t267: usb_device_id = unsafe { core::mem::zeroed() };
-__t267.match_flags = 15u16;
-__t267.idVendor = 4817u16;
-__t267.idProduct = 5171u16;
-__t267.bcdDevice_lo = 0u16;
-__t267.bcdDevice_hi = 0u16;
-__t267.driver_info = 0u64;
-__t267
-}, {
-let mut __t268: usb_device_id = unsafe { core::mem::zeroed() };
-__t268.match_flags = 15u16;
-__t268.idVendor = 4817u16;
-__t268.idProduct = 5172u16;
-__t268.bcdDevice_lo = 0u16;
-__t268.bcdDevice_hi = 0u16;
-__t268.driver_info = 0u64;
-__t268
-}, {
-let mut __t269: usb_device_id = unsafe { core::mem::zeroed() };
-__t269.match_flags = 15u16;
-__t269.idVendor = 4817u16;
-__t269.idProduct = 5173u16;
-__t269.bcdDevice_lo = 0u16;
-__t269.bcdDevice_hi = 0u16;
-__t269.driver_info = 0u64;
-__t269
-}, {
-let mut __t270: usb_device_id = unsafe { core::mem::zeroed() };
-__t270.match_flags = 15u16;
-__t270.idVendor = 4817u16;
-__t270.idProduct = 5174u16;
-__t270.bcdDevice_lo = 0u16;
-__t270.bcdDevice_hi = 0u16;
-__t270.driver_info = 0u64;
-__t270
-}, {
-let mut __t271: usb_device_id = unsafe { core::mem::zeroed() };
-__t271.match_flags = 15u16;
-__t271.idVendor = 4817u16;
-__t271.idProduct = 5175u16;
-__t271.bcdDevice_lo = 0u16;
-__t271.bcdDevice_hi = 0u16;
-__t271.driver_info = 0u64;
-__t271
-}, {
-let mut __t272: usb_device_id = unsafe { core::mem::zeroed() };
-__t272.match_flags = 15u16;
-__t272.idVendor = 4817u16;
-__t272.idProduct = 5176u16;
-__t272.bcdDevice_lo = 0u16;
-__t272.bcdDevice_hi = 0u16;
-__t272.driver_info = 0u64;
-__t272
-}, {
-let mut __t273: usb_device_id = unsafe { core::mem::zeroed() };
-__t273.match_flags = 15u16;
-__t273.idVendor = 4817u16;
-__t273.idProduct = 5177u16;
-__t273.bcdDevice_lo = 0u16;
-__t273.bcdDevice_hi = 0u16;
-__t273.driver_info = 0u64;
-__t273
-}, {
-let mut __t274: usb_device_id = unsafe { core::mem::zeroed() };
-__t274.match_flags = 15u16;
-__t274.idVendor = 4817u16;
-__t274.idProduct = 5178u16;
-__t274.bcdDevice_lo = 0u16;
-__t274.bcdDevice_hi = 0u16;
-__t274.driver_info = 0u64;
-__t274
-}, {
-let mut __t275: usb_device_id = unsafe { core::mem::zeroed() };
-__t275.match_flags = 15u16;
-__t275.idVendor = 4817u16;
-__t275.idProduct = 5179u16;
-__t275.bcdDevice_lo = 0u16;
-__t275.bcdDevice_hi = 0u16;
-__t275.driver_info = 0u64;
-__t275
-}, {
-let mut __t276: usb_device_id = unsafe { core::mem::zeroed() };
-__t276.match_flags = 15u16;
-__t276.idVendor = 4817u16;
-__t276.idProduct = 5180u16;
-__t276.bcdDevice_lo = 0u16;
-__t276.bcdDevice_hi = 0u16;
-__t276.driver_info = 0u64;
-__t276
-}, {
-let mut __t277: usb_device_id = unsafe { core::mem::zeroed() };
-__t277.match_flags = 15u16;
-__t277.idVendor = 4817u16;
-__t277.idProduct = 5181u16;
-__t277.bcdDevice_lo = 0u16;
-__t277.bcdDevice_hi = 0u16;
-__t277.driver_info = 0u64;
-__t277
-}, {
-let mut __t278: usb_device_id = unsafe { core::mem::zeroed() };
-__t278.match_flags = 15u16;
-__t278.idVendor = 4817u16;
-__t278.idProduct = 5182u16;
-__t278.bcdDevice_lo = 0u16;
-__t278.bcdDevice_hi = 0u16;
-__t278.driver_info = 0u64;
-__t278
-}, {
-let mut __t279: usb_device_id = unsafe { core::mem::zeroed() };
-__t279.match_flags = 15u16;
-__t279.idVendor = 4817u16;
-__t279.idProduct = 5183u16;
-__t279.bcdDevice_lo = 0u16;
-__t279.bcdDevice_hi = 0u16;
-__t279.driver_info = 0u64;
-__t279
-}, {
-let mut __t280: usb_device_id = unsafe { core::mem::zeroed() };
-__t280.match_flags = 15u16;
-__t280.idVendor = 4907u16;
-__t280.idProduct = 11u16;
-__t280.bcdDevice_lo = 1u16;
-__t280.bcdDevice_hi = 1u16;
-__t280.driver_info = 0u64;
-__t280
-}, {
-let mut __t281: usb_device_id = unsafe { core::mem::zeroed() };
-__t281.match_flags = 15u16;
-__t281.idVendor = 4976u16;
-__t281.idProduct = 26664u16;
-__t281.bcdDevice_lo = 272u16;
-__t281.bcdDevice_hi = 272u16;
-__t281.driver_info = 32u64;
-__t281
-}, {
-let mut __t282: usb_device_id = unsafe { core::mem::zeroed() };
-__t282.match_flags = 15u16;
-__t282.idVendor = 5117u16;
-__t282.idProduct = 13833u16;
-__t282.bcdDevice_lo = 521u16;
-__t282.bcdDevice_hi = 521u16;
-__t282.driver_info = 32u64;
-__t282
-}, {
-let mut __t283: usb_device_id = unsafe { core::mem::zeroed() };
-__t283.match_flags = 15u16;
-__t283.idVendor = 5118u16;
-__t283.idProduct = 13824u16;
-__t283.bcdDevice_lo = 256u16;
-__t283.bcdDevice_hi = 256u16;
-__t283.driver_info = 16384u64;
-__t283
-}, {
-let mut __t284: usb_device_id = unsafe { core::mem::zeroed() };
-__t284.match_flags = 15u16;
-__t284.idVendor = 5325u16;
-__t284.idProduct = 26112u16;
-__t284.bcdDevice_lo = 513u16;
-__t284.bcdDevice_hi = 513u16;
-__t284.driver_info = 32u64;
-__t284
-}, {
-let mut __t285: usb_device_id = unsafe { core::mem::zeroed() };
-__t285.match_flags = 15u16;
-__t285.idVendor = 5421u16;
-__t285.idProduct = 1383u16;
-__t285.bcdDevice_lo = 276u16;
-__t285.bcdDevice_hi = 279u16;
-__t285.driver_info = 16777216u64;
-__t285
-}, {
-let mut __t286: usb_device_id = unsafe { core::mem::zeroed() };
-__t286.match_flags = 15u16;
-__t286.idVendor = 5421u16;
-__t286.idProduct = 1400u16;
-__t286.bcdDevice_lo = 0u16;
-__t286.bcdDevice_hi = 39321u16;
-__t286.driver_info = 16777216u64;
-__t286
-}, {
-let mut __t287: usb_device_id = unsafe { core::mem::zeroed() };
-__t287.match_flags = 15u16;
-__t287.idVendor = 5421u16;
-__t287.idProduct = 9001u16;
-__t287.bcdDevice_lo = 256u16;
-__t287.bcdDevice_hi = 256u16;
-__t287.driver_info = 32800u64;
-__t287
-}, {
-let mut __t288: usb_device_id = unsafe { core::mem::zeroed() };
-__t288.match_flags = 15u16;
-__t288.idVendor = 5421u16;
-__t288.idProduct = 9574u16;
-__t288.bcdDevice_lo = 276u16;
-__t288.bcdDevice_hi = 276u16;
-__t288.driver_info = 16777216u64;
-__t288
-}, {
-let mut __t289: usb_device_id = unsafe { core::mem::zeroed() };
-__t289.match_flags = 15u16;
-__t289.idVendor = 5421u16;
-__t289.idProduct = 9575u16;
-__t289.bcdDevice_lo = 279u16;
-__t289.bcdDevice_hi = 279u16;
-__t289.driver_info = 16777216u64;
-__t289
-}, {
-let mut __t290: usb_device_id = unsafe { core::mem::zeroed() };
-__t290.match_flags = 15u16;
-__t290.idVendor = 5421u16;
-__t290.idProduct = 38241u16;
-__t290.bcdDevice_lo = 0u16;
-__t290.bcdDevice_hi = 39321u16;
-__t290.driver_info = 67108864u64;
-__t290
-}, {
-let mut __t291: usb_device_id = unsafe { core::mem::zeroed() };
-__t291.match_flags = 15u16;
-__t291.idVendor = 5701u16;
-__t291.idProduct = 7u16;
-__t291.bcdDevice_lo = 256u16;
-__t291.bcdDevice_hi = 307u16;
-__t291.driver_info = 4u64;
-__t291
-}, {
-let mut __t292: usb_device_id = unsafe { core::mem::zeroed() };
-__t292.match_flags = 15u16;
-__t292.idVendor = 5714u16;
-__t292.idProduct = 26112u16;
-__t292.bcdDevice_lo = 513u16;
-__t292.bcdDevice_hi = 513u16;
-__t292.driver_info = 32u64;
-__t292
-}, {
-let mut __t293: usb_device_id = unsafe { core::mem::zeroed() };
-__t293.match_flags = 15u16;
-__t293.idVendor = 5964u16;
-__t293.idProduct = 21930u16;
-__t293.bcdDevice_lo = 256u16;
-__t293.bcdDevice_hi = 256u16;
-__t293.driver_info = 4194304u64;
-__t293
-}, {
-let mut __t294: usb_device_id = unsafe { core::mem::zeroed() };
-__t294.match_flags = 15u16;
-__t294.idVendor = 6015u16;
-__t294.idProduct = 1024u16;
-__t294.bcdDevice_lo = 0u16;
-__t294.bcdDevice_hi = 0u16;
-__t294.driver_info = 17408u64;
-__t294
-}, {
-let mut __t295: usb_device_id = unsafe { core::mem::zeroed() };
-__t295.match_flags = 15u16;
-__t295.idVendor = 6178u16;
-__t295.idProduct = 1u16;
-__t295.bcdDevice_lo = 0u16;
-__t295.bcdDevice_hi = 39321u16;
-__t295.driver_info = 4u64;
-__t295
-}, {
-let mut __t296: usb_device_id = unsafe { core::mem::zeroed() };
-__t296.match_flags = 15u16;
-__t296.idVendor = 6408u16;
-__t296.idProduct = 4885u16;
-__t296.bcdDevice_lo = 0u16;
-__t296.bcdDevice_hi = 0u16;
-__t296.driver_info = 131072u64;
-__t296
-}, {
-let mut __t297: usb_device_id = unsafe { core::mem::zeroed() };
-__t297.match_flags = 15u16;
-__t297.idVendor = 6408u16;
-__t297.idProduct = 4896u16;
-__t297.bcdDevice_lo = 0u16;
-__t297.bcdDevice_hi = 0u16;
-__t297.driver_info = 131072u64;
-__t297
-}, {
-let mut __t298: usb_device_id = unsafe { core::mem::zeroed() };
-__t298.match_flags = 15u16;
-__t298.idVendor = 6408u16;
-__t298.idProduct = 13109u16;
-__t298.bcdDevice_lo = 512u16;
-__t298.bcdDevice_hi = 512u16;
-__t298.driver_info = 262144u64;
-__t298
-}, {
-let mut __t299: usb_device_id = unsafe { core::mem::zeroed() };
-__t299.match_flags = 15u16;
-__t299.idVendor = 6473u16;
-__t299.idProduct = 4u16;
-__t299.bcdDevice_lo = 0u16;
-__t299.bcdDevice_hi = 39321u16;
-__t299.driver_info = 2147483648u64;
-__t299
-}, {
-let mut __t300: usb_device_id = unsafe { core::mem::zeroed() };
-__t300.match_flags = 15u16;
-__t300.idVendor = 6610u16;
-__t300.idProduct = 4645u16;
-__t300.bcdDevice_lo = 0u16;
-__t300.bcdDevice_hi = 65535u16;
-__t300.driver_info = 1u64;
-__t300
-}, {
-let mut __t301: usb_device_id = unsafe { core::mem::zeroed() };
-__t301.match_flags = 15u16;
-__t301.idVendor = 6940u16;
-__t301.idProduct = 6837u16;
-__t301.bcdDevice_lo = 512u16;
-__t301.bcdDevice_hi = 512u16;
-__t301.driver_info = 1048576u64;
-__t301
-}, {
-let mut __t302: usb_device_id = unsafe { core::mem::zeroed() };
-__t302.match_flags = 15u16;
-__t302.idVendor = 7649u16;
-__t302.idProduct = 49410u16;
-__t302.bcdDevice_lo = 0u16;
-__t302.bcdDevice_hi = 65535u16;
-__t302.driver_info = 2048u64;
-__t302
-}, {
-let mut __t303: usb_device_id = unsafe { core::mem::zeroed() };
-__t303.match_flags = 15u16;
-__t303.idVendor = 7784u16;
-__t303.idProduct = 27u16;
-__t303.bcdDevice_lo = 0u16;
-__t303.bcdDevice_hi = 0u16;
-__t303.driver_info = 32800u64;
-__t303
-}, {
-let mut __t304: usb_device_id = unsafe { core::mem::zeroed() };
-__t304.match_flags = 15u16;
-__t304.idVendor = 7796u16;
-__t304.idProduct = 17953u16;
-__t304.bcdDevice_lo = 0u16;
-__t304.bcdDevice_hi = 0u16;
-__t304.driver_info = 17408u64;
-__t304
-}, {
-let mut __t305: usb_device_id = unsafe { core::mem::zeroed() };
-__t305.match_flags = 15u16;
-__t305.idVendor = 8137u16;
-__t305.idProduct = 279u16;
-__t305.bcdDevice_lo = 256u16;
-__t305.bcdDevice_hi = 256u16;
-__t305.driver_info = 32u64;
-__t305
-}, {
-let mut __t306: usb_device_id = unsafe { core::mem::zeroed() };
-__t306.match_flags = 15u16;
-__t306.idVendor = 8231u16;
-__t306.idProduct = 40961u16;
-__t306.bcdDevice_lo = 0u16;
-__t306.bcdDevice_hi = 39321u16;
-__t306.driver_info = 4u64;
-__t306
-}, {
-let mut __t307: usb_device_id = unsafe { core::mem::zeroed() };
-__t307.match_flags = 15u16;
-__t307.idVendor = 8457u16;
-__t307.idProduct = 1813u16;
-__t307.bcdDevice_lo = 0u16;
-__t307.bcdDevice_hi = 39321u16;
-__t307.driver_info = 8388608u64;
-__t307
-}, {
-let mut __t308: usb_device_id = unsafe { core::mem::zeroed() };
-__t308.match_flags = 15u16;
-__t308.idVendor = 8470u16;
-__t308.idProduct = 800u16;
-__t308.bcdDevice_lo = 1u16;
-__t308.bcdDevice_hi = 1u16;
-__t308.driver_info = 16u64;
-__t308
-}, {
-let mut __t309: usb_device_id = unsafe { core::mem::zeroed() };
-__t309.match_flags = 15u16;
-__t309.idVendor = 8888u16;
-__t309.idProduct = 12304u16;
-__t309.bcdDevice_lo = 1u16;
-__t309.bcdDevice_hi = 1u16;
-__t309.driver_info = 48u64;
-__t309
-}, {
-let mut __t310: usb_device_id = unsafe { core::mem::zeroed() };
-__t310.match_flags = 15u16;
-__t310.idVendor = 8888u16;
-__t310.idProduct = 25638u16;
-__t310.bcdDevice_lo = 257u16;
-__t310.bcdDevice_hi = 257u16;
-__t310.driver_info = 16408u64;
-__t310
-}, {
-let mut __t311: usb_device_id = unsafe { core::mem::zeroed() };
-__t311.match_flags = 15u16;
-__t311.idVendor = 10037u16;
-__t311.idProduct = 4107u16;
-__t311.bcdDevice_lo = 0u16;
-__t311.bcdDevice_hi = 39321u16;
-__t311.driver_info = 256u64;
-__t311
-}, {
-let mut __t312: usb_device_id = unsafe { core::mem::zeroed() };
-__t312.match_flags = 15u16;
-__t312.idVendor = 11427u16;
-__t312.idProduct = 49u16;
-__t312.bcdDevice_lo = 0u16;
-__t312.bcdDevice_hi = 39321u16;
-__t312.driver_info = 33554432u64;
-__t312
-}, {
-let mut __t313: usb_device_id = unsafe { core::mem::zeroed() };
-__t313.match_flags = 15u16;
-__t313.idVendor = 13120u16;
-__t313.idProduct = 65535u16;
-__t313.bcdDevice_lo = 0u16;
-__t313.bcdDevice_hi = 0u16;
-__t313.driver_info = 1024u64;
-__t313
-}, {
-let mut __t314: usb_device_id = unsafe { core::mem::zeroed() };
-__t314.match_flags = 15u16;
-__t314.idVendor = 13693u16;
-__t314.idProduct = 30600u16;
-__t314.bcdDevice_lo = 276u16;
-__t314.bcdDevice_hi = 276u16;
-__t314.driver_info = 25165824u64;
-__t314
-}, {
-let mut __t315: usb_device_id = unsafe { core::mem::zeroed() };
-__t315.match_flags = 15u16;
-__t315.idVendor = 16642u16;
-__t315.idProduct = 4128u16;
-__t315.bcdDevice_lo = 256u16;
-__t315.bcdDevice_hi = 256u16;
-__t315.driver_info = 32u64;
-__t315
-}, {
-let mut __t316: usb_device_id = unsafe { core::mem::zeroed() };
-__t316.match_flags = 15u16;
-__t316.idVendor = 16642u16;
-__t316.idProduct = 4185u16;
-__t316.bcdDevice_lo = 0u16;
-__t316.bcdDevice_hi = 0u16;
-__t316.driver_info = 1024u64;
-__t316
-}, {
-let mut __t317: usb_device_id = unsafe { core::mem::zeroed() };
-__t317.match_flags = 15u16;
-__t317.idVendor = 16710u16;
-__t317.idProduct = 47617u16;
-__t317.bcdDevice_lo = 256u16;
-__t317.bcdDevice_hi = 256u16;
-__t317.driver_info = 128u64;
-__t317
-}, {
-let mut __t318: usb_device_id = unsafe { core::mem::zeroed() };
-__t318.match_flags = 15u16;
-__t318.idVendor = 18801u16;
-__t318.idProduct = 32804u16;
-__t318.bcdDevice_lo = 0u16;
-__t318.bcdDevice_hi = 39321u16;
-__t318.driver_info = 536870912u64;
-__t318
-}, {
-let mut __t319: usb_device_id = unsafe { core::mem::zeroed() };
-__t319.match_flags = 15u16;
-__t319.idVendor = 49745u16;
-__t319.idProduct = 16387u16;
-__t319.bcdDevice_lo = 256u16;
-__t319.bcdDevice_hi = 256u16;
-__t319.driver_info = 128u64;
-__t319
-}, {
-let mut __t320: usb_device_id = unsafe { core::mem::zeroed() };
-__t320.match_flags = 15u16;
-__t320.idVendor = 58807u16;
-__t320.idProduct = 2065u16;
-__t320.bcdDevice_lo = 256u16;
-__t320.bcdDevice_hi = 256u16;
-__t320.driver_info = 2048u64;
-__t320
-}, {
-let mut __t321: usb_device_id = unsafe { core::mem::zeroed() };
-__t321.match_flags = 15u16;
-__t321.idVendor = 60678u16;
-__t321.idProduct = 17664u16;
-__t321.bcdDevice_lo = 1u16;
-__t321.bcdDevice_hi = 1u16;
-__t321.driver_info = 4096u64;
-__t321
-}, {
-let mut __t322: usb_device_id = unsafe { core::mem::zeroed() };
-__t322.match_flags = 15u16;
-__t322.idVendor = 60688u16;
-__t322.idProduct = 30262u16;
-__t322.bcdDevice_lo = 1u16;
-__t322.bcdDevice_hi = 1u16;
-__t322.driver_info = 128u64;
-__t322
-}, {
-let mut __t323: usb_device_id = unsafe { core::mem::zeroed() };
-__t323.match_flags = 896u16;
-__t323.bInterfaceClass = 8u8;
-__t323.bInterfaceSubClass = 1u8;
-__t323.bInterfaceProtocol = 1u8;
-__t323
-}, {
-let mut __t324: usb_device_id = unsafe { core::mem::zeroed() };
-__t324.match_flags = 896u16;
-__t324.bInterfaceClass = 8u8;
-__t324.bInterfaceSubClass = 2u8;
-__t324.bInterfaceProtocol = 1u8;
-__t324
-}, {
-let mut __t325: usb_device_id = unsafe { core::mem::zeroed() };
-__t325.match_flags = 896u16;
-__t325.bInterfaceClass = 8u8;
-__t325.bInterfaceSubClass = 3u8;
-__t325.bInterfaceProtocol = 1u8;
-__t325
-}, {
-let mut __t326: usb_device_id = unsafe { core::mem::zeroed() };
-__t326.match_flags = 896u16;
-__t326.bInterfaceClass = 8u8;
-__t326.bInterfaceSubClass = 4u8;
-__t326.bInterfaceProtocol = 1u8;
-__t326
-}, {
-let mut __t327: usb_device_id = unsafe { core::mem::zeroed() };
-__t327.match_flags = 896u16;
-__t327.bInterfaceClass = 8u8;
-__t327.bInterfaceSubClass = 5u8;
-__t327.bInterfaceProtocol = 1u8;
-__t327
-}, {
-let mut __t328: usb_device_id = unsafe { core::mem::zeroed() };
-__t328.match_flags = 896u16;
-__t328.bInterfaceClass = 8u8;
-__t328.bInterfaceSubClass = 6u8;
-__t328.bInterfaceProtocol = 1u8;
-__t328
-}, {
-let mut __t329: usb_device_id = unsafe { core::mem::zeroed() };
-__t329.match_flags = 896u16;
-__t329.bInterfaceClass = 8u8;
-__t329.bInterfaceSubClass = 1u8;
-__t329.bInterfaceProtocol = 0u8;
-__t329
-}, {
-let mut __t330: usb_device_id = unsafe { core::mem::zeroed() };
-__t330.match_flags = 896u16;
-__t330.bInterfaceClass = 8u8;
-__t330.bInterfaceSubClass = 2u8;
-__t330.bInterfaceProtocol = 0u8;
-__t330
-}, {
-let mut __t331: usb_device_id = unsafe { core::mem::zeroed() };
-__t331.match_flags = 896u16;
-__t331.bInterfaceClass = 8u8;
-__t331.bInterfaceSubClass = 3u8;
-__t331.bInterfaceProtocol = 0u8;
-__t331
-}, {
-let mut __t332: usb_device_id = unsafe { core::mem::zeroed() };
-__t332.match_flags = 896u16;
-__t332.bInterfaceClass = 8u8;
-__t332.bInterfaceSubClass = 4u8;
-__t332.bInterfaceProtocol = 0u8;
-__t332
-}, {
-let mut __t333: usb_device_id = unsafe { core::mem::zeroed() };
-__t333.match_flags = 896u16;
-__t333.bInterfaceClass = 8u8;
-__t333.bInterfaceSubClass = 5u8;
-__t333.bInterfaceProtocol = 0u8;
-__t333
-}, {
-let mut __t334: usb_device_id = unsafe { core::mem::zeroed() };
-__t334.match_flags = 896u16;
-__t334.bInterfaceClass = 8u8;
-__t334.bInterfaceSubClass = 6u8;
-__t334.bInterfaceProtocol = 0u8;
-__t334
-}, {
-let mut __t335: usb_device_id = unsafe { core::mem::zeroed() };
-__t335.match_flags = 896u16;
-__t335.bInterfaceClass = 8u8;
-__t335.bInterfaceSubClass = 1u8;
-__t335.bInterfaceProtocol = 80u8;
-__t335
-}, {
-let mut __t336: usb_device_id = unsafe { core::mem::zeroed() };
-__t336.match_flags = 896u16;
-__t336.bInterfaceClass = 8u8;
-__t336.bInterfaceSubClass = 2u8;
-__t336.bInterfaceProtocol = 80u8;
-__t336
-}, {
-let mut __t337: usb_device_id = unsafe { core::mem::zeroed() };
-__t337.match_flags = 896u16;
-__t337.bInterfaceClass = 8u8;
-__t337.bInterfaceSubClass = 3u8;
-__t337.bInterfaceProtocol = 80u8;
-__t337
-}, {
-let mut __t338: usb_device_id = unsafe { core::mem::zeroed() };
-__t338.match_flags = 896u16;
-__t338.bInterfaceClass = 8u8;
-__t338.bInterfaceSubClass = 4u8;
-__t338.bInterfaceProtocol = 80u8;
-__t338
-}, {
-let mut __t339: usb_device_id = unsafe { core::mem::zeroed() };
-__t339.match_flags = 896u16;
-__t339.bInterfaceClass = 8u8;
-__t339.bInterfaceSubClass = 5u8;
-__t339.bInterfaceProtocol = 80u8;
-__t339
-}, {
-let mut __t340: usb_device_id = unsafe { core::mem::zeroed() };
-__t340.match_flags = 896u16;
-__t340.bInterfaceClass = 8u8;
-__t340.bInterfaceSubClass = 6u8;
-__t340.bInterfaceProtocol = 80u8;
-__t340
-}, {
-let mut __t341: usb_device_id = unsafe { core::mem::zeroed() };
-__t341
-}]);
+static usb_storage_usb_ids: __SlateAlign16<[usb_device_id; 342]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: usb_device_id = unsafe { core::mem::zeroed() };
+            __t0.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t0.idVendor = 0x03ebu16;
+            __t0.idProduct = 0x2002u16;
+            __t0.bcdDevice_lo = 0x0100u16;
+            __t0.bcdDevice_hi = 0x0100u16;
+            __t0.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t0
+        },
+        {
+            let mut __t1: usb_device_id = unsafe { core::mem::zeroed() };
+            __t1.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t1.idVendor = 0x03eeu16;
+            __t1.idProduct = 0x6906u16;
+            __t1.bcdDevice_lo = 0x0003u16;
+            __t1.bcdDevice_hi = 0x0003u16;
+            __t1.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t1
+        },
+        {
+            let mut __t2: usb_device_id = unsafe { core::mem::zeroed() };
+            __t2.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t2.idVendor = 0x03f0u16;
+            __t2.idProduct = 0x0107u16;
+            __t2.bcdDevice_lo = 0x0200u16;
+            __t2.bcdDevice_hi = 0x0200u16;
+            __t2.driver_info = 0i32 as u64;
+            __t2
+        },
+        {
+            let mut __t3: usb_device_id = unsafe { core::mem::zeroed() };
+            __t3.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t3.idVendor = 0x03f0u16;
+            __t3.idProduct = 0x070cu16;
+            __t3.bcdDevice_lo = 0x0000u16;
+            __t3.bcdDevice_hi = 0x0000u16;
+            __t3.driver_info = US_FL_SANE_SENSE as u64;
+            __t3
+        },
+        {
+            let mut __t4: usb_device_id = unsafe { core::mem::zeroed() };
+            __t4.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t4.idVendor = 0x03f0u16;
+            __t4.idProduct = 0x4002u16;
+            __t4.bcdDevice_lo = 0x0001u16;
+            __t4.bcdDevice_hi = 0x0001u16;
+            __t4.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t4
+        },
+        {
+            let mut __t5: usb_device_id = unsafe { core::mem::zeroed() };
+            __t5.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t5.idVendor = 0x03f3u16;
+            __t5.idProduct = 0x0001u16;
+            __t5.bcdDevice_lo = 0x0000u16;
+            __t5.bcdDevice_hi = 39321u16;
+            __t5.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t5
+        },
+        {
+            let mut __t6: usb_device_id = unsafe { core::mem::zeroed() };
+            __t6.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t6.idVendor = 0x0409u16;
+            __t6.idProduct = 0x0040u16;
+            __t6.bcdDevice_lo = 0x0000u16;
+            __t6.bcdDevice_hi = 39321u16;
+            __t6.driver_info = US_FL_SINGLE_LUN as u64;
+            __t6
+        },
+        {
+            let mut __t7: usb_device_id = unsafe { core::mem::zeroed() };
+            __t7.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t7.idVendor = 0x040du16;
+            __t7.idProduct = 0x6205u16;
+            __t7.bcdDevice_lo = 0x0003u16;
+            __t7.bcdDevice_hi = 0x0003u16;
+            __t7.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t7
+        },
+        {
+            let mut __t8: usb_device_id = unsafe { core::mem::zeroed() };
+            __t8.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t8.idVendor = 0x0411u16;
+            __t8.idProduct = 0x001cu16;
+            __t8.bcdDevice_lo = 0x0113u16;
+            __t8.bcdDevice_hi = 0x0113u16;
+            __t8.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t8
+        },
+        {
+            let mut __t9: usb_device_id = unsafe { core::mem::zeroed() };
+            __t9.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t9.idVendor = 0x0419u16;
+            __t9.idProduct = 0x0100u16;
+            __t9.bcdDevice_lo = 0x0100u16;
+            __t9.bcdDevice_hi = 0x0100u16;
+            __t9.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t9
+        },
+        {
+            let mut __t10: usb_device_id = unsafe { core::mem::zeroed() };
+            __t10.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t10.idVendor = 0x0419u16;
+            __t10.idProduct = 43726u16;
+            __t10.bcdDevice_lo = 0x0100u16;
+            __t10.bcdDevice_hi = 0x0100u16;
+            __t10.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t10
+        },
+        {
+            let mut __t11: usb_device_id = unsafe { core::mem::zeroed() };
+            __t11.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t11.idVendor = 0x0419u16;
+            __t11.idProduct = 43765u16;
+            __t11.bcdDevice_lo = 0x0100u16;
+            __t11.bcdDevice_hi = 0x0100u16;
+            __t11.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_NOT_LOCKABLE) as u64;
+            __t11
+        },
+        {
+            let mut __t12: usb_device_id = unsafe { core::mem::zeroed() };
+            __t12.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t12.idVendor = 0x0419u16;
+            __t12.idProduct = 43766u16;
+            __t12.bcdDevice_lo = 0x0100u16;
+            __t12.bcdDevice_hi = 0x0100u16;
+            __t12.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t12
+        },
+        {
+            let mut __t13: usb_device_id = unsafe { core::mem::zeroed() };
+            __t13.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t13.idVendor = 0x0420u16;
+            __t13.idProduct = 0x0001u16;
+            __t13.bcdDevice_lo = 0x0100u16;
+            __t13.bcdDevice_hi = 0x0100u16;
+            __t13.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t13
+        },
+        {
+            let mut __t14: usb_device_id = unsafe { core::mem::zeroed() };
+            __t14.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t14.idVendor = 0x0421u16;
+            __t14.idProduct = 0x0019u16;
+            __t14.bcdDevice_lo = 0x0592u16;
+            __t14.bcdDevice_hi = 0x0610u16;
+            __t14.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t14
+        },
+        {
+            let mut __t15: usb_device_id = unsafe { core::mem::zeroed() };
+            __t15.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t15.idVendor = 0x0421u16;
+            __t15.idProduct = 0x042eu16;
+            __t15.bcdDevice_lo = 0x0100u16;
+            __t15.bcdDevice_hi = 0x0100u16;
+            __t15.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_FIX_CAPACITY) as u64;
+            __t15
+        },
+        {
+            let mut __t16: usb_device_id = unsafe { core::mem::zeroed() };
+            __t16.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t16.idVendor = 0x0421u16;
+            __t16.idProduct = 0x0433u16;
+            __t16.bcdDevice_lo = 0x0100u16;
+            __t16.bcdDevice_hi = 0x0100u16;
+            __t16.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_FIX_CAPACITY) as u64;
+            __t16
+        },
+        {
+            let mut __t17: usb_device_id = unsafe { core::mem::zeroed() };
+            __t17.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t17.idVendor = 0x0421u16;
+            __t17.idProduct = 0x0434u16;
+            __t17.bcdDevice_lo = 0x0100u16;
+            __t17.bcdDevice_hi = 0x0100u16;
+            __t17.driver_info = (US_FL_FIX_CAPACITY | US_FL_IGNORE_RESIDUE) as u64;
+            __t17
+        },
+        {
+            let mut __t18: usb_device_id = unsafe { core::mem::zeroed() };
+            __t18.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t18.idVendor = 0x0421u16;
+            __t18.idProduct = 0x0444u16;
+            __t18.bcdDevice_lo = 0x0100u16;
+            __t18.bcdDevice_hi = 0x0100u16;
+            __t18.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_FIX_CAPACITY) as u64;
+            __t18
+        },
+        {
+            let mut __t19: usb_device_id = unsafe { core::mem::zeroed() };
+            __t19.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t19.idVendor = 0x0421u16;
+            __t19.idProduct = 0x0446u16;
+            __t19.bcdDevice_lo = 0x0100u16;
+            __t19.bcdDevice_hi = 0x0100u16;
+            __t19.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_FIX_CAPACITY) as u64;
+            __t19
+        },
+        {
+            let mut __t20: usb_device_id = unsafe { core::mem::zeroed() };
+            __t20.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t20.idVendor = 0x0421u16;
+            __t20.idProduct = 0x044eu16;
+            __t20.bcdDevice_lo = 0x0100u16;
+            __t20.bcdDevice_hi = 0x0100u16;
+            __t20.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_FIX_CAPACITY) as u64;
+            __t20
+        },
+        {
+            let mut __t21: usb_device_id = unsafe { core::mem::zeroed() };
+            __t21.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t21.idVendor = 0x0421u16;
+            __t21.idProduct = 0x047cu16;
+            __t21.bcdDevice_lo = 0x0370u16;
+            __t21.bcdDevice_hi = 0x0610u16;
+            __t21.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t21
+        },
+        {
+            let mut __t22: usb_device_id = unsafe { core::mem::zeroed() };
+            __t22.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t22.idVendor = 0x0421u16;
+            __t22.idProduct = 0x0492u16;
+            __t22.bcdDevice_lo = 0x0452u16;
+            __t22.bcdDevice_hi = 39321u16;
+            __t22.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t22
+        },
+        {
+            let mut __t23: usb_device_id = unsafe { core::mem::zeroed() };
+            __t23.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t23.idVendor = 0x0421u16;
+            __t23.idProduct = 0x0495u16;
+            __t23.bcdDevice_lo = 0x0370u16;
+            __t23.bcdDevice_hi = 0x0370u16;
+            __t23.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t23
+        },
+        {
+            let mut __t24: usb_device_id = unsafe { core::mem::zeroed() };
+            __t24.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t24.idVendor = 0x0421u16;
+            __t24.idProduct = 0x04b9u16;
+            __t24.bcdDevice_lo = 0x0350u16;
+            __t24.bcdDevice_hi = 0x0350u16;
+            __t24.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t24
+        },
+        {
+            let mut __t25: usb_device_id = unsafe { core::mem::zeroed() };
+            __t25.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t25.idVendor = 0x0421u16;
+            __t25.idProduct = 0x05afu16;
+            __t25.bcdDevice_lo = 0x0742u16;
+            __t25.bcdDevice_hi = 0x0742u16;
+            __t25.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t25
+        },
+        {
+            let mut __t26: usb_device_id = unsafe { core::mem::zeroed() };
+            __t26.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t26.idVendor = 0x0421u16;
+            __t26.idProduct = 0x06aau16;
+            __t26.bcdDevice_lo = 0x1110u16;
+            __t26.bcdDevice_hi = 0x1110u16;
+            __t26.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t26
+        },
+        {
+            let mut __t27: usb_device_id = unsafe { core::mem::zeroed() };
+            __t27.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t27.idVendor = 0x0421u16;
+            __t27.idProduct = 0x06c2u16;
+            __t27.bcdDevice_lo = 0x0000u16;
+            __t27.bcdDevice_hi = 0x0406u16;
+            __t27.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t27
+        },
+        {
+            let mut __t28: usb_device_id = unsafe { core::mem::zeroed() };
+            __t28.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t28.idVendor = 0x0436u16;
+            __t28.idProduct = 0x0005u16;
+            __t28.bcdDevice_lo = 0x0100u16;
+            __t28.bcdDevice_hi = 0x0100u16;
+            __t28.driver_info = US_FL_SINGLE_LUN as u64;
+            __t28
+        },
+        {
+            let mut __t29: usb_device_id = unsafe { core::mem::zeroed() };
+            __t29.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t29.idVendor = 0x0451u16;
+            __t29.idProduct = 0x5416u16;
+            __t29.bcdDevice_lo = 0x0100u16;
+            __t29.bcdDevice_hi = 0x0100u16;
+            __t29.driver_info = US_FL_NEED_OVERRIDE as u64;
+            __t29
+        },
+        {
+            let mut __t30: usb_device_id = unsafe { core::mem::zeroed() };
+            __t30.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t30.idVendor = 0x0457u16;
+            __t30.idProduct = 0x0150u16;
+            __t30.bcdDevice_lo = 0x0100u16;
+            __t30.bcdDevice_hi = 0x0100u16;
+            __t30.driver_info = US_FL_NOT_LOCKABLE as u64;
+            __t30
+        },
+        {
+            let mut __t31: usb_device_id = unsafe { core::mem::zeroed() };
+            __t31.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t31.idVendor = 0x0457u16;
+            __t31.idProduct = 0x0151u16;
+            __t31.bcdDevice_lo = 0x0100u16;
+            __t31.bcdDevice_hi = 0x0100u16;
+            __t31.driver_info = US_FL_NOT_LOCKABLE as u64;
+            __t31
+        },
+        {
+            let mut __t32: usb_device_id = unsafe { core::mem::zeroed() };
+            __t32.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t32.idVendor = 0x045eu16;
+            __t32.idProduct = 65535u16;
+            __t32.bcdDevice_lo = 0x0000u16;
+            __t32.bcdDevice_hi = 0x0000u16;
+            __t32.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t32
+        },
+        {
+            let mut __t33: usb_device_id = unsafe { core::mem::zeroed() };
+            __t33.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t33.idVendor = 0x046bu16;
+            __t33.idProduct = 65344u16;
+            __t33.bcdDevice_lo = 0x0100u16;
+            __t33.bcdDevice_hi = 0x0100u16;
+            __t33.driver_info = US_FL_NO_WP_DETECT as u64;
+            __t33
+        },
+        {
+            let mut __t34: usb_device_id = unsafe { core::mem::zeroed() };
+            __t34.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t34.idVendor = 0x0480u16;
+            __t34.idProduct = 53264u16;
+            __t34.bcdDevice_lo = 0x0100u16;
+            __t34.bcdDevice_hi = 39321u16;
+            __t34.driver_info = US_FL_ALWAYS_SYNC as u64;
+            __t34
+        },
+        {
+            let mut __t35: usb_device_id = unsafe { core::mem::zeroed() };
+            __t35.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t35.idVendor = 0x0482u16;
+            __t35.idProduct = 0x0100u16;
+            __t35.bcdDevice_lo = 0x0100u16;
+            __t35.bcdDevice_hi = 0x0100u16;
+            __t35.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t35
+        },
+        {
+            let mut __t36: usb_device_id = unsafe { core::mem::zeroed() };
+            __t36.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t36.idVendor = 0x0482u16;
+            __t36.idProduct = 0x0101u16;
+            __t36.bcdDevice_lo = 0x0100u16;
+            __t36.bcdDevice_hi = 0x0100u16;
+            __t36.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t36
+        },
+        {
+            let mut __t37: usb_device_id = unsafe { core::mem::zeroed() };
+            __t37.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t37.idVendor = 0x0482u16;
+            __t37.idProduct = 0x0103u16;
+            __t37.bcdDevice_lo = 0x0100u16;
+            __t37.bcdDevice_hi = 0x0100u16;
+            __t37.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t37
+        },
+        {
+            let mut __t38: usb_device_id = unsafe { core::mem::zeroed() };
+            __t38.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t38.idVendor = 0x0482u16;
+            __t38.idProduct = 0x0107u16;
+            __t38.bcdDevice_lo = 0x0100u16;
+            __t38.bcdDevice_hi = 0x0100u16;
+            __t38.driver_info = (US_FL_FIX_CAPACITY | US_FL_NOT_LOCKABLE) as u64;
+            __t38
+        },
+        {
+            let mut __t39: usb_device_id = unsafe { core::mem::zeroed() };
+            __t39.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t39.idVendor = 0x04a4u16;
+            __t39.idProduct = 0x0004u16;
+            __t39.bcdDevice_lo = 0x0001u16;
+            __t39.bcdDevice_hi = 0x0001u16;
+            __t39.driver_info = US_FL_SINGLE_LUN as u64;
+            __t39
+        },
+        {
+            let mut __t40: usb_device_id = unsafe { core::mem::zeroed() };
+            __t40.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t40.idVendor = 0x04a5u16;
+            __t40.idProduct = 0x3010u16;
+            __t40.bcdDevice_lo = 0x0100u16;
+            __t40.bcdDevice_hi = 0x0100u16;
+            __t40.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t40
+        },
+        {
+            let mut __t41: usb_device_id = unsafe { core::mem::zeroed() };
+            __t41.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t41.idVendor = 0x04b0u16;
+            __t41.idProduct = 0x0301u16;
+            __t41.bcdDevice_lo = 0x0010u16;
+            __t41.bcdDevice_hi = 0x0010u16;
+            __t41.driver_info = US_FL_NOT_LOCKABLE as u64;
+            __t41
+        },
+        {
+            let mut __t42: usb_device_id = unsafe { core::mem::zeroed() };
+            __t42.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t42.idVendor = 0x04b3u16;
+            __t42.idProduct = 0x4001u16;
+            __t42.bcdDevice_lo = 0x0110u16;
+            __t42.bcdDevice_hi = 0x0110u16;
+            __t42.driver_info = US_FL_MAX_SECTORS_MIN as u64;
+            __t42
+        },
+        {
+            let mut __t43: usb_device_id = unsafe { core::mem::zeroed() };
+            __t43.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t43.idVendor = 0x04b4u16;
+            __t43.idProduct = 46856u16;
+            __t43.bcdDevice_lo = 0x0000u16;
+            __t43.bcdDevice_hi = 65535u16;
+            __t43.driver_info = US_FL_NO_ATA_1X as u64;
+            __t43
+        },
+        {
+            let mut __t44: usb_device_id = unsafe { core::mem::zeroed() };
+            __t44.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t44.idVendor = 0x04b8u16;
+            __t44.idProduct = 0x0601u16;
+            __t44.bcdDevice_lo = 0x0100u16;
+            __t44.bcdDevice_hi = 0x0100u16;
+            __t44.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t44
+        },
+        {
+            let mut __t45: usb_device_id = unsafe { core::mem::zeroed() };
+            __t45.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t45.idVendor = 0x04b8u16;
+            __t45.idProduct = 0x0602u16;
+            __t45.bcdDevice_lo = 0x0110u16;
+            __t45.bcdDevice_hi = 0x0110u16;
+            __t45.driver_info = US_FL_SINGLE_LUN as u64;
+            __t45
+        },
+        {
+            let mut __t46: usb_device_id = unsafe { core::mem::zeroed() };
+            __t46.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t46.idVendor = 0x04c5u16;
+            __t46.idProduct = 0x2028u16;
+            __t46.bcdDevice_lo = 0x0001u16;
+            __t46.bcdDevice_hi = 0x0001u16;
+            __t46.driver_info = US_FL_NOT_LOCKABLE as u64;
+            __t46
+        },
+        {
+            let mut __t47: usb_device_id = unsafe { core::mem::zeroed() };
+            __t47.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t47.idVendor = 0x04cbu16;
+            __t47.idProduct = 0x0100u16;
+            __t47.bcdDevice_lo = 0x0000u16;
+            __t47.bcdDevice_hi = 0x2210u16;
+            __t47.driver_info = (US_FL_FIX_INQUIRY | US_FL_SINGLE_LUN) as u64;
+            __t47
+        },
+        {
+            let mut __t48: usb_device_id = unsafe { core::mem::zeroed() };
+            __t48.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t48.idVendor = 0x04ceu16;
+            __t48.idProduct = 0x0002u16;
+            __t48.bcdDevice_lo = 0x0000u16;
+            __t48.bcdDevice_hi = 0x026bu16;
+            __t48.driver_info = (US_FL_FIX_CAPACITY | US_FL_BULK_IGNORE_TAG) as u64;
+            __t48
+        },
+        {
+            let mut __t49: usb_device_id = unsafe { core::mem::zeroed() };
+            __t49.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t49.idVendor = 0x04ceu16;
+            __t49.idProduct = 0x0002u16;
+            __t49.bcdDevice_lo = 0x026cu16;
+            __t49.bcdDevice_hi = 0x026cu16;
+            __t49.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t49
+        },
+        {
+            let mut __t50: usb_device_id = unsafe { core::mem::zeroed() };
+            __t50.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t50.idVendor = 0x04dau16;
+            __t50.idProduct = 0x0901u16;
+            __t50.bcdDevice_lo = 0x0100u16;
+            __t50.bcdDevice_hi = 0x0200u16;
+            __t50.driver_info = 0i32 as u64;
+            __t50
+        },
+        {
+            let mut __t51: usb_device_id = unsafe { core::mem::zeroed() };
+            __t51.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t51.idVendor = 0x04dau16;
+            __t51.idProduct = 0x0d05u16;
+            __t51.bcdDevice_lo = 0x0000u16;
+            __t51.bcdDevice_hi = 0x0000u16;
+            __t51.driver_info = 0i32 as u64;
+            __t51
+        },
+        {
+            let mut __t52: usb_device_id = unsafe { core::mem::zeroed() };
+            __t52.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t52.idVendor = 0x04dau16;
+            __t52.idProduct = 0x2372u16;
+            __t52.bcdDevice_lo = 0x0000u16;
+            __t52.bcdDevice_hi = 39321u16;
+            __t52.driver_info = (US_FL_FIX_CAPACITY | US_FL_NOT_LOCKABLE) as u64;
+            __t52
+        },
+        {
+            let mut __t53: usb_device_id = unsafe { core::mem::zeroed() };
+            __t53.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t53.idVendor = 0x04dau16;
+            __t53.idProduct = 0x2373u16;
+            __t53.bcdDevice_lo = 0x0000u16;
+            __t53.bcdDevice_hi = 39321u16;
+            __t53.driver_info = (US_FL_FIX_CAPACITY | US_FL_NOT_LOCKABLE) as u64;
+            __t53
+        },
+        {
+            let mut __t54: usb_device_id = unsafe { core::mem::zeroed() };
+            __t54.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t54.idVendor = 0x04e6u16;
+            __t54.idProduct = 0x0001u16;
+            __t54.bcdDevice_lo = 0x0200u16;
+            __t54.bcdDevice_hi = 0x0200u16;
+            __t54.driver_info = 0i32 as u64;
+            __t54
+        },
+        {
+            let mut __t55: usb_device_id = unsafe { core::mem::zeroed() };
+            __t55.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t55.idVendor = 0x04e6u16;
+            __t55.idProduct = 0x0002u16;
+            __t55.bcdDevice_lo = 0x0100u16;
+            __t55.bcdDevice_hi = 0x0100u16;
+            __t55.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t55
+        },
+        {
+            let mut __t56: usb_device_id = unsafe { core::mem::zeroed() };
+            __t56.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t56.idVendor = 0x04e6u16;
+            __t56.idProduct = 0x0005u16;
+            __t56.bcdDevice_lo = 0x0100u16;
+            __t56.bcdDevice_hi = 0x0208u16;
+            __t56.driver_info = US_FL_SINGLE_LUN as u64;
+            __t56
+        },
+        {
+            let mut __t57: usb_device_id = unsafe { core::mem::zeroed() };
+            __t57.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t57.idVendor = 0x04e6u16;
+            __t57.idProduct = 0x0006u16;
+            __t57.bcdDevice_lo = 0x0100u16;
+            __t57.bcdDevice_hi = 0x0100u16;
+            __t57.driver_info = US_FL_SINGLE_LUN as u64;
+            __t57
+        },
+        {
+            let mut __t58: usb_device_id = unsafe { core::mem::zeroed() };
+            __t58.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t58.idVendor = 0x04e6u16;
+            __t58.idProduct = 0x0006u16;
+            __t58.bcdDevice_lo = 0x0205u16;
+            __t58.bcdDevice_hi = 0x0205u16;
+            __t58.driver_info = US_FL_SINGLE_LUN as u64;
+            __t58
+        },
+        {
+            let mut __t59: usb_device_id = unsafe { core::mem::zeroed() };
+            __t59.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t59.idVendor = 0x04e6u16;
+            __t59.idProduct = 0x0007u16;
+            __t59.bcdDevice_lo = 0x0100u16;
+            __t59.bcdDevice_hi = 0x0200u16;
+            __t59.driver_info = US_FL_SINGLE_LUN as u64;
+            __t59
+        },
+        {
+            let mut __t60: usb_device_id = unsafe { core::mem::zeroed() };
+            __t60.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t60.idVendor = 0x04e6u16;
+            __t60.idProduct = 0x0009u16;
+            __t60.bcdDevice_lo = 0x0200u16;
+            __t60.bcdDevice_hi = 0x0200u16;
+            __t60.driver_info = 0i32 as u64;
+            __t60
+        },
+        {
+            let mut __t61: usb_device_id = unsafe { core::mem::zeroed() };
+            __t61.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t61.idVendor = 0x04e6u16;
+            __t61.idProduct = 0x000au16;
+            __t61.bcdDevice_lo = 0x0200u16;
+            __t61.bcdDevice_hi = 0x0200u16;
+            __t61.driver_info = 0i32 as u64;
+            __t61
+        },
+        {
+            let mut __t62: usb_device_id = unsafe { core::mem::zeroed() };
+            __t62.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t62.idVendor = 0x04e6u16;
+            __t62.idProduct = 0x000bu16;
+            __t62.bcdDevice_lo = 0x0100u16;
+            __t62.bcdDevice_hi = 0x0100u16;
+            __t62.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t62
+        },
+        {
+            let mut __t63: usb_device_id = unsafe { core::mem::zeroed() };
+            __t63.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t63.idVendor = 0x04e6u16;
+            __t63.idProduct = 0x000cu16;
+            __t63.bcdDevice_lo = 0x0100u16;
+            __t63.bcdDevice_hi = 0x0100u16;
+            __t63.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t63
+        },
+        {
+            let mut __t64: usb_device_id = unsafe { core::mem::zeroed() };
+            __t64.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t64.idVendor = 0x04e6u16;
+            __t64.idProduct = 0x000fu16;
+            __t64.bcdDevice_lo = 0x0000u16;
+            __t64.bcdDevice_hi = 39321u16;
+            __t64.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t64
+        },
+        {
+            let mut __t65: usb_device_id = unsafe { core::mem::zeroed() };
+            __t65.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t65.idVendor = 0x04e6u16;
+            __t65.idProduct = 0x0101u16;
+            __t65.bcdDevice_lo = 0x0200u16;
+            __t65.bcdDevice_hi = 0x0200u16;
+            __t65.driver_info = 0i32 as u64;
+            __t65
+        },
+        {
+            let mut __t66: usb_device_id = unsafe { core::mem::zeroed() };
+            __t66.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t66.idVendor = 0x04e8u16;
+            __t66.idProduct = 0x507cu16;
+            __t66.bcdDevice_lo = 0x0220u16;
+            __t66.bcdDevice_hi = 0x0220u16;
+            __t66.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t66
+        },
+        {
+            let mut __t67: usb_device_id = unsafe { core::mem::zeroed() };
+            __t67.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t67.idVendor = 0x04e8u16;
+            __t67.idProduct = 0x5122u16;
+            __t67.bcdDevice_lo = 0x0000u16;
+            __t67.bcdDevice_hi = 39321u16;
+            __t67.driver_info = (US_FL_MAX_SECTORS_64 | US_FL_BULK_IGNORE_TAG) as u64;
+            __t67
+        },
+        {
+            let mut __t68: usb_device_id = unsafe { core::mem::zeroed() };
+            __t68.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t68.idVendor = 0x04e8u16;
+            __t68.idProduct = 0x5136u16;
+            __t68.bcdDevice_lo = 0x0000u16;
+            __t68.bcdDevice_hi = 39321u16;
+            __t68.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t68
+        },
+        {
+            let mut __t69: usb_device_id = unsafe { core::mem::zeroed() };
+            __t69.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t69.idVendor = 0x04fcu16;
+            __t69.idProduct = 32962u16;
+            __t69.bcdDevice_lo = 0x0100u16;
+            __t69.bcdDevice_hi = 0x0100u16;
+            __t69.driver_info = US_FL_BULK32 as u64;
+            __t69
+        },
+        {
+            let mut __t70: usb_device_id = unsafe { core::mem::zeroed() };
+            __t70.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t70.idVendor = 0x050du16;
+            __t70.idProduct = 0x0115u16;
+            __t70.bcdDevice_lo = 0x0133u16;
+            __t70.bcdDevice_hi = 0x0133u16;
+            __t70.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t70
+        },
+        {
+            let mut __t71: usb_device_id = unsafe { core::mem::zeroed() };
+            __t71.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t71.idVendor = 0x0525u16;
+            __t71.idProduct = 41280u16;
+            __t71.bcdDevice_lo = 0x0100u16;
+            __t71.bcdDevice_hi = 0x0100u16;
+            __t71.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t71
+        },
+        {
+            let mut __t72: usb_device_id = unsafe { core::mem::zeroed() };
+            __t72.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t72.idVendor = 0x0525u16;
+            __t72.idProduct = 42149u16;
+            __t72.bcdDevice_lo = 0x0000u16;
+            __t72.bcdDevice_hi = 39321u16;
+            __t72.driver_info = US_FL_CAPACITY_OK as u64;
+            __t72
+        },
+        {
+            let mut __t73: usb_device_id = unsafe { core::mem::zeroed() };
+            __t73.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t73.idVendor = 0x052bu16;
+            __t73.idProduct = 0x1801u16;
+            __t73.bcdDevice_lo = 0x0100u16;
+            __t73.bcdDevice_hi = 0x0100u16;
+            __t73.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t73
+        },
+        {
+            let mut __t74: usb_device_id = unsafe { core::mem::zeroed() };
+            __t74.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t74.idVendor = 0x052bu16;
+            __t74.idProduct = 0x1804u16;
+            __t74.bcdDevice_lo = 0x0100u16;
+            __t74.bcdDevice_hi = 0x0100u16;
+            __t74.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t74
+        },
+        {
+            let mut __t75: usb_device_id = unsafe { core::mem::zeroed() };
+            __t75.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t75.idVendor = 0x052bu16;
+            __t75.idProduct = 0x1807u16;
+            __t75.bcdDevice_lo = 0x0100u16;
+            __t75.bcdDevice_hi = 0x0100u16;
+            __t75.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t75
+        },
+        {
+            let mut __t76: usb_device_id = unsafe { core::mem::zeroed() };
+            __t76.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t76.idVendor = 0x052bu16;
+            __t76.idProduct = 0x1905u16;
+            __t76.bcdDevice_lo = 0x0100u16;
+            __t76.bcdDevice_hi = 0x0100u16;
+            __t76.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t76
+        },
+        {
+            let mut __t77: usb_device_id = unsafe { core::mem::zeroed() };
+            __t77.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t77.idVendor = 0x052bu16;
+            __t77.idProduct = 0x1911u16;
+            __t77.bcdDevice_lo = 0x0100u16;
+            __t77.bcdDevice_hi = 0x0100u16;
+            __t77.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t77
+        },
+        {
+            let mut __t78: usb_device_id = unsafe { core::mem::zeroed() };
+            __t78.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t78.idVendor = 0x054cu16;
+            __t78.idProduct = 0x0010u16;
+            __t78.bcdDevice_lo = 0x0106u16;
+            __t78.bcdDevice_hi = 0x0450u16;
+            __t78.driver_info = (US_FL_SINGLE_LUN | US_FL_NOT_LOCKABLE
+                | US_FL_NO_WP_DETECT) as u64;
+            __t78
+        },
+        {
+            let mut __t79: usb_device_id = unsafe { core::mem::zeroed() };
+            __t79.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t79.idVendor = 0x054cu16;
+            __t79.idProduct = 0x0010u16;
+            __t79.bcdDevice_lo = 0x0500u16;
+            __t79.bcdDevice_hi = 0x0610u16;
+            __t79.driver_info = US_FL_SINGLE_LUN as u64;
+            __t79
+        },
+        {
+            let mut __t80: usb_device_id = unsafe { core::mem::zeroed() };
+            __t80.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t80.idVendor = 0x054cu16;
+            __t80.idProduct = 0x0025u16;
+            __t80.bcdDevice_lo = 0x0100u16;
+            __t80.bcdDevice_hi = 0x0100u16;
+            __t80.driver_info = US_FL_SINGLE_LUN as u64;
+            __t80
+        },
+        {
+            let mut __t81: usb_device_id = unsafe { core::mem::zeroed() };
+            __t81.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t81.idVendor = 0x054cu16;
+            __t81.idProduct = 0x002cu16;
+            __t81.bcdDevice_lo = 0x0501u16;
+            __t81.bcdDevice_hi = 0x2000u16;
+            __t81.driver_info = US_FL_SINGLE_LUN as u64;
+            __t81
+        },
+        {
+            let mut __t82: usb_device_id = unsafe { core::mem::zeroed() };
+            __t82.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t82.idVendor = 0x054cu16;
+            __t82.idProduct = 0x002du16;
+            __t82.bcdDevice_lo = 0x0100u16;
+            __t82.bcdDevice_hi = 0x0100u16;
+            __t82.driver_info = US_FL_SINGLE_LUN as u64;
+            __t82
+        },
+        {
+            let mut __t83: usb_device_id = unsafe { core::mem::zeroed() };
+            __t83.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t83.idVendor = 0x054cu16;
+            __t83.idProduct = 0x002eu16;
+            __t83.bcdDevice_lo = 0x0106u16;
+            __t83.bcdDevice_hi = 0x0310u16;
+            __t83.driver_info = US_FL_SINGLE_LUN as u64;
+            __t83
+        },
+        {
+            let mut __t84: usb_device_id = unsafe { core::mem::zeroed() };
+            __t84.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t84.idVendor = 0x054cu16;
+            __t84.idProduct = 0x002eu16;
+            __t84.bcdDevice_lo = 0x0500u16;
+            __t84.bcdDevice_hi = 0x0500u16;
+            __t84.driver_info = US_FL_SINGLE_LUN as u64;
+            __t84
+        },
+        {
+            let mut __t85: usb_device_id = unsafe { core::mem::zeroed() };
+            __t85.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t85.idVendor = 0x054cu16;
+            __t85.idProduct = 0x0032u16;
+            __t85.bcdDevice_lo = 0x0000u16;
+            __t85.bcdDevice_hi = 39321u16;
+            __t85.driver_info = US_FL_SINGLE_LUN as u64;
+            __t85
+        },
+        {
+            let mut __t86: usb_device_id = unsafe { core::mem::zeroed() };
+            __t86.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t86.idVendor = 0x054cu16;
+            __t86.idProduct = 0x0058u16;
+            __t86.bcdDevice_lo = 0x0000u16;
+            __t86.bcdDevice_hi = 39321u16;
+            __t86.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t86
+        },
+        {
+            let mut __t87: usb_device_id = unsafe { core::mem::zeroed() };
+            __t87.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t87.idVendor = 0x054cu16;
+            __t87.idProduct = 0x0069u16;
+            __t87.bcdDevice_lo = 0x0000u16;
+            __t87.bcdDevice_hi = 39321u16;
+            __t87.driver_info = US_FL_SINGLE_LUN as u64;
+            __t87
+        },
+        {
+            let mut __t88: usb_device_id = unsafe { core::mem::zeroed() };
+            __t88.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t88.idVendor = 0x054cu16;
+            __t88.idProduct = 0x006du16;
+            __t88.bcdDevice_lo = 0x0000u16;
+            __t88.bcdDevice_hi = 39321u16;
+            __t88.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t88
+        },
+        {
+            let mut __t89: usb_device_id = unsafe { core::mem::zeroed() };
+            __t89.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t89.idVendor = 0x054cu16;
+            __t89.idProduct = 0x0099u16;
+            __t89.bcdDevice_lo = 0x0000u16;
+            __t89.bcdDevice_hi = 39321u16;
+            __t89.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t89
+        },
+        {
+            let mut __t90: usb_device_id = unsafe { core::mem::zeroed() };
+            __t90.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t90.idVendor = 0x054cu16;
+            __t90.idProduct = 0x016au16;
+            __t90.bcdDevice_lo = 0x0000u16;
+            __t90.bcdDevice_hi = 39321u16;
+            __t90.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t90
+        },
+        {
+            let mut __t91: usb_device_id = unsafe { core::mem::zeroed() };
+            __t91.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t91.idVendor = 0x054cu16;
+            __t91.idProduct = 0x02a5u16;
+            __t91.bcdDevice_lo = 0x0100u16;
+            __t91.bcdDevice_hi = 0x0100u16;
+            __t91.driver_info = US_FL_NO_READ_CAPACITY_16 as u64;
+            __t91
+        },
+        {
+            let mut __t92: usb_device_id = unsafe { core::mem::zeroed() };
+            __t92.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t92.idVendor = 0x055du16;
+            __t92.idProduct = 0x2020u16;
+            __t92.bcdDevice_lo = 0x0000u16;
+            __t92.bcdDevice_hi = 0x0210u16;
+            __t92.driver_info = US_FL_SINGLE_LUN as u64;
+            __t92
+        },
+        {
+            let mut __t93: usb_device_id = unsafe { core::mem::zeroed() };
+            __t93.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t93.idVendor = 0x057bu16;
+            __t93.idProduct = 0x0000u16;
+            __t93.bcdDevice_lo = 0x0000u16;
+            __t93.bcdDevice_hi = 0x0299u16;
+            __t93.driver_info = US_FL_SINGLE_LUN as u64;
+            __t93
+        },
+        {
+            let mut __t94: usb_device_id = unsafe { core::mem::zeroed() };
+            __t94.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t94.idVendor = 0x057bu16;
+            __t94.idProduct = 0x0022u16;
+            __t94.bcdDevice_lo = 0x0000u16;
+            __t94.bcdDevice_hi = 39321u16;
+            __t94.driver_info = 0i32 as u64;
+            __t94
+        },
+        {
+            let mut __t95: usb_device_id = unsafe { core::mem::zeroed() };
+            __t95.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t95.idVendor = 0x058fu16;
+            __t95.idProduct = 0x6387u16;
+            __t95.bcdDevice_lo = 0x0141u16;
+            __t95.bcdDevice_hi = 0x0141u16;
+            __t95.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t95
+        },
+        {
+            let mut __t96: usb_device_id = unsafe { core::mem::zeroed() };
+            __t96.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t96.idVendor = 0x0595u16;
+            __t96.idProduct = 0x4343u16;
+            __t96.bcdDevice_lo = 0x0000u16;
+            __t96.bcdDevice_hi = 0x2210u16;
+            __t96.driver_info = 0i32 as u64;
+            __t96
+        },
+        {
+            let mut __t97: usb_device_id = unsafe { core::mem::zeroed() };
+            __t97.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t97.idVendor = 0x059bu16;
+            __t97.idProduct = 0x0001u16;
+            __t97.bcdDevice_lo = 0x0100u16;
+            __t97.bcdDevice_hi = 0x0100u16;
+            __t97.driver_info = US_FL_SINGLE_LUN as u64;
+            __t97
+        },
+        {
+            let mut __t98: usb_device_id = unsafe { core::mem::zeroed() };
+            __t98.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t98.idVendor = 0x059bu16;
+            __t98.idProduct = 0x0040u16;
+            __t98.bcdDevice_lo = 0x0100u16;
+            __t98.bcdDevice_hi = 0x0100u16;
+            __t98.driver_info = US_FL_SINGLE_LUN as u64;
+            __t98
+        },
+        {
+            let mut __t99: usb_device_id = unsafe { core::mem::zeroed() };
+            __t99.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32)) as u16;
+            __t99.idVendor = 0x059fu16;
+            __t99.idProduct = 0x0643u16;
+            __t99.bcdDevice_lo = 0x0000u16;
+            __t99.bcdDevice_hi = 0x0000u16;
+            __t99.driver_info = US_FL_GO_SLOW as u64;
+            __t99
+        },
+        {
+            let mut __t100: usb_device_id = unsafe { core::mem::zeroed() };
+            __t100.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t100.idVendor = 0x059fu16;
+            __t100.idProduct = 0x0651u16;
+            __t100.bcdDevice_lo = 0x0000u16;
+            __t100.bcdDevice_hi = 0x0000u16;
+            __t100.driver_info = US_FL_NO_WP_DETECT as u64;
+            __t100
+        },
+        {
+            let mut __t101: usb_device_id = unsafe { core::mem::zeroed() };
+            __t101.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t101.idVendor = 0x05abu16;
+            __t101.idProduct = 0x0060u16;
+            __t101.bcdDevice_lo = 0x1104u16;
+            __t101.bcdDevice_hi = 0x1110u16;
+            __t101.driver_info = US_FL_NEED_OVERRIDE as u64;
+            __t101
+        },
+        {
+            let mut __t102: usb_device_id = unsafe { core::mem::zeroed() };
+            __t102.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t102.idVendor = 0x05acu16;
+            __t102.idProduct = 0x1202u16;
+            __t102.bcdDevice_lo = 0x0000u16;
+            __t102.bcdDevice_hi = 39321u16;
+            __t102.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t102
+        },
+        {
+            let mut __t103: usb_device_id = unsafe { core::mem::zeroed() };
+            __t103.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t103.idVendor = 0x05acu16;
+            __t103.idProduct = 0x1203u16;
+            __t103.bcdDevice_lo = 0x0000u16;
+            __t103.bcdDevice_hi = 39321u16;
+            __t103.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t103
+        },
+        {
+            let mut __t104: usb_device_id = unsafe { core::mem::zeroed() };
+            __t104.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t104.idVendor = 0x05acu16;
+            __t104.idProduct = 0x1204u16;
+            __t104.bcdDevice_lo = 0x0000u16;
+            __t104.bcdDevice_hi = 39321u16;
+            __t104.driver_info = (US_FL_FIX_CAPACITY | US_FL_NOT_LOCKABLE) as u64;
+            __t104
+        },
+        {
+            let mut __t105: usb_device_id = unsafe { core::mem::zeroed() };
+            __t105.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t105.idVendor = 0x05acu16;
+            __t105.idProduct = 0x1205u16;
+            __t105.bcdDevice_lo = 0x0000u16;
+            __t105.bcdDevice_hi = 39321u16;
+            __t105.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t105
+        },
+        {
+            let mut __t106: usb_device_id = unsafe { core::mem::zeroed() };
+            __t106.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t106.idVendor = 0x05acu16;
+            __t106.idProduct = 0x120au16;
+            __t106.bcdDevice_lo = 0x0000u16;
+            __t106.bcdDevice_hi = 39321u16;
+            __t106.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t106
+        },
+        {
+            let mut __t107: usb_device_id = unsafe { core::mem::zeroed() };
+            __t107.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t107.idVendor = 0x05c6u16;
+            __t107.idProduct = 0x1000u16;
+            __t107.bcdDevice_lo = 0x0000u16;
+            __t107.bcdDevice_hi = 39321u16;
+            __t107.driver_info = 0i32 as u64;
+            __t107
+        },
+        {
+            let mut __t108: usb_device_id = unsafe { core::mem::zeroed() };
+            __t108.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t108.idVendor = 0x05dcu16;
+            __t108.idProduct = 45058u16;
+            __t108.bcdDevice_lo = 0x0000u16;
+            __t108.bcdDevice_hi = 0x0113u16;
+            __t108.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t108
+        },
+        {
+            let mut __t109: usb_device_id = unsafe { core::mem::zeroed() };
+            __t109.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t109.idVendor = 0x05e3u16;
+            __t109.idProduct = 0x0701u16;
+            __t109.bcdDevice_lo = 0x0000u16;
+            __t109.bcdDevice_hi = 65535u16;
+            __t109.driver_info = (US_FL_GO_SLOW | US_FL_MAX_SECTORS_64
+                | US_FL_IGNORE_RESIDUE) as u64;
+            __t109
+        },
+        {
+            let mut __t110: usb_device_id = unsafe { core::mem::zeroed() };
+            __t110.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t110.idVendor = 0x05e3u16;
+            __t110.idProduct = 0x0702u16;
+            __t110.bcdDevice_lo = 0x0000u16;
+            __t110.bcdDevice_hi = 65535u16;
+            __t110.driver_info = (US_FL_GO_SLOW | US_FL_MAX_SECTORS_64
+                | US_FL_IGNORE_RESIDUE) as u64;
+            __t110
+        },
+        {
+            let mut __t111: usb_device_id = unsafe { core::mem::zeroed() };
+            __t111.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t111.idVendor = 0x05e3u16;
+            __t111.idProduct = 0x0723u16;
+            __t111.bcdDevice_lo = 37969u16;
+            __t111.bcdDevice_hi = 37969u16;
+            __t111.driver_info = US_FL_SANE_SENSE as u64;
+            __t111
+        },
+        {
+            let mut __t112: usb_device_id = unsafe { core::mem::zeroed() };
+            __t112.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t112.idVendor = 0x0603u16;
+            __t112.idProduct = 34321u16;
+            __t112.bcdDevice_lo = 0x0000u16;
+            __t112.bcdDevice_hi = 65535u16;
+            __t112.driver_info = US_FL_BULK_IGNORE_TAG as u64;
+            __t112
+        },
+        {
+            let mut __t113: usb_device_id = unsafe { core::mem::zeroed() };
+            __t113.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t113.idVendor = 0x0636u16;
+            __t113.idProduct = 0x0003u16;
+            __t113.bcdDevice_lo = 0x0000u16;
+            __t113.bcdDevice_hi = 39321u16;
+            __t113.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t113
+        },
+        {
+            let mut __t114: usb_device_id = unsafe { core::mem::zeroed() };
+            __t114.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t114.idVendor = 0x0644u16;
+            __t114.idProduct = 0x0000u16;
+            __t114.bcdDevice_lo = 0x0100u16;
+            __t114.bcdDevice_hi = 0x0100u16;
+            __t114.driver_info = 0i32 as u64;
+            __t114
+        },
+        {
+            let mut __t115: usb_device_id = unsafe { core::mem::zeroed() };
+            __t115.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t115.idVendor = 0x066fu16;
+            __t115.idProduct = 32768u16;
+            __t115.bcdDevice_lo = 0x0001u16;
+            __t115.bcdDevice_hi = 0x0001u16;
+            __t115.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t115
+        },
+        {
+            let mut __t116: usb_device_id = unsafe { core::mem::zeroed() };
+            __t116.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t116.idVendor = 0x067bu16;
+            __t116.idProduct = 0x1063u16;
+            __t116.bcdDevice_lo = 0x0100u16;
+            __t116.bcdDevice_hi = 0x0100u16;
+            __t116.driver_info = US_FL_BAD_SENSE as u64;
+            __t116
+        },
+        {
+            let mut __t117: usb_device_id = unsafe { core::mem::zeroed() };
+            __t117.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t117.idVendor = 0x067bu16;
+            __t117.idProduct = 0x2317u16;
+            __t117.bcdDevice_lo = 0x0001u16;
+            __t117.bcdDevice_hi = 0x001u16;
+            __t117.driver_info = US_FL_NOT_LOCKABLE as u64;
+            __t117
+        },
+        {
+            let mut __t118: usb_device_id = unsafe { core::mem::zeroed() };
+            __t118.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t118.idVendor = 0x067bu16;
+            __t118.idProduct = 0x2507u16;
+            __t118.bcdDevice_lo = 0x0001u16;
+            __t118.bcdDevice_hi = 0x0100u16;
+            __t118.driver_info = (US_FL_FIX_CAPACITY | US_FL_GO_SLOW) as u64;
+            __t118
+        },
+        {
+            let mut __t119: usb_device_id = unsafe { core::mem::zeroed() };
+            __t119.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t119.idVendor = 0x067bu16;
+            __t119.idProduct = 0x3507u16;
+            __t119.bcdDevice_lo = 0x0001u16;
+            __t119.bcdDevice_hi = 0x0101u16;
+            __t119.driver_info = (US_FL_FIX_CAPACITY | US_FL_GO_SLOW) as u64;
+            __t119
+        },
+        {
+            let mut __t120: usb_device_id = unsafe { core::mem::zeroed() };
+            __t120.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t120.idVendor = 0x0686u16;
+            __t120.idProduct = 0x4011u16;
+            __t120.bcdDevice_lo = 0x0001u16;
+            __t120.bcdDevice_hi = 0x0001u16;
+            __t120.driver_info = 0i32 as u64;
+            __t120
+        },
+        {
+            let mut __t121: usb_device_id = unsafe { core::mem::zeroed() };
+            __t121.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t121.idVendor = 0x0686u16;
+            __t121.idProduct = 0x4017u16;
+            __t121.bcdDevice_lo = 0x0001u16;
+            __t121.bcdDevice_hi = 0x0001u16;
+            __t121.driver_info = 0i32 as u64;
+            __t121
+        },
+        {
+            let mut __t122: usb_device_id = unsafe { core::mem::zeroed() };
+            __t122.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t122.idVendor = 0x0693u16;
+            __t122.idProduct = 0x0005u16;
+            __t122.bcdDevice_lo = 0x0100u16;
+            __t122.bcdDevice_hi = 0x0100u16;
+            __t122.driver_info = 0i32 as u64;
+            __t122
+        },
+        {
+            let mut __t123: usb_device_id = unsafe { core::mem::zeroed() };
+            __t123.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t123.idVendor = 0x069bu16;
+            __t123.idProduct = 0x3004u16;
+            __t123.bcdDevice_lo = 0x0001u16;
+            __t123.bcdDevice_hi = 0x0001u16;
+            __t123.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t123
+        },
+        {
+            let mut __t124: usb_device_id = unsafe { core::mem::zeroed() };
+            __t124.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t124.idVendor = 0x06cau16;
+            __t124.idProduct = 0x2003u16;
+            __t124.bcdDevice_lo = 0x0100u16;
+            __t124.bcdDevice_hi = 0x0100u16;
+            __t124.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t124
+        },
+        {
+            let mut __t125: usb_device_id = unsafe { core::mem::zeroed() };
+            __t125.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t125.idVendor = 0x071bu16;
+            __t125.idProduct = 0x3203u16;
+            __t125.bcdDevice_lo = 0x0000u16;
+            __t125.bcdDevice_hi = 0x0000u16;
+            __t125.driver_info = (US_FL_NO_WP_DETECT | US_FL_MAX_SECTORS_64
+                | US_FL_NO_READ_CAPACITY_16) as u64;
+            __t125
+        },
+        {
+            let mut __t126: usb_device_id = unsafe { core::mem::zeroed() };
+            __t126.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t126.idVendor = 0x071bu16;
+            __t126.idProduct = 0x32bbu16;
+            __t126.bcdDevice_lo = 0x0000u16;
+            __t126.bcdDevice_hi = 0x0000u16;
+            __t126.driver_info = (US_FL_NO_WP_DETECT | US_FL_MAX_SECTORS_64) as u64;
+            __t126
+        },
+        {
+            let mut __t127: usb_device_id = unsafe { core::mem::zeroed() };
+            __t127.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t127.idVendor = 0x071bu16;
+            __t127.idProduct = 0x3203u16;
+            __t127.bcdDevice_lo = 0x0100u16;
+            __t127.bcdDevice_hi = 0x0100u16;
+            __t127.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t127
+        },
+        {
+            let mut __t128: usb_device_id = unsafe { core::mem::zeroed() };
+            __t128.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t128.idVendor = 0x0727u16;
+            __t128.idProduct = 0x0306u16;
+            __t128.bcdDevice_lo = 0x0100u16;
+            __t128.bcdDevice_hi = 0x0100u16;
+            __t128.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t128
+        },
+        {
+            let mut __t129: usb_device_id = unsafe { core::mem::zeroed() };
+            __t129.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t129.idVendor = 0x0781u16;
+            __t129.idProduct = 0x0001u16;
+            __t129.bcdDevice_lo = 0x0200u16;
+            __t129.bcdDevice_hi = 0x0200u16;
+            __t129.driver_info = US_FL_SINGLE_LUN as u64;
+            __t129
+        },
+        {
+            let mut __t130: usb_device_id = unsafe { core::mem::zeroed() };
+            __t130.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t130.idVendor = 0x0781u16;
+            __t130.idProduct = 0x0002u16;
+            __t130.bcdDevice_lo = 0x0009u16;
+            __t130.bcdDevice_hi = 0x0009u16;
+            __t130.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t130
+        },
+        {
+            let mut __t131: usb_device_id = unsafe { core::mem::zeroed() };
+            __t131.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t131.idVendor = 0x0781u16;
+            __t131.idProduct = 0x0100u16;
+            __t131.bcdDevice_lo = 0x0100u16;
+            __t131.bcdDevice_hi = 0x0100u16;
+            __t131.driver_info = US_FL_SINGLE_LUN as u64;
+            __t131
+        },
+        {
+            let mut __t132: usb_device_id = unsafe { core::mem::zeroed() };
+            __t132.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t132.idVendor = 0x07abu16;
+            __t132.idProduct = 64717u16;
+            __t132.bcdDevice_lo = 0x0000u16;
+            __t132.bcdDevice_hi = 39321u16;
+            __t132.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t132
+        },
+        {
+            let mut __t133: usb_device_id = unsafe { core::mem::zeroed() };
+            __t133.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t133.idVendor = 0x07afu16;
+            __t133.idProduct = 0x0004u16;
+            __t133.bcdDevice_lo = 0x0100u16;
+            __t133.bcdDevice_hi = 0x0133u16;
+            __t133.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t133
+        },
+        {
+            let mut __t134: usb_device_id = unsafe { core::mem::zeroed() };
+            __t134.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t134.idVendor = 0x07afu16;
+            __t134.idProduct = 0x0005u16;
+            __t134.bcdDevice_lo = 0x0100u16;
+            __t134.bcdDevice_hi = 0x0100u16;
+            __t134.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t134
+        },
+        {
+            let mut __t135: usb_device_id = unsafe { core::mem::zeroed() };
+            __t135.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t135.idVendor = 0x07afu16;
+            __t135.idProduct = 0x0006u16;
+            __t135.bcdDevice_lo = 0x0100u16;
+            __t135.bcdDevice_hi = 0x0100u16;
+            __t135.driver_info = US_FL_SINGLE_LUN as u64;
+            __t135
+        },
+        {
+            let mut __t136: usb_device_id = unsafe { core::mem::zeroed() };
+            __t136.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t136.idVendor = 0x07c4u16;
+            __t136.idProduct = 41984u16;
+            __t136.bcdDevice_lo = 0x0000u16;
+            __t136.bcdDevice_hi = 65535u16;
+            __t136.driver_info = (US_FL_FIX_INQUIRY | US_FL_FIX_CAPACITY) as u64;
+            __t136
+        },
+        {
+            let mut __t137: usb_device_id = unsafe { core::mem::zeroed() };
+            __t137.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t137.idVendor = 0x07c4u16;
+            __t137.idProduct = 42149u16;
+            __t137.bcdDevice_lo = 0x0000u16;
+            __t137.bcdDevice_hi = 65535u16;
+            __t137.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_MAX_SECTORS_64) as u64;
+            __t137
+        },
+        {
+            let mut __t138: usb_device_id = unsafe { core::mem::zeroed() };
+            __t138.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t138.idVendor = 0x07cfu16;
+            __t138.idProduct = 0x1001u16;
+            __t138.bcdDevice_lo = 0x1000u16;
+            __t138.bcdDevice_hi = 39321u16;
+            __t138.driver_info = (US_FL_NEED_OVERRIDE | US_FL_FIX_INQUIRY) as u64;
+            __t138
+        },
+        {
+            let mut __t139: usb_device_id = unsafe { core::mem::zeroed() };
+            __t139.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t139.idVendor = 0x07cfu16;
+            __t139.idProduct = 0x1167u16;
+            __t139.bcdDevice_lo = 0x0100u16;
+            __t139.bcdDevice_hi = 0x0100u16;
+            __t139.driver_info = 0i32 as u64;
+            __t139
+        },
+        {
+            let mut __t140: usb_device_id = unsafe { core::mem::zeroed() };
+            __t140.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t140.idVendor = 0x0839u16;
+            __t140.idProduct = 0x000au16;
+            __t140.bcdDevice_lo = 0x0001u16;
+            __t140.bcdDevice_hi = 0x0001u16;
+            __t140.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t140
+        },
+        {
+            let mut __t141: usb_device_id = unsafe { core::mem::zeroed() };
+            __t141.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t141.idVendor = 0x0840u16;
+            __t141.idProduct = 0x0082u16;
+            __t141.bcdDevice_lo = 0x0001u16;
+            __t141.bcdDevice_hi = 0x0001u16;
+            __t141.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t141
+        },
+        {
+            let mut __t142: usb_device_id = unsafe { core::mem::zeroed() };
+            __t142.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t142.idVendor = 0x0840u16;
+            __t142.idProduct = 0x0084u16;
+            __t142.bcdDevice_lo = 0x0001u16;
+            __t142.bcdDevice_hi = 0x0001u16;
+            __t142.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t142
+        },
+        {
+            let mut __t143: usb_device_id = unsafe { core::mem::zeroed() };
+            __t143.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t143.idVendor = 0x0840u16;
+            __t143.idProduct = 0x0085u16;
+            __t143.bcdDevice_lo = 0x0001u16;
+            __t143.bcdDevice_hi = 0x0001u16;
+            __t143.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t143
+        },
+        {
+            let mut __t144: usb_device_id = unsafe { core::mem::zeroed() };
+            __t144.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t144.idVendor = 0x084bu16;
+            __t144.idProduct = 40961u16;
+            __t144.bcdDevice_lo = 0x0000u16;
+            __t144.bcdDevice_hi = 39321u16;
+            __t144.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t144
+        },
+        {
+            let mut __t145: usb_device_id = unsafe { core::mem::zeroed() };
+            __t145.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t145.idVendor = 0x084du16;
+            __t145.idProduct = 0x0011u16;
+            __t145.bcdDevice_lo = 0x0110u16;
+            __t145.bcdDevice_hi = 0x0110u16;
+            __t145.driver_info = US_FL_BULK32 as u64;
+            __t145
+        },
+        {
+            let mut __t146: usb_device_id = unsafe { core::mem::zeroed() };
+            __t146.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t146.idVendor = 0x0851u16;
+            __t146.idProduct = 0x1542u16;
+            __t146.bcdDevice_lo = 0x0002u16;
+            __t146.bcdDevice_hi = 0x0002u16;
+            __t146.driver_info = 0i32 as u64;
+            __t146
+        },
+        {
+            let mut __t147: usb_device_id = unsafe { core::mem::zeroed() };
+            __t147.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t147.idVendor = 0x0851u16;
+            __t147.idProduct = 0x1543u16;
+            __t147.bcdDevice_lo = 0x0200u16;
+            __t147.bcdDevice_hi = 0x0200u16;
+            __t147.driver_info = US_FL_NOT_LOCKABLE as u64;
+            __t147
+        },
+        {
+            let mut __t148: usb_device_id = unsafe { core::mem::zeroed() };
+            __t148.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t148.idVendor = 0x085au16;
+            __t148.idProduct = 0x0026u16;
+            __t148.bcdDevice_lo = 0x0100u16;
+            __t148.bcdDevice_hi = 0x0133u16;
+            __t148.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t148
+        },
+        {
+            let mut __t149: usb_device_id = unsafe { core::mem::zeroed() };
+            __t149.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t149.idVendor = 0x085au16;
+            __t149.idProduct = 0x0028u16;
+            __t149.bcdDevice_lo = 0x0100u16;
+            __t149.bcdDevice_hi = 0x0133u16;
+            __t149.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t149
+        },
+        {
+            let mut __t150: usb_device_id = unsafe { core::mem::zeroed() };
+            __t150.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t150.idVendor = 0x08bdu16;
+            __t150.idProduct = 0x1100u16;
+            __t150.bcdDevice_lo = 0x0000u16;
+            __t150.bcdDevice_hi = 0x0000u16;
+            __t150.driver_info = US_FL_SINGLE_LUN as u64;
+            __t150
+        },
+        {
+            let mut __t151: usb_device_id = unsafe { core::mem::zeroed() };
+            __t151.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t151.idVendor = 0x08cau16;
+            __t151.idProduct = 0x3103u16;
+            __t151.bcdDevice_lo = 0x0100u16;
+            __t151.bcdDevice_hi = 0x0100u16;
+            __t151.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t151
+        },
+        {
+            let mut __t152: usb_device_id = unsafe { core::mem::zeroed() };
+            __t152.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t152.idVendor = 0x090au16;
+            __t152.idProduct = 0x1001u16;
+            __t152.bcdDevice_lo = 0x0100u16;
+            __t152.bcdDevice_hi = 0x0100u16;
+            __t152.driver_info = US_FL_NEED_OVERRIDE as u64;
+            __t152
+        },
+        {
+            let mut __t153: usb_device_id = unsafe { core::mem::zeroed() };
+            __t153.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t153.idVendor = 0x090au16;
+            __t153.idProduct = 0x1050u16;
+            __t153.bcdDevice_lo = 0x0100u16;
+            __t153.bcdDevice_hi = 0x0100u16;
+            __t153.driver_info = 0i32 as u64;
+            __t153
+        },
+        {
+            let mut __t154: usb_device_id = unsafe { core::mem::zeroed() };
+            __t154.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t154.idVendor = 0x090au16;
+            __t154.idProduct = 0x1200u16;
+            __t154.bcdDevice_lo = 0x0000u16;
+            __t154.bcdDevice_hi = 39321u16;
+            __t154.driver_info = 0i32 as u64;
+            __t154
+        },
+        {
+            let mut __t155: usb_device_id = unsafe { core::mem::zeroed() };
+            __t155.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t155.idVendor = 0x090cu16;
+            __t155.idProduct = 0x1132u16;
+            __t155.bcdDevice_lo = 0x0000u16;
+            __t155.bcdDevice_hi = 65535u16;
+            __t155.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t155
+        },
+        {
+            let mut __t156: usb_device_id = unsafe { core::mem::zeroed() };
+            __t156.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t156.idVendor = 0x090cu16;
+            __t156.idProduct = 0x3350u16;
+            __t156.bcdDevice_lo = 0x0000u16;
+            __t156.bcdDevice_hi = 65535u16;
+            __t156.driver_info = US_FL_BAD_SENSE as u64;
+            __t156
+        },
+        {
+            let mut __t157: usb_device_id = unsafe { core::mem::zeroed() };
+            __t157.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t157.idVendor = 0x090cu16;
+            __t157.idProduct = 0x6000u16;
+            __t157.bcdDevice_lo = 0x0100u16;
+            __t157.bcdDevice_hi = 0x0100u16;
+            __t157.driver_info = US_FL_INITIAL_READ10 as u64;
+            __t157
+        },
+        {
+            let mut __t158: usb_device_id = unsafe { core::mem::zeroed() };
+            __t158.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t158.idVendor = 0x0951u16;
+            __t158.idProduct = 0x1697u16;
+            __t158.bcdDevice_lo = 0x0100u16;
+            __t158.bcdDevice_hi = 0x0100u16;
+            __t158.driver_info = US_FL_NO_WP_DETECT as u64;
+            __t158
+        },
+        {
+            let mut __t159: usb_device_id = unsafe { core::mem::zeroed() };
+            __t159.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t159.idVendor = 0x0a17u16;
+            __t159.idProduct = 0x0004u16;
+            __t159.bcdDevice_lo = 0x1000u16;
+            __t159.bcdDevice_hi = 0x1000u16;
+            __t159.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t159
+        },
+        {
+            let mut __t160: usb_device_id = unsafe { core::mem::zeroed() };
+            __t160.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t160.idVendor = 0x0aceu16;
+            __t160.idProduct = 0x2011u16;
+            __t160.bcdDevice_lo = 0x0101u16;
+            __t160.bcdDevice_hi = 0x0101u16;
+            __t160.driver_info = US_FL_IGNORE_DEVICE as u64;
+            __t160
+        },
+        {
+            let mut __t161: usb_device_id = unsafe { core::mem::zeroed() };
+            __t161.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t161.idVendor = 0x0aceu16;
+            __t161.idProduct = 0x20ffu16;
+            __t161.bcdDevice_lo = 0x0101u16;
+            __t161.bcdDevice_hi = 0x0101u16;
+            __t161.driver_info = US_FL_IGNORE_DEVICE as u64;
+            __t161
+        },
+        {
+            let mut __t162: usb_device_id = unsafe { core::mem::zeroed() };
+            __t162.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t162.idVendor = 0x0af0u16;
+            __t162.idProduct = 0x6971u16;
+            __t162.bcdDevice_lo = 0x0000u16;
+            __t162.bcdDevice_hi = 39321u16;
+            __t162.driver_info = 0i32 as u64;
+            __t162
+        },
+        {
+            let mut __t163: usb_device_id = unsafe { core::mem::zeroed() };
+            __t163.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t163.idVendor = 0x0af0u16;
+            __t163.idProduct = 0x7401u16;
+            __t163.bcdDevice_lo = 0x0000u16;
+            __t163.bcdDevice_hi = 0x0000u16;
+            __t163.driver_info = 0i32 as u64;
+            __t163
+        },
+        {
+            let mut __t164: usb_device_id = unsafe { core::mem::zeroed() };
+            __t164.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t164.idVendor = 0x0af0u16;
+            __t164.idProduct = 0x7501u16;
+            __t164.bcdDevice_lo = 0x0000u16;
+            __t164.bcdDevice_hi = 0x0000u16;
+            __t164.driver_info = 0i32 as u64;
+            __t164
+        },
+        {
+            let mut __t165: usb_device_id = unsafe { core::mem::zeroed() };
+            __t165.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t165.idVendor = 0x0af0u16;
+            __t165.idProduct = 0x7701u16;
+            __t165.bcdDevice_lo = 0x0000u16;
+            __t165.bcdDevice_hi = 0x0000u16;
+            __t165.driver_info = 0i32 as u64;
+            __t165
+        },
+        {
+            let mut __t166: usb_device_id = unsafe { core::mem::zeroed() };
+            __t166.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t166.idVendor = 0x0af0u16;
+            __t166.idProduct = 0x7706u16;
+            __t166.bcdDevice_lo = 0x0000u16;
+            __t166.bcdDevice_hi = 0x0000u16;
+            __t166.driver_info = 0i32 as u64;
+            __t166
+        },
+        {
+            let mut __t167: usb_device_id = unsafe { core::mem::zeroed() };
+            __t167.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t167.idVendor = 0x0af0u16;
+            __t167.idProduct = 0x7901u16;
+            __t167.bcdDevice_lo = 0x0000u16;
+            __t167.bcdDevice_hi = 0x0000u16;
+            __t167.driver_info = 0i32 as u64;
+            __t167
+        },
+        {
+            let mut __t168: usb_device_id = unsafe { core::mem::zeroed() };
+            __t168.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t168.idVendor = 0x0af0u16;
+            __t168.idProduct = 0x7a01u16;
+            __t168.bcdDevice_lo = 0x0000u16;
+            __t168.bcdDevice_hi = 0x0000u16;
+            __t168.driver_info = 0i32 as u64;
+            __t168
+        },
+        {
+            let mut __t169: usb_device_id = unsafe { core::mem::zeroed() };
+            __t169.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t169.idVendor = 0x0af0u16;
+            __t169.idProduct = 0x7a05u16;
+            __t169.bcdDevice_lo = 0x0000u16;
+            __t169.bcdDevice_hi = 0x0000u16;
+            __t169.driver_info = 0i32 as u64;
+            __t169
+        },
+        {
+            let mut __t170: usb_device_id = unsafe { core::mem::zeroed() };
+            __t170.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t170.idVendor = 0x0af0u16;
+            __t170.idProduct = 33536u16;
+            __t170.bcdDevice_lo = 0x0000u16;
+            __t170.bcdDevice_hi = 0x0000u16;
+            __t170.driver_info = 0i32 as u64;
+            __t170
+        },
+        {
+            let mut __t171: usb_device_id = unsafe { core::mem::zeroed() };
+            __t171.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t171.idVendor = 0x0af0u16;
+            __t171.idProduct = 33538u16;
+            __t171.bcdDevice_lo = 0x0000u16;
+            __t171.bcdDevice_hi = 0x0000u16;
+            __t171.driver_info = 0i32 as u64;
+            __t171
+        },
+        {
+            let mut __t172: usb_device_id = unsafe { core::mem::zeroed() };
+            __t172.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t172.idVendor = 0x0af0u16;
+            __t172.idProduct = 33540u16;
+            __t172.bcdDevice_lo = 0x0000u16;
+            __t172.bcdDevice_hi = 0x0000u16;
+            __t172.driver_info = 0i32 as u64;
+            __t172
+        },
+        {
+            let mut __t173: usb_device_id = unsafe { core::mem::zeroed() };
+            __t173.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t173.idVendor = 0x0af0u16;
+            __t173.idProduct = 49408u16;
+            __t173.bcdDevice_lo = 0x0000u16;
+            __t173.bcdDevice_hi = 0x0000u16;
+            __t173.driver_info = 0i32 as u64;
+            __t173
+        },
+        {
+            let mut __t174: usb_device_id = unsafe { core::mem::zeroed() };
+            __t174.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t174.idVendor = 0x0af0u16;
+            __t174.idProduct = 53335u16;
+            __t174.bcdDevice_lo = 0x0000u16;
+            __t174.bcdDevice_hi = 0x0000u16;
+            __t174.driver_info = 0i32 as u64;
+            __t174
+        },
+        {
+            let mut __t175: usb_device_id = unsafe { core::mem::zeroed() };
+            __t175.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t175.idVendor = 0x0af0u16;
+            __t175.idProduct = 53336u16;
+            __t175.bcdDevice_lo = 0x0000u16;
+            __t175.bcdDevice_hi = 0x0000u16;
+            __t175.driver_info = 0i32 as u64;
+            __t175
+        },
+        {
+            let mut __t176: usb_device_id = unsafe { core::mem::zeroed() };
+            __t176.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t176.idVendor = 0x0af0u16;
+            __t176.idProduct = 53591u16;
+            __t176.bcdDevice_lo = 0x0000u16;
+            __t176.bcdDevice_hi = 0x0000u16;
+            __t176.driver_info = 0i32 as u64;
+            __t176
+        },
+        {
+            let mut __t177: usb_device_id = unsafe { core::mem::zeroed() };
+            __t177.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t177.idVendor = 0x0af0u16;
+            __t177.idProduct = 53847u16;
+            __t177.bcdDevice_lo = 0x0000u16;
+            __t177.bcdDevice_hi = 0x0000u16;
+            __t177.driver_info = 0i32 as u64;
+            __t177
+        },
+        {
+            let mut __t178: usb_device_id = unsafe { core::mem::zeroed() };
+            __t178.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t178.idVendor = 0x0af0u16;
+            __t178.idProduct = 54103u16;
+            __t178.bcdDevice_lo = 0x0000u16;
+            __t178.bcdDevice_hi = 0x0000u16;
+            __t178.driver_info = 0i32 as u64;
+            __t178
+        },
+        {
+            let mut __t179: usb_device_id = unsafe { core::mem::zeroed() };
+            __t179.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t179.idVendor = 0x0bc2u16;
+            __t179.idProduct = 0x2300u16;
+            __t179.bcdDevice_lo = 0x0000u16;
+            __t179.bcdDevice_hi = 39321u16;
+            __t179.driver_info = US_FL_WRITE_CACHE as u64;
+            __t179
+        },
+        {
+            let mut __t180: usb_device_id = unsafe { core::mem::zeroed() };
+            __t180.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t180.idVendor = 0x0bc2u16;
+            __t180.idProduct = 0x3010u16;
+            __t180.bcdDevice_lo = 0x0000u16;
+            __t180.bcdDevice_hi = 0x0000u16;
+            __t180.driver_info = US_FL_SANE_SENSE as u64;
+            __t180
+        },
+        {
+            let mut __t181: usb_device_id = unsafe { core::mem::zeroed() };
+            __t181.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t181.idVendor = 0x0bc2u16;
+            __t181.idProduct = 0x3332u16;
+            __t181.bcdDevice_lo = 0x0000u16;
+            __t181.bcdDevice_hi = 39321u16;
+            __t181.driver_info = US_FL_NO_WP_DETECT as u64;
+            __t181
+        },
+        {
+            let mut __t182: usb_device_id = unsafe { core::mem::zeroed() };
+            __t182.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t182.idVendor = 0x0bdau16;
+            __t182.idProduct = 0x1a2bu16;
+            __t182.bcdDevice_lo = 0x0000u16;
+            __t182.bcdDevice_hi = 65535u16;
+            __t182.driver_info = US_FL_IGNORE_DEVICE as u64;
+            __t182
+        },
+        {
+            let mut __t183: usb_device_id = unsafe { core::mem::zeroed() };
+            __t183.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t183.idVendor = 0x0bdau16;
+            __t183.idProduct = 41362u16;
+            __t183.bcdDevice_lo = 0x0000u16;
+            __t183.bcdDevice_hi = 65535u16;
+            __t183.driver_info = US_FL_IGNORE_DEVICE as u64;
+            __t183
+        },
+        {
+            let mut __t184: usb_device_id = unsafe { core::mem::zeroed() };
+            __t184.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t184.idVendor = 0x0d49u16;
+            __t184.idProduct = 0x7310u16;
+            __t184.bcdDevice_lo = 0x0000u16;
+            __t184.bcdDevice_hi = 39321u16;
+            __t184.driver_info = US_FL_SANE_SENSE as u64;
+            __t184
+        },
+        {
+            let mut __t185: usb_device_id = unsafe { core::mem::zeroed() };
+            __t185.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t185.idVendor = 0x0c45u16;
+            __t185.idProduct = 0x1060u16;
+            __t185.bcdDevice_lo = 0x0100u16;
+            __t185.bcdDevice_hi = 0x0100u16;
+            __t185.driver_info = US_FL_SINGLE_LUN as u64;
+            __t185
+        },
+        {
+            let mut __t186: usb_device_id = unsafe { core::mem::zeroed() };
+            __t186.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t186.idVendor = 0x0d96u16;
+            __t186.idProduct = 0x410au16;
+            __t186.bcdDevice_lo = 0x0001u16;
+            __t186.bcdDevice_hi = 65535u16;
+            __t186.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t186
+        },
+        {
+            let mut __t187: usb_device_id = unsafe { core::mem::zeroed() };
+            __t187.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t187.idVendor = 0x0d96u16;
+            __t187.idProduct = 0x5200u16;
+            __t187.bcdDevice_lo = 0x0001u16;
+            __t187.bcdDevice_hi = 0x0200u16;
+            __t187.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t187
+        },
+        {
+            let mut __t188: usb_device_id = unsafe { core::mem::zeroed() };
+            __t188.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t188.idVendor = 0x0dc4u16;
+            __t188.idProduct = 0x0073u16;
+            __t188.bcdDevice_lo = 0x0000u16;
+            __t188.bcdDevice_hi = 0x0000u16;
+            __t188.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t188
+        },
+        {
+            let mut __t189: usb_device_id = unsafe { core::mem::zeroed() };
+            __t189.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t189.idVendor = 0x0dd8u16;
+            __t189.idProduct = 0x1060u16;
+            __t189.bcdDevice_lo = 0x0000u16;
+            __t189.bcdDevice_hi = 65535u16;
+            __t189.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t189
+        },
+        {
+            let mut __t190: usb_device_id = unsafe { core::mem::zeroed() };
+            __t190.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t190.idVendor = 0x0dd8u16;
+            __t190.idProduct = 53762u16;
+            __t190.bcdDevice_lo = 0x0000u16;
+            __t190.bcdDevice_hi = 39321u16;
+            __t190.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t190
+        },
+        {
+            let mut __t191: usb_device_id = unsafe { core::mem::zeroed() };
+            __t191.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t191.idVendor = 0x0ddau16;
+            __t191.idProduct = 0x0001u16;
+            __t191.bcdDevice_lo = 0x0012u16;
+            __t191.bcdDevice_hi = 0x0012u16;
+            __t191.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t191
+        },
+        {
+            let mut __t192: usb_device_id = unsafe { core::mem::zeroed() };
+            __t192.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t192.idVendor = 0x0ddau16;
+            __t192.idProduct = 0x0301u16;
+            __t192.bcdDevice_lo = 0x0012u16;
+            __t192.bcdDevice_hi = 0x0012u16;
+            __t192.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t192
+        },
+        {
+            let mut __t193: usb_device_id = unsafe { core::mem::zeroed() };
+            __t193.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t193.idVendor = 0x0e21u16;
+            __t193.idProduct = 0x0520u16;
+            __t193.bcdDevice_lo = 0x0100u16;
+            __t193.bcdDevice_hi = 0x0100u16;
+            __t193.driver_info = US_FL_NEED_OVERRIDE as u64;
+            __t193
+        },
+        {
+            let mut __t194: usb_device_id = unsafe { core::mem::zeroed() };
+            __t194.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t194.idVendor = 0x0ed1u16;
+            __t194.idProduct = 0x6660u16;
+            __t194.bcdDevice_lo = 0x0100u16;
+            __t194.bcdDevice_hi = 0x0300u16;
+            __t194.driver_info = US_FL_FIX_INQUIRY as u64;
+            __t194
+        },
+        {
+            let mut __t195: usb_device_id = unsafe { core::mem::zeroed() };
+            __t195.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t195.idVendor = 0x0ea0u16;
+            __t195.idProduct = 0x2168u16;
+            __t195.bcdDevice_lo = 0x0110u16;
+            __t195.bcdDevice_hi = 0x0110u16;
+            __t195.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t195
+        },
+        {
+            let mut __t196: usb_device_id = unsafe { core::mem::zeroed() };
+            __t196.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t196.idVendor = 0x0ea0u16;
+            __t196.idProduct = 0x6828u16;
+            __t196.bcdDevice_lo = 0x0110u16;
+            __t196.bcdDevice_hi = 0x0110u16;
+            __t196.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t196
+        },
+        {
+            let mut __t197: usb_device_id = unsafe { core::mem::zeroed() };
+            __t197.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t197.idVendor = 0x0ed1u16;
+            __t197.idProduct = 0x7636u16;
+            __t197.bcdDevice_lo = 0x0103u16;
+            __t197.bcdDevice_hi = 0x0103u16;
+            __t197.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_GO_SLOW
+                | US_FL_MAX_SECTORS_64) as u64;
+            __t197
+        },
+        {
+            let mut __t198: usb_device_id = unsafe { core::mem::zeroed() };
+            __t198.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t198.idVendor = 0x0f19u16;
+            __t198.idProduct = 0x0103u16;
+            __t198.bcdDevice_lo = 0x0100u16;
+            __t198.bcdDevice_hi = 0x0100u16;
+            __t198.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t198
+        },
+        {
+            let mut __t199: usb_device_id = unsafe { core::mem::zeroed() };
+            __t199.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t199.idVendor = 0x0f19u16;
+            __t199.idProduct = 0x0105u16;
+            __t199.bcdDevice_lo = 0x0100u16;
+            __t199.bcdDevice_hi = 0x0100u16;
+            __t199.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t199
+        },
+        {
+            let mut __t200: usb_device_id = unsafe { core::mem::zeroed() };
+            __t200.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t200.idVendor = 0x0f88u16;
+            __t200.idProduct = 0x042eu16;
+            __t200.bcdDevice_lo = 0x0100u16;
+            __t200.bcdDevice_hi = 0x0100u16;
+            __t200.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t200
+        },
+        {
+            let mut __t201: usb_device_id = unsafe { core::mem::zeroed() };
+            __t201.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t201.idVendor = 0x0fcau16;
+            __t201.idProduct = 32772u16;
+            __t201.bcdDevice_lo = 0x0201u16;
+            __t201.bcdDevice_hi = 0x0201u16;
+            __t201.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t201
+        },
+        {
+            let mut __t202: usb_device_id = unsafe { core::mem::zeroed() };
+            __t202.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t202.idVendor = 0x0fceu16;
+            __t202.idProduct = 53256u16;
+            __t202.bcdDevice_lo = 0x0000u16;
+            __t202.bcdDevice_hi = 0x0000u16;
+            __t202.driver_info = US_FL_NO_WP_DETECT as u64;
+            __t202
+        },
+        {
+            let mut __t203: usb_device_id = unsafe { core::mem::zeroed() };
+            __t203.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t203.idVendor = 0x0fceu16;
+            __t203.idProduct = 53473u16;
+            __t203.bcdDevice_lo = 0x0000u16;
+            __t203.bcdDevice_hi = 0x0000u16;
+            __t203.driver_info = US_FL_IGNORE_DEVICE as u64;
+            __t203
+        },
+        {
+            let mut __t204: usb_device_id = unsafe { core::mem::zeroed() };
+            __t204.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t204.idVendor = 0x0fceu16;
+            __t204.idProduct = 57392u16;
+            __t204.bcdDevice_lo = 0x0000u16;
+            __t204.bcdDevice_hi = 0x0000u16;
+            __t204.driver_info = (US_FL_FIX_CAPACITY | US_FL_IGNORE_RESIDUE) as u64;
+            __t204
+        },
+        {
+            let mut __t205: usb_device_id = unsafe { core::mem::zeroed() };
+            __t205.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t205.idVendor = 0x0fceu16;
+            __t205.idProduct = 57393u16;
+            __t205.bcdDevice_lo = 0x0000u16;
+            __t205.bcdDevice_hi = 0x0000u16;
+            __t205.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_FIX_CAPACITY) as u64;
+            __t205
+        },
+        {
+            let mut __t206: usb_device_id = unsafe { core::mem::zeroed() };
+            __t206.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t206.idVendor = 0x0fceu16;
+            __t206.idProduct = 57490u16;
+            __t206.bcdDevice_lo = 0x0000u16;
+            __t206.bcdDevice_hi = 0x0000u16;
+            __t206.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t206
+        },
+        {
+            let mut __t207: usb_device_id = unsafe { core::mem::zeroed() };
+            __t207.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t207.idVendor = 0x1019u16;
+            __t207.idProduct = 0x0c55u16;
+            __t207.bcdDevice_lo = 0x0000u16;
+            __t207.bcdDevice_hi = 0x0110u16;
+            __t207.driver_info = 0i32 as u64;
+            __t207
+        },
+        {
+            let mut __t208: usb_device_id = unsafe { core::mem::zeroed() };
+            __t208.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t208.idVendor = 0x1058u16;
+            __t208.idProduct = 0x0704u16;
+            __t208.bcdDevice_lo = 0x0000u16;
+            __t208.bcdDevice_hi = 39321u16;
+            __t208.driver_info = US_FL_SANE_SENSE as u64;
+            __t208
+        },
+        {
+            let mut __t209: usb_device_id = unsafe { core::mem::zeroed() };
+            __t209.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t209.idVendor = 0x1058u16;
+            __t209.idProduct = 0x070au16;
+            __t209.bcdDevice_lo = 0x0000u16;
+            __t209.bcdDevice_hi = 39321u16;
+            __t209.driver_info = US_FL_WRITE_CACHE as u64;
+            __t209
+        },
+        {
+            let mut __t210: usb_device_id = unsafe { core::mem::zeroed() };
+            __t210.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t210.idVendor = 0x10d6u16;
+            __t210.idProduct = 0x2200u16;
+            __t210.bcdDevice_lo = 0x0100u16;
+            __t210.bcdDevice_hi = 0x0100u16;
+            __t210.driver_info = 0i32 as u64;
+            __t210
+        },
+        {
+            let mut __t211: usb_device_id = unsafe { core::mem::zeroed() };
+            __t211.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t211.idVendor = 0x1186u16;
+            __t211.idProduct = 0x3e04u16;
+            __t211.bcdDevice_lo = 0x0000u16;
+            __t211.bcdDevice_hi = 0x0000u16;
+            __t211.driver_info = US_FL_IGNORE_DEVICE as u64;
+            __t211
+        },
+        {
+            let mut __t212: usb_device_id = unsafe { core::mem::zeroed() };
+            __t212.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t212.idVendor = 0x1199u16;
+            __t212.idProduct = 0x0fffu16;
+            __t212.bcdDevice_lo = 0x0000u16;
+            __t212.bcdDevice_hi = 39321u16;
+            __t212.driver_info = 0i32 as u64;
+            __t212
+        },
+        {
+            let mut __t213: usb_device_id = unsafe { core::mem::zeroed() };
+            __t213.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t213.idVendor = 0x1210u16;
+            __t213.idProduct = 0x0003u16;
+            __t213.bcdDevice_lo = 0x0100u16;
+            __t213.bcdDevice_hi = 0x0100u16;
+            __t213.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t213
+        },
+        {
+            let mut __t214: usb_device_id = unsafe { core::mem::zeroed() };
+            __t214.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t214.idVendor = 0x12d1u16;
+            __t214.idProduct = 0x1001u16;
+            __t214.bcdDevice_lo = 0x0000u16;
+            __t214.bcdDevice_hi = 0x0000u16;
+            __t214.driver_info = 0i32 as u64;
+            __t214
+        },
+        {
+            let mut __t215: usb_device_id = unsafe { core::mem::zeroed() };
+            __t215.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t215.idVendor = 0x12d1u16;
+            __t215.idProduct = 0x1003u16;
+            __t215.bcdDevice_lo = 0x0000u16;
+            __t215.bcdDevice_hi = 0x0000u16;
+            __t215.driver_info = 0i32 as u64;
+            __t215
+        },
+        {
+            let mut __t216: usb_device_id = unsafe { core::mem::zeroed() };
+            __t216.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t216.idVendor = 0x12d1u16;
+            __t216.idProduct = 0x1004u16;
+            __t216.bcdDevice_lo = 0x0000u16;
+            __t216.bcdDevice_hi = 0x0000u16;
+            __t216.driver_info = 0i32 as u64;
+            __t216
+        },
+        {
+            let mut __t217: usb_device_id = unsafe { core::mem::zeroed() };
+            __t217.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t217.idVendor = 0x12d1u16;
+            __t217.idProduct = 0x1401u16;
+            __t217.bcdDevice_lo = 0x0000u16;
+            __t217.bcdDevice_hi = 0x0000u16;
+            __t217.driver_info = 0i32 as u64;
+            __t217
+        },
+        {
+            let mut __t218: usb_device_id = unsafe { core::mem::zeroed() };
+            __t218.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t218.idVendor = 0x12d1u16;
+            __t218.idProduct = 0x1402u16;
+            __t218.bcdDevice_lo = 0x0000u16;
+            __t218.bcdDevice_hi = 0x0000u16;
+            __t218.driver_info = 0i32 as u64;
+            __t218
+        },
+        {
+            let mut __t219: usb_device_id = unsafe { core::mem::zeroed() };
+            __t219.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t219.idVendor = 0x12d1u16;
+            __t219.idProduct = 0x1403u16;
+            __t219.bcdDevice_lo = 0x0000u16;
+            __t219.bcdDevice_hi = 0x0000u16;
+            __t219.driver_info = 0i32 as u64;
+            __t219
+        },
+        {
+            let mut __t220: usb_device_id = unsafe { core::mem::zeroed() };
+            __t220.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t220.idVendor = 0x12d1u16;
+            __t220.idProduct = 0x1404u16;
+            __t220.bcdDevice_lo = 0x0000u16;
+            __t220.bcdDevice_hi = 0x0000u16;
+            __t220.driver_info = 0i32 as u64;
+            __t220
+        },
+        {
+            let mut __t221: usb_device_id = unsafe { core::mem::zeroed() };
+            __t221.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t221.idVendor = 0x12d1u16;
+            __t221.idProduct = 0x1405u16;
+            __t221.bcdDevice_lo = 0x0000u16;
+            __t221.bcdDevice_hi = 0x0000u16;
+            __t221.driver_info = 0i32 as u64;
+            __t221
+        },
+        {
+            let mut __t222: usb_device_id = unsafe { core::mem::zeroed() };
+            __t222.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t222.idVendor = 0x12d1u16;
+            __t222.idProduct = 0x1406u16;
+            __t222.bcdDevice_lo = 0x0000u16;
+            __t222.bcdDevice_hi = 0x0000u16;
+            __t222.driver_info = 0i32 as u64;
+            __t222
+        },
+        {
+            let mut __t223: usb_device_id = unsafe { core::mem::zeroed() };
+            __t223.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t223.idVendor = 0x12d1u16;
+            __t223.idProduct = 0x1407u16;
+            __t223.bcdDevice_lo = 0x0000u16;
+            __t223.bcdDevice_hi = 0x0000u16;
+            __t223.driver_info = 0i32 as u64;
+            __t223
+        },
+        {
+            let mut __t224: usb_device_id = unsafe { core::mem::zeroed() };
+            __t224.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t224.idVendor = 0x12d1u16;
+            __t224.idProduct = 0x1408u16;
+            __t224.bcdDevice_lo = 0x0000u16;
+            __t224.bcdDevice_hi = 0x0000u16;
+            __t224.driver_info = 0i32 as u64;
+            __t224
+        },
+        {
+            let mut __t225: usb_device_id = unsafe { core::mem::zeroed() };
+            __t225.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t225.idVendor = 0x12d1u16;
+            __t225.idProduct = 0x1409u16;
+            __t225.bcdDevice_lo = 0x0000u16;
+            __t225.bcdDevice_hi = 0x0000u16;
+            __t225.driver_info = 0i32 as u64;
+            __t225
+        },
+        {
+            let mut __t226: usb_device_id = unsafe { core::mem::zeroed() };
+            __t226.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t226.idVendor = 0x12d1u16;
+            __t226.idProduct = 0x140au16;
+            __t226.bcdDevice_lo = 0x0000u16;
+            __t226.bcdDevice_hi = 0x0000u16;
+            __t226.driver_info = 0i32 as u64;
+            __t226
+        },
+        {
+            let mut __t227: usb_device_id = unsafe { core::mem::zeroed() };
+            __t227.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t227.idVendor = 0x12d1u16;
+            __t227.idProduct = 0x140bu16;
+            __t227.bcdDevice_lo = 0x0000u16;
+            __t227.bcdDevice_hi = 0x0000u16;
+            __t227.driver_info = 0i32 as u64;
+            __t227
+        },
+        {
+            let mut __t228: usb_device_id = unsafe { core::mem::zeroed() };
+            __t228.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t228.idVendor = 0x12d1u16;
+            __t228.idProduct = 0x140cu16;
+            __t228.bcdDevice_lo = 0x0000u16;
+            __t228.bcdDevice_hi = 0x0000u16;
+            __t228.driver_info = 0i32 as u64;
+            __t228
+        },
+        {
+            let mut __t229: usb_device_id = unsafe { core::mem::zeroed() };
+            __t229.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t229.idVendor = 0x12d1u16;
+            __t229.idProduct = 0x140du16;
+            __t229.bcdDevice_lo = 0x0000u16;
+            __t229.bcdDevice_hi = 0x0000u16;
+            __t229.driver_info = 0i32 as u64;
+            __t229
+        },
+        {
+            let mut __t230: usb_device_id = unsafe { core::mem::zeroed() };
+            __t230.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t230.idVendor = 0x12d1u16;
+            __t230.idProduct = 0x140eu16;
+            __t230.bcdDevice_lo = 0x0000u16;
+            __t230.bcdDevice_hi = 0x0000u16;
+            __t230.driver_info = 0i32 as u64;
+            __t230
+        },
+        {
+            let mut __t231: usb_device_id = unsafe { core::mem::zeroed() };
+            __t231.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t231.idVendor = 0x12d1u16;
+            __t231.idProduct = 0x140fu16;
+            __t231.bcdDevice_lo = 0x0000u16;
+            __t231.bcdDevice_hi = 0x0000u16;
+            __t231.driver_info = 0i32 as u64;
+            __t231
+        },
+        {
+            let mut __t232: usb_device_id = unsafe { core::mem::zeroed() };
+            __t232.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t232.idVendor = 0x12d1u16;
+            __t232.idProduct = 0x1410u16;
+            __t232.bcdDevice_lo = 0x0000u16;
+            __t232.bcdDevice_hi = 0x0000u16;
+            __t232.driver_info = 0i32 as u64;
+            __t232
+        },
+        {
+            let mut __t233: usb_device_id = unsafe { core::mem::zeroed() };
+            __t233.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t233.idVendor = 0x12d1u16;
+            __t233.idProduct = 0x1411u16;
+            __t233.bcdDevice_lo = 0x0000u16;
+            __t233.bcdDevice_hi = 0x0000u16;
+            __t233.driver_info = 0i32 as u64;
+            __t233
+        },
+        {
+            let mut __t234: usb_device_id = unsafe { core::mem::zeroed() };
+            __t234.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t234.idVendor = 0x12d1u16;
+            __t234.idProduct = 0x1412u16;
+            __t234.bcdDevice_lo = 0x0000u16;
+            __t234.bcdDevice_hi = 0x0000u16;
+            __t234.driver_info = 0i32 as u64;
+            __t234
+        },
+        {
+            let mut __t235: usb_device_id = unsafe { core::mem::zeroed() };
+            __t235.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t235.idVendor = 0x12d1u16;
+            __t235.idProduct = 0x1413u16;
+            __t235.bcdDevice_lo = 0x0000u16;
+            __t235.bcdDevice_hi = 0x0000u16;
+            __t235.driver_info = 0i32 as u64;
+            __t235
+        },
+        {
+            let mut __t236: usb_device_id = unsafe { core::mem::zeroed() };
+            __t236.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t236.idVendor = 0x12d1u16;
+            __t236.idProduct = 0x1414u16;
+            __t236.bcdDevice_lo = 0x0000u16;
+            __t236.bcdDevice_hi = 0x0000u16;
+            __t236.driver_info = 0i32 as u64;
+            __t236
+        },
+        {
+            let mut __t237: usb_device_id = unsafe { core::mem::zeroed() };
+            __t237.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t237.idVendor = 0x12d1u16;
+            __t237.idProduct = 0x1415u16;
+            __t237.bcdDevice_lo = 0x0000u16;
+            __t237.bcdDevice_hi = 0x0000u16;
+            __t237.driver_info = 0i32 as u64;
+            __t237
+        },
+        {
+            let mut __t238: usb_device_id = unsafe { core::mem::zeroed() };
+            __t238.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t238.idVendor = 0x12d1u16;
+            __t238.idProduct = 0x1416u16;
+            __t238.bcdDevice_lo = 0x0000u16;
+            __t238.bcdDevice_hi = 0x0000u16;
+            __t238.driver_info = 0i32 as u64;
+            __t238
+        },
+        {
+            let mut __t239: usb_device_id = unsafe { core::mem::zeroed() };
+            __t239.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t239.idVendor = 0x12d1u16;
+            __t239.idProduct = 0x1417u16;
+            __t239.bcdDevice_lo = 0x0000u16;
+            __t239.bcdDevice_hi = 0x0000u16;
+            __t239.driver_info = 0i32 as u64;
+            __t239
+        },
+        {
+            let mut __t240: usb_device_id = unsafe { core::mem::zeroed() };
+            __t240.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t240.idVendor = 0x12d1u16;
+            __t240.idProduct = 0x1418u16;
+            __t240.bcdDevice_lo = 0x0000u16;
+            __t240.bcdDevice_hi = 0x0000u16;
+            __t240.driver_info = 0i32 as u64;
+            __t240
+        },
+        {
+            let mut __t241: usb_device_id = unsafe { core::mem::zeroed() };
+            __t241.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t241.idVendor = 0x12d1u16;
+            __t241.idProduct = 0x1419u16;
+            __t241.bcdDevice_lo = 0x0000u16;
+            __t241.bcdDevice_hi = 0x0000u16;
+            __t241.driver_info = 0i32 as u64;
+            __t241
+        },
+        {
+            let mut __t242: usb_device_id = unsafe { core::mem::zeroed() };
+            __t242.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t242.idVendor = 0x12d1u16;
+            __t242.idProduct = 0x141au16;
+            __t242.bcdDevice_lo = 0x0000u16;
+            __t242.bcdDevice_hi = 0x0000u16;
+            __t242.driver_info = 0i32 as u64;
+            __t242
+        },
+        {
+            let mut __t243: usb_device_id = unsafe { core::mem::zeroed() };
+            __t243.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t243.idVendor = 0x12d1u16;
+            __t243.idProduct = 0x141bu16;
+            __t243.bcdDevice_lo = 0x0000u16;
+            __t243.bcdDevice_hi = 0x0000u16;
+            __t243.driver_info = 0i32 as u64;
+            __t243
+        },
+        {
+            let mut __t244: usb_device_id = unsafe { core::mem::zeroed() };
+            __t244.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t244.idVendor = 0x12d1u16;
+            __t244.idProduct = 0x141cu16;
+            __t244.bcdDevice_lo = 0x0000u16;
+            __t244.bcdDevice_hi = 0x0000u16;
+            __t244.driver_info = 0i32 as u64;
+            __t244
+        },
+        {
+            let mut __t245: usb_device_id = unsafe { core::mem::zeroed() };
+            __t245.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t245.idVendor = 0x12d1u16;
+            __t245.idProduct = 0x141du16;
+            __t245.bcdDevice_lo = 0x0000u16;
+            __t245.bcdDevice_hi = 0x0000u16;
+            __t245.driver_info = 0i32 as u64;
+            __t245
+        },
+        {
+            let mut __t246: usb_device_id = unsafe { core::mem::zeroed() };
+            __t246.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t246.idVendor = 0x12d1u16;
+            __t246.idProduct = 0x141eu16;
+            __t246.bcdDevice_lo = 0x0000u16;
+            __t246.bcdDevice_hi = 0x0000u16;
+            __t246.driver_info = 0i32 as u64;
+            __t246
+        },
+        {
+            let mut __t247: usb_device_id = unsafe { core::mem::zeroed() };
+            __t247.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t247.idVendor = 0x12d1u16;
+            __t247.idProduct = 0x141fu16;
+            __t247.bcdDevice_lo = 0x0000u16;
+            __t247.bcdDevice_hi = 0x0000u16;
+            __t247.driver_info = 0i32 as u64;
+            __t247
+        },
+        {
+            let mut __t248: usb_device_id = unsafe { core::mem::zeroed() };
+            __t248.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t248.idVendor = 0x12d1u16;
+            __t248.idProduct = 0x1420u16;
+            __t248.bcdDevice_lo = 0x0000u16;
+            __t248.bcdDevice_hi = 0x0000u16;
+            __t248.driver_info = 0i32 as u64;
+            __t248
+        },
+        {
+            let mut __t249: usb_device_id = unsafe { core::mem::zeroed() };
+            __t249.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t249.idVendor = 0x12d1u16;
+            __t249.idProduct = 0x1421u16;
+            __t249.bcdDevice_lo = 0x0000u16;
+            __t249.bcdDevice_hi = 0x0000u16;
+            __t249.driver_info = 0i32 as u64;
+            __t249
+        },
+        {
+            let mut __t250: usb_device_id = unsafe { core::mem::zeroed() };
+            __t250.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t250.idVendor = 0x12d1u16;
+            __t250.idProduct = 0x1422u16;
+            __t250.bcdDevice_lo = 0x0000u16;
+            __t250.bcdDevice_hi = 0x0000u16;
+            __t250.driver_info = 0i32 as u64;
+            __t250
+        },
+        {
+            let mut __t251: usb_device_id = unsafe { core::mem::zeroed() };
+            __t251.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t251.idVendor = 0x12d1u16;
+            __t251.idProduct = 0x1423u16;
+            __t251.bcdDevice_lo = 0x0000u16;
+            __t251.bcdDevice_hi = 0x0000u16;
+            __t251.driver_info = 0i32 as u64;
+            __t251
+        },
+        {
+            let mut __t252: usb_device_id = unsafe { core::mem::zeroed() };
+            __t252.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t252.idVendor = 0x12d1u16;
+            __t252.idProduct = 0x1424u16;
+            __t252.bcdDevice_lo = 0x0000u16;
+            __t252.bcdDevice_hi = 0x0000u16;
+            __t252.driver_info = 0i32 as u64;
+            __t252
+        },
+        {
+            let mut __t253: usb_device_id = unsafe { core::mem::zeroed() };
+            __t253.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t253.idVendor = 0x12d1u16;
+            __t253.idProduct = 0x1425u16;
+            __t253.bcdDevice_lo = 0x0000u16;
+            __t253.bcdDevice_hi = 0x0000u16;
+            __t253.driver_info = 0i32 as u64;
+            __t253
+        },
+        {
+            let mut __t254: usb_device_id = unsafe { core::mem::zeroed() };
+            __t254.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t254.idVendor = 0x12d1u16;
+            __t254.idProduct = 0x1426u16;
+            __t254.bcdDevice_lo = 0x0000u16;
+            __t254.bcdDevice_hi = 0x0000u16;
+            __t254.driver_info = 0i32 as u64;
+            __t254
+        },
+        {
+            let mut __t255: usb_device_id = unsafe { core::mem::zeroed() };
+            __t255.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t255.idVendor = 0x12d1u16;
+            __t255.idProduct = 0x1427u16;
+            __t255.bcdDevice_lo = 0x0000u16;
+            __t255.bcdDevice_hi = 0x0000u16;
+            __t255.driver_info = 0i32 as u64;
+            __t255
+        },
+        {
+            let mut __t256: usb_device_id = unsafe { core::mem::zeroed() };
+            __t256.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t256.idVendor = 0x12d1u16;
+            __t256.idProduct = 0x1428u16;
+            __t256.bcdDevice_lo = 0x0000u16;
+            __t256.bcdDevice_hi = 0x0000u16;
+            __t256.driver_info = 0i32 as u64;
+            __t256
+        },
+        {
+            let mut __t257: usb_device_id = unsafe { core::mem::zeroed() };
+            __t257.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t257.idVendor = 0x12d1u16;
+            __t257.idProduct = 0x1429u16;
+            __t257.bcdDevice_lo = 0x0000u16;
+            __t257.bcdDevice_hi = 0x0000u16;
+            __t257.driver_info = 0i32 as u64;
+            __t257
+        },
+        {
+            let mut __t258: usb_device_id = unsafe { core::mem::zeroed() };
+            __t258.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t258.idVendor = 0x12d1u16;
+            __t258.idProduct = 0x142au16;
+            __t258.bcdDevice_lo = 0x0000u16;
+            __t258.bcdDevice_hi = 0x0000u16;
+            __t258.driver_info = 0i32 as u64;
+            __t258
+        },
+        {
+            let mut __t259: usb_device_id = unsafe { core::mem::zeroed() };
+            __t259.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t259.idVendor = 0x12d1u16;
+            __t259.idProduct = 0x142bu16;
+            __t259.bcdDevice_lo = 0x0000u16;
+            __t259.bcdDevice_hi = 0x0000u16;
+            __t259.driver_info = 0i32 as u64;
+            __t259
+        },
+        {
+            let mut __t260: usb_device_id = unsafe { core::mem::zeroed() };
+            __t260.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t260.idVendor = 0x12d1u16;
+            __t260.idProduct = 0x142cu16;
+            __t260.bcdDevice_lo = 0x0000u16;
+            __t260.bcdDevice_hi = 0x0000u16;
+            __t260.driver_info = 0i32 as u64;
+            __t260
+        },
+        {
+            let mut __t261: usb_device_id = unsafe { core::mem::zeroed() };
+            __t261.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t261.idVendor = 0x12d1u16;
+            __t261.idProduct = 0x142du16;
+            __t261.bcdDevice_lo = 0x0000u16;
+            __t261.bcdDevice_hi = 0x0000u16;
+            __t261.driver_info = 0i32 as u64;
+            __t261
+        },
+        {
+            let mut __t262: usb_device_id = unsafe { core::mem::zeroed() };
+            __t262.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t262.idVendor = 0x12d1u16;
+            __t262.idProduct = 0x142eu16;
+            __t262.bcdDevice_lo = 0x0000u16;
+            __t262.bcdDevice_hi = 0x0000u16;
+            __t262.driver_info = 0i32 as u64;
+            __t262
+        },
+        {
+            let mut __t263: usb_device_id = unsafe { core::mem::zeroed() };
+            __t263.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t263.idVendor = 0x12d1u16;
+            __t263.idProduct = 0x142fu16;
+            __t263.bcdDevice_lo = 0x0000u16;
+            __t263.bcdDevice_hi = 0x0000u16;
+            __t263.driver_info = 0i32 as u64;
+            __t263
+        },
+        {
+            let mut __t264: usb_device_id = unsafe { core::mem::zeroed() };
+            __t264.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t264.idVendor = 0x12d1u16;
+            __t264.idProduct = 0x1430u16;
+            __t264.bcdDevice_lo = 0x0000u16;
+            __t264.bcdDevice_hi = 0x0000u16;
+            __t264.driver_info = 0i32 as u64;
+            __t264
+        },
+        {
+            let mut __t265: usb_device_id = unsafe { core::mem::zeroed() };
+            __t265.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t265.idVendor = 0x12d1u16;
+            __t265.idProduct = 0x1431u16;
+            __t265.bcdDevice_lo = 0x0000u16;
+            __t265.bcdDevice_hi = 0x0000u16;
+            __t265.driver_info = 0i32 as u64;
+            __t265
+        },
+        {
+            let mut __t266: usb_device_id = unsafe { core::mem::zeroed() };
+            __t266.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t266.idVendor = 0x12d1u16;
+            __t266.idProduct = 0x1432u16;
+            __t266.bcdDevice_lo = 0x0000u16;
+            __t266.bcdDevice_hi = 0x0000u16;
+            __t266.driver_info = 0i32 as u64;
+            __t266
+        },
+        {
+            let mut __t267: usb_device_id = unsafe { core::mem::zeroed() };
+            __t267.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t267.idVendor = 0x12d1u16;
+            __t267.idProduct = 0x1433u16;
+            __t267.bcdDevice_lo = 0x0000u16;
+            __t267.bcdDevice_hi = 0x0000u16;
+            __t267.driver_info = 0i32 as u64;
+            __t267
+        },
+        {
+            let mut __t268: usb_device_id = unsafe { core::mem::zeroed() };
+            __t268.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t268.idVendor = 0x12d1u16;
+            __t268.idProduct = 0x1434u16;
+            __t268.bcdDevice_lo = 0x0000u16;
+            __t268.bcdDevice_hi = 0x0000u16;
+            __t268.driver_info = 0i32 as u64;
+            __t268
+        },
+        {
+            let mut __t269: usb_device_id = unsafe { core::mem::zeroed() };
+            __t269.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t269.idVendor = 0x12d1u16;
+            __t269.idProduct = 0x1435u16;
+            __t269.bcdDevice_lo = 0x0000u16;
+            __t269.bcdDevice_hi = 0x0000u16;
+            __t269.driver_info = 0i32 as u64;
+            __t269
+        },
+        {
+            let mut __t270: usb_device_id = unsafe { core::mem::zeroed() };
+            __t270.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t270.idVendor = 0x12d1u16;
+            __t270.idProduct = 0x1436u16;
+            __t270.bcdDevice_lo = 0x0000u16;
+            __t270.bcdDevice_hi = 0x0000u16;
+            __t270.driver_info = 0i32 as u64;
+            __t270
+        },
+        {
+            let mut __t271: usb_device_id = unsafe { core::mem::zeroed() };
+            __t271.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t271.idVendor = 0x12d1u16;
+            __t271.idProduct = 0x1437u16;
+            __t271.bcdDevice_lo = 0x0000u16;
+            __t271.bcdDevice_hi = 0x0000u16;
+            __t271.driver_info = 0i32 as u64;
+            __t271
+        },
+        {
+            let mut __t272: usb_device_id = unsafe { core::mem::zeroed() };
+            __t272.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t272.idVendor = 0x12d1u16;
+            __t272.idProduct = 0x1438u16;
+            __t272.bcdDevice_lo = 0x0000u16;
+            __t272.bcdDevice_hi = 0x0000u16;
+            __t272.driver_info = 0i32 as u64;
+            __t272
+        },
+        {
+            let mut __t273: usb_device_id = unsafe { core::mem::zeroed() };
+            __t273.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t273.idVendor = 0x12d1u16;
+            __t273.idProduct = 0x1439u16;
+            __t273.bcdDevice_lo = 0x0000u16;
+            __t273.bcdDevice_hi = 0x0000u16;
+            __t273.driver_info = 0i32 as u64;
+            __t273
+        },
+        {
+            let mut __t274: usb_device_id = unsafe { core::mem::zeroed() };
+            __t274.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t274.idVendor = 0x12d1u16;
+            __t274.idProduct = 0x143au16;
+            __t274.bcdDevice_lo = 0x0000u16;
+            __t274.bcdDevice_hi = 0x0000u16;
+            __t274.driver_info = 0i32 as u64;
+            __t274
+        },
+        {
+            let mut __t275: usb_device_id = unsafe { core::mem::zeroed() };
+            __t275.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t275.idVendor = 0x12d1u16;
+            __t275.idProduct = 0x143bu16;
+            __t275.bcdDevice_lo = 0x0000u16;
+            __t275.bcdDevice_hi = 0x0000u16;
+            __t275.driver_info = 0i32 as u64;
+            __t275
+        },
+        {
+            let mut __t276: usb_device_id = unsafe { core::mem::zeroed() };
+            __t276.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t276.idVendor = 0x12d1u16;
+            __t276.idProduct = 0x143cu16;
+            __t276.bcdDevice_lo = 0x0000u16;
+            __t276.bcdDevice_hi = 0x0000u16;
+            __t276.driver_info = 0i32 as u64;
+            __t276
+        },
+        {
+            let mut __t277: usb_device_id = unsafe { core::mem::zeroed() };
+            __t277.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t277.idVendor = 0x12d1u16;
+            __t277.idProduct = 0x143du16;
+            __t277.bcdDevice_lo = 0x0000u16;
+            __t277.bcdDevice_hi = 0x0000u16;
+            __t277.driver_info = 0i32 as u64;
+            __t277
+        },
+        {
+            let mut __t278: usb_device_id = unsafe { core::mem::zeroed() };
+            __t278.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t278.idVendor = 0x12d1u16;
+            __t278.idProduct = 0x143eu16;
+            __t278.bcdDevice_lo = 0x0000u16;
+            __t278.bcdDevice_hi = 0x0000u16;
+            __t278.driver_info = 0i32 as u64;
+            __t278
+        },
+        {
+            let mut __t279: usb_device_id = unsafe { core::mem::zeroed() };
+            __t279.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t279.idVendor = 0x12d1u16;
+            __t279.idProduct = 0x143fu16;
+            __t279.bcdDevice_lo = 0x0000u16;
+            __t279.bcdDevice_hi = 0x0000u16;
+            __t279.driver_info = 0i32 as u64;
+            __t279
+        },
+        {
+            let mut __t280: usb_device_id = unsafe { core::mem::zeroed() };
+            __t280.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t280.idVendor = 0x132bu16;
+            __t280.idProduct = 0x000bu16;
+            __t280.bcdDevice_lo = 0x0001u16;
+            __t280.bcdDevice_hi = 0x0001u16;
+            __t280.driver_info = 0i32 as u64;
+            __t280
+        },
+        {
+            let mut __t281: usb_device_id = unsafe { core::mem::zeroed() };
+            __t281.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t281.idVendor = 0x1370u16;
+            __t281.idProduct = 0x6828u16;
+            __t281.bcdDevice_lo = 0x0110u16;
+            __t281.bcdDevice_hi = 0x0110u16;
+            __t281.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t281
+        },
+        {
+            let mut __t282: usb_device_id = unsafe { core::mem::zeroed() };
+            __t282.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t282.idVendor = 0x13fdu16;
+            __t282.idProduct = 0x3609u16;
+            __t282.bcdDevice_lo = 0x0209u16;
+            __t282.bcdDevice_hi = 0x0209u16;
+            __t282.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t282
+        },
+        {
+            let mut __t283: usb_device_id = unsafe { core::mem::zeroed() };
+            __t283.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t283.idVendor = 0x13feu16;
+            __t283.idProduct = 0x3600u16;
+            __t283.bcdDevice_lo = 0x0100u16;
+            __t283.bcdDevice_hi = 0x0100u16;
+            __t283.driver_info = US_FL_BULK_IGNORE_TAG as u64;
+            __t283
+        },
+        {
+            let mut __t284: usb_device_id = unsafe { core::mem::zeroed() };
+            __t284.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t284.idVendor = 0x14cdu16;
+            __t284.idProduct = 0x6600u16;
+            __t284.bcdDevice_lo = 0x0201u16;
+            __t284.bcdDevice_hi = 0x0201u16;
+            __t284.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t284
+        },
+        {
+            let mut __t285: usb_device_id = unsafe { core::mem::zeroed() };
+            __t285.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t285.idVendor = 0x152du16;
+            __t285.idProduct = 0x0567u16;
+            __t285.bcdDevice_lo = 0x0114u16;
+            __t285.bcdDevice_hi = 0x0117u16;
+            __t285.driver_info = US_FL_BROKEN_FUA as u64;
+            __t285
+        },
+        {
+            let mut __t286: usb_device_id = unsafe { core::mem::zeroed() };
+            __t286.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t286.idVendor = 0x152du16;
+            __t286.idProduct = 0x0578u16;
+            __t286.bcdDevice_lo = 0x0000u16;
+            __t286.bcdDevice_hi = 39321u16;
+            __t286.driver_info = US_FL_BROKEN_FUA as u64;
+            __t286
+        },
+        {
+            let mut __t287: usb_device_id = unsafe { core::mem::zeroed() };
+            __t287.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t287.idVendor = 0x152du16;
+            __t287.idProduct = 0x2329u16;
+            __t287.bcdDevice_lo = 0x0100u16;
+            __t287.bcdDevice_hi = 0x0100u16;
+            __t287.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_SANE_SENSE) as u64;
+            __t287
+        },
+        {
+            let mut __t288: usb_device_id = unsafe { core::mem::zeroed() };
+            __t288.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t288.idVendor = 0x152du16;
+            __t288.idProduct = 0x2566u16;
+            __t288.bcdDevice_lo = 0x0114u16;
+            __t288.bcdDevice_hi = 0x0114u16;
+            __t288.driver_info = US_FL_BROKEN_FUA as u64;
+            __t288
+        },
+        {
+            let mut __t289: usb_device_id = unsafe { core::mem::zeroed() };
+            __t289.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t289.idVendor = 0x152du16;
+            __t289.idProduct = 0x2567u16;
+            __t289.bcdDevice_lo = 0x0117u16;
+            __t289.bcdDevice_hi = 0x0117u16;
+            __t289.driver_info = US_FL_BROKEN_FUA as u64;
+            __t289
+        },
+        {
+            let mut __t290: usb_device_id = unsafe { core::mem::zeroed() };
+            __t290.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t290.idVendor = 0x152du16;
+            __t290.idProduct = 38241u16;
+            __t290.bcdDevice_lo = 0x0000u16;
+            __t290.bcdDevice_hi = 39321u16;
+            __t290.driver_info = US_FL_NO_REPORT_OPCODES as u64;
+            __t290
+        },
+        {
+            let mut __t291: usb_device_id = unsafe { core::mem::zeroed() };
+            __t291.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t291.idVendor = 0x1645u16;
+            __t291.idProduct = 0x0007u16;
+            __t291.bcdDevice_lo = 0x0100u16;
+            __t291.bcdDevice_hi = 0x0133u16;
+            __t291.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t291
+        },
+        {
+            let mut __t292: usb_device_id = unsafe { core::mem::zeroed() };
+            __t292.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t292.idVendor = 0x1652u16;
+            __t292.idProduct = 0x6600u16;
+            __t292.bcdDevice_lo = 0x0201u16;
+            __t292.bcdDevice_hi = 0x0201u16;
+            __t292.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t292
+        },
+        {
+            let mut __t293: usb_device_id = unsafe { core::mem::zeroed() };
+            __t293.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t293.idVendor = 0x174cu16;
+            __t293.idProduct = 0x55aau16;
+            __t293.bcdDevice_lo = 0x0100u16;
+            __t293.bcdDevice_hi = 0x0100u16;
+            __t293.driver_info = US_FL_NEEDS_CAP16 as u64;
+            __t293
+        },
+        {
+            let mut __t294: usb_device_id = unsafe { core::mem::zeroed() };
+            __t294.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t294.idVendor = 0x177fu16;
+            __t294.idProduct = 0x0400u16;
+            __t294.bcdDevice_lo = 0x0000u16;
+            __t294.bcdDevice_hi = 0x0000u16;
+            __t294.driver_info = (US_FL_BULK_IGNORE_TAG | US_FL_MAX_SECTORS_64) as u64;
+            __t294
+        },
+        {
+            let mut __t295: usb_device_id = unsafe { core::mem::zeroed() };
+            __t295.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t295.idVendor = 0x1822u16;
+            __t295.idProduct = 0x0001u16;
+            __t295.bcdDevice_lo = 0x0000u16;
+            __t295.bcdDevice_hi = 39321u16;
+            __t295.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t295
+        },
+        {
+            let mut __t296: usb_device_id = unsafe { core::mem::zeroed() };
+            __t296.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t296.idVendor = 0x1908u16;
+            __t296.idProduct = 0x1315u16;
+            __t296.bcdDevice_lo = 0x0000u16;
+            __t296.bcdDevice_hi = 0x0000u16;
+            __t296.driver_info = US_FL_BAD_SENSE as u64;
+            __t296
+        },
+        {
+            let mut __t297: usb_device_id = unsafe { core::mem::zeroed() };
+            __t297.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t297.idVendor = 0x1908u16;
+            __t297.idProduct = 0x1320u16;
+            __t297.bcdDevice_lo = 0x0000u16;
+            __t297.bcdDevice_hi = 0x0000u16;
+            __t297.driver_info = US_FL_BAD_SENSE as u64;
+            __t297
+        },
+        {
+            let mut __t298: usb_device_id = unsafe { core::mem::zeroed() };
+            __t298.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t298.idVendor = 0x1908u16;
+            __t298.idProduct = 0x3335u16;
+            __t298.bcdDevice_lo = 0x0200u16;
+            __t298.bcdDevice_hi = 0x0200u16;
+            __t298.driver_info = US_FL_NO_READ_DISC_INFO as u64;
+            __t298
+        },
+        {
+            let mut __t299: usb_device_id = unsafe { core::mem::zeroed() };
+            __t299.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t299.idVendor = 0x1949u16;
+            __t299.idProduct = 0x0004u16;
+            __t299.bcdDevice_lo = 0x0000u16;
+            __t299.bcdDevice_hi = 39321u16;
+            __t299.driver_info = US_FL_SENSE_AFTER_SYNC as u64;
+            __t299
+        },
+        {
+            let mut __t300: usb_device_id = unsafe { core::mem::zeroed() };
+            __t300.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t300.idVendor = 0x19d2u16;
+            __t300.idProduct = 0x1225u16;
+            __t300.bcdDevice_lo = 0x0000u16;
+            __t300.bcdDevice_hi = 65535u16;
+            __t300.driver_info = US_FL_SINGLE_LUN as u64;
+            __t300
+        },
+        {
+            let mut __t301: usb_device_id = unsafe { core::mem::zeroed() };
+            __t301.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t301.idVendor = 0x1b1cu16;
+            __t301.idProduct = 0x1ab5u16;
+            __t301.bcdDevice_lo = 0x0200u16;
+            __t301.bcdDevice_hi = 0x0200u16;
+            __t301.driver_info = US_FL_INITIAL_READ10 as u64;
+            __t301
+        },
+        {
+            let mut __t302: usb_device_id = unsafe { core::mem::zeroed() };
+            __t302.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t302.idVendor = 0x1de1u16;
+            __t302.idProduct = 49410u16;
+            __t302.bcdDevice_lo = 0x0000u16;
+            __t302.bcdDevice_hi = 65535u16;
+            __t302.driver_info = US_FL_IGNORE_DEVICE as u64;
+            __t302
+        },
+        {
+            let mut __t303: usb_device_id = unsafe { core::mem::zeroed() };
+            __t303.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t303.idVendor = 0x1e68u16;
+            __t303.idProduct = 0x001bu16;
+            __t303.bcdDevice_lo = 0x0000u16;
+            __t303.bcdDevice_hi = 0x0000u16;
+            __t303.driver_info = (US_FL_IGNORE_RESIDUE | US_FL_SANE_SENSE) as u64;
+            __t303
+        },
+        {
+            let mut __t304: usb_device_id = unsafe { core::mem::zeroed() };
+            __t304.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t304.idVendor = 0x1e74u16;
+            __t304.idProduct = 0x4621u16;
+            __t304.bcdDevice_lo = 0x0000u16;
+            __t304.bcdDevice_hi = 0x0000u16;
+            __t304.driver_info = (US_FL_BULK_IGNORE_TAG | US_FL_MAX_SECTORS_64) as u64;
+            __t304
+        },
+        {
+            let mut __t305: usb_device_id = unsafe { core::mem::zeroed() };
+            __t305.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t305.idVendor = 0x1fc9u16;
+            __t305.idProduct = 0x0117u16;
+            __t305.bcdDevice_lo = 0x0100u16;
+            __t305.bcdDevice_hi = 0x0100u16;
+            __t305.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t305
+        },
+        {
+            let mut __t306: usb_device_id = unsafe { core::mem::zeroed() };
+            __t306.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t306.idVendor = 0x2027u16;
+            __t306.idProduct = 40961u16;
+            __t306.bcdDevice_lo = 0x0000u16;
+            __t306.bcdDevice_hi = 39321u16;
+            __t306.driver_info = US_FL_SCM_MULT_TARG as u64;
+            __t306
+        },
+        {
+            let mut __t307: usb_device_id = unsafe { core::mem::zeroed() };
+            __t307.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t307.idVendor = 0x2109u16;
+            __t307.idProduct = 0x0715u16;
+            __t307.bcdDevice_lo = 0x0000u16;
+            __t307.bcdDevice_hi = 39321u16;
+            __t307.driver_info = US_FL_IGNORE_UAS as u64;
+            __t307
+        },
+        {
+            let mut __t308: usb_device_id = unsafe { core::mem::zeroed() };
+            __t308.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t308.idVendor = 0x2116u16;
+            __t308.idProduct = 0x0320u16;
+            __t308.bcdDevice_lo = 0x0001u16;
+            __t308.bcdDevice_hi = 0x0001u16;
+            __t308.driver_info = US_FL_FIX_CAPACITY as u64;
+            __t308
+        },
+        {
+            let mut __t309: usb_device_id = unsafe { core::mem::zeroed() };
+            __t309.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t309.idVendor = 0x22b8u16;
+            __t309.idProduct = 0x3010u16;
+            __t309.bcdDevice_lo = 0x0001u16;
+            __t309.bcdDevice_hi = 0x0001u16;
+            __t309.driver_info = (US_FL_FIX_CAPACITY | US_FL_IGNORE_RESIDUE) as u64;
+            __t309
+        },
+        {
+            let mut __t310: usb_device_id = unsafe { core::mem::zeroed() };
+            __t310.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t310.idVendor = 0x22b8u16;
+            __t310.idProduct = 0x6426u16;
+            __t310.bcdDevice_lo = 0x0101u16;
+            __t310.bcdDevice_hi = 0x0101u16;
+            __t310.driver_info = (US_FL_FIX_INQUIRY | US_FL_FIX_CAPACITY
+                | US_FL_BULK_IGNORE_TAG) as u64;
+            __t310
+        },
+        {
+            let mut __t311: usb_device_id = unsafe { core::mem::zeroed() };
+            __t311.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t311.idVendor = 0x2735u16;
+            __t311.idProduct = 0x100bu16;
+            __t311.bcdDevice_lo = 0x0000u16;
+            __t311.bcdDevice_hi = 39321u16;
+            __t311.driver_info = US_FL_GO_SLOW as u64;
+            __t311
+        },
+        {
+            let mut __t312: usb_device_id = unsafe { core::mem::zeroed() };
+            __t312.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t312.idVendor = 0x2ca3u16;
+            __t312.idProduct = 0x0031u16;
+            __t312.bcdDevice_lo = 0x0000u16;
+            __t312.bcdDevice_hi = 39321u16;
+            __t312.driver_info = US_FL_NO_ATA_1X as u64;
+            __t312
+        },
+        {
+            let mut __t313: usb_device_id = unsafe { core::mem::zeroed() };
+            __t313.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t313.idVendor = 0x3340u16;
+            __t313.idProduct = 65535u16;
+            __t313.bcdDevice_lo = 0x0000u16;
+            __t313.bcdDevice_hi = 0x0000u16;
+            __t313.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t313
+        },
+        {
+            let mut __t314: usb_device_id = unsafe { core::mem::zeroed() };
+            __t314.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t314.idVendor = 0x357du16;
+            __t314.idProduct = 0x7788u16;
+            __t314.bcdDevice_lo = 0x0114u16;
+            __t314.bcdDevice_hi = 0x0114u16;
+            __t314.driver_info = (US_FL_BROKEN_FUA | US_FL_IGNORE_UAS) as u64;
+            __t314
+        },
+        {
+            let mut __t315: usb_device_id = unsafe { core::mem::zeroed() };
+            __t315.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t315.idVendor = 0x4102u16;
+            __t315.idProduct = 0x1020u16;
+            __t315.bcdDevice_lo = 0x0100u16;
+            __t315.bcdDevice_hi = 0x0100u16;
+            __t315.driver_info = US_FL_IGNORE_RESIDUE as u64;
+            __t315
+        },
+        {
+            let mut __t316: usb_device_id = unsafe { core::mem::zeroed() };
+            __t316.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t316.idVendor = 0x4102u16;
+            __t316.idProduct = 0x1059u16;
+            __t316.bcdDevice_lo = 0x0000u16;
+            __t316.bcdDevice_hi = 0x0000u16;
+            __t316.driver_info = US_FL_MAX_SECTORS_64 as u64;
+            __t316
+        },
+        {
+            let mut __t317: usb_device_id = unsafe { core::mem::zeroed() };
+            __t317.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t317.idVendor = 0x4146u16;
+            __t317.idProduct = 47617u16;
+            __t317.bcdDevice_lo = 0x0100u16;
+            __t317.bcdDevice_hi = 0x0100u16;
+            __t317.driver_info = US_FL_NOT_LOCKABLE as u64;
+            __t317
+        },
+        {
+            let mut __t318: usb_device_id = unsafe { core::mem::zeroed() };
+            __t318.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t318.idVendor = 0x4971u16;
+            __t318.idProduct = 32804u16;
+            __t318.bcdDevice_lo = 0x0000u16;
+            __t318.bcdDevice_hi = 39321u16;
+            __t318.driver_info = US_FL_ALWAYS_SYNC as u64;
+            __t318
+        },
+        {
+            let mut __t319: usb_device_id = unsafe { core::mem::zeroed() };
+            __t319.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t319.idVendor = 49745u16;
+            __t319.idProduct = 0x4003u16;
+            __t319.bcdDevice_lo = 0x0100u16;
+            __t319.bcdDevice_hi = 0x0100u16;
+            __t319.driver_info = US_FL_NOT_LOCKABLE as u64;
+            __t319
+        },
+        {
+            let mut __t320: usb_device_id = unsafe { core::mem::zeroed() };
+            __t320.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t320.idVendor = 58807u16;
+            __t320.idProduct = 0x0811u16;
+            __t320.bcdDevice_lo = 0x0100u16;
+            __t320.bcdDevice_hi = 0x0100u16;
+            __t320.driver_info = US_FL_IGNORE_DEVICE as u64;
+            __t320
+        },
+        {
+            let mut __t321: usb_device_id = unsafe { core::mem::zeroed() };
+            __t321.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t321.idVendor = 60678u16;
+            __t321.idProduct = 0x4500u16;
+            __t321.bcdDevice_lo = 0x0001u16;
+            __t321.bcdDevice_hi = 0x0001u16;
+            __t321.driver_info = US_FL_CAPACITY_HEURISTICS as u64;
+            __t321
+        },
+        {
+            let mut __t322: usb_device_id = unsafe { core::mem::zeroed() };
+            __t322.match_flags = (0x0001i32 | 0x0002i32 | (0x0004i32 | 0x0008i32))
+                as u16;
+            __t322.idVendor = 60688u16;
+            __t322.idProduct = 0x7636u16;
+            __t322.bcdDevice_lo = 0x0001u16;
+            __t322.bcdDevice_hi = 0x0001u16;
+            __t322.driver_info = US_FL_NOT_LOCKABLE as u64;
+            __t322
+        },
+        {
+            let mut __t323: usb_device_id = unsafe { core::mem::zeroed() };
+            __t323.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t323.bInterfaceClass = 8u8;
+            __t323.bInterfaceSubClass = 0x01u8;
+            __t323.bInterfaceProtocol = 0x01u8;
+            __t323
+        },
+        {
+            let mut __t324: usb_device_id = unsafe { core::mem::zeroed() };
+            __t324.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t324.bInterfaceClass = 8u8;
+            __t324.bInterfaceSubClass = 0x02u8;
+            __t324.bInterfaceProtocol = 0x01u8;
+            __t324
+        },
+        {
+            let mut __t325: usb_device_id = unsafe { core::mem::zeroed() };
+            __t325.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t325.bInterfaceClass = 8u8;
+            __t325.bInterfaceSubClass = 0x03u8;
+            __t325.bInterfaceProtocol = 0x01u8;
+            __t325
+        },
+        {
+            let mut __t326: usb_device_id = unsafe { core::mem::zeroed() };
+            __t326.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t326.bInterfaceClass = 8u8;
+            __t326.bInterfaceSubClass = 0x04u8;
+            __t326.bInterfaceProtocol = 0x01u8;
+            __t326
+        },
+        {
+            let mut __t327: usb_device_id = unsafe { core::mem::zeroed() };
+            __t327.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t327.bInterfaceClass = 8u8;
+            __t327.bInterfaceSubClass = 0x05u8;
+            __t327.bInterfaceProtocol = 0x01u8;
+            __t327
+        },
+        {
+            let mut __t328: usb_device_id = unsafe { core::mem::zeroed() };
+            __t328.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t328.bInterfaceClass = 8u8;
+            __t328.bInterfaceSubClass = 0x06u8;
+            __t328.bInterfaceProtocol = 0x01u8;
+            __t328
+        },
+        {
+            let mut __t329: usb_device_id = unsafe { core::mem::zeroed() };
+            __t329.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t329.bInterfaceClass = 8u8;
+            __t329.bInterfaceSubClass = 0x01u8;
+            __t329.bInterfaceProtocol = 0x00u8;
+            __t329
+        },
+        {
+            let mut __t330: usb_device_id = unsafe { core::mem::zeroed() };
+            __t330.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t330.bInterfaceClass = 8u8;
+            __t330.bInterfaceSubClass = 0x02u8;
+            __t330.bInterfaceProtocol = 0x00u8;
+            __t330
+        },
+        {
+            let mut __t331: usb_device_id = unsafe { core::mem::zeroed() };
+            __t331.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t331.bInterfaceClass = 8u8;
+            __t331.bInterfaceSubClass = 0x03u8;
+            __t331.bInterfaceProtocol = 0x00u8;
+            __t331
+        },
+        {
+            let mut __t332: usb_device_id = unsafe { core::mem::zeroed() };
+            __t332.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t332.bInterfaceClass = 8u8;
+            __t332.bInterfaceSubClass = 0x04u8;
+            __t332.bInterfaceProtocol = 0x00u8;
+            __t332
+        },
+        {
+            let mut __t333: usb_device_id = unsafe { core::mem::zeroed() };
+            __t333.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t333.bInterfaceClass = 8u8;
+            __t333.bInterfaceSubClass = 0x05u8;
+            __t333.bInterfaceProtocol = 0x00u8;
+            __t333
+        },
+        {
+            let mut __t334: usb_device_id = unsafe { core::mem::zeroed() };
+            __t334.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t334.bInterfaceClass = 8u8;
+            __t334.bInterfaceSubClass = 0x06u8;
+            __t334.bInterfaceProtocol = 0x00u8;
+            __t334
+        },
+        {
+            let mut __t335: usb_device_id = unsafe { core::mem::zeroed() };
+            __t335.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t335.bInterfaceClass = 8u8;
+            __t335.bInterfaceSubClass = 0x01u8;
+            __t335.bInterfaceProtocol = 0x50u8;
+            __t335
+        },
+        {
+            let mut __t336: usb_device_id = unsafe { core::mem::zeroed() };
+            __t336.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t336.bInterfaceClass = 8u8;
+            __t336.bInterfaceSubClass = 0x02u8;
+            __t336.bInterfaceProtocol = 0x50u8;
+            __t336
+        },
+        {
+            let mut __t337: usb_device_id = unsafe { core::mem::zeroed() };
+            __t337.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t337.bInterfaceClass = 8u8;
+            __t337.bInterfaceSubClass = 0x03u8;
+            __t337.bInterfaceProtocol = 0x50u8;
+            __t337
+        },
+        {
+            let mut __t338: usb_device_id = unsafe { core::mem::zeroed() };
+            __t338.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t338.bInterfaceClass = 8u8;
+            __t338.bInterfaceSubClass = 0x04u8;
+            __t338.bInterfaceProtocol = 0x50u8;
+            __t338
+        },
+        {
+            let mut __t339: usb_device_id = unsafe { core::mem::zeroed() };
+            __t339.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t339.bInterfaceClass = 8u8;
+            __t339.bInterfaceSubClass = 0x05u8;
+            __t339.bInterfaceProtocol = 0x50u8;
+            __t339
+        },
+        {
+            let mut __t340: usb_device_id = unsafe { core::mem::zeroed() };
+            __t340.match_flags = (0x0080i32 | 0x0100i32 | 0x0200i32) as u16;
+            __t340.bInterfaceClass = 8u8;
+            __t340.bInterfaceSubClass = 0x06u8;
+            __t340.bInterfaceProtocol = 0x50u8;
+            __t340
+        },
+        {
+            let mut __t341: usb_device_id = unsafe { core::mem::zeroed() };
+            __t341
+        },
+    ],
+);
 
 /// The table of devices to ignore
 #[repr(C)]
@@ -11765,31 +11905,34 @@ struct ignore_entry {
     bcdmax: u16,
 }
 
-
 /// Terminating entry
-static ignore_ids: [ignore_entry; 1] = [{
-let mut __t0: ignore_entry = unsafe { core::mem::zeroed() };
-__t0
-}];
+static ignore_ids: [ignore_entry; 1] = [
+    {
+        let mut __t0: ignore_entry = unsafe { core::mem::zeroed() };
+        __t0
+    },
+];
 
 /// Return an error if a device is in the ignore_ids list
 #[unsafe(no_mangle)]
 extern "C" fn usb_usual_ignore_device(intf: *mut usb_interface) -> i32 {
-let mut vid: u32 = 0;
-let mut pid: u32 = 0;
-let mut bcd: u32 = 0;
-let mut p: *const ignore_entry = unsafe { core::mem::zeroed() };
-let udev: *mut usb_device = interface_to_usbdev!(intf);
-vid = (unsafe { (*udev).descriptor.idVendor }) as u32;
-pid = (unsafe { (*udev).descriptor.idProduct }) as u32;
-bcd = (unsafe { (*udev).descriptor.bcdDevice }) as u32;
-p = unsafe { core::ptr::addr_of!(ignore_ids) as *const ignore_entry };
-while (unsafe { (*p).vid }) != 0 {
-if (((unsafe { (*p).vid }) as i32) as u32) == vid && (((unsafe { (*p).pid }) as i32) as u32) == pid && (((unsafe { (*p).bcdmin }) as i32) as u32) <= bcd && (((unsafe { (*p).bcdmax }) as i32) as u32) >= bcd {
-return 6i32.wrapping_neg();
-}
-let __v1: *const ignore_entry = p;
-p = __v1.wrapping_offset(1 as isize);
-}
-0
+    let mut udev: *mut usb_device = core::ptr::null_mut();
+    let mut vid: u32 = 0;
+    let mut pid: u32 = 0;
+    let mut bcd: u32 = 0;
+    let mut p: *const ignore_entry = core::ptr::null();
+    udev = interface_to_usbdev!(intf);
+    vid = unsafe { ((*udev).descriptor.idVendor as u16) as u32 };
+    pid = unsafe { ((*udev).descriptor.idProduct as u16) as u32 };
+    bcd = unsafe { ((*udev).descriptor.bcdDevice as u16) as u32 };
+    p = core::ptr::addr_of!(ignore_ids) as *const ignore_entry;
+    while (unsafe { (*p).vid }) != 0 {
+        if (unsafe { (*p).vid as u32 }) == vid && (unsafe { (*p).pid as u32 }) == pid
+            && (unsafe { (*p).bcdmin as u32 }) <= bcd
+            && (unsafe { (*p).bcdmax as u32 }) >= bcd {
+            return ENXIO.wrapping_neg();
+        }
+        p = p.wrapping_offset(1 as isize);
+    }
+    0
 }

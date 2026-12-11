@@ -100,32 +100,81 @@ const fn write_bit(bytes: &mut [u8], index: usize, value: bool) {
     }
 }
 
-pub const fn load_bits(bytes: &[u8], start: usize, width: usize) -> u128 {
-    let mut value = 0u128;
-    let mut offset = 0;
-    while offset < width {
-        if read_bit(bytes, start + offset) {
-            value |= 1u128 << offset;
-        }
-        offset += 1;
+#[inline(always)]
+const fn read_window(bytes: &[u8], first: usize, len: usize) -> u128 {
+    let mut window = [0u8; 16];
+    let mut index = 0;
+    while index < len {
+        window[index] = bytes[first + index];
+        index += 1;
     }
-    value
+    u128::from_le_bytes(window)
 }
 
+#[inline(always)]
+const fn low_mask(width: usize) -> u128 {
+    if width >= 128 {
+        u128::MAX
+    } else {
+        (1u128 << width) - 1
+    }
+}
+
+#[inline(always)]
+pub const fn load_bits(bytes: &[u8], start: usize, width: usize) -> u128 {
+    if width == 0 {
+        return 0;
+    }
+    let shift = start % 8;
+    if shift + width > 128 {
+        let mut value = 0u128;
+        let mut offset = 0;
+        while offset < width {
+            if read_bit(bytes, start + offset) {
+                value |= 1u128 << offset;
+            }
+            offset += 1;
+        }
+        return value;
+    }
+    let first = start / 8;
+    let len = (start + width - 1) / 8 - first + 1;
+    read_window(bytes, first, len) >> shift & low_mask(width)
+}
+
+#[inline(always)]
 pub const fn load_bits_signed(bytes: &[u8], start: usize, width: usize) -> i128 {
     let value = load_bits(bytes, start, width);
-    if width < 128 && width > 0 && value >> (width - 1) & 1 == 1 {
-        (value | (u128::MAX << width)) as i128
-    } else {
-        value as i128
+    if width == 0 || width >= 128 {
+        return value as i128;
     }
+    ((value << (128 - width)) as i128) >> (128 - width)
 }
 
+#[inline(always)]
 pub const fn store_bits(bytes: &mut [u8], start: usize, width: usize, value: u128) {
-    let mut offset = 0;
-    while offset < width {
-        write_bit(bytes, start + offset, value >> offset & 1 == 1);
-        offset += 1;
+    if width == 0 {
+        return;
+    }
+    let shift = start % 8;
+    if shift + width > 128 {
+        let mut offset = 0;
+        while offset < width {
+            write_bit(bytes, start + offset, value >> offset & 1 == 1);
+            offset += 1;
+        }
+        return;
+    }
+    let field = low_mask(width) << shift;
+    let value = value << shift & field;
+    let first = start / 8;
+    let len = (start + width - 1) / 8 - first + 1;
+    let window = read_window(bytes, first, len) & !field | value;
+    let window = window.to_le_bytes();
+    let mut index = 0;
+    while index < len {
+        bytes[first + index] = window[index];
+        index += 1;
     }
 }
 
@@ -452,6 +501,26 @@ impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> BU
     pub const fn rotate_right_bits(self, shift: u32) -> Self {
         self.shr_bits(shift as usize)
             .bitor_bits(self.shl_bits((BITS - shift as usize) % BITS))
+    }
+
+    pub const fn funnel_shl(self, low: Self, count: Self) -> Self {
+        let shift = count.rem_u32(BITS as u32) as usize;
+        if shift == 0 {
+            return self;
+        }
+        self.shl_bits(shift).bitor_bits(low.shr_bits(BITS - shift))
+    }
+
+    pub const fn funnel_shr(self, low: Self, count: Self) -> Self {
+        let shift = count.rem_u32(BITS as u32) as usize;
+        if shift == 0 {
+            return low;
+        }
+        low.shr_bits(shift).bitor_bits(self.shl_bits(BITS - shift))
+    }
+
+    pub const fn reverse_bits(self) -> Self {
+        Self::from_limbs(self.to_limbs().reverse_bits())
     }
 
     pub const fn rem_u32(self, modulus: u32) -> u32 {
@@ -890,6 +959,42 @@ impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> BI
         Self::from_limbs(self.to_limbs().wrapping_neg())
     }
 
+    pub const fn wrapping_abs(self) -> Self {
+        if self.to_limbs().is_negative() {
+            self.wrapping_neg()
+        } else {
+            self
+        }
+    }
+
+    pub const fn funnel_shl(self, low: Self, count: Self) -> Self {
+        let shift = count.to_limbs().bits.rem_u32(BITS as u32) as usize;
+        if shift == 0 {
+            return self;
+        }
+        Self::from_limbs(BIntLimbs {
+            bits: self
+                .to_limbs()
+                .bits
+                .shl_bits(shift)
+                .bitor_bits(low.to_limbs().bits.shr_bits(BITS - shift)),
+        })
+    }
+
+    pub const fn funnel_shr(self, low: Self, count: Self) -> Self {
+        let shift = count.to_limbs().bits.rem_u32(BITS as u32) as usize;
+        if shift == 0 {
+            return low;
+        }
+        Self::from_limbs(BIntLimbs {
+            bits: low
+                .to_limbs()
+                .bits
+                .shr_bits(shift)
+                .bitor_bits(self.to_limbs().bits.shl_bits(BITS - shift)),
+        })
+    }
+
     pub const fn rem_euclid_u32(self, modulus: u32) -> u32 {
         let limbs = self.to_limbs();
         if limbs.is_negative() {
@@ -935,6 +1040,12 @@ impl<const BITS: usize, const LIMBS: usize, const BYTES: usize, A: Alignment> BI
 
     pub const fn shr_bits(self, shift: usize) -> Self {
         Self::from_limbs(self.to_limbs().shr_bits(shift))
+    }
+
+    pub const fn reverse_bits(self) -> Self {
+        Self::from_limbs(BIntLimbs {
+            bits: self.to_limbs().bits.reverse_bits(),
+        })
     }
 
     pub const fn compare(self, rhs: Self) -> i32 {
@@ -1138,6 +1249,16 @@ struct BUintLimbs<const BITS: usize, const LIMBS: usize> {
 }
 
 impl<const BITS: usize, const LIMBS: usize> BUintLimbs<BITS, LIMBS> {
+    const fn reverse_bits(self) -> Self {
+        let mut limbs = [0; LIMBS];
+        let mut i = 0;
+        while i < LIMBS {
+            limbs[LIMBS - 1 - i] = self.limbs[i].reverse_bits();
+            i += 1;
+        }
+        Self { limbs }.shr_bits((64 - BITS % 64) % 64)
+    }
+
     const fn rem_u32(&self, modulus: u32) -> u32 {
         let mut rem: u128 = 0;
         let mut i = LIMBS;

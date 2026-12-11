@@ -1636,7 +1636,6 @@
 // Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // No space left on device
 // Operation not supported on transport endpoint
@@ -2485,6 +2484,8 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const EINVAL: i32 = 22i32;
+
 unsafe extern "C" {
     fn memparse(arg0: *const u8, arg1: *mut *mut u8) -> u64;
 }
@@ -2500,7 +2501,6 @@ struct obs_kernel_param {
     setup_func: Option<unsafe extern "C" fn(*mut u8) -> i32>,
     early: i32,
 }
-
 
 // Only for really core code.  See moduleparam.h for the normal way.
 //
@@ -2523,7 +2523,8 @@ static mut elfcorehdr_addr: u64 = 1u64.wrapping_neg();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_elfcorehdr_addr_540: *mut () = (unsafe { core::ptr::addr_of_mut!(elfcorehdr_addr) }) as *mut ();
+static mut __UNIQUE_ID_addressable_elfcorehdr_addr_540: *mut () = core::ptr::addr_of_mut!(elfcorehdr_addr)
+    as *mut ();
 
 /// stores the size of elf header of crash image
 /// elfcorehdr= specifies the location of elf core header stored by the crashed
@@ -2532,35 +2533,40 @@ static mut __UNIQUE_ID_addressable_elfcorehdr_addr_540: *mut () = (unsafe { core
 /// Syntax: elfcorehdr=[size[KMG]@]offset[KMG]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn setup_elfcorehdr(arg: *mut u8) -> i32 {
-let mut end: *mut u8 = unsafe { core::mem::zeroed() };
-if arg.is_null() {
-return 22i32.wrapping_neg();
-}
-unsafe {
-elfcorehdr_addr = memparse(arg as *const u8, core::ptr::addr_of_mut!(end));
-}
-if ((unsafe { *end }) as i32) == 64 {
-unsafe {
-elfcorehdr_size = elfcorehdr_addr;
-}
-unsafe {
-elfcorehdr_addr = memparse(end.wrapping_offset(1 as isize) as *const u8, core::ptr::addr_of_mut!(end));
-}
-}
-if end > arg { 0 } else { 22i32.wrapping_neg() }
+    let mut end: *mut u8 = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(arg) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        elfcorehdr_addr = memparse(arg as *const u8, core::ptr::addr_of_mut!(end));
+    }
+    if (unsafe { *end as i32 }) == (b'@' as i32) {
+        unsafe {
+            elfcorehdr_size = elfcorehdr_addr;
+            elfcorehdr_addr = memparse(
+                end.wrapping_offset(1 as isize) as *const u8,
+                core::ptr::addr_of_mut!(end),
+            );
+        }
+    }
+    if end > arg { 0 } else { EINVAL.wrapping_neg() }
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_setup_elfcorehdr: [u8; 11] = [101, 108, 102, 99, 111, 114, 101, 104, 100, 114, 0];
+static __setup_str_setup_elfcorehdr: [u8; 11] = *b"elfcorehdr\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_elfcorehdr_addr: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym elfcorehdr_addr, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_elfcorehdr_addr: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym elfcorehdr_addr,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_setup_elfcorehdr: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_setup_elfcorehdr) as *const u8 };
-__t0.setup_func = Some(setup_elfcorehdr);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_setup_elfcorehdr) as *const u8;
+    __t0.setup_func = Some(setup_elfcorehdr);
+    __t0.early = 1i32;
+    __t0
 };

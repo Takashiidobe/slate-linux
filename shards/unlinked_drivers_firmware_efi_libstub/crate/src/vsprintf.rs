@@ -88,27 +88,6 @@
 //! the massive ternary operator construction
 //!
 //! selects the appropriately-sized optimised version depending on sizeof(n)
-//! __sign_use for integer expressions:
-//!   bit #0 set if ok for unsigned comparisons
-//!   bit #1 set if ok for signed comparisons
-//!
-//! In particular, statically non-negative signed integer expressions
-//! are ok for both.
-//!
-//! NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
-//! in expressions, and are accepted for signed conversions for now.
-//! This is debatable.
-//!
-//! Note that 'x' is the original expression, and 'ux' is the unique variable
-//! that contains the value.
-//!
-//! We use 'ux' for pure type checking, and 'x' for when we need to look at the
-//! value (but without evaluating it for side effects!
-//! Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
-//!
-//! Pointers end up being checked by the normal C type rules at the actual
-//! comparison, and these expressions only need to be careful to not cause
-//! warnings for pointer use.
 //! Value too large for defined data type
 //! IS_ERR_VALUE - Detect an error pointer.
 //! @x: The pointer to check.
@@ -407,13 +386,6 @@
 // it from inline assembler. Necessary in case 'sym' could be inlined
 // otherwise, or eliminated entirely due to lack of references that are
 // visible to the compiler.
-// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-// bool and also pointer types.
-// Useful shorthand for "is this condition known at compile-time?"
-//
-// Note that the condition may involve non-constant values,
-// but the compiler may know enough about the details of the
-// values to determine that the condition is statically true.
 // kcsan_check_write - check regular write access for races
 //
 // @ptr: address of access
@@ -508,112 +480,175 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__10 {
-() => {
-((core::mem::size_of::<[i8; 22]>() as u64) / (core::mem::size_of::<i8>() as u64)).wrapping_add(__must_be_array__2!() as u64)
-};
+macro_rules! ARRAY_SIZE__9 {
+    () => {
+        ((core::mem::size_of::<[i8; 22]>() as u64) / (core::mem::size_of::<i8>() as u64))
+            .wrapping_add(__must_be_array__3!() as u64)
+    };
 }
 
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
+
+const LEFT: i32 = 16i32;
+
+const PLUS: i32 = 4i32;
+
 macro_rules! PUTC {
-($c:expr, $pos:expr, $size:expr, $buf:expr) => {
-loop {
-if ($pos) < $size {
-unsafe {
-*$buf.offset(($pos) as isize) = ($c) as i8;
-}
-}
-let __v: u64 = $pos;
-let __v2: u64 = __v.wrapping_add(1);
-$pos = __v2;
-if true {
-break;
-}
-}
-};
+    ($c:expr, $pos:expr, $size:expr, $buf:expr) => {
+        if ($pos) < $size {
+            unsafe {
+                *$buf.add(($pos) as usize) = ($c) as i8;
+            }
+        }
+        $pos = $pos.wrapping_add(1);
+    };
 }
 
 macro_rules! PUTC__2 {
-($c:expr, $pos:expr, $size:expr, $buf:expr) => {
-loop {
-if ($pos) < $size {
-unsafe {
-*$buf.offset(($pos) as isize) = $c;
-}
-}
-let __v: u64 = $pos;
-let __v2: u64 = __v.wrapping_add(1);
-$pos = __v2;
-if true {
-break;
-}
-}
-};
+    ($c:expr, $pos:expr, $size:expr, $buf:expr) => {
+        if ($pos) < $size {
+            unsafe {
+                *$buf.add(($pos) as usize) = $c;
+            }
+        }
+        $pos = $pos.wrapping_add(1);
+    };
 }
 
-macro_rules! __must_be_array__2 {
-() => {
-core::mem::size_of::<__SlateRecord_vsprintf_c_305>() as i32
-};
+const SIGN: i32 = 2i32;
+
+const SMALL: i32 = 32i32;
+
+const SPACE: i32 = 8i32;
+
+const SPECIAL: i32 = 64i32;
+
+const WIDE: i32 = 128i32;
+
+const ZEROPAD: i32 = 1i32;
+
+macro_rules! __is_nonneg {
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
+}
+
+macro_rules! __must_be_array__3 {
+    () => {
+        core::mem::size_of::<__SlateRecord_vsprintf_c_305>() as i32
+    };
+}
+
+/// __sign_use for integer expressions:
+///   bit #0 set if ok for unsigned comparisons
+///   bit #1 set if ok for signed comparisons
+///
+/// In particular, statically non-negative signed integer expressions
+/// are ok for both.
+///
+/// NOTE! Unsigned types smaller than 'int' are implicitly converted to 'int'
+/// in expressions, and are accepted for signed conversions for now.
+/// This is debatable.
+///
+/// Note that 'x' is the original expression, and 'ux' is the unique variable
+/// that contains the value.
+///
+/// We use 'ux' for pure type checking, and 'x' for when we need to look at the
+/// value (but without evaluating it for side effects!
+/// Careful to only ever evaluate it with sizeof() or __builtin_constant_p() etc).
+///
+/// Pointers end up being checked by the normal C type rules at the actual
+/// comparison, and these expressions only need to be careful to not cause
+/// warnings for pointer use.
+macro_rules! __sign_use {
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2 + (__is_nonneg!($ux) as i32)
+        } else {
+            1 + 2 * ((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)
+        }
+    };
+}
+
+macro_rules! __types_ok {
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! barrier_before_unreachable {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type {
+    () => {
+        (-1i32 as u64) < (1i32 as u64)
+    };
+}
+
+/// Useful shorthand for "is this condition known at compile-time?"
+///
+/// Note that the condition may involve non-constant values,
+/// but the compiler may know enough about the details of the
+/// values to determine that the condition is statically true.
+macro_rules! statically_true {
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! va_arg__2 {
-($v:expr) => {
-unsafe { $v.next_arg::<*mut ()>() }
-};
+    ($v:expr) => {
+        unsafe { $v.next_arg::<*mut ()>() }
+    };
 }
 
 macro_rules! va_arg__5 {
-($v:expr) => {
-unsafe { (*core::ptr::addr_of_mut!($v)).next_arg::<u32>() }
-};
-}
-
-macro_rules! va_arg__6 {
-($v:expr) => {
-unsafe { $v.next_arg::<u32>() }
-};
+    ($v:expr) => {
+        unsafe { $v.next_arg::<u32>() }
+    };
 }
 
 macro_rules! va_arg__3 {
-($v:expr) => {
-unsafe { (*core::ptr::addr_of_mut!($v)).next_arg::<i64>() }
-};
+    ($v:expr) => {
+        unsafe { (*core::ptr::addr_of_mut!($v)).next_arg::<i64>() }
+    };
 }
 
 macro_rules! va_arg__4 {
-($v:expr) => {
-unsafe { (*core::ptr::addr_of_mut!($v)).next_arg::<u64>() }
-};
+    ($v:expr) => {
+        unsafe { (*core::ptr::addr_of_mut!($v)).next_arg::<u64>() }
+    };
 }
 
-macro_rules! va_arg {
-($v:expr) => {
-unsafe { (*core::ptr::addr_of_mut!($v)).next_arg::<i32>() }
-};
+macro_rules! va_arg__6 {
+    ($v:expr) => {
+        unsafe { $v.next_arg::<i32>() }
+    };
 }
 
 macro_rules! va_arg__7 {
-($v:expr) => {
-unsafe { $v.next_arg::<i32>() }
-};
+    ($v:expr) => {
+        unsafe { (*core::ptr::addr_of_mut!($v)).next_arg::<u32>() }
+    };
+}
+
+macro_rules! va_arg {
+    ($v:expr) => {
+        unsafe { (*core::ptr::addr_of_mut!($v)).next_arg::<i32>() }
+    };
 }
 
 macro_rules! va_copy {
-($d:expr, $s:expr) => {
-$d = $s.clone();
-};
+    ($d:expr, $s:expr) => {
+        $d = $s.clone();
+    };
 }
 
 macro_rules! va_end {
-() => {
-};
+    () => {};
 }
 
 unsafe extern "C" {
@@ -622,407 +657,411 @@ unsafe extern "C" {
     fn __compiletime_assert_5();
 }
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_vsprintf_c_305 {
+unsafe extern "llvm-intrinsic" {
+    #[link_name = "llvm.is.constant.i1"]
+    fn __slate_intrinsic_1cfe0293d0a2af8d(arg0: bool) -> bool;
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_vsprintf_c_305 {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn isdigit(c: i32) -> i32 {
-(48 <= c && c <= 57) as i32
+    ((b'0' as i32) <= c && c <= (b'9' as i32)) as i32
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn vsnprintf(mut buf: *mut i8, size: u64, mut fmt: *const i8, mut ap: core::ffi::VaList<'static>) -> i32 {
-let mut __UNIQUE_ID_y__4: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__3: u64 = unsafe { core::mem::zeroed() };
-let mut clen: u64 = unsafe { core::mem::zeroed() };
-let mut s8: *mut u8 = unsafe { core::mem::zeroed() };
-let mut c32: u32 = unsafe { core::mem::zeroed() };
-let mut ws: *const u16 = unsafe { core::mem::zeroed() };
-let mut __v78: bool = unsafe { core::mem::zeroed() };
-let mut args: core::mem::MaybeUninit<core::ffi::VaList<'static>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_79: *mut core::ffi::VaList<'static> = core::ptr::addr_of_mut!(args) as *mut core::ffi::VaList<'static>; // 'h', 'hh', 'l' or 'll' for integer fields
-let mut qualifier: i32 = unsafe { core::mem::zeroed() };
-// min. # of digits for integers; max
-// number of chars for from string
-let mut precision: i32 = unsafe { core::mem::zeroed() };
-// width of output field
-let mut field_width: i32 = unsafe { core::mem::zeroed() };
-// flags to number()
-let mut flags: i32 = unsafe { core::mem::zeroed() };
-let mut sign: i8 = unsafe { core::mem::zeroed() };
-let mut pos: u64 = unsafe { core::mem::zeroed() };
-let mut len: u64 = unsafe { core::mem::zeroed() };
-let mut s: *const i8 = unsafe { core::mem::zeroed() };
-let mut base: i32 = unsafe { core::mem::zeroed() };
-let mut num: i64 = unsafe { core::mem::zeroed() };
-let mut tmp_end: *mut i8 = unsafe { core::mem::zeroed() };
-// The maximum space required is to print a 64-bit number in octal
-let mut tmp: core::mem::MaybeUninit<__SlateAlign16<[i8; 22]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_91: *mut [i8; 22] = core::ptr::addr_of_mut!(tmp) as *mut [i8; 22];
-unsafe {
-tmp_end = ((*__slate_slot_91).as_mut_ptr() as *mut i8).offset(ARRAY_SIZE__10!() as isize);
-// We want to pass our input va_list to helper functions by reference,
-// but there's an annoying edge case. If va_list was originally passed
-// to us by value, we could just pass &ap down to the helpers. This is
-// the case on, for example, X86_32.
-// However, on X86_64 (and possibly others), va_list is actually a
-// size-1 array containing a structure. Our function parameter ap has
-// decayed from T[1] to T*, and &ap has type T** rather than T(*)[1],
-// which is what will be expected by a function taking a va_list *
-// parameter.
-// One standard way to solve this mess is by creating a copy in a local
-// variable of type va_list and then passing a pointer to that local
-// copy instead, which is what we do here.
-va_copy!(*__slate_slot_79, ap);
-pos = 0;
-'__loop_5: while *fmt != 0 {
-if (*fmt as i32) != 37 {
-__v78 = true;
-} else {
-let __v77: *const i8 = fmt;
-let __v76: *const i8 = __v77.add(1);
-fmt = __v76;
-__v78 = (*__v76 as i32) == 37;
-}
-if __v78 {
-PUTC__2!(unsafe { *fmt }, pos, size, buf);
-} else {
-// process flags
-flags = get_flags(&mut (*core::ptr::addr_of_mut!(fmt)));
-// get field width
-field_width = get_int(&mut (*core::ptr::addr_of_mut!(fmt)), core::ptr::addr_of_mut!(*__slate_slot_79));
-if field_width < 0 {
-field_width = -field_width;
-flags |= 16;
-}
-if flags & 16 != 0 {
-let __v72: i32 = flags & !1;
-flags = __v72;
-}
-// get the precision
-precision = -1;
-if (*fmt as i32) == 46 {
-let __v71: *const i8 = fmt;
-fmt = __v71.add(1);
-precision = get_int(&mut (*core::ptr::addr_of_mut!(fmt)), core::ptr::addr_of_mut!(*__slate_slot_79));
-if precision >= 0 {
-let __v68: i32 = flags & !1;
-flags = __v68;
-}
-}
-// get the conversion qualifier
-qualifier = -1;
-if (*fmt as i32) == 104 || (*fmt as i32) == 108 {
-qualifier = *fmt as i32;
-let __v67: *const i8 = fmt;
-fmt = __v67.add(1);
-if qualifier == (*fmt as i32) {
-qualifier -= 97 - 65;
-let __v63: *const i8 = fmt;
-fmt = __v63.add(1);
-}
-}
-'__join_35: {
-'__join_63: {
-'__join_52: {
-'__join_55: {
-'__join_56: {
-'__join_53: {
-sign = 0;
-let __t0: i32 = *fmt as i32;
-if __t0 == 99 {
-flags &= 16;
-s = (*__slate_slot_91).as_mut_ptr() as *const i8;
-if qualifier == 108 {
-*((*__slate_slot_91).as_mut_ptr() as *mut u16).add(0) = va_arg__6!(*__slate_slot_79) as u16;
-*((*__slate_slot_91).as_mut_ptr() as *mut u16).add(1) = 0;
-precision = 2147483647i32;
-break '__join_63;
-} else {
-(*__slate_slot_91)[0] = (va_arg__7!(*__slate_slot_79) as u8) as i8;
-len = 1;
-precision = 1;
-break '__join_35;
-}
-} else {
-if __t0 == 115 {
-flags &= 16;
-if precision < 0 {
-precision = 2147483647i32;
-}
-s = va_arg__2!(*__slate_slot_79) as *const i8;
-if s.is_null() {
-s = (if precision < 6 { c"".as_ptr() as *mut i8 } else { c"(null)".as_ptr() as *mut i8 }) as *const i8;
-} else {
-if qualifier == 108 {
-break '__join_63;
-}
-}
-let __v54: u64 = strnlen(s, precision as u64);
-len = __v54;
-precision = __v54 as i32;
-break '__join_35;
-} else {
-if __t0 == 111 {
-base = 8;
-break '__join_52;
-} else {
-if __t0 == 112 {
-if precision < 0 {
-precision = 2u64.wrapping_mul(core::mem::size_of::<*mut ()>() as u64) as i32;
-}
-break '__join_56;
-} else {
-if __t0 == 120 {
-break '__join_56;
-} else {
-if __t0 == 88 {
-break '__join_55;
-} else {
-if __t0 != 100 {
-if __t0 != 105 {
-if __t0 == 117 {
-break '__join_53;
-} else {
-break '__loop_5;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-flags |= 2;
-}
-let __v48: i32 = flags & !64;
-flags = __v48;
-base = 10;
-break '__join_52;
-}
-flags |= 32;
-}
-base = 16;
-}
-if (*fmt as i32) == 112 {
-num = (va_arg__2!(*__slate_slot_79) as u64) as i64;
-} else {
-num = get_number(flags & 2, qualifier, core::ptr::addr_of_mut!(*__slate_slot_79)) as i64;
-}
-sign = get_sign(&mut (*core::ptr::addr_of_mut!(num)), flags);
-if sign != 0 {
-field_width -= 1;
-}
-s = number(tmp_end, num as u64, base, (flags & 32) as i8) as *const i8;
-len = (tmp_end.offset_from(s as *mut i8) as i64) as u64;
-// default precision is 1
-if precision < 0 {
-precision = 1;
-}
-// precision is minimum number of digits to print
-if (precision as u64) < len {
-precision = len as i32;
-}
-if flags & 64 != 0 {
-// For octal, a leading 0 is printed only if necessary,
-// i.e. if it's not already there because of the
-// precision.
-if base == 8 && (precision as u64) == len {
-precision += 1;
-}
-// For hexadecimal, the leading 0x is skipped if the
-// output is empty, i.e. both the number and the
-// precision are 0.
-if base == 16 && precision > 0 {
-field_width -= 2;
-} else {
-let __v42: i32 = flags & !64;
-flags = __v42;
-}
-}
-// For zero padding, increase the precision to fill the field
-// width.
-if flags & 1 != 0 && field_width > precision {
-precision = field_width;
-break '__join_35;
-} else {
-break '__join_35;
-}
-}
-flags |= 128;
-let __v55: u64 = utf16s_utf8nlen(s as *const u16, precision as u64);
-len = __v55;
-precision = __v55 as i32;
-}
-field_width -= precision; // Calculate the padding necessary
-// Leading padding with ' '
-if flags & 16 == 0 {
-loop {
-let __v37: i32 = field_width;
-field_width = __v37 - 1;
-if __v37 > 0 {
-PUTC!(32i32, pos, size, buf);
-} else {
-break;
-}
-}
-}
-// sign
-if sign != 0 {
-PUTC__2!(sign, pos, size, buf);
-}
-// 0x/0X for hexadecimal
-if flags & 64 != 0 {
-PUTC!(48i32, pos, size, buf);
-PUTC!(88 | flags & 32, pos, size, buf);
-}
-// Zero padding and excess precision
-loop {
-let __v35: i32 = precision;
-precision = __v35 - 1;
-if (__v35 as u64) > len {
-PUTC!(48i32, pos, size, buf);
-} else {
-break;
-}
-}
-// Actual output
-if flags & 128 != 0 {
-ws = s as *const u16;
-loop {
-let __v8: u64 = len;
-len = __v8.wrapping_sub(1);
-if __v8 > 0 {
-c32 = utf16_to_utf32(&mut (*core::ptr::addr_of_mut!(ws)));
-if c32 < 128 {
-PUTC!(c32, pos, size, buf);
-} else {
-// Number of trailing octets
-clen = (1 + ((c32 >= 2048) as i32) + ((c32 >= 65536) as i32)) as u64;
-len = len.wrapping_sub(clen);
-s8 = buf.add(pos as usize) as *mut u8;
-// Avoid writing partial character
-PUTC!(0i32, pos, size, buf);
-pos = pos.wrapping_add(clen);
-if pos < size {
-// Set high bits of leading octet
-*s8 = (1920i32 >> clen) as u8;
-// Write trailing octets in reverse order
-let __v19: *mut u8 = s8;
-s8 = __v19.add(clen as usize);
-while clen != 0 {
-let __v17: *mut u8 = s8;
-s8 = __v17.sub(1);
-*__v17 = (128 | c32 & 63) as u8;
-clen = clen.wrapping_sub(1);
-c32 >>= 6i32;
-}
-// Set low bits of leading octet
-*s8 = (((*s8 as i32) as u32) | c32) as u8;
-}
-}
-} else {
-break;
-}
-}
-} else {
-'__loop_21: loop {
-let __v29: u64 = len;
-len = __v29.wrapping_sub(1);
-if __v29 > 0 {
-loop {
-if pos < size {
-let __v33: *const i8 = s;
-s = __v33.add(1);
-*buf.add(pos as usize) = *__v33;
-}
-pos = pos.wrapping_add(1);
-if true {
-continue '__loop_21;
-}
-}
-} else {
-break;
-}
-}
-}
-// Trailing padding with ' '
-loop {
-let __v6: i32 = field_width;
-field_width = __v6 - 1;
-if __v6 > 0 {
-PUTC!(32i32, pos, size, buf);
-} else {
-break;
-}
-}
-}
-let __v4: *const i8 = fmt;
-fmt = __v4.add(1);
-}
-va_end!();
-if size != 0 {
-__UNIQUE_ID_x__3 = pos;
-__UNIQUE_ID_y__4 = size.wrapping_sub(1);
-while false {
-}
-*buf.add((if __UNIQUE_ID_x__3 < __UNIQUE_ID_y__4 { __UNIQUE_ID_x__3 } else { __UNIQUE_ID_y__4 }) as usize) = 0;
-}
-return pos as i32;
-}
-// integer number formats - set up the flags and "break"
-// Bail out if the conversion specifier is invalid.
-// There's probably a typo in the format string and the
-// remaining specifiers are unlikely to match up with
-// the arguments.
+extern "C" fn vsnprintf(
+    mut buf: *mut i8,
+    mut size: u64,
+    mut fmt: *const i8,
+    mut ap: core::ffi::VaList<'static>,
+) -> i32 {
+    // The maximum space required is to print a 64-bit number in octal
+    let mut tmp: __SlateAlign16<[i8; 22]> = __SlateAlign16([0i8; 22]);
+    let tmp_end: *mut i8 = unsafe { tmp.0.as_mut_ptr().add(ARRAY_SIZE__9!() as usize) };
+    let mut num: i64 = 0;
+    let mut base: i32 = 0;
+    let mut s: *const i8 = core::ptr::null();
+    let mut len: u64 = 0;
+    let mut pos: u64 = 0; // flags to number()
+    // width of output field
+    // min. # of digits for integers; max
+    // number of chars for from string
+    // 'h', 'hh', 'l' or 'll' for integer fields
+    let mut args: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    // We want to pass our input va_list to helper functions by reference,
+    // but there's an annoying edge case. If va_list was originally passed
+    // to us by value, we could just pass &ap down to the helpers. This is
+    // the case on, for example, X86_32.
+    // However, on X86_64 (and possibly others), va_list is actually a
+    // size-1 array containing a structure. Our function parameter ap has
+    // decayed from T[1] to T*, and &ap has type T** rather than T(*)[1],
+    // which is what will be expected by a function taking a va_list *
+    // parameter.
+    // One standard way to solve this mess is by creating a copy in a local
+    // variable of type va_list and then passing a pointer to that local
+    // copy instead, which is what we do here.
+    va_copy!(args, ap);
+    pos = 0;
+    '__slate_break_1: while (unsafe { *fmt }) != 0 {
+        if (unsafe { *fmt as i32 }) != (b'%' as i32)
+            || {
+                let __v0: *const i8 = unsafe { fmt.add(1) };
+                fmt = __v0;
+                (unsafe { *__v0 as i32 }) == (b'%' as i32)
+            } {
+            unsafe {
+                PUTC__2!(*fmt, pos, size, buf);
+            }
+        } else {
+            // process flags
+            let mut flags: i32 = get_flags(&mut fmt);
+            // get field width
+            let mut field_width: i32 = get_int(&mut fmt, &mut args);
+            if field_width < 0 {
+                field_width = -field_width;
+                flags |= LEFT;
+            }
+            if flags & LEFT != 0 {
+                flags &= !ZEROPAD;
+            }
+            // get the precision
+            let mut precision: i32 = -1;
+            if (unsafe { *fmt as i32 }) == (b'.' as i32) {
+                fmt = unsafe { fmt.add(1) };
+                precision = get_int(&mut fmt, &mut args);
+                if precision >= 0 {
+                    flags &= !ZEROPAD;
+                }
+            }
+            // get the conversion qualifier
+            let mut qualifier: i32 = -1;
+            if (unsafe { *fmt as i32 }) == (b'h' as i32)
+                || (unsafe { *fmt as i32 }) == (b'l' as i32) {
+                qualifier = unsafe { *fmt as i32 };
+                fmt = unsafe { fmt.add(1) };
+                if qualifier == unsafe { *fmt as i32 } {
+                    qualifier -= (b'a' as i32) - (b'A' as i32);
+                    fmt = unsafe { fmt.add(1) };
+                }
+            }
+            let mut sign: i8 = 0;
+            '__slate_break_2: {
+                let mut __v3: u64 = 0;
+                let mut __v4: u64 = 0;
+                let __t0: i32 = unsafe { *fmt as i32 };
+                if __t0 == (b'c' as i32) {
+                    flags &= LEFT;
+                    s = tmp.0.as_mut_ptr() as *const i8;
+                    if qualifier == (b'l' as i32) {
+                        unsafe {
+                            *(tmp.0.as_mut_ptr() as *mut u16).add(0) = va_arg__5!(args)
+                                as u16;
+                            *(tmp.0.as_mut_ptr() as *mut u16).add(1) = 0;
+                        }
+                        precision = INT_MAX;
+                        flags |= WIDE;
+                        __v4 = utf16s_utf8nlen(s as *const u16, precision as u64);
+                        len = __v4;
+                        precision = __v4 as i32;
+                        break '__slate_break_2;
+                    } else {
+                        tmp.0[0] = (va_arg__6!(args) as u8) as i8;
+                        len = 1;
+                        precision = 1;
+                        break '__slate_break_2;
+                    }
+                } else {
+                    if __t0 == (b's' as i32) {
+                        flags &= LEFT;
+                        if precision < 0 {
+                            precision = INT_MAX;
+                        }
+                        s = va_arg__2!(args) as *const i8;
+                        if s.is_null() {
+                            s = (if precision < 6 {
+                                c"".as_ptr() as *mut i8
+                            } else {
+                                c"(null)".as_ptr() as *mut i8
+                            }) as *const i8;
+                            __v3 = unsafe { strnlen(s, precision as u64) };
+                            len = __v3;
+                            precision = __v3 as i32;
+                            break '__slate_break_2;
+                        } else {
+                            if qualifier != (b'l' as i32) {
+                                __v3 = unsafe { strnlen(s, precision as u64) };
+                                len = __v3;
+                                precision = __v3 as i32;
+                                break '__slate_break_2;
+                            } else {
+                                flags |= WIDE;
+                                __v4 = utf16s_utf8nlen(s as *const u16, precision as u64);
+                                len = __v4;
+                                precision = __v4 as i32;
+                                break '__slate_break_2;
+                            }
+                        }
+                    } else {
+                        if __t0 == (b'o' as i32) {
+                            base = 8;
+                        } else {
+                            if __t0 == (b'p' as i32) {
+                                if precision < 0 {
+                                    precision = 2u64
+                                        .wrapping_mul(core::mem::size_of::<*mut ()>() as u64)
+                                        as i32;
+                                    flags |= SMALL;
+                                    base = 16;
+                                } else {
+                                    flags |= SMALL;
+                                    base = 16;
+                                }
+                            } else {
+                                if __t0 == (b'x' as i32) {
+                                    flags |= SMALL;
+                                    base = 16;
+                                } else {
+                                    if __t0 == (b'X' as i32) {
+                                        base = 16;
+                                    } else {
+                                        if __t0 == (b'd' as i32) {
+                                            flags |= SIGN;
+                                            flags &= !SPECIAL;
+                                            base = 10;
+                                        } else {
+                                            if __t0 == (b'i' as i32) {
+                                                flags |= SIGN;
+                                                flags &= !SPECIAL;
+                                                base = 10;
+                                            } else {
+                                                if __t0 == (b'u' as i32) {
+                                                    flags &= !SPECIAL;
+                                                    base = 10;
+                                                } else {
+                                                    break '__slate_break_1;
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+                if (unsafe { *fmt as i32 }) == (b'p' as i32) {
+                    num = (va_arg__2!(args) as u64) as i64;
+                } else {
+                    num = get_number(flags & SIGN, qualifier, &mut args) as i64;
+                }
+                sign = get_sign(&mut num, flags);
+                if sign != 0 {
+                    field_width -= 1;
+                }
+                s = number(tmp_end, num as u64, base, (flags & SMALL) as i8)
+                    as *const i8;
+                len = unsafe { (tmp_end.offset_from(s as *mut i8) as i64) as u64 };
+                // default precision is 1
+                if precision < 0 {
+                    precision = 1;
+                }
+                // precision is minimum number of digits to print
+                if (precision as u64) < len {
+                    precision = len as i32;
+                }
+                if flags & SPECIAL != 0 {
+                    // For octal, a leading 0 is printed only if necessary,
+                    // i.e. if it's not already there because of the
+                    // precision.
+                    if base == 8 && (precision as u64) == len {
+                        precision += 1;
+                    }
+                    // For hexadecimal, the leading 0x is skipped if the
+                    // output is empty, i.e. both the number and the
+                    // precision are 0.
+                    if base == 16 && precision > 0 {
+                        field_width -= 2;
+                    } else {
+                        flags &= !SPECIAL;
+                    }
+                }
+                // For zero padding, increase the precision to fill the field
+                // width.
+                if flags & ZEROPAD != 0 && field_width > precision {
+                    precision = field_width;
+                }
+            }
+            field_width -= precision; // Calculate the padding necessary
+            // Leading padding with ' '
+            if flags & LEFT == 0 {
+                loop {
+                    let __v5: i32 = field_width;
+                    field_width = __v5 - 1;
+                    if __v5 <= 0 {
+                        break;
+                    }
+                    PUTC!(b' ' as i32, pos, size, buf);
+                }
+            }
+            // sign
+            if sign != 0 {
+                PUTC__2!(sign, pos, size, buf);
+            }
+            // 0x/0X for hexadecimal
+            if flags & SPECIAL != 0 {
+                PUTC!(b'0' as i32, pos, size, buf);
+                PUTC!((b'X' as i32) | flags & SMALL, pos, size, buf);
+            }
+            // Zero padding and excess precision
+            loop {
+                let __v7: i32 = precision;
+                precision = __v7 - 1;
+                if (__v7 as u64) <= len {
+                    break;
+                }
+                PUTC!(b'0' as i32, pos, size, buf);
+            }
+            // Actual output
+            if flags & WIDE != 0 {
+                let mut ws: *const u16 = s as *const u16;
+                loop {
+                    let __v12: u64 = len;
+                    len = __v12.wrapping_sub(1);
+                    if __v12 <= 0 {
+                        break;
+                    }
+                    let mut c32: u32 = utf16_to_utf32(&mut ws);
+                    if c32 < 0x80 {
+                        PUTC!(c32, pos, size, buf);
+                        continue;
+                    }
+                    // Number of trailing octets
+                    let mut clen: u64 = (1 + ((c32 >= 0x800) as i32)
+                        + ((c32 >= 0x10000) as i32)) as u64;
+                    len = len.wrapping_sub(clen);
+                    let mut s8: *mut u8 = unsafe { buf.add(pos as usize) as *mut u8 };
+                    // Avoid writing partial character
+                    PUTC!(b'\0' as i32, pos, size, buf);
+                    pos = pos.wrapping_add(clen);
+                    if pos >= size {
+                        continue;
+                    }
+                    // Set high bits of leading octet
+                    unsafe {
+                        *s8 = (0xf00i32 >> 1i32 >> clen) as u8;
+                    }
+                    // Write trailing octets in reverse order
+                    s8 = unsafe { s8.add(clen as usize) };
+                    while clen != 0 {
+                        let __v10: *mut u8 = s8;
+                        s8 = unsafe { __v10.sub(1) };
+                        unsafe {
+                            *__v10 = (0x80 | c32 & 0x3f) as u8;
+                        }
+                        clen = clen.wrapping_sub(1);
+                        c32 >>= 6i32;
+                    }
+                    // Set low bits of leading octet
+                    unsafe {
+                        *s8 = ((*s8 as u32) | c32) as u8;
+                    }
+                }
+            } else {
+                loop {
+                    let __v14: u64 = len;
+                    len = __v14.wrapping_sub(1);
+                    if __v14 <= 0 {
+                        break;
+                    }
+                    PUTC__2!(
+                        {
+                            let __v13: *const i8 = s;
+                            s = unsafe { __v13.add(1) };
+                            unsafe { *__v13 }
+                        },
+                        pos,
+                        size,
+                        buf
+                    );
+                }
+            }
+            // Trailing padding with ' '
+            loop {
+                let __v16: i32 = field_width;
+                field_width = __v16 - 1;
+                if __v16 <= 0 {
+                    break;
+                }
+                PUTC!(b' ' as i32, pos, size, buf);
+            }
+        }
+        fmt = unsafe { fmt.add(1) };
+    }
+    va_end!();
+    if size != 0 {
+        let mut __v18: u64;
+        let __UNIQUE_ID_x__3: u64 = pos;
+        let __UNIQUE_ID_y__4: u64 = size.wrapping_sub(1);
+        if __types_ok!(__UNIQUE_ID_x__3, __UNIQUE_ID_y__4) == 0 {
+            unsafe { __compiletime_assert_5() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v18 = if __UNIQUE_ID_x__3 < __UNIQUE_ID_y__4 {
+            __UNIQUE_ID_x__3
+        } else {
+            __UNIQUE_ID_y__4
+        };
+        unsafe {
+            *buf.add(__v18 as usize) = b'\0' as i8;
+        }
+    }
+    return pos as i32;
+    // integer number formats - set up the flags and "break"
+    // Bail out if the conversion specifier is invalid.
+    // There's probably a typo in the format string and the
+    // remaining specifiers are unlikely to match up with
+    // the arguments.
 }
 
 // Oh, it's a waste of space, but oh-so-yummy for debugging.
 fn skip_atoi(s: &mut *const i8) -> i32 {
-let mut i: i32 = 0;
-while isdigit((unsafe { *(*(s as *mut *const i8)) }) as i32) != 0 {
-let __v1: *const i8 = unsafe { *s };
-unsafe {
-*s = __v1.add(1);
-}
-i = i * 10 + ((unsafe { *__v1 }) as i32) - 48;
-}
-i
+    let mut i: i32 = 0;
+    while isdigit(unsafe { *(*s) as i32 }) != 0 {
+        let __v0: *const i8 = *s;
+        *s = unsafe { __v0.add(1) };
+        i = i * 10 + unsafe { *__v0 as i32 } - (b'0' as i32);
+    }
+    i
 }
 
 /// put_dec_full4 handles numbers in the range 0 <= r < 10000.
 /// The multiplier 0xccd is round(2^15/10), and the approximation
 /// r/10 == (r * 0xccd) >> 15 is exact for all r < 16389.
 fn put_dec_full4(mut end: *mut i8, mut r: u32) {
-for i in 0i32..3i32 {
-let q: u32 = r.wrapping_mul(3277) >> 15i32;
-let __v0: *mut i8 = end;
-let __v1: *mut i8 = unsafe { __v0.sub(1) };
-end = __v1;
-unsafe {
-*__v1 = 48u32.wrapping_add(r.wrapping_sub(q.wrapping_mul(10))) as i8;
-}
-r = q;
-}
-let __v5: *mut i8 = end;
-let __v6: *mut i8 = unsafe { __v5.sub(1) };
-end = __v6;
-unsafe {
-*__v6 = 48u32.wrapping_add(r) as i8;
-}
+    for i in 0i32..3i32 {
+        let q: u32 = r.wrapping_mul(0xccd) >> 15i32;
+        let __v0: *mut i8 = unsafe { end.sub(1) };
+        end = __v0;
+        unsafe {
+            *__v0 = (b'0' as u32).wrapping_add(r.wrapping_sub(q.wrapping_mul(10))) as i8;
+        }
+        r = q;
+    }
+    let __v2: *mut i8 = unsafe { end.sub(1) };
+    end = __v2;
+    unsafe {
+        *__v2 = (b'0' as u32).wrapping_add(r) as i8;
+    }
 }
 
 // put_dec is copied from lib/vsprintf.c with small modifications
@@ -1032,9 +1071,9 @@ unsafe {
 /// helper will ever be asked to convert is 1,125,520,955.
 /// (second call in the put_dec code, assuming n is all-ones).
 fn put_dec_helper4(end: *mut i8, x: u32) -> u32 {
-let q: u32 = ((x as u64).wrapping_mul(879609303) >> 43i32) as u32;
-put_dec_full4(end, x.wrapping_sub(q.wrapping_mul(10000)));
-q
+    let q: u32 = ((x as u64).wrapping_mul(0x346dc5d7) >> 43i32) as u32;
+    put_dec_full4(end, x.wrapping_sub(q.wrapping_mul(10000)));
+    q
 }
 
 /// Based on code by Douglas W. Jones found at
@@ -1042,277 +1081,272 @@ q
 /// (with permission from the author).
 /// Performs no 64-bit division and hence should be fast on 32-bit machines.
 fn put_dec(end: *mut i8, n: u64) -> *mut i8 {
-let mut d3: u32 = 0;
-let mut d2: u32 = 0;
-let mut d1: u32 = 0;
-let mut q: u32 = 0;
-let mut h: u32 = 0;
-let mut p: *mut i8 = end;
-d1 = (n as u32) >> 16i32; // implicit "& 0xffff"
-h = (n >> 32i32) as u32;
-d2 = h & 65535;
-d3 = h >> 16i32; // implicit "& 0xffff"
-// n = 2^48 d3 + 2^32 d2 + 2^16 d1 + d0
-// = 281_4749_7671_0656 d3 + 42_9496_7296 d2 + 6_5536 d1 + d0
-q = 656u32.wrapping_mul(d3).wrapping_add(7296u32.wrapping_mul(d2)).wrapping_add(5536u32.wrapping_mul(d1)).wrapping_add((n as u32) & 65535);
-q = put_dec_helper4(p, q);
-let __v0: *mut i8 = p;
-p = unsafe { __v0.sub(4) };
-q = q.wrapping_add(7671u32.wrapping_mul(d3).wrapping_add(9496u32.wrapping_mul(d2)).wrapping_add(6u32.wrapping_mul(d1)));
-q = put_dec_helper4(p, q);
-let __v4: *mut i8 = p;
-p = unsafe { __v4.sub(4) };
-q = q.wrapping_add(4749u32.wrapping_mul(d3).wrapping_add(42u32.wrapping_mul(d2)));
-q = put_dec_helper4(p, q);
-let __v8: *mut i8 = p;
-p = unsafe { __v8.sub(4) };
-q = q.wrapping_add(281u32.wrapping_mul(d3));
-q = put_dec_helper4(p, q);
-let __v12: *mut i8 = p;
-p = unsafe { __v12.sub(4) };
-put_dec_full4(p, q);
-let __v14: *mut i8 = p;
-p = unsafe { __v14.sub(4) };
-// strip off the extra 0's we printed
-while p < end && ((unsafe { *p }) as i32) == 48 {
-let __v16: *mut i8 = p;
-p = unsafe { __v16.add(1) };
-}
-p
+    let mut p: *mut i8 = end;
+    let d1: u32 = (n as u32) >> 16i32; // implicit "& 0xffff"
+    let h: u32 = (n >> 32i32) as u32;
+    let d2: u32 = h & 0xffff;
+    let d3: u32 = h >> 16i32; // implicit "& 0xffff"
+    // n = 2^48 d3 + 2^32 d2 + 2^16 d1 + d0
+    // = 281_4749_7671_0656 d3 + 42_9496_7296 d2 + 6_5536 d1 + d0
+    let mut q: u32 = 656u32
+        .wrapping_mul(d3)
+        .wrapping_add(7296u32.wrapping_mul(d2))
+        .wrapping_add(5536u32.wrapping_mul(d1))
+        .wrapping_add((n as u32) & 0xffff);
+    q = put_dec_helper4(p, q);
+    p = unsafe { p.sub(4) };
+    q = q
+        .wrapping_add(
+            7671u32
+                .wrapping_mul(d3)
+                .wrapping_add(9496u32.wrapping_mul(d2))
+                .wrapping_add(6u32.wrapping_mul(d1)),
+        );
+    q = put_dec_helper4(p, q);
+    p = unsafe { p.sub(4) };
+    q = q.wrapping_add(4749u32.wrapping_mul(d3).wrapping_add(42u32.wrapping_mul(d2)));
+    q = put_dec_helper4(p, q);
+    p = unsafe { p.sub(4) };
+    q = q.wrapping_add(281u32.wrapping_mul(d3));
+    q = put_dec_helper4(p, q);
+    p = unsafe { p.sub(4) };
+    put_dec_full4(p, q);
+    p = unsafe { p.sub(4) };
+    // strip off the extra 0's we printed
+    while p < end && (unsafe { *p as i32 }) == (b'0' as i32) {
+        p = unsafe { p.add(1) };
+    }
+    p
 }
 
 fn number(mut end: *mut i8, mut num: u64, base: i32, locase: i8) -> *mut i8 {
-// locase = 0 or 0x20. ORing digits or letters with 'locase'
-// produces same digits or (maybe lowercased) letters
-// we are called with base 8, 10 or 16, only, thus don't need "G..."
-// "GHIJKLMNOPQRSTUVWXYZ";
-match base {
-10 => {
-if num != 0 {
-end = put_dec(end, num);
-}
-}
-8 => {
-while num != 0 {
-let __v1: *mut i8 = end;
-let __v2: *mut i8 = unsafe { __v1.sub(1) };
-end = __v2;
-unsafe {
-*__v2 = 48u64.wrapping_add(num & 7) as i8;
-}
-num >>= 3i32;
-}
-}
-16 => {
-while num != 0 {
-let __v6: *mut i8 = end;
-let __v7: *mut i8 = unsafe { __v6.sub(1) };
-end = __v7;
-unsafe {
-*__v7 = ((digits.0[(num & 15) as usize] as i32) | (locase as i32)) as i8;
-}
-num >>= 4i32;
-}
-}
-_ => {
-loop {
-barrier_before_unreachable!();
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-}
-end
+    // locase = 0 or 0x20. ORing digits or letters with 'locase'
+    // produces same digits or (maybe lowercased) letters
+    // we are called with base 8, 10 or 16, only, thus don't need "G..."
+    // "GHIJKLMNOPQRSTUVWXYZ";
+    match base {
+        10 => {
+            if num != 0 {
+                end = put_dec(end, num);
+            }
+        }
+        8 => {
+            while num != 0 {
+                let __v1: *mut i8 = unsafe { end.sub(1) };
+                end = __v1;
+                unsafe {
+                    *__v1 = (b'0' as u64).wrapping_add(num & 0o7) as i8;
+                }
+                num >>= 3i32;
+            }
+        }
+        16 => {
+            while num != 0 {
+                let __v3: *mut i8 = unsafe { end.sub(1) };
+                end = __v3;
+                unsafe {
+                    *__v3 = ((digits.0[(num & 0xf) as usize] as i32) | (locase as i32))
+                        as i8;
+                }
+                num >>= 4i32;
+            }
+        }
+        _ => {
+            barrier_before_unreachable!();
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    }
+    end
 }
 
-static digits: __SlateAlign16<[i8; 16]> = __SlateAlign16([48i8, 49i8, 50i8, 51i8, 52i8, 53i8, 54i8, 55i8, 56i8, 57i8, 65i8, 66i8, 67i8, 68i8, 69i8, 70i8]);
+static digits: __SlateAlign16<[i8; 16]> = __SlateAlign16(
+    slate_support::__slate_chars(b"0123456789ABCDEF"),
+);
 
-// pad with zero
-// unsigned/signed long
-// show plus
-// space if plus
-// left justified
-// Must be 32 == 0x20
-// 0x
-// UTF-16 string
 fn get_flags(fmt: &mut *const i8) -> i32 {
-let mut flags: i32 = 0;
-loop {
-match (unsafe { *(*(fmt as *mut *const i8)) }) as i32 {
-45 => {
-flags |= 16;
-}
-43 => {
-flags |= 4;
-}
-32 => {
-flags |= 8;
-}
-35 => {
-flags |= 64;
-}
-48 => {
-flags |= 1;
-}
-_ => {
-return flags;
-}
-}
-let __v12: *const i8 = unsafe { *fmt };
-unsafe {
-*fmt = __v12.add(1);
-}
-if false {
-break;
-}
-}
-unsafe { core::mem::zeroed() }
+    let mut flags: i32 = 0;
+    loop {
+        match unsafe { *(*fmt) as i32 } {
+            45 => {
+                flags |= LEFT;
+            }
+            43 => {
+                flags |= PLUS;
+            }
+            32 => {
+                flags |= SPACE;
+            }
+            35 => {
+                flags |= SPECIAL;
+            }
+            48 => {
+                flags |= ZEROPAD;
+            }
+            _ => {
+                return flags;
+            }
+        }
+        *fmt = unsafe { (*fmt).add(1) };
+        if false {
+            break;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
-fn get_int(fmt: &mut *const i8, ap: *mut core::ffi::VaList<'static>) -> i32 {
-if isdigit((unsafe { *(*(fmt as *mut *const i8)) }) as i32) != 0 {
-return skip_atoi(fmt);
-}
-if ((unsafe { *(*(fmt as *mut *const i8)) }) as i32) == 42 {
-let __v1: *const i8 = unsafe { *fmt };
-unsafe {
-*fmt = __v1.add(1);
-}
-// it's the next argument
-return va_arg!(*ap);
-}
-0
+fn get_int(fmt: &mut *const i8, ap: &mut core::ffi::VaList<'static>) -> i32 {
+    if isdigit(unsafe { *(*fmt) as i32 }) != 0 {
+        return skip_atoi(fmt);
+    }
+    if (unsafe { *(*fmt) as i32 }) == (b'*' as i32) {
+        *fmt = unsafe { (*fmt).add(1) };
+        // it's the next argument
+        return unsafe { va_arg!(*(ap as *mut core::ffi::VaList<'static>)) };
+    }
+    0
 }
 
-fn get_number(sign: i32, qualifier: i32, ap: *mut core::ffi::VaList<'static>) -> u64 {
-if sign != 0 {
-match qualifier {
-76 => {
-return va_arg__3!(*ap) as u64;
-}
-108 => {
-return va_arg__3!(*ap) as u64;
-}
-104 => {
-return (va_arg!(*ap) as i16) as u64;
-}
-72 => {
-return (va_arg!(*ap) as i8) as u64;
-}
-_ => {
-return va_arg!(*ap) as u64;
-}
-}
-} else {
-match qualifier {
-76 => {
-return va_arg__4!(*ap);
-}
-108 => {
-return va_arg__4!(*ap);
-}
-104 => {
-return (va_arg!(*ap) as u16) as u64;
-}
-72 => {
-return (va_arg!(*ap) as u8) as u64;
-}
-_ => {
-return va_arg__5!(*ap) as u64;
-}
-}
-}
-unsafe { core::mem::zeroed() }
+fn get_number(sign: i32, qualifier: i32, ap: &mut core::ffi::VaList<'static>) -> u64 {
+    if sign != 0 {
+        match qualifier {
+            76 => {
+                return unsafe {
+                    va_arg__3!(*(ap as *mut core::ffi::VaList<'static>)) as u64
+                };
+            }
+            108 => {
+                return unsafe {
+                    va_arg__3!(*(ap as *mut core::ffi::VaList<'static>)) as u64
+                };
+            }
+            104 => {
+                return unsafe {
+                    (va_arg!(*(ap as *mut core::ffi::VaList<'static>)) as i16) as u64
+                };
+            }
+            72 => {
+                return unsafe {
+                    (va_arg!(*(ap as *mut core::ffi::VaList<'static>)) as i8) as u64
+                };
+            }
+            _ => {
+                return unsafe {
+                    va_arg!(*(ap as *mut core::ffi::VaList<'static>)) as u64
+                };
+            }
+        }
+    } else {
+        match qualifier {
+            76 => {
+                return unsafe { va_arg__4!(*(ap as *mut core::ffi::VaList<'static>)) };
+            }
+            108 => {
+                return unsafe { va_arg__4!(*(ap as *mut core::ffi::VaList<'static>)) };
+            }
+            104 => {
+                return unsafe {
+                    (va_arg!(*(ap as *mut core::ffi::VaList<'static>)) as u16) as u64
+                };
+            }
+            72 => {
+                return unsafe {
+                    (va_arg!(*(ap as *mut core::ffi::VaList<'static>)) as u8) as u64
+                };
+            }
+            _ => {
+                return unsafe {
+                    va_arg__7!(*(ap as *mut core::ffi::VaList<'static>)) as u64
+                };
+            }
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn get_sign(num: &mut i64, flags: i32) -> i8 {
-if flags & 2 == 0 {
-return 0;
-}
-if (unsafe { *(num as *mut i64) }) < 0 {
-unsafe {
-*(num as *mut i64) = -(*(num as *mut i64));
-}
-return 45;
-}
-if flags & 4 != 0 {
-return 43;
-}
-if flags & 8 != 0 {
-return 32;
-}
-0
+    if flags & SIGN == 0 {
+        return 0;
+    }
+    if *num < 0 {
+        *num = -(*num);
+        return b'-' as i8;
+    }
+    if flags & PLUS != 0 {
+        return b'+' as i8;
+    }
+    if flags & SPACE != 0 {
+        return b' ' as i8;
+    }
+    0
 }
 
 fn utf16s_utf8nlen(mut s16: *const u16, maxlen: u64) -> u64 {
-let mut len: u64 = 0;
-let mut clen: u64 = 0;
-while len < maxlen && (unsafe { *s16 }) != 0 {
-let mut c0: u16 = 0;
-let __v0: *const u16 = s16;
-s16 = unsafe { __v0.add(1) };
-c0 = unsafe { *__v0 };
-// First, get the length for a BMP character
-clen = (1 + (((c0 as i32) >= 128) as i32) + (((c0 as i32) >= 2048) as i32)) as u64;
-if len.wrapping_add(clen) > maxlen {
-break;
-}
-// If this is a high surrogate, and we're already at maxlen, we
-// can't include the character if it's a valid surrogate pair.
-// Avoid accessing one extra word just to check if it's valid
-// or not.
-if (c0 as i32) & 64512 == 55296 {
-if len.wrapping_add(clen) == maxlen {
-break;
-}
-if ((unsafe { *s16 }) as i32) & 64512 == 56320 {
-let __v3: *const u16 = s16;
-s16 = unsafe { __v3.add(1) };
-clen = clen.wrapping_add(1);
-}
-}
-len = len.wrapping_add(clen);
-}
-len
+    let mut clen: u64 = 0;
+    let mut len: u64 = 0;
+    while len < maxlen && (unsafe { *s16 }) != 0 {
+        let __v0: *const u16 = s16;
+        s16 = unsafe { __v0.add(1) };
+        let c0: u16 = unsafe { *__v0 };
+        // First, get the length for a BMP character
+        clen = (1 + (((c0 as i32) >= 0x80) as i32) + (((c0 as i32) >= 0x800) as i32))
+            as u64;
+        if len.wrapping_add(clen) > maxlen {
+            break;
+        }
+        // If this is a high surrogate, and we're already at maxlen, we
+        // can't include the character if it's a valid surrogate pair.
+        // Avoid accessing one extra word just to check if it's valid
+        // or not.
+        if (c0 as i32) & 0xfc00 == 0xd800 {
+            if len.wrapping_add(clen) == maxlen {
+                break;
+            }
+            if (unsafe { *s16 as i32 }) & 0xfc00 == 0xdc00 {
+                s16 = unsafe { s16.add(1) };
+                clen = clen.wrapping_add(1);
+            }
+        }
+        len = len.wrapping_add(clen);
+    }
+    len
 }
 
 fn utf16_to_utf32(s16: &mut *const u16) -> u32 {
-let mut c0: u16 = 0;
-let mut c1: u16 = 0;
-let __v1: *const u16 = unsafe { *s16 };
-unsafe {
-*s16 = __v1.add(1);
-}
-c0 = unsafe { *__v1 };
-// not a surrogate
-if (c0 as i32) & 63488 != 55296 {
-return c0 as u32;
-}
-// invalid: low surrogate instead of high
-if (c0 as i32) & 1024 != 0 {
-return 65533;
-}
-c1 = unsafe { *(*(s16 as *mut *const u16)) };
-// invalid: missing low surrogate
-if (c1 as i32) & 64512 != 56320 {
-return 65533;
-}
-// valid surrogate pair
-let __v4: *const u16 = unsafe { *s16 };
-unsafe {
-*s16 = __v4.add(1);
-}
-(-56613888i32 + ((c0 as i32) << 10i32) + (c1 as i32)) as u32
+    let __v0: *const u16 = *s16;
+    *s16 = unsafe { __v0.add(1) };
+    let c0: u16 = unsafe { *__v0 };
+    // not a surrogate
+    if (c0 as i32) & 0xf800 != 0xd800 {
+        return c0 as u32;
+    }
+    // invalid: low surrogate instead of high
+    if (c0 as i32) & 0x0400 != 0 {
+        return 0xfffd;
+    }
+    let c1: u16 = unsafe { *(*s16) };
+    // invalid: missing low surrogate
+    if (c1 as i32) & 0xfc00 != 0xdc00 {
+        return 0xfffd;
+    }
+    // valid surrogate pair
+    *s16 = unsafe { (*s16).add(1) };
+    (0x10000 - (0xd800i32 << 10i32) - 0xdc00 + ((c0 as i32) << 10i32) + (c1 as i32))
+        as u32
 }
 
 #[unsafe(no_mangle)]
-unsafe extern "C" fn snprintf(buf: *mut i8, size: u64, fmt: *const i8, mut __va_args: ...) -> i32 {
-let mut args: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-args = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-i = vsnprintf(buf, size, fmt, args.clone());
-va_end!();
-i
+unsafe extern "C" fn snprintf(
+    buf: *mut i8,
+    size: u64,
+    fmt: *const i8,
+    mut __va_args: ...,
+) -> i32 {
+    let mut args: core::ffi::VaList<'static> = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    let i: i32 = vsnprintf(buf, size, fmt, args.clone());
+    va_end!();
+    i
 }

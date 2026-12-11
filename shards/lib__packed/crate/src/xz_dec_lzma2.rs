@@ -445,7 +445,6 @@
 //! which is very slightly easier to multiply by and makes no
 //! difference to the hash distribution.
 //! ***DANGEROUS*** don't add guard page
-//! Range coder constants
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -469,9 +468,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1155,36 +1151,6 @@
 // Use memcpy to affect an unaligned type sized store avoiding undefined
 // behavior from approaches like type punning that require -fno-strict-aliasing
 // in order to be correct. The void* cast silences ubsan warnings.
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1701,88 +1667,213 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ALIGN_BITS: i32 = 4i32;
+
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! DEC_IS_DYNALLOC {
-($mode:expr) => {
-(($mode) as u32) == 2
-};
+    ($mode:expr) => {
+        ($mode) == XZ_DYNALLOC
+    };
 }
 
 macro_rules! DEC_IS_MULTI {
-($mode:expr) => {
-(($mode) as u32) != 0
-};
+    ($mode:expr) => {
+        ($mode) != XZ_SINGLE
+    };
 }
 
 macro_rules! DEC_IS_PREALLOC {
-($mode:expr) => {
-(($mode) as u32) == 1
-};
+    ($mode:expr) => {
+        ($mode) == XZ_PREALLOC
+    };
 }
 
 macro_rules! DEC_IS_SINGLE {
-($mode:expr) => {
-(($mode) as u32) == 0
-};
+    ($mode:expr) => {
+        ($mode) == XZ_SINGLE
+    };
 }
+
+const DICT_FLUSH_SUPPORTS_SKIPPING: i32 = 0i32;
+
+const DIST_MODEL_END: i32 = 14i32;
+
+const DIST_MODEL_START: i32 = 4i32;
+
+const DIST_SLOTS: i32 = 1i32 << 6i32;
+
+const DIST_STATES: i32 = 4i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const LEN_HIGH_SYMBOLS: i32 = 1i32 << 8i32;
+
+const LEN_LOW_SYMBOLS: i32 = 1i32 << 3i32;
+
+const LEN_MID_SYMBOLS: i32 = 1i32 << 3i32;
+
+const LIT_STATES: i32 = 7i32;
+
+const LZMA_IN_REQUIRED: i32 = 21i32;
+
+const MATCH_LEN_MIN: i32 = 2i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+/// Total number of all probability variables
+macro_rules! PROBS_TOTAL {
+    () => {
+        1846i32.wrapping_add((1i32 << 4i32).wrapping_mul(0x300))
+    };
+}
+
+const RC_BIT_MODEL_TOTAL_BITS: i32 = 11i32;
+
+const RC_BIT_MODEL_TOTAL: i32 = 1i32 << 11i32;
+
+const RC_INIT_BYTES: i32 = 5i32;
+
+const RC_MOVE_BITS: i32 = 5i32;
+
+const RC_SHIFT_BITS: i32 = 8i32;
+
+const RC_TOP_VALUE: i32 = 1i32 << 24i32;
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1792,21 +1883,21 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -1831,42 +1922,29 @@ ____or!()
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -1879,43 +1957,45 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! memzero {
-($buf:expr, $size:expr) => {
-unsafe { memset(($buf) as *mut (), 0i32, $size) };
-};
+    ($buf:expr, $size:expr) => {
+        unsafe { memset(($buf) as *mut (), 0i32, $size) };
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -1924,15 +2004,15 @@ unsafe { memset(($buf) as *mut (), 0i32, $size) };
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -1972,10 +2052,9 @@ struct xz_buf {
     out_size: u64,
 }
 
-
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -1998,11 +2077,11 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
@@ -2015,12 +2094,9 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2029,7 +2105,6 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag {
@@ -2037,16 +2112,13 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2054,145 +2126,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -2216,427 +2301,490 @@ struct __SlateRecord_xz_dec_lzma2_c_277 {
     buf: [u8; 63],
 }
 
+const XZ_SINGLE: u32 = 0;
+
+const XZ_PREALLOC: u32 = 1;
+
+const XZ_DYNALLOC: u32 = 2;
+
+const XZ_OK: u32 = 0;
+
+const XZ_STREAM_END: u32 = 1;
+
+const XZ_MEM_ERROR: u32 = 3;
+
+const XZ_MEMLIMIT_ERROR: u32 = 4;
+
+const XZ_OPTIONS_ERROR: u32 = 6;
+
+const XZ_DATA_ERROR: u32 = 7;
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const STATE_LIT_LIT: u32 = 0;
+
+const STATE_SHORTREP_LIT_LIT: u32 = 3;
+
+const STATE_LIT_MATCH: u32 = 7;
+
+const STATE_LIT_LONGREP: u32 = 8;
+
+const STATE_LIT_SHORTREP: u32 = 9;
+
+const STATE_NONLIT_MATCH: u32 = 10;
+
+const STATE_NONLIT_REP: u32 = 11;
+
+const SEQ_CONTROL: u32 = 0;
+
+const SEQ_UNCOMPRESSED_1: u32 = 1;
+
+const SEQ_UNCOMPRESSED_2: u32 = 2;
+
+const SEQ_COMPRESSED_0: u32 = 3;
+
+const SEQ_COMPRESSED_1: u32 = 4;
+
+const SEQ_PROPERTIES: u32 = 5;
+
+const SEQ_LZMA_PREPARE: u32 = 6;
+
+const SEQ_LZMA_RUN: u32 = 7;
+
+const SEQ_COPY: u32 = 8;
 
 #[unsafe(no_mangle)]
 extern "C" fn xz_dec_lzma2_run(s: *mut xz_dec_lzma2, b: *mut xz_buf) -> u32 {
-let mut tmp: u32 = 0;
-while (unsafe { (*b).in_pos }) < unsafe { (*b).in_size } || ((unsafe { (*s).lzma2.sequence }) as u32) == 7 {
-// LZMA2 control byte
-//
-// Exact values:
-//   0x00   End marker
-//   0x01   Dictionary reset followed by
-//          an uncompressed chunk
-//   0x02   Uncompressed chunk (no dictionary reset)
-//
-// Highest three bits (tmp & 0xE0):
-//   0xE0   Dictionary reset, new properties and state
-//          reset, followed by LZMA compressed chunk
-//   0xC0   New properties and state reset, followed
-//          by LZMA compressed chunk (no dictionary
-//          reset)
-//   0xA0   State reset using old properties,
-//          followed by LZMA compressed chunk (no
-//          dictionary reset)
-//   0x80   LZMA chunk (no dictionary or state reset)
-//
-// For LZMA compressed chunks, the lowest five bits
-// (tmp & 1F) are the highest bits of the
-// uncompressed size (bits 16-20).
-//
-// A new LZMA2 stream must begin with a dictionary
-// reset. The first LZMA chunk must set new
-// properties and reset the LZMA state.
-//
-// Values that don't match anything described above
-// are invalid and we return XZ_DATA_ERROR.
-// When there are new properties,
-// state reset is done at
-// SEQ_PROPERTIES.
-// Set dictionary limit to indicate how much we want
-// to be decoded at maximum. Decode new data into the
-// dictionary. Flush the new data from dictionary to
-// b->out. Check if we finished decoding this chunk.
-// In case the dictionary got full but we didn't fill
-// the output buffer yet, we may run this loop
-// multiple times without changing s->lzma2.sequence.
-match (unsafe { (*s).lzma2.sequence }) as u32 {
-0 => {
-let __v2: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v2.wrapping_add(1);
-}
-tmp = (unsafe { *unsafe { (*b).r#in }.wrapping_offset(__v2 as isize) }) as u32;
-// LZMA2 control byte
-//
-// Exact values:
-//   0x00   End marker
-//   0x01   Dictionary reset followed by
-//          an uncompressed chunk
-//   0x02   Uncompressed chunk (no dictionary reset)
-//
-// Highest three bits (tmp & 0xE0):
-//   0xE0   Dictionary reset, new properties and state
-//          reset, followed by LZMA compressed chunk
-//   0xC0   New properties and state reset, followed
-//          by LZMA compressed chunk (no dictionary
-//          reset)
-//   0xA0   State reset using old properties,
-//          followed by LZMA compressed chunk (no
-//          dictionary reset)
-//   0x80   LZMA chunk (no dictionary or state reset)
-//
-// For LZMA compressed chunks, the lowest five bits
-// (tmp & 1F) are the highest bits of the
-// uncompressed size (bits 16-20).
-//
-// A new LZMA2 stream must begin with a dictionary
-// reset. The first LZMA chunk must set new
-// properties and reset the LZMA state.
-//
-// Values that don't match anything described above
-// are invalid and we return XZ_DATA_ERROR.
-if tmp == 0 {
-return 1;
-}
-if tmp >= 224 || tmp == 1 {
-unsafe {
-(*s).lzma2.need_props = true;
-}
-unsafe {
-(*s).lzma2.need_dict_reset = false;
-}
-dict_reset(unsafe { core::ptr::addr_of_mut!((*s).dict) }, b);
-} else {
-if unsafe { (*s).lzma2.need_dict_reset } {
-return 7;
-}
-}
-if tmp >= 128 {
-unsafe {
-(*s).lzma2.uncompressed = ((tmp & 31) << 16i32) as u64;
-}
-unsafe {
-(*s).lzma2.sequence = 1;
-}
-if tmp >= 192 {
-// When there are new properties,
-// state reset is done at
-// SEQ_PROPERTIES.
-unsafe {
-(*s).lzma2.need_props = false;
-}
-unsafe {
-(*s).lzma2.next_sequence = 5;
-}
-} else {
-if unsafe { (*s).lzma2.need_props } {
-return 7;
-} else {
-unsafe {
-(*s).lzma2.next_sequence = 6;
-}
-if tmp >= 160 {
-lzma_reset(s);
-}
-}
-}
-} else {
-if tmp > 2 {
-return 7;
-}
-unsafe {
-(*s).lzma2.sequence = 3;
-}
-unsafe {
-(*s).lzma2.next_sequence = 8;
-}
-}
-}
-1 => {
-let __v5: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v5.wrapping_add(1);
-}
-let __v9: u64 = unsafe { (*s).lzma2.uncompressed };
-unsafe {
-(*s).lzma2.uncompressed = __v9.wrapping_add((*unsafe { (*b).r#in }.wrapping_offset(__v5 as isize) as u64) << 8i32);
-}
-unsafe {
-(*s).lzma2.sequence = 2;
-}
-}
-2 => {
-let __v12: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v12.wrapping_add(1);
-}
-let __v16: u64 = unsafe { (*s).lzma2.uncompressed };
-unsafe {
-(*s).lzma2.uncompressed = __v16.wrapping_add((*unsafe { (*b).r#in }.wrapping_offset(__v12 as isize) as u64).wrapping_add(1));
-}
-unsafe {
-(*s).lzma2.sequence = 3;
-}
-}
-3 => {
-let __v19: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v19.wrapping_add(1);
-}
-unsafe {
-(*s).lzma2.compressed = (*unsafe { (*b).r#in }.wrapping_offset(__v19 as isize) as u64) << 8i32;
-}
-unsafe {
-(*s).lzma2.sequence = 4;
-}
-}
-4 => {
-let __v22: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v22.wrapping_add(1);
-}
-let __v26: u64 = unsafe { (*s).lzma2.compressed };
-unsafe {
-(*s).lzma2.compressed = __v26.wrapping_add((*unsafe { (*b).r#in }.wrapping_offset(__v22 as isize) as u64).wrapping_add(1));
-}
-unsafe {
-(*s).lzma2.sequence = (*s).lzma2.next_sequence;
-}
-}
-5 => {
-let __v29: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v29.wrapping_add(1);
-}
-if !lzma_props(s, unsafe { *unsafe { (*b).r#in }.wrapping_offset(__v29 as isize) }) {
-return 7;
-}
-unsafe {
-(*s).lzma2.sequence = 6;
-}
-if (unsafe { (*s).lzma2.compressed }) < 5 {
-return 7;
-}
-if !rc_read_init(unsafe { core::ptr::addr_of_mut!((*s).rc) }, b) {
-return 0;
-}
-let _v42: u64 = unsafe { (*s).lzma2.compressed };
-let _v43: u64 = _v42.wrapping_sub(5);
-unsafe {
-(*s).lzma2.compressed = _v43;
-}
-unsafe {
-(*s).lzma2.sequence = 7;
-}
-let mut _v44: u64;
-let mut __UNIQUE_ID_x__216: u64 = unsafe { (*b).out_size }.wrapping_sub(unsafe { (*b).out_pos });
-let mut __UNIQUE_ID_y__217: u64 = unsafe { (*s).lzma2.uncompressed };
-loop {
-if __types_ok!(__UNIQUE_ID_x__216, __UNIQUE_ID_y__217) == 0 {
-unsafe { __compiletime_assert_218() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-_v44 = if __UNIQUE_ID_x__216 < __UNIQUE_ID_y__217 { __UNIQUE_ID_x__216 } else { __UNIQUE_ID_y__217 };
-dict_limit(unsafe { core::ptr::addr_of_mut!((*s).dict) }, _v44);
-// Set dictionary limit to indicate how much we want
-// to be decoded at maximum. Decode new data into the
-// dictionary. Flush the new data from dictionary to
-// b->out. Check if we finished decoding this chunk.
-// In case the dictionary got full but we didn't fill
-// the output buffer yet, we may run this loop
-// multiple times without changing s->lzma2.sequence.
-if !lzma2_lzma(s, b) {
-return 7;
-}
-let _v45: u64 = dict_flush(unsafe { core::ptr::addr_of_mut!((*s).dict) }, b);
-let _v47: u64 = unsafe { (*s).lzma2.uncompressed };
-let _v48: u64 = _v47.wrapping_sub(_v45);
-unsafe {
-(*s).lzma2.uncompressed = _v48;
-}
-if (unsafe { (*s).lzma2.uncompressed }) == 0 {
-let _v49: bool = (unsafe { (*s).lzma2.compressed }) > 0 || (unsafe { (*s).lzma.len }) > 0 || !rc_is_finished((unsafe { core::ptr::addr_of_mut!((*s).rc) }) as *const rc_dec);
-if _v49 {
-return 7;
-}
-rc_reset(unsafe { core::ptr::addr_of_mut!((*s).rc) });
-unsafe {
-(*s).lzma2.sequence = 0;
-}
-} else {
-if (unsafe { (*b).out_pos }) == unsafe { (*b).out_size } || (unsafe { (*b).in_pos }) == unsafe { (*b).in_size } && (unsafe { (*s).temp.size }) < unsafe { (*s).lzma2.compressed } {
-return 0;
-}
-}
-}
-6 => {
-if (unsafe { (*s).lzma2.compressed }) < 5 {
-return 7;
-}
-if !rc_read_init(unsafe { core::ptr::addr_of_mut!((*s).rc) }, b) {
-return 0;
-}
-let __v32: u64 = unsafe { (*s).lzma2.compressed };
-unsafe {
-(*s).lzma2.compressed = __v32.wrapping_sub(5);
-}
-unsafe {
-(*s).lzma2.sequence = 7;
-}
-let mut _v50: u64;
-let mut __UNIQUE_ID_x__216: u64 = unsafe { (*b).out_size }.wrapping_sub(unsafe { (*b).out_pos });
-let mut __UNIQUE_ID_y__217: u64 = unsafe { (*s).lzma2.uncompressed };
-loop {
-if __types_ok!(__UNIQUE_ID_x__216, __UNIQUE_ID_y__217) == 0 {
-unsafe { __compiletime_assert_218() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-_v50 = if __UNIQUE_ID_x__216 < __UNIQUE_ID_y__217 { __UNIQUE_ID_x__216 } else { __UNIQUE_ID_y__217 };
-dict_limit(unsafe { core::ptr::addr_of_mut!((*s).dict) }, _v50);
-// Set dictionary limit to indicate how much we want
-// to be decoded at maximum. Decode new data into the
-// dictionary. Flush the new data from dictionary to
-// b->out. Check if we finished decoding this chunk.
-// In case the dictionary got full but we didn't fill
-// the output buffer yet, we may run this loop
-// multiple times without changing s->lzma2.sequence.
-if !lzma2_lzma(s, b) {
-return 7;
-}
-let _v51: u64 = dict_flush(unsafe { core::ptr::addr_of_mut!((*s).dict) }, b);
-let _v53: u64 = unsafe { (*s).lzma2.uncompressed };
-let _v54: u64 = _v53.wrapping_sub(_v51);
-unsafe {
-(*s).lzma2.uncompressed = _v54;
-}
-if (unsafe { (*s).lzma2.uncompressed }) == 0 {
-let _v55: bool = (unsafe { (*s).lzma2.compressed }) > 0 || (unsafe { (*s).lzma.len }) > 0 || !rc_is_finished((unsafe { core::ptr::addr_of_mut!((*s).rc) }) as *const rc_dec);
-if _v55 {
-return 7;
-}
-rc_reset(unsafe { core::ptr::addr_of_mut!((*s).rc) });
-unsafe {
-(*s).lzma2.sequence = 0;
-}
-} else {
-if (unsafe { (*b).out_pos }) == unsafe { (*b).out_size } || (unsafe { (*b).in_pos }) == unsafe { (*b).in_size } && (unsafe { (*s).temp.size }) < unsafe { (*s).lzma2.compressed } {
-return 0;
-}
-}
-}
-7 => {
-let mut __v34: u64;
-let __UNIQUE_ID_x__216: u64 = unsafe { (*b).out_size }.wrapping_sub(unsafe { (*b).out_pos });
-let __UNIQUE_ID_y__217: u64 = unsafe { (*s).lzma2.uncompressed };
-loop {
-if __types_ok!(__UNIQUE_ID_x__216, __UNIQUE_ID_y__217) == 0 {
-unsafe { __compiletime_assert_218() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v34 = if __UNIQUE_ID_x__216 < __UNIQUE_ID_y__217 { __UNIQUE_ID_x__216 } else { __UNIQUE_ID_y__217 };
-dict_limit(unsafe { core::ptr::addr_of_mut!((*s).dict) }, __v34);
-// Set dictionary limit to indicate how much we want
-// to be decoded at maximum. Decode new data into the
-// dictionary. Flush the new data from dictionary to
-// b->out. Check if we finished decoding this chunk.
-// In case the dictionary got full but we didn't fill
-// the output buffer yet, we may run this loop
-// multiple times without changing s->lzma2.sequence.
-if !lzma2_lzma(s, b) {
-return 7;
-}
-let __v36: u64 = dict_flush(unsafe { core::ptr::addr_of_mut!((*s).dict) }, b);
-let __v38: u64 = unsafe { (*s).lzma2.uncompressed };
-unsafe {
-(*s).lzma2.uncompressed = __v38.wrapping_sub(__v36);
-}
-if (unsafe { (*s).lzma2.uncompressed }) == 0 {
-let __v40: bool = (unsafe { (*s).lzma2.compressed }) > 0 || (unsafe { (*s).lzma.len }) > 0 || !rc_is_finished((unsafe { core::ptr::addr_of_mut!((*s).rc) }) as *const rc_dec);
-if __v40 {
-return 7;
-}
-rc_reset(unsafe { core::ptr::addr_of_mut!((*s).rc) });
-unsafe {
-(*s).lzma2.sequence = 0;
-}
-} else {
-if (unsafe { (*b).out_pos }) == unsafe { (*b).out_size } || (unsafe { (*b).in_pos }) == unsafe { (*b).in_size } && (unsafe { (*s).temp.size }) < unsafe { (*s).lzma2.compressed } {
-return 0;
-}
-}
-}
-8 => {
-dict_uncompressed(unsafe { core::ptr::addr_of_mut!((*s).dict) }, b, unsafe { core::ptr::addr_of_mut!((*s).lzma2.compressed) });
-if (unsafe { (*s).lzma2.compressed }) > 0 {
-return 0;
-}
-unsafe {
-(*s).lzma2.sequence = 0;
-}
-}
-_ => {
-}
-}
-}
-0
+    let mut tmp: u32 = 0;
+    while (unsafe { (*b).in_pos < (*b).in_size })
+        || (unsafe { (*s).lzma2.sequence }) == SEQ_LZMA_RUN {
+        match unsafe { (*s).lzma2.sequence } {
+            SEQ_CONTROL => {
+                let __v0: *const u8 = unsafe { (*b).r#in };
+                let __v1: u64 = unsafe { (*b).in_pos };
+                unsafe {
+                    (*b).in_pos = __v1.wrapping_add(1);
+                }
+                tmp = unsafe { *__v0.wrapping_offset(__v1 as isize) as u32 };
+                // LZMA2 control byte
+                //
+                // Exact values:
+                //   0x00   End marker
+                //   0x01   Dictionary reset followed by
+                //          an uncompressed chunk
+                //   0x02   Uncompressed chunk (no dictionary reset)
+                //
+                // Highest three bits (tmp & 0xE0):
+                //   0xE0   Dictionary reset, new properties and state
+                //          reset, followed by LZMA compressed chunk
+                //   0xC0   New properties and state reset, followed
+                //          by LZMA compressed chunk (no dictionary
+                //          reset)
+                //   0xA0   State reset using old properties,
+                //          followed by LZMA compressed chunk (no
+                //          dictionary reset)
+                //   0x80   LZMA chunk (no dictionary or state reset)
+                //
+                // For LZMA compressed chunks, the lowest five bits
+                // (tmp & 1F) are the highest bits of the
+                // uncompressed size (bits 16-20).
+                //
+                // A new LZMA2 stream must begin with a dictionary
+                // reset. The first LZMA chunk must set new
+                // properties and reset the LZMA state.
+                //
+                // Values that don't match anything described above
+                // are invalid and we return XZ_DATA_ERROR.
+                if tmp == 0x00 {
+                    return XZ_STREAM_END;
+                }
+                if tmp >= 0xe0 || tmp == 0x01 {
+                    unsafe {
+                        (*s).lzma2.need_props = true;
+                        (*s).lzma2.need_dict_reset = false;
+                    }
+                    dict_reset(unsafe { core::ptr::addr_of_mut!((*s).dict) }, b);
+                } else {
+                    if unsafe { (*s).lzma2.need_dict_reset } {
+                        return XZ_DATA_ERROR;
+                    }
+                }
+                if tmp >= 0x80 {
+                    unsafe {
+                        (*s).lzma2.uncompressed = ((tmp & 0x1f) << 16i32) as u64;
+                        (*s).lzma2.sequence = SEQ_UNCOMPRESSED_1;
+                    }
+                    if tmp >= 0xc0 {
+                        // When there are new properties,
+                        // state reset is done at
+                        // SEQ_PROPERTIES.
+                        unsafe {
+                            (*s).lzma2.need_props = false;
+                            (*s).lzma2.next_sequence = SEQ_PROPERTIES;
+                        }
+                    } else {
+                        if unsafe { (*s).lzma2.need_props } {
+                            return XZ_DATA_ERROR;
+                        } else {
+                            unsafe {
+                                (*s).lzma2.next_sequence = SEQ_LZMA_PREPARE;
+                            }
+                            if tmp >= 0xa0 {
+                                lzma_reset(s);
+                            }
+                        }
+                    }
+                } else {
+                    if tmp > 0x02 {
+                        return XZ_DATA_ERROR;
+                    }
+                    unsafe {
+                        (*s).lzma2.sequence = SEQ_COMPRESSED_0;
+                        (*s).lzma2.next_sequence = SEQ_COPY;
+                    }
+                }
+            }
+            SEQ_UNCOMPRESSED_1 => {
+                let __v3: *const u8 = unsafe { (*b).r#in };
+                let __v4: u64 = unsafe { (*b).in_pos };
+                unsafe {
+                    (*b).in_pos = __v4.wrapping_add(1);
+                    (*s).lzma2.uncompressed = (*s).lzma2.uncompressed
+                        .wrapping_add(
+                            (*__v3.wrapping_offset(__v4 as isize) as u64) << 8i32,
+                        );
+                    (*s).lzma2.sequence = SEQ_UNCOMPRESSED_2;
+                }
+            }
+            SEQ_UNCOMPRESSED_2 => {
+                let __v5: *const u8 = unsafe { (*b).r#in };
+                let __v6: u64 = unsafe { (*b).in_pos };
+                unsafe {
+                    (*b).in_pos = __v6.wrapping_add(1);
+                    (*s).lzma2.uncompressed = (*s).lzma2.uncompressed
+                        .wrapping_add(
+                            (*__v5.wrapping_offset(__v6 as isize) as u64).wrapping_add(1),
+                        );
+                    (*s).lzma2.sequence = SEQ_COMPRESSED_0;
+                }
+            }
+            SEQ_COMPRESSED_0 => {
+                let __v7: *const u8 = unsafe { (*b).r#in };
+                let __v8: u64 = unsafe { (*b).in_pos };
+                unsafe {
+                    (*b).in_pos = __v8.wrapping_add(1);
+                    (*s).lzma2.compressed = (*__v7.wrapping_offset(__v8 as isize) as u64)
+                        << 8i32;
+                    (*s).lzma2.sequence = SEQ_COMPRESSED_1;
+                }
+            }
+            SEQ_COMPRESSED_1 => {
+                let __v9: *const u8 = unsafe { (*b).r#in };
+                let __v10: u64 = unsafe { (*b).in_pos };
+                unsafe {
+                    (*b).in_pos = __v10.wrapping_add(1);
+                    (*s).lzma2.compressed = (*s).lzma2.compressed
+                        .wrapping_add(
+                            (*__v9.wrapping_offset(__v10 as isize) as u64)
+                                .wrapping_add(1),
+                        );
+                    (*s).lzma2.sequence = (*s).lzma2.next_sequence;
+                }
+            }
+            SEQ_PROPERTIES => {
+                let __v11: *const u8 = unsafe { (*b).r#in };
+                let __v12: u64 = unsafe { (*b).in_pos };
+                unsafe {
+                    (*b).in_pos = __v12.wrapping_add(1);
+                }
+                if !lzma_props(s, unsafe { *__v11.wrapping_offset(__v12 as isize) }) {
+                    return XZ_DATA_ERROR;
+                }
+                unsafe {
+                    (*s).lzma2.sequence = SEQ_LZMA_PREPARE;
+                }
+                if (unsafe { (*s).lzma2.compressed }) < (RC_INIT_BYTES as u64) {
+                    return XZ_DATA_ERROR;
+                }
+                if !rc_read_init(unsafe { core::ptr::addr_of_mut!((*s).rc) }, b) {
+                    return XZ_OK;
+                }
+                unsafe {
+                    (*s).lzma2.compressed = (*s).lzma2.compressed
+                        .wrapping_sub(RC_INIT_BYTES as u64);
+                    (*s).lzma2.sequence = SEQ_LZMA_RUN;
+                }
+                let mut __t1: u64;
+                let __UNIQUE_ID_x__216: u64 = unsafe {
+                    (*b).out_size.wrapping_sub((*b).out_pos)
+                };
+                let __UNIQUE_ID_y__217: u64 = unsafe { (*s).lzma2.uncompressed };
+                if __types_ok!(__UNIQUE_ID_x__216, __UNIQUE_ID_y__217) == 0 {
+                    unsafe { __compiletime_assert_218() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __t1 = if __UNIQUE_ID_x__216 < __UNIQUE_ID_y__217 {
+                    __UNIQUE_ID_x__216
+                } else {
+                    __UNIQUE_ID_y__217
+                };
+                dict_limit(unsafe { core::ptr::addr_of_mut!((*s).dict) }, __t1);
+                // Set dictionary limit to indicate how much we want
+                // to be decoded at maximum. Decode new data into the
+                // dictionary. Flush the new data from dictionary to
+                // b->out. Check if we finished decoding this chunk.
+                // In case the dictionary got full but we didn't fill
+                // the output buffer yet, we may run this loop
+                // multiple times without changing s->lzma2.sequence.
+                if !lzma2_lzma(s, b) {
+                    return XZ_DATA_ERROR;
+                }
+                let __t2: u64 = dict_flush(
+                    unsafe { core::ptr::addr_of_mut!((*s).dict) },
+                    b,
+                );
+                unsafe {
+                    (*s).lzma2.uncompressed = (*s).lzma2.uncompressed.wrapping_sub(__t2);
+                }
+                if (unsafe { (*s).lzma2.uncompressed }) == 0 {
+                    if (unsafe { (*s).lzma2.compressed }) > 0
+                        || (unsafe { (*s).lzma.len }) > 0
+                        || !rc_is_finished(
+                            unsafe { core::ptr::addr_of_mut!((*s).rc) as *const rc_dec },
+                        ) {
+                        return XZ_DATA_ERROR;
+                    }
+                    rc_reset(unsafe { core::ptr::addr_of_mut!((*s).rc) });
+                    unsafe {
+                        (*s).lzma2.sequence = SEQ_CONTROL;
+                    }
+                } else {
+                    if unsafe {
+                        (*b).out_pos == (*b).out_size
+                            || (*b).in_pos == (*b).in_size
+                                && (*s).temp.size < (*s).lzma2.compressed
+                    } {
+                        return XZ_OK;
+                    }
+                }
+            }
+            SEQ_LZMA_PREPARE => {
+                if (unsafe { (*s).lzma2.compressed }) < (RC_INIT_BYTES as u64) {
+                    return XZ_DATA_ERROR;
+                }
+                if !rc_read_init(unsafe { core::ptr::addr_of_mut!((*s).rc) }, b) {
+                    return XZ_OK;
+                }
+                unsafe {
+                    (*s).lzma2.compressed = (*s).lzma2.compressed
+                        .wrapping_sub(RC_INIT_BYTES as u64);
+                    (*s).lzma2.sequence = SEQ_LZMA_RUN;
+                }
+                let mut __t3: u64;
+                let __UNIQUE_ID_x__216: u64 = unsafe {
+                    (*b).out_size.wrapping_sub((*b).out_pos)
+                };
+                let __UNIQUE_ID_y__217: u64 = unsafe { (*s).lzma2.uncompressed };
+                if __types_ok!(__UNIQUE_ID_x__216, __UNIQUE_ID_y__217) == 0 {
+                    unsafe { __compiletime_assert_218() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __t3 = if __UNIQUE_ID_x__216 < __UNIQUE_ID_y__217 {
+                    __UNIQUE_ID_x__216
+                } else {
+                    __UNIQUE_ID_y__217
+                };
+                dict_limit(unsafe { core::ptr::addr_of_mut!((*s).dict) }, __t3);
+                // Set dictionary limit to indicate how much we want
+                // to be decoded at maximum. Decode new data into the
+                // dictionary. Flush the new data from dictionary to
+                // b->out. Check if we finished decoding this chunk.
+                // In case the dictionary got full but we didn't fill
+                // the output buffer yet, we may run this loop
+                // multiple times without changing s->lzma2.sequence.
+                if !lzma2_lzma(s, b) {
+                    return XZ_DATA_ERROR;
+                }
+                let __t4: u64 = dict_flush(
+                    unsafe { core::ptr::addr_of_mut!((*s).dict) },
+                    b,
+                );
+                unsafe {
+                    (*s).lzma2.uncompressed = (*s).lzma2.uncompressed.wrapping_sub(__t4);
+                }
+                if (unsafe { (*s).lzma2.uncompressed }) == 0 {
+                    if (unsafe { (*s).lzma2.compressed }) > 0
+                        || (unsafe { (*s).lzma.len }) > 0
+                        || !rc_is_finished(
+                            unsafe { core::ptr::addr_of_mut!((*s).rc) as *const rc_dec },
+                        ) {
+                        return XZ_DATA_ERROR;
+                    }
+                    rc_reset(unsafe { core::ptr::addr_of_mut!((*s).rc) });
+                    unsafe {
+                        (*s).lzma2.sequence = SEQ_CONTROL;
+                    }
+                } else {
+                    if unsafe {
+                        (*b).out_pos == (*b).out_size
+                            || (*b).in_pos == (*b).in_size
+                                && (*s).temp.size < (*s).lzma2.compressed
+                    } {
+                        return XZ_OK;
+                    }
+                }
+            }
+            SEQ_LZMA_RUN => {
+                let mut __v13: u64;
+                let __UNIQUE_ID_x__216: u64 = unsafe {
+                    (*b).out_size.wrapping_sub((*b).out_pos)
+                };
+                let __UNIQUE_ID_y__217: u64 = unsafe { (*s).lzma2.uncompressed };
+                if __types_ok!(__UNIQUE_ID_x__216, __UNIQUE_ID_y__217) == 0 {
+                    unsafe { __compiletime_assert_218() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v13 = if __UNIQUE_ID_x__216 < __UNIQUE_ID_y__217 {
+                    __UNIQUE_ID_x__216
+                } else {
+                    __UNIQUE_ID_y__217
+                };
+                dict_limit(unsafe { core::ptr::addr_of_mut!((*s).dict) }, __v13);
+                // Set dictionary limit to indicate how much we want
+                // to be decoded at maximum. Decode new data into the
+                // dictionary. Flush the new data from dictionary to
+                // b->out. Check if we finished decoding this chunk.
+                // In case the dictionary got full but we didn't fill
+                // the output buffer yet, we may run this loop
+                // multiple times without changing s->lzma2.sequence.
+                if !lzma2_lzma(s, b) {
+                    return XZ_DATA_ERROR;
+                }
+                let __v14: u64 = dict_flush(
+                    unsafe { core::ptr::addr_of_mut!((*s).dict) },
+                    b,
+                );
+                unsafe {
+                    (*s).lzma2.uncompressed = (*s).lzma2.uncompressed
+                        .wrapping_sub(__v14);
+                }
+                if (unsafe { (*s).lzma2.uncompressed }) == 0 {
+                    if (unsafe { (*s).lzma2.compressed }) > 0
+                        || (unsafe { (*s).lzma.len }) > 0
+                        || !rc_is_finished(
+                            unsafe { core::ptr::addr_of_mut!((*s).rc) as *const rc_dec },
+                        ) {
+                        return XZ_DATA_ERROR;
+                    }
+                    rc_reset(unsafe { core::ptr::addr_of_mut!((*s).rc) });
+                    unsafe {
+                        (*s).lzma2.sequence = SEQ_CONTROL;
+                    }
+                } else {
+                    if unsafe {
+                        (*b).out_pos == (*b).out_size
+                            || (*b).in_pos == (*b).in_size
+                                && (*s).temp.size < (*s).lzma2.compressed
+                    } {
+                        return XZ_OK;
+                    }
+                }
+            }
+            SEQ_COPY => {
+                unsafe {
+                    dict_uncompressed(
+                        core::ptr::addr_of_mut!((*s).dict),
+                        b,
+                        core::ptr::addr_of_mut!((*s).lzma2.compressed),
+                    )
+                };
+                if (unsafe { (*s).lzma2.compressed }) > 0 {
+                    return XZ_OK;
+                }
+                unsafe {
+                    (*s).lzma2.sequence = SEQ_CONTROL;
+                }
+            }
+            _ => {}
+        }
+    }
+    XZ_OK
 }
 
 // Maximum number of position states. A position state is the lowest pb
 // number of bits of the current uncompressed offset. In some places there
 // are different sets of probabilities for different position states.
 // Total number of states
-// The lowest 7 states indicate that the previous state was a literal.
 fn lzma_state_literal(state: *mut u32) {
-if ((unsafe { *state }) as u32) <= 3 {
-unsafe {
-*state = 0;
-}
-} else {
-if ((unsafe { *state }) as u32) <= 9 {
-unsafe {
-*state = (*state as u32).wrapping_sub(3) as u32;
-}
-} else {
-unsafe {
-*state = (*state as u32).wrapping_sub(6) as u32;
-}
-}
-}
+    if (unsafe { *state }) <= STATE_SHORTREP_LIT_LIT {
+        unsafe {
+            *state = STATE_LIT_LIT;
+        }
+    } else {
+        if (unsafe { *state }) <= STATE_LIT_SHORTREP {
+            unsafe {
+                *state = (*state).wrapping_sub(3);
+            }
+        } else {
+            unsafe {
+                *state = (*state).wrapping_sub(6);
+            }
+        }
+    }
 }
 
 fn lzma_state_match(state: *mut u32) {
-unsafe {
-*state = (if (*state as u32) < 7 { 7i32 } else { 10i32 }) as u32;
-}
+    unsafe {
+        *state = (if *state < (LIT_STATES as u32) {
+            STATE_LIT_MATCH as i32
+        } else {
+            STATE_NONLIT_MATCH as i32
+        }) as u32;
+    }
 }
 
 fn lzma_state_long_rep(state: *mut u32) {
-unsafe {
-*state = (if (*state as u32) < 7 { 8i32 } else { 11i32 }) as u32;
-}
+    unsafe {
+        *state = (if *state < (LIT_STATES as u32) {
+            STATE_LIT_LONGREP as i32
+        } else {
+            STATE_NONLIT_REP as i32
+        }) as u32;
+    }
 }
 
 fn lzma_state_short_rep(state: *mut u32) {
-unsafe {
-*state = (if (*state as u32) < 7 { 9i32 } else { 11i32 }) as u32;
-}
+    unsafe {
+        *state = (if *state < (LIT_STATES as u32) {
+            STATE_LIT_SHORTREP as i32
+        } else {
+            STATE_NONLIT_REP as i32
+        }) as u32;
+    }
 }
 
 fn lzma_state_is_literal(state: u32) -> bool {
-(state as u32) < 7
+    state < (LIT_STATES as u32)
 }
 
 // Each literal coder is divided in three sections:
@@ -2647,42 +2795,18 @@ fn lzma_state_is_literal(state: u32) -> bool {
 // Match byte is used when the previous LZMA symbol was something else than
 // a literal (that is, it was some kind of match).
 // Maximum number of literal coders
-// Minimum length of a match is two bytes.
-// Different sets of probabilities are used for match distances that have
-// very short match length: Lengths of 2, 3, and 4 bytes have a separate
-// set of probabilities for each length. The matches with longer length
-// use a shared set of probabilities.
 fn lzma_get_dist_state(len: u64) -> u64 {
-if len < 6u64 { len.wrapping_sub(2) } else { 3u64 }
+    if len < (DIST_STATES.wrapping_add(MATCH_LEN_MIN) as u64) {
+        len.wrapping_sub(MATCH_LEN_MIN as u64)
+    } else {
+        DIST_STATES.wrapping_sub(1) as u64
+    }
 }
 
 // LZMA2 decoder
 //
 // Authors: Lasse Collin <lasse.collin@tukaani.org>
 //          Igor Pavlov <https://7-zip.org/>
-// Match distances up to 127 are fully encoded using probabilities. Since
-// the highest two bits (distance slot) are always encoded using six bits,
-// the distances 0-3 don't need any additional bits to encode, since the
-// distance slot itself is the same as the actual distance. DIST_MODEL_START
-// indicates the first distance slot where at least one additional bit is
-// needed.
-// Match distances greater than 127 are encoded in three pieces:
-//   - distance slot: the highest two bits
-//   - direct bits: 2-26 bits below the highest two bits
-//   - alignment bits: four lowest bits
-//
-// Direct bits don't use any probabilities.
-//
-// The distance slot value of 14 is for distances 128-191.
-// For match distances greater than 127, only the highest two bits and the
-// lowest four bits (alignment) is encoded using probabilities.
-// Total number of all probability variables
-// Range decoder initialization eats the first five bytes of each LZMA chunk.
-// Minimum number of usable input buffer to safely decode one LZMA symbol.
-// The worst case is that we decode 22 bits using probabilities and 26
-// direct bits. This may decode at maximum of 20 bytes of input. However,
-// lzma_main() does an extra normalization before returning, thus we
-// need to put 21 here.
 /// Dictionary (history buffer)
 ///
 /// These are always true:
@@ -2730,7 +2854,6 @@ struct dictionary {
     mode: u32,
 }
 
-
 /// Range decoder
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2747,7 +2870,6 @@ struct rc_dec {
     in_limit: u64,
 }
 
-
 /// Probabilities for a length decoder.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2763,7 +2885,6 @@ struct lzma_len_dec {
     /// Probabilities for match lengths 18-273
     high: [u16; 256],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2822,7 +2943,6 @@ struct lzma_dec {
     literal: [[u16; 768]; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct lzma2_dec {
@@ -2843,7 +2963,6 @@ struct lzma2_dec {
     need_props: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xz_dec_lzma2 {
@@ -2863,49 +2982,40 @@ struct xz_dec_lzma2 {
     temp: __SlateRecord_xz_dec_lzma2_c_277,
 }
 
-
 // Dictionary *
 /// Reset the dictionary state. When in single-call mode, set up the beginning
 /// of the dictionary to point to the actual output buffer.
 fn dict_reset(dict: *mut dictionary, b: *mut xz_buf) {
-if DEC_IS_SINGLE!(unsafe { (*dict).mode }) {
-unsafe {
-(*dict).buf = unsafe { (*b).out }.wrapping_offset((*b).out_pos as isize);
-}
-unsafe {
-(*dict).end = unsafe { (*b).out_size }.wrapping_sub((*b).out_pos);
-}
-}
-unsafe {
-(*dict).start = 0;
-}
-unsafe {
-(*dict).pos = 0;
-}
-unsafe {
-(*dict).limit = 0;
-}
-unsafe {
-(*dict).full = 0;
-}
+    if unsafe { DEC_IS_SINGLE!((*dict).mode) } {
+        unsafe {
+            (*dict).buf = (*b).out.wrapping_offset((*b).out_pos as isize);
+            (*dict).end = (*b).out_size.wrapping_sub((*b).out_pos);
+        }
+    }
+    unsafe {
+        (*dict).start = 0;
+        (*dict).pos = 0;
+        (*dict).limit = 0;
+        (*dict).full = 0;
+    }
 }
 
 /// Set dictionary write limit
 fn dict_limit(dict: *mut dictionary, out_max: u64) {
-if unsafe { (*dict).end }.wrapping_sub(unsafe { (*dict).pos }) <= out_max {
-unsafe {
-(*dict).limit = (*dict).end;
-}
-} else {
-unsafe {
-(*dict).limit = unsafe { (*dict).pos }.wrapping_add(out_max);
-}
-}
+    if (unsafe { (*dict).end.wrapping_sub((*dict).pos) }) <= out_max {
+        unsafe {
+            (*dict).limit = (*dict).end;
+        }
+    } else {
+        unsafe {
+            (*dict).limit = (*dict).pos.wrapping_add(out_max);
+        }
+    }
 }
 
 /// Return true if at least one byte can be written into the dictionary.
 fn dict_has_space(dict: *const dictionary) -> bool {
-(unsafe { (*dict).pos }) < unsafe { (*dict).limit }
+    unsafe { (*dict).pos < (*dict).limit }
 }
 
 /// Get a byte from the dictionary at the given distance. The distance is
@@ -2913,249 +3023,253 @@ fn dict_has_space(dict: *const dictionary) -> bool {
 /// still empty. This special case is needed for single-call decoding to
 /// avoid writing a '\0' to the end of the destination buffer.
 fn dict_get(dict: *const dictionary, dist: u64) -> u32 {
-let mut offset: u64 = unsafe { (*dict).pos }.wrapping_sub(dist).wrapping_sub(1);
-if dist >= unsafe { (*dict).pos } {
-offset = offset.wrapping_add(unsafe { (*dict).end });
-}
-(if (unsafe { (*dict).full }) > 0 { (unsafe { *unsafe { (*dict).buf }.wrapping_offset(offset as isize) }) as i32 } else { 0i32 }) as u32
+    let mut offset: u64 = unsafe { (*dict).pos.wrapping_sub(dist).wrapping_sub(1) };
+    if dist >= unsafe { (*dict).pos } {
+        offset = offset.wrapping_add(unsafe { (*dict).end });
+    }
+    (if (unsafe { (*dict).full }) > 0 {
+        unsafe { *(*dict).buf.wrapping_offset(offset as isize) as i32 }
+    } else {
+        0i32
+    }) as u32
 }
 
 /// Put one byte into the dictionary. It is assumed that there is space for it.
 fn dict_put(dict: *mut dictionary, byte: u8) {
-let __v1: u64 = unsafe { (*dict).pos };
-unsafe {
-(*dict).pos = __v1.wrapping_add(1);
-}
-unsafe {
-*unsafe { (*dict).buf }.wrapping_offset(__v1 as isize) = byte;
-}
-if (unsafe { (*dict).full }) < unsafe { (*dict).pos } {
-unsafe {
-(*dict).full = (*dict).pos;
-}
-}
+    let __v0: *mut u8 = unsafe { (*dict).buf };
+    let __v1: u64 = unsafe { (*dict).pos };
+    unsafe {
+        (*dict).pos = __v1.wrapping_add(1);
+        *__v0.wrapping_offset(__v1 as isize) = byte;
+    }
+    if unsafe { (*dict).full < (*dict).pos } {
+        unsafe {
+            (*dict).full = (*dict).pos;
+        }
+    }
 }
 
 // Repeat given number of bytes from the given distance. If the distance is
 // invalid, false is returned. On success, true is returned and *len is
 // updated to indicate how many bytes were left to be repeated.
 fn dict_repeat(dict: *mut dictionary, len: *mut u64, dist: u64) -> bool {
-let mut back: u64 = 0;
-let mut left: u64 = 0;
-if dist >= unsafe { (*dict).full } || dist >= ((unsafe { (*dict).size }) as u64) {
-return false;
-}
-let mut __v0: u64;
-let __UNIQUE_ID_x__210: u64 = unsafe { (*dict).limit }.wrapping_sub(unsafe { (*dict).pos });
-let __UNIQUE_ID_y__211: u64 = unsafe { *len };
-loop {
-if __types_ok!(__UNIQUE_ID_x__210, __UNIQUE_ID_y__211) == 0 {
-unsafe { __compiletime_assert_212() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__210 < __UNIQUE_ID_y__211 { __UNIQUE_ID_x__210 } else { __UNIQUE_ID_y__211 };
-left = __v0;
-let __v3: u64 = unsafe { *len };
-unsafe {
-*len = __v3.wrapping_sub(left);
-}
-back = unsafe { (*dict).pos }.wrapping_sub(dist).wrapping_sub(1);
-if dist >= unsafe { (*dict).pos } {
-back = back.wrapping_add(unsafe { (*dict).end });
-}
-loop {
-let __v7: u64 = back;
-back = __v7.wrapping_add(1);
-let __v10: u64 = unsafe { (*dict).pos };
-unsafe {
-(*dict).pos = __v10.wrapping_add(1);
-}
-unsafe {
-*unsafe { (*dict).buf }.wrapping_offset(__v10 as isize) = *unsafe { (*dict).buf }.wrapping_offset(__v7 as isize);
-}
-if back == unsafe { (*dict).end } {
-back = 0;
-}
-let __v14: u64 = left.wrapping_sub(1);
-left = __v14;
-if __v14 <= 0 {
-break;
-}
-}
-if (unsafe { (*dict).full }) < unsafe { (*dict).pos } {
-unsafe {
-(*dict).full = (*dict).pos;
-}
-}
-true
+    let mut back: u64 = 0;
+    let mut left: u64 = 0;
+    if dist >= unsafe { (*dict).full } || dist >= unsafe { (*dict).size as u64 } {
+        return false;
+    }
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__210: u64 = unsafe { (*dict).limit.wrapping_sub((*dict).pos) };
+    let __UNIQUE_ID_y__211: u64 = unsafe { *len };
+    if __types_ok!(__UNIQUE_ID_x__210, __UNIQUE_ID_y__211) == 0 {
+        unsafe { __compiletime_assert_212() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__210 < __UNIQUE_ID_y__211 {
+        __UNIQUE_ID_x__210
+    } else {
+        __UNIQUE_ID_y__211
+    };
+    left = __v0;
+    unsafe {
+        *len = (*len).wrapping_sub(left);
+    }
+    back = unsafe { (*dict).pos.wrapping_sub(dist).wrapping_sub(1) };
+    if dist >= unsafe { (*dict).pos } {
+        back = back.wrapping_add(unsafe { (*dict).end });
+    }
+    loop {
+        let __v1: u64 = back;
+        back = __v1.wrapping_add(1);
+        let __v2: u8 = unsafe { *(*dict).buf.wrapping_offset(__v1 as isize) };
+        let __v3: *mut u8 = unsafe { (*dict).buf };
+        let __v4: u64 = unsafe { (*dict).pos };
+        unsafe {
+            (*dict).pos = __v4.wrapping_add(1);
+            *__v3.wrapping_offset(__v4 as isize) = __v2;
+        }
+        if back == unsafe { (*dict).end } {
+            back = 0;
+        }
+        let __v6: u64 = left.wrapping_sub(1);
+        left = __v6;
+        if __v6 <= 0 {
+            break;
+        }
+    }
+    if unsafe { (*dict).full < (*dict).pos } {
+        unsafe {
+            (*dict).full = (*dict).pos;
+        }
+    }
+    true
 }
 
 // Copy uncompressed data as is from input to dictionary and output buffers.
 fn dict_uncompressed(dict: *mut dictionary, b: *mut xz_buf, left: *mut u64) {
-let mut copy_size: u64 = 0;
-while (unsafe { *left }) > 0 && (unsafe { (*b).in_pos }) < unsafe { (*b).in_size } && (unsafe { (*b).out_pos }) < unsafe { (*b).out_size } {
-let mut __v0: u64;
-let __UNIQUE_ID_x__213: u64 = unsafe { (*b).in_size }.wrapping_sub(unsafe { (*b).in_pos });
-let __UNIQUE_ID_y__214: u64 = unsafe { (*b).out_size }.wrapping_sub(unsafe { (*b).out_pos });
-loop {
-if __types_ok!(__UNIQUE_ID_x__213, __UNIQUE_ID_y__214) == 0 {
-unsafe { __compiletime_assert_215() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__213 < __UNIQUE_ID_y__214 { __UNIQUE_ID_x__213 } else { __UNIQUE_ID_y__214 };
-copy_size = __v0;
-if copy_size > unsafe { (*dict).end }.wrapping_sub(unsafe { (*dict).pos }) {
-copy_size = unsafe { (*dict).end }.wrapping_sub(unsafe { (*dict).pos });
-}
-if copy_size > unsafe { *left } {
-copy_size = unsafe { *left };
-}
-let __v3: u64 = unsafe { *left };
-unsafe {
-*left = __v3.wrapping_sub(copy_size);
-}
-// If doing in-place decompression in single-call mode and the
-// uncompressed size of the file is larger than the caller
-// thought (i.e. it is invalid input!), the buffers below may
-// overlap and cause undefined behavior with memcpy().
-// With valid inputs memcpy() would be fine here.
-unsafe { memmove(unsafe { (*dict).buf }.wrapping_offset((*dict).pos as isize) as *mut (), unsafe { (*b).r#in }.wrapping_offset((*b).in_pos as isize) as *const (), copy_size) };
-let __v6: u64 = unsafe { (*dict).pos };
-unsafe {
-(*dict).pos = __v6.wrapping_add(copy_size);
-}
-if (unsafe { (*dict).full }) < unsafe { (*dict).pos } {
-unsafe {
-(*dict).full = (*dict).pos;
-}
-}
-if DEC_IS_MULTI!(unsafe { (*dict).mode }) {
-if (unsafe { (*dict).pos }) == unsafe { (*dict).end } {
-unsafe {
-(*dict).pos = 0;
-}
-}
-// Like above but for multi-call mode: use memmove()
-// to avoid undefined behavior with invalid input.
-unsafe { memmove(unsafe { (*b).out }.wrapping_offset((*b).out_pos as isize) as *mut (), unsafe { (*b).r#in }.wrapping_offset((*b).in_pos as isize) as *const (), copy_size) };
-}
-unsafe {
-(*dict).start = (*dict).pos;
-}
-let __v9: u64 = unsafe { (*b).out_pos };
-unsafe {
-(*b).out_pos = __v9.wrapping_add(copy_size);
-}
-let __v12: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v12.wrapping_add(copy_size);
-}
-}
+    let mut copy_size: u64 = 0;
+    while (unsafe { *left }) > 0 && unsafe { (*b).in_pos < (*b).in_size }
+        && unsafe { (*b).out_pos < (*b).out_size } {
+        let mut __v0: u64;
+        let __UNIQUE_ID_x__213: u64 = unsafe { (*b).in_size.wrapping_sub((*b).in_pos) };
+        let __UNIQUE_ID_y__214: u64 = unsafe {
+            (*b).out_size.wrapping_sub((*b).out_pos)
+        };
+        if __types_ok!(__UNIQUE_ID_x__213, __UNIQUE_ID_y__214) == 0 {
+            unsafe { __compiletime_assert_215() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = if __UNIQUE_ID_x__213 < __UNIQUE_ID_y__214 {
+            __UNIQUE_ID_x__213
+        } else {
+            __UNIQUE_ID_y__214
+        };
+        copy_size = __v0;
+        if copy_size > unsafe { (*dict).end.wrapping_sub((*dict).pos) } {
+            copy_size = unsafe { (*dict).end.wrapping_sub((*dict).pos) };
+        }
+        if copy_size > unsafe { *left } {
+            copy_size = unsafe { *left };
+        }
+        unsafe {
+            *left = (*left).wrapping_sub(copy_size);
+        }
+        // If doing in-place decompression in single-call mode and the
+        // uncompressed size of the file is larger than the caller
+        // thought (i.e. it is invalid input!), the buffers below may
+        // overlap and cause undefined behavior with memcpy().
+        // With valid inputs memcpy() would be fine here.
+        unsafe {
+            memmove(
+                (*dict).buf.wrapping_offset((*dict).pos as isize) as *mut (),
+                (*b).r#in.wrapping_offset((*b).in_pos as isize) as *const (),
+                copy_size,
+            )
+        };
+        unsafe {
+            (*dict).pos = (*dict).pos.wrapping_add(copy_size);
+        }
+        if unsafe { (*dict).full < (*dict).pos } {
+            unsafe {
+                (*dict).full = (*dict).pos;
+            }
+        }
+        if unsafe { DEC_IS_MULTI!((*dict).mode) } {
+            if unsafe { (*dict).pos == (*dict).end } {
+                unsafe {
+                    (*dict).pos = 0;
+                }
+            }
+            // Like above but for multi-call mode: use memmove()
+            // to avoid undefined behavior with invalid input.
+            unsafe {
+                memmove(
+                    (*b).out.wrapping_offset((*b).out_pos as isize) as *mut (),
+                    (*b).r#in.wrapping_offset((*b).in_pos as isize) as *const (),
+                    copy_size,
+                )
+            };
+        }
+        unsafe {
+            (*dict).start = (*dict).pos;
+            (*b).out_pos = (*b).out_pos.wrapping_add(copy_size);
+            (*b).in_pos = (*b).in_pos.wrapping_add(copy_size);
+        }
+    }
 }
 
 /// Flush pending data from dictionary to b->out. It is assumed that there is
 /// enough space in b->out. This is guaranteed because caller uses dict_limit()
 /// before decoding data into the dictionary.
 fn dict_flush(dict: *mut dictionary, b: *mut xz_buf) -> u64 {
-let copy_size: u64 = unsafe { (*dict).pos }.wrapping_sub(unsafe { (*dict).start });
-if DEC_IS_MULTI!(unsafe { (*dict).mode }) {
-if (unsafe { (*dict).pos }) == unsafe { (*dict).end } {
-unsafe {
-(*dict).pos = 0;
-}
-}
-// These buffers cannot overlap even if doing in-place
-// decompression because in multi-call mode dict->buf
-// has been allocated by us in this file; it's not
-// provided by the caller like in single-call mode.
-//
-// With MicroLZMA, b->out can be NULL to skip bytes that
-// the caller doesn't need. This cannot be done with XZ
-// because it would break BCJ filters.
-if true || !unsafe { (*b).out }.is_null() {
-unsafe { memcpy(unsafe { (*b).out }.wrapping_offset((*b).out_pos as isize) as *mut (), unsafe { (*dict).buf }.wrapping_offset((*dict).start as isize) as *const (), copy_size) };
-}
-}
-unsafe {
-(*dict).start = (*dict).pos;
-}
-let __v1: u64 = unsafe { (*b).out_pos };
-unsafe {
-(*b).out_pos = __v1.wrapping_add(copy_size);
-}
-copy_size
+    let copy_size: u64 = unsafe { (*dict).pos.wrapping_sub((*dict).start) };
+    if unsafe { DEC_IS_MULTI!((*dict).mode) } {
+        if unsafe { (*dict).pos == (*dict).end } {
+            unsafe {
+                (*dict).pos = 0;
+            }
+        }
+        // These buffers cannot overlap even if doing in-place
+        // decompression because in multi-call mode dict->buf
+        // has been allocated by us in this file; it's not
+        // provided by the caller like in single-call mode.
+        //
+        // With MicroLZMA, b->out can be NULL to skip bytes that
+        // the caller doesn't need. This cannot be done with XZ
+        // because it would break BCJ filters.
+        if DICT_FLUSH_SUPPORTS_SKIPPING == 0
+            || !::slate_support::opaque_is_null(unsafe { (*b).out }) {
+            unsafe {
+                memcpy(
+                    (*b).out.wrapping_offset((*b).out_pos as isize) as *mut (),
+                    (*dict).buf.wrapping_offset((*dict).start as isize) as *const (),
+                    copy_size,
+                )
+            };
+        }
+    }
+    unsafe {
+        (*dict).start = (*dict).pos;
+        (*b).out_pos = (*b).out_pos.wrapping_add(copy_size);
+    }
+    copy_size
 }
 
 // Range decoder *
 /// Reset the range decoder.
 fn rc_reset(rc: *mut rc_dec) {
-unsafe {
-(*rc).range = 1i32.wrapping_neg() as u32;
-}
-unsafe {
-(*rc).code = 0;
-}
-unsafe {
-(*rc).init_bytes_left = 5;
-}
+    unsafe {
+        (*rc).range = -1i32 as u32;
+        (*rc).code = 0;
+        (*rc).init_bytes_left = RC_INIT_BYTES as u32;
+    }
 }
 
 /// Read the first five initial bytes into rc->code if they haven't been
 /// read already. (Yes, the first byte gets completely ignored.)
 fn rc_read_init(rc: *mut rc_dec, b: *mut xz_buf) -> bool {
-while (unsafe { (*rc).init_bytes_left }) > 0 {
-if (unsafe { (*b).in_pos }) == unsafe { (*b).in_size } {
-return false;
-}
-let __v1: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v1.wrapping_add(1);
-}
-unsafe {
-(*rc).code = ((*rc).code << 8i32).wrapping_add((*unsafe { (*b).r#in }.wrapping_offset(__v1 as isize) as i32) as u32);
-}
-let __v4: u32 = unsafe { (*rc).init_bytes_left };
-unsafe {
-(*rc).init_bytes_left = __v4.wrapping_sub(1);
-}
-}
-true
+    while (unsafe { (*rc).init_bytes_left }) > 0 {
+        if unsafe { (*b).in_pos == (*b).in_size } {
+            return false;
+        }
+        let __v0: u32 = (unsafe { (*rc).code }) << 8i32;
+        let __v1: *const u8 = unsafe { (*b).r#in };
+        let __v2: u64 = unsafe { (*b).in_pos };
+        unsafe {
+            (*b).in_pos = __v2.wrapping_add(1);
+            (*rc).code = __v0.wrapping_add(*__v1.wrapping_offset(__v2 as isize) as u32);
+            (*rc).init_bytes_left = (*rc).init_bytes_left.wrapping_sub(1);
+        }
+    }
+    true
 }
 
 /// Return true if there may not be enough input for the next decoding loop.
 fn rc_limit_exceeded(rc: *const rc_dec) -> bool {
-(unsafe { (*rc).in_pos }) > unsafe { (*rc).in_limit }
+    unsafe { (*rc).in_pos > (*rc).in_limit }
 }
 
 /// Return true if it is possible (from point of view of range decoder) that
 /// we have reached the end of the LZMA chunk.
 fn rc_is_finished(rc: *const rc_dec) -> bool {
-(unsafe { (*rc).code }) == 0
+    (unsafe { (*rc).code }) == 0
 }
 
 /// Read the next input byte if needed.
 #[inline(always)]
 fn rc_normalize(rc: *mut rc_dec) {
-if (unsafe { (*rc).range }) < 16777216u32 {
-unsafe {
-(*rc).range = (*rc).range << 8i32;
-}
-let __v4: u64 = unsafe { (*rc).in_pos };
-unsafe {
-(*rc).in_pos = __v4.wrapping_add(1);
-}
-unsafe {
-(*rc).code = ((*rc).code << 8i32).wrapping_add((*unsafe { (*rc).r#in }.wrapping_offset(__v4 as isize) as i32) as u32);
-}
-}
+    if (unsafe { (*rc).range }) < (RC_TOP_VALUE as u32) {
+        unsafe {
+            (*rc).range <<= RC_SHIFT_BITS;
+        }
+        let __v0: u32 = (unsafe { (*rc).code }) << RC_SHIFT_BITS;
+        let __v1: *const u8 = unsafe { (*rc).r#in };
+        let __v2: u64 = unsafe { (*rc).in_pos };
+        unsafe {
+            (*rc).in_pos = __v2.wrapping_add(1);
+            (*rc).code = __v0.wrapping_add(*__v1.wrapping_offset(__v2 as isize) as u32);
+        }
+    }
 }
 
 /// Decode one bit. In some versions, this function has been split in three
@@ -3169,376 +3283,475 @@ unsafe {
 /// and it generates 10-20 % faster code than GCC 3.x from this file anyway.)
 #[inline(always)]
 fn rc_bit(rc: *mut rc_dec, prob: *mut u16) -> i32 {
-let mut bound: u32 = 0;
-let mut bit: i32 = 0;
-rc_normalize(rc);
-bound = ((unsafe { (*rc).range }) >> 11i32).wrapping_mul(((unsafe { *prob }) as i32) as u32);
-if (unsafe { (*rc).code }) < bound {
-unsafe {
-(*rc).range = bound;
-}
-unsafe {
-*prob = (*prob as i32).wrapping_add(2048i32.wrapping_sub(*prob as i32) >> 5i32) as u16;
-}
-bit = 0;
-} else {
-let __v4: u32 = unsafe { (*rc).range };
-unsafe {
-(*rc).range = __v4.wrapping_sub(bound);
-}
-let __v7: u32 = unsafe { (*rc).code };
-unsafe {
-(*rc).code = __v7.wrapping_sub(bound);
-}
-unsafe {
-*prob = (*prob as i32).wrapping_sub((*prob as i32) >> 5i32) as u16;
-}
-bit = 1;
-}
-bit
+    let mut bound: u32 = 0;
+    let mut bit: i32 = 0;
+    rc_normalize(rc);
+    bound = ((unsafe { (*rc).range }) >> RC_BIT_MODEL_TOTAL_BITS)
+        .wrapping_mul(unsafe { *prob as u32 });
+    if (unsafe { (*rc).code }) < bound {
+        unsafe {
+            (*rc).range = bound;
+            *prob = (*prob as i32)
+                .wrapping_add(
+                    RC_BIT_MODEL_TOTAL.wrapping_sub(*prob as i32) >> RC_MOVE_BITS,
+                ) as u16;
+        }
+        bit = 0;
+    } else {
+        unsafe {
+            (*rc).range = (*rc).range.wrapping_sub(bound);
+            (*rc).code = (*rc).code.wrapping_sub(bound);
+            *prob = (*prob as i32).wrapping_sub((*prob as i32) >> RC_MOVE_BITS) as u16;
+        }
+        bit = 1;
+    }
+    bit
 }
 
 /// Decode a bittree starting from the most significant bit.
 #[inline(always)]
 fn rc_bittree(rc: *mut rc_dec, probs: *mut u16, limit: u32) -> u32 {
-let mut symbol: u32 = 1;
-loop {
-if rc_bit(rc, probs.wrapping_offset(symbol as isize)) != 0 {
-symbol = (symbol << 1i32).wrapping_add(1);
-} else {
-symbol <<= 1i32;
-}
-if symbol >= limit {
-break;
-}
-}
-symbol
+    let mut symbol: u32 = 1;
+    loop {
+        if rc_bit(rc, probs.wrapping_offset(symbol as isize)) != 0 {
+            symbol = (symbol << 1i32).wrapping_add(1);
+        } else {
+            symbol <<= 1i32;
+        }
+        if symbol >= limit {
+            break;
+        }
+    }
+    symbol
 }
 
 /// Decode a bittree starting from the least significant bit.
 #[inline(always)]
 fn rc_bittree_reverse(rc: *mut rc_dec, probs: *mut u16, dest: *mut u32, limit: u32) {
-let mut symbol: u32 = 1;
-let mut i: u32 = 0;
-loop {
-if rc_bit(rc, probs.wrapping_offset(symbol as isize)) != 0 {
-symbol = (symbol << 1i32).wrapping_add(1);
-let __v1: u32 = unsafe { *dest };
-unsafe {
-*dest = __v1.wrapping_add((1i32 << i) as u32);
-}
-} else {
-symbol <<= 1i32;
-}
-let __v7: u32 = i.wrapping_add(1);
-i = __v7;
-if __v7 >= limit {
-break;
-}
-}
+    let mut symbol: u32 = 1;
+    let mut i: u32 = 0;
+    loop {
+        if rc_bit(rc, probs.wrapping_offset(symbol as isize)) != 0 {
+            symbol = (symbol << 1i32).wrapping_add(1);
+            unsafe {
+                *dest = (*dest).wrapping_add((1i32 << i) as u32);
+            }
+        } else {
+            symbol <<= 1i32;
+        }
+        let __v1: u32 = i.wrapping_add(1);
+        i = __v1;
+        if __v1 >= limit {
+            break;
+        }
+    }
 }
 
 /// Decode direct bits (fixed fifty-fifty probability)
 fn rc_direct(rc: *mut rc_dec, dest: *mut u32, mut limit: u32) {
-let mut mask: u32 = 0;
-loop {
-rc_normalize(rc);
-unsafe {
-(*rc).range = (*rc).range >> 1i32;
-}
-let __v4: u32 = unsafe { (*rc).code };
-unsafe {
-(*rc).code = __v4.wrapping_sub((*rc).range);
-}
-mask = 0u32.wrapping_sub((unsafe { (*rc).code }) >> 31i32);
-let __v7: u32 = unsafe { (*rc).code };
-unsafe {
-(*rc).code = __v7.wrapping_add((*rc).range & mask);
-}
-unsafe {
-*dest = (*dest << 1i32).wrapping_add(mask.wrapping_add(1));
-}
-let __v11: u32 = limit.wrapping_sub(1);
-limit = __v11;
-if __v11 <= 0 {
-break;
-}
-}
+    let mut mask: u32 = 0;
+    loop {
+        rc_normalize(rc);
+        unsafe {
+            (*rc).range >>= 1i32;
+            (*rc).code = (*rc).code.wrapping_sub((*rc).range);
+        }
+        mask = (0i32 as u32).wrapping_sub((unsafe { (*rc).code }) >> 31i32);
+        unsafe {
+            (*rc).code = (*rc).code.wrapping_add((*rc).range & mask);
+            *dest = (*dest << 1i32).wrapping_add(mask.wrapping_add(1));
+        }
+        let __v1: u32 = limit.wrapping_sub(1);
+        limit = __v1;
+        if __v1 <= 0 {
+            break;
+        }
+    }
 }
 
 // LZMA *
 /// Get pointer to literal coder probability array.
 fn lzma_literal_probs(s: *mut xz_dec_lzma2) -> *mut u16 {
-let prev_byte: u32 = dict_get((unsafe { core::ptr::addr_of_mut!((*s).dict) }) as *const dictionary, 0u64);
-let low: u32 = prev_byte >> 8u32.wrapping_sub(unsafe { (*s).lzma.lc });
-let high: u32 = (((unsafe { (*s).dict.pos }) & ((unsafe { (*s).lzma.literal_pos_mask }) as u64)) << unsafe { (*s).lzma.lc }) as u32;
-unsafe { (*((*s).lzma.literal.as_mut_ptr() as *mut [u16; 768]).wrapping_offset(low.wrapping_add(high) as isize)).as_mut_ptr() as *mut u16 }
+    let prev_byte: u32 = dict_get(
+        unsafe { core::ptr::addr_of_mut!((*s).dict) as *const dictionary },
+        0u64,
+    );
+    let low: u32 = prev_byte >> 8u32.wrapping_sub(unsafe { (*s).lzma.lc });
+    let high: u32 = unsafe {
+        (((*s).dict.pos & ((*s).lzma.literal_pos_mask as u64)) << (*s).lzma.lc) as u32
+    };
+    unsafe {
+        (*(*s).lzma.literal
+                .as_mut_ptr()
+                .wrapping_offset(low.wrapping_add(high) as isize))
+            .as_mut_ptr()
+    }
 }
 
 /// Decode a literal (one 8-bit byte)
 fn lzma_literal(s: *mut xz_dec_lzma2) {
-let mut symbol: u32 = 0;
-let mut match_byte: u32 = 0;
-let mut match_bit: u32 = 0;
-let mut offset: u32 = 0;
-let mut i: u32 = 0;
-let probs: *mut u16 = lzma_literal_probs(s);
-if lzma_state_is_literal(unsafe { (*s).lzma.state }) {
-symbol = rc_bittree(unsafe { core::ptr::addr_of_mut!((*s).rc) }, probs, 256u32);
-} else {
-symbol = 1;
-match_byte = dict_get((unsafe { core::ptr::addr_of_mut!((*s).dict) }) as *const dictionary, (unsafe { (*s).lzma.rep0 }) as u64) << 1i32;
-offset = 256;
-loop {
-match_bit = match_byte & offset;
-match_byte <<= 1i32;
-i = offset.wrapping_add(match_bit).wrapping_add(symbol);
-if rc_bit(unsafe { core::ptr::addr_of_mut!((*s).rc) }, probs.wrapping_offset(i as isize)) != 0 {
-symbol = (symbol << 1i32).wrapping_add(1);
-offset &= match_bit;
-} else {
-symbol <<= 1i32;
-let __v7: u32 = offset & !match_bit;
-offset = __v7;
-}
-if symbol >= 256 {
-break;
-}
-}
-}
-dict_put(unsafe { core::ptr::addr_of_mut!((*s).dict) }, symbol as u8);
-lzma_state_literal(unsafe { core::ptr::addr_of_mut!((*s).lzma.state) });
+    let mut probs: *mut u16 = core::ptr::null_mut();
+    let mut symbol: u32 = 0;
+    let mut match_byte: u32 = 0;
+    let mut match_bit: u32 = 0;
+    let mut offset: u32 = 0;
+    let mut i: u32 = 0;
+    probs = lzma_literal_probs(s);
+    if lzma_state_is_literal(unsafe { (*s).lzma.state }) {
+        symbol = rc_bittree(
+            unsafe { core::ptr::addr_of_mut!((*s).rc) },
+            probs,
+            0x100u32,
+        );
+    } else {
+        symbol = 1;
+        match_byte = (unsafe {
+            dict_get(
+                core::ptr::addr_of_mut!((*s).dict) as *const dictionary,
+                (*s).lzma.rep0 as u64,
+            )
+        }) << 1i32;
+        offset = 0x100;
+        loop {
+            match_bit = match_byte & offset;
+            match_byte <<= 1i32;
+            i = offset.wrapping_add(match_bit).wrapping_add(symbol);
+            if rc_bit(
+                unsafe { core::ptr::addr_of_mut!((*s).rc) },
+                probs.wrapping_offset(i as isize),
+            ) != 0 {
+                symbol = (symbol << 1i32).wrapping_add(1);
+                offset &= match_bit;
+            } else {
+                symbol <<= 1i32;
+                offset &= !match_bit;
+            }
+            if symbol >= 0x100 {
+                break;
+            }
+        }
+    }
+    dict_put(unsafe { core::ptr::addr_of_mut!((*s).dict) }, symbol as u8);
+    lzma_state_literal(unsafe { core::ptr::addr_of_mut!((*s).lzma.state) });
 }
 
 /// Decode the length of the match into s->lzma.len.
 fn lzma_len(s: *mut xz_dec_lzma2, l: *mut lzma_len_dec, pos_state: u32) {
-let mut probs: *mut u16 = unsafe { core::mem::zeroed() };
-let mut limit: u32 = 0;
-if rc_bit(unsafe { core::ptr::addr_of_mut!((*s).rc) }, unsafe { core::ptr::addr_of_mut!((*l).choice) }) == 0 {
-probs = unsafe { (*((*l).low.as_mut_ptr() as *mut [u16; 8]).wrapping_offset(pos_state as isize)).as_mut_ptr() as *mut u16 };
-limit = 8u32;
-unsafe {
-(*s).lzma.len = 2;
-}
-} else {
-if rc_bit(unsafe { core::ptr::addr_of_mut!((*s).rc) }, unsafe { core::ptr::addr_of_mut!((*l).choice2) }) == 0 {
-probs = unsafe { (*((*l).mid.as_mut_ptr() as *mut [u16; 8]).wrapping_offset(pos_state as isize)).as_mut_ptr() as *mut u16 };
-limit = 8u32;
-unsafe {
-(*s).lzma.len = 10u64;
-}
-} else {
-probs = unsafe { (*l).high.as_mut_ptr() as *mut u16 };
-limit = 256u32;
-unsafe {
-(*s).lzma.len = 18u64;
-}
-}
-}
-let __v0: u32 = rc_bittree(unsafe { core::ptr::addr_of_mut!((*s).rc) }, probs, limit).wrapping_sub(limit);
-let __v2: u64 = unsafe { (*s).lzma.len };
-unsafe {
-(*s).lzma.len = __v2.wrapping_add(__v0 as u64);
-}
+    let mut probs: *mut u16 = core::ptr::null_mut();
+    let mut limit: u32 = 0;
+    if (unsafe {
+        rc_bit(core::ptr::addr_of_mut!((*s).rc), core::ptr::addr_of_mut!((*l).choice))
+    }) == 0 {
+        probs = unsafe {
+            (*(*l).low.as_mut_ptr().wrapping_offset(pos_state as isize)).as_mut_ptr()
+        };
+        limit = LEN_LOW_SYMBOLS as u32;
+        unsafe {
+            (*s).lzma.len = MATCH_LEN_MIN as u64;
+        }
+    } else {
+        if (unsafe {
+            rc_bit(
+                core::ptr::addr_of_mut!((*s).rc),
+                core::ptr::addr_of_mut!((*l).choice2),
+            )
+        }) == 0 {
+            probs = unsafe {
+                (*(*l).mid.as_mut_ptr().wrapping_offset(pos_state as isize)).as_mut_ptr()
+            };
+            limit = LEN_MID_SYMBOLS as u32;
+            unsafe {
+                (*s).lzma.len = MATCH_LEN_MIN.wrapping_add(LEN_LOW_SYMBOLS) as u64;
+            }
+        } else {
+            probs = unsafe { (*l).high.as_mut_ptr() };
+            limit = LEN_HIGH_SYMBOLS as u32;
+            unsafe {
+                (*s).lzma.len = MATCH_LEN_MIN
+                    .wrapping_add(LEN_LOW_SYMBOLS)
+                    .wrapping_add(LEN_MID_SYMBOLS) as u64;
+            }
+        }
+    }
+    let __v0: u32 = rc_bittree(unsafe { core::ptr::addr_of_mut!((*s).rc) }, probs, limit)
+        .wrapping_sub(limit);
+    unsafe {
+        (*s).lzma.len = (*s).lzma.len.wrapping_add(__v0 as u64);
+    }
 }
 
 /// Decode a match. The distance will be stored in s->lzma.rep0.
 fn lzma_match(s: *mut xz_dec_lzma2, pos_state: u32) {
-let mut probs: *mut u16 = unsafe { core::mem::zeroed() };
-let mut dist_slot: u32 = 0;
-let mut limit: u32 = 0;
-lzma_state_match(unsafe { core::ptr::addr_of_mut!((*s).lzma.state) });
-unsafe {
-(*s).lzma.rep3 = (*s).lzma.rep2;
-}
-unsafe {
-(*s).lzma.rep2 = (*s).lzma.rep1;
-}
-unsafe {
-(*s).lzma.rep1 = (*s).lzma.rep0;
-}
-lzma_len(s, unsafe { core::ptr::addr_of_mut!((*s).lzma.match_len_dec) }, pos_state);
-probs = unsafe { (*((*s).lzma.dist_slot.as_mut_ptr() as *mut [u16; 64]).wrapping_offset(lzma_get_dist_state((*s).lzma.len) as isize)).as_mut_ptr() as *mut u16 };
-dist_slot = rc_bittree(unsafe { core::ptr::addr_of_mut!((*s).rc) }, probs, 64u32).wrapping_sub(64u32);
-if dist_slot < 4 {
-unsafe {
-(*s).lzma.rep0 = dist_slot;
-}
-} else {
-limit = (dist_slot >> 1i32).wrapping_sub(1);
-unsafe {
-(*s).lzma.rep0 = 2u32.wrapping_add(dist_slot & 1);
-}
-if dist_slot < 14 {
-unsafe {
-(*s).lzma.rep0 = (*s).lzma.rep0 << limit;
-}
-probs = unsafe { (*s).lzma.dist_special.as_mut_ptr() as *mut u16 }.wrapping_offset((unsafe { (*s).lzma.rep0 }) as isize).wrapping_offset(-(dist_slot as isize)).wrapping_offset(-(1 as isize));
-rc_bittree_reverse(unsafe { core::ptr::addr_of_mut!((*s).rc) }, probs, unsafe { core::ptr::addr_of_mut!((*s).lzma.rep0) }, limit);
-} else {
-rc_direct(unsafe { core::ptr::addr_of_mut!((*s).rc) }, unsafe { core::ptr::addr_of_mut!((*s).lzma.rep0) }, limit.wrapping_sub(4));
-unsafe {
-(*s).lzma.rep0 = (*s).lzma.rep0 << 4i32;
-}
-rc_bittree_reverse(unsafe { core::ptr::addr_of_mut!((*s).rc) }, unsafe { (*s).lzma.dist_align.as_mut_ptr() as *mut u16 }, unsafe { core::ptr::addr_of_mut!((*s).lzma.rep0) }, 4u32);
-}
-}
+    let mut probs: *mut u16 = core::ptr::null_mut();
+    let mut dist_slot: u32 = 0;
+    let mut limit: u32 = 0;
+    lzma_state_match(unsafe { core::ptr::addr_of_mut!((*s).lzma.state) });
+    unsafe {
+        (*s).lzma.rep3 = (*s).lzma.rep2;
+        (*s).lzma.rep2 = (*s).lzma.rep1;
+        (*s).lzma.rep1 = (*s).lzma.rep0;
+    }
+    lzma_len(s, unsafe { core::ptr::addr_of_mut!((*s).lzma.match_len_dec) }, pos_state);
+    probs = unsafe {
+        (*(*s).lzma.dist_slot
+                .as_mut_ptr()
+                .wrapping_offset(lzma_get_dist_state((*s).lzma.len) as isize))
+            .as_mut_ptr()
+    };
+    dist_slot = rc_bittree(
+            unsafe { core::ptr::addr_of_mut!((*s).rc) },
+            probs,
+            DIST_SLOTS as u32,
+        )
+        .wrapping_sub(DIST_SLOTS as u32);
+    if dist_slot < (DIST_MODEL_START as u32) {
+        unsafe {
+            (*s).lzma.rep0 = dist_slot;
+        }
+    } else {
+        limit = (dist_slot >> 1i32).wrapping_sub(1);
+        unsafe {
+            (*s).lzma.rep0 = 2u32.wrapping_add(dist_slot & 1);
+        }
+        if dist_slot < (DIST_MODEL_END as u32) {
+            unsafe {
+                (*s).lzma.rep0 <<= limit;
+            }
+            probs = unsafe {
+                (*s).lzma.dist_special
+                    .as_mut_ptr()
+                    .wrapping_offset((*s).lzma.rep0 as isize)
+                    .wrapping_offset(-(dist_slot as isize))
+                    .wrapping_offset(-(1 as isize))
+            };
+            unsafe {
+                rc_bittree_reverse(
+                    core::ptr::addr_of_mut!((*s).rc),
+                    probs,
+                    core::ptr::addr_of_mut!((*s).lzma.rep0),
+                    limit,
+                )
+            };
+        } else {
+            unsafe {
+                rc_direct(
+                    core::ptr::addr_of_mut!((*s).rc),
+                    core::ptr::addr_of_mut!((*s).lzma.rep0),
+                    limit.wrapping_sub(ALIGN_BITS as u32),
+                )
+            };
+            unsafe {
+                (*s).lzma.rep0 <<= ALIGN_BITS;
+            }
+            unsafe {
+                rc_bittree_reverse(
+                    core::ptr::addr_of_mut!((*s).rc),
+                    (*s).lzma.dist_align.as_mut_ptr(),
+                    core::ptr::addr_of_mut!((*s).lzma.rep0),
+                    ALIGN_BITS as u32,
+                )
+            };
+        }
+    }
 }
 
 /// Decode a repeated match. The distance is one of the four most recently
 /// seen matches. The distance will be stored in s->lzma.rep0.
 fn lzma_rep_match(s: *mut xz_dec_lzma2, pos_state: u32) {
-let mut tmp: u32 = 0;
-if rc_bit(unsafe { core::ptr::addr_of_mut!((*s).rc) }, unsafe { (*s).lzma.is_rep0.as_mut_ptr() as *mut u16 }.wrapping_offset(((unsafe { (*s).lzma.state }) as u32) as isize)) == 0 {
-if rc_bit(unsafe { core::ptr::addr_of_mut!((*s).rc) }, unsafe { (*((*s).lzma.is_rep0_long.as_mut_ptr() as *mut [u16; 16]).wrapping_offset(((*s).lzma.state as u32) as isize)).as_mut_ptr() as *mut u16 }.wrapping_offset(pos_state as isize)) == 0 {
-lzma_state_short_rep(unsafe { core::ptr::addr_of_mut!((*s).lzma.state) });
-unsafe {
-(*s).lzma.len = 1;
-}
-return;
-}
-} else {
-if rc_bit(unsafe { core::ptr::addr_of_mut!((*s).rc) }, unsafe { (*s).lzma.is_rep1.as_mut_ptr() as *mut u16 }.wrapping_offset(((unsafe { (*s).lzma.state }) as u32) as isize)) == 0 {
-tmp = unsafe { (*s).lzma.rep1 };
-} else {
-if rc_bit(unsafe { core::ptr::addr_of_mut!((*s).rc) }, unsafe { (*s).lzma.is_rep2.as_mut_ptr() as *mut u16 }.wrapping_offset(((unsafe { (*s).lzma.state }) as u32) as isize)) == 0 {
-tmp = unsafe { (*s).lzma.rep2 };
-} else {
-tmp = unsafe { (*s).lzma.rep3 };
-unsafe {
-(*s).lzma.rep3 = (*s).lzma.rep2;
-}
-}
-unsafe {
-(*s).lzma.rep2 = (*s).lzma.rep1;
-}
-}
-unsafe {
-(*s).lzma.rep1 = (*s).lzma.rep0;
-}
-unsafe {
-(*s).lzma.rep0 = tmp;
-}
-}
-lzma_state_long_rep(unsafe { core::ptr::addr_of_mut!((*s).lzma.state) });
-lzma_len(s, unsafe { core::ptr::addr_of_mut!((*s).lzma.rep_len_dec) }, pos_state);
+    let mut tmp: u32 = 0;
+    if (unsafe {
+        rc_bit(
+            core::ptr::addr_of_mut!((*s).rc),
+            (*s).lzma.is_rep0.as_mut_ptr().wrapping_offset((*s).lzma.state as isize),
+        )
+    }) == 0 {
+        if (unsafe {
+            rc_bit(
+                core::ptr::addr_of_mut!((*s).rc),
+                (*(*s).lzma.is_rep0_long
+                        .as_mut_ptr()
+                        .wrapping_offset((*s).lzma.state as isize))
+                    .as_mut_ptr()
+                    .wrapping_offset(pos_state as isize),
+            )
+        }) == 0 {
+            lzma_state_short_rep(unsafe { core::ptr::addr_of_mut!((*s).lzma.state) });
+            unsafe {
+                (*s).lzma.len = 1;
+            }
+            return;
+        }
+    } else {
+        if (unsafe {
+            rc_bit(
+                core::ptr::addr_of_mut!((*s).rc),
+                (*s).lzma.is_rep1.as_mut_ptr().wrapping_offset((*s).lzma.state as isize),
+            )
+        }) == 0 {
+            tmp = unsafe { (*s).lzma.rep1 };
+        } else {
+            if (unsafe {
+                rc_bit(
+                    core::ptr::addr_of_mut!((*s).rc),
+                    (*s).lzma.is_rep2
+                        .as_mut_ptr()
+                        .wrapping_offset((*s).lzma.state as isize),
+                )
+            }) == 0 {
+                tmp = unsafe { (*s).lzma.rep2 };
+            } else {
+                tmp = unsafe { (*s).lzma.rep3 };
+                unsafe {
+                    (*s).lzma.rep3 = (*s).lzma.rep2;
+                }
+            }
+            unsafe {
+                (*s).lzma.rep2 = (*s).lzma.rep1;
+            }
+        }
+        unsafe {
+            (*s).lzma.rep1 = (*s).lzma.rep0;
+            (*s).lzma.rep0 = tmp;
+        }
+    }
+    lzma_state_long_rep(unsafe { core::ptr::addr_of_mut!((*s).lzma.state) });
+    lzma_len(s, unsafe { core::ptr::addr_of_mut!((*s).lzma.rep_len_dec) }, pos_state);
 }
 
 /// LZMA decoder core
 fn lzma_main(s: *mut xz_dec_lzma2) -> bool {
-let mut pos_state: u32 = 0;
-// If the dictionary write limit was reached during the previous call,
-// try to finish the possibly pending repeat in the dictionary.
-if dict_has_space((unsafe { core::ptr::addr_of_mut!((*s).dict) }) as *const dictionary) && (unsafe { (*s).lzma.len }) > 0 {
-dict_repeat(unsafe { core::ptr::addr_of_mut!((*s).dict) }, unsafe { core::ptr::addr_of_mut!((*s).lzma.len) }, (unsafe { (*s).lzma.rep0 }) as u64);
-}
-// Decode more LZMA symbols. One iteration may consume up to
-// LZMA_IN_REQUIRED - 1 bytes.
-loop {
-let __v0: bool = dict_has_space((unsafe { core::ptr::addr_of_mut!((*s).dict) }) as *const dictionary) && !rc_limit_exceeded((unsafe { core::ptr::addr_of_mut!((*s).rc) }) as *const rc_dec);
-if !__v0 {
-break;
-}
-pos_state = ((unsafe { (*s).dict.pos }) & ((unsafe { (*s).lzma.pos_mask }) as u64)) as u32;
-if rc_bit(unsafe { core::ptr::addr_of_mut!((*s).rc) }, unsafe { (*((*s).lzma.is_match.as_mut_ptr() as *mut [u16; 16]).wrapping_offset(((*s).lzma.state as u32) as isize)).as_mut_ptr() as *mut u16 }.wrapping_offset(pos_state as isize)) == 0 {
-lzma_literal(s);
-} else {
-if rc_bit(unsafe { core::ptr::addr_of_mut!((*s).rc) }, unsafe { (*s).lzma.is_rep.as_mut_ptr() as *mut u16 }.wrapping_offset(((unsafe { (*s).lzma.state }) as u32) as isize)) != 0 {
-lzma_rep_match(s, pos_state);
-} else {
-lzma_match(s, pos_state);
-}
-if !dict_repeat(unsafe { core::ptr::addr_of_mut!((*s).dict) }, unsafe { core::ptr::addr_of_mut!((*s).lzma.len) }, (unsafe { (*s).lzma.rep0 }) as u64) {
-return false;
-}
-}
-}
-// Having the range decoder always normalized when we are outside
-// this function makes it easier to correctly handle end of the chunk.
-rc_normalize(unsafe { core::ptr::addr_of_mut!((*s).rc) });
-true
+    let mut pos_state: u32 = 0;
+    // If the dictionary write limit was reached during the previous call,
+    // try to finish the possibly pending repeat in the dictionary.
+    if dict_has_space(unsafe { core::ptr::addr_of_mut!((*s).dict) as *const dictionary })
+        && (unsafe { (*s).lzma.len }) > 0 {
+        unsafe {
+            dict_repeat(
+                core::ptr::addr_of_mut!((*s).dict),
+                core::ptr::addr_of_mut!((*s).lzma.len),
+                (*s).lzma.rep0 as u64,
+            )
+        };
+    }
+    // Decode more LZMA symbols. One iteration may consume up to
+    // LZMA_IN_REQUIRED - 1 bytes.
+    while dict_has_space(
+        unsafe { core::ptr::addr_of_mut!((*s).dict) as *const dictionary },
+    )
+        && !rc_limit_exceeded(
+            unsafe { core::ptr::addr_of_mut!((*s).rc) as *const rc_dec },
+        ) {
+        pos_state = unsafe { ((*s).dict.pos & ((*s).lzma.pos_mask as u64)) as u32 };
+        if (unsafe {
+            rc_bit(
+                core::ptr::addr_of_mut!((*s).rc),
+                (*(*s).lzma.is_match
+                        .as_mut_ptr()
+                        .wrapping_offset((*s).lzma.state as isize))
+                    .as_mut_ptr()
+                    .wrapping_offset(pos_state as isize),
+            )
+        }) == 0 {
+            lzma_literal(s);
+        } else {
+            if (unsafe {
+                rc_bit(
+                    core::ptr::addr_of_mut!((*s).rc),
+                    (*s).lzma.is_rep
+                        .as_mut_ptr()
+                        .wrapping_offset((*s).lzma.state as isize),
+                )
+            }) != 0 {
+                lzma_rep_match(s, pos_state);
+            } else {
+                lzma_match(s, pos_state);
+            }
+            if !unsafe {
+                dict_repeat(
+                    core::ptr::addr_of_mut!((*s).dict),
+                    core::ptr::addr_of_mut!((*s).lzma.len),
+                    (*s).lzma.rep0 as u64,
+                )
+            } {
+                return false;
+            }
+        }
+    }
+    // Having the range decoder always normalized when we are outside
+    // this function makes it easier to correctly handle end of the chunk.
+    rc_normalize(unsafe { core::ptr::addr_of_mut!((*s).rc) });
+    true
 }
 
 /// Reset the LZMA decoder and range decoder state. Dictionary is not reset
 /// here, because LZMA state may be reset without resetting the dictionary.
 fn lzma_reset(s: *mut xz_dec_lzma2) {
-let mut i: u64 = 0;
-unsafe {
-(*s).lzma.state = 0;
-}
-unsafe {
-(*s).lzma.rep0 = 0;
-}
-unsafe {
-(*s).lzma.rep1 = 0;
-}
-unsafe {
-(*s).lzma.rep2 = 0;
-}
-unsafe {
-(*s).lzma.rep3 = 0;
-}
-unsafe {
-(*s).lzma.len = 0;
-}
-// All probabilities are initialized to the same value. This hack
-// makes the code smaller by avoiding a separate loop for each
-// probability array.
-//
-// This could be optimized so that only that part of literal
-// probabilities that are actually required. In the common case
-// we would write 12 KiB less.
-let probs: *mut u16 = unsafe { (*((*s).lzma.is_match.as_mut_ptr() as *mut [u16; 16]).wrapping_offset(0 as isize)).as_mut_ptr() as *mut u16 };
-while i < 14134u64 {
-unsafe {
-*probs.wrapping_offset(i as isize) = 1024u16;
-}
-i = i.wrapping_add(1);
-}
-rc_reset(unsafe { core::ptr::addr_of_mut!((*s).rc) });
+    let mut probs: *mut u16 = core::ptr::null_mut();
+    unsafe {
+        (*s).lzma.state = STATE_LIT_LIT;
+        (*s).lzma.rep0 = 0;
+        (*s).lzma.rep1 = 0;
+        (*s).lzma.rep2 = 0;
+        (*s).lzma.rep3 = 0;
+        (*s).lzma.len = 0;
+    }
+    // All probabilities are initialized to the same value. This hack
+    // makes the code smaller by avoiding a separate loop for each
+    // probability array.
+    //
+    // This could be optimized so that only that part of literal
+    // probabilities that are actually required. In the common case
+    // we would write 12 KiB less.
+    probs = unsafe {
+        (*(*s).lzma.is_match.as_mut_ptr().wrapping_offset(0 as isize)).as_mut_ptr()
+    };
+    for i in 0..PROBS_TOTAL!() as u64 {
+        unsafe {
+            *probs.wrapping_offset(i as isize) = (RC_BIT_MODEL_TOTAL / 2) as u16;
+        }
+    }
+    rc_reset(unsafe { core::ptr::addr_of_mut!((*s).rc) });
 }
 
 /// Decode and validate LZMA properties (lc/lp/pb) and calculate the bit masks
 /// from the decoded lp and pb values. On success, the LZMA decoder state is
 /// reset and true is returned.
 fn lzma_props(s: *mut xz_dec_lzma2, mut props: u8) -> bool {
-if (props as i32) > 224i32 {
-return false;
-}
-unsafe {
-(*s).lzma.pos_mask = 0;
-}
-while (props as i32) >= 45i32 {
-props = (props as i32).wrapping_sub(45i32) as u8;
-let __v3: u32 = unsafe { (*s).lzma.pos_mask };
-unsafe {
-(*s).lzma.pos_mask = __v3.wrapping_add(1);
-}
-}
-unsafe {
-(*s).lzma.pos_mask = (1i32 << (*s).lzma.pos_mask).wrapping_sub(1) as u32;
-}
-unsafe {
-(*s).lzma.literal_pos_mask = 0;
-}
-while (props as i32) >= 9 {
-props = (props as i32).wrapping_sub(9) as u8;
-let __v9: u32 = unsafe { (*s).lzma.literal_pos_mask };
-unsafe {
-(*s).lzma.literal_pos_mask = __v9.wrapping_add(1);
-}
-}
-unsafe {
-(*s).lzma.lc = props as u32;
-}
-if unsafe { (*s).lzma.lc }.wrapping_add(unsafe { (*s).lzma.literal_pos_mask }) > 4 {
-return false;
-}
-unsafe {
-(*s).lzma.literal_pos_mask = (1i32 << (*s).lzma.literal_pos_mask).wrapping_sub(1) as u32;
-}
-lzma_reset(s);
-true
+    if (props as i32)
+        > 4i32.wrapping_mul(5i32).wrapping_add(4).wrapping_mul(9).wrapping_add(8) {
+        return false;
+    }
+    unsafe {
+        (*s).lzma.pos_mask = 0;
+    }
+    while (props as i32) >= 9i32.wrapping_mul(5i32) {
+        props = (props as i32).wrapping_sub(9i32.wrapping_mul(5i32)) as u8;
+        unsafe {
+            (*s).lzma.pos_mask = (*s).lzma.pos_mask.wrapping_add(1);
+        }
+    }
+    unsafe {
+        (*s).lzma.pos_mask = (1i32 << (*s).lzma.pos_mask).wrapping_sub(1) as u32;
+        (*s).lzma.literal_pos_mask = 0;
+    }
+    while (props as i32) >= 9 {
+        props = (props as i32).wrapping_sub(9) as u8;
+        unsafe {
+            (*s).lzma.literal_pos_mask = (*s).lzma.literal_pos_mask.wrapping_add(1);
+        }
+    }
+    unsafe {
+        (*s).lzma.lc = props as u32;
+    }
+    if (unsafe { (*s).lzma.lc.wrapping_add((*s).lzma.literal_pos_mask) }) > 4 {
+        return false;
+    }
+    unsafe {
+        (*s).lzma.literal_pos_mask = (1i32 << (*s).lzma.literal_pos_mask).wrapping_sub(1)
+            as u32;
+    }
+    lzma_reset(s);
+    true
 }
 
 // LZMA2 *
@@ -3553,232 +3766,288 @@ true
 /// function. We decode a few bytes from the temporary buffer so that we can
 /// continue decoding from the caller-supplied input buffer again.
 fn lzma2_lzma(s: *mut xz_dec_lzma2, b: *mut xz_buf) -> bool {
-let mut in_avail: u64 = unsafe { (*b).in_size }.wrapping_sub(unsafe { (*b).in_pos });
-let mut tmp: u64 = 0;
-if (unsafe { (*s).temp.size }) > 0 || (unsafe { (*s).lzma2.compressed }) == 0 {
-tmp = 42u64.wrapping_sub(unsafe { (*s).temp.size });
-if tmp > unsafe { (*s).lzma2.compressed }.wrapping_sub(unsafe { (*s).temp.size }) {
-tmp = unsafe { (*s).lzma2.compressed }.wrapping_sub(unsafe { (*s).temp.size });
-}
-if tmp > in_avail {
-tmp = in_avail;
-}
-unsafe { memcpy(((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset((*s).temp.size as isize) as *mut (), unsafe { (*b).r#in }.wrapping_offset((*b).in_pos as isize) as *const (), tmp) };
-if unsafe { (*s).temp.size }.wrapping_add(tmp) == unsafe { (*s).lzma2.compressed } {
-memzero!(unsafe { (*s).temp.buf.as_mut_ptr() as *mut u8 }.wrapping_offset((unsafe { (*s).temp.size }) as isize).wrapping_offset(tmp as isize), (core::mem::size_of::<[u8; 63]>() as u64).wrapping_sub(unsafe { (*s).temp.size }).wrapping_sub(tmp));
-unsafe {
-(*s).rc.in_limit = unsafe { (*s).temp.size }.wrapping_add(tmp);
-}
-} else {
-if unsafe { (*s).temp.size }.wrapping_add(tmp) < 21 {
-let __v1: u64 = unsafe { (*s).temp.size };
-unsafe {
-(*s).temp.size = __v1.wrapping_add(tmp);
-}
-let __v4: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v4.wrapping_add(tmp);
-}
-return true;
-} else {
-unsafe {
-(*s).rc.in_limit = unsafe { (*s).temp.size }.wrapping_add(tmp).wrapping_sub(21);
-}
-}
-}
-unsafe {
-(*s).rc.r#in = ((*s).temp.buf.as_mut_ptr() as *mut u8) as *const u8;
-}
-unsafe {
-(*s).rc.in_pos = 0;
-}
-if !lzma_main(s) || (unsafe { (*s).rc.in_pos }) > unsafe { (*s).temp.size }.wrapping_add(tmp) {
-return false;
-}
-let __v7: u64 = unsafe { (*s).lzma2.compressed };
-unsafe {
-(*s).lzma2.compressed = __v7.wrapping_sub((*s).rc.in_pos);
-}
-if (unsafe { (*s).rc.in_pos }) < unsafe { (*s).temp.size } {
-let __v10: u64 = unsafe { (*s).temp.size };
-unsafe {
-(*s).temp.size = __v10.wrapping_sub((*s).rc.in_pos);
-}
-unsafe { memmove(((*s).temp.buf.as_mut_ptr() as *mut u8) as *mut (), ((*s).temp.buf.as_mut_ptr() as *mut u8).wrapping_offset((*s).rc.in_pos as isize) as *const (), (*s).temp.size) };
-return true;
-}
-let __v13: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v13.wrapping_add(unsafe { (*s).rc.in_pos }.wrapping_sub((*s).temp.size));
-}
-unsafe {
-(*s).temp.size = 0;
-}
-}
-in_avail = unsafe { (*b).in_size }.wrapping_sub(unsafe { (*b).in_pos });
-if in_avail >= 21 {
-unsafe {
-(*s).rc.r#in = (*b).r#in;
-}
-unsafe {
-(*s).rc.in_pos = (*b).in_pos;
-}
-if in_avail >= unsafe { (*s).lzma2.compressed }.wrapping_add(21) {
-unsafe {
-(*s).rc.in_limit = unsafe { (*b).in_pos }.wrapping_add((*s).lzma2.compressed);
-}
-} else {
-unsafe {
-(*s).rc.in_limit = unsafe { (*b).in_size }.wrapping_sub(21);
-}
-}
-if !lzma_main(s) {
-return false;
-}
-in_avail = unsafe { (*s).rc.in_pos }.wrapping_sub(unsafe { (*b).in_pos });
-if in_avail > unsafe { (*s).lzma2.compressed } {
-return false;
-}
-let __v16: u64 = unsafe { (*s).lzma2.compressed };
-unsafe {
-(*s).lzma2.compressed = __v16.wrapping_sub(in_avail);
-}
-unsafe {
-(*b).in_pos = (*s).rc.in_pos;
-}
-}
-in_avail = unsafe { (*b).in_size }.wrapping_sub(unsafe { (*b).in_pos });
-if in_avail < 21 {
-if in_avail > unsafe { (*s).lzma2.compressed } {
-in_avail = unsafe { (*s).lzma2.compressed };
-}
-unsafe { memcpy(((*s).temp.buf.as_mut_ptr() as *mut u8) as *mut (), unsafe { (*b).r#in }.wrapping_offset((*b).in_pos as isize) as *const (), in_avail) };
-unsafe {
-(*s).temp.size = in_avail;
-}
-let __v19: u64 = unsafe { (*b).in_pos };
-unsafe {
-(*b).in_pos = __v19.wrapping_add(in_avail);
-}
-}
-true
+    let mut in_avail: u64 = 0;
+    let mut tmp: u64 = 0;
+    in_avail = unsafe { (*b).in_size.wrapping_sub((*b).in_pos) };
+    if (unsafe { (*s).temp.size }) > 0 || (unsafe { (*s).lzma2.compressed }) == 0 {
+        tmp = (2i32.wrapping_mul(LZMA_IN_REQUIRED) as u64)
+            .wrapping_sub(unsafe { (*s).temp.size });
+        if tmp > unsafe { (*s).lzma2.compressed.wrapping_sub((*s).temp.size) } {
+            tmp = unsafe { (*s).lzma2.compressed.wrapping_sub((*s).temp.size) };
+        }
+        if tmp > in_avail {
+            tmp = in_avail;
+        }
+        unsafe {
+            memcpy(
+                (*s).temp.buf.as_mut_ptr().wrapping_offset((*s).temp.size as isize)
+                    as *mut (),
+                (*b).r#in.wrapping_offset((*b).in_pos as isize) as *const (),
+                tmp,
+            )
+        };
+        if unsafe { (*s).temp.size.wrapping_add(tmp) == (*s).lzma2.compressed } {
+            unsafe {
+                memzero!(
+                    (*s).temp.buf
+                        .as_mut_ptr()
+                        .wrapping_offset((*s).temp.size as isize)
+                        .wrapping_offset(tmp as isize),
+                    (core::mem::size_of::<[u8; 63]>() as u64)
+                        .wrapping_sub((*s).temp.size)
+                        .wrapping_sub(tmp)
+                );
+                (*s).rc.in_limit = (*s).temp.size.wrapping_add(tmp);
+            }
+        } else {
+            if (unsafe { (*s).temp.size.wrapping_add(tmp) })
+                < (LZMA_IN_REQUIRED as u64) {
+                unsafe {
+                    (*s).temp.size = (*s).temp.size.wrapping_add(tmp);
+                    (*b).in_pos = (*b).in_pos.wrapping_add(tmp);
+                }
+                return true;
+            } else {
+                unsafe {
+                    (*s).rc.in_limit = (*s).temp.size
+                        .wrapping_add(tmp)
+                        .wrapping_sub(LZMA_IN_REQUIRED as u64);
+                }
+            }
+        }
+        unsafe {
+            (*s).rc.r#in = (*s).temp.buf.as_mut_ptr() as *const u8;
+            (*s).rc.in_pos = 0;
+        }
+        if !lzma_main(s)
+            || unsafe { (*s).rc.in_pos > (*s).temp.size.wrapping_add(tmp) } {
+            return false;
+        }
+        unsafe {
+            (*s).lzma2.compressed = (*s).lzma2.compressed.wrapping_sub((*s).rc.in_pos);
+        }
+        if unsafe { (*s).rc.in_pos < (*s).temp.size } {
+            unsafe {
+                (*s).temp.size = (*s).temp.size.wrapping_sub((*s).rc.in_pos);
+            }
+            unsafe {
+                memmove(
+                    (*s).temp.buf.as_mut_ptr() as *mut (),
+                    (*s).temp.buf.as_mut_ptr().wrapping_offset((*s).rc.in_pos as isize)
+                        as *const (),
+                    (*s).temp.size,
+                )
+            };
+            return true;
+        }
+        unsafe {
+            (*b).in_pos = (*b).in_pos
+                .wrapping_add((*s).rc.in_pos.wrapping_sub((*s).temp.size));
+            (*s).temp.size = 0;
+        }
+    }
+    in_avail = unsafe { (*b).in_size.wrapping_sub((*b).in_pos) };
+    if in_avail >= (LZMA_IN_REQUIRED as u64) {
+        unsafe {
+            (*s).rc.r#in = (*b).r#in;
+            (*s).rc.in_pos = (*b).in_pos;
+        }
+        if in_avail
+            >= unsafe { (*s).lzma2.compressed.wrapping_add(LZMA_IN_REQUIRED as u64) } {
+            unsafe {
+                (*s).rc.in_limit = (*b).in_pos.wrapping_add((*s).lzma2.compressed);
+            }
+        } else {
+            unsafe {
+                (*s).rc.in_limit = (*b).in_size.wrapping_sub(LZMA_IN_REQUIRED as u64);
+            }
+        }
+        if !lzma_main(s) {
+            return false;
+        }
+        in_avail = unsafe { (*s).rc.in_pos.wrapping_sub((*b).in_pos) };
+        if in_avail > unsafe { (*s).lzma2.compressed } {
+            return false;
+        }
+        unsafe {
+            (*s).lzma2.compressed = (*s).lzma2.compressed.wrapping_sub(in_avail);
+            (*b).in_pos = (*s).rc.in_pos;
+        }
+    }
+    in_avail = unsafe { (*b).in_size.wrapping_sub((*b).in_pos) };
+    if in_avail < (LZMA_IN_REQUIRED as u64) {
+        if in_avail > unsafe { (*s).lzma2.compressed } {
+            in_avail = unsafe { (*s).lzma2.compressed };
+        }
+        unsafe {
+            memcpy(
+                (*s).temp.buf.as_mut_ptr() as *mut (),
+                (*b).r#in.wrapping_offset((*b).in_pos as isize) as *const (),
+                in_avail,
+            )
+        };
+        unsafe {
+            (*s).temp.size = in_avail;
+            (*b).in_pos = (*b).in_pos.wrapping_add(in_avail);
+        }
+    }
+    true
 }
 
 // Take care of the LZMA2 control layer, and forward the job of actual LZMA
 // decoding or copying of uncompressed chunks to other functions.
 #[unsafe(no_mangle)]
 extern "C" fn xz_dec_lzma2_create(mode: u32, dict_max: u32) -> *mut xz_dec_lzma2 {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __v0: *mut xz_dec_lzma2;
-let __obj_size: u64 = size_mul(core::mem::size_of::<xz_dec_lzma2>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut xz_dec_lzma2;
-let s: *mut xz_dec_lzma2 = __v0;
-if s.is_null() {
-return core::ptr::null_mut::<xz_dec_lzma2>();
-}
-unsafe {
-(*s).dict.mode = mode;
-}
-unsafe {
-(*s).dict.size_max = dict_max;
-}
-if DEC_IS_PREALLOC!(mode) {
-unsafe {
-(*s).dict.buf = alloc_hooks!(vmalloc_noprof(dict_max as u64)) as *mut u8;
-}
-if unsafe { (*s).dict.buf }.is_null() {
-unsafe { kfree(s as *const ()) };
-return core::ptr::null_mut::<xz_dec_lzma2>();
-}
-} else {
-if DEC_IS_DYNALLOC!(mode) {
-unsafe {
-(*s).dict.buf = core::ptr::null_mut::<u8>();
-}
-unsafe {
-(*s).dict.allocated = 0;
-}
-}
-}
-s
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __v0: *mut xz_dec_lzma2;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<xz_dec_lzma2>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut xz_dec_lzma2;
+    let s: *mut xz_dec_lzma2 = __v0;
+    if ::slate_support::opaque_is_null(s) {
+        return core::ptr::null_mut::<xz_dec_lzma2>();
+    }
+    unsafe {
+        (*s).dict.mode = mode;
+        (*s).dict.size_max = dict_max;
+    }
+    if DEC_IS_PREALLOC!(mode) {
+        let mut __v5: *mut ();
+        let mut __v6: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = unsafe { vmalloc_noprof(dict_max as u64) };
+            alloc_tag_restore!();
+        } else {
+            _res = unsafe { vmalloc_noprof(dict_max as u64) };
+        }
+        __v6 = _res;
+        __v5 = __v6;
+        unsafe {
+            (*s).dict.buf = __v5 as *mut u8;
+        }
+        if ::slate_support::opaque_is_null(unsafe { (*s).dict.buf }) {
+            unsafe { kfree(s as *const ()) };
+            return core::ptr::null_mut::<xz_dec_lzma2>();
+        }
+    } else {
+        if DEC_IS_DYNALLOC!(mode) {
+            unsafe {
+                (*s).dict.buf = core::ptr::null_mut::<u8>();
+                (*s).dict.allocated = 0;
+            }
+        }
+    }
+    s
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn xz_dec_lzma2_reset(s: *mut xz_dec_lzma2, props: u8) -> u32 {
-// This limits dictionary size to 3 GiB to keep parsing simpler.
-if (props as i32) > 39 {
-return 6;
-}
-unsafe {
-(*s).dict.size = 2i32.wrapping_add((props as i32) & 1) as u32;
-}
-unsafe {
-(*s).dict.size = (*s).dict.size << ((props as i32) >> 1i32).wrapping_add(11);
-}
-if DEC_IS_MULTI!(unsafe { (*s).dict.mode }) {
-if (unsafe { (*s).dict.size }) > unsafe { (*s).dict.size_max } {
-return 4;
-}
-unsafe {
-(*s).dict.end = (*s).dict.size as u64;
-}
-if DEC_IS_DYNALLOC!(unsafe { (*s).dict.mode }) {
-if (unsafe { (*s).dict.allocated }) < unsafe { (*s).dict.size } {
-unsafe {
-(*s).dict.allocated = (*s).dict.size;
-}
-unsafe { vfree((*s).dict.buf as *const ()) };
-unsafe {
-(*s).dict.buf = alloc_hooks!(vmalloc_noprof((*s).dict.size as u64)) as *mut u8;
-}
-if unsafe { (*s).dict.buf }.is_null() {
-unsafe {
-(*s).dict.allocated = 0;
-}
-return 3;
-}
-}
-}
-}
-unsafe {
-(*s).lzma2.sequence = 0;
-}
-unsafe {
-(*s).lzma2.need_dict_reset = true;
-}
-unsafe {
-(*s).temp.size = 0;
-}
-0
+    // This limits dictionary size to 3 GiB to keep parsing simpler.
+    if (props as i32) > 39 {
+        return XZ_OPTIONS_ERROR;
+    }
+    unsafe {
+        (*s).dict.size = 2i32.wrapping_add((props as i32) & 1) as u32;
+        (*s).dict.size <<= ((props as i32) >> 1i32).wrapping_add(11);
+    }
+    if unsafe { DEC_IS_MULTI!((*s).dict.mode) } {
+        if unsafe { (*s).dict.size > (*s).dict.size_max } {
+            return XZ_MEMLIMIT_ERROR;
+        }
+        unsafe {
+            (*s).dict.end = (*s).dict.size as u64;
+        }
+        if unsafe { DEC_IS_DYNALLOC!((*s).dict.mode) } {
+            if unsafe { (*s).dict.allocated < (*s).dict.size } {
+                unsafe {
+                    (*s).dict.allocated = (*s).dict.size;
+                }
+                unsafe { vfree((*s).dict.buf as *const ()) };
+                let mut __v0: *mut ();
+                let mut __v1: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = unsafe { vmalloc_noprof((*s).dict.size as u64) };
+                    alloc_tag_restore!();
+                } else {
+                    _res = unsafe { vmalloc_noprof((*s).dict.size as u64) };
+                }
+                __v1 = _res;
+                __v0 = __v1;
+                unsafe {
+                    (*s).dict.buf = __v0 as *mut u8;
+                }
+                if ::slate_support::opaque_is_null(unsafe { (*s).dict.buf }) {
+                    unsafe {
+                        (*s).dict.allocated = 0;
+                    }
+                    return XZ_MEM_ERROR;
+                }
+            }
+        }
+    }
+    unsafe {
+        (*s).lzma2.sequence = SEQ_CONTROL;
+        (*s).lzma2.need_dict_reset = true;
+        (*s).temp.size = 0;
+    }
+    XZ_OK
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn xz_dec_lzma2_end(s: *mut xz_dec_lzma2) {
-if DEC_IS_MULTI!(unsafe { (*s).dict.mode }) {
-unsafe { vfree((*s).dict.buf as *const ()) };
-}
-unsafe { kfree(s as *const ()) };
+    if unsafe { DEC_IS_MULTI!((*s).dict.mode) } {
+        unsafe { vfree((*s).dict.buf as *const ()) };
+    }
+    unsafe { kfree(s as *const ()) };
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

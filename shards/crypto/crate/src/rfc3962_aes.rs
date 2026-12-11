@@ -2463,16 +2463,15 @@
 // Identity
 // Identity
 unsafe extern "C" {
-    static mut rfc3961_simplified_profile: krb5_crypto_profile;
+    static rfc3961_simplified_profile: krb5_crypto_profile;
 }
 
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2481,19 +2480,15 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module {
-}
-
+struct module {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2505,7 +2500,6 @@ struct scatterlist {
     dma_length: u32,
     dma_flags: u32,
 }
-
 
 // These macros should be used after a dma_map_sg call has been done
 // to get bus addresses of each of the SG entries and their lengths.
@@ -2525,12 +2519,9 @@ struct cipher_alg {
     cia_decrypt: Option<unsafe extern "C" fn(*mut crypto_tfm, *mut u8, *const u8)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct crypto_type {
-}
-
+struct crypto_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2554,7 +2545,6 @@ struct crypto_alg {
     cra_module: *mut module,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct crypto_tfm {
@@ -2566,13 +2556,11 @@ struct crypto_tfm {
     __crt_ctx: [*mut (); 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_crypto_h_350 {
     cipher: cipher_alg,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2581,7 +2569,6 @@ struct crypto_aead {
     reqsize: u32,
     base: crypto_tfm,
 }
-
 
 // struct hash_alg_common - define properties of message digest
 // @digestsize: Size of the result of the transformation. A buffer of this size
@@ -2604,14 +2591,12 @@ struct crypto_shash {
     base: crypto_tfm,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct krb5_buffer {
     len: u32,
     data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2638,7 +2623,6 @@ struct krb5_enctype {
     random_to_key: Option<unsafe extern "C" fn(*const krb5_enctype, *const krb5_buffer, *mut krb5_buffer) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct krb5_crypto_profile {
@@ -2656,61 +2640,63 @@ struct krb5_crypto_profile {
     verify_mic: Option<unsafe extern "C" fn(*const krb5_enctype, *mut crypto_shash, *const krb5_buffer, *mut scatterlist, u32, *mut u64, *mut u64) -> i32>,
 }
 
-
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 #[unsafe(no_mangle)]
-static krb5_aes128_cts_hmac_sha1_96: __SlateConst<krb5_enctype> = __SlateConst({
-let mut __t0: krb5_enctype = unsafe { core::mem::zeroed() };
-__t0.etype = 17i32;
-__t0.ctype = 15i32;
-__t0.name = (b"aes128-cts-hmac-sha1-96\0".as_ptr() as *mut u8) as *const u8;
-__t0.encrypt_name = (b"krb5enc(hmac(sha1),cts(cbc(aes)))\0".as_ptr() as *mut u8) as *const u8;
-__t0.cksum_name = (b"hmac(sha1)\0".as_ptr() as *mut u8) as *const u8;
-__t0.hash_name = (b"sha1\0".as_ptr() as *mut u8) as *const u8;
-__t0.derivation_enc = (b"cts(cbc(aes))\0".as_ptr() as *mut u8) as *const u8;
-__t0.block_len = 16u16;
-__t0.conf_len = 16u16;
-__t0.cksum_len = 12u16;
-__t0.key_bytes = 16u16;
-__t0.key_len = 16u16;
-__t0.hash_len = 20u16;
-__t0.prf_len = 16u16;
-__t0.Kc_len = 16u16;
-__t0.Ke_len = 16u16;
-__t0.Ki_len = 16u16;
-__t0.keyed_cksum = 1i32 != 0i32;
-__t0.profile = unsafe { core::ptr::addr_of!(rfc3961_simplified_profile) };
-__t0.random_to_key = None;
-__t0
-});
+static krb5_aes128_cts_hmac_sha1_96: __SlateConst<krb5_enctype> = __SlateConst(
+    {
+        let mut __t0: krb5_enctype = unsafe { core::mem::zeroed() };
+        __t0.etype = 0x0011i32;
+        __t0.ctype = 0x000fi32;
+        __t0.name = c"aes128-cts-hmac-sha1-96".as_ptr() as *const u8;
+        __t0.encrypt_name = c"krb5enc(hmac(sha1),cts(cbc(aes)))".as_ptr() as *const u8;
+        __t0.cksum_name = c"hmac(sha1)".as_ptr() as *const u8;
+        __t0.hash_name = c"sha1".as_ptr() as *const u8;
+        __t0.derivation_enc = c"cts(cbc(aes))".as_ptr() as *const u8;
+        __t0.block_len = 16u16;
+        __t0.conf_len = 16u16;
+        __t0.cksum_len = 12u16;
+        __t0.key_bytes = 16u16;
+        __t0.key_len = 16u16;
+        __t0.hash_len = 20u16;
+        __t0.prf_len = 16u16;
+        __t0.Kc_len = 16u16;
+        __t0.Ke_len = 16u16;
+        __t0.Ki_len = 16u16;
+        __t0.keyed_cksum = true;
+        __t0.profile = core::ptr::addr_of!(rfc3961_simplified_profile);
+        __t0.random_to_key = None;
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static krb5_aes256_cts_hmac_sha1_96: __SlateConst<krb5_enctype> = __SlateConst({
-let mut __t0: krb5_enctype = unsafe { core::mem::zeroed() };
-__t0.etype = 18i32;
-__t0.ctype = 16i32;
-__t0.name = (b"aes256-cts-hmac-sha1-96\0".as_ptr() as *mut u8) as *const u8;
-__t0.encrypt_name = (b"krb5enc(hmac(sha1),cts(cbc(aes)))\0".as_ptr() as *mut u8) as *const u8;
-__t0.cksum_name = (b"hmac(sha1)\0".as_ptr() as *mut u8) as *const u8;
-__t0.hash_name = (b"sha1\0".as_ptr() as *mut u8) as *const u8;
-__t0.derivation_enc = (b"cts(cbc(aes))\0".as_ptr() as *mut u8) as *const u8;
-__t0.block_len = 16u16;
-__t0.conf_len = 16u16;
-__t0.cksum_len = 12u16;
-__t0.key_bytes = 32u16;
-__t0.key_len = 32u16;
-__t0.hash_len = 20u16;
-__t0.prf_len = 16u16;
-__t0.Kc_len = 32u16;
-__t0.Ke_len = 32u16;
-__t0.Ki_len = 32u16;
-__t0.keyed_cksum = 1i32 != 0i32;
-__t0.profile = unsafe { core::ptr::addr_of!(rfc3961_simplified_profile) };
-__t0.random_to_key = None;
-__t0
-});
+static krb5_aes256_cts_hmac_sha1_96: __SlateConst<krb5_enctype> = __SlateConst(
+    {
+        let mut __t0: krb5_enctype = unsafe { core::mem::zeroed() };
+        __t0.etype = 0x0012i32;
+        __t0.ctype = 0x0010i32;
+        __t0.name = c"aes256-cts-hmac-sha1-96".as_ptr() as *const u8;
+        __t0.encrypt_name = c"krb5enc(hmac(sha1),cts(cbc(aes)))".as_ptr() as *const u8;
+        __t0.cksum_name = c"hmac(sha1)".as_ptr() as *const u8;
+        __t0.hash_name = c"sha1".as_ptr() as *const u8;
+        __t0.derivation_enc = c"cts(cbc(aes))".as_ptr() as *const u8;
+        __t0.block_len = 16u16;
+        __t0.conf_len = 16u16;
+        __t0.cksum_len = 12u16;
+        __t0.key_bytes = 32u16;
+        __t0.key_len = 32u16;
+        __t0.hash_len = 20u16;
+        __t0.prf_len = 16u16;
+        __t0.Kc_len = 32u16;
+        __t0.Ke_len = 32u16;
+        __t0.Ki_len = 32u16;
+        __t0.keyed_cksum = true;
+        __t0.profile = core::ptr::addr_of!(rfc3961_simplified_profile);
+        __t0.random_to_key = None;
+        __t0
+    },
+);

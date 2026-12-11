@@ -471,7 +471,6 @@
 //! kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
 //! kmalloc and friends return pointers aligned to both ARCH_KMALLOC_MINALIGN
 //! and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
-//! 0xFFFFFFFF
 //! Values for description table header signatures for tables defined in this
 //! file. Useful because they make it more difficult to inadvertently type in
 //! the wrong signature.
@@ -1793,105 +1792,223 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_COMPARE_NAMESEG {
-($a:expr, $b:expr) => {
-(unsafe { *ACPI_CAST_PTR!(u32, $a) }) == unsafe { *ACPI_CAST_PTR!(u32, $b) }
-};
+    ($a:expr, $b:expr) => {
+        unsafe { *ACPI_CAST_PTR!(u32, $a) == *ACPI_CAST_PTR!(u32, $b) }
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT_RAW__6 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr, $plist__12:expr, $plist__13:expr, $plist__14:expr, $plist__15:expr, $plist__16:expr, $plist__17:expr) => {
+        ACPI_DO_DEBUG_PRINT__2!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11,
+            $plist__12,
+            $plist__13,
+            $plist__14,
+            $plist__15,
+            $plist__16,
+            $plist__17
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT__2 {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print_raw(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_EXCEPTION {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
-unsafe { acpi_exception($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_exception(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__81 {
-() => {
-unsafe { acpi_ut_trace(165u32, c"acpi_ds_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__238 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                165u32,
+                c"acpi_ds_initialize_objects".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__218 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(223i32 as $type, c"acpi_ds_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_METHOD_SERIALIZED: i32 = 0x04i32;
+
+const ACPI_NS_WALK_NO_UNLOCK: i32 = 0i32;
+
+macro_rules! ACPI_TRACE_EXIT__1026 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    198u32,
+                    c"acpi_ds_initialize_objects".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__704 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(198i32 as $type, c"acpi_ds_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__857 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(169i32 as $type, c"acpi_ds_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__1049 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    223u32,
+                    c"acpi_ds_initialize_objects".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__240 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__704!(u32, $status);
-}
-};
+macro_rules! ACPI_TRACE_EXIT__1059 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    169u32,
+                    c"acpi_ds_initialize_objects".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__628 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__857!(u32, $status);
-}
-};
+const ACPI_TYPE_ANY: i32 = 0x00i32;
+
+const ACPI_UINT32_MAX: u32 = !(0i32 as u32);
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! return_ACPI_STATUS__63 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1049!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__739 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__218!(u32, $status);
+macro_rules! return_ACPI_STATUS__681 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1026!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__842 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1059!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -1901,16 +2018,52 @@ unsafe extern "C" {
     fn memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
     fn acpi_get_table_by_index(arg0: u32, arg1: *mut *mut acpi_table_header) -> u32;
     fn acpi_exception(arg0: *const u8, arg1: u32, arg2: u32, arg3: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
-    fn acpi_debug_print_raw(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
+    fn acpi_debug_print_raw(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_get_node_name(arg0: *mut ()) -> *const u8;
     fn acpi_ut_track_stack_ptr();
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ds_initialize_region(arg0: *mut ()) -> u32;
-    fn acpi_ds_auto_serialize_method(arg0: *mut acpi_namespace_node, arg1: *mut acpi_operand_object) -> u32;
-    fn acpi_ns_walk_namespace(arg0: u32, arg1: *mut (), arg2: u32, arg3: u32, arg4: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, arg5: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, arg6: *mut (), arg7: *mut *mut ()) -> u32;
-    fn acpi_ns_get_attached_object(arg0: *mut acpi_namespace_node) -> *mut acpi_operand_object;
+    fn acpi_ds_auto_serialize_method(
+        arg0: *mut acpi_namespace_node,
+        arg1: *mut acpi_operand_object,
+    ) -> u32;
+    fn acpi_ns_walk_namespace(
+        arg0: u32,
+        arg1: *mut (),
+        arg2: u32,
+        arg3: u32,
+        arg4: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+        arg5: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+        arg6: *mut (),
+        arg7: *mut *mut (),
+    ) -> u32;
+    fn acpi_ns_get_attached_object(
+        arg0: *mut acpi_namespace_node,
+    ) -> *mut acpi_operand_object;
     fn acpi_ns_get_type(arg0: *mut acpi_namespace_node) -> u32;
     fn acpi_tb_get_owner_id(arg0: u32, arg1: *mut u16) -> u32;
 }
@@ -1930,14 +2083,12 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1953,7 +2104,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1964,14 +2114,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1980,7 +2128,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1993,14 +2140,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2013,7 +2158,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2032,7 +2176,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2041,7 +2184,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2054,7 +2196,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2065,7 +2206,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2083,7 +2223,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2099,7 +2238,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2110,7 +2248,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2127,7 +2264,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2142,7 +2278,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2154,14 +2289,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2177,7 +2310,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2192,7 +2324,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2205,7 +2336,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2216,7 +2346,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2257,7 +2386,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2279,7 +2407,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2325,7 +2452,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2333,7 +2459,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2350,7 +2475,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2365,7 +2489,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2377,7 +2500,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2395,7 +2517,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2410,7 +2531,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2427,7 +2547,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2438,7 +2557,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2459,7 +2577,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2476,7 +2593,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2498,8 +2614,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
-// Method is serialized
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2515,7 +2629,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2529,14 +2642,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2551,7 +2662,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2568,7 +2678,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2580,7 +2689,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2614,7 +2722,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2639,7 +2746,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2660,7 +2766,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2683,7 +2788,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2705,7 +2809,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2720,7 +2823,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2741,7 +2843,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2761,7 +2862,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2777,7 +2877,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2790,7 +2889,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2801,7 +2899,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2833,7 +2930,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2892,7 +2988,6 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_init_walk_info {
@@ -2914,8 +3009,28 @@ struct acpi_init_walk_info {
     owner_id: u16,
 }
 
+impl acpi_init_walk_info {
+    const ZERO: Self = Self {
+        table_index: 0u32,
+        object_count: 0u32,
+        method_count: 0u32,
+        serial_method_count: 0u32,
+        non_serial_method_count: 0u32,
+        serialized_method_count: 0u32,
+        device_count: 0u32,
+        op_region_count: 0u32,
+        field_count: 0u32,
+        buffer_count: 0u32,
+        package_count: 0u32,
+        op_region_init: 0u32,
+        field_init: 0u32,
+        buffer_init: 0u32,
+        package_init: 0u32,
+        owner_id: 0u16,
+    };
+}
 
-static _acpi_module_name: [u8; 7] = [100, 115, 105, 110, 105, 116, 0];
+static _acpi_module_name: [u8; 7] = *b"dsinit\0";
 
 // FUNCTION:    acpi_ds_init_one_object
 //
@@ -2934,88 +3049,100 @@ static _acpi_module_name: [u8; 7] = [100, 115, 105, 110, 105, 116, 0];
 //              2) Operation Regions
 /// Local prototypes
 #[unsafe(link_section = ".text.slate_distinct.dsinit.acpi_ds_init_one_object")]
-extern "C" fn acpi_ds_init_one_object(obj_handle: *mut (), level: u32, context: *mut (), return_value: *mut *mut ()) -> u32 {
-let node: *mut acpi_namespace_node = obj_handle as *mut acpi_namespace_node;
-let mut status: u32 = 0;
-ACPI_FUNCTION_ENTRY!();
-// We are only interested in NS nodes owned by the table that
-// was just loaded
-if ((unsafe { (*node).owner_id }) as i32) != ((unsafe { (*(context as *mut acpi_init_walk_info)).owner_id }) as i32) {
-return 0;
-}
-let __v1: u32 = unsafe { (*(context as *mut acpi_init_walk_info)).object_count };
-unsafe {
-(*(context as *mut acpi_init_walk_info)).object_count = __v1.wrapping_add(1);
-}
-// And even then, we are only interested in a few object types
-'__slate_break_6: {
-match unsafe { acpi_ns_get_type(obj_handle as *mut acpi_namespace_node) } {
-10 => {
-status = unsafe { acpi_ds_initialize_region(obj_handle) };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 75i32, status, c"During Region initialization %p [%4.4s]".as_ptr() as *mut u8, obj_handle, unsafe { acpi_ut_get_node_name(obj_handle) });
-}
-let __v4: u32 = unsafe { (*(context as *mut acpi_init_walk_info)).op_region_count };
-unsafe {
-(*(context as *mut acpi_init_walk_info)).op_region_count = __v4.wrapping_add(1);
-}
-}
-8 => {
-let __v8: u32 = unsafe { (*(context as *mut acpi_init_walk_info)).method_count };
-unsafe {
-(*(context as *mut acpi_init_walk_info)).method_count = __v8.wrapping_add(1);
-}
-// Auto-serialization support. We will examine each method that is
-// not_serialized to determine if it creates any Named objects. If
-// it does, it will be marked serialized to prevent problems if
-// the method is entered by two or more threads and an attempt is
-// made to create the same named object twice -- which results in
-// an AE_ALREADY_EXISTS exception and method abort.
-let obj_desc: *mut acpi_operand_object = unsafe { acpi_ns_get_attached_object(node) };
-if !obj_desc.is_null() {
-// Ignore if already serialized
-if ((unsafe { (*obj_desc).method.info_flags }) as i32) & 4 != 0 {
-let __v11: u32 = unsafe { (*(context as *mut acpi_init_walk_info)).serial_method_count };
-unsafe {
-(*(context as *mut acpi_init_walk_info)).serial_method_count = __v11.wrapping_add(1);
-}
-} else {
-if (unsafe { acpi_gbl_auto_serialize_methods }) != 0 {
-// Parse/scan method and serialize it if necessary
-unsafe { acpi_ds_auto_serialize_method(node, obj_desc) };
-if ((unsafe { (*obj_desc).method.info_flags }) as i32) & 4 != 0 {
-// Method was just converted to Serialized
-let __v14: u32 = unsafe { (*(context as *mut acpi_init_walk_info)).serial_method_count };
-unsafe {
-(*(context as *mut acpi_init_walk_info)).serial_method_count = __v14.wrapping_add(1);
-}
-let __v17: u32 = unsafe { (*(context as *mut acpi_init_walk_info)).serialized_method_count };
-unsafe {
-(*(context as *mut acpi_init_walk_info)).serialized_method_count = __v17.wrapping_add(1);
-}
-break '__slate_break_6;
-}
-}
-let __v20: u32 = unsafe { (*(context as *mut acpi_init_walk_info)).non_serial_method_count };
-unsafe {
-(*(context as *mut acpi_init_walk_info)).non_serial_method_count = __v20.wrapping_add(1);
-}
-}
-}
-}
-6 => {
-let __v23: u32 = unsafe { (*(context as *mut acpi_init_walk_info)).device_count };
-unsafe {
-(*(context as *mut acpi_init_walk_info)).device_count = __v23.wrapping_add(1);
-}
-}
-_ => {
-}
-}
-}
-// We ignore errors from above, and always return OK, since
-// we don't want to abort the walk on a single error.
-0
+extern "C" fn acpi_ds_init_one_object(
+    obj_handle: *mut (),
+    level: u32,
+    context: *mut (),
+    return_value: *mut *mut (),
+) -> u32 {
+    let info: *mut acpi_init_walk_info = context as *mut acpi_init_walk_info;
+    let node: *mut acpi_namespace_node = obj_handle as *mut acpi_namespace_node;
+    let mut status: u32 = 0;
+    let mut obj_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    ACPI_FUNCTION_ENTRY!();
+    // We are only interested in NS nodes owned by the table that
+    // was just loaded
+    if unsafe { ((*node).owner_id as i32) != ((*info).owner_id as i32) } {
+        return AE_OK;
+    }
+    unsafe {
+        (*info).object_count = (*info).object_count.wrapping_add(1);
+    }
+    // And even then, we are only interested in a few object types
+    '__slate_break_0: {
+        match unsafe { acpi_ns_get_type(obj_handle as *mut acpi_namespace_node) } {
+            0x0a => {
+                status = unsafe { acpi_ds_initialize_region(obj_handle) };
+                if ACPI_FAILURE!(status) != 0 {
+                    unsafe {
+                        ACPI_EXCEPTION!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            75i32,
+                            status,
+                            c"During Region initialization %p [%4.4s]".as_ptr()
+                                as *mut u8,
+                            obj_handle,
+                            acpi_ut_get_node_name(obj_handle)
+                        );
+                    }
+                }
+                unsafe {
+                    (*info).op_region_count = (*info).op_region_count.wrapping_add(1);
+                }
+            }
+            0x08 => {
+                unsafe {
+                    (*info).method_count = (*info).method_count.wrapping_add(1);
+                }
+                // Auto-serialization support. We will examine each method that is
+                // not_serialized to determine if it creates any Named objects. If
+                // it does, it will be marked serialized to prevent problems if
+                // the method is entered by two or more threads and an attempt is
+                // made to create the same named object twice -- which results in
+                // an AE_ALREADY_EXISTS exception and method abort.
+                obj_desc = unsafe { acpi_ns_get_attached_object(node) };
+                if !::slate_support::opaque_is_null(obj_desc) {
+                    // Ignore if already serialized
+                    if (unsafe { (*obj_desc).method.info_flags as i32 })
+                        & ACPI_METHOD_SERIALIZED != 0 {
+                        unsafe {
+                            (*info).serial_method_count = (*info).serial_method_count
+                                .wrapping_add(1);
+                        }
+                    } else {
+                        if (unsafe { acpi_gbl_auto_serialize_methods }) != 0 {
+                            // Parse/scan method and serialize it if necessary
+                            unsafe { acpi_ds_auto_serialize_method(node, obj_desc) };
+                            if (unsafe { (*obj_desc).method.info_flags as i32 })
+                                & ACPI_METHOD_SERIALIZED != 0 {
+                                // Method was just converted to Serialized
+                                unsafe {
+                                    (*info).serial_method_count = (*info).serial_method_count
+                                        .wrapping_add(1);
+                                    (*info).serialized_method_count = (*info).serialized_method_count
+                                        .wrapping_add(1);
+                                }
+                                break '__slate_break_0;
+                            }
+                        }
+                        unsafe {
+                            (*info).non_serial_method_count = (*info).non_serial_method_count
+                                .wrapping_add(1);
+                        }
+                    }
+                }
+            }
+            0x06 => {
+                unsafe {
+                    (*info).device_count = (*info).device_count.wrapping_add(1);
+                }
+            }
+            _ => {}
+        }
+    }
+    // We ignore errors from above, and always return OK, since
+    // we don't want to abort the walk on a single error.
+    AE_OK
 }
 
 // FUNCTION:    acpi_ds_initialize_objects
@@ -3028,71 +3155,119 @@ _ => {
 // DESCRIPTION: Walk the namespace starting at "StartNode" and perform any
 //              necessary initialization on the objects found therein
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ds_initialize_objects(table_index: u32, start_node: *mut acpi_namespace_node) -> u32 {
-let mut status: u32 = 0;
-let mut info: acpi_init_walk_info = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(info) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 64usize);
-}
-let mut table: *mut acpi_table_header = unsafe { core::mem::zeroed() };
-let mut owner_id: u16 = 0;
-ACPI_FUNCTION_TRACE__81!();
-status = unsafe { acpi_tb_get_owner_id(table_index, core::ptr::addr_of_mut!(owner_id)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__628!(status);
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-unsafe { acpi_debug_print(256u32, 172u32, c"acpi_ds_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"**** Starting initialization of namespace objects ****\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-// Set all init info to zero
-unsafe { memset(core::ptr::addr_of_mut!(info) as *mut (), 0i32, core::mem::size_of::<acpi_init_walk_info>() as u64) };
-info.owner_id = owner_id;
-info.table_index = table_index;
-// Walk entire namespace from the supplied root
-// We don't use acpi_walk_namespace since we do not want to acquire
-// the namespace reader lock.
-status = unsafe { acpi_ns_walk_namespace(0u32, start_node as *mut (), 4294967295u32, 0u32, Some(acpi_ds_init_one_object), None, core::ptr::addr_of_mut!(info) as *mut (), core::ptr::null_mut::<*mut ()>()) };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 193i32, status, c"During WalkNamespace".as_ptr() as *mut u8);
-}
-status = unsafe { acpi_get_table_by_index(table_index, core::ptr::addr_of_mut!(table)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__240!(status);
-}
-// DSDT is always the first AML table
-if ACPI_COMPARE_NAMESEG!(unsafe { core::ptr::addr_of_mut!((*table).signature) as *mut u8 }, c"DSDT".as_ptr() as *mut u8) {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1u32, 64i32) {
-unsafe { acpi_debug_print_raw(1u32, 204u32, c"acpi_ds_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"\nACPI table initialization:\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-}
-// Summary of objects initialized
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1u32, 64i32) {
-unsafe { acpi_debug_print_raw(1u32, 210u32, c"acpi_ds_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Table [%4.4s: %-8.8s] (id %.2X) - %4u Objects with %3u Devices, %3u Regions, %4u Methods (%u/%u/%u Serial/Non/Cvt)\n".as_ptr() as *const u8, core::ptr::addr_of_mut!((*table).signature) as *mut u8, core::ptr::addr_of_mut!((*table).oem_table_id) as *mut u8, owner_id as i32, info.object_count, info.device_count, info.op_region_count, info.method_count, info.serial_method_count, info.non_serial_method_count, info.serialized_method_count) };
-}
-if true {
-break;
-}
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-unsafe { acpi_debug_print(256u32, 220u32, c"acpi_ds_initialize_objects".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"%u Methods, %u Regions\n".as_ptr() as *const u8, info.method_count, info.op_region_count) };
-}
-if true {
-break;
-}
-}
-return_ACPI_STATUS__739!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ds_initialize_objects(
+    table_index: u32,
+    start_node: *mut acpi_namespace_node,
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut info: acpi_init_walk_info = acpi_init_walk_info::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(info) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 64usize) };
+    }
+    let mut table: *mut acpi_table_header = core::ptr::null_mut();
+    let mut owner_id: u16 = 0;
+    ACPI_FUNCTION_TRACE__238!();
+    status = unsafe {
+        acpi_tb_get_owner_id(table_index, core::ptr::addr_of_mut!(owner_id))
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__842!(status);
+    }
+    ACPI_DO_DEBUG_PRINT!(
+        0x00000100i32 as u32,
+        172i32,
+        c"acpi_ds_initialize_objects".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        0x00000040i32,
+        c"**** Starting initialization of namespace objects ****\n".as_ptr() as *mut u8
+    );
+    // Set all init info to zero
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!(info) as *mut (),
+            0i32,
+            core::mem::size_of::<acpi_init_walk_info>() as u64,
+        )
+    };
+    info.owner_id = owner_id;
+    info.table_index = table_index;
+    // Walk entire namespace from the supplied root
+    // We don't use acpi_walk_namespace since we do not want to acquire
+    // the namespace reader lock.
+    status = unsafe {
+        acpi_ns_walk_namespace(
+            ACPI_TYPE_ANY as u32,
+            start_node as *mut (),
+            ACPI_UINT32_MAX,
+            ACPI_NS_WALK_NO_UNLOCK as u32,
+            Some(acpi_ds_init_one_object),
+            None,
+            core::ptr::addr_of_mut!(info) as *mut (),
+            core::ptr::null_mut::<*mut ()>(),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            193i32,
+            status,
+            c"During WalkNamespace".as_ptr() as *mut u8
+        );
+    }
+    status = unsafe {
+        acpi_get_table_by_index(table_index, core::ptr::addr_of_mut!(table))
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__681!(status);
+    }
+    // DSDT is always the first AML table
+    if unsafe {
+        ACPI_COMPARE_NAMESEG!(
+            core::ptr::addr_of_mut!((*table).signature) as *mut u8,
+            c"DSDT".as_ptr() as *mut u8
+        )
+    } {
+        ACPI_DO_DEBUG_PRINT__2!(
+            0x00000001i32 as u32,
+            204i32,
+            c"acpi_ds_initialize_objects".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000040i32,
+            c"\nACPI table initialization:\n".as_ptr() as *mut u8
+        );
+    }
+    // Summary of objects initialized
+    unsafe {
+        ACPI_DEBUG_PRINT_RAW__6!(
+            0x00000001i32 as u32,
+            0x00000040i32,
+            210i32,
+            c"acpi_ds_initialize_objects".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Table [%4.4s: %-8.8s] (id %.2X) - %4u Objects with %3u Devices, %3u Regions, %4u Methods (%u/%u/%u Serial/Non/Cvt)\n"
+                .as_ptr() as *mut u8,
+            core::ptr::addr_of_mut!((*table).signature) as *mut u8,
+            core::ptr::addr_of_mut!((*table).oem_table_id) as *mut u8,
+            owner_id as i32,
+            info.object_count,
+            info.device_count,
+            info.op_region_count,
+            info.method_count,
+            info.serial_method_count,
+            info.non_serial_method_count,
+            info.serialized_method_count
+        );
+    }
+    ACPI_DEBUG_PRINT__2!(
+        0x00000100i32 as u32,
+        0x00000040i32,
+        220i32,
+        c"acpi_ds_initialize_objects".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c"%u Methods, %u Regions\n".as_ptr() as *mut u8,
+        info.method_count,
+        info.op_region_count
+    );
+    return_ACPI_STATUS__63!(AE_OK);
 }

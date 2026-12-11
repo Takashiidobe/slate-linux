@@ -203,30 +203,6 @@
 //! writing to or comparing values from the cr3 register.  Having the
 //! encryption mask set in cr3 enables the PGD entry to be encrypted and
 //! avoid special case handling of PGD allocations.
-//! CR3's layout varies depending on several things.
-//!
-//! If CR4.PCIDE is set (64-bit only), then CR3[11:0] is the address space ID.
-//! If PAE is enabled, then CR3[11:5] is part of the PDPT address
-//! (i.e. it's 32-byte aligned, not page-aligned) and CR3[4:0] is ignored.
-//! Otherwise (non-PAE, non-PCID), CR3[3] is PWT, CR3[4] is PCD, and
-//! CR3[2:0] and CR3[11:5] are ignored.
-//!
-//! In all cases, Linux puts zeros in the low ignored bits and in PWT and PCD.
-//!
-//! CR3[63] is always read as zero.  If CR4.PCIDE is set, then CR3[63] may be
-//! written as 1 to prevent the write to CR3 from flushing the TLB.
-//!
-//! On systems with SME, one bit (in a variable position!) is stolen to indicate
-//! that the top-level paging structure is encrypted.
-//!
-//! On systemms with LAM, bits 61 and 62 are used to indicate LAM mode.
-//!
-//! All of the remaining bits indicate the physical address of the top-level
-//! paging structure.
-//!
-//! CR3_ADDR_MASK is the mask used by read_cr3_pa().
-//!
-//! Mask off the address space ID and SME encryption bits.
 //! Begin/end of an instrumentation safe region
 //! __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 //! the symbol table so that objtool can reference it when it generates the
@@ -1618,7 +1594,6 @@
 // "wbnoinvd" WBNOINVD instruction
 // "ospke" OS Protection Keys Enable
 // Shadow stack
-// "la57" 5-level page tables
 // "fsrm" Fast Short Rep Mov
 // "serialize" SERIALIZE instruction
 // LFENCE always serializing / synchronizes RDTSC
@@ -2581,39 +2556,113 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+/// CR3's layout varies depending on several things.
+///
+/// If CR4.PCIDE is set (64-bit only), then CR3[11:0] is the address space ID.
+/// If PAE is enabled, then CR3[11:5] is part of the PDPT address
+/// (i.e. it's 32-byte aligned, not page-aligned) and CR3[4:0] is ignored.
+/// Otherwise (non-PAE, non-PCID), CR3[3] is PWT, CR3[4] is PCD, and
+/// CR3[2:0] and CR3[11:5] are ignored.
+///
+/// In all cases, Linux puts zeros in the low ignored bits and in PWT and PCD.
+///
+/// CR3[63] is always read as zero.  If CR4.PCIDE is set, then CR3[63] may be
+/// written as 1 to prevent the write to CR3 from flushing the TLB.
+///
+/// On systems with SME, one bit (in a variable position!) is stolen to indicate
+/// that the top-level paging structure is encrypted.
+///
+/// On systemms with LAM, bits 61 and 62 are used to indicate LAM mode.
+///
+/// All of the remaining bits indicate the physical address of the top-level
+/// paging structure.
+///
+/// CR3_ADDR_MASK is the mask used by read_cr3_pa().
+///
+/// Mask off the address space ID and SME encryption bits.
+macro_rules! CR3_ADDR_MASK {
+    () => {
+        __sme_clr!(
+            ((!(_AC!() << 12i32).wrapping_sub(1) as i64) as u64)
+                & ((1u64 << 52i32).wrapping_sub(1) as u64)
+        )
+    };
+}
+
+const EFI_SUCCESS: i32 = 0i32;
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
+}
+
+const PGD_ALLOWED_BITS: u64 = !0u64;
+
+/// Extracts the PFN from a (pte|pmd|pud|pgd)val_t of a 4KB page
+macro_rules! PTE_PFN_MASK {
+    () => {
+        (((!(_AC!() << 12i32).wrapping_sub(1) as i64) as u64)
+            & ((1u64 << 52i32).wrapping_sub(1) as u64)) as u64
+    };
+}
+
+const U32_MAX: u32 = !0u32 as u32;
+
+macro_rules! X86_CR4_LA57 {
+    () => {
+        _BITUL!(12i32)
+    };
+}
+
+const X86_FEATURE_LA57: i32 = 16i32 * 32i32 + 16i32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AT {
-($T:ty, $X:expr) => {
-($X) as $T
-};
+    ($T:ty, $X:expr) => {
+        ($X) as $T
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
+}
+
+macro_rules! _PAGE_TABLE_NOENC {
+    () => {
+        _AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | _AT!(u64, 1i32) << 2i32
+            | _AT!(u64, 1i32) << 5i32 | 0 | _AT!(u64, 1i32) << 6i32 | 0 | 0
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __sme_clr {
-($x:expr) => {
-$x
-};
+    ($x:expr) => {
+        $x
+    };
 }
 
 unsafe extern "C" {
-    static mut trampoline_ljmp_imm_offset: u16;
-    static mut efi_is64: bool;
+    static trampoline_ljmp_imm_offset: u16;
+    static efi_is64: bool;
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
     fn trampoline_32bit_src(arg0: *mut (), arg1: bool);
@@ -2632,7 +2681,6 @@ unsafe extern "C" {
 // this case, the _PAGE_SAVED_DIRTY bit is used instead of the HW-dirty bit,
 // to avoid creating a wrong "shadow stack" PTEs. Such PTEs have
 // (Write=0,SavedDirty=1,Dirty=0) set.
-// Extracts the PFN from a (pte|pmd|pud|pgd)val_t of a 4KB page
 // Extracts the flags from a (pte|pmd|pud|pgd)val_t
 // This includes the protection key value.
 #[repr(C)]
@@ -2641,10 +2689,8 @@ struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
 
-
-// No need to mask any bits for !PAE
 fn native_pgd_val(pgd: __SlateRecord_pgtable_types_h_295) -> u64 {
-pgd.pgd & !0
+    pgd.pgd & PGD_ALLOWED_BITS
 }
 
 #[repr(C, packed)]
@@ -2655,38 +2701,84 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits22U0,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits22U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
+    }
+}
+
+impl __slate_bits::__SlateBits22U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
     }
 }
 
@@ -2697,120 +2789,200 @@ struct desc_ptr {
     address: u64,
 }
 
-
 #[inline(always)]
 fn __native_read_cr3() -> u64 {
-let mut val: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("mov %cr3,{0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-val = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-val
+    let mut val: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "mov %cr3,{0:r}",
+            lateout(reg) val,
+            options(nostack, att_syntax),
+        );
+    }
+    val
 }
 
 fn native_read_cr4() -> u64 {
-let mut val: u64 = 0;
-// CR4 always exists on x86_64.
-unsafe {
-let __t0: u64;
-core::arch::asm!("mov %cr4,{0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-val = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-val
+    let mut val: u64 = 0;
+    // CR4 always exists on x86_64.
+    unsafe {
+        core::arch::asm!(
+            "mov %cr4,{0:r}",
+            lateout(reg) val,
+            options(nostack, att_syntax),
+        );
+    }
+    val
 }
 
 // Instruction encoding provided for binutils backwards compatibility.
 fn native_read_cr3_pa() -> u64 {
-__native_read_cr3() & __sme_clr!(((!(_AC!() << 12i32).wrapping_sub(1) as i64) as u64) & 4503599627370495u64)
+    __native_read_cr3() & CR3_ADDR_MASK!()
 }
 
 // sizeof(unsigned long) coming from an extra "long" at the end of the
 // iobitmap. The limit is inclusive, i.e. the last valid byte.
-fn native_cpuid(mut eax: &mut u32, ebx: &mut u32, mut ecx: &mut u32, edx: &mut u32) {
-// ecx is often an input as well as an output.
-unsafe {
-let __t0: u32;
-let __t1: u32;
-let __t2: u32;
-let __t3: u32;
-core::arch::asm!("xchg {0:r}, %rbx\ncpuid\nxchg {0:r}, %rbx", out(reg) __t1, inlateout("ax") *(eax as *mut u32) as u32 => __t0, inlateout("cx") *(ecx as *mut u32) as u32 => __t2, lateout("dx") __t3, options(nostack, att_syntax));
-*(eax as *mut u32) = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-*(ebx as *mut u32) = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-*(ecx as *mut u32) = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-*(edx as *mut u32) = unsafe { core::mem::transmute::<u32, u32>(__t3 as u32) };
-}
-}
-
-fn native_cpuid_eax(mut eax: u32) -> u32 {
-let mut ebx: u32 = 0;
-let mut ecx: u32 = 0;
-let mut edx: u32 = 0;
-native_cpuid(unsafe { &mut (*core::ptr::addr_of_mut!(eax)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ebx)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ecx)) }, unsafe { &mut (*core::ptr::addr_of_mut!(edx)) });
-eax
-}
-
-fn native_cpuid_ecx(mut eax: u32) -> u32 {
-let mut ebx: u32 = 0;
-let mut ecx: u32 = 0;
-let mut edx: u32 = 0;
-native_cpuid(unsafe { &mut (*core::ptr::addr_of_mut!(eax)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ebx)) }, unsafe { &mut (*core::ptr::addr_of_mut!(ecx)) }, unsafe { &mut (*core::ptr::addr_of_mut!(edx)) });
-ecx
+fn native_cpuid(eax: &mut u32, ebx: &mut u32, ecx: &mut u32, edx: &mut u32) {
+    // ecx is often an input as well as an output.
+    let __t0: u32;
+    let __t1: u32;
+    let __t2: u32;
+    let __t3: u32;
+    unsafe {
+        core::arch::asm!(
+            "xchg %rbx, {0:r}\ncpuid\nxchg %rbx, {0:r}",
+            out(reg) __t1,
+            inlateout("ax") *eax as u32 => __t0,
+            inlateout("cx") *ecx as u32 => __t2,
+            lateout("dx") __t3,
+            options(nostack, att_syntax),
+        );
+    }
+    *eax = __t0;
+    *ebx = __t1;
+    *ecx = __t2;
+    *edx = __t3;
 }
 
-fn native_load_gdt(mut dtr: *const desc_ptr) {
-unsafe {
-core::arch::asm!("lgdt ({0:r})", in(reg) dtr, options(nostack, att_syntax));
+fn native_cpuid_eax(op: u32) -> u32 {
+    let mut eax: u32 = op;
+    let mut ebx: u32 = 0;
+    let mut ecx: u32 = 0;
+    let mut edx: u32 = 0;
+    native_cpuid(&mut eax, &mut ebx, &mut ecx, &mut edx);
+    eax
 }
+
+fn native_cpuid_ecx(op: u32) -> u32 {
+    let mut eax: u32 = op;
+    let mut ebx: u32 = 0;
+    let mut ecx: u32 = 0;
+    let mut edx: u32 = 0;
+    native_cpuid(&mut eax, &mut ebx, &mut ecx, &mut edx);
+    ecx
+}
+
+fn native_load_gdt(dtr: *const desc_ptr) {
+    unsafe {
+        core::arch::asm!("lgdt ({0:r})", in(reg) dtr, options(nostack, att_syntax));
+    }
 }
 
 fn efi_is_64bit() -> bool {
-unsafe { efi_is64 }
+    unsafe { efi_is64 }
 }
 
 #[unsafe(no_mangle)]
 static mut efi_no5lvl: bool = unsafe { core::mem::zeroed() };
 
-static mut la57_toggle: Option<unsafe extern "C" fn(*mut ())> = unsafe { core::mem::zeroed() };
+static mut la57_toggle: Option<unsafe extern "C" fn(*mut ())> = unsafe {
+    core::mem::zeroed()
+};
 
-static gdt: __SlateAlign16<[desc_struct; 3]> = __SlateAlign16({
-let mut __t0: [desc_struct; 3] = unsafe { core::mem::zeroed() };
-__t0[1] = {
-let mut __t1: desc_struct = unsafe { core::mem::zeroed() };
-__t1.limit0 = 65535u16;
-__t1.base0 = 0u16;
-__t1.__slate_bits_0.__set_base1(0u16);
-__t1.__slate_bits_0.__set_type(11u16);
-__t1.__slate_bits_0.__set_s(1u16);
-__t1.__slate_bits_0.__set_dpl(0u16);
-__t1.__slate_bits_0.__set_p(1u16);
-__t1.__slate_bits_0.__set_limit1(15u16);
-__t1.__slate_bits_0.__set_avl(0u16);
-__t1.__slate_bits_0.__set_l(0u16);
-__t1.__slate_bits_0.__set_d(1u16);
-__t1.__slate_bits_0.__set_g(1u16);
-__t1.__slate_bits_0.__set_base2(0u16);
-__t1
-};
-__t0[2] = {
-let mut __t2: desc_struct = unsafe { core::mem::zeroed() };
-__t2.limit0 = 65535u16;
-__t2.base0 = 0u16;
-__t2.__slate_bits_0.__set_base1(0u16);
-__t2.__slate_bits_0.__set_type(11u16);
-__t2.__slate_bits_0.__set_s(1u16);
-__t2.__slate_bits_0.__set_dpl(0u16);
-__t2.__slate_bits_0.__set_p(1u16);
-__t2.__slate_bits_0.__set_limit1(15u16);
-__t2.__slate_bits_0.__set_avl(0u16);
-__t2.__slate_bits_0.__set_l(1u16);
-__t2.__slate_bits_0.__set_d(0u16);
-__t2.__slate_bits_0.__set_g(1u16);
-__t2.__slate_bits_0.__set_base2(0u16);
-__t2
-};
-__t0
-});
+static gdt: __SlateAlign16<[desc_struct; 3]> = __SlateAlign16(
+    {
+        let mut __t0: [desc_struct; 3] = unsafe { core::mem::zeroed() };
+        __t0[1] = {
+            let mut __t1: desc_struct = unsafe { core::mem::zeroed() };
+            __t1.limit0 = (0xfffffi32 >> 0i32 & 0xffffi32) as u16;
+            __t1.base0 = (0i32 >> 0i32 & 0xffffi32) as u16;
+            __t1.__slate_bits_0.__set_base1((0i32 >> 16i32 & 0x00ffi32) as u16);
+            __t1.__slate_bits_0
+                .__set_type(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x4000i32) >> 0i32 & 0x000fi32) as u16,
+                );
+            __t1.__slate_bits_0
+                .__set_s(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x4000i32) >> 4i32 & 0x0001i32) as u16,
+                );
+            __t1.__slate_bits_0
+                .__set_dpl(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x4000i32) >> 5i32 & 0x0003i32) as u16,
+                );
+            __t1.__slate_bits_0
+                .__set_p(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x4000i32) >> 7i32 & 0x0001i32) as u16,
+                );
+            __t1.__slate_bits_0.__set_limit1((0xfffffi32 >> 16i32 & 0x000fi32) as u16);
+            __t1.__slate_bits_0
+                .__set_avl(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x4000i32) >> 12i32 & 0x0001i32) as u16,
+                );
+            __t1.__slate_bits_0
+                .__set_l(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x4000i32) >> 13i32 & 0x0001i32) as u16,
+                );
+            __t1.__slate_bits_0
+                .__set_d(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x4000i32) >> 14i32 & 0x0001i32) as u16,
+                );
+            __t1.__slate_bits_0
+                .__set_g(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x4000i32) >> 15i32 & 0x0001i32) as u16,
+                );
+            __t1.__slate_bits_0.__set_base2((0i32 >> 24i32 & 0x00ffi32) as u16);
+            __t1
+        };
+        __t0[2] = {
+            let mut __t2: desc_struct = unsafe { core::mem::zeroed() };
+            __t2.limit0 = (0xfffffi32 >> 0i32 & 0xffffi32) as u16;
+            __t2.base0 = (0i32 >> 0i32 & 0xffffi32) as u16;
+            __t2.__slate_bits_0.__set_base1((0i32 >> 16i32 & 0x00ffi32) as u16);
+            __t2.__slate_bits_0
+                .__set_type(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x2000i32) >> 0i32 & 0x000fi32) as u16,
+                );
+            __t2.__slate_bits_0
+                .__set_s(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x2000i32) >> 4i32 & 0x0001i32) as u16,
+                );
+            __t2.__slate_bits_0
+                .__set_dpl(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x2000i32) >> 5i32 & 0x0003i32) as u16,
+                );
+            __t2.__slate_bits_0
+                .__set_p(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x2000i32) >> 7i32 & 0x0001i32) as u16,
+                );
+            __t2.__slate_bits_0.__set_limit1((0xfffffi32 >> 16i32 & 0x000fi32) as u16);
+            __t2.__slate_bits_0
+                .__set_avl(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x2000i32) >> 12i32 & 0x0001i32) as u16,
+                );
+            __t2.__slate_bits_0
+                .__set_l(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x2000i32) >> 13i32 & 0x0001i32) as u16,
+                );
+            __t2.__slate_bits_0
+                .__set_d(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x2000i32) >> 14i32 & 0x0001i32) as u16,
+                );
+            __t2.__slate_bits_0
+                .__set_g(
+                    ((0x0010i32 | 0x0080i32 | 0x0001i32 | 0x0002i32 | 0x0008i32
+                        | 0x8000i32 | 0x2000i32) >> 15i32 & 0x0001i32) as u16,
+                );
+            __t2.__slate_bits_0.__set_base2((0i32 >> 24i32 & 0x00ffi32) as u16);
+            __t2
+        };
+        __t0
+    },
+);
 
 /// Enabling (or disabling) 5 level paging is tricky, because it can only be
 /// done from 32-bit mode with paging disabled. This means not only that the
@@ -2819,69 +2991,123 @@ __t0
 /// a 64-bit value into CR3 when running in 32-bit mode is not supported.
 #[unsafe(no_mangle)]
 extern "C" fn efi_setup_5level_paging() -> u64 {
-let tmpl_size: u8 = ((unsafe { (core::ptr::addr_of!(trampoline_ljmp_imm_offset) as *mut u8).offset_from((unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), bool)>, *mut u8>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), bool)>>(trampoline_32bit_src as *const ()) }) }) as *mut u8) }) as i64) as u8;
-let mut status: u64 = 0;
-let mut la57_code: *mut u8 = unsafe { core::mem::zeroed() };
-if !efi_is_64bit() {
-return 0;
-}
-// check for 5 level paging support
-let __v0: bool = native_cpuid_eax(0u32) < 7 || native_cpuid_ecx(7u32) & 65536u32 == 0;
-if __v0 {
-return 0;
-}
-// allocate some 32-bit addressable memory for code and a page table
-status = unsafe { efi_allocate_pages(2u64.wrapping_mul(_AC!() << 12i32), core::ptr::addr_of_mut!(la57_code) as *mut u64, 4294967295u64) };
-if status != 0 {
-return status;
-}
-unsafe {
-la57_toggle = unsafe { core::mem::transmute::<*mut (), Option<unsafe extern "C" fn(*mut ())>>(memcpy(la57_code as *mut (), unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), bool)>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), bool)>>(trampoline_32bit_src as *const ()) }) }, tmpl_size as u64)) };
-}
-unsafe { memset(la57_code.offset((tmpl_size as i32) as isize) as *mut (), 144i32, (_AC!() << 12i32).wrapping_sub((tmpl_size as i32) as u64)) };
-// To avoid the need to allocate a 32-bit addressable stack, the
-// trampoline uses a LJMP instruction to switch back to long mode.
-// LJMP takes an absolute destination address, which needs to be
-// fixed up at runtime.
-let __v1: *mut u32 = (unsafe { la57_code.offset((trampoline_ljmp_imm_offset as i32) as isize) }) as *mut u32;
-unsafe {
-*__v1 = (*__v1 as u64).wrapping_add(la57_code as u64) as u32;
-}
-unsafe { efi_adjust_memory_range_protection((unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ())>, usize>(la57_toggle) }) as u64, _AC!() << 12i32) };
-0
+    let tmpl_size: u8 = unsafe {
+        ((core::ptr::addr_of!(trampoline_ljmp_imm_offset) as *mut u8)
+            .offset_from(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), bool)>, *mut u8>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), bool)>>(
+                        trampoline_32bit_src as *const (),
+                    ),
+                ) as *mut u8,
+            ) as i64) as u8
+    };
+    let mut la57_code: *mut u8 = core::ptr::null_mut();
+    if !efi_is_64bit() {
+        return EFI_SUCCESS as u64;
+    }
+    // check for 5 level paging support
+    if native_cpuid_eax(0u32) < 7
+        || native_cpuid_ecx(7u32) & ((1i32 << (X86_FEATURE_LA57 & 31)) as u32) == 0 {
+        return EFI_SUCCESS as u64;
+    }
+    // allocate some 32-bit addressable memory for code and a page table
+    let status: u64 = unsafe {
+        efi_allocate_pages(
+            2u64.wrapping_mul(PAGE_SIZE!()),
+            core::ptr::addr_of_mut!(la57_code) as *mut u64,
+            U32_MAX as u64,
+        )
+    };
+    if status != (EFI_SUCCESS as u64) {
+        return status;
+    }
+    unsafe {
+        la57_toggle = core::mem::transmute::<*mut (), Option<unsafe extern "C" fn(*mut ())>>(
+            memcpy(
+                la57_code as *mut (),
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), bool)>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), bool)>>(
+                        trampoline_32bit_src as *const (),
+                    ),
+                ),
+                tmpl_size as u64,
+            ),
+        );
+    }
+    unsafe {
+        memset(
+            la57_code.offset(tmpl_size as isize) as *mut (),
+            0x90i32,
+            PAGE_SIZE!().wrapping_sub(tmpl_size as u64),
+        )
+    };
+    // To avoid the need to allocate a 32-bit addressable stack, the
+    // trampoline uses a LJMP instruction to switch back to long mode.
+    // LJMP takes an absolute destination address, which needs to be
+    // fixed up at runtime.
+    unsafe {
+        *(la57_code.offset(trampoline_ljmp_imm_offset as isize) as *mut u32) = (*(la57_code
+                .offset(trampoline_ljmp_imm_offset as isize) as *mut u32) as u64)
+            .wrapping_add(la57_code as u64) as u32;
+    }
+    unsafe {
+        efi_adjust_memory_range_protection(
+            core::mem::transmute::<Option<unsafe extern "C" fn(*mut ())>, usize>(
+                la57_toggle,
+            ) as u64,
+            PAGE_SIZE!(),
+        )
+    };
+    EFI_SUCCESS as u64
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn efi_5level_switch() {
-let mut __slate_compound_0: desc_ptr = unsafe { core::mem::zeroed() };
-let want_la57: bool = !unsafe { efi_no5lvl };
-let have_la57: bool = native_read_cr4() & _BITUL!(12i32) != 0;
-let need_toggle: bool = (want_la57 as i32) ^ (have_la57 as i32) != 0;
-let pgt: *mut u64 = ((unsafe { ((unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ())>, *mut ()>(la57_toggle) }) as *const u8).offset((_AC!() << 12i32) as isize) }) as *mut ()) as *mut u64;
-let cr3: *mut __SlateRecord_pgtable_types_h_295 = native_read_cr3_pa() as *mut __SlateRecord_pgtable_types_h_295;
-let mut new_cr3: *mut u64 = unsafe { core::mem::zeroed() };
-if (unsafe { la57_toggle }) == None || !need_toggle {
-return;
-}
-if !have_la57 {
-// 5 level paging will be enabled, so a root level page needs
-// to be allocated from the 32-bit addressable physical region,
-// with its first entry referring to the existing hierarchy.
-new_cr3 = (unsafe { memset(pgt as *mut (), 0i32, _AC!() << 12i32) }) as *mut u64;
-unsafe {
-*new_cr3.add(0) = (cr3 as u64) | (_AT!(u64, 1i32) << 0i32 | _AT!(u64, 1i32) << 1i32 | _AT!(u64, 1i32) << 2i32 | _AT!(u64, 1i32) << 5i32 | 0 | _AT!(u64, 1i32) << 6i32 | 0 | 0);
-}
-} else {
-// take the new root table pointer from the current entry #0
-new_cr3 = (native_pgd_val(unsafe { *cr3.add(0) }) & (((!(_AC!() << 12i32).wrapping_sub(1) as i64) as u64) & 4503599627370495u64)) as *mut u64;
-// copy the new root table if it is not 32-bit addressable
-if (new_cr3 as u64) > 4294967295u64 {
-new_cr3 = (unsafe { memcpy(pgt as *mut (), new_cr3 as *const (), _AC!() << 12i32) }) as *mut u64;
-}
-}
-native_load_gdt((unsafe { core::ptr::addr_of_mut!(*{
-__slate_compound_0 = desc_ptr { size: (core::mem::size_of::<[desc_struct; 3]>() as u64).wrapping_sub(1) as u16, address: (core::ptr::addr_of!(gdt.0) as *const desc_struct) as u64 };
-core::ptr::addr_of_mut!(__slate_compound_0)
-}) }) as *const desc_ptr);
-unsafe { unsafe { la57_toggle }.unwrap()(new_cr3 as *mut ()) };
+    let mut __slate_compound_0: desc_ptr = unsafe { core::mem::zeroed() };
+    let want_la57: bool = !unsafe { efi_no5lvl };
+    let have_la57: bool = native_read_cr4() & X86_CR4_LA57!() != 0;
+    let need_toggle: bool = (want_la57 as i32) ^ (have_la57 as i32) != 0;
+    let pgt: *mut u64 = unsafe {
+        ((core::mem::transmute::<Option<unsafe extern "C" fn(*mut ())>, *mut ()>(
+                la57_toggle,
+            ) as *const u8)
+            .add(PAGE_SIZE!() as usize) as *mut ()) as *mut u64
+    };
+    let cr3: *mut __SlateRecord_pgtable_types_h_295 = native_read_cr3_pa()
+        as *mut __SlateRecord_pgtable_types_h_295;
+    let mut new_cr3: *mut u64 = core::ptr::null_mut();
+    if (unsafe { la57_toggle }) == None || !need_toggle {
+        return;
+    }
+    if !have_la57 {
+        // 5 level paging will be enabled, so a root level page needs
+        // to be allocated from the 32-bit addressable physical region,
+        // with its first entry referring to the existing hierarchy.
+        new_cr3 = unsafe { memset(pgt as *mut (), 0i32, PAGE_SIZE!()) as *mut u64 };
+        unsafe {
+            *new_cr3.add(0) = (cr3 as u64) | _PAGE_TABLE_NOENC!();
+        }
+    } else {
+        // take the new root table pointer from the current entry #0
+        new_cr3 = (native_pgd_val(unsafe { *cr3.add(0) }) & PTE_PFN_MASK!()) as *mut u64;
+        // copy the new root table if it is not 32-bit addressable
+        if (new_cr3 as u64) > (U32_MAX as u64) {
+            new_cr3 = unsafe {
+                memcpy(pgt as *mut (), new_cr3 as *const (), PAGE_SIZE!()) as *mut u64
+            };
+        }
+    }
+    native_load_gdt(
+        unsafe {
+            core::ptr::addr_of_mut!(*{
+                __slate_compound_0 = desc_ptr {
+                    size: (core::mem::size_of::<[desc_struct; 3]>() as u64)
+                        .wrapping_sub(1) as u16,
+                    address: (core::ptr::addr_of!(gdt.0) as *const desc_struct) as u64,
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0)
+            }) as *const desc_ptr
+        },
+    );
+    unsafe { la57_toggle.unwrap()(new_cr3 as *mut ()) };
 }

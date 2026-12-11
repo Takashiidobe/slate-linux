@@ -1644,7 +1644,6 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // Invalid argument
@@ -2458,6 +2457,8 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ENOMEM: i32 = 12i32;
+
 unsafe extern "C" {
     fn mpi_resize(arg0: *mut gcry_mpi, arg1: u32) -> i32;
     fn mpi_normalize(arg0: *mut gcry_mpi);
@@ -2478,179 +2479,173 @@ struct gcry_mpi {
     d: *mut u64,
 }
 
-
-fn mpihelp_add_1(mut res_ptr: *mut u64, mut s1_ptr: *mut u64, mut s1_size: i32, mut s2_limb: u64) -> u64 {
-// copy the rest
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut x: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u64 = core::ptr::addr_of_mut!(x) as *mut u64;
-unsafe {
-'__join_4: {
-let __slate_auto_bytes = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __v14: *mut u64 = s1_ptr;
-s1_ptr = __v14.wrapping_offset(1 as isize);
-*__slate_slot_15 = *__v14;
-s2_limb = s2_limb.wrapping_add(*__slate_slot_15);
-let __v10: *mut u64 = res_ptr;
-res_ptr = __v10.wrapping_offset(1 as isize);
-*__v10 = s2_limb;
-if s2_limb < *__slate_slot_15 {
-// sum is less than the left operand: handle carry
-loop {
-let __v3: i32 = s1_size.wrapping_sub(1);
-s1_size = __v3;
-if __v3 != 0 {
-let __v8: *mut u64 = s1_ptr;
-s1_ptr = __v8.wrapping_offset(1 as isize);
-*__slate_slot_15 = unsafe { *__v8 }.wrapping_add(1); // add carry
-let __v6: *mut u64 = res_ptr;
-res_ptr = __v6.wrapping_offset(1 as isize);
-*__v6 = *__slate_slot_15;
-// and store
-if *__slate_slot_15 != 0 {
-break '__join_4;
-}
-// not 0 (no overflow): we can stop
-} else {
-break;
-}
-}
-return 1;
-}
-}
-if res_ptr != s1_ptr {
-// not the same variable
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_2 = 0;
-while *__slate_slot_2 < s1_size.wrapping_sub(1) {
-*res_ptr.wrapping_offset(*__slate_slot_2 as isize) = *s1_ptr.wrapping_offset(*__slate_slot_2 as isize);
-let __v1: i32 = *__slate_slot_2;
-*__slate_slot_2 = __v1.wrapping_add(1);
-}
-}
-return 0;
-}
-// return carry (size of s1 to small)
-// no carry
+fn mpihelp_add_1(
+    mut res_ptr: *mut u64,
+    mut s1_ptr: *mut u64,
+    mut s1_size: i32,
+    mut s2_limb: u64,
+) -> u64 {
+    let mut x: u64 = 0;
+    let __v0: *mut u64 = s1_ptr;
+    s1_ptr = __v0.wrapping_offset(1 as isize);
+    x = unsafe { *__v0 };
+    s2_limb = s2_limb.wrapping_add(x);
+    let __v1: *mut u64 = res_ptr;
+    res_ptr = __v1.wrapping_offset(1 as isize);
+    unsafe {
+        *__v1 = s2_limb;
+    }
+    '__slate_break_2: {
+        if s2_limb < x {
+            // sum is less than the left operand: handle carry
+            loop {
+                let __v5: i32 = s1_size.wrapping_sub(1);
+                s1_size = __v5;
+                if __v5 == 0 {
+                    break;
+                }
+                let __v3: *mut u64 = s1_ptr;
+                s1_ptr = __v3.wrapping_offset(1 as isize);
+                x = unsafe { (*__v3).wrapping_add(1) }; // add carry
+                let __v4: *mut u64 = res_ptr;
+                res_ptr = __v4.wrapping_offset(1 as isize);
+                unsafe {
+                    *__v4 = x;
+                } // and store
+                if x != 0 {
+                    break '__slate_break_2;
+                } // not 0 (no overflow): we can stop
+            }
+            return 1; // return carry (size of s1 to small)
+        }
+    }
+    if res_ptr != s1_ptr {
+        // not the same variable
+        // copy the rest
+        for i in 0..s1_size.wrapping_sub(1) {
+            unsafe {
+                *res_ptr.wrapping_offset(i as isize) = *s1_ptr
+                    .wrapping_offset(i as isize);
+            }
+        }
+    }
+    return 0; // no carry
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_mpi_sub_ui: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym mpi_sub_ui, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_mpi_sub_ui: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym mpi_sub_ui,
+    options(att_syntax),
+);
 
-fn mpihelp_sub_1(mut res_ptr: *mut u64, mut s1_ptr: *mut u64, mut s1_size: i32, mut s2_limb: u64) -> u64 {
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut x: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u64 = core::ptr::addr_of_mut!(x) as *mut u64;
-unsafe {
-'__join_4: {
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __v12: *mut u64 = s1_ptr;
-s1_ptr = __v12.wrapping_offset(1 as isize);
-*__slate_slot_13 = *__v12;
-s2_limb = (*__slate_slot_13).wrapping_sub(s2_limb);
-let __v10: *mut u64 = res_ptr;
-res_ptr = __v10.wrapping_offset(1 as isize);
-*__v10 = s2_limb;
-if s2_limb > *__slate_slot_13 {
-loop {
-let __v3: i32 = s1_size.wrapping_sub(1);
-s1_size = __v3;
-if __v3 != 0 {
-let __v8: *mut u64 = s1_ptr;
-s1_ptr = __v8.wrapping_offset(1 as isize);
-*__slate_slot_13 = *__v8;
-let __v6: *mut u64 = res_ptr;
-res_ptr = __v6.wrapping_offset(1 as isize);
-*__v6 = (*__slate_slot_13).wrapping_sub(1);
-if *__slate_slot_13 != 0 {
-break '__join_4;
-}
-} else {
-break;
-}
-}
-return 1;
-}
-}
-if res_ptr != s1_ptr {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_2 = 0;
-while *__slate_slot_2 < s1_size.wrapping_sub(1) {
-*res_ptr.wrapping_offset(*__slate_slot_2 as isize) = *s1_ptr.wrapping_offset(*__slate_slot_2 as isize);
-let __v1: i32 = *__slate_slot_2;
-*__slate_slot_2 = __v1.wrapping_add(1);
-}
-}
-return 0;
-}
+fn mpihelp_sub_1(
+    mut res_ptr: *mut u64,
+    mut s1_ptr: *mut u64,
+    mut s1_size: i32,
+    mut s2_limb: u64,
+) -> u64 {
+    let mut x: u64 = 0;
+    let __v0: *mut u64 = s1_ptr;
+    s1_ptr = __v0.wrapping_offset(1 as isize);
+    x = unsafe { *__v0 };
+    s2_limb = x.wrapping_sub(s2_limb);
+    let __v1: *mut u64 = res_ptr;
+    res_ptr = __v1.wrapping_offset(1 as isize);
+    unsafe {
+        *__v1 = s2_limb;
+    }
+    '__slate_break_2: {
+        if s2_limb > x {
+            loop {
+                let __v5: i32 = s1_size.wrapping_sub(1);
+                s1_size = __v5;
+                if __v5 == 0 {
+                    break;
+                }
+                let __v3: *mut u64 = s1_ptr;
+                s1_ptr = __v3.wrapping_offset(1 as isize);
+                x = unsafe { *__v3 };
+                let __v4: *mut u64 = res_ptr;
+                res_ptr = __v4.wrapping_offset(1 as isize);
+                unsafe {
+                    *__v4 = x.wrapping_sub(1);
+                }
+                if x != 0 {
+                    break '__slate_break_2;
+                }
+            }
+            return 1;
+        }
+    }
+    if res_ptr != s1_ptr {
+        for i in 0..s1_size.wrapping_sub(1) {
+            unsafe {
+                *res_ptr.wrapping_offset(i as isize) = *s1_ptr
+                    .wrapping_offset(i as isize);
+            }
+        }
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.mpi_sub_ui.mpi_sub_ui")]
 extern "C" fn mpi_sub_ui(w: *mut gcry_mpi, u: *mut gcry_mpi, vval: u64) -> i32 {
-if (unsafe { (*u).nlimbs }) == 0 {
-if (unsafe { mpi_resize(w, 1u32) }) < 0 {
-return 12i32.wrapping_neg();
-}
-unsafe {
-*unsafe { (*w).d }.wrapping_offset(0 as isize) = vval;
-}
-unsafe {
-(*w).nlimbs = (vval != 0) as i32;
-}
-unsafe {
-(*w).sign = (vval != 0) as i32;
-}
-return 0;
-}
-// If not space for W (and possible carry), increase space.
-if (unsafe { mpi_resize(w, unsafe { (*u).nlimbs }.wrapping_add(1) as u32) }) != 0 {
-return 12i32.wrapping_neg();
-}
-if (unsafe { (*u).sign }) != 0 {
-let cy: u64 = mpihelp_add_1(unsafe { (*w).d }, unsafe { (*u).d }, unsafe { (*u).nlimbs }, vval);
-unsafe {
-*unsafe { (*w).d }.wrapping_offset((*u).nlimbs as isize) = cy;
-}
-unsafe {
-(*w).nlimbs = ((*u).nlimbs as u64).wrapping_add(cy) as i32;
-}
-unsafe {
-(*w).sign = 1;
-}
-} else {
-// The signs are different.  Need exact comparison to determine
-// which operand to subtract from which.
-if (unsafe { (*u).nlimbs }) == 1 && (unsafe { *unsafe { (*u).d }.wrapping_offset(0 as isize) }) < vval {
-unsafe {
-*unsafe { (*w).d }.wrapping_offset(0 as isize) = vval.wrapping_sub(*unsafe { (*u).d }.wrapping_offset(0 as isize));
-}
-unsafe {
-(*w).nlimbs = 1;
-}
-unsafe {
-(*w).sign = 1;
-}
-} else {
-mpihelp_sub_1(unsafe { (*w).d }, unsafe { (*u).d }, unsafe { (*u).nlimbs }, vval);
-// Size can decrease with at most one limb.
-unsafe {
-(*w).nlimbs = unsafe { (*u).nlimbs }.wrapping_sub((*unsafe { (*w).d }.wrapping_offset(unsafe { (*u).nlimbs }.wrapping_sub(1) as isize) == 0) as i32);
-}
-unsafe {
-(*w).sign = 0;
-}
-}
-}
-unsafe { mpi_normalize(w) };
-0
+    if (unsafe { (*u).nlimbs }) == 0 {
+        if (unsafe { mpi_resize(w, 1u32) }) < 0 {
+            return ENOMEM.wrapping_neg();
+        }
+        unsafe {
+            *(*w).d.wrapping_offset(0 as isize) = vval;
+            (*w).nlimbs = (vval != 0) as i32;
+            (*w).sign = (vval != 0) as i32;
+        }
+        return 0;
+    }
+    // If not space for W (and possible carry), increase space.
+    if (unsafe { mpi_resize(w, (*u).nlimbs.wrapping_add(1) as u32) }) != 0 {
+        return ENOMEM.wrapping_neg();
+    }
+    if (unsafe { (*u).sign }) != 0 {
+        let mut cy: u64 = 0;
+        cy = unsafe { mpihelp_add_1((*w).d, (*u).d, (*u).nlimbs, vval as u64) };
+        unsafe {
+            *(*w).d.wrapping_offset((*u).nlimbs as isize) = cy;
+            (*w).nlimbs = ((*u).nlimbs as u64).wrapping_add(cy) as i32;
+            (*w).sign = 1;
+        }
+    } else {
+        // The signs are different.  Need exact comparison to determine
+        // which operand to subtract from which.
+        if (unsafe { (*u).nlimbs }) == 1
+            && (unsafe { *(*u).d.wrapping_offset(0 as isize) }) < vval {
+            unsafe {
+                *(*w).d.wrapping_offset(0 as isize) = vval
+                    .wrapping_sub(*(*u).d.wrapping_offset(0 as isize));
+                (*w).nlimbs = 1;
+                (*w).sign = 1;
+            }
+        } else {
+            unsafe { mpihelp_sub_1((*w).d, (*u).d, (*u).nlimbs, vval as u64) };
+            // Size can decrease with at most one limb.
+            unsafe {
+                (*w).nlimbs = (*u).nlimbs
+                    .wrapping_sub(
+                        (*(*w).d.wrapping_offset((*u).nlimbs.wrapping_sub(1) as isize)
+                            == 0) as i32,
+                    );
+                (*w).sign = 0;
+            }
+        }
+    }
+    unsafe { mpi_normalize(w) };
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mpi_sub_ui_498: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi, u64) -> i32>, *mut ()>(Some(mpi_sub_ui)) };
+static mut __UNIQUE_ID_addressable_mpi_sub_ui_498: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi, u64) -> i32>, *mut ()>(
+        Some(mpi_sub_ui),
+    )
+};

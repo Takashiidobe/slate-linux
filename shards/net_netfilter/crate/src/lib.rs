@@ -96,4 +96,3 @@ mod __slate_panic {
     #[unsafe(no_mangle)]
     extern "C" fn rust_eh_personality() {}
 }
-

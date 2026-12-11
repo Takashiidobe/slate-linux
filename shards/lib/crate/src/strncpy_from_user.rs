@@ -1354,7 +1354,6 @@
 // Argument list too long
 // Try again
 // Out of memory
-// Bad address
 // Device or resource busy
 // Invalid argument
 // Text file busy
@@ -2344,25 +2343,40 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EFAULT: i32 = 14i32;
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
+}
+
 /// REPEAT_BYTE - repeat the value @x multiple times as an unsigned long value
 /// @x: value to repeat
 ///
 /// NOTE: @x is not checked for > 0xff; larger values produce odd results.
 macro_rules! REPEAT_BYTE {
-($x:expr) => {
-72340172838076673u64.wrapping_mul(($x) as u64)
-};
+    ($x:expr) => {
+        (!0u64 / 0xffu64).wrapping_mul(($x) as u64)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __chk_user_ptr {
-() => {
-};
+    () => {
+        0i32;
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -2370,46 +2384,50 @@ macro_rules! __chk_user_ptr {
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 macro_rules! __uaccess_begin {
-() => {
-stac();
-};
+    () => {
+        stac();
+    };
 }
 
 macro_rules! __uaccess_end {
-() => {
-clac();
-};
+    () => {
+        clac();
+    };
 }
 
 macro_rules! access_ok__2 {
-($addr:expr, $size:expr) => {
-likely!(__access_ok($addr, $size))
-};
+    ($addr:expr, $size:expr) => {
+        likely!(__access_ok($addr, $size))
+    };
 }
 
 macro_rules! can_do_masked_user_access {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
 }
 
 /// Keep the initial has_zero() value for both bitmask and size calc
 macro_rules! create_zero_mask {
-($bits:expr) => {
-$bits
-};
+    ($bits:expr) => {
+        $bits
+    };
 }
 
 macro_rules! find_zero {
-($bits:expr) => {
-__ffs!($bits) >> 3i32
-};
+    ($bits:expr) => {
+        __ffs!($bits) >> 3i32
+    };
 }
 
 /// instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2419,14 +2437,17 @@ __ffs!($bits) >> 3i32
 /// whether the instrumentation happens before or after the data is copied from
 /// the userspace.
 macro_rules! instrument_get_user__3 {
-($to:expr) => {
-let mut __v: u8;
-let mut __tmp: u64 = ($to) as u64;
-kmsan_unpoison_memory(core::ptr::addr_of_mut!(__tmp) as *const (), core::mem::size_of::<u64>() as u64);
-let __v2: u8 = __tmp as u8;
-$to = __v2;
-__v = __v2;
-};
+    ($to:expr) => {
+        let mut __v: u8;
+        let mut __tmp: u64 = ($to) as u64;
+        kmsan_unpoison_memory(
+            core::ptr::addr_of_mut!(__tmp) as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let __v2: u8 = __tmp as u8;
+        $to = __v2;
+        __v = __v2;
+    };
 }
 
 /// instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2436,32 +2457,35 @@ __v = __v2;
 /// whether the instrumentation happens before or after the data is copied from
 /// the userspace.
 macro_rules! instrument_get_user {
-($to:expr) => {
-let mut __v: u64;
-let mut __tmp: u64 = ($to) as u64;
-kmsan_unpoison_memory(core::ptr::addr_of_mut!(__tmp) as *const (), core::mem::size_of::<u64>() as u64);
-let __v2: u64 = __tmp;
-$to = __v2;
-__v = __v2;
-};
+    ($to:expr) => {
+        let mut __v: u64;
+        let mut __tmp: u64 = ($to) as u64;
+        kmsan_unpoison_memory(
+            core::ptr::addr_of_mut!(__tmp) as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let __v2: u64 = __tmp;
+        $to = __v2;
+        __v = __v2;
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! untagged_addr {
-($addr:expr) => {
-$addr
-};
+    ($addr:expr) => {
+        $addr
+    };
 }
 
 unsafe extern "C" {
@@ -2478,104 +2502,135 @@ unsafe extern "llvm-intrinsic" {
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn should_fail_usercopy() -> bool {
-false
+    false
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
 // @word: The word to search
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_strncpy_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym strncpy_from_user, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_strncpy_from_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym strncpy_from_user,
+    options(att_syntax),
+);
 
-fn kmsan_unpoison_memory(address: *const (), size: u64) {
-}
+fn kmsan_unpoison_memory(address: *const (), size: u64) {}
 
 #[inline(always)]
 fn task_size_max() -> u64 {
-let mut ret: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tmovq ${2},{0:r}\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (16*32+16)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tmovq ${3},{0:r}\n775:\n.popsection\n\n# {1}", lateout(reg) __t0, const 0 as i32, const 140737488351232 as u64, const 72057594037923840 as u64, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-ret
+    let mut ret: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tmovq ${2},{0:r}\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (16*32+16)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tmovq ${3},{0:r}\n775:\n.popsection\n\n# {1}",
+            lateout(reg) ret,
+            const 0i32,
+            const 140737488351232u64,
+            const 72057594037923840u64,
+            options(nostack, att_syntax),
+        );
+    }
+    ret
 }
 
-fn might_fault() {
-}
+fn might_fault() {}
 
-fn check_object_size(ptr: *const (), n: u64, to_user: bool) {
-}
+fn check_object_size(ptr: *const (), n: u64, to_user: bool) {}
 
 #[inline(always)]
 fn clac() {
-unsafe {
-core::arch::asm!("# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 9*32+20)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tclac\n775:\n.popsection\n", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 9*32+20)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tclac\n775:\n.popsection\n",
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
 fn stac() {
-unsafe {
-core::arch::asm!("# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 9*32+20)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tstac\n775:\n.popsection\n", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 9*32+20)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tstac\n775:\n.popsection\n",
+            options(nostack, att_syntax),
+        );
+    }
 }
 
-fn mask_user_address(mut ptr: *const ()) -> *mut () {
-let mut ret: *mut () = unsafe { core::mem::zeroed() };
-let mut __v0: u64;
-let mut __ret: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection", lateout(reg) __t0, const 81985529216486895 as u64, const 8 as u64, options(pure, nomem, nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v0 = __ret;
-unsafe {
-let __t1: u64;
-core::arch::asm!("cmp {1:r},{0:r}\n\tcmova {1:r},{0:r}", inlateout(reg) ptr as u64 => __t1, in(reg) __v0 as u64, options(pure, nomem, nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u64, *mut ()>(__t1 as u64) };
-}
-ret
+fn mask_user_address(ptr: *const ()) -> *mut () {
+    let mut ret: *mut () = core::ptr::null_mut();
+    let mut __v0: u64;
+    let mut __ret: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection",
+            lateout(reg) __ret,
+            const 81985529216486895u64,
+            const 8u64,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    __v0 = __ret;
+    unsafe {
+        core::arch::asm!(
+            "cmp {1:r},{0:r}\n\tcmova {1:r},{0:r}",
+            inlateout(reg) ptr => ret,
+            in(reg) __v0,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    ret
 }
 
 fn __access_ok(ptr: *const (), size: u64) -> bool {
-if (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(size <= _AC!() << 12i32) }) && size <= _AC!() << 12i32 {
-let mut __v0: u64;
-let mut __ret: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection", lateout(reg) __t0, const 81985529216486895 as u64, const 8 as u64, options(pure, nomem, nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v0 = __ret;
-return (ptr as u64) <= __v0;
-} else {
-let sum: u64 = size.wrapping_add(ptr as u64);
-let mut __v1: u64;
-let mut __ret: u64 = 0;
-unsafe {
-let __t1: u64;
-core::arch::asm!("mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection", lateout(reg) __t1, const 81985529216486895 as u64, const 8 as u64, options(pure, nomem, nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-__v1 = __ret;
-return sum <= __v1 && sum >= (ptr as u64);
-}
+    if (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(size <= PAGE_SIZE!()) })
+        && size <= PAGE_SIZE!() {
+        let mut __v0: u64;
+        let mut __ret: u64 = 0;
+        unsafe {
+            core::arch::asm!(
+                "mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection",
+                lateout(reg) __ret,
+                const 81985529216486895u64,
+                const 8u64,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+        __v0 = __ret;
+        return (((ptr as u64) <= __v0) as i64) != 0;
+    } else {
+        let sum: u64 = size.wrapping_add(ptr as u64);
+        let mut __v1: u64;
+        let mut __ret: u64 = 0;
+        unsafe {
+            core::arch::asm!(
+                "mov ${1},{0:r}\n1:\n.pushsection runtime_ptr_USER_PTR_MAX,\"a\"\n\t.long 1b - {2} - .\n.popsection",
+                lateout(reg) __ret,
+                const 81985529216486895u64,
+                const 8u64,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+        __v1 = __ret;
+        return ((sum <= __v1) as i64) != 0 && sum >= (ptr as u64);
+    }
 }
 
 // This is the smallest unsigned integer type that can fit a value
@@ -2618,17 +2673,19 @@ struct __large_struct {
     buf: [u64; 100],
 }
 
-
 #[inline(always)]
 fn user_access_begin(ptr: *const (), len: u64) -> bool {
-if unlikely!(access_ok__2!(ptr, len) == 0) != 0 {
-return false;
-}
-stac();
-unsafe {
-core::arch::asm!("# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence\n775:\n.popsection\n", options(nostack, att_syntax));
-}
-true
+    if unlikely!(!(access_ok__2!(ptr, len) != 0)) != 0 {
+        return false;
+    }
+    stac();
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence\n775:\n.popsection\n",
+            options(nostack, att_syntax),
+        );
+    }
+    true
 }
 
 #[repr(C)]
@@ -2638,22 +2695,19 @@ struct word_at_a_time {
     high_bits: u64,
 }
 
-
 fn has_zero(a: u64, bits: &mut u64, c: &word_at_a_time) -> u64 {
-let mask: u64 = a.wrapping_sub(unsafe { (*(c as *const word_at_a_time)).one_bits }) & !a & unsafe { (*(c as *const word_at_a_time)).high_bits };
-unsafe {
-*(bits as *mut u64) = mask;
-}
-mask
+    let mask: u64 = a.wrapping_sub((*c).one_bits) & !a & (*c).high_bits;
+    *bits = mask;
+    mask
 }
 
 fn prep_zero_mask(a: u64, bits: u64, c: &word_at_a_time) -> u64 {
-bits
+    bits
 }
 
 fn zero_bytemask(mut bits: u64) -> u64 {
-bits = bits.wrapping_sub(1) & !bits;
-bits >> 7i32
+    bits = bits.wrapping_sub(1) & !bits;
+    bits >> 7i32
 }
 
 // Do a strncpy, return length of string without final '\0'.
@@ -2661,153 +2715,163 @@ bits >> 7i32
 // hit it), 'max' is the address space maximum (and we return
 // -EFAULT if we hit it).
 #[inline(always)]
-fn do_strncpy_from_user(dst: *mut u8, mut src: *const u8, count: u64, mut max: u64) -> i64 {
-let mut x_u8__: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u8 = core::ptr::addr_of_mut!(x_u8__) as *mut u8;
-let mut __gu_val: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u8 = core::ptr::addr_of_mut!(__gu_val) as *mut u8;
-let mut c: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u8 = core::ptr::addr_of_mut!(c) as *mut u8;
-let mut __gu_val: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u64 = core::ptr::addr_of_mut!(__gu_val) as *mut u64;
-let mut mask: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u64 = core::ptr::addr_of_mut!(mask) as *mut u64;
-let mut data: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u64 = core::ptr::addr_of_mut!(data) as *mut u64;
-let mut c: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u64 = core::ptr::addr_of_mut!(c) as *mut u64;
-let mut res: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u64 = core::ptr::addr_of_mut!(res) as *mut u64;
-let mut constants: core::mem::MaybeUninit<word_at_a_time> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut word_at_a_time = core::ptr::addr_of_mut!(constants) as *mut word_at_a_time;
-unsafe {
-core::ptr::write(__slate_slot_17, word_at_a_time { one_bits: REPEAT_BYTE!(1i32), high_bits: REPEAT_BYTE!(128i32) });
-core::ptr::write(__slate_slot_16, 0u64);
-'__join_4: {
-loop {
-if max >= (core::mem::size_of::<u64>() as u64) {
-let __slate_auto_bytes_3 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-// Fall back to byte-at-a-time if we get a page fault
-loop {
-let __slate_auto_bytes = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-loop {
-__chk_user_ptr!();
-let mut __slate_asm_target: bool = false;
-let __t1: u64;
-core::arch::asm!("\n1:\tmovq ({1:r}),{0:r}\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long ({2}) - .\n .long 3 \n .popsection\n", lateout(reg) __t1, in(reg) (src.wrapping_offset(*__slate_slot_16 as isize) as *mut u64) as *mut __large_struct, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-*__slate_slot_12 = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-if __slate_asm_target {
-break '__join_4;
-} else {
-instrument_get_user!(*__slate_slot_12);
-if true {
-break;
-}
-}
-}
-*__slate_slot_15 = *__slate_slot_12;
-if true {
-if false {
-break '__join_4;
-} else {
-if true {
-break;
-}
-}
-}
-}
-// Note that we mask out the bytes following the NUL. This is
-// important to do because string oblivious code may read past
-// the NUL. For those routines, we don't want to give them
-// potentially random bytes after the NUL in `src`.
-//
-// One example of such code is BPF map keys. BPF treats map keys
-// as an opaque set of bytes. Without the post-NUL mask, any BPF
-// maps keyed by strings returned from strncpy_from_user() may
-// have multiple entries for semantically identical strings.
-if has_zero(*__slate_slot_15, &mut (*core::ptr::addr_of_mut!(*__slate_slot_14)), &(*core::ptr::addr_of!(*__slate_slot_17))) != 0 {
-break;
-} else {
-*(dst.wrapping_offset(*__slate_slot_16 as isize) as *mut u64) = *__slate_slot_15;
-let __v10: u64 = *__slate_slot_16;
-*__slate_slot_16 = __v10.wrapping_add(core::mem::size_of::<u64>() as u64);
-max = max.wrapping_sub(core::mem::size_of::<u64>() as u64);
-}
-} else {
-break '__join_4;
-}
-}
-*__slate_slot_14 = prep_zero_mask(*__slate_slot_15, *__slate_slot_14, &(*core::ptr::addr_of!(*__slate_slot_17)));
-*__slate_slot_14 = create_zero_mask!(*__slate_slot_14);
-*__slate_slot_13 = zero_bytemask(*__slate_slot_14);
-*(dst.wrapping_offset(*__slate_slot_16 as isize) as *mut u64) = *__slate_slot_15 & *__slate_slot_13;
-return (*__slate_slot_16).wrapping_add(find_zero!(*__slate_slot_14)) as i64;
-}
-'__join_0: {
-while max != 0 {
-let __slate_auto_bytes_2 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 1usize);
-loop {
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-loop {
-__chk_user_ptr!();
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-let mut __slate_asm_target: bool = false;
-let __t0: u32;
-core::arch::asm!("\n1:\tmovb ({1:r}),{0:l}\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long ({2}) - .\n .long 3 \n .popsection\n", lateout(reg) __t0, in(reg) src.wrapping_offset(*__slate_slot_16 as isize) as *mut __large_struct, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-*__slate_slot_4 = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-if __slate_asm_target {
-break '__join_0;
-} else {
-*__slate_slot_5 = *__slate_slot_4;
-instrument_get_user__3!(*__slate_slot_5);
-if true {
-break;
-}
-}
-}
-*__slate_slot_6 = *__slate_slot_5;
-if true {
-if false {
-break '__join_0;
-} else {
-if true {
-break;
-}
-}
-}
-}
-*dst.wrapping_offset(*__slate_slot_16 as isize) = *__slate_slot_6;
-if *__slate_slot_6 == 0 {
-return *__slate_slot_16 as i64;
-} else {
-let __v3: u64 = *__slate_slot_16;
-*__slate_slot_16 = __v3.wrapping_add(1);
-max = max.wrapping_sub(1);
-}
-}
-// Uhhuh. We hit 'max'. But was that the user-specified maximum
-// too? If so, that's ok - we got as much as the user asked for.
-if *__slate_slot_16 >= count {
-return *__slate_slot_16 as i64;
-}
-// Nope: we hit the address space limit, and we still had more
-// characters the caller would have wanted. That's an EFAULT.
-}
-return 14i32.wrapping_neg() as i64;
-}
+fn do_strncpy_from_user(dst: *mut u8, src: *const u8, count: u64, mut max: u64) -> i64 {
+    let constants: word_at_a_time = word_at_a_time {
+        one_bits: REPEAT_BYTE!(0x01i32),
+        high_bits: REPEAT_BYTE!(0x80i32),
+    };
+    let mut res: u64 = 0;
+    let mut x_u8___1: u8 = 0;
+    let mut __gu_val_1: u8 = 0;
+    let mut c_1: u8 = 0;
+    let mut x_u8__: u8 = 0;
+    // Fall back to byte-at-a-time if we get a page fault
+    let mut __gu_val: u64 = 0;
+    let mut mask: u64 = 0;
+    let mut data: u64 = 0;
+    let mut c: u64 = 0;
+    '__join_4: {
+        loop {
+            if max >= (core::mem::size_of::<u64>() as u64) {
+                let __slate_auto_bytes = (core::ptr::addr_of_mut!(c) as *mut u64)
+                    as *mut u8;
+                unsafe {
+                    core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize)
+                };
+                let __slate_auto_bytes = (core::ptr::addr_of_mut!(data) as *mut u64)
+                    as *mut u8;
+                unsafe {
+                    core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize)
+                };
+                let __slate_auto_bytes = (core::ptr::addr_of_mut!(mask) as *mut u64)
+                    as *mut u8;
+                unsafe {
+                    core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize)
+                };
+                let __slate_auto_bytes = (core::ptr::addr_of_mut!(__gu_val) as *mut u64)
+                    as *mut u8;
+                unsafe {
+                    core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize)
+                };
+                __chk_user_ptr!();
+                let mut __slate_asm_target: bool = false;
+                unsafe {
+                    core::arch::asm!(
+                        "\n1:\tmovq ({1:r}),{0:r}\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long ({2}) - .\n .long 3 \n .popsection\n",
+                        lateout(reg) __gu_val,
+                        in(reg) (src.wrapping_offset(res as isize) as *mut u64)
+                            as *mut __large_struct,
+                        label {
+                            __slate_asm_target = true;
+                        },
+                        options(nostack, att_syntax),
+                    );
+                }
+                if __slate_asm_target {
+                    break '__join_4;
+                } else {
+                    instrument_get_user!(__gu_val);
+                    c = __gu_val as u64;
+                    if false {
+                        break '__join_4;
+                    } else {
+                        // Note that we mask out the bytes following the NUL. This is
+                        // important to do because string oblivious code may read past
+                        // the NUL. For those routines, we don't want to give them
+                        // potentially random bytes after the NUL in `src`.
+                        //
+                        // One example of such code is BPF map keys. BPF treats map keys
+                        // as an opaque set of bytes. Without the post-NUL mask, any BPF
+                        // maps keyed by strings returned from strncpy_from_user() may
+                        // have multiple entries for semantically identical strings.
+                        if has_zero(c, &mut data, &constants) != 0 {
+                            break;
+                        } else {
+                            unsafe {
+                                *(dst.wrapping_offset(res as isize) as *mut u64) = c;
+                            }
+                            res = res.wrapping_add(core::mem::size_of::<u64>() as u64);
+                            max = max.wrapping_sub(core::mem::size_of::<u64>() as u64);
+                        }
+                    }
+                }
+            } else {
+                break '__join_4;
+            }
+        }
+        data = prep_zero_mask(c, data, &constants);
+        data = create_zero_mask!(data);
+        mask = zero_bytemask(data);
+        unsafe {
+            *(dst.wrapping_offset(res as isize) as *mut u64) = c & mask;
+        }
+        return res.wrapping_add(find_zero!(data)) as i64;
+    }
+    '__join_0: {
+        while max != 0 {
+            let __slate_auto_bytes = (core::ptr::addr_of_mut!(c_1) as *mut u8)
+                as *mut u8;
+            unsafe {
+                core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize)
+            };
+            let __slate_auto_bytes = (core::ptr::addr_of_mut!(__gu_val_1) as *mut u8)
+                as *mut u8;
+            unsafe {
+                core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize)
+            };
+            __chk_user_ptr!();
+            let __slate_auto_bytes = (core::ptr::addr_of_mut!(x_u8___1) as *mut u8)
+                as *mut u8;
+            unsafe {
+                core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize)
+            };
+            let mut __slate_asm_target: bool = false;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "\n1:\tmovb ({1:r}),{0:l}\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long ({2}) - .\n .long 3 \n .popsection\n",
+                        lateout(reg) __t0,
+                        in(reg) src.wrapping_offset(res as isize) as *mut __large_struct,
+                        label {
+                            __slate_asm_target = true;
+                        },
+                        options(nostack, att_syntax),
+                    );
+                }
+                x_u8___1 = __t0 as u8;
+            }
+            if __slate_asm_target {
+                break '__join_0;
+            } else {
+                __gu_val_1 = x_u8___1;
+                instrument_get_user__3!(__gu_val_1);
+                c_1 = __gu_val_1 as u8;
+                if false {
+                    break '__join_0;
+                } else {
+                    unsafe {
+                        *dst.wrapping_offset(res as isize) = c_1;
+                    }
+                    if c_1 == 0 {
+                        return res as i64;
+                    } else {
+                        res = res.wrapping_add(1);
+                        max = max.wrapping_sub(1);
+                    }
+                }
+            }
+        }
+        // Uhhuh. We hit 'max'. But was that the user-specified maximum
+        // too? If so, that's ok - we got as much as the user asked for.
+        if res >= count {
+            return res as i64;
+        } else {
+            // Nope: we hit the address space limit, and we still had more
+            // characters the caller would have wanted. That's an EFAULT.
+        }
+    }
+    EFAULT.wrapping_neg() as i64
 }
 
 /// strncpy_from_user: - Copy a NUL terminated string from userspace.
@@ -2829,48 +2893,52 @@ return 14i32.wrapping_neg() as i64;
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.strncpy_from_user.strncpy_from_user")]
 extern "C" fn strncpy_from_user(dst: *mut u8, mut src: *const u8, count: i64) -> i64 {
-let mut max_addr: u64 = 0;
-let mut src_addr: u64 = 0;
-might_fault();
-if should_fail_usercopy() {
-return 14i32.wrapping_neg() as i64;
-}
-if unlikely!(count <= 0) != 0 {
-return 0;
-}
-kasan_check_write(dst as *const (), count as u32);
-check_object_size(dst as *const (), count as u64, false);
-if can_do_masked_user_access!() != 0 {
-let mut retval: i64 = 0;
-let mut __v0: *const u8;
-let mut __masked_ptr: *const u8 = src;
-__masked_ptr = mask_user_address(__masked_ptr as *const ()) as *const u8;
-__uaccess_begin!();
-__v0 = __masked_ptr;
-src = __v0;
-retval = do_strncpy_from_user(dst, src, count as u64, count as u64);
-__uaccess_end!();
-return retval;
-}
-max_addr = task_size_max();
-src_addr = untagged_addr!(src) as u64;
-if likely!(src_addr < max_addr) != 0 {
-let mut max: u64 = max_addr.wrapping_sub(src_addr);
-let mut retval: i64 = 0;
-// Truncate 'max' to the user-specified limit, so that
-// we only have one limit we need to check in the loop
-if max > (count as u64) {
-max = count as u64;
-}
-if user_access_begin(src as *const (), max) {
-retval = do_strncpy_from_user(dst, src, count as u64, max);
-__uaccess_end!();
-return retval;
-}
-}
-14i32.wrapping_neg() as i64
+    let mut max_addr: u64 = 0;
+    let mut src_addr: u64 = 0;
+    might_fault();
+    if should_fail_usercopy() {
+        return EFAULT.wrapping_neg() as i64;
+    }
+    if unlikely!(count <= 0) != 0 {
+        return 0;
+    }
+    kasan_check_write(dst as *const (), count as u32);
+    check_object_size(dst as *const (), count as u64, false);
+    if can_do_masked_user_access!() != 0 {
+        let mut retval: i64 = 0;
+        let mut __v0: *const u8;
+        let mut __masked_ptr: *const u8 = src;
+        __masked_ptr = mask_user_address(__masked_ptr as *const ()) as *const u8;
+        __uaccess_begin!();
+        __v0 = __masked_ptr;
+        src = __v0;
+        retval = do_strncpy_from_user(dst, src, count as u64, count as u64);
+        __uaccess_end!();
+        return retval;
+    }
+    max_addr = task_size_max();
+    src_addr = untagged_addr!(src) as u64;
+    if likely!(src_addr < max_addr) != 0 {
+        let mut max: u64 = max_addr.wrapping_sub(src_addr);
+        let mut retval: i64 = 0;
+        // Truncate 'max' to the user-specified limit, so that
+        // we only have one limit we need to check in the loop
+        if max > (count as u64) {
+            max = count as u64;
+        }
+        if user_access_begin(src as *const (), max) {
+            retval = do_strncpy_from_user(dst, src, count as u64, max);
+            __uaccess_end!();
+            return retval;
+        }
+    }
+    EFAULT.wrapping_neg() as i64
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_strncpy_from_user_485: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u8, i64) -> i64>, *mut ()>(Some(strncpy_from_user)) };
+static mut __UNIQUE_ID_addressable_strncpy_from_user_485: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u8, i64) -> i64>, *mut ()>(
+        Some(strncpy_from_user),
+    )
+};

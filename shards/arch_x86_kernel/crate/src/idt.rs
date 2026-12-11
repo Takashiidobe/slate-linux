@@ -53,13 +53,6 @@
 //! # chars in a path name including nul
 //! The generic version tends to create spurious ENDBR instructions under
 //! certain conditions.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! container_of - cast a member of a structure out to the containing structure
 //! @ptr:	the pointer to the member.
 //! @type:	the type of the container struct this is embedded in.
@@ -397,9 +390,6 @@
 //! at _least_ "jiffies" - so "jiffies+1" had better still
 //! be positive.
 //! Subtract two ktime_t variables. rem = lhs -rhs:
-//! IDT vectors usable for external interrupt sources start at 0x20.
-//! (0x80 is the syscall vector, 0x30-0x3f are for ISA)
-//! Single page reserved for the readonly IDT mapping:
 //! Macro to enforce the same ordering and stack sizes
 //! MXCSR will be initialized
 //! mprotect needs to preserve PAT and encryption bits when updating
@@ -692,9 +682,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -6731,66 +6718,100 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE {
-() => {
-((core::mem::size_of::<[idt_data; 1]>() as u64) / (core::mem::size_of::<idt_data>() as u64)).wrapping_add(__must_be_array__5!() as u64)
-};
+macro_rules! ARRAY_SIZE__10 {
+    () => {
+        ((core::mem::size_of::<[idt_data; 2]>() as u64)
+                / (core::mem::size_of::<idt_data>() as u64))
+            .wrapping_add(__must_be_array__6!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__2 {
-() => {
-((core::mem::size_of::<[idt_data; 1]>() as u64) / (core::mem::size_of::<idt_data>() as u64)).wrapping_add(__must_be_array__12!() as u64)
-};
+macro_rules! ARRAY_SIZE__19 {
+    () => {
+        ((core::mem::size_of::<[idt_data; 1]>() as u64)
+                / (core::mem::size_of::<idt_data>() as u64))
+            .wrapping_add(__must_be_array__18!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__5 {
-() => {
-((core::mem::size_of::<[idt_data; 19]>() as u64) / (core::mem::size_of::<idt_data>() as u64)).wrapping_add(__must_be_array__13!() as u64)
-};
+macro_rules! ARRAY_SIZE__21 {
+    () => {
+        ((core::mem::size_of::<[idt_data; 1]>() as u64)
+                / (core::mem::size_of::<idt_data>() as u64))
+            .wrapping_add(__must_be_array__8!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__13 {
-() => {
-((core::mem::size_of::<[idt_data; 2]>() as u64) / (core::mem::size_of::<idt_data>() as u64)).wrapping_add(__must_be_array__16!() as u64)
-};
+macro_rules! ARRAY_SIZE__24 {
+    () => {
+        ((core::mem::size_of::<[idt_data; 19]>() as u64)
+                / (core::mem::size_of::<idt_data>() as u64))
+            .wrapping_add(__must_be_array__15!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__16 {
-() => {
-((core::mem::size_of::<[idt_data; 12]>() as u64) / (core::mem::size_of::<idt_data>() as u64)).wrapping_add(__must_be_array__21!() as u64)
-};
+macro_rules! ARRAY_SIZE__25 {
+    () => {
+        ((core::mem::size_of::<[idt_data; 12]>() as u64)
+                / (core::mem::size_of::<idt_data>() as u64))
+            .wrapping_add(__must_be_array__12!() as u64)
+    };
 }
 
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+macro_rules! BIT_WORD {
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__8 {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_186>() as i32
-};
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__62 {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_186>() as i32
+    };
+}
+
+/// Single page reserved for the readonly IDT mapping:
+macro_rules! CPU_ENTRY_AREA_RO_IDT {
+    () => {
+        4u64.wrapping_neg() << 39i32
+    };
+}
+
+const FIRST_EXTERNAL_VECTOR: i32 = 0x20i32;
+
+const FIRST_SYSTEM_VECTOR: i32 = 0xebi32;
+
+macro_rules! GENMASK_INPUT_CHECK__5 {
+    () => {
+        BUILD_BUG_ON_ZERO__62!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -6801,56 +6822,98 @@ core::mem::size_of::<__SlateRecord_find_h_186>() as i32
 /// - GENMASK(15, 20): wrong argument order
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__3 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__8!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+macro_rules! GENMASK_TYPE__4 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__5!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 macro_rules! GENMASK__5 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__3!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__4!(u64, $h, $l)
+    };
+}
+
+macro_rules! IDT_ALIGN {
+    () => {
+        8i32.wrapping_mul(1i32.wrapping_add(1i32))
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const NUM_EXCEPTION_VECTORS: i32 = 32i32;
+
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
 macro_rules! VIRTUAL_BUG_ON {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! _AC__2 {
-() => {
-18446744071562067968u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
 macro_rules! _AT {
-($T:ty, $X:expr) => {
-($X) as $T
-};
+    ($T:ty, $X:expr) => {
+        ($X) as $T
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xffffffff80000000u64
+    };
+}
+
+macro_rules! __KERNEL_CS {
+    () => {
+        2i32.wrapping_mul(8i32)
+    };
+}
+
+macro_rules! __START_KERNEL_map {
+    () => {
+        _AC__2!()
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -6860,39 +6923,39 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__5 {
-() => {
-core::mem::size_of::<__SlateRecord_idt_c_240>() as i32
-};
+macro_rules! __must_be_array__6 {
+    () => {
+        core::mem::size_of::<__SlateRecord_idt_c_227>() as i32
+    };
+}
+
+macro_rules! __must_be_array__8 {
+    () => {
+        core::mem::size_of::<__SlateRecord_idt_c_240>() as i32
+    };
 }
 
 macro_rules! __must_be_array__12 {
-() => {
-core::mem::size_of::<__SlateRecord_idt_c_267>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_idt_c_299>() as i32
+    };
 }
 
-macro_rules! __must_be_array__13 {
-() => {
-core::mem::size_of::<__SlateRecord_idt_c_237>() as i32
-};
+macro_rules! __must_be_array__15 {
+    () => {
+        core::mem::size_of::<__SlateRecord_idt_c_237>() as i32
+    };
 }
 
-macro_rules! __must_be_array__16 {
-() => {
-core::mem::size_of::<__SlateRecord_idt_c_227>() as i32
-};
-}
-
-macro_rules! __must_be_array__21 {
-() => {
-core::mem::size_of::<__SlateRecord_idt_c_299>() as i32
-};
+macro_rules! __must_be_array__18 {
+    () => {
+        core::mem::size_of::<__SlateRecord_idt_c_267>() as i32
+    };
 }
 
 /// __pa_symbol should be used for C visible symbols.
@@ -6904,15 +6967,15 @@ core::mem::size_of::<__SlateRecord_idt_c_299>() as i32
 /// case properly. Once all supported versions of gcc understand it, we can
 /// remove this Voodoo magic stuff. (i.e. once gcc3.x is deprecated)
 macro_rules! __pa_symbol {
-($x:expr) => {
-__phys_addr_symbol(__phys_reloc_hide!(($x) as u64))
-};
+    ($x:expr) => {
+        __phys_addr_symbol(__phys_reloc_hide!(($x) as u64))
+    };
 }
 
 macro_rules! __phys_reloc_hide {
-($x:expr) => {
-$x
-};
+    ($x:expr) => {
+        $x
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -6938,21 +7001,25 @@ $x
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 /// ffz - find first zero bit in word
@@ -6960,55 +7027,57 @@ RELOC_HIDE!(($val) as *mut (), 0i32)
 ///
 /// Undefined if no zero exists, so code should check against ~0UL first.
 macro_rules! ffz {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ((!$word).trailing_zeros() as i32) as u64 } else { variable_ffz($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ((!$word).trailing_zeros() as i32) as u64
+        } else {
+            variable_ffz($word)
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! load_idt {
-($dtr:expr) => {
-native_load_idt(($dtr) as *const desc_ptr);
-};
+    ($dtr:expr) => {
+        native_load_idt(($dtr) as *const desc_ptr);
+    };
 }
 
 macro_rules! load_idt__2 {
-($dtr:expr) => {
-native_load_idt($dtr);
-};
+    ($dtr:expr) => {
+        native_load_idt($dtr);
+    };
 }
 
 macro_rules! lockdep_assert_irqs_disabled {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -7019,38 +7088,39 @@ while false {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! write_idt_entry {
-($dt:expr, $entry:expr, $g:expr) => {
-native_write_idt_entry($dt, ($entry) as i32, ($g) as *const gate_struct);
-};
+    ($dt:expr, $entry:expr, $g:expr) => {
+        native_write_idt_entry($dt, ($entry) as i32, ($g) as *const gate_struct);
+    };
 }
 
 unsafe extern "C" {
     static mut phys_base: u64;
-    static mut early_idt_handler_array: [[u8; 13]; 32];
+    static early_idt_handler_array: [[u8; 13]; 32];
     static mut __default_kernel_pte_mask: u64;
     static mut __ia32_enabled: bool;
     static mut system_vectors: [u64; 0];
@@ -7112,19 +7182,15 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_186 {
-}
-
+struct __SlateRecord_find_h_186 {}
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -7248,98 +7314,134 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @var: variable to assert on
 // @mask: only check for modifications to bits set in @mask
 #[inline(always)]
-fn arch_set_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock orb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) ((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_set_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock orb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) 1i32 << (nr & 7i64),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[inline(always)]
-fn arch_test_and_set_bit(mut nr: i64, mut addr: *mut u64) -> bool {
-let mut __v0: bool;
-let mut c: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!("lock  btsq  {2:r}, ({0:r})\nsetc {1}", in(reg) addr, lateout(reg_byte) __t0, in(reg) nr as u64, options(nostack, att_syntax));
-c = (__t0 as u8) != 0;
-}
-__v0 = c;
-__v0
+fn arch_test_and_set_bit(nr: i64, addr: *mut u64) -> bool {
+    let mut __v0: bool;
+    let mut c: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {2:r}, ({0:r})\nsetc {1}",
+                in(reg) addr,
+                lateout(reg_byte) __t0,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        c = __t0 != 0;
+    }
+    __v0 = c;
+    __v0
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_idt_c_227 {
-}
-
+struct __SlateRecord_idt_c_227 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_idt_c_237 {
-}
-
+struct __SlateRecord_idt_c_237 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_idt_c_240 {
-}
-
+struct __SlateRecord_idt_c_240 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_idt_c_267 {
-}
-
+struct __SlateRecord_idt_c_267 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_idt_c_299 {
-}
+struct __SlateRecord_idt_c_299 {}
 
+const GATE_INTERRUPT: u32 = 14;
 
 type __SlateImage_idt_descr = desc_ptr;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C, align(4096))]
 struct __SlateAlign4096<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign4096<T> {
-}
+unsafe impl<T> Sync for __SlateAlign4096<T> {}
 
 mod __slate_bits {
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits25U0 {
-        #[bits(3)]
-        pub ist: u16,
-        #[bits(5)]
-        pub zero: u16,
-        #[bits(5)]
-        pub r#type: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
+        pub bytes: [u8; 2],
+    }
+}
+
+impl __slate_bits::__SlateBits25U0 {
+    const fn __get_ist(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 3) as u16
+    }
+    const fn __set_ist(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 3, value as u128)
+    }
+    const fn __get_zero(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 3, 5) as u16
+    }
+    const fn __set_zero(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 3, 5, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 5) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 5, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
     }
 }
 
@@ -7349,56 +7451,59 @@ mod __slate_bits {
 // Undefined if no bit exists, so code should check against 0 first.
 #[inline(always)]
 fn variable_ffz(word: u64) -> u64 {
-variable__ffs(!word)
+    variable__ffs(!word)
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}", const 2 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}",
+                    const 2i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -7417,28 +7522,34 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn set_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_set_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn test_and_set_bit(nr: i64, addr: *mut u64) -> bool {
-kcsan_mb!();
-instrument_atomic_read_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_and_set_bit(nr, addr)
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_and_set_bit(nr, addr)
 }
 
 #[inline(always)]
 fn find_next_zero_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) | !GENMASK__5!(size.wrapping_sub(1), offset);
-return if val == !0 { size } else { ffz!(val) };
-}
-unsafe { _find_next_zero_bit(addr, size, offset) }
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) | !GENMASK__5!(size.wrapping_sub(1), offset);
+        return if val == !0 { size } else { ffz!(val) };
+    }
+    unsafe { _find_next_zero_bit(addr, size, offset) }
 }
 
 // same as for_each_clear_bit() but use bit as value to start with
@@ -7449,10 +7560,10 @@ unsafe { _find_next_zero_bit(addr, size, offset) }
 // @size: bitmap size in number of bits
 // @start: Starting bit for bitmap traversing, wrapping around the bitmap end
 fn __phys_addr_symbol(x: u64) -> u64 {
-let y: u64 = x.wrapping_sub(_AC__2!());
-// only check upper bounds since lower bounds will trigger carry
-VIRTUAL_BUG_ON!();
-y.wrapping_add(unsafe { phys_base })
+    let y: u64 = x.wrapping_sub(__START_KERNEL_map!());
+    // only check upper bounds since lower bounds will trigger carry
+    VIRTUAL_BUG_ON!();
+    y.wrapping_add(unsafe { phys_base })
 }
 
 // was written to (raised by CPU)
@@ -7475,14 +7586,12 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 // No need to mask any bits for !PAE
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct idt_bits {
     __slate_bits_0: __slate_bits::__SlateBits25U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7492,7 +7601,6 @@ struct idt_data {
     bits: idt_bits,
     addr: *const (),
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -7505,7 +7613,6 @@ struct gate_struct {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct desc_ptr {
@@ -7513,86 +7620,72 @@ struct desc_ptr {
     address: u64,
 }
 
-
 #[inline(always)]
 fn ia32_enabled() -> bool {
-unsafe { __ia32_enabled }
+    unsafe { __ia32_enabled }
 }
 
-fn native_write_idt_entry(idt__0: *mut gate_struct, entry: i32, gate: *const gate_struct) {
-unsafe { memcpy(idt__0.wrapping_offset(entry as isize) as *mut (), gate as *const (), core::mem::size_of::<gate_struct>() as u64) };
+fn native_write_idt_entry(
+    idt__0: *mut gate_struct,
+    entry: i32,
+    gate: *const gate_struct,
+) {
+    unsafe {
+        memcpy(
+            idt__0.wrapping_offset(entry as isize) as *mut (),
+            gate as *const (),
+            core::mem::size_of::<gate_struct>() as u64,
+        )
+    };
 }
 
 #[inline(always)]
-fn native_load_idt(mut dtr: *const desc_ptr) {
-unsafe {
-core::arch::asm!("lidt ({0:r})", in(reg) dtr, options(nostack, att_syntax));
-}
+fn native_load_idt(dtr: *const desc_ptr) {
+    unsafe {
+        core::arch::asm!("lidt ({0:r})", in(reg) dtr, options(nostack, att_syntax));
+    }
 }
 
 fn init_idt_data(data: *mut idt_data, n: u32, addr: *const ()) {
-loop {
-if unlikely!(n > 255) != 0 {
-loop {
-unsafe {
-core::arch::asm!("715: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 715b - ., 3; .popsection\n# {0}", const 715 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_init_idt_data_0, sym __slate_asm_string_init_idt_data_1, const 408 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe { memset(data as *mut (), 0i32, core::mem::size_of::<idt_data>() as u64) };
-unsafe {
-(*data).vector = n;
-}
-unsafe {
-(*data).addr = addr;
-}
-unsafe {
-(*data).segment = 16u32;
-}
-unsafe {
-(*data).bits.__slate_bits_0.__set_type(14u16);
-}
-unsafe {
-(*data).bits.__slate_bits_0.__set_p(1u16);
-}
+    if unlikely!(n > 0xff) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "715: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 715b - ., 3; .popsection\n# {0}",
+                const 715i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_init_idt_data_0,
+                sym __slate_asm_string_init_idt_data_1,
+                const 408i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe { memset(data as *mut (), 0i32, core::mem::size_of::<idt_data>() as u64) };
+    unsafe {
+        (*data).vector = n;
+        (*data).addr = addr;
+        (*data).segment = __KERNEL_CS!() as u32;
+    }
+    unsafe { (*data).bits.__slate_bits_0.__set_type(GATE_INTERRUPT as u16) };
+    unsafe { (*data).bits.__slate_bits_0.__set_p(1u16) };
 }
 
-fn idt_init_desc(gate: &mut gate_struct, d: *const idt_data) {
-let addr: u64 = (unsafe { (*d).addr }) as u64;
-unsafe {
-(*(gate as *mut gate_struct)).offset_low = addr as u16;
-}
-unsafe {
-(*(gate as *mut gate_struct)).segment = (*d).segment as u16;
-}
-unsafe {
-(*(gate as *mut gate_struct)).bits = (*d).bits;
-}
-unsafe {
-(*(gate as *mut gate_struct)).offset_middle = (addr >> 16i32) as u16;
-}
-unsafe {
-(*(gate as *mut gate_struct)).offset_high = (addr >> 32i32) as u32;
-}
-unsafe {
-(*(gate as *mut gate_struct)).reserved = 0;
-}
+fn idt_init_desc(gate: *mut gate_struct, d: *const idt_data) {
+    let addr: u64 = unsafe { (*d).addr as u64 };
+    unsafe {
+        (*gate).offset_low = addr as u16;
+        (*gate).segment = (*d).segment as u16;
+        (*gate).bits = (*d).bits;
+        (*gate).offset_middle = (addr >> 16i32) as u16;
+        (*gate).offset_high = (addr >> 32i32) as u32;
+        (*gate).reserved = 0;
+    }
 }
 
 // Interrupt gate
@@ -7606,545 +7699,827 @@ static mut idt_setup_done: bool = unsafe { core::mem::zeroed() };
 /// Early traps running on the DEFAULT_STACK because the other interrupt
 /// stacks work only after cpu_init().
 #[unsafe(link_section = ".init.rodata")]
-static early_idts: __SlateAlign16<[idt_data; 2]> = __SlateAlign16([{
-let mut __t0: idt_data = unsafe { core::mem::zeroed() };
-__t0.vector = 1u32;
-__t0.segment = 16u32;
-__t0.bits = {
-let mut __t1: idt_bits = unsafe { core::mem::zeroed() };
-__t1.__slate_bits_0.__set_ist(0u16);
-__t1.__slate_bits_0.__set_type(14u16);
-__t1.__slate_bits_0.__set_dpl(0u16);
-__t1.__slate_bits_0.__set_p(1u16);
-__t1
-};
-__t0.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_debug as *const ()) }) };
-__t0
-}, {
-let mut __t2: idt_data = unsafe { core::mem::zeroed() };
-__t2.vector = 3u32;
-__t2.segment = 16u32;
-__t2.bits = {
-let mut __t3: idt_bits = unsafe { core::mem::zeroed() };
-__t3.__slate_bits_0.__set_ist(0u16);
-__t3.__slate_bits_0.__set_type(14u16);
-__t3.__slate_bits_0.__set_dpl(3u16);
-__t3.__slate_bits_0.__set_p(1u16);
-__t3
-};
-__t2.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_int3 as *const ()) }) };
-__t2
-}]);
+static early_idts: __SlateAlign16<[idt_data; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: idt_data = unsafe { core::mem::zeroed() };
+            __t0.vector = 1u32;
+            __t0.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t0.bits = {
+                let mut __t1: idt_bits = unsafe { core::mem::zeroed() };
+                __t1.__slate_bits_0.__set_ist(0u16);
+                __t1.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t1.__slate_bits_0.__set_dpl(0x0u16);
+                __t1.__slate_bits_0.__set_p(1u16);
+                __t1
+            };
+            __t0.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_debug as *const (),
+                    ),
+                )
+            };
+            __t0
+        },
+        {
+            let mut __t2: idt_data = unsafe { core::mem::zeroed() };
+            __t2.vector = 3u32;
+            __t2.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t2.bits = {
+                let mut __t3: idt_bits = unsafe { core::mem::zeroed() };
+                __t3.__slate_bits_0.__set_ist(0u16);
+                __t3.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t3.__slate_bits_0.__set_dpl(0x3u16);
+                __t3.__slate_bits_0.__set_p(1u16);
+                __t3
+            };
+            __t2.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_int3 as *const (),
+                    ),
+                )
+            };
+            __t2
+        },
+    ],
+);
 
 /// The default IDT entries which are set up in trap_init() before
 /// cpu_init() is invoked. Interrupt stacks cannot be used at that point and
 /// the traps which use them are reinitialized with IST after cpu_init() has
 /// set up TSS.
 #[unsafe(link_section = ".init.rodata")]
-static def_idts: __SlateAlign16<[idt_data; 19]> = __SlateAlign16([{
-let mut __t0: idt_data = unsafe { core::mem::zeroed() };
-__t0.vector = 0u32;
-__t0.segment = 16u32;
-__t0.bits = {
-let mut __t1: idt_bits = unsafe { core::mem::zeroed() };
-__t1.__slate_bits_0.__set_ist(0u16);
-__t1.__slate_bits_0.__set_type(14u16);
-__t1.__slate_bits_0.__set_dpl(0u16);
-__t1.__slate_bits_0.__set_p(1u16);
-__t1
-};
-__t0.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_divide_error as *const ()) }) };
-__t0
-}, {
-let mut __t2: idt_data = unsafe { core::mem::zeroed() };
-__t2.vector = 2u32;
-__t2.segment = 16u32;
-__t2.bits = {
-let mut __t3: idt_bits = unsafe { core::mem::zeroed() };
-__t3.__slate_bits_0.__set_ist(2u16);
-__t3.__slate_bits_0.__set_type(14u16);
-__t3.__slate_bits_0.__set_dpl(0u16);
-__t3.__slate_bits_0.__set_p(1u16);
-__t3
-};
-__t2.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_nmi as *const ()) }) };
-__t2
-}, {
-let mut __t4: idt_data = unsafe { core::mem::zeroed() };
-__t4.vector = 5u32;
-__t4.segment = 16u32;
-__t4.bits = {
-let mut __t5: idt_bits = unsafe { core::mem::zeroed() };
-__t5.__slate_bits_0.__set_ist(0u16);
-__t5.__slate_bits_0.__set_type(14u16);
-__t5.__slate_bits_0.__set_dpl(0u16);
-__t5.__slate_bits_0.__set_p(1u16);
-__t5
-};
-__t4.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_bounds as *const ()) }) };
-__t4
-}, {
-let mut __t6: idt_data = unsafe { core::mem::zeroed() };
-__t6.vector = 6u32;
-__t6.segment = 16u32;
-__t6.bits = {
-let mut __t7: idt_bits = unsafe { core::mem::zeroed() };
-__t7.__slate_bits_0.__set_ist(0u16);
-__t7.__slate_bits_0.__set_type(14u16);
-__t7.__slate_bits_0.__set_dpl(0u16);
-__t7.__slate_bits_0.__set_p(1u16);
-__t7
-};
-__t6.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_invalid_op as *const ()) }) };
-__t6
-}, {
-let mut __t8: idt_data = unsafe { core::mem::zeroed() };
-__t8.vector = 7u32;
-__t8.segment = 16u32;
-__t8.bits = {
-let mut __t9: idt_bits = unsafe { core::mem::zeroed() };
-__t9.__slate_bits_0.__set_ist(0u16);
-__t9.__slate_bits_0.__set_type(14u16);
-__t9.__slate_bits_0.__set_dpl(0u16);
-__t9.__slate_bits_0.__set_p(1u16);
-__t9
-};
-__t8.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_device_not_available as *const ()) }) };
-__t8
-}, {
-let mut __t10: idt_data = unsafe { core::mem::zeroed() };
-__t10.vector = 9u32;
-__t10.segment = 16u32;
-__t10.bits = {
-let mut __t11: idt_bits = unsafe { core::mem::zeroed() };
-__t11.__slate_bits_0.__set_ist(0u16);
-__t11.__slate_bits_0.__set_type(14u16);
-__t11.__slate_bits_0.__set_dpl(0u16);
-__t11.__slate_bits_0.__set_p(1u16);
-__t11
-};
-__t10.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_coproc_segment_overrun as *const ()) }) };
-__t10
-}, {
-let mut __t12: idt_data = unsafe { core::mem::zeroed() };
-__t12.vector = 10u32;
-__t12.segment = 16u32;
-__t12.bits = {
-let mut __t13: idt_bits = unsafe { core::mem::zeroed() };
-__t13.__slate_bits_0.__set_ist(0u16);
-__t13.__slate_bits_0.__set_type(14u16);
-__t13.__slate_bits_0.__set_dpl(0u16);
-__t13.__slate_bits_0.__set_p(1u16);
-__t13
-};
-__t12.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_invalid_tss as *const ()) }) };
-__t12
-}, {
-let mut __t14: idt_data = unsafe { core::mem::zeroed() };
-__t14.vector = 11u32;
-__t14.segment = 16u32;
-__t14.bits = {
-let mut __t15: idt_bits = unsafe { core::mem::zeroed() };
-__t15.__slate_bits_0.__set_ist(0u16);
-__t15.__slate_bits_0.__set_type(14u16);
-__t15.__slate_bits_0.__set_dpl(0u16);
-__t15.__slate_bits_0.__set_p(1u16);
-__t15
-};
-__t14.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_segment_not_present as *const ()) }) };
-__t14
-}, {
-let mut __t16: idt_data = unsafe { core::mem::zeroed() };
-__t16.vector = 12u32;
-__t16.segment = 16u32;
-__t16.bits = {
-let mut __t17: idt_bits = unsafe { core::mem::zeroed() };
-__t17.__slate_bits_0.__set_ist(0u16);
-__t17.__slate_bits_0.__set_type(14u16);
-__t17.__slate_bits_0.__set_dpl(0u16);
-__t17.__slate_bits_0.__set_p(1u16);
-__t17
-};
-__t16.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_stack_segment as *const ()) }) };
-__t16
-}, {
-let mut __t18: idt_data = unsafe { core::mem::zeroed() };
-__t18.vector = 13u32;
-__t18.segment = 16u32;
-__t18.bits = {
-let mut __t19: idt_bits = unsafe { core::mem::zeroed() };
-__t19.__slate_bits_0.__set_ist(0u16);
-__t19.__slate_bits_0.__set_type(14u16);
-__t19.__slate_bits_0.__set_dpl(0u16);
-__t19.__slate_bits_0.__set_p(1u16);
-__t19
-};
-__t18.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_general_protection as *const ()) }) };
-__t18
-}, {
-let mut __t20: idt_data = unsafe { core::mem::zeroed() };
-__t20.vector = 15u32;
-__t20.segment = 16u32;
-__t20.bits = {
-let mut __t21: idt_bits = unsafe { core::mem::zeroed() };
-__t21.__slate_bits_0.__set_ist(0u16);
-__t21.__slate_bits_0.__set_type(14u16);
-__t21.__slate_bits_0.__set_dpl(0u16);
-__t21.__slate_bits_0.__set_p(1u16);
-__t21
-};
-__t20.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_spurious_interrupt_bug as *const ()) }) };
-__t20
-}, {
-let mut __t22: idt_data = unsafe { core::mem::zeroed() };
-__t22.vector = 16u32;
-__t22.segment = 16u32;
-__t22.bits = {
-let mut __t23: idt_bits = unsafe { core::mem::zeroed() };
-__t23.__slate_bits_0.__set_ist(0u16);
-__t23.__slate_bits_0.__set_type(14u16);
-__t23.__slate_bits_0.__set_dpl(0u16);
-__t23.__slate_bits_0.__set_p(1u16);
-__t23
-};
-__t22.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_coprocessor_error as *const ()) }) };
-__t22
-}, {
-let mut __t24: idt_data = unsafe { core::mem::zeroed() };
-__t24.vector = 17u32;
-__t24.segment = 16u32;
-__t24.bits = {
-let mut __t25: idt_bits = unsafe { core::mem::zeroed() };
-__t25.__slate_bits_0.__set_ist(0u16);
-__t25.__slate_bits_0.__set_type(14u16);
-__t25.__slate_bits_0.__set_dpl(0u16);
-__t25.__slate_bits_0.__set_p(1u16);
-__t25
-};
-__t24.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_alignment_check as *const ()) }) };
-__t24
-}, {
-let mut __t26: idt_data = unsafe { core::mem::zeroed() };
-__t26.vector = 19u32;
-__t26.segment = 16u32;
-__t26.bits = {
-let mut __t27: idt_bits = unsafe { core::mem::zeroed() };
-__t27.__slate_bits_0.__set_ist(0u16);
-__t27.__slate_bits_0.__set_type(14u16);
-__t27.__slate_bits_0.__set_dpl(0u16);
-__t27.__slate_bits_0.__set_p(1u16);
-__t27
-};
-__t26.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_simd_coprocessor_error as *const ()) }) };
-__t26
-}, {
-let mut __t28: idt_data = unsafe { core::mem::zeroed() };
-__t28.vector = 8u32;
-__t28.segment = 16u32;
-__t28.bits = {
-let mut __t29: idt_bits = unsafe { core::mem::zeroed() };
-__t29.__slate_bits_0.__set_ist(1u16);
-__t29.__slate_bits_0.__set_type(14u16);
-__t29.__slate_bits_0.__set_dpl(0u16);
-__t29.__slate_bits_0.__set_p(1u16);
-__t29
-};
-__t28.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_double_fault as *const ()) }) };
-__t28
-}, {
-let mut __t30: idt_data = unsafe { core::mem::zeroed() };
-__t30.vector = 1u32;
-__t30.segment = 16u32;
-__t30.bits = {
-let mut __t31: idt_bits = unsafe { core::mem::zeroed() };
-__t31.__slate_bits_0.__set_ist(3u16);
-__t31.__slate_bits_0.__set_type(14u16);
-__t31.__slate_bits_0.__set_dpl(0u16);
-__t31.__slate_bits_0.__set_p(1u16);
-__t31
-};
-__t30.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_debug as *const ()) }) };
-__t30
-}, {
-let mut __t32: idt_data = unsafe { core::mem::zeroed() };
-__t32.vector = 18u32;
-__t32.segment = 16u32;
-__t32.bits = {
-let mut __t33: idt_bits = unsafe { core::mem::zeroed() };
-__t33.__slate_bits_0.__set_ist(4u16);
-__t33.__slate_bits_0.__set_type(14u16);
-__t33.__slate_bits_0.__set_dpl(0u16);
-__t33.__slate_bits_0.__set_p(1u16);
-__t33
-};
-__t32.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_machine_check as *const ()) }) };
-__t32
-}, {
-let mut __t34: idt_data = unsafe { core::mem::zeroed() };
-__t34.vector = 21u32;
-__t34.segment = 16u32;
-__t34.bits = {
-let mut __t35: idt_bits = unsafe { core::mem::zeroed() };
-__t35.__slate_bits_0.__set_ist(0u16);
-__t35.__slate_bits_0.__set_type(14u16);
-__t35.__slate_bits_0.__set_dpl(0u16);
-__t35.__slate_bits_0.__set_p(1u16);
-__t35
-};
-__t34.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_control_protection as *const ()) }) };
-__t34
-}, {
-let mut __t36: idt_data = unsafe { core::mem::zeroed() };
-__t36.vector = 4u32;
-__t36.segment = 16u32;
-__t36.bits = {
-let mut __t37: idt_bits = unsafe { core::mem::zeroed() };
-__t37.__slate_bits_0.__set_ist(0u16);
-__t37.__slate_bits_0.__set_type(14u16);
-__t37.__slate_bits_0.__set_dpl(3u16);
-__t37.__slate_bits_0.__set_p(1u16);
-__t37
-};
-__t36.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_overflow as *const ()) }) };
-__t36
-}]);
+static def_idts: __SlateAlign16<[idt_data; 19]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: idt_data = unsafe { core::mem::zeroed() };
+            __t0.vector = 0u32;
+            __t0.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t0.bits = {
+                let mut __t1: idt_bits = unsafe { core::mem::zeroed() };
+                __t1.__slate_bits_0.__set_ist(0u16);
+                __t1.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t1.__slate_bits_0.__set_dpl(0x0u16);
+                __t1.__slate_bits_0.__set_p(1u16);
+                __t1
+            };
+            __t0.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_divide_error as *const (),
+                    ),
+                )
+            };
+            __t0
+        },
+        {
+            let mut __t2: idt_data = unsafe { core::mem::zeroed() };
+            __t2.vector = 2u32;
+            __t2.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t2.bits = {
+                let mut __t3: idt_bits = unsafe { core::mem::zeroed() };
+                __t3.__slate_bits_0.__set_ist(1i32.wrapping_add(1i32) as u16);
+                __t3.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t3.__slate_bits_0.__set_dpl(0x0u16);
+                __t3.__slate_bits_0.__set_p(1u16);
+                __t3
+            };
+            __t2.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_nmi as *const (),
+                    ),
+                )
+            };
+            __t2
+        },
+        {
+            let mut __t4: idt_data = unsafe { core::mem::zeroed() };
+            __t4.vector = 5u32;
+            __t4.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t4.bits = {
+                let mut __t5: idt_bits = unsafe { core::mem::zeroed() };
+                __t5.__slate_bits_0.__set_ist(0u16);
+                __t5.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t5.__slate_bits_0.__set_dpl(0x0u16);
+                __t5.__slate_bits_0.__set_p(1u16);
+                __t5
+            };
+            __t4.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_bounds as *const (),
+                    ),
+                )
+            };
+            __t4
+        },
+        {
+            let mut __t6: idt_data = unsafe { core::mem::zeroed() };
+            __t6.vector = 6u32;
+            __t6.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t6.bits = {
+                let mut __t7: idt_bits = unsafe { core::mem::zeroed() };
+                __t7.__slate_bits_0.__set_ist(0u16);
+                __t7.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t7.__slate_bits_0.__set_dpl(0x0u16);
+                __t7.__slate_bits_0.__set_p(1u16);
+                __t7
+            };
+            __t6.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_invalid_op as *const (),
+                    ),
+                )
+            };
+            __t6
+        },
+        {
+            let mut __t8: idt_data = unsafe { core::mem::zeroed() };
+            __t8.vector = 7u32;
+            __t8.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t8.bits = {
+                let mut __t9: idt_bits = unsafe { core::mem::zeroed() };
+                __t9.__slate_bits_0.__set_ist(0u16);
+                __t9.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t9.__slate_bits_0.__set_dpl(0x0u16);
+                __t9.__slate_bits_0.__set_p(1u16);
+                __t9
+            };
+            __t8.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_device_not_available as *const (),
+                    ),
+                )
+            };
+            __t8
+        },
+        {
+            let mut __t10: idt_data = unsafe { core::mem::zeroed() };
+            __t10.vector = 9u32;
+            __t10.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t10.bits = {
+                let mut __t11: idt_bits = unsafe { core::mem::zeroed() };
+                __t11.__slate_bits_0.__set_ist(0u16);
+                __t11.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t11.__slate_bits_0.__set_dpl(0x0u16);
+                __t11.__slate_bits_0.__set_p(1u16);
+                __t11
+            };
+            __t10.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_coproc_segment_overrun as *const (),
+                    ),
+                )
+            };
+            __t10
+        },
+        {
+            let mut __t12: idt_data = unsafe { core::mem::zeroed() };
+            __t12.vector = 10u32;
+            __t12.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t12.bits = {
+                let mut __t13: idt_bits = unsafe { core::mem::zeroed() };
+                __t13.__slate_bits_0.__set_ist(0u16);
+                __t13.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t13.__slate_bits_0.__set_dpl(0x0u16);
+                __t13.__slate_bits_0.__set_p(1u16);
+                __t13
+            };
+            __t12.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_invalid_tss as *const (),
+                    ),
+                )
+            };
+            __t12
+        },
+        {
+            let mut __t14: idt_data = unsafe { core::mem::zeroed() };
+            __t14.vector = 11u32;
+            __t14.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t14.bits = {
+                let mut __t15: idt_bits = unsafe { core::mem::zeroed() };
+                __t15.__slate_bits_0.__set_ist(0u16);
+                __t15.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t15.__slate_bits_0.__set_dpl(0x0u16);
+                __t15.__slate_bits_0.__set_p(1u16);
+                __t15
+            };
+            __t14.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_segment_not_present as *const (),
+                    ),
+                )
+            };
+            __t14
+        },
+        {
+            let mut __t16: idt_data = unsafe { core::mem::zeroed() };
+            __t16.vector = 12u32;
+            __t16.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t16.bits = {
+                let mut __t17: idt_bits = unsafe { core::mem::zeroed() };
+                __t17.__slate_bits_0.__set_ist(0u16);
+                __t17.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t17.__slate_bits_0.__set_dpl(0x0u16);
+                __t17.__slate_bits_0.__set_p(1u16);
+                __t17
+            };
+            __t16.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_stack_segment as *const (),
+                    ),
+                )
+            };
+            __t16
+        },
+        {
+            let mut __t18: idt_data = unsafe { core::mem::zeroed() };
+            __t18.vector = 13u32;
+            __t18.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t18.bits = {
+                let mut __t19: idt_bits = unsafe { core::mem::zeroed() };
+                __t19.__slate_bits_0.__set_ist(0u16);
+                __t19.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t19.__slate_bits_0.__set_dpl(0x0u16);
+                __t19.__slate_bits_0.__set_p(1u16);
+                __t19
+            };
+            __t18.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_general_protection as *const (),
+                    ),
+                )
+            };
+            __t18
+        },
+        {
+            let mut __t20: idt_data = unsafe { core::mem::zeroed() };
+            __t20.vector = 15u32;
+            __t20.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t20.bits = {
+                let mut __t21: idt_bits = unsafe { core::mem::zeroed() };
+                __t21.__slate_bits_0.__set_ist(0u16);
+                __t21.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t21.__slate_bits_0.__set_dpl(0x0u16);
+                __t21.__slate_bits_0.__set_p(1u16);
+                __t21
+            };
+            __t20.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_spurious_interrupt_bug as *const (),
+                    ),
+                )
+            };
+            __t20
+        },
+        {
+            let mut __t22: idt_data = unsafe { core::mem::zeroed() };
+            __t22.vector = 16u32;
+            __t22.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t22.bits = {
+                let mut __t23: idt_bits = unsafe { core::mem::zeroed() };
+                __t23.__slate_bits_0.__set_ist(0u16);
+                __t23.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t23.__slate_bits_0.__set_dpl(0x0u16);
+                __t23.__slate_bits_0.__set_p(1u16);
+                __t23
+            };
+            __t22.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_coprocessor_error as *const (),
+                    ),
+                )
+            };
+            __t22
+        },
+        {
+            let mut __t24: idt_data = unsafe { core::mem::zeroed() };
+            __t24.vector = 17u32;
+            __t24.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t24.bits = {
+                let mut __t25: idt_bits = unsafe { core::mem::zeroed() };
+                __t25.__slate_bits_0.__set_ist(0u16);
+                __t25.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t25.__slate_bits_0.__set_dpl(0x0u16);
+                __t25.__slate_bits_0.__set_p(1u16);
+                __t25
+            };
+            __t24.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_alignment_check as *const (),
+                    ),
+                )
+            };
+            __t24
+        },
+        {
+            let mut __t26: idt_data = unsafe { core::mem::zeroed() };
+            __t26.vector = 19u32;
+            __t26.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t26.bits = {
+                let mut __t27: idt_bits = unsafe { core::mem::zeroed() };
+                __t27.__slate_bits_0.__set_ist(0u16);
+                __t27.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t27.__slate_bits_0.__set_dpl(0x0u16);
+                __t27.__slate_bits_0.__set_p(1u16);
+                __t27
+            };
+            __t26.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_simd_coprocessor_error as *const (),
+                    ),
+                )
+            };
+            __t26
+        },
+        {
+            let mut __t28: idt_data = unsafe { core::mem::zeroed() };
+            __t28.vector = 8u32;
+            __t28.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t28.bits = {
+                let mut __t29: idt_bits = unsafe { core::mem::zeroed() };
+                __t29.__slate_bits_0.__set_ist(0i32.wrapping_add(1i32) as u16);
+                __t29.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t29.__slate_bits_0.__set_dpl(0x0u16);
+                __t29.__slate_bits_0.__set_p(1u16);
+                __t29
+            };
+            __t28.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_double_fault as *const (),
+                    ),
+                )
+            };
+            __t28
+        },
+        {
+            let mut __t30: idt_data = unsafe { core::mem::zeroed() };
+            __t30.vector = 1u32;
+            __t30.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t30.bits = {
+                let mut __t31: idt_bits = unsafe { core::mem::zeroed() };
+                __t31.__slate_bits_0.__set_ist(2i32.wrapping_add(1i32) as u16);
+                __t31.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t31.__slate_bits_0.__set_dpl(0x0u16);
+                __t31.__slate_bits_0.__set_p(1u16);
+                __t31
+            };
+            __t30.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_debug as *const (),
+                    ),
+                )
+            };
+            __t30
+        },
+        {
+            let mut __t32: idt_data = unsafe { core::mem::zeroed() };
+            __t32.vector = 18u32;
+            __t32.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t32.bits = {
+                let mut __t33: idt_bits = unsafe { core::mem::zeroed() };
+                __t33.__slate_bits_0.__set_ist(3i32.wrapping_add(1i32) as u16);
+                __t33.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t33.__slate_bits_0.__set_dpl(0x0u16);
+                __t33.__slate_bits_0.__set_p(1u16);
+                __t33
+            };
+            __t32.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_machine_check as *const (),
+                    ),
+                )
+            };
+            __t32
+        },
+        {
+            let mut __t34: idt_data = unsafe { core::mem::zeroed() };
+            __t34.vector = 21u32;
+            __t34.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t34.bits = {
+                let mut __t35: idt_bits = unsafe { core::mem::zeroed() };
+                __t35.__slate_bits_0.__set_ist(0u16);
+                __t35.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t35.__slate_bits_0.__set_dpl(0x0u16);
+                __t35.__slate_bits_0.__set_p(1u16);
+                __t35
+            };
+            __t34.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_control_protection as *const (),
+                    ),
+                )
+            };
+            __t34
+        },
+        {
+            let mut __t36: idt_data = unsafe { core::mem::zeroed() };
+            __t36.vector = 4u32;
+            __t36.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t36.bits = {
+                let mut __t37: idt_bits = unsafe { core::mem::zeroed() };
+                __t37.__slate_bits_0.__set_ist(0u16);
+                __t37.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t37.__slate_bits_0.__set_dpl(0x3u16);
+                __t37.__slate_bits_0.__set_p(1u16);
+                __t37
+            };
+            __t36.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_overflow as *const (),
+                    ),
+                )
+            };
+            __t36
+        },
+    ],
+);
 
 #[unsafe(link_section = ".init.rodata")]
-static ia32_idt: __SlateAlign16<[idt_data; 1]> = __SlateAlign16([{
-let mut __t0: idt_data = unsafe { core::mem::zeroed() };
-__t0.vector = 128u32;
-__t0.segment = 16u32;
-__t0.bits = {
-let mut __t1: idt_bits = unsafe { core::mem::zeroed() };
-__t1.__slate_bits_0.__set_ist(0u16);
-__t1.__slate_bits_0.__set_type(14u16);
-__t1.__slate_bits_0.__set_dpl(3u16);
-__t1.__slate_bits_0.__set_p(1u16);
-__t1
-};
-__t0.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_int80_emulation as *const ()) }) };
-__t0
-}]);
+static ia32_idt: __SlateAlign16<[idt_data; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: idt_data = unsafe { core::mem::zeroed() };
+            __t0.vector = 0x80u32;
+            __t0.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t0.bits = {
+                let mut __t1: idt_bits = unsafe { core::mem::zeroed() };
+                __t1.__slate_bits_0.__set_ist(0u16);
+                __t1.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t1.__slate_bits_0.__set_dpl(0x3u16);
+                __t1.__slate_bits_0.__set_p(1u16);
+                __t1
+            };
+            __t0.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_int80_emulation as *const (),
+                    ),
+                )
+            };
+            __t0
+        },
+    ],
+);
 
 /// The APIC and SMP idt entries
 #[unsafe(link_section = ".init.rodata")]
-static apic_idts: __SlateAlign16<[idt_data; 12]> = __SlateAlign16([{
-let mut __t0: idt_data = unsafe { core::mem::zeroed() };
-__t0.vector = 253u32;
-__t0.segment = 16u32;
-__t0.bits = {
-let mut __t1: idt_bits = unsafe { core::mem::zeroed() };
-__t1.__slate_bits_0.__set_ist(0u16);
-__t1.__slate_bits_0.__set_type(14u16);
-__t1.__slate_bits_0.__set_dpl(0u16);
-__t1.__slate_bits_0.__set_p(1u16);
-__t1
-};
-__t0.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_reschedule_ipi as *const ()) }) };
-__t0
-}, {
-let mut __t2: idt_data = unsafe { core::mem::zeroed() };
-__t2.vector = 252u32;
-__t2.segment = 16u32;
-__t2.bits = {
-let mut __t3: idt_bits = unsafe { core::mem::zeroed() };
-__t3.__slate_bits_0.__set_ist(0u16);
-__t3.__slate_bits_0.__set_type(14u16);
-__t3.__slate_bits_0.__set_dpl(0u16);
-__t3.__slate_bits_0.__set_p(1u16);
-__t3
-};
-__t2.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_call_function as *const ()) }) };
-__t2
-}, {
-let mut __t4: idt_data = unsafe { core::mem::zeroed() };
-__t4.vector = 251u32;
-__t4.segment = 16u32;
-__t4.bits = {
-let mut __t5: idt_bits = unsafe { core::mem::zeroed() };
-__t5.__slate_bits_0.__set_ist(0u16);
-__t5.__slate_bits_0.__set_type(14u16);
-__t5.__slate_bits_0.__set_dpl(0u16);
-__t5.__slate_bits_0.__set_p(1u16);
-__t5
-};
-__t4.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_call_function_single as *const ()) }) };
-__t4
-}, {
-let mut __t6: idt_data = unsafe { core::mem::zeroed() };
-__t6.vector = 248u32;
-__t6.segment = 16u32;
-__t6.bits = {
-let mut __t7: idt_bits = unsafe { core::mem::zeroed() };
-__t7.__slate_bits_0.__set_ist(0u16);
-__t7.__slate_bits_0.__set_type(14u16);
-__t7.__slate_bits_0.__set_dpl(0u16);
-__t7.__slate_bits_0.__set_p(1u16);
-__t7
-};
-__t6.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_reboot as *const ()) }) };
-__t6
-}, {
-let mut __t8: idt_data = unsafe { core::mem::zeroed() };
-__t8.vector = 250u32;
-__t8.segment = 16u32;
-__t8.bits = {
-let mut __t9: idt_bits = unsafe { core::mem::zeroed() };
-__t9.__slate_bits_0.__set_ist(0u16);
-__t9.__slate_bits_0.__set_type(14u16);
-__t9.__slate_bits_0.__set_dpl(0u16);
-__t9.__slate_bits_0.__set_p(1u16);
-__t9
-};
-__t8.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_thermal as *const ()) }) };
-__t8
-}, {
-let mut __t10: idt_data = unsafe { core::mem::zeroed() };
-__t10.vector = 249u32;
-__t10.segment = 16u32;
-__t10.bits = {
-let mut __t11: idt_bits = unsafe { core::mem::zeroed() };
-__t11.__slate_bits_0.__set_ist(0u16);
-__t11.__slate_bits_0.__set_type(14u16);
-__t11.__slate_bits_0.__set_dpl(0u16);
-__t11.__slate_bits_0.__set_p(1u16);
-__t11
-};
-__t10.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_threshold as *const ()) }) };
-__t10
-}, {
-let mut __t12: idt_data = unsafe { core::mem::zeroed() };
-__t12.vector = 244u32;
-__t12.segment = 16u32;
-__t12.bits = {
-let mut __t13: idt_bits = unsafe { core::mem::zeroed() };
-__t13.__slate_bits_0.__set_ist(0u16);
-__t13.__slate_bits_0.__set_type(14u16);
-__t13.__slate_bits_0.__set_dpl(0u16);
-__t13.__slate_bits_0.__set_p(1u16);
-__t13
-};
-__t12.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_deferred_error as *const ()) }) };
-__t12
-}, {
-let mut __t14: idt_data = unsafe { core::mem::zeroed() };
-__t14.vector = 236u32;
-__t14.segment = 16u32;
-__t14.bits = {
-let mut __t15: idt_bits = unsafe { core::mem::zeroed() };
-__t15.__slate_bits_0.__set_ist(0u16);
-__t15.__slate_bits_0.__set_type(14u16);
-__t15.__slate_bits_0.__set_dpl(0u16);
-__t15.__slate_bits_0.__set_p(1u16);
-__t15
-};
-__t14.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_apic_timer_interrupt as *const ()) }) };
-__t14
-}, {
-let mut __t16: idt_data = unsafe { core::mem::zeroed() };
-__t16.vector = 247u32;
-__t16.segment = 16u32;
-__t16.bits = {
-let mut __t17: idt_bits = unsafe { core::mem::zeroed() };
-__t17.__slate_bits_0.__set_ist(0u16);
-__t17.__slate_bits_0.__set_type(14u16);
-__t17.__slate_bits_0.__set_dpl(0u16);
-__t17.__slate_bits_0.__set_p(1u16);
-__t17
-};
-__t16.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_x86_platform_ipi as *const ()) }) };
-__t16
-}, {
-let mut __t18: idt_data = unsafe { core::mem::zeroed() };
-__t18.vector = 246u32;
-__t18.segment = 16u32;
-__t18.bits = {
-let mut __t19: idt_bits = unsafe { core::mem::zeroed() };
-__t19.__slate_bits_0.__set_ist(0u16);
-__t19.__slate_bits_0.__set_type(14u16);
-__t19.__slate_bits_0.__set_dpl(0u16);
-__t19.__slate_bits_0.__set_p(1u16);
-__t19
-};
-__t18.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_irq_work as *const ()) }) };
-__t18
-}, {
-let mut __t20: idt_data = unsafe { core::mem::zeroed() };
-__t20.vector = 255u32;
-__t20.segment = 16u32;
-__t20.bits = {
-let mut __t21: idt_bits = unsafe { core::mem::zeroed() };
-__t21.__slate_bits_0.__set_ist(0u16);
-__t21.__slate_bits_0.__set_type(14u16);
-__t21.__slate_bits_0.__set_dpl(0u16);
-__t21.__slate_bits_0.__set_p(1u16);
-__t21
-};
-__t20.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_spurious_apic_interrupt as *const ()) }) };
-__t20
-}, {
-let mut __t22: idt_data = unsafe { core::mem::zeroed() };
-__t22.vector = 254u32;
-__t22.segment = 16u32;
-__t22.bits = {
-let mut __t23: idt_bits = unsafe { core::mem::zeroed() };
-__t23.__slate_bits_0.__set_ist(0u16);
-__t23.__slate_bits_0.__set_type(14u16);
-__t23.__slate_bits_0.__set_dpl(0u16);
-__t23.__slate_bits_0.__set_p(1u16);
-__t23
-};
-__t22.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_sysvec_error_interrupt as *const ()) }) };
-__t22
-}]);
+static apic_idts: __SlateAlign16<[idt_data; 12]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: idt_data = unsafe { core::mem::zeroed() };
+            __t0.vector = 0xfdu32;
+            __t0.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t0.bits = {
+                let mut __t1: idt_bits = unsafe { core::mem::zeroed() };
+                __t1.__slate_bits_0.__set_ist(0u16);
+                __t1.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t1.__slate_bits_0.__set_dpl(0x0u16);
+                __t1.__slate_bits_0.__set_p(1u16);
+                __t1
+            };
+            __t0.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_reschedule_ipi as *const (),
+                    ),
+                )
+            };
+            __t0
+        },
+        {
+            let mut __t2: idt_data = unsafe { core::mem::zeroed() };
+            __t2.vector = 0xfcu32;
+            __t2.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t2.bits = {
+                let mut __t3: idt_bits = unsafe { core::mem::zeroed() };
+                __t3.__slate_bits_0.__set_ist(0u16);
+                __t3.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t3.__slate_bits_0.__set_dpl(0x0u16);
+                __t3.__slate_bits_0.__set_p(1u16);
+                __t3
+            };
+            __t2.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_call_function as *const (),
+                    ),
+                )
+            };
+            __t2
+        },
+        {
+            let mut __t4: idt_data = unsafe { core::mem::zeroed() };
+            __t4.vector = 0xfbu32;
+            __t4.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t4.bits = {
+                let mut __t5: idt_bits = unsafe { core::mem::zeroed() };
+                __t5.__slate_bits_0.__set_ist(0u16);
+                __t5.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t5.__slate_bits_0.__set_dpl(0x0u16);
+                __t5.__slate_bits_0.__set_p(1u16);
+                __t5
+            };
+            __t4.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_call_function_single as *const (),
+                    ),
+                )
+            };
+            __t4
+        },
+        {
+            let mut __t6: idt_data = unsafe { core::mem::zeroed() };
+            __t6.vector = 0xf8u32;
+            __t6.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t6.bits = {
+                let mut __t7: idt_bits = unsafe { core::mem::zeroed() };
+                __t7.__slate_bits_0.__set_ist(0u16);
+                __t7.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t7.__slate_bits_0.__set_dpl(0x0u16);
+                __t7.__slate_bits_0.__set_p(1u16);
+                __t7
+            };
+            __t6.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_reboot as *const (),
+                    ),
+                )
+            };
+            __t6
+        },
+        {
+            let mut __t8: idt_data = unsafe { core::mem::zeroed() };
+            __t8.vector = 0xfau32;
+            __t8.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t8.bits = {
+                let mut __t9: idt_bits = unsafe { core::mem::zeroed() };
+                __t9.__slate_bits_0.__set_ist(0u16);
+                __t9.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t9.__slate_bits_0.__set_dpl(0x0u16);
+                __t9.__slate_bits_0.__set_p(1u16);
+                __t9
+            };
+            __t8.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_thermal as *const (),
+                    ),
+                )
+            };
+            __t8
+        },
+        {
+            let mut __t10: idt_data = unsafe { core::mem::zeroed() };
+            __t10.vector = 0xf9u32;
+            __t10.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t10.bits = {
+                let mut __t11: idt_bits = unsafe { core::mem::zeroed() };
+                __t11.__slate_bits_0.__set_ist(0u16);
+                __t11.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t11.__slate_bits_0.__set_dpl(0x0u16);
+                __t11.__slate_bits_0.__set_p(1u16);
+                __t11
+            };
+            __t10.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_threshold as *const (),
+                    ),
+                )
+            };
+            __t10
+        },
+        {
+            let mut __t12: idt_data = unsafe { core::mem::zeroed() };
+            __t12.vector = 0xf4u32;
+            __t12.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t12.bits = {
+                let mut __t13: idt_bits = unsafe { core::mem::zeroed() };
+                __t13.__slate_bits_0.__set_ist(0u16);
+                __t13.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t13.__slate_bits_0.__set_dpl(0x0u16);
+                __t13.__slate_bits_0.__set_p(1u16);
+                __t13
+            };
+            __t12.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_deferred_error as *const (),
+                    ),
+                )
+            };
+            __t12
+        },
+        {
+            let mut __t14: idt_data = unsafe { core::mem::zeroed() };
+            __t14.vector = 0xecu32;
+            __t14.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t14.bits = {
+                let mut __t15: idt_bits = unsafe { core::mem::zeroed() };
+                __t15.__slate_bits_0.__set_ist(0u16);
+                __t15.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t15.__slate_bits_0.__set_dpl(0x0u16);
+                __t15.__slate_bits_0.__set_p(1u16);
+                __t15
+            };
+            __t14.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_apic_timer_interrupt as *const (),
+                    ),
+                )
+            };
+            __t14
+        },
+        {
+            let mut __t16: idt_data = unsafe { core::mem::zeroed() };
+            __t16.vector = 0xf7u32;
+            __t16.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t16.bits = {
+                let mut __t17: idt_bits = unsafe { core::mem::zeroed() };
+                __t17.__slate_bits_0.__set_ist(0u16);
+                __t17.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t17.__slate_bits_0.__set_dpl(0x0u16);
+                __t17.__slate_bits_0.__set_p(1u16);
+                __t17
+            };
+            __t16.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_x86_platform_ipi as *const (),
+                    ),
+                )
+            };
+            __t16
+        },
+        {
+            let mut __t18: idt_data = unsafe { core::mem::zeroed() };
+            __t18.vector = 0xf6u32;
+            __t18.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t18.bits = {
+                let mut __t19: idt_bits = unsafe { core::mem::zeroed() };
+                __t19.__slate_bits_0.__set_ist(0u16);
+                __t19.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t19.__slate_bits_0.__set_dpl(0x0u16);
+                __t19.__slate_bits_0.__set_p(1u16);
+                __t19
+            };
+            __t18.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_irq_work as *const (),
+                    ),
+                )
+            };
+            __t18
+        },
+        {
+            let mut __t20: idt_data = unsafe { core::mem::zeroed() };
+            __t20.vector = 0xffu32;
+            __t20.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t20.bits = {
+                let mut __t21: idt_bits = unsafe { core::mem::zeroed() };
+                __t21.__slate_bits_0.__set_ist(0u16);
+                __t21.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t21.__slate_bits_0.__set_dpl(0x0u16);
+                __t21.__slate_bits_0.__set_p(1u16);
+                __t21
+            };
+            __t20.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_spurious_apic_interrupt as *const (),
+                    ),
+                )
+            };
+            __t20
+        },
+        {
+            let mut __t22: idt_data = unsafe { core::mem::zeroed() };
+            __t22.vector = 0xfeu32;
+            __t22.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t22.bits = {
+                let mut __t23: idt_bits = unsafe { core::mem::zeroed() };
+                __t23.__slate_bits_0.__set_ist(0u16);
+                __t23.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t23.__slate_bits_0.__set_dpl(0x0u16);
+                __t23.__slate_bits_0.__set_p(1u16);
+                __t23
+            };
+            __t22.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_sysvec_error_interrupt as *const (),
+                    ),
+                )
+            };
+            __t22
+        },
+    ],
+);
 
 /// Must be page-aligned because the real IDT is used in the cpu entry area
 #[unsafe(link_section = ".bss..page_aligned")]
-static mut idt_table: __SlateAlign4096<[gate_struct; 256]> = __SlateAlign4096(unsafe { core::mem::zeroed() });
+static mut idt_table: __SlateAlign4096<[gate_struct; 256]> = __SlateAlign4096(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut idt_descr: core::mem::MaybeUninit<__SlateImage_idt_descr> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage_idt_descr> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(*__t1).size = 256u64.wrapping_mul(core::mem::size_of::<gate_struct>() as u64).wrapping_sub(1u64) as u16;
-(core::ptr::addr_of_mut!((*__t1).address) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*mut gate_struct, *const ()>(unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct }) });
-__t0
+static mut idt_descr: core::mem::MaybeUninit<__SlateImage_idt_descr> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage_idt_descr> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (*__t1).size = 256u64
+            .wrapping_mul(core::mem::size_of::<gate_struct>() as u64)
+            .wrapping_sub(1u64) as u16;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).address) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*mut gate_struct, *const ()>(
+                    core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct,
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(no_mangle)]
 extern "C" fn load_current_idt() {
-lockdep_assert_irqs_disabled!();
-load_idt!(unsafe { core::ptr::addr_of_mut!(*(core::ptr::addr_of_mut!(idt_descr) as *mut __SlateImage_idt_descr)) });
+    lockdep_assert_irqs_disabled!();
+    unsafe {
+        load_idt!(
+            core::ptr::addr_of_mut!(*(core::ptr::addr_of_mut!(idt_descr)
+                as *mut __SlateImage_idt_descr))
+        );
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
-fn idt_setup_from_table(idt__0: *mut gate_struct, mut t: *const idt_data, mut size: i32, sys: bool) {
-let mut desc: gate_struct = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-while size > 0 {
-idt_init_desc(unsafe { &mut (*core::ptr::addr_of_mut!(desc)) }, t);
-write_idt_entry!(idt__0, unsafe { (*t).vector }, core::ptr::addr_of_mut!(desc));
-if sys {
-set_bit((unsafe { (*t).vector }) as i64, (unsafe { core::ptr::addr_of_mut!(system_vectors) as *mut u64 }) as *mut u64);
-}
-let __v1: *const idt_data = t;
-t = __v1.wrapping_offset(1 as isize);
-size = size.wrapping_sub(1);
-}
+fn idt_setup_from_table(
+    idt__0: *mut gate_struct,
+    mut t: *const idt_data,
+    mut size: i32,
+    sys: bool,
+) {
+    let mut desc: gate_struct = unsafe { core::mem::zeroed() };
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(desc) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    while size > 0 {
+        idt_init_desc(core::ptr::addr_of_mut!(desc), t);
+        unsafe {
+            write_idt_entry!(idt__0, (*t).vector, core::ptr::addr_of_mut!(desc));
+        }
+        if sys {
+            set_bit(
+                unsafe { (*t).vector as i64 },
+                core::ptr::addr_of_mut!(system_vectors) as *mut u64,
+            );
+        }
+        t = t.wrapping_offset(1 as isize);
+        size = size.wrapping_sub(1);
+    }
 }
 
 #[unsafe(link_section = ".init.text")]
 fn set_intr_gate(n: u32, addr: *const ()) {
-let mut data: idt_data = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(data) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-init_idt_data(core::ptr::addr_of_mut!(data), n, addr);
-idt_setup_from_table(unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct }, core::ptr::addr_of_mut!(data) as *const idt_data, 1i32, false);
+    let mut data: idt_data = unsafe { core::mem::zeroed() };
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(data) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    init_idt_data(core::ptr::addr_of_mut!(data), n, addr);
+    idt_setup_from_table(
+        unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct },
+        core::ptr::addr_of_mut!(data) as *const idt_data,
+        1i32,
+        false,
+    );
 }
 
 /// idt_setup_early_traps - Initialize the idt table with early traps
@@ -8155,38 +8530,68 @@ idt_setup_from_table(unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn idt_setup_early_traps() {
-idt_setup_from_table(unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct }, unsafe { core::ptr::addr_of!(early_idts.0) as *const idt_data }, ARRAY_SIZE__13!() as i32, true);
-load_idt!(unsafe { core::ptr::addr_of_mut!(*(core::ptr::addr_of_mut!(idt_descr) as *mut __SlateImage_idt_descr)) });
+    idt_setup_from_table(
+        unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct },
+        core::ptr::addr_of!(early_idts.0) as *const idt_data,
+        ARRAY_SIZE__10!() as i32,
+        true,
+    );
+    unsafe {
+        load_idt!(
+            core::ptr::addr_of_mut!(*(core::ptr::addr_of_mut!(idt_descr)
+                as *mut __SlateImage_idt_descr))
+        );
+    }
 }
 
 /// idt_setup_traps - Initialize the idt table with default traps
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn idt_setup_traps() {
-idt_setup_from_table(unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct }, unsafe { core::ptr::addr_of!(def_idts.0) as *const idt_data }, ARRAY_SIZE__5!() as i32, true);
-if ia32_enabled() {
-idt_setup_from_table(unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct }, unsafe { core::ptr::addr_of!(ia32_idt.0) as *const idt_data }, ARRAY_SIZE!() as i32, true);
-}
+    idt_setup_from_table(
+        unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct },
+        core::ptr::addr_of!(def_idts.0) as *const idt_data,
+        ARRAY_SIZE__24!() as i32,
+        true,
+    );
+    if ia32_enabled() {
+        idt_setup_from_table(
+            unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct },
+            core::ptr::addr_of!(ia32_idt.0) as *const idt_data,
+            ARRAY_SIZE__21!() as i32,
+            true,
+        );
+    }
 }
 
 /// Early traps running on the DEFAULT_STACK because the other interrupt
 /// stacks work only after cpu_init().
 #[unsafe(link_section = ".init.rodata")]
-static early_pf_idts: __SlateAlign16<[idt_data; 1]> = __SlateAlign16([{
-let mut __t0: idt_data = unsafe { core::mem::zeroed() };
-__t0.vector = 14u32;
-__t0.segment = 16u32;
-__t0.bits = {
-let mut __t1: idt_bits = unsafe { core::mem::zeroed() };
-__t1.__slate_bits_0.__set_ist(0u16);
-__t1.__slate_bits_0.__set_type(14u16);
-__t1.__slate_bits_0.__set_dpl(0u16);
-__t1.__slate_bits_0.__set_p(1u16);
-__t1
-};
-__t0.addr = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(asm_exc_page_fault as *const ()) }) };
-__t0
-}]);
+static early_pf_idts: __SlateAlign16<[idt_data; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: idt_data = unsafe { core::mem::zeroed() };
+            __t0.vector = 14u32;
+            __t0.segment = 2i32.wrapping_mul(8i32) as u32;
+            __t0.bits = {
+                let mut __t1: idt_bits = unsafe { core::mem::zeroed() };
+                __t1.__slate_bits_0.__set_ist(0u16);
+                __t1.__slate_bits_0.__set_type(GATE_INTERRUPT as u16);
+                __t1.__slate_bits_0.__set_dpl(0x0u16);
+                __t1.__slate_bits_0.__set_p(1u16);
+                __t1
+            };
+            __t0.addr = unsafe {
+                core::mem::transmute::<Option<unsafe extern "C" fn()>, *const ()>(
+                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                        asm_exc_page_fault as *const (),
+                    ),
+                )
+            };
+            __t0
+        },
+    ],
+);
 
 /// idt_setup_early_pf - Initialize the idt table with early pagefault handler
 ///
@@ -8201,190 +8606,247 @@ __t0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn idt_setup_early_pf() {
-idt_setup_from_table(unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct }, unsafe { core::ptr::addr_of!(early_pf_idts.0) as *const idt_data }, ARRAY_SIZE__2!() as i32, true);
+    idt_setup_from_table(
+        unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct },
+        core::ptr::addr_of!(early_pf_idts.0) as *const idt_data,
+        ARRAY_SIZE__19!() as i32,
+        true,
+    );
 }
 
 #[unsafe(link_section = ".init.text")]
 fn idt_map_in_cea() {
-let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
-// Set the IDT descriptor to a fixed read-only location in the cpu
-// entry area, so that the "sidt" instruction will not leak the
-// location of the kernel, and to defend the IDT against arbitrary
-// memory write vulnerabilities.
-unsafe { cea_set_pte((4u64.wrapping_neg() << 39i32) as *mut (), __pa_symbol!(core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct), *{
-__slate_compound_0 = pgprot { pgprot: (_AT!(u64, 1i32) << 0i32 | 0 | 0 | _AT!(u64, 1i32) << 5i32 | _AT!(u64, 1i32) << 63i32 | 0 | 0 | _AT!(u64, 1i32) << 8i32 | _AT!(u64, 0u64)) & __default_kernel_pte_mask };
-core::ptr::addr_of_mut!(__slate_compound_0)
-}) };
-unsafe {
-(*(core::ptr::addr_of_mut!(idt_descr) as *mut __SlateImage_idt_descr)).address = 4u64.wrapping_neg() << 39i32;
-}
+    let mut __slate_compound_0: pgprot = unsafe { core::mem::zeroed() };
+    // Set the IDT descriptor to a fixed read-only location in the cpu
+    // entry area, so that the "sidt" instruction will not leak the
+    // location of the kernel, and to defend the IDT against arbitrary
+    // memory write vulnerabilities.
+    unsafe {
+        cea_set_pte(
+            (4u64.wrapping_neg() << 39i32) as *mut (),
+            __pa_symbol!(core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct),
+            *{
+                __slate_compound_0 = pgprot {
+                    pgprot: (_AT!(u64, 1i32) << 0i32 | 0 | 0 | _AT!(u64, 1i32) << 5i32
+                        | _AT!(u64, 1i32) << 63i32 | 0 | 0 | _AT!(u64, 1i32) << 8i32
+                        | _AT!(u64, 0u64)) & __default_kernel_pte_mask,
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0)
+            },
+        )
+    };
+    unsafe {
+        (*(core::ptr::addr_of_mut!(idt_descr) as *mut __SlateImage_idt_descr)).address = CPU_ENTRY_AREA_RO_IDT!();
+    }
 }
 
 /// idt_setup_apic_and_irq_gates - Setup APIC/SMP and normal interrupt gates
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn idt_setup_apic_and_irq_gates() {
-let mut i: i32 = 32;
-let mut entry: *mut () = unsafe { core::mem::zeroed() };
-idt_setup_from_table(unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct }, unsafe { core::ptr::addr_of!(apic_idts.0) as *const idt_data }, ARRAY_SIZE__16!() as i32, true);
-loop {
-i = find_next_zero_bit((unsafe { core::ptr::addr_of_mut!(system_vectors) as *mut u64 }) as *const u64, 235u64, i as u64) as i32;
-if i >= 235 {
-break;
-}
-entry = unsafe { core::ptr::addr_of_mut!(irq_entries_start) as *mut u8 }.wrapping_offset(16i32.wrapping_mul(i.wrapping_sub(32)) as isize) as *mut ();
-set_intr_gate(i as u32, entry as *const ());
-i = i.wrapping_add(1);
-}
-loop {
-i = find_next_zero_bit((unsafe { core::ptr::addr_of_mut!(system_vectors) as *mut u64 }) as *const u64, 256u64, i as u64) as i32;
-if i >= 256 {
-break;
-}
-// Don't set the non assigned system vectors in the
-// system_vectors bitmap. Otherwise they show up in
-// /proc/interrupts.
-entry = unsafe { core::ptr::addr_of_mut!(spurious_entries_start) as *mut u8 }.wrapping_offset(16i32.wrapping_mul(i.wrapping_sub(235)) as isize) as *mut ();
-set_intr_gate(i as u32, entry as *const ());
-i = i.wrapping_add(1);
-}
-// Map IDT into CPU entry area and reload it.
-idt_map_in_cea();
-load_idt!(unsafe { core::ptr::addr_of_mut!(*(core::ptr::addr_of_mut!(idt_descr) as *mut __SlateImage_idt_descr)) });
-// Make the IDT table read only
-unsafe { set_memory_ro(core::ptr::addr_of_mut!(idt_table.0) as u64, 1i32) };
-unsafe {
-idt_setup_done = true;
-}
+    let mut i: i32 = FIRST_EXTERNAL_VECTOR;
+    let mut entry: *mut () = core::ptr::null_mut();
+    idt_setup_from_table(
+        unsafe { core::ptr::addr_of_mut!(idt_table.0) as *mut gate_struct },
+        core::ptr::addr_of!(apic_idts.0) as *const idt_data,
+        ARRAY_SIZE__25!() as i32,
+        true,
+    );
+    loop {
+        i = find_next_zero_bit(
+            core::ptr::addr_of_mut!(system_vectors) as *const u64,
+            0xebu64,
+            i as u64,
+        ) as i32;
+        if i >= 0xeb {
+            break;
+        }
+        entry = (core::ptr::addr_of_mut!(irq_entries_start) as *mut u8)
+            .wrapping_offset(
+                IDT_ALIGN!().wrapping_mul(i.wrapping_sub(FIRST_EXTERNAL_VECTOR)) as isize,
+            ) as *mut ();
+        set_intr_gate(i as u32, entry as *const ());
+        i = i.wrapping_add(1);
+    }
+    loop {
+        i = find_next_zero_bit(
+            core::ptr::addr_of_mut!(system_vectors) as *const u64,
+            256u64,
+            i as u64,
+        ) as i32;
+        if i >= 256 {
+            break;
+        }
+        // Don't set the non assigned system vectors in the
+        // system_vectors bitmap. Otherwise they show up in
+        // /proc/interrupts.
+        entry = (core::ptr::addr_of_mut!(spurious_entries_start) as *mut u8)
+            .wrapping_offset(
+                IDT_ALIGN!().wrapping_mul(i.wrapping_sub(FIRST_SYSTEM_VECTOR)) as isize,
+            ) as *mut ();
+        set_intr_gate(i as u32, entry as *const ());
+        i = i.wrapping_add(1);
+    }
+    // Map IDT into CPU entry area and reload it.
+    idt_map_in_cea();
+    unsafe {
+        load_idt!(
+            core::ptr::addr_of_mut!(*(core::ptr::addr_of_mut!(idt_descr)
+                as *mut __SlateImage_idt_descr))
+        );
+    }
+    // Make the IDT table read only
+    unsafe { set_memory_ro(core::ptr::addr_of_mut!(idt_table.0) as u64, 1i32) };
+    unsafe {
+        idt_setup_done = true;
+    }
 }
 
 /// idt_setup_early_handler - Initializes the idt table with early handlers
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn idt_setup_early_handler() {
-for i in 0i32..32i32 {
-set_intr_gate(i as u32, (unsafe { core::ptr::addr_of!(early_idt_handler_array[i as usize]) as *const u8 }) as *const ());
-}
-load_idt!(unsafe { core::ptr::addr_of_mut!(*(core::ptr::addr_of_mut!(idt_descr) as *mut __SlateImage_idt_descr)) });
+    for i in 0..NUM_EXCEPTION_VECTORS {
+        set_intr_gate(
+            i as u32,
+            unsafe {
+                core::ptr::addr_of!(early_idt_handler_array[i as usize]) as *const ()
+            },
+        );
+    }
+    unsafe {
+        load_idt!(
+            core::ptr::addr_of_mut!(*(core::ptr::addr_of_mut!(idt_descr)
+                as *mut __SlateImage_idt_descr))
+        );
+    }
 }
 
 /// idt_invalidate - Invalidate interrupt descriptor table
 #[unsafe(no_mangle)]
 extern "C" fn idt_invalidate() {
-load_idt__2!(unsafe { core::ptr::addr_of!(idt) });
+    load_idt__2!(core::ptr::addr_of!(idt));
 }
 
-static idt: desc_ptr = desc_ptr { size: 0u16, address: 0u64 };
+static idt: desc_ptr = desc_ptr {
+    size: 0u16,
+    address: 0u64,
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn idt_install_sysvec(n: u32, function: *const ()) {
-let mut __v0: i64;
-{
-let __ret_warn_on: i32 = (n < 235) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("716: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 716b - ., 3; .popsection\n# {0}", const 716 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_idt_install_sysvec_1, sym __slate_asm_string_idt_install_sysvec_2, const 355 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("717: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 717b - ., 4; .popsection\n# {0}", const 717 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-if __v0 != 0 {
-return;
-}
-let mut __v5: i64;
-{
-let __ret_warn_on: i32 = !(!unsafe { idt_setup_done }) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("718: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 718b - ., 3; .popsection\n# {0}", const 718 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_idt_install_sysvec_6, sym __slate_asm_string_idt_install_sysvec_7, const 358 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("719: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 719b - ., 4; .popsection\n# {0}", const 719 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-}
-if __v5 != 0 {
-return;
-}
-let mut __v10: i64;
-let __ret_warn_on: i32 = !(!test_and_set_bit(n as i64, (unsafe { core::ptr::addr_of_mut!(system_vectors) as *mut u64 }) as *mut u64)) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("720: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 720b - ., 3; .popsection\n# {0}", const 720 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_idt_install_sysvec_11, sym __slate_asm_string_idt_install_sysvec_12, const 361 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("721: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 721b - ., 4; .popsection\n# {0}", const 721 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v10 = (__ret_warn_on != 0) as i64;
-if __v10 == 0 {
-set_intr_gate(n, function);
-}
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (n < (FIRST_SYSTEM_VECTOR as u32)) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "716: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 716b - ., 3; .popsection\n# {0}",
+                const 716i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_idt_install_sysvec_1,
+                sym __slate_asm_string_idt_install_sysvec_2,
+                const 355i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "717: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 717b - ., 4; .popsection\n# {0}",
+                const 717i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return;
+    }
+    let mut __v3: i64;
+    let __ret_warn_on: i32 = unsafe { idt_setup_done as i32 };
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "718: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 718b - ., 3; .popsection\n# {0}",
+                const 718i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_idt_install_sysvec_4,
+                sym __slate_asm_string_idt_install_sysvec_5,
+                const 358i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "719: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 719b - ., 4; .popsection\n# {0}",
+                const 719i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v3 = (__ret_warn_on != 0) as i64;
+    if __v3 != 0 {
+        return;
+    }
+    let mut __v6: i64;
+    let __ret_warn_on: i32 = test_and_set_bit(
+        n as i64,
+        core::ptr::addr_of_mut!(system_vectors) as *mut u64,
+    ) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "720: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 720b - ., 3; .popsection\n# {0}",
+                const 720i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_idt_install_sysvec_7,
+                sym __slate_asm_string_idt_install_sysvec_8,
+                const 361i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "721: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 721b - ., 4; .popsection\n# {0}",
+                const 721i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v6 = (__ret_warn_on != 0) as i64;
+    if __v6 == 0 {
+        set_intr_gate(n, function);
+    }
 }
 
 static __slate_asm_string_idt_install_sysvec_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_idt_install_sysvec_11: [u8; 1] = *b"\0";
-
-static __slate_asm_string_idt_install_sysvec_12: [u8; 51] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/idt.c\0";
-
 static __slate_asm_string_idt_install_sysvec_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/idt.c\0";
 
-static __slate_asm_string_idt_install_sysvec_6: [u8; 1] = *b"\0";
+static __slate_asm_string_idt_install_sysvec_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_idt_install_sysvec_7: [u8; 51] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/idt.c\0";
+static __slate_asm_string_idt_install_sysvec_5: [u8; 51] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/idt.c\0";
+
+static __slate_asm_string_idt_install_sysvec_7: [u8; 1] = *b"\0";
+
+static __slate_asm_string_idt_install_sysvec_8: [u8; 51] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/idt.c\0";
 
 static __slate_asm_string_init_idt_data_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_init_idt_data_1: [u8; 57] = *b"/home/takashi/c-corpus/linux/arch/x86/include/asm/desc.h\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

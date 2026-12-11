@@ -2560,22 +2560,92 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-macro_rules! __must_be_array__3 {
-() => {
-core::mem::size_of::<__SlateRecord_random_c_172_4>() as i32
-};
+const EFI_ACPI_RECLAIM_MEMORY: i32 = 9i32;
+
+const EFI_RANDOM_SEED_SIZE: u32 = 32u32;
+
+const EFI_SUCCESS: i32 = 0i32;
+
+const EFI_UNSUPPORTED: u64 = 3 | 1u64 << 64i32 - 1i32;
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+macro_rules! __efi_nargs___4 {
+    () => {
+        5i32
+    };
 }
 
-macro_rules! __must_be_array__10 {
-() => {
-core::mem::size_of::<__SlateRecord_random_c_106_12>() as i32
-};
+macro_rules! __efi_nargs_ {
+    () => {
+        4i32
+    };
 }
 
-macro_rules! __must_be_array__13 {
-() => {
-core::mem::size_of::<__SlateRecord_random_c_106_4>() as i32
-};
+macro_rules! __efi_nargs___2 {
+    () => {
+        6i32
+    };
+}
+
+macro_rules! __efi_nargs___3 {
+    () => {
+        2i32
+    };
+}
+
+macro_rules! __efi_nargs___5 {
+    () => {
+        3i32
+    };
+}
+
+macro_rules! __efi_nargs__2 {
+    () => {
+        __efi_nargs___2!()
+    };
+}
+
+macro_rules! __efi_nargs {
+    () => {
+        __efi_nargs_!()
+    };
+}
+
+macro_rules! __efi_nargs__4 {
+    () => {
+        __efi_nargs___4!()
+    };
+}
+
+macro_rules! __efi_nargs__5 {
+    () => {
+        __efi_nargs___5!()
+    };
+}
+
+macro_rules! __efi_nargs__3 {
+    () => {
+        __efi_nargs___3!()
+    };
+}
+
+macro_rules! __must_be_array__7 {
+    () => {
+        core::mem::size_of::<__SlateRecord_random_c_106_12>() as i32
+    };
+}
+
+macro_rules! __must_be_array__8 {
+    () => {
+        core::mem::size_of::<__SlateRecord_random_c_106_4>() as i32
+    };
+}
+
+macro_rules! __must_be_array__12 {
+    () => {
+        core::mem::size_of::<__SlateRecord_random_c_172_4>() as i32
+    };
 }
 
 /// check_add_overflow() - Calculate addition with overflow checking
@@ -2588,17 +2658,17 @@ core::mem::size_of::<__SlateRecord_random_c_106_4>() as i32
 /// *@d holds the results of the attempted addition, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_add_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) + (($b) as i128);
+                unsafe {
+                    *$d = __t as u64;
+                }
+                ((__t as u64) as i128) != __t
+            },
+        )
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2611,17 +2681,19 @@ __t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2635,9 +2707,13 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! flex_array_size {
-($count:expr) => {
-size_mul(($count) as u64, (core::mem::size_of::<u8>() as u64).wrapping_add(__must_be_array__10!() as u64))
-};
+    ($count:expr) => {
+        size_mul(
+            ($count) as u64,
+            (core::mem::size_of::<u8>() as u64)
+                .wrapping_add(__must_be_array__8!() as u64),
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2651,9 +2727,13 @@ size_mul(($count) as u64, (core::mem::size_of::<u8>() as u64).wrapping_add(__mus
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! flex_array_size__2 {
-($count:expr) => {
-size_mul(($count) as u64, (core::mem::size_of::<u8>() as u64).wrapping_add(__must_be_array__13!() as u64))
-};
+    ($count:expr) => {
+        size_mul(
+            ($count) as u64,
+            (core::mem::size_of::<u8>() as u64)
+                .wrapping_add(__must_be_array__12!() as u64),
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2667,9 +2747,13 @@ size_mul(($count) as u64, (core::mem::size_of::<u8>() as u64).wrapping_add(__mus
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! flex_array_size__3 {
-($count:expr) => {
-size_mul(($count) as u64, (core::mem::size_of::<u8>() as u64).wrapping_add(__must_be_array__3!() as u64))
-};
+    ($count:expr) => {
+        size_mul(
+            ($count) as u64,
+            (core::mem::size_of::<u8>() as u64)
+                .wrapping_add(__must_be_array__7!() as u64),
+        )
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2682,9 +2766,9 @@ size_mul(($count) as u64, (core::mem::size_of::<u8>() as u64).wrapping_add(__mus
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size {
-($count:expr) => {
-size_add(4u64, flex_array_size__2!($count))
-};
+    ($count:expr) => {
+        size_add(4u64, flex_array_size__3!($count))
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2697,9 +2781,9 @@ size_add(4u64, flex_array_size__2!($count))
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size__2 {
-($count:expr) => {
-size_add(4u64, flex_array_size__3!($count))
-};
+    ($count:expr) => {
+        size_add(4u64, flex_array_size__2!($count))
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2712,25 +2796,25 @@ size_add(4u64, flex_array_size__3!($count))
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size__3 {
-($count:expr) => {
-size_add(4u64, flex_array_size!($count))
-};
+    ($count:expr) => {
+        size_add(4u64, flex_array_size!($count))
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut efi_is64: bool;
-    static mut efi_system_table: *const __SlateRecord_efi_h_535;
+    static efi_is64: bool;
+    static mut efi_system_table: *const __SlateRecord_efi_h_518;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
     fn __efi64_thunk(arg0: u32, ...) -> u64;
-    fn get_efi_config_table(arg0: __SlateRecord_uuid_h_17) -> *mut ();
+    fn get_efi_config_table(arg0: __SlateRecord_uuid_h_15) -> *mut ();
     fn efi_printk(arg0: *const i8, ...) -> i32;
     fn __compiletime_assert_726();
     fn __compiletime_assert_729();
@@ -2752,7 +2836,7 @@ unsafe extern "C" {
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_sub_overflow() - Calculate subtraction with overflow checking
@@ -2766,38 +2850,38 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[inline(always)]
 fn size_add(addend1: u64, addend2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
-fn memzero_explicit(mut s: *mut (), count: u64) {
-unsafe { memset(s, 0i32, count) };
-unsafe {
-core::arch::asm!("\n# {0:r}", in(reg) s as u64, options(nostack, att_syntax));
-}
+fn memzero_explicit(s: *mut (), count: u64) {
+    unsafe { memset(s, 0i32, count) };
+    unsafe {
+        core::arch::asm!("\n# {0:r}", in(reg) s, options(nostack, att_syntax));
+    }
 }
 
 // The following macros are non-atomic versions of their non-underscored
 // counterparts.
 // Check that the bitops prototypes are sane
 fn ror64(word: u64, shift: u32) -> u64 {
-word >> (shift & 63) | word << (shift.wrapping_neg() & 63)
+    word >> (shift & 63) | word << (shift.wrapping_neg() & 63)
 }
 
 fn rol32(word: u32, shift: u32) -> u32 {
-word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
+    word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
 }
 
 // assign_bit - Assign value to a bit in memory
@@ -2806,16 +2890,15 @@ word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
 // @value: the value to assign
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_17 {
+struct __SlateRecord_uuid_h_15 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_91 {
+struct __SlateRecord_efi_h_85 {
     signature: u64,
     revision: u32,
     headersize: u32,
@@ -2823,10 +2906,9 @@ struct __SlateRecord_efi_h_91 {
     reserved: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_146 {
+struct __SlateRecord_efi_h_139 {
     r#type: u32,
     pad: u32,
     phys_addr: u64,
@@ -2835,41 +2917,38 @@ struct __SlateRecord_efi_h_146 {
     attribute: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_337_2 {
-    hdr: __SlateRecord_efi_h_91,
-    get_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_243, *mut __SlateRecord_efi_h_249) -> u64>,
-    set_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_243) -> u64>,
-    get_wakeup_time: Option<unsafe extern "win64" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_wakeup_time: Option<unsafe extern "win64" fn(u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_virtual_address_map: Option<unsafe extern "win64" fn(u64, u64, u32, *mut __SlateRecord_efi_h_146) -> u64>,
+struct __SlateRecord_efi_h_319 {
+    hdr: __SlateRecord_efi_h_85,
+    get_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_231, *mut __SlateRecord_efi_h_245) -> u64>,
+    set_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_231) -> u64>,
+    get_wakeup_time: Option<unsafe extern "win64" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_wakeup_time: Option<unsafe extern "win64" fn(u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_virtual_address_map: Option<unsafe extern "win64" fn(u64, u64, u32, *mut __SlateRecord_efi_h_139) -> u64>,
     convert_pointer: *mut (),
-    get_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_17, *mut u32, *mut u64, *mut ()) -> u64>,
-    get_next_variable: Option<unsafe extern "win64" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_17) -> u64>,
-    set_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_17, u32, u64, *mut ()) -> u64>,
+    get_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_15, *mut u32, *mut u64, *mut ()) -> u64>,
+    get_next_variable: Option<unsafe extern "win64" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_15) -> u64>,
+    set_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_15, u32, u64, *mut ()) -> u64>,
     get_next_high_mono_count: Option<unsafe extern "win64" fn(*mut u32) -> u64>,
     reset_system: Option<unsafe extern "win64" fn(i32, u64, u64, *mut u16)>,
-    update_capsule: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_153, u64, u64) -> u64>,
-    query_capsule_caps: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_153, u64, *mut u64, *mut i32) -> u64>,
+    update_capsule: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_148, u64, u64) -> u64>,
+    query_capsule_caps: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_148, u64, *mut u64, *mut i32) -> u64>,
     query_variable_info: Option<unsafe extern "win64" fn(u32, *mut u64, *mut u64, *mut u64) -> u64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_153 {
-    guid: __SlateRecord_uuid_h_17,
+struct __SlateRecord_efi_h_148 {
+    guid: __SlateRecord_uuid_h_15,
     headersize: u32,
     flags: u32,
     imagesize: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_243 {
+struct __SlateRecord_efi_h_231 {
     year: u16,
     month: u8,
     day: u8,
@@ -2883,20 +2962,18 @@ struct __SlateRecord_efi_h_243 {
     pad2: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_249 {
+struct __SlateRecord_efi_h_245 {
     resolution: u32,
     accuracy: u32,
     sets_to_zero: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_282 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_266 {
+    hdr: __SlateRecord_efi_h_85,
     get_time: u32,
     set_time: u32,
     get_wakeup_time: u32,
@@ -2913,11 +2990,10 @@ struct __SlateRecord_efi_h_282 {
     query_variable_info: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_535_2 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_519 {
+    hdr: __SlateRecord_efi_h_85,
     fw_vendor: u64,
     fw_revision: u32,
     con_in_handle: u64,
@@ -2926,25 +3002,23 @@ struct __SlateRecord_efi_h_535_2 {
     con_out: *mut efi_simple_text_output_protocol,
     stderr_handle: u64,
     stderr: u64,
-    runtime: *mut __SlateRecord_efi_h_337,
+    runtime: *mut __SlateRecord_efi_h_318,
     boottime: *mut efi_boot_services,
     nr_tables: u64,
     tables: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_efi_h_337 {
-    __slate_anon_0: __SlateRecord_efi_h_337_2,
-    mixed_mode: __SlateRecord_efi_h_282,
+union __SlateRecord_efi_h_318 {
+    __slate_anon_0: __SlateRecord_efi_h_319,
+    mixed_mode: __SlateRecord_efi_h_266,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_513 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_499 {
+    hdr: __SlateRecord_efi_h_85,
     fw_vendor: u32,
     fw_revision: u32,
     con_in_handle: u32,
@@ -2959,11 +3033,10 @@ struct __SlateRecord_efi_h_513 {
     tables: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_257 {
-    hdr: __SlateRecord_efi_h_91,
+    hdr: __SlateRecord_efi_h_85,
     raise_tpl: *mut (),
     restore_tpl: *mut (),
     allocate_pages: Option<unsafe extern "win64" fn(i32, i32, u64, *mut u64) -> u64>,
@@ -2980,12 +3053,12 @@ struct __SlateRecord_efistub_h_257 {
     install_protocol_interface: *mut (),
     reinstall_protocol_interface: *mut (),
     uninstall_protocol_interface: *mut (),
-    handle_protocol: Option<unsafe extern "win64" fn(*mut (), *mut __SlateRecord_uuid_h_17, *mut *mut ()) -> u64>,
+    handle_protocol: Option<unsafe extern "win64" fn(*mut (), *mut __SlateRecord_uuid_h_15, *mut *mut ()) -> u64>,
     __reserved: *mut (),
     register_protocol_notify: *mut (),
-    locate_handle: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_17, *mut (), *mut u64, *mut *mut ()) -> u64>,
-    locate_device_path: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut *mut efi_generic_dev_path, *mut *mut ()) -> u64>,
-    install_configuration_table: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut ()) -> u64>,
+    locate_handle: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_15, *mut (), *mut u64, *mut *mut ()) -> u64>,
+    locate_device_path: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut *mut efi_generic_dev_path, *mut *mut ()) -> u64>,
+    install_configuration_table: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut ()) -> u64>,
     load_image: Option<unsafe extern "win64" fn(bool, *mut (), *mut efi_generic_dev_path, *mut (), u64, *mut *mut ()) -> u64>,
     start_image: Option<unsafe extern "win64" fn(*mut (), *mut u64, *mut *mut u16) -> u64>,
     exit: Option<unsafe extern "win64" fn(*mut (), u64, u64, *mut u16) -> u64>,
@@ -3000,8 +3073,8 @@ struct __SlateRecord_efistub_h_257 {
     close_protocol: *mut (),
     open_protocol_information: *mut (),
     protocols_per_handle: *mut (),
-    locate_handle_buffer: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_17, *mut (), *mut u64, *mut *mut *mut ()) -> u64>,
-    locate_protocol: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut (), *mut *mut ()) -> u64>,
+    locate_handle_buffer: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_15, *mut (), *mut u64, *mut *mut *mut ()) -> u64>,
+    locate_protocol: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut (), *mut *mut ()) -> u64>,
     install_multiple_protocol_interfaces: Option<unsafe extern "win64" fn(*mut *mut (), ...) -> u64>,
     uninstall_multiple_protocol_interfaces: Option<unsafe extern "win64" fn(*mut (), ...) -> u64>,
     calculate_crc32: *mut (),
@@ -3010,11 +3083,10 @@ struct __SlateRecord_efistub_h_257 {
     create_event_ex: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_333 {
-    hdr: __SlateRecord_efi_h_91,
+    hdr: __SlateRecord_efi_h_85,
     raise_tpl: u32,
     restore_tpl: u32,
     allocate_pages: u32,
@@ -3061,23 +3133,20 @@ struct __SlateRecord_efistub_h_333 {
     create_event_ex: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_efi_h_535 {
-    __slate_anon_0: __SlateRecord_efi_h_535_2,
-    mixed_mode: __SlateRecord_efi_h_513,
+union __SlateRecord_efi_h_518 {
+    __slate_anon_0: __SlateRecord_efi_h_519,
+    mixed_mode: __SlateRecord_efi_h_499,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_494 {
     reset: *mut (),
-    read_keystroke: Option<unsafe extern "win64" fn(*mut efi_simple_text_input_protocol, *mut __SlateRecord_efistub_h_491) -> u64>,
+    read_keystroke: Option<unsafe extern "win64" fn(*mut efi_simple_text_input_protocol, *mut __SlateRecord_efistub_h_488) -> u64>,
     wait_for_key: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3087,7 +3156,6 @@ struct __SlateRecord_efistub_h_500 {
     wait_for_key: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_510 {
@@ -3096,7 +3164,6 @@ struct __SlateRecord_efistub_h_510 {
     test_string: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_516 {
@@ -3104,7 +3171,6 @@ struct __SlateRecord_efistub_h_516 {
     output_string: u32,
     test_string: u32,
 }
-
 
 // Is the firmware 64-bit?
 #[repr(C, packed)]
@@ -3115,14 +3181,12 @@ struct efi_generic_dev_path {
     length: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_random_c_14 {
-    get_info: Option<unsafe extern "win64" fn(*mut efi_rng_protocol, *mut u64, *mut __SlateRecord_uuid_h_17) -> u64>,
-    get_rng: Option<unsafe extern "win64" fn(*mut efi_rng_protocol, *mut __SlateRecord_uuid_h_17, u64, *mut u8) -> u64>,
+    get_info: Option<unsafe extern "win64" fn(*mut efi_rng_protocol, *mut u64, *mut __SlateRecord_uuid_h_15) -> u64>,
+    get_rng: Option<unsafe extern "win64" fn(*mut efi_rng_protocol, *mut __SlateRecord_uuid_h_15, u64, *mut u8) -> u64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3131,38 +3195,28 @@ struct __SlateRecord_random_c_22 {
     get_rng: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_random_c_106_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_random_c_106_4 {
-}
-
+struct __SlateRecord_random_c_106_12 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_random_c_106_12 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_random_c_172_4 {
-}
-
+struct __SlateRecord_random_c_172_4 {}
 
 #[repr(C, align(4))]
 struct __SlateAlign4<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign4<T> {
-}
+unsafe impl<T> Sync for __SlateAlign4<T> {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-// BLAKE2S_HASH_SIZE
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct linux_efi_random_seed {
@@ -3170,28 +3224,27 @@ struct linux_efi_random_seed {
     bits: [u8; 0],
 }
 
-
 // must have space for 3 args on the stack
 fn efi_is_64bit() -> bool {
-unsafe { efi_is64 }
+    unsafe { efi_is64 }
 }
 
 fn efi_is_native() -> bool {
-efi_is_64bit()
+    efi_is_64bit()
 }
 
 fn efi64_zero_upper(p: *mut ()) -> *mut () {
-if !p.is_null() {
-unsafe {
-*(p as *mut u32).add(1) = 0;
-}
-}
-p
+    if !p.is_null() {
+        unsafe {
+            *(p as *mut u32).add(1) = 0;
+        }
+    }
+    p
 }
 
 fn __efi64_widen_efi_status(status: u64) -> u64 {
-// use rotate to move the value of bit #31 into position #63
-ror64(rol32(status as u32, 1u32) as u64, 1u32)
+    // use rotate to move the value of bit #31 into position #63
+    ror64(rol32(status as u32, 1u32) as u64, 1u32)
 }
 
 #[repr(C)]
@@ -3201,14 +3254,12 @@ union efi_boot_services {
     mixed_mode: __SlateRecord_efistub_h_333,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efistub_h_491 {
+struct __SlateRecord_efistub_h_488 {
     scan_code: u16,
     unicode_char: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3217,7 +3268,6 @@ union efi_simple_text_input_protocol {
     mixed_mode: __SlateRecord_efistub_h_500,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union efi_simple_text_output_protocol {
@@ -3225,290 +3275,688 @@ union efi_simple_text_output_protocol {
     mixed_mode: __SlateRecord_efistub_h_516,
 }
 
-
 #[unsafe(no_mangle)]
 extern "C" fn efi_get_random_bytes(size: u64, out: *mut u8) -> u64 {
-let mut __slate_compound_0: __SlateAlign4<__SlateRecord_uuid_h_17> = unsafe { core::mem::zeroed() };
-let mut rng_proto: __SlateAlign4<__SlateRecord_uuid_h_17> = __SlateAlign4(unsafe { *{
-__slate_compound_0.0 = __SlateRecord_uuid_h_17 { b: [165u8, 188u8, 82u8, 49u8, 222u8, 234u8, 61u8, 67u8, 134, 46, 192, 28, 220, 41, 31, 68] };
-core::ptr::addr_of_mut!(__slate_compound_0.0)
-} });
-let mut status: u64 = 0;
-let mut rng: *mut efi_rng_protocol = core::ptr::null_mut::<efi_rng_protocol>();
-let __v1: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.locate_protocol }.unwrap()(core::ptr::addr_of_mut!(rng_proto.0), core::ptr::null_mut::<()>(), core::ptr::addr_of_mut!(rng) as *mut *mut ()) }
-} else {
-let mut __v2: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_726() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v2 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.locate_protocol, core::ptr::addr_of_mut!(rng_proto.0), core::ptr::null_mut::<()>(), efi64_zero_upper((core::ptr::addr_of_mut!(rng) as *mut *mut ()) as *mut ()), __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v2)
-};
-status = __v1;
-if status != 0 {
-return status;
-}
-let mut __v4: u64;
-let __inst: *mut efi_rng_protocol = rng;
-let __v5: u64 = if efi_is_native() {
-unsafe { unsafe { (*__inst).__slate_anon_0.get_rng }.unwrap()(__inst, core::ptr::null_mut::<__SlateRecord_uuid_h_17>(), size, out) }
-} else {
-let mut __v6: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_729() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v6 = unsafe { __efi64_thunk((*__inst).mixed_mode.get_rng, __inst, core::ptr::null_mut::<()>(), size, out, __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v6)
-};
-__v4 = __v5;
-__v4
+    let mut __slate_compound_0: __SlateAlign4<__SlateRecord_uuid_h_15> = unsafe {
+        core::mem::zeroed()
+    };
+    let mut rng_proto: __SlateAlign4<__SlateRecord_uuid_h_15> = __SlateAlign4(
+        unsafe {
+            *{
+                __slate_compound_0.0 = __SlateRecord_uuid_h_15 {
+                    b: [
+                        (0x3152bca5i32 & 0xffi32) as u8,
+                        (0x3152bca5i32 >> 8i32 & 0xff) as u8,
+                        (0x3152bca5i32 >> 16i32 & 0xff) as u8,
+                        (0x3152bca5i32 >> 24i32 & 0xff) as u8,
+                        (0xeadei32 & 0xffi32) as u8,
+                        (0xeadei32 >> 8i32 & 0xff) as u8,
+                        (0x433di32 & 0xffi32) as u8,
+                        (0x433di32 >> 8i32 & 0xff) as u8,
+                        134,
+                        0x2e,
+                        192,
+                        0x1c,
+                        220,
+                        0x29,
+                        0x1f,
+                        0x44,
+                    ],
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0.0)
+            }
+        },
+    );
+    let mut rng: *mut efi_rng_protocol = core::ptr::null_mut::<efi_rng_protocol>();
+    let __v1: u64 = if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).__slate_anon_0.locate_protocol
+                .unwrap()(
+                core::ptr::addr_of_mut!(rng_proto.0),
+                core::ptr::null_mut::<()>(),
+                core::ptr::addr_of_mut!(rng) as *mut *mut (),
+            )
+        }
+    } else {
+        let mut __v2: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs!() > 9 {
+            unsafe { __compiletime_assert_726() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v2 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).mixed_mode.locate_protocol,
+                core::ptr::addr_of_mut!(rng_proto.0),
+                core::ptr::null_mut::<()>(),
+                efi64_zero_upper(
+                    (core::ptr::addr_of_mut!(rng) as *mut *mut ()) as *mut (),
+                ),
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v2)
+    };
+    let status: u64 = __v1;
+    if status != (EFI_SUCCESS as u64) {
+        return status;
+    }
+    let mut __v3: u64;
+    let __inst: *mut efi_rng_protocol = rng;
+    let __v4: u64 = if efi_is_native() {
+        unsafe {
+            (*__inst).__slate_anon_0.get_rng
+                .unwrap()(
+                __inst,
+                core::ptr::null_mut::<__SlateRecord_uuid_h_15>(),
+                size,
+                out,
+            )
+        }
+    } else {
+        let mut __v5: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs__4!() > 9 {
+            unsafe { __compiletime_assert_729() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v5 = unsafe {
+            __efi64_thunk(
+                (*__inst).mixed_mode.get_rng,
+                __inst,
+                core::ptr::null_mut::<()>(),
+                size,
+                out,
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v5)
+    };
+    __v3 = __v4;
+    __v3
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn efi_random_get_seed() -> u64 {
-let mut __slate_compound_53: __SlateAlign4<__SlateRecord_uuid_h_17> = unsafe { core::mem::zeroed() };
-let mut __slate_compound_54: __SlateAlign4<__SlateRecord_uuid_h_17> = unsafe { core::mem::zeroed() };
-let mut __slate_compound_55: __SlateAlign4<__SlateRecord_uuid_h_17> = unsafe { core::mem::zeroed() };
-let mut __pad: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad) as *mut [u64; 3];
-let mut __v2: u64 = unsafe { core::mem::zeroed() };
-let mut __pad_1: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad_1) as *mut [u64; 3];
-let mut __v5: u64 = unsafe { core::mem::zeroed() };
-let mut __pad_2: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad_2) as *mut [u64; 3];
-let mut __v8: u64 = unsafe { core::mem::zeroed() };
-let mut __pad_3: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad_3) as *mut [u64; 3];
-let mut __v15: u64 = unsafe { core::mem::zeroed() };
-let mut __pad_4: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad_4) as *mut [u64; 3];
-let mut __v18: u64 = unsafe { core::mem::zeroed() };
-let mut __pad_5: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad_5) as *mut [u64; 3];
-let mut __v21: u64 = unsafe { core::mem::zeroed() };
-let mut __inst: *mut efi_rng_protocol = unsafe { core::mem::zeroed() };
-let mut __pad_6: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad_6) as *mut [u64; 3];
-let mut __v26: u64 = unsafe { core::mem::zeroed() };
-let mut __inst_1: *mut efi_rng_protocol = unsafe { core::mem::zeroed() };
-let mut __pad_7: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad_7) as *mut [u64; 3];
-// Use EFI_ACPI_RECLAIM_MEMORY here so that it is guaranteed that the
-// allocation will survive a kexec reboot (although we refresh the seed
-// beforehand)
-let mut __v31: u64 = unsafe { core::mem::zeroed() };
-let mut __pad_8: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad_8) as *mut [u64; 3];
-// Call GetVariable() with a zero length buffer to obtain the size
-let mut __v38: u64 = unsafe { core::mem::zeroed() };
-let mut __pad: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_39: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad) as *mut [u64; 3];
-let mut __v41: u64 = unsafe { core::mem::zeroed() };
-let mut status: u64 = unsafe { core::mem::zeroed() };
-let mut rng: *mut efi_rng_protocol = unsafe { core::mem::zeroed() };
-let mut offset: u64 = unsafe { core::mem::zeroed() };
-let mut nv_seed_size: u64 = unsafe { core::mem::zeroed() };
-let mut seed_size: i32 = unsafe { core::mem::zeroed() };
-let mut prev_seed_size: i32 = unsafe { core::mem::zeroed() };
-let mut seed: *mut linux_efi_random_seed = unsafe { core::mem::zeroed() };
-let mut prev_seed: *mut linux_efi_random_seed = unsafe { core::mem::zeroed() };
-let mut rng_table_guid: core::mem::MaybeUninit<__SlateAlign4<__SlateRecord_uuid_h_17>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_50: *mut __SlateRecord_uuid_h_17 = core::ptr::addr_of_mut!(rng_table_guid) as *mut __SlateRecord_uuid_h_17;
-let mut rng_algo_raw: core::mem::MaybeUninit<__SlateAlign4<__SlateRecord_uuid_h_17>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_51: *mut __SlateRecord_uuid_h_17 = core::ptr::addr_of_mut!(rng_algo_raw) as *mut __SlateRecord_uuid_h_17;
-let mut rng_proto: core::mem::MaybeUninit<__SlateAlign4<__SlateRecord_uuid_h_17>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_52: *mut __SlateRecord_uuid_h_17 = core::ptr::addr_of_mut!(rng_proto) as *mut __SlateRecord_uuid_h_17;
-unsafe {
-core::ptr::write(__slate_slot_52, *{
-__slate_compound_53.0 = __SlateRecord_uuid_h_17 { b: [165u8, 188u8, 82u8, 49u8, 222u8, 234u8, 61u8, 67u8, 134, 46, 192, 28, 220, 41, 31, 68] };
-core::ptr::addr_of_mut!(__slate_compound_53.0)
-});
-core::ptr::write(__slate_slot_51, *{
-__slate_compound_54.0 = __SlateRecord_uuid_h_17 { b: [215u8, 118u8, 49u8, 228u8, 232u8, 182u8, 39u8, 72u8, 183, 132, 127, 253, 196, 182, 133, 97] };
-core::ptr::addr_of_mut!(__slate_compound_54.0)
-});
-core::ptr::write(__slate_slot_50, *{
-__slate_compound_55.0 = __SlateRecord_uuid_h_17 { b: [188u8, 229u8, 225u8, 28u8, 235u8, 124u8, 242u8, 66u8, 129, 229, 138, 173, 241, 128, 245, 123] };
-core::ptr::addr_of_mut!(__slate_compound_55.0)
-});
-seed = core::ptr::null_mut::<linux_efi_random_seed>();
-prev_seed_size = 0;
-seed_size = 32;
-nv_seed_size = 0;
-offset = 0;
-rng = core::ptr::null_mut::<efi_rng_protocol>();
-if efi_is_native() {
-__v41 = unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.locate_protocol }.unwrap()(core::ptr::addr_of_mut!(*__slate_slot_52), core::ptr::null_mut::<()>(), core::ptr::addr_of_mut!(rng) as *mut *mut ());
-} else {
-while false {
-}
-let __v40: u64 = __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.locate_protocol, core::ptr::addr_of_mut!(*__slate_slot_52), core::ptr::null_mut::<()>(), efi64_zero_upper((core::ptr::addr_of_mut!(rng) as *mut *mut ()) as *mut ()), (*__slate_slot_39).as_mut_ptr() as *mut u64);
-__v41 = __efi64_widen_efi_status(__v40);
-}
-status = __v41;
-if status != 0 {
-seed_size = 0;
-}
-if efi_is_native() {
-__v38 = unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.runtime } else { ((*efi_system_table).mixed_mode.runtime as u64) as *mut __SlateRecord_efi_h_337 }).__slate_anon_0.get_variable }.unwrap()(core::ptr::addr_of_mut!(__slate_str300) as *mut u16, core::ptr::addr_of_mut!(*__slate_slot_50), core::ptr::null_mut::<u32>(), core::ptr::addr_of_mut!(nv_seed_size), core::ptr::null_mut::<()>());
-} else {
-while false {
-}
-let __v37: u64 = __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.runtime } else { ((*efi_system_table).mixed_mode.runtime as u64) as *mut __SlateRecord_efi_h_337 }).mixed_mode.get_variable, core::ptr::addr_of_mut!(__slate_str302) as *mut u16, core::ptr::addr_of_mut!(*__slate_slot_50), core::ptr::null_mut::<()>(), core::ptr::addr_of_mut!(nv_seed_size), core::ptr::null_mut::<()>(), (*__slate_slot_36).as_mut_ptr() as *mut u64);
-__v38 = __efi64_widen_efi_status(__v37);
-}
-if seed_size == 0 && nv_seed_size == 0 {
-return status;
-} else {
-seed_size = (seed_size as u64).wrapping_add(nv_seed_size) as i32;
-// Check whether a seed was provided by a prior boot stage. In that
-// case, instead of overwriting it, let's create a new buffer that can
-// hold both, and concatenate the existing and the new seeds.
-// Note that we should read the seed size with caution, in case the
-// table got corrupted in memory somehow.
-prev_seed = get_efi_config_table(*__slate_slot_50) as *mut linux_efi_random_seed;
-if !prev_seed.is_null() && (*prev_seed).size <= 512 {
-prev_seed_size = (*prev_seed).size as i32;
-seed_size += prev_seed_size;
-}
-if efi_is_native() {
-__v31 = unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.allocate_pool }.unwrap()(9i32, struct_size!(seed_size), core::ptr::addr_of_mut!(seed) as *mut *mut ());
-} else {
-while false {
-}
-let __v30: u64 = __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.allocate_pool, 9i32, struct_size__3!(seed_size), efi64_zero_upper((core::ptr::addr_of_mut!(seed) as *mut *mut ()) as *mut ()), (*__slate_slot_29).as_mut_ptr() as *mut u64);
-__v31 = __efi64_widen_efi_status(__v30);
-}
-status = __v31;
-if status != 0 {
-efi_printk(c"\x014WARNING: Failed to allocate memory for RNG seed.\n".as_ptr());
-} else {
-if !rng.is_null() {
-__inst_1 = rng;
-if efi_is_native() {
-__v26 = unsafe { (*__inst_1).__slate_anon_0.get_rng }.unwrap()(__inst_1, core::ptr::addr_of_mut!(*__slate_slot_51), 32u64, core::ptr::addr_of_mut!((*seed).bits) as *mut u8);
-} else {
-while false {
-}
-let __v25: u64 = __efi64_thunk((*__inst_1).mixed_mode.get_rng, __inst_1, core::ptr::addr_of_mut!(*__slate_slot_51), 32u32, core::ptr::addr_of_mut!((*seed).bits) as *mut u8, (*__slate_slot_24).as_mut_ptr() as *mut u64);
-__v26 = __efi64_widen_efi_status(__v25);
-}
-status = __v26;
-if status == 9223372036854775811u64 {
-__inst = rng;
-if efi_is_native() {
-__v21 = unsafe { (*__inst).__slate_anon_0.get_rng }.unwrap()(__inst, core::ptr::null_mut::<__SlateRecord_uuid_h_17>(), 32u64, core::ptr::addr_of_mut!((*seed).bits) as *mut u8);
-} else {
-while false {
-}
-let __v20: u64 = __efi64_thunk((*__inst).mixed_mode.get_rng, __inst, core::ptr::null_mut::<()>(), 32u32, core::ptr::addr_of_mut!((*seed).bits) as *mut u8, (*__slate_slot_19).as_mut_ptr() as *mut u64);
-__v21 = __efi64_widen_efi_status(__v20);
-}
-status = __v21;
-}
-// Use whatever algorithm we have available if the raw algorithm
-// is not implemented.
-if status == 0 {
-offset = 32;
-}
-}
-if nv_seed_size != 0 {
-if efi_is_native() {
-__v18 = unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.runtime } else { ((*efi_system_table).mixed_mode.runtime as u64) as *mut __SlateRecord_efi_h_337 }).__slate_anon_0.get_variable }.unwrap()(core::ptr::addr_of_mut!(__slate_str307) as *mut u16, core::ptr::addr_of_mut!(*__slate_slot_50), core::ptr::null_mut::<u32>(), core::ptr::addr_of_mut!(nv_seed_size), (core::ptr::addr_of_mut!((*seed).bits) as *mut u8).add(offset as usize) as *mut ());
-} else {
-while false {
-}
-let __v17: u64 = __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.runtime } else { ((*efi_system_table).mixed_mode.runtime as u64) as *mut __SlateRecord_efi_h_337 }).mixed_mode.get_variable, core::ptr::addr_of_mut!(__slate_str309) as *mut u16, core::ptr::addr_of_mut!(*__slate_slot_50), core::ptr::null_mut::<()>(), core::ptr::addr_of_mut!(nv_seed_size), (core::ptr::addr_of_mut!((*seed).bits) as *mut u8).add(offset as usize), (*__slate_slot_16).as_mut_ptr() as *mut u64);
-__v18 = __efi64_widen_efi_status(__v17);
-}
-status = __v18;
-if status == 0 {
-if efi_is_native() {
-__v15 = unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.runtime } else { ((*efi_system_table).mixed_mode.runtime as u64) as *mut __SlateRecord_efi_h_337 }).__slate_anon_0.set_variable }.unwrap()(core::ptr::addr_of_mut!(__slate_str310) as *mut u16, core::ptr::addr_of_mut!(*__slate_slot_50), 0u32, 0u64, core::ptr::null_mut::<()>());
-} else {
-while false {
-}
-let __v14: u64 = __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.runtime } else { ((*efi_system_table).mixed_mode.runtime as u64) as *mut __SlateRecord_efi_h_337 }).mixed_mode.set_variable, core::ptr::addr_of_mut!(__slate_str312) as *mut u16, core::ptr::addr_of_mut!(*__slate_slot_50), 0i32, 0i32, core::ptr::null_mut::<()>(), (*__slate_slot_13).as_mut_ptr() as *mut u64);
-__v15 = __efi64_widen_efi_status(__v14);
-}
-status = __v15;
-}
-// We delete the seed here, and /hope/ that this causes
-// EFI to also zero out its representation on disk.
-// This is somewhat idealistic, but overwriting the
-// variable with zeros is likely just as fraught too.
-// TODO: in the future, maybe we can hash it forward
-// instead, and write a new seed.
-if status == 0 {
-offset = offset.wrapping_add(nv_seed_size);
-} else {
-memzero_explicit((core::ptr::addr_of_mut!((*seed).bits) as *mut u8).add(offset as usize) as *mut (), nv_seed_size);
-}
-}
-if offset != 0 {
-if prev_seed_size != 0 {
-memcpy((core::ptr::addr_of_mut!((*seed).bits) as *mut u8).add(offset as usize) as *mut (), (core::ptr::addr_of_mut!((*prev_seed).bits) as *mut u8) as *const (), prev_seed_size as u64);
-offset = offset.wrapping_add(prev_seed_size as u64);
-}
-(*seed).size = offset as u32;
-if efi_is_native() {
-__v8 = unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.install_configuration_table }.unwrap()(core::ptr::addr_of_mut!(*__slate_slot_50), seed as *mut ());
-} else {
-while false {
-}
-let __v7: u64 = __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.install_configuration_table, core::ptr::addr_of_mut!(*__slate_slot_50), seed, (*__slate_slot_6).as_mut_ptr() as *mut u64);
-__v8 = __efi64_widen_efi_status(__v7);
-}
-status = __v8;
-if status == 0 {
-if prev_seed_size != 0 {
-// wipe and free the old seed if we managed to install the new one
-memzero_explicit((core::ptr::addr_of_mut!((*prev_seed).bits) as *mut u8) as *mut (), prev_seed_size as u64);
-if efi_is_native() {
-__v5 = unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.free_pool }.unwrap()(prev_seed as *mut ());
-} else {
-while false {
-}
-let __v4: u64 = __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.free_pool, prev_seed, (*__slate_slot_3).as_mut_ptr() as *mut u64);
-__v5 = __efi64_widen_efi_status(__v4);
-}
-}
-return 0;
-}
-}
-memzero_explicit(seed as *mut (), struct_size__2!(seed_size));
-if efi_is_native() {
-__v2 = unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).__slate_anon_0.free_pool }.unwrap()(seed as *mut ());
-} else {
-while false {
-}
-let __v1: u64 = __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.boottime } else { ((*efi_system_table).mixed_mode.boottime as u64) as *mut efi_boot_services }).mixed_mode.free_pool, seed, (*__slate_slot_0).as_mut_ptr() as *mut u64);
-__v2 = __efi64_widen_efi_status(__v1);
-}
-efi_printk(c"\x014WARNING: Failed to obtain seed from EFI_RNG_PROTOCOL or EFI variable\n".as_ptr());
-}
-if !prev_seed.is_null() {
-efi_printk(c"\x014WARNING: Retaining bootloader-supplied seed only".as_ptr());
-}
-return status;
-}
-}
+    let mut __slate_compound_0: __SlateAlign4<__SlateRecord_uuid_h_15> = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_1: __SlateAlign4<__SlateRecord_uuid_h_15> = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_2: __SlateAlign4<__SlateRecord_uuid_h_15> = unsafe {
+        core::mem::zeroed()
+    };
+    let mut rng_proto: __SlateAlign4<__SlateRecord_uuid_h_15> = __SlateAlign4(
+        unsafe {
+            *{
+                __slate_compound_0.0 = __SlateRecord_uuid_h_15 {
+                    b: [
+                        (0x3152bca5i32 & 0xffi32) as u8,
+                        (0x3152bca5i32 >> 8i32 & 0xff) as u8,
+                        (0x3152bca5i32 >> 16i32 & 0xff) as u8,
+                        (0x3152bca5i32 >> 24i32 & 0xff) as u8,
+                        (0xeadei32 & 0xffi32) as u8,
+                        (0xeadei32 >> 8i32 & 0xff) as u8,
+                        (0x433di32 & 0xffi32) as u8,
+                        (0x433di32 >> 8i32 & 0xff) as u8,
+                        134,
+                        0x2e,
+                        192,
+                        0x1c,
+                        220,
+                        0x29,
+                        0x1f,
+                        0x44,
+                    ],
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0.0)
+            }
+        },
+    );
+    let mut rng_algo_raw: __SlateAlign4<__SlateRecord_uuid_h_15> = __SlateAlign4(
+        unsafe {
+            *{
+                __slate_compound_1.0 = __SlateRecord_uuid_h_15 {
+                    b: [
+                        (0xe43176d7u32 & 0xffu32) as u8,
+                        (0xe43176d7u32 >> 8i32 & 0xff) as u8,
+                        (0xe43176d7u32 >> 16i32 & 0xff) as u8,
+                        (0xe43176d7u32 >> 24i32 & 0xff) as u8,
+                        (0xb6e8i32 & 0xffi32) as u8,
+                        (0xb6e8i32 >> 8i32 & 0xff) as u8,
+                        (0x4827i32 & 0xffi32) as u8,
+                        (0x4827i32 >> 8i32 & 0xff) as u8,
+                        183,
+                        132,
+                        0x7f,
+                        253,
+                        196,
+                        182,
+                        133,
+                        0x61,
+                    ],
+                };
+                core::ptr::addr_of_mut!(__slate_compound_1.0)
+            }
+        },
+    );
+    let mut rng_table_guid: __SlateAlign4<__SlateRecord_uuid_h_15> = __SlateAlign4(
+        unsafe {
+            *{
+                __slate_compound_2.0 = __SlateRecord_uuid_h_15 {
+                    b: [
+                        (0x1ce1e5bci32 & 0xffi32) as u8,
+                        (0x1ce1e5bci32 >> 8i32 & 0xff) as u8,
+                        (0x1ce1e5bci32 >> 16i32 & 0xff) as u8,
+                        (0x1ce1e5bci32 >> 24i32 & 0xff) as u8,
+                        (0x7cebi32 & 0xffi32) as u8,
+                        (0x7cebi32 >> 8i32 & 0xff) as u8,
+                        (0x42f2i32 & 0xffi32) as u8,
+                        (0x42f2i32 >> 8i32 & 0xff) as u8,
+                        129,
+                        229,
+                        138,
+                        173,
+                        241,
+                        128,
+                        245,
+                        0x7b,
+                    ],
+                };
+                core::ptr::addr_of_mut!(__slate_compound_2.0)
+            }
+        },
+    );
+    let mut seed: *mut linux_efi_random_seed = core::ptr::null_mut::<linux_efi_random_seed>();
+    let mut prev_seed_size: i32 = 0;
+    let mut seed_size: i32 = EFI_RANDOM_SEED_SIZE as i32;
+    let mut nv_seed_size: u64 = 0;
+    let mut offset: u64 = 0;
+    let mut rng: *mut efi_rng_protocol = core::ptr::null_mut::<efi_rng_protocol>();
+    let __v3: u64 = if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).__slate_anon_0.locate_protocol
+                .unwrap()(
+                core::ptr::addr_of_mut!(rng_proto.0),
+                core::ptr::null_mut::<()>(),
+                core::ptr::addr_of_mut!(rng) as *mut *mut (),
+            )
+        }
+    } else {
+        let mut __v4: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs!() > 9 {
+            unsafe { __compiletime_assert_732() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).mixed_mode.locate_protocol,
+                core::ptr::addr_of_mut!(rng_proto.0),
+                core::ptr::null_mut::<()>(),
+                efi64_zero_upper(
+                    (core::ptr::addr_of_mut!(rng) as *mut *mut ()) as *mut (),
+                ),
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v4)
+    };
+    let mut status: u64 = __v3;
+    if status != (EFI_SUCCESS as u64) {
+        seed_size = 0;
+    }
+    // Call GetVariable() with a zero length buffer to obtain the size
+    if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.runtime
+                } else {
+                    ((*efi_system_table).mixed_mode.runtime as u64)
+                        as *mut __SlateRecord_efi_h_318
+                }).__slate_anon_0.get_variable
+                .unwrap()(
+                core::ptr::addr_of_mut!(__slate_str300) as *mut u16,
+                core::ptr::addr_of_mut!(rng_table_guid.0),
+                core::ptr::null_mut::<u32>(),
+                core::ptr::addr_of_mut!(nv_seed_size),
+                core::ptr::null_mut::<()>(),
+            )
+        };
+    } else {
+        let mut __v5: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs__2!() > 9 {
+            unsafe { __compiletime_assert_735() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v5 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.runtime
+                } else {
+                    ((*efi_system_table).mixed_mode.runtime as u64)
+                        as *mut __SlateRecord_efi_h_318
+                }).mixed_mode.get_variable,
+                core::ptr::addr_of_mut!(__slate_str302) as *mut u16,
+                core::ptr::addr_of_mut!(rng_table_guid.0),
+                core::ptr::null_mut::<()>(),
+                core::ptr::addr_of_mut!(nv_seed_size),
+                core::ptr::null_mut::<()>(),
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v5);
+    }
+    if seed_size == 0 && nv_seed_size == 0 {
+        return status;
+    }
+    seed_size = (seed_size as u64).wrapping_add(nv_seed_size) as i32;
+    // Check whether a seed was provided by a prior boot stage. In that
+    // case, instead of overwriting it, let's create a new buffer that can
+    // hold both, and concatenate the existing and the new seeds.
+    // Note that we should read the seed size with caution, in case the
+    // table got corrupted in memory somehow.
+    let prev_seed: *mut linux_efi_random_seed = unsafe {
+        get_efi_config_table(rng_table_guid.0) as *mut linux_efi_random_seed
+    };
+    if !prev_seed.is_null() && (unsafe { (*prev_seed).size }) <= 512 {
+        prev_seed_size = unsafe { (*prev_seed).size as i32 };
+        seed_size += prev_seed_size;
+    }
+    // Use EFI_ACPI_RECLAIM_MEMORY here so that it is guaranteed that the
+    // allocation will survive a kexec reboot (although we refresh the seed
+    // beforehand)
+    let __v6: u64 = if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).__slate_anon_0.allocate_pool
+                .unwrap()(
+                EFI_ACPI_RECLAIM_MEMORY,
+                struct_size__3!(seed_size),
+                core::ptr::addr_of_mut!(seed) as *mut *mut (),
+            )
+        }
+    } else {
+        let mut __v7: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs!() > 9 {
+            unsafe { __compiletime_assert_738() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v7 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.boottime
+                } else {
+                    ((*efi_system_table).mixed_mode.boottime as u64)
+                        as *mut efi_boot_services
+                }).mixed_mode.allocate_pool,
+                EFI_ACPI_RECLAIM_MEMORY,
+                struct_size!(seed_size),
+                efi64_zero_upper(
+                    (core::ptr::addr_of_mut!(seed) as *mut *mut ()) as *mut (),
+                ),
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v7)
+    };
+    status = __v6;
+    if status != (EFI_SUCCESS as u64) {
+        unsafe {
+            efi_printk(
+                c"\x014WARNING: Failed to allocate memory for RNG seed.\n".as_ptr(),
+            )
+        };
+    } else {
+        if !rng.is_null() {
+            let mut __v8: u64;
+            let __inst: *mut efi_rng_protocol = rng;
+            let __v9: u64 = if efi_is_native() {
+                unsafe {
+                    (*__inst).__slate_anon_0.get_rng
+                        .unwrap()(
+                        __inst,
+                        core::ptr::addr_of_mut!(rng_algo_raw.0),
+                        EFI_RANDOM_SEED_SIZE as u64,
+                        core::ptr::addr_of_mut!((*seed).bits) as *mut u8,
+                    )
+                }
+            } else {
+                let mut __v10: u64;
+                let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+                if __efi_nargs__4!() > 9 {
+                    unsafe { __compiletime_assert_741() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v10 = unsafe {
+                    __efi64_thunk(
+                        (*__inst).mixed_mode.get_rng,
+                        __inst,
+                        core::ptr::addr_of_mut!(rng_algo_raw.0),
+                        EFI_RANDOM_SEED_SIZE,
+                        core::ptr::addr_of_mut!((*seed).bits) as *mut u8,
+                        __pad.0.as_mut_ptr(),
+                    )
+                };
+                __efi64_widen_efi_status(__v10)
+            };
+            __v8 = __v9;
+            status = __v8;
+            if status == EFI_UNSUPPORTED {
+                let mut __v11: u64;
+                let __inst: *mut efi_rng_protocol = rng;
+                let __v12: u64 = if efi_is_native() {
+                    unsafe {
+                        (*__inst).__slate_anon_0.get_rng
+                            .unwrap()(
+                            __inst,
+                            core::ptr::null_mut::<__SlateRecord_uuid_h_15>(),
+                            EFI_RANDOM_SEED_SIZE as u64,
+                            core::ptr::addr_of_mut!((*seed).bits) as *mut u8,
+                        )
+                    }
+                } else {
+                    let mut __v13: u64;
+                    let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+                    if __efi_nargs__4!() > 9 {
+                        unsafe { __compiletime_assert_744() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v13 = unsafe {
+                        __efi64_thunk(
+                            (*__inst).mixed_mode.get_rng,
+                            __inst,
+                            core::ptr::null_mut::<()>(),
+                            EFI_RANDOM_SEED_SIZE,
+                            core::ptr::addr_of_mut!((*seed).bits) as *mut u8,
+                            __pad.0.as_mut_ptr(),
+                        )
+                    };
+                    __efi64_widen_efi_status(__v13)
+                };
+                __v11 = __v12;
+                status = __v11;
+            }
+            // Use whatever algorithm we have available if the raw algorithm
+            // is not implemented.
+            if status == (EFI_SUCCESS as u64) {
+                offset = EFI_RANDOM_SEED_SIZE as u64;
+            }
+        }
+        if nv_seed_size != 0 {
+            let __v14: u64 = if efi_is_native() {
+                unsafe {
+                    (*if efi_is_native() {
+                            (*efi_system_table).__slate_anon_0.runtime
+                        } else {
+                            ((*efi_system_table).mixed_mode.runtime as u64)
+                                as *mut __SlateRecord_efi_h_318
+                        }).__slate_anon_0.get_variable
+                        .unwrap()(
+                        core::ptr::addr_of_mut!(__slate_str307) as *mut u16,
+                        core::ptr::addr_of_mut!(rng_table_guid.0),
+                        core::ptr::null_mut::<u32>(),
+                        core::ptr::addr_of_mut!(nv_seed_size),
+                        (core::ptr::addr_of_mut!((*seed).bits) as *mut u8)
+                            .add(offset as usize) as *mut (),
+                    )
+                }
+            } else {
+                let mut __v15: u64;
+                let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+                if __efi_nargs__2!() > 9 {
+                    unsafe { __compiletime_assert_747() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v15 = unsafe {
+                    __efi64_thunk(
+                        (*if efi_is_native() {
+                            (*efi_system_table).__slate_anon_0.runtime
+                        } else {
+                            ((*efi_system_table).mixed_mode.runtime as u64)
+                                as *mut __SlateRecord_efi_h_318
+                        }).mixed_mode.get_variable,
+                        core::ptr::addr_of_mut!(__slate_str309) as *mut u16,
+                        core::ptr::addr_of_mut!(rng_table_guid.0),
+                        core::ptr::null_mut::<()>(),
+                        core::ptr::addr_of_mut!(nv_seed_size),
+                        (core::ptr::addr_of_mut!((*seed).bits) as *mut u8)
+                            .add(offset as usize),
+                        __pad.0.as_mut_ptr(),
+                    )
+                };
+                __efi64_widen_efi_status(__v15)
+            };
+            status = __v14;
+            if status == (EFI_SUCCESS as u64) {
+                let __v16: u64 = if efi_is_native() {
+                    unsafe {
+                        (*if efi_is_native() {
+                                (*efi_system_table).__slate_anon_0.runtime
+                            } else {
+                                ((*efi_system_table).mixed_mode.runtime as u64)
+                                    as *mut __SlateRecord_efi_h_318
+                            }).__slate_anon_0.set_variable
+                            .unwrap()(
+                            core::ptr::addr_of_mut!(__slate_str310) as *mut u16,
+                            core::ptr::addr_of_mut!(rng_table_guid.0),
+                            0u32,
+                            0u64,
+                            core::ptr::null_mut::<()>(),
+                        )
+                    }
+                } else {
+                    let mut __v17: u64;
+                    let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+                    if __efi_nargs__2!() > 9 {
+                        unsafe { __compiletime_assert_750() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v17 = unsafe {
+                        __efi64_thunk(
+                            (*if efi_is_native() {
+                                (*efi_system_table).__slate_anon_0.runtime
+                            } else {
+                                ((*efi_system_table).mixed_mode.runtime as u64)
+                                    as *mut __SlateRecord_efi_h_318
+                            }).mixed_mode.set_variable,
+                            core::ptr::addr_of_mut!(__slate_str312) as *mut u16,
+                            core::ptr::addr_of_mut!(rng_table_guid.0),
+                            0i32,
+                            0i32,
+                            core::ptr::null_mut::<()>(),
+                            __pad.0.as_mut_ptr(),
+                        )
+                    };
+                    __efi64_widen_efi_status(__v17)
+                };
+                status = __v16;
+            }
+            // We delete the seed here, and /hope/ that this causes
+            // EFI to also zero out its representation on disk.
+            // This is somewhat idealistic, but overwriting the
+            // variable with zeros is likely just as fraught too.
+            // TODO: in the future, maybe we can hash it forward
+            // instead, and write a new seed.
+            if status == (EFI_SUCCESS as u64) {
+                offset = offset.wrapping_add(nv_seed_size);
+            } else {
+                memzero_explicit(
+                    unsafe {
+                        (core::ptr::addr_of_mut!((*seed).bits) as *mut u8)
+                            .add(offset as usize) as *mut ()
+                    },
+                    nv_seed_size,
+                );
+            }
+        }
+        if offset != 0 {
+            if prev_seed_size != 0 {
+                unsafe {
+                    memcpy(
+                        (core::ptr::addr_of_mut!((*seed).bits) as *mut u8)
+                            .add(offset as usize) as *mut (),
+                        core::ptr::addr_of_mut!((*prev_seed).bits) as *const (),
+                        prev_seed_size as u64,
+                    )
+                };
+                offset = offset.wrapping_add(prev_seed_size as u64);
+            }
+            unsafe {
+                (*seed).size = offset as u32;
+            }
+            let __v18: u64 = if efi_is_native() {
+                unsafe {
+                    (*if efi_is_native() {
+                            (*efi_system_table).__slate_anon_0.boottime
+                        } else {
+                            ((*efi_system_table).mixed_mode.boottime as u64)
+                                as *mut efi_boot_services
+                        }).__slate_anon_0.install_configuration_table
+                        .unwrap()(
+                        core::ptr::addr_of_mut!(rng_table_guid.0),
+                        seed as *mut (),
+                    )
+                }
+            } else {
+                let mut __v19: u64;
+                let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+                if __efi_nargs__5!() > 9 {
+                    unsafe { __compiletime_assert_753() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v19 = unsafe {
+                    __efi64_thunk(
+                        (*if efi_is_native() {
+                            (*efi_system_table).__slate_anon_0.boottime
+                        } else {
+                            ((*efi_system_table).mixed_mode.boottime as u64)
+                                as *mut efi_boot_services
+                        }).mixed_mode.install_configuration_table,
+                        core::ptr::addr_of_mut!(rng_table_guid.0),
+                        seed,
+                        __pad.0.as_mut_ptr(),
+                    )
+                };
+                __efi64_widen_efi_status(__v19)
+            };
+            status = __v18;
+            if status == (EFI_SUCCESS as u64) {
+                if prev_seed_size != 0 {
+                    // wipe and free the old seed if we managed to install the new one
+                    memzero_explicit(
+                        unsafe { core::ptr::addr_of_mut!((*prev_seed).bits) as *mut () },
+                        prev_seed_size as u64,
+                    );
+                    if efi_is_native() {
+                        unsafe {
+                            (*if efi_is_native() {
+                                    (*efi_system_table).__slate_anon_0.boottime
+                                } else {
+                                    ((*efi_system_table).mixed_mode.boottime as u64)
+                                        as *mut efi_boot_services
+                                }).__slate_anon_0.free_pool
+                                .unwrap()(prev_seed as *mut ())
+                        };
+                    } else {
+                        let mut __v20: u64;
+                        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16(
+                            [0u64; 3],
+                        );
+                        if __efi_nargs__3!() > 9 {
+                            unsafe { __compiletime_assert_756() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                        __v20 = unsafe {
+                            __efi64_thunk(
+                                (*if efi_is_native() {
+                                    (*efi_system_table).__slate_anon_0.boottime
+                                } else {
+                                    ((*efi_system_table).mixed_mode.boottime as u64)
+                                        as *mut efi_boot_services
+                                }).mixed_mode.free_pool,
+                                prev_seed,
+                                __pad.0.as_mut_ptr(),
+                            )
+                        };
+                        __efi64_widen_efi_status(__v20);
+                    }
+                }
+                return EFI_SUCCESS as u64;
+            }
+        }
+        memzero_explicit(seed as *mut (), struct_size__2!(seed_size));
+        if efi_is_native() {
+            unsafe {
+                (*if efi_is_native() {
+                        (*efi_system_table).__slate_anon_0.boottime
+                    } else {
+                        ((*efi_system_table).mixed_mode.boottime as u64)
+                            as *mut efi_boot_services
+                    }).__slate_anon_0.free_pool
+                    .unwrap()(seed as *mut ())
+            };
+        } else {
+            let mut __v21: u64;
+            let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+            if __efi_nargs__3!() > 9 {
+                unsafe { __compiletime_assert_759() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v21 = unsafe {
+                __efi64_thunk(
+                    (*if efi_is_native() {
+                        (*efi_system_table).__slate_anon_0.boottime
+                    } else {
+                        ((*efi_system_table).mixed_mode.boottime as u64)
+                            as *mut efi_boot_services
+                    }).mixed_mode.free_pool,
+                    seed,
+                    __pad.0.as_mut_ptr(),
+                )
+            };
+            __efi64_widen_efi_status(__v21);
+        }
+        unsafe {
+            efi_printk(
+                c"\x014WARNING: Failed to obtain seed from EFI_RNG_PROTOCOL or EFI variable\n"
+                    .as_ptr(),
+            )
+        };
+    }
+    if !prev_seed.is_null() {
+        unsafe {
+            efi_printk(c"\x014WARNING: Retaining bootloader-supplied seed only".as_ptr())
+        };
+    }
+    status
 }
 
 #[repr(C)]
@@ -3517,7 +3965,6 @@ union efi_rng_protocol {
     __slate_anon_0: __SlateRecord_random_c_14,
     mixed_mode: __SlateRecord_random_c_22,
 }
-
 
 // efi_get_random_bytes() - fill a buffer with random bytes
 // @size:	size of the buffer
@@ -3539,14 +3986,26 @@ union efi_rng_protocol {
 // will be returned.
 //
 // Return:	status code
-static mut __slate_str300: [u16; 11] = [82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0];
+static mut __slate_str300: [u16; 11] = [
+    82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0,
+];
 
-static mut __slate_str302: [u16; 11] = [82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0];
+static mut __slate_str302: [u16; 11] = [
+    82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0,
+];
 
-static mut __slate_str307: [u16; 11] = [82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0];
+static mut __slate_str307: [u16; 11] = [
+    82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0,
+];
 
-static mut __slate_str309: [u16; 11] = [82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0];
+static mut __slate_str309: [u16; 11] = [
+    82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0,
+];
 
-static mut __slate_str310: [u16; 11] = [82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0];
+static mut __slate_str310: [u16; 11] = [
+    82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0,
+];
 
-static mut __slate_str312: [u16; 11] = [82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0];
+static mut __slate_str312: [u16; 11] = [
+    82, 97, 110, 100, 111, 109, 83, 101, 101, 100, 0,
+];

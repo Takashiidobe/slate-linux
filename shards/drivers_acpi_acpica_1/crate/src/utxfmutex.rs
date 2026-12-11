@@ -1764,7 +1764,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Programmer exceptions
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -1781,47 +1780,72 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
+}
+
+const ACPI_TYPE_MUTEX: i32 = 0x09i32;
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NULL_OBJECT {
+    () => {
+        EXCEP_ENV!(0x0009i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! AE_TYPE {
+    () => {
+        EXCEP_ENV!(0x0008i32)
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 macro_rules! acpi_os_acquire_mutex__2 {
-($handle:expr, $time:expr) => {
-unsafe { acpi_os_wait_semaphore($handle, 1u32, $time) }
-};
+    ($handle:expr, $time:expr) => {
+        unsafe { acpi_os_wait_semaphore($handle, 1u32, $time) }
+    };
 }
 
 macro_rules! acpi_os_release_mutex {
-($handle:expr) => {
-unsafe { acpi_os_signal_semaphore($handle, 1u32) };
-};
+    ($handle:expr) => {
+        unsafe { acpi_os_signal_semaphore($handle, 1u32) };
+    };
 }
 
 unsafe extern "C" {
     fn acpi_os_wait_semaphore(arg0: *mut (), arg1: u32, arg2: u16) -> u32;
     fn acpi_os_signal_semaphore(arg0: *mut (), arg1: u32) -> u32;
     fn acpi_get_handle(arg0: *mut (), arg1: *const u8, arg2: *mut *mut ()) -> u32;
-    fn acpi_ns_get_attached_object(arg0: *mut acpi_namespace_node) -> *mut acpi_operand_object;
+    fn acpi_ns_get_attached_object(
+        arg0: *mut acpi_namespace_node,
+    ) -> *mut acpi_operand_object;
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -1834,7 +1858,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1850,7 +1873,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1861,14 +1883,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1877,7 +1897,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1890,14 +1909,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1910,7 +1927,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1929,7 +1945,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -1938,7 +1953,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -1951,7 +1965,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -1962,7 +1975,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1980,7 +1992,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -1996,7 +2007,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2007,7 +2017,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2024,7 +2033,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2039,7 +2047,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2051,14 +2058,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2074,7 +2079,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2089,7 +2093,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2102,7 +2105,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2113,7 +2115,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2154,7 +2155,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2176,7 +2176,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2222,7 +2221,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2230,7 +2228,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2247,7 +2244,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2262,7 +2258,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2274,7 +2269,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2292,7 +2286,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2307,7 +2300,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2324,7 +2316,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2335,7 +2326,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2356,7 +2346,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2373,7 +2362,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2395,7 +2383,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2411,7 +2398,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2425,14 +2411,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2447,7 +2431,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2464,7 +2447,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2476,7 +2458,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2510,7 +2491,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2535,7 +2515,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2556,7 +2535,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2579,7 +2557,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2601,7 +2578,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2616,7 +2592,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2637,7 +2612,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2657,7 +2631,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2673,7 +2646,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2686,7 +2658,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2697,7 +2668,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2729,7 +2699,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2788,8 +2757,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 10] = [117, 116, 120, 102, 109, 117, 116, 101, 120, 0];
+static _acpi_module_name: [u8; 10] = *b"utxfmutex\0";
 
 // FUNCTION:    acpi_ut_get_mutex_object
 //
@@ -2803,34 +2771,46 @@ static _acpi_module_name: [u8; 10] = [117, 116, 120, 102, 109, 117, 116, 101, 12
 //              Handle:Pathname. Either Handle or Pathname can be NULL, but
 //              not both.
 /// Local prototypes
-fn acpi_ut_get_mutex_object(handle: *mut (), pathname: *mut u8, ret_obj: *mut *mut acpi_operand_object) -> u32 {
-let mut mutex_node: *mut acpi_namespace_node = unsafe { core::mem::zeroed() };
-let mut status: u32 = 0;
-// Parameter validation
-if ret_obj.is_null() || handle.is_null() && pathname.is_null() {
-return EXCEP_PGM!(1i32);
-}
-// Get a the namespace node for the mutex
-mutex_node = handle as *mut acpi_namespace_node;
-if !pathname.is_null() {
-status = unsafe { acpi_get_handle(handle, pathname as *const u8, ACPI_CAST_PTR!(*mut (), core::ptr::addr_of_mut!(mutex_node))) };
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-}
-// Ensure that we actually have a Mutex object
-if mutex_node.is_null() || ((unsafe { (*mutex_node).r#type }) as i32) != 9 {
-return EXCEP_ENV!(8i32);
-}
-// Get the low-level mutex object
-let mutex_obj: *mut acpi_operand_object = unsafe { acpi_ns_get_attached_object(mutex_node) };
-if mutex_obj.is_null() {
-return EXCEP_ENV!(9i32);
-}
-unsafe {
-*ret_obj = mutex_obj;
-}
-0
+fn acpi_ut_get_mutex_object(
+    handle: *mut (),
+    pathname: *mut u8,
+    ret_obj: &mut *mut acpi_operand_object,
+) -> u32 {
+    let mut mutex_node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut mutex_obj: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    // Parameter validation
+    if false
+        || ::slate_support::opaque_is_null(handle)
+            && ::slate_support::opaque_is_null(pathname) {
+        return AE_BAD_PARAMETER!();
+    }
+    // Get a the namespace node for the mutex
+    mutex_node = handle as *mut acpi_namespace_node;
+    if !::slate_support::opaque_is_null(pathname) {
+        status = unsafe {
+            acpi_get_handle(
+                handle,
+                pathname as *const u8,
+                ACPI_CAST_PTR!(*mut (), core::ptr::addr_of_mut!(mutex_node)),
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            return status;
+        }
+    }
+    // Ensure that we actually have a Mutex object
+    if ::slate_support::opaque_is_null(mutex_node)
+        || (unsafe { (*mutex_node).r#type as i32 }) != ACPI_TYPE_MUTEX {
+        return AE_TYPE!();
+    }
+    // Get the low-level mutex object
+    mutex_obj = unsafe { acpi_ns_get_attached_object(mutex_node) };
+    if ::slate_support::opaque_is_null(mutex_obj) {
+        return AE_NULL_OBJECT!();
+    }
+    *ret_obj = mutex_obj;
+    AE_OK
 }
 
 // FUNCTION:    acpi_acquire_mutex
@@ -2848,24 +2828,37 @@ unsafe {
 //              not both.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.utxfmutex.acpi_acquire_mutex")]
-extern "C" fn acpi_acquire_mutex(handle: *mut (), pathname: *mut u8, timeout: u16) -> u32 {
-let mut status: u32 = 0;
-let mut mutex_obj: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-// Get the low-level mutex associated with Handle:Pathname
-status = acpi_ut_get_mutex_object(handle, pathname, core::ptr::addr_of_mut!(mutex_obj));
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-// Acquire the OS mutex
-status = acpi_os_acquire_mutex__2!(unsafe { (*mutex_obj).mutex.os_mutex }, timeout);
-status
+extern "C" fn acpi_acquire_mutex(
+    handle: *mut (),
+    pathname: *mut u8,
+    timeout: u16,
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut mutex_obj: *mut acpi_operand_object = core::ptr::null_mut();
+    // Get the low-level mutex associated with Handle:Pathname
+    status = acpi_ut_get_mutex_object(handle, pathname, &mut mutex_obj);
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    // Acquire the OS mutex
+    status = unsafe { acpi_os_acquire_mutex__2!((*mutex_obj).mutex.os_mutex, timeout) };
+    status
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_acquire_mutex: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_release_mutex: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym acpi_acquire_mutex, sym acpi_release_mutex, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_acquire_mutex: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_release_mutex: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym acpi_acquire_mutex,
+    sym acpi_release_mutex,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_acquire_mutex_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut u8, u16) -> u32>, *mut ()>(Some(acpi_acquire_mutex)) };
+static mut __UNIQUE_ID_addressable_acpi_acquire_mutex_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut u8, u16) -> u32>, *mut ()>(
+        Some(acpi_acquire_mutex),
+    )
+};
 
 /// FUNCTION:    acpi_release_mutex
 ///
@@ -2882,18 +2875,24 @@ static mut __UNIQUE_ID_addressable_acpi_acquire_mutex_210: *mut () = unsafe { co
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.utxfmutex.acpi_release_mutex")]
 extern "C" fn acpi_release_mutex(handle: *mut (), pathname: *mut u8) -> u32 {
-let mut status: u32 = 0;
-let mut mutex_obj: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-// Get the low-level mutex associated with Handle:Pathname
-status = acpi_ut_get_mutex_object(handle, pathname, core::ptr::addr_of_mut!(mutex_obj));
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-// Release the OS mutex
-acpi_os_release_mutex!(unsafe { (*mutex_obj).mutex.os_mutex });
-0
+    let mut status: u32 = 0;
+    let mut mutex_obj: *mut acpi_operand_object = core::ptr::null_mut();
+    // Get the low-level mutex associated with Handle:Pathname
+    status = acpi_ut_get_mutex_object(handle, pathname, &mut mutex_obj);
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    // Release the OS mutex
+    unsafe {
+        acpi_os_release_mutex!((*mutex_obj).mutex.os_mutex);
+    }
+    AE_OK
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_release_mutex_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut u8) -> u32>, *mut ()>(Some(acpi_release_mutex)) };
+static mut __UNIQUE_ID_addressable_acpi_release_mutex_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut u8) -> u32>, *mut ()>(
+        Some(acpi_release_mutex),
+    )
+};

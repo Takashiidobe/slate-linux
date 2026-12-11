@@ -1206,7 +1206,6 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
 // IS_ERR_VALUE - Detect an error pointer.
@@ -1321,28 +1320,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -2332,71 +2309,89 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ACPI_NHLT_CONFIGTYPE_MICARRAY: i32 = 1i32;
+
+const ACPI_NHLT_LINKTYPE_PDM: i32 = 2i32;
+
+const EINVAL: i32 = 22i32;
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
 macro_rules! __acpi_nhlt_config_caps {
-($cfg:expr) => {
-$cfg.wrapping_offset(1 as isize) as *mut ()
-};
+    ($cfg:expr) => {
+        $cfg.wrapping_offset(1 as isize) as *mut ()
+    };
 }
 
 macro_rules! __acpi_nhlt_endpoint_config {
-($ep:expr) => {
-$ep.wrapping_offset(1 as isize) as *mut ()
-};
+    ($ep:expr) => {
+        $ep.wrapping_offset(1 as isize) as *mut ()
+    };
 }
 
 macro_rules! __acpi_nhlt_first_endpoint {
-($tb:expr) => {
-$tb.wrapping_offset(1 as isize) as *mut ()
-};
+    ($tb:expr) => {
+        $tb.wrapping_offset(1 as isize) as *mut ()
+    };
 }
 
 macro_rules! __acpi_nhlt_first_fmtcfg {
-($fmts:expr) => {
-$fmts.wrapping_offset(1 as isize) as *mut ()
-};
+    ($fmts:expr) => {
+        $fmts.wrapping_offset(1 as isize) as *mut ()
+    };
 }
 
 macro_rules! __acpi_nhlt_get_endpoint {
-($tb:expr, $ep:expr, $i:expr) => {
-if $i { __acpi_nhlt_next_endpoint!($ep) } else { __acpi_nhlt_first_endpoint!($tb) }
-};
+    ($tb:expr, $ep:expr, $i:expr) => {
+        if $i {
+            __acpi_nhlt_next_endpoint!($ep)
+        } else {
+            __acpi_nhlt_first_endpoint!($tb)
+        }
+    };
 }
 
 macro_rules! __acpi_nhlt_get_fmtcfg {
-($fmts:expr, $fmt:expr, $i:expr) => {
-{
-let __v: *mut () = if $i {
-__acpi_nhlt_next_fmtcfg!($fmt)
-} else {
-__acpi_nhlt_first_fmtcfg!($fmts)
-};
-__v
-}
-};
+    ($fmts:expr, $fmt:expr, $i:expr) => {
+        {
+            let __v: *mut () = if $i {
+                __acpi_nhlt_next_fmtcfg!($fmt)
+            } else {
+                __acpi_nhlt_first_fmtcfg!($fmts)
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! __acpi_nhlt_next_endpoint {
-($ep:expr) => {
-(($ep) as *mut u8).wrapping_offset((unsafe { (*$ep).length }) as isize) as *mut ()
-};
+    ($ep:expr) => {
+        (($ep) as *mut u8).wrapping_offset(unsafe { (*$ep).length as isize }) as *mut ()
+    };
 }
 
 macro_rules! __acpi_nhlt_next_fmtcfg {
-($fmt:expr) => {
-($fmt.wrapping_offset(1 as isize) as *mut u8).wrapping_offset((unsafe { (*$fmt).config.capabilities_size }) as isize) as *mut ()
-};
+    ($fmt:expr) => {
+        ($fmt.wrapping_offset(1 as isize) as *mut u8)
+            .wrapping_offset(unsafe { (*$fmt).config.capabilities_size as isize })
+            as *mut ()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
-macro_rules! __must_be_array__3 {
-() => {
-core::mem::size_of::<__SlateRecord_nhlt_c_238_4>() as i32
-};
+macro_rules! __must_be_array__12 {
+    () => {
+        core::mem::size_of::<__SlateRecord_nhlt_c_238_4>() as i32
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __sign_use for integer expressions:
@@ -2421,15 +2416,25 @@ core::mem::size_of::<__SlateRecord_nhlt_c_238_4>() as i32
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__3 {
-($ux:expr) => {
-if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u16>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__3!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u16>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
-macro_rules! __types_ok__5 {
-($ux:expr, $uy:expr) => {
-__sign_use__3!($ux) & __sign_use__3!($uy)
-};
+macro_rules! __types_ok__4 {
+    ($ux:expr, $uy:expr) => {
+        __sign_use__3!($ux) & __sign_use__3!($uy)
+    };
 }
 
 /// check_add_overflow() - Calculate addition with overflow checking
@@ -2442,17 +2447,17 @@ __sign_use__3!($ux) & __sign_use__3!($uy)
 /// *@d holds the results of the attempted addition, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_add_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) + (($b) as i128);
+                unsafe {
+                    *$d = __t as u64;
+                }
+                ((__t as u64) as i128) != __t
+            },
+        )
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2465,17 +2470,19 @@ __t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2488,18 +2495,58 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// elements, at the end of structure @p.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! flex_array_size__4 {
-($count:expr) => {
-size_mul(($count) as u64, (core::mem::size_of::<acpi_nhlt_vendor_mic_config>() as u64).wrapping_add(__must_be_array__3!() as u64))
-};
+macro_rules! flex_array_size {
+    ($count:expr) => {
+        size_mul(
+            ($count) as u64,
+            (core::mem::size_of::<acpi_nhlt_vendor_mic_config>() as u64)
+                .wrapping_add(__must_be_array__12!() as u64),
+        )
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__3 {
-() => {
-((1i32.wrapping_neg() as u16) as i32) < 1
-};
+    () => {
+        ((1i32.wrapping_neg() as u16) as i32) < ((1i32 as u16) as i32)
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2508,9 +2555,9 @@ macro_rules! is_signed_type__3 {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2522,22 +2569,26 @@ macro_rules! statically_true {
 /// array of @count number of @member elements.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! struct_size__3 {
-($count:expr) => {
-size_add(4u64, flex_array_size__4!($count))
-};
+macro_rules! struct_size {
+    ($count:expr) => {
+        size_add(4u64, flex_array_size!($count))
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn _printk(arg0: *const u8, ...) -> i32;
-    fn acpi_get_table(arg0: *mut u8, arg1: u32, arg2: *mut *mut acpi_table_header) -> u32;
+    fn acpi_get_table(
+        arg0: *mut u8,
+        arg1: u32,
+        arg2: *mut *mut acpi_table_header,
+    ) -> u32;
     fn acpi_put_table(arg0: *mut acpi_table_header);
     fn __compiletime_assert_473();
 }
@@ -2553,7 +2604,7 @@ unsafe extern "llvm-intrinsic" {
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_sub_overflow() - Calculate subtraction with overflow checking
@@ -2567,20 +2618,20 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[inline(always)]
 fn size_add(addend1: u64, addend2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C, packed)]
@@ -2597,6 +2648,19 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
+impl acpi_table_header {
+    const ZERO: Self = Self {
+        signature: [0u8; 4],
+        length: 0u32,
+        revision: 0u8,
+        checksum: 0u8,
+        oem_id: [0u8; 6],
+        oem_table_id: [0u8; 8],
+        oem_revision: 0u32,
+        asl_compiler_id: [0u8; 4],
+        asl_compiler_revision: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2605,6 +2669,12 @@ struct acpi_table_nhlt {
     endpoints_count: u8,
 }
 
+impl acpi_table_nhlt {
+    const ZERO: Self = Self {
+        header: acpi_table_header::ZERO,
+        endpoints_count: 0u8,
+    };
+}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2621,14 +2691,12 @@ struct acpi_nhlt_endpoint {
     virtual_bus_id: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_nhlt_config {
     capabilities_size: u32,
     capabilities: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2637,7 +2705,6 @@ struct acpi_nhlt_gendevice_config {
     config_type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_nhlt_micdevice_config {
@@ -2645,7 +2712,6 @@ struct acpi_nhlt_micdevice_config {
     config_type: u8,
     array_type: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2665,7 +2731,6 @@ struct acpi_nhlt_vendor_mic_config {
     work_horizontal_angle_end: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_nhlt_vendor_micdevice_config {
@@ -2676,7 +2741,6 @@ struct acpi_nhlt_vendor_micdevice_config {
     mics: [acpi_nhlt_vendor_mic_config; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_nhlt_device_config {
@@ -2686,12 +2750,9 @@ union acpi_nhlt_device_config {
     vendor_mic: acpi_nhlt_vendor_micdevice_config,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_nhlt_c_238_4 {
-}
-
+struct __SlateRecord_nhlt_c_238_4 {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2708,14 +2769,12 @@ struct acpi_nhlt_wave_formatext {
     subformat: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_nhlt_format_config {
     format: acpi_nhlt_wave_formatext,
     config: acpi_nhlt_config,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2724,10 +2783,14 @@ struct acpi_nhlt_formats_config {
     formats: [acpi_nhlt_format_config; 0],
 }
 
-
-fn acpi_nhlt_endpoint_fmtscfg(ep: *const acpi_nhlt_endpoint) -> *mut acpi_nhlt_formats_config {
-let cfg: *mut acpi_nhlt_config = __acpi_nhlt_endpoint_config!(ep) as *mut acpi_nhlt_config;
-(cfg.wrapping_offset(1 as isize) as *mut u8).wrapping_offset((unsafe { (*cfg).capabilities_size }) as isize) as *mut acpi_nhlt_formats_config
+fn acpi_nhlt_endpoint_fmtscfg(
+    ep: *const acpi_nhlt_endpoint,
+) -> *mut acpi_nhlt_formats_config {
+    let cfg: *mut acpi_nhlt_config = __acpi_nhlt_endpoint_config!(ep)
+        as *mut acpi_nhlt_config;
+    (cfg.wrapping_offset(1 as isize) as *mut u8)
+        .wrapping_offset(unsafe { (*cfg).capabilities_size as isize })
+        as *mut acpi_nhlt_formats_config
 }
 
 // for_each_nhlt_endpoint - Iterate over endpoints in a NHLT table.
@@ -2742,80 +2805,90 @@ let cfg: *mut acpi_nhlt_config = __acpi_nhlt_endpoint_config!(ep) as *mut acpi_n
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nhlt.acpi_nhlt_endpoint_mic_count")]
 extern "C" fn acpi_nhlt_endpoint_mic_count(ep: *const acpi_nhlt_endpoint) -> i32 {
-let mut fmt: *mut acpi_nhlt_format_config = unsafe { core::mem::zeroed() };
-let mut max_ch: u16 = 0;
-if ep.is_null() || ((unsafe { (*ep).link_type }) as i32) != 2 {
-return 22i32.wrapping_neg();
-}
-// Find max number of channels based on formats configuration.
-let mut __i: u32 = 0;
-loop {
-let __v2: bool = if __i < (((unsafe { (*acpi_nhlt_endpoint_fmtscfg(ep)).formats_count }) as i32) as u32) {
-let __v3: *mut acpi_nhlt_format_config = __acpi_nhlt_get_fmtcfg!(acpi_nhlt_endpoint_fmtscfg(ep), fmt, __i != 0) as *mut acpi_nhlt_format_config;
-fmt = __v3;
-!__v3.is_null()
-} else {
-false
-};
-if !__v2 {
-break;
-}
-let mut __v0: i32;
-let __UNIQUE_ID_x__471: u16 = unsafe { (*fmt).format.channel_count };
-let __UNIQUE_ID_y__472: u16 = max_ch;
-loop {
-if __types_ok__5!(__UNIQUE_ID_x__471, __UNIQUE_ID_y__472) == 0 {
-unsafe { __compiletime_assert_473() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if (__UNIQUE_ID_x__471 as i32) > (__UNIQUE_ID_y__472 as i32) { __UNIQUE_ID_x__471 as i32 } else { __UNIQUE_ID_y__472 as i32 };
-max_ch = __v0 as u16;
-__i = __i.wrapping_add(1);
-}
-let cfg: *mut acpi_nhlt_config = __acpi_nhlt_endpoint_config!(ep) as *mut acpi_nhlt_config;
-let devcfg: *mut acpi_nhlt_device_config = __acpi_nhlt_config_caps!(cfg) as *mut acpi_nhlt_device_config;
-// If @ep is not a mic array, fallback to channels count.
-if !acpi_nhlt_config_is_micdevice(cfg) || ((unsafe { (*devcfg).r#gen.config_type }) as i32) != 1 {
-return max_ch as i32;
-}
-match (unsafe { (*devcfg).mic.array_type }) as i32 {
-10 | 11 => {
-return 2;
-}
-12..=14 => {
-return 4;
-}
-15 => {
-if !acpi_nhlt_config_is_vendor_micdevice(cfg) {
-return 22i32.wrapping_neg();
-}
-return (unsafe { (*devcfg).vendor_mic.mics_count }) as i32;
-}
-_ => {
-let mut __v8: i32;
-while false {
-}
-__v8 = unsafe { _printk(c"\x014ACPI: NHLT: undefined mic array type: %#x\n".as_ptr() as *const u8, (*devcfg).mic.array_type as i32) };
-return max_ch as i32;
-}
-}
-unsafe { core::mem::zeroed() }
+    let mut devcfg: *mut acpi_nhlt_device_config = core::ptr::null_mut();
+    let mut fmt: *mut acpi_nhlt_format_config = core::ptr::null_mut();
+    let mut cfg: *mut acpi_nhlt_config = core::ptr::null_mut();
+    let mut max_ch: u16 = 0;
+    if ::slate_support::opaque_is_null(ep)
+        || (unsafe { (*ep).link_type as i32 }) != ACPI_NHLT_LINKTYPE_PDM {
+        return EINVAL.wrapping_neg();
+    }
+    // Find max number of channels based on formats configuration.
+    let mut __i: u32 = 0;
+    loop {
+        let __v1: bool = if __i
+            < unsafe { (*acpi_nhlt_endpoint_fmtscfg(ep)).formats_count as u32 } {
+            let __v2: *mut acpi_nhlt_format_config = __acpi_nhlt_get_fmtcfg!(
+                acpi_nhlt_endpoint_fmtscfg(ep),
+                fmt,
+                __i != 0
+            ) as *mut acpi_nhlt_format_config;
+            fmt = __v2;
+            !::slate_support::opaque_is_null(__v2)
+        } else {
+            false
+        };
+        if !__v1 {
+            break;
+        }
+        let mut __v0: i32;
+        let __UNIQUE_ID_x__471: u16 = unsafe { (*fmt).format.channel_count };
+        let __UNIQUE_ID_y__472: u16 = max_ch;
+        if __types_ok__4!(__UNIQUE_ID_x__471, __UNIQUE_ID_y__472) == 0 {
+            unsafe { __compiletime_assert_473() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = if (__UNIQUE_ID_x__471 as i32) > (__UNIQUE_ID_y__472 as i32) {
+            __UNIQUE_ID_x__471 as i32
+        } else {
+            __UNIQUE_ID_y__472 as i32
+        };
+        max_ch = __v0 as u16;
+        __i = __i.wrapping_add(1);
+    }
+    cfg = __acpi_nhlt_endpoint_config!(ep) as *mut acpi_nhlt_config;
+    devcfg = __acpi_nhlt_config_caps!(cfg) as *mut acpi_nhlt_device_config;
+    // If @ep is not a mic array, fallback to channels count.
+    if !acpi_nhlt_config_is_micdevice(cfg)
+        || (unsafe { (*devcfg).r#gen.config_type as i32 })
+            != ACPI_NHLT_CONFIGTYPE_MICARRAY {
+        return max_ch as i32;
+    }
+    match unsafe { (*devcfg).mic.array_type as i32 } {
+        0xa | 0xb => {
+            return 2;
+        }
+        0xc..=0xe => {
+            return 4;
+        }
+        0xf => {
+            if !acpi_nhlt_config_is_vendor_micdevice(cfg) {
+                return EINVAL.wrapping_neg();
+            }
+            return unsafe { (*devcfg).vendor_mic.mics_count as i32 };
+        }
+        _ => {
+            unsafe {
+                printk__2!(
+                    c"\x014ACPI: NHLT: undefined mic array type: %#x\n".as_ptr()
+                        as *mut u8,
+                    (*devcfg).mic.array_type as i32
+                );
+            }
+            return max_ch as i32;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 static mut acpi_gbl_nhlt: *mut acpi_table_nhlt = unsafe { core::mem::zeroed() };
 
-static mut empty_nhlt: acpi_table_nhlt = {
-let mut __t0: acpi_table_nhlt = unsafe { core::mem::zeroed() };
-__t0.header = {
-let mut __t1: acpi_table_header = unsafe { core::mem::zeroed() };
-__t1.signature = [78u8, 72u8, 76u8, 84u8];
-__t1
-};
-__t0
+static mut empty_nhlt: acpi_table_nhlt = acpi_table_nhlt {
+    header: acpi_table_header {
+        signature: *b"NHLT",
+        ..acpi_table_header::ZERO
+    },
+    ..acpi_table_nhlt::ZERO
 };
 
 /// acpi_nhlt_get_gbl_table - Retrieve a pointer to the first NHLT table.
@@ -2827,31 +2900,58 @@ __t0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nhlt.acpi_nhlt_get_gbl_table")]
 extern "C" fn acpi_nhlt_get_gbl_table() -> u32 {
-let status: u32 = unsafe { acpi_get_table(c"NHLT".as_ptr() as *mut u8, 0u32, core::ptr::addr_of_mut!(acpi_gbl_nhlt) as *mut *mut acpi_table_header) };
-if unsafe { acpi_gbl_nhlt }.is_null() {
-unsafe {
-acpi_gbl_nhlt = core::ptr::addr_of_mut!(empty_nhlt);
-}
-}
-status
+    let mut status: u32 = 0;
+    status = unsafe {
+        acpi_get_table(
+            c"NHLT".as_ptr() as *mut u8,
+            0u32,
+            core::ptr::addr_of_mut!(acpi_gbl_nhlt) as *mut *mut acpi_table_header,
+        )
+    };
+    if ::slate_support::opaque_is_null(unsafe { acpi_gbl_nhlt }) {
+        unsafe {
+            acpi_gbl_nhlt = core::ptr::addr_of_mut!(empty_nhlt);
+        }
+    }
+    status
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_nhlt_get_gbl_table_463: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(Some(acpi_nhlt_get_gbl_table)) };
+static mut __UNIQUE_ID_addressable_acpi_nhlt_get_gbl_table_463: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(
+        Some(acpi_nhlt_get_gbl_table),
+    )
+};
 
 /// acpi_nhlt_put_gbl_table - Release the global NHLT table.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nhlt.acpi_nhlt_put_gbl_table")]
 extern "C" fn acpi_nhlt_put_gbl_table() {
-unsafe { acpi_put_table(acpi_gbl_nhlt as *mut acpi_table_header) };
+    unsafe { acpi_put_table(acpi_gbl_nhlt as *mut acpi_table_header) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_nhlt_put_gbl_table_464: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(Some(acpi_nhlt_put_gbl_table)) };
+static mut __UNIQUE_ID_addressable_acpi_nhlt_put_gbl_table_464: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+        Some(acpi_nhlt_put_gbl_table),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_get_gbl_table: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_put_gbl_table: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_endpoint_match: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_tb_find_endpoint: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_find_endpoint: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_endpoint_find_fmtcfg: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_tb_find_fmtcfg: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_find_fmtcfg: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_endpoint_mic_count: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous", sym acpi_nhlt_get_gbl_table, sym acpi_nhlt_put_gbl_table, sym acpi_nhlt_endpoint_match, sym acpi_nhlt_tb_find_endpoint, sym acpi_nhlt_find_endpoint, sym acpi_nhlt_endpoint_find_fmtcfg, sym acpi_nhlt_tb_find_fmtcfg, sym acpi_nhlt_find_fmtcfg, sym acpi_nhlt_endpoint_mic_count, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_get_gbl_table: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_put_gbl_table: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_endpoint_match: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_tb_find_endpoint: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_find_endpoint: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_endpoint_find_fmtcfg: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_tb_find_fmtcfg: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_find_fmtcfg: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_nhlt_endpoint_mic_count: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous",
+    sym acpi_nhlt_get_gbl_table,
+    sym acpi_nhlt_put_gbl_table,
+    sym acpi_nhlt_endpoint_match,
+    sym acpi_nhlt_tb_find_endpoint,
+    sym acpi_nhlt_find_endpoint,
+    sym acpi_nhlt_endpoint_find_fmtcfg,
+    sym acpi_nhlt_tb_find_fmtcfg,
+    sym acpi_nhlt_find_fmtcfg,
+    sym acpi_nhlt_endpoint_mic_count,
+    options(att_syntax),
+);
 
 /// acpi_nhlt_endpoint_match - Verify if an endpoint matches criteria.
 /// @ep:			the endpoint to check.
@@ -2866,13 +2966,27 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acp
 /// Return: %true if endpoint matches specified criteria or %false otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nhlt.acpi_nhlt_endpoint_match")]
-extern "C" fn acpi_nhlt_endpoint_match(ep: *const acpi_nhlt_endpoint, link_type: i32, dev_type: i32, dir: i32, bus_id: i32) -> bool {
-!ep.is_null() && (link_type < 0 || ((unsafe { (*ep).link_type }) as i32) == link_type) && (dev_type < 0 || ((unsafe { (*ep).device_type }) as i32) == dev_type) && (bus_id < 0 || ((unsafe { (*ep).virtual_bus_id }) as i32) == bus_id) && (dir < 0 || ((unsafe { (*ep).direction }) as i32) == dir)
+extern "C" fn acpi_nhlt_endpoint_match(
+    ep: *const acpi_nhlt_endpoint,
+    link_type: i32,
+    dev_type: i32,
+    dir: i32,
+    bus_id: i32,
+) -> bool {
+    !::slate_support::opaque_is_null(ep)
+        && (link_type < 0 || (unsafe { (*ep).link_type as i32 }) == link_type)
+        && (dev_type < 0 || (unsafe { (*ep).device_type as i32 }) == dev_type)
+        && (bus_id < 0 || (unsafe { (*ep).virtual_bus_id as i32 }) == bus_id)
+        && (dir < 0 || (unsafe { (*ep).direction as i32 }) == dir)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_nhlt_endpoint_match_465: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const acpi_nhlt_endpoint, i32, i32, i32, i32) -> bool>, *mut ()>(Some(acpi_nhlt_endpoint_match)) };
+static mut __UNIQUE_ID_addressable_acpi_nhlt_endpoint_match_465: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const acpi_nhlt_endpoint, i32, i32, i32, i32) -> bool>, *mut ()>(
+        Some(acpi_nhlt_endpoint_match),
+    )
+};
 
 /// acpi_nhlt_tb_find_endpoint - Search a NHLT table for an endpoint.
 /// @tb:			the table to search.
@@ -2888,31 +3002,51 @@ static mut __UNIQUE_ID_addressable_acpi_nhlt_endpoint_match_465: *mut () = unsaf
 /// an ERR_PTR() otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nhlt.acpi_nhlt_tb_find_endpoint")]
-extern "C" fn acpi_nhlt_tb_find_endpoint(tb: *const acpi_table_nhlt, link_type: i32, dev_type: i32, dir: i32, bus_id: i32) -> *mut acpi_nhlt_endpoint {
-let mut ep: *mut acpi_nhlt_endpoint = unsafe { core::mem::zeroed() };
-let mut __i: u32 = 0;
-loop {
-let __v0: bool = if __i < (((unsafe { (*tb).endpoints_count }) as i32) as u32) {
-let __v1: *mut acpi_nhlt_endpoint = __acpi_nhlt_get_endpoint!(tb, ep, __i != 0) as *mut acpi_nhlt_endpoint;
-ep = __v1;
-!__v1.is_null()
-} else {
-false
-};
-if !__v0 {
-break;
-}
-if acpi_nhlt_endpoint_match(ep as *const acpi_nhlt_endpoint, link_type, dev_type, dir, bus_id) {
-return ep;
-}
-__i = __i.wrapping_add(1);
-}
-core::ptr::null_mut::<acpi_nhlt_endpoint>()
+extern "C" fn acpi_nhlt_tb_find_endpoint(
+    tb: *const acpi_table_nhlt,
+    link_type: i32,
+    dev_type: i32,
+    dir: i32,
+    bus_id: i32,
+) -> *mut acpi_nhlt_endpoint {
+    let mut ep: *mut acpi_nhlt_endpoint = core::ptr::null_mut();
+    let mut __i: u32 = 0;
+    loop {
+        let __v0: bool = if __i < unsafe { (*tb).endpoints_count as u32 } {
+            let __v1: *mut acpi_nhlt_endpoint = __acpi_nhlt_get_endpoint!(
+                tb,
+                ep,
+                __i != 0
+            ) as *mut acpi_nhlt_endpoint;
+            ep = __v1;
+            !::slate_support::opaque_is_null(__v1)
+        } else {
+            false
+        };
+        if !__v0 {
+            break;
+        }
+        if acpi_nhlt_endpoint_match(
+            ep as *const acpi_nhlt_endpoint,
+            link_type,
+            dev_type,
+            dir,
+            bus_id,
+        ) {
+            return ep;
+        }
+        __i = __i.wrapping_add(1);
+    }
+    core::ptr::null_mut::<acpi_nhlt_endpoint>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_nhlt_tb_find_endpoint_466: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const acpi_table_nhlt, i32, i32, i32, i32) -> *mut acpi_nhlt_endpoint>, *mut ()>(Some(acpi_nhlt_tb_find_endpoint)) };
+static mut __UNIQUE_ID_addressable_acpi_nhlt_tb_find_endpoint_466: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const acpi_table_nhlt, i32, i32, i32, i32) -> *mut acpi_nhlt_endpoint>, *mut ()>(
+        Some(acpi_nhlt_tb_find_endpoint),
+    )
+};
 
 /// acpi_nhlt_find_endpoint - Search all NHLT tables for an endpoint.
 /// @link_type:		the hardware link type, e.g.: PDM or SSP.
@@ -2927,14 +3061,29 @@ static mut __UNIQUE_ID_addressable_acpi_nhlt_tb_find_endpoint_466: *mut () = uns
 /// an ERR_PTR() otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nhlt.acpi_nhlt_find_endpoint")]
-extern "C" fn acpi_nhlt_find_endpoint(link_type: i32, dev_type: i32, dir: i32, bus_id: i32) -> *mut acpi_nhlt_endpoint {
-// TODO: Currently limited to table of index 0.
-acpi_nhlt_tb_find_endpoint((unsafe { acpi_gbl_nhlt }) as *const acpi_table_nhlt, link_type, dev_type, dir, bus_id)
+extern "C" fn acpi_nhlt_find_endpoint(
+    link_type: i32,
+    dev_type: i32,
+    dir: i32,
+    bus_id: i32,
+) -> *mut acpi_nhlt_endpoint {
+    // TODO: Currently limited to table of index 0.
+    acpi_nhlt_tb_find_endpoint(
+        unsafe { acpi_gbl_nhlt as *const acpi_table_nhlt },
+        link_type,
+        dev_type,
+        dir,
+        bus_id,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_nhlt_find_endpoint_467: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32, i32, i32) -> *mut acpi_nhlt_endpoint>, *mut ()>(Some(acpi_nhlt_find_endpoint)) };
+static mut __UNIQUE_ID_addressable_acpi_nhlt_find_endpoint_467: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32, i32, i32) -> *mut acpi_nhlt_endpoint>, *mut ()>(
+        Some(acpi_nhlt_find_endpoint),
+    )
+};
 
 /// acpi_nhlt_endpoint_find_fmtcfg - Search endpoint's formats configuration space
 ///                                  for a specific format.
@@ -2948,32 +3097,51 @@ static mut __UNIQUE_ID_addressable_acpi_nhlt_find_endpoint_467: *mut () = unsafe
 /// an ERR_PTR() otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.nhlt.acpi_nhlt_endpoint_find_fmtcfg")]
-extern "C" fn acpi_nhlt_endpoint_find_fmtcfg(ep: *const acpi_nhlt_endpoint, ch: u16, rate: u32, vbps: u16, bps: u16) -> *mut acpi_nhlt_format_config {
-let mut fmt: *mut acpi_nhlt_format_config = unsafe { core::mem::zeroed() };
-let mut __i: u32 = 0;
-loop {
-let __v0: bool = if __i < (((unsafe { (*acpi_nhlt_endpoint_fmtscfg(ep)).formats_count }) as i32) as u32) {
-let __v1: *mut acpi_nhlt_format_config = __acpi_nhlt_get_fmtcfg!(acpi_nhlt_endpoint_fmtscfg(ep), fmt, __i != 0) as *mut acpi_nhlt_format_config;
-fmt = __v1;
-!__v1.is_null()
-} else {
-false
-};
-if !__v0 {
-break;
-}
-let wav: *mut acpi_nhlt_wave_formatext = unsafe { core::ptr::addr_of_mut!((*fmt).format) };
-if ((unsafe { (*wav).valid_bits_per_sample }) as i32) == (vbps as i32) && (unsafe { (*wav).samples_per_sec }) == rate && ((unsafe { (*wav).bits_per_sample }) as i32) == (bps as i32) && ((unsafe { (*wav).channel_count }) as i32) == (ch as i32) {
-return fmt;
-}
-__i = __i.wrapping_add(1);
-}
-core::ptr::null_mut::<acpi_nhlt_format_config>()
+extern "C" fn acpi_nhlt_endpoint_find_fmtcfg(
+    ep: *const acpi_nhlt_endpoint,
+    ch: u16,
+    rate: u32,
+    vbps: u16,
+    bps: u16,
+) -> *mut acpi_nhlt_format_config {
+    let mut wav: *mut acpi_nhlt_wave_formatext = core::ptr::null_mut();
+    let mut fmt: *mut acpi_nhlt_format_config = core::ptr::null_mut();
+    let mut __i: u32 = 0;
+    loop {
+        let __v0: bool = if __i
+            < unsafe { (*acpi_nhlt_endpoint_fmtscfg(ep)).formats_count as u32 } {
+            let __v1: *mut acpi_nhlt_format_config = __acpi_nhlt_get_fmtcfg!(
+                acpi_nhlt_endpoint_fmtscfg(ep),
+                fmt,
+                __i != 0
+            ) as *mut acpi_nhlt_format_config;
+            fmt = __v1;
+            !::slate_support::opaque_is_null(__v1)
+        } else {
+            false
+        };
+        if !__v0 {
+            break;
+        }
+        wav = unsafe { core::ptr::addr_of_mut!((*fmt).format) };
+        if (unsafe { (*wav).valid_bits_per_sample as i32 }) == (vbps as i32)
+            && (unsafe { (*wav).samples_per_sec }) == rate
+            && (unsafe { (*wav).bits_per_sample as i32 }) == (bps as i32)
+            && (unsafe { (*wav).channel_count as i32 }) == (ch as i32) {
+            return fmt;
+        }
+        __i = __i.wrapping_add(1);
+    }
+    core::ptr::null_mut::<acpi_nhlt_format_config>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_nhlt_endpoint_find_fmtcfg_468: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const acpi_nhlt_endpoint, u16, u32, u16, u16) -> *mut acpi_nhlt_format_config>, *mut ()>(Some(acpi_nhlt_endpoint_find_fmtcfg)) };
+static mut __UNIQUE_ID_addressable_acpi_nhlt_endpoint_find_fmtcfg_468: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const acpi_nhlt_endpoint, u16, u32, u16, u16) -> *mut acpi_nhlt_format_config>, *mut ()>(
+        Some(acpi_nhlt_endpoint_find_fmtcfg),
+    )
+};
 
 /// acpi_nhlt_tb_find_fmtcfg - Search a NHLT table for a specific format.
 /// @tb:			the table to search.
@@ -2993,34 +3161,65 @@ static mut __UNIQUE_ID_addressable_acpi_nhlt_endpoint_find_fmtcfg_468: *mut () =
 /// Return: A pointer to format matching the criteria, %NULL if not found or
 /// an ERR_PTR() otherwise.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_nhlt_tb_find_fmtcfg(tb: *const acpi_table_nhlt, link_type: i32, dev_type: i32, dir: i32, bus_id: i32, ch: u16, rate: u32, vbps: u16, bps: u16) -> *mut acpi_nhlt_format_config {
-let mut ep: *mut acpi_nhlt_endpoint = unsafe { core::mem::zeroed() };
-let mut __i: u32 = 0;
-loop {
-let __v1: bool = if __i < (((unsafe { (*tb).endpoints_count }) as i32) as u32) {
-let __v2: *mut acpi_nhlt_endpoint = __acpi_nhlt_get_endpoint!(tb, ep, __i != 0) as *mut acpi_nhlt_endpoint;
-ep = __v2;
-!__v2.is_null()
-} else {
-false
-};
-if !__v1 {
-break;
-}
-if acpi_nhlt_endpoint_match(ep as *const acpi_nhlt_endpoint, link_type, dev_type, dir, bus_id) {
-let fmt: *mut acpi_nhlt_format_config = acpi_nhlt_endpoint_find_fmtcfg(ep as *const acpi_nhlt_endpoint, ch, rate, vbps, bps);
-if !fmt.is_null() {
-return fmt;
-}
-}
-__i = __i.wrapping_add(1);
-}
-core::ptr::null_mut::<acpi_nhlt_format_config>()
+extern "C" fn acpi_nhlt_tb_find_fmtcfg(
+    tb: *const acpi_table_nhlt,
+    link_type: i32,
+    dev_type: i32,
+    dir: i32,
+    bus_id: i32,
+    ch: u16,
+    rate: u32,
+    vbps: u16,
+    bps: u16,
+) -> *mut acpi_nhlt_format_config {
+    let mut fmt: *mut acpi_nhlt_format_config = core::ptr::null_mut();
+    let mut ep: *mut acpi_nhlt_endpoint = core::ptr::null_mut();
+    let mut __i: u32 = 0;
+    loop {
+        let __v1: bool = if __i < unsafe { (*tb).endpoints_count as u32 } {
+            let __v2: *mut acpi_nhlt_endpoint = __acpi_nhlt_get_endpoint!(
+                tb,
+                ep,
+                __i != 0
+            ) as *mut acpi_nhlt_endpoint;
+            ep = __v2;
+            !::slate_support::opaque_is_null(__v2)
+        } else {
+            false
+        };
+        if !__v1 {
+            break;
+        }
+        if acpi_nhlt_endpoint_match(
+            ep as *const acpi_nhlt_endpoint,
+            link_type,
+            dev_type,
+            dir,
+            bus_id,
+        ) {
+            fmt = acpi_nhlt_endpoint_find_fmtcfg(
+                ep as *const acpi_nhlt_endpoint,
+                ch,
+                rate,
+                vbps,
+                bps,
+            );
+            if !::slate_support::opaque_is_null(fmt) {
+                return fmt;
+            }
+        }
+        __i = __i.wrapping_add(1);
+    }
+    core::ptr::null_mut::<acpi_nhlt_format_config>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_nhlt_tb_find_fmtcfg_469: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const acpi_table_nhlt, i32, i32, i32, i32, u16, u32, u16, u16) -> *mut acpi_nhlt_format_config>, *mut ()>(Some(acpi_nhlt_tb_find_fmtcfg)) };
+static mut __UNIQUE_ID_addressable_acpi_nhlt_tb_find_fmtcfg_469: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const acpi_table_nhlt, i32, i32, i32, i32, u16, u32, u16, u16) -> *mut acpi_nhlt_format_config>, *mut ()>(
+        Some(acpi_nhlt_tb_find_fmtcfg),
+    )
+};
 
 /// acpi_nhlt_find_fmtcfg - Search all NHLT tables for a specific format.
 /// @link_type:		the hardware link type, e.g.: PDM or SSP.
@@ -3039,22 +3238,50 @@ static mut __UNIQUE_ID_addressable_acpi_nhlt_tb_find_fmtcfg_469: *mut () = unsaf
 /// Return: A pointer to format matching the criteria, %NULL if not found or
 /// an ERR_PTR() otherwise.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_nhlt_find_fmtcfg(link_type: i32, dev_type: i32, dir: i32, bus_id: i32, ch: u16, rate: u32, vbps: u16, bps: u16) -> *mut acpi_nhlt_format_config {
-// TODO: Currently limited to table of index 0.
-acpi_nhlt_tb_find_fmtcfg((unsafe { acpi_gbl_nhlt }) as *const acpi_table_nhlt, link_type, dev_type, dir, bus_id, ch, rate, vbps, bps)
+extern "C" fn acpi_nhlt_find_fmtcfg(
+    link_type: i32,
+    dev_type: i32,
+    dir: i32,
+    bus_id: i32,
+    ch: u16,
+    rate: u32,
+    vbps: u16,
+    bps: u16,
+) -> *mut acpi_nhlt_format_config {
+    // TODO: Currently limited to table of index 0.
+    acpi_nhlt_tb_find_fmtcfg(
+        unsafe { acpi_gbl_nhlt as *const acpi_table_nhlt },
+        link_type,
+        dev_type,
+        dir,
+        bus_id,
+        ch,
+        rate,
+        vbps,
+        bps,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_nhlt_find_fmtcfg_470: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32, i32, i32, u16, u32, u16, u16) -> *mut acpi_nhlt_format_config>, *mut ()>(Some(acpi_nhlt_find_fmtcfg)) };
+static mut __UNIQUE_ID_addressable_acpi_nhlt_find_fmtcfg_470: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32, i32, i32, u16, u32, u16, u16) -> *mut acpi_nhlt_format_config>, *mut ()>(
+        Some(acpi_nhlt_find_fmtcfg),
+    )
+};
 
 fn acpi_nhlt_config_is_micdevice(cfg: *mut acpi_nhlt_config) -> bool {
-((unsafe { (*cfg).capabilities_size }) as u64) >= (core::mem::size_of::<acpi_nhlt_micdevice_config>() as u64)
+    (unsafe { (*cfg).capabilities_size as u64 })
+        >= (core::mem::size_of::<acpi_nhlt_micdevice_config>() as u64)
 }
 
 fn acpi_nhlt_config_is_vendor_micdevice(cfg: *mut acpi_nhlt_config) -> bool {
-let devcfg: *mut acpi_nhlt_vendor_micdevice_config = __acpi_nhlt_config_caps!(cfg) as *mut acpi_nhlt_vendor_micdevice_config;
-((unsafe { (*cfg).capabilities_size }) as u64) >= 4 && ((unsafe { (*cfg).capabilities_size }) as u64) == struct_size__3!(unsafe { (*devcfg).mics_count })
+    let devcfg: *mut acpi_nhlt_vendor_micdevice_config = __acpi_nhlt_config_caps!(cfg)
+        as *mut acpi_nhlt_vendor_micdevice_config;
+    (unsafe { (*cfg).capabilities_size as u64 }) >= 4
+        && unsafe {
+            ((*cfg).capabilities_size as u64) == struct_size!((*devcfg).mics_count)
+        }
 }
 
 // acpi_nhlt_endpoint_mic_count - Retrieve number of digital microphones for a PDM endpoint.
@@ -3063,4 +3290,8 @@ let devcfg: *mut acpi_nhlt_vendor_micdevice_config = __acpi_nhlt_config_caps!(cf
 // Return: A number of microphones or an error code if an invalid endpoint is provided.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_nhlt_endpoint_mic_count_474: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const acpi_nhlt_endpoint) -> i32>, *mut ()>(Some(acpi_nhlt_endpoint_mic_count)) };
+static mut __UNIQUE_ID_addressable_acpi_nhlt_endpoint_mic_count_474: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const acpi_nhlt_endpoint) -> i32>, *mut ()>(
+        Some(acpi_nhlt_endpoint_mic_count),
+    )
+};

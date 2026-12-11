@@ -460,9 +460,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1162,36 +1159,6 @@
 // max - return maximum of two values of the same or compatible types
 // @x: first value
 // @y: second value
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1359,7 +1326,6 @@
 // version does not attempt reclaim/compaction at all and is by default used
 // in page fault path, while the non-light is used by khugepaged.
 // Try again
-// Out of memory
 // Device or resource busy
 // File exists
 // Invalid argument
@@ -1719,69 +1685,166 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
+
+const ENOMEM: i32 = 12i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
+}
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+/// Panic if kmem_cache_create() fails
+macro_rules! SLAB_PANIC {
+    () => {
+        __SLAB_FLAG_BIT!(_SLAB_PANIC as i32)
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! __SLAB_FLAG_BIT {
-($nr:expr) => {
-1u32 << $nr
-};
+    ($nr:expr) => {
+        (1u32 << $nr) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1791,42 +1854,19 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -1839,17 +1879,19 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -1861,28 +1903,31 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 ///
 /// selects the appropriately-sized optimised version depending on sizeof(n)
 macro_rules! ilog2 {
-($n:expr) => {
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe($n) } { if ($n) < 2 { 0i32 } else { 63i32.wrapping_sub((($n) as u64).leading_zeros() as i32) } } else { if (core::mem::size_of::<u32>() as u64) <= 4 { __ilog2_u32($n) } else { __ilog2_u64(($n) as u64) } }
-};
+    ($n:expr) => {
+        if unsafe { __slate_intrinsic_1c5364fcd9da51fe($n) } {
+            if ($n) < 2 {
+                0i32
+            } else {
+                63i32.wrapping_sub((($n) as u64).leading_zeros() as i32)
+            }
+        } else if (core::mem::size_of::<u32>() as u64) <= 4 {
+            __ilog2_u32($n)
+        } else {
+            __ilog2_u64(($n) as u64)
+        }
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
-}
-
-/// Shortcuts
-macro_rules! kmem_cache_zalloc {
-($_k:expr, $_flags:expr) => {
-alloc_hooks!(unsafe { kmem_cache_alloc_noprof($_k, ($_flags) | 256u32) })
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// roundup_pow_of_two - round the given value up to nearest power of two
@@ -1892,22 +1937,35 @@ macro_rules! likely {
 /// - the result is undefined when n == 0
 /// - this can be used to initialise global variables from constant data
 macro_rules! roundup_pow_of_two {
-($n:expr) => {
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe($n) } { if ($n) == 1 { 1u64 } else { 1u64 << ilog2!($n.wrapping_sub(1)).wrapping_add(1) } } else { __roundup_pow_of_two(($n) as u64) }
-};
+    ($n:expr) => {
+        if unsafe { __slate_intrinsic_1c5364fcd9da51fe($n) } {
+            if ($n) == 1 {
+                1u64
+            } else {
+                1u64 << ilog2!($n.wrapping_sub(1)).wrapping_add(1)
+            }
+        } else {
+            __roundup_pow_of_two(($n) as u64)
+        }
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
-    fn __kmem_cache_create_args(arg0: *const u8, arg1: u32, arg2: *mut kmem_cache_args, arg3: u32) -> *mut kmem_cache;
+    fn __kmem_cache_create_args(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut kmem_cache_args,
+        arg3: u32,
+    ) -> *mut kmem_cache;
     fn kfree(arg0: *const ());
     fn __compiletime_assert_208();
     fn __builtin_unreachable();
@@ -1927,7 +1985,7 @@ unsafe extern "llvm-intrinsic" {
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -1950,11 +2008,11 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 // __ffs - find first set bit in word
@@ -1966,71 +2024,103 @@ bytes
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 // The following macros are non-atomic versions of their non-underscored
 // counterparts.
 // Check that the bitops prototypes are sane
 fn fls_long(l: u64) -> u32 {
-if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
-return fls(l as u32) as u32;
-}
-fls64(l) as u32
+    if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
+        return fls(l as u32) as u32;
+    }
+    fls64(l) as u32
 }
 
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_NOWARN_BIT: u32 = 13;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const _SLAB_PANIC: u32 = 8;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
 fn __roundup_pow_of_two(n: u64) -> u64 {
-1u64 << fls_long(n.wrapping_sub(1))
+    1u64 << fls_long(n.wrapping_sub(1))
 }
 
 // order_base_2 - calculate the (rounded up) base 2 order of the argument
@@ -2054,14 +2144,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2070,12 +2158,10 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
-// Panic if kmem_cache_create() fails
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kmem_cache_args {
@@ -2088,7 +2174,6 @@ struct kmem_cache_args {
     sheaf_capacity: u32,
 }
 
-
 // Please use this macro to create slab caches. Simply specify the
 // name of the structure and maybe some flags that are listed above.
 //
@@ -2097,9 +2182,7 @@ struct kmem_cache_args {
 // then the objects will be properly aligned in SMP configurations.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2107,145 +2190,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -2256,8 +2352,9 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 //
 // Returns: Newly allocated pointer to (first) @TYPE of @COUNT-many
 // allocated @TYPE objects, or NULL on failure.
+// Shortcuts
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
@@ -2268,7 +2365,6 @@ struct hashtab_node {
     next: *mut hashtab_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hashtab {
@@ -2276,7 +2372,6 @@ struct hashtab {
     size: u32,
     nel: u32,
 }
-
 
 #[unsafe(link_section = ".data..ro_after_init")]
 static mut hashtab_node_cachep: *mut kmem_cache = unsafe { core::mem::zeroed() };
@@ -2292,253 +2387,364 @@ static mut hashtab_node_cachep: *mut kmem_cache = unsafe { core::mem::zeroed() }
 /// The total memory used by the htable arrays (only) with Fedora policy loaded
 /// is approximately 163 KB at the time of writing.
 fn hashtab_compute_size(nel: u32) -> u32 {
-(if nel == 0 { 0u64 } else { roundup_pow_of_two!(nel) }) as u32
+    (if nel == 0 { 0u64 } else { roundup_pow_of_two!(nel) }) as u32
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn hashtab_init(h: *mut hashtab, nel_hint: u32) -> i32 {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let size: u32 = hashtab_compute_size(nel_hint);
-// should already be zeroed, but better be safe
-unsafe {
-(*h).nel = 0;
-}
-unsafe {
-(*h).size = 0;
-}
-unsafe {
-(*h).htable = core::ptr::null_mut::<*mut hashtab_node>();
-}
-if size != 0 {
-let mut __v0: *mut *mut hashtab_node;
-let __obj_size: u64 = size_mul(core::mem::size_of::<*mut hashtab_node>() as u64, size as u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 11456u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 11456u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut *mut hashtab_node;
-unsafe {
-(*h).htable = __v0;
-}
-if unsafe { (*h).htable }.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*h).size = size;
-}
-}
-0
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let size: u32 = hashtab_compute_size(nel_hint);
+    // should already be zeroed, but better be safe
+    unsafe {
+        (*h).nel = 0;
+        (*h).size = 0;
+        (*h).htable = core::ptr::null_mut::<*mut hashtab_node>();
+    }
+    if size != 0 {
+        let mut __v0: *mut *mut hashtab_node;
+        let __obj_size: u64 = size_mul(
+            core::mem::size_of::<*mut hashtab_node>() as u64,
+            size as u64,
+        );
+        let mut __v1: *mut ();
+        let mut __v2: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kzalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_NOWARN_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_3)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kzalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_NOWARN_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_4)
+                    }
+                },
+            );
+        }
+        __v2 = _res;
+        __v1 = __v2;
+        __v0 = __v1 as *mut *mut hashtab_node;
+        unsafe {
+            (*h).htable = __v0;
+        }
+        if ::slate_support::opaque_is_null(unsafe { (*h).htable }) {
+            return ENOMEM.wrapping_neg();
+        }
+        unsafe {
+            (*h).size = size;
+        }
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn __hashtab_insert(__v5: *mut hashtab, dst: *mut *mut hashtab_node, key: *mut (), datum: *mut ()) -> i32 {
-let newnode: *mut hashtab_node = kmem_cache_zalloc!(unsafe { hashtab_node_cachep }, 3264u32) as *mut hashtab_node;
-if newnode.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*newnode).key = key;
-}
-unsafe {
-(*newnode).datum = datum;
-}
-unsafe {
-(*newnode).next = *dst;
-}
-unsafe {
-*dst = newnode;
-}
-let __v6: u32 = unsafe { (*__v5).nel };
-unsafe {
-(*__v5).nel = __v6.wrapping_add(1);
-}
-0
+extern "C" fn __hashtab_insert(
+    h: *mut hashtab,
+    dst: *mut *mut hashtab_node,
+    key: *mut (),
+    datum: *mut (),
+) -> i32 {
+    let mut newnode: *mut hashtab_node = core::ptr::null_mut();
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmem_cache_alloc_noprof(
+                hashtab_node_cachep,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmem_cache_alloc_noprof(
+                hashtab_node_cachep,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    newnode = __v0 as *mut hashtab_node;
+    if ::slate_support::opaque_is_null(newnode) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*newnode).key = key;
+        (*newnode).datum = datum;
+        (*newnode).next = *dst;
+        *dst = newnode;
+        (*h).nel = (*h).nel.wrapping_add(1);
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn hashtab_destroy(h: *mut hashtab) {
-let mut i: u32 = 0;
-let mut cur: *mut hashtab_node = unsafe { core::mem::zeroed() };
-while i < unsafe { (*h).size } {
-cur = unsafe { *unsafe { (*h).htable }.wrapping_offset(i as isize) };
-while !cur.is_null() {
-let temp: *mut hashtab_node = cur;
-cur = unsafe { (*cur).next };
-unsafe { kmem_cache_free(hashtab_node_cachep, temp as *mut ()) };
-}
-unsafe {
-*unsafe { (*h).htable }.wrapping_offset(i as isize) = core::ptr::null_mut::<hashtab_node>();
-}
-i = i.wrapping_add(1);
-}
-unsafe { kfree((*h).htable as *const ()) };
-unsafe {
-(*h).htable = core::ptr::null_mut::<*mut hashtab_node>();
-}
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn hashtab_map(h: *mut hashtab, apply: Option<unsafe extern "C" fn(*mut (), *mut (), *mut ()) -> i32>, args: *mut ()) -> i32 {
-let mut i: u32 = 0;
-let mut ret: i32 = 0;
-let mut cur: *mut hashtab_node = unsafe { core::mem::zeroed() };
-while i < unsafe { (*h).size } {
-cur = unsafe { *unsafe { (*h).htable }.wrapping_offset(i as isize) };
-while !cur.is_null() {
-ret = unsafe { apply.unwrap()((*cur).key, (*cur).datum, args) };
-if ret != 0 {
-return ret;
-}
-cur = unsafe { (*cur).next };
-}
-i = i.wrapping_add(1);
-}
-0
+    let mut i: u32 = 0;
+    let mut cur: *mut hashtab_node = core::ptr::null_mut();
+    let mut temp: *mut hashtab_node = core::ptr::null_mut();
+    i = 0;
+    while i < unsafe { (*h).size } {
+        cur = unsafe { *(*h).htable.wrapping_offset(i as isize) };
+        while !::slate_support::opaque_is_null(cur) {
+            temp = cur;
+            cur = unsafe { (*cur).next };
+            unsafe { kmem_cache_free(hashtab_node_cachep, temp as *mut ()) };
+        }
+        unsafe {
+            *(*h).htable.wrapping_offset(i as isize) = core::ptr::null_mut::<hashtab_node>();
+        }
+        i = i.wrapping_add(1);
+    }
+    unsafe { kfree((*h).htable as *const ()) };
+    unsafe {
+        (*h).htable = core::ptr::null_mut::<*mut hashtab_node>();
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn hashtab_duplicate(new: *mut hashtab, orig: *const hashtab, copy: Option<unsafe extern "C" fn(*mut hashtab_node, *const hashtab_node, *mut ()) -> i32>, destroy: Option<unsafe extern "C" fn(*mut (), *mut (), *mut ()) -> i32>, args: *mut ()) -> i32 {
-let mut __slate_compound_24: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_26: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut rc: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut i32 = core::ptr::addr_of_mut!(rc) as *mut i32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut tail: core::mem::MaybeUninit<*mut hashtab_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut *mut hashtab_node = core::ptr::addr_of_mut!(tail) as *mut *mut hashtab_node;
-let mut tmp: core::mem::MaybeUninit<*mut hashtab_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut *mut hashtab_node = core::ptr::addr_of_mut!(tmp) as *mut *mut hashtab_node;
-let mut cur: core::mem::MaybeUninit<*mut hashtab_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut hashtab_node = core::ptr::addr_of_mut!(cur) as *mut *mut hashtab_node;
-let mut orig_cur: core::mem::MaybeUninit<*const hashtab_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut *const hashtab_node = core::ptr::addr_of_mut!(orig_cur) as *mut *const hashtab_node;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-memset(new as *mut (), 0i32, core::mem::size_of::<hashtab>() as u64);
-__obj_size = size_mul(core::mem::size_of::<*mut hashtab_node>() as u64, (*orig).size as u64);
-let __slate_auto_bytes_7 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_7 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_8 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_24 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_24)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_8 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_26 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_26)
-});
+extern "C" fn hashtab_map(
+    h: *mut hashtab,
+    apply: Option<unsafe extern "C" fn(*mut (), *mut (), *mut ()) -> i32>,
+    args: *mut (),
+) -> i32 {
+    let mut i: u32 = 0;
+    let mut ret: i32 = 0;
+    let mut cur: *mut hashtab_node = core::ptr::null_mut();
+    i = 0;
+    while i < unsafe { (*h).size } {
+        cur = unsafe { *(*h).htable.wrapping_offset(i as isize) };
+        while !::slate_support::opaque_is_null(cur) {
+            ret = unsafe { apply.unwrap()((*cur).key, (*cur).datum, args) };
+            if ret != 0 {
+                return ret;
+            }
+            cur = unsafe { (*cur).next };
+        }
+        i = i.wrapping_add(1);
+    }
+    0
 }
-(*new).htable = *__slate_slot_8 as *mut *mut hashtab_node;
-if unsafe { (*new).htable }.is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*new).size = (*orig).size;
-*__slate_slot_14 = 0;
-'__join_6: {
-'__join_15: {
-while *__slate_slot_14 < (*orig).size {
-*__slate_slot_15 = core::ptr::null_mut::<hashtab_node>();
-*__slate_slot_18 = *unsafe { (*orig).htable }.wrapping_offset(*__slate_slot_14 as isize) as *const hashtab_node;
-while !(*__slate_slot_18).is_null() {
-*__slate_slot_16 = kmem_cache_zalloc!(unsafe { hashtab_node_cachep }, 3264u32) as *mut hashtab_node;
-if (*__slate_slot_16).is_null() {
-break '__join_6;
-} else {
-*__slate_slot_13 = copy.unwrap()(*__slate_slot_16, *__slate_slot_18, args);
-if *__slate_slot_13 != 0 {
-break '__join_15;
-} else {
-(*(*__slate_slot_16)).next = core::ptr::null_mut::<hashtab_node>();
-if (*__slate_slot_15).is_null() {
-*unsafe { (*new).htable }.wrapping_offset(*__slate_slot_14 as isize) = *__slate_slot_16;
-} else {
-(*(*__slate_slot_15)).next = *__slate_slot_16;
-}
-*__slate_slot_15 = *__slate_slot_16;
-let __v5: u32 = (*new).nel;
-(*new).nel = __v5.wrapping_add(1);
-*__slate_slot_18 = (*(*__slate_slot_18)).next as *const hashtab_node;
-}
-}
-}
-let __v3: u32 = *__slate_slot_14;
-*__slate_slot_14 = __v3.wrapping_add(1);
-}
-return 0;
-}
-kmem_cache_free(hashtab_node_cachep, *__slate_slot_16 as *mut ());
-}
-*__slate_slot_14 = 0;
-while *__slate_slot_14 < (*new).size {
-*__slate_slot_17 = *unsafe { (*new).htable }.wrapping_offset(*__slate_slot_14 as isize);
-while !(*__slate_slot_17).is_null() {
-*__slate_slot_16 = (*(*__slate_slot_17)).next;
-destroy.unwrap()((*(*__slate_slot_17)).key, (*(*__slate_slot_17)).datum, args);
-kmem_cache_free(hashtab_node_cachep, *__slate_slot_17 as *mut ());
-*__slate_slot_17 = *__slate_slot_16;
-}
-let __v1: u32 = *__slate_slot_14;
-*__slate_slot_14 = __v1.wrapping_add(1);
-}
-kfree((*new).htable as *const ());
-memset(new as *mut (), 0i32, core::mem::size_of::<hashtab>() as u64);
-return 12i32.wrapping_neg();
-}
-}
+
+#[unsafe(no_mangle)]
+extern "C" fn hashtab_duplicate(
+    new: *mut hashtab,
+    orig: *const hashtab,
+    copy: Option<unsafe extern "C" fn(*mut hashtab_node, *const hashtab_node, *mut ()) -> i32>,
+    destroy: Option<unsafe extern "C" fn(*mut (), *mut (), *mut ()) -> i32>,
+    args: *mut (),
+) -> i32 {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut orig_cur: *const hashtab_node = core::ptr::null();
+    let mut cur: *mut hashtab_node = core::ptr::null_mut();
+    let mut tmp: *mut hashtab_node = core::ptr::null_mut();
+    let mut tail: *mut hashtab_node = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let mut rc: i32 = 0;
+    unsafe { memset(new as *mut (), 0i32, core::mem::size_of::<hashtab>() as u64) };
+    let mut __v0: *mut *mut hashtab_node;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<*mut hashtab_node>() as u64,
+        unsafe { (*orig).size as u64 },
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut *mut hashtab_node;
+    unsafe {
+        (*new).htable = __v0;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*new).htable }) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*new).size = (*orig).size;
+    }
+    '__slate_break_5: {
+        i = 0;
+        while i < unsafe { (*orig).size } {
+            tail = core::ptr::null_mut::<hashtab_node>();
+            orig_cur = unsafe {
+                *(*orig).htable.wrapping_offset(i as isize) as *const hashtab_node
+            };
+            while !::slate_support::opaque_is_null(orig_cur) {
+                let mut __v6: *mut ();
+                let mut __v7: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = unsafe {
+                        kmem_cache_alloc_noprof(
+                            hashtab_node_cachep,
+                            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+                        )
+                    };
+                    alloc_tag_restore!();
+                } else {
+                    _res = unsafe {
+                        kmem_cache_alloc_noprof(
+                            hashtab_node_cachep,
+                            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                                | ((1u64 << (___GFP_ZERO_BIT as i32)) as u32),
+                        )
+                    };
+                }
+                __v7 = _res;
+                __v6 = __v7;
+                tmp = __v6 as *mut hashtab_node;
+                if ::slate_support::opaque_is_null(tmp) {
+                    break '__slate_break_5;
+                }
+                rc = unsafe { copy.unwrap()(tmp, orig_cur, args) };
+                if rc != 0 {
+                    unsafe { kmem_cache_free(hashtab_node_cachep, tmp as *mut ()) };
+                    break '__slate_break_5;
+                }
+                unsafe {
+                    (*tmp).next = core::ptr::null_mut::<hashtab_node>();
+                }
+                if ::slate_support::opaque_is_null(tail) {
+                    unsafe {
+                        *(*new).htable.wrapping_offset(i as isize) = tmp;
+                    }
+                } else {
+                    unsafe {
+                        (*tail).next = tmp;
+                    }
+                }
+                tail = tmp;
+                unsafe {
+                    (*new).nel = (*new).nel.wrapping_add(1);
+                }
+                orig_cur = unsafe { (*orig_cur).next as *const hashtab_node };
+            }
+            i = i.wrapping_add(1);
+        }
+        return 0;
+    }
+    i = 0;
+    while i < unsafe { (*new).size } {
+        cur = unsafe { *(*new).htable.wrapping_offset(i as isize) };
+        while !::slate_support::opaque_is_null(cur) {
+            tmp = unsafe { (*cur).next };
+            unsafe { destroy.unwrap()((*cur).key, (*cur).datum, args) };
+            unsafe { kmem_cache_free(hashtab_node_cachep, cur as *mut ()) };
+            cur = tmp;
+        }
+        i = i.wrapping_add(1);
+    }
+    unsafe { kfree((*new).htable as *const ()) };
+    unsafe { memset(new as *mut (), 0i32, core::mem::size_of::<hashtab>() as u64) };
+    ENOMEM.wrapping_neg()
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn hashtab_cache_init() {
-let mut __slate_compound_0: kmem_cache_args = unsafe { core::mem::zeroed() };
-unsafe {
-hashtab_node_cachep = __kmem_cache_create_args(c"hashtab_node".as_ptr() as *const u8, core::mem::size_of::<hashtab_node>() as u32, core::ptr::addr_of_mut!(*{
-__slate_compound_0 = {
-let mut __t0: kmem_cache_args = core::mem::zeroed();
-__t0.align = core::mem::align_of::<hashtab_node>() as u32;
-__t0
-};
-core::ptr::addr_of_mut!(__slate_compound_0)
-}), __SLAB_FLAG_BIT!(8i32));
-}
+    let mut __slate_compound_0: kmem_cache_args = unsafe { core::mem::zeroed() };
+    unsafe {
+        hashtab_node_cachep = __kmem_cache_create_args(
+            c"hashtab_node".as_ptr() as *const u8,
+            core::mem::size_of::<hashtab_node>() as u32,
+            core::ptr::addr_of_mut!(*{
+                __slate_compound_0 = {
+                    let mut __t0: kmem_cache_args = core::mem::zeroed();
+                    __t0.align = core::mem::align_of::<hashtab_node>() as u32;
+                    __t0
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0)
+            }),
+            SLAB_PANIC!(),
+        );
+    }
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

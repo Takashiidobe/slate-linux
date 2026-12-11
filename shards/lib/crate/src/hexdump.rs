@@ -19,7 +19,6 @@
 //! actually be atomic in some cases (namely Armv7 + LPAE), but for others we
 //! rely on the access being split into 2x32-bit accesses for a 32-bit quantity
 //! (e.g. a virtual address) and a strong prevailing wind.
-//! Invalid argument
 //! LLVM integrated assembler cam merge adjacent string literals (like
 //! C and GNU-as) passed to '.ascii', but not to '.asciz' and chokes on:
 //!
@@ -68,6 +67,17 @@
 //! a mask operation on a byte.
 //! "popcnt" POPCNT instruction
 //! Compile time versions of __arch_hweightN()
+//! __get_unaligned_t - read an unaligned value from memory.
+//! @type:	the type to load from the pointer.
+//! @ptr:	the pointer to load from.
+//!
+//! Use memcpy to affect an unaligned type sized load avoiding undefined behavior
+//! from approaches like type punning that require -fno-strict-aliasing in order
+//! to be correct. As type may be const, use __unqual_scalar_typeof to map to a
+//! non-const type - you can't memcpy into a const type. The
+//! __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
+//! expression rather than type, a pointer is used to avoid warnings about mixing
+//! the use of 0 and NULL. The void* cast silences ubsan warnings.
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -465,88 +475,25 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__2 {
-($ptr:expr) => {
-{
-let mut __v: u64;
-core::ptr::null::<u64>();
-let mut __v3: u64 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u64>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
-
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__5 {
-($ptr:expr) => {
-{
-let mut __v: u16;
-core::ptr::null::<u16>();
-let mut __v3: u16 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u16>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
-
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__3 {
-($ptr:expr) => {
-{
-let mut __v: u32;
-core::ptr::null::<u32>();
-let mut __v3: u32 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u32>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
+const EINVAL: i32 = 22i32;
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __sign_use for integer expressions:
@@ -571,77 +518,142 @@ unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__3 {
-($ux:expr) => {
-if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__3!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok__3 {
-($ux:expr, $uy:expr) => {
-__sign_use__3!($ux) & __sign_use__3!($uy)
-};
-}
-
-macro_rules! get_unaligned__3 {
-($ptr:expr) => {
-__get_unaligned_t__3!($ptr)
-};
-}
-
-macro_rules! get_unaligned__4 {
-($ptr:expr) => {
-__get_unaligned_t__5!($ptr)
-};
-}
-
-macro_rules! get_unaligned__2 {
-($ptr:expr) => {
-__get_unaligned_t__2!($ptr)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__3!($ux) & __sign_use__3!($uy)
+    };
 }
 
 macro_rules! hex_asc_hi__2 {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(hex_asc.0) as *const u8).wrapping_offset((((($x) as i32) & 240) >> 4i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(hex_asc.0) as *const u8)
+                .wrapping_offset((((($x) as i32) & 0xf0) >> 4i32) as isize)
+        }
+    };
 }
 
 macro_rules! hex_asc_hi__3 {
-($x:expr) => {
-unsafe { hex_asc.0[(((($x) as i32) & 240) >> 4i32) as usize] }
-};
+    ($x:expr) => {
+        hex_asc.0[(((($x) as i32) & 0xf0) >> 4i32) as usize]
+    };
 }
 
 macro_rules! hex_asc_lo__2 {
-($x:expr) => {
-unsafe { hex_asc.0[((($x) as i32) & 15) as usize] }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(hex_asc.0) as *const u8)
+                .wrapping_offset(((($x) as i32) & 0x0f) as isize)
+        }
+    };
 }
 
 macro_rules! hex_asc_lo__3 {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(hex_asc.0) as *const u8).wrapping_offset(((($x) as i32) & 15) as isize) }
-};
+    ($x:expr) => {
+        hex_asc.0[((($x) as i32) & 0x0f) as usize]
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__3 {
-() => {
-1i32.wrapping_neg() < 1
-};
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
 macro_rules! isascii {
-($c:expr) => {
-((($c) as u8) as i32) <= 127
-};
+    ($c:expr) => {
+        ((($c) as u8) as i32) <= 0x7f
+    };
 }
 
-macro_rules! isprint {
-($c:expr) => {
-(__ismask!($c) as i32) & (16 | 1 | 2 | 4 | 128) != 0
-};
+macro_rules! isprint__2 {
+    ($c:expr) => {
+        (__ismask!($c) as i32) & (0x10 | 0x01 | 0x02 | 0x04 | 0x80) != 0
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS____2);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__5 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -650,19 +662,19 @@ macro_rules! isprint {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     fn _printk(arg0: *const u8, ...) -> i32;
     fn snprintf(arg0: *mut u8, arg1: u64, arg2: *const u8, ...) -> i32;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
@@ -679,304 +691,368 @@ unsafe extern "llvm-intrinsic" {
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn hex_byte_pack(mut buf: *mut u8, byte: u8) -> *mut u8 {
-let __v0: *mut u8 = buf;
-buf = __v0.wrapping_offset(1 as isize);
-unsafe {
-*__v0 = hex_asc_hi__2!(byte);
-}
-let __v2: *mut u8 = buf;
-buf = __v2.wrapping_offset(1 as isize);
-unsafe {
-*__v2 = hex_asc_lo__3!(byte);
-}
-buf
+    let __v0: *mut u8 = buf;
+    buf = __v0.wrapping_offset(1 as isize);
+    unsafe {
+        *__v0 = hex_asc_hi__2!(byte);
+    }
+    let __v1: *mut u8 = buf;
+    buf = __v1.wrapping_offset(1 as isize);
+    unsafe {
+        *__v1 = hex_asc_lo__2!(byte);
+    }
+    buf
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hexdump.hex2bin")]
 extern "C" fn hex2bin(mut dst: *mut u8, mut src: *const u8, mut count: u64) -> i32 {
-loop {
-let __v6: u64 = count;
-count = __v6.wrapping_sub(1);
-if __v6 == 0 {
-break;
-}
-let mut hi: i32 = 0;
-let mut lo: i32 = 0;
-let __v0: *const u8 = src;
-src = __v0.wrapping_offset(1 as isize);
-hi = hex_to_bin(unsafe { *__v0 });
-if unlikely!(hi < 0) != 0 {
-return 22i32.wrapping_neg();
-}
-let __v2: *const u8 = src;
-src = __v2.wrapping_offset(1 as isize);
-lo = hex_to_bin(unsafe { *__v2 });
-if unlikely!(lo < 0) != 0 {
-return 22i32.wrapping_neg();
-}
-let __v4: *mut u8 = dst;
-dst = __v4.wrapping_offset(1 as isize);
-unsafe {
-*__v4 = (hi << 4i32 | lo) as u8;
-}
-}
-0
+    loop {
+        let __v3: u64 = count;
+        count = __v3.wrapping_sub(1);
+        if __v3 == 0 {
+            break;
+        }
+        let mut hi: i32 = 0;
+        let mut lo: i32 = 0;
+        let __v0: *const u8 = src;
+        src = __v0.wrapping_offset(1 as isize);
+        hi = hex_to_bin(unsafe { *__v0 });
+        if unlikely!(hi < 0) != 0 {
+            return EINVAL.wrapping_neg();
+        }
+        let __v1: *const u8 = src;
+        src = __v1.wrapping_offset(1 as isize);
+        lo = hex_to_bin(unsafe { *__v1 });
+        if unlikely!(lo < 0) != 0 {
+            return EINVAL.wrapping_neg();
+        }
+        let __v2: *mut u8 = dst;
+        dst = __v2.wrapping_offset(1 as isize);
+        unsafe {
+            *__v2 = (hi << 4i32 | lo) as u8;
+        }
+    }
+    0
 }
 
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hexdump.hex_dump_to_buffer")]
-extern "C" fn hex_dump_to_buffer(buf: *const (), mut len: u64, mut rowsize: i32, mut groupsize: i32, linebuf: *mut u8, linebuflen: u64, ascii: bool) -> i32 {
-let mut ptr8: *const u64 = unsafe { core::mem::zeroed() };
-let mut ptr4: *const u32 = unsafe { core::mem::zeroed() };
-let mut ptr2: *const u16 = unsafe { core::mem::zeroed() };
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut ascii_column: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut i32 = core::ptr::addr_of_mut!(ascii_column) as *mut i32;
-let mut lx: i32 = unsafe { core::mem::zeroed() };
-let mut j: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut i32 = core::ptr::addr_of_mut!(j) as *mut i32;
-let mut ch: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_37: *mut u8 = core::ptr::addr_of_mut!(ch) as *mut u8;
-let mut ngroups: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_38: *mut i32 = core::ptr::addr_of_mut!(ngroups) as *mut i32;
-let mut ptr: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-ptr = buf as *const u8;
-let __slate_auto_bytes = __slate_slot_38 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_37 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_2 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-lx = 0;
-let __slate_auto_bytes_3 = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if rowsize != 16 && rowsize != 32 {
-rowsize = 16;
-}
-if len > (rowsize as u64) {
-len = rowsize as u64;
-}
-// limit to one line at a time
-if !is_power_of_2(groupsize as u64) || groupsize > 8 {
-groupsize = 1;
-}
-if len % (groupsize as u64) != 0 {
-groupsize = 1;
-}
-'__join_0: {
-// no mixed size output
-*__slate_slot_38 = (len / (groupsize as u64)) as i32;
-*__slate_slot_34 = rowsize.wrapping_mul(2).wrapping_add(rowsize / groupsize).wrapping_add(1);
-if linebuflen != 0 {
-'__join_2: {
-if len != 0 {
-'__join_1: {
-if groupsize == 8 {
-ptr8 = buf as *const u64;
-*__slate_slot_36 = 0;
-while *__slate_slot_36 < *__slate_slot_38 {
-*__slate_slot_33 = snprintf(linebuf.wrapping_offset(lx as isize), linebuflen.wrapping_sub(lx as u64), c"%s%16.16llx".as_ptr() as *const u8, if *__slate_slot_36 != 0 { c" ".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, get_unaligned__2!(ptr8.wrapping_offset(*__slate_slot_36 as isize)));
-if (*__slate_slot_33 as u64) >= linebuflen.wrapping_sub(lx as u64) {
-break '__join_0;
-} else {
-lx = lx.wrapping_add(*__slate_slot_33);
-let __v9: i32 = *__slate_slot_36;
-*__slate_slot_36 = __v9.wrapping_add(1);
-}
-}
-} else {
-if groupsize == 4 {
-ptr4 = buf as *const u32;
-*__slate_slot_36 = 0;
-while *__slate_slot_36 < *__slate_slot_38 {
-*__slate_slot_33 = snprintf(linebuf.wrapping_offset(lx as isize), linebuflen.wrapping_sub(lx as u64), c"%s%8.8x".as_ptr() as *const u8, if *__slate_slot_36 != 0 { c" ".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, get_unaligned__3!(ptr4.wrapping_offset(*__slate_slot_36 as isize)));
-if (*__slate_slot_33 as u64) >= linebuflen.wrapping_sub(lx as u64) {
-break '__join_0;
-} else {
-lx = lx.wrapping_add(*__slate_slot_33);
-let __v14: i32 = *__slate_slot_36;
-*__slate_slot_36 = __v14.wrapping_add(1);
-}
-}
-} else {
-if groupsize == 2 {
-ptr2 = buf as *const u16;
-*__slate_slot_36 = 0;
-while *__slate_slot_36 < *__slate_slot_38 {
-*__slate_slot_33 = snprintf(linebuf.wrapping_offset(lx as isize), linebuflen.wrapping_sub(lx as u64), c"%s%4.4x".as_ptr() as *const u8, if *__slate_slot_36 != 0 { c" ".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, get_unaligned__4!(ptr2.wrapping_offset(*__slate_slot_36 as isize)) as i32);
-if (*__slate_slot_33 as u64) >= linebuflen.wrapping_sub(lx as u64) {
-break '__join_0;
-} else {
-lx = lx.wrapping_add(*__slate_slot_33);
-let __v19: i32 = *__slate_slot_36;
-*__slate_slot_36 = __v19.wrapping_add(1);
-}
-}
-} else {
-*__slate_slot_36 = 0;
-while (*__slate_slot_36 as u64) < len {
-if linebuflen < (lx.wrapping_add(2) as u64) {
-break '__join_1;
-} else {
-*__slate_slot_37 = *ptr.wrapping_offset(*__slate_slot_36 as isize);
-let __v32: i32 = lx;
-lx = __v32.wrapping_add(1);
-*linebuf.wrapping_offset(__v32 as isize) = hex_asc_hi__3!(*__slate_slot_37);
-if linebuflen < (lx.wrapping_add(2) as u64) {
-break '__join_1;
-} else {
-let __v30: i32 = lx;
-lx = __v30.wrapping_add(1);
-*linebuf.wrapping_offset(__v30 as isize) = hex_asc_lo__2!(*__slate_slot_37);
-if linebuflen < (lx.wrapping_add(2) as u64) {
-break '__join_1;
-} else {
-let __v28: i32 = lx;
-lx = __v28.wrapping_add(1);
-*linebuf.wrapping_offset(__v28 as isize) = 32;
-let __v26: i32 = *__slate_slot_36;
-*__slate_slot_36 = __v26.wrapping_add(1);
-}
-}
-}
-}
-if *__slate_slot_36 != 0 {
-lx = lx.wrapping_sub(1);
-}
-}
-}
-}
-if !ascii {
-break '__join_2;
-} else {
-while lx < *__slate_slot_34 {
-if linebuflen < (lx.wrapping_add(2) as u64) {
-break '__join_1;
-} else {
-let __v7: i32 = lx;
-lx = __v7.wrapping_add(1);
-*linebuf.wrapping_offset(__v7 as isize) = 32;
-}
-}
-*__slate_slot_36 = 0;
-loop {
-if (*__slate_slot_36 as u64) < len {
-if linebuflen < (lx.wrapping_add(2) as u64) {
-break;
-} else {
-*__slate_slot_37 = *ptr.wrapping_offset(*__slate_slot_36 as isize);
-let __v5: i32 = lx;
-lx = __v5.wrapping_add(1);
-*linebuf.wrapping_offset(__v5 as isize) = (if isascii!(*__slate_slot_37) && isprint!(*__slate_slot_37) { *__slate_slot_37 as i32 } else { 46i32 }) as u8;
-let __v3: i32 = *__slate_slot_36;
-*__slate_slot_36 = __v3.wrapping_add(1);
-}
-} else {
-break '__join_2;
-}
-}
-}
-}
-let __v1: i32 = lx;
-lx = __v1.wrapping_add(1);
-*linebuf.wrapping_offset(__v1 as isize) = 0;
-break '__join_0;
-}
-}
-*linebuf.wrapping_offset(lx as isize) = 0;
-return lx;
-}
-}
-return (if ascii { (*__slate_slot_34 as u64).wrapping_add(len) } else { groupsize.wrapping_mul(2).wrapping_add(1).wrapping_mul(*__slate_slot_38).wrapping_sub(1) as u64 }) as i32;
-}
+extern "C" fn hex_dump_to_buffer(
+    buf: *const (),
+    mut len: u64,
+    mut rowsize: i32,
+    mut groupsize: i32,
+    linebuf: *mut u8,
+    linebuflen: u64,
+    ascii: bool,
+) -> i32 {
+    let ptr: *const u8 = buf as *const u8;
+    let mut ngroups: i32 = 0;
+    let mut ch: u8 = 0;
+    let mut j: i32 = 0;
+    let mut lx: i32 = 0;
+    let mut ascii_column: i32 = 0;
+    let mut ret: i32 = 0;
+    if rowsize != 16 && rowsize != 32 {
+        rowsize = 16;
+    }
+    if len > (rowsize as u64) {
+        len = rowsize as u64;
+    } // limit to one line at a time
+    if !is_power_of_2(groupsize as u64) || groupsize > 8 {
+        groupsize = 1;
+    }
+    if len % (groupsize as u64) != 0 {
+        groupsize = 1;
+    } // no mixed size output
+    ngroups = (len / (groupsize as u64)) as i32;
+    ascii_column = rowsize
+        .wrapping_mul(2)
+        .wrapping_add(rowsize / groupsize)
+        .wrapping_add(1);
+    '__slate_break_0: {
+        if linebuflen != 0 {
+            '__slate_break_1: {
+                if len != 0 {
+                    if groupsize == 8 {
+                        let ptr8: *const u64 = buf as *const u64;
+                        j = 0;
+                        while j < ngroups {
+                            let mut __v2: u64;
+                            let __get_unaligned_ctrl_type: Option<&u64> = None;
+                            let mut __get_unaligned_val: u64 = 0;
+                            unsafe {
+                                core::ptr::copy_nonoverlapping(
+                                    (ptr8.wrapping_offset(j as isize) as *mut ()) as *const u8,
+                                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                                    (core::mem::size_of::<u64>() as u64) as usize,
+                                )
+                            };
+                            __v2 = __get_unaligned_val;
+                            ret = unsafe {
+                                snprintf(
+                                    linebuf.wrapping_offset(lx as isize),
+                                    linebuflen.wrapping_sub(lx as u64),
+                                    c"%s%16.16llx".as_ptr() as *const u8,
+                                    if j != 0 {
+                                        c" ".as_ptr() as *mut u8
+                                    } else {
+                                        c"".as_ptr() as *mut u8
+                                    },
+                                    __v2,
+                                )
+                            };
+                            if (ret as u64) >= linebuflen.wrapping_sub(lx as u64) {
+                                break '__slate_break_0;
+                            }
+                            lx = lx.wrapping_add(ret);
+                            j = j.wrapping_add(1);
+                        }
+                    } else {
+                        if groupsize == 4 {
+                            let ptr4: *const u32 = buf as *const u32;
+                            j = 0;
+                            while j < ngroups {
+                                let mut __v4: u32;
+                                let __get_unaligned_ctrl_type: Option<&u32> = None;
+                                let mut __get_unaligned_val: u32 = 0;
+                                unsafe {
+                                    core::ptr::copy_nonoverlapping(
+                                        (ptr4.wrapping_offset(j as isize) as *mut ()) as *const u8,
+                                        core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                                        (core::mem::size_of::<u32>() as u64) as usize,
+                                    )
+                                };
+                                __v4 = __get_unaligned_val;
+                                ret = unsafe {
+                                    snprintf(
+                                        linebuf.wrapping_offset(lx as isize),
+                                        linebuflen.wrapping_sub(lx as u64),
+                                        c"%s%8.8x".as_ptr() as *const u8,
+                                        if j != 0 {
+                                            c" ".as_ptr() as *mut u8
+                                        } else {
+                                            c"".as_ptr() as *mut u8
+                                        },
+                                        __v4,
+                                    )
+                                };
+                                if (ret as u64) >= linebuflen.wrapping_sub(lx as u64) {
+                                    break '__slate_break_0;
+                                }
+                                lx = lx.wrapping_add(ret);
+                                j = j.wrapping_add(1);
+                            }
+                        } else {
+                            if groupsize == 2 {
+                                let ptr2: *const u16 = buf as *const u16;
+                                j = 0;
+                                while j < ngroups {
+                                    let mut __v6: u16;
+                                    let __get_unaligned_ctrl_type: Option<&u16> = None;
+                                    let mut __get_unaligned_val: u16 = 0;
+                                    unsafe {
+                                        core::ptr::copy_nonoverlapping(
+                                            (ptr2.wrapping_offset(j as isize) as *mut ()) as *const u8,
+                                            core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                                            (core::mem::size_of::<u16>() as u64) as usize,
+                                        )
+                                    };
+                                    __v6 = __get_unaligned_val;
+                                    ret = unsafe {
+                                        snprintf(
+                                            linebuf.wrapping_offset(lx as isize),
+                                            linebuflen.wrapping_sub(lx as u64),
+                                            c"%s%4.4x".as_ptr() as *const u8,
+                                            if j != 0 {
+                                                c" ".as_ptr() as *mut u8
+                                            } else {
+                                                c"".as_ptr() as *mut u8
+                                            },
+                                            __v6 as i32,
+                                        )
+                                    };
+                                    if (ret as u64) >= linebuflen.wrapping_sub(lx as u64) {
+                                        break '__slate_break_0;
+                                    }
+                                    lx = lx.wrapping_add(ret);
+                                    j = j.wrapping_add(1);
+                                }
+                            } else {
+                                j = 0;
+                                while (j as u64) < len {
+                                    if linebuflen < (lx.wrapping_add(2) as u64) {
+                                        break '__slate_break_1;
+                                    }
+                                    ch = unsafe { *ptr.wrapping_offset(j as isize) };
+                                    let __v8: i32 = lx;
+                                    lx = __v8.wrapping_add(1);
+                                    unsafe {
+                                        *linebuf.wrapping_offset(__v8 as isize) = hex_asc_hi__3!(
+                                            ch
+                                        );
+                                    }
+                                    if linebuflen < (lx.wrapping_add(2) as u64) {
+                                        break '__slate_break_1;
+                                    }
+                                    let __v9: i32 = lx;
+                                    lx = __v9.wrapping_add(1);
+                                    unsafe {
+                                        *linebuf.wrapping_offset(__v9 as isize) = hex_asc_lo__3!(
+                                            ch
+                                        );
+                                    }
+                                    if linebuflen < (lx.wrapping_add(2) as u64) {
+                                        break '__slate_break_1;
+                                    }
+                                    let __v10: i32 = lx;
+                                    lx = __v10.wrapping_add(1);
+                                    unsafe {
+                                        *linebuf.wrapping_offset(__v10 as isize) = b' ';
+                                    }
+                                    j = j.wrapping_add(1);
+                                }
+                                if j != 0 {
+                                    lx = lx.wrapping_sub(1);
+                                }
+                            }
+                        }
+                    }
+                    if ascii {
+                        while lx < ascii_column {
+                            if linebuflen < (lx.wrapping_add(2) as u64) {
+                                break '__slate_break_1;
+                            }
+                            let __v12: i32 = lx;
+                            lx = __v12.wrapping_add(1);
+                            unsafe {
+                                *linebuf.wrapping_offset(__v12 as isize) = b' ';
+                            }
+                        }
+                        j = 0;
+                        while (j as u64) < len {
+                            if linebuflen < (lx.wrapping_add(2) as u64) {
+                                break '__slate_break_1;
+                            }
+                            ch = unsafe { *ptr.wrapping_offset(j as isize) };
+                            let __v14: i32 = lx;
+                            lx = __v14.wrapping_add(1);
+                            unsafe {
+                                *linebuf.wrapping_offset(__v14 as isize) = (if isascii!(ch)
+                                    && isprint__2!(ch) {
+                                    ch as i32
+                                } else {
+                                    b'.' as i32
+                                }) as u8;
+                            }
+                            j = j.wrapping_add(1);
+                        }
+                    }
+                }
+                unsafe {
+                    *linebuf.wrapping_offset(lx as isize) = b'\0';
+                }
+                return lx;
+            }
+            let __v16: i32 = lx;
+            lx = __v16.wrapping_add(1);
+            unsafe {
+                *linebuf.wrapping_offset(__v16 as isize) = b'\0';
+            }
+        }
+    }
+    (if ascii {
+        (ascii_column as u64).wrapping_add(len)
+    } else {
+        groupsize.wrapping_mul(2).wrapping_add(1).wrapping_mul(ngroups).wrapping_sub(1)
+            as u64
+    }) as i32
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hexdump.print_hex_dump")]
-extern "C" fn print_hex_dump(level: *const u8, prefix_str: *const u8, prefix_type: i32, mut rowsize: i32, groupsize: i32, buf: *const (), len: u64, ascii: bool) {
-let ptr: *const u8 = buf as *const u8;
-let mut i: i32 = 0;
-let mut linelen: i32 = 0;
-let mut remaining: i32 = len as i32;
-let mut linebuf: __SlateAlign16<[u8; 131]> = __SlateAlign16([0u8; 131]);
-if rowsize != 16 && rowsize != 32 {
-rowsize = 16;
-}
-while (i as u64) < len {
-let mut __v0: i32;
-let __UNIQUE_ID_x__11: i32 = remaining;
-let __UNIQUE_ID_y__12: i32 = rowsize;
-loop {
-if __types_ok__3!(__UNIQUE_ID_x__11, __UNIQUE_ID_y__12) == 0 {
-unsafe { __compiletime_assert_13() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__11 < __UNIQUE_ID_y__12 { __UNIQUE_ID_x__11 } else { __UNIQUE_ID_y__12 };
-linelen = __v0;
-remaining = remaining.wrapping_sub(rowsize);
-hex_dump_to_buffer(ptr.wrapping_offset(i as isize) as *const (), linelen as u64, rowsize, groupsize, linebuf.0.as_mut_ptr() as *mut u8, core::mem::size_of::<[u8; 131]>() as u64, ascii);
-match prefix_type {
-1 => {
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"%s%s%p: %s\n".as_ptr() as *const u8, level, prefix_str, ptr.wrapping_offset(i as isize), linebuf.0.as_mut_ptr() as *mut u8) };
-}
-2 => {
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"%s%s%.8x: %s\n".as_ptr() as *const u8, level, prefix_str, i, linebuf.0.as_mut_ptr() as *mut u8) };
-}
-_ => {
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"%s%s%s\n".as_ptr() as *const u8, level, prefix_str, linebuf.0.as_mut_ptr() as *mut u8) };
-}
-}
-i = i.wrapping_add(rowsize);
-}
+extern "C" fn print_hex_dump(
+    level: *const u8,
+    prefix_str: *const u8,
+    prefix_type: i32,
+    mut rowsize: i32,
+    groupsize: i32,
+    buf: *const (),
+    len: u64,
+    ascii: bool,
+) {
+    let ptr: *const u8 = buf as *const u8;
+    let mut i: i32 = 0;
+    let mut linelen: i32 = 0;
+    let mut remaining: i32 = len as i32;
+    let mut linebuf: __SlateAlign16<[u8; 131]> = __SlateAlign16([0u8; 131]);
+    if rowsize != 16 && rowsize != 32 {
+        rowsize = 16;
+    }
+    i = 0;
+    while (i as u64) < len {
+        let mut __v0: i32;
+        let __UNIQUE_ID_x__11: i32 = remaining;
+        let __UNIQUE_ID_y__12: i32 = rowsize;
+        if __types_ok__3!(__UNIQUE_ID_x__11, __UNIQUE_ID_y__12) == 0 {
+            unsafe { __compiletime_assert_13() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = if __UNIQUE_ID_x__11 < __UNIQUE_ID_y__12 {
+            __UNIQUE_ID_x__11
+        } else {
+            __UNIQUE_ID_y__12
+        };
+        linelen = __v0;
+        remaining = remaining.wrapping_sub(rowsize);
+        hex_dump_to_buffer(
+            ptr.wrapping_offset(i as isize) as *const (),
+            linelen as u64,
+            rowsize,
+            groupsize,
+            linebuf.0.as_mut_ptr(),
+            core::mem::size_of::<[u8; 131]>() as u64,
+            ascii,
+        );
+        match prefix_type {
+            1 => {
+                printk__5!(
+                    c"%s%s%p: %s\n".as_ptr() as *mut u8,
+                    level,
+                    prefix_str,
+                    ptr.wrapping_offset(i as isize),
+                    linebuf.0.as_mut_ptr()
+                );
+            }
+            2 => {
+                printk__5!(
+                    c"%s%s%.8x: %s\n".as_ptr() as *mut u8,
+                    level,
+                    prefix_str,
+                    i,
+                    linebuf.0.as_mut_ptr()
+                );
+            }
+            _ => {
+                printk__4!(
+                    c"%s%s%s\n".as_ptr() as *mut u8,
+                    level,
+                    prefix_str,
+                    linebuf.0.as_mut_ptr()
+                );
+            }
+        }
+        i = i.wrapping_add(rowsize);
+    }
 }
 
 #[inline(always)]
 fn is_power_of_2(n: u64) -> bool {
-n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
+    n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
 }
 
 // ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -999,20 +1075,32 @@ n.wrapping_sub(1) < n ^ n.wrapping_sub(1)
 //  ob2(5) = 3
 //  ... and so on.
 #[unsafe(no_mangle)]
-static hex_asc: __SlateAlign16<[u8; 17]> = __SlateAlign16([48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8, 97u8, 98u8, 99u8, 100u8, 101u8, 102u8, 0u8]);
+static hex_asc: __SlateAlign16<[u8; 17]> = __SlateAlign16(*b"0123456789abcdef\0");
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hex_asc_5: *mut () = (unsafe { core::ptr::addr_of!(hex_asc.0) }) as *mut ();
+static mut __UNIQUE_ID_addressable_hex_asc_5: *mut () = core::ptr::addr_of!(hex_asc.0)
+    as *mut ();
 
 #[unsafe(no_mangle)]
-static hex_asc_upper: __SlateAlign16<[u8; 17]> = __SlateAlign16([48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8, 65u8, 66u8, 67u8, 68u8, 69u8, 70u8, 0u8]);
+static hex_asc_upper: __SlateAlign16<[u8; 17]> = __SlateAlign16(*b"0123456789ABCDEF\0");
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hex_asc_upper_6: *mut () = (unsafe { core::ptr::addr_of!(hex_asc_upper.0) }) as *mut ();
+static mut __UNIQUE_ID_addressable_hex_asc_upper_6: *mut () = core::ptr::addr_of!(hex_asc_upper.0)
+    as *mut ();
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_hex_asc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hex_asc_upper: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hex_to_bin: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hex2bin: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bin2hex: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hex_dump_to_buffer: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_print_hex_dump: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous", sym hex_asc, sym hex_asc_upper, sym hex_to_bin, sym hex2bin, sym bin2hex, sym hex_dump_to_buffer, sym print_hex_dump, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_hex_asc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hex_asc_upper: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hex_to_bin: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hex2bin: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bin2hex: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hex_dump_to_buffer: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_print_hex_dump: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous",
+    sym hex_asc,
+    sym hex_asc_upper,
+    sym hex_to_bin,
+    sym hex2bin,
+    sym bin2hex,
+    sym hex_dump_to_buffer,
+    sym print_hex_dump,
+    options(att_syntax),
+);
 
 /// hex_to_bin - convert a hex digit to its real value
 /// @ch: ascii character represents hex digit
@@ -1042,13 +1130,29 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_hex
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hexdump.hex_to_bin")]
 extern "C" fn hex_to_bin(ch: u8) -> i32 {
-let cu: u8 = ((ch as i32) & 223) as u8;
-(1i32.wrapping_neg() as u32).wrapping_add(((ch as i32).wrapping_sub(48).wrapping_add(1) as u32) & (((ch as i32).wrapping_sub(57).wrapping_sub(1) & 47i32.wrapping_sub(ch as i32)) as u32) >> 8i32).wrapping_add(((cu as i32).wrapping_sub(65).wrapping_add(11) as u32) & (((cu as i32).wrapping_sub(70).wrapping_sub(1) & 64i32.wrapping_sub(cu as i32)) as u32) >> 8i32) as i32
+    let cu: u8 = ((ch as i32) & 0xdf) as u8;
+    4294967295u32
+        .wrapping_add(
+            ((ch as i32).wrapping_sub(b'0' as i32).wrapping_add(1) as u32)
+                & (((ch as i32).wrapping_sub(b'9' as i32).wrapping_sub(1)
+                    & (b'0' as i32).wrapping_sub(1).wrapping_sub(ch as i32)) as u32)
+                    >> 8i32,
+        )
+        .wrapping_add(
+            ((cu as i32).wrapping_sub(b'A' as i32).wrapping_add(11) as u32)
+                & (((cu as i32).wrapping_sub(b'F' as i32).wrapping_sub(1)
+                    & (b'A' as i32).wrapping_sub(1).wrapping_sub(cu as i32)) as u32)
+                    >> 8i32,
+        ) as i32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hex_to_bin_7: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> i32>, *mut ()>(Some(hex_to_bin)) };
+static mut __UNIQUE_ID_addressable_hex_to_bin_7: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> i32>, *mut ()>(
+        Some(hex_to_bin),
+    )
+};
 
 // hex2bin - convert an ascii hexadecimal string to its binary representation
 // @dst: binary result
@@ -1058,7 +1162,11 @@ static mut __UNIQUE_ID_addressable_hex_to_bin_7: *mut () = unsafe { core::mem::t
 // Return 0 on success, -EINVAL in case of bad input.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hex2bin_8: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u8, u64) -> i32>, *mut ()>(Some(hex2bin)) };
+static mut __UNIQUE_ID_addressable_hex2bin_8: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u8, u64) -> i32>, *mut ()>(
+        Some(hex2bin),
+    )
+};
 
 /// bin2hex - convert binary data to an ascii hexadecimal string
 /// @dst: ascii hexadecimal result
@@ -1067,23 +1175,27 @@ static mut __UNIQUE_ID_addressable_hex2bin_8: *mut () = unsafe { core::mem::tran
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hexdump.bin2hex")]
 extern "C" fn bin2hex(mut dst: *mut u8, src: *const (), mut count: u64) -> *mut u8 {
-let mut _src: *const u8 = src as *const u8;
-loop {
-let __v2: u64 = count;
-count = __v2.wrapping_sub(1);
-if __v2 == 0 {
-break;
-}
-let __v0: *const u8 = _src;
-_src = __v0.wrapping_offset(1 as isize);
-dst = hex_byte_pack(dst, unsafe { *__v0 });
-}
-dst
+    let mut _src: *const u8 = src as *const u8;
+    loop {
+        let __v1: u64 = count;
+        count = __v1.wrapping_sub(1);
+        if __v1 == 0 {
+            break;
+        }
+        let __v0: *const u8 = _src;
+        _src = __v0.wrapping_offset(1 as isize);
+        dst = hex_byte_pack(dst, unsafe { *__v0 });
+    }
+    dst
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_bin2hex_9: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const (), u64) -> *mut u8>, *mut ()>(Some(bin2hex)) };
+static mut __UNIQUE_ID_addressable_bin2hex_9: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const (), u64) -> *mut u8>, *mut ()>(
+        Some(bin2hex),
+    )
+};
 
 // hex_dump_to_buffer - convert a blob of data to "hex ASCII" in memory
 // @buf: data blob to dump
@@ -1115,7 +1227,11 @@ static mut __UNIQUE_ID_addressable_bin2hex_9: *mut () = unsafe { core::mem::tran
 // string if enough space had been available.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hex_dump_to_buffer_10: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, i32, i32, *mut u8, u64, bool) -> i32>, *mut ()>(Some(hex_dump_to_buffer)) };
+static mut __UNIQUE_ID_addressable_hex_dump_to_buffer_10: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, i32, i32, *mut u8, u64, bool) -> i32>, *mut ()>(
+        Some(hex_dump_to_buffer),
+    )
+};
 
 // print_hex_dump - print a text hex dump to syslog for a binary blob of data
 // @level: kernel log level (e.g. KERN_DEBUG)
@@ -1148,4 +1264,8 @@ static mut __UNIQUE_ID_addressable_hex_dump_to_buffer_10: *mut () = unsafe { cor
 // ffffffff88089af0: 73727170 77767574 7b7a7978 7f7e7d7c  pqrstuvwxyz{|}~.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_print_hex_dump_14: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, i32, i32, i32, *const (), u64, bool)>, *mut ()>(Some(print_hex_dump)) };
+static mut __UNIQUE_ID_addressable_print_hex_dump_14: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8, i32, i32, i32, *const (), u64, bool)>, *mut ()>(
+        Some(print_hex_dump),
+    )
+};

@@ -1759,7 +1759,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Programmer exceptions
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1783,456 +1782,717 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+macro_rules! ACPI_DEBUG_PRINT__5 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr, $plist__12:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11,
+            $plist__12
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__3 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__4 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__8 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__96!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__80 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__79!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__19 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__39!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__81 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__7!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__47 {
-() => {
-unsafe { acpi_ut_trace(287u32, c"acpi_ex_release_mutex_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__169 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                346u32,
+                c"acpi_ex_release_mutex".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__171 {
-() => {
-unsafe { acpi_ut_trace(466u32, c"acpi_ex_release_all_mutexes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__182 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                287u32,
+                c"acpi_ex_release_mutex_object".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__237 {
-() => {
-unsafe { acpi_ut_trace(346u32, c"acpi_ex_release_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__278 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                466u32,
+                c"acpi_ex_release_all_mutexes".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__39 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(197u32, c"acpi_ex_acquire_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__7 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                197u32,
+                c"acpi_ex_acquire_mutex".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__96 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(132u32, c"acpi_ex_acquire_mutex_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__79 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                132u32,
+                c"acpi_ex_acquire_mutex_object".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__120 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(200i32 as $type, c"acpi_ex_acquire_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__263 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(360i32 as $type, c"acpi_ex_release_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__94 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    422u32,
+                    c"acpi_ex_release_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__326 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(440i32 as $type, c"acpi_ex_release_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__332 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(146i32 as $type, c"acpi_ex_acquire_mutex_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__102 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    322u32,
+                    c"acpi_ex_release_mutex_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__449 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(400i32 as $type, c"acpi_ex_release_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__480 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(322i32 as $type, c"acpi_ex_release_mutex_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__104 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    369u32,
+                    c"acpi_ex_release_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__494 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(209i32 as $type, c"acpi_ex_acquire_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__636 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(422i32 as $type, c"acpi_ex_release_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__142 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    209u32,
+                    c"acpi_ex_acquire_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__643 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(173i32 as $type, c"acpi_ex_acquire_mutex_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__719 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(300i32 as $type, c"acpi_ex_release_mutex_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__207 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    360u32,
+                    c"acpi_ex_release_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__722 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(369i32 as $type, c"acpi_ex_release_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__748 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(383i32 as $type, c"acpi_ex_release_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__245 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    383u32,
+                    c"acpi_ex_release_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__779 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(290i32 as $type, c"acpi_ex_release_mutex_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__798 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(258i32 as $type, c"acpi_ex_acquire_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__269 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    349u32,
+                    c"acpi_ex_release_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__867 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(163i32 as $type, c"acpi_ex_acquire_mutex_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__1060 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(222i32 as $type, c"acpi_ex_acquire_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__379 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    300u32,
+                    c"acpi_ex_release_mutex_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1086 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(349i32 as $type, c"acpi_ex_release_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__403 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    258u32,
+                    c"acpi_ex_acquire_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1098 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(135i32 as $type, c"acpi_ex_acquire_mutex_object".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__509 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    163u32,
+                    c"acpi_ex_acquire_mutex_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__548 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    290u32,
+                    c"acpi_ex_release_mutex_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__713 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    222u32,
+                    c"acpi_ex_acquire_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__717 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    173u32,
+                    c"acpi_ex_acquire_mutex_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__737 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    135u32,
+                    c"acpi_ex_acquire_mutex_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__791 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    440u32,
+                    c"acpi_ex_release_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__842 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    400u32,
+                    c"acpi_ex_release_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__998 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    200u32,
+                    c"acpi_ex_acquire_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1006 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    146u32,
+                    c"acpi_ex_acquire_mutex_object".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! AE_AML_INTERNAL {
+    () => {
+        EXCEP_AML!(0x000fi32)
+    };
+}
+
+macro_rules! AE_AML_MUTEX_NOT_ACQUIRED {
+    () => {
+        EXCEP_AML!(0x0016i32)
+    };
+}
+
+macro_rules! AE_AML_MUTEX_ORDER {
+    () => {
+        EXCEP_AML!(0x0015i32)
+    };
+}
+
+macro_rules! AE_AML_NOT_OWNER {
+    () => {
+        EXCEP_AML!(0x0014i32)
+    };
+}
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NOT_ACQUIRED {
+    () => {
+        EXCEP_ENV!(0x0014i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 macro_rules! acpi_os_release_mutex {
-($handle:expr) => {
-unsafe { acpi_os_signal_semaphore($handle, 1u32) };
-};
+    ($handle:expr) => {
+        unsafe { acpi_os_signal_semaphore($handle, 1u32) };
+    };
 }
 
-macro_rules! return_ACPI_STATUS__33 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1098!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__35 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__449!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__7 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__842!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__111 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__494!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__242 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__643!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__34 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__269!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__245 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__798!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__314 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__263!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__49 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__548!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__540 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__332!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__680 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__867!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__81 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__102!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__718 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__719!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__741 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__779!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__125 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__403!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__789 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__326!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__870 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__722!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__201 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__104!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__895 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1086!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__950 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__120!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__208 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__998!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__996 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__748!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__1005 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1060!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__276 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__379!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1018 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__480!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__336 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__245!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1072 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__636!(u32, $status);
+macro_rules! return_ACPI_STATUS__497 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1006!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__539 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__142!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__558 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__94!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__569 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__509!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__574 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__207!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__617 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__717!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__624 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__791!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__682 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__713!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__702 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__737!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2241,12 +2501,32 @@ unsafe extern "C" {
     static mut acpi_gbl_global_lock_mutex: *mut acpi_operand_object;
     fn acpi_os_signal_semaphore(arg0: *mut (), arg1: u32) -> u32;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_get_node_name(arg0: *mut ()) -> *const u8;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_trace_ptr(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const ());
+    fn acpi_ut_trace_ptr(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const (),
+    );
     fn acpi_ut_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ex_system_wait_mutex(arg0: *mut (), arg1: u16) -> u32;
     fn acpi_ev_acquire_global_lock(arg0: u16) -> u32;
     fn acpi_ev_release_global_lock() -> u32;
@@ -2258,7 +2538,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2274,7 +2553,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -2285,14 +2563,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2301,7 +2577,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2314,14 +2589,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2334,7 +2607,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2353,7 +2625,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2362,7 +2633,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2375,7 +2645,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2386,7 +2655,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2404,7 +2672,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2420,7 +2687,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2431,7 +2697,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2448,7 +2713,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2463,7 +2727,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2475,14 +2738,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2498,7 +2759,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2513,7 +2773,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2526,7 +2785,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2537,7 +2795,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2578,7 +2835,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2600,7 +2856,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2646,7 +2901,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2654,7 +2908,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2671,7 +2924,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2686,7 +2938,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2698,7 +2949,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2716,7 +2966,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2731,7 +2980,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2748,7 +2996,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2759,7 +3006,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2780,7 +3026,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2797,7 +3042,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2819,7 +3063,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2835,7 +3078,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2849,14 +3091,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2871,7 +3111,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2888,7 +3127,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2900,7 +3138,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2934,7 +3171,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2959,7 +3195,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2980,7 +3215,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3003,7 +3237,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -3025,7 +3258,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -3040,7 +3272,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3061,7 +3292,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -3081,7 +3311,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -3097,7 +3326,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -3110,7 +3338,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -3121,7 +3348,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3153,7 +3379,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3212,8 +3437,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 8] = [101, 120, 109, 117, 116, 101, 120, 0];
+static _acpi_module_name: [u8; 8] = *b"exmutex\0";
 
 // FUNCTION:    acpi_ex_unlink_mutex
 //
@@ -3224,32 +3448,32 @@ static _acpi_module_name: [u8; 8] = [101, 120, 109, 117, 116, 101, 120, 0];
 // DESCRIPTION: Remove a mutex from the "AcquiredMutex" list
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_unlink_mutex(obj_desc: *mut acpi_operand_object) {
-let thread: *mut acpi_thread_state = unsafe { (*obj_desc).mutex.owner_thread };
-if thread.is_null() {
-return;
-}
-// Doubly linked list
-if !unsafe { (*obj_desc).mutex.next }.is_null() {
-unsafe {
-(*(*obj_desc).mutex.next).mutex.prev = (*obj_desc).mutex.prev;
-}
-}
-if !unsafe { (*obj_desc).mutex.prev }.is_null() {
-unsafe {
-(*(*obj_desc).mutex.prev).mutex.next = (*obj_desc).mutex.next;
-}
-// Migrate the previous sync level associated with this mutex to
-// the previous mutex on the list so that it may be preserved.
-// This handles the case where several mutexes have been acquired
-// at the same level, but are not released in opposite order.
-unsafe {
-(*(*obj_desc).mutex.prev).mutex.original_sync_level = (*obj_desc).mutex.original_sync_level;
-}
-} else {
-unsafe {
-(*thread).acquired_mutex_list = (*obj_desc).mutex.next;
-}
-}
+    let thread: *mut acpi_thread_state = unsafe { (*obj_desc).mutex.owner_thread };
+    if ::slate_support::opaque_is_null(thread) {
+        return;
+    }
+    // Doubly linked list
+    if !::slate_support::opaque_is_null(unsafe { (*obj_desc).mutex.next }) {
+        unsafe {
+            (*(*obj_desc).mutex.next).mutex.prev = (*obj_desc).mutex.prev;
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*obj_desc).mutex.prev }) {
+        unsafe {
+            (*(*obj_desc).mutex.prev).mutex.next = (*obj_desc).mutex.next;
+        }
+        // Migrate the previous sync level associated with this mutex to
+        // the previous mutex on the list so that it may be preserved.
+        // This handles the case where several mutexes have been acquired
+        // at the same level, but are not released in opposite order.
+        unsafe {
+            (*(*obj_desc).mutex.prev).mutex.original_sync_level = (*obj_desc).mutex.original_sync_level;
+        }
+    } else {
+        unsafe {
+            (*thread).acquired_mutex_list = (*obj_desc).mutex.next;
+        }
+    }
 }
 
 // FUNCTION:    acpi_ex_link_mutex
@@ -3261,25 +3485,27 @@ unsafe {
 //
 // DESCRIPTION: Add a mutex to the "AcquiredMutex" list for this walk
 /// Local prototypes
-fn acpi_ex_link_mutex(obj_desc: *mut acpi_operand_object, thread: *mut acpi_thread_state) {
-let list_head: *mut acpi_operand_object = unsafe { (*thread).acquired_mutex_list };
-// This object will be the first object in the list
-unsafe {
-(*obj_desc).mutex.prev = core::ptr::null_mut::<acpi_operand_object>();
-}
-unsafe {
-(*obj_desc).mutex.next = list_head;
-}
-// Update old first object to point back to this object
-if !list_head.is_null() {
-unsafe {
-(*list_head).mutex.prev = obj_desc;
-}
-}
-// Update list head
-unsafe {
-(*thread).acquired_mutex_list = obj_desc;
-}
+fn acpi_ex_link_mutex(
+    obj_desc: *mut acpi_operand_object,
+    thread: *mut acpi_thread_state,
+) {
+    let mut list_head: *mut acpi_operand_object = core::ptr::null_mut();
+    list_head = unsafe { (*thread).acquired_mutex_list };
+    // This object will be the first object in the list
+    unsafe {
+        (*obj_desc).mutex.prev = core::ptr::null_mut::<acpi_operand_object>();
+        (*obj_desc).mutex.next = list_head;
+    }
+    // Update old first object to point back to this object
+    if !::slate_support::opaque_is_null(list_head) {
+        unsafe {
+            (*list_head).mutex.prev = obj_desc;
+        }
+    }
+    // Update list head
+    unsafe {
+        (*thread).acquired_mutex_list = obj_desc;
+    }
 }
 
 // FUNCTION:    acpi_ex_acquire_mutex_object
@@ -3301,47 +3527,47 @@ unsafe {
 //    global lock
 // 3) From the external interface, acpi_acquire_global_lock
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_acquire_mutex_object(timeout: u16, obj_desc: *mut acpi_operand_object, thread_id: u64) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE_PTR__8!(obj_desc);
-if obj_desc.is_null() {
-return_ACPI_STATUS__33!(EXCEP_PGM!(1i32));
-}
-// Support for multiple acquires by the owning thread
-if (unsafe { (*obj_desc).mutex.thread_id }) == thread_id {
-// The mutex is already owned by this thread, just increment the
-// acquisition depth
-unsafe {
-(*obj_desc).mutex.acquisition_depth = ((*obj_desc).mutex.acquisition_depth as i32).wrapping_add(1) as u16;
-}
-return_ACPI_STATUS__540!(0u32);
-}
-// Acquire the mutex, wait if necessary. Special case for Global Lock
-if obj_desc == unsafe { acpi_gbl_global_lock_mutex } {
-status = unsafe { acpi_ev_acquire_global_lock(timeout) };
-} else {
-status = unsafe { acpi_ex_system_wait_mutex((*obj_desc).mutex.os_mutex, timeout) };
-}
-if ACPI_FAILURE!(status) != 0 {
-// Includes failure from a timeout on time_desc
-return_ACPI_STATUS__680!(status);
-}
-// Acquired the mutex: update mutex object
-unsafe {
-(*obj_desc).mutex.thread_id = thread_id;
-}
-unsafe {
-(*obj_desc).mutex.acquisition_depth = 1;
-}
-unsafe {
-(*obj_desc).mutex.original_sync_level = 0;
-}
-unsafe {
-(*obj_desc).mutex.owner_thread = core::ptr::null_mut::<acpi_thread_state>();
-}
-// Used only for AML Acquire()
-return_ACPI_STATUS__242!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_acquire_mutex_object(
+    timeout: u16,
+    obj_desc: *mut acpi_operand_object,
+    thread_id: u64,
+) -> u32 {
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE_PTR__80!(obj_desc);
+    if ::slate_support::opaque_is_null(obj_desc) {
+        return_ACPI_STATUS__702!(AE_BAD_PARAMETER!());
+    }
+    // Support for multiple acquires by the owning thread
+    if (unsafe { (*obj_desc).mutex.thread_id }) == thread_id {
+        // The mutex is already owned by this thread, just increment the
+        // acquisition depth
+        unsafe {
+            (*obj_desc).mutex.acquisition_depth = ((*obj_desc).mutex.acquisition_depth
+                    as i32)
+                .wrapping_add(1) as u16;
+        }
+        return_ACPI_STATUS__497!(AE_OK);
+    }
+    // Acquire the mutex, wait if necessary. Special case for Global Lock
+    if obj_desc == unsafe { acpi_gbl_global_lock_mutex } {
+        status = unsafe { acpi_ev_acquire_global_lock(timeout) };
+    } else {
+        status = unsafe {
+            acpi_ex_system_wait_mutex((*obj_desc).mutex.os_mutex, timeout)
+        };
+    }
+    if ACPI_FAILURE!(status) != 0 {
+        // Includes failure from a timeout on time_desc
+        return_ACPI_STATUS__569!(status);
+    }
+    // Acquired the mutex: update mutex object
+    unsafe {
+        (*obj_desc).mutex.thread_id = thread_id;
+        (*obj_desc).mutex.acquisition_depth = 1;
+        (*obj_desc).mutex.original_sync_level = 0;
+        (*obj_desc).mutex.owner_thread = core::ptr::null_mut::<acpi_thread_state>();
+    } // Used only for AML Acquire()
+    return_ACPI_STATUS__617!(AE_OK);
 }
 
 // FUNCTION:    acpi_ex_acquire_mutex
@@ -3354,56 +3580,94 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Acquire an AML mutex
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_acquire_mutex(time_desc: *mut acpi_operand_object, obj_desc: *mut acpi_operand_object, walk_state: *mut acpi_walk_state) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE_PTR__19!(obj_desc);
-if obj_desc.is_null() {
-return_ACPI_STATUS__950!(EXCEP_PGM!(1i32));
-}
-// Must have a valid thread state struct
-if unsafe { (*walk_state).thread }.is_null() {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 206i32, c"Cannot acquire Mutex [%4.4s], null thread info".as_ptr() as *mut u8, unsafe { acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ()) });
-return_ACPI_STATUS__111!(EXCEP_AML!(15i32));
-}
-// Current sync level must be less than or equal to the sync level
-// of the mutex. This mechanism provides some deadlock prevention.
-if ((unsafe { (*(*walk_state).thread).current_sync_level }) as i32) > ((unsafe { (*obj_desc).mutex.sync_level }) as i32) {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 217i32, c"Cannot acquire Mutex [%4.4s], current SyncLevel is too large (%u)".as_ptr() as *mut u8, unsafe { acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ()) }, (unsafe { (*(*walk_state).thread).current_sync_level }) as i32);
-return_ACPI_STATUS__1005!(EXCEP_AML!(21i32));
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 225u32, c"acpi_ex_acquire_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"Acquiring: Mutex SyncLevel %u, Thread SyncLevel %u, Depth %u TID %p\n".as_ptr() as *const u8, (*obj_desc).mutex.sync_level as i32, (*(*walk_state).thread).current_sync_level as i32, (*obj_desc).mutex.acquisition_depth as i32, (*walk_state).thread) };
-}
-if true {
-break;
-}
-}
-status = acpi_ex_acquire_mutex_object((unsafe { (*time_desc).integer.value }) as u16, obj_desc, unsafe { (*(*walk_state).thread).thread_id });
-if ACPI_SUCCESS!(status) && ((unsafe { (*obj_desc).mutex.acquisition_depth }) as i32) == 1 {
-// Save Thread object, original/current sync levels
-unsafe {
-(*obj_desc).mutex.owner_thread = (*walk_state).thread;
-}
-unsafe {
-(*obj_desc).mutex.original_sync_level = (*(*walk_state).thread).current_sync_level;
-}
-unsafe {
-(*(*walk_state).thread).current_sync_level = (*obj_desc).mutex.sync_level;
-}
-// Link the mutex to the current thread for force-unlock at method exit
-acpi_ex_link_mutex(obj_desc, unsafe { (*walk_state).thread });
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 252u32, c"acpi_ex_acquire_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"Acquired: Mutex SyncLevel %u, Thread SyncLevel %u, Depth %u\n".as_ptr() as *const u8, (*obj_desc).mutex.sync_level as i32, (*(*walk_state).thread).current_sync_level as i32, (*obj_desc).mutex.acquisition_depth as i32) };
-}
-if true {
-break;
-}
-}
-return_ACPI_STATUS__245!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_acquire_mutex(
+    time_desc: *mut acpi_operand_object,
+    obj_desc: *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) -> u32 {
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE_PTR__81!(obj_desc);
+    if ::slate_support::opaque_is_null(obj_desc) {
+        return_ACPI_STATUS__208!(AE_BAD_PARAMETER!());
+    }
+    // Must have a valid thread state struct
+    if ::slate_support::opaque_is_null(unsafe { (*walk_state).thread }) {
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                206i32,
+                c"Cannot acquire Mutex [%4.4s], null thread info".as_ptr() as *mut u8,
+                acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ())
+            );
+        }
+        return_ACPI_STATUS__539!(AE_AML_INTERNAL!());
+    }
+    // Current sync level must be less than or equal to the sync level
+    // of the mutex. This mechanism provides some deadlock prevention.
+    if unsafe {
+        ((*(*walk_state).thread).current_sync_level as i32)
+            > ((*obj_desc).mutex.sync_level as i32)
+    } {
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                217i32,
+                c"Cannot acquire Mutex [%4.4s], current SyncLevel is too large (%u)"
+                    .as_ptr() as *mut u8,
+                acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ()),
+                (*(*walk_state).thread).current_sync_level as i32
+            );
+        }
+        return_ACPI_STATUS__682!(AE_AML_MUTEX_ORDER!());
+    }
+    unsafe {
+        ACPI_DEBUG_PRINT__4!(
+            0x00000200i32 as u32,
+            0x00000080i32,
+            225i32,
+            c"acpi_ex_acquire_mutex".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Acquiring: Mutex SyncLevel %u, Thread SyncLevel %u, Depth %u TID %p\n"
+                .as_ptr() as *mut u8,
+            (*obj_desc).mutex.sync_level as i32,
+            (*(*walk_state).thread).current_sync_level as i32,
+            (*obj_desc).mutex.acquisition_depth as i32,
+            (*walk_state).thread
+        );
+    }
+    status = unsafe {
+        acpi_ex_acquire_mutex_object(
+            (*time_desc).integer.value as u16,
+            obj_desc,
+            (*(*walk_state).thread).thread_id,
+        )
+    };
+    if ACPI_SUCCESS!(status)
+        && (unsafe { (*obj_desc).mutex.acquisition_depth as i32 }) == 1 {
+        // Save Thread object, original/current sync levels
+        unsafe {
+            (*obj_desc).mutex.owner_thread = (*walk_state).thread;
+            (*obj_desc).mutex.original_sync_level = (*(*walk_state).thread).current_sync_level;
+            (*(*walk_state).thread).current_sync_level = (*obj_desc).mutex.sync_level;
+        }
+        // Link the mutex to the current thread for force-unlock at method exit
+        acpi_ex_link_mutex(obj_desc, unsafe { (*walk_state).thread });
+    }
+    unsafe {
+        ACPI_DEBUG_PRINT__3!(
+            0x00000200i32 as u32,
+            0x00000080i32,
+            252i32,
+            c"acpi_ex_acquire_mutex".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Acquired: Mutex SyncLevel %u, Thread SyncLevel %u, Depth %u\n".as_ptr()
+                as *mut u8,
+            (*obj_desc).mutex.sync_level as i32,
+            (*(*walk_state).thread).current_sync_level as i32,
+            (*obj_desc).mutex.acquisition_depth as i32
+        );
+    }
+    return_ACPI_STATUS__125!(status);
 }
 
 // FUNCTION:    acpi_ex_release_mutex_object
@@ -3425,38 +3689,41 @@ unsafe { core::mem::zeroed() }
 // 3) From the external interface, acpi_release_global_lock
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_release_mutex_object(obj_desc: *mut acpi_operand_object) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__47!();
-if ((unsafe { (*obj_desc).mutex.acquisition_depth }) as i32) == 0 {
-return_ACPI_STATUS__741!(EXCEP_ENV!(20i32));
-}
-// Match multiple Acquires with multiple Releases
-unsafe {
-(*obj_desc).mutex.acquisition_depth = ((*obj_desc).mutex.acquisition_depth as i32).wrapping_sub(1) as u16;
-}
-if ((unsafe { (*obj_desc).mutex.acquisition_depth }) as i32) != 0 {
-// Just decrement the depth and return
-return_ACPI_STATUS__718!(0u32);
-}
-if !unsafe { (*obj_desc).mutex.owner_thread }.is_null() {
-// Unlink the mutex from the owner's list
-acpi_ex_unlink_mutex(obj_desc);
-unsafe {
-(*obj_desc).mutex.owner_thread = core::ptr::null_mut::<acpi_thread_state>();
-}
-}
-// Release the mutex, special case for Global Lock
-if obj_desc == unsafe { acpi_gbl_global_lock_mutex } {
-status = unsafe { acpi_ev_release_global_lock() };
-} else {
-acpi_os_release_mutex!(unsafe { (*obj_desc).mutex.os_mutex });
-}
-// Clear mutex info
-unsafe {
-(*obj_desc).mutex.thread_id = 0;
-}
-return_ACPI_STATUS__1018!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE__182!();
+    if (unsafe { (*obj_desc).mutex.acquisition_depth as i32 }) == 0 {
+        return_ACPI_STATUS__49!(AE_NOT_ACQUIRED!());
+    }
+    // Match multiple Acquires with multiple Releases
+    unsafe {
+        (*obj_desc).mutex.acquisition_depth = ((*obj_desc).mutex.acquisition_depth
+                as i32)
+            .wrapping_sub(1) as u16;
+    }
+    if (unsafe { (*obj_desc).mutex.acquisition_depth as i32 }) != 0 {
+        // Just decrement the depth and return
+        return_ACPI_STATUS__276!(AE_OK);
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*obj_desc).mutex.owner_thread }) {
+        // Unlink the mutex from the owner's list
+        acpi_ex_unlink_mutex(obj_desc);
+        unsafe {
+            (*obj_desc).mutex.owner_thread = core::ptr::null_mut::<acpi_thread_state>();
+        }
+    }
+    // Release the mutex, special case for Global Lock
+    if obj_desc == unsafe { acpi_gbl_global_lock_mutex } {
+        status = unsafe { acpi_ev_release_global_lock() };
+    } else {
+        unsafe {
+            acpi_os_release_mutex!((*obj_desc).mutex.os_mutex);
+        }
+    }
+    // Clear mutex info
+    unsafe {
+        (*obj_desc).mutex.thread_id = 0;
+    }
+    return_ACPI_STATUS__81!(status);
 }
 
 // FUNCTION:    acpi_ex_release_mutex
@@ -3468,71 +3735,129 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Release a previously acquired Mutex.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_release_mutex(obj_desc: *mut acpi_operand_object, walk_state: *mut acpi_walk_state) -> u32 {
-let mut previous_sync_level: u8 = 0;
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__237!();
-if obj_desc.is_null() {
-return_ACPI_STATUS__895!(EXCEP_PGM!(1i32));
-}
-let owner_thread: *mut acpi_thread_state = unsafe { (*obj_desc).mutex.owner_thread };
-// The mutex must have been previously acquired in order to release it
-if owner_thread.is_null() {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 357i32, c"Cannot release Mutex [%4.4s], not acquired".as_ptr() as *mut u8, unsafe { acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ()) });
-return_ACPI_STATUS__314!(EXCEP_AML!(22i32));
-}
-// Must have a valid thread ID
-if unsafe { (*walk_state).thread }.is_null() {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 366i32, c"Cannot release Mutex [%4.4s], null thread info".as_ptr() as *mut u8, unsafe { acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ()) });
-return_ACPI_STATUS__870!(EXCEP_AML!(15i32));
-}
-// The Mutex is owned, but this thread must be the owner.
-// Special case for Global Lock, any thread can release
-if (unsafe { (*owner_thread).thread_id }) != unsafe { (*(*walk_state).thread).thread_id } && obj_desc != unsafe { acpi_gbl_global_lock_mutex } {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 378i32, c"Thread %u cannot release Mutex [%4.4s] acquired by thread %u".as_ptr() as *mut u8, (unsafe { (*(*walk_state).thread).thread_id }) as u32, unsafe { acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ()) }, (unsafe { (*owner_thread).thread_id }) as u32);
-return_ACPI_STATUS__996!(EXCEP_AML!(20i32));
-}
-// The sync level of the mutex must be equal to the current sync level. In
-// other words, the current level means that at least one mutex at that
-// level is currently being held. Attempting to release a mutex of a
-// different level can only mean that the mutex ordering rule is being
-// violated. This behavior is clarified in ACPI 4.0 specification.
-if ((unsafe { (*obj_desc).mutex.sync_level }) as i32) != ((unsafe { (*owner_thread).current_sync_level }) as i32) {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 394i32, c"Cannot release Mutex [%4.4s], SyncLevel mismatch: mutex %u current %u".as_ptr() as *mut u8, unsafe { acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ()) }, (unsafe { (*obj_desc).mutex.sync_level }) as i32, (unsafe { (*(*walk_state).thread).current_sync_level }) as i32);
-return_ACPI_STATUS__35!(EXCEP_AML!(21i32));
-}
-// Get the previous sync_level from the head of the acquired mutex list.
-// This handles the case where several mutexes at the same level have been
-// acquired, but are not released in reverse order.
-previous_sync_level = unsafe { (*(*owner_thread).acquired_mutex_list).mutex.original_sync_level };
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 411u32, c"acpi_ex_release_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"Releasing: Object SyncLevel %u, Thread SyncLevel %u, Prev SyncLevel %u, Depth %u TID %p\n".as_ptr() as *const u8, (*obj_desc).mutex.sync_level as i32, (*(*walk_state).thread).current_sync_level as i32, previous_sync_level as i32, (*obj_desc).mutex.acquisition_depth as i32, (*walk_state).thread) };
-}
-if true {
-break;
-}
-}
-status = acpi_ex_release_mutex_object(obj_desc);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1072!(status);
-}
-if ((unsafe { (*obj_desc).mutex.acquisition_depth }) as i32) == 0 {
-// Restore the previous sync_level
-unsafe {
-(*owner_thread).current_sync_level = previous_sync_level;
-}
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 432u32, c"acpi_ex_release_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"Released: Object SyncLevel %u, Thread SyncLevel, %u, Prev SyncLevel %u, Depth %u\n".as_ptr() as *const u8, (*obj_desc).mutex.sync_level as i32, (*(*walk_state).thread).current_sync_level as i32, previous_sync_level as i32, (*obj_desc).mutex.acquisition_depth as i32) };
-}
-if true {
-break;
-}
-}
-return_ACPI_STATUS__789!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_release_mutex(
+    obj_desc: *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) -> u32 {
+    let mut previous_sync_level: u8 = 0;
+    let mut owner_thread: *mut acpi_thread_state = core::ptr::null_mut();
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE__169!();
+    if ::slate_support::opaque_is_null(obj_desc) {
+        return_ACPI_STATUS__34!(AE_BAD_PARAMETER!());
+    }
+    owner_thread = unsafe { (*obj_desc).mutex.owner_thread };
+    // The mutex must have been previously acquired in order to release it
+    if ::slate_support::opaque_is_null(owner_thread) {
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                357i32,
+                c"Cannot release Mutex [%4.4s], not acquired".as_ptr() as *mut u8,
+                acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ())
+            );
+        }
+        return_ACPI_STATUS__574!(AE_AML_MUTEX_NOT_ACQUIRED!());
+    }
+    // Must have a valid thread ID
+    if ::slate_support::opaque_is_null(unsafe { (*walk_state).thread }) {
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                366i32,
+                c"Cannot release Mutex [%4.4s], null thread info".as_ptr() as *mut u8,
+                acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ())
+            );
+        }
+        return_ACPI_STATUS__201!(AE_AML_INTERNAL!());
+    }
+    // The Mutex is owned, but this thread must be the owner.
+    // Special case for Global Lock, any thread can release
+    if (unsafe { (*owner_thread).thread_id != (*(*walk_state).thread).thread_id })
+        && obj_desc != unsafe { acpi_gbl_global_lock_mutex } {
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                378i32,
+                c"Thread %u cannot release Mutex [%4.4s] acquired by thread %u".as_ptr()
+                    as *mut u8,
+                (*(*walk_state).thread).thread_id as u32,
+                acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ()),
+                (*owner_thread).thread_id as u32
+            );
+        }
+        return_ACPI_STATUS__336!(AE_AML_NOT_OWNER!());
+    }
+    // The sync level of the mutex must be equal to the current sync level. In
+    // other words, the current level means that at least one mutex at that
+    // level is currently being held. Attempting to release a mutex of a
+    // different level can only mean that the mutex ordering rule is being
+    // violated. This behavior is clarified in ACPI 4.0 specification.
+    if unsafe {
+        ((*obj_desc).mutex.sync_level as i32)
+            != ((*owner_thread).current_sync_level as i32)
+    } {
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                394i32,
+                c"Cannot release Mutex [%4.4s], SyncLevel mismatch: mutex %u current %u"
+                    .as_ptr() as *mut u8,
+                acpi_ut_get_node_name((*obj_desc).mutex.node as *mut ()),
+                (*obj_desc).mutex.sync_level as i32,
+                (*(*walk_state).thread).current_sync_level as i32
+            );
+        }
+        return_ACPI_STATUS__7!(AE_AML_MUTEX_ORDER!());
+    }
+    // Get the previous sync_level from the head of the acquired mutex list.
+    // This handles the case where several mutexes at the same level have been
+    // acquired, but are not released in reverse order.
+    previous_sync_level = unsafe {
+        (*(*owner_thread).acquired_mutex_list).mutex.original_sync_level
+    };
+    unsafe {
+        ACPI_DEBUG_PRINT__5!(
+            0x00000200i32 as u32,
+            0x00000080i32,
+            411i32,
+            c"acpi_ex_release_mutex".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Releasing: Object SyncLevel %u, Thread SyncLevel %u, Prev SyncLevel %u, Depth %u TID %p\n"
+                .as_ptr() as *mut u8,
+            (*obj_desc).mutex.sync_level as i32,
+            (*(*walk_state).thread).current_sync_level as i32,
+            previous_sync_level as i32,
+            (*obj_desc).mutex.acquisition_depth as i32,
+            (*walk_state).thread
+        );
+    }
+    status = acpi_ex_release_mutex_object(obj_desc);
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__558!(status);
+    }
+    if (unsafe { (*obj_desc).mutex.acquisition_depth as i32 }) == 0 {
+        // Restore the previous sync_level
+        unsafe {
+            (*owner_thread).current_sync_level = previous_sync_level;
+        }
+    }
+    unsafe {
+        ACPI_DEBUG_PRINT__4!(
+            0x00000200i32 as u32,
+            0x00000080i32,
+            432i32,
+            c"acpi_ex_release_mutex".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Released: Object SyncLevel %u, Thread SyncLevel, %u, Prev SyncLevel %u, Depth %u\n"
+                .as_ptr() as *mut u8,
+            (*obj_desc).mutex.sync_level as i32,
+            (*(*walk_state).thread).current_sync_level as i32,
+            previous_sync_level as i32,
+            (*obj_desc).mutex.acquisition_depth as i32
+        );
+    }
+    return_ACPI_STATUS__624!(status);
 }
 
 // FUNCTION:    acpi_ex_release_all_mutexes
@@ -3550,50 +3875,56 @@ unsafe { core::mem::zeroed() }
 // this is performed underneath a single parent control method.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_release_all_mutexes(thread: *mut acpi_thread_state) {
-let mut next: *mut acpi_operand_object = unsafe { (*thread).acquired_mutex_list };
-ACPI_FUNCTION_TRACE__171!();
-// Traverse the list of owned mutexes, releasing each one
-while !next.is_null() {
-let obj_desc: *mut acpi_operand_object = next;
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 472u32, c"acpi_ex_release_all_mutexes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"Mutex [%4.4s] force-release, SyncLevel %u Depth %u\n".as_ptr() as *const u8, (*(*obj_desc).mutex.node).name.ascii.as_mut_ptr() as *mut u8, (*obj_desc).mutex.sync_level as i32, (*obj_desc).mutex.acquisition_depth as i32) };
-}
-if true {
-break;
-}
-}
-// Release the mutex, special case for Global Lock
-if obj_desc == unsafe { acpi_gbl_global_lock_mutex } {
-// Ignore errors
-unsafe { acpi_ev_release_global_lock() };
-} else {
-acpi_os_release_mutex!(unsafe { (*obj_desc).mutex.os_mutex });
-}
-// Update Thread sync_level (Last mutex is the important one)
-unsafe {
-(*thread).current_sync_level = (*obj_desc).mutex.original_sync_level;
-}
-// Mark mutex unowned
-next = unsafe { (*obj_desc).mutex.next };
-unsafe {
-(*obj_desc).mutex.prev = core::ptr::null_mut::<acpi_operand_object>();
-}
-unsafe {
-(*obj_desc).mutex.next = core::ptr::null_mut::<acpi_operand_object>();
-}
-unsafe {
-(*obj_desc).mutex.acquisition_depth = 0;
-}
-unsafe {
-(*obj_desc).mutex.owner_thread = core::ptr::null_mut::<acpi_thread_state>();
-}
-unsafe {
-(*obj_desc).mutex.thread_id = 0;
-}
-}
-loop {
-unsafe { acpi_ut_exit(505u32, c"acpi_ex_release_all_mutexes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-return;
-}
+    let mut next: *mut acpi_operand_object = unsafe { (*thread).acquired_mutex_list };
+    let mut obj_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE__278!();
+    // Traverse the list of owned mutexes, releasing each one
+    while !::slate_support::opaque_is_null(next) {
+        obj_desc = next;
+        unsafe {
+            ACPI_DEBUG_PRINT__3!(
+                0x00000200i32 as u32,
+                0x00000080i32,
+                472i32,
+                c"acpi_ex_release_all_mutexes".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"Mutex [%4.4s] force-release, SyncLevel %u Depth %u\n".as_ptr()
+                    as *mut u8,
+                (*(*obj_desc).mutex.node).name.ascii.as_mut_ptr(),
+                (*obj_desc).mutex.sync_level as i32,
+                (*obj_desc).mutex.acquisition_depth as i32
+            );
+        }
+        // Release the mutex, special case for Global Lock
+        if obj_desc == unsafe { acpi_gbl_global_lock_mutex } {
+            // Ignore errors
+            unsafe { acpi_ev_release_global_lock() };
+        } else {
+            unsafe {
+                acpi_os_release_mutex!((*obj_desc).mutex.os_mutex);
+            }
+        }
+        // Update Thread sync_level (Last mutex is the important one)
+        unsafe {
+            (*thread).current_sync_level = (*obj_desc).mutex.original_sync_level;
+        }
+        // Mark mutex unowned
+        next = unsafe { (*obj_desc).mutex.next };
+        unsafe {
+            (*obj_desc).mutex.prev = core::ptr::null_mut::<acpi_operand_object>();
+            (*obj_desc).mutex.next = core::ptr::null_mut::<acpi_operand_object>();
+            (*obj_desc).mutex.acquisition_depth = 0;
+            (*obj_desc).mutex.owner_thread = core::ptr::null_mut::<acpi_thread_state>();
+            (*obj_desc).mutex.thread_id = 0;
+        }
+    }
+    unsafe {
+        acpi_ut_exit(
+            505u32,
+            c"acpi_ex_release_all_mutexes".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000080u32,
+        )
+    };
+    return;
 }

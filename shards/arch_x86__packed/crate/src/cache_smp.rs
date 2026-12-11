@@ -948,8 +948,19 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 unsafe extern "C" {
     static mut __cpu_online_mask: cpumask;
-    fn smp_call_function_single(arg0: i32, arg1: Option<unsafe extern "C" fn(*mut ())>, arg2: *mut (), arg3: bool) -> i32;
-    fn on_each_cpu_cond_mask(arg0: Option<unsafe extern "C" fn(i32, *mut ()) -> bool>, arg1: Option<unsafe extern "C" fn(*mut ())>, arg2: *mut (), arg3: bool, arg4: *const cpumask);
+    fn smp_call_function_single(
+        arg0: i32,
+        arg1: Option<unsafe extern "C" fn(*mut ())>,
+        arg2: *mut (),
+        arg3: bool,
+    ) -> i32;
+    fn on_each_cpu_cond_mask(
+        arg0: Option<unsafe extern "C" fn(i32, *mut ()) -> bool>,
+        arg1: Option<unsafe extern "C" fn(*mut ())>,
+        arg2: *mut (),
+        arg3: bool,
+        arg4: *const cpumask,
+    );
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -962,78 +973,113 @@ struct cpumask {
     bits: [u64; 1],
 }
 
-
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
 //
 // You should only assume nr_cpu_ids bits of this mask are valid.  This is
 // a macro so it's const-correct.
 fn on_each_cpu(func: Option<unsafe extern "C" fn(*mut ())>, info: *mut (), wait: i32) {
-unsafe { on_each_cpu_cond_mask(None, func, info, wait != 0, core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask) };
+    unsafe {
+        on_each_cpu_cond_mask(
+            None,
+            func,
+            info,
+            wait != 0,
+            core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask,
+        )
+    };
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_wbinvd_on_all_cpus: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym wbinvd_on_all_cpus, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_wbinvd_on_all_cpus: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym wbinvd_on_all_cpus,
+    options(att_syntax),
+);
 
-fn on_each_cpu_mask(mask: *const cpumask, func: Option<unsafe extern "C" fn(*mut ())>, info: *mut (), wait: bool) {
-unsafe { on_each_cpu_cond_mask(None, func, info, wait, mask) };
+fn on_each_cpu_mask(
+    mask: *const cpumask,
+    func: Option<unsafe extern "C" fn(*mut ())>,
+    info: *mut (),
+    wait: bool,
+) {
+    unsafe { on_each_cpu_cond_mask(None, func, info, wait, mask) };
 }
 
 #[inline(always)]
 fn wbinvd() {
-unsafe {
-core::arch::asm!("wbinvd", options(nostack, att_syntax));
-}
+    unsafe {
+        core::arch::asm!("wbinvd", options(nostack, att_syntax));
+    }
 }
 
 // Instruction encoding provided for binutils backwards compatibility.
 #[inline(always)]
 fn wbnoinvd() {
-// Explicitly encode WBINVD if X86_FEATURE_WBNOINVD is unavailable even
-// though WBNOINVD is backwards compatible (it's simply WBINVD with an
-// ignored REP prefix), to guarantee that WBNOINVD isn't used if it
-// needs to be avoided for any reason.  For all supported usage in the
-// kernel, WBINVD is functionally a superset of WBNOINVD.
-unsafe {
-core::arch::asm!("# ALT: oldinstr\n771:\n\twbinvd\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (13*32+ 9)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t .byte 0xf3,0x0f,0x09 ; \n775:\n.popsection\n", options(nostack, att_syntax));
-}
+    // Explicitly encode WBINVD if X86_FEATURE_WBNOINVD is unavailable even
+    // though WBNOINVD is backwards compatible (it's simply WBINVD with an
+    // ignored REP prefix), to guarantee that WBNOINVD isn't used if it
+    // needs to be avoided for any reason.  For all supported usage in the
+    // kernel, WBINVD is functionally a superset of WBNOINVD.
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\twbinvd\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (13*32+ 9)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\t .byte 0xf3,0x0f,0x09 ; \n775:\n.popsection\n",
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.cache_smp.__wbinvd")]
 extern "C" fn __wbinvd(dummy: *mut ()) {
-wbinvd();
+    wbinvd();
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn wbinvd_on_cpu(cpu: i32) {
-unsafe { smp_call_function_single(cpu, Some(__wbinvd), core::ptr::null_mut::<()>(), true) };
+    unsafe {
+        smp_call_function_single(cpu, Some(__wbinvd), core::ptr::null_mut::<()>(), true)
+    };
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.cache_smp.wbinvd_on_all_cpus")]
 extern "C" fn wbinvd_on_all_cpus() {
-on_each_cpu(Some(__wbinvd), core::ptr::null_mut::<()>(), 1i32);
+    on_each_cpu(Some(__wbinvd), core::ptr::null_mut::<()>(), 1i32);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_wbinvd_on_all_cpus_66: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(Some(wbinvd_on_all_cpus)) };
+static mut __UNIQUE_ID_addressable_wbinvd_on_all_cpus_66: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn()>, *mut ()>(
+        Some(wbinvd_on_all_cpus),
+    )
+};
 
 #[unsafe(no_mangle)]
 extern "C" fn wbinvd_on_cpus_mask(cpus: *mut cpumask) {
-on_each_cpu_mask(cpus as *const cpumask, Some(__wbinvd), core::ptr::null_mut::<()>(), true);
+    on_each_cpu_mask(
+        cpus as *const cpumask,
+        Some(__wbinvd),
+        core::ptr::null_mut::<()>(),
+        true,
+    );
 }
 
 #[unsafe(link_section = ".text.slate_distinct.cache_smp.__wbnoinvd")]
 extern "C" fn __wbnoinvd(dummy: *mut ()) {
-wbnoinvd();
+    wbnoinvd();
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn wbnoinvd_on_all_cpus() {
-on_each_cpu(Some(__wbnoinvd), core::ptr::null_mut::<()>(), 1i32);
+    on_each_cpu(Some(__wbnoinvd), core::ptr::null_mut::<()>(), 1i32);
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn wbnoinvd_on_cpus_mask(cpus: *mut cpumask) {
-on_each_cpu_mask(cpus as *const cpumask, Some(__wbnoinvd), core::ptr::null_mut::<()>(), true);
+    on_each_cpu_mask(
+        cpus as *const cpumask,
+        Some(__wbnoinvd),
+        core::ptr::null_mut::<()>(),
+        true,
+    );
 }

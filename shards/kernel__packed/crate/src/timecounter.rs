@@ -304,7 +304,6 @@ struct cyclecounter {
     shift: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timecounter {
@@ -315,40 +314,50 @@ struct timecounter {
     frac: u64,
 }
 
-
-fn cyclecounter_cyc2ns(cc: *const cyclecounter, mut ns: u64, mask: u64, frac: *mut u64) -> u64 {
-ns = ns.wrapping_mul((unsafe { (*cc).mult }) as u64).wrapping_add(unsafe { *frac });
-unsafe {
-*frac = ns & mask;
-}
-ns >> unsafe { (*cc).shift }
+fn cyclecounter_cyc2ns(
+    cc: *const cyclecounter,
+    cycles: u64,
+    mask: u64,
+    frac: *mut u64,
+) -> u64 {
+    let mut ns: u64 = cycles;
+    ns = ns.wrapping_mul(unsafe { (*cc).mult as u64 }).wrapping_add(unsafe { *frac });
+    unsafe {
+        *frac = ns & mask;
+    }
+    ns >> unsafe { (*cc).shift }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.timecounter.timecounter_init")]
-extern "C" fn timecounter_init(tc: *mut timecounter, cc: *mut cyclecounter, start_tstamp: u64) {
-unsafe {
-(*tc).cc = cc;
-}
-unsafe {
-(*tc).cycle_last = unsafe { (*cc).read }.unwrap()(cc);
-}
-unsafe {
-(*tc).nsec = start_tstamp;
-}
-unsafe {
-(*tc).mask = (1u64 << (*cc).shift).wrapping_sub(1);
-}
-unsafe {
-(*tc).frac = 0;
-}
+extern "C" fn timecounter_init(
+    tc: *mut timecounter,
+    cc: *mut cyclecounter,
+    start_tstamp: u64,
+) {
+    unsafe {
+        (*tc).cc = cc;
+        (*tc).cycle_last = (*cc).read.unwrap()(cc);
+        (*tc).nsec = start_tstamp;
+        (*tc).mask = (1u64 << (*cc).shift).wrapping_sub(1);
+        (*tc).frac = 0;
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_timecounter_init: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_timecounter_read: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym timecounter_init, sym timecounter_read, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_timecounter_init: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_timecounter_read: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym timecounter_init,
+    sym timecounter_read,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_timecounter_init_0: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut timecounter, *mut cyclecounter, u64)>, *mut ()>(Some(timecounter_init)) };
+static mut __UNIQUE_ID_addressable_timecounter_init_0: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut timecounter, *mut cyclecounter, u64)>, *mut ()>(
+        Some(timecounter_init),
+    )
+};
 
 /// timecounter_read_delta - get nanoseconds since last call of this function
 /// @tc:         Pointer to time counter
@@ -360,35 +369,47 @@ static mut __UNIQUE_ID_addressable_timecounter_init_0: *mut () = unsafe { core::
 /// The first call to this function for a new time counter initializes
 /// the time tracking and returns an undefined result.
 fn timecounter_read_delta(tc: *mut timecounter) -> u64 {
-let mut cycle_now: u64 = 0;
-let mut cycle_delta: u64 = 0;
-let mut ns_offset: u64 = 0;
-// read cycle counter:
-cycle_now = unsafe { unsafe { (*(*tc).cc).read }.unwrap()((*tc).cc) };
-// calculate the delta since the last timecounter_read_delta():
-cycle_delta = cycle_now.wrapping_sub(unsafe { (*tc).cycle_last }) & unsafe { (*(*tc).cc).mask };
-// convert to nanoseconds:
-ns_offset = cyclecounter_cyc2ns((unsafe { (*tc).cc }) as *const cyclecounter, cycle_delta, unsafe { (*tc).mask }, unsafe { core::ptr::addr_of_mut!((*tc).frac) });
-// update time stamp of timecounter_read_delta() call:
-unsafe {
-(*tc).cycle_last = cycle_now;
-}
-ns_offset
+    let mut cycle_now: u64 = 0;
+    let mut cycle_delta: u64 = 0;
+    let mut ns_offset: u64 = 0;
+    // read cycle counter:
+    cycle_now = unsafe { (*(*tc).cc).read.unwrap()((*tc).cc) };
+    // calculate the delta since the last timecounter_read_delta():
+    cycle_delta = cycle_now.wrapping_sub(unsafe { (*tc).cycle_last })
+        & unsafe { (*(*tc).cc).mask };
+    // convert to nanoseconds:
+    ns_offset = unsafe {
+        cyclecounter_cyc2ns(
+            (*tc).cc as *const cyclecounter,
+            cycle_delta,
+            (*tc).mask,
+            core::ptr::addr_of_mut!((*tc).frac),
+        )
+    };
+    // update time stamp of timecounter_read_delta() call:
+    unsafe {
+        (*tc).cycle_last = cycle_now;
+    }
+    ns_offset
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.timecounter.timecounter_read")]
 extern "C" fn timecounter_read(tc: *mut timecounter) -> u64 {
-let mut nsec: u64 = 0;
-// increment time by nanoseconds since last call
-nsec = timecounter_read_delta(tc);
-nsec = nsec.wrapping_add(unsafe { (*tc).nsec });
-unsafe {
-(*tc).nsec = nsec;
-}
-nsec
+    let mut nsec: u64 = 0;
+    // increment time by nanoseconds since last call
+    nsec = timecounter_read_delta(tc);
+    nsec = nsec.wrapping_add(unsafe { (*tc).nsec });
+    unsafe {
+        (*tc).nsec = nsec;
+    }
+    nsec
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_timecounter_read_1: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut timecounter) -> u64>, *mut ()>(Some(timecounter_read)) };
+static mut __UNIQUE_ID_addressable_timecounter_read_1: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut timecounter) -> u64>, *mut ()>(
+        Some(timecounter_read),
+    )
+};

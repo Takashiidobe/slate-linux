@@ -104,7 +104,6 @@
 //! - GENMASK_U32(33, 15): doesn't fit in a u32
 //! This is the maximum number of entries in struct boot_params::e820_table
 //! (the zeropage), which is part of the x86 boot protocol ABI:
-//! Defines x86 CPU feature bits
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -422,7 +421,6 @@
 //
 // *@d holds the results of the attempted multiplication, regardless of whether
 // wrap-around occurred.
-// N 32-bit words worth of info
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -442,6 +440,8 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const NCAPINTS: i32 = 22i32;
+
 unsafe extern "C" {
     fn check_cpu(arg0: *mut i32, arg1: *mut i32, arg2: *mut *mut u32) -> i32;
     fn check_knl_erratum() -> i32;
@@ -451,76 +451,98 @@ unsafe extern "C" {
     fn putchar(arg0: i32);
 }
 
-static x86_cap_strs: [i8; 86] = [0, 0, 102, 112, 117, 0, 0, 3, 112, 115, 101, 0, 0, 5, 109, 115, 114, 0, 0, 6, 112, 97, 101, 0, 0, 8, 99, 120, 56, 0, 0, 13, 112, 103, 101, 0, 0, 15, 99, 109, 111, 118, 0, 0, 24, 102, 120, 115, 114, 0, 0, 25, 115, 115, 101, 0, 0, 26, 115, 115, 101, 50, 0, 1, 29, 108, 109, 0, 3, 20, 110, 111, 112, 108, 0, 3, 25, 99, 112, 117, 105, 100, 0, 21, 31, 0];
+static x86_cap_strs: [i8; 86] = slate_support::__slate_chars(
+    b"\0\0fpu\0\0\x03pse\0\0\x05msr\0\0\x06pae\0\0\x08cx8\0\0\rpge\0\0\x0fcmov\0\0\x18fxsr\0\0\x19sse\0\0\x1asse2\0\x01\x1dlm\0\x03\x14nopl\0\x03\x19cpuid\0\x15\x1f\0",
+);
 
 // arch/x86/boot/cpu.c
 //
 // Check for obligatory CPU features and abort if the features are not
 // present.
 fn cpu_name(mut level: i32) -> *mut i8 {
-if level == 64 {
-return c"x86-64".as_ptr() as *mut i8;
-} else {
-if level == 15 {
-level = 6;
-}
-unsafe { sprintf(core::ptr::addr_of_mut!(buf) as *mut i8, c"i%d86".as_ptr(), level) };
-return unsafe { core::ptr::addr_of_mut!(buf) as *mut i8 };
-}
+    if level == 64 {
+        return c"x86-64".as_ptr() as *mut i8;
+    } else {
+        if level == 15 {
+            level = 6;
+        }
+        unsafe {
+            sprintf(core::ptr::addr_of_mut!(buf) as *mut i8, c"i%d86".as_ptr(), level)
+        };
+        return core::ptr::addr_of_mut!(buf) as *mut i8;
+    }
 }
 
 static mut buf: [i8; 6] = unsafe { core::mem::zeroed() };
 
 fn show_cap_strs(err_flags: *mut u32) {
-let mut msg_strs: *const u8 = (unsafe { core::ptr::addr_of!(x86_cap_strs) as *const i8 }) as *const u8;
-for i in 0i32..22i32 {
-let mut e: u32 = unsafe { *err_flags.offset(i as isize) };
-for j in 0i32..32i32 {
-if ((unsafe { *msg_strs.add(0) }) as i32) < i || ((unsafe { *msg_strs.add(0) }) as i32) == i && ((unsafe { *msg_strs.add(1) }) as i32) < j {
-// Skip to the next string
-let __v0: *const u8 = msg_strs;
-msg_strs = unsafe { __v0.add(2) };
-loop {
-let __v2: *const u8 = msg_strs;
-msg_strs = unsafe { __v2.add(1) };
-if (unsafe { *__v2 }) == 0 {
-break;
-}
-}
-}
-if e & 1 != 0 {
-if ((unsafe { *msg_strs.add(0) }) as i32) == i && ((unsafe { *msg_strs.add(1) }) as i32) == j && (unsafe { *msg_strs.add(2) }) != 0 {
-unsafe { printf(c"%s ".as_ptr(), msg_strs.add(2)) };
-} else {
-unsafe { printf(c"%d:%d ".as_ptr(), i, j) };
-}
-}
-e >>= 1i32;
-}
-}
+    let mut msg_strs: *const u8 = core::ptr::addr_of!(x86_cap_strs) as *const u8;
+    for i in 0..NCAPINTS {
+        let mut e: u32 = unsafe { *err_flags.offset(i as isize) };
+        for j in 0i32..32i32 {
+            if (unsafe { *msg_strs.add(0) as i32 }) < i
+                || (unsafe { *msg_strs.add(0) as i32 }) == i
+                    && (unsafe { *msg_strs.add(1) as i32 }) < j {
+                // Skip to the next string
+                msg_strs = unsafe { msg_strs.add(2) };
+                loop {
+                    let __v0: *const u8 = msg_strs;
+                    msg_strs = unsafe { __v0.add(1) };
+                    if (unsafe { *__v0 }) == 0 {
+                        break;
+                    }
+                }
+            }
+            if e & 1 != 0 {
+                if (unsafe { *msg_strs.add(0) as i32 }) == i
+                    && (unsafe { *msg_strs.add(1) as i32 }) == j
+                    && (unsafe { *msg_strs.add(2) }) != 0 {
+                    unsafe { printf(c"%s ".as_ptr(), msg_strs.add(2)) };
+                } else {
+                    unsafe { printf(c"%d:%d ".as_ptr(), i, j) };
+                }
+            }
+            e >>= 1i32;
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn validate_cpu() -> i32 {
-let mut err_flags: *mut u32 = unsafe { core::mem::zeroed() };
-let mut cpu_level: i32 = 0;
-let mut req_level: i32 = 0;
-unsafe { check_cpu(core::ptr::addr_of_mut!(cpu_level), core::ptr::addr_of_mut!(req_level), core::ptr::addr_of_mut!(err_flags)) };
-if cpu_level < req_level {
-unsafe { printf(c"This kernel requires an %s CPU, ".as_ptr(), cpu_name(req_level)) };
-unsafe { printf(c"but only detected an %s CPU.\n".as_ptr(), cpu_name(cpu_level)) };
-return -1;
-}
-if !err_flags.is_null() {
-unsafe { puts(c"This kernel requires the following features not present on the CPU:\n".as_ptr()) };
-show_cap_strs(err_flags);
-unsafe { putchar(10i32) };
-return -1;
-} else {
-if (unsafe { check_knl_erratum() }) != 0 {
-return -1;
-} else {
-return 0;
-}
-}
+    let mut err_flags: *mut u32 = core::ptr::null_mut();
+    let mut cpu_level: i32 = 0;
+    let mut req_level: i32 = 0;
+    unsafe {
+        check_cpu(
+            core::ptr::addr_of_mut!(cpu_level),
+            core::ptr::addr_of_mut!(req_level),
+            core::ptr::addr_of_mut!(err_flags),
+        )
+    };
+    if cpu_level < req_level {
+        unsafe {
+            printf(c"This kernel requires an %s CPU, ".as_ptr(), cpu_name(req_level))
+        };
+        unsafe {
+            printf(c"but only detected an %s CPU.\n".as_ptr(), cpu_name(cpu_level))
+        };
+        return -1;
+    }
+    if !err_flags.is_null() {
+        unsafe {
+            puts(
+                c"This kernel requires the following features not present on the CPU:\n"
+                    .as_ptr(),
+            )
+        };
+        show_cap_strs(err_flags);
+        unsafe { putchar(b'\n' as i32) };
+        return -1;
+    } else {
+        if (unsafe { check_knl_erratum() }) != 0 {
+            return -1;
+        } else {
+            return 0;
+        }
+    }
 }

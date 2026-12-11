@@ -2363,34 +2363,67 @@
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_441: [u8; 52] = [98, 105, 116, 114, 101, 118, 46, 97, 117, 116, 104, 111, 114, 61, 65, 107, 105, 110, 111, 98, 117, 32, 77, 105, 116, 97, 32, 60, 97, 107, 105, 110, 111, 98, 117, 46, 109, 105, 116, 97, 64, 103, 109, 97, 105, 108, 46, 99, 111, 109, 62, 0];
+static __UNIQUE_ID_modinfo_441: [u8; 52] = *b"bitrev.author=Akinobu Mita <akinobu.mita@gmail.com>\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_442: [u8; 51] = [98, 105, 116, 114, 101, 118, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 66, 105, 116, 32, 111, 114, 100, 101, 114, 105, 110, 103, 32, 114, 101, 118, 101, 114, 115, 97, 108, 32, 102, 117, 110, 99, 116, 105, 111, 110, 115, 0];
+static __UNIQUE_ID_modinfo_442: [u8; 51] = *b"bitrev.description=Bit ordering reversal functions\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 23] = [98, 105, 116, 114, 101, 118, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 98, 105, 116, 114, 101, 118, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 23] = *b"bitrev.file=lib/bitrev\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_444: [u8; 19] = [98, 105, 116, 114, 101, 118, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_444: [u8; 19] = *b"bitrev.license=GPL\0";
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
-static byte_rev_table: __SlateAlign16<[u8; 256]> = __SlateAlign16([0u8, 128u8, 64u8, 192u8, 32u8, 160u8, 96u8, 224u8, 16u8, 144u8, 80u8, 208u8, 48u8, 176u8, 112u8, 240u8, 8u8, 136u8, 72u8, 200u8, 40u8, 168u8, 104u8, 232u8, 24u8, 152u8, 88u8, 216u8, 56u8, 184u8, 120u8, 248u8, 4u8, 132u8, 68u8, 196u8, 36u8, 164u8, 100u8, 228u8, 20u8, 148u8, 84u8, 212u8, 52u8, 180u8, 116u8, 244u8, 12u8, 140u8, 76u8, 204u8, 44u8, 172u8, 108u8, 236u8, 28u8, 156u8, 92u8, 220u8, 60u8, 188u8, 124u8, 252u8, 2u8, 130u8, 66u8, 194u8, 34u8, 162u8, 98u8, 226u8, 18u8, 146u8, 82u8, 210u8, 50u8, 178u8, 114u8, 242u8, 10u8, 138u8, 74u8, 202u8, 42u8, 170u8, 106u8, 234u8, 26u8, 154u8, 90u8, 218u8, 58u8, 186u8, 122u8, 250u8, 6u8, 134u8, 70u8, 198u8, 38u8, 166u8, 102u8, 230u8, 22u8, 150u8, 86u8, 214u8, 54u8, 182u8, 118u8, 246u8, 14u8, 142u8, 78u8, 206u8, 46u8, 174u8, 110u8, 238u8, 30u8, 158u8, 94u8, 222u8, 62u8, 190u8, 126u8, 254u8, 1u8, 129u8, 65u8, 193u8, 33u8, 161u8, 97u8, 225u8, 17u8, 145u8, 81u8, 209u8, 49u8, 177u8, 113u8, 241u8, 9u8, 137u8, 73u8, 201u8, 41u8, 169u8, 105u8, 233u8, 25u8, 153u8, 89u8, 217u8, 57u8, 185u8, 121u8, 249u8, 5u8, 133u8, 69u8, 197u8, 37u8, 165u8, 101u8, 229u8, 21u8, 149u8, 85u8, 213u8, 53u8, 181u8, 117u8, 245u8, 13u8, 141u8, 77u8, 205u8, 45u8, 173u8, 109u8, 237u8, 29u8, 157u8, 93u8, 221u8, 61u8, 189u8, 125u8, 253u8, 3u8, 131u8, 67u8, 195u8, 35u8, 163u8, 99u8, 227u8, 19u8, 147u8, 83u8, 211u8, 51u8, 179u8, 115u8, 243u8, 11u8, 139u8, 75u8, 203u8, 43u8, 171u8, 107u8, 235u8, 27u8, 155u8, 91u8, 219u8, 59u8, 187u8, 123u8, 251u8, 7u8, 135u8, 71u8, 199u8, 39u8, 167u8, 103u8, 231u8, 23u8, 151u8, 87u8, 215u8, 55u8, 183u8, 119u8, 247u8, 15u8, 143u8, 79u8, 207u8, 47u8, 175u8, 111u8, 239u8, 31u8, 159u8, 95u8, 223u8, 63u8, 191u8, 127u8, 255u8]);
+static byte_rev_table: __SlateAlign16<[u8; 256]> = __SlateAlign16(
+    [
+        0x00u8, 128u8, 0x40u8, 192u8, 0x20u8, 160u8, 0x60u8, 224u8, 0x10u8, 144u8,
+        0x50u8, 208u8, 0x30u8, 176u8, 0x70u8, 240u8, 0x08u8, 136u8, 0x48u8, 200u8,
+        0x28u8, 168u8, 0x68u8, 232u8, 0x18u8, 152u8, 0x58u8, 216u8, 0x38u8, 184u8,
+        0x78u8, 248u8, 0x04u8, 132u8, 0x44u8, 196u8, 0x24u8, 164u8, 0x64u8, 228u8,
+        0x14u8, 148u8, 0x54u8, 212u8, 0x34u8, 180u8, 0x74u8, 244u8, 0x0cu8, 140u8,
+        0x4cu8, 204u8, 0x2cu8, 172u8, 0x6cu8, 236u8, 0x1cu8, 156u8, 0x5cu8, 220u8,
+        0x3cu8, 188u8, 0x7cu8, 252u8, 0x02u8, 130u8, 0x42u8, 194u8, 0x22u8, 162u8,
+        0x62u8, 226u8, 0x12u8, 146u8, 0x52u8, 210u8, 0x32u8, 178u8, 0x72u8, 242u8,
+        0x0au8, 138u8, 0x4au8, 202u8, 0x2au8, 170u8, 0x6au8, 234u8, 0x1au8, 154u8,
+        0x5au8, 218u8, 0x3au8, 186u8, 0x7au8, 250u8, 0x06u8, 134u8, 0x46u8, 198u8,
+        0x26u8, 166u8, 0x66u8, 230u8, 0x16u8, 150u8, 0x56u8, 214u8, 0x36u8, 182u8,
+        0x76u8, 246u8, 0x0eu8, 142u8, 0x4eu8, 206u8, 0x2eu8, 174u8, 0x6eu8, 238u8,
+        0x1eu8, 158u8, 0x5eu8, 222u8, 0x3eu8, 190u8, 0x7eu8, 254u8, 0x01u8, 129u8,
+        0x41u8, 193u8, 0x21u8, 161u8, 0x61u8, 225u8, 0x11u8, 145u8, 0x51u8, 209u8,
+        0x31u8, 177u8, 0x71u8, 241u8, 0x09u8, 137u8, 0x49u8, 201u8, 0x29u8, 169u8,
+        0x69u8, 233u8, 0x19u8, 153u8, 0x59u8, 217u8, 0x39u8, 185u8, 0x79u8, 249u8,
+        0x05u8, 133u8, 0x45u8, 197u8, 0x25u8, 165u8, 0x65u8, 229u8, 0x15u8, 149u8,
+        0x55u8, 213u8, 0x35u8, 181u8, 0x75u8, 245u8, 0x0du8, 141u8, 0x4du8, 205u8,
+        0x2du8, 173u8, 0x6du8, 237u8, 0x1du8, 157u8, 0x5du8, 221u8, 0x3du8, 189u8,
+        0x7du8, 253u8, 0x03u8, 131u8, 0x43u8, 195u8, 0x23u8, 163u8, 0x63u8, 227u8,
+        0x13u8, 147u8, 0x53u8, 211u8, 0x33u8, 179u8, 0x73u8, 243u8, 0x0bu8, 139u8,
+        0x4bu8, 203u8, 0x2bu8, 171u8, 0x6bu8, 235u8, 0x1bu8, 155u8, 0x5bu8, 219u8,
+        0x3bu8, 187u8, 0x7bu8, 251u8, 0x07u8, 135u8, 0x47u8, 199u8, 0x27u8, 167u8,
+        0x67u8, 231u8, 0x17u8, 151u8, 0x57u8, 215u8, 0x37u8, 183u8, 0x77u8, 247u8,
+        0x0fu8, 143u8, 0x4fu8, 207u8, 0x2fu8, 175u8, 0x6fu8, 239u8, 0x1fu8, 159u8,
+        0x5fu8, 223u8, 0x3fu8, 191u8, 0x7fu8, 255u8,
+    ],
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_byte_rev_table_445: *mut () = (unsafe { core::ptr::addr_of!(byte_rev_table.0) }) as *mut ();
+static mut __UNIQUE_ID_addressable_byte_rev_table_445: *mut () = core::ptr::addr_of!(byte_rev_table.0)
+    as *mut ();
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_byte_rev_table: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym byte_rev_table, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_byte_rev_table: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym byte_rev_table,
+    options(att_syntax),
+);

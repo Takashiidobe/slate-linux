@@ -1128,36 +1128,37 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! EAX_EDX_VAL {
-($low:expr, $high:expr) => {
-($low) | ($high) << 32i32
-};
+    ($low:expr, $high:expr) => {
+        ($low) | ($high) << 32i32
+    };
 }
 
 #[inline(always)]
 fn rdtsc_ordered() -> u64 {
-let mut low: u64 = 0;
-let mut high: u64 = 0;
-// The RDTSC instruction is not ordered relative to memory
-// access.  The Intel SDM and the AMD APM are both vague on this
-// point, but empirically an RDTSC instruction can be
-// speculatively executed before prior loads.  An RDTSC
-// immediately after an appropriate barrier appears to be
-// ordered as a normal load, that is, it provides the same
-// ordering guarantees as reading from a global memory location
-// that some other imaginary CPU is updating continuously with a
-// time stamp.
-//
-// Thus, use the preferred barrier on the respective CPU, aiming for
-// RDTSCP as the default.
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\trdtsc\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence; rdtsc\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 1*32+27)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\trdtscp\n775:\n.popsection\n", lateout("ax") __t0, lateout("dx") __t1, out("cx") _, options(nostack, att_syntax));
-low = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-high = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-// RDTSCP clobbers ECX with MSR_TSC_AUX.
-EAX_EDX_VAL!(low, high)
+    let mut low: u64 = 0;
+    let mut high: u64 = 0;
+    // The RDTSC instruction is not ordered relative to memory
+    // access.  The Intel SDM and the AMD APM are both vague on this
+    // point, but empirically an RDTSC instruction can be
+    // speculatively executed before prior loads.  An RDTSC
+    // immediately after an appropriate barrier appears to be
+    // ordered as a normal load, that is, it provides the same
+    // ordering guarantees as reading from a global memory location
+    // that some other imaginary CPU is updating continuously with a
+    // time stamp.
+    //
+    // Thus, use the preferred barrier on the respective CPU, aiming for
+    // RDTSCP as the default.
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\trdtsc\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence; rdtsc\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 1*32+27)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\trdtscp\n775:\n.popsection\n",
+            lateout("ax") low,
+            lateout("dx") high,
+            out("cx") _,
+            options(nostack, att_syntax),
+        );
+    } // RDTSCP clobbers ECX with MSR_TSC_AUX.
+    EAX_EDX_VAL!(low, high)
 }
 
 /// trace_clock_x86_tsc(): A clock that is just the cycle counter.
@@ -1165,5 +1166,5 @@ EAX_EDX_VAL!(low, high)
 /// Unlike the other clocks, this is not in nanoseconds.
 #[unsafe(no_mangle)]
 extern "C" fn trace_clock_x86_tsc() -> u64 {
-rdtsc_ordered()
+    rdtsc_ordered()
 }

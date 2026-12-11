@@ -140,7 +140,6 @@
 //! - GENMASK(15, 20): wrong argument order
 //! - GENMASK(72, 15): doesn't fit unsigned long
 //! - GENMASK_U32(33, 15): doesn't fit in a u32
-//! Internal kernel timer frequency
 //! casts are necessary for constants, because we never know how for sure
 //! how U/UL/ULL map to __u16, __u32, __u64. At least not in a portable way.
 //! issue num suppressed message on exit
@@ -373,7 +372,6 @@
 //! and round up.
 //!
 //! Return: dividend / divisor rounded up
-//! Parameters used to convert the timespec values:
 //! AUX clock support. AUXiliary clocks are dynamically configured by
 //! enabling a clock ID. These clock can be steered independently of the
 //! core timekeeper. The kernel can support up to 8 auxiliary clocks, but
@@ -431,16 +429,6 @@
 //! bit-flags
 //! Convenience macros for the sake of set_current_state:
 //! Instruction opcode for WRMSRNS supported in binutils >= 2.40
-//! Change timeval to jiffies, trying to avoid the
-//! most obvious overflows..
-//!
-//! And some not so obvious.
-//!
-//! Note that we don't want to return LONG_MAX, because
-//! for various timeout reasons we often end up having
-//! to wait "jiffies+1" in order to guarantee that we wait
-//! at _least_ "jiffies" - so "jiffies+1" had better still
-//! be positive.
 //! mutex_init - initialize the mutex
 //! @mutex: the mutex to be initialized
 //!
@@ -650,9 +638,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1083,14 +1068,10 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
-// Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // No space left on device
-// Math result not representable
 // Operation not supported on transport endpoint
 // Memory page has hardware error
 // BUILD_BUG_ON_INVALID() permits the compiler to check the validity of the
@@ -1352,37 +1333,7 @@
 // @addr: the address to start counting from
 // @value: the value to assign
 // Operation is not supported
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1801,8 +1752,6 @@
 // __GFP_HIGHMEM and __GFP_MOVABLE that are not permitted. One flag per
 // entry starting with bit 0. Bit is set if the combination is not
 // allowed.
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
 // The bottom two bits of the slot determine how the remaining bits in the
 // slot are interpreted:
 //
@@ -1968,33 +1917,77 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+/// NOTE: this is deprecated in favor of drm_dbg_core(NULL, ...).
+macro_rules! DRM_DEBUG__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        __drm_dbg!(DRM_UT_CORE as i32, $fmt, $__VA_ARGS____0);
+    };
+}
+
+/// NOTE: this is deprecated in favor of drm_dbg_core(NULL, ...).
+macro_rules! DRM_DEBUG__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        __drm_dbg!(DRM_UT_CORE as i32, $fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+const DRM_MODE_CONNECTOR_WRITEBACK: i32 = 18i32;
+
+const DRM_MODE_DPMS_OFF: i32 = 3i32;
+
+const DRM_MODE_DPMS_ON: i32 = 0i32;
+
+const DRM_MODE_PAGE_FLIP_ASYNC: i32 = 0x02i32;
+
+macro_rules! DRM_PLANE_COMMIT_ACTIVE_ONLY {
+    () => {
+        BIT!(0i32)
+    };
+}
+
+macro_rules! DRM_PLANE_COMMIT_NO_DISABLE_AFTER_MODESET {
+    () => {
+        BIT!(1i32)
+    };
+}
+
+const EBUSY: i32 = 16i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
+
+const ERANGE: i32 = 34i32;
+
+const HZ: i32 = 1000i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -2002,93 +1995,236 @@ __is_defined!()
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely__2!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely__2!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+/// Change timeval to jiffies, trying to avoid the
+/// most obvious overflows..
+///
+/// And some not so obvious.
+///
+/// Note that we don't want to return LONG_MAX, because
+/// for various timeout reasons we often end up having
+/// to wait "jiffies+1" in order to guarantee that we wait
+/// at _least_ "jiffies" - so "jiffies+1" had better still
+/// be positive.
+macro_rules! MAX_JIFFY_OFFSET {
+    () => {
+        (((!0u64 >> 1i32) as i64) >> 1i32).wrapping_sub(1)
+    };
+}
+
+const MAX_SCHEDULE_TIMEOUT: i64 = (!0u64 >> 1i32) as i64;
+
+const MEDIA_BUS_FMT_RGB101010_1X30: i32 = 0x1018i32;
+
+const MEDIA_BUS_FMT_RGB121212_1X36: i32 = 0x1019i32;
+
+const MEDIA_BUS_FMT_RGB888_1X24: i32 = 0x100ai32;
+
+const MEDIA_BUS_FMT_UYVY10_1X20: i32 = 0x201ai32;
+
+const MEDIA_BUS_FMT_UYVY12_1X24: i32 = 0x2020i32;
+
+const MEDIA_BUS_FMT_UYVY8_1X16: i32 = 0x200fi32;
+
+const MEDIA_BUS_FMT_UYYVYY10_0_5X30: i32 = 0x2027i32;
+
+const MEDIA_BUS_FMT_UYYVYY12_0_5X36: i32 = 0x2028i32;
+
+const MEDIA_BUS_FMT_UYYVYY8_0_5X24: i32 = 0x2026i32;
+
+const MEDIA_BUS_FMT_YUV10_1X30: i32 = 0x2016i32;
+
+const MEDIA_BUS_FMT_YUV12_1X36: i32 = 0x2029i32;
+
+const MEDIA_BUS_FMT_YUV8_1X24: i32 = 0x2025i32;
+
+const MSEC_PER_SEC: i64 = 1000i64;
+
+const NSEC_PER_MSEC: i64 = 1000000i64;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
-macro_rules! __WRITE_ONCE__2 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i32, $val) };
-if true {
-break;
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
 }
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
-};
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
-}
-};
+
+macro_rules! __WRITE_ONCE__2 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i32, $val)
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! ___wait_cond_timeout {
-($condition:expr, $__ret:expr) => {
-{
-let mut __v: bool;
-let __v2: bool = $condition;
-if __v2 && ($__ret) == 0 {
-$__ret = 1;
+    ($condition:expr, $__ret:expr) => {
+        {
+            let mut __v: bool;
+            let __cond: bool = $condition;
+            if __cond && !(($__ret) != 0) {
+                $__ret = 1i64;
+            }
+            __v = __cond || !(($__ret) != 0);
+            __v
+        }
+    };
 }
-__v = __v2 || ($__ret) == 0;
-__v
-}
-};
+
+macro_rules! ___wait_is_interruptible {
+    ($state:expr) => {
+        !(1i32 != 0i32) || ($state) & (0x00000001 | 0x00000100) != 0
+    };
 }
 
 /// __acquire() - function to acquire context lock exclusively
@@ -2096,16 +2232,27 @@ __v
 ///
 /// No-op function that acquires the given context lock instance @x exclusively.
 macro_rules! __acquire {
-() => {
-__acquire_ctx_lock!();
-};
+    () => {
+        __acquire_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_ctx_lock {
-() => {
-while false {
+    () => {};
 }
-};
+
+macro_rules! __drm_dbg {
+    ($cat:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                core::ptr::null::<device>(),
+                ($cat) as u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2115,43 +2262,75 @@ while false {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __release() - function to release context lock exclusively
@@ -2159,16 +2338,13 @@ ____or!()
 ///
 /// No-op function that releases the given context lock instance @x.
 macro_rules! __release {
-() => {
-__release_ctx_lock!();
-};
+    () => {
+        __release_ctx_lock!();
+    };
 }
 
 macro_rules! __release_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2181,33 +2357,27 @@ while false {
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! arch_atomic_fetch_sub {
-($i:expr, $v:expr) => {
-arch_atomic_fetch_add($i.wrapping_neg(), $v)
-};
+    ($i:expr, $v:expr) => {
+        arch_atomic_fetch_add($i.wrapping_neg(), $v)
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2220,17 +2390,19 @@ arch_atomic_fetch_add($i.wrapping_neg(), $v)
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// Similar to statically_true() but produces a constant expression
@@ -2252,9 +2424,9 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 ///
 /// For the general case, statically_true() is better.
 macro_rules! const_true {
-($x:expr) => {
-$x
-};
+    ($x:expr) => {
+        $x
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2264,14 +2436,39 @@ $x
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__10 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__11!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
+macro_rules! container_of__39 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut drm_crtc_commit;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__64!() as isize)) as *mut ())
+                    as *mut drm_crtc_commit
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__45 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__85!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2282,30 +2479,17 @@ __v
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of {
-($ptr:expr) => {
-{
-let mut __v: *mut drm_crtc;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut drm_crtc;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__47 {
-($ptr:expr) => {
-{
-let mut __v: *mut drm_crtc_commit;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__59!() as isize)) }) as *mut ()) as *mut drm_crtc_commit;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut drm_crtc;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__2!() as isize)) as *mut ())
+                    as *mut drm_crtc
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2315,31 +2499,18 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__50 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__85!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__57 {
-($ptr:expr) => {
-{
-let mut __v: *mut drm_crtc_commit;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__64!() as isize)) }) as *mut ()) as *mut drm_crtc_commit;
-__v
-}
-};
+macro_rules! container_of__2 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut drm_plane;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__3!() as isize)) as *mut ())
+                    as *mut drm_plane
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2349,14 +2520,18 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__3 {
-($ptr:expr) => {
-{
-let mut __v: *mut drm_plane;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__3!() as isize)) }) as *mut ()) as *mut drm_plane;
-__v
-}
-};
+macro_rules! container_of__10 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__11!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2367,58 +2542,198 @@ __v
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__7 {
-($ptr:expr) => {
-{
-let mut __v: *mut drm_encoder;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__9!() as isize)) }) as *mut ()) as *mut drm_encoder;
-__v
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut drm_encoder;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__8!() as isize)) as *mut ())
+                    as *mut drm_encoder
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__70 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut drm_crtc_commit;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__59!() as isize)) as *mut ())
+                    as *mut drm_crtc_commit
+            };
+            __v
+        }
+    };
+}
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_err(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! drm_dbg_atomic {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_ATOMIC as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1
+        );
+    };
+}
+
+macro_rules! drm_dbg_atomic__5 {
+    ($drm:expr, $fmt:expr) => {
+        drm_dev_dbg__2!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_ATOMIC as i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! drm_dbg_atomic__6 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_ATOMIC as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5
+        );
+    };
+}
+
+macro_rules! drm_dbg_atomic__3 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_ATOMIC as i32,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__5 {
+    ($drm:expr, $fmt:expr) => {
+        drm_dev_dbg__2!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! drm_dbg_kms__2 {
+    ($drm:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        drm_dev_dbg!(
+            __drm_to_dev(($drm) as *const drm_device),
+            DRM_UT_KMS as i32,
+            $fmt,
+            $__VA_ARGS____0
+        );
+    };
+}
+
+macro_rules! drm_dev_dbg {
+    ($dev:expr, $cat:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                ($dev) as *const device,
+                ($cat) as u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! drm_dev_dbg__2 {
+    ($dev:expr, $cat:expr, $fmt:expr) => {
+        unsafe {
+            __drm_dev_dbg(
+                core::ptr::null_mut::<_ddebug>(),
+                ($dev) as *const device,
+                ($cat) as u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kcsan_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kcsan_rmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2426,9 +2741,9 @@ macro_rules! likely {
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__2 {
-($ptr:expr) => {
-container_of__3!($ptr)
-};
+    ($ptr:expr) => {
+        container_of__2!($ptr)
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2436,9 +2751,19 @@ container_of__3!($ptr)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__3 {
-($ptr:expr) => {
-container_of__7!($ptr)
-};
+    ($ptr:expr) => {
+        container_of__7!($ptr)
+    };
+}
+
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry__19 {
+    ($ptr:expr) => {
+        container_of__70!($ptr)
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2446,19 +2771,9 @@ container_of__7!($ptr)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry {
-($ptr:expr) => {
-container_of!($ptr)
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__36 {
-($ptr:expr) => {
-container_of__47!($ptr)
-};
+    ($ptr:expr) => {
+        container_of!($ptr)
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2466,9 +2781,9 @@ container_of__47!($ptr)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__9 {
-($ptr:expr, $type:ty) => {
-container_of__10!($ptr, $type)
-};
+    ($ptr:expr, $type:ty) => {
+        container_of__10!($ptr, $type)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -2476,33 +2791,12 @@ container_of__10!($ptr, $type)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
-}
-
-/// list_first_entry - get the first element from a list
-/// @ptr:	the list head to take the element from.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-///
-/// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__23 {
-($ptr:expr) => {
-list_entry__36!(unsafe { (*$ptr).next })
-};
-}
-
-/// list_first_entry - get the first element from a list
-/// @ptr:	the list head to take the element from.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-///
-/// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__3 {
-($ptr:expr) => {
-list_entry__2!(unsafe { (*$ptr).next })
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2512,9 +2806,33 @@ list_entry__2!(unsafe { (*$ptr).next })
 ///
 /// Note, that list is expected to be not empty.
 macro_rules! list_first_entry {
-($ptr:expr) => {
-list_entry!(unsafe { (*$ptr).next })
-};
+    ($ptr:expr) => {
+        unsafe { list_entry!((*$ptr).next) }
+    };
+}
+
+/// list_first_entry - get the first element from a list
+/// @ptr:	the list head to take the element from.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+///
+/// Note, that list is expected to be not empty.
+macro_rules! list_first_entry__3 {
+    ($ptr:expr) => {
+        unsafe { list_entry__2!((*$ptr).next) }
+    };
+}
+
+/// list_first_entry - get the first element from a list
+/// @ptr:	the list head to take the element from.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+///
+/// Note, that list is expected to be not empty.
+macro_rules! list_first_entry__25 {
+    ($ptr:expr) => {
+        unsafe { list_entry__19!((*$ptr).next) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2524,185 +2842,186 @@ list_entry!(unsafe { (*$ptr).next })
 ///
 /// Note, that list is expected to be not empty.
 macro_rules! list_first_entry__2 {
-($ptr:expr) => {
-list_entry__3!(unsafe { (*$ptr).next })
-};
-}
-
-/// list_next_entry - get the next element in list
-/// @pos:	the type * to cursor
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__2 {
-($pos:expr, $member:ident) => {
-list_entry__3!(unsafe { (*$pos).$member.next })
-};
-}
-
-/// list_next_entry - get the next element in list
-/// @pos:	the type * to cursor
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__30 {
-($pos:expr, $member:ident) => {
-list_entry__36!(unsafe { (*$pos).$member.next })
-};
+    ($ptr:expr) => {
+        unsafe { list_entry__3!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry__4 {
-($pos:expr, $member:ident) => {
-list_entry__2!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__2!((*$pos).$member.next) }
+    };
+}
+
+/// list_next_entry - get the next element in list
+/// @pos:	the type * to cursor
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_next_entry__2 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry!((*$pos).$member.next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry__3 {
-($pos:expr, $member:ident) => {
-list_entry!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__3!((*$pos).$member.next) }
+    };
+}
+
+/// list_next_entry - get the next element in list
+/// @pos:	the type * to cursor
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_next_entry__32 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__19!((*$pos).$member.next) }
+    };
 }
 
 macro_rules! might_sleep {
-() => {
-loop {
-might_resched();
-if true {
-break;
-}
-}
-};
+    () => {
+        might_resched();
+    };
 }
 
 macro_rules! offsetof__11 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, chain_node) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, chain_node) as u64
+    };
 }
 
 macro_rules! offsetof__59 {
-() => {
-core::mem::offset_of!(drm_crtc_commit, commit_entry) as u64
-};
+    () => {
+        core::mem::offset_of!(drm_crtc_commit, commit_entry) as u64
+    };
 }
 
 macro_rules! offsetof__64 {
-() => {
-core::mem::offset_of!(drm_crtc_commit, flip_done) as u64
-};
+    () => {
+        core::mem::offset_of!(drm_crtc_commit, flip_done) as u64
+    };
 }
 
-macro_rules! offsetof__9 {
-() => {
-core::mem::offset_of!(drm_encoder, head) as u64
-};
+macro_rules! offsetof__8 {
+    () => {
+        core::mem::offset_of!(drm_encoder, head) as u64
+    };
 }
 
 macro_rules! offsetof__3 {
-() => {
-core::mem::offset_of!(drm_plane, head) as u64
-};
+    () => {
+        core::mem::offset_of!(drm_plane, head) as u64
+    };
 }
 
 macro_rules! offsetof__2 {
-() => {
-core::mem::offset_of!(drm_crtc, head) as u64
-};
+    () => {
+        core::mem::offset_of!(drm_crtc, head) as u64
+    };
 }
 
 macro_rules! offsetof__85 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, commit_work) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, commit_work) as u64
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
 }
 
 macro_rules! raw_spin_lock {
-($lock:expr) => {
-unsafe { _raw_spin_lock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock($lock) };
+    };
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock {
-($lock:expr) => {
-unsafe { _raw_spin_unlock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 macro_rules! spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
-__release!();
-__acquire!();
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
+        __release!();
+        __acquire!();
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! ww_mutex_base_is_locked {
-($b:expr) => {
-unsafe { mutex_is_locked($b) }
-};
+    ($b:expr) => {
+        unsafe { mutex_is_locked($b) }
+    };
 }
 
 unsafe extern "C" {
     static mut __SCK__WARN_trap: static_call_key;
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut __SCK__might_resched: static_call_key;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut system_dfl_wq: *mut workqueue_struct;
     static mut sighand_cachep: *mut kmem_cache;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
@@ -2723,7 +3042,11 @@ unsafe extern "C" {
     fn _raw_spin_unlock(arg0: *mut raw_spinlock);
     fn _raw_spin_unlock_irqrestore(arg0: *mut raw_spinlock, arg1: u64);
     fn init_wait_entry(arg0: *mut wait_queue_entry, arg1: i32);
-    fn prepare_to_wait_event(arg0: *mut wait_queue_head, arg1: *mut wait_queue_entry, arg2: i32) -> i64;
+    fn prepare_to_wait_event(
+        arg0: *mut wait_queue_head,
+        arg1: *mut wait_queue_entry,
+        arg2: i32,
+    ) -> i64;
     fn finish_wait(arg0: *mut wait_queue_head, arg1: *mut wait_queue_entry);
     fn refcount_warn_saturate(arg0: *mut refcount_struct, arg1: u32);
     fn schedule_timeout(arg0: i64) -> i64;
@@ -2735,19 +3058,36 @@ unsafe extern "C" {
     fn mutex_is_locked(arg0: *mut mutex) -> bool;
     fn mutex_lock(arg0: *mut mutex);
     fn mutex_unlock(arg0: *mut mutex);
-    fn __init_swait_queue_head(arg0: *mut swait_queue_head, arg1: *const u8, arg2: *mut lock_class_key);
+    fn __init_swait_queue_head(
+        arg0: *mut swait_queue_head,
+        arg1: *const u8,
+        arg2: *mut lock_class_key,
+    );
     fn wait_for_completion_interruptible(arg0: *mut completion) -> i32;
     fn wait_for_completion_timeout(arg0: *mut completion, arg1: u64) -> u64;
-    fn wait_for_completion_interruptible_timeout(arg0: *mut completion, arg1: u64) -> i64;
+    fn wait_for_completion_interruptible_timeout(
+        arg0: *mut completion,
+        arg1: u64,
+    ) -> i64;
     fn try_wait_for_completion(arg0: *mut completion) -> bool;
     fn complete_all(arg0: *mut completion);
-    fn queue_work_on(arg0: i32, arg1: *mut workqueue_struct, arg2: *mut work_struct) -> bool;
+    fn queue_work_on(
+        arg0: i32,
+        arg1: *mut workqueue_struct,
+        arg2: *mut work_struct,
+    ) -> bool;
     fn drm_modeset_acquire_init(arg0: *mut drm_modeset_acquire_ctx, arg1: u32);
     fn drm_modeset_acquire_fini(arg0: *mut drm_modeset_acquire_ctx);
     fn drm_modeset_drop_locks(arg0: *mut drm_modeset_acquire_ctx);
     fn drm_modeset_backoff(arg0: *mut drm_modeset_acquire_ctx) -> i32;
-    fn drm_modeset_lock(arg0: *mut drm_modeset_lock, arg1: *mut drm_modeset_acquire_ctx) -> i32;
-    fn drm_modeset_lock_all_ctx(arg0: *mut drm_device, arg1: *mut drm_modeset_acquire_ctx) -> i32;
+    fn drm_modeset_lock(
+        arg0: *mut drm_modeset_lock,
+        arg1: *mut drm_modeset_acquire_ctx,
+    ) -> i32;
+    fn drm_modeset_lock_all_ctx(
+        arg0: *mut drm_device,
+        arg1: *mut drm_modeset_acquire_ctx,
+    ) -> i32;
     fn _dev_err(arg0: *const device, arg1: *const u8, ...);
     fn hrtimer_start_range_ns(arg0: *mut hrtimer, arg1: i64, arg2: u64, arg3: u32);
     fn __compiletime_assert_414();
@@ -2758,16 +3098,42 @@ unsafe extern "C" {
     fn __kmalloc_cache_noprof(arg0: *mut kmem_cache, arg1: u32, arg2: u64) -> *mut ();
     fn __kmalloc_large_noprof(arg0: u64, arg1: u32) -> *mut ();
     fn __compiletime_assert_552();
-    fn drm_connector_list_iter_begin(arg0: *mut drm_device, arg1: *mut drm_connector_list_iter);
-    fn drm_connector_list_iter_next(arg0: *mut drm_connector_list_iter) -> *mut drm_connector;
+    fn drm_connector_list_iter_begin(
+        arg0: *mut drm_device,
+        arg1: *mut drm_connector_list_iter,
+    );
+    fn drm_connector_list_iter_next(
+        arg0: *mut drm_connector_list_iter,
+    ) -> *mut drm_connector;
     fn drm_connector_list_iter_end(arg0: *mut drm_connector_list_iter);
-    fn drm_mode_get_hv_timing(arg0: *const drm_display_mode, arg1: *mut i32, arg2: *mut i32);
+    fn drm_mode_get_hv_timing(
+        arg0: *const drm_display_mode,
+        arg1: *mut i32,
+        arg2: *mut i32,
+    );
     fn drm_mode_copy(arg0: *mut drm_display_mode, arg1: *const drm_display_mode);
-    fn drm_mode_equal(arg0: *const drm_display_mode, arg1: *const drm_display_mode) -> bool;
+    fn drm_mode_equal(
+        arg0: *const drm_display_mode,
+        arg1: *const drm_display_mode,
+    ) -> bool;
     fn drm_mode_config_reset(arg0: *mut drm_device);
-    fn drm_rect_clip_scaled(arg0: *mut drm_rect, arg1: *mut drm_rect, arg2: *const drm_rect) -> bool;
-    fn drm_rect_calc_hscale(arg0: *const drm_rect, arg1: *const drm_rect, arg2: i32, arg3: i32) -> i32;
-    fn drm_rect_calc_vscale(arg0: *const drm_rect, arg1: *const drm_rect, arg2: i32, arg3: i32) -> i32;
+    fn drm_rect_clip_scaled(
+        arg0: *mut drm_rect,
+        arg1: *mut drm_rect,
+        arg2: *const drm_rect,
+    ) -> bool;
+    fn drm_rect_calc_hscale(
+        arg0: *const drm_rect,
+        arg1: *const drm_rect,
+        arg2: i32,
+        arg3: i32,
+    ) -> i32;
+    fn drm_rect_calc_vscale(
+        arg0: *const drm_rect,
+        arg1: *const drm_rect,
+        arg2: i32,
+        arg3: i32,
+    ) -> i32;
     fn drm_rect_debug_print(arg0: *const u8, arg1: *const drm_rect, arg2: bool);
     fn drm_rect_rotate(arg0: *mut drm_rect, arg1: i32, arg2: i32, arg3: u32);
     fn drm_rect_rotate_inv(arg0: *mut drm_rect, arg1: i32, arg2: i32, arg3: u32);
@@ -2775,51 +3141,146 @@ unsafe extern "C" {
     fn drm_crtc_commit_wait(arg0: *mut drm_crtc_commit) -> i32;
     fn drm_atomic_commit_alloc(arg0: *mut drm_device) -> *mut drm_atomic_commit;
     fn __drm_atomic_commit_free(arg0: *mut kref);
-    fn drm_atomic_get_crtc_state(arg0: *mut drm_atomic_commit, arg1: *mut drm_crtc) -> *mut drm_crtc_state;
-    fn drm_atomic_get_plane_state(arg0: *mut drm_atomic_commit, arg1: *mut drm_plane) -> *mut drm_plane_state;
-    fn drm_atomic_get_connector_state(arg0: *mut drm_atomic_commit, arg1: *mut drm_connector) -> *mut drm_connector_state;
-    fn drm_atomic_add_encoder_bridges(arg0: *mut drm_atomic_commit, arg1: *mut drm_encoder) -> i32;
-    fn drm_atomic_add_affected_connectors(arg0: *mut drm_atomic_commit, arg1: *mut drm_crtc) -> i32;
-    fn drm_atomic_add_affected_planes(arg0: *mut drm_atomic_commit, arg1: *mut drm_crtc) -> i32;
-    fn drm_atomic_add_affected_colorops(arg0: *mut drm_atomic_commit, arg1: *mut drm_plane) -> i32;
+    fn drm_atomic_get_crtc_state(
+        arg0: *mut drm_atomic_commit,
+        arg1: *mut drm_crtc,
+    ) -> *mut drm_crtc_state;
+    fn drm_atomic_get_plane_state(
+        arg0: *mut drm_atomic_commit,
+        arg1: *mut drm_plane,
+    ) -> *mut drm_plane_state;
+    fn drm_atomic_get_connector_state(
+        arg0: *mut drm_atomic_commit,
+        arg1: *mut drm_connector,
+    ) -> *mut drm_connector_state;
+    fn drm_atomic_add_encoder_bridges(
+        arg0: *mut drm_atomic_commit,
+        arg1: *mut drm_encoder,
+    ) -> i32;
+    fn drm_atomic_add_affected_connectors(
+        arg0: *mut drm_atomic_commit,
+        arg1: *mut drm_crtc,
+    ) -> i32;
+    fn drm_atomic_add_affected_planes(
+        arg0: *mut drm_atomic_commit,
+        arg1: *mut drm_crtc,
+    ) -> i32;
+    fn drm_atomic_add_affected_colorops(
+        arg0: *mut drm_atomic_commit,
+        arg1: *mut drm_plane,
+    ) -> i32;
     fn drm_atomic_commit(arg0: *mut drm_atomic_commit) -> i32;
     fn drm_atomic_nonblocking_commit(arg0: *mut drm_atomic_commit) -> i32;
-    fn drm_atomic_set_mode_prop_for_crtc(arg0: *mut drm_crtc_state, arg1: *mut drm_property_blob) -> i32;
-    fn drm_atomic_set_crtc_for_plane(arg0: *mut drm_plane_state, arg1: *mut drm_crtc) -> i32;
-    fn drm_atomic_set_fb_for_plane(arg0: *mut drm_plane_state, arg1: *mut drm_framebuffer);
-    fn drm_atomic_set_crtc_for_connector(arg0: *mut drm_connector_state, arg1: *mut drm_crtc) -> i32;
-    fn drm_atomic_normalize_zpos(arg0: *mut drm_device, arg1: *mut drm_atomic_commit) -> i32;
+    fn drm_atomic_set_mode_prop_for_crtc(
+        arg0: *mut drm_crtc_state,
+        arg1: *mut drm_property_blob,
+    ) -> i32;
+    fn drm_atomic_set_crtc_for_plane(
+        arg0: *mut drm_plane_state,
+        arg1: *mut drm_crtc,
+    ) -> i32;
+    fn drm_atomic_set_fb_for_plane(
+        arg0: *mut drm_plane_state,
+        arg1: *mut drm_framebuffer,
+    );
+    fn drm_atomic_set_crtc_for_connector(
+        arg0: *mut drm_connector_state,
+        arg1: *mut drm_crtc,
+    ) -> i32;
+    fn drm_atomic_normalize_zpos(
+        arg0: *mut drm_device,
+        arg1: *mut drm_atomic_commit,
+    ) -> i32;
     fn drm_bridge_get(arg0: *mut drm_bridge) -> *mut drm_bridge;
     fn drm_bridge_put(arg0: *mut drm_bridge);
     fn __compiletime_assert_557();
-    fn drm_bridge_chain_mode_valid(arg0: *mut drm_bridge, arg1: *const drm_display_info, arg2: *const drm_display_mode) -> i32;
-    fn drm_bridge_chain_mode_set(arg0: *mut drm_bridge, arg1: *const drm_display_mode, arg2: *const drm_display_mode);
-    fn drm_atomic_bridge_chain_check(arg0: *mut drm_bridge, arg1: *mut drm_crtc_state, arg2: *mut drm_connector_state) -> i32;
-    fn drm_atomic_bridge_chain_disable(arg0: *mut drm_bridge, arg1: *mut drm_atomic_commit);
-    fn drm_atomic_bridge_chain_post_disable(arg0: *mut drm_bridge, arg1: *mut drm_atomic_commit);
-    fn drm_atomic_bridge_chain_pre_enable(arg0: *mut drm_bridge, arg1: *mut drm_atomic_commit);
-    fn drm_atomic_bridge_chain_enable(arg0: *mut drm_bridge, arg1: *mut drm_atomic_commit);
-    fn drm_atomic_helper_check_plane_damage(arg0: *mut drm_atomic_commit, arg1: *mut drm_plane_state);
+    fn drm_bridge_chain_mode_valid(
+        arg0: *mut drm_bridge,
+        arg1: *const drm_display_info,
+        arg2: *const drm_display_mode,
+    ) -> i32;
+    fn drm_bridge_chain_mode_set(
+        arg0: *mut drm_bridge,
+        arg1: *const drm_display_mode,
+        arg2: *const drm_display_mode,
+    );
+    fn drm_atomic_bridge_chain_check(
+        arg0: *mut drm_bridge,
+        arg1: *mut drm_crtc_state,
+        arg2: *mut drm_connector_state,
+    ) -> i32;
+    fn drm_atomic_bridge_chain_disable(
+        arg0: *mut drm_bridge,
+        arg1: *mut drm_atomic_commit,
+    );
+    fn drm_atomic_bridge_chain_post_disable(
+        arg0: *mut drm_bridge,
+        arg1: *mut drm_atomic_commit,
+    );
+    fn drm_atomic_bridge_chain_pre_enable(
+        arg0: *mut drm_bridge,
+        arg1: *mut drm_atomic_commit,
+    );
+    fn drm_atomic_bridge_chain_enable(
+        arg0: *mut drm_bridge,
+        arg1: *mut drm_atomic_commit,
+    );
+    fn drm_atomic_helper_check_plane_damage(
+        arg0: *mut drm_atomic_commit,
+        arg1: *mut drm_plane_state,
+    );
     fn drm_format_info(arg0: u32) -> *const drm_format_info;
-    fn drm_gem_plane_helper_prepare_fb(arg0: *mut drm_plane, arg1: *mut drm_plane_state) -> i32;
-    fn __drm_dev_dbg(arg0: *mut _ddebug, arg1: *const device, arg2: u32, arg3: *const u8, ...);
+    fn drm_gem_plane_helper_prepare_fb(
+        arg0: *mut drm_plane,
+        arg1: *mut drm_plane_state,
+    ) -> i32;
+    fn __drm_dev_dbg(
+        arg0: *mut _ddebug,
+        arg1: *const device,
+        arg2: u32,
+        arg3: *const u8,
+        ...
+    );
     fn drm_self_refresh_helper_alter_state(arg0: *mut drm_atomic_commit);
-    fn drm_self_refresh_helper_update_avg_times(arg0: *mut drm_atomic_commit, arg1: u32, arg2: u32);
+    fn drm_self_refresh_helper_update_avg_times(
+        arg0: *mut drm_atomic_commit,
+        arg1: u32,
+        arg2: u32,
+    );
     fn drm_dev_has_vblank(arg0: *const drm_device) -> bool;
     fn drm_crtc_vblank_count(arg0: *mut drm_crtc) -> u64;
     fn drm_crtc_next_vblank_start(arg0: *mut drm_crtc, arg1: *mut i64) -> i32;
-    fn drm_crtc_send_vblank_event(arg0: *mut drm_crtc, arg1: *mut drm_pending_vblank_event);
+    fn drm_crtc_send_vblank_event(
+        arg0: *mut drm_crtc,
+        arg1: *mut drm_pending_vblank_event,
+    );
     fn drm_crtc_vblank_get(arg0: *mut drm_crtc) -> i32;
     fn drm_crtc_vblank_put(arg0: *mut drm_crtc);
-    fn drm_calc_timestamping_constants(arg0: *mut drm_crtc, arg1: *const drm_display_mode);
+    fn drm_calc_timestamping_constants(
+        arg0: *mut drm_crtc,
+        arg1: *const drm_display_mode,
+    );
     fn drm_crtc_vblank_waitqueue(arg0: *mut drm_crtc) -> *mut wait_queue_head;
     fn drm_writeback_prepare_job(arg0: *mut drm_writeback_job) -> i32;
     fn drm_crtc_mode_valid(arg0: *mut drm_crtc, arg1: *const drm_display_mode) -> i32;
-    fn drm_encoder_mode_valid(arg0: *mut drm_encoder, arg1: *const drm_display_mode) -> i32;
+    fn drm_encoder_mode_valid(
+        arg0: *mut drm_encoder,
+        arg1: *const drm_display_mode,
+    ) -> i32;
     fn drm_connector_get_single_encoder(arg0: *mut drm_connector) -> *mut drm_encoder;
-    fn drm_mode_create_dumb(arg0: *mut drm_device, arg1: *mut drm_mode_create_dumb, arg2: *mut drm_file) -> i32;
-    fn __drm_atomic_helper_disable_plane(arg0: *mut drm_plane, arg1: *mut drm_plane_state) -> i32;
-    fn __drm_atomic_helper_set_config(arg0: *mut drm_mode_set, arg1: *mut drm_atomic_commit) -> i32;
+    fn drm_mode_create_dumb(
+        arg0: *mut drm_device,
+        arg1: *mut drm_mode_create_dumb,
+        arg2: *mut drm_file,
+    ) -> i32;
+    fn __drm_atomic_helper_disable_plane(
+        arg0: *mut drm_plane,
+        arg1: *mut drm_plane_state,
+    ) -> i32;
+    fn __drm_atomic_helper_set_config(
+        arg0: *mut drm_mode_set,
+        arg1: *mut drm_atomic_commit,
+    ) -> i32;
     fn __compiletime_assert_688();
 }
 
@@ -2834,17 +3295,15 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2853,13 +3312,18 @@ struct list_head {
     prev: *mut list_head,
 }
 
+impl list_head {
+    const ZERO: Self = Self {
+        next: core::ptr::null_mut(),
+        prev: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2868,7 +3332,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2876,20 +3339,17 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -3014,12 +3474,12 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[inline(always)]
 fn PTR_ERR(ptr: *const ()) -> i64 {
-ptr as i64
+    ptr as i64
 }
 
 #[repr(C)]
@@ -3030,16 +3490,13 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
@@ -3049,31 +3506,27 @@ struct static_call_site {
     key: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -3085,31 +3538,27 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely__2!(overflow) != 0
+    unlikely__2!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -3132,19 +3581,18 @@ unlikely__2!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -3162,29 +3610,27 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
+
+impl lock_class_key {
+    const ZERO: Self = Self {};
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct raw_spinlock {
     raw_lock: qspinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3194,25 +3640,21 @@ union __SlateRecord_jump_label_h_95 {
     next: *mut static_key_mod,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_key_mod {
-}
-
+struct static_key_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3221,22 +3663,6 @@ struct va_format {
     va: *mut core::ffi::VaList<'static>,
 }
 
-
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
 // printk - print a kernel message
 // @fmt: format string
 //
@@ -3275,124 +3701,99 @@ struct bug_entry {
     flags: u16,
 }
 
-
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_0() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).next, list);
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).prev, list);
+    }
 }
 
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_2() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_2() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 #[inline(always)]
 fn list_add(new: *mut list_head, head: *mut list_head) {
-__list_add(new, head, unsafe { (*head).next });
+    __list_add(new, head, unsafe { (*head).next });
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_5() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_5() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).next = ((256i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).next = (((0x100i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 // list_first_entry_or_null - get the first element from a list
@@ -3420,10 +3821,9 @@ fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key {
-    enabled: __SlateRecord_types_h_190,
+    enabled: __SlateRecord_types_h_188,
     __slate_anon_1: __SlateRecord_jump_label_h_95,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3433,13 +3833,11 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_true {
     key: static_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3447,13 +3845,11 @@ struct static_key_false {
     key: static_key,
 }
 
-
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3463,7 +3859,6 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits100U0,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct desc_struct {
@@ -3472,20 +3867,17 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits101U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // 4th level page in 5-level paging case
 // 3rd level page
@@ -3495,9 +3887,7 @@ struct __SlateRecord_pgtable_64_types_h_22 {
 // We borrow bit 3 to remember PG_anon_exclusive.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -3519,19 +3909,15 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -3540,108 +3926,124 @@ struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
 
-
 #[inline(always)]
-fn arch_atomic_set(v: *mut __SlateRecord_types_h_190, i: i32) {
-__WRITE_ONCE__2!((*v).counter, i);
+fn arch_atomic_set(v: *mut __SlateRecord_types_h_188, i: i32) {
+    unsafe {
+        __WRITE_ONCE__2!((*v).counter, i);
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
-}
-
-
-#[inline(always)]
-fn arch_atomic_fetch_add(mut __ret: i32, mut v: *mut __SlateRecord_types_h_190) -> i32 {
-let mut __v0: i32;
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u32;
-core::arch::asm!("lock xaddb {0:l}, ({1:r})", inlateout(reg) __ret as u32 => __t0, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-}
-2 => {
-unsafe {
-let __t1: u32;
-core::arch::asm!("lock xaddw {0:x}, ({1:r})", inlateout(reg) __ret as u32 => __t1, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t1 as u32) };
-}
-}
-4 => {
-unsafe {
-let __t2: u32;
-core::arch::asm!("lock xaddl {0:e}, ({1:r})", inlateout(reg) __ret as u32 => __t2, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t2 as u32) };
-}
-}
-8 => {
-unsafe {
-let __t3: u32;
-core::arch::asm!("lock xaddq {0:r}, ({1:r})", inlateout(reg) __ret as u32 => __t3, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t3 as u32) };
-}
-}
-_ => {
-unsafe { __xadd_wrong_size() };
-}
-}
-__v0 = __ret;
-__v0
+    a_flags: __SlateRecord_types_h_188,
 }
 
 #[inline(always)]
-fn raw_atomic_set(v: *mut __SlateRecord_types_h_190, i: i32) {
-arch_atomic_set(v, i);
+fn arch_atomic_fetch_add(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    let mut __v0: i32;
+    let mut __ret: i32 = i;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddb {0:l}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddw {0:x}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddl {0:e}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddq {0:r}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __xadd_wrong_size() };
+        }
+    }
+    __v0 = __ret;
+    __v0
 }
 
 #[inline(always)]
-fn raw_atomic_fetch_add_relaxed(i: i32, v: *mut __SlateRecord_types_h_190) -> i32 {
-arch_atomic_fetch_add(i, v)
+fn raw_atomic_set(v: *mut __SlateRecord_types_h_188, i: i32) {
+    arch_atomic_set(v, i);
 }
 
 #[inline(always)]
-fn raw_atomic_fetch_sub_release(i: i32, v: *mut __SlateRecord_types_h_190) -> i32 {
-arch_atomic_fetch_sub!(i, v)
+fn raw_atomic_fetch_add_relaxed(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    arch_atomic_fetch_add(i, v)
+}
+
+#[inline(always)]
+fn raw_atomic_fetch_sub_release(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    arch_atomic_fetch_sub!(i, v)
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("40: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 40b - ., 3; .popsection\n# {0}", const 40 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("41: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 41b - ., 4; .popsection\n# {0}", const 41 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "40: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 40b - ., 3; .popsection\n# {0}",
+                    const 40i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "41: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 41b - ., 4; .popsection\n# {0}",
+                    const 41i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[repr(C)]
@@ -3651,7 +4053,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3664,7 +4065,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3674,14 +4074,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3692,19 +4090,18 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -3719,39 +4116,50 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[inline(always)]
-fn atomic_set(v: *mut __SlateRecord_types_h_190, i: i32) {
-instrument_atomic_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_set(v, i);
+fn atomic_set(v: *mut __SlateRecord_types_h_188, i: i32) {
+    instrument_atomic_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_set(v, i);
 }
 
 #[inline(always)]
-fn atomic_fetch_add_relaxed(i: i32, v: *mut __SlateRecord_types_h_190) -> i32 {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_fetch_add_relaxed(i, v)
+fn atomic_fetch_add_relaxed(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_fetch_add_relaxed(i, v)
 }
 
 #[inline(always)]
-fn atomic_fetch_sub_release(i: i32, v: *mut __SlateRecord_types_h_190) -> i32 {
-kcsan_release!();
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_fetch_sub_release(i, v)
+fn atomic_fetch_sub_release(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    kcsan_release!();
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_fetch_sub_release(i, v)
 }
 
 #[inline(always)]
-fn __arch_hweight32(mut w: u32) -> u32 {
-let mut res: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tcall __sw_hweight32\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntl %edi, %eax\n775:\n.popsection\n", lateout("ax") __t0, in("di") w as u32, options(pure, nomem, att_syntax));
-res = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-res
+fn __arch_hweight32(w: u32) -> u32 {
+    let mut res: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tcall __sw_hweight32\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 4*32+23)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tpopcntl %edi, %eax\n775:\n.popsection\n",
+            lateout("ax") res,
+            in("di") w,
+            options(pure, nomem, att_syntax),
+        );
+    }
+    res
 }
 
 fn __arch_hweight8(w: u32) -> u32 {
-__arch_hweight32(w & 255)
+    __arch_hweight32(w & 0xff)
 }
 
 #[repr(C)]
@@ -3759,7 +4167,6 @@ __arch_hweight32(w & 255)
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -3772,113 +4179,120 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[inline(always)]
 fn might_resched() {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__might_resched as *const ()) };
-unsafe { __v0.unwrap()() };
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__might_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() };
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__might_resched_44: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__might_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__might_resched_44: *mut () = core::ptr::addr_of_mut!(__SCK__might_resched)
+    as *mut ();
 
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_57() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_57() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3886,7 +4300,6 @@ struct range {
     start: u64,
     end: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3911,13 +4324,11 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3925,12 +4336,9 @@ struct llist_node {
     next: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3941,14 +4349,12 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3957,7 +4363,6 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -3965,7 +4370,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3976,7 +4380,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3984,48 +4387,51 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 // Always evaluate the 'subclass' argument to avoid that the compiler
 // warns about set-but-not-used variables when building with
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spinlock_check(lock: *mut spinlock) -> *mut raw_spinlock {
-unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
+    unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
 }
 
 #[inline(always)]
 fn spin_lock(lock: *mut spinlock) {
-raw_spin_lock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[inline(always)]
 fn spin_unlock(lock: *mut spinlock) {
-raw_spin_unlock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock_irqrestore(lock: *mut spinlock, flags: u64) {
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }, flags);
+    unsafe {
+        raw_spin_unlock_irqrestore!(
+            core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock),
+            flags
+        );
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4036,6 +4442,14 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
+impl wait_queue_entry {
+    const ZERO: Self = Self {
+        flags: 0u32,
+        private: core::ptr::null_mut(),
+        func: None,
+        entry: list_head::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4043,7 +4457,6 @@ struct wait_queue_head {
     lock: spinlock,
     head: list_head,
 }
-
 
 // explicit shadow
 // wait_event_timeout - sleep until a condition gets true or a timeout elapses
@@ -4066,28 +4479,29 @@ struct wait_queue_head {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 fn refcount_set(r: *mut refcount_struct, n: i32) {
-atomic_set(unsafe { core::ptr::addr_of_mut!((*r).refs) }, n);
+    atomic_set(unsafe { core::ptr::addr_of_mut!((*r).refs) }, n);
 }
 
-fn __refcount_add(i: i32, r: *mut refcount_struct, oldp: *mut i32) {
-let old: i32 = atomic_fetch_add_relaxed(i, unsafe { core::ptr::addr_of_mut!((*r).refs) });
-if !oldp.is_null() {
-unsafe {
-*oldp = old;
-}
-}
-if unlikely__2!(old == 0) != 0 {
-unsafe { refcount_warn_saturate(r, 2u32) };
-} else {
-if unlikely__2!(old < 0 || old.wrapping_add(i) < 0) != 0 {
-unsafe { refcount_warn_saturate(r, 1u32) };
-}
-}
+fn __refcount_add(i: i32, r: *mut refcount_struct, oldp: Option<&mut i32>) {
+    let mut oldp = oldp;
+    let old: i32 = atomic_fetch_add_relaxed(
+        i,
+        unsafe { core::ptr::addr_of_mut!((*r).refs) },
+    );
+    if let Some(oldp) = oldp.as_deref_mut() {
+        *oldp = old;
+    }
+    if unlikely__2!(!(old != 0)) != 0 {
+        unsafe { refcount_warn_saturate(r, REFCOUNT_ADD_UAF) };
+    } else {
+        if unlikely__2!(old < 0 || old.wrapping_add(i) < 0) != 0 {
+            unsafe { refcount_warn_saturate(r, REFCOUNT_ADD_OVF) };
+        }
+    }
 }
 
 #[repr(C)]
@@ -4096,7 +4510,6 @@ struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4107,7 +4520,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -4115,7 +4527,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4127,14 +4538,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4146,7 +4555,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4155,14 +4563,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4172,14 +4578,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4189,68 +4593,62 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
-fn __refcount_inc(r: *mut refcount_struct, oldp: *mut i32) {
-__refcount_add(1i32, r, oldp);
+fn __refcount_inc(r: *mut refcount_struct, oldp: Option<&mut i32>) {
+    let mut oldp = oldp;
+    __refcount_add(1i32, r, oldp.as_deref_mut());
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 fn refcount_inc(r: *mut refcount_struct) {
-__refcount_inc(r, core::ptr::null_mut::<i32>());
+    __refcount_inc(r, None);
 }
 
-fn __refcount_sub_and_test(i: i32, r: *mut refcount_struct, oldp: *mut i32) -> bool {
-let old: i32 = atomic_fetch_sub_release(i, unsafe { core::ptr::addr_of_mut!((*r).refs) });
-if !oldp.is_null() {
-unsafe {
-*oldp = old;
-}
-}
-if old > 0 && old == i {
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-return true;
-}
-if unlikely__2!(old <= 0 || old.wrapping_sub(i) < 0) != 0 {
-unsafe { refcount_warn_saturate(r, 3u32) };
-}
-false
+fn __refcount_sub_and_test(
+    i: i32,
+    r: *mut refcount_struct,
+    oldp: Option<&mut i32>,
+) -> bool {
+    let mut oldp = oldp;
+    let old: i32 = atomic_fetch_sub_release(
+        i,
+        unsafe { core::ptr::addr_of_mut!((*r).refs) },
+    );
+    if let Some(oldp) = oldp.as_deref_mut() {
+        *oldp = old;
+    }
+    if old > 0 && old == i {
+        kcsan_rmb!();
+        kcsan_rmb!();
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        return true;
+    }
+    if unlikely__2!(old <= 0 || old.wrapping_sub(i) < 0) != 0 {
+        unsafe { refcount_warn_saturate(r, REFCOUNT_SUB_UAF) };
+    }
+    false
 }
 
-fn __refcount_dec_and_test(r: *mut refcount_struct, oldp: *mut i32) -> bool {
-__refcount_sub_and_test(1i32, r, oldp)
+fn __refcount_dec_and_test(r: *mut refcount_struct, oldp: Option<&mut i32>) -> bool {
+    let mut oldp = oldp;
+    __refcount_sub_and_test(1i32, r, oldp.as_deref_mut())
 }
 
 fn refcount_dec_and_test(r: *mut refcount_struct) -> bool {
-__refcount_dec_and_test(r, core::ptr::null_mut::<i32>())
+    __refcount_dec_and_test(r, None)
 }
 
 #[repr(C)]
@@ -4259,39 +4657,36 @@ struct kref {
     refcount: refcount_struct,
 }
 
-
 fn kref_init(kref: *mut kref) {
-refcount_set(unsafe { core::ptr::addr_of_mut!((*kref).refcount) }, 1i32);
+    refcount_set(unsafe { core::ptr::addr_of_mut!((*kref).refcount) }, 1i32);
 }
 
 fn kref_get(kref: *mut kref) {
-refcount_inc(unsafe { core::ptr::addr_of_mut!((*kref).refcount) });
+    refcount_inc(unsafe { core::ptr::addr_of_mut!((*kref).refcount) });
 }
 
 fn kref_put(kref: *mut kref, release: Option<unsafe extern "C" fn(*mut kref)>) -> i32 {
-if refcount_dec_and_test(unsafe { core::ptr::addr_of_mut!((*kref).refcount) }) {
-unsafe { release.unwrap()(kref) };
-return 1;
-}
-0
+    if refcount_dec_and_test(unsafe { core::ptr::addr_of_mut!((*kref).refcount) }) {
+        unsafe { release.unwrap()(kref) };
+        return 1;
+    }
+    0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4304,7 +4699,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -4313,16 +4707,13 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4332,12 +4723,9 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4345,14 +4733,12 @@ struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4363,14 +4749,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4380,14 +4764,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4396,14 +4778,12 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_data {
     phash: futex_mm_phash,
     unlock: futex_unlock_cs_ranges,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4412,7 +4792,6 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
@@ -4420,20 +4799,17 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4443,7 +4819,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -4451,7 +4826,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4461,13 +4835,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4476,13 +4848,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4490,7 +4860,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4506,7 +4875,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -4516,7 +4884,6 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
@@ -4524,57 +4891,41 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4583,67 +4934,47 @@ struct rlimit {
     rlim_max: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4652,12 +4983,9 @@ union sigval {
     sival_ptr: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seq_file {
-}
-
+struct seq_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4671,39 +4999,30 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4711,16 +5030,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4731,14 +5048,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4748,7 +5063,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -4757,12 +5071,9 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4776,7 +5087,6 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -4786,14 +5096,12 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4803,7 +5111,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -4812,7 +5119,6 @@ struct posix_cputimers_work {
     scheduled: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4820,12 +5126,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4835,22 +5138,19 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4859,30 +5159,21 @@ struct rseq_ids {
     node_id: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4894,12 +5185,9 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4909,19 +5197,15 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4940,20 +5224,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4962,20 +5243,17 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4985,14 +5263,12 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dma_fence_h_71 {
     extern_lock: *mut spinlock,
     inline_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5002,7 +5278,6 @@ union __SlateRecord_dma_fence_h_92 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -5010,29 +5285,24 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -5083,12 +5353,9 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5102,14 +5369,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5124,7 +5389,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5155,7 +5419,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5188,7 +5451,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -5200,7 +5462,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5222,12 +5483,9 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5236,14 +5494,12 @@ union rcu_special {
     s: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5253,7 +5509,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -5262,7 +5517,6 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
@@ -5270,14 +5524,12 @@ struct __SlateRecord_uprobes_h_44 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_48 {
     reg_offset: u8,
     ilen: u8,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -5287,19 +5539,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5308,7 +5556,6 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
@@ -5316,14 +5563,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5442,16 +5687,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -5535,12 +5780,9 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 // Per process flags
 // I'm a virtual CPU
@@ -5568,7 +5810,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -5583,14 +5824,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -5730,9 +5969,7 @@ struct rcu_gp_seq {
 // 	rcu_read_unlock();
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5744,7 +5981,6 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
@@ -5752,12 +5988,9 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5765,7 +5998,6 @@ struct alloc_tag {
     ct: codetag,
     counters: *mut alloc_tag_counters,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5777,7 +6009,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5786,7 +6017,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5797,14 +6027,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5813,22 +6041,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5837,17 +6061,15 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -5857,7 +6079,6 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_406 {
@@ -5865,19 +6086,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5887,7 +6106,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -5895,9 +6113,9 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
 fn _msecs_to_jiffies(m: u32) -> u64 {
-((m as i64).wrapping_add(1000 / 1000).wrapping_sub(1) / (1000 / 1000)) as u64
+    ((m as i64).wrapping_add(MSEC_PER_SEC / (HZ as i64)).wrapping_sub(1)
+        / (MSEC_PER_SEC / (HZ as i64))) as u64
 }
 
 #[repr(C)]
@@ -5907,15 +6125,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5924,17 +6140,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5943,18 +6157,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5963,14 +6175,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5980,14 +6190,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6000,17 +6208,16 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[inline(always)]
 fn msecs_to_jiffies(m: u32) -> u64 {
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(m) } {
-if (m as i32) < 0 {
-return 4611686018427387902u64;
-}
-return _msecs_to_jiffies(m);
-} else {
-return unsafe { __msecs_to_jiffies(m) };
-}
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(m) } {
+        if (m as i32) < 0 {
+            return MAX_JIFFY_OFFSET!() as u64;
+        }
+        return _msecs_to_jiffies(m);
+    } else {
+        return unsafe { __msecs_to_jiffies(m) };
+    }
 }
 
 // Add a ktime_t variable and a scalar nanosecond value.
@@ -6019,21 +6226,21 @@ return unsafe { __msecs_to_jiffies(m) };
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 fn ktime_compare(cmp1: i64, cmp2: i64) -> i32 {
-if cmp1 < cmp2 {
-return 1i32.wrapping_neg();
-}
-if cmp1 > cmp2 {
-return 1;
-}
-0
+    if cmp1 < cmp2 {
+        return -1;
+    }
+    if cmp1 > cmp2 {
+        return 1;
+    }
+    0
 }
 
 fn ktime_before(cmp1: i64, cmp2: i64) -> bool {
-ktime_compare(cmp1, cmp2) < 0
+    ktime_compare(cmp1, cmp2) < 0
 }
 
 #[repr(C)]
@@ -6044,7 +6251,6 @@ union __SlateRecord_mm_types_h_830 {
     map_kernel: __SlateRecord_mm_types_h_841,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_831 {
@@ -6054,14 +6260,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6072,44 +6276,44 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 fn ktime_divns(kt: i64, div: i64) -> i64 {
-// 32-bit implementation cannot handle negative divisors,
-// so catch them on 64bit as well.
-let mut __v0: i64;
-let __ret_warn_on: i32 = (div < 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("117: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 117b - ., 3; .popsection\n# {0}", const 117 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_ktime_divns_1, sym __slate_asm_string_ktime_divns_2, const 152 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("118: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 118b - ., 4; .popsection\n# {0}", const 118 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-kt / div
+    // 32-bit implementation cannot handle negative divisors,
+    // so catch them on 64bit as well.
+    let __ret_warn_on: i32 = (div < 0) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "117: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 117b - ., 3; .popsection\n# {0}",
+                const 117i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_ktime_divns_0,
+                sym __slate_asm_string_ktime_divns_1,
+                const 152i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "118: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 118b - ., 4; .popsection\n# {0}",
+                const 118i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    kt / div
 }
 
 fn ktime_to_ms(kt: i64) -> i64 {
-ktime_divns(kt, 1000000i64)
+    ktime_divns(kt, NSEC_PER_MSEC)
 }
 
 fn ktime_ms_delta(later: i64, earlier: i64) -> i64 {
-ktime_to_ms(ktime_sub!(later, earlier))
+    ktime_to_ms(ktime_sub!(later, earlier))
 }
 
 #[repr(C)]
@@ -6119,7 +6323,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -6127,20 +6330,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6148,7 +6347,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6163,18 +6361,13 @@ struct dma_fence {
     error: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6187,11 +6380,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -6203,7 +6396,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -6224,47 +6417,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6278,32 +6464,34 @@ struct dma_fence_ops {
     set_deadline: Option<unsafe extern "C" fn(*mut dma_fence, i64)>,
 }
 
-
 fn dma_fence_put(fence: *mut dma_fence) {
-if !fence.is_null() {
-kref_put(unsafe { core::ptr::addr_of_mut!((*fence).refcount) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut kref)>>(dma_fence_release as *const ()) });
-}
+    if !::slate_support::opaque_is_null(fence) {
+        unsafe {
+            kref_put(
+                core::ptr::addr_of_mut!((*fence).refcount),
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut kref)>>(
+                    dma_fence_release as *const (),
+                ),
+            )
+        };
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 fn dma_fence_wait(fence: *mut dma_fence, intr: bool) -> i64 {
-let mut ret: i64 = 0;
-// Since dma_fence_wait_timeout cannot timeout with
-// MAX_SCHEDULE_TIMEOUT, only valid return values are
-// -ERESTARTSYS and MAX_SCHEDULE_TIMEOUT.
-ret = unsafe { dma_fence_wait_timeout(fence, intr, 9223372036854775807i64) };
-if ret < 0 { ret } else { 0 }
+    let mut ret: i64 = 0;
+    // Since dma_fence_wait_timeout cannot timeout with
+    // MAX_SCHEDULE_TIMEOUT, only valid return values are
+    // -ERESTARTSYS and MAX_SCHEDULE_TIMEOUT.
+    ret = unsafe { dma_fence_wait_timeout(fence, intr, MAX_SCHEDULE_TIMEOUT) };
+    if ret < 0 { ret } else { 0 }
 }
 
 // 256 bytes including ->parent
@@ -6317,17 +6505,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6336,7 +6522,6 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
@@ -6344,17 +6529,17 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 fn init_completion(x: *mut completion) {
-unsafe {
-(*x).done = 0;
-}
-loop {
-unsafe { __init_swait_queue_head(core::ptr::addr_of_mut!((*x).wait), c"&x->wait".as_ptr() as *const u8, core::ptr::addr_of_mut!(__key__87)) };
-if true {
-break;
-}
-}
+    unsafe {
+        (*x).done = 0;
+    }
+    unsafe {
+        __init_swait_queue_head(
+            core::ptr::addr_of_mut!((*x).wait),
+            c"&x->wait".as_ptr() as *const u8,
+            core::ptr::addr_of_mut!(__key__87),
+        )
+    };
 }
 
 static mut __key__87: lock_class_key = unsafe { core::mem::zeroed() };
@@ -6368,18 +6553,14 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_master {
-}
+struct drm_master {}
 
-
-fn __init_work(work: *mut work_struct, onstack: i32) {
-}
+fn __init_work(work: *mut work_struct, onstack: i32) {}
 
 fn queue_work(wq: *mut workqueue_struct, work: *mut work_struct) -> bool {
-unsafe { queue_work_on(64i32, wq, work) }
+    unsafe { queue_work_on(WORK_CPU_UNBOUND as i32, wq, work) }
 }
 
 #[repr(C)]
@@ -6393,14 +6574,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6424,7 +6603,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -6436,7 +6614,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6459,7 +6636,7 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
@@ -6467,12 +6644,9 @@ struct srcu_usage {
     srcu_ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6484,7 +6658,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct notifier_block {
@@ -6492,7 +6665,6 @@ struct notifier_block {
     next: *mut notifier_block,
     priority: i32,
 }
-
 
 // Suits me
 // Don't call further
@@ -6505,7 +6677,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -6513,7 +6684,6 @@ struct arch_uprobe_task {
     saved_trap_nr: u32,
     saved_tf: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6523,24 +6693,17 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6558,12 +6721,9 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6571,7 +6731,6 @@ struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6588,13 +6747,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6605,7 +6762,6 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -6614,12 +6770,11 @@ union __SlateRecord_kernfs_h_221 {
     attr: kernfs_elem_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -6627,43 +6782,37 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6674,19 +6823,15 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6695,14 +6840,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6711,7 +6854,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6722,15 +6864,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits412U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6741,13 +6881,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6764,7 +6903,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -6774,15 +6913,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6790,7 +6927,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -6807,12 +6943,9 @@ struct ww_mutex {
     ctx: *mut ww_acquire_ctx,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6824,16 +6957,23 @@ struct ww_acquire_ctx {
     is_wait_die: u16,
 }
 
+impl ww_acquire_ctx {
+    const ZERO: Self = Self {
+        task: core::ptr::null_mut(),
+        stamp: 0u64,
+        acquired: 0u32,
+        wounded: 0u16,
+        is_wait_die: 0u16,
+    };
+}
 
 fn ww_mutex_is_locked(lock: *mut ww_mutex) -> bool {
-ww_mutex_base_is_locked!(unsafe { core::ptr::addr_of_mut!((*lock).base) })
+    unsafe { ww_mutex_base_is_locked!(core::ptr::addr_of_mut!((*lock).base)) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6846,6 +6986,16 @@ struct drm_modeset_acquire_ctx {
     interruptible: bool,
 }
 
+impl drm_modeset_acquire_ctx {
+    const ZERO: Self = Self {
+        ww_ctx: ww_acquire_ctx::ZERO,
+        contended: core::ptr::null_mut(),
+        stack_depot: 0u32,
+        locked: list_head::ZERO,
+        trylock_only: false,
+        interruptible: false,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6854,9 +7004,8 @@ struct drm_modeset_lock {
     head: list_head,
 }
 
-
 fn drm_modeset_is_locked(lock: *mut drm_modeset_lock) -> bool {
-ww_mutex_is_locked(unsafe { core::ptr::addr_of_mut!((*lock).mutex) })
+    ww_mutex_is_locked(unsafe { core::ptr::addr_of_mut!((*lock).mutex) })
 }
 
 // DRM_MODESET_LOCK_ALL_BEGIN - Helper to acquire modeset locks
@@ -6908,7 +7057,6 @@ struct drm_mode_object {
     free_cb: Option<unsafe extern "C" fn(*mut kref)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_object_properties {
@@ -6917,7 +7065,6 @@ struct drm_object_properties {
     values: [u64; 64],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xarray {
@@ -6925,7 +7072,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -6937,7 +7083,6 @@ struct idr {
     idr_next: u32,
 }
 
-
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
 // Set the IDR flag and the IDR_FREE tag
@@ -6946,7 +7091,6 @@ struct idr {
 struct ida {
     xa: xarray,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6957,13 +7101,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6974,14 +7116,12 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6993,12 +7133,11 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -7012,7 +7151,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7030,7 +7168,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits474U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7050,12 +7187,9 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7067,7 +7201,6 @@ struct kobj_ns_type_operations {
     initial_ns: Option<unsafe extern "C" fn() -> *const ns_common>,
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7081,8 +7214,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -7101,7 +7234,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_58 {
@@ -7109,14 +7241,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7129,12 +7259,9 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_vec {
-}
-
+struct bio_vec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7144,14 +7271,12 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7163,7 +7288,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7178,14 +7302,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -7201,7 +7323,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits476U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -7210,9 +7331,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7224,12 +7344,9 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7238,7 +7355,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7249,12 +7365,9 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7262,18 +7375,13 @@ struct pm_message {
     event: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7303,12 +7411,9 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7316,7 +7421,6 @@ struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7335,8 +7439,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits501U2,
     links_count: u32,
     request: u32,
@@ -7354,7 +7458,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits501U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
@@ -7362,14 +7465,12 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
     desc_len: u16,
     desc: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7382,7 +7483,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7411,7 +7511,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -7419,12 +7518,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7433,14 +7529,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7452,7 +7546,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -7460,14 +7553,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7482,10 +7573,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7494,20 +7584,16 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7517,7 +7603,6 @@ struct __SlateRecord_pid_h_62 {
     stashed: *mut dentry,
     attr: *mut pidfs_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7532,14 +7617,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7555,14 +7638,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7571,41 +7652,32 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7614,14 +7686,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7634,7 +7704,6 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct shrink_control {
@@ -7645,15 +7714,13 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7668,9 +7735,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7680,21 +7746,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7703,13 +7766,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -7721,13 +7782,11 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7736,7 +7795,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -7744,7 +7802,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7756,7 +7813,6 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
@@ -7764,18 +7820,13 @@ union key_payload {
     data: [*mut (); 4],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct backing_dev_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backing_dev_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct block_device {
-}
-
+struct block_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7785,60 +7836,41 @@ struct key_restriction {
     keytype: *mut key_type,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct writeback_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct writeback_control {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7851,8 +7883,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -7863,29 +7895,26 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7894,7 +7923,6 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
@@ -7902,19 +7930,18 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -7934,7 +7961,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -7946,7 +7972,6 @@ struct upid {
     ns: *mut pid_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
@@ -7954,14 +7979,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7977,12 +8000,9 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7990,7 +8010,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8001,24 +8020,26 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -8029,7 +8050,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8043,7 +8063,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -8051,79 +8070,59 @@ struct cpu_itimer {
     incr: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8131,12 +8130,9 @@ struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8145,15 +8141,13 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8162,14 +8156,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8178,12 +8170,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8191,7 +8180,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8202,18 +8190,15 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -8228,7 +8213,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits289U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -8278,21 +8263,23 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_414() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_414() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
@@ -8302,14 +8289,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8320,28 +8305,21 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8352,7 +8330,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -8360,16 +8337,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8377,7 +8352,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8393,7 +8367,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -8401,7 +8374,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8417,7 +8389,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -8427,14 +8398,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8449,7 +8419,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -8461,11 +8430,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8473,7 +8441,6 @@ union __SlateRecord_dynamic_debug_h_55 {
     dd_key_true: static_key_true,
     dd_key_false: static_key_false,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8496,7 +8463,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -8512,7 +8478,6 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
@@ -8520,12 +8485,9 @@ struct qc_state {
     s_state: [qc_type_state; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8539,7 +8501,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8557,7 +8518,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -8566,7 +8526,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8578,36 +8537,25 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8618,7 +8566,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8653,19 +8600,15 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8687,7 +8630,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -8708,7 +8651,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -8717,7 +8660,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -8738,41 +8681,31 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
 // Update the on-disk [acm]times lazily
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8781,14 +8714,12 @@ union __SlateRecord_device_h_108 {
     show_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *mut u8) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_device_h_114 {
     store: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>,
     store_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *const u8, u64) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8797,7 +8728,6 @@ struct qstr {
     name: *const u8,
 }
 
-
 // 192 bytes
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8805,7 +8735,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8828,7 +8757,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -8849,7 +8777,6 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -8857,18 +8784,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8877,7 +8799,6 @@ struct path {
     dentry: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct delayed_call {
@@ -8885,15 +8806,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8902,14 +8821,12 @@ struct __SlateRecord_hdmi_h_214 {
     y: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_217 {
     x: u16,
     y: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8920,36 +8837,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_435() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_435() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -8958,7 +8874,7 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits640U0,
@@ -8966,13 +8882,11 @@ struct percpu_ref_data {
     r#ref: *mut percpu_ref,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_hdmi_h_406 {
     hdmi_type1: hdr_static_metadata,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8980,7 +8894,6 @@ struct percpu_ref {
     percpu_count_ptr: u64,
     data: *mut percpu_ref_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8991,12 +8904,9 @@ struct __SlateRecord_hdmi_h_419 {
     oui: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -9004,28 +8914,40 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[repr(C)]
@@ -9035,7 +8957,6 @@ union __SlateRecord_memremap_h_143 {
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_memremap_h_145 {
@@ -9043,12 +8964,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9060,7 +8978,6 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
@@ -9068,152 +8985,142 @@ union __SlateRecord_mm_h_768 {
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct cgroup_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct time_namespace {
-}
-
+struct time_namespace {}
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_441() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("442: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 442b - ., 3; .popsection\n# {0}", const 442 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_441() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "442: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 442b - ., 3; .popsection\n# {0}",
+                const 442i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -9225,19 +9132,22 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // Returns: Newly allocated pointer to (first) @TYPE of @COUNT-many
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
-fn _kmalloc_array_noprof(n: u64, size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-let mut bytes: u64 = 0;
-if unlikely__2!(check_mul_overflow!(n, size, core::ptr::addr_of_mut!(bytes))) != 0 {
-return core::ptr::null_mut::<()>();
-}
-_kmalloc_noprof(bytes, flags, token)
+fn _kmalloc_array_noprof(
+    n: u64,
+    size: u64,
+    flags: u32,
+    token: __SlateRecord_slab_h_532,
+) -> *mut () {
+    let mut bytes: u64 = 0;
+    if unlikely__2!(check_mul_overflow!(n, size, core::ptr::addr_of_mut!(bytes))) != 0 {
+        return core::ptr::null_mut::<()>();
+    }
+    _kmalloc_noprof(bytes, flags, token)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9245,23 +9155,19 @@ struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_pin {
-}
-
+struct fs_pin {}
 
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -9288,7 +9194,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9302,7 +9207,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9327,7 +9231,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -9335,7 +9238,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -9346,13 +9249,11 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9362,8 +9263,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -9394,12 +9295,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -9410,7 +9311,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -9420,11 +9320,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9437,7 +9336,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9460,39 +9358,28 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_privacy_screen {
-}
-
+struct drm_privacy_screen {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_edid {
-}
-
+struct drm_edid {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hdmi_codec_daifmt {
-}
-
+struct hdmi_codec_daifmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hdmi_codec_params {
-}
-
+struct hdmi_codec_params {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i2c_adapter {
-}
-
+struct i2c_adapter {}
 
 // Multigrain timestamps
 //
@@ -9509,7 +9396,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9550,7 +9436,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9582,7 +9467,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -9617,7 +9501,6 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
@@ -9625,13 +9508,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9640,7 +9521,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9664,7 +9544,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -9676,7 +9555,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -9685,7 +9563,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9699,14 +9576,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9716,7 +9591,6 @@ struct __SlateRecord_drm_connector_h_1088 {
     spd: drm_connector_hdmi_infoframe,
     hdmi: drm_connector_hdmi_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9728,13 +9602,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9747,14 +9619,12 @@ struct _ddebug {
     key: __SlateRecord_dynamic_debug_h_55,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9765,7 +9635,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -9775,7 +9644,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9788,14 +9656,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9806,7 +9672,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9816,7 +9681,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9878,9 +9742,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9891,12 +9754,9 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct platform_device {
-}
-
+struct platform_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9907,14 +9767,12 @@ struct of_device_id {
     data: *const (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_connector_h_2062 {
     lock: mutex,
     audio: drm_connector_hdmi_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9941,12 +9799,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9954,11 +9809,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9968,7 +9822,6 @@ struct device_attribute {
     __slate_anon_2: __SlateRecord_device_h_114,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_dma_parameters {
@@ -9976,7 +9829,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9987,14 +9839,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10005,7 +9855,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10050,7 +9899,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -10075,7 +9923,6 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits498U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_any_infoframe {
@@ -10084,24 +9931,17 @@ struct hdmi_any_infoframe {
     length: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_vma_offset_manager {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vma_offset_manager {
-}
-
+struct drm_vram_mm {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vram_mm {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_fb_helper {
-}
-
+struct drm_fb_helper {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10110,7 +9950,6 @@ struct __SlateRecord_drm_device_h_113 {
     final_kfree: *mut (),
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10137,7 +9976,6 @@ struct hdmi_avi_infoframe {
     right_bar: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_drm_infoframe {
@@ -10154,7 +9992,6 @@ struct hdmi_drm_infoframe {
     max_fall: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_spd_infoframe {
@@ -10165,7 +10002,6 @@ struct hdmi_spd_infoframe {
     product: [u8; 16],
     sdi: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10183,7 +10019,6 @@ struct hdmi_audio_infoframe {
     downmix_inhibit: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_vendor_infoframe {
@@ -10196,7 +10031,6 @@ struct hdmi_vendor_infoframe {
     s3d_ext_data: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdr_static_metadata {
@@ -10207,7 +10041,6 @@ struct hdr_static_metadata {
     min_cll: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdr_sink_metadata {
@@ -10215,14 +10048,12 @@ struct hdr_sink_metadata {
     __slate_anon_1: __SlateRecord_hdmi_h_406,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union hdmi_vendor_any_infoframe {
     any: __SlateRecord_hdmi_h_419,
     hdmi: hdmi_vendor_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10235,7 +10066,6 @@ union hdmi_infoframe {
     drm: hdmi_drm_infoframe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vmem_altmap {
@@ -10247,12 +10077,9 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_self_refresh_data {
-}
-
+struct drm_self_refresh_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10262,7 +10089,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10278,7 +10104,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -10296,7 +10121,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10318,7 +10142,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -10379,14 +10202,12 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_root {
     ns_rb: rb_root,
     ns_list_head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10395,18 +10216,16 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10419,7 +10238,6 @@ struct ns_common {
     __slate_anon_5: ns_tree,
     ns_rcu: callback_head,
 }
-
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -10444,7 +10262,6 @@ struct pid_namespace {
     work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_clip_rect {
@@ -10454,14 +10271,12 @@ struct drm_clip_rect {
     y2: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_event {
     r#type: u32,
     length: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10474,7 +10289,6 @@ struct drm_event_vblank {
     crtc_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_event_crtc_sequence {
@@ -10484,10 +10298,6 @@ struct drm_event_crtc_sequence {
     sequence: u64,
 }
 
-
-// DPMS flags
-//
-// bit compatible with the xorg definitions.
 // Link Status options
 // extended-types: rather than continue to consume a bit per type,
 // grab a chunk of the bits to use as integer type id.
@@ -10505,21 +10315,6 @@ struct drm_mode_fb_cmd2 {
     modifier: [u64; 4],
 }
 
-
-// DRM_MODE_PAGE_FLIP_ASYNC
-//
-// Request that the page-flip is performed as soon as possible, ie. with no
-// delay due to waiting for vblank. This may cause tearing to be visible on
-// the screen.
-//
-// When used with atomic uAPI, the driver will return an error if the hardware
-// doesn't support performing an asynchronous page-flip for this update.
-// User-space should handle this, e.g. by falling back to a regular page-flip.
-//
-// Note, some hardware might need to perform one last synchronous page-flip
-// before being able to switch to asynchronous page-flips. As an exception,
-// the driver will return success even though that first page-flip is not
-// asynchronous.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_create_dumb {
@@ -10531,7 +10326,6 @@ struct drm_mode_create_dumb {
     pitch: u32,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10546,7 +10340,6 @@ struct drm_property {
     enum_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_property_blob {
@@ -10558,14 +10351,12 @@ struct drm_property_blob {
     data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_scrambling {
     supported: bool,
     low_rates: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10575,12 +10366,9 @@ struct drm_scdc {
     scrambling: drm_scrambling,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cec_msg {
-}
-
+struct cec_msg {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10596,7 +10384,6 @@ struct drm_hdmi_dsc_cap {
     total_chunk_kbytes: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_hdmi_info {
@@ -10609,7 +10396,6 @@ struct drm_hdmi_info {
     dsc_cap: drm_hdmi_dsc_cap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_monitor_range_info {
@@ -10617,36 +10403,25 @@ struct drm_monitor_range_info {
     max_vfreq: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_fb_helper_surface_size {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_fb_helper_surface_size {
-}
-
+struct drm_gem_object {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_gem_object {
-}
-
+struct dma_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dma_buf {
-}
-
+struct dma_buf_attachment {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dma_buf_attachment {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_ioctl_desc {
-}
-
+struct drm_ioctl_desc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10655,14 +10430,12 @@ union __SlateRecord_drm_fourcc_h_77 {
     char_per_block: [u8; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_luminance_range_info {
     min_luminance: u32,
     max_luminance: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10673,7 +10446,6 @@ struct drm_amd_vsdb_info {
     luminance_range1: drm_luminance_range_info,
     luminance_range2: drm_luminance_range_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10712,7 +10484,6 @@ struct drm_display_info {
     panel_type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_tv_margins {
@@ -10721,7 +10492,6 @@ struct drm_connector_tv_margins {
     right: u32,
     top: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10739,14 +10509,12 @@ struct drm_tv_connector_state {
     hue: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_iosys_map_h_110 {
     vaddr_iomem: *mut (),
     vaddr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10755,14 +10523,12 @@ struct __SlateRecord_drm_print_h_181 {
     counter: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_infoframe {
     data: hdmi_infoframe,
     set: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10774,7 +10540,6 @@ struct drm_connector_hdmi_state {
     output_format: u32,
     tmds_char_rate: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10802,7 +10567,6 @@ struct drm_connector_state {
     hdmi: drm_connector_hdmi_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_audio_funcs {
@@ -10812,14 +10576,12 @@ struct drm_connector_hdmi_audio_funcs {
     mute_stream: Option<unsafe extern "C" fn(*mut drm_connector, bool, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_cec_funcs {
     phys_addr_invalidate: Option<unsafe extern "C" fn(*mut drm_connector)>,
     phys_addr_set: Option<unsafe extern "C" fn(*mut drm_connector, u16)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10829,14 +10591,12 @@ union __SlateRecord_drm_vblank_h_59 {
     seq: drm_event_crtc_sequence,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_infoframe_funcs {
     clear_infoframe: Option<unsafe extern "C" fn(*mut drm_connector) -> i32>,
     write_infoframe: Option<unsafe extern "C" fn(*mut drm_connector, *const u8, u64) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10850,6 +10610,69 @@ struct drm_connector_hdmi_funcs {
     spd: drm_connector_infoframe_funcs,
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const REFCOUNT_ADD_OVF: u32 = 1;
+
+const REFCOUNT_ADD_UAF: u32 = 2;
+
+const REFCOUNT_SUB_UAF: u32 = 3;
+
+const WORK_OFFQ_POOL_SHIFT: u32 = 21;
+
+const WORK_OFFQ_POOL_BITS: u32 = 31;
+
+const WORK_CPU_UNBOUND: u32 = 64;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const DRM_CONNECTOR_UNREGISTERED: u32 = 2;
+
+const DRM_OUTPUT_COLOR_FORMAT_RGB444: u32 = 0;
+
+const DRM_OUTPUT_COLOR_FORMAT_YCBCR444: u32 = 1;
+
+const DRM_OUTPUT_COLOR_FORMAT_YCBCR422: u32 = 2;
+
+const DRM_OUTPUT_COLOR_FORMAT_YCBCR420: u32 = 3;
+
+const DRM_OUTPUT_COLOR_FORMAT_COUNT: u32 = 4;
+
+const MODE_OK: i32 = 0;
+
+const DRM_PLANE_TYPE_PRIMARY: u32 = 1;
+
+const DRIVER_GEM: u32 = 1;
+
+const DRIVER_ATOMIC: u32 = 16;
+
+const DRM_UT_CORE: u32 = 0;
+
+const DRM_UT_KMS: u32 = 2;
+
+const DRM_UT_ATOMIC: u32 = 4;
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -10945,30 +10768,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits101U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits120U0 {
@@ -11010,18 +10812,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits100U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits412U0 {
@@ -11178,6 +10971,102 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits101U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits100U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_funcs {
@@ -11200,7 +11089,6 @@ struct drm_connector_funcs {
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_connector, *mut dentry)>,
     color_format: Option<unsafe extern "C" fn(*const drm_connector_state) -> u32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11226,7 +11114,6 @@ struct drm_cmdline_mode {
     tv_mode_specified: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_audio {
@@ -11239,7 +11126,6 @@ struct drm_connector_hdmi_audio {
     dai_port: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi {
@@ -11250,7 +11136,6 @@ struct drm_connector_hdmi {
     infoframes: __SlateRecord_drm_connector_h_2062,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_cec {
@@ -11258,7 +11143,6 @@ struct drm_connector_cec {
     funcs: *const drm_connector_cec_funcs,
     data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11337,24 +11221,24 @@ struct drm_connector {
     cec: drm_connector_cec,
 }
 
-
 fn drm_connector_index(connector: *const drm_connector) -> u32 {
-unsafe { (*connector).index }
+    unsafe { (*connector).index }
 }
 
 fn drm_connector_is_unregistered(connector: *mut drm_connector) -> bool {
-let mut __v0: u32;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_552() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*connector).registration_state) as *const u32) };
-(__v0 as u32) == 2
+    let mut __v0: u32;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_552() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*connector).registration_state) as *const u32,
+        )
+    };
+    __v0 == DRM_CONNECTOR_UNREGISTERED
 }
 
 #[repr(C)]
@@ -11366,7 +11250,6 @@ struct drm_tile_group {
     group_data: [u8; 9],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_list_iter {
@@ -11374,6 +11257,12 @@ struct drm_connector_list_iter {
     conn: *mut drm_connector,
 }
 
+impl drm_connector_list_iter {
+    const ZERO: Self = Self {
+        dev: core::ptr::null_mut(),
+        conn: core::ptr::null_mut(),
+    };
+}
 
 // drm_for_each_connector_iter - connector_list iterator macro
 // @connector: &struct drm_connector pointer used as cursor
@@ -11421,7 +11310,6 @@ struct drm_display_mode {
     picture_aspect_ratio: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_config_funcs {
@@ -11434,7 +11322,6 @@ struct drm_mode_config_funcs {
     atomic_state_clear: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
     atomic_state_free: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11551,7 +11438,6 @@ struct drm_mode_config {
     helper_private: *const drm_mode_config_helper_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_device {
@@ -11572,7 +11458,7 @@ struct drm_device {
     anon_inode: *mut inode,
     unique: *mut u8,
     master_mutex: mutex,
-    open_count: __SlateRecord_types_h_190,
+    open_count: __SlateRecord_types_h_188,
     filelist_mutex: mutex,
     filelist: list_head,
     filelist_internal: list_head,
@@ -11598,14 +11484,12 @@ struct drm_device {
     gem_lru_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kmsg_dump_detail {
     reason: u32,
     description: *const u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11616,7 +11500,6 @@ struct kmsg_dumper {
     registered: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_rect {
@@ -11626,9 +11509,9 @@ struct drm_rect {
     y2: i32,
 }
 
-
 fn drm_rect_equals(r1: *const drm_rect, r2: &drm_rect) -> bool {
-(unsafe { (*r1).x1 }) == unsafe { (*(r2 as *const drm_rect)).x1 } && (unsafe { (*r1).x2 }) == unsafe { (*(r2 as *const drm_rect)).x2 } && (unsafe { (*r1).y1 }) == unsafe { (*(r2 as *const drm_rect)).y1 } && (unsafe { (*r1).y2 }) == unsafe { (*(r2 as *const drm_rect)).y2 }
+    (unsafe { (*r1).x1 }) == (*r2).x1 && (unsafe { (*r1).x2 }) == (*r2).x2
+        && (unsafe { (*r1).y1 }) == (*r2).y1 && (unsafe { (*r1).y2 }) == (*r2).y2
 }
 
 #[repr(C)]
@@ -11667,15 +11550,28 @@ struct drm_plane_state {
     __slate_bits_0: __slate_bits::__SlateBits880U0,
 }
 
-
 fn drm_plane_state_src(state: *const drm_plane_state) -> drm_rect {
-let src: drm_rect = drm_rect { x1: (unsafe { (*state).src_x }) as i32, y1: (unsafe { (*state).src_y }) as i32, x2: unsafe { (*state).src_x }.wrapping_add(unsafe { (*state).src_w }) as i32, y2: unsafe { (*state).src_y }.wrapping_add(unsafe { (*state).src_h }) as i32 };
-return src;
+    let src: drm_rect = unsafe {
+        drm_rect {
+            x1: (*state).src_x as i32,
+            y1: (*state).src_y as i32,
+            x2: (*state).src_x.wrapping_add((*state).src_w) as i32,
+            y2: (*state).src_y.wrapping_add((*state).src_h) as i32,
+        }
+    };
+    return src;
 }
 
 fn drm_plane_state_dest(state: *const drm_plane_state) -> drm_rect {
-let dest: drm_rect = drm_rect { x1: unsafe { (*state).crtc_x }, y1: unsafe { (*state).crtc_y }, x2: ((unsafe { (*state).crtc_x }) as u32).wrapping_add(unsafe { (*state).crtc_w }) as i32, y2: ((unsafe { (*state).crtc_y }) as u32).wrapping_add(unsafe { (*state).crtc_h }) as i32 };
-return dest;
+    let dest: drm_rect = unsafe {
+        drm_rect {
+            x1: (*state).crtc_x,
+            y1: (*state).crtc_y,
+            x2: ((*state).crtc_x as u32).wrapping_add((*state).crtc_w) as i32,
+            y2: ((*state).crtc_y as u32).wrapping_add((*state).crtc_h) as i32,
+        }
+    };
+    return dest;
 }
 
 #[repr(C)]
@@ -11697,7 +11593,6 @@ struct drm_plane_funcs {
     format_mod_supported: Option<unsafe extern "C" fn(*mut drm_plane, u32, u64) -> bool>,
     format_mod_supported_async: Option<unsafe extern "C" fn(*mut drm_plane, u32, u64) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11735,13 +11630,12 @@ struct drm_plane {
     kmsg_panic: kmsg_dumper,
 }
 
-
 fn drm_plane_index(plane: *const drm_plane) -> u32 {
-unsafe { (*plane).index }
+    unsafe { (*plane).index }
 }
 
 fn drm_plane_mask(plane: *const drm_plane) -> u32 {
-(1i32 << drm_plane_index(plane)) as u32
+    (1i32 << drm_plane_index(plane)) as u32
 }
 
 // drm_for_each_plane_mask - iterate over planes specified by bitmask
@@ -11763,7 +11657,6 @@ struct drm_crtc_crc_entry {
     crcs: [u32; 10],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_crtc_crc {
@@ -11777,7 +11670,6 @@ struct drm_crtc_crc {
     values_cnt: u64,
     wq: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11808,7 +11700,6 @@ struct drm_crtc_state {
     state: *mut drm_atomic_commit,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_crtc_funcs {
@@ -11838,7 +11729,6 @@ struct drm_crtc_funcs {
     disable_vblank: Option<unsafe extern "C" fn(*mut drm_crtc)>,
     get_vblank_timestamp: Option<unsafe extern "C" fn(*mut drm_crtc, *mut i32, *mut i64, bool) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11878,7 +11768,6 @@ struct drm_crtc {
     self_refresh_data: *mut drm_self_refresh_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_set {
@@ -11891,13 +11780,12 @@ struct drm_mode_set {
     num_connectors: u64,
 }
 
-
 fn drm_crtc_index(crtc: *const drm_crtc) -> u32 {
-unsafe { (*crtc).index }
+    unsafe { (*crtc).index }
 }
 
 fn drm_crtc_mask(crtc: *const drm_crtc) -> u32 {
-(1i32 << drm_crtc_index(crtc)) as u32
+    (1i32 << drm_crtc_index(crtc)) as u32
 }
 
 // drm_for_each_crtc - iterate over all CRTCs
@@ -11918,7 +11806,6 @@ struct drm_crtc_commit {
     abort_completion: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_colorops_state {
@@ -11928,7 +11815,6 @@ struct __drm_colorops_state {
     new_state: *mut drm_colorop_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_planes_state {
@@ -11937,7 +11823,6 @@ struct __drm_planes_state {
     old_state: *mut drm_plane_state,
     new_state: *mut drm_plane_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11951,7 +11836,6 @@ struct __drm_crtcs_state {
     last_vblank_count: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_connnectors_state {
@@ -11962,7 +11846,6 @@ struct __drm_connnectors_state {
     out_fence_ptr: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_private_state_funcs {
@@ -11971,7 +11854,6 @@ struct drm_private_state_funcs {
     atomic_destroy_state: Option<unsafe extern "C" fn(*mut drm_private_obj, *mut drm_private_state)>,
     atomic_print_state: Option<unsafe extern "C" fn(*mut drm_printer, *const drm_private_state)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11983,14 +11865,12 @@ struct drm_private_obj {
     funcs: *const drm_private_state_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_private_state {
     state: *mut drm_atomic_commit,
     obj: *mut drm_private_obj,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12000,7 +11880,6 @@ struct __drm_private_objs_state {
     old_state: *mut drm_private_state,
     new_state: *mut drm_private_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12020,47 +11899,91 @@ struct drm_atomic_commit {
     commit_work: work_struct,
 }
 
-
 fn drm_crtc_commit_get(commit: *mut drm_crtc_commit) -> *mut drm_crtc_commit {
-kref_get(unsafe { core::ptr::addr_of_mut!((*commit).r#ref) });
-commit
+    kref_get(unsafe { core::ptr::addr_of_mut!((*commit).r#ref) });
+    commit
 }
 
 fn drm_crtc_commit_put(commit: *mut drm_crtc_commit) {
-kref_put(unsafe { core::ptr::addr_of_mut!((*commit).r#ref) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut kref)>>(__drm_crtc_commit_free as *const ()) });
+    unsafe {
+        kref_put(
+            core::ptr::addr_of_mut!((*commit).r#ref),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut kref)>>(
+                __drm_crtc_commit_free as *const (),
+            ),
+        )
+    };
 }
 
 fn drm_atomic_commit_get(state: *mut drm_atomic_commit) -> *mut drm_atomic_commit {
-kref_get(unsafe { core::ptr::addr_of_mut!((*state).r#ref) });
-state
+    kref_get(unsafe { core::ptr::addr_of_mut!((*state).r#ref) });
+    state
 }
 
 fn drm_atomic_commit_put(state: *mut drm_atomic_commit) {
-kref_put(unsafe { core::ptr::addr_of_mut!((*state).r#ref) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut kref)>>(__drm_atomic_commit_free as *const ()) });
+    unsafe {
+        kref_put(
+            core::ptr::addr_of_mut!((*state).r#ref),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut kref)>>(
+                __drm_atomic_commit_free as *const (),
+            ),
+        )
+    };
 }
 
-fn drm_atomic_get_old_crtc_state(state: *const drm_atomic_commit, crtc: *mut drm_crtc) -> *mut drm_crtc_state {
-unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(drm_crtc_index(crtc as *const drm_crtc) as isize)).old_state }
+fn drm_atomic_get_old_crtc_state(
+    state: *const drm_atomic_commit,
+    crtc: *mut drm_crtc,
+) -> *mut drm_crtc_state {
+    unsafe {
+        (*(*state).crtcs
+            .wrapping_offset(drm_crtc_index(crtc as *const drm_crtc) as isize)).old_state
+    }
 }
 
-fn drm_atomic_get_new_crtc_state(state: *const drm_atomic_commit, crtc: *mut drm_crtc) -> *mut drm_crtc_state {
-unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(drm_crtc_index(crtc as *const drm_crtc) as isize)).new_state }
+fn drm_atomic_get_new_crtc_state(
+    state: *const drm_atomic_commit,
+    crtc: *mut drm_crtc,
+) -> *mut drm_crtc_state {
+    unsafe {
+        (*(*state).crtcs
+            .wrapping_offset(drm_crtc_index(crtc as *const drm_crtc) as isize)).new_state
+    }
 }
 
-fn drm_atomic_get_old_plane_state(state: *const drm_atomic_commit, plane: *mut drm_plane) -> *mut drm_plane_state {
-unsafe { (*unsafe { (*state).planes }.wrapping_offset(drm_plane_index(plane as *const drm_plane) as isize)).old_state }
+fn drm_atomic_get_old_plane_state(
+    state: *const drm_atomic_commit,
+    plane: *mut drm_plane,
+) -> *mut drm_plane_state {
+    unsafe {
+        (*(*state).planes
+            .wrapping_offset(
+                drm_plane_index(plane as *const drm_plane) as isize,
+            )).old_state
+    }
 }
 
-fn drm_atomic_get_new_plane_state(state: *const drm_atomic_commit, plane: *mut drm_plane) -> *mut drm_plane_state {
-unsafe { (*unsafe { (*state).planes }.wrapping_offset(drm_plane_index(plane as *const drm_plane) as isize)).new_state }
+fn drm_atomic_get_new_plane_state(
+    state: *const drm_atomic_commit,
+    plane: *mut drm_plane,
+) -> *mut drm_plane_state {
+    unsafe {
+        (*(*state).planes
+            .wrapping_offset(
+                drm_plane_index(plane as *const drm_plane) as isize,
+            )).new_state
+    }
 }
 
-fn drm_atomic_get_new_connector_state(state: *const drm_atomic_commit, connector: *mut drm_connector) -> *mut drm_connector_state {
-let index: i32 = drm_connector_index(connector as *const drm_connector) as i32;
-if index >= unsafe { (*state).num_connector } {
-return core::ptr::null_mut::<drm_connector_state>();
-}
-unsafe { (*unsafe { (*state).connectors }.wrapping_offset(index as isize)).new_state }
+fn drm_atomic_get_new_connector_state(
+    state: *const drm_atomic_commit,
+    connector: *mut drm_connector,
+) -> *mut drm_connector_state {
+    let index: i32 = drm_connector_index(connector as *const drm_connector) as i32;
+    if index >= unsafe { (*state).num_connector } {
+        return core::ptr::null_mut::<drm_connector_state>();
+    }
+    unsafe { (*(*state).connectors.wrapping_offset(index as isize)).new_state }
 }
 
 // for_each_oldnew_connector_in_state - iterate over all connectors in an atomic update
@@ -12197,11 +12120,15 @@ unsafe { (*unsafe { (*state).connectors }.wrapping_offset(index as isize)).new_s
 // old and new state. This is useful in places where the state delta needs
 // to be considered, for example in atomic check functions.
 fn drm_atomic_crtc_needs_modeset(state: *const drm_crtc_state) -> bool {
-((unsafe { (*state).__slate_bits_0.__get_mode_changed() }) as i32) != 0 || ((unsafe { (*state).__slate_bits_0.__get_active_changed() }) as i32) != 0 || ((unsafe { (*state).__slate_bits_0.__get_connectors_changed() }) as i32) != 0
+    unsafe {
+        (*state).__slate_bits_0.__get_mode_changed()
+            || (*state).__slate_bits_0.__get_active_changed()
+            || (*state).__slate_bits_0.__get_connectors_changed()
+    }
 }
 
 fn drm_atomic_crtc_effectively_active(state: *const drm_crtc_state) -> bool {
-(unsafe { (*state).active }) || unsafe { (*state).self_refresh_active }
+    unsafe { (*state).active || (*state).self_refresh_active }
 }
 
 #[repr(C)]
@@ -12210,7 +12137,6 @@ struct drm_bus_cfg {
     format: u32,
     flags: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12221,7 +12147,6 @@ struct drm_bridge_state {
     output_bus_cfg: drm_bus_cfg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_encoder_funcs {
@@ -12231,7 +12156,6 @@ struct drm_encoder_funcs {
     early_unregister: Option<unsafe extern "C" fn(*mut drm_encoder)>,
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_encoder, *mut dentry)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12252,19 +12176,73 @@ struct drm_encoder {
     debugfs_entry: *mut dentry,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check_modeset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check_wb_connector_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check_plane_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check_crtc_primary_plane: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check_planes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_encoder_bridge_disable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_crtc_disable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_encoder_bridge_post_disable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_update_legacy_modeset_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_calc_timestamping_constants: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_crtc_set_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_modeset_disables: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_writebacks: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_encoder_bridge_pre_enable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_crtc_enable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_encoder_bridge_enable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_modeset_enables: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_wait_for_fences: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_wait_for_vblanks: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_wait_for_flip_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_tail: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_tail_rpm: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_async_check: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_async_commit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_setup_commit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_wait_for_dependencies: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_fake_vblank: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_hw_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_cleanup_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_prepare_planes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {31} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_unprepare_planes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {32} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_planes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {33} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_planes_on_crtc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {34} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_disable_planes_on_crtc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {35} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_cleanup_planes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {36} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_swap_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {37} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_update_plane: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {38} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_disable_plane: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {39} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_set_config: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {40} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_disable_all: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {41} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_reset_crtc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {42} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_shutdown: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {43} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_duplicate_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {44} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_suspend: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {45} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_duplicated_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {46} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_resume: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {47} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_page_flip: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {48} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_page_flip_target: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {49} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_bridge_propagate_bus_fmt: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {50} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_bridge_get_hdmi_output_bus_fmts: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {51} ; .previous", sym drm_atomic_helper_check_modeset, sym drm_atomic_helper_check_wb_connector_state, sym drm_atomic_helper_check_plane_state, sym drm_atomic_helper_check_crtc_primary_plane, sym drm_atomic_helper_check_planes, sym drm_atomic_helper_check, sym drm_atomic_helper_commit_encoder_bridge_disable, sym drm_atomic_helper_commit_crtc_disable, sym drm_atomic_helper_commit_encoder_bridge_post_disable, sym drm_atomic_helper_update_legacy_modeset_state, sym drm_atomic_helper_calc_timestamping_constants, sym drm_atomic_helper_commit_crtc_set_mode, sym drm_atomic_helper_commit_modeset_disables, sym drm_atomic_helper_commit_writebacks, sym drm_atomic_helper_commit_encoder_bridge_pre_enable, sym drm_atomic_helper_commit_crtc_enable, sym drm_atomic_helper_commit_encoder_bridge_enable, sym drm_atomic_helper_commit_modeset_enables, sym drm_atomic_helper_wait_for_fences, sym drm_atomic_helper_wait_for_vblanks, sym drm_atomic_helper_wait_for_flip_done, sym drm_atomic_helper_commit_tail, sym drm_atomic_helper_commit_tail_rpm, sym drm_atomic_helper_async_check, sym drm_atomic_helper_async_commit, sym drm_atomic_helper_commit, sym drm_atomic_helper_setup_commit, sym drm_atomic_helper_wait_for_dependencies, sym drm_atomic_helper_fake_vblank, sym drm_atomic_helper_commit_hw_done, sym drm_atomic_helper_commit_cleanup_done, sym drm_atomic_helper_prepare_planes, sym drm_atomic_helper_unprepare_planes, sym drm_atomic_helper_commit_planes, sym drm_atomic_helper_commit_planes_on_crtc, sym drm_atomic_helper_disable_planes_on_crtc, sym drm_atomic_helper_cleanup_planes, sym drm_atomic_helper_swap_state, sym drm_atomic_helper_update_plane, sym drm_atomic_helper_disable_plane, sym drm_atomic_helper_set_config, sym drm_atomic_helper_disable_all, sym drm_atomic_helper_reset_crtc, sym drm_atomic_helper_shutdown, sym drm_atomic_helper_duplicate_state, sym drm_atomic_helper_suspend, sym drm_atomic_helper_commit_duplicated_state, sym drm_atomic_helper_resume, sym drm_atomic_helper_page_flip, sym drm_atomic_helper_page_flip_target, sym drm_atomic_helper_bridge_propagate_bus_fmt, sym drm_atomic_helper_bridge_get_hdmi_output_bus_fmts, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check_modeset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check_wb_connector_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check_plane_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check_crtc_primary_plane: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check_planes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_check: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_encoder_bridge_disable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_crtc_disable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_encoder_bridge_post_disable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_update_legacy_modeset_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_calc_timestamping_constants: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_crtc_set_mode: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_modeset_disables: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_writebacks: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_encoder_bridge_pre_enable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_crtc_enable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_encoder_bridge_enable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_modeset_enables: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_wait_for_fences: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_wait_for_vblanks: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_wait_for_flip_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_tail: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_tail_rpm: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_async_check: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_async_commit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_setup_commit: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_wait_for_dependencies: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {27} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_fake_vblank: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {28} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_hw_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {29} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_cleanup_done: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {30} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_prepare_planes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {31} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_unprepare_planes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {32} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_planes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {33} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_planes_on_crtc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {34} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_disable_planes_on_crtc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {35} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_cleanup_planes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {36} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_swap_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {37} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_update_plane: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {38} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_disable_plane: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {39} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_set_config: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {40} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_disable_all: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {41} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_reset_crtc: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {42} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_shutdown: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {43} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_duplicate_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {44} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_suspend: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {45} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_commit_duplicated_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {46} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_resume: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {47} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_page_flip: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {48} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_page_flip_target: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {49} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_bridge_propagate_bus_fmt: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {50} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_atomic_helper_bridge_get_hdmi_output_bus_fmts: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {51} ; .previous",
+    sym drm_atomic_helper_check_modeset,
+    sym drm_atomic_helper_check_wb_connector_state,
+    sym drm_atomic_helper_check_plane_state,
+    sym drm_atomic_helper_check_crtc_primary_plane,
+    sym drm_atomic_helper_check_planes,
+    sym drm_atomic_helper_check,
+    sym drm_atomic_helper_commit_encoder_bridge_disable,
+    sym drm_atomic_helper_commit_crtc_disable,
+    sym drm_atomic_helper_commit_encoder_bridge_post_disable,
+    sym drm_atomic_helper_update_legacy_modeset_state,
+    sym drm_atomic_helper_calc_timestamping_constants,
+    sym drm_atomic_helper_commit_crtc_set_mode,
+    sym drm_atomic_helper_commit_modeset_disables,
+    sym drm_atomic_helper_commit_writebacks,
+    sym drm_atomic_helper_commit_encoder_bridge_pre_enable,
+    sym drm_atomic_helper_commit_crtc_enable,
+    sym drm_atomic_helper_commit_encoder_bridge_enable,
+    sym drm_atomic_helper_commit_modeset_enables,
+    sym drm_atomic_helper_wait_for_fences,
+    sym drm_atomic_helper_wait_for_vblanks,
+    sym drm_atomic_helper_wait_for_flip_done,
+    sym drm_atomic_helper_commit_tail,
+    sym drm_atomic_helper_commit_tail_rpm,
+    sym drm_atomic_helper_async_check,
+    sym drm_atomic_helper_async_commit,
+    sym drm_atomic_helper_commit,
+    sym drm_atomic_helper_setup_commit,
+    sym drm_atomic_helper_wait_for_dependencies,
+    sym drm_atomic_helper_fake_vblank,
+    sym drm_atomic_helper_commit_hw_done,
+    sym drm_atomic_helper_commit_cleanup_done,
+    sym drm_atomic_helper_prepare_planes,
+    sym drm_atomic_helper_unprepare_planes,
+    sym drm_atomic_helper_commit_planes,
+    sym drm_atomic_helper_commit_planes_on_crtc,
+    sym drm_atomic_helper_disable_planes_on_crtc,
+    sym drm_atomic_helper_cleanup_planes,
+    sym drm_atomic_helper_swap_state,
+    sym drm_atomic_helper_update_plane,
+    sym drm_atomic_helper_disable_plane,
+    sym drm_atomic_helper_set_config,
+    sym drm_atomic_helper_disable_all,
+    sym drm_atomic_helper_reset_crtc,
+    sym drm_atomic_helper_shutdown,
+    sym drm_atomic_helper_duplicate_state,
+    sym drm_atomic_helper_suspend,
+    sym drm_atomic_helper_commit_duplicated_state,
+    sym drm_atomic_helper_resume,
+    sym drm_atomic_helper_page_flip,
+    sym drm_atomic_helper_page_flip_target,
+    sym drm_atomic_helper_bridge_propagate_bus_fmt,
+    sym drm_atomic_helper_bridge_get_hdmi_output_bus_fmts,
+    options(att_syntax),
+);
 
 fn drm_encoder_index(encoder: *const drm_encoder) -> u32 {
-unsafe { (*encoder).index }
+    unsafe { (*encoder).index }
 }
 
 fn drm_encoder_mask(encoder: *const drm_encoder) -> u32 {
-(1i32 << drm_encoder_index(encoder)) as u32
+    (1i32 << drm_encoder_index(encoder)) as u32
 }
 
 fn drm_encoder_crtc_ok(encoder: *mut drm_encoder, crtc: *mut drm_crtc) -> bool {
-(unsafe { (*encoder).possible_crtcs }) & drm_crtc_mask(crtc as *const drm_crtc) != 0
+    (unsafe { (*encoder).possible_crtcs }) & drm_crtc_mask(crtc as *const drm_crtc) != 0
 }
 
 // drm_for_each_encoder_mask - iterate over encoders specified by bitmask
@@ -12294,7 +12272,6 @@ struct drm_crtc_helper_funcs {
     handle_vblank_timeout: Option<unsafe extern "C" fn(*mut drm_crtc) -> bool>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_encoder_helper_funcs {
@@ -12313,7 +12290,6 @@ struct drm_encoder_helper_funcs {
     atomic_check: Option<unsafe extern "C" fn(*mut drm_encoder, *mut drm_crtc_state, *mut drm_connector_state) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_helper_funcs {
@@ -12330,7 +12306,6 @@ struct drm_connector_helper_funcs {
     enable_hpd: Option<unsafe extern "C" fn(*mut drm_connector)>,
     disable_hpd: Option<unsafe extern "C" fn(*mut drm_connector)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12349,7 +12324,6 @@ struct drm_plane_helper_funcs {
     panic_flush: Option<unsafe extern "C" fn(*mut drm_plane)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_config_helper_funcs {
@@ -12357,220 +12331,350 @@ struct drm_mode_config_helper_funcs {
     atomic_commit_setup: Option<unsafe extern "C" fn(*mut drm_atomic_commit) -> i32>,
 }
 
+fn drm_atomic_plane_enabling(
+    old_plane_state: *mut drm_plane_state,
+    new_plane_state: *mut drm_plane_state,
+) -> bool {
+    // When enabling a plane, CRTC and FB should always be set together.
+    // Anything else should be considered a bug in the atomic core, so we
+    // gently warn about it.
+    let __ret_warn_on: i32 = (::slate_support::opaque_is_null(
+        unsafe { (*new_plane_state).crtc },
+    ) && !::slate_support::opaque_is_null(unsafe { (*new_plane_state).fb })
+        || !::slate_support::opaque_is_null(unsafe { (*new_plane_state).crtc })
+            && ::slate_support::opaque_is_null(unsafe { (*new_plane_state).fb })) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "553: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 553b - ., 3; .popsection\n# {0}",
+                const 553i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_atomic_plane_enabling_0,
+                sym __slate_asm_string_drm_atomic_plane_enabling_1,
+                const 258i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "554: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 554b - ., 4; .popsection\n# {0}",
+                const 554i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    ::slate_support::opaque_is_null(unsafe { (*old_plane_state).crtc })
+        && !::slate_support::opaque_is_null(unsafe { (*new_plane_state).crtc })
+}
 
-fn drm_atomic_plane_enabling(old_plane_state: *mut drm_plane_state, new_plane_state: *mut drm_plane_state) -> bool {
-// When enabling a plane, CRTC and FB should always be set together.
-// Anything else should be considered a bug in the atomic core, so we
-// gently warn about it.
-let mut __v0: i64;
-let __ret_warn_on: i32 = (unsafe { (*new_plane_state).crtc }.is_null() && !unsafe { (*new_plane_state).fb }.is_null() || !unsafe { (*new_plane_state).crtc }.is_null() && unsafe { (*new_plane_state).fb }.is_null()) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("553: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 553b - ., 3; .popsection\n# {0}", const 553 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_plane_enabling_1, sym __slate_asm_string_drm_atomic_plane_enabling_2, const 258 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("554: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 554b - ., 4; .popsection\n# {0}", const 554 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-unsafe { (*old_plane_state).crtc }.is_null() && !unsafe { (*new_plane_state).crtc }.is_null()
-}
-
-fn drm_atomic_plane_disabling(old_plane_state: *mut drm_plane_state, new_plane_state: *mut drm_plane_state) -> bool {
-// When disabling a plane, CRTC and FB should always be NULL together.
-// Anything else should be considered a bug in the atomic core, so we
-// gently warn about it.
-let mut __v0: i64;
-let __ret_warn_on: i32 = (unsafe { (*new_plane_state).crtc }.is_null() && !unsafe { (*new_plane_state).fb }.is_null() || !unsafe { (*new_plane_state).crtc }.is_null() && unsafe { (*new_plane_state).fb }.is_null()) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("555: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 555b - ., 3; .popsection\n# {0}", const 555 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_plane_disabling_1, sym __slate_asm_string_drm_atomic_plane_disabling_2, const 285 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("556: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 556b - ., 4; .popsection\n# {0}", const 556 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-!unsafe { (*old_plane_state).crtc }.is_null() && unsafe { (*new_plane_state).crtc }.is_null()
+fn drm_atomic_plane_disabling(
+    old_plane_state: *mut drm_plane_state,
+    new_plane_state: *mut drm_plane_state,
+) -> bool {
+    // When disabling a plane, CRTC and FB should always be NULL together.
+    // Anything else should be considered a bug in the atomic core, so we
+    // gently warn about it.
+    let __ret_warn_on: i32 = (::slate_support::opaque_is_null(
+        unsafe { (*new_plane_state).crtc },
+    ) && !::slate_support::opaque_is_null(unsafe { (*new_plane_state).fb })
+        || !::slate_support::opaque_is_null(unsafe { (*new_plane_state).crtc })
+            && ::slate_support::opaque_is_null(unsafe { (*new_plane_state).fb })) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "555: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 555b - ., 3; .popsection\n# {0}",
+                const 555i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_atomic_plane_disabling_0,
+                sym __slate_asm_string_drm_atomic_plane_disabling_1,
+                const 285i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "556: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 556b - ., 4; .popsection\n# {0}",
+                const 556i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    !::slate_support::opaque_is_null(unsafe { (*old_plane_state).crtc })
+        && ::slate_support::opaque_is_null(unsafe { (*new_plane_state).crtc })
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_bridge_get_hdmi_output_bus_fmts")]
-extern "C" fn drm_atomic_helper_bridge_get_hdmi_output_bus_fmts(bridge: *mut drm_bridge, bridge_state: *mut drm_bridge_state, crtc_state: *mut drm_crtc_state, conn_state: *mut drm_connector_state, num_output_fmts: *mut u32) -> *mut u32 {
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut num_fmts: u32 = 0;
-// bridge->supported_formats is a bit field of BIT(enum drm_output_color_format)
-// values. The smallest hweight that is smaller than or equal to
-// %DRM_OUTPUT_COLOR_FORMAT_COUNT will do for counting set bits here.
-loop {
-if !(!const_true!(false)) {
-unsafe { __compiletime_assert_688() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-let __v3: u32 = if unsafe { __slate_intrinsic_1c5364fcd9da51fe((*bridge).supported_formats) } {
-((((unsafe { (*bridge).supported_formats }) as u64) & 1u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 2u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 4u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 8u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 16u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 32u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 64u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 128u64 != 0) as i32) as u32
-} else {
-__arch_hweight8(unsafe { (*bridge).supported_formats })
-};
-_res = _kmalloc_array_noprof(__v3 as u64, core::mem::size_of::<u32>() as u64, 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-alloc_tag_restore!();
-} else {
-let __v6: u32 = if unsafe { __slate_intrinsic_1c5364fcd9da51fe((*bridge).supported_formats) } {
-((((unsafe { (*bridge).supported_formats }) as u64) & 1u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 2u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 4u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 8u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 16u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 32u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 64u64 != 0) as i32).wrapping_add((((unsafe { (*bridge).supported_formats }) as u64) & 128u64 != 0) as i32) as u32
-} else {
-__arch_hweight8(unsafe { (*bridge).supported_formats })
-};
-_res = _kmalloc_array_noprof(__v6 as u64, core::mem::size_of::<u32>() as u64, 3264u32, unsafe { *{
-__slate_compound_7 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_7)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-let out_fmts: *mut u32 = __v1 as *mut u32;
-if out_fmts.is_null() {
-unsafe {
-*num_output_fmts = 0;
-}
-return core::ptr::null_mut::<u32>();
-}
-match unsafe { (*conn_state).hdmi.output_bpc } {
-12 => {
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(0i32) != 0 {
-let __v8: u32 = num_fmts;
-num_fmts = __v8.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v8 as isize) = 4121;
-}
-}
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(1i32) != 0 {
-let __v10: u32 = num_fmts;
-num_fmts = __v10.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v10 as isize) = 8233;
-}
-}
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(2i32) != 0 {
-let __v12: u32 = num_fmts;
-num_fmts = __v12.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v12 as isize) = 8224;
-}
-}
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(3i32) != 0 {
-let __v14: u32 = num_fmts;
-num_fmts = __v14.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v14 as isize) = 8232;
-}
-}
-}
-10 => {
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(0i32) != 0 {
-let __v17: u32 = num_fmts;
-num_fmts = __v17.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v17 as isize) = 4120;
-}
-}
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(1i32) != 0 {
-let __v19: u32 = num_fmts;
-num_fmts = __v19.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v19 as isize) = 8214;
-}
-}
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(2i32) != 0 {
-let __v21: u32 = num_fmts;
-num_fmts = __v21.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v21 as isize) = 8218;
-}
-}
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(3i32) != 0 {
-let __v23: u32 = num_fmts;
-num_fmts = __v23.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v23 as isize) = 8231;
-}
-}
-}
-_ => {
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(0i32) != 0 {
-let __v25: u32 = num_fmts;
-num_fmts = __v25.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v25 as isize) = 4106;
-}
-}
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(1i32) != 0 {
-let __v27: u32 = num_fmts;
-num_fmts = __v27.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v27 as isize) = 8229;
-}
-}
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(2i32) != 0 {
-let __v29: u32 = num_fmts;
-num_fmts = __v29.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v29 as isize) = 8207;
-}
-}
-if ((unsafe { (*bridge).supported_formats }) as u64) & BIT!(3i32) != 0 {
-let __v31: u32 = num_fmts;
-num_fmts = __v31.wrapping_add(1);
-unsafe {
-*out_fmts.wrapping_offset(__v31 as isize) = 8230;
-}
-}
-}
-}
-unsafe {
-*num_output_fmts = num_fmts;
-}
-out_fmts
+extern "C" fn drm_atomic_helper_bridge_get_hdmi_output_bus_fmts(
+    bridge: *mut drm_bridge,
+    bridge_state: *mut drm_bridge_state,
+    crtc_state: *mut drm_crtc_state,
+    conn_state: *mut drm_connector_state,
+    num_output_fmts: *mut u32,
+) -> *mut u32 {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut num_fmts: u32 = 0;
+    let mut out_fmts: *mut u32 = core::ptr::null_mut();
+    // bridge->supported_formats is a bit field of BIT(enum drm_output_color_format)
+    // values. The smallest hweight that is smaller than or equal to
+    // %DRM_OUTPUT_COLOR_FORMAT_COUNT will do for counting set bits here.
+    if const_true!((DRM_OUTPUT_COLOR_FORMAT_COUNT as i32) > 8) {
+        unsafe { __compiletime_assert_688() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        let __v2: u32 = if unsafe {
+            __slate_intrinsic_1c5364fcd9da51fe((*bridge).supported_formats)
+        } {
+            (((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 0i32 != 0)
+                    as i32)
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 1i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 2i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 3i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 4i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 5i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 6i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 7i32 != 0)
+                        as i32,
+                ) as u32
+        } else {
+            __arch_hweight8(unsafe { (*bridge).supported_formats })
+        };
+        _res = _kmalloc_array_noprof(
+            __v2 as u64,
+            core::mem::size_of::<u32>() as u64,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        let __v4: u32 = if unsafe {
+            __slate_intrinsic_1c5364fcd9da51fe((*bridge).supported_formats)
+        } {
+            (((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 0i32 != 0)
+                    as i32)
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 1i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 2i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 3i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 4i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 5i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 6i32 != 0)
+                        as i32,
+                )
+                .wrapping_add(
+                    ((unsafe { (*bridge).supported_formats as u64 }) & 1u64 << 7i32 != 0)
+                        as i32,
+                ) as u32
+        } else {
+            __arch_hweight8(unsafe { (*bridge).supported_formats })
+        };
+        _res = _kmalloc_array_noprof(
+            __v4 as u64,
+            core::mem::size_of::<u32>() as u64,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                }
+            },
+        );
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    out_fmts = __v0 as *mut u32;
+    if ::slate_support::opaque_is_null(out_fmts) {
+        unsafe {
+            *num_output_fmts = 0;
+        }
+        return core::ptr::null_mut::<u32>();
+    }
+    match unsafe { (*conn_state).hdmi.output_bpc } {
+        12 => {
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_RGB444 as i32) != 0 {
+                let __v6: u32 = num_fmts;
+                num_fmts = __v6.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v6 as isize) = MEDIA_BUS_FMT_RGB121212_1X36
+                        as u32;
+                }
+            }
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_YCBCR444 as i32) != 0 {
+                let __v7: u32 = num_fmts;
+                num_fmts = __v7.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v7 as isize) = MEDIA_BUS_FMT_YUV12_1X36
+                        as u32;
+                }
+            }
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_YCBCR422 as i32) != 0 {
+                let __v8: u32 = num_fmts;
+                num_fmts = __v8.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v8 as isize) = MEDIA_BUS_FMT_UYVY12_1X24
+                        as u32;
+                }
+            }
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_YCBCR420 as i32) != 0 {
+                let __v9: u32 = num_fmts;
+                num_fmts = __v9.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v9 as isize) = MEDIA_BUS_FMT_UYYVYY12_0_5X36
+                        as u32;
+                }
+            }
+        }
+        10 => {
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_RGB444 as i32) != 0 {
+                let __v11: u32 = num_fmts;
+                num_fmts = __v11.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v11 as isize) = MEDIA_BUS_FMT_RGB101010_1X30
+                        as u32;
+                }
+            }
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_YCBCR444 as i32) != 0 {
+                let __v12: u32 = num_fmts;
+                num_fmts = __v12.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v12 as isize) = MEDIA_BUS_FMT_YUV10_1X30
+                        as u32;
+                }
+            }
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_YCBCR422 as i32) != 0 {
+                let __v13: u32 = num_fmts;
+                num_fmts = __v13.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v13 as isize) = MEDIA_BUS_FMT_UYVY10_1X20
+                        as u32;
+                }
+            }
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_YCBCR420 as i32) != 0 {
+                let __v14: u32 = num_fmts;
+                num_fmts = __v14.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v14 as isize) = MEDIA_BUS_FMT_UYYVYY10_0_5X30
+                        as u32;
+                }
+            }
+        }
+        _ => {
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_RGB444 as i32) != 0 {
+                let __v15: u32 = num_fmts;
+                num_fmts = __v15.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v15 as isize) = MEDIA_BUS_FMT_RGB888_1X24
+                        as u32;
+                }
+            }
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_YCBCR444 as i32) != 0 {
+                let __v16: u32 = num_fmts;
+                num_fmts = __v16.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v16 as isize) = MEDIA_BUS_FMT_YUV8_1X24
+                        as u32;
+                }
+            }
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_YCBCR422 as i32) != 0 {
+                let __v17: u32 = num_fmts;
+                num_fmts = __v17.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v17 as isize) = MEDIA_BUS_FMT_UYVY8_1X16
+                        as u32;
+                }
+            }
+            if (unsafe { (*bridge).supported_formats as u64 })
+                & BIT!(DRM_OUTPUT_COLOR_FORMAT_YCBCR420 as i32) != 0 {
+                let __v18: u32 = num_fmts;
+                num_fmts = __v18.wrapping_add(1);
+                unsafe {
+                    *out_fmts.wrapping_offset(__v18 as isize) = MEDIA_BUS_FMT_UYYVYY8_0_5X24
+                        as u32;
+                }
+            }
+        }
+    }
+    unsafe {
+        *num_output_fmts = num_fmts;
+    }
+    out_fmts
 }
 
 #[repr(C)]
@@ -12624,7 +12728,6 @@ struct drm_bridge_funcs {
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_bridge, *mut dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_bridge_timings {
@@ -12633,7 +12736,6 @@ struct drm_bridge_timings {
     hold_time_ps: u32,
     dual_link: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12676,29 +12778,31 @@ struct drm_bridge {
     next_bridge: *mut drm_bridge,
 }
 
-
 fn drm_bridge_chain_get_first_bridge(encoder: *mut drm_encoder) -> *mut drm_bridge {
-let mut __v0: *mut drm_bridge;
-let head__: *mut list_head = unsafe { core::ptr::addr_of_mut!((*encoder).bridge_chain) };
-let mut __v1: *mut list_head;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_557() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*head__).next) as *const *mut list_head) };
-let pos__: *mut list_head = __v1;
-let __v3: *mut drm_bridge = if pos__ != head__ {
-list_entry__9!(pos__, drm_bridge)
-} else {
-core::ptr::null_mut::<drm_bridge>()
-};
-__v0 = __v3;
-unsafe { drm_bridge_get(__v0) }
+    let mut __v0: *mut drm_bridge;
+    let head__: *mut list_head = unsafe {
+        core::ptr::addr_of_mut!((*encoder).bridge_chain)
+    };
+    let mut __v1: *mut list_head;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_557() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*head__).next) as *const *mut list_head,
+        )
+    };
+    let pos__: *mut list_head = __v1;
+    let __v2: *mut drm_bridge = if pos__ != head__ {
+        list_entry__9!(pos__, drm_bridge)
+    } else {
+        core::ptr::null_mut::<drm_bridge>()
+    };
+    __v0 = __v2;
+    unsafe { drm_bridge_get(__v0) }
 }
 
 #[repr(C)]
@@ -12714,13 +12818,11 @@ struct drm_colorop_state {
     state: *mut drm_atomic_commit,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_colorop_funcs {
     destroy: Option<unsafe extern "C" fn(*mut drm_colorop)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12746,7 +12848,6 @@ struct drm_colorop {
     next_property: *mut drm_property,
     funcs: *const drm_colorop_funcs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12779,18 +12880,21 @@ struct drm_driver {
     fops: *const file_operations,
 }
 
-
 fn drm_core_check_all_features(dev: *const drm_device, features: u32) -> bool {
-let supported: u32 = (unsafe { (*(*dev).driver).driver_features }) & unsafe { (*dev).driver_features };
-features != 0 && supported & features == features
+    let supported: u32 = unsafe {
+        (*(*dev).driver).driver_features & (*dev).driver_features
+    };
+    features != 0 && supported & features == features
 }
 
 fn drm_core_check_feature(dev: *const drm_device, feature: u32) -> bool {
-drm_core_check_all_features(dev, feature as u32)
+    drm_core_check_all_features(dev, feature)
 }
 
 fn drm_drv_uses_atomic_modeset(dev: *mut drm_device) -> bool {
-drm_core_check_feature(dev as *const drm_device, 16u32) || !unsafe { (*dev).mode_config.funcs }.is_null() && (unsafe { (*(*dev).mode_config.funcs).atomic_commit }) != None
+    drm_core_check_feature(dev as *const drm_device, DRIVER_ATOMIC)
+        || !::slate_support::opaque_is_null(unsafe { (*dev).mode_config.funcs })
+            && (unsafe { (*(*dev).mode_config.funcs).atomic_commit }) != None
 }
 
 #[repr(C)]
@@ -12809,7 +12913,6 @@ struct drm_format_info {
     is_color_indexed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_framebuffer_funcs {
@@ -12817,7 +12920,6 @@ struct drm_framebuffer_funcs {
     create_handle: Option<unsafe extern "C" fn(*mut drm_framebuffer, *mut drm_file, *mut u32) -> i32>,
     dirty: Option<unsafe extern "C" fn(*mut drm_framebuffer, *mut drm_file, u32, u32, *mut drm_clip_rect, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12839,7 +12941,6 @@ struct drm_framebuffer {
     obj: [*mut drm_gem_object; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_handle {
@@ -12851,7 +12952,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -12860,7 +12960,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -12868,7 +12967,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12898,14 +12996,12 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct iosys_map {
     __slate_anon_0: __SlateRecord_iosys_map_h_110,
     is_iomem: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12920,12 +13016,9 @@ struct drm_scanout_buffer {
     private: *mut (),
 }
 
+fn drm_panic_lock(dev: *mut drm_device, flags: u64) {}
 
-fn drm_panic_lock(dev: *mut drm_device, flags: u64) {
-}
-
-fn drm_panic_unlock(dev: *mut drm_device, flags: u64) {
-}
+fn drm_panic_unlock(dev: *mut drm_device, flags: u64) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12939,13 +13032,15 @@ struct drm_printer {
     category: u32,
 }
 
-
 fn __drm_to_dev(drm: *const drm_device) -> *mut device {
-if !drm.is_null() { unsafe { (*drm).dev } } else { core::ptr::null_mut::<device>() }
+    if !::slate_support::opaque_is_null(drm) {
+        unsafe { (*drm).dev }
+    } else {
+        core::ptr::null_mut::<device>()
+    }
 }
 
 // Helper for struct drm_device based logging.
-// NOTE: this is deprecated in favor of drm_dbg_core(NULL, ...).
 // The rest seem to be more-or-less nonstandard. Check them!
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12955,14 +13050,12 @@ struct pollfd {
     revents: i16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct poll_table_struct {
     _qproc: Option<unsafe extern "C" fn(*mut file, *mut wait_queue_head, *mut poll_table_struct)>,
     _key: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12975,7 +13068,6 @@ struct kthread_worker {
     current_work: *mut kthread_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kthread_work {
@@ -12984,7 +13076,6 @@ struct kthread_work {
     worker: *mut kthread_worker,
     canceling: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12996,7 +13087,6 @@ struct scatterlist {
     dma_length: u32,
     dma_flags: u32,
 }
-
 
 // These macros should be used after a dma_map_sg call has been done
 // to get bus addresses of each of the SG entries and their lengths.
@@ -13011,7 +13101,6 @@ struct sg_table {
     orig_nents: u32,
 }
 
-
 // We overload the LSB of the page pointer to indicate whether it's
 // a valid sg entry, or whether it points to the start of a new scatterlist.
 // Those low bits are there for everyone! (thanks mason :-)
@@ -13022,7 +13111,6 @@ struct drm_prime_file_private {
     dmabufs: rb_root,
     handles: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13035,7 +13123,6 @@ struct drm_minor {
     debugfs_root: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_pending_event {
@@ -13047,7 +13134,6 @@ struct drm_pending_event {
     link: list_head,
     pending_link: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13088,7 +13174,6 @@ struct drm_file {
     debugfs_client: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_pending_vblank_event {
@@ -13098,14 +13183,12 @@ struct drm_pending_vblank_event {
     event: __SlateRecord_drm_vblank_h_59,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_vblank_crtc_config {
     offdelay_ms: i32,
     disable_immediate: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13116,7 +13199,6 @@ struct drm_vblank_crtc_timer {
     crtc: *mut drm_crtc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_vblank_crtc {
@@ -13124,9 +13206,9 @@ struct drm_vblank_crtc {
     queue: wait_queue_head,
     disable_timer: timer_list,
     seqlock: seqlock,
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     time: i64,
-    refcount: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_188,
     last: u32,
     max_vblank_count: u32,
     inmodeset: u32,
@@ -13142,7 +13224,6 @@ struct drm_vblank_crtc {
     vblank_timer: drm_vblank_crtc_timer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_writeback_connector {
@@ -13157,7 +13238,6 @@ struct drm_writeback_connector {
     timeline_name: [u8; 32],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_writeback_job {
@@ -13169,7 +13249,6 @@ struct drm_writeback_job {
     out_fence: *mut dma_fence,
     r#priv: *mut (),
 }
-
 
 /// DOC: overview
 ///
@@ -13196,613 +13275,947 @@ struct drm_writeback_job {
 /// struct &drm_encoder_helper_funcs and &struct drm_connector_helper_funcs. It
 /// also shares the &struct drm_plane_helper_funcs function table with the plane
 /// helpers.
-fn drm_atomic_helper_plane_changed(state: *mut drm_atomic_commit, old_plane_state: *mut drm_plane_state, plane_state: *mut drm_plane_state, plane: *mut drm_plane) {
-let mut crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-if !unsafe { (*old_plane_state).crtc }.is_null() {
-crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, unsafe { (*old_plane_state).crtc });
-let mut __v0: i64;
-let __ret_warn_on: i32 = crtc_state.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("564: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 564b - ., 3; .popsection\n# {0}", const 564 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_plane_changed_1, sym __slate_asm_string_drm_atomic_helper_plane_changed_2, const 92 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("565: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 565b - ., 4; .popsection\n# {0}", const 565 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return;
-}
-unsafe {
-let __t0 = true;
-(*crtc_state).__slate_bits_0.__set_planes_changed(__t0);
-}
-}
-if !unsafe { (*plane_state).crtc }.is_null() {
-crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, unsafe { (*plane_state).crtc });
-let mut __v5: i64;
-let __ret_warn_on: i32 = crtc_state.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("566: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 566b - ., 3; .popsection\n# {0}", const 566 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_plane_changed_6, sym __slate_asm_string_drm_atomic_helper_plane_changed_7, const 101 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("567: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 567b - ., 4; .popsection\n# {0}", const 567 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-if __v5 != 0 {
-return;
-}
-unsafe {
-let __t1 = true;
-(*crtc_state).__slate_bits_0.__set_planes_changed(__t1);
-}
-}
-}
-
-fn handle_conflicting_encoders(state: *mut drm_atomic_commit, disable_conflicting_encoders: bool) -> i32 {
-let mut __v1: bool = unsafe { core::mem::zeroed() };
-let mut crtc_state: core::mem::MaybeUninit<*mut drm_crtc_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut drm_crtc_state = core::ptr::addr_of_mut!(crtc_state) as *mut *mut drm_crtc_state;
-let mut new_encoder: core::mem::MaybeUninit<*mut drm_encoder> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut drm_encoder = core::ptr::addr_of_mut!(new_encoder) as *mut *mut drm_encoder;
-let mut funcs: *const drm_connector_helper_funcs = unsafe { core::mem::zeroed() };
-let mut __v11: bool = unsafe { core::mem::zeroed() };
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut encoder_mask: u32 = unsafe { core::mem::zeroed() };
-let mut encoder: core::mem::MaybeUninit<*mut drm_encoder> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut *mut drm_encoder = core::ptr::addr_of_mut!(encoder) as *mut *mut drm_encoder;
-let mut conn_iter: core::mem::MaybeUninit<drm_connector_list_iter> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut drm_connector_list_iter = core::ptr::addr_of_mut!(conn_iter) as *mut drm_connector_list_iter;
-let mut connector: core::mem::MaybeUninit<*mut drm_connector> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut drm_connector = core::ptr::addr_of_mut!(connector) as *mut *mut drm_connector;
-let mut new_conn_state: core::mem::MaybeUninit<*mut drm_connector_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut *mut drm_connector_state = core::ptr::addr_of_mut!(new_conn_state) as *mut *mut drm_connector_state;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 16usize);
-let __slate_auto_bytes_4 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-encoder_mask = 0;
-let __slate_auto_bytes_5 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-ret = 0;
-// First loop, find all newly assigned encoders from the connectors
-// part of the state. If the same encoder is assigned to multiple
-// connectors bail out.
-*__slate_slot_13 = 0;
-while *__slate_slot_13 < (*state).num_connector {
-if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(*__slate_slot_13 as isize)).ptr }.is_null() {
-*__slate_slot_17 = (*unsafe { (*state).connectors }.wrapping_offset(*__slate_slot_13 as isize)).ptr;
-*__slate_slot_17;
-*__slate_slot_18 = (*unsafe { (*state).connectors }.wrapping_offset(*__slate_slot_13 as isize)).new_state;
-*__slate_slot_18;
-__v11 = true;
-} else {
-__v11 = false;
-}
-if __v11 {
-funcs = (*(*__slate_slot_17)).helper_private;
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if !unsafe { (*(*__slate_slot_18)).crtc }.is_null() {
-if (*funcs).atomic_best_encoder != None {
-*__slate_slot_8 = unsafe { (*funcs).atomic_best_encoder }.unwrap()(*__slate_slot_17, state);
-} else {
-if (*funcs).best_encoder != None {
-*__slate_slot_8 = unsafe { (*funcs).best_encoder }.unwrap()(*__slate_slot_17);
-} else {
-*__slate_slot_8 = drm_connector_get_single_encoder(*__slate_slot_17);
-}
-}
-if !(*__slate_slot_8).is_null() {
-if encoder_mask & drm_encoder_mask(*__slate_slot_8 as *const drm_encoder) != 0 {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*(*__slate_slot_17)).dev as *const drm_device) as *const device, 4u32, c"[ENCODER:%d:%s] on [CONNECTOR:%d:%s] already assigned\n".as_ptr() as *const u8, (*(*__slate_slot_8)).base.id, (*(*__slate_slot_8)).name, (*(*__slate_slot_17)).base.id, (*(*__slate_slot_17)).name);
-return 22i32.wrapping_neg();
-} else {
-encoder_mask |= drm_encoder_mask(*__slate_slot_8 as *const drm_encoder);
-}
-}
-}
-}
-let __v4: i32 = *__slate_slot_13;
-*__slate_slot_13 = __v4.wrapping_add(1);
-}
-if encoder_mask == 0 {
-return 0;
-} else {
-// Second loop, iterate over all connectors not part of the state.
-//
-// If a conflicting encoder is found and disable_conflicting_encoders
-// is not set, an error is returned. Userspace can provide a solution
-// through the atomic ioctl.
-//
-// If the flag is set conflicting connectors are removed from the CRTC
-// and the CRTC is disabled if no encoder is left. This preserves
-// compatibility with the legacy set_config behavior.
-drm_connector_list_iter_begin((*state).dev, core::ptr::addr_of_mut!(*__slate_slot_16));
-'__join_0: {
-'__join_8: {
-loop {
-let __v0: *mut drm_connector = drm_connector_list_iter_next(core::ptr::addr_of_mut!(*__slate_slot_16));
-*__slate_slot_17 = __v0;
-if !__v0.is_null() {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if drm_atomic_get_new_connector_state(state as *const drm_atomic_commit, *__slate_slot_17).is_null() {
-*__slate_slot_15 = (*(*(*__slate_slot_17)).state).best_encoder;
-if (*__slate_slot_15).is_null() {
-__v1 = true;
-} else {
-__v1 = encoder_mask & drm_encoder_mask(*__slate_slot_15 as *const drm_encoder) == 0;
-}
-if !__v1 {
-if !disable_conflicting_encoders {
-break '__join_8;
-} else {
-*__slate_slot_18 = drm_atomic_get_connector_state(state, *__slate_slot_17);
-if IS_ERR(*__slate_slot_18 as *const ()) {
-break;
-} else {
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*(*__slate_slot_17)).dev as *const drm_device) as *const device, 4u32, c"[ENCODER:%d:%s] in use on [CRTC:%d:%s], disabling [CONNECTOR:%d:%s]\n".as_ptr() as *const u8, (*(*__slate_slot_15)).base.id, (*(*__slate_slot_15)).name, (*(*(*__slate_slot_18)).crtc).base.id, (*(*(*__slate_slot_18)).crtc).name, (*(*__slate_slot_17)).base.id, (*(*__slate_slot_17)).name);
-*__slate_slot_2 = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, (*(*__slate_slot_18)).crtc);
-ret = drm_atomic_set_crtc_for_connector(*__slate_slot_18, core::ptr::null_mut::<drm_crtc>());
-if ret != 0 {
-break '__join_0;
-} else {
-if (*(*__slate_slot_2)).connector_mask == 0 {
-ret = drm_atomic_set_mode_prop_for_crtc(*__slate_slot_2, core::ptr::null_mut::<drm_property_blob>());
-if ret < 0 {
-break '__join_0;
-} else {
-(*(*__slate_slot_2)).active = false;
-}
-}
-}
-}
-}
-}
-}
-} else {
-break '__join_0;
-}
-}
-ret = PTR_ERR(*__slate_slot_18 as *const ()) as i32;
-break '__join_0;
-}
-__drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*(*__slate_slot_17)).dev as *const drm_device) as *const device, 4u32, c"[ENCODER:%d:%s] in use on [CRTC:%d:%s] by [CONNECTOR:%d:%s]\n".as_ptr() as *const u8, (*(*__slate_slot_15)).base.id, (*(*__slate_slot_15)).name, (*(*(*(*__slate_slot_17)).state).crtc).base.id, (*(*(*(*__slate_slot_17)).state).crtc).name, (*(*__slate_slot_17)).base.id, (*(*__slate_slot_17)).name);
-ret = 22i32.wrapping_neg();
-}
-drm_connector_list_iter_end(core::ptr::addr_of_mut!(*__slate_slot_16));
-return ret;
-}
-}
+fn drm_atomic_helper_plane_changed(
+    state: *mut drm_atomic_commit,
+    old_plane_state: *mut drm_plane_state,
+    plane_state: *mut drm_plane_state,
+    plane: *mut drm_plane,
+) {
+    let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    if !::slate_support::opaque_is_null(unsafe { (*old_plane_state).crtc }) {
+        crtc_state = drm_atomic_get_new_crtc_state(
+            state as *const drm_atomic_commit,
+            unsafe { (*old_plane_state).crtc },
+        );
+        let mut __v0: i64;
+        let __ret_warn_on: i32 = ::slate_support::opaque_is_null(crtc_state) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "564: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 564b - ., 3; .popsection\n# {0}",
+                    const 564i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_drm_atomic_helper_plane_changed_1,
+                    sym __slate_asm_string_drm_atomic_helper_plane_changed_2,
+                    const 92i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "565: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 565b - ., 4; .popsection\n# {0}",
+                    const 565i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        __v0 = (__ret_warn_on != 0) as i64;
+        if __v0 != 0 {
+            return;
+        }
+        unsafe { (*crtc_state).__slate_bits_0.__set_planes_changed(true) };
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*plane_state).crtc }) {
+        crtc_state = drm_atomic_get_new_crtc_state(
+            state as *const drm_atomic_commit,
+            unsafe { (*plane_state).crtc },
+        );
+        let mut __v3: i64;
+        let __ret_warn_on: i32 = ::slate_support::opaque_is_null(crtc_state) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "566: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 566b - ., 3; .popsection\n# {0}",
+                    const 566i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_drm_atomic_helper_plane_changed_4,
+                    sym __slate_asm_string_drm_atomic_helper_plane_changed_5,
+                    const 101i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "567: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 567b - ., 4; .popsection\n# {0}",
+                    const 567i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        __v3 = (__ret_warn_on != 0) as i64;
+        if __v3 != 0 {
+            return;
+        }
+        unsafe { (*crtc_state).__slate_bits_0.__set_planes_changed(true) };
+    }
 }
 
-fn set_best_encoder(state: *mut drm_atomic_commit, conn_state: *mut drm_connector_state, encoder: *mut drm_encoder) {
-let mut crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-if !unsafe { (*conn_state).best_encoder }.is_null() {
-// Unset the encoder_mask in the old crtc state.
-crtc = unsafe { (*(*(*conn_state).connector).state).crtc };
-// A NULL crtc is an error here because we should have
-// duplicated a NULL best_encoder when crtc was NULL.
-// As an exception restoring duplicated atomic state
-// during resume is allowed, so don't warn when
-// best_encoder is equal to encoder we intend to set.
-let mut __v0: i64;
-let __ret_warn_on: i32 = (crtc.is_null() && encoder != unsafe { (*conn_state).best_encoder }) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("568: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 568b - ., 3; .popsection\n# {0}", const 568 as i32, options(nostack, att_syntax));
+fn handle_conflicting_encoders(
+    state: *mut drm_atomic_commit,
+    disable_conflicting_encoders: bool,
+) -> i32 {
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut conn_iter: drm_connector_list_iter = drm_connector_list_iter::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(conn_iter) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    let mut encoder: *mut drm_encoder = core::ptr::null_mut();
+    let mut encoder_mask: u32 = 0;
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    // First loop, find all newly assigned encoders from the connectors
+    // part of the state. If the same encoder is assigned to multiple
+    // connectors bail out.
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                new_conn_state;
+                true
+            }) {} else {
+            let funcs: *const drm_connector_helper_funcs = unsafe {
+                (*connector).helper_private
+            };
+            let mut new_encoder: *mut drm_encoder = core::ptr::null_mut();
+            if !::slate_support::opaque_is_null(unsafe { (*new_conn_state).crtc }) {
+                if (unsafe { (*funcs).atomic_best_encoder }) != None {
+                    new_encoder = unsafe {
+                        (*funcs).atomic_best_encoder.unwrap()(connector, state)
+                    };
+                } else {
+                    if (unsafe { (*funcs).best_encoder }) != None {
+                        new_encoder = unsafe {
+                            (*funcs).best_encoder.unwrap()(connector)
+                        };
+                    } else {
+                        new_encoder = unsafe {
+                            drm_connector_get_single_encoder(connector)
+                        };
+                    }
+                }
+                if !::slate_support::opaque_is_null(new_encoder) {
+                    if encoder_mask & drm_encoder_mask(new_encoder as *const drm_encoder)
+                        != 0 {
+                        unsafe {
+                            drm_dbg_atomic__3!(
+                                (*connector).dev,
+                                c"[ENCODER:%d:%s] on [CONNECTOR:%d:%s] already assigned\n"
+                                    .as_ptr() as *mut u8,
+                                (*new_encoder).base.id,
+                                (*new_encoder).name,
+                                (*connector).base.id,
+                                (*connector).name
+                            );
+                        }
+                        return EINVAL.wrapping_neg();
+                    }
+                    encoder_mask |= drm_encoder_mask(new_encoder as *const drm_encoder);
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if encoder_mask == 0 {
+        return 0;
+    }
+    // Second loop, iterate over all connectors not part of the state.
+    //
+    // If a conflicting encoder is found and disable_conflicting_encoders
+    // is not set, an error is returned. Userspace can provide a solution
+    // through the atomic ioctl.
+    //
+    // If the flag is set conflicting connectors are removed from the CRTC
+    // and the CRTC is disabled if no encoder is left. This preserves
+    // compatibility with the legacy set_config behavior.
+    unsafe {
+        drm_connector_list_iter_begin((*state).dev, core::ptr::addr_of_mut!(conn_iter))
+    };
+    loop {
+        let __v2: *mut drm_connector = unsafe {
+            drm_connector_list_iter_next(core::ptr::addr_of_mut!(conn_iter))
+        };
+        connector = __v2;
+        if ::slate_support::opaque_is_null(__v2) {
+            break;
+        }
+        let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+        if !::slate_support::opaque_is_null(
+            drm_atomic_get_new_connector_state(
+                state as *const drm_atomic_commit,
+                connector,
+            ),
+        ) {
+            continue;
+        }
+        encoder = unsafe { (*(*connector).state).best_encoder };
+        if ::slate_support::opaque_is_null(encoder)
+            || encoder_mask & drm_encoder_mask(encoder as *const drm_encoder) == 0 {
+            continue;
+        }
+        if !disable_conflicting_encoders {
+            unsafe {
+                drm_dbg_atomic__6!(
+                    (*connector).dev,
+                    c"[ENCODER:%d:%s] in use on [CRTC:%d:%s] by [CONNECTOR:%d:%s]\n"
+                        .as_ptr() as *mut u8,
+                    (*encoder).base.id,
+                    (*encoder).name,
+                    (*(*(*connector).state).crtc).base.id,
+                    (*(*(*connector).state).crtc).name,
+                    (*connector).base.id,
+                    (*connector).name
+                );
+            }
+            ret = EINVAL.wrapping_neg();
+            break;
+        }
+        new_conn_state = unsafe { drm_atomic_get_connector_state(state, connector) };
+        if IS_ERR(new_conn_state as *const ()) {
+            ret = PTR_ERR(new_conn_state as *const ()) as i32;
+            break;
+        }
+        unsafe {
+            drm_dbg_atomic__6!(
+                (*connector).dev,
+                c"[ENCODER:%d:%s] in use on [CRTC:%d:%s], disabling [CONNECTOR:%d:%s]\n"
+                    .as_ptr() as *mut u8,
+                (*encoder).base.id,
+                (*encoder).name,
+                (*(*new_conn_state).crtc).base.id,
+                (*(*new_conn_state).crtc).name,
+                (*connector).base.id,
+                (*connector).name
+            );
+        }
+        crtc_state = drm_atomic_get_new_crtc_state(
+            state as *const drm_atomic_commit,
+            unsafe { (*new_conn_state).crtc },
+        );
+        ret = unsafe {
+            drm_atomic_set_crtc_for_connector(
+                new_conn_state,
+                core::ptr::null_mut::<drm_crtc>(),
+            )
+        };
+        if ret != 0 {
+            break;
+        }
+        if (unsafe { (*crtc_state).connector_mask }) == 0 {
+            ret = unsafe {
+                drm_atomic_set_mode_prop_for_crtc(
+                    crtc_state,
+                    core::ptr::null_mut::<drm_property_blob>(),
+                )
+            };
+            if ret < 0 {
+                break;
+            }
+            unsafe {
+                (*crtc_state).active = false;
+            }
+        }
+    }
+    unsafe { drm_connector_list_iter_end(core::ptr::addr_of_mut!(conn_iter)) };
+    ret
 }
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_set_best_encoder_1, sym __slate_asm_string_set_best_encoder_2, const 239 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("569: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 569b - ., 4; .popsection\n# {0}", const 569 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if !crtc.is_null() {
-crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, crtc);
-let __v5: u32 = !drm_encoder_mask((unsafe { (*conn_state).best_encoder }) as *const drm_encoder);
-unsafe {
-(*crtc_state).encoder_mask = (*crtc_state).encoder_mask & __v5;
-}
-}
-}
-if !encoder.is_null() {
-crtc = unsafe { (*conn_state).crtc };
-let mut __v9: i64;
-let __ret_warn_on: i32 = crtc.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("570: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 570b - ., 3; .popsection\n# {0}", const 570 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_set_best_encoder_10, sym __slate_asm_string_set_best_encoder_11, const 250 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("571: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 571b - ., 4; .popsection\n# {0}", const 571 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v9 = (__ret_warn_on != 0) as i64;
-if !crtc.is_null() {
-crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, crtc);
-let __v14: u32 = drm_encoder_mask(encoder as *const drm_encoder);
-unsafe {
-(*crtc_state).encoder_mask = (*crtc_state).encoder_mask | __v14;
-}
-}
-}
-unsafe {
-(*conn_state).best_encoder = encoder;
-}
+
+fn set_best_encoder(
+    state: *mut drm_atomic_commit,
+    conn_state: *mut drm_connector_state,
+    encoder: *mut drm_encoder,
+) {
+    let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    if !::slate_support::opaque_is_null(unsafe { (*conn_state).best_encoder }) {
+        // Unset the encoder_mask in the old crtc state.
+        crtc = unsafe { (*(*(*conn_state).connector).state).crtc };
+        // A NULL crtc is an error here because we should have
+        // duplicated a NULL best_encoder when crtc was NULL.
+        // As an exception restoring duplicated atomic state
+        // during resume is allowed, so don't warn when
+        // best_encoder is equal to encoder we intend to set.
+        let __ret_warn_on: i32 = (::slate_support::opaque_is_null(crtc)
+            && encoder != unsafe { (*conn_state).best_encoder }) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "568: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 568b - ., 3; .popsection\n# {0}",
+                    const 568i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_set_best_encoder_0,
+                    sym __slate_asm_string_set_best_encoder_1,
+                    const 239i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "569: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 569b - ., 4; .popsection\n# {0}",
+                    const 569i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        if !::slate_support::opaque_is_null(crtc) {
+            crtc_state = drm_atomic_get_new_crtc_state(
+                state as *const drm_atomic_commit,
+                crtc,
+            );
+            let __v2: u32 = !drm_encoder_mask(
+                unsafe { (*conn_state).best_encoder as *const drm_encoder },
+            );
+            unsafe {
+                (*crtc_state).encoder_mask &= __v2;
+            }
+        }
+    }
+    if !::slate_support::opaque_is_null(encoder) {
+        crtc = unsafe { (*conn_state).crtc };
+        let __ret_warn_on: i32 = ::slate_support::opaque_is_null(crtc) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "570: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 570b - ., 3; .popsection\n# {0}",
+                    const 570i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_set_best_encoder_3,
+                    sym __slate_asm_string_set_best_encoder_4,
+                    const 250i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "571: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 571b - ., 4; .popsection\n# {0}",
+                    const 571i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        if !::slate_support::opaque_is_null(crtc) {
+            crtc_state = drm_atomic_get_new_crtc_state(
+                state as *const drm_atomic_commit,
+                crtc,
+            );
+            let __v5: u32 = drm_encoder_mask(encoder as *const drm_encoder);
+            unsafe {
+                (*crtc_state).encoder_mask |= __v5;
+            }
+        }
+    }
+    unsafe {
+        (*conn_state).best_encoder = encoder;
+    }
 }
 
 fn steal_encoder(state: *mut drm_atomic_commit, encoder: *mut drm_encoder) {
-let mut old_connector_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut new_connector_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*state).num_connector } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-let connector: *mut drm_connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-new_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-if (unsafe { (*new_connector_state).best_encoder }) == encoder {
-let encoder_crtc: *mut drm_crtc = unsafe { (*old_connector_state).crtc };
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*encoder).dev as *const drm_device) as *const device, 4u32, c"[ENCODER:%d:%s] in use on [CRTC:%d:%s], stealing it\n".as_ptr() as *const u8, (*encoder).base.id, (*encoder).name, (*encoder_crtc).base.id, (*encoder_crtc).name) };
-set_best_encoder(state, new_connector_state, core::ptr::null_mut::<drm_encoder>());
-let crtc_state: *mut drm_crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, encoder_crtc);
-unsafe {
-let __t0 = true;
-(*crtc_state).__slate_bits_0.__set_connectors_changed(__t0);
-}
-return;
-}
-}
-i = i.wrapping_add(1);
-}
+    let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut old_connector_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut new_connector_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                old_connector_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                new_connector_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            let mut encoder_crtc: *mut drm_crtc = core::ptr::null_mut();
+            if (unsafe { (*new_connector_state).best_encoder }) == encoder {
+                encoder_crtc = unsafe { (*old_connector_state).crtc };
+                unsafe {
+                    drm_dbg_atomic__3!(
+                        (*encoder).dev,
+                        c"[ENCODER:%d:%s] in use on [CRTC:%d:%s], stealing it\n".as_ptr()
+                            as *mut u8,
+                        (*encoder).base.id,
+                        (*encoder).name,
+                        (*encoder_crtc).base.id,
+                        (*encoder_crtc).name
+                    );
+                }
+                set_best_encoder(
+                    state,
+                    new_connector_state,
+                    core::ptr::null_mut::<drm_encoder>(),
+                );
+                crtc_state = drm_atomic_get_new_crtc_state(
+                    state as *const drm_atomic_commit,
+                    encoder_crtc,
+                );
+                unsafe { (*crtc_state).__slate_bits_0.__set_connectors_changed(true) };
+                return;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
-fn update_connector_routing(state: *mut drm_atomic_commit, connector: *mut drm_connector, old_connector_state: *mut drm_connector_state, new_connector_state: *mut drm_connector_state, added_by_user: bool) -> i32 {
-let mut new_encoder: *mut drm_encoder = unsafe { core::mem::zeroed() };
-let mut crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*connector).dev as *const drm_device) as *const device, 4u32, c"Updating routing for [CONNECTOR:%d:%s]\n".as_ptr() as *const u8, (*connector).base.id, (*connector).name) };
-if (unsafe { (*old_connector_state).crtc }) != unsafe { (*new_connector_state).crtc } {
-if !unsafe { (*old_connector_state).crtc }.is_null() {
-crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, unsafe { (*old_connector_state).crtc });
-unsafe {
-let __t0 = true;
-(*crtc_state).__slate_bits_0.__set_connectors_changed(__t0);
-}
-}
-if !unsafe { (*new_connector_state).crtc }.is_null() {
-crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, unsafe { (*new_connector_state).crtc });
-unsafe {
-let __t1 = true;
-(*crtc_state).__slate_bits_0.__set_connectors_changed(__t1);
-}
-}
-}
-if unsafe { (*new_connector_state).crtc }.is_null() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*connector).dev as *const drm_device) as *const device, 4u32, c"Disabling [CONNECTOR:%d:%s]\n".as_ptr() as *const u8, (*connector).base.id, (*connector).name) };
-set_best_encoder(state, new_connector_state, core::ptr::null_mut::<drm_encoder>());
-return 0;
-}
-crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, unsafe { (*new_connector_state).crtc });
-// For compatibility with legacy users, we want to make sure that
-// we allow DPMS On->Off modesets on unregistered connectors. Modesets
-// which would result in anything else must be considered invalid, to
-// avoid turning on new displays on dead connectors.
-//
-// Since the connector can be unregistered at any point during an
-// atomic check or commit, this is racy. But that's OK: all we care
-// about is ensuring that userspace can't do anything but shut off the
-// display on a connector that was destroyed after it's been notified,
-// not before.
-//
-// Additionally, we also want to ignore connector registration when
-// we're trying to restore an atomic state during system resume since
-// there's a chance the connector may have been destroyed during the
-// process, but it's better to ignore that then cause
-// drm_atomic_helper_resume() to fail.
-//
-// Last, we want to ignore connector registration when the connector
-// was not pulled in the atomic state by user-space (ie, was pulled
-// in by the driver, e.g. when updating a DP-MST stream).
-let __v0: bool = ((unsafe { (*state).__slate_bits_0.__get_duplicated() }) as i32) == 0 && drm_connector_is_unregistered(connector);
-if __v0 && added_by_user && unsafe { (*crtc_state).active } {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*connector).dev as *const drm_device) as *const device, 4u32, c"[CONNECTOR:%d:%s] is not registered\n".as_ptr() as *const u8, (*connector).base.id, (*connector).name) };
-return 22i32.wrapping_neg();
-}
-let funcs: *const drm_connector_helper_funcs = unsafe { (*connector).helper_private };
-if (unsafe { (*funcs).atomic_best_encoder }) != None {
-new_encoder = unsafe { unsafe { (*funcs).atomic_best_encoder }.unwrap()(connector, state) };
-} else {
-if (unsafe { (*funcs).best_encoder }) != None {
-new_encoder = unsafe { unsafe { (*funcs).best_encoder }.unwrap()(connector) };
-} else {
-new_encoder = unsafe { drm_connector_get_single_encoder(connector) };
-}
-}
-if new_encoder.is_null() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*connector).dev as *const drm_device) as *const device, 4u32, c"No suitable encoder found for [CONNECTOR:%d:%s]\n".as_ptr() as *const u8, (*connector).base.id, (*connector).name) };
-return 22i32.wrapping_neg();
-}
-if !drm_encoder_crtc_ok(new_encoder, unsafe { (*new_connector_state).crtc }) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*connector).dev as *const drm_device) as *const device, 4u32, c"[ENCODER:%d:%s] incompatible with [CRTC:%d:%s]\n".as_ptr() as *const u8, (*new_encoder).base.id, (*new_encoder).name, (*(*new_connector_state).crtc).base.id, (*(*new_connector_state).crtc).name) };
-return 22i32.wrapping_neg();
-}
-if new_encoder == unsafe { (*new_connector_state).best_encoder } {
-set_best_encoder(state, new_connector_state, new_encoder);
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*connector).dev as *const drm_device) as *const device, 4u32, c"[CONNECTOR:%d:%s] keeps [ENCODER:%d:%s], now on [CRTC:%d:%s]\n".as_ptr() as *const u8, (*connector).base.id, (*connector).name, (*new_encoder).base.id, (*new_encoder).name, (*(*new_connector_state).crtc).base.id, (*(*new_connector_state).crtc).name) };
-return 0;
-}
-steal_encoder(state, new_encoder);
-set_best_encoder(state, new_connector_state, new_encoder);
-unsafe {
-let __t2 = true;
-(*crtc_state).__slate_bits_0.__set_connectors_changed(__t2);
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*connector).dev as *const drm_device) as *const device, 4u32, c"[CONNECTOR:%d:%s] using [ENCODER:%d:%s] on [CRTC:%d:%s]\n".as_ptr() as *const u8, (*connector).base.id, (*connector).name, (*new_encoder).base.id, (*new_encoder).name, (*(*new_connector_state).crtc).base.id, (*(*new_connector_state).crtc).name) };
-0
+fn update_connector_routing(
+    state: *mut drm_atomic_commit,
+    connector: *mut drm_connector,
+    old_connector_state: *mut drm_connector_state,
+    new_connector_state: *mut drm_connector_state,
+    added_by_user: bool,
+) -> i32 {
+    let mut funcs: *const drm_connector_helper_funcs = core::ptr::null();
+    let mut new_encoder: *mut drm_encoder = core::ptr::null_mut();
+    let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    unsafe {
+        drm_dbg_atomic!(
+            (*connector).dev,
+            c"Updating routing for [CONNECTOR:%d:%s]\n".as_ptr() as *mut u8,
+            (*connector).base.id,
+            (*connector).name
+        );
+    }
+    if unsafe { (*old_connector_state).crtc != (*new_connector_state).crtc } {
+        if !::slate_support::opaque_is_null(unsafe { (*old_connector_state).crtc }) {
+            crtc_state = drm_atomic_get_new_crtc_state(
+                state as *const drm_atomic_commit,
+                unsafe { (*old_connector_state).crtc },
+            );
+            unsafe { (*crtc_state).__slate_bits_0.__set_connectors_changed(true) };
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*new_connector_state).crtc }) {
+            crtc_state = drm_atomic_get_new_crtc_state(
+                state as *const drm_atomic_commit,
+                unsafe { (*new_connector_state).crtc },
+            );
+            unsafe { (*crtc_state).__slate_bits_0.__set_connectors_changed(true) };
+        }
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*new_connector_state).crtc }) {
+        unsafe {
+            drm_dbg_atomic!(
+                (*connector).dev,
+                c"Disabling [CONNECTOR:%d:%s]\n".as_ptr() as *mut u8,
+                (*connector).base.id,
+                (*connector).name
+            );
+        }
+        set_best_encoder(
+            state,
+            new_connector_state,
+            core::ptr::null_mut::<drm_encoder>(),
+        );
+        return 0;
+    }
+    crtc_state = drm_atomic_get_new_crtc_state(
+        state as *const drm_atomic_commit,
+        unsafe { (*new_connector_state).crtc },
+    );
+    // For compatibility with legacy users, we want to make sure that
+    // we allow DPMS On->Off modesets on unregistered connectors. Modesets
+    // which would result in anything else must be considered invalid, to
+    // avoid turning on new displays on dead connectors.
+    //
+    // Since the connector can be unregistered at any point during an
+    // atomic check or commit, this is racy. But that's OK: all we care
+    // about is ensuring that userspace can't do anything but shut off the
+    // display on a connector that was destroyed after it's been notified,
+    // not before.
+    //
+    // Additionally, we also want to ignore connector registration when
+    // we're trying to restore an atomic state during system resume since
+    // there's a chance the connector may have been destroyed during the
+    // process, but it's better to ignore that then cause
+    // drm_atomic_helper_resume() to fail.
+    //
+    // Last, we want to ignore connector registration when the connector
+    // was not pulled in the atomic state by user-space (ie, was pulled
+    // in by the driver, e.g. when updating a DP-MST stream).
+    let __v0: bool = !unsafe { (*state).__slate_bits_0.__get_duplicated() }
+        && drm_connector_is_unregistered(connector);
+    if __v0 && added_by_user && unsafe { (*crtc_state).active } {
+        unsafe {
+            drm_dbg_atomic!(
+                (*connector).dev,
+                c"[CONNECTOR:%d:%s] is not registered\n".as_ptr() as *mut u8,
+                (*connector).base.id,
+                (*connector).name
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    funcs = unsafe { (*connector).helper_private };
+    if (unsafe { (*funcs).atomic_best_encoder }) != None {
+        new_encoder = unsafe { (*funcs).atomic_best_encoder.unwrap()(connector, state) };
+    } else {
+        if (unsafe { (*funcs).best_encoder }) != None {
+            new_encoder = unsafe { (*funcs).best_encoder.unwrap()(connector) };
+        } else {
+            new_encoder = unsafe { drm_connector_get_single_encoder(connector) };
+        }
+    }
+    if ::slate_support::opaque_is_null(new_encoder) {
+        unsafe {
+            drm_dbg_atomic!(
+                (*connector).dev,
+                c"No suitable encoder found for [CONNECTOR:%d:%s]\n".as_ptr() as *mut u8,
+                (*connector).base.id,
+                (*connector).name
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    if !drm_encoder_crtc_ok(new_encoder, unsafe { (*new_connector_state).crtc }) {
+        unsafe {
+            drm_dbg_atomic__3!(
+                (*connector).dev,
+                c"[ENCODER:%d:%s] incompatible with [CRTC:%d:%s]\n".as_ptr() as *mut u8,
+                (*new_encoder).base.id,
+                (*new_encoder).name,
+                (*(*new_connector_state).crtc).base.id,
+                (*(*new_connector_state).crtc).name
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    if new_encoder == unsafe { (*new_connector_state).best_encoder } {
+        set_best_encoder(state, new_connector_state, new_encoder);
+        unsafe {
+            drm_dbg_atomic__6!(
+                (*connector).dev,
+                c"[CONNECTOR:%d:%s] keeps [ENCODER:%d:%s], now on [CRTC:%d:%s]\n"
+                    .as_ptr() as *mut u8,
+                (*connector).base.id,
+                (*connector).name,
+                (*new_encoder).base.id,
+                (*new_encoder).name,
+                (*(*new_connector_state).crtc).base.id,
+                (*(*new_connector_state).crtc).name
+            );
+        }
+        return 0;
+    }
+    steal_encoder(state, new_encoder);
+    set_best_encoder(state, new_connector_state, new_encoder);
+    unsafe { (*crtc_state).__slate_bits_0.__set_connectors_changed(true) };
+    unsafe {
+        drm_dbg_atomic__6!(
+            (*connector).dev,
+            c"[CONNECTOR:%d:%s] using [ENCODER:%d:%s] on [CRTC:%d:%s]\n".as_ptr()
+                as *mut u8,
+            (*connector).base.id,
+            (*connector).name,
+            (*new_encoder).base.id,
+            (*new_encoder).name,
+            (*(*new_connector_state).crtc).base.id,
+            (*(*new_connector_state).crtc).name
+        );
+    }
+    0
 }
 
 fn mode_fixup(state: *mut drm_atomic_commit) -> i32 {
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut new_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut ret: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-if !(((unsafe { (*new_crtc_state).__slate_bits_0.__get_mode_changed() }) as i32) == 0 && ((unsafe { (*new_crtc_state).__slate_bits_0.__get_connectors_changed() }) as i32) == 0) {
-unsafe { drm_mode_copy(core::ptr::addr_of_mut!((*new_crtc_state).adjusted_mode), core::ptr::addr_of_mut!((*new_crtc_state).mode) as *const drm_display_mode) };
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v5: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-let connector: *mut drm_connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v5 {
-let mut __v7: i64;
-let __ret_warn_on: i32 = ((!unsafe { (*new_conn_state).best_encoder }.is_null() as i32) != (!unsafe { (*new_conn_state).crtc }.is_null() as i32)) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("572: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 572b - ., 3; .popsection\n# {0}", const 572 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_mode_fixup_8, sym __slate_asm_string_mode_fixup_9, const 442 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("573: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 573b - ., 4; .popsection\n# {0}", const 573 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v7 = (__ret_warn_on != 0) as i64;
-if !(unsafe { (*new_conn_state).crtc }.is_null() || unsafe { (*new_conn_state).best_encoder }.is_null()) {
-new_crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, unsafe { (*new_conn_state).crtc });
-// Each encoder has at most one connector (since we always steal
-// it away), so we won't call ->mode_fixup twice.
-let encoder: *mut drm_encoder = unsafe { (*new_conn_state).best_encoder };
-let funcs: *const drm_encoder_helper_funcs = unsafe { (*encoder).helper_private };
-let bridge: *mut drm_bridge = drm_bridge_chain_get_first_bridge(encoder);
-ret = unsafe { drm_atomic_bridge_chain_check(bridge, new_crtc_state, new_conn_state) };
-unsafe { drm_bridge_put(bridge) };
-if ret != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*encoder).dev as *const drm_device) as *const device, 4u32, c"Bridge atomic check failed\n".as_ptr() as *const u8) };
-return ret;
-}
-if !funcs.is_null() && (unsafe { (*funcs).atomic_check }) != None {
-ret = unsafe { unsafe { (*funcs).atomic_check }.unwrap()(encoder, new_crtc_state, new_conn_state) };
-if ret != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*encoder).dev as *const drm_device) as *const device, 4u32, c"[ENCODER:%d:%s] check failed\n".as_ptr() as *const u8, (*encoder).base.id, (*encoder).name) };
-return ret;
-}
-} else {
-if !funcs.is_null() && (unsafe { (*funcs).mode_fixup }) != None {
-ret = (unsafe { unsafe { (*funcs).mode_fixup }.unwrap()(encoder, core::ptr::addr_of_mut!((*new_crtc_state).mode) as *const drm_display_mode, core::ptr::addr_of_mut!((*new_crtc_state).adjusted_mode)) }) as i32;
-if ret == 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*encoder).dev as *const drm_device) as *const device, 4u32, c"[ENCODER:%d:%s] fixup failed\n".as_ptr() as *const u8, (*encoder).base.id, (*encoder).name) };
-return 22i32.wrapping_neg();
-}
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v15: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v15 {
-if unsafe { (*new_crtc_state).enable } {
-if !(((unsafe { (*new_crtc_state).__slate_bits_0.__get_mode_changed() }) as i32) == 0 && ((unsafe { (*new_crtc_state).__slate_bits_0.__get_connectors_changed() }) as i32) == 0) {
-let funcs: *const drm_crtc_helper_funcs = unsafe { (*crtc).helper_private };
-if !(funcs.is_null() || (unsafe { (*funcs).mode_fixup }) == None) {
-ret = (unsafe { unsafe { (*funcs).mode_fixup }.unwrap()(crtc, core::ptr::addr_of_mut!((*new_crtc_state).mode) as *const drm_display_mode, core::ptr::addr_of_mut!((*new_crtc_state).adjusted_mode)) }) as i32;
-if ret == 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*crtc).dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] fixup failed\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-return 22i32.wrapping_neg();
-}
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
-0
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            if !(!unsafe { (*new_crtc_state).__slate_bits_0.__get_mode_changed() }
+                && !unsafe {
+                    (*new_crtc_state).__slate_bits_0.__get_connectors_changed()
+                }) {
+                unsafe {
+                    drm_mode_copy(
+                        core::ptr::addr_of_mut!((*new_crtc_state).adjusted_mode),
+                        core::ptr::addr_of_mut!((*new_crtc_state).mode)
+                            as *const drm_display_mode,
+                    )
+                };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                new_conn_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_encoder_helper_funcs = core::ptr::null();
+            let mut encoder: *mut drm_encoder = core::ptr::null_mut();
+            let mut bridge: *mut drm_bridge = core::ptr::null_mut();
+            let __ret_warn_on: i32 = ((!::slate_support::opaque_is_null(
+                unsafe { (*new_conn_state).best_encoder },
+            ) as i32)
+                != (!::slate_support::opaque_is_null(unsafe { (*new_conn_state).crtc })
+                    as i32)) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "572: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 572b - ., 3; .popsection\n# {0}",
+                        const 572i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_mode_fixup_1,
+                        sym __slate_asm_string_mode_fixup_2,
+                        const 442i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "573: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 573b - ., 4; .popsection\n# {0}",
+                        const 573i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            if !(::slate_support::opaque_is_null(unsafe { (*new_conn_state).crtc })
+                || ::slate_support::opaque_is_null(
+                    unsafe { (*new_conn_state).best_encoder },
+                )) {
+                new_crtc_state = drm_atomic_get_new_crtc_state(
+                    state as *const drm_atomic_commit,
+                    unsafe { (*new_conn_state).crtc },
+                );
+                // Each encoder has at most one connector (since we always steal
+                // it away), so we won't call ->mode_fixup twice.
+                encoder = unsafe { (*new_conn_state).best_encoder };
+                funcs = unsafe { (*encoder).helper_private };
+                bridge = drm_bridge_chain_get_first_bridge(encoder);
+                ret = unsafe {
+                    drm_atomic_bridge_chain_check(bridge, new_crtc_state, new_conn_state)
+                };
+                unsafe { drm_bridge_put(bridge) };
+                if ret != 0 {
+                    unsafe {
+                        drm_dbg_atomic__5!(
+                            (*encoder).dev,
+                            c"Bridge atomic check failed\n".as_ptr() as *mut u8
+                        );
+                    }
+                    return ret;
+                }
+                if !::slate_support::opaque_is_null(funcs)
+                    && (unsafe { (*funcs).atomic_check }) != None {
+                    ret = unsafe {
+                        (*funcs).atomic_check
+                            .unwrap()(encoder, new_crtc_state, new_conn_state)
+                    };
+                    if ret != 0 {
+                        unsafe {
+                            drm_dbg_atomic!(
+                                (*encoder).dev,
+                                c"[ENCODER:%d:%s] check failed\n".as_ptr() as *mut u8,
+                                (*encoder).base.id,
+                                (*encoder).name
+                            );
+                        }
+                        return ret;
+                    }
+                } else {
+                    if !::slate_support::opaque_is_null(funcs)
+                        && (unsafe { (*funcs).mode_fixup }) != None {
+                        ret = unsafe {
+                            (*funcs).mode_fixup
+                                .unwrap()(
+                                encoder,
+                                core::ptr::addr_of_mut!((*new_crtc_state).mode)
+                                    as *const drm_display_mode,
+                                core::ptr::addr_of_mut!((*new_crtc_state).adjusted_mode),
+                            ) as i32
+                        };
+                        if ret == 0 {
+                            unsafe {
+                                drm_dbg_atomic!(
+                                    (*encoder).dev,
+                                    c"[ENCODER:%d:%s] fixup failed\n".as_ptr() as *mut u8,
+                                    (*encoder).base.id,
+                                    (*encoder).name
+                                );
+                            }
+                            return EINVAL.wrapping_neg();
+                        }
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_crtc_helper_funcs = core::ptr::null();
+            if unsafe { (*new_crtc_state).enable } {
+                if !(!unsafe { (*new_crtc_state).__slate_bits_0.__get_mode_changed() }
+                    && !unsafe {
+                        (*new_crtc_state).__slate_bits_0.__get_connectors_changed()
+                    }) {
+                    funcs = unsafe { (*crtc).helper_private };
+                    if !(::slate_support::opaque_is_null(funcs)
+                        || (unsafe { (*funcs).mode_fixup }) == None) {
+                        ret = unsafe {
+                            (*funcs).mode_fixup
+                                .unwrap()(
+                                crtc,
+                                core::ptr::addr_of_mut!((*new_crtc_state).mode)
+                                    as *const drm_display_mode,
+                                core::ptr::addr_of_mut!((*new_crtc_state).adjusted_mode),
+                            ) as i32
+                        };
+                        if ret == 0 {
+                            unsafe {
+                                drm_dbg_atomic!(
+                                    (*crtc).dev,
+                                    c"[CRTC:%d:%s] fixup failed\n".as_ptr() as *mut u8,
+                                    (*crtc).base.id,
+                                    (*crtc).name
+                                );
+                            }
+                            return EINVAL.wrapping_neg();
+                        }
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    0
 }
 
-fn mode_valid_path(connector: *mut drm_connector, encoder: *mut drm_encoder, crtc: *mut drm_crtc, mode: *const drm_display_mode) -> i32 {
-let mut ret: i32 = unsafe { drm_encoder_mode_valid(encoder, mode) };
-if (ret as i32) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*encoder).dev as *const drm_device) as *const device, 4u32, c"[ENCODER:%d:%s] mode_valid() failed\n".as_ptr() as *const u8, (*encoder).base.id, (*encoder).name) };
-return ret;
-}
-let bridge: *mut drm_bridge = drm_bridge_chain_get_first_bridge(encoder);
-ret = unsafe { drm_bridge_chain_mode_valid(bridge, core::ptr::addr_of_mut!((*connector).display_info) as *const drm_display_info, mode) };
-unsafe { drm_bridge_put(bridge) };
-if (ret as i32) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*encoder).dev as *const drm_device) as *const device, 4u32, c"[BRIDGE] mode_valid() failed\n".as_ptr() as *const u8) };
-return ret;
-}
-ret = unsafe { drm_crtc_mode_valid(crtc, mode) };
-if (ret as i32) != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*encoder).dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] mode_valid() failed\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-return ret;
-}
-ret
+fn mode_valid_path(
+    connector: *mut drm_connector,
+    encoder: *mut drm_encoder,
+    crtc: *mut drm_crtc,
+    mode: *const drm_display_mode,
+) -> i32 {
+    let mut bridge: *mut drm_bridge = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    ret = unsafe { drm_encoder_mode_valid(encoder, mode) };
+    if ret != MODE_OK {
+        unsafe {
+            drm_dbg_atomic!(
+                (*encoder).dev,
+                c"[ENCODER:%d:%s] mode_valid() failed\n".as_ptr() as *mut u8,
+                (*encoder).base.id,
+                (*encoder).name
+            );
+        }
+        return ret;
+    }
+    bridge = drm_bridge_chain_get_first_bridge(encoder);
+    ret = unsafe {
+        drm_bridge_chain_mode_valid(
+            bridge,
+            core::ptr::addr_of_mut!((*connector).display_info)
+                as *const drm_display_info,
+            mode,
+        )
+    };
+    unsafe { drm_bridge_put(bridge) };
+    if ret != MODE_OK {
+        unsafe {
+            drm_dbg_atomic__5!(
+                (*encoder).dev,
+                c"[BRIDGE] mode_valid() failed\n".as_ptr() as *mut u8
+            );
+        }
+        return ret;
+    }
+    ret = unsafe { drm_crtc_mode_valid(crtc, mode) };
+    if ret != MODE_OK {
+        unsafe {
+            drm_dbg_atomic!(
+                (*encoder).dev,
+                c"[CRTC:%d:%s] mode_valid() failed\n".as_ptr() as *mut u8,
+                (*crtc).base.id,
+                (*crtc).name
+            );
+        }
+        return ret;
+    }
+    ret
 }
 
 fn mode_valid(state: *mut drm_atomic_commit) -> i32 {
-let mut conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut connector: *mut drm_connector = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*state).num_connector } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-let encoder: *mut drm_encoder = unsafe { (*conn_state).best_encoder };
-let crtc: *mut drm_crtc = unsafe { (*conn_state).crtc };
-let mut crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut mode_status: i32 = 0;
-if !(crtc.is_null() || encoder.is_null()) {
-crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, crtc);
-if !crtc_state.is_null() {
-if !(((unsafe { (*crtc_state).__slate_bits_0.__get_mode_changed() }) as i32) == 0 && ((unsafe { (*crtc_state).__slate_bits_0.__get_connectors_changed() }) as i32) == 0) {
-let mode: *const drm_display_mode = (unsafe { core::ptr::addr_of_mut!((*crtc_state).mode) }) as *const drm_display_mode;
-mode_status = mode_valid_path(connector, encoder, crtc, mode);
-if (mode_status as i32) != 0 {
-return 22i32.wrapping_neg();
-}
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
-0
+    let mut conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                conn_state;
+                true
+            }) {} else {
+            let encoder: *mut drm_encoder = unsafe { (*conn_state).best_encoder };
+            let crtc: *mut drm_crtc = unsafe { (*conn_state).crtc };
+            let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+            let mut mode_status: i32 = 0;
+            let mut mode: *const drm_display_mode = core::ptr::null();
+            if !(::slate_support::opaque_is_null(crtc)
+                || ::slate_support::opaque_is_null(encoder)) {
+                crtc_state = drm_atomic_get_new_crtc_state(
+                    state as *const drm_atomic_commit,
+                    crtc,
+                );
+                if !::slate_support::opaque_is_null(crtc_state) {
+                    if !(!unsafe { (*crtc_state).__slate_bits_0.__get_mode_changed() }
+                        && !unsafe {
+                            (*crtc_state).__slate_bits_0.__get_connectors_changed()
+                        }) {
+                        mode = unsafe {
+                            core::ptr::addr_of_mut!((*crtc_state).mode)
+                                as *const drm_display_mode
+                        };
+                        mode_status = mode_valid_path(connector, encoder, crtc, mode);
+                        if mode_status != MODE_OK {
+                            return EINVAL.wrapping_neg();
+                        }
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    0
 }
 
-fn drm_atomic_check_valid_clones(state: *mut drm_atomic_commit, crtc: *mut drm_crtc) -> i32 {
-let mut drm_enc: *mut drm_encoder = unsafe { core::mem::zeroed() };
-let crtc_state: *mut drm_crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, crtc);
-drm_enc = list_first_entry__2!(unsafe { core::ptr::addr_of_mut!((*(*crtc).dev).mode_config.encoder_list) });
-while list_entry_is_head!(drm_enc, unsafe { core::ptr::addr_of_mut!((*(*crtc).dev).mode_config.encoder_list) }, head) == 0 {
-if (unsafe { (*crtc_state).encoder_mask }) & drm_encoder_mask(drm_enc as *const drm_encoder) != 0 {
-if (unsafe { (*drm_enc).possible_clones }) == 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), core::ptr::null::<device>(), 0u32, c"enc%d possible_clones is 0\n".as_ptr() as *const u8, (*drm_enc).base.id) };
-} else {
-if (unsafe { (*crtc_state).encoder_mask }) & unsafe { (*drm_enc).possible_clones } != unsafe { (*crtc_state).encoder_mask } {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), core::ptr::null::<device>(), 0u32, c"crtc%d failed valid clone check for mask 0x%x\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc_state).encoder_mask) };
-return 22i32.wrapping_neg();
-}
-}
-}
-drm_enc = list_next_entry__2!(drm_enc, head);
-}
-0
+fn drm_atomic_check_valid_clones(
+    state: *mut drm_atomic_commit,
+    crtc: *mut drm_crtc,
+) -> i32 {
+    let mut drm_enc: *mut drm_encoder = core::ptr::null_mut();
+    let crtc_state: *mut drm_crtc_state = drm_atomic_get_new_crtc_state(
+        state as *const drm_atomic_commit,
+        crtc,
+    );
+    drm_enc = unsafe {
+        list_first_entry__2!(
+            core::ptr::addr_of_mut!((*(*crtc).dev).mode_config.encoder_list)
+        )
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            drm_enc,
+            core::ptr::addr_of_mut!((*(*crtc).dev).mode_config.encoder_list),
+            head
+        )
+    }) == 0 {
+        if (unsafe { (*crtc_state).encoder_mask })
+            & drm_encoder_mask(drm_enc as *const drm_encoder) == 0 {} else {
+            if (unsafe { (*drm_enc).possible_clones }) == 0 {
+                unsafe {
+                    DRM_DEBUG__2!(
+                        c"enc%d possible_clones is 0\n".as_ptr() as *mut u8,
+                        (*drm_enc).base.id
+                    );
+                }
+            } else {
+                if unsafe {
+                    (*crtc_state).encoder_mask & (*drm_enc).possible_clones
+                        != (*crtc_state).encoder_mask
+                } {
+                    unsafe {
+                        DRM_DEBUG__3!(
+                            c"crtc%d failed valid clone check for mask 0x%x\n".as_ptr()
+                                as *mut u8,
+                            (*crtc).base.id,
+                            (*crtc_state).encoder_mask
+                        );
+                    }
+                    return EINVAL.wrapping_neg();
+                }
+            }
+        }
+        drm_enc = list_next_entry__3!(drm_enc, head);
+    }
+    0
 }
 
 /// drm_atomic_helper_check_modeset - validate state object for modeset changes
@@ -13848,293 +14261,424 @@ drm_enc = list_next_entry__2!(drm_enc, head);
 /// Zero for success or -errno
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_check_modeset")]
-extern "C" fn drm_atomic_helper_check_modeset(dev: *mut drm_device, state: *mut drm_atomic_commit) -> i32 {
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut old_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut connector: *mut drm_connector = unsafe { core::mem::zeroed() };
-let mut old_connector_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut new_connector_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut ret: i32 = 0;
-let mut connectors_mask: u32 = 0;
-let mut user_connectors_mask: u32 = 0;
-while i < unsafe { (*state).num_connector } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-new_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-let __v3: u32 = user_connectors_mask;
-user_connectors_mask = ((__v3 as u64) | BIT!(i)) as u32;
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v8: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v8 {
-let has_connectors: bool = (unsafe { (*new_crtc_state).connector_mask }) != 0;
-let mut __v11: i64;
-let __ret_warn_on: i32 = !(!(!drm_modeset_is_locked(unsafe { core::ptr::addr_of_mut!((*crtc).mutex) }))) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("574: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 574b - ., 3; .popsection\n# {0}", const 574 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_check_modeset_12, sym __slate_asm_string_drm_atomic_helper_check_modeset_13, const 667 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("575: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 575b - ., 4; .popsection\n# {0}", const 575 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v11 = (__ret_warn_on != 0) as i64;
-if !unsafe { drm_mode_equal(core::ptr::addr_of_mut!((*old_crtc_state).mode) as *const drm_display_mode, core::ptr::addr_of_mut!((*new_crtc_state).mode) as *const drm_display_mode) } {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] mode changed\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-unsafe {
-let __t0 = true;
-(*new_crtc_state).__slate_bits_0.__set_mode_changed(__t0);
-}
-}
-if ((unsafe { (*old_crtc_state).enable }) as i32) != ((unsafe { (*new_crtc_state).enable }) as i32) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] enable changed\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-// For clarity this assignment is done here, but
-// enable == 0 is only true when there are no
-// connectors and a NULL mode.
-//
-// The other way around is true as well. enable != 0
-// implies that connectors are attached and a mode is set.
-unsafe {
-let __t1 = true;
-(*new_crtc_state).__slate_bits_0.__set_mode_changed(__t1);
-}
-unsafe {
-let __t2 = true;
-(*new_crtc_state).__slate_bits_0.__set_connectors_changed(__t2);
-}
-}
-if ((unsafe { (*old_crtc_state).active }) as i32) != ((unsafe { (*new_crtc_state).active }) as i32) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] active changed\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-unsafe {
-let __t3 = true;
-(*new_crtc_state).__slate_bits_0.__set_active_changed(__t3);
-}
-}
-if ((unsafe { (*new_crtc_state).enable }) as i32) != (has_connectors as i32) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] enabled/connectors mismatch (%d/%d)\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name, (*new_crtc_state).enable as i32, has_connectors as i32) };
-return 22i32.wrapping_neg();
-}
-if unsafe { drm_dev_has_vblank(dev as *const drm_device) } {
-unsafe {
-(*new_crtc_state).no_vblank = false;
-}
-} else {
-unsafe {
-(*new_crtc_state).no_vblank = true;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-ret = handle_conflicting_encoders(state, false);
-if ret != 0 {
-return ret;
-}
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v19: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-new_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v19 {
-let funcs: *const drm_connector_helper_funcs = unsafe { (*connector).helper_private };
-let mut __v22: i64;
-let __ret_warn_on: i32 = !(!(!drm_modeset_is_locked(unsafe { core::ptr::addr_of_mut!((*dev).mode_config.connection_mutex) }))) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("576: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 576b - ., 3; .popsection\n# {0}", const 576 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_check_modeset_23, sym __slate_asm_string_drm_atomic_helper_check_modeset_24, const 718 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("577: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 577b - ., 4; .popsection\n# {0}", const 577 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v22 = (__ret_warn_on != 0) as i64;
-// This only sets crtc->connectors_changed for routing changes,
-// drivers must set crtc->connectors_changed themselves when
-// connector properties need to be updated.
-ret = update_connector_routing(state, connector, old_connector_state, new_connector_state, BIT!(i) & (user_connectors_mask as u64) != 0);
-if ret != 0 {
-return ret;
-}
-if !unsafe { (*old_connector_state).crtc }.is_null() {
-new_crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, unsafe { (*old_connector_state).crtc });
-if ((unsafe { (*old_connector_state).link_status }) as u32) != ((unsafe { (*new_connector_state).link_status }) as u32) {
-unsafe {
-let __t4 = true;
-(*new_crtc_state).__slate_bits_0.__set_connectors_changed(__t4);
-}
-}
-if ((unsafe { (*old_connector_state).max_requested_bpc }) as i32) != ((unsafe { (*new_connector_state).max_requested_bpc }) as i32) {
-unsafe {
-let __t5 = true;
-(*new_crtc_state).__slate_bits_0.__set_connectors_changed(__t5);
-}
-}
-if ((unsafe { (*old_connector_state).color_format }) as u32) != ((unsafe { (*new_connector_state).color_format }) as u32) {
-unsafe {
-let __t6 = true;
-(*new_crtc_state).__slate_bits_0.__set_connectors_changed(__t6);
-}
-}
-}
-if (unsafe { (*funcs).atomic_check }) != None {
-ret = unsafe { unsafe { (*funcs).atomic_check }.unwrap()(connector, state) };
-}
-if ret != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[CONNECTOR:%d:%s] driver check failed\n".as_ptr() as *const u8, (*connector).base.id, (*connector).name) };
-return ret;
-}
-let __v27: u32 = connectors_mask;
-connectors_mask = ((__v27 as u64) | BIT!(i)) as u32;
-}
-i = i.wrapping_add(1);
-}
-// After all the routing has been prepared we need to add in any
-// connector which is itself unchanged, but whose CRTC changes its
-// configuration. This must be done before calling mode_fixup in case a
-// crtc only changed its mode but has the same set of connectors.
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v32: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v32 {
-if drm_atomic_crtc_needs_modeset(new_crtc_state as *const drm_crtc_state) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] needs all connectors, enable: %c, active: %c\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name, if (*new_crtc_state).enable { 121i32 } else { 110i32 }, if (*new_crtc_state).active { 121i32 } else { 110i32 }) };
-ret = unsafe { drm_atomic_add_affected_connectors(state, crtc) };
-if ret != 0 {
-return ret;
-}
-ret = unsafe { drm_atomic_add_affected_planes(state, crtc) };
-if ret != 0 {
-return ret;
-}
-ret = drm_atomic_check_valid_clones(state, crtc);
-if ret != 0 {
-return ret;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-// Iterate over all connectors again, to make sure atomic_check()
-// has been called on them when a modeset is forced.
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v38: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-new_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v38 {
-let funcs: *const drm_connector_helper_funcs = unsafe { (*connector).helper_private };
-if (connectors_mask as u64) & BIT!(i) == 0 {
-if (unsafe { (*funcs).atomic_check }) != None {
-ret = unsafe { unsafe { (*funcs).atomic_check }.unwrap()(connector, state) };
-}
-if ret != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[CONNECTOR:%d:%s] driver check failed\n".as_ptr() as *const u8, (*connector).base.id, (*connector).name) };
-return ret;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-// Iterate over all connectors again, and add all affected bridges to
-// the state.
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v44: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-new_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v44 {
-let mut encoder: *mut drm_encoder = unsafe { core::mem::zeroed() };
-encoder = unsafe { (*old_connector_state).best_encoder };
-ret = unsafe { drm_atomic_add_encoder_bridges(state, encoder) };
-if ret != 0 {
-return ret;
-}
-encoder = unsafe { (*new_connector_state).best_encoder };
-ret = unsafe { drm_atomic_add_encoder_bridges(state, encoder) };
-if ret != 0 {
-return ret;
-}
-}
-i = i.wrapping_add(1);
-}
-ret = mode_valid(state);
-if ret != 0 {
-return ret;
-}
-mode_fixup(state)
+extern "C" fn drm_atomic_helper_check_modeset(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) -> i32 {
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut old_connector_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut new_connector_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    let mut connectors_mask: u32 = 0;
+    let mut user_connectors_mask: u32 = 0;
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                old_connector_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                new_connector_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            user_connectors_mask = ((user_connectors_mask as u64) | BIT!(i)) as u32;
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                old_crtc_state;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let has_connectors: bool = (unsafe { (*new_crtc_state).connector_mask })
+                != 0;
+            let __ret_warn_on: i32 = !drm_modeset_is_locked(
+                unsafe { core::ptr::addr_of_mut!((*crtc).mutex) },
+            ) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "574: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 574b - ., 3; .popsection\n# {0}",
+                        const 574i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_check_modeset_1,
+                        sym __slate_asm_string_drm_atomic_helper_check_modeset_2,
+                        const 667i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "575: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 575b - ., 4; .popsection\n# {0}",
+                        const 575i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            if !unsafe {
+                drm_mode_equal(
+                    core::ptr::addr_of_mut!((*old_crtc_state).mode)
+                        as *const drm_display_mode,
+                    core::ptr::addr_of_mut!((*new_crtc_state).mode)
+                        as *const drm_display_mode,
+                )
+            } {
+                unsafe {
+                    drm_dbg_atomic!(
+                        dev,
+                        c"[CRTC:%d:%s] mode changed\n".as_ptr() as *mut u8,
+                        (*crtc).base.id,
+                        (*crtc).name
+                    );
+                }
+                unsafe { (*new_crtc_state).__slate_bits_0.__set_mode_changed(true) };
+            }
+            if unsafe {
+                ((*old_crtc_state).enable as i32) != ((*new_crtc_state).enable as i32)
+            } {
+                unsafe {
+                    drm_dbg_atomic!(
+                        dev,
+                        c"[CRTC:%d:%s] enable changed\n".as_ptr() as *mut u8,
+                        (*crtc).base.id,
+                        (*crtc).name
+                    );
+                }
+                // For clarity this assignment is done here, but
+                // enable == 0 is only true when there are no
+                // connectors and a NULL mode.
+                //
+                // The other way around is true as well. enable != 0
+                // implies that connectors are attached and a mode is set.
+                unsafe { (*new_crtc_state).__slate_bits_0.__set_mode_changed(true) };
+                unsafe {
+                    (*new_crtc_state).__slate_bits_0.__set_connectors_changed(true)
+                };
+            }
+            if unsafe {
+                ((*old_crtc_state).active as i32) != ((*new_crtc_state).active as i32)
+            } {
+                unsafe {
+                    drm_dbg_atomic!(
+                        dev,
+                        c"[CRTC:%d:%s] active changed\n".as_ptr() as *mut u8,
+                        (*crtc).base.id,
+                        (*crtc).name
+                    );
+                }
+                unsafe { (*new_crtc_state).__slate_bits_0.__set_active_changed(true) };
+            }
+            if (unsafe { (*new_crtc_state).enable as i32 }) != (has_connectors as i32) {
+                unsafe {
+                    drm_dbg_atomic__3!(
+                        dev,
+                        c"[CRTC:%d:%s] enabled/connectors mismatch (%d/%d)\n".as_ptr()
+                            as *mut u8,
+                        (*crtc).base.id,
+                        (*crtc).name,
+                        (*new_crtc_state).enable as i32,
+                        has_connectors as i32
+                    );
+                }
+                return EINVAL.wrapping_neg();
+            }
+            if unsafe { drm_dev_has_vblank(dev as *const drm_device) } {
+                unsafe {
+                    (*new_crtc_state).no_vblank = false;
+                }
+            } else {
+                unsafe {
+                    (*new_crtc_state).no_vblank = true;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    ret = handle_conflicting_encoders(state, false);
+    if ret != 0 {
+        return ret;
+    }
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                old_connector_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                new_connector_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            let funcs: *const drm_connector_helper_funcs = unsafe {
+                (*connector).helper_private
+            };
+            let __ret_warn_on: i32 = !drm_modeset_is_locked(
+                unsafe { core::ptr::addr_of_mut!((*dev).mode_config.connection_mutex) },
+            ) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "576: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 576b - ., 3; .popsection\n# {0}",
+                        const 576i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_check_modeset_4,
+                        sym __slate_asm_string_drm_atomic_helper_check_modeset_5,
+                        const 718i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "577: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 577b - ., 4; .popsection\n# {0}",
+                        const 577i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            // This only sets crtc->connectors_changed for routing changes,
+            // drivers must set crtc->connectors_changed themselves when
+            // connector properties need to be updated.
+            ret = update_connector_routing(
+                state,
+                connector,
+                old_connector_state,
+                new_connector_state,
+                BIT!(i) & (user_connectors_mask as u64) != 0,
+            );
+            if ret != 0 {
+                return ret;
+            }
+            if !::slate_support::opaque_is_null(unsafe { (*old_connector_state).crtc }) {
+                new_crtc_state = drm_atomic_get_new_crtc_state(
+                    state as *const drm_atomic_commit,
+                    unsafe { (*old_connector_state).crtc },
+                );
+                if unsafe {
+                    (*old_connector_state).link_status
+                        != (*new_connector_state).link_status
+                } {
+                    unsafe {
+                        (*new_crtc_state).__slate_bits_0.__set_connectors_changed(true)
+                    };
+                }
+                if unsafe {
+                    ((*old_connector_state).max_requested_bpc as i32)
+                        != ((*new_connector_state).max_requested_bpc as i32)
+                } {
+                    unsafe {
+                        (*new_crtc_state).__slate_bits_0.__set_connectors_changed(true)
+                    };
+                }
+                if unsafe {
+                    (*old_connector_state).color_format
+                        != (*new_connector_state).color_format
+                } {
+                    unsafe {
+                        (*new_crtc_state).__slate_bits_0.__set_connectors_changed(true)
+                    };
+                }
+            }
+            if (unsafe { (*funcs).atomic_check }) != None {
+                ret = unsafe { (*funcs).atomic_check.unwrap()(connector, state) };
+            }
+            if ret != 0 {
+                unsafe {
+                    drm_dbg_atomic!(
+                        dev,
+                        c"[CONNECTOR:%d:%s] driver check failed\n".as_ptr() as *mut u8,
+                        (*connector).base.id,
+                        (*connector).name
+                    );
+                }
+                return ret;
+            }
+            connectors_mask = ((connectors_mask as u64) | BIT!(i)) as u32;
+        }
+        i = i.wrapping_add(1);
+    }
+    // After all the routing has been prepared we need to add in any
+    // connector which is itself unchanged, but whose CRTC changes its
+    // configuration. This must be done before calling mode_fixup in case a
+    // crtc only changed its mode but has the same set of connectors.
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                old_crtc_state;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            if drm_atomic_crtc_needs_modeset(new_crtc_state as *const drm_crtc_state) {
+                unsafe {
+                    drm_dbg_atomic__3!(
+                        dev,
+                        c"[CRTC:%d:%s] needs all connectors, enable: %c, active: %c\n"
+                            .as_ptr() as *mut u8,
+                        (*crtc).base.id,
+                        (*crtc).name,
+                        if (*new_crtc_state).enable { b'y' as i32 } else { b'n' as i32 },
+                        if (*new_crtc_state).active { b'y' as i32 } else { b'n' as i32 }
+                    );
+                }
+                ret = unsafe { drm_atomic_add_affected_connectors(state, crtc) };
+                if ret != 0 {
+                    return ret;
+                }
+                ret = unsafe { drm_atomic_add_affected_planes(state, crtc) };
+                if ret != 0 {
+                    return ret;
+                }
+                ret = drm_atomic_check_valid_clones(state, crtc);
+                if ret != 0 {
+                    return ret;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    // Iterate over all connectors again, to make sure atomic_check()
+    // has been called on them when a modeset is forced.
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                old_connector_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                new_connector_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            let funcs: *const drm_connector_helper_funcs = unsafe {
+                (*connector).helper_private
+            };
+            if (connectors_mask as u64) & BIT!(i) == 0 {
+                if (unsafe { (*funcs).atomic_check }) != None {
+                    ret = unsafe { (*funcs).atomic_check.unwrap()(connector, state) };
+                }
+                if ret != 0 {
+                    unsafe {
+                        drm_dbg_atomic!(
+                            dev,
+                            c"[CONNECTOR:%d:%s] driver check failed\n".as_ptr()
+                                as *mut u8,
+                            (*connector).base.id,
+                            (*connector).name
+                        );
+                    }
+                    return ret;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    // Iterate over all connectors again, and add all affected bridges to
+    // the state.
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                old_connector_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                new_connector_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            let mut encoder: *mut drm_encoder = core::ptr::null_mut();
+            encoder = unsafe { (*old_connector_state).best_encoder };
+            ret = unsafe { drm_atomic_add_encoder_bridges(state, encoder) };
+            if ret != 0 {
+                return ret;
+            }
+            encoder = unsafe { (*new_connector_state).best_encoder };
+            ret = unsafe { drm_atomic_add_encoder_bridges(state, encoder) };
+            if ret != 0 {
+                return ret;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    ret = mode_valid(state);
+    if ret != 0 {
+        return ret;
+    }
+    mode_fixup(state)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_modeset_578: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(Some(drm_atomic_helper_check_modeset)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_modeset_578: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_check_modeset),
+    )
+};
 
 /// drm_atomic_helper_check_wb_connector_state() - Check writeback connector state
 /// @connector: corresponding connector
@@ -14147,30 +14691,50 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_modeset_578: *mut () 
 /// Zero for success or -errno
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_check_wb_connector_state")]
-extern "C" fn drm_atomic_helper_check_wb_connector_state(connector: *mut drm_connector, state: *mut drm_atomic_commit) -> i32 {
-let conn_state: *mut drm_connector_state = drm_atomic_get_new_connector_state(state as *const drm_atomic_commit, connector);
-let wb_job: *mut drm_writeback_job = unsafe { (*conn_state).writeback_job };
-let mut fb: *mut drm_framebuffer = unsafe { core::mem::zeroed() };
-let mut nformats: u64 = 0;
-if wb_job.is_null() || unsafe { (*wb_job).fb }.is_null() {
-return 0;
-}
-let pixel_format_blob: *mut drm_property_blob = unsafe { (*(*wb_job).connector).pixel_formats_blob_ptr };
-nformats = (unsafe { (*pixel_format_blob).length }) / (core::mem::size_of::<u32>() as u64);
-let formats: *mut u32 = (unsafe { (*pixel_format_blob).data }) as *mut u32;
-fb = unsafe { (*wb_job).fb };
-for i in 0..nformats {
-if (unsafe { (*(*fb).format).format }) == unsafe { *formats.wrapping_offset(i as isize) } {
-return 0;
-}
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*connector).dev as *const drm_device) as *const device, 2u32, c"Invalid pixel format %p4cc\n".as_ptr() as *const u8, core::ptr::addr_of!((*(*fb).format).format)) };
-22i32.wrapping_neg()
+extern "C" fn drm_atomic_helper_check_wb_connector_state(
+    connector: *mut drm_connector,
+    state: *mut drm_atomic_commit,
+) -> i32 {
+    let conn_state: *mut drm_connector_state = drm_atomic_get_new_connector_state(
+        state as *const drm_atomic_commit,
+        connector,
+    );
+    let wb_job: *mut drm_writeback_job = unsafe { (*conn_state).writeback_job };
+    let mut pixel_format_blob: *mut drm_property_blob = core::ptr::null_mut();
+    let mut fb: *mut drm_framebuffer = core::ptr::null_mut();
+    let mut nformats: u64 = 0;
+    let mut formats: *mut u32 = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(wb_job)
+        || ::slate_support::opaque_is_null(unsafe { (*wb_job).fb }) {
+        return 0;
+    }
+    pixel_format_blob = unsafe { (*(*wb_job).connector).pixel_formats_blob_ptr };
+    nformats = (unsafe { (*pixel_format_blob).length })
+        / (core::mem::size_of::<u32>() as u64);
+    formats = unsafe { (*pixel_format_blob).data as *mut u32 };
+    fb = unsafe { (*wb_job).fb };
+    for i in 0..nformats {
+        if unsafe { (*(*fb).format).format == *formats.wrapping_offset(i as isize) } {
+            return 0;
+        }
+    }
+    unsafe {
+        drm_dbg_kms__2!(
+            (*connector).dev,
+            c"Invalid pixel format %p4cc\n".as_ptr() as *mut u8,
+            core::ptr::addr_of!((*(*fb).format).format)
+        );
+    }
+    EINVAL.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_wb_connector_state_579: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector, *mut drm_atomic_commit) -> i32>, *mut ()>(Some(drm_atomic_helper_check_wb_connector_state)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_wb_connector_state_579: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_connector, *mut drm_atomic_commit) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_check_wb_connector_state),
+    )
+};
 
 /// drm_atomic_helper_check_plane_state() - Check plane state for validity
 /// @plane_state: plane state to check
@@ -14193,130 +14757,220 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_wb_connector_state_57
 /// Zero if update appears valid, error code on failure
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_check_plane_state")]
-extern "C" fn drm_atomic_helper_check_plane_state(plane_state: *mut drm_plane_state, crtc_state: *const drm_crtc_state, min_scale: i32, max_scale: i32, can_position: bool, can_update_disabled: bool) -> i32 {
-let fb: *mut drm_framebuffer = unsafe { (*plane_state).fb };
-let src: *mut drm_rect = unsafe { core::ptr::addr_of_mut!((*plane_state).src) };
-let dst: *mut drm_rect = unsafe { core::ptr::addr_of_mut!((*plane_state).dst) };
-let rotation: u32 = unsafe { (*plane_state).rotation };
-let mut clip: drm_rect = {
-let mut __t0: drm_rect = unsafe { core::mem::zeroed() };
-__t0
-};
-let mut hscale: i32 = 0;
-let mut vscale: i32 = 0;
-let mut __v0: i64;
-{
-let __ret_warn_on: i32 = (!unsafe { (*plane_state).crtc }.is_null() && (unsafe { (*plane_state).crtc }) != unsafe { (*crtc_state).crtc }) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("580: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 580b - ., 3; .popsection\n# {0}", const 580 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_check_plane_state_1, sym __slate_asm_string_drm_atomic_helper_check_plane_state_2, const 913 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("581: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 581b - ., 4; .popsection\n# {0}", const 581 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-}
-unsafe {
-*src = drm_plane_state_src(plane_state as *const drm_plane_state);
-}
-unsafe {
-*dst = drm_plane_state_dest(plane_state as *const drm_plane_state);
-}
-if fb.is_null() {
-unsafe {
-(*plane_state).visible = false;
-}
-return 0;
-}
-// crtc should only be NULL when disabling (i.e., !fb)
-let mut __v5: i64;
-let __ret_warn_on: i32 = unsafe { (*plane_state).crtc }.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("582: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 582b - ., 3; .popsection\n# {0}", const 582 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_check_plane_state_6, sym __slate_asm_string_drm_atomic_helper_check_plane_state_7, const 924 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("583: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 583b - ., 4; .popsection\n# {0}", const 583 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-if __v5 != 0 {
-unsafe {
-(*plane_state).visible = false;
-}
-return 0;
-}
-if !unsafe { (*crtc_state).enable } && !can_update_disabled {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*(*plane_state).plane).dev as *const drm_device) as *const device, 2u32, c"Cannot update plane of a disabled CRTC.\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-unsafe { drm_rect_rotate(src, ((*fb).width << 16i32) as i32, ((*fb).height << 16i32) as i32, rotation) };
-// Check scaling
-hscale = unsafe { drm_rect_calc_hscale(src as *const drm_rect, dst as *const drm_rect, min_scale, max_scale) };
-vscale = unsafe { drm_rect_calc_vscale(src as *const drm_rect, dst as *const drm_rect, min_scale, max_scale) };
-if hscale < 0 || vscale < 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*(*plane_state).plane).dev as *const drm_device) as *const device, 2u32, c"Invalid scaling of plane\n".as_ptr() as *const u8) };
-unsafe { drm_rect_debug_print(c"src: ".as_ptr() as *const u8, core::ptr::addr_of_mut!((*plane_state).src) as *const drm_rect, true) };
-unsafe { drm_rect_debug_print(c"dst: ".as_ptr() as *const u8, core::ptr::addr_of_mut!((*plane_state).dst) as *const drm_rect, false) };
-return 34i32.wrapping_neg();
-}
-if unsafe { (*crtc_state).enable } {
-unsafe { drm_mode_get_hv_timing(core::ptr::addr_of!((*crtc_state).mode), core::ptr::addr_of_mut!(clip.x2), core::ptr::addr_of_mut!(clip.y2)) };
-}
-unsafe {
-(*plane_state).visible = drm_rect_clip_scaled(src, dst, core::ptr::addr_of_mut!(clip) as *const drm_rect);
-}
-unsafe { drm_rect_rotate_inv(src, ((*fb).width << 16i32) as i32, ((*fb).height << 16i32) as i32, rotation) };
-if !unsafe { (*plane_state).visible } {
-return 0;
-}
-// Plane isn't visible; some drivers can handle this
-// so we just return success here.  Drivers that can't
-// (including those that use the primary plane helper's
-// update function) will return an error from their
-// update_plane handler.
-let __v10: bool = !can_position && !drm_rect_equals(dst as *const drm_rect, unsafe { &(*(core::ptr::addr_of_mut!(clip) as *const drm_rect)) });
-if __v10 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*(*plane_state).plane).dev as *const drm_device) as *const device, 2u32, c"Plane must cover entire CRTC\n".as_ptr() as *const u8) };
-unsafe { drm_rect_debug_print(c"dst: ".as_ptr() as *const u8, dst as *const drm_rect, false) };
-unsafe { drm_rect_debug_print(c"clip: ".as_ptr() as *const u8, core::ptr::addr_of_mut!(clip) as *const drm_rect, false) };
-return 22i32.wrapping_neg();
-}
-0
+extern "C" fn drm_atomic_helper_check_plane_state(
+    plane_state: *mut drm_plane_state,
+    crtc_state: *const drm_crtc_state,
+    min_scale: i32,
+    max_scale: i32,
+    can_position: bool,
+    can_update_disabled: bool,
+) -> i32 {
+    let fb: *mut drm_framebuffer = unsafe { (*plane_state).fb };
+    let src: *mut drm_rect = unsafe { core::ptr::addr_of_mut!((*plane_state).src) };
+    let dst: *mut drm_rect = unsafe { core::ptr::addr_of_mut!((*plane_state).dst) };
+    let rotation: u32 = unsafe { (*plane_state).rotation };
+    let mut clip: drm_rect = {
+        let mut __t0: drm_rect = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    let mut hscale: i32 = 0;
+    let mut vscale: i32 = 0;
+    let __ret_warn_on: i32 = (!::slate_support::opaque_is_null(
+        unsafe { (*plane_state).crtc },
+    ) && unsafe { (*plane_state).crtc != (*crtc_state).crtc }) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "580: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 580b - ., 3; .popsection\n# {0}",
+                const 580i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_atomic_helper_check_plane_state_0,
+                sym __slate_asm_string_drm_atomic_helper_check_plane_state_1,
+                const 913i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "581: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 581b - ., 4; .popsection\n# {0}",
+                const 581i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    unsafe {
+        *src = drm_plane_state_src(plane_state as *const drm_plane_state);
+        *dst = drm_plane_state_dest(plane_state as *const drm_plane_state);
+    }
+    if ::slate_support::opaque_is_null(fb) {
+        unsafe {
+            (*plane_state).visible = false;
+        }
+        return 0;
+    }
+    // crtc should only be NULL when disabling (i.e., !fb)
+    let mut __v2: i64;
+    let __ret_warn_on: i32 = ::slate_support::opaque_is_null(
+        unsafe { (*plane_state).crtc },
+    ) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "582: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 582b - ., 3; .popsection\n# {0}",
+                const 582i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_atomic_helper_check_plane_state_3,
+                sym __slate_asm_string_drm_atomic_helper_check_plane_state_4,
+                const 924i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "583: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 583b - ., 4; .popsection\n# {0}",
+                const 583i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v2 = (__ret_warn_on != 0) as i64;
+    if __v2 != 0 {
+        unsafe {
+            (*plane_state).visible = false;
+        }
+        return 0;
+    }
+    if !unsafe { (*crtc_state).enable } && !can_update_disabled {
+        unsafe {
+            drm_dbg_kms__5!(
+                (*(*plane_state).plane).dev,
+                c"Cannot update plane of a disabled CRTC.\n".as_ptr() as *mut u8
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        drm_rect_rotate(
+            src,
+            ((*fb).width << 16i32) as i32,
+            ((*fb).height << 16i32) as i32,
+            rotation,
+        )
+    };
+    // Check scaling
+    hscale = unsafe {
+        drm_rect_calc_hscale(
+            src as *const drm_rect,
+            dst as *const drm_rect,
+            min_scale,
+            max_scale,
+        )
+    };
+    vscale = unsafe {
+        drm_rect_calc_vscale(
+            src as *const drm_rect,
+            dst as *const drm_rect,
+            min_scale,
+            max_scale,
+        )
+    };
+    if hscale < 0 || vscale < 0 {
+        unsafe {
+            drm_dbg_kms__5!(
+                (*(*plane_state).plane).dev,
+                c"Invalid scaling of plane\n".as_ptr() as *mut u8
+            );
+        }
+        unsafe {
+            drm_rect_debug_print(
+                c"src: ".as_ptr() as *const u8,
+                core::ptr::addr_of_mut!((*plane_state).src) as *const drm_rect,
+                true,
+            )
+        };
+        unsafe {
+            drm_rect_debug_print(
+                c"dst: ".as_ptr() as *const u8,
+                core::ptr::addr_of_mut!((*plane_state).dst) as *const drm_rect,
+                false,
+            )
+        };
+        return ERANGE.wrapping_neg();
+    }
+    if unsafe { (*crtc_state).enable } {
+        unsafe {
+            drm_mode_get_hv_timing(
+                core::ptr::addr_of!((*crtc_state).mode),
+                core::ptr::addr_of_mut!(clip.x2),
+                core::ptr::addr_of_mut!(clip.y2),
+            )
+        };
+    }
+    unsafe {
+        (*plane_state).visible = drm_rect_clip_scaled(
+            src,
+            dst,
+            core::ptr::addr_of_mut!(clip) as *const drm_rect,
+        );
+    }
+    unsafe {
+        drm_rect_rotate_inv(
+            src,
+            ((*fb).width << 16i32) as i32,
+            ((*fb).height << 16i32) as i32,
+            rotation,
+        )
+    };
+    if !unsafe { (*plane_state).visible } {
+        return 0;
+    }
+    // Plane isn't visible; some drivers can handle this
+    // so we just return success here.  Drivers that can't
+    // (including those that use the primary plane helper's
+    // update function) will return an error from their
+    // update_plane handler.
+    if !can_position && !drm_rect_equals(dst as *const drm_rect, &clip) {
+        unsafe {
+            drm_dbg_kms__5!(
+                (*(*plane_state).plane).dev,
+                c"Plane must cover entire CRTC\n".as_ptr() as *mut u8
+            );
+        }
+        unsafe {
+            drm_rect_debug_print(
+                c"dst: ".as_ptr() as *const u8,
+                dst as *const drm_rect,
+                false,
+            )
+        };
+        unsafe {
+            drm_rect_debug_print(
+                c"clip: ".as_ptr() as *const u8,
+                core::ptr::addr_of_mut!(clip) as *const drm_rect,
+                false,
+            )
+        };
+        return EINVAL.wrapping_neg();
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_plane_state_584: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_plane_state, *const drm_crtc_state, i32, i32, bool, bool) -> i32>, *mut ()>(Some(drm_atomic_helper_check_plane_state)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_plane_state_584: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_plane_state, *const drm_crtc_state, i32, i32, bool, bool) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_check_plane_state),
+    )
+};
 
 /// drm_atomic_helper_check_crtc_primary_plane() - Check CRTC state for primary plane
 /// @crtc_state: CRTC state to check
@@ -14331,27 +14985,49 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_plane_state_584: *mut
 /// 0 if a primary plane is attached to the CRTC, or an error code otherwise
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_check_crtc_primary_plane")]
-extern "C" fn drm_atomic_helper_check_crtc_primary_plane(crtc_state: *mut drm_crtc_state) -> i32 {
-let crtc: *mut drm_crtc = unsafe { (*crtc_state).crtc };
-let dev: *mut drm_device = unsafe { (*crtc).dev };
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-// needs at least one primary plane to be enabled
-plane = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!((*dev).mode_config.plane_list) });
-while list_entry_is_head!(plane, unsafe { core::ptr::addr_of_mut!((*dev).mode_config.plane_list) }, head) == 0 {
-if (unsafe { (*crtc_state).plane_mask }) & drm_plane_mask(plane as *const drm_plane) != 0 {
-if ((unsafe { (*plane).r#type }) as u32) == 1 {
-return 0;
-}
-}
-plane = list_next_entry__4!(plane, head);
-}
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] primary plane missing\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-22i32.wrapping_neg()
+extern "C" fn drm_atomic_helper_check_crtc_primary_plane(
+    crtc_state: *mut drm_crtc_state,
+) -> i32 {
+    let crtc: *mut drm_crtc = unsafe { (*crtc_state).crtc };
+    let dev: *mut drm_device = unsafe { (*crtc).dev };
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    // needs at least one primary plane to be enabled
+    plane = unsafe {
+        list_first_entry__3!(core::ptr::addr_of_mut!((*dev).mode_config.plane_list))
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            plane,
+            core::ptr::addr_of_mut!((*dev).mode_config.plane_list),
+            head
+        )
+    }) == 0 {
+        if (unsafe { (*crtc_state).plane_mask })
+            & drm_plane_mask(plane as *const drm_plane) == 0 {} else {
+            if (unsafe { (*plane).r#type }) == DRM_PLANE_TYPE_PRIMARY {
+                return 0;
+            }
+        }
+        plane = list_next_entry__4!(plane, head);
+    }
+    unsafe {
+        drm_dbg_atomic!(
+            dev,
+            c"[CRTC:%d:%s] primary plane missing\n".as_ptr() as *mut u8,
+            (*crtc).base.id,
+            (*crtc).name
+        );
+    }
+    EINVAL.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_crtc_primary_plane_585: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc_state) -> i32>, *mut ()>(Some(drm_atomic_helper_check_crtc_primary_plane)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_crtc_primary_plane_585: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc_state) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_check_crtc_primary_plane),
+    )
+};
 
 /// drm_atomic_helper_check_planes - validate state object for planes changes
 /// @dev: DRM device
@@ -14369,88 +15045,134 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_crtc_primary_plane_58
 /// Zero for success or -errno
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_check_planes")]
-extern "C" fn drm_atomic_helper_check_planes(dev: *mut drm_device, state: *mut drm_atomic_commit) -> i32 {
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-let mut new_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut old_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut ret: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-old_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).old_state };
-new_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-let mut __v3: i64;
-let __ret_warn_on: i32 = !(!(!drm_modeset_is_locked(unsafe { core::ptr::addr_of_mut!((*plane).mutex) }))) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("586: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 586b - ., 3; .popsection\n# {0}", const 586 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_check_planes_4, sym __slate_asm_string_drm_atomic_helper_check_planes_5, const 1037 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("587: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 587b - ., 4; .popsection\n# {0}", const 587 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-let funcs: *const drm_plane_helper_funcs = unsafe { (*plane).helper_private };
-drm_atomic_helper_plane_changed(state, old_plane_state, new_plane_state, plane);
-unsafe { drm_atomic_helper_check_plane_damage(state, new_plane_state) };
-if !(funcs.is_null() || (unsafe { (*funcs).atomic_check }) == None) {
-ret = unsafe { unsafe { (*funcs).atomic_check }.unwrap()(plane, state) };
-if ret != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*plane).dev as *const drm_device) as *const device, 4u32, c"[PLANE:%d:%s] atomic driver check failed\n".as_ptr() as *const u8, (*plane).base.id, (*plane).name) };
-return ret;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v11: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-let new_crtc_state: *mut drm_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v11 {
-let funcs: *const drm_crtc_helper_funcs = unsafe { (*crtc).helper_private };
-if !(funcs.is_null() || (unsafe { (*funcs).atomic_check }) == None) {
-ret = unsafe { unsafe { (*funcs).atomic_check }.unwrap()(crtc, state) };
-if ret != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*crtc).dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] atomic driver check failed\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-return ret;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-ret
+extern "C" fn drm_atomic_helper_check_planes(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) -> i32 {
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut old_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                plane;
+                old_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).old_state
+                };
+                new_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            let mut funcs: *const drm_plane_helper_funcs = core::ptr::null();
+            let __ret_warn_on: i32 = !drm_modeset_is_locked(
+                unsafe { core::ptr::addr_of_mut!((*plane).mutex) },
+            ) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "586: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 586b - ., 3; .popsection\n# {0}",
+                        const 586i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_check_planes_0,
+                        sym __slate_asm_string_drm_atomic_helper_check_planes_1,
+                        const 1037i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "587: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 587b - ., 4; .popsection\n# {0}",
+                        const 587i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            funcs = unsafe { (*plane).helper_private };
+            drm_atomic_helper_plane_changed(
+                state,
+                old_plane_state,
+                new_plane_state,
+                plane,
+            );
+            unsafe { drm_atomic_helper_check_plane_damage(state, new_plane_state) };
+            if !(::slate_support::opaque_is_null(funcs)
+                || (unsafe { (*funcs).atomic_check }) == None) {
+                ret = unsafe { (*funcs).atomic_check.unwrap()(plane, state) };
+                if ret != 0 {
+                    unsafe {
+                        drm_dbg_atomic!(
+                            (*plane).dev,
+                            c"[PLANE:%d:%s] atomic driver check failed\n".as_ptr()
+                                as *mut u8,
+                            (*plane).base.id,
+                            (*plane).name
+                        );
+                    }
+                    return ret;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_crtc_helper_funcs = core::ptr::null();
+            funcs = unsafe { (*crtc).helper_private };
+            if !(::slate_support::opaque_is_null(funcs)
+                || (unsafe { (*funcs).atomic_check }) == None) {
+                ret = unsafe { (*funcs).atomic_check.unwrap()(crtc, state) };
+                if ret != 0 {
+                    unsafe {
+                        drm_dbg_atomic!(
+                            (*crtc).dev,
+                            c"[CRTC:%d:%s] atomic driver check failed\n".as_ptr()
+                                as *mut u8,
+                            (*crtc).base.id,
+                            (*crtc).name
+                        );
+                    }
+                    return ret;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_planes_588: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(Some(drm_atomic_helper_check_planes)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_planes_588: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_check_planes),
+    )
+};
 
 /// drm_atomic_helper_check - validate state object
 /// @dev: DRM device
@@ -14487,52 +15209,66 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_planes_588: *mut () =
 /// Zero for success or -errno
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_check")]
-extern "C" fn drm_atomic_helper_check(dev: *mut drm_device, state: *mut drm_atomic_commit) -> i32 {
-let mut ret: i32 = drm_atomic_helper_check_modeset(dev, state);
-if ret != 0 {
-return ret;
-}
-if unsafe { (*dev).mode_config.normalize_zpos } {
-ret = unsafe { drm_atomic_normalize_zpos(dev, state) };
-if ret != 0 {
-return ret;
-}
-}
-ret = drm_atomic_helper_check_planes(dev, state);
-if ret != 0 {
-return ret;
-}
-if ((unsafe { (*state).__slate_bits_0.__get_legacy_cursor_update() }) as i32) != 0 {
-unsafe {
-let __t0 = drm_atomic_helper_async_check(dev, state) == 0;
-(*state).__slate_bits_0.__set_async_update(__t0);
-}
-}
-unsafe { drm_self_refresh_helper_alter_state(state) };
-ret
+extern "C" fn drm_atomic_helper_check(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) -> i32 {
+    let mut ret: i32 = 0;
+    ret = drm_atomic_helper_check_modeset(dev, state);
+    if ret != 0 {
+        return ret;
+    }
+    if unsafe { (*dev).mode_config.normalize_zpos } {
+        ret = unsafe { drm_atomic_normalize_zpos(dev, state) };
+        if ret != 0 {
+            return ret;
+        }
+    }
+    ret = drm_atomic_helper_check_planes(dev, state);
+    if ret != 0 {
+        return ret;
+    }
+    if unsafe { (*state).__slate_bits_0.__get_legacy_cursor_update() } {
+        let __t0 = drm_atomic_helper_async_check(dev, state) == 0;
+        unsafe { (*state).__slate_bits_0.__set_async_update(__t0) };
+    }
+    unsafe { drm_self_refresh_helper_alter_state(state) };
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_589: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(Some(drm_atomic_helper_check)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_check_589: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_check),
+    )
+};
 
-fn crtc_needs_disable(old_state: *mut drm_crtc_state, new_state: *mut drm_crtc_state) -> bool {
-// No new_state means the CRTC is off, so the only criteria is whether
-// it's currently active or in self refresh mode.
-if new_state.is_null() {
-return drm_atomic_crtc_effectively_active(old_state as *const drm_crtc_state);
-}
-// We need to disable bridge(s) and CRTC if we're transitioning out of
-// self-refresh and changing CRTCs at the same time, because the
-// bridge tracks self-refresh status via CRTC state.
-if (unsafe { (*old_state).self_refresh_active }) && (unsafe { (*old_state).crtc }) != unsafe { (*new_state).crtc } {
-return true;
-}
-// We also need to run through the crtc_funcs->disable() function if
-// the CRTC is currently on, if it's transitioning to self refresh
-// mode, or if it's in self refresh mode and needs to be fully
-// disabled.
-(unsafe { (*old_state).active }) || (unsafe { (*old_state).self_refresh_active }) && !unsafe { (*new_state).active } || unsafe { (*new_state).self_refresh_active }
+fn crtc_needs_disable(
+    old_state: *mut drm_crtc_state,
+    new_state: *mut drm_crtc_state,
+) -> bool {
+    // No new_state means the CRTC is off, so the only criteria is whether
+    // it's currently active or in self refresh mode.
+    if ::slate_support::opaque_is_null(new_state) {
+        return drm_atomic_crtc_effectively_active(old_state as *const drm_crtc_state);
+    }
+    // We need to disable bridge(s) and CRTC if we're transitioning out of
+    // self-refresh and changing CRTCs at the same time, because the
+    // bridge tracks self-refresh status via CRTC state.
+    if unsafe {
+        (*old_state).self_refresh_active && (*old_state).crtc != (*new_state).crtc
+    } {
+        return true;
+    }
+    // We also need to run through the crtc_funcs->disable() function if
+    // the CRTC is currently on, if it's transitioning to self refresh
+    // mode, or if it's in self refresh mode and needs to be fully
+    // disabled.
+    (unsafe { (*old_state).active })
+        || (unsafe { (*old_state).self_refresh_active })
+            && !unsafe { (*new_state).active }
+        || unsafe { (*new_state).self_refresh_active }
 }
 
 /// drm_atomic_helper_commit_encoder_bridge_disable - disable bridges and encoder
@@ -14544,97 +15280,141 @@ return true;
 /// afterwards.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_encoder_bridge_disable")]
-extern "C" fn drm_atomic_helper_commit_encoder_bridge_disable(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut old_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut new_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*state).num_connector } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-let connector: *mut drm_connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-// Shut down everything that's in the changeset and currently
-// still on. So need to check the old, saved state.
-if !unsafe { (*old_conn_state).crtc }.is_null() {
-let old_crtc_state: *mut drm_crtc_state = drm_atomic_get_old_crtc_state(state as *const drm_atomic_commit, unsafe { (*old_conn_state).crtc });
-if !unsafe { (*new_conn_state).crtc }.is_null() {
-new_crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, unsafe { (*new_conn_state).crtc });
-} else {
-new_crtc_state = core::ptr::null_mut::<drm_crtc_state>();
-}
-let __v4: bool = !crtc_needs_disable(old_crtc_state, new_crtc_state) || !drm_atomic_crtc_needs_modeset((unsafe { (*(*old_conn_state).crtc).state }) as *const drm_crtc_state);
-if !__v4 {
-let encoder: *mut drm_encoder = unsafe { (*old_conn_state).best_encoder };
-// We shouldn't get this far if we didn't previously have
-// an encoder.. but WARN_ON() rather than explode.
-let mut __v5: i64;
-let __ret_warn_on: i32 = encoder.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("590: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 590b - ., 3; .popsection\n# {0}", const 590 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_disable_6, sym __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_disable_7, const 1220 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("591: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 591b - ., 4; .popsection\n# {0}", const 591 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-if __v5 == 0 {
-let funcs: *const drm_encoder_helper_funcs = unsafe { (*encoder).helper_private };
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"disabling [ENCODER:%d:%s]\n".as_ptr() as *const u8, (*encoder).base.id, (*encoder).name) };
-// Each encoder has at most one connector (since we always steal
-// it away), so we won't call disable hooks twice.
-let bridge: *mut drm_bridge = drm_bridge_chain_get_first_bridge(encoder);
-unsafe { drm_atomic_bridge_chain_disable(bridge, state) };
-unsafe { drm_bridge_put(bridge) };
-// Right function depends upon target state.
-if !funcs.is_null() {
-if (unsafe { (*funcs).atomic_disable }) != None {
-unsafe { unsafe { (*funcs).atomic_disable }.unwrap()(encoder, state) };
-} else {
-if !unsafe { (*new_conn_state).crtc }.is_null() && (unsafe { (*funcs).prepare }) != None {
-unsafe { unsafe { (*funcs).prepare }.unwrap()(encoder) };
-} else {
-if (unsafe { (*funcs).disable }) != None {
-unsafe { unsafe { (*funcs).disable }.unwrap()(encoder) };
-} else {
-if (unsafe { (*funcs).dpms }) != None {
-unsafe { unsafe { (*funcs).dpms }.unwrap()(encoder, 3i32) };
-}
-}
-}
-}
-}
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_commit_encoder_bridge_disable(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut old_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                old_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            let mut funcs: *const drm_encoder_helper_funcs = core::ptr::null();
+            let mut encoder: *mut drm_encoder = core::ptr::null_mut();
+            let mut bridge: *mut drm_bridge = core::ptr::null_mut();
+            // Shut down everything that's in the changeset and currently
+            // still on. So need to check the old, saved state.
+            if !::slate_support::opaque_is_null(unsafe { (*old_conn_state).crtc }) {
+                old_crtc_state = drm_atomic_get_old_crtc_state(
+                    state as *const drm_atomic_commit,
+                    unsafe { (*old_conn_state).crtc },
+                );
+                if !::slate_support::opaque_is_null(unsafe { (*new_conn_state).crtc }) {
+                    new_crtc_state = drm_atomic_get_new_crtc_state(
+                        state as *const drm_atomic_commit,
+                        unsafe { (*new_conn_state).crtc },
+                    );
+                } else {
+                    new_crtc_state = core::ptr::null_mut::<drm_crtc_state>();
+                }
+                if !(!crtc_needs_disable(old_crtc_state, new_crtc_state)
+                    || !drm_atomic_crtc_needs_modeset(
+                        unsafe {
+                            (*(*old_conn_state).crtc).state as *const drm_crtc_state
+                        },
+                    )) {
+                    encoder = unsafe { (*old_conn_state).best_encoder };
+                    // We shouldn't get this far if we didn't previously have
+                    // an encoder.. but WARN_ON() rather than explode.
+                    let mut __v1: i64;
+                    let __ret_warn_on: i32 = ::slate_support::opaque_is_null(encoder)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "590: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 590b - ., 3; .popsection\n# {0}",
+                                const 590i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_disable_2,
+                                sym __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_disable_3,
+                                const 1220i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "591: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 591b - ., 4; .popsection\n# {0}",
+                                const 591i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    __v1 = (__ret_warn_on != 0) as i64;
+                    if __v1 == 0 {
+                        funcs = unsafe { (*encoder).helper_private };
+                        unsafe {
+                            drm_dbg_atomic!(
+                                dev,
+                                c"disabling [ENCODER:%d:%s]\n".as_ptr() as *mut u8,
+                                (*encoder).base.id,
+                                (*encoder).name
+                            );
+                        }
+                        // Each encoder has at most one connector (since we always steal
+                        // it away), so we won't call disable hooks twice.
+                        bridge = drm_bridge_chain_get_first_bridge(encoder);
+                        unsafe { drm_atomic_bridge_chain_disable(bridge, state) };
+                        unsafe { drm_bridge_put(bridge) };
+                        // Right function depends upon target state.
+                        if !::slate_support::opaque_is_null(funcs) {
+                            if (unsafe { (*funcs).atomic_disable }) != None {
+                                unsafe { (*funcs).atomic_disable.unwrap()(encoder, state) };
+                            } else {
+                                if !::slate_support::opaque_is_null(
+                                    unsafe { (*new_conn_state).crtc },
+                                ) && (unsafe { (*funcs).prepare }) != None {
+                                    unsafe { (*funcs).prepare.unwrap()(encoder) };
+                                } else {
+                                    if (unsafe { (*funcs).disable }) != None {
+                                        unsafe { (*funcs).disable.unwrap()(encoder) };
+                                    } else {
+                                        if (unsafe { (*funcs).dpms }) != None {
+                                            unsafe {
+                                                (*funcs).dpms.unwrap()(encoder, DRM_MODE_DPMS_OFF)
+                                            };
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_disable_592: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_encoder_bridge_disable)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_disable_592: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_encoder_bridge_disable),
+    )
+};
 
 /// drm_atomic_helper_commit_crtc_disable - disable CRTSs
 /// @dev: DRM device
@@ -14644,124 +15424,173 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_disab
 /// it, disables it.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_crtc_disable")]
-extern "C" fn drm_atomic_helper_commit_crtc_disable(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut old_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
+extern "C" fn drm_atomic_helper_commit_crtc_disable(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                old_crtc_state;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_crtc_helper_funcs = core::ptr::null();
+            let mut ret: i32 = 0;
+            // Shut down everything that needs a full modeset.
+            if drm_atomic_crtc_needs_modeset(new_crtc_state as *const drm_crtc_state) {
+                if crtc_needs_disable(old_crtc_state, new_crtc_state) {
+                    funcs = unsafe { (*crtc).helper_private };
+                    unsafe {
+                        drm_dbg_atomic!(
+                            dev,
+                            c"disabling [CRTC:%d:%s]\n".as_ptr() as *mut u8,
+                            (*crtc).base.id,
+                            (*crtc).name
+                        );
+                    }
+                    // Right function depends upon target state.
+                    if (unsafe { (*new_crtc_state).enable })
+                        && (unsafe { (*funcs).prepare }) != None {
+                        unsafe { (*funcs).prepare.unwrap()(crtc) };
+                    } else {
+                        if (unsafe { (*funcs).atomic_disable }) != None {
+                            unsafe { (*funcs).atomic_disable.unwrap()(crtc, state) };
+                        } else {
+                            if (unsafe { (*funcs).disable }) != None {
+                                unsafe { (*funcs).disable.unwrap()(crtc) };
+                            } else {
+                                if (unsafe { (*funcs).dpms }) != None {
+                                    unsafe { (*funcs).dpms.unwrap()(crtc, DRM_MODE_DPMS_OFF) };
+                                }
+                            }
+                        }
+                    }
+                    if unsafe { drm_dev_has_vblank(dev as *const drm_device) } {
+                        ret = unsafe { drm_crtc_vblank_get(crtc) };
+                        // Self-refresh is not a true "disable"; ensure vblank remains
+                        // enabled.
+                        if unsafe { (*new_crtc_state).self_refresh_active } {
+                            let __ret_warn_on: i32 = (ret != 0) as i32;
+                            if unlikely!(__ret_warn_on) != 0 {
+                                let __flags: i32 = 1i32 << 1i32 | BUGFLAG_TAINT!(9i32)
+                                    | 1i32 << 0i32 | 1i32 << 4i32;
+                                unsafe {
+                                    __WARN_validate_printf(
+                                        c"driver disabled vblank in self-refresh\n".as_ptr()
+                                            as *const u8,
+                                    )
+                                };
+                                let mut __v1: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+                                __v1 = unsafe {
+                                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                                        __SCT__WARN_trap as *const (),
+                                    )
+                                };
+                                let mut __v2: *mut bug_entry;
+                                let mut bug: *mut bug_entry = core::ptr::null_mut();
+                                unsafe {
+                                    core::arch::asm!(
+                                        "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                                        lateout(reg) bug,
+                                        sym __slate_asm_string_drm_atomic_helper_commit_crtc_disable_3,
+                                        sym __slate_asm_string_drm_atomic_helper_commit_crtc_disable_4,
+                                        const 1303i32,
+                                        const 2323i32,
+                                        const 16u64,
+                                        options(nostack, att_syntax),
+                                    );
+                                }
+                                __v2 = bug;
+                                unsafe { __v1.unwrap()(__v2) };
+                                unsafe {
+                                    core::arch::asm!("", options(att_syntax));
+                                }
+                            }
+                            __ret_warn_on;
+                        } else {
+                            let __ret_warn_on: i32 = (ret != EINVAL.wrapping_neg())
+                                as i32;
+                            if unlikely!(__ret_warn_on) != 0 {
+                                let __flags: i32 = 1i32 << 1i32 | BUGFLAG_TAINT!(9i32)
+                                    | 1i32 << 0i32 | 1i32 << 4i32;
+                                unsafe {
+                                    __WARN_validate_printf(
+                                        c"driver forgot to call drm_crtc_vblank_off()\n".as_ptr()
+                                            as *const u8,
+                                    )
+                                };
+                                let mut __v5: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+                                __v5 = unsafe {
+                                    core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                                        __SCT__WARN_trap as *const (),
+                                    )
+                                };
+                                let mut __v6: *mut bug_entry;
+                                let mut bug: *mut bug_entry = core::ptr::null_mut();
+                                unsafe {
+                                    core::arch::asm!(
+                                        "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                                        lateout(reg) bug,
+                                        sym __slate_asm_string_drm_atomic_helper_commit_crtc_disable_7,
+                                        sym __slate_asm_string_drm_atomic_helper_commit_crtc_disable_8,
+                                        const 1306i32,
+                                        const 2323i32,
+                                        const 16u64,
+                                        options(nostack, att_syntax),
+                                    );
+                                }
+                                __v6 = bug;
+                                unsafe { __v5.unwrap()(__v6) };
+                                unsafe {
+                                    core::arch::asm!("", options(att_syntax));
+                                }
+                            }
+                            __ret_warn_on;
+                        }
+                        if ret == 0 {
+                            unsafe { drm_crtc_vblank_put(crtc) };
+                        }
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+}
+
+#[used(compiler)]
+#[unsafe(link_section = ".discard.addressable")]
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_593: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
+
+#[used(compiler)]
+#[unsafe(link_section = ".discard.addressable")]
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_594: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
+
+#[used(compiler)]
+#[unsafe(link_section = ".discard.addressable")]
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_crtc_disable_595: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_crtc_disable),
+    )
 };
-if __v0 {
-let mut ret: i32 = 0;
-// Shut down everything that needs a full modeset.
-if drm_atomic_crtc_needs_modeset(new_crtc_state as *const drm_crtc_state) {
-if crtc_needs_disable(old_crtc_state, new_crtc_state) {
-let funcs: *const drm_crtc_helper_funcs = unsafe { (*crtc).helper_private };
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"disabling [CRTC:%d:%s]\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-// Right function depends upon target state.
-if (unsafe { (*new_crtc_state).enable }) && (unsafe { (*funcs).prepare }) != None {
-unsafe { unsafe { (*funcs).prepare }.unwrap()(crtc) };
-} else {
-if (unsafe { (*funcs).atomic_disable }) != None {
-unsafe { unsafe { (*funcs).atomic_disable }.unwrap()(crtc, state) };
-} else {
-if (unsafe { (*funcs).disable }) != None {
-unsafe { unsafe { (*funcs).disable }.unwrap()(crtc) };
-} else {
-if (unsafe { (*funcs).dpms }) != None {
-unsafe { unsafe { (*funcs).dpms }.unwrap()(crtc, 3i32) };
-}
-}
-}
-}
-if unsafe { drm_dev_has_vblank(dev as *const drm_device) } {
-ret = unsafe { drm_crtc_vblank_get(crtc) };
-// Self-refresh is not a true "disable"; ensure vblank remains
-// enabled.
-if unsafe { (*new_crtc_state).self_refresh_active } {
-let mut __v4: i32;
-let __ret_warn_on: i32 = (ret != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-2i32 | BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"driver disabled vblank in self-refresh\n".as_ptr() as *const u8) };
-let mut __v5: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v5 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v6: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_drm_atomic_helper_commit_crtc_disable_7, sym __slate_asm_string_drm_atomic_helper_commit_crtc_disable_8, const 1303 as i32, const 2323 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v6 = bug;
-unsafe { __v5.unwrap()(__v6) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v4 = __ret_warn_on;
-} else {
-let mut __v10: i32;
-let __ret_warn_on: i32 = (ret != 22i32.wrapping_neg()) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-2i32 | BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"driver forgot to call drm_crtc_vblank_off()\n".as_ptr() as *const u8) };
-let mut __v11: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v11 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v12: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t1: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t1, sym __slate_asm_string_drm_atomic_helper_commit_crtc_disable_13, sym __slate_asm_string_drm_atomic_helper_commit_crtc_disable_14, const 1306 as i32, const 2323 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t1 as u64) };
-}
-__v12 = bug;
-unsafe { __v11.unwrap()(__v12) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v10 = __ret_warn_on;
-}
-if ret == 0 {
-unsafe { drm_crtc_vblank_put(crtc) };
-}
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
-}
-
-#[used(compiler)]
-#[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_593: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
-
-#[used(compiler)]
-#[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_594: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
-
-#[used(compiler)]
-#[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_crtc_disable_595: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_crtc_disable)) };
 
 /// drm_atomic_helper_commit_encoder_bridge_post_disable - post-disable encoder bridges
 /// @dev: DRM device
@@ -14771,83 +15600,123 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_crtc_disable_595: *m
 /// it, post-disables all encoder bridges.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_encoder_bridge_post_disable")]
-extern "C" fn drm_atomic_helper_commit_encoder_bridge_post_disable(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut old_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut new_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*state).num_connector } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-let connector: *mut drm_connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-// Shut down everything that's in the changeset and currently
-// still on. So need to check the old, saved state.
-if !unsafe { (*old_conn_state).crtc }.is_null() {
-let old_crtc_state: *mut drm_crtc_state = drm_atomic_get_old_crtc_state(state as *const drm_atomic_commit, unsafe { (*old_conn_state).crtc });
-if !unsafe { (*new_conn_state).crtc }.is_null() {
-new_crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, unsafe { (*new_conn_state).crtc });
-} else {
-new_crtc_state = core::ptr::null_mut::<drm_crtc_state>();
-}
-let __v4: bool = !crtc_needs_disable(old_crtc_state, new_crtc_state) || !drm_atomic_crtc_needs_modeset((unsafe { (*(*old_conn_state).crtc).state }) as *const drm_crtc_state);
-if !__v4 {
-let encoder: *mut drm_encoder = unsafe { (*old_conn_state).best_encoder };
-// We shouldn't get this far if we didn't previously have
-// an encoder.. but WARN_ON() rather than explode.
-let mut __v5: i64;
-let __ret_warn_on: i32 = encoder.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("596: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 596b - ., 3; .popsection\n# {0}", const 596 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_post_disable_6, sym __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_post_disable_7, const 1358 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("597: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 597b - ., 4; .popsection\n# {0}", const 597 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-if __v5 == 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"post-disabling bridges [ENCODER:%d:%s]\n".as_ptr() as *const u8, (*encoder).base.id, (*encoder).name) };
-// Each encoder has at most one connector (since we always steal
-// it away), so we won't call disable hooks twice.
-let bridge: *mut drm_bridge = drm_bridge_chain_get_first_bridge(encoder);
-unsafe { drm_atomic_bridge_chain_post_disable(bridge, state) };
-unsafe { drm_bridge_put(bridge) };
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_commit_encoder_bridge_post_disable(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut old_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                old_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            let mut encoder: *mut drm_encoder = core::ptr::null_mut();
+            let mut bridge: *mut drm_bridge = core::ptr::null_mut();
+            // Shut down everything that's in the changeset and currently
+            // still on. So need to check the old, saved state.
+            if !::slate_support::opaque_is_null(unsafe { (*old_conn_state).crtc }) {
+                old_crtc_state = drm_atomic_get_old_crtc_state(
+                    state as *const drm_atomic_commit,
+                    unsafe { (*old_conn_state).crtc },
+                );
+                if !::slate_support::opaque_is_null(unsafe { (*new_conn_state).crtc }) {
+                    new_crtc_state = drm_atomic_get_new_crtc_state(
+                        state as *const drm_atomic_commit,
+                        unsafe { (*new_conn_state).crtc },
+                    );
+                } else {
+                    new_crtc_state = core::ptr::null_mut::<drm_crtc_state>();
+                }
+                if !(!crtc_needs_disable(old_crtc_state, new_crtc_state)
+                    || !drm_atomic_crtc_needs_modeset(
+                        unsafe {
+                            (*(*old_conn_state).crtc).state as *const drm_crtc_state
+                        },
+                    )) {
+                    encoder = unsafe { (*old_conn_state).best_encoder };
+                    // We shouldn't get this far if we didn't previously have
+                    // an encoder.. but WARN_ON() rather than explode.
+                    let mut __v1: i64;
+                    let __ret_warn_on: i32 = ::slate_support::opaque_is_null(encoder)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "596: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 596b - ., 3; .popsection\n# {0}",
+                                const 596i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_post_disable_2,
+                                sym __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_post_disable_3,
+                                const 1358i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "597: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 597b - ., 4; .popsection\n# {0}",
+                                const 597i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    __v1 = (__ret_warn_on != 0) as i64;
+                    if __v1 == 0 {
+                        unsafe {
+                            drm_dbg_atomic!(
+                                dev,
+                                c"post-disabling bridges [ENCODER:%d:%s]\n".as_ptr()
+                                    as *mut u8,
+                                (*encoder).base.id,
+                                (*encoder).name
+                            );
+                        }
+                        // Each encoder has at most one connector (since we always steal
+                        // it away), so we won't call disable hooks twice.
+                        bridge = drm_bridge_chain_get_first_bridge(encoder);
+                        unsafe { drm_atomic_bridge_chain_post_disable(bridge, state) };
+                        unsafe { drm_bridge_put(bridge) };
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_post_disable_598: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_encoder_bridge_post_disable)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_post_disable_598: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_encoder_bridge_post_disable),
+    )
+};
 
 fn disable_outputs(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-drm_atomic_helper_commit_encoder_bridge_disable(dev, state);
-drm_atomic_helper_commit_encoder_bridge_post_disable(dev, state);
-drm_atomic_helper_commit_crtc_disable(dev, state);
+    drm_atomic_helper_commit_encoder_bridge_disable(dev, state);
+    drm_atomic_helper_commit_encoder_bridge_post_disable(dev, state);
+    drm_atomic_helper_commit_crtc_disable(dev, state);
 }
 
 /// drm_atomic_helper_update_legacy_modeset_state - update legacy modeset state
@@ -14867,155 +15736,189 @@ drm_atomic_helper_commit_crtc_disable(dev, state);
 /// existing driver to the atomic world.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_update_legacy_modeset_state")]
-extern "C" fn drm_atomic_helper_update_legacy_modeset_state(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut connector: *mut drm_connector = unsafe { core::mem::zeroed() };
-let mut old_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut new_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-// clear out existing links and update dpms
-let mut i: i32 = 0;
-while i < unsafe { (*state).num_connector } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-if !unsafe { (*connector).encoder }.is_null() {
-let mut __v3: i64;
-let __ret_warn_on: i32 = unsafe { (*(*connector).encoder).crtc }.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("599: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 599b - ., 3; .popsection\n# {0}", const 599 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_4, sym __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_5, const 1415 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("600: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 600b - ., 4; .popsection\n# {0}", const 600 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-unsafe {
-(*(*connector).encoder).crtc = core::ptr::null_mut::<drm_crtc>();
-}
-unsafe {
-(*connector).encoder = core::ptr::null_mut::<drm_encoder>();
-}
-}
-crtc = unsafe { (*new_conn_state).crtc };
-let __v8: bool = crtc.is_null() && !unsafe { (*old_conn_state).crtc }.is_null() || !crtc.is_null() && drm_atomic_crtc_needs_modeset((unsafe { (*crtc).state }) as *const drm_crtc_state);
-if __v8 {
-let mut mode: i32 = 3;
-if !crtc.is_null() && unsafe { (*(*crtc).state).active } {
-mode = 0;
-}
-unsafe {
-(*connector).dpms = mode;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-// set new links
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v13: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v13 {
-if !unsafe { (*new_conn_state).crtc }.is_null() {
-let mut __v16: i64;
-let __ret_warn_on: i32 = unsafe { (*new_conn_state).best_encoder }.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("601: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 601b - ., 3; .popsection\n# {0}", const 601 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_17, sym __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_18, const 1438 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("602: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 602b - ., 4; .popsection\n# {0}", const 602 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v16 = (__ret_warn_on != 0) as i64;
-if __v16 == 0 {
-unsafe {
-(*connector).encoder = (*new_conn_state).best_encoder;
-}
-unsafe {
-(*(*connector).encoder).crtc = (*new_conn_state).crtc;
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
-// set legacy state in the crtc structure
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v23: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v23 {
-let primary: *mut drm_plane = unsafe { (*crtc).primary };
-unsafe {
-(*crtc).mode = (*new_crtc_state).mode;
-}
-unsafe {
-(*crtc).enabled = (*new_crtc_state).enable;
-}
-let new_plane_state: *mut drm_plane_state = drm_atomic_get_new_plane_state(state as *const drm_atomic_commit, primary);
-if !new_plane_state.is_null() && (unsafe { (*new_plane_state).crtc }) == crtc {
-unsafe {
-(*crtc).x = ((*new_plane_state).src_x >> 16i32) as i32;
-}
-unsafe {
-(*crtc).y = ((*new_plane_state).src_y >> 16i32) as i32;
-}
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_update_legacy_modeset_state(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut old_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    // clear out existing links and update dpms
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                old_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            if !::slate_support::opaque_is_null(unsafe { (*connector).encoder }) {
+                let __ret_warn_on: i32 = ::slate_support::opaque_is_null(
+                    unsafe { (*(*connector).encoder).crtc },
+                ) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "599: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 599b - ., 3; .popsection\n# {0}",
+                            const 599i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_0,
+                            sym __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_1,
+                            const 1415i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "600: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 600b - ., 4; .popsection\n# {0}",
+                            const 600i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+                unsafe {
+                    (*(*connector).encoder).crtc = core::ptr::null_mut::<drm_crtc>();
+                    (*connector).encoder = core::ptr::null_mut::<drm_encoder>();
+                }
+            }
+            crtc = unsafe { (*new_conn_state).crtc };
+            if ::slate_support::opaque_is_null(crtc)
+                && !::slate_support::opaque_is_null(unsafe { (*old_conn_state).crtc })
+                || !::slate_support::opaque_is_null(crtc)
+                    && drm_atomic_crtc_needs_modeset(
+                        unsafe { (*crtc).state as *const drm_crtc_state },
+                    ) {
+                let mut mode: i32 = DRM_MODE_DPMS_OFF;
+                if !::slate_support::opaque_is_null(crtc)
+                    && unsafe { (*(*crtc).state).active } {
+                    mode = DRM_MODE_DPMS_ON;
+                }
+                unsafe {
+                    (*connector).dpms = mode;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    // set new links
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                new_conn_state;
+                true
+            }) {} else {
+            if !::slate_support::opaque_is_null(unsafe { (*new_conn_state).crtc }) {
+                let mut __v4: i64;
+                let __ret_warn_on: i32 = ::slate_support::opaque_is_null(
+                    unsafe { (*new_conn_state).best_encoder },
+                ) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "601: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 601b - ., 3; .popsection\n# {0}",
+                            const 601i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_5,
+                            sym __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_6,
+                            const 1438i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "602: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 602b - ., 4; .popsection\n# {0}",
+                            const 602i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                __v4 = (__ret_warn_on != 0) as i64;
+                if __v4 == 0 {
+                    unsafe {
+                        (*connector).encoder = (*new_conn_state).best_encoder;
+                        (*(*connector).encoder).crtc = (*new_conn_state).crtc;
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    // set legacy state in the crtc structure
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let primary: *mut drm_plane = unsafe { (*crtc).primary };
+            let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+            unsafe {
+                (*crtc).mode = (*new_crtc_state).mode;
+                (*crtc).enabled = (*new_crtc_state).enable;
+            }
+            new_plane_state = drm_atomic_get_new_plane_state(
+                state as *const drm_atomic_commit,
+                primary,
+            );
+            if !::slate_support::opaque_is_null(new_plane_state)
+                && (unsafe { (*new_plane_state).crtc }) == crtc {
+                unsafe {
+                    (*crtc).x = ((*new_plane_state).src_x >> 16i32) as i32;
+                    (*crtc).y = ((*new_plane_state).src_y >> 16i32) as i32;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_update_legacy_modeset_state_603: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_update_legacy_modeset_state)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_update_legacy_modeset_state_603: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_update_legacy_modeset_state),
+    )
+};
 
 /// drm_atomic_helper_calc_timestamping_constants - update vblank timestamping constants
 /// @state: atomic state object
@@ -15024,30 +15927,47 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_update_legacy_modeset_state
 /// by calling drm_calc_timestamping_constants() for all enabled crtcs in @state.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_calc_timestamping_constants")]
-extern "C" fn drm_atomic_helper_calc_timestamping_constants(state: *mut drm_atomic_commit) {
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-if unsafe { (*new_crtc_state).enable } {
-unsafe { drm_calc_timestamping_constants(crtc, core::ptr::addr_of_mut!((*new_crtc_state).adjusted_mode) as *const drm_display_mode) };
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_calc_timestamping_constants(
+    state: *mut drm_atomic_commit,
+) {
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            if unsafe { (*new_crtc_state).enable } {
+                unsafe {
+                    drm_calc_timestamping_constants(
+                        crtc,
+                        core::ptr::addr_of_mut!((*new_crtc_state).adjusted_mode)
+                            as *const drm_display_mode,
+                    )
+                };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_calc_timestamping_constants_604: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_calc_timestamping_constants)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_calc_timestamping_constants_604: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_calc_timestamping_constants),
+    )
+};
 
 /// drm_atomic_helper_commit_crtc_set_mode - set the new mode
 /// @dev: DRM device
@@ -15058,70 +15978,130 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_calc_timestamping_constants
 /// chain and change the mode in all bridges as well.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_crtc_set_mode")]
-extern "C" fn drm_atomic_helper_commit_crtc_set_mode(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut new_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-if ((unsafe { (*new_crtc_state).__slate_bits_0.__get_mode_changed() }) as i32) != 0 {
-let funcs: *const drm_crtc_helper_funcs = unsafe { (*crtc).helper_private };
-if (unsafe { (*new_crtc_state).enable }) && (unsafe { (*funcs).mode_set_nofb }) != None {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"modeset on [CRTC:%d:%s]\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-unsafe { unsafe { (*funcs).mode_set_nofb }.unwrap()(crtc) };
-}
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v5: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-let connector: *mut drm_connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v5 {
-if !unsafe { (*new_conn_state).best_encoder }.is_null() {
-let encoder: *mut drm_encoder = unsafe { (*new_conn_state).best_encoder };
-let funcs: *const drm_encoder_helper_funcs = unsafe { (*encoder).helper_private };
-new_crtc_state = unsafe { (*(*new_conn_state).crtc).state };
-let mode: *mut drm_display_mode = unsafe { core::ptr::addr_of_mut!((*new_crtc_state).mode) };
-let adjusted_mode: *mut drm_display_mode = unsafe { core::ptr::addr_of_mut!((*new_crtc_state).adjusted_mode) };
-if !(((unsafe { (*new_crtc_state).__slate_bits_0.__get_mode_changed() }) as i32) == 0 && ((unsafe { (*new_crtc_state).__slate_bits_0.__get_connectors_changed() }) as i32) == 0) {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"modeset on [ENCODER:%d:%s]\n".as_ptr() as *const u8, (*encoder).base.id, (*encoder).name) };
-// Each encoder has at most one connector (since we always steal
-// it away), so we won't call mode_set hooks twice.
-if !funcs.is_null() && (unsafe { (*funcs).atomic_mode_set }) != None {
-unsafe { unsafe { (*funcs).atomic_mode_set }.unwrap()(encoder, new_crtc_state, new_conn_state) };
-} else {
-if !funcs.is_null() && (unsafe { (*funcs).mode_set }) != None {
-unsafe { unsafe { (*funcs).mode_set }.unwrap()(encoder, mode, adjusted_mode) };
-}
-}
-let bridge: *mut drm_bridge = drm_bridge_chain_get_first_bridge(encoder);
-unsafe { drm_bridge_chain_mode_set(bridge, mode as *const drm_display_mode, adjusted_mode as *const drm_display_mode) };
-unsafe { drm_bridge_put(bridge) };
-}
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_commit_crtc_set_mode(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_crtc_helper_funcs = core::ptr::null();
+            if unsafe { (*new_crtc_state).__slate_bits_0.__get_mode_changed() } {
+                funcs = unsafe { (*crtc).helper_private };
+                if (unsafe { (*new_crtc_state).enable })
+                    && (unsafe { (*funcs).mode_set_nofb }) != None {
+                    unsafe {
+                        drm_dbg_atomic!(
+                            dev,
+                            c"modeset on [CRTC:%d:%s]\n".as_ptr() as *mut u8,
+                            (*crtc).base.id,
+                            (*crtc).name
+                        );
+                    }
+                    unsafe { (*funcs).mode_set_nofb.unwrap()(crtc) };
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                new_conn_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_encoder_helper_funcs = core::ptr::null();
+            let mut encoder: *mut drm_encoder = core::ptr::null_mut();
+            let mut mode: *mut drm_display_mode = core::ptr::null_mut();
+            let mut adjusted_mode: *mut drm_display_mode = core::ptr::null_mut();
+            let mut bridge: *mut drm_bridge = core::ptr::null_mut();
+            if !::slate_support::opaque_is_null(
+                unsafe { (*new_conn_state).best_encoder },
+            ) {
+                encoder = unsafe { (*new_conn_state).best_encoder };
+                funcs = unsafe { (*encoder).helper_private };
+                new_crtc_state = unsafe { (*(*new_conn_state).crtc).state };
+                mode = unsafe { core::ptr::addr_of_mut!((*new_crtc_state).mode) };
+                adjusted_mode = unsafe {
+                    core::ptr::addr_of_mut!((*new_crtc_state).adjusted_mode)
+                };
+                if !(!unsafe { (*new_crtc_state).__slate_bits_0.__get_mode_changed() }
+                    && !unsafe {
+                        (*new_crtc_state).__slate_bits_0.__get_connectors_changed()
+                    }) {
+                    unsafe {
+                        drm_dbg_atomic!(
+                            dev,
+                            c"modeset on [ENCODER:%d:%s]\n".as_ptr() as *mut u8,
+                            (*encoder).base.id,
+                            (*encoder).name
+                        );
+                    }
+                    // Each encoder has at most one connector (since we always steal
+                    // it away), so we won't call mode_set hooks twice.
+                    if !::slate_support::opaque_is_null(funcs)
+                        && (unsafe { (*funcs).atomic_mode_set }) != None {
+                        unsafe {
+                            (*funcs).atomic_mode_set
+                                .unwrap()(encoder, new_crtc_state, new_conn_state)
+                        };
+                    } else {
+                        if !::slate_support::opaque_is_null(funcs)
+                            && (unsafe { (*funcs).mode_set }) != None {
+                            unsafe {
+                                (*funcs).mode_set.unwrap()(encoder, mode, adjusted_mode)
+                            };
+                        }
+                    }
+                    bridge = drm_bridge_chain_get_first_bridge(encoder);
+                    unsafe {
+                        drm_bridge_chain_mode_set(
+                            bridge,
+                            mode as *const drm_display_mode,
+                            adjusted_mode as *const drm_display_mode,
+                        )
+                    };
+                    unsafe { drm_bridge_put(bridge) };
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_crtc_set_mode_605: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_crtc_set_mode)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_crtc_set_mode_605: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_crtc_set_mode),
+    )
+};
 
 /// drm_atomic_helper_commit_modeset_disables - modeset commit to disable outputs
 /// @dev: DRM device
@@ -15137,16 +16117,23 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_crtc_set_mode_605: *
 /// PM since planes updates then only happen when the CRTC is actually enabled.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_modeset_disables")]
-extern "C" fn drm_atomic_helper_commit_modeset_disables(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-disable_outputs(dev, state);
-drm_atomic_helper_update_legacy_modeset_state(dev, state);
-drm_atomic_helper_calc_timestamping_constants(state);
-drm_atomic_helper_commit_crtc_set_mode(dev, state);
+extern "C" fn drm_atomic_helper_commit_modeset_disables(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    disable_outputs(dev, state);
+    drm_atomic_helper_update_legacy_modeset_state(dev, state);
+    drm_atomic_helper_calc_timestamping_constants(state);
+    drm_atomic_helper_commit_crtc_set_mode(dev, state);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_modeset_disables_606: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_modeset_disables)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_modeset_disables_606: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_modeset_disables),
+    )
+};
 
 /// drm_atomic_helper_commit_writebacks - issue writebacks
 /// @dev: DRM device
@@ -15157,58 +16144,80 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_modeset_disables_606
 /// commit on each connector.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_writebacks")]
-extern "C" fn drm_atomic_helper_commit_writebacks(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut connector: *mut drm_connector = unsafe { core::mem::zeroed() };
-let mut new_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*state).num_connector } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-let funcs: *const drm_connector_helper_funcs = unsafe { (*connector).helper_private };
-if (unsafe { (*funcs).atomic_commit }) != None {
-if !unsafe { (*new_conn_state).writeback_job }.is_null() && !unsafe { (*(*new_conn_state).writeback_job).fb }.is_null() {
-let mut __v3: i64;
-let __ret_warn_on: i32 = ((unsafe { (*connector).connector_type }) != 18) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("607: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 607b - ., 3; .popsection\n# {0}", const 607 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_commit_writebacks_4, sym __slate_asm_string_drm_atomic_helper_commit_writebacks_5, const 1608 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("608: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 608b - ., 4; .popsection\n# {0}", const 608 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-unsafe { unsafe { (*funcs).atomic_commit }.unwrap()(connector, state) };
-}
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_commit_writebacks(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                new_conn_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_connector_helper_funcs = core::ptr::null();
+            funcs = unsafe { (*connector).helper_private };
+            if (unsafe { (*funcs).atomic_commit }) != None {
+                if !::slate_support::opaque_is_null(
+                    unsafe { (*new_conn_state).writeback_job },
+                )
+                    && !::slate_support::opaque_is_null(
+                        unsafe { (*(*new_conn_state).writeback_job).fb },
+                    ) {
+                    let __ret_warn_on: i32 = ((unsafe { (*connector).connector_type })
+                        != DRM_MODE_CONNECTOR_WRITEBACK) as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "607: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 607b - ., 3; .popsection\n# {0}",
+                                const 607i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_drm_atomic_helper_commit_writebacks_1,
+                                sym __slate_asm_string_drm_atomic_helper_commit_writebacks_2,
+                                const 1608i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "608: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 608b - ., 4; .popsection\n# {0}",
+                                const 608i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                    unsafe { (*funcs).atomic_commit.unwrap()(connector, state) };
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_writebacks_609: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_writebacks)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_writebacks_609: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_writebacks),
+    )
+};
 
 /// drm_atomic_helper_commit_encoder_bridge_pre_enable - pre-enable bridges
 /// @dev: DRM device
@@ -15218,38 +16227,69 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_writebacks_609: *mut
 /// the entire bridge chain.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_encoder_bridge_pre_enable")]
-extern "C" fn drm_atomic_helper_commit_encoder_bridge_pre_enable(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut new_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*state).num_connector } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-let connector: *mut drm_connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-if !unsafe { (*new_conn_state).best_encoder }.is_null() {
-let __v3: bool = !unsafe { (*(*(*new_conn_state).crtc).state).active } || !drm_atomic_crtc_needs_modeset((unsafe { (*(*new_conn_state).crtc).state }) as *const drm_crtc_state);
-if !__v3 {
-let encoder: *mut drm_encoder = unsafe { (*new_conn_state).best_encoder };
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"pre-enabling bridges [ENCODER:%d:%s]\n".as_ptr() as *const u8, (*encoder).base.id, (*encoder).name) };
-// Each encoder has at most one connector (since we always steal
-// it away), so we won't call enable hooks twice.
-let bridge: *mut drm_bridge = drm_bridge_chain_get_first_bridge(encoder);
-unsafe { drm_atomic_bridge_chain_pre_enable(bridge, state) };
-unsafe { drm_bridge_put(bridge) };
-}
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_commit_encoder_bridge_pre_enable(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                new_conn_state;
+                true
+            }) {} else {
+            let mut encoder: *mut drm_encoder = core::ptr::null_mut();
+            let mut bridge: *mut drm_bridge = core::ptr::null_mut();
+            if !::slate_support::opaque_is_null(
+                unsafe { (*new_conn_state).best_encoder },
+            ) {
+                if !(!unsafe { (*(*(*new_conn_state).crtc).state).active }
+                    || !drm_atomic_crtc_needs_modeset(
+                        unsafe {
+                            (*(*new_conn_state).crtc).state as *const drm_crtc_state
+                        },
+                    )) {
+                    encoder = unsafe { (*new_conn_state).best_encoder };
+                    unsafe {
+                        drm_dbg_atomic!(
+                            dev,
+                            c"pre-enabling bridges [ENCODER:%d:%s]\n".as_ptr()
+                                as *mut u8,
+                            (*encoder).base.id,
+                            (*encoder).name
+                        );
+                    }
+                    // Each encoder has at most one connector (since we always steal
+                    // it away), so we won't call enable hooks twice.
+                    bridge = drm_bridge_chain_get_first_bridge(encoder);
+                    unsafe { drm_atomic_bridge_chain_pre_enable(bridge, state) };
+                    unsafe { drm_bridge_put(bridge) };
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_pre_enable_610: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_encoder_bridge_pre_enable)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_pre_enable_610: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_encoder_bridge_pre_enable),
+    )
+};
 
 /// drm_atomic_helper_commit_crtc_enable - enables the CRTCs
 /// @dev: DRM device
@@ -15259,44 +16299,68 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_pre_e
 /// it, enables it.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_crtc_enable")]
-extern "C" fn drm_atomic_helper_commit_crtc_enable(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-let old_crtc_state: *mut drm_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-// Need to filter out CRTCs where only planes change.
-if drm_atomic_crtc_needs_modeset(new_crtc_state as *const drm_crtc_state) {
-if unsafe { (*new_crtc_state).active } {
-let funcs: *const drm_crtc_helper_funcs = unsafe { (*crtc).helper_private };
-if unsafe { (*new_crtc_state).enable } {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"enabling [CRTC:%d:%s]\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-if (unsafe { (*funcs).atomic_enable }) != None {
-unsafe { unsafe { (*funcs).atomic_enable }.unwrap()(crtc, state) };
-} else {
-if (unsafe { (*funcs).commit }) != None {
-unsafe { unsafe { (*funcs).commit }.unwrap()(crtc) };
-}
-}
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_commit_crtc_enable(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                old_crtc_state;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_crtc_helper_funcs = core::ptr::null();
+            // Need to filter out CRTCs where only planes change.
+            if drm_atomic_crtc_needs_modeset(new_crtc_state as *const drm_crtc_state) {
+                if unsafe { (*new_crtc_state).active } {
+                    funcs = unsafe { (*crtc).helper_private };
+                    if unsafe { (*new_crtc_state).enable } {
+                        unsafe {
+                            drm_dbg_atomic!(
+                                dev,
+                                c"enabling [CRTC:%d:%s]\n".as_ptr() as *mut u8,
+                                (*crtc).base.id,
+                                (*crtc).name
+                            );
+                        }
+                        if (unsafe { (*funcs).atomic_enable }) != None {
+                            unsafe { (*funcs).atomic_enable.unwrap()(crtc, state) };
+                        } else {
+                            if (unsafe { (*funcs).commit }) != None {
+                                unsafe { (*funcs).commit.unwrap()(crtc) };
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_crtc_enable_611: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_crtc_enable)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_crtc_enable_611: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_crtc_enable),
+    )
+};
 
 /// drm_atomic_helper_commit_encoder_bridge_enable - enables the bridges
 /// @dev: DRM device
@@ -15306,52 +16370,83 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_crtc_enable_611: *mu
 /// it, enables the entire bridge chain.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_encoder_bridge_enable")]
-extern "C" fn drm_atomic_helper_commit_encoder_bridge_enable(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut new_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*state).num_connector } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-let connector: *mut drm_connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-if !unsafe { (*new_conn_state).best_encoder }.is_null() {
-let __v3: bool = !unsafe { (*(*(*new_conn_state).crtc).state).active } || !drm_atomic_crtc_needs_modeset((unsafe { (*(*new_conn_state).crtc).state }) as *const drm_crtc_state);
-if !__v3 {
-let encoder: *mut drm_encoder = unsafe { (*new_conn_state).best_encoder };
-let funcs: *const drm_encoder_helper_funcs = unsafe { (*encoder).helper_private };
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"enabling [ENCODER:%d:%s]\n".as_ptr() as *const u8, (*encoder).base.id, (*encoder).name) };
-// Each encoder has at most one connector (since we always steal
-// it away), so we won't call enable hooks twice.
-let bridge: *mut drm_bridge = drm_bridge_chain_get_first_bridge(encoder);
-if !funcs.is_null() {
-if (unsafe { (*funcs).atomic_enable }) != None {
-unsafe { unsafe { (*funcs).atomic_enable }.unwrap()(encoder, state) };
-} else {
-if (unsafe { (*funcs).enable }) != None {
-unsafe { unsafe { (*funcs).enable }.unwrap()(encoder) };
-} else {
-if (unsafe { (*funcs).commit }) != None {
-unsafe { unsafe { (*funcs).commit }.unwrap()(encoder) };
-}
-}
-}
-}
-unsafe { drm_atomic_bridge_chain_enable(bridge, state) };
-unsafe { drm_bridge_put(bridge) };
-}
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_commit_encoder_bridge_enable(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                new_conn_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_encoder_helper_funcs = core::ptr::null();
+            let mut encoder: *mut drm_encoder = core::ptr::null_mut();
+            let mut bridge: *mut drm_bridge = core::ptr::null_mut();
+            if !::slate_support::opaque_is_null(
+                unsafe { (*new_conn_state).best_encoder },
+            ) {
+                if !(!unsafe { (*(*(*new_conn_state).crtc).state).active }
+                    || !drm_atomic_crtc_needs_modeset(
+                        unsafe {
+                            (*(*new_conn_state).crtc).state as *const drm_crtc_state
+                        },
+                    )) {
+                    encoder = unsafe { (*new_conn_state).best_encoder };
+                    funcs = unsafe { (*encoder).helper_private };
+                    unsafe {
+                        drm_dbg_atomic!(
+                            dev,
+                            c"enabling [ENCODER:%d:%s]\n".as_ptr() as *mut u8,
+                            (*encoder).base.id,
+                            (*encoder).name
+                        );
+                    }
+                    // Each encoder has at most one connector (since we always steal
+                    // it away), so we won't call enable hooks twice.
+                    bridge = drm_bridge_chain_get_first_bridge(encoder);
+                    if !::slate_support::opaque_is_null(funcs) {
+                        if (unsafe { (*funcs).atomic_enable }) != None {
+                            unsafe { (*funcs).atomic_enable.unwrap()(encoder, state) };
+                        } else {
+                            if (unsafe { (*funcs).enable }) != None {
+                                unsafe { (*funcs).enable.unwrap()(encoder) };
+                            } else {
+                                if (unsafe { (*funcs).commit }) != None {
+                                    unsafe { (*funcs).commit.unwrap()(encoder) };
+                                }
+                            }
+                        }
+                    }
+                    unsafe { drm_atomic_bridge_chain_enable(bridge, state) };
+                    unsafe { drm_bridge_put(bridge) };
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_enable_612: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_encoder_bridge_enable)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_enable_612: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_encoder_bridge_enable),
+    )
+};
 
 /// drm_atomic_helper_commit_modeset_enables - modeset commit to enable outputs
 /// @dev: DRM device
@@ -15367,68 +16462,86 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_encoder_bridge_enabl
 /// PM since planes updates then only happen when the CRTC is actually enabled.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_modeset_enables")]
-extern "C" fn drm_atomic_helper_commit_modeset_enables(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-drm_atomic_helper_commit_crtc_enable(dev, state);
-drm_atomic_helper_commit_encoder_bridge_pre_enable(dev, state);
-drm_atomic_helper_commit_encoder_bridge_enable(dev, state);
-drm_atomic_helper_commit_writebacks(dev, state);
+extern "C" fn drm_atomic_helper_commit_modeset_enables(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    drm_atomic_helper_commit_crtc_enable(dev, state);
+    drm_atomic_helper_commit_encoder_bridge_pre_enable(dev, state);
+    drm_atomic_helper_commit_encoder_bridge_enable(dev, state);
+    drm_atomic_helper_commit_writebacks(dev, state);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_modeset_enables_613: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_modeset_enables)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_modeset_enables_613: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_modeset_enables),
+    )
+};
 
 /// For atomic updates which touch just a single CRTC, calculate the time of the
 /// next vblank, and inform all the fences of the deadline.
 fn set_fence_deadline(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut new_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut vbltime: i64 = 0;
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-let mut v: i64 = 0;
-if !drm_atomic_crtc_needs_modeset(new_crtc_state as *const drm_crtc_state) {
-if unsafe { (*new_crtc_state).active } {
-if (unsafe { drm_crtc_next_vblank_start(crtc, core::ptr::addr_of_mut!(v)) }) == 0 {
-let __v3: bool = vbltime == 0 || ktime_before(v, vbltime);
-if __v3 {
-vbltime = v;
-}
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
-// If no CRTCs updated, then nothing to do:
-if vbltime == 0 {
-return;
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v6: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-let plane: *mut drm_plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-new_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v6 {
-if !unsafe { (*new_plane_state).fence }.is_null() {
-unsafe { dma_fence_set_deadline((*new_plane_state).fence, vbltime) };
-}
-}
-i = i.wrapping_add(1);
-}
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut vbltime: i64 = 0;
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let mut v: i64 = 0;
+            if !drm_atomic_crtc_needs_modeset(new_crtc_state as *const drm_crtc_state) {
+                if unsafe { (*new_crtc_state).active } {
+                    if (unsafe {
+                        drm_crtc_next_vblank_start(crtc, core::ptr::addr_of_mut!(v))
+                    }) == 0 {
+                        if vbltime == 0 || ktime_before(v, vbltime) {
+                            vbltime = v;
+                        }
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    // If no CRTCs updated, then nothing to do:
+    if vbltime == 0 {
+        return;
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                plane;
+                new_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).new_state
+                };
+                new_plane_state;
+                true
+            }) {} else {
+            if !::slate_support::opaque_is_null(unsafe { (*new_plane_state).fence }) {
+                unsafe { dma_fence_set_deadline((*new_plane_state).fence, vbltime) };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 /// drm_atomic_helper_wait_for_fences - wait for fences stashed in plane state
@@ -15452,67 +16565,85 @@ i = i.wrapping_add(1);
 /// Returns zero if success or < 0 if dma_fence_wait() fails.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_wait_for_fences")]
-extern "C" fn drm_atomic_helper_wait_for_fences(dev: *mut drm_device, state: *mut drm_atomic_commit, pre_swap: bool) -> i32 {
-let mut new_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut ret: i32 = 0;
-set_fence_deadline(dev, state);
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-let plane: *mut drm_plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-new_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-if !unsafe { (*new_plane_state).fence }.is_null() {
-let mut __v3: i64;
-let __ret_warn_on: i32 = unsafe { (*new_plane_state).fb }.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("614: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 614b - ., 3; .popsection\n# {0}", const 614 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_wait_for_fences_4, sym __slate_asm_string_drm_atomic_helper_wait_for_fences_5, const 1854 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("615: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 615b - ., 4; .popsection\n# {0}", const 615 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v3 = (__ret_warn_on != 0) as i64;
-// If waiting for fences pre-swap (ie: nonblock), userspace can
-// still interrupt the operation. Instead of blocking until the
-// timer expires, make the wait interruptible.
-ret = dma_fence_wait(unsafe { (*new_plane_state).fence }, pre_swap) as i32;
-if ret != 0 {
-return ret;
-}
-dma_fence_put(unsafe { (*new_plane_state).fence });
-unsafe {
-(*new_plane_state).fence = core::ptr::null_mut::<dma_fence>();
-}
-}
-}
-i = i.wrapping_add(1);
-}
-0
+extern "C" fn drm_atomic_helper_wait_for_fences(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+    pre_swap: bool,
+) -> i32 {
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    set_fence_deadline(dev, state);
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                plane;
+                new_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).new_state
+                };
+                new_plane_state;
+                true
+            }) {} else {
+            if !::slate_support::opaque_is_null(unsafe { (*new_plane_state).fence }) {
+                let __ret_warn_on: i32 = ::slate_support::opaque_is_null(
+                    unsafe { (*new_plane_state).fb },
+                ) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "614: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 614b - ., 3; .popsection\n# {0}",
+                            const 614i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_drm_atomic_helper_wait_for_fences_1,
+                            sym __slate_asm_string_drm_atomic_helper_wait_for_fences_2,
+                            const 1854i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "615: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 615b - ., 4; .popsection\n# {0}",
+                            const 615i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+                // If waiting for fences pre-swap (ie: nonblock), userspace can
+                // still interrupt the operation. Instead of blocking until the
+                // timer expires, make the wait interruptible.
+                ret = dma_fence_wait(unsafe { (*new_plane_state).fence }, pre_swap)
+                    as i32;
+                if ret != 0 {
+                    return ret;
+                }
+                dma_fence_put(unsafe { (*new_plane_state).fence });
+                unsafe {
+                    (*new_plane_state).fence = core::ptr::null_mut::<dma_fence>();
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_fences_616: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit, bool) -> i32>, *mut ()>(Some(drm_atomic_helper_wait_for_fences)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_fences_616: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit, bool) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_wait_for_fences),
+    )
+};
 
 /// drm_atomic_helper_wait_for_vblanks - wait for vblank on CRTCs
 /// @dev: DRM device
@@ -15529,151 +16660,209 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_fences_616: *mut (
 /// drm_atomic_helper_wait_for_flip_done() as an alternative.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_wait_for_vblanks")]
-extern "C" fn drm_atomic_helper_wait_for_vblanks(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut bug: core::mem::MaybeUninit<*mut bug_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut bug_entry = core::ptr::addr_of_mut!(bug) as *mut *mut bug_entry;
-let mut __v4: core::mem::MaybeUninit<Option<unsafe extern "C" fn(*mut bug_entry, ...)>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut Option<unsafe extern "C" fn(*mut bug_entry, ...)> = core::ptr::addr_of_mut!(__v4) as *mut Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-let mut __cond: bool = unsafe { core::mem::zeroed() };
-let mut __cond_1: bool = unsafe { core::mem::zeroed() };
-let mut __ret: i64 = unsafe { core::mem::zeroed() };
-let mut __wq_entry: core::mem::MaybeUninit<wait_queue_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut wait_queue_entry = core::ptr::addr_of_mut!(__wq_entry) as *mut wait_queue_entry;
-let mut __ret_1: i64 = unsafe { core::mem::zeroed() };
-let mut __v20: bool = unsafe { core::mem::zeroed() };
-let mut __v28: bool = unsafe { core::mem::zeroed() };
-let mut crtc_mask: u32 = unsafe { core::mem::zeroed() };
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut new_crtc_state: core::mem::MaybeUninit<*mut drm_crtc_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut *mut drm_crtc_state = core::ptr::addr_of_mut!(new_crtc_state) as *mut *mut drm_crtc_state;
-let mut old_crtc_state: core::mem::MaybeUninit<*mut drm_crtc_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut *mut drm_crtc_state = core::ptr::addr_of_mut!(old_crtc_state) as *mut *mut drm_crtc_state;
-let mut crtc: core::mem::MaybeUninit<*mut drm_crtc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut *mut drm_crtc = core::ptr::addr_of_mut!(crtc) as *mut *mut drm_crtc;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-crtc_mask = 0;
-// Legacy cursor ioctls are completely unsynced, and userspace
-// relies on that (by doing tons of cursor updates).
-if ((*state).__slate_bits_0.__get_legacy_cursor_update() as i32) != 0 {
-return;
-} else {
-*__slate_slot_31 = 0;
-while *__slate_slot_31 < (*(*state).dev).mode_config.num_crtc {
-if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).ptr }.is_null() {
-*__slate_slot_34 = (*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).ptr;
-*__slate_slot_34;
-*__slate_slot_33 = (*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).old_state;
-*__slate_slot_33;
-*__slate_slot_32 = (*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).new_state;
-*__slate_slot_32;
-__v28 = true;
-} else {
-__v28 = false;
-}
-if __v28 {
-if (*(*__slate_slot_32)).active {
-*__slate_slot_30 = drm_crtc_vblank_get(*__slate_slot_34);
-if *__slate_slot_30 == 0 {
-crtc_mask |= drm_crtc_mask(*__slate_slot_34 as *const drm_crtc);
-(*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).last_vblank_count = drm_crtc_vblank_count(*__slate_slot_34);
-}
-}
-}
-let __v22: i32 = *__slate_slot_31;
-*__slate_slot_31 = __v22.wrapping_add(1);
-}
-*__slate_slot_31 = 0;
-while *__slate_slot_31 < (*(*state).dev).mode_config.num_crtc {
-if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).ptr }.is_null() {
-*__slate_slot_34 = (*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).ptr;
-*__slate_slot_34;
-*__slate_slot_33 = (*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).old_state;
-__v20 = true;
-} else {
-__v20 = false;
-}
-if __v20 {
-let queue: *mut wait_queue_head = drm_crtc_vblank_waitqueue(*__slate_slot_34);
-if crtc_mask & drm_crtc_mask(*__slate_slot_34 as *const drm_crtc) != 0 {
-__ret_1 = msecs_to_jiffies(1000u32) as i64;
-might_sleep!();
-if !___wait_cond_timeout!((*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).last_vblank_count != drm_crtc_vblank_count(*__slate_slot_34), __ret_1) {
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize);
-__ret = msecs_to_jiffies(1000u32) as i64;
-init_wait_entry(core::ptr::addr_of_mut!(*__slate_slot_14), if false { 1i32 } else { 0i32 });
-loop {
-prepare_to_wait_event(queue, core::ptr::addr_of_mut!(*__slate_slot_14), 2i32);
-__cond_1 = (*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).last_vblank_count != drm_crtc_vblank_count(*__slate_slot_34);
-if __cond_1 && __ret == 0 {
-__ret = 1;
-}
-let __v11: bool = __cond_1 || __ret == 0;
-if __v11 {
-break;
-} else {
-__ret = schedule_timeout(__ret);
-__cond = (*unsafe { (*state).crtcs }.wrapping_offset(*__slate_slot_31 as isize)).last_vblank_count != drm_crtc_vblank_count(*__slate_slot_34);
-if __cond && __ret == 0 {
-__ret = 1;
-}
-if __cond || __ret == 0 {
-break;
-}
-}
-}
-finish_wait(queue, core::ptr::addr_of_mut!(*__slate_slot_14));
-__ret_1 = __ret;
-}
-*__slate_slot_30 = __ret_1 as i32;
-let __ret_warn_on: i32 = (*__slate_slot_30 == 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-__WARN_validate_printf(c"[CRTC:%d:%s] vblank wait timed out\n".as_ptr() as *const u8, (*(*__slate_slot_34)).base.id, (*(*__slate_slot_34)).name);
-*__slate_slot_4 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_drm_atomic_helper_wait_for_vblanks_35, sym __slate_asm_string_drm_atomic_helper_wait_for_vblanks_36, const 1928 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-*__slate_slot_2 = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-(*__slate_slot_4).unwrap()(*__slate_slot_2, (*(*__slate_slot_34)).base.id, (*(*__slate_slot_34)).name);
-core::arch::asm!("", options(att_syntax));
-if true {
-break;
-}
-}
-}
-drm_crtc_vblank_put(*__slate_slot_34);
-}
-}
-let __v1: i32 = *__slate_slot_31;
-*__slate_slot_31 = __v1.wrapping_add(1);
-}
-}
-}
+extern "C" fn drm_atomic_helper_wait_for_vblanks(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    let mut crtc_mask: u32 = 0;
+    // Legacy cursor ioctls are completely unsynced, and userspace
+    // relies on that (by doing tons of cursor updates).
+    if unsafe { (*state).__slate_bits_0.__get_legacy_cursor_update() } {
+        return;
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                old_crtc_state;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            if unsafe { (*new_crtc_state).active } {
+                ret = unsafe { drm_crtc_vblank_get(crtc) };
+                if ret == 0 {
+                    crtc_mask |= drm_crtc_mask(crtc as *const drm_crtc);
+                    unsafe {
+                        (*(*state).crtcs
+                            .wrapping_offset(i as isize)).last_vblank_count = drm_crtc_vblank_count(
+                            crtc,
+                        );
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                true
+            }) {} else {
+            let queue: *mut wait_queue_head = unsafe { drm_crtc_vblank_waitqueue(crtc) };
+            if crtc_mask & drm_crtc_mask(crtc as *const drm_crtc) != 0 {
+                let mut __v2: i64;
+                let mut __ret: i64 = msecs_to_jiffies(1000u32) as i64;
+                might_sleep!();
+                if !unsafe {
+                    ___wait_cond_timeout!(
+                        (*(*state).crtcs.wrapping_offset(i as isize)).last_vblank_count
+                            != drm_crtc_vblank_count(crtc),
+                        __ret
+                    )
+                } {
+                    let mut __v4: i64;
+                    {
+                        let mut __wq_entry: wait_queue_entry = wait_queue_entry::ZERO;
+                        {
+                            let __slate_auto_bytes = (core::ptr::addr_of_mut!(__wq_entry)
+                                as *mut _) as *mut u8;
+                            unsafe {
+                                core::ptr::write_bytes(
+                                    __slate_auto_bytes.add(0usize),
+                                    0u8,
+                                    40usize,
+                                )
+                            };
+                        }
+                        let mut __ret: i64 = msecs_to_jiffies(1000u32) as i64;
+                        unsafe {
+                            init_wait_entry(
+                                core::ptr::addr_of_mut!(__wq_entry),
+                                false as i32,
+                            )
+                        };
+                        '__slate_break_5: {
+                            loop {
+                                let __int: i64 = unsafe {
+                                    prepare_to_wait_event(
+                                        queue,
+                                        core::ptr::addr_of_mut!(__wq_entry),
+                                        0x00000002i32,
+                                    )
+                                };
+                                let mut __v6: bool;
+                                let __cond: bool = unsafe {
+                                    (*(*state).crtcs
+                                        .wrapping_offset(i as isize)).last_vblank_count
+                                        != drm_crtc_vblank_count(crtc)
+                                };
+                                if __cond && __ret == 0 {
+                                    __ret = 1;
+                                }
+                                __v6 = __cond || __ret == 0;
+                                if __v6 {
+                                    break;
+                                }
+                                if ___wait_is_interruptible!(0x00000002i32) && __int != 0 {
+                                    __ret = __int;
+                                    break '__slate_break_5;
+                                }
+                                __ret = unsafe { schedule_timeout(__ret) };
+                                let mut __v8: bool;
+                                let __cond: bool = unsafe {
+                                    (*(*state).crtcs
+                                        .wrapping_offset(i as isize)).last_vblank_count
+                                        != drm_crtc_vblank_count(crtc)
+                                };
+                                if __cond && __ret == 0 {
+                                    __ret = 1;
+                                }
+                                __v8 = __cond || __ret == 0;
+                                if __v8 {
+                                    break;
+                                }
+                            }
+                            unsafe {
+                                finish_wait(queue, core::ptr::addr_of_mut!(__wq_entry))
+                            };
+                        }
+                        __v4 = __ret;
+                    }
+                    __ret = __v4;
+                }
+                __v2 = __ret;
+                ret = __v2 as i32;
+                let __ret_warn_on: i32 = (ret == 0) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32
+                        | 1i32 << 4i32;
+                    unsafe {
+                        __WARN_validate_printf(
+                            c"[CRTC:%d:%s] vblank wait timed out\n".as_ptr()
+                                as *const u8,
+                            (*crtc).base.id,
+                            (*crtc).name,
+                        )
+                    };
+                    let mut __v9: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+                    __v9 = unsafe {
+                        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                            __SCT__WARN_trap as *const (),
+                        )
+                    };
+                    let mut __v10: *mut bug_entry;
+                    let mut bug: *mut bug_entry = core::ptr::null_mut();
+                    unsafe {
+                        core::arch::asm!(
+                            "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                            lateout(reg) bug,
+                            sym __slate_asm_string_drm_atomic_helper_wait_for_vblanks_11,
+                            sym __slate_asm_string_drm_atomic_helper_wait_for_vblanks_12,
+                            const 1928i32,
+                            const 2321i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                    __v10 = bug;
+                    unsafe { __v9.unwrap()(__v10, (*crtc).base.id, (*crtc).name) };
+                    unsafe {
+                        core::arch::asm!("", options(att_syntax));
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+                unsafe { drm_crtc_vblank_put(crtc) };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_617: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_617: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_vblanks_618: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_wait_for_vblanks)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_vblanks_618: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_wait_for_vblanks),
+    )
+};
 
 /// drm_atomic_helper_wait_for_flip_done - wait for all page flips to be done
 /// @dev: DRM device
@@ -15690,30 +16879,55 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_vblanks_618: *mut 
 /// initialized using drm_atomic_helper_setup_commit().
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_wait_for_flip_done")]
-extern "C" fn drm_atomic_helper_wait_for_flip_done(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut i: i32 = 0;
-while i < unsafe { (*dev).mode_config.num_crtc } {
-let commit: *mut drm_crtc_commit = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).commit };
-let mut ret: i32 = 0;
-let crtc: *mut drm_crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-if !(crtc.is_null() || commit.is_null()) {
-ret = (unsafe { wait_for_completion_timeout(core::ptr::addr_of_mut!((*commit).flip_done), 10000u64) }) as i32;
-if ret == 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev(dev as *const drm_device) as *const device, c"[drm] *ERROR* [CRTC:%d:%s] flip_done timed out\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-}
-}
-i = i.wrapping_add(1);
-}
-if !unsafe { (*state).fake_commit }.is_null() {
-unsafe { complete_all(core::ptr::addr_of_mut!((*(*state).fake_commit).flip_done)) };
-}
+extern "C" fn drm_atomic_helper_wait_for_flip_done(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*dev).mode_config.num_crtc } {
+        let commit: *mut drm_crtc_commit = unsafe {
+            (*(*state).crtcs.wrapping_offset(i as isize)).commit
+        };
+        let mut ret: i32 = 0;
+        crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+        if !(::slate_support::opaque_is_null(crtc)
+            || ::slate_support::opaque_is_null(commit)) {
+            ret = unsafe {
+                wait_for_completion_timeout(
+                    core::ptr::addr_of_mut!((*commit).flip_done),
+                    10i32.wrapping_mul(HZ) as u64,
+                ) as i32
+            };
+            if ret == 0 {
+                unsafe {
+                    dev_printk_index_wrap!(
+                        __drm_to_dev(dev as *const drm_device),
+                        c"[drm] *ERROR* [CRTC:%d:%s] flip_done timed out\n".as_ptr()
+                            as *mut u8,
+                        (*crtc).base.id,
+                        (*crtc).name
+                    );
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*state).fake_commit }) {
+        unsafe {
+            complete_all(core::ptr::addr_of_mut!((*(*state).fake_commit).flip_done))
+        };
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_flip_done_619: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_wait_for_flip_done)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_flip_done_619: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_wait_for_flip_done),
+    )
+};
 
 /// drm_atomic_helper_commit_tail - commit atomic update to hardware
 /// @state: atomic state object being committed
@@ -15729,19 +16943,23 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_flip_done_619: *mu
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_tail")]
 extern "C" fn drm_atomic_helper_commit_tail(state: *mut drm_atomic_commit) {
-let dev: *mut drm_device = unsafe { (*state).dev };
-drm_atomic_helper_commit_modeset_disables(dev, state);
-drm_atomic_helper_commit_planes(dev, state, 0u32);
-drm_atomic_helper_commit_modeset_enables(dev, state);
-drm_atomic_helper_fake_vblank(state);
-drm_atomic_helper_commit_hw_done(state);
-drm_atomic_helper_wait_for_vblanks(dev, state);
-drm_atomic_helper_cleanup_planes(dev, state);
+    let dev: *mut drm_device = unsafe { (*state).dev };
+    drm_atomic_helper_commit_modeset_disables(dev, state);
+    drm_atomic_helper_commit_planes(dev, state, 0u32);
+    drm_atomic_helper_commit_modeset_enables(dev, state);
+    drm_atomic_helper_fake_vblank(state);
+    drm_atomic_helper_commit_hw_done(state);
+    drm_atomic_helper_wait_for_vblanks(dev, state);
+    drm_atomic_helper_cleanup_planes(dev, state);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_tail_620: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_tail)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_tail_620: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_tail),
+    )
+};
 
 /// drm_atomic_helper_commit_tail_rpm - commit atomic update to hardware
 /// @state: new modeset state to be committed
@@ -15754,75 +16972,93 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_tail_620: *mut () = 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_tail_rpm")]
 extern "C" fn drm_atomic_helper_commit_tail_rpm(state: *mut drm_atomic_commit) {
-let dev: *mut drm_device = unsafe { (*state).dev };
-drm_atomic_helper_commit_modeset_disables(dev, state);
-drm_atomic_helper_commit_modeset_enables(dev, state);
-drm_atomic_helper_commit_planes(dev, state, BIT!(0i32) as u32);
-drm_atomic_helper_fake_vblank(state);
-drm_atomic_helper_commit_hw_done(state);
-drm_atomic_helper_wait_for_vblanks(dev, state);
-drm_atomic_helper_cleanup_planes(dev, state);
+    let dev: *mut drm_device = unsafe { (*state).dev };
+    drm_atomic_helper_commit_modeset_disables(dev, state);
+    drm_atomic_helper_commit_modeset_enables(dev, state);
+    drm_atomic_helper_commit_planes(dev, state, DRM_PLANE_COMMIT_ACTIVE_ONLY!() as u32);
+    drm_atomic_helper_fake_vblank(state);
+    drm_atomic_helper_commit_hw_done(state);
+    drm_atomic_helper_wait_for_vblanks(dev, state);
+    drm_atomic_helper_cleanup_planes(dev, state);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_tail_rpm_621: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_tail_rpm)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_tail_rpm_621: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_tail_rpm),
+    )
+};
 
 fn commit_tail(state: *mut drm_atomic_commit) {
-let dev: *mut drm_device = unsafe { (*state).dev };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut start: i64 = 0;
-let mut commit_time_ms: i64 = 0;
-// We cannot safely access new_crtc_state after
-// drm_atomic_helper_commit_hw_done() so figure out which crtc's have
-// self-refresh active beforehand:
-let mut i: u32 = 0;
-let mut new_self_refresh_mask: u32 = 0;
-let funcs: *const drm_mode_config_helper_funcs = unsafe { (*dev).mode_config.helper_private };
-// We're measuring the _entire_ commit, so the time will vary depending
-// on how many fences and objects are involved. For the purposes of self
-// refresh, this is desirable since it'll give us an idea of how
-// congested things are. This will inform our decision on how often we
-// should enter self refresh after idle.
-//
-// These times will be averaged out in the self refresh helpers to avoid
-// overreacting over one outlier frame
-start = unsafe { ktime_get() };
-drm_atomic_helper_wait_for_fences(dev, state, false);
-drm_atomic_helper_wait_for_dependencies(state);
-while i < ((unsafe { (*(*state).dev).mode_config.num_crtc }) as u32) {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-let crtc: *mut drm_crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-if unsafe { (*new_crtc_state).self_refresh_active } {
-let __v2: u32 = new_self_refresh_mask;
-new_self_refresh_mask = ((__v2 as u64) | BIT!(i)) as u32;
-}
-}
-i = i.wrapping_add(1);
-}
-if !funcs.is_null() && (unsafe { (*funcs).atomic_commit_tail }) != None {
-unsafe { unsafe { (*funcs).atomic_commit_tail }.unwrap()(state) };
-} else {
-drm_atomic_helper_commit_tail(state);
-}
-commit_time_ms = ktime_ms_delta(unsafe { ktime_get() }, start);
-if commit_time_ms > 0 {
-unsafe { drm_self_refresh_helper_update_avg_times(state, (commit_time_ms as u64) as u32, new_self_refresh_mask) };
-}
-drm_atomic_helper_commit_cleanup_done(state);
-drm_atomic_commit_put(state);
+    let dev: *mut drm_device = unsafe { (*state).dev };
+    let mut funcs: *const drm_mode_config_helper_funcs = core::ptr::null();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut start: i64 = 0;
+    let mut commit_time_ms: i64 = 0;
+    let mut i: u32 = 0;
+    let mut new_self_refresh_mask: u32 = 0;
+    funcs = unsafe { (*dev).mode_config.helper_private };
+    // We're measuring the _entire_ commit, so the time will vary depending
+    // on how many fences and objects are involved. For the purposes of self
+    // refresh, this is desirable since it'll give us an idea of how
+    // congested things are. This will inform our decision on how often we
+    // should enter self refresh after idle.
+    //
+    // These times will be averaged out in the self refresh helpers to avoid
+    // overreacting over one outlier frame
+    start = unsafe { ktime_get() };
+    drm_atomic_helper_wait_for_fences(dev, state, false);
+    drm_atomic_helper_wait_for_dependencies(state);
+    // We cannot safely access new_crtc_state after
+    // drm_atomic_helper_commit_hw_done() so figure out which crtc's have
+    // self-refresh active beforehand:
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc as u32 } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            if unsafe { (*new_crtc_state).self_refresh_active } {
+                new_self_refresh_mask = ((new_self_refresh_mask as u64) | BIT!(i))
+                    as u32;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if !::slate_support::opaque_is_null(funcs)
+        && (unsafe { (*funcs).atomic_commit_tail }) != None {
+        unsafe { (*funcs).atomic_commit_tail.unwrap()(state) };
+    } else {
+        drm_atomic_helper_commit_tail(state);
+    }
+    commit_time_ms = ktime_ms_delta(unsafe { ktime_get() }, start);
+    if commit_time_ms > 0 {
+        unsafe {
+            drm_self_refresh_helper_update_avg_times(
+                state,
+                (commit_time_ms as u64) as u32,
+                new_self_refresh_mask,
+            )
+        };
+    }
+    drm_atomic_helper_commit_cleanup_done(state);
+    drm_atomic_commit_put(state);
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.commit_work")]
 extern "C" fn commit_work(work: *mut work_struct) {
-let state: *mut drm_atomic_commit = container_of__50!(work, drm_atomic_commit);
-commit_tail(state);
+    let state: *mut drm_atomic_commit = container_of__45!(work, drm_atomic_commit);
+    commit_tail(state);
 }
 
 /// drm_atomic_helper_async_check - check if state can be committed asynchronously
@@ -15838,80 +17074,144 @@ commit_tail(state);
 /// fails the commit should be treated like a normal synchronous commit.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_async_check")]
-extern "C" fn drm_atomic_helper_async_check(dev: *mut drm_device, state: *mut drm_atomic_commit) -> i32 {
-let mut crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut plane: *mut drm_plane = core::ptr::null_mut::<drm_plane>();
-let mut old_plane_state: *mut drm_plane_state = core::ptr::null_mut::<drm_plane_state>();
-let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut::<drm_plane_state>();
-let mut i: i32 = 0;
-let mut ret: i32 = 0;
-let mut n_planes: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-let crtc: *mut drm_crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-if drm_atomic_crtc_needs_modeset(crtc_state as *const drm_crtc_state) {
-return 22i32.wrapping_neg();
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v5: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-old_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).old_state };
-new_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v5 {
-n_planes = n_planes.wrapping_add(1);
-}
-i = i.wrapping_add(1);
-}
-// FIXME: we support only single plane updates for now
-if n_planes != 1 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"only single plane async updates are supported\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-if unsafe { (*new_plane_state).crtc }.is_null() || (unsafe { (*old_plane_state).crtc }) != unsafe { (*new_plane_state).crtc } {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[PLANE:%d:%s] async update cannot change CRTC\n".as_ptr() as *const u8, (*plane).base.id, (*plane).name) };
-return 22i32.wrapping_neg();
-}
-let funcs: *const drm_plane_helper_funcs = unsafe { (*plane).helper_private };
-if (unsafe { (*funcs).atomic_async_update }) == None {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[PLANE:%d:%s] driver does not support async updates\n".as_ptr() as *const u8, (*plane).base.id, (*plane).name) };
-return 22i32.wrapping_neg();
-}
-if !unsafe { (*new_plane_state).fence }.is_null() {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[PLANE:%d:%s] missing fence for async update\n".as_ptr() as *const u8, (*plane).base.id, (*plane).name) };
-return 22i32.wrapping_neg();
-}
-// Don't do an async update if there is an outstanding commit modifying
-// the plane.  This prevents our async update's changes from getting
-// overridden by a previous synchronous update's state.
-let __v13: bool = !unsafe { (*old_plane_state).commit }.is_null() && !unsafe { try_wait_for_completion(core::ptr::addr_of_mut!((*(*old_plane_state).commit).hw_done)) };
-if __v13 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[PLANE:%d:%s] inflight previous commit preventing async commit\n".as_ptr() as *const u8, (*plane).base.id, (*plane).name) };
-return 16i32.wrapping_neg();
-}
-ret = unsafe { unsafe { (*funcs).atomic_async_check }.unwrap()(plane, state, false) };
-if ret != 0 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev(dev as *const drm_device) as *const device, 4u32, c"[PLANE:%d:%s] driver async check failed\n".as_ptr() as *const u8, (*plane).base.id, (*plane).name) };
-}
-ret
+extern "C" fn drm_atomic_helper_async_check(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) -> i32 {
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut plane: *mut drm_plane = core::ptr::null_mut::<drm_plane>();
+    let mut old_plane_state: *mut drm_plane_state = core::ptr::null_mut::<drm_plane_state>();
+    let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut::<drm_plane_state>();
+    let mut funcs: *const drm_plane_helper_funcs = core::ptr::null();
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    let mut n_planes: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                crtc_state;
+                true
+            }) {} else {
+            if drm_atomic_crtc_needs_modeset(crtc_state as *const drm_crtc_state) {
+                return EINVAL.wrapping_neg();
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                plane;
+                old_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).old_state
+                };
+                new_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            n_planes = n_planes.wrapping_add(1);
+        }
+        i = i.wrapping_add(1);
+    }
+    // FIXME: we support only single plane updates for now
+    if n_planes != 1 {
+        drm_dbg_atomic__5!(
+            dev,
+            c"only single plane async updates are supported\n".as_ptr() as *mut u8
+        );
+        return EINVAL.wrapping_neg();
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*new_plane_state).crtc })
+        || unsafe { (*old_plane_state).crtc != (*new_plane_state).crtc } {
+        unsafe {
+            drm_dbg_atomic!(
+                dev,
+                c"[PLANE:%d:%s] async update cannot change CRTC\n".as_ptr() as *mut u8,
+                (*plane).base.id,
+                (*plane).name
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    funcs = unsafe { (*plane).helper_private };
+    if (unsafe { (*funcs).atomic_async_update }) == None {
+        unsafe {
+            drm_dbg_atomic!(
+                dev,
+                c"[PLANE:%d:%s] driver does not support async updates\n".as_ptr()
+                    as *mut u8,
+                (*plane).base.id,
+                (*plane).name
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*new_plane_state).fence }) {
+        unsafe {
+            drm_dbg_atomic!(
+                dev,
+                c"[PLANE:%d:%s] missing fence for async update\n".as_ptr() as *mut u8,
+                (*plane).base.id,
+                (*plane).name
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    // Don't do an async update if there is an outstanding commit modifying
+    // the plane.  This prevents our async update's changes from getting
+    // overridden by a previous synchronous update's state.
+    if !::slate_support::opaque_is_null(unsafe { (*old_plane_state).commit })
+        && !unsafe {
+            try_wait_for_completion(
+                core::ptr::addr_of_mut!((*(*old_plane_state).commit).hw_done),
+            )
+        } {
+        unsafe {
+            drm_dbg_atomic!(
+                dev,
+                c"[PLANE:%d:%s] inflight previous commit preventing async commit\n"
+                    .as_ptr() as *mut u8,
+                (*plane).base.id,
+                (*plane).name
+            );
+        }
+        return EBUSY.wrapping_neg();
+    }
+    ret = unsafe { (*funcs).atomic_async_check.unwrap()(plane, state, false) };
+    if ret != 0 {
+        unsafe {
+            drm_dbg_atomic!(
+                dev,
+                c"[PLANE:%d:%s] driver async check failed\n".as_ptr() as *mut u8,
+                (*plane).base.id,
+                (*plane).name
+            );
+        }
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_async_check_622: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(Some(drm_atomic_helper_async_check)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_async_check_622: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_async_check),
+    )
+};
 
 /// drm_atomic_helper_async_commit - commit state asynchronously
 /// @dev: DRM device
@@ -15926,196 +17226,214 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_async_check_622: *mut () = 
 /// TODO: Implement full swap instead of doing in-place changes.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_async_commit")]
-extern "C" fn drm_atomic_helper_async_commit(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-let mut plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-let new_fb: *mut drm_framebuffer = unsafe { (*plane_state).fb };
-let old_fb: *mut drm_framebuffer = unsafe { (*(*plane).state).fb };
-let funcs: *const drm_plane_helper_funcs = unsafe { (*plane).helper_private };
-unsafe { unsafe { (*funcs).atomic_async_update }.unwrap()(plane, state) };
-// ->atomic_async_update() is supposed to update the
-// plane->state in-place, make sure at least common
-// properties have been properly updated.
-let mut __v2: i64;
-{
-let __ret_warn_on: i32 = ((unsafe { (*(*plane).state).fb }) != new_fb) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("623: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 623b - ., 3; .popsection\n# {0}", const 623 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_async_commit_3, sym __slate_asm_string_drm_atomic_helper_async_commit_4, const 2218 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("624: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 624b - ., 4; .popsection\n# {0}", const 624 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
-let mut __v7: i64;
-{
-let __ret_warn_on: i32 = ((unsafe { (*(*plane).state).crtc_x }) != unsafe { (*plane_state).crtc_x }) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("625: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 625b - ., 3; .popsection\n# {0}", const 625 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_async_commit_8, sym __slate_asm_string_drm_atomic_helper_async_commit_9, const 2219 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("626: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 626b - ., 4; .popsection\n# {0}", const 626 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v7 = (__ret_warn_on != 0) as i64;
-}
-let mut __v12: i64;
-{
-let __ret_warn_on: i32 = ((unsafe { (*(*plane).state).crtc_y }) != unsafe { (*plane_state).crtc_y }) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("627: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 627b - ., 3; .popsection\n# {0}", const 627 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_async_commit_13, sym __slate_asm_string_drm_atomic_helper_async_commit_14, const 2220 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("628: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 628b - ., 4; .popsection\n# {0}", const 628 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v12 = (__ret_warn_on != 0) as i64;
-}
-let mut __v17: i64;
-{
-let __ret_warn_on: i32 = ((unsafe { (*(*plane).state).src_x }) != unsafe { (*plane_state).src_x }) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("629: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 629b - ., 3; .popsection\n# {0}", const 629 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_async_commit_18, sym __slate_asm_string_drm_atomic_helper_async_commit_19, const 2221 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("630: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 630b - ., 4; .popsection\n# {0}", const 630 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v17 = (__ret_warn_on != 0) as i64;
-}
-let mut __v22: i64;
-{
-let __ret_warn_on: i32 = ((unsafe { (*(*plane).state).src_y }) != unsafe { (*plane_state).src_y }) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("631: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 631b - ., 3; .popsection\n# {0}", const 631 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_async_commit_23, sym __slate_asm_string_drm_atomic_helper_async_commit_24, const 2222 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("632: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 632b - ., 4; .popsection\n# {0}", const 632 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v22 = (__ret_warn_on != 0) as i64;
-}
-// Make sure the FBs have been swapped so that cleanups in the
-// new_state performs a cleanup in the old FB.
-let mut __v27: i64;
-let __ret_warn_on: i32 = ((unsafe { (*plane_state).fb }) != old_fb) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("633: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 633b - ., 3; .popsection\n# {0}", const 633 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_async_commit_28, sym __slate_asm_string_drm_atomic_helper_async_commit_29, const 2228 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("634: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 634b - ., 4; .popsection\n# {0}", const 634 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v27 = (__ret_warn_on != 0) as i64;
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_async_commit(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut funcs: *const drm_plane_helper_funcs = core::ptr::null();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                plane;
+                plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).new_state
+                };
+                plane_state;
+                true
+            }) {} else {
+            let new_fb: *mut drm_framebuffer = unsafe { (*plane_state).fb };
+            let old_fb: *mut drm_framebuffer = unsafe { (*(*plane).state).fb };
+            funcs = unsafe { (*plane).helper_private };
+            unsafe { (*funcs).atomic_async_update.unwrap()(plane, state) };
+            // ->atomic_async_update() is supposed to update the
+            // plane->state in-place, make sure at least common
+            // properties have been properly updated.
+            let __ret_warn_on: i32 = ((unsafe { (*(*plane).state).fb }) != new_fb)
+                as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "623: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 623b - ., 3; .popsection\n# {0}",
+                        const 623i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_0,
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_1,
+                        const 2218i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "624: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 624b - ., 4; .popsection\n# {0}",
+                        const 624i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            let __ret_warn_on: i32 = unsafe {
+                ((*(*plane).state).crtc_x != (*plane_state).crtc_x) as i32
+            };
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "625: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 625b - ., 3; .popsection\n# {0}",
+                        const 625i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_2,
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_3,
+                        const 2219i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "626: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 626b - ., 4; .popsection\n# {0}",
+                        const 626i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            let __ret_warn_on: i32 = unsafe {
+                ((*(*plane).state).crtc_y != (*plane_state).crtc_y) as i32
+            };
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "627: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 627b - ., 3; .popsection\n# {0}",
+                        const 627i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_4,
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_5,
+                        const 2220i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "628: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 628b - ., 4; .popsection\n# {0}",
+                        const 628i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            let __ret_warn_on: i32 = unsafe {
+                ((*(*plane).state).src_x != (*plane_state).src_x) as i32
+            };
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "629: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 629b - ., 3; .popsection\n# {0}",
+                        const 629i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_6,
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_7,
+                        const 2221i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "630: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 630b - ., 4; .popsection\n# {0}",
+                        const 630i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            let __ret_warn_on: i32 = unsafe {
+                ((*(*plane).state).src_y != (*plane_state).src_y) as i32
+            };
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "631: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 631b - ., 3; .popsection\n# {0}",
+                        const 631i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_8,
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_9,
+                        const 2222i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "632: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 632b - ., 4; .popsection\n# {0}",
+                        const 632i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            // Make sure the FBs have been swapped so that cleanups in the
+            // new_state performs a cleanup in the old FB.
+            let __ret_warn_on: i32 = ((unsafe { (*plane_state).fb }) != old_fb) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                unsafe {
+                    core::arch::asm!(
+                        "633: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 633b - ., 3; .popsection\n# {0}",
+                        const 633i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_10,
+                        sym __slate_asm_string_drm_atomic_helper_async_commit_11,
+                        const 2228i32,
+                        const 2307i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "634: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 634b - ., 4; .popsection\n# {0}",
+                        const 634i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_async_commit_635: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_async_commit)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_async_commit_635: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_async_commit),
+    )
+};
 
 /// drm_atomic_helper_commit - commit validated state object
 /// @dev: DRM device
@@ -16135,96 +17453,106 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_async_commit_635: *mut () =
 /// Zero for success or -errno.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit")]
-extern "C" fn drm_atomic_helper_commit(dev: *mut drm_device, state: *mut drm_atomic_commit, nonblock: bool) -> i32 {
-let mut __slate_compound_1: __SlateRecord_types_h_197 = unsafe { core::mem::zeroed() };
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if ((*state).__slate_bits_0.__get_async_update() as i32) != 0 {
-*__slate_slot_0 = drm_atomic_helper_prepare_planes(dev, state);
-if *__slate_slot_0 != 0 {
-return *__slate_slot_0;
-} else {
-drm_atomic_helper_async_commit(dev, state);
-drm_atomic_helper_unprepare_planes(dev, state);
-return 0;
-}
-} else {
-*__slate_slot_0 = drm_atomic_helper_setup_commit(state, nonblock);
-if *__slate_slot_0 != 0 {
-return *__slate_slot_0;
-} else {
-loop {
-__init_work(core::ptr::addr_of_mut!((*state).commit_work), 0i32);
-(*core::ptr::addr_of_mut!((*state).commit_work)).data = *{
-__slate_compound_1 = __SlateRecord_types_h_197 { counter: 4503599625273344i64 };
-core::ptr::addr_of_mut!(__slate_compound_1)
-};
-INIT_LIST_HEAD(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*state).commit_work)).entry));
-(*core::ptr::addr_of_mut!((*state).commit_work)).func = Some(commit_work);
-if true {
-if true {
-break;
-}
-}
-}
-*__slate_slot_0 = drm_atomic_helper_prepare_planes(dev, state);
-if *__slate_slot_0 != 0 {
-return *__slate_slot_0;
-} else {
-'__join_0: {
-if !nonblock {
-*__slate_slot_0 = drm_atomic_helper_wait_for_fences(dev, state, true);
-if *__slate_slot_0 != 0 {
-break '__join_0;
-}
-}
-// This is the point of no return - everything below never fails except
-// when the hw goes bonghits. Which means we can commit the new state on
-// the software side now.
-*__slate_slot_0 = drm_atomic_helper_swap_state(state, true);
-if *__slate_slot_0 == 0 {
-// Everything below can be run asynchronously without the need to grab
-// any modeset locks at all under one condition: It must be guaranteed
-// that the asynchronous work has either been cancelled (if the driver
-// supports it, which at least requires that the framebuffers get
-// cleaned up with drm_atomic_helper_cleanup_planes()) or completed
-// before the new state gets committed on the software side with
-// drm_atomic_helper_swap_state().
-//
-// This scheme allows new atomic state updates to be prepared and
-// checked in parallel to the asynchronous completion of the previous
-// update. Which is important since compositors need to figure out the
-// composition of the next frame right after having submitted the
-// current layout.
-//
-// NOTE: Commit work has multiple phases, first hardware commit, then
-// cleanup. We want them to overlap, hence need system_dfl_wq to
-// make sure work items don't artificially stall on each another.
-drm_atomic_commit_get(state);
-if nonblock {
-queue_work(system_dfl_wq, core::ptr::addr_of_mut!((*state).commit_work));
-} else {
-commit_tail(state);
-}
-return 0;
-}
-}
-drm_atomic_helper_unprepare_planes(dev, state);
-return *__slate_slot_0;
-}
-}
-}
-}
+extern "C" fn drm_atomic_helper_commit(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+    nonblock: bool,
+) -> i32 {
+    let mut __slate_compound_0: __SlateRecord_types_h_195 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut ret: i32 = 0;
+    if unsafe { (*state).__slate_bits_0.__get_async_update() } {
+        ret = drm_atomic_helper_prepare_planes(dev, state);
+        if ret != 0 {
+            return ret;
+        }
+        drm_atomic_helper_async_commit(dev, state);
+        drm_atomic_helper_unprepare_planes(dev, state);
+        return 0;
+    }
+    ret = drm_atomic_helper_setup_commit(state, nonblock);
+    if ret != 0 {
+        return ret;
+    }
+    __init_work(unsafe { core::ptr::addr_of_mut!((*state).commit_work) }, 0i32);
+    unsafe {
+        (*core::ptr::addr_of_mut!((*state).commit_work)).data = *{
+            __slate_compound_0 = __SlateRecord_types_h_195 {
+                counter: ((1u64 << (WORK_OFFQ_POOL_BITS as i32)).wrapping_sub(1)
+                    << (WORK_OFFQ_POOL_SHIFT as i32)) as i64,
+            };
+            core::ptr::addr_of_mut!(__slate_compound_0)
+        };
+    }
+    INIT_LIST_HEAD(
+        unsafe {
+            core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*state).commit_work)).entry)
+        },
+    );
+    unsafe {
+        (*core::ptr::addr_of_mut!((*state).commit_work)).func = Some(commit_work);
+    }
+    ret = drm_atomic_helper_prepare_planes(dev, state);
+    if ret != 0 {
+        return ret;
+    }
+    '__slate_break_1: {
+        if !nonblock {
+            ret = drm_atomic_helper_wait_for_fences(dev, state, true);
+            if ret != 0 {
+                break '__slate_break_1;
+            }
+        }
+        // This is the point of no return - everything below never fails except
+        // when the hw goes bonghits. Which means we can commit the new state on
+        // the software side now.
+        ret = drm_atomic_helper_swap_state(state, true);
+        if ret == 0 {
+            // Everything below can be run asynchronously without the need to grab
+            // any modeset locks at all under one condition: It must be guaranteed
+            // that the asynchronous work has either been cancelled (if the driver
+            // supports it, which at least requires that the framebuffers get
+            // cleaned up with drm_atomic_helper_cleanup_planes()) or completed
+            // before the new state gets committed on the software side with
+            // drm_atomic_helper_swap_state().
+            //
+            // This scheme allows new atomic state updates to be prepared and
+            // checked in parallel to the asynchronous completion of the previous
+            // update. Which is important since compositors need to figure out the
+            // composition of the next frame right after having submitted the
+            // current layout.
+            //
+            // NOTE: Commit work has multiple phases, first hardware commit, then
+            // cleanup. We want them to overlap, hence need system_dfl_wq to
+            // make sure work items don't artificially stall on each another.
+            drm_atomic_commit_get(state);
+            if nonblock {
+                unsafe {
+                    queue_work(
+                        system_dfl_wq,
+                        core::ptr::addr_of_mut!((*state).commit_work),
+                    )
+                };
+            } else {
+                commit_tail(state);
+            }
+            return 0;
+        }
+    }
+    drm_atomic_helper_unprepare_planes(dev, state);
+    ret
 }
 
-static mut __key__2272: lock_class_key = unsafe { core::mem::zeroed() };
+static mut __key__2272: lock_class_key = lock_class_key::ZERO;
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_636: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit, bool) -> i32>, *mut ()>(Some(drm_atomic_helper_commit)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_636: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit, bool) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_commit),
+    )
+};
 
 // DOC: implementing nonblocking commit
 //
@@ -16277,103 +17605,166 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_636: *mut () = unsaf
 // using the &drm_crtc_commit infrastructure as needed. See
 // drm_atomic_helper_setup_commit() for more details.
 fn stall_checks(crtc: *mut drm_crtc, nonblock: bool) -> i32 {
-let mut commit: *mut drm_crtc_commit = unsafe { core::mem::zeroed() };
-let mut stall_commit: *mut drm_crtc_commit = core::ptr::null_mut::<drm_crtc_commit>();
-let mut completed: bool = true;
-let mut i: i32 = 0;
-let mut ret: i64 = 0;
-spin_lock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
-commit = list_first_entry__23!(unsafe { core::ptr::addr_of_mut!((*crtc).commit_list) });
-while list_entry_is_head!(commit, unsafe { core::ptr::addr_of_mut!((*crtc).commit_list) }, commit_entry) == 0 {
-if i == 0 {
-completed = unsafe { try_wait_for_completion(core::ptr::addr_of_mut!((*commit).flip_done)) };
-// Userspace is not allowed to get ahead of the previous
-// commit with nonblocking ones.
-if !completed && nonblock {
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*crtc).dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] busy with a previous commit\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-return 16i32.wrapping_neg();
-}
-} else {
-if i == 1 {
-stall_commit = drm_crtc_commit_get(commit);
-break;
-}
-}
-i = i.wrapping_add(1);
-commit = list_next_entry__30!(commit, commit_entry);
-}
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
-if stall_commit.is_null() {
-return 0;
-}
-// We don't want to let commits get ahead of cleanup work too much,
-// stalling on 2nd previous commit means triple-buffer won't ever stall.
-ret = unsafe { wait_for_completion_interruptible_timeout(core::ptr::addr_of_mut!((*stall_commit).cleanup_done), 10000u64) };
-if ret == 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*crtc).dev as *const drm_device) as *const device, c"[drm] *ERROR* [CRTC:%d:%s] cleanup_done timed out\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-}
-drm_crtc_commit_put(stall_commit);
-(if ret < 0 { ret } else { 0i64 }) as i32
+    let mut commit: *mut drm_crtc_commit = core::ptr::null_mut();
+    let mut stall_commit: *mut drm_crtc_commit = core::ptr::null_mut::<drm_crtc_commit>();
+    let mut completed: bool = true;
+    let mut i: i32 = 0;
+    let mut ret: i64 = 0;
+    spin_lock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
+    i = 0;
+    commit = unsafe {
+        list_first_entry__25!(core::ptr::addr_of_mut!((*crtc).commit_list))
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            commit,
+            core::ptr::addr_of_mut!((*crtc).commit_list),
+            commit_entry
+        )
+    }) == 0 {
+        if i == 0 {
+            completed = unsafe {
+                try_wait_for_completion(core::ptr::addr_of_mut!((*commit).flip_done))
+            };
+            // Userspace is not allowed to get ahead of the previous
+            // commit with nonblocking ones.
+            if !completed && nonblock {
+                spin_unlock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
+                unsafe {
+                    drm_dbg_atomic!(
+                        (*crtc).dev,
+                        c"[CRTC:%d:%s] busy with a previous commit\n".as_ptr()
+                            as *mut u8,
+                        (*crtc).base.id,
+                        (*crtc).name
+                    );
+                }
+                return EBUSY.wrapping_neg();
+            }
+        } else {
+            if i == 1 {
+                stall_commit = drm_crtc_commit_get(commit);
+                break;
+            }
+        }
+        i = i.wrapping_add(1);
+        commit = list_next_entry__32!(commit, commit_entry);
+    }
+    spin_unlock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
+    if ::slate_support::opaque_is_null(stall_commit) {
+        return 0;
+    }
+    // We don't want to let commits get ahead of cleanup work too much,
+    // stalling on 2nd previous commit means triple-buffer won't ever stall.
+    ret = unsafe {
+        wait_for_completion_interruptible_timeout(
+            core::ptr::addr_of_mut!((*stall_commit).cleanup_done),
+            10i32.wrapping_mul(HZ) as u64,
+        )
+    };
+    if ret == 0 {
+        unsafe {
+            dev_printk_index_wrap!(
+                __drm_to_dev((*crtc).dev as *const drm_device),
+                c"[drm] *ERROR* [CRTC:%d:%s] cleanup_done timed out\n".as_ptr()
+                    as *mut u8,
+                (*crtc).base.id,
+                (*crtc).name
+            );
+        }
+    }
+    drm_crtc_commit_put(stall_commit);
+    (if ret < 0 { ret } else { 0i64 }) as i32
 }
 
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.release_crtc_commit")]
 extern "C" fn release_crtc_commit(completion: *mut completion) {
-let commit: *mut drm_crtc_commit = container_of__57!(completion);
-drm_crtc_commit_put(commit);
+    let commit: *mut drm_crtc_commit = container_of__39!(completion);
+    drm_crtc_commit_put(commit);
 }
 
 fn init_commit(commit: *mut drm_crtc_commit, crtc: *mut drm_crtc) {
-init_completion(unsafe { core::ptr::addr_of_mut!((*commit).flip_done) });
-init_completion(unsafe { core::ptr::addr_of_mut!((*commit).hw_done) });
-init_completion(unsafe { core::ptr::addr_of_mut!((*commit).cleanup_done) });
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*commit).commit_entry) });
-kref_init(unsafe { core::ptr::addr_of_mut!((*commit).r#ref) });
-unsafe {
-(*commit).crtc = crtc;
-}
+    init_completion(unsafe { core::ptr::addr_of_mut!((*commit).flip_done) });
+    init_completion(unsafe { core::ptr::addr_of_mut!((*commit).hw_done) });
+    init_completion(unsafe { core::ptr::addr_of_mut!((*commit).cleanup_done) });
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*commit).commit_entry) });
+    kref_init(unsafe { core::ptr::addr_of_mut!((*commit).r#ref) });
+    unsafe {
+        (*commit).crtc = crtc;
+    }
 }
 
-fn crtc_or_fake_commit(state: *mut drm_atomic_commit, crtc: *mut drm_crtc) -> *mut drm_crtc_commit {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-if !crtc.is_null() {
-let new_crtc_state: *mut drm_crtc_state = drm_atomic_get_new_crtc_state(state as *const drm_atomic_commit, crtc);
-return unsafe { (*new_crtc_state).commit };
-}
-if unsafe { (*state).fake_commit }.is_null() {
-let mut __v0: *mut drm_crtc_commit;
-let __obj_size: u64 = size_mul(core::mem::size_of::<drm_crtc_commit>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut drm_crtc_commit;
-unsafe {
-(*state).fake_commit = __v0;
-}
-if unsafe { (*state).fake_commit }.is_null() {
-return core::ptr::null_mut::<drm_crtc_commit>();
-}
-init_commit(unsafe { (*state).fake_commit }, core::ptr::null_mut::<drm_crtc>());
-}
-unsafe { (*state).fake_commit }
+fn crtc_or_fake_commit(
+    state: *mut drm_atomic_commit,
+    crtc: *mut drm_crtc,
+) -> *mut drm_crtc_commit {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    if !::slate_support::opaque_is_null(crtc) {
+        let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+        new_crtc_state = drm_atomic_get_new_crtc_state(
+            state as *const drm_atomic_commit,
+            crtc,
+        );
+        return unsafe { (*new_crtc_state).commit };
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*state).fake_commit }) {
+        let mut __v0: *mut drm_crtc_commit;
+        let __obj_size: u64 = size_mul(
+            core::mem::size_of::<drm_crtc_commit>() as u64,
+            1u64,
+        );
+        let mut __v1: *mut ();
+        let mut __v2: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kzalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_3)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kzalloc_noprof(
+                __obj_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_4)
+                    }
+                },
+            );
+        }
+        __v2 = _res;
+        __v1 = __v2;
+        __v0 = __v1 as *mut drm_crtc_commit;
+        unsafe {
+            (*state).fake_commit = __v0;
+        }
+        if ::slate_support::opaque_is_null(unsafe { (*state).fake_commit }) {
+            return core::ptr::null_mut::<drm_crtc_commit>();
+        }
+        init_commit(unsafe { (*state).fake_commit }, core::ptr::null_mut::<drm_crtc>());
+    }
+    unsafe { (*state).fake_commit }
 }
 
 /// drm_atomic_helper_setup_commit - setup possibly nonblocking commit
@@ -16421,199 +17812,319 @@ unsafe { (*state).fake_commit }
 /// -ENOMEM on allocation failures and -EINTR when a signal is pending.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_setup_commit")]
-extern "C" fn drm_atomic_helper_setup_commit(state: *mut drm_atomic_commit, nonblock: bool) -> i32 {
-let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_13: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_15: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut old_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut conn: *mut drm_connector = unsafe { core::mem::zeroed() };
-let mut old_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut new_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-let mut old_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut new_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut commit: *mut drm_crtc_commit = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut ret: i32 = 0;
-let funcs: *const drm_mode_config_helper_funcs = unsafe { (*(*state).dev).mode_config.helper_private };
-'__slate_break_9: while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-let mut __v3: *mut drm_crtc_commit;
-{
-let __obj_size: u64 = size_mul(core::mem::size_of::<drm_crtc_commit>() as u64, 1u64);
-let mut __v4: *mut ();
-let mut __v5: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_6 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_6)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_8 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_8)
-} });
-}
-__v5 = _res;
-__v4 = __v5;
-__v3 = __v4 as *mut drm_crtc_commit;
-}
-commit = __v3;
-if commit.is_null() {
-return 12i32.wrapping_neg();
-}
-init_commit(commit, crtc);
-unsafe {
-(*new_crtc_state).commit = commit;
-}
-ret = stall_checks(crtc, nonblock);
-if ret != 0 {
-return ret;
-}
-// Drivers only send out events when at least either current or
-// new CRTC state is active. Complete right away if everything
-// stays off.
-if !unsafe { (*old_crtc_state).active } && !unsafe { (*new_crtc_state).active } {
-unsafe { complete_all(core::ptr::addr_of_mut!((*commit).flip_done)) };
-} else {
-// Legacy cursor updates are fully unsynced.
-if ((unsafe { (*state).__slate_bits_0.__get_legacy_cursor_update() }) as i32) != 0 {
-unsafe { complete_all(core::ptr::addr_of_mut!((*commit).flip_done)) };
-} else {
-if unsafe { (*new_crtc_state).event }.is_null() {
-let mut __v10: *mut drm_pending_vblank_event;
-let __obj_size: u64 = size_mul(core::mem::size_of::<drm_pending_vblank_event>() as u64, 1u64);
-let mut __v11: *mut ();
-let mut __v12: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_13 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_13)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_15 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_15)
-} });
-}
-__v12 = _res;
-__v11 = __v12;
-__v10 = __v11 as *mut drm_pending_vblank_event;
-unsafe {
-(*commit).event = __v10;
-}
-if unsafe { (*commit).event }.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*new_crtc_state).event = (*commit).event;
-}
-}
-unsafe {
-(*(*new_crtc_state).event).base.completion = core::ptr::addr_of_mut!((*commit).flip_done);
-}
-unsafe {
-(*(*new_crtc_state).event).base.completion_release = Some(release_crtc_commit);
-}
-drm_crtc_commit_get(commit);
-unsafe {
-(*commit).abort_completion = true;
-}
-unsafe {
-(*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).commit = commit;
-}
-drm_crtc_commit_get(commit);
-}
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v18: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-conn = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v18 {
-// Userspace is not allowed to get ahead of the previous
-// commit with nonblocking ones.
-let __v21: bool = nonblock && !unsafe { (*old_conn_state).commit }.is_null() && !unsafe { try_wait_for_completion(core::ptr::addr_of_mut!((*(*old_conn_state).commit).flip_done)) };
-if __v21 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*conn).dev as *const drm_device) as *const device, 4u32, c"[CONNECTOR:%d:%s] busy with a previous commit\n".as_ptr() as *const u8, (*conn).base.id, (*conn).name) };
-return 16i32.wrapping_neg();
-}
-// Always track connectors explicitly for e.g. link retraining.
-let __v22: *mut drm_crtc = unsafe { (*new_conn_state).crtc };
-commit = crtc_or_fake_commit(state, if !__v22.is_null() { __v22 } else { unsafe { (*old_conn_state).crtc } });
-if commit.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*new_conn_state).commit = drm_crtc_commit_get(commit);
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v26: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-old_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).old_state };
-new_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v26 {
-// Userspace is not allowed to get ahead of the previous
-// commit with nonblocking ones.
-let __v29: bool = nonblock && !unsafe { (*old_plane_state).commit }.is_null() && !unsafe { try_wait_for_completion(core::ptr::addr_of_mut!((*(*old_plane_state).commit).flip_done)) };
-if __v29 {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*plane).dev as *const drm_device) as *const device, 4u32, c"[PLANE:%d:%s] busy with a previous commit\n".as_ptr() as *const u8, (*plane).base.id, (*plane).name) };
-return 16i32.wrapping_neg();
-}
-// Always track planes explicitly for async pageflip support.
-let __v30: *mut drm_crtc = unsafe { (*new_plane_state).crtc };
-commit = crtc_or_fake_commit(state, if !__v30.is_null() { __v30 } else { unsafe { (*old_plane_state).crtc } });
-if commit.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*new_plane_state).commit = drm_crtc_commit_get(commit);
-}
-}
-i = i.wrapping_add(1);
-}
-if !funcs.is_null() && (unsafe { (*funcs).atomic_commit_setup }) != None {
-return unsafe { unsafe { (*funcs).atomic_commit_setup }.unwrap()(state) };
-}
-0
+extern "C" fn drm_atomic_helper_setup_commit(
+    state: *mut drm_atomic_commit,
+    nonblock: bool,
+) -> i32 {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_10: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut conn: *mut drm_connector = core::ptr::null_mut();
+    let mut old_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut old_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut commit: *mut drm_crtc_commit = core::ptr::null_mut();
+    let mut funcs: *const drm_mode_config_helper_funcs = core::ptr::null();
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    funcs = unsafe { (*(*state).dev).mode_config.helper_private };
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                old_crtc_state;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let mut __v0: *mut drm_crtc_commit;
+            let __obj_size: u64 = size_mul(
+                core::mem::size_of::<drm_crtc_commit>() as u64,
+                1u64,
+            );
+            let mut __v1: *mut ();
+            let mut __v2: *mut ();
+            let mut _res: *mut () = core::ptr::null_mut();
+            if mem_alloc_profiling_enabled() {
+                let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                _old = core::ptr::null_mut::<alloc_tag>();
+                _res = _kzalloc_noprof(
+                    __obj_size,
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                    unsafe {
+                        *{
+                            __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                            core::ptr::addr_of_mut!(__slate_compound_3)
+                        }
+                    },
+                );
+                alloc_tag_restore!();
+            } else {
+                _res = _kzalloc_noprof(
+                    __obj_size,
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                    unsafe {
+                        *{
+                            __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                            core::ptr::addr_of_mut!(__slate_compound_4)
+                        }
+                    },
+                );
+            }
+            __v2 = _res;
+            __v1 = __v2;
+            __v0 = __v1 as *mut drm_crtc_commit;
+            commit = __v0;
+            if ::slate_support::opaque_is_null(commit) {
+                return ENOMEM.wrapping_neg();
+            }
+            init_commit(commit, crtc);
+            unsafe {
+                (*new_crtc_state).commit = commit;
+            }
+            ret = stall_checks(crtc, nonblock);
+            if ret != 0 {
+                return ret;
+            }
+            // Drivers only send out events when at least either current or
+            // new CRTC state is active. Complete right away if everything
+            // stays off.
+            if !unsafe { (*old_crtc_state).active }
+                && !unsafe { (*new_crtc_state).active } {
+                unsafe { complete_all(core::ptr::addr_of_mut!((*commit).flip_done)) };
+            } else {
+                // Legacy cursor updates are fully unsynced.
+                if unsafe { (*state).__slate_bits_0.__get_legacy_cursor_update() } {
+                    unsafe {
+                        complete_all(core::ptr::addr_of_mut!((*commit).flip_done))
+                    };
+                } else {
+                    if ::slate_support::opaque_is_null(
+                        unsafe { (*new_crtc_state).event },
+                    ) {
+                        let mut __v6: *mut drm_pending_vblank_event;
+                        let __obj_size: u64 = size_mul(
+                            core::mem::size_of::<drm_pending_vblank_event>() as u64,
+                            1u64,
+                        );
+                        let mut __v7: *mut ();
+                        let mut __v8: *mut ();
+                        let mut _res: *mut () = core::ptr::null_mut();
+                        if mem_alloc_profiling_enabled() {
+                            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                            _old = core::ptr::null_mut::<alloc_tag>();
+                            _res = _kzalloc_noprof(
+                                __obj_size,
+                                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                                unsafe {
+                                    *{
+                                        __slate_compound_9 = __SlateRecord_slab_h_532 {};
+                                        core::ptr::addr_of_mut!(__slate_compound_9)
+                                    }
+                                },
+                            );
+                            alloc_tag_restore!();
+                        } else {
+                            _res = _kzalloc_noprof(
+                                __obj_size,
+                                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                                unsafe {
+                                    *{
+                                        __slate_compound_10 = __SlateRecord_slab_h_532 {};
+                                        core::ptr::addr_of_mut!(__slate_compound_10)
+                                    }
+                                },
+                            );
+                        }
+                        __v8 = _res;
+                        __v7 = __v8;
+                        __v6 = __v7 as *mut drm_pending_vblank_event;
+                        unsafe {
+                            (*commit).event = __v6;
+                        }
+                        if ::slate_support::opaque_is_null(unsafe { (*commit).event }) {
+                            return ENOMEM.wrapping_neg();
+                        }
+                        unsafe {
+                            (*new_crtc_state).event = (*commit).event;
+                        }
+                    }
+                    unsafe {
+                        (*(*new_crtc_state).event).base.completion = core::ptr::addr_of_mut!((*commit).flip_done);
+                        (*(*new_crtc_state).event).base.completion_release = Some(
+                            release_crtc_commit,
+                        );
+                    }
+                    drm_crtc_commit_get(commit);
+                    unsafe {
+                        (*commit).abort_completion = true;
+                        (*(*state).crtcs.wrapping_offset(i as isize)).commit = commit;
+                    }
+                    drm_crtc_commit_get(commit);
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                conn = unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr };
+                conn;
+                old_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            // Userspace is not allowed to get ahead of the previous
+            // commit with nonblocking ones.
+            if nonblock
+                && !::slate_support::opaque_is_null(unsafe { (*old_conn_state).commit })
+                && !unsafe {
+                    try_wait_for_completion(
+                        core::ptr::addr_of_mut!((*(*old_conn_state).commit).flip_done),
+                    )
+                } {
+                unsafe {
+                    drm_dbg_atomic!(
+                        (*conn).dev,
+                        c"[CONNECTOR:%d:%s] busy with a previous commit\n".as_ptr()
+                            as *mut u8,
+                        (*conn).base.id,
+                        (*conn).name
+                    );
+                }
+                return EBUSY.wrapping_neg();
+            }
+            // Always track connectors explicitly for e.g. link retraining.
+            let __v11: *mut drm_crtc = unsafe { (*new_conn_state).crtc };
+            commit = crtc_or_fake_commit(
+                state,
+                if !::slate_support::opaque_is_null(__v11) {
+                    __v11
+                } else {
+                    unsafe { (*old_conn_state).crtc }
+                },
+            );
+            if ::slate_support::opaque_is_null(commit) {
+                return ENOMEM.wrapping_neg();
+            }
+            unsafe {
+                (*new_conn_state).commit = drm_crtc_commit_get(commit);
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                plane;
+                old_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).old_state
+                };
+                new_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            // Userspace is not allowed to get ahead of the previous
+            // commit with nonblocking ones.
+            if nonblock
+                && !::slate_support::opaque_is_null(unsafe { (*old_plane_state).commit })
+                && !unsafe {
+                    try_wait_for_completion(
+                        core::ptr::addr_of_mut!((*(*old_plane_state).commit).flip_done),
+                    )
+                } {
+                unsafe {
+                    drm_dbg_atomic!(
+                        (*plane).dev,
+                        c"[PLANE:%d:%s] busy with a previous commit\n".as_ptr()
+                            as *mut u8,
+                        (*plane).base.id,
+                        (*plane).name
+                    );
+                }
+                return EBUSY.wrapping_neg();
+            }
+            // Always track planes explicitly for async pageflip support.
+            let __v13: *mut drm_crtc = unsafe { (*new_plane_state).crtc };
+            commit = crtc_or_fake_commit(
+                state,
+                if !::slate_support::opaque_is_null(__v13) {
+                    __v13
+                } else {
+                    unsafe { (*old_plane_state).crtc }
+                },
+            );
+            if ::slate_support::opaque_is_null(commit) {
+                return ENOMEM.wrapping_neg();
+            }
+            unsafe {
+                (*new_plane_state).commit = drm_crtc_commit_get(commit);
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if !::slate_support::opaque_is_null(funcs)
+        && (unsafe { (*funcs).atomic_commit_setup }) != None {
+        return unsafe { (*funcs).atomic_commit_setup.unwrap()(state) };
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_setup_commit_637: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit, bool) -> i32>, *mut ()>(Some(drm_atomic_helper_setup_commit)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_setup_commit_637: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit, bool) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_setup_commit),
+    )
+};
 
 /// drm_atomic_helper_wait_for_dependencies - wait for required preceding commits
 /// @state: atomic state object being committed
@@ -16628,75 +18139,106 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_setup_commit_637: *mut () =
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_wait_for_dependencies")]
 extern "C" fn drm_atomic_helper_wait_for_dependencies(state: *mut drm_atomic_commit) {
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut old_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-let mut old_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut conn: *mut drm_connector = unsafe { core::mem::zeroed() };
-let mut old_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let mut ret: i64 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-true
-} else {
-false
-};
-if __v0 {
-ret = (unsafe { drm_crtc_commit_wait((*old_crtc_state).commit) }) as i64;
-if ret != 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*crtc).dev as *const drm_device) as *const device, c"[drm] *ERROR* [CRTC:%d:%s] commit wait timed out\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v6: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-conn = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-true
-} else {
-false
-};
-if __v6 {
-ret = (unsafe { drm_crtc_commit_wait((*old_conn_state).commit) }) as i64;
-if ret != 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*conn).dev as *const drm_device) as *const device, c"[drm] *ERROR* [CONNECTOR:%d:%s] commit wait timed out\n".as_ptr() as *const u8, (*conn).base.id, (*conn).name) };
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v12: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-old_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).old_state };
-true
-} else {
-false
-};
-if __v12 {
-ret = (unsafe { drm_crtc_commit_wait((*old_plane_state).commit) }) as i64;
-if ret != 0 {
-while false {
-}
-unsafe { _dev_err(__drm_to_dev((*plane).dev as *const drm_device) as *const device, c"[drm] *ERROR* [PLANE:%d:%s] commit wait timed out\n".as_ptr() as *const u8, (*plane).base.id, (*plane).name) };
-}
-}
-i = i.wrapping_add(1);
-}
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut old_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut conn: *mut drm_connector = core::ptr::null_mut();
+    let mut old_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut ret: i64 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                true
+            }) {} else {
+            ret = unsafe { drm_crtc_commit_wait((*old_crtc_state).commit) as i64 };
+            if ret != 0 {
+                unsafe {
+                    dev_printk_index_wrap!(
+                        __drm_to_dev((*crtc).dev as *const drm_device),
+                        c"[drm] *ERROR* [CRTC:%d:%s] commit wait timed out\n".as_ptr()
+                            as *mut u8,
+                        (*crtc).base.id,
+                        (*crtc).name
+                    );
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                conn = unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr };
+                conn;
+                old_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                true
+            }) {} else {
+            ret = unsafe { drm_crtc_commit_wait((*old_conn_state).commit) as i64 };
+            if ret != 0 {
+                unsafe {
+                    dev_printk_index_wrap!(
+                        __drm_to_dev((*conn).dev as *const drm_device),
+                        c"[drm] *ERROR* [CONNECTOR:%d:%s] commit wait timed out\n"
+                            .as_ptr() as *mut u8,
+                        (*conn).base.id,
+                        (*conn).name
+                    );
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                old_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).old_state
+                };
+                true
+            }) {} else {
+            ret = unsafe { drm_crtc_commit_wait((*old_plane_state).commit) as i64 };
+            if ret != 0 {
+                unsafe {
+                    dev_printk_index_wrap!(
+                        __drm_to_dev((*plane).dev as *const drm_device),
+                        c"[drm] *ERROR* [PLANE:%d:%s] commit wait timed out\n".as_ptr()
+                            as *mut u8,
+                        (*plane).base.id,
+                        (*plane).name
+                    );
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_dependencies_638: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_wait_for_dependencies)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_dependencies_638: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_wait_for_dependencies),
+    )
+};
 
 /// drm_atomic_helper_fake_vblank - fake VBLANK events if needed
 /// @state: atomic state object being committed
@@ -16717,37 +18259,54 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_wait_for_dependencies_638: 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_fake_vblank")]
 extern "C" fn drm_atomic_helper_fake_vblank(state: *mut drm_atomic_commit) {
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-let mut flags: u64 = 0;
-if unsafe { (*new_crtc_state).no_vblank } {
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!((*(*state).dev).event_lock) }, flags);
-if !unsafe { (*new_crtc_state).event }.is_null() {
-unsafe { drm_crtc_send_vblank_event(crtc, (*new_crtc_state).event) };
-unsafe {
-(*new_crtc_state).event = core::ptr::null_mut::<drm_pending_vblank_event>();
-}
-}
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*(*state).dev).event_lock) }, flags);
-}
-}
-i = i.wrapping_add(1);
-}
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let mut flags: u64 = 0;
+            if unsafe { (*new_crtc_state).no_vblank } {
+                unsafe {
+                    spin_lock_irqsave!(
+                        core::ptr::addr_of_mut!((*(*state).dev).event_lock),
+                        flags
+                    );
+                }
+                if !::slate_support::opaque_is_null(unsafe { (*new_crtc_state).event }) {
+                    unsafe { drm_crtc_send_vblank_event(crtc, (*new_crtc_state).event) };
+                    unsafe {
+                        (*new_crtc_state).event = core::ptr::null_mut::<drm_pending_vblank_event>();
+                    }
+                }
+                spin_unlock_irqrestore(
+                    unsafe { core::ptr::addr_of_mut!((*(*state).dev).event_lock) },
+                    flags,
+                );
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_fake_vblank_639: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_fake_vblank)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_fake_vblank_639: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_fake_vblank),
+    )
+};
 
 /// drm_atomic_helper_commit_hw_done - setup possible nonblocking commit
 /// @state: atomic state object being committed
@@ -16765,71 +18324,93 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_fake_vblank_639: *mut () = 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_hw_done")]
 extern "C" fn drm_atomic_helper_commit_hw_done(state: *mut drm_atomic_commit) {
-let mut old_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut commit: *mut drm_crtc_commit = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-let crtc: *mut drm_crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-commit = unsafe { (*new_crtc_state).commit };
-if !commit.is_null() {
-// copy new_crtc_state->commit to old_crtc_state->commit,
-// it's unsafe to touch new_crtc_state after hw_done,
-// but we still need to do so in cleanup_done().
-if !unsafe { (*old_crtc_state).commit }.is_null() {
-drm_crtc_commit_put(unsafe { (*old_crtc_state).commit });
-}
-unsafe {
-(*old_crtc_state).commit = drm_crtc_commit_get(commit);
-}
-// backend must have consumed any event by now
-let mut __v4: i64;
-let __ret_warn_on: i32 = !unsafe { (*new_crtc_state).event }.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("640: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 640b - ., 3; .popsection\n# {0}", const 640 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_commit_hw_done_5, sym __slate_asm_string_drm_atomic_helper_commit_hw_done_6, const 2758 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("641: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 641b - ., 4; .popsection\n# {0}", const 641 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v4 = (__ret_warn_on != 0) as i64;
-unsafe { complete_all(core::ptr::addr_of_mut!((*commit).hw_done)) };
-}
-}
-i = i.wrapping_add(1);
-}
-if !unsafe { (*state).fake_commit }.is_null() {
-unsafe { complete_all(core::ptr::addr_of_mut!((*(*state).fake_commit).hw_done)) };
-unsafe { complete_all(core::ptr::addr_of_mut!((*(*state).fake_commit).flip_done)) };
-}
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut commit: *mut drm_crtc_commit = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                old_crtc_state;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            commit = unsafe { (*new_crtc_state).commit };
+            if !::slate_support::opaque_is_null(commit) {
+                // copy new_crtc_state->commit to old_crtc_state->commit,
+                // it's unsafe to touch new_crtc_state after hw_done,
+                // but we still need to do so in cleanup_done().
+                if !::slate_support::opaque_is_null(
+                    unsafe { (*old_crtc_state).commit },
+                ) {
+                    drm_crtc_commit_put(unsafe { (*old_crtc_state).commit });
+                }
+                unsafe {
+                    (*old_crtc_state).commit = drm_crtc_commit_get(commit);
+                }
+                // backend must have consumed any event by now
+                let __ret_warn_on: i32 = !::slate_support::opaque_is_null(
+                    unsafe { (*new_crtc_state).event },
+                ) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "640: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 640b - ., 3; .popsection\n# {0}",
+                            const 640i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_drm_atomic_helper_commit_hw_done_1,
+                            sym __slate_asm_string_drm_atomic_helper_commit_hw_done_2,
+                            const 2758i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "641: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 641b - ., 4; .popsection\n# {0}",
+                            const 641i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+                unsafe { complete_all(core::ptr::addr_of_mut!((*commit).hw_done)) };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*state).fake_commit }) {
+        unsafe {
+            complete_all(core::ptr::addr_of_mut!((*(*state).fake_commit).hw_done))
+        };
+        unsafe {
+            complete_all(core::ptr::addr_of_mut!((*(*state).fake_commit).flip_done))
+        };
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_hw_done_642: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_hw_done)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_hw_done_642: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_hw_done),
+    )
+};
 
 /// drm_atomic_helper_commit_cleanup_done - signal completion of commit
 /// @state: atomic state object being committed
@@ -16843,114 +18424,132 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_hw_done_642: *mut ()
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_cleanup_done")]
 extern "C" fn drm_atomic_helper_commit_cleanup_done(state: *mut drm_atomic_commit) {
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut old_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut commit: *mut drm_crtc_commit = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-true
-} else {
-false
-};
-if __v0 {
-commit = unsafe { (*old_crtc_state).commit };
-let mut __v2: i64;
-{
-let __ret_warn_on: i32 = commit.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("643: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 643b - ., 3; .popsection\n# {0}", const 643 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_3, sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_4, const 2789 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("644: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 644b - ., 4; .popsection\n# {0}", const 644 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
-if __v2 == 0 {
-unsafe { complete_all(core::ptr::addr_of_mut!((*commit).cleanup_done)) };
-let mut __v8: i64;
-let __ret_warn_on: i32 = !(!(!unsafe { try_wait_for_completion(core::ptr::addr_of_mut!((*commit).hw_done)) })) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("645: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 645b - ., 3; .popsection\n# {0}", const 645 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_9, sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_10, const 2793 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("646: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 646b - ., 4; .popsection\n# {0}", const 646 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v8 = (__ret_warn_on != 0) as i64;
-spin_lock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
-list_del(unsafe { core::ptr::addr_of_mut!((*commit).commit_entry) });
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
-}
-}
-i = i.wrapping_add(1);
-}
-if !unsafe { (*state).fake_commit }.is_null() {
-unsafe { complete_all(core::ptr::addr_of_mut!((*(*state).fake_commit).cleanup_done)) };
-let mut __v15: i64;
-let __ret_warn_on: i32 = !(!(!unsafe { try_wait_for_completion(core::ptr::addr_of_mut!((*(*state).fake_commit).hw_done)) })) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("647: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 647b - ., 3; .popsection\n# {0}", const 647 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_16, sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_17, const 2802 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("648: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 648b - ., 4; .popsection\n# {0}", const 648 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v15 = (__ret_warn_on != 0) as i64;
-}
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut commit: *mut drm_crtc_commit = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                true
+            }) {} else {
+            commit = unsafe { (*old_crtc_state).commit };
+            let mut __v0: i64;
+            let __ret_warn_on: i32 = ::slate_support::opaque_is_null(commit) as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "643: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 643b - ., 3; .popsection\n# {0}",
+                        const 643i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_1,
+                        sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_2,
+                        const 2789i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "644: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 644b - ., 4; .popsection\n# {0}",
+                        const 644i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            __v0 = (__ret_warn_on != 0) as i64;
+            if __v0 == 0 {
+                unsafe { complete_all(core::ptr::addr_of_mut!((*commit).cleanup_done)) };
+                let __ret_warn_on: i32 = !unsafe {
+                    try_wait_for_completion(core::ptr::addr_of_mut!((*commit).hw_done))
+                } as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "645: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 645b - ., 3; .popsection\n# {0}",
+                            const 645i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_4,
+                            sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_5,
+                            const 2793i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "646: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 646b - ., 4; .popsection\n# {0}",
+                            const 646i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+                spin_lock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
+                list_del(unsafe { core::ptr::addr_of_mut!((*commit).commit_entry) });
+                spin_unlock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*state).fake_commit }) {
+        unsafe {
+            complete_all(core::ptr::addr_of_mut!((*(*state).fake_commit).cleanup_done))
+        };
+        let __ret_warn_on: i32 = !unsafe {
+            try_wait_for_completion(
+                core::ptr::addr_of_mut!((*(*state).fake_commit).hw_done),
+            )
+        } as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "647: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 647b - ., 3; .popsection\n# {0}",
+                    const 647i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_6,
+                    sym __slate_asm_string_drm_atomic_helper_commit_cleanup_done_7,
+                    const 2802i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "648: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 648b - ., 4; .popsection\n# {0}",
+                    const 648i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_cleanup_done_649: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_commit_cleanup_done)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_cleanup_done_649: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_commit_cleanup_done),
+    )
+};
 
 /// drm_atomic_helper_prepare_planes - prepare plane resources before commit
 /// @dev: DRM device
@@ -16965,200 +18564,212 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_cleanup_done_649: *m
 /// 0 on success, negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_prepare_planes")]
-extern "C" fn drm_atomic_helper_prepare_planes(dev: *mut drm_device, state: *mut drm_atomic_commit) -> i32 {
-let mut funcs: core::mem::MaybeUninit<*const drm_plane_helper_funcs> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *const drm_plane_helper_funcs = core::ptr::addr_of_mut!(funcs) as *mut *const drm_plane_helper_funcs;
-let mut __v4: bool = unsafe { core::mem::zeroed() };
-let mut funcs_1: *const drm_plane_helper_funcs = unsafe { core::mem::zeroed() };
-let mut __v9: bool = unsafe { core::mem::zeroed() };
-let mut funcs_2: *const drm_plane_helper_funcs = unsafe { core::mem::zeroed() };
-let mut __v14: bool = unsafe { core::mem::zeroed() };
-let mut funcs: core::mem::MaybeUninit<*const drm_plane_helper_funcs> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut *const drm_plane_helper_funcs = core::ptr::addr_of_mut!(funcs) as *mut *const drm_plane_helper_funcs;
-let mut __v22: bool = unsafe { core::mem::zeroed() };
-let mut __v26: bool = unsafe { core::mem::zeroed() };
-let mut j: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut i32 = core::ptr::addr_of_mut!(j) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut new_plane_state: core::mem::MaybeUninit<*mut drm_plane_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut *mut drm_plane_state = core::ptr::addr_of_mut!(new_plane_state) as *mut *mut drm_plane_state;
-let mut plane: core::mem::MaybeUninit<*mut drm_plane> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut *mut drm_plane = core::ptr::addr_of_mut!(plane) as *mut *mut drm_plane;
-let mut new_conn_state: core::mem::MaybeUninit<*mut drm_connector_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut *mut drm_connector_state = core::ptr::addr_of_mut!(new_conn_state) as *mut *mut drm_connector_state;
-let mut connector: core::mem::MaybeUninit<*mut drm_connector> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut *mut drm_connector = core::ptr::addr_of_mut!(connector) as *mut *mut drm_connector;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-*__slate_slot_28 = 0;
-while *__slate_slot_28 < (*state).num_connector {
-if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(*__slate_slot_28 as isize)).ptr }.is_null() {
-*__slate_slot_33 = (*unsafe { (*state).connectors }.wrapping_offset(*__slate_slot_28 as isize)).ptr;
-*__slate_slot_33;
-*__slate_slot_32 = (*unsafe { (*state).connectors }.wrapping_offset(*__slate_slot_28 as isize)).new_state;
-*__slate_slot_32;
-__v26 = true;
-} else {
-__v26 = false;
-}
-if __v26 {
-if !unsafe { (*(*__slate_slot_32)).writeback_job }.is_null() {
-*__slate_slot_29 = drm_writeback_prepare_job((*(*__slate_slot_32)).writeback_job);
-if *__slate_slot_29 < 0 {
-return *__slate_slot_29;
-}
-}
-}
-let __v24: i32 = *__slate_slot_28;
-*__slate_slot_28 = __v24.wrapping_add(1);
-}
-*__slate_slot_28 = 0;
-'__join_10: {
-while *__slate_slot_28 < (*(*state).dev).mode_config.num_total_plane {
-if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_28 as isize)).ptr }.is_null() {
-*__slate_slot_31 = (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_28 as isize)).ptr;
-*__slate_slot_31;
-*__slate_slot_30 = (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_28 as isize)).new_state;
-*__slate_slot_30;
-__v22 = true;
-} else {
-__v22 = false;
-}
-if __v22 {
-let __slate_auto_bytes = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_20 = (*(*__slate_slot_31)).helper_private;
-if (*(*__slate_slot_20)).prepare_fb != None {
-*__slate_slot_29 = unsafe { (*(*__slate_slot_20)).prepare_fb }.unwrap()(*__slate_slot_31, *__slate_slot_30);
-if *__slate_slot_29 != 0 {
-break '__join_10;
-}
-} else {
-let __ret_warn_on: i32 = ((*(*__slate_slot_20)).cleanup_fb != None) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("650: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 650b - ., 3; .popsection\n# {0}", const 650 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_prepare_planes_34, sym __slate_asm_string_drm_atomic_helper_prepare_planes_35, const 2848 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("651: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 651b - ., 4; .popsection\n# {0}", const 651 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-if drm_core_check_feature(dev as *const drm_device, 1u32) {
-*__slate_slot_29 = drm_gem_plane_helper_prepare_fb(*__slate_slot_31, *__slate_slot_30);
-if *__slate_slot_29 != 0 {
-break '__join_10;
-}
-}
-}
-}
-let __v16: i32 = *__slate_slot_28;
-*__slate_slot_28 = __v16.wrapping_add(1);
-}
-*__slate_slot_28 = 0;
-'__join_21: {
-while *__slate_slot_28 < (*(*state).dev).mode_config.num_total_plane {
-if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_28 as isize)).ptr }.is_null() {
-*__slate_slot_31 = (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_28 as isize)).ptr;
-*__slate_slot_31;
-*__slate_slot_30 = (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_28 as isize)).new_state;
-*__slate_slot_30;
-__v14 = true;
-} else {
-__v14 = false;
-}
-if __v14 {
-funcs_2 = (*(*__slate_slot_31)).helper_private;
-if (*funcs_2).begin_fb_access != None {
-*__slate_slot_29 = unsafe { (*funcs_2).begin_fb_access }.unwrap()(*__slate_slot_31, *__slate_slot_30);
-if *__slate_slot_29 != 0 {
-break '__join_21;
-}
-}
-}
-let __v11: i32 = *__slate_slot_28;
-*__slate_slot_28 = __v11.wrapping_add(1);
-}
-return 0;
-}
-*__slate_slot_27 = 0;
-while *__slate_slot_27 < (*(*state).dev).mode_config.num_total_plane {
-if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_27 as isize)).ptr }.is_null() {
-*__slate_slot_31 = (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_27 as isize)).ptr;
-*__slate_slot_31;
-*__slate_slot_30 = (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_27 as isize)).new_state;
-*__slate_slot_30;
-__v9 = true;
-} else {
-__v9 = false;
-}
-if __v9 {
-funcs_1 = (*(*__slate_slot_31)).helper_private;
-if !(*__slate_slot_27 >= *__slate_slot_28) {
-if (*funcs_1).end_fb_access != None {
-unsafe { (*funcs_1).end_fb_access }.unwrap()(*__slate_slot_31, *__slate_slot_30);
-}
-}
-}
-let __v6: i32 = *__slate_slot_27;
-*__slate_slot_27 = __v6.wrapping_add(1);
-}
-*__slate_slot_28 = *__slate_slot_27; // set i to upper limit to cleanup all planes
-}
-*__slate_slot_27 = 0;
-while *__slate_slot_27 < (*(*state).dev).mode_config.num_total_plane {
-if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_27 as isize)).ptr }.is_null() {
-*__slate_slot_31 = (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_27 as isize)).ptr;
-*__slate_slot_31;
-*__slate_slot_30 = (*unsafe { (*state).planes }.wrapping_offset(*__slate_slot_27 as isize)).new_state;
-*__slate_slot_30;
-__v4 = true;
-} else {
-__v4 = false;
-}
-if __v4 {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if !(*__slate_slot_27 >= *__slate_slot_28) {
-*__slate_slot_2 = (*(*__slate_slot_31)).helper_private;
-if (*(*__slate_slot_2)).cleanup_fb != None {
-unsafe { (*(*__slate_slot_2)).cleanup_fb }.unwrap()(*__slate_slot_31, *__slate_slot_30);
-}
-}
-}
-let __v1: i32 = *__slate_slot_27;
-*__slate_slot_27 = __v1.wrapping_add(1);
-}
-return *__slate_slot_29;
-}
+extern "C" fn drm_atomic_helper_prepare_planes(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) -> i32 {
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                new_conn_state;
+                true
+            }) {} else {
+            if !::slate_support::opaque_is_null(
+                unsafe { (*new_conn_state).writeback_job },
+            ) {
+                ret = unsafe {
+                    drm_writeback_prepare_job((*new_conn_state).writeback_job)
+                };
+                if ret < 0 {
+                    return ret;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    '__slate_break_1: {
+        i = 0;
+        while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+            if !(!::slate_support::opaque_is_null(
+                unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+            )
+                && {
+                    plane = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).ptr
+                    };
+                    plane;
+                    new_plane_state = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).new_state
+                    };
+                    new_plane_state;
+                    true
+                }) {} else {
+                let mut funcs: *const drm_plane_helper_funcs = core::ptr::null();
+                funcs = unsafe { (*plane).helper_private };
+                if (unsafe { (*funcs).prepare_fb }) != None {
+                    ret = unsafe {
+                        (*funcs).prepare_fb.unwrap()(plane, new_plane_state)
+                    };
+                    if ret != 0 {
+                        break '__slate_break_1;
+                    }
+                } else {
+                    let __ret_warn_on: i32 = ((unsafe { (*funcs).cleanup_fb }) != None)
+                        as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32
+                            | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                        unsafe {
+                            core::arch::asm!(
+                                "650: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 650b - ., 3; .popsection\n# {0}",
+                                const 650i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_drm_atomic_helper_prepare_planes_2,
+                                sym __slate_asm_string_drm_atomic_helper_prepare_planes_3,
+                                const 2848i32,
+                                const 2307i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "651: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 651b - ., 4; .popsection\n# {0}",
+                                const 651i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                    if drm_core_check_feature(dev as *const drm_device, DRIVER_GEM) {
+                        ret = unsafe {
+                            drm_gem_plane_helper_prepare_fb(plane, new_plane_state)
+                        };
+                        if ret != 0 {
+                            break '__slate_break_1;
+                        }
+                    }
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        i = 0;
+        while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+            if !(!::slate_support::opaque_is_null(
+                unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+            )
+                && {
+                    plane = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).ptr
+                    };
+                    plane;
+                    new_plane_state = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).new_state
+                    };
+                    new_plane_state;
+                    true
+                }) {} else {
+                let funcs: *const drm_plane_helper_funcs = unsafe {
+                    (*plane).helper_private
+                };
+                if (unsafe { (*funcs).begin_fb_access }) != None {
+                    ret = unsafe {
+                        (*funcs).begin_fb_access.unwrap()(plane, new_plane_state)
+                    };
+                    if ret != 0 {
+                        j = 0;
+                        while j
+                            < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+                            if !(!::slate_support::opaque_is_null(
+                                unsafe {
+                                    (*(*state).planes.wrapping_offset(j as isize)).ptr
+                                },
+                            )
+                                && {
+                                    plane = unsafe {
+                                        (*(*state).planes.wrapping_offset(j as isize)).ptr
+                                    };
+                                    plane;
+                                    new_plane_state = unsafe {
+                                        (*(*state).planes.wrapping_offset(j as isize)).new_state
+                                    };
+                                    new_plane_state;
+                                    true
+                                }) {} else {
+                                let funcs: *const drm_plane_helper_funcs = unsafe {
+                                    (*plane).helper_private
+                                };
+                                if !(j >= i) {
+                                    if (unsafe { (*funcs).end_fb_access }) != None {
+                                        unsafe {
+                                            (*funcs).end_fb_access.unwrap()(plane, new_plane_state)
+                                        };
+                                    }
+                                }
+                            }
+                            j = j.wrapping_add(1);
+                        }
+                        i = j; // set i to upper limit to cleanup all planes
+                        break '__slate_break_1;
+                    }
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        return 0;
+    }
+    j = 0;
+    while j < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(j as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(j as isize)).ptr };
+                plane;
+                new_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(j as isize)).new_state
+                };
+                new_plane_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_plane_helper_funcs = core::ptr::null();
+            if !(j >= i) {
+                funcs = unsafe { (*plane).helper_private };
+                if (unsafe { (*funcs).cleanup_fb }) != None {
+                    unsafe { (*funcs).cleanup_fb.unwrap()(plane, new_plane_state) };
+                }
+            }
+        }
+        j = j.wrapping_add(1);
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_prepare_planes_652: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(Some(drm_atomic_helper_prepare_planes)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_prepare_planes_652: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_prepare_planes),
+    )
+};
 
 /// drm_atomic_helper_unprepare_planes - release plane resources on aborts
 /// @dev: DRM device
@@ -17170,51 +18781,72 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_prepare_planes_652: *mut ()
 /// use drm_atomic_helper_cleanup_planes().
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_unprepare_planes")]
-extern "C" fn drm_atomic_helper_unprepare_planes(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-let mut new_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-new_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-let funcs: *const drm_plane_helper_funcs = unsafe { (*plane).helper_private };
-if (unsafe { (*funcs).end_fb_access }) != None {
-unsafe { unsafe { (*funcs).end_fb_access }.unwrap()(plane, new_plane_state) };
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v5: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-new_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v5 {
-let funcs: *const drm_plane_helper_funcs = unsafe { (*plane).helper_private };
-if (unsafe { (*funcs).cleanup_fb }) != None {
-unsafe { unsafe { (*funcs).cleanup_fb }.unwrap()(plane, new_plane_state) };
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_unprepare_planes(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                plane;
+                new_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).new_state
+                };
+                new_plane_state;
+                true
+            }) {} else {
+            let funcs: *const drm_plane_helper_funcs = unsafe {
+                (*plane).helper_private
+            };
+            if (unsafe { (*funcs).end_fb_access }) != None {
+                unsafe { (*funcs).end_fb_access.unwrap()(plane, new_plane_state) };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                plane;
+                new_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).new_state
+                };
+                new_plane_state;
+                true
+            }) {} else {
+            let funcs: *const drm_plane_helper_funcs = unsafe {
+                (*plane).helper_private
+            };
+            if (unsafe { (*funcs).cleanup_fb }) != None {
+                unsafe { (*funcs).cleanup_fb.unwrap()(plane, new_plane_state) };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_unprepare_planes_653: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_unprepare_planes)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_unprepare_planes_653: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_unprepare_planes),
+    )
+};
 
 fn plane_crtc_active(state: *const drm_plane_state) -> bool {
-!unsafe { (*state).crtc }.is_null() && unsafe { (*(*(*state).crtc).state).active }
+    !::slate_support::opaque_is_null(unsafe { (*state).crtc })
+        && unsafe { (*(*(*state).crtc).state).active }
 }
 
 /// drm_atomic_helper_commit_planes - commit plane state
@@ -17258,131 +18890,187 @@ fn plane_crtc_active(state: *const drm_plane_state) -> bool {
 /// This should not be copied blindly by drivers.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_planes")]
-extern "C" fn drm_atomic_helper_commit_planes(dev: *mut drm_device, state: *mut drm_atomic_commit, flags: u32) {
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut old_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-let mut old_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut new_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-let active_only: bool = (flags as u64) & BIT!(0i32) != 0;
-let no_disable: bool = (flags as u64) & BIT!(1i32) != 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-let funcs: *const drm_crtc_helper_funcs = unsafe { (*crtc).helper_private };
-if !(funcs.is_null() || (unsafe { (*funcs).atomic_begin }) == None) {
-if !(active_only && !unsafe { (*new_crtc_state).active }) {
-unsafe { unsafe { (*funcs).atomic_begin }.unwrap()(crtc, state) };
-}
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-'__slate_continue_9: {
-let __v6: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-old_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).old_state };
-new_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v6 {
-let mut disabling: bool = false;
-let funcs: *const drm_plane_helper_funcs = unsafe { (*plane).helper_private };
-if !funcs.is_null() {
-disabling = drm_atomic_plane_disabling(old_plane_state, new_plane_state);
-if active_only {
-// Skip planes related to inactive CRTCs. If the plane
-// is enabled use the state of the current CRTC. If the
-// plane is being disabled use the state of the old
-// CRTC to avoid skipping planes being disabled on an
-// active CRTC.
-let __v10: bool = !disabling && !plane_crtc_active(new_plane_state as *const drm_plane_state);
-if __v10 {
-break '__slate_continue_9;
-}
-let __v11: bool = disabling && !plane_crtc_active(old_plane_state as *const drm_plane_state);
-if __v11 {
-break '__slate_continue_9;
-}
-}
-// Special-case disabling the plane if drivers support it.
-if disabling && (unsafe { (*funcs).atomic_disable }) != None {
-let crtc_state: *mut drm_crtc_state = unsafe { (*(*old_plane_state).crtc).state };
-if !(drm_atomic_crtc_needs_modeset(crtc_state as *const drm_crtc_state) && no_disable) {
-unsafe { unsafe { (*funcs).atomic_disable }.unwrap()(plane, state) };
-}
-} else {
-if !unsafe { (*new_plane_state).crtc }.is_null() || disabling {
-unsafe { unsafe { (*funcs).atomic_update }.unwrap()(plane, state) };
-if !disabling && (unsafe { (*funcs).atomic_enable }) != None {
-if drm_atomic_plane_enabling(old_plane_state, new_plane_state) {
-unsafe { unsafe { (*funcs).atomic_enable }.unwrap()(plane, state) };
-}
-}
-}
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v14: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v14 {
-let funcs: *const drm_crtc_helper_funcs = unsafe { (*crtc).helper_private };
-if !(funcs.is_null() || (unsafe { (*funcs).atomic_flush }) == None) {
-if !(active_only && !unsafe { (*new_crtc_state).active }) {
-unsafe { unsafe { (*funcs).atomic_flush }.unwrap()(crtc, state) };
-}
-}
-}
-i = i.wrapping_add(1);
-}
-// Signal end of framebuffer access here before hw_done. After hw_done,
-// a later commit might have already released the plane state.
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v20: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-old_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).old_state };
-true
-} else {
-false
-};
-if __v20 {
-let funcs: *const drm_plane_helper_funcs = unsafe { (*plane).helper_private };
-if (unsafe { (*funcs).end_fb_access }) != None {
-unsafe { unsafe { (*funcs).end_fb_access }.unwrap()(plane, old_plane_state) };
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_commit_planes(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+    flags: u32,
+) {
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut old_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let active_only: bool = (flags as u64) & DRM_PLANE_COMMIT_ACTIVE_ONLY!() != 0;
+    let no_disable: bool = (flags as u64) & DRM_PLANE_COMMIT_NO_DISABLE_AFTER_MODESET!()
+        != 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                old_crtc_state;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_crtc_helper_funcs = core::ptr::null();
+            funcs = unsafe { (*crtc).helper_private };
+            if !(::slate_support::opaque_is_null(funcs)
+                || (unsafe { (*funcs).atomic_begin }) == None) {
+                if !(active_only && !unsafe { (*new_crtc_state).active }) {
+                    unsafe { (*funcs).atomic_begin.unwrap()(crtc, state) };
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        '__slate_continue_1: {
+            if !(!::slate_support::opaque_is_null(
+                unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+            )
+                && {
+                    plane = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).ptr
+                    };
+                    plane;
+                    old_plane_state = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).old_state
+                    };
+                    new_plane_state = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).new_state
+                    };
+                    true
+                }) {} else {
+                let mut funcs: *const drm_plane_helper_funcs = core::ptr::null();
+                let mut disabling: bool = false;
+                funcs = unsafe { (*plane).helper_private };
+                if !::slate_support::opaque_is_null(funcs) {
+                    disabling = drm_atomic_plane_disabling(
+                        old_plane_state,
+                        new_plane_state,
+                    );
+                    if active_only {
+                        // Skip planes related to inactive CRTCs. If the plane
+                        // is enabled use the state of the current CRTC. If the
+                        // plane is being disabled use the state of the old
+                        // CRTC to avoid skipping planes being disabled on an
+                        // active CRTC.
+                        if !disabling
+                            && !plane_crtc_active(
+                                new_plane_state as *const drm_plane_state,
+                            ) {
+                            break '__slate_continue_1;
+                        }
+                        if disabling
+                            && !plane_crtc_active(
+                                old_plane_state as *const drm_plane_state,
+                            ) {
+                            break '__slate_continue_1;
+                        }
+                    }
+                    // Special-case disabling the plane if drivers support it.
+                    if disabling && (unsafe { (*funcs).atomic_disable }) != None {
+                        let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+                        crtc_state = unsafe { (*(*old_plane_state).crtc).state };
+                        if !(drm_atomic_crtc_needs_modeset(
+                            crtc_state as *const drm_crtc_state,
+                        ) && no_disable) {
+                            unsafe { (*funcs).atomic_disable.unwrap()(plane, state) };
+                        }
+                    } else {
+                        if !::slate_support::opaque_is_null(
+                            unsafe { (*new_plane_state).crtc },
+                        ) || disabling {
+                            unsafe { (*funcs).atomic_update.unwrap()(plane, state) };
+                            if !disabling
+                                && (unsafe { (*funcs).atomic_enable }) != None {
+                                if drm_atomic_plane_enabling(
+                                    old_plane_state,
+                                    new_plane_state,
+                                ) {
+                                    unsafe { (*funcs).atomic_enable.unwrap()(plane, state) };
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                old_crtc_state;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let mut funcs: *const drm_crtc_helper_funcs = core::ptr::null();
+            funcs = unsafe { (*crtc).helper_private };
+            if !(::slate_support::opaque_is_null(funcs)
+                || (unsafe { (*funcs).atomic_flush }) == None) {
+                if !(active_only && !unsafe { (*new_crtc_state).active }) {
+                    unsafe { (*funcs).atomic_flush.unwrap()(crtc, state) };
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    // Signal end of framebuffer access here before hw_done. After hw_done,
+    // a later commit might have already released the plane state.
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                old_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).old_state
+                };
+                true
+            }) {} else {
+            let funcs: *const drm_plane_helper_funcs = unsafe {
+                (*plane).helper_private
+            };
+            if (unsafe { (*funcs).end_fb_access }) != None {
+                unsafe { (*funcs).end_fb_access.unwrap()(plane, old_plane_state) };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_planes_654: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit, u32)>, *mut ()>(Some(drm_atomic_helper_commit_planes)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_planes_654: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit, u32)>, *mut ()>(
+        Some(drm_atomic_helper_commit_planes),
+    )
+};
 
 /// drm_atomic_helper_commit_planes_on_crtc - commit plane state for a CRTC
 /// @old_crtc_state: atomic state object with the old CRTC state
@@ -17401,75 +19089,119 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_planes_654: *mut () 
 /// resolve them through ordering of commit calls or through some other means.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_planes_on_crtc")]
-extern "C" fn drm_atomic_helper_commit_planes_on_crtc(old_crtc_state: *mut drm_crtc_state) {
-let crtc: *mut drm_crtc = unsafe { (*old_crtc_state).crtc };
-let old_state: *mut drm_atomic_commit = unsafe { (*old_crtc_state).state };
-let new_crtc_state: *mut drm_crtc_state = drm_atomic_get_new_crtc_state(old_state as *const drm_atomic_commit, crtc);
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-let mut plane_mask: u32 = unsafe { (*old_crtc_state).plane_mask };
-plane_mask |= unsafe { (*new_crtc_state).plane_mask };
-let crtc_funcs: *const drm_crtc_helper_funcs = unsafe { (*crtc).helper_private };
-if !crtc_funcs.is_null() && (unsafe { (*crtc_funcs).atomic_begin }) != None {
-unsafe { unsafe { (*crtc_funcs).atomic_begin }.unwrap()(crtc, old_state) };
-}
-plane = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!((*(*crtc).dev).mode_config.plane_list) });
-while list_entry_is_head!(plane, unsafe { core::ptr::addr_of_mut!((*(*crtc).dev).mode_config.plane_list) }, head) == 0 {
-if plane_mask & drm_plane_mask(plane as *const drm_plane) != 0 {
-let old_plane_state: *mut drm_plane_state = drm_atomic_get_old_plane_state(old_state as *const drm_atomic_commit, plane);
-let new_plane_state: *mut drm_plane_state = drm_atomic_get_new_plane_state(old_state as *const drm_atomic_commit, plane);
-let mut disabling: bool = false;
-let plane_funcs: *const drm_plane_helper_funcs = unsafe { (*plane).helper_private };
-if !(old_plane_state.is_null() || plane_funcs.is_null()) {
-let mut __v4: i64;
-let __ret_warn_on: i32 = (!unsafe { (*new_plane_state).crtc }.is_null() && (unsafe { (*new_plane_state).crtc }) != crtc) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("655: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 655b - ., 3; .popsection\n# {0}", const 655 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_commit_planes_on_crtc_5, sym __slate_asm_string_drm_atomic_helper_commit_planes_on_crtc_6, const 3129 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("656: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 656b - ., 4; .popsection\n# {0}", const 656 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v4 = (__ret_warn_on != 0) as i64;
-disabling = drm_atomic_plane_disabling(old_plane_state, new_plane_state);
-if disabling && (unsafe { (*plane_funcs).atomic_disable }) != None {
-unsafe { unsafe { (*plane_funcs).atomic_disable }.unwrap()(plane, old_state) };
-} else {
-if !unsafe { (*new_plane_state).crtc }.is_null() || disabling {
-unsafe { unsafe { (*plane_funcs).atomic_update }.unwrap()(plane, old_state) };
-if !disabling && (unsafe { (*plane_funcs).atomic_enable }) != None {
-if drm_atomic_plane_enabling(old_plane_state, new_plane_state) {
-unsafe { unsafe { (*plane_funcs).atomic_enable }.unwrap()(plane, old_state) };
-}
-}
-}
-}
-}
-}
-plane = list_next_entry__4!(plane, head);
-}
-if !crtc_funcs.is_null() && (unsafe { (*crtc_funcs).atomic_flush }) != None {
-unsafe { unsafe { (*crtc_funcs).atomic_flush }.unwrap()(crtc, old_state) };
-}
+extern "C" fn drm_atomic_helper_commit_planes_on_crtc(
+    old_crtc_state: *mut drm_crtc_state,
+) {
+    let mut crtc_funcs: *const drm_crtc_helper_funcs = core::ptr::null();
+    let crtc: *mut drm_crtc = unsafe { (*old_crtc_state).crtc };
+    let old_state: *mut drm_atomic_commit = unsafe { (*old_crtc_state).state };
+    let new_crtc_state: *mut drm_crtc_state = drm_atomic_get_new_crtc_state(
+        old_state as *const drm_atomic_commit,
+        crtc,
+    );
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut plane_mask: u32 = 0;
+    plane_mask = unsafe { (*old_crtc_state).plane_mask };
+    plane_mask |= unsafe { (*new_crtc_state).plane_mask };
+    crtc_funcs = unsafe { (*crtc).helper_private };
+    if !::slate_support::opaque_is_null(crtc_funcs)
+        && (unsafe { (*crtc_funcs).atomic_begin }) != None {
+        unsafe { (*crtc_funcs).atomic_begin.unwrap()(crtc, old_state) };
+    }
+    plane = unsafe {
+        list_first_entry__3!(
+            core::ptr::addr_of_mut!((*(*crtc).dev).mode_config.plane_list)
+        )
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            plane,
+            core::ptr::addr_of_mut!((*(*crtc).dev).mode_config.plane_list),
+            head
+        )
+    }) == 0 {
+        if plane_mask & drm_plane_mask(plane as *const drm_plane) == 0 {} else {
+            let old_plane_state: *mut drm_plane_state = drm_atomic_get_old_plane_state(
+                old_state as *const drm_atomic_commit,
+                plane,
+            );
+            let new_plane_state: *mut drm_plane_state = drm_atomic_get_new_plane_state(
+                old_state as *const drm_atomic_commit,
+                plane,
+            );
+            let mut plane_funcs: *const drm_plane_helper_funcs = core::ptr::null();
+            let mut disabling: bool = false;
+            plane_funcs = unsafe { (*plane).helper_private };
+            if !(::slate_support::opaque_is_null(old_plane_state)
+                || ::slate_support::opaque_is_null(plane_funcs)) {
+                let __ret_warn_on: i32 = (!::slate_support::opaque_is_null(
+                    unsafe { (*new_plane_state).crtc },
+                ) && (unsafe { (*new_plane_state).crtc }) != crtc) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "655: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 655b - ., 3; .popsection\n# {0}",
+                            const 655i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_drm_atomic_helper_commit_planes_on_crtc_2,
+                            sym __slate_asm_string_drm_atomic_helper_commit_planes_on_crtc_3,
+                            const 3129i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "656: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 656b - ., 4; .popsection\n# {0}",
+                            const 656i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+                disabling = drm_atomic_plane_disabling(old_plane_state, new_plane_state);
+                if disabling && (unsafe { (*plane_funcs).atomic_disable }) != None {
+                    unsafe { (*plane_funcs).atomic_disable.unwrap()(plane, old_state) };
+                } else {
+                    if !::slate_support::opaque_is_null(
+                        unsafe { (*new_plane_state).crtc },
+                    ) || disabling {
+                        unsafe {
+                            (*plane_funcs).atomic_update.unwrap()(plane, old_state)
+                        };
+                        if !disabling
+                            && (unsafe { (*plane_funcs).atomic_enable }) != None {
+                            if drm_atomic_plane_enabling(
+                                old_plane_state,
+                                new_plane_state,
+                            ) {
+                                unsafe {
+                                    (*plane_funcs).atomic_enable.unwrap()(plane, old_state)
+                                };
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        plane = list_next_entry__4!(plane, head);
+    }
+    if !::slate_support::opaque_is_null(crtc_funcs)
+        && (unsafe { (*crtc_funcs).atomic_flush }) != None {
+        unsafe { (*crtc_funcs).atomic_flush.unwrap()(crtc, old_state) };
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_planes_on_crtc_657: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc_state)>, *mut ()>(Some(drm_atomic_helper_commit_planes_on_crtc)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_planes_on_crtc_657: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc_state)>, *mut ()>(
+        Some(drm_atomic_helper_commit_planes_on_crtc),
+    )
+};
 
 /// drm_atomic_helper_disable_planes_on_crtc - helper to disable CRTC's planes
 /// @old_crtc_state: atomic state object with the old CRTC state
@@ -17487,58 +19219,91 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_planes_on_crtc_657: 
 /// &drm_plane_helper_funcs.atomic_disable plane hook.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_disable_planes_on_crtc")]
-extern "C" fn drm_atomic_helper_disable_planes_on_crtc(old_crtc_state: *mut drm_crtc_state, atomic: bool) {
-let crtc: *mut drm_crtc = unsafe { (*old_crtc_state).crtc };
-let crtc_funcs: *const drm_crtc_helper_funcs = unsafe { (*crtc).helper_private };
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-if atomic && !crtc_funcs.is_null() && (unsafe { (*crtc_funcs).atomic_begin }) != None {
-unsafe { unsafe { (*crtc_funcs).atomic_begin }.unwrap()(crtc, core::ptr::null_mut::<drm_atomic_commit>()) };
-}
-plane = list_first_entry__3!(unsafe { core::ptr::addr_of_mut!((*(*(*old_crtc_state).state).dev).mode_config.plane_list) });
-while list_entry_is_head!(plane, unsafe { core::ptr::addr_of_mut!((*(*(*old_crtc_state).state).dev).mode_config.plane_list) }, head) == 0 {
-if (unsafe { (*old_crtc_state).plane_mask }) & drm_plane_mask(plane as *const drm_plane) != 0 {
-let plane_funcs: *const drm_plane_helper_funcs = unsafe { (*plane).helper_private };
-if !plane_funcs.is_null() {
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((unsafe { (*plane_funcs).atomic_disable }) == None) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("658: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 658b - ., 3; .popsection\n# {0}", const 658 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_disable_planes_on_crtc_3, sym __slate_asm_string_drm_atomic_helper_disable_planes_on_crtc_4, const 3185 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("659: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 659b - ., 4; .popsection\n# {0}", const 659 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-if (unsafe { (*plane_funcs).atomic_disable }) != None {
-unsafe { unsafe { (*plane_funcs).atomic_disable }.unwrap()(plane, core::ptr::null_mut::<drm_atomic_commit>()) };
-}
-}
-}
-plane = list_next_entry__4!(plane, head);
-}
-if atomic && !crtc_funcs.is_null() && (unsafe { (*crtc_funcs).atomic_flush }) != None {
-unsafe { unsafe { (*crtc_funcs).atomic_flush }.unwrap()(crtc, core::ptr::null_mut::<drm_atomic_commit>()) };
-}
+extern "C" fn drm_atomic_helper_disable_planes_on_crtc(
+    old_crtc_state: *mut drm_crtc_state,
+    atomic: bool,
+) {
+    let crtc: *mut drm_crtc = unsafe { (*old_crtc_state).crtc };
+    let crtc_funcs: *const drm_crtc_helper_funcs = unsafe { (*crtc).helper_private };
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    if atomic && !::slate_support::opaque_is_null(crtc_funcs)
+        && (unsafe { (*crtc_funcs).atomic_begin }) != None {
+        unsafe {
+            (*crtc_funcs).atomic_begin
+                .unwrap()(crtc, core::ptr::null_mut::<drm_atomic_commit>())
+        };
+    }
+    plane = unsafe {
+        list_first_entry__3!(
+            core::ptr::addr_of_mut!((*(*(*old_crtc_state).state).dev).mode_config.plane_list)
+        )
+    };
+    while (unsafe {
+        list_entry_is_head!(
+            plane,
+            core::ptr::addr_of_mut!((*(*(*old_crtc_state).state).dev).mode_config.plane_list),
+            head
+        )
+    }) == 0 {
+        if (unsafe { (*old_crtc_state).plane_mask })
+            & drm_plane_mask(plane as *const drm_plane) == 0 {} else {
+            let plane_funcs: *const drm_plane_helper_funcs = unsafe {
+                (*plane).helper_private
+            };
+            if !::slate_support::opaque_is_null(plane_funcs) {
+                let __ret_warn_on: i32 = ((unsafe { (*plane_funcs).atomic_disable })
+                    == None) as i32;
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                    unsafe {
+                        core::arch::asm!(
+                            "658: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 658b - ., 3; .popsection\n# {0}",
+                            const 658i32,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                            sym __slate_asm_string_drm_atomic_helper_disable_planes_on_crtc_2,
+                            sym __slate_asm_string_drm_atomic_helper_disable_planes_on_crtc_3,
+                            const 3185i32,
+                            const 2305i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                        core::arch::asm!(
+                            "659: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 659b - ., 4; .popsection\n# {0}",
+                            const 659i32,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+                if (unsafe { (*plane_funcs).atomic_disable }) != None {
+                    unsafe {
+                        (*plane_funcs).atomic_disable
+                            .unwrap()(plane, core::ptr::null_mut::<drm_atomic_commit>())
+                    };
+                }
+            }
+        }
+        plane = list_next_entry__4!(plane, head);
+    }
+    if atomic && !::slate_support::opaque_is_null(crtc_funcs)
+        && (unsafe { (*crtc_funcs).atomic_flush }) != None {
+        unsafe {
+            (*crtc_funcs).atomic_flush
+                .unwrap()(crtc, core::ptr::null_mut::<drm_atomic_commit>())
+        };
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_disable_planes_on_crtc_660: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc_state, bool)>, *mut ()>(Some(drm_atomic_helper_disable_planes_on_crtc)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_disable_planes_on_crtc_660: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc_state, bool)>, *mut ()>(
+        Some(drm_atomic_helper_disable_planes_on_crtc),
+    )
+};
 
 /// drm_atomic_helper_cleanup_planes - cleanup plane resources after commit
 /// @dev: DRM device
@@ -17553,31 +19318,43 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_disable_planes_on_crtc_660:
 /// drm_atomic_helper_unprepare_planes() in this case.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_cleanup_planes")]
-extern "C" fn drm_atomic_helper_cleanup_planes(dev: *mut drm_device, state: *mut drm_atomic_commit) {
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-let mut old_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-old_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).old_state };
-true
-} else {
-false
-};
-if __v0 {
-let funcs: *const drm_plane_helper_funcs = unsafe { (*plane).helper_private };
-if (unsafe { (*funcs).cleanup_fb }) != None {
-unsafe { unsafe { (*funcs).cleanup_fb }.unwrap()(plane, old_plane_state) };
-}
-}
-i = i.wrapping_add(1);
-}
+extern "C" fn drm_atomic_helper_cleanup_planes(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) {
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut old_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                old_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).old_state
+                };
+                true
+            }) {} else {
+            let funcs: *const drm_plane_helper_funcs = unsafe {
+                (*plane).helper_private
+            };
+            if (unsafe { (*funcs).cleanup_fb }) != None {
+                unsafe { (*funcs).cleanup_fb.unwrap()(plane, old_plane_state) };
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_cleanup_planes_661: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(Some(drm_atomic_helper_cleanup_planes)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_cleanup_planes_661: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit)>, *mut ()>(
+        Some(drm_atomic_helper_cleanup_planes),
+    )
+};
 
 /// drm_atomic_helper_swap_state - store atomic state into current sw state
 /// @state: atomic state
@@ -17613,366 +19390,406 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_cleanup_planes_661: *mut ()
 /// waiting for the previous commits has been interrupted.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_swap_state")]
-extern "C" fn drm_atomic_helper_swap_state(state: *mut drm_atomic_commit, stall: bool) -> i32 {
-let mut i: i32 = 0;
-let mut ret: i32 = 0;
-let flags: u64 = 0;
-let mut connector: *mut drm_connector = unsafe { core::mem::zeroed() };
-let mut old_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut new_conn_state: *mut drm_connector_state = unsafe { core::mem::zeroed() };
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-let mut old_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut new_crtc_state: *mut drm_crtc_state = unsafe { core::mem::zeroed() };
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-let mut old_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut new_plane_state: *mut drm_plane_state = unsafe { core::mem::zeroed() };
-let mut colorop: *mut drm_colorop = unsafe { core::mem::zeroed() };
-let mut old_colorop_state: *mut drm_colorop_state = unsafe { core::mem::zeroed() };
-let mut new_colorop_state: *mut drm_colorop_state = unsafe { core::mem::zeroed() };
-let mut commit: *mut drm_crtc_commit = unsafe { core::mem::zeroed() };
-let mut obj: *mut drm_private_obj = unsafe { core::mem::zeroed() };
-let mut old_obj_state: *mut drm_private_state = unsafe { core::mem::zeroed() };
-let mut new_obj_state: *mut drm_private_state = unsafe { core::mem::zeroed() };
-if stall {
-// We have to stall for hw_done here before
-// drm_atomic_helper_wait_for_dependencies() because flip
-// depth > 1 is not yet supported by all drivers. As long as
-// obj->state is directly dereferenced anywhere in the drivers
-// atomic_commit_tail function, then it's unsafe to swap state
-// before drm_atomic_helper_commit_hw_done() is called.
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-true
-} else {
-false
-};
-if __v0 {
-commit = unsafe { (*old_crtc_state).commit };
-if !commit.is_null() {
-ret = unsafe { wait_for_completion_interruptible(core::ptr::addr_of_mut!((*commit).hw_done)) };
-if ret != 0 {
-return ret;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v5: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-true
-} else {
-false
-};
-if __v5 {
-commit = unsafe { (*old_conn_state).commit };
-if !commit.is_null() {
-ret = unsafe { wait_for_completion_interruptible(core::ptr::addr_of_mut!((*commit).hw_done)) };
-if ret != 0 {
-return ret;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v10: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-old_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).old_state };
-true
-} else {
-false
-};
-if __v10 {
-commit = unsafe { (*old_plane_state).commit };
-if !commit.is_null() {
-ret = unsafe { wait_for_completion_interruptible(core::ptr::addr_of_mut!((*commit).hw_done)) };
-if ret != 0 {
-return ret;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-}
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v15: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-old_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state };
-new_conn_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v15 {
-let mut __v18: i64;
-let __ret_warn_on: i32 = ((unsafe { (*connector).state }) != old_conn_state) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("662: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 662b - ., 3; .popsection\n# {0}", const 662 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_swap_state_19, sym __slate_asm_string_drm_atomic_helper_swap_state_20, const 3320 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("663: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 663b - ., 4; .popsection\n# {0}", const 663 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v18 = (__ret_warn_on != 0) as i64;
-unsafe {
-(*old_conn_state).state = state;
-}
-unsafe {
-(*new_conn_state).state = core::ptr::null_mut::<drm_atomic_commit>();
-}
-unsafe {
-(*unsafe { (*state).connectors }.wrapping_offset(i as isize)).state_to_destroy = old_conn_state;
-}
-unsafe {
-(*connector).state = new_conn_state;
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v26: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-old_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state };
-new_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v26 {
-let mut __v29: i64;
-let __ret_warn_on: i32 = ((unsafe { (*crtc).state }) != old_crtc_state) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("664: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 664b - ., 3; .popsection\n# {0}", const 664 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_swap_state_30, sym __slate_asm_string_drm_atomic_helper_swap_state_31, const 3330 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("665: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 665b - ., 4; .popsection\n# {0}", const 665 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v29 = (__ret_warn_on != 0) as i64;
-unsafe {
-(*old_crtc_state).state = state;
-}
-unsafe {
-(*new_crtc_state).state = core::ptr::null_mut::<drm_atomic_commit>();
-}
-unsafe {
-(*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).state_to_destroy = old_crtc_state;
-}
-unsafe {
-(*crtc).state = new_crtc_state;
-}
-if !unsafe { (*new_crtc_state).commit }.is_null() {
-spin_lock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
-list_add(unsafe { core::ptr::addr_of_mut!((*(*new_crtc_state).commit).commit_entry) }, unsafe { core::ptr::addr_of_mut!((*crtc).commit_list) });
-spin_unlock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
-unsafe {
-(*(*new_crtc_state).commit).event = core::ptr::null_mut::<drm_pending_vblank_event>();
-}
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_colorop } {
-let __v37: bool = if !unsafe { (*unsafe { (*state).colorops }.wrapping_offset(i as isize)).ptr }.is_null() {
-colorop = unsafe { (*unsafe { (*state).colorops }.wrapping_offset(i as isize)).ptr };
-old_colorop_state = unsafe { (*unsafe { (*state).colorops }.wrapping_offset(i as isize)).old_state };
-new_colorop_state = unsafe { (*unsafe { (*state).colorops }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v37 {
-let mut __v40: i64;
-let __ret_warn_on: i32 = ((unsafe { (*colorop).state }) != old_colorop_state) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("666: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 666b - ., 3; .popsection\n# {0}", const 666 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_swap_state_41, sym __slate_asm_string_drm_atomic_helper_swap_state_42, const 3349 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("667: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 667b - ., 4; .popsection\n# {0}", const 667 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v40 = (__ret_warn_on != 0) as i64;
-unsafe {
-(*old_colorop_state).state = state;
-}
-unsafe {
-(*new_colorop_state).state = core::ptr::null_mut::<drm_atomic_commit>();
-}
-unsafe {
-(*unsafe { (*state).colorops }.wrapping_offset(i as isize)).state = old_colorop_state;
-}
-unsafe {
-(*colorop).state = new_colorop_state;
-}
-}
-i = i.wrapping_add(1);
-}
-drm_panic_lock(unsafe { (*state).dev }, flags);
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v48: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-old_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).old_state };
-new_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v48 {
-let mut __v51: i64;
-let __ret_warn_on: i32 = ((unsafe { (*plane).state }) != old_plane_state) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("668: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 668b - ., 3; .popsection\n# {0}", const 668 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_swap_state_52, sym __slate_asm_string_drm_atomic_helper_swap_state_53, const 3360 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("669: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 669b - ., 4; .popsection\n# {0}", const 669 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v51 = (__ret_warn_on != 0) as i64;
-unsafe {
-(*old_plane_state).state = state;
-}
-unsafe {
-(*new_plane_state).state = core::ptr::null_mut::<drm_atomic_commit>();
-}
-unsafe {
-(*unsafe { (*state).planes }.wrapping_offset(i as isize)).state_to_destroy = old_plane_state;
-}
-unsafe {
-(*plane).state = new_plane_state;
-}
-}
-i = i.wrapping_add(1);
-}
-drm_panic_unlock(unsafe { (*state).dev }, flags);
-i = 0;
-loop {
-let __v64: bool = if i < unsafe { (*state).num_private_objs } {
-obj = unsafe { (*unsafe { (*state).private_objs }.wrapping_offset(i as isize)).ptr };
-old_obj_state = unsafe { (*unsafe { (*state).private_objs }.wrapping_offset(i as isize)).old_state };
-new_obj_state = unsafe { (*unsafe { (*state).private_objs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if !__v64 {
-break;
-}
-let mut __v59: i64;
-let __ret_warn_on: i32 = ((unsafe { (*obj).state }) != old_obj_state) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("670: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 670b - ., 3; .popsection\n# {0}", const 670 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_swap_state_60, sym __slate_asm_string_drm_atomic_helper_swap_state_61, const 3371 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("671: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 671b - ., 4; .popsection\n# {0}", const 671 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v59 = (__ret_warn_on != 0) as i64;
-unsafe {
-(*old_obj_state).state = state;
-}
-unsafe {
-(*new_obj_state).state = core::ptr::null_mut::<drm_atomic_commit>();
-}
-unsafe {
-(*unsafe { (*state).private_objs }.wrapping_offset(i as isize)).state_to_destroy = old_obj_state;
-}
-unsafe {
-(*obj).state = new_obj_state;
-}
-i = i.wrapping_add(1);
-}
-0
+extern "C" fn drm_atomic_helper_swap_state(
+    state: *mut drm_atomic_commit,
+    stall: bool,
+) -> i32 {
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    let flags: u64 = 0;
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut old_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut old_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut old_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut colorop: *mut drm_colorop = core::ptr::null_mut();
+    let mut old_colorop_state: *mut drm_colorop_state = core::ptr::null_mut();
+    let mut new_colorop_state: *mut drm_colorop_state = core::ptr::null_mut();
+    let mut commit: *mut drm_crtc_commit = core::ptr::null_mut();
+    let mut obj: *mut drm_private_obj = core::ptr::null_mut();
+    let mut old_obj_state: *mut drm_private_state = core::ptr::null_mut();
+    let mut new_obj_state: *mut drm_private_state = core::ptr::null_mut();
+    if stall {
+        // We have to stall for hw_done here before
+        // drm_atomic_helper_wait_for_dependencies() because flip
+        // depth > 1 is not yet supported by all drivers. As long as
+        // obj->state is directly dereferenced anywhere in the drivers
+        // atomic_commit_tail function, then it's unsafe to swap state
+        // before drm_atomic_helper_commit_hw_done() is called.
+        i = 0;
+        while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+            if !(!::slate_support::opaque_is_null(
+                unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+            )
+                && {
+                    crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                    crtc;
+                    old_crtc_state = unsafe {
+                        (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                    };
+                    true
+                }) {} else {
+                commit = unsafe { (*old_crtc_state).commit };
+                if !::slate_support::opaque_is_null(commit) {
+                    ret = unsafe {
+                        wait_for_completion_interruptible(
+                            core::ptr::addr_of_mut!((*commit).hw_done),
+                        )
+                    };
+                    if ret != 0 {
+                        return ret;
+                    }
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        i = 0;
+        while i < unsafe { (*state).num_connector } {
+            if !(!::slate_support::opaque_is_null(
+                unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+            )
+                && {
+                    connector = unsafe {
+                        (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                    };
+                    connector;
+                    old_conn_state = unsafe {
+                        (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                    };
+                    true
+                }) {} else {
+                commit = unsafe { (*old_conn_state).commit };
+                if !::slate_support::opaque_is_null(commit) {
+                    ret = unsafe {
+                        wait_for_completion_interruptible(
+                            core::ptr::addr_of_mut!((*commit).hw_done),
+                        )
+                    };
+                    if ret != 0 {
+                        return ret;
+                    }
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        i = 0;
+        while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+            if !(!::slate_support::opaque_is_null(
+                unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+            )
+                && {
+                    plane = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).ptr
+                    };
+                    old_plane_state = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).old_state
+                    };
+                    true
+                }) {} else {
+                commit = unsafe { (*old_plane_state).commit };
+                if !::slate_support::opaque_is_null(commit) {
+                    ret = unsafe {
+                        wait_for_completion_interruptible(
+                            core::ptr::addr_of_mut!((*commit).hw_done),
+                        )
+                    };
+                    if ret != 0 {
+                        return ret;
+                    }
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+    }
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                old_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).old_state
+                };
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            let __ret_warn_on: i32 = ((unsafe { (*connector).state }) != old_conn_state)
+                as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "662: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 662b - ., 3; .popsection\n# {0}",
+                        const 662i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_swap_state_3,
+                        sym __slate_asm_string_drm_atomic_helper_swap_state_4,
+                        const 3320i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "663: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 663b - ., 4; .popsection\n# {0}",
+                        const 663i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            unsafe {
+                (*old_conn_state).state = state;
+                (*new_conn_state).state = core::ptr::null_mut::<drm_atomic_commit>();
+                (*(*state).connectors.wrapping_offset(i as isize)).state_to_destroy = old_conn_state;
+                (*connector).state = new_conn_state;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                old_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).old_state
+                };
+                old_crtc_state;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            let __ret_warn_on: i32 = ((unsafe { (*crtc).state }) != old_crtc_state)
+                as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "664: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 664b - ., 3; .popsection\n# {0}",
+                        const 664i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_swap_state_6,
+                        sym __slate_asm_string_drm_atomic_helper_swap_state_7,
+                        const 3330i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "665: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 665b - ., 4; .popsection\n# {0}",
+                        const 665i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            unsafe {
+                (*old_crtc_state).state = state;
+                (*new_crtc_state).state = core::ptr::null_mut::<drm_atomic_commit>();
+                (*(*state).crtcs.wrapping_offset(i as isize)).state_to_destroy = old_crtc_state;
+                (*crtc).state = new_crtc_state;
+            }
+            if !::slate_support::opaque_is_null(unsafe { (*new_crtc_state).commit }) {
+                spin_lock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
+                unsafe {
+                    list_add(
+                        core::ptr::addr_of_mut!((*(*new_crtc_state).commit).commit_entry),
+                        core::ptr::addr_of_mut!((*crtc).commit_list),
+                    )
+                };
+                spin_unlock(unsafe { core::ptr::addr_of_mut!((*crtc).commit_lock) });
+                unsafe {
+                    (*(*new_crtc_state).commit).event = core::ptr::null_mut::<drm_pending_vblank_event>();
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_colorop } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).colorops.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                colorop = unsafe {
+                    (*(*state).colorops.wrapping_offset(i as isize)).ptr
+                };
+                colorop;
+                old_colorop_state = unsafe {
+                    (*(*state).colorops.wrapping_offset(i as isize)).old_state
+                };
+                new_colorop_state = unsafe {
+                    (*(*state).colorops.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            let __ret_warn_on: i32 = ((unsafe { (*colorop).state }) != old_colorop_state)
+                as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "666: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 666b - ., 3; .popsection\n# {0}",
+                        const 666i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_swap_state_9,
+                        sym __slate_asm_string_drm_atomic_helper_swap_state_10,
+                        const 3349i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "667: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 667b - ., 4; .popsection\n# {0}",
+                        const 667i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            unsafe {
+                (*old_colorop_state).state = state;
+                (*new_colorop_state).state = core::ptr::null_mut::<drm_atomic_commit>();
+                (*(*state).colorops.wrapping_offset(i as isize)).state = old_colorop_state;
+                (*colorop).state = new_colorop_state;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    drm_panic_lock(unsafe { (*state).dev }, flags);
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                plane;
+                old_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).old_state
+                };
+                new_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).new_state
+                };
+                true
+            }) {} else {
+            let __ret_warn_on: i32 = ((unsafe { (*plane).state }) != old_plane_state)
+                as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "668: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 668b - ., 3; .popsection\n# {0}",
+                        const 668i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_drm_atomic_helper_swap_state_12,
+                        sym __slate_asm_string_drm_atomic_helper_swap_state_13,
+                        const 3360i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "669: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 669b - ., 4; .popsection\n# {0}",
+                        const 669i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64;
+            unsafe {
+                (*old_plane_state).state = state;
+                (*new_plane_state).state = core::ptr::null_mut::<drm_atomic_commit>();
+                (*(*state).planes.wrapping_offset(i as isize)).state_to_destroy = old_plane_state;
+                (*plane).state = new_plane_state;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    drm_panic_unlock(unsafe { (*state).dev }, flags);
+    i = 0;
+    while i < unsafe { (*state).num_private_objs }
+        && {
+            obj = unsafe { (*(*state).private_objs.wrapping_offset(i as isize)).ptr };
+            old_obj_state = unsafe {
+                (*(*state).private_objs.wrapping_offset(i as isize)).old_state
+            };
+            new_obj_state = unsafe {
+                (*(*state).private_objs.wrapping_offset(i as isize)).new_state
+            };
+            true
+        } {
+        let __ret_warn_on: i32 = ((unsafe { (*obj).state }) != old_obj_state) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "670: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 670b - ., 3; .popsection\n# {0}",
+                    const 670i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_drm_atomic_helper_swap_state_15,
+                    sym __slate_asm_string_drm_atomic_helper_swap_state_16,
+                    const 3371i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "671: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 671b - ., 4; .popsection\n# {0}",
+                    const 671i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        unsafe {
+            (*old_obj_state).state = state;
+            (*new_obj_state).state = core::ptr::null_mut::<drm_atomic_commit>();
+            (*(*state).private_objs.wrapping_offset(i as isize)).state_to_destroy = old_obj_state;
+            (*obj).state = new_obj_state;
+        }
+        i = i.wrapping_add(1);
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_swap_state_672: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit, bool) -> i32>, *mut ()>(Some(drm_atomic_helper_swap_state)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_swap_state_672: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit, bool) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_swap_state),
+    )
+};
 
 /// drm_atomic_helper_update_plane - Helper for primary plane update using atomic
 /// @plane: plane object to update
@@ -17994,54 +19811,64 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_swap_state_672: *mut () = u
 /// Zero on success, error code on failure
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_update_plane")]
-extern "C" fn drm_atomic_helper_update_plane(plane: *mut drm_plane, crtc: *mut drm_crtc, fb: *mut drm_framebuffer, crtc_x: i32, crtc_y: i32, crtc_w: u32, crtc_h: u32, src_x: u32, src_y: u32, src_w: u32, src_h: u32, ctx: *mut drm_modeset_acquire_ctx) -> i32 {
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut plane_state: core::mem::MaybeUninit<*mut drm_plane_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut drm_plane_state = core::ptr::addr_of_mut!(plane_state) as *mut *mut drm_plane_state;
-let mut state: core::mem::MaybeUninit<*mut drm_atomic_commit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut drm_atomic_commit = core::ptr::addr_of_mut!(state) as *mut *mut drm_atomic_commit;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ret = 0;
-*__slate_slot_2 = drm_atomic_commit_alloc((*plane).dev);
-if (*__slate_slot_2).is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*(*__slate_slot_2)).acquire_ctx = ctx;
-*__slate_slot_1 = drm_atomic_get_plane_state(*__slate_slot_2, plane);
-if IS_ERR(*__slate_slot_1 as *const ()) {
-ret = PTR_ERR(*__slate_slot_1 as *const ()) as i32;
-} else {
-ret = drm_atomic_set_crtc_for_plane(*__slate_slot_1, crtc);
-if ret == 0 {
-drm_atomic_set_fb_for_plane(*__slate_slot_1, fb);
-(*(*__slate_slot_1)).crtc_x = crtc_x;
-(*(*__slate_slot_1)).crtc_y = crtc_y;
-(*(*__slate_slot_1)).crtc_w = crtc_w;
-(*(*__slate_slot_1)).crtc_h = crtc_h;
-(*(*__slate_slot_1)).src_x = src_x;
-(*(*__slate_slot_1)).src_y = src_y;
-(*(*__slate_slot_1)).src_w = src_w;
-(*(*__slate_slot_1)).src_h = src_h;
-if plane == (*crtc).cursor {
-let __t0 = true;
-(*(*__slate_slot_2)).__slate_bits_0.__set_legacy_cursor_update(__t0);
-}
-ret = drm_atomic_commit(*__slate_slot_2);
-}
-}
-drm_atomic_commit_put(*__slate_slot_2);
-return ret;
-}
-}
+extern "C" fn drm_atomic_helper_update_plane(
+    plane: *mut drm_plane,
+    crtc: *mut drm_crtc,
+    fb: *mut drm_framebuffer,
+    crtc_x: i32,
+    crtc_y: i32,
+    crtc_w: u32,
+    crtc_h: u32,
+    src_x: u32,
+    src_y: u32,
+    src_w: u32,
+    src_h: u32,
+    ctx: *mut drm_modeset_acquire_ctx,
+) -> i32 {
+    let mut state: *mut drm_atomic_commit = core::ptr::null_mut();
+    let mut plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    state = unsafe { drm_atomic_commit_alloc((*plane).dev) };
+    if ::slate_support::opaque_is_null(state) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*state).acquire_ctx = ctx;
+    }
+    plane_state = unsafe { drm_atomic_get_plane_state(state, plane) };
+    if IS_ERR(plane_state as *const ()) {
+        ret = PTR_ERR(plane_state as *const ()) as i32;
+    } else {
+        ret = unsafe { drm_atomic_set_crtc_for_plane(plane_state, crtc) };
+        if ret == 0 {
+            unsafe { drm_atomic_set_fb_for_plane(plane_state, fb) };
+            unsafe {
+                (*plane_state).crtc_x = crtc_x;
+                (*plane_state).crtc_y = crtc_y;
+                (*plane_state).crtc_w = crtc_w;
+                (*plane_state).crtc_h = crtc_h;
+                (*plane_state).src_x = src_x;
+                (*plane_state).src_y = src_y;
+                (*plane_state).src_w = src_w;
+                (*plane_state).src_h = src_h;
+            }
+            if plane == unsafe { (*crtc).cursor } {
+                unsafe { (*state).__slate_bits_0.__set_legacy_cursor_update(true) };
+            }
+            ret = unsafe { drm_atomic_commit(state) };
+        }
+    }
+    drm_atomic_commit_put(state);
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_update_plane_673: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_plane, *mut drm_crtc, *mut drm_framebuffer, i32, i32, u32, u32, u32, u32, u32, u32, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(Some(drm_atomic_helper_update_plane)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_update_plane_673: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_plane, *mut drm_crtc, *mut drm_framebuffer, i32, i32, u32, u32, u32, u32, u32, u32, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_update_plane),
+    )
+};
 
 /// drm_atomic_helper_disable_plane - Helper for primary plane disable using atomic
 /// @plane: plane to disable
@@ -18053,45 +19880,46 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_update_plane_673: *mut () =
 /// Zero on success, error code on failure
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_disable_plane")]
-extern "C" fn drm_atomic_helper_disable_plane(plane: *mut drm_plane, ctx: *mut drm_modeset_acquire_ctx) -> i32 {
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut plane_state: core::mem::MaybeUninit<*mut drm_plane_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut drm_plane_state = core::ptr::addr_of_mut!(plane_state) as *mut *mut drm_plane_state;
-let mut state: core::mem::MaybeUninit<*mut drm_atomic_commit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut drm_atomic_commit = core::ptr::addr_of_mut!(state) as *mut *mut drm_atomic_commit;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ret = 0;
-*__slate_slot_2 = drm_atomic_commit_alloc((*plane).dev);
-if (*__slate_slot_2).is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*(*__slate_slot_2)).acquire_ctx = ctx;
-*__slate_slot_1 = drm_atomic_get_plane_state(*__slate_slot_2, plane);
-if IS_ERR(*__slate_slot_1 as *const ()) {
-ret = PTR_ERR(*__slate_slot_1 as *const ()) as i32;
-} else {
-if !unsafe { (*(*__slate_slot_1)).crtc }.is_null() && (*(*(*__slate_slot_1)).crtc).cursor == plane {
-let __t0 = true;
-(*(*(*__slate_slot_1)).state).__slate_bits_0.__set_legacy_cursor_update(__t0);
-}
-ret = __drm_atomic_helper_disable_plane(plane, *__slate_slot_1);
-if ret == 0 {
-ret = drm_atomic_commit(*__slate_slot_2);
-}
-}
-drm_atomic_commit_put(*__slate_slot_2);
-return ret;
-}
-}
+extern "C" fn drm_atomic_helper_disable_plane(
+    plane: *mut drm_plane,
+    ctx: *mut drm_modeset_acquire_ctx,
+) -> i32 {
+    let mut state: *mut drm_atomic_commit = core::ptr::null_mut();
+    let mut plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    state = unsafe { drm_atomic_commit_alloc((*plane).dev) };
+    if ::slate_support::opaque_is_null(state) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*state).acquire_ctx = ctx;
+    }
+    plane_state = unsafe { drm_atomic_get_plane_state(state, plane) };
+    if IS_ERR(plane_state as *const ()) {
+        ret = PTR_ERR(plane_state as *const ()) as i32;
+    } else {
+        if !::slate_support::opaque_is_null(unsafe { (*plane_state).crtc })
+            && (unsafe { (*(*plane_state).crtc).cursor }) == plane {
+            unsafe {
+                (*(*plane_state).state).__slate_bits_0.__set_legacy_cursor_update(true)
+            };
+        }
+        ret = unsafe { __drm_atomic_helper_disable_plane(plane, plane_state) };
+        if ret == 0 {
+            ret = unsafe { drm_atomic_commit(state) };
+        }
+    }
+    drm_atomic_commit_put(state);
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_disable_plane_674: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_plane, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(Some(drm_atomic_helper_disable_plane)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_disable_plane_674: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_plane, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_disable_plane),
+    )
+};
 
 /// drm_atomic_helper_set_config - set a new config from userspace
 /// @set: mode set configuration
@@ -18109,36 +19937,38 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_disable_plane_674: *mut () 
 /// Returns 0 on success, negative errno numbers on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_set_config")]
-extern "C" fn drm_atomic_helper_set_config(set: *mut drm_mode_set, ctx: *mut drm_modeset_acquire_ctx) -> i32 {
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut state: core::mem::MaybeUninit<*mut drm_atomic_commit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut drm_atomic_commit = core::ptr::addr_of_mut!(state) as *mut *mut drm_atomic_commit;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let crtc: *mut drm_crtc = (*set).crtc;
-ret = 0;
-*__slate_slot_2 = drm_atomic_commit_alloc((*crtc).dev);
-if (*__slate_slot_2).is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*(*__slate_slot_2)).acquire_ctx = ctx;
-ret = __drm_atomic_helper_set_config(set, *__slate_slot_2);
-if ret == 0 {
-ret = handle_conflicting_encoders(*__slate_slot_2, true);
-if ret == 0 {
-ret = drm_atomic_commit(*__slate_slot_2);
-}
-}
-drm_atomic_commit_put(*__slate_slot_2);
-return ret;
-}
-}
+extern "C" fn drm_atomic_helper_set_config(
+    set: *mut drm_mode_set,
+    ctx: *mut drm_modeset_acquire_ctx,
+) -> i32 {
+    let mut state: *mut drm_atomic_commit = core::ptr::null_mut();
+    let crtc: *mut drm_crtc = unsafe { (*set).crtc };
+    let mut ret: i32 = 0;
+    state = unsafe { drm_atomic_commit_alloc((*crtc).dev) };
+    if ::slate_support::opaque_is_null(state) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*state).acquire_ctx = ctx;
+    }
+    ret = unsafe { __drm_atomic_helper_set_config(set, state) };
+    if ret == 0 {
+        ret = handle_conflicting_encoders(state, true);
+        if ret == 0 {
+            ret = unsafe { drm_atomic_commit(state) };
+        }
+    }
+    drm_atomic_commit_put(state);
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_set_config_675: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mode_set, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(Some(drm_atomic_helper_set_config)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_set_config_675: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_mode_set, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_set_config),
+    )
+};
 
 /// drm_atomic_helper_disable_all - disable all currently active outputs
 /// @dev: DRM device
@@ -18163,134 +19993,139 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_set_config_675: *mut () = u
 /// drm_atomic_helper_shutdown().
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_disable_all")]
-extern "C" fn drm_atomic_helper_disable_all(dev: *mut drm_device, ctx: *mut drm_modeset_acquire_ctx) -> i32 {
-let mut __v3: bool = unsafe { core::mem::zeroed() };
-let mut __v7: bool = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut crtc: core::mem::MaybeUninit<*mut drm_crtc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut drm_crtc = core::ptr::addr_of_mut!(crtc) as *mut *mut drm_crtc;
-let mut crtc_state: core::mem::MaybeUninit<*mut drm_crtc_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut drm_crtc_state = core::ptr::addr_of_mut!(crtc_state) as *mut *mut drm_crtc_state;
-let mut plane: core::mem::MaybeUninit<*mut drm_plane> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut drm_plane = core::ptr::addr_of_mut!(plane) as *mut *mut drm_plane;
-let mut plane_state: core::mem::MaybeUninit<*mut drm_plane_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut drm_plane_state = core::ptr::addr_of_mut!(plane_state) as *mut *mut drm_plane_state;
-let mut conn: core::mem::MaybeUninit<*mut drm_connector> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut *mut drm_connector = core::ptr::addr_of_mut!(conn) as *mut *mut drm_connector;
-let mut conn_state: core::mem::MaybeUninit<*mut drm_connector_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut *mut drm_connector_state = core::ptr::addr_of_mut!(conn_state) as *mut *mut drm_connector_state;
-let mut state: core::mem::MaybeUninit<*mut drm_atomic_commit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut *mut drm_atomic_commit = core::ptr::addr_of_mut!(state) as *mut *mut drm_atomic_commit;
-unsafe {
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_16 = drm_atomic_commit_alloc(dev);
-if (*__slate_slot_16).is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*(*__slate_slot_16)).acquire_ctx = ctx;
-*__slate_slot_10 = list_first_entry!(core::ptr::addr_of_mut!((*dev).mode_config.crtc_list));
-'__join_0: {
-'__join_24: {
-while list_entry_is_head!(*__slate_slot_10, core::ptr::addr_of_mut!((*dev).mode_config.crtc_list), head) == 0 {
-*__slate_slot_11 = drm_atomic_get_crtc_state(*__slate_slot_16, *__slate_slot_10);
-if IS_ERR(*__slate_slot_11 as *const ()) {
-break '__join_24;
-} else {
-(*(*__slate_slot_11)).active = false;
-*__slate_slot_9 = drm_atomic_set_mode_prop_for_crtc(*__slate_slot_11, core::ptr::null_mut::<drm_property_blob>());
-if *__slate_slot_9 < 0 {
-break '__join_0;
-} else {
-*__slate_slot_9 = drm_atomic_add_affected_planes(*__slate_slot_16, *__slate_slot_10);
-if *__slate_slot_9 < 0 {
-break '__join_0;
-} else {
-*__slate_slot_9 = drm_atomic_add_affected_connectors(*__slate_slot_16, *__slate_slot_10);
-if *__slate_slot_9 < 0 {
-break '__join_0;
-} else {
-*__slate_slot_10 = list_next_entry__3!(*__slate_slot_10, head);
-}
-}
-}
-}
-}
-*__slate_slot_8 = 0;
-while *__slate_slot_8 < (*(*__slate_slot_16)).num_connector {
-if !unsafe { (*unsafe { (*(*__slate_slot_16)).connectors }.wrapping_offset(*__slate_slot_8 as isize)).ptr }.is_null() {
-*__slate_slot_14 = (*unsafe { (*(*__slate_slot_16)).connectors }.wrapping_offset(*__slate_slot_8 as isize)).ptr;
-*__slate_slot_14;
-*__slate_slot_15 = (*unsafe { (*(*__slate_slot_16)).connectors }.wrapping_offset(*__slate_slot_8 as isize)).new_state;
-*__slate_slot_15;
-__v7 = true;
-} else {
-__v7 = false;
-}
-if __v7 {
-*__slate_slot_9 = drm_atomic_set_crtc_for_connector(*__slate_slot_15, core::ptr::null_mut::<drm_crtc>());
-if *__slate_slot_9 < 0 {
-break '__join_0;
-}
-}
-let __v5: i32 = *__slate_slot_8;
-*__slate_slot_8 = __v5.wrapping_add(1);
-}
-*__slate_slot_8 = 0;
-while *__slate_slot_8 < (*(*(*__slate_slot_16)).dev).mode_config.num_total_plane {
-if !unsafe { (*unsafe { (*(*__slate_slot_16)).planes }.wrapping_offset(*__slate_slot_8 as isize)).ptr }.is_null() {
-*__slate_slot_12 = (*unsafe { (*(*__slate_slot_16)).planes }.wrapping_offset(*__slate_slot_8 as isize)).ptr;
-*__slate_slot_12;
-*__slate_slot_13 = (*unsafe { (*(*__slate_slot_16)).planes }.wrapping_offset(*__slate_slot_8 as isize)).new_state;
-*__slate_slot_13;
-__v3 = true;
-} else {
-__v3 = false;
-}
-if __v3 {
-*__slate_slot_9 = drm_atomic_set_crtc_for_plane(*__slate_slot_13, core::ptr::null_mut::<drm_crtc>());
-if *__slate_slot_9 < 0 {
-break '__join_0;
-} else {
-drm_atomic_set_fb_for_plane(*__slate_slot_13, core::ptr::null_mut::<drm_framebuffer>());
-}
-}
-let __v1: i32 = *__slate_slot_8;
-*__slate_slot_8 = __v1.wrapping_add(1);
-}
-*__slate_slot_9 = drm_atomic_commit(*__slate_slot_16);
-break '__join_0;
-}
-*__slate_slot_9 = PTR_ERR(*__slate_slot_11 as *const ()) as i32;
-}
-drm_atomic_commit_put(*__slate_slot_16);
-return *__slate_slot_9;
-}
-}
+extern "C" fn drm_atomic_helper_disable_all(
+    dev: *mut drm_device,
+    ctx: *mut drm_modeset_acquire_ctx,
+) -> i32 {
+    let mut state: *mut drm_atomic_commit = core::ptr::null_mut();
+    let mut conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut conn: *mut drm_connector = core::ptr::null_mut();
+    let mut plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    let mut i: i32 = 0;
+    state = unsafe { drm_atomic_commit_alloc(dev) };
+    if ::slate_support::opaque_is_null(state) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*state).acquire_ctx = ctx;
+    }
+    '__slate_break_0: {
+        crtc = unsafe {
+            list_first_entry!(core::ptr::addr_of_mut!((*dev).mode_config.crtc_list))
+        };
+        while (unsafe {
+            list_entry_is_head!(
+                crtc,
+                core::ptr::addr_of_mut!((*dev).mode_config.crtc_list),
+                head
+            )
+        }) == 0 {
+            crtc_state = unsafe { drm_atomic_get_crtc_state(state, crtc) };
+            if IS_ERR(crtc_state as *const ()) {
+                ret = PTR_ERR(crtc_state as *const ()) as i32;
+                break '__slate_break_0;
+            }
+            unsafe {
+                (*crtc_state).active = false;
+            }
+            ret = unsafe {
+                drm_atomic_set_mode_prop_for_crtc(
+                    crtc_state,
+                    core::ptr::null_mut::<drm_property_blob>(),
+                )
+            };
+            if ret < 0 {
+                break '__slate_break_0;
+            }
+            ret = unsafe { drm_atomic_add_affected_planes(state, crtc) };
+            if ret < 0 {
+                break '__slate_break_0;
+            }
+            ret = unsafe { drm_atomic_add_affected_connectors(state, crtc) };
+            if ret < 0 {
+                break '__slate_break_0;
+            }
+            crtc = list_next_entry__2!(crtc, head);
+        }
+        i = 0;
+        while i < unsafe { (*state).num_connector } {
+            if !(!::slate_support::opaque_is_null(
+                unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+            )
+                && {
+                    conn = unsafe {
+                        (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                    };
+                    conn;
+                    conn_state = unsafe {
+                        (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                    };
+                    conn_state;
+                    true
+                }) {} else {
+                ret = unsafe {
+                    drm_atomic_set_crtc_for_connector(
+                        conn_state,
+                        core::ptr::null_mut::<drm_crtc>(),
+                    )
+                };
+                if ret < 0 {
+                    break '__slate_break_0;
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        i = 0;
+        while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+            if !(!::slate_support::opaque_is_null(
+                unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+            )
+                && {
+                    plane = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).ptr
+                    };
+                    plane;
+                    plane_state = unsafe {
+                        (*(*state).planes.wrapping_offset(i as isize)).new_state
+                    };
+                    plane_state;
+                    true
+                }) {} else {
+                ret = unsafe {
+                    drm_atomic_set_crtc_for_plane(
+                        plane_state,
+                        core::ptr::null_mut::<drm_crtc>(),
+                    )
+                };
+                if ret < 0 {
+                    break '__slate_break_0;
+                }
+                unsafe {
+                    drm_atomic_set_fb_for_plane(
+                        plane_state,
+                        core::ptr::null_mut::<drm_framebuffer>(),
+                    )
+                };
+            }
+            i = i.wrapping_add(1);
+        }
+        ret = unsafe { drm_atomic_commit(state) };
+    }
+    drm_atomic_commit_put(state);
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_disable_all_676: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(Some(drm_atomic_helper_disable_all)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_disable_all_676: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_disable_all),
+    )
+};
 
 /// drm_atomic_helper_reset_crtc - reset the active outputs of a CRTC
 /// @crtc: DRM CRTC
@@ -18311,42 +20146,38 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_disable_all_676: *mut () = 
 /// 0 on success or a negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_reset_crtc")]
-extern "C" fn drm_atomic_helper_reset_crtc(crtc: *mut drm_crtc, ctx: *mut drm_modeset_acquire_ctx) -> i32 {
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut crtc_state: core::mem::MaybeUninit<*mut drm_crtc_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut drm_crtc_state = core::ptr::addr_of_mut!(crtc_state) as *mut *mut drm_crtc_state;
-let mut state: core::mem::MaybeUninit<*mut drm_atomic_commit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut drm_atomic_commit = core::ptr::addr_of_mut!(state) as *mut *mut drm_atomic_commit;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_2 = drm_atomic_commit_alloc((*crtc).dev);
-if (*__slate_slot_2).is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*(*__slate_slot_2)).acquire_ctx = ctx;
-*__slate_slot_1 = drm_atomic_get_crtc_state(*__slate_slot_2, crtc);
-if IS_ERR(*__slate_slot_1 as *const ()) {
-*__slate_slot_0 = PTR_ERR(*__slate_slot_1 as *const ()) as i32;
-} else {
-let __t0 = true;
-(*(*__slate_slot_1)).__slate_bits_0.__set_connectors_changed(__t0);
-*__slate_slot_0 = drm_atomic_commit(*__slate_slot_2);
-}
-drm_atomic_commit_put(*__slate_slot_2);
-return *__slate_slot_0;
-}
-}
+extern "C" fn drm_atomic_helper_reset_crtc(
+    crtc: *mut drm_crtc,
+    ctx: *mut drm_modeset_acquire_ctx,
+) -> i32 {
+    let mut state: *mut drm_atomic_commit = core::ptr::null_mut();
+    let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    state = unsafe { drm_atomic_commit_alloc((*crtc).dev) };
+    if ::slate_support::opaque_is_null(state) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*state).acquire_ctx = ctx;
+    }
+    crtc_state = unsafe { drm_atomic_get_crtc_state(state, crtc) };
+    if IS_ERR(crtc_state as *const ()) {
+        ret = PTR_ERR(crtc_state as *const ()) as i32;
+    } else {
+        unsafe { (*crtc_state).__slate_bits_0.__set_connectors_changed(true) };
+        ret = unsafe { drm_atomic_commit(state) };
+    }
+    drm_atomic_commit_put(state);
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_reset_crtc_677: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(Some(drm_atomic_helper_reset_crtc)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_reset_crtc_677: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_reset_crtc),
+    )
+};
 
 /// drm_atomic_helper_shutdown - shutdown all CRTC
 /// @dev: DRM device
@@ -18360,53 +20191,54 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_reset_crtc_677: *mut () = u
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_shutdown")]
 extern "C" fn drm_atomic_helper_shutdown(dev: *mut drm_device) {
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut ctx: core::mem::MaybeUninit<drm_modeset_acquire_ctx> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut drm_modeset_acquire_ctx = core::ptr::addr_of_mut!(ctx) as *mut drm_modeset_acquire_ctx;
-unsafe {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 64usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if dev.is_null() {
-return;
-} else {
-if !drm_drv_uses_atomic_modeset(dev) {
-mutex_lock(core::ptr::addr_of_mut!((*dev).mode_config.mutex));
-}
-drm_modeset_acquire_init(core::ptr::addr_of_mut!(*__slate_slot_1), 0u32);
-loop {
-*__slate_slot_0 = drm_modeset_lock_all_ctx(dev, core::ptr::addr_of_mut!(*__slate_slot_1));
-if *__slate_slot_0 == 0 {
-*__slate_slot_0 = drm_atomic_helper_disable_all(dev, core::ptr::addr_of_mut!(*__slate_slot_1));
-if *__slate_slot_0 != 0 {
-while false {
-}
-_dev_err(__drm_to_dev(dev as *const drm_device) as *const device, c"[drm] *ERROR* Disabling all crtc's during unload failed with %i\n".as_ptr() as *const u8, *__slate_slot_0);
-}
-}
-if *__slate_slot_0 == 35i32.wrapping_neg() {
-*__slate_slot_0 = drm_modeset_backoff(core::ptr::addr_of_mut!(*__slate_slot_1));
-if *__slate_slot_0 != 0 {
-break;
-}
-} else {
-break;
-}
-}
-drm_modeset_drop_locks(core::ptr::addr_of_mut!(*__slate_slot_1));
-drm_modeset_acquire_fini(core::ptr::addr_of_mut!(*__slate_slot_1));
-if !drm_drv_uses_atomic_modeset(dev) {
-mutex_unlock(core::ptr::addr_of_mut!((*dev).mode_config.mutex));
-}
-}
-}
+    let mut ctx: drm_modeset_acquire_ctx = drm_modeset_acquire_ctx::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(ctx) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 64usize) };
+    }
+    let mut ret: i32 = 0;
+    if ::slate_support::opaque_is_null(dev) {
+        return;
+    }
+    if !drm_drv_uses_atomic_modeset(dev) {
+        unsafe { mutex_lock(core::ptr::addr_of_mut!((*dev).mode_config.mutex)) };
+    }
+    unsafe { drm_modeset_acquire_init(core::ptr::addr_of_mut!(ctx), 0u32) };
+    loop {
+        ret = unsafe { drm_modeset_lock_all_ctx(dev, core::ptr::addr_of_mut!(ctx)) };
+        if ret == 0 {
+            ret = drm_atomic_helper_disable_all(dev, core::ptr::addr_of_mut!(ctx));
+            if ret != 0 {
+                dev_printk_index_wrap!(
+                    __drm_to_dev(dev as *const drm_device),
+                    c"[drm] *ERROR* Disabling all crtc's during unload failed with %i\n"
+                        .as_ptr() as *mut u8,
+                    ret
+                );
+            }
+        }
+        if ret == -35 {
+            ret = unsafe { drm_modeset_backoff(core::ptr::addr_of_mut!(ctx)) };
+            if ret == 0 {
+                continue;
+            }
+        }
+        break;
+    }
+    unsafe { drm_modeset_drop_locks(core::ptr::addr_of_mut!(ctx)) };
+    unsafe { drm_modeset_acquire_fini(core::ptr::addr_of_mut!(ctx)) };
+    if !drm_drv_uses_atomic_modeset(dev) {
+        unsafe { mutex_unlock(core::ptr::addr_of_mut!((*dev).mode_config.mutex)) };
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_shutdown_678: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device)>, *mut ()>(Some(drm_atomic_helper_shutdown)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_shutdown_678: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device)>, *mut ()>(
+        Some(drm_atomic_helper_shutdown),
+    )
+};
 
 /// drm_atomic_helper_duplicate_state - duplicate an atomic state object
 /// @dev: DRM device
@@ -18432,116 +20264,115 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_shutdown_678: *mut () = uns
 /// drm_atomic_helper_suspend(), drm_atomic_helper_resume()
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_duplicate_state")]
-extern "C" fn drm_atomic_helper_duplicate_state(dev: *mut drm_device, ctx: *mut drm_modeset_acquire_ctx) -> *mut drm_atomic_commit {
-let mut conn_state: core::mem::MaybeUninit<*mut drm_connector_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut drm_connector_state = core::ptr::addr_of_mut!(conn_state) as *mut *mut drm_connector_state;
-let mut plane_state: core::mem::MaybeUninit<*mut drm_plane_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut drm_plane_state = core::ptr::addr_of_mut!(plane_state) as *mut *mut drm_plane_state;
-let mut crtc_state: core::mem::MaybeUninit<*mut drm_crtc_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut drm_crtc_state = core::ptr::addr_of_mut!(crtc_state) as *mut *mut drm_crtc_state;
-let mut err: i32 = unsafe { core::mem::zeroed() };
-let mut crtc: core::mem::MaybeUninit<*mut drm_crtc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut drm_crtc = core::ptr::addr_of_mut!(crtc) as *mut *mut drm_crtc;
-let mut plane: core::mem::MaybeUninit<*mut drm_plane> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut drm_plane = core::ptr::addr_of_mut!(plane) as *mut *mut drm_plane;
-let mut conn_iter: core::mem::MaybeUninit<drm_connector_list_iter> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut drm_connector_list_iter = core::ptr::addr_of_mut!(conn_iter) as *mut drm_connector_list_iter;
-let mut conn: core::mem::MaybeUninit<*mut drm_connector> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut drm_connector = core::ptr::addr_of_mut!(conn) as *mut *mut drm_connector;
-let mut state: core::mem::MaybeUninit<*mut drm_atomic_commit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut *mut drm_atomic_commit = core::ptr::addr_of_mut!(state) as *mut *mut drm_atomic_commit;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 16usize);
-let __slate_auto_bytes_4 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-err = 0;
-*__slate_slot_9 = drm_atomic_commit_alloc(dev);
-if (*__slate_slot_9).is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut drm_atomic_commit;
-} else {
-(*(*__slate_slot_9)).acquire_ctx = ctx;
-let __t0 = true;
-(*(*__slate_slot_9)).__slate_bits_0.__set_duplicated(__t0);
-*__slate_slot_5 = list_first_entry!(core::ptr::addr_of_mut!((*dev).mode_config.crtc_list));
-'__join_2: {
-'__join_17: {
-while list_entry_is_head!(*__slate_slot_5, core::ptr::addr_of_mut!((*dev).mode_config.crtc_list), head) == 0 {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_3 = drm_atomic_get_crtc_state(*__slate_slot_9, *__slate_slot_5);
-if IS_ERR(*__slate_slot_3 as *const ()) {
-break '__join_17;
-} else {
-*__slate_slot_5 = list_next_entry__3!(*__slate_slot_5, head);
-}
-}
-*__slate_slot_6 = list_first_entry__3!(core::ptr::addr_of_mut!((*dev).mode_config.plane_list));
-'__join_12: {
-while list_entry_is_head!(*__slate_slot_6, core::ptr::addr_of_mut!((*dev).mode_config.plane_list), head) == 0 {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_2 = drm_atomic_get_plane_state(*__slate_slot_9, *__slate_slot_6);
-if IS_ERR(*__slate_slot_2 as *const ()) {
-break '__join_12;
-} else {
-if !unsafe { (*(*__slate_slot_2)).color_pipeline }.is_null() {
-err = drm_atomic_add_affected_colorops(*__slate_slot_9, *__slate_slot_6);
-if err != 0 {
-break '__join_2;
-}
-}
-*__slate_slot_6 = list_next_entry__4!(*__slate_slot_6, head);
-}
-}
-drm_connector_list_iter_begin(dev, core::ptr::addr_of_mut!(*__slate_slot_7));
-'__join_5: {
-loop {
-let __v0: *mut drm_connector = drm_connector_list_iter_next(core::ptr::addr_of_mut!(*__slate_slot_7));
-*__slate_slot_8 = __v0;
-if !__v0.is_null() {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_1 = drm_atomic_get_connector_state(*__slate_slot_9, *__slate_slot_8);
-if IS_ERR(*__slate_slot_1 as *const ()) {
-break '__join_5;
-}
-} else {
-break;
-}
-}
-drm_connector_list_iter_end(core::ptr::addr_of_mut!(*__slate_slot_7));
-// clear the acquire context so that it isn't accidentally reused
-(*(*__slate_slot_9)).acquire_ctx = core::ptr::null_mut::<drm_modeset_acquire_ctx>();
-break '__join_2;
-}
-err = PTR_ERR(*__slate_slot_1 as *const ()) as i32;
-drm_connector_list_iter_end(core::ptr::addr_of_mut!(*__slate_slot_7));
-break '__join_2;
-}
-err = PTR_ERR(*__slate_slot_2 as *const ()) as i32;
-break '__join_2;
-}
-err = PTR_ERR(*__slate_slot_3 as *const ()) as i32;
-}
-if err < 0 {
-drm_atomic_commit_put(*__slate_slot_9);
-*__slate_slot_9 = ERR_PTR(err as i64) as *mut drm_atomic_commit;
-}
-return *__slate_slot_9;
-}
-}
+extern "C" fn drm_atomic_helper_duplicate_state(
+    dev: *mut drm_device,
+    ctx: *mut drm_modeset_acquire_ctx,
+) -> *mut drm_atomic_commit {
+    let mut state: *mut drm_atomic_commit = core::ptr::null_mut();
+    let mut conn: *mut drm_connector = core::ptr::null_mut();
+    let mut conn_iter: drm_connector_list_iter = drm_connector_list_iter::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(conn_iter) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    state = unsafe { drm_atomic_commit_alloc(dev) };
+    if ::slate_support::opaque_is_null(state) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut drm_atomic_commit;
+    }
+    unsafe {
+        (*state).acquire_ctx = ctx;
+    }
+    unsafe { (*state).__slate_bits_0.__set_duplicated(true) };
+    '__slate_break_0: {
+        crtc = unsafe {
+            list_first_entry!(core::ptr::addr_of_mut!((*dev).mode_config.crtc_list))
+        };
+        while (unsafe {
+            list_entry_is_head!(
+                crtc,
+                core::ptr::addr_of_mut!((*dev).mode_config.crtc_list),
+                head
+            )
+        }) == 0 {
+            let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+            crtc_state = unsafe { drm_atomic_get_crtc_state(state, crtc) };
+            if IS_ERR(crtc_state as *const ()) {
+                err = PTR_ERR(crtc_state as *const ()) as i32;
+                break '__slate_break_0;
+            }
+            crtc = list_next_entry__2!(crtc, head);
+        }
+        plane = unsafe {
+            list_first_entry__3!(core::ptr::addr_of_mut!((*dev).mode_config.plane_list))
+        };
+        while (unsafe {
+            list_entry_is_head!(
+                plane,
+                core::ptr::addr_of_mut!((*dev).mode_config.plane_list),
+                head
+            )
+        }) == 0 {
+            let mut plane_state: *mut drm_plane_state = core::ptr::null_mut();
+            plane_state = unsafe { drm_atomic_get_plane_state(state, plane) };
+            if IS_ERR(plane_state as *const ()) {
+                err = PTR_ERR(plane_state as *const ()) as i32;
+                break '__slate_break_0;
+            }
+            if !::slate_support::opaque_is_null(
+                unsafe { (*plane_state).color_pipeline },
+            ) {
+                err = unsafe { drm_atomic_add_affected_colorops(state, plane) };
+                if err != 0 {
+                    break '__slate_break_0;
+                }
+            }
+            plane = list_next_entry__4!(plane, head);
+        }
+        unsafe {
+            drm_connector_list_iter_begin(dev, core::ptr::addr_of_mut!(conn_iter))
+        };
+        loop {
+            let __v7: *mut drm_connector = unsafe {
+                drm_connector_list_iter_next(core::ptr::addr_of_mut!(conn_iter))
+            };
+            conn = __v7;
+            if ::slate_support::opaque_is_null(__v7) {
+                break;
+            }
+            let mut conn_state: *mut drm_connector_state = core::ptr::null_mut();
+            conn_state = unsafe { drm_atomic_get_connector_state(state, conn) };
+            if IS_ERR(conn_state as *const ()) {
+                err = PTR_ERR(conn_state as *const ()) as i32;
+                unsafe {
+                    drm_connector_list_iter_end(core::ptr::addr_of_mut!(conn_iter))
+                };
+                break '__slate_break_0;
+            }
+        }
+        unsafe { drm_connector_list_iter_end(core::ptr::addr_of_mut!(conn_iter)) };
+        // clear the acquire context so that it isn't accidentally reused
+        unsafe {
+            (*state).acquire_ctx = core::ptr::null_mut::<drm_modeset_acquire_ctx>();
+        }
+    }
+    if err < 0 {
+        drm_atomic_commit_put(state);
+        state = ERR_PTR(err as i64) as *mut drm_atomic_commit;
+    }
+    state
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_duplicate_state_679: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_modeset_acquire_ctx) -> *mut drm_atomic_commit>, *mut ()>(Some(drm_atomic_helper_duplicate_state)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_duplicate_state_679: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_modeset_acquire_ctx) -> *mut drm_atomic_commit>, *mut ()>(
+        Some(drm_atomic_helper_duplicate_state),
+    )
+};
 
 /// drm_atomic_helper_suspend - subsystem-level suspend helper
 /// @dev: DRM device
@@ -18569,62 +20400,57 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_duplicate_state_679: *mut (
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_suspend")]
 extern "C" fn drm_atomic_helper_suspend(dev: *mut drm_device) -> *mut drm_atomic_commit {
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut state: core::mem::MaybeUninit<*mut drm_atomic_commit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut drm_atomic_commit = core::ptr::addr_of_mut!(state) as *mut *mut drm_atomic_commit;
-let mut ctx: core::mem::MaybeUninit<drm_modeset_acquire_ctx> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut drm_modeset_acquire_ctx = core::ptr::addr_of_mut!(ctx) as *mut drm_modeset_acquire_ctx;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 64usize);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// This can never be returned, but it makes the compiler happy
-*__slate_slot_1 = ERR_PTR(22i32.wrapping_neg() as i64) as *mut drm_atomic_commit;
-if !drm_drv_uses_atomic_modeset(dev) {
-mutex_lock(core::ptr::addr_of_mut!((*dev).mode_config.mutex));
-}
-drm_modeset_acquire_init(core::ptr::addr_of_mut!(*__slate_slot_2), 0u32);
-loop {
-*__slate_slot_0 = drm_modeset_lock_all_ctx(dev, core::ptr::addr_of_mut!(*__slate_slot_2));
-if *__slate_slot_0 == 0 {
-*__slate_slot_1 = drm_atomic_helper_duplicate_state(dev, core::ptr::addr_of_mut!(*__slate_slot_2));
-if !IS_ERR(*__slate_slot_1 as *const ()) {
-*__slate_slot_0 = drm_atomic_helper_disable_all(dev, core::ptr::addr_of_mut!(*__slate_slot_2));
-if *__slate_slot_0 < 0 {
-drm_atomic_commit_put(*__slate_slot_1);
-*__slate_slot_1 = ERR_PTR(*__slate_slot_0 as i64) as *mut drm_atomic_commit;
-}
-}
-}
-if *__slate_slot_0 == 35i32.wrapping_neg() {
-*__slate_slot_0 = drm_modeset_backoff(core::ptr::addr_of_mut!(*__slate_slot_2));
-if *__slate_slot_0 != 0 {
-break;
-}
-} else {
-break;
-}
-}
-drm_modeset_drop_locks(core::ptr::addr_of_mut!(*__slate_slot_2));
-drm_modeset_acquire_fini(core::ptr::addr_of_mut!(*__slate_slot_2));
-if !drm_drv_uses_atomic_modeset(dev) {
-mutex_unlock(core::ptr::addr_of_mut!((*dev).mode_config.mutex));
-}
-if *__slate_slot_0 != 0 {
-return ERR_PTR(*__slate_slot_0 as i64) as *mut drm_atomic_commit;
-} else {
-return *__slate_slot_1;
-}
-}
+    let mut ctx: drm_modeset_acquire_ctx = drm_modeset_acquire_ctx::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(ctx) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 64usize) };
+    }
+    let mut state: *mut drm_atomic_commit = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    // This can never be returned, but it makes the compiler happy
+    state = ERR_PTR(EINVAL.wrapping_neg() as i64) as *mut drm_atomic_commit;
+    if !drm_drv_uses_atomic_modeset(dev) {
+        unsafe { mutex_lock(core::ptr::addr_of_mut!((*dev).mode_config.mutex)) };
+    }
+    unsafe { drm_modeset_acquire_init(core::ptr::addr_of_mut!(ctx), 0u32) };
+    loop {
+        err = unsafe { drm_modeset_lock_all_ctx(dev, core::ptr::addr_of_mut!(ctx)) };
+        if err == 0 {
+            state = drm_atomic_helper_duplicate_state(dev, core::ptr::addr_of_mut!(ctx));
+            if !IS_ERR(state as *const ()) {
+                err = drm_atomic_helper_disable_all(dev, core::ptr::addr_of_mut!(ctx));
+                if err < 0 {
+                    drm_atomic_commit_put(state);
+                    state = ERR_PTR(err as i64) as *mut drm_atomic_commit;
+                }
+            }
+        }
+        if err == -35 {
+            err = unsafe { drm_modeset_backoff(core::ptr::addr_of_mut!(ctx)) };
+            if err == 0 {
+                continue;
+            }
+        }
+        break;
+    }
+    unsafe { drm_modeset_drop_locks(core::ptr::addr_of_mut!(ctx)) };
+    unsafe { drm_modeset_acquire_fini(core::ptr::addr_of_mut!(ctx)) };
+    if !drm_drv_uses_atomic_modeset(dev) {
+        unsafe { mutex_unlock(core::ptr::addr_of_mut!((*dev).mode_config.mutex)) };
+    }
+    if err != 0 {
+        return ERR_PTR(err as i64) as *mut drm_atomic_commit;
+    }
+    state
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_suspend_680: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device) -> *mut drm_atomic_commit>, *mut ()>(Some(drm_atomic_helper_suspend)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_suspend_680: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device) -> *mut drm_atomic_commit>, *mut ()>(
+        Some(drm_atomic_helper_suspend),
+    )
+};
 
 /// drm_atomic_helper_commit_duplicated_state - commit duplicated state
 /// @state: duplicated atomic state to commit
@@ -18641,89 +20467,121 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_suspend_680: *mut () = unsa
 /// drm_atomic_helper_suspend()
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_commit_duplicated_state")]
-extern "C" fn drm_atomic_helper_commit_duplicated_state(state: *mut drm_atomic_commit, ctx: *mut drm_modeset_acquire_ctx) -> i32 {
-let mut i: i32 = 0;
-let mut ret: i32 = 0;
-let mut plane: *mut drm_plane = unsafe { core::mem::zeroed() };
-let mut colorop: *mut drm_colorop = unsafe { core::mem::zeroed() };
-let mut connector: *mut drm_connector = unsafe { core::mem::zeroed() };
-let mut crtc: *mut drm_crtc = unsafe { core::mem::zeroed() };
-unsafe {
-(*state).acquire_ctx = ctx;
-}
-while i < unsafe { (*(*state).dev).mode_config.num_colorop } {
-let __v0: bool = if !unsafe { (*unsafe { (*state).colorops }.wrapping_offset(i as isize)).ptr }.is_null() {
-colorop = unsafe { (*unsafe { (*state).colorops }.wrapping_offset(i as isize)).ptr };
-let new_colorop_state: *mut drm_colorop_state = unsafe { (*unsafe { (*state).colorops }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v0 {
-unsafe {
-(*unsafe { (*state).colorops }.wrapping_offset(i as isize)).old_state = (*colorop).state;
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
-let __v5: bool = if !unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr }.is_null() {
-plane = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).ptr };
-let new_plane_state: *mut drm_plane_state = unsafe { (*unsafe { (*state).planes }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v5 {
-unsafe {
-(*unsafe { (*state).planes }.wrapping_offset(i as isize)).old_state = (*plane).state;
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
-let __v10: bool = if !unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr }.is_null() {
-crtc = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).ptr };
-let new_crtc_state: *mut drm_crtc_state = unsafe { (*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v10 {
-unsafe {
-(*unsafe { (*state).crtcs }.wrapping_offset(i as isize)).old_state = (*crtc).state;
-}
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < unsafe { (*state).num_connector } {
-let __v15: bool = if !unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr }.is_null() {
-connector = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).ptr };
-let new_conn_state: *mut drm_connector_state = unsafe { (*unsafe { (*state).connectors }.wrapping_offset(i as isize)).new_state };
-true
-} else {
-false
-};
-if __v15 {
-unsafe {
-(*unsafe { (*state).connectors }.wrapping_offset(i as isize)).old_state = (*connector).state;
-}
-}
-i = i.wrapping_add(1);
-}
-ret = unsafe { drm_atomic_commit(state) };
-unsafe {
-(*state).acquire_ctx = core::ptr::null_mut::<drm_modeset_acquire_ctx>();
-}
-ret
+extern "C" fn drm_atomic_helper_commit_duplicated_state(
+    state: *mut drm_atomic_commit,
+    ctx: *mut drm_modeset_acquire_ctx,
+) -> i32 {
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    let mut plane: *mut drm_plane = core::ptr::null_mut();
+    let mut new_plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut colorop: *mut drm_colorop = core::ptr::null_mut();
+    let mut new_colorop_state: *mut drm_colorop_state = core::ptr::null_mut();
+    let mut connector: *mut drm_connector = core::ptr::null_mut();
+    let mut new_conn_state: *mut drm_connector_state = core::ptr::null_mut();
+    let mut crtc: *mut drm_crtc = core::ptr::null_mut();
+    let mut new_crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    unsafe {
+        (*state).acquire_ctx = ctx;
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_colorop } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).colorops.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                colorop = unsafe {
+                    (*(*state).colorops.wrapping_offset(i as isize)).ptr
+                };
+                colorop;
+                new_colorop_state = unsafe {
+                    (*(*state).colorops.wrapping_offset(i as isize)).new_state
+                };
+                new_colorop_state;
+                true
+            }) {} else {
+            unsafe {
+                (*(*state).colorops.wrapping_offset(i as isize)).old_state = (*colorop).state;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_total_plane } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                plane = unsafe { (*(*state).planes.wrapping_offset(i as isize)).ptr };
+                plane;
+                new_plane_state = unsafe {
+                    (*(*state).planes.wrapping_offset(i as isize)).new_state
+                };
+                new_plane_state;
+                true
+            }) {} else {
+            unsafe {
+                (*(*state).planes.wrapping_offset(i as isize)).old_state = (*plane).state;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*(*state).dev).mode_config.num_crtc } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                crtc = unsafe { (*(*state).crtcs.wrapping_offset(i as isize)).ptr };
+                crtc;
+                new_crtc_state = unsafe {
+                    (*(*state).crtcs.wrapping_offset(i as isize)).new_state
+                };
+                new_crtc_state;
+                true
+            }) {} else {
+            unsafe {
+                (*(*state).crtcs.wrapping_offset(i as isize)).old_state = (*crtc).state;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < unsafe { (*state).num_connector } {
+        if !(!::slate_support::opaque_is_null(
+            unsafe { (*(*state).connectors.wrapping_offset(i as isize)).ptr },
+        )
+            && {
+                connector = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).ptr
+                };
+                connector;
+                new_conn_state = unsafe {
+                    (*(*state).connectors.wrapping_offset(i as isize)).new_state
+                };
+                new_conn_state;
+                true
+            }) {} else {
+            unsafe {
+                (*(*state).connectors.wrapping_offset(i as isize)).old_state = (*connector).state;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    ret = unsafe { drm_atomic_commit(state) };
+    unsafe {
+        (*state).acquire_ctx = core::ptr::null_mut::<drm_modeset_acquire_ctx>();
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_duplicated_state_681: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(Some(drm_atomic_helper_commit_duplicated_state)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_duplicated_state_681: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_atomic_commit, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_commit_duplicated_state),
+    )
+};
 
 /// drm_atomic_helper_resume - subsystem-level resume helper
 /// @dev: DRM device
@@ -18741,81 +20599,96 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_commit_duplicated_state_681
 /// drm_atomic_helper_suspend()
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_resume")]
-extern "C" fn drm_atomic_helper_resume(dev: *mut drm_device, state: *mut drm_atomic_commit) -> i32 {
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut ctx: core::mem::MaybeUninit<drm_modeset_acquire_ctx> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut drm_modeset_acquire_ctx = core::ptr::addr_of_mut!(ctx) as *mut drm_modeset_acquire_ctx;
-unsafe {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 64usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-drm_mode_config_reset(dev);
-if !drm_drv_uses_atomic_modeset(dev) {
-mutex_lock(core::ptr::addr_of_mut!((*dev).mode_config.mutex));
-}
-drm_modeset_acquire_init(core::ptr::addr_of_mut!(*__slate_slot_1), 0u32);
-loop {
-*__slate_slot_0 = drm_modeset_lock_all_ctx(dev, core::ptr::addr_of_mut!(*__slate_slot_1));
-if *__slate_slot_0 == 0 {
-*__slate_slot_0 = drm_atomic_helper_commit_duplicated_state(state, core::ptr::addr_of_mut!(*__slate_slot_1));
-}
-if *__slate_slot_0 == 35i32.wrapping_neg() {
-*__slate_slot_0 = drm_modeset_backoff(core::ptr::addr_of_mut!(*__slate_slot_1));
-if *__slate_slot_0 != 0 {
-break;
-}
-} else {
-break;
-}
-}
-drm_modeset_drop_locks(core::ptr::addr_of_mut!(*__slate_slot_1));
-drm_modeset_acquire_fini(core::ptr::addr_of_mut!(*__slate_slot_1));
-if !drm_drv_uses_atomic_modeset(dev) {
-mutex_unlock(core::ptr::addr_of_mut!((*dev).mode_config.mutex));
-}
-drm_atomic_commit_put(state);
-return *__slate_slot_0;
-}
+extern "C" fn drm_atomic_helper_resume(
+    dev: *mut drm_device,
+    state: *mut drm_atomic_commit,
+) -> i32 {
+    let mut ctx: drm_modeset_acquire_ctx = drm_modeset_acquire_ctx::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(ctx) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 64usize) };
+    }
+    let mut err: i32 = 0;
+    unsafe { drm_mode_config_reset(dev) };
+    if !drm_drv_uses_atomic_modeset(dev) {
+        unsafe { mutex_lock(core::ptr::addr_of_mut!((*dev).mode_config.mutex)) };
+    }
+    unsafe { drm_modeset_acquire_init(core::ptr::addr_of_mut!(ctx), 0u32) };
+    loop {
+        err = unsafe { drm_modeset_lock_all_ctx(dev, core::ptr::addr_of_mut!(ctx)) };
+        if err == 0 {
+            err = drm_atomic_helper_commit_duplicated_state(
+                state,
+                core::ptr::addr_of_mut!(ctx),
+            );
+        }
+        if err == -35 {
+            err = unsafe { drm_modeset_backoff(core::ptr::addr_of_mut!(ctx)) };
+            if err == 0 {
+                continue;
+            }
+        }
+        break;
+    }
+    unsafe { drm_modeset_drop_locks(core::ptr::addr_of_mut!(ctx)) };
+    unsafe { drm_modeset_acquire_fini(core::ptr::addr_of_mut!(ctx)) };
+    if !drm_drv_uses_atomic_modeset(dev) {
+        unsafe { mutex_unlock(core::ptr::addr_of_mut!((*dev).mode_config.mutex)) };
+    }
+    drm_atomic_commit_put(state);
+    err
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_resume_682: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(Some(drm_atomic_helper_resume)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_resume_682: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, *mut drm_atomic_commit) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_resume),
+    )
+};
 
-fn page_flip_common(state: *mut drm_atomic_commit, crtc: *mut drm_crtc, fb: *mut drm_framebuffer, event: *mut drm_pending_vblank_event, flags: u32) -> i32 {
-let plane: *mut drm_plane = unsafe { (*crtc).primary };
-let mut ret: i32 = 0;
-let crtc_state: *mut drm_crtc_state = unsafe { drm_atomic_get_crtc_state(state, crtc) };
-if IS_ERR(crtc_state as *const ()) {
-return PTR_ERR(crtc_state as *const ()) as i32;
-}
-unsafe {
-(*crtc_state).event = event;
-}
-unsafe {
-(*crtc_state).async_flip = flags & 2 != 0;
-}
-let plane_state: *mut drm_plane_state = unsafe { drm_atomic_get_plane_state(state, plane) };
-if IS_ERR(plane_state as *const ()) {
-return PTR_ERR(plane_state as *const ()) as i32;
-}
-ret = unsafe { drm_atomic_set_crtc_for_plane(plane_state, crtc) };
-if ret != 0 {
-return ret;
-}
-unsafe { drm_atomic_set_fb_for_plane(plane_state, fb) };
-// Make sure we don't accidentally do a full modeset.
-unsafe {
-let __t0 = false;
-(*state).__slate_bits_0.__set_allow_modeset(__t0);
-}
-if !unsafe { (*crtc_state).active } {
-unsafe { __drm_dev_dbg(core::ptr::null_mut::<_ddebug>(), __drm_to_dev((*crtc).dev as *const drm_device) as *const device, 4u32, c"[CRTC:%d:%s] disabled, rejecting legacy flip\n".as_ptr() as *const u8, (*crtc).base.id, (*crtc).name) };
-return 22i32.wrapping_neg();
-}
-ret
+fn page_flip_common(
+    state: *mut drm_atomic_commit,
+    crtc: *mut drm_crtc,
+    fb: *mut drm_framebuffer,
+    event: *mut drm_pending_vblank_event,
+    flags: u32,
+) -> i32 {
+    let plane: *mut drm_plane = unsafe { (*crtc).primary };
+    let mut plane_state: *mut drm_plane_state = core::ptr::null_mut();
+    let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    crtc_state = unsafe { drm_atomic_get_crtc_state(state, crtc) };
+    if IS_ERR(crtc_state as *const ()) {
+        return PTR_ERR(crtc_state as *const ()) as i32;
+    }
+    unsafe {
+        (*crtc_state).event = event;
+        (*crtc_state).async_flip = flags & (DRM_MODE_PAGE_FLIP_ASYNC as u32) != 0;
+    }
+    plane_state = unsafe { drm_atomic_get_plane_state(state, plane) };
+    if IS_ERR(plane_state as *const ()) {
+        return PTR_ERR(plane_state as *const ()) as i32;
+    }
+    ret = unsafe { drm_atomic_set_crtc_for_plane(plane_state, crtc) };
+    if ret != 0 {
+        return ret;
+    }
+    unsafe { drm_atomic_set_fb_for_plane(plane_state, fb) };
+    // Make sure we don't accidentally do a full modeset.
+    unsafe { (*state).__slate_bits_0.__set_allow_modeset(false) };
+    if !unsafe { (*crtc_state).active } {
+        unsafe {
+            drm_dbg_atomic!(
+                (*crtc).dev,
+                c"[CRTC:%d:%s] disabled, rejecting legacy flip\n".as_ptr() as *mut u8,
+                (*crtc).base.id,
+                (*crtc).name
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    ret
 }
 
 /// drm_atomic_helper_page_flip - execute a legacy page flip
@@ -18835,33 +20708,38 @@ ret
 /// drm_atomic_helper_page_flip_target()
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_page_flip")]
-extern "C" fn drm_atomic_helper_page_flip(crtc: *mut drm_crtc, fb: *mut drm_framebuffer, event: *mut drm_pending_vblank_event, flags: u32, ctx: *mut drm_modeset_acquire_ctx) -> i32 {
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut state: core::mem::MaybeUninit<*mut drm_atomic_commit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut drm_atomic_commit = core::ptr::addr_of_mut!(state) as *mut *mut drm_atomic_commit;
-unsafe {
-let plane: *mut drm_plane = (*crtc).primary;
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ret = 0;
-*__slate_slot_1 = drm_atomic_commit_alloc((*plane).dev);
-if (*__slate_slot_1).is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*(*__slate_slot_1)).acquire_ctx = ctx;
-ret = page_flip_common(*__slate_slot_1, crtc, fb, event, flags);
-if ret == 0 {
-ret = drm_atomic_nonblocking_commit(*__slate_slot_1);
-}
-drm_atomic_commit_put(*__slate_slot_1);
-return ret;
-}
-}
+extern "C" fn drm_atomic_helper_page_flip(
+    crtc: *mut drm_crtc,
+    fb: *mut drm_framebuffer,
+    event: *mut drm_pending_vblank_event,
+    flags: u32,
+    ctx: *mut drm_modeset_acquire_ctx,
+) -> i32 {
+    let plane: *mut drm_plane = unsafe { (*crtc).primary };
+    let mut state: *mut drm_atomic_commit = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    state = unsafe { drm_atomic_commit_alloc((*plane).dev) };
+    if ::slate_support::opaque_is_null(state) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*state).acquire_ctx = ctx;
+    }
+    ret = page_flip_common(state, crtc, fb, event, flags);
+    if ret == 0 {
+        ret = unsafe { drm_atomic_nonblocking_commit(state) };
+    }
+    drm_atomic_commit_put(state);
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_page_flip_683: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc, *mut drm_framebuffer, *mut drm_pending_vblank_event, u32, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(Some(drm_atomic_helper_page_flip)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_page_flip_683: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc, *mut drm_framebuffer, *mut drm_pending_vblank_event, u32, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_page_flip),
+    )
+};
 
 /// drm_atomic_helper_page_flip_target - do page flip on target vblank period.
 /// @crtc: DRM CRTC
@@ -18879,62 +20757,78 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_page_flip_683: *mut () = un
 /// Returns 0 on success, negative errno numbers on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_page_flip_target")]
-extern "C" fn drm_atomic_helper_page_flip_target(crtc: *mut drm_crtc, fb: *mut drm_framebuffer, event: *mut drm_pending_vblank_event, flags: u32, target: u32, ctx: *mut drm_modeset_acquire_ctx) -> i32 {
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut crtc_state: core::mem::MaybeUninit<*mut drm_crtc_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut drm_crtc_state = core::ptr::addr_of_mut!(crtc_state) as *mut *mut drm_crtc_state;
-let mut state: core::mem::MaybeUninit<*mut drm_atomic_commit> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut drm_atomic_commit = core::ptr::addr_of_mut!(state) as *mut *mut drm_atomic_commit;
-unsafe {
-let plane: *mut drm_plane = (*crtc).primary;
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ret = 0;
-*__slate_slot_5 = drm_atomic_commit_alloc((*plane).dev);
-if (*__slate_slot_5).is_null() {
-return 12i32.wrapping_neg();
-} else {
-(*(*__slate_slot_5)).acquire_ctx = ctx;
-ret = page_flip_common(*__slate_slot_5, crtc, fb, event, flags);
-if ret == 0 {
-*__slate_slot_4 = drm_atomic_get_new_crtc_state(*__slate_slot_5 as *const drm_atomic_commit, crtc);
-__ret_warn_on = (*__slate_slot_4).is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-core::arch::asm!("684: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 684b - ., 3; .popsection\n# {0}", const 684 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_atomic_helper_page_flip_target_7, sym __slate_asm_string_drm_atomic_helper_page_flip_target_8, const 4058 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("685: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 685b - ., 4; .popsection\n# {0}", const 685 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v2: i64 = (__ret_warn_on != 0) as i64;
-if __v2 != 0 {
-ret = 22i32.wrapping_neg();
-} else {
-(*(*__slate_slot_4)).target_vblank = target;
-ret = drm_atomic_nonblocking_commit(*__slate_slot_5);
-}
-}
-drm_atomic_commit_put(*__slate_slot_5);
-return ret;
-}
-}
+extern "C" fn drm_atomic_helper_page_flip_target(
+    crtc: *mut drm_crtc,
+    fb: *mut drm_framebuffer,
+    event: *mut drm_pending_vblank_event,
+    flags: u32,
+    target: u32,
+    ctx: *mut drm_modeset_acquire_ctx,
+) -> i32 {
+    let plane: *mut drm_plane = unsafe { (*crtc).primary };
+    let mut state: *mut drm_atomic_commit = core::ptr::null_mut();
+    let mut crtc_state: *mut drm_crtc_state = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    state = unsafe { drm_atomic_commit_alloc((*plane).dev) };
+    if ::slate_support::opaque_is_null(state) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*state).acquire_ctx = ctx;
+    }
+    ret = page_flip_common(state, crtc, fb, event, flags);
+    if ret == 0 {
+        crtc_state = drm_atomic_get_new_crtc_state(
+            state as *const drm_atomic_commit,
+            crtc,
+        );
+        let mut __v0: i64;
+        let __ret_warn_on: i32 = ::slate_support::opaque_is_null(crtc_state) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "684: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 684b - ., 3; .popsection\n# {0}",
+                    const 684i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_drm_atomic_helper_page_flip_target_1,
+                    sym __slate_asm_string_drm_atomic_helper_page_flip_target_2,
+                    const 4058i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "685: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 685b - ., 4; .popsection\n# {0}",
+                    const 685i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        __v0 = (__ret_warn_on != 0) as i64;
+        if __v0 != 0 {
+            ret = EINVAL.wrapping_neg();
+        } else {
+            unsafe {
+                (*crtc_state).target_vblank = target;
+            }
+            ret = unsafe { drm_atomic_nonblocking_commit(state) };
+        }
+    }
+    drm_atomic_commit_put(state);
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_page_flip_target_686: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc, *mut drm_framebuffer, *mut drm_pending_vblank_event, u32, u32, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(Some(drm_atomic_helper_page_flip_target)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_page_flip_target_686: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_crtc, *mut drm_framebuffer, *mut drm_pending_vblank_event, u32, u32, *mut drm_modeset_acquire_ctx) -> i32>, *mut ()>(
+        Some(drm_atomic_helper_page_flip_target),
+    )
+};
 
 /// drm_atomic_helper_bridge_propagate_bus_fmt() - Propagate output format to
 /// 						  the input end of a bridge
@@ -18955,49 +20849,82 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_page_flip_target_686: *mut 
 /// failed
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_atomic_helper.drm_atomic_helper_bridge_propagate_bus_fmt")]
-extern "C" fn drm_atomic_helper_bridge_propagate_bus_fmt(bridge: *mut drm_bridge, bridge_state: *mut drm_bridge_state, crtc_state: *mut drm_crtc_state, conn_state: *mut drm_connector_state, output_fmt: u32, num_input_fmts: *mut u32) -> *mut u32 {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __v0: *mut u32;
-let __obj_size: u64 = size_mul(core::mem::size_of::<u32>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut u32;
-let input_fmts: *mut u32 = __v0;
-if input_fmts.is_null() {
-unsafe {
-*num_input_fmts = 0;
-}
-return core::ptr::null_mut::<u32>();
-}
-unsafe {
-*num_input_fmts = 1;
-}
-unsafe {
-*input_fmts.wrapping_offset(0 as isize) = output_fmt;
-}
-input_fmts
+extern "C" fn drm_atomic_helper_bridge_propagate_bus_fmt(
+    bridge: *mut drm_bridge,
+    bridge_state: *mut drm_bridge_state,
+    crtc_state: *mut drm_crtc_state,
+    conn_state: *mut drm_connector_state,
+    output_fmt: u32,
+    num_input_fmts: *mut u32,
+) -> *mut u32 {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut input_fmts: *mut u32 = core::ptr::null_mut();
+    let mut __v0: *mut u32;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<u32>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut u32;
+    input_fmts = __v0;
+    if ::slate_support::opaque_is_null(input_fmts) {
+        unsafe {
+            *num_input_fmts = 0;
+        }
+        return core::ptr::null_mut::<u32>();
+    }
+    unsafe {
+        *num_input_fmts = 1;
+        *input_fmts.wrapping_offset(0 as isize) = output_fmt;
+    }
+    input_fmts
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_bridge_propagate_bus_fmt_687: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_bridge, *mut drm_bridge_state, *mut drm_crtc_state, *mut drm_connector_state, u32, *mut u32) -> *mut u32>, *mut ()>(Some(drm_atomic_helper_bridge_propagate_bus_fmt)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_bridge_propagate_bus_fmt_687: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_bridge, *mut drm_bridge_state, *mut drm_crtc_state, *mut drm_connector_state, u32, *mut u32) -> *mut u32>, *mut ()>(
+        Some(drm_atomic_helper_bridge_propagate_bus_fmt),
+    )
+};
 
 // drm_atomic_helper_bridge_get_hdmi_output_bus_fmts - helper implementing
 //                                           atomic_get_output_bus_fmts for HDMI
@@ -19016,176 +20943,180 @@ static mut __UNIQUE_ID_addressable_drm_atomic_helper_bridge_propagate_bus_fmt_68
 // chosen HDMI output bits per compoennt, or %NULL if it fails to allocate one.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_atomic_helper_bridge_get_hdmi_output_bus_fmts_689: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_bridge, *mut drm_bridge_state, *mut drm_crtc_state, *mut drm_connector_state, *mut u32) -> *mut u32>, *mut ()>(Some(drm_atomic_helper_bridge_get_hdmi_output_bus_fmts)) };
+static mut __UNIQUE_ID_addressable_drm_atomic_helper_bridge_get_hdmi_output_bus_fmts_689: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_bridge, *mut drm_bridge_state, *mut drm_crtc_state, *mut drm_connector_state, *mut u32) -> *mut u32>, *mut ()>(
+        Some(drm_atomic_helper_bridge_get_hdmi_output_bus_fmts),
+    )
+};
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_drm_atomic_helper_async_commit_13: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_async_commit_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_async_commit_14: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_async_commit_1: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_async_commit_18: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_async_commit_10: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_async_commit_19: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_async_commit_11: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_async_commit_23: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_async_commit_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_async_commit_24: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_async_commit_3: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_async_commit_28: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_async_commit_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_async_commit_29: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_async_commit_5: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_async_commit_3: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_async_commit_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_async_commit_4: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_async_commit_7: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
 static __slate_asm_string_drm_atomic_helper_async_commit_8: [u8; 1] = *b"\0";
 
 static __slate_asm_string_drm_atomic_helper_async_commit_9: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_check_modeset_12: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_check_modeset_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_check_modeset_13: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_check_modeset_2: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_check_modeset_23: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_check_modeset_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_check_modeset_24: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_check_modeset_5: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_check_plane_state_1: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_check_plane_state_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_check_plane_state_2: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_check_plane_state_1: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_check_plane_state_6: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_check_plane_state_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_check_plane_state_7: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_check_plane_state_4: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_check_planes_4: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_check_planes_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_check_planes_5: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_check_planes_1: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_10: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_16: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_2: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_17: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_3: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_5: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_4: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_9: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_commit_cleanup_done_7: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_crtc_disable_13: [u8; 45] = *b"driver forgot to call drm_crtc_vblank_off()\n\0";
+static __slate_asm_string_drm_atomic_helper_commit_crtc_disable_3: [u8; 40] = *b"driver disabled vblank in self-refresh\n\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_crtc_disable_14: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_commit_crtc_disable_4: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_crtc_disable_7: [u8; 40] = *b"driver disabled vblank in self-refresh\n\0";
+static __slate_asm_string_drm_atomic_helper_commit_crtc_disable_7: [u8; 45] = *b"driver forgot to call drm_crtc_vblank_off()\n\0";
 
 static __slate_asm_string_drm_atomic_helper_commit_crtc_disable_8: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_disable_6: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_disable_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_disable_7: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_disable_3: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_post_disable_6: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_post_disable_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_post_disable_7: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_commit_encoder_bridge_post_disable_3: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_hw_done_5: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_commit_hw_done_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_hw_done_6: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_commit_hw_done_2: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_planes_on_crtc_5: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_commit_planes_on_crtc_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_planes_on_crtc_6: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_commit_planes_on_crtc_3: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_writebacks_4: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_commit_writebacks_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_commit_writebacks_5: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_commit_writebacks_2: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_disable_planes_on_crtc_3: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_disable_planes_on_crtc_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_disable_planes_on_crtc_4: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_disable_planes_on_crtc_3: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_page_flip_target_7: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_page_flip_target_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_page_flip_target_8: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_page_flip_target_2: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
 static __slate_asm_string_drm_atomic_helper_plane_changed_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string_drm_atomic_helper_plane_changed_2: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_plane_changed_6: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_plane_changed_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_plane_changed_7: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_plane_changed_5: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_prepare_planes_34: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_prepare_planes_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_prepare_planes_35: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_prepare_planes_3: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_swap_state_19: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_swap_state_10: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_swap_state_20: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_swap_state_12: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_swap_state_30: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_swap_state_13: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_swap_state_31: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_swap_state_15: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_swap_state_41: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_swap_state_16: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_swap_state_42: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_swap_state_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_swap_state_52: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_swap_state_4: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_swap_state_53: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_swap_state_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_swap_state_60: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_swap_state_7: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_swap_state_61: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_swap_state_9: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_17: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_18: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_1: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_4: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_5: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_5: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_update_legacy_modeset_state_6: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_wait_for_fences_4: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_helper_wait_for_fences_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_helper_wait_for_fences_5: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_wait_for_fences_2: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_helper_wait_for_vblanks_35: [u8; 36] = *b"[CRTC:%d:%s] vblank wait timed out\n\0";
+static __slate_asm_string_drm_atomic_helper_wait_for_vblanks_11: [u8; 36] = *b"[CRTC:%d:%s] vblank wait timed out\n\0";
 
-static __slate_asm_string_drm_atomic_helper_wait_for_vblanks_36: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_drm_atomic_helper_wait_for_vblanks_12: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_drm_atomic_plane_disabling_1: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_plane_disabling_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_plane_disabling_2: [u8; 61] = *b"/home/takashi/c-corpus/linux/include/drm/drm_atomic_helper.h\0";
+static __slate_asm_string_drm_atomic_plane_disabling_1: [u8; 61] = *b"/home/takashi/c-corpus/linux/include/drm/drm_atomic_helper.h\0";
 
-static __slate_asm_string_drm_atomic_plane_enabling_1: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_atomic_plane_enabling_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_atomic_plane_enabling_2: [u8; 61] = *b"/home/takashi/c-corpus/linux/include/drm/drm_atomic_helper.h\0";
+static __slate_asm_string_drm_atomic_plane_enabling_1: [u8; 61] = *b"/home/takashi/c-corpus/linux/include/drm/drm_atomic_helper.h\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
 
-static __slate_asm_string_ktime_divns_1: [u8; 1] = *b"\0";
+static __slate_asm_string_ktime_divns_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_ktime_divns_2: [u8; 51] = *b"/home/takashi/c-corpus/linux/include/linux/ktime.h\0";
+static __slate_asm_string_ktime_divns_1: [u8; 51] = *b"/home/takashi/c-corpus/linux/include/linux/ktime.h\0";
 
-static __slate_asm_string_mode_fixup_8: [u8; 1] = *b"\0";
+static __slate_asm_string_mode_fixup_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_mode_fixup_9: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_mode_fixup_2: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_set_best_encoder_1: [u8; 1] = *b"\0";
+static __slate_asm_string_set_best_encoder_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_set_best_encoder_10: [u8; 1] = *b"\0";
+static __slate_asm_string_set_best_encoder_1: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
 
-static __slate_asm_string_set_best_encoder_11: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_set_best_encoder_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_set_best_encoder_2: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";
+static __slate_asm_string_set_best_encoder_4: [u8; 65] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_atomic_helper.c\0";

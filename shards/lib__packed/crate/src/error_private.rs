@@ -281,127 +281,207 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ZSTD_error_no_error: u32 = 0;
+
+const ZSTD_error_GENERIC: u32 = 1;
+
+const ZSTD_error_prefix_unknown: u32 = 10;
+
+const ZSTD_error_version_unsupported: u32 = 12;
+
+const ZSTD_error_frameParameter_unsupported: u32 = 14;
+
+const ZSTD_error_frameParameter_windowTooLarge: u32 = 16;
+
+const ZSTD_error_corruption_detected: u32 = 20;
+
+const ZSTD_error_checksum_wrong: u32 = 22;
+
+const ZSTD_error_literals_headerWrong: u32 = 24;
+
+const ZSTD_error_dictionary_corrupted: u32 = 30;
+
+const ZSTD_error_dictionary_wrong: u32 = 32;
+
+const ZSTD_error_dictionaryCreation_failed: u32 = 34;
+
+const ZSTD_error_parameter_unsupported: u32 = 40;
+
+const ZSTD_error_parameter_combination_unsupported: u32 = 41;
+
+const ZSTD_error_parameter_outOfBound: u32 = 42;
+
+const ZSTD_error_tableLog_tooLarge: u32 = 44;
+
+const ZSTD_error_maxSymbolValue_tooLarge: u32 = 46;
+
+const ZSTD_error_maxSymbolValue_tooSmall: u32 = 48;
+
+const ZSTD_error_cannotProduce_uncompressedBlock: u32 = 49;
+
+const ZSTD_error_stabilityCondition_notRespected: u32 = 50;
+
+const ZSTD_error_stage_wrong: u32 = 60;
+
+const ZSTD_error_init_missing: u32 = 62;
+
+const ZSTD_error_memory_allocation: u32 = 64;
+
+const ZSTD_error_workSpace_tooSmall: u32 = 66;
+
+const ZSTD_error_dstSize_tooSmall: u32 = 70;
+
+const ZSTD_error_srcSize_wrong: u32 = 72;
+
+const ZSTD_error_dstBuffer_null: u32 = 74;
+
+const ZSTD_error_noForwardProgress_destFull: u32 = 80;
+
+const ZSTD_error_noForwardProgress_inputEmpty: u32 = 82;
+
+const ZSTD_error_frameIndex_tooLarge: u32 = 100;
+
+const ZSTD_error_seekableIO: u32 = 102;
+
+const ZSTD_error_dstBuffer_wrong: u32 = 104;
+
+const ZSTD_error_srcBuffer_wrong: u32 = 105;
+
+const ZSTD_error_sequenceProducer_failed: u32 = 106;
+
+const ZSTD_error_externalSequences_invalid: u32 = 107;
+
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 // The purpose of this file is to have a single list of error strings embedded in binary
 #[unsafe(no_mangle)]
 extern "C" fn ERR_getErrorString(code: u32) -> *const u8 {
-match code as u32 {
-0 => {
-return c"No error detected".as_ptr() as *const u8;
-}
-1 => {
-return c"Error (generic)".as_ptr() as *const u8;
-}
-10 => {
-return c"Unknown frame descriptor".as_ptr() as *const u8;
-}
-12 => {
-return c"Version not supported".as_ptr() as *const u8;
-}
-14 => {
-return c"Unsupported frame parameter".as_ptr() as *const u8;
-}
-16 => {
-return c"Frame requires too much memory for decoding".as_ptr() as *const u8;
-}
-20 => {
-return c"Data corruption detected".as_ptr() as *const u8;
-}
-22 => {
-return c"Restored data doesn't match checksum".as_ptr() as *const u8;
-}
-24 => {
-return c"Header of Literals' block doesn't respect format specification".as_ptr() as *const u8;
-}
-40 => {
-return c"Unsupported parameter".as_ptr() as *const u8;
-}
-41 => {
-return c"Unsupported combination of parameters".as_ptr() as *const u8;
-}
-42 => {
-return c"Parameter is out of bound".as_ptr() as *const u8;
-}
-62 => {
-return c"Context should be init first".as_ptr() as *const u8;
-}
-64 => {
-return c"Allocation error : not enough memory".as_ptr() as *const u8;
-}
-66 => {
-return c"workSpace buffer is not large enough".as_ptr() as *const u8;
-}
-60 => {
-return c"Operation not authorized at current processing stage".as_ptr() as *const u8;
-}
-44 => {
-return c"tableLog requires too much memory : unsupported".as_ptr() as *const u8;
-}
-46 => {
-return c"Unsupported max Symbol Value : too large".as_ptr() as *const u8;
-}
-48 => {
-return c"Specified maxSymbolValue is too small".as_ptr() as *const u8;
-}
-49 => {
-return c"This mode cannot generate an uncompressed block".as_ptr() as *const u8;
-}
-50 => {
-return c"pledged buffer stability condition is not respected".as_ptr() as *const u8;
-}
-30 => {
-return c"Dictionary is corrupted".as_ptr() as *const u8;
-}
-32 => {
-return c"Dictionary mismatch".as_ptr() as *const u8;
-}
-34 => {
-return c"Cannot create Dictionary from provided samples".as_ptr() as *const u8;
-}
-70 => {
-return c"Destination buffer is too small".as_ptr() as *const u8;
-}
-72 => {
-return c"Src size is incorrect".as_ptr() as *const u8;
-}
-74 => {
-return c"Operation on NULL destination buffer".as_ptr() as *const u8;
-}
-80 => {
-return c"Operation made no progress over multiple calls, due to output buffer being full".as_ptr() as *const u8;
-}
-82 => {
-return c"Operation made no progress over multiple calls, due to input being empty".as_ptr() as *const u8;
-// following error codes are not stable and may be removed or changed in a future version
-}
-100 => {
-return c"Frame index is too large".as_ptr() as *const u8;
-}
-102 => {
-return c"An I/O error occurred when reading/seeking".as_ptr() as *const u8;
-}
-104 => {
-return c"Destination buffer is wrong".as_ptr() as *const u8;
-}
-105 => {
-return c"Source buffer is wrong".as_ptr() as *const u8;
-}
-106 => {
-return c"Block-level external sequence producer returned an error code".as_ptr() as *const u8;
-}
-107 => {
-return c"External sequences are not valid".as_ptr() as *const u8;
-}
-_ => {
-return unsafe { notErrorCode.0 };
-}
-}
-unsafe { core::mem::zeroed() }
+    match code {
+        ZSTD_error_no_error => {
+            return c"No error detected".as_ptr() as *const u8;
+        }
+        ZSTD_error_GENERIC => {
+            return c"Error (generic)".as_ptr() as *const u8;
+        }
+        ZSTD_error_prefix_unknown => {
+            return c"Unknown frame descriptor".as_ptr() as *const u8;
+        }
+        ZSTD_error_version_unsupported => {
+            return c"Version not supported".as_ptr() as *const u8;
+        }
+        ZSTD_error_frameParameter_unsupported => {
+            return c"Unsupported frame parameter".as_ptr() as *const u8;
+        }
+        ZSTD_error_frameParameter_windowTooLarge => {
+            return c"Frame requires too much memory for decoding".as_ptr() as *const u8;
+        }
+        ZSTD_error_corruption_detected => {
+            return c"Data corruption detected".as_ptr() as *const u8;
+        }
+        ZSTD_error_checksum_wrong => {
+            return c"Restored data doesn't match checksum".as_ptr() as *const u8;
+        }
+        ZSTD_error_literals_headerWrong => {
+            return c"Header of Literals' block doesn't respect format specification"
+                .as_ptr() as *const u8;
+        }
+        ZSTD_error_parameter_unsupported => {
+            return c"Unsupported parameter".as_ptr() as *const u8;
+        }
+        ZSTD_error_parameter_combination_unsupported => {
+            return c"Unsupported combination of parameters".as_ptr() as *const u8;
+        }
+        ZSTD_error_parameter_outOfBound => {
+            return c"Parameter is out of bound".as_ptr() as *const u8;
+        }
+        ZSTD_error_init_missing => {
+            return c"Context should be init first".as_ptr() as *const u8;
+        }
+        ZSTD_error_memory_allocation => {
+            return c"Allocation error : not enough memory".as_ptr() as *const u8;
+        }
+        ZSTD_error_workSpace_tooSmall => {
+            return c"workSpace buffer is not large enough".as_ptr() as *const u8;
+        }
+        ZSTD_error_stage_wrong => {
+            return c"Operation not authorized at current processing stage".as_ptr()
+                as *const u8;
+        }
+        ZSTD_error_tableLog_tooLarge => {
+            return c"tableLog requires too much memory : unsupported".as_ptr()
+                as *const u8;
+        }
+        ZSTD_error_maxSymbolValue_tooLarge => {
+            return c"Unsupported max Symbol Value : too large".as_ptr() as *const u8;
+        }
+        ZSTD_error_maxSymbolValue_tooSmall => {
+            return c"Specified maxSymbolValue is too small".as_ptr() as *const u8;
+        }
+        ZSTD_error_cannotProduce_uncompressedBlock => {
+            return c"This mode cannot generate an uncompressed block".as_ptr()
+                as *const u8;
+        }
+        ZSTD_error_stabilityCondition_notRespected => {
+            return c"pledged buffer stability condition is not respected".as_ptr()
+                as *const u8;
+        }
+        ZSTD_error_dictionary_corrupted => {
+            return c"Dictionary is corrupted".as_ptr() as *const u8;
+        }
+        ZSTD_error_dictionary_wrong => {
+            return c"Dictionary mismatch".as_ptr() as *const u8;
+        }
+        ZSTD_error_dictionaryCreation_failed => {
+            return c"Cannot create Dictionary from provided samples".as_ptr()
+                as *const u8;
+        }
+        ZSTD_error_dstSize_tooSmall => {
+            return c"Destination buffer is too small".as_ptr() as *const u8;
+        }
+        ZSTD_error_srcSize_wrong => {
+            return c"Src size is incorrect".as_ptr() as *const u8;
+        }
+        ZSTD_error_dstBuffer_null => {
+            return c"Operation on NULL destination buffer".as_ptr() as *const u8;
+        }
+        ZSTD_error_noForwardProgress_destFull => {
+            return c"Operation made no progress over multiple calls, due to output buffer being full"
+                .as_ptr() as *const u8;
+        }
+        ZSTD_error_noForwardProgress_inputEmpty => {
+            return c"Operation made no progress over multiple calls, due to input being empty"
+                .as_ptr() as *const u8;
+            // following error codes are not stable and may be removed or changed in a future version
+        }
+        ZSTD_error_frameIndex_tooLarge => {
+            return c"Frame index is too large".as_ptr() as *const u8;
+        }
+        ZSTD_error_seekableIO => {
+            return c"An I/O error occurred when reading/seeking".as_ptr() as *const u8;
+        }
+        ZSTD_error_dstBuffer_wrong => {
+            return c"Destination buffer is wrong".as_ptr() as *const u8;
+        }
+        ZSTD_error_srcBuffer_wrong => {
+            return c"Source buffer is wrong".as_ptr() as *const u8;
+        }
+        ZSTD_error_sequenceProducer_failed => {
+            return c"Block-level external sequence producer returned an error code"
+                .as_ptr() as *const u8;
+        }
+        ZSTD_error_externalSequences_invalid => {
+            return c"External sequences are not valid".as_ptr() as *const u8;
+        }
+        _ => {
+            return notErrorCode.0;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
-static notErrorCode: __SlateConst<*const u8> = __SlateConst((b"Unspecified error code\0".as_ptr() as *mut u8) as *const u8);
+static notErrorCode: __SlateConst<*const u8> = __SlateConst(
+    c"Unspecified error code".as_ptr() as *const u8,
+);

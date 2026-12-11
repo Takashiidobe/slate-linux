@@ -1805,206 +1805,337 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+const ACPI_CLEAR_STATUS: i32 = 1i32;
+
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9
+        );
+    };
 }
 
+const ACPI_DISABLE_EVENT: i32 = 0i32;
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+macro_rules! ACPI_ERROR {
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
+}
+
+const ACPI_EVENT_TYPE_FIXED: i32 = 1i32;
+
 macro_rules! ACPI_EXCEPTION {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
-unsafe { acpi_exception($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_exception(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__73 {
-() => {
-unsafe { acpi_ut_trace(38u32, c"acpi_ev_initialize_events".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__167 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                84u32,
+                c"acpi_ev_install_xrupt_handlers".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__252 {
-() => {
-unsafe { acpi_ut_trace(84u32, c"acpi_ev_install_xrupt_handlers".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__289 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                38u32,
+                c"acpi_ev_initialize_events".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
+
+const ACPI_INTERRUPT_NOT_HANDLED: i32 = 0x00i32;
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__30 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(65i32 as $type, c"acpi_ev_initialize_events".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_NUM_FIXED_EVENTS {
+    () => {
+        4i32.wrapping_add(1i32)
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__98 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(43i32 as $type, c"acpi_ev_initialize_events".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_REGISTER_PM1_ENABLE: i32 = 0x02i32;
+
+const ACPI_REGISTER_PM1_STATUS: i32 = 0x01i32;
+
+macro_rules! ACPI_TRACE_EXIT__61 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    65u32,
+                    c"acpi_ev_initialize_events".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__444 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(98i32 as $type, c"acpi_ev_install_xrupt_handlers".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__571 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(89i32 as $type, c"acpi_ev_install_xrupt_handlers".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__307 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    62u32,
+                    c"acpi_ev_initialize_events".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__654 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(111i32 as $type, c"acpi_ev_install_xrupt_handlers".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__1025 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(107i32 as $type, c"acpi_ev_install_xrupt_handlers".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__332 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    89u32,
+                    c"acpi_ev_install_xrupt_handlers".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1076 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(62i32 as $type, c"acpi_ev_initialize_events".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__545 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    107u32,
+                    c"acpi_ev_install_xrupt_handlers".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1130 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(55i32 as $type, c"acpi_ev_initialize_events".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__588 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    43u32,
+                    c"acpi_ev_initialize_events".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__597 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    98u32,
+                    c"acpi_ev_install_xrupt_handlers".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__787 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    111u32,
+                    c"acpi_ev_install_xrupt_handlers".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__1072 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    55u32,
+                    c"acpi_ev_initialize_events".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 macro_rules! return_ACPI_STATUS__387 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1025!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__545 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1076!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__545!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__605 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__571!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__745 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1130!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__416 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__61!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__779 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__98!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__846 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__30!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__438 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1072!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__904 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__444!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__441 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__787!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__924 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__654!(u32, $status);
+macro_rules! return_ACPI_STATUS__444 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__307!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__534 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__332!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__611 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__597!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1014 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__588!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2020,12 +2151,26 @@ unsafe extern "C" {
     fn acpi_write_bit_register(arg0: u32, arg1: u32) -> u32;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_exception(arg0: *const u8, arg1: u32, arg2: u32, arg3: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_hw_register_read(arg0: u32, arg1: *mut u32) -> u32;
     fn acpi_ut_get_event_name(arg0: u32) -> *const u8;
     fn acpi_ut_track_stack_ptr();
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ev_init_global_lock_handler() -> u32;
     fn acpi_ev_gpe_initialize() -> u32;
     fn acpi_ev_install_sci_handler() -> u32;
@@ -2038,7 +2183,6 @@ struct acpi_fixed_event_handler {
     context: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_fixed_event_info {
@@ -2047,7 +2191,6 @@ struct acpi_fixed_event_info {
     status_bit_mask: u16,
     enable_bit_mask: u16,
 }
-
 
 // To differentiate various internal objs
 // Parent op
@@ -2071,9 +2214,7 @@ struct acpi_fixed_event_info {
 // comments that at the end of a block but before ) or }
 // Filename associated with this node. Used for ASL/ASL+ converter
 // Parent filename associated with this node. Used for ASL/ASL+ converter
-// Register IDs
-// These are the full ACPI registers
-static _acpi_module_name: [u8; 8] = [101, 118, 101, 118, 101, 110, 116, 0];
+static _acpi_module_name: [u8; 8] = *b"evevent\0";
 
 // FUNCTION:    acpi_ev_initialize_events
 //
@@ -2084,27 +2225,36 @@ static _acpi_module_name: [u8; 8] = [101, 118, 101, 118, 101, 110, 116, 0];
 // DESCRIPTION: Initialize global data structures for ACPI events (Fixed, GPE)
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ev_initialize_events() -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__73!();
-// If Hardware Reduced flag is set, there are no fixed events
-if (unsafe { acpi_gbl_reduced_hardware }) != 0 {
-return_ACPI_STATUS__779!(0u32);
-}
-// Initialize the Fixed and General Purpose Events. This is done prior to
-// enabling SCIs to prevent interrupts from occurring before the handlers
-// are installed.
-status = acpi_ev_fixed_event_initialize();
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 53i32, status, c"Unable to initialize fixed events".as_ptr() as *mut u8);
-return_ACPI_STATUS__745!(status);
-}
-status = unsafe { acpi_ev_gpe_initialize() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 60i32, status, c"Unable to initialize general purpose events".as_ptr() as *mut u8);
-return_ACPI_STATUS__545!(status);
-}
-return_ACPI_STATUS__846!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__289!();
+    // If Hardware Reduced flag is set, there are no fixed events
+    if (unsafe { acpi_gbl_reduced_hardware }) != 0 {
+        return_ACPI_STATUS__1014!(AE_OK);
+    }
+    // Initialize the Fixed and General Purpose Events. This is done prior to
+    // enabling SCIs to prevent interrupts from occurring before the handlers
+    // are installed.
+    status = acpi_ev_fixed_event_initialize();
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            53i32,
+            status,
+            c"Unable to initialize fixed events".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__438!(status);
+    }
+    status = unsafe { acpi_ev_gpe_initialize() };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            60i32,
+            status,
+            c"Unable to initialize general purpose events".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__444!(status);
+    }
+    return_ACPI_STATUS__416!(status);
 }
 
 // FUNCTION:    acpi_ev_install_xrupt_handlers
@@ -2116,29 +2266,38 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Install interrupt handlers for the SCI and Global Lock
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ev_install_xrupt_handlers() -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__252!();
-// If Hardware Reduced flag is set, there is no ACPI h/w
-if (unsafe { acpi_gbl_reduced_hardware }) != 0 {
-return_ACPI_STATUS__605!(0u32);
-}
-// Install the SCI handler
-status = unsafe { acpi_ev_install_sci_handler() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 96i32, status, c"Unable to install System Control Interrupt handler".as_ptr() as *mut u8);
-return_ACPI_STATUS__904!(status);
-}
-// Install the handler for the Global Lock
-status = unsafe { acpi_ev_init_global_lock_handler() };
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 105i32, status, c"Unable to initialize Global Lock handler".as_ptr() as *mut u8);
-return_ACPI_STATUS__387!(status);
-}
-unsafe {
-acpi_gbl_events_initialized = true as u8;
-}
-return_ACPI_STATUS__924!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__167!();
+    // If Hardware Reduced flag is set, there is no ACPI h/w
+    if (unsafe { acpi_gbl_reduced_hardware }) != 0 {
+        return_ACPI_STATUS__534!(AE_OK);
+    }
+    // Install the SCI handler
+    status = unsafe { acpi_ev_install_sci_handler() };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            96i32,
+            status,
+            c"Unable to install System Control Interrupt handler".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__611!(status);
+    }
+    // Install the handler for the Global Lock
+    status = unsafe { acpi_ev_init_global_lock_handler() };
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            105i32,
+            status,
+            c"Unable to initialize Global Lock handler".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__387!(status);
+    }
+    unsafe {
+        acpi_gbl_events_initialized = true as u8;
+    }
+    return_ACPI_STATUS__441!(status);
 }
 
 // FUNCTION:    acpi_ev_fixed_event_initialize
@@ -2150,27 +2309,29 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Install the fixed event handlers and disable all fixed events.
 /// Local prototypes
 fn acpi_ev_fixed_event_initialize() -> u32 {
-// Initialize the structure that keeps track of fixed event handlers and
-// disable all of the fixed events.
-let mut i: u32 = 0;
-let mut status: u32 = 0;
-while i < 5u32 {
-unsafe {
-acpi_gbl_fixed_event_handlers[i as usize].handler = None;
-}
-unsafe {
-acpi_gbl_fixed_event_handlers[i as usize].context = core::ptr::null_mut::<()>();
-}
-// Disable the fixed event
-if ((unsafe { acpi_gbl_fixed_event_info[i as usize].enable_register_id }) as i32) != 255 {
-status = unsafe { acpi_write_bit_register(acpi_gbl_fixed_event_info[i as usize].enable_register_id as u32, 0u32) };
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-}
-i = i.wrapping_add(1);
-}
-0
+    let mut status: u32 = 0;
+    // Initialize the structure that keeps track of fixed event handlers and
+    // disable all of the fixed events.
+    for i in 0..ACPI_NUM_FIXED_EVENTS!() as u32 {
+        unsafe {
+            acpi_gbl_fixed_event_handlers[i as usize].handler = None;
+            acpi_gbl_fixed_event_handlers[i as usize].context = core::ptr::null_mut::<()>();
+        }
+        // Disable the fixed event
+        if (unsafe { acpi_gbl_fixed_event_info[i as usize].enable_register_id as i32 })
+            != 0xff {
+            status = unsafe {
+                acpi_write_bit_register(
+                    acpi_gbl_fixed_event_info[i as usize].enable_register_id as u32,
+                    ACPI_DISABLE_EVENT as u32,
+                )
+            };
+            if ACPI_FAILURE!(status) != 0 {
+                return status;
+            }
+        }
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_ev_fixed_event_detect
@@ -2182,46 +2343,67 @@ i = i.wrapping_add(1);
 // DESCRIPTION: Checks the PM status register for active fixed events
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ev_fixed_event_detect() -> u32 {
-let mut int_status: u32 = 0;
-let mut fixed_status: u32 = 0;
-let mut fixed_enable: u32 = 0;
-// Check for all possible Fixed Events and dispatch those that are active
-let mut i: u32 = 0;
-let mut status: u32 = 0;
-// Read the fixed feature status and enable registers, as all the cases
-// depend on their values. Ignore errors here.
-status = unsafe { acpi_hw_register_read(1u32, core::ptr::addr_of_mut!(fixed_status)) };
-status |= unsafe { acpi_hw_register_read(2u32, core::ptr::addr_of_mut!(fixed_enable)) };
-if ACPI_FAILURE!(status) != 0 {
-return int_status;
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(134217728u32, 4i32) {
-unsafe { acpi_debug_print(134217728u32, 188u32, c"acpi_ev_fixed_event_detect".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32, c"Fixed Event Block: Enable %08X Status %08X\n".as_ptr() as *const u8, fixed_enable, fixed_status) };
-}
-if true {
-break;
-}
-}
-while i < 5u32 {
-// Both the status and enable bits must be on for this event
-if fixed_status & (((unsafe { acpi_gbl_fixed_event_info[i as usize].status_bit_mask }) as i32) as u32) != 0 && fixed_enable & (((unsafe { acpi_gbl_fixed_event_info[i as usize].enable_bit_mask }) as i32) as u32) != 0 {
-// Found an active (signalled) event. Invoke global event
-// handler if present.
-let __v4: *mut u32 = unsafe { core::ptr::addr_of_mut!(acpi_fixed_event_count) as *mut u32 }.wrapping_offset(i as isize);
-let __v5: u32 = unsafe { *__v4 };
-unsafe {
-*__v4 = __v5.wrapping_add(1);
-}
-if (unsafe { acpi_gbl_global_event_handler }) != None {
-unsafe { unsafe { acpi_gbl_global_event_handler }.unwrap()(1u32, core::ptr::null_mut::<()>(), i, acpi_gbl_global_event_handler_context) };
-}
-let __v7: u32 = acpi_ev_fixed_event_dispatch(i);
-int_status |= __v7;
-}
-i = i.wrapping_add(1);
-}
-int_status
+    let mut int_status: u32 = ACPI_INTERRUPT_NOT_HANDLED as u32;
+    let mut fixed_status: u32 = 0;
+    let mut fixed_enable: u32 = 0;
+    let mut status: u32 = 0;
+    // Read the fixed feature status and enable registers, as all the cases
+    // depend on their values. Ignore errors here.
+    status = unsafe {
+        acpi_hw_register_read(
+            ACPI_REGISTER_PM1_STATUS as u32,
+            core::ptr::addr_of_mut!(fixed_status),
+        )
+    };
+    status |= unsafe {
+        acpi_hw_register_read(
+            ACPI_REGISTER_PM1_ENABLE as u32,
+            core::ptr::addr_of_mut!(fixed_enable),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return int_status;
+    }
+    ACPI_DEBUG_PRINT__2!(
+        0x08000000i32 as u32,
+        0x00000004i32,
+        188i32,
+        c"acpi_ev_fixed_event_detect".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c"Fixed Event Block: Enable %08X Status %08X\n".as_ptr() as *mut u8,
+        fixed_enable,
+        fixed_status
+    );
+    // Check for all possible Fixed Events and dispatch those that are active
+    for i in 0..ACPI_NUM_FIXED_EVENTS!() as u32 {
+        // Both the status and enable bits must be on for this event
+        if fixed_status
+            & unsafe { acpi_gbl_fixed_event_info[i as usize].status_bit_mask as u32 }
+            != 0
+            && fixed_enable
+                & unsafe { acpi_gbl_fixed_event_info[i as usize].enable_bit_mask as u32 }
+                != 0 {
+            // Found an active (signalled) event. Invoke global event
+            // handler if present.
+            unsafe {
+                acpi_fixed_event_count[i as usize] = acpi_fixed_event_count[i as usize]
+                    .wrapping_add(1);
+            }
+            if (unsafe { acpi_gbl_global_event_handler }) != None {
+                unsafe {
+                    acpi_gbl_global_event_handler
+                        .unwrap()(
+                        ACPI_EVENT_TYPE_FIXED as u32,
+                        core::ptr::null_mut::<()>(),
+                        i,
+                        acpi_gbl_global_event_handler_context,
+                    )
+                };
+            }
+            int_status |= acpi_ev_fixed_event_dispatch(i);
+        }
+    }
+    int_status
 }
 
 // FUNCTION:    acpi_ev_fixed_event_dispatch
@@ -2235,18 +2417,40 @@ int_status
 //              NOTE: If there is no handler for the event, the event is
 //              disabled to prevent further interrupts.
 fn acpi_ev_fixed_event_dispatch(event: u32) -> u32 {
-ACPI_FUNCTION_ENTRY!();
-// Clear the status bit
-unsafe { acpi_write_bit_register(acpi_gbl_fixed_event_info[event as usize].status_register_id as u32, 1u32) };
-// Make sure that a handler exists. If not, report an error
-// and disable the event to prevent further interrupts.
-if (unsafe { acpi_gbl_fixed_event_handlers[event as usize].handler }) == None {
-unsafe { acpi_write_bit_register(acpi_gbl_fixed_event_info[event as usize].enable_register_id as u32, 0u32) };
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 255i32, c"No installed handler for fixed event - %s (%u), disabling".as_ptr() as *mut u8, unsafe { acpi_ut_get_event_name(event) }, event);
-return 0;
-}
-// Invoke the Fixed Event handler
-unsafe { unsafe { acpi_gbl_fixed_event_handlers[event as usize].handler }.unwrap()(acpi_gbl_fixed_event_handlers[event as usize].context) }
+    ACPI_FUNCTION_ENTRY!();
+    // Clear the status bit
+    unsafe {
+        acpi_write_bit_register(
+            acpi_gbl_fixed_event_info[event as usize].status_register_id as u32,
+            ACPI_CLEAR_STATUS as u32,
+        )
+    };
+    // Make sure that a handler exists. If not, report an error
+    // and disable the event to prevent further interrupts.
+    if (unsafe { acpi_gbl_fixed_event_handlers[event as usize].handler }) == None {
+        unsafe {
+            acpi_write_bit_register(
+                acpi_gbl_fixed_event_info[event as usize].enable_register_id as u32,
+                ACPI_DISABLE_EVENT as u32,
+            )
+        };
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                255i32,
+                c"No installed handler for fixed event - %s (%u), disabling".as_ptr()
+                    as *mut u8,
+                acpi_ut_get_event_name(event),
+                event
+            );
+        }
+        return ACPI_INTERRUPT_NOT_HANDLED as u32;
+    }
+    // Invoke the Fixed Event handler
+    unsafe {
+        acpi_gbl_fixed_event_handlers[event as usize].handler
+            .unwrap()(acpi_gbl_fixed_event_handlers[event as usize].context)
+    }
 }
 
 // FUNCTION:    acpi_any_fixed_event_status_set
@@ -2258,25 +2462,38 @@ unsafe { unsafe { acpi_gbl_fixed_event_handlers[event as usize].handler }.unwrap
 // DESCRIPTION: Checks the PM status register for active fixed events
 #[unsafe(no_mangle)]
 extern "C" fn acpi_any_fixed_event_status_set() -> u32 {
-let mut status: u32 = 0;
-let mut in_status: u32 = 0;
-let mut in_enable: u32 = 0;
-// Check for all possible Fixed Events and dispatch those that are active
-let mut i: u32 = 0;
-status = unsafe { acpi_hw_register_read(2u32, core::ptr::addr_of_mut!(in_enable)) };
-if ACPI_FAILURE!(status) != 0 {
-return false as u32;
-}
-status = unsafe { acpi_hw_register_read(1u32, core::ptr::addr_of_mut!(in_status)) };
-if ACPI_FAILURE!(status) != 0 {
-return false as u32;
-}
-while i < 5u32 {
-// Both the status and enable bits must be on for this event
-if in_status & (((unsafe { acpi_gbl_fixed_event_info[i as usize].status_bit_mask }) as i32) as u32) != 0 && in_enable & (((unsafe { acpi_gbl_fixed_event_info[i as usize].enable_bit_mask }) as i32) as u32) != 0 {
-return true as u32;
-}
-i = i.wrapping_add(1);
-}
-false as u32
+    let mut status: u32 = 0;
+    let mut in_status: u32 = 0;
+    let mut in_enable: u32 = 0;
+    status = unsafe {
+        acpi_hw_register_read(
+            ACPI_REGISTER_PM1_ENABLE as u32,
+            core::ptr::addr_of_mut!(in_enable),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return false as u32;
+    }
+    status = unsafe {
+        acpi_hw_register_read(
+            ACPI_REGISTER_PM1_STATUS as u32,
+            core::ptr::addr_of_mut!(in_status),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return false as u32;
+    }
+    // Check for all possible Fixed Events and dispatch those that are active
+    for i in 0..ACPI_NUM_FIXED_EVENTS!() as u32 {
+        // Both the status and enable bits must be on for this event
+        if in_status
+            & unsafe { acpi_gbl_fixed_event_info[i as usize].status_bit_mask as u32 }
+            != 0
+            && in_enable
+                & unsafe { acpi_gbl_fixed_event_info[i as usize].enable_bit_mask as u32 }
+                != 0 {
+            return true as u32;
+        }
+    }
+    false as u32
 }

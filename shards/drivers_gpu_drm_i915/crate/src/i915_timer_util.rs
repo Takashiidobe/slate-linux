@@ -87,8 +87,6 @@
 //! Pointers end up being checked by the normal C type rules at the actual
 //! comparison, and these expressions only need to be careful to not cause
 //! warnings for pointer use.
-//! Parameters used to convert the timespec values:
-//! Internal kernel timer frequency
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
 //! See linux/instrumentation.h
@@ -1137,22 +1135,49 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const HZ: i32 = 1000i32;
+
+/// Change timeval to jiffies, trying to avoid the
+/// most obvious overflows..
+///
+/// And some not so obvious.
+///
+/// Note that we don't want to return LONG_MAX, because
+/// for various timeout reasons we often end up having
+/// to wait "jiffies+1" in order to guarantee that we wait
+/// at _least_ "jiffies" - so "jiffies+1" had better still
+/// be positive.
+macro_rules! MAX_JIFFY_OFFSET {
+    () => {
+        (((!0u64 >> 1i32) as i64) >> 1i32).wrapping_sub(1)
+    };
+}
+
+const MSEC_PER_SEC: i64 = 1000i64;
+
 macro_rules! __WRITE_ONCE__12 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, ($val) as u64) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut u64,
+                ($val) as u64,
+            )
+        };
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 unsafe extern "C" {
@@ -1180,7 +1205,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -1190,86 +1214,71 @@ struct timer_list {
     flags: u32,
 }
 
-
-// Change timeval to jiffies, trying to avoid the
-// most obvious overflows..
-//
-// And some not so obvious.
-//
-// Note that we don't want to return LONG_MAX, because
-// for various timeout reasons we often end up having
-// to wait "jiffies+1" in order to guarantee that we wait
-// at _least_ "jiffies" - so "jiffies+1" had better still
-// be positive.
 fn _msecs_to_jiffies(m: u32) -> u64 {
-((m as i64).wrapping_add(1000 / 1000).wrapping_sub(1) / (1000 / 1000)) as u64
+    ((m as i64).wrapping_add(MSEC_PER_SEC / (HZ as i64)).wrapping_sub(1)
+        / (MSEC_PER_SEC / (HZ as i64))) as u64
 }
 
 #[inline(always)]
 fn msecs_to_jiffies(m: u32) -> u64 {
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(m) } {
-if (m as i32) < 0 {
-return 4611686018427387902u64;
-}
-return _msecs_to_jiffies(m);
-} else {
-return unsafe { __msecs_to_jiffies(m) };
-}
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(m) } {
+        if (m as i32) < 0 {
+            return MAX_JIFFY_OFFSET!() as u64;
+        }
+        return _msecs_to_jiffies(m);
+    } else {
+        return unsafe { __msecs_to_jiffies(m) };
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn cancel_timer(t: *mut timer_list) {
-if !timer_active(t as *const timer_list) {
-return;
-}
-unsafe { timer_delete(t) };
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_113() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__12!((*t).expires, 0i32);
-if true {
-break;
-}
-}
+    if !timer_active(t as *const timer_list) {
+        return;
+    }
+    unsafe { timer_delete(t) };
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_113() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__12!((*t).expires, 0i32);
+    }
 }
 
 fn timer_active(t: *const timer_list) -> bool {
-let mut __v0: u64;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_112() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*t).expires) as *const u64) };
-__v0 != 0
+    let mut __v0: u64;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_112() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of!((*t).expires) as *const u64)
+    };
+    __v0 != 0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn set_timer_ms(t: *mut timer_list, mut timeout: u64) {
-if timeout == 0 {
-cancel_timer(t);
-return;
-}
-timeout = msecs_to_jiffies(timeout as u32);
-// Paranoia to make sure the compiler computes the timeout before
-// loading 'jiffies' as jiffies is volatile and may be updated in
-// the background by a timer tick. All to reduce the complexity
-// of the addition and reduce the risk of losing a jiffy.
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-// Keep t->expires = 0 reserved to indicate a canceled timer.
-let __v0: u64 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) }.wrapping_add(timeout);
-unsafe { mod_timer(t, if __v0 != 0 { __v0 } else { 1u64 }) };
+    if timeout == 0 {
+        cancel_timer(t);
+        return;
+    }
+    timeout = msecs_to_jiffies(timeout as u32);
+    // Paranoia to make sure the compiler computes the timeout before
+    // loading 'jiffies' as jiffies is volatile and may be updated in
+    // the background by a timer tick. All to reduce the complexity
+    // of the addition and reduce the risk of losing a jiffy.
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    // Keep t->expires = 0 reserved to indicate a canceled timer.
+    let __v0: u64 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(timeout)
+    };
+    unsafe { mod_timer(t, if __v0 != 0 { __v0 } else { 1u64 }) };
 }

@@ -100,13 +100,6 @@
 //! variable (a double pointer to the class type), and must be cast and
 //! dereferenced appropriately.
 //! restart by calling sys_restart_syscall
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! __sign_use for integer expressions:
 //!   bit #0 set if ok for unsigned comparisons
 //!   bit #1 set if ok for signed comparisons
@@ -1187,8 +1180,6 @@
 // Out of memory
 // Bad address
 // Device or resource busy
-// No such device
-// Invalid argument
 // Text file busy
 // Invalid system call number
 // Value too large for defined data type
@@ -2355,28 +2346,62 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+/// Let ACPICA allocate buffer
+macro_rules! ACPI_ALLOCATE_BUFFER {
+    () => {
+        1i32.wrapping_neg() as u64
+    };
 }
 
+macro_rules! ACPI_FAILURE {
+    ($a:expr) => {
+        $a
+    };
+}
+
+const ACPI_MADT_ENABLED: i32 = 1i32;
+
+const ACPI_MADT_GICC_ONLINE_CAPABLE: i32 = 1i32 << 3i32;
+
+const ACPI_TYPE_BUFFER: i32 = 0x03i32;
+
 macro_rules! BAD_MADT_ENTRY {
-($entry:expr, $end:expr) => {
-$entry.is_null() || (($entry) as u64).wrapping_add(core::mem::size_of::<acpi_madt_io_apic>() as u64) > $end || (((unsafe { (*(($entry) as *mut acpi_subtable_header)).length }) as i32) as u64) < (core::mem::size_of::<acpi_madt_io_apic>() as u64)
-};
+    ($entry:expr, $end:expr) => {
+        $entry.is_null()
+            || (($entry) as u64)
+                .wrapping_add(core::mem::size_of::<acpi_madt_io_apic>() as u64) > $end
+            || (unsafe { (*(($entry) as *mut acpi_subtable_header)).length as u64 })
+                < (core::mem::size_of::<acpi_madt_io_apic>() as u64)
+    };
 }
 
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_67>() as i32
+    };
+}
+
+const EINVAL: i32 = 22i32;
+
+const ENODEV: i32 = 19i32;
+
 macro_rules! GENMASK_INPUT_CHECK {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_67>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO!()
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2388,15 +2413,25 @@ core::mem::size_of::<__SlateRecord_find_h_67>() as i32
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
 macro_rules! GENMASK {
-($h:expr, $l:expr) => {
-GENMASK_TYPE!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE!(u64, $h, $l)
+    };
+}
+
+macro_rules! PHYS_CPUID_INVALID {
+    () => {
+        1i32.wrapping_neg() as u32
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -2404,9 +2439,13 @@ GENMASK_TYPE!(u64, $h, $l)
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -2432,15 +2471,19 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros(
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2452,15 +2495,11 @@ __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
 ///
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__9 {
-() => {
-loop {
-let __v: *const () = core::ptr::null_mut::<u32>() as *const ();
-if true {
-break;
-}
-}
-};
+macro_rules! __verify_pcpu_ptr__8 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<u32>() as *const ();
+        __vpp_verify;
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2470,14 +2509,18 @@ break;
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__29 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__10!() as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+macro_rules! container_of__47 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__8!() as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2487,20 +2530,18 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__2 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__16!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
-}
-
-macro_rules! cpu_physical_id {
-($cpu:expr) => {
-per_cpu__7!(x86_cpu_to_apicid, $cpu)
-};
+macro_rules! container_of__3 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__16!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// cpumask_bits - get the bits in a cpumask
@@ -2509,52 +2550,35 @@ per_cpu__7!(x86_cpu_to_apicid, $cpu)
 /// You should only assume nr_cpu_ids bits of this mask are valid.  This is
 /// a macro so it's const-correct.
 macro_rules! cpumask_bits {
-($maskp:expr) => {
-unsafe { (*$maskp).bits.as_ptr() as *const u64 }
-};
+    ($maskp:expr) => {
+        unsafe { (*$maskp).bits.as_ptr() }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 macro_rules! offsetof__16 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, header) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, header) as u64
+    };
 }
 
-macro_rules! offsetof__10 {
-() => {
-0u64
-};
-}
-
-macro_rules! per_cpu__7 {
-($var:expr, $cpu:expr) => {
-unsafe { *per_cpu_ptr__6!(core::ptr::addr_of_mut!($var), $cpu) }
-};
+macro_rules! offsetof__8 {
+    () => {
+        0u64
+    };
 }
 
 macro_rules! per_cpu_offset {
-($x:expr) => {
-unsafe { __per_cpu_offset[($x) as usize] }
-};
-}
-
-macro_rules! per_cpu_ptr__6 {
-($ptr:expr, $cpu:expr) => {
-{
-let mut __v: *mut u32;
-__verify_pcpu_ptr__9!();
-__v = (((($ptr) as u64) as *mut u32) as u64).wrapping_add(per_cpu_offset!($cpu)) as *mut u32;
-__v
-}
-};
+    ($x:expr) => {
+        unsafe { __per_cpu_offset[($x) as usize] }
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2565,21 +2589,22 @@ __v
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2590,9 +2615,18 @@ unsafe extern "C" {
     fn _find_next_bit(arg0: *const u64, arg1: u64, arg2: u64) -> u64;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn kfree(arg0: *const ());
-    fn acpi_get_table(arg0: *mut u8, arg1: u32, arg2: *mut *mut acpi_table_header) -> u32;
+    fn acpi_get_table(
+        arg0: *mut u8,
+        arg1: u32,
+        arg2: *mut *mut acpi_table_header,
+    ) -> u32;
     fn acpi_put_table(arg0: *mut acpi_table_header);
-    fn acpi_evaluate_object(arg0: *mut (), arg1: *mut u8, arg2: *mut acpi_object_list, arg3: *mut acpi_buffer) -> u32;
+    fn acpi_evaluate_object(
+        arg0: *mut (),
+        arg1: *mut u8,
+        arg2: *mut acpi_object_list,
+        arg3: *mut acpi_buffer,
+    ) -> u32;
 }
 
 unsafe extern "llvm-intrinsic" {
@@ -2602,12 +2636,15 @@ unsafe extern "llvm-intrinsic" {
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
@@ -2616,21 +2653,19 @@ word
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_67 {
-}
-
+struct __SlateRecord_find_h_67 {}
 
 #[inline(always)]
 fn find_next_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_next_bit(addr, size, offset) }
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_next_bit(addr, size, offset) }
 }
 
 #[repr(C)]
@@ -2640,7 +2675,6 @@ struct __SlateRecord_actypes_h_910 {
     value: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_915 {
@@ -2648,7 +2682,6 @@ struct __SlateRecord_actypes_h_915 {
     length: u32,
     pointer: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2658,7 +2691,6 @@ struct __SlateRecord_actypes_h_921 {
     pointer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_927 {
@@ -2667,7 +2699,6 @@ struct __SlateRecord_actypes_h_927 {
     elements: *mut acpi_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_933 {
@@ -2675,7 +2706,6 @@ struct __SlateRecord_actypes_h_933 {
     actual_type: u32,
     handle: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2686,7 +2716,6 @@ struct __SlateRecord_actypes_h_939 {
     pblk_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_946 {
@@ -2695,13 +2724,11 @@ struct __SlateRecord_actypes_h_946 {
     resource_order: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // Fixed by ACPI spec
 #[repr(C)]
@@ -2717,7 +2744,6 @@ union acpi_object {
     power_resource: __SlateRecord_actypes_h_946,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_list {
@@ -2725,15 +2751,12 @@ struct acpi_object_list {
     pointer: *mut acpi_object,
 }
 
-
-// Let ACPICA allocate buffer
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_buffer {
     length: u64,
     pointer: *mut (),
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2749,14 +2772,12 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_subtable_header {
     r#type: u8,
     length: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2765,7 +2786,6 @@ struct acpi_table_madt {
     address: u32,
     flags: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2776,7 +2796,6 @@ struct acpi_madt_local_apic {
     lapic_flags: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_madt_io_apic {
@@ -2786,7 +2805,6 @@ struct acpi_madt_io_apic {
     address: u32,
     global_irq_base: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2801,7 +2819,6 @@ struct acpi_madt_local_sapic {
     uid_string: [u8; 0],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_madt_local_x2apic {
@@ -2811,7 +2828,6 @@ struct acpi_madt_local_x2apic {
     lapic_flags: u32,
     uid: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2838,8 +2854,20 @@ struct acpi_madt_generic_interrupt {
     irs_id: u32,
 }
 
+const ACPI_MADT_TYPE_LOCAL_APIC: u32 = 0;
 
-// 03: Processor is online capable
+const ACPI_MADT_TYPE_IO_APIC: u32 = 1;
+
+const ACPI_MADT_TYPE_LOCAL_SAPIC: u32 = 7;
+
+const ACPI_MADT_TYPE_LOCAL_X2APIC: u32 = 9;
+
+const ACPI_MADT_TYPE_GENERIC_INTERRUPT: u32 = 11;
+
+const ACPI_MADT_TYPE_CORE_PIC: u32 = 17;
+
+const ACPI_MADT_TYPE_RINTC: u32 = 24;
+
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_madt_core_pic {
@@ -2849,7 +2877,6 @@ struct acpi_madt_core_pic {
     core_id: u32,
     flags: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2865,412 +2892,525 @@ struct acpi_madt_rintc {
     imsic_size: u32,
 }
 
-
-// 00: Processor is usable if set
 fn invalid_phys_cpuid(phys_id: u32) -> bool {
-phys_id == (1i32.wrapping_neg() as u32)
+    phys_id == PHYS_CPUID_INVALID!()
 }
 
 // DWORD 3
 // DWORD 5
 fn get_madt_table() -> *mut acpi_table_madt {
-if (unsafe { read_madt }) == 0 {
-if ACPI_FAILURE!(unsafe { acpi_get_table(c"APIC".as_ptr() as *mut u8, 0u32, core::ptr::addr_of_mut!(madt) as *mut *mut acpi_table_header) }) != 0 {
-unsafe {
-madt = core::ptr::null_mut::<acpi_table_madt>();
-}
-}
-let __v0: i32 = unsafe { read_madt };
-unsafe {
-read_madt = __v0.wrapping_add(1);
-}
-}
-unsafe { madt }
+    if (unsafe { read_madt }) == 0 {
+        if (unsafe {
+            ACPI_FAILURE!(
+                acpi_get_table(
+                    c"APIC".as_ptr() as *mut u8,
+                    0u32,
+                    core::ptr::addr_of_mut!(madt) as *mut *mut acpi_table_header,
+                )
+            )
+        }) != 0 {
+            unsafe {
+                madt = core::ptr::null_mut::<acpi_table_madt>();
+            }
+        }
+        unsafe {
+            read_madt = read_madt.wrapping_add(1);
+        }
+    }
+    unsafe { madt }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_phys_id: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_cpuid: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym acpi_get_phys_id, sym acpi_get_cpuid, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_phys_id: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_cpuid: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym acpi_get_phys_id,
+    sym acpi_get_cpuid,
+    options(att_syntax),
+);
 
 static mut madt: *mut acpi_table_madt = unsafe { core::mem::zeroed() };
 
 static mut read_madt: i32 = unsafe { core::mem::zeroed() };
 
-fn map_lapic_id(entry: *mut acpi_subtable_header, acpi_id: u32, apic_id: &mut u32) -> i32 {
-let lapic: *mut acpi_madt_local_apic = container_of__2!(entry, acpi_madt_local_apic);
-if (unsafe { (*lapic).lapic_flags }) & 1 == 0 {
-return 19i32.wrapping_neg();
-}
-if (((unsafe { (*lapic).processor_id }) as i32) as u32) != acpi_id {
-return 22i32.wrapping_neg();
-}
-unsafe {
-*(apic_id as *mut u32) = (*lapic).id as u32;
-}
-0
-}
-
-fn map_x2apic_id(entry: *mut acpi_subtable_header, device_declaration: i32, acpi_id: u32, apic_id: &mut u32) -> i32 {
-let apic: *mut acpi_madt_local_x2apic = container_of__2!(entry, acpi_madt_local_x2apic);
-if (unsafe { (*apic).lapic_flags }) & 1 == 0 {
-return 19i32.wrapping_neg();
-}
-if (unsafe { (*apic).uid }) == acpi_id && (device_declaration != 0 || acpi_id < 255) {
-unsafe {
-*(apic_id as *mut u32) = (*apic).local_apic_id;
-}
-return 0;
-}
-22i32.wrapping_neg()
+fn map_lapic_id(
+    entry: *mut acpi_subtable_header,
+    acpi_id: u32,
+    apic_id: &mut u32,
+) -> i32 {
+    let lapic: *mut acpi_madt_local_apic = container_of__3!(entry, acpi_madt_local_apic);
+    if (unsafe { (*lapic).lapic_flags }) & (ACPI_MADT_ENABLED as u32) == 0 {
+        return ENODEV.wrapping_neg();
+    }
+    if (unsafe { (*lapic).processor_id as u32 }) != acpi_id {
+        return EINVAL.wrapping_neg();
+    }
+    *apic_id = unsafe { (*lapic).id as u32 };
+    0
 }
 
-fn map_lsapic_id(entry: *mut acpi_subtable_header, device_declaration: i32, acpi_id: u32, apic_id: &mut u32) -> i32 {
-let lsapic: *mut acpi_madt_local_sapic = container_of__29!(entry, acpi_madt_local_sapic);
-if (unsafe { (*lsapic).lapic_flags }) & 1 == 0 {
-return 19i32.wrapping_neg();
+fn map_x2apic_id(
+    entry: *mut acpi_subtable_header,
+    device_declaration: i32,
+    acpi_id: u32,
+    apic_id: &mut u32,
+) -> i32 {
+    let apic: *mut acpi_madt_local_x2apic = container_of__3!(
+        entry,
+        acpi_madt_local_x2apic
+    );
+    if (unsafe { (*apic).lapic_flags }) & (ACPI_MADT_ENABLED as u32) == 0 {
+        return ENODEV.wrapping_neg();
+    }
+    if (unsafe { (*apic).uid }) == acpi_id
+        && (device_declaration != 0 || acpi_id < 255) {
+        *apic_id = unsafe { (*apic).local_apic_id };
+        return 0;
+    }
+    EINVAL.wrapping_neg()
 }
-if device_declaration != 0 {
-if ((unsafe { (*entry).length }) as i32) < 16 || (unsafe { (*lsapic).uid }) != acpi_id {
-return 22i32.wrapping_neg();
-}
-} else {
-if (((unsafe { (*lsapic).processor_id }) as i32) as u32) != acpi_id {
-return 22i32.wrapping_neg();
-}
-}
-unsafe {
-*(apic_id as *mut u32) = (((*lsapic).id as i32) << 8i32 | ((*lsapic).eid as i32)) as u32;
-}
-0
+
+fn map_lsapic_id(
+    entry: *mut acpi_subtable_header,
+    device_declaration: i32,
+    acpi_id: u32,
+    apic_id: &mut u32,
+) -> i32 {
+    let lsapic: *mut acpi_madt_local_sapic = container_of__47!(
+        entry,
+        acpi_madt_local_sapic
+    );
+    if (unsafe { (*lsapic).lapic_flags }) & (ACPI_MADT_ENABLED as u32) == 0 {
+        return ENODEV.wrapping_neg();
+    }
+    if device_declaration != 0 {
+        if (unsafe { (*entry).length as i32 }) < 16
+            || (unsafe { (*lsapic).uid }) != acpi_id {
+            return EINVAL.wrapping_neg();
+        }
+    } else {
+        if (unsafe { (*lsapic).processor_id as u32 }) != acpi_id {
+            return EINVAL.wrapping_neg();
+        }
+    }
+    *apic_id = ((unsafe { (*lsapic).id as i32 }) << 8i32
+        | unsafe { (*lsapic).eid as i32 }) as u32;
+    0
 }
 
 /// Retrieve the ARM CPU physical identifier (MPIDR)
-fn map_gicc_mpidr(entry: *mut acpi_subtable_header, device_declaration: i32, acpi_id: u32, mpidr: &mut u32) -> i32 {
-let gicc: *mut acpi_madt_generic_interrupt = container_of__2!(entry, acpi_madt_generic_interrupt);
-if (unsafe { (*gicc).flags }) & 9u32 == 0 {
-return 19i32.wrapping_neg();
-}
-// device_declaration means Device object in DSDT, in the
-// GIC interrupt model, logical processors are required to
-// have a Processor Device object in the DSDT, so we should
-// check device_declaration here
-if device_declaration != 0 && (unsafe { (*gicc).uid }) == acpi_id {
-unsafe {
-*(mpidr as *mut u32) = (*gicc).arm_mpidr as u32;
-}
-return 0;
-}
-22i32.wrapping_neg()
+fn map_gicc_mpidr(
+    entry: *mut acpi_subtable_header,
+    device_declaration: i32,
+    acpi_id: u32,
+    mpidr: &mut u32,
+) -> i32 {
+    let gicc: *mut acpi_madt_generic_interrupt = container_of__3!(
+        entry,
+        acpi_madt_generic_interrupt
+    );
+    if (unsafe { (*gicc).flags })
+        & ((ACPI_MADT_ENABLED | ACPI_MADT_GICC_ONLINE_CAPABLE) as u32) == 0 {
+        return ENODEV.wrapping_neg();
+    }
+    // device_declaration means Device object in DSDT, in the
+    // GIC interrupt model, logical processors are required to
+    // have a Processor Device object in the DSDT, so we should
+    // check device_declaration here
+    if device_declaration != 0 && (unsafe { (*gicc).uid }) == acpi_id {
+        *mpidr = unsafe { (*gicc).arm_mpidr as u32 };
+        return 0;
+    }
+    EINVAL.wrapping_neg()
 }
 
 /// Retrieve the RISC-V hartid for the processor
-fn map_rintc_hartid(entry: *mut acpi_subtable_header, device_declaration: i32, acpi_id: u32, hartid: &mut u32) -> i32 {
-let rintc: *mut acpi_madt_rintc = container_of__2!(entry, acpi_madt_rintc);
-if (unsafe { (*rintc).flags }) & 1 == 0 {
-return 19i32.wrapping_neg();
-}
-// device_declaration means Device object in DSDT, in the
-// RISC-V, logical processors are required to
-// have a Processor Device object in the DSDT, so we should
-// check device_declaration here
-if device_declaration != 0 && (unsafe { (*rintc).uid }) == acpi_id {
-unsafe {
-*(hartid as *mut u32) = (*rintc).hart_id as u32;
-}
-return 0;
-}
-22i32.wrapping_neg()
+fn map_rintc_hartid(
+    entry: *mut acpi_subtable_header,
+    device_declaration: i32,
+    acpi_id: u32,
+    hartid: &mut u32,
+) -> i32 {
+    let rintc: *mut acpi_madt_rintc = container_of__3!(entry, acpi_madt_rintc);
+    if (unsafe { (*rintc).flags }) & (ACPI_MADT_ENABLED as u32) == 0 {
+        return ENODEV.wrapping_neg();
+    }
+    // device_declaration means Device object in DSDT, in the
+    // RISC-V, logical processors are required to
+    // have a Processor Device object in the DSDT, so we should
+    // check device_declaration here
+    if device_declaration != 0 && (unsafe { (*rintc).uid }) == acpi_id {
+        *hartid = unsafe { (*rintc).hart_id as u32 };
+        return 0;
+    }
+    EINVAL.wrapping_neg()
 }
 
 /// Retrieve LoongArch CPU physical id
-fn map_core_pic_id(entry: *mut acpi_subtable_header, device_declaration: i32, acpi_id: u32, phys_id: &mut u32) -> i32 {
-let core_pic: *mut acpi_madt_core_pic = container_of__2!(entry, acpi_madt_core_pic);
-if (unsafe { (*core_pic).flags }) & 1 == 0 {
-return 19i32.wrapping_neg();
-}
-// device_declaration means Device object in DSDT, in LoongArch
-// system, logical processor acpi_id is required in _UID property
-// of DSDT table, so we should check device_declaration here
-if device_declaration != 0 && (unsafe { (*core_pic).processor_id }) == acpi_id {
-unsafe {
-*(phys_id as *mut u32) = (*core_pic).core_id;
-}
-return 0;
-}
-22i32.wrapping_neg()
+fn map_core_pic_id(
+    entry: *mut acpi_subtable_header,
+    device_declaration: i32,
+    acpi_id: u32,
+    phys_id: &mut u32,
+) -> i32 {
+    let core_pic: *mut acpi_madt_core_pic = container_of__3!(entry, acpi_madt_core_pic);
+    if (unsafe { (*core_pic).flags }) & (ACPI_MADT_ENABLED as u32) == 0 {
+        return ENODEV.wrapping_neg();
+    }
+    // device_declaration means Device object in DSDT, in LoongArch
+    // system, logical processor acpi_id is required in _UID property
+    // of DSDT table, so we should check device_declaration here
+    if device_declaration != 0 && (unsafe { (*core_pic).processor_id }) == acpi_id {
+        *phys_id = unsafe { (*core_pic).core_id };
+        return 0;
+    }
+    EINVAL.wrapping_neg()
 }
 
 fn map_madt_entry(madt__0: *mut acpi_table_madt, r#type: i32, acpi_id: u32) -> u32 {
-let mut madt_end: u64 = 0;
-let mut entry: u64 = 0;
-let mut phys_id: u32 = 1i32.wrapping_neg() as u32; // CPU hardware ID
-if madt__0.is_null() {
-return phys_id;
-}
-entry = madt__0 as u64;
-madt_end = entry.wrapping_add((unsafe { (*madt__0).header.length }) as u64);
-// Parse all entries looking for a match.
-entry = entry.wrapping_add(core::mem::size_of::<acpi_table_madt>() as u64);
-while entry.wrapping_add(core::mem::size_of::<acpi_subtable_header>() as u64) < madt_end {
-let header: *mut acpi_subtable_header = entry as *mut acpi_subtable_header;
-if ((unsafe { (*header).r#type }) as i32) == 0 {
-if map_lapic_id(header, acpi_id, unsafe { &mut (*core::ptr::addr_of_mut!(phys_id)) }) == 0 {
-break;
-}
-} else {
-if ((unsafe { (*header).r#type }) as i32) == 9 {
-if map_x2apic_id(header, r#type, acpi_id, unsafe { &mut (*core::ptr::addr_of_mut!(phys_id)) }) == 0 {
-break;
-}
-} else {
-if ((unsafe { (*header).r#type }) as i32) == 7 {
-if map_lsapic_id(header, r#type, acpi_id, unsafe { &mut (*core::ptr::addr_of_mut!(phys_id)) }) == 0 {
-break;
-}
-} else {
-if ((unsafe { (*header).r#type }) as i32) == 11 {
-if map_gicc_mpidr(header, r#type, acpi_id, unsafe { &mut (*core::ptr::addr_of_mut!(phys_id)) }) == 0 {
-break;
-}
-} else {
-if ((unsafe { (*header).r#type }) as i32) == 24 {
-if map_rintc_hartid(header, r#type, acpi_id, unsafe { &mut (*core::ptr::addr_of_mut!(phys_id)) }) == 0 {
-break;
-}
-} else {
-if ((unsafe { (*header).r#type }) as i32) == 17 {
-if map_core_pic_id(header, r#type, acpi_id, unsafe { &mut (*core::ptr::addr_of_mut!(phys_id)) }) == 0 {
-break;
-}
-}
-}
-}
-}
-}
-}
-entry = entry.wrapping_add(((unsafe { (*header).length }) as i32) as u64);
-}
-phys_id
+    let mut madt_end: u64 = 0;
+    let mut entry: u64 = 0;
+    let mut phys_id: u32 = PHYS_CPUID_INVALID!(); // CPU hardware ID
+    if ::slate_support::opaque_is_null(madt__0) {
+        return phys_id;
+    }
+    entry = madt__0 as u64;
+    madt_end = entry.wrapping_add(unsafe { (*madt__0).header.length as u64 });
+    // Parse all entries looking for a match.
+    entry = entry.wrapping_add(core::mem::size_of::<acpi_table_madt>() as u64);
+    while entry.wrapping_add(core::mem::size_of::<acpi_subtable_header>() as u64)
+        < madt_end {
+        let header: *mut acpi_subtable_header = entry as *mut acpi_subtable_header;
+        if (unsafe { (*header).r#type as i32 }) == (ACPI_MADT_TYPE_LOCAL_APIC as i32) {
+            if map_lapic_id(header, acpi_id, &mut phys_id) == 0 {
+                break;
+            }
+        } else {
+            if (unsafe { (*header).r#type as i32 })
+                == (ACPI_MADT_TYPE_LOCAL_X2APIC as i32) {
+                if map_x2apic_id(header, r#type, acpi_id, &mut phys_id) == 0 {
+                    break;
+                }
+            } else {
+                if (unsafe { (*header).r#type as i32 })
+                    == (ACPI_MADT_TYPE_LOCAL_SAPIC as i32) {
+                    if map_lsapic_id(header, r#type, acpi_id, &mut phys_id) == 0 {
+                        break;
+                    }
+                } else {
+                    if (unsafe { (*header).r#type as i32 })
+                        == (ACPI_MADT_TYPE_GENERIC_INTERRUPT as i32) {
+                        if map_gicc_mpidr(header, r#type, acpi_id, &mut phys_id) == 0 {
+                            break;
+                        }
+                    } else {
+                        if (unsafe { (*header).r#type as i32 })
+                            == (ACPI_MADT_TYPE_RINTC as i32) {
+                            if map_rintc_hartid(header, r#type, acpi_id, &mut phys_id)
+                                == 0 {
+                                break;
+                            }
+                        } else {
+                            if (unsafe { (*header).r#type as i32 })
+                                == (ACPI_MADT_TYPE_CORE_PIC as i32) {
+                                if map_core_pic_id(header, r#type, acpi_id, &mut phys_id)
+                                    == 0 {
+                                    break;
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        entry = entry.wrapping_add(unsafe { (*header).length as u64 });
+    }
+    phys_id
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_map_madt_entry(acpi_id: u32) -> u32 {
-let mut madt__0: *mut acpi_table_madt = core::ptr::null_mut::<acpi_table_madt>();
-let mut rv: u32 = 0;
-unsafe { acpi_get_table(c"APIC".as_ptr() as *mut u8, 0u32, core::ptr::addr_of_mut!(madt__0) as *mut *mut acpi_table_header) };
-if madt__0.is_null() {
-return 1i32.wrapping_neg() as u32;
-}
-rv = map_madt_entry(madt__0, 1i32, acpi_id);
-unsafe { acpi_put_table(madt__0 as *mut acpi_table_header) };
-rv
+    let mut madt__0: *mut acpi_table_madt = core::ptr::null_mut::<acpi_table_madt>();
+    let mut rv: u32 = 0;
+    unsafe {
+        acpi_get_table(
+            c"APIC".as_ptr() as *mut u8,
+            0u32,
+            core::ptr::addr_of_mut!(madt__0) as *mut *mut acpi_table_header,
+        )
+    };
+    if ::slate_support::opaque_is_null(madt__0) {
+        return PHYS_CPUID_INVALID!();
+    }
+    rv = map_madt_entry(madt__0, 1i32, acpi_id);
+    unsafe { acpi_put_table(madt__0 as *mut acpi_table_header) };
+    rv
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_get_madt_revision() -> i32 {
-let mut madt__0: *mut acpi_table_header = core::ptr::null_mut::<acpi_table_header>();
-let mut revision: i32 = 0;
-if ACPI_FAILURE!(unsafe { acpi_get_table(c"APIC".as_ptr() as *mut u8, 0u32, core::ptr::addr_of_mut!(madt__0)) }) != 0 {
-return 22i32.wrapping_neg();
-}
-revision = (unsafe { (*madt__0).revision }) as i32;
-unsafe { acpi_put_table(madt__0) };
-revision
+    let mut madt__0: *mut acpi_table_header = core::ptr::null_mut::<acpi_table_header>();
+    let mut revision: i32 = 0;
+    if (unsafe {
+        ACPI_FAILURE!(
+            acpi_get_table(
+                c"APIC".as_ptr() as *mut u8,
+                0u32,
+                core::ptr::addr_of_mut!(madt__0),
+            )
+        )
+    }) != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    revision = unsafe { (*madt__0).revision as i32 };
+    unsafe { acpi_put_table(madt__0) };
+    revision
 }
 
 fn map_mat_entry(handle: *mut (), r#type: i32, acpi_id: u32) -> u32 {
-let mut phys_id: u32 = unsafe { core::mem::zeroed() };
-let mut header: core::mem::MaybeUninit<*mut acpi_subtable_header> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut acpi_subtable_header = core::ptr::addr_of_mut!(header) as *mut *mut acpi_subtable_header;
-let mut obj: core::mem::MaybeUninit<*mut acpi_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_object = core::ptr::addr_of_mut!(obj) as *mut *mut acpi_object;
-let mut buffer: core::mem::MaybeUninit<acpi_buffer> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut acpi_buffer = core::ptr::addr_of_mut!(buffer) as *mut acpi_buffer;
-unsafe {
-core::ptr::write(__slate_slot_3, acpi_buffer { length: 1i32.wrapping_neg() as u64, pointer: core::ptr::null_mut::<()>() });
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-phys_id = 1i32.wrapping_neg() as u32;
-if ACPI_FAILURE!(acpi_evaluate_object(handle, c"_MAT".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(*__slate_slot_3))) == 0 {
-if !((*__slate_slot_3).length == 0 || (*__slate_slot_3).pointer.is_null()) {
-*__slate_slot_2 = (*__slate_slot_3).pointer as *mut acpi_object;
-if !((*(*__slate_slot_2)).r#type != 3 || ((*(*__slate_slot_2)).buffer.length as u64) < (core::mem::size_of::<acpi_subtable_header>() as u64)) {
-*__slate_slot_1 = (*(*__slate_slot_2)).buffer.pointer as *mut acpi_subtable_header;
-if ((*(*__slate_slot_1)).r#type as i32) == 0 {
-map_lapic_id(*__slate_slot_1, acpi_id, &mut (*core::ptr::addr_of_mut!(phys_id)));
-} else {
-if ((*(*__slate_slot_1)).r#type as i32) == 7 {
-map_lsapic_id(*__slate_slot_1, r#type, acpi_id, &mut (*core::ptr::addr_of_mut!(phys_id)));
-} else {
-if ((*(*__slate_slot_1)).r#type as i32) == 9 {
-map_x2apic_id(*__slate_slot_1, r#type, acpi_id, &mut (*core::ptr::addr_of_mut!(phys_id)));
-} else {
-if ((*(*__slate_slot_1)).r#type as i32) == 11 {
-map_gicc_mpidr(*__slate_slot_1, r#type, acpi_id, &mut (*core::ptr::addr_of_mut!(phys_id)));
-} else {
-if ((*(*__slate_slot_1)).r#type as i32) == 17 {
-map_core_pic_id(*__slate_slot_1, r#type, acpi_id, &mut (*core::ptr::addr_of_mut!(phys_id)));
-}
-}
-}
-}
-}
-}
-}
-}
-kfree((*__slate_slot_3).pointer as *const ());
-return phys_id;
-}
+    let mut buffer: acpi_buffer = acpi_buffer {
+        length: ACPI_ALLOCATE_BUFFER!(),
+        pointer: core::ptr::null_mut::<()>(),
+    };
+    let mut obj: *mut acpi_object = core::ptr::null_mut();
+    let mut header: *mut acpi_subtable_header = core::ptr::null_mut();
+    let mut phys_id: u32 = PHYS_CPUID_INVALID!();
+    if (unsafe {
+        ACPI_FAILURE!(
+            acpi_evaluate_object(
+                handle,
+                c"_MAT".as_ptr() as *mut u8,
+                core::ptr::null_mut::<acpi_object_list>(),
+                core::ptr::addr_of_mut!(buffer),
+            )
+        )
+    }) == 0 {
+        if !(buffer.length == 0 || ::slate_support::opaque_is_null(buffer.pointer)) {
+            obj = buffer.pointer as *mut acpi_object;
+            if !((unsafe { (*obj).r#type }) != (ACPI_TYPE_BUFFER as u32)
+                || (unsafe { (*obj).buffer.length as u64 })
+                    < (core::mem::size_of::<acpi_subtable_header>() as u64)) {
+                header = unsafe { (*obj).buffer.pointer as *mut acpi_subtable_header };
+                if (unsafe { (*header).r#type as i32 })
+                    == (ACPI_MADT_TYPE_LOCAL_APIC as i32) {
+                    map_lapic_id(header, acpi_id, &mut phys_id);
+                } else {
+                    if (unsafe { (*header).r#type as i32 })
+                        == (ACPI_MADT_TYPE_LOCAL_SAPIC as i32) {
+                        map_lsapic_id(header, r#type, acpi_id, &mut phys_id);
+                    } else {
+                        if (unsafe { (*header).r#type as i32 })
+                            == (ACPI_MADT_TYPE_LOCAL_X2APIC as i32) {
+                            map_x2apic_id(header, r#type, acpi_id, &mut phys_id);
+                        } else {
+                            if (unsafe { (*header).r#type as i32 })
+                                == (ACPI_MADT_TYPE_GENERIC_INTERRUPT as i32) {
+                                map_gicc_mpidr(header, r#type, acpi_id, &mut phys_id);
+                            } else {
+                                if (unsafe { (*header).r#type as i32 })
+                                    == (ACPI_MADT_TYPE_CORE_PIC as i32) {
+                                    map_core_pic_id(header, r#type, acpi_id, &mut phys_id);
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    unsafe { kfree(buffer.pointer as *const ()) };
+    phys_id
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.processor_core.acpi_get_phys_id")]
 extern "C" fn acpi_get_phys_id(handle: *mut (), r#type: i32, acpi_id: u32) -> u32 {
-let mut phys_id: u32 = map_mat_entry(handle, r#type, acpi_id);
-if invalid_phys_cpuid(phys_id) {
-phys_id = map_madt_entry(get_madt_table(), r#type, acpi_id);
-}
-phys_id
+    let mut phys_id: u32 = 0;
+    phys_id = map_mat_entry(handle, r#type, acpi_id);
+    if invalid_phys_cpuid(phys_id) {
+        phys_id = map_madt_entry(get_madt_table(), r#type, acpi_id);
+    }
+    phys_id
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_phys_id_496: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), i32, u32) -> u32>, *mut ()>(Some(acpi_get_phys_id)) };
+static mut __UNIQUE_ID_addressable_acpi_get_phys_id_496: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), i32, u32) -> u32>, *mut ()>(
+        Some(acpi_get_phys_id),
+    )
+};
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_map_cpuid(phys_id: u32, acpi_id: u32) -> i32 {
-let mut i: i32 = 0;
-if invalid_phys_cpuid(phys_id) {
-// On UP processor, there is no _MAT or MADT table.
-// So above phys_id is always set to PHYS_CPUID_INVALID.
-//
-// BIOS may define multiple CPU handles even for UP processor.
-// For example,
-//
-// Scope (_PR)
-// {
-//     Processor (CPU0, 0x00, 0x00000410, 0x06) {}
-//     Processor (CPU1, 0x01, 0x00000410, 0x06) {}
-//     Processor (CPU2, 0x02, 0x00000410, 0x06) {}
-//     Processor (CPU3, 0x03, 0x00000410, 0x06) {}
-// }
-//
-// Ignores phys_id and always returns 0 for the processor
-// handle with acpi id 0 if nr_cpu_ids is 1.
-// This should be the case if SMP tables are not found.
-// Return -EINVAL for other CPU's handle.
-if (unsafe { nr_cpu_ids }) <= 1 && acpi_id == 0 {
-return acpi_id as i32;
-} else {
-return 22i32.wrapping_neg();
-}
-}
-loop {
-i = find_next_bit(cpumask_bits!((unsafe { core::ptr::addr_of_mut!(__cpu_possible_mask) }) as *const cpumask), 64u64, i as u64) as i32;
-if (i as u32) >= 64 {
-break;
-}
-if cpu_physical_id!(i) == phys_id {
-return i;
-}
-i = i.wrapping_add(1);
-}
-19i32.wrapping_neg()
+    let mut i: i32 = 0;
+    if invalid_phys_cpuid(phys_id) {
+        // On UP processor, there is no _MAT or MADT table.
+        // So above phys_id is always set to PHYS_CPUID_INVALID.
+        //
+        // BIOS may define multiple CPU handles even for UP processor.
+        // For example,
+        //
+        // Scope (_PR)
+        // {
+        //     Processor (CPU0, 0x00, 0x00000410, 0x06) {}
+        //     Processor (CPU1, 0x01, 0x00000410, 0x06) {}
+        //     Processor (CPU2, 0x02, 0x00000410, 0x06) {}
+        //     Processor (CPU3, 0x03, 0x00000410, 0x06) {}
+        // }
+        //
+        // Ignores phys_id and always returns 0 for the processor
+        // handle with acpi id 0 if nr_cpu_ids is 1.
+        // This should be the case if SMP tables are not found.
+        // Return -EINVAL for other CPU's handle.
+        if (unsafe { nr_cpu_ids }) <= 1 && acpi_id == 0 {
+            return acpi_id as i32;
+        } else {
+            return EINVAL.wrapping_neg();
+        }
+    }
+    i = 0;
+    loop {
+        i = find_next_bit(
+            cpumask_bits!(
+                core::ptr::addr_of_mut!(__cpu_possible_mask) as *const cpumask
+            ),
+            (64i32 as u32) as u64,
+            i as u64,
+        ) as i32;
+        if (i as u32) >= (64i32 as u32) {
+            break;
+        }
+        let mut __v0: *mut u32;
+        __verify_pcpu_ptr__8!();
+        __v0 = (((core::ptr::addr_of_mut!(x86_cpu_to_apicid) as u64) as *mut u32) as u64)
+            .wrapping_add(per_cpu_offset!(i)) as *mut u32;
+        if (unsafe { *__v0 }) == phys_id {
+            return i;
+        }
+        i = i.wrapping_add(1);
+    }
+    ENODEV.wrapping_neg()
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.processor_core.acpi_get_cpuid")]
 extern "C" fn acpi_get_cpuid(handle: *mut (), r#type: i32, acpi_id: u32) -> i32 {
-let phys_id: u32 = acpi_get_phys_id(handle, r#type, acpi_id);
-acpi_map_cpuid(phys_id, acpi_id)
+    let mut phys_id: u32 = 0;
+    phys_id = acpi_get_phys_id(handle, r#type, acpi_id);
+    acpi_map_cpuid(phys_id, acpi_id)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_cpuid_497: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), i32, u32) -> i32>, *mut ()>(Some(acpi_get_cpuid)) };
+static mut __UNIQUE_ID_addressable_acpi_get_cpuid_497: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), i32, u32) -> i32>, *mut ()>(
+        Some(acpi_get_cpuid),
+    )
+};
 
 fn madt_entry_is_valid(entry: *mut acpi_subtable_header, end: u64) -> bool {
-let start: u64 = entry as u64;
-if start >= end || end.wrapping_sub(start) < (core::mem::size_of::<acpi_subtable_header>() as u64) {
-return false;
-}
-(((unsafe { (*entry).length }) as i32) as u64) >= (core::mem::size_of::<acpi_subtable_header>() as u64) && (((unsafe { (*entry).length }) as i32) as u64) <= end.wrapping_sub(start)
+    let start: u64 = entry as u64;
+    if start >= end
+        || end.wrapping_sub(start)
+            < (core::mem::size_of::<acpi_subtable_header>() as u64) {
+        return false;
+    }
+    (unsafe { (*entry).length as u64 })
+        >= (core::mem::size_of::<acpi_subtable_header>() as u64)
+        && (unsafe { (*entry).length as u64 }) <= end.wrapping_sub(start)
 }
 
-fn get_ioapic_id(entry: *mut acpi_subtable_header, end: u64, gsi_base: u32, phys_addr: *mut u64, ioapic_id: &mut i32) -> i32 {
-let ioapic: *mut acpi_madt_io_apic = entry as *mut acpi_madt_io_apic;
-if !madt_entry_is_valid(entry, end) || BAD_MADT_ENTRY!(ioapic, end) {
-return 0;
-}
-if (unsafe { (*ioapic).global_irq_base }) != gsi_base {
-return 0;
-}
-unsafe {
-*phys_addr = (*ioapic).address as u64;
-}
-unsafe {
-*(ioapic_id as *mut i32) = (*ioapic).id as i32;
-}
-1
+fn get_ioapic_id(
+    entry: *mut acpi_subtable_header,
+    end: u64,
+    gsi_base: u32,
+    phys_addr: *mut u64,
+    ioapic_id: &mut i32,
+) -> i32 {
+    let ioapic: *mut acpi_madt_io_apic = entry as *mut acpi_madt_io_apic;
+    if !madt_entry_is_valid(entry, end) || BAD_MADT_ENTRY!(ioapic, end) {
+        return 0;
+    }
+    if (unsafe { (*ioapic).global_irq_base }) != gsi_base {
+        return 0;
+    }
+    unsafe {
+        *phys_addr = (*ioapic).address as u64;
+    }
+    *ioapic_id = unsafe { (*ioapic).id as i32 };
+    1
 }
 
 fn parse_madt_ioapic_entry(gsi_base: u32, phys_addr: *mut u64) -> i32 {
-let mut madt_end: u64 = 0;
-let mut entry: u64 = 0;
-let mut apic_id: i32 = 1i32.wrapping_neg();
-let madt__0: *mut acpi_table_madt = get_madt_table();
-if madt__0.is_null() {
-return apic_id;
-}
-entry = madt__0 as u64;
-if ((unsafe { (*madt__0).header.length }) as u64) < (core::mem::size_of::<acpi_table_madt>() as u64) {
-return apic_id;
-}
-madt_end = entry.wrapping_add((unsafe { (*madt__0).header.length }) as u64);
-// Parse all entries looking for a match.
-entry = entry.wrapping_add(core::mem::size_of::<acpi_table_madt>() as u64);
-while madt_entry_is_valid(entry as *mut acpi_subtable_header, madt_end) {
-let hdr: *mut acpi_subtable_header = entry as *mut acpi_subtable_header;
-let __v2: bool = ((unsafe { (*hdr).r#type }) as i32) == 1 && get_ioapic_id(hdr, madt_end, gsi_base, phys_addr, unsafe { &mut (*core::ptr::addr_of_mut!(apic_id)) }) != 0;
-if __v2 {
-break;
-}
-entry = entry.wrapping_add(((unsafe { (*hdr).length }) as i32) as u64);
-}
-apic_id
+    let mut hdr: *mut acpi_subtable_header = core::ptr::null_mut();
+    let mut madt_end: u64 = 0;
+    let mut entry: u64 = 0;
+    let mut madt__0: *mut acpi_table_madt = core::ptr::null_mut();
+    let mut apic_id: i32 = -1;
+    madt__0 = get_madt_table();
+    if ::slate_support::opaque_is_null(madt__0) {
+        return apic_id;
+    }
+    entry = madt__0 as u64;
+    if (unsafe { (*madt__0).header.length as u64 })
+        < (core::mem::size_of::<acpi_table_madt>() as u64) {
+        return apic_id;
+    }
+    madt_end = entry.wrapping_add(unsafe { (*madt__0).header.length as u64 });
+    // Parse all entries looking for a match.
+    entry = entry.wrapping_add(core::mem::size_of::<acpi_table_madt>() as u64);
+    while madt_entry_is_valid(entry as *mut acpi_subtable_header, madt_end) {
+        hdr = entry as *mut acpi_subtable_header;
+        if (unsafe { (*hdr).r#type as i32 }) == (ACPI_MADT_TYPE_IO_APIC as i32)
+            && get_ioapic_id(hdr, madt_end, gsi_base, phys_addr, &mut apic_id) != 0 {
+            break;
+        }
+        entry = entry.wrapping_add(unsafe { (*hdr).length as u64 });
+    }
+    apic_id
 }
 
 fn parse_mat_ioapic_entry(handle: *mut (), gsi_base: u32, phys_addr: *mut u64) -> i32 {
-let mut apic_id: i32 = unsafe { core::mem::zeroed() };
-let mut obj: core::mem::MaybeUninit<*mut acpi_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut acpi_object = core::ptr::addr_of_mut!(obj) as *mut *mut acpi_object;
-let mut header: core::mem::MaybeUninit<*mut acpi_subtable_header> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_subtable_header = core::ptr::addr_of_mut!(header) as *mut *mut acpi_subtable_header;
-let mut buffer: core::mem::MaybeUninit<acpi_buffer> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut acpi_buffer = core::ptr::addr_of_mut!(buffer) as *mut acpi_buffer;
-unsafe {
-core::ptr::write(__slate_slot_3, acpi_buffer { length: 1i32.wrapping_neg() as u64, pointer: core::ptr::null_mut::<()>() });
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-apic_id = 1i32.wrapping_neg();
-if ACPI_FAILURE!(acpi_evaluate_object(handle, c"_MAT".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(*__slate_slot_3))) == 0 {
-if !((*__slate_slot_3).length == 0 || (*__slate_slot_3).pointer.is_null()) {
-*__slate_slot_1 = (*__slate_slot_3).pointer as *mut acpi_object;
-if !((*(*__slate_slot_1)).r#type != 3 || ((*(*__slate_slot_1)).buffer.length as u64) < (core::mem::size_of::<acpi_subtable_header>() as u64)) {
-*__slate_slot_2 = (*(*__slate_slot_1)).buffer.pointer as *mut acpi_subtable_header;
-if ((*(*__slate_slot_2)).r#type as i32) == 1 {
-get_ioapic_id(*__slate_slot_2, (*__slate_slot_2 as u64).wrapping_add((*(*__slate_slot_1)).buffer.length as u64), gsi_base, phys_addr, &mut (*core::ptr::addr_of_mut!(apic_id)));
-}
-}
-}
-}
-kfree((*__slate_slot_3).pointer as *const ());
-return apic_id;
-}
+    let mut buffer: acpi_buffer = acpi_buffer {
+        length: ACPI_ALLOCATE_BUFFER!(),
+        pointer: core::ptr::null_mut::<()>(),
+    };
+    let mut header: *mut acpi_subtable_header = core::ptr::null_mut();
+    let mut obj: *mut acpi_object = core::ptr::null_mut();
+    let mut apic_id: i32 = -1;
+    if (unsafe {
+        ACPI_FAILURE!(
+            acpi_evaluate_object(
+                handle,
+                c"_MAT".as_ptr() as *mut u8,
+                core::ptr::null_mut::<acpi_object_list>(),
+                core::ptr::addr_of_mut!(buffer),
+            )
+        )
+    }) == 0 {
+        if !(buffer.length == 0 || ::slate_support::opaque_is_null(buffer.pointer)) {
+            obj = buffer.pointer as *mut acpi_object;
+            if !((unsafe { (*obj).r#type }) != (ACPI_TYPE_BUFFER as u32)
+                || (unsafe { (*obj).buffer.length as u64 })
+                    < (core::mem::size_of::<acpi_subtable_header>() as u64)) {
+                header = unsafe { (*obj).buffer.pointer as *mut acpi_subtable_header };
+                if (unsafe { (*header).r#type as i32 })
+                    == (ACPI_MADT_TYPE_IO_APIC as i32) {
+                    get_ioapic_id(
+                        header,
+                        (header as u64)
+                            .wrapping_add(unsafe { (*obj).buffer.length as u64 }),
+                        gsi_base,
+                        phys_addr,
+                        &mut apic_id,
+                    );
+                }
+            }
+        }
+    }
+    unsafe { kfree(buffer.pointer as *const ()) };
+    apic_id
 }
 
 /// acpi_get_ioapic_id - Get IOAPIC ID and physical address matching @gsi_base
@@ -3283,10 +3423,15 @@ return apic_id;
 /// Return IOAPIC id and store physical address in @phys_addr if found a match,
 /// otherwise return <0.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_get_ioapic_id(handle: *mut (), gsi_base: u32, phys_addr: *mut u64) -> i32 {
-let mut apic_id: i32 = parse_mat_ioapic_entry(handle, gsi_base, phys_addr);
-if apic_id == 1i32.wrapping_neg() {
-apic_id = parse_madt_ioapic_entry(gsi_base, phys_addr);
-}
-apic_id
+extern "C" fn acpi_get_ioapic_id(
+    handle: *mut (),
+    gsi_base: u32,
+    phys_addr: *mut u64,
+) -> i32 {
+    let mut apic_id: i32 = 0;
+    apic_id = parse_mat_ioapic_entry(handle, gsi_base, phys_addr);
+    if apic_id == -1 {
+        apic_id = parse_madt_ioapic_entry(gsi_base, phys_addr);
+    }
+    apic_id
 }

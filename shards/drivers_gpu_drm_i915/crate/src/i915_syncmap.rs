@@ -465,7 +465,6 @@
 //! These are the negative, (1 - phi) = phi**2 = (3 - sqrt(5))/2,
 //! which is very slightly easier to multiply by and makes no
 //! difference to the hash distribution.
-//! radix of the tree, how many slots in each layer
 //! We encode errnos in the xas->xa_node.  If an error has happened, we need to
 //! drop the lock to fix it, and once we've done so the xa_state is invalid.
 //! Keep unconverted code working
@@ -500,9 +499,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1124,37 +1120,7 @@
 //
 // This macro expands to a printk with KERN_WARNING loglevel. It uses pr_fmt()
 // to generate the format string.
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1322,7 +1288,6 @@
 // version does not attempt reclaim/compaction at all and is by default used
 // in page fault path, while the non-light is used by khugepaged.
 // Try again
-// Out of memory
 // Device or resource busy
 // No such device
 // Invalid argument
@@ -1875,84 +1840,183 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! BITS_PER_TYPE__5 {
-() => {
-((const { core::mem::size_of::<u32>() }) as u64).wrapping_mul(8)
-};
+macro_rules! BITS_PER_TYPE__4 {
+    () => {
+        ((const { core::mem::size_of::<u32>() }) as u64).wrapping_mul(8)
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 /// BUILD_BUG_ON_INVALID() permits the compiler to check the validity of the
 /// expression but avoids the generation of any code, even if that expression
 /// has side-effects.
 macro_rules! BUILD_BUG_ON_INVALID {
-() => {
-};
+    () => {
+        core::mem::size_of::<i64>() as u64;
+    };
 }
 
+const ENOMEM: i32 = 12i32;
+
 macro_rules! GEM_BUG_ON {
-() => {
-BUILD_BUG_ON_INVALID!();
-};
+    () => {
+        BUILD_BUG_ON_INVALID!();
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const KSYNCMAP: i32 = 16i32;
+
+macro_rules! MASK {
+    () => {
+        16i32.wrapping_sub(1i32)
+    };
 }
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1962,44 +2026,41 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__7 {
-() => {
-core::mem::size_of::<__SlateRecord_i915_syncmap_c_200_4>() as i32
-};
+macro_rules! __must_be_array__77 {
+    () => {
+        core::mem::size_of::<__SlateRecord_i915_syncmap_c_200_4>() as i32
+    };
 }
 
-macro_rules! __must_be_array__63 {
-() => {
-core::mem::size_of::<__SlateRecord_i915_syncmap_c_282_4>() as i32
-};
+macro_rules! __must_be_array__121 {
+    () => {
+        core::mem::size_of::<__SlateRecord_i915_syncmap_c_282_4>() as i32
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// This looks more complex than it should be. But we need to
 /// get the type for the ~ right in round_down (it needs to be
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
-macro_rules! __round_mask__5 {
-($y:expr) => {
-$y.wrapping_sub(1) as u32
-};
+macro_rules! __round_mask__2 {
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u32
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_add_overflow() - Calculate addition with overflow checking
@@ -2012,17 +2073,17 @@ while false {
 /// *@d holds the results of the attempted addition, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_add_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) + (($b) as i128);
+                unsafe {
+                    *$d = __t as u64;
+                }
+                ((__t as u64) as i128) != __t
+            },
+        )
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2035,17 +2096,19 @@ __t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// ffs - find first set bit in word
@@ -2058,12 +2121,34 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// set bit if value is nonzero. The first (least significant) bit
 /// is at position 1.
 macro_rules! ffs {
-($x:expr) => {
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe($x) } { {
-let __t = ($x) as i32;
-if __t == 0 { 0i32 } else { (__t.trailing_zeros() as i32) + 1 }
-} } else { variable_ffs(($x) as i32) }
-};
+    ($x:expr) => {
+        if unsafe { __slate_intrinsic_1c5364fcd9da51fe($x) } {
+            let __t = ($x) as i32;
+            if __t == 0 { 0i32 } else { (__t.trailing_zeros() as i32) + 1 }
+        } else {
+            variable_ffs(($x) as i32)
+        }
+    };
+}
+
+/// flex_array_size() - Calculate size of a flexible array member
+///                     within an enclosing structure.
+/// @p: Pointer to the structure.
+/// @member: Name of the flexible array member.
+/// @count: Number of elements in the array.
+///
+/// Calculates size of a flexible array of @count number of @member
+/// elements, at the end of structure @p.
+///
+/// Return: number of bytes needed or SIZE_MAX on overflow.
+macro_rules! flex_array_size {
+    ($count:expr) => {
+        size_mul(
+            $count,
+            (core::mem::size_of::<*mut i915_syncmap>() as u64)
+                .wrapping_add(__must_be_array__121!() as u64),
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2077,25 +2162,13 @@ if __t == 0 { 0i32 } else { (__t.trailing_zeros() as i32) + 1 }
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! flex_array_size__2 {
-($count:expr) => {
-size_mul($count, (core::mem::size_of::<*mut i915_syncmap>() as u64).wrapping_add(__must_be_array__63!() as u64))
-};
-}
-
-/// flex_array_size() - Calculate size of a flexible array member
-///                     within an enclosing structure.
-/// @p: Pointer to the structure.
-/// @member: Name of the flexible array member.
-/// @count: Number of elements in the array.
-///
-/// Calculates size of a flexible array of @count number of @member
-/// elements, at the end of structure @p.
-///
-/// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! flex_array_size__3 {
-($count:expr) => {
-size_mul($count, (core::mem::size_of::<u32>() as u64).wrapping_add(__must_be_array__7!() as u64))
-};
+    ($count:expr) => {
+        size_mul(
+            $count,
+            (core::mem::size_of::<u32>() as u64)
+                .wrapping_add(__must_be_array__77!() as u64),
+        )
+    };
 }
 
 /// ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -2107,21 +2180,31 @@ size_mul($count, (core::mem::size_of::<u32>() as u64).wrapping_add(__must_be_arr
 ///
 /// selects the appropriately-sized optimised version depending on sizeof(n)
 macro_rules! ilog2 {
-($n:expr) => {
-if true { if ($n) < 2 { 0i32 } else { 63i32.wrapping_sub((($n) as u64).leading_zeros() as i32) } } else { if (core::mem::size_of::<i32>() as u64) <= 4 { __ilog2_u32(($n) as u32) } else { __ilog2_u64(($n) as u64) } }
-};
+    ($n:expr) => {
+        if 1i32 != 0i32 {
+            if ($n) < 2 {
+                0i32
+            } else {
+                63i32.wrapping_sub((($n) as u64).leading_zeros() as i32)
+            }
+        } else if (core::mem::size_of::<i32>() as u64) <= 4 {
+            __ilog2_u32(($n) as u32)
+        } else {
+            __ilog2_u64(($n) as u64)
+        }
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// round_up - round up to next specified power of 2
@@ -2130,10 +2213,10 @@ macro_rules! likely {
 ///
 /// Rounds @x up to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding up, use roundup() below.
-macro_rules! round_up__4 {
-($x:expr, $y:expr) => {
-($x.wrapping_sub(1) | __round_mask__5!($y)).wrapping_add(1)
-};
+macro_rules! round_up__2 {
+    ($x:expr, $y:expr) => {
+        ($x.wrapping_sub(1) | __round_mask__2!($y)).wrapping_add(1)
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2145,10 +2228,10 @@ macro_rules! round_up__4 {
 /// array of @count number of @member elements.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! struct_size {
-($count:expr) => {
-size_add(24u64, flex_array_size__2!($count))
-};
+macro_rules! struct_size__2 {
+    ($count:expr) => {
+        size_add(24u64, flex_array_size__2!($count))
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2161,9 +2244,9 @@ size_add(24u64, flex_array_size__2!($count))
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size__3 {
-($count:expr) => {
-size_add(24u64, flex_array_size__3!($count))
-};
+    ($count:expr) => {
+        size_add(24u64, flex_array_size!($count))
+    };
 }
 
 /// struct_size_t() - Calculate size of structure with trailing flexible array
@@ -2178,9 +2261,9 @@ size_add(24u64, flex_array_size__3!($count))
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size_t {
-($count:expr) => {
-struct_size__3!($count)
-};
+    ($count:expr) => {
+        struct_size__2!($count)
+    };
 }
 
 /// struct_size_t() - Calculate size of structure with trailing flexible array
@@ -2195,15 +2278,15 @@ struct_size__3!($count)
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size_t__2 {
-($count:expr) => {
-struct_size!($count)
-};
+    ($count:expr) => {
+        struct_size__3!($count)
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2229,7 +2312,7 @@ unsafe extern "llvm-intrinsic" {
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_sub_overflow() - Calculate subtraction with overflow checking
@@ -2243,20 +2326,20 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[inline(always)]
 fn size_add(addend1: u64, addend2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 // __set_flex_counter() - Set the counter associated with the given flexible
@@ -2268,9 +2351,7 @@ bytes
 // overflows_flex_counter_type() before using this function.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 // __ffs - find first set bit in word
 // @word: The word to search
@@ -2281,42 +2362,48 @@ struct kmem_cache {
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn variable_ffs(mut x: i32) -> i32 {
-let mut r: i32 = 0;
-// AMD64 says BSFL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsfl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn variable_ffs(x: i32) -> i32 {
+    let mut r: i32 = 0;
+    // AMD64 says BSFL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsfl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[repr(C)]
@@ -2326,7 +2413,6 @@ union __SlateRecord_i915_syncmap_c_78 {
     __slate_anon_1: __SlateRecord_i915_syncmap_c_80,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_i915_syncmap_c_79 {
@@ -2334,12 +2420,9 @@ struct __SlateRecord_i915_syncmap_c_79 {
     seqno: [u32; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_i915_syncmap_c_79_2 {
-}
-
+struct __SlateRecord_i915_syncmap_c_79_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2348,50 +2431,70 @@ struct __SlateRecord_i915_syncmap_c_80 {
     child: [*mut i915_syncmap; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_i915_syncmap_c_80_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_i915_syncmap_c_80_2 {
-}
-
+struct __SlateRecord_i915_syncmap_c_200_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_i915_syncmap_c_200_4 {
-}
+struct __SlateRecord_i915_syncmap_c_282_4 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_i915_syncmap_c_282_4 {
-}
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
 
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
 // order_base_2 - calculate the (rounded up) base 2 order of the argument
@@ -2428,14 +2531,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2444,16 +2545,13 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2461,145 +2559,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_flex - Allocate an object that has a trailing flexible array
@@ -2624,41 +2735,51 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // will immediately fail if @COUNT is larger than what the type of the
 // struct's counter variable can represent.
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn i915_syncmap_init(root: *mut *mut i915_syncmap) {
-loop {
-if false || 0i32 != 0 {
-unsafe { __compiletime_assert_259() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { if false { 0i32 } else { 63i32.wrapping_sub(16u64.leading_zeros() as i32) } } else { if (core::mem::size_of::<i32>() as u64) <= 4 { __ilog2_u32(16u32) } else { __ilog2_u64(16u64) } }) == 0 || (if true { if false { 0 } else { 63i32.wrapping_sub(16u64.leading_zeros() as i32) } } else { if (core::mem::size_of::<i32>() as u64) <= 4 { __ilog2_u32(16u32) } else { __ilog2_u64(16u64) } }) & if true { if false { 0i32 } else { 63i32.wrapping_sub(16u64.leading_zeros() as i32) } } else { if (core::mem::size_of::<i32>() as u64) <= 4 { __ilog2_u32(16u32) } else { __ilog2_u64(16u64) } }.wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_260() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if 16 > BITS_PER_TYPE__5!() {
-unsafe { __compiletime_assert_261() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-*root = core::ptr::null_mut::<i915_syncmap>();
-}
+    if false || 16 & 16i32.wrapping_sub(1i32) != 0 {
+        unsafe { __compiletime_assert_259() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (if true {
+        if false { 0i32 } else { 63i32.wrapping_sub(16u64.leading_zeros() as i32) }
+    } else if (core::mem::size_of::<i32>() as u64) <= 4 {
+        __ilog2_u32(16u32)
+    } else {
+        __ilog2_u64(16u64)
+    }) == 0
+        || (if true {
+            if false { 0 } else { 63i32.wrapping_sub(16u64.leading_zeros() as i32) }
+        } else if (core::mem::size_of::<i32>() as u64) <= 4 {
+            __ilog2_u32(16u32)
+        } else {
+            __ilog2_u64(16u64)
+        })
+            & if true {
+                    if false {
+                        0i32
+                    } else {
+                        63i32.wrapping_sub(16u64.leading_zeros() as i32)
+                    }
+                } else if (core::mem::size_of::<i32>() as u64) <= 4 {
+                    __ilog2_u32(16u32)
+                } else {
+                    __ilog2_u64(16u64)
+                }
+                .wrapping_sub(1) != 0 {
+        unsafe { __compiletime_assert_260() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (KSYNCMAP as u64) > BITS_PER_TYPE__4!() {
+        unsafe { __compiletime_assert_261() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        *root = core::ptr::null_mut::<i915_syncmap>();
+    }
 }
 
 // GEM_BUG_ON()
@@ -2707,39 +2828,43 @@ struct i915_syncmap {
     __slate_anon_4: __SlateRecord_i915_syncmap_c_78,
 }
 
-
 // i915_syncmap_init -- initialise the #i915_syncmap
 // @root: pointer to the #i915_syncmap
 fn __sync_seqno(p: *mut i915_syncmap) -> *mut u32 {
-GEM_BUG_ON!();
-unsafe { core::ptr::addr_of_mut!((*p).__slate_anon_4.__slate_anon_0.seqno) as *mut u32 }
+    GEM_BUG_ON!();
+    unsafe {
+        core::ptr::addr_of_mut!((*p).__slate_anon_4.__slate_anon_0.seqno) as *mut u32
+    }
 }
 
 fn __sync_child(p: *mut i915_syncmap) -> *mut *mut i915_syncmap {
-GEM_BUG_ON!();
-unsafe { core::ptr::addr_of_mut!((*p).__slate_anon_4.__slate_anon_1.child) as *mut *mut i915_syncmap }
+    GEM_BUG_ON!();
+    unsafe {
+        core::ptr::addr_of_mut!((*p).__slate_anon_4.__slate_anon_1.child)
+            as *mut *mut i915_syncmap
+    }
 }
 
 fn __sync_branch_idx(p: *const i915_syncmap, id: u64) -> u32 {
-(id >> unsafe { (*p).height } & 15u64) as u32
+    (id >> unsafe { (*p).height } & (MASK!() as u64)) as u32
 }
 
 fn __sync_leaf_idx(p: *const i915_syncmap, id: u64) -> u32 {
-GEM_BUG_ON!();
-(id & 15u64) as u32
+    GEM_BUG_ON!();
+    (id & (MASK!() as u64)) as u32
 }
 
 fn __sync_branch_prefix(p: *const i915_syncmap, id: u64) -> u64 {
-id >> unsafe { (*p).height } >> ilog2!(16i32)
+    id >> unsafe { (*p).height } >> ilog2!(16i32)
 }
 
 fn __sync_leaf_prefix(p: *const i915_syncmap, id: u64) -> u64 {
-GEM_BUG_ON!();
-id >> ilog2!(16i32)
+    GEM_BUG_ON!();
+    id >> ilog2!(16i32)
 }
 
 fn seqno_later(a: u32, b: u32) -> bool {
-(a.wrapping_sub(b) as i32) >= 0
+    (a.wrapping_sub(b) as i32) >= 0
 }
 
 /// i915_syncmap_is_later -- compare against the last know sync point
@@ -2755,305 +2880,329 @@ fn seqno_later(a: u32, b: u32) -> bool {
 /// Returns true if the two timelines are already synchronised wrt to @seqno,
 /// false if not and the synchronisation must be emitted.
 #[unsafe(no_mangle)]
-extern "C" fn i915_syncmap_is_later(root: *mut *mut i915_syncmap, id: u64, seqno: u32) -> bool {
-let mut idx: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(idx) as *mut u32;
-let mut p: core::mem::MaybeUninit<*mut i915_syncmap> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut i915_syncmap = core::ptr::addr_of_mut!(p) as *mut *mut i915_syncmap;
-unsafe {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_1 = *root;
-if (*__slate_slot_1).is_null() {
-return false;
-} else {
-if likely!(__sync_leaf_prefix(*__slate_slot_1 as *const i915_syncmap, id) == (*(*__slate_slot_1)).prefix) == 0 {
-// First climb the tree back to a parent branch
-loop {
-*__slate_slot_1 = (*(*__slate_slot_1)).parent;
-if (*__slate_slot_1).is_null() {
-return false;
-} else {
-if __sync_branch_prefix(*__slate_slot_1 as *const i915_syncmap, id) == (*(*__slate_slot_1)).prefix {
-break;
-} else {
-if false {
-break;
-}
-}
-}
-}
-// And then descend again until we find our leaf
-'__join_3: {
-loop {
-if (*(*__slate_slot_1)).height == 0 {
-break '__join_3;
-} else {
-*__slate_slot_1 = *__sync_child(*__slate_slot_1).wrapping_offset(__sync_branch_idx(*__slate_slot_1 as *const i915_syncmap, id) as isize);
-if (*__slate_slot_1).is_null() {
-return false;
-} else {
-if __sync_branch_prefix(*__slate_slot_1 as *const i915_syncmap, id) != (*(*__slate_slot_1)).prefix {
-break;
-} else {
-if false {
-break '__join_3;
-}
-}
-}
-}
-}
-return false;
-}
-*root = *__slate_slot_1;
-}
-*__slate_slot_0 = __sync_leaf_idx(*__slate_slot_1 as *const i915_syncmap, id);
-if ((*(*__slate_slot_1)).bitmap as u64) & BIT!(*__slate_slot_0) == 0 {
-return false;
-} else {
-return seqno_later(*__sync_seqno(*__slate_slot_1).wrapping_offset(*__slate_slot_0 as isize), seqno);
-}
-}
-}
+extern "C" fn i915_syncmap_is_later(
+    root: *mut *mut i915_syncmap,
+    id: u64,
+    seqno: u32,
+) -> bool {
+    let mut p: *mut i915_syncmap = core::ptr::null_mut();
+    let mut idx: u32 = 0;
+    p = unsafe { *root };
+    if ::slate_support::opaque_is_null(p) {
+        return false;
+    }
+    if likely!(
+        __sync_leaf_prefix(p as *const i915_syncmap, id) == unsafe { (*p).prefix }
+    ) == 0 {
+        // First climb the tree back to a parent branch
+        loop {
+            p = unsafe { (*p).parent };
+            if ::slate_support::opaque_is_null(p) {
+                return false;
+            }
+            if __sync_branch_prefix(p as *const i915_syncmap, id)
+                == unsafe { (*p).prefix } {
+                break;
+            }
+            if false {
+                break;
+            }
+        }
+        // And then descend again until we find our leaf
+        while !((unsafe { (*p).height }) == 0) {
+            p = unsafe {
+                *__sync_child(p)
+                    .wrapping_offset(
+                        __sync_branch_idx(p as *const i915_syncmap, id) as isize,
+                    )
+            };
+            if ::slate_support::opaque_is_null(p) {
+                return false;
+            }
+            if __sync_branch_prefix(p as *const i915_syncmap, id)
+                != unsafe { (*p).prefix } {
+                return false;
+            }
+            if false {
+                break;
+            }
+        }
+        unsafe {
+            *root = p;
+        }
+    }
+    idx = __sync_leaf_idx(p as *const i915_syncmap, id);
+    if (unsafe { (*p).bitmap as u64 }) & BIT!(idx) == 0 {
+        return false;
+    }
+    seqno_later(unsafe { *__sync_seqno(p).wrapping_offset(idx as isize) }, seqno)
 }
 
 fn __sync_alloc_leaf(parent: *mut i915_syncmap, id: u64) -> *mut i915_syncmap {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_8: u64 = unsafe { core::mem::zeroed() };
-let mut __v0: *mut i915_syncmap;
-let __count: u64 = 16;
-let __obj_size: u64 = struct_size_t!(__count);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-let __obj_ptr: *mut i915_syncmap = __v1 as *mut i915_syncmap;
-if !__obj_ptr.is_null() {
-let mut __v6: u64;
-let __v7: u64 = __count;
-unsafe {
-*core::ptr::addr_of_mut!(*{
-__slate_compound_8 = 0u64;
-core::ptr::addr_of_mut!(__slate_compound_8)
-}) = __v7;
-}
-__v6 = __v7;
-}
-__v0 = __obj_ptr;
-let p: *mut i915_syncmap = __v0;
-if unlikely!(p.is_null()) != 0 {
-return core::ptr::null_mut::<i915_syncmap>();
-}
-unsafe {
-(*p).parent = parent;
-}
-unsafe {
-(*p).height = 0;
-}
-unsafe {
-(*p).bitmap = 0;
-}
-unsafe {
-(*p).prefix = __sync_leaf_prefix(p as *const i915_syncmap, id);
-}
-p
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: u64 = unsafe { core::mem::zeroed() };
+    let mut p: *mut i915_syncmap = core::ptr::null_mut();
+    let mut __v0: *mut i915_syncmap;
+    let __count: u64 = KSYNCMAP as u64;
+    let __obj_size: u64 = struct_size_t!(__count);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    let __obj_ptr: *mut i915_syncmap = __v1 as *mut i915_syncmap;
+    if !::slate_support::opaque_is_null(__obj_ptr) {
+        unsafe {
+            *core::ptr::addr_of_mut!(*{
+                __slate_compound_5 = 0u64;
+                core::ptr::addr_of_mut!(__slate_compound_5)
+            }) = __count;
+        }
+        __count;
+    }
+    __v0 = __obj_ptr;
+    p = __v0;
+    if unlikely!(p.is_null()) != 0 {
+        return core::ptr::null_mut::<i915_syncmap>();
+    }
+    unsafe {
+        (*p).parent = parent;
+        (*p).height = 0;
+        (*p).bitmap = 0;
+        (*p).prefix = __sync_leaf_prefix(p as *const i915_syncmap, id);
+    }
+    p
 }
 
 fn __sync_set_seqno(p: *mut i915_syncmap, id: u64, seqno: u32) {
-let idx: u32 = __sync_leaf_idx(p as *const i915_syncmap, id);
-let __v1: u32 = unsafe { (*p).bitmap };
-let __v2: u32 = ((__v1 as u64) | BIT!(idx)) as u32;
-unsafe {
-(*p).bitmap = __v2;
-}
-unsafe {
-*__sync_seqno(p).wrapping_offset(idx as isize) = seqno;
-}
+    let idx: u32 = __sync_leaf_idx(p as *const i915_syncmap, id);
+    unsafe {
+        (*p).bitmap = (((*p).bitmap as u64) | BIT!(idx)) as u32;
+        *__sync_seqno(p).wrapping_offset(idx as isize) = seqno;
+    }
 }
 
 fn __sync_set_child(p: *mut i915_syncmap, idx: u32, child: *mut i915_syncmap) {
-let __v1: u32 = unsafe { (*p).bitmap };
-let __v2: u32 = ((__v1 as u64) | BIT!(idx)) as u32;
-unsafe {
-(*p).bitmap = __v2;
-}
-unsafe {
-*__sync_child(p).wrapping_offset(idx as isize) = child;
-}
+    unsafe {
+        (*p).bitmap = (((*p).bitmap as u64) | BIT!(idx)) as u32;
+        *__sync_child(p).wrapping_offset(idx as isize) = child;
+    }
 }
 
 #[inline(never)]
 fn __sync_set(root: *mut *mut i915_syncmap, id: u64, seqno: u32) -> i32 {
-let mut __slate_compound_14: u64 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_15: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_17: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_ptr: *mut i915_syncmap = unsafe { core::mem::zeroed() };
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut __count: u64 = unsafe { core::mem::zeroed() };
-let mut above: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u32 = core::ptr::addr_of_mut!(above) as *mut u32;
-let mut next: core::mem::MaybeUninit<*mut i915_syncmap> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut i915_syncmap = core::ptr::addr_of_mut!(next) as *mut *mut i915_syncmap;
-let mut idx: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u32 = core::ptr::addr_of_mut!(idx) as *mut u32;
-let mut p: *mut i915_syncmap = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-p = *root;
-let __slate_auto_bytes_4 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-if p.is_null() {
-p = __sync_alloc_leaf(core::ptr::null_mut::<i915_syncmap>(), id);
-if unlikely!(p.is_null()) != 0 {
-return 12i32.wrapping_neg();
-}
-} else {
-// Caller handled the likely cached case
-GEM_BUG_ON!();
-// Climb back up the tree until we find a common prefix
-loop {
-if unsafe { (*p).parent }.is_null() {
-break;
-} else {
-p = (*p).parent;
-if __sync_branch_prefix(p as *const i915_syncmap, id) == (*p).prefix {
-break;
-} else {
-if false {
-break;
-}
-}
-}
-}
-// No shortcut, we have to descend the tree to find the right layer
-// containing this fence.
-//
-// Each layer in the tree holds 16 (KSYNCMAP) pointers, either fences
-// or lower layers. Leaf nodes (height = 0) contain the fences, all
-// other nodes (height > 0) are internal layers that point to a lower
-// node. Each internal layer has at least 2 descendents.
-//
-// Starting at the top, we check whether the current prefix matches. If
-// it doesn't, we have gone past our target and need to insert a join
-// into the tree, and a new leaf node for the target as a descendent
-// of the join, as well as the original layer.
-//
-// The matching prefix means we are still following the right branch
-// of the tree. If it has height 0, we have found our leaf and just
-// need to replace the fence slot with ourselves. If the height is
-// not zero, our slot contains the next layer in the tree (unless
-// it is empty, in which case we can add ourselves as a new leaf).
-// As descend the tree the prefix grows (and height decreases).
-loop {
-let __slate_auto_bytes_3 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-if __sync_branch_prefix(p as *const i915_syncmap, id) != (*p).prefix {
-let __slate_auto_bytes_1 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-__count = 16;
-__obj_size = struct_size_t__2!(__count);
-let __slate_auto_bytes_2 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_2 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_3 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_15 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_15)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_3 = _kzalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_17 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_17)
-});
-}
-__obj_ptr = *__slate_slot_3 as *mut i915_syncmap;
-if !__obj_ptr.is_null() {
-let __v0: u64 = __count;
-*core::ptr::addr_of_mut!(*{
-__slate_compound_14 = 0u64;
-core::ptr::addr_of_mut!(__slate_compound_14)
-}) = __v0;
-}
-// Insert a join above the current layer
-*__slate_slot_11 = __obj_ptr;
-if unlikely!((*__slate_slot_11).is_null()) != 0 {
-return 12i32.wrapping_neg();
-} else {
-// Compute the height at which these two diverge
-*__slate_slot_10 = fls64(__sync_branch_prefix(p as *const i915_syncmap, id) ^ (*p).prefix) as u32;
-*__slate_slot_10 = round_up__4!(*__slate_slot_10, ilog2!(16i32));
-(*(*__slate_slot_11)).height = (*__slate_slot_10).wrapping_add((*p).height);
-(*(*__slate_slot_11)).prefix = __sync_branch_prefix(*__slate_slot_11 as *const i915_syncmap, id);
-// Insert the join into the parent
-if !unsafe { (*p).parent }.is_null() {
-*__slate_slot_12 = __sync_branch_idx((*p).parent as *const i915_syncmap, id);
-*__sync_child((*p).parent).wrapping_offset(*__slate_slot_12 as isize) = *__slate_slot_11;
-GEM_BUG_ON!();
-}
-(*(*__slate_slot_11)).parent = (*p).parent;
-// Compute the idx of the other branch, not our id!
-*__slate_slot_12 = ((*p).prefix >> (*__slate_slot_10).wrapping_sub(ilog2!(16i32) as u32) & 15u64) as u32;
-__sync_set_child(*__slate_slot_11, *__slate_slot_12, p);
-(*p).parent = *__slate_slot_11;
-// Ascend to the join
-p = *__slate_slot_11;
-}
-} else {
-if (*p).height == 0 {
-break '__join_0;
-}
-}
-// Descend into the next layer
-GEM_BUG_ON!();
-*__slate_slot_12 = __sync_branch_idx(p as *const i915_syncmap, id);
-*__slate_slot_11 = *__sync_child(p).wrapping_offset(*__slate_slot_12 as isize);
-if (*__slate_slot_11).is_null() {
-break;
-} else {
-p = *__slate_slot_11;
-if false {
-break '__join_0;
-}
-}
-}
-*__slate_slot_11 = __sync_alloc_leaf(p, id);
-if unlikely!((*__slate_slot_11).is_null()) != 0 {
-return 12i32.wrapping_neg();
-} else {
-__sync_set_child(p, *__slate_slot_12, *__slate_slot_11);
-p = *__slate_slot_11;
-}
-}
-}
-GEM_BUG_ON!();
-__sync_set_seqno(p, id, seqno);
-*root = p;
-return 0;
-}
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_6: u64 = unsafe { core::mem::zeroed() };
+    let mut p: *mut i915_syncmap = unsafe { *root };
+    let mut idx: u32 = 0;
+    if ::slate_support::opaque_is_null(p) {
+        p = __sync_alloc_leaf(core::ptr::null_mut::<i915_syncmap>(), id);
+        if unlikely!(p.is_null()) != 0 {
+            return ENOMEM.wrapping_neg();
+        }
+    } else {
+        // Caller handled the likely cached case
+        GEM_BUG_ON!();
+        // Climb back up the tree until we find a common prefix
+        while !::slate_support::opaque_is_null(unsafe { (*p).parent }) {
+            p = unsafe { (*p).parent };
+            if __sync_branch_prefix(p as *const i915_syncmap, id)
+                == unsafe { (*p).prefix } {
+                break;
+            }
+            if false {
+                break;
+            }
+        }
+        // No shortcut, we have to descend the tree to find the right layer
+        // containing this fence.
+        //
+        // Each layer in the tree holds 16 (KSYNCMAP) pointers, either fences
+        // or lower layers. Leaf nodes (height = 0) contain the fences, all
+        // other nodes (height > 0) are internal layers that point to a lower
+        // node. Each internal layer has at least 2 descendents.
+        //
+        // Starting at the top, we check whether the current prefix matches. If
+        // it doesn't, we have gone past our target and need to insert a join
+        // into the tree, and a new leaf node for the target as a descendent
+        // of the join, as well as the original layer.
+        //
+        // The matching prefix means we are still following the right branch
+        // of the tree. If it has height 0, we have found our leaf and just
+        // need to replace the fence slot with ourselves. If the height is
+        // not zero, our slot contains the next layer in the tree (unless
+        // it is empty, in which case we can add ourselves as a new leaf).
+        // As descend the tree the prefix grows (and height decreases).
+        loop {
+            let mut next: *mut i915_syncmap = core::ptr::null_mut();
+            if __sync_branch_prefix(p as *const i915_syncmap, id)
+                != unsafe { (*p).prefix } {
+                let mut above: u32 = 0;
+                // Insert a join above the current layer
+                let mut __v1: *mut i915_syncmap;
+                let __count: u64 = KSYNCMAP as u64;
+                let __obj_size: u64 = struct_size_t__2!(__count);
+                let mut __v2: *mut ();
+                let mut __v3: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = _kzalloc_noprof(
+                        __obj_size,
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_4)
+                            }
+                        },
+                    );
+                    alloc_tag_restore!();
+                } else {
+                    _res = _kzalloc_noprof(
+                        __obj_size,
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_5)
+                            }
+                        },
+                    );
+                }
+                __v3 = _res;
+                __v2 = __v3;
+                let __obj_ptr: *mut i915_syncmap = __v2 as *mut i915_syncmap;
+                if !::slate_support::opaque_is_null(__obj_ptr) {
+                    unsafe {
+                        *core::ptr::addr_of_mut!(*{
+                            __slate_compound_6 = 0u64;
+                            core::ptr::addr_of_mut!(__slate_compound_6)
+                        }) = __count;
+                    }
+                    __count;
+                }
+                __v1 = __obj_ptr;
+                next = __v1;
+                if unlikely!(next.is_null()) != 0 {
+                    return ENOMEM.wrapping_neg();
+                }
+                // Compute the height at which these two diverge
+                above = fls64(
+                    __sync_branch_prefix(p as *const i915_syncmap, id)
+                        ^ unsafe { (*p).prefix },
+                ) as u32;
+                above = round_up__2!(above, ilog2!(16i32));
+                unsafe {
+                    (*next).height = above.wrapping_add((*p).height);
+                    (*next).prefix = __sync_branch_prefix(
+                        next as *const i915_syncmap,
+                        id,
+                    );
+                }
+                // Insert the join into the parent
+                if !::slate_support::opaque_is_null(unsafe { (*p).parent }) {
+                    idx = __sync_branch_idx(
+                        unsafe { (*p).parent as *const i915_syncmap },
+                        id,
+                    );
+                    unsafe {
+                        *__sync_child((*p).parent).wrapping_offset(idx as isize) = next;
+                    }
+                    GEM_BUG_ON!();
+                }
+                unsafe {
+                    (*next).parent = (*p).parent;
+                }
+                // Compute the idx of the other branch, not our id!
+                idx = ((unsafe { (*p).prefix })
+                    >> above.wrapping_sub(ilog2!(16i32) as u32) & (MASK!() as u64))
+                    as u32;
+                __sync_set_child(next, idx, p);
+                unsafe {
+                    (*p).parent = next;
+                }
+                // Ascend to the join
+                p = next;
+            } else {
+                if (unsafe { (*p).height }) == 0 {
+                    break;
+                }
+            }
+            // Descend into the next layer
+            GEM_BUG_ON!();
+            idx = __sync_branch_idx(p as *const i915_syncmap, id);
+            next = unsafe { *__sync_child(p).wrapping_offset(idx as isize) };
+            if ::slate_support::opaque_is_null(next) {
+                next = __sync_alloc_leaf(p, id);
+                if unlikely!(next.is_null()) != 0 {
+                    return ENOMEM.wrapping_neg();
+                }
+                __sync_set_child(p, idx, next);
+                p = next;
+                break;
+            }
+            p = next;
+            if false {
+                break;
+            }
+        }
+    }
+    GEM_BUG_ON!();
+    __sync_set_seqno(p, id, seqno);
+    unsafe {
+        *root = p;
+    }
+    0
 }
 
 /// i915_syncmap_set -- mark the most recent syncpoint between contexts
@@ -3068,35 +3217,41 @@ return 0;
 ///
 /// Returns 0 on success, or a negative error code.
 #[unsafe(no_mangle)]
-extern "C" fn i915_syncmap_set(root: *mut *mut i915_syncmap, id: u64, seqno: u32) -> i32 {
-let p: *mut i915_syncmap = unsafe { *root };
-// We expect to be called in sequence following is_later(id), which
-// should have preloaded the root for us.
-let __v0: bool = !p.is_null() && __sync_leaf_prefix(p as *const i915_syncmap, id) == unsafe { (*p).prefix };
-if __v0 {
-__sync_set_seqno(p, id, seqno);
-return 0;
-}
-__sync_set(root, id, seqno)
+extern "C" fn i915_syncmap_set(
+    root: *mut *mut i915_syncmap,
+    id: u64,
+    seqno: u32,
+) -> i32 {
+    let p: *mut i915_syncmap = unsafe { *root };
+    // We expect to be called in sequence following is_later(id), which
+    // should have preloaded the root for us.
+    if ((!::slate_support::opaque_is_null(p)
+        && __sync_leaf_prefix(p as *const i915_syncmap, id) == unsafe { (*p).prefix })
+        as i64) != 0 {
+        __sync_set_seqno(p, id, seqno);
+        return 0;
+    }
+    __sync_set(root, id, seqno)
 }
 
 fn __sync_free(p: *mut i915_syncmap) {
-if (unsafe { (*p).height }) != 0 {
-let mut i: u32 = 0;
-loop {
-let __v3: u32 = ffs!(unsafe { (*p).bitmap }) as u32;
-i = __v3;
-if __v3 == 0 {
-break;
-}
-let __v2: u32 = (unsafe { (*p).bitmap }) & 4294967295u32 << i;
-unsafe {
-(*p).bitmap = __v2;
-}
-__sync_free(unsafe { *__sync_child(p).wrapping_offset(i.wrapping_sub(1) as isize) });
-}
-}
-unsafe { kfree(p as *const ()) };
+    if (unsafe { (*p).height }) != 0 {
+        let mut i: u32 = 0;
+        loop {
+            let __v0: u32 = unsafe { ffs!((*p).bitmap) as u32 };
+            i = __v0;
+            if __v0 == 0 {
+                break;
+            }
+            unsafe {
+                (*p).bitmap &= !0u32 << i;
+            }
+            __sync_free(
+                unsafe { *__sync_child(p).wrapping_offset(i.wrapping_sub(1) as isize) },
+            );
+        }
+    }
+    unsafe { kfree(p as *const ()) };
 }
 
 /// i915_syncmap_free -- free all memory associated with the syncmap
@@ -3111,20 +3266,20 @@ unsafe { kfree(p as *const ()) };
 /// reuse.
 #[unsafe(no_mangle)]
 extern "C" fn i915_syncmap_free(root: *mut *mut i915_syncmap) {
-let mut p: *mut i915_syncmap = unsafe { core::mem::zeroed() };
-p = unsafe { *root };
-if p.is_null() {
-return;
-}
-while !unsafe { (*p).parent }.is_null() {
-p = unsafe { (*p).parent };
-}
-__sync_free(p);
-unsafe {
-*root = core::ptr::null_mut::<i915_syncmap>();
-}
+    let mut p: *mut i915_syncmap = core::ptr::null_mut();
+    p = unsafe { *root };
+    if ::slate_support::opaque_is_null(p) {
+        return;
+    }
+    while !::slate_support::opaque_is_null(unsafe { (*p).parent }) {
+        p = unsafe { (*p).parent };
+    }
+    __sync_free(p);
+    unsafe {
+        *root = core::ptr::null_mut::<i915_syncmap>();
+    }
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

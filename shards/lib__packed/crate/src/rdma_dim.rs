@@ -614,8 +614,6 @@
 //! to users.  Use tag 0 to track whether a node has free space below it.
 //! number of env pointers
 //! Only touch one cacheline for common rbtree-for-core-layout case.
-//! Number of events between DIM iterations.
-//! Causes a moderation of the algorithm run.
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -2306,16 +2304,25 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const DIM_NEVENTS: i32 = 64i32;
+
 /// Is a difference between values justifies taking an action.
 /// We consider 10% difference as significant.
 macro_rules! IS_SIGNIFICANT_DIFF {
-($val:expr, $ref:expr) => {
-{
-let __v: bool = ($ref) != 0 && 100u64.wrapping_mul(abs!($val.wrapping_sub($ref)) as u64) / (($ref) as u64) > 10;
-__v
+    ($val:expr, $ref:expr) => {
+        {
+            let __v: bool = if ($ref) != 0 {
+                100u64.wrapping_mul(abs!($val.wrapping_sub($ref)) as u64)
+                    / (($ref) as u64) > 10
+            } else {
+                false
+            };
+            __v
+        }
+    };
 }
-};
-}
+
+const RDMA_DIM_PARAMS_NUM_PROFILES: i32 = 9i32;
 
 /// abs - return absolute value of an argument
 /// @x: the value.
@@ -2329,22 +2336,30 @@ __v
 ///
 /// Return: an absolute value of @x.
 macro_rules! abs {
-($x:expr) => {
-{
-let mut __v: i32;
-let __v2: i32 = $x;
-__v = if __v2 < 0 { __v2.wrapping_neg() } else { __v2 };
-__v
-}
-};
+    ($x:expr) => {
+        {
+            let mut __v: i32;
+            let __x: i32 = $x;
+            __v = if __x < 0 { __x.wrapping_neg() } else { __x };
+            __v
+        }
+    };
 }
 
 unsafe extern "C" {
     static mut system_percpu_wq: *mut workqueue_struct;
     fn ktime_get() -> i64;
-    fn queue_work_on(arg0: i32, arg1: *mut workqueue_struct, arg2: *mut work_struct) -> bool;
+    fn queue_work_on(
+        arg0: i32,
+        arg1: *mut workqueue_struct,
+        arg2: *mut work_struct,
+    ) -> bool;
     fn dim_turn(arg0: *mut dim);
-    fn dim_calc_stats(arg0: *const dim_sample, arg1: *const dim_sample, arg2: *mut dim_stats) -> bool;
+    fn dim_calc_stats(
+        arg0: *const dim_sample,
+        arg1: *const dim_sample,
+        arg2: *mut dim_stats,
+    ) -> bool;
 }
 
 // generic data direction definitions
@@ -2355,10 +2370,9 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2367,28 +2381,24 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
 
-
 fn queue_work(wq: *mut workqueue_struct, work: *mut work_struct) -> bool {
-unsafe { queue_work_on(64i32, wq, work) }
+    unsafe { queue_work_on(WORK_CPU_UNBOUND as i32, wq, work) }
 }
 
 fn schedule_work(work: *mut work_struct) -> bool {
-queue_work(unsafe { system_percpu_wq }, work)
+    queue_work(unsafe { system_percpu_wq }, work)
 }
 
 #[repr(C)]
@@ -2401,6 +2411,29 @@ struct dim_sample {
     comp_ctr: u32,
 }
 
+const WORK_CPU_UNBOUND: u32 = 64;
+
+const DIM_MEASURE_IN_PROGRESS: u32 = 1;
+
+const DIM_APPLY_NEW_PROFILE: u32 = 2;
+
+const DIM_PARKING_ON_TOP: u32 = 0;
+
+const DIM_PARKING_TIRED: u32 = 1;
+
+const DIM_GOING_RIGHT: u32 = 2;
+
+const DIM_GOING_LEFT: u32 = 3;
+
+const DIM_STATS_WORSE: u32 = 0;
+
+const DIM_STATS_SAME: u32 = 1;
+
+const DIM_STATS_BETTER: u32 = 2;
+
+const DIM_STEPPED: u32 = 0;
+
+const DIM_ON_EDGE: u32 = 2;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2412,8 +2445,21 @@ struct dim_stats {
     cpe_ratio: i32,
 }
 
+impl dim_stats {
+    const ZERO: Self = Self {
+        ppms: 0i32,
+        bpms: 0i32,
+        epms: 0i32,
+        cpms: 0i32,
+        cpe_ratio: 0i32,
+    };
+}
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_rdma_dim: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym rdma_dim, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_rdma_dim: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym rdma_dim,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2432,152 +2478,196 @@ struct dim {
     tired: u8,
 }
 
-
 fn dim_update_sample(event_ctr: u16, packets: u64, bytes: u64, s: *mut dim_sample) {
-unsafe {
-(*s).time = ktime_get();
-}
-unsafe {
-(*s).pkt_ctr = packets as u32;
-}
-unsafe {
-(*s).byte_ctr = bytes as u32;
-}
-unsafe {
-(*s).event_ctr = event_ctr;
-}
+    unsafe {
+        (*s).time = ktime_get();
+        (*s).pkt_ctr = packets as u32;
+        (*s).byte_ctr = bytes as u32;
+        (*s).event_ctr = event_ctr;
+    }
 }
 
-fn dim_update_sample_with_comps(event_ctr: u16, packets: u64, bytes: u64, comps: u64, s: *mut dim_sample) {
-dim_update_sample(event_ctr, packets, bytes, s);
-unsafe {
-(*s).comp_ctr = comps as u32;
-}
+fn dim_update_sample_with_comps(
+    event_ctr: u16,
+    packets: u64,
+    bytes: u64,
+    comps: u64,
+    s: *mut dim_sample,
+) {
+    dim_update_sample(event_ctr, packets, bytes, s);
+    unsafe {
+        (*s).comp_ctr = comps as u32;
+    }
 }
 
-// RDMA DIM profile:
-// profile size must be of RDMA_DIM_PARAMS_NUM_PROFILES.
 fn rdma_dim_step(dim: *mut dim) -> i32 {
-if ((unsafe { (*dim).tune_state }) as i32) == 2 {
-if ((unsafe { (*dim).profile_ix }) as i32) == 8i32 {
-return 2;
-}
-unsafe {
-(*dim).profile_ix = ((*dim).profile_ix as i32).wrapping_add(1) as u8;
-}
-unsafe {
-(*dim).steps_right = ((*dim).steps_right as i32).wrapping_add(1) as u8;
-}
-}
-if ((unsafe { (*dim).tune_state }) as i32) == 3 {
-if ((unsafe { (*dim).profile_ix }) as i32) == 0 {
-return 2;
-}
-unsafe {
-(*dim).profile_ix = ((*dim).profile_ix as i32).wrapping_sub(1) as u8;
-}
-unsafe {
-(*dim).steps_left = ((*dim).steps_left as i32).wrapping_add(1) as u8;
-}
-}
-0
+    if (unsafe { (*dim).tune_state as i32 }) == (DIM_GOING_RIGHT as i32) {
+        if (unsafe { (*dim).profile_ix as i32 })
+            == RDMA_DIM_PARAMS_NUM_PROFILES.wrapping_sub(1) {
+            return DIM_ON_EDGE as i32;
+        }
+        unsafe {
+            (*dim).profile_ix = ((*dim).profile_ix as i32).wrapping_add(1) as u8;
+            (*dim).steps_right = ((*dim).steps_right as i32).wrapping_add(1) as u8;
+        }
+    }
+    if (unsafe { (*dim).tune_state as i32 }) == (DIM_GOING_LEFT as i32) {
+        if (unsafe { (*dim).profile_ix as i32 }) == 0 {
+            return DIM_ON_EDGE as i32;
+        }
+        unsafe {
+            (*dim).profile_ix = ((*dim).profile_ix as i32).wrapping_sub(1) as u8;
+            (*dim).steps_left = ((*dim).steps_left as i32).wrapping_add(1) as u8;
+        }
+    }
+    DIM_STEPPED as i32
 }
 
-fn rdma_dim_stats_compare(curr: *mut dim_stats, prev: *mut dim_stats) -> i32 {
-// first stat
-if (unsafe { (*prev).cpms }) == 0 {
-return 1;
-}
-if IS_SIGNIFICANT_DIFF!(unsafe { (*curr).cpms }, unsafe { (*prev).cpms }) {
-return if (unsafe { (*curr).cpms }) > unsafe { (*prev).cpms } { 2 } else { 0 };
-}
-if IS_SIGNIFICANT_DIFF!(unsafe { (*curr).cpe_ratio }, unsafe { (*prev).cpe_ratio }) {
-return if (unsafe { (*curr).cpe_ratio }) > unsafe { (*prev).cpe_ratio } { 2 } else { 0 };
-}
-1
+fn rdma_dim_stats_compare(curr: &dim_stats, prev: *mut dim_stats) -> i32 {
+    // first stat
+    if (unsafe { (*prev).cpms }) == 0 {
+        return DIM_STATS_SAME as i32;
+    }
+    if unsafe { IS_SIGNIFICANT_DIFF!((*curr).cpms, (*prev).cpms) } {
+        return if (*curr).cpms > unsafe { (*prev).cpms } {
+            DIM_STATS_BETTER as i32
+        } else {
+            DIM_STATS_WORSE as i32
+        };
+    }
+    if unsafe { IS_SIGNIFICANT_DIFF!((*curr).cpe_ratio, (*prev).cpe_ratio) } {
+        return if (*curr).cpe_ratio > unsafe { (*prev).cpe_ratio } {
+            DIM_STATS_BETTER as i32
+        } else {
+            DIM_STATS_WORSE as i32
+        };
+    }
+    DIM_STATS_SAME as i32
 }
 
-fn rdma_dim_decision(curr_stats: *mut dim_stats, dim: *mut dim) -> bool {
-let prev_ix: i32 = (unsafe { (*dim).profile_ix }) as i32;
-let state: u8 = unsafe { (*dim).tune_state };
-let mut stats_res: i32 = 0;
-let mut step_res: i32 = 0;
-if (state as i32) != 0 && (state as i32) != 1 {
-stats_res = rdma_dim_stats_compare(curr_stats, unsafe { core::ptr::addr_of_mut!((*dim).prev_stats) });
-match stats_res {
-1 => {
-if (unsafe { (*curr_stats).cpe_ratio }) <= 50i32.wrapping_mul(prev_ix) {
-unsafe {
-(*dim).profile_ix = 0;
-}
-}
-}
-0 => {
-unsafe { dim_turn(dim) };
-step_res = rdma_dim_step(dim);
-if step_res == 2 {
-unsafe { dim_turn(dim) };
-}
-}
-2 => {
-step_res = rdma_dim_step(dim);
-if step_res == 2 {
-unsafe { dim_turn(dim) };
-}
-}
-_ => {
-}
-}
-}
-unsafe {
-(*dim).prev_stats = *curr_stats;
-}
-((unsafe { (*dim).profile_ix }) as i32) != prev_ix
+fn rdma_dim_decision(curr_stats: &dim_stats, dim: *mut dim) -> bool {
+    let prev_ix: i32 = unsafe { (*dim).profile_ix as i32 };
+    let state: u8 = unsafe { (*dim).tune_state };
+    let mut stats_res: i32 = 0;
+    let mut step_res: i32 = 0;
+    if (state as i32) != (DIM_PARKING_ON_TOP as i32)
+        && (state as i32) != (DIM_PARKING_TIRED as i32) {
+        stats_res = {
+            let __t0 = unsafe { core::ptr::addr_of_mut!((*dim).prev_stats) };
+            rdma_dim_stats_compare(curr_stats, __t0)
+        };
+        match stats_res {
+            1 => {
+                if (*curr_stats).cpe_ratio <= 50i32.wrapping_mul(prev_ix) {
+                    unsafe {
+                        (*dim).profile_ix = 0;
+                    }
+                }
+            }
+            0 => {
+                unsafe { dim_turn(dim) };
+                step_res = rdma_dim_step(dim);
+                if step_res == (DIM_ON_EDGE as i32) {
+                    unsafe { dim_turn(dim) };
+                }
+            }
+            2 => {
+                step_res = rdma_dim_step(dim);
+                if step_res == (DIM_ON_EDGE as i32) {
+                    unsafe { dim_turn(dim) };
+                }
+            }
+            _ => {}
+        }
+    }
+    unsafe {
+        (*dim).prev_stats = *curr_stats;
+    }
+    (unsafe { (*dim).profile_ix as i32 }) != prev_ix
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rdma_dim.rdma_dim")]
 extern "C" fn rdma_dim(dim: *mut dim, completions: u64) {
-let curr_sample: *mut dim_sample = unsafe { core::ptr::addr_of_mut!((*dim).measuring_sample) };
-let mut curr_stats: dim_stats = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(curr_stats) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 20usize);
-}
-let mut nevents: u32 = 0;
-dim_update_sample_with_comps(((unsafe { (*curr_sample).event_ctr }) as i32).wrapping_add(1) as u16, 0u64, 0u64, ((unsafe { (*curr_sample).comp_ctr }) as u64).wrapping_add(completions), unsafe { core::ptr::addr_of_mut!((*dim).measuring_sample) });
-match (unsafe { (*dim).state }) as i32 {
-1 => {
-nevents = ((unsafe { (*curr_sample).event_ctr }) as i32).wrapping_sub((unsafe { (*dim).start_sample.event_ctr }) as i32) as u32;
-if nevents >= 64 {
-if unsafe { dim_calc_stats(core::ptr::addr_of_mut!((*dim).start_sample) as *const dim_sample, curr_sample as *const dim_sample, core::ptr::addr_of_mut!(curr_stats)) } {
-if rdma_dim_decision(core::ptr::addr_of_mut!(curr_stats), dim) {
-unsafe {
-(*dim).state = 2;
-}
-schedule_work(unsafe { core::ptr::addr_of_mut!((*dim).work) });
-} else {
-unsafe {
-(*dim).state = 1;
-}
-dim_update_sample_with_comps(unsafe { (*curr_sample).event_ctr }, 0u64, 0u64, (unsafe { (*curr_sample).comp_ctr }) as u64, unsafe { core::ptr::addr_of_mut!((*dim).start_sample) });
-}
-}
-}
-}
-0 => {
-unsafe {
-(*dim).state = 1;
-}
-dim_update_sample_with_comps(unsafe { (*curr_sample).event_ctr }, 0u64, 0u64, (unsafe { (*curr_sample).comp_ctr }) as u64, unsafe { core::ptr::addr_of_mut!((*dim).start_sample) });
-}
-2 => {
-}
-_ => {
-}
-}
+    let curr_sample: *mut dim_sample = unsafe {
+        core::ptr::addr_of_mut!((*dim).measuring_sample)
+    };
+    let mut curr_stats: dim_stats = dim_stats::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(curr_stats) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 20usize) };
+    }
+    let mut nevents: u32 = 0;
+    unsafe {
+        dim_update_sample_with_comps(
+            ((*curr_sample).event_ctr as i32).wrapping_add(1) as u16,
+            0u64,
+            0u64,
+            ((*curr_sample).comp_ctr as u64).wrapping_add(completions),
+            core::ptr::addr_of_mut!((*dim).measuring_sample),
+        )
+    };
+    match unsafe { (*dim).state as i32 } {
+        1 => {
+            nevents = unsafe {
+                ((*curr_sample).event_ctr as i32)
+                    .wrapping_sub((*dim).start_sample.event_ctr as i32) as u32
+            };
+            if !(nevents < (DIM_NEVENTS as u32)) {
+                if unsafe {
+                    dim_calc_stats(
+                        core::ptr::addr_of_mut!((*dim).start_sample)
+                            as *const dim_sample,
+                        curr_sample as *const dim_sample,
+                        core::ptr::addr_of_mut!(curr_stats),
+                    )
+                } {
+                    if rdma_dim_decision(&curr_stats, dim) {
+                        unsafe {
+                            (*dim).state = DIM_APPLY_NEW_PROFILE as u8;
+                        }
+                        schedule_work(unsafe { core::ptr::addr_of_mut!((*dim).work) });
+                    } else {
+                        unsafe {
+                            (*dim).state = DIM_MEASURE_IN_PROGRESS as u8;
+                        }
+                        unsafe {
+                            dim_update_sample_with_comps(
+                                (*curr_sample).event_ctr,
+                                0u64,
+                                0u64,
+                                (*curr_sample).comp_ctr as u64,
+                                core::ptr::addr_of_mut!((*dim).start_sample),
+                            )
+                        };
+                    }
+                }
+            }
+        }
+        0 => {
+            unsafe {
+                (*dim).state = DIM_MEASURE_IN_PROGRESS as u8;
+            }
+            unsafe {
+                dim_update_sample_with_comps(
+                    (*curr_sample).event_ctr,
+                    0u64,
+                    0u64,
+                    (*curr_sample).comp_ctr as u64,
+                    core::ptr::addr_of_mut!((*dim).start_sample),
+                )
+            };
+        }
+        2 => {}
+        _ => {}
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rdma_dim_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut dim, u64)>, *mut ()>(Some(rdma_dim)) };
+static mut __UNIQUE_ID_addressable_rdma_dim_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut dim, u64)>, *mut ()>(
+        Some(rdma_dim),
+    )
+};

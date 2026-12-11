@@ -344,53 +344,77 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! ERROR__8 {
-() => {
-ZSTD_ERROR!()
-};
+macro_rules! ERROR__6 {
+    () => {
+        ZSTD_ERROR!()
+    };
+}
+
+macro_rules! PREFIX {
+    () => {
+        ZSTD_error_maxCode as i32
+    };
 }
 
 macro_rules! ZSTD_ERROR {
-() => {
-120i32.wrapping_neg() as u64
-};
+    () => {
+        PREFIX!().wrapping_neg() as u64
+    };
 }
 
 macro_rules! ZSTD_EXPAND_AND_QUOTE {
-() => {
-c"1.5.7".as_ptr() as *mut u8
-};
+    () => {
+        ZSTD_QUOTE!()
+    };
+}
+
+macro_rules! ZSTD_QUOTE {
+    () => {
+        c"1.5.7".as_ptr() as *mut u8
+    };
+}
+
+macro_rules! ZSTD_VERSION_NUMBER {
+    () => {
+        1i32
+            .wrapping_mul(100i32)
+            .wrapping_mul(100)
+            .wrapping_add(5i32.wrapping_mul(100i32))
+            .wrapping_add(7)
+    };
 }
 
 unsafe extern "C" {
     fn ERR_getErrorString(arg0: u32) -> *const u8;
 }
 
+const ZSTD_error_maxCode: u32 = 120;
+
 fn ERR_isError(code: u64) -> u32 {
-(code > ERROR__8!()) as u32
+    (code > ERROR__6!()) as u32
 }
 
 fn ERR_getErrorCode(code: u64) -> u32 {
-if ERR_isError(code) == 0 {
-return 0;
-}
-0u64.wrapping_sub(code) as u32
+    if ERR_isError(code) == 0 {
+        return (0i32 as u32) as u32;
+    }
+    (0u64.wrapping_sub(code) as u32) as u32
 }
 
 fn ERR_getErrorName(code: u64) -> *const u8 {
-unsafe { ERR_getErrorString(ERR_getErrorCode(code)) }
+    unsafe { ERR_getErrorString(ERR_getErrorCode(code)) }
 }
 
 // Dependencies
 /// Version
 #[unsafe(no_mangle)]
 extern "C" fn ZSTD_versionNumber() -> u32 {
-10507u32
+    ZSTD_VERSION_NUMBER!() as u32
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn ZSTD_versionString() -> *const u8 {
-ZSTD_EXPAND_AND_QUOTE!() as *const u8
+    ZSTD_EXPAND_AND_QUOTE!() as *const u8
 }
 
 // ZSTD Error Management
@@ -401,7 +425,7 @@ ZSTD_EXPAND_AND_QUOTE!() as *const u8
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_common.ZSTD_isError")]
 extern "C" fn ZSTD_isError(code: u64) -> u32 {
-ERR_isError(code)
+    ERR_isError(code)
 }
 
 /// ZSTD_getErrorName() :
@@ -409,7 +433,7 @@ ERR_isError(code)
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_common.ZSTD_getErrorName")]
 extern "C" fn ZSTD_getErrorName(code: u64) -> *const u8 {
-ERR_getErrorName(code)
+    ERR_getErrorName(code)
 }
 
 /// ZSTD_getError() :
@@ -417,12 +441,12 @@ ERR_getErrorName(code)
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.zstd_common.ZSTD_getErrorCode")]
 extern "C" fn ZSTD_getErrorCode(code: u64) -> u32 {
-ERR_getErrorCode(code)
+    ERR_getErrorCode(code)
 }
 
 /// ZSTD_getErrorString() :
 /// provides error code string from enum
 #[unsafe(no_mangle)]
 extern "C" fn ZSTD_getErrorString(code: u32) -> *const u8 {
-unsafe { ERR_getErrorString(code) }
+    unsafe { ERR_getErrorString(code) }
 }

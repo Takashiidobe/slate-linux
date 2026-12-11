@@ -612,12 +612,10 @@
 //! to users.  Use tag 0 to track whether a node has free space below it.
 //! number of env pointers
 //! Generic info of form tag = "info"
-//! serial lines start at 64
 //! Generate SD flag indexes
 //! Must be a compile-time constant, so implement it as a macro
 //! Bits set in the VMA until the stack is in its final location
 //! See the comment in asm-generic/io.h about ioremap_np().
-//! VGA data register ports
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -641,9 +639,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1562,7 +1557,6 @@
 // Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // No space left on device
 // Operation not supported on transport endpoint
@@ -2093,61 +2087,176 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const BLANK: i32 = 0x0020i32;
+
 macro_rules! CUR_SIZE {
-($c:expr) => {
-($c) & 15
-};
+    ($c:expr) => {
+        ($c) & 0x00000f
+    };
 }
+
+const EINVAL: i32 = 22i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
-macro_rules! VGA_MAP_MEM__2 {
-($x:expr, $s:expr) => {
-{
-let mut __v: u64;
-let __v2: u64 = phys_to_virt($x) as u64;
-if IS_ENABLED!() != 0 {
-unsafe { set_memory_decrypted(__v2, (($s) >> 12i32) as i32) };
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
-__v = __v2;
-__v
+
+const KD_FONT_FLAG_DONT_RECALC: i32 = 1i32;
+
+const KD_TEXT: i32 = 0x00i32;
+
+const MAX_NR_CONSOLES: i32 = 63i32;
+
+macro_rules! VESA_HSYNC_SUSPEND {
+    () => {
+        VESA_HSYNC_SUSPEND as i32
+    };
 }
-};
+
+macro_rules! VESA_NO_BLANKING {
+    () => {
+        VESA_NO_BLANKING as i32
+    };
 }
+
+macro_rules! VESA_VSYNC_SUSPEND {
+    () => {
+        VESA_VSYNC_SUSPEND as i32
+    };
+}
+
+const VGA_AR_ENABLE_DISPLAY: i32 = 0x20i32;
+
+const VGA_ATC_PLANE_ENABLE: i32 = 0x12i32;
+
+const VGA_ATT_IW: i32 = 0x3c0i32;
+
+const VGA_ATT_W: i32 = 0x3c0i32;
+
+const VGA_CRTC_CURSOR_END: i32 = 0x0bi32;
+
+const VGA_CRTC_CURSOR_START: i32 = 0x0ai32;
+
+const VGA_CRTC_H_DISP: i32 = 1i32;
+
+const VGA_CRTC_MAX_SCAN: i32 = 9i32;
+
+const VGA_CRTC_MODE: i32 = 0x17i32;
+
+const VGA_CRTC_OFFSET: i32 = 0x13i32;
+
+const VGA_CRTC_OVERFLOW: i32 = 7i32;
+
+const VGA_CRTC_V_DISP_END: i32 = 0x12i32;
+
+const VGA_CRTC_V_SYNC_END: i32 = 0x11i32;
+
+const VGA_CRT_DC: i32 = 0x3d5i32;
+
+const VGA_CRT_DM: i32 = 0x3b5i32;
+
+const VGA_CRT_IC: i32 = 0x3d4i32;
+
+const VGA_CRT_IM: i32 = 0x3b4i32;
+
+const VGA_FONTWIDTH: i32 = 8i32;
+
+const VGA_GFX_I: i32 = 0x3cei32;
+
+const VGA_GFX_MISC: i32 = 0x06i32;
+
+const VGA_GFX_MODE: i32 = 0x05i32;
+
+const VGA_GFX_PLANE_READ: i32 = 0x04i32;
+
+const VGA_IS1_RC: i32 = 0x3dai32;
 
 macro_rules! VGA_MAP_MEM {
-($x:expr, $s:expr) => {
-{
-let mut __v: u64;
-let __v2: u64 = phys_to_virt(($x) as u64) as u64;
-if IS_ENABLED!() != 0 {
-unsafe { set_memory_decrypted(__v2, ($s) >> 12i32) };
+    ($x:expr, $s:expr) => {
+        {
+            let mut __v: u64;
+            let start: u64 = phys_to_virt(($x) as u64) as u64;
+            if IS_ENABLED!() != 0 {
+                unsafe { set_memory_decrypted(start, ($s) >> 12i32) };
+            }
+            __v = start;
+            __v
+        }
+    };
 }
-__v = __v2;
-__v
-}
-};
-}
+
+const VGA_MIS_R: i32 = 0x3cci32;
+
+const VGA_MIS_W: i32 = 0x3c2i32;
 
 /// macro for composing an 8-bit VGA register index and value
 /// into a single 16-bit quantity
 macro_rules! VGA_OUT16VAL {
-($v:expr, $r:expr) => {
-(($v) as i32) << 8i32 | (($r) as i32)
-};
+    ($v:expr, $r:expr) => {
+        (($v) as i32) << 8i32 | (($r) as i32)
+    };
 }
 
+const VGA_PEL_D: i32 = 0x3c9i32;
+
+const VGA_PEL_IW: i32 = 0x3c8i32;
+
+const VGA_PEL_MSK: i32 = 0x3c6i32;
+
+const VGA_SEQ_CHARACTER_MAP: i32 = 0x03i32;
+
+const VGA_SEQ_CLOCK_MODE: i32 = 0x01i32;
+
+const VGA_SEQ_D: i32 = 0x3c5i32;
+
+const VGA_SEQ_I: i32 = 0x3c4i32;
+
+const VGA_SEQ_MEMORY_MODE: i32 = 0x04i32;
+
+const VGA_SEQ_PLANE_WRITE: i32 = 0x02i32;
+
+const VGA_SEQ_RESET: i32 = 0x00i32;
+
+const VIDEO_FLAGS_NOCURSOR: i32 = 1i32 << 0i32;
+
+const VIDEO_TYPE_CGA: i32 = 0x11i32;
+
+const VIDEO_TYPE_EFI: i32 = 0x70i32;
+
+const VIDEO_TYPE_EGAC: i32 = 0x21i32;
+
+const VIDEO_TYPE_EGAM: i32 = 0x20i32;
+
+const VIDEO_TYPE_MDA: i32 = 0x10i32;
+
+const VIDEO_TYPE_VGAC: i32 = 0x22i32;
+
+const VIDEO_TYPE_VLFB: i32 = 0x23i32;
+
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2157,29 +2266,43 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __va {
-($x:expr) => {
-(($x) as u64).wrapping_add(unsafe { page_offset_base }) as *mut ()
-};
+    ($x:expr) => {
+        (($x) as u64).wrapping_add(unsafe { page_offset_base }) as *mut ()
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2192,162 +2315,175 @@ macro_rules! __va {
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
-}
-};
-}
+
+const blackwmap: i32 = 0xa0000i32;
 
 macro_rules! call_io_delay {
-() => {
-unsafe { pv_info.io_delay }
-};
+    () => {
+        unsafe { pv_info.io_delay }
+    };
 }
 
+const cmapsz: i32 = 8192i32;
+
+const colourmap: i32 = 0xa0000i32;
+
 macro_rules! cond_resched {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/drivers/video/console/vgacon.c".as_ptr() as *const u8, 926i32, 0u32);
-__v = _cond_resched();
-};
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/drivers/video/console/vgacon.c".as_ptr()
+                as *const u8,
+            902i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
 }
 
 macro_rules! cond_resched__2 {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/drivers/video/console/vgacon.c".as_ptr() as *const u8, 902i32, 0u32);
-__v = _cond_resched();
-};
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/drivers/video/console/vgacon.c".as_ptr()
+                as *const u8,
+            926i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
 }
 
 macro_rules! cond_resched__3 {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/drivers/video/console/vgacon.c".as_ptr() as *const u8, 907i32, 0u32);
-__v = _cond_resched();
-};
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/drivers/video/console/vgacon.c".as_ptr()
+                as *const u8,
+            907i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
 }
 
 macro_rules! cond_resched__4 {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/drivers/video/console/vgacon.c".as_ptr() as *const u8, 921i32, 0u32);
-__v = _cond_resched();
-};
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/drivers/video/console/vgacon.c".as_ptr()
+                as *const u8,
+            921i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! raw_spin_lock_irq {
-($lock:expr) => {
-unsafe { _raw_spin_lock_irq($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock_irq($lock) };
+    };
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irq {
-($lock:expr) => {
-unsafe { _raw_spin_unlock_irq($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock_irq($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! scr_readw {
-($addr:expr) => {
-unsafe { core::ptr::read_volatile($addr) }
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 macro_rules! scr_readw__2 {
-($addr:expr) => {
-unsafe { *$addr }
-};
+    ($addr:expr) => {
+        unsafe { *$addr }
+    };
+}
+
+macro_rules! scr_readw {
+    ($addr:expr) => {
+        unsafe { core::ptr::read_volatile($addr) }
+    };
 }
 
 macro_rules! scr_writew {
-($val:expr, $addr:expr) => {
-unsafe { core::ptr::write_volatile($addr, $val) };
-};
+    ($val:expr, $addr:expr) => {
+        unsafe { core::ptr::write_volatile($addr, $val) };
+    };
 }
 
 macro_rules! scr_writew__2 {
-($val:expr, $addr:expr) => {
-unsafe { core::ptr::write_volatile($addr, ($val) as u16) };
-};
+    ($val:expr, $addr:expr) => {
+        unsafe { core::ptr::write_volatile($addr, ($val) as u16) };
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 macro_rules! vga_readb {
-($x:expr) => {
-unsafe { *$x }
-};
+    ($x:expr) => {
+        unsafe { *$x }
+    };
 }
 
 macro_rules! vga_writeb {
-($x:expr, $y:expr) => {
-unsafe {
-*$y = $x;
-}
-};
+    ($x:expr, $y:expr) => {
+        unsafe {
+            *$y = $x;
+        }
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut pv_info: pv_info;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut page_offset_base: u64;
-    static mut cpuinfo_op: seq_operations;
+    static cpuinfo_op: seq_operations;
     static mut __SCK__cond_resched: static_call_key;
     static mut conswitchp: *const consw;
-    static mut dummy_con: consw;
+    static dummy_con: consw;
     static mut ioport_resource: resource;
     static mut vc_cons: [vc; 63];
     static mut global_cursor_default: i32;
     static mut console_blanked: i32;
-    static mut color_table: [u8; 0];
+    static color_table: [u8; 0];
     static mut default_red: [u8; 0];
     static mut default_grn: [u8; 0];
     static mut default_blu: [u8; 0];
@@ -2378,17 +2514,15 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2397,13 +2531,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2412,7 +2544,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2420,13 +2551,11 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2434,7 +2563,6 @@ struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -2446,7 +2574,6 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct obs_kernel_param {
@@ -2454,7 +2581,6 @@ struct obs_kernel_param {
     setup_func: Option<unsafe extern "C" fn(*mut u8) -> i32>,
     early: i32,
 }
-
 
 // Only for really core code.  See moduleparam.h for the normal way.
 //
@@ -2466,9 +2592,8 @@ struct obs_kernel_param {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2491,57 +2616,46 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
+struct lockdep_map {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2549,22 +2663,19 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2572,12 +2683,11 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2589,14 +2699,12 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2605,7 +2713,6 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pv_info {
@@ -2613,77 +2720,87 @@ struct pv_info {
     name: *const u8,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_29() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_29() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -2693,20 +2810,17 @@ struct range {
     end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // 4th level page in 5-level paging case
 // 3rd level page
@@ -2716,9 +2830,7 @@ struct __SlateRecord_pgtable_64_types_h_22 {
 // We borrow bit 3 to remember PG_anon_exclusive.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -2740,13 +2852,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -2754,7 +2864,6 @@ struct __SlateRecord_pgtable_types_h_295 {
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2764,7 +2873,6 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits119U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct jump_entry {
@@ -2772,7 +2880,6 @@ struct jump_entry {
     target: i32,
     key: i64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2782,17 +2889,18 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits124U0,
 }
 
-
-fn memset16(mut s: *mut u16, mut v: u16, mut n: u64) -> *mut () {
-let s0: *mut u16 = s;
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!("rep stosw", inlateout("di") s as u64 => __t0, inlateout("cx") n as u64 => __t1, in("ax") v as u16, options(nostack, att_syntax));
-s = unsafe { core::mem::transmute::<u64, *mut u16>(__t0 as u64) };
-n = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-s0 as *mut ()
+fn memset16(mut s: *mut u16, v: u16, mut n: u64) -> *mut () {
+    let s0: *mut u16 = s;
+    unsafe {
+        core::arch::asm!(
+            "rep stosw",
+            inlateout("di") s => s,
+            inlateout("cx") n => n,
+            in("ax") v,
+            options(nostack, att_syntax),
+        );
+    }
+    s0 as *mut ()
 }
 
 #[repr(C)]
@@ -2800,7 +2908,6 @@ s0 as *mut ()
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -2813,9 +2920,7 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
-fn __might_resched(file: *const u8, line: i32, offsets: u32) {
-}
+fn __might_resched(file: *const u8, line: i32, offsets: u32) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2840,20 +2945,17 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2864,7 +2966,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -2872,7 +2973,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2883,14 +2983,12 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2898,29 +2996,24 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2933,7 +3026,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -2942,18 +3034,16 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2963,19 +3053,15 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2984,7 +3070,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2997,7 +3082,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3007,14 +3091,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3025,7 +3107,6 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_data {
@@ -3033,13 +3114,11 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3047,13 +3126,11 @@ struct sysv_shm {
     shm_clist: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3063,7 +3140,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -3072,12 +3148,9 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3087,25 +3160,19 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3114,12 +3181,9 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3127,14 +3191,12 @@ struct timerqueue_head {
     rb_root: rb_root_cached,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3150,18 +3212,13 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3172,22 +3229,19 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3196,13 +3250,11 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3210,7 +3262,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3224,27 +3275,22 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3252,9 +3298,8 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3262,12 +3307,9 @@ struct k_sigaction {
     sa: sigaction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3278,14 +3320,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3295,7 +3335,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -3303,7 +3342,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3317,7 +3355,6 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
@@ -3325,14 +3362,12 @@ struct posix_cputimer_base {
     tqhead: timerqueue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3343,7 +3378,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3351,7 +3385,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3363,14 +3396,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3382,7 +3413,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -3391,14 +3421,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3408,14 +3436,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3425,7 +3451,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers {
@@ -3434,22 +3459,18 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3459,7 +3480,6 @@ struct posix_cputimers_work {
     scheduled: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_work {
@@ -3468,15 +3488,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3484,14 +3502,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3503,7 +3519,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -3512,13 +3527,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3537,20 +3550,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3559,32 +3569,25 @@ struct seqlock {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3592,7 +3595,6 @@ union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3603,14 +3605,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3620,7 +3620,6 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
@@ -3628,14 +3627,12 @@ union __SlateRecord_rseq_types_h_52 {
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_54 {
     fatal: u8,
     slowpath: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3645,14 +3642,12 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_74 {
     cpu_cid: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3661,7 +3656,6 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -3669,16 +3663,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -3729,7 +3721,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -3742,14 +3733,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3764,7 +3753,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3795,7 +3783,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3828,7 +3815,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -3840,7 +3826,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3862,7 +3847,6 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
@@ -3870,14 +3854,12 @@ union rcu_special {
     s: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -3887,121 +3869,83 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4120,16 +4064,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4213,7 +4157,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // I am an IDLE thread
 // Allocating memory to free memory. See memalloc_noreclaim_save()
 // Kernel thread cloned from userspace thread
@@ -4233,32 +4176,31 @@ struct task_struct {
 // Speculative Store Bypass clear on execve()
 #[inline(always)]
 fn _cond_resched() -> i32 {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__cond_resched as *const ()) };
-unsafe { __v0.unwrap()() }
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__cond_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__cond_resched_88: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__cond_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__cond_resched_88: *mut () = core::ptr::addr_of_mut!(__SCK__cond_resched)
+    as *mut ();
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4266,7 +4208,6 @@ struct sched_cache_time {
     runtime: u64,
     epoch: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4282,14 +4223,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct old_timespec32 {
     tv_sec: i32,
     tv_nsec: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4303,8 +4242,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -4323,7 +4262,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -4331,13 +4269,11 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4345,7 +4281,6 @@ struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -4467,9 +4402,7 @@ struct rcu_gp_seq {
 // This is a simple wrapper around rcu_dereference_check().
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -4482,7 +4415,6 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -4492,17 +4424,15 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4511,14 +4441,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4527,12 +4455,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
@@ -4540,7 +4465,7 @@ struct sched_class {
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -4551,7 +4476,6 @@ struct delayed_work {
     wq: *mut workqueue_struct,
     cpu: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4564,38 +4488,28 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4619,12 +4533,9 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4638,12 +4549,9 @@ struct srcu_node {
     grphi: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4666,7 +4574,7 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
@@ -4674,12 +4582,9 @@ struct srcu_usage {
     srcu_ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4691,7 +4596,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe {
@@ -4701,7 +4605,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -4710,7 +4613,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -4718,7 +4620,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4736,7 +4637,6 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
@@ -4744,13 +4644,11 @@ struct return_consumer {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4767,12 +4665,9 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4780,12 +4675,9 @@ struct uprobes_state {
     xol_area: *mut xol_area,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4796,12 +4688,11 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -4809,37 +4700,33 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4850,25 +4737,19 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4876,7 +4757,6 @@ union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4886,7 +4766,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -4895,14 +4774,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4911,7 +4788,6 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pfnmap_track_ctx {
@@ -4919,7 +4795,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4930,15 +4805,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits399U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4947,7 +4820,6 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
@@ -4955,14 +4827,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4973,19 +4843,16 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5002,7 +4869,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -5012,15 +4879,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5028,7 +4893,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -5040,16 +4904,13 @@ struct mm_struct {
 // FOLL_PIN has run, never cleared
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5058,12 +4919,9 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5071,7 +4929,6 @@ struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5083,7 +4940,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5092,7 +4948,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5103,14 +4958,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5119,22 +4972,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5143,14 +4992,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5163,7 +5010,6 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_406 {
@@ -5171,19 +5017,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5193,14 +5037,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5212,7 +5054,6 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -5220,15 +5061,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5237,17 +5076,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5256,18 +5093,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5276,14 +5111,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5293,14 +5126,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5312,7 +5143,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_cgroup_rsvd: *mut (),
     _hugetlb_hwpoison: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5327,9 +5157,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5338,7 +5167,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -5350,14 +5178,12 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5366,7 +5192,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5377,14 +5202,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5395,13 +5218,11 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5410,13 +5231,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -5427,7 +5246,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -5435,20 +5253,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5456,7 +5270,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5466,18 +5279,13 @@ struct exception_table_entry {
     data: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5490,11 +5298,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -5506,7 +5314,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -5527,47 +5335,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5575,14 +5376,12 @@ struct __SlateRecord_capability_h_24 {
     val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct assoc_array {
     root: *mut assoc_array_ptr,
     nr_leaves_on_tree: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5592,18 +5391,13 @@ struct key_tag {
     removed: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5615,7 +5409,6 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
@@ -5623,12 +5416,9 @@ union key_payload {
     data: [*mut (); 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5637,7 +5427,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5650,8 +5439,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -5662,7 +5451,6 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_58 {
@@ -5670,14 +5458,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5690,12 +5476,9 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_vec {
-}
-
+struct bio_vec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5703,13 +5486,12 @@ struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5719,34 +5501,30 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -5766,7 +5544,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -5777,7 +5554,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5793,24 +5569,26 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -5821,7 +5599,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5835,12 +5612,9 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5849,34 +5623,27 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5885,14 +5652,12 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
     __slate_anon_0: __SlateRecord_key_h_118,
     x: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5901,21 +5666,19 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -5930,7 +5693,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits278U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -5980,7 +5743,6 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -5988,12 +5750,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6002,14 +5761,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6021,14 +5778,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6037,21 +5792,23 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_361() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_361() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
@@ -6061,15 +5818,12 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -6081,7 +5835,6 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_sync {
@@ -6091,7 +5844,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -6099,16 +5851,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6116,7 +5866,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6132,7 +5881,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -6147,7 +5895,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -6157,7 +5904,7 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
@@ -6165,18 +5912,13 @@ struct dquot {
     dq_dqb: mem_dqblk,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6191,7 +5933,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -6203,11 +5944,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6230,7 +5970,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -6246,14 +5985,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6268,15 +6005,13 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6294,7 +6029,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -6303,7 +6037,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6315,7 +6048,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -6325,7 +6057,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6360,7 +6091,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -6381,7 +6111,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -6402,7 +6132,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -6411,7 +6141,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -6432,7 +6162,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -6443,14 +6172,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -6459,7 +6186,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6482,7 +6208,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -6503,7 +6228,6 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
@@ -6511,18 +6235,13 @@ struct path {
     dentry: *mut dentry,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct backing_dev_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backing_dev_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct block_device {
-}
-
+struct block_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6531,69 +6250,49 @@ struct delayed_call {
     arg: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct writeback_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct writeback_control {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6604,21 +6303,22 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_386() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_386() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
@@ -6628,7 +6328,6 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
@@ -6636,20 +6335,17 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -6662,7 +6358,6 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
@@ -6670,11 +6365,10 @@ struct __SlateRecord_dcache_h_51 {
     len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits553U0,
@@ -6682,12 +6376,9 @@ struct percpu_ref_data {
     r#ref: *mut percpu_ref,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6695,7 +6386,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6706,7 +6396,6 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref {
@@ -6714,19 +6403,15 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
-}
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -6753,7 +6438,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6767,7 +6451,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6792,7 +6475,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -6800,7 +6482,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -6811,25 +6493,19 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6839,8 +6515,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -6871,12 +6547,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -6887,36 +6563,25 @@ struct inode {
     i_private: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
@@ -6927,39 +6592,32 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6973,12 +6631,9 @@ struct file_ra_state {
     prev_pos: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7001,9 +6656,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7016,14 +6670,12 @@ struct fasync_struct {
     fa_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_790 {
     i_nlink: u32,
     __i_nlink: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7032,7 +6684,6 @@ union __SlateRecord_fs_h_834 {
     i_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_846 {
@@ -7040,12 +6691,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7053,7 +6701,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7063,7 +6710,6 @@ union __SlateRecord_fs_h_856 {
     i_link: *mut u8,
     i_dir_seq: u32,
 }
-
 
 // Multigrain timestamps
 //
@@ -7080,7 +6726,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7121,7 +6766,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7154,7 +6798,6 @@ struct inode_operations {
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -7162,14 +6805,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7180,18 +6821,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -7226,7 +6862,6 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
@@ -7234,19 +6869,15 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7255,7 +6886,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7279,24 +6909,17 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ns_common {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ns_common {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7309,12 +6932,9 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7325,13 +6945,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7342,12 +6960,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -7362,7 +6979,6 @@ struct kernfs_node {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -7370,7 +6986,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7388,7 +7003,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits617U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7408,7 +7022,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -7420,14 +7033,12 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7440,7 +7051,6 @@ struct attribute_group {
     bin_attrs: *const *const bin_attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
@@ -7448,14 +7058,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7470,14 +7078,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -7493,7 +7099,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits560U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -7502,9 +7107,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7516,7 +7120,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -7524,7 +7127,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7535,7 +7137,6 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -7543,7 +7144,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7553,7 +7153,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7567,14 +7166,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7586,13 +7183,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7601,12 +7196,9 @@ struct its_array {
     num: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7616,7 +7208,6 @@ struct mod_arch_specific {
     orc_unwind: *mut orc_entry,
     its_pages: its_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7628,7 +7219,6 @@ struct module_kobject {
     kobj_completion: *mut completion,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_attribute {
@@ -7639,7 +7229,6 @@ struct module_attribute {
     test: Option<unsafe extern "C" fn(*mut module) -> i32>,
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
-
 
 // The following license idents are currently accepted as indicating free
 // software modules
@@ -7691,36 +7280,25 @@ struct mod_tree_node {
     node: latch_tree_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7731,7 +7309,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7741,7 +7318,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7803,9 +7379,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7833,6 +7408,31 @@ struct consw {
     con_invert_region: Option<unsafe extern "C" fn(*mut vc_data, *mut u16, i32)>,
 }
 
+impl consw {
+    const ZERO: Self = Self {
+        owner: core::ptr::null_mut(),
+        con_startup: None,
+        con_init: None,
+        con_deinit: None,
+        con_clear: None,
+        con_putc: None,
+        con_putcs: None,
+        con_cursor: None,
+        con_scroll: None,
+        con_switch: None,
+        con_blank: None,
+        con_font_set: None,
+        con_font_get: None,
+        con_font_default: None,
+        con_resize: None,
+        con_set_palette: None,
+        con_scrolldelta: None,
+        con_set_origin: None,
+        con_save_screen: None,
+        con_build_attr: None,
+        con_invert_region: None,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7843,8 +7443,6 @@ struct console_font {
     data: *mut u8,
 }
 
-
-// Don't recalculate hw charcell size [compat]
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vt_mode {
@@ -7854,7 +7452,6 @@ struct vt_mode {
     acqsig: i16,
     frsig: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7869,7 +7466,6 @@ struct ktermios {
     c_ospeed: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct winsize {
@@ -7878,7 +7474,6 @@ struct winsize {
     ws_xpixel: u16,
     ws_ypixel: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7893,6 +7488,18 @@ struct resource {
     child: *mut resource,
 }
 
+impl resource {
+    const ZERO: Self = Self {
+        start: 0u64,
+        end: 0u64,
+        name: core::ptr::null(),
+        flags: 0u64,
+        desc: 0u64,
+        parent: core::ptr::null_mut(),
+        sibling: core::ptr::null_mut(),
+        child: core::ptr::null_mut(),
+    };
+}
 
 // Resource type
 // PCI/ISA I/O ports
@@ -7903,7 +7510,6 @@ struct resource {
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7933,12 +7539,9 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7946,7 +7549,6 @@ struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7965,8 +7567,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits680U2,
     links_count: u32,
     request: u32,
@@ -7984,12 +7586,9 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits680U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8002,7 +7601,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8031,7 +7629,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -8045,10 +7642,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8059,7 +7655,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -8068,7 +7663,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8095,12 +7689,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8108,24 +7699,20 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8135,30 +7722,21 @@ struct device_dma_parameters {
     segment_boundary_mask: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8169,14 +7747,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8187,7 +7763,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8232,7 +7807,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -8240,30 +7814,21 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct serial_icounter_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct serial_icounter_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct serial_struct {
-}
-
+struct serial_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8289,12 +7854,9 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits677U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8306,7 +7868,6 @@ struct cdev {
     dev: u32,
     count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8325,7 +7886,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -8334,7 +7894,6 @@ struct seq_operations {
     next: Option<unsafe extern "C" fn(*mut seq_file, *mut (), *mut i64) -> *mut ()>,
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8375,7 +7934,6 @@ struct tty_operations {
     proc_show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tty_driver {
@@ -8403,17 +7961,15 @@ struct tty_driver {
     tty_drivers: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ld_semaphore {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     wait_readers: u32,
     read_wait: list_head,
     write_wait: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8421,7 +7977,6 @@ union __SlateRecord_tty_buffer_h_11 {
     next: *mut tty_buffer,
     free: llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8446,14 +8001,12 @@ struct tty_ldisc_ops {
     owner: *mut module,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tty_ldisc {
     ops: *const tty_ldisc_ops,
     tty: *mut tty_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8465,7 +8018,6 @@ struct __kfifo {
     data: *mut (),
 }
 
-
 // DECLARE_KFIFO_PTR - macro to declare a fifo pointer object
 // @fifo: name of the declared fifo
 // @type: type of the fifo elements
@@ -8475,7 +8027,6 @@ struct __SlateRecord_tty_port_h_118 {
     __slate_anon_0: __SlateRecord_tty_port_h_118_2,
     buf: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8488,7 +8039,6 @@ union __SlateRecord_tty_port_h_118_2 {
     ptr_const: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_tty_h_212 {
@@ -8496,7 +8046,6 @@ struct __SlateRecord_tty_h_212 {
     stopped: bool,
     tco_stopped: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8508,12 +8057,9 @@ struct __SlateRecord_tty_h_218 {
     packet: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uni_pagedict {
-}
-
+struct uni_pagedict {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8529,7 +8075,6 @@ struct tty_buffer {
     data: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tty_bufhead {
@@ -8537,14 +8082,13 @@ struct tty_bufhead {
     flip_wq: *mut workqueue_struct,
     work: work_struct,
     lock: mutex,
-    priority: __SlateRecord_types_h_190,
+    priority: __SlateRecord_types_h_188,
     sentinel: tty_buffer,
     free: llist_head,
-    mem_used: __SlateRecord_types_h_190,
+    mem_used: __SlateRecord_types_h_188,
     mem_limit: i32,
     tail: *mut tty_buffer,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8556,7 +8100,6 @@ struct tty_port_operations {
     destruct: Option<unsafe extern "C" fn(*mut tty_port)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tty_port_client_operations {
@@ -8565,14 +8108,12 @@ struct tty_port_client_operations {
     write_wakeup: Option<unsafe extern "C" fn(*mut tty_port)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8581,12 +8122,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8598,14 +8136,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8633,7 +8169,6 @@ struct tty_port {
     kref: kref,
     client_data: *mut (),
 }
-
 
 // tty_port::iflags bits -- use atomic bit ops
 // device is initialized
@@ -8688,7 +8223,6 @@ struct tty_struct {
     SAK_work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vc_state {
@@ -8704,7 +8238,6 @@ struct vc_state {
     reverse: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vc_font {
@@ -8713,7 +8246,6 @@ struct vc_font {
     charcount: u32,
     data: *const u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8774,12 +8306,24 @@ struct vc_data {
     vc_saved_rows: u32,
 }
 
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const VESA_NO_BLANKING: u32 = 0;
+
+const VESA_VSYNC_SUSPEND: u32 = 1;
+
+const VESA_HSYNC_SUSPEND: u32 = 2;
+
+const SM_UP: u32 = 0;
+
+const VCI_HALF_BRIGHT: u32 = 0;
+
+const VCI_BOLD: u32 = 2;
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -8971,30 +8515,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits119U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits125U0 {
@@ -9036,18 +8559,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits124U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits399U0 {
@@ -9094,13 +8608,108 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits119U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits124U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vc {
     d: *mut vc_data,
     SAK_work: work_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9113,7 +8722,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -9122,7 +8730,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9138,7 +8745,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -9156,7 +8762,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9178,7 +8783,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -9226,19 +8830,19 @@ struct vm_operations_struct {
 // bits used for the DMA index. page_is_pfmemalloc() is checked in
 // __page_pool_put_page() to avoid recycling the pfmemalloc page.
 fn vc_resize(vc: *mut vc_data, cols: u32, lines: u32) -> i32 {
-unsafe { __vc_resize(vc, cols, lines, false) }
+    unsafe { __vc_resize(vc, cols, lines, false) }
 }
 
 fn scr_memsetw(s: *mut u16, c: u16, count: u32) {
-memset16(s, c, (count / 2) as u64);
+    memset16(s, c, (count / 2) as u64);
 }
 
 fn scr_memcpyw(d: *mut u16, s: *const u16, count: u32) {
-unsafe { memcpy(d as *mut (), s as *const (), count as u64) };
+    unsafe { memcpy(d as *mut (), s as *const (), count as u64) };
 }
 
 fn scr_memmovew(d: *mut u16, s: *const u16, count: u32) {
-unsafe { memmove(d as *mut (), s as *const (), count as u64) };
+    unsafe { memmove(d as *mut (), s as *const (), count as u64) };
 }
 
 #[repr(C, packed)]
@@ -9282,13 +8886,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
-// Monochrome Text Display
-// CGA Display
-// EGA/VGA in Monochrome Mode
-// EGA in Color Mode
-// VGA+ in Color Mode
-// VESA VGA in graphic mode
 // ACER PICA-61 local S3 video
 // MIPS Magnum 4000 G364 video
 // Various SGI graphics hardware
@@ -9296,76 +8893,108 @@ struct screen_info {
 // Sun frame buffer.
 // Sun PCI based frame buffer.
 // PowerMacintosh frame buffer.
-// EFI graphic mode
-// The video mode has no cursor set
 // Frame buffer base is 64-bit
 #[inline(always)]
-fn __outb(mut value: u8, mut port: u16) {
-unsafe {
-core::arch::asm!("outb %al, %dx", in("ax") (value as u8) as u32, in("dx") port as u16, options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-fn __inb(mut port: u16) -> u8 {
-let mut value: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("inb %dx, %al", lateout("ax") __t0, in("dx") port as u16, options(nostack, att_syntax));
-value = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-value
+fn __outb(value: u8, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outb %al, %dx",
+            in("ax") (value as u8) as u32,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn __outw(mut value: u16, mut port: u16) {
-unsafe {
-core::arch::asm!("outw %ax, %dx", in("ax") value as u16, in("dx") port as u16, options(nostack, att_syntax));
-}
-}
-
-fn readb(mut addr: *const ()) -> u8 {
-let mut ret: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb ({1:r}),{0:l}", lateout(reg) __t0, in(reg) addr as *mut u8, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-ret
-}
-
-fn writeb(mut val: u8, mut addr: *mut ()) {
-unsafe {
-core::arch::asm!("movb {0:l},({1:r})", in(reg) (val as u8) as u32, in(reg) addr as *mut u8, options(nostack, att_syntax));
-}
+fn __inb(port: u16) -> u8 {
+    let mut value: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "inb %dx, %al",
+                lateout("ax") __t0,
+                in("dx") port,
+                options(nostack, att_syntax),
+            );
+        }
+        value = __t0 as u8;
+    }
+    value
 }
 
-fn writew(mut val: u16, mut addr: *mut ()) {
-unsafe {
-core::arch::asm!("movw {0:x},({1:r})", in(reg) val as u16, in(reg) addr as *mut u16, options(nostack, att_syntax));
+#[inline(always)]
+fn __outw(value: u16, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outw %ax, %dx",
+            in("ax") value,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
 }
+
+fn readb(addr: *const ()) -> u8 {
+    let mut ret: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "movb ({1:r}),{0:l}",
+                lateout(reg) __t0,
+                in(reg) addr as *mut u8,
+                options(nostack, att_syntax),
+            );
+        }
+        ret = __t0 as u8;
+    }
+    ret
+}
+
+fn writeb(val: u8, addr: *mut ()) {
+    unsafe {
+        core::arch::asm!(
+            "movb {0:l},({1:r})",
+            in(reg) (val as u8) as u32,
+            in(reg) addr as *mut u8,
+            options(nostack, att_syntax),
+        );
+    }
+}
+
+fn writew(val: u16, addr: *mut ()) {
+    unsafe {
+        core::arch::asm!(
+            "movw {0:x},({1:r})",
+            in(reg) val,
+            in(reg) addr as *mut u16,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 fn phys_to_virt(address: u64) -> *mut () {
-__va!(address)
+    __va!(address)
 }
 
 fn slow_down_io() {
-if !call_io_delay!() {
-return;
-}
-unsafe { native_io_delay() };
+    if !call_io_delay!() {
+        return;
+    }
+    unsafe { native_io_delay() };
 }
 
 fn outb_p(value: u8, port: u16) {
-__outb(value, port);
-slow_down_io();
+    __outb(value, port);
+    slow_down_io();
 }
 
 fn inb_p(port: u16) -> u8 {
-let value: u8 = __inb(port);
-slow_down_io();
-value
+    let value: u8 = __inb(port);
+    slow_down_io();
+    value
 }
 
 #[repr(C)]
@@ -9379,7 +9008,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -9388,7 +9016,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -9396,7 +9023,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9426,26 +9052,8 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
-// CRT Controller Data Register - color emulation
-// CRT Controller Data Register - mono emulation
 // Attribute Controller Data Read Register
-// Attribute Controller Data Write Register
 // Graphics Controller Data Register
-// Sequencer Data Register
-// Misc Output Read Register
-// Misc Output Write Register
-// Input Status Register 1 - color emulation
-// PEL Data Register
-// PEL mask register
-// VGA index register ports
-// CRT Controller Index - color emulation
-// CRT Controller Index - mono emulation
-// Attribute Controller Index & Data Write Register
-// Graphics Controller Index
-// Sequencer Index
-// PEL Write Index
-// VGA sequencer register indices
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vgastate {
@@ -9461,78 +9069,111 @@ struct vgastate {
     vidstate: *mut (),
 }
 
+impl vgastate {
+    const ZERO: Self = Self {
+        vgabase: core::ptr::null_mut(),
+        membase: 0u64,
+        memsize: 0u32,
+        flags: 0u32,
+        depth: 0u32,
+        num_attr: 0u32,
+        num_crtc: 0u32,
+        num_gfx: 0u32,
+        num_seq: 0u32,
+        vidstate: core::ptr::null_mut(),
+    };
+}
 
 fn vga_mm_r(regbase: *mut (), port: u16) -> u8 {
-readb(((unsafe { (regbase as *const u8).wrapping_offset((port as i32) as isize) }) as *mut ()) as *const ())
+    readb(
+        unsafe {
+            ((regbase as *const u8).wrapping_offset(port as isize) as *mut ())
+                as *const ()
+        },
+    )
 }
 
 fn vga_mm_w(regbase: *mut (), port: u16, val: u8) {
-writeb(val, (unsafe { (regbase as *const u8).wrapping_offset((port as i32) as isize) }) as *mut ());
+    writeb(
+        val,
+        unsafe { (regbase as *const u8).wrapping_offset(port as isize) as *mut () },
+    );
 }
 
 fn vga_mm_w_fast(regbase: *mut (), port: u16, reg: u8, val: u8) {
-writew(VGA_OUT16VAL!(val, reg) as u16, (unsafe { (regbase as *const u8).wrapping_offset((port as i32) as isize) }) as *mut ());
+    writew(
+        VGA_OUT16VAL!(val, reg) as u16,
+        unsafe { (regbase as *const u8).wrapping_offset(port as isize) as *mut () },
+    );
 }
 
 fn vga_io_r(port: u16) -> u8 {
-inb_p(port)
+    inb_p(port)
 }
 
 fn vga_io_w(port: u16, val: u8) {
-outb_p(val, port);
+    outb_p(val, port);
 }
 
 fn vga_io_w_fast(port: u16, reg: u8, val: u8) {
-__outw(VGA_OUT16VAL!(val, reg) as u16, port);
+    __outw(VGA_OUT16VAL!(val, reg) as u16, port);
 }
 
 fn vga_r(regbase: *mut (), port: u16) -> u8 {
-if !regbase.is_null() {
-return vga_mm_r(regbase, port);
-} else {
-return vga_io_r(port);
-}
+    if !::slate_support::opaque_is_null(regbase) {
+        return vga_mm_r(regbase, port);
+    } else {
+        return vga_io_r(port);
+    }
 }
 
 fn vga_w(regbase: *mut (), port: u16, val: u8) {
-if !regbase.is_null() {
-vga_mm_w(regbase, port, val);
-} else {
-vga_io_w(port, val);
-}
+    if !::slate_support::opaque_is_null(regbase) {
+        vga_mm_w(regbase, port, val);
+    } else {
+        vga_io_w(port, val);
+    }
 }
 
 fn vga_w_fast(regbase: *mut (), port: u16, reg: u8, val: u8) {
-if !regbase.is_null() {
-vga_mm_w_fast(regbase, port, reg, val);
-} else {
-vga_io_w_fast(port, reg, val);
-}
+    if !::slate_support::opaque_is_null(regbase) {
+        vga_mm_w_fast(regbase, port, reg, val);
+    } else {
+        vga_io_w_fast(port, reg, val);
+    }
 }
 
 fn vga_rseq(regbase: *mut (), reg: u8) -> u8 {
-vga_w(regbase, 964u16, reg);
-vga_r(regbase, 965u16)
+    vga_w(regbase, VGA_SEQ_I as u16, reg);
+    vga_r(regbase, VGA_SEQ_D as u16)
 }
 
 fn vga_wseq(regbase: *mut (), reg: u8, val: u8) {
-vga_w_fast(regbase, 964u16, reg, val);
+    vga_w_fast(regbase, VGA_SEQ_I as u16, reg, val);
 }
 
 fn vga_wgfx(regbase: *mut (), reg: u8, val: u8) {
-vga_w_fast(regbase, 974u16, reg, val);
+    vga_w_fast(regbase, VGA_GFX_I as u16, reg, val);
 }
 
 fn vga_wattr(regbase: *mut (), reg: u8, val: u8) {
-vga_w(regbase, 960u16, reg);
-vga_w(regbase, 960u16, val);
+    vga_w(regbase, VGA_ATT_IW as u16, reg);
+    vga_w(regbase, VGA_ATT_W as u16, val);
 }
 
-static mut vga_lock: raw_spinlock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t0: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t0.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t0
-} } };
+static mut vga_lock: raw_spinlock = raw_spinlock {
+    raw_lock: qspinlock {
+        __slate_anon_0: {
+            let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                core::mem::zeroed()
+            };
+            __t0.val = __SlateRecord_types_h_188 {
+                counter: 0i32,
+            };
+            __t0
+        },
+    },
+};
 
 static mut cursor_size_lastfrom: i32 = unsafe { core::mem::zeroed() };
 
@@ -9542,11 +9183,14 @@ static mut vgacon_xres: u32 = unsafe { core::mem::zeroed() };
 
 static mut vgacon_yres: u32 = unsafe { core::mem::zeroed() };
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_vga_con: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym vga_con, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_vga_con: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym vga_con,
+    options(att_syntax),
+);
 
-static mut vgastate: vgastate = unsafe { core::mem::zeroed() };
+static mut vgastate: vgastate = vgastate::ZERO;
 
-// VGA does not support fontwidths != 8
 // Interface used by the world
 static mut vgacon_uni_pagedir: *mut uni_pagedict = unsafe { core::mem::zeroed() };
 
@@ -9610,34 +9254,32 @@ static mut vga_si: *mut screen_info = unsafe { core::mem::zeroed() };
 
 static mut vga_hardscroll_enabled: bool = unsafe { core::mem::zeroed() };
 
-static mut vga_hardscroll_user_enable: bool = 1i32 != 0i32;
+static mut vga_hardscroll_user_enable: bool = true;
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn no_scroll(str: *mut u8) -> i32 {
-// Disabling scrollback is required for the Braillex ib80-piezo
-// Braille reader made by F.H. Papenmeier (Germany).
-// Use the "no-scroll" bootflag.
-let __v0: bool = false;
-unsafe {
-vga_hardscroll_enabled = __v0;
-}
-unsafe {
-vga_hardscroll_user_enable = __v0;
-}
-1
+    // Disabling scrollback is required for the Braillex ib80-piezo
+    // Braille reader made by F.H. Papenmeier (Germany).
+    // Use the "no-scroll" bootflag.
+    let __v0: bool = false;
+    unsafe {
+        vga_hardscroll_enabled = __v0;
+        vga_hardscroll_user_enable = __v0;
+    }
+    1
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_no_scroll: [u8; 10] = [110, 111, 45, 115, 99, 114, 111, 108, 108, 0];
+static __setup_str_no_scroll: [u8; 10] = *b"no-scroll\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_no_scroll: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_no_scroll) as *const u8 };
-__t0.setup_func = Some(no_scroll);
-__t0.early = 0i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_no_scroll) as *const u8;
+    __t0.setup_func = Some(no_scroll);
+    __t0.early = 0i32;
+    __t0
 };
 
 /// By replacing the four outb_p with two back to back outw, we can reduce
@@ -9646,604 +9288,769 @@ __t0
 /// possibility that some pre-dinosaur hardware won't like the back to back
 /// I/O. Since the Xservers get away with it, we should be able to as well.
 fn write_vga(reg: u8, val: u32) {
-let mut v1: u32 = 0;
-let mut v2: u32 = 0;
-let mut flags: u64 = 0;
-// ddprintk might set the console position from interrupt
-// handlers, thus the write has to be IRQ-atomic.
-raw_spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(vga_lock) }, flags);
-v1 = ((reg as i32) as u32).wrapping_add(val & 65280);
-v2 = ((reg as i32).wrapping_add(1) as u32).wrapping_add(val << 8i32 & 65280);
-__outw(v1 as u16, unsafe { vga_video_port_reg });
-__outw(v2 as u16, unsafe { vga_video_port_reg });
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!(vga_lock) }, flags);
+    let mut v1: u32 = 0;
+    let mut v2: u32 = 0;
+    let mut flags: u64 = 0;
+    // ddprintk might set the console position from interrupt
+    // handlers, thus the write has to be IRQ-atomic.
+    raw_spin_lock_irqsave!(core::ptr::addr_of_mut!(vga_lock), flags);
+    v1 = (reg as u32).wrapping_add(val & 0xff00);
+    v2 = ((reg as i32).wrapping_add(1) as u32).wrapping_add(val << 8i32 & 0xff00);
+    __outw(v1 as u16, unsafe { vga_video_port_reg });
+    __outw(v2 as u16, unsafe { vga_video_port_reg });
+    raw_spin_unlock_irqrestore!(core::ptr::addr_of_mut!(vga_lock), flags);
 }
 
 fn vga_set_mem_top(c: *mut vc_data) {
-write_vga(12u8, (unsafe { (*c).vc_visible_origin }.wrapping_sub(unsafe { vga_vram_base }) / 2) as u32);
+    write_vga(
+        12u8,
+        ((unsafe { (*c).vc_visible_origin.wrapping_sub(vga_vram_base) }) / 2) as u32,
+    );
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_scrolldelta")]
 extern "C" fn vgacon_scrolldelta(c: *mut vc_data, lines: i32) {
-let scr_end: u64 = unsafe { (*c).vc_scr_end }.wrapping_sub(unsafe { vga_vram_base });
-let vorigin: u64 = unsafe { (*c).vc_visible_origin }.wrapping_sub(unsafe { vga_vram_base });
-let origin: u64 = unsafe { (*c).vc_origin }.wrapping_sub(unsafe { vga_vram_base });
-let mut margin: i32 = unsafe { (*c).vc_size_row }.wrapping_mul(4) as i32;
-let mut from: i32 = 0;
-let mut wrap: i32 = 0;
-let mut from_off: i32 = 0;
-let mut avail: i32 = 0;
-// Turn scrollback off
-if lines == 0 {
-unsafe {
-(*c).vc_visible_origin = (*c).vc_origin;
-}
-return;
-}
-// Do we have already enough to allow jumping from 0 to the end?
-if ((unsafe { vga_rolled_over }) as u64) > scr_end.wrapping_add(margin as u64) {
-from = scr_end as i32;
-wrap = unsafe { vga_rolled_over }.wrapping_add(unsafe { (*c).vc_size_row }) as i32;
-} else {
-from = 0;
-wrap = (unsafe { vga_vram_size }) as i32;
-}
-from_off = (vorigin.wrapping_sub(from as u64).wrapping_add(wrap as u64) % (wrap as u64)).wrapping_add((lines as u32).wrapping_mul(unsafe { (*c).vc_size_row }) as u64) as i32;
-avail = (origin.wrapping_sub(from as u64).wrapping_add(wrap as u64) % (wrap as u64)) as i32;
-// Only a little piece would be left? Show all incl. the piece!
-if avail < 2i32.wrapping_mul(margin) {
-margin = 0;
-}
-if from_off < margin {
-from_off = 0;
-}
-if from_off > avail.wrapping_sub(margin) {
-from_off = avail;
-}
-unsafe {
-(*c).vc_visible_origin = unsafe { vga_vram_base }.wrapping_add((from.wrapping_add(from_off) % wrap) as u64);
-}
-vga_set_mem_top(c);
+    let scr_end: u64 = unsafe { (*c).vc_scr_end.wrapping_sub(vga_vram_base) };
+    let vorigin: u64 = unsafe { (*c).vc_visible_origin.wrapping_sub(vga_vram_base) };
+    let origin: u64 = unsafe { (*c).vc_origin.wrapping_sub(vga_vram_base) };
+    let mut margin: i32 = unsafe { (*c).vc_size_row.wrapping_mul(4) as i32 };
+    let mut from: i32 = 0;
+    let mut wrap: i32 = 0;
+    let mut from_off: i32 = 0;
+    let mut avail: i32 = 0;
+    // Turn scrollback off
+    if lines == 0 {
+        unsafe {
+            (*c).vc_visible_origin = (*c).vc_origin;
+        }
+        return;
+    }
+    // Do we have already enough to allow jumping from 0 to the end?
+    if (unsafe { vga_rolled_over as u64 }) > scr_end.wrapping_add(margin as u64) {
+        from = scr_end as i32;
+        wrap = unsafe { vga_rolled_over.wrapping_add((*c).vc_size_row) as i32 };
+    } else {
+        from = 0;
+        wrap = unsafe { vga_vram_size as i32 };
+    }
+    from_off = (vorigin.wrapping_sub(from as u64).wrapping_add(wrap as u64)
+            % (wrap as u64))
+        .wrapping_add((lines as u32).wrapping_mul(unsafe { (*c).vc_size_row }) as u64)
+        as i32;
+    avail = (origin.wrapping_sub(from as u64).wrapping_add(wrap as u64) % (wrap as u64))
+        as i32;
+    // Only a little piece would be left? Show all incl. the piece!
+    if avail < 2i32.wrapping_mul(margin) {
+        margin = 0;
+    }
+    if from_off < margin {
+        from_off = 0;
+    }
+    if from_off > avail.wrapping_sub(margin) {
+        from_off = avail;
+    }
+    unsafe {
+        (*c).vc_visible_origin = vga_vram_base
+            .wrapping_add((from.wrapping_add(from_off) % wrap) as u64);
+    }
+    vga_set_mem_top(c);
 }
 
 fn vgacon_restore_screen(c: *mut vc_data) {
-if (unsafe { (*c).vc_origin }) != unsafe { (*c).vc_visible_origin } {
-vgacon_scrolldelta(c, 0i32);
-}
+    if unsafe { (*c).vc_origin != (*c).vc_visible_origin } {
+        vgacon_scrolldelta(c, 0i32);
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_startup")]
 extern "C" fn vgacon_startup() -> *const u8 {
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut p: core::mem::MaybeUninit<*mut u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut u16 = core::ptr::addr_of_mut!(p) as *mut *mut u16;
-let mut saved2: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u16 = core::ptr::addr_of_mut!(saved2) as *mut u16;
-let mut saved1: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u16 = core::ptr::addr_of_mut!(saved1) as *mut u16;
-let mut display_desc: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-display_desc = core::ptr::null::<u8>();
-let __slate_auto_bytes_1 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_2 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_3 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-if !(unsafe { vga_si }.is_null() || ((*vga_si).orig_video_isVGA as i32) == 35 || ((*vga_si).orig_video_isVGA as i32) == 112) {
-// vga_si reasonably initialized?
-if !(((*vga_si).orig_video_lines as i32) == 0 || ((*vga_si).orig_video_cols as i32) == 0) {
-// VGA16 modes are not handled by VGACON
-if !(((*vga_si).orig_video_mode as i32) == 13 || ((*vga_si).orig_video_mode as i32) == 14 || ((*vga_si).orig_video_mode as i32) == 16 || ((*vga_si).orig_video_mode as i32) == 18 || ((*vga_si).orig_video_mode as i32) == 106) {
-// 320x200/4
-// 640x200/4
-// 640x350/4
-// 640x480/4
-// 800x600/4 (VESA)
-vga_video_num_lines = (*vga_si).orig_video_lines as u32;
-vga_video_num_columns = (*vga_si).orig_video_cols as u32;
-vgastate.vgabase = core::ptr::null_mut::<()>();
-if ((*vga_si).orig_video_mode as i32) == 7 {
-// Monochrome display
-vga_vram_base = 720896;
-vga_video_port_reg = 948;
-vga_video_port_val = 949;
-if ((*vga_si).orig_video_ega_bx as i32) & 255 != 16 {
-vga_video_type = 32;
-vga_vram_size = 32768;
-display_desc = c"EGA+".as_ptr() as *const u8;
-request_resource(core::ptr::addr_of_mut!(ioport_resource), core::ptr::addr_of_mut!(ega_console_resource__225));
-} else {
-vga_video_type = 16;
-vga_vram_size = 8192;
-display_desc = c"*MDA".as_ptr() as *const u8;
-request_resource(core::ptr::addr_of_mut!(ioport_resource), core::ptr::addr_of_mut!(mda1_console_resource));
-request_resource(core::ptr::addr_of_mut!(ioport_resource), core::ptr::addr_of_mut!(mda2_console_resource));
-vga_video_font_height = 14;
-}
-} else {
-// If not, it is color.
-vga_can_do_color = true;
-vga_vram_base = 753664;
-vga_video_port_reg = 980;
-vga_video_port_val = 981;
-if ((*vga_si).orig_video_ega_bx as i32) & 255 != 16 {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-vga_vram_size = 32768;
-if (*vga_si).orig_video_isVGA == 0 {
-vga_video_type = 33;
-display_desc = c"EGA".as_ptr() as *const u8;
-request_resource(core::ptr::addr_of_mut!(ioport_resource), core::ptr::addr_of_mut!(ega_console_resource__267));
-} else {
-vga_video_type = 34;
-display_desc = c"VGA+".as_ptr() as *const u8;
-request_resource(core::ptr::addr_of_mut!(ioport_resource), core::ptr::addr_of_mut!(vga_console_resource));
-// Normalise the palette registers, to point
-// the 16 screen colours to the first 16
-// DAC entries.
-*__slate_slot_4 = 0;
-while *__slate_slot_4 < 16 {
-inb_p(986u16);
-outb_p(*__slate_slot_4 as u8, 960u16);
-outb_p(*__slate_slot_4 as u8, 960u16);
-let __v3: i32 = *__slate_slot_4;
-*__slate_slot_4 = __v3.wrapping_add(1);
-}
-outb_p(32u8, 960u16);
-// Now set the DAC registers back to their
-// default values
-*__slate_slot_4 = 0;
-while *__slate_slot_4 < 16 {
-outb_p(*(core::ptr::addr_of!(color_table) as *const u8).wrapping_offset(*__slate_slot_4 as isize), 968u16);
-outb_p(*(core::ptr::addr_of_mut!(default_red) as *mut u8).wrapping_offset(*__slate_slot_4 as isize), 969u16);
-outb_p(*(core::ptr::addr_of_mut!(default_grn) as *mut u8).wrapping_offset(*__slate_slot_4 as isize), 969u16);
-outb_p(*(core::ptr::addr_of_mut!(default_blu) as *mut u8).wrapping_offset(*__slate_slot_4 as isize), 969u16);
-let __v1: i32 = *__slate_slot_4;
-*__slate_slot_4 = __v1.wrapping_add(1);
-}
-}
-} else {
-vga_video_type = 17;
-vga_vram_size = 8192;
-display_desc = c"*CGA".as_ptr() as *const u8;
-request_resource(core::ptr::addr_of_mut!(ioport_resource), core::ptr::addr_of_mut!(cga_console_resource));
-vga_video_font_height = 8;
-}
-}
-vga_vram_base = VGA_MAP_MEM__2!(unsafe { vga_vram_base }, unsafe { vga_vram_size });
-vga_vram_end = unsafe { vga_vram_base }.wrapping_add(vga_vram_size as u64);
-// Find out if there is a graphics card present.
-// Are there smarter methods around?
-*__slate_slot_5 = vga_vram_base as *mut u16;
-*__slate_slot_7 = scr_readw!(*__slate_slot_5);
-*__slate_slot_6 = scr_readw!((*__slate_slot_5).wrapping_offset(1 as isize));
-scr_writew__2!(43605i32, *__slate_slot_5);
-scr_writew__2!(21930i32, (*__slate_slot_5).wrapping_offset(1 as isize));
-if (scr_readw!(*__slate_slot_5) as i32) != 43605 || (scr_readw!((*__slate_slot_5).wrapping_offset(1 as isize)) as i32) != 21930 {
-scr_writew!(*__slate_slot_7, *__slate_slot_5);
-scr_writew!(*__slate_slot_6, (*__slate_slot_5).wrapping_offset(1 as isize));
-} else {
-scr_writew__2!(21930i32, *__slate_slot_5);
-scr_writew__2!(43605i32, (*__slate_slot_5).wrapping_offset(1 as isize));
-if (scr_readw!(*__slate_slot_5) as i32) != 21930 || (scr_readw!((*__slate_slot_5).wrapping_offset(1 as isize)) as i32) != 43605 {
-scr_writew!(*__slate_slot_7, *__slate_slot_5);
-scr_writew!(*__slate_slot_6, (*__slate_slot_5).wrapping_offset(1 as isize));
-} else {
-scr_writew!(*__slate_slot_7, *__slate_slot_5);
-scr_writew!(*__slate_slot_6, (*__slate_slot_5).wrapping_offset(1 as isize));
-if (vga_video_type as i32) == 33 || (vga_video_type as i32) == 34 || (vga_video_type as i32) == 32 {
-vga_hardscroll_enabled = vga_hardscroll_user_enable;
-vga_default_font_height = (*vga_si).orig_video_points as u32;
-vga_video_font_height = (*vga_si).orig_video_points as i32;
-// This may be suboptimal but is a safe bet - go with it
-vga_scan_lines = (vga_video_font_height as u32).wrapping_mul(vga_video_num_lines) as i32;
-}
-vgacon_xres = ((*vga_si).orig_video_cols as i32).wrapping_mul(8) as u32;
-vgacon_yres = vga_scan_lines as u32;
-return display_desc;
-}
-}
-}
-}
-}
-conswitchp = core::ptr::addr_of!(dummy_con);
-return unsafe { (*conswitchp).con_startup }.unwrap()();
-}
+    let mut display_desc: *const u8 = core::ptr::null::<u8>();
+    let mut saved1: u16 = 0;
+    let mut saved2: u16 = 0;
+    let mut p: *mut u16 = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    '__slate_dispatch: {
+        if !(::slate_support::opaque_is_null(unsafe { vga_si })
+            || (unsafe { (*vga_si).orig_video_isVGA as i32 }) == VIDEO_TYPE_VLFB
+            || (unsafe { (*vga_si).orig_video_isVGA as i32 }) == VIDEO_TYPE_EFI) {
+            // vga_si reasonably initialized?
+            if !((unsafe { (*vga_si).orig_video_lines as i32 }) == 0
+                || (unsafe { (*vga_si).orig_video_cols as i32 }) == 0) {
+                // VGA16 modes are not handled by VGACON
+                if !((unsafe { (*vga_si).orig_video_mode as i32 }) == 0x0d
+                    || (unsafe { (*vga_si).orig_video_mode as i32 }) == 0x0e
+                    || (unsafe { (*vga_si).orig_video_mode as i32 }) == 0x10
+                    || (unsafe { (*vga_si).orig_video_mode as i32 }) == 0x12
+                    || (unsafe { (*vga_si).orig_video_mode as i32 }) == 0x6a) {
+                    // 320x200/4
+                    // 640x200/4
+                    // 640x350/4
+                    // 640x480/4
+                    // 800x600/4 (VESA)
+                    unsafe {
+                        vga_video_num_lines = (*vga_si).orig_video_lines as u32;
+                        vga_video_num_columns = (*vga_si).orig_video_cols as u32;
+                        vgastate.vgabase = core::ptr::null_mut::<()>();
+                    }
+                    if (unsafe { (*vga_si).orig_video_mode as i32 }) == 7 {
+                        // Monochrome display
+                        unsafe {
+                            vga_vram_base = 0xb0000;
+                            vga_video_port_reg = VGA_CRT_IM as u16;
+                            vga_video_port_val = VGA_CRT_DM as u16;
+                        }
+                        if (unsafe { (*vga_si).orig_video_ega_bx as i32 }) & 0xff
+                            != 0x10 {
+                            unsafe {
+                                vga_video_type = VIDEO_TYPE_EGAM as u8;
+                                vga_vram_size = 0x8000;
+                            }
+                            display_desc = c"EGA+".as_ptr() as *const u8;
+                            unsafe {
+                                request_resource(
+                                    core::ptr::addr_of_mut!(ioport_resource),
+                                    core::ptr::addr_of_mut!(ega_console_resource__225),
+                                )
+                            };
+                        } else {
+                            unsafe {
+                                vga_video_type = VIDEO_TYPE_MDA as u8;
+                                vga_vram_size = 0x2000;
+                            }
+                            display_desc = c"*MDA".as_ptr() as *const u8;
+                            unsafe {
+                                request_resource(
+                                    core::ptr::addr_of_mut!(ioport_resource),
+                                    core::ptr::addr_of_mut!(mda1_console_resource),
+                                )
+                            };
+                            unsafe {
+                                request_resource(
+                                    core::ptr::addr_of_mut!(ioport_resource),
+                                    core::ptr::addr_of_mut!(mda2_console_resource),
+                                )
+                            };
+                            unsafe {
+                                vga_video_font_height = 14;
+                            }
+                        }
+                    } else {
+                        // If not, it is color.
+                        unsafe {
+                            vga_can_do_color = true;
+                            vga_vram_base = 0xb8000;
+                            vga_video_port_reg = VGA_CRT_IC as u16;
+                            vga_video_port_val = VGA_CRT_DC as u16;
+                        }
+                        if (unsafe { (*vga_si).orig_video_ega_bx as i32 }) & 0xff
+                            != 0x10 {
+                            let __slate_auto_bytes = (core::ptr::addr_of_mut!(i)
+                                as *mut i32) as *mut u8;
+                            unsafe {
+                                core::ptr::write_bytes(
+                                    __slate_auto_bytes.add(0usize),
+                                    0u8,
+                                    4usize,
+                                )
+                            };
+                            unsafe {
+                                vga_vram_size = 0x8000;
+                            }
+                            if (unsafe { (*vga_si).orig_video_isVGA }) == 0 {
+                                unsafe {
+                                    vga_video_type = VIDEO_TYPE_EGAC as u8;
+                                }
+                                display_desc = c"EGA".as_ptr() as *const u8;
+                                unsafe {
+                                    request_resource(
+                                        core::ptr::addr_of_mut!(ioport_resource),
+                                        core::ptr::addr_of_mut!(ega_console_resource__267),
+                                    )
+                                };
+                            } else {
+                                unsafe {
+                                    vga_video_type = VIDEO_TYPE_VGAC as u8;
+                                }
+                                display_desc = c"VGA+".as_ptr() as *const u8;
+                                unsafe {
+                                    request_resource(
+                                        core::ptr::addr_of_mut!(ioport_resource),
+                                        core::ptr::addr_of_mut!(vga_console_resource),
+                                    )
+                                };
+                                // Normalise the palette registers, to point
+                                // the 16 screen colours to the first 16
+                                // DAC entries.
+                                i = 0;
+                                while i < 16 {
+                                    inb_p(VGA_IS1_RC as u16);
+                                    outb_p(i as u8, VGA_ATT_W as u16);
+                                    outb_p(i as u8, VGA_ATT_W as u16);
+                                    i = i.wrapping_add(1);
+                                }
+                                outb_p(0x20u8, VGA_ATT_W as u16);
+                                // Now set the DAC registers back to their
+                                // default values
+                                i = 0;
+                                loop {
+                                    if i < 16 {
+                                        outb_p(
+                                            unsafe {
+                                                *(core::ptr::addr_of!(color_table) as *const u8)
+                                                    .wrapping_offset(i as isize)
+                                            },
+                                            VGA_PEL_IW as u16,
+                                        );
+                                        outb_p(
+                                            unsafe {
+                                                *(core::ptr::addr_of_mut!(default_red) as *mut u8)
+                                                    .wrapping_offset(i as isize)
+                                            },
+                                            VGA_PEL_D as u16,
+                                        );
+                                        outb_p(
+                                            unsafe {
+                                                *(core::ptr::addr_of_mut!(default_grn) as *mut u8)
+                                                    .wrapping_offset(i as isize)
+                                            },
+                                            VGA_PEL_D as u16,
+                                        );
+                                        outb_p(
+                                            unsafe {
+                                                *(core::ptr::addr_of_mut!(default_blu) as *mut u8)
+                                                    .wrapping_offset(i as isize)
+                                            },
+                                            VGA_PEL_D as u16,
+                                        );
+                                        i = i.wrapping_add(1);
+                                    } else {
+                                        break;
+                                    }
+                                }
+                            }
+                        } else {
+                            unsafe {
+                                vga_video_type = VIDEO_TYPE_CGA as u8;
+                                vga_vram_size = 0x2000;
+                            }
+                            display_desc = c"*CGA".as_ptr() as *const u8;
+                            unsafe {
+                                request_resource(
+                                    core::ptr::addr_of_mut!(ioport_resource),
+                                    core::ptr::addr_of_mut!(cga_console_resource),
+                                )
+                            };
+                            unsafe {
+                                vga_video_font_height = 8;
+                            }
+                        }
+                    }
+                    let start: u64 = phys_to_virt(unsafe { vga_vram_base }) as u64;
+                    let __v0: u64 = start;
+                    unsafe {
+                        vga_vram_base = __v0;
+                        vga_vram_end = vga_vram_base.wrapping_add(vga_vram_size as u64);
+                    }
+                    // Find out if there is a graphics card present.
+                    // Are there smarter methods around?
+                    p = unsafe { vga_vram_base as *mut u16 };
+                    saved1 = scr_readw!(p);
+                    saved2 = scr_readw!(p.wrapping_offset(1 as isize));
+                    scr_writew__2!(0xaa55i32, p);
+                    scr_writew__2!(0x55aai32, p.wrapping_offset(1 as isize));
+                    if (scr_readw!(p) as i32) != 0xaa55
+                        || (scr_readw!(p.wrapping_offset(1 as isize)) as i32) != 0x55aa {
+                        scr_writew!(saved1, p);
+                        scr_writew!(saved2, p.wrapping_offset(1 as isize));
+                    } else {
+                        scr_writew__2!(0x55aai32, p);
+                        scr_writew__2!(0xaa55i32, p.wrapping_offset(1 as isize));
+                        if (scr_readw!(p) as i32) != 0x55aa
+                            || (scr_readw!(p.wrapping_offset(1 as isize)) as i32)
+                                != 0xaa55 {
+                            scr_writew!(saved1, p);
+                            scr_writew!(saved2, p.wrapping_offset(1 as isize));
+                        } else {
+                            break '__slate_dispatch;
+                        }
+                    }
+                }
+            }
+        }
+        unsafe {
+            conswitchp = core::ptr::addr_of!(dummy_con);
+        }
+        return unsafe { (*conswitchp).con_startup.unwrap()() };
+    }
+    scr_writew!(saved1, p);
+    scr_writew!(saved2, p.wrapping_offset(1 as isize));
+    if (unsafe { vga_video_type as i32 }) == VIDEO_TYPE_EGAC
+        || (unsafe { vga_video_type as i32 }) == VIDEO_TYPE_VGAC
+        || (unsafe { vga_video_type as i32 }) == VIDEO_TYPE_EGAM {
+        unsafe {
+            vga_hardscroll_enabled = vga_hardscroll_user_enable;
+            vga_default_font_height = (*vga_si).orig_video_points as u32;
+            vga_video_font_height = (*vga_si).orig_video_points as i32;
+        }
+        // This may be suboptimal but is a safe bet - go with it
+        unsafe {
+            vga_scan_lines = (vga_video_font_height as u32)
+                .wrapping_mul(vga_video_num_lines) as i32;
+        }
+    }
+    unsafe {
+        vgacon_xres = ((*vga_si).orig_video_cols as i32).wrapping_mul(VGA_FONTWIDTH)
+            as u32;
+        vgacon_yres = vga_scan_lines as u32;
+    }
+    display_desc
 }
 
-static mut ega_console_resource__225: resource = {
-let mut __t0: resource = unsafe { core::mem::zeroed() };
-__t0.start = 944u64;
-__t0.end = 959u64;
-__t0.name = (b"ega\0".as_ptr() as *mut u8) as *const u8;
-__t0.flags = 256u64;
-__t0
+static mut ega_console_resource__225: resource = resource {
+    start: 0x3b0u64,
+    end: 0x3bfu64,
+    name: c"ega".as_ptr() as *const u8,
+    flags: 0x00000100u64,
+    ..resource::ZERO
 };
 
-static mut mda1_console_resource: resource = {
-let mut __t0: resource = unsafe { core::mem::zeroed() };
-__t0.start = 944u64;
-__t0.end = 955u64;
-__t0.name = (b"mda\0".as_ptr() as *mut u8) as *const u8;
-__t0.flags = 256u64;
-__t0
+static mut mda1_console_resource: resource = resource {
+    start: 0x3b0u64,
+    end: 0x3bbu64,
+    name: c"mda".as_ptr() as *const u8,
+    flags: 0x00000100u64,
+    ..resource::ZERO
 };
 
-static mut mda2_console_resource: resource = {
-let mut __t0: resource = unsafe { core::mem::zeroed() };
-__t0.start = 959u64;
-__t0.end = 959u64;
-__t0.name = (b"mda\0".as_ptr() as *mut u8) as *const u8;
-__t0.flags = 256u64;
-__t0
+static mut mda2_console_resource: resource = resource {
+    start: 0x3bfu64,
+    end: 0x3bfu64,
+    name: c"mda".as_ptr() as *const u8,
+    flags: 0x00000100u64,
+    ..resource::ZERO
 };
 
-static mut ega_console_resource__267: resource = {
-let mut __t0: resource = unsafe { core::mem::zeroed() };
-__t0.start = 960u64;
-__t0.end = 991u64;
-__t0.name = (b"ega\0".as_ptr() as *mut u8) as *const u8;
-__t0.flags = 256u64;
-__t0
+static mut ega_console_resource__267: resource = resource {
+    start: 0x3c0u64,
+    end: 0x3dfu64,
+    name: c"ega".as_ptr() as *const u8,
+    flags: 0x00000100u64,
+    ..resource::ZERO
 };
 
-static mut vga_console_resource: resource = {
-let mut __t0: resource = unsafe { core::mem::zeroed() };
-__t0.start = 960u64;
-__t0.end = 991u64;
-__t0.name = (b"vga+\0".as_ptr() as *mut u8) as *const u8;
-__t0.flags = 256u64;
-__t0
+static mut vga_console_resource: resource = resource {
+    start: 0x3c0u64,
+    end: 0x3dfu64,
+    name: c"vga+".as_ptr() as *const u8,
+    flags: 0x00000100u64,
+    ..resource::ZERO
 };
 
-static mut cga_console_resource: resource = {
-let mut __t0: resource = unsafe { core::mem::zeroed() };
-__t0.start = 980u64;
-__t0.end = 981u64;
-__t0.name = (b"cga\0".as_ptr() as *mut u8) as *const u8;
-__t0.flags = 256u64;
-__t0
+static mut cga_console_resource: resource = resource {
+    start: 0x3d4u64,
+    end: 0x3d5u64,
+    name: c"cga".as_ptr() as *const u8,
+    flags: 0x00000100u64,
+    ..resource::ZERO
 };
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_init")]
 extern "C" fn vgacon_init(c: *mut vc_data, init: bool) {
-// We cannot be loaded as a module, therefore init will be 1
-// if we are the default console, however if we are a fallback
-// console, for example if fbcon has failed registration, then
-// init will be 0, so we need to make sure our boot parameters
-// have been copied to the console structure for vgacon_resize
-// ultimately called by vc_resize.  Any subsequent calls to
-// vgacon_init init will have init set to 0 too.
-unsafe {
-let __t0 = vga_can_do_color as u32;
-(*c).__slate_bits_0.__set_vc_can_do_color(__t0);
-}
-unsafe {
-(*c).vc_scan_lines = vga_scan_lines as u32;
-}
-let __v0: u32 = (unsafe { vga_video_font_height }) as u32;
-unsafe {
-(*c).vc_cell_height = __v0;
-}
-unsafe {
-(*c).vc_font.height = __v0;
-}
-// set dimensions manually if init is true since vc_resize() will fail
-if init {
-unsafe {
-(*c).vc_cols = vga_video_num_columns;
-}
-unsafe {
-(*c).vc_rows = vga_video_num_lines;
-}
-} else {
-vc_resize(c, unsafe { vga_video_num_columns }, unsafe { vga_video_num_lines });
-}
-unsafe {
-(*c).vc_complement_mask = 30464;
-}
-if unsafe { vga_512_chars } {
-unsafe {
-(*c).vc_hi_font_mask = 2048;
-}
-}
-let p: *mut uni_pagedict = unsafe { *(*c).uni_pagedict_loc };
-if (unsafe { (*c).uni_pagedict_loc }) != unsafe { core::ptr::addr_of_mut!(vgacon_uni_pagedir) } {
-unsafe { con_free_unimap(c) };
-unsafe {
-(*c).uni_pagedict_loc = core::ptr::addr_of_mut!(vgacon_uni_pagedir);
-}
-let __v1: i32 = unsafe { vgacon_refcount };
-unsafe {
-vgacon_refcount = __v1.wrapping_add(1);
-}
-}
-if unsafe { vgacon_uni_pagedir }.is_null() && !p.is_null() {
-unsafe { con_set_default_unimap(c) };
-}
-// Only set the default if the user didn't deliberately override it
-if (unsafe { global_cursor_default }) == 1i32.wrapping_neg() {
-unsafe {
-global_cursor_default = (((*vga_si).flags as i32) & 1i32 == 0) as i32;
-}
-}
+    let mut p: *mut uni_pagedict = core::ptr::null_mut();
+    // We cannot be loaded as a module, therefore init will be 1
+    // if we are the default console, however if we are a fallback
+    // console, for example if fbcon has failed registration, then
+    // init will be 0, so we need to make sure our boot parameters
+    // have been copied to the console structure for vgacon_resize
+    // ultimately called by vc_resize.  Any subsequent calls to
+    // vgacon_init init will have init set to 0 too.
+    unsafe { (*c).__slate_bits_0.__set_vc_can_do_color(vga_can_do_color as u32) };
+    unsafe {
+        (*c).vc_scan_lines = vga_scan_lines as u32;
+    }
+    let __v0: u32 = unsafe { vga_video_font_height as u32 };
+    unsafe {
+        (*c).vc_cell_height = __v0;
+        (*c).vc_font.height = __v0;
+    }
+    // set dimensions manually if init is true since vc_resize() will fail
+    if init {
+        unsafe {
+            (*c).vc_cols = vga_video_num_columns;
+            (*c).vc_rows = vga_video_num_lines;
+        }
+    } else {
+        unsafe { vc_resize(c, vga_video_num_columns, vga_video_num_lines) };
+    }
+    unsafe {
+        (*c).vc_complement_mask = 0x7700;
+    }
+    if unsafe { vga_512_chars } {
+        unsafe {
+            (*c).vc_hi_font_mask = 0x0800;
+        }
+    }
+    p = unsafe { *(*c).uni_pagedict_loc };
+    if (unsafe { (*c).uni_pagedict_loc })
+        != core::ptr::addr_of_mut!(vgacon_uni_pagedir) {
+        unsafe { con_free_unimap(c) };
+        unsafe {
+            (*c).uni_pagedict_loc = core::ptr::addr_of_mut!(vgacon_uni_pagedir);
+            vgacon_refcount = vgacon_refcount.wrapping_add(1);
+        }
+    }
+    if ::slate_support::opaque_is_null(unsafe { vgacon_uni_pagedir })
+        && !::slate_support::opaque_is_null(p) {
+        unsafe { con_set_default_unimap(c) };
+    }
+    // Only set the default if the user didn't deliberately override it
+    if (unsafe { global_cursor_default }) == -1 {
+        unsafe {
+            global_cursor_default = (((*vga_si).flags as i32) & VIDEO_FLAGS_NOCURSOR
+                == 0) as i32;
+        }
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_deinit")]
 extern "C" fn vgacon_deinit(c: *mut vc_data) {
-// When closing the active console, reset video origin
-if unsafe { con_is_visible(c as *const vc_data) } {
-unsafe {
-(*c).vc_visible_origin = vga_vram_base;
-}
-vga_set_mem_top(c);
-}
-let __v0: i32 = unsafe { vgacon_refcount };
-let __v1: i32 = __v0.wrapping_sub(1);
-unsafe {
-vgacon_refcount = __v1;
-}
-if __v1 == 0 {
-unsafe { con_free_unimap(c) };
-}
-unsafe {
-(*c).uni_pagedict_loc = core::ptr::addr_of_mut!((*c).uni_pagedict);
-}
-unsafe { con_set_default_unimap(c) };
+    // When closing the active console, reset video origin
+    if unsafe { con_is_visible(c as *const vc_data) } {
+        unsafe {
+            (*c).vc_visible_origin = vga_vram_base;
+        }
+        vga_set_mem_top(c);
+    }
+    let __v0: i32 = unsafe { vgacon_refcount.wrapping_sub(1) };
+    unsafe {
+        vgacon_refcount = __v0;
+    }
+    if __v0 == 0 {
+        unsafe { con_free_unimap(c) };
+    }
+    unsafe {
+        (*c).uni_pagedict_loc = core::ptr::addr_of_mut!((*c).uni_pagedict);
+    }
+    unsafe { con_set_default_unimap(c) };
 }
 
-extern "C" fn vgacon_build_attr(c: *mut vc_data, mut attr: u8, intensity: u32, blink: bool, underline: bool, reverse: bool, italic: bool) -> u8 {
-if unsafe { vga_can_do_color } {
-if italic {
-attr = ((attr as i32) & 240 | ((unsafe { (*c).vc_itcolor }) as i32)) as u8;
-} else {
-if underline {
-attr = ((attr as i32) & 240 | ((unsafe { (*c).vc_ulcolor }) as i32)) as u8;
-} else {
-if (intensity as u32) == 0 {
-attr = ((attr as i32) & 240 | ((unsafe { (*c).vc_halfcolor }) as i32)) as u8;
-}
-}
-}
-}
-if reverse {
-attr = ((attr as i32) & 136 | ((attr as i32) >> 4i32 | (attr as i32) << 4i32) & 119) as u8;
-}
-if blink {
-attr = ((attr as i32) ^ 128) as u8;
-}
-if (intensity as u32) == 2 {
-attr = ((attr as i32) ^ 8) as u8;
-}
-if !unsafe { vga_can_do_color } {
-if italic {
-attr = ((attr as i32) & 248 | 2) as u8;
-} else {
-if underline {
-attr = ((attr as i32) & 248 | 1) as u8;
-} else {
-if (intensity as u32) == 0 {
-attr = ((attr as i32) & 240 | 8) as u8;
-}
-}
-}
-}
-attr
+extern "C" fn vgacon_build_attr(
+    c: *mut vc_data,
+    color: u8,
+    intensity: u32,
+    blink: bool,
+    underline: bool,
+    reverse: bool,
+    italic: bool,
+) -> u8 {
+    let mut attr: u8 = color;
+    if unsafe { vga_can_do_color } {
+        if italic {
+            attr = ((attr as i32) & 0xf0 | unsafe { (*c).vc_itcolor as i32 }) as u8;
+        } else {
+            if underline {
+                attr = ((attr as i32) & 0xf0 | unsafe { (*c).vc_ulcolor as i32 }) as u8;
+            } else {
+                if intensity == VCI_HALF_BRIGHT {
+                    attr = ((attr as i32) & 0xf0 | unsafe { (*c).vc_halfcolor as i32 })
+                        as u8;
+                }
+            }
+        }
+    }
+    if reverse {
+        attr = ((attr as i32) & 0x88
+            | ((attr as i32) >> 4i32 | (attr as i32) << 4i32) & 0x77) as u8;
+    }
+    if blink {
+        attr = ((attr as i32) ^ 0x80) as u8;
+    }
+    if intensity == VCI_BOLD {
+        attr = ((attr as i32) ^ 0x08) as u8;
+    }
+    if !unsafe { vga_can_do_color } {
+        if italic {
+            attr = ((attr as i32) & 0xf8 | 0x02) as u8;
+        } else {
+            if underline {
+                attr = ((attr as i32) & 0xf8 | 0x01) as u8;
+            } else {
+                if intensity == VCI_HALF_BRIGHT {
+                    attr = ((attr as i32) & 0xf0 | 0x08) as u8;
+                }
+            }
+        }
+    }
+    attr
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_invert_region")]
 extern "C" fn vgacon_invert_region(c: *mut vc_data, mut p: *mut u16, mut count: i32) {
-let col: bool = unsafe { vga_can_do_color };
-loop {
-let __v4: i32 = count;
-count = __v4.wrapping_sub(1);
-if __v4 == 0 {
-break;
-}
-let mut a: u16 = scr_readw__2!(p);
-if col {
-a = ((a as i32) & 35071 | ((a as i32) & 28672) >> 4i32 | ((a as i32) & 1792) << 4i32) as u16;
-} else {
-a = ((a as i32) ^ if (a as i32) & 1792 == 256 { 28672 } else { 30464 }) as u16;
-}
-let __v2: *mut u16 = p;
-p = __v2.wrapping_offset(1 as isize);
-unsafe {
-*__v2 = a;
-}
-}
+    let col: bool = unsafe { vga_can_do_color };
+    loop {
+        let __v1: i32 = count;
+        count = __v1.wrapping_sub(1);
+        if __v1 == 0 {
+            break;
+        }
+        let mut a: u16 = scr_readw__2!(p);
+        if col {
+            a = ((a as i32) & 0x88ff | ((a as i32) & 0x7000) >> 4i32
+                | ((a as i32) & 0x0700) << 4i32) as u16;
+        } else {
+            a = ((a as i32)
+                ^ if (a as i32) & 0x0700 == 0x0100 { 0x7000 } else { 0x7700 }) as u16;
+        }
+        let __v0: *mut u16 = p;
+        p = __v0.wrapping_offset(1 as isize);
+        unsafe {
+            *__v0 = a;
+        }
+    }
 }
 
 fn vgacon_set_cursor_size(from: i32, to: i32) {
-let mut flags: u64 = 0;
-let mut curs: i32 = 0;
-let mut cure: i32 = 0;
-if from == unsafe { cursor_size_lastfrom } && to == unsafe { cursor_size_lastto } {
-return;
-}
-unsafe {
-cursor_size_lastfrom = from;
-}
-unsafe {
-cursor_size_lastto = to;
-}
-raw_spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(vga_lock) }, flags);
-if ((unsafe { vga_video_type }) as i32) >= 34 {
-outb_p(10u8, unsafe { vga_video_port_reg });
-curs = inb_p(unsafe { vga_video_port_val }) as i32;
-outb_p(11u8, unsafe { vga_video_port_reg });
-cure = inb_p(unsafe { vga_video_port_val }) as i32;
-} else {
-curs = 0;
-cure = 0;
-}
-curs = curs & 192 | from;
-cure = cure & 224 | to;
-outb_p(10u8, unsafe { vga_video_port_reg });
-outb_p(curs as u8, unsafe { vga_video_port_val });
-outb_p(11u8, unsafe { vga_video_port_reg });
-outb_p(cure as u8, unsafe { vga_video_port_val });
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!(vga_lock) }, flags);
+    let mut flags: u64 = 0;
+    let mut curs: i32 = 0;
+    let mut cure: i32 = 0;
+    if from == unsafe { cursor_size_lastfrom } && to == unsafe { cursor_size_lastto } {
+        return;
+    }
+    unsafe {
+        cursor_size_lastfrom = from;
+        cursor_size_lastto = to;
+    }
+    raw_spin_lock_irqsave!(core::ptr::addr_of_mut!(vga_lock), flags);
+    if (unsafe { vga_video_type as i32 }) >= VIDEO_TYPE_VGAC {
+        outb_p(VGA_CRTC_CURSOR_START as u8, unsafe { vga_video_port_reg });
+        curs = inb_p(unsafe { vga_video_port_val }) as i32;
+        outb_p(VGA_CRTC_CURSOR_END as u8, unsafe { vga_video_port_reg });
+        cure = inb_p(unsafe { vga_video_port_val }) as i32;
+    } else {
+        curs = 0;
+        cure = 0;
+    }
+    curs = curs & 0xc0 | from;
+    cure = cure & 0xe0 | to;
+    outb_p(VGA_CRTC_CURSOR_START as u8, unsafe { vga_video_port_reg });
+    outb_p(curs as u8, unsafe { vga_video_port_val });
+    outb_p(VGA_CRTC_CURSOR_END as u8, unsafe { vga_video_port_reg });
+    outb_p(cure as u8, unsafe { vga_video_port_val });
+    raw_spin_unlock_irqrestore!(core::ptr::addr_of_mut!(vga_lock), flags);
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_cursor")]
 extern "C" fn vgacon_cursor(c: *mut vc_data, enable: bool) {
-let mut c_height: u32 = 0;
-if ((unsafe { (*c).vc_mode }) as i32) != 0 {
-return;
-}
-vgacon_restore_screen(c);
-c_height = unsafe { (*c).vc_cell_height };
-write_vga(14u8, (unsafe { (*c).vc_pos }.wrapping_sub(unsafe { vga_vram_base }) / 2) as u32);
-if !enable {
-if ((unsafe { vga_video_type }) as i32) >= 34 {
-vgacon_set_cursor_size(31i32, 30i32);
-} else {
-vgacon_set_cursor_size(31i32, 31i32);
-}
-return;
-}
-match CUR_SIZE!(unsafe { (*c).vc_cursor_type }) {
-2 => {
-vgacon_set_cursor_size(c_height.wrapping_sub((if c_height < 10 { 2i32 } else { 3i32 }) as u32) as i32, c_height.wrapping_sub((if c_height < 10 { 1i32 } else { 2i32 }) as u32) as i32);
-}
-5 => {
-vgacon_set_cursor_size((c_height / 3) as i32, c_height.wrapping_sub((if c_height < 10 { 1i32 } else { 2i32 }) as u32) as i32);
-}
-3 => {
-vgacon_set_cursor_size((c_height.wrapping_mul(2) / 3) as i32, c_height.wrapping_sub((if c_height < 10 { 1i32 } else { 2i32 }) as u32) as i32);
-}
-4 => {
-vgacon_set_cursor_size((c_height / 2) as i32, c_height.wrapping_sub((if c_height < 10 { 1i32 } else { 2i32 }) as u32) as i32);
-}
-1 => {
-if ((unsafe { vga_video_type }) as i32) >= 34 {
-vgacon_set_cursor_size(31i32, 30i32);
-} else {
-vgacon_set_cursor_size(31i32, 31i32);
-}
-}
-_ => {
-vgacon_set_cursor_size(1i32, c_height as i32);
-}
-}
+    let mut c_height: u32 = 0;
+    if (unsafe { (*c).vc_mode as i32 }) != KD_TEXT {
+        return;
+    }
+    vgacon_restore_screen(c);
+    c_height = unsafe { (*c).vc_cell_height };
+    write_vga(14u8, ((unsafe { (*c).vc_pos.wrapping_sub(vga_vram_base) }) / 2) as u32);
+    if !enable {
+        if (unsafe { vga_video_type as i32 }) >= VIDEO_TYPE_VGAC {
+            vgacon_set_cursor_size(31i32, 30i32);
+        } else {
+            vgacon_set_cursor_size(31i32, 31i32);
+        }
+        return;
+    }
+    match unsafe { CUR_SIZE!((*c).vc_cursor_type) } {
+        2 => {
+            vgacon_set_cursor_size(
+                c_height.wrapping_sub((if c_height < 10 { 2i32 } else { 3i32 }) as u32)
+                    as i32,
+                c_height.wrapping_sub((if c_height < 10 { 1i32 } else { 2i32 }) as u32)
+                    as i32,
+            );
+        }
+        5 => {
+            vgacon_set_cursor_size(
+                (c_height / 3) as i32,
+                c_height.wrapping_sub((if c_height < 10 { 1i32 } else { 2i32 }) as u32)
+                    as i32,
+            );
+        }
+        3 => {
+            vgacon_set_cursor_size(
+                (c_height.wrapping_mul(2) / 3) as i32,
+                c_height.wrapping_sub((if c_height < 10 { 1i32 } else { 2i32 }) as u32)
+                    as i32,
+            );
+        }
+        4 => {
+            vgacon_set_cursor_size(
+                (c_height / 2) as i32,
+                c_height.wrapping_sub((if c_height < 10 { 1i32 } else { 2i32 }) as u32)
+                    as i32,
+            );
+        }
+        1 => {
+            if (unsafe { vga_video_type as i32 }) >= VIDEO_TYPE_VGAC {
+                vgacon_set_cursor_size(31i32, 30i32);
+            } else {
+                vgacon_set_cursor_size(31i32, 31i32);
+            }
+        }
+        _ => {
+            vgacon_set_cursor_size(1i32, c_height as i32);
+        }
+    }
 }
 
 fn vgacon_doresize(c: *mut vc_data, width: u32, height: u32) {
-let mut flags: u64 = 0;
-let mut scanlines: u32 = height.wrapping_mul(unsafe { (*c).vc_cell_height });
-let mut scanlines_lo: u8 = 0;
-let mut r7: u8 = 0;
-let mut vsync_end: u8 = 0;
-let mut mode: u8 = 0;
-let mut max_scan: u8 = 0;
-raw_spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(vga_lock) }, flags);
-unsafe {
-vgacon_xres = width.wrapping_mul(8);
-}
-unsafe {
-vgacon_yres = height.wrapping_mul((*c).vc_cell_height);
-}
-if ((unsafe { vga_video_type }) as i32) >= 34 {
-outb_p(9u8, unsafe { vga_video_port_reg });
-max_scan = inb_p(unsafe { vga_video_port_val });
-if (max_scan as i32) & 128 != 0 {
-scanlines <<= 1i32;
-}
-outb_p(23u8, unsafe { vga_video_port_reg });
-mode = inb_p(unsafe { vga_video_port_val });
-if (mode as i32) & 4 != 0 {
-scanlines >>= 1i32;
-}
-scanlines = scanlines.wrapping_sub(1);
-scanlines_lo = (scanlines & 255) as u8;
-outb_p(7u8, unsafe { vga_video_port_reg });
-r7 = ((inb_p(unsafe { vga_video_port_val }) as i32) & !66) as u8;
-if scanlines & 256 != 0 {
-r7 = ((r7 as i32) | 2) as u8;
-}
-if scanlines & 512 != 0 {
-r7 = ((r7 as i32) | 64) as u8;
-}
-// deprotect registers
-outb_p(17u8, unsafe { vga_video_port_reg });
-vsync_end = inb_p(unsafe { vga_video_port_val });
-outb_p(17u8, unsafe { vga_video_port_reg });
-outb_p(((vsync_end as i32) & !128) as u8, unsafe { vga_video_port_val });
-}
-outb_p(1u8, unsafe { vga_video_port_reg });
-outb_p(width.wrapping_sub(1) as u8, unsafe { vga_video_port_val });
-outb_p(19u8, unsafe { vga_video_port_reg });
-outb_p((width >> 1i32) as u8, unsafe { vga_video_port_val });
-if ((unsafe { vga_video_type }) as i32) >= 34 {
-outb_p(18u8, unsafe { vga_video_port_reg });
-outb_p(scanlines_lo, unsafe { vga_video_port_val });
-outb_p(7u8, unsafe { vga_video_port_reg });
-outb_p(r7, unsafe { vga_video_port_val });
-// reprotect registers
-outb_p(17u8, unsafe { vga_video_port_reg });
-outb_p(vsync_end, unsafe { vga_video_port_val });
-}
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!(vga_lock) }, flags);
+    let mut flags: u64 = 0;
+    let mut scanlines: u32 = height.wrapping_mul(unsafe { (*c).vc_cell_height });
+    let mut scanlines_lo: u8 = 0;
+    let mut r7: u8 = 0;
+    let mut vsync_end: u8 = 0;
+    let mut mode: u8 = 0;
+    let mut max_scan: u8 = 0;
+    raw_spin_lock_irqsave!(core::ptr::addr_of_mut!(vga_lock), flags);
+    unsafe {
+        vgacon_xres = width.wrapping_mul(VGA_FONTWIDTH as u32);
+        vgacon_yres = height.wrapping_mul((*c).vc_cell_height);
+    }
+    if (unsafe { vga_video_type as i32 }) >= VIDEO_TYPE_VGAC {
+        outb_p(VGA_CRTC_MAX_SCAN as u8, unsafe { vga_video_port_reg });
+        max_scan = inb_p(unsafe { vga_video_port_val });
+        if (max_scan as i32) & 0x80 != 0 {
+            scanlines <<= 1i32;
+        }
+        outb_p(VGA_CRTC_MODE as u8, unsafe { vga_video_port_reg });
+        mode = inb_p(unsafe { vga_video_port_val });
+        if (mode as i32) & 0x04 != 0 {
+            scanlines >>= 1i32;
+        }
+        scanlines = scanlines.wrapping_sub(1);
+        scanlines_lo = (scanlines & 0xff) as u8;
+        outb_p(VGA_CRTC_OVERFLOW as u8, unsafe { vga_video_port_reg });
+        r7 = ((inb_p(unsafe { vga_video_port_val }) as i32) & !0x42) as u8;
+        if scanlines & 0x100 != 0 {
+            r7 = ((r7 as i32) | 0x02) as u8;
+        }
+        if scanlines & 0x200 != 0 {
+            r7 = ((r7 as i32) | 0x40) as u8;
+        }
+        // deprotect registers
+        outb_p(VGA_CRTC_V_SYNC_END as u8, unsafe { vga_video_port_reg });
+        vsync_end = inb_p(unsafe { vga_video_port_val });
+        outb_p(VGA_CRTC_V_SYNC_END as u8, unsafe { vga_video_port_reg });
+        outb_p(((vsync_end as i32) & !0x80) as u8, unsafe { vga_video_port_val });
+    }
+    outb_p(VGA_CRTC_H_DISP as u8, unsafe { vga_video_port_reg });
+    outb_p(width.wrapping_sub(1) as u8, unsafe { vga_video_port_val });
+    outb_p(VGA_CRTC_OFFSET as u8, unsafe { vga_video_port_reg });
+    outb_p((width >> 1i32) as u8, unsafe { vga_video_port_val });
+    if (unsafe { vga_video_type as i32 }) >= VIDEO_TYPE_VGAC {
+        outb_p(VGA_CRTC_V_DISP_END as u8, unsafe { vga_video_port_reg });
+        outb_p(scanlines_lo, unsafe { vga_video_port_val });
+        outb_p(VGA_CRTC_OVERFLOW as u8, unsafe { vga_video_port_reg });
+        outb_p(r7, unsafe { vga_video_port_val });
+        // reprotect registers
+        outb_p(VGA_CRTC_V_SYNC_END as u8, unsafe { vga_video_port_reg });
+        outb_p(vsync_end, unsafe { vga_video_port_val });
+    }
+    raw_spin_unlock_irqrestore!(core::ptr::addr_of_mut!(vga_lock), flags);
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_switch")]
 extern "C" fn vgacon_switch(c: *mut vc_data) -> bool {
-let x: i32 = unsafe { (*c).vc_cols }.wrapping_mul(8) as i32;
-let y: i32 = unsafe { (*c).vc_rows }.wrapping_mul(unsafe { (*c).vc_cell_height }) as i32;
-let rows: i32 = ((((unsafe { (*vga_si).orig_video_lines }) as i32) as u32).wrapping_mul(unsafe { vga_default_font_height }) / unsafe { (*c).vc_cell_height }) as i32;
-// We need to save screen size here as it's the only way
-// we can spot the screen has been resized and we need to
-// set size of freshly allocated screens ourselves.
-unsafe {
-vga_video_num_columns = (*c).vc_cols;
-}
-unsafe {
-vga_video_num_lines = (*c).vc_rows;
-}
-// We can only copy out the size of the video buffer here,
-// otherwise we get into VGA BIOS
-if !unsafe { vga_is_gfx } {
-scr_memcpyw((unsafe { (*c).vc_origin }) as *mut u16, (unsafe { (*c).vc_screenbuf }) as *const u16, if (unsafe { (*c).vc_screenbuf_size }) > unsafe { vga_vram_size } { unsafe { vga_vram_size } } else { unsafe { (*c).vc_screenbuf_size } });
-if ((unsafe { vgacon_xres }) != (x as u32) || (unsafe { vgacon_yres }) != (y as u32)) && ((unsafe { vga_video_num_columns }) % 2 == 0 && (unsafe { vga_video_num_columns }) <= (((unsafe { (*vga_si).orig_video_cols }) as i32) as u32) && (unsafe { vga_video_num_lines }) <= (rows as u32)) {
-vgacon_doresize(c, unsafe { (*c).vc_cols }, unsafe { (*c).vc_rows });
-}
-}
-return false; // Redrawing not needed
+    let x: i32 = unsafe { (*c).vc_cols.wrapping_mul(VGA_FONTWIDTH as u32) as i32 };
+    let y: i32 = unsafe { (*c).vc_rows.wrapping_mul((*c).vc_cell_height) as i32 };
+    let rows: i32 = unsafe {
+        (((*vga_si).orig_video_lines as u32).wrapping_mul(vga_default_font_height)
+            / (*c).vc_cell_height) as i32
+    };
+    // We need to save screen size here as it's the only way
+    // we can spot the screen has been resized and we need to
+    // set size of freshly allocated screens ourselves.
+    unsafe {
+        vga_video_num_columns = (*c).vc_cols;
+        vga_video_num_lines = (*c).vc_rows;
+    }
+    // We can only copy out the size of the video buffer here,
+    // otherwise we get into VGA BIOS
+    if !unsafe { vga_is_gfx } {
+        unsafe {
+            scr_memcpyw(
+                (*c).vc_origin as *mut u16,
+                (*c).vc_screenbuf as *const u16,
+                if (*c).vc_screenbuf_size > vga_vram_size {
+                    vga_vram_size
+                } else {
+                    (*c).vc_screenbuf_size
+                },
+            )
+        };
+        if ((unsafe { vgacon_xres }) != (x as u32)
+            || (unsafe { vgacon_yres }) != (y as u32))
+            && ((unsafe { vga_video_num_columns }) % 2 == 0
+                && unsafe { vga_video_num_columns <= ((*vga_si).orig_video_cols as u32) }
+                && (unsafe { vga_video_num_lines }) <= (rows as u32)) {
+            unsafe { vgacon_doresize(c, (*c).vc_cols, (*c).vc_rows) };
+        }
+    }
+    return false; // Redrawing not needed
 }
 
 fn vga_set_palette(vc: *mut vc_data, table: *const u8) {
-let mut j: i32 = 0;
-vga_w(unsafe { vgastate.vgabase }, 966u16, 255u8);
-for i in 0i32..16i32 {
-vga_w(unsafe { vgastate.vgabase }, 968u16, unsafe { *table.wrapping_offset(i as isize) });
-let __v0: i32 = j;
-j = __v0.wrapping_add(1);
-vga_w(unsafe { vgastate.vgabase }, 969u16, (((unsafe { *((*vc).vc_palette.as_mut_ptr() as *mut u8).wrapping_offset(__v0 as isize) }) as i32) >> 2i32) as u8);
-let __v2: i32 = j;
-j = __v2.wrapping_add(1);
-vga_w(unsafe { vgastate.vgabase }, 969u16, (((unsafe { *((*vc).vc_palette.as_mut_ptr() as *mut u8).wrapping_offset(__v2 as isize) }) as i32) >> 2i32) as u8);
-let __v4: i32 = j;
-j = __v4.wrapping_add(1);
-vga_w(unsafe { vgastate.vgabase }, 969u16, (((unsafe { *((*vc).vc_palette.as_mut_ptr() as *mut u8).wrapping_offset(__v4 as isize) }) as i32) >> 2i32) as u8);
-}
+    let mut j: i32 = 0;
+    vga_w(unsafe { vgastate.vgabase }, VGA_PEL_MSK as u16, 255u8);
+    j = 0;
+    for i in 0i32..16i32 {
+        unsafe {
+            vga_w(
+                vgastate.vgabase,
+                VGA_PEL_IW as u16,
+                *table.wrapping_offset(i as isize),
+            )
+        };
+        let __v0: i32 = j;
+        j = __v0.wrapping_add(1);
+        vga_w(
+            unsafe { vgastate.vgabase },
+            VGA_PEL_D as u16,
+            ((unsafe {
+                *(*vc).vc_palette.as_mut_ptr().wrapping_offset(__v0 as isize) as i32
+            }) >> 2i32) as u8,
+        );
+        let __v1: i32 = j;
+        j = __v1.wrapping_add(1);
+        vga_w(
+            unsafe { vgastate.vgabase },
+            VGA_PEL_D as u16,
+            ((unsafe {
+                *(*vc).vc_palette.as_mut_ptr().wrapping_offset(__v1 as isize) as i32
+            }) >> 2i32) as u8,
+        );
+        let __v2: i32 = j;
+        j = __v2.wrapping_add(1);
+        vga_w(
+            unsafe { vgastate.vgabase },
+            VGA_PEL_D as u16,
+            ((unsafe {
+                *(*vc).vc_palette.as_mut_ptr().wrapping_offset(__v2 as isize) as i32
+            }) >> 2i32) as u8,
+        );
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_set_palette")]
 extern "C" fn vgacon_set_palette(vc: *mut vc_data, table: *const u8) {
-let __v0: bool = ((unsafe { vga_video_type }) as i32) != 34 || unsafe { vga_palette_blanked } || !unsafe { con_is_visible(vc as *const vc_data) };
-if __v0 {
-return;
-}
-vga_set_palette(vc, table);
+    if (unsafe { vga_video_type as i32 }) != VIDEO_TYPE_VGAC
+        || unsafe { vga_palette_blanked }
+        || !unsafe { con_is_visible(vc as *const vc_data) } {
+        return;
+    }
+    vga_set_palette(vc, table);
 }
 
 /// structure holding original VGA register settings
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_vgacon_c_684 {
+struct __SlateRecord_vgacon_c_671 {
     /// Sequencer Index reg.
     SeqCtrlIndex: u8,
     /// CRT-Contr. Index reg.
@@ -10270,186 +10077,215 @@ struct __SlateRecord_vgacon_c_684 {
     ClockingMode: u8,
 }
 
+impl __SlateRecord_vgacon_c_671 {
+    const ZERO: Self = Self {
+        SeqCtrlIndex: 0u8,
+        CrtCtrlIndex: 0u8,
+        CrtMiscIO: 0u8,
+        HorizontalTotal: 0u8,
+        HorizDisplayEnd: 0u8,
+        StartHorizRetrace: 0u8,
+        EndHorizRetrace: 0u8,
+        Overflow: 0u8,
+        StartVertRetrace: 0u8,
+        EndVertRetrace: 0u8,
+        ModeControl: 0u8,
+        ClockingMode: 0u8,
+    };
+}
 
-static mut vga_state: __SlateRecord_vgacon_c_684 = unsafe { core::mem::zeroed() };
+static mut vga_state: __SlateRecord_vgacon_c_671 = __SlateRecord_vgacon_c_671::ZERO;
 
 fn vga_vesa_blank(state: *mut vgastate, mode: u32) {
-// save original values of VGA controller registers
-if ((unsafe { vga_vesa_blanked }) as u32) == 0 {
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-unsafe {
-vga_state.SeqCtrlIndex = vga_r((*state).vgabase, 964u16);
-}
-unsafe {
-vga_state.CrtCtrlIndex = inb_p(vga_video_port_reg);
-}
-unsafe {
-vga_state.CrtMiscIO = vga_r((*state).vgabase, 972u16);
-}
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-outb_p(0u8, unsafe { vga_video_port_reg }); // HorizontalTotal
-unsafe {
-vga_state.HorizontalTotal = inb_p(vga_video_port_val);
-}
-outb_p(1u8, unsafe { vga_video_port_reg }); // HorizDisplayEnd
-unsafe {
-vga_state.HorizDisplayEnd = inb_p(vga_video_port_val);
-}
-outb_p(4u8, unsafe { vga_video_port_reg }); // StartHorizRetrace
-unsafe {
-vga_state.StartHorizRetrace = inb_p(vga_video_port_val);
-}
-outb_p(5u8, unsafe { vga_video_port_reg }); // EndHorizRetrace
-unsafe {
-vga_state.EndHorizRetrace = inb_p(vga_video_port_val);
-}
-outb_p(7u8, unsafe { vga_video_port_reg }); // Overflow
-unsafe {
-vga_state.Overflow = inb_p(vga_video_port_val);
-}
-outb_p(16u8, unsafe { vga_video_port_reg }); // StartVertRetrace
-unsafe {
-vga_state.StartVertRetrace = inb_p(vga_video_port_val);
-}
-outb_p(17u8, unsafe { vga_video_port_reg }); // EndVertRetrace
-unsafe {
-vga_state.EndVertRetrace = inb_p(vga_video_port_val);
-}
-outb_p(23u8, unsafe { vga_video_port_reg }); // ModeControl
-unsafe {
-vga_state.ModeControl = inb_p(vga_video_port_val);
-}
-unsafe {
-vga_state.ClockingMode = vga_rseq((*state).vgabase, 1u8);
-}
-}
-// assure that video is enabled
-//
-// "0x20" is VIDEO_ENABLE_bit in register 01 of sequencer
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-vga_wseq(unsafe { (*state).vgabase }, 1u8, (((unsafe { vga_state.ClockingMode }) as i32) | 32) as u8);
-// test for vertical retrace in process....
-if ((unsafe { vga_state.CrtMiscIO }) as i32) & 128 == 128 {
-vga_w(unsafe { (*state).vgabase }, 962u16, (((unsafe { vga_state.CrtMiscIO }) as i32) & 239) as u8);
-}
-// Set <End of vertical retrace> to minimum (0) and
-// <Start of vertical Retrace> to maximum (incl. overflow)
-// Result: turn off vertical sync (VSync) pulse.
-if (mode as u32) & 1 != 0 {
-outb_p(16u8, unsafe { vga_video_port_reg }); // StartVertRetrace
-outb_p(255u8, unsafe { vga_video_port_val }); // maximum value
-outb_p(17u8, unsafe { vga_video_port_reg }); // EndVertRetrace
-outb_p(64u8, unsafe { vga_video_port_val }); // minimum (bits 0..3)
-outb_p(7u8, unsafe { vga_video_port_reg }); // Overflow
-outb_p((((unsafe { vga_state.Overflow }) as i32) | 132) as u8, unsafe { vga_video_port_val }); // bits 9,10 of vert. retrace
-}
-if (mode as u32) & 2 != 0 {
-// Set <End of horizontal retrace> to minimum (0) and
-//  <Start of horizontal Retrace> to maximum
-// Result: turn off horizontal sync (HSync) pulse.
-outb_p(4u8, unsafe { vga_video_port_reg }); // StartHorizRetrace
-outb_p(255u8, unsafe { vga_video_port_val }); // maximum
-outb_p(5u8, unsafe { vga_video_port_reg }); // EndHorizRetrace
-outb_p(0u8, unsafe { vga_video_port_val }); // minimum (0)
-}
-// restore both index registers
-vga_w(unsafe { (*state).vgabase }, 964u16, unsafe { vga_state.SeqCtrlIndex });
-outb_p(unsafe { vga_state.CrtCtrlIndex }, unsafe { vga_video_port_reg });
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
+    // save original values of VGA controller registers
+    if (unsafe { vga_vesa_blanked }) == 0 {
+        raw_spin_lock_irq!(core::ptr::addr_of_mut!(vga_lock));
+        unsafe {
+            vga_state.SeqCtrlIndex = vga_r((*state).vgabase, VGA_SEQ_I as u16);
+            vga_state.CrtCtrlIndex = inb_p(vga_video_port_reg);
+            vga_state.CrtMiscIO = vga_r((*state).vgabase, VGA_MIS_R as u16);
+        }
+        raw_spin_unlock_irq!(core::ptr::addr_of_mut!(vga_lock));
+        outb_p(0x00u8, unsafe { vga_video_port_reg }); // HorizontalTotal
+        unsafe {
+            vga_state.HorizontalTotal = inb_p(vga_video_port_val);
+        }
+        outb_p(0x01u8, unsafe { vga_video_port_reg }); // HorizDisplayEnd
+        unsafe {
+            vga_state.HorizDisplayEnd = inb_p(vga_video_port_val);
+        }
+        outb_p(0x04u8, unsafe { vga_video_port_reg }); // StartHorizRetrace
+        unsafe {
+            vga_state.StartHorizRetrace = inb_p(vga_video_port_val);
+        }
+        outb_p(0x05u8, unsafe { vga_video_port_reg }); // EndHorizRetrace
+        unsafe {
+            vga_state.EndHorizRetrace = inb_p(vga_video_port_val);
+        }
+        outb_p(0x07u8, unsafe { vga_video_port_reg }); // Overflow
+        unsafe {
+            vga_state.Overflow = inb_p(vga_video_port_val);
+        }
+        outb_p(0x10u8, unsafe { vga_video_port_reg }); // StartVertRetrace
+        unsafe {
+            vga_state.StartVertRetrace = inb_p(vga_video_port_val);
+        }
+        outb_p(0x11u8, unsafe { vga_video_port_reg }); // EndVertRetrace
+        unsafe {
+            vga_state.EndVertRetrace = inb_p(vga_video_port_val);
+        }
+        outb_p(0x17u8, unsafe { vga_video_port_reg }); // ModeControl
+        unsafe {
+            vga_state.ModeControl = inb_p(vga_video_port_val);
+            vga_state.ClockingMode = vga_rseq(
+                (*state).vgabase,
+                VGA_SEQ_CLOCK_MODE as u8,
+            );
+        }
+    }
+    // assure that video is enabled
+    //
+    // "0x20" is VIDEO_ENABLE_bit in register 01 of sequencer
+    raw_spin_lock_irq!(core::ptr::addr_of_mut!(vga_lock));
+    vga_wseq(
+        unsafe { (*state).vgabase },
+        VGA_SEQ_CLOCK_MODE as u8,
+        ((unsafe { vga_state.ClockingMode as i32 }) | 0x20) as u8,
+    );
+    // test for vertical retrace in process....
+    if (unsafe { vga_state.CrtMiscIO as i32 }) & 0x80 == 0x80 {
+        vga_w(
+            unsafe { (*state).vgabase },
+            VGA_MIS_W as u16,
+            ((unsafe { vga_state.CrtMiscIO as i32 }) & 0xef) as u8,
+        );
+    }
+    // Set <End of vertical retrace> to minimum (0) and
+    // <Start of vertical Retrace> to maximum (incl. overflow)
+    // Result: turn off vertical sync (VSync) pulse.
+    if mode & (VESA_VSYNC_SUSPEND!() as u32) != 0 {
+        outb_p(0x10u8, unsafe { vga_video_port_reg }); // StartVertRetrace
+        outb_p(255u8, unsafe { vga_video_port_val }); // maximum value
+        outb_p(0x11u8, unsafe { vga_video_port_reg }); // EndVertRetrace
+        outb_p(0x40u8, unsafe { vga_video_port_val }); // minimum (bits 0..3)
+        outb_p(0x07u8, unsafe { vga_video_port_reg }); // Overflow
+        outb_p(
+            ((unsafe { vga_state.Overflow as i32 }) | 0x84) as u8,
+            unsafe { vga_video_port_val },
+        ); // bits 9,10 of vert. retrace
+    }
+    if mode & (VESA_HSYNC_SUSPEND!() as u32) != 0 {
+        // Set <End of horizontal retrace> to minimum (0) and
+        //  <Start of horizontal Retrace> to maximum
+        // Result: turn off horizontal sync (HSync) pulse.
+        outb_p(0x04u8, unsafe { vga_video_port_reg }); // StartHorizRetrace
+        outb_p(255u8, unsafe { vga_video_port_val }); // maximum
+        outb_p(0x05u8, unsafe { vga_video_port_reg }); // EndHorizRetrace
+        outb_p(0x00u8, unsafe { vga_video_port_val }); // minimum (0)
+    }
+    // restore both index registers
+    unsafe { vga_w((*state).vgabase, VGA_SEQ_I as u16, vga_state.SeqCtrlIndex) };
+    unsafe { outb_p(vga_state.CrtCtrlIndex, vga_video_port_reg) };
+    raw_spin_unlock_irq!(core::ptr::addr_of_mut!(vga_lock));
 }
 
 fn vga_vesa_unblank(state: *mut vgastate) {
-// restore original values of VGA controller registers
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-vga_w(unsafe { (*state).vgabase }, 962u16, unsafe { vga_state.CrtMiscIO });
-outb_p(0u8, unsafe { vga_video_port_reg }); // HorizontalTotal
-outb_p(unsafe { vga_state.HorizontalTotal }, unsafe { vga_video_port_val });
-outb_p(1u8, unsafe { vga_video_port_reg }); // HorizDisplayEnd
-outb_p(unsafe { vga_state.HorizDisplayEnd }, unsafe { vga_video_port_val });
-outb_p(4u8, unsafe { vga_video_port_reg }); // StartHorizRetrace
-outb_p(unsafe { vga_state.StartHorizRetrace }, unsafe { vga_video_port_val });
-outb_p(5u8, unsafe { vga_video_port_reg }); // EndHorizRetrace
-outb_p(unsafe { vga_state.EndHorizRetrace }, unsafe { vga_video_port_val });
-outb_p(7u8, unsafe { vga_video_port_reg }); // Overflow
-outb_p(unsafe { vga_state.Overflow }, unsafe { vga_video_port_val });
-outb_p(16u8, unsafe { vga_video_port_reg }); // StartVertRetrace
-outb_p(unsafe { vga_state.StartVertRetrace }, unsafe { vga_video_port_val });
-outb_p(17u8, unsafe { vga_video_port_reg }); // EndVertRetrace
-outb_p(unsafe { vga_state.EndVertRetrace }, unsafe { vga_video_port_val });
-outb_p(23u8, unsafe { vga_video_port_reg }); // ModeControl
-outb_p(unsafe { vga_state.ModeControl }, unsafe { vga_video_port_val });
-// ClockingMode
-vga_wseq(unsafe { (*state).vgabase }, 1u8, unsafe { vga_state.ClockingMode });
-// restore index/control registers
-vga_w(unsafe { (*state).vgabase }, 964u16, unsafe { vga_state.SeqCtrlIndex });
-outb_p(unsafe { vga_state.CrtCtrlIndex }, unsafe { vga_video_port_reg });
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
+    // restore original values of VGA controller registers
+    raw_spin_lock_irq!(core::ptr::addr_of_mut!(vga_lock));
+    unsafe { vga_w((*state).vgabase, VGA_MIS_W as u16, vga_state.CrtMiscIO) };
+    outb_p(0x00u8, unsafe { vga_video_port_reg }); // HorizontalTotal
+    unsafe { outb_p(vga_state.HorizontalTotal, vga_video_port_val) };
+    outb_p(0x01u8, unsafe { vga_video_port_reg }); // HorizDisplayEnd
+    unsafe { outb_p(vga_state.HorizDisplayEnd, vga_video_port_val) };
+    outb_p(0x04u8, unsafe { vga_video_port_reg }); // StartHorizRetrace
+    unsafe { outb_p(vga_state.StartHorizRetrace, vga_video_port_val) };
+    outb_p(0x05u8, unsafe { vga_video_port_reg }); // EndHorizRetrace
+    unsafe { outb_p(vga_state.EndHorizRetrace, vga_video_port_val) };
+    outb_p(0x07u8, unsafe { vga_video_port_reg }); // Overflow
+    unsafe { outb_p(vga_state.Overflow, vga_video_port_val) };
+    outb_p(0x10u8, unsafe { vga_video_port_reg }); // StartVertRetrace
+    unsafe { outb_p(vga_state.StartVertRetrace, vga_video_port_val) };
+    outb_p(0x11u8, unsafe { vga_video_port_reg }); // EndVertRetrace
+    unsafe { outb_p(vga_state.EndVertRetrace, vga_video_port_val) };
+    outb_p(0x17u8, unsafe { vga_video_port_reg }); // ModeControl
+    unsafe { outb_p(vga_state.ModeControl, vga_video_port_val) };
+    // ClockingMode
+    unsafe {
+        vga_wseq((*state).vgabase, VGA_SEQ_CLOCK_MODE as u8, vga_state.ClockingMode)
+    };
+    // restore index/control registers
+    unsafe { vga_w((*state).vgabase, VGA_SEQ_I as u16, vga_state.SeqCtrlIndex) };
+    unsafe { outb_p(vga_state.CrtCtrlIndex, vga_video_port_reg) };
+    raw_spin_unlock_irq!(core::ptr::addr_of_mut!(vga_lock));
 }
 
 fn vga_pal_blank(state: *mut vgastate) {
-vga_w(unsafe { (*state).vgabase }, 966u16, 255u8);
-for i in 0i32..16i32 {
-vga_w(unsafe { (*state).vgabase }, 968u16, i as u8);
-vga_w(unsafe { (*state).vgabase }, 969u16, 0u8);
-vga_w(unsafe { (*state).vgabase }, 969u16, 0u8);
-vga_w(unsafe { (*state).vgabase }, 969u16, 0u8);
-}
+    vga_w(unsafe { (*state).vgabase }, VGA_PEL_MSK as u16, 255u8);
+    for i in 0i32..16i32 {
+        vga_w(unsafe { (*state).vgabase }, VGA_PEL_IW as u16, i as u8);
+        vga_w(unsafe { (*state).vgabase }, VGA_PEL_D as u16, 0u8);
+        vga_w(unsafe { (*state).vgabase }, VGA_PEL_D as u16, 0u8);
+        vga_w(unsafe { (*state).vgabase }, VGA_PEL_D as u16, 0u8);
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_blank")]
 extern "C" fn vgacon_blank(c: *mut vc_data, blank: u32, mode_switch: bool) -> bool {
-match blank as u32 {
-0 => {
-if ((unsafe { vga_vesa_blanked }) as u32) != 0 {
-vga_vesa_unblank(unsafe { core::ptr::addr_of_mut!(vgastate) });
-unsafe {
-vga_vesa_blanked = 0;
-}
-}
-// Unblank
-if unsafe { vga_palette_blanked } {
-vga_set_palette(c, unsafe { core::ptr::addr_of!(color_table) as *const u8 });
-unsafe {
-vga_palette_blanked = false;
-}
-return false;
-}
-unsafe {
-vga_is_gfx = false;
-}
-// Tell console.c that it has to restore the screen itself
-return true;
-}
-1 => {
-if !mode_switch && ((unsafe { vga_video_type }) as i32) == 34 {
-vga_pal_blank(unsafe { core::ptr::addr_of_mut!(vgastate) });
-unsafe {
-vga_palette_blanked = true;
-}
-return false;
-}
-// Normal blanking
-vgacon_set_origin(c);
-scr_memsetw(((unsafe { vga_vram_base }) as *mut ()) as *mut u16, 32u16, unsafe { (*c).vc_screenbuf_size });
-if mode_switch {
-unsafe {
-vga_is_gfx = true;
-}
-}
-return true;
-}
-_ => {
-if ((unsafe { vga_video_type }) as i32) == 34 {
-vga_vesa_blank(unsafe { core::ptr::addr_of_mut!(vgastate) }, (blank as u32).wrapping_sub(1) as u32);
-unsafe {
-vga_vesa_blanked = blank;
-}
-}
-// VESA blanking
-return false;
-}
-}
-unsafe { core::mem::zeroed() }
+    match blank {
+        VESA_NO_BLANKING => {
+            if (unsafe { vga_vesa_blanked }) != 0 {
+                vga_vesa_unblank(core::ptr::addr_of_mut!(vgastate));
+                unsafe {
+                    vga_vesa_blanked = VESA_NO_BLANKING!() as u32;
+                }
+            } // Unblank
+            if unsafe { vga_palette_blanked } {
+                vga_set_palette(c, core::ptr::addr_of!(color_table) as *const u8);
+                unsafe {
+                    vga_palette_blanked = false;
+                }
+                return false;
+            }
+            unsafe {
+                vga_is_gfx = false;
+            }
+            // Tell console.c that it has to restore the screen itself
+            return true;
+        }
+        VESA_VSYNC_SUSPEND => {
+            if !mode_switch && (unsafe { vga_video_type as i32 }) == VIDEO_TYPE_VGAC {
+                vga_pal_blank(core::ptr::addr_of_mut!(vgastate));
+                unsafe {
+                    vga_palette_blanked = true;
+                }
+                return false;
+            } // Normal blanking
+            vgacon_set_origin(c);
+            unsafe {
+                scr_memsetw(
+                    (vga_vram_base as *mut ()) as *mut u16,
+                    BLANK as u16,
+                    (*c).vc_screenbuf_size,
+                )
+            };
+            if mode_switch {
+                unsafe {
+                    vga_is_gfx = true;
+                }
+            }
+            return true;
+        }
+        _ => {
+            if (unsafe { vga_video_type as i32 }) == VIDEO_TYPE_VGAC {
+                vga_vesa_blank(core::ptr::addr_of_mut!(vgastate), blank.wrapping_sub(1));
+                unsafe {
+                    vga_vesa_blanked = blank;
+                }
+            } // VESA blanking
+            return false;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 // PIO_FONT support.
@@ -10461,445 +10297,517 @@ unsafe { core::mem::zeroed() }
 //
 // Change for certain monochrome monitors by Yury Shevchuck
 // (sizif@botik.yaroslavl.su).
-// Pauline Middelink <middelin@polyware.iaf.nl> reports that we
-// should use 0xA0000 for the bwmap as well..
-fn vgacon_do_font_op(state: *mut vgastate, mut arg: *mut u8, set: i32, ch512: bool) -> i32 {
-let video_port_status: u16 = ((unsafe { vga_video_port_reg }) as i32).wrapping_add(6) as u16;
-let mut font_select: i32 = 0;
-let mut beg: i32 = 0;
-let mut i: i32 = 0;
-let mut charmap: *mut u8 = unsafe { core::mem::zeroed() };
-let mut clear_attribs: bool = false;
-if ((unsafe { vga_video_type }) as i32) != 32 {
-charmap = VGA_MAP_MEM!(655360i32, 0i32) as *mut u8;
-beg = 14;
-} else {
-charmap = VGA_MAP_MEM!(655360i32, 0i32) as *mut u8;
-beg = 10;
-}
-// All fonts are loaded in slot 0 (0:1 for 512 ch)
-if arg.is_null() {
-return 22i32.wrapping_neg();
-}
-// Return to default font not supported
-font_select = if ch512 { 4 } else { 0 };
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-// First, the Sequencer
-vga_wseq(unsafe { (*state).vgabase }, 0u8, 1u8);
-// CPU writes only to map 2
-vga_wseq(unsafe { (*state).vgabase }, 2u8, 4u8);
-// Sequential addressing
-vga_wseq(unsafe { (*state).vgabase }, 4u8, 7u8);
-// Clear synchronous reset
-vga_wseq(unsafe { (*state).vgabase }, 0u8, 3u8);
-// Now, the graphics controller, select map 2
-vga_wgfx(unsafe { (*state).vgabase }, 4u8, 2u8);
-// disable odd-even addressing
-vga_wgfx(unsafe { (*state).vgabase }, 5u8, 0u8);
-// map start at A000:0000
-vga_wgfx(unsafe { (*state).vgabase }, 6u8, 0u8);
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-if !arg.is_null() {
-if set != 0 {
-i = 0;
-while i < 8192 {
-vga_writeb!(unsafe { *arg.wrapping_offset(i as isize) }, charmap.wrapping_offset(i as isize));
-cond_resched__2!();
-i = i.wrapping_add(1);
-}
-} else {
-i = 0;
-while i < 8192 {
-unsafe {
-*arg.wrapping_offset(i as isize) = vga_readb!(charmap.wrapping_offset(i as isize));
-}
-cond_resched__3!();
-i = i.wrapping_add(1);
-}
-}
-// In 512-character mode, the character map is not contiguous if
-// we want to remain EGA compatible -- which we do
-if ch512 {
-let __v12: *mut u8 = charmap;
-charmap = __v12.wrapping_offset(16384i32 as isize);
-let __v14: *mut u8 = arg;
-arg = __v14.wrapping_offset(8192 as isize);
-if set != 0 {
-i = 0;
-while i < 8192 {
-vga_writeb!(unsafe { *arg.wrapping_offset(i as isize) }, charmap.wrapping_offset(i as isize));
-cond_resched__4!();
-i = i.wrapping_add(1);
-}
-} else {
-i = 0;
-while i < 8192 {
-unsafe {
-*arg.wrapping_offset(i as isize) = vga_readb!(charmap.wrapping_offset(i as isize));
-}
-cond_resched!();
-i = i.wrapping_add(1);
-}
-}
-}
-}
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-// First, the sequencer, Synchronous reset
-vga_wseq(unsafe { (*state).vgabase }, 0u8, 1u8);
-// CPU writes to maps 0 and 1
-vga_wseq(unsafe { (*state).vgabase }, 2u8, 3u8);
-// odd-even addressing
-vga_wseq(unsafe { (*state).vgabase }, 4u8, 3u8);
-// Character Map Select
-if set != 0 {
-vga_wseq(unsafe { (*state).vgabase }, 3u8, font_select as u8);
-}
-// clear synchronous reset
-vga_wseq(unsafe { (*state).vgabase }, 0u8, 3u8);
-// Now, the graphics controller, select map 0 for CPU
-vga_wgfx(unsafe { (*state).vgabase }, 4u8, 0u8);
-// enable even-odd addressing
-vga_wgfx(unsafe { (*state).vgabase }, 5u8, 16u8);
-// map starts at b800:0 or b000:0
-vga_wgfx(unsafe { (*state).vgabase }, 6u8, beg as u8);
-// if 512 char mode is already enabled don't re-enable it.
-if set != 0 && (ch512 as i32) != ((unsafe { vga_512_chars }) as i32) {
-unsafe {
-vga_512_chars = ch512;
-}
-// 256-char: enable intensity bit
-// 512-char: disable intensity bit
-inb_p(video_port_status); // clear address flip-flop
-// color plane enable register
-vga_wattr(unsafe { (*state).vgabase }, 18u8, (if ch512 { 7i32 } else { 15i32 }) as u8);
-// Wilton (1987) mentions the following; I don't know what
-// it means, but it works, and it appears necessary
-inb_p(video_port_status);
-vga_wattr(unsafe { (*state).vgabase }, 32u8, 0u8);
-clear_attribs = true;
-}
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-if clear_attribs {
-i = 0;
-while i < 63 {
-let c: *mut vc_data = unsafe { vc_cons[i as usize].d };
-if !c.is_null() && (unsafe { (*c).vc_sw }) == unsafe { core::ptr::addr_of!(vga_con.0) } {
-// force hi font mask to 0, so we always clear
-// the bit on either transition
-unsafe {
-(*c).vc_hi_font_mask = 0;
-}
-unsafe { clear_buffer_attributes(c) };
-unsafe {
-(*c).vc_hi_font_mask = (if ch512 { 2048i32 } else { 0i32 }) as u16;
-}
-}
-i = i.wrapping_add(1);
-}
-}
-0
+fn vgacon_do_font_op(
+    state: *mut vgastate,
+    mut arg: *mut u8,
+    set: i32,
+    ch512: bool,
+) -> i32 {
+    let video_port_status: u16 = unsafe {
+        (vga_video_port_reg as i32).wrapping_add(6) as u16
+    };
+    let mut font_select: i32 = 0x00;
+    let mut beg: i32 = 0;
+    let mut charmap: *mut u8 = core::ptr::null_mut();
+    let mut clear_attribs: bool = false;
+    if (unsafe { vga_video_type as i32 }) != VIDEO_TYPE_EGAM {
+        charmap = VGA_MAP_MEM!(colourmap, 0i32) as *mut u8;
+        beg = 0x0e;
+    } else {
+        charmap = VGA_MAP_MEM!(blackwmap, 0i32) as *mut u8;
+        beg = 0x0a;
+    }
+    // All fonts are loaded in slot 0 (0:1 for 512 ch)
+    if ::slate_support::opaque_is_null(arg) {
+        return EINVAL.wrapping_neg();
+    } // Return to default font not supported
+    font_select = if ch512 { 0x04 } else { 0x00 };
+    raw_spin_lock_irq!(core::ptr::addr_of_mut!(vga_lock));
+    // First, the Sequencer
+    vga_wseq(unsafe { (*state).vgabase }, VGA_SEQ_RESET as u8, 0x1u8);
+    // CPU writes only to map 2
+    vga_wseq(unsafe { (*state).vgabase }, VGA_SEQ_PLANE_WRITE as u8, 0x04u8);
+    // Sequential addressing
+    vga_wseq(unsafe { (*state).vgabase }, VGA_SEQ_MEMORY_MODE as u8, 0x07u8);
+    // Clear synchronous reset
+    vga_wseq(unsafe { (*state).vgabase }, VGA_SEQ_RESET as u8, 0x03u8);
+    // Now, the graphics controller, select map 2
+    vga_wgfx(unsafe { (*state).vgabase }, VGA_GFX_PLANE_READ as u8, 0x02u8);
+    // disable odd-even addressing
+    vga_wgfx(unsafe { (*state).vgabase }, VGA_GFX_MODE as u8, 0x00u8);
+    // map start at A000:0000
+    vga_wgfx(unsafe { (*state).vgabase }, VGA_GFX_MISC as u8, 0x00u8);
+    raw_spin_unlock_irq!(core::ptr::addr_of_mut!(vga_lock));
+    if !::slate_support::opaque_is_null(arg) {
+        if set != 0 {
+            for i in 0..cmapsz {
+                unsafe {
+                    vga_writeb!(
+                        *arg.wrapping_offset(i as isize),
+                        charmap.wrapping_offset(i as isize)
+                    );
+                }
+                cond_resched!();
+            }
+        } else {
+            for i in 0..cmapsz {
+                unsafe {
+                    *arg.wrapping_offset(i as isize) = vga_readb!(
+                        charmap.wrapping_offset(i as isize)
+                    );
+                }
+                cond_resched__3!();
+            }
+        }
+        // In 512-character mode, the character map is not contiguous if
+        // we want to remain EGA compatible -- which we do
+        if ch512 {
+            charmap = charmap.wrapping_offset(2i32.wrapping_mul(cmapsz) as isize);
+            arg = arg.wrapping_offset(cmapsz as isize);
+            if set != 0 {
+                for i in 0..cmapsz {
+                    unsafe {
+                        vga_writeb!(
+                            *arg.wrapping_offset(i as isize),
+                            charmap.wrapping_offset(i as isize)
+                        );
+                    }
+                    cond_resched__4!();
+                }
+            } else {
+                for i in 0..cmapsz {
+                    unsafe {
+                        *arg.wrapping_offset(i as isize) = vga_readb!(
+                            charmap.wrapping_offset(i as isize)
+                        );
+                    }
+                    cond_resched__2!();
+                }
+            }
+        }
+    }
+    raw_spin_lock_irq!(core::ptr::addr_of_mut!(vga_lock));
+    // First, the sequencer, Synchronous reset
+    vga_wseq(unsafe { (*state).vgabase }, VGA_SEQ_RESET as u8, 0x01u8);
+    // CPU writes to maps 0 and 1
+    vga_wseq(unsafe { (*state).vgabase }, VGA_SEQ_PLANE_WRITE as u8, 0x03u8);
+    // odd-even addressing
+    vga_wseq(unsafe { (*state).vgabase }, VGA_SEQ_MEMORY_MODE as u8, 0x03u8);
+    // Character Map Select
+    if set != 0 {
+        vga_wseq(
+            unsafe { (*state).vgabase },
+            VGA_SEQ_CHARACTER_MAP as u8,
+            font_select as u8,
+        );
+    }
+    // clear synchronous reset
+    vga_wseq(unsafe { (*state).vgabase }, VGA_SEQ_RESET as u8, 0x03u8);
+    // Now, the graphics controller, select map 0 for CPU
+    vga_wgfx(unsafe { (*state).vgabase }, VGA_GFX_PLANE_READ as u8, 0x00u8);
+    // enable even-odd addressing
+    vga_wgfx(unsafe { (*state).vgabase }, VGA_GFX_MODE as u8, 0x10u8);
+    // map starts at b800:0 or b000:0
+    vga_wgfx(unsafe { (*state).vgabase }, VGA_GFX_MISC as u8, beg as u8);
+    // if 512 char mode is already enabled don't re-enable it.
+    if set != 0 && (ch512 as i32) != unsafe { vga_512_chars as i32 } {
+        unsafe {
+            vga_512_chars = ch512;
+        }
+        // 256-char: enable intensity bit
+        // 512-char: disable intensity bit
+        inb_p(video_port_status); // clear address flip-flop
+        // color plane enable register
+        vga_wattr(
+            unsafe { (*state).vgabase },
+            VGA_ATC_PLANE_ENABLE as u8,
+            (if ch512 { 0x07i32 } else { 0x0fi32 }) as u8,
+        );
+        // Wilton (1987) mentions the following; I don't know what
+        // it means, but it works, and it appears necessary
+        inb_p(video_port_status);
+        vga_wattr(unsafe { (*state).vgabase }, VGA_AR_ENABLE_DISPLAY as u8, 0u8);
+        clear_attribs = true;
+    }
+    raw_spin_unlock_irq!(core::ptr::addr_of_mut!(vga_lock));
+    if clear_attribs {
+        for i in 0..MAX_NR_CONSOLES {
+            let c: *mut vc_data = unsafe { vc_cons[i as usize].d };
+            if !::slate_support::opaque_is_null(c)
+                && (unsafe { (*c).vc_sw }) == core::ptr::addr_of!(vga_con.0) {
+                // force hi font mask to 0, so we always clear
+                // the bit on either transition
+                unsafe {
+                    (*c).vc_hi_font_mask = 0x00;
+                }
+                unsafe { clear_buffer_attributes(c) };
+                unsafe {
+                    (*c).vc_hi_font_mask = (if ch512 { 0x0800i32 } else { 0i32 }) as u16;
+                }
+            }
+        }
+    }
+    0
 }
 
 /// Adjust the screen to fit a font of a certain height
 fn vgacon_adjust_height(vc: *mut vc_data, fontheight: u32) -> i32 {
-let mut ovr: u8 = 0;
-let mut vde: u8 = 0;
-let mut fsr: u8 = 0;
-// Number of video rows we end up with
-let rows: i32 = ((unsafe { (*vc).vc_scan_lines }) / fontheight) as i32;
-// Scan lines to actually display-1
-let maxscan: i32 = (rows as u32).wrapping_mul(fontheight).wrapping_sub(1) as i32;
-// Reprogram the CRTC for the new font size
-// Note: the attempt to read the overflow register will fail
-// on an EGA, but using 0xff for the previous value appears to
-// be OK for EGA text modes in the range 257-512 scan lines, so I
-// guess we don't need to worry about it.
-//
-// The same applies for the spill bits in the font size and cursor
-// registers; they are write-only on EGA, but it appears that they
-// are all don't care bits on EGA, so I guess it doesn't matter.
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-outb_p(7u8, unsafe { vga_video_port_reg }); // CRTC overflow register
-ovr = inb_p(unsafe { vga_video_port_val });
-outb_p(9u8, unsafe { vga_video_port_reg }); // Font size register
-fsr = inb_p(unsafe { vga_video_port_val });
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-vde = (maxscan & 255) as u8; // Vertical display end reg
-ovr = ((ovr as i32) & 189).wrapping_add((maxscan & 256) >> 7i32).wrapping_add((maxscan & 512) >> 3i32) as u8; // Overflow register
-fsr = (((fsr as i32) & 224) as u32).wrapping_add(fontheight.wrapping_sub(1)) as u8; //  Font size register
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-outb_p(7u8, unsafe { vga_video_port_reg }); // CRTC overflow register
-outb_p(ovr, unsafe { vga_video_port_val });
-outb_p(9u8, unsafe { vga_video_port_reg }); // Font size
-outb_p(fsr, unsafe { vga_video_port_val });
-outb_p(18u8, unsafe { vga_video_port_reg }); // Vertical display limit
-outb_p(vde, unsafe { vga_video_port_val });
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!(vga_lock) });
-unsafe {
-vga_video_font_height = fontheight as i32;
-}
-for i in 0i32..63i32 {
-let c: *mut vc_data = unsafe { vc_cons[i as usize].d };
-if !c.is_null() && (unsafe { (*c).vc_sw }) == unsafe { core::ptr::addr_of!(vga_con.0) } {
-if unsafe { con_is_visible(c as *const vc_data) } {
-// void size to cause regs to be rewritten
-unsafe {
-cursor_size_lastfrom = 0;
-}
-unsafe {
-cursor_size_lastto = 0;
-}
-unsafe { unsafe { (*(*c).vc_sw).con_cursor }.unwrap()(c, true) };
-}
-let __v0: u32 = fontheight;
-unsafe {
-(*c).vc_cell_height = __v0;
-}
-unsafe {
-(*c).vc_font.height = __v0;
-}
-vc_resize(c, 0u32, rows as u32); // Adjust console size
-}
-}
-0
+    let mut ovr: u8 = 0;
+    let mut vde: u8 = 0;
+    let mut fsr: u8 = 0;
+    let mut rows: i32 = 0;
+    let mut maxscan: i32 = 0;
+    rows = ((unsafe { (*vc).vc_scan_lines }) / fontheight)
+        as i32; // Number of video rows we end up with
+    maxscan = (rows as u32).wrapping_mul(fontheight).wrapping_sub(1)
+        as i32; // Scan lines to actually display-1
+    // Reprogram the CRTC for the new font size
+    // Note: the attempt to read the overflow register will fail
+    // on an EGA, but using 0xff for the previous value appears to
+    // be OK for EGA text modes in the range 257-512 scan lines, so I
+    // guess we don't need to worry about it.
+    //
+    // The same applies for the spill bits in the font size and cursor
+    // registers; they are write-only on EGA, but it appears that they
+    // are all don't care bits on EGA, so I guess it doesn't matter.
+    raw_spin_lock_irq!(core::ptr::addr_of_mut!(vga_lock));
+    outb_p(0x07u8, unsafe { vga_video_port_reg }); // CRTC overflow register
+    ovr = inb_p(unsafe { vga_video_port_val });
+    outb_p(0x09u8, unsafe { vga_video_port_reg }); // Font size register
+    fsr = inb_p(unsafe { vga_video_port_val });
+    raw_spin_unlock_irq!(core::ptr::addr_of_mut!(vga_lock));
+    vde = (maxscan & 0xff) as u8; // Vertical display end reg
+    ovr = ((ovr as i32) & 0xbd)
+        .wrapping_add((maxscan & 0x100) >> 7i32)
+        .wrapping_add((maxscan & 0x200) >> 3i32) as u8; // Overflow register
+    fsr = (((fsr as i32) & 0xe0) as u32).wrapping_add(fontheight.wrapping_sub(1))
+        as u8; //  Font size register
+    raw_spin_lock_irq!(core::ptr::addr_of_mut!(vga_lock));
+    outb_p(0x07u8, unsafe { vga_video_port_reg }); // CRTC overflow register
+    outb_p(ovr, unsafe { vga_video_port_val });
+    outb_p(0x09u8, unsafe { vga_video_port_reg }); // Font size
+    outb_p(fsr, unsafe { vga_video_port_val });
+    outb_p(0x12u8, unsafe { vga_video_port_reg }); // Vertical display limit
+    outb_p(vde, unsafe { vga_video_port_val });
+    raw_spin_unlock_irq!(core::ptr::addr_of_mut!(vga_lock));
+    unsafe {
+        vga_video_font_height = fontheight as i32;
+    }
+    for i in 0..MAX_NR_CONSOLES {
+        let c: *mut vc_data = unsafe { vc_cons[i as usize].d };
+        if !::slate_support::opaque_is_null(c)
+            && (unsafe { (*c).vc_sw }) == core::ptr::addr_of!(vga_con.0) {
+            if unsafe { con_is_visible(c as *const vc_data) } {
+                // void size to cause regs to be rewritten
+                unsafe {
+                    cursor_size_lastfrom = 0;
+                    cursor_size_lastto = 0;
+                }
+                unsafe { (*(*c).vc_sw).con_cursor.unwrap()(c, true) };
+            }
+            unsafe {
+                (*c).vc_cell_height = fontheight;
+                (*c).vc_font.height = fontheight;
+            }
+            vc_resize(c, 0u32, rows as u32); // Adjust console size
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_font_set")]
-extern "C" fn vgacon_font_set(c: *mut vc_data, font: *const console_font, vpitch: u32, flags: u32) -> i32 {
-let charcount: u32 = unsafe { (*font).charcount };
-let mut rc: i32 = 0;
-if ((unsafe { vga_video_type }) as i32) < 32 {
-return 22i32.wrapping_neg();
-}
-if (unsafe { (*font).width }) != 8 || (unsafe { (*font).height }) > 32 || vpitch != 32 || charcount != 256 && charcount != 512 {
-return 22i32.wrapping_neg();
-}
-rc = vgacon_do_font_op(unsafe { core::ptr::addr_of_mut!(vgastate) }, (unsafe { (*font).data }) as *mut u8, 1i32, charcount == 512);
-if rc != 0 {
-return rc;
-}
-if flags & 1 == 0 {
-rc = vgacon_adjust_height(c, unsafe { (*font).height });
-}
-rc
+extern "C" fn vgacon_font_set(
+    c: *mut vc_data,
+    font: *const console_font,
+    vpitch: u32,
+    flags: u32,
+) -> i32 {
+    let charcount: u32 = unsafe { (*font).charcount };
+    let mut rc: i32 = 0;
+    if (unsafe { vga_video_type as i32 }) < VIDEO_TYPE_EGAM {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { (*font).width }) != (VGA_FONTWIDTH as u32)
+        || (unsafe { (*font).height }) > 32 || vpitch != 32
+        || charcount != 256 && charcount != 512 {
+        return EINVAL.wrapping_neg();
+    }
+    rc = vgacon_do_font_op(
+        core::ptr::addr_of_mut!(vgastate),
+        unsafe { (*font).data },
+        1i32,
+        charcount == 512,
+    );
+    if rc != 0 {
+        return rc;
+    }
+    if flags & (KD_FONT_FLAG_DONT_RECALC as u32) == 0 {
+        rc = vgacon_adjust_height(c, unsafe { (*font).height });
+    }
+    rc
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_font_get")]
-extern "C" fn vgacon_font_get(c: *mut vc_data, font: *mut console_font, vpitch: u32) -> i32 {
-if ((unsafe { vga_video_type }) as i32) < 32 || vpitch != 32 {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*font).width = 8;
-}
-unsafe {
-(*font).height = (*c).vc_font.height;
-}
-unsafe {
-(*font).charcount = (if vga_512_chars { 512i32 } else { 256i32 }) as u32;
-}
-if unsafe { (*font).data }.is_null() {
-return 0;
-}
-vgacon_do_font_op(unsafe { core::ptr::addr_of_mut!(vgastate) }, (unsafe { (*font).data }) as *mut u8, 0i32, unsafe { vga_512_chars })
+extern "C" fn vgacon_font_get(
+    c: *mut vc_data,
+    font: *mut console_font,
+    vpitch: u32,
+) -> i32 {
+    if (unsafe { vga_video_type as i32 }) < VIDEO_TYPE_EGAM || vpitch != 32 {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*font).width = VGA_FONTWIDTH as u32;
+        (*font).height = (*c).vc_font.height;
+        (*font).charcount = (if vga_512_chars { 512i32 } else { 256i32 }) as u32;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*font).data }) {
+        return 0;
+    }
+    unsafe {
+        vgacon_do_font_op(
+            core::ptr::addr_of_mut!(vgastate),
+            (*font).data,
+            0i32,
+            vga_512_chars,
+        )
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_resize")]
-extern "C" fn vgacon_resize(c: *mut vc_data, width: u32, height: u32, from_user: bool) -> i32 {
-if (width << 1i32).wrapping_mul(height) > unsafe { vga_vram_size } {
-return 22i32.wrapping_neg();
-}
-if from_user {
-// Ho ho!  Someone (svgatextmode, eh?) may have reprogrammed
-// the video mode!  Set the new defaults then and go away.
-unsafe {
-(*vga_si).orig_video_cols = width as u8;
-}
-unsafe {
-(*vga_si).orig_video_lines = height as u8;
-}
-unsafe {
-vga_default_font_height = (*c).vc_cell_height;
-}
-return 0;
-}
-if width % 2 != 0 || width > (((unsafe { (*vga_si).orig_video_cols }) as i32) as u32) || height > (((unsafe { (*vga_si).orig_video_lines }) as i32) as u32).wrapping_mul(unsafe { vga_default_font_height }) / unsafe { (*c).vc_cell_height } {
-return 22i32.wrapping_neg();
-}
-if (unsafe { con_is_visible(c as *const vc_data) }) && !unsafe { vga_is_gfx } {
-vgacon_doresize(c, width, height);
-}
-// who knows
-0
+extern "C" fn vgacon_resize(
+    c: *mut vc_data,
+    width: u32,
+    height: u32,
+    from_user: bool,
+) -> i32 {
+    if (width << 1i32).wrapping_mul(height) > unsafe { vga_vram_size } {
+        return EINVAL.wrapping_neg();
+    }
+    if from_user {
+        // Ho ho!  Someone (svgatextmode, eh?) may have reprogrammed
+        // the video mode!  Set the new defaults then and go away.
+        unsafe {
+            (*vga_si).orig_video_cols = width as u8;
+            (*vga_si).orig_video_lines = height as u8;
+            vga_default_font_height = (*c).vc_cell_height;
+        }
+        return 0;
+    }
+    if width % 2 != 0 || width > unsafe { (*vga_si).orig_video_cols as u32 }
+        || height
+            > unsafe {
+                ((*vga_si).orig_video_lines as u32).wrapping_mul(vga_default_font_height)
+                    / (*c).vc_cell_height
+            } {
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { con_is_visible(c as *const vc_data) }) && !unsafe { vga_is_gfx } {
+        vgacon_doresize(c, width, height);
+    } // who knows
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_set_origin")]
 extern "C" fn vgacon_set_origin(c: *mut vc_data) -> bool {
-if (unsafe { vga_is_gfx }) || (unsafe { console_blanked }) != 0 && !unsafe { vga_palette_blanked } {
-return false;
-}
-// We don't play origin tricks in graphic modes
-// Nor we write to blanked screens
-let __v0: u64 = unsafe { vga_vram_base };
-unsafe {
-(*c).vc_visible_origin = __v0;
-}
-unsafe {
-(*c).vc_origin = __v0;
-}
-vga_set_mem_top(c);
-unsafe {
-vga_rolled_over = 0;
-}
-true
+    if (unsafe { vga_is_gfx })
+        || (unsafe { console_blanked }) != 0 && !unsafe { vga_palette_blanked } {
+        return false;
+    } // We don't play origin tricks in graphic modes
+    // Nor we write to blanked screens
+    let __v0: u64 = unsafe { vga_vram_base };
+    unsafe {
+        (*c).vc_visible_origin = __v0;
+        (*c).vc_origin = __v0;
+    }
+    vga_set_mem_top(c);
+    unsafe {
+        vga_rolled_over = 0;
+    }
+    true
 }
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_save_screen")]
 extern "C" fn vgacon_save_screen(c: *mut vc_data) {
-if (unsafe { vga_bootup_console }) == 0 {
-// This is a gross hack, but here is the only place we can
-// set bootup console parameters without messing up generic
-// console initialization routines.
-unsafe {
-vga_bootup_console = 1;
-}
-unsafe {
-(*c).state.x = (*vga_si).orig_x as u32;
-}
-unsafe {
-(*c).state.y = (*vga_si).orig_y as u32;
-}
-}
-// We can't copy in more than the size of the video buffer,
-// or we'll be copying in VGA BIOS
-if !unsafe { vga_is_gfx } {
-scr_memcpyw(unsafe { (*c).vc_screenbuf }, ((unsafe { (*c).vc_origin }) as *mut u16) as *const u16, if (unsafe { (*c).vc_screenbuf_size }) > unsafe { vga_vram_size } { unsafe { vga_vram_size } } else { unsafe { (*c).vc_screenbuf_size } });
-}
+    if (unsafe { vga_bootup_console }) == 0 {
+        // This is a gross hack, but here is the only place we can
+        // set bootup console parameters without messing up generic
+        // console initialization routines.
+        unsafe {
+            vga_bootup_console = 1;
+            (*c).state.x = (*vga_si).orig_x as u32;
+            (*c).state.y = (*vga_si).orig_y as u32;
+        }
+    }
+    // We can't copy in more than the size of the video buffer,
+    // or we'll be copying in VGA BIOS
+    if !unsafe { vga_is_gfx } {
+        unsafe {
+            scr_memcpyw(
+                (*c).vc_screenbuf,
+                ((*c).vc_origin as *mut u16) as *const u16,
+                if (*c).vc_screenbuf_size > vga_vram_size {
+                    vga_vram_size
+                } else {
+                    (*c).vc_screenbuf_size
+                },
+            )
+        };
+    }
 }
 
 static mut vga_bootup_console: i32 = 0;
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_scroll")]
-extern "C" fn vgacon_scroll(c: *mut vc_data, t: u32, b: u32, dir: u32, lines: u32) -> bool {
-let mut oldo: u64 = 0;
-let mut delta: u32 = 0;
-if t != 0 || b != unsafe { (*c).vc_rows } || unsafe { vga_is_gfx } || ((unsafe { (*c).vc_mode }) as i32) != 0 {
-return false;
-}
-if !unsafe { vga_hardscroll_enabled } || lines >= (unsafe { (*c).vc_rows }) / 2 {
-return false;
-}
-vgacon_restore_screen(c);
-oldo = unsafe { (*c).vc_origin };
-delta = lines.wrapping_mul(unsafe { (*c).vc_size_row });
-if (dir as u32) == 0 {
-if unsafe { (*c).vc_scr_end }.wrapping_add(delta as u64) >= unsafe { vga_vram_end } {
-scr_memcpyw((unsafe { vga_vram_base }) as *mut u16, (oldo.wrapping_add(delta as u64) as *mut u16) as *const u16, unsafe { (*c).vc_screenbuf_size }.wrapping_sub(delta));
-unsafe {
-(*c).vc_origin = vga_vram_base;
-}
-unsafe {
-vga_rolled_over = oldo.wrapping_sub(vga_vram_base) as u32;
-}
-} else {
-let __v1: u64 = unsafe { (*c).vc_origin };
-unsafe {
-(*c).vc_origin = __v1.wrapping_add(delta as u64);
-}
-}
-scr_memsetw(unsafe { (*c).vc_origin }.wrapping_add((unsafe { (*c).vc_screenbuf_size }) as u64).wrapping_sub(delta as u64) as *mut u16, unsafe { (*c).vc_video_erase_char }, delta);
-} else {
-if oldo.wrapping_sub(delta as u64) < unsafe { vga_vram_base } {
-scr_memmovew(unsafe { vga_vram_end }.wrapping_sub((unsafe { (*c).vc_screenbuf_size }) as u64).wrapping_add(delta as u64) as *mut u16, oldo as *const u16, unsafe { (*c).vc_screenbuf_size }.wrapping_sub(delta));
-unsafe {
-(*c).vc_origin = unsafe { vga_vram_end }.wrapping_sub((*c).vc_screenbuf_size as u64);
-}
-unsafe {
-vga_rolled_over = 0;
-}
-} else {
-let __v4: u64 = unsafe { (*c).vc_origin };
-unsafe {
-(*c).vc_origin = __v4.wrapping_sub(delta as u64);
-}
-}
-unsafe {
-(*c).vc_scr_end = unsafe { (*c).vc_origin }.wrapping_add((*c).vc_screenbuf_size as u64);
-}
-scr_memsetw((unsafe { (*c).vc_origin }) as *mut u16, unsafe { (*c).vc_video_erase_char }, delta);
-}
-unsafe {
-(*c).vc_scr_end = unsafe { (*c).vc_origin }.wrapping_add((*c).vc_screenbuf_size as u64);
-}
-unsafe {
-(*c).vc_visible_origin = (*c).vc_origin;
-}
-vga_set_mem_top(c);
-unsafe {
-(*c).vc_pos = unsafe { (*c).vc_pos }.wrapping_sub(oldo).wrapping_add((*c).vc_origin);
-}
-true
+extern "C" fn vgacon_scroll(
+    c: *mut vc_data,
+    t: u32,
+    b: u32,
+    dir: u32,
+    lines: u32,
+) -> bool {
+    let mut oldo: u64 = 0;
+    let mut delta: u32 = 0;
+    if t != 0 || b != unsafe { (*c).vc_rows } || unsafe { vga_is_gfx }
+        || (unsafe { (*c).vc_mode as i32 }) != KD_TEXT {
+        return false;
+    }
+    if !unsafe { vga_hardscroll_enabled } || lines >= (unsafe { (*c).vc_rows }) / 2 {
+        return false;
+    }
+    vgacon_restore_screen(c);
+    oldo = unsafe { (*c).vc_origin };
+    delta = lines.wrapping_mul(unsafe { (*c).vc_size_row });
+    if dir == SM_UP {
+        if unsafe { (*c).vc_scr_end.wrapping_add(delta as u64) >= vga_vram_end } {
+            unsafe {
+                scr_memcpyw(
+                    vga_vram_base as *mut u16,
+                    (oldo.wrapping_add(delta as u64) as *mut u16) as *const u16,
+                    (*c).vc_screenbuf_size.wrapping_sub(delta),
+                )
+            };
+            unsafe {
+                (*c).vc_origin = vga_vram_base;
+                vga_rolled_over = oldo.wrapping_sub(vga_vram_base) as u32;
+            }
+        } else {
+            unsafe {
+                (*c).vc_origin = (*c).vc_origin.wrapping_add(delta as u64);
+            }
+        }
+        unsafe {
+            scr_memsetw(
+                (*c).vc_origin
+                    .wrapping_add((*c).vc_screenbuf_size as u64)
+                    .wrapping_sub(delta as u64) as *mut u16,
+                (*c).vc_video_erase_char,
+                delta,
+            )
+        };
+    } else {
+        if oldo.wrapping_sub(delta as u64) < unsafe { vga_vram_base } {
+            unsafe {
+                scr_memmovew(
+                    vga_vram_end
+                        .wrapping_sub((*c).vc_screenbuf_size as u64)
+                        .wrapping_add(delta as u64) as *mut u16,
+                    (oldo as *mut u16) as *const u16,
+                    (*c).vc_screenbuf_size.wrapping_sub(delta),
+                )
+            };
+            unsafe {
+                (*c).vc_origin = vga_vram_end
+                    .wrapping_sub((*c).vc_screenbuf_size as u64);
+                vga_rolled_over = 0;
+            }
+        } else {
+            unsafe {
+                (*c).vc_origin = (*c).vc_origin.wrapping_sub(delta as u64);
+            }
+        }
+        unsafe {
+            (*c).vc_scr_end = (*c).vc_origin.wrapping_add((*c).vc_screenbuf_size as u64);
+        }
+        unsafe {
+            scr_memsetw((*c).vc_origin as *mut u16, (*c).vc_video_erase_char, delta)
+        };
+    }
+    unsafe {
+        (*c).vc_scr_end = (*c).vc_origin.wrapping_add((*c).vc_screenbuf_size as u64);
+        (*c).vc_visible_origin = (*c).vc_origin;
+    }
+    vga_set_mem_top(c);
+    unsafe {
+        (*c).vc_pos = (*c).vc_pos.wrapping_sub(oldo).wrapping_add((*c).vc_origin);
+    }
+    true
 }
 
 // The console `switch' structure for the VGA based console
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_clear")]
-extern "C" fn vgacon_clear(vc: *mut vc_data, sy: u32, sx: u32, width: u32) {
-}
+extern "C" fn vgacon_clear(vc: *mut vc_data, sy: u32, sx: u32, width: u32) {}
 
 #[unsafe(link_section = ".text.slate_distinct.vgacon.vgacon_putcs")]
-extern "C" fn vgacon_putcs(vc: *mut vc_data, s: *const u16, count: u32, ypos: u32, xpos: u32) {
-}
+extern "C" fn vgacon_putcs(
+    vc: *mut vc_data,
+    s: *const u16,
+    count: u32,
+    ypos: u32,
+    xpos: u32,
+) {}
 
 #[unsafe(no_mangle)]
-static vga_con: __SlateConst<consw> = __SlateConst({
-let mut __t0: consw = unsafe { core::mem::zeroed() };
-__t0.owner = core::ptr::null_mut::<module>();
-__t0.con_startup = Some(vgacon_startup);
-__t0.con_init = Some(vgacon_init);
-__t0.con_deinit = Some(vgacon_deinit);
-__t0.con_clear = Some(vgacon_clear);
-__t0.con_putcs = Some(vgacon_putcs);
-__t0.con_cursor = Some(vgacon_cursor);
-__t0.con_scroll = Some(vgacon_scroll);
-__t0.con_switch = Some(vgacon_switch);
-__t0.con_blank = Some(vgacon_blank);
-__t0.con_font_set = Some(vgacon_font_set);
-__t0.con_font_get = Some(vgacon_font_get);
-__t0.con_resize = Some(vgacon_resize);
-__t0.con_set_palette = Some(vgacon_set_palette);
-__t0.con_scrolldelta = Some(vgacon_scrolldelta);
-__t0.con_set_origin = Some(vgacon_set_origin);
-__t0.con_save_screen = Some(vgacon_save_screen);
-__t0.con_build_attr = Some(vgacon_build_attr);
-__t0.con_invert_region = Some(vgacon_invert_region);
-__t0
-});
+static vga_con: __SlateConst<consw> = __SlateConst(
+    consw {
+        owner: core::ptr::null_mut::<module>(),
+        con_startup: Some(vgacon_startup),
+        con_init: Some(vgacon_init),
+        con_deinit: Some(vgacon_deinit),
+        con_clear: Some(vgacon_clear),
+        con_putcs: Some(vgacon_putcs),
+        con_cursor: Some(vgacon_cursor),
+        con_scroll: Some(vgacon_scroll),
+        con_switch: Some(vgacon_switch),
+        con_blank: Some(vgacon_blank),
+        con_font_set: Some(vgacon_font_set),
+        con_font_get: Some(vgacon_font_get),
+        con_resize: Some(vgacon_resize),
+        con_set_palette: Some(vgacon_set_palette),
+        con_scrolldelta: Some(vgacon_scrolldelta),
+        con_set_origin: Some(vgacon_set_origin),
+        con_save_screen: Some(vgacon_save_screen),
+        con_build_attr: Some(vgacon_build_attr),
+        con_invert_region: Some(vgacon_invert_region),
+        ..consw::ZERO
+    },
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_vga_con_505: *mut () = (unsafe { core::ptr::addr_of!(vga_con.0) }) as *mut ();
+static mut __UNIQUE_ID_addressable_vga_con_505: *mut () = core::ptr::addr_of!(vga_con.0)
+    as *mut ();
 
 #[unsafe(no_mangle)]
 extern "C" fn vgacon_register_screen(si: *mut screen_info) {
-if si.is_null() || !unsafe { vga_si }.is_null() {
-return;
-}
-unsafe {
-conswitchp = core::ptr::addr_of!(vga_con.0);
-}
-unsafe {
-vga_si = si;
-}
+    if ::slate_support::opaque_is_null(si)
+        || !::slate_support::opaque_is_null(unsafe { vga_si }) {
+        return;
+    }
+    unsafe {
+        conswitchp = core::ptr::addr_of!(vga_con.0);
+        vga_si = si;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_506: [u8; 44] = [118, 103, 97, 99, 111, 110, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 86, 71, 65, 32, 98, 97, 115, 101, 100, 32, 99, 111, 110, 115, 111, 108, 101, 32, 100, 114, 105, 118, 101, 114, 0];
+static __UNIQUE_ID_modinfo_506: [u8; 44] = *b"vgacon.description=VGA based console driver\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_507: [u8; 41] = [118, 103, 97, 99, 111, 110, 46, 102, 105, 108, 101, 61, 100, 114, 105, 118, 101, 114, 115, 47, 118, 105, 100, 101, 111, 47, 99, 111, 110, 115, 111, 108, 101, 47, 118, 103, 97, 99, 111, 110, 0];
+static __UNIQUE_ID_modinfo_507: [u8; 41] = *b"vgacon.file=drivers/video/console/vgacon\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_508: [u8; 19] = [118, 103, 97, 99, 111, 110, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_508: [u8; 19] = *b"vgacon.license=GPL\0";

@@ -441,7 +441,6 @@
 //! to users.  Use tag 0 to track whether a node has free space below it.
 //! number of env pointers
 //! See the comment in asm-generic/io.h about ioremap_np().
-//! 8237 DMA controllers
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -1141,7 +1140,6 @@
 // Try again
 // Out of memory
 // Device or resource busy
-// No such device
 // Invalid argument
 // IS_ERR_VALUE - Detect an error pointer.
 // @x: The pointer to check.
@@ -1788,21 +1786,46 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const DMA1_MASK_REG: i32 = 0x0ai32;
+
+const DMA1_RESET_REG: i32 = 0x0di32;
+
+const DMA2_MASK_REG: i32 = 0xd4i32;
+
+const DMA2_RESET_REG: i32 = 0xdai32;
+
+const DMA_PAGE_0: i32 = 0x87i32;
+
+const DMA_PAGE_1: i32 = 0x83i32;
+
+const DMA_PAGE_2: i32 = 0x81i32;
+
+const DMA_PAGE_3: i32 = 0x82i32;
+
+const DMA_PAGE_5: i32 = 0x8bi32;
+
+const DMA_PAGE_6: i32 = 0x89i32;
+
+const DMA_PAGE_7: i32 = 0x8ai32;
+
+const ENODEV: i32 = 19i32;
+
+const IO_DMA1_BASE: i32 = 0x00i32;
+
+const IO_DMA2_BASE: i32 = 0xc0i32;
+
 /// __acquire() - function to acquire context lock exclusively
 /// @x: context lock instance pointer
 ///
 /// No-op function that acquires the given context lock instance @x exclusively.
 macro_rules! __acquire {
-() => {
-__acquire_ctx_lock!();
-};
+    () => {
+        __acquire_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// __release() - function to release context lock exclusively
@@ -1810,65 +1833,47 @@ while false {
 ///
 /// No-op function that releases the given context lock instance @x.
 macro_rules! __release {
-() => {
-__release_ctx_lock!();
-};
+    () => {
+        __release_ctx_lock!();
+    };
 }
 
 macro_rules! __release_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 macro_rules! spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
-__release!();
-__acquire!();
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
+        __release!();
+        __acquire!();
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 unsafe extern "C" {
@@ -1886,10 +1891,9 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1898,13 +1902,18 @@ struct list_head {
     prev: *mut list_head,
 }
 
+impl list_head {
+    const ZERO: Self = Self {
+        next: core::ptr::null_mut(),
+        prev: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -1921,28 +1930,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1950,13 +1956,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1964,25 +1968,28 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 // Always evaluate the 'subclass' argument to avoid that the compiler
 // warns about set-but-not-used variables when building with
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spinlock_check(lock: *mut spinlock) -> *mut raw_spinlock {
-unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
+    unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
 }
 
 #[inline(always)]
 fn spin_unlock_irqrestore(lock: *mut spinlock, flags: u64) {
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }, flags);
+    unsafe {
+        raw_spin_unlock_irqrestore!(
+            core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock),
+            flags
+        );
+    }
 }
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1992,6 +1999,13 @@ struct syscore_ops {
     shutdown: Option<unsafe extern "C" fn(*mut ())>,
 }
 
+impl syscore_ops {
+    const ZERO: Self = Self {
+        suspend: None,
+        resume: None,
+        shutdown: None,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2001,104 +2015,147 @@ struct syscore {
     data: *mut (),
 }
 
+impl syscore {
+    const ZERO: Self = Self {
+        node: list_head::ZERO,
+        ops: core::ptr::null(),
+        data: core::ptr::null_mut(),
+    };
+}
 
 #[inline(always)]
-fn __outb(mut value: u8, mut port: u16) {
-unsafe {
-core::arch::asm!("outb %al, %dx", in("ax") (value as u8) as u32, in("dx") port as u16, options(nostack, att_syntax));
-}
+fn __outb(value: u8, port: u16) {
+    unsafe {
+        core::arch::asm!(
+            "outb %al, %dx",
+            in("ax") (value as u8) as u32,
+            in("dx") port,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
-core::arch::global_asm!(".section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_i8237__228_80_i8237A_init_ops6:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym i8237A_init_ops, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_i8237__228_80_i8237A_init_ops6:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym i8237A_init_ops,
+    options(att_syntax),
+);
 
 #[inline(always)]
-fn __inb(mut port: u16) -> u8 {
-let mut value: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("inb %dx, %al", lateout("ax") __t0, in("dx") port as u16, options(nostack, att_syntax));
-value = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-value
+fn __inb(port: u16) -> u8 {
+    let mut value: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "inb %dx, %al",
+                lateout("ax") __t0,
+                in("dx") port,
+                options(nostack, att_syntax),
+            );
+        }
+        value = __t0 as u8;
+    }
+    value
 }
 
-// 8 bit slave DMA, channels 0..3
-// 16 bit master DMA, ch 4(=slave input)..7
-// single-channel mask (w)
 // mode register (w)
 // clear pointer flip-flop (w)
-// Master Clear (w)
-// single-channel mask (w)
 // mode register (w)
 // clear pointer flip-flop (w)
-// Master Clear (w)
-// DMA page registers
 fn claim_dma_lock() -> u64 {
-let mut flags: u64 = 0;
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(dma_spin_lock) }, flags);
-flags
+    let mut flags: u64 = 0;
+    spin_lock_irqsave!(core::ptr::addr_of_mut!(dma_spin_lock), flags);
+    flags
 }
 
 fn release_dma_lock(flags: u64) {
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!(dma_spin_lock) }, flags);
+    spin_unlock_irqrestore(core::ptr::addr_of_mut!(dma_spin_lock), flags);
 }
 
 fn enable_dma(dmanr: u32) {
-if dmanr <= 3 {
-__outb(dmanr as u8, 10u16);
-} else {
-__outb((dmanr & 3) as u8, 212u16);
-}
+    if dmanr <= 3 {
+        __outb(dmanr as u8, DMA1_MASK_REG as u16);
+    } else {
+        __outb((dmanr & 3) as u8, DMA2_MASK_REG as u16);
+    }
 }
 
 fn set_dma_page(dmanr: u32, pagenr: u8) {
-match dmanr {
-0 => {
-__outb(pagenr, 135u16);
-}
-1 => {
-__outb(pagenr, 131u16);
-}
-2 => {
-__outb(pagenr, 129u16);
-}
-3 => {
-__outb(pagenr, 130u16);
-}
-5 => {
-__outb(((pagenr as i32) & 254) as u8, 139u16);
-}
-6 => {
-__outb(((pagenr as i32) & 254) as u8, 137u16);
-}
-7 => {
-__outb(((pagenr as i32) & 254) as u8, 138u16);
-}
-_ => {
-}
-}
+    match dmanr {
+        0 => {
+            __outb(pagenr, DMA_PAGE_0 as u16);
+        }
+        1 => {
+            __outb(pagenr, DMA_PAGE_1 as u16);
+        }
+        2 => {
+            __outb(pagenr, DMA_PAGE_2 as u16);
+        }
+        3 => {
+            __outb(pagenr, DMA_PAGE_3 as u16);
+        }
+        5 => {
+            __outb(((pagenr as i32) & 0xfe) as u8, DMA_PAGE_5 as u16);
+        }
+        6 => {
+            __outb(((pagenr as i32) & 0xfe) as u8, DMA_PAGE_6 as u16);
+        }
+        7 => {
+            __outb(((pagenr as i32) & 0xfe) as u8, DMA_PAGE_7 as u16);
+        }
+        _ => {}
+    }
 }
 
 fn set_dma_addr(dmanr: u32, a: u32) {
-set_dma_page(dmanr, (a >> 16i32) as u8);
-if dmanr <= 3 {
-__outb((a & 255) as u8, ((dmanr & 3) << 1i32).wrapping_add(0) as u16);
-__outb((a >> 8i32 & 255) as u8, ((dmanr & 3) << 1i32).wrapping_add(0) as u16);
-} else {
-__outb((a >> 1i32 & 255) as u8, ((dmanr & 3) << 2i32).wrapping_add(192) as u16);
-__outb((a >> 9i32 & 255) as u8, ((dmanr & 3) << 2i32).wrapping_add(192) as u16);
-}
+    set_dma_page(dmanr, (a >> 16i32) as u8);
+    if dmanr <= 3 {
+        __outb(
+            (a & 0xff) as u8,
+            ((dmanr & 3) << 1i32).wrapping_add(IO_DMA1_BASE as u32) as u16,
+        );
+        __outb(
+            (a >> 8i32 & 0xff) as u8,
+            ((dmanr & 3) << 1i32).wrapping_add(IO_DMA1_BASE as u32) as u16,
+        );
+    } else {
+        __outb(
+            (a >> 1i32 & 0xff) as u8,
+            ((dmanr & 3) << 2i32).wrapping_add(IO_DMA2_BASE as u32) as u16,
+        );
+        __outb(
+            (a >> 9i32 & 0xff) as u8,
+            ((dmanr & 3) << 2i32).wrapping_add(IO_DMA2_BASE as u32) as u16,
+        );
+    }
 }
 
 fn set_dma_count(dmanr: u32, mut count: u32) {
-count = count.wrapping_sub(1);
-if dmanr <= 3 {
-__outb((count & 255) as u8, ((dmanr & 3) << 1i32).wrapping_add(1).wrapping_add(0) as u16);
-__outb((count >> 8i32 & 255) as u8, ((dmanr & 3) << 1i32).wrapping_add(1).wrapping_add(0) as u16);
-} else {
-__outb((count >> 1i32 & 255) as u8, ((dmanr & 3) << 2i32).wrapping_add(2).wrapping_add(192) as u16);
-__outb((count >> 9i32 & 255) as u8, ((dmanr & 3) << 2i32).wrapping_add(2).wrapping_add(192) as u16);
-}
+    count = count.wrapping_sub(1);
+    if dmanr <= 3 {
+        __outb(
+            (count & 0xff) as u8,
+            ((dmanr & 3) << 1i32).wrapping_add(1).wrapping_add(IO_DMA1_BASE as u32)
+                as u16,
+        );
+        __outb(
+            (count >> 8i32 & 0xff) as u8,
+            ((dmanr & 3) << 1i32).wrapping_add(1).wrapping_add(IO_DMA1_BASE as u32)
+                as u16,
+        );
+    } else {
+        __outb(
+            (count >> 1i32 & 0xff) as u8,
+            ((dmanr & 3) << 2i32).wrapping_add(2).wrapping_add(IO_DMA2_BASE as u32)
+                as u16,
+        );
+        __outb(
+            (count >> 9i32 & 0xff) as u8,
+            ((dmanr & 3) << 2i32).wrapping_add(2).wrapping_add(IO_DMA2_BASE as u32)
+                as u16,
+        );
+    }
 }
 
 // This module just handles suspend/resume issues with the
@@ -2107,57 +2164,61 @@ __outb((count >> 9i32 & 255) as u8, ((dmanr & 3) << 2i32).wrapping_add(2).wrappi
 // in asm/dma.h.
 #[unsafe(link_section = ".text.slate_distinct.i8237.i8237A_resume")]
 extern "C" fn i8237A_resume(data: *mut ()) {
-let flags: u64 = claim_dma_lock();
-__outb(0u8, 13u16);
-__outb(0u8, 218u16);
-for i in 0i32..8i32 {
-set_dma_addr(i as u32, 0u32);
-// DMA count is a bit weird so this is not 0
-set_dma_count(i as u32, 1u32);
-}
-// Enable cascade DMA or channel 0-3 won't work
-enable_dma(4u32);
-release_dma_lock(flags);
+    let mut flags: u64 = 0;
+    flags = claim_dma_lock();
+    __outb(0u8, DMA1_RESET_REG as u16);
+    __outb(0u8, DMA2_RESET_REG as u16);
+    for i in 0i32..8i32 {
+        set_dma_addr(i as u32, 0x000000u32);
+        // DMA count is a bit weird so this is not 0
+        set_dma_count(i as u32, 1u32);
+    }
+    // Enable cascade DMA or channel 0-3 won't work
+    enable_dma(4u32);
+    release_dma_lock(flags);
 }
 
-static i8237_syscore_ops: __SlateConst<syscore_ops> = __SlateConst({
-let mut __t0: syscore_ops = unsafe { core::mem::zeroed() };
-__t0.resume = Some(i8237A_resume);
-__t0
-});
+static i8237_syscore_ops: __SlateConst<syscore_ops> = __SlateConst(
+    syscore_ops {
+        resume: Some(i8237A_resume),
+        ..syscore_ops::ZERO
+    },
+);
 
-static mut i8237_syscore: syscore = {
-let mut __t0: syscore = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(i8237_syscore_ops.0) };
-__t0
+static mut i8237_syscore: syscore = syscore {
+    ops: core::ptr::addr_of!(i8237_syscore_ops.0),
+    ..syscore::ZERO
 };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn i8237A_init_ops() -> i32 {
-// From SKL PCH onwards, the legacy DMA device is removed in which the
-// I/O ports (81h-83h, 87h, 89h-8Bh, 8Fh) related to it are removed
-// as well. All removed ports must return 0xff for a inb() request.
-//
-// Note: DMA_PAGE_2 (port 0x81) should not be checked for detecting
-// the presence of DMA device since it may be used by BIOS to decode
-// LPC traffic for POST codes. Original LPC only decodes one byte of
-// port 0x80 but some BIOS may choose to enhance PCH LPC port 0x8x
-// decoding.
-if (__inb(135u16) as i32) == 255 {
-return 19i32.wrapping_neg();
-}
-// It is not required to load this driver as newer SoC may not
-// support 8237 DMA or bus mastering from LPC. Platform firmware
-// must announce the support for such legacy devices via
-// ACPI_FADT_LEGACY_DEVICES field in FADT table.
-let __v0: bool = (unsafe { x86_pnpbios_disabled() }) && (unsafe { dmi_get_bios_year() }) >= 2017;
-if __v0 {
-return 19i32.wrapping_neg();
-}
-unsafe { register_syscore(core::ptr::addr_of_mut!(i8237_syscore)) };
-0
+    // From SKL PCH onwards, the legacy DMA device is removed in which the
+    // I/O ports (81h-83h, 87h, 89h-8Bh, 8Fh) related to it are removed
+    // as well. All removed ports must return 0xff for a inb() request.
+    //
+    // Note: DMA_PAGE_2 (port 0x81) should not be checked for detecting
+    // the presence of DMA device since it may be used by BIOS to decode
+    // LPC traffic for POST codes. Original LPC only decodes one byte of
+    // port 0x80 but some BIOS may choose to enhance PCH LPC port 0x8x
+    // decoding.
+    if (__inb(DMA_PAGE_0 as u16) as i32) == 0xff {
+        return ENODEV.wrapping_neg();
+    }
+    // It is not required to load this driver as newer SoC may not
+    // support 8237 DMA or bus mastering from LPC. Platform firmware
+    // must announce the support for such legacy devices via
+    // ACPI_FADT_LEGACY_DEVICES field in FADT table.
+    if (unsafe { x86_pnpbios_disabled() }) && (unsafe { dmi_get_bios_year() }) >= 2017 {
+        return ENODEV.wrapping_neg();
+    }
+    unsafe { register_syscore(core::ptr::addr_of_mut!(i8237_syscore)) };
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_i8237A_init_ops_229: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(i8237A_init_ops)) };
+static mut __UNIQUE_ID_addressable_i8237A_init_ops_229: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(i8237A_init_ops),
+    )
+};

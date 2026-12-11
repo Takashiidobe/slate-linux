@@ -483,7 +483,6 @@
 //! usually includes the entire pathname to the module making the
 //! debug output difficult to read.
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
-//! ACPI Namespace
 //! Common area for all objects.
 //!
 //! descriptor_type is used to differentiate between internal descriptors, and
@@ -1780,173 +1779,246 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_CAST_PTR__2 {
-($p:expr) => {
-(($p) as u64) as *mut ()
-};
+    ($p:expr) => {
+        (($p) as u64) as *mut ()
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__199 {
-() => {
-unsafe { acpi_ut_trace(166u32, c"acpi_ns_walk_namespace".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__51 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                166u32,
+                c"acpi_ns_walk_namespace".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000010u32,
+            )
+        };
+    };
 }
+
+const ACPI_MTX_NAMESPACE: i32 = 1i32;
+
+const ACPI_NS_WALK_TEMP_NODES: i32 = 0x02i32;
+
+const ACPI_NS_WALK_UNLOCK: i32 = 0x01i32;
 
 macro_rules! ACPI_TO_POINTER {
-($i:expr) => {
-ACPI_CAST_PTR__2!(($i) as u64)
-};
+    ($i:expr) => {
+        ACPI_CAST_PTR__2!(($i) as u64)
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__114 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(177i32 as $type, c"acpi_ns_walk_namespace".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__604 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(268i32 as $type, c"acpi_ns_walk_namespace".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__69 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    329u32,
+                    c"acpi_ns_walk_namespace".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__664 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(274i32 as $type, c"acpi_ns_walk_namespace".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__871 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(225i32 as $type, c"acpi_ns_walk_namespace".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__95 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    177u32,
+                    c"acpi_ns_walk_namespace".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1000 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(329i32 as $type, c"acpi_ns_walk_namespace".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__360 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    225u32,
+                    c"acpi_ns_walk_namespace".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1097 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(253i32 as $type, c"acpi_ns_walk_namespace".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 16i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__476 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    253u32,
+                    c"acpi_ns_walk_namespace".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__587 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    274u32,
+                    c"acpi_ns_walk_namespace".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__624 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    268u32,
+                    c"acpi_ns_walk_namespace".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000010u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+const ACPI_TYPE_ANY: i32 = 0x00i32;
+
+macro_rules! AE_CTRL_DEPTH {
+    () => {
+        EXCEP_CTL!(0x0006i32)
+    };
+}
+
+macro_rules! AE_NO_NAMESPACE {
+    () => {
+        EXCEP_ENV!(0x0003i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+const ANOBJ_TEMPORARY: i32 = 0x02i32;
 
 macro_rules! EXCEP_CTL {
-($code:expr) => {
-(($code) | 16384) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x4000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__114 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1097!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__256 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__114!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__120 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__476!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__311 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__604!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__441 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__871!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__184 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__360!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__471 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1000!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__225 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__587!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__8 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__664!(u32, $status);
+macro_rules! return_ACPI_STATUS__666 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__624!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__697 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__95!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__977 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__69!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
     static mut acpi_gbl_root_node: *mut acpi_namespace_node;
     fn acpi_ut_track_stack_ptr();
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_acquire_mutex(arg0: u32) -> u32;
     fn acpi_ut_release_mutex(arg0: u32) -> u32;
 }
@@ -1962,7 +2034,6 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_namespace_node {
@@ -1977,8 +2048,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
-// Node is create by a method and is temporary
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1989,14 +2058,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2005,7 +2072,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2018,14 +2084,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2038,7 +2102,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2057,7 +2120,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2066,7 +2128,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2079,7 +2140,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2090,7 +2150,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2108,7 +2167,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2124,7 +2182,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2135,7 +2192,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2152,7 +2208,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2167,7 +2222,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2179,14 +2233,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2202,7 +2254,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2217,7 +2268,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2230,7 +2280,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2241,7 +2290,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2282,7 +2330,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2304,7 +2351,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2350,7 +2396,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2358,7 +2403,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2375,7 +2419,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2390,7 +2433,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2402,7 +2444,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2420,7 +2461,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2435,7 +2475,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2452,7 +2491,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2463,7 +2501,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2484,7 +2521,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2501,7 +2537,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2523,7 +2558,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2539,7 +2573,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2553,14 +2586,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2575,7 +2606,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2592,7 +2622,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2604,7 +2633,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2638,7 +2666,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2663,7 +2690,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2684,7 +2710,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2707,7 +2732,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2729,7 +2753,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2744,7 +2767,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2765,7 +2787,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2785,7 +2806,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2801,7 +2821,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2814,7 +2833,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2825,7 +2843,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2857,7 +2874,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2916,8 +2932,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 7] = [110, 115, 119, 97, 108, 107, 0];
+static _acpi_module_name: [u8; 7] = *b"nswalk\0";
 
 /// FUNCTION:    acpi_ns_get_next_node
 ///
@@ -2933,14 +2948,17 @@ static _acpi_module_name: [u8; 7] = [110, 115, 119, 97, 108, 107, 0];
 ///              is valid, Scope is ignored. Otherwise, the first node
 ///              within Scope is returned.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_get_next_node(parent_node: *mut acpi_namespace_node, child_node: *mut acpi_namespace_node) -> *mut acpi_namespace_node {
-ACPI_FUNCTION_ENTRY!();
-if child_node.is_null() {
-// It's really the parent's _scope_ that we want
-return unsafe { (*parent_node).child };
-}
-// Otherwise just return the next peer
-unsafe { (*child_node).peer }
+extern "C" fn acpi_ns_get_next_node(
+    parent_node: *mut acpi_namespace_node,
+    child_node: *mut acpi_namespace_node,
+) -> *mut acpi_namespace_node {
+    ACPI_FUNCTION_ENTRY!();
+    if ::slate_support::opaque_is_null(child_node) {
+        // It's really the parent's _scope_ that we want
+        return unsafe { (*parent_node).child };
+    }
+    // Otherwise just return the next peer
+    unsafe { (*child_node).peer }
 }
 
 // FUNCTION:    acpi_ns_get_next_node_typed
@@ -2958,26 +2976,30 @@ unsafe { (*child_node).peer }
 //              is valid, Scope is ignored. Otherwise, the first node
 //              within Scope is returned.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_get_next_node_typed(r#type: u32, parent_node: *mut acpi_namespace_node, child_node: *mut acpi_namespace_node) -> *mut acpi_namespace_node {
-let mut next_node: *mut acpi_namespace_node = core::ptr::null_mut::<acpi_namespace_node>();
-ACPI_FUNCTION_ENTRY!();
-next_node = acpi_ns_get_next_node(parent_node, child_node);
-// If any type is OK, we are done
-if r#type == 0 {
-// next_node is NULL if we are at the end-of-list
-return next_node;
-}
-// Must search for the node -- but within this scope only
-while !next_node.is_null() {
-// If type matches, we are done
-if (((unsafe { (*next_node).r#type }) as i32) as u32) == r#type {
-return next_node;
-}
-// Otherwise, move on to the next peer node
-next_node = unsafe { (*next_node).peer };
-}
-// Not found
-core::ptr::null_mut::<acpi_namespace_node>()
+extern "C" fn acpi_ns_get_next_node_typed(
+    r#type: u32,
+    parent_node: *mut acpi_namespace_node,
+    child_node: *mut acpi_namespace_node,
+) -> *mut acpi_namespace_node {
+    let mut next_node: *mut acpi_namespace_node = core::ptr::null_mut::<acpi_namespace_node>();
+    ACPI_FUNCTION_ENTRY!();
+    next_node = acpi_ns_get_next_node(parent_node, child_node);
+    // If any type is OK, we are done
+    if r#type == (ACPI_TYPE_ANY as u32) {
+        // next_node is NULL if we are at the end-of-list
+        return next_node;
+    }
+    // Must search for the node -- but within this scope only
+    while !::slate_support::opaque_is_null(next_node) {
+        // If type matches, we are done
+        if (unsafe { (*next_node).r#type as u32 }) == r#type {
+            return next_node;
+        }
+        // Otherwise, move on to the next peer node
+        next_node = unsafe { (*next_node).peer };
+    }
+    // Not found
+    core::ptr::null_mut::<acpi_namespace_node>()
 }
 
 // FUNCTION:    acpi_ns_walk_namespace
@@ -3009,125 +3031,156 @@ core::ptr::null_mut::<acpi_namespace_node>()
 //              tailored to each task, whether it is a print function,
 //              a compare function, etc.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_walk_namespace(r#type: u32, mut start_node: *mut (), max_depth: u32, flags: u32, descending_callback: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, ascending_callback: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, context: *mut (), return_value: *mut *mut ()) -> u32 {
-let mut status: u32 = 0;
-let mut mutex_status: u32 = 0;
-let mut child_node: *mut acpi_namespace_node = unsafe { core::mem::zeroed() };
-let mut parent_node: *mut acpi_namespace_node = unsafe { core::mem::zeroed() };
-let mut child_type: u32 = 0;
-let mut level: u32 = 1;
-let mut node_previously_visited: u8 = false as u8;
-ACPI_FUNCTION_TRACE__199!();
-// Special case for the namespace Root Node
-if start_node == ACPI_TO_POINTER!(18446744073709551615u64) {
-start_node = (unsafe { acpi_gbl_root_node }) as *mut ();
-}
-// Avoid walking the namespace if the StartNode is NULL
-if start_node.is_null() {
-return_ACPI_STATUS__256!(EXCEP_ENV!(3i32));
-}
-// Null child means "get first node"
-parent_node = start_node as *mut acpi_namespace_node;
-child_node = acpi_ns_get_next_node(parent_node, core::ptr::null_mut::<acpi_namespace_node>());
-// Traverse the tree of nodes until we bubble back up to where we
-// started. When Level is zero, the loop is done because we have
-// bubbled up to (and passed) the original parent handle (start_entry)
-while level > 0 && !child_node.is_null() {
-'__slate_continue_8: {
-status = 0;
-// Found next child, get the type if we are not searching for ANY
-if r#type != 0 {
-child_type = (unsafe { (*child_node).r#type }) as u32;
-}
-// Ignore all temporary namespace nodes (created during control
-// method execution) unless told otherwise. These temporary nodes
-// can cause a race condition because they can be deleted during
-// the execution of the user function (if the namespace is
-// unlocked before invocation of the user function.) Only the
-// debugger namespace dump will examine the temporary nodes.
-if ((unsafe { (*child_node).flags }) as i32) & 2 != 0 && flags & 2 == 0 {
-status = EXCEP_CTL!(6i32);
-} else {
-if child_type == r#type {
-// Found a matching node, invoke the user callback function.
-// Unlock the namespace if flag is set.
-if flags & 1 != 0 {
-mutex_status = unsafe { acpi_ut_release_mutex(1u32) };
-if ACPI_FAILURE!(mutex_status) != 0 {
-return_ACPI_STATUS__441!(mutex_status);
-}
-}
-// Invoke the user function, either descending, ascending,
-// or both.
-if node_previously_visited == 0 {
-if descending_callback != None {
-status = unsafe { descending_callback.unwrap()(child_node as *mut (), level, context, return_value) };
-}
-} else {
-if ascending_callback != None {
-status = unsafe { ascending_callback.unwrap()(child_node as *mut (), level, context, return_value) };
-}
-}
-if flags & 1 != 0 {
-mutex_status = unsafe { acpi_ut_acquire_mutex(1u32) };
-if ACPI_FAILURE!(mutex_status) != 0 {
-return_ACPI_STATUS__114!(mutex_status);
-}
-}
-// Just keep going
-// Exit now, with OK status
-// All others are valid exceptions
-'__slate_break_3: {
-match status {
-0 | 16390 => {
-break '__slate_break_3; // Just keep going
-}
-16387 => {
-return_ACPI_STATUS__311!(0u32); // Exit now, with OK status
-return_ACPI_STATUS__8!(status); // All others are valid exceptions
-}
-_ => {
-return_ACPI_STATUS__8!(status); // All others are valid exceptions
-}
-}
-}
-}
-}
-// Type must match requested type
-// Depth first search: Attempt to go down another level in the
-// namespace if we are allowed to. Don't go any further if we have
-// reached the caller specified maximum depth or if the user
-// function has specified that the maximum depth has been reached.
-if node_previously_visited == 0 && level < max_depth && status != EXCEP_CTL!(6i32) {
-if !unsafe { (*child_node).child }.is_null() {
-// There is at least one child of this node, visit it
-level = level.wrapping_add(1);
-parent_node = child_node;
-child_node = acpi_ns_get_next_node(parent_node, core::ptr::null_mut::<acpi_namespace_node>());
-break '__slate_continue_8;
-}
-}
-// No more children, re-visit this node
-if node_previously_visited == 0 {
-node_previously_visited = true as u8;
-} else {
-// No more children, visit peers
-child_node = acpi_ns_get_next_node(parent_node, child_node);
-if !child_node.is_null() {
-node_previously_visited = false as u8;
-} else {
-// No more children of this node (acpi_ns_get_next_node failed), go
-// back upwards in the namespace tree to the node's parent.
-level = level.wrapping_sub(1);
-child_node = parent_node;
-parent_node = unsafe { (*parent_node).parent };
-node_previously_visited = true as u8;
-}
-// No peers, re-visit parent
-}
-}
-}
-// Complete walk, not terminated by user function
-return_ACPI_STATUS__471!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ns_walk_namespace(
+    r#type: u32,
+    mut start_node: *mut (),
+    max_depth: u32,
+    flags: u32,
+    descending_callback: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+    ascending_callback: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+    context: *mut (),
+    return_value: *mut *mut (),
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut mutex_status: u32 = 0;
+    let mut child_node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut parent_node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut child_type: u32 = 0;
+    let mut level: u32 = 0;
+    let mut node_previously_visited: bool = false;
+    ACPI_FUNCTION_TRACE__51!();
+    // Special case for the namespace Root Node
+    if start_node == ACPI_TO_POINTER!(!(0i32 as u64)) {
+        start_node = unsafe { acpi_gbl_root_node as *mut () };
+    }
+    // Avoid walking the namespace if the StartNode is NULL
+    if ::slate_support::opaque_is_null(start_node) {
+        return_ACPI_STATUS__697!(AE_NO_NAMESPACE!());
+    }
+    // Null child means "get first node"
+    parent_node = start_node as *mut acpi_namespace_node;
+    child_node = acpi_ns_get_next_node(
+        parent_node,
+        core::ptr::null_mut::<acpi_namespace_node>(),
+    );
+    child_type = ACPI_TYPE_ANY as u32;
+    level = 1;
+    // Traverse the tree of nodes until we bubble back up to where we
+    // started. When Level is zero, the loop is done because we have
+    // bubbled up to (and passed) the original parent handle (start_entry)
+    while level > 0 && !::slate_support::opaque_is_null(child_node) {
+        status = AE_OK;
+        // Found next child, get the type if we are not searching for ANY
+        if r#type != (ACPI_TYPE_ANY as u32) {
+            child_type = unsafe { (*child_node).r#type as u32 };
+        }
+        // Ignore all temporary namespace nodes (created during control
+        // method execution) unless told otherwise. These temporary nodes
+        // can cause a race condition because they can be deleted during
+        // the execution of the user function (if the namespace is
+        // unlocked before invocation of the user function.) Only the
+        // debugger namespace dump will examine the temporary nodes.
+        if (unsafe { (*child_node).flags as i32 }) & ANOBJ_TEMPORARY != 0
+            && flags & (ACPI_NS_WALK_TEMP_NODES as u32) == 0 {
+            status = AE_CTRL_DEPTH!();
+        } else {
+            if child_type == r#type {
+                // Found a matching node, invoke the user callback function.
+                // Unlock the namespace if flag is set.
+                if flags & (ACPI_NS_WALK_UNLOCK as u32) != 0 {
+                    mutex_status = unsafe {
+                        acpi_ut_release_mutex(ACPI_MTX_NAMESPACE as u32)
+                    };
+                    if ACPI_FAILURE!(mutex_status) != 0 {
+                        return_ACPI_STATUS__184!(mutex_status);
+                    }
+                }
+                // Invoke the user function, either descending, ascending,
+                // or both.
+                if !node_previously_visited {
+                    if descending_callback != None {
+                        status = unsafe {
+                            descending_callback
+                                .unwrap()(
+                                child_node as *mut (),
+                                level,
+                                context,
+                                return_value,
+                            )
+                        };
+                    }
+                } else {
+                    if ascending_callback != None {
+                        status = unsafe {
+                            ascending_callback
+                                .unwrap()(
+                                child_node as *mut (),
+                                level,
+                                context,
+                                return_value,
+                            )
+                        };
+                    }
+                }
+                if flags & (ACPI_NS_WALK_UNLOCK as u32) != 0 {
+                    mutex_status = unsafe {
+                        acpi_ut_acquire_mutex(ACPI_MTX_NAMESPACE as u32)
+                    };
+                    if ACPI_FAILURE!(mutex_status) != 0 {
+                        return_ACPI_STATUS__120!(mutex_status);
+                    }
+                }
+                '__slate_break_0: {
+                    match status {
+                        0x0000 | 16390 => {
+                            break '__slate_break_0; // Just keep going
+                        }
+                        16387 => {
+                            return_ACPI_STATUS__666!(AE_OK); // Exit now, with OK status
+                        }
+                        _ => {
+                            return_ACPI_STATUS__225!(
+                                status
+                            ); // All others are valid exceptions
+                        }
+                    }
+                }
+            }
+        } // Type must match requested type
+        // Depth first search: Attempt to go down another level in the
+        // namespace if we are allowed to. Don't go any further if we have
+        // reached the caller specified maximum depth or if the user
+        // function has specified that the maximum depth has been reached.
+        if !node_previously_visited && level < max_depth && status != AE_CTRL_DEPTH!() {
+            if !::slate_support::opaque_is_null(unsafe { (*child_node).child }) {
+                // There is at least one child of this node, visit it
+                level = level.wrapping_add(1);
+                parent_node = child_node;
+                child_node = acpi_ns_get_next_node(
+                    parent_node,
+                    core::ptr::null_mut::<acpi_namespace_node>(),
+                );
+                continue;
+            }
+        }
+        // No more children, re-visit this node
+        if !node_previously_visited {
+            node_previously_visited = true;
+            continue;
+        }
+        // No more children, visit peers
+        child_node = acpi_ns_get_next_node(parent_node, child_node);
+        if !::slate_support::opaque_is_null(child_node) {
+            node_previously_visited = false;
+        } else {
+            // No more children of this node (acpi_ns_get_next_node failed), go
+            // back upwards in the namespace tree to the node's parent.
+            level = level.wrapping_sub(1);
+            child_node = parent_node;
+            parent_node = unsafe { (*parent_node).parent };
+            node_previously_visited = true;
+        } // No peers, re-visit parent
+    }
+    // Complete walk, not terminated by user function
+    return_ACPI_STATUS__977!(AE_OK);
 }

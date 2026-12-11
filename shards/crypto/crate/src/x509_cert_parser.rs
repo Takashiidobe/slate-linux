@@ -194,7 +194,6 @@
 //! comparison, and these expressions only need to be careful to not cause
 //! warnings for pointer use.
 //! No such file or directory
-//! Package not installed
 //! The generic per-CPU infrastrucutre is not suitable for
 //! reading const-qualified variables.
 //! Maximum supported processors.  Setting this smaller saves quite a
@@ -455,9 +454,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1037,30 +1033,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1140,36 +1112,6 @@
 // max - return maximum of two values of the same or compatible types
 // @x: first value
 // @y: second value
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1337,10 +1279,7 @@
 // version does not attempt reclaim/compaction at all and is by default used
 // in page fault path, while the non-light is used by khugepaged.
 // Try again
-// Out of memory
 // Device or resource busy
-// Invalid argument
-// Not a data message
 // Value too large for defined data type
 // Required key not available
 // Generate a per-CPU add to memory instruction and optimize code
@@ -1688,28 +1627,38 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ASN1_CONS_BIT: i32 = 0x20i32;
+
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
+
+const EBADMSG: i32 = 74i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
+
+const ENOPKG: i32 = 65i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -1717,60 +1666,139 @@ __is_defined!()
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const KEY_EFLAG_CA: i32 = 0i32;
+
+const KEY_EFLAG_DIGITALSIG: i32 = 1i32;
+
+const KEY_EFLAG_KEYCERTSIGN: i32 = 2i32;
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
 }
 
-macro_rules! __get_and_null {
-($p:expr) => {
-{
-let mut __v: *mut x509_certificate;
-let __v2: *mut *mut x509_certificate = core::ptr::addr_of_mut!($p);
-let __v3: *mut x509_certificate = unsafe { *__v2 };
-unsafe {
-*__v2 = core::ptr::null_mut::<x509_certificate>();
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
-__v = __v3;
-__v
-}
-};
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -1780,42 +1808,23 @@ __v
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -1828,55 +1837,150 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! no_free_ptr {
-($p:expr) => {
-__must_check_fn(__get_and_null!($p) as *const ()) as *mut x509_certificate
-};
+    ($p:expr) => {
+        {
+            let mut __v: *mut x509_certificate;
+            let __ptr: *mut *mut x509_certificate = core::ptr::addr_of_mut!($p);
+            let __val: *mut x509_certificate = unsafe { *__ptr };
+            unsafe {
+                *__ptr = core::ptr::null_mut::<x509_certificate>();
+            }
+            __v = __val;
+            __must_check_fn(__v as *const ()) as *mut x509_certificate
+        }
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! return_ptr {
-($p:expr) => {
-{
-return no_free_ptr!($p);
-}
-};
+    ($p:expr) => {
+        {
+            return no_free_ptr!($p);
+        }
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
-    static mut x509_decoder: asn1_decoder;
-    static mut x509_akid_decoder: asn1_decoder;
+    static x509_decoder: asn1_decoder;
+    static x509_akid_decoder: asn1_decoder;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn _printk(arg0: *const u8, ...) -> i32;
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
@@ -1896,10 +2000,20 @@ unsafe extern "C" {
     fn sprint_oid(arg0: *const (), arg1: u64, arg2: *mut u8, arg3: u64) -> i32;
     fn public_key_free(arg0: *mut public_key);
     fn public_key_signature_free(arg0: *mut public_key_signature);
-    fn asymmetric_key_generate_id(arg0: *const (), arg1: u64, arg2: *const (), arg3: u64) -> *mut asymmetric_key_id;
+    fn asymmetric_key_generate_id(
+        arg0: *const (),
+        arg1: u64,
+        arg2: *const (),
+        arg3: u64,
+    ) -> *mut asymmetric_key_id;
     fn x509_get_sig_params(arg0: *mut x509_certificate) -> i32;
     fn x509_check_for_self_signed(arg0: *mut x509_certificate) -> i32;
-    fn asn1_ber_decoder(arg0: *const asn1_decoder, arg1: *mut (), arg2: *const u8, arg3: u64) -> i32;
+    fn asn1_ber_decoder(
+        arg0: *const asn1_decoder,
+        arg1: *mut (),
+        arg2: *const u8,
+        arg3: u64,
+    ) -> i32;
 }
 
 unsafe extern "llvm-intrinsic" {
@@ -1909,7 +2023,7 @@ unsafe extern "llvm-intrinsic" {
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -1932,48 +2046,46 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[inline(always)]
 fn PTR_ERR(ptr: *const ()) -> i64 {
-ptr as i64
+    ptr as i64
 }
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[inline(always)]
 fn IS_ERR_OR_NULL(ptr: *const ()) -> bool {
-unlikely!(ptr.is_null()) != 0 || IS_ERR_VALUE!(ptr as u64) != 0
+    unlikely!(ptr.is_null()) != 0 || IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[inline(always)]
 fn ERR_CAST(ptr: *const ()) -> *mut () {
-// cast away the const
-ptr as *mut ()
+    // cast away the const
+    ptr as *mut ()
 }
 
 #[inline(always)]
 fn __must_check_fn(val: *const ()) -> *const () {
-val
+    val
 }
 
 // To support Context Analysis, we need to allow the compiler to see the
@@ -2005,9 +2117,7 @@ val
 // dereferenced appropriately.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct asn1_decoder {
-}
-
+struct asn1_decoder {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2019,12 +2129,120 @@ struct codetag {
     filename: *const u8,
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const OID_id_ecPublicKey: u32 = 2;
+
+const OID_id_prime192v1: u32 = 3;
+
+const OID_id_prime256v1: u32 = 4;
+
+const OID_id_ecdsa_with_sha1: u32 = 5;
+
+const OID_id_ecdsa_with_sha224: u32 = 6;
+
+const OID_id_ecdsa_with_sha256: u32 = 7;
+
+const OID_id_ecdsa_with_sha384: u32 = 8;
+
+const OID_id_ecdsa_with_sha512: u32 = 9;
+
+const OID_rsaEncryption: u32 = 10;
+
+const OID_sha1WithRSAEncryption: u32 = 11;
+
+const OID_sha256WithRSAEncryption: u32 = 12;
+
+const OID_sha384WithRSAEncryption: u32 = 13;
+
+const OID_sha512WithRSAEncryption: u32 = 14;
+
+const OID_sha224WithRSAEncryption: u32 = 15;
+
+const OID_email_address: u32 = 18;
+
+const OID_id_ansip384r1: u32 = 41;
+
+const OID_id_ansip521r1: u32 = 42;
+
+const OID_commonName: u32 = 47;
+
+const OID_organizationName: u32 = 52;
+
+const OID_subjectKeyIdentifier: u32 = 60;
+
+const OID_keyUsage: u32 = 61;
+
+const OID_basicConstraints: u32 = 64;
+
+const OID_authorityKeyIdentifier: u32 = 67;
+
+const OID_gost2012PKey256: u32 = 74;
+
+const OID_gost2012PKey512: u32 = 75;
+
+const OID_gost2012Signature256: u32 = 78;
+
+const OID_gost2012Signature512: u32 = 79;
+
+const OID_id_ecdsa_with_sha3_256: u32 = 97;
+
+const OID_id_ecdsa_with_sha3_384: u32 = 98;
+
+const OID_id_ecdsa_with_sha3_512: u32 = 99;
+
+const OID_id_rsassa_pkcs1_v1_5_with_sha3_256: u32 = 100;
+
+const OID_id_rsassa_pkcs1_v1_5_with_sha3_384: u32 = 101;
+
+const OID_id_rsassa_pkcs1_v1_5_with_sha3_512: u32 = 102;
+
+const OID_id_ml_dsa_44: u32 = 103;
+
+const OID_id_ml_dsa_65: u32 = 104;
+
+const OID_id_ml_dsa_87: u32 = 105;
+
+const OID__NR: u32 = 106;
+
+const ASN1_BOOL: u32 = 1;
+
+const ASN1_BTS: u32 = 3;
+
+const ASN1_OTS: u32 = 4;
+
+const ASN1_SEQ: u32 = 16;
+
+const ASN1_UNITIM: u32 = 23;
+
+const ASN1_GENTIM: u32 = 24;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2033,7 +2251,6 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag {
@@ -2041,26 +2258,29 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
+struct __SlateRecord_slab_h_532 {}
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_x509_free_certificate: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_x509_cert_parse: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_x509_decode_time: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym x509_free_certificate, sym x509_cert_parse, sym x509_decode_time, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_x509_free_certificate: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_x509_cert_parse: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_x509_decode_time: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym x509_free_certificate,
+    sym x509_cert_parse,
+    sym x509_decode_time,
+    options(att_syntax),
+);
 
 // no-op
 #[inline(always)]
 fn __free_kfree(p: *mut ()) {
-let _T: *mut () = unsafe { *(p as *mut *mut ()) };
-if !IS_ERR_OR_NULL(_T as *const ()) {
-unsafe { kfree(_T as *const ()) };
-}
+    let _T: *mut () = unsafe { *(p as *mut *mut ()) };
+    if !IS_ERR_OR_NULL(_T as *const ()) {
+        unsafe { kfree(_T as *const ()) };
+    }
 }
 
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2068,145 +2288,158 @@ unsafe { kfree(_T as *const ()) };
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -2219,7 +2452,7 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
@@ -2236,7 +2469,6 @@ struct public_key {
     key_eflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct public_key_signature {
@@ -2252,14 +2484,12 @@ struct public_key_signature {
     encoding: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct asymmetric_key_id {
     len: u16,
     data: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2295,13 +2525,12 @@ struct x509_certificate {
     blacklisted: bool,
 }
 
-
 #[inline(always)]
 fn __free_x509_free_certificate(p: *mut ()) {
-let _T: *mut x509_certificate = unsafe { *(p as *mut *mut x509_certificate) };
-if !IS_ERR(_T as *const ()) {
-x509_free_certificate(_T);
-}
+    let _T: *mut x509_certificate = unsafe { *(p as *mut *mut x509_certificate) };
+    if !IS_ERR(_T as *const ()) {
+        x509_free_certificate(_T);
+    }
 }
 
 #[repr(C)]
@@ -2345,907 +2574,1377 @@ struct x509_parse_context {
     akid_raw_issuer_size: u32,
 }
 
-
 /// Free an X.509 certificate
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.x509_cert_parser.x509_free_certificate")]
 extern "C" fn x509_free_certificate(cert: *mut x509_certificate) {
-if !cert.is_null() {
-unsafe { public_key_free((*cert).r#pub) };
-unsafe { public_key_signature_free((*cert).sig) };
-unsafe { kfree((*cert).issuer as *const ()) };
-unsafe { kfree((*cert).subject as *const ()) };
-unsafe { kfree((*cert).id as *const ()) };
-unsafe { kfree((*cert).skid as *const ()) };
-unsafe { kfree(cert as *const ()) };
-}
+    if !::slate_support::opaque_is_null(cert) {
+        unsafe { public_key_free((*cert).r#pub) };
+        unsafe { public_key_signature_free((*cert).sig) };
+        unsafe { kfree((*cert).issuer as *const ()) };
+        unsafe { kfree((*cert).subject as *const ()) };
+        unsafe { kfree((*cert).id as *const ()) };
+        unsafe { kfree((*cert).skid as *const ()) };
+        unsafe { kfree(cert as *const ()) };
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_x509_free_certificate_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut x509_certificate)>, *mut ()>(Some(x509_free_certificate)) };
+static mut __UNIQUE_ID_addressable_x509_free_certificate_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut x509_certificate)>, *mut ()>(
+        Some(x509_free_certificate),
+    )
+};
 
 /// Parse an X.509 certificate
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.x509_cert_parser.x509_cert_parse")]
 extern "C" fn x509_cert_parse(data: *const (), datalen: u64) -> *mut x509_certificate {
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_11: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_13: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_17: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_19: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_23: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_25: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut cert: *mut x509_certificate = core::ptr::null_mut::<x509_certificate>();
-let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(cert) as *mut _;
-let __slate_cleanup_0 = ::slate_support::Guard(&mut || __free_x509_free_certificate(__slate_cleanup_ptr_0 as *mut _));
-let mut ctx: *mut x509_parse_context = core::ptr::null_mut::<x509_parse_context>();
-let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(ctx) as *mut _;
-let __slate_cleanup_1 = ::slate_support::Guard(&mut || __free_kfree(__slate_cleanup_ptr_1 as *mut _));
-let mut ret: i64 = 0;
-let mut __v2: *mut x509_certificate;
-{
-let __obj_size: u64 = size_mul(core::mem::size_of::<x509_certificate>() as u64, 1u64);
-let mut __v3: *mut ();
-let mut __v4: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_7 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_7)
-} });
-}
-__v4 = _res;
-__v3 = __v4;
-__v2 = __v3 as *mut x509_certificate;
-}
-cert = __v2;
-if cert.is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut x509_certificate;
-}
-let mut __v8: *mut public_key;
-{
-let __obj_size: u64 = size_mul(core::mem::size_of::<public_key>() as u64, 1u64);
-let mut __v9: *mut ();
-let mut __v10: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_11 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_11)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_13 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_13)
-} });
-}
-__v10 = _res;
-__v9 = __v10;
-__v8 = __v9 as *mut public_key;
-}
-unsafe {
-(*cert).r#pub = __v8;
-}
-if unsafe { (*cert).r#pub }.is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut x509_certificate;
-}
-let mut __v14: *mut public_key_signature;
-{
-let __obj_size: u64 = size_mul(core::mem::size_of::<public_key_signature>() as u64, 1u64);
-let mut __v15: *mut ();
-let mut __v16: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_17 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_17)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_19 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_19)
-} });
-}
-__v16 = _res;
-__v15 = __v16;
-__v14 = __v15 as *mut public_key_signature;
-}
-unsafe {
-(*cert).sig = __v14;
-}
-if unsafe { (*cert).sig }.is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut x509_certificate;
-}
-let mut __v20: *mut x509_parse_context;
-let __obj_size: u64 = size_mul(core::mem::size_of::<x509_parse_context>() as u64, 1u64);
-let mut __v21: *mut ();
-let mut __v22: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_23 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_23)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_25 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_25)
-} });
-}
-__v22 = _res;
-__v21 = __v22;
-__v20 = __v21 as *mut x509_parse_context;
-ctx = __v20;
-if ctx.is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut x509_certificate;
-}
-unsafe {
-(*ctx).cert = cert;
-}
-unsafe {
-(*ctx).data = data as u64;
-}
-// Attempt to decode the certificate
-ret = (unsafe { asn1_ber_decoder(core::ptr::addr_of!(x509_decoder), ctx as *mut (), data as *const u8, datalen) }) as i64;
-if ret < 0 {
-return ERR_PTR(ret) as *mut x509_certificate;
-}
-// Decode the AuthorityKeyIdentifier
-if !unsafe { (*ctx).raw_akid }.is_null() {
-let mut __v26: i32;
-if false {
-unsafe { _printk(c"\x017X.509: AKID: %u %*phN\n".as_ptr() as *const u8, (*ctx).raw_akid_size, (*ctx).raw_akid_size, (*ctx).raw_akid) };
-}
-__v26 = 0;
-ret = (unsafe { asn1_ber_decoder(core::ptr::addr_of!(x509_akid_decoder), ctx as *mut (), (*ctx).raw_akid as *const u8, (*ctx).raw_akid_size as u64) }) as i64;
-if ret < 0 {
-let mut __v27: i32;
-while false {
-}
-__v27 = unsafe { _printk(c"\x014X.509: Couldn't decode AuthKeyIdentifier\n".as_ptr() as *const u8) };
-return ERR_PTR(ret) as *mut x509_certificate;
-}
-}
-unsafe {
-(*(*cert).r#pub).key = alloc_hooks!(kmemdup_noprof((*ctx).key, (*ctx).key_size, 3264u32));
-}
-if unsafe { (*(*cert).r#pub).key }.is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut x509_certificate;
-}
-unsafe {
-(*(*cert).r#pub).keylen = (*ctx).key_size as u32;
-}
-unsafe {
-(*(*cert).r#pub).params = alloc_hooks!(kmemdup_noprof((*ctx).params, (*ctx).params_size, 3264u32));
-}
-if unsafe { (*(*cert).r#pub).params }.is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *mut x509_certificate;
-}
-unsafe {
-(*(*cert).r#pub).paramlen = (*ctx).params_size as u32;
-}
-unsafe {
-(*(*cert).r#pub).algo = (*ctx).key_algo;
-}
-// Grab the signature bits
-ret = (unsafe { x509_get_sig_params(cert) }) as i64;
-if ret < 0 {
-return ERR_PTR(ret) as *mut x509_certificate;
-}
-// Generate cert issuer + serial number key ID
-let kid: *mut asymmetric_key_id = unsafe { asymmetric_key_generate_id((*cert).raw_serial, (*cert).raw_serial_size as u64, (*cert).raw_issuer, (*cert).raw_issuer_size as u64) };
-if IS_ERR(kid as *const ()) {
-return ERR_CAST(kid as *const ()) as *mut x509_certificate;
-}
-unsafe {
-(*cert).id = kid;
-}
-// Detect self-signed certificates
-ret = (unsafe { x509_check_for_self_signed(cert) }) as i64;
-if ret < 0 {
-return ERR_PTR(ret) as *mut x509_certificate;
-}
-return_ptr!(cert)
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_10: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_11: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_15: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_16: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_20: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_21: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut cert: *mut x509_certificate = core::ptr::null_mut::<x509_certificate>();
+    let __slate_cleanup_ptr_0 = core::ptr::addr_of_mut!(cert) as *mut _;
+    let __slate_cleanup_0 = ::slate_support::Guard(
+        &mut || __free_x509_free_certificate(__slate_cleanup_ptr_0 as *mut _),
+    );
+    let mut ctx: *mut x509_parse_context = core::ptr::null_mut::<x509_parse_context>();
+    let __slate_cleanup_ptr_1 = core::ptr::addr_of_mut!(ctx) as *mut _;
+    let __slate_cleanup_1 = ::slate_support::Guard(
+        &mut || __free_kfree(__slate_cleanup_ptr_1 as *mut _),
+    );
+    let mut kid: *mut asymmetric_key_id = core::ptr::null_mut();
+    let mut ret: i64 = 0;
+    let mut __v2: *mut x509_certificate;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<x509_certificate>() as u64,
+        1u64,
+    );
+    let mut __v3: *mut ();
+    let mut __v4: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_6 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_6)
+                }
+            },
+        );
+    }
+    __v4 = _res;
+    __v3 = __v4;
+    __v2 = __v3 as *mut x509_certificate;
+    cert = __v2;
+    if ::slate_support::opaque_is_null(cert) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut x509_certificate;
+    }
+    let mut __v7: *mut public_key;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<public_key>() as u64, 1u64);
+    let mut __v8: *mut ();
+    let mut __v9: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_10 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_10)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_11 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_11)
+                }
+            },
+        );
+    }
+    __v9 = _res;
+    __v8 = __v9;
+    __v7 = __v8 as *mut public_key;
+    unsafe {
+        (*cert).r#pub = __v7;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*cert).r#pub }) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut x509_certificate;
+    }
+    let mut __v12: *mut public_key_signature;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<public_key_signature>() as u64,
+        1u64,
+    );
+    let mut __v13: *mut ();
+    let mut __v14: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_15 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_15)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_16 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_16)
+                }
+            },
+        );
+    }
+    __v14 = _res;
+    __v13 = __v14;
+    __v12 = __v13 as *mut public_key_signature;
+    unsafe {
+        (*cert).sig = __v12;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*cert).sig }) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut x509_certificate;
+    }
+    let mut __v17: *mut x509_parse_context;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<x509_parse_context>() as u64,
+        1u64,
+    );
+    let mut __v18: *mut ();
+    let mut __v19: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_20 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_20)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_21 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_21)
+                }
+            },
+        );
+    }
+    __v19 = _res;
+    __v18 = __v19;
+    __v17 = __v18 as *mut x509_parse_context;
+    ctx = __v17;
+    if ::slate_support::opaque_is_null(ctx) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut x509_certificate;
+    }
+    unsafe {
+        (*ctx).cert = cert;
+        (*ctx).data = data as u64;
+    }
+    // Attempt to decode the certificate
+    ret = unsafe {
+        asn1_ber_decoder(
+            core::ptr::addr_of!(x509_decoder),
+            ctx as *mut (),
+            data as *const u8,
+            datalen,
+        ) as i64
+    };
+    if ret < 0 {
+        return ERR_PTR(ret) as *mut x509_certificate;
+    }
+    // Decode the AuthorityKeyIdentifier
+    if !::slate_support::opaque_is_null(unsafe { (*ctx).raw_akid }) {
+        unsafe {
+            no_printk!(
+                c"\x017X.509: AKID: %u %*phN\n".as_ptr() as *mut u8,
+                (*ctx).raw_akid_size,
+                (*ctx).raw_akid_size,
+                (*ctx).raw_akid
+            );
+        }
+        ret = unsafe {
+            asn1_ber_decoder(
+                core::ptr::addr_of!(x509_akid_decoder),
+                ctx as *mut (),
+                (*ctx).raw_akid as *const u8,
+                (*ctx).raw_akid_size as u64,
+            ) as i64
+        };
+        if ret < 0 {
+            printk!(
+                c"\x014X.509: Couldn't decode AuthKeyIdentifier\n".as_ptr() as *mut u8
+            );
+            return ERR_PTR(ret) as *mut x509_certificate;
+        }
+    }
+    let mut __v24: *mut ();
+    let mut __v25: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmemdup_noprof(
+                (*ctx).key,
+                (*ctx).key_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmemdup_noprof(
+                (*ctx).key,
+                (*ctx).key_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v25 = _res;
+    __v24 = __v25;
+    unsafe {
+        (*(*cert).r#pub).key = __v24;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*(*cert).r#pub).key }) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut x509_certificate;
+    }
+    unsafe {
+        (*(*cert).r#pub).keylen = (*ctx).key_size as u32;
+    }
+    let mut __v26: *mut ();
+    let mut __v27: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            kmemdup_noprof(
+                (*ctx).params,
+                (*ctx).params_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            kmemdup_noprof(
+                (*ctx).params,
+                (*ctx).params_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            )
+        };
+    }
+    __v27 = _res;
+    __v26 = __v27;
+    unsafe {
+        (*(*cert).r#pub).params = __v26;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*(*cert).r#pub).params }) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *mut x509_certificate;
+    }
+    unsafe {
+        (*(*cert).r#pub).paramlen = (*ctx).params_size as u32;
+        (*(*cert).r#pub).algo = (*ctx).key_algo;
+    }
+    // Grab the signature bits
+    ret = unsafe { x509_get_sig_params(cert) as i64 };
+    if ret < 0 {
+        return ERR_PTR(ret) as *mut x509_certificate;
+    }
+    // Generate cert issuer + serial number key ID
+    kid = unsafe {
+        asymmetric_key_generate_id(
+            (*cert).raw_serial,
+            (*cert).raw_serial_size as u64,
+            (*cert).raw_issuer,
+            (*cert).raw_issuer_size as u64,
+        )
+    };
+    if IS_ERR(kid as *const ()) {
+        return ERR_CAST(kid as *const ()) as *mut x509_certificate;
+    }
+    unsafe {
+        (*cert).id = kid;
+    }
+    // Detect self-signed certificates
+    ret = unsafe { x509_check_for_self_signed(cert) as i64 };
+    if ret < 0 {
+        return ERR_PTR(ret) as *mut x509_certificate;
+    }
+    return_ptr!(cert);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_x509_cert_parse_213: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64) -> *mut x509_certificate>, *mut ()>(Some(x509_cert_parse)) };
+static mut __UNIQUE_ID_addressable_x509_cert_parse_213: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64) -> *mut x509_certificate>, *mut ()>(
+        Some(x509_cert_parse),
+    )
+};
 
 /// Note an OID when we find one for later processing when we know how
 /// to interpret it.
 #[unsafe(no_mangle)]
-extern "C" fn x509_note_OID(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-unsafe {
-(*(context as *mut x509_parse_context)).last_oid = look_up_OID(value, vlen);
-}
-if ((unsafe { (*(context as *mut x509_parse_context)).last_oid }) as u32) == 106 {
-let mut buffer: __SlateAlign16<[u8; 50]> = __SlateAlign16([0u8; 50]);
-unsafe { sprint_oid(value, vlen, buffer.0.as_mut_ptr() as *mut u8, core::mem::size_of::<[u8; 50]>() as u64) };
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017X.509: Unknown OID: [%lu] %s\n".as_ptr() as *const u8, (value as u64).wrapping_sub((*(context as *mut x509_parse_context)).data), buffer.0.as_mut_ptr() as *mut u8) };
-}
-__v0 = 0;
-}
-0
+extern "C" fn x509_note_OID(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    unsafe {
+        (*ctx).last_oid = look_up_OID(value, vlen);
+    }
+    if (unsafe { (*ctx).last_oid }) == OID__NR {
+        let mut buffer: __SlateAlign16<[u8; 50]> = __SlateAlign16([0u8; 50]);
+        unsafe {
+            sprint_oid(
+                value,
+                vlen,
+                buffer.0.as_mut_ptr(),
+                core::mem::size_of::<[u8; 50]>() as u64,
+            )
+        };
+        no_printk!(
+            c"\x017X.509: Unknown OID: [%lu] %s\n".as_ptr() as *mut u8,
+            (value as u64).wrapping_sub(unsafe { (*ctx).data }),
+            buffer.0.as_mut_ptr()
+        );
+    }
+    0
 }
 
 /// Save the position of the TBS data so that we can check the signature over it
 /// later.
 #[unsafe(no_mangle)]
-extern "C" fn x509_note_tbs_certificate(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017X.509: x509_note_tbs_certificate(,%zu,%02x,%ld,%zu)!\n".as_ptr() as *const u8, hdrlen, tag as i32, (value as u64).wrapping_sub((*(context as *mut x509_parse_context)).data), vlen) };
-}
-__v0 = 0;
-unsafe {
-(*(*(context as *mut x509_parse_context)).cert).tbs = (value as *const u8).wrapping_offset(-(hdrlen as isize)) as *const ();
-}
-unsafe {
-(*(*(context as *mut x509_parse_context)).cert).tbs_size = vlen.wrapping_add(hdrlen) as u32;
-}
-0
+extern "C" fn x509_note_tbs_certificate(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    no_printk!(
+        c"\x017X.509: x509_note_tbs_certificate(,%zu,%02x,%ld,%zu)!\n".as_ptr()
+            as *mut u8,
+        hdrlen,
+        tag as i32,
+        (value as u64).wrapping_sub(unsafe { (*ctx).data }),
+        vlen
+    );
+    unsafe {
+        (*(*ctx).cert).tbs = (value as *const u8).wrapping_offset(-(hdrlen as isize))
+            as *const ();
+        (*(*ctx).cert).tbs_size = vlen.wrapping_add(hdrlen) as u32;
+    }
+    0
 }
 
 /// Record the algorithm that was used to sign this certificate.
 #[unsafe(no_mangle)]
-extern "C" fn x509_note_sig_algo(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-let mut ctx: *mut x509_parse_context = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_3: {
-'__join_1: {
-'__join_2: {
-ctx = context as *mut x509_parse_context;
-let __t0: u32 = (*ctx).last_oid as u32;
-if __t0 == 11 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha1".as_ptr() as *const u8;
-break '__join_3;
-} else {
-if __t0 == 12 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha256".as_ptr() as *const u8;
-break '__join_3;
-} else {
-if __t0 == 13 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha384".as_ptr() as *const u8;
-break '__join_3;
-} else {
-if __t0 == 14 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha512".as_ptr() as *const u8;
-break '__join_3;
-} else {
-if __t0 == 15 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha224".as_ptr() as *const u8;
-break '__join_3;
-} else {
-if __t0 == 5 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha1".as_ptr() as *const u8;
-break '__join_1;
-} else {
-if __t0 == 100 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha3-256".as_ptr() as *const u8;
-break '__join_3;
-} else {
-if __t0 == 101 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha3-384".as_ptr() as *const u8;
-break '__join_3;
-} else {
-if __t0 == 102 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha3-512".as_ptr() as *const u8;
-break '__join_3;
-} else {
-if __t0 == 6 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha224".as_ptr() as *const u8;
-break '__join_1;
-} else {
-if __t0 == 7 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha256".as_ptr() as *const u8;
-break '__join_1;
-} else {
-if __t0 == 8 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha384".as_ptr() as *const u8;
-break '__join_1;
-} else {
-if __t0 == 9 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha512".as_ptr() as *const u8;
-break '__join_1;
-} else {
-if __t0 == 97 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha3-256".as_ptr() as *const u8;
-break '__join_1;
-} else {
-if __t0 == 98 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha3-384".as_ptr() as *const u8;
-break '__join_1;
-} else {
-if __t0 == 99 {
-(*(*(*ctx).cert).sig).hash_algo = c"sha3-512".as_ptr() as *const u8;
-break '__join_1;
-} else {
-if __t0 == 78 {
-(*(*(*ctx).cert).sig).hash_algo = c"streebog256".as_ptr() as *const u8;
-break '__join_2;
-} else {
-if __t0 == 79 {
-(*(*(*ctx).cert).sig).hash_algo = c"streebog512".as_ptr() as *const u8;
-break '__join_2;
-} else {
-if __t0 == 103 {
-(*(*(*ctx).cert).sig).pkey_algo = c"mldsa44".as_ptr() as *const u8;
-} else {
-if __t0 == 104 {
-(*(*(*ctx).cert).sig).pkey_algo = c"mldsa65".as_ptr() as *const u8;
-} else {
-if __t0 == 105 {
-(*(*(*ctx).cert).sig).pkey_algo = c"mldsa87".as_ptr() as *const u8;
-} else {
-return 65i32.wrapping_neg();
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-(*(*(*ctx).cert).sig).algo_takes_data = true;
-(*(*(*ctx).cert).sig).hash_algo = c"none".as_ptr() as *const u8;
-(*(*(*ctx).cert).sig).encoding = c"raw".as_ptr() as *const u8;
-(*ctx).sig_algo = (*ctx).last_oid;
-return 0;
-}
-(*(*(*ctx).cert).sig).pkey_algo = c"ecrdsa".as_ptr() as *const u8;
-(*(*(*ctx).cert).sig).encoding = c"raw".as_ptr() as *const u8;
-(*ctx).sig_algo = (*ctx).last_oid;
-return 0;
-}
-(*(*(*ctx).cert).sig).pkey_algo = c"ecdsa".as_ptr() as *const u8;
-(*(*(*ctx).cert).sig).encoding = c"x962".as_ptr() as *const u8;
-(*ctx).sig_algo = (*ctx).last_oid;
-return 0;
-}
-(*(*(*ctx).cert).sig).pkey_algo = c"rsa".as_ptr() as *const u8;
-(*(*(*ctx).cert).sig).encoding = c"pkcs1".as_ptr() as *const u8;
-(*ctx).sig_algo = (*ctx).last_oid;
-return 0;
-}
-// Unsupported combination
+extern "C" fn x509_note_sig_algo(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    unsafe {
+        no_printk!(
+            c"\x017X.509: PubKey Algo: %u\n".as_ptr() as *mut u8,
+            (*ctx).last_oid
+        );
+    }
+    '__slate_break_1: {
+        '__slate_break_2: {
+            '__slate_break_3: {
+                match unsafe { (*ctx).last_oid } {
+                    OID_sha1WithRSAEncryption => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha1".as_ptr()
+                                as *const u8;
+                        }
+                    }
+                    OID_sha256WithRSAEncryption => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha256".as_ptr()
+                                as *const u8;
+                        }
+                    }
+                    OID_sha384WithRSAEncryption => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha384".as_ptr()
+                                as *const u8;
+                        }
+                    }
+                    OID_sha512WithRSAEncryption => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha512".as_ptr()
+                                as *const u8;
+                        }
+                    }
+                    OID_sha224WithRSAEncryption => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha224".as_ptr()
+                                as *const u8;
+                        }
+                    }
+                    OID_id_ecdsa_with_sha1 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha1".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_2;
+                    }
+                    OID_id_rsassa_pkcs1_v1_5_with_sha3_256 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha3-256".as_ptr()
+                                as *const u8;
+                        }
+                    }
+                    OID_id_rsassa_pkcs1_v1_5_with_sha3_384 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha3-384".as_ptr()
+                                as *const u8;
+                        }
+                    }
+                    OID_id_rsassa_pkcs1_v1_5_with_sha3_512 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha3-512".as_ptr()
+                                as *const u8;
+                        }
+                    }
+                    OID_id_ecdsa_with_sha224 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha224".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_2;
+                    }
+                    OID_id_ecdsa_with_sha256 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha256".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_2;
+                    }
+                    OID_id_ecdsa_with_sha384 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha384".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_2;
+                    }
+                    OID_id_ecdsa_with_sha512 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha512".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_2;
+                    }
+                    OID_id_ecdsa_with_sha3_256 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha3-256".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_2;
+                    }
+                    OID_id_ecdsa_with_sha3_384 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha3-384".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_2;
+                    }
+                    OID_id_ecdsa_with_sha3_512 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"sha3-512".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_2;
+                    }
+                    OID_gost2012Signature256 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"streebog256".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_3;
+                    }
+                    OID_gost2012Signature512 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).hash_algo = c"streebog512".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_3;
+                    }
+                    OID_id_ml_dsa_44 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).pkey_algo = c"mldsa44".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_1;
+                    }
+                    OID_id_ml_dsa_65 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).pkey_algo = c"mldsa65".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_1;
+                    }
+                    OID_id_ml_dsa_87 => {
+                        unsafe {
+                            (*(*(*ctx).cert).sig).pkey_algo = c"mldsa87".as_ptr()
+                                as *const u8;
+                        }
+                        break '__slate_break_1;
+                    }
+                    _ => {
+                        return ENOPKG.wrapping_neg(); // Unsupported combination
+                    }
+                }
+                unsafe {
+                    (*(*(*ctx).cert).sig).pkey_algo = c"rsa".as_ptr() as *const u8;
+                    (*(*(*ctx).cert).sig).encoding = c"pkcs1".as_ptr() as *const u8;
+                    (*ctx).sig_algo = (*ctx).last_oid;
+                }
+                return 0;
+            }
+            unsafe {
+                (*(*(*ctx).cert).sig).pkey_algo = c"ecrdsa".as_ptr() as *const u8;
+                (*(*(*ctx).cert).sig).encoding = c"raw".as_ptr() as *const u8;
+                (*ctx).sig_algo = (*ctx).last_oid;
+            }
+            return 0;
+        }
+        unsafe {
+            (*(*(*ctx).cert).sig).pkey_algo = c"ecdsa".as_ptr() as *const u8;
+            (*(*(*ctx).cert).sig).encoding = c"x962".as_ptr() as *const u8;
+            (*ctx).sig_algo = (*ctx).last_oid;
+        }
+        return 0;
+    }
+    unsafe {
+        (*(*(*ctx).cert).sig).algo_takes_data = true;
+        (*(*(*ctx).cert).sig).hash_algo = c"none".as_ptr() as *const u8;
+        (*(*(*ctx).cert).sig).encoding = c"raw".as_ptr() as *const u8;
+        (*ctx).sig_algo = (*ctx).last_oid;
+    }
+    0
 }
 
 /// Note the whereabouts and type of the signature.
 #[unsafe(no_mangle)]
-extern "C" fn x509_note_signature(context: *mut (), hdrlen: u64, tag: u8, mut value: *const (), mut vlen: u64) -> i32 {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017X.509: Signature: alg=%u, size=%zu\n".as_ptr() as *const u8, (*(context as *mut x509_parse_context)).last_oid as u32, vlen) };
-}
-__v0 = 0;
-// In X.509 certificates, the signature's algorithm is stored in two
-// places: inside the TBSCertificate (the data that is signed), and
-// alongside the signature.  These *must* match.
-if ((unsafe { (*(context as *mut x509_parse_context)).last_oid }) as u32) != ((unsafe { (*(context as *mut x509_parse_context)).sig_algo }) as u32) {
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x014X.509: signatureAlgorithm (%u) differs from tbsCertificate.signature (%u)\n".as_ptr() as *const u8, (*(context as *mut x509_parse_context)).last_oid as u32, (*(context as *mut x509_parse_context)).sig_algo as u32) };
-return 22i32.wrapping_neg();
-}
-let __v3: bool = (unsafe { strcmp((*(*(*(context as *mut x509_parse_context)).cert).sig).pkey_algo, c"rsa".as_ptr() as *const u8) }) == 0 || (unsafe { strcmp((*(*(*(context as *mut x509_parse_context)).cert).sig).pkey_algo, c"ecrdsa".as_ptr() as *const u8) }) == 0;
-let __v4: bool = __v3 || (unsafe { strcmp((*(*(*(context as *mut x509_parse_context)).cert).sig).pkey_algo, c"ecdsa".as_ptr() as *const u8) }) == 0;
-let __v5: bool = __v4 || (unsafe { strncmp((*(*(*(context as *mut x509_parse_context)).cert).sig).pkey_algo, c"mldsa".as_ptr() as *const u8, 5u64) }) == 0;
-if __v5 {
-// Discard the BIT STRING metadata
-if vlen < 1 || ((unsafe { *(value as *const u8) }) as i32) != 0 {
-return 74i32.wrapping_neg();
-}
-value = (unsafe { (value as *const u8).wrapping_offset(1 as isize) }) as *const ();
-vlen = vlen.wrapping_sub(1);
-}
-unsafe {
-(*(*(context as *mut x509_parse_context)).cert).raw_sig = value;
-}
-unsafe {
-(*(*(context as *mut x509_parse_context)).cert).raw_sig_size = vlen as u32;
-}
-0
+extern "C" fn x509_note_signature(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    mut value: *const (),
+    mut vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    unsafe {
+        no_printk!(
+            c"\x017X.509: Signature: alg=%u, size=%zu\n".as_ptr() as *mut u8,
+            (*ctx).last_oid,
+            vlen
+        );
+    }
+    // In X.509 certificates, the signature's algorithm is stored in two
+    // places: inside the TBSCertificate (the data that is signed), and
+    // alongside the signature.  These *must* match.
+    if unsafe { (*ctx).last_oid != (*ctx).sig_algo } {
+        unsafe {
+            printk__3!(
+                c"\x014X.509: signatureAlgorithm (%u) differs from tbsCertificate.signature (%u)\n"
+                    .as_ptr() as *mut u8,
+                (*ctx).last_oid,
+                (*ctx).sig_algo
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { strcmp((*(*(*ctx).cert).sig).pkey_algo, c"rsa".as_ptr() as *const u8) })
+        == 0
+        || (unsafe {
+            strcmp((*(*(*ctx).cert).sig).pkey_algo, c"ecrdsa".as_ptr() as *const u8)
+        }) == 0
+        || (unsafe {
+            strcmp((*(*(*ctx).cert).sig).pkey_algo, c"ecdsa".as_ptr() as *const u8)
+        }) == 0
+        || (unsafe {
+            strncmp(
+                (*(*(*ctx).cert).sig).pkey_algo,
+                c"mldsa".as_ptr() as *const u8,
+                5u64,
+            )
+        }) == 0 {
+        // Discard the BIT STRING metadata
+        if vlen < 1 || (unsafe { *(value as *const u8) as i32 }) != 0 {
+            return EBADMSG.wrapping_neg();
+        }
+        value = unsafe { (value as *const u8).wrapping_offset(1 as isize) as *const () };
+        vlen = vlen.wrapping_sub(1);
+    }
+    unsafe {
+        (*(*ctx).cert).raw_sig = value;
+        (*(*ctx).cert).raw_sig_size = vlen as u32;
+    }
+    0
 }
 
 /// Note the certificate serial number
 #[unsafe(no_mangle)]
-extern "C" fn x509_note_serial(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-unsafe {
-(*(*(context as *mut x509_parse_context)).cert).raw_serial = value;
-}
-unsafe {
-(*(*(context as *mut x509_parse_context)).cert).raw_serial_size = vlen as u32;
-}
-0
+extern "C" fn x509_note_serial(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    unsafe {
+        (*(*ctx).cert).raw_serial = value;
+        (*(*ctx).cert).raw_serial_size = vlen as u32;
+    }
+    0
 }
 
 /// Note some of the name segments from which we'll fabricate a name.
 #[unsafe(no_mangle)]
-extern "C" fn x509_extract_name_segment(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-match (unsafe { (*(context as *mut x509_parse_context)).last_oid }) as u32 {
-47 => {
-unsafe {
-(*(context as *mut x509_parse_context)).cn_size = vlen as u8;
-}
-unsafe {
-(*(context as *mut x509_parse_context)).cn_offset = (value as u64).wrapping_sub((*(context as *mut x509_parse_context)).data) as u16;
-}
-}
-52 => {
-unsafe {
-(*(context as *mut x509_parse_context)).o_size = vlen as u8;
-}
-unsafe {
-(*(context as *mut x509_parse_context)).o_offset = (value as u64).wrapping_sub((*(context as *mut x509_parse_context)).data) as u16;
-}
-}
-18 => {
-unsafe {
-(*(context as *mut x509_parse_context)).email_size = vlen as u8;
-}
-unsafe {
-(*(context as *mut x509_parse_context)).email_offset = (value as u64).wrapping_sub((*(context as *mut x509_parse_context)).data) as u16;
-}
-}
-_ => {
-}
-}
-0
+extern "C" fn x509_extract_name_segment(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    match unsafe { (*ctx).last_oid } {
+        OID_commonName => {
+            unsafe {
+                (*ctx).cn_size = vlen as u8;
+                (*ctx).cn_offset = (value as u64).wrapping_sub((*ctx).data) as u16;
+            }
+        }
+        OID_organizationName => {
+            unsafe {
+                (*ctx).o_size = vlen as u8;
+                (*ctx).o_offset = (value as u64).wrapping_sub((*ctx).data) as u16;
+            }
+        }
+        OID_email_address => {
+            unsafe {
+                (*ctx).email_size = vlen as u8;
+                (*ctx).email_offset = (value as u64).wrapping_sub((*ctx).data) as u16;
+            }
+        }
+        _ => {}
+    }
+    0
 }
 
 /// Fabricate and save the issuer and subject names
-fn x509_fabricate_name(ctx: *mut x509_parse_context, hdrlen: u64, tag: u8, _name: *mut *mut u8, vlen: u64) -> i32 {
-let mut __slate_compound_18: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_20: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_21: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_23: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_24: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_26: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut _old_1: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old_1) as *mut *mut alloc_tag;
-let mut _res_1: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut () = core::ptr::addr_of_mut!(_res_1) as *mut *mut ();
-let mut __v8: bool = unsafe { core::mem::zeroed() };
-let mut __v9: bool = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut buffer: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut *mut u8 = core::ptr::addr_of_mut!(buffer) as *mut *mut u8;
-let mut namesize: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u64 = core::ptr::addr_of_mut!(namesize) as *mut u64;
-let mut data: *const () = unsafe { core::mem::zeroed() };
-let mut name: core::mem::MaybeUninit<*const ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *const () = core::ptr::addr_of_mut!(name) as *mut *const ();
-unsafe {
-let __slate_auto_bytes_4 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-data = (*ctx).data as *const ();
-let __slate_auto_bytes_5 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-if !unsafe { *_name }.is_null() {
-return 22i32.wrapping_neg();
-} else {
-'__join_0: {
-// Empty name string if no material
-if (*ctx).cn_size == 0 && (*ctx).o_size == 0 && (*ctx).email_size == 0 {
-let __slate_auto_bytes_3 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_10 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_11 = _kzalloc_noprof(1u64, 3264u32, *{
-__slate_compound_24 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_24)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_11 = _kzalloc_noprof(1u64, 3264u32, *{
-__slate_compound_26 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_26)
-});
-}
-*__slate_slot_14 = *__slate_slot_11 as *mut u8;
-if (*__slate_slot_14).is_null() {
-return 12i32.wrapping_neg();
-}
-} else {
-if (*ctx).cn_size != 0 && (*ctx).o_size != 0 {
-// Consider combining O and CN, but use only the CN if it is
-// prefixed by the O, or a significant portion thereof.
-*__slate_slot_15 = (*ctx).cn_size as u64;
-*__slate_slot_17 = (data as *const u8).wrapping_offset(((*ctx).cn_offset as i32) as isize) as *const ();
-if ((*ctx).cn_size as i32) >= ((*ctx).o_size as i32) {
-__v9 = memcmp((data as *const u8).wrapping_offset(((*ctx).cn_offset as i32) as isize) as *const (), (data as *const u8).wrapping_offset(((*ctx).o_offset as i32) as isize) as *const (), (*ctx).o_size as u64) == 0;
-} else {
-__v9 = false;
-}
-if !__v9 {
-if ((*ctx).cn_size as i32) >= 7 && ((*ctx).o_size as i32) >= 7 {
-__v8 = memcmp((data as *const u8).wrapping_offset(((*ctx).cn_offset as i32) as isize) as *const (), (data as *const u8).wrapping_offset(((*ctx).o_offset as i32) as isize) as *const (), 7u64) == 0;
-} else {
-__v8 = false;
-}
-if !__v8 {
-let __slate_auto_bytes_2 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_4 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_5 = _kmalloc_noprof(((*ctx).o_size as i32).wrapping_add(2).wrapping_add((*ctx).cn_size as i32).wrapping_add(1) as u64, 3264u32, *{
-__slate_compound_21 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_21)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_5 = _kmalloc_noprof(((*ctx).o_size as i32).wrapping_add(2).wrapping_add((*ctx).cn_size as i32).wrapping_add(1) as u64, 3264u32, *{
-__slate_compound_23 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_23)
-});
-}
-*__slate_slot_14 = *__slate_slot_5 as *mut u8;
-if (*__slate_slot_14).is_null() {
-return 12i32.wrapping_neg();
-} else {
-memcpy(*__slate_slot_14 as *mut (), (data as *const u8).wrapping_offset(((*ctx).o_offset as i32) as isize) as *const (), (*ctx).o_size as u64);
-*(*__slate_slot_14).wrapping_offset(((*ctx).o_size as i32).wrapping_add(0) as isize) = 58;
-*(*__slate_slot_14).wrapping_offset(((*ctx).o_size as i32).wrapping_add(1) as isize) = 32;
-memcpy((*__slate_slot_14).wrapping_offset(((*ctx).o_size as i32) as isize).wrapping_offset(2 as isize) as *mut (), (data as *const u8).wrapping_offset(((*ctx).cn_offset as i32) as isize) as *const (), (*ctx).cn_size as u64);
-*(*__slate_slot_14).wrapping_offset(((*ctx).o_size as i32).wrapping_add(2).wrapping_add((*ctx).cn_size as i32) as isize) = 0;
-break '__join_0;
-}
-}
-}
-} else {
-if (*ctx).cn_size != 0 {
-*__slate_slot_15 = (*ctx).cn_size as u64;
-*__slate_slot_17 = (data as *const u8).wrapping_offset(((*ctx).cn_offset as i32) as isize) as *const ();
-} else {
-if (*ctx).o_size != 0 {
-*__slate_slot_15 = (*ctx).o_size as u64;
-*__slate_slot_17 = (data as *const u8).wrapping_offset(((*ctx).o_offset as i32) as isize) as *const ();
-} else {
-*__slate_slot_15 = (*ctx).email_size as u64;
-*__slate_slot_17 = (data as *const u8).wrapping_offset(((*ctx).email_offset as i32) as isize) as *const ();
-}
-}
-}
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_0 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_1 = _kmalloc_noprof((*__slate_slot_15).wrapping_add(1), 3264u32, *{
-__slate_compound_18 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_18)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_1 = _kmalloc_noprof((*__slate_slot_15).wrapping_add(1), 3264u32, *{
-__slate_compound_20 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_20)
-});
-}
-*__slate_slot_14 = *__slate_slot_1 as *mut u8;
-if (*__slate_slot_14).is_null() {
-return 12i32.wrapping_neg();
-} else {
-memcpy(*__slate_slot_14 as *mut (), *__slate_slot_17, *__slate_slot_15);
-*(*__slate_slot_14).wrapping_offset(*__slate_slot_15 as isize) = 0;
-}
-}
-}
-*_name = *__slate_slot_14;
-(*ctx).cn_size = 0;
-(*ctx).o_size = 0;
-(*ctx).email_size = 0;
-return 0;
-}
-}
+fn x509_fabricate_name(
+    ctx: *mut x509_parse_context,
+    hdrlen: u64,
+    tag: u8,
+    _name: *mut *mut u8,
+    vlen: u64,
+) -> i32 {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_11: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_12: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut name: *const () = core::ptr::null();
+    let data: *const () = unsafe { (*ctx).data as *const () };
+    let mut namesize: u64 = 0;
+    let mut buffer: *mut u8 = core::ptr::null_mut();
+    if !::slate_support::opaque_is_null(unsafe { *_name }) {
+        return EINVAL.wrapping_neg();
+    }
+    // Empty name string if no material
+    '__slate_break_0: {
+        if (unsafe { (*ctx).cn_size }) == 0 && (unsafe { (*ctx).o_size }) == 0
+            && (unsafe { (*ctx).email_size }) == 0 {
+            let mut __v1: *mut ();
+            let mut __v2: *mut ();
+            let mut _res: *mut () = core::ptr::null_mut();
+            if mem_alloc_profiling_enabled() {
+                let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                _old = core::ptr::null_mut::<alloc_tag>();
+                _res = _kzalloc_noprof(
+                    1u64,
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                    unsafe {
+                        *{
+                            __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                            core::ptr::addr_of_mut!(__slate_compound_3)
+                        }
+                    },
+                );
+                alloc_tag_restore!();
+            } else {
+                _res = _kzalloc_noprof(
+                    1u64,
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                    unsafe {
+                        *{
+                            __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                            core::ptr::addr_of_mut!(__slate_compound_4)
+                        }
+                    },
+                );
+            }
+            __v2 = _res;
+            __v1 = __v2;
+            buffer = __v1 as *mut u8;
+            if ::slate_support::opaque_is_null(buffer) {
+                return ENOMEM.wrapping_neg();
+            }
+        } else {
+            if (unsafe { (*ctx).cn_size }) != 0 && (unsafe { (*ctx).o_size }) != 0 {
+                // Consider combining O and CN, but use only the CN if it is
+                // prefixed by the O, or a significant portion thereof.
+                namesize = unsafe { (*ctx).cn_size as u64 };
+                name = unsafe {
+                    (data as *const u8).wrapping_offset((*ctx).cn_offset as isize)
+                        as *const ()
+                };
+                if !((unsafe { ((*ctx).cn_size as i32) >= ((*ctx).o_size as i32) })
+                    && (unsafe {
+                        memcmp(
+                            (data as *const u8)
+                                .wrapping_offset((*ctx).cn_offset as isize) as *const (),
+                            (data as *const u8).wrapping_offset((*ctx).o_offset as isize)
+                                as *const (),
+                            (*ctx).o_size as u64,
+                        )
+                    }) == 0) {
+                    if !((unsafe { (*ctx).cn_size as i32 }) >= 7
+                        && (unsafe { (*ctx).o_size as i32 }) >= 7
+                        && (unsafe {
+                            memcmp(
+                                (data as *const u8)
+                                    .wrapping_offset((*ctx).cn_offset as isize) as *const (),
+                                (data as *const u8)
+                                    .wrapping_offset((*ctx).o_offset as isize) as *const (),
+                                7u64,
+                            )
+                        }) == 0) {
+                        let mut __v5: *mut ();
+                        let mut __v6: *mut ();
+                        let mut _res: *mut () = core::ptr::null_mut();
+                        if mem_alloc_profiling_enabled() {
+                            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                            _old = core::ptr::null_mut::<alloc_tag>();
+                            _res = unsafe {
+                                _kmalloc_noprof(
+                                    ((*ctx).o_size as i32)
+                                        .wrapping_add(2)
+                                        .wrapping_add((*ctx).cn_size as i32)
+                                        .wrapping_add(1) as u64,
+                                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                                    *{
+                                        __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                                        core::ptr::addr_of_mut!(__slate_compound_7)
+                                    },
+                                )
+                            };
+                            alloc_tag_restore!();
+                        } else {
+                            _res = unsafe {
+                                _kmalloc_noprof(
+                                    ((*ctx).o_size as i32)
+                                        .wrapping_add(2)
+                                        .wrapping_add((*ctx).cn_size as i32)
+                                        .wrapping_add(1) as u64,
+                                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                                    *{
+                                        __slate_compound_8 = __SlateRecord_slab_h_532 {};
+                                        core::ptr::addr_of_mut!(__slate_compound_8)
+                                    },
+                                )
+                            };
+                        }
+                        __v6 = _res;
+                        __v5 = __v6;
+                        buffer = __v5 as *mut u8;
+                        if ::slate_support::opaque_is_null(buffer) {
+                            return ENOMEM.wrapping_neg();
+                        }
+                        unsafe {
+                            memcpy(
+                                buffer as *mut (),
+                                (data as *const u8)
+                                    .wrapping_offset((*ctx).o_offset as isize) as *const (),
+                                (*ctx).o_size as u64,
+                            )
+                        };
+                        unsafe {
+                            *buffer
+                                .wrapping_offset(
+                                    ((*ctx).o_size as i32).wrapping_add(0) as isize,
+                                ) = b':';
+                            *buffer
+                                .wrapping_offset(
+                                    ((*ctx).o_size as i32).wrapping_add(1) as isize,
+                                ) = b' ';
+                        }
+                        unsafe {
+                            memcpy(
+                                buffer
+                                    .wrapping_offset((*ctx).o_size as isize)
+                                    .wrapping_offset(2 as isize) as *mut (),
+                                (data as *const u8)
+                                    .wrapping_offset((*ctx).cn_offset as isize) as *const (),
+                                (*ctx).cn_size as u64,
+                            )
+                        };
+                        unsafe {
+                            *buffer
+                                .wrapping_offset(
+                                    ((*ctx).o_size as i32)
+                                        .wrapping_add(2)
+                                        .wrapping_add((*ctx).cn_size as i32) as isize,
+                                ) = 0;
+                        }
+                        break '__slate_break_0;
+                    }
+                }
+            } else {
+                if (unsafe { (*ctx).cn_size }) != 0 {
+                    namesize = unsafe { (*ctx).cn_size as u64 };
+                    name = unsafe {
+                        (data as *const u8).wrapping_offset((*ctx).cn_offset as isize)
+                            as *const ()
+                    };
+                } else {
+                    if (unsafe { (*ctx).o_size }) != 0 {
+                        namesize = unsafe { (*ctx).o_size as u64 };
+                        name = unsafe {
+                            (data as *const u8).wrapping_offset((*ctx).o_offset as isize)
+                                as *const ()
+                        };
+                    } else {
+                        namesize = unsafe { (*ctx).email_size as u64 };
+                        name = unsafe {
+                            (data as *const u8)
+                                .wrapping_offset((*ctx).email_offset as isize) as *const ()
+                        };
+                    }
+                }
+            }
+            let mut __v9: *mut ();
+            let mut __v10: *mut ();
+            let mut _res: *mut () = core::ptr::null_mut();
+            if mem_alloc_profiling_enabled() {
+                let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                _old = core::ptr::null_mut::<alloc_tag>();
+                _res = _kmalloc_noprof(
+                    namesize.wrapping_add(1),
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                    unsafe {
+                        *{
+                            __slate_compound_11 = __SlateRecord_slab_h_532 {};
+                            core::ptr::addr_of_mut!(__slate_compound_11)
+                        }
+                    },
+                );
+                alloc_tag_restore!();
+            } else {
+                _res = _kmalloc_noprof(
+                    namesize.wrapping_add(1),
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                    unsafe {
+                        *{
+                            __slate_compound_12 = __SlateRecord_slab_h_532 {};
+                            core::ptr::addr_of_mut!(__slate_compound_12)
+                        }
+                    },
+                );
+            }
+            __v10 = _res;
+            __v9 = __v10;
+            buffer = __v9 as *mut u8;
+            if ::slate_support::opaque_is_null(buffer) {
+                return ENOMEM.wrapping_neg();
+            }
+            unsafe { memcpy(buffer as *mut (), name, namesize) };
+            unsafe {
+                *buffer.wrapping_offset(namesize as isize) = 0;
+            }
+        }
+    }
+    unsafe {
+        *_name = buffer;
+        (*ctx).cn_size = 0;
+        (*ctx).o_size = 0;
+        (*ctx).email_size = 0;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn x509_note_issuer(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
-unsafe {
-(*(*ctx).cert).raw_issuer = value;
-}
-unsafe {
-(*(*ctx).cert).raw_issuer_size = vlen as u32;
-}
-if unsafe { *((*(*(*ctx).cert).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(2 as isize) }.is_null() {
-let kid: *mut asymmetric_key_id = unsafe { asymmetric_key_generate_id(value, vlen, b"\0".as_ptr() as *const (), 0u64) };
-if IS_ERR(kid as *const ()) {
-return PTR_ERR(kid as *const ()) as i32;
-}
-unsafe {
-*((*(*(*ctx).cert).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(2 as isize) = kid;
-}
-}
-x509_fabricate_name(ctx, hdrlen, tag, unsafe { core::ptr::addr_of_mut!((*(*ctx).cert).issuer) }, vlen)
+extern "C" fn x509_note_issuer(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    let mut kid: *mut asymmetric_key_id = core::ptr::null_mut();
+    unsafe {
+        (*(*ctx).cert).raw_issuer = value;
+        (*(*ctx).cert).raw_issuer_size = vlen as u32;
+    }
+    if ::slate_support::opaque_is_null(
+        unsafe {
+            *(*(*(*ctx).cert).sig).auth_ids.as_mut_ptr().wrapping_offset(2 as isize)
+        },
+    ) {
+        kid = unsafe {
+            asymmetric_key_generate_id(value, vlen, b"\0".as_ptr() as *const (), 0u64)
+        };
+        if IS_ERR(kid as *const ()) {
+            return PTR_ERR(kid as *const ()) as i32;
+        }
+        unsafe {
+            *(*(*(*ctx).cert).sig).auth_ids.as_mut_ptr().wrapping_offset(2 as isize) = kid;
+        }
+    }
+    x509_fabricate_name(
+        ctx,
+        hdrlen,
+        tag,
+        unsafe { core::ptr::addr_of_mut!((*(*ctx).cert).issuer) },
+        vlen,
+    )
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn x509_note_subject(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
-unsafe {
-(*(*ctx).cert).raw_subject = value;
-}
-unsafe {
-(*(*ctx).cert).raw_subject_size = vlen as u32;
-}
-x509_fabricate_name(ctx, hdrlen, tag, unsafe { core::ptr::addr_of_mut!((*(*ctx).cert).subject) }, vlen)
+extern "C" fn x509_note_subject(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    unsafe {
+        (*(*ctx).cert).raw_subject = value;
+        (*(*ctx).cert).raw_subject_size = vlen as u32;
+    }
+    x509_fabricate_name(
+        ctx,
+        hdrlen,
+        tag,
+        unsafe { core::ptr::addr_of_mut!((*(*ctx).cert).subject) },
+        vlen,
+    )
 }
 
 /// Extract the parameters for the public key
 #[unsafe(no_mangle)]
-extern "C" fn x509_note_params(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-// AlgorithmIdentifier is used three times in the x509, we should skip
-// first and ignore third, using second one which is after subject and
-// before subjectPublicKey.
-if unsafe { (*(*(context as *mut x509_parse_context)).cert).raw_subject }.is_null() || !unsafe { (*(context as *mut x509_parse_context)).key }.is_null() {
-return 0;
-}
-unsafe {
-(*(context as *mut x509_parse_context)).params = (value as *const u8).wrapping_offset(-(hdrlen as isize)) as *const ();
-}
-unsafe {
-(*(context as *mut x509_parse_context)).params_size = vlen.wrapping_add(hdrlen);
-}
-0
+extern "C" fn x509_note_params(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    // AlgorithmIdentifier is used three times in the x509, we should skip
+    // first and ignore third, using second one which is after subject and
+    // before subjectPublicKey.
+    if ::slate_support::opaque_is_null(unsafe { (*(*ctx).cert).raw_subject })
+        || !::slate_support::opaque_is_null(unsafe { (*ctx).key }) {
+        return 0;
+    }
+    unsafe {
+        (*ctx).params = (value as *const u8).wrapping_offset(-(hdrlen as isize))
+            as *const ();
+        (*ctx).params_size = vlen.wrapping_add(hdrlen);
+    }
+    0
 }
 
 /// Extract the data for the public key algorithm
 #[unsafe(no_mangle)]
-extern "C" fn x509_extract_key_data(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-let mut oid: u32 = 0;
-unsafe {
-(*(context as *mut x509_parse_context)).key_algo = (*(context as *mut x509_parse_context)).last_oid;
-}
-match (unsafe { (*(context as *mut x509_parse_context)).last_oid }) as u32 {
-10 => {
-unsafe {
-(*(*(*(context as *mut x509_parse_context)).cert).r#pub).pkey_algo = c"rsa".as_ptr() as *const u8;
-}
-}
-74 | 75 => {
-unsafe {
-(*(*(*(context as *mut x509_parse_context)).cert).r#pub).pkey_algo = c"ecrdsa".as_ptr() as *const u8;
-}
-}
-2 => {
-if (unsafe { parse_OID((*(context as *mut x509_parse_context)).params, (*(context as *mut x509_parse_context)).params_size, core::ptr::addr_of_mut!(oid)) }) != 0 {
-return 74i32.wrapping_neg();
-}
-match oid as u32 {
-3 => {
-unsafe {
-(*(*(*(context as *mut x509_parse_context)).cert).r#pub).pkey_algo = c"ecdsa-nist-p192".as_ptr() as *const u8;
-}
-}
-4 => {
-unsafe {
-(*(*(*(context as *mut x509_parse_context)).cert).r#pub).pkey_algo = c"ecdsa-nist-p256".as_ptr() as *const u8;
-}
-}
-41 => {
-unsafe {
-(*(*(*(context as *mut x509_parse_context)).cert).r#pub).pkey_algo = c"ecdsa-nist-p384".as_ptr() as *const u8;
-}
-}
-42 => {
-unsafe {
-(*(*(*(context as *mut x509_parse_context)).cert).r#pub).pkey_algo = c"ecdsa-nist-p521".as_ptr() as *const u8;
-}
-}
-_ => {
-return 65i32.wrapping_neg();
-}
-}
-}
-103 => {
-unsafe {
-(*(*(*(context as *mut x509_parse_context)).cert).r#pub).pkey_algo = c"mldsa44".as_ptr() as *const u8;
-}
-}
-104 => {
-unsafe {
-(*(*(*(context as *mut x509_parse_context)).cert).r#pub).pkey_algo = c"mldsa65".as_ptr() as *const u8;
-}
-}
-105 => {
-unsafe {
-(*(*(*(context as *mut x509_parse_context)).cert).r#pub).pkey_algo = c"mldsa87".as_ptr() as *const u8;
-}
-}
-_ => {
-return 65i32.wrapping_neg();
-}
-}
-// Discard the BIT STRING metadata
-if vlen < 1 || ((unsafe { *(value as *const u8) }) as i32) != 0 {
-return 74i32.wrapping_neg();
-}
-unsafe {
-(*(context as *mut x509_parse_context)).key = (value as *const u8).wrapping_offset(1 as isize) as *const ();
-}
-unsafe {
-(*(context as *mut x509_parse_context)).key_size = vlen.wrapping_sub(1);
-}
-0
+extern "C" fn x509_extract_key_data(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    let mut oid: u32 = 0;
+    unsafe {
+        (*ctx).key_algo = (*ctx).last_oid;
+    }
+    match unsafe { (*ctx).last_oid } {
+        OID_rsaEncryption => {
+            unsafe {
+                (*(*(*ctx).cert).r#pub).pkey_algo = c"rsa".as_ptr() as *const u8;
+            }
+        }
+        OID_gost2012PKey256 | OID_gost2012PKey512 => {
+            unsafe {
+                (*(*(*ctx).cert).r#pub).pkey_algo = c"ecrdsa".as_ptr() as *const u8;
+            }
+        }
+        OID_id_ecPublicKey => {
+            if (unsafe {
+                parse_OID(
+                    (*ctx).params,
+                    (*ctx).params_size,
+                    core::ptr::addr_of_mut!(oid),
+                )
+            }) != 0 {
+                return EBADMSG.wrapping_neg();
+            }
+            match oid {
+                OID_id_prime192v1 => {
+                    unsafe {
+                        (*(*(*ctx).cert).r#pub).pkey_algo = c"ecdsa-nist-p192".as_ptr()
+                            as *const u8;
+                    }
+                }
+                OID_id_prime256v1 => {
+                    unsafe {
+                        (*(*(*ctx).cert).r#pub).pkey_algo = c"ecdsa-nist-p256".as_ptr()
+                            as *const u8;
+                    }
+                }
+                OID_id_ansip384r1 => {
+                    unsafe {
+                        (*(*(*ctx).cert).r#pub).pkey_algo = c"ecdsa-nist-p384".as_ptr()
+                            as *const u8;
+                    }
+                }
+                OID_id_ansip521r1 => {
+                    unsafe {
+                        (*(*(*ctx).cert).r#pub).pkey_algo = c"ecdsa-nist-p521".as_ptr()
+                            as *const u8;
+                    }
+                }
+                _ => {
+                    return ENOPKG.wrapping_neg();
+                }
+            }
+        }
+        OID_id_ml_dsa_44 => {
+            unsafe {
+                (*(*(*ctx).cert).r#pub).pkey_algo = c"mldsa44".as_ptr() as *const u8;
+            }
+        }
+        OID_id_ml_dsa_65 => {
+            unsafe {
+                (*(*(*ctx).cert).r#pub).pkey_algo = c"mldsa65".as_ptr() as *const u8;
+            }
+        }
+        OID_id_ml_dsa_87 => {
+            unsafe {
+                (*(*(*ctx).cert).r#pub).pkey_algo = c"mldsa87".as_ptr() as *const u8;
+            }
+        }
+        _ => {
+            return ENOPKG.wrapping_neg();
+        }
+    }
+    // Discard the BIT STRING metadata
+    if vlen < 1 || (unsafe { *(value as *const u8) as i32 }) != 0 {
+        return EBADMSG.wrapping_neg();
+    }
+    unsafe {
+        (*ctx).key = (value as *const u8).wrapping_offset(1 as isize) as *const ();
+        (*ctx).key_size = vlen.wrapping_sub(1);
+    }
+    0
 }
 
 // The keyIdentifier in AuthorityKeyIdentifier SEQUENCE is tag(CONT,PRIM,0)
 /// Process certificate extensions that are used to qualify the certificate.
 #[unsafe(no_mangle)]
-extern "C" fn x509_process_extension(context: *mut (), hdrlen: u64, tag: u8, value: *const (), mut vlen: u64) -> i32 {
-let mut kid: *mut asymmetric_key_id = unsafe { core::mem::zeroed() };
-let mut v: *const u8 = value as *const u8;
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017X.509: Extension: %u\n".as_ptr() as *const u8, (*(context as *mut x509_parse_context)).last_oid as u32) };
-}
-__v0 = 0;
-if ((unsafe { (*(context as *mut x509_parse_context)).last_oid }) as u32) == 60 {
-// Get hold of the key fingerprint
-if !unsafe { (*(*(context as *mut x509_parse_context)).cert).skid }.is_null() || vlen < 3 {
-return 74i32.wrapping_neg();
-}
-if ((unsafe { *v.wrapping_offset(0 as isize) }) as i32) != 4 || (((unsafe { *v.wrapping_offset(1 as isize) }) as i32) as u64) != vlen.wrapping_sub(2) {
-return 74i32.wrapping_neg();
-}
-let __v1: *const u8 = v;
-v = __v1.wrapping_offset(2 as isize);
-vlen = vlen.wrapping_sub(2);
-unsafe {
-(*(*(context as *mut x509_parse_context)).cert).raw_skid_size = vlen as u32;
-}
-unsafe {
-(*(*(context as *mut x509_parse_context)).cert).raw_skid = v as *const ();
-}
-kid = unsafe { asymmetric_key_generate_id(v as *const (), vlen, b"\0".as_ptr() as *const (), 0u64) };
-if IS_ERR(kid as *const ()) {
-return PTR_ERR(kid as *const ()) as i32;
-}
-unsafe {
-(*(*(context as *mut x509_parse_context)).cert).skid = kid;
-}
-let mut __v5: i32;
-if false {
-unsafe { _printk(c"\x017X.509: subjkeyid %*phN\n".as_ptr() as *const u8, (*kid).len as i32, core::ptr::addr_of_mut!((*kid).data) as *mut u8) };
-}
-__v5 = 0;
-return 0;
-}
-if ((unsafe { (*(context as *mut x509_parse_context)).last_oid }) as u32) == 61 {
-// Get hold of the keyUsage bit string
-// v[1] is the encoding size
-//       (Expect either 0x02 or 0x03, making it 1 or 2 bytes)
-// v[2] is the number of unused bits in the bit string
-//       (If >= 3 keyCertSign is missing when v[1] = 0x02)
-// v[3] and possibly v[4] contain the bit string
-//
-// From RFC 5280 4.2.1.3:
-//   0x04 is where keyCertSign lands in this bit string
-//   0x80 is where digitalSignature lands in this bit string
-if vlen < 4 {
-return 74i32.wrapping_neg();
-}
-if ((unsafe { *v.wrapping_offset(0 as isize) }) as i32) != 3 {
-return 74i32.wrapping_neg();
-}
-if ((unsafe { *v.wrapping_offset(2 as isize) }) as i32) >= 8 {
-return 74i32.wrapping_neg();
-}
-if ((unsafe { *v.wrapping_offset(3 as isize) }) as i32) & 128 != 0 {
-let __v6: *mut public_key = unsafe { (*(*(context as *mut x509_parse_context)).cert).r#pub };
-unsafe {
-(*__v6).key_eflags = (*__v6).key_eflags | 2u64;
-}
-}
-if ((unsafe { *v.wrapping_offset(1 as isize) }) as i32) == 2 && ((unsafe { *v.wrapping_offset(2 as isize) }) as i32) <= 2 && ((unsafe { *v.wrapping_offset(3 as isize) }) as i32) & 4 != 0 {
-let __v9: *mut public_key = unsafe { (*(*(context as *mut x509_parse_context)).cert).r#pub };
-unsafe {
-(*__v9).key_eflags = (*__v9).key_eflags | 4u64;
-}
-} else {
-if vlen > 4 && ((unsafe { *v.wrapping_offset(1 as isize) }) as i32) == 3 && ((unsafe { *v.wrapping_offset(3 as isize) }) as i32) & 4 != 0 {
-let __v12: *mut public_key = unsafe { (*(*(context as *mut x509_parse_context)).cert).r#pub };
-unsafe {
-(*__v12).key_eflags = (*__v12).key_eflags | 4u64;
-}
-}
-}
-return 0;
-}
-if ((unsafe { (*(context as *mut x509_parse_context)).last_oid }) as u32) == 67 {
-// Get hold of the CA key fingerprint
-unsafe {
-(*(context as *mut x509_parse_context)).raw_akid = v as *const ();
-}
-unsafe {
-(*(context as *mut x509_parse_context)).raw_akid_size = vlen as u32;
-}
-return 0;
-}
-if ((unsafe { (*(context as *mut x509_parse_context)).last_oid }) as u32) == 64 {
-// Get hold of the basicConstraints
-// v[1] is the encoding size
-// 	(Expect 0x00 for empty SEQUENCE with CA:FALSE, or
-// 	0x03 or greater for non-empty SEQUENCE)
-// v[2] is the encoding type
-// 	(Expect an ASN1_BOOL for the CA)
-// v[3] is the length of the ASN1_BOOL
-// 	(Expect 1 for a single byte boolean)
-// v[4] is the contents of the ASN1_BOOL
-// 	(Expect 0xFF if the CA is TRUE)
-// vlen should match the entire extension size
-if vlen < 2 {
-return 74i32.wrapping_neg();
-}
-if ((unsafe { *v.wrapping_offset(0 as isize) }) as i32) != 32 | 16 {
-return 74i32.wrapping_neg();
-}
-if (((unsafe { *v.wrapping_offset(1 as isize) }) as i32) as u64) != vlen.wrapping_sub(2) {
-return 74i32.wrapping_neg();
-}
-// Empty SEQUENCE means CA:FALSE (default value omitted per DER)
-if ((unsafe { *v.wrapping_offset(1 as isize) }) as i32) == 0 {
-return 0;
-}
-if vlen >= 5 && ((unsafe { *v.wrapping_offset(2 as isize) }) as i32) == 1 && ((unsafe { *v.wrapping_offset(3 as isize) }) as i32) == 1 && ((unsafe { *v.wrapping_offset(4 as isize) }) as i32) == 255 {
-let __v15: *mut public_key = unsafe { (*(*(context as *mut x509_parse_context)).cert).r#pub };
-unsafe {
-(*__v15).key_eflags = (*__v15).key_eflags | 1u64;
-}
-} else {
-return 74i32.wrapping_neg();
-}
-return 0;
-}
-0
+extern "C" fn x509_process_extension(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    mut vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    let mut kid: *mut asymmetric_key_id = core::ptr::null_mut();
+    let mut v: *const u8 = value as *const u8;
+    unsafe {
+        no_printk!(c"\x017X.509: Extension: %u\n".as_ptr() as *mut u8, (*ctx).last_oid);
+    }
+    if (unsafe { (*ctx).last_oid }) == OID_subjectKeyIdentifier {
+        // Get hold of the key fingerprint
+        if !::slate_support::opaque_is_null(unsafe { (*(*ctx).cert).skid }) || vlen < 3 {
+            return EBADMSG.wrapping_neg();
+        }
+        if (unsafe { *v.wrapping_offset(0 as isize) as i32 }) != (ASN1_OTS as i32)
+            || (unsafe { *v.wrapping_offset(1 as isize) as u64 })
+                != vlen.wrapping_sub(2) {
+            return EBADMSG.wrapping_neg();
+        }
+        v = v.wrapping_offset(2 as isize);
+        vlen = vlen.wrapping_sub(2);
+        unsafe {
+            (*(*ctx).cert).raw_skid_size = vlen as u32;
+            (*(*ctx).cert).raw_skid = v as *const ();
+        }
+        kid = unsafe {
+            asymmetric_key_generate_id(
+                v as *const (),
+                vlen,
+                b"\0".as_ptr() as *const (),
+                0u64,
+            )
+        };
+        if IS_ERR(kid as *const ()) {
+            return PTR_ERR(kid as *const ()) as i32;
+        }
+        unsafe {
+            (*(*ctx).cert).skid = kid;
+            no_printk!(
+                c"\x017X.509: subjkeyid %*phN\n".as_ptr() as *mut u8,
+                (*kid).len as i32,
+                core::ptr::addr_of_mut!((*kid).data) as *mut u8
+            );
+        }
+        return 0;
+    }
+    if (unsafe { (*ctx).last_oid }) == OID_keyUsage {
+        // Get hold of the keyUsage bit string
+        // v[1] is the encoding size
+        //       (Expect either 0x02 or 0x03, making it 1 or 2 bytes)
+        // v[2] is the number of unused bits in the bit string
+        //       (If >= 3 keyCertSign is missing when v[1] = 0x02)
+        // v[3] and possibly v[4] contain the bit string
+        //
+        // From RFC 5280 4.2.1.3:
+        //   0x04 is where keyCertSign lands in this bit string
+        //   0x80 is where digitalSignature lands in this bit string
+        if vlen < 4 {
+            return EBADMSG.wrapping_neg();
+        }
+        if (unsafe { *v.wrapping_offset(0 as isize) as i32 }) != (ASN1_BTS as i32) {
+            return EBADMSG.wrapping_neg();
+        }
+        if (unsafe { *v.wrapping_offset(2 as isize) as i32 }) >= 8 {
+            return EBADMSG.wrapping_neg();
+        }
+        if (unsafe { *v.wrapping_offset(3 as isize) as i32 }) & 0x80 != 0 {
+            unsafe {
+                (*(*(*ctx).cert).r#pub).key_eflags |= (1i32 << KEY_EFLAG_DIGITALSIG)
+                    as u64;
+            }
+        }
+        if (unsafe { *v.wrapping_offset(1 as isize) as i32 }) == 0x02
+            && (unsafe { *v.wrapping_offset(2 as isize) as i32 }) <= 2
+            && (unsafe { *v.wrapping_offset(3 as isize) as i32 }) & 0x04 != 0 {
+            unsafe {
+                (*(*(*ctx).cert).r#pub).key_eflags |= (1i32 << KEY_EFLAG_KEYCERTSIGN)
+                    as u64;
+            }
+        } else {
+            if vlen > 4 && (unsafe { *v.wrapping_offset(1 as isize) as i32 }) == 0x03
+                && (unsafe { *v.wrapping_offset(3 as isize) as i32 }) & 0x04 != 0 {
+                unsafe {
+                    (*(*(*ctx).cert).r#pub).key_eflags |= (1i32 << KEY_EFLAG_KEYCERTSIGN)
+                        as u64;
+                }
+            }
+        }
+        return 0;
+    }
+    if (unsafe { (*ctx).last_oid }) == OID_authorityKeyIdentifier {
+        // Get hold of the CA key fingerprint
+        unsafe {
+            (*ctx).raw_akid = v as *const ();
+            (*ctx).raw_akid_size = vlen as u32;
+        }
+        return 0;
+    }
+    if (unsafe { (*ctx).last_oid }) == OID_basicConstraints {
+        // Get hold of the basicConstraints
+        // v[1] is the encoding size
+        // 	(Expect 0x00 for empty SEQUENCE with CA:FALSE, or
+        // 	0x03 or greater for non-empty SEQUENCE)
+        // v[2] is the encoding type
+        // 	(Expect an ASN1_BOOL for the CA)
+        // v[3] is the length of the ASN1_BOOL
+        // 	(Expect 1 for a single byte boolean)
+        // v[4] is the contents of the ASN1_BOOL
+        // 	(Expect 0xFF if the CA is TRUE)
+        // vlen should match the entire extension size
+        if vlen < 2 {
+            return EBADMSG.wrapping_neg();
+        }
+        if (unsafe { *v.wrapping_offset(0 as isize) as i32 })
+            != ASN1_CONS_BIT | (ASN1_SEQ as i32) {
+            return EBADMSG.wrapping_neg();
+        }
+        if (unsafe { *v.wrapping_offset(1 as isize) as u64 }) != vlen.wrapping_sub(2) {
+            return EBADMSG.wrapping_neg();
+        }
+        // Empty SEQUENCE means CA:FALSE (default value omitted per DER)
+        if (unsafe { *v.wrapping_offset(1 as isize) as i32 }) == 0 {
+            return 0;
+        }
+        if vlen >= 5
+            && (unsafe { *v.wrapping_offset(2 as isize) as i32 }) == (ASN1_BOOL as i32)
+            && (unsafe { *v.wrapping_offset(3 as isize) as i32 }) == 1
+            && (unsafe { *v.wrapping_offset(4 as isize) as i32 }) == 0xff {
+            unsafe {
+                (*(*(*ctx).cert).r#pub).key_eflags |= (1i32 << KEY_EFLAG_CA) as u64;
+            }
+        } else {
+            return EBADMSG.wrapping_neg();
+        }
+        return 0;
+    }
+    0
 }
 
 /// x509_decode_time - Decode an X.509 time ASN.1 object
@@ -3266,310 +3965,426 @@ return 0;
 /// 	either UTCTime or GeneralizedTime.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.x509_cert_parser.x509_decode_time")]
-extern "C" fn x509_decode_time(_t: *mut i64, hdrlen: u64, tag: u8, value: *const u8, vlen: u64) -> i32 {
-let mut x: u8 = unsafe { core::mem::zeroed() };
-let mut x_1: u8 = unsafe { core::mem::zeroed() };
-let mut __v7: u8 = unsafe { core::mem::zeroed() };
-let mut x_2: u8 = unsafe { core::mem::zeroed() };
-let mut x_3: u8 = unsafe { core::mem::zeroed() };
-let mut __v15: u8 = unsafe { core::mem::zeroed() };
-let mut x_5: u8 = unsafe { core::mem::zeroed() };
-let mut x_6: u8 = unsafe { core::mem::zeroed() };
-let mut __v23: u8 = unsafe { core::mem::zeroed() };
-let mut x_8: u8 = unsafe { core::mem::zeroed() };
-let mut x_9: u8 = unsafe { core::mem::zeroed() };
-let mut __v31: u8 = unsafe { core::mem::zeroed() };
-let mut x_11: u8 = unsafe { core::mem::zeroed() };
-let mut x_12: u8 = unsafe { core::mem::zeroed() };
-let mut __v39: u8 = unsafe { core::mem::zeroed() };
-let mut x_14: u8 = unsafe { core::mem::zeroed() };
-let mut x_15: u8 = unsafe { core::mem::zeroed() };
-let mut __v51: u8 = unsafe { core::mem::zeroed() };
-let mut x_16: u8 = unsafe { core::mem::zeroed() };
-let mut x_17: u8 = unsafe { core::mem::zeroed() };
-let mut __v59: u8 = unsafe { core::mem::zeroed() };
-let mut x_18: u8 = unsafe { core::mem::zeroed() };
-let mut x_19: u8 = unsafe { core::mem::zeroed() };
-let mut __v67: u8 = unsafe { core::mem::zeroed() };
-let mut __v69: u32 = unsafe { core::mem::zeroed() };
-let mut mon_len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_70: *mut u32 = core::ptr::addr_of_mut!(mon_len) as *mut u32;
-let mut sec: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_71: *mut u32 = core::ptr::addr_of_mut!(sec) as *mut u32;
-let mut min: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_72: *mut u32 = core::ptr::addr_of_mut!(min) as *mut u32;
-let mut hour: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_73: *mut u32 = core::ptr::addr_of_mut!(hour) as *mut u32;
-let mut day: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_74: *mut u32 = core::ptr::addr_of_mut!(day) as *mut u32;
-let mut mon: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_75: *mut u32 = core::ptr::addr_of_mut!(mon) as *mut u32;
-let mut year: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_76: *mut u32 = core::ptr::addr_of_mut!(year) as *mut u32;
-let mut p: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_1: {
-'__join_0: {
-p = value;
-let __slate_auto_bytes = __slate_slot_76 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_75 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_74 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_73 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_72 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_71 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_70 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if (tag as i32) == 23 {
-// UTCTime: YYMMDDHHMMSSZ
-if vlen != 13 {
-break '__join_1;
-} else {
-x_15 = (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(48) as u8;
-if (x_15 as i32) > 9 {
-break '__join_0;
-} else {
-__v51 = x_15;
-x_14 = (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(48) as u8;
-if (x_14 as i32) > 9 {
-break '__join_0;
-} else {
-let x: u32 = (__v51 as i32).wrapping_mul(10).wrapping_add(x_14 as i32) as u32;
-let __v47: *const u8 = p;
-p = __v47.wrapping_offset(2 as isize);
-*__slate_slot_76 = x;
-if *__slate_slot_76 >= 50 {
-let __v43: u32 = *__slate_slot_76;
-*__slate_slot_76 = __v43.wrapping_add(1900);
-} else {
-let __v45: u32 = *__slate_slot_76;
-*__slate_slot_76 = __v45.wrapping_add(2000);
-}
-}
-}
-}
-} else {
-if (tag as i32) == 24 {
-// GenTime: YYYYMMDDHHMMSSZ
-if vlen != 15 {
-break '__join_1;
-} else {
-x_19 = (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(48) as u8;
-if (x_19 as i32) > 9 {
-break '__join_0;
-} else {
-__v67 = x_19;
-x_18 = (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(48) as u8;
-if (x_18 as i32) > 9 {
-break '__join_0;
-} else {
-let x_20: u32 = (__v67 as i32).wrapping_mul(10).wrapping_add(x_18 as i32) as u32;
-let __v63: *const u8 = p;
-p = __v63.wrapping_offset(2 as isize);
-__v69 = x_20;
-x_17 = (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(48) as u8;
-if (x_17 as i32) > 9 {
-break '__join_0;
-} else {
-__v59 = x_17;
-x_16 = (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(48) as u8;
-if (x_16 as i32) > 9 {
-break '__join_0;
-} else {
-let x: u32 = (__v59 as i32).wrapping_mul(10).wrapping_add(x_16 as i32) as u32;
-let __v55: *const u8 = p;
-p = __v55.wrapping_offset(2 as isize);
-*__slate_slot_76 = __v69.wrapping_mul(100).wrapping_add(x);
-if *__slate_slot_76 >= 1950 && *__slate_slot_76 <= 2049 {
-break '__join_0;
-}
-}
-}
-}
-}
-}
-} else {
-break '__join_1;
-}
-}
-x_12 = (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(48) as u8;
-if (x_12 as i32) <= 9 {
-__v39 = x_12;
-x_11 = (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(48) as u8;
-if (x_11 as i32) <= 9 {
-let x_13: u32 = (__v39 as i32).wrapping_mul(10).wrapping_add(x_11 as i32) as u32;
-let __v35: *const u8 = p;
-p = __v35.wrapping_offset(2 as isize);
-*__slate_slot_75 = x_13;
-x_9 = (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(48) as u8;
-if (x_9 as i32) <= 9 {
-__v31 = x_9;
-x_8 = (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(48) as u8;
-if (x_8 as i32) <= 9 {
-let x_10: u32 = (__v31 as i32).wrapping_mul(10).wrapping_add(x_8 as i32) as u32;
-let __v27: *const u8 = p;
-p = __v27.wrapping_offset(2 as isize);
-*__slate_slot_74 = x_10;
-x_6 = (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(48) as u8;
-if (x_6 as i32) <= 9 {
-__v23 = x_6;
-x_5 = (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(48) as u8;
-if (x_5 as i32) <= 9 {
-let x_7: u32 = (__v23 as i32).wrapping_mul(10).wrapping_add(x_5 as i32) as u32;
-let __v19: *const u8 = p;
-p = __v19.wrapping_offset(2 as isize);
-*__slate_slot_73 = x_7;
-x_3 = (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(48) as u8;
-if (x_3 as i32) <= 9 {
-__v15 = x_3;
-x_2 = (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(48) as u8;
-if (x_2 as i32) <= 9 {
-let x_4: u32 = (__v15 as i32).wrapping_mul(10).wrapping_add(x_2 as i32) as u32;
-let __v11: *const u8 = p;
-p = __v11.wrapping_offset(2 as isize);
-*__slate_slot_72 = x_4;
-x_1 = (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(48) as u8;
-if (x_1 as i32) <= 9 {
-__v7 = x_1;
-x = (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(48) as u8;
-if (x as i32) <= 9 {
-let x: u32 = (__v7 as i32).wrapping_mul(10).wrapping_add(x as i32) as u32;
-let __v3: *const u8 = p;
-p = __v3.wrapping_offset(2 as isize);
-*__slate_slot_71 = x;
-if (*p as i32) != 90 {
-break '__join_1;
-} else {
-if !(*__slate_slot_76 < 1970 || *__slate_slot_75 < 1 || *__slate_slot_75 > 12) {
-*__slate_slot_70 = month_lengths[(*__slate_slot_75).wrapping_sub(1) as usize] as u32;
-if *__slate_slot_75 == 2 {
-if *__slate_slot_76 % 4 == 0 {
-*__slate_slot_70 = 29;
-if *__slate_slot_76 % 100 == 0 {
-*__slate_slot_70 = 28;
-if *__slate_slot_76 % 400 == 0 {
-*__slate_slot_70 = 29;
-}
-}
-}
-}
-if !(*__slate_slot_74 < 1 || *__slate_slot_74 > *__slate_slot_70 || *__slate_slot_73 > 24 || *__slate_slot_72 > 59 || *__slate_slot_71 > 60) {
-// ISO 8601 permits 24:00:00 as midnight tomorrow
-// ISO 8601 permits leap seconds [X.680 46.3]
-*_t = mktime64(*__slate_slot_76, *__slate_slot_75, *__slate_slot_74, *__slate_slot_73, *__slate_slot_72, *__slate_slot_71);
-return 0;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-return 74i32.wrapping_neg();
-}
-return 74i32.wrapping_neg();
-}
+extern "C" fn x509_decode_time(
+    _t: *mut i64,
+    hdrlen: u64,
+    tag: u8,
+    value: *const u8,
+    vlen: u64,
+) -> i32 {
+    let mut p: *const u8 = value;
+    let mut year: u32 = 0;
+    let mut mon: u32 = 0;
+    let mut day: u32 = 0;
+    let mut hour: u32 = 0;
+    let mut min: u32 = 0;
+    let mut sec: u32 = 0;
+    let mut mon_len: u32 = 0;
+    '__slate_break_0: {
+        '__slate_break_1: {
+            if (tag as i32) == (ASN1_UNITIM as i32) {
+                // UTCTime: YYMMDDHHMMSSZ
+                if vlen != 13 {
+                    break '__slate_break_1;
+                }
+                let mut __v2: u32;
+                let mut __v3: u8;
+                let x_1: u8 = unsafe {
+                    (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(b'0' as i32)
+                        as u8
+                };
+                if (x_1 as i32) > 9 {
+                    break '__slate_break_0;
+                }
+                __v3 = x_1;
+                let mut __v4: u8;
+                let x_2: u8 = unsafe {
+                    (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(b'0' as i32)
+                        as u8
+                };
+                if (x_2 as i32) > 9 {
+                    break '__slate_break_0;
+                }
+                __v4 = x_2;
+                let x: u32 = (__v3 as i32).wrapping_mul(10).wrapping_add(__v4 as i32)
+                    as u32;
+                p = p.wrapping_offset(2 as isize);
+                __v2 = x;
+                year = __v2;
+                if year >= 50 {
+                    year = year.wrapping_add(1900);
+                } else {
+                    year = year.wrapping_add(2000);
+                }
+            } else {
+                if (tag as i32) == (ASN1_GENTIM as i32) {
+                    // GenTime: YYYYMMDDHHMMSSZ
+                    if vlen != 15 {
+                        break '__slate_break_1;
+                    }
+                    let mut __v5: u32;
+                    let mut __v6: u8;
+                    let x: u8 = unsafe {
+                        (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(b'0' as i32)
+                            as u8
+                    };
+                    if (x as i32) > 9 {
+                        break '__slate_break_0;
+                    }
+                    __v6 = x;
+                    let mut __v7: u8;
+                    let x: u8 = unsafe {
+                        (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(b'0' as i32)
+                            as u8
+                    };
+                    if (x as i32) > 9 {
+                        break '__slate_break_0;
+                    }
+                    __v7 = x;
+                    let x: u32 = (__v6 as i32).wrapping_mul(10).wrapping_add(__v7 as i32)
+                        as u32;
+                    p = p.wrapping_offset(2 as isize);
+                    __v5 = x;
+                    let mut __v8: u32;
+                    let mut __v9: u8;
+                    let x: u8 = unsafe {
+                        (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(b'0' as i32)
+                            as u8
+                    };
+                    if (x as i32) > 9 {
+                        break '__slate_break_0;
+                    }
+                    __v9 = x;
+                    let mut __v10: u8;
+                    let x: u8 = unsafe {
+                        (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(b'0' as i32)
+                            as u8
+                    };
+                    if (x as i32) > 9 {
+                        break '__slate_break_0;
+                    }
+                    __v10 = x;
+                    let x: u32 = (__v9 as i32)
+                        .wrapping_mul(10)
+                        .wrapping_add(__v10 as i32) as u32;
+                    p = p.wrapping_offset(2 as isize);
+                    __v8 = x;
+                    year = __v5.wrapping_mul(100).wrapping_add(__v8);
+                    if year >= 1950 && year <= 2049 {
+                        break '__slate_break_0;
+                    }
+                } else {
+                    break '__slate_break_1;
+                }
+            }
+            let mut __v11: u32;
+            let mut __v12: u8;
+            let x: u8 = unsafe {
+                (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(b'0' as i32) as u8
+            };
+            if (x as i32) > 9 {
+                break '__slate_break_0;
+            }
+            __v12 = x;
+            let mut __v13: u8;
+            let x: u8 = unsafe {
+                (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(b'0' as i32) as u8
+            };
+            if (x as i32) > 9 {
+                break '__slate_break_0;
+            }
+            __v13 = x;
+            let x: u32 = (__v12 as i32).wrapping_mul(10).wrapping_add(__v13 as i32)
+                as u32;
+            p = p.wrapping_offset(2 as isize);
+            __v11 = x;
+            mon = __v11;
+            let mut __v14: u32;
+            let mut __v15: u8;
+            let x: u8 = unsafe {
+                (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(b'0' as i32) as u8
+            };
+            if (x as i32) > 9 {
+                break '__slate_break_0;
+            }
+            __v15 = x;
+            let mut __v16: u8;
+            let x: u8 = unsafe {
+                (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(b'0' as i32) as u8
+            };
+            if (x as i32) > 9 {
+                break '__slate_break_0;
+            }
+            __v16 = x;
+            let x: u32 = (__v15 as i32).wrapping_mul(10).wrapping_add(__v16 as i32)
+                as u32;
+            p = p.wrapping_offset(2 as isize);
+            __v14 = x;
+            day = __v14;
+            let mut __v17: u32;
+            let mut __v18: u8;
+            let x: u8 = unsafe {
+                (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(b'0' as i32) as u8
+            };
+            if (x as i32) > 9 {
+                break '__slate_break_0;
+            }
+            __v18 = x;
+            let mut __v19: u8;
+            let x: u8 = unsafe {
+                (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(b'0' as i32) as u8
+            };
+            if (x as i32) > 9 {
+                break '__slate_break_0;
+            }
+            __v19 = x;
+            let x: u32 = (__v18 as i32).wrapping_mul(10).wrapping_add(__v19 as i32)
+                as u32;
+            p = p.wrapping_offset(2 as isize);
+            __v17 = x;
+            hour = __v17;
+            let mut __v20: u32;
+            let mut __v21: u8;
+            let x: u8 = unsafe {
+                (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(b'0' as i32) as u8
+            };
+            if (x as i32) > 9 {
+                break '__slate_break_0;
+            }
+            __v21 = x;
+            let mut __v22: u8;
+            let x: u8 = unsafe {
+                (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(b'0' as i32) as u8
+            };
+            if (x as i32) > 9 {
+                break '__slate_break_0;
+            }
+            __v22 = x;
+            let x: u32 = (__v21 as i32).wrapping_mul(10).wrapping_add(__v22 as i32)
+                as u32;
+            p = p.wrapping_offset(2 as isize);
+            __v20 = x;
+            min = __v20;
+            let mut __v23: u32;
+            let mut __v24: u8;
+            let x: u8 = unsafe {
+                (*p.wrapping_offset(0 as isize) as i32).wrapping_sub(b'0' as i32) as u8
+            };
+            if (x as i32) > 9 {
+                break '__slate_break_0;
+            }
+            __v24 = x;
+            let mut __v25: u8;
+            let x: u8 = unsafe {
+                (*p.wrapping_offset(1 as isize) as i32).wrapping_sub(b'0' as i32) as u8
+            };
+            if (x as i32) > 9 {
+                break '__slate_break_0;
+            }
+            __v25 = x;
+            let x: u32 = (__v24 as i32).wrapping_mul(10).wrapping_add(__v25 as i32)
+                as u32;
+            p = p.wrapping_offset(2 as isize);
+            __v23 = x;
+            sec = __v23;
+            if (unsafe { *p as i32 }) == (b'Z' as i32) {
+                if year < 1970 || mon < 1 || mon > 12 {
+                    break '__slate_break_0;
+                }
+                mon_len = month_lengths[mon.wrapping_sub(1) as usize] as u32;
+                if mon == 2 {
+                    if year % 4 == 0 {
+                        mon_len = 29;
+                        if year % 100 == 0 {
+                            mon_len = 28;
+                            if year % 400 == 0 {
+                                mon_len = 29;
+                            }
+                        }
+                    }
+                }
+                if day < 1 || day > mon_len || hour > 24 || min > 59 || sec > 60 {
+                    break '__slate_break_0;
+                } // ISO 8601 permits 24:00:00 as midnight tomorrow
+                // ISO 8601 permits leap seconds [X.680 46.3]
+                unsafe {
+                    *_t = mktime64(year, mon, day, hour, min, sec);
+                }
+                return 0;
+            }
+        }
+        no_printk!(
+            c"\x017X.509: Got unsupported time [tag %02x]: '%*phN'\n".as_ptr()
+                as *mut u8,
+            tag as i32,
+            vlen as i32,
+            value
+        );
+        return EBADMSG.wrapping_neg();
+    }
+    no_printk!(
+        c"\x017X.509: Got invalid time [tag %02x]: '%*phN'\n".as_ptr() as *mut u8,
+        tag as i32,
+        vlen as i32,
+        value
+    );
+    EBADMSG.wrapping_neg()
 }
 
 static month_lengths: [u8; 12] = [31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31];
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_x509_decode_time_214: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut i64, u64, u8, *const u8, u64) -> i32>, *mut ()>(Some(x509_decode_time)) };
+static mut __UNIQUE_ID_addressable_x509_decode_time_214: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut i64, u64, u8, *const u8, u64) -> i32>, *mut ()>(
+        Some(x509_decode_time),
+    )
+};
 
 #[unsafe(no_mangle)]
-extern "C" fn x509_note_not_before(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-x509_decode_time(unsafe { core::ptr::addr_of_mut!((*(*(context as *mut x509_parse_context)).cert).valid_from) }, hdrlen, tag, value as *const u8, vlen)
+extern "C" fn x509_note_not_before(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    x509_decode_time(
+        unsafe { core::ptr::addr_of_mut!((*(*ctx).cert).valid_from) },
+        hdrlen,
+        tag,
+        value as *const u8,
+        vlen,
+    )
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn x509_note_not_after(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-x509_decode_time(unsafe { core::ptr::addr_of_mut!((*(*(context as *mut x509_parse_context)).cert).valid_to) }, hdrlen, tag, value as *const u8, vlen)
+extern "C" fn x509_note_not_after(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    x509_decode_time(
+        unsafe { core::ptr::addr_of_mut!((*(*ctx).cert).valid_to) },
+        hdrlen,
+        tag,
+        value as *const u8,
+        vlen,
+    )
 }
 
 /// Note a key identifier-based AuthorityKeyIdentifier
 #[unsafe(no_mangle)]
-extern "C" fn x509_akid_note_kid(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-let mut kid: *mut asymmetric_key_id = unsafe { core::mem::zeroed() };
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017X.509: AKID: keyid: %*phN\n".as_ptr() as *const u8, vlen as i32, value) };
-}
-__v0 = 0;
-if !unsafe { *((*(*(*(context as *mut x509_parse_context)).cert).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(1 as isize) }.is_null() {
-return 0;
-}
-kid = unsafe { asymmetric_key_generate_id(value, vlen, b"\0".as_ptr() as *const (), 0u64) };
-if IS_ERR(kid as *const ()) {
-return PTR_ERR(kid as *const ()) as i32;
-}
-let mut __v1: i32;
-if false {
-unsafe { _printk(c"\x017X.509: authkeyid %*phN\n".as_ptr() as *const u8, (*kid).len as i32, core::ptr::addr_of_mut!((*kid).data) as *mut u8) };
-}
-__v1 = 0;
-unsafe {
-*((*(*(*(context as *mut x509_parse_context)).cert).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(1 as isize) = kid;
-}
-0
+extern "C" fn x509_akid_note_kid(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    let mut kid: *mut asymmetric_key_id = core::ptr::null_mut();
+    no_printk!(
+        c"\x017X.509: AKID: keyid: %*phN\n".as_ptr() as *mut u8,
+        vlen as i32,
+        value
+    );
+    if !::slate_support::opaque_is_null(
+        unsafe {
+            *(*(*(*ctx).cert).sig).auth_ids.as_mut_ptr().wrapping_offset(1 as isize)
+        },
+    ) {
+        return 0;
+    }
+    kid = unsafe {
+        asymmetric_key_generate_id(value, vlen, b"\0".as_ptr() as *const (), 0u64)
+    };
+    if IS_ERR(kid as *const ()) {
+        return PTR_ERR(kid as *const ()) as i32;
+    }
+    unsafe {
+        no_printk!(
+            c"\x017X.509: authkeyid %*phN\n".as_ptr() as *mut u8,
+            (*kid).len as i32,
+            core::ptr::addr_of_mut!((*kid).data) as *mut u8
+        );
+        *(*(*(*ctx).cert).sig).auth_ids.as_mut_ptr().wrapping_offset(1 as isize) = kid;
+    }
+    0
 }
 
 /// Note a directoryName in an AuthorityKeyIdentifier
 #[unsafe(no_mangle)]
-extern "C" fn x509_akid_note_name(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017X.509: AKID: name: %*phN\n".as_ptr() as *const u8, vlen as i32, value) };
-}
-__v0 = 0;
-unsafe {
-(*(context as *mut x509_parse_context)).akid_raw_issuer = value;
-}
-unsafe {
-(*(context as *mut x509_parse_context)).akid_raw_issuer_size = vlen as u32;
-}
-0
+extern "C" fn x509_akid_note_name(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    no_printk!(
+        c"\x017X.509: AKID: name: %*phN\n".as_ptr() as *mut u8,
+        vlen as i32,
+        value
+    );
+    unsafe {
+        (*ctx).akid_raw_issuer = value;
+        (*ctx).akid_raw_issuer_size = vlen as u32;
+    }
+    0
 }
 
 /// Note a serial number in an AuthorityKeyIdentifier
 #[unsafe(no_mangle)]
-extern "C" fn x509_akid_note_serial(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-let mut kid: *mut asymmetric_key_id = unsafe { core::mem::zeroed() };
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017X.509: AKID: serial: %*phN\n".as_ptr() as *const u8, vlen as i32, value) };
-}
-__v0 = 0;
-if unsafe { (*(context as *mut x509_parse_context)).akid_raw_issuer }.is_null() || !unsafe { *((*(*(*(context as *mut x509_parse_context)).cert).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(0 as isize) }.is_null() {
-return 0;
-}
-kid = unsafe { asymmetric_key_generate_id(value, vlen, (*(context as *mut x509_parse_context)).akid_raw_issuer, (*(context as *mut x509_parse_context)).akid_raw_issuer_size as u64) };
-if IS_ERR(kid as *const ()) {
-return PTR_ERR(kid as *const ()) as i32;
-}
-let mut __v1: i32;
-if false {
-unsafe { _printk(c"\x017X.509: authkeyid %*phN\n".as_ptr() as *const u8, (*kid).len as i32, core::ptr::addr_of_mut!((*kid).data) as *mut u8) };
-}
-__v1 = 0;
-unsafe {
-*((*(*(*(context as *mut x509_parse_context)).cert).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(0 as isize) = kid;
-}
-0
+extern "C" fn x509_akid_note_serial(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let ctx: *mut x509_parse_context = context as *mut x509_parse_context;
+    let mut kid: *mut asymmetric_key_id = core::ptr::null_mut();
+    no_printk!(
+        c"\x017X.509: AKID: serial: %*phN\n".as_ptr() as *mut u8,
+        vlen as i32,
+        value
+    );
+    if ::slate_support::opaque_is_null(unsafe { (*ctx).akid_raw_issuer })
+        || !::slate_support::opaque_is_null(
+            unsafe {
+                *(*(*(*ctx).cert).sig).auth_ids.as_mut_ptr().wrapping_offset(0 as isize)
+            },
+        ) {
+        return 0;
+    }
+    kid = unsafe {
+        asymmetric_key_generate_id(
+            value,
+            vlen,
+            (*ctx).akid_raw_issuer,
+            (*ctx).akid_raw_issuer_size as u64,
+        )
+    };
+    if IS_ERR(kid as *const ()) {
+        return PTR_ERR(kid as *const ()) as i32;
+    }
+    unsafe {
+        no_printk!(
+            c"\x017X.509: authkeyid %*phN\n".as_ptr() as *mut u8,
+            (*kid).len as i32,
+            core::ptr::addr_of_mut!((*kid).data) as *mut u8
+        );
+        *(*(*(*ctx).cert).sig).auth_ids.as_mut_ptr().wrapping_offset(0 as isize) = kid;
+    }
+    0
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

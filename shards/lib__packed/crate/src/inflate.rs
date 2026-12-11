@@ -91,7 +91,6 @@
 //! the massive ternary operator construction
 //!
 //! selects the appropriately-sized optimised version depending on sizeof(n)
-//! largest prime smaller than 65536
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -496,226 +495,214 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const BASE: i64 = 65521i64;
+
 /// Return the low n bits of the bit accumulator (n < 16)
 macro_rules! BITS {
-($n:expr, $hold:expr) => {
-(($hold) as u32) & (1u32 << $n).wrapping_sub(1)
-};
+    ($n:expr, $hold:expr) => {
+        (($hold) as u32) & (1u32 << $n).wrapping_sub(1)
+    };
 }
 
 /// Remove zero to seven bits as needed to go to a byte boundary
 macro_rules! BYTEBITS {
-($hold:expr, $bits:expr) => {
-loop {
-let __v: u64 = $hold;
-let __v2: u64 = __v >> (($bits) & 7);
-$hold = __v2;
-let __v3: u32 = $bits;
-let __v4: u32 = __v3.wrapping_sub(($bits) & 7);
-$bits = __v4;
-if true {
-break;
-}
-}
-};
+    ($hold:expr, $bits:expr) => {
+        $hold >>= ($bits) & 7;
+        $bits = $bits.wrapping_sub(($bits) & 7);
+    };
 }
 
 macro_rules! DO16 {
-($buf:expr, $s1:expr, $s2:expr) => {
-DO8!($buf, 0i32, $s1, $s2);
-DO8!($buf, 8i32, $s1, $s2);
-};
+    ($buf:expr, $s1:expr, $s2:expr) => {
+        DO8!($buf, 0i32, $s1, $s2);
+        DO8!($buf, 8i32, $s1, $s2);
+    };
 }
 
 macro_rules! DO1 {
-($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
-let __v: u64 = $s1;
-let __v2: u64 = __v.wrapping_add(((unsafe { *$buf.wrapping_offset(($i) as isize) }) as i32) as u64);
-$s1 = __v2;
-let __v3: u64 = $s2;
-let __v4: u64 = __v3.wrapping_add($s1);
-$s2 = __v4;
-};
+    ($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
+        $s1 = $s1.wrapping_add(unsafe { *$buf.wrapping_offset(($i) as isize) as u64 });
+        $s2 = $s2.wrapping_add($s1);
+    };
 }
 
 macro_rules! DO2 {
-($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
-DO1!($buf, $i, $s1, $s2);
-DO1!($buf, $i.wrapping_add(1), $s1, $s2);
-};
+    ($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
+        DO1!($buf, $i, $s1, $s2);
+        DO1!($buf, $i.wrapping_add(1), $s1, $s2);
+    };
 }
 
 macro_rules! DO4 {
-($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
-DO2!($buf, $i, $s1, $s2);
-DO2!($buf, $i.wrapping_add(2), $s1, $s2);
-};
+    ($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
+        DO2!($buf, $i, $s1, $s2);
+        DO2!($buf, $i.wrapping_add(2), $s1, $s2);
+    };
 }
 
 macro_rules! DO8 {
-($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
-DO4!($buf, $i, $s1, $s2);
-DO4!($buf, $i.wrapping_add(4), $s1, $s2);
-};
+    ($buf:expr, $i:expr, $s1:expr, $s2:expr) => {
+        DO4!($buf, $i, $s1, $s2);
+        DO4!($buf, $i.wrapping_add(4), $s1, $s2);
+    };
 }
 
 /// Remove n bits from the bit accumulator
 macro_rules! DROPBITS__2 {
-($n:expr, $hold:expr, $bits:expr) => {
-loop {
-let __v: u64 = $hold;
-let __v2: u64 = __v >> (($n) as i32);
-$hold = __v2;
-let __v3: u32 = $bits;
-let __v4: u32 = __v3.wrapping_sub(($n) as u32);
-$bits = __v4;
-if true {
-break;
-}
-}
-};
+    ($n:expr, $hold:expr, $bits:expr) => {
+        $hold >>= ($n) as i32;
+        $bits = $bits.wrapping_sub(($n) as u32);
+    };
 }
 
 /// Remove n bits from the bit accumulator
 macro_rules! DROPBITS {
-($n:expr, $hold:expr, $bits:expr) => {
-loop {
-let __v: u64 = $hold;
-let __v2: u64 = __v >> $n;
-$hold = __v2;
-let __v3: u32 = $bits;
-let __v4: u32 = __v3.wrapping_sub(($n) as u32);
-$bits = __v4;
-if true {
-break;
-}
-}
-};
+    ($n:expr, $hold:expr, $bits:expr) => {
+        $hold >>= $n;
+        $bits = $bits.wrapping_sub(($n) as u32);
+    };
 }
 
 macro_rules! INFLATE_NEED_CHECKSUM {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
 }
 
 macro_rules! INFLATE_NEED_UPDATEWINDOW {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
 }
 
 macro_rules! INFLATE_RESET_HOOK {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! INFLATE_TYPEDO_HOOK {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// Clear the input bit accumulator
 macro_rules! INITBITS {
-($hold:expr, $bits:expr) => {
-loop {
-$hold = 0;
-$bits = 0;
-if true {
-break;
-}
-}
-};
+    ($hold:expr, $bits:expr) => {
+        $hold = 0;
+        $bits = 0;
+    };
 }
 
 /// Load registers with state in inflate() for speed
 macro_rules! LOAD {
-($put:expr, $strm:expr, $left:expr, $next:expr, $have:expr, $hold:expr, $state:expr, $bits:expr) => {
-loop {
-$put = unsafe { (*$strm).next_out };
-$left = (unsafe { (*$strm).avail_out }) as u32;
-$next = unsafe { (*$strm).next_in };
-$have = (unsafe { (*$strm).avail_in }) as u32;
-$hold = unsafe { (*$state).hold };
-$bits = unsafe { (*$state).bits };
-if true {
-break;
+    ($put:expr, $strm:expr, $left:expr, $next:expr, $have:expr, $hold:expr, $state:expr, $bits:expr) => {
+        $put = unsafe { (*$strm).next_out };
+        $left = unsafe { (*$strm).avail_out as u32 };
+        $next = unsafe { (*$strm).next_in };
+        $have = unsafe { (*$strm).avail_in as u32 };
+        $hold = unsafe { (*$state).hold };
+        $bits = unsafe { (*$state).bits };
+    };
 }
-}
-};
-}
+
+const NMAX: i32 = 5552i32;
 
 /// Restore state from registers in inflate()
 macro_rules! RESTORE {
-($strm:expr, $put:expr, $left:expr, $next:expr, $have:expr, $state:expr, $hold:expr, $bits:expr) => {
-loop {
-unsafe {
-(*$strm).next_out = $put;
-}
-unsafe {
-(*$strm).avail_out = ($left) as u64;
-}
-unsafe {
-(*$strm).next_in = $next;
-}
-unsafe {
-(*$strm).avail_in = ($have) as u64;
-}
-unsafe {
-(*$state).hold = $hold;
-}
-unsafe {
-(*$state).bits = $bits;
-}
-if true {
-break;
-}
-}
-};
+    ($strm:expr, $put:expr, $left:expr, $next:expr, $have:expr, $state:expr, $hold:expr, $bits:expr) => {
+        unsafe {
+            (*$strm).next_out = $put;
+            (*$strm).avail_out = ($left) as u64;
+            (*$strm).next_in = $next;
+            (*$strm).avail_in = ($have) as u64;
+            (*$state).hold = $hold;
+            (*$state).bits = $bits;
+        }
+    };
 }
 
 /// Reverse the bytes in a 32-bit value
 macro_rules! REVERSE {
-($q:expr) => {
-(($q) >> 24i32 & 255).wrapping_add(($q) >> 8i32 & 65280).wrapping_add((($q) & 65280) << 8i32).wrapping_add((($q) & 255) << 24i32)
-};
+    ($q:expr) => {
+        (($q) >> 24i32 & 0xff)
+            .wrapping_add(($q) >> 8i32 & 0xff00)
+            .wrapping_add((($q) & 0xff00) << 8i32)
+            .wrapping_add((($q) & 0xff) << 24i32)
+    };
 }
 
 /// check function to use adler32() for zlib or crc32() for gzip
 macro_rules! UPDATE__2 {
-($check:expr, $buf:expr, $len:expr) => {
-zlib_adler32($check, $buf, ($len) as u32)
-};
+    ($check:expr, $buf:expr, $len:expr) => {
+        zlib_adler32($check, $buf, ($len) as u32)
+    };
 }
 
 /// check function to use adler32() for zlib or crc32() for gzip
 macro_rules! UPDATE {
-($check:expr, $buf:expr, $len:expr) => {
-zlib_adler32($check, ($buf) as *const u8, $len)
-};
+    ($check:expr, $buf:expr, $len:expr) => {
+        zlib_adler32($check, ($buf) as *const u8, $len)
+    };
 }
 
 macro_rules! WS {
-($strm:expr) => {
-(unsafe { (*$strm).workspace }) as *mut inflate_workspace
-};
+    ($strm:expr) => {
+        unsafe { (*$strm).workspace as *mut inflate_workspace }
+    };
+}
+
+const Z_BLOCK: i32 = 6i32;
+
+macro_rules! Z_BUF_ERROR {
+    () => {
+        5i32.wrapping_neg()
+    };
+}
+
+macro_rules! Z_DATA_ERROR {
+    () => {
+        3i32.wrapping_neg()
+    };
+}
+
+const Z_DEFLATED: i32 = 8i32;
+
+const Z_FINISH: i32 = 5i32;
+
+macro_rules! Z_MEM_ERROR {
+    () => {
+        4i32.wrapping_neg()
+    };
+}
+
+const Z_NEED_DICT: i32 = 2i32;
+
+const Z_OK: i32 = 0i32;
+
+const Z_PACKET_FLUSH: i32 = 2i32;
+
+const Z_STREAM_END: i32 = 1i32;
+
+macro_rules! Z_STREAM_ERROR {
+    () => {
+        2i32.wrapping_neg()
+    };
 }
 
 unsafe extern "C" {
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
-    fn zlib_inflate_table(arg0: u32, arg1: *mut u16, arg2: u32, arg3: *mut *mut __SlateRecord_inftrees_h_31, arg4: *mut u32, arg5: *mut u16) -> i32;
+    fn zlib_inflate_table(
+        arg0: u32,
+        arg1: *mut u16,
+        arg2: u32,
+        arg3: *mut *mut __SlateRecord_inftrees_h_27,
+        arg4: *mut u32,
+        arg5: *mut u16,
+    ) -> i32;
     fn inflate_fast(arg0: *mut z_stream_s, arg1: u32);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct internal_state {
-}
-
+struct internal_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -734,52 +721,55 @@ struct z_stream_s {
     reserved: u64,
 }
 
-
-// Only for inflate at present
 fn zlib_adler32(adler: u64, mut buf: *const u8, mut len: u32) -> u64 {
-let mut s1: u64 = adler & 65535;
-let mut s2: u64 = adler >> 16i32 & 65535;
-let mut k: i32 = 0;
-if buf.is_null() {
-return 1;
-}
-while len > 0 {
-k = (if len < 5552 { len } else { 5552u32 }) as i32;
-len = len.wrapping_sub(k as u32);
-while k >= 16 {
-DO16!(buf, s1, s2);
-let __v66: *const u8 = buf;
-buf = __v66.wrapping_offset(16 as isize);
-k = k.wrapping_sub(16);
-}
-if k != 0 {
-loop {
-let __v71: *const u8 = buf;
-buf = __v71.wrapping_offset(1 as isize);
-let __v73: u8 = unsafe { *__v71 };
-s1 = s1.wrapping_add((__v73 as i32) as u64);
-s2 = s2.wrapping_add(s1);
-let __v80: i32 = k.wrapping_sub(1);
-k = __v80;
-if __v80 == 0 {
-break;
-}
-}
-}
-s1 %= 65521;
-s2 %= 65521;
-}
-s2 << 16i32 | s1
+    let mut s1: u64 = adler & 0xffff;
+    let mut s2: u64 = adler >> 16i32 & 0xffff;
+    let mut k: i32 = 0;
+    if ::slate_support::opaque_is_null(buf) {
+        return 1;
+    }
+    while len > 0 {
+        k = (if len < (NMAX as u32) { len } else { NMAX as u32 }) as i32;
+        len = len.wrapping_sub(k as u32);
+        while k >= 16 {
+            DO16!(buf, s1, s2);
+            buf = buf.wrapping_offset(16 as isize);
+            k = k.wrapping_sub(16);
+        }
+        if k != 0 {
+            loop {
+                let __v1: *const u8 = buf;
+                buf = __v1.wrapping_offset(1 as isize);
+                s1 = s1.wrapping_add(unsafe { *__v1 as u64 });
+                s2 = s2.wrapping_add(s1);
+                let __v3: i32 = k.wrapping_sub(1);
+                k = __v3;
+                if __v3 == 0 {
+                    break;
+                }
+            }
+        }
+        s1 %= BASE as u64;
+        s2 %= BASE as u64;
+    }
+    s2 << 16i32 | s1
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_inftrees_h_31 {
+struct __SlateRecord_inftrees_h_27 {
     op: u8,
     bits: u8,
     val: u16,
 }
 
+impl __SlateRecord_inftrees_h_27 {
+    const ZERO: Self = Self {
+        op: 0u8,
+        bits: 0u8,
+        val: 0u16,
+    };
+}
 
 // Maximum size of dynamic tree.  The maximum found in a long but non-
 // exhaustive search was 1444 code structures (852 for length/literals
@@ -807,26 +797,72 @@ struct inflate_state {
     length: u32,
     offset: u32,
     extra: u32,
-    lencode: *const __SlateRecord_inftrees_h_31,
-    distcode: *const __SlateRecord_inftrees_h_31,
+    lencode: *const __SlateRecord_inftrees_h_27,
+    distcode: *const __SlateRecord_inftrees_h_27,
     lenbits: u32,
     distbits: u32,
     ncode: u32,
     nlen: u32,
     ndist: u32,
     have: u32,
-    next: *mut __SlateRecord_inftrees_h_31,
+    next: *mut __SlateRecord_inftrees_h_27,
     lens: [u16; 320],
     work: [u16; 288],
-    codes: [__SlateRecord_inftrees_h_31; 2048],
+    codes: [__SlateRecord_inftrees_h_27; 2048],
 }
 
+const CODES: u32 = 0;
+
+const LENS: u32 = 1;
+
+const DISTS: u32 = 2;
+
+const HEAD: u32 = 0;
+
+const DICTID: u32 = 9;
+
+const DICT: u32 = 10;
+
+const TYPE: u32 = 11;
+
+const TYPEDO: u32 = 12;
+
+const STORED: u32 = 13;
+
+const COPY: u32 = 14;
+
+const TABLE: u32 = 15;
+
+const LENLENS: u32 = 16;
+
+const CODELENS: u32 = 17;
+
+const LEN: u32 = 18;
+
+const LENEXT: u32 = 19;
+
+const DIST: u32 = 20;
+
+const DISTEXT: u32 = 21;
+
+const MATCH: u32 = 22;
+
+const LIT: u32 = 23;
+
+const CHECK: u32 = 24;
+
+const DONE: u32 = 26;
+
+const BAD: u32 = 27;
+
+const MEM: u32 = 28;
+
+const SYNC: u32 = 29;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -835,141 +871,2840 @@ struct inflate_workspace {
     working_window: [u8; 32768],
 }
 
-
 // architecture-specific bits
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.inflate.zlib_inflate_workspacesize")]
 extern "C" fn zlib_inflate_workspacesize() -> i32 {
-core::mem::size_of::<inflate_workspace>() as i32
+    core::mem::size_of::<inflate_workspace>() as i32
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.inflate.zlib_inflateReset")]
 extern "C" fn zlib_inflateReset(strm: *mut z_stream_s) -> i32 {
-if strm.is_null() || unsafe { (*strm).state }.is_null() {
-return 2i32.wrapping_neg();
-}
-let state: *mut inflate_state = (unsafe { (*strm).state }) as *mut inflate_state;
-unsafe {
-(*state).total = 0;
-}
-unsafe {
-(*strm).total_out = 0;
-}
-unsafe {
-(*strm).total_in = 0;
-}
-unsafe {
-(*strm).msg = core::ptr::null_mut::<u8>();
-}
-unsafe {
-(*strm).adler = 1;
-}
-// to support ill-conceived Java test suite
-unsafe {
-(*state).mode = 0;
-}
-unsafe {
-(*state).last = 0;
-}
-unsafe {
-(*state).havedict = 0;
-}
-unsafe {
-(*state).dmax = 32768;
-}
-unsafe {
-(*state).hold = 0;
-}
-unsafe {
-(*state).bits = 0;
-}
-let __v0: *mut __SlateRecord_inftrees_h_31 = unsafe { (*state).codes.as_mut_ptr() as *mut __SlateRecord_inftrees_h_31 };
-unsafe {
-(*state).next = __v0;
-}
-let __v1: *const __SlateRecord_inftrees_h_31 = __v0 as *const __SlateRecord_inftrees_h_31;
-unsafe {
-(*state).distcode = __v1;
-}
-unsafe {
-(*state).lencode = __v1;
-}
-// Initialise Window
-unsafe {
-(*state).wsize = 1u32 << (*state).wbits;
-}
-unsafe {
-(*state).write = 0;
-}
-unsafe {
-(*state).whave = 0;
-}
-INFLATE_RESET_HOOK!();
-0
+    let mut state: *mut inflate_state = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(strm)
+        || ::slate_support::opaque_is_null(unsafe { (*strm).state }) {
+        return Z_STREAM_ERROR!();
+    }
+    state = unsafe { (*strm).state as *mut inflate_state };
+    unsafe {
+        (*state).total = 0;
+        (*strm).total_out = 0;
+        (*strm).total_in = 0;
+        (*strm).msg = core::ptr::null_mut::<u8>();
+        (*strm).adler = 1;
+    } // to support ill-conceived Java test suite
+    unsafe {
+        (*state).mode = HEAD;
+        (*state).last = 0;
+        (*state).havedict = 0;
+        (*state).dmax = 32768;
+        (*state).hold = 0;
+        (*state).bits = 0;
+    }
+    let __v0: *mut __SlateRecord_inftrees_h_27 = unsafe { (*state).codes.as_mut_ptr() };
+    unsafe {
+        (*state).next = __v0;
+    }
+    let __v1: *const __SlateRecord_inftrees_h_27 = __v0
+        as *const __SlateRecord_inftrees_h_27;
+    unsafe {
+        (*state).distcode = __v1;
+        (*state).lencode = __v1;
+    }
+    // Initialise Window
+    unsafe {
+        (*state).wsize = 1u32 << (*state).wbits;
+        (*state).write = 0;
+        (*state).whave = 0;
+    }
+    INFLATE_RESET_HOOK!();
+    Z_OK
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.inflate.zlib_inflateInit2")]
 extern "C" fn zlib_inflateInit2(strm: *mut z_stream_s, mut windowBits: i32) -> i32 {
-if strm.is_null() {
-return 2i32.wrapping_neg();
-}
-unsafe {
-(*strm).msg = core::ptr::null_mut::<u8>();
-}
-// in case we return an error
-let state: *mut inflate_state = unsafe { core::ptr::addr_of_mut!((*WS!(strm)).inflate_state) };
-unsafe {
-(*strm).state = state as *mut internal_state;
-}
-if windowBits < 0 {
-unsafe {
-(*state).wrap = 0;
-}
-windowBits = windowBits.wrapping_neg();
-} else {
-unsafe {
-(*state).wrap = (windowBits >> 4i32).wrapping_add(1);
-}
-}
-if windowBits < 8 || windowBits > 15 {
-return 2i32.wrapping_neg();
-}
-unsafe {
-(*state).wbits = windowBits as u32;
-}
-unsafe {
-(*state).window = ((*WS!(strm)).working_window.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize);
-}
-zlib_inflateReset(strm)
+    let mut state: *mut inflate_state = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(strm) {
+        return Z_STREAM_ERROR!();
+    }
+    unsafe {
+        (*strm).msg = core::ptr::null_mut::<u8>();
+    } // in case we return an error
+    state = unsafe { core::ptr::addr_of_mut!((*WS!(strm)).inflate_state) };
+    unsafe {
+        (*strm).state = state as *mut internal_state;
+    }
+    if windowBits < 0 {
+        unsafe {
+            (*state).wrap = 0;
+        }
+        windowBits = windowBits.wrapping_neg();
+    } else {
+        unsafe {
+            (*state).wrap = (windowBits >> 4i32).wrapping_add(1);
+        }
+    }
+    if windowBits < 8 || windowBits > 15 {
+        return Z_STREAM_ERROR!();
+    }
+    unsafe {
+        (*state).wbits = windowBits as u32;
+        (*state).window = (*WS!(strm)).working_window
+            .as_mut_ptr()
+            .wrapping_offset(0 as isize);
+    }
+    zlib_inflateReset(strm)
 }
 
 /// Return state with length and distance decoding tables and index sizes set to
 /// fixed code decoding.  This returns fixed tables from inffixed.h.
 fn zlib_fixedtables(state: *mut inflate_state) {
-// inffixed.h -- table for decoding fixed codes
-// Generated automatically by makefixed().
-// WARNING: this file should *not* be used by applications. It
-// is part of the implementation of the compression library and
-// is subject to change. Applications should only use zlib.h.
-unsafe {
-(*state).lencode = core::ptr::addr_of!(lenfix.0) as *const __SlateRecord_inftrees_h_31;
-}
-unsafe {
-(*state).lenbits = 9;
-}
-unsafe {
-(*state).distcode = core::ptr::addr_of!(distfix.0) as *const __SlateRecord_inftrees_h_31;
-}
-unsafe {
-(*state).distbits = 5;
-}
+    // inffixed.h -- table for decoding fixed codes
+    // Generated automatically by makefixed().
+    // WARNING: this file should *not* be used by applications. It
+    // is part of the implementation of the compression library and
+    // is subject to change. Applications should only use zlib.h.
+    unsafe {
+        (*state).lencode = core::ptr::addr_of!(lenfix.0)
+            as *const __SlateRecord_inftrees_h_27;
+        (*state).lenbits = 9;
+        (*state).distcode = core::ptr::addr_of!(distfix.0)
+            as *const __SlateRecord_inftrees_h_27;
+        (*state).distbits = 5;
+    }
 }
 
-static lenfix: __SlateAlign16<[__SlateRecord_inftrees_h_31; 512]> = __SlateAlign16([__SlateRecord_inftrees_h_31 { op: 96u8, bits: 7u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 80u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 16u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 8u8, val: 115u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 31u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 112u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 48u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 192u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 10u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 96u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 32u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 160u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 128u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 64u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 224u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 6u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 88u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 24u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 144u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 59u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 120u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 56u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 208u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 17u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 104u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 40u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 176u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 8u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 136u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 72u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 240u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 4u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 84u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 20u16 }, __SlateRecord_inftrees_h_31 { op: 21u8, bits: 8u8, val: 227u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 43u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 116u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 52u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 200u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 13u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 100u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 36u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 168u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 4u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 132u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 68u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 232u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 8u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 92u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 28u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 152u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 83u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 124u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 60u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 216u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 23u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 108u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 44u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 184u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 12u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 140u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 76u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 248u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 3u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 82u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 18u16 }, __SlateRecord_inftrees_h_31 { op: 21u8, bits: 8u8, val: 163u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 35u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 114u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 50u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 196u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 11u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 98u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 34u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 164u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 2u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 130u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 66u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 228u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 7u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 90u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 26u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 148u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 67u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 122u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 58u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 212u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 19u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 106u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 42u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 180u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 10u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 138u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 74u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 244u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 5u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 86u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 22u16 }, __SlateRecord_inftrees_h_31 { op: 64u8, bits: 8u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 51u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 118u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 54u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 204u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 15u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 102u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 38u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 172u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 6u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 134u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 70u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 236u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 9u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 94u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 30u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 156u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 99u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 126u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 62u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 220u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 27u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 110u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 46u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 188u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 14u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 142u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 78u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 252u16 }, __SlateRecord_inftrees_h_31 { op: 96u8, bits: 7u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 81u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 17u16 }, __SlateRecord_inftrees_h_31 { op: 21u8, bits: 8u8, val: 131u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 31u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 113u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 49u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 194u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 10u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 97u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 33u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 162u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 1u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 129u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 65u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 226u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 6u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 89u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 25u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 146u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 59u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 121u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 57u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 210u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 17u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 105u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 41u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 178u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 9u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 137u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 73u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 242u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 4u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 85u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 21u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 8u8, val: 258u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 43u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 117u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 53u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 202u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 13u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 101u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 37u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 170u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 5u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 133u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 69u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 234u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 8u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 93u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 29u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 154u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 83u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 125u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 61u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 218u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 23u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 109u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 45u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 186u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 13u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 141u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 77u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 250u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 3u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 83u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 19u16 }, __SlateRecord_inftrees_h_31 { op: 21u8, bits: 8u8, val: 195u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 35u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 115u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 51u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 198u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 11u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 99u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 35u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 166u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 3u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 131u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 67u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 230u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 7u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 91u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 27u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 150u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 67u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 123u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 59u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 214u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 19u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 107u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 43u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 182u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 11u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 139u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 75u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 246u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 5u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 87u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 23u16 }, __SlateRecord_inftrees_h_31 { op: 64u8, bits: 8u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 51u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 119u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 55u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 206u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 15u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 103u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 39u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 174u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 7u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 135u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 71u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 238u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 9u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 95u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 31u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 158u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 99u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 127u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 63u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 222u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 27u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 111u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 47u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 190u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 15u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 143u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 79u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 254u16 }, __SlateRecord_inftrees_h_31 { op: 96u8, bits: 7u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 80u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 16u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 8u8, val: 115u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 31u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 112u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 48u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 193u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 10u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 96u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 32u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 161u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 128u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 64u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 225u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 6u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 88u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 24u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 145u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 59u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 120u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 56u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 209u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 17u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 104u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 40u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 177u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 8u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 136u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 72u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 241u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 4u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 84u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 20u16 }, __SlateRecord_inftrees_h_31 { op: 21u8, bits: 8u8, val: 227u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 43u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 116u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 52u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 201u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 13u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 100u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 36u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 169u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 4u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 132u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 68u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 233u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 8u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 92u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 28u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 153u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 83u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 124u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 60u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 217u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 23u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 108u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 44u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 185u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 12u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 140u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 76u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 249u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 3u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 82u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 18u16 }, __SlateRecord_inftrees_h_31 { op: 21u8, bits: 8u8, val: 163u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 35u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 114u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 50u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 197u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 11u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 98u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 34u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 165u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 2u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 130u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 66u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 229u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 7u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 90u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 26u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 149u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 67u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 122u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 58u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 213u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 19u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 106u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 42u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 181u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 10u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 138u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 74u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 245u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 5u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 86u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 22u16 }, __SlateRecord_inftrees_h_31 { op: 64u8, bits: 8u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 51u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 118u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 54u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 205u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 15u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 102u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 38u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 173u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 6u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 134u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 70u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 237u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 9u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 94u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 30u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 157u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 99u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 126u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 62u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 221u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 27u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 110u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 46u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 189u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 14u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 142u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 78u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 253u16 }, __SlateRecord_inftrees_h_31 { op: 96u8, bits: 7u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 81u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 17u16 }, __SlateRecord_inftrees_h_31 { op: 21u8, bits: 8u8, val: 131u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 31u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 113u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 49u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 195u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 10u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 97u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 33u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 163u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 1u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 129u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 65u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 227u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 6u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 89u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 25u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 147u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 59u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 121u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 57u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 211u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 17u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 105u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 41u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 179u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 9u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 137u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 73u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 243u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 4u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 85u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 21u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 8u8, val: 258u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 43u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 117u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 53u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 203u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 13u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 101u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 37u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 171u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 5u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 133u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 69u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 235u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 8u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 93u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 29u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 155u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 83u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 125u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 61u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 219u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 23u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 109u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 45u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 187u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 13u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 141u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 77u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 251u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 3u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 83u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 19u16 }, __SlateRecord_inftrees_h_31 { op: 21u8, bits: 8u8, val: 195u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 35u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 115u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 51u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 199u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 11u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 99u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 35u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 167u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 3u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 131u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 67u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 231u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 7u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 91u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 27u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 151u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 67u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 123u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 59u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 215u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 19u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 107u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 43u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 183u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 11u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 139u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 75u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 247u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 5u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 87u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 23u16 }, __SlateRecord_inftrees_h_31 { op: 64u8, bits: 8u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 7u8, val: 51u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 119u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 55u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 207u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 7u8, val: 15u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 103u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 39u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 175u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 7u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 135u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 71u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 239u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 7u8, val: 9u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 95u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 31u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 159u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 7u8, val: 99u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 127u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 63u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 223u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 7u8, val: 27u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 111u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 47u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 191u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 15u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 143u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 8u8, val: 79u16 }, __SlateRecord_inftrees_h_31 { op: 0u8, bits: 9u8, val: 255u16 }]);
+static lenfix: __SlateAlign16<[__SlateRecord_inftrees_h_27; 512]> = __SlateAlign16(
+    [
+        __SlateRecord_inftrees_h_27 {
+            op: 96u8,
+            bits: 7u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 80u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 16u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 8u8,
+            val: 115u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 31u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 112u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 48u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 192u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 10u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 96u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 32u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 160u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 128u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 64u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 224u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 6u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 88u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 24u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 144u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 59u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 120u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 56u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 208u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 17u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 104u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 40u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 176u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 8u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 136u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 72u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 240u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 4u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 84u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 20u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 21u8,
+            bits: 8u8,
+            val: 227u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 43u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 116u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 52u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 200u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 13u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 100u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 36u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 168u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 4u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 132u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 68u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 232u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 8u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 92u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 28u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 152u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 83u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 124u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 60u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 216u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 23u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 108u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 44u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 184u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 12u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 140u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 76u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 248u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 3u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 82u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 18u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 21u8,
+            bits: 8u8,
+            val: 163u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 35u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 114u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 50u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 196u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 11u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 98u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 34u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 164u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 2u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 130u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 66u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 228u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 7u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 90u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 26u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 148u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 67u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 122u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 58u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 212u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 19u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 106u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 42u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 180u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 10u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 138u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 74u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 244u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 5u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 86u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 22u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 64u8,
+            bits: 8u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 51u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 118u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 54u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 204u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 15u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 102u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 38u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 172u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 6u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 134u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 70u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 236u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 9u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 94u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 30u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 156u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 99u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 126u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 62u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 220u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 27u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 110u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 46u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 188u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 14u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 142u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 78u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 252u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 96u8,
+            bits: 7u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 81u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 17u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 21u8,
+            bits: 8u8,
+            val: 131u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 31u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 113u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 49u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 194u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 10u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 97u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 33u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 162u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 1u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 129u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 65u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 226u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 6u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 89u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 25u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 146u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 59u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 121u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 57u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 210u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 17u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 105u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 41u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 178u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 9u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 137u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 73u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 242u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 4u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 85u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 21u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 8u8,
+            val: 258u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 43u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 117u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 53u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 202u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 13u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 101u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 37u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 170u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 5u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 133u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 69u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 234u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 8u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 93u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 29u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 154u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 83u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 125u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 61u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 218u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 23u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 109u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 45u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 186u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 13u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 141u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 77u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 250u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 3u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 83u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 19u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 21u8,
+            bits: 8u8,
+            val: 195u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 35u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 115u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 51u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 198u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 11u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 99u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 35u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 166u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 3u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 131u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 67u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 230u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 7u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 91u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 27u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 150u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 67u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 123u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 59u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 214u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 19u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 107u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 43u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 182u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 11u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 139u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 75u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 246u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 5u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 87u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 23u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 64u8,
+            bits: 8u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 51u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 119u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 55u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 206u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 15u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 103u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 39u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 174u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 7u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 135u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 71u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 238u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 9u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 95u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 31u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 158u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 99u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 127u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 63u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 222u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 27u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 111u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 47u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 190u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 15u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 143u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 79u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 254u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 96u8,
+            bits: 7u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 80u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 16u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 8u8,
+            val: 115u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 31u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 112u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 48u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 193u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 10u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 96u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 32u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 161u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 128u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 64u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 225u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 6u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 88u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 24u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 145u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 59u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 120u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 56u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 209u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 17u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 104u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 40u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 177u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 8u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 136u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 72u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 241u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 4u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 84u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 20u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 21u8,
+            bits: 8u8,
+            val: 227u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 43u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 116u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 52u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 201u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 13u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 100u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 36u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 169u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 4u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 132u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 68u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 233u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 8u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 92u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 28u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 153u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 83u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 124u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 60u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 217u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 23u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 108u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 44u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 185u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 12u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 140u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 76u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 249u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 3u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 82u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 18u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 21u8,
+            bits: 8u8,
+            val: 163u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 35u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 114u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 50u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 197u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 11u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 98u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 34u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 165u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 2u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 130u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 66u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 229u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 7u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 90u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 26u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 149u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 67u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 122u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 58u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 213u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 19u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 106u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 42u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 181u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 10u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 138u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 74u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 245u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 5u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 86u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 22u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 64u8,
+            bits: 8u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 51u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 118u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 54u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 205u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 15u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 102u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 38u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 173u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 6u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 134u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 70u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 237u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 9u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 94u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 30u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 157u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 99u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 126u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 62u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 221u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 27u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 110u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 46u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 189u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 14u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 142u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 78u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 253u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 96u8,
+            bits: 7u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 81u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 17u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 21u8,
+            bits: 8u8,
+            val: 131u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 31u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 113u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 49u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 195u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 10u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 97u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 33u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 163u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 1u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 129u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 65u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 227u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 6u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 89u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 25u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 147u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 59u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 121u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 57u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 211u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 17u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 105u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 41u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 179u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 9u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 137u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 73u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 243u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 4u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 85u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 21u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 8u8,
+            val: 258u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 43u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 117u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 53u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 203u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 13u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 101u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 37u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 171u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 5u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 133u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 69u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 235u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 8u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 93u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 29u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 155u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 83u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 125u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 61u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 219u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 23u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 109u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 45u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 187u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 13u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 141u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 77u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 251u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 3u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 83u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 19u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 21u8,
+            bits: 8u8,
+            val: 195u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 35u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 115u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 51u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 199u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 11u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 99u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 35u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 167u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 3u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 131u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 67u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 231u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 7u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 91u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 27u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 151u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 67u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 123u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 59u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 215u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 19u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 107u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 43u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 183u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 11u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 139u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 75u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 247u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 5u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 87u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 23u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 64u8,
+            bits: 8u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 7u8,
+            val: 51u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 119u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 55u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 207u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 7u8,
+            val: 15u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 103u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 39u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 175u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 7u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 135u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 71u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 239u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 7u8,
+            val: 9u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 95u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 31u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 159u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 7u8,
+            val: 99u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 127u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 63u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 223u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 7u8,
+            val: 27u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 111u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 47u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 191u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 15u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 143u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 8u8,
+            val: 79u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 0u8,
+            bits: 9u8,
+            val: 255u16,
+        },
+    ],
+);
 
-static distfix: __SlateAlign16<[__SlateRecord_inftrees_h_31; 32]> = __SlateAlign16([__SlateRecord_inftrees_h_31 { op: 16u8, bits: 5u8, val: 1u16 }, __SlateRecord_inftrees_h_31 { op: 23u8, bits: 5u8, val: 257u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 5u8, val: 17u16 }, __SlateRecord_inftrees_h_31 { op: 27u8, bits: 5u8, val: 4097u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 5u8, val: 5u16 }, __SlateRecord_inftrees_h_31 { op: 25u8, bits: 5u8, val: 1025u16 }, __SlateRecord_inftrees_h_31 { op: 21u8, bits: 5u8, val: 65u16 }, __SlateRecord_inftrees_h_31 { op: 29u8, bits: 5u8, val: 16385u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 5u8, val: 3u16 }, __SlateRecord_inftrees_h_31 { op: 24u8, bits: 5u8, val: 513u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 5u8, val: 33u16 }, __SlateRecord_inftrees_h_31 { op: 28u8, bits: 5u8, val: 8193u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 5u8, val: 9u16 }, __SlateRecord_inftrees_h_31 { op: 26u8, bits: 5u8, val: 2049u16 }, __SlateRecord_inftrees_h_31 { op: 22u8, bits: 5u8, val: 129u16 }, __SlateRecord_inftrees_h_31 { op: 64u8, bits: 5u8, val: 0u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 5u8, val: 2u16 }, __SlateRecord_inftrees_h_31 { op: 23u8, bits: 5u8, val: 385u16 }, __SlateRecord_inftrees_h_31 { op: 19u8, bits: 5u8, val: 25u16 }, __SlateRecord_inftrees_h_31 { op: 27u8, bits: 5u8, val: 6145u16 }, __SlateRecord_inftrees_h_31 { op: 17u8, bits: 5u8, val: 7u16 }, __SlateRecord_inftrees_h_31 { op: 25u8, bits: 5u8, val: 1537u16 }, __SlateRecord_inftrees_h_31 { op: 21u8, bits: 5u8, val: 97u16 }, __SlateRecord_inftrees_h_31 { op: 29u8, bits: 5u8, val: 24577u16 }, __SlateRecord_inftrees_h_31 { op: 16u8, bits: 5u8, val: 4u16 }, __SlateRecord_inftrees_h_31 { op: 24u8, bits: 5u8, val: 769u16 }, __SlateRecord_inftrees_h_31 { op: 20u8, bits: 5u8, val: 49u16 }, __SlateRecord_inftrees_h_31 { op: 28u8, bits: 5u8, val: 12289u16 }, __SlateRecord_inftrees_h_31 { op: 18u8, bits: 5u8, val: 13u16 }, __SlateRecord_inftrees_h_31 { op: 26u8, bits: 5u8, val: 3073u16 }, __SlateRecord_inftrees_h_31 { op: 22u8, bits: 5u8, val: 193u16 }, __SlateRecord_inftrees_h_31 { op: 64u8, bits: 5u8, val: 0u16 }]);
+static distfix: __SlateAlign16<[__SlateRecord_inftrees_h_27; 32]> = __SlateAlign16(
+    [
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 5u8,
+            val: 1u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 23u8,
+            bits: 5u8,
+            val: 257u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 5u8,
+            val: 17u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 27u8,
+            bits: 5u8,
+            val: 4097u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 5u8,
+            val: 5u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 25u8,
+            bits: 5u8,
+            val: 1025u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 21u8,
+            bits: 5u8,
+            val: 65u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 29u8,
+            bits: 5u8,
+            val: 16385u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 5u8,
+            val: 3u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 24u8,
+            bits: 5u8,
+            val: 513u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 5u8,
+            val: 33u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 28u8,
+            bits: 5u8,
+            val: 8193u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 5u8,
+            val: 9u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 26u8,
+            bits: 5u8,
+            val: 2049u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 22u8,
+            bits: 5u8,
+            val: 129u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 64u8,
+            bits: 5u8,
+            val: 0u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 5u8,
+            val: 2u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 23u8,
+            bits: 5u8,
+            val: 385u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 19u8,
+            bits: 5u8,
+            val: 25u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 27u8,
+            bits: 5u8,
+            val: 6145u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 17u8,
+            bits: 5u8,
+            val: 7u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 25u8,
+            bits: 5u8,
+            val: 1537u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 21u8,
+            bits: 5u8,
+            val: 97u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 29u8,
+            bits: 5u8,
+            val: 24577u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 16u8,
+            bits: 5u8,
+            val: 4u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 24u8,
+            bits: 5u8,
+            val: 769u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 20u8,
+            bits: 5u8,
+            val: 49u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 28u8,
+            bits: 5u8,
+            val: 12289u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 18u8,
+            bits: 5u8,
+            val: 13u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 26u8,
+            bits: 5u8,
+            val: 3073u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 22u8,
+            bits: 5u8,
+            val: 193u16,
+        },
+        __SlateRecord_inftrees_h_27 {
+            op: 64u8,
+            bits: 5u8,
+            val: 0u16,
+        },
+    ],
+);
 
 /// Update the window with the last wsize (normally 32K) bytes written before
 /// returning. This is only called when a window is already in use, or when
@@ -983,52 +3718,66 @@ static distfix: __SlateAlign16<[__SlateRecord_inftrees_h_31; 32]> = __SlateAlign
 /// output will fall in the output data, making match copies simpler and faster.
 /// The advantage may be dependent on the size of the processor's data caches.
 fn zlib_updatewindow(strm: *mut z_stream_s, out: u32) {
-let mut copy: u32 = 0;
-let mut dist: u32 = 0;
-let state: *mut inflate_state = (unsafe { (*strm).state }) as *mut inflate_state;
-// copy state->wsize or less output bytes into the circular window
-copy = (out as u64).wrapping_sub(unsafe { (*strm).avail_out }) as u32;
-if copy >= unsafe { (*state).wsize } {
-unsafe { memcpy((*state).window as *mut (), unsafe { (*strm).next_out }.wrapping_offset(-((*state).wsize as isize)) as *const (), (*state).wsize as u64) };
-unsafe {
-(*state).write = 0;
-}
-unsafe {
-(*state).whave = (*state).wsize;
-}
-} else {
-dist = unsafe { (*state).wsize }.wrapping_sub(unsafe { (*state).write });
-if dist > copy {
-dist = copy;
-}
-unsafe { memcpy(unsafe { (*state).window }.wrapping_offset((*state).write as isize) as *mut (), unsafe { (*strm).next_out }.wrapping_offset(-(copy as isize)) as *const (), dist as u64) };
-copy = copy.wrapping_sub(dist);
-if copy != 0 {
-unsafe { memcpy((*state).window as *mut (), unsafe { (*strm).next_out }.wrapping_offset(-(copy as isize)) as *const (), copy as u64) };
-unsafe {
-(*state).write = copy;
-}
-unsafe {
-(*state).whave = (*state).wsize;
-}
-} else {
-let __v3: u32 = unsafe { (*state).write };
-unsafe {
-(*state).write = __v3.wrapping_add(dist);
-}
-if (unsafe { (*state).write }) == unsafe { (*state).wsize } {
-unsafe {
-(*state).write = 0;
-}
-}
-if (unsafe { (*state).whave }) < unsafe { (*state).wsize } {
-let __v6: u32 = unsafe { (*state).whave };
-unsafe {
-(*state).whave = __v6.wrapping_add(dist);
-}
-}
-}
-}
+    let mut state: *mut inflate_state = core::ptr::null_mut();
+    let mut copy: u32 = 0;
+    let mut dist: u32 = 0;
+    state = unsafe { (*strm).state as *mut inflate_state };
+    // copy state->wsize or less output bytes into the circular window
+    copy = (out as u64).wrapping_sub(unsafe { (*strm).avail_out }) as u32;
+    if copy >= unsafe { (*state).wsize } {
+        unsafe {
+            memcpy(
+                (*state).window as *mut (),
+                (*strm).next_out.wrapping_offset(-((*state).wsize as isize))
+                    as *const (),
+                (*state).wsize as u64,
+            )
+        };
+        unsafe {
+            (*state).write = 0;
+            (*state).whave = (*state).wsize;
+        }
+    } else {
+        dist = unsafe { (*state).wsize.wrapping_sub((*state).write) };
+        if dist > copy {
+            dist = copy;
+        }
+        unsafe {
+            memcpy(
+                (*state).window.wrapping_offset((*state).write as isize) as *mut (),
+                (*strm).next_out.wrapping_offset(-(copy as isize)) as *const (),
+                dist as u64,
+            )
+        };
+        copy = copy.wrapping_sub(dist);
+        if copy != 0 {
+            unsafe {
+                memcpy(
+                    (*state).window as *mut (),
+                    (*strm).next_out.wrapping_offset(-(copy as isize)) as *const (),
+                    copy as u64,
+                )
+            };
+            unsafe {
+                (*state).write = copy;
+                (*state).whave = (*state).wsize;
+            }
+        } else {
+            unsafe {
+                (*state).write = (*state).write.wrapping_add(dist);
+            }
+            if unsafe { (*state).write == (*state).wsize } {
+                unsafe {
+                    (*state).write = 0;
+                }
+            }
+            if unsafe { (*state).whave < (*state).wsize } {
+                unsafe {
+                    (*state).whave = (*state).whave.wrapping_add(dist);
+                }
+            }
+        }
+    }
 }
 
 /// At the end of a Deflate-compressed PPP packet, we expect to have seen
@@ -1041,17 +3790,19 @@ unsafe {
 /// block. When decompressing, PPP checks that at the end of input packet,
 /// inflate is waiting for these length bytes.
 fn zlib_inflateSyncPacket(strm: *mut z_stream_s) -> i32 {
-if strm.is_null() || unsafe { (*strm).state }.is_null() {
-return 2i32.wrapping_neg();
-}
-let state: *mut inflate_state = (unsafe { (*strm).state }) as *mut inflate_state;
-if ((unsafe { (*state).mode }) as u32) == 13 && (unsafe { (*state).bits }) == 0 {
-unsafe {
-(*state).mode = 11;
-}
-return 0;
-}
-3i32.wrapping_neg()
+    let mut state: *mut inflate_state = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(strm)
+        || ::slate_support::opaque_is_null(unsafe { (*strm).state }) {
+        return Z_STREAM_ERROR!();
+    }
+    state = unsafe { (*strm).state as *mut inflate_state };
+    if (unsafe { (*state).mode }) == STORED && (unsafe { (*state).bits }) == 0 {
+        unsafe {
+            (*state).mode = TYPE;
+        }
+        return Z_OK;
+    }
+    Z_DATA_ERROR!()
 }
 
 // Macros for inflate():
@@ -1140,1086 +3891,1009 @@ return 0;
 // will return Z_BUF_ERROR if it has not reached the end of the stream.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.inflate.zlib_inflate")]
-extern "C" fn zlib_inflate(strm: *mut z_stream_s, flush: i32) -> i32 {
-// return code
-// permutation of code lengths
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_236: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32; // length to copy for repeats, bits to drop
-let mut len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_237: *mut u32 = core::ptr::addr_of_mut!(len) as *mut u32; // parent table entry
-let mut last: core::mem::MaybeUninit<__SlateRecord_inftrees_h_31> = core::mem::MaybeUninit::uninit();
-let __slate_slot_238: *mut __SlateRecord_inftrees_h_31 = core::ptr::addr_of_mut!(last) as *mut __SlateRecord_inftrees_h_31; // current decoding table entry
-let mut this: core::mem::MaybeUninit<__SlateRecord_inftrees_h_31> = core::mem::MaybeUninit::uninit();
-let __slate_slot_239: *mut __SlateRecord_inftrees_h_31 = core::ptr::addr_of_mut!(this) as *mut __SlateRecord_inftrees_h_31; // where to copy match bytes from
-let mut from: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_240: *mut *mut u8 = core::ptr::addr_of_mut!(from) as *mut *mut u8; // number of stored or match bytes to copy
-let mut copy: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_241: *mut u32 = core::ptr::addr_of_mut!(copy) as *mut u32; // save starting available input and output
-let mut out: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_242: *mut u32 = core::ptr::addr_of_mut!(out) as *mut u32;
-let mut r#in: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_243: *mut u32 = core::ptr::addr_of_mut!(r#in) as *mut u32; // bits in bit buffer
-let mut bits: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_244: *mut u32 = core::ptr::addr_of_mut!(bits) as *mut u32; // bit buffer
-let mut hold: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_245: *mut u64 = core::ptr::addr_of_mut!(hold) as *mut u64; // available input and output
-let mut left: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_246: *mut u32 = core::ptr::addr_of_mut!(left) as *mut u32;
-let mut have: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_247: *mut u32 = core::ptr::addr_of_mut!(have) as *mut u32; // next output
-let mut put: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_248: *mut *mut u8 = core::ptr::addr_of_mut!(put) as *mut *mut u8; // next input
-let mut next: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_249: *mut *const u8 = core::ptr::addr_of_mut!(next) as *mut *const u8;
-let mut state: core::mem::MaybeUninit<*mut inflate_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_250: *mut *mut inflate_state = core::ptr::addr_of_mut!(state) as *mut *mut inflate_state;
-unsafe {
-let __slate_auto_bytes = __slate_slot_250 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_249 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_248 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_247 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_246 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_245 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_244 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_243 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_242 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_241 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_10 = __slate_slot_240 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_11 = __slate_slot_239 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_12 = __slate_slot_238 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_13 = __slate_slot_237 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_236 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// Do not check for strm->next_out == NULL here as ppc zImage
-// inflates to strm->next_out = 0
-if strm.is_null() || unsafe { (*strm).state }.is_null() || unsafe { (*strm).next_in }.is_null() && (*strm).avail_in != 0 {
-return 2i32.wrapping_neg();
-} else {
-*__slate_slot_250 = (*strm).state as *mut inflate_state;
-if ((*(*__slate_slot_250)).mode as u32) == 11 {
-(*(*__slate_slot_250)).mode = 12;
-}
-// skip check
-LOAD!(*__slate_slot_248, strm, *__slate_slot_246, *__slate_slot_249, *__slate_slot_247, *__slate_slot_245, *__slate_slot_250, *__slate_slot_244);
-*__slate_slot_243 = *__slate_slot_247;
-*__slate_slot_242 = *__slate_slot_246;
-*__slate_slot_236 = 0;
-'__join_8: {
-'__join_12: {
-'__join_13: {
-'__join_14: {
-'__join_11: {
-'__loop_194: loop {
-'__join_170: {
-'__join_172: {
-'__join_175: {
-'__join_150: {
-'__join_39: {
-'__join_48: {
-'__join_60: {
-'__join_67: {
-'__join_85: {
-'__join_92: {
-let __t1: u32 = (*(*__slate_slot_250)).mode as u32;
-if __t1 == 0 {
-if (*(*__slate_slot_250)).wrap == 0 {
-(*(*__slate_slot_250)).mode = 12;
-continue '__loop_194;
-} else {
-'__loop_189: loop {
-if *__slate_slot_244 < 16 {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v235: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v235.wrapping_sub(1);
-let __v233: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v233.wrapping_offset(1 as isize);
-let __v230: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v230.wrapping_add((*__v233 as u64) << *__slate_slot_244);
-let __v228: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v228.wrapping_add(8);
-if true {
-continue '__loop_189;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-if ((BITS!(8i32, *__slate_slot_245) << 8i32) as u64).wrapping_add(*__slate_slot_245 >> 8i32) % 31 != 0 {
-(*strm).msg = c"incorrect header check".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-if BITS!(4i32, *__slate_slot_245) != 8 {
-(*strm).msg = c"unknown compression method".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-DROPBITS!(4i32, *__slate_slot_245, *__slate_slot_244);
-*__slate_slot_237 = BITS!(4i32, *__slate_slot_245).wrapping_add(8);
-if *__slate_slot_237 > (*(*__slate_slot_250)).wbits {
-(*strm).msg = c"invalid window size".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-(*(*__slate_slot_250)).dmax = 1u32 << *__slate_slot_237;
-let __v226: u64 = zlib_adler32(0u64, core::ptr::null::<u8>(), 0u32);
-(*(*__slate_slot_250)).check = __v226;
-(*strm).adler = __v226;
-(*(*__slate_slot_250)).mode = (if *__slate_slot_245 & 512 != 0 { 9i32 } else { 11i32 }) as u32;
-INITBITS!(*__slate_slot_245, *__slate_slot_244);
-continue '__loop_194;
-}
-}
-}
-}
-} else {
-if __t1 == 9 {
-'__loop_178: loop {
-if *__slate_slot_244 < 32 {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v225: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v225.wrapping_sub(1);
-let __v223: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v223.wrapping_offset(1 as isize);
-let __v220: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v220.wrapping_add((*__v223 as u64) << *__slate_slot_244);
-let __v218: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v218.wrapping_add(8);
-if true {
-continue '__loop_178;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-let __v216: u64 = REVERSE!(*__slate_slot_245);
-(*(*__slate_slot_250)).check = __v216;
-(*strm).adler = __v216;
-INITBITS!(*__slate_slot_245, *__slate_slot_244);
-(*(*__slate_slot_250)).mode = 10;
-break '__join_175;
-} else {
-if __t1 == 10 {
-break '__join_175;
-} else {
-if __t1 == 11 {
-break '__join_172;
-} else {
-if __t1 == 12 {
-break '__join_170;
-} else {
-if __t1 == 13 {
-BYTEBITS!(*__slate_slot_245, *__slate_slot_244); // go to byte boundary
-'__loop_155: loop {
-if *__slate_slot_244 < 32 {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v205: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v205.wrapping_sub(1);
-let __v203: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v203.wrapping_offset(1 as isize);
-let __v200: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v200.wrapping_add((*__v203 as u64) << *__slate_slot_244);
-let __v198: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v198.wrapping_add(8);
-if true {
-continue '__loop_155;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-if *__slate_slot_245 & 65535 != *__slate_slot_245 >> 16i32 ^ 65535 {
-(*strm).msg = c"invalid stored block lengths".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-(*(*__slate_slot_250)).length = (*__slate_slot_245 as u32) & 65535;
-INITBITS!(*__slate_slot_245, *__slate_slot_244);
-(*(*__slate_slot_250)).mode = 14;
-break '__join_150;
-}
-} else {
-if __t1 == 14 {
-break '__join_150;
-} else {
-if __t1 == 15 {
-'__loop_140: loop {
-if *__slate_slot_244 < 14 {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v185: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v185.wrapping_sub(1);
-let __v183: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v183.wrapping_offset(1 as isize);
-let __v180: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v180.wrapping_add((*__v183 as u64) << *__slate_slot_244);
-let __v178: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v178.wrapping_add(8);
-if true {
-continue '__loop_140;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-(*(*__slate_slot_250)).nlen = BITS!(5i32, *__slate_slot_245).wrapping_add(257);
-DROPBITS!(5i32, *__slate_slot_245, *__slate_slot_244);
-(*(*__slate_slot_250)).ndist = BITS!(5i32, *__slate_slot_245).wrapping_add(1);
-DROPBITS!(5i32, *__slate_slot_245, *__slate_slot_244);
-(*(*__slate_slot_250)).ncode = BITS!(4i32, *__slate_slot_245).wrapping_add(4);
-DROPBITS!(4i32, *__slate_slot_245, *__slate_slot_244);
-if (*(*__slate_slot_250)).nlen > 286 || (*(*__slate_slot_250)).ndist > 30 {
-(*strm).msg = c"too many length or distance symbols".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-(*(*__slate_slot_250)).have = 0;
-(*(*__slate_slot_250)).mode = 16;
-}
-} else {
-if __t1 != 16 {
-if __t1 == 17 {
-break '__join_92;
-} else {
-if __t1 == 18 {
-break '__join_85;
-} else {
-if __t1 == 19 {
-break '__join_67;
-} else {
-if __t1 == 20 {
-break '__join_60;
-} else {
-if __t1 == 21 {
-break '__join_48;
-} else {
-if __t1 == 22 {
-break '__join_39;
-} else {
-if __t1 == 23 {
-if *__slate_slot_246 == 0 {
-break '__join_8;
-} else {
-let __v35: *mut u8 = *__slate_slot_248;
-*__slate_slot_248 = __v35.wrapping_offset(1 as isize);
-*__v35 = (*(*__slate_slot_250)).length as u8;
-let __v33: u32 = *__slate_slot_246;
-*__slate_slot_246 = __v33.wrapping_sub(1);
-(*(*__slate_slot_250)).mode = 18;
-continue '__loop_194;
-}
-} else {
-if __t1 == 24 {
-if (*(*__slate_slot_250)).wrap != 0 {
-'__loop_20: loop {
-if *__slate_slot_244 < 32 {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v31: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v31.wrapping_sub(1);
-let __v29: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v29.wrapping_offset(1 as isize);
-let __v26: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v26.wrapping_add((*__v29 as u64) << *__slate_slot_244);
-let __v24: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v24.wrapping_add(8);
-if true {
-continue '__loop_20;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-let __v22: u32 = *__slate_slot_242;
-*__slate_slot_242 = __v22.wrapping_sub(*__slate_slot_246);
-let __v19: u64 = (*strm).total_out;
-(*strm).total_out = __v19.wrapping_add(*__slate_slot_242 as u64);
-let __v17: *mut inflate_state = *__slate_slot_250;
-let __v16: u64 = (*__v17).total;
-(*__v17).total = __v16.wrapping_add(*__slate_slot_242 as u64);
-if INFLATE_NEED_CHECKSUM!() != 0 && *__slate_slot_242 != 0 {
-let __v14: u64 = UPDATE!(unsafe { (*(*__slate_slot_250)).check }, (*__slate_slot_248).wrapping_offset(-(*__slate_slot_242 as isize)), *__slate_slot_242);
-(*(*__slate_slot_250)).check = __v14;
-(*strm).adler = __v14;
-}
-*__slate_slot_242 = *__slate_slot_246;
-if REVERSE!(*__slate_slot_245) != (*(*__slate_slot_250)).check {
-(*strm).msg = c"incorrect data check".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-break '__join_14;
-}
-} else {
-break '__join_13;
-}
-} else {
-if __t1 == 26 {
-break '__join_12;
-} else {
-if __t1 == 27 {
-break '__join_11;
-} else {
-if __t1 == 28 {
-return 4i32.wrapping_neg();
-} else {
-if __t1 == 29 {
-break '__loop_194;
-} else {
-break '__loop_194;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-while (*(*__slate_slot_250)).have < (*(*__slate_slot_250)).ncode {
-'__loop_133: loop {
-if *__slate_slot_244 < 3 {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v176: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v176.wrapping_sub(1);
-let __v174: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v174.wrapping_offset(1 as isize);
-let __v171: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v171.wrapping_add((*__v174 as u64) << *__slate_slot_244);
-let __v169: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v169.wrapping_add(8);
-if true {
-continue '__loop_133;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-let __v167: *mut inflate_state = *__slate_slot_250;
-let __v166: u32 = (*__v167).have;
-(*__v167).have = __v166.wrapping_add(1);
-*((*(*__slate_slot_250)).lens.as_mut_ptr() as *mut u16).wrapping_offset((order.0[__v166 as usize] as i32) as isize) = BITS!(3i32, *__slate_slot_245) as u16;
-DROPBITS!(3i32, *__slate_slot_245, *__slate_slot_244);
-}
-while (*(*__slate_slot_250)).have < 19 {
-let __v164: *mut inflate_state = *__slate_slot_250;
-let __v163: u32 = (*__v164).have;
-(*__v164).have = __v163.wrapping_add(1);
-*((*(*__slate_slot_250)).lens.as_mut_ptr() as *mut u16).wrapping_offset((order.0[__v163 as usize] as i32) as isize) = 0;
-}
-(*(*__slate_slot_250)).next = (*(*__slate_slot_250)).codes.as_mut_ptr() as *mut __SlateRecord_inftrees_h_31;
-(*(*__slate_slot_250)).lencode = (*(*__slate_slot_250)).next as *const __SlateRecord_inftrees_h_31;
-(*(*__slate_slot_250)).lenbits = 7;
-*__slate_slot_236 = zlib_inflate_table(0u32, (*(*__slate_slot_250)).lens.as_mut_ptr() as *mut u16, 19u32, core::ptr::addr_of_mut!((*(*__slate_slot_250)).next), core::ptr::addr_of_mut!((*(*__slate_slot_250)).lenbits), (*(*__slate_slot_250)).work.as_mut_ptr() as *mut u16);
-if *__slate_slot_236 != 0 {
-(*strm).msg = c"invalid code lengths set".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-(*(*__slate_slot_250)).have = 0;
-(*(*__slate_slot_250)).mode = 17;
-}
-}
-'__join_91: {
-'__join_103: {
-'__loop_92: loop {
-if (*(*__slate_slot_250)).have < unsafe { (*(*__slate_slot_250)).nlen }.wrapping_add((*(*__slate_slot_250)).ndist) {
-'__loop_124: loop {
-*__slate_slot_239 = *unsafe { (*(*__slate_slot_250)).lencode }.wrapping_offset(BITS!(unsafe { (*(*__slate_slot_250)).lenbits }, *__slate_slot_245) as isize);
-if ((*__slate_slot_239).bits as u32) <= *__slate_slot_244 {
-break;
-} else {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v161: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v161.wrapping_sub(1);
-let __v159: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v159.wrapping_offset(1 as isize);
-let __v156: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v156.wrapping_add((*__v159 as u64) << *__slate_slot_244);
-let __v154: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v154.wrapping_add(8);
-if true {
-continue '__loop_124;
-}
-}
-}
-}
-}
-if ((*__slate_slot_239).val as i32) < 16 {
-'__loop_95: loop {
-if *__slate_slot_244 < ((*__slate_slot_239).bits as u32) {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v120: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v120.wrapping_sub(1);
-let __v118: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v118.wrapping_offset(1 as isize);
-let __v115: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v115.wrapping_add((*__v118 as u64) << *__slate_slot_244);
-let __v113: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v113.wrapping_add(8);
-if true {
-continue '__loop_95;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-DROPBITS__2!((*__slate_slot_239).bits, *__slate_slot_245, *__slate_slot_244);
-let __v111: *mut inflate_state = *__slate_slot_250;
-let __v110: u32 = (*__v111).have;
-(*__v111).have = __v110.wrapping_add(1);
-*((*(*__slate_slot_250)).lens.as_mut_ptr() as *mut u16).wrapping_offset(__v110 as isize) = (*__slate_slot_239).val;
-} else {
-if ((*__slate_slot_239).val as i32) == 16 {
-'__loop_106: loop {
-if *__slate_slot_244 < (((*__slate_slot_239).bits as i32).wrapping_add(2) as u32) {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v134: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v134.wrapping_sub(1);
-let __v132: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v132.wrapping_offset(1 as isize);
-let __v129: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v129.wrapping_add((*__v132 as u64) << *__slate_slot_244);
-let __v127: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v127.wrapping_add(8);
-if true {
-continue '__loop_106;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-DROPBITS__2!((*__slate_slot_239).bits, *__slate_slot_245, *__slate_slot_244);
-if (*(*__slate_slot_250)).have == 0 {
-break '__join_103;
-} else {
-*__slate_slot_237 = *((*(*__slate_slot_250)).lens.as_mut_ptr() as *mut u16).wrapping_offset(unsafe { (*(*__slate_slot_250)).have }.wrapping_sub(1) as isize) as u32;
-*__slate_slot_241 = 3u32.wrapping_add(BITS!(2i32, *__slate_slot_245));
-DROPBITS!(2i32, *__slate_slot_245, *__slate_slot_244);
-}
-} else {
-if ((*__slate_slot_239).val as i32) == 17 {
-'__loop_111: loop {
-if *__slate_slot_244 < (((*__slate_slot_239).bits as i32).wrapping_add(3) as u32) {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v143: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v143.wrapping_sub(1);
-let __v141: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v141.wrapping_offset(1 as isize);
-let __v138: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v138.wrapping_add((*__v141 as u64) << *__slate_slot_244);
-let __v136: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v136.wrapping_add(8);
-if true {
-continue '__loop_111;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-DROPBITS__2!((*__slate_slot_239).bits, *__slate_slot_245, *__slate_slot_244);
-*__slate_slot_237 = 0;
-*__slate_slot_241 = 3u32.wrapping_add(BITS!(3i32, *__slate_slot_245));
-DROPBITS!(3i32, *__slate_slot_245, *__slate_slot_244);
-} else {
-'__loop_116: loop {
-if *__slate_slot_244 < (((*__slate_slot_239).bits as i32).wrapping_add(7) as u32) {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v152: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v152.wrapping_sub(1);
-let __v150: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v150.wrapping_offset(1 as isize);
-let __v147: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v147.wrapping_add((*__v150 as u64) << *__slate_slot_244);
-let __v145: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v145.wrapping_add(8);
-if true {
-continue '__loop_116;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-DROPBITS__2!((*__slate_slot_239).bits, *__slate_slot_245, *__slate_slot_244);
-*__slate_slot_237 = 0;
-*__slate_slot_241 = 11u32.wrapping_add(BITS!(7i32, *__slate_slot_245));
-DROPBITS!(7i32, *__slate_slot_245, *__slate_slot_244);
-}
-}
-if unsafe { (*(*__slate_slot_250)).have }.wrapping_add(*__slate_slot_241) > unsafe { (*(*__slate_slot_250)).nlen }.wrapping_add((*(*__slate_slot_250)).ndist) {
-break;
-} else {
-loop {
-let __v122: u32 = *__slate_slot_241;
-*__slate_slot_241 = __v122.wrapping_sub(1);
-if __v122 != 0 {
-let __v125: *mut inflate_state = *__slate_slot_250;
-let __v124: u32 = (*__v125).have;
-(*__v125).have = __v124.wrapping_add(1);
-*((*(*__slate_slot_250)).lens.as_mut_ptr() as *mut u16).wrapping_offset(__v124 as isize) = *__slate_slot_237 as u16;
-} else {
-continue '__loop_92;
-}
-}
-}
-}
-} else {
-break '__join_91;
-}
-}
-(*strm).msg = c"invalid bit length repeat".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-break '__join_91;
-}
-(*strm).msg = c"invalid bit length repeat".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-}
-// handle error breaks in while
-if ((*(*__slate_slot_250)).mode as u32) == 27 {
-continue '__loop_194;
-} else {
-// build code tables
-(*(*__slate_slot_250)).next = (*(*__slate_slot_250)).codes.as_mut_ptr() as *mut __SlateRecord_inftrees_h_31;
-(*(*__slate_slot_250)).lencode = (*(*__slate_slot_250)).next as *const __SlateRecord_inftrees_h_31;
-(*(*__slate_slot_250)).lenbits = 9;
-*__slate_slot_236 = zlib_inflate_table(1u32, (*(*__slate_slot_250)).lens.as_mut_ptr() as *mut u16, (*(*__slate_slot_250)).nlen, core::ptr::addr_of_mut!((*(*__slate_slot_250)).next), core::ptr::addr_of_mut!((*(*__slate_slot_250)).lenbits), (*(*__slate_slot_250)).work.as_mut_ptr() as *mut u16);
-if *__slate_slot_236 != 0 {
-(*strm).msg = c"invalid literal/lengths set".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-(*(*__slate_slot_250)).distcode = (*(*__slate_slot_250)).next as *const __SlateRecord_inftrees_h_31;
-(*(*__slate_slot_250)).distbits = 6;
-*__slate_slot_236 = zlib_inflate_table(2u32, ((*(*__slate_slot_250)).lens.as_mut_ptr() as *mut u16).wrapping_offset((*(*__slate_slot_250)).nlen as isize), (*(*__slate_slot_250)).ndist, core::ptr::addr_of_mut!((*(*__slate_slot_250)).next), core::ptr::addr_of_mut!((*(*__slate_slot_250)).distbits), (*(*__slate_slot_250)).work.as_mut_ptr() as *mut u16);
-if *__slate_slot_236 != 0 {
-(*strm).msg = c"invalid distances set".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-(*(*__slate_slot_250)).mode = 18;
-}
-}
-}
-}
-if *__slate_slot_247 >= 6 && *__slate_slot_246 >= 258 {
-RESTORE!(strm, *__slate_slot_248, *__slate_slot_246, *__slate_slot_249, *__slate_slot_247, *__slate_slot_250, *__slate_slot_245, *__slate_slot_244);
-inflate_fast(strm, *__slate_slot_242);
-LOAD!(*__slate_slot_248, strm, *__slate_slot_246, *__slate_slot_249, *__slate_slot_247, *__slate_slot_245, *__slate_slot_250, *__slate_slot_244);
-continue '__loop_194;
-} else {
-'__loop_83: loop {
-*__slate_slot_239 = *unsafe { (*(*__slate_slot_250)).lencode }.wrapping_offset(BITS!(unsafe { (*(*__slate_slot_250)).lenbits }, *__slate_slot_245) as isize);
-if ((*__slate_slot_239).bits as u32) <= *__slate_slot_244 {
-break;
-} else {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v108: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v108.wrapping_sub(1);
-let __v106: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v106.wrapping_offset(1 as isize);
-let __v103: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v103.wrapping_add((*__v106 as u64) << *__slate_slot_244);
-let __v101: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v101.wrapping_add(8);
-if true {
-continue '__loop_83;
-}
-}
-}
-}
-}
-if (*__slate_slot_239).op != 0 && ((*__slate_slot_239).op as i32) & 240 == 0 {
-*__slate_slot_238 = *__slate_slot_239;
-'__loop_78: loop {
-*__slate_slot_239 = *unsafe { (*(*__slate_slot_250)).lencode }.wrapping_offset((((*__slate_slot_238).val as i32) as u32).wrapping_add(BITS!(((*__slate_slot_238).bits as i32).wrapping_add((*__slate_slot_238).op as i32), *__slate_slot_245) >> ((*__slate_slot_238).bits as i32)) as isize);
-if (((*__slate_slot_238).bits as i32).wrapping_add((*__slate_slot_239).bits as i32) as u32) <= *__slate_slot_244 {
-break;
-} else {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v99: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v99.wrapping_sub(1);
-let __v97: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v97.wrapping_offset(1 as isize);
-let __v94: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v94.wrapping_add((*__v97 as u64) << *__slate_slot_244);
-let __v92: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v92.wrapping_add(8);
-if true {
-continue '__loop_78;
-}
-}
-}
-}
-}
-DROPBITS__2!((*__slate_slot_238).bits, *__slate_slot_245, *__slate_slot_244);
-}
-DROPBITS__2!((*__slate_slot_239).bits, *__slate_slot_245, *__slate_slot_244);
-(*(*__slate_slot_250)).length = (*__slate_slot_239).val as u32;
-if ((*__slate_slot_239).op as i32) == 0 {
-(*(*__slate_slot_250)).mode = 23;
-continue '__loop_194;
-} else {
-if ((*__slate_slot_239).op as i32) & 32 != 0 {
-(*(*__slate_slot_250)).mode = 11;
-continue '__loop_194;
-} else {
-if ((*__slate_slot_239).op as i32) & 64 != 0 {
-(*strm).msg = c"invalid literal/length code".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-(*(*__slate_slot_250)).extra = ((*__slate_slot_239).op as u32) & 15;
-(*(*__slate_slot_250)).mode = 19;
-}
-}
-}
-}
-}
-if (*(*__slate_slot_250)).extra != 0 {
-'__loop_64: loop {
-if *__slate_slot_244 < ((*(*__slate_slot_250)).extra as u32) {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v90: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v90.wrapping_sub(1);
-let __v88: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v88.wrapping_offset(1 as isize);
-let __v85: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v85.wrapping_add((*__v88 as u64) << *__slate_slot_244);
-let __v83: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v83.wrapping_add(8);
-if true {
-continue '__loop_64;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-let __v81: *mut inflate_state = *__slate_slot_250;
-let __v80: u32 = (*__v81).length;
-let __v79: u32 = __v80.wrapping_add(BITS!(unsafe { (*(*__slate_slot_250)).extra }, *__slate_slot_245));
-(*__v81).length = __v79;
-DROPBITS!(unsafe { (*(*__slate_slot_250)).extra }, *__slate_slot_245, *__slate_slot_244);
-}
-(*(*__slate_slot_250)).mode = 20;
-}
-'__loop_60: loop {
-*__slate_slot_239 = *unsafe { (*(*__slate_slot_250)).distcode }.wrapping_offset(BITS!(unsafe { (*(*__slate_slot_250)).distbits }, *__slate_slot_245) as isize);
-if ((*__slate_slot_239).bits as u32) <= *__slate_slot_244 {
-break;
-} else {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v78: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v78.wrapping_sub(1);
-let __v76: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v76.wrapping_offset(1 as isize);
-let __v73: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v73.wrapping_add((*__v76 as u64) << *__slate_slot_244);
-let __v71: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v71.wrapping_add(8);
-if true {
-continue '__loop_60;
-}
-}
-}
-}
-}
-if ((*__slate_slot_239).op as i32) & 240 == 0 {
-*__slate_slot_238 = *__slate_slot_239;
-'__loop_55: loop {
-*__slate_slot_239 = *unsafe { (*(*__slate_slot_250)).distcode }.wrapping_offset((((*__slate_slot_238).val as i32) as u32).wrapping_add(BITS!(((*__slate_slot_238).bits as i32).wrapping_add((*__slate_slot_238).op as i32), *__slate_slot_245) >> ((*__slate_slot_238).bits as i32)) as isize);
-if (((*__slate_slot_238).bits as i32).wrapping_add((*__slate_slot_239).bits as i32) as u32) <= *__slate_slot_244 {
-break;
-} else {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v69: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v69.wrapping_sub(1);
-let __v67: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v67.wrapping_offset(1 as isize);
-let __v64: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v64.wrapping_add((*__v67 as u64) << *__slate_slot_244);
-let __v62: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v62.wrapping_add(8);
-if true {
-continue '__loop_55;
-}
-}
-}
-}
-}
-DROPBITS__2!((*__slate_slot_238).bits, *__slate_slot_245, *__slate_slot_244);
-}
-DROPBITS__2!((*__slate_slot_239).bits, *__slate_slot_245, *__slate_slot_244);
-if ((*__slate_slot_239).op as i32) & 64 != 0 {
-(*strm).msg = c"invalid distance code".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-(*(*__slate_slot_250)).offset = (*__slate_slot_239).val as u32;
-(*(*__slate_slot_250)).extra = ((*__slate_slot_239).op as u32) & 15;
-(*(*__slate_slot_250)).mode = 21;
-}
-}
-if (*(*__slate_slot_250)).extra != 0 {
-'__loop_45: loop {
-if *__slate_slot_244 < ((*(*__slate_slot_250)).extra as u32) {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v60: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v60.wrapping_sub(1);
-let __v58: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v58.wrapping_offset(1 as isize);
-let __v55: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v55.wrapping_add((*__v58 as u64) << *__slate_slot_244);
-let __v53: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v53.wrapping_add(8);
-if true {
-continue '__loop_45;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-let __v51: *mut inflate_state = *__slate_slot_250;
-let __v50: u32 = (*__v51).offset;
-let __v49: u32 = __v50.wrapping_add(BITS!(unsafe { (*(*__slate_slot_250)).extra }, *__slate_slot_245));
-(*__v51).offset = __v49;
-DROPBITS!(unsafe { (*(*__slate_slot_250)).extra }, *__slate_slot_245, *__slate_slot_244);
-}
-if (*(*__slate_slot_250)).offset > unsafe { (*(*__slate_slot_250)).whave }.wrapping_add(*__slate_slot_242).wrapping_sub(*__slate_slot_246) {
-(*strm).msg = c"invalid distance too far back".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-continue '__loop_194;
-} else {
-(*(*__slate_slot_250)).mode = 22;
-}
-}
-if *__slate_slot_246 == 0 {
-break '__join_8;
-} else {
-*__slate_slot_241 = (*__slate_slot_242).wrapping_sub(*__slate_slot_246);
-if (*(*__slate_slot_250)).offset > *__slate_slot_241 {
-// copy from window
-*__slate_slot_241 = unsafe { (*(*__slate_slot_250)).offset }.wrapping_sub(*__slate_slot_241);
-if *__slate_slot_241 > (*(*__slate_slot_250)).write {
-let __v48: u32 = *__slate_slot_241;
-*__slate_slot_241 = __v48.wrapping_sub((*(*__slate_slot_250)).write);
-*__slate_slot_240 = unsafe { (*(*__slate_slot_250)).window }.wrapping_offset(unsafe { (*(*__slate_slot_250)).wsize }.wrapping_sub(*__slate_slot_241) as isize);
-} else {
-*__slate_slot_240 = unsafe { (*(*__slate_slot_250)).window }.wrapping_offset(unsafe { (*(*__slate_slot_250)).write }.wrapping_sub(*__slate_slot_241) as isize);
-}
-if *__slate_slot_241 > (*(*__slate_slot_250)).length {
-*__slate_slot_241 = (*(*__slate_slot_250)).length;
-}
-} else {
-// copy from output
-*__slate_slot_240 = (*__slate_slot_248).wrapping_offset(-((*(*__slate_slot_250)).offset as isize));
-*__slate_slot_241 = (*(*__slate_slot_250)).length;
-}
-if *__slate_slot_241 > *__slate_slot_246 {
-*__slate_slot_241 = *__slate_slot_246;
-}
-let __v46: u32 = *__slate_slot_246;
-*__slate_slot_246 = __v46.wrapping_sub(*__slate_slot_241);
-let __v44: *mut inflate_state = *__slate_slot_250;
-let __v43: u32 = (*__v44).length;
-(*__v44).length = __v43.wrapping_sub(*__slate_slot_241);
-loop {
-let __v41: *mut u8 = *__slate_slot_240;
-*__slate_slot_240 = __v41.wrapping_offset(1 as isize);
-let __v39: *mut u8 = *__slate_slot_248;
-*__slate_slot_248 = __v39.wrapping_offset(1 as isize);
-*__v39 = *__v41;
-let __v37: u32 = *__slate_slot_241;
-let __v36: u32 = __v37.wrapping_sub(1);
-*__slate_slot_241 = __v36;
-if __v36 == 0 {
-break;
-}
-}
-if (*(*__slate_slot_250)).length == 0 {
-(*(*__slate_slot_250)).mode = 18;
-continue '__loop_194;
-} else {
-continue '__loop_194;
-}
-}
-}
-*__slate_slot_241 = (*(*__slate_slot_250)).length;
-if *__slate_slot_241 != 0 {
-if *__slate_slot_241 > *__slate_slot_247 {
-*__slate_slot_241 = *__slate_slot_247;
-}
-if *__slate_slot_241 > *__slate_slot_246 {
-*__slate_slot_241 = *__slate_slot_246;
-}
-if *__slate_slot_241 == 0 {
-break '__join_8;
-} else {
-memcpy(*__slate_slot_248 as *mut (), *__slate_slot_249 as *const (), *__slate_slot_241 as u64);
-let __v196: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v196.wrapping_sub(*__slate_slot_241);
-let __v194: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v194.wrapping_offset(*__slate_slot_241 as isize);
-let __v192: u32 = *__slate_slot_246;
-*__slate_slot_246 = __v192.wrapping_sub(*__slate_slot_241);
-let __v190: *mut u8 = *__slate_slot_248;
-*__slate_slot_248 = __v190.wrapping_offset(*__slate_slot_241 as isize);
-let __v188: *mut inflate_state = *__slate_slot_250;
-let __v187: u32 = (*__v188).length;
-(*__v188).length = __v187.wrapping_sub(*__slate_slot_241);
-continue '__loop_194;
-}
-} else {
-(*(*__slate_slot_250)).mode = 11;
-continue '__loop_194;
-}
-}
-if (*(*__slate_slot_250)).havedict == 0 {
-RESTORE!(strm, *__slate_slot_248, *__slate_slot_246, *__slate_slot_249, *__slate_slot_247, *__slate_slot_250, *__slate_slot_245, *__slate_slot_244);
-return 2;
-} else {
-let __v215: u64 = zlib_adler32(0u64, core::ptr::null::<u8>(), 0u32);
-(*(*__slate_slot_250)).check = __v215;
-(*strm).adler = __v215;
-(*(*__slate_slot_250)).mode = 11;
-}
-}
-if flush == 6 {
-break '__join_8;
-}
-}
-INFLATE_TYPEDO_HOOK!();
-if (*(*__slate_slot_250)).last != 0 {
-BYTEBITS!(*__slate_slot_245, *__slate_slot_244);
-(*(*__slate_slot_250)).mode = 24;
-} else {
-'__loop_166: loop {
-if *__slate_slot_244 < 3 {
-loop {
-if *__slate_slot_247 == 0 {
-break '__join_8;
-} else {
-let __v214: u32 = *__slate_slot_247;
-*__slate_slot_247 = __v214.wrapping_sub(1);
-let __v212: *const u8 = *__slate_slot_249;
-*__slate_slot_249 = __v212.wrapping_offset(1 as isize);
-let __v209: u64 = *__slate_slot_245;
-*__slate_slot_245 = __v209.wrapping_add((*__v212 as u64) << *__slate_slot_244);
-let __v207: u32 = *__slate_slot_244;
-*__slate_slot_244 = __v207.wrapping_add(8);
-if true {
-continue '__loop_166;
-}
-}
-}
-} else {
-if true {
-break;
-}
-}
-}
-(*(*__slate_slot_250)).last = BITS!(1i32, *__slate_slot_245) as i32;
-DROPBITS!(1i32, *__slate_slot_245, *__slate_slot_244);
-let __t0: u32 = BITS!(2i32, *__slate_slot_245);
-if __t0 == 0 {
-(*(*__slate_slot_250)).mode = 13;
-// stored block
-} else {
-if __t0 == 1 {
-zlib_fixedtables(*__slate_slot_250); // fixed block
-(*(*__slate_slot_250)).mode = 18;
-// decode codes
-} else {
-if __t0 == 2 {
-(*(*__slate_slot_250)).mode = 15;
-// dynamic block
-} else {
-if __t0 == 3 {
-(*strm).msg = c"invalid block type".as_ptr() as *mut u8;
-(*(*__slate_slot_250)).mode = 27;
-}
-}
-}
-}
-DROPBITS!(2i32, *__slate_slot_245, *__slate_slot_244);
-}
-}
-return 2i32.wrapping_neg();
-}
-*__slate_slot_236 = 3i32.wrapping_neg();
-break '__join_8;
-}
-INITBITS!(*__slate_slot_245, *__slate_slot_244);
-}
-(*(*__slate_slot_250)).mode = 26;
-}
-*__slate_slot_236 = 1;
-}
-RESTORE!(strm, *__slate_slot_248, *__slate_slot_246, *__slate_slot_249, *__slate_slot_247, *__slate_slot_250, *__slate_slot_245, *__slate_slot_244);
-if INFLATE_NEED_UPDATEWINDOW!() != 0 && ((*(*__slate_slot_250)).wsize != 0 || ((*(*__slate_slot_250)).mode as u32) < 24 && (*__slate_slot_242 as u64) != (*strm).avail_out) {
-zlib_updatewindow(strm, *__slate_slot_242);
-}
-*__slate_slot_243 = (*__slate_slot_243 as u64).wrapping_sub((*strm).avail_in) as u32;
-*__slate_slot_242 = (*__slate_slot_242 as u64).wrapping_sub((*strm).avail_out) as u32;
-let __v8: u64 = (*strm).total_in;
-(*strm).total_in = __v8.wrapping_add(*__slate_slot_243 as u64);
-let __v5: u64 = (*strm).total_out;
-(*strm).total_out = __v5.wrapping_add(*__slate_slot_242 as u64);
-let __v3: *mut inflate_state = *__slate_slot_250;
-let __v2: u64 = (*__v3).total;
-(*__v3).total = __v2.wrapping_add(*__slate_slot_242 as u64);
-if INFLATE_NEED_CHECKSUM!() != 0 && (*(*__slate_slot_250)).wrap != 0 && *__slate_slot_242 != 0 {
-let __v0: u64 = UPDATE!(unsafe { (*(*__slate_slot_250)).check }, unsafe { (*strm).next_out }.wrapping_offset(-(*__slate_slot_242 as isize)), *__slate_slot_242);
-(*(*__slate_slot_250)).check = __v0;
-(*strm).adler = __v0;
-}
-(*strm).data_type = unsafe { (*(*__slate_slot_250)).bits }.wrapping_add((if (*(*__slate_slot_250)).last != 0 { 64i32 } else { 0i32 }) as u32).wrapping_add((if ((*(*__slate_slot_250)).mode as u32) == 11 { 128i32 } else { 0i32 }) as u32) as i32;
-if flush == 2 && *__slate_slot_236 == 0 && (*strm).avail_out != 0 && (*strm).avail_in == 0 {
-return zlib_inflateSyncPacket(strm);
-} else {
-if (*__slate_slot_243 == 0 && *__slate_slot_242 == 0 || flush == 5) && *__slate_slot_236 == 0 {
-*__slate_slot_236 = 5i32.wrapping_neg();
-}
-return *__slate_slot_236;
-}
-}
-}
-// Return from inflate(), updating the total counts and the check value.
-// If there was no progress during the inflate() call, return a buffer
-// error.  Call zlib_updatewindow() to create and/or update the window state.
+extern "C" fn zlib_inflate(mut strm: *mut z_stream_s, flush: i32) -> i32 {
+    let mut state: *mut inflate_state = core::ptr::null_mut();
+    let mut next: *const u8 = core::ptr::null(); // next input
+    let mut put: *mut u8 = core::ptr::null_mut(); // next output
+    let mut have: u32 = 0;
+    let mut left: u32 = 0; // available input and output
+    let mut hold: u64 = 0; // bit buffer
+    let mut bits: u32 = 0; // bits in bit buffer
+    let mut r#in: u32 = 0;
+    let mut out: u32 = 0; // save starting available input and output
+    let mut copy: u32 = 0; // number of stored or match bytes to copy
+    let mut from: *mut u8 = core::ptr::null_mut(); // where to copy match bytes from
+    let mut this: __SlateRecord_inftrees_h_27 = __SlateRecord_inftrees_h_27::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(this) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize) };
+    } // current decoding table entry
+    let mut last: __SlateRecord_inftrees_h_27 = __SlateRecord_inftrees_h_27::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(last) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize) };
+    } // parent table entry
+    let mut len: u32 = 0; // length to copy for repeats, bits to drop
+    let mut ret: i32 = 0; // return code
+    // permutation of code lengths
+    // Do not check for strm->next_out == NULL here as ppc zImage
+    // inflates to strm->next_out = 0
+    if ::slate_support::opaque_is_null(strm)
+        || ::slate_support::opaque_is_null(unsafe { (*strm).state })
+        || ::slate_support::opaque_is_null(unsafe { (*strm).next_in })
+            && (unsafe { (*strm).avail_in }) != 0 {
+        return Z_STREAM_ERROR!();
+    }
+    state = unsafe { (*strm).state as *mut inflate_state };
+    if (unsafe { (*state).mode }) == TYPE {
+        unsafe {
+            (*state).mode = TYPEDO;
+        }
+    } // skip check
+    LOAD!(put, strm, left, next, have, hold, state, bits);
+    r#in = have;
+    out = left;
+    ret = Z_OK;
+    '__slate_break_0: {
+        loop {
+            let mut __t0: i64 = unsafe {
+                match (*state).mode {
+                    HEAD => 0,
+                    DICTID => 1,
+                    DICT => 2,
+                    TYPE => 3,
+                    TYPEDO => 4,
+                    STORED => 5,
+                    COPY => 6,
+                    TABLE => 7,
+                    LENLENS => 8,
+                    CODELENS => 9,
+                    LEN => 10,
+                    LENEXT => 11,
+                    DIST => 12,
+                    DISTEXT => 13,
+                    MATCH => 14,
+                    LIT => 15,
+                    CHECK => 16,
+                    DONE => 17,
+                    BAD => 18,
+                    MEM => 19,
+                    _ => 20,
+                }
+            };
+            loop {
+                match __t0 {
+                    0 => {
+                        if (unsafe { (*state).wrap }) == 0 {
+                            unsafe {
+                                (*state).mode = TYPEDO;
+                            }
+                        } else {
+                            while bits < (16i32 as u32) {
+                                if have == 0 {
+                                    break '__slate_break_0;
+                                }
+                                have = have.wrapping_sub(1);
+                                let __v1: *const u8 = next;
+                                next = __v1.wrapping_offset(1 as isize);
+                                hold = hold.wrapping_add((unsafe { *__v1 as u64 }) << bits);
+                                bits = bits.wrapping_add(8);
+                            }
+                            if ((BITS!(8i32, hold) << 8i32) as u64)
+                                .wrapping_add(hold >> 8i32) % 31 != 0 {
+                                unsafe {
+                                    (*strm).msg = c"incorrect header check".as_ptr() as *mut u8;
+                                    (*state).mode = BAD;
+                                }
+                                break;
+                            }
+                            if BITS!(4i32, hold) != (Z_DEFLATED as u32) {
+                                unsafe {
+                                    (*strm).msg = c"unknown compression method".as_ptr()
+                                        as *mut u8;
+                                    (*state).mode = BAD;
+                                }
+                                break;
+                            }
+                            DROPBITS!(4i32, hold, bits);
+                            len = BITS!(4i32, hold).wrapping_add(8);
+                            if len > unsafe { (*state).wbits } {
+                                unsafe {
+                                    (*strm).msg = c"invalid window size".as_ptr() as *mut u8;
+                                    (*state).mode = BAD;
+                                }
+                                break;
+                            }
+                            unsafe {
+                                (*state).dmax = 1u32 << len;
+                            }
+                            let __v4: u64 = zlib_adler32(
+                                0u64,
+                                core::ptr::null::<u8>(),
+                                0u32,
+                            );
+                            unsafe {
+                                (*state).check = __v4;
+                                (*strm).adler = __v4;
+                                (*state).mode = (if hold & 0x200 != 0 {
+                                    DICTID as i32
+                                } else {
+                                    TYPE as i32
+                                }) as u32;
+                            }
+                            INITBITS!(hold, bits);
+                        }
+                        break;
+                    }
+                    1 => {
+                        while bits < (32i32 as u32) {
+                            if have == 0 {
+                                break '__slate_break_0;
+                            }
+                            have = have.wrapping_sub(1);
+                            let __v5: *const u8 = next;
+                            next = __v5.wrapping_offset(1 as isize);
+                            hold = hold.wrapping_add((unsafe { *__v5 as u64 }) << bits);
+                            bits = bits.wrapping_add(8);
+                        }
+                        let __v7: u64 = REVERSE!(hold);
+                        unsafe {
+                            (*state).check = __v7;
+                            (*strm).adler = __v7;
+                        }
+                        INITBITS!(hold, bits);
+                        unsafe {
+                            (*state).mode = DICT;
+                        }
+                        __t0 = 2;
+                        continue;
+                    }
+                    2 => {
+                        if (unsafe { (*state).havedict }) == 0 {
+                            RESTORE!(strm, put, left, next, have, state, hold, bits);
+                            return Z_NEED_DICT;
+                        }
+                        let __v8: u64 = zlib_adler32(
+                            0u64,
+                            core::ptr::null::<u8>(),
+                            0u32,
+                        );
+                        unsafe {
+                            (*state).check = __v8;
+                            (*strm).adler = __v8;
+                            (*state).mode = TYPE;
+                        }
+                        __t0 = 3;
+                        continue;
+                    }
+                    3 => {
+                        if flush == Z_BLOCK {
+                            break '__slate_break_0;
+                        }
+                        __t0 = 4;
+                        continue;
+                    }
+                    4 => {
+                        INFLATE_TYPEDO_HOOK!();
+                        if (unsafe { (*state).last }) != 0 {
+                            BYTEBITS!(hold, bits);
+                            unsafe {
+                                (*state).mode = CHECK;
+                            }
+                            break;
+                        }
+                        while bits < (3i32 as u32) {
+                            if have == 0 {
+                                break '__slate_break_0;
+                            }
+                            have = have.wrapping_sub(1);
+                            let __v9: *const u8 = next;
+                            next = __v9.wrapping_offset(1 as isize);
+                            hold = hold.wrapping_add((unsafe { *__v9 as u64 }) << bits);
+                            bits = bits.wrapping_add(8);
+                        }
+                        unsafe {
+                            (*state).last = BITS!(1i32, hold) as i32;
+                        }
+                        DROPBITS!(1i32, hold, bits);
+                        match BITS!(2i32, hold) {
+                            0 => {
+                                unsafe {
+                                    (*state).mode = STORED;
+                                } // stored block
+                            }
+                            1 => {
+                                zlib_fixedtables(state); // fixed block
+                                unsafe {
+                                    (*state).mode = LEN;
+                                } // decode codes
+                            }
+                            2 => {
+                                unsafe {
+                                    (*state).mode = TABLE;
+                                } // dynamic block
+                            }
+                            3 => {
+                                unsafe {
+                                    (*strm).msg = c"invalid block type".as_ptr() as *mut u8;
+                                    (*state).mode = BAD;
+                                }
+                            }
+                            _ => {}
+                        }
+                        DROPBITS!(2i32, hold, bits);
+                        break;
+                    }
+                    5 => {
+                        BYTEBITS!(hold, bits); // go to byte boundary
+                        while bits < (32i32 as u32) {
+                            if have == 0 {
+                                break '__slate_break_0;
+                            }
+                            have = have.wrapping_sub(1);
+                            let __v12: *const u8 = next;
+                            next = __v12.wrapping_offset(1 as isize);
+                            hold = hold.wrapping_add((unsafe { *__v12 as u64 }) << bits);
+                            bits = bits.wrapping_add(8);
+                        }
+                        if hold & 0xffff != hold >> 16i32 ^ 0xffff {
+                            unsafe {
+                                (*strm).msg = c"invalid stored block lengths".as_ptr()
+                                    as *mut u8;
+                                (*state).mode = BAD;
+                            }
+                            break;
+                        }
+                        unsafe {
+                            (*state).length = (hold as u32) & 0xffff;
+                        }
+                        INITBITS!(hold, bits);
+                        unsafe {
+                            (*state).mode = COPY;
+                        }
+                        __t0 = 6;
+                        continue;
+                    }
+                    6 => {
+                        copy = unsafe { (*state).length };
+                        if copy != 0 {
+                            if copy > have {
+                                copy = have;
+                            }
+                            if copy > left {
+                                copy = left;
+                            }
+                            if copy == 0 {
+                                break '__slate_break_0;
+                            }
+                            unsafe {
+                                memcpy(put as *mut (), next as *const (), copy as u64)
+                            };
+                            have = have.wrapping_sub(copy);
+                            next = next.wrapping_offset(copy as isize);
+                            left = left.wrapping_sub(copy);
+                            put = put.wrapping_offset(copy as isize);
+                            unsafe {
+                                (*state).length = (*state).length.wrapping_sub(copy);
+                            }
+                        } else {
+                            unsafe {
+                                (*state).mode = TYPE;
+                            }
+                        }
+                        break;
+                    }
+                    7 => {
+                        while bits < (14i32 as u32) {
+                            if have == 0 {
+                                break '__slate_break_0;
+                            }
+                            have = have.wrapping_sub(1);
+                            let __v14: *const u8 = next;
+                            next = __v14.wrapping_offset(1 as isize);
+                            hold = hold.wrapping_add((unsafe { *__v14 as u64 }) << bits);
+                            bits = bits.wrapping_add(8);
+                        }
+                        unsafe {
+                            (*state).nlen = BITS!(5i32, hold).wrapping_add(257);
+                        }
+                        DROPBITS!(5i32, hold, bits);
+                        unsafe {
+                            (*state).ndist = BITS!(5i32, hold).wrapping_add(1);
+                        }
+                        DROPBITS!(5i32, hold, bits);
+                        unsafe {
+                            (*state).ncode = BITS!(4i32, hold).wrapping_add(4);
+                        }
+                        DROPBITS!(4i32, hold, bits);
+                        if (unsafe { (*state).nlen }) > 286
+                            || (unsafe { (*state).ndist }) > 30 {
+                            unsafe {
+                                (*strm).msg = c"too many length or distance symbols"
+                                    .as_ptr() as *mut u8;
+                                (*state).mode = BAD;
+                            }
+                            break;
+                        }
+                        unsafe {
+                            (*state).have = 0;
+                            (*state).mode = LENLENS;
+                        }
+                        __t0 = 8;
+                        continue;
+                    }
+                    8 => {
+                        while unsafe { (*state).have < (*state).ncode } {
+                            while bits < (3i32 as u32) {
+                                if have == 0 {
+                                    break '__slate_break_0;
+                                }
+                                have = have.wrapping_sub(1);
+                                let __v16: *const u8 = next;
+                                next = __v16.wrapping_offset(1 as isize);
+                                hold = hold
+                                    .wrapping_add((unsafe { *__v16 as u64 }) << bits);
+                                bits = bits.wrapping_add(8);
+                            }
+                            let __v18: *mut inflate_state = state;
+                            let __v19: u32 = unsafe { (*__v18).have };
+                            unsafe {
+                                (*__v18).have = __v19.wrapping_add(1);
+                                *(*state).lens
+                                    .as_mut_ptr()
+                                    .wrapping_offset(order.0[__v19 as usize] as isize) = BITS!(
+                                    3i32,
+                                    hold
+                                ) as u16;
+                            }
+                            DROPBITS!(3i32, hold, bits);
+                        }
+                        while (unsafe { (*state).have }) < 19 {
+                            let __v21: *mut inflate_state = state;
+                            let __v22: u32 = unsafe { (*__v21).have };
+                            unsafe {
+                                (*__v21).have = __v22.wrapping_add(1);
+                                *(*state).lens
+                                    .as_mut_ptr()
+                                    .wrapping_offset(order.0[__v22 as usize] as isize) = 0;
+                            }
+                        }
+                        unsafe {
+                            (*state).next = (*state).codes.as_mut_ptr();
+                            (*state).lencode = (*state).next
+                                as *const __SlateRecord_inftrees_h_27;
+                            (*state).lenbits = 7;
+                        }
+                        ret = unsafe {
+                            zlib_inflate_table(
+                                CODES,
+                                (*state).lens.as_mut_ptr(),
+                                19u32,
+                                core::ptr::addr_of_mut!((*state).next),
+                                core::ptr::addr_of_mut!((*state).lenbits),
+                                (*state).work.as_mut_ptr(),
+                            )
+                        };
+                        if ret != 0 {
+                            unsafe {
+                                (*strm).msg = c"invalid code lengths set".as_ptr()
+                                    as *mut u8;
+                                (*state).mode = BAD;
+                            }
+                            break;
+                        }
+                        unsafe {
+                            (*state).have = 0;
+                            (*state).mode = CODELENS;
+                        }
+                        __t0 = 9;
+                        continue;
+                    }
+                    9 => {
+                        while unsafe {
+                            (*state).have < (*state).nlen.wrapping_add((*state).ndist)
+                        } {
+                            loop {
+                                this = unsafe {
+                                    *(*state).lencode
+                                        .wrapping_offset(BITS!((*state).lenbits, hold) as isize)
+                                };
+                                if (this.bits as u32) <= bits {
+                                    break;
+                                }
+                                if have == 0 {
+                                    break '__slate_break_0;
+                                }
+                                have = have.wrapping_sub(1);
+                                let __v25: *const u8 = next;
+                                next = __v25.wrapping_offset(1 as isize);
+                                hold = hold
+                                    .wrapping_add((unsafe { *__v25 as u64 }) << bits);
+                                bits = bits.wrapping_add(8);
+                            }
+                            if (this.val as i32) < 16 {
+                                while bits < (this.bits as u32) {
+                                    if have == 0 {
+                                        break '__slate_break_0;
+                                    }
+                                    have = have.wrapping_sub(1);
+                                    let __v26: *const u8 = next;
+                                    next = __v26.wrapping_offset(1 as isize);
+                                    hold = hold
+                                        .wrapping_add((unsafe { *__v26 as u64 }) << bits);
+                                    bits = bits.wrapping_add(8);
+                                }
+                                DROPBITS__2!(this.bits, hold, bits);
+                                let __v28: *mut inflate_state = state;
+                                let __v29: u32 = unsafe { (*__v28).have };
+                                unsafe {
+                                    (*__v28).have = __v29.wrapping_add(1);
+                                    *(*state).lens
+                                        .as_mut_ptr()
+                                        .wrapping_offset(__v29 as isize) = this.val;
+                                }
+                            } else {
+                                if (this.val as i32) == 16 {
+                                    while bits < ((this.bits as i32).wrapping_add(2) as u32) {
+                                        if have == 0 {
+                                            break '__slate_break_0;
+                                        }
+                                        have = have.wrapping_sub(1);
+                                        let __v30: *const u8 = next;
+                                        next = __v30.wrapping_offset(1 as isize);
+                                        hold = hold
+                                            .wrapping_add((unsafe { *__v30 as u64 }) << bits);
+                                        bits = bits.wrapping_add(8);
+                                    }
+                                    DROPBITS__2!(this.bits, hold, bits);
+                                    if (unsafe { (*state).have }) == 0 {
+                                        unsafe {
+                                            (*strm).msg = c"invalid bit length repeat".as_ptr()
+                                                as *mut u8;
+                                            (*state).mode = BAD;
+                                        }
+                                        break;
+                                    }
+                                    len = unsafe {
+                                        *(*state).lens
+                                            .as_mut_ptr()
+                                            .wrapping_offset((*state).have.wrapping_sub(1) as isize)
+                                            as u32
+                                    };
+                                    copy = 3u32.wrapping_add(BITS!(2i32, hold));
+                                    DROPBITS!(2i32, hold, bits);
+                                } else {
+                                    if (this.val as i32) == 17 {
+                                        while bits < ((this.bits as i32).wrapping_add(3) as u32) {
+                                            if have == 0 {
+                                                break '__slate_break_0;
+                                            }
+                                            have = have.wrapping_sub(1);
+                                            let __v33: *const u8 = next;
+                                            next = __v33.wrapping_offset(1 as isize);
+                                            hold = hold
+                                                .wrapping_add((unsafe { *__v33 as u64 }) << bits);
+                                            bits = bits.wrapping_add(8);
+                                        }
+                                        DROPBITS__2!(this.bits, hold, bits);
+                                        len = 0;
+                                        copy = 3u32.wrapping_add(BITS!(3i32, hold));
+                                        DROPBITS!(3i32, hold, bits);
+                                    } else {
+                                        while bits < ((this.bits as i32).wrapping_add(7) as u32) {
+                                            if have == 0 {
+                                                break '__slate_break_0;
+                                            }
+                                            have = have.wrapping_sub(1);
+                                            let __v35: *const u8 = next;
+                                            next = __v35.wrapping_offset(1 as isize);
+                                            hold = hold
+                                                .wrapping_add((unsafe { *__v35 as u64 }) << bits);
+                                            bits = bits.wrapping_add(8);
+                                        }
+                                        DROPBITS__2!(this.bits, hold, bits);
+                                        len = 0;
+                                        copy = 11u32.wrapping_add(BITS!(7i32, hold));
+                                        DROPBITS!(7i32, hold, bits);
+                                    }
+                                }
+                                if unsafe {
+                                    (*state).have.wrapping_add(copy)
+                                        > (*state).nlen.wrapping_add((*state).ndist)
+                                } {
+                                    unsafe {
+                                        (*strm).msg = c"invalid bit length repeat".as_ptr()
+                                            as *mut u8;
+                                        (*state).mode = BAD;
+                                    }
+                                    break;
+                                }
+                                loop {
+                                    let __v39: u32 = copy;
+                                    copy = __v39.wrapping_sub(1);
+                                    if __v39 == 0 {
+                                        break;
+                                    }
+                                    let __v37: *mut inflate_state = state;
+                                    let __v38: u32 = unsafe { (*__v37).have };
+                                    unsafe {
+                                        (*__v37).have = __v38.wrapping_add(1);
+                                        *(*state).lens
+                                            .as_mut_ptr()
+                                            .wrapping_offset(__v38 as isize) = len as u16;
+                                    }
+                                }
+                            }
+                        }
+                        // handle error breaks in while
+                        if (unsafe { (*state).mode }) == BAD {
+                            break;
+                        }
+                        // build code tables
+                        unsafe {
+                            (*state).next = (*state).codes.as_mut_ptr();
+                            (*state).lencode = (*state).next
+                                as *const __SlateRecord_inftrees_h_27;
+                            (*state).lenbits = 9;
+                        }
+                        ret = unsafe {
+                            zlib_inflate_table(
+                                LENS,
+                                (*state).lens.as_mut_ptr(),
+                                (*state).nlen,
+                                core::ptr::addr_of_mut!((*state).next),
+                                core::ptr::addr_of_mut!((*state).lenbits),
+                                (*state).work.as_mut_ptr(),
+                            )
+                        };
+                        if ret != 0 {
+                            unsafe {
+                                (*strm).msg = c"invalid literal/lengths set".as_ptr()
+                                    as *mut u8;
+                                (*state).mode = BAD;
+                            }
+                            break;
+                        }
+                        unsafe {
+                            (*state).distcode = (*state).next
+                                as *const __SlateRecord_inftrees_h_27;
+                            (*state).distbits = 6;
+                        }
+                        ret = unsafe {
+                            zlib_inflate_table(
+                                DISTS,
+                                (*state).lens
+                                    .as_mut_ptr()
+                                    .wrapping_offset((*state).nlen as isize),
+                                (*state).ndist,
+                                core::ptr::addr_of_mut!((*state).next),
+                                core::ptr::addr_of_mut!((*state).distbits),
+                                (*state).work.as_mut_ptr(),
+                            )
+                        };
+                        if ret != 0 {
+                            unsafe {
+                                (*strm).msg = c"invalid distances set".as_ptr() as *mut u8;
+                                (*state).mode = BAD;
+                            }
+                            break;
+                        }
+                        unsafe {
+                            (*state).mode = LEN;
+                        }
+                        __t0 = 10;
+                        continue;
+                    }
+                    10 => {
+                        if have >= 6 && left >= 258 {
+                            RESTORE!(strm, put, left, next, have, state, hold, bits);
+                            unsafe { inflate_fast(strm, out) };
+                            LOAD!(put, strm, left, next, have, hold, state, bits);
+                            break;
+                        }
+                        loop {
+                            this = unsafe {
+                                *(*state).lencode
+                                    .wrapping_offset(BITS!((*state).lenbits, hold) as isize)
+                            };
+                            if (this.bits as u32) <= bits {
+                                break;
+                            }
+                            if have == 0 {
+                                break '__slate_break_0;
+                            }
+                            have = have.wrapping_sub(1);
+                            let __v42: *const u8 = next;
+                            next = __v42.wrapping_offset(1 as isize);
+                            hold = hold.wrapping_add((unsafe { *__v42 as u64 }) << bits);
+                            bits = bits.wrapping_add(8);
+                        }
+                        if this.op != 0 && (this.op as i32) & 0xf0 == 0 {
+                            last = this;
+                            loop {
+                                this = unsafe {
+                                    *(*state).lencode
+                                        .wrapping_offset(
+                                            (last.val as u32)
+                                                .wrapping_add(
+                                                    BITS!((last.bits as i32).wrapping_add(last.op as i32), hold)
+                                                        >> (last.bits as i32),
+                                                ) as isize,
+                                        )
+                                };
+                                if ((last.bits as i32).wrapping_add(this.bits as i32)
+                                    as u32) <= bits {
+                                    break;
+                                }
+                                if have == 0 {
+                                    break '__slate_break_0;
+                                }
+                                have = have.wrapping_sub(1);
+                                let __v44: *const u8 = next;
+                                next = __v44.wrapping_offset(1 as isize);
+                                hold = hold
+                                    .wrapping_add((unsafe { *__v44 as u64 }) << bits);
+                                bits = bits.wrapping_add(8);
+                            }
+                            DROPBITS__2!(last.bits, hold, bits);
+                        }
+                        DROPBITS__2!(this.bits, hold, bits);
+                        unsafe {
+                            (*state).length = this.val as u32;
+                        }
+                        if (this.op as i32) == 0 {
+                            unsafe {
+                                (*state).mode = LIT;
+                            }
+                            break;
+                        }
+                        if (this.op as i32) & 32 != 0 {
+                            unsafe {
+                                (*state).mode = TYPE;
+                            }
+                            break;
+                        }
+                        if (this.op as i32) & 64 != 0 {
+                            unsafe {
+                                (*strm).msg = c"invalid literal/length code".as_ptr()
+                                    as *mut u8;
+                                (*state).mode = BAD;
+                            }
+                            break;
+                        }
+                        unsafe {
+                            (*state).extra = (this.op as u32) & 15;
+                            (*state).mode = LENEXT;
+                        }
+                        __t0 = 11;
+                        continue;
+                    }
+                    11 => {
+                        if (unsafe { (*state).extra }) != 0 {
+                            while bits < unsafe { (*state).extra } {
+                                if have == 0 {
+                                    break '__slate_break_0;
+                                }
+                                have = have.wrapping_sub(1);
+                                let __v45: *const u8 = next;
+                                next = __v45.wrapping_offset(1 as isize);
+                                hold = hold
+                                    .wrapping_add((unsafe { *__v45 as u64 }) << bits);
+                                bits = bits.wrapping_add(8);
+                            }
+                            unsafe {
+                                (*state).length = (*state).length
+                                    .wrapping_add(BITS!((*state).extra, hold));
+                                DROPBITS!((*state).extra, hold, bits);
+                            }
+                        }
+                        unsafe {
+                            (*state).mode = DIST;
+                        }
+                        __t0 = 12;
+                        continue;
+                    }
+                    12 => {
+                        loop {
+                            this = unsafe {
+                                *(*state).distcode
+                                    .wrapping_offset(BITS!((*state).distbits, hold) as isize)
+                            };
+                            if (this.bits as u32) <= bits {
+                                break;
+                            }
+                            if have == 0 {
+                                break '__slate_break_0;
+                            }
+                            have = have.wrapping_sub(1);
+                            let __v48: *const u8 = next;
+                            next = __v48.wrapping_offset(1 as isize);
+                            hold = hold.wrapping_add((unsafe { *__v48 as u64 }) << bits);
+                            bits = bits.wrapping_add(8);
+                        }
+                        if (this.op as i32) & 0xf0 == 0 {
+                            last = this;
+                            loop {
+                                this = unsafe {
+                                    *(*state).distcode
+                                        .wrapping_offset(
+                                            (last.val as u32)
+                                                .wrapping_add(
+                                                    BITS!((last.bits as i32).wrapping_add(last.op as i32), hold)
+                                                        >> (last.bits as i32),
+                                                ) as isize,
+                                        )
+                                };
+                                if ((last.bits as i32).wrapping_add(this.bits as i32)
+                                    as u32) <= bits {
+                                    break;
+                                }
+                                if have == 0 {
+                                    break '__slate_break_0;
+                                }
+                                have = have.wrapping_sub(1);
+                                let __v50: *const u8 = next;
+                                next = __v50.wrapping_offset(1 as isize);
+                                hold = hold
+                                    .wrapping_add((unsafe { *__v50 as u64 }) << bits);
+                                bits = bits.wrapping_add(8);
+                            }
+                            DROPBITS__2!(last.bits, hold, bits);
+                        }
+                        DROPBITS__2!(this.bits, hold, bits);
+                        if (this.op as i32) & 64 != 0 {
+                            unsafe {
+                                (*strm).msg = c"invalid distance code".as_ptr() as *mut u8;
+                                (*state).mode = BAD;
+                            }
+                            break;
+                        }
+                        unsafe {
+                            (*state).offset = this.val as u32;
+                            (*state).extra = (this.op as u32) & 15;
+                            (*state).mode = DISTEXT;
+                        }
+                        __t0 = 13;
+                        continue;
+                    }
+                    13 => {
+                        if (unsafe { (*state).extra }) != 0 {
+                            while bits < unsafe { (*state).extra } {
+                                if have == 0 {
+                                    break '__slate_break_0;
+                                }
+                                have = have.wrapping_sub(1);
+                                let __v51: *const u8 = next;
+                                next = __v51.wrapping_offset(1 as isize);
+                                hold = hold
+                                    .wrapping_add((unsafe { *__v51 as u64 }) << bits);
+                                bits = bits.wrapping_add(8);
+                            }
+                            unsafe {
+                                (*state).offset = (*state).offset
+                                    .wrapping_add(BITS!((*state).extra, hold));
+                                DROPBITS!((*state).extra, hold, bits);
+                            }
+                        }
+                        if unsafe {
+                            (*state).offset
+                                > (*state).whave.wrapping_add(out).wrapping_sub(left)
+                        } {
+                            unsafe {
+                                (*strm).msg = c"invalid distance too far back".as_ptr()
+                                    as *mut u8;
+                                (*state).mode = BAD;
+                            }
+                            break;
+                        }
+                        unsafe {
+                            (*state).mode = MATCH;
+                        }
+                        __t0 = 14;
+                        continue;
+                    }
+                    14 => {
+                        if left == 0 {
+                            break '__slate_break_0;
+                        }
+                        copy = out.wrapping_sub(left);
+                        if (unsafe { (*state).offset }) > copy {
+                            // copy from window
+                            copy = unsafe { (*state).offset.wrapping_sub(copy) };
+                            if copy > unsafe { (*state).write } {
+                                copy = copy.wrapping_sub(unsafe { (*state).write });
+                                from = unsafe {
+                                    (*state).window
+                                        .wrapping_offset((*state).wsize.wrapping_sub(copy) as isize)
+                                };
+                            } else {
+                                from = unsafe {
+                                    (*state).window
+                                        .wrapping_offset((*state).write.wrapping_sub(copy) as isize)
+                                };
+                            }
+                            if copy > unsafe { (*state).length } {
+                                copy = unsafe { (*state).length };
+                            }
+                        } else {
+                            // copy from output
+                            from = put
+                                .wrapping_offset(-unsafe { (*state).offset as isize });
+                            copy = unsafe { (*state).length };
+                        }
+                        if copy > left {
+                            copy = left;
+                        }
+                        left = left.wrapping_sub(copy);
+                        unsafe {
+                            (*state).length = (*state).length.wrapping_sub(copy);
+                        }
+                        loop {
+                            let __v53: *mut u8 = from;
+                            from = __v53.wrapping_offset(1 as isize);
+                            let __v54: *mut u8 = put;
+                            put = __v54.wrapping_offset(1 as isize);
+                            unsafe {
+                                *__v54 = *__v53;
+                            }
+                            let __v56: u32 = copy.wrapping_sub(1);
+                            copy = __v56;
+                            if __v56 == 0 {
+                                break;
+                            }
+                        }
+                        if (unsafe { (*state).length }) == 0 {
+                            unsafe {
+                                (*state).mode = LEN;
+                            }
+                        }
+                        break;
+                    }
+                    15 => {
+                        if left == 0 {
+                            break '__slate_break_0;
+                        }
+                        let __v57: *mut u8 = put;
+                        put = __v57.wrapping_offset(1 as isize);
+                        unsafe {
+                            *__v57 = (*state).length as u8;
+                        }
+                        left = left.wrapping_sub(1);
+                        unsafe {
+                            (*state).mode = LEN;
+                        }
+                        break;
+                    }
+                    16 => {
+                        if (unsafe { (*state).wrap }) != 0 {
+                            while bits < (32i32 as u32) {
+                                if have == 0 {
+                                    break '__slate_break_0;
+                                }
+                                have = have.wrapping_sub(1);
+                                let __v58: *const u8 = next;
+                                next = __v58.wrapping_offset(1 as isize);
+                                hold = hold
+                                    .wrapping_add((unsafe { *__v58 as u64 }) << bits);
+                                bits = bits.wrapping_add(8);
+                            }
+                            out = out.wrapping_sub(left);
+                            unsafe {
+                                (*strm).total_out = (*strm).total_out
+                                    .wrapping_add(out as u64);
+                                (*state).total = (*state).total.wrapping_add(out as u64);
+                            }
+                            if INFLATE_NEED_CHECKSUM!() != 0 && out != 0 {
+                                let __v60: u64 = unsafe {
+                                    UPDATE!(
+                                        (*state).check,
+                                        put.wrapping_offset(-(out as isize)),
+                                        out
+                                    )
+                                };
+                                unsafe {
+                                    (*state).check = __v60;
+                                    (*strm).adler = __v60;
+                                }
+                            }
+                            out = left;
+                            if REVERSE!(hold) != unsafe { (*state).check } {
+                                unsafe {
+                                    (*strm).msg = c"incorrect data check".as_ptr() as *mut u8;
+                                    (*state).mode = BAD;
+                                }
+                                break;
+                            }
+                            INITBITS!(hold, bits);
+                        }
+                        unsafe {
+                            (*state).mode = DONE;
+                        }
+                        __t0 = 17;
+                        continue;
+                    }
+                    17 => {
+                        ret = Z_STREAM_END;
+                        break '__slate_break_0;
+                    }
+                    18 => {
+                        ret = Z_DATA_ERROR!();
+                        break '__slate_break_0;
+                    }
+                    19 => {
+                        return Z_MEM_ERROR!();
+                    }
+                    20 => {
+                        return Z_STREAM_ERROR!();
+                    }
+                    _ => {
+                        break;
+                    }
+                }
+            }
+        }
+        // Return from inflate(), updating the total counts and the check value.
+        // If there was no progress during the inflate() call, return a buffer
+        // error.  Call zlib_updatewindow() to create and/or update the window state.
+    }
+    RESTORE!(strm, put, left, next, have, state, hold, bits);
+    if INFLATE_NEED_UPDATEWINDOW!() != 0
+        && ((unsafe { (*state).wsize }) != 0
+            || (unsafe { (*state).mode }) < CHECK
+                && (out as u64) != unsafe { (*strm).avail_out }) {
+        zlib_updatewindow(strm, out);
+    }
+    r#in = (r#in as u64).wrapping_sub(unsafe { (*strm).avail_in }) as u32;
+    out = (out as u64).wrapping_sub(unsafe { (*strm).avail_out }) as u32;
+    unsafe {
+        (*strm).total_in = (*strm).total_in.wrapping_add(r#in as u64);
+        (*strm).total_out = (*strm).total_out.wrapping_add(out as u64);
+        (*state).total = (*state).total.wrapping_add(out as u64);
+    }
+    if INFLATE_NEED_CHECKSUM!() != 0 && (unsafe { (*state).wrap }) != 0 && out != 0 {
+        let __v62: u64 = unsafe {
+            UPDATE!(
+                (*state).check,
+                (*strm).next_out.wrapping_offset(-(out as isize)),
+                out
+            )
+        };
+        unsafe {
+            (*state).check = __v62;
+            (*strm).adler = __v62;
+        }
+    }
+    unsafe {
+        (*strm).data_type = (*state).bits
+            .wrapping_add((if (*state).last != 0 { 64i32 } else { 0i32 }) as u32)
+            .wrapping_add((if (*state).mode == TYPE { 128i32 } else { 0i32 }) as u32)
+            as i32;
+    }
+    if flush == Z_PACKET_FLUSH && ret == Z_OK && (unsafe { (*strm).avail_out }) != 0
+        && (unsafe { (*strm).avail_in }) == 0 {
+        return zlib_inflateSyncPacket(strm);
+    }
+    if (r#in == 0 && out == 0 || flush == Z_FINISH) && ret == Z_OK {
+        ret = Z_BUF_ERROR!();
+    }
+    ret
 }
 
-static order: __SlateAlign16<[u16; 19]> = __SlateAlign16([16u16, 17u16, 18u16, 0u16, 8u16, 7u16, 9u16, 6u16, 10u16, 5u16, 11u16, 4u16, 12u16, 3u16, 13u16, 2u16, 14u16, 1u16, 15u16]);
+static order: __SlateAlign16<[u16; 19]> = __SlateAlign16(
+    [
+        16u16, 17u16, 18u16, 0u16, 8u16, 7u16, 9u16, 6u16, 10u16, 5u16, 11u16, 4u16,
+        12u16, 3u16, 13u16, 2u16, 14u16, 1u16, 15u16,
+    ],
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.inflate.zlib_inflateEnd")]
 extern "C" fn zlib_inflateEnd(strm: *mut z_stream_s) -> i32 {
-if strm.is_null() || unsafe { (*strm).state }.is_null() {
-return 2i32.wrapping_neg();
-}
-0
+    if ::slate_support::opaque_is_null(strm)
+        || ::slate_support::opaque_is_null(unsafe { (*strm).state }) {
+        return Z_STREAM_ERROR!();
+    }
+    Z_OK
 }
 
 /// This subroutine adds the data at next_in/avail_in to the output history
@@ -2231,52 +4905,33 @@ return 2i32.wrapping_neg();
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.inflate.zlib_inflateIncomp")]
 extern "C" fn zlib_inflateIncomp(z: *mut z_stream_s) -> i32 {
-let state: *mut inflate_state = (unsafe { (*z).state }) as *mut inflate_state;
-let saved_no: *mut u8 = unsafe { (*z).next_out };
-let saved_ao: u32 = (unsafe { (*z).avail_out }) as u32;
-if ((unsafe { (*state).mode }) as u32) != 11 && ((unsafe { (*state).mode }) as u32) != 0 {
-return 3i32.wrapping_neg();
-}
-// Setup some variables to allow misuse of updateWindow
-unsafe {
-(*z).avail_out = 0;
-}
-unsafe {
-(*z).next_out = ((*z).next_in as *mut u8).wrapping_offset((*z).avail_in as isize);
-}
-zlib_updatewindow(z, (unsafe { (*z).avail_in }) as u32);
-// Restore saved variables
-unsafe {
-(*z).avail_out = saved_ao as u64;
-}
-unsafe {
-(*z).next_out = saved_no;
-}
-let __v0: u64 = UPDATE__2!(unsafe { (*state).check }, unsafe { (*z).next_in }, unsafe { (*z).avail_in });
-unsafe {
-(*state).check = __v0;
-}
-unsafe {
-(*z).adler = __v0;
-}
-let __v2: u64 = unsafe { (*z).total_out };
-unsafe {
-(*z).total_out = __v2.wrapping_add((*z).avail_in);
-}
-let __v5: u64 = unsafe { (*z).total_in };
-unsafe {
-(*z).total_in = __v5.wrapping_add((*z).avail_in);
-}
-let __v8: *const u8 = unsafe { (*z).next_in };
-unsafe {
-(*z).next_in = __v8.wrapping_offset((*z).avail_in as isize);
-}
-let __v11: u64 = unsafe { (*state).total };
-unsafe {
-(*state).total = __v11.wrapping_add((*z).avail_in);
-}
-unsafe {
-(*z).avail_in = 0;
-}
-0
+    let state: *mut inflate_state = unsafe { (*z).state as *mut inflate_state };
+    let saved_no: *mut u8 = unsafe { (*z).next_out };
+    let saved_ao: u32 = unsafe { (*z).avail_out as u32 };
+    if (unsafe { (*state).mode }) != TYPE && (unsafe { (*state).mode }) != HEAD {
+        return Z_DATA_ERROR!();
+    }
+    // Setup some variables to allow misuse of updateWindow
+    unsafe {
+        (*z).avail_out = 0;
+        (*z).next_out = ((*z).next_in as *mut u8)
+            .wrapping_offset((*z).avail_in as isize);
+    }
+    zlib_updatewindow(z, unsafe { (*z).avail_in as u32 });
+    // Restore saved variables
+    unsafe {
+        (*z).avail_out = saved_ao as u64;
+        (*z).next_out = saved_no;
+    }
+    let __v0: u64 = unsafe { UPDATE__2!((*state).check, (*z).next_in, (*z).avail_in) };
+    unsafe {
+        (*state).check = __v0;
+        (*z).adler = __v0;
+        (*z).total_out = (*z).total_out.wrapping_add((*z).avail_in);
+        (*z).total_in = (*z).total_in.wrapping_add((*z).avail_in);
+        (*z).next_in = (*z).next_in.wrapping_offset((*z).avail_in as isize);
+        (*state).total = (*state).total.wrapping_add((*z).avail_in);
+        (*z).avail_in = 0;
+    }
+    Z_OK
 }

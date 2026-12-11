@@ -699,9 +699,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1439,7 +1436,6 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // No such device
@@ -1469,37 +1465,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2175,301 +2141,435 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// @a is a power of 2 value
 macro_rules! ALIGN__2 {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL!($x, $a)
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL!($x, $a)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__11 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 3]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__193!() as u64)
-};
+macro_rules! ARRAY_SIZE__9 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 6]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__209!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__16 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 2]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__149!() as u64)
-};
+macro_rules! ARRAY_SIZE__15 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 4]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__46!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__19 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 4]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__32!() as u64)
-};
+macro_rules! ARRAY_SIZE__18 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 2]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__36!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__23 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 2]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__205!() as u64)
-};
+macro_rules! ARRAY_SIZE__25 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 5]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__69!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__39 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__41!() as u64)
-};
+macro_rules! ARRAY_SIZE__49 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 4]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__88!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__57 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 2]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__190!() as u64)
-};
+macro_rules! ARRAY_SIZE__52 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 5]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__201!() as u64)
+    };
+}
+
+/// ARRAY_SIZE - get the number of elements in array @arr
+/// @arr: array to be sized
+macro_rules! ARRAY_SIZE__73 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 2]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__28!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__78 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 2]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__93!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 2]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__20!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__115 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 4]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__148!() as u64)
-};
+macro_rules! ARRAY_SIZE__99 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 6]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__211!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__121 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 4]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__90!() as u64)
-};
+macro_rules! ARRAY_SIZE__110 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 4]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__80!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__123 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 3]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__194!() as u64)
-};
+macro_rules! ARRAY_SIZE__111 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 3]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__32!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__133 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 6]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__10!() as u64)
-};
+macro_rules! ARRAY_SIZE__124 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 4]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__172!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__140 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 5]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__67!() as u64)
-};
+macro_rules! ARRAY_SIZE__126 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 3]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__30!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__144 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 6]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__124!() as u64)
-};
+macro_rules! ARRAY_SIZE__139 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 2]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__19!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__147 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 6]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__42!() as u64)
-};
+macro_rules! ARRAY_SIZE__142 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 3]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__204!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__161 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 4]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__12!() as u64)
-};
+macro_rules! ARRAY_SIZE__152 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 4]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__157!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__167 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 3]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__176!() as u64)
-};
+macro_rules! ARRAY_SIZE__160 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 3]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__72!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__168 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 5]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__71!() as u64)
-};
+macro_rules! ARRAY_SIZE__162 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 1]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__111!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__178 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 4]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__177!() as u64)
-};
+macro_rules! ARRAY_SIZE__182 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 2]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__118!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__202 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 3]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__75!() as u64)
-};
+macro_rules! ARRAY_SIZE__190 {
+    () => {
+        ((core::mem::size_of::<[i915_power_well_desc_list; 6]>() as u64)
+                / (core::mem::size_of::<i915_power_well_desc_list>() as u64))
+            .wrapping_add(__must_be_array__29!() as u64)
+    };
 }
 
-/// ARRAY_SIZE - get the number of elements in array @arr
-/// @arr: array to be sized
-macro_rules! ARRAY_SIZE__205 {
-() => {
-((core::mem::size_of::<[i915_power_well_desc_list; 2]>() as u64) / (core::mem::size_of::<i915_power_well_desc_list>() as u64)).wrapping_add(__must_be_array__13!() as u64)
-};
+macro_rules! BIT_ULL {
+    ($nr:expr) => {
+        ULL!() << $nr
+    };
 }
 
-macro_rules! BIT_ULL__2 {
-($nr:expr) => {
-ULL!() << (($nr) as u32)
-};
-}
-
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+macro_rules! BIT_WORD {
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 macro_rules! DISPLAY_RUNTIME_INFO {
-($__display:expr) => {
-unsafe { core::ptr::addr_of_mut!((*$__display).info.__runtime_info) }
-};
+    ($__display:expr) => {
+        unsafe { core::ptr::addr_of_mut!((*$__display).info.__runtime_info) }
+    };
 }
 
 macro_rules! DISPLAY_VER {
-($__display:expr) => {
-unsafe { (*DISPLAY_RUNTIME_INFO!($__display)).ip.ver }
-};
+    ($__display:expr) => {
+        unsafe { (*DISPLAY_RUNTIME_INFO!($__display)).ip.ver }
+    };
 }
 
 macro_rules! DISPLAY_VERx100 {
-($__display:expr) => {
-((unsafe { (*DISPLAY_RUNTIME_INFO!($__display)).ip.ver }) as i32).wrapping_mul(100).wrapping_add((unsafe { (*DISPLAY_RUNTIME_INFO!($__display)).ip.rel }) as i32)
-};
+    ($__display:expr) => {
+        unsafe {
+            ((*DISPLAY_RUNTIME_INFO!($__display)).ip.ver as i32)
+                .wrapping_mul(100)
+                .wrapping_add((*DISPLAY_RUNTIME_INFO!($__display)).ip.rel as i32)
+        }
+    };
 }
 
+const ENOMEM: i32 = 12i32;
+
 macro_rules! HAS_DISPLAY {
-($__display:expr) => {
-((unsafe { (*DISPLAY_RUNTIME_INFO!($__display)).pipe_mask }) as i32) != 0
-};
+    ($__display:expr) => {
+        (unsafe { (*DISPLAY_RUNTIME_INFO!($__display)).pipe_mask as i32 }) != 0
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
 macro_rules! ULL {
-() => {
-_ULL!()
-};
+    () => {
+        _ULL!()
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _ULL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as u32).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u32).wrapping_sub(1))
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2479,168 +2579,182 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__10 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1871>() as i32
-};
+macro_rules! __must_be_array__19 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1897>() as i32
+    };
 }
 
-macro_rules! __must_be_array__12 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1883>() as i32
-};
+macro_rules! __must_be_array__20 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1901>() as i32
+    };
 }
 
-macro_rules! __must_be_array__13 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1897>() as i32
-};
+macro_rules! __must_be_array__28 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1905>() as i32
+    };
+}
+
+macro_rules! __must_be_array__29 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1869>() as i32
+    };
+}
+
+macro_rules! __must_be_array__30 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1893>() as i32
+    };
 }
 
 macro_rules! __must_be_array__32 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1885>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1891>() as i32
+    };
 }
 
-macro_rules! __must_be_array__41 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1907>() as i32
-};
+macro_rules! __must_be_array__36 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1899>() as i32
+    };
 }
 
-macro_rules! __must_be_array__42 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1869>() as i32
-};
+macro_rules! __must_be_array__46 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1883>() as i32
+    };
 }
 
-macro_rules! __must_be_array__67 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1887>() as i32
-};
+macro_rules! __must_be_array__69 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1887>() as i32
+    };
 }
 
-macro_rules! __must_be_array__71 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1875>() as i32
-};
+macro_rules! __must_be_array__72 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1889>() as i32
+    };
 }
 
-macro_rules! __must_be_array__75 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1895>() as i32
-};
+macro_rules! __must_be_array__80 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1885>() as i32
+    };
 }
 
-macro_rules! __must_be_array__90 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1877>() as i32
-};
+macro_rules! __must_be_array__88 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1879>() as i32
+    };
 }
 
-macro_rules! __must_be_array__93 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1901>() as i32
-};
+macro_rules! __must_be_array__111 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1907>() as i32
+    };
 }
 
-macro_rules! __must_be_array__124 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1873>() as i32
-};
+macro_rules! __must_be_array__118 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1903>() as i32
+    };
 }
 
-macro_rules! __must_be_array__148 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1881>() as i32
-};
+macro_rules! __must_be_array__157 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1881>() as i32
+    };
 }
 
-macro_rules! __must_be_array__149 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1905>() as i32
-};
+macro_rules! __must_be_array__172 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1877>() as i32
+    };
 }
 
-macro_rules! __must_be_array__176 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1891>() as i32
-};
+macro_rules! __must_be_array__201 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1875>() as i32
+    };
 }
 
-macro_rules! __must_be_array__177 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1879>() as i32
-};
+macro_rules! __must_be_array__204 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1895>() as i32
+    };
 }
 
-macro_rules! __must_be_array__190 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1899>() as i32
-};
+macro_rules! __must_be_array__209 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1871>() as i32
+    };
 }
 
-macro_rules! __must_be_array__193 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1889>() as i32
-};
-}
-
-macro_rules! __must_be_array__194 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1893>() as i32
-};
-}
-
-macro_rules! __must_be_array__205 {
-() => {
-core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1903>() as i32
-};
+macro_rules! __must_be_array__211 {
+    () => {
+        core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1873>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
-macro_rules! __overflows_type {
-($x:expr) => {
-{
-let mut __v: bool;
-let mut __v2: u8 = 0;
-__v = __must_check_overflow({
-let __t: i128 = ($x) as i128;
-let __t2: i128 = __v2 as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*core::ptr::addr_of_mut!(__v2) = __t3 as u8;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as u8) as i128) != __t3
-});
-__v
-}
-};
+macro_rules! __overflows_type__3 {
+    ($x:expr) => {
+        {
+            let mut __v: bool;
+            let mut v: u8 = 0u8;
+            __v = __must_check_overflow(
+                {
+                    let __t: i128 = (($x) as i128) + (v as i128);
+                    unsafe {
+                        *core::ptr::addr_of_mut!(v) = __t as u8;
+                    }
+                    ((__t as u8) as i128) != __t
+                },
+            );
+            __v
+        }
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2653,33 +2767,27 @@ __v
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! bitmap_size {
-($nbits:expr) => {
-ALIGN__2!($nbits, 64i32) / 8
-};
+    ($nbits:expr) => {
+        ALIGN__2!($nbits, 64i32) / 8
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2692,48 +2800,54 @@ ALIGN__2!($nbits, 64i32) / 8
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
-macro_rules! offsetof__12 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, power.domains) as u64
-};
+macro_rules! offsetof__10 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, power.domains) as u64
+    };
 }
 
 /// overflows_type - helper for checking the overflows between value, variables,
@@ -2749,129 +2863,129 @@ core::mem::offset_of!($TYPE, power.domains) as u64
 ///
 /// Returns: true if overflow can occur, false otherwise.
 macro_rules! overflows_type__2 {
-($n:expr) => {
-__overflows_type!($n)
-};
+    ($n:expr) => {
+        __overflows_type__3!($n)
+    };
 }
 
 macro_rules! set_power_wells {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__140!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__52!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__2 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__23!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__15!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__3 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__39!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__142!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__4 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__205!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__182!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__5 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__78!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__49!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__6 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__168!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__25!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__7 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__167!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__190!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__8 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__144!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__124!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__9 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__133!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__73!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__10 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__57!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__139!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__11 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__115!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__99!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__12 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__161!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__111!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__13 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__147!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__9!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__14 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__123!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__18!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__15 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__121!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__160!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__16 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__19!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__110!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__17 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__11!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__78!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__18 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__178!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__126!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__19 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__16!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__152!() as i32)
+    };
 }
 
 macro_rules! set_power_wells__20 {
-($power_domains:expr, $__power_well_descs:expr) => {
-__set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__202!() as i32)
-};
+    ($power_domains:expr, $__power_well_descs:expr) => {
+        __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__162!() as i32)
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2882,46 +2996,47 @@ __set_power_wells($power_domains, $__power_well_descs, ARRAY_SIZE__202!() as i32
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut __SCK__WARN_trap: static_call_key;
-    static mut cpuinfo_op: seq_operations;
+    static cpuinfo_op: seq_operations;
     static mut sighand_cachep: *mut kmem_cache;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
-    static mut i9xx_always_on_power_well_ops: i915_power_well_ops;
-    static mut chv_pipe_power_well_ops: i915_power_well_ops;
-    static mut chv_dpio_cmn_power_well_ops: i915_power_well_ops;
-    static mut i830_pipes_power_well_ops: i915_power_well_ops;
-    static mut hsw_power_well_ops: i915_power_well_ops;
-    static mut gen9_dc_off_power_well_ops: i915_power_well_ops;
-    static mut bxt_dpio_cmn_power_well_ops: i915_power_well_ops;
-    static mut vlv_display_power_well_ops: i915_power_well_ops;
-    static mut vlv_dpio_cmn_power_well_ops: i915_power_well_ops;
-    static mut vlv_dpio_power_well_ops: i915_power_well_ops;
-    static mut icl_aux_power_well_ops: i915_power_well_ops;
-    static mut icl_ddi_power_well_ops: i915_power_well_ops;
-    static mut tgl_tc_cold_off_ops: i915_power_well_ops;
-    static mut xelpdp_aux_power_well_ops: i915_power_well_ops;
-    static mut xe2lpd_pica_power_well_ops: i915_power_well_ops;
+    static i9xx_always_on_power_well_ops: i915_power_well_ops;
+    static chv_pipe_power_well_ops: i915_power_well_ops;
+    static chv_dpio_cmn_power_well_ops: i915_power_well_ops;
+    static i830_pipes_power_well_ops: i915_power_well_ops;
+    static hsw_power_well_ops: i915_power_well_ops;
+    static gen9_dc_off_power_well_ops: i915_power_well_ops;
+    static bxt_dpio_cmn_power_well_ops: i915_power_well_ops;
+    static vlv_display_power_well_ops: i915_power_well_ops;
+    static vlv_dpio_cmn_power_well_ops: i915_power_well_ops;
+    static vlv_dpio_power_well_ops: i915_power_well_ops;
+    static icl_aux_power_well_ops: i915_power_well_ops;
+    static icl_ddi_power_well_ops: i915_power_well_ops;
+    static tgl_tc_cold_off_ops: i915_power_well_ops;
+    static xelpdp_aux_power_well_ops: i915_power_well_ops;
+    static xe2lpd_pica_power_well_ops: i915_power_well_ops;
     static mut kstat: kernel_stat;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn __bad_size_call_parameter();
@@ -2940,7 +3055,10 @@ unsafe extern "C" {
     fn __kmalloc_cache_noprof(arg0: *mut kmem_cache, arg1: u32, arg2: u64) -> *mut ();
     fn __kmalloc_large_noprof(arg0: u64, arg1: u32) -> *mut ();
     fn dev_driver_string(arg0: *const device) -> *const u8;
-    fn drm_modeset_lock(arg0: *mut drm_modeset_lock, arg1: *mut drm_modeset_acquire_ctx) -> i32;
+    fn drm_modeset_lock(
+        arg0: *mut drm_modeset_lock,
+        arg1: *mut drm_modeset_acquire_ctx,
+    ) -> i32;
     fn drm_atomic_commit(arg0: *mut drm_atomic_commit) -> i32;
     fn drm_format_info(arg0: u32) -> *const drm_format_info;
 }
@@ -2958,24 +3076,21 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2984,13 +3099,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2999,7 +3112,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -3007,20 +3119,17 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -3145,33 +3254,30 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely__2!(overflow) != 0
+    unlikely__2!(overflow) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 // check_add_overflow() - Calculate addition with overflow checking
 // @a: first addend
@@ -3193,35 +3299,32 @@ struct __SlateRecord_qspinlock_types_h_44_3 {
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -3239,22 +3342,17 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3262,19 +3360,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3282,7 +3378,6 @@ struct va_format {
     fmt: *const u8,
     va: *mut core::ffi::VaList<'static>,
 }
-
 
 // printk - print a kernel message
 // @fmt: format string
@@ -3318,84 +3413,92 @@ struct cacheline_padding {
     x: [u8; 0],
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_0() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3403,7 +3506,6 @@ struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -3415,10 +3517,8 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -3429,12 +3529,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3446,7 +3543,6 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct range {
@@ -3454,18 +3550,28 @@ struct range {
     end: u64,
 }
 
-
 #[inline(always)]
-fn arch_set_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock orb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) ((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_set_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock orb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) 1i32 << (nr & 7i64),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 // __ffs - find first set bit in word
@@ -3482,47 +3588,49 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}", const 4 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}",
+                    const 4i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -3533,8 +3641,11 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn set_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_set_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_set_bit(nr, addr);
 }
 
 #[repr(C)]
@@ -3543,13 +3654,11 @@ struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -3577,13 +3686,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -3591,7 +3698,6 @@ struct __SlateRecord_pgtable_types_h_295 {
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3601,7 +3707,6 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits121U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct jump_entry {
@@ -3609,7 +3714,6 @@ struct jump_entry {
     target: i32,
     key: i64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3619,17 +3723,16 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits126U0,
 }
 
-
 #[inline(always)]
 fn bitmap_fill(dst: *mut u64, nbits: u32) {
-let len: u32 = bitmap_size!(nbits);
-if small_const_nbits!(nbits) {
-unsafe {
-*dst = !0;
-}
-} else {
-unsafe { memset(dst as *mut (), 255i32, len as u64) };
-}
+    let len: u32 = bitmap_size!(nbits);
+    if small_const_nbits!(nbits) {
+        unsafe {
+            *dst = !0;
+        }
+    } else {
+        unsafe { memset(dst as *mut (), 0xffi32, len as u64) };
+    }
 }
 
 #[repr(C)]
@@ -3637,7 +3740,6 @@ unsafe { memset(dst as *mut (), 255i32, len as u64) };
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -3649,7 +3751,6 @@ struct cpumask {
 struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3674,14 +3775,12 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3690,12 +3789,9 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3704,7 +3800,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3715,27 +3810,22 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3744,7 +3834,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3757,7 +3846,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3767,14 +3855,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3785,23 +3871,20 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3814,13 +3897,11 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3830,10 +3911,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3843,12 +3923,9 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3856,18 +3933,13 @@ struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3876,26 +3948,21 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3906,13 +3973,11 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3920,13 +3985,11 @@ struct sysv_shm {
     shm_clist: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct plist_head {
     node_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3936,14 +3999,12 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3953,12 +4014,9 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3968,13 +4026,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3983,13 +4039,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3997,7 +4051,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4013,7 +4066,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -4023,22 +4075,19 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4047,12 +4096,9 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4062,19 +4108,15 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4082,7 +4124,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4096,21 +4137,18 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4118,16 +4156,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4138,14 +4174,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4156,7 +4190,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -4164,7 +4197,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4176,14 +4208,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4195,7 +4225,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4204,14 +4233,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4221,14 +4248,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4238,7 +4263,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
@@ -4246,16 +4270,14 @@ struct arch_tlbflush_unmap_batch {
     unmapped_pages: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4265,7 +4287,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -4273,7 +4294,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4287,14 +4307,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4304,7 +4322,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -4312,7 +4329,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4322,15 +4338,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4338,14 +4352,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4357,7 +4369,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -4366,19 +4377,15 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4397,12 +4404,9 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4410,14 +4414,12 @@ struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4428,14 +4430,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4445,14 +4445,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4461,13 +4459,11 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4476,14 +4472,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4492,20 +4486,17 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4515,7 +4506,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -4523,16 +4513,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -4583,7 +4571,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -4596,14 +4583,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4618,7 +4603,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4650,14 +4634,12 @@ struct sched_statistics {
     nr_wakeups_affine_attempts: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4690,48 +4672,33 @@ struct sched_entity {
     avg: sched_avg,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4745,24 +4712,17 @@ struct sched_rt_entity {
     back: *mut sched_rt_entity,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4784,30 +4744,21 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4816,12 +4767,9 @@ union rcu_special {
     s: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -4831,19 +4779,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4962,16 +4906,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -5055,24 +4999,17 @@ struct task_struct {
     thread: thread_struct,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 // Per process flags
 // I'm a virtual CPU
@@ -5102,7 +5039,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -5117,7 +5053,6 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct codetag {
@@ -5128,14 +5063,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5144,9 +5077,8 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -5155,7 +5087,6 @@ struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -5277,9 +5208,7 @@ struct rcu_gp_seq {
 // This is a simple wrapper around rcu_dereference_check().
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5287,7 +5216,6 @@ struct hlist_nulls_node {
     next: *mut hlist_nulls_node,
     pprev: *mut *mut hlist_nulls_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5298,7 +5226,6 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_entry {
@@ -5308,7 +5235,6 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -5316,13 +5242,11 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5331,12 +5255,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -5349,17 +5270,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5368,7 +5287,6 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
@@ -5376,24 +5294,17 @@ struct completion {
     wait: swait_queue_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5402,21 +5313,18 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5427,12 +5335,9 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5441,7 +5346,6 @@ struct rcu_work {
     rcu: callback_head,
     wq: *mut workqueue_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5454,14 +5358,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5485,7 +5387,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -5497,7 +5398,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5520,14 +5420,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5539,7 +5438,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct notifier_block {
@@ -5548,14 +5446,12 @@ struct notifier_block {
     priority: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blocking_notifier_head {
     rwsem: rw_semaphore,
     head: *mut notifier_block,
 }
-
 
 // Suits me
 // Don't call further
@@ -5568,13 +5464,11 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5584,12 +5478,9 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5598,7 +5489,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5616,12 +5506,9 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5629,7 +5516,6 @@ struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5646,13 +5532,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5663,12 +5547,11 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -5676,37 +5559,33 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5717,12 +5596,9 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5730,14 +5606,12 @@ struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5747,7 +5621,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -5756,14 +5629,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5772,12 +5643,9 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5786,7 +5654,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5797,14 +5664,12 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits416U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5813,7 +5678,6 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
@@ -5821,21 +5685,17 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5846,13 +5706,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5869,7 +5728,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -5879,21 +5738,17 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5901,7 +5756,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -5918,7 +5772,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -5941,9 +5794,7 @@ struct xarray {
 // xas_pause() first.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5952,7 +5803,6 @@ struct idr {
     idr_base: u32,
     idr_next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5964,7 +5814,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5973,7 +5822,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5984,14 +5832,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6000,22 +5846,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6024,14 +5866,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
@@ -6042,7 +5882,6 @@ struct ida {
     xa: xarray,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_dir {
@@ -6052,7 +5891,6 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_406 {
@@ -6060,19 +5898,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6082,7 +5918,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -6090,13 +5925,11 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6105,15 +5938,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6122,17 +5953,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6141,18 +5970,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6161,14 +5988,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6178,14 +6003,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6198,7 +6021,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_attr {
@@ -6208,12 +6030,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -6227,7 +6048,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6245,7 +6065,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits468U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6265,7 +6084,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -6273,7 +6091,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6284,14 +6101,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6301,7 +6116,6 @@ struct __SlateRecord_mm_types_h_841 {
     nr_pages: u64,
     pgoff: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6313,7 +6127,6 @@ struct kobj_ns_type_operations {
     initial_ns: Option<unsafe extern "C" fn() -> *const ns_common>,
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6327,8 +6140,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -6347,14 +6160,12 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6363,7 +6174,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -6371,20 +6181,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6392,7 +6198,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6405,18 +6210,13 @@ struct attribute_group {
     bin_attrs: *const *const bin_attribute,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6429,11 +6229,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -6445,7 +6245,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -6466,47 +6266,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6521,14 +6314,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -6544,9 +6335,8 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits470U0,
 }
 
-
 fn kobject_name(kobj: *const kobject) -> *const u8 {
-unsafe { (*kobj).name }
+    unsafe { (*kobj).name }
 }
 
 #[repr(C)]
@@ -6557,9 +6347,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6571,7 +6360,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -6579,7 +6367,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6590,13 +6377,11 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6626,14 +6411,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6652,8 +6435,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits495U2,
     links_count: u32,
     request: u32,
@@ -6671,7 +6454,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits495U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -6683,7 +6465,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6712,30 +6493,21 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6750,24 +6522,20 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6782,14 +6550,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6805,7 +6571,6 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -6814,7 +6579,6 @@ union __SlateRecord_kernfs_h_221 {
     attr: kernfs_elem_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
@@ -6822,12 +6586,9 @@ struct ctl_dir {
     root: rb_root,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6836,23 +6597,20 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6861,14 +6619,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6881,7 +6637,6 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
@@ -6889,14 +6644,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6907,7 +6660,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6922,9 +6674,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6934,21 +6685,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6957,28 +6705,23 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_17 {
+struct __SlateRecord_uuid_h_15 {
     b: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6988,13 +6731,11 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7003,7 +6744,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -7011,7 +6751,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7023,14 +6762,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7039,7 +6776,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7052,8 +6788,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -7064,42 +6800,39 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -7119,7 +6852,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -7130,7 +6862,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7146,9 +6877,8 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 #[repr(C)]
@@ -7157,7 +6887,6 @@ union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7169,27 +6898,27 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7199,7 +6928,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7213,7 +6941,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_58 {
@@ -7221,14 +6948,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7241,14 +6966,12 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
     expires: u64,
     incr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7258,22 +6981,19 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7282,21 +7002,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -7311,7 +7029,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits289U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -7361,32 +7079,32 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_388() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_388() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7397,7 +7115,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -7405,22 +7122,18 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7429,18 +7142,13 @@ struct kqid {
     r#type: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7456,12 +7164,9 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7477,7 +7182,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -7487,14 +7191,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7503,14 +7206,12 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
     desc_len: u16,
     desc: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7525,7 +7226,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -7537,11 +7237,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7550,12 +7249,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7564,14 +7260,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7583,7 +7277,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -7591,14 +7284,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7621,7 +7312,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cred_h_147 {
@@ -7629,12 +7319,9 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7651,7 +7338,6 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pid_h_62 {
@@ -7661,14 +7347,12 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7682,7 +7366,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7700,7 +7383,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -7709,7 +7391,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7721,7 +7402,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -7732,12 +7412,9 @@ struct sb_writers {
     rw_sem: [percpu_rw_semaphore; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7772,12 +7449,9 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7799,7 +7473,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -7820,7 +7494,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -7829,7 +7503,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -7850,7 +7524,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -7861,14 +7534,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -7877,7 +7548,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7900,15 +7570,13 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7930,14 +7598,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7946,15 +7612,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7965,36 +7629,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_409() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_409() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -8003,14 +7666,13 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits641U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8019,12 +7681,9 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -8032,145 +7691,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_415() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("416: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 416b - ., 3; .popsection\n# {0}", const 416 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_415() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "416: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 416b - ., 3; .popsection\n# {0}",
+                const 416i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -8183,63 +7855,46 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -8266,7 +7921,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8280,7 +7934,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8305,14 +7958,12 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
     lock_count: u64,
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8321,7 +7972,6 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -8329,7 +7979,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -8340,14 +7990,12 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8356,14 +8004,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8373,8 +8019,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -8405,12 +8051,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -8421,12 +8067,9 @@ struct inode {
     i_private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8434,7 +8077,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8445,7 +8087,6 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -8455,17 +8096,14 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8478,7 +8116,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8501,9 +8138,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -8520,7 +8156,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8561,7 +8196,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8593,7 +8227,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -8628,7 +8261,6 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
@@ -8636,25 +8268,19 @@ struct offset_ctx {
     next_offset: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8664,40 +8290,31 @@ struct compat_robust_list_head {
     list_op_pending: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8721,7 +8338,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -8733,7 +8349,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -8743,12 +8358,9 @@ struct kernel_param_ops {
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8762,14 +8374,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8778,14 +8388,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8794,12 +8402,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8807,7 +8412,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8817,7 +8421,6 @@ union __SlateRecord_fs_h_856 {
     i_link: *mut u8,
     i_dir_seq: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8829,13 +8432,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8844,7 +8445,6 @@ struct its_array {
     num: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -8852,14 +8452,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8870,18 +8468,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8892,12 +8485,9 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8908,7 +8498,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8921,14 +8510,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8938,7 +8525,6 @@ struct module_memory {
     size: u32,
     mtn: mod_tree_node,
 }
-
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -8950,7 +8536,6 @@ struct mod_kallsyms {
     typetab: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -8958,7 +8543,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9020,9 +8604,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9033,7 +8616,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -9042,7 +8624,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9069,12 +8650,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9082,17 +8660,14 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9102,7 +8677,6 @@ struct device_attribute {
     __slate_anon_2: __SlateRecord_device_h_114,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_dma_parameters {
@@ -9110,7 +8684,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9121,7 +8694,6 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
@@ -9129,36 +8701,25 @@ struct dev_msi_info {
     data: *mut msi_device_data,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9169,7 +8730,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9214,19 +8774,15 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9252,37 +8808,28 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits492U0,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 fn dev_name(dev: *const device) -> *const u8 {
-// Use the init name until the kobject becomes available
-if !unsafe { (*dev).init_name }.is_null() {
-return unsafe { (*dev).init_name };
-}
-kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
+    // Use the init name until the kobject becomes available
+    if !::slate_support::opaque_is_null(unsafe { (*dev).init_name }) {
+        return unsafe { (*dev).init_name };
+    }
+    kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
 }
 
 #[repr(C)]
@@ -9292,14 +8839,12 @@ union __SlateRecord_device_h_108 {
     show_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *mut u8) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_device_h_114 {
     store: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>,
     store_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *const u8, u64) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9309,7 +8854,6 @@ struct drm_clip_rect {
     x2: u16,
     y2: u16,
 }
-
 
 // Link Status options
 // extended-types: rather than continue to consume a bit per type,
@@ -9328,7 +8872,6 @@ struct drm_mode_fb_cmd2 {
     modifier: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rt_mutex_base {
@@ -9337,13 +8880,11 @@ struct rt_mutex_base {
     owner: *mut task_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rt_mutex {
     rtmutex: rt_mutex_base,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9352,18 +8893,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9371,7 +8907,6 @@ struct ww_mutex {
     base: mutex,
     ctx: *mut ww_acquire_ctx,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9382,7 +8917,6 @@ struct ww_acquire_ctx {
     wounded: u16,
     is_wait_die: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9395,14 +8929,12 @@ struct drm_modeset_acquire_ctx {
     interruptible: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_modeset_lock {
     mutex: ww_mutex,
     head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9416,7 +8948,6 @@ struct drm_mode_config_funcs {
     atomic_state_clear: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
     atomic_state_free: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9533,7 +9064,6 @@ struct drm_mode_config {
     helper_private: *const drm_mode_config_helper_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_device {
@@ -9554,7 +9084,7 @@ struct drm_device {
     anon_inode: *mut inode,
     unique: *mut u8,
     master_mutex: mutex,
-    open_count: __SlateRecord_types_h_190,
+    open_count: __SlateRecord_types_h_188,
     filelist_mutex: mutex,
     filelist: list_head,
     filelist_internal: list_head,
@@ -9580,7 +9110,6 @@ struct drm_device {
     gem_lru_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_printer {
@@ -9593,9 +9122,12 @@ struct drm_printer {
     category: u32,
 }
 
-
 fn __drm_to_dev(drm: *const drm_device) -> *mut device {
-if !drm.is_null() { unsafe { (*drm).dev } } else { core::ptr::null_mut::<device>() }
+    if !::slate_support::opaque_is_null(drm) {
+        unsafe { (*drm).dev }
+    } else {
+        core::ptr::null_mut::<device>()
+    }
 }
 
 // Helper for struct drm_device based WARNs
@@ -9606,7 +9138,6 @@ struct hdmi_any_infoframe {
     version: u8,
     length: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9633,12 +9164,9 @@ struct hdmi_avi_infoframe {
     right_bar: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_file {
-}
-
+struct drm_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9656,7 +9184,6 @@ struct hdmi_drm_infoframe {
     max_fall: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_spd_infoframe {
@@ -9667,7 +9194,6 @@ struct hdmi_spd_infoframe {
     product: [u8; 16],
     sdi: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9685,7 +9211,6 @@ struct hdmi_audio_infoframe {
     downmix_inhibit: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdmi_vendor_infoframe {
@@ -9698,7 +9223,6 @@ struct hdmi_vendor_infoframe {
     s3d_ext_data: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdr_static_metadata {
@@ -9709,14 +9233,12 @@ struct hdr_static_metadata {
     min_cll: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdr_sink_metadata {
     metadata_type: u32,
     __slate_anon_1: __SlateRecord_hdmi_h_406,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9725,54 +9247,37 @@ union hdmi_vendor_any_infoframe {
     hdmi: hdmi_vendor_infoframe,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_mode_config_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_mode_config_helper_funcs {
-}
-
+struct drm_driver {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_driver {
-}
-
+struct drm_minor {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_minor {
-}
-
+struct drm_master {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_master {
-}
-
+struct drm_vblank_crtc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vblank_crtc {
-}
-
+struct drm_vma_offset_manager {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vma_offset_manager {
-}
-
+struct drm_vram_mm {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vram_mm {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_fb_helper {
-}
-
+struct drm_fb_helper {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9781,7 +9286,6 @@ struct __SlateRecord_drm_device_h_113 {
     final_kfree: *mut (),
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9794,14 +9298,12 @@ union hdmi_infoframe {
     drm: hdmi_drm_infoframe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_print_h_181 {
     series: u32,
     counter: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9813,7 +9315,6 @@ struct drm_mode_object {
     free_cb: Option<unsafe extern "C" fn(*mut kref)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_object_properties {
@@ -9821,7 +9322,6 @@ struct drm_object_properties {
     properties: [*mut drm_property; 64],
     values: [u64; 64],
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9841,7 +9341,6 @@ struct irqaction {
     dir: *mut proc_dir_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_214 {
@@ -9849,14 +9348,12 @@ struct __SlateRecord_hdmi_h_214 {
     y: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hdmi_h_217 {
     x: u16,
     y: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9867,7 +9364,6 @@ struct irq_affinity_notify {
     notify: Option<unsafe extern "C" fn(*mut irq_affinity_notify, *const cpumask)>,
     release: Option<unsafe extern "C" fn(*mut kref)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9880,7 +9376,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -9889,7 +9384,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9905,7 +9399,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -9924,13 +9417,11 @@ struct vm_fault {
     prealloc_pte: *mut page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_hdmi_h_406 {
     hdmi_type1: hdr_static_metadata,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9952,7 +9443,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -10008,7 +9498,6 @@ struct __SlateRecord_hdmi_h_419 {
     oui: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct nsproxy {
@@ -10023,14 +9512,12 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_root {
     ns_rb: rb_root,
     ns_list_head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10039,18 +9526,16 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10059,12 +9544,9 @@ union __SlateRecord_interrupt_h_125 {
     percpu_dev_id: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10077,7 +9559,6 @@ struct ns_common {
     __slate_anon_5: ns_tree,
     ns_rcu: callback_head,
 }
-
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -10102,14 +9583,12 @@ struct pid_namespace {
     work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10118,12 +9597,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10138,7 +9614,6 @@ struct drm_property {
     enum_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_h_754 {
@@ -10149,7 +9624,6 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
@@ -10157,24 +9631,17 @@ union __SlateRecord_mm_h_768 {
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10187,12 +9654,9 @@ struct drm_property_blob {
     data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10201,7 +9665,6 @@ struct drm_scrambling {
     low_rates: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_scdc {
@@ -10209,7 +9672,6 @@ struct drm_scdc {
     read_request: bool,
     scrambling: drm_scrambling,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10225,12 +9687,9 @@ struct drm_hdmi_dsc_cap {
     total_chunk_kbytes: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10238,12 +9697,9 @@ struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_pin {
-}
-
+struct fs_pin {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10257,12 +9713,9 @@ struct drm_hdmi_info {
     dsc_cap: drm_hdmi_dsc_cap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_connector_helper_funcs {
-}
-
+struct drm_connector_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10271,7 +9724,6 @@ struct drm_monitor_range_info {
     max_vfreq: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_luminance_range_info {
@@ -10279,30 +9731,21 @@ struct drm_luminance_range_info {
     max_luminance: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_privacy_screen {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_privacy_screen {
-}
-
+struct drm_edid {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_edid {
-}
-
+struct hdmi_codec_daifmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hdmi_codec_daifmt {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct hdmi_codec_params {
-}
-
+struct hdmi_codec_params {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10313,7 +9756,6 @@ struct drm_amd_vsdb_info {
     luminance_range1: drm_luminance_range_info,
     luminance_range2: drm_luminance_range_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10352,7 +9794,6 @@ struct drm_display_info {
     panel_type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_tv_margins {
@@ -10361,7 +9802,6 @@ struct drm_connector_tv_margins {
     right: u32,
     top: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10379,14 +9819,12 @@ struct drm_tv_connector_state {
     hue: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_infoframe {
     data: hdmi_infoframe,
     set: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10398,7 +9836,6 @@ struct drm_connector_hdmi_state {
     output_format: u32,
     tmds_char_rate: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10426,7 +9863,6 @@ struct drm_connector_state {
     hdmi: drm_connector_hdmi_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi_audio_funcs {
@@ -10436,7 +9872,6 @@ struct drm_connector_hdmi_audio_funcs {
     mute_stream: Option<unsafe extern "C" fn(*mut drm_connector, bool, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_cec_funcs {
@@ -10444,14 +9879,12 @@ struct drm_connector_cec_funcs {
     phys_addr_set: Option<unsafe extern "C" fn(*mut drm_connector, u16)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_infoframe_funcs {
     clear_infoframe: Option<unsafe extern "C" fn(*mut drm_connector) -> i32>,
     write_infoframe: Option<unsafe extern "C" fn(*mut drm_connector, *const u8, u64) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10464,7 +9897,6 @@ struct drm_connector_hdmi_funcs {
     hdr_drm: drm_connector_infoframe_funcs,
     spd: drm_connector_infoframe_funcs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10488,7 +9920,6 @@ struct drm_connector_funcs {
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_connector, *mut dentry)>,
     color_format: Option<unsafe extern "C" fn(*const drm_connector_state) -> u32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10514,7 +9945,6 @@ struct drm_cmdline_mode {
     tv_mode_specified: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_connector_h_1088 {
@@ -10523,7 +9953,6 @@ struct __SlateRecord_drm_connector_h_1088 {
     spd: drm_connector_hdmi_infoframe,
     hdmi: drm_connector_hdmi_infoframe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10537,7 +9966,6 @@ struct drm_connector_hdmi_audio {
     dai_port: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_hdmi {
@@ -10548,7 +9976,6 @@ struct drm_connector_hdmi {
     infoframes: __SlateRecord_drm_connector_h_2062,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_connector_cec {
@@ -10557,12 +9984,9 @@ struct drm_connector_cec {
     data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_writeback_job {
-}
-
+struct drm_writeback_job {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10641,7 +10065,6 @@ struct drm_connector {
     cec: drm_connector_cec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_tile_group {
@@ -10650,7 +10073,6 @@ struct drm_tile_group {
     id: i32,
     group_data: [u8; 9],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10662,7 +10084,6 @@ struct intel_cdclk_config {
     voltage_level: u8,
     joined_mbus: bool,
 }
-
 
 // Platform group aliases
 // g45 and gm45
@@ -10690,7 +10111,6 @@ struct intel_display_platforms {
     __slate_anon_0: __SlateRecord_intel_display_device_h_117,
 }
 
-
 // Keep in alphabetical order
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10712,7 +10132,6 @@ struct intel_display_runtime_info {
     has_dbuf_overlap_detection: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_display_device_info {
@@ -10726,7 +10145,6 @@ struct intel_display_device_info {
     cursor_offsets: [u32; 4],
     color: __SlateRecord_intel_display_device_h_337,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10761,19 +10179,15 @@ struct intel_display_params {
     enable_dmc_wl: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct platform_device {
-}
-
+struct platform_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_power_domain_mask {
     bits: [u64; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10782,7 +10196,6 @@ struct __SlateRecord_drm_connector_h_2062 {
     audio: drm_connector_hdmi_infoframe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dc3co_state {
@@ -10790,7 +10203,6 @@ struct intel_dc3co_state {
     allowed: bool,
     trigger: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10813,20 +10225,17 @@ struct i915_power_domains {
     power_wells: *mut i915_power_well,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_display_power_domain_set {
     mask: intel_power_domain_mask,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_i915_reg_defs_h_14 {
+struct __SlateRecord_i915_reg_defs_h_12 {
     reg: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10839,7 +10248,6 @@ struct intel_dmc_wl {
     work: delayed_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i9xx_dpll_hw_state {
@@ -10849,7 +10257,6 @@ struct i9xx_dpll_hw_state {
     fp1: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hsw_dpll_hw_state {
@@ -10857,12 +10264,9 @@ struct hsw_dpll_hw_state {
     spll: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_display_parent_interface {
-}
-
+struct intel_display_parent_interface {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10872,7 +10276,6 @@ struct skl_dpll_hw_state {
     cfgcr2: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_display_device_h_117 {
@@ -10880,13 +10283,11 @@ union __SlateRecord_intel_display_device_h_117 {
     bitmap: [u64; 2],
 }
 
-
 #[repr(C, align(8))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_device_h_118 {
     __slate_bits_0: __slate_bits::__SlateBits911U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10904,7 +10305,6 @@ struct bxt_dpll_hw_state {
     pcsdw12: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_display_ip_ver {
@@ -10912,7 +10312,6 @@ struct intel_display_ip_ver {
     rel: u16,
     step: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10934,14 +10333,12 @@ struct icl_dpll_hw_state {
     mg_pll_tdc_coldst_bias_mask: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_device_h_320 {
     size: u16,
     slice_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10951,7 +10348,6 @@ struct __SlateRecord_intel_display_device_h_337 {
     degamma_lut_tests: u32,
     gamma_lut_tests: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10967,7 +10363,6 @@ struct intel_mpllb_state {
     mpllb_sscstep: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_c10pll_state {
@@ -10975,7 +10370,6 @@ struct intel_c10pll_state {
     cmn: u8,
     pll: [u8; 20],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10986,12 +10380,9 @@ struct intel_c20pll_state {
     vdr: intel_c20pll_vdr_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ref_tracker {
-}
-
+struct ref_tracker {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11002,7 +10393,6 @@ struct intel_cx0pll_state {
     use_c10: bool,
     tbt_mode: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11016,13 +10406,11 @@ struct intel_lt_phy_pll_state {
     lane_count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dpll_hw_state {
     __slate_anon_0: __SlateRecord_intel_dpll_mgr_h_285,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11030,7 +10418,6 @@ struct intel_dpll_state {
     pipe_mask: u8,
     hw_state: intel_dpll_hw_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11043,7 +10430,6 @@ struct dpll_info {
     is_alt_port_dpll: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dpll {
@@ -11055,12 +10441,9 @@ struct intel_dpll {
     wakeref: *mut ref_tracker,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dpll_funcs {
-}
-
+struct intel_dpll_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11069,7 +10452,6 @@ struct intel_global_state_funcs {
     atomic_destroy_state: Option<unsafe extern "C" fn(*mut intel_global_obj, *mut intel_global_state)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_global_obj {
@@ -11077,7 +10459,6 @@ struct intel_global_obj {
     state: *mut intel_global_state,
     funcs: *const intel_global_state_funcs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11090,7 +10471,6 @@ struct intel_global_state {
     serialized: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_handle {
@@ -11102,7 +10482,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -11111,7 +10490,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -11119,7 +10497,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11149,7 +10526,6 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ilk_wm_values {
@@ -11160,14 +10536,12 @@ struct ilk_wm_values {
     partitioning: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_dpll_mgr_h_252 {
     mplla: [u16; 10],
     mpllb: [u16; 11],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11177,7 +10551,6 @@ struct intel_c20pll_vdr_state {
     hdmi_rate: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct g4x_pipe_wm {
@@ -11185,14 +10558,12 @@ struct g4x_pipe_wm {
     fbc: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_dpll_mgr_h_264 {
     c10: intel_c10pll_state,
     c20: intel_c20pll_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11202,13 +10573,11 @@ struct g4x_sr_wm {
     fbc: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vlv_wm_ddl_values {
     plane: [u8; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11223,7 +10592,6 @@ union __SlateRecord_intel_dpll_mgr_h_285 {
     ltpll: intel_lt_phy_pll_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vlv_wm_values {
@@ -11233,7 +10601,6 @@ struct vlv_wm_values {
     level: u8,
     cxsr: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11246,7 +10613,6 @@ struct g4x_wm_values {
     fbc_en: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct skl_ddb_entry {
@@ -11254,24 +10620,17 @@ struct skl_ddb_entry {
     end: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct intel_dsb {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dsb {
-}
-
+struct intel_fbc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_fbc {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct intel_global_commit {
-}
-
+struct intel_global_commit {}
 
 // Amount of PSF GV points, BSpec precisely defines this
 #[repr(C)]
@@ -11284,7 +10643,6 @@ struct intel_modeset_funcs {
     crtc_disable: Option<unsafe extern "C" fn(*mut intel_atomic_state, *mut intel_crtc)>,
     commit_modeset_enables: Option<unsafe extern "C" fn(*mut intel_atomic_state)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11299,7 +10657,6 @@ struct intel_wm_funcs {
     sanitize: Option<unsafe extern "C" fn(*mut intel_display)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_audio_state {
@@ -11307,7 +10664,6 @@ struct intel_audio_state {
     eld: [u8; 128],
     needs_cpu_transcoder_id: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11322,7 +10678,6 @@ struct intel_audio {
     lpe: __SlateRecord_intel_display_core_h_120,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dpll_global {
@@ -11335,7 +10690,6 @@ struct intel_dpll_global {
     pch_ssc_use: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_frontbuffer_tracking {
@@ -11343,12 +10697,9 @@ struct intel_frontbuffer_tracking {
     busy_bits: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gpio_desc {
-}
-
+struct gpio_desc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11374,7 +10725,6 @@ struct intel_hotplug {
     ignore_long_hpd: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_vbt_data {
@@ -11390,7 +10740,6 @@ struct intel_vbt_data {
     sdvo_mappings: [sdvo_device_mapping; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_wm {
@@ -11404,7 +10753,6 @@ struct intel_wm {
     wm_mutex: mutex,
     ipc_enabled: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11464,7 +10812,6 @@ struct intel_display {
     psr_dc5_dc6_wa_work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_power_well_instance {
@@ -11474,6 +10821,14 @@ struct i915_power_well_instance {
     __slate_anon_3: __SlateRecord_intel_display_power_well_h_66,
 }
 
+impl i915_power_well_instance {
+    const ZERO: Self = Self {
+        name: core::ptr::null(),
+        domain_list: core::ptr::null(),
+        id: 0u32,
+        __slate_anon_3: __SlateRecord_intel_display_power_well_h_66::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11484,7 +10839,6 @@ struct i915_power_well_desc {
     enable_timeout: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_power_well {
@@ -11494,7 +10848,6 @@ struct i915_power_well {
     hw_enabled: bool,
     instance_idx: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11507,12 +10860,9 @@ struct pm_qos_constraints {
     notifiers: *mut blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i915_audio_component {
-}
-
+struct i915_audio_component {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11521,66 +10871,45 @@ struct pm_qos_request {
     qos: *mut pm_qos_constraints,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct intel_audio_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_audio_funcs {
-}
-
+struct intel_cdclk_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_cdclk_funcs {
-}
-
+struct intel_cdclk_vals {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_cdclk_vals {
-}
-
+struct intel_color_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_color_funcs {
-}
-
+struct intel_dmc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dmc {
-}
-
+struct intel_dpll_global_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dpll_global_funcs {
-}
-
+struct intel_dpll_mgr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dpll_mgr {
-}
-
+struct intel_fbdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_fbdev {
-}
-
+struct intel_fdi_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_fdi_funcs {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct intel_hotplug_irq_funcs {
-}
-
+struct intel_hotplug_irq_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11589,18 +10918,13 @@ struct pm_qos_flags_request {
     flags: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct intel_opregion {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_opregion {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct intel_overlay {
-}
-
+struct intel_overlay {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11608,7 +10932,6 @@ struct pm_qos_flags {
     list: list_head,
     effective_flags: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11619,7 +10942,6 @@ struct freq_constraints {
     max_freq_notifiers: blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct freq_qos_request {
@@ -11627,7 +10949,6 @@ struct freq_qos_request {
     pnode: plist_node,
     qos: *mut freq_constraints,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11637,14 +10958,12 @@ struct dev_pm_qos_request {
     dev: *mut device,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_120 {
     platdev: *mut platform_device,
     irq: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11658,14 +10977,12 @@ struct dev_pm_qos {
     flags_req: *mut dev_pm_qos_request,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_141 {
     nssc: i32,
     ssc: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11678,7 +10995,6 @@ struct cdev {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_common_data {
@@ -11690,7 +11006,6 @@ struct irq_common_data {
     effective_affinity: [cpumask; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_170 {
@@ -11699,7 +11014,6 @@ struct __SlateRecord_intel_display_core_h_170 {
     blocked_count: i32,
     state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11714,7 +11028,6 @@ struct irq_data {
     chip_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sdvo_device_mapping {
@@ -11725,7 +11038,6 @@ struct sdvo_device_mapping {
     i2c_pin: u8,
     ddc_pin: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11767,7 +11079,6 @@ struct irq_chip {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_display_core_h_280 {
@@ -11776,7 +11087,6 @@ union __SlateRecord_intel_display_core_h_280 {
     g4x: g4x_wm_values,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_314 {
@@ -11784,13 +11094,11 @@ struct __SlateRecord_intel_display_core_h_314 {
     allowed_task: *mut task_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_319 {
     lock: mutex,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11803,14 +11111,12 @@ struct __SlateRecord_intel_display_core_h_324 {
     num_psf_gv_points: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_bw_info {
     deratedbw: [u32; 8],
     num_planes: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11824,14 +11130,12 @@ struct __SlateRecord_intel_display_core_h_340 {
     skl_preferred_vco_freq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_357 {
     funcs: *const intel_color_funcs,
     glk_linear_degamma_lut: *mut drm_property_blob,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11840,20 +11144,17 @@ struct __SlateRecord_intel_display_core_h_364 {
     obj: intel_global_obj,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_371 {
     obj: intel_global_obj,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_375 {
     phy_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11862,13 +11163,11 @@ struct __SlateRecord_intel_display_core_h_383 {
     wakeref: *mut ref_tracker,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_388 {
     mmio_base: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11876,12 +11175,9 @@ struct __SlateRecord_intel_display_core_h_393 {
     info: *const dram_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dram_info {
-}
-
+struct dram_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11890,7 +11186,6 @@ struct __SlateRecord_intel_display_core_h_397 {
     sys_cache: sys_cache_cfg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_cache_cfg {
@@ -11898,13 +11193,11 @@ struct sys_cache_cfg {
     id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_408 {
     fbdev: *mut intel_fbdev,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11914,13 +11207,11 @@ struct __SlateRecord_intel_display_core_h_413 {
     rx_config: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_421 {
     obj_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11931,12 +11222,9 @@ struct __SlateRecord_intel_display_core_h_425 {
     wait_queue: wait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_gmbus {
-}
-
+struct intel_gmbus {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11947,19 +11235,15 @@ struct __SlateRecord_intel_display_core_h_443 {
     hdcp_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_hdcp_gsc_context {
-}
-
+struct intel_hdcp_gsc_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_457 {
     state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11968,13 +11252,11 @@ struct __SlateRecord_intel_display_core_h_467 {
     __runtime_info: intel_display_runtime_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_475 {
     false_color: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11992,19 +11274,15 @@ struct __SlateRecord_intel_display_core_h_479 {
     pipestat_irq_mask: [u32; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_display_irq_funcs {
-}
-
+struct intel_display_irq_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_521 {
     funcs: *const intel_modeset_funcs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12013,7 +11291,6 @@ struct __SlateRecord_intel_display_core_h_526 {
     disable: [bool; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_532 {
@@ -12021,7 +11298,6 @@ struct __SlateRecord_intel_display_core_h_532 {
     lock: mutex,
     obj: intel_global_obj,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12032,14 +11308,12 @@ struct __SlateRecord_intel_display_core_h_541 {
     chv_phy_assert: [bool; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_553 {
     mmio_base: u32,
     mutex: mutex,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12048,20 +11322,17 @@ struct __SlateRecord_intel_display_core_h_560 {
     force_audio: *mut drm_property,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_565 {
     mask: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_569 {
     count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12075,7 +11346,6 @@ struct __SlateRecord_intel_display_core_h_573 {
     saveGCDGMBUS: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_585 {
@@ -12083,20 +11353,17 @@ struct __SlateRecord_intel_display_core_h_585 {
     block_time_us: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_596 {
     lock: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_601 {
     phy_failed_calibration: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12105,14 +11372,12 @@ struct __SlateRecord_intel_display_core_h_609 {
     bxt_phy_grc: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_core_h_619 {
     hpll_freq: u32,
     czclk_freq: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12123,12 +11388,9 @@ struct __SlateRecord_intel_display_core_h_624 {
     unordered: *mut workqueue_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_dp_tunnel_mgr {
-}
-
+struct drm_dp_tunnel_mgr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12136,12 +11398,9 @@ struct irqstat {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i915_power_well_ops {
-}
-
+struct i915_power_well_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12150,14 +11409,12 @@ struct irq_redirect {
     target_cpu: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_power_domain_list {
     list: *const u32,
     count: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12168,6 +11425,11 @@ union __SlateRecord_intel_display_power_well_h_66 {
     xelpdp: __SlateRecord_intel_display_power_well_h_84,
 }
 
+impl __SlateRecord_intel_display_power_well_h_66 {
+    const ZERO: Self = Self {
+        bxt: __SlateRecord_intel_display_power_well_h_74::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12175,13 +11437,17 @@ struct __SlateRecord_intel_display_power_well_h_67 {
     idx: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_power_well_h_74 {
     phy: u32,
 }
 
+impl __SlateRecord_intel_display_power_well_h_74 {
+    const ZERO: Self = Self {
+        phy: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12189,13 +11455,11 @@ struct __SlateRecord_intel_display_power_well_h_77 {
     idx: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_power_well_h_84 {
     aux_ch: u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -12213,7 +11477,7 @@ struct irq_desc {
     last_unhandled: u64,
     irq_count: u32,
     irqs_unhandled: u32,
-    threads_handled: __SlateRecord_types_h_190,
+    threads_handled: __SlateRecord_types_h_188,
     threads_handled_last: i32,
     lock: raw_spinlock,
     percpu_enabled: *mut cpumask,
@@ -12222,14 +11486,14 @@ struct irq_desc {
     affinity_notify: *mut irq_affinity_notify,
     pending_mask: [cpumask; 1],
     threads_oneshot: u64,
-    threads_active: __SlateRecord_types_h_190,
+    threads_active: __SlateRecord_types_h_188,
     wait_for_threads: wait_queue_head,
     nr_actions: u32,
     no_suspend_depth: u32,
     cond_suspend_depth: u32,
     force_resume_depth: u32,
     dir: *mut proc_dir_entry,
-    refcnt: __SlateRecord_types_h_202,
+    refcnt: __SlateRecord_types_h_200,
     rcu: callback_head,
     kobj: kobject,
     request_mutex: mutex,
@@ -12239,14 +11503,12 @@ struct irq_desc {
     resend_node: hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_power_well_instance_list {
     list: *const i915_power_well_instance,
     count: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12259,7 +11521,6 @@ struct irq_chip_regs {
     r#type: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_chip_type {
@@ -12270,7 +11531,6 @@ struct irq_chip_type {
     mask_cache_priv: u32,
     mask_cache: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12295,7 +11555,6 @@ struct irq_chip_generic {
     chip_types: [irq_chip_type; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_domain_chip_generic {
@@ -12308,7 +11567,6 @@ struct irq_domain_chip_generic {
     gc: [*mut irq_chip_generic; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct property {
@@ -12317,7 +11575,6 @@ struct property {
     value: *mut (),
     next: *mut property,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12335,7 +11592,6 @@ struct device_node {
     data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_phandle_args {
@@ -12343,7 +11599,6 @@ struct of_phandle_args {
     args_count: i32,
     args: [u32; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12353,18 +11608,13 @@ union __SlateRecord_pm_qos_h_109 {
     freq: freq_qos_request,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct msi_msg {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct msi_msg {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_desc {
-}
-
+struct msi_desc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12374,14 +11624,12 @@ struct irq_fwspec {
     param: [u32; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_fwspec_info {
     flags: u64,
     affinity: *const cpumask,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12398,7 +11646,6 @@ struct irq_domain_ops {
     translate: Option<unsafe extern "C" fn(*mut irq_domain, *mut irq_fwspec, *mut u64, *mut u32) -> i32>,
     get_fwspec_info: Option<unsafe extern "C" fn(*mut irq_fwspec, *mut irq_fwspec_info) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12424,7 +11671,6 @@ struct irq_domain {
     revmap_tree: xarray,
     revmap: [*mut irq_data; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12457,10 +11703,9 @@ struct gpio_chip {
     can_sleep: bool,
 }
 
-
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_562: [u8; 19] = [105, 57, 49, 53, 46, 105, 109, 112, 111, 114, 116, 95, 110, 115, 61, 80, 87, 77, 0];
+static __UNIQUE_ID_modinfo_562: [u8; 19] = *b"i915.import_ns=PWM\0";
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12469,7 +11714,6 @@ struct pwm_args {
     polarity: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pwm_waveform {
@@ -12477,7 +11721,6 @@ struct pwm_waveform {
     duty_length_ns: u64,
     duty_offset_ns: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12488,7 +11731,6 @@ struct pwm_state {
     enabled: bool,
     usage_power: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12502,7 +11744,6 @@ struct pwm_device {
     last: pwm_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pwm_capture {
@@ -12510,12 +11751,9 @@ struct pwm_capture {
     duty_cycle: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct msi_parent_ops {
-}
-
+struct msi_parent_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12531,7 +11769,6 @@ struct pwm_ops {
     apply: Option<unsafe extern "C" fn(*mut pwm_chip, *mut pwm_device, *const pwm_state) -> i32>,
     get_state: Option<unsafe extern "C" fn(*mut pwm_chip, *mut pwm_device, *mut pwm_state) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12550,7 +11787,6 @@ struct pwm_chip {
     __slate_anon_11: __SlateRecord_pwm_h_348,
     pwms: [pwm_device; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12638,7 +11874,6 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_file {
@@ -12656,12 +11891,9 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gpio_device {
-}
-
+struct gpio_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12672,7 +11904,6 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_extent {
@@ -12681,13 +11912,11 @@ struct uid_gid_extent {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12697,8 +11926,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -12714,19 +11943,17 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12735,12 +11962,9 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
-
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12749,12 +11973,9 @@ union __SlateRecord_pwm_h_348 {
     atomic_lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12763,14 +11984,12 @@ union __SlateRecord_user_namespace_h_26 {
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_27 {
     extent: [uid_gid_extent; 5],
     nr_extents: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12779,12 +11998,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12797,7 +12013,6 @@ struct kthread_worker {
     current_work: *mut kthread_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kthread_work {
@@ -12807,12 +12022,9 @@ struct kthread_work {
     canceling: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12822,7 +12034,6 @@ struct cgroup_file {
     notify_timer: timer_list,
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12836,7 +12047,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -12846,7 +12057,6 @@ struct cgroup_subsys_state {
     kill_finish_work: work_struct,
     rstat_flush_next: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12875,14 +12085,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12892,7 +12100,6 @@ struct css_rstat_cpu {
     lnode: llist_node,
     owner: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12904,12 +12111,9 @@ struct cgroup_rstat_base_cpu {
     last_subtree_bstat: cgroup_base_stat,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12922,7 +12126,6 @@ struct cgroup_freezer_state {
     freeze_start_nsec: u64,
     frozen_nsec: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12968,7 +12171,6 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_root {
@@ -12977,13 +12179,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13010,7 +12211,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13048,14 +12248,12 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_0: __SlateRecord_cgroup_defs_h_645,
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13064,12 +12262,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13078,7 +12273,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -13086,12 +12280,9 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13102,7 +12293,6 @@ struct cgroup_namespace {
     root_cset: *mut css_set,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fprop_local_percpu {
@@ -13111,30 +12301,21 @@ struct fprop_local_percpu {
     lock: raw_spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct swap_cluster_info {
-}
-
+struct swap_cluster_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13147,7 +12328,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -13166,18 +12347,13 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct regulator {
-}
-
+struct regulator {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13192,7 +12368,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -13203,7 +12379,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -13211,7 +12386,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13222,10 +12396,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -13233,14 +12407,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13249,14 +12422,12 @@ union __SlateRecord_i2c_h_551 {
     master_xfer: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i2c_h_557 {
     xfer_atomic: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
     master_xfer_atomic: Option<unsafe extern "C" fn(*mut i2c_adapter, *mut i2c_msg, i32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13266,7 +12437,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13282,18 +12452,13 @@ struct writeback_control {
     saved_err: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pinctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pinctrl {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct pinctrl_state {
-}
-
+struct pinctrl_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13302,7 +12467,6 @@ struct wait_page_queue {
     bit_nr: i32,
     wait: wait_queue_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13318,20 +12482,17 @@ struct readahead_control {
     _pflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct reclaim_state {
     reclaimed: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct swap_sequential_cluster {
     next: [u32; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13348,7 +12509,7 @@ struct swap_info_struct {
     nonfull_clusters: [list_head; 1],
     frag_clusters: [list_head; 1],
     pages: u32,
-    inuse_pages: __SlateRecord_types_h_197,
+    inuse_pages: __SlateRecord_types_h_195,
     global_cluster: *mut swap_sequential_cluster,
     global_cluster_lock: spinlock,
     swap_extent_root: rb_root,
@@ -13363,12 +12524,9 @@ struct swap_info_struct {
     ops: *const swap_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cec_adapter {
-}
-
+struct cec_adapter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13378,7 +12536,6 @@ struct i2c_msg {
     len: u16,
     buf: *mut u8,
 }
-
 
 // Data for SMBus Messages
 // As specified in SMBus standard
@@ -13390,7 +12547,6 @@ union i2c_smbus_data {
     block: [u8; 34],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_algorithm {
@@ -13401,7 +12557,6 @@ struct i2c_algorithm {
     functionality: Option<unsafe extern "C" fn(*mut i2c_adapter) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_lock_operations {
@@ -13409,7 +12564,6 @@ struct i2c_lock_operations {
     trylock_bus: Option<unsafe extern "C" fn(*mut i2c_adapter, u32) -> i32>,
     unlock_bus: Option<unsafe extern "C" fn(*mut i2c_adapter, u32)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13429,7 +12583,6 @@ struct i2c_bus_recovery_info {
     pins_gpio: *mut pinctrl_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i2c_adapter_quirks {
@@ -13440,7 +12593,6 @@ struct i2c_adapter_quirks {
     max_comb_1st_msg_len: u16,
     max_comb_2nd_msg_len: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13469,7 +12621,6 @@ struct i2c_adapter {
     addrs_in_instantiation: [u64; 2],
 }
 
-
 // Adapter locking functions, exported for shared pin cases
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13483,7 +12634,6 @@ struct drm_dp_vsc_sdp {
     dynamic_range: u32,
     content_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13500,12 +12650,9 @@ struct drm_dp_as_sdp {
     coasting_vtotal: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dma_fence {
-}
-
+struct dma_fence {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13517,7 +12664,6 @@ struct drm_dp_aux_msg {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_aux_cec {
@@ -13527,12 +12673,9 @@ struct drm_dp_aux_cec {
     unregister_work: delayed_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_plane_helper_funcs {
-}
-
+struct drm_plane_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13556,7 +12699,6 @@ struct drm_dp_aux {
     dpcd_probe_disabled: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_dpcd_ident {
@@ -13567,7 +12709,6 @@ struct drm_dp_dpcd_ident {
     sw_minor_rev: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_desc {
@@ -13575,24 +12716,17 @@ struct drm_dp_desc {
     quirks: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_self_refresh_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_self_refresh_data {
-}
-
+struct drm_pending_vblank_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_pending_vblank_event {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_crtc_helper_funcs {
-}
-
+struct drm_crtc_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13602,7 +12736,6 @@ struct drm_edp_backlight_info {
     max: u32,
     __slate_bits_0: __slate_bits::__SlateBits1195U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13614,7 +12747,6 @@ struct drm_dp_phy_test_params {
     custom80: [u8; 10],
     enhanced_frame_cap: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13655,14 +12787,12 @@ struct drm_display_mode {
     picture_aspect_ratio: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kmsg_dump_detail {
     reason: u32,
     description: *const u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13673,7 +12803,6 @@ struct kmsg_dumper {
     registered: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_rect {
@@ -13682,7 +12811,6 @@ struct drm_rect {
     x2: i32,
     y2: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13720,7 +12848,6 @@ struct drm_plane_state {
     __slate_bits_0: __slate_bits::__SlateBits1204U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_plane_funcs {
@@ -13740,7 +12867,6 @@ struct drm_plane_funcs {
     format_mod_supported: Option<unsafe extern "C" fn(*mut drm_plane, u32, u64) -> bool>,
     format_mod_supported_async: Option<unsafe extern "C" fn(*mut drm_plane, u32, u64) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13778,7 +12904,6 @@ struct drm_plane {
     kmsg_panic: kmsg_dumper,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_crtc_crc_entry {
@@ -13786,7 +12911,6 @@ struct drm_crtc_crc_entry {
     frame: u32,
     crcs: [u32; 10],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13801,7 +12925,6 @@ struct drm_crtc_crc {
     values_cnt: u64,
     wq: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13832,7 +12955,6 @@ struct drm_crtc_state {
     state: *mut drm_atomic_commit,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_crtc_funcs {
@@ -13862,7 +12984,6 @@ struct drm_crtc_funcs {
     disable_vblank: Option<unsafe extern "C" fn(*mut drm_crtc)>,
     get_vblank_timestamp: Option<unsafe extern "C" fn(*mut drm_crtc, *mut i32, *mut i64, bool) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13902,7 +13023,6 @@ struct drm_crtc {
     self_refresh_data: *mut drm_self_refresh_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_set {
@@ -13914,7 +13034,6 @@ struct drm_mode_set {
     connectors: *mut *mut drm_connector,
     num_connectors: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13929,7 +13048,6 @@ struct drm_crtc_commit {
     abort_completion: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_colorops_state {
@@ -13938,7 +13056,6 @@ struct __drm_colorops_state {
     old_state: *mut drm_colorop_state,
     new_state: *mut drm_colorop_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13949,12 +13066,9 @@ struct __drm_planes_state {
     new_state: *mut drm_plane_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_dp_tunnel {
-}
-
+struct drm_dp_tunnel {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13968,7 +13082,6 @@ struct __drm_crtcs_state {
     last_vblank_count: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __drm_connnectors_state {
@@ -13979,7 +13092,6 @@ struct __drm_connnectors_state {
     out_fence_ptr: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_private_state_funcs {
@@ -13988,7 +13100,6 @@ struct drm_private_state_funcs {
     atomic_destroy_state: Option<unsafe extern "C" fn(*mut drm_private_obj, *mut drm_private_state)>,
     atomic_print_state: Option<unsafe extern "C" fn(*mut drm_printer, *const drm_private_state)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14000,12 +13111,9 @@ struct drm_private_obj {
     funcs: *const drm_private_state_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_encoder_helper_funcs {
-}
-
+struct drm_encoder_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14014,12 +13122,9 @@ union __SlateRecord_drm_fourcc_h_77 {
     char_per_block: [u8; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_gem_object {
-}
-
+struct drm_gem_object {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14028,18 +13133,13 @@ struct drm_private_state {
     obj: *mut drm_private_obj,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct backlight_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backlight_device {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct display_timing {
-}
-
+struct display_timing {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14049,7 +13149,6 @@ struct __drm_private_objs_state {
     old_state: *mut drm_private_state,
     new_state: *mut drm_private_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14068,7 +13167,6 @@ struct drm_atomic_commit {
     fake_commit: *mut drm_crtc_commit,
     commit_work: work_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14096,7 +13194,6 @@ struct drm_dp_mst_port {
     fec_capable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_sideband_msg_hdr {
@@ -14110,7 +13207,6 @@ struct drm_dp_sideband_msg_hdr {
     eomt: bool,
     seqno: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14126,7 +13222,6 @@ struct drm_dp_sideband_msg_rx {
     initial_hdr: drm_dp_sideband_msg_hdr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_mst_branch {
@@ -14140,9 +13235,8 @@ struct drm_dp_mst_branch {
     port_parent: *mut drm_dp_mst_port,
     mgr: *mut drm_dp_mst_topology_mgr,
     link_address_sent: bool,
-    guid: __SlateRecord_uuid_h_17,
+    guid: __SlateRecord_uuid_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14150,7 +13244,6 @@ struct drm_dp_mst_topology_cbs {
     add_connector: Option<unsafe extern "C" fn(*mut drm_dp_mst_topology_mgr, *mut drm_dp_mst_port, *const u8) -> *mut drm_connector>,
     poll_hpd_irq: Option<unsafe extern "C" fn(*mut drm_dp_mst_topology_mgr)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14188,14 +13281,12 @@ struct drm_dp_mst_topology_mgr {
     up_req_work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_dp_tunnel_ref {
     tunnel: *mut drm_dp_tunnel,
     tracker: *mut ref_tracker,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14204,7 +13295,6 @@ struct drm_dsc_rc_range_parameters {
     range_max_qp: u8,
     range_bpg_offset: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14253,7 +13343,6 @@ struct drm_dsc_config {
     second_line_offset_adj: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_colorop_state {
@@ -14267,13 +13356,11 @@ struct drm_colorop_state {
     state: *mut drm_atomic_commit,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_colorop_funcs {
     destroy: Option<unsafe extern "C" fn(*mut drm_colorop)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14300,7 +13387,6 @@ struct drm_colorop {
     funcs: *const drm_colorop_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_encoder_funcs {
@@ -14310,7 +13396,6 @@ struct drm_encoder_funcs {
     early_unregister: Option<unsafe extern "C" fn(*mut drm_encoder)>,
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_encoder, *mut dentry)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14331,7 +13416,6 @@ struct drm_encoder {
     debugfs_entry: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_format_info {
@@ -14348,7 +13432,6 @@ struct drm_format_info {
     is_color_indexed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_framebuffer_funcs {
@@ -14357,12 +13440,9 @@ struct drm_framebuffer_funcs {
     dirty: Option<unsafe extern "C" fn(*mut drm_framebuffer, *mut drm_file, u32, u32, *mut drm_clip_rect, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_bios_encoder_data {
-}
-
+struct intel_bios_encoder_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14384,7 +13464,6 @@ struct drm_framebuffer {
     obj: [*mut drm_gem_object; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_panel_funcs {
@@ -14397,7 +13476,6 @@ struct drm_panel_funcs {
     get_timings: Option<unsafe extern "C" fn(*mut drm_panel, u32, *mut display_timing) -> i32>,
     debugfs_init: Option<unsafe extern "C" fn(*mut drm_panel, *mut dentry)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14416,13 +13494,11 @@ struct drm_panel {
     refcount: kref,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_dsi_vbt_defs_h_50 {
     __slate_bits_0: __slate_bits::__SlateBits1283U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14430,13 +13506,11 @@ struct __SlateRecord_intel_dsi_vbt_defs_h_84 {
     __slate_bits_0: __slate_bits::__SlateBits1284U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_dsi_vbt_defs_h_102 {
     __slate_bits_0: __slate_bits::__SlateBits1285U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14444,20 +13518,17 @@ struct __SlateRecord_intel_dsi_vbt_defs_h_113 {
     __slate_bits_0: __slate_bits::__SlateBits1286U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_dsi_vbt_defs_h_122 {
     __slate_bits_0: __slate_bits::__SlateBits1287U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_dsi_vbt_defs_h_140 {
     __slate_bits_0: __slate_bits::__SlateBits1288U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14469,48 +13540,33 @@ struct drm_vblank_work {
     node: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct cec_notifier {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cec_notifier {
-}
-
+struct intel_ddi_buf_trans {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_ddi_buf_trans {
-}
-
+struct intel_dp_link_caps {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dp_link_caps {
-}
-
+struct intel_dp_link_training {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dp_link_training {
-}
-
+struct intel_global_objs_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_global_objs_state {
-}
-
+struct intel_hdcp_shim {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_hdcp_shim {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct intel_tc_port {
-}
-
+struct intel_tc_port {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14521,7 +13577,6 @@ struct hdcp2_cert_rx {
     dcp_signature: [u8; 384],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_streamid_type {
@@ -14529,14 +13584,12 @@ struct hdcp2_streamid_type {
     stream_type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_tx_caps {
     version: u8,
     tx_cap_mask: [u8; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14555,7 +13608,6 @@ struct __SlateRecord_intel_display_types_h_345 {
     pipe_joiner_enable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_360 {
@@ -14567,7 +13619,6 @@ struct __SlateRecord_intel_display_types_h_360 {
     tp2_tp3_wakeup_time_us: i32,
     psr2_tp2_tp3_wakeup_time_us: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14581,7 +13632,6 @@ struct __SlateRecord_intel_display_types_h_370 {
     controller: i8,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14598,7 +13648,6 @@ struct __SlateRecord_intel_display_types_h_382 {
     deassert_seq: *mut u8,
     orientation: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14625,7 +13674,6 @@ struct __SlateRecord_intel_display_types_h_407 {
     power: Option<unsafe extern "C" fn(*mut intel_connector, bool)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_display_types_h_427 {
@@ -14633,14 +13681,12 @@ union __SlateRecord_intel_display_types_h_427 {
     intel_cap: __SlateRecord_intel_display_types_h_432,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_428 {
     info: drm_edp_backlight_info,
     luminance_control_support: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14653,7 +13699,6 @@ struct __SlateRecord_intel_display_types_h_432 {
     supports_tone_mapping: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_ake_init {
@@ -14661,7 +13706,6 @@ struct hdcp2_ake_init {
     r_tx: [u8; 8],
     tx_caps: hdcp2_tx_caps,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14675,7 +13719,6 @@ struct __SlateRecord_intel_display_types_h_559 {
     psr_caps: __SlateRecord_intel_display_types_h_588,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_568 {
@@ -14683,14 +13726,12 @@ struct __SlateRecord_intel_display_types_h_568 {
     max_line_width: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_569 {
     rgb_yuv444: i32,
     yuv422_420: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14702,7 +13743,6 @@ struct __SlateRecord_intel_display_types_h_576 {
     su_w_granularity: u16,
     su_y_granularity: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14716,14 +13756,12 @@ struct __SlateRecord_intel_display_types_h_588 {
     sync_latency: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_602 {
     port: *mut drm_dp_mst_port,
     dp: *mut intel_dp,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14734,13 +13772,11 @@ struct hdcp2_ake_send_cert {
     rx_caps: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_607 {
     force_bpp_x16: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14749,18 +13785,13 @@ struct hdcp2_ake_no_stored_km {
     e_kpub_km: [u8; 128],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct intel_dp_tunnel_inherited_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_dp_tunnel_inherited_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct i915_vma {
-}
-
+struct i915_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14769,14 +13800,12 @@ struct hdcp2_ake_send_hprime {
     h_prime: [u8; 32],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_ake_send_pairing_info {
     msg_id: u8,
     e_kh_km: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14785,14 +13814,12 @@ struct hdcp2_lc_init {
     r_n: [u8; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_lc_send_lprime {
     msg_id: u8,
     l_prime: [u8; 32],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14801,7 +13828,6 @@ struct hdcp2_ske_send_eks {
     e_dkey_ks: [u8; 16],
     riv: [u8; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14813,14 +13839,12 @@ struct hdcp2_rep_send_receiverid_list {
     receiver_ids: [u8; 155],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_853 {
     wm0: skl_wm_level,
     trans_wm: skl_wm_level,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14829,14 +13853,12 @@ struct hdcp2_rep_send_ack {
     v: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hdcp2_rep_stream_ready {
     msg_id: u8,
     m_prime: [u8; 32],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14849,7 +13871,6 @@ struct hdcp_port_data {
     seq_num_m: u32,
     streams: *mut hdcp2_streamid_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14868,7 +13889,6 @@ struct i915_hdcp_ops {
     close_hdcp_session: Option<unsafe extern "C" fn(*mut device, *mut hdcp_port_data) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_hdcp_arbiter {
@@ -14876,7 +13896,6 @@ struct i915_hdcp_arbiter {
     ops: *const i915_hdcp_ops,
     mutex: mutex,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14887,14 +13906,12 @@ union __SlateRecord_intel_display_types_h_899 {
     g4x: __SlateRecord_intel_display_types_h_955,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_922 {
     intermediate: intel_pipe_wm,
     optimal: intel_pipe_wm,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14908,7 +13925,6 @@ struct __SlateRecord_intel_display_types_h_927 {
     plane_interim_ddb: [u16; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_948 {
@@ -14918,7 +13934,6 @@ struct __SlateRecord_intel_display_types_h_948 {
     fifo_state: vlv_fifo_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_955 {
@@ -14926,7 +13941,6 @@ struct __SlateRecord_intel_display_types_h_955 {
     intermediate: g4x_wm_state,
     optimal: g4x_wm_state,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -14982,7 +13996,6 @@ struct mipi_config {
     stdby_r_n: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct mipi_pps_data {
@@ -14992,7 +14005,6 @@ struct mipi_pps_data {
     panel_off_delay: u16,
     panel_power_cycle_delay: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15037,7 +14049,6 @@ struct intel_encoder {
     devdata: *const intel_bios_encoder_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1036 {
@@ -15054,14 +14065,12 @@ struct __SlateRecord_intel_display_types_h_1036 {
     sharpness_strength: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct icl_port_dpll {
     pll: *mut intel_dpll,
     hw_state: intel_dpll_hw_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15070,7 +14079,6 @@ struct __SlateRecord_intel_display_types_h_1171 {
     div: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1230 {
@@ -15078,7 +14086,6 @@ struct __SlateRecord_intel_display_types_h_1230 {
     pgm_ratios: u32,
     lvds_border_bits: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15089,14 +14096,12 @@ struct __SlateRecord_intel_display_types_h_1237 {
     force_thru: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_display_types_h_1277 {
     csc_mode: u32,
     cgm_mode: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15111,7 +14116,6 @@ struct __SlateRecord_intel_display_types_h_1303 {
     as_sdp: drm_dp_as_sdp,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1347 {
@@ -15122,7 +14126,6 @@ struct __SlateRecord_intel_display_types_h_1347 {
     config: drm_dsc_config,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dsc_slice_config {
@@ -15130,7 +14133,6 @@ struct intel_dsc_slice_config {
     streams_per_pipe: i32,
     slices_per_stream: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15147,7 +14149,6 @@ struct __SlateRecord_intel_display_types_h_1401 {
     dc_balance: __SlateRecord_intel_display_types_h_1406,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1406 {
@@ -15161,7 +14162,6 @@ struct __SlateRecord_intel_display_types_h_1406 {
     vblank_target: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1416 {
@@ -15170,7 +14170,6 @@ struct __SlateRecord_intel_display_types_h_1416 {
     cmrr_m: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1422 {
@@ -15178,7 +14177,6 @@ struct __SlateRecord_intel_display_types_h_1422 {
     link_count: u8,
     pixel_overlap: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15191,7 +14189,6 @@ struct __SlateRecord_intel_display_types_h_1437 {
     lfps_half_cycle_num_of_syms: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_panel_bl_funcs {
@@ -15203,7 +14200,6 @@ struct intel_panel_bl_funcs {
     hz_to_pwm: Option<unsafe extern "C" fn(*mut intel_connector, u32) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_pps_delays {
@@ -15214,13 +14210,11 @@ struct intel_pps_delays {
     power_cycle: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1535 {
     active: __SlateRecord_intel_display_types_h_1537,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15229,7 +14223,6 @@ union __SlateRecord_intel_display_types_h_1537 {
     vlv: vlv_wm_state,
     g4x: g4x_wm_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15244,13 +14237,11 @@ struct __SlateRecord_intel_display_types_h_1544 {
     m2_n2: intel_link_m_n,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1554 {
     flip_count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15262,13 +14253,11 @@ struct __SlateRecord_intel_display_types_h_1560 {
     scanline_start: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1588 {
     enabled: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15287,14 +14276,12 @@ struct intel_vbt_panel_data {
     dsi: __SlateRecord_intel_display_types_h_382,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1683 {
     r#type: u32,
     max_tmds_clock: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15305,7 +14292,6 @@ struct intel_panel {
     backlight: __SlateRecord_intel_display_types_h_407,
     vbt: intel_vbt_panel_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15324,13 +14310,12 @@ struct intel_hdcp {
     seq_num_v: u32,
     seq_num_m: u32,
     cp_irq_queue: wait_queue_head,
-    cp_irq_count: __SlateRecord_types_h_190,
+    cp_irq_count: __SlateRecord_types_h_188,
     cp_irq_count_cached: i32,
     cpu_transcoder: i32,
     stream_transcoder: i32,
     force_hdcp14: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15352,7 +14337,6 @@ struct intel_connector {
     hdcp: intel_hdcp,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dpll {
@@ -15366,7 +14350,6 @@ struct dpll {
     m: i32,
     p: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15385,14 +14368,12 @@ struct intel_atomic_state {
     cleanup_work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_display_types_h_1728 {
     vlv_pps_pipe: i32,
     pps_idx: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15404,7 +14385,6 @@ struct intel_initial_plane_config {
     rotation: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1848 {
@@ -15415,7 +14395,6 @@ struct __SlateRecord_intel_display_types_h_1848 {
     caps: *mut intel_dp_link_caps,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1885 {
@@ -15423,7 +14402,6 @@ struct __SlateRecord_intel_display_types_h_1885 {
     mgr: drm_dp_mst_topology_mgr,
     active_streams: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15438,7 +14416,6 @@ struct __SlateRecord_intel_display_types_h_1919 {
     rgb_to_ycbcr: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1953 {
@@ -15448,13 +14425,11 @@ struct __SlateRecord_intel_display_types_h_1953 {
     sink_alpm_error: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_display_types_h_1963 {
     mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15464,7 +14439,6 @@ struct intel_scaler {
     hscale: i32,
     vscale: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15476,7 +14450,6 @@ struct __SlateRecord_intel_display_types_h_2000 {
     mst_type1_capable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_crtc_scaler_state {
@@ -15485,1590 +14458,1287 @@ struct intel_crtc_scaler_state {
     scaler_id: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_50 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_50 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_54 {
-}
+struct __SlateRecord_intel_display_power_map_c_54 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_63 {
-}
+struct __SlateRecord_intel_display_power_map_c_63 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_66 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_66 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_77 {
-}
+struct __SlateRecord_intel_display_power_map_c_77 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_85 {
-}
+struct __SlateRecord_intel_display_power_map_c_85 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_86 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_86 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_89 {
-}
+struct __SlateRecord_intel_display_power_map_c_89 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_109 {
-}
+struct __SlateRecord_intel_display_power_map_c_109 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_119 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_119 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_120 {
-}
+struct __SlateRecord_intel_display_power_map_c_120 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_123 {
-}
+struct __SlateRecord_intel_display_power_map_c_123 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_142 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_142 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_153 {
-}
+struct __SlateRecord_intel_display_power_map_c_153 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_154 {
-}
+struct __SlateRecord_intel_display_power_map_c_154 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_157 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_157 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_179 {
-}
+struct __SlateRecord_intel_display_power_map_c_179 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_189 {
-}
+struct __SlateRecord_intel_display_power_map_c_189 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_200 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_200 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_207 {
-}
+struct __SlateRecord_intel_display_power_map_c_207 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_219 {
-}
+struct __SlateRecord_intel_display_power_map_c_219 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_229 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_229 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_230 {
-}
+struct __SlateRecord_intel_display_power_map_c_230 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_233 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_233 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_260 {
-}
+struct __SlateRecord_intel_display_power_map_c_260 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_269 {
-}
+struct __SlateRecord_intel_display_power_map_c_269 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_282 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_282 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_287 {
-}
+struct __SlateRecord_intel_display_power_map_c_287 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_300 {
-}
+struct __SlateRecord_intel_display_power_map_c_300 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_301 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_301 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_326 {
-}
+struct __SlateRecord_intel_display_power_map_c_326 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_330 {
-}
+struct __SlateRecord_intel_display_power_map_c_330 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_337 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_337 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_342 {
-}
+struct __SlateRecord_intel_display_power_map_c_342 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_346 {
-}
+struct __SlateRecord_intel_display_power_map_c_346 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_350 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_350 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_357 {
-}
+struct __SlateRecord_intel_display_power_map_c_357 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_371 {
-}
+struct __SlateRecord_intel_display_power_map_c_371 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_379 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_379 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_385 {
-}
+struct __SlateRecord_intel_display_power_map_c_385 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_394 {
-}
+struct __SlateRecord_intel_display_power_map_c_394 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_405 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_405 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_406 {
-}
+struct __SlateRecord_intel_display_power_map_c_406 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_407 {
-}
+struct __SlateRecord_intel_display_power_map_c_407 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_428 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_428 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_432 {
-}
+struct __SlateRecord_intel_display_power_map_c_432 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_440 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_440 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_446 {
-}
+struct __SlateRecord_intel_display_power_map_c_446 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_457 {
-}
+struct __SlateRecord_intel_display_power_map_c_457 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_463 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_463 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_472 {
-}
+struct __SlateRecord_intel_display_power_map_c_472 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_485 {
-}
+struct __SlateRecord_intel_display_power_map_c_485 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_486 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_486 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_487 {
-}
+struct __SlateRecord_intel_display_power_map_c_487 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_508 {
-}
+struct __SlateRecord_intel_display_power_map_c_508 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_512 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_512 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_520 {
-}
+struct __SlateRecord_intel_display_power_map_c_520 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_521 {
-}
+struct __SlateRecord_intel_display_power_map_c_521 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_522 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_522 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_524 {
-}
+struct __SlateRecord_intel_display_power_map_c_524 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_530 {
-}
+struct __SlateRecord_intel_display_power_map_c_530 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_536 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_536 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_542 {
-}
+struct __SlateRecord_intel_display_power_map_c_542 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_547 {
-}
+struct __SlateRecord_intel_display_power_map_c_547 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_552 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_552 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_559 {
-}
+struct __SlateRecord_intel_display_power_map_c_559 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_565 {
-}
+struct __SlateRecord_intel_display_power_map_c_565 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_574 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_574 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_587 {
-}
+struct __SlateRecord_intel_display_power_map_c_587 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_600 {
-}
+struct __SlateRecord_intel_display_power_map_c_600 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_601 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_601 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_602 {
-}
+struct __SlateRecord_intel_display_power_map_c_602 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_623 {
-}
+struct __SlateRecord_intel_display_power_map_c_623 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_658 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_658 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_670 {
-}
+struct __SlateRecord_intel_display_power_map_c_670 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_677 {
-}
+struct __SlateRecord_intel_display_power_map_c_677 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_683 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_683 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_684 {
-}
+struct __SlateRecord_intel_display_power_map_c_684 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_685 {
-}
+struct __SlateRecord_intel_display_power_map_c_685 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_687 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_687 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_690 {
-}
+struct __SlateRecord_intel_display_power_map_c_690 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_693 {
-}
+struct __SlateRecord_intel_display_power_map_c_693 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_696 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_696 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_699 {
-}
+struct __SlateRecord_intel_display_power_map_c_699 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_702 {
-}
+struct __SlateRecord_intel_display_power_map_c_702 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_705 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_705 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_706 {
-}
+struct __SlateRecord_intel_display_power_map_c_706 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_707 {
-}
+struct __SlateRecord_intel_display_power_map_c_707 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_708 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_708 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_713 {
-}
+struct __SlateRecord_intel_display_power_map_c_713 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_726 {
-}
+struct __SlateRecord_intel_display_power_map_c_726 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_732 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_732 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_740 {
-}
+struct __SlateRecord_intel_display_power_map_c_740 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_749 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_749 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_759 {
-}
+struct __SlateRecord_intel_display_power_map_c_759 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_769 {
-}
+struct __SlateRecord_intel_display_power_map_c_769 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_778 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_778 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_789 {
-}
+struct __SlateRecord_intel_display_power_map_c_789 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_790 {
-}
+struct __SlateRecord_intel_display_power_map_c_790 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_791 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_791 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_799 {
-}
+struct __SlateRecord_intel_display_power_map_c_799 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_809 {
-}
+struct __SlateRecord_intel_display_power_map_c_809 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_840 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_840 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_844 {
-}
+struct __SlateRecord_intel_display_power_map_c_844 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_849 {
-}
+struct __SlateRecord_intel_display_power_map_c_849 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_857 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_857 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_858 {
-}
+struct __SlateRecord_intel_display_power_map_c_858 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_859 {
-}
+struct __SlateRecord_intel_display_power_map_c_859 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_860 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_860 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_861 {
-}
+struct __SlateRecord_intel_display_power_map_c_861 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_862 {
-}
+struct __SlateRecord_intel_display_power_map_c_862 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_864 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_864 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_865 {
-}
+struct __SlateRecord_intel_display_power_map_c_865 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_866 {
-}
+struct __SlateRecord_intel_display_power_map_c_866 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_867 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_867 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_868 {
-}
+struct __SlateRecord_intel_display_power_map_c_868 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_869 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_869 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_871 {
-}
+struct __SlateRecord_intel_display_power_map_c_871 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_872 {
-}
+struct __SlateRecord_intel_display_power_map_c_872 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_874 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_874 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_891 {
-}
+struct __SlateRecord_intel_display_power_map_c_891 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_897 {
-}
+struct __SlateRecord_intel_display_power_map_c_897 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_905 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_905 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_914 {
-}
+struct __SlateRecord_intel_display_power_map_c_914 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_927 {
-}
+struct __SlateRecord_intel_display_power_map_c_927 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_935 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_935 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_947 {
-}
+struct __SlateRecord_intel_display_power_map_c_947 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_957 {
-}
+struct __SlateRecord_intel_display_power_map_c_957 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_970 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_970 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_984 {
-}
+struct __SlateRecord_intel_display_power_map_c_984 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_985 {
-}
+struct __SlateRecord_intel_display_power_map_c_985 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_986 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_986 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_987 {
-}
+struct __SlateRecord_intel_display_power_map_c_987 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_988 {
-}
+struct __SlateRecord_intel_display_power_map_c_988 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_992 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_992 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_993 {
-}
+struct __SlateRecord_intel_display_power_map_c_993 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_994 {
-}
+struct __SlateRecord_intel_display_power_map_c_994 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_995 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_995 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1003 {
-}
+struct __SlateRecord_intel_display_power_map_c_1003 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1020 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1020 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1045 {
-}
+struct __SlateRecord_intel_display_power_map_c_1045 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1054 {
-}
+struct __SlateRecord_intel_display_power_map_c_1054 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1060 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1060 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1069 {
-}
+struct __SlateRecord_intel_display_power_map_c_1069 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1081 {
-}
+struct __SlateRecord_intel_display_power_map_c_1081 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1089 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1089 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1100 {
-}
+struct __SlateRecord_intel_display_power_map_c_1100 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1101 {
-}
+struct __SlateRecord_intel_display_power_map_c_1101 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1102 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1102 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1103 {
-}
+struct __SlateRecord_intel_display_power_map_c_1103 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1121 {
-}
+struct __SlateRecord_intel_display_power_map_c_1121 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1125 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1125 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1133 {
-}
+struct __SlateRecord_intel_display_power_map_c_1133 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1140 {
-}
+struct __SlateRecord_intel_display_power_map_c_1140 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1146 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1146 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1154 {
-}
+struct __SlateRecord_intel_display_power_map_c_1154 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1163 {
-}
+struct __SlateRecord_intel_display_power_map_c_1163 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1171 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1171 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1182 {
-}
+struct __SlateRecord_intel_display_power_map_c_1182 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1183 {
-}
+struct __SlateRecord_intel_display_power_map_c_1183 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1184 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1184 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1185 {
-}
+struct __SlateRecord_intel_display_power_map_c_1185 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1211 {
-}
+struct __SlateRecord_intel_display_power_map_c_1211 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1220 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1220 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1229 {
-}
+struct __SlateRecord_intel_display_power_map_c_1229 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1233 {
-}
+struct __SlateRecord_intel_display_power_map_c_1233 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1269 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1269 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1290 {
-}
+struct __SlateRecord_intel_display_power_map_c_1290 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1303 {
-}
+struct __SlateRecord_intel_display_power_map_c_1303 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1313 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1313 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1321 {
-}
+struct __SlateRecord_intel_display_power_map_c_1321 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1329 {
-}
+struct __SlateRecord_intel_display_power_map_c_1329 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1337 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1337 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1345 {
-}
+struct __SlateRecord_intel_display_power_map_c_1345 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1353 {
-}
+struct __SlateRecord_intel_display_power_map_c_1353 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1366 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1366 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1376 {
-}
+struct __SlateRecord_intel_display_power_map_c_1376 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1387 {
-}
+struct __SlateRecord_intel_display_power_map_c_1387 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1399 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1399 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1400 {
-}
+struct __SlateRecord_intel_display_power_map_c_1400 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1401 {
-}
+struct __SlateRecord_intel_display_power_map_c_1401 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1402 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1402 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1405 {
-}
+struct __SlateRecord_intel_display_power_map_c_1405 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1416 {
-}
+struct __SlateRecord_intel_display_power_map_c_1416 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1425 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1425 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1426 {
-}
+struct __SlateRecord_intel_display_power_map_c_1426 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1427 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1427 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1428 {
-}
+struct __SlateRecord_intel_display_power_map_c_1428 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1447 {
-}
+struct __SlateRecord_intel_display_power_map_c_1447 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1451 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1451 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1455 {
-}
+struct __SlateRecord_intel_display_power_map_c_1455 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1459 {
-}
+struct __SlateRecord_intel_display_power_map_c_1459 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1463 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1463 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1469 {
-}
+struct __SlateRecord_intel_display_power_map_c_1469 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1477 {
-}
+struct __SlateRecord_intel_display_power_map_c_1477 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1485 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1485 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1493 {
-}
+struct __SlateRecord_intel_display_power_map_c_1493 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1501 {
-}
+struct __SlateRecord_intel_display_power_map_c_1501 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1513 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1513 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1526 {
-}
+struct __SlateRecord_intel_display_power_map_c_1526 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1527 {
-}
+struct __SlateRecord_intel_display_power_map_c_1527 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1528 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1528 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1529 {
-}
+struct __SlateRecord_intel_display_power_map_c_1529 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1530 {
-}
+struct __SlateRecord_intel_display_power_map_c_1530 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1533 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1533 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1550 {
-}
+struct __SlateRecord_intel_display_power_map_c_1550 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1558 {
-}
+struct __SlateRecord_intel_display_power_map_c_1558 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1567 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1567 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1576 {
-}
+struct __SlateRecord_intel_display_power_map_c_1576 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1577 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1577 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1578 {
-}
+struct __SlateRecord_intel_display_power_map_c_1578 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1579 {
-}
+struct __SlateRecord_intel_display_power_map_c_1579 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1580 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1580 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1581 {
-}
+struct __SlateRecord_intel_display_power_map_c_1581 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1616 {
-}
+struct __SlateRecord_intel_display_power_map_c_1616 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1620 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1620 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1625 {
-}
+struct __SlateRecord_intel_display_power_map_c_1625 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1629 {
-}
+struct __SlateRecord_intel_display_power_map_c_1629 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1635 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1635 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1643 {
-}
+struct __SlateRecord_intel_display_power_map_c_1643 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1651 {
-}
+struct __SlateRecord_intel_display_power_map_c_1651 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1659 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1659 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1667 {
-}
+struct __SlateRecord_intel_display_power_map_c_1667 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1677 {
-}
+struct __SlateRecord_intel_display_power_map_c_1677 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1688 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1688 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1697 {
-}
+struct __SlateRecord_intel_display_power_map_c_1697 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1698 {
-}
+struct __SlateRecord_intel_display_power_map_c_1698 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1699 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1699 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1700 {
-}
+struct __SlateRecord_intel_display_power_map_c_1700 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1701 {
-}
+struct __SlateRecord_intel_display_power_map_c_1701 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1702 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1702 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1707 {
-}
+struct __SlateRecord_intel_display_power_map_c_1707 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1715 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1715 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1723 {
-}
+struct __SlateRecord_intel_display_power_map_c_1723 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1731 {
-}
+struct __SlateRecord_intel_display_power_map_c_1731 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1743 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1743 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1754 {
-}
+struct __SlateRecord_intel_display_power_map_c_1754 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1755 {
-}
+struct __SlateRecord_intel_display_power_map_c_1755 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1756 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1756 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1757 {
-}
+struct __SlateRecord_intel_display_power_map_c_1757 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1758 {
-}
+struct __SlateRecord_intel_display_power_map_c_1758 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1759 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1759 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1869 {
-}
+struct __SlateRecord_intel_display_power_map_c_1869 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1871 {
-}
+struct __SlateRecord_intel_display_power_map_c_1871 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1873 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1873 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1875 {
-}
+struct __SlateRecord_intel_display_power_map_c_1875 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1877 {
-}
+struct __SlateRecord_intel_display_power_map_c_1877 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1879 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1879 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1881 {
-}
+struct __SlateRecord_intel_display_power_map_c_1881 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1883 {
-}
+struct __SlateRecord_intel_display_power_map_c_1883 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1885 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1885 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1887 {
-}
+struct __SlateRecord_intel_display_power_map_c_1887 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1889 {
-}
+struct __SlateRecord_intel_display_power_map_c_1889 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1891 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1891 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1893 {
-}
+struct __SlateRecord_intel_display_power_map_c_1893 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1895 {
-}
+struct __SlateRecord_intel_display_power_map_c_1895 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1897 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1897 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1899 {
-}
+struct __SlateRecord_intel_display_power_map_c_1899 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1901 {
-}
+struct __SlateRecord_intel_display_power_map_c_1901 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1903 {
-}
-
+struct __SlateRecord_intel_display_power_map_c_1903 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1905 {
-}
+struct __SlateRecord_intel_display_power_map_c_1905 {}
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_intel_display_power_map_c_1907 {
-}
+struct __SlateRecord_intel_display_power_map_c_1907 {}
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const PIPE_A: i32 = 0;
+
+const PIPE_B: i32 = 1;
+
+const PIPE_C: i32 = 2;
+
+const PIPE_D: i32 = 3;
+
+const AUX_CH_A: i32 = 0;
+
+const AUX_CH_B: i32 = 1;
+
+const AUX_CH_USBC1: i32 = 3;
+
+const AUX_CH_USBC2: i32 = 4;
+
+const AUX_CH_USBC3: i32 = 5;
+
+const AUX_CH_USBC4: i32 = 6;
+
+const POWER_DOMAIN_DISPLAY_CORE: u32 = 0;
+
+const POWER_DOMAIN_PIPE_A: u32 = 1;
+
+const POWER_DOMAIN_PIPE_B: u32 = 2;
+
+const POWER_DOMAIN_PIPE_C: u32 = 3;
+
+const POWER_DOMAIN_PIPE_D: u32 = 4;
+
+const POWER_DOMAIN_PIPE_PANEL_FITTER_A: u32 = 5;
+
+const POWER_DOMAIN_PIPE_PANEL_FITTER_B: u32 = 6;
+
+const POWER_DOMAIN_PIPE_PANEL_FITTER_C: u32 = 7;
+
+const POWER_DOMAIN_PIPE_PANEL_FITTER_D: u32 = 8;
+
+const POWER_DOMAIN_TRANSCODER_A: u32 = 9;
+
+const POWER_DOMAIN_TRANSCODER_B: u32 = 10;
+
+const POWER_DOMAIN_TRANSCODER_C: u32 = 11;
+
+const POWER_DOMAIN_TRANSCODER_D: u32 = 12;
+
+const POWER_DOMAIN_TRANSCODER_VDSC_PW2: u32 = 16;
+
+const POWER_DOMAIN_PORT_DDI_LANES_A: u32 = 17;
+
+const POWER_DOMAIN_PORT_DDI_LANES_B: u32 = 18;
+
+const POWER_DOMAIN_PORT_DDI_LANES_C: u32 = 19;
+
+const POWER_DOMAIN_PORT_DDI_LANES_D: u32 = 20;
+
+const POWER_DOMAIN_PORT_DDI_LANES_E: u32 = 21;
+
+const POWER_DOMAIN_PORT_DDI_LANES_F: u32 = 22;
+
+const POWER_DOMAIN_PORT_DDI_LANES_TC1: u32 = 23;
+
+const POWER_DOMAIN_PORT_DDI_LANES_TC2: u32 = 24;
+
+const POWER_DOMAIN_PORT_DDI_LANES_TC3: u32 = 25;
+
+const POWER_DOMAIN_PORT_DDI_LANES_TC4: u32 = 26;
+
+const POWER_DOMAIN_PORT_DDI_LANES_TC5: u32 = 27;
+
+const POWER_DOMAIN_PORT_DDI_LANES_TC6: u32 = 28;
+
+const POWER_DOMAIN_PORT_DDI_IO_A: u32 = 29;
+
+const POWER_DOMAIN_PORT_DDI_IO_B: u32 = 30;
+
+const POWER_DOMAIN_PORT_DDI_IO_C: u32 = 31;
+
+const POWER_DOMAIN_PORT_DDI_IO_D: u32 = 32;
+
+const POWER_DOMAIN_PORT_DDI_IO_E: u32 = 33;
+
+const POWER_DOMAIN_PORT_DDI_IO_F: u32 = 34;
+
+const POWER_DOMAIN_PORT_DDI_IO_TC1: u32 = 35;
+
+const POWER_DOMAIN_PORT_DDI_IO_TC2: u32 = 36;
+
+const POWER_DOMAIN_PORT_DDI_IO_TC3: u32 = 37;
+
+const POWER_DOMAIN_PORT_DDI_IO_TC4: u32 = 38;
+
+const POWER_DOMAIN_PORT_DDI_IO_TC5: u32 = 39;
+
+const POWER_DOMAIN_PORT_DDI_IO_TC6: u32 = 40;
+
+const POWER_DOMAIN_PORT_DSI: u32 = 41;
+
+const POWER_DOMAIN_PORT_CRT: u32 = 42;
+
+const POWER_DOMAIN_VGA: u32 = 44;
+
+const POWER_DOMAIN_AUDIO_MMIO: u32 = 45;
+
+const POWER_DOMAIN_AUDIO_PLAYBACK: u32 = 46;
+
+const POWER_DOMAIN_AUX_IO_A: u32 = 47;
+
+const POWER_DOMAIN_AUX_IO_B: u32 = 48;
+
+const POWER_DOMAIN_AUX_IO_C: u32 = 49;
+
+const POWER_DOMAIN_AUX_IO_D: u32 = 50;
+
+const POWER_DOMAIN_AUX_IO_E: u32 = 51;
+
+const POWER_DOMAIN_AUX_IO_F: u32 = 52;
+
+const POWER_DOMAIN_AUX_A: u32 = 53;
+
+const POWER_DOMAIN_AUX_B: u32 = 54;
+
+const POWER_DOMAIN_AUX_C: u32 = 55;
+
+const POWER_DOMAIN_AUX_D: u32 = 56;
+
+const POWER_DOMAIN_AUX_E: u32 = 57;
+
+const POWER_DOMAIN_AUX_F: u32 = 58;
+
+const POWER_DOMAIN_AUX_USBC1: u32 = 59;
+
+const POWER_DOMAIN_AUX_USBC2: u32 = 60;
+
+const POWER_DOMAIN_AUX_USBC3: u32 = 61;
+
+const POWER_DOMAIN_AUX_USBC4: u32 = 62;
+
+const POWER_DOMAIN_AUX_USBC5: u32 = 63;
+
+const POWER_DOMAIN_AUX_USBC6: u32 = 64;
+
+const POWER_DOMAIN_AUX_TBT1: u32 = 65;
+
+const POWER_DOMAIN_AUX_TBT2: u32 = 66;
+
+const POWER_DOMAIN_AUX_TBT3: u32 = 67;
+
+const POWER_DOMAIN_AUX_TBT4: u32 = 68;
+
+const POWER_DOMAIN_AUX_TBT5: u32 = 69;
+
+const POWER_DOMAIN_AUX_TBT6: u32 = 70;
+
+const POWER_DOMAIN_GMBUS: u32 = 71;
+
+const POWER_DOMAIN_GT_IRQ: u32 = 72;
+
+const POWER_DOMAIN_DC_OFF: u32 = 73;
+
+const POWER_DOMAIN_TC_COLD_OFF: u32 = 74;
+
+const POWER_DOMAIN_INIT: u32 = 75;
+
+const POWER_DOMAIN_NUM: u32 = 76;
+
+const DPIO_PHY0: u32 = 0;
+
+const DPIO_PHY1: u32 = 1;
+
+const DPIO_PHY2: u32 = 2;
+
+const DISP_PW_ID_NONE: u32 = 0;
+
+const VLV_DISP_PW_DISP2D: u32 = 1;
+
+const BXT_DISP_PW_DPIO_CMN_A: u32 = 2;
+
+const VLV_DISP_PW_DPIO_CMN_BC: u32 = 3;
+
+const GLK_DISP_PW_DPIO_CMN_C: u32 = 4;
+
+const CHV_DISP_PW_DPIO_CMN_D: u32 = 5;
+
+const HSW_DISP_PW_GLOBAL: u32 = 6;
+
+const SKL_DISP_PW_MISC_IO: u32 = 7;
+
+const SKL_DISP_PW_1: u32 = 8;
+
+const SKL_DISP_PW_2: u32 = 9;
+
+const ICL_DISP_PW_3: u32 = 10;
+
+const SKL_DISP_DC_OFF: u32 = 11;
 
+const TGL_DISP_PW_TC_COLD_OFF: u32 = 12;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -17212,30 +15882,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits121U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits127U0 {
@@ -17348,18 +15997,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits126U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits416U0 {
@@ -17422,144 +16062,9 @@ mod __slate_bits {
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 9], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits911U0 {
-        #[bits(1)]
-        pub g4x: u64,
-        #[bits(1)]
-        pub mobile: u64,
-        #[bits(1)]
-        pub dgfx: u64,
-        #[bits(1)]
-        pub i830: u64,
-        #[bits(1)]
-        pub i845g: u64,
-        #[bits(1)]
-        pub i85x: u64,
-        #[bits(1)]
-        pub i865g: u64,
-        #[bits(1)]
-        pub i915g: u64,
-        #[bits(1)]
-        pub i915gm: u64,
-        #[bits(1)]
-        pub i945g: u64,
-        #[bits(1)]
-        pub i945gm: u64,
-        #[bits(1)]
-        pub g33: u64,
-        #[bits(1)]
-        pub pineview: u64,
-        #[bits(1)]
-        pub i965g: u64,
-        #[bits(1)]
-        pub i965gm: u64,
-        #[bits(1)]
-        pub g45: u64,
-        #[bits(1)]
-        pub gm45: u64,
-        #[bits(1)]
-        pub ironlake: u64,
-        #[bits(1)]
-        pub sandybridge: u64,
-        #[bits(1)]
-        pub ivybridge: u64,
-        #[bits(1)]
-        pub valleyview: u64,
-        #[bits(1)]
-        pub haswell: u64,
-        #[bits(1)]
-        pub haswell_ult: u64,
-        #[bits(1)]
-        pub haswell_ulx: u64,
-        #[bits(1)]
-        pub broadwell: u64,
-        #[bits(1)]
-        pub broadwell_ult: u64,
-        #[bits(1)]
-        pub broadwell_ulx: u64,
-        #[bits(1)]
-        pub cherryview: u64,
-        #[bits(1)]
-        pub skylake: u64,
-        #[bits(1)]
-        pub skylake_ult: u64,
-        #[bits(1)]
-        pub skylake_ulx: u64,
-        #[bits(1)]
-        pub broxton: u64,
-        #[bits(1)]
-        pub kabylake: u64,
-        #[bits(1)]
-        pub kabylake_ult: u64,
-        #[bits(1)]
-        pub kabylake_ulx: u64,
-        #[bits(1)]
-        pub geminilake: u64,
-        #[bits(1)]
-        pub coffeelake: u64,
-        #[bits(1)]
-        pub coffeelake_ult: u64,
-        #[bits(1)]
-        pub coffeelake_ulx: u64,
-        #[bits(1)]
-        pub cometlake: u64,
-        #[bits(1)]
-        pub cometlake_ult: u64,
-        #[bits(1)]
-        pub cometlake_ulx: u64,
-        #[bits(1)]
-        pub icelake: u64,
-        #[bits(1)]
-        pub icelake_port_f: u64,
-        #[bits(1)]
-        pub jasperlake: u64,
-        #[bits(1)]
-        pub elkhartlake: u64,
-        #[bits(1)]
-        pub tigerlake: u64,
-        #[bits(1)]
-        pub tigerlake_uy: u64,
-        #[bits(1)]
-        pub rocketlake: u64,
-        #[bits(1)]
-        pub dg1: u64,
-        #[bits(1)]
-        pub alderlake_s: u64,
-        #[bits(1)]
-        pub alderlake_s_raptorlake_s: u64,
-        #[bits(1)]
-        pub alderlake_p: u64,
-        #[bits(1)]
-        pub alderlake_p_alderlake_n: u64,
-        #[bits(1)]
-        pub alderlake_p_raptorlake_p: u64,
-        #[bits(1)]
-        pub alderlake_p_raptorlake_u: u64,
-        #[bits(1)]
-        pub dg2: u64,
-        #[bits(1)]
-        pub dg2_g10: u64,
-        #[bits(1)]
-        pub dg2_g11: u64,
-        #[bits(1)]
-        pub dg2_g12: u64,
-        #[bits(1)]
-        pub meteorlake: u64,
-        #[bits(1)]
-        pub meteorlake_u: u64,
-        #[bits(1)]
-        pub lunarlake: u64,
-        #[bits(1)]
-        pub battlemage: u64,
-        #[bits(1)]
-        pub pantherlake: u64,
-        #[bits(1)]
-        pub pantherlake_wildcatlake: u64,
-        #[bits(1)]
-        pub novalake: u64,
-        #[bits(5, access = na)]
-        pub __slate_pad_67: u8,
+        pub bytes: [u8; 9],
     }
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits914U0 {
@@ -17616,58 +16121,17 @@ mod __slate_bits {
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1283U0 {
-        #[bits(1)]
-        pub enable_dithering: u32,
-        #[bits(1)]
-        pub rsvd1: u32,
-        #[bits(1)]
-        pub is_bridge: u32,
-        #[bits(2)]
-        pub panel_arch_type: u32,
-        #[bits(1)]
-        pub is_cmd_mode: u32,
-        #[bits(2)]
-        pub video_transfer_mode: u32,
-        #[bits(1)]
-        pub cabc_supported: u32,
-        #[bits(1)]
-        pub pwm_blc: u32,
-        #[bits(4)]
-        pub videomode_color_format: u32,
-        #[bits(2)]
-        pub rotation: u32,
-        #[bits(1)]
-        pub bta_disable: u32,
-        #[bits(15)]
-        pub rsvd2: u32,
+        pub bytes: [u8; 4],
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1284U0 {
-        #[bits(2)]
-        pub dual_link: u16,
-        #[bits(2)]
-        pub lane_cnt: u16,
-        #[bits(3)]
-        pub pixel_overlap: u16,
-        #[bits(1)]
-        pub rgb_flip: u16,
-        #[bits(2)]
-        pub dl_dcs_cabc_ports: u16,
-        #[bits(2)]
-        pub dl_dcs_backlight_ports: u16,
-        #[bits(1)]
-        pub port_sync: u16,
-        #[bits(3)]
-        pub rsvd3: u16,
+        pub bytes: [u8; 2],
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1285U0 {
-        #[bits(1)]
-        pub dsi_usage: u16,
-        #[bits(15)]
-        pub rsvd4: u16,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1286U0 {
@@ -17676,37 +16140,13 @@ mod __slate_bits {
         #[bits(6)]
         pub rsvd6: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1287U0 {
-        #[bits(1)]
-        pub dphy_param_valid: u16,
-        #[bits(1)]
-        pub eot_pkt_disabled: u16,
-        #[bits(1)]
-        pub enable_clk_stop: u16,
-        #[bits(1)]
-        pub blanking_packets_during_bllp: u16,
-        #[bits(1)]
-        pub lp_clock_during_lpm: u16,
-        #[bits(11)]
-        pub rsvd7: u16,
+        pub bytes: [u8; 2],
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1288U0 {
-        #[bits(6)]
-        pub prepare_cnt: u32,
-        #[bits(2)]
-        pub rsvd8: u32,
-        #[bits(8)]
-        pub clk_zero_cnt: u32,
-        #[bits(5)]
-        pub trail_cnt: u32,
-        #[bits(3)]
-        pub rsvd9: u32,
-        #[bits(6)]
-        pub exit_zero_cnt: u32,
-        #[bits(2)]
-        pub rsvd10: u32,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1315U0 {
@@ -17756,6 +16196,732 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits121U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits126U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits911U0 {
+    const fn __get_g4x(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 0, 1) as u64
+    }
+    const fn __set_g4x(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_mobile(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 1, 1) as u64
+    }
+    const fn __set_mobile(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_dgfx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 2, 1) as u64
+    }
+    const fn __set_dgfx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_i830(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 3, 1) as u64
+    }
+    const fn __set_i830(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_i845g(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 4, 1) as u64
+    }
+    const fn __set_i845g(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_i85x(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 5, 1) as u64
+    }
+    const fn __set_i85x(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_i865g(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 6, 1) as u64
+    }
+    const fn __set_i865g(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_i915g(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 7, 1) as u64
+    }
+    const fn __set_i915g(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_i915gm(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 8, 1) as u64
+    }
+    const fn __set_i915gm(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_i945g(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 9, 1) as u64
+    }
+    const fn __set_i945g(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_i945gm(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 10, 1) as u64
+    }
+    const fn __set_i945gm(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_g33(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 11, 1) as u64
+    }
+    const fn __set_g33(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_pineview(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 12, 1) as u64
+    }
+    const fn __set_pineview(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_i965g(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 13, 1) as u64
+    }
+    const fn __set_i965g(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_i965gm(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 14, 1) as u64
+    }
+    const fn __set_i965gm(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_g45(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 15, 1) as u64
+    }
+    const fn __set_g45(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_gm45(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 16, 1) as u64
+    }
+    const fn __set_gm45(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_ironlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 17, 1) as u64
+    }
+    const fn __set_ironlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_sandybridge(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 18, 1) as u64
+    }
+    const fn __set_sandybridge(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_ivybridge(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 19, 1) as u64
+    }
+    const fn __set_ivybridge(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_valleyview(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 20, 1) as u64
+    }
+    const fn __set_valleyview(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_haswell(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 21, 1) as u64
+    }
+    const fn __set_haswell(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_haswell_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 22, 1) as u64
+    }
+    const fn __set_haswell_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_haswell_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 23, 1) as u64
+    }
+    const fn __set_haswell_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_broadwell(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 24, 1) as u64
+    }
+    const fn __set_broadwell(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 24, 1, value as u128)
+    }
+    const fn __get_broadwell_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 25, 1) as u64
+    }
+    const fn __set_broadwell_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 25, 1, value as u128)
+    }
+    const fn __get_broadwell_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 26, 1) as u64
+    }
+    const fn __set_broadwell_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 26, 1, value as u128)
+    }
+    const fn __get_cherryview(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 27, 1) as u64
+    }
+    const fn __set_cherryview(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 27, 1, value as u128)
+    }
+    const fn __get_skylake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 28, 1) as u64
+    }
+    const fn __set_skylake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 28, 1, value as u128)
+    }
+    const fn __get_skylake_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 29, 1) as u64
+    }
+    const fn __set_skylake_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 29, 1, value as u128)
+    }
+    const fn __get_skylake_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 30, 1) as u64
+    }
+    const fn __set_skylake_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 30, 1, value as u128)
+    }
+    const fn __get_broxton(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 31, 1) as u64
+    }
+    const fn __set_broxton(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 31, 1, value as u128)
+    }
+    const fn __get_kabylake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 32, 1) as u64
+    }
+    const fn __set_kabylake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_kabylake_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 33, 1) as u64
+    }
+    const fn __set_kabylake_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 33, 1, value as u128)
+    }
+    const fn __get_kabylake_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 34, 1) as u64
+    }
+    const fn __set_kabylake_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 34, 1, value as u128)
+    }
+    const fn __get_geminilake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 35, 1) as u64
+    }
+    const fn __set_geminilake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 35, 1, value as u128)
+    }
+    const fn __get_coffeelake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 36, 1) as u64
+    }
+    const fn __set_coffeelake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 36, 1, value as u128)
+    }
+    const fn __get_coffeelake_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 37, 1) as u64
+    }
+    const fn __set_coffeelake_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 37, 1, value as u128)
+    }
+    const fn __get_coffeelake_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 38, 1) as u64
+    }
+    const fn __set_coffeelake_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 38, 1, value as u128)
+    }
+    const fn __get_cometlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 39, 1) as u64
+    }
+    const fn __set_cometlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 39, 1, value as u128)
+    }
+    const fn __get_cometlake_ult(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 40, 1) as u64
+    }
+    const fn __set_cometlake_ult(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 40, 1, value as u128)
+    }
+    const fn __get_cometlake_ulx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 41, 1) as u64
+    }
+    const fn __set_cometlake_ulx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 41, 1, value as u128)
+    }
+    const fn __get_icelake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 42, 1) as u64
+    }
+    const fn __set_icelake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 42, 1, value as u128)
+    }
+    const fn __get_icelake_port_f(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 43, 1) as u64
+    }
+    const fn __set_icelake_port_f(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 43, 1, value as u128)
+    }
+    const fn __get_jasperlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 44, 1) as u64
+    }
+    const fn __set_jasperlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 44, 1, value as u128)
+    }
+    const fn __get_elkhartlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 45, 1) as u64
+    }
+    const fn __set_elkhartlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 45, 1, value as u128)
+    }
+    const fn __get_tigerlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 46, 1) as u64
+    }
+    const fn __set_tigerlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 46, 1, value as u128)
+    }
+    const fn __get_tigerlake_uy(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 47, 1) as u64
+    }
+    const fn __set_tigerlake_uy(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 47, 1, value as u128)
+    }
+    const fn __get_rocketlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 48, 1) as u64
+    }
+    const fn __set_rocketlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 48, 1, value as u128)
+    }
+    const fn __get_dg1(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 49, 1) as u64
+    }
+    const fn __set_dg1(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 49, 1, value as u128)
+    }
+    const fn __get_alderlake_s(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 50, 1) as u64
+    }
+    const fn __set_alderlake_s(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 50, 1, value as u128)
+    }
+    const fn __get_alderlake_s_raptorlake_s(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 51, 1) as u64
+    }
+    const fn __set_alderlake_s_raptorlake_s(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 51, 1, value as u128)
+    }
+    const fn __get_alderlake_p(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 52, 1) as u64
+    }
+    const fn __set_alderlake_p(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 52, 1, value as u128)
+    }
+    const fn __get_alderlake_p_alderlake_n(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 53, 1) as u64
+    }
+    const fn __set_alderlake_p_alderlake_n(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 53, 1, value as u128)
+    }
+    const fn __get_alderlake_p_raptorlake_p(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 54, 1) as u64
+    }
+    const fn __set_alderlake_p_raptorlake_p(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 54, 1, value as u128)
+    }
+    const fn __get_alderlake_p_raptorlake_u(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 55, 1) as u64
+    }
+    const fn __set_alderlake_p_raptorlake_u(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 55, 1, value as u128)
+    }
+    const fn __get_dg2(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 56, 1) as u64
+    }
+    const fn __set_dg2(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 56, 1, value as u128)
+    }
+    const fn __get_dg2_g10(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 57, 1) as u64
+    }
+    const fn __set_dg2_g10(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 57, 1, value as u128)
+    }
+    const fn __get_dg2_g11(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 58, 1) as u64
+    }
+    const fn __set_dg2_g11(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 58, 1, value as u128)
+    }
+    const fn __get_dg2_g12(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 59, 1) as u64
+    }
+    const fn __set_dg2_g12(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 59, 1, value as u128)
+    }
+    const fn __get_meteorlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 60, 1) as u64
+    }
+    const fn __set_meteorlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 60, 1, value as u128)
+    }
+    const fn __get_meteorlake_u(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 61, 1) as u64
+    }
+    const fn __set_meteorlake_u(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 61, 1, value as u128)
+    }
+    const fn __get_lunarlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 62, 1) as u64
+    }
+    const fn __set_lunarlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 62, 1, value as u128)
+    }
+    const fn __get_battlemage(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 63, 1) as u64
+    }
+    const fn __set_battlemage(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 63, 1, value as u128)
+    }
+    const fn __get_pantherlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 64, 1) as u64
+    }
+    const fn __set_pantherlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 64, 1, value as u128)
+    }
+    const fn __get_pantherlake_wildcatlake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 65, 1) as u64
+    }
+    const fn __set_pantherlake_wildcatlake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 65, 1, value as u128)
+    }
+    const fn __get_novalake(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 66, 1) as u64
+    }
+    const fn __set_novalake(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 66, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1283U0 {
+    const fn __get_enable_dithering(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_enable_dithering(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_rsvd1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_rsvd1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_is_bridge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_is_bridge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_panel_arch_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 2) as u32
+    }
+    const fn __set_panel_arch_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 2, value as u128)
+    }
+    const fn __get_is_cmd_mode(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_is_cmd_mode(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_video_transfer_mode(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 2) as u32
+    }
+    const fn __set_video_transfer_mode(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_cabc_supported(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_cabc_supported(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_pwm_blc(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_pwm_blc(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_videomode_color_format(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 4) as u32
+    }
+    const fn __set_videomode_color_format(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 4, value as u128)
+    }
+    const fn __get_rotation(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 2) as u32
+    }
+    const fn __set_rotation(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 2, value as u128)
+    }
+    const fn __get_bta_disable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_bta_disable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_rsvd2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 17, 15) as u32
+    }
+    const fn __set_rsvd2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 17, 15, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1284U0 {
+    const fn __get_dual_link(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 2) as u16
+    }
+    const fn __set_dual_link(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 2, value as u128)
+    }
+    const fn __get_lane_cnt(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 2, 2) as u16
+    }
+    const fn __set_lane_cnt(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 2, 2, value as u128)
+    }
+    const fn __get_pixel_overlap(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 4, 3) as u16
+    }
+    const fn __set_pixel_overlap(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 4, 3, value as u128)
+    }
+    const fn __get_rgb_flip(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 7, 1) as u16
+    }
+    const fn __set_rgb_flip(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_dl_dcs_cabc_ports(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 2) as u16
+    }
+    const fn __set_dl_dcs_cabc_ports(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 2, value as u128)
+    }
+    const fn __get_dl_dcs_backlight_ports(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 10, 2) as u16
+    }
+    const fn __set_dl_dcs_backlight_ports(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 10, 2, value as u128)
+    }
+    const fn __get_port_sync(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_port_sync(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_rsvd3(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 3) as u16
+    }
+    const fn __set_rsvd3(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 3, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1285U0 {
+    const fn __get_dsi_usage(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 1) as u16
+    }
+    const fn __set_dsi_usage(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_rsvd4(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 1, 15) as u16
+    }
+    const fn __set_rsvd4(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 1, 15, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1287U0 {
+    const fn __get_dphy_param_valid(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 1) as u16
+    }
+    const fn __set_dphy_param_valid(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_eot_pkt_disabled(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 1, 1) as u16
+    }
+    const fn __set_eot_pkt_disabled(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_enable_clk_stop(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 2, 1) as u16
+    }
+    const fn __set_enable_clk_stop(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_blanking_packets_during_bllp(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 3, 1) as u16
+    }
+    const fn __set_blanking_packets_during_bllp(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_lp_clock_during_lpm(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 4, 1) as u16
+    }
+    const fn __set_lp_clock_during_lpm(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_rsvd7(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 5, 11) as u16
+    }
+    const fn __set_rsvd7(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 5, 11, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1288U0 {
+    const fn __get_prepare_cnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 6) as u32
+    }
+    const fn __set_prepare_cnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 6, value as u128)
+    }
+    const fn __get_rsvd8(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 2) as u32
+    }
+    const fn __set_rsvd8(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_clk_zero_cnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 8) as u32
+    }
+    const fn __set_clk_zero_cnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 8, value as u128)
+    }
+    const fn __get_trail_cnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 5) as u32
+    }
+    const fn __set_trail_cnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 5, value as u128)
+    }
+    const fn __get_rsvd9(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 21, 3) as u32
+    }
+    const fn __set_rsvd9(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 21, 3, value as u128)
+    }
+    const fn __get_exit_zero_cnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 24, 6) as u32
+    }
+    const fn __set_exit_zero_cnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 24, 6, value as u128)
+    }
+    const fn __get_rsvd10(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 30, 2) as u32
+    }
+    const fn __set_rsvd10(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 30, 2, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_wm_level {
@@ -17766,7 +16932,6 @@ struct intel_wm_level {
     fbc_val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_pipe_wm {
@@ -17776,7 +16941,6 @@ struct intel_pipe_wm {
     sprites_enabled: bool,
     sprites_scaled: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17791,7 +16955,6 @@ struct skl_wm_level {
     can_sagv: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct skl_plane_wm {
@@ -17800,14 +16963,12 @@ struct skl_plane_wm {
     sagv: __SlateRecord_intel_display_types_h_853,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct skl_pipe_wm {
     planes: [skl_plane_wm; 8],
     use_sagv_wm: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17818,13 +16979,11 @@ struct vlv_wm_state {
     cxsr: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vlv_fifo_state {
     plane: [u16; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17837,14 +16996,12 @@ struct g4x_wm_state {
     fbc_en: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_crtc_wm_state {
     __slate_anon_0: __SlateRecord_intel_display_types_h_899,
     need_postvbl_update: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17856,7 +17013,6 @@ struct intel_link_m_n {
     link_n: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_csc_matrix {
@@ -17864,7 +17020,6 @@ struct intel_csc_matrix {
     preoff: [u16; 3],
     postoff: [u16; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17874,7 +17029,6 @@ struct scaler_filter_coeff {
     mantissa: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_casf {
@@ -17883,7 +17037,6 @@ struct intel_casf {
     win_size: u8,
     enable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18019,7 +17172,6 @@ struct intel_crtc_state {
     plane_color_changed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_pipe_crc {
@@ -18028,7 +17180,6 @@ struct intel_pipe_crc {
     source: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_flipq {
@@ -18036,7 +17187,6 @@ struct intel_flipq {
     flipq_id: u32,
     tail: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18070,16 +17220,14 @@ struct intel_crtc {
     cmtg: __SlateRecord_intel_display_types_h_1588,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_hdmi {
-    hdmi_reg: __SlateRecord_i915_reg_defs_h_14,
+    hdmi_reg: __SlateRecord_i915_reg_defs_h_12,
     dp_dual_mode: __SlateRecord_intel_display_types_h_1683,
     attached_connector: *mut intel_connector,
     cec_notifier: *mut cec_notifier,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18092,7 +17240,6 @@ struct intel_dp_compliance_data {
     phytest: drm_dp_phy_test_params,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dp_compliance {
@@ -18103,14 +17250,12 @@ struct intel_dp_compliance {
     test_lane_count: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dp_pcon_frl {
     is_trained: bool,
     trained_rate_gbps: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18133,7 +17278,6 @@ struct intel_pps {
     pps_delays: intel_pps_delays,
     bios_pps_delays: intel_pps_delays,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18177,11 +17321,10 @@ struct intel_psr {
     vblank_wakeref: *mut ref_tracker,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dp {
-    output_reg: __SlateRecord_i915_reg_defs_h_14,
+    output_reg: __SlateRecord_i915_reg_defs_h_12,
     DP: u32,
     link_rate: i32,
     lane_count: u8,
@@ -18221,8 +17364,8 @@ struct intel_dp {
     mst: __SlateRecord_intel_display_types_h_1885,
     get_aux_clock_divider: Option<unsafe extern "C" fn(*mut intel_dp, i32) -> u32>,
     get_aux_send_ctl: Option<unsafe extern "C" fn(*mut intel_dp, i32, u32) -> u32>,
-    aux_ch_ctl_reg: Option<unsafe extern "C" fn(*mut intel_dp) -> __SlateRecord_i915_reg_defs_h_14>,
-    aux_ch_data_reg: Option<unsafe extern "C" fn(*mut intel_dp, i32) -> __SlateRecord_i915_reg_defs_h_14>,
+    aux_ch_ctl_reg: Option<unsafe extern "C" fn(*mut intel_dp) -> __SlateRecord_i915_reg_defs_h_12>,
+    aux_ch_data_reg: Option<unsafe extern "C" fn(*mut intel_dp, i32) -> __SlateRecord_i915_reg_defs_h_12>,
     prepare_link_retrain: Option<unsafe extern "C" fn(*mut intel_dp, *const intel_crtc_state)>,
     set_link_train: Option<unsafe extern "C" fn(*mut intel_dp, *const intel_crtc_state, u8)>,
     set_idle_link_train: Option<unsafe extern "C" fn(*mut intel_dp, *const intel_crtc_state)>,
@@ -18248,7 +17391,6 @@ struct intel_dp {
     quirks: __SlateRecord_intel_display_types_h_1963,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_lspcon {
@@ -18257,7 +17399,6 @@ struct intel_lspcon {
     mode: u32,
     vendor: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18287,7 +17428,6 @@ struct intel_digital_port {
     unlock: Option<unsafe extern "C" fn(*mut intel_digital_port)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_dp_mst_encoder {
@@ -18296,7 +17436,6 @@ struct intel_dp_mst_encoder {
     primary: *mut intel_digital_port,
     connector: *mut intel_connector,
 }
-
 
 // Zero-length list assigns all power domains, a NULL list assigns none.
 // zero-length list
@@ -18307,484 +17446,953 @@ struct i915_power_well_desc_list {
     count: u8,
 }
 
+static i9xx_pwdoms_always_on: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_i9xx_pwdoms_always_on_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 0]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_50>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static i9xx_pwdoms_always_on: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_i9xx_pwdoms_always_on_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 0]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_50>() as u64) as i32) as u64) as u8;
-__t0
-});
+static i9xx_power_wells_always_on: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(i9xx_always_on_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_i9xx_power_wells_always_on_0);
+            __t0.__slate_bits_0.__set_always_on(1u16);
+            __t0
+        },
+    ],
+);
 
-static i9xx_power_wells_always_on: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(i9xx_always_on_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_i9xx_power_wells_always_on_0) };
-__t0.__slate_bits_0.__set_always_on(1u16);
-__t0
-}]);
+static i9xx_power_wells: __SlateAlign16<[i915_power_well_desc_list; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_63>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+    ],
+);
 
-static i9xx_power_wells: __SlateAlign16<[i915_power_well_desc_list; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_63>() as u64) as i32) as u64) as u8;
-__t0
-}]);
+static i830_pwdoms_pipes: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_i830_pwdoms_pipes_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 7]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_66>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static i830_pwdoms_pipes: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_i830_pwdoms_pipes_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 7]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_66>() as u64) as i32) as u64) as u8;
-__t0
-});
+static i830_power_wells_main: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(i830_pipes_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_i830_power_wells_main_0);
+            __t0
+        },
+    ],
+);
 
-static i830_power_wells_main: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(i830_pipes_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_i830_power_wells_main_0) };
-__t0
-}]);
-
-static i830_power_wells: __SlateAlign16<[i915_power_well_desc_list; 2]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_85>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(i830_power_wells_main.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_86>() as u64) as i32) as u64) as u8;
-__t1
-}]);
+static i830_power_wells: __SlateAlign16<[i915_power_well_desc_list; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_85>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(i830_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_86>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+    ],
+);
 
 /// DDI E
-static hsw_pwdoms_display: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_hsw_pwdoms_display_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 16]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_89>() as u64) as i32) as u64) as u8;
-__t0
-});
+static hsw_pwdoms_display: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_hsw_pwdoms_display_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 16]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_89>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static hsw_power_wells_main: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_hsw_power_wells_main_0) };
-__t0
-}]);
+static hsw_power_wells_main: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_hsw_power_wells_main_0);
+            __t0
+        },
+    ],
+);
 
-static hsw_power_wells: __SlateAlign16<[i915_power_well_desc_list; 2]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_119>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(hsw_power_wells_main.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_120>() as u64) as i32) as u64) as u8;
-__t1
-}]);
+static hsw_power_wells: __SlateAlign16<[i915_power_well_desc_list; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_119>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(hsw_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_120>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+    ],
+);
 
 /// DDI E
-static bdw_pwdoms_display: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_bdw_pwdoms_display_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 15]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_123>() as u64) as i32) as u64) as u8;
-__t0
-});
+static bdw_pwdoms_display: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_bdw_pwdoms_display_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 15]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_123>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static bdw_power_wells_main: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_bdw_power_wells_main_0) };
-__t0.__slate_bits_0.__set_irq_pipe_mask(6u16);
-__t0
-}]);
+static bdw_power_wells_main: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_bdw_power_wells_main_0);
+            __t0.__slate_bits_0
+                .__set_irq_pipe_mask((1u64 << PIPE_B | 1u64 << PIPE_C) as u16);
+            __t0
+        },
+    ],
+);
 
-static bdw_power_wells: __SlateAlign16<[i915_power_well_desc_list; 2]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_153>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(bdw_power_wells_main.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_154>() as u64) as i32) as u64) as u8;
-__t1
-}]);
+static bdw_power_wells: __SlateAlign16<[i915_power_well_desc_list; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_153>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(bdw_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_154>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+    ],
+);
 
-static vlv_pwdoms_display: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_vlv_pwdoms_display_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 20]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_157>() as u64) as i32) as u64) as u8;
-__t0
-});
+static vlv_pwdoms_display: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_vlv_pwdoms_display_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 20]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_157>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static vlv_pwdoms_dpio_cmn_bc: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_vlv_pwdoms_dpio_cmn_bc_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 8]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_179>() as u64) as i32) as u64) as u8;
-__t0
-});
+static vlv_pwdoms_dpio_cmn_bc: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_vlv_pwdoms_dpio_cmn_bc_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 8]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_179>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static vlv_pwdoms_dpio_tx_bc_lanes: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_vlv_pwdoms_dpio_tx_bc_lanes_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 7]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_189>() as u64) as i32) as u64) as u8;
-__t0
-});
+static vlv_pwdoms_dpio_tx_bc_lanes: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_vlv_pwdoms_dpio_tx_bc_lanes_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 7]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_189>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static vlv_power_wells_main: __SlateAlign16<[i915_power_well_desc; 3]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(vlv_display_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_0) };
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(vlv_dpio_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_2) };
-__t3
-}, {
-let mut __t13: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t13.ops = unsafe { core::ptr::addr_of!(vlv_dpio_cmn_power_well_ops) };
-__t13.instances = unsafe { core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_4) };
-__t13
-}]);
+static vlv_power_wells_main: __SlateAlign16<[i915_power_well_desc; 3]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(vlv_display_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_0);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(vlv_dpio_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_2);
+            __t3
+        },
+        {
+            let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t9.ops = core::ptr::addr_of!(vlv_dpio_cmn_power_well_ops);
+            __t9.instances = core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_4);
+            __t9
+        },
+    ],
+);
 
-static vlv_power_wells: __SlateAlign16<[i915_power_well_desc_list; 2]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_229>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(vlv_power_wells_main.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 3]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_230>() as u64) as i32) as u64) as u8;
-__t1
-}]);
+static vlv_power_wells: __SlateAlign16<[i915_power_well_desc_list; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_229>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(vlv_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 3]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_230>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+    ],
+);
 
-static chv_pwdoms_display: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_chv_pwdoms_display_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 25]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_233>() as u64) as i32) as u64) as u8;
-__t0
-});
+static chv_pwdoms_display: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_chv_pwdoms_display_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 25]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_233>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static chv_pwdoms_dpio_cmn_bc: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_chv_pwdoms_dpio_cmn_bc_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 7]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_260>() as u64) as i32) as u64) as u8;
-__t0
-});
+static chv_pwdoms_dpio_cmn_bc: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_chv_pwdoms_dpio_cmn_bc_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 7]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_260>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static chv_pwdoms_dpio_cmn_d: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_chv_pwdoms_dpio_cmn_d_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_269>() as u64) as i32) as u64) as u8;
-__t0
-});
+static chv_pwdoms_dpio_cmn_d: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_chv_pwdoms_dpio_cmn_d_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_269>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
 /// Pipe A power well is the new disp2d well. Pipe B and C
 /// power wells don't actually exist. Pipe A power well is
 /// required for any pipe to work.
-static chv_power_wells_main: __SlateAlign16<[i915_power_well_desc; 2]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(chv_pipe_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_chv_power_wells_main_0) };
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(chv_dpio_cmn_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_chv_power_wells_main_2) };
-__t3
-}]);
+static chv_power_wells_main: __SlateAlign16<[i915_power_well_desc; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(chv_pipe_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_chv_power_wells_main_0);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(chv_dpio_cmn_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_chv_power_wells_main_2);
+            __t3
+        },
+    ],
+);
 
-static chv_power_wells: __SlateAlign16<[i915_power_well_desc_list; 2]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_300>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(chv_power_wells_main.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 2]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_301>() as u64) as i32) as u64) as u8;
-__t1
-}]);
+static chv_power_wells: __SlateAlign16<[i915_power_well_desc_list; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_300>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(chv_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 2]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_301>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+    ],
+);
 
-static skl_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_pwdoms_pw_2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 21]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_326>() as u64) as i32) as u64) as u8;
-__t0
-});
+static skl_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_skl_pwdoms_pw_2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 21]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_326>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static skl_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 24]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_330>() as u64) as i32) as u64) as u8;
-__t0
-});
+static skl_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_skl_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 24]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_330>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static skl_pwdoms_ddi_io_a_e: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_pwdoms_ddi_io_a_e_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 3]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_337>() as u64) as i32) as u64) as u8;
-__t0
-});
+static skl_pwdoms_ddi_io_a_e: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_skl_pwdoms_ddi_io_a_e_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 3]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_337>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static skl_pwdoms_ddi_io_b: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_pwdoms_ddi_io_b_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_342>() as u64) as i32) as u64) as u8;
-__t0
-});
+static skl_pwdoms_ddi_io_b: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_skl_pwdoms_ddi_io_b_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_342>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static skl_pwdoms_ddi_io_c: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_pwdoms_ddi_io_c_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_346>() as u64) as i32) as u64) as u8;
-__t0
-});
+static skl_pwdoms_ddi_io_c: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_skl_pwdoms_ddi_io_c_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_346>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static skl_pwdoms_ddi_io_d: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_pwdoms_ddi_io_d_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_350>() as u64) as i32) as u64) as u8;
-__t0
-});
+static skl_pwdoms_ddi_io_d: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_skl_pwdoms_ddi_io_d_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_350>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
 /// Handled by the DMC firmware
-static skl_power_wells_pw_1: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_skl_power_wells_pw_1_0) };
-__t0.__slate_bits_0.__set_always_on(1u16);
-__t0.__slate_bits_0.__set_has_fuses(1u16);
-__t0
-}]);
+static skl_power_wells_pw_1: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_skl_power_wells_pw_1_0);
+            __t0.__slate_bits_0.__set_always_on(1u16);
+            __t0.__slate_bits_0.__set_has_fuses(1u16);
+            __t0
+        },
+    ],
+);
 
 /// Handled by the DMC firmware
-static skl_power_wells_main: __SlateAlign16<[i915_power_well_desc; 4]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_skl_power_wells_main_0) };
-__t0.__slate_bits_0.__set_always_on(1u16);
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_skl_power_wells_main_2) };
-__t3
-}, {
-let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t6.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t6.instances = unsafe { core::ptr::addr_of!(__slate_compound_skl_power_wells_main_4) };
-__t6.__slate_bits_0.__set_irq_pipe_mask(6u16);
-__t6.__slate_bits_0.__set_has_fuses(1u16);
-__t6
-}, {
-let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t9.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t9.instances = unsafe { core::ptr::addr_of!(__slate_compound_skl_power_wells_main_6) };
-__t9
-}]);
+static skl_power_wells_main: __SlateAlign16<[i915_power_well_desc; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_skl_power_wells_main_0);
+            __t0.__slate_bits_0.__set_always_on(1u16);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_skl_power_wells_main_2);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_skl_power_wells_main_4);
+            __t6.__slate_bits_0
+                .__set_irq_pipe_mask((1u64 << PIPE_B | 1u64 << PIPE_C) as u16);
+            __t6.__slate_bits_0.__set_has_fuses(1u16);
+            __t6
+        },
+        {
+            let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t9.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t9.instances = core::ptr::addr_of!(__slate_compound_skl_power_wells_main_6);
+            __t9
+        },
+    ],
+);
 
-static skl_power_wells: __SlateAlign16<[i915_power_well_desc_list; 3]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_405>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(skl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_406>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(skl_power_wells_main.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 4]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_407>() as u64) as i32) as u64) as u8;
-__t2
-}]);
+static skl_power_wells: __SlateAlign16<[i915_power_well_desc_list; 3]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_405>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(skl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_406>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(skl_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 4]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_407>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+    ],
+);
 
-static bxt_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_bxt_pwdoms_pw_2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 17]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_428>() as u64) as i32) as u64) as u8;
-__t0
-});
+static bxt_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_bxt_pwdoms_pw_2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 17]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_428>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static bxt_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_bxt_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 21]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_432>() as u64) as i32) as u64) as u8;
-__t0
-});
+static bxt_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_bxt_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 21]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_432>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static bxt_pwdoms_dpio_cmn_a: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_bxt_pwdoms_dpio_cmn_a_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_440>() as u64) as i32) as u64) as u8;
-__t0
-});
+static bxt_pwdoms_dpio_cmn_a: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_bxt_pwdoms_dpio_cmn_a_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_440>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static bxt_pwdoms_dpio_cmn_bc: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_bxt_pwdoms_dpio_cmn_bc_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 7]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_446>() as u64) as i32) as u64) as u8;
-__t0
-});
+static bxt_pwdoms_dpio_cmn_bc: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_bxt_pwdoms_dpio_cmn_bc_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 7]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_446>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static bxt_power_wells_main: __SlateAlign16<[i915_power_well_desc; 3]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_0) };
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_2) };
-__t3.__slate_bits_0.__set_irq_pipe_mask(6u16);
-__t3.__slate_bits_0.__set_has_fuses(1u16);
-__t3
-}, {
-let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t6.ops = unsafe { core::ptr::addr_of!(bxt_dpio_cmn_power_well_ops) };
-__t6.instances = unsafe { core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_4) };
-__t6
-}]);
+static bxt_power_wells_main: __SlateAlign16<[i915_power_well_desc; 3]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_0);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_2);
+            __t3.__slate_bits_0
+                .__set_irq_pipe_mask((1u64 << PIPE_B | 1u64 << PIPE_C) as u16);
+            __t3.__slate_bits_0.__set_has_fuses(1u16);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(bxt_dpio_cmn_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_4);
+            __t6
+        },
+    ],
+);
 
-static bxt_power_wells: __SlateAlign16<[i915_power_well_desc_list; 3]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_485>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(skl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_486>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(bxt_power_wells_main.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 3]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_487>() as u64) as i32) as u64) as u8;
-__t2
-}]);
+static bxt_power_wells: __SlateAlign16<[i915_power_well_desc_list; 3]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_485>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(skl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_486>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(bxt_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 3]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_487>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+    ],
+);
 
-static glk_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_pw_2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 17]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_508>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_pw_2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 17]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_508>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 21]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_512>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 21]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_512>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_pwdoms_ddi_io_a: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_ddi_io_a_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_520>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_ddi_io_a: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_ddi_io_a_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_520>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_pwdoms_ddi_io_b: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_ddi_io_b_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_521>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_ddi_io_b: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_ddi_io_b_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_521>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_pwdoms_ddi_io_c: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_ddi_io_c_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_522>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_ddi_io_c: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_ddi_io_c_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_522>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_pwdoms_dpio_cmn_a: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_dpio_cmn_a_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_524>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_dpio_cmn_a: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_dpio_cmn_a_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_524>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_pwdoms_dpio_cmn_b: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_dpio_cmn_b_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_530>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_dpio_cmn_b: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_dpio_cmn_b_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_530>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_pwdoms_dpio_cmn_c: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_dpio_cmn_c_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_536>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_dpio_cmn_c: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_dpio_cmn_c_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_536>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_pwdoms_aux_a: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_aux_a_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 3]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_542>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_aux_a: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_aux_a_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 3]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_542>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_pwdoms_aux_b: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_aux_b_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 3]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_547>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_aux_b: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_aux_b_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 3]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_547>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_pwdoms_aux_c: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_pwdoms_aux_c_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 3]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_552>() as u64) as i32) as u64) as u8;
-__t0
-});
+static glk_pwdoms_aux_c: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_glk_pwdoms_aux_c_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 3]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_552>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static glk_power_wells_main: __SlateAlign16<[i915_power_well_desc; 4]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_glk_power_wells_main_0) };
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_glk_power_wells_main_2) };
-__t3.__slate_bits_0.__set_irq_pipe_mask(6u16);
-__t3.__slate_bits_0.__set_has_fuses(1u16);
-__t3
-}, {
-let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t6.ops = unsafe { core::ptr::addr_of!(bxt_dpio_cmn_power_well_ops) };
-__t6.instances = unsafe { core::ptr::addr_of!(__slate_compound_glk_power_wells_main_4) };
-__t6
-}, {
-let mut __t11: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t11.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t11.instances = unsafe { core::ptr::addr_of!(__slate_compound_glk_power_wells_main_6) };
-__t11
-}]);
+static glk_power_wells_main: __SlateAlign16<[i915_power_well_desc; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_glk_power_wells_main_0);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_glk_power_wells_main_2);
+            __t3.__slate_bits_0
+                .__set_irq_pipe_mask((1u64 << PIPE_B | 1u64 << PIPE_C) as u16);
+            __t3.__slate_bits_0.__set_has_fuses(1u16);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(bxt_dpio_cmn_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_glk_power_wells_main_4);
+            __t6
+        },
+        {
+            let mut __t11: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t11.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t11.instances = core::ptr::addr_of!(__slate_compound_glk_power_wells_main_6);
+            __t11
+        },
+    ],
+);
 
-static glk_power_wells: __SlateAlign16<[i915_power_well_desc_list; 3]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_600>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(skl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_601>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(glk_power_wells_main.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 4]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_602>() as u64) as i32) as u64) as u8;
-__t2
-}]);
+static glk_power_wells: __SlateAlign16<[i915_power_well_desc_list; 3]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_600>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(skl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_601>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(glk_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 4]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_602>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+    ],
+);
 
 // ICL PW_0/PG_0 domains (HW/DMC control):
 // - PCI
@@ -18798,460 +18406,897 @@ __t2
 // - transcoder DSI
 // - DDI_A
 // - FBC
-static icl_pwdoms_pw_4: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_pw_4_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 3]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_623>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_pw_4: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_pw_4_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 3]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_623>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
 // VDSC/joining
-static icl_pwdoms_pw_3: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_pw_3_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 30]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_658>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_pw_3: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_pw_3_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 30]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_658>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
 // - transcoder WD
 // - KVMR (HW control)
-static icl_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_pw_2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 31]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_670>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_pw_2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 31]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_670>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
 // - KVMR (HW control)
-static icl_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 33]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_677>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 33]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_677>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_ddi_io_d: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_ddi_io_d_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_683>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_ddi_io_d: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_ddi_io_d_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_683>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_ddi_io_e: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_ddi_io_e_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_684>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_ddi_io_e: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_ddi_io_e_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_684>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_ddi_io_f: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_ddi_io_f_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_685>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_ddi_io_f: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_ddi_io_f_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_685>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_aux_a: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_a_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_687>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_aux_a: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_a_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_687>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_aux_b: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_b_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_690>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_aux_b: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_b_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_690>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_aux_c: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_c_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_693>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_aux_c: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_c_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_693>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_aux_d: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_d_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_696>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_aux_d: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_d_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_696>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_aux_e: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_e_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_699>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_aux_e: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_e_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_699>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_aux_f: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_f_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_702>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_aux_f: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_f_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_702>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_aux_tbt1: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_tbt1_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_705>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_aux_tbt1: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_tbt1_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_705>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_aux_tbt2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_tbt2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_706>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_aux_tbt2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_tbt2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_706>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_aux_tbt3: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_tbt3_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_707>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_aux_tbt3: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_tbt3_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_707>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static icl_pwdoms_aux_tbt4: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_tbt4_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_708>() as u64) as i32) as u64) as u8;
-__t0
-});
+static icl_pwdoms_aux_tbt4: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_icl_pwdoms_aux_tbt4_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_708>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
 /// Handled by the DMC firmware
-static icl_power_wells_pw_1: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_pw_1_0) };
-__t0.__slate_bits_0.__set_always_on(1u16);
-__t0.__slate_bits_0.__set_has_fuses(1u16);
-__t0
-}]);
+static icl_power_wells_pw_1: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_icl_power_wells_pw_1_0);
+            __t0.__slate_bits_0.__set_always_on(1u16);
+            __t0.__slate_bits_0.__set_has_fuses(1u16);
+            __t0
+        },
+    ],
+);
 
-static icl_power_wells_main: __SlateAlign16<[i915_power_well_desc; 7]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_0) };
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_2) };
-__t3.__slate_bits_0.__set_has_fuses(1u16);
-__t3
-}, {
-let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t6.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t6.instances = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_4) };
-__t6.__slate_bits_0.__set_irq_pipe_mask(2u16);
-__t6.__slate_bits_0.__set_has_fuses(1u16);
-__t6
-}, {
-let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t9.ops = unsafe { core::ptr::addr_of!(icl_ddi_power_well_ops) };
-__t9.instances = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_6) };
-__t9
-}, {
-let mut __t23: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t23.ops = unsafe { core::ptr::addr_of!(icl_aux_power_well_ops) };
-__t23.instances = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_8) };
-__t23
-}, {
-let mut __t37: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t37.ops = unsafe { core::ptr::addr_of!(icl_aux_power_well_ops) };
-__t37.instances = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_10) };
-__t37.__slate_bits_0.__set_is_tc_tbt(1u16);
-__t37
-}, {
-let mut __t47: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t47.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t47.instances = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_12) };
-__t47.__slate_bits_0.__set_irq_pipe_mask(4u16);
-__t47.__slate_bits_0.__set_has_fuses(1u16);
-__t47
-}]);
+static icl_power_wells_main: __SlateAlign16<[i915_power_well_desc; 7]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_0);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_2);
+            __t3.__slate_bits_0.__set_has_fuses(1u16);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_4);
+            __t6.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_B) as u16);
+            __t6.__slate_bits_0.__set_has_fuses(1u16);
+            __t6
+        },
+        {
+            let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t9.ops = core::ptr::addr_of!(icl_ddi_power_well_ops);
+            __t9.instances = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_6);
+            __t9
+        },
+        {
+            let mut __t17: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t17.ops = core::ptr::addr_of!(icl_aux_power_well_ops);
+            __t17.instances = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_8);
+            __t17
+        },
+        {
+            let mut __t25: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t25.ops = core::ptr::addr_of!(icl_aux_power_well_ops);
+            __t25.instances = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_10);
+            __t25.__slate_bits_0.__set_is_tc_tbt(1u16);
+            __t25
+        },
+        {
+            let mut __t31: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t31.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t31.instances = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_12);
+            __t31.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_C) as u16);
+            __t31.__slate_bits_0.__set_has_fuses(1u16);
+            __t31
+        },
+    ],
+);
 
-static icl_power_wells: __SlateAlign16<[i915_power_well_desc_list; 3]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_789>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_790>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(icl_power_wells_main.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 7]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_791>() as u64) as i32) as u64) as u8;
-__t2
-}]);
+static icl_power_wells: __SlateAlign16<[i915_power_well_desc_list; 3]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_789>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_790>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(icl_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 7]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_791>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+    ],
+);
 
-static tgl_pwdoms_pw_5: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_pw_5_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_799>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_pw_5: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_pw_5_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_799>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_pw_4: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_pw_4_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 7]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_809>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_pw_4: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_pw_4_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 7]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_809>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_pw_3: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_pw_3_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 31]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_840>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_pw_3: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_pw_3_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 31]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_840>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_pw_2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 32]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_844>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_pw_2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 32]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_844>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 35]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_849>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 35]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_849>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_ddi_io_tc1: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc1_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_857>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_ddi_io_tc1: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc1_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_857>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_ddi_io_tc2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_858>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_ddi_io_tc2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_858>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_ddi_io_tc3: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc3_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_859>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_ddi_io_tc3: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc3_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_859>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_ddi_io_tc4: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc4_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_860>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_ddi_io_tc4: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc4_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_860>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_ddi_io_tc5: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc5_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_861>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_ddi_io_tc5: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc5_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_861>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_ddi_io_tc6: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc6_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_862>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_ddi_io_tc6: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_ddi_io_tc6_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_862>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_aux_usbc1: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc1_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_864>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_aux_usbc1: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc1_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_864>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_aux_usbc2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_865>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_aux_usbc2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_865>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_aux_usbc3: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc3_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_866>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_aux_usbc3: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc3_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_866>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_aux_usbc4: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc4_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_867>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_aux_usbc4: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc4_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_867>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_aux_usbc5: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc5_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_868>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_aux_usbc5: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc5_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_868>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_aux_usbc6: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc6_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_869>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_aux_usbc6: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_usbc6_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_869>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_aux_tbt5: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_tbt5_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_871>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_aux_tbt5: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_tbt5_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_871>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_aux_tbt6: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_tbt6_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 1]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_872>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_aux_tbt6: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_aux_tbt6_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 1]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_872>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_pwdoms_tc_cold_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_pwdoms_tc_cold_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 13]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_874>() as u64) as i32) as u64) as u8;
-__t0
-});
+static tgl_pwdoms_tc_cold_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_tgl_pwdoms_tc_cold_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 13]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_874>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static tgl_power_wells_main: __SlateAlign16<[i915_power_well_desc; 6]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_0) };
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_2) };
-__t3.__slate_bits_0.__set_has_fuses(1u16);
-__t3
-}, {
-let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t6.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t6.instances = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_4) };
-__t6.__slate_bits_0.__set_irq_pipe_mask(2u16);
-__t6.__slate_bits_0.__set_has_fuses(1u16);
-__t6
-}, {
-let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t9.ops = unsafe { core::ptr::addr_of!(icl_ddi_power_well_ops) };
-__t9.instances = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_6) };
-__t9
-}, {
-let mut __t29: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t29.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t29.instances = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_8) };
-__t29.__slate_bits_0.__set_irq_pipe_mask(4u16);
-__t29.__slate_bits_0.__set_has_fuses(1u16);
-__t29
-}, {
-let mut __t33: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t33.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t33.instances = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_10) };
-__t33.__slate_bits_0.__set_irq_pipe_mask(8u16);
-__t33.__slate_bits_0.__set_has_fuses(1u16);
-__t33
-}]);
+static tgl_power_wells_main: __SlateAlign16<[i915_power_well_desc; 6]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_0);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_2);
+            __t3.__slate_bits_0.__set_has_fuses(1u16);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_4);
+            __t6.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_B) as u16);
+            __t6.__slate_bits_0.__set_has_fuses(1u16);
+            __t6
+        },
+        {
+            let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t9.ops = core::ptr::addr_of!(icl_ddi_power_well_ops);
+            __t9.instances = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_6);
+            __t9
+        },
+        {
+            let mut __t20: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t20.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t20.instances = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_8);
+            __t20.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_C) as u16);
+            __t20.__slate_bits_0.__set_has_fuses(1u16);
+            __t20
+        },
+        {
+            let mut __t23: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t23.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t23.instances = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_10);
+            __t23.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_D) as u16);
+            __t23.__slate_bits_0.__set_has_fuses(1u16);
+            __t23
+        },
+    ],
+);
 
-static tgl_power_wells_tc_cold_off: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(tgl_tc_cold_off_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_tc_cold_off_0) };
-__t0
-}]);
+static tgl_power_wells_tc_cold_off: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(tgl_tc_cold_off_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_tgl_power_wells_tc_cold_off_0);
+            __t0
+        },
+    ],
+);
 
-static tgl_power_wells_aux: __SlateAlign16<[i915_power_well_desc; 2]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(icl_aux_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_aux_0) };
-__t0
-}, {
-let mut __t20: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t20.ops = unsafe { core::ptr::addr_of!(icl_aux_power_well_ops) };
-__t20.instances = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_aux_2) };
-__t20.__slate_bits_0.__set_is_tc_tbt(1u16);
-__t20
-}]);
+static tgl_power_wells_aux: __SlateAlign16<[i915_power_well_desc; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(icl_aux_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_tgl_power_wells_aux_0);
+            __t0
+        },
+        {
+            let mut __t11: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t11.ops = core::ptr::addr_of!(icl_aux_power_well_ops);
+            __t11.instances = core::ptr::addr_of!(__slate_compound_tgl_power_wells_aux_2);
+            __t11.__slate_bits_0.__set_is_tc_tbt(1u16);
+            __t11
+        },
+    ],
+);
 
-static tgl_power_wells: __SlateAlign16<[i915_power_well_desc_list; 5]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_984>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_985>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(tgl_power_wells_main.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 6]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_986>() as u64) as i32) as u64) as u8;
-__t2
-}, {
-let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t3.list = unsafe { core::ptr::addr_of!(tgl_power_wells_tc_cold_off.0) as *const i915_power_well_desc };
-__t3.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_987>() as u64) as i32) as u64) as u8;
-__t3
-}, {
-let mut __t4: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(tgl_power_wells_aux.0) as *const i915_power_well_desc };
-__t4.count = ((core::mem::size_of::<[i915_power_well_desc; 2]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_988>() as u64) as i32) as u64) as u8;
-__t4
-}]);
+static tgl_power_wells: __SlateAlign16<[i915_power_well_desc_list; 5]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_984>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_985>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(tgl_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 6]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_986>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+        {
+            let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t3.list = core::ptr::addr_of!(tgl_power_wells_tc_cold_off.0)
+                as *const i915_power_well_desc;
+            __t3.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_987>()
+                        as i32) as u64,
+                ) as u8;
+            __t3
+        },
+        {
+            let mut __t4: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t4.list = core::ptr::addr_of!(tgl_power_wells_aux.0)
+                as *const i915_power_well_desc;
+            __t4.count = ((core::mem::size_of::<[i915_power_well_desc; 2]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_988>()
+                        as i32) as u64,
+                ) as u8;
+            __t4
+        },
+    ],
+);
 
-static adls_power_wells: __SlateAlign16<[i915_power_well_desc_list; 4]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_992>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_993>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(tgl_power_wells_main.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 6]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_994>() as u64) as i32) as u64) as u8;
-__t2
-}, {
-let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t3.list = unsafe { core::ptr::addr_of!(tgl_power_wells_aux.0) as *const i915_power_well_desc };
-__t3.count = ((core::mem::size_of::<[i915_power_well_desc; 2]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_995>() as u64) as i32) as u64) as u8;
-__t3
-}]);
+static adls_power_wells: __SlateAlign16<[i915_power_well_desc_list; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_992>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_993>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(tgl_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 6]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_994>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+        {
+            let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t3.list = core::ptr::addr_of!(tgl_power_wells_aux.0)
+                as *const i915_power_well_desc;
+            __t3.count = ((core::mem::size_of::<[i915_power_well_desc; 2]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_995>()
+                        as i32) as u64,
+                ) as u8;
+            __t3
+        },
+    ],
+);
 
-static rkl_pwdoms_pw_4: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_rkl_pwdoms_pw_4_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1003>() as u64) as i32) as u64) as u8;
-__t0
-});
+static rkl_pwdoms_pw_4: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_rkl_pwdoms_pw_4_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1003>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static rkl_pwdoms_pw_3: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_rkl_pwdoms_pw_3_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 14]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1020>() as u64) as i32) as u64) as u8;
-__t0
-});
+static rkl_pwdoms_pw_3: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_rkl_pwdoms_pw_3_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 14]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1020>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
 // There is no PW_2/PG_2 on RKL.
 //
@@ -19271,145 +19316,258 @@ __t0
 //     * DBUF registers
 // - central power except FBC
 // - top-level GTC (DDI-level GTC is in the well associated with the DDI)
-static rkl_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_rkl_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 17]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1045>() as u64) as i32) as u64) as u8;
-__t0
-});
+static rkl_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_rkl_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 17]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1045>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static rkl_power_wells_main: __SlateAlign16<[i915_power_well_desc; 3]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_0) };
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_2) };
-__t3.__slate_bits_0.__set_irq_pipe_mask(2u16);
-__t3.__slate_bits_0.__set_has_fuses(1u16);
-__t3
-}, {
-let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t6.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t6.instances = unsafe { core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_4) };
-__t6.__slate_bits_0.__set_irq_pipe_mask(4u16);
-__t6.__slate_bits_0.__set_has_fuses(1u16);
-__t6
-}]);
+static rkl_power_wells_main: __SlateAlign16<[i915_power_well_desc; 3]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_0);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_2);
+            __t3.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_B) as u16);
+            __t3.__slate_bits_0.__set_has_fuses(1u16);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_4);
+            __t6.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_C) as u16);
+            __t6.__slate_bits_0.__set_has_fuses(1u16);
+            __t6
+        },
+    ],
+);
 
-static rkl_power_wells_ddi_aux: __SlateAlign16<[i915_power_well_desc; 2]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(icl_ddi_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_rkl_power_wells_ddi_aux_0) };
-__t0
-}, {
-let mut __t10: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t10.ops = unsafe { core::ptr::addr_of!(icl_aux_power_well_ops) };
-__t10.instances = unsafe { core::ptr::addr_of!(__slate_compound_rkl_power_wells_ddi_aux_2) };
-__t10
-}]);
+static rkl_power_wells_ddi_aux: __SlateAlign16<[i915_power_well_desc; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(icl_ddi_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_rkl_power_wells_ddi_aux_0);
+            __t0
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(icl_aux_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_rkl_power_wells_ddi_aux_2);
+            __t6
+        },
+    ],
+);
 
-static rkl_power_wells: __SlateAlign16<[i915_power_well_desc_list; 4]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1100>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1101>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(rkl_power_wells_main.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 3]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1102>() as u64) as i32) as u64) as u8;
-__t2
-}, {
-let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t3.list = unsafe { core::ptr::addr_of!(rkl_power_wells_ddi_aux.0) as *const i915_power_well_desc };
-__t3.count = ((core::mem::size_of::<[i915_power_well_desc; 2]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1103>() as u64) as i32) as u64) as u8;
-__t3
-}]);
+static rkl_power_wells: __SlateAlign16<[i915_power_well_desc_list; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1100>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1101>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(rkl_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 3]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1102>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+        {
+            let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t3.list = core::ptr::addr_of!(rkl_power_wells_ddi_aux.0)
+                as *const i915_power_well_desc;
+            __t3.count = ((core::mem::size_of::<[i915_power_well_desc; 2]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1103>()
+                        as i32) as u64,
+                ) as u8;
+            __t3
+        },
+    ],
+);
 
 // DG1 onwards Audio MMIO/VERBS lies in PG0 power well.
-static dg1_pwdoms_pw_3: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_dg1_pwdoms_pw_3_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 16]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1121>() as u64) as i32) as u64) as u8;
-__t0
-});
+static dg1_pwdoms_pw_3: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_dg1_pwdoms_pw_3_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 16]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1121>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static dg1_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_dg1_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 20]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1125>() as u64) as i32) as u64) as u8;
-__t0
-});
+static dg1_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_dg1_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 20]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1125>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static dg1_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_dg1_pwdoms_pw_2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 17]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1133>() as u64) as i32) as u64) as u8;
-__t0
-});
+static dg1_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_dg1_pwdoms_pw_2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 17]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1133>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static dg1_power_wells_main: __SlateAlign16<[i915_power_well_desc; 5]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_0) };
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_2) };
-__t3.__slate_bits_0.__set_has_fuses(1u16);
-__t3
-}, {
-let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t6.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t6.instances = unsafe { core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_4) };
-__t6.__slate_bits_0.__set_irq_pipe_mask(2u16);
-__t6.__slate_bits_0.__set_has_fuses(1u16);
-__t6
-}, {
-let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t9.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t9.instances = unsafe { core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_6) };
-__t9.__slate_bits_0.__set_irq_pipe_mask(4u16);
-__t9.__slate_bits_0.__set_has_fuses(1u16);
-__t9
-}, {
-let mut __t13: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t13.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t13.instances = unsafe { core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_8) };
-__t13.__slate_bits_0.__set_irq_pipe_mask(8u16);
-__t13.__slate_bits_0.__set_has_fuses(1u16);
-__t13
-}]);
+static dg1_power_wells_main: __SlateAlign16<[i915_power_well_desc; 5]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_0);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_2);
+            __t3.__slate_bits_0.__set_has_fuses(1u16);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_4);
+            __t6.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_B) as u16);
+            __t6.__slate_bits_0.__set_has_fuses(1u16);
+            __t6
+        },
+        {
+            let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t9.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t9.instances = core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_6);
+            __t9.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_C) as u16);
+            __t9.__slate_bits_0.__set_has_fuses(1u16);
+            __t9
+        },
+        {
+            let mut __t12: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t12.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t12.instances = core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_8);
+            __t12.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_D) as u16);
+            __t12.__slate_bits_0.__set_has_fuses(1u16);
+            __t12
+        },
+    ],
+);
 
-static dg1_power_wells: __SlateAlign16<[i915_power_well_desc_list; 4]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1182>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1183>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(dg1_power_wells_main.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 5]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1184>() as u64) as i32) as u64) as u8;
-__t2
-}, {
-let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t3.list = unsafe { core::ptr::addr_of!(rkl_power_wells_ddi_aux.0) as *const i915_power_well_desc };
-__t3.count = ((core::mem::size_of::<[i915_power_well_desc; 2]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1185>() as u64) as i32) as u64) as u8;
-__t3
-}]);
+static dg1_power_wells: __SlateAlign16<[i915_power_well_desc_list; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1182>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1183>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(dg1_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 5]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1184>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+        {
+            let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t3.list = core::ptr::addr_of!(rkl_power_wells_ddi_aux.0)
+                as *const i915_power_well_desc;
+            __t3.count = ((core::mem::size_of::<[i915_power_well_desc; 2]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1185>()
+                        as i32) as u64,
+                ) as u8;
+            __t3
+        },
+    ],
+);
 
 // XE_LPD Power Domains
 //
@@ -19424,40 +19582,80 @@ __t3
 //
 // Power wells must be enabled from top to bottom and disabled from bottom
 // to top.  This allows pipes to be power gated independently.
-static xelpd_pwdoms_pw_d: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_pw_d_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1211>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpd_pwdoms_pw_d: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_pw_d_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1211>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xelpd_pwdoms_pw_c: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_pw_c_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1220>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpd_pwdoms_pw_c: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_pw_c_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1220>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xelpd_pwdoms_pw_b: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_pw_b_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 4]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1229>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpd_pwdoms_pw_b: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_pw_b_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 4]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1229>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xelpd_pwdoms_pw_a: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_pw_a_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 3]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1233>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpd_pwdoms_pw_a: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_pw_a_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 3]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1233>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xelpd_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_pw_2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 33]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1269>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpd_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_pw_2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 33]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1269>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
 // XELPD PW_1/PG_1 domains (under HW/DMC control):
 //  - DBUF function (registers are in PW0)
@@ -19473,306 +19671,563 @@ __t0
 //     * DBUF registers
 //  - Central power except FBC
 //  - Top-level GTC (DDI-level GTC is in the well associated with the DDI)
-static xelpd_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 35]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1290>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpd_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpd_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 35]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1290>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xelpd_power_wells_dc_off: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_dc_off_0) };
-__t0
-}]);
+static xelpd_power_wells_dc_off: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_dc_off_0);
+            __t0
+        },
+    ],
+);
 
 /// WA_14017248603: adlp
-static xelpd_power_wells_main: __SlateAlign16<[i915_power_well_desc; 9]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_0) };
-__t0.__slate_bits_0.__set_has_fuses(1u16);
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_2) };
-__t3.__slate_bits_0.__set_irq_pipe_mask(1u16);
-__t3.__slate_bits_0.__set_has_fuses(1u16);
-__t3
-}, {
-let mut __t7: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t7.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t7.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_4) };
-__t7.__slate_bits_0.__set_irq_pipe_mask(2u16);
-__t7.__slate_bits_0.__set_has_fuses(1u16);
-__t7
-}, {
-let mut __t11: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t11.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t11.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_6) };
-__t11.__slate_bits_0.__set_irq_pipe_mask(4u16);
-__t11.__slate_bits_0.__set_has_fuses(1u16);
-__t11
-}, {
-let mut __t15: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t15.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t15.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_8) };
-__t15.__slate_bits_0.__set_irq_pipe_mask(8u16);
-__t15.__slate_bits_0.__set_has_fuses(1u16);
-__t15
-}, {
-let mut __t19: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t19.ops = unsafe { core::ptr::addr_of!(icl_ddi_power_well_ops) };
-__t19.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_10) };
-__t19
-}, {
-let mut __t39: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t39.ops = unsafe { core::ptr::addr_of!(icl_aux_power_well_ops) };
-__t39.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_12) };
-__t39.__slate_bits_0.__set_fixed_enable_delay(1u16);
-__t39
-}, {
-let mut __t51: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t51.ops = unsafe { core::ptr::addr_of!(icl_aux_power_well_ops) };
-__t51.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_14) };
-__t51.__slate_bits_0.__set_fixed_enable_delay(1u16);
-__t51.enable_timeout = 500u16;
-__t51
-}, {
-let mut __t61: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t61.ops = unsafe { core::ptr::addr_of!(icl_aux_power_well_ops) };
-__t61.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_16) };
-__t61.__slate_bits_0.__set_is_tc_tbt(1u16);
-__t61
-}]);
+static xelpd_power_wells_main: __SlateAlign16<[i915_power_well_desc; 9]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_0);
+            __t0.__slate_bits_0.__set_has_fuses(1u16);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_2);
+            __t3.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_A) as u16);
+            __t3.__slate_bits_0.__set_has_fuses(1u16);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_4);
+            __t6.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_B) as u16);
+            __t6.__slate_bits_0.__set_has_fuses(1u16);
+            __t6
+        },
+        {
+            let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t9.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t9.instances = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_6);
+            __t9.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_C) as u16);
+            __t9.__slate_bits_0.__set_has_fuses(1u16);
+            __t9
+        },
+        {
+            let mut __t12: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t12.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t12.instances = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_8);
+            __t12.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_D) as u16);
+            __t12.__slate_bits_0.__set_has_fuses(1u16);
+            __t12
+        },
+        {
+            let mut __t15: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t15.ops = core::ptr::addr_of!(icl_ddi_power_well_ops);
+            __t15.instances = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_10);
+            __t15
+        },
+        {
+            let mut __t26: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t26.ops = core::ptr::addr_of!(icl_aux_power_well_ops);
+            __t26.instances = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_12);
+            __t26.__slate_bits_0.__set_fixed_enable_delay(1u16);
+            __t26
+        },
+        {
+            let mut __t33: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t33.ops = core::ptr::addr_of!(icl_aux_power_well_ops);
+            __t33.instances = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_14);
+            __t33.__slate_bits_0.__set_fixed_enable_delay(1u16);
+            __t33.enable_timeout = 500u16;
+            __t33
+        },
+        {
+            let mut __t39: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t39.ops = core::ptr::addr_of!(icl_aux_power_well_ops);
+            __t39.instances = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_16);
+            __t39.__slate_bits_0.__set_is_tc_tbt(1u16);
+            __t39
+        },
+    ],
+);
 
-static xelpd_power_wells: __SlateAlign16<[i915_power_well_desc_list; 4]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1399>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1400>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(xelpd_power_wells_dc_off.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1401>() as u64) as i32) as u64) as u8;
-__t2
-}, {
-let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t3.list = unsafe { core::ptr::addr_of!(xelpd_power_wells_main.0) as *const i915_power_well_desc };
-__t3.count = ((core::mem::size_of::<[i915_power_well_desc; 9]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1402>() as u64) as i32) as u64) as u8;
-__t3
-}]);
+static xelpd_power_wells: __SlateAlign16<[i915_power_well_desc_list; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1399>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1400>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(xelpd_power_wells_dc_off.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1401>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+        {
+            let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t3.list = core::ptr::addr_of!(xelpd_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t3.count = ((core::mem::size_of::<[i915_power_well_desc; 9]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1402>()
+                        as i32) as u64,
+                ) as u8;
+            __t3
+        },
+    ],
+);
 
-static xehpd_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xehpd_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 38]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1405>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xehpd_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xehpd_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 38]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1405>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xehpd_power_wells_dc_off: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_xehpd_power_wells_dc_off_0) };
-__t0
-}]);
+static xehpd_power_wells_dc_off: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_xehpd_power_wells_dc_off_0);
+            __t0
+        },
+    ],
+);
 
-static xehpd_power_wells: __SlateAlign16<[i915_power_well_desc_list; 4]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1425>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1426>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(xehpd_power_wells_dc_off.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1427>() as u64) as i32) as u64) as u8;
-__t2
-}, {
-let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t3.list = unsafe { core::ptr::addr_of!(xelpd_power_wells_main.0) as *const i915_power_well_desc };
-__t3.count = ((core::mem::size_of::<[i915_power_well_desc; 9]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1428>() as u64) as i32) as u64) as u8;
-__t3
-}]);
+static xehpd_power_wells: __SlateAlign16<[i915_power_well_desc_list; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1425>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1426>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(xehpd_power_wells_dc_off.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1427>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+        {
+            let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t3.list = core::ptr::addr_of!(xelpd_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t3.count = ((core::mem::size_of::<[i915_power_well_desc; 9]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1428>()
+                        as i32) as u64,
+                ) as u8;
+            __t3
+        },
+    ],
+);
 
 // MTL is based on XELPD power domains with the exception of power gating for:
 // - DDI_IO (moved to PLL logic)
 // - AUX and AUX_IO functionality and register access for USBC1-4 (PICA always-on)
-static xelpdp_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_pwdoms_pw_2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 16]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1447>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpdp_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpdp_pwdoms_pw_2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 16]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1447>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xelpdp_pwdoms_aux_tc1: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_pwdoms_aux_tc1_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1451>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpdp_pwdoms_aux_tc1: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpdp_pwdoms_aux_tc1_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1451>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xelpdp_pwdoms_aux_tc2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_pwdoms_aux_tc2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1455>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpdp_pwdoms_aux_tc2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpdp_pwdoms_aux_tc2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1455>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xelpdp_pwdoms_aux_tc3: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_pwdoms_aux_tc3_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1459>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpdp_pwdoms_aux_tc3: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpdp_pwdoms_aux_tc3_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1459>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xelpdp_pwdoms_aux_tc4: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_pwdoms_aux_tc4_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 2]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1463>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xelpdp_pwdoms_aux_tc4: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xelpdp_pwdoms_aux_tc4_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 2]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1463>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xelpdp_power_wells_main: __SlateAlign16<[i915_power_well_desc; 5]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_0) };
-__t0.__slate_bits_0.__set_has_fuses(1u16);
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_2) };
-__t3.__slate_bits_0.__set_irq_pipe_mask(1u16);
-__t3.__slate_bits_0.__set_has_fuses(1u16);
-__t3
-}, {
-let mut __t7: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t7.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t7.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_4) };
-__t7.__slate_bits_0.__set_irq_pipe_mask(2u16);
-__t7.__slate_bits_0.__set_has_fuses(1u16);
-__t7
-}, {
-let mut __t11: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t11.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t11.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_6) };
-__t11.__slate_bits_0.__set_irq_pipe_mask(4u16);
-__t11.__slate_bits_0.__set_has_fuses(1u16);
-__t11
-}, {
-let mut __t15: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t15.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t15.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_8) };
-__t15.__slate_bits_0.__set_irq_pipe_mask(8u16);
-__t15.__slate_bits_0.__set_has_fuses(1u16);
-__t15
-}]);
+static xelpdp_power_wells_main: __SlateAlign16<[i915_power_well_desc; 5]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_0);
+            __t0.__slate_bits_0.__set_has_fuses(1u16);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_2);
+            __t3.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_A) as u16);
+            __t3.__slate_bits_0.__set_has_fuses(1u16);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_4);
+            __t6.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_B) as u16);
+            __t6.__slate_bits_0.__set_has_fuses(1u16);
+            __t6
+        },
+        {
+            let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t9.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t9.instances = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_6);
+            __t9.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_C) as u16);
+            __t9.__slate_bits_0.__set_has_fuses(1u16);
+            __t9
+        },
+        {
+            let mut __t12: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t12.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t12.instances = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_8);
+            __t12.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_D) as u16);
+            __t12.__slate_bits_0.__set_has_fuses(1u16);
+            __t12
+        },
+    ],
+);
 
-static xelpdp_power_wells_aux: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(xelpdp_aux_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_aux_0) };
-__t0
-}]);
+static xelpdp_power_wells_aux: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(xelpdp_aux_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_aux_0);
+            __t0
+        },
+    ],
+);
 
-static xelpdp_power_wells: __SlateAlign16<[i915_power_well_desc_list; 5]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1526>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1527>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(xelpd_power_wells_dc_off.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1528>() as u64) as i32) as u64) as u8;
-__t2
-}, {
-let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t3.list = unsafe { core::ptr::addr_of!(xelpdp_power_wells_main.0) as *const i915_power_well_desc };
-__t3.count = ((core::mem::size_of::<[i915_power_well_desc; 5]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1529>() as u64) as i32) as u64) as u8;
-__t3
-}, {
-let mut __t4: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(xelpdp_power_wells_aux.0) as *const i915_power_well_desc };
-__t4.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1530>() as u64) as i32) as u64) as u8;
-__t4
-}]);
+static xelpdp_power_wells: __SlateAlign16<[i915_power_well_desc_list; 5]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1526>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1527>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(xelpd_power_wells_dc_off.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1528>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+        {
+            let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t3.list = core::ptr::addr_of!(xelpdp_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t3.count = ((core::mem::size_of::<[i915_power_well_desc; 5]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1529>()
+                        as i32) as u64,
+                ) as u8;
+            __t3
+        },
+        {
+            let mut __t4: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t4.list = core::ptr::addr_of!(xelpdp_power_wells_aux.0)
+                as *const i915_power_well_desc;
+            __t4.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1530>()
+                        as i32) as u64,
+                ) as u8;
+            __t4
+        },
+    ],
+);
 
-static xe2lpd_pwdoms_pica_tc: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xe2lpd_pwdoms_pica_tc_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 13]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1533>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xe2lpd_pwdoms_pica_tc: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xe2lpd_pwdoms_pica_tc_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 13]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1533>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xe2lpd_power_wells_pica: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(xe2lpd_pica_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_xe2lpd_power_wells_pica_0) };
-__t0
-}]);
+static xe2lpd_power_wells_pica: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(xe2lpd_pica_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_xe2lpd_power_wells_pica_0);
+            __t0
+        },
+    ],
+);
 
-static xe2lpd_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xe2lpd_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 9]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1558>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xe2lpd_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xe2lpd_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 9]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1558>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xe2lpd_power_wells_dcoff: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_xe2lpd_power_wells_dcoff_0) };
-__t0
-}]);
+static xe2lpd_power_wells_dcoff: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_xe2lpd_power_wells_dcoff_0);
+            __t0
+        },
+    ],
+);
 
-static xe2lpd_power_wells: __SlateAlign16<[i915_power_well_desc_list; 6]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1576>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1577>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(xe2lpd_power_wells_dcoff.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1578>() as u64) as i32) as u64) as u8;
-__t2
-}, {
-let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t3.list = unsafe { core::ptr::addr_of!(xelpdp_power_wells_main.0) as *const i915_power_well_desc };
-__t3.count = ((core::mem::size_of::<[i915_power_well_desc; 5]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1579>() as u64) as i32) as u64) as u8;
-__t3
-}, {
-let mut __t4: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(xe2lpd_power_wells_pica.0) as *const i915_power_well_desc };
-__t4.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1580>() as u64) as i32) as u64) as u8;
-__t4
-}, {
-let mut __t5: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t5.list = unsafe { core::ptr::addr_of!(xelpdp_power_wells_aux.0) as *const i915_power_well_desc };
-__t5.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1581>() as u64) as i32) as u64) as u8;
-__t5
-}]);
+static xe2lpd_power_wells: __SlateAlign16<[i915_power_well_desc_list; 6]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1576>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1577>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(xe2lpd_power_wells_dcoff.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1578>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+        {
+            let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t3.list = core::ptr::addr_of!(xelpdp_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t3.count = ((core::mem::size_of::<[i915_power_well_desc; 5]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1579>()
+                        as i32) as u64,
+                ) as u8;
+            __t3
+        },
+        {
+            let mut __t4: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t4.list = core::ptr::addr_of!(xe2lpd_power_wells_pica.0)
+                as *const i915_power_well_desc;
+            __t4.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1580>()
+                        as i32) as u64,
+                ) as u8;
+            __t4
+        },
+        {
+            let mut __t5: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t5.list = core::ptr::addr_of!(xelpdp_power_wells_aux.0)
+                as *const i915_power_well_desc;
+            __t5.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1581>()
+                        as i32) as u64,
+                ) as u8;
+            __t5
+        },
+    ],
+);
 
 // Xe3 changes the power well hierarchy slightly from Xe_LPD+; PGB now
 // depends on PG1 instead of PG2:
@@ -19782,381 +20237,713 @@ __t5
 //     --PG1--
 //    /   |    *  PGA  PGB  PG2
 //           /    *         PGC   PGD
-static xe3lpd_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_pwdoms_pw_2_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 12]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1616>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xe3lpd_pwdoms_pw_2: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xe3lpd_pwdoms_pw_2_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 12]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1616>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xe3lpd_pwdoms_pw_b: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_pwdoms_pw_b_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 3]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1620>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xe3lpd_pwdoms_pw_b: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xe3lpd_pwdoms_pw_b_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 3]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1620>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xe3lpd_pwdoms_pw_c: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_pwdoms_pw_c_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 3]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1625>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xe3lpd_pwdoms_pw_c: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xe3lpd_pwdoms_pw_c_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 3]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1625>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xe3lpd_pwdoms_pw_d: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_pwdoms_pw_d_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 3]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1629>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xe3lpd_pwdoms_pw_d: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xe3lpd_pwdoms_pw_d_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 3]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1629>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xe3lpd_power_wells_main: __SlateAlign16<[i915_power_well_desc; 5]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_0) };
-__t0.__slate_bits_0.__set_has_fuses(1u16);
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_2) };
-__t3.__slate_bits_0.__set_irq_pipe_mask(1u16);
-__t3.__slate_bits_0.__set_has_fuses(1u16);
-__t3
-}, {
-let mut __t7: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t7.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t7.instances = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_4) };
-__t7.__slate_bits_0.__set_irq_pipe_mask(2u16);
-__t7.__slate_bits_0.__set_has_fuses(1u16);
-__t7
-}, {
-let mut __t11: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t11.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t11.instances = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_6) };
-__t11.__slate_bits_0.__set_irq_pipe_mask(4u16);
-__t11.__slate_bits_0.__set_has_fuses(1u16);
-__t11
-}, {
-let mut __t15: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t15.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t15.instances = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_8) };
-__t15.__slate_bits_0.__set_irq_pipe_mask(8u16);
-__t15.__slate_bits_0.__set_has_fuses(1u16);
-__t15
-}]);
+static xe3lpd_power_wells_main: __SlateAlign16<[i915_power_well_desc; 5]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_0);
+            __t0.__slate_bits_0.__set_has_fuses(1u16);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_2);
+            __t3.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_A) as u16);
+            __t3.__slate_bits_0.__set_has_fuses(1u16);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_4);
+            __t6.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_B) as u16);
+            __t6.__slate_bits_0.__set_has_fuses(1u16);
+            __t6
+        },
+        {
+            let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t9.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t9.instances = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_6);
+            __t9.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_C) as u16);
+            __t9.__slate_bits_0.__set_has_fuses(1u16);
+            __t9
+        },
+        {
+            let mut __t12: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t12.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t12.instances = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_8);
+            __t12.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_D) as u16);
+            __t12.__slate_bits_0.__set_has_fuses(1u16);
+            __t12
+        },
+    ],
+);
 
-static xe3lpd_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst({
-let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_pwdoms_dc_off_0) as *const u32 };
-__t0.count = ((core::mem::size_of::<[u32; 19]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1677>() as u64) as i32) as u64) as u8;
-__t0
-});
+static xe3lpd_pwdoms_dc_off: __SlateConst<i915_power_domain_list> = __SlateConst(
+    {
+        let mut __t0: i915_power_domain_list = unsafe { core::mem::zeroed() };
+        __t0.list = core::ptr::addr_of!(__slate_compound_xe3lpd_pwdoms_dc_off_0)
+            as *const u32;
+        __t0.count = ((core::mem::size_of::<[u32; 19]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(
+                (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1677>()
+                    as i32) as u64,
+            ) as u8;
+        __t0
+    },
+);
 
-static xe3lpd_power_wells_dcoff: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(gen9_dc_off_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_dcoff_0) };
-__t0
-}]);
+static xe3lpd_power_wells_dcoff: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(gen9_dc_off_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_dcoff_0);
+            __t0
+        },
+    ],
+);
 
-static xe3lpd_power_wells: __SlateAlign16<[i915_power_well_desc_list; 6]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1697>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1698>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(xe3lpd_power_wells_dcoff.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1699>() as u64) as i32) as u64) as u8;
-__t2
-}, {
-let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t3.list = unsafe { core::ptr::addr_of!(xe3lpd_power_wells_main.0) as *const i915_power_well_desc };
-__t3.count = ((core::mem::size_of::<[i915_power_well_desc; 5]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1700>() as u64) as i32) as u64) as u8;
-__t3
-}, {
-let mut __t4: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(xe2lpd_power_wells_pica.0) as *const i915_power_well_desc };
-__t4.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1701>() as u64) as i32) as u64) as u8;
-__t4
-}, {
-let mut __t5: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t5.list = unsafe { core::ptr::addr_of!(xelpdp_power_wells_aux.0) as *const i915_power_well_desc };
-__t5.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1702>() as u64) as i32) as u64) as u8;
-__t5
-}]);
+static xe3lpd_power_wells: __SlateAlign16<[i915_power_well_desc_list; 6]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1697>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1698>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(xe3lpd_power_wells_dcoff.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1699>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+        {
+            let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t3.list = core::ptr::addr_of!(xe3lpd_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t3.count = ((core::mem::size_of::<[i915_power_well_desc; 5]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1700>()
+                        as i32) as u64,
+                ) as u8;
+            __t3
+        },
+        {
+            let mut __t4: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t4.list = core::ptr::addr_of!(xe2lpd_power_wells_pica.0)
+                as *const i915_power_well_desc;
+            __t4.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1701>()
+                        as i32) as u64,
+                ) as u8;
+            __t4
+        },
+        {
+            let mut __t5: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t5.list = core::ptr::addr_of!(xelpdp_power_wells_aux.0)
+                as *const i915_power_well_desc;
+            __t5.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1702>()
+                        as i32) as u64,
+                ) as u8;
+            __t5
+        },
+    ],
+);
 
-static wcl_power_wells_main: __SlateAlign16<[i915_power_well_desc; 4]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_0) };
-__t0.__slate_bits_0.__set_has_fuses(1u16);
-__t0
-}, {
-let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t3.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t3.instances = unsafe { core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_2) };
-__t3.__slate_bits_0.__set_irq_pipe_mask(1u16);
-__t3.__slate_bits_0.__set_has_fuses(1u16);
-__t3
-}, {
-let mut __t7: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t7.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t7.instances = unsafe { core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_4) };
-__t7.__slate_bits_0.__set_irq_pipe_mask(2u16);
-__t7.__slate_bits_0.__set_has_fuses(1u16);
-__t7
-}, {
-let mut __t11: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t11.ops = unsafe { core::ptr::addr_of!(hsw_power_well_ops) };
-__t11.instances = unsafe { core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_6) };
-__t11.__slate_bits_0.__set_irq_pipe_mask(4u16);
-__t11.__slate_bits_0.__set_has_fuses(1u16);
-__t11
-}]);
+static wcl_power_wells_main: __SlateAlign16<[i915_power_well_desc; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_0);
+            __t0.__slate_bits_0.__set_has_fuses(1u16);
+            __t0
+        },
+        {
+            let mut __t3: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t3.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t3.instances = core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_2);
+            __t3.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_A) as u16);
+            __t3.__slate_bits_0.__set_has_fuses(1u16);
+            __t3
+        },
+        {
+            let mut __t6: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t6.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t6.instances = core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_4);
+            __t6.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_B) as u16);
+            __t6.__slate_bits_0.__set_has_fuses(1u16);
+            __t6
+        },
+        {
+            let mut __t9: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t9.ops = core::ptr::addr_of!(hsw_power_well_ops);
+            __t9.instances = core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_6);
+            __t9.__slate_bits_0.__set_irq_pipe_mask((1u64 << PIPE_C) as u16);
+            __t9.__slate_bits_0.__set_has_fuses(1u16);
+            __t9
+        },
+    ],
+);
 
-static wcl_power_wells_aux: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
-__t0.ops = unsafe { core::ptr::addr_of!(xelpdp_aux_power_well_ops) };
-__t0.instances = unsafe { core::ptr::addr_of!(__slate_compound_wcl_power_wells_aux_0) };
-__t0
-}]);
+static wcl_power_wells_aux: __SlateAlign16<[i915_power_well_desc; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc = unsafe { core::mem::zeroed() };
+            __t0.ops = core::ptr::addr_of!(xelpdp_aux_power_well_ops);
+            __t0.instances = core::ptr::addr_of!(__slate_compound_wcl_power_wells_aux_0);
+            __t0
+        },
+    ],
+);
 
-static wcl_power_wells: __SlateAlign16<[i915_power_well_desc_list; 6]> = __SlateAlign16([{
-let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t0.list = unsafe { core::ptr::addr_of!(i9xx_power_wells_always_on.0) as *const i915_power_well_desc };
-__t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1754>() as u64) as i32) as u64) as u8;
-__t0
-}, {
-let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(icl_power_wells_pw_1.0) as *const i915_power_well_desc };
-__t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1755>() as u64) as i32) as u64) as u8;
-__t1
-}, {
-let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t2.list = unsafe { core::ptr::addr_of!(xe3lpd_power_wells_dcoff.0) as *const i915_power_well_desc };
-__t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1756>() as u64) as i32) as u64) as u8;
-__t2
-}, {
-let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t3.list = unsafe { core::ptr::addr_of!(wcl_power_wells_main.0) as *const i915_power_well_desc };
-__t3.count = ((core::mem::size_of::<[i915_power_well_desc; 4]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1757>() as u64) as i32) as u64) as u8;
-__t3
-}, {
-let mut __t4: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(xe2lpd_power_wells_pica.0) as *const i915_power_well_desc };
-__t4.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1758>() as u64) as i32) as u64) as u8;
-__t4
-}, {
-let mut __t5: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-__t5.list = unsafe { core::ptr::addr_of!(wcl_power_wells_aux.0) as *const i915_power_well_desc };
-__t5.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64) / (core::mem::size_of::<i915_power_well_desc>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1759>() as u64) as i32) as u64) as u8;
-__t5
-}]);
+static wcl_power_wells: __SlateAlign16<[i915_power_well_desc_list; 6]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t0.list = core::ptr::addr_of!(i9xx_power_wells_always_on.0)
+                as *const i915_power_well_desc;
+            __t0.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1754>()
+                        as i32) as u64,
+                ) as u8;
+            __t0
+        },
+        {
+            let mut __t1: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t1.list = core::ptr::addr_of!(icl_power_wells_pw_1.0)
+                as *const i915_power_well_desc;
+            __t1.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1755>()
+                        as i32) as u64,
+                ) as u8;
+            __t1
+        },
+        {
+            let mut __t2: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t2.list = core::ptr::addr_of!(xe3lpd_power_wells_dcoff.0)
+                as *const i915_power_well_desc;
+            __t2.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1756>()
+                        as i32) as u64,
+                ) as u8;
+            __t2
+        },
+        {
+            let mut __t3: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t3.list = core::ptr::addr_of!(wcl_power_wells_main.0)
+                as *const i915_power_well_desc;
+            __t3.count = ((core::mem::size_of::<[i915_power_well_desc; 4]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1757>()
+                        as i32) as u64,
+                ) as u8;
+            __t3
+        },
+        {
+            let mut __t4: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t4.list = core::ptr::addr_of!(xe2lpd_power_wells_pica.0)
+                as *const i915_power_well_desc;
+            __t4.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1758>()
+                        as i32) as u64,
+                ) as u8;
+            __t4
+        },
+        {
+            let mut __t5: i915_power_well_desc_list = unsafe { core::mem::zeroed() };
+            __t5.list = core::ptr::addr_of!(wcl_power_wells_aux.0)
+                as *const i915_power_well_desc;
+            __t5.count = ((core::mem::size_of::<[i915_power_well_desc; 1]>() as u64)
+                    / (core::mem::size_of::<i915_power_well_desc>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1759>()
+                        as i32) as u64,
+                ) as u8;
+            __t5
+        },
+    ],
+);
 
-fn init_power_well_domains(inst: *const i915_power_well_instance, power_well: *mut i915_power_well) {
-let mut j: i32 = 0;
-if unsafe { (*inst).domain_list }.is_null() {
-return;
-}
-if ((unsafe { (*(*inst).domain_list).count }) as i32) == 0 {
-bitmap_fill(unsafe { (*power_well).domains.bits.as_mut_ptr() as *mut u64 }, 76u32);
-return;
-}
-while j < ((unsafe { (*(*inst).domain_list).count }) as i32) {
-set_bit(((unsafe { *unsafe { (*(*inst).domain_list).list }.wrapping_offset(j as isize) }) as u32) as i64, (unsafe { (*power_well).domains.bits.as_mut_ptr() as *mut u64 }) as *mut u64);
-j = j.wrapping_add(1);
-}
+fn init_power_well_domains(
+    inst: *const i915_power_well_instance,
+    power_well: *mut i915_power_well,
+) {
+    let mut j: i32 = 0;
+    if ::slate_support::opaque_is_null(unsafe { (*inst).domain_list }) {
+        return;
+    }
+    if (unsafe { (*(*inst).domain_list).count as i32 }) == 0 {
+        bitmap_fill(
+            unsafe { (*power_well).domains.bits.as_mut_ptr() },
+            POWER_DOMAIN_NUM,
+        );
+        return;
+    }
+    j = 0;
+    while j < unsafe { (*(*inst).domain_list).count as i32 } {
+        unsafe {
+            set_bit(
+                *(*(*inst).domain_list).list.wrapping_offset(j as isize) as i64,
+                (*power_well).domains.bits.as_mut_ptr(),
+            )
+        };
+        j = j.wrapping_add(1);
+    }
 }
 
-fn __set_power_wells(power_domains: *mut i915_power_domains, power_well_descs: *const i915_power_well_desc_list, power_well_descs_sz: i32) -> i32 {
-let mut __slate_compound_15: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_17: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __v0: *mut intel_display;
-__v0 = ((unsafe { (power_domains as *const u8).wrapping_offset(-(offsetof__12!(intel_display) as isize)) }) as *mut ()) as *mut intel_display;
-let mut power_well_ids: u64 = 0;
-let mut desc_list: *const i915_power_well_desc_list = unsafe { core::mem::zeroed() };
-let mut desc: *const i915_power_well_desc = unsafe { core::mem::zeroed() };
-let mut inst: *const i915_power_well_instance = unsafe { core::mem::zeroed() };
-let mut power_well_count: i32 = 0;
-let mut plt_idx: i32 = 0;
-desc_list = power_well_descs;
-while ((unsafe { desc_list.offset_from(power_well_descs as *const i915_power_well_desc_list) }) as i64) < (power_well_descs_sz as i64) {
-desc = unsafe { (*desc_list).list };
-while ((unsafe { desc.offset_from((*desc_list).list as *const i915_power_well_desc) }) as i64) < (((unsafe { (*desc_list).count }) as i32) as i64) {
-inst = unsafe { (*(*desc).instances).list };
-while ((unsafe { inst.offset_from((*(*desc).instances).list as *const i915_power_well_instance) }) as i64) < (((unsafe { (*(*desc).instances).count }) as i32) as i64) {
-power_well_count = power_well_count.wrapping_add(1);
-let __v4: *const i915_power_well_instance = inst;
-inst = __v4.wrapping_offset(1 as isize);
-}
-let __v7: *const i915_power_well_desc = desc;
-desc = __v7.wrapping_offset(1 as isize);
-}
-let __v10: *const i915_power_well_desc_list = desc_list;
-desc_list = __v10.wrapping_offset(1 as isize);
-}
-unsafe {
-(*power_domains).power_well_count = power_well_count;
-}
-let mut __v12: *mut i915_power_well;
-let __obj_size: u64 = size_mul(core::mem::size_of::<i915_power_well>() as u64, power_well_count as u64);
-let mut __v13: *mut ();
-let mut __v14: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_15 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_15)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_17 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_17)
-} });
-}
-__v14 = _res;
-__v13 = __v14;
-__v12 = __v13 as *mut i915_power_well;
-unsafe {
-(*power_domains).power_wells = __v12;
-}
-if unsafe { (*power_domains).power_wells }.is_null() {
-return 12i32.wrapping_neg();
-}
-desc_list = power_well_descs;
-while ((unsafe { desc_list.offset_from(power_well_descs as *const i915_power_well_desc_list) }) as i64) < (power_well_descs_sz as i64) {
-desc = unsafe { (*desc_list).list };
-while ((unsafe { desc.offset_from((*desc_list).list as *const i915_power_well_desc) }) as i64) < (((unsafe { (*desc_list).count }) as i32) as i64) {
-inst = unsafe { (*(*desc).instances).list };
-while ((unsafe { inst.offset_from((*(*desc).instances).list as *const i915_power_well_instance) }) as i64) < (((unsafe { (*(*desc).instances).count }) as i32) as i64) {
-let pw: *mut i915_power_well = unsafe { (*power_domains).power_wells }.wrapping_offset(plt_idx as isize);
-let id: u32 = unsafe { (*inst).id };
-unsafe {
-(*pw).desc = desc;
-}
-let mut __v18: i64;
-{
-let __ret_warn_on: i32 = !(!overflows_type__2!((unsafe { inst.offset_from((*(*desc).instances).list as *const i915_power_well_instance) }) as i64)) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] %s".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), c"drm_WARN_ON(__builtin_choose_expr((sizeof(int) == sizeof(*(8 ? ((void *)((long)(inst - desc->instances->list) * 0l)) : (int *)8))), ( (!(((typeof(inst - desc->instances->list))(-1)) < ( typeof(inst - desc->instances->list))1)) ? (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))))) : (!(((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1)) ? (inst - desc->instances->list) < 0 || (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))))) : (inst - desc->instances->list) < ((typeof(pw->instance_idx))((typeof(pw->instance_idx))-((typeof(typeof(pw->instance_idx)))((((typeof(typeof(pw->instance_idx)))1 << (8*sizeof(typeof(typeof(pw->instance_idx))) - 1 - (((typeof(typeof(pw->instance_idx)))(-1)) < ( typeof(typeof(pw->instance_idx)))1))) - 1) + ((typeof(typeof(pw->instance_idx)))1 << (8*sizeof(typeof(typeof(pw->instance_idx))) - 1 - (((typeof(typeof(pw->instance_idx)))(-1)) < ( typeof(typeof(pw->instance_idx)))1)))))-(typeof(pw->instance_idx))1)) || (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1)))))), ({ typeof(pw->instance_idx) v = 0; __must_check_overflow(__builtin_add_overflow((inst - desc->instances->list), v, &v)); })))".as_ptr() as *mut u8) };
-let mut __v21: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v21 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v22: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t3: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t3, sym __slate_asm_string___set_power_wells_23, sym __slate_asm_string___set_power_wells_24, const 1824 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t3 as u64) };
-}
-__v22 = bug;
-unsafe { __v21.unwrap()(__v22, dev_driver_string(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), c"drm_WARN_ON(__builtin_choose_expr((sizeof(int) == sizeof(*(8 ? ((void *)((long)(inst - desc->instances->list) * 0l)) : (int *)8))), ( (!(((typeof(inst - desc->instances->list))(-1)) < ( typeof(inst - desc->instances->list))1)) ? (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))))) : (!(((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1)) ? (inst - desc->instances->list) < 0 || (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))))) : (inst - desc->instances->list) < ((typeof(pw->instance_idx))((typeof(pw->instance_idx))-((typeof(typeof(pw->instance_idx)))((((typeof(typeof(pw->instance_idx)))1 << (8*sizeof(typeof(typeof(pw->instance_idx))) - 1 - (((typeof(typeof(pw->instance_idx)))(-1)) < ( typeof(typeof(pw->instance_idx)))1))) - 1) + ((typeof(typeof(pw->instance_idx)))1 << (8*sizeof(typeof(typeof(pw->instance_idx))) - 1 - (((typeof(typeof(pw->instance_idx)))(-1)) < ( typeof(typeof(pw->instance_idx)))1)))))-(typeof(pw->instance_idx))1)) || (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1)))))), ({ typeof(pw->instance_idx) v = 0; __must_check_overflow(__builtin_add_overflow((inst - desc->instances->list), v, &v)); })))".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v18 = (__ret_warn_on != 0) as i64;
-}
-unsafe {
-(*pw).instance_idx = (inst.offset_from((*(*desc).instances).list as *const i915_power_well_instance) as i64) as u8;
-}
-init_power_well_domains(inst, pw);
-plt_idx = plt_idx.wrapping_add(1);
-if (id as u32) != 0 {
-let mut __v29: i64;
-{
-let __ret_warn_on: i32 = (((id as u32) as u64) >= (core::mem::size_of::<u64>() as u64).wrapping_mul(8)) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] %s".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), c"drm_WARN_ON(id >= sizeof(power_well_ids) * 8)".as_ptr() as *mut u8) };
-let mut __v30: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v30 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v31: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t4: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t4, sym __slate_asm_string___set_power_wells_32, sym __slate_asm_string___set_power_wells_33, const 1834 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t4 as u64) };
-}
-__v31 = bug;
-unsafe { __v30.unwrap()(__v31, dev_driver_string(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), c"drm_WARN_ON(id >= sizeof(power_well_ids) * 8)".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v29 = (__ret_warn_on != 0) as i64;
-}
-let mut __v35: i64;
-let __ret_warn_on: i32 = (power_well_ids & BIT_ULL__2!(id) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"%s %s: [drm] %s".as_ptr() as *const u8, dev_driver_string(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), c"drm_WARN_ON(power_well_ids & ((((1ULL))) << (id)))".as_ptr() as *mut u8) };
-let mut __v36: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v36 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v37: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t5: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t5, sym __slate_asm_string___set_power_wells_38, sym __slate_asm_string___set_power_wells_39, const 1835 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t5 as u64) };
-}
-__v37 = bug;
-unsafe { __v36.unwrap()(__v37, dev_driver_string(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), dev_name(__drm_to_dev((*__v0).drm as *const drm_device) as *const device), c"drm_WARN_ON(power_well_ids & ((((1ULL))) << (id)))".as_ptr() as *mut u8) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v35 = (__ret_warn_on != 0) as i64;
-let __v41: u64 = power_well_ids;
-power_well_ids = __v41 | BIT_ULL__2!(id);
-}
-let __v43: *const i915_power_well_instance = inst;
-inst = __v43.wrapping_offset(1 as isize);
-}
-let __v46: *const i915_power_well_desc = desc;
-desc = __v46.wrapping_offset(1 as isize);
-}
-let __v49: *const i915_power_well_desc_list = desc_list;
-desc_list = __v49.wrapping_offset(1 as isize);
-}
-0
+fn __set_power_wells(
+    power_domains: *mut i915_power_domains,
+    power_well_descs: *const i915_power_well_desc_list,
+    power_well_descs_sz: i32,
+) -> i32 {
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __v0: *mut intel_display;
+    __v0 = unsafe {
+        (((power_domains as *mut ()) as *const u8)
+            .wrapping_offset(-(offsetof__10!(intel_display) as isize)) as *mut ())
+            as *mut intel_display
+    };
+    let display: *mut intel_display = __v0;
+    let mut power_well_ids: u64 = 0;
+    let mut desc_list: *const i915_power_well_desc_list = core::ptr::null();
+    let mut desc: *const i915_power_well_desc = core::ptr::null();
+    let mut inst: *const i915_power_well_instance = core::ptr::null();
+    let mut power_well_count: i32 = 0;
+    let mut plt_idx: i32 = 0;
+    desc_list = power_well_descs;
+    while (unsafe {
+        desc_list.offset_from(power_well_descs as *const i915_power_well_desc_list)
+            as i64
+    }) < (power_well_descs_sz as i64) {
+        desc = unsafe { (*desc_list).list };
+        while unsafe {
+            (desc.offset_from((*desc_list).list as *const i915_power_well_desc) as i64)
+                < ((*desc_list).count as i64)
+        } {
+            inst = unsafe { (*(*desc).instances).list };
+            while unsafe {
+                (inst
+                    .offset_from(
+                        (*(*desc).instances).list as *const i915_power_well_instance,
+                    ) as i64) < ((*(*desc).instances).count as i64)
+            } {
+                power_well_count = power_well_count.wrapping_add(1);
+                inst = inst.wrapping_offset(1 as isize);
+            }
+            desc = desc.wrapping_offset(1 as isize);
+        }
+        desc_list = desc_list.wrapping_offset(1 as isize);
+    }
+    unsafe {
+        (*power_domains).power_well_count = power_well_count;
+    }
+    let mut __v4: *mut i915_power_well;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<i915_power_well>() as u64,
+        power_well_count as u64,
+    );
+    let mut __v5: *mut ();
+    let mut __v6: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_7)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_8 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_8)
+                }
+            },
+        );
+    }
+    __v6 = _res;
+    __v5 = __v6;
+    __v4 = __v5 as *mut i915_power_well;
+    unsafe {
+        (*power_domains).power_wells = __v4;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*power_domains).power_wells }) {
+        return ENOMEM.wrapping_neg();
+    }
+    desc_list = power_well_descs;
+    while (unsafe {
+        desc_list.offset_from(power_well_descs as *const i915_power_well_desc_list)
+            as i64
+    }) < (power_well_descs_sz as i64) {
+        desc = unsafe { (*desc_list).list };
+        while unsafe {
+            (desc.offset_from((*desc_list).list as *const i915_power_well_desc) as i64)
+                < ((*desc_list).count as i64)
+        } {
+            inst = unsafe { (*(*desc).instances).list };
+            while unsafe {
+                (inst
+                    .offset_from(
+                        (*(*desc).instances).list as *const i915_power_well_instance,
+                    ) as i64) < ((*(*desc).instances).count as i64)
+            } {
+                let pw: *mut i915_power_well = unsafe {
+                    (*power_domains).power_wells.wrapping_offset(plt_idx as isize)
+                };
+                let id: u32 = unsafe { (*inst).id };
+                unsafe {
+                    (*pw).desc = desc;
+                }
+                let __ret_warn_on: i32 = unsafe {
+                    overflows_type__2!(
+                        inst
+                            .offset_from(
+                                (*(*desc).instances).list as *const i915_power_well_instance,
+                            ) as i64
+                    ) as i32
+                };
+                if unlikely!(__ret_warn_on) != 0 {
+                    let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32
+                        | 1i32 << 4i32;
+                    unsafe {
+                        __WARN_validate_printf(
+                            c"%s %s: [drm] %s".as_ptr() as *const u8,
+                            dev_driver_string(
+                                __drm_to_dev((*display).drm as *const drm_device)
+                                    as *const device,
+                            ),
+                            dev_name(
+                                __drm_to_dev((*display).drm as *const drm_device)
+                                    as *const device,
+                            ),
+                            c"drm_WARN_ON(__builtin_choose_expr((sizeof(int) == sizeof(*(8 ? ((void *)((long)(inst - desc->instances->list) * 0l)) : (int *)8))), ( (!(((typeof(inst - desc->instances->list))(-1)) < ( typeof(inst - desc->instances->list))1)) ? (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))))) : (!(((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1)) ? (inst - desc->instances->list) < 0 || (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))))) : (inst - desc->instances->list) < ((typeof(pw->instance_idx))((typeof(pw->instance_idx))-((typeof(typeof(pw->instance_idx)))((((typeof(typeof(pw->instance_idx)))1 << (8*sizeof(typeof(typeof(pw->instance_idx))) - 1 - (((typeof(typeof(pw->instance_idx)))(-1)) < ( typeof(typeof(pw->instance_idx)))1))) - 1) + ((typeof(typeof(pw->instance_idx)))1 << (8*sizeof(typeof(typeof(pw->instance_idx))) - 1 - (((typeof(typeof(pw->instance_idx)))(-1)) < ( typeof(typeof(pw->instance_idx)))1)))))-(typeof(pw->instance_idx))1)) || (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1)))))), ({ typeof(pw->instance_idx) v = 0; __must_check_overflow(__builtin_add_overflow((inst - desc->instances->list), v, &v)); })))"
+                                .as_ptr() as *mut u8,
+                        )
+                    };
+                    let mut __v10: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+                    __v10 = unsafe {
+                        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                            __SCT__WARN_trap as *const (),
+                        )
+                    };
+                    let mut __v11: *mut bug_entry;
+                    let mut bug: *mut bug_entry = core::ptr::null_mut();
+                    unsafe {
+                        core::arch::asm!(
+                            "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                            lateout(reg) bug,
+                            sym __slate_asm_string___set_power_wells_12,
+                            sym __slate_asm_string___set_power_wells_13,
+                            const 1824i32,
+                            const 2321i32,
+                            const 16u64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                    __v11 = bug;
+                    unsafe {
+                        __v10
+                            .unwrap()(
+                            __v11,
+                            dev_driver_string(
+                                __drm_to_dev((*display).drm as *const drm_device)
+                                    as *const device,
+                            ),
+                            dev_name(
+                                __drm_to_dev((*display).drm as *const drm_device)
+                                    as *const device,
+                            ),
+                            c"drm_WARN_ON(__builtin_choose_expr((sizeof(int) == sizeof(*(8 ? ((void *)((long)(inst - desc->instances->list) * 0l)) : (int *)8))), ( (!(((typeof(inst - desc->instances->list))(-1)) < ( typeof(inst - desc->instances->list))1)) ? (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))))) : (!(((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1)) ? (inst - desc->instances->list) < 0 || (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))))) : (inst - desc->instances->list) < ((typeof(pw->instance_idx))((typeof(pw->instance_idx))-((typeof(typeof(pw->instance_idx)))((((typeof(typeof(pw->instance_idx)))1 << (8*sizeof(typeof(typeof(pw->instance_idx))) - 1 - (((typeof(typeof(pw->instance_idx)))(-1)) < ( typeof(typeof(pw->instance_idx)))1))) - 1) + ((typeof(typeof(pw->instance_idx)))1 << (8*sizeof(typeof(typeof(pw->instance_idx))) - 1 - (((typeof(typeof(pw->instance_idx)))(-1)) < ( typeof(typeof(pw->instance_idx)))1)))))-(typeof(pw->instance_idx))1)) || (inst - desc->instances->list) > ((typeof(pw->instance_idx))((((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1))) - 1) + ((typeof(pw->instance_idx))1 << (8*sizeof(typeof(pw->instance_idx)) - 1 - (((typeof(pw->instance_idx))(-1)) < ( typeof(pw->instance_idx))1)))))), ({ typeof(pw->instance_idx) v = 0; __must_check_overflow(__builtin_add_overflow((inst - desc->instances->list), v, &v)); })))"
+                                .as_ptr() as *mut u8,
+                        )
+                    };
+                    unsafe {
+                        core::arch::asm!("", options(att_syntax));
+                    }
+                }
+                (__ret_warn_on != 0) as i64;
+                unsafe {
+                    (*pw).instance_idx = (inst
+                        .offset_from(
+                            (*(*desc).instances).list as *const i915_power_well_instance,
+                        ) as i64) as u8;
+                }
+                init_power_well_domains(inst, pw);
+                plt_idx = plt_idx.wrapping_add(1);
+                if id != DISP_PW_ID_NONE {
+                    let __ret_warn_on: i32 = ((id as u64)
+                        >= (core::mem::size_of::<u64>() as u64).wrapping_mul(8)) as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32
+                            | 1i32 << 4i32;
+                        unsafe {
+                            __WARN_validate_printf(
+                                c"%s %s: [drm] %s".as_ptr() as *const u8,
+                                dev_driver_string(
+                                    __drm_to_dev((*display).drm as *const drm_device)
+                                        as *const device,
+                                ),
+                                dev_name(
+                                    __drm_to_dev((*display).drm as *const drm_device)
+                                        as *const device,
+                                ),
+                                c"drm_WARN_ON(id >= sizeof(power_well_ids) * 8)".as_ptr()
+                                    as *mut u8,
+                            )
+                        };
+                        let mut __v15: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+                        __v15 = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                                __SCT__WARN_trap as *const (),
+                            )
+                        };
+                        let mut __v16: *mut bug_entry;
+                        let mut bug: *mut bug_entry = core::ptr::null_mut();
+                        unsafe {
+                            core::arch::asm!(
+                                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                                lateout(reg) bug,
+                                sym __slate_asm_string___set_power_wells_17,
+                                sym __slate_asm_string___set_power_wells_18,
+                                const 1834i32,
+                                const 2321i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                        __v16 = bug;
+                        unsafe {
+                            __v15
+                                .unwrap()(
+                                __v16,
+                                dev_driver_string(
+                                    __drm_to_dev((*display).drm as *const drm_device)
+                                        as *const device,
+                                ),
+                                dev_name(
+                                    __drm_to_dev((*display).drm as *const drm_device)
+                                        as *const device,
+                                ),
+                                c"drm_WARN_ON(id >= sizeof(power_well_ids) * 8)".as_ptr()
+                                    as *mut u8,
+                            )
+                        };
+                        unsafe {
+                            core::arch::asm!("", options(att_syntax));
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                    let __ret_warn_on: i32 = (power_well_ids & BIT_ULL!(id) != 0) as i32;
+                    if unlikely!(__ret_warn_on) != 0 {
+                        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32
+                            | 1i32 << 4i32;
+                        unsafe {
+                            __WARN_validate_printf(
+                                c"%s %s: [drm] %s".as_ptr() as *const u8,
+                                dev_driver_string(
+                                    __drm_to_dev((*display).drm as *const drm_device)
+                                        as *const device,
+                                ),
+                                dev_name(
+                                    __drm_to_dev((*display).drm as *const drm_device)
+                                        as *const device,
+                                ),
+                                c"drm_WARN_ON(power_well_ids & ((((1ULL))) << (id)))"
+                                    .as_ptr() as *mut u8,
+                            )
+                        };
+                        let mut __v19: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+                        __v19 = unsafe {
+                            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                                __SCT__WARN_trap as *const (),
+                            )
+                        };
+                        let mut __v20: *mut bug_entry;
+                        let mut bug: *mut bug_entry = core::ptr::null_mut();
+                        unsafe {
+                            core::arch::asm!(
+                                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                                lateout(reg) bug,
+                                sym __slate_asm_string___set_power_wells_21,
+                                sym __slate_asm_string___set_power_wells_22,
+                                const 1835i32,
+                                const 2321i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                        __v20 = bug;
+                        unsafe {
+                            __v19
+                                .unwrap()(
+                                __v20,
+                                dev_driver_string(
+                                    __drm_to_dev((*display).drm as *const drm_device)
+                                        as *const device,
+                                ),
+                                dev_name(
+                                    __drm_to_dev((*display).drm as *const drm_device)
+                                        as *const device,
+                                ),
+                                c"drm_WARN_ON(power_well_ids & ((((1ULL))) << (id)))"
+                                    .as_ptr() as *mut u8,
+                            )
+                        };
+                        unsafe {
+                            core::arch::asm!("", options(att_syntax));
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                    power_well_ids |= BIT_ULL!(id);
+                }
+                inst = inst.wrapping_offset(1 as isize);
+            }
+            desc = desc.wrapping_offset(1 as isize);
+        }
+        desc_list = desc_list.wrapping_offset(1 as isize);
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_688: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_688: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_689: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_689: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_690: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_690: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 /// intel_display_power_map_init - initialize power domain -> power well mappings
 /// @power_domains: power domain state
@@ -20165,95 +20952,213 @@ static mut __UNIQUE_ID_addressable___SCK__WARN_trap_690: *mut () = (unsafe { cor
 /// dynamic state for them and initializes the mapping of each power well to
 /// all the power domains the power well belongs to.
 #[unsafe(no_mangle)]
-extern "C" fn intel_display_power_map_init(power_domains: *mut i915_power_domains) -> i32 {
-let mut __v0: *mut intel_display;
-__v0 = ((unsafe { (power_domains as *const u8).wrapping_offset(-(offsetof__12!(intel_display) as isize)) }) as *mut ()) as *mut intel_display;
-let display: *mut intel_display = __v0;
-// The enabling order will be from lower to higher indexed wells,
-// the disabling order is reversed.
-if !HAS_DISPLAY!(display) {
-unsafe {
-(*power_domains).power_well_count = 0;
-}
-return 0;
-}
-if DISPLAY_VERx100!(display) == 3002 {
-return set_power_wells__13!(power_domains, unsafe { core::ptr::addr_of!(wcl_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if (DISPLAY_VER!(display) as i32) >= 30 {
-return set_power_wells__9!(power_domains, unsafe { core::ptr::addr_of!(xe3lpd_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if (DISPLAY_VER!(display) as i32) >= 20 {
-return set_power_wells__8!(power_domains, unsafe { core::ptr::addr_of!(xe2lpd_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if (DISPLAY_VER!(display) as i32) >= 14 {
-return set_power_wells__6!(power_domains, unsafe { core::ptr::addr_of!(xelpdp_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_dg2() }) as i32) != 0 {
-return set_power_wells__15!(power_domains, unsafe { core::ptr::addr_of!(xehpd_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if (DISPLAY_VER!(display) as i32) >= 13 {
-return set_power_wells__18!(power_domains, unsafe { core::ptr::addr_of!(xelpd_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_dg1() }) as i32) != 0 {
-return set_power_wells__11!(power_domains, unsafe { core::ptr::addr_of!(dg1_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_alderlake_s() }) as i32) != 0 {
-return set_power_wells__12!(power_domains, unsafe { core::ptr::addr_of!(adls_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_rocketlake() }) as i32) != 0 {
-return set_power_wells__16!(power_domains, unsafe { core::ptr::addr_of!(rkl_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if (DISPLAY_VER!(display) as i32) == 12 {
-return set_power_wells!(power_domains, unsafe { core::ptr::addr_of!(tgl_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if (DISPLAY_VER!(display) as i32) == 11 {
-return set_power_wells__17!(power_domains, unsafe { core::ptr::addr_of!(icl_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_geminilake() }) as i32) != 0 {
-return set_power_wells__7!(power_domains, unsafe { core::ptr::addr_of!(glk_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_broxton() }) as i32) != 0 {
-return set_power_wells__14!(power_domains, unsafe { core::ptr::addr_of!(bxt_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if (DISPLAY_VER!(display) as i32) == 9 {
-return set_power_wells__20!(power_domains, unsafe { core::ptr::addr_of!(skl_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_cherryview() }) as i32) != 0 {
-return set_power_wells__4!(power_domains, unsafe { core::ptr::addr_of!(chv_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_broadwell() }) as i32) != 0 {
-return set_power_wells__10!(power_domains, unsafe { core::ptr::addr_of!(bdw_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_haswell() }) as i32) != 0 {
-return set_power_wells__5!(power_domains, unsafe { core::ptr::addr_of!(hsw_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_valleyview() }) as i32) != 0 {
-return set_power_wells__2!(power_domains, unsafe { core::ptr::addr_of!(vlv_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-if ((unsafe { (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0.__get_i830() }) as i32) != 0 {
-return set_power_wells__19!(power_domains, unsafe { core::ptr::addr_of!(i830_power_wells.0) as *const i915_power_well_desc_list });
-} else {
-return set_power_wells__3!(power_domains, unsafe { core::ptr::addr_of!(i9xx_power_wells.0) as *const i915_power_well_desc_list });
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
+extern "C" fn intel_display_power_map_init(
+    power_domains: *mut i915_power_domains,
+) -> i32 {
+    let mut __v0: *mut intel_display;
+    __v0 = unsafe {
+        (((power_domains as *mut ()) as *const u8)
+            .wrapping_offset(-(offsetof__10!(intel_display) as isize)) as *mut ())
+            as *mut intel_display
+    };
+    let display: *mut intel_display = __v0;
+    // The enabling order will be from lower to higher indexed wells,
+    // the disabling order is reversed.
+    if !HAS_DISPLAY!(display) {
+        unsafe {
+            (*power_domains).power_well_count = 0;
+        }
+        return 0;
+    }
+    if DISPLAY_VERx100!(display) == 3002 {
+        return set_power_wells__7!(
+            power_domains,
+            core::ptr::addr_of!(wcl_power_wells.0) as *const i915_power_well_desc_list
+        );
+    } else {
+        if (DISPLAY_VER!(display) as i32) >= 30 {
+            return set_power_wells__13!(
+                power_domains,
+                core::ptr::addr_of!(xe3lpd_power_wells.0)
+                    as *const i915_power_well_desc_list
+            );
+        } else {
+            if (DISPLAY_VER!(display) as i32) >= 20 {
+                return set_power_wells__11!(
+                    power_domains,
+                    core::ptr::addr_of!(xe2lpd_power_wells.0)
+                        as *const i915_power_well_desc_list
+                );
+            } else {
+                if (DISPLAY_VER!(display) as i32) >= 14 {
+                    return set_power_wells!(
+                        power_domains,
+                        core::ptr::addr_of!(xelpdp_power_wells.0)
+                            as *const i915_power_well_desc_list
+                    );
+                } else {
+                    if (unsafe {
+                        (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                            .__get_dg2() as i32
+                    }) != 0 {
+                        return set_power_wells__8!(
+                            power_domains,
+                            core::ptr::addr_of!(xehpd_power_wells.0)
+                                as *const i915_power_well_desc_list
+                        );
+                    } else {
+                        if (DISPLAY_VER!(display) as i32) >= 13 {
+                            return set_power_wells__5!(
+                                power_domains,
+                                core::ptr::addr_of!(xelpd_power_wells.0)
+                                    as *const i915_power_well_desc_list
+                            );
+                        } else {
+                            if (unsafe {
+                                (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                                    .__get_dg1() as i32
+                            }) != 0 {
+                                return set_power_wells__19!(
+                                    power_domains,
+                                    core::ptr::addr_of!(dg1_power_wells.0)
+                                        as *const i915_power_well_desc_list
+                                );
+                            } else {
+                                if (unsafe {
+                                    (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                                        .__get_alderlake_s() as i32
+                                }) != 0 {
+                                    return set_power_wells__2!(
+                                        power_domains,
+                                        core::ptr::addr_of!(adls_power_wells.0)
+                                            as *const i915_power_well_desc_list
+                                    );
+                                } else {
+                                    if (unsafe {
+                                        (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                                            .__get_rocketlake() as i32
+                                    }) != 0 {
+                                        return set_power_wells__16!(
+                                            power_domains,
+                                            core::ptr::addr_of!(rkl_power_wells.0)
+                                                as *const i915_power_well_desc_list
+                                        );
+                                    } else {
+                                        if (DISPLAY_VER!(display) as i32) == 12 {
+                                            return set_power_wells__6!(
+                                                power_domains,
+                                                core::ptr::addr_of!(tgl_power_wells.0)
+                                                    as *const i915_power_well_desc_list
+                                            );
+                                        } else {
+                                            if (DISPLAY_VER!(display) as i32) == 11 {
+                                                return set_power_wells__15!(
+                                                    power_domains,
+                                                    core::ptr::addr_of!(icl_power_wells.0)
+                                                        as *const i915_power_well_desc_list
+                                                );
+                                            } else {
+                                                if (unsafe {
+                                                    (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                                                        .__get_geminilake() as i32
+                                                }) != 0 {
+                                                    return set_power_wells__12!(
+                                                        power_domains,
+                                                        core::ptr::addr_of!(glk_power_wells.0)
+                                                            as *const i915_power_well_desc_list
+                                                    );
+                                                } else {
+                                                    if (unsafe {
+                                                        (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                                                            .__get_broxton() as i32
+                                                    }) != 0 {
+                                                        return set_power_wells__18!(
+                                                            power_domains,
+                                                            core::ptr::addr_of!(bxt_power_wells.0)
+                                                                as *const i915_power_well_desc_list
+                                                        );
+                                                    } else {
+                                                        if (DISPLAY_VER!(display) as i32) == 9 {
+                                                            return set_power_wells__3!(
+                                                                power_domains,
+                                                                core::ptr::addr_of!(skl_power_wells.0)
+                                                                    as *const i915_power_well_desc_list
+                                                            );
+                                                        } else {
+                                                            if (unsafe {
+                                                                (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                                                                    .__get_cherryview() as i32
+                                                            }) != 0 {
+                                                                return set_power_wells__10!(
+                                                                    power_domains,
+                                                                    core::ptr::addr_of!(chv_power_wells.0)
+                                                                        as *const i915_power_well_desc_list
+                                                                );
+                                                            } else {
+                                                                if (unsafe {
+                                                                    (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                                                                        .__get_broadwell() as i32
+                                                                }) != 0 {
+                                                                    return set_power_wells__14!(
+                                                                        power_domains,
+                                                                        core::ptr::addr_of!(bdw_power_wells.0)
+                                                                            as *const i915_power_well_desc_list
+                                                                    );
+                                                                } else {
+                                                                    if (unsafe {
+                                                                        (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                                                                            .__get_haswell() as i32
+                                                                    }) != 0 {
+                                                                        return set_power_wells__17!(
+                                                                            power_domains,
+                                                                            core::ptr::addr_of!(hsw_power_wells.0)
+                                                                                as *const i915_power_well_desc_list
+                                                                        );
+                                                                    } else {
+                                                                        if (unsafe {
+                                                                            (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                                                                                .__get_valleyview() as i32
+                                                                        }) != 0 {
+                                                                            return set_power_wells__4!(
+                                                                                power_domains,
+                                                                                core::ptr::addr_of!(vlv_power_wells.0)
+                                                                                    as *const i915_power_well_desc_list
+                                                                            );
+                                                                        } else {
+                                                                            if (unsafe {
+                                                                                (*display).platform.__slate_anon_0.__slate_anon_0.__slate_bits_0
+                                                                                    .__get_i830() as i32
+                                                                            }) != 0 {
+                                                                                return set_power_wells__9!(
+                                                                                    power_domains,
+                                                                                    core::ptr::addr_of!(i830_power_wells.0)
+                                                                                        as *const i915_power_well_desc_list
+                                                                                );
+                                                                            } else {
+                                                                                return set_power_wells__20!(
+                                                                                    power_domains,
+                                                                                    core::ptr::addr_of!(i9xx_power_wells.0)
+                                                                                        as *const i915_power_well_desc_list
+                                                                                );
+                                                                            }
+                                                                        }
+                                                                    }
+                                                                }
+                                                            }
+                                                        }
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
 }
 
 /// intel_display_power_map_cleanup - clean up power domain -> power well mappings
@@ -20262,2268 +21167,4459 @@ return set_power_wells__3!(power_domains, unsafe { core::ptr::addr_of!(i9xx_powe
 /// Cleans up all the state that was initialized by intel_display_power_map_init().
 #[unsafe(no_mangle)]
 extern "C" fn intel_display_power_map_cleanup(power_domains: *mut i915_power_domains) {
-unsafe { kfree((*power_domains).power_wells as *const ()) };
+    unsafe { kfree((*power_domains).power_wells as *const ()) };
 }
 
 static mut __slate_compound_i9xx_pwdoms_always_on_0: [u32; 0] = [];
 
-static mut __slate_compound_i9xx_power_wells_always_on_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"always-on\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(i9xx_pwdoms_always_on.0) };
-__t2
-}];
+static mut __slate_compound_i9xx_power_wells_always_on_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"always-on".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(i9xx_pwdoms_always_on.0);
+        __t2
+    },
+];
 
 static mut __slate_compound_i9xx_power_wells_always_on_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_i9xx_power_wells_always_on_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_54>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_i9xx_power_wells_always_on_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_54>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_i830_pwdoms_pipes_0: [u32; 7] = [1, 2, 5, 6, 9, 10, 75];
+static mut __slate_compound_i830_pwdoms_pipes_0: [u32; 7] = [
+    POWER_DOMAIN_PIPE_A,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_A,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_i830_power_wells_main_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"pipes\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(i830_pwdoms_pipes.0) };
-__t2
-}];
+static mut __slate_compound_i830_power_wells_main_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"pipes".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(i830_pwdoms_pipes.0);
+        __t2
+    },
+];
 
 static mut __slate_compound_i830_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_i830_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_77>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_i830_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_77>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_hsw_pwdoms_display_0: [u32; 16] = [2, 3, 5, 6, 7, 9, 10, 11, 18, 19, 20, 42, 44, 45, 46, 75];
+static mut __slate_compound_hsw_pwdoms_display_0: [u32; 16] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_A,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_CRT,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_hsw_power_wells_main_1: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"display\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(hsw_pwdoms_display.0) }, id: 6u32, __slate_anon_3: {
-let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t2.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 15u8 };
-__t2
-} }];
+static mut __slate_compound_hsw_power_wells_main_1: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"display".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(hsw_pwdoms_display.0),
+        id: HSW_DISP_PW_GLOBAL,
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 15u8,
+            };
+            __t2
+        },
+    },
+];
 
 static mut __slate_compound_hsw_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_hsw_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_109>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_hsw_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_109>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_bdw_pwdoms_display_0: [u32; 15] = [2, 3, 6, 7, 9, 10, 11, 18, 19, 20, 42, 44, 45, 46, 75];
+static mut __slate_compound_bdw_pwdoms_display_0: [u32; 15] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_CRT,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_bdw_power_wells_main_1: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"display\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(bdw_pwdoms_display.0) }, id: 6u32, __slate_anon_3: {
-let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t2.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 15u8 };
-__t2
-} }];
+static mut __slate_compound_bdw_power_wells_main_1: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"display".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(bdw_pwdoms_display.0),
+        id: HSW_DISP_PW_GLOBAL,
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 15u8,
+            };
+            __t2
+        },
+    },
+];
 
 static mut __slate_compound_bdw_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_bdw_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_142>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_bdw_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_142>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_vlv_pwdoms_display_0: [u32; 20] = [0, 1, 2, 5, 6, 9, 10, 18, 19, 41, 42, 44, 45, 46, 48, 49, 54, 55, 71, 75];
+static mut __slate_compound_vlv_pwdoms_display_0: [u32; 20] = [
+    POWER_DOMAIN_DISPLAY_CORE,
+    POWER_DOMAIN_PIPE_A,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_A,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DSI,
+    POWER_DOMAIN_PORT_CRT,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_GMBUS,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_vlv_pwdoms_dpio_cmn_bc_0: [u32; 8] = [18, 19, 42, 48, 49, 54, 55, 75];
+static mut __slate_compound_vlv_pwdoms_dpio_cmn_bc_0: [u32; 8] = [
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_CRT,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_vlv_pwdoms_dpio_tx_bc_lanes_0: [u32; 7] = [18, 19, 48, 49, 54, 55, 75];
+static mut __slate_compound_vlv_pwdoms_dpio_tx_bc_lanes_0: [u32; 7] = [
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_vlv_power_wells_main_1: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"display\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(vlv_pwdoms_display.0) }, id: 1u32, __slate_anon_3: {
-let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t2.vlv = __SlateRecord_intel_display_power_well_h_67 { idx: 3u8 };
-__t2
-} }];
+static mut __slate_compound_vlv_power_wells_main_1: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"display".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(vlv_pwdoms_display.0),
+        id: VLV_DISP_PW_DISP2D,
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.vlv = __SlateRecord_intel_display_power_well_h_67 {
+                idx: 3u8,
+            };
+            __t2
+        },
+    },
+];
 
 static mut __slate_compound_vlv_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_200>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_200>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_vlv_power_wells_main_3: [i915_power_well_instance; 4] = [{
-let mut __t5: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t5.name = (b"dpio-tx-b-01\0".as_ptr() as *mut u8) as *const u8;
-__t5.domain_list = unsafe { core::ptr::addr_of!(vlv_pwdoms_dpio_tx_bc_lanes.0) };
-__t5.__slate_anon_3 = {
-let mut __t6: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t6.vlv = __SlateRecord_intel_display_power_well_h_67 { idx: 6u8 };
-__t6
-};
-__t5
-}, {
-let mut __t7: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t7.name = (b"dpio-tx-b-23\0".as_ptr() as *mut u8) as *const u8;
-__t7.domain_list = unsafe { core::ptr::addr_of!(vlv_pwdoms_dpio_tx_bc_lanes.0) };
-__t7.__slate_anon_3 = {
-let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t8.vlv = __SlateRecord_intel_display_power_well_h_67 { idx: 7u8 };
-__t8
-};
-__t7
-}, {
-let mut __t9: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t9.name = (b"dpio-tx-c-01\0".as_ptr() as *mut u8) as *const u8;
-__t9.domain_list = unsafe { core::ptr::addr_of!(vlv_pwdoms_dpio_tx_bc_lanes.0) };
-__t9.__slate_anon_3 = {
-let mut __t10: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t10.vlv = __SlateRecord_intel_display_power_well_h_67 { idx: 8u8 };
-__t10
-};
-__t9
-}, {
-let mut __t11: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t11.name = (b"dpio-tx-c-23\0".as_ptr() as *mut u8) as *const u8;
-__t11.domain_list = unsafe { core::ptr::addr_of!(vlv_pwdoms_dpio_tx_bc_lanes.0) };
-__t11.__slate_anon_3 = {
-let mut __t12: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t12.vlv = __SlateRecord_intel_display_power_well_h_67 { idx: 9u8 };
-__t12
-};
-__t11
-}];
+static mut __slate_compound_vlv_power_wells_main_3: [i915_power_well_instance; 4] = [
+    i915_power_well_instance {
+        name: c"dpio-tx-b-01".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(vlv_pwdoms_dpio_tx_bc_lanes.0),
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.vlv = __SlateRecord_intel_display_power_well_h_67 {
+                idx: 6u8,
+            };
+            __t5
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"dpio-tx-b-23".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(vlv_pwdoms_dpio_tx_bc_lanes.0),
+        __slate_anon_3: {
+            let mut __t6: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t6.vlv = __SlateRecord_intel_display_power_well_h_67 {
+                idx: 7u8,
+            };
+            __t6
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"dpio-tx-c-01".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(vlv_pwdoms_dpio_tx_bc_lanes.0),
+        __slate_anon_3: {
+            let mut __t7: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t7.vlv = __SlateRecord_intel_display_power_well_h_67 {
+                idx: 8u8,
+            };
+            __t7
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"dpio-tx-c-23".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(vlv_pwdoms_dpio_tx_bc_lanes.0),
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.vlv = __SlateRecord_intel_display_power_well_h_67 {
+                idx: 9u8,
+            };
+            __t8
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_vlv_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_207>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_207>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_vlv_power_wells_main_5: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"dpio-common\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(vlv_pwdoms_dpio_cmn_bc.0) }, id: 3u32, __slate_anon_3: {
-let mut __t15: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t15.vlv = __SlateRecord_intel_display_power_well_h_67 { idx: 5u8 };
-__t15
-} }];
+static mut __slate_compound_vlv_power_wells_main_5: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"dpio-common".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(vlv_pwdoms_dpio_cmn_bc.0),
+        id: VLV_DISP_PW_DPIO_CMN_BC,
+        __slate_anon_3: {
+            let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.vlv = __SlateRecord_intel_display_power_well_h_67 {
+                idx: 5u8,
+            };
+            __t11
+        },
+    },
+];
 
 static mut __slate_compound_vlv_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t14: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t14.list = unsafe { core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_5) as *const i915_power_well_instance };
-__t14.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_219>() as u64) as i32) as u64) as u8;
-__t14
+    let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t10.list = core::ptr::addr_of!(__slate_compound_vlv_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t10.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_219>() as i32)
+                as u64,
+        ) as u8;
+    __t10
 };
 
-static mut __slate_compound_chv_pwdoms_display_0: [u32; 25] = [0, 1, 2, 3, 5, 6, 7, 9, 10, 11, 18, 19, 20, 41, 44, 45, 46, 48, 49, 50, 54, 55, 56, 71, 75];
+static mut __slate_compound_chv_pwdoms_display_0: [u32; 25] = [
+    POWER_DOMAIN_DISPLAY_CORE,
+    POWER_DOMAIN_PIPE_A,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_A,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_DSI,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_D,
+    POWER_DOMAIN_GMBUS,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_chv_pwdoms_dpio_cmn_bc_0: [u32; 7] = [18, 19, 48, 49, 54, 55, 75];
+static mut __slate_compound_chv_pwdoms_dpio_cmn_bc_0: [u32; 7] = [
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_chv_pwdoms_dpio_cmn_d_0: [u32; 4] = [20, 50, 56, 75];
+static mut __slate_compound_chv_pwdoms_dpio_cmn_d_0: [u32; 4] = [
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_D,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_chv_power_wells_main_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"display\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(chv_pwdoms_display.0) };
-__t2
-}];
+static mut __slate_compound_chv_power_wells_main_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"display".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(chv_pwdoms_display.0);
+        __t2
+    },
+];
 
 static mut __slate_compound_chv_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_chv_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_282>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_chv_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_282>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_chv_power_wells_main_3: [i915_power_well_instance; 2] = [i915_power_well_instance { name: (b"dpio-common-bc\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(chv_pwdoms_dpio_cmn_bc.0) }, id: 3u32, __slate_anon_3: {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.vlv = __SlateRecord_intel_display_power_well_h_67 { idx: 5u8 };
-__t5
-} }, i915_power_well_instance { name: (b"dpio-common-d\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(chv_pwdoms_dpio_cmn_d.0) }, id: 5u32, __slate_anon_3: {
-let mut __t6: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t6.vlv = __SlateRecord_intel_display_power_well_h_67 { idx: 12u8 };
-__t6
-} }];
+static mut __slate_compound_chv_power_wells_main_3: [i915_power_well_instance; 2] = [
+    i915_power_well_instance {
+        name: c"dpio-common-bc".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(chv_pwdoms_dpio_cmn_bc.0),
+        id: VLV_DISP_PW_DPIO_CMN_BC,
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.vlv = __SlateRecord_intel_display_power_well_h_67 {
+                idx: 5u8,
+            };
+            __t5
+        },
+    },
+    i915_power_well_instance {
+        name: c"dpio-common-d".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(chv_pwdoms_dpio_cmn_d.0),
+        id: CHV_DISP_PW_DPIO_CMN_D,
+        __slate_anon_3: {
+            let mut __t6: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t6.vlv = __SlateRecord_intel_display_power_well_h_67 {
+                idx: 12u8,
+            };
+            __t6
+        },
+    },
+];
 
 static mut __slate_compound_chv_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_chv_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 2]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_287>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_chv_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 2]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_287>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_skl_pwdoms_pw_2_0: [u32; 21] = [2, 3, 6, 7, 9, 10, 11, 18, 19, 20, 21, 44, 45, 46, 48, 49, 50, 54, 55, 56, 75];
+static mut __slate_compound_skl_pwdoms_pw_2_0: [u32; 21] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_DDI_LANES_E,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_D,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_skl_pwdoms_dc_off_0: [u32; 24] = [2, 3, 6, 7, 9, 10, 11, 18, 19, 20, 21, 44, 45, 46, 48, 49, 50, 54, 55, 56, 53, 72, 73, 75];
+static mut __slate_compound_skl_pwdoms_dc_off_0: [u32; 24] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_DDI_LANES_E,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_D,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_GT_IRQ,
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_skl_pwdoms_ddi_io_a_e_0: [u32; 3] = [29, 33, 75];
+static mut __slate_compound_skl_pwdoms_ddi_io_a_e_0: [u32; 3] = [
+    POWER_DOMAIN_PORT_DDI_IO_A,
+    POWER_DOMAIN_PORT_DDI_IO_E,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_skl_pwdoms_ddi_io_b_0: [u32; 2] = [30, 75];
+static mut __slate_compound_skl_pwdoms_ddi_io_b_0: [u32; 2] = [
+    POWER_DOMAIN_PORT_DDI_IO_B,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_skl_pwdoms_ddi_io_c_0: [u32; 2] = [31, 75];
+static mut __slate_compound_skl_pwdoms_ddi_io_c_0: [u32; 2] = [
+    POWER_DOMAIN_PORT_DDI_IO_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_skl_pwdoms_ddi_io_d_0: [u32; 2] = [32, 75];
+static mut __slate_compound_skl_pwdoms_ddi_io_d_0: [u32; 2] = [
+    POWER_DOMAIN_PORT_DDI_IO_D,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_skl_power_wells_pw_1_1: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_1\0".as_ptr() as *mut u8) as *const u8, domain_list: core::ptr::null::<i915_power_domain_list>(), id: 8u32, __slate_anon_3: {
-let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t2.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 14u8 };
-__t2
-} }];
+static mut __slate_compound_skl_power_wells_pw_1_1: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_1".as_ptr() as *const u8,
+        domain_list: core::ptr::null::<i915_power_domain_list>(),
+        id: SKL_DISP_PW_1,
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 14u8,
+            };
+            __t2
+        },
+    },
+];
 
 static mut __slate_compound_skl_power_wells_pw_1_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_power_wells_pw_1_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_357>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_skl_power_wells_pw_1_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_357>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_skl_power_wells_main_1: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"MISC_IO\0".as_ptr() as *mut u8) as *const u8, domain_list: core::ptr::null::<i915_power_domain_list>(), id: 7u32, __slate_anon_3: {
-let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t2.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 0u8 };
-__t2
-} }];
+static mut __slate_compound_skl_power_wells_main_1: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"MISC_IO".as_ptr() as *const u8,
+        domain_list: core::ptr::null::<i915_power_domain_list>(),
+        id: SKL_DISP_PW_MISC_IO,
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 0u8,
+            };
+            __t2
+        },
+    },
+];
 
 static mut __slate_compound_skl_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_371>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_skl_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_371>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_skl_power_wells_main_3: [i915_power_well_instance; 1] = [{
-let mut __t5: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t5.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t5.domain_list = unsafe { core::ptr::addr_of!(skl_pwdoms_dc_off.0) };
-__t5.id = 11u32;
-__t5
-}];
+static mut __slate_compound_skl_power_wells_main_3: [i915_power_well_instance; 1] = [
+    {
+        let mut __t5: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t5.name = c"DC_off".as_ptr() as *const u8;
+        __t5.domain_list = core::ptr::addr_of!(skl_pwdoms_dc_off.0);
+        __t5.id = SKL_DISP_DC_OFF;
+        __t5
+    },
+];
 
 static mut __slate_compound_skl_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_379>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_skl_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_379>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_skl_power_wells_main_5: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_2\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(skl_pwdoms_pw_2.0) }, id: 9u32, __slate_anon_3: {
-let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t8.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 15u8 };
-__t8
-} }];
+static mut __slate_compound_skl_power_wells_main_5: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(skl_pwdoms_pw_2.0),
+        id: SKL_DISP_PW_2,
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 15u8,
+            };
+            __t8
+        },
+    },
+];
 
 static mut __slate_compound_skl_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t7.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_power_wells_main_5) as *const i915_power_well_instance };
-__t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_385>() as u64) as i32) as u64) as u8;
-__t7
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_skl_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_385>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_skl_power_wells_main_7: [i915_power_well_instance; 4] = [{
-let mut __t11: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t11.name = (b"DDI_IO_A_E\0".as_ptr() as *mut u8) as *const u8;
-__t11.domain_list = unsafe { core::ptr::addr_of!(skl_pwdoms_ddi_io_a_e.0) };
-__t11.__slate_anon_3 = {
-let mut __t12: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t12.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t12
-};
-__t11
-}, {
-let mut __t13: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t13.name = (b"DDI_IO_B\0".as_ptr() as *mut u8) as *const u8;
-__t13.domain_list = unsafe { core::ptr::addr_of!(skl_pwdoms_ddi_io_b.0) };
-__t13.__slate_anon_3 = {
-let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t14.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t14
-};
-__t13
-}, {
-let mut __t15: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t15.name = (b"DDI_IO_C\0".as_ptr() as *mut u8) as *const u8;
-__t15.domain_list = unsafe { core::ptr::addr_of!(skl_pwdoms_ddi_io_c.0) };
-__t15.__slate_anon_3 = {
-let mut __t16: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t16.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t16
-};
-__t15
-}, {
-let mut __t17: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t17.name = (b"DDI_IO_D\0".as_ptr() as *mut u8) as *const u8;
-__t17.domain_list = unsafe { core::ptr::addr_of!(skl_pwdoms_ddi_io_d.0) };
-__t17.__slate_anon_3 = {
-let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t18.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t18
-};
-__t17
-}];
+static mut __slate_compound_skl_power_wells_main_7: [i915_power_well_instance; 4] = [
+    i915_power_well_instance {
+        name: c"DDI_IO_A_E".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(skl_pwdoms_ddi_io_a_e.0),
+        __slate_anon_3: {
+            let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t11
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(skl_pwdoms_ddi_io_b.0),
+        __slate_anon_3: {
+            let mut __t12: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t12.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t12
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(skl_pwdoms_ddi_io_c.0),
+        __slate_anon_3: {
+            let mut __t13: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t13.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t13
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_D".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(skl_pwdoms_ddi_io_d.0),
+        __slate_anon_3: {
+            let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t14.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t14
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_skl_power_wells_main_6: i915_power_well_instance_list = {
-let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t10.list = unsafe { core::ptr::addr_of!(__slate_compound_skl_power_wells_main_7) as *const i915_power_well_instance };
-__t10.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_394>() as u64) as i32) as u64) as u8;
-__t10
+    let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t10.list = core::ptr::addr_of!(__slate_compound_skl_power_wells_main_7)
+        as *const i915_power_well_instance;
+    __t10.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_394>() as i32)
+                as u64,
+        ) as u8;
+    __t10
 };
 
-static mut __slate_compound_bxt_pwdoms_pw_2_0: [u32; 17] = [2, 3, 6, 7, 9, 10, 11, 18, 19, 44, 45, 46, 48, 49, 54, 55, 75];
+static mut __slate_compound_bxt_pwdoms_pw_2_0: [u32; 17] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_bxt_pwdoms_dc_off_0: [u32; 21] = [2, 3, 6, 7, 9, 10, 11, 18, 19, 44, 45, 46, 48, 49, 54, 55, 53, 71, 72, 73, 75];
+static mut __slate_compound_bxt_pwdoms_dc_off_0: [u32; 21] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_GMBUS,
+    POWER_DOMAIN_GT_IRQ,
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_bxt_pwdoms_dpio_cmn_a_0: [u32; 4] = [17, 47, 53, 75];
+static mut __slate_compound_bxt_pwdoms_dpio_cmn_a_0: [u32; 4] = [
+    POWER_DOMAIN_PORT_DDI_LANES_A,
+    POWER_DOMAIN_AUX_IO_A,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_bxt_pwdoms_dpio_cmn_bc_0: [u32; 7] = [18, 19, 48, 49, 54, 55, 75];
+static mut __slate_compound_bxt_pwdoms_dpio_cmn_bc_0: [u32; 7] = [
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_bxt_power_wells_main_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(bxt_pwdoms_dc_off.0) };
-__t2.id = 11u32;
-__t2
-}];
+static mut __slate_compound_bxt_power_wells_main_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"DC_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(bxt_pwdoms_dc_off.0);
+        __t2.id = SKL_DISP_DC_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_bxt_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_457>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_457>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_bxt_power_wells_main_3: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_2\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(bxt_pwdoms_pw_2.0) }, id: 9u32, __slate_anon_3: {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 15u8 };
-__t5
-} }];
+static mut __slate_compound_bxt_power_wells_main_3: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(bxt_pwdoms_pw_2.0),
+        id: SKL_DISP_PW_2,
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 15u8,
+            };
+            __t5
+        },
+    },
+];
 
 static mut __slate_compound_bxt_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_463>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_463>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_bxt_power_wells_main_5: [i915_power_well_instance; 2] = [i915_power_well_instance { name: (b"dpio-common-a\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(bxt_pwdoms_dpio_cmn_a.0) }, id: 2u32, __slate_anon_3: {
-let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t8.bxt = __SlateRecord_intel_display_power_well_h_74 { phy: 1u32 };
-__t8
-} }, i915_power_well_instance { name: (b"dpio-common-bc\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(bxt_pwdoms_dpio_cmn_bc.0) }, id: 3u32, __slate_anon_3: {
-let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t9.bxt = __SlateRecord_intel_display_power_well_h_74 { phy: 0u32 };
-__t9
-} }];
+static mut __slate_compound_bxt_power_wells_main_5: [i915_power_well_instance; 2] = [
+    i915_power_well_instance {
+        name: c"dpio-common-a".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(bxt_pwdoms_dpio_cmn_a.0),
+        id: BXT_DISP_PW_DPIO_CMN_A,
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.bxt = __SlateRecord_intel_display_power_well_h_74 {
+                phy: DPIO_PHY1,
+            };
+            __t8
+        },
+    },
+    i915_power_well_instance {
+        name: c"dpio-common-bc".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(bxt_pwdoms_dpio_cmn_bc.0),
+        id: VLV_DISP_PW_DPIO_CMN_BC,
+        __slate_anon_3: {
+            let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t9.bxt = __SlateRecord_intel_display_power_well_h_74 {
+                phy: DPIO_PHY0,
+            };
+            __t9
+        },
+    },
+];
 
 static mut __slate_compound_bxt_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t7.list = unsafe { core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_5) as *const i915_power_well_instance };
-__t7.count = ((core::mem::size_of::<[i915_power_well_instance; 2]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_472>() as u64) as i32) as u64) as u8;
-__t7
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_bxt_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 2]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_472>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_glk_pwdoms_pw_2_0: [u32; 17] = [2, 3, 6, 7, 9, 10, 11, 18, 19, 44, 45, 46, 48, 49, 54, 55, 75];
+static mut __slate_compound_glk_pwdoms_pw_2_0: [u32; 17] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_glk_pwdoms_dc_off_0: [u32; 21] = [2, 3, 6, 7, 9, 10, 11, 18, 19, 44, 45, 46, 48, 49, 54, 55, 53, 71, 72, 73, 75];
+static mut __slate_compound_glk_pwdoms_dc_off_0: [u32; 21] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_GMBUS,
+    POWER_DOMAIN_GT_IRQ,
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_glk_pwdoms_ddi_io_a_0: [u32; 1] = [29];
+static mut __slate_compound_glk_pwdoms_ddi_io_a_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_A,
+];
 
-static mut __slate_compound_glk_pwdoms_ddi_io_b_0: [u32; 1] = [30];
+static mut __slate_compound_glk_pwdoms_ddi_io_b_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_B,
+];
 
-static mut __slate_compound_glk_pwdoms_ddi_io_c_0: [u32; 1] = [31];
+static mut __slate_compound_glk_pwdoms_ddi_io_c_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_C,
+];
 
-static mut __slate_compound_glk_pwdoms_dpio_cmn_a_0: [u32; 4] = [17, 47, 53, 75];
+static mut __slate_compound_glk_pwdoms_dpio_cmn_a_0: [u32; 4] = [
+    POWER_DOMAIN_PORT_DDI_LANES_A,
+    POWER_DOMAIN_AUX_IO_A,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_glk_pwdoms_dpio_cmn_b_0: [u32; 4] = [18, 48, 54, 75];
+static mut __slate_compound_glk_pwdoms_dpio_cmn_b_0: [u32; 4] = [
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_glk_pwdoms_dpio_cmn_c_0: [u32; 4] = [19, 49, 55, 75];
+static mut __slate_compound_glk_pwdoms_dpio_cmn_c_0: [u32; 4] = [
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_glk_pwdoms_aux_a_0: [u32; 3] = [47, 53, 75];
+static mut __slate_compound_glk_pwdoms_aux_a_0: [u32; 3] = [
+    POWER_DOMAIN_AUX_IO_A,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_glk_pwdoms_aux_b_0: [u32; 3] = [48, 54, 75];
+static mut __slate_compound_glk_pwdoms_aux_b_0: [u32; 3] = [
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_glk_pwdoms_aux_c_0: [u32; 3] = [49, 55, 75];
+static mut __slate_compound_glk_pwdoms_aux_c_0: [u32; 3] = [
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_glk_power_wells_main_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_dc_off.0) };
-__t2.id = 11u32;
-__t2
-}];
+static mut __slate_compound_glk_power_wells_main_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"DC_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(glk_pwdoms_dc_off.0);
+        __t2.id = SKL_DISP_DC_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_glk_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_559>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_glk_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_559>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_glk_power_wells_main_3: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_2\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(glk_pwdoms_pw_2.0) }, id: 9u32, __slate_anon_3: {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 15u8 };
-__t5
-} }];
+static mut __slate_compound_glk_power_wells_main_3: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_pw_2.0),
+        id: SKL_DISP_PW_2,
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 15u8,
+            };
+            __t5
+        },
+    },
+];
 
 static mut __slate_compound_glk_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_565>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_glk_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_565>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_glk_power_wells_main_5: [i915_power_well_instance; 3] = [i915_power_well_instance { name: (b"dpio-common-a\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(glk_pwdoms_dpio_cmn_a.0) }, id: 2u32, __slate_anon_3: {
-let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t8.bxt = __SlateRecord_intel_display_power_well_h_74 { phy: 1u32 };
-__t8
-} }, i915_power_well_instance { name: (b"dpio-common-b\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(glk_pwdoms_dpio_cmn_b.0) }, id: 3u32, __slate_anon_3: {
-let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t9.bxt = __SlateRecord_intel_display_power_well_h_74 { phy: 0u32 };
-__t9
-} }, i915_power_well_instance { name: (b"dpio-common-c\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(glk_pwdoms_dpio_cmn_c.0) }, id: 4u32, __slate_anon_3: {
-let mut __t10: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t10.bxt = __SlateRecord_intel_display_power_well_h_74 { phy: 2u32 };
-__t10
-} }];
+static mut __slate_compound_glk_power_wells_main_5: [i915_power_well_instance; 3] = [
+    i915_power_well_instance {
+        name: c"dpio-common-a".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_dpio_cmn_a.0),
+        id: BXT_DISP_PW_DPIO_CMN_A,
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.bxt = __SlateRecord_intel_display_power_well_h_74 {
+                phy: DPIO_PHY1,
+            };
+            __t8
+        },
+    },
+    i915_power_well_instance {
+        name: c"dpio-common-b".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_dpio_cmn_b.0),
+        id: VLV_DISP_PW_DPIO_CMN_BC,
+        __slate_anon_3: {
+            let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t9.bxt = __SlateRecord_intel_display_power_well_h_74 {
+                phy: DPIO_PHY0,
+            };
+            __t9
+        },
+    },
+    i915_power_well_instance {
+        name: c"dpio-common-c".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_dpio_cmn_c.0),
+        id: GLK_DISP_PW_DPIO_CMN_C,
+        __slate_anon_3: {
+            let mut __t10: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t10.bxt = __SlateRecord_intel_display_power_well_h_74 {
+                phy: DPIO_PHY2,
+            };
+            __t10
+        },
+    },
+];
 
 static mut __slate_compound_glk_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t7.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_power_wells_main_5) as *const i915_power_well_instance };
-__t7.count = ((core::mem::size_of::<[i915_power_well_instance; 3]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_574>() as u64) as i32) as u64) as u8;
-__t7
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_glk_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 3]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_574>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_glk_power_wells_main_7: [i915_power_well_instance; 6] = [{
-let mut __t13: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t13.name = (b"AUX_A\0".as_ptr() as *mut u8) as *const u8;
-__t13.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_aux_a.0) };
-__t13.__slate_anon_3 = {
-let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t14.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 8u8 };
-__t14
-};
-__t13
-}, {
-let mut __t15: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t15.name = (b"AUX_B\0".as_ptr() as *mut u8) as *const u8;
-__t15.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_aux_b.0) };
-__t15.__slate_anon_3 = {
-let mut __t16: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t16.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 9u8 };
-__t16
-};
-__t15
-}, {
-let mut __t17: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t17.name = (b"AUX_C\0".as_ptr() as *mut u8) as *const u8;
-__t17.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_aux_c.0) };
-__t17.__slate_anon_3 = {
-let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t18.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 10u8 };
-__t18
-};
-__t17
-}, {
-let mut __t19: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t19.name = (b"DDI_IO_A\0".as_ptr() as *mut u8) as *const u8;
-__t19.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_a.0) };
-__t19.__slate_anon_3 = {
-let mut __t20: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t20.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t20
-};
-__t19
-}, {
-let mut __t21: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t21.name = (b"DDI_IO_B\0".as_ptr() as *mut u8) as *const u8;
-__t21.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_b.0) };
-__t21.__slate_anon_3 = {
-let mut __t22: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t22.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t22
-};
-__t21
-}, {
-let mut __t23: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t23.name = (b"DDI_IO_C\0".as_ptr() as *mut u8) as *const u8;
-__t23.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_c.0) };
-__t23.__slate_anon_3 = {
-let mut __t24: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t24.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t24
-};
-__t23
-}];
+static mut __slate_compound_glk_power_wells_main_7: [i915_power_well_instance; 6] = [
+    i915_power_well_instance {
+        name: c"AUX_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_aux_a.0),
+        __slate_anon_3: {
+            let mut __t13: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t13.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 8u8,
+            };
+            __t13
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_aux_b.0),
+        __slate_anon_3: {
+            let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t14.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 9u8,
+            };
+            __t14
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_aux_c.0),
+        __slate_anon_3: {
+            let mut __t15: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t15.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 10u8,
+            };
+            __t15
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_a.0),
+        __slate_anon_3: {
+            let mut __t16: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t16.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t16
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_b.0),
+        __slate_anon_3: {
+            let mut __t17: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t17.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t17
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_c.0),
+        __slate_anon_3: {
+            let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t18.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t18
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_glk_power_wells_main_6: i915_power_well_instance_list = {
-let mut __t12: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t12.list = unsafe { core::ptr::addr_of!(__slate_compound_glk_power_wells_main_7) as *const i915_power_well_instance };
-__t12.count = ((core::mem::size_of::<[i915_power_well_instance; 6]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_587>() as u64) as i32) as u64) as u8;
-__t12
+    let mut __t12: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t12.list = core::ptr::addr_of!(__slate_compound_glk_power_wells_main_7)
+        as *const i915_power_well_instance;
+    __t12.count = ((core::mem::size_of::<[i915_power_well_instance; 6]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_587>() as i32)
+                as u64,
+        ) as u8;
+    __t12
 };
 
-static mut __slate_compound_icl_pwdoms_pw_4_0: [u32; 3] = [3, 7, 75];
+static mut __slate_compound_icl_pwdoms_pw_4_0: [u32; 3] = [
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_icl_pwdoms_pw_3_0: [u32; 30] = [3, 7, 2, 6, 9, 10, 11, 18, 19, 20, 21, 22, 44, 45, 46, 48, 49, 50, 51, 52, 54, 55, 56, 57, 58, 65, 66, 67, 68, 75];
+static mut __slate_compound_icl_pwdoms_pw_3_0: [u32; 30] = [
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_DDI_LANES_E,
+    POWER_DOMAIN_PORT_DDI_LANES_F,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_IO_E,
+    POWER_DOMAIN_AUX_IO_F,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_D,
+    POWER_DOMAIN_AUX_E,
+    POWER_DOMAIN_AUX_F,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_icl_pwdoms_pw_2_0: [u32; 31] = [3, 7, 2, 6, 9, 10, 11, 18, 19, 20, 21, 22, 44, 45, 46, 48, 49, 50, 51, 52, 54, 55, 56, 57, 58, 65, 66, 67, 68, 16, 75];
+static mut __slate_compound_icl_pwdoms_pw_2_0: [u32; 31] = [
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_DDI_LANES_E,
+    POWER_DOMAIN_PORT_DDI_LANES_F,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_IO_E,
+    POWER_DOMAIN_AUX_IO_F,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_D,
+    POWER_DOMAIN_AUX_E,
+    POWER_DOMAIN_AUX_F,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_TRANSCODER_VDSC_PW2,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_icl_pwdoms_dc_off_0: [u32; 33] = [3, 7, 2, 6, 9, 10, 11, 18, 19, 20, 21, 22, 44, 45, 46, 48, 49, 50, 51, 52, 54, 55, 56, 57, 58, 65, 66, 67, 68, 16, 53, 73, 75];
+static mut __slate_compound_icl_pwdoms_dc_off_0: [u32; 33] = [
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_A,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PORT_DDI_LANES_B,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_DDI_LANES_E,
+    POWER_DOMAIN_PORT_DDI_LANES_F,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_IO_E,
+    POWER_DOMAIN_AUX_IO_F,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_D,
+    POWER_DOMAIN_AUX_E,
+    POWER_DOMAIN_AUX_F,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_TRANSCODER_VDSC_PW2,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_icl_pwdoms_ddi_io_d_0: [u32; 1] = [32];
+static mut __slate_compound_icl_pwdoms_ddi_io_d_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_D,
+];
 
-static mut __slate_compound_icl_pwdoms_ddi_io_e_0: [u32; 1] = [33];
+static mut __slate_compound_icl_pwdoms_ddi_io_e_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_E,
+];
 
-static mut __slate_compound_icl_pwdoms_ddi_io_f_0: [u32; 1] = [34];
+static mut __slate_compound_icl_pwdoms_ddi_io_f_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_F,
+];
 
-static mut __slate_compound_icl_pwdoms_aux_a_0: [u32; 2] = [47, 53];
+static mut __slate_compound_icl_pwdoms_aux_a_0: [u32; 2] = [
+    POWER_DOMAIN_AUX_IO_A,
+    POWER_DOMAIN_AUX_A,
+];
 
-static mut __slate_compound_icl_pwdoms_aux_b_0: [u32; 2] = [48, 54];
+static mut __slate_compound_icl_pwdoms_aux_b_0: [u32; 2] = [
+    POWER_DOMAIN_AUX_IO_B,
+    POWER_DOMAIN_AUX_B,
+];
 
-static mut __slate_compound_icl_pwdoms_aux_c_0: [u32; 2] = [49, 55];
+static mut __slate_compound_icl_pwdoms_aux_c_0: [u32; 2] = [
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_C,
+];
 
-static mut __slate_compound_icl_pwdoms_aux_d_0: [u32; 2] = [50, 56];
+static mut __slate_compound_icl_pwdoms_aux_d_0: [u32; 2] = [
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_D,
+];
 
-static mut __slate_compound_icl_pwdoms_aux_e_0: [u32; 2] = [51, 57];
+static mut __slate_compound_icl_pwdoms_aux_e_0: [u32; 2] = [
+    POWER_DOMAIN_AUX_IO_E,
+    POWER_DOMAIN_AUX_E,
+];
 
-static mut __slate_compound_icl_pwdoms_aux_f_0: [u32; 2] = [52, 58];
+static mut __slate_compound_icl_pwdoms_aux_f_0: [u32; 2] = [
+    POWER_DOMAIN_AUX_IO_F,
+    POWER_DOMAIN_AUX_F,
+];
 
-static mut __slate_compound_icl_pwdoms_aux_tbt1_0: [u32; 1] = [65];
+static mut __slate_compound_icl_pwdoms_aux_tbt1_0: [u32; 1] = [POWER_DOMAIN_AUX_TBT1];
 
-static mut __slate_compound_icl_pwdoms_aux_tbt2_0: [u32; 1] = [66];
+static mut __slate_compound_icl_pwdoms_aux_tbt2_0: [u32; 1] = [POWER_DOMAIN_AUX_TBT2];
 
-static mut __slate_compound_icl_pwdoms_aux_tbt3_0: [u32; 1] = [67];
+static mut __slate_compound_icl_pwdoms_aux_tbt3_0: [u32; 1] = [POWER_DOMAIN_AUX_TBT3];
 
-static mut __slate_compound_icl_pwdoms_aux_tbt4_0: [u32; 1] = [68];
+static mut __slate_compound_icl_pwdoms_aux_tbt4_0: [u32; 1] = [POWER_DOMAIN_AUX_TBT4];
 
-static mut __slate_compound_icl_power_wells_pw_1_1: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_1\0".as_ptr() as *mut u8) as *const u8, domain_list: core::ptr::null::<i915_power_domain_list>(), id: 8u32, __slate_anon_3: {
-let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t2.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 0u8 };
-__t2
-} }];
+static mut __slate_compound_icl_power_wells_pw_1_1: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_1".as_ptr() as *const u8,
+        domain_list: core::ptr::null::<i915_power_domain_list>(),
+        id: SKL_DISP_PW_1,
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 0u8,
+            };
+            __t2
+        },
+    },
+];
 
 static mut __slate_compound_icl_power_wells_pw_1_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_pw_1_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_713>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_icl_power_wells_pw_1_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_713>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_icl_power_wells_main_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_dc_off.0) };
-__t2.id = 11u32;
-__t2
-}];
+static mut __slate_compound_icl_power_wells_main_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"DC_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(icl_pwdoms_dc_off.0);
+        __t2.id = SKL_DISP_DC_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_icl_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_726>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_726>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_icl_power_wells_main_3: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_2\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(icl_pwdoms_pw_2.0) }, id: 9u32, __slate_anon_3: {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t5
-} }];
+static mut __slate_compound_icl_power_wells_main_3: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_pw_2.0),
+        id: SKL_DISP_PW_2,
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t5
+        },
+    },
+];
 
 static mut __slate_compound_icl_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_732>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_732>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_icl_power_wells_main_5: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_3\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(icl_pwdoms_pw_3.0) }, id: 10u32, __slate_anon_3: {
-let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t8.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t8
-} }];
+static mut __slate_compound_icl_power_wells_main_5: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_pw_3.0),
+        id: ICL_DISP_PW_3,
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t8
+        },
+    },
+];
 
 static mut __slate_compound_icl_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t7.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_5) as *const i915_power_well_instance };
-__t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_740>() as u64) as i32) as u64) as u8;
-__t7
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_740>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_icl_power_wells_main_7: [i915_power_well_instance; 6] = [{
-let mut __t11: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t11.name = (b"DDI_IO_A\0".as_ptr() as *mut u8) as *const u8;
-__t11.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_a.0) };
-__t11.__slate_anon_3 = {
-let mut __t12: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t12.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 0u8 };
-__t12
-};
-__t11
-}, {
-let mut __t13: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t13.name = (b"DDI_IO_B\0".as_ptr() as *mut u8) as *const u8;
-__t13.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_b.0) };
-__t13.__slate_anon_3 = {
-let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t14.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t14
-};
-__t13
-}, {
-let mut __t15: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t15.name = (b"DDI_IO_C\0".as_ptr() as *mut u8) as *const u8;
-__t15.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_c.0) };
-__t15.__slate_anon_3 = {
-let mut __t16: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t16.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t16
-};
-__t15
-}, {
-let mut __t17: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t17.name = (b"DDI_IO_D\0".as_ptr() as *mut u8) as *const u8;
-__t17.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_ddi_io_d.0) };
-__t17.__slate_anon_3 = {
-let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t18.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t18
-};
-__t17
-}, {
-let mut __t19: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t19.name = (b"DDI_IO_E\0".as_ptr() as *mut u8) as *const u8;
-__t19.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_ddi_io_e.0) };
-__t19.__slate_anon_3 = {
-let mut __t20: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t20.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t20
-};
-__t19
-}, {
-let mut __t21: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t21.name = (b"DDI_IO_F\0".as_ptr() as *mut u8) as *const u8;
-__t21.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_ddi_io_f.0) };
-__t21.__slate_anon_3 = {
-let mut __t22: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t22.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 5u8 };
-__t22
-};
-__t21
-}];
+static mut __slate_compound_icl_power_wells_main_7: [i915_power_well_instance; 6] = [
+    i915_power_well_instance {
+        name: c"DDI_IO_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_a.0),
+        __slate_anon_3: {
+            let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 0u8,
+            };
+            __t11
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_b.0),
+        __slate_anon_3: {
+            let mut __t12: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t12.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t12
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_c.0),
+        __slate_anon_3: {
+            let mut __t13: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t13.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t13
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_D".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_ddi_io_d.0),
+        __slate_anon_3: {
+            let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t14.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t14
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_E".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_ddi_io_e.0),
+        __slate_anon_3: {
+            let mut __t15: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t15.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t15
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_F".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_ddi_io_f.0),
+        __slate_anon_3: {
+            let mut __t16: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t16.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 5u8,
+            };
+            __t16
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_icl_power_wells_main_6: i915_power_well_instance_list = {
-let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t10.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_7) as *const i915_power_well_instance };
-__t10.count = ((core::mem::size_of::<[i915_power_well_instance; 6]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_749>() as u64) as i32) as u64) as u8;
-__t10
+    let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t10.list = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_7)
+        as *const i915_power_well_instance;
+    __t10.count = ((core::mem::size_of::<[i915_power_well_instance; 6]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_749>() as i32)
+                as u64,
+        ) as u8;
+    __t10
 };
 
-static mut __slate_compound_icl_power_wells_main_9: [i915_power_well_instance; 6] = [{
-let mut __t25: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t25.name = (b"AUX_A\0".as_ptr() as *mut u8) as *const u8;
-__t25.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_a.0) };
-__t25.__slate_anon_3 = {
-let mut __t26: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t26.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 0u8 };
-__t26
-};
-__t25
-}, {
-let mut __t27: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t27.name = (b"AUX_B\0".as_ptr() as *mut u8) as *const u8;
-__t27.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_b.0) };
-__t27.__slate_anon_3 = {
-let mut __t28: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t28.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t28
-};
-__t27
-}, {
-let mut __t29: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t29.name = (b"AUX_C\0".as_ptr() as *mut u8) as *const u8;
-__t29.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_c.0) };
-__t29.__slate_anon_3 = {
-let mut __t30: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t30.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t30
-};
-__t29
-}, {
-let mut __t31: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t31.name = (b"AUX_D\0".as_ptr() as *mut u8) as *const u8;
-__t31.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_d.0) };
-__t31.__slate_anon_3 = {
-let mut __t32: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t32.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t32
-};
-__t31
-}, {
-let mut __t33: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t33.name = (b"AUX_E\0".as_ptr() as *mut u8) as *const u8;
-__t33.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_e.0) };
-__t33.__slate_anon_3 = {
-let mut __t34: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t34.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t34
-};
-__t33
-}, {
-let mut __t35: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t35.name = (b"AUX_F\0".as_ptr() as *mut u8) as *const u8;
-__t35.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_f.0) };
-__t35.__slate_anon_3 = {
-let mut __t36: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t36.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 5u8 };
-__t36
-};
-__t35
-}];
+static mut __slate_compound_icl_power_wells_main_9: [i915_power_well_instance; 6] = [
+    i915_power_well_instance {
+        name: c"AUX_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_a.0),
+        __slate_anon_3: {
+            let mut __t19: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t19.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 0u8,
+            };
+            __t19
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_b.0),
+        __slate_anon_3: {
+            let mut __t20: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t20.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t20
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_c.0),
+        __slate_anon_3: {
+            let mut __t21: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t21.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t21
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_D".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_d.0),
+        __slate_anon_3: {
+            let mut __t22: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t22.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t22
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_E".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_e.0),
+        __slate_anon_3: {
+            let mut __t23: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t23.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t23
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_F".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_f.0),
+        __slate_anon_3: {
+            let mut __t24: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t24.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 5u8,
+            };
+            __t24
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_icl_power_wells_main_8: i915_power_well_instance_list = {
-let mut __t24: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t24.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_9) as *const i915_power_well_instance };
-__t24.count = ((core::mem::size_of::<[i915_power_well_instance; 6]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_759>() as u64) as i32) as u64) as u8;
-__t24
+    let mut __t18: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t18.list = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_9)
+        as *const i915_power_well_instance;
+    __t18.count = ((core::mem::size_of::<[i915_power_well_instance; 6]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_759>() as i32)
+                as u64,
+        ) as u8;
+    __t18
 };
 
-static mut __slate_compound_icl_power_wells_main_11: [i915_power_well_instance; 4] = [{
-let mut __t39: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t39.name = (b"AUX_TBT1\0".as_ptr() as *mut u8) as *const u8;
-__t39.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt1.0) };
-__t39.__slate_anon_3 = {
-let mut __t40: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t40.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 8u8 };
-__t40
-};
-__t39
-}, {
-let mut __t41: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t41.name = (b"AUX_TBT2\0".as_ptr() as *mut u8) as *const u8;
-__t41.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt2.0) };
-__t41.__slate_anon_3 = {
-let mut __t42: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t42.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 9u8 };
-__t42
-};
-__t41
-}, {
-let mut __t43: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t43.name = (b"AUX_TBT3\0".as_ptr() as *mut u8) as *const u8;
-__t43.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt3.0) };
-__t43.__slate_anon_3 = {
-let mut __t44: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t44.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 10u8 };
-__t44
-};
-__t43
-}, {
-let mut __t45: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t45.name = (b"AUX_TBT4\0".as_ptr() as *mut u8) as *const u8;
-__t45.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt4.0) };
-__t45.__slate_anon_3 = {
-let mut __t46: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t46.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 11u8 };
-__t46
-};
-__t45
-}];
+static mut __slate_compound_icl_power_wells_main_11: [i915_power_well_instance; 4] = [
+    i915_power_well_instance {
+        name: c"AUX_TBT1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt1.0),
+        __slate_anon_3: {
+            let mut __t27: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t27.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 8u8,
+            };
+            __t27
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt2.0),
+        __slate_anon_3: {
+            let mut __t28: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t28.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 9u8,
+            };
+            __t28
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt3.0),
+        __slate_anon_3: {
+            let mut __t29: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t29.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 10u8,
+            };
+            __t29
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt4.0),
+        __slate_anon_3: {
+            let mut __t30: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t30.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 11u8,
+            };
+            __t30
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_icl_power_wells_main_10: i915_power_well_instance_list = {
-let mut __t38: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t38.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_11) as *const i915_power_well_instance };
-__t38.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_769>() as u64) as i32) as u64) as u8;
-__t38
+    let mut __t26: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t26.list = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_11)
+        as *const i915_power_well_instance;
+    __t26.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_769>() as i32)
+                as u64,
+        ) as u8;
+    __t26
 };
 
-static mut __slate_compound_icl_power_wells_main_13: [i915_power_well_instance; 1] = [{
-let mut __t49: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t49.name = (b"PW_4\0".as_ptr() as *mut u8) as *const u8;
-__t49.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_pw_4.0) };
-__t49.__slate_anon_3 = {
-let mut __t50: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t50.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t50
-};
-__t49
-}];
+static mut __slate_compound_icl_power_wells_main_13: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_pw_4.0),
+        __slate_anon_3: {
+            let mut __t33: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t33.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t33
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_icl_power_wells_main_12: i915_power_well_instance_list = {
-let mut __t48: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t48.list = unsafe { core::ptr::addr_of!(__slate_compound_icl_power_wells_main_13) as *const i915_power_well_instance };
-__t48.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_778>() as u64) as i32) as u64) as u8;
-__t48
+    let mut __t32: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t32.list = core::ptr::addr_of!(__slate_compound_icl_power_wells_main_13)
+        as *const i915_power_well_instance;
+    __t32.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_778>() as i32)
+                as u64,
+        ) as u8;
+    __t32
 };
 
-static mut __slate_compound_tgl_pwdoms_pw_5_0: [u32; 4] = [4, 8, 12, 75];
+static mut __slate_compound_tgl_pwdoms_pw_5_0: [u32; 4] = [
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_tgl_pwdoms_pw_4_0: [u32; 7] = [4, 8, 12, 3, 7, 11, 75];
+static mut __slate_compound_tgl_pwdoms_pw_4_0: [u32; 7] = [
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_tgl_pwdoms_pw_3_0: [u32; 31] = [4, 8, 12, 3, 7, 11, 2, 6, 10, 23, 24, 25, 26, 27, 28, 44, 45, 46, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 75];
+static mut __slate_compound_tgl_pwdoms_pw_3_0: [u32; 31] = [
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_PORT_DDI_LANES_TC3,
+    POWER_DOMAIN_PORT_DDI_LANES_TC4,
+    POWER_DOMAIN_PORT_DDI_LANES_TC5,
+    POWER_DOMAIN_PORT_DDI_LANES_TC6,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUX_USBC3,
+    POWER_DOMAIN_AUX_USBC4,
+    POWER_DOMAIN_AUX_USBC5,
+    POWER_DOMAIN_AUX_USBC6,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_AUX_TBT5,
+    POWER_DOMAIN_AUX_TBT6,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_tgl_pwdoms_pw_2_0: [u32; 32] = [4, 8, 12, 3, 7, 11, 2, 6, 10, 23, 24, 25, 26, 27, 28, 44, 45, 46, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 16, 75];
+static mut __slate_compound_tgl_pwdoms_pw_2_0: [u32; 32] = [
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_PORT_DDI_LANES_TC3,
+    POWER_DOMAIN_PORT_DDI_LANES_TC4,
+    POWER_DOMAIN_PORT_DDI_LANES_TC5,
+    POWER_DOMAIN_PORT_DDI_LANES_TC6,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUX_USBC3,
+    POWER_DOMAIN_AUX_USBC4,
+    POWER_DOMAIN_AUX_USBC5,
+    POWER_DOMAIN_AUX_USBC6,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_AUX_TBT5,
+    POWER_DOMAIN_AUX_TBT6,
+    POWER_DOMAIN_TRANSCODER_VDSC_PW2,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_tgl_pwdoms_dc_off_0: [u32; 35] = [4, 8, 12, 3, 7, 11, 2, 6, 10, 23, 24, 25, 26, 27, 28, 44, 45, 46, 59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 53, 54, 55, 73, 75];
+static mut __slate_compound_tgl_pwdoms_dc_off_0: [u32; 35] = [
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_PORT_DDI_LANES_TC3,
+    POWER_DOMAIN_PORT_DDI_LANES_TC4,
+    POWER_DOMAIN_PORT_DDI_LANES_TC5,
+    POWER_DOMAIN_PORT_DDI_LANES_TC6,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUX_USBC3,
+    POWER_DOMAIN_AUX_USBC4,
+    POWER_DOMAIN_AUX_USBC5,
+    POWER_DOMAIN_AUX_USBC6,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_AUX_TBT5,
+    POWER_DOMAIN_AUX_TBT6,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_tgl_pwdoms_ddi_io_tc1_0: [u32; 1] = [35];
+static mut __slate_compound_tgl_pwdoms_ddi_io_tc1_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_TC1,
+];
 
-static mut __slate_compound_tgl_pwdoms_ddi_io_tc2_0: [u32; 1] = [36];
+static mut __slate_compound_tgl_pwdoms_ddi_io_tc2_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_TC2,
+];
 
-static mut __slate_compound_tgl_pwdoms_ddi_io_tc3_0: [u32; 1] = [37];
+static mut __slate_compound_tgl_pwdoms_ddi_io_tc3_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_TC3,
+];
 
-static mut __slate_compound_tgl_pwdoms_ddi_io_tc4_0: [u32; 1] = [38];
+static mut __slate_compound_tgl_pwdoms_ddi_io_tc4_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_TC4,
+];
 
-static mut __slate_compound_tgl_pwdoms_ddi_io_tc5_0: [u32; 1] = [39];
+static mut __slate_compound_tgl_pwdoms_ddi_io_tc5_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_TC5,
+];
 
-static mut __slate_compound_tgl_pwdoms_ddi_io_tc6_0: [u32; 1] = [40];
+static mut __slate_compound_tgl_pwdoms_ddi_io_tc6_0: [u32; 1] = [
+    POWER_DOMAIN_PORT_DDI_IO_TC6,
+];
 
-static mut __slate_compound_tgl_pwdoms_aux_usbc1_0: [u32; 1] = [59];
+static mut __slate_compound_tgl_pwdoms_aux_usbc1_0: [u32; 1] = [POWER_DOMAIN_AUX_USBC1];
 
-static mut __slate_compound_tgl_pwdoms_aux_usbc2_0: [u32; 1] = [60];
+static mut __slate_compound_tgl_pwdoms_aux_usbc2_0: [u32; 1] = [POWER_DOMAIN_AUX_USBC2];
 
-static mut __slate_compound_tgl_pwdoms_aux_usbc3_0: [u32; 1] = [61];
+static mut __slate_compound_tgl_pwdoms_aux_usbc3_0: [u32; 1] = [POWER_DOMAIN_AUX_USBC3];
 
-static mut __slate_compound_tgl_pwdoms_aux_usbc4_0: [u32; 1] = [62];
+static mut __slate_compound_tgl_pwdoms_aux_usbc4_0: [u32; 1] = [POWER_DOMAIN_AUX_USBC4];
 
-static mut __slate_compound_tgl_pwdoms_aux_usbc5_0: [u32; 1] = [63];
+static mut __slate_compound_tgl_pwdoms_aux_usbc5_0: [u32; 1] = [POWER_DOMAIN_AUX_USBC5];
 
-static mut __slate_compound_tgl_pwdoms_aux_usbc6_0: [u32; 1] = [64];
+static mut __slate_compound_tgl_pwdoms_aux_usbc6_0: [u32; 1] = [POWER_DOMAIN_AUX_USBC6];
 
-static mut __slate_compound_tgl_pwdoms_aux_tbt5_0: [u32; 1] = [69];
+static mut __slate_compound_tgl_pwdoms_aux_tbt5_0: [u32; 1] = [POWER_DOMAIN_AUX_TBT5];
 
-static mut __slate_compound_tgl_pwdoms_aux_tbt6_0: [u32; 1] = [70];
+static mut __slate_compound_tgl_pwdoms_aux_tbt6_0: [u32; 1] = [POWER_DOMAIN_AUX_TBT6];
 
-static mut __slate_compound_tgl_pwdoms_tc_cold_off_0: [u32; 13] = [59, 60, 61, 62, 63, 64, 65, 66, 67, 68, 69, 70, 74];
+static mut __slate_compound_tgl_pwdoms_tc_cold_off_0: [u32; 13] = [
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUX_USBC3,
+    POWER_DOMAIN_AUX_USBC4,
+    POWER_DOMAIN_AUX_USBC5,
+    POWER_DOMAIN_AUX_USBC6,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_AUX_TBT5,
+    POWER_DOMAIN_AUX_TBT6,
+    POWER_DOMAIN_TC_COLD_OFF,
+];
 
-static mut __slate_compound_tgl_power_wells_main_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_dc_off.0) };
-__t2.id = 11u32;
-__t2
-}];
+static mut __slate_compound_tgl_power_wells_main_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"DC_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(tgl_pwdoms_dc_off.0);
+        __t2.id = SKL_DISP_DC_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_tgl_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_891>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_891>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_tgl_power_wells_main_3: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_2\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(tgl_pwdoms_pw_2.0) }, id: 9u32, __slate_anon_3: {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t5
-} }];
+static mut __slate_compound_tgl_power_wells_main_3: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_pw_2.0),
+        id: SKL_DISP_PW_2,
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t5
+        },
+    },
+];
 
 static mut __slate_compound_tgl_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_897>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_897>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_tgl_power_wells_main_5: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_3\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(tgl_pwdoms_pw_3.0) }, id: 10u32, __slate_anon_3: {
-let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t8.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t8
-} }];
+static mut __slate_compound_tgl_power_wells_main_5: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_pw_3.0),
+        id: ICL_DISP_PW_3,
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t8
+        },
+    },
+];
 
 static mut __slate_compound_tgl_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t7.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_5) as *const i915_power_well_instance };
-__t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_905>() as u64) as i32) as u64) as u8;
-__t7
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_905>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_tgl_power_wells_main_7: [i915_power_well_instance; 9] = [{
-let mut __t11: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t11.name = (b"DDI_IO_A\0".as_ptr() as *mut u8) as *const u8;
-__t11.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_a.0) };
-__t11.__slate_anon_3 = {
-let mut __t12: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t12.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 0u8 };
-__t12
-};
-__t11
-}, {
-let mut __t13: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t13.name = (b"DDI_IO_B\0".as_ptr() as *mut u8) as *const u8;
-__t13.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_b.0) };
-__t13.__slate_anon_3 = {
-let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t14.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t14
-};
-__t13
-}, {
-let mut __t15: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t15.name = (b"DDI_IO_C\0".as_ptr() as *mut u8) as *const u8;
-__t15.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_c.0) };
-__t15.__slate_anon_3 = {
-let mut __t16: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t16.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t16
-};
-__t15
-}, {
-let mut __t17: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t17.name = (b"DDI_IO_TC1\0".as_ptr() as *mut u8) as *const u8;
-__t17.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc1.0) };
-__t17.__slate_anon_3 = {
-let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t18.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t18
-};
-__t17
-}, {
-let mut __t19: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t19.name = (b"DDI_IO_TC2\0".as_ptr() as *mut u8) as *const u8;
-__t19.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc2.0) };
-__t19.__slate_anon_3 = {
-let mut __t20: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t20.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t20
-};
-__t19
-}, {
-let mut __t21: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t21.name = (b"DDI_IO_TC3\0".as_ptr() as *mut u8) as *const u8;
-__t21.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc3.0) };
-__t21.__slate_anon_3 = {
-let mut __t22: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t22.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 5u8 };
-__t22
-};
-__t21
-}, {
-let mut __t23: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t23.name = (b"DDI_IO_TC4\0".as_ptr() as *mut u8) as *const u8;
-__t23.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc4.0) };
-__t23.__slate_anon_3 = {
-let mut __t24: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t24.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 6u8 };
-__t24
-};
-__t23
-}, {
-let mut __t25: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t25.name = (b"DDI_IO_TC5\0".as_ptr() as *mut u8) as *const u8;
-__t25.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc5.0) };
-__t25.__slate_anon_3 = {
-let mut __t26: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t26.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 7u8 };
-__t26
-};
-__t25
-}, {
-let mut __t27: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t27.name = (b"DDI_IO_TC6\0".as_ptr() as *mut u8) as *const u8;
-__t27.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc6.0) };
-__t27.__slate_anon_3 = {
-let mut __t28: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t28.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 8u8 };
-__t28
-};
-__t27
-}];
+static mut __slate_compound_tgl_power_wells_main_7: [i915_power_well_instance; 9] = [
+    i915_power_well_instance {
+        name: c"DDI_IO_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_a.0),
+        __slate_anon_3: {
+            let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 0u8,
+            };
+            __t11
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_b.0),
+        __slate_anon_3: {
+            let mut __t12: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t12.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t12
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_c.0),
+        __slate_anon_3: {
+            let mut __t13: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t13.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t13
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc1.0),
+        __slate_anon_3: {
+            let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t14.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t14
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc2.0),
+        __slate_anon_3: {
+            let mut __t15: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t15.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t15
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc3.0),
+        __slate_anon_3: {
+            let mut __t16: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t16.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 5u8,
+            };
+            __t16
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc4.0),
+        __slate_anon_3: {
+            let mut __t17: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t17.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 6u8,
+            };
+            __t17
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC5".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc5.0),
+        __slate_anon_3: {
+            let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t18.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 7u8,
+            };
+            __t18
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC6".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc6.0),
+        __slate_anon_3: {
+            let mut __t19: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t19.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 8u8,
+            };
+            __t19
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_tgl_power_wells_main_6: i915_power_well_instance_list = {
-let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t10.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_7) as *const i915_power_well_instance };
-__t10.count = ((core::mem::size_of::<[i915_power_well_instance; 9]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_914>() as u64) as i32) as u64) as u8;
-__t10
+    let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t10.list = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_7)
+        as *const i915_power_well_instance;
+    __t10.count = ((core::mem::size_of::<[i915_power_well_instance; 9]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_914>() as i32)
+                as u64,
+        ) as u8;
+    __t10
 };
 
-static mut __slate_compound_tgl_power_wells_main_9: [i915_power_well_instance; 1] = [{
-let mut __t31: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t31.name = (b"PW_4\0".as_ptr() as *mut u8) as *const u8;
-__t31.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_pw_4.0) };
-__t31.__slate_anon_3 = {
-let mut __t32: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t32.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t32
-};
-__t31
-}];
+static mut __slate_compound_tgl_power_wells_main_9: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_pw_4.0),
+        __slate_anon_3: {
+            let mut __t22: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t22.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t22
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_tgl_power_wells_main_8: i915_power_well_instance_list = {
-let mut __t30: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t30.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_9) as *const i915_power_well_instance };
-__t30.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_927>() as u64) as i32) as u64) as u8;
-__t30
+    let mut __t21: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t21.list = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_9)
+        as *const i915_power_well_instance;
+    __t21.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_927>() as i32)
+                as u64,
+        ) as u8;
+    __t21
 };
 
-static mut __slate_compound_tgl_power_wells_main_11: [i915_power_well_instance; 1] = [{
-let mut __t35: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t35.name = (b"PW_5\0".as_ptr() as *mut u8) as *const u8;
-__t35.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_pw_5.0) };
-__t35.__slate_anon_3 = {
-let mut __t36: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t36.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t36
-};
-__t35
-}];
+static mut __slate_compound_tgl_power_wells_main_11: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_5".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_pw_5.0),
+        __slate_anon_3: {
+            let mut __t25: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t25.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t25
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_tgl_power_wells_main_10: i915_power_well_instance_list = {
-let mut __t34: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t34.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_11) as *const i915_power_well_instance };
-__t34.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_935>() as u64) as i32) as u64) as u8;
-__t34
+    let mut __t24: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t24.list = core::ptr::addr_of!(__slate_compound_tgl_power_wells_main_11)
+        as *const i915_power_well_instance;
+    __t24.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_935>() as i32)
+                as u64,
+        ) as u8;
+    __t24
 };
 
-static mut __slate_compound_tgl_power_wells_tc_cold_off_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"TC_cold_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_tc_cold_off.0) };
-__t2.id = 12u32;
-__t2
-}];
+static mut __slate_compound_tgl_power_wells_tc_cold_off_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"TC_cold_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(tgl_pwdoms_tc_cold_off.0);
+        __t2.id = TGL_DISP_PW_TC_COLD_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_tgl_power_wells_tc_cold_off_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_tc_cold_off_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_947>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_tgl_power_wells_tc_cold_off_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_947>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_tgl_power_wells_aux_1: [i915_power_well_instance; 9] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"AUX_A\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_a.0) };
-__t2.__slate_anon_3 = {
-let mut __t3: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t3.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 0u8 };
-__t3
-};
-__t2
-}, {
-let mut __t4: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t4.name = (b"AUX_B\0".as_ptr() as *mut u8) as *const u8;
-__t4.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_b.0) };
-__t4.__slate_anon_3 = {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t5
-};
-__t4
-}, {
-let mut __t6: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t6.name = (b"AUX_C\0".as_ptr() as *mut u8) as *const u8;
-__t6.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_c.0) };
-__t6.__slate_anon_3 = {
-let mut __t7: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t7.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t7
-};
-__t6
-}, {
-let mut __t8: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t8.name = (b"AUX_USBC1\0".as_ptr() as *mut u8) as *const u8;
-__t8.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc1.0) };
-__t8.__slate_anon_3 = {
-let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t9.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t9
-};
-__t8
-}, {
-let mut __t10: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t10.name = (b"AUX_USBC2\0".as_ptr() as *mut u8) as *const u8;
-__t10.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc2.0) };
-__t10.__slate_anon_3 = {
-let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t11.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t11
-};
-__t10
-}, {
-let mut __t12: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t12.name = (b"AUX_USBC3\0".as_ptr() as *mut u8) as *const u8;
-__t12.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc3.0) };
-__t12.__slate_anon_3 = {
-let mut __t13: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t13.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 5u8 };
-__t13
-};
-__t12
-}, {
-let mut __t14: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t14.name = (b"AUX_USBC4\0".as_ptr() as *mut u8) as *const u8;
-__t14.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc4.0) };
-__t14.__slate_anon_3 = {
-let mut __t15: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t15.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 6u8 };
-__t15
-};
-__t14
-}, {
-let mut __t16: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t16.name = (b"AUX_USBC5\0".as_ptr() as *mut u8) as *const u8;
-__t16.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc5.0) };
-__t16.__slate_anon_3 = {
-let mut __t17: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t17.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 7u8 };
-__t17
-};
-__t16
-}, {
-let mut __t18: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t18.name = (b"AUX_USBC6\0".as_ptr() as *mut u8) as *const u8;
-__t18.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc6.0) };
-__t18.__slate_anon_3 = {
-let mut __t19: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t19.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 8u8 };
-__t19
-};
-__t18
-}];
+static mut __slate_compound_tgl_power_wells_aux_1: [i915_power_well_instance; 9] = [
+    i915_power_well_instance {
+        name: c"AUX_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_a.0),
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 0u8,
+            };
+            __t2
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_b.0),
+        __slate_anon_3: {
+            let mut __t3: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t3.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t3
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_c.0),
+        __slate_anon_3: {
+            let mut __t4: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t4.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t4
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc1.0),
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t5
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc2.0),
+        __slate_anon_3: {
+            let mut __t6: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t6.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t6
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc3.0),
+        __slate_anon_3: {
+            let mut __t7: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t7.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 5u8,
+            };
+            __t7
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc4.0),
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 6u8,
+            };
+            __t8
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC5".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc5.0),
+        __slate_anon_3: {
+            let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t9.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 7u8,
+            };
+            __t9
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC6".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc6.0),
+        __slate_anon_3: {
+            let mut __t10: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t10.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 8u8,
+            };
+            __t10
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_tgl_power_wells_aux_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_aux_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 9]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_957>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_tgl_power_wells_aux_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 9]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_957>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_tgl_power_wells_aux_3: [i915_power_well_instance; 6] = [{
-let mut __t22: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t22.name = (b"AUX_TBT1\0".as_ptr() as *mut u8) as *const u8;
-__t22.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt1.0) };
-__t22.__slate_anon_3 = {
-let mut __t23: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t23.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 9u8 };
-__t23
-};
-__t22
-}, {
-let mut __t24: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t24.name = (b"AUX_TBT2\0".as_ptr() as *mut u8) as *const u8;
-__t24.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt2.0) };
-__t24.__slate_anon_3 = {
-let mut __t25: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t25.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 10u8 };
-__t25
-};
-__t24
-}, {
-let mut __t26: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t26.name = (b"AUX_TBT3\0".as_ptr() as *mut u8) as *const u8;
-__t26.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt3.0) };
-__t26.__slate_anon_3 = {
-let mut __t27: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t27.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 11u8 };
-__t27
-};
-__t26
-}, {
-let mut __t28: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t28.name = (b"AUX_TBT4\0".as_ptr() as *mut u8) as *const u8;
-__t28.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt4.0) };
-__t28.__slate_anon_3 = {
-let mut __t29: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t29.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 12u8 };
-__t29
-};
-__t28
-}, {
-let mut __t30: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t30.name = (b"AUX_TBT5\0".as_ptr() as *mut u8) as *const u8;
-__t30.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_tbt5.0) };
-__t30.__slate_anon_3 = {
-let mut __t31: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t31.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 13u8 };
-__t31
-};
-__t30
-}, {
-let mut __t32: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t32.name = (b"AUX_TBT6\0".as_ptr() as *mut u8) as *const u8;
-__t32.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_tbt6.0) };
-__t32.__slate_anon_3 = {
-let mut __t33: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t33.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 14u8 };
-__t33
-};
-__t32
-}];
+static mut __slate_compound_tgl_power_wells_aux_3: [i915_power_well_instance; 6] = [
+    i915_power_well_instance {
+        name: c"AUX_TBT1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt1.0),
+        __slate_anon_3: {
+            let mut __t13: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t13.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 9u8,
+            };
+            __t13
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt2.0),
+        __slate_anon_3: {
+            let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t14.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 10u8,
+            };
+            __t14
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt3.0),
+        __slate_anon_3: {
+            let mut __t15: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t15.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 11u8,
+            };
+            __t15
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt4.0),
+        __slate_anon_3: {
+            let mut __t16: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t16.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 12u8,
+            };
+            __t16
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT5".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_tbt5.0),
+        __slate_anon_3: {
+            let mut __t17: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t17.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 13u8,
+            };
+            __t17
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT6".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_tbt6.0),
+        __slate_anon_3: {
+            let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t18.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 14u8,
+            };
+            __t18
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_tgl_power_wells_aux_2: i915_power_well_instance_list = {
-let mut __t21: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t21.list = unsafe { core::ptr::addr_of!(__slate_compound_tgl_power_wells_aux_3) as *const i915_power_well_instance };
-__t21.count = ((core::mem::size_of::<[i915_power_well_instance; 6]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_970>() as u64) as i32) as u64) as u8;
-__t21
+    let mut __t12: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t12.list = core::ptr::addr_of!(__slate_compound_tgl_power_wells_aux_3)
+        as *const i915_power_well_instance;
+    __t12.count = ((core::mem::size_of::<[i915_power_well_instance; 6]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_970>() as i32)
+                as u64,
+        ) as u8;
+    __t12
 };
 
-static mut __slate_compound_rkl_pwdoms_pw_4_0: [u32; 4] = [3, 7, 11, 75];
+static mut __slate_compound_rkl_pwdoms_pw_4_0: [u32; 4] = [
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_rkl_pwdoms_pw_3_0: [u32; 14] = [3, 7, 11, 2, 6, 10, 23, 24, 44, 45, 46, 59, 60, 75];
+static mut __slate_compound_rkl_pwdoms_pw_3_0: [u32; 14] = [
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_rkl_pwdoms_dc_off_0: [u32; 17] = [3, 7, 11, 2, 6, 10, 23, 24, 44, 45, 46, 59, 60, 53, 54, 73, 75];
+static mut __slate_compound_rkl_pwdoms_dc_off_0: [u32; 17] = [
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_rkl_power_wells_main_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(rkl_pwdoms_dc_off.0) };
-__t2.id = 11u32;
-__t2
-}];
+static mut __slate_compound_rkl_power_wells_main_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"DC_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(rkl_pwdoms_dc_off.0);
+        __t2.id = SKL_DISP_DC_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_rkl_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1054>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1054>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_rkl_power_wells_main_3: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_3\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(rkl_pwdoms_pw_3.0) }, id: 10u32, __slate_anon_3: {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t5
-} }];
+static mut __slate_compound_rkl_power_wells_main_3: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(rkl_pwdoms_pw_3.0),
+        id: ICL_DISP_PW_3,
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t5
+        },
+    },
+];
 
 static mut __slate_compound_rkl_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1060>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1060>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_rkl_power_wells_main_5: [i915_power_well_instance; 1] = [{
-let mut __t8: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t8.name = (b"PW_4\0".as_ptr() as *mut u8) as *const u8;
-__t8.domain_list = unsafe { core::ptr::addr_of!(rkl_pwdoms_pw_4.0) };
-__t8.__slate_anon_3 = {
-let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t9.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t9
-};
-__t8
-}];
+static mut __slate_compound_rkl_power_wells_main_5: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(rkl_pwdoms_pw_4.0),
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t8
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_rkl_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t7.list = unsafe { core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_5) as *const i915_power_well_instance };
-__t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1069>() as u64) as i32) as u64) as u8;
-__t7
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_rkl_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1069>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_rkl_power_wells_ddi_aux_1: [i915_power_well_instance; 4] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DDI_IO_A\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_a.0) };
-__t2.__slate_anon_3 = {
-let mut __t3: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t3.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 0u8 };
-__t3
-};
-__t2
-}, {
-let mut __t4: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t4.name = (b"DDI_IO_B\0".as_ptr() as *mut u8) as *const u8;
-__t4.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_b.0) };
-__t4.__slate_anon_3 = {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t5
-};
-__t4
-}, {
-let mut __t6: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t6.name = (b"DDI_IO_TC1\0".as_ptr() as *mut u8) as *const u8;
-__t6.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc1.0) };
-__t6.__slate_anon_3 = {
-let mut __t7: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t7.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t7
-};
-__t6
-}, {
-let mut __t8: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t8.name = (b"DDI_IO_TC2\0".as_ptr() as *mut u8) as *const u8;
-__t8.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc2.0) };
-__t8.__slate_anon_3 = {
-let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t9.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t9
-};
-__t8
-}];
+static mut __slate_compound_rkl_power_wells_ddi_aux_1: [i915_power_well_instance; 4] = [
+    i915_power_well_instance {
+        name: c"DDI_IO_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_a.0),
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 0u8,
+            };
+            __t2
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_b.0),
+        __slate_anon_3: {
+            let mut __t3: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t3.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t3
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc1.0),
+        __slate_anon_3: {
+            let mut __t4: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t4.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t4
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc2.0),
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t5
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_rkl_power_wells_ddi_aux_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_rkl_power_wells_ddi_aux_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1081>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_rkl_power_wells_ddi_aux_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1081>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_rkl_power_wells_ddi_aux_3: [i915_power_well_instance; 4] = [{
-let mut __t12: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t12.name = (b"AUX_A\0".as_ptr() as *mut u8) as *const u8;
-__t12.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_a.0) };
-__t12.__slate_anon_3 = {
-let mut __t13: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t13.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 0u8 };
-__t13
-};
-__t12
-}, {
-let mut __t14: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t14.name = (b"AUX_B\0".as_ptr() as *mut u8) as *const u8;
-__t14.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_b.0) };
-__t14.__slate_anon_3 = {
-let mut __t15: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t15.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t15
-};
-__t14
-}, {
-let mut __t16: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t16.name = (b"AUX_USBC1\0".as_ptr() as *mut u8) as *const u8;
-__t16.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc1.0) };
-__t16.__slate_anon_3 = {
-let mut __t17: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t17.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t17
-};
-__t16
-}, {
-let mut __t18: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t18.name = (b"AUX_USBC2\0".as_ptr() as *mut u8) as *const u8;
-__t18.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc2.0) };
-__t18.__slate_anon_3 = {
-let mut __t19: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t19.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t19
-};
-__t18
-}];
+static mut __slate_compound_rkl_power_wells_ddi_aux_3: [i915_power_well_instance; 4] = [
+    i915_power_well_instance {
+        name: c"AUX_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_a.0),
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 0u8,
+            };
+            __t8
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_b.0),
+        __slate_anon_3: {
+            let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t9.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t9
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc1.0),
+        __slate_anon_3: {
+            let mut __t10: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t10.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t10
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc2.0),
+        __slate_anon_3: {
+            let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t11
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_rkl_power_wells_ddi_aux_2: i915_power_well_instance_list = {
-let mut __t11: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t11.list = unsafe { core::ptr::addr_of!(__slate_compound_rkl_power_wells_ddi_aux_3) as *const i915_power_well_instance };
-__t11.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1089>() as u64) as i32) as u64) as u8;
-__t11
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_rkl_power_wells_ddi_aux_3)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1089>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_dg1_pwdoms_pw_3_0: [u32; 16] = [4, 8, 12, 3, 7, 11, 2, 6, 10, 23, 24, 44, 46, 59, 60, 75];
+static mut __slate_compound_dg1_pwdoms_pw_3_0: [u32; 16] = [
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_dg1_pwdoms_dc_off_0: [u32; 20] = [4, 8, 12, 3, 7, 11, 2, 6, 10, 23, 24, 44, 46, 59, 60, 45, 53, 54, 73, 75];
+static mut __slate_compound_dg1_pwdoms_dc_off_0: [u32; 20] = [
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_dg1_pwdoms_pw_2_0: [u32; 17] = [4, 8, 12, 3, 7, 11, 2, 6, 10, 23, 24, 44, 46, 59, 60, 16, 75];
+static mut __slate_compound_dg1_pwdoms_pw_2_0: [u32; 17] = [
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_TRANSCODER_VDSC_PW2,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_dg1_power_wells_main_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(dg1_pwdoms_dc_off.0) };
-__t2.id = 11u32;
-__t2
-}];
+static mut __slate_compound_dg1_power_wells_main_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"DC_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(dg1_pwdoms_dc_off.0);
+        __t2.id = SKL_DISP_DC_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_dg1_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1140>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1140>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_dg1_power_wells_main_3: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_2\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(dg1_pwdoms_pw_2.0) }, id: 9u32, __slate_anon_3: {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t5
-} }];
+static mut __slate_compound_dg1_power_wells_main_3: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(dg1_pwdoms_pw_2.0),
+        id: SKL_DISP_PW_2,
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t5
+        },
+    },
+];
 
 static mut __slate_compound_dg1_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1146>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1146>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_dg1_power_wells_main_5: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_3\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(dg1_pwdoms_pw_3.0) }, id: 10u32, __slate_anon_3: {
-let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t8.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t8
-} }];
+static mut __slate_compound_dg1_power_wells_main_5: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(dg1_pwdoms_pw_3.0),
+        id: ICL_DISP_PW_3,
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t8
+        },
+    },
+];
 
 static mut __slate_compound_dg1_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t7.list = unsafe { core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_5) as *const i915_power_well_instance };
-__t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1154>() as u64) as i32) as u64) as u8;
-__t7
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1154>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_dg1_power_wells_main_7: [i915_power_well_instance; 1] = [{
-let mut __t11: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t11.name = (b"PW_4\0".as_ptr() as *mut u8) as *const u8;
-__t11.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_pw_4.0) };
-__t11.__slate_anon_3 = {
-let mut __t12: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t12.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t12
-};
-__t11
-}];
+static mut __slate_compound_dg1_power_wells_main_7: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_pw_4.0),
+        __slate_anon_3: {
+            let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t11
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_dg1_power_wells_main_6: i915_power_well_instance_list = {
-let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t10.list = unsafe { core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_7) as *const i915_power_well_instance };
-__t10.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1163>() as u64) as i32) as u64) as u8;
-__t10
+    let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t10.list = core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_7)
+        as *const i915_power_well_instance;
+    __t10.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1163>() as i32)
+                as u64,
+        ) as u8;
+    __t10
 };
 
-static mut __slate_compound_dg1_power_wells_main_9: [i915_power_well_instance; 1] = [{
-let mut __t15: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t15.name = (b"PW_5\0".as_ptr() as *mut u8) as *const u8;
-__t15.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_pw_5.0) };
-__t15.__slate_anon_3 = {
-let mut __t16: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t16.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t16
-};
-__t15
-}];
+static mut __slate_compound_dg1_power_wells_main_9: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_5".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_pw_5.0),
+        __slate_anon_3: {
+            let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t14.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t14
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_dg1_power_wells_main_8: i915_power_well_instance_list = {
-let mut __t14: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t14.list = unsafe { core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_9) as *const i915_power_well_instance };
-__t14.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1171>() as u64) as i32) as u64) as u8;
-__t14
+    let mut __t13: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t13.list = core::ptr::addr_of!(__slate_compound_dg1_power_wells_main_9)
+        as *const i915_power_well_instance;
+    __t13.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1171>() as i32)
+                as u64,
+        ) as u8;
+    __t13
 };
 
-static mut __slate_compound_xelpd_pwdoms_pw_d_0: [u32; 4] = [4, 8, 12, 75];
+static mut __slate_compound_xelpd_pwdoms_pw_d_0: [u32; 4] = [
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xelpd_pwdoms_pw_c_0: [u32; 4] = [3, 7, 11, 75];
+static mut __slate_compound_xelpd_pwdoms_pw_c_0: [u32; 4] = [
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xelpd_pwdoms_pw_b_0: [u32; 4] = [2, 6, 10, 75];
+static mut __slate_compound_xelpd_pwdoms_pw_b_0: [u32; 4] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xelpd_pwdoms_pw_a_0: [u32; 3] = [1, 5, 75];
+static mut __slate_compound_xelpd_pwdoms_pw_a_0: [u32; 3] = [
+    POWER_DOMAIN_PIPE_A,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_A,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xelpd_pwdoms_pw_2_0: [u32; 33] = [2, 6, 10, 3, 7, 11, 4, 8, 12, 19, 20, 21, 23, 24, 25, 26, 44, 46, 49, 50, 51, 55, 56, 57, 59, 60, 61, 62, 65, 66, 67, 68, 75];
+static mut __slate_compound_xelpd_pwdoms_pw_2_0: [u32; 33] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_DDI_LANES_E,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_PORT_DDI_LANES_TC3,
+    POWER_DOMAIN_PORT_DDI_LANES_TC4,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_IO_E,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_D,
+    POWER_DOMAIN_AUX_E,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUX_USBC3,
+    POWER_DOMAIN_AUX_USBC4,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xelpd_pwdoms_dc_off_0: [u32; 35] = [19, 20, 21, 23, 24, 25, 26, 44, 46, 49, 50, 51, 55, 56, 57, 59, 60, 61, 62, 65, 66, 67, 68, 3, 7, 11, 4, 8, 12, 41, 45, 53, 54, 73, 75];
+static mut __slate_compound_xelpd_pwdoms_dc_off_0: [u32; 35] = [
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_DDI_LANES_E,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_PORT_DDI_LANES_TC3,
+    POWER_DOMAIN_PORT_DDI_LANES_TC4,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_IO_E,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_D,
+    POWER_DOMAIN_AUX_E,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUX_USBC3,
+    POWER_DOMAIN_AUX_USBC4,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_PORT_DSI,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xelpd_power_wells_dc_off_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_dc_off.0) };
-__t2.id = 11u32;
-__t2
-}];
+static mut __slate_compound_xelpd_power_wells_dc_off_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"DC_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(xelpd_pwdoms_dc_off.0);
+        __t2.id = SKL_DISP_DC_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_xelpd_power_wells_dc_off_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_dc_off_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1303>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_dc_off_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1303>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_xelpd_power_wells_main_1: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_2\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_2.0) }, id: 9u32, __slate_anon_3: {
-let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t2.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t2
-} }];
+static mut __slate_compound_xelpd_power_wells_main_1: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_2.0),
+        id: SKL_DISP_PW_2,
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t2
+        },
+    },
+];
 
 static mut __slate_compound_xelpd_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1313>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1313>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_xelpd_power_wells_main_3: [i915_power_well_instance; 1] = [{
-let mut __t5: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t5.name = (b"PW_A\0".as_ptr() as *mut u8) as *const u8;
-__t5.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_a.0) };
-__t5.__slate_anon_3 = {
-let mut __t6: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t6.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 5u8 };
-__t6
-};
-__t5
-}];
+static mut __slate_compound_xelpd_power_wells_main_3: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_a.0),
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 5u8,
+            };
+            __t5
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpd_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1321>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1321>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_xelpd_power_wells_main_5: [i915_power_well_instance; 1] = [{
-let mut __t9: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t9.name = (b"PW_B\0".as_ptr() as *mut u8) as *const u8;
-__t9.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_b.0) };
-__t9.__slate_anon_3 = {
-let mut __t10: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t10.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 6u8 };
-__t10
-};
-__t9
-}];
+static mut __slate_compound_xelpd_power_wells_main_5: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_b.0),
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 6u8,
+            };
+            __t8
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpd_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t8: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t8.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_5) as *const i915_power_well_instance };
-__t8.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1329>() as u64) as i32) as u64) as u8;
-__t8
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1329>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_xelpd_power_wells_main_7: [i915_power_well_instance; 1] = [{
-let mut __t13: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t13.name = (b"PW_C\0".as_ptr() as *mut u8) as *const u8;
-__t13.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_c.0) };
-__t13.__slate_anon_3 = {
-let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t14.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 7u8 };
-__t14
-};
-__t13
-}];
+static mut __slate_compound_xelpd_power_wells_main_7: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_c.0),
+        __slate_anon_3: {
+            let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 7u8,
+            };
+            __t11
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpd_power_wells_main_6: i915_power_well_instance_list = {
-let mut __t12: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t12.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_7) as *const i915_power_well_instance };
-__t12.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1337>() as u64) as i32) as u64) as u8;
-__t12
+    let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t10.list = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_7)
+        as *const i915_power_well_instance;
+    __t10.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1337>() as i32)
+                as u64,
+        ) as u8;
+    __t10
 };
 
-static mut __slate_compound_xelpd_power_wells_main_9: [i915_power_well_instance; 1] = [{
-let mut __t17: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t17.name = (b"PW_D\0".as_ptr() as *mut u8) as *const u8;
-__t17.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_d.0) };
-__t17.__slate_anon_3 = {
-let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t18.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 8u8 };
-__t18
-};
-__t17
-}];
+static mut __slate_compound_xelpd_power_wells_main_9: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_D".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_d.0),
+        __slate_anon_3: {
+            let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t14.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 8u8,
+            };
+            __t14
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpd_power_wells_main_8: i915_power_well_instance_list = {
-let mut __t16: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t16.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_9) as *const i915_power_well_instance };
-__t16.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1345>() as u64) as i32) as u64) as u8;
-__t16
+    let mut __t13: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t13.list = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_9)
+        as *const i915_power_well_instance;
+    __t13.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1345>() as i32)
+                as u64,
+        ) as u8;
+    __t13
 };
 
-static mut __slate_compound_xelpd_power_wells_main_11: [i915_power_well_instance; 9] = [{
-let mut __t21: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t21.name = (b"DDI_IO_A\0".as_ptr() as *mut u8) as *const u8;
-__t21.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_a.0) };
-__t21.__slate_anon_3 = {
-let mut __t22: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t22.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 0u8 };
-__t22
-};
-__t21
-}, {
-let mut __t23: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t23.name = (b"DDI_IO_B\0".as_ptr() as *mut u8) as *const u8;
-__t23.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_b.0) };
-__t23.__slate_anon_3 = {
-let mut __t24: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t24.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t24
-};
-__t23
-}, {
-let mut __t25: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t25.name = (b"DDI_IO_C\0".as_ptr() as *mut u8) as *const u8;
-__t25.domain_list = unsafe { core::ptr::addr_of!(glk_pwdoms_ddi_io_c.0) };
-__t25.__slate_anon_3 = {
-let mut __t26: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t26.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t26
-};
-__t25
-}, {
-let mut __t27: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t27.name = (b"DDI_IO_D\0".as_ptr() as *mut u8) as *const u8;
-__t27.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_ddi_io_d.0) };
-__t27.__slate_anon_3 = {
-let mut __t28: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t28.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 7u8 };
-__t28
-};
-__t27
-}, {
-let mut __t29: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t29.name = (b"DDI_IO_E\0".as_ptr() as *mut u8) as *const u8;
-__t29.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_ddi_io_e.0) };
-__t29.__slate_anon_3 = {
-let mut __t30: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t30.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 8u8 };
-__t30
-};
-__t29
-}, {
-let mut __t31: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t31.name = (b"DDI_IO_TC1\0".as_ptr() as *mut u8) as *const u8;
-__t31.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc1.0) };
-__t31.__slate_anon_3 = {
-let mut __t32: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t32.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t32
-};
-__t31
-}, {
-let mut __t33: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t33.name = (b"DDI_IO_TC2\0".as_ptr() as *mut u8) as *const u8;
-__t33.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc2.0) };
-__t33.__slate_anon_3 = {
-let mut __t34: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t34.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t34
-};
-__t33
-}, {
-let mut __t35: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t35.name = (b"DDI_IO_TC3\0".as_ptr() as *mut u8) as *const u8;
-__t35.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc3.0) };
-__t35.__slate_anon_3 = {
-let mut __t36: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t36.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 5u8 };
-__t36
-};
-__t35
-}, {
-let mut __t37: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t37.name = (b"DDI_IO_TC4\0".as_ptr() as *mut u8) as *const u8;
-__t37.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc4.0) };
-__t37.__slate_anon_3 = {
-let mut __t38: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t38.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 6u8 };
-__t38
-};
-__t37
-}];
+static mut __slate_compound_xelpd_power_wells_main_11: [i915_power_well_instance; 9] = [
+    i915_power_well_instance {
+        name: c"DDI_IO_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_a.0),
+        __slate_anon_3: {
+            let mut __t17: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t17.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 0u8,
+            };
+            __t17
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_b.0),
+        __slate_anon_3: {
+            let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t18.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t18
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(glk_pwdoms_ddi_io_c.0),
+        __slate_anon_3: {
+            let mut __t19: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t19.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t19
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_D".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_ddi_io_d.0),
+        __slate_anon_3: {
+            let mut __t20: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t20.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 7u8,
+            };
+            __t20
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_E".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_ddi_io_e.0),
+        __slate_anon_3: {
+            let mut __t21: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t21.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 8u8,
+            };
+            __t21
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc1.0),
+        __slate_anon_3: {
+            let mut __t22: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t22.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t22
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc2.0),
+        __slate_anon_3: {
+            let mut __t23: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t23.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t23
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc3.0),
+        __slate_anon_3: {
+            let mut __t24: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t24.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 5u8,
+            };
+            __t24
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"DDI_IO_TC4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_ddi_io_tc4.0),
+        __slate_anon_3: {
+            let mut __t25: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t25.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 6u8,
+            };
+            __t25
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpd_power_wells_main_10: i915_power_well_instance_list = {
-let mut __t20: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t20.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_11) as *const i915_power_well_instance };
-__t20.count = ((core::mem::size_of::<[i915_power_well_instance; 9]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1353>() as u64) as i32) as u64) as u8;
-__t20
+    let mut __t16: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t16.list = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_11)
+        as *const i915_power_well_instance;
+    __t16.count = ((core::mem::size_of::<[i915_power_well_instance; 9]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1353>() as i32)
+                as u64,
+        ) as u8;
+    __t16
 };
 
-static mut __slate_compound_xelpd_power_wells_main_13: [i915_power_well_instance; 5] = [{
-let mut __t41: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t41.name = (b"AUX_A\0".as_ptr() as *mut u8) as *const u8;
-__t41.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_a.0) };
-__t41.__slate_anon_3 = {
-let mut __t42: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t42.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 0u8 };
-__t42
-};
-__t41
-}, {
-let mut __t43: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t43.name = (b"AUX_B\0".as_ptr() as *mut u8) as *const u8;
-__t43.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_b.0) };
-__t43.__slate_anon_3 = {
-let mut __t44: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t44.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t44
-};
-__t43
-}, {
-let mut __t45: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t45.name = (b"AUX_C\0".as_ptr() as *mut u8) as *const u8;
-__t45.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_c.0) };
-__t45.__slate_anon_3 = {
-let mut __t46: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t46.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 2u8 };
-__t46
-};
-__t45
-}, {
-let mut __t47: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t47.name = (b"AUX_D\0".as_ptr() as *mut u8) as *const u8;
-__t47.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_d.0) };
-__t47.__slate_anon_3 = {
-let mut __t48: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t48.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 7u8 };
-__t48
-};
-__t47
-}, {
-let mut __t49: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t49.name = (b"AUX_E\0".as_ptr() as *mut u8) as *const u8;
-__t49.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_e.0) };
-__t49.__slate_anon_3 = {
-let mut __t50: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t50.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 8u8 };
-__t50
-};
-__t49
-}];
+static mut __slate_compound_xelpd_power_wells_main_13: [i915_power_well_instance; 5] = [
+    i915_power_well_instance {
+        name: c"AUX_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_a.0),
+        __slate_anon_3: {
+            let mut __t28: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t28.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 0u8,
+            };
+            __t28
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_b.0),
+        __slate_anon_3: {
+            let mut __t29: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t29.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t29
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_c.0),
+        __slate_anon_3: {
+            let mut __t30: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t30.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 2u8,
+            };
+            __t30
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_D".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_d.0),
+        __slate_anon_3: {
+            let mut __t31: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t31.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 7u8,
+            };
+            __t31
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_E".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_e.0),
+        __slate_anon_3: {
+            let mut __t32: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t32.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 8u8,
+            };
+            __t32
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpd_power_wells_main_12: i915_power_well_instance_list = {
-let mut __t40: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t40.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_13) as *const i915_power_well_instance };
-__t40.count = ((core::mem::size_of::<[i915_power_well_instance; 5]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1366>() as u64) as i32) as u64) as u8;
-__t40
+    let mut __t27: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t27.list = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_13)
+        as *const i915_power_well_instance;
+    __t27.count = ((core::mem::size_of::<[i915_power_well_instance; 5]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1366>() as i32)
+                as u64,
+        ) as u8;
+    __t27
 };
 
-static mut __slate_compound_xelpd_power_wells_main_15: [i915_power_well_instance; 4] = [{
-let mut __t53: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t53.name = (b"AUX_USBC1\0".as_ptr() as *mut u8) as *const u8;
-__t53.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc1.0) };
-__t53.__slate_anon_3 = {
-let mut __t54: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t54.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 3u8 };
-__t54
-};
-__t53
-}, {
-let mut __t55: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t55.name = (b"AUX_USBC2\0".as_ptr() as *mut u8) as *const u8;
-__t55.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc2.0) };
-__t55.__slate_anon_3 = {
-let mut __t56: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t56.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 4u8 };
-__t56
-};
-__t55
-}, {
-let mut __t57: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t57.name = (b"AUX_USBC3\0".as_ptr() as *mut u8) as *const u8;
-__t57.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc3.0) };
-__t57.__slate_anon_3 = {
-let mut __t58: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t58.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 5u8 };
-__t58
-};
-__t57
-}, {
-let mut __t59: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t59.name = (b"AUX_USBC4\0".as_ptr() as *mut u8) as *const u8;
-__t59.domain_list = unsafe { core::ptr::addr_of!(tgl_pwdoms_aux_usbc4.0) };
-__t59.__slate_anon_3 = {
-let mut __t60: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t60.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 6u8 };
-__t60
-};
-__t59
-}];
+static mut __slate_compound_xelpd_power_wells_main_15: [i915_power_well_instance; 4] = [
+    i915_power_well_instance {
+        name: c"AUX_USBC1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc1.0),
+        __slate_anon_3: {
+            let mut __t35: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t35.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 3u8,
+            };
+            __t35
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc2.0),
+        __slate_anon_3: {
+            let mut __t36: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t36.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 4u8,
+            };
+            __t36
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc3.0),
+        __slate_anon_3: {
+            let mut __t37: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t37.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 5u8,
+            };
+            __t37
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_USBC4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(tgl_pwdoms_aux_usbc4.0),
+        __slate_anon_3: {
+            let mut __t38: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t38.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 6u8,
+            };
+            __t38
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpd_power_wells_main_14: i915_power_well_instance_list = {
-let mut __t52: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t52.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_15) as *const i915_power_well_instance };
-__t52.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1376>() as u64) as i32) as u64) as u8;
-__t52
+    let mut __t34: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t34.list = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_15)
+        as *const i915_power_well_instance;
+    __t34.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1376>() as i32)
+                as u64,
+        ) as u8;
+    __t34
 };
 
-static mut __slate_compound_xelpd_power_wells_main_17: [i915_power_well_instance; 4] = [{
-let mut __t63: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t63.name = (b"AUX_TBT1\0".as_ptr() as *mut u8) as *const u8;
-__t63.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt1.0) };
-__t63.__slate_anon_3 = {
-let mut __t64: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t64.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 9u8 };
-__t64
-};
-__t63
-}, {
-let mut __t65: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t65.name = (b"AUX_TBT2\0".as_ptr() as *mut u8) as *const u8;
-__t65.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt2.0) };
-__t65.__slate_anon_3 = {
-let mut __t66: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t66.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 10u8 };
-__t66
-};
-__t65
-}, {
-let mut __t67: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t67.name = (b"AUX_TBT3\0".as_ptr() as *mut u8) as *const u8;
-__t67.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt3.0) };
-__t67.__slate_anon_3 = {
-let mut __t68: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t68.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 11u8 };
-__t68
-};
-__t67
-}, {
-let mut __t69: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t69.name = (b"AUX_TBT4\0".as_ptr() as *mut u8) as *const u8;
-__t69.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_tbt4.0) };
-__t69.__slate_anon_3 = {
-let mut __t70: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t70.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 12u8 };
-__t70
-};
-__t69
-}];
+static mut __slate_compound_xelpd_power_wells_main_17: [i915_power_well_instance; 4] = [
+    i915_power_well_instance {
+        name: c"AUX_TBT1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt1.0),
+        __slate_anon_3: {
+            let mut __t41: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t41.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 9u8,
+            };
+            __t41
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt2.0),
+        __slate_anon_3: {
+            let mut __t42: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t42.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 10u8,
+            };
+            __t42
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt3.0),
+        __slate_anon_3: {
+            let mut __t43: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t43.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 11u8,
+            };
+            __t43
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TBT4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_tbt4.0),
+        __slate_anon_3: {
+            let mut __t44: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t44.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 12u8,
+            };
+            __t44
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpd_power_wells_main_16: i915_power_well_instance_list = {
-let mut __t62: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t62.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_17) as *const i915_power_well_instance };
-__t62.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1387>() as u64) as i32) as u64) as u8;
-__t62
+    let mut __t40: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t40.list = core::ptr::addr_of!(__slate_compound_xelpd_power_wells_main_17)
+        as *const i915_power_well_instance;
+    __t40.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1387>() as i32)
+                as u64,
+        ) as u8;
+    __t40
 };
 
-static mut __slate_compound_xehpd_pwdoms_dc_off_0: [u32; 38] = [2, 6, 10, 3, 7, 11, 4, 8, 12, 19, 20, 21, 23, 24, 25, 26, 44, 46, 49, 50, 51, 55, 56, 57, 59, 60, 61, 62, 65, 66, 67, 68, 41, 45, 53, 54, 73, 75];
+static mut __slate_compound_xehpd_pwdoms_dc_off_0: [u32; 38] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_PORT_DDI_LANES_C,
+    POWER_DOMAIN_PORT_DDI_LANES_D,
+    POWER_DOMAIN_PORT_DDI_LANES_E,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_PORT_DDI_LANES_TC3,
+    POWER_DOMAIN_PORT_DDI_LANES_TC4,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_AUX_IO_C,
+    POWER_DOMAIN_AUX_IO_D,
+    POWER_DOMAIN_AUX_IO_E,
+    POWER_DOMAIN_AUX_C,
+    POWER_DOMAIN_AUX_D,
+    POWER_DOMAIN_AUX_E,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUX_USBC3,
+    POWER_DOMAIN_AUX_USBC4,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_PORT_DSI,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUX_A,
+    POWER_DOMAIN_AUX_B,
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xehpd_power_wells_dc_off_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(xehpd_pwdoms_dc_off.0) };
-__t2.id = 11u32;
-__t2
-}];
+static mut __slate_compound_xehpd_power_wells_dc_off_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"DC_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(xehpd_pwdoms_dc_off.0);
+        __t2.id = SKL_DISP_DC_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_xehpd_power_wells_dc_off_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_xehpd_power_wells_dc_off_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1416>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_xehpd_power_wells_dc_off_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1416>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_xelpdp_pwdoms_pw_2_0: [u32; 16] = [2, 6, 10, 3, 7, 11, 4, 8, 12, 46, 44, 23, 24, 25, 26, 75];
+static mut __slate_compound_xelpdp_pwdoms_pw_2_0: [u32; 16] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_TRANSCODER_B,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_PORT_DDI_LANES_TC3,
+    POWER_DOMAIN_PORT_DDI_LANES_TC4,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xelpdp_pwdoms_aux_tc1_0: [u32; 2] = [59, 65];
+static mut __slate_compound_xelpdp_pwdoms_aux_tc1_0: [u32; 2] = [
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_TBT1,
+];
 
-static mut __slate_compound_xelpdp_pwdoms_aux_tc2_0: [u32; 2] = [60, 66];
+static mut __slate_compound_xelpdp_pwdoms_aux_tc2_0: [u32; 2] = [
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUX_TBT2,
+];
 
-static mut __slate_compound_xelpdp_pwdoms_aux_tc3_0: [u32; 2] = [61, 67];
+static mut __slate_compound_xelpdp_pwdoms_aux_tc3_0: [u32; 2] = [
+    POWER_DOMAIN_AUX_USBC3,
+    POWER_DOMAIN_AUX_TBT3,
+];
 
-static mut __slate_compound_xelpdp_pwdoms_aux_tc4_0: [u32; 2] = [62, 68];
+static mut __slate_compound_xelpdp_pwdoms_aux_tc4_0: [u32; 2] = [
+    POWER_DOMAIN_AUX_USBC4,
+    POWER_DOMAIN_AUX_TBT4,
+];
 
-static mut __slate_compound_xelpdp_power_wells_main_1: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_2\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(xelpdp_pwdoms_pw_2.0) }, id: 9u32, __slate_anon_3: {
-let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t2.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t2
-} }];
+static mut __slate_compound_xelpdp_power_wells_main_1: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpdp_pwdoms_pw_2.0),
+        id: SKL_DISP_PW_2,
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t2
+        },
+    },
+];
 
 static mut __slate_compound_xelpdp_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1469>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1469>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_xelpdp_power_wells_main_3: [i915_power_well_instance; 1] = [{
-let mut __t5: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t5.name = (b"PW_A\0".as_ptr() as *mut u8) as *const u8;
-__t5.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_a.0) };
-__t5.__slate_anon_3 = {
-let mut __t6: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t6.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 5u8 };
-__t6
-};
-__t5
-}];
+static mut __slate_compound_xelpdp_power_wells_main_3: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_a.0),
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 5u8,
+            };
+            __t5
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpdp_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1477>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1477>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_xelpdp_power_wells_main_5: [i915_power_well_instance; 1] = [{
-let mut __t9: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t9.name = (b"PW_B\0".as_ptr() as *mut u8) as *const u8;
-__t9.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_b.0) };
-__t9.__slate_anon_3 = {
-let mut __t10: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t10.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 6u8 };
-__t10
-};
-__t9
-}];
+static mut __slate_compound_xelpdp_power_wells_main_5: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_b.0),
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 6u8,
+            };
+            __t8
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpdp_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t8: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t8.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_5) as *const i915_power_well_instance };
-__t8.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1485>() as u64) as i32) as u64) as u8;
-__t8
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1485>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_xelpdp_power_wells_main_7: [i915_power_well_instance; 1] = [{
-let mut __t13: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t13.name = (b"PW_C\0".as_ptr() as *mut u8) as *const u8;
-__t13.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_c.0) };
-__t13.__slate_anon_3 = {
-let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t14.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 7u8 };
-__t14
-};
-__t13
-}];
+static mut __slate_compound_xelpdp_power_wells_main_7: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_c.0),
+        __slate_anon_3: {
+            let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 7u8,
+            };
+            __t11
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpdp_power_wells_main_6: i915_power_well_instance_list = {
-let mut __t12: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t12.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_7) as *const i915_power_well_instance };
-__t12.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1493>() as u64) as i32) as u64) as u8;
-__t12
+    let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t10.list = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_7)
+        as *const i915_power_well_instance;
+    __t10.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1493>() as i32)
+                as u64,
+        ) as u8;
+    __t10
 };
 
-static mut __slate_compound_xelpdp_power_wells_main_9: [i915_power_well_instance; 1] = [{
-let mut __t17: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t17.name = (b"PW_D\0".as_ptr() as *mut u8) as *const u8;
-__t17.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_d.0) };
-__t17.__slate_anon_3 = {
-let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t18.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 8u8 };
-__t18
-};
-__t17
-}];
+static mut __slate_compound_xelpdp_power_wells_main_9: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_D".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_d.0),
+        __slate_anon_3: {
+            let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t14.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 8u8,
+            };
+            __t14
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpdp_power_wells_main_8: i915_power_well_instance_list = {
-let mut __t16: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t16.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_9) as *const i915_power_well_instance };
-__t16.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1501>() as u64) as i32) as u64) as u8;
-__t16
+    let mut __t13: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t13.list = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_main_9)
+        as *const i915_power_well_instance;
+    __t13.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1501>() as i32)
+                as u64,
+        ) as u8;
+    __t13
 };
 
-static mut __slate_compound_xelpdp_power_wells_aux_1: [i915_power_well_instance; 6] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"AUX_A\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_a.0) };
-__t2.__slate_anon_3 = {
-let mut __t3: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t3.xelpdp = __SlateRecord_intel_display_power_well_h_84 { aux_ch: 0u8 };
-__t3
-};
-__t2
-}, {
-let mut __t4: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t4.name = (b"AUX_B\0".as_ptr() as *mut u8) as *const u8;
-__t4.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_b.0) };
-__t4.__slate_anon_3 = {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.xelpdp = __SlateRecord_intel_display_power_well_h_84 { aux_ch: 1u8 };
-__t5
-};
-__t4
-}, {
-let mut __t6: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t6.name = (b"AUX_TC1\0".as_ptr() as *mut u8) as *const u8;
-__t6.domain_list = unsafe { core::ptr::addr_of!(xelpdp_pwdoms_aux_tc1.0) };
-__t6.__slate_anon_3 = {
-let mut __t7: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t7.xelpdp = __SlateRecord_intel_display_power_well_h_84 { aux_ch: 3u8 };
-__t7
-};
-__t6
-}, {
-let mut __t8: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t8.name = (b"AUX_TC2\0".as_ptr() as *mut u8) as *const u8;
-__t8.domain_list = unsafe { core::ptr::addr_of!(xelpdp_pwdoms_aux_tc2.0) };
-__t8.__slate_anon_3 = {
-let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t9.xelpdp = __SlateRecord_intel_display_power_well_h_84 { aux_ch: 4u8 };
-__t9
-};
-__t8
-}, {
-let mut __t10: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t10.name = (b"AUX_TC3\0".as_ptr() as *mut u8) as *const u8;
-__t10.domain_list = unsafe { core::ptr::addr_of!(xelpdp_pwdoms_aux_tc3.0) };
-__t10.__slate_anon_3 = {
-let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t11.xelpdp = __SlateRecord_intel_display_power_well_h_84 { aux_ch: 5u8 };
-__t11
-};
-__t10
-}, {
-let mut __t12: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t12.name = (b"AUX_TC4\0".as_ptr() as *mut u8) as *const u8;
-__t12.domain_list = unsafe { core::ptr::addr_of!(xelpdp_pwdoms_aux_tc4.0) };
-__t12.__slate_anon_3 = {
-let mut __t13: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t13.xelpdp = __SlateRecord_intel_display_power_well_h_84 { aux_ch: 6u8 };
-__t13
-};
-__t12
-}];
+static mut __slate_compound_xelpdp_power_wells_aux_1: [i915_power_well_instance; 6] = [
+    i915_power_well_instance {
+        name: c"AUX_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_a.0),
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.xelpdp = __SlateRecord_intel_display_power_well_h_84 {
+                aux_ch: AUX_CH_A as u8,
+            };
+            __t2
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_b.0),
+        __slate_anon_3: {
+            let mut __t3: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t3.xelpdp = __SlateRecord_intel_display_power_well_h_84 {
+                aux_ch: AUX_CH_B as u8,
+            };
+            __t3
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TC1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpdp_pwdoms_aux_tc1.0),
+        __slate_anon_3: {
+            let mut __t4: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t4.xelpdp = __SlateRecord_intel_display_power_well_h_84 {
+                aux_ch: AUX_CH_USBC1 as u8,
+            };
+            __t4
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TC2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpdp_pwdoms_aux_tc2.0),
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.xelpdp = __SlateRecord_intel_display_power_well_h_84 {
+                aux_ch: AUX_CH_USBC2 as u8,
+            };
+            __t5
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TC3".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpdp_pwdoms_aux_tc3.0),
+        __slate_anon_3: {
+            let mut __t6: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t6.xelpdp = __SlateRecord_intel_display_power_well_h_84 {
+                aux_ch: AUX_CH_USBC3 as u8,
+            };
+            __t6
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TC4".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpdp_pwdoms_aux_tc4.0),
+        __slate_anon_3: {
+            let mut __t7: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t7.xelpdp = __SlateRecord_intel_display_power_well_h_84 {
+                aux_ch: AUX_CH_USBC4 as u8,
+            };
+            __t7
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xelpdp_power_wells_aux_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_aux_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 6]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1513>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_xelpdp_power_wells_aux_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 6]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1513>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_xe2lpd_pwdoms_pica_tc_0: [u32; 13] = [23, 24, 25, 26, 59, 60, 61, 62, 65, 66, 67, 68, 75];
+static mut __slate_compound_xe2lpd_pwdoms_pica_tc_0: [u32; 13] = [
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_PORT_DDI_LANES_TC3,
+    POWER_DOMAIN_PORT_DDI_LANES_TC4,
+    POWER_DOMAIN_AUX_USBC1,
+    POWER_DOMAIN_AUX_USBC2,
+    POWER_DOMAIN_AUX_USBC3,
+    POWER_DOMAIN_AUX_USBC4,
+    POWER_DOMAIN_AUX_TBT1,
+    POWER_DOMAIN_AUX_TBT2,
+    POWER_DOMAIN_AUX_TBT3,
+    POWER_DOMAIN_AUX_TBT4,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xe2lpd_power_wells_pica_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"PICA_TC\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(xe2lpd_pwdoms_pica_tc.0) };
-__t2.id = 0u32;
-__t2
-}];
+static mut __slate_compound_xe2lpd_power_wells_pica_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"PICA_TC".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(xe2lpd_pwdoms_pica_tc.0);
+        __t2.id = DISP_PW_ID_NONE;
+        __t2
+    },
+];
 
 static mut __slate_compound_xe2lpd_power_wells_pica_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_xe2lpd_power_wells_pica_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1550>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_xe2lpd_power_wells_pica_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1550>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_xe2lpd_pwdoms_dc_off_0: [u32; 9] = [73, 3, 7, 11, 4, 8, 12, 45, 75];
+static mut __slate_compound_xe2lpd_pwdoms_dc_off_0: [u32; 9] = [
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xe2lpd_power_wells_dcoff_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(xe2lpd_pwdoms_dc_off.0) };
-__t2.id = 11u32;
-__t2
-}];
+static mut __slate_compound_xe2lpd_power_wells_dcoff_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"DC_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(xe2lpd_pwdoms_dc_off.0);
+        __t2.id = SKL_DISP_DC_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_xe2lpd_power_wells_dcoff_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_xe2lpd_power_wells_dcoff_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1567>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_xe2lpd_power_wells_dcoff_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1567>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_xe3lpd_pwdoms_pw_2_0: [u32; 12] = [3, 7, 4, 8, 11, 12, 44, 23, 24, 25, 26, 75];
+static mut __slate_compound_xe3lpd_pwdoms_pw_2_0: [u32; 12] = [
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_PORT_DDI_LANES_TC3,
+    POWER_DOMAIN_PORT_DDI_LANES_TC4,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xe3lpd_pwdoms_pw_b_0: [u32; 3] = [2, 6, 75];
+static mut __slate_compound_xe3lpd_pwdoms_pw_b_0: [u32; 3] = [
+    POWER_DOMAIN_PIPE_B,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_B,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xe3lpd_pwdoms_pw_c_0: [u32; 3] = [3, 7, 75];
+static mut __slate_compound_xe3lpd_pwdoms_pw_c_0: [u32; 3] = [
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xe3lpd_pwdoms_pw_d_0: [u32; 3] = [4, 8, 75];
+static mut __slate_compound_xe3lpd_pwdoms_pw_d_0: [u32; 3] = [
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xe3lpd_power_wells_main_1: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_2\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(xe3lpd_pwdoms_pw_2.0) }, id: 9u32, __slate_anon_3: {
-let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t2.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t2
-} }];
+static mut __slate_compound_xe3lpd_power_wells_main_1: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xe3lpd_pwdoms_pw_2.0),
+        id: SKL_DISP_PW_2,
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t2
+        },
+    },
+];
 
 static mut __slate_compound_xe3lpd_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1635>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1635>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_xe3lpd_power_wells_main_3: [i915_power_well_instance; 1] = [{
-let mut __t5: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t5.name = (b"PW_A\0".as_ptr() as *mut u8) as *const u8;
-__t5.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_a.0) };
-__t5.__slate_anon_3 = {
-let mut __t6: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t6.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 5u8 };
-__t6
-};
-__t5
-}];
+static mut __slate_compound_xe3lpd_power_wells_main_3: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_a.0),
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 5u8,
+            };
+            __t5
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xe3lpd_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1643>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1643>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_xe3lpd_power_wells_main_5: [i915_power_well_instance; 1] = [{
-let mut __t9: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t9.name = (b"PW_B\0".as_ptr() as *mut u8) as *const u8;
-__t9.domain_list = unsafe { core::ptr::addr_of!(xe3lpd_pwdoms_pw_b.0) };
-__t9.__slate_anon_3 = {
-let mut __t10: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t10.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 6u8 };
-__t10
-};
-__t9
-}];
+static mut __slate_compound_xe3lpd_power_wells_main_5: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xe3lpd_pwdoms_pw_b.0),
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 6u8,
+            };
+            __t8
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xe3lpd_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t8: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t8.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_5) as *const i915_power_well_instance };
-__t8.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1651>() as u64) as i32) as u64) as u8;
-__t8
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1651>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_xe3lpd_power_wells_main_7: [i915_power_well_instance; 1] = [{
-let mut __t13: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t13.name = (b"PW_C\0".as_ptr() as *mut u8) as *const u8;
-__t13.domain_list = unsafe { core::ptr::addr_of!(xe3lpd_pwdoms_pw_c.0) };
-__t13.__slate_anon_3 = {
-let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t14.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 7u8 };
-__t14
-};
-__t13
-}];
+static mut __slate_compound_xe3lpd_power_wells_main_7: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xe3lpd_pwdoms_pw_c.0),
+        __slate_anon_3: {
+            let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 7u8,
+            };
+            __t11
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xe3lpd_power_wells_main_6: i915_power_well_instance_list = {
-let mut __t12: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t12.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_7) as *const i915_power_well_instance };
-__t12.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1659>() as u64) as i32) as u64) as u8;
-__t12
+    let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t10.list = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_7)
+        as *const i915_power_well_instance;
+    __t10.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1659>() as i32)
+                as u64,
+        ) as u8;
+    __t10
 };
 
-static mut __slate_compound_xe3lpd_power_wells_main_9: [i915_power_well_instance; 1] = [{
-let mut __t17: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t17.name = (b"PW_D\0".as_ptr() as *mut u8) as *const u8;
-__t17.domain_list = unsafe { core::ptr::addr_of!(xe3lpd_pwdoms_pw_d.0) };
-__t17.__slate_anon_3 = {
-let mut __t18: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t18.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 8u8 };
-__t18
-};
-__t17
-}];
+static mut __slate_compound_xe3lpd_power_wells_main_9: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_D".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xe3lpd_pwdoms_pw_d.0),
+        __slate_anon_3: {
+            let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t14.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 8u8,
+            };
+            __t14
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_xe3lpd_power_wells_main_8: i915_power_well_instance_list = {
-let mut __t16: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t16.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_9) as *const i915_power_well_instance };
-__t16.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1667>() as u64) as i32) as u64) as u8;
-__t16
+    let mut __t13: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t13.list = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_main_9)
+        as *const i915_power_well_instance;
+    __t13.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1667>() as i32)
+                as u64,
+        ) as u8;
+    __t13
 };
 
-static mut __slate_compound_xe3lpd_pwdoms_dc_off_0: [u32; 19] = [73, 3, 7, 4, 8, 11, 12, 44, 23, 24, 25, 26, 3, 7, 4, 8, 45, 46, 75];
+static mut __slate_compound_xe3lpd_pwdoms_dc_off_0: [u32; 19] = [
+    POWER_DOMAIN_DC_OFF,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_TRANSCODER_C,
+    POWER_DOMAIN_TRANSCODER_D,
+    POWER_DOMAIN_VGA,
+    POWER_DOMAIN_PORT_DDI_LANES_TC1,
+    POWER_DOMAIN_PORT_DDI_LANES_TC2,
+    POWER_DOMAIN_PORT_DDI_LANES_TC3,
+    POWER_DOMAIN_PORT_DDI_LANES_TC4,
+    POWER_DOMAIN_PIPE_C,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_C,
+    POWER_DOMAIN_PIPE_D,
+    POWER_DOMAIN_PIPE_PANEL_FITTER_D,
+    POWER_DOMAIN_AUDIO_MMIO,
+    POWER_DOMAIN_AUDIO_PLAYBACK,
+    POWER_DOMAIN_INIT,
+];
 
-static mut __slate_compound_xe3lpd_power_wells_dcoff_1: [i915_power_well_instance; 1] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"DC_off\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(xe3lpd_pwdoms_dc_off.0) };
-__t2.id = 11u32;
-__t2
-}];
+static mut __slate_compound_xe3lpd_power_wells_dcoff_1: [i915_power_well_instance; 1] = [
+    {
+        let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
+        __t2.name = c"DC_off".as_ptr() as *const u8;
+        __t2.domain_list = core::ptr::addr_of!(xe3lpd_pwdoms_dc_off.0);
+        __t2.id = SKL_DISP_DC_OFF;
+        __t2
+    },
+];
 
 static mut __slate_compound_xe3lpd_power_wells_dcoff_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_dcoff_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1688>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_xe3lpd_power_wells_dcoff_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1688>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_wcl_power_wells_main_1: [i915_power_well_instance; 1] = [i915_power_well_instance { name: (b"PW_2\0".as_ptr() as *mut u8) as *const u8, domain_list: unsafe { core::ptr::addr_of!(xe3lpd_pwdoms_pw_2.0) }, id: 9u32, __slate_anon_3: {
-let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t2.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 1u8 };
-__t2
-} }];
+static mut __slate_compound_wcl_power_wells_main_1: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xe3lpd_pwdoms_pw_2.0),
+        id: SKL_DISP_PW_2,
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 1u8,
+            };
+            __t2
+        },
+    },
+];
 
 static mut __slate_compound_wcl_power_wells_main_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1707>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1707>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static mut __slate_compound_wcl_power_wells_main_3: [i915_power_well_instance; 1] = [{
-let mut __t5: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t5.name = (b"PW_A\0".as_ptr() as *mut u8) as *const u8;
-__t5.domain_list = unsafe { core::ptr::addr_of!(xelpd_pwdoms_pw_a.0) };
-__t5.__slate_anon_3 = {
-let mut __t6: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t6.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 5u8 };
-__t6
-};
-__t5
-}];
+static mut __slate_compound_wcl_power_wells_main_3: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpd_pwdoms_pw_a.0),
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 5u8,
+            };
+            __t5
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_wcl_power_wells_main_2: i915_power_well_instance_list = {
-let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t4.list = unsafe { core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_3) as *const i915_power_well_instance };
-__t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1715>() as u64) as i32) as u64) as u8;
-__t4
+    let mut __t4: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t4.list = core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_3)
+        as *const i915_power_well_instance;
+    __t4.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1715>() as i32)
+                as u64,
+        ) as u8;
+    __t4
 };
 
-static mut __slate_compound_wcl_power_wells_main_5: [i915_power_well_instance; 1] = [{
-let mut __t9: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t9.name = (b"PW_B\0".as_ptr() as *mut u8) as *const u8;
-__t9.domain_list = unsafe { core::ptr::addr_of!(xe3lpd_pwdoms_pw_b.0) };
-__t9.__slate_anon_3 = {
-let mut __t10: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t10.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 6u8 };
-__t10
-};
-__t9
-}];
+static mut __slate_compound_wcl_power_wells_main_5: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xe3lpd_pwdoms_pw_b.0),
+        __slate_anon_3: {
+            let mut __t8: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 6u8,
+            };
+            __t8
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_wcl_power_wells_main_4: i915_power_well_instance_list = {
-let mut __t8: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t8.list = unsafe { core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_5) as *const i915_power_well_instance };
-__t8.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1723>() as u64) as i32) as u64) as u8;
-__t8
+    let mut __t7: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t7.list = core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_5)
+        as *const i915_power_well_instance;
+    __t7.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1723>() as i32)
+                as u64,
+        ) as u8;
+    __t7
 };
 
-static mut __slate_compound_wcl_power_wells_main_7: [i915_power_well_instance; 1] = [{
-let mut __t13: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t13.name = (b"PW_C\0".as_ptr() as *mut u8) as *const u8;
-__t13.domain_list = unsafe { core::ptr::addr_of!(xe3lpd_pwdoms_pw_c.0) };
-__t13.__slate_anon_3 = {
-let mut __t14: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t14.hsw = __SlateRecord_intel_display_power_well_h_77 { idx: 7u8 };
-__t14
-};
-__t13
-}];
+static mut __slate_compound_wcl_power_wells_main_7: [i915_power_well_instance; 1] = [
+    i915_power_well_instance {
+        name: c"PW_C".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xe3lpd_pwdoms_pw_c.0),
+        __slate_anon_3: {
+            let mut __t11: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.hsw = __SlateRecord_intel_display_power_well_h_77 {
+                idx: 7u8,
+            };
+            __t11
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_wcl_power_wells_main_6: i915_power_well_instance_list = {
-let mut __t12: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t12.list = unsafe { core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_7) as *const i915_power_well_instance };
-__t12.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1731>() as u64) as i32) as u64) as u8;
-__t12
+    let mut __t10: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t10.list = core::ptr::addr_of!(__slate_compound_wcl_power_wells_main_7)
+        as *const i915_power_well_instance;
+    __t10.count = ((core::mem::size_of::<[i915_power_well_instance; 1]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1731>() as i32)
+                as u64,
+        ) as u8;
+    __t10
 };
 
-static mut __slate_compound_wcl_power_wells_aux_1: [i915_power_well_instance; 4] = [{
-let mut __t2: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t2.name = (b"AUX_A\0".as_ptr() as *mut u8) as *const u8;
-__t2.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_a.0) };
-__t2.__slate_anon_3 = {
-let mut __t3: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t3.xelpdp = __SlateRecord_intel_display_power_well_h_84 { aux_ch: 0u8 };
-__t3
-};
-__t2
-}, {
-let mut __t4: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t4.name = (b"AUX_B\0".as_ptr() as *mut u8) as *const u8;
-__t4.domain_list = unsafe { core::ptr::addr_of!(icl_pwdoms_aux_b.0) };
-__t4.__slate_anon_3 = {
-let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t5.xelpdp = __SlateRecord_intel_display_power_well_h_84 { aux_ch: 1u8 };
-__t5
-};
-__t4
-}, {
-let mut __t6: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t6.name = (b"AUX_TC1\0".as_ptr() as *mut u8) as *const u8;
-__t6.domain_list = unsafe { core::ptr::addr_of!(xelpdp_pwdoms_aux_tc1.0) };
-__t6.__slate_anon_3 = {
-let mut __t7: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t7.xelpdp = __SlateRecord_intel_display_power_well_h_84 { aux_ch: 3u8 };
-__t7
-};
-__t6
-}, {
-let mut __t8: i915_power_well_instance = unsafe { core::mem::zeroed() };
-__t8.name = (b"AUX_TC2\0".as_ptr() as *mut u8) as *const u8;
-__t8.domain_list = unsafe { core::ptr::addr_of!(xelpdp_pwdoms_aux_tc2.0) };
-__t8.__slate_anon_3 = {
-let mut __t9: __SlateRecord_intel_display_power_well_h_66 = unsafe { core::mem::zeroed() };
-__t9.xelpdp = __SlateRecord_intel_display_power_well_h_84 { aux_ch: 4u8 };
-__t9
-};
-__t8
-}];
+static mut __slate_compound_wcl_power_wells_aux_1: [i915_power_well_instance; 4] = [
+    i915_power_well_instance {
+        name: c"AUX_A".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_a.0),
+        __slate_anon_3: {
+            let mut __t2: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.xelpdp = __SlateRecord_intel_display_power_well_h_84 {
+                aux_ch: AUX_CH_A as u8,
+            };
+            __t2
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_B".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(icl_pwdoms_aux_b.0),
+        __slate_anon_3: {
+            let mut __t3: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t3.xelpdp = __SlateRecord_intel_display_power_well_h_84 {
+                aux_ch: AUX_CH_B as u8,
+            };
+            __t3
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TC1".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpdp_pwdoms_aux_tc1.0),
+        __slate_anon_3: {
+            let mut __t4: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t4.xelpdp = __SlateRecord_intel_display_power_well_h_84 {
+                aux_ch: AUX_CH_USBC1 as u8,
+            };
+            __t4
+        },
+        ..i915_power_well_instance::ZERO
+    },
+    i915_power_well_instance {
+        name: c"AUX_TC2".as_ptr() as *const u8,
+        domain_list: core::ptr::addr_of!(xelpdp_pwdoms_aux_tc2.0),
+        __slate_anon_3: {
+            let mut __t5: __SlateRecord_intel_display_power_well_h_66 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.xelpdp = __SlateRecord_intel_display_power_well_h_84 {
+                aux_ch: AUX_CH_USBC2 as u8,
+            };
+            __t5
+        },
+        ..i915_power_well_instance::ZERO
+    },
+];
 
 static mut __slate_compound_wcl_power_wells_aux_0: i915_power_well_instance_list = {
-let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
-__t1.list = unsafe { core::ptr::addr_of!(__slate_compound_wcl_power_wells_aux_1) as *const i915_power_well_instance };
-__t1.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64) / (core::mem::size_of::<i915_power_well_instance>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1743>() as u64) as i32) as u64) as u8;
-__t1
+    let mut __t1: i915_power_well_instance_list = unsafe { core::mem::zeroed() };
+    __t1.list = core::ptr::addr_of!(__slate_compound_wcl_power_wells_aux_1)
+        as *const i915_power_well_instance;
+    __t1.count = ((core::mem::size_of::<[i915_power_well_instance; 4]>() as u64)
+            / (core::mem::size_of::<i915_power_well_instance>() as u64))
+        .wrapping_add(
+            (core::mem::size_of::<__SlateRecord_intel_display_power_map_c_1743>() as i32)
+                as u64,
+        ) as u8;
+    __t1
 };
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string___set_power_wells_23: [u8; 16] = *b"%s %s: [drm] %s\0";
+static __slate_asm_string___set_power_wells_12: [u8; 16] = *b"%s %s: [drm] %s\0";
 
-static __slate_asm_string___set_power_wells_24: [u8; 84] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_display_power_map.c\0";
+static __slate_asm_string___set_power_wells_13: [u8; 84] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_display_power_map.c\0";
 
-static __slate_asm_string___set_power_wells_32: [u8; 16] = *b"%s %s: [drm] %s\0";
+static __slate_asm_string___set_power_wells_17: [u8; 16] = *b"%s %s: [drm] %s\0";
 
-static __slate_asm_string___set_power_wells_33: [u8; 84] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_display_power_map.c\0";
+static __slate_asm_string___set_power_wells_18: [u8; 84] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_display_power_map.c\0";
 
-static __slate_asm_string___set_power_wells_38: [u8; 16] = *b"%s %s: [drm] %s\0";
+static __slate_asm_string___set_power_wells_21: [u8; 16] = *b"%s %s: [drm] %s\0";
 
-static __slate_asm_string___set_power_wells_39: [u8; 84] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_display_power_map.c\0";
+static __slate_asm_string___set_power_wells_22: [u8; 84] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/i915/display/intel_display_power_map.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

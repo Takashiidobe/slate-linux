@@ -2375,40 +2375,49 @@
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn drm_dp_aux_dev_init() -> i32 {
-0
+    0
 }
 
-fn drm_dp_aux_dev_exit() {
-}
+fn drm_dp_aux_dev_exit() {}
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_441: [u8; 58] = [100, 114, 109, 95, 100, 105, 115, 112, 108, 97, 121, 95, 104, 101, 108, 112, 101, 114, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 68, 82, 77, 32, 100, 105, 115, 112, 108, 97, 121, 32, 97, 100, 97, 112, 116, 101, 114, 32, 104, 101, 108, 112, 101, 114, 0];
+static __UNIQUE_ID_modinfo_441: [u8; 58] = *b"drm_display_helper.description=DRM display adapter helper\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_442: [u8; 67] = [100, 114, 109, 95, 100, 105, 115, 112, 108, 97, 121, 95, 104, 101, 108, 112, 101, 114, 46, 102, 105, 108, 101, 61, 100, 114, 105, 118, 101, 114, 115, 47, 103, 112, 117, 47, 100, 114, 109, 47, 100, 105, 115, 112, 108, 97, 121, 47, 100, 114, 109, 95, 100, 105, 115, 112, 108, 97, 121, 95, 104, 101, 108, 112, 101, 114, 0];
+static __UNIQUE_ID_modinfo_442: [u8; 67] = *b"drm_display_helper.file=drivers/gpu/drm/display/drm_display_helper\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 53] = [100, 114, 109, 95, 100, 105, 115, 112, 108, 97, 121, 95, 104, 101, 108, 112, 101, 114, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 32, 97, 110, 100, 32, 97, 100, 100, 105, 116, 105, 111, 110, 97, 108, 32, 114, 105, 103, 104, 116, 115, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 53] = *b"drm_display_helper.license=GPL and additional rights\0";
 
-core::arch::global_asm!(".section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_drm_display_helper__444_21_drm_display_helper_module_init6:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym drm_display_helper_module_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_drm_display_helper__444_21_drm_display_helper_module_init6:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym drm_display_helper_module_init,
+    options(att_syntax),
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn drm_display_helper_module_init() -> i32 {
-drm_dp_aux_dev_init()
+    drm_dp_aux_dev_init()
 }
 
 #[unsafe(link_section = ".exit.text")]
 extern "C" fn drm_display_helper_module_exit() {
-// Call exit functions from specific dp helpers here
-drm_dp_aux_dev_exit();
+    // Call exit functions from specific dp helpers here
+    drm_dp_aux_dev_exit();
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_display_helper_module_init_445: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(drm_display_helper_module_init)) };
+static mut __UNIQUE_ID_addressable_drm_display_helper_module_init_445: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(drm_display_helper_module_init),
+    )
+};
 
 #[unsafe(link_section = ".exitcall.exit")]
-static mut __exitcall_drm_display_helper_module_exit: Option<unsafe extern "C" fn()> = Some(drm_display_helper_module_exit);
+static mut __exitcall_drm_display_helper_module_exit: Option<unsafe extern "C" fn()> = Some(
+    drm_display_helper_module_exit,
+);

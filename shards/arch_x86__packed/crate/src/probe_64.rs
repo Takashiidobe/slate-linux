@@ -2355,7 +2355,6 @@ struct cpumask {
     bits: [u64; 1],
 }
 
-
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
 //
@@ -2394,7 +2393,6 @@ struct apic {
     name: *mut u8,
 }
 
-
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits12U0 {
@@ -2415,32 +2413,34 @@ mod __slate_bits {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn x86_64_probe_apic() {
-let mut drv: *mut *mut apic = unsafe { core::mem::zeroed() };
-unsafe { enable_IR_x2apic() };
-drv = unsafe { core::ptr::addr_of_mut!(__apicdrivers) as *mut *mut apic };
-while drv < unsafe { core::ptr::addr_of_mut!(__apicdrivers_end) as *mut *mut apic } {
-let __v0: bool = (unsafe { (*(*drv)).probe }) != None && (unsafe { unsafe { (*(*drv)).probe }.unwrap()() }) != 0;
-if __v0 {
-unsafe { apic_install_driver(*drv) };
-break;
-}
-let __v2: *mut *mut apic = drv;
-drv = __v2.wrapping_offset(1 as isize);
-}
+    let mut drv: *mut *mut apic = core::ptr::null_mut();
+    unsafe { enable_IR_x2apic() };
+    drv = core::ptr::addr_of_mut!(__apicdrivers) as *mut *mut apic;
+    while drv < (core::ptr::addr_of_mut!(__apicdrivers_end) as *mut *mut apic) {
+        if (unsafe { (*(*drv)).probe }) != None
+            && (unsafe { (*(*drv)).probe.unwrap()() }) != 0 {
+            unsafe { apic_install_driver(*drv) };
+            break;
+        }
+        drv = drv.wrapping_offset(1 as isize);
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn default_acpi_madt_oem_check(oem_id: *mut u8, oem_table_id: *mut u8) -> i32 {
-let mut drv: *mut *mut apic = unsafe { core::mem::zeroed() };
-drv = unsafe { core::ptr::addr_of_mut!(__apicdrivers) as *mut *mut apic };
-while drv < unsafe { core::ptr::addr_of_mut!(__apicdrivers_end) as *mut *mut apic } {
-if (unsafe { unsafe { (*(*drv)).acpi_madt_oem_check }.unwrap()(oem_id, oem_table_id) }) != 0 {
-unsafe { apic_install_driver(*drv) };
-return 1;
-}
-let __v1: *mut *mut apic = drv;
-drv = __v1.wrapping_offset(1 as isize);
-}
-0
+extern "C" fn default_acpi_madt_oem_check(
+    oem_id: *mut u8,
+    oem_table_id: *mut u8,
+) -> i32 {
+    let mut drv: *mut *mut apic = core::ptr::null_mut();
+    drv = core::ptr::addr_of_mut!(__apicdrivers) as *mut *mut apic;
+    while drv < (core::ptr::addr_of_mut!(__apicdrivers_end) as *mut *mut apic) {
+        if (unsafe { (*(*drv)).acpi_madt_oem_check.unwrap()(oem_id, oem_table_id) })
+            != 0 {
+            unsafe { apic_install_driver(*drv) };
+            return 1;
+        }
+        drv = drv.wrapping_offset(1 as isize);
+    }
+    0
 }

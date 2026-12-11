@@ -1867,7 +1867,6 @@
 // No space left on device
 // Math result not representable
 // Message too long
-// Operation not supported on transport endpoint
 // Network is unreachable
 // No buffer space available
 // Memory page has hardware error
@@ -2777,8 +2776,6 @@
 // == READ
 // Implementation specific max size
 // Unix domain sockets
-// Internet IP Protocol
-// IP version 6
 // Bluetooth sockets
 // vSockets
 // Nonblocking io
@@ -7020,10 +7017,16 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const AF_INET6: i32 = 10i32;
+
+const AF_INET: i32 = 2i32;
+
+const EOPNOTSUPP: i32 = 95i32;
+
 macro_rules! NLA_ALIGN {
-($len:expr) => {
-$len.wrapping_add(4).wrapping_sub(1) & 18446744073709551612u64
-};
+    ($len:expr) => {
+        $len.wrapping_add(4).wrapping_sub(1) & (!4i32.wrapping_sub(1i32) as u64)
+    };
 }
 
 unsafe extern "C" {
@@ -7041,7 +7044,6 @@ struct nlattr {
     nla_len: u16,
     nla_type: u16,
 }
-
 
 // nla_type (16 bits)
 // | N | O | Attribute Type                |
@@ -7063,7 +7065,6 @@ struct netlink_ext_ack {
     _msg_buf: [u8; 80],
 }
 
-
 // Always use this macro, this allows later putting the
 // message into a separate section or such for things
 // like translation or listing all possible messages.
@@ -7075,14 +7076,12 @@ struct netlink_range_validation {
     max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netlink_range_validation_signed {
     min: i64,
     max: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7092,7 +7091,6 @@ struct nla_policy {
     len: u16,
     __slate_anon_3: __SlateRecord_netlink_h_350,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7108,7 +7106,6 @@ union __SlateRecord_netlink_h_350 {
     validate: Option<unsafe extern "C" fn(*const nlattr, *mut netlink_ext_ack) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_netlink_h_381 {
@@ -7116,63 +7113,71 @@ struct __SlateRecord_netlink_h_381 {
     max: i16,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn nla_data(nla: *const nlattr) -> *mut () {
-(nla as *mut u8).wrapping_offset((NLA_ALIGN!(core::mem::size_of::<nlattr>() as u64) as i32) as isize) as *mut ()
+    (nla as *mut u8)
+        .wrapping_offset(
+            (NLA_ALIGN!(core::mem::size_of::<nlattr>() as u64) as i32) as isize,
+        ) as *mut ()
 }
 
 fn nla_get_u8(nla: *const nlattr) -> u8 {
-unsafe { *(nla_data(nla) as *mut u8) }
+    unsafe { *(nla_data(nla) as *mut u8) }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_rtm_getroute_parse_ip_proto: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym rtm_getroute_parse_ip_proto, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_rtm_getroute_parse_ip_proto: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym rtm_getroute_parse_ip_proto,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.netlink.rtm_getroute_parse_ip_proto")]
-extern "C" fn rtm_getroute_parse_ip_proto(attr: *mut nlattr, ip_proto: *mut u8, family: u8, extack: *mut netlink_ext_ack) -> i32 {
-unsafe {
-*ip_proto = nla_get_u8(attr as *const nlattr);
-}
-match (unsafe { *ip_proto }) as i32 {
-6 | 17 => {
-return 0;
-}
-1 => {
-if (family as i32) == 2 {
-return 0;
-}
-}
-58 => {
-if (family as i32) == 10 {
-return 0;
-}
-}
-_ => {
-}
-}
-loop {
-let __extack: *mut netlink_ext_ack = extack;
-unsafe { do_trace_netlink_extack(core::ptr::addr_of!(__msg.0) as *const u8) };
-if !__extack.is_null() {
-unsafe {
-(*__extack)._msg = core::ptr::addr_of!(__msg.0) as *const u8;
-}
-}
-if true {
-break;
-}
-}
-95i32.wrapping_neg()
+extern "C" fn rtm_getroute_parse_ip_proto(
+    attr: *mut nlattr,
+    ip_proto: *mut u8,
+    family: u8,
+    extack: *mut netlink_ext_ack,
+) -> i32 {
+    unsafe {
+        *ip_proto = nla_get_u8(attr as *const nlattr);
+    }
+    match unsafe { *ip_proto as i32 } {
+        6 | 17 => {
+            return 0;
+        }
+        1 => {
+            if (family as i32) == AF_INET {
+                return 0;
+            }
+        }
+        58 => {
+            if (family as i32) == AF_INET6 {
+                return 0;
+            }
+        }
+        _ => {}
+    }
+    let __extack: *mut netlink_ext_ack = extack;
+    unsafe { do_trace_netlink_extack(core::ptr::addr_of!(__msg.0) as *const u8) };
+    if !::slate_support::opaque_is_null(__extack) {
+        unsafe {
+            (*__extack)._msg = core::ptr::addr_of!(__msg.0) as *const u8;
+        }
+    }
+    EOPNOTSUPP.wrapping_neg()
 }
 
-static __msg: __SlateAlign16<[u8; 21]> = __SlateAlign16([85u8, 110u8, 115u8, 117u8, 112u8, 112u8, 111u8, 114u8, 116u8, 101u8, 100u8, 32u8, 105u8, 112u8, 32u8, 112u8, 114u8, 111u8, 116u8, 111u8, 0u8]);
+static __msg: __SlateAlign16<[u8; 21]> = __SlateAlign16(*b"Unsupported ip proto\0");
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rtm_getroute_parse_ip_proto_1015: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut nlattr, *mut u8, u8, *mut netlink_ext_ack) -> i32>, *mut ()>(Some(rtm_getroute_parse_ip_proto)) };
+static mut __UNIQUE_ID_addressable_rtm_getroute_parse_ip_proto_1015: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut nlattr, *mut u8, u8, *mut netlink_ext_ack) -> i32>, *mut ()>(
+        Some(rtm_getroute_parse_ip_proto),
+    )
+};

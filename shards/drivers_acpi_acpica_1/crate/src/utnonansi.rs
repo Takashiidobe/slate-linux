@@ -1825,56 +1825,59 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
 macro_rules! ACPI_MIN {
-($a:expr, $b:expr) => {
-{
-let __v: u64 = if ($a) < $b {
-$a
-} else {
-$b
-};
-__v
-}
-};
+    ($a:expr, $b:expr) => {
+        {
+            let __v: u64 = if ($a) < $b {
+                $a
+            } else {
+                $b
+            };
+            __v
+        }
+    };
 }
 
-macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+macro_rules! __ismask__2 {
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset((($x) as i32) as isize)
+        }
+    };
 }
 
 macro_rules! islower {
-($c:expr) => {
-(__ismask!($c) as i32) & 2 != 0
-};
+    ($c:expr) => {
+        (__ismask__2!($c) as i32) & 0x02 != 0
+    };
 }
 
 macro_rules! isupper {
-($c:expr) => {
-(__ismask!($c) as i32) & 1 != 0
-};
+    ($c:expr) => {
+        (__ismask__2!($c) as i32) & 0x01 != 0
+    };
 }
 
 macro_rules! tolower {
-($c:expr) => {
-__tolower(($c) as u8)
-};
+    ($c:expr) => {
+        __tolower(($c) as u8)
+    };
 }
 
 macro_rules! toupper {
-($c:expr) => {
-__toupper(($c) as u8)
-};
+    ($c:expr) => {
+        __toupper(($c) as u8)
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     fn strlen(arg0: *const u8) -> u64;
     fn strcpy(arg0: *mut u8, arg1: *const u8) -> *mut u8;
     fn strcat(arg0: *mut u8, arg1: *const u8) -> *mut u8;
@@ -1883,20 +1886,20 @@ unsafe extern "C" {
 }
 
 fn __tolower(mut c: u8) -> u8 {
-if isupper!(c) {
-c = (c as i32).wrapping_sub(-32i32) as u8;
-}
-c
+    if isupper!(c) {
+        c = (c as i32).wrapping_sub((b'A' as i32).wrapping_sub(b'a' as i32)) as u8;
+    }
+    c
 }
 
 fn __toupper(mut c: u8) -> u8 {
-if islower!(c) {
-c = (c as i32).wrapping_sub(32i32) as u8;
-}
-c
+    if islower!(c) {
+        c = (c as i32).wrapping_sub((b'a' as i32).wrapping_sub(b'A' as i32)) as u8;
+    }
+    c
 }
 
-static _acpi_module_name: [u8; 10] = [117, 116, 110, 111, 110, 97, 110, 115, 105, 0];
+static _acpi_module_name: [u8; 10] = *b"utnonansi\0";
 
 /// Non-ANSI C library functions - strlwr, strupr, stricmp, and "safe"
 /// string functions.
@@ -1910,20 +1913,19 @@ static _acpi_module_name: [u8; 10] = [117, 116, 110, 111, 110, 97, 110, 115, 105
 /// DESCRIPTION: Convert a string to lowercase
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_strlwr(src_string: *mut u8) {
-let mut string: *mut u8 = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_ENTRY!();
-if src_string.is_null() {
-return;
-}
-// Walk entire string, lowercasing the letters
-string = src_string;
-while (unsafe { *string }) != 0 {
-unsafe {
-*string = tolower!(*string as i32);
-}
-let __v1: *mut u8 = string;
-string = __v1.wrapping_offset(1 as isize);
-}
+    let mut string: *mut u8 = core::ptr::null_mut();
+    ACPI_FUNCTION_ENTRY!();
+    if ::slate_support::opaque_is_null(src_string) {
+        return;
+    }
+    // Walk entire string, lowercasing the letters
+    string = src_string;
+    while (unsafe { *string }) != 0 {
+        unsafe {
+            *string = tolower!(*string as i32) as u8;
+        }
+        string = string.wrapping_offset(1 as isize);
+    }
 }
 
 // FUNCTION:    acpi_ut_strupr (strupr)
@@ -1935,20 +1937,19 @@ string = __v1.wrapping_offset(1 as isize);
 // DESCRIPTION: Convert a string to uppercase
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_strupr(src_string: *mut u8) {
-let mut string: *mut u8 = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_ENTRY!();
-if src_string.is_null() {
-return;
-}
-// Walk entire string, uppercasing the letters
-string = src_string;
-while (unsafe { *string }) != 0 {
-unsafe {
-*string = toupper!(*string as i32);
-}
-let __v1: *mut u8 = string;
-string = __v1.wrapping_offset(1 as isize);
-}
+    let mut string: *mut u8 = core::ptr::null_mut();
+    ACPI_FUNCTION_ENTRY!();
+    if ::slate_support::opaque_is_null(src_string) {
+        return;
+    }
+    // Walk entire string, uppercasing the letters
+    string = src_string;
+    while (unsafe { *string }) != 0 {
+        unsafe {
+            *string = toupper!(*string as i32) as u8;
+        }
+        string = string.wrapping_offset(1 as isize);
+    }
 }
 
 // FUNCTION:    acpi_ut_stricmp (stricmp)
@@ -1963,20 +1964,18 @@ string = __v1.wrapping_offset(1 as isize);
 //              non-ANSI stricmp function.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_stricmp(mut string1: *mut u8, mut string2: *mut u8) -> i32 {
-let mut c1: i32 = 0;
-let mut c2: i32 = 0;
-loop {
-c1 = tolower!((unsafe { *string1 }) as i32) as i32;
-c2 = tolower!((unsafe { *string2 }) as i32) as i32;
-let __v0: *mut u8 = string1;
-string1 = __v0.wrapping_offset(1 as isize);
-let __v2: *mut u8 = string2;
-string2 = __v2.wrapping_offset(1 as isize);
-if !(c1 == c2 && c1 != 0) {
-break;
-}
-}
-c1.wrapping_sub(c2)
+    let mut c1: i32 = 0;
+    let mut c2: i32 = 0;
+    loop {
+        c1 = unsafe { tolower!(*string1 as i32) as i32 };
+        c2 = unsafe { tolower!(*string2 as i32) as i32 };
+        string1 = string1.wrapping_offset(1 as isize);
+        string2 = string2.wrapping_offset(1 as isize);
+        if !(c1 == c2 && c1 != 0) {
+            break;
+        }
+    }
+    c1.wrapping_sub(c2)
 }
 
 // FUNCTION:    acpi_ut_safe_strcpy, acpi_ut_safe_strcat, acpi_ut_safe_strncat
@@ -1996,28 +1995,38 @@ c1.wrapping_sub(c2)
 //              allocation, so the use of these functions is unnecessary.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_safe_strcpy(dest: *mut u8, dest_size: u64, source: *mut u8) -> u8 {
-if (unsafe { strlen(source as *const u8) }) >= dest_size {
-return true as u8;
-}
-unsafe { strcpy(dest, source as *const u8) };
-false as u8
+    if (unsafe { strlen(source as *const u8) }) >= dest_size {
+        return true as u8;
+    }
+    unsafe { strcpy(dest, source as *const u8) };
+    false as u8
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_safe_strcat(dest: *mut u8, dest_size: u64, source: *mut u8) -> u8 {
-if unsafe { strlen(dest as *const u8) }.wrapping_add(unsafe { strlen(source as *const u8) }) >= dest_size {
-return true as u8;
-}
-unsafe { strcat(dest, source as *const u8) };
-false as u8
+    if (unsafe { strlen(dest as *const u8).wrapping_add(strlen(source as *const u8)) })
+        >= dest_size {
+        return true as u8;
+    }
+    unsafe { strcat(dest, source as *const u8) };
+    false as u8
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_safe_strncat(dest: *mut u8, dest_size: u64, source: *mut u8, max_transfer_length: u64) -> u8 {
-let actual_transfer_length: u64 = ACPI_MIN!(max_transfer_length, unsafe { strlen(source as *const u8) });
-if unsafe { strlen(dest as *const u8) }.wrapping_add(actual_transfer_length) >= dest_size {
-return true as u8;
-}
-unsafe { strncat(dest, source as *const u8, max_transfer_length) };
-false as u8
+extern "C" fn acpi_ut_safe_strncat(
+    dest: *mut u8,
+    dest_size: u64,
+    source: *mut u8,
+    max_transfer_length: u64,
+) -> u8 {
+    let mut actual_transfer_length: u64 = 0;
+    actual_transfer_length = unsafe {
+        ACPI_MIN!(max_transfer_length, strlen(source as *const u8))
+    };
+    if (unsafe { strlen(dest as *const u8).wrapping_add(actual_transfer_length) })
+        >= dest_size {
+        return true as u8;
+    }
+    unsafe { strncat(dest, source as *const u8, max_transfer_length) };
+    false as u8
 }

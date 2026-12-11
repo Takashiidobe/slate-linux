@@ -2396,16 +2396,22 @@
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t {
-($ptr:expr) => {
-{
-let mut __v: u64;
-core::ptr::null_mut::<u64>();
-let mut __v3: u64 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u64>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: u64;
+            let __get_unaligned_ctrl_type: Option<&u64> = None;
+            let mut __get_unaligned_val: u64 = 0u64;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u64>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -2419,29 +2425,35 @@ __v
 /// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__3 {
-($ptr:expr) => {
-{
-let mut __v: u32;
-core::ptr::null_mut::<u32>();
-let mut __v3: u32 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u32>() as u64) };
-__v = __v3;
-__v
-}
-};
+macro_rules! __get_unaligned_t__2 {
+    ($ptr:expr) => {
+        {
+            let mut __v: u32;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: u32 = 0u32;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u32>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 macro_rules! get_unaligned {
-($ptr:expr) => {
-__get_unaligned_t!($ptr)
-};
+    ($ptr:expr) => {
+        __get_unaligned_t!($ptr)
+    };
 }
 
 macro_rules! get_unaligned__2 {
-($ptr:expr) => {
-__get_unaligned_t__3!($ptr)
-};
+    ($ptr:expr) => {
+        __get_unaligned_t__2!($ptr)
+    };
 }
 
 unsafe extern "C" {
@@ -2451,183 +2463,425 @@ unsafe extern "C" {
 
 // Generic path for arbitrary size
 fn __crypto_memneq_generic(mut a: *const (), mut b: *const (), mut size: u64) -> u64 {
-let mut neq: u64 = 0;
-while size >= (core::mem::size_of::<u64>() as u64) {
-let __v0: u64 = get_unaligned!(a as *mut u64) ^ get_unaligned!(b as *mut u64);
-neq |= __v0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t0, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-a = (unsafe { (a as *const u8).wrapping_offset(core::mem::size_of::<u64>() as isize) }) as *const ();
-b = (unsafe { (b as *const u8).wrapping_offset(core::mem::size_of::<u64>() as isize) }) as *const ();
-size = size.wrapping_sub(core::mem::size_of::<u64>() as u64);
-}
-while size > 0 {
-neq |= (((unsafe { *(a as *mut u8) }) as i32) ^ ((unsafe { *(b as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t1: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t1, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-a = (unsafe { (a as *const u8).wrapping_offset(1 as isize) }) as *const ();
-b = (unsafe { (b as *const u8).wrapping_offset(1 as isize) }) as *const ();
-size = size.wrapping_sub(1);
-}
-neq
+    let mut neq: u64 = 0;
+    while size >= (core::mem::size_of::<u64>() as u64) {
+        let mut __v0: u64;
+        let __get_unaligned_ctrl_type: Option<&u64> = None;
+        let mut __get_unaligned_val: u64 = 0;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                ((a as *mut u64) as *mut ()) as *const u8,
+                core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                (core::mem::size_of::<u64>() as u64) as usize,
+            )
+        };
+        __v0 = __get_unaligned_val;
+        let __v1: u64 = __v0 ^ get_unaligned!(b as *mut u64);
+        neq |= __v1;
+        unsafe {
+            core::arch::asm!(
+                "\n# {0:r}",
+                inlateout(reg) neq => neq,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+        a = unsafe {
+            (a as *const u8)
+                .wrapping_offset((core::mem::size_of::<u64>() as u64) as isize)
+                as *const ()
+        };
+        b = unsafe {
+            (b as *const u8)
+                .wrapping_offset((core::mem::size_of::<u64>() as u64) as isize)
+                as *const ()
+        };
+        size = size.wrapping_sub(core::mem::size_of::<u64>() as u64);
+    }
+    while size > 0 {
+        neq |= unsafe { ((*(a as *mut u8) as i32) ^ (*(b as *mut u8) as i32)) as u64 };
+        unsafe {
+            core::arch::asm!(
+                "\n# {0:r}",
+                inlateout(reg) neq => neq,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+        a = unsafe { (a as *const u8).wrapping_offset(1 as isize) as *const () };
+        b = unsafe { (b as *const u8).wrapping_offset(1 as isize) as *const () };
+        size = size.wrapping_sub(1);
+    }
+    neq
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___crypto_memneq: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym __crypto_memneq, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol___crypto_memneq: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym __crypto_memneq,
+    options(att_syntax),
+);
 
 /// Loop-free fast-path for frequently used 16-byte size
 fn __crypto_memneq_16(a: *const (), b: *const ()) -> u64 {
-let mut neq: u64 = 0;
-if ((const { core::mem::size_of::<u64>() }) as u64) == 8 {
-let __v0: u64 = get_unaligned!(a as *mut u64) ^ get_unaligned!(b as *mut u64);
-neq |= __v0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t0, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-let __v9: u64 = get_unaligned!(((unsafe { (a as *const u8).wrapping_offset(8 as isize) }) as *const ()) as *mut u64) ^ get_unaligned!(((unsafe { (b as *const u8).wrapping_offset(8 as isize) }) as *const ()) as *mut u64);
-neq |= __v9;
-unsafe {
-let __t1: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t1, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-} else {
-if ((const { core::mem::size_of::<u32>() }) as u64) == 4 {
-let __v18: u32 = get_unaligned__2!(a as *mut u32) ^ get_unaligned__2!(b as *mut u32);
-neq |= __v18 as u64;
-unsafe {
-let __t2: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t2, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t2 as u64) };
-}
-let __v27: u32 = get_unaligned__2!(((unsafe { (a as *const u8).wrapping_offset(4 as isize) }) as *const ()) as *mut u32) ^ get_unaligned__2!(((unsafe { (b as *const u8).wrapping_offset(4 as isize) }) as *const ()) as *mut u32);
-neq |= __v27 as u64;
-unsafe {
-let __t3: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t3, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-let __v36: u32 = get_unaligned__2!(((unsafe { (a as *const u8).wrapping_offset(8 as isize) }) as *const ()) as *mut u32) ^ get_unaligned__2!(((unsafe { (b as *const u8).wrapping_offset(8 as isize) }) as *const ()) as *mut u32);
-neq |= __v36 as u64;
-unsafe {
-let __t4: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t4, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t4 as u64) };
-}
-let __v45: u32 = get_unaligned__2!(((unsafe { (a as *const u8).wrapping_offset(12 as isize) }) as *const ()) as *mut u32) ^ get_unaligned__2!(((unsafe { (b as *const u8).wrapping_offset(12 as isize) }) as *const ()) as *mut u32);
-neq |= __v45 as u64;
-unsafe {
-let __t5: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t5, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t5 as u64) };
-}
-} else {
-neq |= (((unsafe { *(a as *mut u8) }) as i32) ^ ((unsafe { *(b as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t6: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t6, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t6 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(1 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(1 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t7: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t7, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t7 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(2 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(2 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t8: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t8, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t8 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(3 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(3 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t9: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t9, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t9 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(4 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(4 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t10: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t10, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t10 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(5 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(5 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t11: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t11, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t11 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(6 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(6 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t12: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t12, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t12 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(7 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(7 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t13: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t13, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t13 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(8 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(8 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t14: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t14, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t14 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(9 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(9 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t15: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t15, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t15 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(10 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(10 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t16: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t16, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t16 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(11 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(11 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t17: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t17, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t17 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(12 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(12 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t18: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t18, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t18 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(13 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(13 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t19: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t19, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t19 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(14 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(14 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t20: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t20, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t20 as u64) };
-}
-neq |= (((unsafe { *(((a as *const u8).wrapping_offset(15 as isize) as *const ()) as *mut u8) }) as i32) ^ ((unsafe { *(((b as *const u8).wrapping_offset(15 as isize) as *const ()) as *mut u8) }) as i32)) as u64;
-unsafe {
-let __t21: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) neq as u64 => __t21, options(pure, nomem, nostack, att_syntax));
-neq = unsafe { core::mem::transmute::<u64, u64>(__t21 as u64) };
-}
-}
-}
-neq
+    let mut neq: u64 = 0;
+    if ((const { core::mem::size_of::<u64>() }) as u64) == 8 {
+        let mut __v0: u64;
+        let __get_unaligned_ctrl_type: Option<&u64> = None;
+        let mut __get_unaligned_val: u64 = 0;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                ((a as *mut u64) as *mut ()) as *const u8,
+                core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                (core::mem::size_of::<u64>() as u64) as usize,
+            )
+        };
+        __v0 = __get_unaligned_val;
+        let __v1: u64 = __v0 ^ get_unaligned!(b as *mut u64);
+        neq |= __v1;
+        unsafe {
+            core::arch::asm!(
+                "\n# {0:r}",
+                inlateout(reg) neq => neq,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+        let mut __v3: u64;
+        let __get_unaligned_ctrl_type: Option<&u64> = None;
+        let mut __get_unaligned_val: u64 = 0;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                ((((a as *const u8).wrapping_offset(8 as isize) as *const ())
+                    as *mut u64) as *mut ()) as *const u8,
+                core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                (core::mem::size_of::<u64>() as u64) as usize,
+            )
+        };
+        __v3 = __get_unaligned_val;
+        let __v4: u64 = __v3
+            ^ unsafe {
+                get_unaligned!(
+                    ((b as *const u8).wrapping_offset(8 as isize) as *const ())
+                        as *mut u64
+                )
+            };
+        neq |= __v4;
+        unsafe {
+            core::arch::asm!(
+                "\n# {0:r}",
+                inlateout(reg) neq => neq,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+    } else {
+        if ((const { core::mem::size_of::<u32>() }) as u64) == 4 {
+            let mut __v6: u32;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: u32 = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    ((a as *mut u32) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u32>() as u64) as usize,
+                )
+            };
+            __v6 = __get_unaligned_val;
+            let __v7: u32 = __v6 ^ get_unaligned__2!(b as *mut u32);
+            neq |= __v7 as u64;
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            let mut __v9: u32;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: u32 = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    ((((a as *const u8).wrapping_offset(4 as isize) as *const ())
+                        as *mut u32) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u32>() as u64) as usize,
+                )
+            };
+            __v9 = __get_unaligned_val;
+            let __v10: u32 = __v9
+                ^ unsafe {
+                    get_unaligned__2!(
+                        ((b as *const u8).wrapping_offset(4 as isize) as *const ())
+                            as *mut u32
+                    )
+                };
+            neq |= __v10 as u64;
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            let mut __v12: u32;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: u32 = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    ((((a as *const u8).wrapping_offset(8 as isize) as *const ())
+                        as *mut u32) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u32>() as u64) as usize,
+                )
+            };
+            __v12 = __get_unaligned_val;
+            let __v13: u32 = __v12
+                ^ unsafe {
+                    get_unaligned__2!(
+                        ((b as *const u8).wrapping_offset(8 as isize) as *const ())
+                            as *mut u32
+                    )
+                };
+            neq |= __v13 as u64;
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            let mut __v15: u32;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: u32 = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    ((((a as *const u8).wrapping_offset(12 as isize) as *const ())
+                        as *mut u32) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u32>() as u64) as usize,
+                )
+            };
+            __v15 = __get_unaligned_val;
+            let __v16: u32 = __v15
+                ^ unsafe {
+                    get_unaligned__2!(
+                        ((b as *const u8).wrapping_offset(12 as isize) as *const ())
+                            as *mut u32
+                    )
+                };
+            neq |= __v16 as u64;
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+        } else {
+            neq |= unsafe {
+                ((*(a as *mut u8) as i32) ^ (*(b as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(1 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(1 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(2 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(2 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(3 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(3 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(4 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(4 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(5 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(5 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(6 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(6 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(7 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(7 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(8 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(8 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(9 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(9 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(10 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(10 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(11 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(11 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(12 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(12 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(13 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(13 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(14 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(14 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            neq |= unsafe {
+                ((*(((a as *const u8).wrapping_offset(15 as isize) as *const ())
+                    as *mut u8) as i32)
+                    ^ (*(((b as *const u8).wrapping_offset(15 as isize) as *const ())
+                        as *mut u8) as i32)) as u64
+            };
+            unsafe {
+                core::arch::asm!(
+                    "\n# {0:r}",
+                    inlateout(reg) neq => neq,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+        }
+    }
+    neq
 }
 
 /// Compare two areas of memory without leaking timing information,
@@ -2638,17 +2892,21 @@ neq
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.memneq.__crypto_memneq")]
 extern "C" fn __crypto_memneq(a: *const (), b: *const (), size: u64) -> u64 {
-match size {
-16 => {
-return __crypto_memneq_16(a, b);
-}
-_ => {
-return __crypto_memneq_generic(a, b, size);
-}
-}
-unsafe { core::mem::zeroed() }
+    match size {
+        16 => {
+            return __crypto_memneq_16(a, b);
+        }
+        _ => {
+            return __crypto_memneq_generic(a, b, size);
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___crypto_memneq_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), *const (), u64) -> u64>, *mut ()>(Some(__crypto_memneq)) };
+static mut __UNIQUE_ID_addressable___crypto_memneq_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), *const (), u64) -> u64>, *mut ()>(
+        Some(__crypto_memneq),
+    )
+};

@@ -1778,22 +1778,40 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__113 {
-() => {
-unsafe { acpi_ut_trace(99u32, c"acpi_ps_append_arg".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 32u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__46 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                99u32,
+                c"acpi_ps_append_arg".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000020u32,
+            )
+        };
+    };
 }
+
+const AML_CLASS_UNKNOWN: i32 = 0x0ai32;
+
+const AML_HAS_ARGS: i32 = 0x1000i32;
 
 unsafe extern "C" {
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
@@ -1814,7 +1832,6 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_namespace_node {
@@ -1829,7 +1846,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1840,14 +1856,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1856,7 +1870,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1869,14 +1882,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1889,7 +1900,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1908,7 +1918,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -1917,7 +1926,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -1930,7 +1938,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -1941,7 +1948,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1959,7 +1965,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -1975,7 +1980,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -1986,7 +1990,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2003,7 +2006,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2018,7 +2020,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2030,14 +2031,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2053,7 +2052,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2068,7 +2066,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2081,7 +2078,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2092,7 +2088,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2133,7 +2128,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2155,7 +2149,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2201,7 +2194,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2209,7 +2201,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2226,7 +2217,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2241,7 +2231,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2253,7 +2242,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2271,7 +2259,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2286,7 +2273,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2303,7 +2289,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2314,7 +2299,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2335,7 +2319,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2352,7 +2335,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2374,7 +2356,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2390,7 +2371,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2404,14 +2384,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2426,7 +2404,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2443,7 +2420,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2455,7 +2431,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2489,7 +2464,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2514,7 +2488,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2535,7 +2508,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2558,7 +2530,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2580,7 +2551,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2595,7 +2565,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2616,7 +2585,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2636,7 +2604,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2652,7 +2619,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2665,7 +2631,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2676,7 +2641,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2708,7 +2672,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2767,8 +2730,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 7] = [112, 115, 116, 114, 101, 101, 0];
+static _acpi_module_name: [u8; 7] = *b"pstree\0";
 
 // FUNCTION:    acpi_ps_get_arg
 //
@@ -2780,32 +2742,36 @@ static _acpi_module_name: [u8; 7] = [112, 115, 116, 114, 101, 101, 0];
 // DESCRIPTION: Get the specified op's argument.
 /// Local prototypes
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ps_get_arg(op: *mut acpi_parse_object, mut argn: u32) -> *mut acpi_parse_object {
-let mut arg: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
-ACPI_FUNCTION_ENTRY!();
-// if (Op->Common.aml_opcode == AML_INT_CONNECTION_OP)
-// {
-// 	return (Op->Common.Value.Arg);
-// }
-//
-// Get the info structure for this opcode
-let op_info: *const acpi_opcode_info = unsafe { acpi_ps_get_opcode_info((*op).common.aml_opcode) };
-if ((unsafe { (*op_info).class }) as i32) == 10 {
-// Invalid opcode or ASCII character
-return core::ptr::null_mut::<acpi_parse_object>();
-}
-// Check if this opcode requires argument sub-objects
-if ((unsafe { (*op_info).flags }) as i32) & 4096 == 0 {
-// Has no linked argument objects
-return core::ptr::null_mut::<acpi_parse_object>();
-}
-// Get the requested argument object
-arg = unsafe { (*op).common.value.arg };
-while !arg.is_null() && argn != 0 {
-argn = argn.wrapping_sub(1);
-arg = unsafe { (*arg).common.next };
-}
-arg
+extern "C" fn acpi_ps_get_arg(
+    op: *mut acpi_parse_object,
+    mut argn: u32,
+) -> *mut acpi_parse_object {
+    let mut arg: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
+    let mut op_info: *const acpi_opcode_info = core::ptr::null();
+    ACPI_FUNCTION_ENTRY!();
+    // if (Op->Common.aml_opcode == AML_INT_CONNECTION_OP)
+    // {
+    // 	return (Op->Common.Value.Arg);
+    // }
+    //
+    // Get the info structure for this opcode
+    op_info = unsafe { acpi_ps_get_opcode_info((*op).common.aml_opcode) };
+    if (unsafe { (*op_info).class as i32 }) == AML_CLASS_UNKNOWN {
+        // Invalid opcode or ASCII character
+        return core::ptr::null_mut::<acpi_parse_object>();
+    }
+    // Check if this opcode requires argument sub-objects
+    if (unsafe { (*op_info).flags as i32 }) & AML_HAS_ARGS == 0 {
+        // Has no linked argument objects
+        return core::ptr::null_mut::<acpi_parse_object>();
+    }
+    // Get the requested argument object
+    arg = unsafe { (*op).common.value.arg };
+    while !::slate_support::opaque_is_null(arg) && argn != 0 {
+        argn = argn.wrapping_sub(1);
+        arg = unsafe { (*arg).common.next };
+    }
+    arg
 }
 
 // FUNCTION:    acpi_ps_append_arg
@@ -2817,63 +2783,95 @@ arg
 //
 // DESCRIPTION: Append an argument to an op's argument list (a NULL arg is OK)
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ps_append_arg(op: *mut acpi_parse_object, mut arg: *mut acpi_parse_object) {
-let mut prev_arg: *mut acpi_parse_object = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_TRACE__113!();
-if op.is_null() {
-loop {
-unsafe { acpi_ut_exit(102u32, c"acpi_ps_append_arg".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 32u32) };
-return;
-}
-}
-// Get the info structure for this opcode
-let op_info: *const acpi_opcode_info = unsafe { acpi_ps_get_opcode_info((*op).common.aml_opcode) };
-if ((unsafe { (*op_info).class }) as i32) == 10 {
-// Invalid opcode
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 112i32, c"Invalid AML Opcode: 0x%2.2X".as_ptr() as *mut u8, (unsafe { (*op).common.aml_opcode }) as i32);
-loop {
-unsafe { acpi_ut_exit(114u32, c"acpi_ps_append_arg".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 32u32) };
-return;
-}
-}
-// Check if this opcode requires argument sub-objects
-if ((unsafe { (*op_info).flags }) as i32) & 4096 == 0 {
-// Has no linked argument objects
-loop {
-unsafe { acpi_ut_exit(123u32, c"acpi_ps_append_arg".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 32u32) };
-return;
-}
-}
-// Append the argument to the linked argument list
-if !unsafe { (*op).common.value.arg }.is_null() {
-// Append to existing argument list
-prev_arg = unsafe { (*op).common.value.arg };
-while !unsafe { (*prev_arg).common.next }.is_null() {
-prev_arg = unsafe { (*prev_arg).common.next };
-}
-unsafe {
-(*prev_arg).common.next = arg;
-}
-} else {
-// No argument list, this will be the first argument
-unsafe {
-(*op).common.value.arg = arg;
-}
-}
-// Set the parent in this arg and any args linked after it
-while !arg.is_null() {
-unsafe {
-(*arg).common.parent = op;
-}
-arg = unsafe { (*arg).common.next };
-unsafe {
-(*op).common.arg_list_length = ((*op).common.arg_list_length as i32).wrapping_add(1) as u8;
-}
-}
-loop {
-unsafe { acpi_ut_exit(152u32, c"acpi_ps_append_arg".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 32u32) };
-return;
-}
+extern "C" fn acpi_ps_append_arg(
+    op: *mut acpi_parse_object,
+    mut arg: *mut acpi_parse_object,
+) {
+    let mut prev_arg: *mut acpi_parse_object = core::ptr::null_mut();
+    let mut op_info: *const acpi_opcode_info = core::ptr::null();
+    ACPI_FUNCTION_TRACE__46!();
+    if ::slate_support::opaque_is_null(op) {
+        unsafe {
+            acpi_ut_exit(
+                102u32,
+                c"acpi_ps_append_arg".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000020u32,
+            )
+        };
+        return;
+    }
+    // Get the info structure for this opcode
+    op_info = unsafe { acpi_ps_get_opcode_info((*op).common.aml_opcode) };
+    if (unsafe { (*op_info).class as i32 }) == AML_CLASS_UNKNOWN {
+        // Invalid opcode
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                112i32,
+                c"Invalid AML Opcode: 0x%2.2X".as_ptr() as *mut u8,
+                (*op).common.aml_opcode as i32
+            );
+        }
+        unsafe {
+            acpi_ut_exit(
+                114u32,
+                c"acpi_ps_append_arg".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000020u32,
+            )
+        };
+        return;
+    }
+    // Check if this opcode requires argument sub-objects
+    if (unsafe { (*op_info).flags as i32 }) & AML_HAS_ARGS == 0 {
+        // Has no linked argument objects
+        unsafe {
+            acpi_ut_exit(
+                123u32,
+                c"acpi_ps_append_arg".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000020u32,
+            )
+        };
+        return;
+    }
+    // Append the argument to the linked argument list
+    if !::slate_support::opaque_is_null(unsafe { (*op).common.value.arg }) {
+        // Append to existing argument list
+        prev_arg = unsafe { (*op).common.value.arg };
+        while !::slate_support::opaque_is_null(unsafe { (*prev_arg).common.next }) {
+            prev_arg = unsafe { (*prev_arg).common.next };
+        }
+        unsafe {
+            (*prev_arg).common.next = arg;
+        }
+    } else {
+        // No argument list, this will be the first argument
+        unsafe {
+            (*op).common.value.arg = arg;
+        }
+    }
+    // Set the parent in this arg and any args linked after it
+    while !::slate_support::opaque_is_null(arg) {
+        unsafe {
+            (*arg).common.parent = op;
+        }
+        arg = unsafe { (*arg).common.next };
+        unsafe {
+            (*op).common.arg_list_length = ((*op).common.arg_list_length as i32)
+                .wrapping_add(1) as u8;
+        }
+    }
+    unsafe {
+        acpi_ut_exit(
+            152u32,
+            c"acpi_ps_append_arg".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000020u32,
+        )
+    };
+    return;
 }
 
 // FUNCTION:    acpi_ps_get_depth_next
@@ -2886,41 +2884,44 @@ return;
 // DESCRIPTION: Get next op in tree (walking the tree in depth-first order)
 //              Return NULL when reaching "origin" or when walking up from root
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ps_get_depth_next(origin: *mut acpi_parse_object, mut op: *mut acpi_parse_object) -> *mut acpi_parse_object {
-let mut next: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
-let mut parent: *mut acpi_parse_object = unsafe { core::mem::zeroed() };
-let mut arg: *mut acpi_parse_object = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_ENTRY!();
-if op.is_null() {
-return core::ptr::null_mut::<acpi_parse_object>();
-}
-// Look for an argument or child
-next = acpi_ps_get_arg(op, 0u32);
-if !next.is_null() {
-return next;
-}
-// Look for a sibling
-next = unsafe { (*op).common.next };
-if !next.is_null() {
-return next;
-}
-// Look for a sibling of parent
-parent = unsafe { (*op).common.parent };
-while !parent.is_null() {
-arg = acpi_ps_get_arg(parent, 0u32);
-while !arg.is_null() && arg != origin && arg != op {
-arg = unsafe { (*arg).common.next };
-}
-if arg == origin {
-// Reached parent of origin, end search
-return core::ptr::null_mut::<acpi_parse_object>();
-}
-if !unsafe { (*parent).common.next }.is_null() {
-// Found sibling of parent
-return unsafe { (*parent).common.next };
-}
-op = parent;
-parent = unsafe { (*parent).common.parent };
-}
-next
+extern "C" fn acpi_ps_get_depth_next(
+    origin: *mut acpi_parse_object,
+    mut op: *mut acpi_parse_object,
+) -> *mut acpi_parse_object {
+    let mut next: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
+    let mut parent: *mut acpi_parse_object = core::ptr::null_mut();
+    let mut arg: *mut acpi_parse_object = core::ptr::null_mut();
+    ACPI_FUNCTION_ENTRY!();
+    if ::slate_support::opaque_is_null(op) {
+        return core::ptr::null_mut::<acpi_parse_object>();
+    }
+    // Look for an argument or child
+    next = acpi_ps_get_arg(op, 0u32);
+    if !::slate_support::opaque_is_null(next) {
+        return next;
+    }
+    // Look for a sibling
+    next = unsafe { (*op).common.next };
+    if !::slate_support::opaque_is_null(next) {
+        return next;
+    }
+    // Look for a sibling of parent
+    parent = unsafe { (*op).common.parent };
+    while !::slate_support::opaque_is_null(parent) {
+        arg = acpi_ps_get_arg(parent, 0u32);
+        while !::slate_support::opaque_is_null(arg) && arg != origin && arg != op {
+            arg = unsafe { (*arg).common.next };
+        }
+        if arg == origin {
+            // Reached parent of origin, end search
+            return core::ptr::null_mut::<acpi_parse_object>();
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*parent).common.next }) {
+            // Found sibling of parent
+            return unsafe { (*parent).common.next };
+        }
+        op = parent;
+        parent = unsafe { (*parent).common.parent };
+    }
+    next
 }

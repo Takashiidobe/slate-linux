@@ -574,7 +574,6 @@
 //! per-IO O_SYNC
 //! File supports atomic writes
 //! ***DANGEROUS*** don't add guard page
-//! The polynomial used by crc32_be(), in integer form.  See crc32_be().
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -598,9 +597,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1537,37 +1533,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2268,63 +2234,203 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
+
+const BZIP2_IOBUF_SIZE: i32 = 4096i32;
+
+const CRC32_POLY_BE: i32 = 0x04c11db7i32;
+
+const GROUP_SIZE: i32 = 50i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const MAX_GROUPS: i32 = 6i32;
+
+const MAX_HUFCODE_BITS: i32 = 20i32;
+
+const MAX_SYMBOLS: i32 = 258i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+macro_rules! RETVAL_DATA_ERROR {
+    () => {
+        5i32.wrapping_neg()
+    };
+}
+
+macro_rules! RETVAL_LAST_BLOCK {
+    () => {
+        1i32.wrapping_neg()
+    };
+}
+
+macro_rules! RETVAL_NOT_BZIP_DATA {
+    () => {
+        2i32.wrapping_neg()
+    };
+}
+
+macro_rules! RETVAL_OBSOLETE_INPUT {
+    () => {
+        7i32.wrapping_neg()
+    };
+}
+
+const RETVAL_OK: i32 = 0i32;
+
+macro_rules! RETVAL_OUT_OF_MEMORY {
+    () => {
+        6i32.wrapping_neg()
+    };
+}
+
+macro_rules! RETVAL_UNEXPECTED_INPUT_EOF {
+    () => {
+        3i32.wrapping_neg()
+    };
+}
+
+macro_rules! RETVAL_UNEXPECTED_OUTPUT_EOF {
+    () => {
+        4i32.wrapping_neg()
+    };
+}
+
+const SYMBOL_RUNB: i32 = 1i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2334,72 +2440,43 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! free {
-($a:expr) => {
-unsafe { kfree(($a) as *const ()) };
-};
+    ($a:expr) => {
+        unsafe { kfree(($a) as *const ()) };
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! large_free {
-($a:expr) => {
-unsafe { vfree(($a) as *const ()) };
-};
-}
-
-macro_rules! large_malloc {
-($a:expr) => {
-alloc_hooks!(unsafe { vmalloc_noprof($a) })
-};
+    ($a:expr) => {
+        unsafe { vfree(($a) as *const ()) };
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2432,14 +2509,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2448,22 +2523,17 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2471,151 +2541,185 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
-}
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_390() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("391: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 391b - ., 3; .popsection\n# {0}", const 391 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_390() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "391: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 391b - ., 3; .popsection\n# {0}",
+                const 391i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // Size and speed optimizations by Manuel Novoa III  (mjn3@codepoet.org).
@@ -2646,12 +2750,6 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 //
 // Manuel
 // Made it fit for running in Linux Kernel by Alain Knaff (alain@knaff.lu)
-// Constants for Huffman coding
-// 64 would have been more efficient
-// Longest Huffman code allowed
-// 256 literals + RUNA + RUNB
-// Status return values
-// Other housekeeping constants
 /// This is what we know about each Huffman coding group
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2663,7 +2761,6 @@ struct group_data {
     minLen: i32,
     maxLen: i32,
 }
-
 
 /// Structure holding all the housekeeping data, including IO buffers and
 /// memory that persists between calls to bunzip
@@ -2706,670 +2803,625 @@ struct bunzip_data {
     mtfSymbol: [u8; 256],
 }
 
-
 /// Return the next nnn bits of input.  All reads from the compressed input
 /// are done through this function.  All reads are big endian
 #[unsafe(link_section = ".init.text")]
 fn get_bits(bd: *mut bunzip_data, mut bits_wanted: u8) -> u32 {
-let mut bits: u32 = 0;
-// If we need to get more data from the byte buffer, do so.
-// (Loop getting one byte at a time to enforce endianness and avoid
-// unaligned access.)
-while (unsafe { (*bd).inbufBitCount }) < ((bits_wanted as i32) as u32) {
-// If we need to read more data from file into byte buffer, do
-// so
-if (unsafe { (*bd).inbufPos }) == unsafe { (*bd).inbufCount } {
-if (unsafe { (*bd).io_error }) != 0 {
-return 0;
-}
-unsafe {
-(*bd).inbufCount = unsafe { (*bd).fill }.unwrap()((*bd).inbuf as *mut (), 4096u64);
-}
-if (unsafe { (*bd).inbufCount }) <= 0 {
-unsafe {
-(*bd).io_error = 3i32.wrapping_neg();
-}
-return 0;
-}
-unsafe {
-(*bd).inbufPos = 0;
-}
-}
-// Avoid 32-bit overflow (dump bit buffer to top of output)
-if (unsafe { (*bd).inbufBitCount }) >= 24 {
-bits = (((unsafe { (*bd).inbufBits }) as u64) & (1u64 << unsafe { (*bd).inbufBitCount }).wrapping_sub(1)) as u32;
-bits_wanted = ((bits_wanted as i32) as u32).wrapping_sub(unsafe { (*bd).inbufBitCount }) as u8;
-bits <<= bits_wanted as i32;
-unsafe {
-(*bd).inbufBitCount = 0;
-}
-}
-// Grab next 8 bits of input from buffer.
-let __v5: i64 = unsafe { (*bd).inbufPos };
-unsafe {
-(*bd).inbufPos = __v5.wrapping_add(1);
-}
-unsafe {
-(*bd).inbufBits = (*bd).inbufBits << 8i32 | ((*unsafe { (*bd).inbuf }.wrapping_offset(__v5 as isize) as i32) as u32);
-}
-let __v8: u32 = unsafe { (*bd).inbufBitCount };
-unsafe {
-(*bd).inbufBitCount = __v8.wrapping_add(8);
-}
-}
-// Calculate result
-let __v12: u32 = unsafe { (*bd).inbufBitCount };
-unsafe {
-(*bd).inbufBitCount = __v12.wrapping_sub((bits_wanted as i32) as u32);
-}
-bits = ((bits as u64) | (((unsafe { (*bd).inbufBits }) >> unsafe { (*bd).inbufBitCount }) as u64) & (1u64 << (bits_wanted as i32)).wrapping_sub(1)) as u32;
-bits
+    let mut bits: u32 = 0;
+    // If we need to get more data from the byte buffer, do so.
+    // (Loop getting one byte at a time to enforce endianness and avoid
+    // unaligned access.)
+    while (unsafe { (*bd).inbufBitCount }) < (bits_wanted as u32) {
+        // If we need to read more data from file into byte buffer, do
+        // so
+        if unsafe { (*bd).inbufPos == (*bd).inbufCount } {
+            if (unsafe { (*bd).io_error }) != 0 {
+                return 0;
+            }
+            unsafe {
+                (*bd).inbufCount = (*bd).fill
+                    .unwrap()((*bd).inbuf as *mut (), BZIP2_IOBUF_SIZE as u64);
+            }
+            if (unsafe { (*bd).inbufCount }) <= 0 {
+                unsafe {
+                    (*bd).io_error = RETVAL_UNEXPECTED_INPUT_EOF!();
+                }
+                return 0;
+            }
+            unsafe {
+                (*bd).inbufPos = 0;
+            }
+        }
+        // Avoid 32-bit overflow (dump bit buffer to top of output)
+        if (unsafe { (*bd).inbufBitCount }) >= 24 {
+            bits = ((unsafe { (*bd).inbufBits as u64 })
+                & (1u64 << unsafe { (*bd).inbufBitCount }).wrapping_sub(1)) as u32;
+            bits_wanted = (bits_wanted as u32)
+                .wrapping_sub(unsafe { (*bd).inbufBitCount }) as u8;
+            bits <<= bits_wanted as i32;
+            unsafe {
+                (*bd).inbufBitCount = 0;
+            }
+        }
+        // Grab next 8 bits of input from buffer.
+        let __v0: u32 = (unsafe { (*bd).inbufBits }) << 8i32;
+        let __v1: *mut u8 = unsafe { (*bd).inbuf };
+        let __v2: i64 = unsafe { (*bd).inbufPos };
+        unsafe {
+            (*bd).inbufPos = __v2.wrapping_add(1);
+            (*bd).inbufBits = __v0 | (*__v1.wrapping_offset(__v2 as isize) as u32);
+            (*bd).inbufBitCount = (*bd).inbufBitCount.wrapping_add(8);
+        }
+    }
+    // Calculate result
+    unsafe {
+        (*bd).inbufBitCount = (*bd).inbufBitCount.wrapping_sub(bits_wanted as u32);
+    }
+    bits = ((bits as u64)
+        | (unsafe { ((*bd).inbufBits >> (*bd).inbufBitCount) as u64 })
+            & (1u64 << (bits_wanted as i32)).wrapping_sub(1)) as u32;
+    bits
 }
 
 // Unpacks the next block and sets up for the inverse burrows-wheeler step.
 #[unsafe(link_section = ".init.text")]
 fn get_next_block(bd: *mut bunzip_data) -> i32 {
-// Huffman decode value to get nextSym (with bounds checking)
-let mut __v32: bool = unsafe { core::mem::zeroed() };
-let mut pp: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_84: *mut i32 = core::ptr::addr_of_mut!(pp) as *mut i32;
-let mut maxLen: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_85: *mut i32 = core::ptr::addr_of_mut!(maxLen) as *mut i32;
-let mut minLen: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_86: *mut i32 = core::ptr::addr_of_mut!(minLen) as *mut i32;
-let mut temp: core::mem::MaybeUninit<__SlateAlign16<[u16; 21]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_87: *mut [u16; 21] = core::ptr::addr_of_mut!(temp) as *mut [u16; 21];
-let mut length: core::mem::MaybeUninit<__SlateAlign16<[u8; 258]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_88: *mut [u8; 258] = core::ptr::addr_of_mut!(length) as *mut [u8; 258];
-let mut origPtr: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_104: *mut u32 = core::ptr::addr_of_mut!(origPtr) as *mut u32;
-let mut dbuf: core::mem::MaybeUninit<*mut u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_105: *mut *mut u32 = core::ptr::addr_of_mut!(dbuf) as *mut *mut u32;
-let mut selectors: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_106: *mut *mut u8 = core::ptr::addr_of_mut!(selectors) as *mut *mut u8;
-let mut mtfSymbol: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_107: *mut *mut u8 = core::ptr::addr_of_mut!(mtfSymbol) as *mut *mut u8;
-let mut symToByte: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_108: *mut *mut u8 = core::ptr::addr_of_mut!(symToByte) as *mut *mut u8;
-let mut uc: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_109: *mut u8 = core::ptr::addr_of_mut!(uc) as *mut u8;
-let mut byteCount: core::mem::MaybeUninit<*mut i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_110: *mut *mut i32 = core::ptr::addr_of_mut!(byteCount) as *mut *mut i32;
-let mut nSelectors: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_111: *mut i32 = core::ptr::addr_of_mut!(nSelectors) as *mut i32;
-let mut symTotal: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_112: *mut i32 = core::ptr::addr_of_mut!(symTotal) as *mut i32;
-let mut symCount: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_113: *mut i32 = core::ptr::addr_of_mut!(symCount) as *mut i32;
-let mut runPos: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_114: *mut i32 = core::ptr::addr_of_mut!(runPos) as *mut i32;
-let mut t: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_115: *mut i32 = core::ptr::addr_of_mut!(t) as *mut i32;
-let mut k: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_116: *mut i32 = core::ptr::addr_of_mut!(k) as *mut i32;
-let mut j: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_117: *mut i32 = core::ptr::addr_of_mut!(j) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_118: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut selector: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_119: *mut i32 = core::ptr::addr_of_mut!(selector) as *mut i32;
-let mut groupCount: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_120: *mut i32 = core::ptr::addr_of_mut!(groupCount) as *mut i32;
-let mut dbufSize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_121: *mut i32 = core::ptr::addr_of_mut!(dbufSize) as *mut i32;
-let mut nextSym: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_122: *mut i32 = core::ptr::addr_of_mut!(nextSym) as *mut i32;
-let mut dbufCount: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_123: *mut i32 = core::ptr::addr_of_mut!(dbufCount) as *mut i32;
-let mut limit: *mut i32 = unsafe { core::mem::zeroed() };
-let mut base: *mut i32 = unsafe { core::mem::zeroed() };
-let mut hufGroup: *mut group_data = unsafe { core::mem::zeroed() };
-unsafe {
-hufGroup = core::ptr::null_mut::<group_data>();
-base = core::ptr::null_mut::<i32>();
-limit = core::ptr::null_mut::<i32>();
-let __slate_auto_bytes_4 = __slate_slot_123 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_122 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_121 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_120 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_119 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_118 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_10 = __slate_slot_117 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_11 = __slate_slot_116 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_12 = __slate_slot_115 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_13 = __slate_slot_114 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_14 = __slate_slot_113 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_14.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_15 = __slate_slot_112 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_15.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_16 = __slate_slot_111 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_16.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_17 = __slate_slot_110 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_17.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_18 = __slate_slot_109 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_18.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_19 = __slate_slot_108 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_19.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_20 = __slate_slot_107 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_20.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_21 = __slate_slot_106 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_21.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_22 = __slate_slot_105 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_22.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_23 = __slate_slot_104 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_23.add(0usize), 0u8, 4usize);
-*__slate_slot_105 = (*bd).dbuf;
-*__slate_slot_121 = (*bd).dbufSize as i32;
-*__slate_slot_106 = (*bd).selectors.as_mut_ptr() as *mut u8;
-*__slate_slot_110 = (*bd).byteCount.as_mut_ptr() as *mut i32;
-*__slate_slot_108 = (*bd).symToByte.as_mut_ptr() as *mut u8;
-*__slate_slot_107 = (*bd).mtfSymbol.as_mut_ptr() as *mut u8;
-// Read in header signature and CRC, then validate signature.
-// (last block signature means CRC is for whole file, return now)
-*__slate_slot_118 = get_bits(bd, 24u8) as i32;
-*__slate_slot_117 = get_bits(bd, 24u8) as i32;
-(*bd).headerCRC = get_bits(bd, 32u8);
-if *__slate_slot_118 == 1536581 && *__slate_slot_117 == 3690640 {
-return 1i32.wrapping_neg();
-} else {
-if *__slate_slot_118 != 3227993 || *__slate_slot_117 != 2511705 {
-return 2i32.wrapping_neg();
-} else {
-// We can add support for blockRandomised if anybody complains.
-// There was some code for this in busybox 1.0.0-pre3, but nobody ever
-// noticed that it didn't actually work.
-if get_bits(bd, 1u8) != 0 {
-return 7i32.wrapping_neg();
-} else {
-*__slate_slot_104 = get_bits(bd, 24u8);
-if *__slate_slot_104 >= (*__slate_slot_121 as u32) {
-return 5i32.wrapping_neg();
-} else {
-// mapping table: if some byte values are never used (encoding things
-// like ascii text), the compression code removes the gaps to have fewer
-// symbols to deal with, and writes a sparse bitfield indicating which
-// values were present.  We make a translation table to convert the
-// symbols back to the corresponding bytes.
-*__slate_slot_115 = get_bits(bd, 16u8) as i32;
-*__slate_slot_112 = 0;
-*__slate_slot_118 = 0;
-while *__slate_slot_118 < 16 {
-if *__slate_slot_115 & 1i32 << 15i32.wrapping_sub(*__slate_slot_118) != 0 {
-*__slate_slot_116 = get_bits(bd, 16u8) as i32;
-*__slate_slot_117 = 0;
-while *__slate_slot_117 < 16 {
-if *__slate_slot_116 & 1i32 << 15i32.wrapping_sub(*__slate_slot_117) != 0 {
-let __v103: i32 = *__slate_slot_112;
-*__slate_slot_112 = __v103.wrapping_add(1);
-*(*__slate_slot_108).wrapping_offset(__v103 as isize) = 16i32.wrapping_mul(*__slate_slot_118).wrapping_add(*__slate_slot_117) as u8;
-}
-let __v101: i32 = *__slate_slot_117;
-*__slate_slot_117 = __v101.wrapping_add(1);
-}
-}
-let __v99: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v99.wrapping_add(1);
-}
-// How many different Huffman coding groups does this block use?
-*__slate_slot_120 = get_bits(bd, 3u8) as i32;
-if *__slate_slot_120 < 2 || *__slate_slot_120 > 6 {
-return 5i32.wrapping_neg();
-} else {
-// nSelectors: Every GROUP_SIZE many symbols we select a new
-// Huffman coding group.  Read in the group selector list,
-// which is stored as MTF encoded bit runs.  (MTF = Move To
-// Front, as each value is used it's moved to the start of the
-// list.)
-*__slate_slot_111 = get_bits(bd, 15u8) as i32;
-if *__slate_slot_111 == 0 {
-return 5i32.wrapping_neg();
-} else {
-*__slate_slot_118 = 0;
-while *__slate_slot_118 < *__slate_slot_120 {
-*(*__slate_slot_107).wrapping_offset(*__slate_slot_118 as isize) = *__slate_slot_118 as u8;
-let __v97: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v97.wrapping_add(1);
-}
-*__slate_slot_118 = 0;
-while *__slate_slot_118 < *__slate_slot_111 {
-// Get next value
-*__slate_slot_117 = 0;
-while get_bits(bd, 1u8) != 0 {
-if *__slate_slot_117 >= *__slate_slot_120 {
-return 5i32.wrapping_neg();
-} else {
-let __v95: i32 = *__slate_slot_117;
-*__slate_slot_117 = __v95.wrapping_add(1);
-}
-}
-// Decode MTF to get the next selector
-*__slate_slot_109 = *(*__slate_slot_107).wrapping_offset(*__slate_slot_117 as isize);
-while *__slate_slot_117 != 0 {
-*(*__slate_slot_107).wrapping_offset(*__slate_slot_117 as isize) = *(*__slate_slot_107).wrapping_offset((*__slate_slot_117).wrapping_sub(1) as isize);
-let __v93: i32 = *__slate_slot_117;
-*__slate_slot_117 = __v93.wrapping_sub(1);
-}
-let __v91: u8 = *__slate_slot_109;
-*(*__slate_slot_106).wrapping_offset(*__slate_slot_118 as isize) = __v91;
-*(*__slate_slot_107).wrapping_offset(0 as isize) = __v91;
-let __v90: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v90.wrapping_add(1);
-}
-// Read the Huffman coding tables for each group, which code
-// for symTotal literal symbols, plus two run symbols (RUNA,
-// RUNB)
-*__slate_slot_113 = (*__slate_slot_112).wrapping_add(2);
-*__slate_slot_117 = 0;
-while *__slate_slot_117 < *__slate_slot_120 {
-let __slate_auto_bytes = __slate_slot_88 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 258usize);
-let __slate_auto_bytes_1 = __slate_slot_87 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 42usize);
-let __slate_auto_bytes_2 = __slate_slot_86 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_85 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_84 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// Read Huffman code lengths for each symbol.  They're
-// stored in a way similar to mtf; record a starting
-// value for the first symbol, and an offset from the
-// previous value for everys symbol after that.
-// (Subtracting 1 before the loop and then adding it
-// back at the end is an optimization that makes the
-// test inside the loop simpler: symbol length 0
-// becomes negative, so an unsigned inequality catches
-// it.)
-*__slate_slot_115 = get_bits(bd, 5u8).wrapping_sub(1) as i32;
-*__slate_slot_118 = 0;
-while *__slate_slot_118 < *__slate_slot_113 {
-loop {
-if (*__slate_slot_115 as u32) > 19u32 {
-return 5i32.wrapping_neg();
-} else {
-// If first bit is 0, stop.  Else
-// second bit indicates whether to
-// increment or decrement the value.
-// Optimization: grab 2 bits and unget
-// the second if the first was 0.
-*__slate_slot_116 = get_bits(bd, 2u8) as i32;
-if *__slate_slot_116 < 2 {
-break;
-} else {
-// Add one if second bit 1, else
-// subtract 1.  Avoids if/else
-let __v80: i32 = *__slate_slot_115;
-*__slate_slot_115 = __v80.wrapping_add(((*__slate_slot_116).wrapping_add(1) & 2).wrapping_sub(1));
-}
-}
-}
-let __v82: u32 = (*bd).inbufBitCount;
-(*bd).inbufBitCount = __v82.wrapping_add(1);
-// Correct for the initial -1, to get the
-// final symbol length
-(*__slate_slot_88)[*__slate_slot_118 as usize] = (*__slate_slot_115).wrapping_add(1) as u8;
-let __v78: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v78.wrapping_add(1);
-}
-// Find largest and smallest lengths in this group
-let __v76: i32 = (*__slate_slot_88)[0] as i32;
-*__slate_slot_85 = __v76;
-*__slate_slot_86 = __v76;
-*__slate_slot_118 = 1;
-while *__slate_slot_118 < *__slate_slot_113 {
-if ((*__slate_slot_88)[*__slate_slot_118 as usize] as i32) > *__slate_slot_85 {
-*__slate_slot_85 = (*__slate_slot_88)[*__slate_slot_118 as usize] as i32;
-} else {
-if ((*__slate_slot_88)[*__slate_slot_118 as usize] as i32) < *__slate_slot_86 {
-*__slate_slot_86 = (*__slate_slot_88)[*__slate_slot_118 as usize] as i32;
-}
-}
-let __v75: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v75.wrapping_add(1);
-}
-// Calculate permute[], base[], and limit[] tables from
-// length[].
-//
-// permute[] is the lookup table for converting
-// Huffman coded symbols into decoded symbols.  base[]
-// is the amount to subtract from the value of a
-// Huffman symbol of a given length when using
-// permute[].
-//
-// limit[] indicates the largest numerical value a
-// symbol with a given number of bits can have.  This
-// is how the Huffman codes can vary in length: each
-// code with a value > limit[length] needs another
-// bit.
-hufGroup = ((*bd).groups.as_mut_ptr() as *mut group_data).wrapping_offset(*__slate_slot_117 as isize);
-(*hufGroup).minLen = *__slate_slot_86;
-(*hufGroup).maxLen = *__slate_slot_85;
-// Note that minLen can't be smaller than 1, so we
-// adjust the base and limit array pointers so we're
-// not always wasting the first entry.  We do this
-// again when using them (during symbol decoding).
-base = ((*hufGroup).base.as_mut_ptr() as *mut i32).wrapping_offset(-(1 as isize));
-limit = ((*hufGroup).limit.as_mut_ptr() as *mut i32).wrapping_offset(-(1 as isize));
-// Calculate permute[].  Concurrently, initialize
-// temp[] and limit[].
-*__slate_slot_84 = 0;
-*__slate_slot_118 = *__slate_slot_86;
-while *__slate_slot_118 <= *__slate_slot_85 {
-*limit.wrapping_offset(*__slate_slot_118 as isize) = 0;
-(*__slate_slot_87)[*__slate_slot_118 as usize] = 0;
-*__slate_slot_115 = 0;
-while *__slate_slot_115 < *__slate_slot_113 {
-if ((*__slate_slot_88)[*__slate_slot_115 as usize] as i32) == *__slate_slot_118 {
-let __v73: i32 = *__slate_slot_84;
-*__slate_slot_84 = __v73.wrapping_add(1);
-*((*hufGroup).permute.as_mut_ptr() as *mut i32).wrapping_offset(__v73 as isize) = *__slate_slot_115;
-}
-let __v71: i32 = *__slate_slot_115;
-*__slate_slot_115 = __v71.wrapping_add(1);
-}
-let __v69: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v69.wrapping_add(1);
-}
-// Count symbols coded for at each bit length
-*__slate_slot_118 = 0;
-while *__slate_slot_118 < *__slate_slot_113 {
-let __v67: *mut u16 = ((*__slate_slot_87).as_mut_ptr() as *mut u16).wrapping_offset(((*__slate_slot_88)[*__slate_slot_118 as usize] as i32) as isize);
-*__v67 = (*__v67 as i32).wrapping_add(1) as u16;
-let __v64: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v64.wrapping_add(1);
-}
-// Calculate limit[] (the largest symbol-coding value
-// at each bit length, which is (previous limit <<
-// 1)+symbols at this level), and base[] (number of
-// symbols to ignore at each bit length, which is limit
-// minus the cumulative count of symbols coded for
-// already).
-*__slate_slot_115 = 0;
-*__slate_slot_84 = 0;
-*__slate_slot_118 = *__slate_slot_86;
-while *__slate_slot_118 < *__slate_slot_85 {
-let __v62: i32 = *__slate_slot_84;
-*__slate_slot_84 = __v62.wrapping_add((*__slate_slot_87)[*__slate_slot_118 as usize] as i32);
-// We read the largest possible symbol size
-// and then unget bits after determining how
-// many we need, and those extra bits could be
-// set to anything.  (They're noise from
-// future symbols.)  At each level we're
-// really only interested in the first few
-// bits, so here we set all the trailing
-// to-be-ignored bits to 1 so they don't
-// affect the value > limit[length]
-// comparison.
-*limit.wrapping_offset(*__slate_slot_118 as isize) = (*__slate_slot_84 << (*__slate_slot_85).wrapping_sub(*__slate_slot_118)).wrapping_sub(1);
-*__slate_slot_84 <<= 1i32;
-let __v58: i32 = *__slate_slot_115;
-let __v57: i32 = __v58.wrapping_add((*__slate_slot_87)[*__slate_slot_118 as usize] as i32);
-*__slate_slot_115 = __v57;
-*base.wrapping_offset((*__slate_slot_118).wrapping_add(1) as isize) = (*__slate_slot_84).wrapping_sub(__v57);
-let __v56: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v56.wrapping_add(1);
-}
-*limit.wrapping_offset((*__slate_slot_85).wrapping_add(1) as isize) = 2147483647i32;
-// Sentinel value for
-// reading next sym.
-*limit.wrapping_offset(*__slate_slot_85 as isize) = (*__slate_slot_84).wrapping_add((*__slate_slot_87)[*__slate_slot_85 as usize] as i32).wrapping_sub(1);
-*base.wrapping_offset(*__slate_slot_86 as isize) = 0;
-let __v54: i32 = *__slate_slot_117;
-*__slate_slot_117 = __v54.wrapping_add(1);
-}
-// We've finished reading and digesting the block header.  Now
-// read this block's Huffman coded symbols from the file and
-// undo the Huffman coding and run length encoding, saving the
-// result into dbuf[dbufCount++] = uc
-// Initialize symbol occurrence counters and symbol Move To
-// Front table
-*__slate_slot_118 = 0;
-while *__slate_slot_118 < 256 {
-*(*__slate_slot_110).wrapping_offset(*__slate_slot_118 as isize) = 0;
-*(*__slate_slot_107).wrapping_offset(*__slate_slot_118 as isize) = *__slate_slot_118 as u8;
-let __v52: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v52.wrapping_add(1);
-}
-// Loop through compressed symbols.
-*__slate_slot_119 = 0;
-*__slate_slot_113 = 0;
-*__slate_slot_123 = 0;
-*__slate_slot_114 = 0;
-'__join_10: {
-loop {
-// Determine which Huffman coding group to use.
-let __v50: i32 = *__slate_slot_113;
-*__slate_slot_113 = __v50.wrapping_sub(1);
-if __v50 == 0 {
-*__slate_slot_113 = 49i32;
-if *__slate_slot_119 >= *__slate_slot_111 {
-return 5i32.wrapping_neg();
-} else {
-let __v48: i32 = *__slate_slot_119;
-*__slate_slot_119 = __v48.wrapping_add(1);
-hufGroup = ((*bd).groups.as_mut_ptr() as *mut group_data).wrapping_offset((*(*__slate_slot_106).wrapping_offset(__v48 as isize) as i32) as isize);
-base = ((*hufGroup).base.as_mut_ptr() as *mut i32).wrapping_offset(-(1 as isize));
-limit = ((*hufGroup).limit.as_mut_ptr() as *mut i32).wrapping_offset(-(1 as isize));
-}
-}
-// Read next Huffman-coded symbol.
-//
-// Note: It is far cheaper to read maxLen bits and
-// back up than it is to read minLen bits and then an
-// additional bit at a time, testing as we go.
-// Because there is a trailing last block (with file
-// CRC), there is no danger of the overread causing an
-// unexpected EOF for a valid compressed file.  As a
-// further optimization, we do the read inline
-// (falling back to a call to get_bits if the buffer
-// runs dry).  The following (up to got_huff_bits:) is
-// equivalent to j = get_bits(bd, hufGroup->maxLen);
-'__join_34: {
-'__join_38: {
-while (*bd).inbufBitCount < ((*hufGroup).maxLen as u32) {
-if (*bd).inbufPos == (*bd).inbufCount {
-break '__join_38;
-} else {
-let __v45: i64 = (*bd).inbufPos;
-(*bd).inbufPos = __v45.wrapping_add(1);
-(*bd).inbufBits = (*bd).inbufBits << 8i32 | ((*unsafe { (*bd).inbuf }.wrapping_offset(__v45 as isize) as i32) as u32);
-let __v42: u32 = (*bd).inbufBitCount;
-(*bd).inbufBitCount = __v42.wrapping_add(8);
-}
-}
-let __v39: u32 = (*bd).inbufBitCount;
-(*bd).inbufBitCount = __v39.wrapping_sub((*hufGroup).maxLen as u32);
-*__slate_slot_117 = ((*bd).inbufBits >> (*bd).inbufBitCount & ((1i32 << (*hufGroup).maxLen).wrapping_sub(1) as u32)) as i32;
-break '__join_34;
-}
-*__slate_slot_117 = get_bits(bd, (*hufGroup).maxLen as u8) as i32;
-}
-*__slate_slot_118 = (*hufGroup).minLen;
-// Figure how many bits are in next symbol and
-// unget extras
-while *__slate_slot_117 > *limit.wrapping_offset(*__slate_slot_118 as isize) {
-let __v37: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v37.wrapping_add(1);
-}
-let __v34: u32 = (*bd).inbufBitCount;
-(*bd).inbufBitCount = __v34.wrapping_add(unsafe { (*hufGroup).maxLen }.wrapping_sub(*__slate_slot_118) as u32);
-if *__slate_slot_118 > (*hufGroup).maxLen {
-__v32 = true;
-} else {
-let __v31: i32 = (*__slate_slot_117 >> unsafe { (*hufGroup).maxLen }.wrapping_sub(*__slate_slot_118)).wrapping_sub(*base.wrapping_offset(*__slate_slot_118 as isize));
-*__slate_slot_117 = __v31;
-__v32 = (__v31 as u32) >= 258;
-}
-if __v32 {
-return 5i32.wrapping_neg();
-} else {
-*__slate_slot_122 = *((*hufGroup).permute.as_mut_ptr() as *mut i32).wrapping_offset(*__slate_slot_117 as isize);
-// We have now decoded the symbol, which indicates
-// either a new literal byte, or a repeated run of the
-// most recent literal byte.  First, check if nextSym
-// indicates a repeated run, and if so loop collecting
-// how many times to repeat the last literal.
-if (*__slate_slot_122 as u32) <= 1 {
-// RUNA or RUNB
-// If this is the start of a new run, zero out
-// counter
-if *__slate_slot_114 == 0 {
-*__slate_slot_114 = 1;
-*__slate_slot_115 = 0;
-}
-// Neat trick that saves 1 symbol: instead of
-// or-ing 0 or 1 at each bit position, add 1
-// or 2 instead.  For example, 1011 is 1 << 0
-// + 1 << 1 + 2 << 2.  1010 is 2 << 0 + 2 << 1
-// + 1 << 2.  You can make any bit pattern
-// that way using 1 less symbol than the basic
-// or 0/1 method (except all bits 0, which
-// would use no symbols, but a run of length 0
-// doesn't mean anything in this context).
-// Thus space is saved.
-let __v30: i32 = *__slate_slot_115;
-*__slate_slot_115 = __v30.wrapping_add(*__slate_slot_114 << *__slate_slot_122);
-// +runPos if RUNA; +2*runPos if RUNB
-*__slate_slot_114 <<= 1i32;
-} else {
-// When we hit the first non-run symbol after a run,
-// we now know how many times to repeat the last
-// literal, so append that many copies to our buffer
-// of decoded symbols (dbuf) now.  (The last literal
-// used is the one at the head of the mtfSymbol
-// array.)
-if *__slate_slot_114 != 0 {
-*__slate_slot_114 = 0;
-if (*__slate_slot_123).wrapping_add(*__slate_slot_115) >= *__slate_slot_121 {
-return 5i32.wrapping_neg();
-} else {
-*__slate_slot_109 = *(*__slate_slot_108).wrapping_offset((*(*__slate_slot_107).wrapping_offset(0 as isize) as i32) as isize);
-let __v26: *mut i32 = (*__slate_slot_110).wrapping_offset((*__slate_slot_109 as i32) as isize);
-let __v25: i32 = *__v26;
-*__v26 = __v25.wrapping_add(*__slate_slot_115);
-loop {
-let __v21: i32 = *__slate_slot_115;
-*__slate_slot_115 = __v21.wrapping_sub(1);
-if __v21 != 0 {
-let __v23: i32 = *__slate_slot_123;
-*__slate_slot_123 = __v23.wrapping_add(1);
-*(*__slate_slot_105).wrapping_offset(__v23 as isize) = *__slate_slot_109 as u32;
-} else {
-break;
-}
-}
-}
-}
-// Is this the terminating symbol?
-if *__slate_slot_122 > *__slate_slot_112 {
-break '__join_10;
-} else {
-// At this point, nextSym indicates a new literal
-// character.  Subtract one to get the position in the
-// MTF array at which this literal is currently to be
-// found.  (Note that the result can't be -1 or 0,
-// because 0 and 1 are RUNA and RUNB.  But another
-// instance of the first symbol in the mtf array,
-// position 0, would have been handled as part of a
-// run above.  Therefore 1 unused mtf position minus 2
-// non-literal nextSym values equals -1.)
-if *__slate_slot_123 >= *__slate_slot_121 {
-break;
-} else {
-*__slate_slot_118 = (*__slate_slot_122).wrapping_sub(1);
-*__slate_slot_109 = *(*__slate_slot_107).wrapping_offset(*__slate_slot_118 as isize);
-// Adjust the MTF array.  Since we typically expect to
-// move only a small number of symbols, and are bound
-// by 256 in any case, using memmove here would
-// typically be bigger and slower due to function call
-// overhead and other assorted setup costs.
-loop {
-*(*__slate_slot_107).wrapping_offset(*__slate_slot_118 as isize) = *(*__slate_slot_107).wrapping_offset((*__slate_slot_118).wrapping_sub(1) as isize);
-let __v19: i32 = *__slate_slot_118;
-let __v18: i32 = __v19.wrapping_sub(1);
-*__slate_slot_118 = __v18;
-if __v18 == 0 {
-break;
-}
-}
-*(*__slate_slot_107).wrapping_offset(0 as isize) = *__slate_slot_109;
-*__slate_slot_109 = *(*__slate_slot_108).wrapping_offset((*__slate_slot_109 as i32) as isize);
-// We have our literal byte.  Save it into dbuf.
-let __v17: *mut i32 = (*__slate_slot_110).wrapping_offset((*__slate_slot_109 as i32) as isize);
-let __v16: i32 = *__v17;
-*__v17 = __v16.wrapping_add(1);
-let __v14: i32 = *__slate_slot_123;
-*__slate_slot_123 = __v14.wrapping_add(1);
-*(*__slate_slot_105).wrapping_offset(__v14 as isize) = *__slate_slot_109 as u32;
-}
-}
-}
-}
-}
-return 5i32.wrapping_neg();
-}
-// At this point, we've read all the Huffman-coded symbols
-// (and repeated runs) for this block from the input stream,
-// and decoded them into the intermediate buffer.  There are
-// dbufCount many decoded bytes in dbuf[].  Now undo the
-// Burrows-Wheeler transform on dbuf.  See
-// http://dogma.net/markn/articles/bwt/bwt.htm
-//
-// Turn byteCount into cumulative occurrence counts of 0 to n-1.
-*__slate_slot_117 = 0;
-*__slate_slot_118 = 0;
-while *__slate_slot_118 < 256 {
-*__slate_slot_116 = (*__slate_slot_117).wrapping_add(*(*__slate_slot_110).wrapping_offset(*__slate_slot_118 as isize));
-*(*__slate_slot_110).wrapping_offset(*__slate_slot_118 as isize) = *__slate_slot_117;
-*__slate_slot_117 = *__slate_slot_116;
-let __v12: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v12.wrapping_add(1);
-}
-// Figure out what order dbuf would be in if we sorted it.
-*__slate_slot_118 = 0;
-while *__slate_slot_118 < *__slate_slot_123 {
-*__slate_slot_109 = (*(*__slate_slot_105).wrapping_offset(*__slate_slot_118 as isize) & 255) as u8;
-let __v10: *mut u32 = (*__slate_slot_105).wrapping_offset(*(*__slate_slot_110).wrapping_offset((*__slate_slot_109 as i32) as isize) as isize);
-*__v10 = *__v10 | ((*__slate_slot_118 << 8i32) as u32);
-let __v7: *mut i32 = (*__slate_slot_110).wrapping_offset((*__slate_slot_109 as i32) as isize);
-let __v6: i32 = *__v7;
-*__v7 = __v6.wrapping_add(1);
-let __v4: i32 = *__slate_slot_118;
-*__slate_slot_118 = __v4.wrapping_add(1);
-}
-// Decode first byte by hand to initialize "previous" byte.
-// Note that it doesn't get output, and if the first three
-// characters are identical it doesn't qualify as a run (hence
-// writeRunCountdown = 5).
-if *__slate_slot_123 != 0 {
-if *__slate_slot_104 >= (*__slate_slot_123 as u32) {
-return 5i32.wrapping_neg();
-} else {
-(*bd).writePos = *(*__slate_slot_105).wrapping_offset(*__slate_slot_104 as isize) as i32;
-(*bd).writeCurrent = (((*bd).writePos & 255) as u8) as i32;
-(*bd).writePos = (*bd).writePos >> 8i32;
-(*bd).writeRunCountdown = 5;
-}
-}
-(*bd).writeCount = *__slate_slot_123;
-return 0;
-}
-}
-}
-}
-}
-}
-}
+    let mut hufGroup: *mut group_data = core::ptr::null_mut::<group_data>();
+    let mut base: *mut i32 = core::ptr::null_mut::<i32>();
+    let mut limit: *mut i32 = core::ptr::null_mut::<i32>();
+    let mut dbufCount: i32 = 0;
+    let mut nextSym: i32 = 0;
+    let mut dbufSize: i32 = 0;
+    let mut groupCount: i32 = 0;
+    let mut selector: i32 = 0;
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    let mut k: i32 = 0;
+    let mut t: i32 = 0;
+    let mut runPos: i32 = 0;
+    let mut symCount: i32 = 0;
+    let mut symTotal: i32 = 0;
+    let mut nSelectors: i32 = 0;
+    let mut byteCount: *mut i32 = core::ptr::null_mut();
+    let mut uc: u8 = 0;
+    let mut symToByte: *mut u8 = core::ptr::null_mut();
+    let mut mtfSymbol: *mut u8 = core::ptr::null_mut();
+    let mut selectors: *mut u8 = core::ptr::null_mut();
+    let mut dbuf: *mut u32 = core::ptr::null_mut();
+    let mut origPtr: u32 = 0;
+    dbuf = unsafe { (*bd).dbuf };
+    dbufSize = unsafe { (*bd).dbufSize as i32 };
+    selectors = unsafe { (*bd).selectors.as_mut_ptr() };
+    byteCount = unsafe { (*bd).byteCount.as_mut_ptr() };
+    symToByte = unsafe { (*bd).symToByte.as_mut_ptr() };
+    mtfSymbol = unsafe { (*bd).mtfSymbol.as_mut_ptr() };
+    // Read in header signature and CRC, then validate signature.
+    // (last block signature means CRC is for whole file, return now)
+    i = get_bits(bd, 24u8) as i32;
+    j = get_bits(bd, 24u8) as i32;
+    unsafe {
+        (*bd).headerCRC = get_bits(bd, 32u8);
+    }
+    if i == 0x177245 && j == 0x385090 {
+        return RETVAL_LAST_BLOCK!();
+    }
+    if i != 0x314159 || j != 0x265359 {
+        return RETVAL_NOT_BZIP_DATA!();
+    }
+    // We can add support for blockRandomised if anybody complains.
+    // There was some code for this in busybox 1.0.0-pre3, but nobody ever
+    // noticed that it didn't actually work.
+    if get_bits(bd, 1u8) != 0 {
+        return RETVAL_OBSOLETE_INPUT!();
+    }
+    origPtr = get_bits(bd, 24u8);
+    if origPtr >= (dbufSize as u32) {
+        return RETVAL_DATA_ERROR!();
+    }
+    // mapping table: if some byte values are never used (encoding things
+    // like ascii text), the compression code removes the gaps to have fewer
+    // symbols to deal with, and writes a sparse bitfield indicating which
+    // values were present.  We make a translation table to convert the
+    // symbols back to the corresponding bytes.
+    t = get_bits(bd, 16u8) as i32;
+    symTotal = 0;
+    i = 0;
+    while i < 16 {
+        if t & 1i32 << 15i32.wrapping_sub(i) != 0 {
+            k = get_bits(bd, 16u8) as i32;
+            j = 0;
+            while j < 16 {
+                if k & 1i32 << 15i32.wrapping_sub(j) != 0 {
+                    let __v0: i32 = symTotal;
+                    symTotal = __v0.wrapping_add(1);
+                    unsafe {
+                        *symToByte.wrapping_offset(__v0 as isize) = 16i32
+                            .wrapping_mul(i)
+                            .wrapping_add(j) as u8;
+                    }
+                }
+                j = j.wrapping_add(1);
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    // How many different Huffman coding groups does this block use?
+    groupCount = get_bits(bd, 3u8) as i32;
+    if groupCount < 2 || groupCount > MAX_GROUPS {
+        return RETVAL_DATA_ERROR!();
+    }
+    // nSelectors: Every GROUP_SIZE many symbols we select a new
+    // Huffman coding group.  Read in the group selector list,
+    // which is stored as MTF encoded bit runs.  (MTF = Move To
+    // Front, as each value is used it's moved to the start of the
+    // list.)
+    nSelectors = get_bits(bd, 15u8) as i32;
+    if nSelectors == 0 {
+        return RETVAL_DATA_ERROR!();
+    }
+    i = 0;
+    while i < groupCount {
+        unsafe {
+            *mtfSymbol.wrapping_offset(i as isize) = i as u8;
+        }
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while i < nSelectors {
+        // Get next value
+        j = 0;
+        while get_bits(bd, 1u8) != 0 {
+            if j >= groupCount {
+                return RETVAL_DATA_ERROR!();
+            }
+            j = j.wrapping_add(1);
+        }
+        // Decode MTF to get the next selector
+        uc = unsafe { *mtfSymbol.wrapping_offset(j as isize) };
+        while j != 0 {
+            unsafe {
+                *mtfSymbol.wrapping_offset(j as isize) = *mtfSymbol
+                    .wrapping_offset(j.wrapping_sub(1) as isize);
+            }
+            j = j.wrapping_sub(1);
+        }
+        unsafe {
+            *selectors.wrapping_offset(i as isize) = uc;
+            *mtfSymbol.wrapping_offset(0 as isize) = uc;
+        }
+        i = i.wrapping_add(1);
+    }
+    // Read the Huffman coding tables for each group, which code
+    // for symTotal literal symbols, plus two run symbols (RUNA,
+    // RUNB)
+    symCount = symTotal.wrapping_add(2);
+    j = 0;
+    while j < groupCount {
+        let mut length: __SlateAlign16<[u8; 258]> = __SlateAlign16([0u8; 258]);
+        let mut temp: __SlateAlign16<[u16; 21]> = __SlateAlign16([0u16; 21]);
+        let mut minLen: i32 = 0;
+        let mut maxLen: i32 = 0;
+        let mut pp: i32 = 0;
+        // Read Huffman code lengths for each symbol.  They're
+        // stored in a way similar to mtf; record a starting
+        // value for the first symbol, and an offset from the
+        // previous value for everys symbol after that.
+        // (Subtracting 1 before the loop and then adding it
+        // back at the end is an optimization that makes the
+        // test inside the loop simpler: symbol length 0
+        // becomes negative, so an unsigned inequality catches
+        // it.)
+        t = get_bits(bd, 5u8).wrapping_sub(1) as i32;
+        i = 0;
+        while i < symCount {
+            loop {
+                if (t as u32) > (MAX_HUFCODE_BITS.wrapping_sub(1) as u32) {
+                    return RETVAL_DATA_ERROR!();
+                }
+                // If first bit is 0, stop.  Else
+                // second bit indicates whether to
+                // increment or decrement the value.
+                // Optimization: grab 2 bits and unget
+                // the second if the first was 0.
+                k = get_bits(bd, 2u8) as i32;
+                if k < 2 {
+                    unsafe {
+                        (*bd).inbufBitCount = (*bd).inbufBitCount.wrapping_add(1);
+                    }
+                    break;
+                }
+                // Add one if second bit 1, else
+                // subtract 1.  Avoids if/else
+                t = t.wrapping_add((k.wrapping_add(1) & 2).wrapping_sub(1));
+            }
+            // Correct for the initial -1, to get the
+            // final symbol length
+            length.0[i as usize] = t.wrapping_add(1) as u8;
+            i = i.wrapping_add(1);
+        }
+        // Find largest and smallest lengths in this group
+        let __v9: i32 = length.0[0] as i32;
+        maxLen = __v9;
+        minLen = __v9;
+        i = 1;
+        while i < symCount {
+            if (length.0[i as usize] as i32) > maxLen {
+                maxLen = length.0[i as usize] as i32;
+            } else {
+                if (length.0[i as usize] as i32) < minLen {
+                    minLen = length.0[i as usize] as i32;
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        // Calculate permute[], base[], and limit[] tables from
+        // length[].
+        //
+        // permute[] is the lookup table for converting
+        // Huffman coded symbols into decoded symbols.  base[]
+        // is the amount to subtract from the value of a
+        // Huffman symbol of a given length when using
+        // permute[].
+        //
+        // limit[] indicates the largest numerical value a
+        // symbol with a given number of bits can have.  This
+        // is how the Huffman codes can vary in length: each
+        // code with a value > limit[length] needs another
+        // bit.
+        hufGroup = unsafe { (*bd).groups.as_mut_ptr().wrapping_offset(j as isize) };
+        unsafe {
+            (*hufGroup).minLen = minLen;
+            (*hufGroup).maxLen = maxLen;
+        }
+        // Note that minLen can't be smaller than 1, so we
+        // adjust the base and limit array pointers so we're
+        // not always wasting the first entry.  We do this
+        // again when using them (during symbol decoding).
+        base = unsafe { (*hufGroup).base.as_mut_ptr().wrapping_offset(-(1 as isize)) };
+        limit = unsafe { (*hufGroup).limit.as_mut_ptr().wrapping_offset(-(1 as isize)) };
+        // Calculate permute[].  Concurrently, initialize
+        // temp[] and limit[].
+        pp = 0;
+        i = minLen;
+        while i <= maxLen {
+            unsafe {
+                *limit.wrapping_offset(i as isize) = 0;
+            }
+            temp.0[i as usize] = 0;
+            t = 0;
+            while t < symCount {
+                if (length.0[t as usize] as i32) == i {
+                    let __v11: i32 = pp;
+                    pp = __v11.wrapping_add(1);
+                    unsafe {
+                        *(*hufGroup).permute
+                            .as_mut_ptr()
+                            .wrapping_offset(__v11 as isize) = t;
+                    }
+                }
+                t = t.wrapping_add(1);
+            }
+            i = i.wrapping_add(1);
+        }
+        // Count symbols coded for at each bit length
+        i = 0;
+        while i < symCount {
+            temp.0[length.0[i as usize] as usize] = (temp.0[length.0[i as usize]
+                    as usize] as i32)
+                .wrapping_add(1) as u16;
+            i = i.wrapping_add(1);
+        }
+        // Calculate limit[] (the largest symbol-coding value
+        // at each bit length, which is (previous limit <<
+        // 1)+symbols at this level), and base[] (number of
+        // symbols to ignore at each bit length, which is limit
+        // minus the cumulative count of symbols coded for
+        // already).
+        t = 0;
+        pp = 0;
+        i = minLen;
+        while i < maxLen {
+            pp = pp.wrapping_add(temp.0[i as usize] as i32);
+            // We read the largest possible symbol size
+            // and then unget bits after determining how
+            // many we need, and those extra bits could be
+            // set to anything.  (They're noise from
+            // future symbols.)  At each level we're
+            // really only interested in the first few
+            // bits, so here we set all the trailing
+            // to-be-ignored bits to 1 so they don't
+            // affect the value > limit[length]
+            // comparison.
+            unsafe {
+                *limit.wrapping_offset(i as isize) = (pp << maxLen.wrapping_sub(i))
+                    .wrapping_sub(1);
+            }
+            pp <<= 1i32;
+            let __v15: i32 = t.wrapping_add(temp.0[i as usize] as i32);
+            t = __v15;
+            unsafe {
+                *base.wrapping_offset(i.wrapping_add(1) as isize) = pp
+                    .wrapping_sub(__v15);
+            }
+            i = i.wrapping_add(1);
+        }
+        unsafe {
+            *limit.wrapping_offset(maxLen.wrapping_add(1) as isize) = INT_MAX;
+        }
+        // Sentinel value for
+        // reading next sym.
+        unsafe {
+            *limit.wrapping_offset(maxLen as isize) = pp
+                .wrapping_add(temp.0[maxLen as usize] as i32)
+                .wrapping_sub(1);
+            *base.wrapping_offset(minLen as isize) = 0;
+        }
+        j = j.wrapping_add(1);
+    }
+    // We've finished reading and digesting the block header.  Now
+    // read this block's Huffman coded symbols from the file and
+    // undo the Huffman coding and run length encoding, saving the
+    // result into dbuf[dbufCount++] = uc
+    // Initialize symbol occurrence counters and symbol Move To
+    // Front table
+    i = 0;
+    while i < 256 {
+        unsafe {
+            *byteCount.wrapping_offset(i as isize) = 0;
+            *mtfSymbol.wrapping_offset(i as isize) = i as u8;
+        }
+        i = i.wrapping_add(1);
+    }
+    // Loop through compressed symbols.
+    selector = 0;
+    symCount = 0;
+    dbufCount = 0;
+    runPos = 0;
+    loop {
+        // Determine which Huffman coding group to use.
+        let __v19: i32 = symCount;
+        symCount = __v19.wrapping_sub(1);
+        if __v19 == 0 {
+            symCount = GROUP_SIZE.wrapping_sub(1);
+            if selector >= nSelectors {
+                return RETVAL_DATA_ERROR!();
+            }
+            let __v20: i32 = selector;
+            selector = __v20.wrapping_add(1);
+            hufGroup = unsafe {
+                (*bd).groups
+                    .as_mut_ptr()
+                    .wrapping_offset(*selectors.wrapping_offset(__v20 as isize) as isize)
+            };
+            base = unsafe {
+                (*hufGroup).base.as_mut_ptr().wrapping_offset(-(1 as isize))
+            };
+            limit = unsafe {
+                (*hufGroup).limit.as_mut_ptr().wrapping_offset(-(1 as isize))
+            };
+        }
+        // Read next Huffman-coded symbol.
+        //
+        // Note: It is far cheaper to read maxLen bits and
+        // back up than it is to read minLen bits and then an
+        // additional bit at a time, testing as we go.
+        // Because there is a trailing last block (with file
+        // CRC), there is no danger of the overread causing an
+        // unexpected EOF for a valid compressed file.  As a
+        // further optimization, we do the read inline
+        // (falling back to a call to get_bits if the buffer
+        // runs dry).  The following (up to got_huff_bits:) is
+        // equivalent to j = get_bits(bd, hufGroup->maxLen);
+        '__slate_break_21: {
+            while unsafe { (*bd).inbufBitCount < ((*hufGroup).maxLen as u32) } {
+                if unsafe { (*bd).inbufPos == (*bd).inbufCount } {
+                    j = get_bits(bd, unsafe { (*hufGroup).maxLen as u8 }) as i32;
+                    break '__slate_break_21;
+                }
+                let __v22: u32 = (unsafe { (*bd).inbufBits }) << 8i32;
+                let __v23: *mut u8 = unsafe { (*bd).inbuf };
+                let __v24: i64 = unsafe { (*bd).inbufPos };
+                unsafe {
+                    (*bd).inbufPos = __v24.wrapping_add(1);
+                    (*bd).inbufBits = __v22
+                        | (*__v23.wrapping_offset(__v24 as isize) as u32);
+                    (*bd).inbufBitCount = (*bd).inbufBitCount.wrapping_add(8);
+                }
+            }
+            unsafe {
+                (*bd).inbufBitCount = (*bd).inbufBitCount
+                    .wrapping_sub((*hufGroup).maxLen as u32);
+            }
+            j = ((unsafe { (*bd).inbufBits >> (*bd).inbufBitCount })
+                & ((1i32 << unsafe { (*hufGroup).maxLen }).wrapping_sub(1) as u32))
+                as i32;
+        }
+        i = unsafe { (*hufGroup).minLen };
+        // Figure how many bits are in next symbol and
+        // unget extras
+        while j > unsafe { *limit.wrapping_offset(i as isize) } {
+            i = i.wrapping_add(1);
+        }
+        unsafe {
+            (*bd).inbufBitCount = (*bd).inbufBitCount
+                .wrapping_add((*hufGroup).maxLen.wrapping_sub(i) as u32);
+        }
+        // Huffman decode value to get nextSym (with bounds checking)
+        let __v27: bool = if i > unsafe { (*hufGroup).maxLen } {
+            true
+        } else {
+            let __v28: i32 = (j >> unsafe { (*hufGroup).maxLen.wrapping_sub(i) })
+                .wrapping_sub(unsafe { *base.wrapping_offset(i as isize) });
+            j = __v28;
+            (__v28 as u32) >= (MAX_SYMBOLS as u32)
+        };
+        if __v27 {
+            return RETVAL_DATA_ERROR!();
+        }
+        nextSym = unsafe {
+            *(*hufGroup).permute.as_mut_ptr().wrapping_offset(j as isize)
+        };
+        // We have now decoded the symbol, which indicates
+        // either a new literal byte, or a repeated run of the
+        // most recent literal byte.  First, check if nextSym
+        // indicates a repeated run, and if so loop collecting
+        // how many times to repeat the last literal.
+        if (nextSym as u32) <= (SYMBOL_RUNB as u32) {
+            // RUNA or RUNB
+            // If this is the start of a new run, zero out
+            // counter
+            if runPos == 0 {
+                runPos = 1;
+                t = 0;
+            }
+            // Neat trick that saves 1 symbol: instead of
+            // or-ing 0 or 1 at each bit position, add 1
+            // or 2 instead.  For example, 1011 is 1 << 0
+            // + 1 << 1 + 2 << 2.  1010 is 2 << 0 + 2 << 1
+            // + 1 << 2.  You can make any bit pattern
+            // that way using 1 less symbol than the basic
+            // or 0/1 method (except all bits 0, which
+            // would use no symbols, but a run of length 0
+            // doesn't mean anything in this context).
+            // Thus space is saved.
+            t = t.wrapping_add(runPos << nextSym);
+            // +runPos if RUNA; +2*runPos if RUNB
+            runPos <<= 1i32;
+            continue;
+        }
+        // When we hit the first non-run symbol after a run,
+        // we now know how many times to repeat the last
+        // literal, so append that many copies to our buffer
+        // of decoded symbols (dbuf) now.  (The last literal
+        // used is the one at the head of the mtfSymbol
+        // array.)
+        if runPos != 0 {
+            runPos = 0;
+            if dbufCount.wrapping_add(t) >= dbufSize {
+                return RETVAL_DATA_ERROR!();
+            }
+            uc = unsafe {
+                *symToByte
+                    .wrapping_offset(*mtfSymbol.wrapping_offset(0 as isize) as isize)
+            };
+            unsafe {
+                *byteCount.wrapping_offset(uc as isize) = (*byteCount
+                        .wrapping_offset(uc as isize))
+                    .wrapping_add(t);
+            }
+            loop {
+                let __v31: i32 = t;
+                t = __v31.wrapping_sub(1);
+                if __v31 == 0 {
+                    break;
+                }
+                let __v30: i32 = dbufCount;
+                dbufCount = __v30.wrapping_add(1);
+                unsafe {
+                    *dbuf.wrapping_offset(__v30 as isize) = uc as u32;
+                }
+            }
+        }
+        // Is this the terminating symbol?
+        if nextSym > symTotal {
+            break;
+        }
+        // At this point, nextSym indicates a new literal
+        // character.  Subtract one to get the position in the
+        // MTF array at which this literal is currently to be
+        // found.  (Note that the result can't be -1 or 0,
+        // because 0 and 1 are RUNA and RUNB.  But another
+        // instance of the first symbol in the mtf array,
+        // position 0, would have been handled as part of a
+        // run above.  Therefore 1 unused mtf position minus 2
+        // non-literal nextSym values equals -1.)
+        if dbufCount >= dbufSize {
+            return RETVAL_DATA_ERROR!();
+        }
+        i = nextSym.wrapping_sub(1);
+        uc = unsafe { *mtfSymbol.wrapping_offset(i as isize) };
+        // Adjust the MTF array.  Since we typically expect to
+        // move only a small number of symbols, and are bound
+        // by 256 in any case, using memmove here would
+        // typically be bigger and slower due to function call
+        // overhead and other assorted setup costs.
+        loop {
+            unsafe {
+                *mtfSymbol.wrapping_offset(i as isize) = *mtfSymbol
+                    .wrapping_offset(i.wrapping_sub(1) as isize);
+            }
+            let __v34: i32 = i.wrapping_sub(1);
+            i = __v34;
+            if __v34 == 0 {
+                break;
+            }
+        }
+        unsafe {
+            *mtfSymbol.wrapping_offset(0 as isize) = uc;
+        }
+        uc = unsafe { *symToByte.wrapping_offset(uc as isize) };
+        // We have our literal byte.  Save it into dbuf.
+        unsafe {
+            *byteCount.wrapping_offset(uc as isize) = (*byteCount
+                    .wrapping_offset(uc as isize))
+                .wrapping_add(1);
+        }
+        let __v35: i32 = dbufCount;
+        dbufCount = __v35.wrapping_add(1);
+        unsafe {
+            *dbuf.wrapping_offset(__v35 as isize) = uc as u32;
+        }
+    }
+    // At this point, we've read all the Huffman-coded symbols
+    // (and repeated runs) for this block from the input stream,
+    // and decoded them into the intermediate buffer.  There are
+    // dbufCount many decoded bytes in dbuf[].  Now undo the
+    // Burrows-Wheeler transform on dbuf.  See
+    // http://dogma.net/markn/articles/bwt/bwt.htm
+    //
+    // Turn byteCount into cumulative occurrence counts of 0 to n-1.
+    j = 0;
+    i = 0;
+    while i < 256 {
+        k = j.wrapping_add(unsafe { *byteCount.wrapping_offset(i as isize) });
+        unsafe {
+            *byteCount.wrapping_offset(i as isize) = j;
+        }
+        j = k;
+        i = i.wrapping_add(1);
+    }
+    // Figure out what order dbuf would be in if we sorted it.
+    i = 0;
+    while i < dbufCount {
+        uc = ((unsafe { *dbuf.wrapping_offset(i as isize) }) & 0xff) as u8;
+        unsafe {
+            *dbuf.wrapping_offset(*byteCount.wrapping_offset(uc as isize) as isize) |= (i
+                << 8i32) as u32;
+            *byteCount.wrapping_offset(uc as isize) = (*byteCount
+                    .wrapping_offset(uc as isize))
+                .wrapping_add(1);
+        }
+        i = i.wrapping_add(1);
+    }
+    // Decode first byte by hand to initialize "previous" byte.
+    // Note that it doesn't get output, and if the first three
+    // characters are identical it doesn't qualify as a run (hence
+    // writeRunCountdown = 5).
+    if dbufCount != 0 {
+        if origPtr >= (dbufCount as u32) {
+            return RETVAL_DATA_ERROR!();
+        }
+        unsafe {
+            (*bd).writePos = *dbuf.wrapping_offset(origPtr as isize) as i32;
+            (*bd).writeCurrent = (((*bd).writePos & 0xff) as u8) as i32;
+            (*bd).writePos >>= 8i32;
+            (*bd).writeRunCountdown = 5;
+        }
+    }
+    unsafe {
+        (*bd).writeCount = dbufCount;
+    }
+    RETVAL_OK
 }
 
 // Undo burrows-wheeler transform on intermediate buffer to produce output.
@@ -3379,386 +3431,510 @@ return 0;
 // are ignored, data is written to out_fd and return is RETVAL_OK or error.
 #[unsafe(link_section = ".init.text")]
 fn read_bunzip(bd: *mut bunzip_data, outbuf: *mut u8, len: i32) -> i32 {
-let mut gotcount: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut i32 = core::ptr::addr_of_mut!(gotcount) as *mut i32;
-let mut previous: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut i32 = core::ptr::addr_of_mut!(previous) as *mut i32;
-let mut xcurrent: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut i32 = core::ptr::addr_of_mut!(xcurrent) as *mut i32;
-let mut pos: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut i32 = core::ptr::addr_of_mut!(pos) as *mut i32;
-let mut dbuf: core::mem::MaybeUninit<*const u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut *const u32 = core::ptr::addr_of_mut!(dbuf) as *mut *const u32;
-let mut __slate_state: usize = 18usize;
-unsafe {
-let __slate_auto_bytes = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// If last read was short due to end of file, return last block now
-if (*bd).writeCount < 0 {
-return (*bd).writeCount;
-} else {
-*__slate_slot_22 = 0;
-*__slate_slot_26 = (*bd).dbuf as *const u32;
-*__slate_slot_25 = (*bd).writePos;
-*__slate_slot_24 = (*bd).writeCurrent;
-// We will always have pending decoded data to write into the output
-// buffer unless this is the very first call (in which case we haven't
-// Huffman-decoded a block into the intermediate buffer yet).
-if (*bd).writeCopies != 0 {
-// Inside the loop, writeCopies means extra copies (beyond 1)
-let __v20: i32 = (*bd).writeCopies;
-(*bd).writeCopies = __v20.wrapping_sub(1);
-// Loop outputting bytes
-__slate_state = 14;
-} else {
-__slate_state = 2;
-}
-'__loop_19: loop {
-match __slate_state {
-2 => {
-// Refill the intermediate buffer by Huffman-decoding next
-// block of input
-//
-// (previous is just a convenient unused temp variable here)
-*__slate_slot_23 = get_next_block(bd);
-if *__slate_slot_23 != 0 {
-(*bd).writeCount = *__slate_slot_23;
-return if *__slate_slot_23 != 1i32.wrapping_neg() { *__slate_slot_23 } else { *__slate_slot_22 };
-} else {
-(*bd).writeCRC = 4294967295;
-*__slate_slot_25 = (*bd).writePos;
-*__slate_slot_24 = (*bd).writeCurrent;
-}
-}
-_ => {
-// If the output buffer is full, snapshot
-// state and return
-if *__slate_slot_22 >= len {
-break '__loop_19;
-} else {
-// Write next byte into output buffer, updating CRC
-let __v15: i32 = *__slate_slot_22;
-*__slate_slot_22 = __v15.wrapping_add(1);
-*outbuf.wrapping_offset(__v15 as isize) = *__slate_slot_24 as u8;
-(*bd).writeCRC = (*bd).writeCRC << 8i32 ^ *((*bd).crc32Table.as_mut_ptr() as *mut u32).wrapping_offset(((*bd).writeCRC >> 24i32 ^ (*__slate_slot_24 as u32)) as isize);
-// Loop now if we're outputting multiple
-// copies of this byte
-if (*bd).writeCopies != 0 {
-let __v12: i32 = (*bd).writeCopies;
-(*bd).writeCopies = __v12.wrapping_sub(1);
-__slate_state = 14;
-continue '__loop_19;
-}
-}
-}
-}
-'__join_4: {
-'__join_6: {
-loop {
-let __v9: i32 = (*bd).writeCount;
-(*bd).writeCount = __v9.wrapping_sub(1);
-if __v9 == 0 {
-break '__join_4;
-} else {
-// Follow sequence vector to undo
-// Burrows-Wheeler transform
-*__slate_slot_23 = *__slate_slot_24;
-*__slate_slot_25 = *(*__slate_slot_26).wrapping_offset(*__slate_slot_25 as isize) as i32;
-*__slate_slot_24 = *__slate_slot_25 & 255;
-*__slate_slot_25 >>= 8i32;
-// After 3 consecutive copies of the same
-// byte, the 4th is a repeat count.  We count
-// down from 4 instead *of counting up because
-// testing for non-zero is faster
-let __v4: i32 = (*bd).writeRunCountdown;
-let __v3: i32 = __v4.wrapping_sub(1);
-(*bd).writeRunCountdown = __v3;
-if __v3 != 0 {
-break '__join_6;
-} else {
-// We have a repeated run, this byte
-// indicates the count
-(*bd).writeCopies = *__slate_slot_24;
-*__slate_slot_24 = *__slate_slot_23;
-(*bd).writeRunCountdown = 5;
-// Sometimes there are just 3 bytes
-// (run length 0)
-if (*bd).writeCopies != 0 {
-break;
-}
-}
-}
-}
-// Subtract the 1 copy we'd output
-// anyway to get extras
-let __v1: i32 = (*bd).writeCopies;
-(*bd).writeCopies = __v1.wrapping_sub(1);
-__slate_state = 14;
-continue '__loop_19;
-}
-if *__slate_slot_24 != *__slate_slot_23 {
-(*bd).writeRunCountdown = 4;
-__slate_state = 14;
-continue '__loop_19;
-} else {
-__slate_state = 14;
-continue '__loop_19;
-}
-}
-// Decompression of this block completed successfully
-(*bd).writeCRC = !(*bd).writeCRC;
-(*bd).totalCRC = ((*bd).totalCRC << 1i32 | (*bd).totalCRC >> 31i32) ^ (*bd).writeCRC;
-// If this block had a CRC error, force file level CRC error.
-if (*bd).writeCRC != (*bd).headerCRC {
-(*bd).totalCRC = unsafe { (*bd).headerCRC }.wrapping_add(1);
-return 1i32.wrapping_neg();
-} else {
-__slate_state = 2;
-}
-}
-(*bd).writePos = *__slate_slot_25;
-(*bd).writeCurrent = *__slate_slot_24;
-let __v17: i32 = (*bd).writeCopies;
-(*bd).writeCopies = __v17.wrapping_add(1);
-return len;
-}
-}
+    let mut dbuf: *const u32 = core::ptr::null();
+    let mut pos: i32 = 0;
+    let mut xcurrent: i32 = 0;
+    let mut previous: i32 = 0;
+    let mut gotcount: i32 = 0;
+    // If last read was short due to end of file, return last block now
+    if (unsafe { (*bd).writeCount }) < 0 {
+        return unsafe { (*bd).writeCount };
+    }
+    gotcount = 0;
+    dbuf = unsafe { (*bd).dbuf as *const u32 };
+    pos = unsafe { (*bd).writePos };
+    xcurrent = unsafe { (*bd).writeCurrent };
+    // We will always have pending decoded data to write into the output
+    // buffer unless this is the very first call (in which case we haven't
+    // Huffman-decoded a block into the intermediate buffer yet).
+    // After 3 consecutive copies of the same
+    // byte, the 4th is a repeat count.  We count
+    // down from 4 instead *of counting up because
+    // testing for non-zero is faster
+    // Write next byte into output buffer, updating CRC
+    let mut __slate_state: usize = 16usize;
+    if (unsafe { (*bd).writeCopies }) != 0 {
+        // Inside the loop, writeCopies means extra copies (beyond 1)
+        unsafe {
+            (*bd).writeCopies = (*bd).writeCopies.wrapping_sub(1);
+        }
+        // Loop outputting bytes
+        __slate_state = 14;
+    } else {
+        __slate_state = 2;
+    }
+    '__loop_17: loop {
+        match __slate_state {
+            2 => {
+                // Refill the intermediate buffer by Huffman-decoding next
+                // block of input
+                //
+                // (previous is just a convenient unused temp variable here)
+                previous = get_next_block(bd);
+                if previous != 0 {
+                    unsafe {
+                        (*bd).writeCount = previous;
+                    }
+                    return if previous != RETVAL_LAST_BLOCK!() {
+                        previous
+                    } else {
+                        gotcount
+                    };
+                } else {
+                    unsafe {
+                        (*bd).writeCRC = 0xffffffff;
+                    }
+                    pos = unsafe { (*bd).writePos };
+                    xcurrent = unsafe { (*bd).writeCurrent };
+                }
+            }
+            _ => {
+                // If the output buffer is full, snapshot
+                // state and return
+                if gotcount >= len {
+                    break;
+                } else {
+                    let mut __v2: i32 = gotcount;
+                    gotcount = __v2.wrapping_add(1);
+                    unsafe {
+                        *outbuf.wrapping_offset(__v2 as isize) = xcurrent as u8;
+                        (*bd).writeCRC = (*bd).writeCRC << 8i32
+                            ^ *(*bd).crc32Table
+                                .as_mut_ptr()
+                                .wrapping_offset(
+                                    ((*bd).writeCRC >> 24i32 ^ (xcurrent as u32)) as isize,
+                                );
+                    }
+                    // Loop now if we're outputting multiple
+                    // copies of this byte
+                    if (unsafe { (*bd).writeCopies }) != 0 {
+                        unsafe {
+                            (*bd).writeCopies = (*bd).writeCopies.wrapping_sub(1);
+                        }
+                        __slate_state = 14;
+                        continue;
+                    }
+                }
+            }
+        }
+        '__join_4: {
+            '__join_6: {
+                loop {
+                    let mut __v1: i32 = unsafe { (*bd).writeCount };
+                    unsafe {
+                        (*bd).writeCount = __v1.wrapping_sub(1);
+                    }
+                    if __v1 == 0 {
+                        break '__join_4;
+                    } else {
+                        // Follow sequence vector to undo
+                        // Burrows-Wheeler transform
+                        previous = xcurrent;
+                        pos = unsafe { *dbuf.wrapping_offset(pos as isize) as i32 };
+                        xcurrent = pos & 0xff;
+                        pos >>= 8i32;
+                        let mut __v0: i32 = unsafe {
+                            (*bd).writeRunCountdown.wrapping_sub(1)
+                        };
+                        unsafe {
+                            (*bd).writeRunCountdown = __v0;
+                        }
+                        if __v0 != 0 {
+                            break '__join_6;
+                        } else {
+                            // We have a repeated run, this byte
+                            // indicates the count
+                            unsafe {
+                                (*bd).writeCopies = xcurrent;
+                            }
+                            xcurrent = previous;
+                            unsafe {
+                                (*bd).writeRunCountdown = 5;
+                            }
+                            // Sometimes there are just 3 bytes
+                            // (run length 0)
+                            if !((unsafe { (*bd).writeCopies }) == 0) {
+                                break;
+                            }
+                        }
+                    }
+                }
+                // Subtract the 1 copy we'd output
+                // anyway to get extras
+                unsafe {
+                    (*bd).writeCopies = (*bd).writeCopies.wrapping_sub(1);
+                }
+                __slate_state = 14;
+                continue '__loop_17;
+            }
+            if xcurrent != previous {
+                unsafe {
+                    (*bd).writeRunCountdown = 4;
+                }
+                __slate_state = 14;
+                continue '__loop_17;
+            } else {
+                __slate_state = 14;
+                continue '__loop_17;
+            }
+        }
+        // Decompression of this block completed successfully
+        unsafe {
+            (*bd).writeCRC = !(*bd).writeCRC;
+            (*bd).totalCRC = ((*bd).totalCRC << 1i32 | (*bd).totalCRC >> 31i32)
+                ^ (*bd).writeCRC;
+        }
+        // If this block had a CRC error, force file level CRC error.
+        if unsafe { (*bd).writeCRC != (*bd).headerCRC } {
+            unsafe {
+                (*bd).totalCRC = (*bd).headerCRC.wrapping_add(1);
+            }
+            return RETVAL_LAST_BLOCK!();
+        } else {
+            __slate_state = 2;
+        }
+    }
+    unsafe {
+        (*bd).writePos = pos;
+        (*bd).writeCurrent = xcurrent;
+        (*bd).writeCopies = (*bd).writeCopies.wrapping_add(1);
+    }
+    len
 }
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn nofill(buf: *mut (), len: u64) -> i64 {
-1i32.wrapping_neg() as i64
+    -1
 }
 
 /// Allocate the structure, read file header.  If in_fd ==-1, inbuf must contain
 /// a complete bunzip file (len bytes long).  If in_fd!=-1, inbuf and len are
 /// ignored, and data is read from file handle into temporary buffer.
 #[unsafe(link_section = ".init.text")]
-fn start_bunzip(bdp: &mut *mut bunzip_data, inbuf: *mut (), len: i64, fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>) -> i32 {
-let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-// Figure out how much data to allocate
-let mut i: u32 = core::mem::size_of::<bunzip_data>() as u32;
-let mut j: u32 = 0;
-let mut c: u32 = 0;
-let BZh0: u32 = 1113221168u32;
-// Allocate bunzip_data.  Most fields initialize to zero.
-let mut __v0: *mut ();
-let mut __v1: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(i as u64, 3264u32, unsafe { *{
-__slate_compound_2 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_2)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(i as u64, 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-}
-__v1 = _res;
-__v0 = __v1;
-let __v5: *mut bunzip_data = __v0 as *mut bunzip_data;
-unsafe {
-*(bdp as *mut *mut bunzip_data) = __v5;
-}
-let bd: *mut bunzip_data = __v5;
-if bd.is_null() {
-return 6i32.wrapping_neg();
-}
-unsafe { memset(bd as *mut (), 0i32, core::mem::size_of::<bunzip_data>() as u64) };
-// Setup input buffer
-unsafe {
-(*bd).inbuf = inbuf as *mut u8;
-}
-unsafe {
-(*bd).inbufCount = len;
-}
-if fill != None {
-unsafe {
-(*bd).fill = fill;
-}
-} else {
-unsafe {
-(*bd).fill = Some(nofill);
-}
-}
-// Init the CRC32 table (big endian)
-i = 0;
-while i < 256 {
-c = i << 24i32;
-j = 8;
-while j != 0 {
-c = if c & 2147483648 != 0 { c << 1i32 ^ 79764919 } else { c << 1i32 };
-j = j.wrapping_sub(1);
-}
-unsafe {
-*((*bd).crc32Table.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) = c;
-}
-i = i.wrapping_add(1);
-}
-// Ensure that file starts with "BZh['1'-'9']."
-i = get_bits(bd, 32u8);
-if i.wrapping_sub(BZh0).wrapping_sub(1) >= 9 {
-return 2i32.wrapping_neg();
-}
-// Fourth byte (ascii '1'-'9'), indicates block size in units of 100k of
-// uncompressed data.  Allocate intermediate buffer for block.
-unsafe {
-(*bd).dbufSize = 100000u32.wrapping_mul(i.wrapping_sub(BZh0));
-}
-unsafe {
-(*bd).dbuf = large_malloc!(((*bd).dbufSize as u64).wrapping_mul(core::mem::size_of::<i32>() as u64)) as *mut u32;
-}
-if unsafe { (*bd).dbuf }.is_null() {
-return 6i32.wrapping_neg();
-}
-0
+fn start_bunzip(
+    bdp: &mut *mut bunzip_data,
+    inbuf: *mut (),
+    len: i64,
+    fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+) -> i32 {
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut bd: *mut bunzip_data = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let mut j: u32 = 0;
+    let mut c: u32 = 0;
+    let BZh0: u32 = (((b'B' as i32) as u32) << 24i32)
+        .wrapping_add(((b'Z' as i32) as u32) << 16i32)
+        .wrapping_add(((b'h' as i32) as u32) << 8i32)
+        .wrapping_add((b'0' as i32) as u32);
+    // Figure out how much data to allocate
+    i = core::mem::size_of::<bunzip_data>() as u32;
+    // Allocate bunzip_data.  Most fields initialize to zero.
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            i as u64,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_2)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            i as u64,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    let __v4: *mut bunzip_data = __v0 as *mut bunzip_data;
+    *bdp = __v4;
+    bd = __v4;
+    if ::slate_support::opaque_is_null(bd) {
+        return RETVAL_OUT_OF_MEMORY!();
+    }
+    unsafe { memset(bd as *mut (), 0i32, core::mem::size_of::<bunzip_data>() as u64) };
+    // Setup input buffer
+    unsafe {
+        (*bd).inbuf = inbuf as *mut u8;
+        (*bd).inbufCount = len;
+    }
+    if fill != None {
+        unsafe {
+            (*bd).fill = fill;
+        }
+    } else {
+        unsafe {
+            (*bd).fill = Some(nofill);
+        }
+    }
+    // Init the CRC32 table (big endian)
+    i = 0;
+    while i < 256 {
+        c = i << 24i32;
+        j = 8;
+        while j != 0 {
+            c = if c & 0x80000000 != 0 {
+                c << 1i32 ^ (CRC32_POLY_BE as u32)
+            } else {
+                c << 1i32
+            };
+            j = j.wrapping_sub(1);
+        }
+        unsafe {
+            *(*bd).crc32Table.as_mut_ptr().wrapping_offset(i as isize) = c;
+        }
+        i = i.wrapping_add(1);
+    }
+    // Ensure that file starts with "BZh['1'-'9']."
+    i = get_bits(bd, 32u8);
+    if i.wrapping_sub(BZh0).wrapping_sub(1) >= 9 {
+        return RETVAL_NOT_BZIP_DATA!();
+    }
+    // Fourth byte (ascii '1'-'9'), indicates block size in units of 100k of
+    // uncompressed data.  Allocate intermediate buffer for block.
+    unsafe {
+        (*bd).dbufSize = 100000u32.wrapping_mul(i.wrapping_sub(BZh0));
+    }
+    let mut __v7: *mut ();
+    let mut __v8: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            vmalloc_noprof(
+                ((*bd).dbufSize as u64).wrapping_mul(core::mem::size_of::<i32>() as u64),
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            vmalloc_noprof(
+                ((*bd).dbufSize as u64).wrapping_mul(core::mem::size_of::<i32>() as u64),
+            )
+        };
+    }
+    __v8 = _res;
+    __v7 = __v8;
+    unsafe {
+        (*bd).dbuf = __v7 as *mut u32;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*bd).dbuf }) {
+        return RETVAL_OUT_OF_MEMORY!();
+    }
+    RETVAL_OK
 }
 
 /// Example usage: decompress src_fd to dst_fd.  (Stops at end of bzip2 data,
 /// not end of file.)
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn bunzip2(buf: *mut u8, len: i64, fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, flush: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, mut outbuf: *mut u8, pos: *mut i64, error: Option<unsafe extern "C" fn(*mut u8)>) -> i32 {
-let mut __slate_compound_13: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_15: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_16: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_18: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut inbuf: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut u8 = core::ptr::addr_of_mut!(inbuf) as *mut *mut u8;
-let mut i: i32 = unsafe { core::mem::zeroed() };
-let mut bd: core::mem::MaybeUninit<*mut bunzip_data> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut bunzip_data = core::ptr::addr_of_mut!(bd) as *mut *mut bunzip_data;
-unsafe {
-let __slate_auto_bytes_3 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-i = 1i32.wrapping_neg();
-let __slate_auto_bytes_4 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-if flush != None {
-let __slate_auto_bytes_2 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_6 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_7 = _kmalloc_noprof(4096u64, 3264u32, *{
-__slate_compound_16 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_16)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_7 = _kmalloc_noprof(4096u64, 3264u32, *{
-__slate_compound_18 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_18)
-});
-}
-outbuf = *__slate_slot_7 as *mut u8;
-}
-if outbuf.is_null() {
-error.unwrap()(c"Could not allocate output buffer".as_ptr() as *mut u8);
-return 6i32.wrapping_neg();
-} else {
-if !buf.is_null() {
-*__slate_slot_10 = buf;
-} else {
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_2 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_3 = _kmalloc_noprof(4096u64, 3264u32, *{
-__slate_compound_13 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_13)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_3 = _kmalloc_noprof(4096u64, 3264u32, *{
-__slate_compound_15 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_15)
-});
-}
-*__slate_slot_10 = *__slate_slot_3 as *mut u8;
-}
-if (*__slate_slot_10).is_null() {
-error.unwrap()(c"Could not allocate input buffer".as_ptr() as *mut u8);
-i = 6i32.wrapping_neg();
-} else {
-'__join_16: {
-i = start_bunzip(&mut (*core::ptr::addr_of_mut!(*__slate_slot_12)), *__slate_slot_10 as *mut (), len, fill);
-if i == 0 {
-loop {
-i = read_bunzip(*__slate_slot_12, outbuf as *mut u8, 4096i32);
-if i <= 0 {
-break '__join_16;
-} else {
-if flush == None {
-let __v1: *mut u8 = outbuf;
-outbuf = __v1.wrapping_offset(i as isize);
-} else {
-if (i as i64) != flush.unwrap()(outbuf as *mut (), i as u64) {
-break;
-}
-}
-}
-}
-i = 4i32.wrapping_neg();
-}
-}
-// Check CRC and release memory
-if i == 1i32.wrapping_neg() {
-if (*(*__slate_slot_12)).headerCRC != (*(*__slate_slot_12)).totalCRC {
-error.unwrap()(c"Data integrity error when decompressing.".as_ptr() as *mut u8);
-} else {
-i = 0;
-}
-} else {
-if i == 4i32.wrapping_neg() {
-error.unwrap()(c"Compressed file ends unexpectedly".as_ptr() as *mut u8);
-}
-}
-if !(*__slate_slot_12).is_null() {
-if !unsafe { (*(*__slate_slot_12)).dbuf }.is_null() {
-large_free!(unsafe { (*(*__slate_slot_12)).dbuf });
-}
-if !pos.is_null() {
-*pos = (*(*__slate_slot_12)).inbufPos;
-}
-free!(*__slate_slot_12);
-}
-if buf.is_null() {
-free!(*__slate_slot_10);
-}
-}
-if flush != None {
-free!(outbuf);
-}
-return i;
-}
-}
+extern "C" fn bunzip2(
+    buf: *mut u8,
+    len: i64,
+    fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    flush: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    mut outbuf: *mut u8,
+    pos: *mut i64,
+    error: Option<unsafe extern "C" fn(*mut u8)>,
+) -> i32 {
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut bd: *mut bunzip_data = core::ptr::null_mut();
+    let mut i: i32 = -1;
+    let mut inbuf: *mut u8 = core::ptr::null_mut();
+    if flush != None {
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kmalloc_noprof(
+                4096u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_2)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kmalloc_noprof(
+                4096u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_3)
+                    }
+                },
+            );
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        outbuf = __v0 as *mut u8;
+    }
+    if ::slate_support::opaque_is_null(outbuf) {
+        unsafe {
+            error.unwrap()(c"Could not allocate output buffer".as_ptr() as *mut u8)
+        };
+        return RETVAL_OUT_OF_MEMORY!();
+    }
+    if !::slate_support::opaque_is_null(buf) {
+        inbuf = buf;
+    } else {
+        let mut __v4: *mut ();
+        let mut __v5: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kmalloc_noprof(
+                4096u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_6 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_6)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kmalloc_noprof(
+                4096u64,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_7)
+                    }
+                },
+            );
+        }
+        __v5 = _res;
+        __v4 = __v5;
+        inbuf = __v4 as *mut u8;
+    }
+    if ::slate_support::opaque_is_null(inbuf) {
+        unsafe {
+            error.unwrap()(c"Could not allocate input buffer".as_ptr() as *mut u8)
+        };
+        i = RETVAL_OUT_OF_MEMORY!();
+    } else {
+        i = start_bunzip(&mut bd, inbuf as *mut (), len, fill);
+        if i == 0 {
+            loop {
+                i = read_bunzip(bd, outbuf, BZIP2_IOBUF_SIZE);
+                if i <= 0 {
+                    break;
+                }
+                if flush == None {
+                    outbuf = outbuf.wrapping_offset(i as isize);
+                } else {
+                    if (i as i64)
+                        != unsafe { flush.unwrap()(outbuf as *mut (), i as u64) } {
+                        i = RETVAL_UNEXPECTED_OUTPUT_EOF!();
+                        break;
+                    }
+                }
+            }
+        }
+        // Check CRC and release memory
+        if i == RETVAL_LAST_BLOCK!() {
+            if unsafe { (*bd).headerCRC != (*bd).totalCRC } {
+                unsafe {
+                    error
+                        .unwrap()(
+                        c"Data integrity error when decompressing.".as_ptr() as *mut u8,
+                    )
+                };
+            } else {
+                i = RETVAL_OK;
+            }
+        } else {
+            if i == RETVAL_UNEXPECTED_OUTPUT_EOF!() {
+                unsafe {
+                    error
+                        .unwrap()(
+                        c"Compressed file ends unexpectedly".as_ptr() as *mut u8,
+                    )
+                };
+            }
+        }
+        if !::slate_support::opaque_is_null(bd) {
+            if !::slate_support::opaque_is_null(unsafe { (*bd).dbuf }) {
+                unsafe {
+                    large_free!((*bd).dbuf);
+                }
+            }
+            if !::slate_support::opaque_is_null(pos) {
+                unsafe {
+                    *pos = (*bd).inbufPos;
+                }
+            }
+            free!(bd);
+        }
+        if ::slate_support::opaque_is_null(buf) {
+            free!(inbuf);
+        }
+    }
+    if flush != None {
+        free!(outbuf);
+    }
+    i
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

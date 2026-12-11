@@ -2401,7 +2401,6 @@ struct qstr {
     name: *const u8,
 }
 
-
 // 192 bytes
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2410,7 +2409,6 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
@@ -2418,42 +2416,33 @@ struct __SlateRecord_dcache_h_51 {
     len: u32,
 }
 
-
 #[unsafe(no_mangle)]
 extern "C" fn name_to_int(qstr: *const qstr) -> u32 {
-let mut c: u32 = unsafe { core::mem::zeroed() };
-let mut n: u32 = unsafe { core::mem::zeroed() };
-let mut len: i32 = unsafe { core::mem::zeroed() };
-let mut name: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-name = (*qstr).name as *const u8;
-len = (*qstr).__slate_anon_0.__slate_anon_0.len as i32;
-n = 0;
-if !(len > 1 && (*name as i32) == 48) {
-loop {
-let __v7: *const u8 = name;
-name = __v7.wrapping_offset(1 as isize);
-c = (*__v7 as i32).wrapping_sub(48) as u32;
-if c > 9 {
-break '__join_0;
-} else {
-if n >= 429496728u32 {
-break '__join_0;
-} else {
-n = n.wrapping_mul(10);
-n = n.wrapping_add(c);
-let __v0: i32 = len.wrapping_sub(1);
-len = __v0;
-if __v0 <= 0 {
-break;
-}
-}
-}
-}
-return n;
-}
-}
-return !0;
-}
+    let mut name: *const u8 = unsafe { (*qstr).name };
+    let mut len: i32 = unsafe { (*qstr).__slate_anon_0.__slate_anon_0.len as i32 };
+    let mut n: u32 = 0;
+    '__slate_break_0: {
+        if !(len > 1 && (unsafe { *name as i32 }) == (b'0' as i32)) {
+            loop {
+                let __v1: *const u8 = name;
+                name = __v1.wrapping_offset(1 as isize);
+                let c: u32 = unsafe { (*__v1 as i32).wrapping_sub(b'0' as i32) as u32 };
+                if c > 9 {
+                    break '__slate_break_0;
+                }
+                if n >= (!0u32).wrapping_sub(9u32) / 10 {
+                    break '__slate_break_0;
+                }
+                n = n.wrapping_mul(10);
+                n = n.wrapping_add(c);
+                let __v3: i32 = len.wrapping_sub(1);
+                len = __v3;
+                if __v3 <= 0 {
+                    break;
+                }
+            }
+            return n;
+        }
+    }
+    !0
 }

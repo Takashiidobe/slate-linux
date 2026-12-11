@@ -1273,28 +1273,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1380,14 +1358,10 @@
 // @value: the value to assign
 // No such file or directory
 // No such device or address
-// Argument list too long
 // Try again
 // Out of memory
-// Bad address
 // Device or resource busy
-// File exists
 // No such device
-// Invalid argument
 // Text file busy
 // No space left on device
 // Invalid system call number
@@ -2204,40 +2178,68 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const E2BIG: i32 = 7i32;
+
+const EEXIST: i32 = 17i32;
+
+const EFAULT: i32 = 14i32;
+
+const EINVAL: i32 = 22i32;
+
+const IO_SPACE_LIMIT: i32 = 0xffffi32;
+
+macro_rules! MMIO_UPPER_LIMIT {
+    () => {
+        0xffffi32.wrapping_sub(0i32)
+    };
+}
+
 /// RCU_INITIALIZER() - statically initialize an RCU-protected global variable
 /// @v: The value to statically initialize with.
 macro_rules! RCU_INITIALIZER {
-($v:expr) => {
-$v
-};
+    ($v:expr) => {
+        $v
+    };
 }
 
 macro_rules! RCU_LOCKDEP_WARN {
-($c:expr) => {
-loop {
-let __v: bool = false && $c;
-if !__v {
-break;
-}
-}
-};
+    ($c:expr) => {
+        loop {
+            let __v: bool = if 0i32 != 0i32 {
+                $c
+            } else {
+                false
+            };
+            if !__v {
+                break;
+            }
+        }
+    };
 }
 
+const SZ_64K: i32 = 0x00010000i32;
+
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
 }
 
 macro_rules! __WRITE_ONCE__2 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 /// __acquire_shared() - function to acquire context lock shared
@@ -2246,23 +2248,31 @@ break;
 /// No-op function that acquires the given context lock instance @x with shared
 /// access.
 macro_rules! __acquire_shared {
-() => {
-__acquire_shared_ctx_lock!();
-};
+    () => {
+        __acquire_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_shared_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __release_shared() - function to release context lock shared
@@ -2271,16 +2281,13 @@ macro_rules! __native_word__2 {
 /// No-op function that releases the given context lock instance @x with shared
 /// access.
 macro_rules! __release_shared {
-() => {
-__release_shared_ctx_lock!();
-};
+    () => {
+        __release_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __release_shared_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2290,14 +2297,18 @@ while false {
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__9 {
-($ptr:expr) => {
-{
-let mut __v: *mut logic_pio_hwaddr;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut logic_pio_hwaddr;
-__v
-}
-};
+macro_rules! container_of__12 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut logic_pio_hwaddr;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__2!() as isize)) as *mut ())
+                    as *mut logic_pio_hwaddr
+            };
+            __v
+        }
+    };
 }
 
 /// in_range - Determine if a value lies within a range.
@@ -2311,33 +2322,33 @@ __v
 /// which behaviour you want, or prove that start + len never overflow.
 /// Do not blindly replace one form with the other.
 macro_rules! in_range {
-($val:expr, $start:expr, $len:expr) => {
-{
-let __v: i32 = if (core::mem::size_of::<u64>() as u64) | (core::mem::size_of::<u64>() as u64) | (core::mem::size_of::<u64>() as u64) <= (core::mem::size_of::<u32>() as u64) {
-in_range32(($val) as u32, ($start) as u32, ($len) as u32) as i32
-} else {
-in_range64($val, $start, $len) as i32
-};
-__v
-}
-};
+    ($val:expr, $start:expr, $len:expr) => {
+        {
+            let __v: i32 = if (core::mem::size_of::<u64>() as u64)
+                | (core::mem::size_of::<u64>() as u64)
+                | (core::mem::size_of::<u64>() as u64)
+                <= (core::mem::size_of::<u32>() as u64) {
+                in_range32(($val) as u32, ($start) as u32, ($len) as u32) as i32
+            } else {
+                in_range64($val, $start, $len) as i32
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! kcsan_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// list_entry - get the struct for this entry
 /// @ptr:	the &struct list_head pointer.
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__5 {
-($ptr:expr) => {
-container_of__9!($ptr)
-};
+macro_rules! list_entry__6 {
+    ($ptr:expr) => {
+        container_of__12!($ptr)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -2345,9 +2356,12 @@ container_of__9!($ptr)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2356,39 +2370,133 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const lis
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry {
-($ptr:expr) => {
-list_entry__5!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__6 {
+    ($ptr:expr) => {
+        unsafe { list_entry__6!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__3 {
-($pos:expr, $member:ident) => {
-list_entry__5!(unsafe { (*$pos).$member.next })
-};
+macro_rules! list_next_entry__7 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__6!((*$pos).$member.next) }
+    };
 }
 
 macro_rules! offsetof__2 {
-() => {
-core::mem::offset_of!(logic_pio_hwaddr, list) as u64
-};
+    () => {
+        core::mem::offset_of!(logic_pio_hwaddr, list) as u64
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! rcu_lock_acquire {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! rcu_lock_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 unsafe extern "C" {
@@ -2414,17 +2522,27 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
+impl __SlateRecord_types_h_188 {
+    const ZERO: Self = Self {
+        counter: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
+impl __SlateRecord_types_h_195 {
+    const ZERO: Self = Self {
+        counter: 0i64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2433,13 +2551,17 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
 
+impl qspinlock {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_qspinlock_types_h_15::ZERO,
+    };
+}
 
 // Bitfields in the atomic value:
 //
@@ -2456,28 +2578,31 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
+impl __SlateRecord_qspinlock_types_h_15 {
+    const ZERO: Self = Self {
+        val: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2485,59 +2610,58 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
+impl raw_spinlock {
+    const ZERO: Self = Self {
+        raw_lock: qspinlock::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device {
-}
-
+struct device {}
 
 // LIST_HEAD - definition of a &struct list_head with initialization values
 // @name: name of the list_head
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_9() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_9() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__2!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -2554,11 +2678,11 @@ fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
 // @x: first value
 // @y: second value
 fn in_range64(val: u64, start: u64, len: u64) -> bool {
-val.wrapping_sub(start) < len
+    val.wrapping_sub(start) < len
 }
 
 fn in_range32(val: u32, start: u32, len: u32) -> bool {
-val.wrapping_sub(start) < len
+    val.wrapping_sub(start) < len
 }
 
 // Use these carefully: no type checking, and uses the arguments
@@ -2566,19 +2690,36 @@ val.wrapping_sub(start) < len
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
 
+impl optimistic_spin_queue {
+    const ZERO: Self = Self {
+        tail: __SlateRecord_types_h_188::ZERO,
+    };
+}
+
+const LOGIC_PIO_INDIRECT: u32 = 0;
+
+const LOGIC_PIO_CPU_MMIO: u32 = 1;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
+impl mutex {
+    const ZERO: Self = Self {
+        owner: __SlateRecord_types_h_195::ZERO,
+        wait_lock: raw_spinlock::ZERO,
+        osq: optimistic_spin_queue::ZERO,
+        first_waiter: core::ptr::null_mut(),
+    };
+}
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -2698,17 +2839,17 @@ struct mutex {
 // This is a simple wrapper around rcu_dereference_check().
 #[inline(always)]
 fn rcu_read_lock() {
-unsafe { __rcu_read_lock() };
-__acquire_shared!();
-rcu_lock_acquire!();
-RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
+    unsafe { __rcu_read_lock() };
+    __acquire_shared!();
+    rcu_lock_acquire!();
+    RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
 }
 
 fn rcu_read_unlock() {
-RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
-rcu_lock_release!(); // Keep acq info for rls diags.
-__release_shared!();
-unsafe { __rcu_read_unlock() };
+    RCU_LOCKDEP_WARN!(!unsafe { rcu_is_watching() });
+    rcu_lock_release!(); // Keep acq info for rls diags.
+    __release_shared!();
+    unsafe { __rcu_read_unlock() };
 }
 
 #[repr(C)]
@@ -2722,7 +2863,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -2731,7 +2871,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -2739,7 +2878,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2769,7 +2907,6 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct logic_pio_hwaddr {
@@ -2783,7 +2920,6 @@ struct logic_pio_hwaddr {
     ops: *const logic_pio_host_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct logic_pio_host_ops {
@@ -2793,180 +2929,211 @@ struct logic_pio_host_ops {
     outs: Option<unsafe extern "C" fn(*mut (), u64, *const (), u64, u32)>,
 }
 
-
 #[unsafe(no_mangle)]
-extern "C" fn find_io_range_by_fwnode(fwnode: *const fwnode_handle) -> *mut logic_pio_hwaddr {
-let mut range: *mut logic_pio_hwaddr = unsafe { core::mem::zeroed() };
-let mut found_range: *mut logic_pio_hwaddr = core::ptr::null_mut::<logic_pio_hwaddr>();
-rcu_read_lock();
-let mut __v0: *mut logic_pio_hwaddr;
-let mut __v1: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_485() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(io_range_list)).next) as *const *mut list_head) };
-__v0 = ((unsafe { (__v1 as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut logic_pio_hwaddr;
-range = __v0;
-while (unsafe { core::ptr::addr_of_mut!((*range).list) }) != unsafe { core::ptr::addr_of_mut!(io_range_list) } {
-if (unsafe { (*range).fwnode }) == fwnode {
-found_range = range;
-break;
-}
-let mut __v5: *mut logic_pio_hwaddr;
-let mut __v6: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_486() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v6 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*range).list.next) as *const *mut list_head) };
-__v5 = ((unsafe { (__v6 as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut logic_pio_hwaddr;
-range = __v5;
-}
-rcu_read_unlock();
-found_range
+extern "C" fn find_io_range_by_fwnode(
+    fwnode: *const fwnode_handle,
+) -> *mut logic_pio_hwaddr {
+    let mut range: *mut logic_pio_hwaddr = core::ptr::null_mut();
+    let mut found_range: *mut logic_pio_hwaddr = core::ptr::null_mut::<logic_pio_hwaddr>();
+    rcu_read_lock();
+    let mut __v0: *mut logic_pio_hwaddr;
+    let mut __v1: *mut list_head;
+    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_485() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(io_range_list)).next)
+                as *const *mut list_head,
+        )
+    };
+    __v0 = unsafe {
+        (((__v1 as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize))
+            as *mut ()) as *mut logic_pio_hwaddr
+    };
+    range = __v0;
+    while (unsafe { core::ptr::addr_of_mut!((*range).list) })
+        != core::ptr::addr_of_mut!(io_range_list) {
+        if (unsafe { (*range).fwnode }) == fwnode {
+            found_range = range;
+            break;
+        }
+        let mut __v3: *mut logic_pio_hwaddr;
+        let mut __v4: *mut list_head;
+        if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_486() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*range).list.next) as *const *mut list_head,
+            )
+        };
+        __v3 = unsafe {
+            (((__v4 as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize))
+                as *mut ()) as *mut logic_pio_hwaddr
+        };
+        range = __v3;
+    }
+    rcu_read_unlock();
+    found_range
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn logic_pio_trans_cpuaddr(mut addr: u64) -> u64 {
-let mut range: *mut logic_pio_hwaddr = unsafe { core::mem::zeroed() };
-rcu_read_lock();
-let mut __v0: *mut logic_pio_hwaddr;
-let mut __v1: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_489() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(io_range_list)).next) as *const *mut list_head) };
-__v0 = ((unsafe { (__v1 as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut logic_pio_hwaddr;
-range = __v0;
-while (unsafe { core::ptr::addr_of_mut!((*range).list) }) != unsafe { core::ptr::addr_of_mut!(io_range_list) } {
-if (unsafe { (*range).flags }) == 1 {
-if in_range!(addr, unsafe { (*range).hw_start }, unsafe { (*range).size }) != 0 {
-let cpuaddr: u64 = addr.wrapping_sub(unsafe { (*range).hw_start }).wrapping_add(unsafe { (*range).io_start });
-rcu_read_unlock();
-return cpuaddr;
-}
-}
-let mut __v6: *mut logic_pio_hwaddr;
-let mut __v7: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_490() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v7 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*range).list.next) as *const *mut list_head) };
-__v6 = ((unsafe { (__v7 as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut logic_pio_hwaddr;
-range = __v6;
-}
-rcu_read_unlock();
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"\x013LOGIC PIO: addr %pa not registered in io_range_list\n".as_ptr() as *const u8, core::ptr::addr_of_mut!(addr)) };
-!0
+    let mut range: *mut logic_pio_hwaddr = core::ptr::null_mut();
+    rcu_read_lock();
+    let mut __v0: *mut logic_pio_hwaddr;
+    let mut __v1: *mut list_head;
+    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_489() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(io_range_list)).next)
+                as *const *mut list_head,
+        )
+    };
+    __v0 = unsafe {
+        (((__v1 as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize))
+            as *mut ()) as *mut logic_pio_hwaddr
+    };
+    range = __v0;
+    while (unsafe { core::ptr::addr_of_mut!((*range).list) })
+        != core::ptr::addr_of_mut!(io_range_list) {
+        if (unsafe { (*range).flags }) == (LOGIC_PIO_CPU_MMIO as u64) {
+            if (unsafe { in_range!(addr, (*range).hw_start, (*range).size) }) != 0 {
+                let mut cpuaddr: u64 = 0;
+                cpuaddr = addr
+                    .wrapping_sub(unsafe { (*range).hw_start })
+                    .wrapping_add(unsafe { (*range).io_start });
+                rcu_read_unlock();
+                return cpuaddr;
+            }
+        }
+        let mut __v4: *mut logic_pio_hwaddr;
+        let mut __v5: *mut list_head;
+        if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_490() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v5 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*range).list.next) as *const *mut list_head,
+            )
+        };
+        __v4 = unsafe {
+            (((__v5 as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize))
+                as *mut ()) as *mut logic_pio_hwaddr
+        };
+        range = __v4;
+    }
+    rcu_read_unlock();
+    printk__3!(
+        c"\x013LOGIC PIO: addr %pa not registered in io_range_list\n".as_ptr()
+            as *mut u8,
+        core::ptr::addr_of_mut!(addr)
+    );
+    !0
 }
 
 fn __list_add_rcu(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-let _r_a_p__v: u64 = new as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_282() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!(*unsafe { core::ptr::addr_of_mut!((*prev).next) }, _r_a_p__v as *mut list_head);
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word__2!() {
-unsafe { __compiletime_assert_283() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_284() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!(*unsafe { core::ptr::addr_of_mut!((*prev).next) }, RCU_INITIALIZER!(_r_a_p__v as *mut list_head));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-unsafe {
-(*next).prev = new;
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    let _r_a_p__v: u64 = new as u64;
+    if false && _r_a_p__v == 0 {
+        if !(__native_word__2!()
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_282() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__2!(
+                *core::ptr::addr_of_mut!((*prev).next),
+                _r_a_p__v as *mut list_head
+            );
+        }
+    } else {
+        kcsan_release!();
+        if !__native_word__2!() {
+            unsafe { __compiletime_assert_283() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        if !(__native_word__2!()
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_284() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__2!(
+                *core::ptr::addr_of_mut!((*prev).next),
+                RCU_INITIALIZER!(_r_a_p__v as *mut list_head)
+            );
+        }
+    }
+    unsafe {
+        (*next).prev = new;
+    }
 }
 
 fn list_add_tail_rcu(new: *mut list_head, head: *mut list_head) {
-__list_add_rcu(new, unsafe { (*head).prev }, head);
+    __list_add_rcu(new, unsafe { (*head).prev }, head);
 }
 
 fn list_del_rcu(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 // list_entry_rcu - get the struct for this entry
@@ -2997,18 +3164,30 @@ unsafe {
 // as long as the traversal is guarded by rcu_read_lock().
 // return the first or the next element in an RCU protected hlist
 /// The unique hardware address list
-static mut io_range_list: list_head = list_head { next: unsafe { core::ptr::addr_of_mut!(io_range_list) }, prev: unsafe { core::ptr::addr_of_mut!(io_range_list) } };
+static mut io_range_list: list_head = list_head {
+    next: core::ptr::addr_of_mut!(io_range_list),
+    prev: core::ptr::addr_of_mut!(io_range_list),
+};
 
-static mut io_range_mutex: mutex = {
-let mut __t0: mutex = unsafe { core::mem::zeroed() };
-__t0.owner = __SlateRecord_types_h_197 { counter: 0i64 };
-__t0.wait_lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.first_waiter = core::ptr::null_mut::<mutex_waiter>();
-__t0
+static mut io_range_mutex: mutex = mutex {
+    owner: __SlateRecord_types_h_195 {
+        counter: 0i64,
+    },
+    wait_lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    first_waiter: core::ptr::null_mut::<mutex_waiter>(),
+    ..mutex::ZERO
 };
 
 /// logic_pio_register_range - register logical PIO range for a host
@@ -3021,96 +3200,93 @@ __t0
 /// Register a new IO range node in the IO range list.
 #[unsafe(no_mangle)]
 extern "C" fn logic_pio_register_range(new_range: *mut logic_pio_hwaddr) -> i32 {
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut iio_sz: u64 = unsafe { core::mem::zeroed() };
-let mut mmio_end: u64 = unsafe { core::mem::zeroed() };
-let mut end: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u64 = core::ptr::addr_of_mut!(end) as *mut u64;
-let mut start: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(start) as *mut u64;
-let mut range: core::mem::MaybeUninit<*mut logic_pio_hwaddr> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut logic_pio_hwaddr = core::ptr::addr_of_mut!(range) as *mut *mut logic_pio_hwaddr;
-unsafe {
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-mmio_end = 0;
-iio_sz = 65535u64;
-ret = 0;
-if new_range.is_null() || unsafe { (*new_range).fwnode }.is_null() || (*new_range).size == 0 || (*new_range).flags == 0 && unsafe { (*new_range).ops }.is_null() {
-return 22i32.wrapping_neg();
-} else {
-*__slate_slot_7 = (*new_range).hw_start;
-*__slate_slot_6 = unsafe { (*new_range).hw_start }.wrapping_add((*new_range).size);
-mutex_lock(core::ptr::addr_of_mut!(io_range_mutex));
-*__slate_slot_8 = list_first_entry!(core::ptr::addr_of_mut!(io_range_list));
-'__join_0: {
-'__join_23: {
-'__join_18: {
-while list_entry_is_head!(*__slate_slot_8, core::ptr::addr_of_mut!(io_range_list), list) == 0 {
-if (*(*__slate_slot_8)).fwnode == (*new_range).fwnode {
-break '__join_23;
-} else {
-if (*(*__slate_slot_8)).flags == 1 && (*new_range).flags == 1 {
-// for MMIO ranges we need to check for overlap
-if *__slate_slot_7 >= unsafe { (*(*__slate_slot_8)).hw_start }.wrapping_add((*(*__slate_slot_8)).size) || *__slate_slot_6 < (*(*__slate_slot_8)).hw_start {
-mmio_end = unsafe { (*(*__slate_slot_8)).io_start }.wrapping_add((*(*__slate_slot_8)).size);
-} else {
-break '__join_18;
-}
-} else {
-if (*(*__slate_slot_8)).flags == 0 && (*new_range).flags == 0 {
-iio_sz = iio_sz.wrapping_add((*(*__slate_slot_8)).size);
-}
-}
-*__slate_slot_8 = list_next_entry__3!(*__slate_slot_8, list);
-}
-}
-// range not registered yet, check for available space
-if (*new_range).flags == 1 {
-if mmio_end.wrapping_add((*new_range).size).wrapping_sub(1) > 65535u64 {
-// if it's too big check if 64K space can be reserved
-if mmio_end.wrapping_add(65536).wrapping_sub(1) > 65535u64 {
-ret = 7i32.wrapping_neg();
-break '__join_0;
-} else {
-(*new_range).size = 65536;
-while false {
-}
-_printk(c"\x014LOGIC PIO: Requested IO range too big, new size set to 64K\n".as_ptr() as *const u8);
-}
-}
-(*new_range).io_start = mmio_end;
-} else {
-if (*new_range).flags == 0 {
-if iio_sz.wrapping_add((*new_range).size).wrapping_sub(1) > 65535 {
-ret = 7i32.wrapping_neg();
-break '__join_0;
-} else {
-(*new_range).io_start = iio_sz;
-}
-} else {
-// invalid flag
-ret = 22i32.wrapping_neg();
-break '__join_0;
-}
-}
-list_add_tail_rcu(core::ptr::addr_of_mut!((*new_range).list), core::ptr::addr_of_mut!(io_range_list));
-break '__join_0;
-}
-ret = 14i32.wrapping_neg();
-break '__join_0;
-}
-// range already there
-ret = 17i32.wrapping_neg();
-}
-mutex_unlock(core::ptr::addr_of_mut!(io_range_mutex));
-return ret;
-}
-}
+    let mut range: *mut logic_pio_hwaddr = core::ptr::null_mut();
+    let mut start: u64 = 0;
+    let mut end: u64 = 0;
+    let mut mmio_end: u64 = 0;
+    let mut iio_sz: u64 = MMIO_UPPER_LIMIT!() as u64;
+    let mut ret: i32 = 0;
+    if ::slate_support::opaque_is_null(new_range)
+        || ::slate_support::opaque_is_null(unsafe { (*new_range).fwnode })
+        || (unsafe { (*new_range).size }) == 0
+        || (unsafe { (*new_range).flags }) == (LOGIC_PIO_INDIRECT as u64)
+            && ::slate_support::opaque_is_null(unsafe { (*new_range).ops }) {
+        return EINVAL.wrapping_neg();
+    }
+    start = unsafe { (*new_range).hw_start };
+    end = unsafe { (*new_range).hw_start.wrapping_add((*new_range).size) };
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(io_range_mutex)) };
+    '__slate_break_0: {
+        range = list_first_entry__6!(core::ptr::addr_of_mut!(io_range_list));
+        while list_entry_is_head!(range, core::ptr::addr_of_mut!(io_range_list), list)
+            == 0 {
+            if unsafe { (*range).fwnode == (*new_range).fwnode } {
+                // range already there
+                ret = EEXIST.wrapping_neg();
+                break '__slate_break_0;
+            }
+            if (unsafe { (*range).flags }) == (LOGIC_PIO_CPU_MMIO as u64)
+                && (unsafe { (*new_range).flags }) == (LOGIC_PIO_CPU_MMIO as u64) {
+                // for MMIO ranges we need to check for overlap
+                if start >= unsafe { (*range).hw_start.wrapping_add((*range).size) }
+                    || end < unsafe { (*range).hw_start } {
+                    mmio_end = unsafe { (*range).io_start.wrapping_add((*range).size) };
+                } else {
+                    ret = EFAULT.wrapping_neg();
+                    break '__slate_break_0;
+                }
+            } else {
+                if (unsafe { (*range).flags }) == (LOGIC_PIO_INDIRECT as u64)
+                    && (unsafe { (*new_range).flags }) == (LOGIC_PIO_INDIRECT as u64) {
+                    iio_sz = iio_sz.wrapping_add(unsafe { (*range).size });
+                }
+            }
+            range = list_next_entry__7!(range, list);
+        }
+        // range not registered yet, check for available space
+        if (unsafe { (*new_range).flags }) == (LOGIC_PIO_CPU_MMIO as u64) {
+            if mmio_end.wrapping_add(unsafe { (*new_range).size }).wrapping_sub(1)
+                > (MMIO_UPPER_LIMIT!() as u64) {
+                // if it's too big check if 64K space can be reserved
+                if mmio_end.wrapping_add(SZ_64K as u64).wrapping_sub(1)
+                    > (MMIO_UPPER_LIMIT!() as u64) {
+                    ret = E2BIG.wrapping_neg();
+                    break '__slate_break_0;
+                }
+                unsafe {
+                    (*new_range).size = SZ_64K as u64;
+                }
+                printk!(
+                    c"\x014LOGIC PIO: Requested IO range too big, new size set to 64K\n"
+                        .as_ptr() as *mut u8
+                );
+            }
+            unsafe {
+                (*new_range).io_start = mmio_end;
+            }
+        } else {
+            if (unsafe { (*new_range).flags }) == (LOGIC_PIO_INDIRECT as u64) {
+                if iio_sz.wrapping_add(unsafe { (*new_range).size }).wrapping_sub(1)
+                    > (IO_SPACE_LIMIT as u64) {
+                    ret = E2BIG.wrapping_neg();
+                    break '__slate_break_0;
+                }
+                unsafe {
+                    (*new_range).io_start = iio_sz;
+                }
+            } else {
+                // invalid flag
+                ret = EINVAL.wrapping_neg();
+                break '__slate_break_0;
+            }
+        }
+        list_add_tail_rcu(
+            unsafe { core::ptr::addr_of_mut!((*new_range).list) },
+            core::ptr::addr_of_mut!(io_range_list),
+        );
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(io_range_mutex)) };
+    ret
 }
 
 /// logic_pio_unregister_range - unregister a logical PIO range for a host
@@ -3119,10 +3295,10 @@ return ret;
 /// Unregister a previously-registered IO range node.
 #[unsafe(no_mangle)]
 extern "C" fn logic_pio_unregister_range(range: *mut logic_pio_hwaddr) {
-unsafe { mutex_lock(core::ptr::addr_of_mut!(io_range_mutex)) };
-list_del_rcu(unsafe { core::ptr::addr_of_mut!((*range).list) });
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(io_range_mutex)) };
-unsafe { synchronize_rcu() };
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(io_range_mutex)) };
+    list_del_rcu(unsafe { core::ptr::addr_of_mut!((*range).list) });
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(io_range_mutex)) };
+    unsafe { synchronize_rcu() };
 }
 
 // find_io_range_by_fwnode - find logical PIO range for given FW node
@@ -3133,51 +3309,75 @@ unsafe { synchronize_rcu() };
 // Traverse the io_range_list to find the registered node for @fwnode.
 // Return a registered range given an input PIO token
 fn find_io_range(pio: u64) -> *mut logic_pio_hwaddr {
-let mut range: *mut logic_pio_hwaddr = unsafe { core::mem::zeroed() };
-let mut found_range: *mut logic_pio_hwaddr = core::ptr::null_mut::<logic_pio_hwaddr>();
-rcu_read_lock();
-let mut __v0: *mut logic_pio_hwaddr;
-let mut __v1: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_487() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(io_range_list)).next) as *const *mut list_head) };
-__v0 = ((unsafe { (__v1 as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut logic_pio_hwaddr;
-range = __v0;
-while (unsafe { core::ptr::addr_of_mut!((*range).list) }) != unsafe { core::ptr::addr_of_mut!(io_range_list) } {
-if in_range!(pio, unsafe { (*range).io_start }, unsafe { (*range).size }) != 0 {
-found_range = range;
-break;
-}
-let mut __v6: *mut logic_pio_hwaddr;
-let mut __v7: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_488() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v7 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*range).list.next) as *const *mut list_head) };
-__v6 = ((unsafe { (__v7 as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut logic_pio_hwaddr;
-range = __v6;
-}
-rcu_read_unlock();
-if found_range.is_null() {
-let mut __v9: i32;
-while false {
-}
-__v9 = unsafe { _printk(c"\x013LOGIC PIO: PIO entry token 0x%lx invalid\n".as_ptr() as *const u8, pio) };
-}
-found_range
+    let mut range: *mut logic_pio_hwaddr = core::ptr::null_mut();
+    let mut found_range: *mut logic_pio_hwaddr = core::ptr::null_mut::<logic_pio_hwaddr>();
+    rcu_read_lock();
+    let mut __v0: *mut logic_pio_hwaddr;
+    let mut __v1: *mut list_head;
+    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_487() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(io_range_list)).next)
+                as *const *mut list_head,
+        )
+    };
+    __v0 = unsafe {
+        (((__v1 as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize))
+            as *mut ()) as *mut logic_pio_hwaddr
+    };
+    range = __v0;
+    while (unsafe { core::ptr::addr_of_mut!((*range).list) })
+        != core::ptr::addr_of_mut!(io_range_list) {
+        if (unsafe { in_range!(pio, (*range).io_start, (*range).size) }) != 0 {
+            found_range = range;
+            break;
+        }
+        let mut __v4: *mut logic_pio_hwaddr;
+        let mut __v5: *mut list_head;
+        if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_488() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v5 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*range).list.next) as *const *mut list_head,
+            )
+        };
+        __v4 = unsafe {
+            (((__v5 as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize))
+                as *mut ()) as *mut logic_pio_hwaddr
+        };
+        range = __v4;
+    }
+    rcu_read_unlock();
+    if ::slate_support::opaque_is_null(found_range) {
+        printk__3!(
+            c"\x013LOGIC PIO: PIO entry token 0x%lx invalid\n".as_ptr() as *mut u8,
+            pio
+        );
+    }
+    found_range
 }
 
 /// logic_pio_to_hwaddr - translate logical PIO to HW address
@@ -3189,11 +3389,14 @@ found_range
 /// The input PIO should be unique in the whole logical PIO space.
 #[unsafe(no_mangle)]
 extern "C" fn logic_pio_to_hwaddr(pio: u64) -> u64 {
-let range: *mut logic_pio_hwaddr = find_io_range(pio);
-if !range.is_null() {
-return unsafe { (*range).hw_start }.wrapping_add(pio).wrapping_sub(unsafe { (*range).io_start });
-}
-18446744073709551615u64
+    let mut range: *mut logic_pio_hwaddr = core::ptr::null_mut();
+    range = find_io_range(pio);
+    if !::slate_support::opaque_is_null(range) {
+        return unsafe {
+            (*range).hw_start.wrapping_add(pio).wrapping_sub((*range).io_start)
+        };
+    }
+    !0i32 as u64
 }
 
 /// logic_pio_trans_hwaddr - translate HW address to logical PIO
@@ -3203,22 +3406,30 @@ return unsafe { (*range).hw_start }.wrapping_add(pio).wrapping_sub(unsafe { (*ra
 ///
 /// Returns Logical PIO value if successful, ~0UL otherwise
 #[unsafe(no_mangle)]
-extern "C" fn logic_pio_trans_hwaddr(fwnode: *const fwnode_handle, addr: u64, mut size: u64) -> u64 {
-let mut range: *mut logic_pio_hwaddr = unsafe { core::mem::zeroed() };
-range = find_io_range_by_fwnode(fwnode);
-if range.is_null() || (unsafe { (*range).flags }) == 1 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013LOGIC PIO: IO range not found or invalid\n".as_ptr() as *const u8) };
-return !0;
-}
-if (unsafe { (*range).size }) < size {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x013LOGIC PIO: resource size %pa cannot fit in IO range size %pa\n".as_ptr() as *const u8, core::ptr::addr_of_mut!(size), core::ptr::addr_of_mut!((*range).size)) };
-return !0;
-}
-addr.wrapping_sub(unsafe { (*range).hw_start }).wrapping_add(unsafe { (*range).io_start })
+extern "C" fn logic_pio_trans_hwaddr(
+    fwnode: *const fwnode_handle,
+    addr: u64,
+    mut size: u64,
+) -> u64 {
+    let mut range: *mut logic_pio_hwaddr = core::ptr::null_mut();
+    range = find_io_range_by_fwnode(fwnode);
+    if ::slate_support::opaque_is_null(range)
+        || (unsafe { (*range).flags }) == (LOGIC_PIO_CPU_MMIO as u64) {
+        printk!(c"\x013LOGIC PIO: IO range not found or invalid\n".as_ptr() as *mut u8);
+        return !0;
+    }
+    if (unsafe { (*range).size }) < size {
+        unsafe {
+            printk__2!(
+                c"\x013LOGIC PIO: resource size %pa cannot fit in IO range size %pa\n"
+                    .as_ptr() as *mut u8,
+                core::ptr::addr_of_mut!(size),
+                core::ptr::addr_of_mut!((*range).size)
+            );
+        }
+        return !0;
+    }
+    addr
+        .wrapping_sub(unsafe { (*range).hw_start })
+        .wrapping_add(unsafe { (*range).io_start })
 }

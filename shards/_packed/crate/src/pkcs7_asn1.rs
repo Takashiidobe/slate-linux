@@ -270,23 +270,125 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 unsafe extern "C" {
-    fn pkcs7_check_content_type(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_extract_cert(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_note_OID(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_note_certificate_list(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_note_content(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_note_data(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_note_signed_info(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_note_signeddata_version(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_note_signerinfo_version(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_sig_note_authenticated_attr(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_sig_note_digest_algo(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_sig_note_issuer(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_sig_note_pkey_algo(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_sig_note_serial(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_sig_note_set_of_authattrs(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_sig_note_signature(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn pkcs7_sig_note_skid(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
+    fn pkcs7_check_content_type(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_extract_cert(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_note_OID(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_note_certificate_list(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_note_content(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_note_data(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_note_signed_info(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_note_signeddata_version(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_note_signerinfo_version(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_sig_note_authenticated_attr(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_sig_note_digest_algo(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_sig_note_issuer(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_sig_note_pkey_algo(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_sig_note_serial(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_sig_note_set_of_authattrs(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_sig_note_signature(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn pkcs7_sig_note_skid(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
 }
 
 #[repr(C)]
@@ -297,20 +399,165 @@ struct asn1_decoder {
     actions: *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
 }
 
+const ASN1_UNIV: u32 = 0;
+
+const ASN1_CONT: u32 = 2;
+
+const ASN1_PRIM: u32 = 0;
+
+const ASN1_CONS: u32 = 1;
+
+const ASN1_INT: u32 = 2;
+
+const ASN1_OTS: u32 = 4;
+
+const ASN1_OID: u32 = 6;
+
+const ASN1_SEQ: u32 = 16;
+
+const ASN1_SET: u32 = 17;
+
+const ASN1_OP_MATCH: u32 = 0;
+
+const ASN1_OP_MATCH_ACT: u32 = 2;
+
+const ASN1_OP_MATCH_JUMP: u32 = 4;
+
+const ASN1_OP_MATCH_JUMP_OR_SKIP: u32 = 5;
+
+const ASN1_OP_MATCH_ANY: u32 = 8;
+
+const ASN1_OP_MATCH_ANY_OR_SKIP: u32 = 9;
+
+const ASN1_OP_MATCH_ANY_ACT: u32 = 10;
+
+const ASN1_OP_MATCH_ANY_ACT_OR_SKIP: u32 = 11;
+
+const ASN1_OP_COND_MATCH_ACT_OR_SKIP: u32 = 19;
+
+const ASN1_OP_COND_MATCH_JUMP_OR_SKIP: u32 = 21;
+
+const ASN1_OP_COND_MATCH_ANY_ACT_OR_SKIP: u32 = 27;
+
+const ASN1_OP_COND_FAIL: u32 = 28;
+
+const ASN1_OP_COMPLETE: u32 = 29;
+
+const ASN1_OP_ACT: u32 = 30;
+
+const ASN1_OP_MAYBE_ACT: u32 = 31;
+
+const ASN1_OP_END_SEQ: u32 = 32;
+
+const ASN1_OP_END_SEQ_OF: u32 = 34;
+
+const ASN1_OP_END_SET_OF: u32 = 35;
+
+const ASN1_OP_END_SEQ_ACT: u32 = 36;
+
+const ASN1_OP_RETURN: u32 = 40;
+
+const ACT_pkcs7_check_content_type: u32 = 0;
+
+const ACT_pkcs7_extract_cert: u32 = 1;
+
+const ACT_pkcs7_note_OID: u32 = 2;
+
+const ACT_pkcs7_note_certificate_list: u32 = 3;
+
+const ACT_pkcs7_note_content: u32 = 4;
+
+const ACT_pkcs7_note_data: u32 = 5;
+
+const ACT_pkcs7_note_signed_info: u32 = 6;
+
+const ACT_pkcs7_note_signeddata_version: u32 = 7;
+
+const ACT_pkcs7_note_signerinfo_version: u32 = 8;
+
+const ACT_pkcs7_sig_note_authenticated_attr: u32 = 9;
+
+const ACT_pkcs7_sig_note_digest_algo: u32 = 10;
+
+const ACT_pkcs7_sig_note_issuer: u32 = 11;
+
+const ACT_pkcs7_sig_note_pkey_algo: u32 = 12;
+
+const ACT_pkcs7_sig_note_serial: u32 = 13;
+
+const ACT_pkcs7_sig_note_set_of_authattrs: u32 = 14;
+
+const ACT_pkcs7_sig_note_signature: u32 = 15;
+
+const ACT_pkcs7_sig_note_skid: u32 = 16;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
-static pkcs7_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>; 17]> = __SlateAlign16([unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_check_content_type as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_extract_cert as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_note_OID as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_note_certificate_list as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_note_content as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_note_data as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_note_signed_info as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_note_signeddata_version as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_note_signerinfo_version as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_sig_note_authenticated_attr as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_sig_note_digest_algo as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_sig_note_issuer as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_sig_note_pkey_algo as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_sig_note_serial as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_sig_note_set_of_authattrs as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_sig_note_signature as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(pkcs7_sig_note_skid as *const ()) }]);
+static pkcs7_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>; 17]> = __SlateAlign16(
+    unsafe {
+        [
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_check_content_type as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_extract_cert as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_note_OID as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_note_certificate_list as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_note_content as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_note_data as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_note_signed_info as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_note_signeddata_version as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_note_signerinfo_version as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_sig_note_authenticated_attr as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_sig_note_digest_algo as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_sig_note_issuer as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_sig_note_pkey_algo as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_sig_note_serial as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_sig_note_set_of_authattrs as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_sig_note_signature as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                pkcs7_sig_note_skid as *const (),
+            ),
+        ]
+    },
+);
 
 /// PKCS7ContentInfo
 /// ContentType
@@ -400,7 +647,293 @@ static pkcs7_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), 
 /// values
 /// type
 /// values
-static pkcs7_machine: __SlateAlign16<[u8; 239]> = __SlateAlign16([0u8, 48u8, 2u8, 6u8, 2u8, 30u8, 0u8, 5u8, 160u8, 12u8, 32u8, 29u8, 0u8, 48u8, 2u8, 2u8, 7u8, 5u8, 49u8, 61u8, 21u8, 48u8, 67u8, 28u8, 0u8, 48u8, 2u8, 6u8, 2u8, 30u8, 2u8, 5u8, 160u8, 73u8, 32u8, 30u8, 4u8, 5u8, 160u8, 77u8, 21u8, 162u8, 85u8, 30u8, 3u8, 5u8, 161u8, 90u8, 21u8, 163u8, 96u8, 5u8, 49u8, 102u8, 21u8, 48u8, 108u8, 28u8, 32u8, 32u8, 40u8, 4u8, 48u8, 114u8, 35u8, 61u8, 40u8, 4u8, 48u8, 114u8, 34u8, 67u8, 40u8, 10u8, 5u8, 32u8, 40u8, 11u8, 1u8, 27u8, 1u8, 28u8, 35u8, 77u8, 40u8, 10u8, 1u8, 34u8, 85u8, 40u8, 4u8, 48u8, 120u8, 35u8, 90u8, 40u8, 4u8, 48u8, 120u8, 34u8, 96u8, 40u8, 4u8, 48u8, 125u8, 35u8, 102u8, 40u8, 4u8, 48u8, 125u8, 34u8, 108u8, 40u8, 2u8, 6u8, 2u8, 9u8, 32u8, 40u8, 10u8, 1u8, 34u8, 120u8, 40u8, 2u8, 2u8, 8u8, 5u8, 48u8, 169u8, 19u8, 128u8, 16u8, 28u8, 4u8, 48u8, 114u8, 30u8, 10u8, 5u8, 160u8, 192u8, 31u8, 14u8, 21u8, 162u8, 198u8, 0u8, 48u8, 2u8, 6u8, 2u8, 9u8, 32u8, 30u8, 12u8, 2u8, 4u8, 15u8, 5u8, 161u8, 207u8, 21u8, 163u8, 213u8, 36u8, 6u8, 40u8, 0u8, 48u8, 0u8, 49u8, 0u8, 48u8, 2u8, 6u8, 2u8, 8u8, 32u8, 35u8, 173u8, 34u8, 171u8, 30u8, 11u8, 0u8, 2u8, 30u8, 13u8, 32u8, 40u8, 4u8, 48u8, 219u8, 35u8, 192u8, 40u8, 0u8, 48u8, 4u8, 48u8, 219u8, 34u8, 200u8, 32u8, 40u8, 4u8, 48u8, 230u8, 35u8, 207u8, 40u8, 4u8, 48u8, 230u8, 34u8, 213u8, 40u8, 2u8, 6u8, 2u8, 0u8, 49u8, 10u8, 9u8, 35u8, 224u8, 32u8, 40u8, 0u8, 6u8, 0u8, 49u8, 8u8, 35u8, 234u8, 32u8, 40u8]);
+static pkcs7_machine: __SlateAlign16<[u8; 239]> = __SlateAlign16(
+    [
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ACT_pkcs7_note_OID as u8,
+        ASN1_OP_ACT as u8,
+        ACT_pkcs7_check_content_type as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 0i32) as u8,
+        12u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_COMPLETE as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ACT_pkcs7_note_signeddata_version as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SET as i32))
+            as u8,
+        61u8,
+        ASN1_OP_COND_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        67u8,
+        ASN1_OP_COND_FAIL as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ACT_pkcs7_note_OID as u8,
+        ASN1_OP_ACT as u8,
+        ACT_pkcs7_note_OID as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 0i32) as u8,
+        73u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_ACT as u8,
+        ACT_pkcs7_note_content as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 0i32) as u8,
+        77u8,
+        ASN1_OP_COND_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 2i32) as u8,
+        85u8,
+        ASN1_OP_ACT as u8,
+        ACT_pkcs7_note_certificate_list as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 1i32) as u8,
+        90u8,
+        ASN1_OP_COND_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 3i32) as u8,
+        96u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SET as i32))
+            as u8,
+        102u8,
+        ASN1_OP_COND_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        108u8,
+        ASN1_OP_COND_FAIL as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        114u8,
+        ASN1_OP_END_SET_OF as u8,
+        61u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        114u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        67u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_ANY_ACT as u8,
+        ACT_pkcs7_note_data as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_ANY_ACT_OR_SKIP as u8,
+        ACT_pkcs7_extract_cert as u8,
+        ASN1_OP_COND_MATCH_ANY_ACT_OR_SKIP as u8,
+        ACT_pkcs7_extract_cert as u8,
+        ASN1_OP_COND_FAIL as u8,
+        ASN1_OP_END_SET_OF as u8,
+        77u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_ANY_ACT as u8,
+        ACT_pkcs7_extract_cert as u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        85u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        120u8,
+        ASN1_OP_END_SET_OF as u8,
+        90u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        120u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        96u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        125u8,
+        ASN1_OP_END_SET_OF as u8,
+        102u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        125u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        108u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ACT_pkcs7_note_OID as u8,
+        ASN1_OP_MATCH_ANY_OR_SKIP as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_ANY_ACT as u8,
+        ACT_pkcs7_extract_cert as u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        120u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ACT_pkcs7_note_signerinfo_version as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        169u8,
+        ASN1_OP_COND_MATCH_ACT_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | 0i32) as u8,
+        ACT_pkcs7_sig_note_skid as u8,
+        ASN1_OP_COND_FAIL as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        114u8,
+        ASN1_OP_ACT as u8,
+        ACT_pkcs7_sig_note_digest_algo as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 0i32) as u8,
+        192u8,
+        ASN1_OP_MAYBE_ACT as u8,
+        ACT_pkcs7_sig_note_set_of_authattrs as u8,
+        ASN1_OP_COND_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 2i32) as u8,
+        198u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ACT_pkcs7_note_OID as u8,
+        ASN1_OP_MATCH_ANY_OR_SKIP as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_ACT as u8,
+        ACT_pkcs7_sig_note_pkey_algo as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OTS as i32))
+            as u8,
+        ACT_pkcs7_sig_note_signature as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 1i32) as u8,
+        207u8,
+        ASN1_OP_COND_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 3i32) as u8,
+        213u8,
+        ASN1_OP_END_SEQ_ACT as u8,
+        ACT_pkcs7_note_signed_info as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SET as i32))
+            as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ACT_pkcs7_note_OID as u8,
+        ASN1_OP_MATCH_ANY as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_END_SET_OF as u8,
+        173u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        171u8,
+        ASN1_OP_ACT as u8,
+        ACT_pkcs7_sig_note_issuer as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ASN1_OP_ACT as u8,
+        ACT_pkcs7_sig_note_serial as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        219u8,
+        ASN1_OP_END_SET_OF as u8,
+        192u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        219u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        200u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        230u8,
+        ASN1_OP_END_SET_OF as u8,
+        207u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        230u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        213u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ACT_pkcs7_note_OID as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SET as i32))
+            as u8,
+        ASN1_OP_MATCH_ANY_ACT as u8,
+        ACT_pkcs7_sig_note_authenticated_attr as u8,
+        ASN1_OP_END_SET_OF as u8,
+        224u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SET as i32))
+            as u8,
+        ASN1_OP_MATCH_ANY as u8,
+        ASN1_OP_END_SET_OF as u8,
+        234u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static pkcs7_decoder: __SlateConst<asn1_decoder> = __SlateConst(asn1_decoder { machine: unsafe { core::ptr::addr_of!(pkcs7_machine.0) as *const u8 }, machlen: core::mem::size_of::<[u8; 239]>() as u64, actions: unsafe { core::ptr::addr_of!(pkcs7_action_table.0) as *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32> } });
+static pkcs7_decoder: __SlateConst<asn1_decoder> = __SlateConst(
+    asn1_decoder {
+        machine: core::ptr::addr_of!(pkcs7_machine.0) as *const u8,
+        machlen: core::mem::size_of::<[u8; 239]>() as u64,
+        actions: core::ptr::addr_of!(pkcs7_action_table.0)
+            as *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
+    },
+);

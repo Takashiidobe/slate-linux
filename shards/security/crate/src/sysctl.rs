@@ -2383,27 +2383,53 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__6 {
-() => {
-((core::mem::size_of::<[ctl_table; 5]>() as u64) / (core::mem::size_of::<ctl_table>() as u64)).wrapping_add(__must_be_array__9!() as u64)
-};
+macro_rules! ARRAY_SIZE__31 {
+    () => {
+        ((core::mem::size_of::<[ctl_table; 5]>() as u64)
+                / (core::mem::size_of::<ctl_table>() as u64))
+            .wrapping_add(__must_be_array__19!() as u64)
+    };
 }
 
-macro_rules! __must_be_array__9 {
-() => {
-core::mem::size_of::<__SlateRecord_sysctl_c_73>() as i32
-};
+macro_rules! __must_be_array__19 {
+    () => {
+        core::mem::size_of::<__SlateRecord_sysctl_c_73>() as i32
+    };
+}
+
+macro_rules! register_sysctl_init {
+    ($path:expr, $table:expr) => {
+        unsafe {
+            __register_sysctl_init(
+                ($path) as *const u8,
+                $table,
+                c"key_sysctls".as_ptr() as *const u8,
+                ARRAY_SIZE__31!(),
+            )
+        };
+    };
 }
 
 unsafe extern "C" {
-    static mut sysctl_vals: [i32; 0];
+    static sysctl_vals: [i32; 0];
     static mut key_quota_root_maxkeys: u32;
     static mut key_quota_root_maxbytes: u32;
     static mut key_quota_maxkeys: u32;
     static mut key_quota_maxbytes: u32;
     static mut key_gc_delay: u32;
-    fn proc_dointvec_minmax(arg0: *const ctl_table, arg1: i32, arg2: *mut (), arg3: *mut u64, arg4: *mut i64) -> i32;
-    fn __register_sysctl_init(arg0: *const u8, arg1: *const ctl_table, arg2: *const u8, arg3: u64);
+    fn proc_dointvec_minmax(
+        arg0: *const ctl_table,
+        arg1: i32,
+        arg2: *mut (),
+        arg3: *mut u64,
+        arg4: *mut i64,
+    ) -> i32;
+    fn __register_sysctl_init(
+        arg0: *const u8,
+        arg1: *const ctl_table,
+        arg2: *const u8,
+        arg3: u64,
+    );
 }
 
 // generic data direction definitions
@@ -2414,10 +2440,9 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2426,13 +2451,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2449,28 +2472,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2478,20 +2498,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2500,14 +2517,12 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2522,79 +2537,124 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_sysctl_c_73 {
-}
-
+struct __SlateRecord_sysctl_c_73 {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static key_sysctls: __SlateAlign16<[ctl_table; 5]> = __SlateAlign16([{
-let mut __t0: ctl_table = unsafe { core::mem::zeroed() };
-__t0.procname = (b"maxkeys\0".as_ptr() as *mut u8) as *const u8;
-__t0.data = (unsafe { core::ptr::addr_of_mut!(key_quota_maxkeys) }) as *mut ();
-__t0.maxlen = (core::mem::size_of::<u32>() as u64) as i32;
-__t0.mode = 420u16;
-__t0.proc_handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const ctl_table, i32, *mut (), *mut u64, *mut i64) -> i32>>(proc_dointvec_minmax as *const ()) };
-__t0.extra1 = unsafe { core::ptr::addr_of!(sysctl_vals) as *const i32 }.wrapping_offset(1i32 as isize) as *mut ();
-__t0.extra2 = unsafe { core::ptr::addr_of!(sysctl_vals) as *const i32 }.wrapping_offset(9i32 as isize) as *mut ();
-__t0
-}, {
-let mut __t1: ctl_table = unsafe { core::mem::zeroed() };
-__t1.procname = (b"maxbytes\0".as_ptr() as *mut u8) as *const u8;
-__t1.data = (unsafe { core::ptr::addr_of_mut!(key_quota_maxbytes) }) as *mut ();
-__t1.maxlen = (core::mem::size_of::<u32>() as u64) as i32;
-__t1.mode = 420u16;
-__t1.proc_handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const ctl_table, i32, *mut (), *mut u64, *mut i64) -> i32>>(proc_dointvec_minmax as *const ()) };
-__t1.extra1 = unsafe { core::ptr::addr_of!(sysctl_vals) as *const i32 }.wrapping_offset(1i32 as isize) as *mut ();
-__t1.extra2 = unsafe { core::ptr::addr_of!(sysctl_vals) as *const i32 }.wrapping_offset(9i32 as isize) as *mut ();
-__t1
-}, {
-let mut __t2: ctl_table = unsafe { core::mem::zeroed() };
-__t2.procname = (b"root_maxkeys\0".as_ptr() as *mut u8) as *const u8;
-__t2.data = (unsafe { core::ptr::addr_of_mut!(key_quota_root_maxkeys) }) as *mut ();
-__t2.maxlen = (core::mem::size_of::<u32>() as u64) as i32;
-__t2.mode = 420u16;
-__t2.proc_handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const ctl_table, i32, *mut (), *mut u64, *mut i64) -> i32>>(proc_dointvec_minmax as *const ()) };
-__t2.extra1 = unsafe { core::ptr::addr_of!(sysctl_vals) as *const i32 }.wrapping_offset(1i32 as isize) as *mut ();
-__t2.extra2 = unsafe { core::ptr::addr_of!(sysctl_vals) as *const i32 }.wrapping_offset(9i32 as isize) as *mut ();
-__t2
-}, {
-let mut __t3: ctl_table = unsafe { core::mem::zeroed() };
-__t3.procname = (b"root_maxbytes\0".as_ptr() as *mut u8) as *const u8;
-__t3.data = (unsafe { core::ptr::addr_of_mut!(key_quota_root_maxbytes) }) as *mut ();
-__t3.maxlen = (core::mem::size_of::<u32>() as u64) as i32;
-__t3.mode = 420u16;
-__t3.proc_handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const ctl_table, i32, *mut (), *mut u64, *mut i64) -> i32>>(proc_dointvec_minmax as *const ()) };
-__t3.extra1 = unsafe { core::ptr::addr_of!(sysctl_vals) as *const i32 }.wrapping_offset(1i32 as isize) as *mut ();
-__t3.extra2 = unsafe { core::ptr::addr_of!(sysctl_vals) as *const i32 }.wrapping_offset(9i32 as isize) as *mut ();
-__t3
-}, {
-let mut __t4: ctl_table = unsafe { core::mem::zeroed() };
-__t4.procname = (b"gc_delay\0".as_ptr() as *mut u8) as *const u8;
-__t4.data = (unsafe { core::ptr::addr_of_mut!(key_gc_delay) }) as *mut ();
-__t4.maxlen = (core::mem::size_of::<u32>() as u64) as i32;
-__t4.mode = 420u16;
-__t4.proc_handler = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const ctl_table, i32, *mut (), *mut u64, *mut i64) -> i32>>(proc_dointvec_minmax as *const ()) };
-__t4.extra1 = unsafe { core::ptr::addr_of!(sysctl_vals) as *const i32 }.wrapping_offset(0i32 as isize) as *mut ();
-__t4.extra2 = unsafe { core::ptr::addr_of!(sysctl_vals) as *const i32 }.wrapping_offset(9i32 as isize) as *mut ();
-__t4
-}]);
+static key_sysctls: __SlateAlign16<[ctl_table; 5]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: ctl_table = unsafe { core::mem::zeroed() };
+            __t0.procname = c"maxkeys".as_ptr() as *const u8;
+            __t0.data = core::ptr::addr_of_mut!(key_quota_maxkeys) as *mut ();
+            __t0.maxlen = core::mem::size_of::<u32>() as i32;
+            __t0.mode = 0o644u16;
+            __t0.proc_handler = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const ctl_table, i32, *mut (), *mut u64, *mut i64) -> i32>>(
+                    proc_dointvec_minmax as *const (),
+                )
+            };
+            __t0.extra1 = (core::ptr::addr_of!(sysctl_vals) as *const i32)
+                .wrapping_offset(1 as isize) as *mut ();
+            __t0.extra2 = (core::ptr::addr_of!(sysctl_vals) as *const i32)
+                .wrapping_offset(9 as isize) as *mut ();
+            __t0
+        },
+        {
+            let mut __t1: ctl_table = unsafe { core::mem::zeroed() };
+            __t1.procname = c"maxbytes".as_ptr() as *const u8;
+            __t1.data = core::ptr::addr_of_mut!(key_quota_maxbytes) as *mut ();
+            __t1.maxlen = core::mem::size_of::<u32>() as i32;
+            __t1.mode = 0o644u16;
+            __t1.proc_handler = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const ctl_table, i32, *mut (), *mut u64, *mut i64) -> i32>>(
+                    proc_dointvec_minmax as *const (),
+                )
+            };
+            __t1.extra1 = (core::ptr::addr_of!(sysctl_vals) as *const i32)
+                .wrapping_offset(1 as isize) as *mut ();
+            __t1.extra2 = (core::ptr::addr_of!(sysctl_vals) as *const i32)
+                .wrapping_offset(9 as isize) as *mut ();
+            __t1
+        },
+        {
+            let mut __t2: ctl_table = unsafe { core::mem::zeroed() };
+            __t2.procname = c"root_maxkeys".as_ptr() as *const u8;
+            __t2.data = core::ptr::addr_of_mut!(key_quota_root_maxkeys) as *mut ();
+            __t2.maxlen = core::mem::size_of::<u32>() as i32;
+            __t2.mode = 0o644u16;
+            __t2.proc_handler = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const ctl_table, i32, *mut (), *mut u64, *mut i64) -> i32>>(
+                    proc_dointvec_minmax as *const (),
+                )
+            };
+            __t2.extra1 = (core::ptr::addr_of!(sysctl_vals) as *const i32)
+                .wrapping_offset(1 as isize) as *mut ();
+            __t2.extra2 = (core::ptr::addr_of!(sysctl_vals) as *const i32)
+                .wrapping_offset(9 as isize) as *mut ();
+            __t2
+        },
+        {
+            let mut __t3: ctl_table = unsafe { core::mem::zeroed() };
+            __t3.procname = c"root_maxbytes".as_ptr() as *const u8;
+            __t3.data = core::ptr::addr_of_mut!(key_quota_root_maxbytes) as *mut ();
+            __t3.maxlen = core::mem::size_of::<u32>() as i32;
+            __t3.mode = 0o644u16;
+            __t3.proc_handler = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const ctl_table, i32, *mut (), *mut u64, *mut i64) -> i32>>(
+                    proc_dointvec_minmax as *const (),
+                )
+            };
+            __t3.extra1 = (core::ptr::addr_of!(sysctl_vals) as *const i32)
+                .wrapping_offset(1 as isize) as *mut ();
+            __t3.extra2 = (core::ptr::addr_of!(sysctl_vals) as *const i32)
+                .wrapping_offset(9 as isize) as *mut ();
+            __t3
+        },
+        {
+            let mut __t4: ctl_table = unsafe { core::mem::zeroed() };
+            __t4.procname = c"gc_delay".as_ptr() as *const u8;
+            __t4.data = core::ptr::addr_of_mut!(key_gc_delay) as *mut ();
+            __t4.maxlen = core::mem::size_of::<u32>() as i32;
+            __t4.mode = 0o644u16;
+            __t4.proc_handler = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const ctl_table, i32, *mut (), *mut u64, *mut i64) -> i32>>(
+                    proc_dointvec_minmax as *const (),
+                )
+            };
+            __t4.extra1 = (core::ptr::addr_of!(sysctl_vals) as *const i32)
+                .wrapping_offset(0 as isize) as *mut ();
+            __t4.extra2 = (core::ptr::addr_of!(sysctl_vals) as *const i32)
+                .wrapping_offset(9 as isize) as *mut ();
+            __t4
+        },
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn init_security_keys_sysctls() -> i32 {
-unsafe { __register_sysctl_init(c"kernel/keys".as_ptr() as *const u8, core::ptr::addr_of!(key_sysctls.0) as *const ctl_table, c"key_sysctls".as_ptr() as *const u8, ARRAY_SIZE__6!()) };
-0
+    register_sysctl_init!(
+        c"kernel/keys".as_ptr() as *mut u8,
+        core::ptr::addr_of!(key_sysctls.0) as *const ctl_table
+    );
+    0
 }
 
-core::arch::global_asm!(".section\t\".initcallearly.init\", \"a\"\t\t\n__initcall__kmod_sysctl__488_76_init_security_keys_sysctlsearly:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym init_security_keys_sysctls, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcallearly.init\", \"a\"\t\t\n__initcall__kmod_sysctl__488_76_init_security_keys_sysctlsearly:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym init_security_keys_sysctls,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_init_security_keys_sysctls_489: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(init_security_keys_sysctls)) };
+static mut __UNIQUE_ID_addressable_init_security_keys_sysctls_489: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(init_security_keys_sysctls),
+    )
+};

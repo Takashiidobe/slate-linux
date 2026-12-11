@@ -99,7 +99,6 @@
 //! This is the maximum number of entries in struct boot_params::e820_table
 //! (the zeropage), which is part of the x86 boot protocol ABI:
 //! Defines x86 CPU feature bits
-//! Standard BIOS video modes (BIOS number + 0x0100)
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -433,22 +432,32 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ADAPTER_EGA: i32 = 1i32;
+
+const ADAPTER_VGA: i32 = 2i32;
+
 macro_rules! GET_HEAP {
-($type:ty, $n:expr) => {
-__get_heap(core::mem::size_of::<$type>() as u32, core::mem::align_of::<$type>() as u32, ($n) as u32) as *mut $type
-};
+    ($type:ty, $n:expr) => {
+        __get_heap(
+            core::mem::size_of::<$type>() as u32,
+            core::mem::align_of::<$type>() as u32,
+            ($n) as u32,
+        ) as *mut $type
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
+    };
 }
 
+const VIDEO_FIRST_BIOS: i32 = 0x0100i32;
+
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 unsafe extern "C" {
@@ -475,13 +484,12 @@ struct port_io_ops {
     f_outw: Option<unsafe extern "C" fn(u16, u16)>,
 }
 
-
 // Redirect port I/O operations via pio_ops callbacks.
 // TDX guests override these callbacks with TDX-specific helpers.
-fn set_fs(mut seg: u16) {
-unsafe {
-core::arch::asm!("movw {0:x},%fs", in(reg) seg as u16, options(nostack, att_syntax));
-}
+fn set_fs(seg: u16) {
+    unsafe {
+        core::arch::asm!("movw {0:x},%fs", in(reg) seg, options(nostack, att_syntax));
+    }
 }
 
 #[repr(C)]
@@ -492,6 +500,11 @@ union __SlateRecord_boot_h_205 {
     __slate_anon_2: __SlateRecord_boot_h_232,
 }
 
+impl __SlateRecord_boot_h_205 {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_206::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -509,6 +522,21 @@ struct __SlateRecord_boot_h_206 {
     eflags: u32,
 }
 
+impl __SlateRecord_boot_h_206 {
+    const ZERO: Self = Self {
+        edi: 0u32,
+        esi: 0u32,
+        ebp: 0u32,
+        _esp: 0u32,
+        ebx: 0u32,
+        edx: 0u32,
+        ecx: 0u32,
+        eax: 0u32,
+        _fsgs: 0u32,
+        _dses: 0u32,
+        eflags: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -536,7 +564,6 @@ struct __SlateRecord_boot_h_219 {
     flags: u16,
     hflags: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -575,43 +602,52 @@ struct __SlateRecord_boot_h_232 {
     eax3: u8,
 }
 
-
 fn rdfs8(addr: u32) -> u8 {
-let mut ptr: *mut u8 = absolute_pointer!(addr) as *mut u8;
-let mut v: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %fs:({1:e}),{0:l}", lateout(reg_abcd) __t0, in(reg) ptr, options(nostack, att_syntax));
-v = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-v
+    let ptr: *mut u8 = absolute_pointer!(addr) as *mut u8;
+    let mut v: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "movb %fs:({1:e}),{0:l}",
+                lateout(reg_abcd) __t0,
+                in(reg) ptr,
+                options(nostack, att_syntax),
+            );
+        }
+        v = __t0 as u8;
+    }
+    v
 }
 
 fn rdfs16(addr: u32) -> u16 {
-let mut ptr: *mut u16 = absolute_pointer!(addr) as *mut u16;
-let mut v: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("movw %fs:({1:e}),{0:x}", lateout(reg) __t0, in(reg) ptr, options(nostack, att_syntax));
-v = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-v
+    let ptr: *mut u16 = absolute_pointer!(addr) as *mut u16;
+    let mut v: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movw %fs:({1:e}),{0:x}",
+            lateout(reg) v,
+            in(reg) ptr,
+            options(nostack, att_syntax),
+        );
+    }
+    v
 }
 
 fn __get_heap(s: u32, a: u32, n: u32) -> *mut i8 {
-unsafe {
-HEAP = ((HEAP as u32).wrapping_add(a.wrapping_sub(1)) & !a.wrapping_sub(1)) as *mut i8;
-}
-let tmp: *mut i8 = unsafe { HEAP };
-let __v0: *mut i8 = unsafe { HEAP };
-unsafe {
-HEAP = __v0.offset(s.wrapping_mul(n) as isize);
-}
-tmp
+    unsafe {
+        HEAP = ((HEAP as u32).wrapping_add(a.wrapping_sub(1)) & !a.wrapping_sub(1))
+            as *mut i8;
+    }
+    let tmp: *mut i8 = unsafe { HEAP };
+    unsafe {
+        HEAP = HEAP.add(s.wrapping_mul(n) as usize);
+    }
+    tmp
 }
 
 fn heap_free(n: u32) -> bool {
-((unsafe { unsafe { heap_end }.offset_from(HEAP as *mut i8) }) as i32) >= (n as i32)
+    (unsafe { (heap_end.offset_from(HEAP as *mut i8) as i32) as i32 }) >= (n as i32)
 }
 
 #[repr(C)]
@@ -620,6 +656,11 @@ struct biosregs {
     __slate_anon_0: __SlateRecord_boot_h_205,
 }
 
+impl biosregs {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_205::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -629,7 +670,6 @@ struct mode_info {
     y: u16,
     depth: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -644,107 +684,116 @@ struct card_info {
     xmode_n: u16,
 }
 
+impl card_info {
+    const ZERO: Self = Self {
+        card_name: core::ptr::null(),
+        set_mode: None,
+        probe: None,
+        modes: core::ptr::null_mut(),
+        nmodes: 0i32,
+        r#unsafe: 0i32,
+        xmode_first: 0u16,
+        xmode_n: 0u16,
+    };
+}
 
 fn in_idx(port: u16, index: u8) -> u8 {
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(index, port) };
-unsafe { unsafe { pio_ops.f_inb }.unwrap()(((port as i32) + 1) as u16) }
+    unsafe { pio_ops.f_outb.unwrap()(index, port) };
+    unsafe { pio_ops.f_inb.unwrap()(((port as i32) + 1) as u16) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".videocards")]
-static mut video_bios: card_info = {
-let mut __t0: card_info = unsafe { core::mem::zeroed() };
-__t0.card_name = (b"BIOS\0".as_ptr() as *mut i8) as *const i8;
-__t0.set_mode = Some(bios_set_mode);
-__t0.probe = Some(bios_probe);
-__t0.r#unsafe = 1i32;
-__t0.xmode_first = 256u16;
-__t0.xmode_n = 128u16;
-__t0
+static mut video_bios: card_info = card_info {
+    card_name: c"BIOS".as_ptr(),
+    set_mode: Some(bios_set_mode),
+    probe: Some(bios_probe),
+    r#unsafe: 1i32,
+    xmode_first: 0x0100u16,
+    xmode_n: 0x80u16,
+    ..card_info::ZERO
 };
 
 #[unsafe(link_section = ".text.slate_distinct.video_bios.bios_set_mode")]
 extern "C" fn bios_set_mode(mi: *mut mode_info) -> i32 {
-set_bios_mode((((unsafe { (*mi).mode }) as i32) - 256) as u8)
+    set_bios_mode(((unsafe { (*mi).mode as i32 }) - VIDEO_FIRST_BIOS) as u8)
 }
 
 fn set_bios_mode(mode: u8) -> i32 {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-let mut new_mode: u8 = 0;
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.al = mode;
-}
-// AH=0x00 Set Video Mode
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.ah = 15;
-}
-// Get Current Video Mode
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-unsafe {
-do_restore = 1;
-}
-// Assume video contents were lost
-// Not all BIOSes are clean with the top bit
-new_mode = (((unsafe { oreg.__slate_anon_0.__slate_anon_2.al }) as i32) & 127) as u8;
-if (new_mode as i32) == (mode as i32) {
-return 0;
-}
-// Mode change OK
--1
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_2.al = mode; // AH=0x00 Set Video Mode
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
+    ireg.__slate_anon_0.__slate_anon_2.ah = 0x0f; // Get Current Video Mode
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    unsafe {
+        do_restore = 1;
+    } // Assume video contents were lost
+    // Not all BIOSes are clean with the top bit
+    let new_mode: u8 = ((unsafe { oreg.__slate_anon_0.__slate_anon_2.al as i32 }) & 0x7f)
+        as u8;
+    if (new_mode as i32) == (mode as i32) {
+        return 0;
+    } // Mode change OK
+    -1
 }
 
 #[unsafe(link_section = ".text.slate_distinct.video_bios.bios_probe")]
 extern "C" fn bios_probe() -> i32 {
-let mut mode: u8 = 20;
-let saved_mode: u8 = 3;
-let mut crtc: u16 = 0;
-let mut nmodes: i32 = 0;
-if (unsafe { adapter }) != 1 && (unsafe { adapter }) != 2 {
-return 0;
-}
-set_fs(0u16);
-crtc = unsafe { vga_crtc() };
-unsafe {
-video_bios.modes = GET_HEAP!(mode_info, 0i32);
-}
-while (mode as i32) <= 127 {
-if !heap_free(core::mem::size_of::<mode_info>() as u32) {
-break;
-}
-if (unsafe { mode_defined((256 + (mode as i32)) as u16) }) == 0 {
-if set_bios_mode(mode) == 0 {
-// Try to verify that it's a text mode.
-// Attribute Controller: make graphics controller disabled
-if (in_idx(960u16, 16u8) as i32) & 1 == 0 {
-// Graphics Controller: verify Alpha addressing enabled
-if (in_idx(974u16, 6u8) as i32) & 1 == 0 {
-// CRTC cursor location low should be zero(?)
-if in_idx(crtc, 15u8) == 0 {
-let mi: *mut mode_info = GET_HEAP!(mode_info, 1i32);
-unsafe {
-(*mi).mode = (256 + (mode as i32)) as u16;
-}
-unsafe {
-(*mi).depth = 0;
-}
-// text
-unsafe {
-(*mi).x = rdfs16(1098u32);
-}
-unsafe {
-(*mi).y = ((rdfs8(1156u32) as i32) + 1) as u16;
-}
-nmodes += 1;
-}
-}
-}
-}
-}
-mode = ((mode as i32) + 1) as u8;
-}
-set_bios_mode(saved_mode);
-nmodes
+    let saved_mode: u8 = 0x03;
+    let mut nmodes: i32 = 0;
+    if (unsafe { adapter }) != ADAPTER_EGA && (unsafe { adapter }) != ADAPTER_VGA {
+        return 0;
+    }
+    set_fs(0u16);
+    let crtc: u16 = unsafe { vga_crtc() };
+    unsafe {
+        video_bios.modes = GET_HEAP!(mode_info, 0i32);
+    }
+    let mut mode: u8 = 0x14;
+    while (mode as i32) <= 0x7f {
+        if !heap_free(core::mem::size_of::<mode_info>() as u32) {
+            break;
+        }
+        if (unsafe { mode_defined((VIDEO_FIRST_BIOS + (mode as i32)) as u16) }) == 0 {
+            if set_bios_mode(mode) == 0 {
+                // Try to verify that it's a text mode.
+                // Attribute Controller: make graphics controller disabled
+                if (in_idx(0x3c0u16, 0x10u8) as i32) & 0x01 == 0 {
+                    // Graphics Controller: verify Alpha addressing enabled
+                    if (in_idx(0x3ceu16, 0x06u8) as i32) & 0x01 == 0 {
+                        // CRTC cursor location low should be zero(?)
+                        if in_idx(crtc, 0x0fu8) == 0 {
+                            let mi: *mut mode_info = GET_HEAP!(mode_info, 1i32);
+                            unsafe {
+                                (*mi).mode = (VIDEO_FIRST_BIOS + (mode as i32)) as u16;
+                                (*mi).depth = 0;
+                            } // text
+                            unsafe {
+                                (*mi).x = rdfs16(0x44au32);
+                                (*mi).y = ((rdfs8(0x484u32) as i32) + 1) as u16;
+                            }
+                            nmodes += 1;
+                        }
+                    }
+                }
+            }
+        }
+        mode = ((mode as i32) + 1) as u8;
+    }
+    set_bios_mode(saved_mode);
+    nmodes
 }

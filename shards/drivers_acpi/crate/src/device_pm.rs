@@ -595,7 +595,6 @@
 //! For values, see Producer/Consumer above
 //! See the comment in asm-generic/io.h about ioremap_np().
 //! DWORD 3
-//! Runtime PM flag argument bits
 //! should be >= TASK_COMM_LEN
 //! in linux/sched.h
 //! hlist_nulls_first_rcu - returns the first element of the hash list.
@@ -640,9 +639,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1208,19 +1204,13 @@
 // @var: variable to assert on
 // @mask: only check for modifications to bits set in @mask
 // No such file or directory
-// I/O error
-// No such device or address
 // Argument list too long
-// Try again
 // Out of memory
 // Bad address
 // Device or resource busy
-// No such device
-// Invalid argument
 // Text file busy
 // No space left on device
 // Invalid system call number
-// No data available
 // Value too large for defined data type
 // Operation not supported on transport endpoint
 // Memory page has hardware error
@@ -2039,8 +2029,6 @@
 // Returns: Newly allocated pointer to (first) @TYPE of @COUNT-many
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
-// Dummy dev_printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
 // The bottom two bits of the slot determine how the remaining bits in the
 // slot are interpreted:
 //
@@ -2152,7 +2140,6 @@
 // Flexible array members are not allowed to be part of a union under
 // C99, but this is not for any technical reason. Work around the
 // limitation.
-// Programmer exceptions
 // DWORD 5
 // hlist_nulls_next_rcu - returns the element of the list after @node.
 // @node: element of the list.
@@ -2196,74 +2183,162 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_COMPANION {
-($dev:expr) => {
-to_acpi_device_node!(unsafe { (*$dev).fwnode })
-};
+    ($dev:expr) => {
+        unsafe { to_acpi_device_node!((*$dev).fwnode) }
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
+
+const ACPI_NOTIFY_DEVICE_WAKE: u8 = 0x02i32 as u8;
+
+const ACPI_STATE_D0: u8 = 0i32 as u8;
+
+const ACPI_STATE_D2: u8 = 2i32 as u8;
+
+const ACPI_STATE_D3_COLD: u8 = 4i32 as u8;
+
+const ACPI_STATE_D3_HOT: u8 = 3i32 as u8;
+
+const ACPI_STATE_S0: u8 = 0i32 as u8;
+
+const ACPI_STATE_UNKNOWN: u8 = 0xffi32 as u8;
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
-macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+const ACPI_SYSTEM_NOTIFY: i32 = 0x1i32;
+
+macro_rules! AE_ALREADY_EXISTS {
+    () => {
+        EXCEP_ENV!(0x0007i32)
+    };
 }
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NOT_FOUND {
+    () => {
+        EXCEP_ENV!(0x0005i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! BIT {
+    ($nr:expr) => {
+        UL!() << $nr
+    };
+}
+
+macro_rules! DPM_FLAG_SMART_PREPARE {
+    () => {
+        BIT!(1i32)
+    };
+}
+
+const EAGAIN: i32 = 11i32;
+
+const EINVAL: i32 = 22i32;
+
+const EIO: i32 = 5i32;
+
+const ENODATA: i32 = 61i32;
+
+const ENODEV: i32 = 19i32;
+
+const ENXIO: i32 = 6i32;
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const PM_QOS_FLAG_NO_POWER_OFF: i32 = 1i32 << 0i32;
+
+macro_rules! PM_SUSPEND_FLAG_FW_RESUME {
+    () => {
+        BIT!(1i32)
+    };
+}
+
+const RPM_ASYNC: i32 = 0x01i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2273,23 +2348,37 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2302,69 +2391,186 @@ macro_rules! __native_word__3 {
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
+
+macro_rules! acpi_handle_debug {
+    ($handle:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe {
+                acpi_handle_printk(
+                    c"\x017".as_ptr() as *const u8,
+                    $handle,
+                    ($fmt) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+        __v = 0;
+    };
 }
-};
+
+macro_rules! acpi_handle_debug__2 {
+    ($handle:expr, $fmt:expr) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe {
+                acpi_handle_printk(
+                    c"\x017".as_ptr() as *const u8,
+                    $handle,
+                    ($fmt) as *const u8,
+                )
+            };
+        }
+        __v = 0;
+    };
+}
+
+macro_rules! acpi_handle_debug__4 {
+    ($handle:expr, $fmt:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe {
+                acpi_handle_printk(
+                    c"\x017".as_ptr() as *const u8,
+                    $handle,
+                    ($fmt) as *const u8,
+                    core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device_wakeup_context)>, *const u8>(
+                        $__VA_ARGS____0,
+                    ),
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+        __v = 0;
+    };
+}
+
+macro_rules! acpi_handle_info__2 {
+    ($handle:expr, $fmt:expr) => {
+        unsafe {
+            acpi_handle_printk(
+                c"\x016".as_ptr() as *const u8,
+                $handle,
+                ($fmt) as *const u8,
+            )
+        };
+    };
+}
+
+macro_rules! dev_dbg__2 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_no_printk!(c"\x017".as_ptr() as *mut u8, $dev, $fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! dev_dbg {
+    ($dev:expr, $fmt:expr) => {
+        dev_no_printk__2!(c"\x017".as_ptr() as *mut u8, $dev, $fmt);
+    };
+}
+
+/// Dummy dev_printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! dev_no_printk__2 {
+    ($level:expr, $dev:expr, $fmt:expr) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                _dev_printk(
+                    ($level) as *const u8,
+                    ($dev) as *const device,
+                    ($fmt) as *const u8,
+                )
+            };
+        }
+    };
+}
+
+/// Dummy dev_printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! dev_no_printk {
+    ($level:expr, $dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                _dev_printk(
+                    ($level) as *const u8,
+                    ($dev) as *const device,
+                    ($fmt) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
-}
-
-macro_rules! offsetof {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, dev) as u64
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! offsetof__2 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, fwnode) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, dev) as u64
+    };
+}
+
+macro_rules! offsetof {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, fwnode) as u64
+    };
 }
 
 macro_rules! to_acpi_device {
-($d:expr) => {
-{
-let mut __v: *mut acpi_device;
-__v = ((unsafe { ((($d) as *mut ()) as *const u8).wrapping_offset(-(offsetof!(acpi_device) as isize)) }) as *mut ()) as *mut acpi_device;
-__v
-}
-};
+    ($d:expr) => {
+        {
+            let mut __v: *mut acpi_device;
+            __v = unsafe {
+                (((($d) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__2!(acpi_device) as isize)) as *mut ())
+                    as *mut acpi_device
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! to_acpi_device_node {
-($__fwnode:expr) => {
-{
-let mut __v: *mut acpi_device;
-let __v2: *mut fwnode_handle = $__fwnode;
-let __v3: *mut acpi_device = if unsafe { is_acpi_device_node(__v2 as *const fwnode_handle) } {
-let mut __v4: *mut acpi_device;
-__v4 = ((unsafe { (__v2 as *const u8).wrapping_offset(-(offsetof__2!(acpi_device) as isize)) }) as *mut ()) as *mut acpi_device;
-__v4
-} else {
-core::ptr::null_mut::<acpi_device>()
-};
-__v = __v3;
-__v
-}
-};
+    ($__fwnode:expr) => {
+        {
+            let mut __v: *mut acpi_device;
+            let __to_acpi_device_node_fwnode: *mut fwnode_handle = $__fwnode;
+            let __v3: *mut acpi_device = if unsafe {
+                is_acpi_device_node(__to_acpi_device_node_fwnode as *const fwnode_handle)
+            } {
+                let mut __v2: *mut acpi_device;
+                __v2 = unsafe {
+                    (((__to_acpi_device_node_fwnode as *mut ()) as *const u8)
+                        .wrapping_offset(-(offsetof!(acpi_device) as isize)) as *mut ())
+                        as *mut acpi_device
+                };
+                __v2
+            } else {
+                core::ptr::null_mut::<acpi_device>()
+            };
+            __v = __v3;
+            __v
+        }
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut system_state: u32;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut kstat: kernel_stat;
     static mut pm_suspend_global_flags: u32;
     fn iomem_get_mapping() -> *mut address_space;
@@ -2395,15 +2601,43 @@ unsafe extern "C" {
     fn pm_wakeup_ws_event(arg0: *mut wakeup_source, arg1: u32, arg2: bool);
     fn pm_wakeup_dev_event(arg0: *mut device, arg1: u32, arg2: bool);
     fn put_device(arg0: *mut device);
-    fn fwnode_property_read_u8_array(arg0: *const fwnode_handle, arg1: *const u8, arg2: *mut u8, arg3: u64) -> i32;
-    fn acpi_evaluate_object(arg0: *mut (), arg1: *mut u8, arg2: *mut acpi_object_list, arg3: *mut acpi_buffer) -> u32;
-    fn acpi_install_notify_handler(arg0: *mut (), arg1: u32, arg2: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>, arg3: *mut ()) -> u32;
-    fn acpi_remove_notify_handler(arg0: *mut (), arg1: u32, arg2: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>) -> u32;
+    fn fwnode_property_read_u8_array(
+        arg0: *const fwnode_handle,
+        arg1: *const u8,
+        arg2: *mut u8,
+        arg3: u64,
+    ) -> i32;
+    fn acpi_evaluate_object(
+        arg0: *mut (),
+        arg1: *mut u8,
+        arg2: *mut acpi_object_list,
+        arg3: *mut acpi_buffer,
+    ) -> u32;
+    fn acpi_install_notify_handler(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
+        arg3: *mut (),
+    ) -> u32;
+    fn acpi_remove_notify_handler(
+        arg0: *mut (),
+        arg1: u32,
+        arg2: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
+    ) -> u32;
     fn acpi_enable_gpe(arg0: *mut (), arg1: u32) -> u32;
     fn acpi_disable_gpe(arg0: *mut (), arg1: u32) -> u32;
-    fn acpi_evaluate_integer(arg0: *mut (), arg1: *mut u8, arg2: *mut acpi_object_list, arg3: *mut u64) -> u32;
+    fn acpi_evaluate_integer(
+        arg0: *mut (),
+        arg1: *mut u8,
+        arg2: *mut acpi_object_list,
+        arg3: *mut u64,
+    ) -> u32;
     fn is_acpi_device_node(arg0: *const fwnode_handle) -> bool;
-    fn acpi_dev_for_each_child(arg0: *mut acpi_device, arg1: Option<unsafe extern "C" fn(*mut acpi_device, *mut ()) -> i32>, arg2: *mut ()) -> i32;
+    fn acpi_dev_for_each_child(
+        arg0: *mut acpi_device,
+        arg1: Option<unsafe extern "C" fn(*mut acpi_device, *mut ()) -> i32>,
+        arg2: *mut (),
+    ) -> i32;
     fn acpi_match_device_ids(arg0: *mut acpi_device, arg1: *const acpi_device_id) -> i32;
     fn acpi_enable_wakeup_device_power(arg0: *mut acpi_device, arg1: i32) -> i32;
     fn acpi_disable_wakeup_device_power(arg0: *mut acpi_device) -> i32;
@@ -2419,7 +2653,10 @@ unsafe extern "C" {
     fn pm_generic_runtime_resume(arg0: *mut device) -> i32;
     fn __pm_runtime_resume(arg0: *mut device, arg1: i32) -> i32;
     fn acpi_device_is_present(arg0: *const acpi_device) -> bool;
-    fn acpi_device_is_first_physical_node(arg0: *mut acpi_device, arg1: *const device) -> bool;
+    fn acpi_device_is_first_physical_node(
+        arg0: *mut acpi_device,
+        arg1: *const device,
+    ) -> bool;
     fn acpi_power_get_inferred_state(arg0: *mut acpi_device, arg1: *mut i32) -> i32;
     fn acpi_power_on_resources(arg0: *mut acpi_device, arg1: i32) -> i32;
     fn acpi_power_transition(arg0: *mut acpi_device, arg1: i32) -> i32;
@@ -2431,24 +2668,33 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
+impl __SlateRecord_types_h_188 {
+    const ZERO: Self = Self {
+        counter: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
+impl __SlateRecord_types_h_195 {
+    const ZERO: Self = Self {
+        counter: 0i64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2457,13 +2703,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2472,7 +2716,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2480,13 +2723,11 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2495,16 +2736,20 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
 
+impl qspinlock {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_qspinlock_types_h_15::ZERO,
+    };
+}
 
 // Bitfields in the atomic value:
 //
@@ -2522,22 +2767,17 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2545,6 +2785,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
+impl raw_spinlock {
+    const ZERO: Self = Self {
+        raw_lock: qspinlock::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2552,37 +2797,39 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
+impl __SlateRecord_qspinlock_types_h_15 {
+    const ZERO: Self = Self {
+        val: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2594,29 +2841,25 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct cacheline_padding {
     x: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2626,7 +2869,6 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct orc_entry {
@@ -2634,7 +2876,6 @@ struct orc_entry {
     bp_offset: i16,
     __slate_bits_0: __slate_bits::__SlateBits94U0,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2644,20 +2885,17 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits95U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -2685,13 +2923,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -2700,13 +2936,11 @@ struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -2719,77 +2953,87 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_69() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_69() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -2798,7 +3042,6 @@ struct range {
     start: u64,
     end: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2823,20 +3066,17 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2847,14 +3087,12 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2863,7 +3101,6 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -2871,7 +3108,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2882,7 +3118,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2890,13 +3125,11 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2905,12 +3138,9 @@ struct hlist_nulls_node {
     pprev: *mut *mut hlist_nulls_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2921,7 +3151,6 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -2929,29 +3158,39 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
 
+impl optimistic_spin_queue {
+    const ZERO: Self = Self {
+        tail: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
+impl mutex {
+    const ZERO: Self = Self {
+        owner: __SlateRecord_types_h_195::ZERO,
+        wait_lock: raw_spinlock::ZERO,
+        osq: optimistic_spin_queue::ZERO,
+        first_waiter: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2959,21 +3198,18 @@ struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2982,7 +3218,6 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
@@ -2990,12 +3225,9 @@ struct arch_tlbflush_unmap_batch {
     unmapped_pages: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3005,7 +3237,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_29 {
@@ -3013,7 +3244,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3026,7 +3256,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3036,14 +3265,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3054,7 +3281,6 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -3063,13 +3289,11 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3077,13 +3301,11 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3093,7 +3315,6 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -3102,13 +3323,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3116,7 +3335,6 @@ struct rb_root_cached {
     rb_root: rb_root,
     rb_leftmost: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3129,12 +3347,9 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3144,10 +3359,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3157,13 +3371,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3172,13 +3384,11 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3186,13 +3396,11 @@ struct sysv_shm {
     shm_clist: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct plist_head {
     node_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3202,13 +3410,11 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3216,7 +3422,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3232,7 +3437,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -3242,27 +3446,21 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3270,7 +3468,6 @@ struct rlimit {
     rlim_cur: u64,
     rlim_max: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3280,19 +3477,15 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3300,7 +3493,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3314,33 +3506,26 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3348,16 +3533,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3367,7 +3550,6 @@ struct syscall_user_dispatch {
     len: u64,
     on_dispatch: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3381,12 +3563,9 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3394,7 +3573,6 @@ struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3404,12 +3582,9 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3419,7 +3594,6 @@ struct posix_cputimers_work {
     scheduled: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_work {
@@ -3428,15 +3602,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3444,14 +3616,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3463,14 +3633,12 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3481,7 +3649,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3489,7 +3656,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3501,14 +3667,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3520,7 +3684,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -3529,14 +3692,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3546,14 +3707,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3563,7 +3722,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -3572,23 +3730,20 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3607,20 +3762,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3630,7 +3782,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -3638,16 +3789,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -3698,7 +3847,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -3711,7 +3859,6 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
@@ -3719,12 +3866,9 @@ struct load_weight {
     inv_weight: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3740,12 +3884,9 @@ struct sched_avg {
     util_est: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3777,14 +3918,12 @@ struct sched_statistics {
     nr_wakeups_affine_attempts: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3795,14 +3934,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3812,7 +3949,6 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
@@ -3820,14 +3956,12 @@ union __SlateRecord_rseq_types_h_52 {
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_54 {
     fatal: u8,
     slowpath: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3860,7 +3994,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_74 {
@@ -3868,14 +4001,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3888,7 +4019,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3910,14 +4040,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -3927,19 +4055,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4058,16 +4182,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4151,7 +4275,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
@@ -4180,14 +4303,12 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4203,48 +4324,33 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4252,7 +4358,6 @@ struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -4374,21 +4479,15 @@ struct rcu_gp_seq {
 // This is a simple wrapper around rcu_dereference_check().
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -4401,47 +4500,35 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4450,14 +4537,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4466,33 +4551,26 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4503,7 +4581,6 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_work {
@@ -4511,7 +4588,6 @@ struct rcu_work {
     rcu: callback_head,
     wq: *mut workqueue_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4524,14 +4600,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4555,7 +4629,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -4567,7 +4640,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4590,7 +4662,7 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
@@ -4598,12 +4670,9 @@ struct srcu_usage {
     srcu_ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4615,7 +4684,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -4625,7 +4693,6 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct notifier_block {
@@ -4634,14 +4701,12 @@ struct notifier_block {
     priority: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blocking_notifier_head {
     rwsem: rw_semaphore,
     head: *mut notifier_block,
 }
-
 
 // Suits me
 // Don't call further
@@ -4654,7 +4719,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4662,12 +4726,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4677,7 +4738,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -4685,7 +4745,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4703,7 +4762,6 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
@@ -4711,24 +4769,17 @@ struct return_consumer {
     id: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4745,19 +4796,15 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4768,18 +4815,15 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -4787,30 +4831,27 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4818,19 +4859,15 @@ union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4841,25 +4878,19 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4868,7 +4899,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4879,15 +4909,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits400U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4898,13 +4926,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4921,7 +4948,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -4931,15 +4958,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4947,7 +4972,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -4960,7 +4984,7 @@ struct mm_struct {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits431U0,
@@ -4968,12 +4992,9 @@ struct percpu_ref_data {
     r#ref: *mut percpu_ref,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4982,14 +5003,12 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4999,7 +5018,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -5008,14 +5026,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5024,7 +5040,6 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xarray {
@@ -5032,7 +5047,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -5061,7 +5075,6 @@ struct idr {
     idr_next: u32,
 }
 
-
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
 // Set the IDR flag and the IDR_FREE tag
@@ -5074,14 +5087,12 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5090,7 +5101,6 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
@@ -5098,19 +5108,15 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5121,12 +5127,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -5140,7 +5145,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5159,12 +5163,9 @@ struct kernfs_open_file {
     vm_ops: *const vm_operations_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5184,12 +5185,9 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5202,7 +5200,6 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_89 {
@@ -5213,7 +5210,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5222,7 +5218,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5233,14 +5228,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5249,22 +5242,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5273,14 +5262,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5294,8 +5281,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -5314,14 +5301,12 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5330,19 +5315,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5352,14 +5335,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5372,7 +5353,6 @@ struct attribute_group {
     bin_attrs: *const *const bin_attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -5380,15 +5360,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5397,17 +5375,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5416,18 +5392,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5436,14 +5410,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5453,14 +5425,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5472,7 +5442,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_cgroup_rsvd: *mut (),
     _hugetlb_hwpoison: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5487,14 +5456,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -5510,9 +5477,8 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits455U0,
 }
 
-
 fn kobject_name(kobj: *const kobject) -> *const u8 {
-unsafe { (*kobj).name }
+    unsafe { (*kobj).name }
 }
 
 #[repr(C)]
@@ -5523,7 +5489,6 @@ union __SlateRecord_mm_types_h_830 {
     map_kernel: __SlateRecord_mm_types_h_841,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_831 {
@@ -5533,14 +5498,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5551,7 +5514,6 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -5560,9 +5522,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5574,7 +5535,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -5583,14 +5543,12 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_926 {
     __slate_anon_0: __SlateRecord_mm_types_h_927,
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5599,20 +5557,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5620,7 +5574,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5631,18 +5584,13 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5655,11 +5603,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -5671,7 +5619,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -5692,54 +5640,46 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5769,6 +5709,33 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
+impl dev_pm_ops {
+    const ZERO: Self = Self {
+        prepare: None,
+        complete: None,
+        suspend: None,
+        resume: None,
+        freeze: None,
+        thaw: None,
+        poweroff: None,
+        restore: None,
+        suspend_late: None,
+        resume_early: None,
+        freeze_late: None,
+        thaw_early: None,
+        poweroff_late: None,
+        restore_early: None,
+        suspend_noirq: None,
+        resume_noirq: None,
+        freeze_noirq: None,
+        thaw_noirq: None,
+        poweroff_noirq: None,
+        restore_noirq: None,
+        runtime_suspend: None,
+        runtime_resume: None,
+        runtime_idle: None,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5777,12 +5744,9 @@ struct pm_subsys_data {
     refcount: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5801,8 +5765,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits481U2,
     links_count: u32,
     request: u32,
@@ -5820,7 +5784,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits481U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -5833,6 +5796,17 @@ struct dev_pm_domain {
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
 
+impl dev_pm_domain {
+    const ZERO: Self = Self {
+        ops: dev_pm_ops::ZERO,
+        start: None,
+        detach: None,
+        activate: None,
+        sync: None,
+        dismiss: None,
+        set_performance_state: None,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5861,7 +5835,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -5875,18 +5848,16 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5901,14 +5872,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5924,14 +5893,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5940,40 +5907,30 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5981,12 +5938,9 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5995,14 +5949,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6015,7 +5967,6 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct shrink_control {
@@ -6026,7 +5977,6 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -6034,7 +5984,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6049,15 +5998,12 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6067,21 +6013,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6090,13 +6033,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -6108,14 +6049,12 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
     is_visible: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, i32) -> u16>,
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6124,13 +6063,11 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6139,7 +6076,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -6147,7 +6083,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6159,14 +6094,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6175,7 +6108,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6188,8 +6120,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -6200,48 +6132,43 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -6261,7 +6188,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -6272,7 +6198,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6288,24 +6213,26 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -6316,7 +6243,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6330,7 +6256,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -6338,22 +6263,19 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6362,15 +6284,13 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6378,7 +6298,6 @@ union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6390,12 +6309,11 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -6410,7 +6328,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits285U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -6460,32 +6378,32 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_395() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_395() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6496,7 +6414,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -6504,9 +6421,8 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6515,14 +6431,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6535,13 +6449,11 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6551,14 +6463,12 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6574,7 +6484,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -6589,7 +6498,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -6599,14 +6507,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6621,7 +6528,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -6633,11 +6539,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6660,7 +6565,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -6676,7 +6580,6 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
@@ -6684,12 +6587,9 @@ struct qc_state {
     s_state: [qc_type_state; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6704,18 +6604,13 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6733,12 +6628,9 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6748,7 +6640,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6760,7 +6651,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
@@ -6768,14 +6658,12 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
     desc_len: u16,
     desc: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6786,7 +6674,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6821,7 +6708,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -6829,12 +6715,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6843,14 +6726,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6862,7 +6743,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -6870,14 +6750,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6899,7 +6777,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -6920,7 +6798,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -6929,7 +6807,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -6950,7 +6828,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -6962,19 +6839,15 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6985,14 +6858,12 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -7001,7 +6872,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7024,7 +6894,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -7045,14 +6914,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7061,27 +6928,21 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7092,36 +6953,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_416() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_416() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -7129,19 +6989,17 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -7168,7 +7026,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7182,7 +7039,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7207,7 +7063,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -7215,7 +7070,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -7226,14 +7081,12 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7243,8 +7096,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -7275,12 +7128,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -7291,7 +7144,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -7301,11 +7153,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7318,7 +7169,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7341,9 +7191,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -7360,7 +7209,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7401,7 +7249,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7433,7 +7280,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -7468,7 +7314,6 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
@@ -7476,49 +7321,35 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7528,18 +7359,13 @@ struct compat_robust_list_head {
     list_op_pending: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7563,7 +7389,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -7575,7 +7400,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -7585,7 +7409,6 @@ struct kernel_param_ops {
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
@@ -7593,14 +7416,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7614,14 +7435,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7630,14 +7449,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7649,12 +7466,9 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7662,7 +7476,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7673,19 +7486,15 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7693,7 +7502,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7704,7 +7512,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -7714,7 +7521,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7727,18 +7533,13 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7746,7 +7547,6 @@ struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7757,40 +7557,31 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -7801,7 +7592,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7863,9 +7653,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7876,12 +7665,18 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
+impl acpi_device_id {
+    const ZERO: Self = Self {
+        id: [0u8; 16],
+        driver_data: 0u64,
+        cls: 0u32,
+        cls_msk: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7891,7 +7686,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7918,14 +7712,12 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_790 {
     i_nlink: u32,
     __i_nlink: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7934,7 +7726,6 @@ union __SlateRecord_fs_h_834 {
     i_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_846 {
@@ -7942,12 +7733,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7955,7 +7743,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7966,18 +7753,13 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7985,11 +7767,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7998,14 +7779,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8016,18 +7795,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8037,12 +7811,9 @@ struct device_dma_parameters {
     segment_boundary_mask: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8053,14 +7824,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8071,7 +7840,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8116,7 +7884,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -8141,7 +7908,6 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits478U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -8150,45 +7916,41 @@ union __SlateRecord_moduleparam_h_89 {
     arr: *const kparam_array,
 }
 
-
 fn device_can_wakeup(dev: *mut device) -> bool {
-((unsafe { (*dev).power.__slate_bits_0.__get_can_wakeup() }) as i32) != 0
+    unsafe { (*dev).power.__slate_bits_0.__get_can_wakeup() }
 }
 
 fn device_may_wakeup(dev: *mut device) -> bool {
-((unsafe { (*dev).power.__slate_bits_0.__get_can_wakeup() }) as i32) != 0 && !unsafe { (*dev).power.wakeup }.is_null()
+    (unsafe { (*dev).power.__slate_bits_0.__get_can_wakeup() })
+        && !::slate_support::opaque_is_null(unsafe { (*dev).power.wakeup })
 }
 
 fn pm_wakeup_event(dev: *mut device, msec: u32) {
-unsafe { pm_wakeup_dev_event(dev, msec, false) };
+    unsafe { pm_wakeup_dev_event(dev, msec, false) };
 }
 
 fn dev_name(dev: *const device) -> *const u8 {
-// Use the init name until the kobject becomes available
-if !unsafe { (*dev).init_name }.is_null() {
-return unsafe { (*dev).init_name };
-}
-kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
+    // Use the init name until the kobject becomes available
+    if !::slate_support::opaque_is_null(unsafe { (*dev).init_name }) {
+        return unsafe { (*dev).init_name };
+    }
+    kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
 }
 
 fn dev_pm_test_driver_flags(dev: *mut device, flags: u32) -> bool {
-(unsafe { (*dev).power.driver_flags }) & flags != 0
+    (unsafe { (*dev).power.driver_flags }) & flags != 0
 }
 
 fn dev_pm_smart_suspend(dev: *mut device) -> bool {
-((unsafe { (*dev).power.__slate_bits_1.__get_smart_suspend() }) as i32) != 0
+    unsafe { (*dev).power.__slate_bits_1.__get_smart_suspend() }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 fn dev_pm_set_strict_midlayer(dev: *mut device, val: bool) {
-unsafe {
-(*dev).power.__slate_bits_1.__set_strict_midlayer(val);
-}
+    unsafe { (*dev).power.__slate_bits_1.__set_strict_midlayer(val) };
 }
 
 #[repr(C)]
@@ -8202,7 +7964,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -8210,7 +7971,6 @@ struct fwnode_endpoint {
     id: u32,
     local_fwnode: *const fwnode_handle,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8220,36 +7980,25 @@ struct fwnode_reference_args {
     args: [u64; 16],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8279,23 +8028,23 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
-fn fwnode_property_read_u8(fwnode: *const fwnode_handle, propname: *const u8, val: *mut u8) -> i32 {
-unsafe { fwnode_property_read_u8_array(fwnode, propname, val, 1u64) }
+fn fwnode_property_read_u8(
+    fwnode: *const fwnode_handle,
+    propname: *const u8,
+    val: *mut u8,
+) -> i32 {
+    unsafe { fwnode_property_read_u8_array(fwnode, propname, val, 1u64) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8306,30 +8055,21 @@ struct software_node_ref_args {
     args: [u64; 16],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8341,7 +8081,6 @@ struct property_entry {
     __slate_anon_4: __SlateRecord_property_h_397,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct software_node {
@@ -8350,9 +8089,7 @@ struct software_node {
     properties: *const property_entry,
 }
 
-
 // Fixed by ACPI spec
-// Power state values
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_object {
@@ -8366,14 +8103,12 @@ union acpi_object {
     power_resource: __SlateRecord_actypes_h_946,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_list {
     count: u32,
     pointer: *mut acpi_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8382,18 +8117,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8401,7 +8131,6 @@ struct acpi_buffer {
     length: u64,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8411,7 +8140,6 @@ struct acpi_hotplug_profile {
     notify_online: Option<unsafe extern "C" fn(*mut acpi_device)>,
     __slate_bits_0: __slate_bits::__SlateBits746U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8427,7 +8155,6 @@ struct acpi_scan_handler {
     hotplug: acpi_hotplug_profile,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_hotplug_context {
@@ -8437,13 +8164,11 @@ struct acpi_hotplug_context {
     fixup: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_status {
     __slate_bits_0: __slate_bits::__SlateBits752U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8451,14 +8176,12 @@ struct acpi_device_flags {
     __slate_bits_0: __slate_bits::__SlateBits753U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_property_h_397 {
     pointer: *const (),
     value: __SlateRecord_property_h_399,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8470,13 +8193,11 @@ union __SlateRecord_property_h_399 {
     str: [*const u8; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_dir {
     entry: *mut proc_dir_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8484,7 +8205,6 @@ struct __SlateRecord_actypes_h_910 {
     r#type: u32,
     value: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8494,7 +8214,6 @@ struct __SlateRecord_actypes_h_915 {
     pointer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_921 {
@@ -8502,7 +8221,6 @@ struct __SlateRecord_actypes_h_921 {
     length: u32,
     pointer: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8512,7 +8230,6 @@ struct __SlateRecord_actypes_h_927 {
     elements: *mut acpi_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_933 {
@@ -8520,7 +8237,6 @@ struct __SlateRecord_actypes_h_933 {
     actual_type: u32,
     handle: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8531,7 +8247,6 @@ struct __SlateRecord_actypes_h_939 {
     pblk_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_946 {
@@ -8540,13 +8255,11 @@ struct __SlateRecord_actypes_h_946 {
     resource_order: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_pnp_type {
     __slate_bits_0: __slate_bits::__SlateBits757U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8559,19 +8272,15 @@ struct acpi_device_pnp {
     ids: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_power_flags {
     __slate_bits_0: __slate_bits::__SlateBits759U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8582,7 +8291,6 @@ struct acpi_device_power_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_power {
@@ -8592,13 +8300,11 @@ struct acpi_device_power {
     state_for_enumeration: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf_flags {
     __slate_bits_0: __slate_bits::__SlateBits763U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8609,7 +8315,6 @@ struct acpi_device_perf_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf {
@@ -8619,13 +8324,11 @@ struct acpi_device_perf {
     states: *mut acpi_device_perf_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_wakeup_flags {
     __slate_bits_0: __slate_bits::__SlateBits767U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8633,7 +8336,6 @@ struct acpi_device_wakeup_context {
     func: Option<unsafe extern "C" fn(*mut acpi_device_wakeup_context)>,
     dev: *mut device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8649,7 +8351,6 @@ struct acpi_device_wakeup {
     enable_count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_data {
@@ -8659,13 +8360,11 @@ struct acpi_device_data {
     subnodes: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_249 {
     __slate_bits_0: __slate_bits::__SlateBits761U0,
 }
-
 
 // The maximum expected number of CSI-2 data lanes.
 //
@@ -8686,7 +8385,6 @@ struct acpi_device_software_node_port {
     remote_ep: [software_node_ref_args; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_software_nodes {
@@ -8696,7 +8394,6 @@ struct acpi_device_software_nodes {
     ports: *mut acpi_device_software_node_port,
     num_ports: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8728,47 +8425,43 @@ struct acpi_device {
     remove: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_281 {
     __slate_bits_0: __slate_bits::__SlateBits765U0,
 }
 
-
 fn acpi_fwnode_handle(adev: *mut acpi_device) -> *mut fwnode_handle {
-unsafe { core::ptr::addr_of_mut!((*adev).fwnode) }
+    unsafe { core::ptr::addr_of_mut!((*adev).fwnode) }
 }
 
 fn acpi_dev_parent(adev: *mut acpi_device) -> *mut acpi_device {
-if !unsafe { (*adev).dev.parent }.is_null() {
-return to_acpi_device!(unsafe { (*adev).dev.parent });
-}
-core::ptr::null_mut::<acpi_device>()
+    if !::slate_support::opaque_is_null(unsafe { (*adev).dev.parent }) {
+        return unsafe { to_acpi_device!((*adev).dev.parent) };
+    }
+    core::ptr::null_mut::<acpi_device>()
 }
 
 fn acpi_device_power_manageable(adev: *mut acpi_device) -> bool {
-((unsafe { (*adev).flags.__slate_bits_0.__get_power_manageable() }) as i32) != 0
+    (unsafe { (*adev).flags.__slate_bits_0.__get_power_manageable() as i32 }) != 0
 }
 
 fn acpi_device_can_wakeup(adev: *mut acpi_device) -> bool {
-((unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_valid() }) as i32) != 0
+    (unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_valid() as i32 }) != 0
 }
 
 fn acpi_dev_put(adev: *mut acpi_device) {
-if !adev.is_null() {
-unsafe { put_device(core::ptr::addr_of_mut!((*adev).dev)) };
-}
+    if !::slate_support::opaque_is_null(adev) {
+        unsafe { put_device(core::ptr::addr_of_mut!((*adev).dev)) };
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct acpi_gpio_mapping {
-}
-
+struct acpi_gpio_mapping {}
 
 fn acpi_put_acpi_dev(adev: *mut acpi_device) {
-acpi_dev_put(adev);
+    acpi_dev_put(adev);
 }
 
 #[repr(C)]
@@ -8782,7 +8475,6 @@ struct pm_qos_constraints {
     notifiers: *mut blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_qos_flags_request {
@@ -8790,14 +8482,12 @@ struct pm_qos_flags_request {
     flags: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_qos_flags {
     list: list_head,
     effective_flags: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8808,7 +8498,6 @@ struct freq_constraints {
     max_freq_notifiers: blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct freq_qos_request {
@@ -8817,7 +8506,6 @@ struct freq_qos_request {
     qos: *mut freq_constraints,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_qos_request {
@@ -8825,7 +8513,6 @@ struct dev_pm_qos_request {
     data: __SlateRecord_pm_qos_h_109,
     dev: *mut device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8839,7 +8526,6 @@ struct dev_pm_qos {
     flags_req: *mut dev_pm_qos_request,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_pm_qos_h_109 {
@@ -8847,7 +8533,6 @@ union __SlateRecord_pm_qos_h_109 {
     flr: pm_qos_flags_request,
     freq: freq_qos_request,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8857,7 +8542,6 @@ struct property {
     value: *mut (),
     next: *mut property,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8875,60 +8559,48 @@ struct device_node {
     data: *mut (),
 }
 
-
-// Request is asynchronous
 // Increment/decrement the
 // usage_count
 // Use autosuspend_delay
 // Succeed if runtime PM is disabled
 fn pm_runtime_suspended(dev: *mut device) -> bool {
-((unsafe { (*dev).power.runtime_status }) as i32) == 2 && ((unsafe { (*dev).power.__slate_bits_2.__get_disable_depth() }) as i32) == 0
+    (unsafe { (*dev).power.runtime_status }) == RPM_SUSPENDED
+        && (unsafe { (*dev).power.__slate_bits_2.__get_disable_depth() as i32 }) == 0
 }
 
 fn pm_runtime_resume(dev: *mut device) -> i32 {
-unsafe { __pm_runtime_resume(dev, 0i32) }
+    unsafe { __pm_runtime_resume(dev, 0i32) }
 }
 
 fn pm_request_resume(dev: *mut device) -> i32 {
-unsafe { __pm_runtime_resume(dev, 1i32) }
+    unsafe { __pm_runtime_resume(dev, RPM_ASYNC) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9016,14 +8688,12 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_user_namespace_h_26 {
     __slate_anon_0: __SlateRecord_user_namespace_h_27,
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9032,7 +8702,6 @@ struct __SlateRecord_user_namespace_h_27 {
     nr_extents: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_31 {
@@ -9040,12 +8709,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9064,7 +8730,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -9074,14 +8739,12 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_root {
     ns_rb: rb_root,
     ns_list_head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9090,18 +8753,16 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9114,7 +8775,6 @@ struct ns_common {
     __slate_anon_5: ns_tree,
     ns_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9130,12 +8790,9 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9145,13 +8802,11 @@ struct uid_gid_extent {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9161,8 +8816,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -9178,19 +8833,17 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9199,14 +8852,12 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_0: __SlateRecord_cgroup_defs_h_645,
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9215,12 +8866,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9229,7 +8877,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -9237,24 +8884,17 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9263,7 +8903,6 @@ union __SlateRecord_memremap_h_143 {
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_memremap_h_145 {
@@ -9271,18 +8910,13 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9294,14 +8928,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9312,30 +8944,21 @@ struct cgroup_file {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct swap_cluster_info {
-}
-
+struct swap_cluster_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9349,7 +8972,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -9360,18 +8983,20 @@ struct cgroup_subsys_state {
     rstat_flush_next: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_ops {
-}
+struct swap_ops {}
 
+const RPM_SUSPENDED: i32 = 2;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const PM_QOS_FLAGS_ALL: i32 = 2;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -9515,30 +9140,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits95U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits114U0 {
@@ -9651,18 +9255,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits94U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits400U0 {
@@ -9788,6 +9383,102 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits95U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits94U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct css_set {
@@ -9815,14 +9506,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9833,7 +9522,6 @@ struct css_rstat_cpu {
     owner: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_rstat_base_cpu {
@@ -9843,7 +9531,6 @@ struct cgroup_rstat_base_cpu {
     subtree_bstat: cgroup_base_stat,
     last_subtree_bstat: cgroup_base_stat,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9856,7 +9543,6 @@ struct cgroup_freezer_state {
     freeze_start_nsec: u64,
     frozen_nsec: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9902,7 +9588,6 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_root {
@@ -9911,13 +9596,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9944,7 +9628,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9982,7 +9665,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_namespace {
@@ -9991,7 +9673,6 @@ struct cgroup_namespace {
     ucounts: *mut ucounts,
     root_cset: *mut css_set,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10004,7 +9685,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -10013,7 +9693,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10029,7 +9708,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -10047,7 +9725,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10069,7 +9746,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -10124,7 +9800,6 @@ struct fprop_local_percpu {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bdi_writeback {
@@ -10136,7 +9811,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -10155,7 +9830,6 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct backing_dev_info {
@@ -10169,7 +9843,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -10180,7 +9854,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -10188,7 +9861,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10199,10 +9871,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -10210,14 +9882,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10227,7 +9898,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10243,7 +9913,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_page_queue {
@@ -10251,7 +9920,6 @@ struct wait_page_queue {
     bit_nr: i32,
     wait: wait_queue_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10267,20 +9935,17 @@ struct readahead_control {
     _pflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct reclaim_state {
     reclaimed: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct swap_sequential_cluster {
     next: [u32; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10297,7 +9962,7 @@ struct swap_info_struct {
     nonfull_clusters: [list_head; 1],
     frag_clusters: [list_head; 1],
     pages: u32,
-    inuse_pages: __SlateRecord_types_h_197,
+    inuse_pages: __SlateRecord_types_h_195,
     global_cluster: *mut swap_sequential_cluster,
     global_cluster_lock: spinlock,
     swap_extent_root: rb_root,
@@ -10312,48 +9977,53 @@ struct swap_info_struct {
     ops: *const swap_ops,
 }
 
-
 fn pm_resume_via_firmware() -> bool {
-((unsafe { pm_suspend_global_flags }) as u64) & BIT!(1i32) != 0
+    (unsafe { pm_suspend_global_flags as u64 }) & PM_SUSPEND_FLAG_FW_RESUME!() != 0
 }
 
 /// acpi_power_state_string - String representation of ACPI device power state.
 /// @state: ACPI device power state to return the string representation of.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_power_state_string(state: i32) -> *const u8 {
-match state {
-0 => {
-return c"D0".as_ptr() as *const u8;
-}
-1 => {
-return c"D1".as_ptr() as *const u8;
-}
-2 => {
-return c"D2".as_ptr() as *const u8;
-}
-3 => {
-return c"D3hot".as_ptr() as *const u8;
-}
-4 => {
-return c"D3cold".as_ptr() as *const u8;
-}
-_ => {
-return c"(unknown)".as_ptr() as *const u8;
-}
-}
-unsafe { core::mem::zeroed() }
+    match state {
+        0 => {
+            return c"D0".as_ptr() as *const u8;
+        }
+        1 => {
+            return c"D1".as_ptr() as *const u8;
+        }
+        2 => {
+            return c"D2".as_ptr() as *const u8;
+        }
+        3 => {
+            return c"D3hot".as_ptr() as *const u8;
+        }
+        4 => {
+            return c"D3cold".as_ptr() as *const u8;
+        }
+        _ => {
+            return c"(unknown)".as_ptr() as *const u8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn acpi_dev_pm_explicit_get(device: *mut acpi_device, state: &mut i32) -> i32 {
-let mut psc: u64 = 0;
-let status: u32 = unsafe { acpi_evaluate_integer((*device).handle, c"_PSC".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(psc)) };
-if ACPI_FAILURE!(status) != 0 {
-return 19i32.wrapping_neg();
-}
-unsafe {
-*(state as *mut i32) = psc as i32;
-}
-0
+    let mut psc: u64 = 0;
+    let mut status: u32 = 0;
+    status = unsafe {
+        acpi_evaluate_integer(
+            (*device).handle,
+            c"_PSC".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(psc),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return ENODEV.wrapping_neg();
+    }
+    *state = psc as i32;
+    0
 }
 
 /// acpi_device_get_power - Get power state of an ACPI device.
@@ -10370,82 +10040,147 @@ unsafe {
 /// (if that power state depends on any power resources).
 #[unsafe(no_mangle)]
 extern "C" fn acpi_device_get_power(device: *mut acpi_device, state: *mut i32) -> i32 {
-let mut psc: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut i32 = core::ptr::addr_of_mut!(psc) as *mut i32;
-let mut error: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(error) as *mut i32;
-let mut parent: core::mem::MaybeUninit<*mut acpi_device> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut acpi_device = core::ptr::addr_of_mut!(parent) as *mut *mut acpi_device;
-let mut result: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-result = 255;
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-if device.is_null() || state.is_null() {
-return 22i32.wrapping_neg();
-} else {
-*__slate_slot_3 = acpi_dev_parent(device);
-if ((*device).flags.__slate_bits_0.__get_power_manageable() as i32) == 0 {
-// TBD: Non-recursive algorithm for walking up hierarchy.
-*state = if !(*__slate_slot_3).is_null() { (*(*__slate_slot_3)).power.state } else { 0 };
-} else {
-// Get the device's power state from power resources settings and _PSC,
-// if available.
-if ((*device).power.flags.__slate_bits_0.__get_power_resources() as i32) != 0 {
-*__slate_slot_2 = acpi_power_get_inferred_state(device, core::ptr::addr_of_mut!(result));
-if *__slate_slot_2 != 0 {
-return *__slate_slot_2;
-}
-}
-if ((*device).power.flags.__slate_bits_0.__get_explicit_get() as i32) != 0 {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_2 = acpi_dev_pm_explicit_get(device, &mut (*core::ptr::addr_of_mut!(*__slate_slot_1)));
-if *__slate_slot_2 != 0 {
-return *__slate_slot_2;
-} else {
-// The power resources settings may indicate a power state
-// shallower than the actual power state of the device, because
-// the same power resources may be referenced by other devices.
-//
-// For systems predating ACPI 4.0 we assume that D3hot is the
-// deepest state that can be supported.
-if *__slate_slot_1 > result && *__slate_slot_1 < 4 {
-result = *__slate_slot_1;
-} else {
-if result == 255 {
-result = if *__slate_slot_1 > 2 { 3 } else { *__slate_slot_1 };
-}
-}
-}
-}
-// If we were unsure about the device parent's power state up to this
-// point, the fact that the device is in D0 implies that the parent has
-// to be in D0 too, except if ignore_parent is set.
-if ((*device).power.flags.__slate_bits_0.__get_ignore_parent() as i32) == 0 && !(*__slate_slot_3).is_null() && (*(*__slate_slot_3)).power.state == 255 && result == 0 {
-(*(*__slate_slot_3)).power.state = 0;
-}
-*state = result;
-}
-return 0;
-}
-}
+    let mut result: i32 = ACPI_STATE_UNKNOWN as i32;
+    let mut parent: *mut acpi_device = core::ptr::null_mut();
+    let mut error: i32 = 0;
+    if ::slate_support::opaque_is_null(device)
+        || ::slate_support::opaque_is_null(state) {
+        return EINVAL.wrapping_neg();
+    }
+    parent = acpi_dev_parent(device);
+    if (unsafe { (*device).flags.__slate_bits_0.__get_power_manageable() as i32 }) == 0 {
+        // TBD: Non-recursive algorithm for walking up hierarchy.
+        unsafe {
+            *state = if !::slate_support::opaque_is_null(parent) {
+                (*parent).power.state
+            } else {
+                ACPI_STATE_D0 as i32
+            };
+        }
+    } else {
+        // Get the device's power state from power resources settings and _PSC,
+        // if available.
+        if (unsafe {
+            (*device).power.flags.__slate_bits_0.__get_power_resources() as i32
+        }) != 0 {
+            error = unsafe {
+                acpi_power_get_inferred_state(device, core::ptr::addr_of_mut!(result))
+            };
+            if error != 0 {
+                return error;
+            }
+        }
+        if (unsafe { (*device).power.flags.__slate_bits_0.__get_explicit_get() as i32 })
+            != 0 {
+            let mut psc: i32 = 0;
+            error = acpi_dev_pm_explicit_get(device, &mut psc);
+            if error != 0 {
+                return error;
+            }
+            // The power resources settings may indicate a power state
+            // shallower than the actual power state of the device, because
+            // the same power resources may be referenced by other devices.
+            //
+            // For systems predating ACPI 4.0 we assume that D3hot is the
+            // deepest state that can be supported.
+            if psc > result && psc < (ACPI_STATE_D3_COLD as i32) {
+                result = psc;
+            } else {
+                if result == (ACPI_STATE_UNKNOWN as i32) {
+                    result = if psc > (ACPI_STATE_D2 as i32) {
+                        ACPI_STATE_D3_HOT as i32
+                    } else {
+                        psc
+                    };
+                }
+            }
+        }
+        // If we were unsure about the device parent's power state up to this
+        // point, the fact that the device is in D0 implies that the parent has
+        // to be in D0 too, except if ignore_parent is set.
+        if (unsafe { (*device).power.flags.__slate_bits_0.__get_ignore_parent() as i32 })
+            == 0 && !::slate_support::opaque_is_null(parent)
+            && (unsafe { (*parent).power.state }) == (ACPI_STATE_UNKNOWN as i32)
+            && result == (ACPI_STATE_D0 as i32) {
+            unsafe {
+                (*parent).power.state = ACPI_STATE_D0 as i32;
+            }
+        }
+        unsafe {
+            *state = result;
+        }
+    }
+    unsafe {
+        acpi_handle_debug!(
+            (*device).handle,
+            c"Power state: %s\n".as_ptr() as *mut u8,
+            acpi_power_state_string(*state)
+        );
+    }
+    0
 }
 
 fn acpi_dev_pm_explicit_set(adev: *mut acpi_device, state: i32) -> i32 {
-if ((unsafe { (*((*adev).power.states.as_mut_ptr() as *mut acpi_device_power_state).wrapping_offset(state as isize)).flags.__slate_bits_0.__get_explicit_set() }) as i32) != 0 {
-let mut method: [u8; 5] = [95, 80, 83, 48i32.wrapping_add(state) as u8, 0];
-let status: u32 = unsafe { acpi_evaluate_object((*adev).handle, method.as_mut_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::null_mut::<acpi_buffer>()) };
-if ACPI_FAILURE!(status) != 0 {
-return 19i32.wrapping_neg();
-}
-}
-0
+    if (unsafe {
+        (*(*adev).power.states
+                .as_mut_ptr()
+                .wrapping_offset(state as isize)).flags.__slate_bits_0
+            .__get_explicit_set() as i32
+    }) != 0 {
+        let mut method: [u8; 5] = [
+            b'_',
+            b'P',
+            b'S',
+            (b'0' as i32).wrapping_add(state) as u8,
+            b'\0',
+        ];
+        let mut status: u32 = 0;
+        status = unsafe {
+            acpi_evaluate_object(
+                (*adev).handle,
+                method.as_mut_ptr(),
+                core::ptr::null_mut::<acpi_object_list>(),
+                core::ptr::null_mut::<acpi_buffer>(),
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            return ENODEV.wrapping_neg();
+        }
+    }
+    0
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_device_set_power: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bus_set_power: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_device_fix_up_power: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_device_fix_up_power_extended: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_device_fix_up_power_children: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_device_update_power: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bus_update_power: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bus_power_manageable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_pm_wakeup_event: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bus_can_wakeup: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_pm_device_sleep_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_pm_set_device_wakeup: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dev_suspend: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dev_resume: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_runtime_suspend: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_runtime_resume: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_prepare: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_complete: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_suspend: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_suspend_late: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_suspend_noirq: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_freeze: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_restore_early: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_poweroff: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dev_pm_attach: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_storage_d3: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dev_state_d0: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous", sym acpi_device_set_power, sym acpi_bus_set_power, sym acpi_device_fix_up_power, sym acpi_device_fix_up_power_extended, sym acpi_device_fix_up_power_children, sym acpi_device_update_power, sym acpi_bus_update_power, sym acpi_bus_power_manageable, sym acpi_pm_wakeup_event, sym acpi_bus_can_wakeup, sym acpi_pm_device_sleep_state, sym acpi_pm_set_device_wakeup, sym acpi_dev_suspend, sym acpi_dev_resume, sym acpi_subsys_runtime_suspend, sym acpi_subsys_runtime_resume, sym acpi_subsys_prepare, sym acpi_subsys_complete, sym acpi_subsys_suspend, sym acpi_subsys_suspend_late, sym acpi_subsys_suspend_noirq, sym acpi_subsys_freeze, sym acpi_subsys_restore_early, sym acpi_subsys_poweroff, sym acpi_dev_pm_attach, sym acpi_storage_d3, sym acpi_dev_state_d0, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_device_set_power: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bus_set_power: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_device_fix_up_power: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_device_fix_up_power_extended: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_device_fix_up_power_children: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_device_update_power: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bus_update_power: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bus_power_manageable: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_pm_wakeup_event: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_bus_can_wakeup: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_pm_device_sleep_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_pm_set_device_wakeup: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dev_suspend: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dev_resume: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_runtime_suspend: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_runtime_resume: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_prepare: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_complete: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_suspend: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_suspend_late: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_suspend_noirq: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {20} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_freeze: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {21} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_restore_early: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {22} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_subsys_poweroff: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {23} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dev_pm_attach: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {24} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_storage_d3: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {25} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dev_state_d0: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {26} ; .previous",
+    sym acpi_device_set_power,
+    sym acpi_bus_set_power,
+    sym acpi_device_fix_up_power,
+    sym acpi_device_fix_up_power_extended,
+    sym acpi_device_fix_up_power_children,
+    sym acpi_device_update_power,
+    sym acpi_bus_update_power,
+    sym acpi_bus_power_manageable,
+    sym acpi_pm_wakeup_event,
+    sym acpi_bus_can_wakeup,
+    sym acpi_pm_device_sleep_state,
+    sym acpi_pm_set_device_wakeup,
+    sym acpi_dev_suspend,
+    sym acpi_dev_resume,
+    sym acpi_subsys_runtime_suspend,
+    sym acpi_subsys_runtime_resume,
+    sym acpi_subsys_prepare,
+    sym acpi_subsys_complete,
+    sym acpi_subsys_suspend,
+    sym acpi_subsys_suspend_late,
+    sym acpi_subsys_suspend_noirq,
+    sym acpi_subsys_freeze,
+    sym acpi_subsys_restore_early,
+    sym acpi_subsys_poweroff,
+    sym acpi_dev_pm_attach,
+    sym acpi_storage_d3,
+    sym acpi_dev_state_d0,
+    options(att_syntax),
+);
 
 /// acpi_device_set_power - Set power state of an ACPI device.
 /// @device: Device to set the power state of.
@@ -10456,180 +10191,259 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acp
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_device_set_power")]
 extern "C" fn acpi_device_set_power(device: *mut acpi_device, mut state: i32) -> i32 {
-let mut psc: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(psc) as *mut i32;
-let mut cur_state: i32 = unsafe { core::mem::zeroed() };
-let mut parent: core::mem::MaybeUninit<*mut acpi_device> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut acpi_device = core::ptr::addr_of_mut!(parent) as *mut *mut acpi_device;
-let mut result: i32 = unsafe { core::mem::zeroed() };
-let mut target_state: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-target_state = state;
-result = 0;
-if device.is_null() || ((*device).flags.__slate_bits_0.__get_power_manageable() as i32) == 0 || state < 0 || state > 4 {
-return 22i32.wrapping_neg();
-} else {
-'__join_0: {
-// Make sure this is a valid target state
-// There is a special case for D0 addressed below.
-if !(state > 0 && state == (*device).power.state) {
-if state == 4 {
-// For transitions to D3cold we need to execute _PS3 and then
-// possibly drop references to the power resources in use.
-state = 3;
-// If D3cold is not supported, use D3hot as the target state.
-if ((*((*device).power.states.as_mut_ptr() as *mut acpi_device_power_state).wrapping_offset(4 as isize)).flags.__slate_bits_0.__get_valid() as i32) == 0 {
-target_state = state;
-}
-} else {
-if ((*((*device).power.states.as_mut_ptr() as *mut acpi_device_power_state).wrapping_offset(state as isize)).flags.__slate_bits_0.__get_valid() as i32) == 0 {
-return 19i32.wrapping_neg();
-}
-}
-if ((*device).power.flags.__slate_bits_0.__get_ignore_parent() as i32) == 0 {
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_7 = acpi_dev_parent(device);
-if !(*__slate_slot_7).is_null() && state < (*(*__slate_slot_7)).power.state {
-return 19i32.wrapping_neg();
-}
-}
-'__join_4: {
-// Transition Power
-// In accordance with ACPI 6, _PSx is executed before manipulating power
-// resources, unless the target state is D0, in which case _PS0 is
-// supposed to be executed after turning the power resources on.
-if state > 0 {
-// According to ACPI 6, devices cannot go from lower-power
-// (deeper) states to higher-power (shallower) states.
-if state < (*device).power.state {
-return 19i32.wrapping_neg();
-} else {
-// If the device goes from D3hot to D3cold, _PS3 has been
-// evaluated for it already, so skip it in that case.
-if (*device).power.state < 3 {
-result = acpi_dev_pm_explicit_set(device, state);
-if result != 0 {
-break '__join_4;
-}
-}
-if ((*device).power.flags.__slate_bits_0.__get_power_resources() as i32) != 0 {
-result = acpi_power_transition(device, target_state);
-}
-}
-} else {
-cur_state = (*device).power.state;
-if ((*device).power.flags.__slate_bits_0.__get_power_resources() as i32) != 0 {
-result = acpi_power_transition(device, 0i32);
-if result != 0 {
-break '__join_4;
-}
-}
-if cur_state == 0 {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// Nothing to do here if _PSC is not present.
-if ((*device).power.flags.__slate_bits_0.__get_explicit_get() as i32) == 0 {
-break '__join_0;
-} else {
-// The power state of the device was set to D0 last
-// time, but that might have happened before a
-// system-wide transition involving the platform
-// firmware, so it may be necessary to evaluate _PS0
-// for the device here.  However, use extra care here
-// and evaluate _PSC to check the device's current power
-// state, and only invoke _PS0 if the evaluation of _PSC
-// is successful and it returns a power state different
-// from D0.
-result = acpi_dev_pm_explicit_get(device, &mut (*core::ptr::addr_of_mut!(*__slate_slot_4)));
-if result != 0 || *__slate_slot_4 == 0 {
-break '__join_0;
-}
-}
-}
-result = acpi_dev_pm_explicit_set(device, 0i32);
-}
-}
-if result == 0 {
-(*device).power.state = target_state;
-}
-return result;
-}
-}
-return 0;
-}
-}
+    let mut target_state: i32 = state;
+    let mut result: i32 = 0;
+    if ::slate_support::opaque_is_null(device)
+        || (unsafe { (*device).flags.__slate_bits_0.__get_power_manageable() as i32 })
+            == 0 || state < (ACPI_STATE_D0 as i32)
+        || state > (ACPI_STATE_D3_COLD as i32) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        acpi_handle_debug!(
+            (*device).handle,
+            c"Power state change: %s -> %s\n".as_ptr() as *mut u8,
+            acpi_power_state_string((*device).power.state),
+            acpi_power_state_string(state)
+        );
+    }
+    // Make sure this is a valid target state
+    // There is a special case for D0 addressed below.
+    '__slate_break_1: {
+        if !(state > (ACPI_STATE_D0 as i32)
+            && state == unsafe { (*device).power.state }) {
+            if state == (ACPI_STATE_D3_COLD as i32) {
+                // For transitions to D3cold we need to execute _PS3 and then
+                // possibly drop references to the power resources in use.
+                state = ACPI_STATE_D3_HOT as i32;
+                // If D3cold is not supported, use D3hot as the target state.
+                if (unsafe {
+                    (*(*device).power.states
+                            .as_mut_ptr()
+                            .wrapping_offset(
+                                (ACPI_STATE_D3_COLD as i32) as isize,
+                            )).flags.__slate_bits_0
+                        .__get_valid() as i32
+                }) == 0 {
+                    target_state = state;
+                }
+            } else {
+                if (unsafe {
+                    (*(*device).power.states
+                            .as_mut_ptr()
+                            .wrapping_offset(state as isize)).flags.__slate_bits_0
+                        .__get_valid() as i32
+                }) == 0 {
+                    unsafe {
+                        acpi_handle_debug!(
+                            (*device).handle,
+                            c"Power state %s not supported\n".as_ptr() as *mut u8,
+                            acpi_power_state_string(state)
+                        );
+                    }
+                    return ENODEV.wrapping_neg();
+                }
+            }
+            if (unsafe {
+                (*device).power.flags.__slate_bits_0.__get_ignore_parent() as i32
+            }) == 0 {
+                let mut parent: *mut acpi_device = core::ptr::null_mut();
+                parent = acpi_dev_parent(device);
+                if !::slate_support::opaque_is_null(parent)
+                    && state < unsafe { (*parent).power.state } {
+                    unsafe {
+                        acpi_handle_debug!(
+                            (*device).handle,
+                            c"Cannot transition to %s for parent in %s\n".as_ptr()
+                                as *mut u8,
+                            acpi_power_state_string(state),
+                            acpi_power_state_string((*parent).power.state)
+                        );
+                    }
+                    return ENODEV.wrapping_neg();
+                }
+            }
+            // Transition Power
+            // In accordance with ACPI 6, _PSx is executed before manipulating power
+            // resources, unless the target state is D0, in which case _PS0 is
+            // supposed to be executed after turning the power resources on.
+            '__slate_break_4: {
+                if state > (ACPI_STATE_D0 as i32) {
+                    // According to ACPI 6, devices cannot go from lower-power
+                    // (deeper) states to higher-power (shallower) states.
+                    if state < unsafe { (*device).power.state } {
+                        unsafe {
+                            acpi_handle_debug!(
+                                (*device).handle,
+                                c"Cannot transition from %s to %s\n".as_ptr() as *mut u8,
+                                acpi_power_state_string((*device).power.state),
+                                acpi_power_state_string(state)
+                            );
+                        }
+                        return ENODEV.wrapping_neg();
+                    }
+                    // If the device goes from D3hot to D3cold, _PS3 has been
+                    // evaluated for it already, so skip it in that case.
+                    if (unsafe { (*device).power.state }) < (ACPI_STATE_D3_HOT as i32) {
+                        result = acpi_dev_pm_explicit_set(device, state);
+                        if result != 0 {
+                            break '__slate_break_4;
+                        }
+                    }
+                    if (unsafe {
+                        (*device).power.flags.__slate_bits_0.__get_power_resources()
+                            as i32
+                    }) != 0 {
+                        result = unsafe { acpi_power_transition(device, target_state) };
+                    }
+                } else {
+                    let cur_state: i32 = unsafe { (*device).power.state };
+                    if (unsafe {
+                        (*device).power.flags.__slate_bits_0.__get_power_resources()
+                            as i32
+                    }) != 0 {
+                        result = unsafe {
+                            acpi_power_transition(device, ACPI_STATE_D0 as i32)
+                        };
+                        if result != 0 {
+                            break '__slate_break_4;
+                        }
+                    }
+                    if cur_state == (ACPI_STATE_D0 as i32) {
+                        let mut psc: i32 = 0;
+                        // Nothing to do here if _PSC is not present.
+                        if (unsafe {
+                            (*device).power.flags.__slate_bits_0.__get_explicit_get()
+                                as i32
+                        }) == 0 {
+                            break '__slate_break_1;
+                        }
+                        // The power state of the device was set to D0 last
+                        // time, but that might have happened before a
+                        // system-wide transition involving the platform
+                        // firmware, so it may be necessary to evaluate _PS0
+                        // for the device here.  However, use extra care here
+                        // and evaluate _PSC to check the device's current power
+                        // state, and only invoke _PS0 if the evaluation of _PSC
+                        // is successful and it returns a power state different
+                        // from D0.
+                        result = acpi_dev_pm_explicit_get(device, &mut psc);
+                        if result != 0 || psc == (ACPI_STATE_D0 as i32) {
+                            break '__slate_break_1;
+                        }
+                    }
+                    result = acpi_dev_pm_explicit_set(device, ACPI_STATE_D0 as i32);
+                }
+            }
+            if result != 0 {
+                unsafe {
+                    acpi_handle_debug!(
+                        (*device).handle,
+                        c"Failed to change power state to %s\n".as_ptr() as *mut u8,
+                        acpi_power_state_string(target_state)
+                    );
+                }
+            } else {
+                unsafe {
+                    (*device).power.state = target_state;
+                    acpi_handle_debug!(
+                        (*device).handle,
+                        c"Power state changed to %s\n".as_ptr() as *mut u8,
+                        acpi_power_state_string(target_state)
+                    );
+                }
+            }
+            return result;
+        }
+    }
+    unsafe {
+        acpi_handle_debug!(
+            (*device).handle,
+            c"Already in %s\n".as_ptr() as *mut u8,
+            acpi_power_state_string(state)
+        );
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_device_set_power_625: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device, i32) -> i32>, *mut ()>(Some(acpi_device_set_power)) };
+static mut __UNIQUE_ID_addressable_acpi_device_set_power_625: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device, i32) -> i32>, *mut ()>(
+        Some(acpi_device_set_power),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_bus_set_power")]
 extern "C" fn acpi_bus_set_power(handle: *mut (), state: i32) -> i32 {
-let device: *mut acpi_device = unsafe { acpi_fetch_acpi_dev(handle) };
-if !device.is_null() {
-return acpi_device_set_power(device, state);
-}
-19i32.wrapping_neg()
+    let device: *mut acpi_device = unsafe { acpi_fetch_acpi_dev(handle) };
+    if !::slate_support::opaque_is_null(device) {
+        return acpi_device_set_power(device, state);
+    }
+    ENODEV.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_bus_set_power_626: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), i32) -> i32>, *mut ()>(Some(acpi_bus_set_power)) };
+static mut __UNIQUE_ID_addressable_acpi_bus_set_power_626: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), i32) -> i32>, *mut ()>(
+        Some(acpi_bus_set_power),
+    )
+};
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_bus_init_power(device: *mut acpi_device) -> i32 {
-let mut state: i32 = 0;
-let mut result: i32 = 0;
-if device.is_null() {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*device).power.state = 255;
-}
-if !unsafe { acpi_device_is_present(device as *const acpi_device) } {
-unsafe {
-(*device).flags.__slate_bits_0.__set_initialized(0u32);
-}
-return 6i32.wrapping_neg();
-}
-result = acpi_device_get_power(device, core::ptr::addr_of_mut!(state));
-if result != 0 {
-return result;
-}
-if state < 4 && ((unsafe { (*device).power.flags.__slate_bits_0.__get_power_resources() }) as i32) != 0 {
-// Reference count the power resources.
-result = unsafe { acpi_power_on_resources(device, state) };
-if result != 0 {
-return result;
-}
-if state == 0 {
-// If _PSC is not present and the state inferred from
-// power resources appears to be D0, it still may be
-// necessary to execute _PS0 at this point, because
-// another device using the same power resources may
-// have been put into D0 previously and that's why we
-// see D0 here.
-result = acpi_dev_pm_explicit_set(device, state);
-if result != 0 {
-return result;
-}
-}
-} else {
-if state == 255 {
-// No power resources and missing _PSC?  Cross fingers and make
-// it D0 in hope that this is what the BIOS put the device into.
-// [We tried to force D0 here by executing _PS0, but that broke
-// Toshiba P870-303 in a nasty way.]
-state = 0;
-}
-}
-unsafe {
-(*device).power.state = state;
-}
-0
+    let mut state: i32 = 0;
+    let mut result: i32 = 0;
+    if ::slate_support::opaque_is_null(device) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*device).power.state = ACPI_STATE_UNKNOWN as i32;
+    }
+    if !unsafe { acpi_device_is_present(device as *const acpi_device) } {
+        unsafe { (*device).flags.__slate_bits_0.__set_initialized(0u32) };
+        return ENXIO.wrapping_neg();
+    }
+    result = acpi_device_get_power(device, core::ptr::addr_of_mut!(state));
+    if result != 0 {
+        return result;
+    }
+    if state < (ACPI_STATE_D3_COLD as i32)
+        && (unsafe {
+            (*device).power.flags.__slate_bits_0.__get_power_resources() as i32
+        }) != 0 {
+        // Reference count the power resources.
+        result = unsafe { acpi_power_on_resources(device, state) };
+        if result != 0 {
+            return result;
+        }
+        if state == (ACPI_STATE_D0 as i32) {
+            // If _PSC is not present and the state inferred from
+            // power resources appears to be D0, it still may be
+            // necessary to execute _PS0 at this point, because
+            // another device using the same power resources may
+            // have been put into D0 previously and that's why we
+            // see D0 here.
+            result = acpi_dev_pm_explicit_set(device, state);
+            if result != 0 {
+                return result;
+            }
+        }
+    } else {
+        if state == (ACPI_STATE_UNKNOWN as i32) {
+            // No power resources and missing _PSC?  Cross fingers and make
+            // it D0 in hope that this is what the BIOS put the device into.
+            // [We tried to force D0 here by executing _PS0, but that broke
+            // Toshiba P870-303 in a nasty way.]
+            state = ACPI_STATE_D0 as i32;
+        }
+    }
+    unsafe {
+        (*device).power.state = state;
+    }
+    0
 }
 
 /// acpi_device_fix_up_power - Force device with missing _PSC into D0.
@@ -10641,23 +10455,34 @@ unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_device_fix_up_power")]
 extern "C" fn acpi_device_fix_up_power(device: *mut acpi_device) -> i32 {
-let mut ret: i32 = 0;
-if ((unsafe { (*device).power.flags.__slate_bits_0.__get_power_resources() }) as i32) == 0 && ((unsafe { (*device).power.flags.__slate_bits_0.__get_explicit_get() }) as i32) == 0 && (unsafe { (*device).power.state }) == 0 {
-ret = acpi_dev_pm_explicit_set(device, 0i32);
-}
-ret
+    let mut ret: i32 = 0;
+    if (unsafe { (*device).power.flags.__slate_bits_0.__get_power_resources() as i32 })
+        == 0
+        && (unsafe { (*device).power.flags.__slate_bits_0.__get_explicit_get() as i32 })
+            == 0 && (unsafe { (*device).power.state }) == (ACPI_STATE_D0 as i32) {
+        ret = acpi_dev_pm_explicit_set(device, ACPI_STATE_D0 as i32);
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_device_fix_up_power_627: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device) -> i32>, *mut ()>(Some(acpi_device_fix_up_power)) };
+static mut __UNIQUE_ID_addressable_acpi_device_fix_up_power_627: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device) -> i32>, *mut ()>(
+        Some(acpi_device_fix_up_power),
+    )
+};
 
 #[unsafe(link_section = ".text.slate_distinct.device_pm.fix_up_power_if_applicable")]
-extern "C" fn fix_up_power_if_applicable(adev: *mut acpi_device, not_used: *mut ()) -> i32 {
-if ((unsafe { (*adev).status.__slate_bits_0.__get_present() }) as i32) != 0 && ((unsafe { (*adev).status.__slate_bits_0.__get_enabled() }) as i32) != 0 {
-acpi_device_fix_up_power(adev);
-}
-0
+extern "C" fn fix_up_power_if_applicable(
+    adev: *mut acpi_device,
+    not_used: *mut (),
+) -> i32 {
+    if (unsafe { (*adev).status.__slate_bits_0.__get_present() as i32 }) != 0
+        && (unsafe { (*adev).status.__slate_bits_0.__get_enabled() as i32 }) != 0 {
+        acpi_device_fix_up_power(adev);
+    }
+    0
 }
 
 /// acpi_device_fix_up_power_extended - Force device and its children into D0.
@@ -10668,13 +10493,23 @@ acpi_device_fix_up_power(adev);
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_device_fix_up_power_extended")]
 extern "C" fn acpi_device_fix_up_power_extended(adev: *mut acpi_device) {
-acpi_device_fix_up_power(adev);
-unsafe { acpi_dev_for_each_child(adev, Some(fix_up_power_if_applicable), core::ptr::null_mut::<()>()) };
+    acpi_device_fix_up_power(adev);
+    unsafe {
+        acpi_dev_for_each_child(
+            adev,
+            Some(fix_up_power_if_applicable),
+            core::ptr::null_mut::<()>(),
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_device_fix_up_power_extended_628: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device)>, *mut ()>(Some(acpi_device_fix_up_power_extended)) };
+static mut __UNIQUE_ID_addressable_acpi_device_fix_up_power_extended_628: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device)>, *mut ()>(
+        Some(acpi_device_fix_up_power_extended),
+    )
+};
 
 /// acpi_device_fix_up_power_children - Force a device's children into D0.
 /// @adev: Parent device object whose children's power state is to be fixed up.
@@ -10684,101 +10519,137 @@ static mut __UNIQUE_ID_addressable_acpi_device_fix_up_power_extended_628: *mut (
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_device_fix_up_power_children")]
 extern "C" fn acpi_device_fix_up_power_children(adev: *mut acpi_device) {
-unsafe { acpi_dev_for_each_child(adev, Some(fix_up_power_if_applicable), core::ptr::null_mut::<()>()) };
+    unsafe {
+        acpi_dev_for_each_child(
+            adev,
+            Some(fix_up_power_if_applicable),
+            core::ptr::null_mut::<()>(),
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_device_fix_up_power_children_629: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device)>, *mut ()>(Some(acpi_device_fix_up_power_children)) };
+static mut __UNIQUE_ID_addressable_acpi_device_fix_up_power_children_629: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device)>, *mut ()>(
+        Some(acpi_device_fix_up_power_children),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_device_update_power")]
-extern "C" fn acpi_device_update_power(device: *mut acpi_device, state_p: *mut i32) -> i32 {
-let mut state: i32 = 0;
-let mut result: i32 = 0;
-if (unsafe { (*device).power.state }) == 255 {
-result = acpi_bus_init_power(device);
-if result == 0 && !state_p.is_null() {
-unsafe {
-*state_p = (*device).power.state;
-}
-}
-return result;
-}
-result = acpi_device_get_power(device, core::ptr::addr_of_mut!(state));
-if result != 0 {
-return result;
-}
-if state == 255 {
-state = 0;
-result = acpi_device_set_power(device, state);
-if result != 0 {
-return result;
-}
-} else {
-if ((unsafe { (*device).power.flags.__slate_bits_0.__get_power_resources() }) as i32) != 0 {
-// We don't need to really switch the state, bu we need
-// to update the power resources' reference counters.
-result = unsafe { acpi_power_transition(device, state) };
-if result != 0 {
-return result;
-}
-}
-unsafe {
-(*device).power.state = state;
-}
-}
-if !state_p.is_null() {
-unsafe {
-*state_p = state;
-}
-}
-0
+extern "C" fn acpi_device_update_power(
+    device: *mut acpi_device,
+    state_p: *mut i32,
+) -> i32 {
+    let mut state: i32 = 0;
+    let mut result: i32 = 0;
+    if (unsafe { (*device).power.state }) == (ACPI_STATE_UNKNOWN as i32) {
+        result = acpi_bus_init_power(device);
+        if result == 0 && !::slate_support::opaque_is_null(state_p) {
+            unsafe {
+                *state_p = (*device).power.state;
+            }
+        }
+        return result;
+    }
+    result = acpi_device_get_power(device, core::ptr::addr_of_mut!(state));
+    if result != 0 {
+        return result;
+    }
+    if state == (ACPI_STATE_UNKNOWN as i32) {
+        state = ACPI_STATE_D0 as i32;
+        result = acpi_device_set_power(device, state);
+        if result != 0 {
+            return result;
+        }
+    } else {
+        if (unsafe {
+            (*device).power.flags.__slate_bits_0.__get_power_resources() as i32
+        }) != 0 {
+            // We don't need to really switch the state, bu we need
+            // to update the power resources' reference counters.
+            result = unsafe { acpi_power_transition(device, state) };
+            if result != 0 {
+                return result;
+            }
+        }
+        unsafe {
+            (*device).power.state = state;
+        }
+    }
+    if !::slate_support::opaque_is_null(state_p) {
+        unsafe {
+            *state_p = state;
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_device_update_power_630: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device, *mut i32) -> i32>, *mut ()>(Some(acpi_device_update_power)) };
+static mut __UNIQUE_ID_addressable_acpi_device_update_power_630: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device, *mut i32) -> i32>, *mut ()>(
+        Some(acpi_device_update_power),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_bus_update_power")]
 extern "C" fn acpi_bus_update_power(handle: *mut (), state_p: *mut i32) -> i32 {
-let device: *mut acpi_device = unsafe { acpi_fetch_acpi_dev(handle) };
-if !device.is_null() {
-return acpi_device_update_power(device, state_p);
-}
-19i32.wrapping_neg()
+    let device: *mut acpi_device = unsafe { acpi_fetch_acpi_dev(handle) };
+    if !::slate_support::opaque_is_null(device) {
+        return acpi_device_update_power(device, state_p);
+    }
+    ENODEV.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_bus_update_power_631: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut i32) -> i32>, *mut ()>(Some(acpi_bus_update_power)) };
+static mut __UNIQUE_ID_addressable_acpi_bus_update_power_631: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut i32) -> i32>, *mut ()>(
+        Some(acpi_bus_update_power),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_bus_power_manageable")]
 extern "C" fn acpi_bus_power_manageable(handle: *mut ()) -> bool {
-let device: *mut acpi_device = unsafe { acpi_fetch_acpi_dev(handle) };
-!device.is_null() && ((unsafe { (*device).flags.__slate_bits_0.__get_power_manageable() }) as i32) != 0
+    let device: *mut acpi_device = unsafe { acpi_fetch_acpi_dev(handle) };
+    !::slate_support::opaque_is_null(device)
+        && (unsafe { (*device).flags.__slate_bits_0.__get_power_manageable() as i32 })
+            != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_bus_power_manageable_632: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ()) -> bool>, *mut ()>(Some(acpi_bus_power_manageable)) };
+static mut __UNIQUE_ID_addressable_acpi_bus_power_manageable_632: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ()) -> bool>, *mut ()>(
+        Some(acpi_bus_power_manageable),
+    )
+};
 
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_power_up_if_adr_present")]
-extern "C" fn acpi_power_up_if_adr_present(adev: *mut acpi_device, not_used: *mut ()) -> i32 {
-if !(((unsafe { (*adev).flags.__slate_bits_0.__get_power_manageable() }) as i32) != 0 && ((unsafe { (*adev).pnp.r#type.__slate_bits_0.__get_bus_address() }) as i32) != 0) {
-return 0;
-}
-let mut __v0: i32;
-if false {
-unsafe { acpi_handle_printk(c"\x017".as_ptr() as *const u8, (*adev).handle, c"Power state: %s\n".as_ptr() as *const u8, acpi_power_state_string((*adev).power.state)) };
-}
-__v0 = 0;
-if (unsafe { (*adev).power.state }) == 4 {
-return acpi_device_set_power(adev, 0i32);
-}
-0
+extern "C" fn acpi_power_up_if_adr_present(
+    adev: *mut acpi_device,
+    not_used: *mut (),
+) -> i32 {
+    if !((unsafe { (*adev).flags.__slate_bits_0.__get_power_manageable() as i32 }) != 0
+        && (unsafe { (*adev).pnp.r#type.__slate_bits_0.__get_bus_address() as i32 })
+            != 0) {
+        return 0;
+    }
+    unsafe {
+        acpi_handle_debug!(
+            (*adev).handle,
+            c"Power state: %s\n".as_ptr() as *mut u8,
+            acpi_power_state_string((*adev).power.state)
+        );
+    }
+    if (unsafe { (*adev).power.state }) == (ACPI_STATE_D3_COLD as i32) {
+        return acpi_device_set_power(adev, ACPI_STATE_D0 as i32);
+    }
+    0
 }
 
 /// acpi_dev_power_up_children_with_adr - Power up childres with valid _ADR
@@ -10789,7 +10660,13 @@ return acpi_device_set_power(adev, 0i32);
 /// enumeration code to access them.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_dev_power_up_children_with_adr(adev: *mut acpi_device) {
-unsafe { acpi_dev_for_each_child(adev, Some(acpi_power_up_if_adr_present), core::ptr::null_mut::<()>()) };
+    unsafe {
+        acpi_dev_for_each_child(
+            adev,
+            Some(acpi_power_up_if_adr_present),
+            core::ptr::null_mut::<()>(),
+        )
+    };
 }
 
 /// acpi_dev_power_state_for_wake - Deepest power state for wakeup signaling
@@ -10799,77 +10676,110 @@ unsafe { acpi_dev_for_each_child(adev, Some(acpi_power_up_if_adr_present), core:
 /// ACPI_STATE_UNKNOWN on errors (including _S0W not present).
 #[unsafe(no_mangle)]
 extern "C" fn acpi_dev_power_state_for_wake(adev: *mut acpi_device) -> u8 {
-let mut state: u64 = 0;
-let status: u32 = unsafe { acpi_evaluate_integer((*adev).handle, c"_S0W".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(state)) };
-if ACPI_FAILURE!(status) != 0 {
-return 255;
-}
-state as u8
+    let mut state: u64 = 0;
+    let mut status: u32 = 0;
+    status = unsafe {
+        acpi_evaluate_integer(
+            (*adev).handle,
+            c"_S0W".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(state),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return ACPI_STATE_UNKNOWN;
+    }
+    state as u8
 }
 
-static mut acpi_pm_notifier_lock: mutex = {
-let mut __t0: mutex = unsafe { core::mem::zeroed() };
-__t0.owner = __SlateRecord_types_h_197 { counter: 0i64 };
-__t0.wait_lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.first_waiter = core::ptr::null_mut::<mutex_waiter>();
-__t0
+static mut acpi_pm_notifier_lock: mutex = mutex {
+    owner: __SlateRecord_types_h_195 {
+        counter: 0i64,
+    },
+    wait_lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    first_waiter: core::ptr::null_mut::<mutex_waiter>(),
+    ..mutex::ZERO
 };
 
-static mut acpi_pm_notifier_install_lock: mutex = {
-let mut __t0: mutex = unsafe { core::mem::zeroed() };
-__t0.owner = __SlateRecord_types_h_197 { counter: 0i64 };
-__t0.wait_lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.first_waiter = core::ptr::null_mut::<mutex_waiter>();
-__t0
+static mut acpi_pm_notifier_install_lock: mutex = mutex {
+    owner: __SlateRecord_types_h_195 {
+        counter: 0i64,
+    },
+    wait_lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    first_waiter: core::ptr::null_mut::<mutex_waiter>(),
+    ..mutex::ZERO
 };
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_pm_wakeup_event")]
 extern "C" fn acpi_pm_wakeup_event(dev: *mut device) {
-unsafe { pm_wakeup_dev_event(dev, 0u32, acpi_s2idle_wakeup()) };
+    unsafe { pm_wakeup_dev_event(dev, 0u32, acpi_s2idle_wakeup()) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_pm_wakeup_event_633: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device)>, *mut ()>(Some(acpi_pm_wakeup_event)) };
+static mut __UNIQUE_ID_addressable_acpi_pm_wakeup_event_633: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device)>, *mut ()>(
+        Some(acpi_pm_wakeup_event),
+    )
+};
 
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_pm_notify_handler")]
 extern "C" fn acpi_pm_notify_handler(handle: *mut (), val: u32, not_used: *mut ()) {
-let mut adev: *mut acpi_device = unsafe { core::mem::zeroed() };
-if val != 2 {
-return;
-}
-let mut __v0: i32;
-if false {
-unsafe { acpi_handle_printk(c"\x017".as_ptr() as *const u8, handle, c"Wake notify\n".as_ptr() as *const u8) };
-}
-__v0 = 0;
-adev = unsafe { acpi_get_acpi_dev(handle) };
-if adev.is_null() {
-return;
-}
-unsafe { mutex_lock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock)) };
-if ((unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_notifier_present() }) as i32) != 0 {
-unsafe { pm_wakeup_ws_event((*adev).wakeup.ws, 0u32, acpi_s2idle_wakeup()) };
-if (unsafe { (*adev).wakeup.context.func }) != None {
-let mut __v1: i32;
-if false {
-unsafe { acpi_handle_printk(c"\x017".as_ptr() as *const u8, handle, c"Running %pS for %s\n".as_ptr() as *const u8, unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_device_wakeup_context)>, *const u8>((*adev).wakeup.context.func) }, dev_name((*adev).wakeup.context.dev as *const device)) };
-}
-__v1 = 0;
-unsafe { unsafe { (*adev).wakeup.context.func }.unwrap()(core::ptr::addr_of_mut!((*adev).wakeup.context)) };
-}
-}
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock)) };
-acpi_put_acpi_dev(adev);
+    let mut adev: *mut acpi_device = core::ptr::null_mut();
+    if val != ((ACPI_NOTIFY_DEVICE_WAKE as i32) as u32) {
+        return;
+    }
+    acpi_handle_debug__2!(handle, c"Wake notify\n".as_ptr() as *mut u8);
+    adev = unsafe { acpi_get_acpi_dev(handle) };
+    if ::slate_support::opaque_is_null(adev) {
+        return;
+    }
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock)) };
+    if (unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_notifier_present() as i32 })
+        != 0 {
+        unsafe { pm_wakeup_ws_event((*adev).wakeup.ws, 0u32, acpi_s2idle_wakeup()) };
+        if (unsafe { (*adev).wakeup.context.func }) != None {
+            unsafe {
+                acpi_handle_debug__4!(
+                    handle,
+                    c"Running %pS for %s\n".as_ptr() as *mut u8,
+                    (*adev).wakeup.context.func,
+                    dev_name((*adev).wakeup.context.dev as *const device)
+                );
+            }
+            unsafe {
+                (*adev).wakeup.context.func
+                    .unwrap()(core::ptr::addr_of_mut!((*adev).wakeup.context))
+            };
+        }
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock)) };
+    acpi_put_acpi_dev(adev);
 }
 
 /// acpi_add_pm_notifier - Register PM notify handler for given ACPI device.
@@ -10882,75 +10792,94 @@ acpi_put_acpi_dev(adev);
 /// if one of the devices below the bridge is signaling wakeup, even if the
 /// bridge itself doesn't have a wakeup GPE associated with it.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_add_pm_notifier(adev: *mut acpi_device, dev: *mut device, func: Option<unsafe extern "C" fn(*mut acpi_device_wakeup_context)>) -> u32 {
-let mut status: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-status = EXCEP_ENV!(7i32);
-if dev.is_null() && func == None {
-return EXCEP_PGM!(1i32);
-} else {
-mutex_lock(core::ptr::addr_of_mut!(acpi_pm_notifier_install_lock));
-if ((*adev).wakeup.flags.__slate_bits_0.__get_notifier_present() as i32) == 0 {
-status = acpi_install_notify_handler((*adev).handle, 1u32, Some(acpi_pm_notify_handler), core::ptr::null_mut::<()>());
-if ACPI_FAILURE!(status) == 0 {
-mutex_lock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock));
-(*adev).wakeup.ws = wakeup_source_register(dev, dev_name(core::ptr::addr_of_mut!((*adev).dev) as *const device));
-(*adev).wakeup.context.dev = dev;
-(*adev).wakeup.context.func = func;
-(*adev).wakeup.flags.__slate_bits_0.__set_notifier_present(1u8);
-mutex_unlock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock));
-}
-}
-mutex_unlock(core::ptr::addr_of_mut!(acpi_pm_notifier_install_lock));
-return status;
-}
-}
+extern "C" fn acpi_add_pm_notifier(
+    adev: *mut acpi_device,
+    dev: *mut device,
+    func: Option<unsafe extern "C" fn(*mut acpi_device_wakeup_context)>,
+) -> u32 {
+    let mut status: u32 = AE_ALREADY_EXISTS!();
+    if ::slate_support::opaque_is_null(dev) && func == None {
+        return AE_BAD_PARAMETER!();
+    }
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(acpi_pm_notifier_install_lock)) };
+    if (unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_notifier_present() as i32 })
+        == 0 {
+        status = unsafe {
+            acpi_install_notify_handler(
+                (*adev).handle,
+                ACPI_SYSTEM_NOTIFY as u32,
+                Some(acpi_pm_notify_handler),
+                core::ptr::null_mut::<()>(),
+            )
+        };
+        if ACPI_FAILURE!(status) == 0 {
+            unsafe { mutex_lock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock)) };
+            unsafe {
+                (*adev).wakeup.ws = wakeup_source_register(
+                    dev,
+                    dev_name(core::ptr::addr_of_mut!((*adev).dev) as *const device),
+                );
+                (*adev).wakeup.context.dev = dev;
+                (*adev).wakeup.context.func = func;
+            }
+            unsafe { (*adev).wakeup.flags.__slate_bits_0.__set_notifier_present(1u8) };
+            unsafe { mutex_unlock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock)) };
+        }
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(acpi_pm_notifier_install_lock)) };
+    status
 }
 
 /// acpi_remove_pm_notifier - Unregister PM notifier from given ACPI device.
 /// @adev: ACPI device to remove the notifier from.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_remove_pm_notifier(adev: *mut acpi_device) -> u32 {
-let mut status: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-status = EXCEP_PGM!(1i32);
-mutex_lock(core::ptr::addr_of_mut!(acpi_pm_notifier_install_lock));
-if ((*adev).wakeup.flags.__slate_bits_0.__get_notifier_present() as i32) != 0 {
-status = acpi_remove_notify_handler((*adev).handle, 1u32, Some(acpi_pm_notify_handler));
-if ACPI_FAILURE!(status) == 0 {
-mutex_lock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock));
-(*adev).wakeup.context.func = None;
-(*adev).wakeup.context.dev = core::ptr::null_mut::<device>();
-wakeup_source_unregister((*adev).wakeup.ws);
-(*adev).wakeup.flags.__slate_bits_0.__set_notifier_present(0u8);
-mutex_unlock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock));
-}
-}
-mutex_unlock(core::ptr::addr_of_mut!(acpi_pm_notifier_install_lock));
-return status;
-}
+    let mut status: u32 = AE_BAD_PARAMETER!();
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(acpi_pm_notifier_install_lock)) };
+    if (unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_notifier_present() as i32 })
+        != 0 {
+        status = unsafe {
+            acpi_remove_notify_handler(
+                (*adev).handle,
+                ACPI_SYSTEM_NOTIFY as u32,
+                Some(acpi_pm_notify_handler),
+            )
+        };
+        if ACPI_FAILURE!(status) == 0 {
+            unsafe { mutex_lock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock)) };
+            unsafe {
+                (*adev).wakeup.context.func = None;
+                (*adev).wakeup.context.dev = core::ptr::null_mut::<device>();
+            }
+            unsafe { wakeup_source_unregister((*adev).wakeup.ws) };
+            unsafe { (*adev).wakeup.flags.__slate_bits_0.__set_notifier_present(0u8) };
+            unsafe { mutex_unlock(core::ptr::addr_of_mut!(acpi_pm_notifier_lock)) };
+        }
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(acpi_pm_notifier_install_lock)) };
+    status
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_bus_can_wakeup")]
 extern "C" fn acpi_bus_can_wakeup(handle: *mut ()) -> bool {
-let device: *mut acpi_device = unsafe { acpi_fetch_acpi_dev(handle) };
-!device.is_null() && ((unsafe { (*device).wakeup.flags.__slate_bits_0.__get_valid() }) as i32) != 0
+    let device: *mut acpi_device = unsafe { acpi_fetch_acpi_dev(handle) };
+    !::slate_support::opaque_is_null(device)
+        && (unsafe { (*device).wakeup.flags.__slate_bits_0.__get_valid() as i32 }) != 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_bus_can_wakeup_634: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ()) -> bool>, *mut ()>(Some(acpi_bus_can_wakeup)) };
+static mut __UNIQUE_ID_addressable_acpi_bus_can_wakeup_634: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ()) -> bool>, *mut ()>(
+        Some(acpi_bus_can_wakeup),
+    )
+};
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_pm_device_can_wakeup(dev: *mut device) -> bool {
-let adev: *mut acpi_device = ACPI_COMPANION!(dev);
-let __v4: i32 = if !adev.is_null() {
-acpi_device_can_wakeup(adev) as i32
-} else {
-0
-};
-__v4 != 0
+    let adev: *mut acpi_device = ACPI_COMPANION!(dev);
+    !::slate_support::opaque_is_null(adev) && acpi_device_can_wakeup(adev)
 }
 
 /// acpi_dev_pm_get_state - Get preferred power state of ACPI device.
@@ -10972,101 +10901,142 @@ __v4 != 0
 /// Returns 0 on success or -ENODATA when one of the ACPI methods fails or
 /// returns a value that doesn't make sense.  The memory locations pointed to by
 /// @d_max_p and @d_min_p are only modified on success.
-fn acpi_dev_pm_get_state(dev: *mut device, adev: *mut acpi_device, target_state: u32, d_min_p: *mut i32, d_max_p: *mut i32) -> i32 {
-let mut method: [u8; 5] = [95, 83, 48u32.wrapping_add(target_state) as u8, 68, 0];
-let handle: *mut () = unsafe { (*adev).handle };
-let mut ret: u64 = 0;
-// If the system state is S0, the lowest power state the device can be
-// in is D3cold, unless the device has _S0W and is supposed to signal
-// wakeup, in which case the return value of _S0W has to be used as the
-// lowest power state available to the device.
-let mut d_min: i32 = 0;
-let mut d_max: i32 = 4;
-let mut wakeup: bool = false;
-let mut has_sxd: bool = false;
-let mut status: u32 = 0;
-// If present, _SxD methods return the minimum D-state (highest power
-// state) we can use for the corresponding S-states.  Otherwise, the
-// minimum D-state is D0 (ACPI 3.x).
-if target_state > 0 {
-// We rely on acpi_evaluate_integer() not clobbering the integer
-// provided if AE_NOT_FOUND is returned.
-ret = d_min as u64;
-status = unsafe { acpi_evaluate_integer(handle, method.as_mut_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(ret)) };
-if ACPI_FAILURE!(status) != 0 && status != EXCEP_ENV!(5i32) || ret > 4 {
-return 61i32.wrapping_neg();
-}
-// We need to handle legacy systems where D3hot and D3cold are
-// the same and 3 is returned in both cases, so fall back to
-// D3cold if D3hot is not a valid state.
-if ((unsafe { (*((*adev).power.states.as_mut_ptr() as *mut acpi_device_power_state).wrapping_offset(ret as isize)).flags.__slate_bits_0.__get_valid() }) as i32) == 0 {
-if ret == 3 {
-ret = 4;
-} else {
-return 61i32.wrapping_neg();
-}
-}
-if status == 0 {
-has_sxd = true;
-}
-d_min = ret as i32;
-wakeup = device_may_wakeup(dev) && ((unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_valid() }) as i32) != 0 && (unsafe { (*adev).wakeup.sleep_state }) >= (target_state as u64);
-} else {
-if device_may_wakeup(dev) && !unsafe { (*dev).power.wakeirq }.is_null() {
-// The ACPI subsystem doesn't manage the wake bit for IRQs
-// defined with ExclusiveAndWake and SharedAndWake. Instead we
-// expect them to be managed via the PM subsystem. Drivers
-// should call dev_pm_set_wake_irq to register an IRQ as a wake
-// source.
-//
-// If a device has a wake IRQ attached we need to check the
-// _S0W method to get the correct wake D-state. Otherwise we
-// end up putting the device into D3Cold which will more than
-// likely disable wake functionality.
-wakeup = true;
-} else {
-// ACPI GPE is specified in _PRW.
-wakeup = ((unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_valid() }) as i32) != 0;
-}
-}
-// If _PRW says we can wake up the system from the target sleep state,
-// the D-state returned by _SxD is sufficient for that (we assume a
-// wakeup-aware driver if wake is set).  Still, if _SxW exists
-// (ACPI 3.x), it should return the maximum (lowest power) D-state that
-// can wake the system.  _S0W may be valid, too.
-if wakeup {
-method[3] = 87;
-status = unsafe { acpi_evaluate_integer(handle, method.as_mut_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(ret)) };
-if status == EXCEP_ENV!(5i32) {
-// No _SxW. In this case, the ACPI spec says that we
-// must not go into any power state deeper than the
-// value returned from _SxD.
-if has_sxd && target_state > 0 {
-d_max = d_min;
-}
-} else {
-if ACPI_SUCCESS!(status) && ret <= 4 {
-// Fall back to D3cold if ret is not a valid state.
-if ((unsafe { (*((*adev).power.states.as_mut_ptr() as *mut acpi_device_power_state).wrapping_offset(ret as isize)).flags.__slate_bits_0.__get_valid() }) as i32) == 0 {
-ret = 4;
-}
-d_max = (if ret > (d_min as u64) { ret } else { d_min as u64 }) as i32;
-} else {
-return 61i32.wrapping_neg();
-}
-}
-}
-if !d_min_p.is_null() {
-unsafe {
-*d_min_p = d_min;
-}
-}
-if !d_max_p.is_null() {
-unsafe {
-*d_max_p = d_max;
-}
-}
-0
+fn acpi_dev_pm_get_state(
+    dev: *mut device,
+    adev: *mut acpi_device,
+    target_state: u32,
+    d_min_p: Option<&mut i32>,
+    d_max_p: &mut i32,
+) -> i32 {
+    let mut d_min_p = d_min_p;
+    let mut method: [u8; 5] = [
+        b'_',
+        b'S',
+        (b'0' as u32).wrapping_add(target_state) as u8,
+        b'D',
+        b'\0',
+    ];
+    let handle: *mut () = unsafe { (*adev).handle };
+    let mut ret: u64 = 0;
+    let mut d_min: i32 = 0;
+    let mut d_max: i32 = 0;
+    let mut wakeup: bool = false;
+    let mut has_sxd: bool = false;
+    let mut status: u32 = 0;
+    // If the system state is S0, the lowest power state the device can be
+    // in is D3cold, unless the device has _S0W and is supposed to signal
+    // wakeup, in which case the return value of _S0W has to be used as the
+    // lowest power state available to the device.
+    d_min = ACPI_STATE_D0 as i32;
+    d_max = ACPI_STATE_D3_COLD as i32;
+    // If present, _SxD methods return the minimum D-state (highest power
+    // state) we can use for the corresponding S-states.  Otherwise, the
+    // minimum D-state is D0 (ACPI 3.x).
+    if target_state > ((ACPI_STATE_S0 as i32) as u32) {
+        // We rely on acpi_evaluate_integer() not clobbering the integer
+        // provided if AE_NOT_FOUND is returned.
+        ret = d_min as u64;
+        status = unsafe {
+            acpi_evaluate_integer(
+                handle,
+                method.as_mut_ptr(),
+                core::ptr::null_mut::<acpi_object_list>(),
+                core::ptr::addr_of_mut!(ret),
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 && status != AE_NOT_FOUND!()
+            || ret > ((ACPI_STATE_D3_COLD as i32) as u64) {
+            return ENODATA.wrapping_neg();
+        }
+        // We need to handle legacy systems where D3hot and D3cold are
+        // the same and 3 is returned in both cases, so fall back to
+        // D3cold if D3hot is not a valid state.
+        if (unsafe {
+            (*(*adev).power.states
+                    .as_mut_ptr()
+                    .wrapping_offset(ret as isize)).flags.__slate_bits_0
+                .__get_valid() as i32
+        }) == 0 {
+            if ret == ((ACPI_STATE_D3_HOT as i32) as u64) {
+                ret = ACPI_STATE_D3_COLD as u64;
+            } else {
+                return ENODATA.wrapping_neg();
+            }
+        }
+        if status == AE_OK {
+            has_sxd = true;
+        }
+        d_min = ret as i32;
+        wakeup = device_may_wakeup(dev)
+            && (unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_valid() as i32 }) != 0
+            && (unsafe { (*adev).wakeup.sleep_state }) >= (target_state as u64);
+    } else {
+        if device_may_wakeup(dev)
+            && !::slate_support::opaque_is_null(unsafe { (*dev).power.wakeirq }) {
+            // The ACPI subsystem doesn't manage the wake bit for IRQs
+            // defined with ExclusiveAndWake and SharedAndWake. Instead we
+            // expect them to be managed via the PM subsystem. Drivers
+            // should call dev_pm_set_wake_irq to register an IRQ as a wake
+            // source.
+            //
+            // If a device has a wake IRQ attached we need to check the
+            // _S0W method to get the correct wake D-state. Otherwise we
+            // end up putting the device into D3Cold which will more than
+            // likely disable wake functionality.
+            wakeup = true;
+        } else {
+            // ACPI GPE is specified in _PRW.
+            wakeup = (unsafe {
+                (*adev).wakeup.flags.__slate_bits_0.__get_valid() as i32
+            }) != 0;
+        }
+    }
+    // If _PRW says we can wake up the system from the target sleep state,
+    // the D-state returned by _SxD is sufficient for that (we assume a
+    // wakeup-aware driver if wake is set).  Still, if _SxW exists
+    // (ACPI 3.x), it should return the maximum (lowest power) D-state that
+    // can wake the system.  _S0W may be valid, too.
+    if wakeup {
+        method[3] = b'W';
+        status = unsafe {
+            acpi_evaluate_integer(
+                handle,
+                method.as_mut_ptr(),
+                core::ptr::null_mut::<acpi_object_list>(),
+                core::ptr::addr_of_mut!(ret),
+            )
+        };
+        if status == AE_NOT_FOUND!() {
+            // No _SxW. In this case, the ACPI spec says that we
+            // must not go into any power state deeper than the
+            // value returned from _SxD.
+            if has_sxd && target_state > ((ACPI_STATE_S0 as i32) as u32) {
+                d_max = d_min;
+            }
+        } else {
+            if ACPI_SUCCESS!(status) && ret <= ((ACPI_STATE_D3_COLD as i32) as u64) {
+                // Fall back to D3cold if ret is not a valid state.
+                if (unsafe {
+                    (*(*adev).power.states
+                            .as_mut_ptr()
+                            .wrapping_offset(ret as isize)).flags.__slate_bits_0
+                        .__get_valid() as i32
+                }) == 0 {
+                    ret = ACPI_STATE_D3_COLD as u64;
+                }
+                d_max = (if ret > (d_min as u64) { ret } else { d_min as u64 }) as i32;
+            } else {
+                return ENODATA.wrapping_neg();
+            }
+        }
+    }
+    if let Some(d_min_p) = d_min_p.as_deref_mut() {
+        *d_min_p = d_min;
+    }
+    if true {
+        *d_max_p = d_max;
+    }
+    0
 }
 
 /// acpi_pm_device_sleep_state - Get preferred power state of ACPI device.
@@ -11080,122 +11050,168 @@ unsafe {
 /// The caller must ensure that @dev is valid before using this function.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_pm_device_sleep_state")]
-extern "C" fn acpi_pm_device_sleep_state(dev: *mut device, d_min_p: *mut i32, mut d_max_in: i32) -> i32 {
-let mut ret: i32 = 0;
-let mut d_min: i32 = 0;
-let mut d_max: i32 = 0;
-if d_max_in < 0 || d_max_in > 4 {
-return 22i32.wrapping_neg();
-}
-if d_max_in > 2 {
-let stat: i32 = unsafe { dev_pm_qos_flags(dev, 1i32) };
-if (stat as i32) == 2 {
-d_max_in = 2;
-}
-}
-let adev: *mut acpi_device = ACPI_COMPANION!(dev);
-if adev.is_null() {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, dev as *const device, c"ACPI companion missing in %s!\n".as_ptr() as *const u8, c"acpi_pm_device_sleep_state".as_ptr() as *mut u8) };
-}
-return 19i32.wrapping_neg();
-}
-ret = acpi_dev_pm_get_state(dev, adev, unsafe { acpi_target_system_state() }, core::ptr::addr_of_mut!(d_min), core::ptr::addr_of_mut!(d_max));
-if ret != 0 {
-return ret;
-}
-if d_max_in < d_min {
-return 22i32.wrapping_neg();
-}
-if d_max > d_max_in {
-d_max = d_max_in;
-while d_max > d_min {
-if ((unsafe { (*((*adev).power.states.as_mut_ptr() as *mut acpi_device_power_state).wrapping_offset(d_max as isize)).flags.__slate_bits_0.__get_valid() }) as i32) != 0 {
-break;
-}
-d_max = d_max.wrapping_sub(1);
-}
-}
-if !d_min_p.is_null() {
-unsafe {
-*d_min_p = d_min;
-}
-}
-d_max
+extern "C" fn acpi_pm_device_sleep_state(
+    dev: *mut device,
+    d_min_p: *mut i32,
+    mut d_max_in: i32,
+) -> i32 {
+    let mut adev: *mut acpi_device = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    let mut d_min: i32 = 0;
+    let mut d_max: i32 = 0;
+    if d_max_in < (ACPI_STATE_D0 as i32) || d_max_in > (ACPI_STATE_D3_COLD as i32) {
+        return EINVAL.wrapping_neg();
+    }
+    if d_max_in > (ACPI_STATE_D2 as i32) {
+        let mut stat: i32 = 0;
+        stat = unsafe { dev_pm_qos_flags(dev, PM_QOS_FLAG_NO_POWER_OFF) };
+        if stat == PM_QOS_FLAGS_ALL {
+            d_max_in = ACPI_STATE_D2 as i32;
+        }
+    }
+    adev = ACPI_COMPANION!(dev);
+    if ::slate_support::opaque_is_null(adev) {
+        dev_dbg__2!(
+            dev,
+            c"ACPI companion missing in %s!\n".as_ptr() as *mut u8,
+            c"acpi_pm_device_sleep_state".as_ptr() as *mut u8
+        );
+        return ENODEV.wrapping_neg();
+    }
+    ret = acpi_dev_pm_get_state(
+        dev,
+        adev,
+        unsafe { acpi_target_system_state() },
+        Some(&mut d_min),
+        &mut d_max,
+    );
+    if ret != 0 {
+        return ret;
+    }
+    if d_max_in < d_min {
+        return EINVAL.wrapping_neg();
+    }
+    if d_max > d_max_in {
+        d_max = d_max_in;
+        while d_max > d_min {
+            if (unsafe {
+                (*(*adev).power.states
+                        .as_mut_ptr()
+                        .wrapping_offset(d_max as isize)).flags.__slate_bits_0
+                    .__get_valid() as i32
+            }) != 0 {
+                break;
+            }
+            d_max = d_max.wrapping_sub(1);
+        }
+    }
+    if !::slate_support::opaque_is_null(d_min_p) {
+        unsafe {
+            *d_min_p = d_min;
+        }
+    }
+    d_max
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_pm_device_sleep_state_635: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device, *mut i32, i32) -> i32>, *mut ()>(Some(acpi_pm_device_sleep_state)) };
+static mut __UNIQUE_ID_addressable_acpi_pm_device_sleep_state_635: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device, *mut i32, i32) -> i32>, *mut ()>(
+        Some(acpi_pm_device_sleep_state),
+    )
+};
 
 /// acpi_pm_notify_work_func - ACPI devices wakeup notification work function.
 /// @context: Device wakeup context.
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_pm_notify_work_func")]
 extern "C" fn acpi_pm_notify_work_func(context: *mut acpi_device_wakeup_context) {
-let dev: *mut device = unsafe { (*context).dev };
-if !dev.is_null() {
-pm_wakeup_event(dev, 0u32);
-pm_request_resume(dev);
-}
+    let dev: *mut device = unsafe { (*context).dev };
+    if !::slate_support::opaque_is_null(dev) {
+        pm_wakeup_event(dev, 0u32);
+        pm_request_resume(dev);
+    }
 }
 
-static mut acpi_wakeup_lock: mutex = {
-let mut __t0: mutex = unsafe { core::mem::zeroed() };
-__t0.owner = __SlateRecord_types_h_197 { counter: 0i64 };
-__t0.wait_lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.first_waiter = core::ptr::null_mut::<mutex_waiter>();
-__t0
+static mut acpi_wakeup_lock: mutex = mutex {
+    owner: __SlateRecord_types_h_195 {
+        counter: 0i64,
+    },
+    wait_lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    first_waiter: core::ptr::null_mut::<mutex_waiter>(),
+    ..mutex::ZERO
 };
 
 fn __acpi_device_wakeup_enable(adev: *mut acpi_device, target_state: u32) -> i32 {
-let mut error: i32 = unsafe { core::mem::zeroed() };
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut wakeup: *mut acpi_device_wakeup = unsafe { core::mem::zeroed() };
-unsafe {
-wakeup = core::ptr::addr_of_mut!((*adev).wakeup);
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-error = 0;
-mutex_lock(core::ptr::addr_of_mut!(acpi_wakeup_lock));
-// If the device wakeup power is already enabled, disable it and enable
-// it again in case it depends on the configuration of subordinate
-// devices and the conditions have changed since it was enabled last
-// time.
-if (*wakeup).enable_count > 0 {
-acpi_disable_wakeup_device_power(adev);
-}
-'__join_0: {
-error = acpi_enable_wakeup_device_power(adev, target_state as i32);
-if error != 0 {
-if (*wakeup).enable_count > 0 {
-acpi_disable_gpe((*wakeup).gpe_device, (*wakeup).gpe_number as u32);
-(*wakeup).enable_count = 0;
-}
-} else {
-if (*wakeup).enable_count <= 0 {
-*__slate_slot_5 = acpi_enable_gpe((*wakeup).gpe_device, (*wakeup).gpe_number as u32);
-if ACPI_FAILURE!(*__slate_slot_5) != 0 {
-acpi_disable_wakeup_device_power(adev);
-error = 5i32.wrapping_neg();
-break '__join_0;
-}
-}
-if (*wakeup).enable_count < 2147483647i32 {
-let __v1: i32 = (*wakeup).enable_count;
-(*wakeup).enable_count = __v1.wrapping_add(1);
-} else {
-acpi_handle_printk(c"\x016".as_ptr() as *const u8, (*adev).handle, c"Wakeup enable count out of bounds!\n".as_ptr() as *const u8);
-}
-}
-}
-mutex_unlock(core::ptr::addr_of_mut!(acpi_wakeup_lock));
-return error;
-}
+    let wakeup: *mut acpi_device_wakeup = unsafe {
+        core::ptr::addr_of_mut!((*adev).wakeup)
+    };
+    let mut status: u32 = 0;
+    let mut error: i32 = 0;
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(acpi_wakeup_lock)) };
+    // If the device wakeup power is already enabled, disable it and enable
+    // it again in case it depends on the configuration of subordinate
+    // devices and the conditions have changed since it was enabled last
+    // time.
+    if (unsafe { (*wakeup).enable_count }) > 0 {
+        unsafe { acpi_disable_wakeup_device_power(adev) };
+    }
+    error = unsafe { acpi_enable_wakeup_device_power(adev, target_state as i32) };
+    '__slate_break_0: {
+        if error != 0 {
+            if (unsafe { (*wakeup).enable_count }) > 0 {
+                unsafe {
+                    acpi_disable_gpe((*wakeup).gpe_device, (*wakeup).gpe_number as u32)
+                };
+                unsafe {
+                    (*wakeup).enable_count = 0;
+                }
+            }
+        } else {
+            if (unsafe { (*wakeup).enable_count }) <= 0 {
+                status = unsafe {
+                    acpi_enable_gpe((*wakeup).gpe_device, (*wakeup).gpe_number as u32)
+                };
+                if ACPI_FAILURE!(status) != 0 {
+                    unsafe { acpi_disable_wakeup_device_power(adev) };
+                    error = EIO.wrapping_neg();
+                    break '__slate_break_0;
+                }
+                unsafe {
+                    acpi_handle_debug!(
+                        (*adev).handle,
+                        c"GPE%2X enabled for wakeup\n".as_ptr() as *mut u8,
+                        (*wakeup).gpe_number as u32
+                    );
+                }
+            }
+            if (unsafe { (*wakeup).enable_count }) < INT_MAX {
+                unsafe {
+                    (*wakeup).enable_count = (*wakeup).enable_count.wrapping_add(1);
+                }
+            } else {
+                unsafe {
+                    acpi_handle_info__2!(
+                        (*adev).handle,
+                        c"Wakeup enable count out of bounds!\n".as_ptr() as *mut u8
+                    );
+                }
+            }
+        }
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(acpi_wakeup_lock)) };
+    error
 }
 
 /// acpi_device_wakeup_enable - Enable wakeup functionality for device.
@@ -11209,7 +11225,7 @@ return error;
 /// Callers must ensure that @adev is a valid ACPI device node before executing
 /// this function.
 fn acpi_device_wakeup_enable(adev: *mut acpi_device, target_state: u32) -> i32 {
-__acpi_device_wakeup_enable(adev, target_state)
+    __acpi_device_wakeup_enable(adev, target_state)
 }
 
 /// acpi_device_wakeup_disable - Disable wakeup functionality for device.
@@ -11220,18 +11236,18 @@ __acpi_device_wakeup_enable(adev, target_state)
 /// Callers must ensure that @adev is a valid ACPI device node before executing
 /// this function.
 fn acpi_device_wakeup_disable(adev: *mut acpi_device) {
-let mut wakeup: *mut acpi_device_wakeup = unsafe { core::mem::zeroed() };
-unsafe {
-wakeup = core::ptr::addr_of_mut!((*adev).wakeup);
-mutex_lock(core::ptr::addr_of_mut!(acpi_wakeup_lock));
-if (*wakeup).enable_count != 0 {
-acpi_disable_gpe((*wakeup).gpe_device, (*wakeup).gpe_number as u32);
-acpi_disable_wakeup_device_power(adev);
-let __v1: i32 = (*wakeup).enable_count;
-(*wakeup).enable_count = __v1.wrapping_sub(1);
-}
-mutex_unlock(core::ptr::addr_of_mut!(acpi_wakeup_lock));
-}
+    let wakeup: *mut acpi_device_wakeup = unsafe {
+        core::ptr::addr_of_mut!((*adev).wakeup)
+    };
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(acpi_wakeup_lock)) };
+    if (unsafe { (*wakeup).enable_count }) != 0 {
+        unsafe { acpi_disable_gpe((*wakeup).gpe_device, (*wakeup).gpe_number as u32) };
+        unsafe { acpi_disable_wakeup_device_power(adev) };
+        unsafe {
+            (*wakeup).enable_count = (*wakeup).enable_count.wrapping_sub(1);
+        }
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(acpi_wakeup_lock)) };
 }
 
 /// acpi_pm_set_device_wakeup - Enable/disable remote wakeup for given device.
@@ -11240,65 +11256,67 @@ mutex_unlock(core::ptr::addr_of_mut!(acpi_wakeup_lock));
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_pm_set_device_wakeup")]
 extern "C" fn acpi_pm_set_device_wakeup(dev: *mut device, enable: bool) -> i32 {
-let mut error: i32 = 0;
-let adev: *mut acpi_device = ACPI_COMPANION!(dev);
-if adev.is_null() {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, dev as *const device, c"ACPI companion missing in %s!\n".as_ptr() as *const u8, c"acpi_pm_set_device_wakeup".as_ptr() as *mut u8) };
-}
-return 19i32.wrapping_neg();
-}
-if !acpi_device_can_wakeup(adev) {
-return 22i32.wrapping_neg();
-}
-if !enable {
-acpi_device_wakeup_disable(adev);
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, dev as *const device, c"Wakeup disabled by ACPI\n".as_ptr() as *const u8) };
-}
-return 0;
-}
-error = __acpi_device_wakeup_enable(adev, unsafe { acpi_target_system_state() });
-if error == 0 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, dev as *const device, c"Wakeup enabled by ACPI\n".as_ptr() as *const u8) };
-}
-}
-error
+    let mut adev: *mut acpi_device = core::ptr::null_mut();
+    let mut error: i32 = 0;
+    adev = ACPI_COMPANION!(dev);
+    if ::slate_support::opaque_is_null(adev) {
+        dev_dbg__2!(
+            dev,
+            c"ACPI companion missing in %s!\n".as_ptr() as *mut u8,
+            c"acpi_pm_set_device_wakeup".as_ptr() as *mut u8
+        );
+        return ENODEV.wrapping_neg();
+    }
+    if !acpi_device_can_wakeup(adev) {
+        return EINVAL.wrapping_neg();
+    }
+    if !enable {
+        acpi_device_wakeup_disable(adev);
+        dev_dbg!(dev, c"Wakeup disabled by ACPI\n".as_ptr() as *mut u8);
+        return 0;
+    }
+    error = __acpi_device_wakeup_enable(adev, unsafe { acpi_target_system_state() });
+    if error == 0 {
+        dev_dbg!(dev, c"Wakeup enabled by ACPI\n".as_ptr() as *mut u8);
+    }
+    error
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_pm_set_device_wakeup_636: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device, bool) -> i32>, *mut ()>(Some(acpi_pm_set_device_wakeup)) };
+static mut __UNIQUE_ID_addressable_acpi_pm_set_device_wakeup_636: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device, bool) -> i32>, *mut ()>(
+        Some(acpi_pm_set_device_wakeup),
+    )
+};
 
 /// acpi_dev_pm_low_power - Put ACPI device into a low-power state.
 /// @dev: Device to put into a low-power state.
 /// @adev: ACPI device node corresponding to @dev.
 /// @system_state: System state to choose the device state for.
-fn acpi_dev_pm_low_power(dev: *mut device, adev: *mut acpi_device, system_state__0: u32) -> i32 {
-let mut ret: i32 = 0;
-let mut state: i32 = 0;
-if !acpi_device_power_manageable(adev) {
-return 0;
-}
-ret = acpi_dev_pm_get_state(dev, adev, system_state__0, core::ptr::null_mut::<i32>(), core::ptr::addr_of_mut!(state));
-let __v0: i32 = if ret != 0 {
-ret
-} else {
-acpi_device_set_power(adev, state)
-};
-__v0
+fn acpi_dev_pm_low_power(
+    dev: *mut device,
+    adev: *mut acpi_device,
+    system_state__0: u32,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let mut state: i32 = 0;
+    if !acpi_device_power_manageable(adev) {
+        return 0;
+    }
+    ret = acpi_dev_pm_get_state(dev, adev, system_state__0, None, &mut state);
+    if ret != 0 { ret } else { acpi_device_set_power(adev, state) }
 }
 
 /// acpi_dev_pm_full_power - Put ACPI device into the full-power state.
 /// @adev: ACPI device node to put into the full-power state.
 fn acpi_dev_pm_full_power(adev: *mut acpi_device) -> i32 {
-let __v0: i32 = if acpi_device_power_manageable(adev) {
-acpi_device_set_power(adev, 0i32)
-} else {
-0
-};
-__v0
+    let __v0: i32 = if acpi_device_power_manageable(adev) {
+        acpi_device_set_power(adev, ACPI_STATE_D0 as i32)
+    } else {
+        0
+    };
+    __v0
 }
 
 /// acpi_dev_suspend - Put device into a low-power state using ACPI.
@@ -11312,31 +11330,34 @@ __v0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_dev_suspend")]
 extern "C" fn acpi_dev_suspend(dev: *mut device, mut wakeup: bool) -> i32 {
-let adev: *mut acpi_device = ACPI_COMPANION!(dev);
-let target_state: u32 = unsafe { acpi_target_system_state() };
-let mut error: i32 = 0;
-if adev.is_null() {
-return 0;
-}
-let __v4: bool = wakeup && acpi_device_can_wakeup(adev);
-if __v4 {
-error = acpi_device_wakeup_enable(adev, target_state);
-if error != 0 {
-return 11i32.wrapping_neg();
-}
-} else {
-wakeup = false;
-}
-error = acpi_dev_pm_low_power(dev, adev, target_state);
-if error != 0 && wakeup {
-acpi_device_wakeup_disable(adev);
-}
-error
+    let adev: *mut acpi_device = ACPI_COMPANION!(dev);
+    let target_state: u32 = unsafe { acpi_target_system_state() };
+    let mut error: i32 = 0;
+    if ::slate_support::opaque_is_null(adev) {
+        return 0;
+    }
+    if wakeup && acpi_device_can_wakeup(adev) {
+        error = acpi_device_wakeup_enable(adev, target_state);
+        if error != 0 {
+            return EAGAIN.wrapping_neg();
+        }
+    } else {
+        wakeup = false;
+    }
+    error = acpi_dev_pm_low_power(dev, adev, target_state);
+    if error != 0 && wakeup {
+        acpi_device_wakeup_disable(adev);
+    }
+    error
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_dev_suspend_637: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device, bool) -> i32>, *mut ()>(Some(acpi_dev_suspend)) };
+static mut __UNIQUE_ID_addressable_acpi_dev_suspend_637: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device, bool) -> i32>, *mut ()>(
+        Some(acpi_dev_suspend),
+    )
+};
 
 /// acpi_dev_resume - Put device into the full-power state using ACPI.
 /// @dev: Device to put into the full-power state.
@@ -11346,19 +11367,23 @@ static mut __UNIQUE_ID_addressable_acpi_dev_suspend_637: *mut () = unsafe { core
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_dev_resume")]
 extern "C" fn acpi_dev_resume(dev: *mut device) -> i32 {
-let adev: *mut acpi_device = ACPI_COMPANION!(dev);
-let mut error: i32 = 0;
-if adev.is_null() {
-return 0;
-}
-error = acpi_dev_pm_full_power(adev);
-acpi_device_wakeup_disable(adev);
-error
+    let adev: *mut acpi_device = ACPI_COMPANION!(dev);
+    let mut error: i32 = 0;
+    if ::slate_support::opaque_is_null(adev) {
+        return 0;
+    }
+    error = acpi_dev_pm_full_power(adev);
+    acpi_device_wakeup_disable(adev);
+    error
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_dev_resume_638: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(Some(acpi_dev_resume)) };
+static mut __UNIQUE_ID_addressable_acpi_dev_resume_638: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(
+        Some(acpi_dev_resume),
+    )
+};
 
 /// acpi_subsys_runtime_suspend - Suspend device using ACPI.
 /// @dev: Device to suspend.
@@ -11368,18 +11393,17 @@ static mut __UNIQUE_ID_addressable_acpi_dev_resume_638: *mut () = unsafe { core:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_runtime_suspend")]
 extern "C" fn acpi_subsys_runtime_suspend(dev: *mut device) -> i32 {
-let ret: i32 = unsafe { pm_generic_runtime_suspend(dev) };
-let __v0: i32 = if ret != 0 {
-ret
-} else {
-acpi_dev_suspend(dev, true)
-};
-__v0
+    let ret: i32 = unsafe { pm_generic_runtime_suspend(dev) };
+    if ret != 0 { ret } else { acpi_dev_suspend(dev, true) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_subsys_runtime_suspend_639: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(Some(acpi_subsys_runtime_suspend)) };
+static mut __UNIQUE_ID_addressable_acpi_subsys_runtime_suspend_639: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(
+        Some(acpi_subsys_runtime_suspend),
+    )
+};
 
 /// acpi_subsys_runtime_resume - Resume device using ACPI.
 /// @dev: Device to Resume.
@@ -11389,38 +11413,39 @@ static mut __UNIQUE_ID_addressable_acpi_subsys_runtime_suspend_639: *mut () = un
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_runtime_resume")]
 extern "C" fn acpi_subsys_runtime_resume(dev: *mut device) -> i32 {
-let ret: i32 = acpi_dev_resume(dev);
-let __v0: i32 = if ret != 0 {
-ret
-} else {
-unsafe { pm_generic_runtime_resume(dev) }
-};
-__v0
+    let ret: i32 = acpi_dev_resume(dev);
+    if ret != 0 { ret } else { unsafe { pm_generic_runtime_resume(dev) } }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_subsys_runtime_resume_640: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(Some(acpi_subsys_runtime_resume)) };
+static mut __UNIQUE_ID_addressable_acpi_subsys_runtime_resume_640: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(
+        Some(acpi_subsys_runtime_resume),
+    )
+};
 
 fn acpi_dev_needs_resume(dev: *mut device, adev: *mut acpi_device) -> bool {
-let sys_target: u32 = unsafe { acpi_target_system_state() };
-let mut ret: i32 = 0;
-let mut state: i32 = 0;
-let __v0: bool = !pm_runtime_suspended(dev) || adev.is_null() || ((unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_valid() }) as i32) != 0 && (device_may_wakeup(dev) as i32) != (((unsafe { (*adev).wakeup.prepare_count }) != 0) as i32);
-if __v0 {
-return true;
-}
-if sys_target == 0 {
-return false;
-}
-if ((unsafe { (*adev).power.flags.__slate_bits_0.__get_dsw_present() }) as i32) != 0 {
-return true;
-}
-ret = acpi_dev_pm_get_state(dev, adev, sys_target, core::ptr::null_mut::<i32>(), core::ptr::addr_of_mut!(state));
-if ret != 0 {
-return true;
-}
-state != unsafe { (*adev).power.state }
+    let sys_target: u32 = unsafe { acpi_target_system_state() };
+    let mut ret: i32 = 0;
+    let mut state: i32 = 0;
+    if !pm_runtime_suspended(dev) || ::slate_support::opaque_is_null(adev)
+        || (unsafe { (*adev).wakeup.flags.__slate_bits_0.__get_valid() as i32 }) != 0
+            && (device_may_wakeup(dev) as i32)
+                != (((unsafe { (*adev).wakeup.prepare_count }) != 0) as i32) {
+        return true;
+    }
+    if sys_target == ((ACPI_STATE_S0 as i32) as u32) {
+        return false;
+    }
+    if (unsafe { (*adev).power.flags.__slate_bits_0.__get_dsw_present() as i32 }) != 0 {
+        return true;
+    }
+    ret = acpi_dev_pm_get_state(dev, adev, sys_target, None, &mut state);
+    if ret != 0 {
+        return true;
+    }
+    state != unsafe { (*adev).power.state }
 }
 
 /// acpi_subsys_prepare - Prepare device for system transition to a sleep state.
@@ -11428,44 +11453,52 @@ state != unsafe { (*adev).power.state }
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_prepare")]
 extern "C" fn acpi_subsys_prepare(dev: *mut device) -> i32 {
-let adev: *mut acpi_device = ACPI_COMPANION!(dev);
-dev_pm_set_strict_midlayer(dev, true);
-if !unsafe { (*dev).driver }.is_null() && !unsafe { (*(*dev).driver).pm }.is_null() && (unsafe { (*(*(*dev).driver).pm).prepare }) != None {
-let ret: i32 = unsafe { unsafe { (*(*(*dev).driver).pm).prepare }.unwrap()(dev) };
-if ret < 0 {
-return ret;
-}
-let __v4: bool = ret == 0 && dev_pm_test_driver_flags(dev, BIT!(1i32) as u32);
-if __v4 {
-return 0;
-}
-}
-!acpi_dev_needs_resume(dev, adev) as i32
+    let adev: *mut acpi_device = ACPI_COMPANION!(dev);
+    dev_pm_set_strict_midlayer(dev, true);
+    if !::slate_support::opaque_is_null(unsafe { (*dev).driver })
+        && !::slate_support::opaque_is_null(unsafe { (*(*dev).driver).pm })
+        && (unsafe { (*(*(*dev).driver).pm).prepare }) != None {
+        let ret: i32 = unsafe { (*(*(*dev).driver).pm).prepare.unwrap()(dev) };
+        if ret < 0 {
+            return ret;
+        }
+        if ret == 0 && dev_pm_test_driver_flags(dev, DPM_FLAG_SMART_PREPARE!() as u32) {
+            return 0;
+        }
+    }
+    !acpi_dev_needs_resume(dev, adev) as i32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_subsys_prepare_641: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(Some(acpi_subsys_prepare)) };
+static mut __UNIQUE_ID_addressable_acpi_subsys_prepare_641: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(
+        Some(acpi_subsys_prepare),
+    )
+};
 
 /// acpi_subsys_complete - Finalize device's resume during system resume.
 /// @dev: Device to handle.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_complete")]
 extern "C" fn acpi_subsys_complete(dev: *mut device) {
-unsafe { pm_generic_complete(dev) };
-// If the device had been runtime-suspended before the system went into
-// the sleep state it is going out of and it has never been resumed till
-// now, resume it in case the firmware powered it up.
-let __v0: bool = pm_runtime_suspended(dev) && pm_resume_via_firmware();
-if __v0 {
-pm_request_resume(dev);
-}
-dev_pm_set_strict_midlayer(dev, false);
+    unsafe { pm_generic_complete(dev) };
+    // If the device had been runtime-suspended before the system went into
+    // the sleep state it is going out of and it has never been resumed till
+    // now, resume it in case the firmware powered it up.
+    if pm_runtime_suspended(dev) && pm_resume_via_firmware() {
+        pm_request_resume(dev);
+    }
+    dev_pm_set_strict_midlayer(dev, false);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_subsys_complete_642: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device)>, *mut ()>(Some(acpi_subsys_complete)) };
+static mut __UNIQUE_ID_addressable_acpi_subsys_complete_642: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device)>, *mut ()>(
+        Some(acpi_subsys_complete),
+    )
+};
 
 /// acpi_subsys_suspend - Run the device driver's suspend callback.
 /// @dev: Device to handle.
@@ -11477,16 +11510,19 @@ static mut __UNIQUE_ID_addressable_acpi_subsys_complete_642: *mut () = unsafe { 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_suspend")]
 extern "C" fn acpi_subsys_suspend(dev: *mut device) -> i32 {
-let __v0: bool = !dev_pm_smart_suspend(dev) || acpi_dev_needs_resume(dev, ACPI_COMPANION!(dev));
-if __v0 {
-pm_runtime_resume(dev);
-}
-unsafe { pm_generic_suspend(dev) }
+    if !dev_pm_smart_suspend(dev) || acpi_dev_needs_resume(dev, ACPI_COMPANION!(dev)) {
+        pm_runtime_resume(dev);
+    }
+    unsafe { pm_generic_suspend(dev) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_subsys_suspend_643: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(Some(acpi_subsys_suspend)) };
+static mut __UNIQUE_ID_addressable_acpi_subsys_suspend_643: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(
+        Some(acpi_subsys_suspend),
+    )
+};
 
 /// acpi_subsys_suspend_late - Suspend device using ACPI.
 /// @dev: Device to suspend.
@@ -11496,63 +11532,62 @@ static mut __UNIQUE_ID_addressable_acpi_subsys_suspend_643: *mut () = unsafe { c
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_suspend_late")]
 extern "C" fn acpi_subsys_suspend_late(dev: *mut device) -> i32 {
-let mut ret: i32 = 0;
-if unsafe { dev_pm_skip_suspend(dev) } {
-return 0;
-}
-ret = unsafe { pm_generic_suspend_late(dev) };
-let __v0: i32 = if ret != 0 {
-ret
-} else {
-acpi_dev_suspend(dev, device_may_wakeup(dev))
-};
-__v0
+    let mut ret: i32 = 0;
+    if unsafe { dev_pm_skip_suspend(dev) } {
+        return 0;
+    }
+    ret = unsafe { pm_generic_suspend_late(dev) };
+    if ret != 0 { ret } else { acpi_dev_suspend(dev, device_may_wakeup(dev)) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_subsys_suspend_late_644: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(Some(acpi_subsys_suspend_late)) };
+static mut __UNIQUE_ID_addressable_acpi_subsys_suspend_late_644: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(
+        Some(acpi_subsys_suspend_late),
+    )
+};
 
 /// acpi_subsys_suspend_noirq - Run the device driver's "noirq" suspend callback.
 /// @dev: Device to suspend.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_suspend_noirq")]
 extern "C" fn acpi_subsys_suspend_noirq(dev: *mut device) -> i32 {
-let mut ret: i32 = 0;
-if unsafe { dev_pm_skip_suspend(dev) } {
-return 0;
-}
-ret = unsafe { pm_generic_suspend_noirq(dev) };
-if ret != 0 {
-return ret;
-}
-// If the target system sleep state is suspend-to-idle, it is sufficient
-// to check whether or not the device's wakeup settings are good for
-// runtime PM.  Otherwise, the pm_resume_via_firmware() check will cause
-// acpi_subsys_complete() to take care of fixing up the device's state
-// anyway, if need be.
-let __v0: bool = device_can_wakeup(dev) && !device_may_wakeup(dev);
-if __v0 {
-unsafe {
-let __t0 = false;
-(*dev).power.__slate_bits_1.__set_may_skip_resume(__t0);
-}
-}
-0
+    let mut ret: i32 = 0;
+    if unsafe { dev_pm_skip_suspend(dev) } {
+        return 0;
+    }
+    ret = unsafe { pm_generic_suspend_noirq(dev) };
+    if ret != 0 {
+        return ret;
+    }
+    // If the target system sleep state is suspend-to-idle, it is sufficient
+    // to check whether or not the device's wakeup settings are good for
+    // runtime PM.  Otherwise, the pm_resume_via_firmware() check will cause
+    // acpi_subsys_complete() to take care of fixing up the device's state
+    // anyway, if need be.
+    if device_can_wakeup(dev) && !device_may_wakeup(dev) {
+        unsafe { (*dev).power.__slate_bits_1.__set_may_skip_resume(false) };
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_subsys_suspend_noirq_645: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(Some(acpi_subsys_suspend_noirq)) };
+static mut __UNIQUE_ID_addressable_acpi_subsys_suspend_noirq_645: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(
+        Some(acpi_subsys_suspend_noirq),
+    )
+};
 
 /// acpi_subsys_resume_noirq - Run the device driver's "noirq" resume callback.
 /// @dev: Device to handle.
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_resume_noirq")]
 extern "C" fn acpi_subsys_resume_noirq(dev: *mut device) -> i32 {
-if unsafe { dev_pm_skip_resume(dev) } {
-return 0;
-}
-unsafe { pm_generic_resume_noirq(dev) }
+    if unsafe { dev_pm_skip_resume(dev) } {
+        return 0;
+    }
+    unsafe { pm_generic_resume_noirq(dev) }
 }
 
 /// acpi_subsys_resume_early - Resume device using ACPI.
@@ -11565,24 +11600,26 @@ unsafe { pm_generic_resume_noirq(dev) }
 /// of the device is postponed to the normal resume phase.
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_resume_early")]
 extern "C" fn acpi_subsys_resume_early(dev: *mut device) -> i32 {
-let pm: *const dev_pm_ops = if !unsafe { (*dev).driver }.is_null() { unsafe { (*(*dev).driver).pm } } else { core::ptr::null::<dev_pm_ops>() };
-let mut ret: i32 = 0;
-if unsafe { dev_pm_skip_resume(dev) } {
-return 0;
-}
-if !pm.is_null() && (unsafe { (*pm).resume_early }) == None {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, dev as *const device, c"Postponing ACPI PM to normal resume stage\n".as_ptr() as *const u8) };
-}
-return 0;
-}
-ret = acpi_dev_resume(dev);
-let __v0: i32 = if ret != 0 {
-ret
-} else {
-unsafe { pm_generic_resume_early(dev) }
-};
-__v0
+    let pm: *const dev_pm_ops = if !::slate_support::opaque_is_null(
+        unsafe { (*dev).driver },
+    ) {
+        unsafe { (*(*dev).driver).pm }
+    } else {
+        core::ptr::null::<dev_pm_ops>()
+    };
+    let mut ret: i32 = 0;
+    if unsafe { dev_pm_skip_resume(dev) } {
+        return 0;
+    }
+    if !::slate_support::opaque_is_null(pm) && (unsafe { (*pm).resume_early }) == None {
+        dev_dbg!(
+            dev,
+            c"Postponing ACPI PM to normal resume stage\n".as_ptr() as *mut u8
+        );
+        return 0;
+    }
+    ret = acpi_dev_resume(dev);
+    if ret != 0 { ret } else { unsafe { pm_generic_resume_early(dev) } }
 }
 
 /// acpi_subsys_resume - Resume device using ACPI.
@@ -11593,20 +11630,20 @@ __v0
 /// procedure for it during system transition into the working state.
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_resume")]
 extern "C" fn acpi_subsys_resume(dev: *mut device) -> i32 {
-let pm: *const dev_pm_ops = if !unsafe { (*dev).driver }.is_null() { unsafe { (*(*dev).driver).pm } } else { core::ptr::null::<dev_pm_ops>() };
-let mut ret: i32 = 0;
-if !unsafe { dev_pm_skip_resume(dev) } && !pm.is_null() && (unsafe { (*pm).resume_early }) == None {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, dev as *const device, c"Applying postponed ACPI PM\n".as_ptr() as *const u8) };
-}
-ret = acpi_dev_resume(dev);
-}
-let __v0: i32 = if ret != 0 {
-ret
-} else {
-unsafe { pm_generic_resume(dev) }
-};
-__v0
+    let pm: *const dev_pm_ops = if !::slate_support::opaque_is_null(
+        unsafe { (*dev).driver },
+    ) {
+        unsafe { (*(*dev).driver).pm }
+    } else {
+        core::ptr::null::<dev_pm_ops>()
+    };
+    let mut ret: i32 = 0;
+    if !unsafe { dev_pm_skip_resume(dev) } && !::slate_support::opaque_is_null(pm)
+        && (unsafe { (*pm).resume_early }) == None {
+        dev_dbg!(dev, c"Applying postponed ACPI PM\n".as_ptr() as *mut u8);
+        ret = acpi_dev_resume(dev);
+    }
+    if ret != 0 { ret } else { unsafe { pm_generic_resume(dev) } }
 }
 
 /// acpi_subsys_freeze - Run the device driver's freeze callback.
@@ -11614,37 +11651,40 @@ __v0
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_freeze")]
 extern "C" fn acpi_subsys_freeze(dev: *mut device) -> i32 {
-// Resume all runtime-suspended devices before creating a snapshot
-// image of system memory, because the restore kernel generally cannot
-// be expected to always handle them consistently and they need to be
-// put into the runtime-active metastate during system resume anyway,
-// so it is better to ensure that the state saved in the image will be
-// always consistent with that.
-pm_runtime_resume(dev);
-unsafe { pm_generic_freeze(dev) }
+    // Resume all runtime-suspended devices before creating a snapshot
+    // image of system memory, because the restore kernel generally cannot
+    // be expected to always handle them consistently and they need to be
+    // put into the runtime-active metastate during system resume anyway,
+    // so it is better to ensure that the state saved in the image will be
+    // always consistent with that.
+    pm_runtime_resume(dev);
+    unsafe { pm_generic_freeze(dev) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_subsys_freeze_646: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(Some(acpi_subsys_freeze)) };
+static mut __UNIQUE_ID_addressable_acpi_subsys_freeze_646: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(
+        Some(acpi_subsys_freeze),
+    )
+};
 
 /// acpi_subsys_restore_early - Restore device using ACPI.
 /// @dev: Device to restore.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_restore_early")]
 extern "C" fn acpi_subsys_restore_early(dev: *mut device) -> i32 {
-let ret: i32 = acpi_dev_resume(dev);
-let __v0: i32 = if ret != 0 {
-ret
-} else {
-unsafe { pm_generic_restore_early(dev) }
-};
-__v0
+    let ret: i32 = acpi_dev_resume(dev);
+    if ret != 0 { ret } else { unsafe { pm_generic_restore_early(dev) } }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_subsys_restore_early_647: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(Some(acpi_subsys_restore_early)) };
+static mut __UNIQUE_ID_addressable_acpi_subsys_restore_early_647: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(
+        Some(acpi_subsys_restore_early),
+    )
+};
 
 /// acpi_subsys_poweroff - Run the device driver's poweroff callback.
 /// @dev: Device to handle.
@@ -11656,16 +11696,19 @@ static mut __UNIQUE_ID_addressable_acpi_subsys_restore_early_647: *mut () = unsa
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_poweroff")]
 extern "C" fn acpi_subsys_poweroff(dev: *mut device) -> i32 {
-let __v0: bool = !dev_pm_smart_suspend(dev) || acpi_dev_needs_resume(dev, ACPI_COMPANION!(dev));
-if __v0 {
-pm_runtime_resume(dev);
-}
-unsafe { pm_generic_poweroff(dev) }
+    if !dev_pm_smart_suspend(dev) || acpi_dev_needs_resume(dev, ACPI_COMPANION!(dev)) {
+        pm_runtime_resume(dev);
+    }
+    unsafe { pm_generic_poweroff(dev) }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_subsys_poweroff_648: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(Some(acpi_subsys_poweroff)) };
+static mut __UNIQUE_ID_addressable_acpi_subsys_poweroff_648: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> i32>, *mut ()>(
+        Some(acpi_subsys_poweroff),
+    )
+};
 
 /// acpi_subsys_poweroff_late - Run the device driver's poweroff callback.
 /// @dev: Device to handle.
@@ -11674,50 +11717,48 @@ static mut __UNIQUE_ID_addressable_acpi_subsys_poweroff_648: *mut () = unsafe { 
 /// it into a low-power state during system transition into a sleep state.
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_poweroff_late")]
 extern "C" fn acpi_subsys_poweroff_late(dev: *mut device) -> i32 {
-let mut ret: i32 = 0;
-if unsafe { dev_pm_skip_suspend(dev) } {
-return 0;
-}
-ret = unsafe { pm_generic_poweroff_late(dev) };
-if ret != 0 {
-return ret;
-}
-acpi_dev_suspend(dev, device_may_wakeup(dev))
+    let mut ret: i32 = 0;
+    if unsafe { dev_pm_skip_suspend(dev) } {
+        return 0;
+    }
+    ret = unsafe { pm_generic_poweroff_late(dev) };
+    if ret != 0 {
+        return ret;
+    }
+    acpi_dev_suspend(dev, device_may_wakeup(dev))
 }
 
 /// acpi_subsys_poweroff_noirq - Run the driver's "noirq" poweroff callback.
 /// @dev: Device to suspend.
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_subsys_poweroff_noirq")]
 extern "C" fn acpi_subsys_poweroff_noirq(dev: *mut device) -> i32 {
-if unsafe { dev_pm_skip_suspend(dev) } {
-return 0;
-}
-unsafe { pm_generic_poweroff_noirq(dev) }
+    if unsafe { dev_pm_skip_suspend(dev) } {
+        return 0;
+    }
+    unsafe { pm_generic_poweroff_noirq(dev) }
 }
 
-static mut acpi_general_pm_domain: dev_pm_domain = {
-let mut __t0: dev_pm_domain = unsafe { core::mem::zeroed() };
-__t0.ops = {
-let mut __t1: dev_pm_ops = unsafe { core::mem::zeroed() };
-__t1.prepare = Some(acpi_subsys_prepare);
-__t1.complete = Some(acpi_subsys_complete);
-__t1.suspend = Some(acpi_subsys_suspend);
-__t1.resume = Some(acpi_subsys_resume);
-__t1.freeze = Some(acpi_subsys_freeze);
-__t1.poweroff = Some(acpi_subsys_poweroff);
-__t1.suspend_late = Some(acpi_subsys_suspend_late);
-__t1.resume_early = Some(acpi_subsys_resume_early);
-__t1.poweroff_late = Some(acpi_subsys_poweroff_late);
-__t1.restore_early = Some(acpi_subsys_restore_early);
-__t1.suspend_noirq = Some(acpi_subsys_suspend_noirq);
-__t1.resume_noirq = Some(acpi_subsys_resume_noirq);
-__t1.poweroff_noirq = Some(acpi_subsys_poweroff_noirq);
-__t1.runtime_suspend = Some(acpi_subsys_runtime_suspend);
-__t1.runtime_resume = Some(acpi_subsys_runtime_resume);
-__t1
-};
-__t0.detach = Some(acpi_dev_pm_detach);
-__t0
+static mut acpi_general_pm_domain: dev_pm_domain = dev_pm_domain {
+    ops: dev_pm_ops {
+        prepare: Some(acpi_subsys_prepare),
+        complete: Some(acpi_subsys_complete),
+        suspend: Some(acpi_subsys_suspend),
+        resume: Some(acpi_subsys_resume),
+        freeze: Some(acpi_subsys_freeze),
+        poweroff: Some(acpi_subsys_poweroff),
+        suspend_late: Some(acpi_subsys_suspend_late),
+        resume_early: Some(acpi_subsys_resume_early),
+        poweroff_late: Some(acpi_subsys_poweroff_late),
+        restore_early: Some(acpi_subsys_restore_early),
+        suspend_noirq: Some(acpi_subsys_suspend_noirq),
+        resume_noirq: Some(acpi_subsys_resume_noirq),
+        poweroff_noirq: Some(acpi_subsys_poweroff_noirq),
+        runtime_suspend: Some(acpi_subsys_runtime_suspend),
+        runtime_resume: Some(acpi_subsys_runtime_resume),
+        ..dev_pm_ops::ZERO
+    },
+    detach: Some(acpi_dev_pm_detach),
+    ..dev_pm_domain::ZERO
 };
 
 /// acpi_dev_pm_detach - Remove ACPI power management from the device.
@@ -11732,21 +11773,23 @@ __t0
 /// management callbacks.
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_dev_pm_detach")]
 extern "C" fn acpi_dev_pm_detach(dev: *mut device, power_off: bool) {
-let adev: *mut acpi_device = ACPI_COMPANION!(dev);
-if !adev.is_null() && (unsafe { (*dev).pm_domain }) == unsafe { core::ptr::addr_of_mut!(acpi_general_pm_domain) } {
-unsafe { dev_pm_domain_set(dev, core::ptr::null_mut::<dev_pm_domain>()) };
-acpi_remove_pm_notifier(adev);
-if power_off {
-// If the device's PM QoS resume latency limit or flags
-// have been exposed to user space, they have to be
-// hidden at this point, so that they don't affect the
-// choice of the low-power state to put the device into.
-unsafe { dev_pm_qos_hide_latency_limit(dev) };
-unsafe { dev_pm_qos_hide_flags(dev) };
-acpi_device_wakeup_disable(adev);
-acpi_dev_pm_low_power(dev, adev, 0u32);
-}
-}
+    let adev: *mut acpi_device = ACPI_COMPANION!(dev);
+    if !::slate_support::opaque_is_null(adev)
+        && (unsafe { (*dev).pm_domain })
+            == core::ptr::addr_of_mut!(acpi_general_pm_domain) {
+        unsafe { dev_pm_domain_set(dev, core::ptr::null_mut::<dev_pm_domain>()) };
+        acpi_remove_pm_notifier(adev);
+        if power_off {
+            // If the device's PM QoS resume latency limit or flags
+            // have been exposed to user space, they have to be
+            // hidden at this point, so that they don't affect the
+            // choice of the low-power state to put the device into.
+            unsafe { dev_pm_qos_hide_latency_limit(dev) };
+            unsafe { dev_pm_qos_hide_flags(dev) };
+            acpi_device_wakeup_disable(adev);
+            acpi_dev_pm_low_power(dev, adev, ACPI_STATE_S0 as u32);
+        }
+    }
 }
 
 /// acpi_dev_pm_attach - Prepare device for ACPI power management.
@@ -11766,77 +11809,90 @@ acpi_dev_pm_low_power(dev, adev, 0u32);
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_dev_pm_attach")]
 extern "C" fn acpi_dev_pm_attach(dev: *mut device, power_on: bool) -> i32 {
-// Skip devices whose ACPI companions match the device IDs below,
-// because they require special power management handling incompatible
-// with the generic ACPI PM domain.
-let adev: *mut acpi_device = ACPI_COMPANION!(dev);
-let __v4: bool = adev.is_null() || (unsafe { acpi_match_device_ids(adev, core::ptr::addr_of!(special_pm_ids.0) as *const acpi_device_id) }) == 0;
-if __v4 {
-return 0;
-}
-// Only attach the power domain to the first device if the
-// companion is shared by multiple. This is to prevent doing power
-// management twice.
-if !unsafe { acpi_device_is_first_physical_node(adev, dev as *const device) } {
-return 0;
-}
-acpi_add_pm_notifier(adev, dev, Some(acpi_pm_notify_work_func));
-unsafe { dev_pm_domain_set(dev, core::ptr::addr_of_mut!(acpi_general_pm_domain)) };
-if power_on {
-acpi_dev_pm_full_power(adev);
-acpi_device_wakeup_disable(adev);
-}
-1
+    // Skip devices whose ACPI companions match the device IDs below,
+    // because they require special power management handling incompatible
+    // with the generic ACPI PM domain.
+    let adev: *mut acpi_device = ACPI_COMPANION!(dev);
+    if ::slate_support::opaque_is_null(adev)
+        || (unsafe {
+            acpi_match_device_ids(
+                adev,
+                core::ptr::addr_of!(special_pm_ids.0) as *const acpi_device_id,
+            )
+        }) == 0 {
+        return 0;
+    }
+    // Only attach the power domain to the first device if the
+    // companion is shared by multiple. This is to prevent doing power
+    // management twice.
+    if !unsafe { acpi_device_is_first_physical_node(adev, dev as *const device) } {
+        return 0;
+    }
+    acpi_add_pm_notifier(adev, dev, Some(acpi_pm_notify_work_func));
+    unsafe { dev_pm_domain_set(dev, core::ptr::addr_of_mut!(acpi_general_pm_domain)) };
+    if power_on {
+        acpi_dev_pm_full_power(adev);
+        acpi_device_wakeup_disable(adev);
+    }
+    1
 }
 
-static special_pm_ids: __SlateAlign16<[acpi_device_id; 11]> = __SlateAlign16([{
-let mut __t0: acpi_device_id = unsafe { core::mem::zeroed() };
-__t0.id = [73u8, 78u8, 84u8, 51u8, 52u8, 48u8, 52u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t0
-}, {
-let mut __t1: acpi_device_id = unsafe { core::mem::zeroed() };
-__t1.id = [73u8, 78u8, 84u8, 67u8, 49u8, 48u8, 52u8, 52u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t1
-}, {
-let mut __t2: acpi_device_id = unsafe { core::mem::zeroed() };
-__t2.id = [73u8, 78u8, 84u8, 67u8, 49u8, 48u8, 52u8, 56u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t2
-}, {
-let mut __t3: acpi_device_id = unsafe { core::mem::zeroed() };
-__t3.id = [73u8, 78u8, 84u8, 67u8, 49u8, 48u8, 54u8, 51u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t3
-}, {
-let mut __t4: acpi_device_id = unsafe { core::mem::zeroed() };
-__t4.id = [73u8, 78u8, 84u8, 67u8, 49u8, 48u8, 54u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t4
-}, {
-let mut __t5: acpi_device_id = unsafe { core::mem::zeroed() };
-__t5.id = [73u8, 78u8, 84u8, 67u8, 49u8, 48u8, 65u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t5
-}, {
-let mut __t6: acpi_device_id = unsafe { core::mem::zeroed() };
-__t6.id = [73u8, 78u8, 84u8, 67u8, 49u8, 48u8, 68u8, 54u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t6
-}, {
-let mut __t7: acpi_device_id = unsafe { core::mem::zeroed() };
-__t7.id = [73u8, 78u8, 84u8, 67u8, 49u8, 48u8, 70u8, 69u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t7
-}, {
-let mut __t8: acpi_device_id = unsafe { core::mem::zeroed() };
-__t8.id = [73u8, 78u8, 84u8, 67u8, 49u8, 48u8, 70u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t8
-}, {
-let mut __t9: acpi_device_id = unsafe { core::mem::zeroed() };
-__t9.id = [80u8, 78u8, 80u8, 48u8, 67u8, 48u8, 66u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t9
-}, {
-let mut __t10: acpi_device_id = unsafe { core::mem::zeroed() };
-__t10
-}]);
+static special_pm_ids: __SlateAlign16<[acpi_device_id; 11]> = __SlateAlign16(
+    [
+        acpi_device_id {
+            id: *b"INT3404\0\0\0\0\0\0\0\0\0",
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"INTC1044\0\0\0\0\0\0\0\0",
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"INTC1048\0\0\0\0\0\0\0\0",
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"INTC1063\0\0\0\0\0\0\0\0",
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"INTC106A\0\0\0\0\0\0\0\0",
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"INTC10A2\0\0\0\0\0\0\0\0",
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"INTC10D6\0\0\0\0\0\0\0\0",
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"INTC10FE\0\0\0\0\0\0\0\0",
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"INTC10F5\0\0\0\0\0\0\0\0",
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"PNP0C0B\0\0\0\0\0\0\0\0\0",
+            ..acpi_device_id::ZERO
+        },
+        {
+            let mut __t0: acpi_device_id = unsafe { core::mem::zeroed() };
+            __t0
+        },
+    ],
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_dev_pm_attach_649: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device, bool) -> i32>, *mut ()>(Some(acpi_dev_pm_attach)) };
+static mut __UNIQUE_ID_addressable_acpi_dev_pm_attach_649: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device, bool) -> i32>, *mut ()>(
+        Some(acpi_dev_pm_attach),
+    )
+};
 
 /// acpi_storage_d3 - Check if D3 should be used in the suspend path
 /// @dev: Device to check
@@ -11853,23 +11909,31 @@ static mut __UNIQUE_ID_addressable_acpi_dev_pm_attach_649: *mut () = unsafe { co
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_storage_d3")]
 extern "C" fn acpi_storage_d3(dev: *mut device) -> bool {
-let adev: *mut acpi_device = ACPI_COMPANION!(dev);
-let mut val: u8 = 0;
-if unsafe { force_storage_d3() } {
-return true;
-}
-if adev.is_null() {
-return false;
-}
-if fwnode_property_read_u8(acpi_fwnode_handle(adev) as *const fwnode_handle, c"StorageD3Enable".as_ptr() as *const u8, core::ptr::addr_of_mut!(val)) != 0 {
-return false;
-}
-(val as i32) == 1
+    let adev: *mut acpi_device = ACPI_COMPANION!(dev);
+    let mut val: u8 = 0;
+    if unsafe { force_storage_d3() } {
+        return true;
+    }
+    if ::slate_support::opaque_is_null(adev) {
+        return false;
+    }
+    if fwnode_property_read_u8(
+        acpi_fwnode_handle(adev) as *const fwnode_handle,
+        c"StorageD3Enable".as_ptr() as *const u8,
+        core::ptr::addr_of_mut!(val),
+    ) != 0 {
+        return false;
+    }
+    (val as i32) == 1
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_storage_d3_650: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> bool>, *mut ()>(Some(acpi_storage_d3)) };
+static mut __UNIQUE_ID_addressable_acpi_storage_d3_650: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> bool>, *mut ()>(
+        Some(acpi_storage_d3),
+    )
+};
 
 /// acpi_dev_state_d0 - Tell if the device is in D0 power state
 /// @dev: Physical device the ACPI power state of which to check
@@ -11887,13 +11951,17 @@ static mut __UNIQUE_ID_addressable_acpi_storage_d3_650: *mut () = unsafe { core:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.device_pm.acpi_dev_state_d0")]
 extern "C" fn acpi_dev_state_d0(dev: *mut device) -> bool {
-let adev: *mut acpi_device = ACPI_COMPANION!(dev);
-if adev.is_null() {
-return true;
-}
-(unsafe { (*adev).power.state }) == 0
+    let adev: *mut acpi_device = ACPI_COMPANION!(dev);
+    if ::slate_support::opaque_is_null(adev) {
+        return true;
+    }
+    (unsafe { (*adev).power.state }) == (ACPI_STATE_D0 as i32)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_dev_state_d0_651: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> bool>, *mut ()>(Some(acpi_dev_state_d0)) };
+static mut __UNIQUE_ID_addressable_acpi_dev_state_d0_651: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut device) -> bool>, *mut ()>(
+        Some(acpi_dev_state_d0),
+    )
+};

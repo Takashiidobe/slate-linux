@@ -610,7 +610,6 @@
 //! The per-cpu notes area is a list of notes terminated by a "NULL"
 //! note header.  For kdump, the code in vmcore.c runs in the context
 //! of the second kernel to combine them into one note.
-//! 16M alignment for crash kernel regions
 //! See the comment in asm-generic/io.h about ioremap_np().
 //! The artificial cap on the number of segments passed to kexec_load.
 //! Only touch one cacheline for common rbtree-for-core-layout case.
@@ -1401,28 +1400,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1586,15 +1563,12 @@
 // Extracts the flags from a (pte|pmd|pud|pgd)val_t
 // This includes the protection key value.
 // No need to mask any bits for !PAE
-// No such file or directory
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // No space left on device
 // Operation not supported on transport endpoint
@@ -2476,22 +2450,66 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+macro_rules! CRASH_ADDR_HIGH_MAX {
+    () => {
+        _AC__4!()
+    };
+}
+
+macro_rules! CRASH_ADDR_LOW_MAX {
+    () => {
+        _AC__5!()
+    };
+}
+
+const CRASH_ALIGN: i32 = 0x01000000i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENOENT: i32 = 2i32;
+
+const ENOMEM: i32 = 12i32;
+
+const SUFFIX_CMA: i32 = 2i32;
+
+const SUFFIX_HIGH: i32 = 0i32;
+
+const SUFFIX_LOW: i32 = 1i32;
+
+const ULLONG_MAX: u64 = !0u64;
+
 macro_rules! _AC__4 {
-() => {
-4294967296u64
-};
+    () => {
+        __AC__5!()
+    };
 }
 
 macro_rules! _AC__5 {
-() => {
-70368744177664u64
-};
+    () => {
+        __AC__4!()
+    };
+}
+
+macro_rules! __AC__4 {
+    () => {
+        0x100000000u64
+    };
+}
+
+macro_rules! __AC__5 {
+    () => {
+        0x400000000000u64
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __sign_use for integer expressions:
@@ -2516,23 +2534,133 @@ statically_true!((($ux) as i64) >= 0)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS____2);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// roundup - round up to the next specified multiple
@@ -2542,14 +2670,15 @@ macro_rules! is_signed_type {
 /// Rounds @x up to next multiple of @y. If @y will always be a power
 /// of 2, consider using the faster round_up().
 macro_rules! roundup__2 {
-($x:expr, $y:expr) => {
-{
-let mut __v: u64;
-let __v2: i32 = $y;
-__v = ($x.wrapping_add(__v2.wrapping_sub(1) as u64) / (__v2 as u64)).wrapping_mul(__v2 as u64);
-__v
-}
-};
+    ($x:expr, $y:expr) => {
+        {
+            let mut __v: u64;
+            let __y: i32 = $y;
+            __v = ($x.wrapping_add(__y.wrapping_sub(1) as u64) / (__y as u64))
+                .wrapping_mul(__y as u64);
+            __v
+        }
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2558,15 +2687,15 @@ __v
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
-macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+macro_rules! unlikely__2 {
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2599,7 +2728,6 @@ struct obs_kernel_param {
     early: i32,
 }
 
-
 // Only for really core code.  See moduleparam.h for the normal way.
 //
 // Force the alignment so the compiler doesn't space elements of the
@@ -2615,7 +2743,6 @@ struct range {
     end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct resource {
@@ -2629,62 +2756,73 @@ struct resource {
     child: *mut resource,
 }
 
+impl resource {
+    const ZERO: Self = Self {
+        start: 0u64,
+        end: 0u64,
+        name: core::ptr::null(),
+        flags: 0u64,
+        desc: 0u64,
+        parent: core::ptr::null_mut(),
+        sibling: core::ptr::null_mut(),
+        child: core::ptr::null_mut(),
+    };
+}
 
 // Resource type
 // Resource extended types
 // No address assigned yet
 // Driver has marked this resource busy
 // I/O resource extended types
+const IORES_DESC_CRASH_KERNEL: u32 = 1;
+
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 fn crash_low_size_default() -> u64 {
-let mut __v0: u64;
-let __UNIQUE_ID_x__497: u64 = unsafe { swiotlb_size_or_default() }.wrapping_add(8388608u64);
-let __UNIQUE_ID_y__498: u64 = 268435456u64;
-loop {
-if __types_ok!(__UNIQUE_ID_x__497, __UNIQUE_ID_y__498) == 0 {
-unsafe { __compiletime_assert_499() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__497 > __UNIQUE_ID_y__498 { __UNIQUE_ID_x__497 } else { __UNIQUE_ID_y__498 };
-__v0
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__497: u64 = unsafe {
+        swiotlb_size_or_default().wrapping_add(8u64 << 20i32)
+    };
+    let __UNIQUE_ID_y__498: u64 = 256u64 << 20i32;
+    if __types_ok!(__UNIQUE_ID_x__497, __UNIQUE_ID_y__498) == 0 {
+        unsafe { __compiletime_assert_499() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__497 > __UNIQUE_ID_y__498 {
+        __UNIQUE_ID_x__497
+    } else {
+        __UNIQUE_ID_y__498
+    };
+    __v0
 }
 
 #[unsafe(no_mangle)]
-static mut crashk_res: resource = {
-let mut __t0: resource = unsafe { core::mem::zeroed() };
-__t0.start = 0u64;
-__t0.end = 0u64;
-__t0.name = (b"Crash kernel\0".as_ptr() as *mut u8) as *const u8;
-__t0.flags = 2164261376u64;
-__t0.desc = 1u64;
-__t0
+static mut crashk_res: resource = resource {
+    start: 0u64,
+    end: 0u64,
+    name: c"Crash kernel".as_ptr() as *const u8,
+    flags: (0x80000000u32 | ((0x00000200i32 | 0x01000000i32) as u32)) as u64,
+    desc: IORES_DESC_CRASH_KERNEL as u64,
+    ..resource::ZERO
 };
 
 #[unsafe(no_mangle)]
-static mut crashk_low_res: resource = {
-let mut __t0: resource = unsafe { core::mem::zeroed() };
-__t0.start = 0u64;
-__t0.end = 0u64;
-__t0.name = (b"Crash kernel\0".as_ptr() as *mut u8) as *const u8;
-__t0.flags = 2164261376u64;
-__t0.desc = 1u64;
-__t0
+static mut crashk_low_res: resource = resource {
+    start: 0u64,
+    end: 0u64,
+    name: c"Crash kernel".as_ptr() as *const u8,
+    flags: (0x80000000u32 | ((0x00000200i32 | 0x01000000i32) as u32)) as u64,
+    desc: IORES_DESC_CRASH_KERNEL as u64,
+    ..resource::ZERO
 };
 
 #[unsafe(no_mangle)]
 static mut crashk_cma_ranges: [range; 0] = unsafe { core::mem::zeroed() };
 
-fn kmemleak_ignore_phys(phys: u64) {
-}
+fn kmemleak_ignore_phys(phys: u64) {}
 
 // parsing the "crashkernel" commandline
 //
@@ -2696,120 +2834,102 @@ fn kmemleak_ignore_phys(phys: u64) {
 ///
 /// The function returns 0 on success and -EINVAL on failure.
 #[unsafe(link_section = ".init.text")]
-fn parse_crashkernel_mem(mut cur: *mut u8, mut total_mem: u64, crash_size: *mut u64, crash_base: *mut u64) -> i32 {
-let mut tmp: *mut u8 = unsafe { core::mem::zeroed() };
-// Firmware sometimes reserves some memory regions for its own use,
-// so the system memory size is less than the actual physical memory
-// size. Work around this by rounding up the total size to 128M,
-// which is enough for most test cases.
-total_mem = roundup__2!(total_mem, 134217728i32);
-// for each entry of the comma-separated list
-loop {
-let mut start: u64 = 0;
-let mut end: u64 = !0;
-let mut size: u64 = 0;
-// get the start of the range
-start = unsafe { memparse(cur as *const u8, core::ptr::addr_of_mut!(tmp)) };
-if cur == tmp {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x014crashkernel: Memory value expected\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-cur = tmp;
-if ((unsafe { *cur }) as i32) != 45 {
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"\x014crashkernel: '-' expected\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-let __v6: *mut u8 = cur;
-cur = __v6.wrapping_offset(1 as isize);
-// if no ':' is here, than we read the end
-if ((unsafe { *cur }) as i32) != 58 {
-end = unsafe { memparse(cur as *const u8, core::ptr::addr_of_mut!(tmp)) };
-if cur == tmp {
-let mut __v8: i32;
-while false {
-}
-__v8 = unsafe { _printk(c"\x014crashkernel: Memory value expected\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-cur = tmp;
-if end <= start {
-let mut __v10: i32;
-while false {
-}
-__v10 = unsafe { _printk(c"\x014crashkernel: end <= start\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-}
-if ((unsafe { *cur }) as i32) != 58 {
-let mut __v12: i32;
-while false {
-}
-__v12 = unsafe { _printk(c"\x014crashkernel: ':' expected\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-let __v14: *mut u8 = cur;
-cur = __v14.wrapping_offset(1 as isize);
-size = unsafe { memparse(cur as *const u8, core::ptr::addr_of_mut!(tmp)) };
-if cur == tmp {
-let mut __v16: i32;
-while false {
-}
-__v16 = unsafe { _printk(c"\x014crashkernel: Memory value expected\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-cur = tmp;
-if size >= total_mem {
-let mut __v18: i32;
-while false {
-}
-__v18 = unsafe { _printk(c"\x014crashkernel: invalid size\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-// match ?
-if total_mem >= start && total_mem < end {
-unsafe {
-*crash_size = size;
-}
-break;
-}
-let __v21: *mut u8 = cur;
-cur = __v21.wrapping_offset(1 as isize);
-if ((unsafe { *__v21 }) as i32) != 44 {
-break;
-}
-}
-if (unsafe { *crash_size }) > 0 {
-while (unsafe { *cur }) != 0 && ((unsafe { *cur }) as i32) != 32 && ((unsafe { *cur }) as i32) != 64 {
-let __v23: *mut u8 = cur;
-cur = __v23.wrapping_offset(1 as isize);
-}
-if ((unsafe { *cur }) as i32) == 64 {
-let __v26: *mut u8 = cur;
-cur = __v26.wrapping_offset(1 as isize);
-unsafe {
-*crash_base = memparse(cur as *const u8, core::ptr::addr_of_mut!(tmp));
-}
-if cur == tmp {
-let mut __v28: i32;
-while false {
-}
-__v28 = unsafe { _printk(c"\x014crashkernel: Memory value expected after '@'\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-}
-} else {
-let mut __v30: i32;
-while false {
-}
-__v30 = unsafe { _printk(c"\x016crashkernel size resulted in zero bytes\n".as_ptr() as *const u8) };
-}
-0
+fn parse_crashkernel_mem(
+    cmdline: *mut u8,
+    system_ram: u64,
+    crash_size: *mut u64,
+    crash_base: *mut u64,
+) -> i32 {
+    let mut cur: *mut u8 = cmdline;
+    let mut tmp: *mut u8 = core::ptr::null_mut();
+    let mut total_mem: u64 = system_ram;
+    // Firmware sometimes reserves some memory regions for its own use,
+    // so the system memory size is less than the actual physical memory
+    // size. Work around this by rounding up the total size to 128M,
+    // which is enough for most test cases.
+    total_mem = roundup__2!(total_mem, 0x08000000i32);
+    // for each entry of the comma-separated list
+    loop {
+        let mut start: u64 = 0;
+        let mut end: u64 = ULLONG_MAX;
+        let mut size: u64 = 0;
+        // get the start of the range
+        start = unsafe { memparse(cur as *const u8, core::ptr::addr_of_mut!(tmp)) };
+        if cur == tmp {
+            printk!(c"\x014crashkernel: Memory value expected\n".as_ptr() as *mut u8);
+            return EINVAL.wrapping_neg();
+        }
+        cur = tmp;
+        if (unsafe { *cur as i32 }) != (b'-' as i32) {
+            printk!(c"\x014crashkernel: '-' expected\n".as_ptr() as *mut u8);
+            return EINVAL.wrapping_neg();
+        }
+        cur = cur.wrapping_offset(1 as isize);
+        // if no ':' is here, than we read the end
+        if (unsafe { *cur as i32 }) != (b':' as i32) {
+            end = unsafe { memparse(cur as *const u8, core::ptr::addr_of_mut!(tmp)) };
+            if cur == tmp {
+                printk!(
+                    c"\x014crashkernel: Memory value expected\n".as_ptr() as *mut u8
+                );
+                return EINVAL.wrapping_neg();
+            }
+            cur = tmp;
+            if end <= start {
+                printk!(c"\x014crashkernel: end <= start\n".as_ptr() as *mut u8);
+                return EINVAL.wrapping_neg();
+            }
+        }
+        if (unsafe { *cur as i32 }) != (b':' as i32) {
+            printk!(c"\x014crashkernel: ':' expected\n".as_ptr() as *mut u8);
+            return EINVAL.wrapping_neg();
+        }
+        cur = cur.wrapping_offset(1 as isize);
+        size = unsafe { memparse(cur as *const u8, core::ptr::addr_of_mut!(tmp)) };
+        if cur == tmp {
+            printk!(c"\x014crashkernel: Memory value expected\n".as_ptr() as *mut u8);
+            return EINVAL.wrapping_neg();
+        }
+        cur = tmp;
+        if size >= total_mem {
+            printk!(c"\x014crashkernel: invalid size\n".as_ptr() as *mut u8);
+            return EINVAL.wrapping_neg();
+        }
+        // match ?
+        if total_mem >= start && total_mem < end {
+            unsafe {
+                *crash_size = size;
+            }
+            break;
+        }
+        let __v9: *mut u8 = cur;
+        cur = __v9.wrapping_offset(1 as isize);
+        if (unsafe { *__v9 as i32 }) != (b',' as i32) {
+            break;
+        }
+    }
+    if (unsafe { *crash_size }) > 0 {
+        while (unsafe { *cur }) != 0 && (unsafe { *cur as i32 }) != (b' ' as i32)
+            && (unsafe { *cur as i32 }) != (b'@' as i32) {
+            cur = cur.wrapping_offset(1 as isize);
+        }
+        if (unsafe { *cur as i32 }) == (b'@' as i32) {
+            cur = cur.wrapping_offset(1 as isize);
+            unsafe {
+                *crash_base = memparse(cur as *const u8, core::ptr::addr_of_mut!(tmp));
+            }
+            if cur == tmp {
+                printk!(
+                    c"\x014crashkernel: Memory value expected after '@'\n".as_ptr()
+                        as *mut u8
+                );
+                return EINVAL.wrapping_neg();
+            }
+        }
+    } else {
+        printk!(c"\x016crashkernel size resulted in zero bytes\n".as_ptr() as *mut u8);
+    }
+    0
 }
 
 /// That function parses "simple" (old) crashkernel command lines like
@@ -2818,36 +2938,50 @@ __v30 = unsafe { _printk(c"\x016crashkernel size resulted in zero bytes\n".as_pt
 ///
 /// It returns 0 on success and -EINVAL on failure.
 #[unsafe(link_section = ".init.text")]
-fn parse_crashkernel_simple(cmdline: *mut u8, crash_size: *mut u64, crash_base: *mut u64) -> i32 {
-let mut cur: *mut u8 = cmdline;
-unsafe {
-*crash_size = memparse(cmdline as *const u8, core::ptr::addr_of_mut!(cur));
-}
-if cmdline == cur {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014crashkernel: memory value expected\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-if ((unsafe { *cur }) as i32) == 64 {
-unsafe {
-*crash_base = memparse(cur.wrapping_offset(1 as isize) as *const u8, core::ptr::addr_of_mut!(cur));
-}
-} else {
-if ((unsafe { *cur }) as i32) != 32 && ((unsafe { *cur }) as i32) != 0 {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x014crashkernel: unrecognized char: %c\n".as_ptr() as *const u8, *cur as i32) };
-return 22i32.wrapping_neg();
-}
-}
-0
+fn parse_crashkernel_simple(
+    cmdline: *mut u8,
+    crash_size: *mut u64,
+    crash_base: *mut u64,
+) -> i32 {
+    let mut cur: *mut u8 = cmdline;
+    unsafe {
+        *crash_size = memparse(cmdline as *const u8, core::ptr::addr_of_mut!(cur));
+    }
+    if cmdline == cur {
+        printk!(c"\x014crashkernel: memory value expected\n".as_ptr() as *mut u8);
+        return EINVAL.wrapping_neg();
+    }
+    if (unsafe { *cur as i32 }) == (b'@' as i32) {
+        unsafe {
+            *crash_base = memparse(
+                cur.wrapping_offset(1 as isize) as *const u8,
+                core::ptr::addr_of_mut!(cur),
+            );
+        }
+    } else {
+        if (unsafe { *cur as i32 }) != (b' ' as i32)
+            && (unsafe { *cur as i32 }) != (b'\0' as i32) {
+            unsafe {
+                printk__2!(
+                    c"\x014crashkernel: unrecognized char: %c\n".as_ptr() as *mut u8,
+                    *cur as i32
+                );
+            }
+            return EINVAL.wrapping_neg();
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.data")]
-static mut suffix_tbl: __SlateAlign16<[*mut u8; 4]> = __SlateAlign16([b",high\0".as_ptr() as *mut u8, b",low\0".as_ptr() as *mut u8, b",cma\0".as_ptr() as *mut u8, core::ptr::null_mut::<u8>()]);
+static mut suffix_tbl: __SlateAlign16<[*mut u8; 4]> = __SlateAlign16(
+    [
+        c",high".as_ptr() as *mut u8,
+        c",low".as_ptr() as *mut u8,
+        c",cma".as_ptr() as *mut u8,
+        core::ptr::null_mut::<u8>(),
+    ],
+);
 
 /// That function parses "suffix"  crashkernel command lines like
 ///
@@ -2855,143 +2989,151 @@ static mut suffix_tbl: __SlateAlign16<[*mut u8; 4]> = __SlateAlign16([b",high\0"
 ///
 /// It returns 0 on success and -EINVAL on failure.
 #[unsafe(link_section = ".init.text")]
-fn parse_crashkernel_suffix(cmdline: *mut u8, crash_size: *mut u64, suffix: *const u8) -> i32 {
-let mut cur: *mut u8 = cmdline;
-unsafe {
-*crash_size = memparse(cmdline as *const u8, core::ptr::addr_of_mut!(cur));
-}
-if cmdline == cur {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014crashkernel: memory value expected\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-// check with suffix
-if (unsafe { strncmp(cur as *const u8, suffix, strlen(suffix)) }) != 0 {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x014crashkernel: unrecognized char: %c\n".as_ptr() as *const u8, *cur as i32) };
-return 22i32.wrapping_neg();
-}
-let __v4: u64 = unsafe { strlen(suffix) };
-let __v5: *mut u8 = cur;
-cur = __v5.wrapping_offset(__v4 as isize);
-if ((unsafe { *cur }) as i32) != 32 && ((unsafe { *cur }) as i32) != 0 {
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x014crashkernel: unrecognized char: %c\n".as_ptr() as *const u8, *cur as i32) };
-return 22i32.wrapping_neg();
-}
-0
-}
-
-#[unsafe(link_section = ".init.text")]
-fn get_last_crashkernel(cmdline: *mut u8, name: *const u8, suffix: *const u8) -> *mut u8 {
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut q: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut u8 = core::ptr::addr_of_mut!(q) as *mut *mut u8;
-let mut end_p: *mut u8 = unsafe { core::mem::zeroed() };
-let mut ck_cmdline: *mut u8 = unsafe { core::mem::zeroed() };
-let mut p: *mut u8 = unsafe { core::mem::zeroed() };
-unsafe {
-p = cmdline;
-ck_cmdline = core::ptr::null_mut::<u8>();
-// find crashkernel and use the last one if there are more
-p = strstr(p as *const u8, name);
-while !p.is_null() {
-{
-end_p = strchr(p as *const u8, 32i32);
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if end_p.is_null() {
-end_p = p.wrapping_offset(strlen(p as *const u8) as isize);
-}
-}
-'__join_2: {
-if suffix.is_null() {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// skip the one with any known suffix
-*__slate_slot_2 = 0;
-while !unsafe { suffix_tbl.0[*__slate_slot_2 as usize] }.is_null() {
-*__slate_slot_3 = end_p.wrapping_offset(-(strlen(suffix_tbl.0[*__slate_slot_2 as usize] as *const u8) as isize));
-if strncmp(*__slate_slot_3 as *const u8, suffix_tbl.0[*__slate_slot_2 as usize] as *const u8, strlen(suffix_tbl.0[*__slate_slot_2 as usize] as *const u8)) == 0 {
-break '__join_2;
-} else {
-let __v1: i32 = *__slate_slot_2;
-*__slate_slot_2 = __v1.wrapping_add(1);
-}
-}
-ck_cmdline = p;
-} else {
-*__slate_slot_3 = end_p.wrapping_offset(-(strlen(suffix) as isize));
-if strncmp(*__slate_slot_3 as *const u8, suffix, strlen(suffix)) == 0 {
-ck_cmdline = p;
-}
-}
-}
-p = strstr(p.wrapping_offset(1 as isize) as *const u8, name);
-}
-return ck_cmdline;
-}
+fn parse_crashkernel_suffix(
+    cmdline: *mut u8,
+    crash_size: *mut u64,
+    suffix: *const u8,
+) -> i32 {
+    let mut cur: *mut u8 = cmdline;
+    unsafe {
+        *crash_size = memparse(cmdline as *const u8, core::ptr::addr_of_mut!(cur));
+    }
+    if cmdline == cur {
+        printk!(c"\x014crashkernel: memory value expected\n".as_ptr() as *mut u8);
+        return EINVAL.wrapping_neg();
+    }
+    // check with suffix
+    if (unsafe { strncmp(cur as *const u8, suffix, strlen(suffix)) }) != 0 {
+        unsafe {
+            printk__2!(
+                c"\x014crashkernel: unrecognized char: %c\n".as_ptr() as *mut u8,
+                *cur as i32
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    let __v2: u64 = unsafe { strlen(suffix) };
+    cur = cur.wrapping_offset(__v2 as isize);
+    if (unsafe { *cur as i32 }) != (b' ' as i32)
+        && (unsafe { *cur as i32 }) != (b'\0' as i32) {
+        unsafe {
+            printk__2!(
+                c"\x014crashkernel: unrecognized char: %c\n".as_ptr() as *mut u8,
+                *cur as i32
+            );
+        }
+        return EINVAL.wrapping_neg();
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.text")]
-fn __parse_crashkernel(cmdline: *mut u8, system_ram: u64, crash_size: *mut u64, crash_base: *mut u64, suffix: *const u8) -> i32 {
-let mut ck_cmdline: *mut u8 = unsafe { core::mem::zeroed() };
-let name: *mut u8 = c"crashkernel=".as_ptr() as *mut u8;
-loop {
-if unlikely!(crash_size.is_null() || crash_base.is_null()) != 0 {
-loop {
-unsafe {
-core::arch::asm!("546: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 546b - ., 3; .popsection\n# {0}", const 546 as i32, options(nostack, att_syntax));
+fn get_last_crashkernel(
+    cmdline: *mut u8,
+    name: *const u8,
+    suffix: *const u8,
+) -> *mut u8 {
+    let mut p: *mut u8 = cmdline;
+    let mut ck_cmdline: *mut u8 = core::ptr::null_mut::<u8>();
+    // find crashkernel and use the last one if there are more
+    p = unsafe { strstr(p as *const u8, name) };
+    while !::slate_support::opaque_is_null(p) {
+        let mut end_p: *mut u8 = unsafe { strchr(p as *const u8, b' ' as i32) };
+        let mut q: *mut u8 = core::ptr::null_mut();
+        if ::slate_support::opaque_is_null(end_p) {
+            end_p = p.wrapping_offset(unsafe { strlen(p as *const u8) as isize });
+        }
+        '__slate_break_0: {
+            if ::slate_support::opaque_is_null(suffix) {
+                let mut i: i32 = 0;
+                // skip the one with any known suffix
+                i = 0;
+                while !::slate_support::opaque_is_null(
+                    unsafe { suffix_tbl.0[i as usize] },
+                ) {
+                    q = end_p
+                        .wrapping_offset(
+                            -unsafe {
+                                strlen(suffix_tbl.0[i as usize] as *const u8) as isize
+                            },
+                        );
+                    if (unsafe {
+                        strncmp(
+                            q as *const u8,
+                            suffix_tbl.0[i as usize] as *const u8,
+                            strlen(suffix_tbl.0[i as usize] as *const u8),
+                        )
+                    }) == 0 {
+                        break '__slate_break_0;
+                    }
+                    i = i.wrapping_add(1);
+                }
+                ck_cmdline = p;
+            } else {
+                q = end_p.wrapping_offset(-unsafe { strlen(suffix) as isize });
+                if (unsafe { strncmp(q as *const u8, suffix, strlen(suffix)) }) == 0 {
+                    ck_cmdline = p;
+                }
+            }
+        }
+        p = unsafe { strstr(p.wrapping_offset(1 as isize) as *const u8, name) };
+    }
+    ck_cmdline
 }
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___parse_crashkernel_0, sym __slate_asm_string___parse_crashkernel_1, const 265 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-*crash_size = 0;
-}
-unsafe {
-*crash_base = 0;
-}
-ck_cmdline = get_last_crashkernel(cmdline, name as *const u8, suffix);
-if ck_cmdline.is_null() {
-return 2i32.wrapping_neg();
-}
-let __v5: u64 = unsafe { strlen(name as *const u8) };
-let __v6: *mut u8 = ck_cmdline;
-ck_cmdline = __v6.wrapping_offset(__v5 as isize);
-if !suffix.is_null() {
-return parse_crashkernel_suffix(ck_cmdline, crash_size, suffix);
-}
-// if the commandline contains a ':', then that's the extended
-// syntax -- if not, it must be the classic syntax
-let first_colon: *mut u8 = unsafe { strchr(ck_cmdline as *const u8, 58i32) };
-let first_space: *mut u8 = unsafe { strchr(ck_cmdline as *const u8, 32i32) };
-if !first_colon.is_null() && (first_space.is_null() || first_colon < first_space) {
-return parse_crashkernel_mem(ck_cmdline, system_ram, crash_size, crash_base);
-}
-parse_crashkernel_simple(ck_cmdline, crash_size, crash_base)
+
+#[unsafe(link_section = ".init.text")]
+fn __parse_crashkernel(
+    cmdline: *mut u8,
+    system_ram: u64,
+    crash_size: *mut u64,
+    crash_base: *mut u64,
+    suffix: *const u8,
+) -> i32 {
+    let mut first_colon: *mut u8 = core::ptr::null_mut();
+    let mut first_space: *mut u8 = core::ptr::null_mut();
+    let mut ck_cmdline: *mut u8 = core::ptr::null_mut();
+    let name: *mut u8 = c"crashkernel=".as_ptr() as *mut u8;
+    if unlikely__2!(crash_size.is_null() || crash_base.is_null()) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "546: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 546b - ., 3; .popsection\n# {0}",
+                const 546i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___parse_crashkernel_0,
+                sym __slate_asm_string___parse_crashkernel_1,
+                const 265i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        *crash_size = 0;
+        *crash_base = 0;
+    }
+    ck_cmdline = get_last_crashkernel(cmdline, name as *const u8, suffix);
+    if ::slate_support::opaque_is_null(ck_cmdline) {
+        return ENOENT.wrapping_neg();
+    }
+    ck_cmdline = ck_cmdline
+        .wrapping_offset(unsafe { strlen(name as *const u8) as isize });
+    if !::slate_support::opaque_is_null(suffix) {
+        return parse_crashkernel_suffix(ck_cmdline, crash_size, suffix);
+    }
+    // if the commandline contains a ':', then that's the extended
+    // syntax -- if not, it must be the classic syntax
+    first_colon = unsafe { strchr(ck_cmdline as *const u8, b':' as i32) };
+    first_space = unsafe { strchr(ck_cmdline as *const u8, b' ' as i32) };
+    if !::slate_support::opaque_is_null(first_colon)
+        && (::slate_support::opaque_is_null(first_space) || first_colon < first_space) {
+        return parse_crashkernel_mem(ck_cmdline, system_ram, crash_size, crash_base);
+    }
+    parse_crashkernel_simple(ck_cmdline, crash_size, crash_base)
 }
 
 /// That function is the entry point for command line parsing and should be
@@ -3001,197 +3143,243 @@ parse_crashkernel_simple(ck_cmdline, crash_size, crash_base)
 /// should be passed to parameters 'low_size' and 'high'.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn parse_crashkernel(cmdline: *mut u8, system_ram: u64, crash_size: *mut u64, crash_base: *mut u64, low_size: *mut u64, cma_size: *mut u64, high: *mut bool) -> i32 {
-let mut ret: i32 = 0;
-let mut cma_base: u64 = 0;
-// crashkernel=X[@offset]
-ret = __parse_crashkernel(cmdline, system_ram, crash_size, crash_base, core::ptr::null::<u8>());
-// If non-NULL 'high' passed in and no normal crashkernel
-// setting detected, try parsing crashkernel=,high|low.
-if !high.is_null() && ret == 2i32.wrapping_neg() {
-ret = __parse_crashkernel(cmdline, 0u64, crash_size, crash_base, (unsafe { suffix_tbl.0[0] }) as *const u8);
-if ret != 0 || (unsafe { *crash_size }) == 0 {
-return 22i32.wrapping_neg();
-}
-// crashkernel=Y,low can be specified or not, but invalid value
-// is not allowed.
-ret = __parse_crashkernel(cmdline, 0u64, low_size, crash_base, (unsafe { suffix_tbl.0[1] }) as *const u8);
-if ret == 2i32.wrapping_neg() {
-unsafe {
-*low_size = crash_low_size_default();
-}
-ret = 0;
-} else {
-if ret != 0 {
-return ret;
-}
-}
-unsafe {
-*high = true;
-}
-}
-// optional CMA reservation
-// cma_base is ignored
-if !cma_size.is_null() {
-__parse_crashkernel(cmdline, 0u64, cma_size, core::ptr::addr_of_mut!(cma_base), (unsafe { suffix_tbl.0[2] }) as *const u8);
-}
-if (unsafe { *crash_size }) == 0 {
-ret = 22i32.wrapping_neg();
-}
-if (unsafe { *crash_size }) >= system_ram {
-ret = 22i32.wrapping_neg();
-}
-ret
+extern "C" fn parse_crashkernel(
+    cmdline: *mut u8,
+    system_ram: u64,
+    crash_size: *mut u64,
+    crash_base: *mut u64,
+    low_size: *mut u64,
+    cma_size: *mut u64,
+    high: *mut bool,
+) -> i32 {
+    let mut ret: i32 = 0;
+    let mut cma_base: u64 = 0;
+    // crashkernel=X[@offset]
+    ret = __parse_crashkernel(
+        cmdline,
+        system_ram,
+        crash_size,
+        crash_base,
+        core::ptr::null::<u8>(),
+    );
+    // If non-NULL 'high' passed in and no normal crashkernel
+    // setting detected, try parsing crashkernel=,high|low.
+    if !::slate_support::opaque_is_null(high) && ret == ENOENT.wrapping_neg() {
+        ret = __parse_crashkernel(
+            cmdline,
+            0u64,
+            crash_size,
+            crash_base,
+            unsafe { suffix_tbl.0[SUFFIX_HIGH as usize] as *const u8 },
+        );
+        if ret != 0 || (unsafe { *crash_size }) == 0 {
+            return EINVAL.wrapping_neg();
+        }
+        // crashkernel=Y,low can be specified or not, but invalid value
+        // is not allowed.
+        ret = __parse_crashkernel(
+            cmdline,
+            0u64,
+            low_size,
+            crash_base,
+            unsafe { suffix_tbl.0[SUFFIX_LOW as usize] as *const u8 },
+        );
+        if ret == ENOENT.wrapping_neg() {
+            unsafe {
+                *low_size = crash_low_size_default();
+            }
+            ret = 0;
+        } else {
+            if ret != 0 {
+                return ret;
+            }
+        }
+        unsafe {
+            *high = true;
+        }
+    }
+    // optional CMA reservation
+    // cma_base is ignored
+    if !::slate_support::opaque_is_null(cma_size) {
+        __parse_crashkernel(
+            cmdline,
+            0u64,
+            cma_size,
+            core::ptr::addr_of_mut!(cma_base),
+            unsafe { suffix_tbl.0[SUFFIX_CMA as usize] as *const u8 },
+        );
+    }
+    if (unsafe { *crash_size }) == 0 {
+        ret = EINVAL.wrapping_neg();
+    }
+    if (unsafe { *crash_size }) >= system_ram {
+        ret = EINVAL.wrapping_neg();
+    }
+    ret
 }
 
 /// Add a dummy early_param handler to mark crashkernel= as a known command line
 /// parameter and suppress incorrect warnings in init/main.c.
 #[unsafe(link_section = ".init.text")]
 extern "C" fn parse_crashkernel_dummy(arg: *mut u8) -> i32 {
-0
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_parse_crashkernel_dummy: [u8; 12] = [99, 114, 97, 115, 104, 107, 101, 114, 110, 101, 108, 0];
+static __setup_str_parse_crashkernel_dummy: [u8; 12] = *b"crashkernel\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_parse_crashkernel_dummy: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_parse_crashkernel_dummy) as *const u8 };
-__t0.setup_func = Some(parse_crashkernel_dummy);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_parse_crashkernel_dummy) as *const u8;
+    __t0.setup_func = Some(parse_crashkernel_dummy);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 fn reserve_crashkernel_low(low_size: u64) -> i32 {
-let low_base: u64 = unsafe { memblock_phys_alloc_range(low_size, 16777216u64, 0u64, _AC__4!()) };
-if low_base == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013cannot allocate crashkernel low memory (size:0x%llx).\n".as_ptr() as *const u8, low_size) };
-return 12i32.wrapping_neg();
-}
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016crashkernel low memory reserved: 0x%08llx - 0x%08llx (%lld MB)\n".as_ptr() as *const u8, low_base, low_base.wrapping_add(low_size), low_size >> 20i32) };
-unsafe {
-crashk_low_res.start = low_base;
-}
-unsafe {
-crashk_low_res.end = low_base.wrapping_add(low_size).wrapping_sub(1);
-}
-unsafe { insert_resource(core::ptr::addr_of_mut!(iomem_resource), core::ptr::addr_of_mut!(crashk_low_res)) };
-0
+    let mut low_base: u64 = 0;
+    low_base = unsafe {
+        memblock_phys_alloc_range(
+            low_size,
+            CRASH_ALIGN as u64,
+            0u64,
+            CRASH_ADDR_LOW_MAX!(),
+        )
+    };
+    if low_base == 0 {
+        printk__2!(
+            c"\x013cannot allocate crashkernel low memory (size:0x%llx).\n".as_ptr()
+                as *mut u8,
+            low_size
+        );
+        return ENOMEM.wrapping_neg();
+    }
+    printk__4!(
+        c"\x016crashkernel low memory reserved: 0x%08llx - 0x%08llx (%lld MB)\n".as_ptr()
+            as *mut u8,
+        low_base,
+        low_base.wrapping_add(low_size),
+        low_size >> 20i32
+    );
+    unsafe {
+        crashk_low_res.start = low_base;
+        crashk_low_res.end = low_base.wrapping_add(low_size).wrapping_sub(1);
+    }
+    unsafe {
+        insert_resource(
+            core::ptr::addr_of_mut!(iomem_resource),
+            core::ptr::addr_of_mut!(crashk_low_res),
+        )
+    };
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn reserve_crashkernel_generic(crash_size: u64, mut crash_base: u64, mut crash_low_size: u64, high: bool) {
-let mut __v1: bool = unsafe { core::mem::zeroed() };
-let mut fixed_base: bool = unsafe { core::mem::zeroed() };
-let mut search_base: u64 = unsafe { core::mem::zeroed() };
-let mut search_end: u64 = unsafe { core::mem::zeroed() };
-unsafe {
-'__slate_dispatch: {
-search_end = _AC__4!();
-search_base = 0;
-fixed_base = false;
-// User specifies base address explicitly.
-if crash_base != 0 {
-fixed_base = true;
-search_base = crash_base;
-search_end = crash_base.wrapping_add(crash_size);
-} else {
-if high {
-search_base = _AC__4!();
-search_end = _AC__5!();
-}
-}
-'__join_16: {
-'__join_10: {
-loop {
-crash_base = memblock_phys_alloc_range(crash_size, 16777216u64, search_base, search_end);
-if crash_base == 0 {
-// For crashkernel=size[KMG]@offset[KMG], print out failure
-// message if can't reserve the specified region.
-if fixed_base {
-break '__join_16;
-} else {
-// For crashkernel=size[KMG], if the first attempt was for
-// low memory, fall back to high memory, the minimum required
-// low memory will be reserved later.
-if !high && search_end == _AC__4!() {
-search_end = _AC__5!();
-search_base = _AC__4!();
-crash_low_size = crash_low_size_default();
-} else {
-// For crashkernel=size[KMG],high, if the first attempt was
-// for high memory, fall back to low memory.
-if high && search_end == _AC__5!() {
-search_end = _AC__4!();
-search_base = 0;
-if search_end == _AC__5!() {
-break '__join_10;
-}
-} else {
-break '__join_10;
-}
-}
-}
-} else {
-break;
-}
-}
-if crash_base >= _AC__4!() && crash_low_size != 0 {
-__v1 = reserve_crashkernel_low(crash_low_size) != 0;
-} else {
-__v1 = false;
-}
-if __v1 {
-memblock_phys_free(crash_base, crash_size);
-return;
-} else {
-while false {
-}
-_printk(c"\x016crashkernel reserved: 0x%016llx - 0x%016llx (%lld MB)\n".as_ptr() as *const u8, crash_base, crash_base.wrapping_add(crash_size), crash_size >> 20i32);
-// The crashkernel memory will be removed from the kernel linear
-// map. Inform kmemleak so that it won't try to access it.
-kmemleak_ignore_phys(crash_base);
-if crashk_low_res.end != 0 {
-kmemleak_ignore_phys(crashk_low_res.start);
-}
-crashk_res.start = crash_base;
-crashk_res.end = crash_base.wrapping_add(crash_size).wrapping_sub(1);
-insert_resource(core::ptr::addr_of_mut!(iomem_resource), core::ptr::addr_of_mut!(crashk_res));
-break '__slate_dispatch;
-}
-}
-while false {
-}
-_printk(c"\x014cannot allocate crashkernel (size:0x%llx)\n".as_ptr() as *const u8, crash_size);
-return;
-}
-while false {
-}
-_printk(c"\x014crashkernel reservation failed - memory is in use.\n".as_ptr() as *const u8);
-return;
-}
-}
+extern "C" fn reserve_crashkernel_generic(
+    crash_size: u64,
+    mut crash_base: u64,
+    mut crash_low_size: u64,
+    high: bool,
+) {
+    let mut search_end: u64 = CRASH_ADDR_LOW_MAX!();
+    let mut search_base: u64 = 0;
+    let mut fixed_base: bool = false;
+    // User specifies base address explicitly.
+    if crash_base != 0 {
+        fixed_base = true;
+        search_base = crash_base;
+        search_end = crash_base.wrapping_add(crash_size);
+    } else {
+        if high {
+            search_base = CRASH_ADDR_LOW_MAX!();
+            search_end = CRASH_ADDR_HIGH_MAX!();
+        }
+    }
+    loop {
+        crash_base = unsafe {
+            memblock_phys_alloc_range(
+                crash_size,
+                CRASH_ALIGN as u64,
+                search_base,
+                search_end,
+            )
+        };
+        if crash_base == 0 {
+            // For crashkernel=size[KMG]@offset[KMG], print out failure
+            // message if can't reserve the specified region.
+            if fixed_base {
+                printk!(
+                    c"\x014crashkernel reservation failed - memory is in use.\n".as_ptr()
+                        as *mut u8
+                );
+                return;
+            }
+            // For crashkernel=size[KMG], if the first attempt was for
+            // low memory, fall back to high memory, the minimum required
+            // low memory will be reserved later.
+            if !high && search_end == CRASH_ADDR_LOW_MAX!() {
+                search_end = CRASH_ADDR_HIGH_MAX!();
+                search_base = CRASH_ADDR_LOW_MAX!();
+                crash_low_size = crash_low_size_default();
+                continue;
+            }
+            // For crashkernel=size[KMG],high, if the first attempt was
+            // for high memory, fall back to low memory.
+            if high && search_end == CRASH_ADDR_HIGH_MAX!() {
+                search_end = CRASH_ADDR_LOW_MAX!();
+                search_base = 0;
+                if search_end != CRASH_ADDR_HIGH_MAX!() {
+                    continue;
+                }
+            }
+            printk__2!(
+                c"\x014cannot allocate crashkernel (size:0x%llx)\n".as_ptr() as *mut u8,
+                crash_size
+            );
+            return;
+        }
+        break;
+    }
+    if crash_base >= CRASH_ADDR_LOW_MAX!() && crash_low_size != 0
+        && reserve_crashkernel_low(crash_low_size) != 0 {
+        unsafe { memblock_phys_free(crash_base, crash_size) };
+        return;
+    }
+    printk__4!(
+        c"\x016crashkernel reserved: 0x%016llx - 0x%016llx (%lld MB)\n".as_ptr()
+            as *mut u8,
+        crash_base,
+        crash_base.wrapping_add(crash_size),
+        crash_size >> 20i32
+    );
+    // The crashkernel memory will be removed from the kernel linear
+    // map. Inform kmemleak so that it won't try to access it.
+    kmemleak_ignore_phys(crash_base);
+    if (unsafe { crashk_low_res.end }) != 0 {
+        kmemleak_ignore_phys(unsafe { crashk_low_res.start });
+    }
+    unsafe {
+        crashk_res.start = crash_base;
+        crashk_res.end = crash_base.wrapping_add(crash_size).wrapping_sub(1);
+    }
+    unsafe {
+        insert_resource(
+            core::ptr::addr_of_mut!(iomem_resource),
+            core::ptr::addr_of_mut!(crashk_res),
+        )
+    };
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn reserve_crashkernel_cma(cma_size: u64) {
-if cma_size != 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014crashkernel CMA reservation not supported\n".as_ptr() as *const u8) };
-}
+    if cma_size != 0 {
+        printk!(c"\x014crashkernel CMA reservation not supported\n".as_ptr() as *mut u8);
+    }
 }
 
 static __slate_asm_string___parse_crashkernel_0: [u8; 1] = *b"\0";

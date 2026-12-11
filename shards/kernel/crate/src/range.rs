@@ -350,28 +350,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -398,9 +376,13 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __sign_use for integer expressions:
@@ -425,23 +407,69 @@ statically_true!((($ux) as i64) >= 0)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -450,14 +478,20 @@ macro_rules! is_signed_type {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 unsafe extern "C" {
     fn _printk(arg0: *const u8, ...) -> i32;
-    fn sort(arg0: *mut (), arg1: u64, arg2: u64, arg3: Option<unsafe extern "C" fn(*const (), *const ()) -> i32>, arg4: Option<unsafe extern "C" fn(*mut (), *mut (), i32)>);
+    fn sort(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u64,
+        arg3: Option<unsafe extern "C" fn(*const (), *const ()) -> i32>,
+        arg4: Option<unsafe extern "C" fn(*mut (), *mut (), i32)>,
+    );
     fn memmove(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn __compiletime_assert_2();
     fn __compiletime_assert_5();
@@ -477,233 +511,272 @@ struct range {
     end: u64,
 }
 
+#[unsafe(no_mangle)]
+extern "C" fn add_range_with_merge(
+    range: *mut range,
+    az: i32,
+    mut nr_range: i32,
+    mut start: u64,
+    mut end: u64,
+) -> i32 {
+    let mut i: i32 = 0;
+    if start >= end {
+        return nr_range;
+    }
+    // get new start/end:
+    i = 0;
+    while i < nr_range {
+        let mut common_start: u64 = 0;
+        let mut common_end: u64 = 0;
+        if (unsafe { (*range.wrapping_offset(i as isize)).end }) != 0 {
+            let mut __v1: u64;
+            let __UNIQUE_ID_x__0: u64 = unsafe {
+                (*range.wrapping_offset(i as isize)).start
+            };
+            let __UNIQUE_ID_y__1: u64 = start;
+            if __types_ok!(__UNIQUE_ID_x__0, __UNIQUE_ID_y__1) == 0 {
+                unsafe { __compiletime_assert_2() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = if __UNIQUE_ID_x__0 > __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__0
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            common_start = __v1;
+            let mut __v2: u64;
+            let __UNIQUE_ID_x__3: u64 = unsafe {
+                (*range.wrapping_offset(i as isize)).end
+            };
+            let __UNIQUE_ID_y__4: u64 = end;
+            if __types_ok!(__UNIQUE_ID_x__3, __UNIQUE_ID_y__4) == 0 {
+                unsafe { __compiletime_assert_5() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v2 = if __UNIQUE_ID_x__3 < __UNIQUE_ID_y__4 {
+                __UNIQUE_ID_x__3
+            } else {
+                __UNIQUE_ID_y__4
+            };
+            common_end = __v2;
+            if !(common_start > common_end) {
+                // new start/end, will add it back at last
+                let mut __v3: u64;
+                let __UNIQUE_ID_x__6: u64 = unsafe {
+                    (*range.wrapping_offset(i as isize)).start
+                };
+                let __UNIQUE_ID_y__7: u64 = start;
+                if __types_ok!(__UNIQUE_ID_x__6, __UNIQUE_ID_y__7) == 0 {
+                    unsafe { __compiletime_assert_8() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v3 = if __UNIQUE_ID_x__6 < __UNIQUE_ID_y__7 {
+                    __UNIQUE_ID_x__6
+                } else {
+                    __UNIQUE_ID_y__7
+                };
+                start = __v3;
+                let mut __v4: u64;
+                let __UNIQUE_ID_x__9: u64 = unsafe {
+                    (*range.wrapping_offset(i as isize)).end
+                };
+                let __UNIQUE_ID_y__10: u64 = end;
+                if __types_ok!(__UNIQUE_ID_x__9, __UNIQUE_ID_y__10) == 0 {
+                    unsafe { __compiletime_assert_11() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v4 = if __UNIQUE_ID_x__9 > __UNIQUE_ID_y__10 {
+                    __UNIQUE_ID_x__9
+                } else {
+                    __UNIQUE_ID_y__10
+                };
+                end = __v4;
+                unsafe {
+                    memmove(
+                        range.wrapping_offset(i as isize) as *mut (),
+                        range.wrapping_offset(i.wrapping_add(1) as isize) as *const (),
+                        (nr_range.wrapping_sub(i.wrapping_add(1)) as u64)
+                            .wrapping_mul(core::mem::size_of::<range>() as u64),
+                    )
+                };
+                unsafe {
+                    (*range.wrapping_offset(nr_range.wrapping_sub(1) as isize)).start = 0;
+                    (*range.wrapping_offset(nr_range.wrapping_sub(1) as isize)).end = 0;
+                }
+                nr_range = nr_range.wrapping_sub(1);
+                i = i.wrapping_sub(1);
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    // Need to add it:
+    add_range(range, az, nr_range, start, end)
+}
 
 #[unsafe(no_mangle)]
-extern "C" fn add_range_with_merge(range: *mut range, az: i32, mut nr_range: i32, mut start: u64, mut end: u64) -> i32 {
-// get new start/end:
-let mut i: i32 = 0;
-if start >= end {
-return nr_range;
-}
-while i < nr_range {
-let mut common_start: u64 = 0;
-let mut common_end: u64 = 0;
-if (unsafe { (*range.wrapping_offset(i as isize)).end }) != 0 {
-let mut __v1: u64;
-let __UNIQUE_ID_x__0: u64 = unsafe { (*range.wrapping_offset(i as isize)).start };
-let __UNIQUE_ID_y__1: u64 = start;
-loop {
-if __types_ok!(__UNIQUE_ID_x__0, __UNIQUE_ID_y__1) == 0 {
-unsafe { __compiletime_assert_2() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_x__0 > __UNIQUE_ID_y__1 { __UNIQUE_ID_x__0 } else { __UNIQUE_ID_y__1 };
-common_start = __v1;
-let mut __v3: u64;
-let __UNIQUE_ID_x__3: u64 = unsafe { (*range.wrapping_offset(i as isize)).end };
-let __UNIQUE_ID_y__4: u64 = end;
-loop {
-if __types_ok!(__UNIQUE_ID_x__3, __UNIQUE_ID_y__4) == 0 {
-unsafe { __compiletime_assert_5() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = if __UNIQUE_ID_x__3 < __UNIQUE_ID_y__4 { __UNIQUE_ID_x__3 } else { __UNIQUE_ID_y__4 };
-common_end = __v3;
-if common_start <= common_end {
-// new start/end, will add it back at last
-let mut __v5: u64;
-let __UNIQUE_ID_x__6: u64 = unsafe { (*range.wrapping_offset(i as isize)).start };
-let __UNIQUE_ID_y__7: u64 = start;
-loop {
-if __types_ok!(__UNIQUE_ID_x__6, __UNIQUE_ID_y__7) == 0 {
-unsafe { __compiletime_assert_8() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v5 = if __UNIQUE_ID_x__6 < __UNIQUE_ID_y__7 { __UNIQUE_ID_x__6 } else { __UNIQUE_ID_y__7 };
-start = __v5;
-let mut __v7: u64;
-let __UNIQUE_ID_x__9: u64 = unsafe { (*range.wrapping_offset(i as isize)).end };
-let __UNIQUE_ID_y__10: u64 = end;
-loop {
-if __types_ok!(__UNIQUE_ID_x__9, __UNIQUE_ID_y__10) == 0 {
-unsafe { __compiletime_assert_11() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v7 = if __UNIQUE_ID_x__9 > __UNIQUE_ID_y__10 { __UNIQUE_ID_x__9 } else { __UNIQUE_ID_y__10 };
-end = __v7;
-unsafe { memmove(range.wrapping_offset(i as isize) as *mut (), range.wrapping_offset(i.wrapping_add(1) as isize) as *const (), (nr_range.wrapping_sub(i.wrapping_add(1)) as u64).wrapping_mul(core::mem::size_of::<range>() as u64)) };
-unsafe {
-(*range.wrapping_offset(nr_range.wrapping_sub(1) as isize)).start = 0;
-}
-unsafe {
-(*range.wrapping_offset(nr_range.wrapping_sub(1) as isize)).end = 0;
-}
-nr_range = nr_range.wrapping_sub(1);
-i = i.wrapping_sub(1);
-}
-}
-i = i.wrapping_add(1);
-}
-// Need to add it:
-add_range(range, az, nr_range, start, end)
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn add_range(range: *mut range, az: i32, mut nr_range: i32, start: u64, end: u64) -> i32 {
-if start >= end {
-return nr_range;
-}
-// Out of slots:
-if nr_range >= az {
-return nr_range;
-}
-unsafe {
-(*range.wrapping_offset(nr_range as isize)).start = start;
-}
-unsafe {
-(*range.wrapping_offset(nr_range as isize)).end = end;
-}
-nr_range = nr_range.wrapping_add(1);
-nr_range
+extern "C" fn add_range(
+    range: *mut range,
+    az: i32,
+    mut nr_range: i32,
+    start: u64,
+    end: u64,
+) -> i32 {
+    if start >= end {
+        return nr_range;
+    }
+    // Out of slots:
+    if nr_range >= az {
+        return nr_range;
+    }
+    unsafe {
+        (*range.wrapping_offset(nr_range as isize)).start = start;
+        (*range.wrapping_offset(nr_range as isize)).end = end;
+    }
+    nr_range = nr_range.wrapping_add(1);
+    nr_range
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn subtract_range(range: *mut range, az: i32, start: u64, end: u64) {
-let mut i: i32 = 0;
-if start >= end {
-return;
-}
-for j in 0..az {
-if (unsafe { (*range.wrapping_offset(j as isize)).end }) != 0 {
-if start <= unsafe { (*range.wrapping_offset(j as isize)).start } && end >= unsafe { (*range.wrapping_offset(j as isize)).end } {
-unsafe {
-(*range.wrapping_offset(j as isize)).start = 0;
-}
-unsafe {
-(*range.wrapping_offset(j as isize)).end = 0;
-}
-} else {
-if start <= unsafe { (*range.wrapping_offset(j as isize)).start } && end < unsafe { (*range.wrapping_offset(j as isize)).end } && (unsafe { (*range.wrapping_offset(j as isize)).start }) < end {
-unsafe {
-(*range.wrapping_offset(j as isize)).start = end;
-}
-} else {
-if start > unsafe { (*range.wrapping_offset(j as isize)).start } && end >= unsafe { (*range.wrapping_offset(j as isize)).end } && (unsafe { (*range.wrapping_offset(j as isize)).end }) > start {
-unsafe {
-(*range.wrapping_offset(j as isize)).end = start;
-}
-} else {
-if start > unsafe { (*range.wrapping_offset(j as isize)).start } && end < unsafe { (*range.wrapping_offset(j as isize)).end } {
-// Find the new spare:
-i = 0;
-while i < az {
-if (unsafe { (*range.wrapping_offset(i as isize)).end }) == 0 {
-break;
-}
-i = i.wrapping_add(1);
-}
-if i < az {
-unsafe {
-(*range.wrapping_offset(i as isize)).end = (*range.wrapping_offset(j as isize)).end;
-}
-unsafe {
-(*range.wrapping_offset(i as isize)).start = end;
-}
-} else {
-let mut __v4: i32;
-while false {
-}
-__v4 = unsafe { _printk(c"\x013%s: run out of slot in ranges\n".as_ptr() as *const u8, c"subtract_range".as_ptr() as *mut u8) };
-}
-unsafe {
-(*range.wrapping_offset(j as isize)).end = start;
-}
-}
-}
-}
-}
-}
-}
+    let mut i: i32 = 0;
+    if start >= end {
+        return;
+    }
+    for j in 0..az {
+        if (unsafe { (*range.wrapping_offset(j as isize)).end }) == 0 {
+            continue;
+        }
+        if start <= unsafe { (*range.wrapping_offset(j as isize)).start }
+            && end >= unsafe { (*range.wrapping_offset(j as isize)).end } {
+            unsafe {
+                (*range.wrapping_offset(j as isize)).start = 0;
+                (*range.wrapping_offset(j as isize)).end = 0;
+            }
+            continue;
+        }
+        if start <= unsafe { (*range.wrapping_offset(j as isize)).start }
+            && end < unsafe { (*range.wrapping_offset(j as isize)).end }
+            && (unsafe { (*range.wrapping_offset(j as isize)).start }) < end {
+            unsafe {
+                (*range.wrapping_offset(j as isize)).start = end;
+            }
+            continue;
+        }
+        if start > unsafe { (*range.wrapping_offset(j as isize)).start }
+            && end >= unsafe { (*range.wrapping_offset(j as isize)).end }
+            && (unsafe { (*range.wrapping_offset(j as isize)).end }) > start {
+            unsafe {
+                (*range.wrapping_offset(j as isize)).end = start;
+            }
+            continue;
+        }
+        if start > unsafe { (*range.wrapping_offset(j as isize)).start }
+            && end < unsafe { (*range.wrapping_offset(j as isize)).end } {
+            // Find the new spare:
+            i = 0;
+            while i < az {
+                if (unsafe { (*range.wrapping_offset(i as isize)).end }) == 0 {
+                    break;
+                }
+                i = i.wrapping_add(1);
+            }
+            if i < az {
+                unsafe {
+                    (*range.wrapping_offset(i as isize)).end = (*range
+                        .wrapping_offset(j as isize)).end;
+                    (*range.wrapping_offset(i as isize)).start = end;
+                }
+            } else {
+                printk__2!(
+                    c"\x013%s: run out of slot in ranges\n".as_ptr() as *mut u8,
+                    c"subtract_range".as_ptr() as *mut u8
+                );
+            }
+            unsafe {
+                (*range.wrapping_offset(j as isize)).end = start;
+            }
+            continue;
+        }
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.range.cmp_range")]
 extern "C" fn cmp_range(x1: *const (), x2: *const ()) -> i32 {
-if (unsafe { (*(x1 as *const range)).start }) < unsafe { (*(x2 as *const range)).start } {
-return 1i32.wrapping_neg();
-}
-if (unsafe { (*(x1 as *const range)).start }) > unsafe { (*(x2 as *const range)).start } {
-return 1;
-}
-0
+    let r1: *const range = x1 as *const range;
+    let r2: *const range = x2 as *const range;
+    if unsafe { (*r1).start < (*r2).start } {
+        return -1;
+    }
+    if unsafe { (*r1).start > (*r2).start } {
+        return 1;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn clean_sort_range(range: *mut range, az: i32) -> i32 {
-let mut i: i32 = 0;
-let mut j: i32 = 0;
-let mut k: i32 = az.wrapping_sub(1);
-let mut nr_range: i32 = az;
-while i < k {
-if (unsafe { (*range.wrapping_offset(i as isize)).end }) == 0 {
-j = k;
-while j > i {
-if (unsafe { (*range.wrapping_offset(j as isize)).end }) != 0 {
-k = j;
-break;
-}
-j = j.wrapping_sub(1);
-}
-if j == i {
-break;
-}
-unsafe {
-(*range.wrapping_offset(i as isize)).start = (*range.wrapping_offset(k as isize)).start;
-}
-unsafe {
-(*range.wrapping_offset(i as isize)).end = (*range.wrapping_offset(k as isize)).end;
-}
-unsafe {
-(*range.wrapping_offset(k as isize)).start = 0;
-}
-unsafe {
-(*range.wrapping_offset(k as isize)).end = 0;
-}
-k = k.wrapping_sub(1);
-}
-i = i.wrapping_add(1);
-}
-// count it
-i = 0;
-while i < az {
-if (unsafe { (*range.wrapping_offset(i as isize)).end }) == 0 {
-nr_range = i;
-break;
-}
-i = i.wrapping_add(1);
-}
-// sort them
-unsafe { sort(range as *mut (), nr_range as u64, core::mem::size_of::<range>() as u64, Some(cmp_range), None) };
-nr_range
+    let mut i: i32 = 0;
+    let mut j: i32 = 0;
+    let mut k: i32 = az.wrapping_sub(1);
+    let mut nr_range: i32 = az;
+    i = 0;
+    while i < k {
+        if (unsafe { (*range.wrapping_offset(i as isize)).end }) == 0 {
+            j = k;
+            while j > i {
+                if (unsafe { (*range.wrapping_offset(j as isize)).end }) != 0 {
+                    k = j;
+                    break;
+                }
+                j = j.wrapping_sub(1);
+            }
+            if j == i {
+                break;
+            }
+            unsafe {
+                (*range.wrapping_offset(i as isize)).start = (*range
+                    .wrapping_offset(k as isize)).start;
+                (*range.wrapping_offset(i as isize)).end = (*range
+                    .wrapping_offset(k as isize)).end;
+                (*range.wrapping_offset(k as isize)).start = 0;
+                (*range.wrapping_offset(k as isize)).end = 0;
+            }
+            k = k.wrapping_sub(1);
+        }
+        i = i.wrapping_add(1);
+    }
+    // count it
+    i = 0;
+    while i < az {
+        if (unsafe { (*range.wrapping_offset(i as isize)).end }) == 0 {
+            nr_range = i;
+            break;
+        }
+        i = i.wrapping_add(1);
+    }
+    // sort them
+    unsafe {
+        sort(
+            range as *mut (),
+            nr_range as u64,
+            core::mem::size_of::<range>() as u64,
+            Some(cmp_range),
+            None,
+        )
+    };
+    nr_range
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn sort_range(range: *mut range, nr_range: i32) {
-// sort them
-unsafe { sort(range as *mut (), nr_range as u64, core::mem::size_of::<range>() as u64, Some(cmp_range), None) };
+    // sort them
+    unsafe {
+        sort(
+            range as *mut (),
+            nr_range as u64,
+            core::mem::size_of::<range>() as u64,
+            Some(cmp_range),
+            None,
+        )
+    };
 }

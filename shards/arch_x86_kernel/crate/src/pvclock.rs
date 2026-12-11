@@ -613,9 +613,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -2272,53 +2269,71 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 macro_rules! EAX_EDX_VAL {
-($low:expr, $high:expr) => {
-($low) | ($high) << 32i32
-};
+    ($low:expr, $high:expr) => {
+        ($low) | ($high) << 32i32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const NSEC_PER_SEC: i64 = 1000000000i64;
+
+const PVCLOCK_GUEST_STOPPED: i32 = 1i32 << 1i32;
+
+const PVCLOCK_TSC_STABLE_BIT: i32 = 1i32 << 0i32;
+
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
 macro_rules! __READ_ONCE__2 {
-($x:expr) => {
-unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i64) }
-};
+    ($x:expr) => {
+        unsafe { core::ptr::read_volatile(core::ptr::addr_of!($x) as *const i64) }
+    };
 }
 
-macro_rules! __WRITE_ONCE__14 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, $val) };
-if true {
-break;
-}
-}
-};
+macro_rules! __WRITE_ONCE__12 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, $val)
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2328,22 +2343,29 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__5 {
-() => {
-((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 /// do_div - returns 2 values: calculate remainder and update new dividend
@@ -2359,16 +2381,17 @@ RELOC_HIDE!(($val) as *mut (), 0i32)
 /// NOTE: macro parameter @n is evaluated multiple times,
 /// beware of side effects!
 macro_rules! do_div__2 {
-($n:expr, $base:expr) => {
-{
-let mut __v: u32;
-let __v2: u32 = ($base) as u32;
-let __v3: u32 = ((($n) as u64) % (__v2 as u64)) as u32;
-$n = (($n) as u64) / (__v2 as u64);
-__v = __v3;
-__v
-}
-};
+    ($n:expr, $base:expr) => {
+        {
+            let mut __v: u32;
+            let __base: u32 = ($base) as u32;
+            let mut __rem: u32 = 0u32;
+            __rem = ((($n) as u64) % (__base as u64)) as u32;
+            $n = (($n) as u64) / (__base as u64);
+            __v = __rem;
+            __v
+        }
+    };
 }
 
 /// do_div - returns 2 values: calculate remainder and update new dividend
@@ -2384,38 +2407,40 @@ __v
 /// NOTE: macro parameter @n is evaluated multiple times,
 /// beware of side effects!
 macro_rules! do_div__3 {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __base: u32 = $base;
-let __rem: u32 = ((($n) as u64) % (__base as u64)) as u32;
-$n = (($n) as u64) / (__base as u64);
-__v = __rem;
-};
+    ($n:expr, $base:expr) => {
+        let mut __v: u32;
+        let __base: u32 = $base;
+        let mut __rem: u32 = 0;
+        __rem = ((($n) as u64) % (__base as u64)) as u32;
+        $n = (($n) as u64) / (__base as u64);
+        __v = __rem;
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kcsan_rmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2431,13 +2456,12 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 #[repr(C, align(16))]
@@ -2446,9 +2470,7 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2578,47 +2600,58 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
+impl timespec64 {
+    const ZERO: Self = Self {
+        tv_sec: 0i64,
+        tv_nsec: 0i64,
+    };
+}
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}",
+                    const 4i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}", const 4 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
-}
+
+const VDSO_CLOCKMODE_PVCLOCK: u32 = 2;
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2628,144 +2661,189 @@ instrument_atomic_check_alignment(v, size);
 // whether the instrumentation happens before or after the data is copied from
 // the userspace.
 #[inline(always)]
-fn arch_atomic64_read(v: *const __SlateRecord_types_h_197) -> i64 {
-__READ_ONCE__2!((*v).counter)
+fn arch_atomic64_read(v: *const __SlateRecord_types_h_195) -> i64 {
+    unsafe { __READ_ONCE__2!((*v).counter) }
 }
 
 #[inline(always)]
-fn arch_atomic64_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-__WRITE_ONCE__14!((*v).counter, i);
+fn arch_atomic64_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    unsafe {
+        __WRITE_ONCE__12!((*v).counter, i);
+    }
 }
 
 #[inline(always)]
-fn arch_atomic64_try_cmpxchg(v: *mut __SlateRecord_types_h_197, old: &mut i64, mut __new: i64) -> bool {
-let mut __v0: i64;
-let mut success: bool = false;
-let mut __old: i64 = unsafe { *old };
-match (const { core::mem::size_of::<i64>() }) as u64 {
-1 => {
-let mut __ptr: *mut u8 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u8;
-unsafe {
-let __t0: u8;
-let __t1: u64;
-core::arch::asm!("lock cmpxchgb {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t0, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t1, options(nostack, att_syntax));
-success = (__t0 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, i64>(__t1 as u64) };
-}
-}
-2 => {
-let mut __ptr: *mut u16 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u16;
-unsafe {
-let __t2: u8;
-let __t3: u64;
-core::arch::asm!("lock cmpxchgw {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t2, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t3, options(nostack, att_syntax));
-success = (__t2 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, i64>(__t3 as u64) };
-}
-}
-4 => {
-let mut __ptr: *mut u32 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u32;
-unsafe {
-let __t4: u8;
-let __t5: u64;
-core::arch::asm!("lock cmpxchgl {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t4, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t5, options(nostack, att_syntax));
-success = (__t4 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, i64>(__t5 as u64) };
-}
-}
-8 => {
-let mut __ptr: *mut u64 = (unsafe { core::ptr::addr_of_mut!((*v).counter) }) as *mut u64;
-unsafe {
-let __t6: u8;
-let __t7: u64;
-core::arch::asm!("lock cmpxchgq {2:r}, ({1:r})\nsetz {0}", lateout(reg_byte) __t6, in(reg) __ptr, in(reg) __new as u64, inlateout("ax") __old as u64 => __t7, options(nostack, att_syntax));
-success = (__t6 as u8) != 0;
-__old = unsafe { core::mem::transmute::<u64, i64>(__t7 as u64) };
-}
-}
-_ => {
-unsafe { __cmpxchg_wrong_size() };
-}
-}
-if unlikely!(!success) != 0 {
-unsafe {
-*old = __old;
-}
-}
-__v0 = success as i64;
-__v0 != 0
+fn arch_atomic64_try_cmpxchg(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    let mut __v0: i64;
+    let mut success: bool = false;
+    let _old: *mut i64 = old;
+    let mut __old: i64 = unsafe { *_old };
+    let __new: i64 = new;
+    match (const { core::mem::size_of::<i64>() }) as u64 {
+        1 => {
+            let __ptr: *mut u8 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u8
+            };
+            let __t0: u8;
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgb {2:r}, ({1:r})\nsetz {0}",
+                    lateout(reg_byte) __t0,
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __old,
+                    options(nostack, att_syntax),
+                );
+            }
+            success = __t0 != 0;
+        }
+        2 => {
+            let __ptr: *mut u16 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u16
+            };
+            let __t1: u8;
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgw {2:r}, ({1:r})\nsetz {0}",
+                    lateout(reg_byte) __t1,
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __old,
+                    options(nostack, att_syntax),
+                );
+            }
+            success = __t1 != 0;
+        }
+        4 => {
+            let __ptr: *mut u32 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u32
+            };
+            let __t2: u8;
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgl {2:r}, ({1:r})\nsetz {0}",
+                    lateout(reg_byte) __t2,
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __old,
+                    options(nostack, att_syntax),
+                );
+            }
+            success = __t2 != 0;
+        }
+        8 => {
+            let __ptr: *mut u64 = unsafe {
+                core::ptr::addr_of_mut!((*v).counter) as *mut u64
+            };
+            let __t3: u8;
+            unsafe {
+                core::arch::asm!(
+                    "lock cmpxchgq {2:r}, ({1:r})\nsetz {0}",
+                    lateout(reg_byte) __t3,
+                    in(reg) __ptr,
+                    in(reg) __new,
+                    inlateout("ax") __old => __old,
+                    options(nostack, att_syntax),
+                );
+            }
+            success = __t3 != 0;
+        }
+        _ => {
+            unsafe { __cmpxchg_wrong_size() };
+        }
+    }
+    if unlikely!(!success) != 0 {
+        unsafe {
+            *_old = __old;
+        }
+    }
+    __v0 = success as i64;
+    __v0 != 0
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_pvclock_get_pvti_cpu0_va: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym pvclock_get_pvti_cpu0_va, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_pvclock_get_pvti_cpu0_va: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym pvclock_get_pvti_cpu0_va,
+    options(att_syntax),
+);
 
 #[inline(always)]
-fn raw_atomic64_read(v: *const __SlateRecord_types_h_197) -> i64 {
-arch_atomic64_read(v)
+fn raw_atomic64_read(v: *const __SlateRecord_types_h_195) -> i64 {
+    arch_atomic64_read(v)
 }
 
 #[inline(always)]
-fn raw_atomic64_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-arch_atomic64_set(v, i);
+fn raw_atomic64_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    arch_atomic64_set(v, i);
 }
 
 #[inline(always)]
-fn raw_atomic64_try_cmpxchg(v: *mut __SlateRecord_types_h_197, old: &mut i64, new: i64) -> bool {
-arch_atomic64_try_cmpxchg(v, old, new)
+fn raw_atomic64_try_cmpxchg(
+    v: *mut __SlateRecord_types_h_195,
+    old: *mut i64,
+    new: i64,
+) -> bool {
+    arch_atomic64_try_cmpxchg(v, old, new)
 }
 
 #[inline(always)]
-fn atomic64_set(v: *mut __SlateRecord_types_h_197, i: i64) {
-instrument_atomic_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic64_set(v, i);
+fn atomic64_set(v: *mut __SlateRecord_types_h_195, i: i64) {
+    instrument_atomic_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic64_set(v, i);
 }
 
 #[inline(always)]
 fn rdtsc_ordered() -> u64 {
-let mut low: u64 = 0;
-let mut high: u64 = 0;
-// The RDTSC instruction is not ordered relative to memory
-// access.  The Intel SDM and the AMD APM are both vague on this
-// point, but empirically an RDTSC instruction can be
-// speculatively executed before prior loads.  An RDTSC
-// immediately after an appropriate barrier appears to be
-// ordered as a normal load, that is, it provides the same
-// ordering guarantees as reading from a global memory location
-// that some other imaginary CPU is updating continuously with a
-// time stamp.
-//
-// Thus, use the preferred barrier on the respective CPU, aiming for
-// RDTSCP as the default.
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!("# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\trdtsc\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence; rdtsc\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 1*32+27)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\trdtscp\n775:\n.popsection\n", lateout("ax") __t0, lateout("dx") __t1, out("cx") _, options(nostack, att_syntax));
-low = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-high = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-// RDTSCP clobbers ECX with MSR_TSC_AUX.
-EAX_EDX_VAL!(low, high)
+    let mut low: u64 = 0;
+    let mut high: u64 = 0;
+    // The RDTSC instruction is not ordered relative to memory
+    // access.  The Intel SDM and the AMD APM are both vague on this
+    // point, but empirically an RDTSC instruction can be
+    // speculatively executed before prior loads.  An RDTSC
+    // immediately after an appropriate barrier appears to be
+    // ordered as a normal load, that is, it provides the same
+    // ordering guarantees as reading from a global memory location
+    // that some other imaginary CPU is updating continuously with a
+    // time stamp.
+    //
+    // Thus, use the preferred barrier on the respective CPU, aiming for
+    // RDTSCP as the default.
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\t# ALT: oldinstr\n771:\n\trdtsc\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (20*32+ 2)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\tlfence; rdtsc\n775:\n.popsection\n\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte ( 1*32+27)\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\trdtscp\n775:\n.popsection\n",
+            lateout("ax") low,
+            lateout("dx") high,
+            out("cx") _,
+            options(nostack, att_syntax),
+        );
+    } // RDTSCP clobbers ECX with MSR_TSC_AUX.
+    EAX_EDX_VAL!(low, high)
 }
 
 fn vclock_was_used(vclock: i32) -> bool {
-let mut __v0: u32;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_228() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!(vclocks_used) as *const u32) };
-__v0 & 1u32 << vclock != 0
-}
-
-fn touch_softlockup_watchdog_sync() {
+    let mut __v0: u32;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_228() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(core::ptr::addr_of_mut!(vclocks_used) as *const u32)
+    };
+    __v0 & 1u32 << vclock != 0
 }
 
-fn reset_hung_task_detector() {
-}
+fn touch_softlockup_watchdog_sync() {}
+
+fn reset_hung_task_detector() {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2780,7 +2858,6 @@ struct pvclock_vcpu_time_info {
     pad: [u8; 2],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct pvclock_wall_clock {
@@ -2789,74 +2866,57 @@ struct pvclock_wall_clock {
     nsec: u32,
 }
 
-
 #[inline(always)]
 fn pvclock_read_begin(src: *const pvclock_vcpu_time_info) -> u32 {
-let version: u32 = (unsafe { (*src).version }) & 4294967294u32;
-// Make sure that the version is read before the data.
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-version
+    let version: u32 = (unsafe { (*src).version }) & (!1i32 as u32);
+    // Make sure that the version is read before the data.
+    kcsan_rmb!();
+    kcsan_rmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    version
 }
 
 #[inline(always)]
 fn pvclock_read_retry(src: *const pvclock_vcpu_time_info, version: u32) -> bool {
-// Make sure that the version is re-read after the data.
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-unlikely!(version != unsafe { (*src).version }) != 0
+    // Make sure that the version is re-read after the data.
+    kcsan_rmb!();
+    kcsan_rmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    unlikely!(version != unsafe { (*src).version }) != 0
 }
 
 #[inline(always)]
-fn pvclock_scale_delta(mut delta: u64, mut mul_frac: u32, shift: i32) -> u64 {
-let mut product: u64 = 0;
-let mut tmp: u64 = 0;
-if shift < 0 {
-delta >>= shift.wrapping_neg();
-} else {
-delta <<= shift;
-}
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!("mulq {0:r} ; shrd $32, %rdx, %rax", in(reg) mul_frac as u64, inlateout("ax") delta as u64 => __t0, lateout("dx") __t1, options(pure, nomem, nostack, att_syntax));
-product = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-tmp = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-}
-product
+fn pvclock_scale_delta(mut delta: u64, mul_frac: u32, shift: i32) -> u64 {
+    let mut product: u64 = 0;
+    let mut tmp: u64 = 0;
+    if shift < 0 {
+        delta >>= shift.wrapping_neg();
+    } else {
+        delta <<= shift;
+    }
+    unsafe {
+        core::arch::asm!(
+            "mulq {0:r} ; shrd $32, %rdx, %rax",
+            in(reg) mul_frac as u64,
+            inlateout("ax") delta => product,
+            lateout("dx") tmp,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    product
 }
 
 #[inline(always)]
 fn __pvclock_read_cycles(src: *const pvclock_vcpu_time_info, tsc: u64) -> u64 {
-let delta: u64 = tsc.wrapping_sub(unsafe { (*src).tsc_timestamp });
-let offset: u64 = pvclock_scale_delta(delta, unsafe { (*src).tsc_to_system_mul }, (unsafe { (*src).tsc_shift }) as i32);
-unsafe { (*src).system_time }.wrapping_add(offset)
+    let delta: u64 = tsc.wrapping_sub(unsafe { (*src).tsc_timestamp });
+    let offset: u64 = unsafe {
+        pvclock_scale_delta(delta, (*src).tsc_to_system_mul, (*src).tsc_shift as i32)
+    };
+    unsafe { (*src).system_time.wrapping_add(offset) }
 }
 
 #[repr(C, align(64))]
@@ -2865,217 +2925,232 @@ struct pvclock_vsyscall_time_info {
     pvti: pvclock_vcpu_time_info,
 }
 
-
 #[unsafe(link_section = ".data..read_mostly")]
 static mut valid_flags: u8 = 0;
 
 #[unsafe(link_section = ".data..read_mostly")]
-static mut pvti_cpu0_va: *mut pvclock_vsyscall_time_info = unsafe { core::mem::zeroed() };
+static mut pvti_cpu0_va: *mut pvclock_vsyscall_time_info = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
 extern "C" fn pvclock_set_flags(flags: u8) {
-unsafe {
-valid_flags = flags;
-}
+    unsafe {
+        valid_flags = flags;
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn pvclock_tsc_khz(src: *mut pvclock_vcpu_time_info) -> u64 {
-let mut pv_tsc_khz: u64 = 4294967296000000u64;
-do_div__3!(pv_tsc_khz, unsafe { (*src).tsc_to_system_mul });
-if ((unsafe { (*src).tsc_shift }) as i32) < 0 {
-pv_tsc_khz <<= ((unsafe { (*src).tsc_shift }) as i32).wrapping_neg();
-} else {
-pv_tsc_khz >>= (unsafe { (*src).tsc_shift }) as i32;
-}
-pv_tsc_khz
+    let mut pv_tsc_khz: u64 = 1000000u64 << 32i32;
+    unsafe {
+        do_div__3!(pv_tsc_khz, (*src).tsc_to_system_mul);
+    }
+    if (unsafe { (*src).tsc_shift as i32 }) < 0 {
+        pv_tsc_khz <<= unsafe { ((*src).tsc_shift as i32).wrapping_neg() };
+    } else {
+        pv_tsc_khz >>= unsafe { (*src).tsc_shift as i32 };
+    }
+    pv_tsc_khz
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn pvclock_touch_watchdogs() {
-touch_softlockup_watchdog_sync();
-unsafe { clocksource_touch_watchdog() };
-unsafe { rcu_cpu_stall_reset() };
-reset_hung_task_detector();
+    touch_softlockup_watchdog_sync();
+    unsafe { clocksource_touch_watchdog() };
+    unsafe { rcu_cpu_stall_reset() };
+    reset_hung_task_detector();
 }
 
-static mut last_value: __SlateRecord_types_h_197 = __SlateRecord_types_h_197 { counter: 0i64 };
+static mut last_value: __SlateRecord_types_h_195 = __SlateRecord_types_h_195 {
+    counter: 0i64,
+};
 
 #[unsafe(no_mangle)]
 extern "C" fn pvclock_resume() {
-atomic64_set(unsafe { core::ptr::addr_of_mut!(last_value) }, 0i64);
+    atomic64_set(core::ptr::addr_of_mut!(last_value), 0i64);
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn pvclock_read_flags(src: *mut pvclock_vcpu_time_info) -> u8 {
-let mut version: u32 = 0;
-let mut flags: u8 = 0;
-loop {
-version = pvclock_read_begin(src as *const pvclock_vcpu_time_info);
-flags = unsafe { (*src).flags };
-if !pvclock_read_retry(src as *const pvclock_vcpu_time_info, version) {
-break;
-}
-}
-((flags as i32) & ((unsafe { valid_flags }) as i32)) as u8
+    let mut version: u32 = 0;
+    let mut flags: u8 = 0;
+    loop {
+        version = pvclock_read_begin(src as *const pvclock_vcpu_time_info);
+        flags = unsafe { (*src).flags };
+        if !pvclock_read_retry(src as *const pvclock_vcpu_time_info, version) {
+            break;
+        }
+    }
+    ((flags as i32) & unsafe { valid_flags as i32 }) as u8
 }
 
 #[inline(always)]
 fn __pvclock_clocksource_read(src: *mut pvclock_vcpu_time_info, dowd: bool) -> u64 {
-let mut version: u32 = 0;
-let mut ret: u64 = 0;
-let mut last: u64 = 0;
-let mut flags: u8 = 0;
-loop {
-version = pvclock_read_begin(src as *const pvclock_vcpu_time_info);
-ret = __pvclock_read_cycles(src as *const pvclock_vcpu_time_info, rdtsc_ordered());
-flags = unsafe { (*src).flags };
-if !pvclock_read_retry(src as *const pvclock_vcpu_time_info, version) {
-break;
-}
-}
-if dowd && unlikely!((flags as i32) & 2i32 != 0) != 0 {
-let __v3: u8 = (((unsafe { (*src).flags }) as i32) & -3i32) as u8;
-unsafe {
-(*src).flags = __v3;
-}
-pvclock_touch_watchdogs();
-}
-if ((unsafe { valid_flags }) as i32) & 1i32 != 0 && (flags as i32) & 1i32 != 0 {
-return ret;
-}
-// Assumption here is that last_value, a global accumulator, always goes
-// forward. If we are less than that, we should not be much smaller.
-// We assume there is an error margin we're inside, and then the correction
-// does not sacrifice accuracy.
-//
-// For reads: global may have changed between test and return,
-// but this means someone else updated poked the clock at a later time.
-// We just need to make sure we are not seeing a backwards event.
-//
-// For updates: last_value = ret is not enough, since two vcpus could be
-// updating at the same time, and one of them could be slightly behind,
-// making the assumption that last_value always go forward fail to hold.
-last = raw_atomic64_read((unsafe { core::ptr::addr_of_mut!(last_value) }) as *const __SlateRecord_types_h_197) as u64;
-loop {
-if ret <= last {
-return last;
-}
-if !(!raw_atomic64_try_cmpxchg(unsafe { core::ptr::addr_of_mut!(last_value) }, unsafe { &mut (*(core::ptr::addr_of_mut!(last) as *mut i64)) }, ret as i64)) {
-break;
-}
-}
-ret
+    let mut version: u32 = 0;
+    let mut ret: u64 = 0;
+    let mut last: u64 = 0;
+    let mut flags: u8 = 0;
+    loop {
+        version = pvclock_read_begin(src as *const pvclock_vcpu_time_info);
+        ret = __pvclock_read_cycles(
+            src as *const pvclock_vcpu_time_info,
+            rdtsc_ordered(),
+        );
+        flags = unsafe { (*src).flags };
+        if !pvclock_read_retry(src as *const pvclock_vcpu_time_info, version) {
+            break;
+        }
+    }
+    if dowd && unlikely!((flags as i32) & PVCLOCK_GUEST_STOPPED != 0) != 0 {
+        unsafe {
+            (*src).flags = (((*src).flags as i32) & !PVCLOCK_GUEST_STOPPED) as u8;
+        }
+        pvclock_touch_watchdogs();
+    }
+    if (unsafe { valid_flags as i32 }) & PVCLOCK_TSC_STABLE_BIT != 0
+        && (flags as i32) & PVCLOCK_TSC_STABLE_BIT != 0 {
+        return ret;
+    }
+    // Assumption here is that last_value, a global accumulator, always goes
+    // forward. If we are less than that, we should not be much smaller.
+    // We assume there is an error margin we're inside, and then the correction
+    // does not sacrifice accuracy.
+    //
+    // For reads: global may have changed between test and return,
+    // but this means someone else updated poked the clock at a later time.
+    // We just need to make sure we are not seeing a backwards event.
+    //
+    // For updates: last_value = ret is not enough, since two vcpus could be
+    // updating at the same time, and one of them could be slightly behind,
+    // making the assumption that last_value always go forward fail to hold.
+    last = raw_atomic64_read(
+        core::ptr::addr_of_mut!(last_value) as *const __SlateRecord_types_h_195,
+    ) as u64;
+    loop {
+        if ret <= last {
+            return last;
+        }
+        if raw_atomic64_try_cmpxchg(
+            core::ptr::addr_of_mut!(last_value),
+            core::ptr::addr_of_mut!(last) as *mut i64,
+            ret as i64,
+        ) {
+            break;
+        }
+    }
+    ret
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn pvclock_clocksource_read(src: *mut pvclock_vcpu_time_info) -> u64 {
-__pvclock_clocksource_read(src, true)
+    __pvclock_clocksource_read(src, true)
 }
 
 #[inline(never)]
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".noinstr.text")]
 extern "C" fn pvclock_clocksource_read_nowd(src: *mut pvclock_vcpu_time_info) -> u64 {
-__pvclock_clocksource_read(src, false)
+    __pvclock_clocksource_read(src, false)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn pvclock_read_wallclock(wall_clock: *mut pvclock_wall_clock, vcpu_time: *mut pvclock_vcpu_time_info, ts: *mut timespec64) {
-let mut version: u32 = 0;
-let mut delta: u64 = 0;
-let mut now: timespec64 = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(now) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-// get wallclock at system boot
-loop {
-version = unsafe { (*wall_clock).version };
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("lfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-// fetch version before time
-// Note: wall_clock->sec is a u32 value, so it can
-// only store dates between 1970 and 2106. To allow
-// times beyond that, we need to create a new hypercall
-// interface with an extended pvclock_wall_clock structure
-// like ARM has.
-now.tv_sec = (unsafe { (*wall_clock).sec }) as i64;
-now.tv_nsec = (unsafe { (*wall_clock).nsec }) as i64;
-loop {
-kcsan_rmb!();
-unsafe {
-core::arch::asm!("lfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-// fetch time before checking version
-if !((unsafe { (*wall_clock).version }) & 1 != 0 || version != unsafe { (*wall_clock).version }) {
-break;
-}
-}
-delta = pvclock_clocksource_read(vcpu_time); // time since system boot
-delta = delta.wrapping_add(now.tv_sec.wrapping_mul(1000000000).wrapping_add(now.tv_nsec) as u64);
-now.tv_nsec = do_div__2!(delta, 1000000000i64) as i64;
-now.tv_sec = delta as i64;
-unsafe { set_normalized_timespec64(ts, now.tv_sec, now.tv_nsec) };
+extern "C" fn pvclock_read_wallclock(
+    wall_clock: *mut pvclock_wall_clock,
+    vcpu_time: *mut pvclock_vcpu_time_info,
+    ts: *mut timespec64,
+) {
+    let mut version: u32 = 0;
+    let mut delta: u64 = 0;
+    let mut now: timespec64 = timespec64::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(now) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    // get wallclock at system boot
+    loop {
+        version = unsafe { (*wall_clock).version };
+        kcsan_rmb!();
+        unsafe {
+            core::arch::asm!("lfence", options(nostack, att_syntax));
+        } // fetch version before time
+        // Note: wall_clock->sec is a u32 value, so it can
+        // only store dates between 1970 and 2106. To allow
+        // times beyond that, we need to create a new hypercall
+        // interface with an extended pvclock_wall_clock structure
+        // like ARM has.
+        now.tv_sec = unsafe { (*wall_clock).sec as i64 };
+        now.tv_nsec = unsafe { (*wall_clock).nsec as i64 };
+        kcsan_rmb!();
+        unsafe {
+            core::arch::asm!("lfence", options(nostack, att_syntax));
+        } // fetch time before checking version
+        if !((unsafe { (*wall_clock).version }) & 1 != 0
+            || version != unsafe { (*wall_clock).version }) {
+            break;
+        }
+    }
+    delta = pvclock_clocksource_read(vcpu_time); // time since system boot
+    delta = delta
+        .wrapping_add(
+            now.tv_sec.wrapping_mul(NSEC_PER_SEC).wrapping_add(now.tv_nsec) as u64,
+        );
+    now.tv_nsec = do_div__2!(delta, NSEC_PER_SEC) as i64;
+    now.tv_sec = delta as i64;
+    unsafe { set_normalized_timespec64(ts, now.tv_sec, now.tv_nsec) };
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn pvclock_set_pvti_cpu0_va(pvti: *mut pvclock_vsyscall_time_info) {
-let mut __v0: i64;
-let __ret_warn_on: i32 = !(!vclock_was_used(2i32)) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("493: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 493b - ., 3; .popsection\n# {0}", const 493 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_pvclock_set_pvti_cpu0_va_1, sym __slate_asm_string_pvclock_set_pvti_cpu0_va_2, const 158 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("494: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 494b - ., 4; .popsection\n# {0}", const 494 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-unsafe {
-pvti_cpu0_va = pvti;
-}
+    let __ret_warn_on: i32 = vclock_was_used(VDSO_CLOCKMODE_PVCLOCK as i32) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "493: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 493b - ., 3; .popsection\n# {0}",
+                const 493i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_pvclock_set_pvti_cpu0_va_0,
+                sym __slate_asm_string_pvclock_set_pvti_cpu0_va_1,
+                const 158i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "494: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 494b - ., 4; .popsection\n# {0}",
+                const 494i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    unsafe {
+        pvti_cpu0_va = pvti;
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.pvclock.pvclock_get_pvti_cpu0_va")]
 extern "C" fn pvclock_get_pvti_cpu0_va() -> *mut pvclock_vsyscall_time_info {
-unsafe { pvti_cpu0_va }
+    unsafe { pvti_cpu0_va }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_pvclock_get_pvti_cpu0_va_495: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> *mut pvclock_vsyscall_time_info>, *mut ()>(Some(pvclock_get_pvti_cpu0_va)) };
+static mut __UNIQUE_ID_addressable_pvclock_get_pvti_cpu0_va_495: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> *mut pvclock_vsyscall_time_info>, *mut ()>(
+        Some(pvclock_get_pvti_cpu0_va),
+    )
+};
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
 
-static __slate_asm_string_pvclock_set_pvti_cpu0_va_1: [u8; 1] = *b"\0";
+static __slate_asm_string_pvclock_set_pvti_cpu0_va_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_pvclock_set_pvti_cpu0_va_2: [u8; 55] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/pvclock.c\0";
+static __slate_asm_string_pvclock_set_pvti_cpu0_va_1: [u8; 55] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/pvclock.c\0";

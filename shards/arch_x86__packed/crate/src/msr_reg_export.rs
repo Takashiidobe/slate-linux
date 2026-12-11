@@ -1131,10 +1131,25 @@ unsafe extern "C" {
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rdmsr_safe_regs_103: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u32) -> i32>>(rdmsr_safe_regs as *const ()) }) };
+static mut __UNIQUE_ID_addressable_rdmsr_safe_regs_103: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u32) -> i32>>(
+            rdmsr_safe_regs as *const (),
+        ),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_wrmsr_safe_regs_104: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32) -> i32>, *mut ()>(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u32) -> i32>>(wrmsr_safe_regs as *const ()) }) };
+static mut __UNIQUE_ID_addressable_wrmsr_safe_regs_104: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u32) -> i32>, *mut ()>(
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u32) -> i32>>(
+            wrmsr_safe_regs as *const (),
+        ),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_rdmsr_safe_regs: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad rdmsr_safe_regs ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_wrmsr_safe_regs: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad wrmsr_safe_regs ; .previous", options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_rdmsr_safe_regs: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad rdmsr_safe_regs ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_wrmsr_safe_regs: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad wrmsr_safe_regs ; .previous",
+    options(att_syntax),
+);

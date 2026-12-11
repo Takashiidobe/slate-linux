@@ -617,7 +617,6 @@
 //! any type of integer. It is up to the host-dependent OSL to cast the
 //! native thread ID type to a u64 (in acpi_os_get_thread_id).
 //! For values, see Producer/Consumer above
-//! Physical Address
 //! The maximum expected number of CSI-2 data lanes.
 //!
 //! This number is not expected to ever have to be equal to or greater than the
@@ -2364,7 +2363,6 @@
 // C99, but this is not for any technical reason. Work around the
 // limitation.
 // Fixed by ACPI spec
-// Physical Address
 // DWORD 5
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
@@ -2382,21 +2380,42 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
+const ACPI_EBDA_PTR_LOCATION: i32 = 0x0000040ei32;
+
+const ACPI_EBDA_WINDOW_SIZE: i32 = 1024i32;
+
+const ACPI_HI_RSDP_WINDOW_BASE: i32 = 0x000e0000i32;
+
+const ACPI_HI_RSDP_WINDOW_SIZE: i32 = 0x00020000i32;
+
+const ACPI_RSDP_CHECKSUM_LENGTH: i32 = 20i32;
+
+const ACPI_RSDP_SCAN_STEP: i32 = 16i32;
+
+const ACPI_RSDP_XCHECKSUM_LENGTH: i32 = 36i32;
+
 macro_rules! ACPI_VALIDATE_RSDP_SIG {
-($a:expr) => {
-(unsafe { strncmp(ACPI_CAST_PTR!(i8, $a) as *const i8, c"RSD PTR ".as_ptr(), (if (core::mem::size_of::<[i8; 8]>() as u64) < 8 { 4i32 } else { 8i32 }) as u64) }) == 0
-};
+    ($a:expr) => {
+        !((unsafe {
+            strncmp(
+                ACPI_CAST_PTR!(i8, $a) as *const i8,
+                c"RSD PTR ".as_ptr(),
+                (if (core::mem::size_of::<[i8; 8]>() as u64) < 8 { 4i32 } else { 8i32 })
+                    as u64,
+            )
+        }) != 0)
+    };
 }
 
 macro_rules! debug_putstr {
-($__x:expr) => {
-unsafe { __putstr(($__x) as *const i8) };
-};
+    ($__x:expr) => {
+        unsafe { __putstr(($__x) as *const i8) };
+    };
 }
 
 unsafe extern "C" {
@@ -2407,7 +2426,12 @@ unsafe extern "C" {
     fn efi_get_type(arg0: *mut boot_params) -> u32;
     fn efi_get_system_table(arg0: *mut boot_params) -> u64;
     fn efi_get_conf_table(arg0: *mut boot_params, arg1: *mut u64, arg2: *mut u32) -> i32;
-    fn efi_find_vendor_table(arg0: *mut boot_params, arg1: u64, arg2: u32, arg3: __SlateRecord_uuid_h_17) -> u64;
+    fn efi_find_vendor_table(
+        arg0: *mut boot_params,
+        arg1: u64,
+        arg2: u32,
+        arg3: __SlateRecord_uuid_h_15,
+    ) -> u64;
     fn error(arg0: *mut i8);
 }
 
@@ -2456,7 +2480,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -2474,10 +2497,9 @@ struct screen_info {
 // Frame buffer base is 64-bit
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_17 {
+struct __SlateRecord_uuid_h_15 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -2488,7 +2510,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2503,7 +2524,6 @@ struct apm_bios_info {
     cseg_16_len: u16,
     dseg_len: u16,
 }
-
 
 // max number of signatures to store
 #[repr(C, packed)]
@@ -2529,7 +2549,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct edd_info {
@@ -2542,7 +2561,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_edd_h_87 {
@@ -2554,7 +2572,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -2562,7 +2579,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2574,13 +2590,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2588,20 +2602,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2618,7 +2629,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -2628,7 +2638,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2641,7 +2650,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -2651,14 +2659,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2667,14 +2673,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2683,7 +2687,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -2691,7 +2694,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2703,14 +2705,12 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
     reserved1: u64,
     reserved2: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2721,13 +2721,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2773,14 +2771,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2790,7 +2786,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2804,7 +2799,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -2848,7 +2842,6 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_table_rsdp {
@@ -2863,7 +2856,6 @@ struct acpi_table_rsdp {
     reserved: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_vector {
@@ -2871,148 +2863,220 @@ struct mem_vector {
     size: u64,
 }
 
+const EFI_TYPE_NONE: u32 = 2;
 
 #[repr(C, align(4))]
 struct __SlateAlign4<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign4<T> {
-}
+unsafe impl<T> Sync for __SlateAlign4<T> {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // Longest parameter of 'acpi=' is 'copy_dsdt', plus an extra '\0'
 // for termination.
 /// Immovable memory regions representation. Max amount of memory regions is
 /// MAX_NUMNODES*2.
 #[unsafe(no_mangle)]
-static mut immovable_mem: __SlateAlign16<[mem_vector; 128]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut immovable_mem: __SlateAlign16<[mem_vector; 128]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 fn __efi_get_rsdp_addr(cfg_tbl_pa: u64, cfg_tbl_len: u32) -> u64 {
-let mut __slate_compound_0: __SlateAlign4<__SlateRecord_uuid_h_17> = unsafe { core::mem::zeroed() };
-let mut __slate_compound_1: __SlateAlign4<__SlateRecord_uuid_h_17> = unsafe { core::mem::zeroed() };
-let mut rsdp_addr: u64 = 0;
-// Search EFI system tables for RSDP. Preferred is ACPI_20_TABLE_GUID to
-// ACPI_TABLE_GUID because it has more features.
-rsdp_addr = unsafe { efi_find_vendor_table(boot_params_ptr, cfg_tbl_pa, cfg_tbl_len, *{
-__slate_compound_0.0 = __SlateRecord_uuid_h_17 { b: [113u8, 232u8, 104u8, 136u8, 241u8, 228u8, 211u8, 17u8, 188, 34, 0, 128, 199, 60, 136, 129] };
-core::ptr::addr_of_mut!(__slate_compound_0.0)
-}) };
-if rsdp_addr != 0 {
-return rsdp_addr;
-}
-// No ACPI_20_TABLE_GUID found, fallback to ACPI_TABLE_GUID.
-rsdp_addr = unsafe { efi_find_vendor_table(boot_params_ptr, cfg_tbl_pa, cfg_tbl_len, *{
-__slate_compound_1.0 = __SlateRecord_uuid_h_17 { b: [48u8, 45u8, 157u8, 235u8, 136u8, 45u8, 211u8, 17u8, 154, 22, 0, 144, 39, 63, 193, 77] };
-core::ptr::addr_of_mut!(__slate_compound_1.0)
-}) };
-if rsdp_addr != 0 {
-return rsdp_addr;
-}
-debug_putstr!(c"Error getting RSDP address.\n".as_ptr() as *mut i8);
-0
+    let mut __slate_compound_0: __SlateAlign4<__SlateRecord_uuid_h_15> = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_1: __SlateAlign4<__SlateRecord_uuid_h_15> = unsafe {
+        core::mem::zeroed()
+    };
+    let ret: i32 = 0;
+    // Search EFI system tables for RSDP. Preferred is ACPI_20_TABLE_GUID to
+    // ACPI_TABLE_GUID because it has more features.
+    let mut rsdp_addr: u64 = unsafe {
+        efi_find_vendor_table(
+            boot_params_ptr,
+            cfg_tbl_pa,
+            cfg_tbl_len,
+            *{
+                __slate_compound_0.0 = __SlateRecord_uuid_h_15 {
+                    b: [
+                        (0x8868e871u32 & 0xffu32) as u8,
+                        (0x8868e871u32 >> 8i32 & 0xff) as u8,
+                        (0x8868e871u32 >> 16i32 & 0xff) as u8,
+                        (0x8868e871u32 >> 24i32 & 0xff) as u8,
+                        (0xe4f1i32 & 0xffi32) as u8,
+                        (0xe4f1i32 >> 8i32 & 0xff) as u8,
+                        (0x11d3i32 & 0xffi32) as u8,
+                        (0x11d3i32 >> 8i32 & 0xff) as u8,
+                        188,
+                        0x22,
+                        0x00,
+                        128,
+                        199,
+                        0x3c,
+                        136,
+                        129,
+                    ],
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0.0)
+            },
+        )
+    };
+    if rsdp_addr != 0 {
+        return rsdp_addr as u64;
+    }
+    // No ACPI_20_TABLE_GUID found, fallback to ACPI_TABLE_GUID.
+    rsdp_addr = unsafe {
+        efi_find_vendor_table(
+            boot_params_ptr,
+            cfg_tbl_pa,
+            cfg_tbl_len,
+            *{
+                __slate_compound_1.0 = __SlateRecord_uuid_h_15 {
+                    b: [
+                        (0xeb9d2d30u32 & 0xffu32) as u8,
+                        (0xeb9d2d30u32 >> 8i32 & 0xff) as u8,
+                        (0xeb9d2d30u32 >> 16i32 & 0xff) as u8,
+                        (0xeb9d2d30u32 >> 24i32 & 0xff) as u8,
+                        (0x2d88i32 & 0xffi32) as u8,
+                        (0x2d88i32 >> 8i32 & 0xff) as u8,
+                        (0x11d3i32 & 0xffi32) as u8,
+                        (0x11d3i32 >> 8i32 & 0xff) as u8,
+                        154,
+                        0x16,
+                        0x00,
+                        144,
+                        0x27,
+                        0x3f,
+                        193,
+                        0x4d,
+                    ],
+                };
+                core::ptr::addr_of_mut!(__slate_compound_1.0)
+            },
+        )
+    };
+    if rsdp_addr != 0 {
+        return rsdp_addr as u64;
+    }
+    debug_putstr!(c"Error getting RSDP address.\n".as_ptr() as *mut i8);
+    0
 }
 
 fn efi_get_rsdp_addr() -> u64 {
-let mut cfg_tbl_pa: u64 = 0;
-let mut cfg_tbl_len: u32 = 0;
-let mut systab_pa: u64 = 0;
-let et: u32 = unsafe { efi_get_type(boot_params_ptr) };
-let mut ret: i32 = 0;
-if (et as u32) == 2 {
-return 0;
-}
-systab_pa = unsafe { efi_get_system_table(boot_params_ptr) };
-if systab_pa == 0 {
-unsafe { error(c"EFI support advertised, but unable to locate system table.".as_ptr() as *mut i8) };
-unsafe { core::hint::unreachable_unchecked() };
-}
-ret = unsafe { efi_get_conf_table(boot_params_ptr, core::ptr::addr_of_mut!(cfg_tbl_pa), core::ptr::addr_of_mut!(cfg_tbl_len)) };
-if ret != 0 || cfg_tbl_pa == 0 {
-unsafe { error(c"EFI config table not found.".as_ptr() as *mut i8) };
-unsafe { core::hint::unreachable_unchecked() };
-}
-__efi_get_rsdp_addr(cfg_tbl_pa, cfg_tbl_len)
+    let mut cfg_tbl_pa: u64 = 0;
+    let mut cfg_tbl_len: u32 = 0;
+    let nr_tables: u32 = 0;
+    let et: u32 = unsafe { efi_get_type(boot_params_ptr) };
+    if et == EFI_TYPE_NONE {
+        return 0;
+    }
+    let systab_pa: u64 = unsafe { efi_get_system_table(boot_params_ptr) };
+    if systab_pa == 0 {
+        unsafe {
+            error(
+                c"EFI support advertised, but unable to locate system table.".as_ptr()
+                    as *mut i8,
+            )
+        };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let ret: i32 = unsafe {
+        efi_get_conf_table(
+            boot_params_ptr,
+            core::ptr::addr_of_mut!(cfg_tbl_pa),
+            core::ptr::addr_of_mut!(cfg_tbl_len),
+        )
+    };
+    if ret != 0 || cfg_tbl_pa == 0 {
+        unsafe { error(c"EFI config table not found.".as_ptr() as *mut i8) };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __efi_get_rsdp_addr(cfg_tbl_pa, cfg_tbl_len)
 }
 
 fn compute_checksum(mut buffer: *mut u8, length: u32) -> u8 {
-let end: *mut u8 = unsafe { buffer.add(length as usize) };
-let mut sum: u8 = 0;
-while buffer < end {
-let __v0: *mut u8 = buffer;
-buffer = unsafe { __v0.add(1) };
-let __v2: u8 = unsafe { *__v0 };
-sum = ((sum as i32) + (__v2 as i32)) as u8;
-}
-sum
+    let end: *mut u8 = unsafe { buffer.add(length as usize) };
+    let mut sum: u8 = 0;
+    while buffer < end {
+        let __v0: *mut u8 = buffer;
+        buffer = unsafe { __v0.add(1) };
+        sum = ((sum as i32) + unsafe { *__v0 as i32 }) as u8;
+    }
+    sum
 }
 
 /// Search a block of memory for the RSDP signature.
 fn scan_mem_for_rsdp(start: *mut u8, length: u32) -> *mut u8 {
-let mut rsdp: *mut acpi_table_rsdp = unsafe { core::mem::zeroed() };
-let mut address: *mut u8 = unsafe { core::mem::zeroed() };
-let end: *mut u8 = unsafe { start.add(length as usize) };
-// Search from given start address for the requested length
-address = start;
-while address < end {
-// Both RSDP signature and checksum must be correct.
-// Note: Sometimes there exists more than one RSDP in memory;
-// the valid RSDP has a valid checksum, all others have an
-// invalid checksum.
-rsdp = address as *mut acpi_table_rsdp;
-// BAD Signature
-if ACPI_VALIDATE_RSDP_SIG!(unsafe { core::ptr::addr_of_mut!((*rsdp).signature) as *mut i8 }) {
-// Check the standard checksum
-if compute_checksum(rsdp as *mut u8, 20u32) == 0 {
-// Check extended checksum if table version >= 2
-let __v1: bool = ((unsafe { (*rsdp).revision }) as i32) >= 2 && compute_checksum(rsdp as *mut u8, 36u32) != 0;
-if !__v1 {
-// Signature and checksum valid, we have found a real RSDP
-return address;
-}
-}
-}
-let __v2: *mut u8 = address;
-address = unsafe { __v2.add(16) };
-}
-core::ptr::null_mut::<u8>()
+    let end: *mut u8 = unsafe { start.add(length as usize) };
+    // Search from given start address for the requested length
+    let mut address: *mut u8 = start;
+    while address < end {
+        // Both RSDP signature and checksum must be correct.
+        // Note: Sometimes there exists more than one RSDP in memory;
+        // the valid RSDP has a valid checksum, all others have an
+        // invalid checksum.
+        let rsdp: *mut acpi_table_rsdp = address as *mut acpi_table_rsdp;
+        // BAD Signature
+        if unsafe {
+            ACPI_VALIDATE_RSDP_SIG!(
+                core::ptr::addr_of_mut!((*rsdp).signature) as *mut i8
+            )
+        } {
+            // Check the standard checksum
+            if compute_checksum(rsdp as *mut u8, ACPI_RSDP_CHECKSUM_LENGTH as u32) == 0 {
+                // Check extended checksum if table version >= 2
+                if !((unsafe { (*rsdp).revision as i32 }) >= 2
+                    && compute_checksum(
+                        rsdp as *mut u8,
+                        ACPI_RSDP_XCHECKSUM_LENGTH as u32,
+                    ) != 0) {
+                    // Signature and checksum valid, we have found a real RSDP
+                    return address;
+                }
+            }
+        }
+        address = unsafe { address.offset(ACPI_RSDP_SCAN_STEP as isize) };
+    }
+    core::ptr::null_mut::<u8>()
 }
 
 /// Search RSDP address in EBDA.
 fn bios_get_rsdp_addr() -> u64 {
-let mut address: u64 = 0;
-let mut rsdp: *mut u8 = unsafe { core::mem::zeroed() };
-// Get the location of the Extended BIOS Data Area (EBDA)
-address = (unsafe { *(1038i32 as *mut u16) }) as u64;
-address <<= 4i32;
-// Search EBDA paragraphs (EBDA is required to be a minimum of
-// 1K length)
-if address > 1024 {
-rsdp = scan_mem_for_rsdp(address as *mut u8, 1024u32);
-if !rsdp.is_null() {
-return rsdp as u64;
-}
-}
-// Search upper memory: 16-byte boundaries in E0000h-FFFFFh
-rsdp = scan_mem_for_rsdp(917504i32 as *mut u8, 131072u32);
-if !rsdp.is_null() {
-return rsdp as u64;
-}
-0
+    let mut rsdp: *mut u8 = core::ptr::null_mut();
+    // Get the location of the Extended BIOS Data Area (EBDA)
+    let mut address: u64 = unsafe { *(ACPI_EBDA_PTR_LOCATION as *mut u16) as u64 };
+    address <<= 4i32;
+    // Search EBDA paragraphs (EBDA is required to be a minimum of
+    // 1K length)
+    if address > 0x400 {
+        rsdp = scan_mem_for_rsdp(address as *mut u8, ACPI_EBDA_WINDOW_SIZE as u32);
+        if !rsdp.is_null() {
+            return (rsdp as u64) as u64;
+        }
+    }
+    // Search upper memory: 16-byte boundaries in E0000h-FFFFFh
+    rsdp = scan_mem_for_rsdp(
+        ACPI_HI_RSDP_WINDOW_BASE as *mut u8,
+        ACPI_HI_RSDP_WINDOW_SIZE as u32,
+    );
+    if !rsdp.is_null() {
+        return (rsdp as u64) as u64;
+    }
+    0
 }
 
 /// Return RSDP address on success, otherwise 0.
 #[unsafe(no_mangle)]
 extern "C" fn get_rsdp_addr() -> u64 {
-let mut pa: u64 = unsafe { (*boot_params_ptr).acpi_rsdp_addr };
-if pa == 0 {
-pa = efi_get_rsdp_addr();
-}
-if pa == 0 {
-pa = bios_get_rsdp_addr();
-}
-pa
+    let mut pa: u64 = unsafe { (*boot_params_ptr).acpi_rsdp_addr };
+    if pa == 0 {
+        pa = efi_get_rsdp_addr();
+    }
+    if pa == 0 {
+        pa = bios_get_rsdp_addr();
+    }
+    pa
 }

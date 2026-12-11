@@ -1,7 +1,7 @@
 {
   "units": [
     {
-      "file": "arch/x86/kernel/asm-offsets.c",
+      "file": "../arch/x86/kernel/asm-offsets.c",
       "module": null
     }
   ],

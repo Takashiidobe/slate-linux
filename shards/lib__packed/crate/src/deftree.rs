@@ -496,26 +496,68 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-macro_rules! __constant_bitrev32 {
-($x:expr) => {
-{
-let mut __v: u32;
-let mut __v2: u32 = $x;
-__v2 = __v2 >> 16i32 | __v2 << 16i32;
-__v2 = (__v2 & 4278255360) >> 8i32 | (__v2 & 16711935) << 8i32;
-__v2 = (__v2 & 4042322160) >> 4i32 | (__v2 & 252645135) << 4i32;
-__v2 = (__v2 & 3435973836) >> 2i32 | (__v2 & 858993459) << 2i32;
-__v2 = (__v2 & 2863311530) >> 1i32 | (__v2 & 1431655765) << 1i32;
-__v = __v2;
-__v
+const BL_CODES: i32 = 19i32;
+
+const D_CODES: i32 = 30i32;
+
+const END_BLOCK: i32 = 256i32;
+
+macro_rules! HEAP_SIZE {
+    () => {
+        2i32.wrapping_mul(256i32.wrapping_add(1i32).wrapping_add(29)).wrapping_add(1)
+    };
 }
-};
+
+const LENGTH_CODES: i32 = 29i32;
+
+const LITERALS: i32 = 256i32;
+
+macro_rules! L_CODES {
+    () => {
+        256i32.wrapping_add(1i32).wrapping_add(29)
+    };
+}
+
+const MAX_BITS: i32 = 15i32;
+
+const REPZ_11_138: i32 = 18i32;
+
+const REPZ_3_10: i32 = 17i32;
+
+const REP_3_6: i32 = 16i32;
+
+const SMALLEST: i32 = 1i32;
+
+const Z_ASCII: i32 = 1i32;
+
+const Z_BINARY: i32 = 0i32;
+
+const Z_UNKNOWN: i32 = 2i32;
+
+macro_rules! __constant_bitrev32 {
+    ($x:expr) => {
+        {
+            let mut __v: u32;
+            let mut ___x: u32 = $x;
+            ___x = ___x >> 16i32 | ___x << 16i32;
+            ___x = (___x & (0xff00ff00u64 as u32)) >> 8i32
+                | (___x & (0x00ff00ffu64 as u32)) << 8i32;
+            ___x = (___x & (0xf0f0f0f0u64 as u32)) >> 4i32
+                | (___x & (0x0f0f0f0fu64 as u32)) << 4i32;
+            ___x = (___x & (0xccccccccu64 as u32)) >> 2i32
+                | (___x & (0x33333333u64 as u32)) << 2i32;
+            ___x = (___x & (0xaaaaaaaau64 as u32)) >> 1i32
+                | (___x & (0x55555555u64 as u32)) << 1i32;
+            __v = ___x;
+            __v
+        }
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -540,252 +582,292 @@ statically_true!((($ux) as i64) >= 0)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__3 {
-($ux:expr) => {
-if is_signed_type__3!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u8>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__3!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u8>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok__3 {
-($ux:expr, $uy:expr) => {
-__sign_use__3!($ux) & __sign_use__3!($uy)
-};
-}
-
-macro_rules! bitrev32 {
-($x:expr) => {
-{
-let mut __v: u32;
-let __v2: u32 = $x;
-let __v3: u32 = if unsafe { __slate_intrinsic_1c5364fcd9da51fe(__v2) } {
-__constant_bitrev32!(__v2)
-} else {
-generic___bitrev32(__v2)
-};
-__v = __v3;
-__v
-}
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__3!($ux) & __sign_use__3!($uy)
+    };
 }
 
 macro_rules! d_code {
-($dist:expr) => {
-if ($dist) < 256 { (unsafe { dist_code.0[($dist) as usize] }) as i32 } else { (unsafe { dist_code.0[256u32.wrapping_add(($dist) >> 7i32) as usize] }) as i32 }
-};
+    ($dist:expr) => {
+        unsafe {
+            if ($dist) < 256 {
+                dist_code.0[($dist) as usize] as i32
+            } else {
+                dist_code.0[256u32.wrapping_add(($dist) >> 7i32) as usize] as i32
+            }
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__3 {
-() => {
-((1i32.wrapping_neg() as u8) as i32) < 1
-};
+    () => {
+        ((1i32.wrapping_neg() as u8) as i32) < ((1i32 as u8) as i32)
+    };
 }
 
 /// Remove the smallest element from the heap and recreate the heap with
 /// one less element. Updates heap and heap_len.
 macro_rules! pqremove {
-($s:expr, $tree:expr, $top:expr) => {
-$top = unsafe { *((*$s).heap.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) };
-let __v: *mut deflate_state = $s;
-let __v2: i32 = unsafe { (*__v).heap_len };
-unsafe {
-(*__v).heap_len = __v2.wrapping_sub(1);
-}
-unsafe {
-*((*$s).heap.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) = *((*$s).heap.as_mut_ptr() as *mut i32).wrapping_offset(__v2 as isize);
-}
-pqdownheap($s, $tree, 1i32);
-};
+    ($s:expr, $tree:expr, $top:expr) => {
+        $top = unsafe { *(*$s).heap.as_mut_ptr().wrapping_offset(1 as isize) };
+        let __v: *mut deflate_state = $s;
+        let __v2: i32 = unsafe { (*__v).heap_len };
+        unsafe {
+            (*__v).heap_len = __v2.wrapping_sub(1);
+            *(*$s).heap.as_mut_ptr().wrapping_offset(1 as isize) = *(*$s).heap
+                .as_mut_ptr()
+                .wrapping_offset(__v2 as isize);
+        }
+        pqdownheap($s, $tree, 1i32);
+    };
 }
 
 /// Output a byte on the stream.
 /// IN assertion: there is enough room in pending_buf.
 macro_rules! put_byte {
-($s:expr, $c:expr) => {
-let __v: *mut deflate_state = $s;
-let __v2: i32 = unsafe { (*__v).pending };
-unsafe {
-(*__v).pending = __v2.wrapping_add(1);
+    ($s:expr, $c:expr) => {
+        let __v: u8 = $c;
+        let __v2: *mut u8 = unsafe { (*$s).pending_buf };
+        let __v3: *mut deflate_state = $s;
+        let __v4: i32 = unsafe { (*__v3).pending };
+        unsafe {
+            (*__v3).pending = __v4.wrapping_add(1);
+            *__v2.wrapping_offset(__v4 as isize) = __v;
+        }
+    };
 }
-unsafe {
-*unsafe { (*$s).pending_buf }.wrapping_offset(__v2 as isize) = $c;
+
+/// Output a byte on the stream.
+/// IN assertion: there is enough room in pending_buf.
+macro_rules! put_byte__2 {
+    ($s:expr, $c:expr) => {
+        let __v: *mut u8 = unsafe { (*$s).pending_buf };
+        let __v2: *mut deflate_state = $s;
+        let __v3: i32 = unsafe { (*__v2).pending };
+        unsafe {
+            (*__v2).pending = __v3.wrapping_add(1);
+            *__v.wrapping_offset(__v3 as isize) = $c;
+        }
+    };
 }
-};
+
+/// Output a short LSB first on the stream.
+/// IN assertion: there is enough room in pendingBuf.
+macro_rules! put_short__2 {
+    ($s:expr, $w:expr) => {
+        put_byte__2!($s, ((($w) as i32) & 0xff) as u8);
+        put_byte__2!($s, (((($w) as u16) as i32) >> 8i32) as u8);
+    };
 }
 
 /// Output a short LSB first on the stream.
 /// IN assertion: there is enough room in pendingBuf.
 macro_rules! put_short {
-($s:expr, $w:expr) => {
-put_byte!($s, ((($w) as i32) & 255) as u8);
-put_byte!($s, (((($w) as u16) as i32) >> 8i32) as u8);
-};
-}
-
-macro_rules! send_bits__2 {
-($s:expr, $value:expr, $length:expr) => {
-let len: i32 = ($length) as i32;
-if (unsafe { (*$s).bi_valid }) > (16u64.wrapping_mul(core::mem::size_of::<u8>() as u64) as i32).wrapping_sub(len) {
-let val: i32 = ($value) as i32;
-let __v: *mut deflate_state = $s;
-let __v2: u16 = unsafe { (*__v).bi_buf };
-let __v3: u16 = ((__v2 as i32) | val << unsafe { (*$s).bi_valid }) as u16;
-unsafe {
-(*__v).bi_buf = __v3;
-}
-put_short!($s, unsafe { (*$s).bi_buf });
-unsafe {
-(*$s).bi_buf = (((val as u16) as i32) >> 16u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub((*$s).bi_valid as u64)) as u16;
-}
-let __v4: *mut deflate_state = $s;
-unsafe {
-(*__v4).bi_valid = ((*__v4).bi_valid as u64).wrapping_add((len as u64).wrapping_sub(16u64.wrapping_mul(core::mem::size_of::<u8>() as u64))) as i32;
-}
-} else {
-let __v7: *mut deflate_state = $s;
-let __v8: u16 = unsafe { (*__v7).bi_buf };
-let __v9: u16 = ((__v8 as i32) | (($value) as i32) << unsafe { (*$s).bi_valid }) as u16;
-unsafe {
-(*__v7).bi_buf = __v9;
-}
-let __v10: *mut deflate_state = $s;
-let __v11: i32 = unsafe { (*__v10).bi_valid };
-unsafe {
-(*__v10).bi_valid = __v11.wrapping_add(len);
-}
-}
-};
+    ($s:expr, $w:expr) => {
+        put_byte!($s, ((($w) as i32) & 0xff) as u8);
+        put_byte!($s, (((($w) as u16) as i32) >> 8i32) as u8);
+    };
 }
 
 macro_rules! send_bits__3 {
-($s:expr, $value:expr, $length:expr) => {
-let len: i32 = $length;
-if (unsafe { (*$s).bi_valid }) > (16u64.wrapping_mul(core::mem::size_of::<u8>() as u64) as i32).wrapping_sub(len) {
-let val: i32 = ($value) as i32;
-let __v: *mut deflate_state = $s;
-let __v2: u16 = unsafe { (*__v).bi_buf };
-let __v3: u16 = ((__v2 as i32) | val << unsafe { (*$s).bi_valid }) as u16;
-unsafe {
-(*__v).bi_buf = __v3;
-}
-put_short!($s, unsafe { (*$s).bi_buf });
-unsafe {
-(*$s).bi_buf = (((val as u16) as i32) >> 16u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub((*$s).bi_valid as u64)) as u16;
-}
-let __v4: *mut deflate_state = $s;
-unsafe {
-(*__v4).bi_valid = ((*__v4).bi_valid as u64).wrapping_add((len as u64).wrapping_sub(16u64.wrapping_mul(core::mem::size_of::<u8>() as u64))) as i32;
-}
-} else {
-let __v7: *mut deflate_state = $s;
-let __v8: u16 = unsafe { (*__v7).bi_buf };
-let __v9: u16 = (((__v8 as i32) as u32) | ($value) << unsafe { (*$s).bi_valid }) as u16;
-unsafe {
-(*__v7).bi_buf = __v9;
-}
-let __v10: *mut deflate_state = $s;
-let __v11: i32 = unsafe { (*__v10).bi_valid };
-unsafe {
-(*__v10).bi_valid = __v11.wrapping_add(len);
-}
-}
-};
+    ($s:expr, $value:expr, $length:expr) => {
+        let len: i32 = $length;
+        if (unsafe { (*$s).bi_valid })
+            > ((8i32.wrapping_mul(2i32) as u64)
+                    .wrapping_mul(core::mem::size_of::<u8>() as u64) as i32)
+                .wrapping_sub(len) {
+            let val: i32 = ($value) as i32;
+            unsafe {
+                (*$s).bi_buf = (((*$s).bi_buf as i32) | val << (*$s).bi_valid) as u16;
+                put_short!($s, (*$s).bi_buf);
+                (*$s).bi_buf = (((val as u16) as i32)
+                    >> (8i32.wrapping_mul(2i32) as u64)
+                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                        .wrapping_sub((*$s).bi_valid as u64)) as u16;
+                (*$s).bi_valid = ((*$s).bi_valid as u64)
+                    .wrapping_add(
+                        (len as u64)
+                            .wrapping_sub(
+                                (8i32.wrapping_mul(2i32) as u64)
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64),
+                            ),
+                    ) as i32;
+            }
+        } else {
+            unsafe {
+                (*$s).bi_buf = (((*$s).bi_buf as i32)
+                    | (($value) as i32) << (*$s).bi_valid) as u16;
+                (*$s).bi_valid = (*$s).bi_valid.wrapping_add(len);
+            }
+        }
+    };
 }
 
 macro_rules! send_bits {
-($s:expr, $value:expr, $length:expr) => {
-let len: i32 = $length;
-if (unsafe { (*$s).bi_valid }) > (16u64.wrapping_mul(core::mem::size_of::<u8>() as u64) as i32).wrapping_sub(len) {
-let val: i32 = $value;
-let __v: *mut deflate_state = $s;
-let __v2: u16 = unsafe { (*__v).bi_buf };
-let __v3: u16 = ((__v2 as i32) | val << unsafe { (*$s).bi_valid }) as u16;
-unsafe {
-(*__v).bi_buf = __v3;
+    ($s:expr, $value:expr, $length:expr) => {
+        let len: i32 = $length;
+        if (unsafe { (*$s).bi_valid })
+            > ((8i32.wrapping_mul(2i32) as u64)
+                    .wrapping_mul(core::mem::size_of::<u8>() as u64) as i32)
+                .wrapping_sub(len) {
+            let val: i32 = $value;
+            unsafe {
+                (*$s).bi_buf = (((*$s).bi_buf as i32) | val << (*$s).bi_valid) as u16;
+                put_short!($s, (*$s).bi_buf);
+                (*$s).bi_buf = (((val as u16) as i32)
+                    >> (8i32.wrapping_mul(2i32) as u64)
+                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                        .wrapping_sub((*$s).bi_valid as u64)) as u16;
+                (*$s).bi_valid = ((*$s).bi_valid as u64)
+                    .wrapping_add(
+                        (len as u64)
+                            .wrapping_sub(
+                                (8i32.wrapping_mul(2i32) as u64)
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64),
+                            ),
+                    ) as i32;
+            }
+        } else {
+            unsafe {
+                (*$s).bi_buf = (((*$s).bi_buf as i32) | ($value) << (*$s).bi_valid)
+                    as u16;
+                (*$s).bi_valid = (*$s).bi_valid.wrapping_add(len);
+            }
+        }
+    };
 }
-put_short!($s, unsafe { (*$s).bi_buf });
-unsafe {
-(*$s).bi_buf = (((val as u16) as i32) >> 16u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub((*$s).bi_valid as u64)) as u16;
-}
-let __v4: *mut deflate_state = $s;
-unsafe {
-(*__v4).bi_valid = ((*__v4).bi_valid as u64).wrapping_add((len as u64).wrapping_sub(16u64.wrapping_mul(core::mem::size_of::<u8>() as u64))) as i32;
-}
-} else {
-let __v7: *mut deflate_state = $s;
-let __v8: u16 = unsafe { (*__v7).bi_buf };
-let __v9: u16 = ((__v8 as i32) | ($value) << unsafe { (*$s).bi_valid }) as u16;
-unsafe {
-(*__v7).bi_buf = __v9;
-}
-let __v10: *mut deflate_state = $s;
-let __v11: i32 = unsafe { (*__v10).bi_valid };
-unsafe {
-(*__v10).bi_valid = __v11.wrapping_add(len);
-}
-}
-};
+
+macro_rules! send_bits__2 {
+    ($s:expr, $value:expr, $length:expr) => {
+        let len: i32 = ($length) as i32;
+        if (unsafe { (*$s).bi_valid })
+            > ((8i32.wrapping_mul(2i32) as u64)
+                    .wrapping_mul(core::mem::size_of::<u8>() as u64) as i32)
+                .wrapping_sub(len) {
+            let val: i32 = ($value) as i32;
+            unsafe {
+                (*$s).bi_buf = (((*$s).bi_buf as i32) | val << (*$s).bi_valid) as u16;
+                put_short!($s, (*$s).bi_buf);
+                (*$s).bi_buf = (((val as u16) as i32)
+                    >> (8i32.wrapping_mul(2i32) as u64)
+                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                        .wrapping_sub((*$s).bi_valid as u64)) as u16;
+                (*$s).bi_valid = ((*$s).bi_valid as u64)
+                    .wrapping_add(
+                        (len as u64)
+                            .wrapping_sub(
+                                (8i32.wrapping_mul(2i32) as u64)
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64),
+                            ),
+                    ) as i32;
+            }
+        } else {
+            unsafe {
+                (*$s).bi_buf = (((*$s).bi_buf as i32)
+                    | (($value) as i32) << (*$s).bi_valid) as u16;
+                (*$s).bi_valid = (*$s).bi_valid.wrapping_add(len);
+            }
+        }
+    };
 }
 
 macro_rules! send_bits__4 {
-($s:expr, $value:expr, $length:expr) => {
-let len: i32 = $length;
-if (unsafe { (*$s).bi_valid }) > (16u64.wrapping_mul(core::mem::size_of::<u8>() as u64) as i32).wrapping_sub(len) {
-let val: i32 = ($value) as i32;
-let __v: *mut deflate_state = $s;
-let __v2: u16 = unsafe { (*__v).bi_buf };
-let __v3: u16 = ((__v2 as i32) | val << unsafe { (*$s).bi_valid }) as u16;
-unsafe {
-(*__v).bi_buf = __v3;
-}
-put_short!($s, unsafe { (*$s).bi_buf });
-unsafe {
-(*$s).bi_buf = (((val as u16) as i32) >> 16u64.wrapping_mul(core::mem::size_of::<u8>() as u64).wrapping_sub((*$s).bi_valid as u64)) as u16;
-}
-let __v4: *mut deflate_state = $s;
-unsafe {
-(*__v4).bi_valid = ((*__v4).bi_valid as u64).wrapping_add((len as u64).wrapping_sub(16u64.wrapping_mul(core::mem::size_of::<u8>() as u64))) as i32;
-}
-} else {
-let __v7: *mut deflate_state = $s;
-let __v8: u16 = unsafe { (*__v7).bi_buf };
-let __v9: u16 = ((__v8 as i32) | (($value) as i32) << unsafe { (*$s).bi_valid }) as u16;
-unsafe {
-(*__v7).bi_buf = __v9;
-}
-let __v10: *mut deflate_state = $s;
-let __v11: i32 = unsafe { (*__v10).bi_valid };
-unsafe {
-(*__v10).bi_valid = __v11.wrapping_add(len);
-}
-}
-};
+    ($s:expr, $value:expr, $length:expr) => {
+        let len: i32 = $length;
+        if (unsafe { (*$s).bi_valid })
+            > ((8i32.wrapping_mul(2i32) as u64)
+                    .wrapping_mul(core::mem::size_of::<u8>() as u64) as i32)
+                .wrapping_sub(len) {
+            let val: i32 = ($value) as i32;
+            unsafe {
+                (*$s).bi_buf = (((*$s).bi_buf as i32) | val << (*$s).bi_valid) as u16;
+                put_short!($s, (*$s).bi_buf);
+                (*$s).bi_buf = (((val as u16) as i32)
+                    >> (8i32.wrapping_mul(2i32) as u64)
+                        .wrapping_mul(core::mem::size_of::<u8>() as u64)
+                        .wrapping_sub((*$s).bi_valid as u64)) as u16;
+                (*$s).bi_valid = ((*$s).bi_valid as u64)
+                    .wrapping_add(
+                        (len as u64)
+                            .wrapping_sub(
+                                (8i32.wrapping_mul(2i32) as u64)
+                                    .wrapping_mul(core::mem::size_of::<u8>() as u64),
+                            ),
+                    ) as i32;
+            }
+        } else {
+            unsafe {
+                (*$s).bi_buf = (((*$s).bi_buf as u32) | ($value) << (*$s).bi_valid)
+                    as u16;
+                (*$s).bi_valid = (*$s).bi_valid.wrapping_add(len);
+            }
+        }
+    };
 }
 
 macro_rules! send_code__2 {
-($s:expr, $c:expr, $tree:expr) => {
-send_bits__2!($s, unsafe { (*$tree.wrapping_offset(($c) as isize)).fc.code }, unsafe { (*$tree.wrapping_offset(($c) as isize)).dl.len });
-};
+    ($s:expr, $c:expr, $tree:expr) => {
+        unsafe {
+            send_bits__2!(
+                $s,
+                (*$tree.wrapping_offset(($c) as isize)).fc.code,
+                (*$tree.wrapping_offset(($c) as isize)).dl.len
+            );
+        }
+    };
 }
 
 macro_rules! send_code {
-($s:expr, $c:expr, $tree:expr) => {
-send_bits__2!($s, unsafe { (*($tree.as_mut_ptr() as *mut ct_data_s).wrapping_offset(($c) as isize)).fc.code }, unsafe { (*($tree.as_mut_ptr() as *mut ct_data_s).wrapping_offset(($c) as isize)).dl.len });
-};
+    ($s:expr, $c:expr, $tree:expr) => {
+        unsafe {
+            send_bits__2!(
+                $s,
+                (*$tree.as_mut_ptr().wrapping_offset(($c) as isize)).fc.code,
+                (*$tree.as_mut_ptr().wrapping_offset(($c) as isize)).dl.len
+            );
+        }
+    };
 }
 
 macro_rules! send_code__3 {
-($s:expr, $c:expr, $tree:expr) => {
-send_bits__2!($s, unsafe { $tree[($c) as usize].fc.code }, unsafe { $tree[($c) as usize].dl.len });
-};
+    ($s:expr, $c:expr, $tree:expr) => {
+        unsafe {
+            send_bits__2!($s, $tree[($c) as usize].fc.code, $tree[($c) as usize].dl.len);
+        }
+    };
 }
 
 /// Compares to subtrees, using the tree depth as tie breaker when
 /// the subtrees have equal frequency. This minimizes the worst case length.
 macro_rules! smaller {
-($tree:expr, $n:expr, $m:expr, $depth:expr) => {
-((unsafe { (*$tree.wrapping_offset(($n) as isize)).fc.freq }) as i32) < ((unsafe { (*$tree.wrapping_offset(($m) as isize)).fc.freq }) as i32) || ((unsafe { (*$tree.wrapping_offset(($n) as isize)).fc.freq }) as i32) == ((unsafe { (*$tree.wrapping_offset(($m) as isize)).fc.freq }) as i32) && ((unsafe { *($depth.as_mut_ptr() as *mut u8).wrapping_offset(($n) as isize) }) as i32) <= ((unsafe { *($depth.as_mut_ptr() as *mut u8).wrapping_offset(($m) as isize) }) as i32)
-};
+    ($tree:expr, $n:expr, $m:expr, $depth:expr) => {
+        unsafe {
+            ((*$tree.wrapping_offset(($n) as isize)).fc.freq as i32)
+                < ((*$tree.wrapping_offset(($m) as isize)).fc.freq as i32)
+                || ((*$tree.wrapping_offset(($n) as isize)).fc.freq as i32)
+                    == ((*$tree.wrapping_offset(($m) as isize)).fc.freq as i32)
+                    && (*$depth.as_mut_ptr().wrapping_offset(($n) as isize) as i32)
+                        <= (*$depth.as_mut_ptr().wrapping_offset(($m) as isize) as i32)
+        }
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -794,13 +876,13 @@ macro_rules! smaller {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 unsafe extern "C" {
-    static mut byte_rev_table: [u8; 256];
+    static byte_rev_table: [u8; 256];
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn __compiletime_assert_7();
 }
@@ -814,9 +896,7 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct internal_state {
-}
-
+struct internal_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -835,51 +915,48 @@ struct z_stream_s {
     reserved: u64,
 }
 
-
 #[inline(always)]
 fn generic___bitrev8(byte: u8) -> u8 {
-unsafe { byte_rev_table[(byte as i32) as usize] }
+    unsafe { byte_rev_table[byte as usize] }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_defutil_h_51 {
+union __SlateRecord_defutil_h_43 {
     freq: u16,
     code: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_defutil_h_51_2 {
+union __SlateRecord_defutil_h_47 {
     dad: u16,
     len: u16,
 }
 
-
 #[inline(always)]
 fn generic___bitrev16(x: u16) -> u16 {
-((generic___bitrev8(((x as i32) & 255) as u8) as i32) << 8i32 | (generic___bitrev8(((x as i32) >> 8i32) as u8) as i32)) as u16
+    ((generic___bitrev8(((x as i32) & 0xff) as u8) as i32) << 8i32
+        | (generic___bitrev8(((x as i32) >> 8i32) as u8) as i32)) as u16
 }
 
 #[inline(always)]
 fn generic___bitrev32(x: u32) -> u32 {
-((generic___bitrev16((x & 65535) as u16) as i32) << 16i32 | (generic___bitrev16((x >> 16i32) as u16) as i32)) as u32
+    ((generic___bitrev16((x & 0xffff) as u16) as i32) << 16i32
+        | (generic___bitrev16((x >> 16i32) as u16) as i32)) as u32
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ct_data_s {
-    fc: __SlateRecord_defutil_h_51,
-    dl: __SlateRecord_defutil_h_51_2,
+    fc: __SlateRecord_defutil_h_43,
+    dl: __SlateRecord_defutil_h_47,
 }
-
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -888,7 +965,6 @@ struct tree_desc_s {
     max_code: i32,
     stat_desc: *mut static_tree_desc_s,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -953,44 +1029,40 @@ struct deflate_state {
     bi_valid: i32,
 }
 
-
 fn bi_flush(s: *mut deflate_state) {
-if (unsafe { (*s).bi_valid }) == 16 {
-put_short!(s, unsafe { (*s).bi_buf });
-unsafe {
-(*s).bi_buf = 0;
-}
-unsafe {
-(*s).bi_valid = 0;
-}
-} else {
-if (unsafe { (*s).bi_valid }) >= 8 {
-put_byte!(s, (unsafe { (*s).bi_buf }) as u8);
-unsafe {
-(*s).bi_buf = (((*s).bi_buf as i32) >> 8i32) as u16;
-}
-let __v13: i32 = unsafe { (*s).bi_valid };
-unsafe {
-(*s).bi_valid = __v13.wrapping_sub(8);
-}
-}
-}
+    if (unsafe { (*s).bi_valid }) == 16 {
+        unsafe {
+            put_short!(s, (*s).bi_buf);
+            (*s).bi_buf = 0;
+            (*s).bi_valid = 0;
+        }
+    } else {
+        if (unsafe { (*s).bi_valid }) >= 8 {
+            unsafe {
+                put_byte!(s, (*s).bi_buf as u8);
+                (*s).bi_buf = (((*s).bi_buf as i32) >> 8i32) as u16;
+                (*s).bi_valid = (*s).bi_valid.wrapping_sub(8);
+            }
+        }
+    }
 }
 
 fn bi_windup(s: *mut deflate_state) {
-if (unsafe { (*s).bi_valid }) > 8 {
-put_short!(s, unsafe { (*s).bi_buf });
-} else {
-if (unsafe { (*s).bi_valid }) > 0 {
-put_byte!(s, (unsafe { (*s).bi_buf }) as u8);
-}
-}
-unsafe {
-(*s).bi_buf = 0;
-}
-unsafe {
-(*s).bi_valid = 0;
-}
+    if (unsafe { (*s).bi_valid }) > 8 {
+        unsafe {
+            put_short!(s, (*s).bi_buf);
+        }
+    } else {
+        if (unsafe { (*s).bi_valid }) > 0 {
+            unsafe {
+                put_byte!(s, (*s).bi_buf as u8);
+            }
+        }
+    }
+    unsafe {
+        (*s).bi_buf = 0;
+        (*s).bi_valid = 0;
+    }
 }
 
 //  ALGORITHM
@@ -1025,41 +1097,75 @@ unsafe {
 // repeat a zero length 3-10 times  (3 bits of repeat count)
 // repeat a zero length 11-138 times  (7 bits of repeat count)
 /// extra bits for each length code
-static extra_lbits: __SlateAlign16<[i32; 29]> = __SlateAlign16([0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 1i32, 1i32, 1i32, 1i32, 2i32, 2i32, 2i32, 2i32, 3i32, 3i32, 3i32, 3i32, 4i32, 4i32, 4i32, 4i32, 5i32, 5i32, 5i32, 5i32, 0i32]);
+static extra_lbits: __SlateAlign16<[i32; 29]> = __SlateAlign16(
+    [
+        0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 1i32, 1i32, 1i32, 1i32, 2i32,
+        2i32, 2i32, 2i32, 3i32, 3i32, 3i32, 3i32, 4i32, 4i32, 4i32, 4i32, 5i32, 5i32,
+        5i32, 5i32, 0i32,
+    ],
+);
 
 /// extra bits for each distance code
-static extra_dbits: __SlateAlign16<[i32; 30]> = __SlateAlign16([0i32, 0i32, 0i32, 0i32, 1i32, 1i32, 2i32, 2i32, 3i32, 3i32, 4i32, 4i32, 5i32, 5i32, 6i32, 6i32, 7i32, 7i32, 8i32, 8i32, 9i32, 9i32, 10i32, 10i32, 11i32, 11i32, 12i32, 12i32, 13i32, 13i32]);
+static extra_dbits: __SlateAlign16<[i32; 30]> = __SlateAlign16(
+    [
+        0i32, 0i32, 0i32, 0i32, 1i32, 1i32, 2i32, 2i32, 3i32, 3i32, 4i32, 4i32, 5i32,
+        5i32, 6i32, 6i32, 7i32, 7i32, 8i32, 8i32, 9i32, 9i32, 10i32, 10i32, 11i32, 11i32,
+        12i32, 12i32, 13i32, 13i32,
+    ],
+);
 
 /// extra bits for each bit length code
-static extra_blbits: __SlateAlign16<[i32; 19]> = __SlateAlign16([0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 2i32, 3i32, 7i32]);
+static extra_blbits: __SlateAlign16<[i32; 19]> = __SlateAlign16(
+    [
+        0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32, 0i32,
+        0i32, 0i32, 0i32, 2i32, 3i32, 7i32,
+    ],
+);
 
-static bl_order: __SlateAlign16<[u8; 19]> = __SlateAlign16([16u8, 17u8, 18u8, 0u8, 8u8, 7u8, 9u8, 6u8, 10u8, 5u8, 11u8, 4u8, 12u8, 3u8, 13u8, 2u8, 14u8, 1u8, 15u8]);
+static bl_order: __SlateAlign16<[u8; 19]> = __SlateAlign16(
+    [
+        16u8, 17u8, 18u8, 0u8, 8u8, 7u8, 9u8, 6u8, 10u8, 5u8, 11u8, 4u8, 12u8, 3u8, 13u8,
+        2u8, 14u8, 1u8, 15u8,
+    ],
+);
 
 // The lengths of the bit length codes are sent in order of decreasing
 // probability, to avoid transmitting the lengths for unused bit length codes.
 // Local data. These are initialized only once.
-static mut static_ltree: __SlateAlign16<[ct_data_s; 288]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut static_ltree: __SlateAlign16<[ct_data_s; 288]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 // The static literal tree. Since the bit lengths are imposed, there is no
 // need for the L_CODES extra codes used during heap construction. However
 // The codes 286 and 287 are needed to build a canonical tree (see zlib_tr_init
 // below).
-static mut static_dtree: __SlateAlign16<[ct_data_s; 30]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut static_dtree: __SlateAlign16<[ct_data_s; 30]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 // The static distance tree. (Actually a trivial tree since all codes use
 // 5 bits.)
-static mut dist_code: __SlateAlign16<[u8; 512]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut dist_code: __SlateAlign16<[u8; 512]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 // distance codes. The first 256 values correspond to the distances
 // 3 .. 258, the last 256 values correspond to the top 8 bits of
 // the 15 bit distances.
-static mut length_code: __SlateAlign16<[u8; 256]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut length_code: __SlateAlign16<[u8; 256]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 // length code for each normalized match length (0 == MIN_MATCH)
-static mut base_length: __SlateAlign16<[i32; 29]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut base_length: __SlateAlign16<[i32; 29]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 // First normalized length for each code (0 = MIN_MATCH)
-static mut base_dist: __SlateAlign16<[i32; 30]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut base_dist: __SlateAlign16<[i32; 30]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 // First normalized distance for each code (0 = distance of 1)
 #[repr(C)]
@@ -1077,35 +1183,38 @@ struct static_tree_desc_s {
     max_length: i32,
 }
 
-
 static mut static_l_desc: static_tree_desc_s = {
-let mut __t0: static_tree_desc_s = unsafe { core::mem::zeroed() };
-__t0.static_tree = (unsafe { core::ptr::addr_of_mut!(static_ltree.0) as *mut ct_data_s }) as *const ct_data_s;
-__t0.extra_bits = unsafe { core::ptr::addr_of!(extra_lbits.0) as *const i32 };
-__t0.extra_base = 257i32;
-__t0.elems = 286i32;
-__t0.max_length = 15i32;
-__t0
+    let mut __t0: static_tree_desc_s = unsafe { core::mem::zeroed() };
+    __t0.static_tree = unsafe {
+        core::ptr::addr_of_mut!(static_ltree.0) as *const ct_data_s
+    };
+    __t0.extra_bits = core::ptr::addr_of!(extra_lbits.0) as *const i32;
+    __t0.extra_base = 256i32.wrapping_add(1i32);
+    __t0.elems = 256i32.wrapping_add(1i32).wrapping_add(29i32);
+    __t0.max_length = 15i32;
+    __t0
 };
 
 static mut static_d_desc: static_tree_desc_s = {
-let mut __t0: static_tree_desc_s = unsafe { core::mem::zeroed() };
-__t0.static_tree = (unsafe { core::ptr::addr_of_mut!(static_dtree.0) as *mut ct_data_s }) as *const ct_data_s;
-__t0.extra_bits = unsafe { core::ptr::addr_of!(extra_dbits.0) as *const i32 };
-__t0.extra_base = 0i32;
-__t0.elems = 30i32;
-__t0.max_length = 15i32;
-__t0
+    let mut __t0: static_tree_desc_s = unsafe { core::mem::zeroed() };
+    __t0.static_tree = unsafe {
+        core::ptr::addr_of_mut!(static_dtree.0) as *const ct_data_s
+    };
+    __t0.extra_bits = core::ptr::addr_of!(extra_dbits.0) as *const i32;
+    __t0.extra_base = 0i32;
+    __t0.elems = 30i32;
+    __t0.max_length = 15i32;
+    __t0
 };
 
 static mut static_bl_desc: static_tree_desc_s = {
-let mut __t0: static_tree_desc_s = unsafe { core::mem::zeroed() };
-__t0.static_tree = core::ptr::null::<ct_data_s>();
-__t0.extra_bits = unsafe { core::ptr::addr_of!(extra_blbits.0) as *const i32 };
-__t0.extra_base = 0i32;
-__t0.elems = 19i32;
-__t0.max_length = 7i32;
-__t0
+    let mut __t0: static_tree_desc_s = unsafe { core::mem::zeroed() };
+    __t0.static_tree = core::ptr::null::<ct_data_s>();
+    __t0.extra_bits = core::ptr::addr_of!(extra_blbits.0) as *const i32;
+    __t0.extra_base = 0i32;
+    __t0.elems = 19i32;
+    __t0.max_length = 7i32;
+    __t0
 };
 
 // Local (static) routines in this file.
@@ -1113,169 +1222,151 @@ __t0
 ///
 /// * `desc` - the tree descriptor
 fn build_tree(s: *mut deflate_state, desc: *mut tree_desc_s) {
-let tree: *mut ct_data_s = unsafe { (*desc).dyn_tree };
-let stree: *const ct_data_s = unsafe { (*(*desc).stat_desc).static_tree };
-let elems: i32 = unsafe { (*(*desc).stat_desc).elems };
-let mut n: i32 = 0;
-let mut m: i32 = 0; // iterate over heap elements
-let mut max_code: i32 = 1i32.wrapping_neg(); // largest code with non zero frequency
-let mut node: i32 = 0; // new node being created
-// Construct the initial heap, with least frequent element in
-// heap[SMALLEST]. The sons of heap[n] are heap[2*n] and heap[2*n+1].
-// heap[0] is not used.
-unsafe {
-(*s).heap_len = 0;
-}
-unsafe {
-(*s).heap_max = 573i32;
-}
-while n < elems {
-if ((unsafe { (*tree.wrapping_offset(n as isize)).fc.freq }) as i32) != 0 {
-let __v1: i32 = n;
-max_code = __v1;
-let __v3: i32 = unsafe { (*s).heap_len };
-let __v4: i32 = __v3.wrapping_add(1);
-unsafe {
-(*s).heap_len = __v4;
-}
-unsafe {
-*((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(__v4 as isize) = __v1;
-}
-unsafe {
-*((*s).depth.as_mut_ptr() as *mut u8).wrapping_offset(n as isize) = 0;
-}
-} else {
-unsafe {
-(*tree.wrapping_offset(n as isize)).dl.len = 0;
-}
-}
-n = n.wrapping_add(1);
-}
-// The pkzip format requires that at least one distance code exists,
-// and that at least one bit should be sent even if there is only one
-// possible code. So to avoid special checks later on we force at least
-// two codes of non zero frequency.
-while (unsafe { (*s).heap_len }) < 2 {
-let __v8: i32 = if max_code < 2 {
-let __v10: i32 = max_code.wrapping_add(1);
-max_code = __v10;
-__v10
-} else {
-0
-};
-let __v12: i32 = unsafe { (*s).heap_len };
-let __v13: i32 = __v12.wrapping_add(1);
-unsafe {
-(*s).heap_len = __v13;
-}
-let __v14: i32 = __v8;
-unsafe {
-*((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(__v13 as isize) = __v14;
-}
-node = __v14;
-unsafe {
-(*tree.wrapping_offset(node as isize)).fc.freq = 1;
-}
-unsafe {
-*((*s).depth.as_mut_ptr() as *mut u8).wrapping_offset(node as isize) = 0;
-}
-let __v16: u64 = unsafe { (*s).opt_len };
-unsafe {
-(*s).opt_len = __v16.wrapping_sub(1);
-}
-if !stree.is_null() {
-let __v19: u64 = unsafe { (*s).static_len };
-unsafe {
-(*s).static_len = __v19.wrapping_sub(((*stree.wrapping_offset(node as isize)).dl.len as i32) as u64);
-}
-}
-// node is 0 or 1 so it does not have extra bits
-}
-unsafe {
-(*desc).max_code = max_code;
-}
-// The elements heap[heap_len/2+1 .. heap_len] are leaves of the tree,
-// establish sub-heaps of increasing lengths:
-n = (unsafe { (*s).heap_len }) / 2;
-while n >= 1 {
-pqdownheap(s, tree, n);
-n = n.wrapping_sub(1);
-}
-// Construct the Huffman tree by repeatedly combining the least two
-// frequent nodes.
-node = elems; // next internal node of the tree
-loop {
-pqremove!(s, tree, n);
-// n = node of least frequency
-m = unsafe { *((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) }; // m = node of next least frequency
-let __v29: i32 = unsafe { (*s).heap_max };
-let __v30: i32 = __v29.wrapping_sub(1);
-unsafe {
-(*s).heap_max = __v30;
-}
-unsafe {
-*((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(__v30 as isize) = n;
-}
-// keep the nodes sorted by frequency
-let __v32: i32 = unsafe { (*s).heap_max };
-let __v33: i32 = __v32.wrapping_sub(1);
-unsafe {
-(*s).heap_max = __v33;
-}
-unsafe {
-*((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(__v33 as isize) = m;
-}
-// Create a new node father of n and m
-unsafe {
-(*tree.wrapping_offset(node as isize)).fc.freq = ((*tree.wrapping_offset(n as isize)).fc.freq as i32).wrapping_add((*tree.wrapping_offset(m as isize)).fc.freq as i32) as u16;
-}
-let mut __v34: i32;
-let __UNIQUE_ID_x__5: u8 = unsafe { *((*s).depth.as_mut_ptr() as *mut u8).wrapping_offset(n as isize) };
-let __UNIQUE_ID_y__6: u8 = unsafe { *((*s).depth.as_mut_ptr() as *mut u8).wrapping_offset(m as isize) };
-loop {
-if __types_ok__3!(__UNIQUE_ID_x__5, __UNIQUE_ID_y__6) == 0 {
-unsafe { __compiletime_assert_7() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v34 = if (__UNIQUE_ID_x__5 as i32) > (__UNIQUE_ID_y__6 as i32) { __UNIQUE_ID_x__5 as i32 } else { __UNIQUE_ID_y__6 as i32 };
-unsafe {
-*((*s).depth.as_mut_ptr() as *mut u8).wrapping_offset(node as isize) = __v34.wrapping_add(1) as u8;
-}
-let __v36: u16 = node as u16;
-unsafe {
-(*tree.wrapping_offset(m as isize)).dl.dad = __v36;
-}
-unsafe {
-(*tree.wrapping_offset(n as isize)).dl.dad = __v36;
-}
-// and insert the new node in the heap
-let __v37: i32 = node;
-node = __v37.wrapping_add(1);
-unsafe {
-*((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize) = __v37;
-}
-pqdownheap(s, tree, 1i32);
-if (unsafe { (*s).heap_len }) < 2 {
-break;
-}
-}
-let __v41: i32 = unsafe { (*s).heap_max };
-let __v42: i32 = __v41.wrapping_sub(1);
-unsafe {
-(*s).heap_max = __v42;
-}
-unsafe {
-*((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(__v42 as isize) = *((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(1 as isize);
-}
-// At this point, the fields freq and dad are set. We can now
-// generate the bit lengths.
-gen_bitlen(s, desc);
-// The field len is now set, we can generate the bit codes
-gen_codes(tree, max_code, unsafe { (*s).bl_count.as_mut_ptr() as *mut u16 });
+    let tree: *mut ct_data_s = unsafe { (*desc).dyn_tree };
+    let stree: *const ct_data_s = unsafe { (*(*desc).stat_desc).static_tree };
+    let elems: i32 = unsafe { (*(*desc).stat_desc).elems };
+    let mut n: i32 = 0;
+    let mut m: i32 = 0; // iterate over heap elements
+    let mut max_code: i32 = -1; // largest code with non zero frequency
+    let mut node: i32 = 0; // new node being created
+    // Construct the initial heap, with least frequent element in
+    // heap[SMALLEST]. The sons of heap[n] are heap[2*n] and heap[2*n+1].
+    // heap[0] is not used.
+    unsafe {
+        (*s).heap_len = 0;
+        (*s).heap_max = HEAP_SIZE!();
+    }
+    n = 0;
+    while n < elems {
+        if (unsafe { (*tree.wrapping_offset(n as isize)).fc.freq as i32 }) != 0 {
+            max_code = n;
+            let __v0: i32 = unsafe { (*s).heap_len.wrapping_add(1) };
+            unsafe {
+                (*s).heap_len = __v0;
+                *(*s).heap.as_mut_ptr().wrapping_offset(__v0 as isize) = n;
+                *(*s).depth.as_mut_ptr().wrapping_offset(n as isize) = 0;
+            }
+        } else {
+            unsafe {
+                (*tree.wrapping_offset(n as isize)).dl.len = 0;
+            }
+        }
+        n = n.wrapping_add(1);
+    }
+    // The pkzip format requires that at least one distance code exists,
+    // and that at least one bit should be sent even if there is only one
+    // possible code. So to avoid special checks later on we force at least
+    // two codes of non zero frequency.
+    while (unsafe { (*s).heap_len }) < 2 {
+        let __v2: i32 = if max_code < 2 {
+            let __v3: i32 = max_code.wrapping_add(1);
+            max_code = __v3;
+            __v3
+        } else {
+            0
+        };
+        let __v4: i32 = unsafe { (*s).heap_len.wrapping_add(1) };
+        unsafe {
+            (*s).heap_len = __v4;
+            *(*s).heap.as_mut_ptr().wrapping_offset(__v4 as isize) = __v2;
+        }
+        node = __v2;
+        unsafe {
+            (*tree.wrapping_offset(node as isize)).fc.freq = 1;
+            *(*s).depth.as_mut_ptr().wrapping_offset(node as isize) = 0;
+            (*s).opt_len = (*s).opt_len.wrapping_sub(1);
+        }
+        if !::slate_support::opaque_is_null(stree) {
+            unsafe {
+                (*s).static_len = (*s).static_len
+                    .wrapping_sub((*stree.wrapping_offset(node as isize)).dl.len as u64);
+            }
+        }
+        // node is 0 or 1 so it does not have extra bits
+    }
+    unsafe {
+        (*desc).max_code = max_code;
+    }
+    // The elements heap[heap_len/2+1 .. heap_len] are leaves of the tree,
+    // establish sub-heaps of increasing lengths:
+    n = (unsafe { (*s).heap_len }) / 2;
+    while n >= 1 {
+        pqdownheap(s, tree, n);
+        n = n.wrapping_sub(1);
+    }
+    // Construct the Huffman tree by repeatedly combining the least two
+    // frequent nodes.
+    node = elems; // next internal node of the tree
+    loop {
+        pqremove!(s, tree, n); // n = node of least frequency
+        m = unsafe {
+            *(*s).heap.as_mut_ptr().wrapping_offset(SMALLEST as isize)
+        }; // m = node of next least frequency
+        let __v9: i32 = unsafe { (*s).heap_max.wrapping_sub(1) };
+        unsafe {
+            (*s).heap_max = __v9;
+            *(*s).heap.as_mut_ptr().wrapping_offset(__v9 as isize) = n;
+        } // keep the nodes sorted by frequency
+        let __v10: i32 = unsafe { (*s).heap_max.wrapping_sub(1) };
+        unsafe {
+            (*s).heap_max = __v10;
+            *(*s).heap.as_mut_ptr().wrapping_offset(__v10 as isize) = m;
+        }
+        // Create a new node father of n and m
+        unsafe {
+            (*tree.wrapping_offset(node as isize)).fc.freq = ((*tree
+                    .wrapping_offset(n as isize)).fc.freq as i32)
+                .wrapping_add((*tree.wrapping_offset(m as isize)).fc.freq as i32) as u16;
+        }
+        let mut __v11: i32;
+        let __UNIQUE_ID_x__5: u8 = unsafe {
+            *(*s).depth.as_mut_ptr().wrapping_offset(n as isize)
+        };
+        let __UNIQUE_ID_y__6: u8 = unsafe {
+            *(*s).depth.as_mut_ptr().wrapping_offset(m as isize)
+        };
+        if __types_ok__3!(__UNIQUE_ID_x__5, __UNIQUE_ID_y__6) == 0 {
+            unsafe { __compiletime_assert_7() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v11 = if (__UNIQUE_ID_x__5 as i32) > (__UNIQUE_ID_y__6 as i32) {
+            __UNIQUE_ID_x__5 as i32
+        } else {
+            __UNIQUE_ID_y__6 as i32
+        };
+        unsafe {
+            *(*s).depth.as_mut_ptr().wrapping_offset(node as isize) = __v11
+                .wrapping_add(1) as u8;
+        }
+        let __v12: u16 = node as u16;
+        unsafe {
+            (*tree.wrapping_offset(m as isize)).dl.dad = __v12;
+            (*tree.wrapping_offset(n as isize)).dl.dad = __v12;
+        }
+        // and insert the new node in the heap
+        let __v13: i32 = node;
+        node = __v13.wrapping_add(1);
+        unsafe {
+            *(*s).heap.as_mut_ptr().wrapping_offset(SMALLEST as isize) = __v13;
+        }
+        pqdownheap(s, tree, SMALLEST);
+        if (unsafe { (*s).heap_len }) < 2 {
+            break;
+        }
+    }
+    let __v15: i32 = unsafe {
+        *(*s).heap.as_mut_ptr().wrapping_offset(SMALLEST as isize)
+    };
+    let __v16: i32 = unsafe { (*s).heap_max.wrapping_sub(1) };
+    unsafe {
+        (*s).heap_max = __v16;
+        *(*s).heap.as_mut_ptr().wrapping_offset(__v16 as isize) = __v15;
+    }
+    // At this point, the fields freq and dad are set. We can now
+    // generate the bit lengths.
+    gen_bitlen(s, desc);
+    // The field len is now set, we can generate the bit codes
+    gen_codes(tree, max_code, unsafe { (*s).bl_count.as_mut_ptr() });
 }
 
 // Send a code of the given tree. c and tree must not have side effects
@@ -1286,139 +1377,142 @@ gen_codes(tree, max_code, unsafe { (*s).bl_count.as_mut_ptr() as *mut u16 });
 /// this function may be called by two threads concurrently, but this is
 /// harmless since both invocations do exactly the same thing.
 fn tr_static_init() {
-let mut n: i32 = 0; // iterates over tree elements
-// Construct the codes of the static literal tree
-let mut bits: i32 = 0; // bit counter
-// Initialize the mapping length (0..255) -> length code (0..28)
-let mut length: i32 = 0; // length value
-let mut code: i32 = 0; // code value
-// Initialize the mapping dist (0..32K) -> dist code (0..29)
-let mut dist: i32 = 0; // distance index
-let mut bl_count: __SlateAlign16<[u16; 16]> = __SlateAlign16([0u16; 16]);
-// number of codes at each bit length for an optimal tree
-if (unsafe { static_init_done }) != 0 {
-return;
-}
-while code < 28i32 {
-unsafe {
-base_length.0[code as usize] = length;
-}
-n = 0;
-while n < 1i32 << unsafe { extra_lbits.0[code as usize] } {
-let __v0: i32 = length;
-length = __v0.wrapping_add(1);
-unsafe {
-length_code.0[__v0 as usize] = code as u8;
-}
-n = n.wrapping_add(1);
-}
-code = code.wrapping_add(1);
-}
-// Note that the length 255 (match length 258) can be represented
-// in two different ways: code 284 + 5 bits or code 285, so we
-// overwrite length_code[255] to use the best encoding:
-unsafe {
-length_code.0[length.wrapping_sub(1) as usize] = code as u8;
-}
-code = 0;
-while code < 16 {
-unsafe {
-base_dist.0[code as usize] = dist;
-}
-n = 0;
-while n < 1i32 << unsafe { extra_dbits.0[code as usize] } {
-let __v8: i32 = dist;
-dist = __v8.wrapping_add(1);
-unsafe {
-dist_code.0[__v8 as usize] = code as u8;
-}
-n = n.wrapping_add(1);
-}
-code = code.wrapping_add(1);
-}
-dist >>= 7i32; // from now on, all distances are divided by 128
-while code < 30 {
-unsafe {
-base_dist.0[code as usize] = dist << 7i32;
-}
-n = 0;
-while n < 1i32 << unsafe { extra_dbits.0[code as usize] }.wrapping_sub(7) {
-let __v18: i32 = dist;
-dist = __v18.wrapping_add(1);
-unsafe {
-dist_code.0[256i32.wrapping_add(__v18) as usize] = code as u8;
-}
-n = n.wrapping_add(1);
-}
-code = code.wrapping_add(1);
-}
-while bits <= 15 {
-bl_count.0[bits as usize] = 0;
-bits = bits.wrapping_add(1);
-}
-n = 0;
-while n <= 143 {
-let __v29: i32 = n;
-n = __v29.wrapping_add(1);
-unsafe {
-static_ltree.0[__v29 as usize].dl.len = 8;
-}
-let __v31: *mut u16 = (bl_count.0.as_mut_ptr() as *mut u16).wrapping_offset(8 as isize);
-unsafe {
-*__v31 = (*__v31 as i32).wrapping_add(1) as u16;
-}
-}
-while n <= 255 {
-let __v35: i32 = n;
-n = __v35.wrapping_add(1);
-unsafe {
-static_ltree.0[__v35 as usize].dl.len = 9;
-}
-let __v37: *mut u16 = (bl_count.0.as_mut_ptr() as *mut u16).wrapping_offset(9 as isize);
-unsafe {
-*__v37 = (*__v37 as i32).wrapping_add(1) as u16;
-}
-}
-while n <= 279 {
-let __v41: i32 = n;
-n = __v41.wrapping_add(1);
-unsafe {
-static_ltree.0[__v41 as usize].dl.len = 7;
-}
-let __v43: *mut u16 = (bl_count.0.as_mut_ptr() as *mut u16).wrapping_offset(7 as isize);
-unsafe {
-*__v43 = (*__v43 as i32).wrapping_add(1) as u16;
-}
-}
-while n <= 287 {
-let __v47: i32 = n;
-n = __v47.wrapping_add(1);
-unsafe {
-static_ltree.0[__v47 as usize].dl.len = 8;
-}
-let __v49: *mut u16 = (bl_count.0.as_mut_ptr() as *mut u16).wrapping_offset(8 as isize);
-unsafe {
-*__v49 = (*__v49 as i32).wrapping_add(1) as u16;
-}
-}
-// Codes 286 and 287 do not exist, but we must include them in the
-// tree construction to get a canonical Huffman tree (longest code
-// all ones)
-gen_codes(unsafe { core::ptr::addr_of_mut!(static_ltree.0) as *mut ct_data_s }, 287i32, bl_count.0.as_mut_ptr() as *mut u16);
-// The static distance tree is trivial:
-n = 0;
-while n < 30 {
-unsafe {
-static_dtree.0[n as usize].dl.len = 5;
-}
-unsafe {
-static_dtree.0[n as usize].fc.code = (bitrev32!(n as u32) >> 27i32) as u16;
-}
-n = n.wrapping_add(1);
-}
-unsafe {
-static_init_done = 1;
-}
+    let mut n: i32 = 0; // iterates over tree elements
+    // bit counter
+    let mut length: i32 = 0; // length value
+    let mut code: i32 = 0; // code value
+    let mut dist: i32 = 0; // distance index
+    let mut bl_count: __SlateAlign16<[u16; 16]> = __SlateAlign16([0u16; 16]);
+    // number of codes at each bit length for an optimal tree
+    if (unsafe { static_init_done }) != 0 {
+        return;
+    }
+    // Initialize the mapping length (0..255) -> length code (0..28)
+    length = 0;
+    code = 0;
+    while code < LENGTH_CODES.wrapping_sub(1) {
+        unsafe {
+            base_length.0[code as usize] = length;
+        }
+        n = 0;
+        while n < 1i32 << extra_lbits.0[code as usize] {
+            let __v0: i32 = length;
+            length = __v0.wrapping_add(1);
+            unsafe {
+                length_code.0[__v0 as usize] = code as u8;
+            }
+            n = n.wrapping_add(1);
+        }
+        code = code.wrapping_add(1);
+    }
+    // Note that the length 255 (match length 258) can be represented
+    // in two different ways: code 284 + 5 bits or code 285, so we
+    // overwrite length_code[255] to use the best encoding:
+    unsafe {
+        length_code.0[length.wrapping_sub(1) as usize] = code as u8;
+    }
+    // Initialize the mapping dist (0..32K) -> dist code (0..29)
+    dist = 0;
+    code = 0;
+    while code < 16 {
+        unsafe {
+            base_dist.0[code as usize] = dist;
+        }
+        n = 0;
+        while n < 1i32 << extra_dbits.0[code as usize] {
+            let __v3: i32 = dist;
+            dist = __v3.wrapping_add(1);
+            unsafe {
+                dist_code.0[__v3 as usize] = code as u8;
+            }
+            n = n.wrapping_add(1);
+        }
+        code = code.wrapping_add(1);
+    }
+    dist >>= 7i32; // from now on, all distances are divided by 128
+    while code < D_CODES {
+        unsafe {
+            base_dist.0[code as usize] = dist << 7i32;
+        }
+        n = 0;
+        while n < 1i32 << extra_dbits.0[code as usize].wrapping_sub(7) {
+            let __v6: i32 = dist;
+            dist = __v6.wrapping_add(1);
+            unsafe {
+                dist_code.0[256i32.wrapping_add(__v6) as usize] = code as u8;
+            }
+            n = n.wrapping_add(1);
+        }
+        code = code.wrapping_add(1);
+    }
+    // Construct the codes of the static literal tree
+    for bits in 0..(MAX_BITS + 1) {
+        bl_count.0[bits as usize] = 0;
+    }
+    n = 0;
+    while n <= 143 {
+        let __v10: i32 = n;
+        n = __v10.wrapping_add(1);
+        unsafe {
+            static_ltree.0[__v10 as usize].dl.len = 8;
+        }
+        bl_count.0[8] = (bl_count.0[8] as i32).wrapping_add(1) as u16;
+    }
+    while n <= 255 {
+        let __v12: i32 = n;
+        n = __v12.wrapping_add(1);
+        unsafe {
+            static_ltree.0[__v12 as usize].dl.len = 9;
+        }
+        bl_count.0[9] = (bl_count.0[9] as i32).wrapping_add(1) as u16;
+    }
+    while n <= 279 {
+        let __v14: i32 = n;
+        n = __v14.wrapping_add(1);
+        unsafe {
+            static_ltree.0[__v14 as usize].dl.len = 7;
+        }
+        bl_count.0[7] = (bl_count.0[7] as i32).wrapping_add(1) as u16;
+    }
+    while n <= 287 {
+        let __v16: i32 = n;
+        n = __v16.wrapping_add(1);
+        unsafe {
+            static_ltree.0[__v16 as usize].dl.len = 8;
+        }
+        bl_count.0[8] = (bl_count.0[8] as i32).wrapping_add(1) as u16;
+    }
+    // Codes 286 and 287 do not exist, but we must include them in the
+    // tree construction to get a canonical Huffman tree (longest code
+    // all ones)
+    gen_codes(
+        unsafe { core::ptr::addr_of_mut!(static_ltree.0) as *mut ct_data_s },
+        L_CODES!().wrapping_add(1),
+        bl_count.0.as_mut_ptr(),
+    );
+    // The static distance tree is trivial:
+    n = 0;
+    while n < D_CODES {
+        unsafe {
+            static_dtree.0[n as usize].dl.len = 5;
+        }
+        let mut __v18: u32;
+        let __x: u32 = n as u32;
+        let __v19: u32 = if unsafe { __slate_intrinsic_1c5364fcd9da51fe(__x) } {
+            __constant_bitrev32!(__x)
+        } else {
+            generic___bitrev32(__x)
+        };
+        __v18 = __v19;
+        unsafe {
+            static_dtree.0[n as usize].fc.code = (__v18 >> 32i32.wrapping_sub(5i32))
+                as u16;
+        }
+        n = n.wrapping_add(1);
+    }
+    unsafe {
+        static_init_done = 1;
+    }
 }
 
 static mut static_init_done: i32 = unsafe { core::mem::zeroed() };
@@ -1426,81 +1520,49 @@ static mut static_init_done: i32 = unsafe { core::mem::zeroed() };
 /// Initialize the tree data structures for a new zlib stream.
 #[unsafe(no_mangle)]
 extern "C" fn zlib_tr_init(s: *mut deflate_state) {
-tr_static_init();
-unsafe {
-(*s).compressed_len = 0;
-}
-unsafe {
-(*s).l_desc.dyn_tree = (*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s;
-}
-unsafe {
-(*s).l_desc.stat_desc = core::ptr::addr_of_mut!(static_l_desc);
-}
-unsafe {
-(*s).d_desc.dyn_tree = (*s).dyn_dtree.as_mut_ptr() as *mut ct_data_s;
-}
-unsafe {
-(*s).d_desc.stat_desc = core::ptr::addr_of_mut!(static_d_desc);
-}
-unsafe {
-(*s).bl_desc.dyn_tree = (*s).bl_tree.as_mut_ptr() as *mut ct_data_s;
-}
-unsafe {
-(*s).bl_desc.stat_desc = core::ptr::addr_of_mut!(static_bl_desc);
-}
-unsafe {
-(*s).bi_buf = 0;
-}
-unsafe {
-(*s).bi_valid = 0;
-}
-unsafe {
-(*s).last_eob_len = 8;
-}
-// enough lookahead for inflate
-// Initialize the first block of the first file:
-init_block(s);
+    tr_static_init();
+    unsafe {
+        (*s).compressed_len = 0;
+        (*s).l_desc.dyn_tree = (*s).dyn_ltree.as_mut_ptr();
+        (*s).l_desc.stat_desc = core::ptr::addr_of_mut!(static_l_desc);
+        (*s).d_desc.dyn_tree = (*s).dyn_dtree.as_mut_ptr();
+        (*s).d_desc.stat_desc = core::ptr::addr_of_mut!(static_d_desc);
+        (*s).bl_desc.dyn_tree = (*s).bl_tree.as_mut_ptr();
+        (*s).bl_desc.stat_desc = core::ptr::addr_of_mut!(static_bl_desc);
+        (*s).bi_buf = 0;
+        (*s).bi_valid = 0;
+        (*s).last_eob_len = 8;
+    } // enough lookahead for inflate
+    // Initialize the first block of the first file:
+    init_block(s);
 }
 
 /// Initialize a new block.
 fn init_block(s: *mut deflate_state) {
-// Initialize the trees.
-let mut n: i32 = 0; // iterates over tree elements
-while n < 286i32 {
-unsafe {
-(*((*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s).wrapping_offset(n as isize)).fc.freq = 0;
-}
-n = n.wrapping_add(1);
-}
-n = 0;
-while n < 30 {
-unsafe {
-(*((*s).dyn_dtree.as_mut_ptr() as *mut ct_data_s).wrapping_offset(n as isize)).fc.freq = 0;
-}
-n = n.wrapping_add(1);
-}
-n = 0;
-while n < 19 {
-unsafe {
-(*((*s).bl_tree.as_mut_ptr() as *mut ct_data_s).wrapping_offset(n as isize)).fc.freq = 0;
-}
-n = n.wrapping_add(1);
-}
-unsafe {
-(*((*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s).wrapping_offset(256 as isize)).fc.freq = 1;
-}
-unsafe {
-(*s).static_len = 0;
-}
-unsafe {
-(*s).opt_len = 0;
-}
-unsafe {
-(*s).matches = 0;
-}
-unsafe {
-(*s).last_lit = 0;
-}
+    // iterates over tree elements
+    // Initialize the trees.
+    for n in 0..L_CODES!() {
+        unsafe {
+            (*(*s).dyn_ltree.as_mut_ptr().wrapping_offset(n as isize)).fc.freq = 0;
+        }
+    }
+    for n in 0..D_CODES {
+        unsafe {
+            (*(*s).dyn_dtree.as_mut_ptr().wrapping_offset(n as isize)).fc.freq = 0;
+        }
+    }
+    for n in 0..BL_CODES {
+        unsafe {
+            (*(*s).bl_tree.as_mut_ptr().wrapping_offset(n as isize)).fc.freq = 0;
+        }
+    }
+    unsafe {
+        (*(*s).dyn_ltree.as_mut_ptr().wrapping_offset(END_BLOCK as isize)).fc.freq = 1;
+        (*s).static_len = 0;
+        (*s).opt_len = 0;
+        (*s).matches = 0;
+        (*s).last_lit = 0;
+    }
 }
 
 // Index within the heap array of least frequent node in the Huffman tree
@@ -1513,29 +1575,46 @@ unsafe {
 ///
 /// * `tree` - the tree to restore
 /// * `k` - node to move down
-fn pqdownheap(s: *mut deflate_state, mut tree: *mut ct_data_s, mut k: i32) {
-let v: i32 = unsafe { *((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(k as isize) };
-let mut j: i32 = k << 1i32; // left son of k
-while j <= unsafe { (*s).heap_len } {
-// Set j to the smallest of the two sons:
-if j < unsafe { (*s).heap_len } && smaller!(tree, unsafe { *((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(j.wrapping_add(1) as isize) }, unsafe { *((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(j as isize) }, (*s).depth) {
-j = j.wrapping_add(1);
-}
-// Exit if v is smaller than both sons
-if smaller!(tree, v, unsafe { *((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(j as isize) }, (*s).depth) {
-break;
-}
-// Exchange v with the smallest son
-unsafe {
-*((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(k as isize) = *((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(j as isize);
-}
-k = j;
-// And continue down the tree, setting j to the left son of k
-j <<= 1i32;
-}
-unsafe {
-*((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(k as isize) = v;
-}
+fn pqdownheap(s: *mut deflate_state, tree: *mut ct_data_s, mut k: i32) {
+    let v: i32 = unsafe { *(*s).heap.as_mut_ptr().wrapping_offset(k as isize) };
+    let mut j: i32 = k << 1i32; // left son of k
+    while j <= unsafe { (*s).heap_len } {
+        // Set j to the smallest of the two sons:
+        if j < unsafe { (*s).heap_len }
+            && unsafe {
+                smaller!(
+                    tree,
+                    *(*s).heap.as_mut_ptr().wrapping_offset(j.wrapping_add(1) as isize),
+                    *(*s).heap.as_mut_ptr().wrapping_offset(j as isize),
+                    (*s).depth
+                )
+            } {
+            j = j.wrapping_add(1);
+        }
+        // Exit if v is smaller than both sons
+        if unsafe {
+            smaller!(
+                tree,
+                v,
+                *(*s).heap.as_mut_ptr().wrapping_offset(j as isize),
+                (*s).depth
+            )
+        } {
+            break;
+        }
+        // Exchange v with the smallest son
+        unsafe {
+            *(*s).heap.as_mut_ptr().wrapping_offset(k as isize) = *(*s).heap
+                .as_mut_ptr()
+                .wrapping_offset(j as isize);
+        }
+        k = j;
+        // And continue down the tree, setting j to the left son of k
+        j <<= 1i32;
+    }
+    unsafe {
+        *(*s).heap.as_mut_ptr().wrapping_offset(k as isize) = v;
+    }
 }
 
 /// Compute the optimal bit lengths for a tree and update the total bit length
@@ -1551,124 +1630,157 @@ unsafe {
 ///
 /// * `desc` - the tree descriptor
 fn gen_bitlen(s: *mut deflate_state, desc: *mut tree_desc_s) {
-let tree: *mut ct_data_s = unsafe { (*desc).dyn_tree };
-let max_code: i32 = unsafe { (*desc).max_code };
-let stree: *const ct_data_s = unsafe { (*(*desc).stat_desc).static_tree };
-let extra: *const i32 = unsafe { (*(*desc).stat_desc).extra_bits };
-let base: i32 = unsafe { (*(*desc).stat_desc).extra_base };
-let max_length: i32 = unsafe { (*(*desc).stat_desc).max_length };
-let mut h: i32 = 0; // heap index
-let mut n: i32 = 0;
-let mut m: i32 = 0; // iterate over the tree elements
-let mut bits: i32 = 0; // bit length
-let mut xbits: i32 = 0; // extra bits
-let mut f: u16 = 0; // frequency
-let mut overflow: i32 = 0; // number of elements with bit length too large
-while bits <= 15 {
-unsafe {
-*((*s).bl_count.as_mut_ptr() as *mut u16).wrapping_offset(bits as isize) = 0;
-}
-bits = bits.wrapping_add(1);
-}
-// In a first pass, compute the optimal bit lengths (which may
-// overflow in the case of the bit length tree).
-unsafe {
-(*tree.wrapping_offset(*((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset((*s).heap_max as isize) as isize)).dl.len = 0;
-}
-// root of the heap
-h = unsafe { (*s).heap_max }.wrapping_add(1);
-while h < 573i32 {
-n = unsafe { *((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(h as isize) };
-bits = ((unsafe { (*tree.wrapping_offset(((*tree.wrapping_offset(n as isize)).dl.dad as i32) as isize)).dl.len }) as i32).wrapping_add(1);
-if bits > max_length {
-bits = max_length;
-overflow = overflow.wrapping_add(1);
-}
-unsafe {
-(*tree.wrapping_offset(n as isize)).dl.len = bits as u16;
-}
-// We overwrite tree[n].Dad which is no longer needed
-if n <= max_code {
-// not a leaf node
-let __v6: *mut u16 = unsafe { (*s).bl_count.as_mut_ptr() as *mut u16 }.wrapping_offset(bits as isize);
-unsafe {
-*__v6 = (*__v6 as i32).wrapping_add(1) as u16;
-}
-xbits = 0;
-if n >= base {
-xbits = unsafe { *extra.wrapping_offset(n.wrapping_sub(base) as isize) };
-}
-f = unsafe { (*tree.wrapping_offset(n as isize)).fc.freq };
-let __v10: u64 = unsafe { (*s).opt_len };
-unsafe {
-(*s).opt_len = __v10.wrapping_add((f as u64).wrapping_mul(bits.wrapping_add(xbits) as u64));
-}
-if !stree.is_null() {
-let __v13: u64 = unsafe { (*s).static_len };
-unsafe {
-(*s).static_len = __v13.wrapping_add((f as u64).wrapping_mul(((*stree.wrapping_offset(n as isize)).dl.len as i32).wrapping_add(xbits) as u64));
-}
-}
-}
-h = h.wrapping_add(1);
-}
-if overflow == 0 {
-return;
-}
-// This happens for example on obj2 and pic of the Calgary corpus
-// Find the first bit length which could increase:
-loop {
-bits = max_length.wrapping_sub(1);
-while ((unsafe { *((*s).bl_count.as_mut_ptr() as *mut u16).wrapping_offset(bits as isize) }) as i32) == 0 {
-bits = bits.wrapping_sub(1);
-}
-let __v20: *mut u16 = unsafe { (*s).bl_count.as_mut_ptr() as *mut u16 }.wrapping_offset(bits as isize);
-unsafe {
-*__v20 = (*__v20 as i32).wrapping_sub(1) as u16;
-}
-// move one leaf down the tree
-let __v23: *mut u16 = unsafe { (*s).bl_count.as_mut_ptr() as *mut u16 }.wrapping_offset(bits.wrapping_add(1) as isize);
-unsafe {
-*__v23 = (*__v23 as i32).wrapping_add(2) as u16;
-}
-// move one overflow item as its brother
-let __v26: *mut u16 = unsafe { (*s).bl_count.as_mut_ptr() as *mut u16 }.wrapping_offset(max_length as isize);
-unsafe {
-*__v26 = (*__v26 as i32).wrapping_sub(1) as u16;
-}
-// The brother of the overflow item also moves one step up,
-// but this does not affect bl_count[max_length]
-overflow = overflow.wrapping_sub(2);
-if overflow <= 0 {
-break;
-}
-}
-// Now recompute all bit lengths, scanning in increasing frequency.
-// h is still equal to HEAP_SIZE. (It is simpler to reconstruct all
-// lengths instead of fixing only the wrong ones. This idea is taken
-// from 'ar' written by Haruhiko Okumura.)
-bits = max_length;
-while bits != 0 {
-n = (unsafe { *((*s).bl_count.as_mut_ptr() as *mut u16).wrapping_offset(bits as isize) }) as i32;
-while n != 0 {
-let __v33: i32 = h.wrapping_sub(1);
-h = __v33;
-m = unsafe { *((*s).heap.as_mut_ptr() as *mut i32).wrapping_offset(__v33 as isize) };
-if m <= max_code {
-if (((unsafe { (*tree.wrapping_offset(m as isize)).dl.len }) as i32) as u32) != (bits as u32) {
-let __v36: u64 = unsafe { (*s).opt_len };
-unsafe {
-(*s).opt_len = __v36.wrapping_add((bits as i64).wrapping_sub((*tree.wrapping_offset(m as isize)).dl.len as i64).wrapping_mul((*tree.wrapping_offset(m as isize)).fc.freq as i64) as u64);
-}
-unsafe {
-(*tree.wrapping_offset(m as isize)).dl.len = bits as u16;
-}
-}
-n = n.wrapping_sub(1);
-}
-}
-bits = bits.wrapping_sub(1);
-}
+    let tree: *mut ct_data_s = unsafe { (*desc).dyn_tree };
+    let max_code: i32 = unsafe { (*desc).max_code };
+    let stree: *const ct_data_s = unsafe { (*(*desc).stat_desc).static_tree };
+    let extra: *const i32 = unsafe { (*(*desc).stat_desc).extra_bits };
+    let base: i32 = unsafe { (*(*desc).stat_desc).extra_base };
+    let max_length: i32 = unsafe { (*(*desc).stat_desc).max_length };
+    let mut h: i32 = 0; // heap index
+    let mut n: i32 = 0;
+    let mut m: i32 = 0; // iterate over the tree elements
+    let mut bits: i32 = 0; // bit length
+    let mut xbits: i32 = 0; // extra bits
+    let mut f: u16 = 0; // frequency
+    let mut overflow: i32 = 0; // number of elements with bit length too large
+    bits = 0;
+    while bits <= MAX_BITS {
+        unsafe {
+            *(*s).bl_count.as_mut_ptr().wrapping_offset(bits as isize) = 0;
+        }
+        bits = bits.wrapping_add(1);
+    }
+    // In a first pass, compute the optimal bit lengths (which may
+    // overflow in the case of the bit length tree).
+    unsafe {
+        (*tree
+            .wrapping_offset(
+                *(*s).heap.as_mut_ptr().wrapping_offset((*s).heap_max as isize) as isize,
+            )).dl.len = 0;
+    } // root of the heap
+    h = unsafe { (*s).heap_max.wrapping_add(1) };
+    while h < HEAP_SIZE!() {
+        n = unsafe { *(*s).heap.as_mut_ptr().wrapping_offset(h as isize) };
+        bits = unsafe {
+            ((*tree
+                    .wrapping_offset(
+                        (*tree.wrapping_offset(n as isize)).dl.dad as isize,
+                    )).dl.len as i32)
+                .wrapping_add(1)
+        };
+        if bits > max_length {
+            bits = max_length;
+            overflow = overflow.wrapping_add(1);
+        }
+        unsafe {
+            (*tree.wrapping_offset(n as isize)).dl.len = bits as u16;
+        }
+        // We overwrite tree[n].Dad which is no longer needed
+        if !(n > max_code) {
+            // not a leaf node
+            unsafe {
+                *(*s).bl_count.as_mut_ptr().wrapping_offset(bits as isize) = (*(*s).bl_count
+                        .as_mut_ptr()
+                        .wrapping_offset(bits as isize) as i32)
+                    .wrapping_add(1) as u16;
+            }
+            xbits = 0;
+            if n >= base {
+                xbits = unsafe { *extra.wrapping_offset(n.wrapping_sub(base) as isize) };
+            }
+            f = unsafe { (*tree.wrapping_offset(n as isize)).fc.freq };
+            unsafe {
+                (*s).opt_len = (*s).opt_len
+                    .wrapping_add(
+                        (f as u64).wrapping_mul(bits.wrapping_add(xbits) as u64),
+                    );
+            }
+            if !::slate_support::opaque_is_null(stree) {
+                unsafe {
+                    (*s).static_len = (*s).static_len
+                        .wrapping_add(
+                            (f as u64)
+                                .wrapping_mul(
+                                    ((*stree.wrapping_offset(n as isize)).dl.len as i32)
+                                        .wrapping_add(xbits) as u64,
+                                ),
+                        );
+                }
+            }
+        }
+        h = h.wrapping_add(1);
+    }
+    if overflow == 0 {
+        return;
+    }
+    // This happens for example on obj2 and pic of the Calgary corpus
+    // Find the first bit length which could increase:
+    loop {
+        bits = max_length.wrapping_sub(1);
+        while (unsafe {
+            *(*s).bl_count.as_mut_ptr().wrapping_offset(bits as isize) as i32
+        }) == 0 {
+            bits = bits.wrapping_sub(1);
+        }
+        unsafe {
+            *(*s).bl_count.as_mut_ptr().wrapping_offset(bits as isize) = (*(*s).bl_count
+                    .as_mut_ptr()
+                    .wrapping_offset(bits as isize) as i32)
+                .wrapping_sub(1) as u16;
+        } // move one leaf down the tree
+        unsafe {
+            *(*s).bl_count.as_mut_ptr().wrapping_offset(bits.wrapping_add(1) as isize) = (*(*s).bl_count
+                    .as_mut_ptr()
+                    .wrapping_offset(bits.wrapping_add(1) as isize) as i32)
+                .wrapping_add(2) as u16;
+        } // move one overflow item as its brother
+        unsafe {
+            *(*s).bl_count.as_mut_ptr().wrapping_offset(max_length as isize) = (*(*s).bl_count
+                    .as_mut_ptr()
+                    .wrapping_offset(max_length as isize) as i32)
+                .wrapping_sub(1) as u16;
+        }
+        // The brother of the overflow item also moves one step up,
+        // but this does not affect bl_count[max_length]
+        overflow = overflow.wrapping_sub(2);
+        if overflow <= 0 {
+            break;
+        }
+    }
+    // Now recompute all bit lengths, scanning in increasing frequency.
+    // h is still equal to HEAP_SIZE. (It is simpler to reconstruct all
+    // lengths instead of fixing only the wrong ones. This idea is taken
+    // from 'ar' written by Haruhiko Okumura.)
+    bits = max_length;
+    while bits != 0 {
+        n = unsafe { *(*s).bl_count.as_mut_ptr().wrapping_offset(bits as isize) as i32 };
+        while n != 0 {
+            let __v4: i32 = h.wrapping_sub(1);
+            h = __v4;
+            m = unsafe { *(*s).heap.as_mut_ptr().wrapping_offset(__v4 as isize) };
+            if m > max_code {
+                continue;
+            }
+            if (unsafe { (*tree.wrapping_offset(m as isize)).dl.len as u32 })
+                != (bits as u32) {
+                unsafe {
+                    (*s).opt_len = (*s).opt_len
+                        .wrapping_add(
+                            (bits as i64)
+                                .wrapping_sub(
+                                    (*tree.wrapping_offset(m as isize)).dl.len as i64,
+                                )
+                                .wrapping_mul(
+                                    (*tree.wrapping_offset(m as isize)).fc.freq as i64,
+                                ) as u64,
+                        );
+                    (*tree.wrapping_offset(m as isize)).dl.len = bits as u16;
+                }
+            }
+            n = n.wrapping_sub(1);
+        }
+        bits = bits.wrapping_sub(1);
+    }
 }
 
 /// Generate the codes for a given tree and bit counts (which need not be
@@ -1684,44 +1796,51 @@ bits = bits.wrapping_sub(1);
 /// * `max_code` - largest code with non zero frequency
 /// * `bl_count` - number of codes at each bit length
 fn gen_codes(tree: *mut ct_data_s, max_code: i32, bl_count: *mut u16) {
-let mut next_code: __SlateAlign16<[u16; 16]> = __SlateAlign16([0u16; 16]); // next code value for each bit length
-let mut code: u16 = 0; // running code value
-// The distribution counts are first used to generate the code values
-// without bit reversal.
-let mut bits: i32 = 1; // bit index
-let mut n: i32 = 0; // code index
-while bits <= 15 {
-let __v0: u16 = ((code as i32).wrapping_add((unsafe { *bl_count.wrapping_offset(bits.wrapping_sub(1) as isize) }) as i32) << 1i32) as u16;
-code = __v0;
-next_code.0[bits as usize] = __v0;
-bits = bits.wrapping_add(1);
-}
-// Check that the bit counts in bl_count are consistent. The last code
-// must be all ones.
-while n <= max_code {
-let len: i32 = (unsafe { (*tree.wrapping_offset(n as isize)).dl.len }) as i32;
-if len != 0 {
-// Now reverse the bits
-let mut __v5: u32;
-let mut __x: u32 = 0;
-let __v6: *mut u16 = (next_code.0.as_mut_ptr() as *mut u16).wrapping_offset(len as isize);
-let __v7: u16 = unsafe { *__v6 };
-unsafe {
-*__v6 = (__v7 as i32).wrapping_add(1) as u16;
-}
-__x = __v7 as u32;
-let __v9: u32 = if unsafe { __slate_intrinsic_1c5364fcd9da51fe(__x) } {
-__constant_bitrev32!(__x)
-} else {
-generic___bitrev32(__x)
-};
-__v5 = __v9;
-unsafe {
-(*tree.wrapping_offset(n as isize)).fc.code = (__v5 >> 32i32.wrapping_sub(len)) as u16;
-}
-}
-n = n.wrapping_add(1);
-}
+    let mut next_code: __SlateAlign16<[u16; 16]> = __SlateAlign16(
+        [0u16; 16],
+    ); // next code value for each bit length
+    let mut code: u16 = 0; // running code value
+    // bit index
+    let mut n: i32 = 0; // code index
+    // The distribution counts are first used to generate the code values
+    // without bit reversal.
+    for bits in 1..(MAX_BITS + 1) {
+        let __v0: u16 = ((code as i32)
+            .wrapping_add(
+                unsafe {
+                    *bl_count.wrapping_offset(bits.wrapping_sub(1) as isize) as i32
+                },
+            ) << 1i32) as u16;
+        code = __v0;
+        next_code.0[bits as usize] = __v0;
+    }
+    // Check that the bit counts in bl_count are consistent. The last code
+    // must be all ones.
+    n = 0;
+    while n <= max_code {
+        let len: i32 = unsafe { (*tree.wrapping_offset(n as isize)).dl.len as i32 };
+        if len != 0 {
+            // Now reverse the bits
+            let mut __v3: u32;
+            let __v4: *mut u16 = next_code.0.as_mut_ptr().wrapping_offset(len as isize);
+            let __v5: u16 = unsafe { *__v4 };
+            unsafe {
+                *__v4 = (__v5 as i32).wrapping_add(1) as u16;
+            }
+            let __x: u32 = __v5 as u32;
+            let __v6: u32 = if unsafe { __slate_intrinsic_1c5364fcd9da51fe(__x) } {
+                __constant_bitrev32!(__x)
+            } else {
+                generic___bitrev32(__x)
+            };
+            __v3 = __v6;
+            unsafe {
+                (*tree.wrapping_offset(n as isize)).fc.code = (__v3
+                    >> 32i32.wrapping_sub(len)) as u16;
+            }
+        }
+        n = n.wrapping_add(1);
+    }
 }
 
 // Construct one Huffman tree and assigns the code bit strings and lengths.
@@ -1738,79 +1857,104 @@ n = n.wrapping_add(1);
 /// * `tree` - the tree to be scanned
 /// * `max_code` - and its largest code of non zero frequency
 fn scan_tree(s: *mut deflate_state, tree: *mut ct_data_s, max_code: i32) {
-let mut n: i32 = 0; // iterates over all tree elements
-let mut prevlen: i32 = 1i32.wrapping_neg(); // last emitted length
-let mut curlen: i32 = 0; // length of current code
-let mut nextlen: i32 = (unsafe { (*tree.wrapping_offset(0 as isize)).dl.len }) as i32; // length of next code
-let mut count: i32 = 0; // repeat count of the current code
-let mut max_count: i32 = 7; // max repeat count
-let mut min_count: i32 = 4; // min repeat count
-if nextlen == 0 {
-max_count = 138;
-min_count = 3;
-}
-unsafe {
-(*tree.wrapping_offset(max_code.wrapping_add(1) as isize)).dl.len = 65535;
-}
-// guard
-while n <= max_code {
-'__slate_continue_2: {
-curlen = nextlen;
-nextlen = (unsafe { (*tree.wrapping_offset(n.wrapping_add(1) as isize)).dl.len }) as i32;
-let __v1: i32 = count.wrapping_add(1);
-count = __v1;
-if __v1 < max_count && curlen == nextlen {
-break '__slate_continue_2;
-} else {
-if count < min_count {
-let __v3: *mut ct_data_s = unsafe { (*s).bl_tree.as_mut_ptr() as *mut ct_data_s }.wrapping_offset(curlen as isize);
-unsafe {
-(*__v3).fc.freq = ((*__v3).fc.freq as i32).wrapping_add(count) as u16;
-}
-} else {
-if curlen != 0 {
-if curlen != prevlen {
-let __v6: *mut ct_data_s = unsafe { (*s).bl_tree.as_mut_ptr() as *mut ct_data_s }.wrapping_offset(curlen as isize);
-unsafe {
-(*__v6).fc.freq = ((*__v6).fc.freq as i32).wrapping_add(1) as u16;
-}
-}
-let __v9: *mut ct_data_s = unsafe { (*s).bl_tree.as_mut_ptr() as *mut ct_data_s }.wrapping_offset(16 as isize);
-unsafe {
-(*__v9).fc.freq = ((*__v9).fc.freq as i32).wrapping_add(1) as u16;
-}
-} else {
-if count <= 10 {
-let __v12: *mut ct_data_s = unsafe { (*s).bl_tree.as_mut_ptr() as *mut ct_data_s }.wrapping_offset(17 as isize);
-unsafe {
-(*__v12).fc.freq = ((*__v12).fc.freq as i32).wrapping_add(1) as u16;
-}
-} else {
-let __v15: *mut ct_data_s = unsafe { (*s).bl_tree.as_mut_ptr() as *mut ct_data_s }.wrapping_offset(18 as isize);
-unsafe {
-(*__v15).fc.freq = ((*__v15).fc.freq as i32).wrapping_add(1) as u16;
-}
-}
-}
-}
-}
-count = 0;
-prevlen = curlen;
-if nextlen == 0 {
-max_count = 138;
-min_count = 3;
-} else {
-if curlen == nextlen {
-max_count = 6;
-min_count = 3;
-} else {
-max_count = 7;
-min_count = 4;
-}
-}
-}
-n = n.wrapping_add(1);
-}
+    let mut n: i32 = 0; // iterates over all tree elements
+    let mut prevlen: i32 = -1; // last emitted length
+    let mut curlen: i32 = 0; // length of current code
+    let mut nextlen: i32 = unsafe {
+        (*tree.wrapping_offset(0 as isize)).dl.len as i32
+    }; // length of next code
+    let mut count: i32 = 0; // repeat count of the current code
+    let mut max_count: i32 = 7; // max repeat count
+    let mut min_count: i32 = 4; // min repeat count
+    if nextlen == 0 {
+        max_count = 138;
+        min_count = 3;
+    }
+    unsafe {
+        (*tree.wrapping_offset(max_code.wrapping_add(1) as isize)).dl.len = 0xffffi32
+            as u16;
+    } // guard
+    n = 0;
+    while n <= max_code {
+        '__slate_continue_1: {
+            curlen = nextlen;
+            nextlen = unsafe {
+                (*tree.wrapping_offset(n.wrapping_add(1) as isize)).dl.len as i32
+            };
+            let __v0: i32 = count.wrapping_add(1);
+            count = __v0;
+            if __v0 < max_count && curlen == nextlen {
+                break '__slate_continue_1;
+            } else {
+                if count < min_count {
+                    unsafe {
+                        (*(*s).bl_tree
+                            .as_mut_ptr()
+                            .wrapping_offset(curlen as isize)).fc.freq = ((*(*s).bl_tree
+                                .as_mut_ptr()
+                                .wrapping_offset(curlen as isize)).fc.freq as i32)
+                            .wrapping_add(count) as u16;
+                    }
+                } else {
+                    if curlen != 0 {
+                        if curlen != prevlen {
+                            unsafe {
+                                (*(*s).bl_tree
+                                    .as_mut_ptr()
+                                    .wrapping_offset(curlen as isize)).fc.freq = ((*(*s).bl_tree
+                                        .as_mut_ptr()
+                                        .wrapping_offset(curlen as isize)).fc.freq as i32)
+                                    .wrapping_add(1) as u16;
+                            }
+                        }
+                        unsafe {
+                            (*(*s).bl_tree
+                                .as_mut_ptr()
+                                .wrapping_offset(REP_3_6 as isize)).fc.freq = ((*(*s).bl_tree
+                                    .as_mut_ptr()
+                                    .wrapping_offset(REP_3_6 as isize)).fc.freq as i32)
+                                .wrapping_add(1) as u16;
+                        }
+                    } else {
+                        if count <= 10 {
+                            unsafe {
+                                (*(*s).bl_tree
+                                    .as_mut_ptr()
+                                    .wrapping_offset(REPZ_3_10 as isize)).fc.freq = ((*(*s).bl_tree
+                                        .as_mut_ptr()
+                                        .wrapping_offset(REPZ_3_10 as isize)).fc.freq as i32)
+                                    .wrapping_add(1) as u16;
+                            }
+                        } else {
+                            unsafe {
+                                (*(*s).bl_tree
+                                    .as_mut_ptr()
+                                    .wrapping_offset(REPZ_11_138 as isize)).fc.freq = ((*(*s).bl_tree
+                                        .as_mut_ptr()
+                                        .wrapping_offset(REPZ_11_138 as isize)).fc.freq as i32)
+                                    .wrapping_add(1) as u16;
+                            }
+                        }
+                    }
+                }
+            }
+            count = 0;
+            prevlen = curlen;
+            if nextlen == 0 {
+                max_count = 138;
+                min_count = 3;
+            } else {
+                if curlen == nextlen {
+                    max_count = 6;
+                    min_count = 3;
+                } else {
+                    max_count = 7;
+                    min_count = 4;
+                }
+            }
+        }
+        n = n.wrapping_add(1);
+    }
 }
 
 /// Send a literal or distance tree in compressed form, using the codes in
@@ -1821,103 +1965,129 @@ n = n.wrapping_add(1);
 /// * `tree` - the tree to be scanned
 /// * `max_code` - and its largest code of non zero frequency
 fn send_tree(s: *mut deflate_state, tree: *mut ct_data_s, max_code: i32) {
-let mut n: i32 = 0; // iterates over all tree elements
-let mut prevlen: i32 = 1i32.wrapping_neg(); // last emitted length
-let mut curlen: i32 = 0; // length of current code
-let mut nextlen: i32 = (unsafe { (*tree.wrapping_offset(0 as isize)).dl.len }) as i32; // length of next code
-let mut count: i32 = 0; // repeat count of the current code
-let mut max_count: i32 = 7; // max repeat count
-let mut min_count: i32 = 4; // min repeat count
-// tree[max_code+1].Len = -1;
-//
-// guard already set
-if nextlen == 0 {
-max_count = 138;
-min_count = 3;
-}
-while n <= max_code {
-'__slate_continue_2: {
-curlen = nextlen;
-nextlen = (unsafe { (*tree.wrapping_offset(n.wrapping_add(1) as isize)).dl.len }) as i32;
-let __v1: i32 = count.wrapping_add(1);
-count = __v1;
-if __v1 < max_count && curlen == nextlen {
-break '__slate_continue_2;
-} else {
-if count < min_count {
-loop {
-send_code!(s, curlen, (*s).bl_tree);
-let __v23: i32 = count.wrapping_sub(1);
-count = __v23;
-if __v23 == 0 {
-break;
-}
-}
-} else {
-if curlen != 0 {
-if curlen != prevlen {
-send_code!(s, curlen, (*s).bl_tree);
-count = count.wrapping_sub(1);
-}
-send_code!(s, 16i32, (*s).bl_tree);
-send_bits!(s, count.wrapping_sub(3), 2i32);
-} else {
-if count <= 10 {
-send_code!(s, 17i32, (*s).bl_tree);
-send_bits!(s, count.wrapping_sub(3), 3i32);
-} else {
-send_code!(s, 18i32, (*s).bl_tree);
-send_bits!(s, count.wrapping_sub(11), 7i32);
-}
-}
-}
-}
-count = 0;
-prevlen = curlen;
-if nextlen == 0 {
-max_count = 138;
-min_count = 3;
-} else {
-if curlen == nextlen {
-max_count = 6;
-min_count = 3;
-} else {
-max_count = 7;
-min_count = 4;
-}
-}
-}
-n = n.wrapping_add(1);
-}
+    let mut n: i32 = 0; // iterates over all tree elements
+    let mut prevlen: i32 = -1; // last emitted length
+    let mut curlen: i32 = 0; // length of current code
+    let mut nextlen: i32 = unsafe {
+        (*tree.wrapping_offset(0 as isize)).dl.len as i32
+    }; // length of next code
+    let mut count: i32 = 0; // repeat count of the current code
+    let mut max_count: i32 = 7; // max repeat count
+    let mut min_count: i32 = 4; // min repeat count
+    // tree[max_code+1].Len = -1;
+    //
+    // guard already set
+    if nextlen == 0 {
+        max_count = 138;
+        min_count = 3;
+    }
+    n = 0;
+    while n <= max_code {
+        '__slate_continue_1: {
+            curlen = nextlen;
+            nextlen = unsafe {
+                (*tree.wrapping_offset(n.wrapping_add(1) as isize)).dl.len as i32
+            };
+            let __v0: i32 = count.wrapping_add(1);
+            count = __v0;
+            if __v0 < max_count && curlen == nextlen {
+                break '__slate_continue_1;
+            } else {
+                if count < min_count {
+                    loop {
+                        unsafe {
+                            send_code!(s, curlen, (*s).bl_tree);
+                        }
+                        let __v11: i32 = count.wrapping_sub(1);
+                        count = __v11;
+                        if __v11 == 0 {
+                            break;
+                        }
+                    }
+                } else {
+                    if curlen != 0 {
+                        if curlen != prevlen {
+                            unsafe {
+                                send_code!(s, curlen, (*s).bl_tree);
+                            }
+                            count = count.wrapping_sub(1);
+                        }
+                        unsafe {
+                            send_code!(s, 16i32, (*s).bl_tree);
+                        }
+                        send_bits!(s, count.wrapping_sub(3), 2i32);
+                    } else {
+                        if count <= 10 {
+                            unsafe {
+                                send_code!(s, 17i32, (*s).bl_tree);
+                            }
+                            send_bits!(s, count.wrapping_sub(3), 3i32);
+                        } else {
+                            unsafe {
+                                send_code!(s, 18i32, (*s).bl_tree);
+                            }
+                            send_bits!(s, count.wrapping_sub(11), 7i32);
+                        }
+                    }
+                }
+            }
+            count = 0;
+            prevlen = curlen;
+            if nextlen == 0 {
+                max_count = 138;
+                min_count = 3;
+            } else {
+                if curlen == nextlen {
+                    max_count = 6;
+                    min_count = 3;
+                } else {
+                    max_count = 7;
+                    min_count = 4;
+                }
+            }
+        }
+        n = n.wrapping_add(1);
+    }
 }
 
 /// Construct the Huffman tree for the bit lengths and return the index in
 /// bl_order of the last bit length code to send.
 fn build_bl_tree(s: *mut deflate_state) -> i32 {
-let mut max_blindex: i32 = 0; // index of last bit length code of non zero freq
-// Determine the bit length frequencies for literal and distance trees
-scan_tree(s, unsafe { (*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s }, unsafe { (*s).l_desc.max_code });
-scan_tree(s, unsafe { (*s).dyn_dtree.as_mut_ptr() as *mut ct_data_s }, unsafe { (*s).d_desc.max_code });
-// Build the bit length tree:
-build_tree(s, unsafe { core::ptr::addr_of_mut!((*s).bl_desc) });
-// opt_len now includes the length of the tree representations, except
-// the lengths of the bit lengths codes and the 5+5+4 bits for the counts.
-// Determine the number of bit length codes to send. The pkzip format
-// requires that at least 4 bit length codes be sent. (appnote.txt says
-// 3 but the actual value used is 4.)
-max_blindex = 18i32;
-while max_blindex >= 3 {
-if ((unsafe { (*((*s).bl_tree.as_mut_ptr() as *mut ct_data_s).wrapping_offset((bl_order.0[max_blindex as usize] as i32) as isize)).dl.len }) as i32) != 0 {
-break;
-}
-max_blindex = max_blindex.wrapping_sub(1);
-}
-// Update opt_len to include the bit length tree and counts
-let __v4: u64 = unsafe { (*s).opt_len };
-unsafe {
-(*s).opt_len = __v4.wrapping_add(3i32.wrapping_mul(max_blindex.wrapping_add(1)).wrapping_add(5).wrapping_add(5).wrapping_add(4) as u64);
-}
-max_blindex
+    let mut max_blindex: i32 = 0; // index of last bit length code of non zero freq
+    // Determine the bit length frequencies for literal and distance trees
+    unsafe { scan_tree(s, (*s).dyn_ltree.as_mut_ptr(), (*s).l_desc.max_code) };
+    unsafe { scan_tree(s, (*s).dyn_dtree.as_mut_ptr(), (*s).d_desc.max_code) };
+    // Build the bit length tree:
+    build_tree(s, unsafe { core::ptr::addr_of_mut!((*s).bl_desc) });
+    // opt_len now includes the length of the tree representations, except
+    // the lengths of the bit lengths codes and the 5+5+4 bits for the counts.
+    // Determine the number of bit length codes to send. The pkzip format
+    // requires that at least 4 bit length codes be sent. (appnote.txt says
+    // 3 but the actual value used is 4.)
+    max_blindex = BL_CODES.wrapping_sub(1);
+    while max_blindex >= 3 {
+        if (unsafe {
+            (*(*s).bl_tree
+                .as_mut_ptr()
+                .wrapping_offset(bl_order.0[max_blindex as usize] as isize)).dl.len
+                as i32
+        }) != 0 {
+            break;
+        }
+        max_blindex = max_blindex.wrapping_sub(1);
+    }
+    // Update opt_len to include the bit length tree and counts
+    unsafe {
+        (*s).opt_len = (*s).opt_len
+            .wrapping_add(
+                3i32
+                    .wrapping_mul(max_blindex.wrapping_add(1))
+                    .wrapping_add(5)
+                    .wrapping_add(5)
+                    .wrapping_add(4) as u64,
+            );
+    }
+    max_blindex
 }
 
 /// Send the header for a block using dynamic Huffman trees: the counts, the
@@ -1930,17 +2100,31 @@ max_blindex
 /// * `dcodes` - number of codes for each tree
 /// * `blcodes` - number of codes for each tree
 fn send_all_trees(s: *mut deflate_state, lcodes: i32, dcodes: i32, blcodes: i32) {
-send_bits!(s, lcodes.wrapping_sub(257), 5i32);
-// not +255 as stated in appnote.txt
-send_bits!(s, dcodes.wrapping_sub(1), 5i32);
-send_bits!(s, blcodes.wrapping_sub(4), 4i32);
-// not -3 as stated in appnote.txt
-// index in bl_order
-for rank in 0..blcodes {
-send_bits__4!(s, unsafe { (*((*s).bl_tree.as_mut_ptr() as *mut ct_data_s).wrapping_offset((bl_order.0[rank as usize] as i32) as isize)).dl.len }, 3i32);
-}
-send_tree(s, unsafe { (*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s }, lcodes.wrapping_sub(1)); // literal tree
-send_tree(s, unsafe { (*s).dyn_dtree.as_mut_ptr() as *mut ct_data_s }, dcodes.wrapping_sub(1)); // distance tree
+    // index in bl_order
+    send_bits!(s, lcodes.wrapping_sub(257), 5i32); // not +255 as stated in appnote.txt
+    send_bits!(s, dcodes.wrapping_sub(1), 5i32);
+    send_bits!(s, blcodes.wrapping_sub(4), 4i32); // not -3 as stated in appnote.txt
+    for rank in 0..blcodes {
+        unsafe {
+            send_bits__3!(
+                s,
+                (*(*s).bl_tree
+                    .as_mut_ptr()
+                    .wrapping_offset(bl_order.0[rank as usize] as isize)).dl.len,
+                3i32
+            );
+        }
+    }
+    send_tree(
+        s,
+        unsafe { (*s).dyn_ltree.as_mut_ptr() },
+        lcodes.wrapping_sub(1),
+    ); // literal tree
+    send_tree(
+        s,
+        unsafe { (*s).dyn_dtree.as_mut_ptr() },
+        dcodes.wrapping_sub(1),
+    ); // distance tree
 }
 
 /// Send a stored block
@@ -1951,27 +2135,30 @@ send_tree(s, unsafe { (*s).dyn_dtree.as_mut_ptr() as *mut ct_data_s }, dcodes.wr
 /// * `stored_len` - length of input block
 /// * `eof` - true if this is the last block for a file
 #[unsafe(no_mangle)]
-extern "C" fn zlib_tr_stored_block(s: *mut deflate_state, buf: *mut u8, stored_len: u64, eof: i32) {
-send_bits!(s, 0i32.wrapping_add(eof), 3i32);
-// send block type
-unsafe {
-(*s).compressed_len = unsafe { (*s).compressed_len }.wrapping_add(3).wrapping_add(7) & 18446744073709551608u64;
-}
-let __v19: u64 = unsafe { (*s).compressed_len };
-unsafe {
-(*s).compressed_len = __v19.wrapping_add(stored_len.wrapping_add(4) << 3i32);
-}
-copy_block(s, buf, stored_len as u32, 1i32); // with header
+extern "C" fn zlib_tr_stored_block(
+    s: *mut deflate_state,
+    buf: *mut u8,
+    stored_len: u64,
+    eof: i32,
+) {
+    send_bits!(s, (0i32 << 1i32).wrapping_add(eof), 3i32); // send block type
+    unsafe {
+        (*s).compressed_len = (*s).compressed_len.wrapping_add(3).wrapping_add(7)
+            & (!7i64 as u64);
+        (*s).compressed_len = (*s).compressed_len
+            .wrapping_add(stored_len.wrapping_add(4) << 3i32);
+    }
+    copy_block(s, buf, stored_len as u32, 1i32); // with header
 }
 
 /// Send just the `stored block' type code without any length bytes or data.
 #[unsafe(no_mangle)]
 extern "C" fn zlib_tr_stored_type_only(s: *mut deflate_state) {
-send_bits!(s, 0i32, 3i32);
-bi_windup(s);
-unsafe {
-(*s).compressed_len = unsafe { (*s).compressed_len }.wrapping_add(3) & 18446744073709551608u64;
-}
+    send_bits!(s, 0i32 << 1i32, 3i32);
+    bi_windup(s);
+    unsafe {
+        (*s).compressed_len = (*s).compressed_len.wrapping_add(3) & (!7i64 as u64);
+    }
 }
 
 /// Send one empty static block to give enough lookahead for inflate.
@@ -1985,30 +2172,30 @@ unsafe {
 /// on one bit only.
 #[unsafe(no_mangle)]
 extern "C" fn zlib_tr_align(s: *mut deflate_state) {
-send_bits!(s, 2i32, 3i32);
-send_code__3!(s, 256i32, static_ltree.0);
-let __v37: u64 = unsafe { (*s).compressed_len };
-unsafe {
-(*s).compressed_len = __v37.wrapping_add(10);
-}
-// 3 for block type, 7 for EOB
-bi_flush(s);
-// Of the 10 bits for the empty block, we have already sent
-// (10 - bi_valid) bits. The lookahead for the last real code (before
-// the EOB of the previous block) was thus at least one plus the length
-// of the EOB plus what we have just sent of the empty static block.
-if 1i32.wrapping_add(unsafe { (*s).last_eob_len }).wrapping_add(10).wrapping_sub(unsafe { (*s).bi_valid }) < 9 {
-send_bits!(s, 2i32, 3i32);
-send_code__3!(s, 256i32, static_ltree.0);
-let __v76: u64 = unsafe { (*s).compressed_len };
-unsafe {
-(*s).compressed_len = __v76.wrapping_add(10);
-}
-bi_flush(s);
-}
-unsafe {
-(*s).last_eob_len = 7;
-}
+    send_bits!(s, 1i32 << 1i32, 3i32);
+    unsafe {
+        send_code__3!(s, 256i32, static_ltree.0);
+        (*s).compressed_len = (*s).compressed_len.wrapping_add(10);
+    } // 3 for block type, 7 for EOB
+    bi_flush(s);
+    // Of the 10 bits for the empty block, we have already sent
+    // (10 - bi_valid) bits. The lookahead for the last real code (before
+    // the EOB of the previous block) was thus at least one plus the length
+    // of the EOB plus what we have just sent of the empty static block.
+    if 1i32
+        .wrapping_add(unsafe { (*s).last_eob_len })
+        .wrapping_add(10)
+        .wrapping_sub(unsafe { (*s).bi_valid }) < 9 {
+        send_bits!(s, 1i32 << 1i32, 3i32);
+        unsafe {
+            send_code__3!(s, 256i32, static_ltree.0);
+            (*s).compressed_len = (*s).compressed_len.wrapping_add(10);
+        }
+        bi_flush(s);
+    }
+    unsafe {
+        (*s).last_eob_len = 7;
+    }
 }
 
 /// Determine the best encoding for the current block: dynamic trees, static
@@ -2021,75 +2208,98 @@ unsafe {
 /// * `stored_len` - length of input block
 /// * `eof` - true if this is the last block for a file
 #[unsafe(no_mangle)]
-extern "C" fn zlib_tr_flush_block(s: *mut deflate_state, buf: *mut u8, stored_len: u64, eof: i32) -> u64 {
-let mut opt_lenb: u64 = 0;
-let mut static_lenb: u64 = 0; // opt_len and static_len in bytes
-let mut max_blindex: i32 = 0; // index of last bit length code of non zero freq
-// Build the Huffman trees unless a stored block is forced
-if (unsafe { (*s).level }) > 0 {
-// Check if the file is ascii or binary
-if ((unsafe { (*s).data_type }) as i32) == 2 {
-set_data_type(s);
-}
-// Construct the literal and distance trees
-build_tree(s, unsafe { core::ptr::addr_of_mut!((*s).l_desc) });
-build_tree(s, unsafe { core::ptr::addr_of_mut!((*s).d_desc) });
-// At this point, opt_len and static_len are the total bit lengths of
-// the compressed block data, excluding the tree representations.
-// Build the bit length tree for the above two trees, and get the index
-// in bl_order of the last bit length code to send.
-max_blindex = build_bl_tree(s);
-// Determine the best encoding. Compute first the block length in bytes
-opt_lenb = unsafe { (*s).opt_len }.wrapping_add(3).wrapping_add(7) >> 3i32;
-static_lenb = unsafe { (*s).static_len }.wrapping_add(3).wrapping_add(7) >> 3i32;
-if static_lenb <= opt_lenb {
-opt_lenb = static_lenb;
-}
-} else {
-let __v0: u64 = stored_len.wrapping_add(5);
-static_lenb = __v0;
-opt_lenb = __v0; // force a stored block
-}
-// If compression failed and this is the first and last block,
-// and if the .zip file can be seeked (to rewrite the local header),
-// the whole file is transformed into a stored file:
-if stored_len.wrapping_add(4) <= opt_lenb && !buf.is_null() {
-// 4: two words for the lengths
-//
-// The test buf != NULL is only necessary if LIT_BUFSIZE > WSIZE.
-// Otherwise we can't have processed more than WSIZE input bytes since
-// the last block flush, because compression would have been
-// successful. If LIT_BUFSIZE <= WSIZE, it is never too late to
-// transform a block into a stored block.
-zlib_tr_stored_block(s, buf, stored_len, eof);
-} else {
-if static_lenb == opt_lenb {
-send_bits!(s, 2i32.wrapping_add(eof), 3i32);
-compress_block(s, unsafe { core::ptr::addr_of_mut!(static_ltree.0) as *mut ct_data_s }, unsafe { core::ptr::addr_of_mut!(static_dtree.0) as *mut ct_data_s });
-let __v20: u64 = unsafe { (*s).compressed_len };
-unsafe {
-(*s).compressed_len = __v20.wrapping_add(3u64.wrapping_add((*s).static_len));
-}
-} else {
-send_bits!(s, 4i32.wrapping_add(eof), 3i32);
-send_all_trees(s, unsafe { (*s).l_desc.max_code }.wrapping_add(1), unsafe { (*s).d_desc.max_code }.wrapping_add(1), max_blindex.wrapping_add(1));
-compress_block(s, unsafe { (*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s }, unsafe { (*s).dyn_dtree.as_mut_ptr() as *mut ct_data_s });
-let __v41: u64 = unsafe { (*s).compressed_len };
-unsafe {
-(*s).compressed_len = __v41.wrapping_add(3u64.wrapping_add((*s).opt_len));
-}
-}
-}
-init_block(s);
-if eof != 0 {
-bi_windup(s);
-let __v44: u64 = unsafe { (*s).compressed_len };
-unsafe {
-(*s).compressed_len = __v44.wrapping_add(7);
-}
-// align on byte boundary
-}
-(unsafe { (*s).compressed_len }) >> 3i32
+extern "C" fn zlib_tr_flush_block(
+    s: *mut deflate_state,
+    buf: *mut u8,
+    stored_len: u64,
+    eof: i32,
+) -> u64 {
+    let mut opt_lenb: u64 = 0;
+    let mut static_lenb: u64 = 0; // opt_len and static_len in bytes
+    let mut max_blindex: i32 = 0; // index of last bit length code of non zero freq
+    // Build the Huffman trees unless a stored block is forced
+    if (unsafe { (*s).level }) > 0 {
+        // Check if the file is ascii or binary
+        if (unsafe { (*s).data_type as i32 }) == Z_UNKNOWN {
+            set_data_type(s);
+        }
+        // Construct the literal and distance trees
+        build_tree(s, unsafe { core::ptr::addr_of_mut!((*s).l_desc) });
+        build_tree(s, unsafe { core::ptr::addr_of_mut!((*s).d_desc) });
+        // At this point, opt_len and static_len are the total bit lengths of
+        // the compressed block data, excluding the tree representations.
+        // Build the bit length tree for the above two trees, and get the index
+        // in bl_order of the last bit length code to send.
+        max_blindex = build_bl_tree(s);
+        // Determine the best encoding. Compute first the block length in bytes
+        opt_lenb = (unsafe { (*s).opt_len.wrapping_add(3).wrapping_add(7) }) >> 3i32;
+        static_lenb = (unsafe { (*s).static_len.wrapping_add(3).wrapping_add(7) })
+            >> 3i32;
+        if static_lenb <= opt_lenb {
+            opt_lenb = static_lenb;
+        }
+    } else {
+        let __v0: u64 = stored_len.wrapping_add(5);
+        static_lenb = __v0;
+        opt_lenb = __v0; // force a stored block
+    }
+    // If compression failed and this is the first and last block,
+    // and if the .zip file can be seeked (to rewrite the local header),
+    // the whole file is transformed into a stored file:
+    if stored_len.wrapping_add(4) <= opt_lenb && !::slate_support::opaque_is_null(buf) {
+        // 4: two words for the lengths
+        //
+        // The test buf != NULL is only necessary if LIT_BUFSIZE > WSIZE.
+        // Otherwise we can't have processed more than WSIZE input bytes since
+        // the last block flush, because compression would have been
+        // successful. If LIT_BUFSIZE <= WSIZE, it is never too late to
+        // transform a block into a stored block.
+        zlib_tr_stored_block(s, buf, stored_len, eof);
+    } else {
+        if static_lenb == opt_lenb {
+            send_bits!(s, (1i32 << 1i32).wrapping_add(eof), 3i32);
+            unsafe {
+                compress_block(
+                    s,
+                    core::ptr::addr_of_mut!(static_ltree.0) as *mut ct_data_s,
+                    core::ptr::addr_of_mut!(static_dtree.0) as *mut ct_data_s,
+                )
+            };
+            unsafe {
+                (*s).compressed_len = (*s).compressed_len
+                    .wrapping_add(3u64.wrapping_add((*s).static_len));
+            }
+        } else {
+            send_bits!(s, (2i32 << 1i32).wrapping_add(eof), 3i32);
+            unsafe {
+                send_all_trees(
+                    s,
+                    (*s).l_desc.max_code.wrapping_add(1),
+                    (*s).d_desc.max_code.wrapping_add(1),
+                    max_blindex.wrapping_add(1),
+                )
+            };
+            unsafe {
+                compress_block(
+                    s,
+                    (*s).dyn_ltree.as_mut_ptr(),
+                    (*s).dyn_dtree.as_mut_ptr(),
+                )
+            };
+            unsafe {
+                (*s).compressed_len = (*s).compressed_len
+                    .wrapping_add(3u64.wrapping_add((*s).opt_len));
+            }
+        }
+    }
+    init_block(s);
+    if eof != 0 {
+        bi_windup(s);
+        unsafe {
+            (*s).compressed_len = (*s).compressed_len.wrapping_add(7);
+        } // align on byte boundary
+    }
+    (unsafe { (*s).compressed_len }) >> 3i32
 }
 
 /// Save the match info and tally the frequency counts. Return true if
@@ -2101,56 +2311,83 @@ unsafe {
 /// * `lc` - match length-MIN_MATCH or unmatched char (if dist==0)
 #[unsafe(no_mangle)]
 extern "C" fn zlib_tr_tally(s: *mut deflate_state, mut dist: u32, lc: u32) -> i32 {
-unsafe {
-*unsafe { (*s).d_buf }.wrapping_offset((*s).last_lit as isize) = dist as u16;
-}
-let __v1: u32 = unsafe { (*s).last_lit };
-unsafe {
-(*s).last_lit = __v1.wrapping_add(1);
-}
-unsafe {
-*unsafe { (*s).l_buf }.wrapping_offset(__v1 as isize) = lc as u8;
-}
-if dist == 0 {
-// lc is the unmatched char
-let __v3: *mut ct_data_s = unsafe { (*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s }.wrapping_offset(lc as isize);
-unsafe {
-(*__v3).fc.freq = ((*__v3).fc.freq as i32).wrapping_add(1) as u16;
-}
-} else {
-let __v7: u32 = unsafe { (*s).matches };
-unsafe {
-(*s).matches = __v7.wrapping_add(1);
-}
-// Here, lc is the match length - MIN_MATCH
-dist = dist.wrapping_sub(1); // dist = match distance - 1
-let __v11: *mut ct_data_s = unsafe { (*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s }.wrapping_offset(((unsafe { length_code.0[lc as usize] }) as i32).wrapping_add(256).wrapping_add(1) as isize);
-unsafe {
-(*__v11).fc.freq = ((*__v11).fc.freq as i32).wrapping_add(1) as u16;
-}
-let __v14: *mut ct_data_s = unsafe { (*s).dyn_dtree.as_mut_ptr() as *mut ct_data_s }.wrapping_offset(d_code!(dist) as isize);
-unsafe {
-(*__v14).fc.freq = ((*__v14).fc.freq as i32).wrapping_add(1) as u16;
-}
-}
-// Try to guess if it is profitable to stop the current block here
-if (unsafe { (*s).last_lit }) & 4095 == 0 && (unsafe { (*s).level }) > 2 {
-// Compute an upper bound for the compressed length
-let mut out_length: u64 = ((unsafe { (*s).last_lit }) as u64).wrapping_mul(8);
-let in_length: u64 = ((unsafe { (*s).strstart }) as i64).wrapping_sub(unsafe { (*s).block_start }) as u64;
-for dcode in 0i32..30i32 {
-let __v17: u64 = out_length;
-out_length = __v17.wrapping_add(((unsafe { (*((*s).dyn_dtree.as_mut_ptr() as *mut ct_data_s).wrapping_offset(dcode as isize)).fc.freq }) as u64).wrapping_mul(5i64.wrapping_add((unsafe { extra_dbits.0[dcode as usize] }) as i64) as u64));
-}
-out_length >>= 3i32;
-if (unsafe { (*s).matches }) < (unsafe { (*s).last_lit }) / 2 && out_length < in_length / 2 {
-return 1;
-}
-}
-return ((unsafe { (*s).last_lit }) == unsafe { (*s).lit_bufsize }.wrapping_sub(1)) as i32;
-// We avoid equality with lit_bufsize because of wraparound at 64K
-// on 16 bit machines and because stored blocks are restricted to
-// 64K-1 bytes.
+    unsafe {
+        *(*s).d_buf.wrapping_offset((*s).last_lit as isize) = dist as u16;
+    }
+    let __v0: *mut u8 = unsafe { (*s).l_buf };
+    let __v1: u32 = unsafe { (*s).last_lit };
+    unsafe {
+        (*s).last_lit = __v1.wrapping_add(1);
+        *__v0.wrapping_offset(__v1 as isize) = lc as u8;
+    }
+    if dist == 0 {
+        // lc is the unmatched char
+        unsafe {
+            (*(*s).dyn_ltree.as_mut_ptr().wrapping_offset(lc as isize)).fc.freq = ((*(*s).dyn_ltree
+                    .as_mut_ptr()
+                    .wrapping_offset(lc as isize)).fc.freq as i32)
+                .wrapping_add(1) as u16;
+        }
+    } else {
+        unsafe {
+            (*s).matches = (*s).matches.wrapping_add(1);
+        }
+        // Here, lc is the match length - MIN_MATCH
+        dist = dist.wrapping_sub(1); // dist = match distance - 1
+        unsafe {
+            (*(*s).dyn_ltree
+                .as_mut_ptr()
+                .wrapping_offset(
+                    (length_code.0[lc as usize] as i32)
+                        .wrapping_add(LITERALS)
+                        .wrapping_add(1) as isize,
+                )).fc.freq = ((*(*s).dyn_ltree
+                    .as_mut_ptr()
+                    .wrapping_offset(
+                        (length_code.0[lc as usize] as i32)
+                            .wrapping_add(LITERALS)
+                            .wrapping_add(1) as isize,
+                    )).fc.freq as i32)
+                .wrapping_add(1) as u16;
+            (*(*s).dyn_dtree
+                .as_mut_ptr()
+                .wrapping_offset(d_code!(dist) as isize)).fc.freq = ((*(*s).dyn_dtree
+                    .as_mut_ptr()
+                    .wrapping_offset(d_code!(dist) as isize)).fc.freq as i32)
+                .wrapping_add(1) as u16;
+        }
+    }
+    // Try to guess if it is profitable to stop the current block here
+    if (unsafe { (*s).last_lit }) & 0xfff == 0 && (unsafe { (*s).level }) > 2 {
+        // Compute an upper bound for the compressed length
+        let mut out_length: u64 = unsafe { ((*s).last_lit as u64).wrapping_mul(8) };
+        let in_length: u64 = unsafe {
+            ((*s).strstart as i64).wrapping_sub((*s).block_start) as u64
+        };
+        for dcode in 0..D_CODES {
+            out_length = out_length
+                .wrapping_add(
+                    unsafe {
+                        ((*(*s).dyn_dtree
+                                .as_mut_ptr()
+                                .wrapping_offset(dcode as isize)).fc.freq as u64)
+                            .wrapping_mul(
+                                5i64.wrapping_add(extra_dbits.0[dcode as usize] as i64)
+                                    as u64,
+                            )
+                    },
+                );
+        }
+        out_length >>= 3i32;
+        if (unsafe { (*s).matches }) < (unsafe { (*s).last_lit }) / 2
+            && out_length < in_length / 2 {
+            return 1;
+        }
+    }
+    return unsafe { ((*s).last_lit == (*s).lit_bufsize.wrapping_sub(1)) as i32 };
+    // We avoid equality with lit_bufsize because of wraparound at 64K
+    // on 16 bit machines and because stored blocks are restricted to
+    // 64K-1 bytes.
 }
 
 /// Send the block data compressed using the given Huffman trees
@@ -2159,54 +2396,53 @@ return ((unsafe { (*s).last_lit }) == unsafe { (*s).lit_bufsize }.wrapping_sub(1
 ///
 /// * `ltree` - literal tree
 /// * `dtree` - distance tree
-fn compress_block(s: *mut deflate_state, mut ltree: *mut ct_data_s, mut dtree: *mut ct_data_s) {
-let mut dist: u32 = 0; // distance of matched string
-let mut lc: i32 = 0; // match length or unmatched char (if dist == 0)
-let mut lx: u32 = 0; // running index in l_buf
-let mut code: u32 = 0; // the code to send
-let mut extra: i32 = 0; // number of extra bits to send
-if (unsafe { (*s).last_lit }) != 0 {
-loop {
-dist = (unsafe { *unsafe { (*s).d_buf }.wrapping_offset(lx as isize) }) as u32;
-let __v0: u32 = lx;
-lx = __v0.wrapping_add(1);
-lc = (unsafe { *unsafe { (*s).l_buf }.wrapping_offset(__v0 as isize) }) as i32;
-if dist == 0 {
-send_code__2!(s, lc, ltree);
-// send a literal byte
-} else {
-// Here, lc is the match length - MIN_MATCH
-code = (unsafe { length_code.0[lc as usize] }) as u32;
-send_code__2!(s, code.wrapping_add(256).wrapping_add(1), ltree);
-// send the length code
-extra = unsafe { extra_lbits.0[code as usize] };
-if extra != 0 {
-lc = lc.wrapping_sub(unsafe { base_length.0[code as usize] });
-send_bits!(s, lc, extra);
-// send the extra length bits
-}
-dist = dist.wrapping_sub(1); // dist is now the match distance - 1
-code = d_code!(dist) as u32;
-send_code__2!(s, code, dtree);
-// send the distance code
-extra = unsafe { extra_dbits.0[code as usize] };
-if extra != 0 {
-dist = dist.wrapping_sub((unsafe { base_dist.0[code as usize] }) as u32);
-send_bits__3!(s, dist, extra);
-// send the extra distance bits
-}
-}
-// literal or match pair ?
-// Check that the overlay between pending_buf and d_buf+l_buf is ok:
-if lx >= unsafe { (*s).last_lit } {
-break;
-}
-}
-}
-send_code__2!(s, 256i32, ltree);
-unsafe {
-(*s).last_eob_len = (*ltree.wrapping_offset(256 as isize)).dl.len as i32;
-}
+fn compress_block(s: *mut deflate_state, ltree: *mut ct_data_s, dtree: *mut ct_data_s) {
+    let mut dist: u32 = 0; // distance of matched string
+    let mut lc: i32 = 0; // match length or unmatched char (if dist == 0)
+    let mut lx: u32 = 0; // running index in l_buf
+    let mut code: u32 = 0; // the code to send
+    let mut extra: i32 = 0; // number of extra bits to send
+    if (unsafe { (*s).last_lit }) != 0 {
+        loop {
+            dist = unsafe { *(*s).d_buf.wrapping_offset(lx as isize) as u32 };
+            let __v0: u32 = lx;
+            lx = __v0.wrapping_add(1);
+            lc = unsafe { *(*s).l_buf.wrapping_offset(__v0 as isize) as i32 };
+            if dist == 0 {
+                send_code__2!(s, lc, ltree); // send a literal byte
+            } else {
+                // Here, lc is the match length - MIN_MATCH
+                code = unsafe { length_code.0[lc as usize] as u32 };
+                send_code__2!(
+                    s,
+                    code.wrapping_add(256).wrapping_add(1),
+                    ltree
+                ); // send the length code
+                extra = extra_lbits.0[code as usize];
+                if extra != 0 {
+                    lc = lc.wrapping_sub(unsafe { base_length.0[code as usize] });
+                    send_bits!(s, lc, extra); // send the extra length bits
+                }
+                dist = dist.wrapping_sub(1); // dist is now the match distance - 1
+                code = d_code!(dist) as u32;
+                send_code__2!(s, code, dtree); // send the distance code
+                extra = extra_dbits.0[code as usize];
+                if extra != 0 {
+                    dist = dist
+                        .wrapping_sub(unsafe { base_dist.0[code as usize] as u32 });
+                    send_bits__4!(s, dist, extra); // send the extra distance bits
+                }
+            } // literal or match pair ?
+            // Check that the overlay between pending_buf and d_buf+l_buf is ok:
+            if lx >= unsafe { (*s).last_lit } {
+                break;
+            }
+        }
+    }
+    send_code__2!(s, 256i32, ltree);
+    unsafe {
+        (*s).last_eob_len = (*ltree.wrapping_offset(END_BLOCK as isize)).dl.len as i32;
+    }
 }
 
 /// Set the data type to ASCII or BINARY, using a crude approximation:
@@ -2214,30 +2450,46 @@ unsafe {
 /// IN assertion: the fields freq of dyn_ltree are set and the total of all
 /// frequencies does not exceed 64K (to fit in an int on 16 bit machines).
 fn set_data_type(s: *mut deflate_state) {
-let mut n: i32 = 0;
-let mut ascii_freq: u32 = 0;
-let mut bin_freq: u32 = 0;
-while n < 7 {
-let __v0: i32 = n;
-n = __v0.wrapping_add(1);
-let __v2: u16 = unsafe { (*((*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s).wrapping_offset(__v0 as isize)).fc.freq };
-bin_freq = bin_freq.wrapping_add((__v2 as i32) as u32);
-}
-while n < 128 {
-let __v6: i32 = n;
-n = __v6.wrapping_add(1);
-let __v8: u16 = unsafe { (*((*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s).wrapping_offset(__v6 as isize)).fc.freq };
-ascii_freq = ascii_freq.wrapping_add((__v8 as i32) as u32);
-}
-while n < 256 {
-let __v12: i32 = n;
-n = __v12.wrapping_add(1);
-let __v14: u16 = unsafe { (*((*s).dyn_ltree.as_mut_ptr() as *mut ct_data_s).wrapping_offset(__v12 as isize)).fc.freq };
-bin_freq = bin_freq.wrapping_add((__v14 as i32) as u32);
-}
-unsafe {
-(*s).data_type = (if bin_freq > ascii_freq >> 2i32 { 0i32 } else { 1i32 }) as u8;
-}
+    let mut n: i32 = 0;
+    let mut ascii_freq: u32 = 0;
+    let mut bin_freq: u32 = 0;
+    while n < 7 {
+        let __v0: i32 = n;
+        n = __v0.wrapping_add(1);
+        bin_freq = bin_freq
+            .wrapping_add(
+                unsafe {
+                    (*(*s).dyn_ltree.as_mut_ptr().wrapping_offset(__v0 as isize)).fc.freq
+                        as u32
+                },
+            );
+    }
+    while n < 128 {
+        let __v2: i32 = n;
+        n = __v2.wrapping_add(1);
+        ascii_freq = ascii_freq
+            .wrapping_add(
+                unsafe {
+                    (*(*s).dyn_ltree.as_mut_ptr().wrapping_offset(__v2 as isize)).fc.freq
+                        as u32
+                },
+            );
+    }
+    while n < LITERALS {
+        let __v4: i32 = n;
+        n = __v4.wrapping_add(1);
+        bin_freq = bin_freq
+            .wrapping_add(
+                unsafe {
+                    (*(*s).dyn_ltree.as_mut_ptr().wrapping_offset(__v4 as isize)).fc.freq
+                        as u32
+                },
+            );
+    }
+    unsafe {
+        (*s).data_type = (if bin_freq > ascii_freq >> 2i32 { Z_BINARY } else { Z_ASCII })
+            as u8;
+    }
 }
 
 /// Copy a stored block, storing first the length and its
@@ -2249,18 +2501,23 @@ unsafe {
 /// * `len` - its length
 /// * `header` - true if block header must be written
 fn copy_block(s: *mut deflate_state, buf: *mut u8, len: u32, header: i32) {
-bi_windup(s); // align on byte boundary
-unsafe {
-(*s).last_eob_len = 8;
-}
-// enough lookahead for inflate
-if header != 0 {
-put_short!(s, len as u16);
-put_short!(s, !len as u16);
-}
-// bundle up the put_byte(s, *buf++) calls
-unsafe { memcpy(unsafe { (*s).pending_buf }.wrapping_offset((*s).pending as isize) as *mut (), buf as *const (), len as u64) };
-unsafe {
-(*s).pending = ((*s).pending as u32).wrapping_add(len) as i32;
-}
+    bi_windup(s); // align on byte boundary
+    unsafe {
+        (*s).last_eob_len = 8;
+    } // enough lookahead for inflate
+    if header != 0 {
+        put_short__2!(s, len as u16);
+        put_short__2!(s, !len as u16);
+    }
+    // bundle up the put_byte(s, *buf++) calls
+    unsafe {
+        memcpy(
+            (*s).pending_buf.wrapping_offset((*s).pending as isize) as *mut (),
+            buf as *const (),
+            len as u64,
+        )
+    };
+    unsafe {
+        (*s).pending = ((*s).pending as u32).wrapping_add(len) as i32;
+    }
 }

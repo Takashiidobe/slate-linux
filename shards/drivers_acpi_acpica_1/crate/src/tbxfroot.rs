@@ -1760,13 +1760,10 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Acpi table exceptions
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
 // debug output difficult to read.
-// Physical Address
-// Physical Address
 // Parent op
 // To differentiate various internal objs
 // Type of Op
@@ -1831,229 +1828,389 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_BIOS_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_bios_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_bios_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
+
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+const ACPI_EBDA_PTR_LENGTH: i32 = 2i32;
+
+const ACPI_EBDA_PTR_LOCATION: i32 = 0x0000040ei32;
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__28 {
-() => {
-unsafe { acpi_ut_trace(246u32, c"acpi_tb_scan_memory_for_rsdp".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__12 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                246u32,
+                c"acpi_tb_scan_memory_for_rsdp".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000008u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__42 {
-() => {
-unsafe { acpi_ut_trace(119u32, c"acpi_find_root_pointer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__23 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                119u32,
+                c"acpi_find_root_pointer".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000008u32,
+            )
+        };
+    };
 }
+
+const ACPI_HI_RSDP_WINDOW_BASE: i32 = 0x000e0000i32;
+
+const ACPI_HI_RSDP_WINDOW_SIZE: i32 = 0x00020000i32;
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
 macro_rules! ACPI_MIN__2 {
-($a:expr, $b:expr) => {
-if (($a) as u32) < $b { ($a) as u32 } else { $b }
-};
+    ($a:expr, $b:expr) => {
+        if (($a) as u32) < $b { ($a) as u32 } else { $b }
+    };
 }
 
 macro_rules! ACPI_MOVE_16_TO_32 {
-($d:expr, $s:expr) => {
-unsafe {
-*((($d) as *mut ()) as *mut u32) = *((($s) as *mut ()) as *mut u16) as u32;
-}
-};
+    ($d:expr, $s:expr) => {
+        unsafe {
+            *((($d) as *mut ()) as *mut u32) = *((($s) as *mut ()) as *mut u16) as u32;
+        }
+    };
 }
 
 macro_rules! ACPI_PTR_DIFF {
-($a:expr, $b:expr) => {
-((unsafe { ACPI_CAST_PTR!(u8, $a).offset_from(ACPI_CAST_PTR!(u8, $b) as *mut u8) }) as i64) as u64
-};
+    ($a:expr, $b:expr) => {
+        unsafe {
+            (ACPI_CAST_PTR!(u8, $a).offset_from(ACPI_CAST_PTR!(u8, $b) as *mut u8)
+                as i64) as u64
+        }
+    };
 }
+
+const ACPI_RSDP_CHECKSUM_LENGTH: i32 = 20i32;
+
+const ACPI_RSDP_SCAN_STEP: i32 = 16i32;
+
+const ACPI_RSDP_XCHECKSUM_LENGTH: i32 = 36i32;
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__9 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(184i32 as $type, c"acpi_find_root_pointer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__29 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(201i32 as $type, c"acpi_find_root_pointer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__48 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    217u32,
+                    c"acpi_find_root_pointer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__32 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(131i32 as $type, c"acpi_find_root_pointer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__92 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(217i32 as $type, c"acpi_find_root_pointer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__51 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    168u32,
+                    c"acpi_find_root_pointer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__103 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(168i32 as $type, c"acpi_find_root_pointer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__62 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    131u32,
+                    c"acpi_find_root_pointer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__105 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(223i32 as $type, c"acpi_find_root_pointer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__75 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    184u32,
+                    c"acpi_find_root_pointer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__82 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    201u32,
+                    c"acpi_find_root_pointer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__117 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    223u32,
+                    c"acpi_find_root_pointer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_VALIDATE_RSDP_SIG {
-($a:expr) => {
-(unsafe { strncmp(ACPI_CAST_PTR!(u8, $a) as *const u8, c"RSD PTR ".as_ptr() as *const u8, (if (core::mem::size_of::<[u8; 8]>() as u64) < 8 { 4i32 } else { 8i32 }) as u64) }) == 0
-};
+    ($a:expr) => {
+        !((unsafe {
+            strncmp(
+                ACPI_CAST_PTR!(u8, $a) as *const u8,
+                c"RSD PTR ".as_ptr() as *const u8,
+                (if (core::mem::size_of::<[u8; 8]>() as u64) < 8 { 4i32 } else { 8i32 })
+                    as u64,
+            )
+        }) != 0)
+    };
 }
+
+macro_rules! AE_BAD_CHECKSUM {
+    () => {
+        EXCEP_TBL!(0x0003i32)
+    };
+}
+
+/// Acpi table exceptions
+macro_rules! AE_BAD_SIGNATURE {
+    () => {
+        EXCEP_TBL!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NOT_FOUND {
+    () => {
+        EXCEP_ENV!(0x0005i32)
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_TBL {
-($code:expr) => {
-(($code) | 8192) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x2000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__9 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__9!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__25 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__103!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__10 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__75!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__37 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__105!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__41 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__92!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__14 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__62!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__48 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__29!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__66 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__32!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__17 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__48!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_PTR__10 {
-($pointer:expr) => {
-{
-loop {
-let _param: *mut () = $pointer;
-unsafe { acpi_ut_ptr_exit(278u32, c"acpi_tb_scan_memory_for_rsdp".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32, _param as *mut u8) };
-return _param as *mut u8;
-}
-}
-};
+macro_rules! return_ACPI_STATUS__63 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__51!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_PTR__12 {
-($pointer:expr) => {
-{
-loop {
-let _param: *mut () = ($pointer) as *mut ();
-unsafe { acpi_ut_ptr_exit(267u32, c"acpi_tb_scan_memory_for_rsdp".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32, _param as *mut u8) };
-return _param as *mut u8;
+macro_rules! return_ACPI_STATUS__75 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__117!(u32, $status);
+        }
+    };
 }
+
+macro_rules! return_ACPI_STATUS__110 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__82!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_PTR__7 {
+    ($pointer:expr) => {
+        {
+            let _param: *mut () = $pointer;
+            unsafe {
+                acpi_ut_ptr_exit(
+                    278u32,
+                    c"acpi_tb_scan_memory_for_rsdp".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param as *mut u8,
+                )
+            };
+            return _param as *mut u8;
+        }
+    };
+}
+
+macro_rules! return_PTR__16 {
+    ($pointer:expr) => {
+        {
+            let _param: *mut () = ($pointer) as *mut ();
+            unsafe {
+                acpi_ut_ptr_exit(
+                    267u32,
+                    c"acpi_tb_scan_memory_for_rsdp".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param as *mut u8,
+                )
+            };
+            return _param as *mut u8;
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2064,11 +2221,31 @@ unsafe extern "C" {
     fn acpi_os_unmap_memory(arg0: *mut (), arg1: u64);
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_bios_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_checksum(arg0: *mut u8, arg1: u32) -> u8;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
-    fn acpi_ut_ptr_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *mut u8);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
+    fn acpi_ut_ptr_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *mut u8,
+    );
 }
 
 #[repr(C, packed)]
@@ -2085,8 +2262,7 @@ struct acpi_table_rsdp {
     reserved: [u8; 3],
 }
 
-
-static _acpi_module_name: [u8; 9] = [116, 98, 120, 102, 114, 111, 111, 116, 0];
+static _acpi_module_name: [u8; 9] = *b"tbxfroot\0";
 
 /// FUNCTION:    acpi_tb_get_rsdp_length
 ///
@@ -2097,16 +2273,18 @@ static _acpi_module_name: [u8; 9] = [116, 98, 120, 102, 114, 111, 111, 116, 0];
 /// DESCRIPTION: Get the length of the RSDP
 #[unsafe(no_mangle)]
 extern "C" fn acpi_tb_get_rsdp_length(rsdp: *mut acpi_table_rsdp) -> u32 {
-if !ACPI_VALIDATE_RSDP_SIG!(unsafe { core::ptr::addr_of_mut!((*rsdp).signature) as *mut u8 }) {
-// BAD Signature
-return 0;
-}
-// "Length" field is available if table version >= 2
-if ((unsafe { (*rsdp).revision }) as i32) >= 2 {
-return unsafe { (*rsdp).length };
-} else {
-return 20;
-}
+    if !unsafe {
+        ACPI_VALIDATE_RSDP_SIG!(core::ptr::addr_of_mut!((*rsdp).signature) as *mut u8)
+    } {
+        // BAD Signature
+        return 0;
+    }
+    // "Length" field is available if table version >= 2
+    if (unsafe { (*rsdp).revision as i32 }) >= 2 {
+        return unsafe { (*rsdp).length };
+    } else {
+        return ACPI_RSDP_CHECKSUM_LENGTH as u32;
+    }
 }
 
 // FUNCTION:    acpi_tb_validate_rsdp
@@ -2118,24 +2296,30 @@ return 20;
 // DESCRIPTION: Validate the RSDP (ptr)
 #[unsafe(no_mangle)]
 extern "C" fn acpi_tb_validate_rsdp(rsdp: *mut acpi_table_rsdp) -> u32 {
-// The signature and checksum must both be correct
-//
-// Note: Sometimes there exists more than one RSDP in memory; the valid
-// RSDP has a valid checksum, all others have an invalid checksum.
-if !ACPI_VALIDATE_RSDP_SIG!(unsafe { core::ptr::addr_of_mut!((*rsdp).signature) as *mut u8 }) {
-// Nope, BAD Signature
-return EXCEP_TBL!(1i32);
-}
-// Check the standard checksum
-if ((unsafe { acpi_ut_checksum(rsdp as *mut u8, 20u32) }) as i32) != 0 {
-return EXCEP_TBL!(3i32);
-}
-// Check extended checksum if table version >= 2
-let __v0: bool = ((unsafe { (*rsdp).revision }) as i32) >= 2 && ((unsafe { acpi_ut_checksum(rsdp as *mut u8, 36u32) }) as i32) != 0;
-if __v0 {
-return EXCEP_TBL!(3i32);
-}
-0
+    // The signature and checksum must both be correct
+    //
+    // Note: Sometimes there exists more than one RSDP in memory; the valid
+    // RSDP has a valid checksum, all others have an invalid checksum.
+    if !unsafe {
+        ACPI_VALIDATE_RSDP_SIG!(core::ptr::addr_of_mut!((*rsdp).signature) as *mut u8)
+    } {
+        // Nope, BAD Signature
+        return AE_BAD_SIGNATURE!();
+    }
+    // Check the standard checksum
+    if (unsafe {
+        acpi_ut_checksum(rsdp as *mut u8, ACPI_RSDP_CHECKSUM_LENGTH as u32) as i32
+    }) != 0 {
+        return AE_BAD_CHECKSUM!();
+    }
+    // Check extended checksum if table version >= 2
+    if (unsafe { (*rsdp).revision as i32 }) >= 2
+        && (unsafe {
+            acpi_ut_checksum(rsdp as *mut u8, ACPI_RSDP_XCHECKSUM_LENGTH as u32) as i32
+        }) != 0 {
+        return AE_BAD_CHECKSUM!();
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_find_root_pointer
@@ -2156,68 +2340,106 @@ return EXCEP_TBL!(3i32);
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_find_root_pointer(table_address: *mut u64) -> u32 {
-let mut table_ptr: *mut u8 = unsafe { core::mem::zeroed() };
-let mut mem_rover: *mut u8 = unsafe { core::mem::zeroed() };
-let mut physical_address: u32 = 0;
-let mut ebda_window_size: u32 = 0;
-ACPI_FUNCTION_TRACE__42!();
-// 1a) Get the location of the Extended BIOS Data Area (EBDA)
-table_ptr = (unsafe { acpi_os_map_memory(1038u64, 2u64) }) as *mut u8;
-if table_ptr.is_null() {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 127i32, c"Could not map memory at 0x%8.8X for length %u".as_ptr() as *mut u8, 1038i32, 2i32);
-return_ACPI_STATUS__66!(EXCEP_ENV!(4i32));
-}
-ACPI_MOVE_16_TO_32!(core::ptr::addr_of_mut!(physical_address), table_ptr);
-// Convert segment part to physical address
-physical_address <<= 4i32;
-unsafe { acpi_os_unmap_memory(table_ptr as *mut (), 2u64) };
-// EBDA present?
-// Check that the EBDA pointer from memory is sane and does not point
-// above valid low memory
-if physical_address > 1024 && physical_address < 655360 {
-// Calculate the scan window size
-// The EBDA is not guaranteed to be larger than a ki_b and in case
-// that it is smaller, the scanning function would leave the low
-// memory and continue to the VGA range.
-ebda_window_size = ACPI_MIN__2!(1024i32, 655360u32.wrapping_sub(physical_address));
-// 1b) Search EBDA paragraphs
-table_ptr = (unsafe { acpi_os_map_memory(physical_address as u64, ebda_window_size as u64) }) as *mut u8;
-if table_ptr.is_null() {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 164i32, c"Could not map memory at 0x%8.8X for length %u".as_ptr() as *mut u8, physical_address, ebda_window_size);
-return_ACPI_STATUS__25!(EXCEP_ENV!(4i32));
-}
-mem_rover = acpi_tb_scan_memory_for_rsdp(table_ptr, ebda_window_size);
-unsafe { acpi_os_unmap_memory(table_ptr as *mut (), ebda_window_size as u64) };
-if !mem_rover.is_null() {
-// Return the physical address
-let __v4: u32 = physical_address;
-physical_address = __v4.wrapping_add(ACPI_PTR_DIFF!(mem_rover, table_ptr) as u32);
-unsafe {
-*table_address = physical_address as u64;
-}
-return_ACPI_STATUS__9!(0u32);
-}
-}
-// 2) Search upper memory: 16-byte boundaries in E0000h-FFFFFh
-table_ptr = (unsafe { acpi_os_map_memory(917504u64, 131072u64) }) as *mut u8;
-if table_ptr.is_null() {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 196i32, c"Could not map memory at 0x%8.8X for length %u".as_ptr() as *mut u8, 917504i32, 131072i32);
-return_ACPI_STATUS__48!(EXCEP_ENV!(4i32));
-}
-mem_rover = acpi_tb_scan_memory_for_rsdp(table_ptr, 131072u32);
-unsafe { acpi_os_unmap_memory(table_ptr as *mut (), 131072u64) };
-if !mem_rover.is_null() {
-// Return the physical address
-physical_address = 917504u64.wrapping_add(ACPI_PTR_DIFF!(mem_rover, table_ptr)) as u32;
-unsafe {
-*table_address = physical_address as u64;
-}
-return_ACPI_STATUS__41!(0u32);
-}
-// A valid RSDP was not found
-ACPI_BIOS_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 222i32, c"A valid RSDP was not found".as_ptr() as *mut u8);
-return_ACPI_STATUS__37!(EXCEP_ENV!(5i32));
-unsafe { core::mem::zeroed() }
+    let mut table_ptr: *mut u8 = core::ptr::null_mut();
+    let mut mem_rover: *mut u8 = core::ptr::null_mut();
+    let mut physical_address: u32 = 0;
+    let mut ebda_window_size: u32 = 0;
+    ACPI_FUNCTION_TRACE__23!();
+    // 1a) Get the location of the Extended BIOS Data Area (EBDA)
+    table_ptr = unsafe {
+        acpi_os_map_memory(ACPI_EBDA_PTR_LOCATION as u64, ACPI_EBDA_PTR_LENGTH as u64)
+            as *mut u8
+    };
+    if ::slate_support::opaque_is_null(table_ptr) {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            127i32,
+            c"Could not map memory at 0x%8.8X for length %u".as_ptr() as *mut u8,
+            ACPI_EBDA_PTR_LOCATION,
+            ACPI_EBDA_PTR_LENGTH
+        );
+        return_ACPI_STATUS__14!(AE_NO_MEMORY!());
+    }
+    ACPI_MOVE_16_TO_32!(core::ptr::addr_of_mut!(physical_address), table_ptr);
+    // Convert segment part to physical address
+    physical_address <<= 4i32;
+    unsafe { acpi_os_unmap_memory(table_ptr as *mut (), ACPI_EBDA_PTR_LENGTH as u64) };
+    // EBDA present?
+    // Check that the EBDA pointer from memory is sane and does not point
+    // above valid low memory
+    if physical_address > 0x400 && physical_address < 0xa0000 {
+        // Calculate the scan window size
+        // The EBDA is not guaranteed to be larger than a ki_b and in case
+        // that it is smaller, the scanning function would leave the low
+        // memory and continue to the VGA range.
+        ebda_window_size = ACPI_MIN__2!(
+            1024i32,
+            0xa0000u32.wrapping_sub(physical_address)
+        );
+        // 1b) Search EBDA paragraphs
+        table_ptr = unsafe {
+            acpi_os_map_memory(physical_address as u64, ebda_window_size as u64)
+                as *mut u8
+        };
+        if ::slate_support::opaque_is_null(table_ptr) {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                164i32,
+                c"Could not map memory at 0x%8.8X for length %u".as_ptr() as *mut u8,
+                physical_address,
+                ebda_window_size
+            );
+            return_ACPI_STATUS__63!(AE_NO_MEMORY!());
+        }
+        mem_rover = acpi_tb_scan_memory_for_rsdp(table_ptr, ebda_window_size);
+        unsafe { acpi_os_unmap_memory(table_ptr as *mut (), ebda_window_size as u64) };
+        if !::slate_support::opaque_is_null(mem_rover) {
+            // Return the physical address
+            physical_address = physical_address
+                .wrapping_add(ACPI_PTR_DIFF!(mem_rover, table_ptr) as u32);
+            unsafe {
+                *table_address = physical_address as u64;
+            }
+            return_ACPI_STATUS__10!(AE_OK);
+        }
+    }
+    // 2) Search upper memory: 16-byte boundaries in E0000h-FFFFFh
+    table_ptr = unsafe {
+        acpi_os_map_memory(
+            ACPI_HI_RSDP_WINDOW_BASE as u64,
+            ACPI_HI_RSDP_WINDOW_SIZE as u64,
+        ) as *mut u8
+    };
+    if ::slate_support::opaque_is_null(table_ptr) {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            196i32,
+            c"Could not map memory at 0x%8.8X for length %u".as_ptr() as *mut u8,
+            ACPI_HI_RSDP_WINDOW_BASE,
+            ACPI_HI_RSDP_WINDOW_SIZE
+        );
+        return_ACPI_STATUS__110!(AE_NO_MEMORY!());
+    }
+    mem_rover = acpi_tb_scan_memory_for_rsdp(table_ptr, ACPI_HI_RSDP_WINDOW_SIZE as u32);
+    unsafe {
+        acpi_os_unmap_memory(table_ptr as *mut (), ACPI_HI_RSDP_WINDOW_SIZE as u64)
+    };
+    if !::slate_support::opaque_is_null(mem_rover) {
+        // Return the physical address
+        physical_address = (ACPI_HI_RSDP_WINDOW_BASE as u64)
+            .wrapping_add(ACPI_PTR_DIFF!(mem_rover, table_ptr)) as u32;
+        unsafe {
+            *table_address = physical_address as u64;
+        }
+        return_ACPI_STATUS__17!(AE_OK);
+    }
+    // A valid RSDP was not found
+    ACPI_BIOS_ERROR!(
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        222i32,
+        c"A valid RSDP was not found".as_ptr() as *mut u8
+    );
+    return_ACPI_STATUS__75!(AE_NOT_FOUND!());
 }
 
 /// FUNCTION:    acpi_tb_scan_memory_for_rsdp
@@ -2229,41 +2451,45 @@ unsafe { core::mem::zeroed() }
 ///
 /// DESCRIPTION: Search a block of memory for the RSDP signature
 #[unsafe(no_mangle)]
-extern "C" fn acpi_tb_scan_memory_for_rsdp(start_address: *mut u8, length: u32) -> *mut u8 {
-let mut status: u32 = 0;
-let mut mem_rover: *mut u8 = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_TRACE__28!();
-let end_address: *mut u8 = start_address.wrapping_offset(length as isize);
-// Search from given start address for the requested length
-mem_rover = start_address;
-while mem_rover < end_address {
-// The RSDP signature and checksum must both be correct
-status = acpi_tb_validate_rsdp(ACPI_CAST_PTR!(acpi_table_rsdp, mem_rover));
-if ACPI_SUCCESS!(status) {
-// Sig and checksum valid, we have found a real RSDP
-loop {
-if ACPI_IS_DEBUG_ENABLED!(4u32, 8i32) {
-unsafe { acpi_debug_print(4u32, 264u32, c"acpi_tb_scan_memory_for_rsdp".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32, c"RSDP located at physical address %p\n".as_ptr() as *const u8, mem_rover) };
-}
-if true {
-break;
-}
-}
-return_PTR__12!(mem_rover);
-}
-// No sig match or bad checksum, keep searching
-let __v3: *mut u8 = mem_rover;
-mem_rover = __v3.wrapping_offset(16 as isize);
-}
-// Searched entire block, no RSDP was found
-loop {
-if ACPI_IS_DEBUG_ENABLED!(4u32, 8i32) {
-unsafe { acpi_debug_print(4u32, 275u32, c"acpi_tb_scan_memory_for_rsdp".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32, c"Searched entire block from %p, valid RSDP was not found\n".as_ptr() as *const u8, start_address) };
-}
-if true {
-break;
-}
-}
-return_PTR__10!(core::ptr::null_mut::<()>());
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_tb_scan_memory_for_rsdp(
+    start_address: *mut u8,
+    length: u32,
+) -> *mut u8 {
+    let mut status: u32 = 0;
+    let mut mem_rover: *mut u8 = core::ptr::null_mut();
+    let mut end_address: *mut u8 = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE__12!();
+    end_address = start_address.wrapping_offset(length as isize);
+    // Search from given start address for the requested length
+    mem_rover = start_address;
+    while mem_rover < end_address {
+        // The RSDP signature and checksum must both be correct
+        status = acpi_tb_validate_rsdp(ACPI_CAST_PTR!(acpi_table_rsdp, mem_rover));
+        if ACPI_SUCCESS!(status) {
+            // Sig and checksum valid, we have found a real RSDP
+            ACPI_DEBUG_PRINT__2!(
+                0x00000004i32 as u32,
+                0x00000008i32,
+                264i32,
+                c"acpi_tb_scan_memory_for_rsdp".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"RSDP located at physical address %p\n".as_ptr() as *mut u8,
+                mem_rover
+            );
+            return_PTR__16!(mem_rover);
+        }
+        // No sig match or bad checksum, keep searching
+        mem_rover = mem_rover.wrapping_offset(ACPI_RSDP_SCAN_STEP as isize);
+    }
+    // Searched entire block, no RSDP was found
+    ACPI_DEBUG_PRINT__2!(
+        0x00000004i32 as u32,
+        0x00000008i32,
+        275i32,
+        c"acpi_tb_scan_memory_for_rsdp".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c"Searched entire block from %p, valid RSDP was not found\n".as_ptr() as *mut u8,
+        start_address
+    );
+    return_PTR__7!(core::ptr::null_mut::<()>());
 }

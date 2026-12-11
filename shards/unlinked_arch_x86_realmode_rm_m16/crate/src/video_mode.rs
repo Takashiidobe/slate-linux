@@ -99,8 +99,6 @@
 //! This is the maximum number of entries in struct boot_params::e820_table
 //! (the zeropage), which is part of the x86 boot protocol ABI:
 //! Defines x86 CPU feature bits
-//! The "recalculate timings" flag
-//! Internal svga startup constants
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -419,8 +417,6 @@
 // *@d holds the results of the attempted multiplication, regardless of whether
 // wrap-around occurred.
 // N 32-bit words worth of info
-// 80x25 mode
-// 80x50 mode
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -436,16 +432,28 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const EXTENDED_VGA: i32 = 0xfffei32;
+
+const NORMAL_VGA: i32 = 0xffffi32;
+
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
+    };
 }
 
+const VIDEO_80x25: i32 = 0x0f00i32;
+
+const VIDEO_8POINT: i32 = 0x0f01i32;
+
+const VIDEO_CURRENT_MODE: i32 = 0x0f04i32;
+
+const VIDEO_RECALC: i32 = 0x8000i32;
+
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 unsafe extern "C" {
@@ -467,24 +475,30 @@ struct port_io_ops {
     f_outw: Option<unsafe extern "C" fn(u16, u16)>,
 }
 
-
 // Redirect port I/O operations via pio_ops callbacks.
 // TDX guests override these callbacks with TDX-specific helpers.
-fn set_fs(mut seg: u16) {
-unsafe {
-core::arch::asm!("movw {0:x},%fs", in(reg) seg as u16, options(nostack, att_syntax));
-}
+fn set_fs(seg: u16) {
+    unsafe {
+        core::arch::asm!("movw {0:x},%fs", in(reg) seg, options(nostack, att_syntax));
+    }
 }
 
 fn rdfs8(addr: u32) -> u8 {
-let mut ptr: *mut u8 = absolute_pointer!(addr) as *mut u8;
-let mut v: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %fs:({1:e}),{0:l}", lateout(reg_abcd) __t0, in(reg) ptr, options(nostack, att_syntax));
-v = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-v
+    let ptr: *mut u8 = absolute_pointer!(addr) as *mut u8;
+    let mut v: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "movb %fs:({1:e}),{0:l}",
+                lateout(reg_abcd) __t0,
+                in(reg) ptr,
+                options(nostack, att_syntax),
+            );
+        }
+        v = __t0 as u8;
+    }
+    v
 }
 
 #[repr(C)]
@@ -496,6 +510,14 @@ struct mode_info {
     depth: u16,
 }
 
+impl mode_info {
+    const ZERO: Self = Self {
+        mode: 0u16,
+        x: 0u16,
+        y: 0u16,
+        depth: 0u16,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -509,7 +531,6 @@ struct card_info {
     xmode_first: u16,
     xmode_n: u16,
 }
-
 
 #[unsafe(no_mangle)]
 static mut adapter: i32 = unsafe { core::mem::zeroed() };
@@ -527,172 +548,155 @@ static mut do_restore: i32 = unsafe { core::mem::zeroed() };
 static mut graphic_mode: i32 = unsafe { core::mem::zeroed() };
 
 fn in_idx(port: u16, index: u8) -> u8 {
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(index, port) };
-unsafe { unsafe { pio_ops.f_inb }.unwrap()(((port as i32) + 1) as u16) }
+    unsafe { pio_ops.f_outb.unwrap()(index, port) };
+    unsafe { pio_ops.f_inb.unwrap()(((port as i32) + 1) as u16) }
 }
 
 fn out_idx(v: u8, port: u16, index: u8) {
-unsafe { unsafe { pio_ops.f_outw }.unwrap()(((index as i32) + ((v as i32) << 8i32)) as u16, port) };
+    unsafe {
+        pio_ops.f_outw.unwrap()(((index as i32) + ((v as i32) << 8i32)) as u16, port)
+    };
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn probe_cards(r#unsafe: i32) {
-let mut card: *mut card_info = unsafe { core::mem::zeroed() };
-if (unsafe { probed[r#unsafe as usize] }) != 0 {
-return;
-}
-unsafe {
-probed[r#unsafe as usize] = 1;
-}
-card = unsafe { core::ptr::addr_of_mut!(video_cards) as *mut card_info };
-while card < unsafe { core::ptr::addr_of_mut!(video_cards_end) as *mut card_info } {
-if (unsafe { (*card).r#unsafe }) == r#unsafe {
-if (unsafe { (*card).probe }) != None {
-unsafe {
-(*card).nmodes = unsafe { (*card).probe }.unwrap()();
-}
-} else {
-unsafe {
-(*card).nmodes = 0;
-}
-}
-}
-let __v1: *mut card_info = card;
-card = unsafe { __v1.add(1) };
-}
+    if (unsafe { probed[r#unsafe as usize] }) != 0 {
+        return;
+    }
+    unsafe {
+        probed[r#unsafe as usize] = 1;
+    }
+    let mut card: *mut card_info = core::ptr::addr_of_mut!(video_cards)
+        as *mut card_info;
+    while card < (core::ptr::addr_of_mut!(video_cards_end) as *mut card_info) {
+        if (unsafe { (*card).r#unsafe }) == r#unsafe {
+            if (unsafe { (*card).probe }) != None {
+                unsafe {
+                    (*card).nmodes = (*card).probe.unwrap()();
+                }
+            } else {
+                unsafe {
+                    (*card).nmodes = 0;
+                }
+            }
+        }
+        card = unsafe { card.add(1) };
+    }
 }
 
 static mut probed: [u8; 2] = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
 extern "C" fn mode_defined(mode: u16) -> i32 {
-let mut card: *mut card_info = unsafe { core::mem::zeroed() };
-let mut mi: *mut mode_info = unsafe { core::mem::zeroed() };
-let mut i: i32 = 0;
-card = unsafe { core::ptr::addr_of_mut!(video_cards) as *mut card_info };
-while card < unsafe { core::ptr::addr_of_mut!(video_cards_end) as *mut card_info } {
-mi = unsafe { (*card).modes };
-i = 0;
-while i < unsafe { (*card).nmodes } {
-if ((unsafe { (*mi).mode }) as i32) == (mode as i32) {
-return 1;
-}
-i += 1;
-let __v3: *mut mode_info = mi;
-mi = unsafe { __v3.add(1) };
-}
-let __v6: *mut card_info = card;
-card = unsafe { __v6.add(1) };
-}
-0
+    let mut card: *mut card_info = core::ptr::addr_of_mut!(video_cards)
+        as *mut card_info;
+    while card < (core::ptr::addr_of_mut!(video_cards_end) as *mut card_info) {
+        let mut mi: *mut mode_info = unsafe { (*card).modes };
+        let mut i: i32 = 0;
+        while i < unsafe { (*card).nmodes } {
+            if (unsafe { (*mi).mode as i32 }) == (mode as i32) {
+                return 1;
+            }
+            i += 1;
+            mi = unsafe { mi.add(1) };
+        }
+        card = unsafe { card.add(1) };
+    }
+    0
 }
 
 fn raw_set_mode(mut mode: u16, real_mode: &mut u16) -> i32 {
-// Scan for mode based on fixed ID, position, or resolution
-let mut nmode: i32 = 0;
-let mut i: i32 = 0;
-let mut card: *mut card_info = unsafe { core::mem::zeroed() };
-let mut mi: *mut mode_info = unsafe { core::mem::zeroed() };
-// Drop the recalc bit if set
-let __v1: u16 = ((mode as i32) & !32768) as u16;
-mode = __v1;
-card = unsafe { core::ptr::addr_of_mut!(video_cards) as *mut card_info };
-while card < unsafe { core::ptr::addr_of_mut!(video_cards_end) as *mut card_info } {
-mi = unsafe { (*card).modes };
-i = 0;
-while i < unsafe { (*card).nmodes } {
-let visible: i32 = ((unsafe { (*mi).x }) != 0 || (unsafe { (*mi).y }) != 0) as i32;
-if (mode as i32) == nmode && visible != 0 || (mode as i32) == ((unsafe { (*mi).mode }) as i32) || (mode as i32) == (((unsafe { (*mi).y }) as i32) << 8i32) + ((unsafe { (*mi).x }) as i32) {
-unsafe {
-*(real_mode as *mut u16) = (*mi).mode;
-}
-return unsafe { unsafe { (*card).set_mode }.unwrap()(mi) };
-}
-if visible != 0 {
-nmode += 1;
-}
-i += 1;
-let __v7: *mut mode_info = mi;
-mi = unsafe { __v7.add(1) };
-}
-let __v10: *mut card_info = card;
-card = unsafe { __v10.add(1) };
-}
-// Nothing found?  Is it an "exceptional" (unprobed) mode?
-card = unsafe { core::ptr::addr_of_mut!(video_cards) as *mut card_info };
-while card < unsafe { core::ptr::addr_of_mut!(video_cards_end) as *mut card_info } {
-if (mode as i32) >= ((unsafe { (*card).xmode_first }) as i32) && (mode as i32) < ((unsafe { (*card).xmode_first }) as i32) + ((unsafe { (*card).xmode_n }) as i32) {
-let mut mix: mode_info = unsafe { core::mem::zeroed() };
-let __v12: u16 = mode;
-mix.mode = __v12;
-unsafe {
-*(real_mode as *mut u16) = __v12;
-}
-mix.y = 0;
-mix.x = 0;
-return unsafe { unsafe { (*card).set_mode }.unwrap()(core::ptr::addr_of_mut!(mix)) };
-}
-let __v14: *mut card_info = card;
-card = unsafe { __v14.add(1) };
-}
-// Otherwise, failure...
--1
+    // Drop the recalc bit if set
+    mode = ((mode as i32) & !VIDEO_RECALC) as u16;
+    // Scan for mode based on fixed ID, position, or resolution
+    let mut nmode: i32 = 0;
+    let mut card: *mut card_info = core::ptr::addr_of_mut!(video_cards)
+        as *mut card_info;
+    while card < (core::ptr::addr_of_mut!(video_cards_end) as *mut card_info) {
+        let mut mi: *mut mode_info = unsafe { (*card).modes };
+        let mut i: i32 = 0;
+        while i < unsafe { (*card).nmodes } {
+            let visible: bool = (unsafe { (*mi).x }) != 0 || (unsafe { (*mi).y }) != 0;
+            if (mode as i32) == nmode && visible
+                || (mode as i32) == unsafe { (*mi).mode as i32 }
+                || (mode as i32)
+                    == ((unsafe { (*mi).y as i32 }) << 8i32)
+                        + unsafe { (*mi).x as i32 } {
+                *real_mode = unsafe { (*mi).mode };
+                return unsafe { (*card).set_mode.unwrap()(mi) };
+            }
+            if visible {
+                nmode += 1;
+            }
+            i += 1;
+            mi = unsafe { mi.add(1) };
+        }
+        card = unsafe { card.add(1) };
+    }
+    // Nothing found?  Is it an "exceptional" (unprobed) mode?
+    card = core::ptr::addr_of_mut!(video_cards) as *mut card_info;
+    while card < (core::ptr::addr_of_mut!(video_cards_end) as *mut card_info) {
+        if (mode as i32) >= unsafe { (*card).xmode_first as i32 }
+            && (mode as i32)
+                < unsafe { ((*card).xmode_first as i32) + ((*card).xmode_n as i32) } {
+            let mut mix: mode_info = mode_info::ZERO;
+            mix.mode = mode;
+            *real_mode = mode;
+            mix.y = 0;
+            mix.x = 0;
+            return unsafe { (*card).set_mode.unwrap()(core::ptr::addr_of_mut!(mix)) };
+        }
+        card = unsafe { card.add(1) };
+    }
+    // Otherwise, failure...
+    -1
 }
 
 fn vga_recalc_vertical() {
-let mut font_size: u32 = 0;
-let mut rows: u32 = 0;
-let mut crtc: u16 = 0;
-let mut pt: u8 = 0;
-let mut ov: u8 = 0;
-set_fs(0u16);
-font_size = rdfs8(1157u32) as u32; // BIOS: font size (pixels)
-let __v0: i32 = if (unsafe { force_y }) != 0 {
-unsafe { force_y }
-} else {
-(rdfs8(1156u32) as i32) + 1
-};
-rows = __v0 as u32; // Text rows
-rows = rows.wrapping_mul(font_size); // Visible scan lines
-rows = rows.wrapping_sub(1); // ... minus one
-crtc = unsafe { vga_crtc() };
-pt = in_idx(crtc, 17u8);
-let __v6: u8 = ((pt as i32) & !128) as u8;
-pt = __v6; // Unlock CR0-7
-out_idx(pt, crtc, 17u8);
-out_idx(rows as u8, crtc, 18u8); // Lower height register
-ov = in_idx(crtc, 7u8); // Overflow register
-ov = ((ov as i32) & 189) as u8;
-ov = (((ov as i32) as u32) | rows >> 7i32 & 2) as u8;
-ov = (((ov as i32) as u32) | rows >> 3i32 & 64) as u8;
-out_idx(ov, crtc, 7u8);
+    set_fs(0u16);
+    let font_size: u32 = rdfs8(0x485u32) as u32; // BIOS: font size (pixels)
+    let mut rows: u32 = (if (unsafe { force_y }) != 0 {
+        unsafe { force_y }
+    } else {
+        (rdfs8(0x484u32) as i32) + 1
+    }) as u32; // Text rows
+    rows = rows.wrapping_mul(font_size); // Visible scan lines
+    rows = rows.wrapping_sub(1); // ... minus one
+    let crtc: u16 = unsafe { vga_crtc() };
+    let mut pt: u8 = in_idx(crtc, 0x11u8);
+    pt = ((pt as i32) & !0x80) as u8; // Unlock CR0-7
+    out_idx(pt, crtc, 0x11u8);
+    out_idx(rows as u8, crtc, 0x12u8); // Lower height register
+    let mut ov: u8 = in_idx(crtc, 0x07u8); // Overflow register
+    ov = ((ov as i32) & 0xbd) as u8;
+    ov = ((ov as u32) | rows >> 8i32 - 1i32 & 0x02) as u8;
+    ov = ((ov as u32) | rows >> 9i32 - 6i32 & 0x40) as u8;
+    out_idx(ov, crtc, 0x07u8);
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn set_mode(mut mode: u16) -> i32 {
-let mut rv: i32 = 0;
-let mut real_mode: u16 = 0;
-// Very special mode numbers...
-if (mode as i32) == 3844 {
-return 0;
-} else {
-if (mode as i32) == 65535 {
-mode = 3840;
-} else {
-if (mode as i32) == 65534 {
-mode = 3841;
-}
-}
-}
-// Nothing to do...
-rv = raw_set_mode(mode, unsafe { &mut (*core::ptr::addr_of_mut!(real_mode)) });
-if rv != 0 {
-return rv;
-}
-if (mode as i32) & 32768 != 0 {
-vga_recalc_vertical();
-}
-// Save the canonical mode number for the kernel, not
-// an alias, size specification or menu position
-0
+    let mut real_mode: u16 = 0;
+    // Very special mode numbers...
+    if (mode as i32) == VIDEO_CURRENT_MODE {
+        return 0;
+    } else {
+        if (mode as i32) == NORMAL_VGA {
+            mode = VIDEO_80x25 as u16;
+        } else {
+            if (mode as i32) == EXTENDED_VGA {
+                mode = VIDEO_8POINT as u16;
+            }
+        }
+    } // Nothing to do...
+    let rv: i32 = raw_set_mode(mode, &mut real_mode);
+    if rv != 0 {
+        return rv;
+    }
+    if (mode as i32) & VIDEO_RECALC != 0 {
+        vga_recalc_vertical();
+    }
+    // Save the canonical mode number for the kernel, not
+    // an alias, size specification or menu position
+    0
 }

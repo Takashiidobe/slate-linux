@@ -55,7 +55,6 @@
 //! rely on the access being split into 2x32-bit accesses for a 32-bit quantity
 //! (e.g. a virtual address) and a strong prevailing wind.
 //! Operation not permitted
-//! No data available
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
 //! pointer with the same return value.
@@ -637,9 +636,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1204,14 +1200,10 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
-// Protocol error
-// Value too large for defined data type
 // Operation not supported on transport endpoint
 // IS_ERR_VALUE - Detect an error pointer.
 // @x: The pointer to check.
@@ -1398,37 +1390,7 @@
 // @pos:	the type * to use as a loop cursor.
 // @head:	the head for your list.
 // @member:	the name of the list_head within the struct.
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2330,89 +2292,191 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ACPI_TYPE_PACKAGE: i32 = 0x04i32;
+
 /// @a is a power of 2 value
 macro_rules! ALIGN {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL!($x, $a)
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL!($x, $a)
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
+
+const EINVAL: i32 = 22i32;
+
+const ENODATA: i32 = 61i32;
+
+const ENOMEM: i32 = 12i32;
+
+const EOVERFLOW: i32 = 75i32;
+
+const EPROTO: i32 = 71i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! PTR_ALIGN {
-($p:expr, $a:expr) => {
-ALIGN!(($p) as u64, $a) as *mut u8
-};
+    ($p:expr, $a:expr) => {
+        ALIGN!(($p) as u64, $a) as *mut u8
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const U16_MAX: u16 = !0u32 as u16;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u64).wrapping_sub(1))
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -2427,16 +2491,22 @@ macro_rules! ____or {
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u16>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u16> = None;
+            let mut __get_unaligned_val: $type = 0u16;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2446,27 +2516,27 @@ __v
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__13 {
-() => {
-core::mem::size_of::<__SlateRecord_marshalling_c_101_4>() as i32
-};
+macro_rules! __must_be_array__5 {
+    () => {
+        core::mem::size_of::<__SlateRecord_marshalling_c_43_4>() as i32
+    };
 }
 
-macro_rules! __must_be_array__49 {
-() => {
-core::mem::size_of::<__SlateRecord_marshalling_c_43_4>() as i32
-};
+macro_rules! __must_be_array__41 {
+    () => {
+        core::mem::size_of::<__SlateRecord_marshalling_c_101_4>() as i32
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// This looks more complex than it should be. But we need to
@@ -2474,16 +2544,13 @@ ____or!()
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
 macro_rules! __round_mask {
-($y:expr) => {
-$y.wrapping_sub(1) as u64
-};
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u64
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_add_overflow() - Calculate addition with overflow checking
@@ -2496,17 +2563,17 @@ while false {
 /// *@d holds the results of the attempted addition, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_add_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) + (($b) as i128);
+                unsafe {
+                    *$d = __t as u64;
+                }
+                ((__t as u64) as i128) != __t
+            },
+        )
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2519,33 +2586,19 @@ __t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
-}
-
-/// flex_array_size() - Calculate size of a flexible array member
-///                     within an enclosing structure.
-/// @p: Pointer to the structure.
-/// @member: Name of the flexible array member.
-/// @count: Number of elements in the array.
-///
-/// Calculates size of a flexible array of @count number of @member
-/// elements, at the end of structure @p.
-///
-/// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! flex_array_size__6 {
-($count:expr) => {
-size_mul(($count) as u64, (core::mem::size_of::<u16>() as u64).wrapping_add(__must_be_array__49!() as u64))
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2558,22 +2611,46 @@ size_mul(($count) as u64, (core::mem::size_of::<u16>() as u64).wrapping_add(__mu
 /// elements, at the end of structure @p.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! flex_array_size__7 {
-($count:expr) => {
-size_mul(($count) as u64, (core::mem::size_of::<u16>() as u64).wrapping_add(__must_be_array__13!() as u64))
-};
+macro_rules! flex_array_size {
+    ($count:expr) => {
+        size_mul(
+            ($count) as u64,
+            (core::mem::size_of::<u16>() as u64)
+                .wrapping_add(__must_be_array__41!() as u64),
+        )
+    };
+}
+
+/// flex_array_size() - Calculate size of a flexible array member
+///                     within an enclosing structure.
+/// @p: Pointer to the structure.
+/// @member: Name of the flexible array member.
+/// @count: Number of elements in the array.
+///
+/// Calculates size of a flexible array of @count number of @member
+/// elements, at the end of structure @p.
+///
+/// Return: number of bytes needed or SIZE_MAX on overflow.
+macro_rules! flex_array_size__10 {
+    ($count:expr) => {
+        size_mul(
+            ($count) as u64,
+            (core::mem::size_of::<u16>() as u64)
+                .wrapping_add(__must_be_array__5!() as u64),
+        )
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// round_up - round up to next specified power of 2
@@ -2583,9 +2660,9 @@ macro_rules! likely {
 /// Rounds @x up to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding up, use roundup() below.
 macro_rules! round_up {
-($x:expr, $y:expr) => {
-($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
-};
+    ($x:expr, $y:expr) => {
+        ($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2598,9 +2675,9 @@ macro_rules! round_up {
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size__2 {
-($count:expr) => {
-size_add(2u64, flex_array_size__7!($count))
-};
+    ($count:expr) => {
+        size_add(2u64, flex_array_size!($count))
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -2612,10 +2689,10 @@ size_add(2u64, flex_array_size__7!($count))
 /// array of @count number of @member elements.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! struct_size__9 {
-($count:expr) => {
-size_add(2u64, flex_array_size__6!($count))
-};
+macro_rules! struct_size__4 {
+    ($count:expr) => {
+        size_add(2u64, flex_array_size__10!($count))
+    };
 }
 
 /// struct_size_t() - Calculate size of structure with trailing flexible array
@@ -2629,16 +2706,16 @@ size_add(2u64, flex_array_size__6!($count))
 /// instance variable of type @type.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! struct_size_t__5 {
-($count:expr) => {
-struct_size__9!($count)
-};
+macro_rules! struct_size_t__7 {
+    ($count:expr) => {
+        struct_size__4!($count)
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2662,7 +2739,7 @@ unsafe extern "llvm-intrinsic" {
 
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_sub_overflow() - Calculate subtraction with overflow checking
@@ -2676,27 +2753,25 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[inline(always)]
 fn size_add(addend1: u64, addend2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2708,7 +2783,6 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
@@ -2716,14 +2790,12 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_910 {
     r#type: u32,
     value: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2733,7 +2805,6 @@ struct __SlateRecord_actypes_h_915 {
     pointer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_921 {
@@ -2741,7 +2812,6 @@ struct __SlateRecord_actypes_h_921 {
     length: u32,
     pointer: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2751,7 +2821,6 @@ struct __SlateRecord_actypes_h_927 {
     elements: *mut acpi_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_933 {
@@ -2759,7 +2828,6 @@ struct __SlateRecord_actypes_h_933 {
     actual_type: u32,
     handle: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2770,7 +2838,6 @@ struct __SlateRecord_actypes_h_939 {
     pblk_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_946 {
@@ -2779,7 +2846,6 @@ struct __SlateRecord_actypes_h_946 {
     resource_order: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag {
@@ -2787,28 +2853,45 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_marshalling_c_43_4 {
-}
-
+struct __SlateRecord_marshalling_c_43_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_marshalling_c_101_4 {
-}
+struct __SlateRecord_marshalling_c_101_4 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2816,145 +2899,158 @@ struct __SlateRecord_marshalling_c_101_4 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_220() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("221: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 221b - ., 3; .popsection\n# {0}", const 221 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_220() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "221: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 221b - ., 3; .popsection\n# {0}",
+                const 221i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -2967,12 +3063,11 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 // Fixed by ACPI spec
 // Byte/Word/Dword/Zero/One/Ones
-// byte_const, multiple data_term/Constant/super_name
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_object {
@@ -2986,7 +3081,6 @@ union acpi_object {
     power_resource: __SlateRecord_actypes_h_946,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_buffer {
@@ -2994,9 +3088,8 @@ struct acpi_buffer {
     pointer: *mut (),
 }
 
-
 fn get_unaligned_le16(p: *const ()) -> u16 {
-__get_unaligned_t!(u16, p)
+    (__get_unaligned_t!(u16, p) as u16) as u16
 }
 
 #[repr(C)]
@@ -3006,7 +3099,6 @@ struct wmi_buffer {
     data: *mut (),
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct wmi_string {
@@ -3014,275 +3106,357 @@ struct wmi_string {
     chars: [u16; 0],
 }
 
-
-fn wmi_adjust_buffer_length(length: *mut u64, obj: *const acpi_object) -> i32 {
-let mut alignment: u64 = 0;
-let mut size: u64 = 0;
-match unsafe { (*obj).r#type } {
-1 => {
-alignment = 4;
-// Integers are threated as 32 bit even if the ACPI DSDT
-// declares 64 bit integer width.
-size = core::mem::size_of::<u32>() as u64;
-}
-2 => {
-if unsafe { (*obj).string.length }.wrapping_add(1) > 32767u32 {
-return 75i32.wrapping_neg();
-}
-// Strings begin with a single little-endian 16-bit field containing
-// the string length in bytes and are encoded as UTF-16LE with a terminating
-// nul character.
-alignment = 2;
-size = struct_size_t__5!(unsafe { (*obj).string.length }.wrapping_add(1));
-}
-3 => {
-alignment = 1; // Buffers are copied as-is.
-size = (unsafe { (*obj).buffer.length }) as u64;
-}
-_ => {
-return 71i32.wrapping_neg();
-}
-}
-unsafe {
-*length = size_add(ALIGN!(unsafe { *length }, alignment), size);
-}
-0
+fn wmi_adjust_buffer_length(length: &mut u64, obj: *const acpi_object) -> i32 {
+    let mut alignment: u64 = 0;
+    let mut size: u64 = 0;
+    match unsafe { (*obj).r#type } {
+        0x01 => {
+            alignment = 4;
+            // Integers are threated as 32 bit even if the ACPI DSDT
+            // declares 64 bit integer width.
+            size = core::mem::size_of::<u32>() as u64;
+        }
+        0x02 => {
+            if (unsafe { (*obj).string.length.wrapping_add(1) })
+                > (((U16_MAX as i32) / 2) as u32) {
+                return EOVERFLOW.wrapping_neg();
+            }
+            // Strings begin with a single little-endian 16-bit field containing
+            // the string length in bytes and are encoded as UTF-16LE with a terminating
+            // nul character.
+            alignment = 2;
+            size = unsafe { struct_size_t__7!((*obj).string.length.wrapping_add(1)) };
+        }
+        0x03 => {
+            alignment = 1; // Buffers are copied as-is.
+            size = unsafe { (*obj).buffer.length as u64 };
+        }
+        _ => {
+            return EPROTO.wrapping_neg();
+        }
+    }
+    *length = size_add(ALIGN!(*length, alignment), size);
+    0
 }
 
 fn wmi_obj_get_buffer_length(obj: *const acpi_object, length: &mut u64) -> i32 {
-let mut total: u64 = 0;
-let mut ret: i32 = 0;
-if (unsafe { (*obj).r#type }) == 4 {
-let mut i: i32 = 0;
-while (i as u32) < unsafe { (*obj).package.count } {
-ret = wmi_adjust_buffer_length(core::ptr::addr_of_mut!(total), unsafe { (*obj).package.elements }.wrapping_offset(i as isize) as *const acpi_object);
-if ret < 0 {
-return ret;
-}
-i = i.wrapping_add(1);
-}
-} else {
-ret = wmi_adjust_buffer_length(core::ptr::addr_of_mut!(total), obj);
-if ret < 0 {
-return ret;
-}
-}
-unsafe {
-*(length as *mut u64) = total;
-}
-0
+    let mut total: u64 = 0;
+    let mut ret: i32 = 0;
+    if (unsafe { (*obj).r#type }) == (ACPI_TYPE_PACKAGE as u32) {
+        let mut i: i32 = 0;
+        while (i as u32) < unsafe { (*obj).package.count } {
+            ret = {
+                let __t0 = unsafe {
+                    (*obj).package.elements.wrapping_offset(i as isize)
+                        as *const acpi_object
+                };
+                wmi_adjust_buffer_length(&mut total, __t0)
+            };
+            if ret < 0 {
+                return ret;
+            }
+            i = i.wrapping_add(1);
+        }
+    } else {
+        ret = wmi_adjust_buffer_length(&mut total, obj);
+        if ret < 0 {
+            return ret;
+        }
+    }
+    *length = total;
+    0
 }
 
-fn wmi_obj_transform_simple(obj: *const acpi_object, buffer: *mut u8, consumed: &mut u64) -> i32 {
-let mut string: *mut wmi_string = unsafe { core::mem::zeroed() };
-let mut length: u64 = 0;
-let mut value: u32 = 0;
-let mut aligned: *mut u8 = unsafe { core::mem::zeroed() };
-match unsafe { (*obj).r#type } {
-1 => {
-aligned = PTR_ALIGN!(buffer, 4i32);
-length = core::mem::size_of::<u32>() as u64;
-value = (unsafe { (*obj).integer.value }) as u32;
-unsafe { memcpy(aligned as *mut (), core::ptr::addr_of_mut!(value) as *const (), length) };
-}
-2 => {
-aligned = PTR_ALIGN!(buffer, 2i32);
-string = aligned as *mut wmi_string;
-length = struct_size__2!(unsafe { (*obj).string.length }.wrapping_add(1));
-// We do not have to worry about unaligned accesses here as the WMI
-// string will already be aligned on a two-byte boundary.
-unsafe {
-(*string).length = unsafe { (*obj).string.length }.wrapping_add(1).wrapping_mul(2) as u16;
-}
-let mut i: i32 = 0;
-while (i as u32) < unsafe { (*obj).string.length } {
-unsafe {
-(core::ptr::addr_of_mut!((*string).chars) as *mut u16).wrapping_offset(i as isize).write_unaligned(*unsafe { (*obj).string.pointer }.wrapping_offset(i as isize) as u16);
-}
-i = i.wrapping_add(1);
-}
-// The Windows WMI-ACPI driver always emits a terminating nul character,
-// so we emulate this behavior here as well.
-unsafe {
-(core::ptr::addr_of_mut!((*string).chars) as *mut u16).wrapping_offset((*obj).string.length as isize).write_unaligned(0u16);
-}
-}
-3 => {
-aligned = buffer;
-length = (unsafe { (*obj).buffer.length }) as u64;
-unsafe { memcpy(aligned as *mut (), (*obj).buffer.pointer as *const (), length) };
-}
-_ => {
-return 71i32.wrapping_neg();
-}
-}
-unsafe {
-*(consumed as *mut u64) = ((aligned.offset_from(buffer as *mut u8) as i64) as u64).wrapping_add(length);
-}
-0
+fn wmi_obj_transform_simple(
+    obj: *const acpi_object,
+    buffer: *mut u8,
+    consumed: &mut u64,
+) -> i32 {
+    let mut string: *mut wmi_string = core::ptr::null_mut();
+    let mut length: u64 = 0;
+    let mut value: u32 = 0;
+    let mut aligned: *mut u8 = core::ptr::null_mut();
+    match unsafe { (*obj).r#type } {
+        0x01 => {
+            aligned = PTR_ALIGN!(buffer, 4i32);
+            length = core::mem::size_of::<u32>() as u64;
+            value = unsafe { (*obj).integer.value as u32 };
+            unsafe {
+                memcpy(
+                    aligned as *mut (),
+                    core::ptr::addr_of_mut!(value) as *const (),
+                    length,
+                )
+            };
+        }
+        0x02 => {
+            aligned = PTR_ALIGN!(buffer, 2i32);
+            string = aligned as *mut wmi_string;
+            length = unsafe { struct_size__2!((*obj).string.length.wrapping_add(1)) };
+            // We do not have to worry about unaligned accesses here as the WMI
+            // string will already be aligned on a two-byte boundary.
+            unsafe {
+                (*string).length = (*obj).string.length.wrapping_add(1).wrapping_mul(2)
+                    as u16;
+            }
+            let mut i: i32 = 0;
+            while (i as u32) < unsafe { (*obj).string.length } {
+                unsafe {
+                    (core::ptr::addr_of_mut!((*string).chars) as *mut u16)
+                        .wrapping_offset(i as isize)
+                        .write_unaligned(
+                            *(*obj).string.pointer.wrapping_offset(i as isize) as u16,
+                        )
+                };
+                i = i.wrapping_add(1);
+            }
+            // The Windows WMI-ACPI driver always emits a terminating nul character,
+            // so we emulate this behavior here as well.
+            unsafe {
+                (core::ptr::addr_of_mut!((*string).chars) as *mut u16)
+                    .wrapping_offset((*obj).string.length as isize)
+                    .write_unaligned(b'\0' as u16)
+            };
+        }
+        0x03 => {
+            aligned = buffer;
+            length = unsafe { (*obj).buffer.length as u64 };
+            unsafe {
+                memcpy(aligned as *mut (), (*obj).buffer.pointer as *const (), length)
+            };
+        }
+        _ => {
+            return EPROTO.wrapping_neg();
+        }
+    }
+    *consumed = unsafe {
+        ((aligned.offset_from(buffer as *mut u8) as i64) as u64).wrapping_add(length)
+    };
+    0
 }
 
 fn wmi_obj_transform(obj: *const acpi_object, mut buffer: *mut u8) -> i32 {
-let mut consumed: u64 = 0;
-let mut ret: i32 = 0;
-if (unsafe { (*obj).r#type }) == 4 {
-let mut i: i32 = 0;
-while (i as u32) < unsafe { (*obj).package.count } {
-ret = wmi_obj_transform_simple(unsafe { (*obj).package.elements }.wrapping_offset(i as isize) as *const acpi_object, buffer, unsafe { &mut (*core::ptr::addr_of_mut!(consumed)) });
-if ret < 0 {
-return ret;
-}
-let __v0: *mut u8 = buffer;
-buffer = __v0.wrapping_offset(consumed as isize);
-i = i.wrapping_add(1);
-}
-} else {
-ret = wmi_obj_transform_simple(obj, buffer, unsafe { &mut (*core::ptr::addr_of_mut!(consumed)) });
-if ret < 0 {
-return ret;
-}
-}
-0
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn wmi_unmarshal_acpi_object(obj: *const acpi_object, buffer: *mut wmi_buffer, min_size: u64) -> i32 {
-let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut length: u64 = 0;
-let mut alloc_length: u64 = 0;
-let mut ret: i32 = wmi_obj_get_buffer_length(obj, unsafe { &mut (*core::ptr::addr_of_mut!(length)) });
-if ret < 0 {
-return ret;
-}
-if length < min_size {
-return 61i32.wrapping_neg();
-}
-if ((const { core::mem::align_of::<u64>() }) as u64) < 8 {
-// kmalloc() guarantees that the alignment of the resulting memory allocation is at
-// least the largest power-of-two divisor of the allocation size. The WMI buffer
-// data needs to be aligned on a 8 byte boundary to properly support 64-bit WMI
-// integers, so we have to round the allocation size to the next multiple of 8.
-alloc_length = round_up!(length, 8i32);
-} else {
-alloc_length = length;
-}
-let mut __v0: *mut ();
-let mut __v1: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(alloc_length, 3264u32, unsafe { *{
-__slate_compound_2 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_2)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(alloc_length, 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-}
-__v1 = _res;
-__v0 = __v1;
-let data: *mut u8 = __v0 as *mut u8;
-if data.is_null() {
-return 12i32.wrapping_neg();
-}
-ret = wmi_obj_transform(obj, data);
-if ret < 0 {
-unsafe { kfree(data as *const ()) };
-return ret;
-}
-unsafe {
-(*buffer).length = length;
-}
-unsafe {
-(*buffer).data = data as *mut ();
-}
-0
+    let mut consumed: u64 = 0;
+    let mut ret: i32 = 0;
+    if (unsafe { (*obj).r#type }) == (ACPI_TYPE_PACKAGE as u32) {
+        let mut i: i32 = 0;
+        while (i as u32) < unsafe { (*obj).package.count } {
+            ret = wmi_obj_transform_simple(
+                unsafe {
+                    (*obj).package.elements.wrapping_offset(i as isize)
+                        as *const acpi_object
+                },
+                buffer,
+                &mut consumed,
+            );
+            if ret < 0 {
+                return ret;
+            }
+            buffer = buffer.wrapping_offset(consumed as isize);
+            i = i.wrapping_add(1);
+        }
+    } else {
+        ret = wmi_obj_transform_simple(obj, buffer, &mut consumed);
+        if ret < 0 {
+            return ret;
+        }
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn wmi_marshal_string(buffer: *const wmi_buffer, out: *mut acpi_buffer) -> i32 {
-let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut string: *const wmi_string = unsafe { core::mem::zeroed() };
-let mut length: u16 = 0;
-let mut value: u16 = 0;
-let mut chars: u64 = 0;
-if (unsafe { (*buffer).length }) < 2 {
-return 61i32.wrapping_neg();
-}
-string = (unsafe { (*buffer).data }) as *const wmi_string;
-length = get_unaligned_le16((unsafe { core::ptr::addr_of!((*string).length) }) as *const ());
-if (unsafe { (*buffer).length }) < 2u64.wrapping_add((length as i32) as u64) {
-return 61i32.wrapping_neg();
-}
-// Each character needs to be 16 bits long
-if (length as i32) % 2 != 0 {
-return 22i32.wrapping_neg();
-}
-chars = ((length as i32) / 2) as u64;
-let mut __v0: *mut ();
-let mut __v1: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(chars.wrapping_add(1), 3264u32, unsafe { *{
-__slate_compound_2 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_2)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(chars.wrapping_add(1), 3264u32, unsafe { *{
-__slate_compound_4 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_4)
-} });
-}
-__v1 = _res;
-__v0 = __v1;
-let str: *mut u8 = __v0 as *mut u8;
-if str.is_null() {
-return 12i32.wrapping_neg();
-}
-let mut i: i32 = 0;
-while (i as u64) < chars {
-value = get_unaligned_le16(unsafe { core::ptr::addr_of!((*string).chars) as *const u16 }.wrapping_offset(i as isize) as *const ());
-// ACPI only accepts ASCII strings
-if (value as i32) > 127 {
-unsafe { kfree(str as *const ()) };
-return 22i32.wrapping_neg();
-}
-unsafe {
-*str.wrapping_offset(i as isize) = ((value as i32) & 255) as u8;
-}
-// ACPI strings should only contain a single nul character at the end.
-// Because of this we must not copy any padding from the WMI string.
-if value == 0 {
-// ACPICA wants the length of the string without the nul character
-unsafe {
-(*out).length = i as u64;
-}
-unsafe {
-(*out).pointer = str as *mut ();
-}
-return 0;
-}
-i = i.wrapping_add(1);
-}
-unsafe {
-*str.wrapping_offset(chars as isize) = 0;
-}
-unsafe {
-(*out).length = chars;
-}
-unsafe {
-(*out).pointer = str as *mut ();
-}
-0
+extern "C" fn wmi_unmarshal_acpi_object(
+    obj: *const acpi_object,
+    buffer: *mut wmi_buffer,
+    min_size: u64,
+) -> i32 {
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut length: u64 = 0;
+    let mut alloc_length: u64 = 0;
+    let mut data: *mut u8 = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    ret = wmi_obj_get_buffer_length(obj, &mut length);
+    if ret < 0 {
+        return ret;
+    }
+    if length < min_size {
+        return ENODATA.wrapping_neg();
+    }
+    if ((const { core::mem::align_of::<u64>() }) as u64) < 8 {
+        // kmalloc() guarantees that the alignment of the resulting memory allocation is at
+        // least the largest power-of-two divisor of the allocation size. The WMI buffer
+        // data needs to be aligned on a 8 byte boundary to properly support 64-bit WMI
+        // integers, so we have to round the allocation size to the next multiple of 8.
+        alloc_length = round_up!(length, 8i32);
+    } else {
+        alloc_length = length;
+    }
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            alloc_length,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_2)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            alloc_length,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    data = __v0 as *mut u8;
+    if ::slate_support::opaque_is_null(data) {
+        return ENOMEM.wrapping_neg();
+    }
+    ret = wmi_obj_transform(obj, data);
+    if ret < 0 {
+        unsafe { kfree(data as *const ()) };
+        return ret;
+    }
+    unsafe {
+        (*buffer).length = length;
+        (*buffer).data = data as *mut ();
+    }
+    0
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+#[unsafe(no_mangle)]
+extern "C" fn wmi_marshal_string(
+    buffer: *const wmi_buffer,
+    out: *mut acpi_buffer,
+) -> i32 {
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut string: *const wmi_string = core::ptr::null();
+    let mut length: u16 = 0;
+    let mut value: u16 = 0;
+    let mut chars: u64 = 0;
+    let mut str: *mut u8 = core::ptr::null_mut();
+    if (unsafe { (*buffer).length }) < 2 {
+        return ENODATA.wrapping_neg();
+    }
+    string = unsafe { (*buffer).data as *const wmi_string };
+    length = get_unaligned_le16(
+        unsafe { core::ptr::addr_of!((*string).length) as *const () },
+    );
+    if (unsafe { (*buffer).length }) < 2u64.wrapping_add(length as u64) {
+        return ENODATA.wrapping_neg();
+    }
+    // Each character needs to be 16 bits long
+    if (length as i32) % 2 != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    chars = ((length as i32) / 2) as u64;
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            chars.wrapping_add(1),
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_2)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            chars.wrapping_add(1),
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    str = __v0 as *mut u8;
+    if ::slate_support::opaque_is_null(str) {
+        return ENOMEM.wrapping_neg();
+    }
+    let mut i: i32 = 0;
+    while (i as u64) < chars {
+        value = get_unaligned_le16(
+            unsafe {
+                (core::ptr::addr_of!((*string).chars) as *const u16)
+                    .wrapping_offset(i as isize) as *const ()
+            },
+        );
+        // ACPI only accepts ASCII strings
+        if (value as i32) > 0x7f {
+            unsafe { kfree(str as *const ()) };
+            return EINVAL.wrapping_neg();
+        }
+        unsafe {
+            *str.wrapping_offset(i as isize) = ((value as i32) & 0xff) as u8;
+        }
+        // ACPI strings should only contain a single nul character at the end.
+        // Because of this we must not copy any padding from the WMI string.
+        if value == 0 {
+            // ACPICA wants the length of the string without the nul character
+            unsafe {
+                (*out).length = i as u64;
+                (*out).pointer = str as *mut ();
+            }
+            return 0;
+        }
+        i = i.wrapping_add(1);
+    }
+    unsafe {
+        *str.wrapping_offset(chars as isize) = b'\0';
+        (*out).length = chars;
+        (*out).pointer = str as *mut ();
+    }
+    0
+}
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
+
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

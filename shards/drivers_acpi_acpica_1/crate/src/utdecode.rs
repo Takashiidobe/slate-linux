@@ -1765,14 +1765,6 @@
 // Name, multiple Node
 // Name,byte_const,Dword_const,byte_const,multi nm_o
 // Name, multiple Node
-// Arg#, Local#, Name, Debug, ref_of, Index
-// Special Address Spaces
-//
-// Note: A Data Table region is a special type of operation region
-// that has its own AML opcode. However, internally, the AML
-// interpreter simply creates an operation region with an address
-// space type of ACPI_ADR_SPACE_DATA_TABLE.
-// Internal to ACPICA only
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1794,85 +1786,193 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ACPI_ADR_SPACE_DATA_TABLE: u8 = 0x7ei32 as u8;
+
+const ACPI_ADR_SPACE_FIXED_HARDWARE: u8 = 0x7fi32 as u8;
+
 macro_rules! ACPI_CAST_PTR__3 {
-($p:expr) => {
-(($p) as u64) as *mut ()
-};
+    ($p:expr) => {
+        (($p) as u64) as *mut ()
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__22 {
-() => {
-unsafe { acpi_ut_trace(204u32, c"acpi_ut_get_object_type_name".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-};
+macro_rules! ACPI_DEBUG_PRINT__4 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10
+        );
+    };
+}
+
+const ACPI_DESC_TYPE_MAX: i32 = 0x0fi32;
+
+const ACPI_DESC_TYPE_NAMED: i32 = 0x0fi32;
+
+const ACPI_DESC_TYPE_OPERAND: i32 = 0x0ei32;
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+const ACPI_EVENT_MAX: i32 = 4i32;
+
+macro_rules! ACPI_FUNCTION_TRACE__31 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                204u32,
+                c"acpi_ut_get_object_type_name".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+    };
+}
+
+const ACPI_GENERIC_NOTIFY_MAX: i32 = 0x0fi32;
+
+macro_rules! ACPI_GET_DESCRIPTOR_TYPE {
+    ($d:expr) => {
+        unsafe { (*((($d) as *mut ()) as *mut acpi_descriptor)).common.descriptor_type }
+    };
 }
 
 macro_rules! ACPI_GET_DESCRIPTOR_TYPE__2 {
-($d:expr) => {
-unsafe { (*(($d) as *mut acpi_descriptor)).common.descriptor_type }
-};
-}
-
-macro_rules! ACPI_GET_DESCRIPTOR_TYPE {
-($d:expr) => {
-unsafe { (*((($d) as *mut ()) as *mut acpi_descriptor)).common.descriptor_type }
-};
+    ($d:expr) => {
+        unsafe { (*(($d) as *mut acpi_descriptor)).common.descriptor_type }
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
+
+const ACPI_MAX_DEVICE_SPECIFIC_NOTIFY: i32 = 0xbfi32;
+
+const ACPI_MAX_MUTEX: i32 = 5i32;
+
+const ACPI_MAX_SYS_NOTIFY: i32 = 0x7fi32;
+
+const ACPI_NUM_PREDEFINED_REGIONS: i32 = 12i32;
+
+const ACPI_SPECIFIC_NOTIFY_MAX: i32 = 0x84i32;
 
 macro_rules! ACPI_TO_POINTER {
-($i:expr) => {
-ACPI_CAST_PTR__3!(($i) as u64)
-};
+    ($i:expr) => {
+        ACPI_CAST_PTR__3!(($i) as u64)
+    };
 }
 
+const ACPI_TYPE_INVALID: i32 = 0x1ei32;
+
+const ACPI_TYPE_LOCAL_MAX: i32 = 0x1di32;
+
+const ACPI_TYPE_LOCAL_REFERENCE: i32 = 0x14i32;
+
+const ACPI_USER_REGION_BEGIN: i32 = 0x80i32;
+
+const ARGP_MAX: i32 = 0x13i32;
+
 macro_rules! return_STR {
-($string:expr) => {
-{
-loop {
-let _param: *const u8 = ($string) as *const u8;
-unsafe { acpi_ut_str_exit(208u32, c"acpi_ut_get_object_type_name".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, _param) };
-return _param;
-}
-}
-};
+    ($string:expr) => {
+        {
+            let _param: *const u8 = $string;
+            unsafe {
+                acpi_ut_str_exit(
+                    224u32,
+                    c"acpi_ut_get_object_type_name".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! return_STR__2 {
-($string:expr) => {
-{
-loop {
-let _param: *const u8 = ($string) as *const u8;
-unsafe { acpi_ut_str_exit(221u32, c"acpi_ut_get_object_type_name".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, _param) };
-return _param;
-}
-}
-};
+    ($string:expr) => {
+        {
+            let _param: *const u8 = ($string) as *const u8;
+            unsafe {
+                acpi_ut_str_exit(
+                    208u32,
+                    c"acpi_ut_get_object_type_name".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! return_STR__3 {
-($string:expr) => {
-{
-loop {
-let _param: *const u8 = $string;
-unsafe { acpi_ut_str_exit(224u32, c"acpi_ut_get_object_type_name".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, _param) };
-return _param;
-}
-}
-};
+    ($string:expr) => {
+        {
+            let _param: *const u8 = ($string) as *const u8;
+            unsafe {
+                acpi_ut_str_exit(
+                    221u32,
+                    c"acpi_ut_get_object_type_name".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 unsafe extern "C" {
     static mut acpi_dbg_level: u32;
     static mut acpi_dbg_layer: u32;
     static mut acpi_gbl_root_node: *mut acpi_namespace_node;
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_str_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const u8);
+    fn acpi_ut_str_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const u8,
+    );
     fn acpi_ut_repair_name(arg0: *mut u8);
 }
 
@@ -1886,7 +1986,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1902,7 +2001,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1913,14 +2011,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1929,7 +2025,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1942,14 +2037,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1962,7 +2055,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1981,7 +2073,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -1990,7 +2081,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2003,7 +2093,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2014,7 +2103,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2032,7 +2120,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2048,7 +2135,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2059,7 +2145,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2076,7 +2161,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2091,7 +2175,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2103,14 +2186,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2126,7 +2207,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2141,7 +2221,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2154,7 +2233,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2165,7 +2243,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2206,7 +2283,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2228,7 +2304,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2274,7 +2349,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2282,7 +2356,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2299,7 +2372,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2314,7 +2386,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2326,7 +2397,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2344,7 +2414,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2359,7 +2428,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2376,7 +2444,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2387,7 +2454,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2408,7 +2474,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2425,7 +2490,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2447,7 +2511,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2463,7 +2526,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2477,14 +2539,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2499,7 +2559,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2516,7 +2575,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2528,7 +2586,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2562,7 +2619,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2587,7 +2643,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2608,7 +2663,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2631,7 +2685,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2653,7 +2706,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2668,7 +2720,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2689,7 +2740,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2709,7 +2759,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2725,7 +2774,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2738,7 +2786,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2749,7 +2796,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2782,14 +2828,12 @@ union acpi_operand_object {
     node: acpi_namespace_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_common_descriptor {
     common_pointer: *mut (),
     descriptor_type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2799,7 +2843,6 @@ union acpi_descriptor {
     node: acpi_namespace_node,
     op: acpi_parse_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2858,17 +2901,32 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
+const ACPI_REFCLASS_MAX: u32 = 6;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_region_types: __SlateAlign16<[*const u8; 12]> = __SlateAlign16([(b"SystemMemory\0".as_ptr() as *mut u8) as *const u8, (b"SystemIO\0".as_ptr() as *mut u8) as *const u8, (b"PCI_Config\0".as_ptr() as *mut u8) as *const u8, (b"EmbeddedControl\0".as_ptr() as *mut u8) as *const u8, (b"SMBus\0".as_ptr() as *mut u8) as *const u8, (b"SystemCMOS\0".as_ptr() as *mut u8) as *const u8, (b"PCIBARTarget\0".as_ptr() as *mut u8) as *const u8, (b"IPMI\0".as_ptr() as *mut u8) as *const u8, (b"GeneralPurposeIo\0".as_ptr() as *mut u8) as *const u8, (b"GenericSerialBus\0".as_ptr() as *mut u8) as *const u8, (b"PCC\0".as_ptr() as *mut u8) as *const u8, (b"PlatformRtMechanism\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_region_types: __SlateAlign16<[*const u8; 12]> = __SlateAlign16(
+    [
+        c"SystemMemory".as_ptr() as *const u8,
+        c"SystemIO".as_ptr() as *const u8,
+        c"PCI_Config".as_ptr() as *const u8,
+        c"EmbeddedControl".as_ptr() as *const u8,
+        c"SMBus".as_ptr() as *const u8,
+        c"SystemCMOS".as_ptr() as *const u8,
+        c"PCIBARTarget".as_ptr() as *const u8,
+        c"IPMI".as_ptr() as *const u8,
+        c"GeneralPurposeIo".as_ptr() as *const u8,
+        c"GenericSerialBus".as_ptr() as *const u8,
+        c"PCC".as_ptr() as *const u8,
+        c"PlatformRtMechanism".as_ptr() as *const u8,
+    ],
+);
 
-static _acpi_module_name: [u8; 9] = [117, 116, 100, 101, 99, 111, 100, 101, 0];
+static _acpi_module_name: [u8; 9] = *b"utdecode\0";
 
 /// Properties of the ACPI Object Types, both internal and external.
 /// The table is indexed by values of acpi_object_type
@@ -2904,7 +2962,41 @@ static _acpi_module_name: [u8; 9] = [117, 116, 100, 101, 99, 111, 100, 101, 0];
 /// 29 Data
 /// 30 Invalid
 #[unsafe(no_mangle)]
-static acpi_gbl_ns_properties: __SlateAlign16<[u8; 31]> = __SlateAlign16([0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 1u8, 0u8, 1u8, 0u8, 0u8, 1u8, 1u8, 1u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 3u8, 3u8, 1u8, 0u8, 0u8, 0u8]);
+static acpi_gbl_ns_properties: __SlateAlign16<[u8; 31]> = __SlateAlign16(
+    [
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        1u8,
+        0u8,
+        1u8,
+        0u8,
+        0u8,
+        1u8,
+        1u8,
+        1u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        (1i32 | 2i32) as u8,
+        (1i32 | 2i32) as u8,
+        1u8,
+        0u8,
+        0u8,
+        0u8,
+    ],
+);
 
 // FUNCTION:    acpi_ut_get_region_name
 //
@@ -2928,22 +3020,22 @@ static acpi_gbl_ns_properties: __SlateAlign16<[u8; 31]> = __SlateAlign16([0u8, 0
 // 0x0B
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_get_region_name(space_id: u8) -> *const u8 {
-if (space_id as i32) >= 128 {
-return c"UserDefinedRegion".as_ptr() as *const u8;
-} else {
-if (space_id as i32) == 126 {
-return c"DataTable".as_ptr() as *const u8;
-} else {
-if (space_id as i32) == 127 {
-return c"FunctionalFixedHW".as_ptr() as *const u8;
-} else {
-if (space_id as i32) >= 12 {
-return c"InvalidSpaceId".as_ptr() as *const u8;
-}
-}
-}
-}
-unsafe { acpi_gbl_region_types.0[(space_id as i32) as usize] }
+    if (space_id as i32) >= ACPI_USER_REGION_BEGIN {
+        return c"UserDefinedRegion".as_ptr() as *const u8;
+    } else {
+        if (space_id as i32) == (ACPI_ADR_SPACE_DATA_TABLE as i32) {
+            return c"DataTable".as_ptr() as *const u8;
+        } else {
+            if (space_id as i32) == (ACPI_ADR_SPACE_FIXED_HARDWARE as i32) {
+                return c"FunctionalFixedHW".as_ptr() as *const u8;
+            } else {
+                if (space_id as i32) >= ACPI_NUM_PREDEFINED_REGIONS {
+                    return c"InvalidSpaceId".as_ptr() as *const u8;
+                }
+            }
+        }
+    }
+    unsafe { acpi_gbl_region_types.0[space_id as usize] }
 }
 
 // FUNCTION:    acpi_ut_get_event_name
@@ -2954,14 +3046,22 @@ unsafe { acpi_gbl_region_types.0[(space_id as i32) as usize] }
 //
 // DESCRIPTION: Translate a Event ID into a name string (Debug only)
 // Event type decoding
-static mut acpi_gbl_event_types: __SlateAlign16<[*const u8; 5]> = __SlateAlign16([(b"PM_Timer\0".as_ptr() as *mut u8) as *const u8, (b"GlobalLock\0".as_ptr() as *mut u8) as *const u8, (b"PowerButton\0".as_ptr() as *mut u8) as *const u8, (b"SleepButton\0".as_ptr() as *mut u8) as *const u8, (b"RealTimeClock\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_event_types: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"PM_Timer".as_ptr() as *const u8,
+        c"GlobalLock".as_ptr() as *const u8,
+        c"PowerButton".as_ptr() as *const u8,
+        c"SleepButton".as_ptr() as *const u8,
+        c"RealTimeClock".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_get_event_name(event_id: u32) -> *const u8 {
-if event_id > 4 {
-return c"InvalidEventID".as_ptr() as *const u8;
-}
-unsafe { acpi_gbl_event_types.0[event_id as usize] }
+    if event_id > (ACPI_EVENT_MAX as u32) {
+        return c"InvalidEventID".as_ptr() as *const u8;
+    }
+    unsafe { acpi_gbl_event_types.0[event_id as usize] }
 }
 
 // FUNCTION:    acpi_ut_get_type_name
@@ -2978,7 +3078,7 @@ unsafe { acpi_gbl_event_types.0[event_id as usize] }
 /// * when stored in a table it really means that we have thus far seen no
 /// * evidence to indicate what type is actually going to be stored for this
 /// & entry.
-static acpi_gbl_bad_type: [u8; 10] = [85, 78, 68, 69, 70, 73, 78, 69, 68, 0];
+static acpi_gbl_bad_type: &core::ffi::CStr = c"UNDEFINED";
 
 // Printable names of the ACPI object types
 /// 00
@@ -3012,44 +3112,83 @@ static acpi_gbl_bad_type: [u8; 10] = [85, 78, 68, 69, 70, 73, 78, 69, 68, 0];
 /// 28
 /// 29
 /// 30
-static mut acpi_gbl_ns_type_names: __SlateAlign16<[*const u8; 31]> = __SlateAlign16([(b"Untyped\0".as_ptr() as *mut u8) as *const u8, (b"Integer\0".as_ptr() as *mut u8) as *const u8, (b"String\0".as_ptr() as *mut u8) as *const u8, (b"Buffer\0".as_ptr() as *mut u8) as *const u8, (b"Package\0".as_ptr() as *mut u8) as *const u8, (b"FieldUnit\0".as_ptr() as *mut u8) as *const u8, (b"Device\0".as_ptr() as *mut u8) as *const u8, (b"Event\0".as_ptr() as *mut u8) as *const u8, (b"Method\0".as_ptr() as *mut u8) as *const u8, (b"Mutex\0".as_ptr() as *mut u8) as *const u8, (b"Region\0".as_ptr() as *mut u8) as *const u8, (b"Power\0".as_ptr() as *mut u8) as *const u8, (b"Processor\0".as_ptr() as *mut u8) as *const u8, (b"Thermal\0".as_ptr() as *mut u8) as *const u8, (b"BufferField\0".as_ptr() as *mut u8) as *const u8, (b"DdbHandle\0".as_ptr() as *mut u8) as *const u8, (b"DebugObject\0".as_ptr() as *mut u8) as *const u8, (b"RegionField\0".as_ptr() as *mut u8) as *const u8, (b"BankField\0".as_ptr() as *mut u8) as *const u8, (b"IndexField\0".as_ptr() as *mut u8) as *const u8, (b"Reference\0".as_ptr() as *mut u8) as *const u8, (b"Alias\0".as_ptr() as *mut u8) as *const u8, (b"MethodAlias\0".as_ptr() as *mut u8) as *const u8, (b"Notify\0".as_ptr() as *mut u8) as *const u8, (b"AddrHandler\0".as_ptr() as *mut u8) as *const u8, (b"ResourceDesc\0".as_ptr() as *mut u8) as *const u8, (b"ResourceFld\0".as_ptr() as *mut u8) as *const u8, (b"Scope\0".as_ptr() as *mut u8) as *const u8, (b"Extra\0".as_ptr() as *mut u8) as *const u8, (b"Data\0".as_ptr() as *mut u8) as *const u8, (b"Invalid\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_ns_type_names: __SlateAlign16<[*const u8; 31]> = __SlateAlign16(
+    [
+        c"Untyped".as_ptr() as *const u8,
+        c"Integer".as_ptr() as *const u8,
+        c"String".as_ptr() as *const u8,
+        c"Buffer".as_ptr() as *const u8,
+        c"Package".as_ptr() as *const u8,
+        c"FieldUnit".as_ptr() as *const u8,
+        c"Device".as_ptr() as *const u8,
+        c"Event".as_ptr() as *const u8,
+        c"Method".as_ptr() as *const u8,
+        c"Mutex".as_ptr() as *const u8,
+        c"Region".as_ptr() as *const u8,
+        c"Power".as_ptr() as *const u8,
+        c"Processor".as_ptr() as *const u8,
+        c"Thermal".as_ptr() as *const u8,
+        c"BufferField".as_ptr() as *const u8,
+        c"DdbHandle".as_ptr() as *const u8,
+        c"DebugObject".as_ptr() as *const u8,
+        c"RegionField".as_ptr() as *const u8,
+        c"BankField".as_ptr() as *const u8,
+        c"IndexField".as_ptr() as *const u8,
+        c"Reference".as_ptr() as *const u8,
+        c"Alias".as_ptr() as *const u8,
+        c"MethodAlias".as_ptr() as *const u8,
+        c"Notify".as_ptr() as *const u8,
+        c"AddrHandler".as_ptr() as *const u8,
+        c"ResourceDesc".as_ptr() as *const u8,
+        c"ResourceFld".as_ptr() as *const u8,
+        c"Scope".as_ptr() as *const u8,
+        c"Extra".as_ptr() as *const u8,
+        c"Data".as_ptr() as *const u8,
+        c"Invalid".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_get_type_name(r#type: u32) -> *const u8 {
-if r#type > 30 {
-return unsafe { core::ptr::addr_of!(acpi_gbl_bad_type) as *const u8 };
-}
-unsafe { acpi_gbl_ns_type_names.0[r#type as usize] }
+    if r#type > (ACPI_TYPE_INVALID as u32) {
+        return acpi_gbl_bad_type.as_ptr() as *const u8;
+    }
+    unsafe { acpi_gbl_ns_type_names.0[r#type as usize] }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_get_object_type_name(obj_desc: *mut acpi_operand_object) -> *const u8 {
-ACPI_FUNCTION_TRACE__22!();
-if obj_desc.is_null() {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 1i32) {
-unsafe { acpi_debug_print(512u32, 207u32, c"acpi_ut_get_object_type_name".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"Null Object Descriptor\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-return_STR!(c"[NULL Object Descriptor]".as_ptr() as *mut u8);
-}
-// These descriptor types share a common area
-if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) != 14 && (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) != 15 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 1i32) {
-unsafe { acpi_debug_print(512u32, 215u32, c"acpi_ut_get_object_type_name".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"Invalid object descriptor type: 0x%2.2X [%s] (%p)\n".as_ptr() as *const u8, ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32, acpi_ut_get_descriptor_name(obj_desc as *mut ()), obj_desc) };
-}
-if true {
-break;
-}
-}
-return_STR__2!(c"Invalid object".as_ptr() as *mut u8);
-}
-return_STR__3!(acpi_ut_get_type_name((unsafe { (*obj_desc).common.r#type }) as u32));
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ut_get_object_type_name(
+    obj_desc: *mut acpi_operand_object,
+) -> *const u8 {
+    ACPI_FUNCTION_TRACE__31!();
+    if ::slate_support::opaque_is_null(obj_desc) {
+        ACPI_DO_DEBUG_PRINT!(
+            0x00000200i32 as u32,
+            207i32,
+            c"acpi_ut_get_object_type_name".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000001i32,
+            c"Null Object Descriptor\n".as_ptr() as *mut u8
+        );
+        return_STR__2!(c"[NULL Object Descriptor]".as_ptr() as *mut u8);
+    }
+    // These descriptor types share a common area
+    if (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) != ACPI_DESC_TYPE_OPERAND
+        && (ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32) != ACPI_DESC_TYPE_NAMED {
+        ACPI_DEBUG_PRINT__4!(
+            0x00000200i32 as u32,
+            0x00000001i32,
+            215i32,
+            c"acpi_ut_get_object_type_name".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Invalid object descriptor type: 0x%2.2X [%s] (%p)\n".as_ptr() as *mut u8,
+            ACPI_GET_DESCRIPTOR_TYPE!(obj_desc) as i32,
+            acpi_ut_get_descriptor_name(obj_desc as *mut ()),
+            obj_desc
+        );
+        return_STR__3!(c"Invalid object".as_ptr() as *mut u8);
+    }
+    return_STR!(acpi_ut_get_type_name(unsafe { (*obj_desc).common.r#type as u32 }));
 }
 
 // FUNCTION:    acpi_ut_get_node_name
@@ -3061,24 +3200,25 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Validate the node and return the node's ACPI name.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_get_node_name(object: *mut ()) -> *const u8 {
-let node: *mut acpi_namespace_node = object as *mut acpi_namespace_node;
-// Must return a string of exactly 4 characters == ACPI_NAMESEG_SIZE
-if object.is_null() {
-return c"NULL".as_ptr() as *const u8;
-}
-// Check for Root node
-if object == ACPI_TO_POINTER!(18446744073709551615u64) || object == ((unsafe { acpi_gbl_root_node }) as *mut ()) {
-return c"\"\\\" ".as_ptr() as *const u8;
-}
-// Descriptor must be a namespace node
-if (ACPI_GET_DESCRIPTOR_TYPE!(node) as i32) != 15 {
-return c"####".as_ptr() as *const u8;
-}
-// Ensure name is valid. The name was validated/repaired when the node
-// was created, but make sure it has not been corrupted.
-unsafe { acpi_ut_repair_name((*node).name.ascii.as_mut_ptr() as *mut u8) };
-// Return the name
-(unsafe { (*node).name.ascii.as_mut_ptr() as *mut u8 }) as *const u8
+    let node: *mut acpi_namespace_node = object as *mut acpi_namespace_node;
+    // Must return a string of exactly 4 characters == ACPI_NAMESEG_SIZE
+    if ::slate_support::opaque_is_null(object) {
+        return c"NULL".as_ptr() as *const u8;
+    }
+    // Check for Root node
+    if object == ACPI_TO_POINTER!(!(0i32 as u64))
+        || object == unsafe { acpi_gbl_root_node as *mut () } {
+        return c"\"\\\" ".as_ptr() as *const u8;
+    }
+    // Descriptor must be a namespace node
+    if (ACPI_GET_DESCRIPTOR_TYPE!(node) as i32) != ACPI_DESC_TYPE_NAMED {
+        return c"####".as_ptr() as *const u8;
+    }
+    // Ensure name is valid. The name was validated/repaired when the node
+    // was created, but make sure it has not been corrupted.
+    unsafe { acpi_ut_repair_name((*node).name.ascii.as_mut_ptr()) };
+    // Return the name
+    unsafe { (*node).name.ascii.as_mut_ptr() as *const u8 }
 }
 
 // FUNCTION:    acpi_ut_get_descriptor_name
@@ -3105,17 +3245,39 @@ unsafe { acpi_ut_repair_name((*node).name.ascii.as_mut_ptr() as *mut u8) };
 /// 13
 /// 14
 /// 15
-static mut acpi_gbl_desc_type_names: __SlateAlign16<[*const u8; 16]> = __SlateAlign16([(b"Not a Descriptor\0".as_ptr() as *mut u8) as *const u8, (b"Cached Object\0".as_ptr() as *mut u8) as *const u8, (b"State-Generic\0".as_ptr() as *mut u8) as *const u8, (b"State-Update\0".as_ptr() as *mut u8) as *const u8, (b"State-Package\0".as_ptr() as *mut u8) as *const u8, (b"State-Control\0".as_ptr() as *mut u8) as *const u8, (b"State-RootParseScope\0".as_ptr() as *mut u8) as *const u8, (b"State-ParseScope\0".as_ptr() as *mut u8) as *const u8, (b"State-WalkScope\0".as_ptr() as *mut u8) as *const u8, (b"State-Result\0".as_ptr() as *mut u8) as *const u8, (b"State-Notify\0".as_ptr() as *mut u8) as *const u8, (b"State-Thread\0".as_ptr() as *mut u8) as *const u8, (b"Tree Walk State\0".as_ptr() as *mut u8) as *const u8, (b"Parse Tree Op\0".as_ptr() as *mut u8) as *const u8, (b"Operand Object\0".as_ptr() as *mut u8) as *const u8, (b"Namespace Node\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_desc_type_names: __SlateAlign16<[*const u8; 16]> = __SlateAlign16(
+    [
+        c"Not a Descriptor".as_ptr() as *const u8,
+        c"Cached Object".as_ptr() as *const u8,
+        c"State-Generic".as_ptr() as *const u8,
+        c"State-Update".as_ptr() as *const u8,
+        c"State-Package".as_ptr() as *const u8,
+        c"State-Control".as_ptr() as *const u8,
+        c"State-RootParseScope".as_ptr() as *const u8,
+        c"State-ParseScope".as_ptr() as *const u8,
+        c"State-WalkScope".as_ptr() as *const u8,
+        c"State-Result".as_ptr() as *const u8,
+        c"State-Notify".as_ptr() as *const u8,
+        c"State-Thread".as_ptr() as *const u8,
+        c"Tree Walk State".as_ptr() as *const u8,
+        c"Parse Tree Op".as_ptr() as *const u8,
+        c"Operand Object".as_ptr() as *const u8,
+        c"Namespace Node".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_get_descriptor_name(object: *mut ()) -> *const u8 {
-if object.is_null() {
-return c"NULL OBJECT".as_ptr() as *const u8;
-}
-if (ACPI_GET_DESCRIPTOR_TYPE__2!(object) as i32) > 15 {
-return c"Not a Descriptor".as_ptr() as *const u8;
-}
-unsafe { acpi_gbl_desc_type_names.0[(ACPI_GET_DESCRIPTOR_TYPE__2!(object) as i32) as usize] }
+    if ::slate_support::opaque_is_null(object) {
+        return c"NULL OBJECT".as_ptr() as *const u8;
+    }
+    if (ACPI_GET_DESCRIPTOR_TYPE__2!(object) as i32) > ACPI_DESC_TYPE_MAX {
+        return c"Not a Descriptor".as_ptr() as *const u8;
+    }
+    unsafe {
+        acpi_gbl_desc_type_names.0[(ACPI_GET_DESCRIPTOR_TYPE__2!(object) as i32)
+            as usize]
+    }
 }
 
 // FUNCTION:    acpi_ut_get_reference_name
@@ -3133,23 +3295,33 @@ unsafe { acpi_gbl_desc_type_names.0[(ACPI_GET_DESCRIPTOR_TYPE__2!(object) as i32
 /// 04
 /// 05
 /// 06
-static mut acpi_gbl_ref_class_names: __SlateAlign16<[*const u8; 7]> = __SlateAlign16([(b"Local\0".as_ptr() as *mut u8) as *const u8, (b"Argument\0".as_ptr() as *mut u8) as *const u8, (b"RefOf\0".as_ptr() as *mut u8) as *const u8, (b"Index\0".as_ptr() as *mut u8) as *const u8, (b"DdbHandle\0".as_ptr() as *mut u8) as *const u8, (b"Named Object\0".as_ptr() as *mut u8) as *const u8, (b"Debug\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_ref_class_names: __SlateAlign16<[*const u8; 7]> = __SlateAlign16(
+    [
+        c"Local".as_ptr() as *const u8,
+        c"Argument".as_ptr() as *const u8,
+        c"RefOf".as_ptr() as *const u8,
+        c"Index".as_ptr() as *const u8,
+        c"DdbHandle".as_ptr() as *const u8,
+        c"Named Object".as_ptr() as *const u8,
+        c"Debug".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_get_reference_name(object: *mut acpi_operand_object) -> *const u8 {
-if object.is_null() {
-return c"NULL Object".as_ptr() as *const u8;
-}
-if (ACPI_GET_DESCRIPTOR_TYPE!(object) as i32) != 14 {
-return c"Not an Operand object".as_ptr() as *const u8;
-}
-if ((unsafe { (*object).common.r#type }) as i32) != 20 {
-return c"Not a Reference object".as_ptr() as *const u8;
-}
-if ((unsafe { (*object).reference.class }) as i32) > 6 {
-return c"Unknown Reference class".as_ptr() as *const u8;
-}
-unsafe { acpi_gbl_ref_class_names.0[((*object).reference.class as i32) as usize] }
+    if ::slate_support::opaque_is_null(object) {
+        return c"NULL Object".as_ptr() as *const u8;
+    }
+    if (ACPI_GET_DESCRIPTOR_TYPE!(object) as i32) != ACPI_DESC_TYPE_OPERAND {
+        return c"Not an Operand object".as_ptr() as *const u8;
+    }
+    if (unsafe { (*object).common.r#type as i32 }) != ACPI_TYPE_LOCAL_REFERENCE {
+        return c"Not a Reference object".as_ptr() as *const u8;
+    }
+    if (unsafe { (*object).reference.class as i32 }) > (ACPI_REFCLASS_MAX as i32) {
+        return c"Unknown Reference class".as_ptr() as *const u8;
+    }
+    unsafe { acpi_gbl_ref_class_names.0[(*object).reference.class as usize] }
 }
 
 // FUNCTION:    acpi_ut_get_mutex_name
@@ -3160,14 +3332,23 @@ unsafe { acpi_gbl_ref_class_names.0[((*object).reference.class as i32) as usize]
 //
 // DESCRIPTION: Translate a mutex ID into a name string (Debug only)
 // Names for internal mutex objects, used for debug output
-static mut acpi_gbl_mutex_names: __SlateAlign16<[*const u8; 6]> = __SlateAlign16([(b"ACPI_MTX_Interpreter\0".as_ptr() as *mut u8) as *const u8, (b"ACPI_MTX_Namespace\0".as_ptr() as *mut u8) as *const u8, (b"ACPI_MTX_Tables\0".as_ptr() as *mut u8) as *const u8, (b"ACPI_MTX_Events\0".as_ptr() as *mut u8) as *const u8, (b"ACPI_MTX_Caches\0".as_ptr() as *mut u8) as *const u8, (b"ACPI_MTX_Memory\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_mutex_names: __SlateAlign16<[*const u8; 6]> = __SlateAlign16(
+    [
+        c"ACPI_MTX_Interpreter".as_ptr() as *const u8,
+        c"ACPI_MTX_Namespace".as_ptr() as *const u8,
+        c"ACPI_MTX_Tables".as_ptr() as *const u8,
+        c"ACPI_MTX_Events".as_ptr() as *const u8,
+        c"ACPI_MTX_Caches".as_ptr() as *const u8,
+        c"ACPI_MTX_Memory".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_get_mutex_name(mutex_id: u32) -> *const u8 {
-if mutex_id > 5 {
-return c"Invalid Mutex ID".as_ptr() as *const u8;
-}
-unsafe { acpi_gbl_mutex_names.0[mutex_id as usize] }
+    if mutex_id > (ACPI_MAX_MUTEX as u32) {
+        return c"Invalid Mutex ID".as_ptr() as *const u8;
+    }
+    unsafe { acpi_gbl_mutex_names.0[mutex_id as usize] }
 }
 
 // Strings and procedures used for debug only
@@ -3200,62 +3381,112 @@ unsafe { acpi_gbl_mutex_names.0[mutex_id as usize] }
 ///
 /// 0F
 /// ACPI 6.3
-static mut acpi_gbl_generic_notify: __SlateAlign16<[*const u8; 16]> = __SlateAlign16([(b"Bus Check\0".as_ptr() as *mut u8) as *const u8, (b"Device Check\0".as_ptr() as *mut u8) as *const u8, (b"Device Wake\0".as_ptr() as *mut u8) as *const u8, (b"Eject Request\0".as_ptr() as *mut u8) as *const u8, (b"Device Check Light\0".as_ptr() as *mut u8) as *const u8, (b"Frequency Mismatch\0".as_ptr() as *mut u8) as *const u8, (b"Bus Mode Mismatch\0".as_ptr() as *mut u8) as *const u8, (b"Power Fault\0".as_ptr() as *mut u8) as *const u8, (b"Capabilities Check\0".as_ptr() as *mut u8) as *const u8, (b"Device PLD Check\0".as_ptr() as *mut u8) as *const u8, (b"Reserved\0".as_ptr() as *mut u8) as *const u8, (b"System Locality Update\0".as_ptr() as *mut u8) as *const u8, (b"Reserved (was previously Shutdown Request)\0".as_ptr() as *mut u8) as *const u8, (b"System Resource Affinity Update\0".as_ptr() as *mut u8) as *const u8, (b"Heterogeneous Memory Attributes Update\0".as_ptr() as *mut u8) as *const u8, (b"Error Disconnect Recover\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_generic_notify: __SlateAlign16<[*const u8; 16]> = __SlateAlign16(
+    [
+        c"Bus Check".as_ptr() as *const u8,
+        c"Device Check".as_ptr() as *const u8,
+        c"Device Wake".as_ptr() as *const u8,
+        c"Eject Request".as_ptr() as *const u8,
+        c"Device Check Light".as_ptr() as *const u8,
+        c"Frequency Mismatch".as_ptr() as *const u8,
+        c"Bus Mode Mismatch".as_ptr() as *const u8,
+        c"Power Fault".as_ptr() as *const u8,
+        c"Capabilities Check".as_ptr() as *const u8,
+        c"Device PLD Check".as_ptr() as *const u8,
+        c"Reserved".as_ptr() as *const u8,
+        c"System Locality Update".as_ptr() as *const u8,
+        c"Reserved (was previously Shutdown Request)".as_ptr() as *const u8,
+        c"System Resource Affinity Update".as_ptr() as *const u8,
+        c"Heterogeneous Memory Attributes Update".as_ptr() as *const u8,
+        c"Error Disconnect Recover".as_ptr() as *const u8,
+    ],
+);
 
 /// 80
 /// 81
 /// 82
 /// 83
 /// 84
-static mut acpi_gbl_device_notify: __SlateAlign16<[*const u8; 5]> = __SlateAlign16([(b"Status Change\0".as_ptr() as *mut u8) as *const u8, (b"Information Change\0".as_ptr() as *mut u8) as *const u8, (b"Device-Specific Change\0".as_ptr() as *mut u8) as *const u8, (b"Device-Specific Change\0".as_ptr() as *mut u8) as *const u8, (b"Reserved\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_device_notify: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"Status Change".as_ptr() as *const u8,
+        c"Information Change".as_ptr() as *const u8,
+        c"Device-Specific Change".as_ptr() as *const u8,
+        c"Device-Specific Change".as_ptr() as *const u8,
+        c"Reserved".as_ptr() as *const u8,
+    ],
+);
 
 /// 80
 /// 81
 /// 82
 /// 83
 /// 84
-static mut acpi_gbl_processor_notify: __SlateAlign16<[*const u8; 5]> = __SlateAlign16([(b"Performance Capability Change\0".as_ptr() as *mut u8) as *const u8, (b"C-State Change\0".as_ptr() as *mut u8) as *const u8, (b"Throttling Capability Change\0".as_ptr() as *mut u8) as *const u8, (b"Guaranteed Change\0".as_ptr() as *mut u8) as *const u8, (b"Minimum Excursion\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_processor_notify: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"Performance Capability Change".as_ptr() as *const u8,
+        c"C-State Change".as_ptr() as *const u8,
+        c"Throttling Capability Change".as_ptr() as *const u8,
+        c"Guaranteed Change".as_ptr() as *const u8,
+        c"Minimum Excursion".as_ptr() as *const u8,
+    ],
+);
 
 /// 80
 /// 81
 /// 82
 /// 83
 /// 84
-static mut acpi_gbl_thermal_notify: __SlateAlign16<[*const u8; 5]> = __SlateAlign16([(b"Thermal Status Change\0".as_ptr() as *mut u8) as *const u8, (b"Thermal Trip Point Change\0".as_ptr() as *mut u8) as *const u8, (b"Thermal Device List Change\0".as_ptr() as *mut u8) as *const u8, (b"Thermal Relationship Change\0".as_ptr() as *mut u8) as *const u8, (b"Reserved\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_thermal_notify: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"Thermal Status Change".as_ptr() as *const u8,
+        c"Thermal Trip Point Change".as_ptr() as *const u8,
+        c"Thermal Device List Change".as_ptr() as *const u8,
+        c"Thermal Relationship Change".as_ptr() as *const u8,
+        c"Reserved".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_get_notify_name(notify_value: u32, r#type: u32) -> *const u8 {
-// 00 - 0F are "common to all object types" (from ACPI Spec)
-if notify_value <= 15 {
-return unsafe { acpi_gbl_generic_notify.0[notify_value as usize] };
-}
-// 10 - 7F are reserved
-if notify_value <= 127 {
-return c"Reserved".as_ptr() as *const u8;
-}
-// 80 - 84 are per-object-type
-if notify_value <= 132 {
-match r#type {
-0 | 6 => {
-return unsafe { acpi_gbl_device_notify.0[notify_value.wrapping_sub(128) as usize] };
-}
-12 => {
-return unsafe { acpi_gbl_processor_notify.0[notify_value.wrapping_sub(128) as usize] };
-}
-13 => {
-return unsafe { acpi_gbl_thermal_notify.0[notify_value.wrapping_sub(128) as usize] };
-}
-_ => {
-return c"Target object type does not support notifies".as_ptr() as *const u8;
-}
-}
-}
-// 84 - BF are device-specific
-if notify_value <= 191 {
-return c"Device-Specific".as_ptr() as *const u8;
-}
-// C0 and above are hardware-specific
-c"Hardware-Specific".as_ptr() as *const u8
+    // 00 - 0F are "common to all object types" (from ACPI Spec)
+    if notify_value <= (ACPI_GENERIC_NOTIFY_MAX as u32) {
+        return unsafe { acpi_gbl_generic_notify.0[notify_value as usize] };
+    }
+    // 10 - 7F are reserved
+    if notify_value <= (ACPI_MAX_SYS_NOTIFY as u32) {
+        return c"Reserved".as_ptr() as *const u8;
+    }
+    // 80 - 84 are per-object-type
+    if notify_value <= (ACPI_SPECIFIC_NOTIFY_MAX as u32) {
+        match r#type {
+            0x00 | 0x06 => {
+                return unsafe {
+                    acpi_gbl_device_notify.0[notify_value.wrapping_sub(0x80) as usize]
+                };
+            }
+            0x0c => {
+                return unsafe {
+                    acpi_gbl_processor_notify.0[notify_value.wrapping_sub(0x80) as usize]
+                };
+            }
+            0x0d => {
+                return unsafe {
+                    acpi_gbl_thermal_notify.0[notify_value.wrapping_sub(0x80) as usize]
+                };
+            }
+            _ => {
+                return c"Target object type does not support notifies".as_ptr()
+                    as *const u8;
+            }
+        }
+    }
+    // 84 - BF are device-specific
+    if notify_value <= (ACPI_MAX_DEVICE_SPECIFIC_NOTIFY as u32) {
+        return c"Device-Specific".as_ptr() as *const u8;
+    }
+    // C0 and above are hardware-specific
+    c"Hardware-Specific".as_ptr() as *const u8
 }
 
 // FUNCTION:    acpi_ut_get_argument_type_name
@@ -3287,14 +3518,37 @@ c"Hardware-Specific".as_ptr() as *const u8
 /// 11
 /// 12
 /// 13
-static mut acpi_gbl_argument_type: __SlateAlign16<[*const u8; 20]> = __SlateAlign16([(b"Unknown ARGP\0".as_ptr() as *mut u8) as *const u8, (b"ByteData\0".as_ptr() as *mut u8) as *const u8, (b"ByteList\0".as_ptr() as *mut u8) as *const u8, (b"CharList\0".as_ptr() as *mut u8) as *const u8, (b"DataObject\0".as_ptr() as *mut u8) as *const u8, (b"DataObjectList\0".as_ptr() as *mut u8) as *const u8, (b"DWordData\0".as_ptr() as *mut u8) as *const u8, (b"FieldList\0".as_ptr() as *mut u8) as *const u8, (b"Name\0".as_ptr() as *mut u8) as *const u8, (b"NameString\0".as_ptr() as *mut u8) as *const u8, (b"ObjectList\0".as_ptr() as *mut u8) as *const u8, (b"PackageLength\0".as_ptr() as *mut u8) as *const u8, (b"SuperName\0".as_ptr() as *mut u8) as *const u8, (b"Target\0".as_ptr() as *mut u8) as *const u8, (b"TermArg\0".as_ptr() as *mut u8) as *const u8, (b"TermList\0".as_ptr() as *mut u8) as *const u8, (b"WordData\0".as_ptr() as *mut u8) as *const u8, (b"QWordData\0".as_ptr() as *mut u8) as *const u8, (b"SimpleName\0".as_ptr() as *mut u8) as *const u8, (b"NameOrRef\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_argument_type: __SlateAlign16<[*const u8; 20]> = __SlateAlign16(
+    [
+        c"Unknown ARGP".as_ptr() as *const u8,
+        c"ByteData".as_ptr() as *const u8,
+        c"ByteList".as_ptr() as *const u8,
+        c"CharList".as_ptr() as *const u8,
+        c"DataObject".as_ptr() as *const u8,
+        c"DataObjectList".as_ptr() as *const u8,
+        c"DWordData".as_ptr() as *const u8,
+        c"FieldList".as_ptr() as *const u8,
+        c"Name".as_ptr() as *const u8,
+        c"NameString".as_ptr() as *const u8,
+        c"ObjectList".as_ptr() as *const u8,
+        c"PackageLength".as_ptr() as *const u8,
+        c"SuperName".as_ptr() as *const u8,
+        c"Target".as_ptr() as *const u8,
+        c"TermArg".as_ptr() as *const u8,
+        c"TermList".as_ptr() as *const u8,
+        c"WordData".as_ptr() as *const u8,
+        c"QWordData".as_ptr() as *const u8,
+        c"SimpleName".as_ptr() as *const u8,
+        c"NameOrRef".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_get_argument_type_name(arg_type: u32) -> *const u8 {
-if arg_type > 19 {
-return c"Unknown ARGP".as_ptr() as *const u8;
-}
-unsafe { acpi_gbl_argument_type.0[arg_type as usize] }
+    if arg_type > (ARGP_MAX as u32) {
+        return c"Unknown ARGP".as_ptr() as *const u8;
+    }
+    unsafe { acpi_gbl_argument_type.0[arg_type as usize] }
 }
 
 // FUNCTION:    acpi_ut_valid_object_type
@@ -3306,9 +3560,9 @@ unsafe { acpi_gbl_argument_type.0[arg_type as usize] }
 // DESCRIPTION: Validate an object type
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_valid_object_type(r#type: u32) -> u8 {
-if r#type > 29 {
-// Note: Assumes all TYPEs are contiguous (external/local)
-return false as u8;
-}
-true as u8
+    if r#type > (ACPI_TYPE_LOCAL_MAX as u32) {
+        // Note: Assumes all TYPEs are contiguous (external/local)
+        return false as u8;
+    }
+    true as u8
 }

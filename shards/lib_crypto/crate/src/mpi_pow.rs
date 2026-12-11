@@ -1573,10 +1573,8 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // No space left on device
 // Operation not supported on transport endpoint
@@ -2372,109 +2370,66 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-/// Copy N limbs from S to D.
-macro_rules! MPN_COPY__4 {
-($d:expr, $s:expr, $n:expr) => {
-loop {
-let mut _i: i32 = 0;
-while _i < $n {
-unsafe {
-*unsafe { $d }.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
-}
-let __v: i32 = _i;
-_i = __v.wrapping_add(1);
-}
-if true {
-break;
-}
-}
-};
-}
+const BITS_PER_LONG: i32 = 64i32;
+
+const BITS_PER_MPI_LIMB: i32 = 64i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
+
+const KARATSUBA_THRESHOLD: i32 = 16i32;
 
 /// Copy N limbs from S to D.
 macro_rules! MPN_COPY {
-($d:expr, $s:expr, $n:expr) => {
-loop {
-let mut _i: i32 = 0;
-while _i < $n {
-unsafe {
-*$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
-}
-let __v: i32 = _i;
-_i = __v.wrapping_add(1);
-}
-if true {
-break;
-}
-}
-};
-}
-
-/// Copy N limbs from S to D.
-macro_rules! MPN_COPY__3 {
-($d:expr, $s:expr, $n:expr) => {
-loop {
-let mut _i: i32 = 0;
-while _i < $n {
-unsafe {
-*$d.wrapping_offset(_i as isize) = *unsafe { $s }.wrapping_offset(_i as isize);
-}
-let __v: i32 = _i;
-_i = __v.wrapping_add(1);
-}
-if true {
-break;
-}
-}
-};
+    ($d:expr, $s:expr, $n:expr) => {
+        for _i in 0..$n {
+            unsafe {
+                *$d.wrapping_offset(_i as isize) = *$s.wrapping_offset(_i as isize);
+            }
+        }
+    };
 }
 
 macro_rules! MPN_NORMALIZE {
-($d:expr, $n:expr) => {
-loop {
-while ($n) > 0 {
-if (unsafe { *$d.wrapping_offset($n.wrapping_sub(1) as isize) }) != 0 {
-break;
-}
-let __v: i32 = $n;
-let __v2: i32 = __v.wrapping_sub(1);
-$n = __v2;
-}
-if true {
-break;
-}
-}
-};
+    ($d:expr, $n:expr) => {
+        while ($n) > 0 {
+            if (unsafe { *$d.wrapping_offset($n.wrapping_sub(1) as isize) }) != 0 {
+                break;
+            }
+            $n = $n.wrapping_sub(1);
+        }
+    };
 }
 
 macro_rules! cond_resched {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/lib/crypto/mpi/mpi-pow.c".as_ptr() as *const u8, 242i32, 0u32);
-__v = _cond_resched();
-};
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/lib/crypto/mpi/mpi-pow.c".as_ptr()
+                as *const u8,
+            242i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
 }
 
 /// swap - swap values of @a and @b
 /// @a: first value
 /// @b: second value
 macro_rules! swap {
-($a:expr, $b:expr) => {
-loop {
-let __tmp: *mut u64 = $a;
-$a = $b;
-$b = __tmp;
-if true {
-break;
-}
-}
-};
+    ($a:expr, $b:expr) => {
+        let __tmp: *mut u64 = $a;
+        $a = $b;
+        $b = __tmp;
+    };
 }
 
-macro_rules! unlikely__4 {
-($x:expr) => {
-!$x.is_null() as i64
-};
+macro_rules! unlikely__3 {
+    ($x:expr) => {
+        !$x.is_null() as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2487,11 +2442,32 @@ unsafe extern "C" {
     fn mpi_assign_limb_space(arg0: *mut gcry_mpi, arg1: *mut u64, arg2: u32);
     fn mpihelp_sub_n(arg0: *mut u64, arg1: *mut u64, arg2: *mut u64, arg3: i32) -> u64;
     fn mpihelp_release_karatsuba_ctx(arg0: *mut karatsuba_ctx);
-    fn mpihelp_mul(arg0: *mut u64, arg1: *mut u64, arg2: i32, arg3: *mut u64, arg4: i32, arg5: *mut u64) -> i32;
+    fn mpihelp_mul(
+        arg0: *mut u64,
+        arg1: *mut u64,
+        arg2: i32,
+        arg3: *mut u64,
+        arg4: i32,
+        arg5: *mut u64,
+    ) -> i32;
     fn mpih_sqr_n_basecase(arg0: *mut u64, arg1: *mut u64, arg2: i32);
     fn mpih_sqr_n(arg0: *mut u64, arg1: *mut u64, arg2: i32, arg3: *mut u64);
-    fn mpihelp_mul_karatsuba_case(arg0: *mut u64, arg1: *mut u64, arg2: i32, arg3: *mut u64, arg4: i32, arg5: *mut karatsuba_ctx) -> i32;
-    fn mpihelp_divrem(arg0: *mut u64, arg1: i32, arg2: *mut u64, arg3: i32, arg4: *mut u64, arg5: i32) -> u64;
+    fn mpihelp_mul_karatsuba_case(
+        arg0: *mut u64,
+        arg1: *mut u64,
+        arg2: i32,
+        arg3: *mut u64,
+        arg4: i32,
+        arg5: *mut karatsuba_ctx,
+    ) -> i32;
+    fn mpihelp_divrem(
+        arg0: *mut u64,
+        arg1: i32,
+        arg2: *mut u64,
+        arg3: i32,
+        arg4: *mut u64,
+        arg5: i32,
+    ) -> u64;
     fn mpihelp_lshift(arg0: *mut u64, arg1: *mut u64, arg2: i32, arg3: u32) -> u64;
     fn mpihelp_rshift(arg0: *mut u64, arg1: *mut u64, arg2: i32, arg3: u32) -> u64;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
@@ -2512,7 +2488,6 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
@@ -2523,7 +2498,6 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_static_call_types_h_65 {
@@ -2532,12 +2506,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 // __ffs - find first set bit in word
 // @word: The word to search
@@ -2548,45 +2519,50 @@ struct static_call_mod {
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
-fn __might_resched(file: *const u8, line: i32, offsets: u32) {
-}
+fn __might_resched(file: *const u8, line: i32, offsets: u32) {}
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -2650,16 +2626,25 @@ fn __might_resched(file: *const u8, line: i32, offsets: u32) {
 // Speculative Store Bypass clear on execve()
 #[inline(always)]
 fn _cond_resched() -> i32 {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__cond_resched as *const ()) };
-unsafe { __v0.unwrap()() }
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__cond_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_mpi_powm: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym mpi_powm, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_mpi_powm: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym mpi_powm,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__cond_resched_88: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__cond_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__cond_resched_88: *mut () = core::ptr::addr_of_mut!(__SCK__cond_resched)
+    as *mut ();
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2672,438 +2657,433 @@ struct gcry_mpi {
     d: *mut u64,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.mpi_pow.mpi_powm")]
-extern "C" fn mpi_powm(res: *mut gcry_mpi, base: *mut gcry_mpi, exp: *mut gcry_mpi, r#mod: *mut gcry_mpi) -> i32 {
-let mut tmp: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u64 = core::ptr::addr_of_mut!(tmp) as *mut u64;
-let mut xsize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut i32 = core::ptr::addr_of_mut!(xsize) as *mut i32;
-let mut carry_limb: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u64 = core::ptr::addr_of_mut!(carry_limb) as *mut u64;
-let mut e: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u64 = core::ptr::addr_of_mut!(e) as *mut u64;
-let mut c: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut i32 = core::ptr::addr_of_mut!(c) as *mut i32;
-let mut xp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut *mut u64 = core::ptr::addr_of_mut!(xp) as *mut *mut u64;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-// fixme: we should check that the warning is void
-let mut rc: i32 = unsafe { core::mem::zeroed() };
-// to avoid compiler warning
-let mut tsize: i32 = unsafe { core::mem::zeroed() };
-let mut assign_rp: i32 = unsafe { core::mem::zeroed() };
-let mut negative_result: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut i32 = core::ptr::addr_of_mut!(negative_result) as *mut i32;
-let mut mod_shift_cnt: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut i32 = core::ptr::addr_of_mut!(mod_shift_cnt) as *mut i32;
-let mut size: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut i32 = core::ptr::addr_of_mut!(size) as *mut i32;
-let mut rsign: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut i32 = core::ptr::addr_of_mut!(rsign) as *mut i32;
-let mut bsign: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut i32 = core::ptr::addr_of_mut!(bsign) as *mut i32;
-let mut msign: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut i32 = core::ptr::addr_of_mut!(msign) as *mut i32;
-let mut rsize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut i32 = core::ptr::addr_of_mut!(rsize) as *mut i32;
-let mut bsize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut i32 = core::ptr::addr_of_mut!(bsize) as *mut i32;
-let mut msize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut i32 = core::ptr::addr_of_mut!(msize) as *mut i32;
-let mut esize: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut i32 = core::ptr::addr_of_mut!(esize) as *mut i32;
-let mut bp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_34: *mut *mut u64 = core::ptr::addr_of_mut!(bp) as *mut *mut u64;
-let mut mp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut *mut u64 = core::ptr::addr_of_mut!(mp) as *mut *mut u64;
-let mut ep: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut *mut u64 = core::ptr::addr_of_mut!(ep) as *mut *mut u64;
-let mut rp: core::mem::MaybeUninit<*mut u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_37: *mut *mut u64 = core::ptr::addr_of_mut!(rp) as *mut *mut u64;
-let mut tspace: *mut u64 = unsafe { core::mem::zeroed() };
-let mut xp_marker: *mut u64 = unsafe { core::mem::zeroed() };
-let mut karactx: core::mem::MaybeUninit<karatsuba_ctx> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut karatsuba_ctx = core::ptr::addr_of_mut!(karactx) as *mut karatsuba_ctx;
-let mut ep_marker: *mut u64 = unsafe { core::mem::zeroed() };
-let mut bp_marker: *mut u64 = unsafe { core::mem::zeroed() };
-let mut mp_marker: *mut u64 = unsafe { core::mem::zeroed() };
-unsafe {
-mp_marker = core::ptr::null_mut::<u64>();
-bp_marker = core::ptr::null_mut::<u64>();
-ep_marker = core::ptr::null_mut::<u64>();
-core::ptr::write(__slate_slot_40, {
-let mut __t0: karatsuba_ctx = core::mem::zeroed();
-__t0
-});
-xp_marker = core::ptr::null_mut::<u64>();
-tspace = core::ptr::null_mut::<u64>();
-let __slate_auto_bytes_6 = __slate_slot_37 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_9 = __slate_slot_34 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_10 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_11 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_12 = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_13 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_14 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_14.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_15 = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_15.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_16 = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_16.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_17 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_17.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_18 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_18.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_19 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_19.add(0usize), 0u8, 4usize);
-assign_rp = 0;
-tsize = 0;
-rc = 12i32.wrapping_neg();
-*__slate_slot_33 = (*exp).nlimbs;
-*__slate_slot_32 = (*r#mod).nlimbs;
-*__slate_slot_26 = 2i32.wrapping_mul(*__slate_slot_32);
-*__slate_slot_29 = (*r#mod).sign;
-*__slate_slot_37 = (*res).d;
-*__slate_slot_36 = (*exp).d;
-if *__slate_slot_32 == 0 {
-return 22i32.wrapping_neg();
-} else {
-'__join_12: {
-if *__slate_slot_33 == 0 {
-// Exponent is zero, result is 1 mod MOD, i.e., 1 or 0
-// depending on if MOD equals 1.
-(*res).nlimbs = if *__slate_slot_32 == 1 && *unsafe { (*r#mod).d }.wrapping_offset(0 as isize) == 1 { 0 } else { 1 };
-if (*res).nlimbs != 0 {
-if mpi_resize(res, 1u32) < 0 {
-break '__join_12;
-} else {
-*__slate_slot_37 = (*res).d;
-*(*__slate_slot_37).wrapping_offset(0 as isize) = 1;
-}
-}
-(*res).sign = 0;
-} else {
-// Normalize MOD (i.e. make its most significant bit set) as required by
-// mpn_divrem.  This will make the intermediate values in the calculation
-// slightly larger, but the correct result is obtained after a final
-// reduction using the original MOD value.
-let __v20: *mut u64 = mpi_alloc_limb_space(*__slate_slot_32 as u32);
-mp_marker = __v20;
-*__slate_slot_35 = __v20;
-if (*__slate_slot_35).is_null() {
-break '__join_12;
-} else {
-*__slate_slot_25 = count_leading_zeros(*unsafe { (*r#mod).d }.wrapping_offset((*__slate_slot_32).wrapping_sub(1) as isize));
-if *__slate_slot_25 != 0 {
-mpihelp_lshift(*__slate_slot_35, (*r#mod).d, *__slate_slot_32, *__slate_slot_25 as u32);
-} else {
-MPN_COPY__3!(*__slate_slot_35, (*r#mod).d, *__slate_slot_32);
-}
-*__slate_slot_31 = (*base).nlimbs;
-*__slate_slot_28 = (*base).sign;
-if *__slate_slot_31 > *__slate_slot_32 {
-// The base is larger than the module. Reduce it.
-// Allocate (BSIZE + 1) with space for remainder and quotient.
-// (The quotient is (bsize - msize + 1) limbs.)
-let __v19: *mut u64 = mpi_alloc_limb_space((*__slate_slot_31).wrapping_add(1) as u32);
-bp_marker = __v19;
-*__slate_slot_34 = __v19;
-if (*__slate_slot_34).is_null() {
-break '__join_12;
-} else {
-MPN_COPY__3!(*__slate_slot_34, (*base).d, *__slate_slot_31);
-// We don't care about the quotient, store it above the remainder,
-// at BP + MSIZE.
-mpihelp_divrem((*__slate_slot_34).wrapping_offset(*__slate_slot_32 as isize), 0i32, *__slate_slot_34, *__slate_slot_31, *__slate_slot_35, *__slate_slot_32);
-*__slate_slot_31 = *__slate_slot_32;
-// Canonicalize the base, since we are going to multiply with it
-// quite a few times.
-MPN_NORMALIZE!(*__slate_slot_34, *__slate_slot_31);
-}
-} else {
-*__slate_slot_34 = (*base).d;
-}
-if *__slate_slot_31 == 0 {
-(*res).nlimbs = 0;
-(*res).sign = 0;
-} else {
-'__join_48: {
-if (*res).alloced < *__slate_slot_26 {
-// We have to allocate more space for RES.  If any of the input
-// parameters are identical to RES, defer deallocation of the old
-// space.
-if *__slate_slot_37 == *__slate_slot_36 || *__slate_slot_37 == *__slate_slot_35 || *__slate_slot_37 == *__slate_slot_34 {
-*__slate_slot_37 = mpi_alloc_limb_space(*__slate_slot_26 as u32);
-if (*__slate_slot_37).is_null() {
-break '__join_12;
-} else {
-assign_rp = 1;
-}
-} else {
-if mpi_resize(res, *__slate_slot_26 as u32) < 0 {
-break '__join_12;
-} else {
-*__slate_slot_37 = (*res).d;
-}
-}
-} else {
-'__join_64: {
-// Make BASE, EXP and MOD not overlap with RES.
-if *__slate_slot_37 == *__slate_slot_34 {
-// RES and BASE are identical.  Allocate temp. space for BASE.
-'__join_69: {
-loop {
-if unlikely__4!(bp_marker) != 0 {
-break '__join_69;
-} else {
-if true {
-break;
-}
-}
-}
-let __v18: *mut u64 = mpi_alloc_limb_space(*__slate_slot_31 as u32);
-bp_marker = __v18;
-*__slate_slot_34 = __v18;
-if (*__slate_slot_34).is_null() {
-break '__join_12;
-} else {
-MPN_COPY!(*__slate_slot_34, *__slate_slot_37, *__slate_slot_31);
-break '__join_64;
-}
-}
-core::arch::asm!("498: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 498b - ., 3; .popsection\n# {0}", const 498 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_mpi_powm_77, sym __slate_asm_string_mpi_powm_78, const 123 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-if *__slate_slot_37 == *__slate_slot_36 {
-// RES and EXP are identical.  Allocate temp. space for EXP.
-let __v17: *mut u64 = mpi_alloc_limb_space(*__slate_slot_33 as u32);
-ep_marker = __v17;
-*__slate_slot_36 = __v17;
-if (*__slate_slot_36).is_null() {
-break '__join_12;
-} else {
-MPN_COPY!(*__slate_slot_36, *__slate_slot_37, *__slate_slot_33);
-}
-}
-if *__slate_slot_37 == *__slate_slot_35 {
-// RES and MOD are identical.  Allocate temporary space for MOD.
-'__join_58: {
-loop {
-if unlikely__4!(mp_marker) != 0 {
-break '__join_58;
-} else {
-if true {
-break;
-}
-}
-}
-let __v16: *mut u64 = mpi_alloc_limb_space(*__slate_slot_32 as u32);
-mp_marker = __v16;
-*__slate_slot_35 = __v16;
-if (*__slate_slot_35).is_null() {
-break '__join_12;
-} else {
-MPN_COPY!(*__slate_slot_35, *__slate_slot_37, *__slate_slot_32);
-break '__join_48;
-}
-}
-core::arch::asm!("499: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 499b - ., 3; .popsection\n# {0}", const 499 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_mpi_powm_67, sym __slate_asm_string_mpi_powm_68, const 138 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
-}
-MPN_COPY!(*__slate_slot_37, *__slate_slot_34, *__slate_slot_31);
-*__slate_slot_30 = *__slate_slot_31;
-*__slate_slot_27 = *__slate_slot_28;
-let __slate_auto_bytes_1 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __v10: *mut u64 = mpi_alloc_limb_space(2i32.wrapping_mul((*__slate_slot_32).wrapping_add(1)) as u32);
-xp_marker = __v10;
-*__slate_slot_14 = __v10;
-if (*__slate_slot_14).is_null() {
-break '__join_12;
-} else {
-*__slate_slot_24 = (*(*__slate_slot_36).wrapping_offset(0 as isize) & 1 != 0 && (*base).sign != 0) as i32;
-*__slate_slot_15 = (*__slate_slot_33).wrapping_sub(1);
-*__slate_slot_12 = *(*__slate_slot_36).wrapping_offset(*__slate_slot_15 as isize);
-*__slate_slot_13 = count_leading_zeros(*__slate_slot_12);
-*__slate_slot_12 = *__slate_slot_12 << *__slate_slot_13 << 1i32; // shift the exp bits to the left, lose msb
-*__slate_slot_13 = 63i32.wrapping_sub(*__slate_slot_13);
-// Main loop.
-//
-// Make the result be pointed to alternately by XP and RP.  This
-// helps us avoid block copying, which would otherwise be necessary
-// with the overlap restrictions of mpihelp_divmod. With 50% probability
-// the result after this loop will be in the area originally pointed
-// by RP (==RES->d), and with 50% probability in the area originally
-// pointed to by XP.
-loop {
-if *__slate_slot_13 != 0 {
-{
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// if (mpihelp_mul_n(xp, rp, rp, rsize) < 0) goto enomem
-if *__slate_slot_30 < 16 {
-mpih_sqr_n_basecase(*__slate_slot_14, *__slate_slot_37, *__slate_slot_30);
-} else {
-if tspace.is_null() {
-tsize = 2i32.wrapping_mul(*__slate_slot_30);
-tspace = mpi_alloc_limb_space(tsize as u32);
-if tspace.is_null() {
-break '__join_12;
-}
-} else {
-if tsize < 2i32.wrapping_mul(*__slate_slot_30) {
-mpi_free_limb_space(tspace);
-tsize = 2i32.wrapping_mul(*__slate_slot_30);
-tspace = mpi_alloc_limb_space(tsize as u32);
-if tspace.is_null() {
-break '__join_12;
-}
-}
-}
-mpih_sqr_n(*__slate_slot_14, *__slate_slot_37, *__slate_slot_30, tspace);
-}
-}
-*__slate_slot_9 = 2i32.wrapping_mul(*__slate_slot_30);
-if *__slate_slot_9 > *__slate_slot_32 {
-mpihelp_divrem((*__slate_slot_14).wrapping_offset(*__slate_slot_32 as isize), 0i32, *__slate_slot_14, *__slate_slot_9, *__slate_slot_35, *__slate_slot_32);
-*__slate_slot_9 = *__slate_slot_32;
-}
-swap!(*__slate_slot_37, *__slate_slot_14);
-*__slate_slot_30 = *__slate_slot_9;
-if (*__slate_slot_12 as i64) < 0 {
-// mpihelp_mul( xp, rp, rsize, bp, bsize );
-if *__slate_slot_31 < 16 {
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if mpihelp_mul(*__slate_slot_14, *__slate_slot_37, *__slate_slot_30, *__slate_slot_34, *__slate_slot_31, core::ptr::addr_of_mut!(*__slate_slot_8)) < 0 {
-break '__join_12;
-}
-} else {
-if mpihelp_mul_karatsuba_case(*__slate_slot_14, *__slate_slot_37, *__slate_slot_30, *__slate_slot_34, *__slate_slot_31, core::ptr::addr_of_mut!(*__slate_slot_40)) < 0 {
-break '__join_12;
-}
-}
-*__slate_slot_9 = (*__slate_slot_30).wrapping_add(*__slate_slot_31);
-if *__slate_slot_9 > *__slate_slot_32 {
-mpihelp_divrem((*__slate_slot_14).wrapping_offset(*__slate_slot_32 as isize), 0i32, *__slate_slot_14, *__slate_slot_9, *__slate_slot_35, *__slate_slot_32);
-*__slate_slot_9 = *__slate_slot_32;
-}
-swap!(*__slate_slot_37, *__slate_slot_14);
-*__slate_slot_30 = *__slate_slot_9;
-}
-*__slate_slot_12 <<= 1i32;
-let __v5: i32 = *__slate_slot_13;
-*__slate_slot_13 = __v5.wrapping_sub(1);
-cond_resched!();
-} else {
-let __v3: i32 = *__slate_slot_15;
-*__slate_slot_15 = __v3.wrapping_sub(1);
-if *__slate_slot_15 < 0 {
-break;
-} else {
-*__slate_slot_12 = *(*__slate_slot_36).wrapping_offset(*__slate_slot_15 as isize);
-*__slate_slot_13 = 64;
-}
-}
-}
-// We shifted MOD, the modulo reduction argument, left MOD_SHIFT_CNT
-// steps.  Adjust the result by reducing it with the original MOD.
-//
-// Also make sure the result is put in RES->d (where it already
-// might be, see above).
-if *__slate_slot_25 != 0 {
-*__slate_slot_11 = mpihelp_lshift((*res).d, *__slate_slot_37, *__slate_slot_30, *__slate_slot_25 as u32);
-*__slate_slot_37 = (*res).d;
-if *__slate_slot_11 != 0 {
-*(*__slate_slot_37).wrapping_offset(*__slate_slot_30 as isize) = *__slate_slot_11;
-let __v1: i32 = *__slate_slot_30;
-*__slate_slot_30 = __v1.wrapping_add(1);
-}
-} else {
-MPN_COPY__4!((*res).d, *__slate_slot_37, *__slate_slot_30);
-*__slate_slot_37 = (*res).d;
-}
-if *__slate_slot_30 >= *__slate_slot_32 {
-mpihelp_divrem((*__slate_slot_37).wrapping_offset(*__slate_slot_32 as isize), 0i32, *__slate_slot_37, *__slate_slot_30, *__slate_slot_35, *__slate_slot_32);
-*__slate_slot_30 = *__slate_slot_32;
-}
-// Remove any leading zero words from the result.
-if *__slate_slot_25 != 0 {
-mpihelp_rshift(*__slate_slot_37, *__slate_slot_37, *__slate_slot_30, *__slate_slot_25 as u32);
-}
-MPN_NORMALIZE!(*__slate_slot_37, *__slate_slot_30);
-if *__slate_slot_24 != 0 && *__slate_slot_30 != 0 {
-if *__slate_slot_25 != 0 {
-mpihelp_rshift(*__slate_slot_35, *__slate_slot_35, *__slate_slot_32, *__slate_slot_25 as u32);
-}
-mpihelp_sub(*__slate_slot_37, *__slate_slot_35, *__slate_slot_32, *__slate_slot_37, *__slate_slot_30);
-*__slate_slot_30 = *__slate_slot_32;
-*__slate_slot_27 = *__slate_slot_29;
-MPN_NORMALIZE!(*__slate_slot_37, *__slate_slot_30);
-}
-(*res).nlimbs = *__slate_slot_30;
-(*res).sign = *__slate_slot_27;
-}
-}
-}
-}
-rc = 0;
-}
-mpihelp_release_karatsuba_ctx(core::ptr::addr_of_mut!(*__slate_slot_40));
-if assign_rp != 0 {
-mpi_assign_limb_space(res, *__slate_slot_37, *__slate_slot_26 as u32);
-}
-if !mp_marker.is_null() {
-mpi_free_limb_space(mp_marker);
-}
-if !bp_marker.is_null() {
-mpi_free_limb_space(bp_marker);
-}
-if !ep_marker.is_null() {
-mpi_free_limb_space(ep_marker);
-}
-if !xp_marker.is_null() {
-mpi_free_limb_space(xp_marker);
-}
-if !tspace.is_null() {
-mpi_free_limb_space(tspace);
-}
-return rc;
-}
-}
+extern "C" fn mpi_powm(
+    res: *mut gcry_mpi,
+    base: *mut gcry_mpi,
+    exp: *mut gcry_mpi,
+    r#mod: *mut gcry_mpi,
+) -> i32 {
+    let mut mp_marker: *mut u64 = core::ptr::null_mut::<u64>();
+    let mut bp_marker: *mut u64 = core::ptr::null_mut::<u64>();
+    let mut ep_marker: *mut u64 = core::ptr::null_mut::<u64>();
+    let mut karactx: karatsuba_ctx = {
+        let mut __t0: karatsuba_ctx = unsafe { core::mem::zeroed() };
+        __t0
+    };
+    let mut xp_marker: *mut u64 = core::ptr::null_mut::<u64>();
+    let mut tspace: *mut u64 = core::ptr::null_mut::<u64>();
+    let mut rp: *mut u64 = core::ptr::null_mut();
+    let mut ep: *mut u64 = core::ptr::null_mut();
+    let mut mp: *mut u64 = core::ptr::null_mut();
+    let mut bp: *mut u64 = core::ptr::null_mut();
+    let mut esize: i32 = 0;
+    let mut msize: i32 = 0;
+    let mut bsize: i32 = 0;
+    let mut rsize: i32 = 0;
+    let mut msign: i32 = 0;
+    let mut bsign: i32 = 0;
+    let mut rsign: i32 = 0;
+    let mut size: i32 = 0;
+    let mut mod_shift_cnt: i32 = 0;
+    let mut negative_result: bool = false;
+    let mut assign_rp: bool = false;
+    let mut tsize: i32 = 0; // to avoid compiler warning
+    // fixme: we should check that the warning is void
+    let mut rc: i32 = ENOMEM.wrapping_neg();
+    esize = unsafe { (*exp).nlimbs };
+    msize = unsafe { (*r#mod).nlimbs };
+    size = 2i32.wrapping_mul(msize);
+    msign = unsafe { (*r#mod).sign };
+    rp = unsafe { (*res).d };
+    ep = unsafe { (*exp).d };
+    if msize == 0 {
+        return EINVAL.wrapping_neg();
+    }
+    '__slate_break_0: {
+        if esize == 0 {
+            // Exponent is zero, result is 1 mod MOD, i.e., 1 or 0
+            // depending on if MOD equals 1.
+            unsafe {
+                (*res).nlimbs = !(msize == 1
+                    && *(*r#mod).d.wrapping_offset(0 as isize) == 1) as i32;
+            }
+            if (unsafe { (*res).nlimbs }) != 0 {
+                if (unsafe { mpi_resize(res, 1u32) }) < 0 {
+                    break '__slate_break_0;
+                }
+                rp = unsafe { (*res).d };
+                unsafe {
+                    *rp.wrapping_offset(0 as isize) = 1;
+                }
+            }
+            unsafe {
+                (*res).sign = 0;
+            }
+        } else {
+            // Normalize MOD (i.e. make its most significant bit set) as required by
+            // mpn_divrem.  This will make the intermediate values in the calculation
+            // slightly larger, but the correct result is obtained after a final
+            // reduction using the original MOD value.
+            let __v1: *mut u64 = unsafe { mpi_alloc_limb_space(msize as u32) };
+            mp_marker = __v1;
+            mp = __v1;
+            if ::slate_support::opaque_is_null(mp) {
+                break '__slate_break_0;
+            }
+            mod_shift_cnt = count_leading_zeros(
+                unsafe { *(*r#mod).d.wrapping_offset(msize.wrapping_sub(1) as isize) },
+            );
+            if mod_shift_cnt != 0 {
+                unsafe { mpihelp_lshift(mp, (*r#mod).d, msize, mod_shift_cnt as u32) };
+            } else {
+                unsafe {
+                    MPN_COPY!(mp, (*r#mod).d, msize);
+                }
+            }
+            bsize = unsafe { (*base).nlimbs };
+            bsign = unsafe { (*base).sign };
+            if bsize > msize {
+                // The base is larger than the module. Reduce it.
+                // Allocate (BSIZE + 1) with space for remainder and quotient.
+                // (The quotient is (bsize - msize + 1) limbs.)
+                let __v3: *mut u64 = unsafe {
+                    mpi_alloc_limb_space(bsize.wrapping_add(1) as u32)
+                };
+                bp_marker = __v3;
+                bp = __v3;
+                if ::slate_support::opaque_is_null(bp) {
+                    break '__slate_break_0;
+                }
+                unsafe {
+                    MPN_COPY!(bp, (*base).d, bsize);
+                }
+                // We don't care about the quotient, store it above the remainder,
+                // at BP + MSIZE.
+                unsafe {
+                    mpihelp_divrem(
+                        bp.wrapping_offset(msize as isize),
+                        0i32,
+                        bp,
+                        bsize,
+                        mp,
+                        msize,
+                    )
+                };
+                bsize = msize;
+                // Canonicalize the base, since we are going to multiply with it
+                // quite a few times.
+                MPN_NORMALIZE!(bp, bsize);
+            } else {
+                bp = unsafe { (*base).d };
+            }
+            if bsize == 0 {
+                unsafe {
+                    (*res).nlimbs = 0;
+                    (*res).sign = 0;
+                }
+            } else {
+                if (unsafe { (*res).alloced }) < size {
+                    // We have to allocate more space for RES.  If any of the input
+                    // parameters are identical to RES, defer deallocation of the old
+                    // space.
+                    if rp == ep || rp == mp || rp == bp {
+                        rp = unsafe { mpi_alloc_limb_space(size as u32) };
+                        if ::slate_support::opaque_is_null(rp) {
+                            break '__slate_break_0;
+                        }
+                        assign_rp = true;
+                    } else {
+                        if (unsafe { mpi_resize(res, size as u32) }) < 0 {
+                            break '__slate_break_0;
+                        }
+                        rp = unsafe { (*res).d };
+                    }
+                } else {
+                    // Make BASE, EXP and MOD not overlap with RES.
+                    if rp == bp {
+                        // RES and BASE are identical.  Allocate temp. space for BASE.
+                        if unlikely__3!(bp_marker) != 0 {
+                            unsafe {
+                                core::arch::asm!(
+                                    "498: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 498b - ., 3; .popsection\n# {0}",
+                                    const 498i32,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                    sym __slate_asm_string_mpi_powm_6,
+                                    sym __slate_asm_string_mpi_powm_7,
+                                    const 123i32,
+                                    const 0i32,
+                                    const 16u64,
+                                    options(nostack, att_syntax),
+                                );
+                            }
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                        let __v8: *mut u64 = unsafe {
+                            mpi_alloc_limb_space(bsize as u32)
+                        };
+                        bp_marker = __v8;
+                        bp = __v8;
+                        if ::slate_support::opaque_is_null(bp) {
+                            break '__slate_break_0;
+                        }
+                        MPN_COPY!(bp, rp, bsize);
+                    }
+                    if rp == ep {
+                        // RES and EXP are identical.  Allocate temp. space for EXP.
+                        let __v10: *mut u64 = unsafe {
+                            mpi_alloc_limb_space(esize as u32)
+                        };
+                        ep_marker = __v10;
+                        ep = __v10;
+                        if ::slate_support::opaque_is_null(ep) {
+                            break '__slate_break_0;
+                        }
+                        MPN_COPY!(ep, rp, esize);
+                    }
+                    if rp == mp {
+                        // RES and MOD are identical.  Allocate temporary space for MOD.
+                        if unlikely__3!(mp_marker) != 0 {
+                            unsafe {
+                                core::arch::asm!(
+                                    "499: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 499b - ., 3; .popsection\n# {0}",
+                                    const 499i32,
+                                    options(nostack, att_syntax),
+                                );
+                                core::arch::asm!(
+                                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                                    sym __slate_asm_string_mpi_powm_12,
+                                    sym __slate_asm_string_mpi_powm_13,
+                                    const 138i32,
+                                    const 0i32,
+                                    const 16u64,
+                                    options(nostack, att_syntax),
+                                );
+                            }
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                        let __v14: *mut u64 = unsafe {
+                            mpi_alloc_limb_space(msize as u32)
+                        };
+                        mp_marker = __v14;
+                        mp = __v14;
+                        if ::slate_support::opaque_is_null(mp) {
+                            break '__slate_break_0;
+                        }
+                        MPN_COPY!(mp, rp, msize);
+                    }
+                }
+                MPN_COPY!(rp, bp, bsize);
+                rsize = bsize;
+                rsign = bsign;
+                let mut i: i32 = 0;
+                let mut xp: *mut u64 = core::ptr::null_mut();
+                let mut c: i32 = 0;
+                let mut e: u64 = 0;
+                let mut carry_limb: u64 = 0;
+                let __v17: *mut u64 = unsafe {
+                    mpi_alloc_limb_space(2i32.wrapping_mul(msize.wrapping_add(1)) as u32)
+                };
+                xp_marker = __v17;
+                xp = __v17;
+                if ::slate_support::opaque_is_null(xp) {
+                    break '__slate_break_0;
+                }
+                negative_result = (unsafe { *ep.wrapping_offset(0 as isize) }) & 1 != 0
+                    && (unsafe { (*base).sign }) != 0;
+                i = esize.wrapping_sub(1);
+                e = unsafe { *ep.wrapping_offset(i as isize) };
+                c = count_leading_zeros(e);
+                e = e << c << 1i32; // shift the exp bits to the left, lose msb
+                c = BITS_PER_MPI_LIMB.wrapping_sub(1).wrapping_sub(c);
+                // Main loop.
+                //
+                // Make the result be pointed to alternately by XP and RP.  This
+                // helps us avoid block copying, which would otherwise be necessary
+                // with the overlap restrictions of mpihelp_divmod. With 50% probability
+                // the result after this loop will be in the area originally pointed
+                // by RP (==RES->d), and with 50% probability in the area originally
+                // pointed to by XP.
+                loop {
+                    while c != 0 {
+                        let mut xsize: i32 = 0;
+                        // if (mpihelp_mul_n(xp, rp, rp, rsize) < 0) goto enomem
+                        if rsize < KARATSUBA_THRESHOLD {
+                            unsafe { mpih_sqr_n_basecase(xp, rp, rsize) };
+                        } else {
+                            if ::slate_support::opaque_is_null(tspace) {
+                                tsize = 2i32.wrapping_mul(rsize);
+                                tspace = unsafe { mpi_alloc_limb_space(tsize as u32) };
+                                if ::slate_support::opaque_is_null(tspace) {
+                                    break '__slate_break_0;
+                                }
+                            } else {
+                                if tsize < 2i32.wrapping_mul(rsize) {
+                                    unsafe { mpi_free_limb_space(tspace) };
+                                    tsize = 2i32.wrapping_mul(rsize);
+                                    tspace = unsafe { mpi_alloc_limb_space(tsize as u32) };
+                                    if ::slate_support::opaque_is_null(tspace) {
+                                        break '__slate_break_0;
+                                    }
+                                }
+                            }
+                            unsafe { mpih_sqr_n(xp, rp, rsize, tspace) };
+                        }
+                        xsize = 2i32.wrapping_mul(rsize);
+                        if xsize > msize {
+                            unsafe {
+                                mpihelp_divrem(
+                                    xp.wrapping_offset(msize as isize),
+                                    0i32,
+                                    xp,
+                                    xsize,
+                                    mp,
+                                    msize,
+                                )
+                            };
+                            xsize = msize;
+                        }
+                        swap!(rp, xp);
+                        rsize = xsize;
+                        if (e as i64) < 0 {
+                            // mpihelp_mul( xp, rp, rsize, bp, bsize );
+                            if bsize < KARATSUBA_THRESHOLD {
+                                let mut tmp: u64 = 0;
+                                if (unsafe {
+                                    mpihelp_mul(
+                                        xp,
+                                        rp,
+                                        rsize,
+                                        bp,
+                                        bsize,
+                                        core::ptr::addr_of_mut!(tmp),
+                                    )
+                                }) < 0 {
+                                    break '__slate_break_0;
+                                }
+                            } else {
+                                if (unsafe {
+                                    mpihelp_mul_karatsuba_case(
+                                        xp,
+                                        rp,
+                                        rsize,
+                                        bp,
+                                        bsize,
+                                        core::ptr::addr_of_mut!(karactx),
+                                    )
+                                }) < 0 {
+                                    break '__slate_break_0;
+                                }
+                            }
+                            xsize = rsize.wrapping_add(bsize);
+                            if xsize > msize {
+                                unsafe {
+                                    mpihelp_divrem(
+                                        xp.wrapping_offset(msize as isize),
+                                        0i32,
+                                        xp,
+                                        xsize,
+                                        mp,
+                                        msize,
+                                    )
+                                };
+                                xsize = msize;
+                            }
+                            swap!(rp, xp);
+                            rsize = xsize;
+                        }
+                        e <<= 1i32;
+                        c = c.wrapping_sub(1);
+                        cond_resched!();
+                    }
+                    i = i.wrapping_sub(1);
+                    if i < 0 {
+                        break;
+                    }
+                    e = unsafe { *ep.wrapping_offset(i as isize) };
+                    c = BITS_PER_MPI_LIMB;
+                }
+                // We shifted MOD, the modulo reduction argument, left MOD_SHIFT_CNT
+                // steps.  Adjust the result by reducing it with the original MOD.
+                //
+                // Also make sure the result is put in RES->d (where it already
+                // might be, see above).
+                if mod_shift_cnt != 0 {
+                    carry_limb = unsafe {
+                        mpihelp_lshift((*res).d, rp, rsize, mod_shift_cnt as u32)
+                    };
+                    rp = unsafe { (*res).d };
+                    if carry_limb != 0 {
+                        unsafe {
+                            *rp.wrapping_offset(rsize as isize) = carry_limb;
+                        }
+                        rsize = rsize.wrapping_add(1);
+                    }
+                } else {
+                    unsafe {
+                        MPN_COPY!((*res).d, rp, rsize);
+                    }
+                    rp = unsafe { (*res).d };
+                }
+                if rsize >= msize {
+                    unsafe {
+                        mpihelp_divrem(
+                            rp.wrapping_offset(msize as isize),
+                            0i32,
+                            rp,
+                            rsize,
+                            mp,
+                            msize,
+                        )
+                    };
+                    rsize = msize;
+                }
+                // Remove any leading zero words from the result.
+                if mod_shift_cnt != 0 {
+                    unsafe { mpihelp_rshift(rp, rp, rsize, mod_shift_cnt as u32) };
+                }
+                MPN_NORMALIZE!(rp, rsize);
+                if negative_result && rsize != 0 {
+                    if mod_shift_cnt != 0 {
+                        unsafe { mpihelp_rshift(mp, mp, msize, mod_shift_cnt as u32) };
+                    }
+                    mpihelp_sub(rp, mp, msize, rp, rsize);
+                    rsize = msize;
+                    rsign = msign;
+                    MPN_NORMALIZE!(rp, rsize);
+                }
+                unsafe {
+                    (*res).nlimbs = rsize;
+                    (*res).sign = rsign;
+                }
+            }
+        }
+        rc = 0;
+    }
+    unsafe { mpihelp_release_karatsuba_ctx(core::ptr::addr_of_mut!(karactx)) };
+    if assign_rp {
+        unsafe { mpi_assign_limb_space(res, rp, size as u32) };
+    }
+    if !::slate_support::opaque_is_null(mp_marker) {
+        unsafe { mpi_free_limb_space(mp_marker) };
+    }
+    if !::slate_support::opaque_is_null(bp_marker) {
+        unsafe { mpi_free_limb_space(bp_marker) };
+    }
+    if !::slate_support::opaque_is_null(ep_marker) {
+        unsafe { mpi_free_limb_space(ep_marker) };
+    }
+    if !::slate_support::opaque_is_null(xp_marker) {
+        unsafe { mpi_free_limb_space(xp_marker) };
+    }
+    if !::slate_support::opaque_is_null(tspace) {
+        unsafe { mpi_free_limb_space(tspace) };
+    }
+    rc
 }
 
 #[repr(C)]
@@ -3116,86 +3096,99 @@ struct karatsuba_ctx {
     tp_size: i32,
 }
 
-
-fn mpihelp_sub_1(mut res_ptr: *mut u64, mut s1_ptr: *mut u64, mut s1_size: i32, mut s2_limb: u64) -> u64 {
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut x: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u64 = core::ptr::addr_of_mut!(x) as *mut u64;
-unsafe {
-'__join_4: {
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __v12: *mut u64 = s1_ptr;
-s1_ptr = __v12.wrapping_offset(1 as isize);
-*__slate_slot_13 = *__v12;
-s2_limb = (*__slate_slot_13).wrapping_sub(s2_limb);
-let __v10: *mut u64 = res_ptr;
-res_ptr = __v10.wrapping_offset(1 as isize);
-*__v10 = s2_limb;
-if s2_limb > *__slate_slot_13 {
-loop {
-let __v3: i32 = s1_size.wrapping_sub(1);
-s1_size = __v3;
-if __v3 != 0 {
-let __v8: *mut u64 = s1_ptr;
-s1_ptr = __v8.wrapping_offset(1 as isize);
-*__slate_slot_13 = *__v8;
-let __v6: *mut u64 = res_ptr;
-res_ptr = __v6.wrapping_offset(1 as isize);
-*__v6 = (*__slate_slot_13).wrapping_sub(1);
-if *__slate_slot_13 != 0 {
-break '__join_4;
-}
-} else {
-break;
-}
-}
-return 1;
-}
-}
-if res_ptr != s1_ptr {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_2 = 0;
-while *__slate_slot_2 < s1_size.wrapping_sub(1) {
-*res_ptr.wrapping_offset(*__slate_slot_2 as isize) = *s1_ptr.wrapping_offset(*__slate_slot_2 as isize);
-let __v1: i32 = *__slate_slot_2;
-*__slate_slot_2 = __v1.wrapping_add(1);
-}
-}
-return 0;
-}
+fn mpihelp_sub_1(
+    mut res_ptr: *mut u64,
+    mut s1_ptr: *mut u64,
+    mut s1_size: i32,
+    mut s2_limb: u64,
+) -> u64 {
+    let mut x: u64 = 0;
+    let __v0: *mut u64 = s1_ptr;
+    s1_ptr = __v0.wrapping_offset(1 as isize);
+    x = unsafe { *__v0 };
+    s2_limb = x.wrapping_sub(s2_limb);
+    let __v1: *mut u64 = res_ptr;
+    res_ptr = __v1.wrapping_offset(1 as isize);
+    unsafe {
+        *__v1 = s2_limb;
+    }
+    '__slate_break_2: {
+        if s2_limb > x {
+            loop {
+                let __v5: i32 = s1_size.wrapping_sub(1);
+                s1_size = __v5;
+                if __v5 == 0 {
+                    break;
+                }
+                let __v3: *mut u64 = s1_ptr;
+                s1_ptr = __v3.wrapping_offset(1 as isize);
+                x = unsafe { *__v3 };
+                let __v4: *mut u64 = res_ptr;
+                res_ptr = __v4.wrapping_offset(1 as isize);
+                unsafe {
+                    *__v4 = x.wrapping_sub(1);
+                }
+                if x != 0 {
+                    break '__slate_break_2;
+                }
+            }
+            return 1;
+        }
+    }
+    if res_ptr != s1_ptr {
+        for i in 0..s1_size.wrapping_sub(1) {
+            unsafe {
+                *res_ptr.wrapping_offset(i as isize) = *s1_ptr
+                    .wrapping_offset(i as isize);
+            }
+        }
+    }
+    0
 }
 
-fn mpihelp_sub(res_ptr: *mut u64, s1_ptr: *mut u64, s1_size: i32, s2_ptr: *mut u64, s2_size: i32) -> u64 {
-let mut cy: u64 = 0;
-if s2_size != 0 {
-cy = unsafe { mpihelp_sub_n(res_ptr, s1_ptr, s2_ptr, s2_size) };
-}
-if s1_size.wrapping_sub(s2_size) != 0 {
-cy = mpihelp_sub_1(res_ptr.wrapping_offset(s2_size as isize), s1_ptr.wrapping_offset(s2_size as isize), s1_size.wrapping_sub(s2_size), cy);
-}
-cy
+fn mpihelp_sub(
+    res_ptr: *mut u64,
+    s1_ptr: *mut u64,
+    s1_size: i32,
+    s2_ptr: *mut u64,
+    s2_size: i32,
+) -> u64 {
+    let mut cy: u64 = 0;
+    if s2_size != 0 {
+        cy = unsafe { mpihelp_sub_n(res_ptr, s1_ptr, s2_ptr, s2_size) };
+    }
+    if s1_size.wrapping_sub(s2_size) != 0 {
+        cy = mpihelp_sub_1(
+            res_ptr.wrapping_offset(s2_size as isize),
+            s1_ptr.wrapping_offset(s2_size as isize),
+            s1_size.wrapping_sub(s2_size),
+            cy,
+        );
+    }
+    cy
 }
 
 fn count_leading_zeros(x: u64) -> i32 {
-if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
-return 64i32.wrapping_sub(fls(x as u32));
-} else {
-return 64i32.wrapping_sub(fls64(x));
-}
+    if ((const { core::mem::size_of::<u64>() }) as u64) == 4 {
+        return BITS_PER_LONG.wrapping_sub(fls(x as u32));
+    } else {
+        return BITS_PER_LONG.wrapping_sub(fls64(x));
+    }
 }
 
 // RES = BASE ^ EXP mod MOD
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mpi_powm_500: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi, *mut gcry_mpi, *mut gcry_mpi) -> i32>, *mut ()>(Some(mpi_powm)) };
+static mut __UNIQUE_ID_addressable_mpi_powm_500: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi, *mut gcry_mpi, *mut gcry_mpi) -> i32>, *mut ()>(
+        Some(mpi_powm),
+    )
+};
 
-static __slate_asm_string_mpi_powm_67: [u8; 1] = *b"\0";
+static __slate_asm_string_mpi_powm_12: [u8; 1] = *b"\0";
 
-static __slate_asm_string_mpi_powm_68: [u8; 54] = *b"/home/takashi/c-corpus/linux/lib/crypto/mpi/mpi-pow.c\0";
+static __slate_asm_string_mpi_powm_13: [u8; 54] = *b"/home/takashi/c-corpus/linux/lib/crypto/mpi/mpi-pow.c\0";
 
-static __slate_asm_string_mpi_powm_77: [u8; 1] = *b"\0";
+static __slate_asm_string_mpi_powm_6: [u8; 1] = *b"\0";
 
-static __slate_asm_string_mpi_powm_78: [u8; 54] = *b"/home/takashi/c-corpus/linux/lib/crypto/mpi/mpi-pow.c\0";
+static __slate_asm_string_mpi_powm_7: [u8; 54] = *b"/home/takashi/c-corpus/linux/lib/crypto/mpi/mpi-pow.c\0";

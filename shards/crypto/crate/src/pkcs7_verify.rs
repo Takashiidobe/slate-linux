@@ -136,16 +136,6 @@
 //! Prevent speculative execution past this barrier.
 //! const_*() definitions provide good compile-time optimizations when
 //! the passed arguments can be resolved at compile time.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! This counts to 15. Any more, it will return 16th argument.
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
@@ -185,7 +175,6 @@
 //! comparison, and these expressions only need to be careful to not cause
 //! warnings for pointer use.
 //! Operation not permitted
-//! Package not installed
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
 //! pointer with the same return value.
@@ -603,9 +592,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1162,30 +1148,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1294,37 +1256,7 @@
 // @y: second value
 // Use these carefully: no type checking, and uses the arguments
 // multiple times. Use for obvious constants only.
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1491,22 +1423,17 @@
 // available and will not wake kswapd/kcompactd on failure. The _LIGHT
 // version does not attempt reclaim/compaction at all and is by default used
 // in page fault path, while the non-light is used by khugepaged.
-// No such file or directory
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // No space left on device
-// Not a data message
 // Value too large for defined data type
 // Operation not supported on transport endpoint
 // Operation now in progress
 // Required key not available
-// Key was rejected by service
 // Memory page has hardware error
 // Generate a per-CPU add to memory instruction and optimize code
 // if one is added or subtracted.
@@ -2248,46 +2175,62 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ASN1_CONS_BIT: i32 = 0x20i32;
+
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const EBADMSG: i32 = 74i32;
+
+const EINVAL: i32 = 22i32;
+
+const EKEYREJECTED: i32 = 129i32;
+
+const ENOENT: i32 = 2i32;
+
+const ENOMEM: i32 = 12i32;
+
+const ENOPKG: i32 = 65i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -2295,45 +2238,133 @@ __is_defined!()
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2343,22 +2374,51 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2369,79 +2429,223 @@ while false {
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__4 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__4!() as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__4!() as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! might_sleep {
-() => {
-loop {
-might_resched();
-if true {
-break;
+    () => {
+        might_resched();
+    };
 }
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
 }
-};
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk__2 {
+    ($fmt:expr) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8) };
+        }
+        __v = 0;
+    };
 }
 
 macro_rules! offsetof__4 {
-() => {
-112u64
-};
+    () => {
+        112u64
+    };
 }
 
-macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
 }
-};
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__4 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1, $__VA_ARGS____2);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
+macro_rules! test_bit__2 {
+    ($nr:expr, $addr:expr) => {
+        bitop!($nr, $addr)
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut __SCK__might_resched: static_call_key;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
-    static mut hash_algo_name: [*const u8; 23];
+    static hash_algo_name: [*const u8; 23];
     fn _printk(arg0: *const u8, ...) -> i32;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn __cond_resched() -> i32;
@@ -2457,9 +2661,20 @@ unsafe extern "C" {
     fn __kmalloc_large_noprof(arg0: u64, arg1: u32) -> *mut ();
     fn crypto_destroy_tfm(arg0: *mut (), arg1: *mut crypto_tfm);
     fn crypto_alloc_shash(arg0: *const u8, arg1: u32, arg2: u32) -> *mut crypto_shash;
-    fn crypto_shash_digest(arg0: *mut shash_desc, arg1: *const u8, arg2: u32, arg3: *mut u8) -> i32;
-    fn public_key_verify_signature(arg0: *const public_key, arg1: *const public_key_signature) -> i32;
-    fn asymmetric_key_id_same(arg0: *const asymmetric_key_id, arg1: *const asymmetric_key_id) -> bool;
+    fn crypto_shash_digest(
+        arg0: *mut shash_desc,
+        arg1: *const u8,
+        arg2: u32,
+        arg3: *mut u8,
+    ) -> i32;
+    fn public_key_verify_signature(
+        arg0: *const public_key,
+        arg1: *const public_key_signature,
+    ) -> i32;
+    fn asymmetric_key_id_same(
+        arg0: *const asymmetric_key_id,
+        arg1: *const asymmetric_key_id,
+    ) -> bool;
     fn __compiletime_assert_492();
 }
 
@@ -2473,10 +2688,9 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2485,13 +2699,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2622,18 +2834,13 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct static_call_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct module {
-}
-
+struct module {}
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
@@ -2641,14 +2848,12 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -2660,45 +2865,54 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -2711,50 +2925,51 @@ __v0 != 0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct crypto_type {
-}
-
+struct crypto_type {}
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}", const 2 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}",
+                    const 2i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2769,27 +2984,34 @@ union __SlateRecord_crypto_h_350 {
     cipher: cipher_alg,
 }
 
-
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 #[inline(always)]
 fn might_resched() {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__might_resched as *const ()) };
-unsafe { __v0.unwrap()() };
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__might_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__might_resched_4: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__might_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__might_resched_4: *mut () = core::ptr::addr_of_mut!(__SCK__might_resched)
+    as *mut ();
 
 #[inline(always)]
 fn PTR_ERR(ptr: *const ()) -> i64 {
-ptr as i64
+    ptr as i64
 }
 
 #[repr(C)]
@@ -2799,7 +3021,6 @@ union __SlateRecord_hash_h_266 {
     halg: hash_alg_common,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_hash_h_267 {
@@ -2808,18 +3029,16 @@ struct __SlateRecord_hash_h_267 {
     base: crypto_alg,
 }
 
-
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2831,14 +3050,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2847,16 +3064,55 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const ASN1_SET: u32 = 17;
+
+const HASH_ALGO__LAST: u32 = 23;
+
+const OID_data: u32 = 16;
+
+const OID_msIndirectData: u32 = 27;
+
+const VERIFYING_MODULE_SIGNATURE: u32 = 0;
+
+const VERIFYING_FIRMWARE_SIGNATURE: u32 = 1;
+
+const VERIFYING_KEXEC_PE_SIGNATURE: u32 = 2;
+
+const VERIFYING_UNSPECIFIED_SIGNATURE: u32 = 5;
+
+const VERIFYING_BPF_SIGNATURE: u32 = 6;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2864,151 +3120,169 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_pkcs7_verify: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_pkcs7_supply_detached_data: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym pkcs7_verify, sym pkcs7_supply_detached_data, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_pkcs7_verify: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_pkcs7_supply_detached_data: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym pkcs7_verify,
+    sym pkcs7_supply_detached_data,
+    options(att_syntax),
+);
 
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
@@ -3020,7 +3294,6 @@ struct cipher_alg {
     cia_encrypt: Option<unsafe extern "C" fn(*mut crypto_tfm, *mut u8, *const u8)>,
     cia_decrypt: Option<unsafe extern "C" fn(*mut crypto_tfm, *mut u8, *const u8)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3044,7 +3317,6 @@ struct crypto_alg {
     cra_module: *mut module,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct crypto_tfm {
@@ -3055,7 +3327,6 @@ struct crypto_tfm {
     __crt_alg: *mut crypto_alg,
     __crt_ctx: [*mut (); 0],
 }
-
 
 // struct hash_alg_common - define properties of message digest
 // @digestsize: Size of the result of the transformation. A buffer of this size
@@ -3080,14 +3351,12 @@ struct hash_alg_common {
     base: crypto_alg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct shash_desc {
     tfm: *mut crypto_shash,
     __ctx: [*mut (); 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3108,36 +3377,34 @@ struct shash_alg {
     __slate_anon_13: __SlateRecord_hash_h_266,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct crypto_shash {
     base: crypto_tfm,
 }
 
-
 fn crypto_shash_tfm(tfm: *mut crypto_shash) -> *mut crypto_tfm {
-unsafe { core::ptr::addr_of_mut!((*tfm).base) }
+    unsafe { core::ptr::addr_of_mut!((*tfm).base) }
 }
 
 fn crypto_free_shash(tfm: *mut crypto_shash) {
-unsafe { crypto_destroy_tfm(tfm as *mut (), crypto_shash_tfm(tfm)) };
+    unsafe { crypto_destroy_tfm(tfm as *mut (), crypto_shash_tfm(tfm)) };
 }
 
 fn __crypto_shash_alg(alg: *mut crypto_alg) -> *mut shash_alg {
-container_of__4!(alg, shash_alg)
+    container_of__4!(alg, shash_alg)
 }
 
 fn crypto_shash_alg(tfm: *mut crypto_shash) -> *mut shash_alg {
-__crypto_shash_alg(unsafe { (*crypto_shash_tfm(tfm)).__crt_alg })
+    __crypto_shash_alg(unsafe { (*crypto_shash_tfm(tfm)).__crt_alg })
 }
 
 fn crypto_shash_digestsize(tfm: *mut crypto_shash) -> u32 {
-unsafe { (*crypto_shash_alg(tfm)).__slate_anon_13.__slate_anon_0.digestsize }
+    unsafe { (*crypto_shash_alg(tfm)).__slate_anon_13.__slate_anon_0.digestsize }
 }
 
 fn crypto_shash_descsize(tfm: *mut crypto_shash) -> u32 {
-unsafe { (*crypto_shash_alg(tfm)).descsize }
+    unsafe { (*crypto_shash_alg(tfm)).descsize }
 }
 
 #[repr(C)]
@@ -3154,7 +3421,6 @@ struct public_key {
     key_eflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct public_key_signature {
@@ -3170,14 +3436,12 @@ struct public_key_signature {
     encoding: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct asymmetric_key_id {
     len: u16,
     data: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3213,7 +3477,6 @@ struct x509_certificate {
     blacklisted: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pkcs7_signed_info {
@@ -3231,7 +3494,6 @@ struct pkcs7_signed_info {
     sig: *mut public_key_signature,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pkcs7_message {
@@ -3246,235 +3508,444 @@ struct pkcs7_message {
     data: *const (),
 }
 
-
 // Digest the relevant parts of the PKCS#7 data
 fn pkcs7_digest(pkcs7: *mut pkcs7_message, sinfo: *mut pkcs7_signed_info) -> i32 {
-let mut __slate_compound_27: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_29: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_30: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_32: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __UNIQUE_ID_y__491: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__490: u64 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut __UNIQUE_ID_y__491_1: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__490_1: u64 = unsafe { core::mem::zeroed() };
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __v20: i64 = unsafe { core::mem::zeroed() };
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut desc_size: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut u64 = core::ptr::addr_of_mut!(desc_size) as *mut u64;
-let mut desc: core::mem::MaybeUninit<*mut shash_desc> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut *mut shash_desc = core::ptr::addr_of_mut!(desc) as *mut *mut shash_desc;
-let mut tfm: core::mem::MaybeUninit<*mut crypto_shash> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut *mut crypto_shash = core::ptr::addr_of_mut!(tfm) as *mut *mut crypto_shash;
-let mut sig: *mut public_key_signature = unsafe { core::mem::zeroed() };
-unsafe {
-sig = (*sinfo).sig;
-let __slate_auto_bytes_3 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-if unsafe { (*sinfo).authattrs }.is_null() && (*sig).algo_takes_data {
-// There's no intermediate digest and the signature algo
-// doesn't want the data prehashing.
-(*sig).m = ((*pkcs7).data as *mut ()) as *mut u8;
-(*sig).m_size = (*pkcs7).data_len as u32;
-(*sig).m_free = false;
-return 0;
-} else {
-// The digest was calculated already.
-if !unsafe { (*sig).m }.is_null() {
-return 0;
-} else {
-if unsafe { (*(*sinfo).sig).hash_algo }.is_null() {
-return 65i32.wrapping_neg();
-} else {
-// Allocate the hashing algorithm we're going to need and find out how
-// big the hash operational data will be.
-*__slate_slot_25 = crypto_alloc_shash((*(*sinfo).sig).hash_algo, 0u32, 0u32);
-if IS_ERR(*__slate_slot_25 as *const ()) {
-if PTR_ERR(*__slate_slot_25 as *const ()) == (2i32.wrapping_neg() as i64) {
-__v20 = 65i32.wrapping_neg() as i64;
-} else {
-__v20 = PTR_ERR(*__slate_slot_25 as *const ());
-}
-return __v20 as i32;
-} else {
-*__slate_slot_23 = (crypto_shash_descsize(*__slate_slot_25) as u64).wrapping_add(8);
-(*sig).m_size = crypto_shash_digestsize(*__slate_slot_25);
-*__slate_slot_22 = 12i32.wrapping_neg();
-let __slate_auto_bytes_2 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_13 = core::ptr::null_mut::<alloc_tag>();
-__UNIQUE_ID_x__490 = (unsafe { (*sinfo).authattrs_len }.wrapping_add(0) as u64).wrapping_add(0).wrapping_add(0);
-__UNIQUE_ID_y__491 = (unsafe { (*sig).m_size }.wrapping_add(0) as u64).wrapping_add(0).wrapping_add(0);
-while false {
-}
-let __v12: u64 = if __UNIQUE_ID_x__490 > __UNIQUE_ID_y__491 { __UNIQUE_ID_x__490 } else { __UNIQUE_ID_y__491 };
-*__slate_slot_17 = _kmalloc_noprof(__v12, 3264u32, *{
-__slate_compound_30 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_30)
-});
-alloc_tag_restore!();
-} else {
-__UNIQUE_ID_x__490_1 = (unsafe { (*sinfo).authattrs_len }.wrapping_add(0) as u64).wrapping_add(0).wrapping_add(0);
-__UNIQUE_ID_y__491_1 = (unsafe { (*sig).m_size }.wrapping_add(0) as u64).wrapping_add(0).wrapping_add(0);
-while false {
-}
-let __v16: u64 = if __UNIQUE_ID_x__490_1 > __UNIQUE_ID_y__491_1 { __UNIQUE_ID_x__490_1 } else { __UNIQUE_ID_y__491_1 };
-*__slate_slot_17 = _kmalloc_noprof(__v16, 3264u32, *{
-__slate_compound_32 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_32)
-});
-}
-(*sig).m = *__slate_slot_17 as *mut u8;
-if !unsafe { (*sig).m }.is_null() {
-(*sig).m_free = true;
-let __slate_auto_bytes_1 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_6 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_7 = _kzalloc_noprof(*__slate_slot_23, 3264u32, *{
-__slate_compound_27 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_27)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_7 = _kzalloc_noprof(*__slate_slot_23, 3264u32, *{
-__slate_compound_29 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_29)
-});
-}
-*__slate_slot_24 = *__slate_slot_7 as *mut shash_desc;
-if !(*__slate_slot_24).is_null() {
-(*(*__slate_slot_24)).tfm = *__slate_slot_25;
-// Digest the message [RFC2315 9.3]
-*__slate_slot_22 = crypto_shash_digest(*__slate_slot_24, (*pkcs7).data as *const u8, (*pkcs7).data_len as u32, (*sig).m);
-if *__slate_slot_22 >= 0 {
-// However, if there are authenticated attributes, there must be a
-// message digest attribute amongst them which corresponds to the
-// digest we just calculated.
-if !unsafe { (*sinfo).authattrs }.is_null() {
-if unsafe { (*sinfo).msgdigest }.is_null() {
-while false {
-}
-_printk(c"\x014PKCS7: Sig %u: No messageDigest\n".as_ptr() as *const u8, (*sinfo).index);
-*__slate_slot_22 = 129i32.wrapping_neg();
-} else {
-if (*sinfo).msgdigest_len != (*sig).m_size {
-while false {
-}
-_printk(c"\x014PKCS7: Sig %u: Invalid digest size (%u)\n".as_ptr() as *const u8, (*sinfo).index, (*sinfo).msgdigest_len);
-*__slate_slot_22 = 74i32.wrapping_neg();
-} else {
-if memcmp((*sig).m as *const (), (*sinfo).msgdigest, (*sinfo).msgdigest_len as u64) != 0 {
-while false {
-}
-_printk(c"\x014PKCS7: Sig %u: Message digest doesn't match\n".as_ptr() as *const u8, (*sinfo).index);
-*__slate_slot_22 = 129i32.wrapping_neg();
-} else {
-// We then calculate anew, using the authenticated attributes
-// as the contents of the digest instead.  Note that we need to
-// convert the attributes from a CONT.0 into a SET before we
-// hash it.
-//
-// However, for certain algorithms, such as ML-DSA, the digest
-// is integrated into the signing algorithm.  In such a case,
-// we copy the authattrs, modifying the tag type, and set that
-// as the digest.
-memcpy((*sig).m as *mut (), (*sinfo).authattrs, (*sinfo).authattrs_len as u64);
-*unsafe { (*sig).m }.wrapping_offset(0 as isize) = 49u8;
-if (*sig).algo_takes_data {
-(*sig).m_size = (*sinfo).authattrs_len;
-*__slate_slot_22 = 0;
-} else {
-*__slate_slot_22 = crypto_shash_digest(*__slate_slot_24, (*sig).m as *const u8, (*sinfo).authattrs_len, (*sig).m);
-if *__slate_slot_22 < 0 {
-}
-}
-}
-}
-}
-}
-}
-kfree(*__slate_slot_24 as *const ());
-}
-}
-crypto_free_shash(*__slate_slot_25);
-return *__slate_slot_22;
-}
-}
-}
-}
-}
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_10: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_11: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let sig: *mut public_key_signature = unsafe { (*sinfo).sig };
+    let mut tfm: *mut crypto_shash = core::ptr::null_mut();
+    let mut desc: *mut shash_desc = core::ptr::null_mut();
+    let mut desc_size: u64 = 0;
+    let mut ret: i32 = 0;
+    unsafe {
+        no_printk!(
+            c"\x017PKCS7: ==> %s(,%u,%s)\n".as_ptr() as *mut u8,
+            c"pkcs7_digest".as_ptr() as *mut u8,
+            (*sinfo).index,
+            (*(*sinfo).sig).hash_algo
+        );
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*sinfo).authattrs })
+        && unsafe { (*sig).algo_takes_data } {
+        // There's no intermediate digest and the signature algo
+        // doesn't want the data prehashing.
+        unsafe {
+            (*sig).m = ((*pkcs7).data as *mut ()) as *mut u8;
+            (*sig).m_size = (*pkcs7).data_len as u32;
+            (*sig).m_free = false;
+        }
+        return 0;
+    }
+    // The digest was calculated already.
+    if !::slate_support::opaque_is_null(unsafe { (*sig).m }) {
+        return 0;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*(*sinfo).sig).hash_algo }) {
+        return ENOPKG.wrapping_neg();
+    }
+    // Allocate the hashing algorithm we're going to need and find out how
+    // big the hash operational data will be.
+    tfm = unsafe { crypto_alloc_shash((*(*sinfo).sig).hash_algo, 0u32, 0u32) };
+    if IS_ERR(tfm as *const ()) {
+        let __v1: i64 = if PTR_ERR(tfm as *const ()) == (ENOENT.wrapping_neg() as i64) {
+            ENOPKG.wrapping_neg() as i64
+        } else {
+            PTR_ERR(tfm as *const ())
+        };
+        return __v1 as i32;
+    }
+    desc_size = (crypto_shash_descsize(tfm) as u64).wrapping_add(8);
+    unsafe {
+        (*sig).m_size = crypto_shash_digestsize(tfm);
+    }
+    ret = ENOMEM.wrapping_neg();
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        let mut __v4: u64;
+        let __UNIQUE_ID_x__490: u64 = unsafe {
+            ((*sinfo).authattrs_len.wrapping_add(0) as u64)
+                .wrapping_add(0)
+                .wrapping_add(0)
+        };
+        let __UNIQUE_ID_y__491: u64 = unsafe {
+            ((*sig).m_size.wrapping_add(0) as u64).wrapping_add(0).wrapping_add(0)
+        };
+        if (if (-1i32 as u64) < (1i32 as u64) {
+            2i32
+                .wrapping_add(
+                    ((unsafe {
+                        __slate_intrinsic_1cfe0293d0a2af8d(
+                            (__UNIQUE_ID_x__490 as i64) >= 0,
+                        )
+                    }) && (__UNIQUE_ID_x__490 as i64) >= 0) as i32,
+                )
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        })
+            & if (-1i32 as u64) < (1i32 as u64) {
+                2i32
+                    .wrapping_add(
+                        ((unsafe {
+                            __slate_intrinsic_1cfe0293d0a2af8d(
+                                (__UNIQUE_ID_y__491 as i64) >= 0,
+                            )
+                        }) && (__UNIQUE_ID_y__491 as i64) >= 0) as i32,
+                    )
+            } else {
+                1i32
+                    .wrapping_add(
+                        2i32
+                            .wrapping_mul(
+                                (((const { core::mem::size_of::<u64>() }) as u64) < 4)
+                                    as i32,
+                            ),
+                    )
+            } == 0 {
+            unsafe { __compiletime_assert_492() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = if __UNIQUE_ID_x__490 > __UNIQUE_ID_y__491 {
+            __UNIQUE_ID_x__490
+        } else {
+            __UNIQUE_ID_y__491
+        };
+        _res = _kmalloc_noprof(
+            __v4,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        let mut __v6: u64;
+        let __UNIQUE_ID_x__490: u64 = unsafe {
+            ((*sinfo).authattrs_len.wrapping_add(0) as u64)
+                .wrapping_add(0)
+                .wrapping_add(0)
+        };
+        let __UNIQUE_ID_y__491: u64 = unsafe {
+            ((*sig).m_size.wrapping_add(0) as u64).wrapping_add(0).wrapping_add(0)
+        };
+        if (if (-1i32 as u64) < (1i32 as u64) {
+            2i32
+                .wrapping_add(
+                    ((unsafe {
+                        __slate_intrinsic_1cfe0293d0a2af8d(
+                            (__UNIQUE_ID_x__490 as i64) >= 0,
+                        )
+                    }) && (__UNIQUE_ID_x__490 as i64) >= 0) as i32,
+                )
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        })
+            & if (-1i32 as u64) < (1i32 as u64) {
+                2i32
+                    .wrapping_add(
+                        ((unsafe {
+                            __slate_intrinsic_1cfe0293d0a2af8d(
+                                (__UNIQUE_ID_y__491 as i64) >= 0,
+                            )
+                        }) && (__UNIQUE_ID_y__491 as i64) >= 0) as i32,
+                    )
+            } else {
+                1i32
+                    .wrapping_add(
+                        2i32
+                            .wrapping_mul(
+                                (((const { core::mem::size_of::<u64>() }) as u64) < 4)
+                                    as i32,
+                            ),
+                    )
+            } == 0 {
+            unsafe { __compiletime_assert_492() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v6 = if __UNIQUE_ID_x__490 > __UNIQUE_ID_y__491 {
+            __UNIQUE_ID_x__490
+        } else {
+            __UNIQUE_ID_y__491
+        };
+        _res = _kmalloc_noprof(
+            __v6,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_7)
+                }
+            },
+        );
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    unsafe {
+        (*sig).m = __v2 as *mut u8;
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*sig).m }) {
+        unsafe {
+            (*sig).m_free = true;
+        }
+        let mut __v8: *mut ();
+        let mut __v9: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kzalloc_noprof(
+                desc_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_10 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_10)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kzalloc_noprof(
+                desc_size,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_11 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_11)
+                    }
+                },
+            );
+        }
+        __v9 = _res;
+        __v8 = __v9;
+        desc = __v8 as *mut shash_desc;
+        if !::slate_support::opaque_is_null(desc) {
+            unsafe {
+                (*desc).tfm = tfm;
+            }
+            // Digest the message [RFC2315 9.3]
+            ret = unsafe {
+                crypto_shash_digest(
+                    desc,
+                    (*pkcs7).data as *const u8,
+                    (*pkcs7).data_len as u32,
+                    (*sig).m,
+                )
+            };
+            '__slate_break_12: {
+                if ret >= 0 {
+                    unsafe {
+                        no_printk!(
+                            c"\x017PKCS7: MsgDigest = [%*ph]\n".as_ptr() as *mut u8,
+                            8i32,
+                            (*sig).m
+                        );
+                    }
+                    // However, if there are authenticated attributes, there must be a
+                    // message digest attribute amongst them which corresponds to the
+                    // digest we just calculated.
+                    if !::slate_support::opaque_is_null(unsafe { (*sinfo).authattrs }) {
+                        if ::slate_support::opaque_is_null(
+                            unsafe { (*sinfo).msgdigest },
+                        ) {
+                            unsafe {
+                                printk__2!(
+                                    c"\x014PKCS7: Sig %u: No messageDigest\n".as_ptr()
+                                        as *mut u8,
+                                    (*sinfo).index
+                                );
+                            }
+                            ret = EKEYREJECTED.wrapping_neg();
+                        } else {
+                            if unsafe { (*sinfo).msgdigest_len != (*sig).m_size } {
+                                unsafe {
+                                    printk__3!(
+                                        c"\x014PKCS7: Sig %u: Invalid digest size (%u)\n".as_ptr()
+                                            as *mut u8,
+                                        (*sinfo).index,
+                                        (*sinfo).msgdigest_len
+                                    );
+                                }
+                                ret = EBADMSG.wrapping_neg();
+                            } else {
+                                if (unsafe {
+                                    memcmp(
+                                        (*sig).m as *const (),
+                                        (*sinfo).msgdigest,
+                                        (*sinfo).msgdigest_len as u64,
+                                    )
+                                }) != 0 {
+                                    unsafe {
+                                        printk__2!(
+                                            c"\x014PKCS7: Sig %u: Message digest doesn't match\n"
+                                                .as_ptr() as *mut u8,
+                                            (*sinfo).index
+                                        );
+                                    }
+                                    ret = EKEYREJECTED.wrapping_neg();
+                                } else {
+                                    // We then calculate anew, using the authenticated attributes
+                                    // as the contents of the digest instead.  Note that we need to
+                                    // convert the attributes from a CONT.0 into a SET before we
+                                    // hash it.
+                                    //
+                                    // However, for certain algorithms, such as ML-DSA, the digest
+                                    // is integrated into the signing algorithm.  In such a case,
+                                    // we copy the authattrs, modifying the tag type, and set that
+                                    // as the digest.
+                                    unsafe {
+                                        memcpy(
+                                            (*sig).m as *mut (),
+                                            (*sinfo).authattrs,
+                                            (*sinfo).authattrs_len as u64,
+                                        )
+                                    };
+                                    unsafe {
+                                        *(*sig).m.wrapping_offset(0 as isize) = (ASN1_CONS_BIT
+                                            | (ASN1_SET as i32)) as u8;
+                                    }
+                                    if unsafe { (*sig).algo_takes_data } {
+                                        unsafe {
+                                            (*sig).m_size = (*sinfo).authattrs_len;
+                                        }
+                                        ret = 0;
+                                    } else {
+                                        ret = unsafe {
+                                            crypto_shash_digest(
+                                                desc,
+                                                (*sig).m as *const u8,
+                                                (*sinfo).authattrs_len,
+                                                (*sig).m,
+                                            )
+                                        };
+                                        if ret < 0 {
+                                            break '__slate_break_12;
+                                        }
+                                    }
+                                    unsafe {
+                                        no_printk!(
+                                            c"\x017PKCS7: AADigest = [%*ph]\n".as_ptr() as *mut u8,
+                                            8i32,
+                                            (*sig).m
+                                        );
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            unsafe { kfree(desc as *const ()) };
+        }
+    }
+    crypto_free_shash(tfm);
+    no_printk!(
+        c"\x017PKCS7: <== %s() = %d\n".as_ptr() as *mut u8,
+        c"pkcs7_digest".as_ptr() as *mut u8,
+        ret
+    );
+    ret
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn pkcs7_get_digest(pkcs7: *mut pkcs7_message, buf: *mut *const u8, len: *mut u32, hash_algo: *mut u32) -> i32 {
-let sinfo: *mut pkcs7_signed_info = unsafe { (*pkcs7).signed_infos };
-let mut i: i32 = 0;
-let mut ret: i32 = 0;
-// This function doesn't support messages with more than one signature.
-if sinfo.is_null() || !unsafe { (*sinfo).next }.is_null() {
-return 74i32.wrapping_neg();
-}
-ret = pkcs7_digest(pkcs7, sinfo);
-if ret != 0 {
-return ret;
-}
-if !unsafe { (*(*sinfo).sig).m_free } {
-let mut __v0: i64;
-let __ret_do_once: bool = true;
-let mut __v1: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely!(__ret_cond) != 0 && unlikely!(!unsafe { __already_done }) != 0 {
-unsafe {
-__already_done = true;
-}
-__ret_once = true;
-}
-__v1 = __ret_once as i64;
-if __v1 != 0 {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x015PKCS7: %s: No digest available\n".as_ptr() as *const u8, c"pkcs7_get_digest".as_ptr() as *mut u8) };
-}
-__v0 = __ret_do_once as i64;
-return 22i32.wrapping_neg();
-// TODO: MLDSA doesn't necessarily calculate an
-// intermediate digest.
-}
-unsafe {
-*buf = (*(*sinfo).sig).m as *const u8;
-}
-unsafe {
-*len = (*(*sinfo).sig).m_size;
-}
-i = unsafe { match_string(core::ptr::addr_of!(hash_algo_name) as *const *const u8, 23u64, (*(*sinfo).sig).hash_algo) };
-if i >= 0 {
-unsafe {
-*hash_algo = i as u32;
-}
-}
-0
+extern "C" fn pkcs7_get_digest(
+    pkcs7: *mut pkcs7_message,
+    buf: *mut *const u8,
+    len: *mut u32,
+    hash_algo: *mut u32,
+) -> i32 {
+    let sinfo: *mut pkcs7_signed_info = unsafe { (*pkcs7).signed_infos };
+    let mut i: i32 = 0;
+    let mut ret: i32 = 0;
+    // This function doesn't support messages with more than one signature.
+    if ::slate_support::opaque_is_null(sinfo)
+        || !::slate_support::opaque_is_null(unsafe { (*sinfo).next }) {
+        return EBADMSG.wrapping_neg();
+    }
+    ret = pkcs7_digest(pkcs7, sinfo);
+    if ret != 0 {
+        return ret;
+    }
+    if !unsafe { (*(*sinfo).sig).m_free } {
+        let __ret_do_once: bool = true;
+        let mut __v0: i64;
+        let __ret_cond: bool = __ret_do_once;
+        let mut __ret_once: bool = false;
+        if unlikely!(__ret_cond) != 0 && unlikely!(!unsafe { __already_done }) != 0 {
+            unsafe {
+                __already_done = true;
+            }
+            __ret_once = true;
+        }
+        __v0 = __ret_once as i64;
+        if __v0 != 0 {
+            printk_index_wrap!(
+                c"\x015PKCS7: %s: No digest available\n".as_ptr() as *mut u8,
+                c"pkcs7_get_digest".as_ptr() as *mut u8
+            );
+        }
+        __ret_do_once as i64;
+        return EINVAL.wrapping_neg();
+        // TODO: MLDSA doesn't necessarily calculate an
+        // intermediate digest.
+    }
+    unsafe {
+        *buf = (*(*sinfo).sig).m as *const u8;
+        *len = (*(*sinfo).sig).m_size;
+    }
+    i = unsafe {
+        match_string(
+            core::ptr::addr_of!(hash_algo_name) as *const *const u8,
+            HASH_ALGO__LAST as u64,
+            (*(*sinfo).sig).hash_algo,
+        )
+    };
+    if i >= 0 {
+        unsafe {
+            *hash_algo = i as u32;
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".data..once")]
@@ -3485,246 +3956,355 @@ static mut __already_done: bool = unsafe { core::mem::zeroed() };
 /// matching purposes.  These must match the certificate issuer's name (not
 /// subject's name) and the certificate serial number [RFC 2315 6.7].
 fn pkcs7_find_key(pkcs7: *mut pkcs7_message, sinfo: *mut pkcs7_signed_info) -> i32 {
-let mut x509: *mut x509_certificate = unsafe { core::mem::zeroed() };
-let mut certix: u32 = 1;
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017PKCS7: ==> %s(%u)\n".as_ptr() as *const u8, c"pkcs7_find_key".as_ptr() as *mut u8, (*sinfo).index) };
-}
-__v0 = 0;
-x509 = unsafe { (*pkcs7).certs };
-while !x509.is_null() {
-// I'm _assuming_ that the generator of the PKCS#7 message will
-// encode the fields from the X.509 cert in the same way in the
-// PKCS#7 message - but I can't be 100% sure of that.  It's
-// possible this will need element-by-element comparison.
-if unsafe { asymmetric_key_id_same((*x509).id as *const asymmetric_key_id, *((*(*sinfo).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(0 as isize) as *const asymmetric_key_id) } {
-let mut __v2: i32;
-if false {
-unsafe { _printk(c"\x017PKCS7: Sig %u: Found cert serial match X.509[%u]\n".as_ptr() as *const u8, (*sinfo).index, certix) };
-}
-__v2 = 0;
-unsafe {
-(*sinfo).signer = x509;
-}
-return 0;
-}
-x509 = unsafe { (*x509).next };
-certix = certix.wrapping_add(1);
-}
-// The relevant X.509 cert isn't found here, but it might be found in
-// the trust keyring.
-let mut __v5: i32;
-if false {
-unsafe { _printk(c"\x017PKCS7: Sig %u: Issuing X.509 cert not found (#%*phN)\n".as_ptr() as *const u8, (*sinfo).index, (*(*((*(*sinfo).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(0 as isize))).len as i32, core::ptr::addr_of_mut!((*(*((*(*sinfo).sig).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(0 as isize))).data) as *mut u8) };
-}
-__v5 = 0;
-0
+    let mut x509: *mut x509_certificate = core::ptr::null_mut();
+    let mut certix: u32 = 1;
+    unsafe {
+        no_printk!(
+            c"\x017PKCS7: ==> %s(%u)\n".as_ptr() as *mut u8,
+            c"pkcs7_find_key".as_ptr() as *mut u8,
+            (*sinfo).index
+        );
+    }
+    x509 = unsafe { (*pkcs7).certs };
+    while !::slate_support::opaque_is_null(x509) {
+        // I'm _assuming_ that the generator of the PKCS#7 message will
+        // encode the fields from the X.509 cert in the same way in the
+        // PKCS#7 message - but I can't be 100% sure of that.  It's
+        // possible this will need element-by-element comparison.
+        if unsafe {
+            asymmetric_key_id_same(
+                (*x509).id as *const asymmetric_key_id,
+                *(*(*sinfo).sig).auth_ids.as_mut_ptr().wrapping_offset(0 as isize)
+                    as *const asymmetric_key_id,
+            )
+        } {
+            unsafe {
+                no_printk!(
+                    c"\x017PKCS7: Sig %u: Found cert serial match X.509[%u]\n".as_ptr()
+                        as *mut u8,
+                    (*sinfo).index,
+                    certix
+                );
+                (*sinfo).signer = x509;
+            }
+            return 0;
+        }
+        x509 = unsafe { (*x509).next };
+        certix = certix.wrapping_add(1);
+    }
+    // The relevant X.509 cert isn't found here, but it might be found in
+    // the trust keyring.
+    unsafe {
+        no_printk!(
+            c"\x017PKCS7: Sig %u: Issuing X.509 cert not found (#%*phN)\n".as_ptr()
+                as *mut u8,
+            (*sinfo).index,
+            (*(*(*(*sinfo).sig).auth_ids.as_mut_ptr().wrapping_offset(0 as isize))).len
+                as i32,
+            core::ptr::addr_of_mut!((*(*(*(*sinfo).sig).auth_ids
+                .as_mut_ptr()
+                .wrapping_offset(0 as isize))).data) as *mut u8
+        );
+    }
+    0
 }
 
 /// Verify the internal certificate chain as best we can.
-fn pkcs7_verify_sig_chain(pkcs7: *mut pkcs7_message, sinfo: *mut pkcs7_signed_info) -> i32 {
-let mut __v4: bool = unsafe { core::mem::zeroed() };
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut auth: core::mem::MaybeUninit<*mut asymmetric_key_id> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut *mut asymmetric_key_id = core::ptr::addr_of_mut!(auth) as *mut *mut asymmetric_key_id;
-let mut p: core::mem::MaybeUninit<*mut x509_certificate> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut x509_certificate = core::ptr::addr_of_mut!(p) as *mut *mut x509_certificate;
-let mut x509: *mut x509_certificate = unsafe { core::mem::zeroed() };
-let mut sig: core::mem::MaybeUninit<*mut public_key_signature> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut *mut public_key_signature = core::ptr::addr_of_mut!(sig) as *mut *mut public_key_signature;
-unsafe {
-let __slate_auto_bytes = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-x509 = (*sinfo).signer;
-let __slate_auto_bytes_1 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_19 = (*pkcs7).certs;
-while !(*__slate_slot_19).is_null() {
-(*(*__slate_slot_19)).seen = false;
-*__slate_slot_19 = (*(*__slate_slot_19)).next;
-}
-'__join_38: {
-'__join_29: {
-'__join_11: {
-'__join_7: {
-'__loop_39: loop {
-(*x509).seen = true;
-if (*x509).blacklisted {
-break '__join_38;
-} else {
-*__slate_slot_21 = (*x509).sig;
-if !unsafe { *((*(*__slate_slot_21)).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(0 as isize) }.is_null() {
-}
-if !unsafe { *((*(*__slate_slot_21)).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(1 as isize) }.is_null() {
-}
-if (*x509).self_signed {
-break '__join_29;
-} else {
-'__join_8: {
-// Look through the X.509 certificates in the PKCS#7 message's
-// list to see if the next one is there.
-*__slate_slot_18 = *((*(*__slate_slot_21)).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(0 as isize);
-if !(*__slate_slot_18).is_null() {
-*__slate_slot_19 = (*pkcs7).certs;
-loop {
-if !(*__slate_slot_19).is_null() {
-if asymmetric_key_id_same((*(*__slate_slot_19)).id as *const asymmetric_key_id, *__slate_slot_18 as *const asymmetric_key_id) {
-break;
-} else {
-*__slate_slot_19 = (*(*__slate_slot_19)).next;
-}
-} else {
-break '__loop_39;
-}
-}
-if !unsafe { *((*(*__slate_slot_21)).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(1 as isize) }.is_null() {
-__v4 = !asymmetric_key_id_same((*(*__slate_slot_19)).skid as *const asymmetric_key_id, *((*(*__slate_slot_21)).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(1 as isize) as *const asymmetric_key_id);
-} else {
-__v4 = false;
-}
-if __v4 {
-break '__join_11;
-}
-// We matched issuer + serialNumber, but if there's an
-// authKeyId.keyId, that must match the CA subjKeyId also.
-} else {
-if !unsafe { *((*(*__slate_slot_21)).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(1 as isize) }.is_null() {
-*__slate_slot_18 = *((*(*__slate_slot_21)).auth_ids.as_mut_ptr() as *mut *mut asymmetric_key_id).wrapping_offset(1 as isize);
-*__slate_slot_19 = (*pkcs7).certs;
-loop {
-if !(*__slate_slot_19).is_null() {
-if !unsafe { (*(*__slate_slot_19)).skid }.is_null() {
-if asymmetric_key_id_same((*(*__slate_slot_19)).skid as *const asymmetric_key_id, *__slate_slot_18 as *const asymmetric_key_id) {
-break '__join_8;
-}
-}
-*__slate_slot_19 = (*(*__slate_slot_19)).next;
-} else {
-break '__loop_39;
-}
-}
-} else {
-break '__loop_39;
-}
-}
-}
-if (*(*__slate_slot_19)).seen {
-break '__join_7;
-} else {
-*__slate_slot_17 = public_key_verify_signature((*(*__slate_slot_19)).r#pub as *const public_key, (*x509).sig as *const public_key_signature);
-if *__slate_slot_17 < 0 {
-return *__slate_slot_17;
-} else {
-(*x509).signer = *__slate_slot_19;
-if x509 == *__slate_slot_19 {
-return 0;
-} else {
-x509 = *__slate_slot_19;
-might_sleep!();
-}
-}
-}
-}
-}
-}
-// We didn't find the root of this chain
-return 0;
-}
-while false {
-}
-_printk(c"\x014PKCS7: Sig %u: X.509 chain contains loop\n".as_ptr() as *const u8, (*sinfo).index);
-return 0;
-}
-while false {
-}
-_printk(c"\x014PKCS7: Sig %u: X.509 chain contains auth-skid nonmatch (%u->%u)\n".as_ptr() as *const u8, (*sinfo).index, (*x509).index, (*(*__slate_slot_19)).index);
-return 129i32.wrapping_neg();
-}
-// If there's no authority certificate specified, then
-// the certificate must be self-signed and is the root
-// of the chain.  Likewise if the cert is its own
-// authority.
-if (*x509).unsupported_sig {
-return 0;
-} else {
-(*x509).signer = x509;
-return 0;
-}
-}
-// If this cert is blacklisted, then mark everything
-// that depends on this as blacklisted too.
-(*sinfo).blacklisted = true;
-*__slate_slot_19 = (*sinfo).signer;
-while *__slate_slot_19 != x509 {
-(*(*__slate_slot_19)).blacklisted = true;
-*__slate_slot_19 = (*(*__slate_slot_19)).signer;
-}
-return 0;
-}
-// Just prune the certificate chain at this point if we lack some
-// crypto module to go further.  Note, however, we don't want to set
-// sinfo->unsupported_crypto as the signed info block may still be
-// validatable against an X.509 cert lower in the chain that we have a
-// trusted copy of.
+fn pkcs7_verify_sig_chain(
+    pkcs7: *mut pkcs7_message,
+    sinfo: *mut pkcs7_signed_info,
+) -> i32 {
+    let mut sig: *mut public_key_signature = core::ptr::null_mut();
+    let mut x509: *mut x509_certificate = unsafe { (*sinfo).signer };
+    let mut p: *mut x509_certificate = core::ptr::null_mut();
+    let mut auth: *mut asymmetric_key_id = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    no_printk!(
+        c"\x017PKCS7: ==> %s()\n".as_ptr() as *mut u8,
+        c"pkcs7_verify_sig_chain".as_ptr() as *mut u8
+    );
+    p = unsafe { (*pkcs7).certs };
+    while !::slate_support::opaque_is_null(p) {
+        unsafe {
+            (*p).seen = false;
+        }
+        p = unsafe { (*p).next };
+    }
+    loop {
+        unsafe {
+            no_printk!(
+                c"\x017PKCS7: verify %s: %*phN\n".as_ptr() as *mut u8,
+                (*x509).subject,
+                (*x509).raw_serial_size,
+                (*x509).raw_serial
+            );
+            (*x509).seen = true;
+        }
+        if unsafe { (*x509).blacklisted } {
+            // If this cert is blacklisted, then mark everything
+            // that depends on this as blacklisted too.
+            unsafe {
+                (*sinfo).blacklisted = true;
+            }
+            p = unsafe { (*sinfo).signer };
+            while p != x509 {
+                unsafe {
+                    (*p).blacklisted = true;
+                }
+                p = unsafe { (*p).signer };
+            }
+            no_printk__2!(c"\x017PKCS7: - blacklisted\n".as_ptr() as *mut u8);
+            return 0;
+        }
+        unsafe {
+            no_printk!(c"\x017PKCS7: - issuer %s\n".as_ptr() as *mut u8, (*x509).issuer);
+        }
+        sig = unsafe { (*x509).sig };
+        if !::slate_support::opaque_is_null(
+            unsafe { *(*sig).auth_ids.as_mut_ptr().wrapping_offset(0 as isize) },
+        ) {
+            unsafe {
+                no_printk!(
+                    c"\x017PKCS7: - authkeyid.id %*phN\n".as_ptr() as *mut u8,
+                    (*(*(*sig).auth_ids.as_mut_ptr().wrapping_offset(0 as isize))).len
+                        as i32,
+                    core::ptr::addr_of_mut!((*(*(*sig).auth_ids
+                        .as_mut_ptr()
+                        .wrapping_offset(0 as isize))).data) as *mut u8
+                );
+            }
+        }
+        if !::slate_support::opaque_is_null(
+            unsafe { *(*sig).auth_ids.as_mut_ptr().wrapping_offset(1 as isize) },
+        ) {
+            unsafe {
+                no_printk!(
+                    c"\x017PKCS7: - authkeyid.skid %*phN\n".as_ptr() as *mut u8,
+                    (*(*(*sig).auth_ids.as_mut_ptr().wrapping_offset(1 as isize))).len
+                        as i32,
+                    core::ptr::addr_of_mut!((*(*(*sig).auth_ids
+                        .as_mut_ptr()
+                        .wrapping_offset(1 as isize))).data) as *mut u8
+                );
+            }
+        }
+        if unsafe { (*x509).self_signed } {
+            // If there's no authority certificate specified, then
+            // the certificate must be self-signed and is the root
+            // of the chain.  Likewise if the cert is its own
+            // authority.
+            if unsafe { (*x509).unsupported_sig } {
+                break;
+            }
+            unsafe {
+                (*x509).signer = x509;
+            }
+            no_printk__2!(c"\x017PKCS7: - self-signed\n".as_ptr() as *mut u8);
+            return 0;
+        }
+        // Look through the X.509 certificates in the PKCS#7 message's
+        // list to see if the next one is there.
+        auth = unsafe { *(*sig).auth_ids.as_mut_ptr().wrapping_offset(0 as isize) };
+        '__slate_break_10: {
+            if !::slate_support::opaque_is_null(auth) {
+                unsafe {
+                    no_printk!(
+                        c"\x017PKCS7: - want %*phN\n".as_ptr() as *mut u8,
+                        (*auth).len as i32,
+                        core::ptr::addr_of_mut!((*auth).data) as *mut u8
+                    );
+                }
+                p = unsafe { (*pkcs7).certs };
+                while !::slate_support::opaque_is_null(p) {
+                    unsafe {
+                        no_printk!(
+                            c"\x017PKCS7: - cmp [%u] %*phN\n".as_ptr() as *mut u8,
+                            (*p).index,
+                            (*(*p).id).len as i32,
+                            core::ptr::addr_of_mut!((*(*p).id).data) as *mut u8
+                        );
+                    }
+                    if unsafe {
+                        asymmetric_key_id_same(
+                            (*p).id as *const asymmetric_key_id,
+                            auth as *const asymmetric_key_id,
+                        )
+                    } {
+                        if !::slate_support::opaque_is_null(
+                            unsafe {
+                                *(*sig).auth_ids.as_mut_ptr().wrapping_offset(1 as isize)
+                            },
+                        )
+                            && !unsafe {
+                                asymmetric_key_id_same(
+                                    (*p).skid as *const asymmetric_key_id,
+                                    *(*sig).auth_ids.as_mut_ptr().wrapping_offset(1 as isize)
+                                        as *const asymmetric_key_id,
+                                )
+                            } {
+                            unsafe {
+                                printk__4!(
+                                    c"\x014PKCS7: Sig %u: X.509 chain contains auth-skid nonmatch (%u->%u)\n"
+                                        .as_ptr() as *mut u8,
+                                    (*sinfo).index,
+                                    (*x509).index,
+                                    (*p).index
+                                );
+                            }
+                            return EKEYREJECTED.wrapping_neg();
+                        }
+                        // We matched issuer + serialNumber, but if there's an
+                        // authKeyId.keyId, that must match the CA subjKeyId also.
+                        break '__slate_break_10;
+                    }
+                    p = unsafe { (*p).next };
+                }
+            } else {
+                if !::slate_support::opaque_is_null(
+                    unsafe { *(*sig).auth_ids.as_mut_ptr().wrapping_offset(1 as isize) },
+                ) {
+                    auth = unsafe {
+                        *(*sig).auth_ids.as_mut_ptr().wrapping_offset(1 as isize)
+                    };
+                    unsafe {
+                        no_printk!(
+                            c"\x017PKCS7: - want %*phN\n".as_ptr() as *mut u8,
+                            (*auth).len as i32,
+                            core::ptr::addr_of_mut!((*auth).data) as *mut u8
+                        );
+                    }
+                    p = unsafe { (*pkcs7).certs };
+                    while !::slate_support::opaque_is_null(p) {
+                        if !::slate_support::opaque_is_null(unsafe { (*p).skid }) {
+                            unsafe {
+                                no_printk!(
+                                    c"\x017PKCS7: - cmp [%u] %*phN\n".as_ptr() as *mut u8,
+                                    (*p).index,
+                                    (*(*p).skid).len as i32,
+                                    core::ptr::addr_of_mut!((*(*p).skid).data) as *mut u8
+                                );
+                            }
+                            if unsafe {
+                                asymmetric_key_id_same(
+                                    (*p).skid as *const asymmetric_key_id,
+                                    auth as *const asymmetric_key_id,
+                                )
+                            } {
+                                break '__slate_break_10;
+                            }
+                        }
+                        p = unsafe { (*p).next };
+                    }
+                }
+            }
+            // We didn't find the root of this chain
+            no_printk__2!(c"\x017PKCS7: - top\n".as_ptr() as *mut u8);
+            return 0;
+        }
+        unsafe {
+            no_printk!(c"\x017PKCS7: - subject %s\n".as_ptr() as *mut u8, (*p).subject);
+        }
+        if unsafe { (*p).seen } {
+            unsafe {
+                printk__2!(
+                    c"\x014PKCS7: Sig %u: X.509 chain contains loop\n".as_ptr()
+                        as *mut u8,
+                    (*sinfo).index
+                );
+            }
+            return 0;
+        }
+        ret = unsafe {
+            public_key_verify_signature(
+                (*p).r#pub as *const public_key,
+                (*x509).sig as *const public_key_signature,
+            )
+        };
+        if ret < 0 {
+            return ret;
+        }
+        unsafe {
+            (*x509).signer = p;
+        }
+        if x509 == p {
+            no_printk__2!(c"\x017PKCS7: - self-signed\n".as_ptr() as *mut u8);
+            return 0;
+        }
+        x509 = p;
+        might_sleep!();
+    }
+    return 0;
+    // Just prune the certificate chain at this point if we lack some
+    // crypto module to go further.  Note, however, we don't want to set
+    // sinfo->unsupported_crypto as the signed info block may still be
+    // validatable against an X.509 cert lower in the chain that we have a
+    // trusted copy of.
 }
 
 /// Verify one signed information block from a PKCS#7 message.
 fn pkcs7_verify_one(pkcs7: *mut pkcs7_message, sinfo: *mut pkcs7_signed_info) -> i32 {
-let mut ret: i32 = 0;
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017PKCS7: ==> %s(,%u)\n".as_ptr() as *const u8, c"pkcs7_verify_one".as_ptr() as *mut u8, (*sinfo).index) };
-}
-__v0 = 0;
-// First of all, digest the data in the PKCS#7 message and the
-// signed information block
-ret = pkcs7_digest(pkcs7, sinfo);
-if ret < 0 {
-return ret;
-}
-// Find the key for the signature if there is one
-ret = pkcs7_find_key(pkcs7, sinfo);
-if ret < 0 {
-return ret;
-}
-if unsafe { (*sinfo).signer }.is_null() {
-return 0;
-}
-let mut __v1: i32;
-if false {
-unsafe { _printk(c"\x017PKCS7: Using X.509[%u] for sig %u\n".as_ptr() as *const u8, (*(*sinfo).signer).index, (*sinfo).index) };
-}
-__v1 = 0;
-// Check that the PKCS#7 signing time is valid according to the X.509
-// certificate.  We can't, however, check against the system clock
-// since that may not have been set yet and may be wrong.
-if test_bit!(1i32, unsafe { core::ptr::addr_of_mut!((*sinfo).aa_set) }) != 0 {
-if (unsafe { (*sinfo).signing_time }) < unsafe { (*(*sinfo).signer).valid_from } || (unsafe { (*sinfo).signing_time }) > unsafe { (*(*sinfo).signer).valid_to } {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x014PKCS7: Message signed outside of X.509 validity window\n".as_ptr() as *const u8) };
-return 129i32.wrapping_neg();
-}
-}
-// Verify the PKCS#7 binary against the key
-ret = unsafe { public_key_verify_signature((*(*sinfo).signer).r#pub as *const public_key, (*sinfo).sig as *const public_key_signature) };
-if ret < 0 {
-return ret;
-}
-let mut __v5: i32;
-if false {
-unsafe { _printk(c"\x017PKCS7: Verified signature %u\n".as_ptr() as *const u8, (*sinfo).index) };
-}
-__v5 = 0;
-// Verify the internal certificate chain
-pkcs7_verify_sig_chain(pkcs7, sinfo)
+    let mut ret: i32 = 0;
+    unsafe {
+        no_printk!(
+            c"\x017PKCS7: ==> %s(,%u)\n".as_ptr() as *mut u8,
+            c"pkcs7_verify_one".as_ptr() as *mut u8,
+            (*sinfo).index
+        );
+    }
+    // First of all, digest the data in the PKCS#7 message and the
+    // signed information block
+    ret = pkcs7_digest(pkcs7, sinfo);
+    if ret < 0 {
+        return ret;
+    }
+    // Find the key for the signature if there is one
+    ret = pkcs7_find_key(pkcs7, sinfo);
+    if ret < 0 {
+        return ret;
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*sinfo).signer }) {
+        return 0;
+    }
+    unsafe {
+        no_printk!(
+            c"\x017PKCS7: Using X.509[%u] for sig %u\n".as_ptr() as *mut u8,
+            (*(*sinfo).signer).index,
+            (*sinfo).index
+        );
+    }
+    // Check that the PKCS#7 signing time is valid according to the X.509
+    // certificate.  We can't, however, check against the system clock
+    // since that may not have been set yet and may be wrong.
+    if (unsafe { test_bit__2!(1i32, core::ptr::addr_of_mut!((*sinfo).aa_set)) }) != 0 {
+        if unsafe {
+            (*sinfo).signing_time < (*(*sinfo).signer).valid_from
+                || (*sinfo).signing_time > (*(*sinfo).signer).valid_to
+        } {
+            printk!(
+                c"\x014PKCS7: Message signed outside of X.509 validity window\n".as_ptr()
+                    as *mut u8
+            );
+            return EKEYREJECTED.wrapping_neg();
+        }
+    }
+    // Verify the PKCS#7 binary against the key
+    ret = unsafe {
+        public_key_verify_signature(
+            (*(*sinfo).signer).r#pub as *const public_key,
+            (*sinfo).sig as *const public_key_signature,
+        )
+    };
+    if ret < 0 {
+        return ret;
+    }
+    unsafe {
+        no_printk!(
+            c"\x017PKCS7: Verified signature %u\n".as_ptr() as *mut u8,
+            (*sinfo).index
+        );
+    }
+    // Verify the internal certificate chain
+    pkcs7_verify_sig_chain(pkcs7, sinfo)
 }
 
 /// pkcs7_verify - Verify a PKCS#7 message
@@ -3758,109 +4338,112 @@ pkcs7_verify_sig_chain(pkcs7, sinfo)
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.pkcs7_verify.pkcs7_verify")]
 extern "C" fn pkcs7_verify(pkcs7: *mut pkcs7_message, usage: u32) -> i32 {
-let mut sinfo: *mut pkcs7_signed_info = unsafe { core::mem::zeroed() };
-let mut actual_ret: i32 = 65i32.wrapping_neg();
-let mut ret: i32 = 0;
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017PKCS7: ==> %s()\n".as_ptr() as *const u8, c"pkcs7_verify".as_ptr() as *mut u8) };
-}
-__v0 = 0;
-match usage as u32 {
-0 => {
-if ((unsafe { (*pkcs7).data_type }) as u32) != 16 {
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x014PKCS7: Invalid module sig (not pkcs7-data)\n".as_ptr() as *const u8) };
-return 129i32.wrapping_neg();
-}
-if unsafe { (*pkcs7).have_authattrs } {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x014PKCS7: Invalid module sig (has authattrs)\n".as_ptr() as *const u8) };
-return 129i32.wrapping_neg();
-}
-}
-1 => {
-if ((unsafe { (*pkcs7).data_type }) as u32) != 16 {
-let mut __v6: i32;
-while false {
-}
-__v6 = unsafe { _printk(c"\x014PKCS7: Invalid firmware sig (not pkcs7-data)\n".as_ptr() as *const u8) };
-return 129i32.wrapping_neg();
-}
-if !unsafe { (*pkcs7).have_authattrs } {
-let mut __v8: i32;
-while false {
-}
-__v8 = unsafe { _printk(c"\x014PKCS7: Invalid firmware sig (missing authattrs)\n".as_ptr() as *const u8) };
-return 129i32.wrapping_neg();
-}
-}
-2 => {
-if ((unsafe { (*pkcs7).data_type }) as u32) != 27 {
-let mut __v10: i32;
-while false {
-}
-__v10 = unsafe { _printk(c"\x014PKCS7: Invalid kexec sig (not Authenticode)\n".as_ptr() as *const u8) };
-return 129i32.wrapping_neg();
-}
-// Authattr presence checked in parser
-}
-5 | 6 => {
-if ((unsafe { (*pkcs7).data_type }) as u32) != 16 {
-let mut __v12: i32;
-while false {
-}
-__v12 = unsafe { _printk(c"\x014PKCS7: Invalid unspecified sig (not pkcs7-data)\n".as_ptr() as *const u8) };
-return 129i32.wrapping_neg();
-}
-}
-_ => {
-return 22i32.wrapping_neg();
-}
-}
-sinfo = unsafe { (*pkcs7).signed_infos };
-while !sinfo.is_null() {
-'__slate_continue_14: {
-ret = pkcs7_verify_one(pkcs7, sinfo);
-if unsafe { (*sinfo).blacklisted } {
-if actual_ret == 65i32.wrapping_neg() {
-actual_ret = 129i32.wrapping_neg();
-}
-} else {
-if ret < 0 {
-if ret == 65i32.wrapping_neg() {
-unsafe {
-(*sinfo).unsupported_crypto = true;
-}
-break '__slate_continue_14;
-}
-let mut __v15: i32;
-if false {
-unsafe { _printk(c"\x017PKCS7: <== %s() = %d\n".as_ptr() as *const u8, c"pkcs7_verify".as_ptr() as *mut u8, ret) };
-}
-__v15 = 0;
-return ret;
-}
-actual_ret = 0;
-}
-}
-sinfo = unsafe { (*sinfo).next };
-}
-let mut __v16: i32;
-if false {
-unsafe { _printk(c"\x017PKCS7: <== %s() = %d\n".as_ptr() as *const u8, c"pkcs7_verify".as_ptr() as *mut u8, actual_ret) };
-}
-__v16 = 0;
-actual_ret
+    let mut sinfo: *mut pkcs7_signed_info = core::ptr::null_mut();
+    let mut actual_ret: i32 = ENOPKG.wrapping_neg();
+    let mut ret: i32 = 0;
+    no_printk!(
+        c"\x017PKCS7: ==> %s()\n".as_ptr() as *mut u8,
+        c"pkcs7_verify".as_ptr() as *mut u8
+    );
+    match usage {
+        VERIFYING_MODULE_SIGNATURE => {
+            if (unsafe { (*pkcs7).data_type }) != OID_data {
+                printk!(
+                    c"\x014PKCS7: Invalid module sig (not pkcs7-data)\n".as_ptr()
+                        as *mut u8
+                );
+                return EKEYREJECTED.wrapping_neg();
+            }
+            if unsafe { (*pkcs7).have_authattrs } {
+                printk!(
+                    c"\x014PKCS7: Invalid module sig (has authattrs)\n".as_ptr()
+                        as *mut u8
+                );
+                return EKEYREJECTED.wrapping_neg();
+            }
+        }
+        VERIFYING_FIRMWARE_SIGNATURE => {
+            if (unsafe { (*pkcs7).data_type }) != OID_data {
+                printk!(
+                    c"\x014PKCS7: Invalid firmware sig (not pkcs7-data)\n".as_ptr()
+                        as *mut u8
+                );
+                return EKEYREJECTED.wrapping_neg();
+            }
+            if !unsafe { (*pkcs7).have_authattrs } {
+                printk!(
+                    c"\x014PKCS7: Invalid firmware sig (missing authattrs)\n".as_ptr()
+                        as *mut u8
+                );
+                return EKEYREJECTED.wrapping_neg();
+            }
+        }
+        VERIFYING_KEXEC_PE_SIGNATURE => {
+            if (unsafe { (*pkcs7).data_type }) != OID_msIndirectData {
+                printk!(
+                    c"\x014PKCS7: Invalid kexec sig (not Authenticode)\n".as_ptr()
+                        as *mut u8
+                );
+                return EKEYREJECTED.wrapping_neg();
+            }
+            // Authattr presence checked in parser
+        }
+        VERIFYING_UNSPECIFIED_SIGNATURE | VERIFYING_BPF_SIGNATURE => {
+            if (unsafe { (*pkcs7).data_type }) != OID_data {
+                printk!(
+                    c"\x014PKCS7: Invalid unspecified sig (not pkcs7-data)\n".as_ptr()
+                        as *mut u8
+                );
+                return EKEYREJECTED.wrapping_neg();
+            }
+        }
+        _ => {
+            return EINVAL.wrapping_neg();
+        }
+    }
+    sinfo = unsafe { (*pkcs7).signed_infos };
+    while !::slate_support::opaque_is_null(sinfo) {
+        '__slate_continue_8: {
+            ret = pkcs7_verify_one(pkcs7, sinfo);
+            if unsafe { (*sinfo).blacklisted } {
+                if actual_ret == ENOPKG.wrapping_neg() {
+                    actual_ret = EKEYREJECTED.wrapping_neg();
+                }
+            } else {
+                if ret < 0 {
+                    if ret == ENOPKG.wrapping_neg() {
+                        unsafe {
+                            (*sinfo).unsupported_crypto = true;
+                        }
+                        break '__slate_continue_8;
+                    }
+                    no_printk!(
+                        c"\x017PKCS7: <== %s() = %d\n".as_ptr() as *mut u8,
+                        c"pkcs7_verify".as_ptr() as *mut u8,
+                        ret
+                    );
+                    return ret;
+                }
+                actual_ret = 0;
+            }
+        }
+        sinfo = unsafe { (*sinfo).next };
+    }
+    no_printk!(
+        c"\x017PKCS7: <== %s() = %d\n".as_ptr() as *mut u8,
+        c"pkcs7_verify".as_ptr() as *mut u8,
+        actual_ret
+    );
+    actual_ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_pkcs7_verify_493: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut pkcs7_message, u32) -> i32>, *mut ()>(Some(pkcs7_verify)) };
+static mut __UNIQUE_ID_addressable_pkcs7_verify_493: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut pkcs7_message, u32) -> i32>, *mut ()>(
+        Some(pkcs7_verify),
+    )
+};
 
 /// pkcs7_supply_detached_data - Supply the data needed to verify a PKCS#7 message
 /// @pkcs7: The PKCS#7 message
@@ -3875,31 +4458,34 @@ static mut __UNIQUE_ID_addressable_pkcs7_verify_493: *mut () = unsafe { core::me
 /// Returns -EINVAL if data is already supplied in the message, 0 otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.pkcs7_verify.pkcs7_supply_detached_data")]
-extern "C" fn pkcs7_supply_detached_data(pkcs7: *mut pkcs7_message, data: *const (), datalen: u64) -> i32 {
-if !unsafe { (*pkcs7).data }.is_null() {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014PKCS7: Data already supplied\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*pkcs7).data = data;
-}
-unsafe {
-(*pkcs7).data_len = datalen;
-}
-0
+extern "C" fn pkcs7_supply_detached_data(
+    pkcs7: *mut pkcs7_message,
+    data: *const (),
+    datalen: u64,
+) -> i32 {
+    if !::slate_support::opaque_is_null(unsafe { (*pkcs7).data }) {
+        printk!(c"\x014PKCS7: Data already supplied\n".as_ptr() as *mut u8);
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*pkcs7).data = data;
+        (*pkcs7).data_len = datalen;
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_pkcs7_supply_detached_data_494: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut pkcs7_message, *const (), u64) -> i32>, *mut ()>(Some(pkcs7_supply_detached_data)) };
+static mut __UNIQUE_ID_addressable_pkcs7_supply_detached_data_494: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut pkcs7_message, *const (), u64) -> i32>, *mut ()>(
+        Some(pkcs7_supply_detached_data),
+    )
+};
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

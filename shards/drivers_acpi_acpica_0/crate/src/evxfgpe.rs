@@ -466,7 +466,6 @@
 //! usually includes the entire pathname to the module making the
 //! debug output difficult to read.
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
-//! ACPI Namespace
 //! Common area for all objects.
 //!
 //! descriptor_type is used to differentiate between internal descriptors, and
@@ -498,9 +497,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1323,36 +1319,6 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1739,16 +1705,6 @@
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
 // Constants with special meanings
-// Name, multiple Node
-// GPE info flags - Per GPE
-// |7:6|5|4|3|2:0|
-//   |  | | |  |
-//   |  | | |  +-- Type of dispatch:to method, handler, notify, or none
-//   |  | | +----- Interrupt type: edge or level triggered
-//   |  | +------- Is a Wake GPE
-//   |  +--------- Has been enabled automatically at init time
-//   +------------ <Reserved>
-// Programmer exceptions
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -1769,635 +1725,1141 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_CAST_PTR__2 {
-($p:expr) => {
-(($p) as u64) as *mut ()
-};
+    ($p:expr) => {
+        (($p) as u64) as *mut ()
+    };
+}
+
+macro_rules! ACPI_CLEAR_BIT {
+    ($target:expr, $bit:expr) => {
+        $target = ((($target) as i32) & !(($bit) as i32)) as u8;
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FREE {
-($a:expr) => {
-acpi_os_free(($a) as *mut ());
-};
+    ($a:expr) => {
+        acpi_os_free(($a) as *mut ());
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__5 {
-() => {
-unsafe { acpi_ut_trace(849u32, c"acpi_any_gpe_status_set".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__2 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                990u32,
+                c"acpi_remove_gpe_block".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__7 {
-() => {
-unsafe { acpi_ut_trace(784u32, c"acpi_enable_all_runtime_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__9 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                784u32,
+                c"acpi_enable_all_runtime_gpes".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__12 {
-() => {
-unsafe { acpi_ut_trace(894u32, c"acpi_install_gpe_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__21 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                753u32,
+                c"acpi_disable_all_gpes".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__29 {
-() => {
-unsafe { acpi_ut_trace(237u32, c"acpi_set_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__26 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                237u32,
+                c"acpi_set_gpe".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__60 {
-() => {
-unsafe { acpi_ut_trace(297u32, c"acpi_mask_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__63 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                687u32,
+                c"acpi_dispatch_gpe".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__62 {
-() => {
-unsafe { acpi_ut_trace(687u32, c"acpi_dispatch_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__75 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                394u32,
+                c"acpi_setup_gpe_for_wake".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__69 {
-() => {
-unsafe { acpi_ut_trace(102u32, c"acpi_enable_gpe_cond".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__98 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                532u32,
+                c"acpi_set_gpe_wake_mask".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__101 {
-() => {
-unsafe { acpi_ut_trace(606u32, c"acpi_clear_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__121 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                815u32,
+                c"acpi_enable_all_wakeup_gpes".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FUNCTION_TRACE__137 {
-() => {
-unsafe { acpi_ut_trace(815u32, c"acpi_enable_all_wakeup_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                186u32,
+                c"acpi_disable_gpe".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__138 {
-() => {
-unsafe { acpi_ut_trace(716u32, c"acpi_finish_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__155 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                344u32,
+                c"acpi_mark_gpe_for_wake".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__143 {
-() => {
-unsafe { acpi_ut_trace(1054u32, c"acpi_get_gpe_device".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__186 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                894u32,
+                c"acpi_install_gpe_block".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__175 {
-() => {
-unsafe { acpi_ut_trace(48u32, c"acpi_update_all_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__191 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                48u32,
+                c"acpi_update_all_gpes".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__178 {
-() => {
-unsafe { acpi_ut_trace(649u32, c"acpi_get_gpe_status".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__207 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                849u32,
+                c"acpi_any_gpe_status_set".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__215 {
-() => {
-unsafe { acpi_ut_trace(394u32, c"acpi_setup_gpe_for_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__221 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                102u32,
+                c"acpi_enable_gpe_cond".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__219 {
-() => {
-unsafe { acpi_ut_trace(186u32, c"acpi_disable_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__225 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                716u32,
+                c"acpi_finish_gpe".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__228 {
-() => {
-unsafe { acpi_ut_trace(990u32, c"acpi_remove_gpe_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__243 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                297u32,
+                c"acpi_mask_gpe".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__256 {
-() => {
-unsafe { acpi_ut_trace(753u32, c"acpi_disable_all_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__251 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                606u32,
+                c"acpi_clear_gpe".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__267 {
-() => {
-unsafe { acpi_ut_trace(532u32, c"acpi_set_gpe_wake_mask".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__253 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                1054u32,
+                c"acpi_get_gpe_device".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__273 {
-() => {
-unsafe { acpi_ut_trace(344u32, c"acpi_mark_gpe_for_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__268 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                649u32,
+                c"acpi_get_gpe_status".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000004u32,
+            )
+        };
+    };
 }
+
+const ACPI_GPE_AUTO_ENABLED: u8 = 0x20i32 as u8;
+
+const ACPI_GPE_CAN_WAKE: u8 = 0x10i32 as u8;
+
+const ACPI_GPE_DISABLE: i32 = 1i32;
+
+const ACPI_GPE_DISPATCH_MASK: u8 = 0x07i32 as u8;
+
+const ACPI_GPE_DISPATCH_NONE: u8 = 0x00i32 as u8;
+
+const ACPI_GPE_DISPATCH_NOTIFY: u8 = 0x03i32 as u8;
 
 macro_rules! ACPI_GPE_DISPATCH_TYPE {
-($flags:expr) => {
-((($flags) as i32) & 7) as u8
-};
+    ($flags:expr) => {
+        ((($flags) as i32) & ((0x07i32 as u8) as i32)) as u8
+    };
 }
 
+const ACPI_GPE_ENABLE: i32 = 0i32;
+
 macro_rules! ACPI_GPE_IS_POLLING_NEEDED {
-($__gpe__:expr) => {
-((unsafe { (*$__gpe__).runtime_count }) as i32) == 1 && ((unsafe { (*$__gpe__).flags }) as i32) & 64 != 0 && ((unsafe { (*$__gpe__).flags }) as i32) & 8 == 0
-};
+    ($__gpe__:expr) => {
+        (unsafe { (*$__gpe__).runtime_count as i32 }) == 1
+            && (unsafe { (*$__gpe__).flags as i32 }) & ((0x40i32 as u8) as i32) != 0
+            && (unsafe { (*$__gpe__).flags as i32 }) & ((0x08i32 as u8) as i32)
+                == ((0x00i32 as u8) as i32)
+    };
+}
+
+const ACPI_GPE_LEVEL_TRIGGERED: u8 = 0x08i32 as u8;
+
+const ACPI_MTX_EVENTS: i32 = 3i32;
+
+const ACPI_MTX_NAMESPACE: i32 = 1i32;
+
+macro_rules! ACPI_SET_BIT {
+    ($target:expr, $bit:expr) => {
+        $target = ((($target) as i32) | (($bit) as i32)) as u8;
+    };
 }
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
 macro_rules! ACPI_TO_POINTER {
-($i:expr) => {
-ACPI_CAST_PTR__2!(($i) as u64)
-};
+    ($i:expr) => {
+        ACPI_CAST_PTR__2!(($i) as u64)
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__21 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(732i32 as $type, c"acpi_finish_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__86 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(788i32 as $type, c"acpi_enable_all_runtime_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__13 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    897u32,
+                    c"acpi_install_gpe_block".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__143 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(757i32 as $type, c"acpi_disable_all_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__162 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(998i32 as $type, c"acpi_remove_gpe_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__47 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    1077u32,
+                    c"acpi_get_gpe_device".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__220 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(418i32 as $type, c"acpi_setup_gpe_for_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__259 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(667i32 as $type, c"acpi_get_gpe_status".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__183 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    52u32,
+                    c"acpi_update_all_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__286 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(583i32 as $type, c"acpi_set_gpe_wake_mask".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__301 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(52i32 as $type, c"acpi_update_all_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__229 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    788u32,
+                    c"acpi_enable_all_runtime_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__308 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(763i32 as $type, c"acpi_disable_all_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__358 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(1077i32 as $type, c"acpi_get_gpe_device".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__231 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    667u32,
+                    c"acpi_get_gpe_status".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__404 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(1057i32 as $type, c"acpi_get_gpe_device".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__426 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(504i32 as $type, c"acpi_setup_gpe_for_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__289 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    418u32,
+                    c"acpi_setup_gpe_for_wake".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__442 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(360i32 as $type, c"acpi_mark_gpe_for_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__486 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(1061i32 as $type, c"acpi_get_gpe_device".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__296 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    794u32,
+                    c"acpi_enable_all_runtime_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__502 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(1030i32 as $type, c"acpi_remove_gpe_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__518 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(993i32 as $type, c"acpi_remove_gpe_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__318 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    819u32,
+                    c"acpi_enable_all_wakeup_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__537 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(902i32 as $type, c"acpi_install_gpe_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__577 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(428i32 as $type, c"acpi_setup_gpe_for_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__345 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    428u32,
+                    c"acpi_setup_gpe_for_wake".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__635 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(622i32 as $type, c"acpi_clear_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__675 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(1018i32 as $type, c"acpi_remove_gpe_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__364 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    403u32,
+                    c"acpi_setup_gpe_for_wake".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__677 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(897i32 as $type, c"acpi_install_gpe_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__686 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(794i32 as $type, c"acpi_enable_all_runtime_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__381 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    583u32,
+                    c"acpi_set_gpe_wake_mask".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__768 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(819i32 as $type, c"acpi_enable_all_wakeup_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__478 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    1061u32,
+                    c"acpi_get_gpe_device".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__773 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(137i32 as $type, c"acpi_enable_gpe_cond".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__482 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    998u32,
+                    c"acpi_remove_gpe_block".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__487 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    272u32,
+                    c"acpi_set_gpe".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__549 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    1018u32,
+                    c"acpi_remove_gpe_block".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__569 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    757u32,
+                    c"acpi_disable_all_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__631 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    360u32,
+                    c"acpi_mark_gpe_for_wake".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__667 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    1030u32,
+                    c"acpi_remove_gpe_block".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__751 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    313u32,
+                    c"acpi_mask_gpe".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__781 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    198u32,
+                    c"acpi_disable_gpe".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__795 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    504u32,
+                    c"acpi_setup_gpe_for_wake".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__801 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    763u32,
+                    c"acpi_disable_all_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__806 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    622u32,
+                    c"acpi_clear_gpe".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_TRACE_EXIT__839 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(313i32 as $type, c"acpi_mask_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__882 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(272i32 as $type, c"acpi_set_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    825u32,
+                    c"acpi_enable_all_wakeup_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_TRACE_EXIT__890 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(825i32 as $type, c"acpi_enable_all_wakeup_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__966 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(74i32 as $type, c"acpi_update_all_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    1057u32,
+                    c"acpi_get_gpe_device".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__967 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(1073i32 as $type, c"acpi_get_gpe_device".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__939 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    137u32,
+                    c"acpi_enable_gpe_cond".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1043 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(198i32 as $type, c"acpi_disable_gpe".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__944 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    1073u32,
+                    c"acpi_get_gpe_device".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__987 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    732u32,
+                    c"acpi_finish_gpe".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__989 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    968u32,
+                    c"acpi_install_gpe_block".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1028 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    74u32,
+                    c"acpi_update_all_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1066 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    993u32,
+                    c"acpi_remove_gpe_block".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_TRACE_EXIT__1068 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(403i32 as $type, c"acpi_setup_gpe_for_wake".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    902u32,
+                    c"acpi_install_gpe_block".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000004u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1099 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(968i32 as $type, c"acpi_install_gpe_block".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 4i32 as $type, _param) };
-return _param;
+const ACPI_TYPE_DEVICE: i32 = 0x06i32;
+
+macro_rules! AE_ALREADY_EXISTS {
+    () => {
+        EXCEP_ENV!(0x0007i32)
+    };
 }
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
 }
-};
+
+macro_rules! AE_NOT_EXIST {
+    () => {
+        EXCEP_ENV!(0x0006i32)
+    };
+}
+
+macro_rules! AE_NO_HANDLER {
+    () => {
+        EXCEP_ENV!(0x001ai32)
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+macro_rules! AE_NULL_OBJECT {
+    () => {
+        EXCEP_ENV!(0x0009i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! AE_TYPE {
+    () => {
+        EXCEP_ENV!(0x0008i32)
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
+}
+
+macro_rules! X86_EFLAGS_IF {
+    () => {
+        _BITUL!(9i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2407,296 +2869,300 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
-macro_rules! acpi_ut_create_internal_object__3 {
-($t:expr) => {
-unsafe { acpi_ut_create_internal_object_dbg(core::ptr::addr_of!(_acpi_module_name) as *const u8, 944u32, 4u32, ($t) as u32) }
-};
+macro_rules! acpi_ut_create_internal_object__28 {
+    ($t:expr) => {
+        unsafe {
+            acpi_ut_create_internal_object_dbg(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                944u32,
+                0x00000004u32,
+                ($t) as u32,
+            )
+        }
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
-macro_rules! return_ACPI_STATUS__34 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__966!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__55 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__426!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__21 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__939!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__74 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__486!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__202 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__220!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__27 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__569!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__208 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__839!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__246 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1068!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__31 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__631!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__274 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__286!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__279 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__442!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__32 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__781!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__307 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__882!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__346 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__358!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__77 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__482!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__367 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__635!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__370 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__404!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__106 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__229!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__380 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__502!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__398 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__21!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__129 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__801!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__497 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__308!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__544 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__773!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__139 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__795!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__549 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__162!(u32, $status);
+macro_rules! return_ACPI_STATUS__176 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__890!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__188 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__231!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__200 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__989!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__379 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1066!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__423 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__47!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__570 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__13!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__580 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__345!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__607 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__318!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__622 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__839!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_ACPI_STATUS__625 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__577!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__661 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__967!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__944!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__665 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__143!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__669 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__259!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__784 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1068!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__695 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__301!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__755 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__518!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__810 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__549!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__759 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__686!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__817 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__890!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__850 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__751!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__834 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__677!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__879 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__768!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__865 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__296!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__921 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__537!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__1027 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1099!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__923 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__987!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1033 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1043!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__1061 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__675!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__937 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__289!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1102 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__86!(u32, $status);
+macro_rules! return_ACPI_STATUS__963 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1028!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__970 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__487!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__972 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__364!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__981 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__806!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1007 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__381!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1012 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__478!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1020 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__183!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1101 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__667!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2725,9 +3191,20 @@ unsafe extern "C" {
     fn acpi_hw_enable_all_runtime_gpes() -> u32;
     fn acpi_hw_check_all_gpes(arg0: *mut (), arg1: u32) -> u8;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_remove_reference(arg0: *mut acpi_operand_object);
-    fn acpi_ut_create_internal_object_dbg(arg0: *const u8, arg1: u32, arg2: u32, arg3: u32) -> *mut acpi_operand_object;
+    fn acpi_ut_create_internal_object_dbg(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+    ) -> *mut acpi_operand_object;
     fn acpi_ut_acquire_mutex(arg0: u32) -> u32;
     fn acpi_ut_release_mutex(arg0: u32) -> u32;
     fn acpi_ev_gpe_detect(arg0: *mut acpi_gpe_xrupt_info) -> u32;
@@ -2736,14 +3213,43 @@ unsafe extern "C" {
     fn acpi_ev_remove_gpe_reference(arg0: *mut acpi_gpe_event_info) -> u32;
     fn acpi_ev_get_gpe_event_info(arg0: *mut (), arg1: u32) -> *mut acpi_gpe_event_info;
     fn acpi_ev_finish_gpe(arg0: *mut acpi_gpe_event_info) -> u32;
-    fn acpi_ev_detect_gpe(arg0: *mut acpi_namespace_node, arg1: *mut acpi_gpe_event_info, arg2: u32) -> u32;
-    fn acpi_ev_create_gpe_block(arg0: *mut acpi_namespace_node, arg1: u64, arg2: u8, arg3: u32, arg4: u16, arg5: u32, arg6: *mut *mut acpi_gpe_block_info) -> u32;
-    fn acpi_ev_initialize_gpe_block(arg0: *mut acpi_gpe_xrupt_info, arg1: *mut acpi_gpe_block_info, arg2: *mut ()) -> u32;
+    fn acpi_ev_detect_gpe(
+        arg0: *mut acpi_namespace_node,
+        arg1: *mut acpi_gpe_event_info,
+        arg2: u32,
+    ) -> u32;
+    fn acpi_ev_create_gpe_block(
+        arg0: *mut acpi_namespace_node,
+        arg1: u64,
+        arg2: u8,
+        arg3: u32,
+        arg4: u16,
+        arg5: u32,
+        arg6: *mut *mut acpi_gpe_block_info,
+    ) -> u32;
+    fn acpi_ev_initialize_gpe_block(
+        arg0: *mut acpi_gpe_xrupt_info,
+        arg1: *mut acpi_gpe_block_info,
+        arg2: *mut (),
+    ) -> u32;
     fn acpi_ev_delete_gpe_block(arg0: *mut acpi_gpe_block_info) -> u32;
-    fn acpi_ev_walk_gpe_list(arg0: Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>, arg1: *mut ()) -> u32;
-    fn acpi_ev_get_gpe_device(arg0: *mut acpi_gpe_xrupt_info, arg1: *mut acpi_gpe_block_info, arg2: *mut ()) -> u32;
-    fn acpi_ns_attach_object(arg0: *mut acpi_namespace_node, arg1: *mut acpi_operand_object, arg2: u32) -> u32;
-    fn acpi_ns_get_attached_object(arg0: *mut acpi_namespace_node) -> *mut acpi_operand_object;
+    fn acpi_ev_walk_gpe_list(
+        arg0: Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>,
+        arg1: *mut (),
+    ) -> u32;
+    fn acpi_ev_get_gpe_device(
+        arg0: *mut acpi_gpe_xrupt_info,
+        arg1: *mut acpi_gpe_block_info,
+        arg2: *mut (),
+    ) -> u32;
+    fn acpi_ns_attach_object(
+        arg0: *mut acpi_namespace_node,
+        arg1: *mut acpi_operand_object,
+        arg2: u32,
+    ) -> u32;
+    fn acpi_ns_get_attached_object(
+        arg0: *mut acpi_namespace_node,
+    ) -> *mut acpi_operand_object;
     fn acpi_ns_validate_handle(arg0: *mut ()) -> *mut acpi_namespace_node;
 }
 
@@ -2754,17 +3260,15 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2781,28 +3285,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2810,20 +3311,20 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[inline(always)]
 fn native_save_fl() -> u64 {
-let mut flags: u64 = 0;
-// "=rm" is safe here, because "pop" adjusts the stack before
-// it evaluates its effective address -- this is part of the
-// documented behavior of the "pop" instruction.
-unsafe {
-let __t0: u64;
-core::arch::asm!("# __raw_save_flags\n\tpushf ; pop {0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-flags = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-// no input
-flags
+    let mut flags: u64 = 0;
+    // "=rm" is safe here, because "pop" adjusts the stack before
+    // it evaluates its effective address -- this is part of the
+    // documented behavior of the "pop" instruction.
+    unsafe {
+        core::arch::asm!(
+            "# __raw_save_flags\n\tpushf ; pop {0:r}",
+            lateout(reg) flags,
+            options(nostack, att_syntax),
+        );
+    } // no input
+    flags
 }
 
 #[repr(C)]
@@ -2832,15 +3333,14 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[inline(always)]
 fn arch_local_save_flags() -> u64 {
-native_save_fl()
+    native_save_fl()
 }
 
 #[inline(always)]
 fn arch_irqs_disabled_flags(flags: u64) -> i32 {
-(flags & _BITUL!(9i32) == 0) as i32
+    (flags & X86_EFLAGS_IF!() == 0) as i32
 }
 
 #[repr(C)]
@@ -2849,12 +3349,9 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2866,14 +3363,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2882,16 +3377,13 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2899,149 +3391,162 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C, packed)]
@@ -3054,7 +3559,6 @@ struct acpi_generic_address {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_name_union {
@@ -3062,12 +3566,10 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 fn acpi_os_free(memory: *mut ()) {
-unsafe { kfree(memory as *const ()) };
+    unsafe { kfree(memory as *const ()) };
 }
 
-// Data for ACPI events
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_namespace_node {
@@ -3082,7 +3584,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -3093,14 +3594,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3109,7 +3608,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3122,14 +3620,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3142,7 +3638,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3161,7 +3656,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -3170,7 +3664,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3181,6 +3674,14 @@ struct acpi_gpe_device_info {
     gpe_device: *mut acpi_namespace_node,
 }
 
+impl acpi_gpe_device_info {
+    const ZERO: Self = Self {
+        index: 0u32,
+        next_block_base_index: 0u32,
+        status: 0u32,
+        gpe_device: core::ptr::null_mut(),
+    };
+}
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -3193,7 +3694,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -3204,7 +3704,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3222,7 +3721,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -3238,7 +3736,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -3249,7 +3746,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3266,7 +3762,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -3281,7 +3776,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -3293,14 +3787,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3316,7 +3808,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -3331,7 +3822,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -3344,7 +3834,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -3355,7 +3844,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -3396,7 +3884,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -3418,7 +3905,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3464,7 +3950,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -3472,7 +3957,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3489,7 +3973,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -3504,7 +3987,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -3517,14 +3999,12 @@ struct acpi_object_integer {
     value: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -3542,7 +4022,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -3557,7 +4036,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3574,7 +4052,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -3585,7 +4062,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3606,7 +4082,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -3623,7 +4098,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3645,7 +4119,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -3661,7 +4134,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -3674,7 +4146,6 @@ struct acpi_object_device {
     handler: *mut acpi_operand_object,
     gpe_block: *mut acpi_gpe_block_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3689,7 +4160,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3706,7 +4176,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -3718,7 +4187,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -3752,7 +4220,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -3777,7 +4244,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -3798,7 +4264,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3821,6 +4286,31 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_HIGH_BIT: u32 = 5;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3843,7 +4333,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -3858,7 +4347,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3879,7 +4367,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -3899,7 +4386,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -3915,7 +4401,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -3928,7 +4413,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -3939,7 +4423,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3971,7 +4454,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4030,8 +4512,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 8] = [101, 118, 120, 102, 103, 112, 101, 0];
+static _acpi_module_name: [u8; 8] = *b"evxfgpe\0";
 
 // FUNCTION:    acpi_update_all_gpes
 //
@@ -4053,37 +4534,43 @@ static _acpi_module_name: [u8; 8] = [101, 118, 120, 102, 103, 112, 101, 0];
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_update_all_gpes")]
 extern "C" fn acpi_update_all_gpes() -> u32 {
-let mut is_polling_needed: u8 = unsafe { core::mem::zeroed() };
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-is_polling_needed = false as u8;
-ACPI_FUNCTION_TRACE__175!();
-*__slate_slot_1 = acpi_ut_acquire_mutex(3u32);
-if ACPI_FAILURE!(*__slate_slot_1) != 0 {
-return_ACPI_STATUS__695!(*__slate_slot_1);
-}
-if acpi_gbl_all_gpes_initialized == 0 {
-*__slate_slot_1 = acpi_ev_walk_gpe_list(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>>(acpi_ev_initialize_gpe_block as *const ()) }, core::ptr::addr_of_mut!(is_polling_needed) as *mut ());
-if ACPI_SUCCESS!(*__slate_slot_1) {
-acpi_gbl_all_gpes_initialized = true as u8;
-}
-}
-acpi_ut_release_mutex(3u32);
-if is_polling_needed != 0 && acpi_gbl_all_gpes_initialized != 0 {
-// Poll GPEs to handle already triggered events
-acpi_ev_gpe_detect(acpi_gbl_gpe_xrupt_list_head);
-}
-return_ACPI_STATUS__34!(*__slate_slot_1);
-}
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    let mut is_polling_needed: u8 = false as u8;
+    ACPI_FUNCTION_TRACE__191!();
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_EVENTS as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__1020!(status);
+    }
+    if (unsafe { acpi_gbl_all_gpes_initialized }) == 0 {
+        status = unsafe {
+            acpi_ev_walk_gpe_list(
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>>(
+                    acpi_ev_initialize_gpe_block as *const (),
+                ),
+                core::ptr::addr_of_mut!(is_polling_needed) as *mut (),
+            )
+        };
+        if ACPI_SUCCESS!(status) {
+            unsafe {
+                acpi_gbl_all_gpes_initialized = true as u8;
+            }
+        }
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_EVENTS as u32) };
+    if is_polling_needed != 0 && (unsafe { acpi_gbl_all_gpes_initialized }) != 0 {
+        // Poll GPEs to handle already triggered events
+        unsafe { acpi_ev_gpe_detect(acpi_gbl_gpe_xrupt_list_head) };
+    }
+    return_ACPI_STATUS__963!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_update_all_gpes_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(Some(acpi_update_all_gpes)) };
+static mut __UNIQUE_ID_addressable_acpi_update_all_gpes_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(
+        Some(acpi_update_all_gpes),
+    )
+};
 
 /// FUNCTION:    acpi_enable_gpe_cond
 ///
@@ -4099,43 +4586,58 @@ static mut __UNIQUE_ID_addressable_acpi_update_all_gpes_210: *mut () = unsafe { 
 ///              reference, the GPE is hardware-enabled.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_enable_gpe_cond")]
-extern "C" fn acpi_enable_gpe_cond(gpe_device: *mut (), gpe_number: u32, mut dispatch_type: u8) -> u32 {
-let mut status: u32 = EXCEP_PGM!(1i32);
-let mut flags: u64 = 0;
-ACPI_FUNCTION_TRACE__69!();
-flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
-// Ensure that we have a valid GPE number and that the dispatch type of
-// the GPE matches the supplied one (or it is not ACPI_GPE_DISPATCH_NONE
-// if the supplied one is ACPI_GPE_DISPATCH_MASK).
-let gpe_event_info: *mut acpi_gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
-if !gpe_event_info.is_null() {
-if (dispatch_type as i32) == 7 {
-dispatch_type = ACPI_GPE_DISPATCH_TYPE!(unsafe { (*gpe_event_info).flags });
-} else {
-if (dispatch_type as i32) != (ACPI_GPE_DISPATCH_TYPE!(unsafe { (*gpe_event_info).flags }) as i32) {
-dispatch_type = 0;
-}
-}
-if (dispatch_type as i32) != 0 {
-status = unsafe { acpi_ev_add_gpe_reference(gpe_event_info, true as u8) };
-if ACPI_SUCCESS!(status) && ACPI_GPE_IS_POLLING_NEEDED!(gpe_event_info) {
-// Poll edge-triggered GPEs to handle existing events
-unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
-unsafe { acpi_ev_detect_gpe(gpe_device as *mut acpi_namespace_node, gpe_event_info, gpe_number) };
-flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
-}
-} else {
-status = EXCEP_ENV!(26i32);
-}
-}
-unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
-return_ACPI_STATUS__544!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_enable_gpe_cond(
+    gpe_device: *mut (),
+    gpe_number: u32,
+    mut dispatch_type: u8,
+) -> u32 {
+    let mut status: u32 = AE_BAD_PARAMETER!();
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut flags: u64 = 0;
+    ACPI_FUNCTION_TRACE__221!();
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    // Ensure that we have a valid GPE number and that the dispatch type of
+    // the GPE matches the supplied one (or it is not ACPI_GPE_DISPATCH_NONE
+    // if the supplied one is ACPI_GPE_DISPATCH_MASK).
+    gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
+    if !::slate_support::opaque_is_null(gpe_event_info) {
+        if (dispatch_type as i32) == (ACPI_GPE_DISPATCH_MASK as i32) {
+            dispatch_type = unsafe { ACPI_GPE_DISPATCH_TYPE!((*gpe_event_info).flags) };
+        } else {
+            if (dispatch_type as i32)
+                != unsafe { ACPI_GPE_DISPATCH_TYPE!((*gpe_event_info).flags) as i32 } {
+                dispatch_type = ACPI_GPE_DISPATCH_NONE;
+            }
+        }
+        if (dispatch_type as i32) != (ACPI_GPE_DISPATCH_NONE as i32) {
+            status = unsafe { acpi_ev_add_gpe_reference(gpe_event_info, true as u8) };
+            if ACPI_SUCCESS!(status) && ACPI_GPE_IS_POLLING_NEEDED!(gpe_event_info) {
+                // Poll edge-triggered GPEs to handle existing events
+                unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+                unsafe {
+                    acpi_ev_detect_gpe(
+                        gpe_device as *mut acpi_namespace_node,
+                        gpe_event_info,
+                        gpe_number,
+                    )
+                };
+                flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+            }
+        } else {
+            status = AE_NO_HANDLER!();
+        }
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    return_ACPI_STATUS__21!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_enable_gpe_cond_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, u8) -> u32>, *mut ()>(Some(acpi_enable_gpe_cond)) };
+static mut __UNIQUE_ID_addressable_acpi_enable_gpe_cond_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, u8) -> u32>, *mut ()>(
+        Some(acpi_enable_gpe_cond),
+    )
+};
 
 /// FUNCTION:    acpi_enable_gpe
 ///
@@ -4149,15 +4651,19 @@ static mut __UNIQUE_ID_addressable_acpi_enable_gpe_cond_211: *mut () = unsafe { 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_enable_gpe")]
 extern "C" fn acpi_enable_gpe(gpe_device: *mut (), gpe_number: u32) -> u32 {
-// Ensure that there is some way of handling the GPE (handler or a GPE
-// method). In other words, we won't allow a valid GPE to be enabled if
-// there is no way to handle it.
-acpi_enable_gpe_cond(gpe_device, gpe_number, 7u8)
+    // Ensure that there is some way of handling the GPE (handler or a GPE
+    // method). In other words, we won't allow a valid GPE to be enabled if
+    // there is no way to handle it.
+    acpi_enable_gpe_cond(gpe_device, gpe_number, ACPI_GPE_DISPATCH_MASK)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_enable_gpe_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(Some(acpi_enable_gpe)) };
+static mut __UNIQUE_ID_addressable_acpi_enable_gpe_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(
+        Some(acpi_enable_gpe),
+    )
+};
 
 // FUNCTION:    acpi_disable_gpe
 //
@@ -4172,23 +4678,27 @@ static mut __UNIQUE_ID_addressable_acpi_enable_gpe_212: *mut () = unsafe { core:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_disable_gpe")]
 extern "C" fn acpi_disable_gpe(gpe_device: *mut (), gpe_number: u32) -> u32 {
-let mut status: u32 = EXCEP_PGM!(1i32);
-let mut flags: u64 = 0;
-ACPI_FUNCTION_TRACE__219!();
-flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
-// Ensure that we have a valid GPE number
-let gpe_event_info: *mut acpi_gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
-if !gpe_event_info.is_null() {
-status = unsafe { acpi_ev_remove_gpe_reference(gpe_event_info) };
-}
-unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
-return_ACPI_STATUS__1033!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = AE_BAD_PARAMETER!();
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut flags: u64 = 0;
+    ACPI_FUNCTION_TRACE__137!();
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    // Ensure that we have a valid GPE number
+    gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
+    if !::slate_support::opaque_is_null(gpe_event_info) {
+        status = unsafe { acpi_ev_remove_gpe_reference(gpe_event_info) };
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    return_ACPI_STATUS__32!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_disable_gpe_213: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(Some(acpi_disable_gpe)) };
+static mut __UNIQUE_ID_addressable_acpi_disable_gpe_213: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(
+        Some(acpi_disable_gpe),
+    )
+};
 
 /// FUNCTION:    acpi_set_gpe
 ///
@@ -4217,49 +4727,50 @@ static mut __UNIQUE_ID_addressable_acpi_disable_gpe_213: *mut () = unsafe { core
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_set_gpe")]
 extern "C" fn acpi_set_gpe(gpe_device: *mut (), gpe_number: u32, action: u8) -> u32 {
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut gpe_event_info: core::mem::MaybeUninit<*mut acpi_gpe_event_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_gpe_event_info = core::ptr::addr_of_mut!(gpe_event_info) as *mut *mut acpi_gpe_event_info;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE__29!();
-*__slate_slot_0 = acpi_os_acquire_lock(acpi_gbl_gpe_lock);
-// Ensure that we have a valid GPE number
-*__slate_slot_2 = acpi_ev_get_gpe_event_info(gpe_device, gpe_number);
-if (*__slate_slot_2).is_null() {
-*__slate_slot_1 = EXCEP_PGM!(1i32);
-} else {
-// Perform the action
-let __t0: i32 = action as i32;
-if __t0 == 0 {
-*__slate_slot_1 = acpi_hw_low_set_gpe(*__slate_slot_2, 0u32);
-(*(*__slate_slot_2)).disable_for_dispatch = false as u8;
-} else {
-if __t0 == 1 {
-*__slate_slot_1 = acpi_hw_low_set_gpe(*__slate_slot_2, 1u32);
-(*(*__slate_slot_2)).disable_for_dispatch = true as u8;
-} else {
-*__slate_slot_1 = EXCEP_PGM!(1i32);
-}
-}
-}
-acpi_os_release_lock(acpi_gbl_gpe_lock, *__slate_slot_0);
-return_ACPI_STATUS__307!(*__slate_slot_1);
-}
-unsafe { core::mem::zeroed() }
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    let mut flags: u64 = 0;
+    ACPI_FUNCTION_TRACE__26!();
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    // Ensure that we have a valid GPE number
+    gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
+    if ::slate_support::opaque_is_null(gpe_event_info) {
+        status = AE_BAD_PARAMETER!();
+    } else {
+        // Perform the action
+        match action as i32 {
+            0 => {
+                status = unsafe {
+                    acpi_hw_low_set_gpe(gpe_event_info, ACPI_GPE_ENABLE as u32)
+                };
+                unsafe {
+                    (*gpe_event_info).disable_for_dispatch = false as u8;
+                }
+            }
+            1 => {
+                status = unsafe {
+                    acpi_hw_low_set_gpe(gpe_event_info, ACPI_GPE_DISABLE as u32)
+                };
+                unsafe {
+                    (*gpe_event_info).disable_for_dispatch = true as u8;
+                }
+            }
+            _ => {
+                status = AE_BAD_PARAMETER!();
+            }
+        }
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    return_ACPI_STATUS__970!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_set_gpe_214: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, u8) -> u32>, *mut ()>(Some(acpi_set_gpe)) };
+static mut __UNIQUE_ID_addressable_acpi_set_gpe_214: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, u8) -> u32>, *mut ()>(
+        Some(acpi_set_gpe),
+    )
+};
 
 /// FUNCTION:    acpi_mask_gpe
 ///
@@ -4274,39 +4785,54 @@ static mut __UNIQUE_ID_addressable_acpi_set_gpe_214: *mut () = unsafe { core::me
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_mask_gpe")]
 extern "C" fn acpi_mask_gpe(gpe_device: *mut (), gpe_number: u32, is_masked: u8) -> u32 {
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut gpe_event_info: core::mem::MaybeUninit<*mut acpi_gpe_event_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_gpe_event_info = core::ptr::addr_of_mut!(gpe_event_info) as *mut *mut acpi_gpe_event_info;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE__60!();
-*__slate_slot_0 = acpi_os_acquire_lock(acpi_gbl_gpe_lock);
-// Ensure that we have a valid GPE number
-*__slate_slot_2 = acpi_ev_get_gpe_event_info(gpe_device, gpe_number);
-if (*__slate_slot_2).is_null() {
-*__slate_slot_1 = EXCEP_PGM!(1i32);
-} else {
-*__slate_slot_1 = acpi_ev_mask_gpe(*__slate_slot_2, is_masked);
-}
-acpi_os_release_lock(acpi_gbl_gpe_lock, *__slate_slot_0);
-return_ACPI_STATUS__208!(*__slate_slot_1);
-}
-unsafe { core::mem::zeroed() }
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    let mut flags: u64 = 0;
+    ACPI_FUNCTION_TRACE__243!();
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    // Ensure that we have a valid GPE number
+    gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
+    if ::slate_support::opaque_is_null(gpe_event_info) {
+        status = AE_BAD_PARAMETER!();
+    } else {
+        status = unsafe { acpi_ev_mask_gpe(gpe_event_info, is_masked) };
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    return_ACPI_STATUS__850!(status);
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_update_all_gpes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enable_gpe_cond: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enable_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_disable_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_set_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_mask_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_mark_gpe_for_wake: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_setup_gpe_for_wake: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_set_gpe_wake_mask: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_clear_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_gpe_status: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dispatch_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_finish_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_disable_all_gpes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enable_all_runtime_gpes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enable_all_wakeup_gpes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_any_gpe_status_set: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_install_gpe_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_remove_gpe_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_gpe_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous", sym acpi_update_all_gpes, sym acpi_enable_gpe_cond, sym acpi_enable_gpe, sym acpi_disable_gpe, sym acpi_set_gpe, sym acpi_mask_gpe, sym acpi_mark_gpe_for_wake, sym acpi_setup_gpe_for_wake, sym acpi_set_gpe_wake_mask, sym acpi_clear_gpe, sym acpi_get_gpe_status, sym acpi_dispatch_gpe, sym acpi_finish_gpe, sym acpi_disable_all_gpes, sym acpi_enable_all_runtime_gpes, sym acpi_enable_all_wakeup_gpes, sym acpi_any_gpe_status_set, sym acpi_install_gpe_block, sym acpi_remove_gpe_block, sym acpi_get_gpe_device, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_update_all_gpes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enable_gpe_cond: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enable_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_disable_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_set_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_mask_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_mark_gpe_for_wake: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_setup_gpe_for_wake: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_set_gpe_wake_mask: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_clear_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_gpe_status: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dispatch_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_finish_gpe: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {12} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_disable_all_gpes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {13} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enable_all_runtime_gpes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {14} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enable_all_wakeup_gpes: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {15} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_any_gpe_status_set: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {16} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_install_gpe_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {17} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_remove_gpe_block: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {18} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_gpe_device: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {19} ; .previous",
+    sym acpi_update_all_gpes,
+    sym acpi_enable_gpe_cond,
+    sym acpi_enable_gpe,
+    sym acpi_disable_gpe,
+    sym acpi_set_gpe,
+    sym acpi_mask_gpe,
+    sym acpi_mark_gpe_for_wake,
+    sym acpi_setup_gpe_for_wake,
+    sym acpi_set_gpe_wake_mask,
+    sym acpi_clear_gpe,
+    sym acpi_get_gpe_status,
+    sym acpi_dispatch_gpe,
+    sym acpi_finish_gpe,
+    sym acpi_disable_all_gpes,
+    sym acpi_enable_all_runtime_gpes,
+    sym acpi_enable_all_wakeup_gpes,
+    sym acpi_any_gpe_status_set,
+    sym acpi_install_gpe_block,
+    sym acpi_remove_gpe_block,
+    sym acpi_get_gpe_device,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_mask_gpe_215: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, u8) -> u32>, *mut ()>(Some(acpi_mask_gpe)) };
+static mut __UNIQUE_ID_addressable_acpi_mask_gpe_215: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, u8) -> u32>, *mut ()>(
+        Some(acpi_mask_gpe),
+    )
+};
 
 /// FUNCTION:    acpi_mark_gpe_for_wake
 ///
@@ -4327,27 +4853,32 @@ static mut __UNIQUE_ID_addressable_acpi_mask_gpe_215: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_mark_gpe_for_wake")]
 extern "C" fn acpi_mark_gpe_for_wake(gpe_device: *mut (), gpe_number: u32) -> u32 {
-let mut status: u32 = EXCEP_PGM!(1i32);
-let mut flags: u64 = 0;
-ACPI_FUNCTION_TRACE__273!();
-flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
-// Ensure that we have a valid GPE number
-let gpe_event_info: *mut acpi_gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
-if !gpe_event_info.is_null() {
-// Mark the GPE as a possible wake event
-unsafe {
-(*gpe_event_info).flags = (((*gpe_event_info).flags as i32) | 16) as u8;
-}
-status = 0;
-}
-unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
-return_ACPI_STATUS__279!(status);
-unsafe { core::mem::zeroed() }
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut status: u32 = AE_BAD_PARAMETER!();
+    let mut flags: u64 = 0;
+    ACPI_FUNCTION_TRACE__155!();
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    // Ensure that we have a valid GPE number
+    gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
+    if !::slate_support::opaque_is_null(gpe_event_info) {
+        // Mark the GPE as a possible wake event
+        unsafe {
+            (*gpe_event_info).flags = (((*gpe_event_info).flags as i32)
+                | (ACPI_GPE_CAN_WAKE as i32)) as u8;
+        }
+        status = AE_OK;
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    return_ACPI_STATUS__31!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_mark_gpe_for_wake_216: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(Some(acpi_mark_gpe_for_wake)) };
+static mut __UNIQUE_ID_addressable_acpi_mark_gpe_for_wake_216: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(
+        Some(acpi_mark_gpe_for_wake),
+    )
+};
 
 /// FUNCTION:    acpi_setup_gpe_for_wake
 ///
@@ -4365,212 +4896,194 @@ static mut __UNIQUE_ID_addressable_acpi_mark_gpe_for_wake_216: *mut () = unsafe 
 ///              wake_device.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_setup_gpe_for_wake")]
-extern "C" fn acpi_setup_gpe_for_wake(wake_device: *mut (), gpe_device: *mut (), gpe_number: u32) -> u32 {
-let mut __slate_compound_36: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_38: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __dummy2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u64 = core::ptr::addr_of_mut!(__dummy2) as *mut u64;
-let mut __dummy: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(__dummy) as *mut u64;
-let mut __dummy2_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u64 = core::ptr::addr_of_mut!(__dummy2_1) as *mut u64;
-let mut __dummy_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u64 = core::ptr::addr_of_mut!(__dummy_1) as *mut u64;
-let mut _flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u64 = core::ptr::addr_of_mut!(_flags) as *mut u64;
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut __dummy2_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u64 = core::ptr::addr_of_mut!(__dummy2_2) as *mut u64;
-let mut __dummy_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u64 = core::ptr::addr_of_mut!(__dummy_2) as *mut u64;
-let mut __dummy2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut u64 = core::ptr::addr_of_mut!(__dummy2) as *mut u64;
-let mut __dummy: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut u64 = core::ptr::addr_of_mut!(__dummy) as *mut u64;
-let mut _flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut u64 = core::ptr::addr_of_mut!(_flags) as *mut u64;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut new_notify: core::mem::MaybeUninit<*mut acpi_gpe_notify_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut *mut acpi_gpe_notify_info = core::ptr::addr_of_mut!(new_notify) as *mut *mut acpi_gpe_notify_info;
-let mut notify: core::mem::MaybeUninit<*mut acpi_gpe_notify_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut *mut acpi_gpe_notify_info = core::ptr::addr_of_mut!(notify) as *mut *mut acpi_gpe_notify_info;
-let mut device_node: core::mem::MaybeUninit<*mut acpi_namespace_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut *mut acpi_namespace_node = core::ptr::addr_of_mut!(device_node) as *mut *mut acpi_namespace_node;
-let mut gpe_event_info: core::mem::MaybeUninit<*mut acpi_gpe_event_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_32: *mut *mut acpi_gpe_event_info = core::ptr::addr_of_mut!(gpe_event_info) as *mut *mut acpi_gpe_event_info;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_33: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-{
-let __slate_auto_bytes_8 = __slate_slot_33 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_32 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_10 = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_11 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_12 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE__215!();
-// Parameter Validation
-if wake_device.is_null() {
-// By forcing wake_device to be valid, we automatically enable the
-// implicit notify feature on all hosts.
-return_ACPI_STATUS__246!(EXCEP_PGM!(1i32));
-}
-}
-// Handle root object case
-if wake_device == ACPI_TO_POINTER!(18446744073709551615u64) {
-*__slate_slot_31 = acpi_gbl_root_node;
-} else {
-*__slate_slot_31 = ACPI_CAST_PTR!(acpi_namespace_node, wake_device);
-}
-// Validate wake_device is of type Device
-if ((*(*__slate_slot_31)).r#type as i32) != 6 {
-return_ACPI_STATUS__202!(EXCEP_PGM!(1i32));
-}
-let __slate_auto_bytes_7 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes_2 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-*__slate_slot_15 = core::ptr::null_mut::<alloc_tag>();
-let __slate_auto_bytes_3 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-loop {
-let __slate_auto_bytes_1 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_11) == core::ptr::addr_of_mut!(*__slate_slot_10);
-*__slate_slot_13 = arch_local_save_flags();
-if true {
-break;
-}
-}
-let __slate_auto_bytes_13 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_7) == core::ptr::addr_of_mut!(*__slate_slot_6);
-let __v9: i32 = arch_irqs_disabled_flags(*__slate_slot_13);
-let __v14: i32 = __v9;
-*__slate_slot_25 = _kzalloc_noprof(core::mem::size_of::<acpi_gpe_notify_info>() as u64, if __v14 != 0 { 2080u32 } else { 3264u32 }, *{
-__slate_compound_36 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_36)
-});
-alloc_tag_restore!();
-} else {
-let __slate_auto_bytes_6 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-loop {
-let __slate_auto_bytes_5 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_21) == core::ptr::addr_of_mut!(*__slate_slot_20);
-*__slate_slot_23 = arch_local_save_flags();
-if true {
-break;
-}
-}
-let __slate_auto_bytes_4 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_17) == core::ptr::addr_of_mut!(*__slate_slot_16);
-let __v19: i32 = arch_irqs_disabled_flags(*__slate_slot_23);
-let __v24: i32 = __v19;
-*__slate_slot_25 = _kzalloc_noprof(core::mem::size_of::<acpi_gpe_notify_info>() as u64, if __v24 != 0 { 2080u32 } else { 3264u32 }, *{
-__slate_compound_38 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_38)
-});
-}
-let __v26: *mut () = *__slate_slot_25;
-// Allocate a new notify object up front, in case it is needed.
-// Memory allocation while holding a spinlock is a big no-no
-// on some hosts.
-*__slate_slot_29 = __v26 as *mut acpi_gpe_notify_info;
-if (*__slate_slot_29).is_null() {
-return_ACPI_STATUS__625!(EXCEP_ENV!(4i32));
-}
-'__join_2: {
-*__slate_slot_28 = acpi_os_acquire_lock(acpi_gbl_gpe_lock);
-// Ensure that we have a valid GPE number
-*__slate_slot_32 = acpi_ev_get_gpe_event_info(gpe_device, gpe_number);
-if (*__slate_slot_32).is_null() {
-*__slate_slot_33 = EXCEP_PGM!(1i32);
-} else {
-// If there is no method or handler for this GPE, then the
-// wake_device will be notified whenever this GPE fires. This is
-// known as an "implicit notify". Note: The GPE is assumed to be
-// level-triggered (for windows compatibility).
-if (ACPI_GPE_DISPATCH_TYPE!(unsafe { (*(*__slate_slot_32)).flags }) as i32) == 0 {
-// This is the first device for implicit notify on this GPE.
-// Just set the flags here, and enter the NOTIFY block below.
-(*(*__slate_slot_32)).flags = 11u8;
-} else {
-if ((*(*__slate_slot_32)).flags as i32) & 32 != 0 {
-// A reference to this GPE has been added during the GPE block
-// initialization, so drop it now to prevent the GPE from being
-// permanently enabled and clear its ACPI_GPE_AUTO_ENABLED flag.
-acpi_ev_remove_gpe_reference(*__slate_slot_32);
-let __v5: *mut acpi_gpe_event_info = *__slate_slot_32;
-let __v3: u8 = (((*__v5).flags as i32) & !32) as u8;
-(*__v5).flags = __v3;
-}
-}
-'__join_3: {
-// If we already have an implicit notify on this GPE, add
-// this device to the notify list.
-if (ACPI_GPE_DISPATCH_TYPE!(unsafe { (*(*__slate_slot_32)).flags }) as i32) == 3 {
-// Ensure that the device is not already in the list
-*__slate_slot_30 = (*(*__slate_slot_32)).dispatch.notify_list;
-'__join_7: {
-while !(*__slate_slot_30).is_null() {
-if (*(*__slate_slot_30)).device_node == *__slate_slot_31 {
-break '__join_7;
-} else {
-*__slate_slot_30 = (*(*__slate_slot_30)).next;
-}
-}
-// Add this device to the notify list for this GPE
-(*(*__slate_slot_29)).device_node = *__slate_slot_31;
-(*(*__slate_slot_29)).next = (*(*__slate_slot_32)).dispatch.notify_list;
-(*(*__slate_slot_32)).dispatch.notify_list = *__slate_slot_29;
-*__slate_slot_29 = core::ptr::null_mut::<acpi_gpe_notify_info>();
-break '__join_3;
-}
-*__slate_slot_33 = EXCEP_ENV!(7i32);
-break '__join_2;
-}
-}
-// Mark the GPE as a possible wake event
-let __v2: *mut acpi_gpe_event_info = *__slate_slot_32;
-(*__v2).flags = (((*__v2).flags as i32) | 16) as u8;
-*__slate_slot_33 = 0;
-}
-}
-acpi_os_release_lock(acpi_gbl_gpe_lock, *__slate_slot_28);
-// Delete the notify object if it was not used above
-if !(*__slate_slot_29).is_null() {
-ACPI_FREE!(*__slate_slot_29);
-}
-return_ACPI_STATUS__55!(*__slate_slot_33);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_setup_gpe_for_wake(
+    wake_device: *mut (),
+    gpe_device: *mut (),
+    gpe_number: u32,
+) -> u32 {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut status: u32 = 0;
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut device_node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut notify: *mut acpi_gpe_notify_info = core::ptr::null_mut();
+    let mut new_notify: *mut acpi_gpe_notify_info = core::ptr::null_mut();
+    let mut flags: u64 = 0;
+    ACPI_FUNCTION_TRACE__75!();
+    // Parameter Validation
+    if ::slate_support::opaque_is_null(wake_device) {
+        // By forcing wake_device to be valid, we automatically enable the
+        // implicit notify feature on all hosts.
+        return_ACPI_STATUS__972!(AE_BAD_PARAMETER!());
+    }
+    // Handle root object case
+    if wake_device == ACPI_TO_POINTER!(!(0i32 as u64)) {
+        device_node = unsafe { acpi_gbl_root_node };
+    } else {
+        device_node = ACPI_CAST_PTR!(acpi_namespace_node, wake_device);
+    }
+    // Validate wake_device is of type Device
+    if (unsafe { (*device_node).r#type as i32 }) != ACPI_TYPE_DEVICE {
+        return_ACPI_STATUS__937!(AE_BAD_PARAMETER!());
+    }
+    // Allocate a new notify object up front, in case it is needed.
+    // Memory allocation while holding a spinlock is a big no-no
+    // on some hosts.
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        let mut __v2: i32;
+        let mut _flags: u64 = 0;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        _flags = arch_local_save_flags();
+        let mut __v3: i32;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v3 = arch_irqs_disabled_flags(_flags);
+        __v2 = __v3;
+        _res = _kzalloc_noprof(
+            core::mem::size_of::<acpi_gpe_notify_info>() as u64,
+            if __v2 != 0 {
+                ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            } else {
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+            },
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        let mut __v5: i32;
+        let mut _flags: u64 = 0;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        _flags = arch_local_save_flags();
+        let mut __v6: i32;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v6 = arch_irqs_disabled_flags(_flags);
+        __v5 = __v6;
+        _res = _kzalloc_noprof(
+            core::mem::size_of::<acpi_gpe_notify_info>() as u64,
+            if __v5 != 0 {
+                ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            } else {
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+            },
+            unsafe {
+                *{
+                    __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_7)
+                }
+            },
+        );
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    new_notify = __v0 as *mut acpi_gpe_notify_info;
+    if ::slate_support::opaque_is_null(new_notify) {
+        return_ACPI_STATUS__580!(AE_NO_MEMORY!());
+    }
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    // Ensure that we have a valid GPE number
+    gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
+    '__slate_break_8: {
+        if ::slate_support::opaque_is_null(gpe_event_info) {
+            status = AE_BAD_PARAMETER!();
+        } else {
+            // If there is no method or handler for this GPE, then the
+            // wake_device will be notified whenever this GPE fires. This is
+            // known as an "implicit notify". Note: The GPE is assumed to be
+            // level-triggered (for windows compatibility).
+            if (unsafe { ACPI_GPE_DISPATCH_TYPE!((*gpe_event_info).flags) as i32 })
+                == (ACPI_GPE_DISPATCH_NONE as i32) {
+                // This is the first device for implicit notify on this GPE.
+                // Just set the flags here, and enter the NOTIFY block below.
+                unsafe {
+                    (*gpe_event_info).flags = ((ACPI_GPE_DISPATCH_NOTIFY as i32)
+                        | (ACPI_GPE_LEVEL_TRIGGERED as i32)) as u8;
+                }
+            } else {
+                if (unsafe { (*gpe_event_info).flags as i32 })
+                    & (ACPI_GPE_AUTO_ENABLED as i32) != 0 {
+                    // A reference to this GPE has been added during the GPE block
+                    // initialization, so drop it now to prevent the GPE from being
+                    // permanently enabled and clear its ACPI_GPE_AUTO_ENABLED flag.
+                    unsafe { acpi_ev_remove_gpe_reference(gpe_event_info) };
+                    unsafe {
+                        (*gpe_event_info).flags = (((*gpe_event_info).flags as i32)
+                            & !(ACPI_GPE_AUTO_ENABLED as i32)) as u8;
+                    }
+                }
+            }
+            // If we already have an implicit notify on this GPE, add
+            // this device to the notify list.
+            if (unsafe { ACPI_GPE_DISPATCH_TYPE!((*gpe_event_info).flags) as i32 })
+                == (ACPI_GPE_DISPATCH_NOTIFY as i32) {
+                // Ensure that the device is not already in the list
+                notify = unsafe { (*gpe_event_info).dispatch.notify_list };
+                while !::slate_support::opaque_is_null(notify) {
+                    if (unsafe { (*notify).device_node }) == device_node {
+                        status = AE_ALREADY_EXISTS!();
+                        break '__slate_break_8;
+                    }
+                    notify = unsafe { (*notify).next };
+                }
+                // Add this device to the notify list for this GPE
+                unsafe {
+                    (*new_notify).device_node = device_node;
+                    (*new_notify).next = (*gpe_event_info).dispatch.notify_list;
+                    (*gpe_event_info).dispatch.notify_list = new_notify;
+                }
+                new_notify = core::ptr::null_mut::<acpi_gpe_notify_info>();
+            }
+            // Mark the GPE as a possible wake event
+            unsafe {
+                (*gpe_event_info).flags = (((*gpe_event_info).flags as i32)
+                    | (ACPI_GPE_CAN_WAKE as i32)) as u8;
+            }
+            status = AE_OK;
+        }
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    // Delete the notify object if it was not used above
+    if !::slate_support::opaque_is_null(new_notify) {
+        ACPI_FREE!(new_notify);
+    }
+    return_ACPI_STATUS__139!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_setup_gpe_for_wake_217: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut (), u32) -> u32>, *mut ()>(Some(acpi_setup_gpe_for_wake)) };
+static mut __UNIQUE_ID_addressable_acpi_setup_gpe_for_wake_217: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut (), u32) -> u32>, *mut ()>(
+        Some(acpi_setup_gpe_for_wake),
+    )
+};
 
 // FUNCTION:    acpi_set_gpe_wake_mask
 //
@@ -4584,69 +5097,75 @@ static mut __UNIQUE_ID_addressable_acpi_setup_gpe_for_wake_217: *mut () = unsafe
 //              already be marked as a WAKE GPE.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_set_gpe_wake_mask")]
-extern "C" fn acpi_set_gpe_wake_mask(gpe_device: *mut (), gpe_number: u32, action: u8) -> u32 {
-let mut register_bit: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u32 = core::ptr::addr_of_mut!(register_bit) as *mut u32;
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut gpe_register_info: core::mem::MaybeUninit<*mut acpi_gpe_register_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *mut acpi_gpe_register_info = core::ptr::addr_of_mut!(gpe_register_info) as *mut *mut acpi_gpe_register_info;
-let mut gpe_event_info: core::mem::MaybeUninit<*mut acpi_gpe_event_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut *mut acpi_gpe_event_info = core::ptr::addr_of_mut!(gpe_event_info) as *mut *mut acpi_gpe_event_info;
-let mut status: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-status = 0;
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ACPI_FUNCTION_TRACE__267!();
-*__slate_slot_7 = acpi_os_acquire_lock(acpi_gbl_gpe_lock);
-// Ensure that we have a valid GPE number and that this GPE is in
-// fact a wake GPE
-*__slate_slot_9 = acpi_ev_get_gpe_event_info(gpe_device, gpe_number);
-if (*__slate_slot_9).is_null() {
-status = EXCEP_PGM!(1i32);
-} else {
-if ((*(*__slate_slot_9)).flags as i32) & 16 == 0 {
-status = EXCEP_ENV!(8i32);
-} else {
-*__slate_slot_8 = (*(*__slate_slot_9)).register_info;
-if (*__slate_slot_8).is_null() {
-status = EXCEP_ENV!(6i32);
-} else {
-*__slate_slot_6 = acpi_hw_get_gpe_register_bit(*__slate_slot_9);
-// Perform the action
-let __t0: i32 = action as i32;
-if __t0 == 0 {
-let __v5: *mut acpi_gpe_register_info = *__slate_slot_8;
-(*__v5).enable_for_wake = (((*__v5).enable_for_wake as i32) | ((*__slate_slot_6 as u8) as i32)) as u8;
-} else {
-if __t0 == 1 {
-let __v2: *mut acpi_gpe_register_info = *__slate_slot_8;
-let __v0: u8 = (((*__v2).enable_for_wake as i32) & !((*__slate_slot_6 as u8) as i32)) as u8;
-(*__v2).enable_for_wake = __v0;
-} else {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 576i32, c"%u, Invalid action".as_ptr() as *mut u8, action as i32);
-status = EXCEP_PGM!(1i32);
-}
-}
-}
-}
-}
-acpi_os_release_lock(acpi_gbl_gpe_lock, *__slate_slot_7);
-return_ACPI_STATUS__274!(status);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_set_gpe_wake_mask(
+    gpe_device: *mut (),
+    gpe_number: u32,
+    action: u8,
+) -> u32 {
+    let mut status: u32 = AE_OK;
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut gpe_register_info: *mut acpi_gpe_register_info = core::ptr::null_mut();
+    let mut flags: u64 = 0;
+    let mut register_bit: u32 = 0;
+    ACPI_FUNCTION_TRACE__98!();
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    // Ensure that we have a valid GPE number and that this GPE is in
+    // fact a wake GPE
+    gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
+    if ::slate_support::opaque_is_null(gpe_event_info) {
+        status = AE_BAD_PARAMETER!();
+    } else {
+        if (unsafe { (*gpe_event_info).flags as i32 }) & (ACPI_GPE_CAN_WAKE as i32)
+            == 0 {
+            status = AE_TYPE!();
+        } else {
+            gpe_register_info = unsafe { (*gpe_event_info).register_info };
+            if ::slate_support::opaque_is_null(gpe_register_info) {
+                status = AE_NOT_EXIST!();
+            } else {
+                register_bit = unsafe { acpi_hw_get_gpe_register_bit(gpe_event_info) };
+                // Perform the action
+                match action as i32 {
+                    0 => {
+                        unsafe {
+                            ACPI_SET_BIT!(
+                                (*gpe_register_info).enable_for_wake,
+                                register_bit as u8
+                            );
+                        }
+                    }
+                    1 => {
+                        unsafe {
+                            ACPI_CLEAR_BIT!(
+                                (*gpe_register_info).enable_for_wake,
+                                register_bit as u8
+                            );
+                        }
+                    }
+                    _ => {
+                        ACPI_ERROR!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            576i32,
+                            c"%u, Invalid action".as_ptr() as *mut u8,
+                            action as i32
+                        );
+                        status = AE_BAD_PARAMETER!();
+                    }
+                }
+            }
+        }
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    return_ACPI_STATUS__1007!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_set_gpe_wake_mask_218: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, u8) -> u32>, *mut ()>(Some(acpi_set_gpe_wake_mask)) };
+static mut __UNIQUE_ID_addressable_acpi_set_gpe_wake_mask_218: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, u8) -> u32>, *mut ()>(
+        Some(acpi_set_gpe_wake_mask),
+    )
+};
 
 /// FUNCTION:    acpi_clear_gpe
 ///
@@ -4659,35 +5178,29 @@ static mut __UNIQUE_ID_addressable_acpi_set_gpe_wake_mask_218: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_clear_gpe")]
 extern "C" fn acpi_clear_gpe(gpe_device: *mut (), gpe_number: u32) -> u32 {
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut gpe_event_info: core::mem::MaybeUninit<*mut acpi_gpe_event_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut acpi_gpe_event_info = core::ptr::addr_of_mut!(gpe_event_info) as *mut *mut acpi_gpe_event_info;
-let mut status: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-status = 0;
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE__101!();
-*__slate_slot_0 = acpi_os_acquire_lock(acpi_gbl_gpe_lock);
-// Ensure that we have a valid GPE number
-*__slate_slot_1 = acpi_ev_get_gpe_event_info(gpe_device, gpe_number);
-if (*__slate_slot_1).is_null() {
-status = EXCEP_PGM!(1i32);
-} else {
-status = acpi_hw_clear_gpe(*__slate_slot_1);
-}
-acpi_os_release_lock(acpi_gbl_gpe_lock, *__slate_slot_0);
-return_ACPI_STATUS__367!(status);
-}
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = AE_OK;
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut flags: u64 = 0;
+    ACPI_FUNCTION_TRACE__251!();
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    // Ensure that we have a valid GPE number
+    gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
+    if ::slate_support::opaque_is_null(gpe_event_info) {
+        status = AE_BAD_PARAMETER!();
+    } else {
+        status = unsafe { acpi_hw_clear_gpe(gpe_event_info) };
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    return_ACPI_STATUS__981!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_clear_gpe_219: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(Some(acpi_clear_gpe)) };
+static mut __UNIQUE_ID_addressable_acpi_clear_gpe_219: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(
+        Some(acpi_clear_gpe),
+    )
+};
 
 /// FUNCTION:    acpi_get_gpe_status
 ///
@@ -4701,37 +5214,35 @@ static mut __UNIQUE_ID_addressable_acpi_clear_gpe_219: *mut () = unsafe { core::
 /// DESCRIPTION: Get the current status of a GPE (signalled/not_signalled)
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_get_gpe_status")]
-extern "C" fn acpi_get_gpe_status(gpe_device: *mut (), gpe_number: u32, event_status: *mut u32) -> u32 {
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut gpe_event_info: core::mem::MaybeUninit<*mut acpi_gpe_event_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut acpi_gpe_event_info = core::ptr::addr_of_mut!(gpe_event_info) as *mut *mut acpi_gpe_event_info;
-let mut status: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-status = 0;
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE__178!();
-*__slate_slot_0 = acpi_os_acquire_lock(acpi_gbl_gpe_lock);
-// Ensure that we have a valid GPE number
-*__slate_slot_1 = acpi_ev_get_gpe_event_info(gpe_device, gpe_number);
-if (*__slate_slot_1).is_null() {
-status = EXCEP_PGM!(1i32);
-} else {
-// Obtain status on the requested GPE number
-status = acpi_hw_get_gpe_status(*__slate_slot_1, event_status);
-}
-acpi_os_release_lock(acpi_gbl_gpe_lock, *__slate_slot_0);
-return_ACPI_STATUS__669!(status);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_get_gpe_status(
+    gpe_device: *mut (),
+    gpe_number: u32,
+    event_status: *mut u32,
+) -> u32 {
+    let mut status: u32 = AE_OK;
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut flags: u64 = 0;
+    ACPI_FUNCTION_TRACE__268!();
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    // Ensure that we have a valid GPE number
+    gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
+    if ::slate_support::opaque_is_null(gpe_event_info) {
+        status = AE_BAD_PARAMETER!();
+    } else {
+        // Obtain status on the requested GPE number
+        status = unsafe { acpi_hw_get_gpe_status(gpe_event_info, event_status) };
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    return_ACPI_STATUS__188!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_gpe_status_220: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, *mut u32) -> u32>, *mut ()>(Some(acpi_get_gpe_status)) };
+static mut __UNIQUE_ID_addressable_acpi_get_gpe_status_220: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32, *mut u32) -> u32>, *mut ()>(
+        Some(acpi_get_gpe_status),
+    )
+};
 
 /// FUNCTION:    acpi_gispatch_gpe
 ///
@@ -4745,13 +5256,23 @@ static mut __UNIQUE_ID_addressable_acpi_get_gpe_status_220: *mut () = unsafe { c
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_dispatch_gpe")]
 extern "C" fn acpi_dispatch_gpe(gpe_device: *mut (), gpe_number: u32) -> u32 {
-ACPI_FUNCTION_TRACE__62!();
-unsafe { acpi_ev_detect_gpe(gpe_device as *mut acpi_namespace_node, core::ptr::null_mut::<acpi_gpe_event_info>(), gpe_number) }
+    ACPI_FUNCTION_TRACE__63!();
+    unsafe {
+        acpi_ev_detect_gpe(
+            gpe_device as *mut acpi_namespace_node,
+            core::ptr::null_mut::<acpi_gpe_event_info>(),
+            gpe_number,
+        )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_dispatch_gpe_221: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(Some(acpi_dispatch_gpe)) };
+static mut __UNIQUE_ID_addressable_acpi_dispatch_gpe_221: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(
+        Some(acpi_dispatch_gpe),
+    )
+};
 
 /// FUNCTION:    acpi_finish_gpe
 ///
@@ -4768,37 +5289,29 @@ static mut __UNIQUE_ID_addressable_acpi_dispatch_gpe_221: *mut () = unsafe { cor
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_finish_gpe")]
 extern "C" fn acpi_finish_gpe(gpe_device: *mut (), gpe_number: u32) -> u32 {
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut gpe_event_info: core::mem::MaybeUninit<*mut acpi_gpe_event_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_gpe_event_info = core::ptr::addr_of_mut!(gpe_event_info) as *mut *mut acpi_gpe_event_info;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE__138!();
-*__slate_slot_0 = acpi_os_acquire_lock(acpi_gbl_gpe_lock);
-// Ensure that we have a valid GPE number
-*__slate_slot_2 = acpi_ev_get_gpe_event_info(gpe_device, gpe_number);
-if (*__slate_slot_2).is_null() {
-*__slate_slot_1 = EXCEP_PGM!(1i32);
-} else {
-*__slate_slot_1 = acpi_ev_finish_gpe(*__slate_slot_2);
-}
-acpi_os_release_lock(acpi_gbl_gpe_lock, *__slate_slot_0);
-return_ACPI_STATUS__398!(*__slate_slot_1);
-}
-unsafe { core::mem::zeroed() }
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    let mut flags: u64 = 0;
+    ACPI_FUNCTION_TRACE__225!();
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    // Ensure that we have a valid GPE number
+    gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_device, gpe_number) };
+    if ::slate_support::opaque_is_null(gpe_event_info) {
+        status = AE_BAD_PARAMETER!();
+    } else {
+        status = unsafe { acpi_ev_finish_gpe(gpe_event_info) };
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    return_ACPI_STATUS__923!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_finish_gpe_222: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(Some(acpi_finish_gpe)) };
+static mut __UNIQUE_ID_addressable_acpi_finish_gpe_222: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), u32) -> u32>, *mut ()>(
+        Some(acpi_finish_gpe),
+    )
+};
 
 // FUNCTION:    acpi_disable_all_gpes
 //
@@ -4810,21 +5323,24 @@ static mut __UNIQUE_ID_addressable_acpi_finish_gpe_222: *mut () = unsafe { core:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_disable_all_gpes")]
 extern "C" fn acpi_disable_all_gpes() -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__256!();
-status = unsafe { acpi_ut_acquire_mutex(3u32) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__665!(status);
-}
-status = unsafe { acpi_hw_disable_all_gpes() };
-unsafe { acpi_ut_release_mutex(3u32) };
-return_ACPI_STATUS__497!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__21!();
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_EVENTS as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__27!(status);
+    }
+    status = unsafe { acpi_hw_disable_all_gpes() };
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_EVENTS as u32) };
+    return_ACPI_STATUS__129!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_disable_all_gpes_223: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(Some(acpi_disable_all_gpes)) };
+static mut __UNIQUE_ID_addressable_acpi_disable_all_gpes_223: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(
+        Some(acpi_disable_all_gpes),
+    )
+};
 
 // FUNCTION:    acpi_enable_all_runtime_gpes
 //
@@ -4836,21 +5352,24 @@ static mut __UNIQUE_ID_addressable_acpi_disable_all_gpes_223: *mut () = unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_enable_all_runtime_gpes")]
 extern "C" fn acpi_enable_all_runtime_gpes() -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__7!();
-status = unsafe { acpi_ut_acquire_mutex(3u32) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1102!(status);
-}
-status = unsafe { acpi_hw_enable_all_runtime_gpes() };
-unsafe { acpi_ut_release_mutex(3u32) };
-return_ACPI_STATUS__759!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__9!();
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_EVENTS as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__106!(status);
+    }
+    status = unsafe { acpi_hw_enable_all_runtime_gpes() };
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_EVENTS as u32) };
+    return_ACPI_STATUS__865!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_enable_all_runtime_gpes_224: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(Some(acpi_enable_all_runtime_gpes)) };
+static mut __UNIQUE_ID_addressable_acpi_enable_all_runtime_gpes_224: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(
+        Some(acpi_enable_all_runtime_gpes),
+    )
+};
 
 /// FUNCTION:    acpi_enable_all_wakeup_gpes
 ///
@@ -4863,21 +5382,24 @@ static mut __UNIQUE_ID_addressable_acpi_enable_all_runtime_gpes_224: *mut () = u
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_enable_all_wakeup_gpes")]
 extern "C" fn acpi_enable_all_wakeup_gpes() -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__137!();
-status = unsafe { acpi_ut_acquire_mutex(3u32) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__879!(status);
-}
-status = unsafe { acpi_hw_enable_all_wakeup_gpes() };
-unsafe { acpi_ut_release_mutex(3u32) };
-return_ACPI_STATUS__817!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__121!();
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_EVENTS as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__607!(status);
+    }
+    status = unsafe { acpi_hw_enable_all_wakeup_gpes() };
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_EVENTS as u32) };
+    return_ACPI_STATUS__622!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_enable_all_wakeup_gpes_225: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(Some(acpi_enable_all_wakeup_gpes)) };
+static mut __UNIQUE_ID_addressable_acpi_enable_all_wakeup_gpes_225: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(
+        Some(acpi_enable_all_wakeup_gpes),
+    )
+};
 
 /// FUNCTION:    acpi_any_gpe_status_set
 ///
@@ -4891,26 +5413,30 @@ static mut __UNIQUE_ID_addressable_acpi_enable_all_wakeup_gpes_225: *mut () = un
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_any_gpe_status_set")]
 extern "C" fn acpi_any_gpe_status_set(gpe_skip_number: u32) -> u32 {
-let mut status: u32 = 0;
-let mut gpe_device: *mut () = unsafe { core::mem::zeroed() };
-let mut ret: u8 = 0;
-ACPI_FUNCTION_TRACE__5!();
-status = unsafe { acpi_ut_acquire_mutex(3u32) };
-if ACPI_FAILURE!(status) != 0 {
-return false as u32;
-}
-status = acpi_get_gpe_device(gpe_skip_number, core::ptr::addr_of_mut!(gpe_device));
-if ACPI_FAILURE!(status) != 0 {
-gpe_device = core::ptr::null_mut::<()>();
-}
-ret = unsafe { acpi_hw_check_all_gpes(gpe_device, gpe_skip_number) };
-unsafe { acpi_ut_release_mutex(3u32) };
-ret as u32
+    let mut status: u32 = 0;
+    let mut gpe_device: *mut () = core::ptr::null_mut();
+    let mut ret: u8 = 0;
+    ACPI_FUNCTION_TRACE__207!();
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_EVENTS as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return false as u32;
+    }
+    status = acpi_get_gpe_device(gpe_skip_number, core::ptr::addr_of_mut!(gpe_device));
+    if ACPI_FAILURE!(status) != 0 {
+        gpe_device = core::ptr::null_mut::<()>();
+    }
+    ret = unsafe { acpi_hw_check_all_gpes(gpe_device, gpe_skip_number) };
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_EVENTS as u32) };
+    ret as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_any_gpe_status_set_226: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u32>, *mut ()>(Some(acpi_any_gpe_status_set)) };
+static mut __UNIQUE_ID_addressable_acpi_any_gpe_status_set_226: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u32>, *mut ()>(
+        Some(acpi_any_gpe_status_set),
+    )
+};
 
 /// FUNCTION:    acpi_install_gpe_block
 ///
@@ -4925,82 +5451,96 @@ static mut __UNIQUE_ID_addressable_acpi_any_gpe_status_set_226: *mut () = unsafe
 ///              enabled here.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_install_gpe_block")]
-extern "C" fn acpi_install_gpe_block(gpe_device: *mut (), gpe_block_address: *mut acpi_generic_address, register_count: u32, interrupt_number: u32) -> u32 {
-let mut gpe_block: core::mem::MaybeUninit<*mut acpi_gpe_block_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut acpi_gpe_block_info = core::ptr::addr_of_mut!(gpe_block) as *mut *mut acpi_gpe_block_info;
-let mut node: core::mem::MaybeUninit<*mut acpi_namespace_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut acpi_namespace_node = core::ptr::addr_of_mut!(node) as *mut *mut acpi_namespace_node;
-let mut obj_desc: core::mem::MaybeUninit<*mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(obj_desc) as *mut *mut acpi_operand_object;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE__12!();
-if gpe_device.is_null() || gpe_block_address.is_null() || register_count == 0 {
-return_ACPI_STATUS__834!(EXCEP_PGM!(1i32));
-}
-*__slate_slot_3 = acpi_ut_acquire_mutex(1u32);
-if ACPI_FAILURE!(*__slate_slot_3) != 0 {
-return_ACPI_STATUS__921!(*__slate_slot_3);
-}
-'__join_0: {
-*__slate_slot_1 = acpi_ns_validate_handle(gpe_device);
-if (*__slate_slot_1).is_null() {
-*__slate_slot_3 = EXCEP_PGM!(1i32);
-} else {
-// Validate the parent device
-if ((*(*__slate_slot_1)).r#type as i32) != 6 {
-*__slate_slot_3 = EXCEP_ENV!(8i32);
-} else {
-if !unsafe { (*(*__slate_slot_1)).object }.is_null() {
-*__slate_slot_3 = EXCEP_ENV!(7i32);
-} else {
-// For user-installed GPE Block Devices, the gpe_block_base_number
-// is always zero
-*__slate_slot_3 = acpi_ev_create_gpe_block(*__slate_slot_1, (*gpe_block_address).address, (*gpe_block_address).space_id, register_count, 0u16, interrupt_number, core::ptr::addr_of_mut!(*__slate_slot_0));
-if ACPI_FAILURE!(*__slate_slot_3) == 0 {
-// Install block in the device_object attached to the node
-*__slate_slot_2 = acpi_ns_get_attached_object(*__slate_slot_1);
-if (*__slate_slot_2).is_null() {
-// No object, create a new one (Device nodes do not always have
-// an attached object)
-*__slate_slot_2 = acpi_ut_create_internal_object__3!(6i32);
-if (*__slate_slot_2).is_null() {
-*__slate_slot_3 = EXCEP_ENV!(4i32);
-break '__join_0;
-} else {
-*__slate_slot_3 = acpi_ns_attach_object(*__slate_slot_1, *__slate_slot_2, 6u32);
-// Remove local reference to the object
-acpi_ut_remove_reference(*__slate_slot_2);
-if ACPI_FAILURE!(*__slate_slot_3) != 0 {
-break '__join_0;
-}
-}
-}
-// Now install the GPE block in the device_object
-(*(*__slate_slot_2)).device.gpe_block = *__slate_slot_0;
-}
-}
-}
-}
-}
-acpi_ut_release_mutex(1u32);
-return_ACPI_STATUS__1027!(*__slate_slot_3);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_install_gpe_block(
+    gpe_device: *mut (),
+    gpe_block_address: *mut acpi_generic_address,
+    register_count: u32,
+    interrupt_number: u32,
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut obj_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut gpe_block: *mut acpi_gpe_block_info = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE__186!();
+    if ::slate_support::opaque_is_null(gpe_device)
+        || ::slate_support::opaque_is_null(gpe_block_address) || register_count == 0 {
+        return_ACPI_STATUS__570!(AE_BAD_PARAMETER!());
+    }
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_NAMESPACE as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__784!(status);
+    }
+    node = unsafe { acpi_ns_validate_handle(gpe_device) };
+    '__slate_break_0: {
+        if ::slate_support::opaque_is_null(node) {
+            status = AE_BAD_PARAMETER!();
+        } else {
+            // Validate the parent device
+            if (unsafe { (*node).r#type as i32 }) != ACPI_TYPE_DEVICE {
+                status = AE_TYPE!();
+            } else {
+                if !::slate_support::opaque_is_null(unsafe { (*node).object }) {
+                    status = AE_ALREADY_EXISTS!();
+                } else {
+                    // For user-installed GPE Block Devices, the gpe_block_base_number
+                    // is always zero
+                    status = unsafe {
+                        acpi_ev_create_gpe_block(
+                            node,
+                            (*gpe_block_address).address,
+                            (*gpe_block_address).space_id,
+                            register_count,
+                            0u16,
+                            interrupt_number,
+                            core::ptr::addr_of_mut!(gpe_block),
+                        )
+                    };
+                    if ACPI_FAILURE!(status) == 0 {
+                        // Install block in the device_object attached to the node
+                        obj_desc = unsafe { acpi_ns_get_attached_object(node) };
+                        if ::slate_support::opaque_is_null(obj_desc) {
+                            // No object, create a new one (Device nodes do not always have
+                            // an attached object)
+                            obj_desc = acpi_ut_create_internal_object__28!(
+                                ACPI_TYPE_DEVICE
+                            );
+                            if ::slate_support::opaque_is_null(obj_desc) {
+                                status = AE_NO_MEMORY!();
+                                break '__slate_break_0;
+                            }
+                            status = unsafe {
+                                acpi_ns_attach_object(
+                                    node,
+                                    obj_desc,
+                                    ACPI_TYPE_DEVICE as u32,
+                                )
+                            };
+                            // Remove local reference to the object
+                            unsafe { acpi_ut_remove_reference(obj_desc) };
+                            if ACPI_FAILURE!(status) != 0 {
+                                break '__slate_break_0;
+                            }
+                        }
+                        // Now install the GPE block in the device_object
+                        unsafe {
+                            (*obj_desc).device.gpe_block = gpe_block;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_NAMESPACE as u32) };
+    return_ACPI_STATUS__200!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_install_gpe_block_227: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut acpi_generic_address, u32, u32) -> u32>, *mut ()>(Some(acpi_install_gpe_block)) };
+static mut __UNIQUE_ID_addressable_acpi_install_gpe_block_227: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut acpi_generic_address, u32, u32) -> u32>, *mut ()>(
+        Some(acpi_install_gpe_block),
+    )
+};
 
 /// FUNCTION:    acpi_remove_gpe_block
 ///
@@ -5012,56 +5552,53 @@ static mut __UNIQUE_ID_addressable_acpi_install_gpe_block_227: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_remove_gpe_block")]
 extern "C" fn acpi_remove_gpe_block(gpe_device: *mut ()) -> u32 {
-let mut node: core::mem::MaybeUninit<*mut acpi_namespace_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut acpi_namespace_node = core::ptr::addr_of_mut!(node) as *mut *mut acpi_namespace_node;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut obj_desc: core::mem::MaybeUninit<*mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(obj_desc) as *mut *mut acpi_operand_object;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE__228!();
-if gpe_device.is_null() {
-return_ACPI_STATUS__755!(EXCEP_PGM!(1i32));
-}
-*__slate_slot_1 = acpi_ut_acquire_mutex(1u32);
-if ACPI_FAILURE!(*__slate_slot_1) != 0 {
-return_ACPI_STATUS__549!(*__slate_slot_1);
-}
-*__slate_slot_0 = acpi_ns_validate_handle(gpe_device);
-if (*__slate_slot_0).is_null() {
-*__slate_slot_1 = EXCEP_PGM!(1i32);
-} else {
-// Validate the parent device
-if ((*(*__slate_slot_0)).r#type as i32) != 6 {
-*__slate_slot_1 = EXCEP_ENV!(8i32);
-} else {
-// Get the device_object attached to the node
-*__slate_slot_2 = acpi_ns_get_attached_object(*__slate_slot_0);
-if (*__slate_slot_2).is_null() || unsafe { (*(*__slate_slot_2)).device.gpe_block }.is_null() {
-return_ACPI_STATUS__1061!(EXCEP_ENV!(9i32));
-}
-// Delete the GPE block (but not the device_object)
-*__slate_slot_1 = acpi_ev_delete_gpe_block((*(*__slate_slot_2)).device.gpe_block);
-if ACPI_SUCCESS!(*__slate_slot_1) {
-(*(*__slate_slot_2)).device.gpe_block = core::ptr::null_mut::<acpi_gpe_block_info>();
-}
-}
-}
-acpi_ut_release_mutex(1u32);
-return_ACPI_STATUS__380!(*__slate_slot_1);
-}
-unsafe { core::mem::zeroed() }
+    let mut obj_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    let mut node: *mut acpi_namespace_node = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE__2!();
+    if ::slate_support::opaque_is_null(gpe_device) {
+        return_ACPI_STATUS__379!(AE_BAD_PARAMETER!());
+    }
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_NAMESPACE as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__77!(status);
+    }
+    node = unsafe { acpi_ns_validate_handle(gpe_device) };
+    if ::slate_support::opaque_is_null(node) {
+        status = AE_BAD_PARAMETER!();
+    } else {
+        // Validate the parent device
+        if (unsafe { (*node).r#type as i32 }) != ACPI_TYPE_DEVICE {
+            status = AE_TYPE!();
+        } else {
+            // Get the device_object attached to the node
+            obj_desc = unsafe { acpi_ns_get_attached_object(node) };
+            if ::slate_support::opaque_is_null(obj_desc)
+                || ::slate_support::opaque_is_null(
+                    unsafe { (*obj_desc).device.gpe_block },
+                ) {
+                return_ACPI_STATUS__810!(AE_NULL_OBJECT!());
+            }
+            // Delete the GPE block (but not the device_object)
+            status = unsafe { acpi_ev_delete_gpe_block((*obj_desc).device.gpe_block) };
+            if ACPI_SUCCESS!(status) {
+                unsafe {
+                    (*obj_desc).device.gpe_block = core::ptr::null_mut::<acpi_gpe_block_info>();
+                }
+            }
+        }
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_NAMESPACE as u32) };
+    return_ACPI_STATUS__1101!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_remove_gpe_block_228: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ()) -> u32>, *mut ()>(Some(acpi_remove_gpe_block)) };
+static mut __UNIQUE_ID_addressable_acpi_remove_gpe_block_228: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ()) -> u32>, *mut ()>(
+        Some(acpi_remove_gpe_block),
+    )
+};
 
 /// FUNCTION:    acpi_get_gpe_device
 ///
@@ -5076,39 +5613,49 @@ static mut __UNIQUE_ID_addressable_acpi_remove_gpe_block_228: *mut () = unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.evxfgpe.acpi_get_gpe_device")]
 extern "C" fn acpi_get_gpe_device(index: u32, gpe_device: *mut *mut ()) -> u32 {
-let mut info: acpi_gpe_device_info = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(info) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__143!();
-if gpe_device.is_null() {
-return_ACPI_STATUS__370!(EXCEP_PGM!(1i32));
-}
-if index >= unsafe { acpi_current_gpe_count } {
-return_ACPI_STATUS__74!(EXCEP_ENV!(6i32));
-}
-// Setup and walk the GPE list
-info.index = index;
-info.status = EXCEP_ENV!(6i32);
-info.gpe_device = core::ptr::null_mut::<acpi_namespace_node>();
-info.next_block_base_index = 0;
-status = unsafe { acpi_ev_walk_gpe_list(unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>>(acpi_ev_get_gpe_device as *const ()) }, core::ptr::addr_of_mut!(info) as *mut ()) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__661!(status);
-}
-unsafe {
-*gpe_device = ACPI_CAST_PTR!(*mut (), info.gpe_device) as *mut ();
-}
-return_ACPI_STATUS__346!(info.status);
-unsafe { core::mem::zeroed() }
+    let mut info: acpi_gpe_device_info = acpi_gpe_device_info::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(info) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__253!();
+    if ::slate_support::opaque_is_null(gpe_device) {
+        return_ACPI_STATUS__176!(AE_BAD_PARAMETER!());
+    }
+    if index >= unsafe { acpi_current_gpe_count } {
+        return_ACPI_STATUS__1012!(AE_NOT_EXIST!());
+    }
+    // Setup and walk the GPE list
+    info.index = index;
+    info.status = AE_NOT_EXIST!();
+    info.gpe_device = core::ptr::null_mut::<acpi_namespace_node>();
+    info.next_block_base_index = 0;
+    status = unsafe {
+        acpi_ev_walk_gpe_list(
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>>(
+                acpi_ev_get_gpe_device as *const (),
+            ),
+            core::ptr::addr_of_mut!(info) as *mut (),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__625!(status);
+    }
+    unsafe {
+        *gpe_device = ACPI_CAST_PTR!(*mut (), info.gpe_device) as *mut ();
+    }
+    return_ACPI_STATUS__423!(info.status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_gpe_device_229: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, *mut *mut ()) -> u32>, *mut ()>(Some(acpi_get_gpe_device)) };
+static mut __UNIQUE_ID_addressable_acpi_get_gpe_device_229: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, *mut *mut ()) -> u32>, *mut ()>(
+        Some(acpi_get_gpe_device),
+    )
+};
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

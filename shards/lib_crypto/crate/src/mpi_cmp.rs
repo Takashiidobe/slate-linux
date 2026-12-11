@@ -2463,74 +2463,86 @@ struct gcry_mpi {
     d: *mut u64,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.mpi_cmp.mpi_cmp_ui")]
 extern "C" fn mpi_cmp_ui(u: *mut gcry_mpi, v: u64) -> i32 {
-let limb: u64 = v;
-unsafe { mpi_normalize(u) };
-if (unsafe { (*u).nlimbs }) == 0 {
-if v == 0 {
-return 0;
-} else {
-return 1i32.wrapping_neg();
-}
-}
-if (unsafe { (*u).sign }) != 0 {
-return 1i32.wrapping_neg();
-}
-if (unsafe { (*u).nlimbs }) > 1 {
-return 1;
-}
-if (unsafe { *unsafe { (*u).d }.wrapping_offset(0 as isize) }) == limb {
-return 0;
-} else {
-if (unsafe { *unsafe { (*u).d }.wrapping_offset(0 as isize) }) > limb {
-return 1;
-} else {
-return 1i32.wrapping_neg();
-}
-}
+    let limb: u64 = v;
+    unsafe { mpi_normalize(u) };
+    if (unsafe { (*u).nlimbs }) == 0 {
+        if v == 0 {
+            return 0;
+        } else {
+            return -1;
+        }
+    }
+    if (unsafe { (*u).sign }) != 0 {
+        return -1;
+    }
+    if (unsafe { (*u).nlimbs }) > 1 {
+        return 1;
+    }
+    if (unsafe { *(*u).d.wrapping_offset(0 as isize) }) == limb {
+        return 0;
+    } else {
+        if (unsafe { *(*u).d.wrapping_offset(0 as isize) }) > limb {
+            return 1;
+        } else {
+            return -1;
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mpi_cmp_ui_498: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, u64) -> i32>, *mut ()>(Some(mpi_cmp_ui)) };
+static mut __UNIQUE_ID_addressable_mpi_cmp_ui_498: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, u64) -> i32>, *mut ()>(
+        Some(mpi_cmp_ui),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_mpi_cmp_ui: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mpi_cmp: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym mpi_cmp_ui, sym mpi_cmp, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_mpi_cmp_ui: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mpi_cmp: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym mpi_cmp_ui,
+    sym mpi_cmp,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.mpi_cmp.mpi_cmp")]
 extern "C" fn mpi_cmp(u: *mut gcry_mpi, v: *mut gcry_mpi) -> i32 {
-let mut usize: i32 = 0;
-let mut vsize: i32 = 0;
-let mut cmp: i32 = 0;
-unsafe { mpi_normalize(u) };
-unsafe { mpi_normalize(v) };
-usize = unsafe { (*u).nlimbs };
-vsize = unsafe { (*v).nlimbs };
-if (unsafe { (*u).sign }) == 0 && (unsafe { (*v).sign }) != 0 {
-return 1;
-}
-if (unsafe { (*u).sign }) != 0 && (unsafe { (*v).sign }) == 0 {
-return 1i32.wrapping_neg();
-}
-if usize != vsize && (unsafe { (*u).sign }) == 0 && (unsafe { (*v).sign }) == 0 {
-return usize.wrapping_sub(vsize);
-}
-if usize != vsize && (unsafe { (*u).sign }) != 0 && (unsafe { (*v).sign }) != 0 {
-return vsize.wrapping_sub(usize);
-}
-if usize == 0 {
-return 0;
-}
-cmp = unsafe { mpihelp_cmp((*u).d, (*v).d, usize) };
-if (unsafe { (*u).sign }) != 0 {
-return cmp.wrapping_neg();
-}
-cmp
+    let mut usize: i32 = 0;
+    let mut vsize: i32 = 0;
+    let mut cmp: i32 = 0;
+    unsafe { mpi_normalize(u) };
+    unsafe { mpi_normalize(v) };
+    usize = unsafe { (*u).nlimbs };
+    vsize = unsafe { (*v).nlimbs };
+    if (unsafe { (*u).sign }) == 0 && (unsafe { (*v).sign }) != 0 {
+        return 1;
+    }
+    if (unsafe { (*u).sign }) != 0 && (unsafe { (*v).sign }) == 0 {
+        return -1;
+    }
+    if usize != vsize && (unsafe { (*u).sign }) == 0 && (unsafe { (*v).sign }) == 0 {
+        return usize.wrapping_sub(vsize);
+    }
+    if usize != vsize && (unsafe { (*u).sign }) != 0 && (unsafe { (*v).sign }) != 0 {
+        return vsize.wrapping_sub(usize);
+    }
+    if usize == 0 {
+        return 0;
+    }
+    cmp = unsafe { mpihelp_cmp((*u).d, (*v).d, usize) };
+    if (unsafe { (*u).sign }) != 0 {
+        return cmp.wrapping_neg();
+    }
+    cmp
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mpi_cmp_499: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi) -> i32>, *mut ()>(Some(mpi_cmp)) };
+static mut __UNIQUE_ID_addressable_mpi_cmp_499: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut gcry_mpi, *mut gcry_mpi) -> i32>, *mut ()>(
+        Some(mpi_cmp),
+    )
+};

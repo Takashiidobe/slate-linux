@@ -2322,16 +2322,16 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+macro_rules! unlikely {
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
-macro_rules! unlikely__3 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+macro_rules! unlikely__2 {
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2339,184 +2339,227 @@ unsafe extern "C" {
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
 }
 
+const CC_ATTR_GUEST_UNROLL_STRING_IO: u32 = 4;
+
 fn cc_platform_has(attr: u32) -> bool {
-false
+    false
 }
 
-fn kmsan_unpoison_memory(address: *const (), size: u64) {
+fn kmsan_unpoison_memory(address: *const (), size: u64) {}
+
+fn kmsan_check_memory(address: *const (), size: u64) {}
+
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_memcpy_fromio: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_memcpy_toio: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_memset_io: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym memcpy_fromio,
+    sym memcpy_toio,
+    sym memset_io,
+    options(att_syntax),
+);
+
+fn readb(addr: *const ()) -> u8 {
+    let mut ret: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "movb ({1:r}),{0:l}",
+                lateout(reg) __t0,
+                in(reg) addr as *mut u8,
+                options(nostack, att_syntax),
+            );
+        }
+        ret = __t0 as u8;
+    }
+    ret
 }
 
-fn kmsan_check_memory(address: *const (), size: u64) {
-}
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_memcpy_fromio: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_memcpy_toio: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_memset_io: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym memcpy_fromio, sym memcpy_toio, sym memset_io, options(att_syntax));
-
-fn readb(mut addr: *const ()) -> u8 {
-let mut ret: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb ({1:r}),{0:l}", lateout(reg) __t0, in(reg) addr as *mut u8, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-ret
-}
-
-fn writeb(mut val: u8, mut addr: *mut ()) {
-unsafe {
-core::arch::asm!("movb {0:l},({1:r})", in(reg) (val as u8) as u32, in(reg) addr as *mut u8, options(nostack, att_syntax));
-}
+fn writeb(val: u8, addr: *mut ()) {
+    unsafe {
+        core::arch::asm!(
+            "movb {0:l},({1:r})",
+            in(reg) (val as u8) as u32,
+            in(reg) addr as *mut u8,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 /// Originally from i386/string.h
 #[inline(always)]
-fn rep_movs(mut to: *mut (), mut from: *const (), mut n: u64) {
-let mut d0: u64 = 0;
-let mut d1: u64 = 0;
-let mut d2: u64 = 0;
-unsafe {
-let __t0: u64;
-let __t1: u64;
-let __t2: u64;
-core::arch::asm!("rep movsl\n\ttestb $2,{0:l}\n\tje 1f\n\tmovsw\n1:\ttestb $1,{0:l}\n\tje 2f\n\tmovsb\n2:", in(reg) n as u64, inout("cx") (n / ((4 as i32) as u64)) as u64 => __t0, inout("di") (to as i64) as u64 => __t1, inout("si") (from as i64) as u64 => __t2, options(nostack, att_syntax));
-d0 = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-d1 = unsafe { core::mem::transmute::<u64, u64>(__t1 as u64) };
-d2 = unsafe { core::mem::transmute::<u64, u64>(__t2 as u64) };
-}
+fn rep_movs(to: *mut (), from: *const (), n: u64) {
+    let mut d0: u64 = 0;
+    let mut d1: u64 = 0;
+    let mut d2: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "rep movsl\n\ttestb $2,{0:l}\n\tje 1f\n\tmovsw\n1:\ttestb $1,{0:l}\n\tje 2f\n\tmovsb\n2:",
+            in(reg) n,
+            inout("cx") n / 4u64 => d0,
+            inout("di") to as i64 => d1,
+            inout("si") from as i64 => d2,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 fn string_memcpy_fromio(mut to: *mut (), mut from: *const (), mut n: u64) {
-let orig_to: *const () = to as *const ();
-let orig_n: u64 = n;
-if unlikely__2!(n == 0) != 0 {
-return;
-}
-// Align any unaligned source IO
-if unlikely__3!(1 & (from as u64)) != 0 {
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!("movsb", inout("di") to as u64 => __t0, inout("si") from as u64 => __t1, options(nostack, att_syntax));
-to = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-from = unsafe { core::mem::transmute::<u64, *const ()>(__t1 as u64) };
-}
-n = n.wrapping_sub(1);
-}
-if n > 1 && unlikely__3!(2 & (from as u64)) != 0 {
-unsafe {
-let __t2: u64;
-let __t3: u64;
-core::arch::asm!("movsw", inout("di") to as u64 => __t2, inout("si") from as u64 => __t3, options(nostack, att_syntax));
-to = unsafe { core::mem::transmute::<u64, *mut ()>(__t2 as u64) };
-from = unsafe { core::mem::transmute::<u64, *const ()>(__t3 as u64) };
-}
-n = n.wrapping_sub(2);
-}
-rep_movs(to, from as *const (), n);
-// KMSAN must treat values read from devices as initialized.
-kmsan_unpoison_memory(orig_to, orig_n);
+    let orig_to: *const () = to as *const ();
+    let orig_n: u64 = n;
+    if unlikely__2!(!(n != 0)) != 0 {
+        return;
+    }
+    // Align any unaligned source IO
+    if unlikely!(1 & (from as u64)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "movsb",
+                inout("di") to => to,
+                inout("si") from => from,
+                options(nostack, att_syntax),
+            );
+        }
+        n = n.wrapping_sub(1);
+    }
+    if n > 1 && unlikely!(2 & (from as u64)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "movsw",
+                inout("di") to => to,
+                inout("si") from => from,
+                options(nostack, att_syntax),
+            );
+        }
+        n = n.wrapping_sub(2);
+    }
+    rep_movs(to, from as *const (), n);
+    // KMSAN must treat values read from devices as initialized.
+    kmsan_unpoison_memory(orig_to, orig_n);
 }
 
 fn string_memcpy_toio(mut to: *mut (), mut from: *const (), mut n: u64) {
-if unlikely__2!(n == 0) != 0 {
-return;
-}
-// Make sure uninitialized memory isn't copied to devices.
-kmsan_check_memory(from, n);
-// Align any unaligned destination IO
-if unlikely__3!(1 & (to as u64)) != 0 {
-unsafe {
-let __t0: u64;
-let __t1: u64;
-core::arch::asm!("movsb", inout("di") to as u64 => __t0, inout("si") from as u64 => __t1, options(nostack, att_syntax));
-to = unsafe { core::mem::transmute::<u64, *mut ()>(__t0 as u64) };
-from = unsafe { core::mem::transmute::<u64, *const ()>(__t1 as u64) };
-}
-n = n.wrapping_sub(1);
-}
-if n > 1 && unlikely__3!(2 & (to as u64)) != 0 {
-unsafe {
-let __t2: u64;
-let __t3: u64;
-core::arch::asm!("movsw", inout("di") to as u64 => __t2, inout("si") from as u64 => __t3, options(nostack, att_syntax));
-to = unsafe { core::mem::transmute::<u64, *mut ()>(__t2 as u64) };
-from = unsafe { core::mem::transmute::<u64, *const ()>(__t3 as u64) };
-}
-n = n.wrapping_sub(2);
-}
-rep_movs(to as *mut (), from, n);
+    if unlikely__2!(!(n != 0)) != 0 {
+        return;
+    }
+    // Make sure uninitialized memory isn't copied to devices.
+    kmsan_check_memory(from, n);
+    // Align any unaligned destination IO
+    if unlikely!(1 & (to as u64)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "movsb",
+                inout("di") to => to,
+                inout("si") from => from,
+                options(nostack, att_syntax),
+            );
+        }
+        n = n.wrapping_sub(1);
+    }
+    if n > 1 && unlikely!(2 & (to as u64)) != 0 {
+        unsafe {
+            core::arch::asm!(
+                "movsw",
+                inout("di") to => to,
+                inout("si") from => from,
+                options(nostack, att_syntax),
+            );
+        }
+        n = n.wrapping_sub(2);
+    }
+    rep_movs(to as *mut (), from, n);
 }
 
 fn unrolled_memcpy_fromio(to: *mut (), from: *const (), n: u64) {
-let r#in: *const u8 = from as *const u8;
-let out: *mut u8 = to as *mut u8;
-let mut i: i32 = 0;
-while (i as u64) < n {
-unsafe {
-*out.wrapping_offset(i as isize) = readb(r#in.wrapping_offset(i as isize) as *const ());
-}
-i = i.wrapping_add(1);
-}
+    let r#in: *const u8 = from as *const u8;
+    let out: *mut u8 = to as *mut u8;
+    let mut i: i32 = 0;
+    i = 0;
+    while (i as u64) < n {
+        unsafe {
+            *out.wrapping_offset(i as isize) = readb(
+                r#in.wrapping_offset(i as isize) as *const (),
+            );
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 fn unrolled_memcpy_toio(to: *mut (), from: *const (), n: u64) {
-let out: *mut u8 = to as *mut u8;
-let r#in: *const u8 = from as *const u8;
-let mut i: i32 = 0;
-while (i as u64) < n {
-writeb(unsafe { *r#in.wrapping_offset(i as isize) }, out.wrapping_offset(i as isize) as *mut ());
-i = i.wrapping_add(1);
-}
+    let out: *mut u8 = to as *mut u8;
+    let r#in: *const u8 = from as *const u8;
+    let mut i: i32 = 0;
+    i = 0;
+    while (i as u64) < n {
+        writeb(
+            unsafe { *r#in.wrapping_offset(i as isize) },
+            out.wrapping_offset(i as isize) as *mut (),
+        );
+        i = i.wrapping_add(1);
+    }
 }
 
 fn unrolled_memset_io(a: *mut (), b: i32, c: u64) {
-let mem: *mut u8 = a as *mut u8;
-let mut i: i32 = 0;
-while (i as u64) < c {
-writeb(b as u8, mem.wrapping_offset(i as isize) as *mut ());
-i = i.wrapping_add(1);
-}
+    let mem: *mut u8 = a as *mut u8;
+    let mut i: i32 = 0;
+    i = 0;
+    while (i as u64) < c {
+        writeb(b as u8, mem.wrapping_offset(i as isize) as *mut ());
+        i = i.wrapping_add(1);
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.iomem.memcpy_fromio")]
 extern "C" fn memcpy_fromio(to: *mut (), from: *const (), n: u64) {
-if cc_platform_has(4u32) {
-unrolled_memcpy_fromio(to, from, n);
-} else {
-string_memcpy_fromio(to, from, n);
-}
+    if cc_platform_has(CC_ATTR_GUEST_UNROLL_STRING_IO) {
+        unrolled_memcpy_fromio(to, from, n);
+    } else {
+        string_memcpy_fromio(to, from, n);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_memcpy_fromio_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64)>, *mut ()>(Some(memcpy_fromio)) };
+static mut __UNIQUE_ID_addressable_memcpy_fromio_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64)>, *mut ()>(
+        Some(memcpy_fromio),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.iomem.memcpy_toio")]
 extern "C" fn memcpy_toio(to: *mut (), from: *const (), n: u64) {
-if cc_platform_has(4u32) {
-unrolled_memcpy_toio(to, from, n);
-} else {
-string_memcpy_toio(to, from, n);
-}
+    if cc_platform_has(CC_ATTR_GUEST_UNROLL_STRING_IO) {
+        unrolled_memcpy_toio(to, from, n);
+    } else {
+        string_memcpy_toio(to, from, n);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_memcpy_toio_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64)>, *mut ()>(Some(memcpy_toio)) };
+static mut __UNIQUE_ID_addressable_memcpy_toio_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64)>, *mut ()>(
+        Some(memcpy_toio),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.iomem.memset_io")]
 extern "C" fn memset_io(a: *mut (), b: i32, c: u64) {
-if cc_platform_has(4u32) {
-unrolled_memset_io(a, b, c);
-} else {
-// TODO: memset can mangle the IO patterns quite a bit.
-// perhaps it would be better to use a dumb one:
-unsafe { memset(a as *mut (), b, c) };
-}
+    if cc_platform_has(CC_ATTR_GUEST_UNROLL_STRING_IO) {
+        unrolled_memset_io(a, b, c);
+    } else {
+        // TODO: memset can mangle the IO patterns quite a bit.
+        // perhaps it would be better to use a dumb one:
+        unsafe { memset(a as *mut (), b, c) };
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_memset_io_443: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), i32, u64)>, *mut ()>(Some(memset_io)) };
+static mut __UNIQUE_ID_addressable_memset_io_443: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), i32, u64)>, *mut ()>(
+        Some(memset_io),
+    )
+};

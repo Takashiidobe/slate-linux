@@ -252,16 +252,6 @@
 //! @a is a power of 2 value
 //! const_*() definitions provide good compile-time optimizations when
 //! the passed arguments can be resolved at compile time.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
@@ -629,9 +619,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1085,7 +1072,6 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Permission denied
 // Bad address
 // Device or resource busy
@@ -1204,37 +1190,7 @@
 //
 // This macro expands to a printk with KERN_WARNING loglevel. It uses pr_fmt()
 // to generate the format string.
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2241,82 +2197,172 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const ENOMEM: i32 = 12i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const U64_MAX: u64 = !0u64 as u64;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2326,22 +2372,45 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2354,34 +2423,19 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__25 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__55!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2391,14 +2445,18 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__34 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__68!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+macro_rules! container_of__19 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__26!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2408,117 +2466,135 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__17 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__26!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
+macro_rules! container_of__42 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__55!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__46 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__68!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! likely__2 {
-($x:expr) => {
-!$x.is_null() as i64
-};
+    ($x:expr) => {
+        !$x.is_null() as i64
+    };
 }
 
 macro_rules! offsetof__55 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, vm_rb) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, vm_rb) as u64
+    };
 }
 
 macro_rules! offsetof__68 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, vm_node) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, vm_node) as u64
+    };
 }
 
 macro_rules! offsetof__26 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, rb) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, rb) as u64
+    };
 }
 
 macro_rules! rb_entry {
-($ptr:expr, $type:ty) => {
-container_of__17!($ptr, $type)
-};
+    ($ptr:expr, $type:ty) => {
+        container_of__19!($ptr, $type)
+    };
 }
 
-macro_rules! rb_entry__5 {
-($ptr:expr, $type:ty) => {
-container_of__25!($ptr, $type)
-};
+macro_rules! rb_entry__4 {
+    ($ptr:expr, $type:ty) => {
+        container_of__42!($ptr, $type)
+    };
 }
 
 macro_rules! read_lock {
-($lock:expr) => {
-unsafe { _raw_read_lock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_read_lock($lock) };
+    };
 }
 
 macro_rules! read_unlock {
-($lock:expr) => {
-unsafe { _raw_read_unlock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_read_unlock($lock) };
+    };
 }
 
 macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop!($nr, $addr)
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! write_lock {
-($lock:expr) => {
-unsafe { _raw_write_lock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_write_lock($lock) };
+    };
 }
 
 macro_rules! write_unlock {
-($lock:expr) => {
-unsafe { _raw_write_unlock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_write_unlock($lock) };
+    };
 }
 
 unsafe extern "C" {
@@ -2537,7 +2613,16 @@ unsafe extern "C" {
     fn __kmalloc_noprof(arg0: u64, arg1: u32) -> *mut ();
     fn __kmalloc_cache_noprof(arg0: *mut kmem_cache, arg1: u32, arg2: u64) -> *mut ();
     fn __kmalloc_large_noprof(arg0: u64, arg1: u32) -> *mut ();
-    fn drm_mm_insert_node_in_range(arg0: *mut drm_mm, arg1: *mut drm_mm_node, arg2: u64, arg3: u64, arg4: u64, arg5: u64, arg6: u64, arg7: u32) -> i32;
+    fn drm_mm_insert_node_in_range(
+        arg0: *mut drm_mm,
+        arg1: *mut drm_mm_node,
+        arg2: u64,
+        arg3: u64,
+        arg4: u64,
+        arg5: u64,
+        arg6: u64,
+        arg7: u32,
+    ) -> i32;
     fn drm_mm_remove_node(arg0: *mut drm_mm_node);
     fn drm_mm_init(arg0: *mut drm_mm, arg1: u64, arg2: u64);
     fn drm_mm_takedown(arg0: *mut drm_mm);
@@ -2554,10 +2639,9 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2566,38 +2650,33 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2722,19 +2801,17 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
@@ -2742,10 +2819,9 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely__2!(overflow) != 0
+    unlikely__2!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -2768,19 +2844,18 @@ unlikely__2!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2798,51 +2873,53 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
-
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("11: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 11b - ., 3; .popsection\n# {0}", const 11 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("12: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 12b - ., 4; .popsection\n# {0}", const 12 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "11: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 11b - ., 3; .popsection\n# {0}",
+                    const 11i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "12: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 12b - ., 4; .popsection\n# {0}",
+                    const 12i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2853,42 +2930,52 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -2901,14 +2988,15 @@ __v0 != 0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_file {
-}
-
+struct drm_file {}
 
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 #[repr(C)]
@@ -2916,7 +3004,6 @@ arch_test_bit(nr, addr)
 struct rwlock {
     raw_lock: qrwlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2926,13 +3013,33 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2941,20 +3048,13 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 fn rb_link_node(node: *mut rb_node, parent: *mut rb_node, rb_link: *mut *mut rb_node) {
-unsafe {
-(*node).__rb_parent_color = parent as u64;
-}
-unsafe {
-(*node).rb_right = core::ptr::null_mut::<rb_node>();
-}
-unsafe {
-(*node).rb_left = core::ptr::null_mut::<rb_node>();
-}
-unsafe {
-*rb_link = node;
-}
+    unsafe {
+        (*node).__rb_parent_color = parent as u64;
+        (*node).rb_right = core::ptr::null_mut::<rb_node>();
+        (*node).rb_left = core::ptr::null_mut::<rb_node>();
+        *rb_link = node;
+    }
 }
 
 // Same as rb_first(), but O(1)
@@ -2968,14 +3068,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2984,16 +3082,13 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -3001,147 +3096,172 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_offset_manager_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_offset_manager_destroy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_offset_lookup_locked: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_offset_add: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_offset_remove: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_node_allow: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_node_allow_once: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_node_revoke: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_node_is_allowed: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous", sym drm_vma_offset_manager_init, sym drm_vma_offset_manager_destroy, sym drm_vma_offset_lookup_locked, sym drm_vma_offset_add, sym drm_vma_offset_remove, sym drm_vma_node_allow, sym drm_vma_node_allow_once, sym drm_vma_node_revoke, sym drm_vma_node_is_allowed, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_offset_manager_init: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_offset_manager_destroy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_offset_lookup_locked: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_offset_add: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_offset_remove: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_node_allow: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_node_allow_once: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_node_revoke: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_vma_node_is_allowed: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous",
+    sym drm_vma_offset_manager_init,
+    sym drm_vma_offset_manager_destroy,
+    sym drm_vma_offset_lookup_locked,
+    sym drm_vma_offset_add,
+    sym drm_vma_offset_remove,
+    sym drm_vma_node_allow,
+    sym drm_vma_node_allow_once,
+    sym drm_vma_node_revoke,
+    sym drm_vma_node_is_allowed,
+    options(att_syntax),
+);
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_257() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("258: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 258b - ., 3; .popsection\n# {0}", const 258 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_257() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "258: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 258b - ., 3; .popsection\n# {0}",
+                const 258i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -3176,7 +3296,6 @@ struct drm_mm_node {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mm {
@@ -3189,9 +3308,8 @@ struct drm_mm {
     scan_active: u64,
 }
 
-
 fn drm_mm_node_allocated(node: *const drm_mm_node) -> bool {
-test_bit!(0i32, unsafe { core::ptr::addr_of!((*node).flags) }) != 0
+    (unsafe { test_bit!(0i32, core::ptr::addr_of!((*node).flags)) }) != 0
 }
 
 // drm_mm_nodes - list of nodes under the drm_mm range manager
@@ -3204,12 +3322,30 @@ test_bit!(0i32, unsafe { core::ptr::addr_of!((*node).flags) }) != 0
 //
 // Returns:
 // The node list, may be empty.
-fn drm_mm_insert_node_generic(mm: *mut drm_mm, node: *mut drm_mm_node, size: u64, alignment: u64, color: u64, mode: u32) -> i32 {
-unsafe { drm_mm_insert_node_in_range(mm, node, size, alignment, color, 0u64, 18446744073709551615u64, mode) }
+fn drm_mm_insert_node_generic(
+    mm: *mut drm_mm,
+    node: *mut drm_mm_node,
+    size: u64,
+    alignment: u64,
+    color: u64,
+    mode: u32,
+) -> i32 {
+    unsafe {
+        drm_mm_insert_node_in_range(
+            mm,
+            node,
+            size,
+            alignment,
+            color,
+            0u64,
+            U64_MAX,
+            mode,
+        )
+    }
 }
 
 fn drm_mm_insert_node(mm: *mut drm_mm, node: *mut drm_mm_node, size: u64) -> i32 {
-drm_mm_insert_node_generic(mm, node, size, 0u64, 0u64, 0u32)
+    drm_mm_insert_node_generic(mm, node, size, 0u64, 0u64, 0u32)
 }
 
 #[repr(C)]
@@ -3220,7 +3356,6 @@ struct drm_vma_offset_file {
     vm_count: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_vma_offset_node {
@@ -3230,14 +3365,12 @@ struct drm_vma_offset_node {
     driver_private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_vma_offset_manager {
     vm_lock: rwlock,
     vm_addr_space_mm: drm_mm,
 }
-
 
 // DOC: vma offset manager
 //
@@ -3285,33 +3418,49 @@ struct drm_vma_offset_manager {
 /// always be guaranteed to be referenced.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_vma_manager.drm_vma_offset_manager_init")]
-extern "C" fn drm_vma_offset_manager_init(mgr: *mut drm_vma_offset_manager, page_offset: u64, size: u64) {
-let mut __slate_compound_0: rwlock = unsafe { core::mem::zeroed() };
-'__slate_break_1: loop {
-unsafe {
-*core::ptr::addr_of_mut!((*mgr).vm_lock) = *{
-__slate_compound_0 = rwlock { raw_lock: qrwlock { __slate_anon_0: {
-let mut __t0: __SlateRecord_qrwlock_types_h_27 = core::mem::zeroed();
-__t0.cnts = __SlateRecord_types_h_190 { counter: 0 };
-__t0
-}, wait_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = core::mem::zeroed();
-__t1.val = __SlateRecord_types_h_190 { counter: 0 };
-__t1
-} } } };
-core::ptr::addr_of_mut!(__slate_compound_0)
-};
-}
-if true {
-break;
-}
-}
-unsafe { drm_mm_init(core::ptr::addr_of_mut!((*mgr).vm_addr_space_mm), page_offset, size) };
+extern "C" fn drm_vma_offset_manager_init(
+    mgr: *mut drm_vma_offset_manager,
+    page_offset: u64,
+    size: u64,
+) {
+    let mut __slate_compound_0: rwlock = unsafe { core::mem::zeroed() };
+    unsafe {
+        *core::ptr::addr_of_mut!((*mgr).vm_lock) = *{
+            __slate_compound_0 = rwlock {
+                raw_lock: qrwlock {
+                    __slate_anon_0: {
+                        let mut __t0: __SlateRecord_qrwlock_types_h_14 = core::mem::zeroed();
+                        __t0.cnts = __SlateRecord_types_h_188 {
+                            counter: 0,
+                        };
+                        __t0
+                    },
+                    wait_lock: qspinlock {
+                        __slate_anon_0: {
+                            let mut __t1: __SlateRecord_qspinlock_types_h_15 = core::mem::zeroed();
+                            __t1.val = __SlateRecord_types_h_188 {
+                                counter: 0,
+                            };
+                            __t1
+                        },
+                    },
+                },
+            };
+            core::ptr::addr_of_mut!(__slate_compound_0)
+        };
+    }
+    unsafe {
+        drm_mm_init(core::ptr::addr_of_mut!((*mgr).vm_addr_space_mm), page_offset, size)
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_vma_offset_manager_init_494: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_manager, u64, u64)>, *mut ()>(Some(drm_vma_offset_manager_init)) };
+static mut __UNIQUE_ID_addressable_drm_vma_offset_manager_init_494: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_manager, u64, u64)>, *mut ()>(
+        Some(drm_vma_offset_manager_init),
+    )
+};
 
 /// drm_vma_offset_manager_destroy() - Destroy offset manager
 /// @mgr: Manager object
@@ -3325,12 +3474,16 @@ static mut __UNIQUE_ID_addressable_drm_vma_offset_manager_init_494: *mut () = un
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_vma_manager.drm_vma_offset_manager_destroy")]
 extern "C" fn drm_vma_offset_manager_destroy(mgr: *mut drm_vma_offset_manager) {
-unsafe { drm_mm_takedown(core::ptr::addr_of_mut!((*mgr).vm_addr_space_mm)) };
+    unsafe { drm_mm_takedown(core::ptr::addr_of_mut!((*mgr).vm_addr_space_mm)) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_vma_offset_manager_destroy_495: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_manager)>, *mut ()>(Some(drm_vma_offset_manager_destroy)) };
+static mut __UNIQUE_ID_addressable_drm_vma_offset_manager_destroy_495: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_manager)>, *mut ()>(
+        Some(drm_vma_offset_manager_destroy),
+    )
+};
 
 /// drm_vma_offset_lookup_locked() - Find node in offset space
 /// @mgr: Manager object
@@ -3362,41 +3515,50 @@ static mut __UNIQUE_ID_addressable_drm_vma_offset_manager_destroy_495: *mut () =
 /// get destroyed before the caller can access it.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_vma_manager.drm_vma_offset_lookup_locked")]
-extern "C" fn drm_vma_offset_lookup_locked(mgr: *mut drm_vma_offset_manager, start: u64, pages: u64) -> *mut drm_vma_offset_node {
-let mut best: *mut drm_mm_node = unsafe { core::mem::zeroed() };
-let mut iter: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut offset: u64 = 0;
-iter = unsafe { (*mgr).vm_addr_space_mm.interval_tree.rb_root.rb_node };
-best = core::ptr::null_mut::<drm_mm_node>();
-while likely__2!(iter) != 0 {
-let node: *mut drm_mm_node = rb_entry!(iter, drm_mm_node);
-offset = unsafe { (*node).start };
-if start >= offset {
-iter = unsafe { (*iter).rb_right };
-best = node;
-if start == offset {
-break;
-}
-} else {
-iter = unsafe { (*iter).rb_left };
-}
-}
-// verify that the node spans the requested area
-if !best.is_null() {
-offset = unsafe { (*best).start }.wrapping_add(unsafe { (*best).size });
-if offset < start.wrapping_add(pages) {
-best = core::ptr::null_mut::<drm_mm_node>();
-}
-}
-if best.is_null() {
-return core::ptr::null_mut::<drm_vma_offset_node>();
-}
-container_of__34!(best, drm_vma_offset_node)
+extern "C" fn drm_vma_offset_lookup_locked(
+    mgr: *mut drm_vma_offset_manager,
+    start: u64,
+    pages: u64,
+) -> *mut drm_vma_offset_node {
+    let mut node: *mut drm_mm_node = core::ptr::null_mut();
+    let mut best: *mut drm_mm_node = core::ptr::null_mut();
+    let mut iter: *mut rb_node = core::ptr::null_mut();
+    let mut offset: u64 = 0;
+    iter = unsafe { (*mgr).vm_addr_space_mm.interval_tree.rb_root.rb_node };
+    best = core::ptr::null_mut::<drm_mm_node>();
+    while likely__2!(iter) != 0 {
+        node = rb_entry!(iter, drm_mm_node);
+        offset = unsafe { (*node).start };
+        if start >= offset {
+            iter = unsafe { (*iter).rb_right };
+            best = node;
+            if start == offset {
+                break;
+            }
+        } else {
+            iter = unsafe { (*iter).rb_left };
+        }
+    }
+    // verify that the node spans the requested area
+    if !::slate_support::opaque_is_null(best) {
+        offset = unsafe { (*best).start.wrapping_add((*best).size) };
+        if offset < start.wrapping_add(pages) {
+            best = core::ptr::null_mut::<drm_mm_node>();
+        }
+    }
+    if ::slate_support::opaque_is_null(best) {
+        return core::ptr::null_mut::<drm_vma_offset_node>();
+    }
+    container_of__46!(best, drm_vma_offset_node)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_vma_offset_lookup_locked_496: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_manager, u64, u64) -> *mut drm_vma_offset_node>, *mut ()>(Some(drm_vma_offset_lookup_locked)) };
+static mut __UNIQUE_ID_addressable_drm_vma_offset_lookup_locked_496: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_manager, u64, u64) -> *mut drm_vma_offset_node>, *mut ()>(
+        Some(drm_vma_offset_lookup_locked),
+    )
+};
 
 /// drm_vma_offset_add() - Add offset node to manager
 /// @mgr: Manager object
@@ -3421,19 +3583,39 @@ static mut __UNIQUE_ID_addressable_drm_vma_offset_lookup_locked_496: *mut () = u
 /// 0 on success, negative error code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_vma_manager.drm_vma_offset_add")]
-extern "C" fn drm_vma_offset_add(mgr: *mut drm_vma_offset_manager, node: *mut drm_vma_offset_node, pages: u64) -> i32 {
-let mut ret: i32 = 0;
-write_lock!(unsafe { core::ptr::addr_of_mut!((*mgr).vm_lock) });
-if !drm_mm_node_allocated((unsafe { core::ptr::addr_of_mut!((*node).vm_node) }) as *const drm_mm_node) {
-ret = drm_mm_insert_node(unsafe { core::ptr::addr_of_mut!((*mgr).vm_addr_space_mm) }, unsafe { core::ptr::addr_of_mut!((*node).vm_node) }, pages);
-}
-write_unlock!(unsafe { core::ptr::addr_of_mut!((*mgr).vm_lock) });
-ret
+extern "C" fn drm_vma_offset_add(
+    mgr: *mut drm_vma_offset_manager,
+    node: *mut drm_vma_offset_node,
+    pages: u64,
+) -> i32 {
+    let mut ret: i32 = 0;
+    unsafe {
+        write_lock!(core::ptr::addr_of_mut!((*mgr).vm_lock));
+    }
+    if !drm_mm_node_allocated(
+        unsafe { core::ptr::addr_of_mut!((*node).vm_node) as *const drm_mm_node },
+    ) {
+        ret = unsafe {
+            drm_mm_insert_node(
+                core::ptr::addr_of_mut!((*mgr).vm_addr_space_mm),
+                core::ptr::addr_of_mut!((*node).vm_node),
+                pages,
+            )
+        };
+    }
+    unsafe {
+        write_unlock!(core::ptr::addr_of_mut!((*mgr).vm_lock));
+    }
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_vma_offset_add_497: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_manager, *mut drm_vma_offset_node, u64) -> i32>, *mut ()>(Some(drm_vma_offset_add)) };
+static mut __UNIQUE_ID_addressable_drm_vma_offset_add_497: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_manager, *mut drm_vma_offset_node, u64) -> i32>, *mut ()>(
+        Some(drm_vma_offset_add),
+    )
+};
 
 /// drm_vma_offset_remove() - Remove offset node from manager
 /// @mgr: Manager object
@@ -3446,107 +3628,147 @@ static mut __UNIQUE_ID_addressable_drm_vma_offset_add_497: *mut () = unsafe { co
 /// offset is allocated.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_vma_manager.drm_vma_offset_remove")]
-extern "C" fn drm_vma_offset_remove(mgr: *mut drm_vma_offset_manager, node: *mut drm_vma_offset_node) {
-write_lock!(unsafe { core::ptr::addr_of_mut!((*mgr).vm_lock) });
-if drm_mm_node_allocated((unsafe { core::ptr::addr_of_mut!((*node).vm_node) }) as *const drm_mm_node) {
-unsafe { drm_mm_remove_node(core::ptr::addr_of_mut!((*node).vm_node)) };
-unsafe { memset(core::ptr::addr_of_mut!((*node).vm_node) as *mut (), 0i32, core::mem::size_of::<drm_mm_node>() as u64) };
-}
-write_unlock!(unsafe { core::ptr::addr_of_mut!((*mgr).vm_lock) });
+extern "C" fn drm_vma_offset_remove(
+    mgr: *mut drm_vma_offset_manager,
+    node: *mut drm_vma_offset_node,
+) {
+    unsafe {
+        write_lock!(core::ptr::addr_of_mut!((*mgr).vm_lock));
+    }
+    if drm_mm_node_allocated(
+        unsafe { core::ptr::addr_of_mut!((*node).vm_node) as *const drm_mm_node },
+    ) {
+        unsafe { drm_mm_remove_node(core::ptr::addr_of_mut!((*node).vm_node)) };
+        unsafe {
+            memset(
+                core::ptr::addr_of_mut!((*node).vm_node) as *mut (),
+                0i32,
+                core::mem::size_of::<drm_mm_node>() as u64,
+            )
+        };
+    }
+    unsafe {
+        write_unlock!(core::ptr::addr_of_mut!((*mgr).vm_lock));
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_vma_offset_remove_498: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_manager, *mut drm_vma_offset_node)>, *mut ()>(Some(drm_vma_offset_remove)) };
+static mut __UNIQUE_ID_addressable_drm_vma_offset_remove_498: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_manager, *mut drm_vma_offset_node)>, *mut ()>(
+        Some(drm_vma_offset_remove),
+    )
+};
 
-fn vma_node_allow(node: *mut drm_vma_offset_node, tag: *mut drm_file, ref_counted: bool) -> i32 {
-let mut __slate_compound_15: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_17: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut entry: core::mem::MaybeUninit<*mut drm_vma_offset_file> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut drm_vma_offset_file = core::ptr::addr_of_mut!(entry) as *mut *mut drm_vma_offset_file;
-let mut new: core::mem::MaybeUninit<*mut drm_vma_offset_file> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut drm_vma_offset_file = core::ptr::addr_of_mut!(new) as *mut *mut drm_vma_offset_file;
-let mut parent: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut iter: core::mem::MaybeUninit<*mut *mut rb_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut *mut rb_node = core::ptr::addr_of_mut!(iter) as *mut *mut *mut rb_node;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-parent = core::ptr::null_mut::<rb_node>();
-let __slate_auto_bytes_2 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-ret = 0;
-__obj_size = size_mul(core::mem::size_of::<drm_vma_offset_file>() as u64, 1u64);
-let __slate_auto_bytes_4 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_3 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_4 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_15 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_15)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_4 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_17 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_17)
-});
-}
-let __v6: *mut () = *__slate_slot_4;
-// Preallocate entry to avoid atomic allocations below. It is quite
-// unlikely that an open-file is added twice to a single node so we
-// don't optimize for this case. OOM is checked below only if the entry
-// is actually used.
-*__slate_slot_11 = __v6 as *mut drm_vma_offset_file;
-write_lock!(core::ptr::addr_of_mut!((*node).vm_lock));
-*__slate_slot_13 = core::ptr::addr_of_mut!((*node).vm_files.rb_node);
-'__join_0: {
-'__join_6: {
-while likely__2!(unsafe { *(*__slate_slot_13) }) != 0 {
-parent = *(*__slate_slot_13);
-*__slate_slot_10 = rb_entry__5!(unsafe { *(*__slate_slot_13) }, drm_vma_offset_file);
-if tag == (*(*__slate_slot_10)).vm_tag {
-break '__join_6;
-} else {
-if tag > (*(*__slate_slot_10)).vm_tag {
-*__slate_slot_13 = core::ptr::addr_of_mut!((*(*(*__slate_slot_13))).rb_right);
-} else {
-*__slate_slot_13 = core::ptr::addr_of_mut!((*(*(*__slate_slot_13))).rb_left);
-}
-}
-}
-if (*__slate_slot_11).is_null() {
-ret = 12i32.wrapping_neg();
-break '__join_0;
-} else {
-(*(*__slate_slot_11)).vm_tag = tag;
-(*(*__slate_slot_11)).vm_count = 1;
-rb_link_node(core::ptr::addr_of_mut!((*(*__slate_slot_11)).vm_rb), parent, *__slate_slot_13);
-rb_insert_color(core::ptr::addr_of_mut!((*(*__slate_slot_11)).vm_rb), core::ptr::addr_of_mut!((*node).vm_files));
-*__slate_slot_11 = core::ptr::null_mut::<drm_vma_offset_file>();
-break '__join_0;
-}
-}
-if ref_counted {
-let __v2: *mut drm_vma_offset_file = *__slate_slot_10;
-let __v1: u64 = (*__v2).vm_count;
-(*__v2).vm_count = __v1.wrapping_add(1);
-}
-}
-write_unlock!(core::ptr::addr_of_mut!((*node).vm_lock));
-kfree(*__slate_slot_11 as *const ());
-return ret;
-}
+fn vma_node_allow(
+    node: *mut drm_vma_offset_node,
+    tag: *mut drm_file,
+    ref_counted: bool,
+) -> i32 {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut iter: *mut *mut rb_node = core::ptr::null_mut();
+    let mut parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    let mut new: *mut drm_vma_offset_file = core::ptr::null_mut();
+    let mut entry: *mut drm_vma_offset_file = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    // Preallocate entry to avoid atomic allocations below. It is quite
+    // unlikely that an open-file is added twice to a single node so we
+    // don't optimize for this case. OOM is checked below only if the entry
+    // is actually used.
+    let mut __v0: *mut drm_vma_offset_file;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<drm_vma_offset_file>() as u64,
+        1u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut drm_vma_offset_file;
+    new = __v0;
+    unsafe {
+        write_lock!(core::ptr::addr_of_mut!((*node).vm_lock));
+    }
+    iter = unsafe { core::ptr::addr_of_mut!((*node).vm_files.rb_node) };
+    '__slate_break_5: {
+        while (unsafe { likely__2!(*iter) }) != 0 {
+            parent = unsafe { *iter };
+            entry = unsafe { rb_entry__4!(*iter, drm_vma_offset_file) };
+            if tag == unsafe { (*entry).vm_tag } {
+                if ref_counted {
+                    unsafe {
+                        (*entry).vm_count = (*entry).vm_count.wrapping_add(1);
+                    }
+                }
+                break '__slate_break_5;
+            } else {
+                if tag > unsafe { (*entry).vm_tag } {
+                    iter = unsafe { core::ptr::addr_of_mut!((*(*iter)).rb_right) };
+                } else {
+                    iter = unsafe { core::ptr::addr_of_mut!((*(*iter)).rb_left) };
+                }
+            }
+        }
+        if ::slate_support::opaque_is_null(new) {
+            ret = ENOMEM.wrapping_neg();
+        } else {
+            unsafe {
+                (*new).vm_tag = tag;
+                (*new).vm_count = 1;
+            }
+            rb_link_node(unsafe { core::ptr::addr_of_mut!((*new).vm_rb) }, parent, iter);
+            unsafe {
+                rb_insert_color(
+                    core::ptr::addr_of_mut!((*new).vm_rb),
+                    core::ptr::addr_of_mut!((*node).vm_files),
+                )
+            };
+            new = core::ptr::null_mut::<drm_vma_offset_file>();
+        }
+    }
+    unsafe {
+        write_unlock!(core::ptr::addr_of_mut!((*node).vm_lock));
+    }
+    unsafe { kfree(new as *const ()) };
+    ret
 }
 
 /// drm_vma_node_allow - Add open-file to list of allowed users
@@ -3569,13 +3791,20 @@ return ret;
 /// 0 on success, negative error code on internal failure (out-of-mem)
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_vma_manager.drm_vma_node_allow")]
-extern "C" fn drm_vma_node_allow(node: *mut drm_vma_offset_node, tag: *mut drm_file) -> i32 {
-vma_node_allow(node, tag, true)
+extern "C" fn drm_vma_node_allow(
+    node: *mut drm_vma_offset_node,
+    tag: *mut drm_file,
+) -> i32 {
+    vma_node_allow(node, tag, true)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_vma_node_allow_499: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_node, *mut drm_file) -> i32>, *mut ()>(Some(drm_vma_node_allow)) };
+static mut __UNIQUE_ID_addressable_drm_vma_node_allow_499: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_node, *mut drm_file) -> i32>, *mut ()>(
+        Some(drm_vma_node_allow),
+    )
+};
 
 /// drm_vma_node_allow_once - Add open-file to list of allowed users
 /// @node: Node to modify
@@ -3596,13 +3825,20 @@ static mut __UNIQUE_ID_addressable_drm_vma_node_allow_499: *mut () = unsafe { co
 /// 0 on success, negative error code on internal failure (out-of-mem)
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_vma_manager.drm_vma_node_allow_once")]
-extern "C" fn drm_vma_node_allow_once(node: *mut drm_vma_offset_node, tag: *mut drm_file) -> i32 {
-vma_node_allow(node, tag, false)
+extern "C" fn drm_vma_node_allow_once(
+    node: *mut drm_vma_offset_node,
+    tag: *mut drm_file,
+) -> i32 {
+    vma_node_allow(node, tag, false)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_vma_node_allow_once_500: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_node, *mut drm_file) -> i32>, *mut ()>(Some(drm_vma_node_allow_once)) };
+static mut __UNIQUE_ID_addressable_drm_vma_node_allow_once_500: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_node, *mut drm_file) -> i32>, *mut ()>(
+        Some(drm_vma_node_allow_once),
+    )
+};
 
 /// drm_vma_node_revoke - Remove open-file from list of allowed users
 /// @node: Node to modify
@@ -3618,37 +3854,49 @@ static mut __UNIQUE_ID_addressable_drm_vma_node_allow_once_500: *mut () = unsafe
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_vma_manager.drm_vma_node_revoke")]
 extern "C" fn drm_vma_node_revoke(node: *mut drm_vma_offset_node, tag: *mut drm_file) {
-let mut entry: *mut drm_vma_offset_file = unsafe { core::mem::zeroed() };
-let mut iter: *mut rb_node = unsafe { core::mem::zeroed() };
-write_lock!(unsafe { core::ptr::addr_of_mut!((*node).vm_lock) });
-iter = unsafe { (*node).vm_files.rb_node };
-while likely__2!(iter) != 0 {
-entry = rb_entry__5!(iter, drm_vma_offset_file);
-if tag == unsafe { (*entry).vm_tag } {
-let __v2: u64 = unsafe { (*entry).vm_count };
-let __v3: u64 = __v2.wrapping_sub(1);
-unsafe {
-(*entry).vm_count = __v3;
-}
-if __v3 == 0 {
-unsafe { rb_erase(core::ptr::addr_of_mut!((*entry).vm_rb), core::ptr::addr_of_mut!((*node).vm_files)) };
-unsafe { kfree(entry as *const ()) };
-}
-break;
-} else {
-if tag > unsafe { (*entry).vm_tag } {
-iter = unsafe { (*iter).rb_right };
-} else {
-iter = unsafe { (*iter).rb_left };
-}
-}
-}
-write_unlock!(unsafe { core::ptr::addr_of_mut!((*node).vm_lock) });
+    let mut entry: *mut drm_vma_offset_file = core::ptr::null_mut();
+    let mut iter: *mut rb_node = core::ptr::null_mut();
+    unsafe {
+        write_lock!(core::ptr::addr_of_mut!((*node).vm_lock));
+    }
+    iter = unsafe { (*node).vm_files.rb_node };
+    while likely__2!(iter) != 0 {
+        entry = rb_entry__4!(iter, drm_vma_offset_file);
+        if tag == unsafe { (*entry).vm_tag } {
+            let __v1: u64 = unsafe { (*entry).vm_count.wrapping_sub(1) };
+            unsafe {
+                (*entry).vm_count = __v1;
+            }
+            if __v1 == 0 {
+                unsafe {
+                    rb_erase(
+                        core::ptr::addr_of_mut!((*entry).vm_rb),
+                        core::ptr::addr_of_mut!((*node).vm_files),
+                    )
+                };
+                unsafe { kfree(entry as *const ()) };
+            }
+            break;
+        } else {
+            if tag > unsafe { (*entry).vm_tag } {
+                iter = unsafe { (*iter).rb_right };
+            } else {
+                iter = unsafe { (*iter).rb_left };
+            }
+        }
+    }
+    unsafe {
+        write_unlock!(core::ptr::addr_of_mut!((*node).vm_lock));
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_vma_node_revoke_501: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_node, *mut drm_file)>, *mut ()>(Some(drm_vma_node_revoke)) };
+static mut __UNIQUE_ID_addressable_drm_vma_node_revoke_501: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_node, *mut drm_file)>, *mut ()>(
+        Some(drm_vma_node_revoke),
+    )
+};
 
 /// drm_vma_node_is_allowed - Check whether an open-file is granted access
 /// @node: Node to check
@@ -3663,34 +3911,46 @@ static mut __UNIQUE_ID_addressable_drm_vma_node_revoke_501: *mut () = unsafe { c
 /// true if @filp is on the list
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_vma_manager.drm_vma_node_is_allowed")]
-extern "C" fn drm_vma_node_is_allowed(node: *mut drm_vma_offset_node, tag: *mut drm_file) -> bool {
-let mut iter: *mut rb_node = unsafe { core::mem::zeroed() };
-read_lock!(unsafe { core::ptr::addr_of_mut!((*node).vm_lock) });
-iter = unsafe { (*node).vm_files.rb_node };
-while likely__2!(iter) != 0 {
-let entry: *mut drm_vma_offset_file = rb_entry__5!(iter, drm_vma_offset_file);
-if tag == unsafe { (*entry).vm_tag } {
-break;
-} else {
-if tag > unsafe { (*entry).vm_tag } {
-iter = unsafe { (*iter).rb_right };
-} else {
-iter = unsafe { (*iter).rb_left };
-}
-}
-}
-read_unlock!(unsafe { core::ptr::addr_of_mut!((*node).vm_lock) });
-!iter.is_null()
+extern "C" fn drm_vma_node_is_allowed(
+    node: *mut drm_vma_offset_node,
+    tag: *mut drm_file,
+) -> bool {
+    let mut entry: *mut drm_vma_offset_file = core::ptr::null_mut();
+    let mut iter: *mut rb_node = core::ptr::null_mut();
+    unsafe {
+        read_lock!(core::ptr::addr_of_mut!((*node).vm_lock));
+    }
+    iter = unsafe { (*node).vm_files.rb_node };
+    while likely__2!(iter) != 0 {
+        entry = rb_entry__4!(iter, drm_vma_offset_file);
+        if tag == unsafe { (*entry).vm_tag } {
+            break;
+        } else {
+            if tag > unsafe { (*entry).vm_tag } {
+                iter = unsafe { (*iter).rb_right };
+            } else {
+                iter = unsafe { (*iter).rb_left };
+            }
+        }
+    }
+    unsafe {
+        read_unlock!(core::ptr::addr_of_mut!((*node).vm_lock));
+    }
+    !::slate_support::opaque_is_null(iter)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_vma_node_is_allowed_502: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_node, *mut drm_file) -> bool>, *mut ()>(Some(drm_vma_node_is_allowed)) };
+static mut __UNIQUE_ID_addressable_drm_vma_node_is_allowed_502: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_vma_offset_node, *mut drm_file) -> bool>, *mut ()>(
+        Some(drm_vma_node_is_allowed),
+    )
+};
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

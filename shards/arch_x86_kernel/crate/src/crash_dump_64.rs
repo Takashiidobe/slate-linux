@@ -84,10 +84,6 @@
 //! writing to or comparing values from the cr3 register.  Having the
 //! encryption mask set in cr3 enables the PGD entry to be encrypted and
 //! avoid special case handling of PGD allocations.
-//! PAGE_SHIFT determines the page size.
-//!
-//! Note: This definition is required because PAGE_SHIFT is used
-//! in several places throughout the codebase.
 //! Defines x86 CPU feature bits
 //! Begin/end of an instrumentation safe region
 //! __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
@@ -1001,7 +997,6 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
 // Invalid argument
@@ -2471,48 +2466,74 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const ENOMEM: i32 = 12i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
+}
+
+const ITER_DEST: i32 = 0i32;
+
+const PAGE_SHIFT: i32 = 12i32;
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2521,16 +2542,32 @@ unsafe extern "C" {
     fn __copy_overflow(arg0: i32, arg1: u64);
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn _copy_to_iter(arg0: *const (), arg1: u64, arg2: *mut iov_iter) -> u64;
-    fn iov_iter_kvec(arg0: *mut iov_iter, arg1: u32, arg2: *const kvec, arg3: u64, arg4: u64);
+    fn iov_iter_kvec(
+        arg0: *mut iov_iter,
+        arg1: u32,
+        arg2: *const kvec,
+        arg3: u64,
+        arg4: u64,
+    );
     fn ioremap_cache(arg0: u64, arg1: u64) -> *mut ();
     fn ioremap_encrypted(arg0: u64, arg1: u64) -> *mut ();
     fn iounmap(arg0: *mut ());
-    fn read_from_oldmem(arg0: *mut iov_iter, arg1: u64, arg2: *mut u64, arg3: bool) -> i64;
+    fn read_from_oldmem(
+        arg0: *mut iov_iter,
+        arg1: u64,
+        arg2: *mut u64,
+        arg3: bool,
+    ) -> i64;
 }
 
 unsafe extern "llvm-intrinsic" {
     #[link_name = "llvm.objectsize.i64.p0"]
-    fn __slate_intrinsic_2913c0303de876b3(arg0: *const (), arg1: bool, arg2: bool, arg3: bool) -> u64;
+    fn __slate_intrinsic_2913c0303de876b3(
+        arg0: *const (),
+        arg1: bool,
+        arg2: bool,
+        arg3: bool,
+    ) -> u64;
     #[link_name = "llvm.is.constant.i64"]
     fn __slate_intrinsic_f217c4720f04f6db(arg0: u64) -> bool;
 }
@@ -2539,46 +2576,41 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 fn cc_platform_has(attr: u32) -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2599,13 +2631,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2613,68 +2643,73 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
-fn check_object_size(ptr: *const (), n: u64, to_user: bool) {
-}
+fn check_object_size(ptr: *const (), n: u64, to_user: bool) {}
 
 fn copy_overflow(size: i32, count: u64) {
-if IS_ENABLED__2!() != 0 {
-unsafe { __copy_overflow(size, count) };
-}
+    if IS_ENABLED__2!() != 0 {
+        unsafe { __copy_overflow(size, count) };
+    }
 }
 
 #[inline(always)]
 fn check_copy_size(addr: *const (), bytes: u64, is_source: bool) -> bool {
-let sz: i32 = (unsafe { __slate_intrinsic_2913c0303de876b3(addr, const { false as bool }, const { false as bool }, const { false as bool }) }) as i32;
-if unlikely!(sz >= 0 && (sz as u64) < bytes) != 0 {
-if !unsafe { __slate_intrinsic_f217c4720f04f6db(bytes) } {
-copy_overflow(sz, bytes);
-} else {
-if is_source {
-unsafe { __bad_copy_from() };
-} else {
-unsafe { __bad_copy_to() };
-}
-}
-return false;
-}
-let mut __v0: i64;
-let __ret_warn_on: i32 = (bytes > 2147483647u64) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("164: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 164b - ., 3; .popsection\n# {0}", const 164 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_check_copy_size_1, sym __slate_asm_string_check_copy_size_2, const 57 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("165: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 165b - ., 4; .popsection\n# {0}", const 165 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return false;
-}
-check_object_size(addr, bytes, is_source);
-true
+    let sz: i32 = unsafe {
+        __slate_intrinsic_2913c0303de876b3(
+            addr,
+            const { false },
+            const { false },
+            const { false },
+        ) as i32
+    };
+    if unlikely!(sz >= 0 && (sz as u64) < bytes) != 0 {
+        if !unsafe { __slate_intrinsic_f217c4720f04f6db(bytes) } {
+            copy_overflow(sz, bytes);
+        } else {
+            if is_source {
+                unsafe { __bad_copy_from() };
+            } else {
+                unsafe { __bad_copy_to() };
+            }
+        }
+        return false;
+    }
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (bytes > (INT_MAX as u64)) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "164: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 164b - ., 3; .popsection\n# {0}",
+                const 164i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_check_copy_size_1,
+                sym __slate_asm_string_check_copy_size_2,
+                const 57i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "165: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 165b - ., 4; .popsection\n# {0}",
+                const 165i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return false;
+    }
+    check_object_size(addr, bytes, is_source);
+    true
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2683,6 +2718,11 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
+impl __SlateRecord_uio_h_58 {
+    const ZERO: Self = Self {
+        __ubuf_iovec: iovec::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2690,7 +2730,6 @@ struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2703,12 +2742,9 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_vec {
-}
-
+struct bio_vec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2718,6 +2754,13 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
+impl __SlateRecord_uio_h_78 {
+    const ZERO: Self = Self {
+        nr_segs: 0u64,
+    };
+}
+
+const CC_ATTR_GUEST_MEM_ENCRYPT: u32 = 2;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2726,7 +2769,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -2737,6 +2779,12 @@ struct iovec {
     iov_len: u64,
 }
 
+impl iovec {
+    const ZERO: Self = Self {
+        iov_base: core::ptr::null_mut(),
+        iov_len: 0u64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2745,8 +2793,6 @@ struct kvec {
     iov_len: u64,
 }
 
-
-// == READ
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct iov_iter {
@@ -2758,56 +2804,107 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
+impl iov_iter {
+    const ZERO: Self = Self {
+        iter_type: 0u8,
+        nofault: false,
+        data_source: false,
+        iov_offset: 0u64,
+        __slate_anon_4: __SlateRecord_uio_h_58::ZERO,
+        __slate_anon_5: __SlateRecord_uio_h_78::ZERO,
+    };
+}
 
 #[inline(always)]
 fn copy_to_iter(addr: *const (), bytes: u64, i: *mut iov_iter) -> u64 {
-if check_copy_size(addr, bytes, true) {
-return unsafe { _copy_to_iter(addr, bytes, i) };
-}
-0
+    if check_copy_size(addr, bytes, true) {
+        return unsafe { _copy_to_iter(addr, bytes, i) };
+    }
+    0
 }
 
-fn __copy_oldmem_page(iter: *mut iov_iter, pfn: u64, mut csize: u64, offset: u64, encrypted: bool) -> i64 {
-let mut vaddr: *mut () = unsafe { core::mem::zeroed() };
-if csize == 0 {
-return 0;
-}
-if encrypted {
-vaddr = unsafe { ioremap_encrypted(pfn << 12i32, _AC!() << 12i32) };
-} else {
-vaddr = unsafe { ioremap_cache(pfn << 12i32, _AC!() << 12i32) };
-}
-if vaddr.is_null() {
-return 12i32.wrapping_neg() as i64;
-}
-csize = copy_to_iter(((unsafe { (vaddr as *const u8).wrapping_offset(offset as isize) }) as *mut ()) as *const (), csize, iter);
-unsafe { iounmap(vaddr as *mut ()) };
-csize as i64
+fn __copy_oldmem_page(
+    iter: *mut iov_iter,
+    pfn: u64,
+    mut csize: u64,
+    offset: u64,
+    encrypted: bool,
+) -> i64 {
+    let mut vaddr: *mut () = core::ptr::null_mut();
+    if csize == 0 {
+        return 0;
+    }
+    if encrypted {
+        vaddr = unsafe { ioremap_encrypted(pfn << PAGE_SHIFT, PAGE_SIZE!()) };
+    } else {
+        vaddr = unsafe { ioremap_cache(pfn << PAGE_SHIFT, PAGE_SIZE!()) };
+    }
+    if ::slate_support::opaque_is_null(vaddr) {
+        return ENOMEM.wrapping_neg() as i64;
+    }
+    csize = copy_to_iter(
+        unsafe {
+            ((vaddr as *const u8).wrapping_offset(offset as isize) as *mut ())
+                as *const ()
+        },
+        csize,
+        iter,
+    );
+    unsafe { iounmap(vaddr) };
+    csize as i64
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn copy_oldmem_page(iter: *mut iov_iter, pfn: u64, csize: u64, offset: u64) -> i64 {
-__copy_oldmem_page(iter, pfn, csize, offset, false)
+extern "C" fn copy_oldmem_page(
+    iter: *mut iov_iter,
+    pfn: u64,
+    csize: u64,
+    offset: u64,
+) -> i64 {
+    __copy_oldmem_page(iter, pfn, csize, offset, false)
 }
 
 /// copy_oldmem_page_encrypted - same as copy_oldmem_page() above but ioremap the
 /// memory with the encryption mask set to accommodate kdump on SME-enabled
 /// machines.
 #[unsafe(no_mangle)]
-extern "C" fn copy_oldmem_page_encrypted(iter: *mut iov_iter, pfn: u64, csize: u64, offset: u64) -> i64 {
-__copy_oldmem_page(iter, pfn, csize, offset, true)
+extern "C" fn copy_oldmem_page_encrypted(
+    iter: *mut iov_iter,
+    pfn: u64,
+    csize: u64,
+    offset: u64,
+) -> i64 {
+    __copy_oldmem_page(iter, pfn, csize, offset, true)
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn elfcorehdr_read(buf: *mut u8, count: u64, ppos: *mut u64) -> i64 {
-let mut kvec: kvec = kvec { iov_base: buf as *mut (), iov_len: count };
-let mut iter: iov_iter = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(iter) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize);
-}
-unsafe { iov_iter_kvec(core::ptr::addr_of_mut!(iter), 0u32, core::ptr::addr_of_mut!(kvec) as *const kvec, 1u64, count) };
-unsafe { read_from_oldmem(core::ptr::addr_of_mut!(iter), count, ppos, cc_platform_has(2u32)) }
+    let mut kvec: kvec = kvec {
+        iov_base: buf as *mut (),
+        iov_len: count,
+    };
+    let mut iter: iov_iter = iov_iter::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(iter) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 40usize) };
+    }
+    unsafe {
+        iov_iter_kvec(
+            core::ptr::addr_of_mut!(iter),
+            ITER_DEST as u32,
+            core::ptr::addr_of_mut!(kvec) as *const kvec,
+            1u64,
+            count,
+        )
+    };
+    unsafe {
+        read_from_oldmem(
+            core::ptr::addr_of_mut!(iter),
+            count,
+            ppos,
+            cc_platform_has(CC_ATTR_GUEST_MEM_ENCRYPT),
+        )
+    }
 }
 
 static __slate_asm_string_check_copy_size_1: [u8; 1] = *b"\0";

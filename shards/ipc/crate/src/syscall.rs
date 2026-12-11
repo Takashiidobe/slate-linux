@@ -235,11 +235,6 @@
 //! writeable
 //! 4th level page in 5-level paging case
 //! Operation not permitted
-//! This error code is special: arch syscall entry code will return
-//! -ENOSYS if users try to call a syscall that doesn't exist.  To keep
-//! failures of syscalls that really do exist distinguishable from
-//! failures due to attempts to use a nonexistent syscall, syscall
-//! implementations should refrain from returning -ENOSYS.
 //! restart by calling sys_restart_syscall
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
@@ -1676,14 +1671,11 @@
 // Try again
 // Out of memory
 // Permission denied
-// Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // No space left on device
 // Math result not representable
-// Invalid system call number
 // Value too large for defined data type
 // Operation not supported on transport endpoint
 // Memory page has hardware error
@@ -6663,41 +6655,68 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+macro_rules! COMPAT_SHMLBA {
+    () => {
+        _AC!() << 12i32
+    };
+}
+
+const EFAULT: i32 = 14i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENOSYS: i32 = 38i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __chk_user_ptr {
-() => {
-};
+    () => {
+        0i32;
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// instrument_get_user() - add instrumentation to get_user()-like macros
@@ -6707,14 +6726,17 @@ ____or!()
 /// whether the instrumentation happens before or after the data is copied from
 /// the userspace.
 macro_rules! instrument_get_user {
-($to:expr) => {
-let mut __v: u32;
-let mut __tmp: u64 = ($to) as u64;
-kmsan_unpoison_memory(core::ptr::addr_of_mut!(__tmp) as *const (), core::mem::size_of::<u64>() as u64);
-let __v2: u32 = __tmp as u32;
-$to = __v2;
-__v = __v2;
-};
+    ($to:expr) => {
+        let mut __v: u32;
+        let mut __tmp: u64 = ($to) as u64;
+        kmsan_unpoison_memory(
+            core::ptr::addr_of_mut!(__tmp) as *const (),
+            core::mem::size_of::<u64>() as u64,
+        );
+        let __v2: u32 = __tmp as u32;
+        $to = __v2;
+        __v = __v2;
+    };
 }
 
 /// instrument_put_user() - add instrumentation to put_user()-like macros
@@ -6726,21 +6748,26 @@ __v = __v2;
 /// whether the instrumentation happens before or after the data is copied from
 /// the userspace.
 macro_rules! instrument_put_user {
-($from:expr, $ptr:expr) => {
-kmsan_copy_to_user(($ptr) as *mut (), core::ptr::addr_of_mut!($from) as *const (), core::mem::size_of::<u32>() as u64, 0u64);
-};
+    ($from:expr, $ptr:expr) => {
+        kmsan_copy_to_user(
+            ($ptr) as *mut (),
+            core::ptr::addr_of_mut!($from) as *const (),
+            core::mem::size_of::<u32>() as u64,
+            0u64,
+        );
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -6750,12 +6777,22 @@ unsafe extern "C" {
     fn __copy_overflow(arg0: i32, arg1: u64);
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn _copy_from_user(arg0: *mut (), arg1: *const (), arg2: u64) -> u64;
-    fn ksys_semtimedop(arg0: i32, arg1: *mut sembuf, arg2: u32, arg3: *const __kernel_timespec) -> i64;
+    fn ksys_semtimedop(
+        arg0: i32,
+        arg1: *mut sembuf,
+        arg2: u32,
+        arg3: *const __kernel_timespec,
+    ) -> i64;
     fn ksys_semget(arg0: i32, arg1: i32, arg2: i32) -> i64;
     fn ksys_msgget(arg0: i32, arg1: i32) -> i64;
     fn ksys_shmget(arg0: i32, arg1: u64, arg2: i32) -> i64;
     fn ksys_shmdt(arg0: *mut u8) -> i64;
-    fn compat_ksys_semtimedop(arg0: i32, arg1: *mut sembuf, arg2: u32, arg3: *const old_timespec32) -> i64;
+    fn compat_ksys_semtimedop(
+        arg0: i32,
+        arg1: *mut sembuf,
+        arg2: u32,
+        arg3: *const old_timespec32,
+    ) -> i64;
     fn compat_ksys_old_semctl(arg0: i32, arg1: i32, arg2: i32, arg3: i32) -> i64;
     fn compat_ksys_old_msgctl(arg0: i32, arg1: i32, arg2: *mut ()) -> i64;
     fn compat_ksys_msgrcv(arg0: i32, arg1: u32, arg2: i32, arg3: i32, arg4: i32) -> i64;
@@ -6765,7 +6802,12 @@ unsafe extern "C" {
 
 unsafe extern "llvm-intrinsic" {
     #[link_name = "llvm.objectsize.i64.p0"]
-    fn __slate_intrinsic_2913c0303de876b3(arg0: *const (), arg1: bool, arg2: bool, arg3: bool) -> u64;
+    fn __slate_intrinsic_2913c0303de876b3(
+        arg0: *const (),
+        arg1: bool,
+        arg2: bool,
+        arg3: bool,
+    ) -> u64;
     #[link_name = "llvm.is.constant.i64"]
     fn __slate_intrinsic_f217c4720f04f6db(arg0: u64) -> bool;
 }
@@ -6777,20 +6819,17 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits25U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits26U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6818,9 +6857,7 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
-fn kmsan_unpoison_memory(address: *const (), size: u64) {
-}
+fn kmsan_unpoison_memory(address: *const (), size: u64) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6830,7 +6867,6 @@ union __SlateRecord_ptrace_h_144 {
     fred_cs: fred_cs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_156 {
@@ -6839,12 +6875,9 @@ union __SlateRecord_ptrace_h_156 {
     fred_ss: fred_ss,
 }
 
+fn kmsan_copy_to_user(to: *mut (), from: *const (), to_copy: u64, left: u64) {}
 
-fn kmsan_copy_to_user(to: *mut (), from: *const (), to_copy: u64, left: u64) {
-}
-
-fn might_fault() {
-}
+fn might_fault() {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u64, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -6898,69 +6931,76 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
-fn check_object_size(ptr: *const (), n: u64, to_user: bool) {
-}
+fn check_object_size(ptr: *const (), n: u64, to_user: bool) {}
 
 fn copy_overflow(size: i32, count: u64) {
-if IS_ENABLED__2!() != 0 {
-unsafe { __copy_overflow(size, count) };
-}
+    if IS_ENABLED__2!() != 0 {
+        unsafe { __copy_overflow(size, count) };
+    }
 }
 
 #[inline(always)]
 fn check_copy_size(addr: *const (), bytes: u64, is_source: bool) -> bool {
-let sz: i32 = (unsafe { __slate_intrinsic_2913c0303de876b3(addr, const { false as bool }, const { false as bool }, const { false as bool }) }) as i32;
-if unlikely!(sz >= 0 && (sz as u64) < bytes) != 0 {
-if !unsafe { __slate_intrinsic_f217c4720f04f6db(bytes) } {
-copy_overflow(sz, bytes);
-} else {
-if is_source {
-unsafe { __bad_copy_from() };
-} else {
-unsafe { __bad_copy_to() };
-}
-}
-return false;
-}
-let mut __v0: i64;
-let __ret_warn_on: i32 = (bytes > 2147483647u64) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("276: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 276b - ., 3; .popsection\n# {0}", const 276 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_check_copy_size_1, sym __slate_asm_string_check_copy_size_2, const 57 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("277: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 277b - ., 4; .popsection\n# {0}", const 277 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return false;
-}
-check_object_size(addr, bytes, is_source);
-true
+    let sz: i32 = unsafe {
+        __slate_intrinsic_2913c0303de876b3(
+            addr,
+            const { false },
+            const { false },
+            const { false },
+        ) as i32
+    };
+    if unlikely!(sz >= 0 && (sz as u64) < bytes) != 0 {
+        if !unsafe { __slate_intrinsic_f217c4720f04f6db(bytes) } {
+            copy_overflow(sz, bytes);
+        } else {
+            if is_source {
+                unsafe { __bad_copy_from() };
+            } else {
+                unsafe { __bad_copy_to() };
+            }
+        }
+        return false;
+    }
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (bytes > (INT_MAX as u64)) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+        unsafe {
+            core::arch::asm!(
+                "276: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 276b - ., 3; .popsection\n# {0}",
+                const 276i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_check_copy_size_1,
+                sym __slate_asm_string_check_copy_size_2,
+                const 57i32,
+                const 2307i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "277: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 277b - ., 4; .popsection\n# {0}",
+                const 277i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return false;
+    }
+    check_object_size(addr, bytes, is_source);
+    true
 }
 
 #[inline(always)]
 fn copy_from_user(to: *mut (), from: *const (), n: u64) -> u64 {
-if !check_copy_size(to as *const (), n, false) {
-return n;
-}
-unsafe { _copy_from_user(to, from, n) }
+    if !check_copy_size(to as *const (), n, false) {
+        return n;
+    }
+    unsafe { _copy_from_user(to, from, n) }
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -6975,9 +7015,8 @@ struct sembuf {
     sem_flg: i16,
 }
 
-
 fn compat_ptr(uptr: u32) -> *mut () {
-(uptr as u64) as *mut ()
+    (uptr as u64) as *mut ()
 }
 
 #[repr(C)]
@@ -6987,139 +7026,249 @@ struct compat_ipc_kludge {
     msgtyp: i32,
 }
 
+impl compat_ipc_kludge {
+    const ZERO: Self = Self {
+        msgp: 0u32,
+        msgtyp: 0i32,
+    };
+}
 
 #[unsafe(no_mangle)]
-extern "C" fn compat_ksys_ipc(mut call: u32, first: i32, second: i32, third: u32, mut ptr: u32, fifth: u32) -> i32 {
-// hack for backward compatibility
-let version: i32 = (call >> 16i32) as i32;
-let mut pad: u32 = 0;
-call &= 65535;
-match call {
-1 => {
-return (unsafe { ksys_semtimedop(first, compat_ptr(ptr) as *mut sembuf, second as u32, core::ptr::null::<__kernel_timespec>()) }) as i32; // struct sembuf is the same on 32 and 64bit :))
-}
-4 => {
-if IS_ENABLED__2!() == 0 {
-return 38i32.wrapping_neg();
-}
-return (unsafe { compat_ksys_semtimedop(first, compat_ptr(ptr) as *mut sembuf, second as u32, compat_ptr(fifth) as *const old_timespec32) }) as i32;
-}
-2 => {
-return (unsafe { ksys_semget(first, second, third as i32) }) as i32;
-}
-3 => {
-if ptr == 0 {
-return 22i32.wrapping_neg();
-}
-let mut __v2: i64;
-might_fault();
-let mut __v3: i64;
-let mut __ret_gu: i32 = 0;
-let mut __val_gu: u32 = 0;
-__chk_user_ptr!();
-unsafe {
-let __t0: u64;
-let __t1: u32;
-core::arch::asm!("call __get_user_{0}", const 4 as u64, inlateout("ax") (compat_ptr(ptr) as *mut u32) as u64 => __t0, lateout("dx") __t1, options(att_syntax));
-__ret_gu = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-__val_gu = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-}
-instrument_get_user!(__val_gu);
-pad = __val_gu;
-__v3 = __ret_gu as i64;
-__v2 = __v3;
-if __v2 != 0 {
-return 14i32.wrapping_neg();
-}
-return (unsafe { compat_ksys_old_semctl(first, second, third as i32, pad as i32) }) as i32;
-}
-11 => {
-return (unsafe { compat_ksys_msgsnd(first, ptr, second, third as i32) }) as i32;
-}
-12 => {
-let uptr: *mut () = compat_ptr(ptr);
-if first < 0 || second < 0 {
-return 22i32.wrapping_neg();
-}
-if version == 0 {
-let mut ipck: compat_ipc_kludge = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(ipck) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-}
-if uptr.is_null() {
-return 22i32.wrapping_neg();
-}
-if copy_from_user(core::ptr::addr_of_mut!(ipck) as *mut (), uptr as *const (), core::mem::size_of::<compat_ipc_kludge>() as u64) != 0 {
-return 14i32.wrapping_neg();
-}
-return (unsafe { compat_ksys_msgrcv(first, ipck.msgp, second, ipck.msgtyp, third as i32) }) as i32;
-}
-return (unsafe { compat_ksys_msgrcv(first, ptr, second, fifth as i32, third as i32) }) as i32;
-}
-13 => {
-return (unsafe { ksys_msgget(first, second) }) as i32;
-}
-14 => {
-return (unsafe { compat_ksys_old_msgctl(first, second, compat_ptr(ptr)) }) as i32;
-}
-21 => {
-let mut err: i32 = 0;
-let mut raddr: u64 = 0;
-if version == 1 {
-return 22i32.wrapping_neg();
-}
-err = (unsafe { do_shmat(first, compat_ptr(ptr) as *mut u8, second, core::ptr::addr_of_mut!(raddr), _AC!() << 12i32) }) as i32;
-if err < 0 {
-return err;
-}
-let mut __v6: i64;
-might_fault();
-let mut __v7: i64;
-let mut __ret_pu: i32 = 0;
-let mut __ptr_pu: *mut () = unsafe { core::mem::zeroed() };
-let mut __val_pu: u32 = 0;
-let mut __x: u32 = raddr as u32;
-let __ptr: *mut u32 = compat_ptr(third) as *mut u32;
-__chk_user_ptr!();
-__ptr_pu = __ptr as *mut ();
-__val_pu = __x;
-unsafe {
-let __t2: u64;
-core::arch::asm!("mov %rbx, {1:r}\ncall __put_user_{0}\nmov {1:r}, %rbx", const 4 as u64, out(reg) _, inlateout("cx") __ptr_pu as u64 => __t2, in("ax") __val_pu as u32, options(att_syntax));
-__ret_pu = unsafe { core::mem::transmute::<u32, i32>(__t2 as u32) };
-}
-instrument_put_user!(__x, __ptr);
-__v7 = __ret_pu as i64;
-__v6 = __v7;
-return __v6 as i32;
-}
-22 => {
-return (unsafe { ksys_shmdt(compat_ptr(ptr) as *mut u8) }) as i32;
-}
-23 => {
-return (unsafe { ksys_shmget(first, (second as u32) as u64, third as i32) }) as i32;
-}
-24 => {
-return (unsafe { compat_ksys_old_shmctl(first, second, compat_ptr(ptr)) }) as i32;
-}
-_ => {
-}
-}
-38i32.wrapping_neg()
+extern "C" fn compat_ksys_ipc(
+    mut call: u32,
+    first: i32,
+    second: i32,
+    third: u32,
+    ptr: u32,
+    fifth: u32,
+) -> i32 {
+    let mut version: i32 = 0;
+    let mut pad: u32 = 0;
+    version = (call >> 16i32) as i32; // hack for backward compatibility
+    call &= 0xffff;
+    match call {
+        1 => {
+            return unsafe {
+                ksys_semtimedop(
+                    first,
+                    compat_ptr(ptr) as *mut sembuf,
+                    second as u32,
+                    core::ptr::null::<__kernel_timespec>(),
+                ) as i32
+            }; // struct sembuf is the same on 32 and 64bit :))
+        }
+        4 => {
+            if IS_ENABLED__2!() == 0 {
+                return ENOSYS.wrapping_neg();
+            }
+            return unsafe {
+                compat_ksys_semtimedop(
+                    first,
+                    compat_ptr(ptr) as *mut sembuf,
+                    second as u32,
+                    compat_ptr(fifth) as *const old_timespec32,
+                ) as i32
+            };
+        }
+        2 => {
+            return unsafe { ksys_semget(first, second, third as i32) as i32 };
+        }
+        3 => {
+            if ptr == 0 {
+                return EINVAL.wrapping_neg();
+            }
+            let mut __v0: i64;
+            might_fault();
+            let mut __v1: i64;
+            let mut __ret_gu: i32 = 0;
+            let mut __val_gu: u32 = 0;
+            __chk_user_ptr!();
+            {
+                let __t0: u64;
+                unsafe {
+                    core::arch::asm!(
+                        "call __get_user_{0}",
+                        const 4u64,
+                        inlateout("ax") (compat_ptr(ptr) as *mut u32) as u64 => __t0,
+                        lateout("dx") __val_gu,
+                        options(att_syntax),
+                    );
+                }
+                __ret_gu = __t0 as i32;
+            }
+            instrument_get_user!(__val_gu);
+            pad = __val_gu as u32;
+            __v1 = __ret_gu as i64;
+            __v0 = __v1;
+            if __v0 != 0 {
+                return EFAULT.wrapping_neg();
+            }
+            return unsafe {
+                compat_ksys_old_semctl(first, second, third as i32, pad as i32) as i32
+            };
+        }
+        11 => {
+            return unsafe {
+                compat_ksys_msgsnd(first, ptr, second, third as i32) as i32
+            };
+        }
+        12 => {
+            let uptr: *mut () = compat_ptr(ptr);
+            if first < 0 || second < 0 {
+                return EINVAL.wrapping_neg();
+            }
+            if version == 0 {
+                let mut ipck: compat_ipc_kludge = compat_ipc_kludge::ZERO;
+                {
+                    let __slate_auto_bytes = (core::ptr::addr_of_mut!(ipck) as *mut _)
+                        as *mut u8;
+                    unsafe {
+                        core::ptr::write_bytes(
+                            __slate_auto_bytes.add(0usize),
+                            0u8,
+                            8usize,
+                        )
+                    };
+                }
+                if ::slate_support::opaque_is_null(uptr) {
+                    return EINVAL.wrapping_neg();
+                }
+                if copy_from_user(
+                    core::ptr::addr_of_mut!(ipck) as *mut (),
+                    uptr as *const (),
+                    core::mem::size_of::<compat_ipc_kludge>() as u64,
+                ) != 0 {
+                    return EFAULT.wrapping_neg();
+                }
+                return unsafe {
+                    compat_ksys_msgrcv(
+                        first,
+                        ipck.msgp,
+                        second,
+                        ipck.msgtyp,
+                        third as i32,
+                    ) as i32
+                };
+            }
+            return unsafe {
+                compat_ksys_msgrcv(first, ptr, second, fifth as i32, third as i32) as i32
+            };
+        }
+        13 => {
+            return unsafe { ksys_msgget(first, second) as i32 };
+        }
+        14 => {
+            return unsafe {
+                compat_ksys_old_msgctl(first, second, compat_ptr(ptr)) as i32
+            };
+        }
+        21 => {
+            let mut err: i32 = 0;
+            let mut raddr: u64 = 0;
+            if version == 1 {
+                return EINVAL.wrapping_neg();
+            }
+            err = unsafe {
+                do_shmat(
+                    first,
+                    compat_ptr(ptr) as *mut u8,
+                    second,
+                    core::ptr::addr_of_mut!(raddr),
+                    COMPAT_SHMLBA!(),
+                ) as i32
+            };
+            if err < 0 {
+                return err;
+            }
+            let mut __v4: i64;
+            might_fault();
+            let mut __v5: i64;
+            let mut __ret_pu: i32 = 0;
+            let mut __ptr_pu: *mut () = core::ptr::null_mut();
+            let mut __val_pu: u32 = 0;
+            let mut __x: u32 = raddr as u32;
+            let __ptr: *mut u32 = compat_ptr(third) as *mut u32;
+            __chk_user_ptr!();
+            __ptr_pu = __ptr as *mut ();
+            __val_pu = __x;
+            {
+                let __t1: u64;
+                unsafe {
+                    core::arch::asm!(
+                        "mov %rbx, {1:r}\ncall __put_user_{0}\nmov {1:r}, %rbx",
+                        const 4u64,
+                        out(reg) _,
+                        inlateout("cx") __ptr_pu as u64 => __t1,
+                        in("ax") __val_pu,
+                        options(att_syntax),
+                    );
+                }
+                __ret_pu = __t1 as i32;
+            }
+            instrument_put_user!(__x, __ptr);
+            __v5 = __ret_pu as i64;
+            __v4 = __v5;
+            return __v4 as i32;
+        }
+        22 => {
+            return unsafe { ksys_shmdt(compat_ptr(ptr) as *mut u8) as i32 };
+        }
+        23 => {
+            return unsafe {
+                ksys_shmget(first, (second as u32) as u64, third as i32) as i32
+            };
+        }
+        24 => {
+            return unsafe {
+                compat_ksys_old_shmctl(first, second, compat_ptr(ptr)) as i32
+            };
+        }
+        _ => {}
+    }
+    ENOSYS.wrapping_neg()
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn __ia32_compat_sys_ipc(regs: *const pt_regs) -> i64 {
-__se_compat_sys_ipc(((unsafe { (*regs).bx }) as u32) as i64, ((unsafe { (*regs).cx }) as u32) as i64, ((unsafe { (*regs).dx }) as u32) as i64, ((unsafe { (*regs).si }) as u32) as i64, ((unsafe { (*regs).di }) as u32) as i64, ((unsafe { (*regs).bp }) as u32) as i64)
+    unsafe {
+        __se_compat_sys_ipc(
+            ((*regs).bx as u32) as i64,
+            ((*regs).cx as u32) as i64,
+            ((*regs).dx as u32) as i64,
+            ((*regs).si as u32) as i64,
+            ((*regs).di as u32) as i64,
+            ((*regs).bp as u32) as i64,
+        )
+    }
 }
 
-fn __se_compat_sys_ipc(call: i64, first: i64, second: i64, third: i64, ptr: i64, fifth: i64) -> i64 {
-__do_compat_sys_ipc((call as u64) as u32, (first as u64) as i32, (second as u64) as i32, (third as u64) as u32, (ptr as u64) as u32, (fifth as u64) as u32)
+fn __se_compat_sys_ipc(
+    call: i64,
+    first: i64,
+    second: i64,
+    third: i64,
+    ptr: i64,
+    fifth: i64,
+) -> i64 {
+    __do_compat_sys_ipc(
+        (call as u64) as u32,
+        (first as u64) as i32,
+        (second as u64) as i32,
+        (third as u64) as u32,
+        (ptr as u64) as u32,
+        (fifth as u64) as u32,
+    )
 }
 
-fn __do_compat_sys_ipc(call: u32, first: i32, second: i32, third: u32, ptr: u32, fifth: u32) -> i64 {
-compat_ksys_ipc(call, first, second, third, ptr, fifth) as i64
+fn __do_compat_sys_ipc(
+    call: u32,
+    first: i32,
+    second: i32,
+    third: u32,
+    ptr: u32,
+    fifth: u32,
+) -> i64 {
+    compat_ksys_ipc(call, first, second, third, ptr, fifth) as i64
 }
 
 static __slate_asm_string_check_copy_size_1: [u8; 1] = *b"\0";

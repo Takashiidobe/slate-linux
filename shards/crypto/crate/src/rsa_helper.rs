@@ -1168,28 +1168,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1278,7 +1256,6 @@
 // Try again
 // Out of memory
 // Device or resource busy
-// Invalid argument
 // Operation now in progress
 // Note: no "lock" prefix even on SMP: xchg always implies lock anyway.
 // Since this is generally used to protect other memory information, we
@@ -1826,11 +1803,60 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EINVAL: i32 = 22i32;
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+const fips_enabled: i32 = 0i32;
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
 unsafe extern "C" {
-    static mut rsapubkey_decoder: asn1_decoder;
-    static mut rsaprivkey_decoder: asn1_decoder;
+    static rsapubkey_decoder: asn1_decoder;
+    static rsaprivkey_decoder: asn1_decoder;
     fn _printk(arg0: *const u8, ...) -> i32;
-    fn asn1_ber_decoder(arg0: *const asn1_decoder, arg1: *mut (), arg2: *const u8, arg3: u64) -> i32;
+    fn asn1_ber_decoder(
+        arg0: *const asn1_decoder,
+        arg1: *mut (),
+        arg2: *const u8,
+        arg3: u64,
+    ) -> i32;
 }
 
 #[repr(C)]
@@ -1854,150 +1880,197 @@ struct rsa_key {
     qinv_sz: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct asn1_decoder {
-}
-
+struct asn1_decoder {}
 
 #[unsafe(no_mangle)]
-extern "C" fn rsa_get_n(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-let mut ptr: *const u8 = value as *const u8;
-let mut n_sz: u64 = vlen;
-// invalid key provided
-if value.is_null() || vlen == 0 {
-return 22i32.wrapping_neg();
-}
-if false {
-while n_sz != 0 && (unsafe { *ptr }) == 0 {
-let __v0: *const u8 = ptr;
-ptr = __v0.wrapping_offset(1 as isize);
-n_sz = n_sz.wrapping_sub(1);
-}
-// In FIPS mode only allow key size 2K and higher
-if n_sz < 256 {
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x013RSA: key size not allowed in FIPS mode\n".as_ptr() as *const u8) };
-return 22i32.wrapping_neg();
-}
-}
-unsafe {
-(*(context as *mut rsa_key)).n = value as *const u8;
-}
-unsafe {
-(*(context as *mut rsa_key)).n_sz = vlen;
-}
-0
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn rsa_get_e(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-// invalid key provided
-if value.is_null() || (unsafe { (*(context as *mut rsa_key)).n_sz }) == 0 || vlen == 0 || vlen > unsafe { (*(context as *mut rsa_key)).n_sz } {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*(context as *mut rsa_key)).e = value as *const u8;
-}
-unsafe {
-(*(context as *mut rsa_key)).e_sz = vlen;
-}
-0
-}
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_rsa_parse_pub_key: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rsa_parse_priv_key: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym rsa_parse_pub_key, sym rsa_parse_priv_key, options(att_syntax));
-
-#[unsafe(no_mangle)]
-extern "C" fn rsa_get_d(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-// invalid key provided
-if value.is_null() || (unsafe { (*(context as *mut rsa_key)).n_sz }) == 0 || vlen == 0 || vlen > unsafe { (*(context as *mut rsa_key)).n_sz } {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*(context as *mut rsa_key)).d = value as *const u8;
-}
-unsafe {
-(*(context as *mut rsa_key)).d_sz = vlen;
-}
-0
+extern "C" fn rsa_get_n(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let key: *mut rsa_key = context as *mut rsa_key;
+    let mut ptr: *const u8 = value as *const u8;
+    let mut n_sz: u64 = vlen;
+    // invalid key provided
+    if ::slate_support::opaque_is_null(value) || vlen == 0 {
+        return EINVAL.wrapping_neg();
+    }
+    if fips_enabled != 0 {
+        while n_sz != 0 && (unsafe { *ptr }) == 0 {
+            ptr = ptr.wrapping_offset(1 as isize);
+            n_sz = n_sz.wrapping_sub(1);
+        }
+        // In FIPS mode only allow key size 2K and higher
+        if n_sz < 256 {
+            printk!(
+                c"\x013RSA: key size not allowed in FIPS mode\n".as_ptr() as *mut u8
+            );
+            return EINVAL.wrapping_neg();
+        }
+    }
+    unsafe {
+        (*key).n = value as *const u8;
+        (*key).n_sz = vlen;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rsa_get_p(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-// invalid key provided
-if value.is_null() || vlen == 0 || vlen > unsafe { (*(context as *mut rsa_key)).n_sz } {
-return 22i32.wrapping_neg();
+extern "C" fn rsa_get_e(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let key: *mut rsa_key = context as *mut rsa_key;
+    // invalid key provided
+    if ::slate_support::opaque_is_null(value) || (unsafe { (*key).n_sz }) == 0
+        || vlen == 0 || vlen > unsafe { (*key).n_sz } {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*key).e = value as *const u8;
+        (*key).e_sz = vlen;
+    }
+    0
 }
-unsafe {
-(*(context as *mut rsa_key)).p = value as *const u8;
-}
-unsafe {
-(*(context as *mut rsa_key)).p_sz = vlen;
-}
-0
+
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_rsa_parse_pub_key: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rsa_parse_priv_key: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym rsa_parse_pub_key,
+    sym rsa_parse_priv_key,
+    options(att_syntax),
+);
+
+#[unsafe(no_mangle)]
+extern "C" fn rsa_get_d(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let key: *mut rsa_key = context as *mut rsa_key;
+    // invalid key provided
+    if ::slate_support::opaque_is_null(value) || (unsafe { (*key).n_sz }) == 0
+        || vlen == 0 || vlen > unsafe { (*key).n_sz } {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*key).d = value as *const u8;
+        (*key).d_sz = vlen;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rsa_get_q(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-// invalid key provided
-if value.is_null() || vlen == 0 || vlen > unsafe { (*(context as *mut rsa_key)).n_sz } {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*(context as *mut rsa_key)).q = value as *const u8;
-}
-unsafe {
-(*(context as *mut rsa_key)).q_sz = vlen;
-}
-0
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn rsa_get_dp(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-// invalid key provided
-if value.is_null() || vlen == 0 || vlen > unsafe { (*(context as *mut rsa_key)).n_sz } {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*(context as *mut rsa_key)).dp = value as *const u8;
-}
-unsafe {
-(*(context as *mut rsa_key)).dp_sz = vlen;
-}
-0
+extern "C" fn rsa_get_p(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let key: *mut rsa_key = context as *mut rsa_key;
+    // invalid key provided
+    if ::slate_support::opaque_is_null(value) || vlen == 0
+        || vlen > unsafe { (*key).n_sz } {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*key).p = value as *const u8;
+        (*key).p_sz = vlen;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rsa_get_dq(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-// invalid key provided
-if value.is_null() || vlen == 0 || vlen > unsafe { (*(context as *mut rsa_key)).n_sz } {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*(context as *mut rsa_key)).dq = value as *const u8;
-}
-unsafe {
-(*(context as *mut rsa_key)).dq_sz = vlen;
-}
-0
+extern "C" fn rsa_get_q(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let key: *mut rsa_key = context as *mut rsa_key;
+    // invalid key provided
+    if ::slate_support::opaque_is_null(value) || vlen == 0
+        || vlen > unsafe { (*key).n_sz } {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*key).q = value as *const u8;
+        (*key).q_sz = vlen;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn rsa_get_qinv(context: *mut (), hdrlen: u64, tag: u8, value: *const (), vlen: u64) -> i32 {
-// invalid key provided
-if value.is_null() || vlen == 0 || vlen > unsafe { (*(context as *mut rsa_key)).n_sz } {
-return 22i32.wrapping_neg();
+extern "C" fn rsa_get_dp(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let key: *mut rsa_key = context as *mut rsa_key;
+    // invalid key provided
+    if ::slate_support::opaque_is_null(value) || vlen == 0
+        || vlen > unsafe { (*key).n_sz } {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*key).dp = value as *const u8;
+        (*key).dp_sz = vlen;
+    }
+    0
 }
-unsafe {
-(*(context as *mut rsa_key)).qinv = value as *const u8;
+
+#[unsafe(no_mangle)]
+extern "C" fn rsa_get_dq(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let key: *mut rsa_key = context as *mut rsa_key;
+    // invalid key provided
+    if ::slate_support::opaque_is_null(value) || vlen == 0
+        || vlen > unsafe { (*key).n_sz } {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*key).dq = value as *const u8;
+        (*key).dq_sz = vlen;
+    }
+    0
 }
-unsafe {
-(*(context as *mut rsa_key)).qinv_sz = vlen;
-}
-0
+
+#[unsafe(no_mangle)]
+extern "C" fn rsa_get_qinv(
+    context: *mut (),
+    hdrlen: u64,
+    tag: u8,
+    value: *const (),
+    vlen: u64,
+) -> i32 {
+    let key: *mut rsa_key = context as *mut rsa_key;
+    // invalid key provided
+    if ::slate_support::opaque_is_null(value) || vlen == 0
+        || vlen > unsafe { (*key).n_sz } {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*key).qinv = value as *const u8;
+        (*key).qinv_sz = vlen;
+    }
+    0
 }
 
 /// rsa_parse_pub_key() - decodes the BER encoded buffer and stores in the
@@ -2011,13 +2084,28 @@ unsafe {
 /// Return:	0 on success or error code in case of error
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rsa_helper.rsa_parse_pub_key")]
-extern "C" fn rsa_parse_pub_key(rsa_key: *mut rsa_key, key: *const (), key_len: u32) -> i32 {
-unsafe { asn1_ber_decoder(core::ptr::addr_of!(rsapubkey_decoder), rsa_key as *mut (), key as *const u8, key_len as u64) }
+extern "C" fn rsa_parse_pub_key(
+    rsa_key: *mut rsa_key,
+    key: *const (),
+    key_len: u32,
+) -> i32 {
+    unsafe {
+        asn1_ber_decoder(
+            core::ptr::addr_of!(rsapubkey_decoder),
+            rsa_key as *mut (),
+            key as *const u8,
+            key_len as u64,
+        )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rsa_parse_pub_key_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rsa_key, *const (), u32) -> i32>, *mut ()>(Some(rsa_parse_pub_key)) };
+static mut __UNIQUE_ID_addressable_rsa_parse_pub_key_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rsa_key, *const (), u32) -> i32>, *mut ()>(
+        Some(rsa_parse_pub_key),
+    )
+};
 
 /// rsa_parse_priv_key() - decodes the BER encoded buffer and stores in the
 ///                        provided struct rsa_key, pointers to the raw key
@@ -2031,10 +2119,25 @@ static mut __UNIQUE_ID_addressable_rsa_parse_pub_key_210: *mut () = unsafe { cor
 /// Return:	0 on success or error code in case of error
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rsa_helper.rsa_parse_priv_key")]
-extern "C" fn rsa_parse_priv_key(rsa_key: *mut rsa_key, key: *const (), key_len: u32) -> i32 {
-unsafe { asn1_ber_decoder(core::ptr::addr_of!(rsaprivkey_decoder), rsa_key as *mut (), key as *const u8, key_len as u64) }
+extern "C" fn rsa_parse_priv_key(
+    rsa_key: *mut rsa_key,
+    key: *const (),
+    key_len: u32,
+) -> i32 {
+    unsafe {
+        asn1_ber_decoder(
+            core::ptr::addr_of!(rsaprivkey_decoder),
+            rsa_key as *mut (),
+            key as *const u8,
+            key_len as u64,
+        )
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rsa_parse_priv_key_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rsa_key, *const (), u32) -> i32>, *mut ()>(Some(rsa_parse_priv_key)) };
+static mut __UNIQUE_ID_addressable_rsa_parse_priv_key_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rsa_key, *const (), u32) -> i32>, *mut ()>(
+        Some(rsa_parse_priv_key),
+    )
+};

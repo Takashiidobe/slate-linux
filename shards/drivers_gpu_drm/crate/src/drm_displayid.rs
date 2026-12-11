@@ -1285,28 +1285,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1552,7 +1530,6 @@
 // Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
 // Operation is not supported
@@ -2333,68 +2310,122 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__65 {
-() => {
-((core::mem::size_of::<[displayid_quirk; 1]>() as u64) / (core::mem::size_of::<displayid_quirk>() as u64)).wrapping_add(__must_be_array__5!() as u64)
-};
+macro_rules! ARRAY_SIZE__71 {
+    () => {
+        ((core::mem::size_of::<[displayid_quirk; 1]>() as u64)
+                / (core::mem::size_of::<displayid_quirk>() as u64))
+            .wrapping_add(__must_be_array__43!() as u64)
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const DISPLAYID_EXT: i32 = 0x70i32;
+
+const EDID_LENGTH: i32 = 128i32;
+
+const EINVAL: i32 = 22i32;
 
 /// IS_ERR_VALUE - Detect an error pointer.
 /// @x: The pointer to check.
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely__2!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely__2!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
-macro_rules! __must_be_array__5 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_displayid_c_32>() as i32
-};
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+macro_rules! __must_be_array__43 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_displayid_c_32>() as i32
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2402,14 +2433,16 @@ unsafe extern "C" {
     fn _printk(arg0: *const u8, ...) -> i32;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
-    fn drm_edid_find_extension(arg0: *const drm_edid, arg1: i32, arg2: *mut i32) -> *const u8;
+    fn drm_edid_find_extension(
+        arg0: *const drm_edid,
+        arg1: i32,
+        arg2: *mut i32,
+    ) -> *const u8;
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_edid {
-}
-
+struct drm_edid {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2417,7 +2450,6 @@ struct drm_edid_ident {
     panel_id: u32,
     name: *const u8,
 }
-
 
 // drm_edid_encode_panel_id - Encode an ID for matching against drm_edid_get_panel_id()
 // @vend_chr_0: First character of the vendor string.
@@ -2434,12 +2466,12 @@ struct drm_edid_ident {
 // Return: a 32-bit ID per panel.
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
@@ -2451,7 +2483,6 @@ struct displayid_header {
     ext_count: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct displayid_block {
@@ -2460,18 +2491,16 @@ struct displayid_block {
     num_bytes: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_displayid_c_32 {
-}
+struct __SlateRecord_drm_displayid_c_32 {}
 
+const QUIRK_IGNORE_CHECKSUM: u32 = 0;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2486,7 +2515,6 @@ struct displayid_iter {
     quirks: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct displayid_quirk {
@@ -2494,213 +2522,283 @@ struct displayid_quirk {
     quirks: u8,
 }
 
-
-static quirks: __SlateAlign16<[displayid_quirk; 1]> = __SlateAlign16([{
-let mut __t0: displayid_quirk = unsafe { core::mem::zeroed() };
-__t0.ident = {
-let mut __t1: drm_edid_ident = unsafe { core::mem::zeroed() };
-__t1.panel_id = 242160662u32;
-__t1.name = (b"MNE007ZA1-5\0".as_ptr() as *mut u8) as *const u8;
-__t1
-};
-__t0.quirks = 1u8;
-__t0
-}]);
+static quirks: __SlateAlign16<[displayid_quirk; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: displayid_quirk = unsafe { core::mem::zeroed() };
+            __t0.ident = {
+                let mut __t1: drm_edid_ident = unsafe { core::mem::zeroed() };
+                __t1.panel_id = (((b'C' as i32) as u32).wrapping_sub(b'@' as u32)
+                    & 0x1fu32) << 26i32
+                    | (((b'S' as i32) as u32).wrapping_sub(b'@' as u32) & 0x1fu32)
+                        << 21i32
+                    | (((b'O' as i32) as u32).wrapping_sub(b'@' as u32) & 0x1fu32)
+                        << 16i32 | ((5142i32 & 0xffffi32) as u32);
+                __t1.name = c"MNE007ZA1-5".as_ptr() as *const u8;
+                __t1
+            };
+            __t0.quirks = (1u64 << (QUIRK_IGNORE_CHECKSUM as i32)) as u8;
+            __t0
+        },
+    ],
+);
 
 fn get_quirks(drm_edid: *const drm_edid) -> u8 {
-let mut i: i32 = 0;
-while (i as u64) < ARRAY_SIZE__65!() {
-if unsafe { drm_edid_match(drm_edid, core::ptr::addr_of!(quirks.0[i as usize].ident)) } {
-return unsafe { quirks.0[i as usize].quirks };
-}
-i = i.wrapping_add(1);
-}
-0
-}
-
-fn displayid_get_header(displayid: *const u8, length: i32, index: i32) -> *const displayid_header {
-if (core::mem::size_of::<displayid_header>() as u64) > (length.wrapping_sub(index) as u64) {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *const displayid_header;
-}
-let base: *const displayid_header = displayid.wrapping_offset(index as isize) as *const displayid_header;
-base
+    let mut i: i32 = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__71!() {
+        if unsafe {
+            drm_edid_match(drm_edid, core::ptr::addr_of!(quirks.0[i as usize].ident))
+        } {
+            return quirks.0[i as usize].quirks;
+        }
+        i = i.wrapping_add(1);
+    }
+    0
 }
 
-fn validate_displayid(displayid: *const u8, length: i32, idx: i32, ignore_checksum: bool) -> *const displayid_header {
-let mut dispid_length: i32 = 0;
-let mut csum: u8 = 0;
-let base: *const displayid_header = displayid_get_header(displayid, length, idx);
-if IS_ERR(base as *const ()) {
-return base;
+fn displayid_get_header(
+    displayid: *const u8,
+    length: i32,
+    index: i32,
+) -> *const displayid_header {
+    let mut base: *const displayid_header = core::ptr::null();
+    if (core::mem::size_of::<displayid_header>() as u64)
+        > (length.wrapping_sub(index) as u64) {
+        return ERR_PTR(EINVAL.wrapping_neg() as i64) as *const displayid_header;
+    }
+    base = displayid.wrapping_offset(index as isize) as *const displayid_header;
+    base
 }
-// +1 for DispID checksum
-dispid_length = (core::mem::size_of::<displayid_header>() as u64).wrapping_add(((unsafe { (*base).bytes }) as i32) as u64).wrapping_add(1) as i32;
-if dispid_length > length.wrapping_sub(idx) {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *const displayid_header;
-}
-for i in 0..dispid_length {
-csum = (csum as i32).wrapping_add((unsafe { *displayid.wrapping_offset(idx.wrapping_add(i) as isize) }) as i32) as u8;
-}
-if csum != 0 {
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x015[drm] DisplayID checksum invalid, remainder is %d%s\n".as_ptr() as *const u8, csum as i32, if ignore_checksum { c" (ignoring)".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) };
-if !ignore_checksum {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *const displayid_header;
-}
-}
-base
+
+fn validate_displayid(
+    displayid: *const u8,
+    length: i32,
+    idx: i32,
+    ignore_checksum: bool,
+) -> *const displayid_header {
+    let mut dispid_length: i32 = 0;
+    let mut csum: u8 = 0;
+    let mut base: *const displayid_header = core::ptr::null();
+    base = displayid_get_header(displayid, length, idx);
+    if IS_ERR(base as *const ()) {
+        return base;
+    }
+    // +1 for DispID checksum
+    dispid_length = (core::mem::size_of::<displayid_header>() as u64)
+        .wrapping_add(unsafe { (*base).bytes as u64 })
+        .wrapping_add(1) as i32;
+    if dispid_length > length.wrapping_sub(idx) {
+        return ERR_PTR(EINVAL.wrapping_neg() as i64) as *const displayid_header;
+    }
+    for i in 0..dispid_length {
+        csum = (csum as i32)
+            .wrapping_add(
+                unsafe {
+                    *displayid.wrapping_offset(idx.wrapping_add(i) as isize) as i32
+                },
+            ) as u8;
+    }
+    if csum != 0 {
+        printk__2!(
+            c"\x015[drm] DisplayID checksum invalid, remainder is %d%s\n".as_ptr()
+                as *mut u8,
+            csum as i32,
+            if ignore_checksum {
+                c" (ignoring)".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            }
+        );
+        if !ignore_checksum {
+            return ERR_PTR(EINVAL.wrapping_neg() as i64) as *const displayid_header;
+        }
+    }
+    base
 }
 
 fn find_next_displayid_extension(iter: *mut displayid_iter) -> *const u8 {
-let ignore_checksum: bool = (((unsafe { (*iter).quirks }) as i32) as u64) & BIT!(0i32) != 0;
-let displayid: *const u8 = unsafe { drm_edid_find_extension((*iter).drm_edid, 112i32, core::ptr::addr_of_mut!((*iter).ext_index)) };
-if displayid.is_null() {
-return core::ptr::null::<u8>();
-}
-// EDID extensions block checksum isn't for us
-unsafe {
-(*iter).length = 127i32;
-}
-unsafe {
-(*iter).idx = 1;
-}
-let base: *const displayid_header = validate_displayid(displayid, unsafe { (*iter).length }, unsafe { (*iter).idx }, ignore_checksum);
-if IS_ERR(base as *const ()) {
-return core::ptr::null::<u8>();
-}
-unsafe {
-(*iter).length = ((*iter).idx as u64).wrapping_add(core::mem::size_of::<displayid_header>() as u64).wrapping_add(((*base).bytes as i32) as u64) as i32;
-}
-displayid
+    let mut base: *const displayid_header = core::ptr::null();
+    let mut displayid: *const u8 = core::ptr::null();
+    let ignore_checksum: bool = (unsafe { (*iter).quirks as u64 })
+        & BIT!(QUIRK_IGNORE_CHECKSUM as i32) != 0;
+    displayid = unsafe {
+        drm_edid_find_extension(
+            (*iter).drm_edid,
+            DISPLAYID_EXT,
+            core::ptr::addr_of_mut!((*iter).ext_index),
+        )
+    };
+    if ::slate_support::opaque_is_null(displayid) {
+        return core::ptr::null::<u8>();
+    }
+    // EDID extensions block checksum isn't for us
+    unsafe {
+        (*iter).length = EDID_LENGTH.wrapping_sub(1);
+        (*iter).idx = 1;
+    }
+    base = unsafe {
+        validate_displayid(displayid, (*iter).length, (*iter).idx, ignore_checksum)
+    };
+    if IS_ERR(base as *const ()) {
+        return core::ptr::null::<u8>();
+    }
+    unsafe {
+        (*iter).length = ((*iter).idx as u64)
+            .wrapping_add(core::mem::size_of::<displayid_header>() as u64)
+            .wrapping_add((*base).bytes as u64) as i32;
+    }
+    displayid
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn displayid_iter_edid_begin(drm_edid: *const drm_edid, iter: *mut displayid_iter) {
-unsafe { memset(iter as *mut (), 0i32, core::mem::size_of::<displayid_iter>() as u64) };
-unsafe {
-(*iter).drm_edid = drm_edid;
-}
-unsafe {
-(*iter).quirks = get_quirks(drm_edid);
-}
+extern "C" fn displayid_iter_edid_begin(
+    drm_edid: *const drm_edid,
+    iter: *mut displayid_iter,
+) {
+    unsafe {
+        memset(iter as *mut (), 0i32, core::mem::size_of::<displayid_iter>() as u64)
+    };
+    unsafe {
+        (*iter).drm_edid = drm_edid;
+        (*iter).quirks = get_quirks(drm_edid);
+    }
 }
 
 fn displayid_iter_block(iter: *const displayid_iter) -> *const displayid_block {
-if unsafe { (*iter).section }.is_null() {
-return core::ptr::null::<displayid_block>();
-}
-let block: *const displayid_block = unsafe { (*iter).section }.wrapping_offset((unsafe { (*iter).idx }) as isize) as *const displayid_block;
-if ((unsafe { (*iter).idx }) as u64).wrapping_add(core::mem::size_of::<displayid_block>() as u64) <= ((unsafe { (*iter).length }) as u64) && ((unsafe { (*iter).idx }) as u64).wrapping_add(core::mem::size_of::<displayid_block>() as u64).wrapping_add(((unsafe { (*block).num_bytes }) as i32) as u64) <= ((unsafe { (*iter).length }) as u64) {
-return block;
-}
-core::ptr::null::<displayid_block>()
+    let mut block: *const displayid_block = core::ptr::null();
+    if ::slate_support::opaque_is_null(unsafe { (*iter).section }) {
+        return core::ptr::null::<displayid_block>();
+    }
+    block = unsafe {
+        (*iter).section.wrapping_offset((*iter).idx as isize) as *const displayid_block
+    };
+    if unsafe {
+        ((*iter).idx as u64).wrapping_add(core::mem::size_of::<displayid_block>() as u64)
+            <= ((*iter).length as u64)
+            && ((*iter).idx as u64)
+                .wrapping_add(core::mem::size_of::<displayid_block>() as u64)
+                .wrapping_add((*block).num_bytes as u64) <= ((*iter).length as u64)
+    } {
+        return block;
+    }
+    core::ptr::null::<displayid_block>()
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn __displayid_iter_next(iter: *mut displayid_iter) -> *const displayid_block {
-let mut block: *const displayid_block = unsafe { core::mem::zeroed() };
-if unsafe { (*iter).drm_edid }.is_null() {
-return core::ptr::null::<displayid_block>();
-}
-if !unsafe { (*iter).section }.is_null() {
-// current block should always be valid
-block = displayid_iter_block(iter as *const displayid_iter);
-let mut __v0: i64;
-let __ret_warn_on: i32 = block.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("463: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 463b - ., 3; .popsection\n# {0}", const 463 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string___displayid_iter_next_1, sym __slate_asm_string___displayid_iter_next_2, const 142 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("464: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 464b - ., 4; .popsection\n# {0}", const 464 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-unsafe {
-(*iter).section = core::ptr::null::<u8>();
-}
-unsafe {
-(*iter).drm_edid = core::ptr::null::<drm_edid>();
-}
-return core::ptr::null::<displayid_block>();
-}
-// next block in section
-unsafe {
-(*iter).idx = ((*iter).idx as u64).wrapping_add((core::mem::size_of::<displayid_block>() as u64).wrapping_add(((*block).num_bytes as i32) as u64)) as i32;
-}
-block = displayid_iter_block(iter as *const displayid_iter);
-if !block.is_null() {
-return block;
-}
-}
-loop {
-// The first section we encounter is the base section
-let base_section: bool = unsafe { (*iter).section }.is_null();
-unsafe {
-(*iter).section = find_next_displayid_extension(iter);
-}
-if unsafe { (*iter).section }.is_null() {
-unsafe {
-(*iter).drm_edid = core::ptr::null::<drm_edid>();
-}
-return core::ptr::null::<displayid_block>();
-}
-// Save the structure version and primary use case.
-if base_section {
-let base: *const displayid_header = displayid_get_header(unsafe { (*iter).section }, unsafe { (*iter).length }, unsafe { (*iter).idx });
-if !IS_ERR(base as *const ()) {
-unsafe {
-(*iter).version = (*base).rev;
-}
-unsafe {
-(*iter).primary_use = (*base).prod_id;
-}
-}
-}
-unsafe {
-(*iter).idx = ((*iter).idx as u64).wrapping_add(core::mem::size_of::<displayid_header>() as u64) as i32;
-}
-block = displayid_iter_block(iter as *const displayid_iter);
-if !block.is_null() {
-return block;
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn __displayid_iter_next(
+    iter: *mut displayid_iter,
+) -> *const displayid_block {
+    let mut block: *const displayid_block = core::ptr::null();
+    if ::slate_support::opaque_is_null(unsafe { (*iter).drm_edid }) {
+        return core::ptr::null::<displayid_block>();
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*iter).section }) {
+        // current block should always be valid
+        block = displayid_iter_block(iter as *const displayid_iter);
+        let mut __v0: i64;
+        let __ret_warn_on: i32 = ::slate_support::opaque_is_null(block) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "463: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 463b - ., 3; .popsection\n# {0}",
+                    const 463i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string___displayid_iter_next_1,
+                    sym __slate_asm_string___displayid_iter_next_2,
+                    const 142i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "464: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 464b - ., 4; .popsection\n# {0}",
+                    const 464i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        __v0 = (__ret_warn_on != 0) as i64;
+        if __v0 != 0 {
+            unsafe {
+                (*iter).section = core::ptr::null::<u8>();
+                (*iter).drm_edid = core::ptr::null::<drm_edid>();
+            }
+            return core::ptr::null::<displayid_block>();
+        }
+        // next block in section
+        unsafe {
+            (*iter).idx = ((*iter).idx as u64)
+                .wrapping_add(
+                    (core::mem::size_of::<displayid_block>() as u64)
+                        .wrapping_add((*block).num_bytes as u64),
+                ) as i32;
+        }
+        block = displayid_iter_block(iter as *const displayid_iter);
+        if !::slate_support::opaque_is_null(block) {
+            return block;
+        }
+    }
+    loop {
+        // The first section we encounter is the base section
+        let base_section: bool = ::slate_support::opaque_is_null(
+            unsafe { (*iter).section },
+        );
+        unsafe {
+            (*iter).section = find_next_displayid_extension(iter);
+        }
+        if ::slate_support::opaque_is_null(unsafe { (*iter).section }) {
+            unsafe {
+                (*iter).drm_edid = core::ptr::null::<drm_edid>();
+            }
+            return core::ptr::null::<displayid_block>();
+        }
+        // Save the structure version and primary use case.
+        if base_section {
+            let mut base: *const displayid_header = core::ptr::null();
+            base = unsafe {
+                displayid_get_header((*iter).section, (*iter).length, (*iter).idx)
+            };
+            if !IS_ERR(base as *const ()) {
+                unsafe {
+                    (*iter).version = (*base).rev;
+                    (*iter).primary_use = (*base).prod_id;
+                }
+            }
+        }
+        unsafe {
+            (*iter).idx = ((*iter).idx as u64)
+                .wrapping_add(core::mem::size_of::<displayid_header>() as u64) as i32;
+        }
+        block = displayid_iter_block(iter as *const displayid_iter);
+        if !::slate_support::opaque_is_null(block) {
+            return block;
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn displayid_iter_end(iter: *mut displayid_iter) {
-unsafe { memset(iter as *mut (), 0i32, core::mem::size_of::<displayid_iter>() as u64) };
+    unsafe {
+        memset(iter as *mut (), 0i32, core::mem::size_of::<displayid_iter>() as u64)
+    };
 }
 
 /// DisplayID Structure Version/Revision from the Base Section.
 #[unsafe(no_mangle)]
 extern "C" fn displayid_version(iter: *const displayid_iter) -> u8 {
-unsafe { (*iter).version }
+    unsafe { (*iter).version }
 }
 
 /// DisplayID Primary Use Case (2.0+) or Product Type Identifier (1.0-1.3) from
 /// the Base Section.
 #[unsafe(no_mangle)]
 extern "C" fn displayid_primary_use(iter: *const displayid_iter) -> u8 {
-unsafe { (*iter).primary_use }
+    unsafe { (*iter).primary_use }
 }
 
 static __slate_asm_string___displayid_iter_next_1: [u8; 1] = *b"\0";

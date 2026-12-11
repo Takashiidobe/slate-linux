@@ -1826,39 +1826,54 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+macro_rules! AE_BAD_HEX_CONSTANT {
+    () => {
+        EXCEP_PGM!(0x0005i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 macro_rules! isxdigit {
-($c:expr) => {
-(__ismask!($c) as i32) & (4 | 64) != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & (0x04 | 0x40) != 0
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     fn acpi_ut_short_shift_right(arg0: u64, arg1: u32, arg2: *mut u64) -> u32;
 }
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static _acpi_module_name: [u8; 6] = [117, 116, 104, 101, 120, 0];
+static _acpi_module_name: [u8; 6] = *b"uthex\0";
 
 /// Hex to ASCII conversion table
-static acpi_gbl_hex_to_ascii: __SlateAlign16<[u8; 16]> = __SlateAlign16([48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8, 65u8, 66u8, 67u8, 68u8, 69u8, 70u8]);
+static acpi_gbl_hex_to_ascii: __SlateAlign16<[u8; 16]> = __SlateAlign16(
+    [
+        b'0', b'1', b'2', b'3', b'4', b'5', b'6', b'7', b'8', b'9', b'A', b'B', b'C',
+        b'D', b'E', b'F',
+    ],
+);
 
 // FUNCTION:    acpi_ut_hex_to_ascii_char
 //
@@ -1871,9 +1886,11 @@ static acpi_gbl_hex_to_ascii: __SlateAlign16<[u8; 16]> = __SlateAlign16([48u8, 4
 // DESCRIPTION: Convert a hex digit to an Ascii character
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_hex_to_ascii_char(integer: u64, position: u32) -> u8 {
-let mut index: u64 = 0;
-unsafe { acpi_ut_short_shift_right(integer, position, core::ptr::addr_of_mut!(index)) };
-unsafe { acpi_gbl_hex_to_ascii.0[(index & 15) as usize] }
+    let mut index: u64 = 0;
+    unsafe {
+        acpi_ut_short_shift_right(integer, position, core::ptr::addr_of_mut!(index))
+    };
+    acpi_gbl_hex_to_ascii.0[(index & 0xf) as usize]
 }
 
 // FUNCTION:    acpi_ut_ascii_to_hex_byte
@@ -1886,15 +1903,24 @@ unsafe { acpi_gbl_hex_to_ascii.0[(index & 15) as usize] }
 // DESCRIPTION: Perform ascii-to-hex translation, exactly two ASCII characters
 //              to a single converted byte value.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_ascii_to_hex_byte(two_ascii_chars: *mut u8, return_byte: *mut u8) -> u32 {
-// Both ASCII characters must be valid hex digits
-if !isxdigit!((unsafe { *two_ascii_chars.wrapping_offset(0 as isize) }) as i32) || !isxdigit!((unsafe { *two_ascii_chars.wrapping_offset(1 as isize) }) as i32) {
-return EXCEP_PGM!(5i32);
-}
-unsafe {
-*return_byte = ((acpi_ut_ascii_char_to_hex(*two_ascii_chars.wrapping_offset(1 as isize) as i32) as i32) | (acpi_ut_ascii_char_to_hex(*two_ascii_chars.wrapping_offset(0 as isize) as i32) as i32) << 4i32) as u8;
-}
-0
+extern "C" fn acpi_ut_ascii_to_hex_byte(
+    two_ascii_chars: *mut u8,
+    return_byte: *mut u8,
+) -> u32 {
+    // Both ASCII characters must be valid hex digits
+    if !unsafe { isxdigit!(*two_ascii_chars.wrapping_offset(0 as isize) as i32) }
+        || !unsafe { isxdigit!(*two_ascii_chars.wrapping_offset(1 as isize) as i32) } {
+        return AE_BAD_HEX_CONSTANT!();
+    }
+    unsafe {
+        *return_byte = ((acpi_ut_ascii_char_to_hex(
+            *two_ascii_chars.wrapping_offset(1 as isize) as i32,
+        ) as i32)
+            | (acpi_ut_ascii_char_to_hex(
+                *two_ascii_chars.wrapping_offset(0 as isize) as i32,
+            ) as i32) << 4i32) as u8;
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_ut_ascii_char_to_hex
@@ -1907,14 +1933,14 @@ unsafe {
 // DESCRIPTION: Perform ascii-to-hex translation
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_ascii_char_to_hex(hex_char: i32) -> u8 {
-// Values 0-9
-if hex_char <= 57 {
-return hex_char.wrapping_sub(48) as u8;
-}
-// Upper case A-F
-if hex_char <= 70 {
-return hex_char.wrapping_sub(55) as u8;
-}
-// Lower case a-f
-hex_char.wrapping_sub(87) as u8
+    // Values 0-9
+    if hex_char <= (b'9' as i32) {
+        return hex_char.wrapping_sub(b'0' as i32) as u8;
+    }
+    // Upper case A-F
+    if hex_char <= (b'F' as i32) {
+        return hex_char.wrapping_sub(0x37) as u8;
+    }
+    // Lower case a-f
+    hex_char.wrapping_sub(0x57) as u8
 }

@@ -489,7 +489,6 @@
 //! Note: The descriptor_type and Type fields must appear in the identical
 //! position in both the struct acpi_namespace_node and union acpi_operand_object
 //! structures.
-//! ACPI 2.0
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -1761,16 +1760,10 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Byte/Word/Dword/Zero/One/Ones
-// Arg#, Local#, Name, Debug, ref_of, Index
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
 // debug output difficult to read.
-// ACPI 2.0
-// Internal opcodes
-// Use only "Unknown" AML opcodes, don't attempt to use
-// any valid ACPI ASCII values (A-Z, 0-9, '-')
 // Opcode classes
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
@@ -1787,390 +1780,657 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ACPI_CONTROL_CONDITIONAL_EXECUTING: i32 = 0xc1i32;
+
+const ACPI_CONTROL_NORMAL: i32 = 0xc0i32;
+
+const ACPI_CONTROL_PREDICATE_EXECUTING: i32 = 0xc2i32;
+
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__3 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_EXCEPTION {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
-unsafe { acpi_exception($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_exception(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__30 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__66!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__7 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__17!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__55 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__95!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__28 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__39!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__59 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__91!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__38 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__8!(*mut (), $pointer);
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__66 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(190u32, c"acpi_ds_exec_begin_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__8 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                340u32,
+                c"acpi_ds_exec_end_op".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__91 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(340u32, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__17 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                190u32,
+                c"acpi_ds_exec_begin_op".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__95 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(65u32, c"acpi_ds_get_predicate_value".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__39 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                65u32,
+                c"acpi_ds_get_predicate_value".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__209 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(349i32 as $type, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__524 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(98i32 as $type, c"acpi_ds_get_predicate_value".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__67 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    759u32,
+                    c"acpi_ds_exec_end_op".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__525 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(225i32 as $type, c"acpi_ds_exec_begin_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__179 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    288u32,
+                    c"acpi_ds_exec_begin_op".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__575 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(534i32 as $type, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__302 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    484u32,
+                    c"acpi_ds_exec_end_op".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-}
-};
+
+macro_rules! ACPI_TRACE_EXIT__324 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    534u32,
+                    c"acpi_ds_exec_end_op".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_TRACE_EXIT__586 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(80i32 as $type, c"acpi_ds_get_predicate_value".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__678 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(87i32 as $type, c"acpi_ds_get_predicate_value".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    98u32,
+                    c"acpi_ds_get_predicate_value".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__878 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(75i32 as $type, c"acpi_ds_get_predicate_value".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__895 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(484i32 as $type, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__616 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    164u32,
+                    c"acpi_ds_get_predicate_value".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__925 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(759i32 as $type, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__928 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(288i32 as $type, c"acpi_ds_exec_begin_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__708 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    365u32,
+                    c"acpi_ds_exec_end_op".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__988 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(306i32 as $type, c"acpi_ds_exec_begin_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__997 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(683i32 as $type, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__753 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    225u32,
+                    c"acpi_ds_exec_begin_op".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__999 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(365i32 as $type, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__1045 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(310i32 as $type, c"acpi_ds_exec_begin_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__774 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    80u32,
+                    c"acpi_ds_get_predicate_value".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1091 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(164i32 as $type, c"acpi_ds_get_predicate_value".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__786 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    87u32,
+                    c"acpi_ds_get_predicate_value".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__938 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    310u32,
+                    c"acpi_ds_exec_begin_op".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__980 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    75u32,
+                    c"acpi_ds_get_predicate_value".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__1085 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    683u32,
+                    c"acpi_ds_exec_end_op".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1100 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    306u32,
+                    c"acpi_ds_exec_begin_op".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1101 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    349u32,
+                    c"acpi_ds_exec_end_op".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const ACPI_TYPE_INTEGER: i32 = 0x01i32;
+
+const ACPI_TYPE_LOCAL_REFERENCE: i32 = 0x14i32;
+
+const ACPI_WALK_METHOD: i32 = 0x01i32;
+
+macro_rules! AE_AML_NO_OPERAND {
+    () => {
+        EXCEP_AML!(0x0002i32)
+    };
+}
+
+macro_rules! AE_AML_OPERAND_TYPE {
+    () => {
+        EXCEP_AML!(0x0003i32)
+    };
+}
+
+macro_rules! AE_AML_UNINITIALIZED_LOCAL {
+    () => {
+        EXCEP_AML!(0x0005i32)
+    };
+}
+
+macro_rules! AE_CTRL_FALSE {
+    () => {
+        EXCEP_CTL!(0x0005i32)
+    };
+}
+
+macro_rules! AE_CTRL_TRANSFER {
+    () => {
+        EXCEP_CTL!(0x0008i32)
+    };
+}
+
+macro_rules! AE_NOT_IMPLEMENTED {
+    () => {
+        EXCEP_ENV!(0x000ei32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+const AML_BANK_FIELD_OP: u16 = 0x5b87i32 as u16;
+
+const AML_CLASS_NAMED_OBJECT: i32 = 0x03i32;
+
+const AML_CLASS_UNKNOWN: i32 = 0x0ai32;
+
+const AML_DATA_REGION_OP: u16 = 0x5b88i32 as u16;
+
+const AML_HAS_ARGS: i32 = 0x1000i32;
+
+const AML_INT_NAMEPATH_OP: u16 = 0x002di32 as u16;
+
+const AML_NO_OPERAND_RESOLVE: i32 = 0x4000i32;
+
+const AML_PACKAGE_OP: u16 = 0x12i32 as u16;
+
+const AML_REGION_OP: u16 = 0x5b80i32 as u16;
+
+const AML_SCOPE_OP: u16 = 0x10i32 as u16;
+
+const AML_STORE_OP: u16 = 0x70i32 as u16;
+
+const AML_VARIABLE_PACKAGE_OP: u16 = 0x13i32 as u16;
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 macro_rules! EXCEP_CTL {
-($code:expr) => {
-(($code) | 16384) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x4000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__19 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__999!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__39 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__575!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__277 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__67!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__120 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__525!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__237 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__895!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__330 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1085!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__343 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1091!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__433 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__988!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__518 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__753!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__444 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__209!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__618 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__997!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__559 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__616!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__670 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1045!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__678 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__524!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__595 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__980!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__705 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__925!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__795 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__878!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__695 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__302!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__815 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__928!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__908 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__586!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__773 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__708!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1093 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__678!(u32, $status);
+macro_rules! return_ACPI_STATUS__856 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__774!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__872 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1100!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1025 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__938!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1072 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1101!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1074 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__586!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1083 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__324!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1094 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__179!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1096 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__786!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2178,37 +2438,115 @@ unsafe extern "C" {
     static mut acpi_dbg_layer: u32;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_exception(arg0: *const u8, arg1: u32, arg2: u32, arg3: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_get_type_name(arg0: u32) -> *const u8;
-    fn acpi_ut_trace_ptr(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const ());
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_trace_ptr(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const (),
+    );
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_add_reference(arg0: *mut acpi_operand_object);
     fn acpi_ut_remove_reference(arg0: *mut acpi_operand_object);
     fn acpi_ps_get_opcode_info(arg0: u16) -> *const acpi_opcode_info;
     fn acpi_ps_get_opcode_name(arg0: u16) -> *const u8;
-    fn acpi_ds_exec_begin_control_op(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object) -> u32;
-    fn acpi_ds_exec_end_control_op(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object) -> u32;
-    fn acpi_ds_eval_buffer_field_operands(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object) -> u32;
-    fn acpi_ds_eval_region_operands(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object) -> u32;
-    fn acpi_ds_eval_table_region_operands(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object) -> u32;
-    fn acpi_ds_eval_data_object_operands(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object, arg2: *mut acpi_operand_object) -> u32;
-    fn acpi_ds_eval_bank_field_operands(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object) -> u32;
-    fn acpi_ds_load2_begin_op(arg0: *mut acpi_walk_state, arg1: *mut *mut acpi_parse_object) -> u32;
+    fn acpi_ds_exec_begin_control_op(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+    ) -> u32;
+    fn acpi_ds_exec_end_control_op(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+    ) -> u32;
+    fn acpi_ds_eval_buffer_field_operands(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+    ) -> u32;
+    fn acpi_ds_eval_region_operands(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+    ) -> u32;
+    fn acpi_ds_eval_table_region_operands(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+    ) -> u32;
+    fn acpi_ds_eval_data_object_operands(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+        arg2: *mut acpi_operand_object,
+    ) -> u32;
+    fn acpi_ds_eval_bank_field_operands(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+    ) -> u32;
+    fn acpi_ds_load2_begin_op(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut *mut acpi_parse_object,
+    ) -> u32;
     fn acpi_ds_load2_end_op(arg0: *mut acpi_walk_state) -> u32;
     fn acpi_ds_method_error(arg0: u32, arg1: *mut acpi_walk_state) -> u32;
-    fn acpi_ds_create_node(arg0: *mut acpi_walk_state, arg1: *mut acpi_namespace_node, arg2: *mut acpi_parse_object) -> u32;
-    fn acpi_ds_do_implicit_return(arg0: *mut acpi_operand_object, arg1: *mut acpi_walk_state, arg2: u8) -> u8;
-    fn acpi_ds_delete_result_if_not_used(arg0: *mut acpi_parse_object, arg1: *mut acpi_operand_object, arg2: *mut acpi_walk_state);
-    fn acpi_ds_create_operand(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object, arg2: u32) -> u32;
-    fn acpi_ds_create_operands(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object) -> u32;
+    fn acpi_ds_create_node(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_namespace_node,
+        arg2: *mut acpi_parse_object,
+    ) -> u32;
+    fn acpi_ds_do_implicit_return(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut acpi_walk_state,
+        arg2: u8,
+    ) -> u8;
+    fn acpi_ds_delete_result_if_not_used(
+        arg0: *mut acpi_parse_object,
+        arg1: *mut acpi_operand_object,
+        arg2: *mut acpi_walk_state,
+    );
+    fn acpi_ds_create_operand(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+        arg2: u32,
+    ) -> u32;
+    fn acpi_ds_create_operands(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+    ) -> u32;
     fn acpi_ds_resolve_operands(arg0: *mut acpi_walk_state) -> u32;
     fn acpi_ds_clear_operands(arg0: *mut acpi_walk_state);
     fn acpi_ds_evaluate_name_path(arg0: *mut acpi_walk_state) -> u32;
-    fn acpi_ds_scope_stack_push(arg0: *mut acpi_namespace_node, arg1: u32, arg2: *mut acpi_walk_state) -> u32;
+    fn acpi_ds_scope_stack_push(
+        arg0: *mut acpi_namespace_node,
+        arg1: u32,
+        arg2: *mut acpi_walk_state,
+    ) -> u32;
     fn acpi_ds_scope_stack_pop(arg0: *mut acpi_walk_state) -> u32;
-    fn acpi_ds_result_pop(arg0: *mut *mut acpi_operand_object, arg1: *mut acpi_walk_state) -> u32;
-    fn acpi_ds_result_push(arg0: *mut acpi_operand_object, arg1: *mut acpi_walk_state) -> u32;
-    fn acpi_ex_convert_to_integer(arg0: *mut acpi_operand_object, arg1: *mut *mut acpi_operand_object, arg2: u32) -> u32;
+    fn acpi_ds_result_pop(
+        arg0: *mut *mut acpi_operand_object,
+        arg1: *mut acpi_walk_state,
+    ) -> u32;
+    fn acpi_ds_result_push(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut acpi_walk_state,
+    ) -> u32;
+    fn acpi_ex_convert_to_integer(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut *mut acpi_operand_object,
+        arg2: u32,
+    ) -> u32;
     fn acpi_ex_opcode_0A_0T_1R(arg0: *mut acpi_walk_state) -> u32;
     fn acpi_ex_opcode_1A_0T_0R(arg0: *mut acpi_walk_state) -> u32;
     fn acpi_ex_opcode_1A_0T_1R(arg0: *mut acpi_walk_state) -> u32;
@@ -2220,11 +2558,20 @@ unsafe extern "C" {
     fn acpi_ex_opcode_3A_0T_0R(arg0: *mut acpi_walk_state) -> u32;
     fn acpi_ex_opcode_3A_1T_1R(arg0: *mut acpi_walk_state) -> u32;
     fn acpi_ex_opcode_6A_0T_1R(arg0: *mut acpi_walk_state) -> u32;
-    fn acpi_ex_resolve_to_value(arg0: *mut *mut acpi_operand_object, arg1: *mut acpi_walk_state) -> u32;
-    fn acpi_ex_resolve_operands(arg0: u16, arg1: *mut *mut acpi_operand_object, arg2: *mut acpi_walk_state) -> u32;
+    fn acpi_ex_resolve_to_value(
+        arg0: *mut *mut acpi_operand_object,
+        arg1: *mut acpi_walk_state,
+    ) -> u32;
+    fn acpi_ex_resolve_operands(
+        arg0: u16,
+        arg1: *mut *mut acpi_operand_object,
+        arg2: *mut acpi_walk_state,
+    ) -> u32;
     fn acpi_ex_truncate_for32bit_table(arg0: *mut acpi_operand_object) -> u8;
     fn acpi_ns_opens_scope(arg0: u32) -> u32;
-    fn acpi_ns_get_attached_object(arg0: *mut acpi_namespace_node) -> *mut acpi_operand_object;
+    fn acpi_ns_get_attached_object(
+        arg0: *mut acpi_namespace_node,
+    ) -> *mut acpi_operand_object;
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -2237,7 +2584,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2253,7 +2599,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -2264,14 +2609,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2280,7 +2623,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2293,14 +2635,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2313,7 +2653,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2332,7 +2671,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2341,7 +2679,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2354,7 +2691,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2365,7 +2701,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2383,7 +2718,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2399,7 +2733,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2410,7 +2743,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2427,7 +2759,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2442,7 +2773,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2454,14 +2784,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2477,7 +2805,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2492,7 +2819,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2505,7 +2831,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2516,7 +2841,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2557,7 +2881,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2579,7 +2902,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2625,7 +2947,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2633,7 +2954,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2650,7 +2970,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2665,7 +2984,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2677,7 +2995,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2695,7 +3012,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2710,7 +3026,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2727,7 +3042,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2738,7 +3052,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2759,7 +3072,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2776,7 +3088,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2798,7 +3109,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2814,7 +3124,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2828,14 +3137,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2850,7 +3157,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2867,7 +3173,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2879,7 +3184,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2913,7 +3217,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2938,7 +3241,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2959,7 +3261,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2982,7 +3283,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -3004,7 +3304,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -3019,7 +3318,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3040,7 +3338,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -3060,7 +3357,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -3076,7 +3372,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -3089,7 +3384,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -3100,7 +3394,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3132,7 +3425,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3191,26 +3483,70 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
+unsafe impl<T> Sync for __SlateAlign16<T> {}
+
+fn acpi_db_single_step(
+    walk_state: *mut acpi_walk_state,
+    op: *mut acpi_parse_object,
+    op_type: u32,
+) -> u32 {
+    0x0000i32 as u32
 }
 
-fn acpi_db_single_step(walk_state: *mut acpi_walk_state, op: *mut acpi_parse_object, op_type: u32) -> u32 {
-0
+fn acpi_db_display_result_object(
+    obj_desc: *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) {
+    return;
 }
 
-fn acpi_db_display_result_object(obj_desc: *mut acpi_operand_object, walk_state: *mut acpi_walk_state) {
-return;
-}
-
-static _acpi_module_name: [u8; 8] = [100, 115, 119, 101, 120, 101, 99, 0];
+static _acpi_module_name: [u8; 8] = *b"dswexec\0";
 
 /// Dispatch table for opcode classes
 /// Was: acpi_ex_opcode_1A_0T_0R (Was for Load operator)
-static mut acpi_gbl_op_type_dispatch: __SlateAlign16<[Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>; 12]> = __SlateAlign16([unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_0A_0T_1R as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_1A_0T_0R as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_1A_0T_1R as *const ()) }, None, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_1A_1T_1R as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_2A_0T_0R as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_2A_0T_1R as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_2A_1T_1R as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_2A_2T_1R as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_3A_0T_0R as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_3A_1T_1R as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(acpi_ex_opcode_6A_0T_1R as *const ()) }]);
+static mut acpi_gbl_op_type_dispatch: __SlateAlign16<[Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>; 12]> = __SlateAlign16(
+    unsafe {
+        [
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_0A_0T_1R as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_1A_0T_0R as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_1A_0T_1R as *const (),
+            ),
+            None,
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_1A_1T_1R as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_2A_0T_0R as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_2A_0T_1R as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_2A_1T_1R as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_2A_2T_1R as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_3A_0T_0R as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_3A_1T_1R as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>>(
+                acpi_ex_opcode_6A_0T_1R as *const (),
+            ),
+        ]
+    },
+);
 
 // FUNCTION:    acpi_ds_get_predicate_value
 //
@@ -3221,83 +3557,128 @@ static mut acpi_gbl_op_type_dispatch: __SlateAlign16<[Option<unsafe extern "C" f
 //
 // DESCRIPTION: Get the result of a predicate evaluation
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ds_get_predicate_value(walk_state: *mut acpi_walk_state, result_obj: *mut acpi_operand_object) -> u32 {
-let mut local_obj_desc: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut obj_desc: core::mem::MaybeUninit<*mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(obj_desc) as *mut *mut acpi_operand_object;
-let mut status: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-status = 0;
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-local_obj_desc = core::ptr::null_mut::<acpi_operand_object>();
-ACPI_FUNCTION_TRACE_PTR__55!(walk_state);
-(*(*walk_state).control_state).common.state = 0;
-if !result_obj.is_null() {
-status = acpi_ds_result_pop(core::ptr::addr_of_mut!(*__slate_slot_1), walk_state);
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 72i32, status, c"Could not get result from predicate evaluation".as_ptr() as *mut u8);
-return_ACPI_STATUS__795!(status);
-}
-} else {
-status = acpi_ds_create_operand(walk_state, (*walk_state).op, 0u32);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__908!(status);
-}
-status = acpi_ex_resolve_to_value(((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(0 as isize), walk_state);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1093!(status);
-}
-*__slate_slot_1 = *((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(0 as isize);
-}
-if (*__slate_slot_1).is_null() {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 94i32, c"No predicate ObjDesc=%p State=%p".as_ptr() as *mut u8, *__slate_slot_1, walk_state);
-return_ACPI_STATUS__678!(EXCEP_AML!(2i32));
-}
-// Result of predicate evaluation must be an Integer
-// object. Implicitly convert the argument if necessary.
-status = acpi_ex_convert_to_integer(*__slate_slot_1, core::ptr::addr_of_mut!(local_obj_desc), true as u32);
-if ACPI_FAILURE!(status) == 0 {
-if ((*local_obj_desc).common.r#type as i32) != 1 {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 112i32, c"Bad predicate (not an integer) ObjDesc=%p State=%p Type=0x%X".as_ptr() as *mut u8, *__slate_slot_1, walk_state, (*(*__slate_slot_1)).common.r#type as i32);
-status = EXCEP_AML!(3i32);
-} else {
-// Truncate the predicate to 32-bits if necessary
-acpi_ex_truncate_for32bit_table(local_obj_desc);
-// Save the result of the predicate evaluation on
-// the control stack
-if (*local_obj_desc).integer.value != 0 {
-(*(*walk_state).control_state).common.value = true as u16;
-} else {
-// Predicate is FALSE, we will just toss the
-// rest of the package
-(*(*walk_state).control_state).common.value = false as u16;
-status = EXCEP_CTL!(5i32);
-}
-// Predicate can be used for an implicit return value
-acpi_ds_do_implicit_return(local_obj_desc, walk_state, true as u8);
-}
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 64i32) {
-acpi_debug_print(512u32, 145u32, c"acpi_ds_get_predicate_value".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Completed a predicate eval=%X Op=%p\n".as_ptr() as *const u8, (*(*walk_state).control_state).common.value as i32, (*walk_state).op);
-}
-if true {
-break;
-}
-}
-// Break to debugger to display result
-acpi_db_display_result_object(local_obj_desc, walk_state);
-// Delete the predicate result object (we know that
-// we don't need it anymore)
-if local_obj_desc != *__slate_slot_1 {
-acpi_ut_remove_reference(local_obj_desc);
-}
-acpi_ut_remove_reference(*__slate_slot_1);
-(*(*walk_state).control_state).common.state = 192;
-return_ACPI_STATUS__343!(status);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ds_get_predicate_value(
+    walk_state: *mut acpi_walk_state,
+    result_obj: *mut acpi_operand_object,
+) -> u32 {
+    let mut status: u32 = AE_OK;
+    let mut obj_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut local_obj_desc: *mut acpi_operand_object = core::ptr::null_mut::<acpi_operand_object>();
+    ACPI_FUNCTION_TRACE_PTR__28!(walk_state);
+    unsafe {
+        (*(*walk_state).control_state).common.state = 0;
+    }
+    if !::slate_support::opaque_is_null(result_obj) {
+        status = unsafe {
+            acpi_ds_result_pop(core::ptr::addr_of_mut!(obj_desc), walk_state)
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            ACPI_EXCEPTION!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                72i32,
+                status,
+                c"Could not get result from predicate evaluation".as_ptr() as *mut u8
+            );
+            return_ACPI_STATUS__595!(status);
+        }
+    } else {
+        status = unsafe { acpi_ds_create_operand(walk_state, (*walk_state).op, 0u32) };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__856!(status);
+        }
+        status = unsafe {
+            acpi_ex_resolve_to_value(
+                (*walk_state).operands.as_mut_ptr().wrapping_offset(0 as isize),
+                walk_state,
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__1096!(status);
+        }
+        obj_desc = unsafe {
+            *(*walk_state).operands.as_mut_ptr().wrapping_offset(0 as isize)
+        };
+    }
+    if ::slate_support::opaque_is_null(obj_desc) {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            94i32,
+            c"No predicate ObjDesc=%p State=%p".as_ptr() as *mut u8,
+            obj_desc,
+            walk_state
+        );
+        return_ACPI_STATUS__1074!(AE_AML_NO_OPERAND!());
+    }
+    // Result of predicate evaluation must be an Integer
+    // object. Implicitly convert the argument if necessary.
+    status = unsafe {
+        acpi_ex_convert_to_integer(
+            obj_desc,
+            core::ptr::addr_of_mut!(local_obj_desc),
+            true as u32,
+        )
+    };
+    if ACPI_FAILURE!(status) == 0 {
+        if (unsafe { (*local_obj_desc).common.r#type as i32 }) != ACPI_TYPE_INTEGER {
+            unsafe {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    112i32,
+                    c"Bad predicate (not an integer) ObjDesc=%p State=%p Type=0x%X"
+                        .as_ptr() as *mut u8,
+                    obj_desc,
+                    walk_state,
+                    (*obj_desc).common.r#type as i32
+                );
+            }
+            status = AE_AML_OPERAND_TYPE!();
+        } else {
+            // Truncate the predicate to 32-bits if necessary
+            unsafe { acpi_ex_truncate_for32bit_table(local_obj_desc) };
+            // Save the result of the predicate evaluation on
+            // the control stack
+            if (unsafe { (*local_obj_desc).integer.value }) != 0 {
+                unsafe {
+                    (*(*walk_state).control_state).common.value = true as u16;
+                }
+            } else {
+                // Predicate is FALSE, we will just toss the
+                // rest of the package
+                unsafe {
+                    (*(*walk_state).control_state).common.value = false as u16;
+                }
+                status = AE_CTRL_FALSE!();
+            }
+            // Predicate can be used for an implicit return value
+            unsafe {
+                acpi_ds_do_implicit_return(local_obj_desc, walk_state, true as u8)
+            };
+        }
+    }
+    unsafe {
+        ACPI_DEBUG_PRINT__2!(
+            0x00000200i32 as u32,
+            0x00000040i32,
+            145i32,
+            c"acpi_ds_get_predicate_value".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Completed a predicate eval=%X Op=%p\n".as_ptr() as *mut u8,
+            (*(*walk_state).control_state).common.value as i32,
+            (*walk_state).op
+        );
+    }
+    // Break to debugger to display result
+    acpi_db_display_result_object(local_obj_desc, walk_state);
+    // Delete the predicate result object (we know that
+    // we don't need it anymore)
+    if local_obj_desc != obj_desc {
+        unsafe { acpi_ut_remove_reference(local_obj_desc) };
+    }
+    unsafe { acpi_ut_remove_reference(obj_desc) };
+    unsafe {
+        (*(*walk_state).control_state).common.state = ACPI_CONTROL_NORMAL as u16;
+    }
+    return_ACPI_STATUS__559!(status);
 }
 
 // FUNCTION:    acpi_ds_exec_begin_op
@@ -3312,107 +3693,134 @@ unsafe { core::mem::zeroed() }
 //              dispatched to the interpreter.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.dswexec.acpi_ds_exec_begin_op")]
-extern "C" fn acpi_ds_exec_begin_op(walk_state: *mut acpi_walk_state, out_op: *mut *mut acpi_parse_object) -> u32 {
-let mut opcode_class: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(opcode_class) as *mut u32;
-let mut status: u32 = unsafe { core::mem::zeroed() };
-let mut op: core::mem::MaybeUninit<*mut acpi_parse_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_parse_object = core::ptr::addr_of_mut!(op) as *mut *mut acpi_parse_object;
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-status = 0;
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ACPI_FUNCTION_TRACE_PTR__30!(walk_state);
-*__slate_slot_2 = (*walk_state).op;
-if (*__slate_slot_2).is_null() {
-status = acpi_ds_load2_begin_op(walk_state, out_op);
-if ACPI_FAILURE!(status) != 0 {
-break '__join_0;
-} else {
-*__slate_slot_2 = *out_op;
-(*walk_state).op = *__slate_slot_2;
-(*walk_state).opcode = (*(*__slate_slot_2)).common.aml_opcode;
-(*walk_state).op_info = acpi_ps_get_opcode_info((*(*__slate_slot_2)).common.aml_opcode);
-if acpi_ns_opens_scope((*(*walk_state).op_info).object_type as u32) != 0 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-acpi_debug_print(256u32, 206u32, c"acpi_ds_exec_begin_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"(%s) Popping scope for Op %p\n".as_ptr() as *const u8, acpi_ut_get_type_name((*(*walk_state).op_info).object_type as u32), *__slate_slot_2);
-}
-if true {
-break;
-}
-}
-status = acpi_ds_scope_stack_pop(walk_state);
-if ACPI_FAILURE!(status) != 0 {
-break '__join_0;
-}
-}
-}
-}
-if *__slate_slot_2 == (*walk_state).origin {
-if !out_op.is_null() {
-*out_op = *__slate_slot_2;
-}
-return_ACPI_STATUS__120!(0u32);
-}
-// If the previous opcode was a conditional, this opcode
-// must be the beginning of the associated predicate.
-// Save this knowledge in the current scope descriptor
-if !unsafe { (*walk_state).control_state }.is_null() && ((*(*walk_state).control_state).common.state as i32) == 193 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 64i32) {
-acpi_debug_print(512u32, 236u32, c"acpi_ds_exec_begin_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Exec predicate Op=%p State=%p\n".as_ptr() as *const u8, *__slate_slot_2, walk_state);
-}
-if true {
-break;
-}
-}
-(*(*walk_state).control_state).common.state = 194;
-// Save start of predicate
-(*(*walk_state).control_state).control.predicate_op = *__slate_slot_2;
-}
-*__slate_slot_0 = (*(*walk_state).op_info).class as u32;
-// We want to send namepaths to the load code
-if ((*(*__slate_slot_2)).common.aml_opcode as i32) == 45 {
-*__slate_slot_0 = 3;
-}
-// Handle the opcode based upon the opcode type
-let __t0: u32 = *__slate_slot_0;
-if __t0 == 4 {
-status = acpi_ds_exec_begin_control_op(walk_state, *__slate_slot_2);
-} else {
-if __t0 == 3 {
-if ((*walk_state).walk_type as i32) & 1 != 0 {
-// Found a named object declaration during method execution;
-// we must enter this object into the namespace. The created
-// object is temporary and will be deleted upon completion of
-// the execution of this method.
-//
-// Note 10/2010: Except for the Scope() op. This opcode does
-// not actually create a new object, it refers to an existing
-// object. However, for Scope(), we want to indeed open a
-// new scope.
-if ((*(*__slate_slot_2)).common.aml_opcode as i32) != 16 {
-status = acpi_ds_load2_begin_op(walk_state, core::ptr::null_mut::<*mut acpi_parse_object>());
-} else {
-status = acpi_ds_scope_stack_push((*(*__slate_slot_2)).named.node, (*(*(*__slate_slot_2)).named.node).r#type as u32, walk_state);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__815!(status);
-}
-}
-}
-}
-}
-// Nothing to do here during method execution
-return_ACPI_STATUS__433!(status);
-}
-status = acpi_ds_method_error(status, walk_state);
-return_ACPI_STATUS__670!(status);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ds_exec_begin_op(
+    walk_state: *mut acpi_walk_state,
+    out_op: *mut *mut acpi_parse_object,
+) -> u32 {
+    let mut op: *mut acpi_parse_object = core::ptr::null_mut();
+    let mut status: u32 = AE_OK;
+    let mut opcode_class: u32 = 0;
+    ACPI_FUNCTION_TRACE_PTR__7!(walk_state);
+    op = unsafe { (*walk_state).op };
+    '__slate_break_0: {
+        if ::slate_support::opaque_is_null(op) {
+            status = unsafe { acpi_ds_load2_begin_op(walk_state, out_op) };
+            if ACPI_FAILURE!(status) != 0 {
+                break '__slate_break_0;
+            }
+            op = unsafe { *out_op };
+            unsafe {
+                (*walk_state).op = op;
+                (*walk_state).opcode = (*op).common.aml_opcode;
+                (*walk_state).op_info = acpi_ps_get_opcode_info((*op).common.aml_opcode);
+            }
+            if (unsafe {
+                acpi_ns_opens_scope((*(*walk_state).op_info).object_type as u32)
+            }) != 0 {
+                unsafe {
+                    ACPI_DEBUG_PRINT__2!(
+                        0x00000100i32 as u32,
+                        0x00000040i32,
+                        206i32,
+                        c"acpi_ds_exec_begin_op".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c"(%s) Popping scope for Op %p\n".as_ptr() as *mut u8,
+                        acpi_ut_get_type_name(
+                            (*(*walk_state).op_info).object_type as u32,
+                        ),
+                        op
+                    );
+                }
+                status = unsafe { acpi_ds_scope_stack_pop(walk_state) };
+                if ACPI_FAILURE!(status) != 0 {
+                    break '__slate_break_0;
+                }
+            }
+        }
+        if op == unsafe { (*walk_state).origin } {
+            if !::slate_support::opaque_is_null(out_op) {
+                unsafe {
+                    *out_op = op;
+                }
+            }
+            return_ACPI_STATUS__518!(AE_OK);
+        }
+        // If the previous opcode was a conditional, this opcode
+        // must be the beginning of the associated predicate.
+        // Save this knowledge in the current scope descriptor
+        if !::slate_support::opaque_is_null(unsafe { (*walk_state).control_state })
+            && (unsafe { (*(*walk_state).control_state).common.state as i32 })
+                == ACPI_CONTROL_CONDITIONAL_EXECUTING {
+            ACPI_DEBUG_PRINT__2!(
+                0x00000200i32 as u32,
+                0x00000040i32,
+                236i32,
+                c"acpi_ds_exec_begin_op".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"Exec predicate Op=%p State=%p\n".as_ptr() as *mut u8,
+                op,
+                walk_state
+            );
+            unsafe {
+                (*(*walk_state).control_state).common.state = ACPI_CONTROL_PREDICATE_EXECUTING
+                    as u16;
+            }
+            // Save start of predicate
+            unsafe {
+                (*(*walk_state).control_state).control.predicate_op = op;
+            }
+        }
+        opcode_class = unsafe { (*(*walk_state).op_info).class as u32 };
+        // We want to send namepaths to the load code
+        if (unsafe { (*op).common.aml_opcode as i32 }) == (AML_INT_NAMEPATH_OP as i32) {
+            opcode_class = AML_CLASS_NAMED_OBJECT as u32;
+        }
+        // Handle the opcode based upon the opcode type
+        match opcode_class {
+            0x04 => {
+                status = unsafe { acpi_ds_exec_begin_control_op(walk_state, op) };
+            }
+            0x03 => {
+                if (unsafe { (*walk_state).walk_type as i32 }) & ACPI_WALK_METHOD != 0 {
+                    // Found a named object declaration during method execution;
+                    // we must enter this object into the namespace. The created
+                    // object is temporary and will be deleted upon completion of
+                    // the execution of this method.
+                    //
+                    // Note 10/2010: Except for the Scope() op. This opcode does
+                    // not actually create a new object, it refers to an existing
+                    // object. However, for Scope(), we want to indeed open a
+                    // new scope.
+                    if (unsafe { (*op).common.aml_opcode as i32 })
+                        != (AML_SCOPE_OP as i32) {
+                        status = unsafe {
+                            acpi_ds_load2_begin_op(
+                                walk_state,
+                                core::ptr::null_mut::<*mut acpi_parse_object>(),
+                            )
+                        };
+                    } else {
+                        status = unsafe {
+                            acpi_ds_scope_stack_push(
+                                (*op).named.node,
+                                (*(*op).named.node).r#type as u32,
+                                walk_state,
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            return_ACPI_STATUS__1094!(status);
+                        }
+                    }
+                }
+            }
+            0x00 | 0x01 => {}
+            _ => {}
+        }
+        // Nothing to do here during method execution
+        return_ACPI_STATUS__872!(status);
+    }
+    status = unsafe { acpi_ds_method_error(status, walk_state) };
+    return_ACPI_STATUS__1025!(status);
 }
 
 // FUNCTION:    acpi_ds_exec_end_op
@@ -3427,340 +3835,452 @@ unsafe { core::mem::zeroed() }
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.dswexec.acpi_ds_exec_end_op")]
 extern "C" fn acpi_ds_exec_end_op(walk_state: *mut acpi_walk_state) -> u32 {
-let mut first_arg: core::mem::MaybeUninit<*mut acpi_parse_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut acpi_parse_object = core::ptr::addr_of_mut!(first_arg) as *mut *mut acpi_parse_object;
-let mut next_op: core::mem::MaybeUninit<*mut acpi_parse_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut acpi_parse_object = core::ptr::addr_of_mut!(next_op) as *mut *mut acpi_parse_object;
-let mut op_class: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u32 = core::ptr::addr_of_mut!(op_class) as *mut u32;
-let mut op_type: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u32 = core::ptr::addr_of_mut!(op_type) as *mut u32;
-let mut status: u32 = unsafe { core::mem::zeroed() };
-let mut op: core::mem::MaybeUninit<*mut acpi_parse_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut acpi_parse_object = core::ptr::addr_of_mut!(op) as *mut *mut acpi_parse_object;
-unsafe {
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-status = 0;
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE_PTR__59!(walk_state);
-*__slate_slot_5 = (*walk_state).op;
-*__slate_slot_3 = (*(*walk_state).op_info).r#type as u32;
-*__slate_slot_2 = (*(*walk_state).op_info).class as u32;
-if *__slate_slot_2 == 10 {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 347i32, c"Unknown opcode 0x%X".as_ptr() as *mut u8, (*(*__slate_slot_5)).common.aml_opcode as i32);
-return_ACPI_STATUS__444!(EXCEP_ENV!(14i32));
-}
-*__slate_slot_0 = (*(*__slate_slot_5)).common.value.arg;
-// Init the walk state
-(*walk_state).num_operands = 0;
-(*walk_state).operand_index = 0;
-(*walk_state).return_desc = core::ptr::null_mut::<acpi_operand_object>();
-(*walk_state).result_obj = core::ptr::null_mut::<acpi_operand_object>();
-// Call debugger for single step support (DEBUG build only)
-status = acpi_db_single_step(walk_state, *__slate_slot_5, *__slate_slot_2);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__19!(status);
-}
-'__join_4: {
-'__join_6: {
-// Decode the Opcode Class
-let __t2: u32 = *__slate_slot_2;
-if __t2 == 2 {
-if ((*walk_state).opcode as i32) == 45 {
-status = acpi_ds_evaluate_name_path(walk_state);
-if ACPI_FAILURE!(status) != 0 {
-break '__join_4;
-}
-}
-// Constants, literals, etc.
-} else {
-if __t2 == 0 {
-status = acpi_ds_create_operands(walk_state, *__slate_slot_0); // Most operators with arguments
-// Build resolved operand stack
-if ACPI_FAILURE!(status) != 0 {
-break '__join_4;
-} else {
-// All opcodes require operand resolution, with the only exceptions
-// being the object_type and size_of operators as well as opcodes that
-// take no arguments.
-if ((*(*walk_state).op_info).flags as i32) & 16384 == 0 && ((*(*walk_state).op_info).flags as i32) & 4096 != 0 {
-// Resolve all operands
-status = acpi_ex_resolve_operands((*walk_state).opcode, ((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(((*walk_state).num_operands as i32).wrapping_sub(1) as isize), walk_state);
-}
-if ACPI_SUCCESS!(status) {
-// Dispatch the request to the appropriate interpreter handler
-// routine. There is one routine per opcode "type" based upon the
-// number of opcode arguments and return type.
-status = unsafe { acpi_gbl_op_type_dispatch.0[*__slate_slot_3 as usize] }.unwrap()(walk_state);
-} else {
-// Treat constructs of the form "Store(LocalX,LocalX)" as noops when the
-// Local is uninitialized.
-if status == EXCEP_AML!(5i32) && ((*walk_state).opcode as i32) == 112 && ((*(*((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(0 as isize))).common.r#type as i32) == 20 && ((*(*((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(1 as isize))).common.r#type as i32) == 20 && ((*(*((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(0 as isize))).reference.class as i32) == ((*(*((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(1 as isize))).reference.class as i32) && (*(*((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(0 as isize))).reference.value == (*(*((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(1 as isize))).reference.value {
-status = 0;
-} else {
-ACPI_EXCEPTION!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 433i32, status, c"While resolving operands for [%s]".as_ptr() as *mut u8, acpi_ps_get_opcode_name((*walk_state).opcode));
-}
-}
-// Always delete the argument objects and clear the operand stack
-acpi_ds_clear_operands(walk_state);
-// If a result object was returned from above, push it on the
-// current result stack
-if ACPI_SUCCESS!(status) && !unsafe { (*walk_state).result_obj }.is_null() {
-status = acpi_ds_result_push((*walk_state).result_obj, walk_state);
-}
-}
-} else {
-'__join_42: {
-'__join_27: {
-let __t1: u32 = *__slate_slot_3;
-if __t1 == 20 {
-status = acpi_ds_exec_end_control_op(walk_state, *__slate_slot_5); // Type 1 opcode, IF/ELSE/WHILE/NOOP
-// 1 Operand, 0 external_result, 0 internal_result
-break '__join_6;
-} else {
-if __t1 == 17 {
-if !unsafe { (*(*__slate_slot_5)).asl.parent }.is_null() && (((*(*(*__slate_slot_5)).asl.parent).asl.aml_opcode as i32) == 18 || ((*(*(*__slate_slot_5)).asl.parent).asl.aml_opcode as i32) == 19) {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-acpi_debug_print(256u32, 476u32, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Method Reference in a Package, Op=%p\n".as_ptr() as *const u8, *__slate_slot_5);
-}
-if true {
-break;
-}
-}
-(*(*__slate_slot_5)).common.node = (*(*(*__slate_slot_5)).asl.value.arg).asl.node;
-acpi_ut_add_reference((*(*(*(*__slate_slot_5)).asl.value.arg).asl.node).object);
-return_ACPI_STATUS__237!(0u32);
-}
-// If the method is referenced from within a package
-// declaration, it is not a invocation of the method, just
-// a reference to it.
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-acpi_debug_print(256u32, 487u32, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Method invocation, Op=%p\n".as_ptr() as *const u8, *__slate_slot_5);
-}
-if true {
-break;
-}
-}
-// (AML_METHODCALL) Op->Asl.Value.Arg->Asl.Node contains
-// the method Node pointer
-//
-// next_op points to the op that holds the method name
-*__slate_slot_1 = *__slate_slot_0;
-// next_op points to first argument op
-*__slate_slot_1 = (*(*__slate_slot_1)).common.next;
-// Get the method's arguments and put them on the operand stack
-status = acpi_ds_create_operands(walk_state, *__slate_slot_1);
-if ACPI_FAILURE!(status) != 0 {
-break '__join_6;
-} else {
-// Since the operands will be passed to another control method,
-// we must resolve all local references here (Local variables,
-// arguments to *this* method, etc.)
-status = acpi_ds_resolve_operands(walk_state);
-if ACPI_FAILURE!(status) != 0 {
-// On error, clear all resolved operands
-acpi_ds_clear_operands(walk_state);
-break '__join_6;
-} else {
-// Tell the walk loop to preempt this running method and
-// execute the new method
-status = EXCEP_CTL!(8i32);
-// Return now; we don't want to disturb anything,
-// especially the operand count!
-return_ACPI_STATUS__39!(status);
-break '__join_42;
-}
-}
-} else {
-if __t1 == 18 {
-break '__join_42;
-} else {
-if __t1 == 19 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 64i32) {
-acpi_debug_print(512u32, 578u32, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Executing CreateObject (Buffer/Package) Op=%p Child=%p ParentOpcode=%4.4X\n".as_ptr() as *const u8, *__slate_slot_5, (*(*__slate_slot_5)).named.value.arg, (*(*(*__slate_slot_5)).common.parent).common.aml_opcode as i32);
-}
-if true {
-break;
-}
-}
-'__join_29: {
-let __t0: i32 = (*(*(*__slate_slot_5)).common.parent).common.aml_opcode as i32;
-if __t0 == 8 {
-*((*walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(0 as isize) = ((*(*(*__slate_slot_5)).common.parent).common.node as *mut ()) as *mut acpi_operand_object;
-// Put the Node on the object stack (Contains the ACPI Name
-// of this object)
-(*walk_state).num_operands = 1;
-status = acpi_ds_create_node(walk_state, (*(*(*__slate_slot_5)).common.parent).common.node, (*(*__slate_slot_5)).common.parent);
-if ACPI_FAILURE!(status) != 0 {
-break '__join_29;
-}
-} else {
-if __t0 != 55 {
-status = acpi_ds_eval_data_object_operands(walk_state, *__slate_slot_5, core::ptr::null_mut::<acpi_operand_object>());
-break '__join_29;
-}
-}
-status = acpi_ds_eval_data_object_operands(walk_state, *__slate_slot_5, acpi_ns_get_attached_object((*(*(*__slate_slot_5)).common.parent).common.node));
-}
-// If a result object was returned from above, push it on the
-// current result stack
-if !unsafe { (*walk_state).result_obj }.is_null() {
-status = acpi_ds_result_push((*walk_state).result_obj, walk_state);
-break '__join_6;
-} else {
-break '__join_6;
-}
-} else {
-if __t1 == 22 {
-break '__join_27;
-} else {
-if __t1 == 24 {
-break '__join_27;
-} else {
-if __t1 == 23 {
-break '__join_27;
-} else {
-if __t1 == 21 {
-break '__join_27;
-} else {
-if __t1 == 26 {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 681i32, c"Undefined opcode type Op=%p".as_ptr() as *mut u8, *__slate_slot_5);
-return_ACPI_STATUS__618!(EXCEP_ENV!(14i32));
-} else {
-if __t1 != 27 {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 694i32, c"Unimplemented opcode, class=0x%X type=0x%X Opcode=0x%X Op=%p".as_ptr() as *mut u8, *__slate_slot_2, *__slate_slot_3, (*(*__slate_slot_5)).common.aml_opcode as i32, *__slate_slot_5);
-status = EXCEP_ENV!(14i32);
-break '__join_6;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-acpi_debug_print(256u32, 687u32, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Internal opcode=%X type Op=%p\n".as_ptr() as *const u8, (*walk_state).opcode as i32, *__slate_slot_5);
-}
-if true {
-break '__join_6;
-}
-}
-}
-status = acpi_ds_load2_end_op(walk_state);
-if ACPI_FAILURE!(status) != 0 {
-break '__join_6;
-} else {
-if ((*(*__slate_slot_5)).common.aml_opcode as i32) == 23424 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 64i32) {
-acpi_debug_print(512u32, 644u32, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Executing OpRegion Address/Length Op=%p\n".as_ptr() as *const u8, *__slate_slot_5);
-}
-if true {
-break;
-}
-}
-status = acpi_ds_eval_region_operands(walk_state, *__slate_slot_5);
-if ACPI_FAILURE!(status) != 0 {
-break '__join_6;
-} else {
-break '__join_6;
-}
-} else {
-if ((*(*__slate_slot_5)).common.aml_opcode as i32) == 23432 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 64i32) {
-acpi_debug_print(512u32, 655u32, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Executing DataTableRegion Strings Op=%p\n".as_ptr() as *const u8, *__slate_slot_5);
-}
-if true {
-break;
-}
-}
-status = acpi_ds_eval_table_region_operands(walk_state, *__slate_slot_5);
-if ACPI_FAILURE!(status) != 0 {
-break '__join_6;
-} else {
-break '__join_6;
-}
-} else {
-if ((*(*__slate_slot_5)).common.aml_opcode as i32) == 23431 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 64i32) {
-acpi_debug_print(512u32, 666u32, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Executing BankField Op=%p\n".as_ptr() as *const u8, *__slate_slot_5);
-}
-if true {
-break;
-}
-}
-status = acpi_ds_eval_bank_field_operands(walk_state, *__slate_slot_5);
-if ACPI_FAILURE!(status) != 0 {
-break '__join_6;
-} else {
-break '__join_6;
-}
-} else {
-break '__join_6;
-}
-}
-}
-}
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 64i32) {
-acpi_debug_print(512u32, 538u32, c"acpi_ds_exec_end_op".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Executing CreateField Buffer/Index Op=%p\n".as_ptr() as *const u8, *__slate_slot_5);
-}
-if true {
-break;
-}
-}
-status = acpi_ds_load2_end_op(walk_state);
-if ACPI_FAILURE!(status) == 0 {
-status = acpi_ds_eval_buffer_field_operands(walk_state, *__slate_slot_5);
-if ACPI_FAILURE!(status) != 0 {
-}
-}
-}
-}
-}
-// ACPI 2.0 support for 64-bit integers: Truncate numeric
-// result value if we are executing from a 32-bit ACPI table
-acpi_ex_truncate_for32bit_table((*walk_state).result_obj);
-// Check if we just completed the evaluation of a
-// conditional predicate
-if ACPI_SUCCESS!(status) && !unsafe { (*walk_state).control_state }.is_null() && ((*(*walk_state).control_state).common.state as i32) == 194 && (*(*walk_state).control_state).control.predicate_op == *__slate_slot_5 {
-status = acpi_ds_get_predicate_value(walk_state, (*walk_state).result_obj);
-(*walk_state).result_obj = core::ptr::null_mut::<acpi_operand_object>();
-}
-}
-if !unsafe { (*walk_state).result_obj }.is_null() {
-// Break to debugger to display result
-acpi_db_display_result_object((*walk_state).result_obj, walk_state);
-// Delete the result op if and only if:
-// Parent will not use the result -- such as any
-// non-nested type2 op in a method (parent will be method)
-acpi_ds_delete_result_if_not_used(*__slate_slot_5, (*walk_state).result_obj, walk_state);
-}
-// Invoke exception handler on error
-if ACPI_FAILURE!(status) != 0 {
-status = acpi_ds_method_error(status, walk_state);
-}
-// Always clear the object stack
-(*walk_state).num_operands = 0;
-return_ACPI_STATUS__705!(status);
-}
-unsafe { core::mem::zeroed() }
+    let mut op: *mut acpi_parse_object = core::ptr::null_mut();
+    let mut status: u32 = AE_OK;
+    let mut op_type: u32 = 0;
+    let mut op_class: u32 = 0;
+    let mut next_op: *mut acpi_parse_object = core::ptr::null_mut();
+    let mut first_arg: *mut acpi_parse_object = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE_PTR__38!(walk_state);
+    op = unsafe { (*walk_state).op };
+    op_type = unsafe { (*(*walk_state).op_info).r#type as u32 };
+    op_class = unsafe { (*(*walk_state).op_info).class as u32 };
+    if op_class == (AML_CLASS_UNKNOWN as u32) {
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                347i32,
+                c"Unknown opcode 0x%X".as_ptr() as *mut u8,
+                (*op).common.aml_opcode as i32
+            );
+        }
+        return_ACPI_STATUS__1072!(AE_NOT_IMPLEMENTED!());
+    }
+    first_arg = unsafe { (*op).common.value.arg };
+    // Init the walk state
+    unsafe {
+        (*walk_state).num_operands = 0;
+        (*walk_state).operand_index = 0;
+        (*walk_state).return_desc = core::ptr::null_mut::<acpi_operand_object>();
+        (*walk_state).result_obj = core::ptr::null_mut::<acpi_operand_object>();
+    }
+    // Call debugger for single step support (DEBUG build only)
+    status = acpi_db_single_step(walk_state, op, op_class);
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__773!(status);
+    }
+    // Decode the Opcode Class
+    '__slate_break_0: {
+        match op_class {
+            0x02 => {
+                if (unsafe { (*walk_state).opcode as i32 })
+                    == (AML_INT_NAMEPATH_OP as i32) {
+                    status = unsafe { acpi_ds_evaluate_name_path(walk_state) };
+                    if ACPI_FAILURE!(status) != 0 {
+                        break '__slate_break_0;
+                    }
+                } // Constants, literals, etc.
+            }
+            0x00 => {
+                status = unsafe {
+                    acpi_ds_create_operands(walk_state, first_arg)
+                }; // Most operators with arguments
+                // Build resolved operand stack
+                if ACPI_FAILURE!(status) != 0 {
+                    break '__slate_break_0;
+                }
+                // All opcodes require operand resolution, with the only exceptions
+                // being the object_type and size_of operators as well as opcodes that
+                // take no arguments.
+                if (unsafe { (*(*walk_state).op_info).flags as i32 })
+                    & AML_NO_OPERAND_RESOLVE == 0
+                    && (unsafe { (*(*walk_state).op_info).flags as i32 }) & AML_HAS_ARGS
+                        != 0 {
+                    // Resolve all operands
+                    status = unsafe {
+                        acpi_ex_resolve_operands(
+                            (*walk_state).opcode,
+                            (*walk_state).operands
+                                .as_mut_ptr()
+                                .wrapping_offset(
+                                    ((*walk_state).num_operands as i32).wrapping_sub(1) as isize,
+                                ),
+                            walk_state,
+                        )
+                    };
+                }
+                if ACPI_SUCCESS!(status) {
+                    // Dispatch the request to the appropriate interpreter handler
+                    // routine. There is one routine per opcode "type" based upon the
+                    // number of opcode arguments and return type.
+                    status = unsafe {
+                        acpi_gbl_op_type_dispatch.0[op_type as usize]
+                            .unwrap()(walk_state)
+                    };
+                } else {
+                    // Treat constructs of the form "Store(LocalX,LocalX)" as noops when the
+                    // Local is uninitialized.
+                    if status == AE_AML_UNINITIALIZED_LOCAL!()
+                        && (unsafe { (*walk_state).opcode as i32 })
+                            == (AML_STORE_OP as i32)
+                        && (unsafe {
+                            (*(*(*walk_state).operands
+                                .as_mut_ptr()
+                                .wrapping_offset(0 as isize))).common.r#type as i32
+                        }) == ACPI_TYPE_LOCAL_REFERENCE
+                        && (unsafe {
+                            (*(*(*walk_state).operands
+                                .as_mut_ptr()
+                                .wrapping_offset(1 as isize))).common.r#type as i32
+                        }) == ACPI_TYPE_LOCAL_REFERENCE
+                        && unsafe {
+                            ((*(*(*walk_state).operands
+                                .as_mut_ptr()
+                                .wrapping_offset(0 as isize))).reference.class as i32)
+                                == ((*(*(*walk_state).operands
+                                    .as_mut_ptr()
+                                    .wrapping_offset(1 as isize))).reference.class as i32)
+                        }
+                        && unsafe {
+                            (*(*(*walk_state).operands
+                                .as_mut_ptr()
+                                .wrapping_offset(0 as isize))).reference.value
+                                == (*(*(*walk_state).operands
+                                    .as_mut_ptr()
+                                    .wrapping_offset(1 as isize))).reference.value
+                        } {
+                        status = AE_OK;
+                    } else {
+                        unsafe {
+                            ACPI_EXCEPTION!(
+                                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                433i32,
+                                status,
+                                c"While resolving operands for [%s]".as_ptr() as *mut u8,
+                                acpi_ps_get_opcode_name((*walk_state).opcode)
+                            );
+                        }
+                    }
+                }
+                // Always delete the argument objects and clear the operand stack
+                unsafe { acpi_ds_clear_operands(walk_state) };
+                // If a result object was returned from above, push it on the
+                // current result stack
+                if ACPI_SUCCESS!(status)
+                    && !::slate_support::opaque_is_null(
+                        unsafe { (*walk_state).result_obj },
+                    ) {
+                    status = unsafe {
+                        acpi_ds_result_push((*walk_state).result_obj, walk_state)
+                    };
+                }
+            }
+            _ => {
+                match op_type {
+                    0x14 => {
+                        status = unsafe {
+                            acpi_ds_exec_end_control_op(walk_state, op)
+                        }; // Type 1 opcode, IF/ELSE/WHILE/NOOP
+                        // 1 Operand, 0 external_result, 0 internal_result
+                    }
+                    0x11 => {
+                        if !::slate_support::opaque_is_null(unsafe { (*op).asl.parent })
+                            && ((unsafe { (*(*op).asl.parent).asl.aml_opcode as i32 })
+                                == (AML_PACKAGE_OP as i32)
+                                || (unsafe { (*(*op).asl.parent).asl.aml_opcode as i32 })
+                                    == (AML_VARIABLE_PACKAGE_OP as i32)) {
+                            ACPI_DEBUG_PRINT!(
+                                0x00000100i32 as u32,
+                                0x00000040i32,
+                                476i32,
+                                c"acpi_ds_exec_end_op".as_ptr() as *mut u8,
+                                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                c"Method Reference in a Package, Op=%p\n".as_ptr()
+                                    as *mut u8,
+                                op
+                            );
+                            unsafe {
+                                (*op).common.node = (*(*op).asl.value.arg).asl.node;
+                            }
+                            unsafe {
+                                acpi_ut_add_reference(
+                                    (*(*(*op).asl.value.arg).asl.node).object,
+                                )
+                            };
+                            return_ACPI_STATUS__695!(AE_OK);
+                        }
+                        // If the method is referenced from within a package
+                        // declaration, it is not a invocation of the method, just
+                        // a reference to it.
+                        ACPI_DEBUG_PRINT!(
+                            0x00000100i32 as u32,
+                            0x00000040i32,
+                            487i32,
+                            c"acpi_ds_exec_end_op".as_ptr() as *mut u8,
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            c"Method invocation, Op=%p\n".as_ptr() as *mut u8,
+                            op
+                        );
+                        // (AML_METHODCALL) Op->Asl.Value.Arg->Asl.Node contains
+                        // the method Node pointer
+                        //
+                        // next_op points to the op that holds the method name
+                        next_op = first_arg;
+                        // next_op points to first argument op
+                        next_op = unsafe { (*next_op).common.next };
+                        // Get the method's arguments and put them on the operand stack
+                        status = unsafe { acpi_ds_create_operands(walk_state, next_op) };
+                        if ACPI_FAILURE!(status) == 0 {
+                            // Since the operands will be passed to another control method,
+                            // we must resolve all local references here (Local variables,
+                            // arguments to *this* method, etc.)
+                            status = unsafe { acpi_ds_resolve_operands(walk_state) };
+                            if ACPI_FAILURE!(status) != 0 {
+                                // On error, clear all resolved operands
+                                unsafe { acpi_ds_clear_operands(walk_state) };
+                            } else {
+                                // Tell the walk loop to preempt this running method and
+                                // execute the new method
+                                status = AE_CTRL_TRANSFER!();
+                                // Return now; we don't want to disturb anything,
+                                // especially the operand count!
+                                return_ACPI_STATUS__1083!(status);
+                            }
+                        }
+                    }
+                    0x12 => {
+                        ACPI_DEBUG_PRINT!(
+                            0x00000200i32 as u32,
+                            0x00000040i32,
+                            538i32,
+                            c"acpi_ds_exec_end_op".as_ptr() as *mut u8,
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            c"Executing CreateField Buffer/Index Op=%p\n".as_ptr()
+                                as *mut u8,
+                            op
+                        );
+                        status = unsafe { acpi_ds_load2_end_op(walk_state) };
+                        if ACPI_FAILURE!(status) == 0 {
+                            status = unsafe {
+                                acpi_ds_eval_buffer_field_operands(walk_state, op)
+                            };
+                            if ACPI_FAILURE!(status) != 0 {}
+                        }
+                    }
+                    0x13 => {
+                        unsafe {
+                            ACPI_DEBUG_PRINT__3!(
+                                0x00000200i32 as u32,
+                                0x00000040i32,
+                                578i32,
+                                c"acpi_ds_exec_end_op".as_ptr() as *mut u8,
+                                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                c"Executing CreateObject (Buffer/Package) Op=%p Child=%p ParentOpcode=%4.4X\n"
+                                    .as_ptr() as *mut u8,
+                                op,
+                                (*op).named.value.arg,
+                                (*(*op).common.parent).common.aml_opcode as i32
+                            );
+                        }
+                        match unsafe {
+                            (*(*op).common.parent).common.aml_opcode as i32
+                        } {
+                            0x08 => {
+                                unsafe {
+                                    *(*walk_state).operands
+                                        .as_mut_ptr()
+                                        .wrapping_offset(0 as isize) = ((*(*op).common.parent).common.node
+                                        as *mut ()) as *mut acpi_operand_object;
+                                }
+                                // Put the Node on the object stack (Contains the ACPI Name
+                                // of this object)
+                                unsafe {
+                                    (*walk_state).num_operands = 1;
+                                }
+                                status = unsafe {
+                                    acpi_ds_create_node(
+                                        walk_state,
+                                        (*(*op).common.parent).common.node,
+                                        (*op).common.parent,
+                                    )
+                                };
+                                if ACPI_FAILURE!(status) == 0 {
+                                    status = unsafe {
+                                        acpi_ds_eval_data_object_operands(
+                                            walk_state,
+                                            op,
+                                            acpi_ns_get_attached_object(
+                                                (*(*op).common.parent).common.node,
+                                            ),
+                                        )
+                                    };
+                                }
+                            }
+                            0x0037 => {
+                                status = unsafe {
+                                    acpi_ds_eval_data_object_operands(
+                                        walk_state,
+                                        op,
+                                        acpi_ns_get_attached_object(
+                                            (*(*op).common.parent).common.node,
+                                        ),
+                                    )
+                                };
+                            }
+                            _ => {
+                                status = unsafe {
+                                    acpi_ds_eval_data_object_operands(
+                                        walk_state,
+                                        op,
+                                        core::ptr::null_mut::<acpi_operand_object>(),
+                                    )
+                                };
+                            }
+                        }
+                        // If a result object was returned from above, push it on the
+                        // current result stack
+                        if !::slate_support::opaque_is_null(
+                            unsafe { (*walk_state).result_obj },
+                        ) {
+                            status = unsafe {
+                                acpi_ds_result_push((*walk_state).result_obj, walk_state)
+                            };
+                        }
+                    }
+                    0x15..=0x18 => {
+                        status = unsafe { acpi_ds_load2_end_op(walk_state) };
+                        if ACPI_FAILURE!(status) == 0 {
+                            if (unsafe { (*op).common.aml_opcode as i32 })
+                                == (AML_REGION_OP as i32) {
+                                ACPI_DEBUG_PRINT!(
+                                    0x00000200i32 as u32,
+                                    0x00000040i32,
+                                    644i32,
+                                    c"acpi_ds_exec_end_op".as_ptr() as *mut u8,
+                                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                    c"Executing OpRegion Address/Length Op=%p\n".as_ptr()
+                                        as *mut u8,
+                                    op
+                                );
+                                status = unsafe {
+                                    acpi_ds_eval_region_operands(walk_state, op)
+                                };
+                                if ACPI_FAILURE!(status) != 0 {}
+                            } else {
+                                if (unsafe { (*op).common.aml_opcode as i32 })
+                                    == (AML_DATA_REGION_OP as i32) {
+                                    ACPI_DEBUG_PRINT!(
+                                        0x00000200i32 as u32,
+                                        0x00000040i32,
+                                        655i32,
+                                        c"acpi_ds_exec_end_op".as_ptr() as *mut u8,
+                                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                        c"Executing DataTableRegion Strings Op=%p\n".as_ptr()
+                                            as *mut u8,
+                                        op
+                                    );
+                                    status = unsafe {
+                                        acpi_ds_eval_table_region_operands(walk_state, op)
+                                    };
+                                    if ACPI_FAILURE!(status) != 0 {}
+                                } else {
+                                    if (unsafe { (*op).common.aml_opcode as i32 })
+                                        == (AML_BANK_FIELD_OP as i32) {
+                                        ACPI_DEBUG_PRINT!(
+                                            0x00000200i32 as u32,
+                                            0x00000040i32,
+                                            666i32,
+                                            c"acpi_ds_exec_end_op".as_ptr() as *mut u8,
+                                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                            c"Executing BankField Op=%p\n".as_ptr() as *mut u8,
+                                            op
+                                        );
+                                        status = unsafe {
+                                            acpi_ds_eval_bank_field_operands(walk_state, op)
+                                        };
+                                        if ACPI_FAILURE!(status) != 0 {}
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    0x1a => {
+                        ACPI_ERROR!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            681i32,
+                            c"Undefined opcode type Op=%p".as_ptr() as *mut u8,
+                            op
+                        );
+                        return_ACPI_STATUS__330!(AE_NOT_IMPLEMENTED!());
+                    }
+                    0x1b => {
+                        unsafe {
+                            ACPI_DEBUG_PRINT__2!(
+                                0x00000100i32 as u32,
+                                0x00000040i32,
+                                687i32,
+                                c"acpi_ds_exec_end_op".as_ptr() as *mut u8,
+                                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                c"Internal opcode=%X type Op=%p\n".as_ptr() as *mut u8,
+                                (*walk_state).opcode as i32,
+                                op
+                            );
+                        }
+                    }
+                    _ => {
+                        unsafe {
+                            ACPI_ERROR!(
+                                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                694i32,
+                                c"Unimplemented opcode, class=0x%X type=0x%X Opcode=0x%X Op=%p"
+                                    .as_ptr() as *mut u8,
+                                op_class,
+                                op_type,
+                                (*op).common.aml_opcode as i32,
+                                op
+                            );
+                        }
+                        status = AE_NOT_IMPLEMENTED!();
+                    }
+                }
+            }
+        }
+        // ACPI 2.0 support for 64-bit integers: Truncate numeric
+        // result value if we are executing from a 32-bit ACPI table
+        unsafe { acpi_ex_truncate_for32bit_table((*walk_state).result_obj) };
+        // Check if we just completed the evaluation of a
+        // conditional predicate
+        if ACPI_SUCCESS!(status)
+            && !::slate_support::opaque_is_null(unsafe { (*walk_state).control_state })
+            && (unsafe { (*(*walk_state).control_state).common.state as i32 })
+                == ACPI_CONTROL_PREDICATE_EXECUTING
+            && (unsafe { (*(*walk_state).control_state).control.predicate_op }) == op {
+            status = acpi_ds_get_predicate_value(
+                walk_state,
+                unsafe { (*walk_state).result_obj },
+            );
+            unsafe {
+                (*walk_state).result_obj = core::ptr::null_mut::<acpi_operand_object>();
+            }
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*walk_state).result_obj }) {
+        // Break to debugger to display result
+        acpi_db_display_result_object(unsafe { (*walk_state).result_obj }, walk_state);
+        // Delete the result op if and only if:
+        // Parent will not use the result -- such as any
+        // non-nested type2 op in a method (parent will be method)
+        unsafe {
+            acpi_ds_delete_result_if_not_used(op, (*walk_state).result_obj, walk_state)
+        };
+    }
+    // Invoke exception handler on error
+    if ACPI_FAILURE!(status) != 0 {
+        status = unsafe { acpi_ds_method_error(status, walk_state) };
+    }
+    // Always clear the object stack
+    unsafe {
+        (*walk_state).num_operands = 0;
+    }
+    return_ACPI_STATUS__277!(status);
 }

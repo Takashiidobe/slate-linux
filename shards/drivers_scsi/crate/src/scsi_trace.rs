@@ -586,6 +586,17 @@
 //! and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 //! per-IO O_SYNC
 //! File supports atomic writes
+//! __get_unaligned_t - read an unaligned value from memory.
+//! @type:	the type to load from the pointer.
+//! @ptr:	the pointer to load from.
+//!
+//! Use memcpy to affect an unaligned type sized load avoiding undefined behavior
+//! from approaches like type punning that require -fno-strict-aliasing in order
+//! to be correct. As type may be const, use __unqual_scalar_typeof to map to a
+//! non-const type - you can't memcpy into a const type. The
+//! __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
+//! expression rather than type, a pointer is used to avoid warnings about mixing
+//! the use of 0 and NULL. The void* cast silences ubsan warnings.
 //! The IDR API does not expose the tagging functionality of the radix tree
 //! to users.  Use tag 0 to track whether a node has free space below it.
 //! number of env pointers
@@ -2584,93 +2595,27 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! SERVICE_ACTION16 {
-($cdb:expr) => {
-((unsafe { *$cdb.wrapping_offset(1 as isize) }) as i32) & 31
-};
+    ($cdb:expr) => {
+        (unsafe { *$cdb.wrapping_offset(1 as isize) as i32 }) & 0x1f
+    };
 }
 
 macro_rules! SERVICE_ACTION32 {
-($cdb:expr) => {
-get_unaligned_be16($cdb.wrapping_offset(8 as isize) as *const ())
-};
+    ($cdb:expr) => {
+        get_unaligned_be16($cdb.wrapping_offset(8 as isize) as *const ())
+    };
 }
 
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u32>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
+const WRITE_SAME_16: i32 = 0x93i32;
 
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__3 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u64>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
+const WRITE_SAME_32: i32 = 0x0di32;
 
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__2 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u16>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
+const WRITE_SAME: i32 = 0x41i32;
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2695,41 +2640,33 @@ statically_true!((($ux) as i64) >= 0)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use__3 {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
-}
-
-macro_rules! __swab16 {
-($x:expr) => {
-unsafe { __slate_intrinsic_1a0c079c71348b00(($x) as u16) }
-};
-}
-
-macro_rules! __swab32 {
-($x:expr) => {
-unsafe { __slate_intrinsic_e94e9cf815168b51(($x) as u32) }
-};
-}
-
-macro_rules! __swab64 {
-($x:expr) => {
-unsafe { __slate_intrinsic_5c27152fac4a123f(($x) as u64) }
-};
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok__3 {
-($ux:expr, $uy:expr) => {
-__sign_use__3!($ux) & __sign_use__3!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use__3!($ux) & __sign_use__3!($uy)
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__2 {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2738,9 +2675,9 @@ macro_rules! is_signed_type__2 {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 unsafe extern "C" {
@@ -2775,22 +2712,20 @@ struct seq_buf {
     len: u64,
 }
 
-
 fn seq_buf_used(s: *mut seq_buf) -> u32 {
-let mut __v0: u64;
-let __UNIQUE_ID_x__426: u64 = unsafe { (*s).len };
-let __UNIQUE_ID_y__427: u64 = unsafe { (*s).size };
-loop {
-if __types_ok__3!(__UNIQUE_ID_x__426, __UNIQUE_ID_y__427) == 0 {
-unsafe { __compiletime_assert_428() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__426 < __UNIQUE_ID_y__427 { __UNIQUE_ID_x__426 } else { __UNIQUE_ID_y__427 };
-__v0 as u32
+    let mut __v0: u64;
+    let __UNIQUE_ID_x__426: u64 = unsafe { (*s).len };
+    let __UNIQUE_ID_y__427: u64 = unsafe { (*s).size };
+    if __types_ok__3!(__UNIQUE_ID_x__426, __UNIQUE_ID_y__427) == 0 {
+        unsafe { __compiletime_assert_428() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = if __UNIQUE_ID_x__426 < __UNIQUE_ID_y__427 {
+        __UNIQUE_ID_x__426
+    } else {
+        __UNIQUE_ID_y__427
+    };
+    __v0 as u32
 }
 
 #[repr(C)]
@@ -2802,426 +2737,510 @@ struct trace_seq {
     buffer: [u8; 8156],
 }
 
-
 fn trace_seq_buffer_ptr(s: *mut trace_seq) -> *mut u8 {
-unsafe { (*s).buffer.as_mut_ptr() as *mut u8 }.wrapping_offset(seq_buf_used(unsafe { core::ptr::addr_of_mut!((*s).seq) }) as isize)
+    unsafe {
+        (*s).buffer
+            .as_mut_ptr()
+            .wrapping_offset(seq_buf_used(core::ptr::addr_of_mut!((*s).seq)) as isize)
+    }
 }
 
 fn get_unaligned_be16(p: *const ()) -> u16 {
-__swab16!(__get_unaligned_t__2!(u16, p))
+    let mut __v0: u16;
+    let __get_unaligned_ctrl_type: Option<&u16> = None;
+    let mut __get_unaligned_val: u16 = 0;
+    unsafe {
+        core::ptr::copy_nonoverlapping(
+            (p as *mut ()) as *const u8,
+            core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+            (core::mem::size_of::<u16>() as u64) as usize,
+        )
+    };
+    __v0 = __get_unaligned_val;
+    unsafe { __slate_intrinsic_1a0c079c71348b00((__v0 as u16) as u16) as u16 }
 }
 
 fn get_unaligned_be32(p: *const ()) -> u32 {
-__swab32!(__get_unaligned_t!(u32, p))
+    let mut __v0: u32;
+    let __get_unaligned_ctrl_type: Option<&u32> = None;
+    let mut __get_unaligned_val: u32 = 0;
+    unsafe {
+        core::ptr::copy_nonoverlapping(
+            (p as *mut ()) as *const u8,
+            core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+            (core::mem::size_of::<u32>() as u64) as usize,
+        )
+    };
+    __v0 = __get_unaligned_val;
+    unsafe { __slate_intrinsic_e94e9cf815168b51((__v0 as u32) as u32) as u32 }
 }
 
 fn get_unaligned_be64(p: *const ()) -> u64 {
-__swab64!(__get_unaligned_t__3!(u64, p))
+    let mut __v0: u64;
+    let __get_unaligned_ctrl_type: Option<&u64> = None;
+    let mut __get_unaligned_val: u64 = 0;
+    unsafe {
+        core::ptr::copy_nonoverlapping(
+            (p as *mut ()) as *const u8,
+            core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+            (core::mem::size_of::<u64>() as u64) as usize,
+        )
+    };
+    __v0 = __get_unaligned_val;
+    unsafe { __slate_intrinsic_5c27152fac4a123f((__v0 as u64) as u64) as u64 }
 }
 
 fn __get_unaligned_be24(p: *const u8) -> u32 {
-(((unsafe { *p.wrapping_offset(0 as isize) }) as i32) << 16i32 | ((unsafe { *p.wrapping_offset(1 as isize) }) as i32) << 8i32 | ((unsafe { *p.wrapping_offset(2 as isize) }) as i32)) as u32
+    ((unsafe { *p.wrapping_offset(0 as isize) as i32 }) << 16i32
+        | (unsafe { *p.wrapping_offset(1 as isize) as i32 }) << 8i32
+        | unsafe { *p.wrapping_offset(2 as isize) as i32 }) as u32
 }
 
 fn get_unaligned_be24(p: *const ()) -> u32 {
-__get_unaligned_be24(p as *const u8)
+    __get_unaligned_be24(p as *const u8)
 }
 
 fn scsi_trace_rw6(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-let lba: u32 = get_unaligned_be24(cdb.wrapping_offset(1 as isize) as *const ()) & 2097151;
-let mut txlen: u32 = 0;
-// From SBC-2: a TRANSFER LENGTH field set to zero specifies that 256
-// logical blocks shall be read (READ(6)) or written (WRITE(6)).
-txlen = (if (unsafe { *cdb.wrapping_offset(4 as isize) }) != 0 { (unsafe { *cdb.wrapping_offset(4 as isize) }) as i32 } else { 256i32 }) as u32;
-unsafe { trace_seq_printf(p, c"lba=%u txlen=%u".as_ptr() as *const u8, lba, txlen) };
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut lba: u32 = 0;
+    let mut txlen: u32 = 0;
+    lba = get_unaligned_be24(cdb.wrapping_offset(1 as isize) as *const ()) & 0x1fffff;
+    // From SBC-2: a TRANSFER LENGTH field set to zero specifies that 256
+    // logical blocks shall be read (READ(6)) or written (WRITE(6)).
+    txlen = (if (unsafe { *cdb.wrapping_offset(4 as isize) }) != 0 {
+        unsafe { *cdb.wrapping_offset(4 as isize) as i32 }
+    } else {
+        256i32
+    }) as u32;
+    unsafe { trace_seq_printf(p, c"lba=%u txlen=%u".as_ptr() as *const u8, lba, txlen) };
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
 fn scsi_trace_rw10(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-let lba: u32 = get_unaligned_be32(cdb.wrapping_offset(2 as isize) as *const ());
-let txlen: u32 = get_unaligned_be16(cdb.wrapping_offset(7 as isize) as *const ()) as u32;
-unsafe { trace_seq_printf(p, c"lba=%u txlen=%u protect=%u".as_ptr() as *const u8, lba, txlen, (*cdb.wrapping_offset(1 as isize) as i32) >> 5i32) };
-if ((unsafe { *cdb.wrapping_offset(0 as isize) }) as i32) == 65 {
-unsafe { trace_seq_printf(p, c" unmap=%u".as_ptr() as *const u8, (*cdb.wrapping_offset(1 as isize) as i32) >> 3i32 & 1) };
-}
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut lba: u32 = 0;
+    let mut txlen: u32 = 0;
+    lba = get_unaligned_be32(cdb.wrapping_offset(2 as isize) as *const ());
+    txlen = get_unaligned_be16(cdb.wrapping_offset(7 as isize) as *const ()) as u32;
+    unsafe {
+        trace_seq_printf(
+            p,
+            c"lba=%u txlen=%u protect=%u".as_ptr() as *const u8,
+            lba,
+            txlen,
+            (*cdb.wrapping_offset(1 as isize) as i32) >> 5i32,
+        )
+    };
+    if (unsafe { *cdb.wrapping_offset(0 as isize) as i32 }) == WRITE_SAME {
+        unsafe {
+            trace_seq_printf(
+                p,
+                c" unmap=%u".as_ptr() as *const u8,
+                (*cdb.wrapping_offset(1 as isize) as i32) >> 3i32 & 1,
+            )
+        };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
 fn scsi_trace_rw12(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-let lba: u32 = get_unaligned_be32(cdb.wrapping_offset(2 as isize) as *const ());
-let txlen: u32 = get_unaligned_be32(cdb.wrapping_offset(6 as isize) as *const ());
-unsafe { trace_seq_printf(p, c"lba=%u txlen=%u protect=%u".as_ptr() as *const u8, lba, txlen, (*cdb.wrapping_offset(1 as isize) as i32) >> 5i32) };
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut lba: u32 = 0;
+    let mut txlen: u32 = 0;
+    lba = get_unaligned_be32(cdb.wrapping_offset(2 as isize) as *const ());
+    txlen = get_unaligned_be32(cdb.wrapping_offset(6 as isize) as *const ());
+    unsafe {
+        trace_seq_printf(
+            p,
+            c"lba=%u txlen=%u protect=%u".as_ptr() as *const u8,
+            lba,
+            txlen,
+            (*cdb.wrapping_offset(1 as isize) as i32) >> 5i32,
+        )
+    };
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
 fn scsi_trace_rw16(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-let lba: u64 = get_unaligned_be64(cdb.wrapping_offset(2 as isize) as *const ());
-let txlen: u32 = get_unaligned_be32(cdb.wrapping_offset(10 as isize) as *const ());
-unsafe { trace_seq_printf(p, c"lba=%llu txlen=%u protect=%u".as_ptr() as *const u8, lba, txlen, (*cdb.wrapping_offset(1 as isize) as i32) >> 5i32) };
-if ((unsafe { *cdb.wrapping_offset(0 as isize) }) as i32) == 147 {
-unsafe { trace_seq_printf(p, c" unmap=%u".as_ptr() as *const u8, (*cdb.wrapping_offset(1 as isize) as i32) >> 3i32 & 1) };
-}
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut lba: u64 = 0;
+    let mut txlen: u32 = 0;
+    lba = get_unaligned_be64(cdb.wrapping_offset(2 as isize) as *const ());
+    txlen = get_unaligned_be32(cdb.wrapping_offset(10 as isize) as *const ());
+    unsafe {
+        trace_seq_printf(
+            p,
+            c"lba=%llu txlen=%u protect=%u".as_ptr() as *const u8,
+            lba,
+            txlen,
+            (*cdb.wrapping_offset(1 as isize) as i32) >> 5i32,
+        )
+    };
+    if (unsafe { *cdb.wrapping_offset(0 as isize) as i32 }) == WRITE_SAME_16 {
+        unsafe {
+            trace_seq_printf(
+                p,
+                c" unmap=%u".as_ptr() as *const u8,
+                (*cdb.wrapping_offset(1 as isize) as i32) >> 3i32 & 1,
+            )
+        };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
-fn scsi_trace_rw32(p: *mut trace_seq, mut cdb: *mut u8, len: i32) -> *const u8 {
-let mut txlen: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(txlen) as *mut u32;
-let mut ei_lbrt: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(ei_lbrt) as *mut u32;
-let mut lba: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u64 = core::ptr::addr_of_mut!(lba) as *mut u64;
-let mut cmd: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *const u8 = core::ptr::addr_of_mut!(cmd) as *mut *const u8;
-let mut ret: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-ret = trace_seq_buffer_ptr(p) as *const u8;
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __t0: i32 = SERVICE_ACTION32!(cdb) as i32;
-if __t0 == 9 {
-*__slate_slot_3 = c"READ".as_ptr() as *const u8;
-} else {
-if __t0 == 10 {
-*__slate_slot_3 = c"VERIFY".as_ptr() as *const u8;
-} else {
-if __t0 == 11 {
-*__slate_slot_3 = c"WRITE".as_ptr() as *const u8;
-} else {
-if __t0 == 13 {
-*__slate_slot_3 = c"WRITE_SAME".as_ptr() as *const u8;
-} else {
-trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8);
-break '__join_0;
-}
-}
-}
-}
-*__slate_slot_2 = get_unaligned_be64(cdb.wrapping_offset(12 as isize) as *const ());
-*__slate_slot_1 = get_unaligned_be32(cdb.wrapping_offset(20 as isize) as *const ());
-*__slate_slot_0 = get_unaligned_be32(cdb.wrapping_offset(28 as isize) as *const ());
-trace_seq_printf(p, c"%s_32 lba=%llu txlen=%u protect=%u ei_lbrt=%u".as_ptr() as *const u8, *__slate_slot_3, *__slate_slot_2, *__slate_slot_0, (*cdb.wrapping_offset(10 as isize) as i32) >> 5i32, *__slate_slot_1);
-if (SERVICE_ACTION32!(cdb) as i32) == 13 {
-trace_seq_printf(p, c" unmap=%u".as_ptr() as *const u8, (*cdb.wrapping_offset(10 as isize) as i32) >> 3i32 & 1);
-}
-}
-trace_seq_putc(p, 0u8);
-return ret;
-}
+fn scsi_trace_rw32(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut cmd: *const u8 = core::ptr::null();
+    let mut lba: u64 = 0;
+    let mut ei_lbrt: u32 = 0;
+    let mut txlen: u32 = 0;
+    '__slate_break_0: {
+        match SERVICE_ACTION32!(cdb) as i32 {
+            0x09 => {
+                cmd = c"READ".as_ptr() as *const u8;
+            }
+            0x0a => {
+                cmd = c"VERIFY".as_ptr() as *const u8;
+            }
+            0x0b => {
+                cmd = c"WRITE".as_ptr() as *const u8;
+            }
+            0x0d => {
+                cmd = c"WRITE_SAME".as_ptr() as *const u8;
+            }
+            _ => {
+                unsafe { trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8) };
+                break '__slate_break_0;
+            }
+        }
+        lba = get_unaligned_be64(cdb.wrapping_offset(12 as isize) as *const ());
+        ei_lbrt = get_unaligned_be32(cdb.wrapping_offset(20 as isize) as *const ());
+        txlen = get_unaligned_be32(cdb.wrapping_offset(28 as isize) as *const ());
+        unsafe {
+            trace_seq_printf(
+                p,
+                c"%s_32 lba=%llu txlen=%u protect=%u ei_lbrt=%u".as_ptr() as *const u8,
+                cmd,
+                lba,
+                txlen,
+                (*cdb.wrapping_offset(10 as isize) as i32) >> 5i32,
+                ei_lbrt,
+            )
+        };
+        if (SERVICE_ACTION32!(cdb) as i32) == WRITE_SAME_32 {
+            unsafe {
+                trace_seq_printf(
+                    p,
+                    c" unmap=%u".as_ptr() as *const u8,
+                    (*cdb.wrapping_offset(10 as isize) as i32) >> 3i32 & 1,
+                )
+            };
+        }
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
 fn scsi_trace_unmap(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-let regions: u32 = get_unaligned_be16(cdb.wrapping_offset(7 as isize) as *const ()) as u32;
-unsafe { trace_seq_printf(p, c"regions=%u".as_ptr() as *const u8, regions.wrapping_sub(8) / 16) };
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let regions: u32 = get_unaligned_be16(cdb.wrapping_offset(7 as isize) as *const ())
+        as u32;
+    unsafe {
+        trace_seq_printf(
+            p,
+            c"regions=%u".as_ptr() as *const u8,
+            regions.wrapping_sub(8) / 16,
+        )
+    };
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
-fn scsi_trace_service_action_in(p: *mut trace_seq, mut cdb: *mut u8, len: i32) -> *const u8 {
-let mut alloc_len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(alloc_len) as *mut u32;
-let mut lba: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u64 = core::ptr::addr_of_mut!(lba) as *mut u64;
-let mut cmd: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *const u8 = core::ptr::addr_of_mut!(cmd) as *mut *const u8;
-let mut ret: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-ret = trace_seq_buffer_ptr(p) as *const u8;
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __t0: i32 = SERVICE_ACTION16!(cdb);
-if __t0 == 16 {
-*__slate_slot_2 = c"READ_CAPACITY_16".as_ptr() as *const u8;
-} else {
-if __t0 == 18 {
-*__slate_slot_2 = c"GET_LBA_STATUS".as_ptr() as *const u8;
-} else {
-trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8);
-break '__join_0;
-}
-}
-*__slate_slot_1 = get_unaligned_be64(cdb.wrapping_offset(2 as isize) as *const ());
-*__slate_slot_0 = get_unaligned_be32(cdb.wrapping_offset(10 as isize) as *const ());
-trace_seq_printf(p, c"%s lba=%llu alloc_len=%u".as_ptr() as *const u8, *__slate_slot_2, *__slate_slot_1, *__slate_slot_0);
-}
-trace_seq_putc(p, 0u8);
-return ret;
-}
+fn scsi_trace_service_action_in(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut cmd: *const u8 = core::ptr::null();
+    let mut lba: u64 = 0;
+    let mut alloc_len: u32 = 0;
+    '__slate_break_0: {
+        match SERVICE_ACTION16!(cdb) {
+            0x10 => {
+                cmd = c"READ_CAPACITY_16".as_ptr() as *const u8;
+            }
+            0x12 => {
+                cmd = c"GET_LBA_STATUS".as_ptr() as *const u8;
+            }
+            _ => {
+                unsafe { trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8) };
+                break '__slate_break_0;
+            }
+        }
+        lba = get_unaligned_be64(cdb.wrapping_offset(2 as isize) as *const ());
+        alloc_len = get_unaligned_be32(cdb.wrapping_offset(10 as isize) as *const ());
+        unsafe {
+            trace_seq_printf(
+                p,
+                c"%s lba=%llu alloc_len=%u".as_ptr() as *const u8,
+                cmd,
+                lba,
+                alloc_len,
+            )
+        };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
-fn scsi_trace_maintenance_in(p: *mut trace_seq, mut cdb: *mut u8, len: i32) -> *const u8 {
-let mut alloc_len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(alloc_len) as *mut u32;
-let mut cmd: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *const u8 = core::ptr::addr_of_mut!(cmd) as *mut *const u8;
-let mut ret: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-ret = trace_seq_buffer_ptr(p) as *const u8;
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __t0: i32 = SERVICE_ACTION16!(cdb);
-if __t0 == 5 {
-*__slate_slot_1 = c"REPORT_IDENTIFYING_INFORMATION".as_ptr() as *const u8;
-} else {
-if __t0 == 10 {
-*__slate_slot_1 = c"REPORT_TARGET_PORT_GROUPS".as_ptr() as *const u8;
-} else {
-if __t0 == 11 {
-*__slate_slot_1 = c"REPORT_ALIASES".as_ptr() as *const u8;
-} else {
-if __t0 == 12 {
-*__slate_slot_1 = c"REPORT_SUPPORTED_OPERATION_CODES".as_ptr() as *const u8;
-} else {
-if __t0 == 13 {
-*__slate_slot_1 = c"REPORT_SUPPORTED_TASK_MANAGEMENT_FUNCTIONS".as_ptr() as *const u8;
-} else {
-if __t0 == 14 {
-*__slate_slot_1 = c"REPORT_PRIORITY".as_ptr() as *const u8;
-} else {
-if __t0 == 15 {
-*__slate_slot_1 = c"REPORT_TIMESTAMP".as_ptr() as *const u8;
-} else {
-if __t0 == 16 {
-*__slate_slot_1 = c"MANAGEMENT_PROTOCOL_IN".as_ptr() as *const u8;
-} else {
-trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8);
-break '__join_0;
-}
-}
-}
-}
-}
-}
-}
-}
-*__slate_slot_0 = get_unaligned_be32(cdb.wrapping_offset(6 as isize) as *const ());
-trace_seq_printf(p, c"%s alloc_len=%u".as_ptr() as *const u8, *__slate_slot_1, *__slate_slot_0);
-}
-trace_seq_putc(p, 0u8);
-return ret;
-}
+fn scsi_trace_maintenance_in(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut cmd: *const u8 = core::ptr::null();
+    let mut alloc_len: u32 = 0;
+    '__slate_break_0: {
+        match SERVICE_ACTION16!(cdb) {
+            0x05 => {
+                cmd = c"REPORT_IDENTIFYING_INFORMATION".as_ptr() as *const u8;
+            }
+            0x0a => {
+                cmd = c"REPORT_TARGET_PORT_GROUPS".as_ptr() as *const u8;
+            }
+            0x0b => {
+                cmd = c"REPORT_ALIASES".as_ptr() as *const u8;
+            }
+            0x0c => {
+                cmd = c"REPORT_SUPPORTED_OPERATION_CODES".as_ptr() as *const u8;
+            }
+            0x0d => {
+                cmd = c"REPORT_SUPPORTED_TASK_MANAGEMENT_FUNCTIONS".as_ptr()
+                    as *const u8;
+            }
+            0x0e => {
+                cmd = c"REPORT_PRIORITY".as_ptr() as *const u8;
+            }
+            0x0f => {
+                cmd = c"REPORT_TIMESTAMP".as_ptr() as *const u8;
+            }
+            0x10 => {
+                cmd = c"MANAGEMENT_PROTOCOL_IN".as_ptr() as *const u8;
+            }
+            _ => {
+                unsafe { trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8) };
+                break '__slate_break_0;
+            }
+        }
+        alloc_len = get_unaligned_be32(cdb.wrapping_offset(6 as isize) as *const ());
+        unsafe {
+            trace_seq_printf(p, c"%s alloc_len=%u".as_ptr() as *const u8, cmd, alloc_len)
+        };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
-fn scsi_trace_maintenance_out(p: *mut trace_seq, mut cdb: *mut u8, len: i32) -> *const u8 {
-let mut alloc_len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(alloc_len) as *mut u32;
-let mut cmd: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *const u8 = core::ptr::addr_of_mut!(cmd) as *mut *const u8;
-let mut ret: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-ret = trace_seq_buffer_ptr(p) as *const u8;
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __t0: i32 = SERVICE_ACTION16!(cdb);
-if __t0 == 6 {
-*__slate_slot_1 = c"SET_IDENTIFYING_INFORMATION".as_ptr() as *const u8;
-} else {
-if __t0 == 10 {
-*__slate_slot_1 = c"SET_TARGET_PORT_GROUPS".as_ptr() as *const u8;
-} else {
-if __t0 == 11 {
-*__slate_slot_1 = c"CHANGE_ALIASES".as_ptr() as *const u8;
-} else {
-if __t0 == 14 {
-*__slate_slot_1 = c"SET_PRIORITY".as_ptr() as *const u8;
-} else {
-if __t0 == 15 {
-*__slate_slot_1 = c"SET_TIMESTAMP".as_ptr() as *const u8;
-} else {
-if __t0 == 16 {
-*__slate_slot_1 = c"MANAGEMENT_PROTOCOL_OUT".as_ptr() as *const u8;
-} else {
-trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8);
-break '__join_0;
-}
-}
-}
-}
-}
-}
-*__slate_slot_0 = get_unaligned_be32(cdb.wrapping_offset(6 as isize) as *const ());
-trace_seq_printf(p, c"%s alloc_len=%u".as_ptr() as *const u8, *__slate_slot_1, *__slate_slot_0);
-}
-trace_seq_putc(p, 0u8);
-return ret;
-}
+fn scsi_trace_maintenance_out(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut cmd: *const u8 = core::ptr::null();
+    let mut alloc_len: u32 = 0;
+    '__slate_break_0: {
+        match SERVICE_ACTION16!(cdb) {
+            0x06 => {
+                cmd = c"SET_IDENTIFYING_INFORMATION".as_ptr() as *const u8;
+            }
+            0x0a => {
+                cmd = c"SET_TARGET_PORT_GROUPS".as_ptr() as *const u8;
+            }
+            0x0b => {
+                cmd = c"CHANGE_ALIASES".as_ptr() as *const u8;
+            }
+            0x0e => {
+                cmd = c"SET_PRIORITY".as_ptr() as *const u8;
+            }
+            0x0f => {
+                cmd = c"SET_TIMESTAMP".as_ptr() as *const u8;
+            }
+            0x10 => {
+                cmd = c"MANAGEMENT_PROTOCOL_OUT".as_ptr() as *const u8;
+            }
+            _ => {
+                unsafe { trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8) };
+                break '__slate_break_0;
+            }
+        }
+        alloc_len = get_unaligned_be32(cdb.wrapping_offset(6 as isize) as *const ());
+        unsafe {
+            trace_seq_printf(p, c"%s alloc_len=%u".as_ptr() as *const u8, cmd, alloc_len)
+        };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
-fn scsi_trace_zbc_in(p: *mut trace_seq, mut cdb: *mut u8, len: i32) -> *const u8 {
-let mut options: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u8 = core::ptr::addr_of_mut!(options) as *mut u8;
-let mut alloc_len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(alloc_len) as *mut u32;
-let mut zone_id: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u64 = core::ptr::addr_of_mut!(zone_id) as *mut u64;
-let mut cmd: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *const u8 = core::ptr::addr_of_mut!(cmd) as *mut *const u8;
-let mut ret: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-ret = trace_seq_buffer_ptr(p) as *const u8;
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-let __t0: i32 = SERVICE_ACTION16!(cdb);
-if __t0 == 0 {
-*__slate_slot_3 = c"REPORT_ZONES".as_ptr() as *const u8;
-*__slate_slot_2 = get_unaligned_be64(cdb.wrapping_offset(2 as isize) as *const ());
-*__slate_slot_1 = get_unaligned_be32(cdb.wrapping_offset(10 as isize) as *const ());
-*__slate_slot_0 = ((*cdb.wrapping_offset(14 as isize) as i32) & 63) as u8;
-trace_seq_printf(p, c"%s zone=%llu alloc_len=%u options=%u partial=%u".as_ptr() as *const u8, *__slate_slot_3, *__slate_slot_2, *__slate_slot_1, *__slate_slot_0 as i32, (*cdb.wrapping_offset(14 as isize) as i32) >> 7i32 & 1);
-} else {
-trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8);
-}
-trace_seq_putc(p, 0u8);
-return ret;
-}
-}
-
-fn scsi_trace_zbc_out(p: *mut trace_seq, mut cdb: *mut u8, len: i32) -> *const u8 {
-let mut zone_id: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(zone_id) as *mut u64;
-let mut cmd: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *const u8 = core::ptr::addr_of_mut!(cmd) as *mut *const u8;
-let mut ret: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-ret = trace_seq_buffer_ptr(p) as *const u8;
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __t0: i32 = SERVICE_ACTION16!(cdb);
-if __t0 == 1 {
-*__slate_slot_1 = c"CLOSE_ZONE".as_ptr() as *const u8;
-} else {
-if __t0 == 2 {
-*__slate_slot_1 = c"FINISH_ZONE".as_ptr() as *const u8;
-} else {
-if __t0 == 3 {
-*__slate_slot_1 = c"OPEN_ZONE".as_ptr() as *const u8;
-} else {
-if __t0 == 4 {
-*__slate_slot_1 = c"RESET_WRITE_POINTER".as_ptr() as *const u8;
-} else {
-trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8);
-break '__join_0;
-}
-}
-}
-}
-*__slate_slot_0 = get_unaligned_be64(cdb.wrapping_offset(2 as isize) as *const ());
-trace_seq_printf(p, c"%s zone=%llu all=%u".as_ptr() as *const u8, *__slate_slot_1, *__slate_slot_0, (*cdb.wrapping_offset(14 as isize) as i32) & 1);
-}
-trace_seq_putc(p, 0u8);
-return ret;
-}
+fn scsi_trace_zbc_in(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut cmd: *const u8 = core::ptr::null();
+    let mut zone_id: u64 = 0;
+    let mut alloc_len: u32 = 0;
+    let mut options: u8 = 0;
+    '__slate_break_0: {
+        match SERVICE_ACTION16!(cdb) {
+            0x00 => {
+                cmd = c"REPORT_ZONES".as_ptr() as *const u8;
+            }
+            _ => {
+                unsafe { trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8) };
+                break '__slate_break_0;
+            }
+        }
+        zone_id = get_unaligned_be64(cdb.wrapping_offset(2 as isize) as *const ());
+        alloc_len = get_unaligned_be32(cdb.wrapping_offset(10 as isize) as *const ());
+        options = ((unsafe { *cdb.wrapping_offset(14 as isize) as i32 }) & 0x3f) as u8;
+        unsafe {
+            trace_seq_printf(
+                p,
+                c"%s zone=%llu alloc_len=%u options=%u partial=%u".as_ptr() as *const u8,
+                cmd,
+                zone_id as u64,
+                alloc_len,
+                options as i32,
+                (*cdb.wrapping_offset(14 as isize) as i32) >> 7i32 & 1,
+            )
+        };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
-fn scsi_trace_atomic_write16_out(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-let mut boundary_size: u32 = 0;
-let mut nr_blocks: u32 = 0;
-let lba: u64 = get_unaligned_be64(cdb.wrapping_offset(2 as isize) as *const ());
-boundary_size = get_unaligned_be16(cdb.wrapping_offset(10 as isize) as *const ()) as u32;
-nr_blocks = get_unaligned_be16(cdb.wrapping_offset(12 as isize) as *const ()) as u32;
-unsafe { trace_seq_printf(p, c"lba=%llu txlen=%u boundary_size=%u".as_ptr() as *const u8, lba, nr_blocks, boundary_size) };
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+fn scsi_trace_zbc_out(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut cmd: *const u8 = core::ptr::null();
+    let mut zone_id: u64 = 0;
+    '__slate_break_0: {
+        match SERVICE_ACTION16!(cdb) {
+            0x01 => {
+                cmd = c"CLOSE_ZONE".as_ptr() as *const u8;
+            }
+            0x02 => {
+                cmd = c"FINISH_ZONE".as_ptr() as *const u8;
+            }
+            0x03 => {
+                cmd = c"OPEN_ZONE".as_ptr() as *const u8;
+            }
+            0x04 => {
+                cmd = c"RESET_WRITE_POINTER".as_ptr() as *const u8;
+            }
+            _ => {
+                unsafe { trace_seq_puts(p, c"UNKNOWN".as_ptr() as *const u8) };
+                break '__slate_break_0;
+            }
+        }
+        zone_id = get_unaligned_be64(cdb.wrapping_offset(2 as isize) as *const ());
+        unsafe {
+            trace_seq_printf(
+                p,
+                c"%s zone=%llu all=%u".as_ptr() as *const u8,
+                cmd,
+                zone_id as u64,
+                (*cdb.wrapping_offset(14 as isize) as i32) & 1,
+            )
+        };
+    }
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
-fn scsi_trace_varlen(p: *mut trace_seq, mut cdb: *mut u8, len: i32) -> *const u8 {
-match SERVICE_ACTION32!(cdb) as i32 {
-9..=11 | 13 => {
-return scsi_trace_rw32(p, cdb, len);
+fn scsi_trace_atomic_write16_out(
+    p: *mut trace_seq,
+    cdb: *mut u8,
+    len: i32,
+) -> *const u8 {
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    let mut boundary_size: u32 = 0;
+    let mut nr_blocks: u32 = 0;
+    let mut lba: u64 = 0;
+    lba = get_unaligned_be64(cdb.wrapping_offset(2 as isize) as *const ());
+    boundary_size = get_unaligned_be16(cdb.wrapping_offset(10 as isize) as *const ())
+        as u32;
+    nr_blocks = get_unaligned_be16(cdb.wrapping_offset(12 as isize) as *const ()) as u32;
+    unsafe {
+        trace_seq_printf(
+            p,
+            c"lba=%llu txlen=%u boundary_size=%u".as_ptr() as *const u8,
+            lba,
+            nr_blocks,
+            boundary_size,
+        )
+    };
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
-_ => {
-return scsi_trace_misc(p, cdb, len);
-}
-}
-unsafe { core::mem::zeroed() }
+
+fn scsi_trace_varlen(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
+    match SERVICE_ACTION32!(cdb) as i32 {
+        0x09..=0x0b | 0x0d => {
+            return scsi_trace_rw32(p, cdb, len);
+        }
+        _ => {
+            return scsi_trace_misc(p, cdb, len);
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn scsi_trace_misc(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
-let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
-unsafe { trace_seq_putc(p, 45u8) };
-unsafe { trace_seq_putc(p, 0u8) };
-ret
+    let ret: *const u8 = trace_seq_buffer_ptr(p) as *const u8;
+    unsafe { trace_seq_putc(p, b'-') };
+    unsafe { trace_seq_putc(p, 0u8) };
+    ret
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn scsi_trace_parse_cdb(p: *mut trace_seq, cdb: *mut u8, len: i32) -> *const u8 {
-match (unsafe { *cdb.wrapping_offset(0 as isize) }) as i32 {
-8 | 10 => {
-return scsi_trace_rw6(p, cdb, len);
-}
-40 | 42 | 47 | 65 => {
-return scsi_trace_rw10(p, cdb, len);
-}
-168 | 170 | 175 => {
-return scsi_trace_rw12(p, cdb, len);
-}
-136 | 138 | 143 | 147 => {
-return scsi_trace_rw16(p, cdb, len);
-}
-66 => {
-return scsi_trace_unmap(p, cdb, len);
-}
-158 => {
-return scsi_trace_service_action_in(p, cdb, len);
-}
-127 => {
-return scsi_trace_varlen(p, cdb, len);
-}
-163 => {
-return scsi_trace_maintenance_in(p, cdb, len);
-}
-164 => {
-return scsi_trace_maintenance_out(p, cdb, len);
-}
-149 => {
-return scsi_trace_zbc_in(p, cdb, len);
-}
-148 => {
-return scsi_trace_zbc_out(p, cdb, len);
-}
-156 => {
-return scsi_trace_atomic_write16_out(p, cdb, len);
-}
-_ => {
-return scsi_trace_misc(p, cdb, len);
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn scsi_trace_parse_cdb(
+    p: *mut trace_seq,
+    cdb: *mut u8,
+    len: i32,
+) -> *const u8 {
+    match unsafe { *cdb.wrapping_offset(0 as isize) as i32 } {
+        0x08 | 0x0a => {
+            return scsi_trace_rw6(p, cdb, len);
+        }
+        0x28 | 0x2a | 0x2f | 0x41 => {
+            return scsi_trace_rw10(p, cdb, len);
+        }
+        0xa8 | 0xaa | 0xaf => {
+            return scsi_trace_rw12(p, cdb, len);
+        }
+        0x88 | 0x8a | 0x8f | 0x93 => {
+            return scsi_trace_rw16(p, cdb, len);
+        }
+        0x42 => {
+            return scsi_trace_unmap(p, cdb, len);
+        }
+        0x9e => {
+            return scsi_trace_service_action_in(p, cdb, len);
+        }
+        0x7f => {
+            return scsi_trace_varlen(p, cdb, len);
+        }
+        0xa3 => {
+            return scsi_trace_maintenance_in(p, cdb, len);
+        }
+        0xa4 => {
+            return scsi_trace_maintenance_out(p, cdb, len);
+        }
+        0x95 => {
+            return scsi_trace_zbc_in(p, cdb, len);
+        }
+        0x94 => {
+            return scsi_trace_zbc_out(p, cdb, len);
+        }
+        0x9c => {
+            return scsi_trace_atomic_write16_out(p, cdb, len);
+        }
+        _ => {
+            return scsi_trace_misc(p, cdb, len);
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }

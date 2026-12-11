@@ -628,7 +628,6 @@
 //! above that limit, code will need to be adjusted accordingly.
 //! See the comment in asm-generic/io.h about ioremap_np().
 //! DWORD 3
-//! ttyS0
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -2403,6 +2402,26 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const BASE_BAUD: i32 = 1843200i32 / 16i32;
+
+const DEFAULT_BAUD: i32 = 9600i32;
+
+const DEFAULT_SERIAL_PORT: i32 = 0x3f8i32;
+
+const DLAB: i32 = 0x80i32;
+
+const DLH: i32 = 1i32;
+
+const DLL: i32 = 0i32;
+
+const FCR: i32 = 2i32;
+
+const IER: i32 = 1i32;
+
+const LCR: i32 = 3i32;
+
+const MCR: i32 = 4i32;
+
 unsafe extern "C" {
     static mut pio_ops: port_io_ops;
     fn strncmp(arg0: *const i8, arg1: *const i8, arg2: u64) -> i32;
@@ -2418,148 +2437,194 @@ struct port_io_ops {
     f_outw: Option<unsafe extern "C" fn(u16, u16)>,
 }
 
-
 // Redirect port I/O operations via pio_ops callbacks.
 // TDX guests override these callbacks with TDX-specific helpers.
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".data")]
 static mut early_serial_base: i32 = unsafe { core::mem::zeroed() };
 
-//  Interrupt Enable
-//  FIFO control
-//  Line control
-//  Modem control
-//  Divisor Latch Low
-//  Divisor latch High
 /// This might be accessed before .bss is cleared, so use .data instead.
 fn early_serial_init(port: i32, baud: i32) {
-let mut c: u8 = 0;
-let mut divisor: u32 = 0;
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(3u8, (port + 3) as u16) }; // 8n1
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(0u8, (port + 1) as u16) }; // no interrupt
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(0u8, (port + 2) as u16) }; // no fifo
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(3u8, (port + 4) as u16) }; // DTR + RTS
-divisor = (115200 / baud) as u32;
-c = unsafe { unsafe { pio_ops.f_inb }.unwrap()((port + 3) as u16) };
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(((c as i32) | 128) as u8, (port + 3) as u16) };
-unsafe { unsafe { pio_ops.f_outb }.unwrap()((divisor & 255) as u8, (port + 0) as u16) };
-unsafe { unsafe { pio_ops.f_outb }.unwrap()((divisor >> 8i32 & 255) as u8, (port + 1) as u16) };
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(((c as i32) & !128) as u8, (port + 3) as u16) };
-unsafe {
-early_serial_base = port;
-}
+    unsafe { pio_ops.f_outb.unwrap()(0x3u8, (port + LCR) as u16) }; // 8n1
+    unsafe { pio_ops.f_outb.unwrap()(0u8, (port + IER) as u16) }; // no interrupt
+    unsafe { pio_ops.f_outb.unwrap()(0u8, (port + FCR) as u16) }; // no fifo
+    unsafe { pio_ops.f_outb.unwrap()(0x3u8, (port + MCR) as u16) }; // DTR + RTS
+    let divisor: u32 = (115200 / baud) as u32;
+    let c: u8 = unsafe { pio_ops.f_inb.unwrap()((port + LCR) as u16) };
+    unsafe { pio_ops.f_outb.unwrap()(((c as i32) | DLAB) as u8, (port + LCR) as u16) };
+    unsafe { pio_ops.f_outb.unwrap()((divisor & 0xff) as u8, (port + DLL) as u16) };
+    unsafe {
+        pio_ops.f_outb.unwrap()((divisor >> 8i32 & 0xff) as u8, (port + DLH) as u16)
+    };
+    unsafe { pio_ops.f_outb.unwrap()(((c as i32) & !DLAB) as u8, (port + LCR) as u16) };
+    unsafe {
+        early_serial_base = port;
+    }
 }
 
 fn parse_earlyprintk() {
-let mut baud: i32 = 9600;
-let mut arg: __SlateAlign16<[i8; 32]> = __SlateAlign16([0i8; 32]);
-let mut pos: i32 = 0;
-let mut port: i32 = 0;
-if (unsafe { cmdline_find_option(c"earlyprintk".as_ptr(), arg.0.as_mut_ptr() as *mut i8, core::mem::size_of::<[i8; 32]>() as i32) }) > 0 {
-let mut e: *mut i8 = unsafe { core::mem::zeroed() };
-if (unsafe { strncmp(arg.0.as_mut_ptr() as *const i8, c"serial".as_ptr(), 6u64) }) == 0 {
-port = 1016;
-pos += 6;
-}
-if (arg.0[pos as usize] as i32) == 44 {
-pos += 1;
-}
-// make sure we have
-// 	"serial,0x3f8,115200"
-// 	"serial,ttyS0,115200"
-// 	"ttyS0,115200"
-let __v4: bool = pos == 7 && (unsafe { strncmp((arg.0.as_mut_ptr() as *mut i8).offset(pos as isize) as *const i8, c"0x".as_ptr(), 2u64) }) == 0;
-if __v4 {
-port = (unsafe { simple_strtoull((arg.0.as_mut_ptr() as *mut i8).offset(pos as isize) as *const i8, core::ptr::addr_of_mut!(e), 16u32) }) as i32;
-if port == 0 || (unsafe { (arg.0.as_mut_ptr() as *mut i8).offset(pos as isize) }) == e {
-port = 1016;
-} else {
-pos = ((unsafe { e.offset_from(arg.0.as_mut_ptr() as *mut i8) }) as i64) as i32;
-}
-} else {
-if (unsafe { strncmp((arg.0.as_mut_ptr() as *mut i8).offset(pos as isize) as *const i8, c"ttyS".as_ptr(), 4u64) }) == 0 {
-let mut idx: i32 = 0;
-// += strlen("ttyS");
-pos += 4;
-let __v7: i32 = pos;
-pos = __v7 + 1;
-if (arg.0[__v7 as usize] as i32) == 49 {
-idx = 1;
-}
-port = unsafe { bases[idx as usize] };
-}
-}
-if (arg.0[pos as usize] as i32) == 44 {
-pos += 1;
-}
-baud = (unsafe { simple_strtoull((arg.0.as_mut_ptr() as *mut i8).offset(pos as isize) as *const i8, core::ptr::addr_of_mut!(e), 0u32) }) as i32;
-if baud == 0 || (unsafe { (arg.0.as_mut_ptr() as *mut i8).offset(pos as isize) }) == e {
-baud = 9600;
-}
-}
-if port != 0 {
-early_serial_init(port, baud);
-}
+    let mut baud: i32 = DEFAULT_BAUD;
+    let mut arg: __SlateAlign16<[i8; 32]> = __SlateAlign16([0i8; 32]);
+    let mut pos: i32 = 0;
+    let mut port: i32 = 0;
+    if (unsafe {
+        cmdline_find_option(
+            c"earlyprintk".as_ptr(),
+            arg.0.as_mut_ptr(),
+            core::mem::size_of::<[i8; 32]>() as i32,
+        )
+    }) > 0 {
+        let mut e: *mut i8 = core::ptr::null_mut();
+        if (unsafe {
+            strncmp(arg.0.as_mut_ptr() as *const i8, c"serial".as_ptr(), 6u64)
+        }) == 0 {
+            port = DEFAULT_SERIAL_PORT;
+            pos += 6;
+        }
+        if (arg.0[pos as usize] as i32) == (b',' as i32) {
+            pos += 1;
+        }
+        // make sure we have
+        // 	"serial,0x3f8,115200"
+        // 	"serial,ttyS0,115200"
+        // 	"ttyS0,115200"
+        if pos == 7
+            && (unsafe {
+                strncmp(
+                    arg.0.as_mut_ptr().offset(pos as isize) as *const i8,
+                    c"0x".as_ptr(),
+                    2u64,
+                )
+            }) == 0 {
+            port = unsafe {
+                simple_strtoull(
+                    arg.0.as_mut_ptr().offset(pos as isize) as *const i8,
+                    core::ptr::addr_of_mut!(e),
+                    16u32,
+                ) as i32
+            };
+            if port == 0 || (unsafe { arg.0.as_mut_ptr().offset(pos as isize) }) == e {
+                port = DEFAULT_SERIAL_PORT;
+            } else {
+                pos = unsafe {
+                    (e.offset_from(arg.0.as_mut_ptr() as *mut i8) as i64) as i32
+                };
+            }
+        } else {
+            if (unsafe {
+                strncmp(
+                    arg.0.as_mut_ptr().offset(pos as isize) as *const i8,
+                    c"ttyS".as_ptr(),
+                    4u64,
+                )
+            }) == 0 {
+                let mut idx: i32 = 0;
+                // += strlen("ttyS");
+                pos += 4;
+                let __v0: i32 = pos;
+                pos = __v0 + 1;
+                if (arg.0[__v0 as usize] as i32) == (b'1' as i32) {
+                    idx = 1;
+                }
+                port = bases[idx as usize];
+            }
+        }
+        if (arg.0[pos as usize] as i32) == (b',' as i32) {
+            pos += 1;
+        }
+        baud = unsafe {
+            simple_strtoull(
+                arg.0.as_mut_ptr().offset(pos as isize) as *const i8,
+                core::ptr::addr_of_mut!(e),
+                0u32,
+            ) as i32
+        };
+        if baud == 0 || (unsafe { arg.0.as_mut_ptr().offset(pos as isize) }) == e {
+            baud = DEFAULT_BAUD;
+        }
+    }
+    if port != 0 {
+        early_serial_init(port, baud);
+    }
 }
 
-static bases: [i32; 2] = [1016, 760];
+static bases: [i32; 2] = [0x3f8, 0x2f8];
 
 fn probe_baud(port: i32) -> u32 {
-let lcr: u8 = unsafe { unsafe { pio_ops.f_inb }.unwrap()((port + 3) as u16) };
-let mut dll: u8 = 0;
-let mut dlh: u8 = 0;
-let mut quot: u32 = 0;
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(((lcr as i32) | 128) as u8, (port + 3) as u16) };
-dll = unsafe { unsafe { pio_ops.f_inb }.unwrap()((port + 0) as u16) };
-dlh = unsafe { unsafe { pio_ops.f_inb }.unwrap()((port + 1) as u16) };
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(lcr, (port + 3) as u16) };
-quot = ((dlh as i32) << 8i32 | (dll as i32)) as u32;
-115200u32 / quot
+    let lcr: u8 = unsafe { pio_ops.f_inb.unwrap()((port + LCR) as u16) };
+    unsafe { pio_ops.f_outb.unwrap()(((lcr as i32) | DLAB) as u8, (port + LCR) as u16) };
+    let dll: u8 = unsafe { pio_ops.f_inb.unwrap()((port + DLL) as u16) };
+    let dlh: u8 = unsafe { pio_ops.f_inb.unwrap()((port + DLH) as u16) };
+    unsafe { pio_ops.f_outb.unwrap()(lcr, (port + LCR) as u16) };
+    let quot: u32 = ((dlh as i32) << 8i32 | (dll as i32)) as u32;
+    (BASE_BAUD as u32) / quot
 }
 
 fn parse_console_uart8250() {
-let mut optstr: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
-let mut options: *mut i8 = unsafe { core::mem::zeroed() };
-let mut baud: i32 = 0;
-let mut port: i32 = 0;
-// console=uart8250,io,0x3f8,115200n8
-// need to make sure it is last one console !
-if (unsafe { cmdline_find_option(c"console".as_ptr(), optstr.0.as_mut_ptr() as *mut i8, core::mem::size_of::<[i8; 64]>() as i32) }) <= 0 {
-return;
-}
-options = optstr.0.as_mut_ptr() as *mut i8;
-if (unsafe { strncmp(options as *const i8, c"uart8250,io,".as_ptr(), 12u64) }) == 0 {
-port = (unsafe { simple_strtoull(options.add(12) as *const i8, core::ptr::addr_of_mut!(options), 0u32) }) as i32;
-} else {
-if (unsafe { strncmp(options as *const i8, c"uart,io,".as_ptr(), 8u64) }) == 0 {
-port = (unsafe { simple_strtoull(options.add(8) as *const i8, core::ptr::addr_of_mut!(options), 0u32) }) as i32;
-} else {
-return;
-}
-}
-if !options.is_null() && ((unsafe { *options.add(0) }) as i32) == 44 {
-baud = (unsafe { simple_strtoull(options.add(1) as *const i8, core::ptr::null_mut::<*mut i8>(), 0u32) }) as i32;
-if baud == 0 {
-baud = 9600;
-}
-} else {
-baud = probe_baud(port) as i32;
-}
-if port != 0 {
-early_serial_init(port, baud);
-}
+    let mut optstr: __SlateAlign16<[i8; 64]> = __SlateAlign16([0i8; 64]);
+    let mut baud: i32 = 0;
+    let mut port: i32 = 0;
+    // console=uart8250,io,0x3f8,115200n8
+    // need to make sure it is last one console !
+    if (unsafe {
+        cmdline_find_option(
+            c"console".as_ptr(),
+            optstr.0.as_mut_ptr(),
+            core::mem::size_of::<[i8; 64]>() as i32,
+        )
+    }) <= 0 {
+        return;
+    }
+    let mut options: *mut i8 = optstr.0.as_mut_ptr();
+    if (unsafe { strncmp(options as *const i8, c"uart8250,io,".as_ptr(), 12u64) }) == 0 {
+        port = unsafe {
+            simple_strtoull(
+                options.add(12) as *const i8,
+                core::ptr::addr_of_mut!(options),
+                0u32,
+            ) as i32
+        };
+    } else {
+        if (unsafe { strncmp(options as *const i8, c"uart,io,".as_ptr(), 8u64) }) == 0 {
+            port = unsafe {
+                simple_strtoull(
+                    options.add(8) as *const i8,
+                    core::ptr::addr_of_mut!(options),
+                    0u32,
+                ) as i32
+            };
+        } else {
+            return;
+        }
+    }
+    if !options.is_null() && (unsafe { *options.add(0) as i32 }) == (b',' as i32) {
+        baud = unsafe {
+            simple_strtoull(
+                options.add(1) as *const i8,
+                core::ptr::null_mut::<*mut i8>(),
+                0u32,
+            ) as i32
+        };
+        if baud == 0 {
+            baud = DEFAULT_BAUD;
+        }
+    } else {
+        baud = probe_baud(port) as i32;
+    }
+    if port != 0 {
+        early_serial_init(port, baud);
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn console_init() {
-parse_earlyprintk();
-if (unsafe { early_serial_base }) == 0 {
-parse_console_uart8250();
-}
+    parse_earlyprintk();
+    if (unsafe { early_serial_base }) == 0 {
+        parse_console_uart8250();
+    }
 }

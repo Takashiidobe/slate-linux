@@ -138,7 +138,6 @@
 //! strlen("ratelimit") + 1
 //! label
 //! Bit size and mask of CPU number stored in the per CPU data (and TSC_AUX)
-//! Non-maskable Interrupt
 //! Boot stub deals with identity mappings, physical and virtual addresses are
 //! the same, so override these defines.
 //!
@@ -652,9 +651,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1400,8 +1396,6 @@
 // failure to fully clear the cached descriptor is only observable for
 // FS and GS.
 // Save a segment register away:
-// Page Fault
-// VMM Communication Exception
 // CGA Display
 // EGA/VGA in Monochrome Mode
 // EGA in Color Mode
@@ -2394,16 +2388,39 @@
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
-macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+macro_rules! IS_ENABLED__2 {
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const X86_TRAP_NMI: i32 = 2i32;
+
+const X86_TRAP_PF: i32 = 14i32;
+
+const X86_TRAP_VC: i32 = 29i32;
+
+const __KERNEL_CS: i32 = 2i32 * 8i32;
+
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2413,9 +2430,9 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 unsafe extern "C" {
@@ -2438,7 +2455,6 @@ struct idt_bits {
     __slate_bits_0: __slate_bits::__SlateBits13U0,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct gate_struct {
@@ -2450,7 +2466,6 @@ struct gate_struct {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct desc_ptr {
@@ -2458,67 +2473,124 @@ struct desc_ptr {
     address: u64,
 }
 
-
 // Boot IDT definitions
+const GATE_TRAP: u32 = 15;
+
 mod __slate_bits {
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits13U0 {
-        #[bits(3)]
-        pub ist: u16,
-        #[bits(5)]
-        pub zero: u16,
-        #[bits(5)]
-        pub r#type: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
+        pub bytes: [u8; 2],
     }
 }
 
-fn sev_es_shutdown_ghcb() {
+impl __slate_bits::__SlateBits13U0 {
+    const fn __get_ist(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 3) as u16
+    }
+    const fn __set_ist(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 3, value as u128)
+    }
+    const fn __get_zero(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 3, 5) as u16
+    }
+    const fn __set_zero(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 3, 5, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 5) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 5, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
 }
 
+fn sev_es_shutdown_ghcb() {}
+
 fn set_idt_entry(vector: i32, handler: Option<unsafe extern "C" fn()>) {
-let address: u64 = (unsafe { core::mem::transmute::<Option<unsafe extern "C" fn()>, usize>(handler) }) as u64;
-let mut entry: gate_struct = unsafe { core::mem::zeroed() };
-unsafe { memset(core::ptr::addr_of_mut!(entry) as *mut (), 0i32, core::mem::size_of::<gate_struct>() as u64) };
-entry.offset_low = (address & 65535) as u16;
-entry.segment = 16u16;
-let __t0 = 15u16;
-unsafe {
-let mut __t1 = core::ptr::read_unaligned(core::ptr::addr_of_mut!(entry.bits.__slate_bits_0));
-__t1.__set_type(__t0);
-core::ptr::write_unaligned(core::ptr::addr_of_mut!(entry.bits.__slate_bits_0), __t1);
-}
-let __t2 = 1u16;
-unsafe {
-let mut __t3 = core::ptr::read_unaligned(core::ptr::addr_of_mut!(entry.bits.__slate_bits_0));
-__t3.__set_p(__t2);
-core::ptr::write_unaligned(core::ptr::addr_of_mut!(entry.bits.__slate_bits_0), __t3);
-}
-entry.offset_middle = (address >> 16i32 & 65535) as u16;
-entry.offset_high = (address >> 32i32) as u32;
-unsafe { memcpy((core::ptr::addr_of_mut!(boot_idt) as *mut gate_struct).offset(vector as isize) as *mut (), core::ptr::addr_of_mut!(entry) as *const (), core::mem::size_of::<gate_struct>() as u64) };
+    let address: u64 = unsafe {
+        core::mem::transmute::<Option<unsafe extern "C" fn()>, usize>(handler) as u64
+    };
+    let mut entry: gate_struct = unsafe { core::mem::zeroed() };
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!(entry) as *mut (),
+            0i32,
+            core::mem::size_of::<gate_struct>() as u64,
+        )
+    };
+    entry.offset_low = (address & 0xffff) as u16;
+    entry.segment = __KERNEL_CS as u16;
+    let __t0 = GATE_TRAP as u16;
+    let mut __t1 = unsafe {
+        core::ptr::read_unaligned(core::ptr::addr_of_mut!(entry.bits.__slate_bits_0))
+    };
+    __t1.__set_type(__t0);
+    unsafe {
+        core::ptr::write_unaligned(
+            core::ptr::addr_of_mut!(entry.bits.__slate_bits_0),
+            __t1,
+        )
+    };
+    let __t2 = 1u16;
+    let mut __t3 = unsafe {
+        core::ptr::read_unaligned(core::ptr::addr_of_mut!(entry.bits.__slate_bits_0))
+    };
+    __t3.__set_p(__t2);
+    unsafe {
+        core::ptr::write_unaligned(
+            core::ptr::addr_of_mut!(entry.bits.__slate_bits_0),
+            __t3,
+        )
+    };
+    entry.offset_middle = (address >> 16i32 & 0xffff) as u16;
+    entry.offset_high = (address >> 32i32) as u32;
+    unsafe {
+        memcpy(
+            (core::ptr::addr_of_mut!(boot_idt) as *mut gate_struct)
+                .offset(vector as isize) as *mut (),
+            core::ptr::addr_of_mut!(entry) as *const (),
+            core::mem::size_of::<gate_struct>() as u64,
+        )
+    };
 }
 
 /// Have this here so we don't need to include <asm/desc.h>
-fn load_boot_idt(mut dtr: *const desc_ptr) {
-unsafe {
-core::arch::asm!("lidt ({0:r})", in(reg) dtr, options(nostack, att_syntax));
-}
+fn load_boot_idt(dtr: *const desc_ptr) {
+    unsafe {
+        core::arch::asm!("lidt ({0:r})", in(reg) dtr, options(nostack, att_syntax));
+    }
 }
 
 /// Setup IDT before kernel jumping to  .Lrelocated
 #[unsafe(no_mangle)]
 extern "C" fn load_stage1_idt() {
-unsafe {
-boot_idt_desc.address = (core::ptr::addr_of_mut!(boot_idt) as *mut gate_struct) as u64;
-}
-if IS_ENABLED!() != 0 {
-set_idt_entry(29i32, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(boot_stage1_vc as *const ()) });
-}
-load_boot_idt((unsafe { core::ptr::addr_of_mut!(boot_idt_desc) }) as *const desc_ptr);
+    unsafe {
+        boot_idt_desc.address = (core::ptr::addr_of_mut!(boot_idt) as *mut gate_struct)
+            as u64;
+    }
+    if IS_ENABLED__2!() != 0 {
+        set_idt_entry(
+            X86_TRAP_VC,
+            unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                    boot_stage1_vc as *const (),
+                )
+            },
+        );
+    }
+    load_boot_idt(core::ptr::addr_of_mut!(boot_idt_desc) as *const desc_ptr);
 }
 
 /// Setup IDT after kernel jumping to  .Lrelocated.
@@ -2538,25 +2610,38 @@ load_boot_idt((unsafe { core::ptr::addr_of_mut!(boot_idt_desc) }) as *const desc
 /// cannot initialize a GHCB as there's no #PF handler yet...
 #[unsafe(no_mangle)]
 extern "C" fn load_stage2_idt() {
-unsafe {
-boot_idt_desc.address = (core::ptr::addr_of_mut!(boot_idt) as *mut gate_struct) as u64;
-}
-set_idt_entry(14i32, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(boot_page_fault as *const ()) });
-set_idt_entry(2i32, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(boot_nmi_trap as *const ()) });
-load_boot_idt((unsafe { core::ptr::addr_of_mut!(boot_idt_desc) }) as *const desc_ptr);
+    unsafe {
+        boot_idt_desc.address = (core::ptr::addr_of_mut!(boot_idt) as *mut gate_struct)
+            as u64;
+    }
+    set_idt_entry(
+        X86_TRAP_PF,
+        unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                boot_page_fault as *const (),
+            )
+        },
+    );
+    set_idt_entry(
+        X86_TRAP_NMI,
+        unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+                boot_nmi_trap as *const (),
+            )
+        },
+    );
+    load_boot_idt(core::ptr::addr_of_mut!(boot_idt_desc) as *const desc_ptr);
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn cleanup_exception_handling() {
-// Flush GHCB from cache and map it encrypted again when running as
-// SEV-ES guest.
-sev_es_shutdown_ghcb();
-// Set a null-idt, disabling #PF and #VC handling
-unsafe {
-boot_idt_desc.size = 0;
-}
-unsafe {
-boot_idt_desc.address = 0;
-}
-load_boot_idt((unsafe { core::ptr::addr_of_mut!(boot_idt_desc) }) as *const desc_ptr);
+    // Flush GHCB from cache and map it encrypted again when running as
+    // SEV-ES guest.
+    sev_es_shutdown_ghcb();
+    // Set a null-idt, disabling #PF and #VC handling
+    unsafe {
+        boot_idt_desc.size = 0;
+        boot_idt_desc.address = 0;
+    }
+    load_boot_idt(core::ptr::addr_of_mut!(boot_idt_desc) as *const desc_ptr);
 }

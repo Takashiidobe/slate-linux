@@ -1767,7 +1767,6 @@
 //
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
-// Fixed by ACPI spec
 // Parent op
 // To differentiate various internal objs
 // Type of Op
@@ -1832,58 +1831,74 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_COMPARE_NAMESEG {
-($a:expr, $b:expr) => {
-(unsafe { *ACPI_CAST_PTR!(u32, $a) }) == unsafe { *ACPI_CAST_PTR!(u32, $b) }
-};
+    ($a:expr, $b:expr) => {
+        unsafe { *ACPI_CAST_PTR!(u32, $a) == *ACPI_CAST_PTR!(u32, $b) }
+    };
 }
 
 macro_rules! ACPI_HIDWORD {
-($integer64:expr) => {
-((($integer64) as u64) >> 32i32) as u32
-};
+    ($integer64:expr) => {
+        ((($integer64) as u64) >> 32i32) as u32
+    };
 }
 
 /// Error reporting. Callers module and line number are inserted by AE_INFO,
 /// the plist contains a set of parens to allow variable-length lists.
 /// These macros are used for both the debug and non-debug versions of the code.
 macro_rules! ACPI_INFO {
-($plist__0:expr $(, $plist:expr)*) => {
-unsafe { acpi_info(($plist__0) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr $(, $plist:expr)*) => {
+        unsafe { acpi_info(($plist__0) as *const u8, $($plist,)*) };
+    };
 }
 
 macro_rules! ACPI_LODWORD {
-($integer64:expr) => {
-(($integer64) as u64) as u32
-};
+    ($integer64:expr) => {
+        (($integer64) as u64) as u32
+    };
 }
 
+const ACPI_NAMESEG_SIZE: i32 = 4i32;
+
+const ACPI_OEM_ID_SIZE: i32 = 6i32;
+
+const ACPI_OEM_TABLE_ID_SIZE: i32 = 8i32;
+
 macro_rules! ACPI_VALIDATE_RSDP_SIG {
-($a:expr) => {
-(unsafe { strncmp(ACPI_CAST_PTR!(u8, $a) as *const u8, c"RSD PTR ".as_ptr() as *const u8, (if (core::mem::size_of::<[u8; 8]>() as u64) < 8 { 4i32 } else { 8i32 }) as u64) }) == 0
-};
+    ($a:expr) => {
+        !((unsafe {
+            strncmp(
+                ACPI_CAST_PTR!(u8, $a) as *const u8,
+                c"RSD PTR ".as_ptr() as *const u8,
+                (if (core::mem::size_of::<[u8; 8]>() as u64) < 8 { 4i32 } else { 8i32 })
+                    as u64,
+            )
+        }) != 0)
+    };
 }
 
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 macro_rules! isprint {
-($c:expr) => {
-(__ismask!($c) as i32) & (16 | 1 | 2 | 4 | 128) != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & (0x10 | 0x01 | 0x02 | 0x04 | 0x80) != 0
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     static mut acpi_gbl_CDAT: *mut u8;
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn strncmp(arg0: *const u8, arg1: *const u8, arg2: u64) -> i32;
@@ -1905,6 +1920,19 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
+impl acpi_table_header {
+    const ZERO: Self = Self {
+        signature: [0u8; 4],
+        length: 0u32,
+        revision: 0u8,
+        checksum: 0u8,
+        oem_id: [0u8; 6],
+        oem_table_id: [0u8; 8],
+        oem_revision: 0u32,
+        asl_compiler_id: [0u8; 4],
+        asl_compiler_revision: 0u32,
+    };
+}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1920,7 +1948,6 @@ struct acpi_table_rsdp {
     reserved: [u8; 3],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_table_cdat {
@@ -1931,8 +1958,7 @@ struct acpi_table_cdat {
     sequence: u32,
 }
 
-
-static _acpi_module_name: [u8; 8] = [116, 98, 112, 114, 105, 110, 116, 0];
+static _acpi_module_name: [u8; 8] = *b"tbprint\0";
 
 // FUNCTION:    acpi_tb_fix_string
 //
@@ -1945,16 +1971,15 @@ static _acpi_module_name: [u8; 8] = [116, 98, 112, 114, 105, 110, 116, 0];
 //              with a question mark '?'.
 /// Local prototypes
 fn acpi_tb_fix_string(mut string: *mut u8, mut length: u64) {
-while length != 0 && (unsafe { *string }) != 0 {
-if !isprint!((unsafe { *string }) as i32) {
-unsafe {
-*string = 63;
-}
-}
-let __v0: *mut u8 = string;
-string = __v0.wrapping_offset(1 as isize);
-length = length.wrapping_sub(1);
-}
+    while length != 0 && (unsafe { *string }) != 0 {
+        if !unsafe { isprint!((*string as u8) as i32) } {
+            unsafe {
+                *string = b'?';
+            }
+        }
+        string = string.wrapping_offset(1 as isize);
+        length = length.wrapping_sub(1);
+    }
 }
 
 // FUNCTION:    acpi_tb_cleanup_table_header
@@ -1966,12 +1991,33 @@ length = length.wrapping_sub(1);
 //
 // DESCRIPTION: Copy the table header and ensure that all "string" fields in
 //              the header consist of printable characters.
-fn acpi_tb_cleanup_table_header(out_header: *mut acpi_table_header, header: *mut acpi_table_header) {
-unsafe { memcpy(out_header as *mut (), header as *const (), core::mem::size_of::<acpi_table_header>() as u64) };
-acpi_tb_fix_string(unsafe { core::ptr::addr_of_mut!((*out_header).signature) as *mut u8 }, 4u64);
-acpi_tb_fix_string(unsafe { core::ptr::addr_of_mut!((*out_header).oem_id) as *mut u8 }, 6u64);
-acpi_tb_fix_string(unsafe { core::ptr::addr_of_mut!((*out_header).oem_table_id) as *mut u8 }, 8u64);
-acpi_tb_fix_string(unsafe { core::ptr::addr_of_mut!((*out_header).asl_compiler_id) as *mut u8 }, 4u64);
+fn acpi_tb_cleanup_table_header(
+    out_header: *mut acpi_table_header,
+    header: *mut acpi_table_header,
+) {
+    unsafe {
+        memcpy(
+            out_header as *mut (),
+            header as *const (),
+            core::mem::size_of::<acpi_table_header>() as u64,
+        )
+    };
+    acpi_tb_fix_string(
+        unsafe { core::ptr::addr_of_mut!((*out_header).signature) as *mut u8 },
+        ACPI_NAMESEG_SIZE as u64,
+    );
+    acpi_tb_fix_string(
+        unsafe { core::ptr::addr_of_mut!((*out_header).oem_id) as *mut u8 },
+        ACPI_OEM_ID_SIZE as u64,
+    );
+    acpi_tb_fix_string(
+        unsafe { core::ptr::addr_of_mut!((*out_header).oem_table_id) as *mut u8 },
+        ACPI_OEM_TABLE_ID_SIZE as u64,
+    );
+    acpi_tb_fix_string(
+        unsafe { core::ptr::addr_of_mut!((*out_header).asl_compiler_id) as *mut u8 },
+        ACPI_NAMESEG_SIZE as u64,
+    );
 }
 
 // FUNCTION:    acpi_tb_print_table_header
@@ -1984,30 +2030,102 @@ acpi_tb_fix_string(unsafe { core::ptr::addr_of_mut!((*out_header).asl_compiler_i
 // DESCRIPTION: Print an ACPI table header. Special cases for FACS and RSDP.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_tb_print_table_header(address: u64, header: *mut acpi_table_header) {
-let mut local_header: acpi_table_header = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(local_header) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 36usize);
-}
-if ACPI_COMPARE_NAMESEG!(unsafe { core::ptr::addr_of_mut!((*header).signature) as *mut u8 }, c"FACS".as_ptr() as *mut u8) {
-// FACS only has signature and length fields
-ACPI_INFO!(c"%-4.4s 0x%8.8X%8.8X %06X".as_ptr() as *mut u8, unsafe { core::ptr::addr_of_mut!((*header).signature) as *mut u8 }, ACPI_HIDWORD!(address), ACPI_LODWORD!(address), unsafe { (*header).length });
-} else {
-if ACPI_VALIDATE_RSDP_SIG!(unsafe { core::ptr::addr_of_mut!((*((header as u64) as *mut acpi_table_rsdp)).signature) as *mut u8 }) {
-// RSDP has no common fields
-unsafe { memcpy((core::ptr::addr_of_mut!(local_header.oem_id) as *mut u8) as *mut (), (core::ptr::addr_of_mut!((*ACPI_CAST_PTR!(acpi_table_rsdp, header)).oem_id) as *mut u8) as *const (), 6u64) };
-acpi_tb_fix_string(core::ptr::addr_of_mut!(local_header.oem_id) as *mut u8, 6u64);
-ACPI_INFO!(c"RSDP 0x%8.8X%8.8X %06X (v%.2d %-6.6s)".as_ptr() as *mut u8, ACPI_HIDWORD!(address), ACPI_LODWORD!(address), if ((unsafe { (*ACPI_CAST_PTR!(acpi_table_rsdp, header)).revision }) as i32) > 0 { unsafe { (*ACPI_CAST_PTR!(acpi_table_rsdp, header)).length } } else { 20u32 }, (unsafe { (*ACPI_CAST_PTR!(acpi_table_rsdp, header)).revision }) as i32, core::ptr::addr_of_mut!(local_header.oem_id) as *mut u8);
-} else {
-let __v0: bool = !unsafe { acpi_gbl_CDAT }.is_null() && (unsafe { acpi_ut_valid_nameseg(core::ptr::addr_of_mut!((*header).signature) as *mut u8) }) == 0;
-if __v0 {
-// CDAT does not use the common ACPI table header
-ACPI_INFO!(c"%-4.4s 0x%8.8X%8.8X %06X".as_ptr() as *mut u8, c"CDAT".as_ptr() as *mut u8, ACPI_HIDWORD!(address), ACPI_LODWORD!(address), unsafe { (*ACPI_CAST_PTR!(acpi_table_cdat, header)).length });
-} else {
-// Standard ACPI table with full common header
-acpi_tb_cleanup_table_header(core::ptr::addr_of_mut!(local_header), header);
-ACPI_INFO!(c"%-4.4s 0x%8.8X%8.8X %06X (v%.2d %-6.6s %-8.8s %08X %-4.4s %08X)".as_ptr() as *mut u8, core::ptr::addr_of_mut!(local_header.signature) as *mut u8, ACPI_HIDWORD!(address), ACPI_LODWORD!(address), local_header.length, local_header.revision as i32, core::ptr::addr_of_mut!(local_header.oem_id) as *mut u8, core::ptr::addr_of_mut!(local_header.oem_table_id) as *mut u8, local_header.oem_revision, core::ptr::addr_of_mut!(local_header.asl_compiler_id) as *mut u8, local_header.asl_compiler_revision);
-}
-}
-}
+    let mut local_header: acpi_table_header = acpi_table_header::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(local_header) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 36usize) };
+    }
+    if unsafe {
+        ACPI_COMPARE_NAMESEG!(
+            core::ptr::addr_of_mut!((*header).signature) as *mut u8,
+            c"FACS".as_ptr() as *mut u8
+        )
+    } {
+        // FACS only has signature and length fields
+        unsafe {
+            ACPI_INFO!(
+                c"%-4.4s 0x%8.8X%8.8X %06X".as_ptr() as *mut u8,
+                core::ptr::addr_of_mut!((*header).signature) as *mut u8,
+                ACPI_HIDWORD!(address),
+                ACPI_LODWORD!(address),
+                (*header).length
+            );
+        }
+    } else {
+        if unsafe {
+            ACPI_VALIDATE_RSDP_SIG!(
+                core::ptr::addr_of_mut!((*((header as u64)
+                    as *mut acpi_table_rsdp)).signature) as *mut u8
+            )
+        } {
+            // RSDP has no common fields
+            unsafe {
+                memcpy(
+                    core::ptr::addr_of_mut!(local_header.oem_id) as *mut (),
+                    core::ptr::addr_of_mut!((*ACPI_CAST_PTR!(
+                        acpi_table_rsdp,
+                        header
+                    )).oem_id) as *const (),
+                    ACPI_OEM_ID_SIZE as u64,
+                )
+            };
+            acpi_tb_fix_string(
+                core::ptr::addr_of_mut!(local_header.oem_id) as *mut u8,
+                ACPI_OEM_ID_SIZE as u64,
+            );
+            unsafe {
+                ACPI_INFO!(
+                    c"RSDP 0x%8.8X%8.8X %06X (v%.2d %-6.6s)".as_ptr() as *mut u8,
+                    ACPI_HIDWORD!(address),
+                    ACPI_LODWORD!(address),
+                    if ((*ACPI_CAST_PTR!(acpi_table_rsdp, header)).revision as i32) > 0 {
+                        (*ACPI_CAST_PTR!(acpi_table_rsdp, header)).length
+                    } else {
+                        20u32
+                    },
+                    (*ACPI_CAST_PTR!(acpi_table_rsdp, header)).revision as i32,
+                    core::ptr::addr_of_mut!(local_header.oem_id) as *mut u8
+                );
+            }
+        } else {
+            if !::slate_support::opaque_is_null(unsafe { acpi_gbl_CDAT })
+                && (unsafe {
+                    acpi_ut_valid_nameseg(
+                        core::ptr::addr_of_mut!((*header).signature) as *mut u8,
+                    )
+                }) == 0 {
+                // CDAT does not use the common ACPI table header
+                unsafe {
+                    ACPI_INFO!(
+                        c"%-4.4s 0x%8.8X%8.8X %06X".as_ptr() as *mut u8,
+                        c"CDAT".as_ptr() as *mut u8,
+                        ACPI_HIDWORD!(address),
+                        ACPI_LODWORD!(address),
+                        (*ACPI_CAST_PTR!(acpi_table_cdat, header)).length
+                    );
+                }
+            } else {
+                // Standard ACPI table with full common header
+                acpi_tb_cleanup_table_header(
+                    core::ptr::addr_of_mut!(local_header),
+                    header,
+                );
+                ACPI_INFO!(
+                    c"%-4.4s 0x%8.8X%8.8X %06X (v%.2d %-6.6s %-8.8s %08X %-4.4s %08X)"
+                        .as_ptr() as *mut u8,
+                    core::ptr::addr_of_mut!(local_header.signature) as *mut u8,
+                    ACPI_HIDWORD!(address),
+                    ACPI_LODWORD!(address),
+                    local_header.length,
+                    local_header.revision as i32,
+                    core::ptr::addr_of_mut!(local_header.oem_id) as *mut u8,
+                    core::ptr::addr_of_mut!(local_header.oem_table_id) as *mut u8,
+                    local_header.oem_revision,
+                    core::ptr::addr_of_mut!(local_header.asl_compiler_id) as *mut u8,
+                    local_header.asl_compiler_revision
+                );
+            }
+        }
+    }
 }

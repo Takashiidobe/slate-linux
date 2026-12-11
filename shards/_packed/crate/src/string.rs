@@ -62,7 +62,6 @@
 //! Take an error message as an optional second argument. If omitted,
 //! default to the stringification of the tested expression.
 //! Operation not permitted
-//! Value too large for defined data type
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
 //! pointer with the same return value.
@@ -1267,7 +1266,6 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
 // IS_ERR_VALUE - Detect an error pointer.
@@ -2389,9 +2387,27 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EINVAL: i32 = 22i32;
+
+const EOVERFLOW: i32 = 75i32;
+
+const U16_MAX: u16 = !0u32 as u16;
+
 unsafe extern "C" {
-    fn utf8s_to_utf16s(arg0: *const u8, arg1: i32, arg2: u32, arg3: *mut u16, arg4: i32) -> i32;
-    fn utf16s_to_utf8s(arg0: *const u16, arg1: i32, arg2: u32, arg3: *mut u8, arg4: i32) -> i32;
+    fn utf8s_to_utf16s(
+        arg0: *const u8,
+        arg1: i32,
+        arg2: u32,
+        arg3: *mut u16,
+        arg4: i32,
+    ) -> i32;
+    fn utf16s_to_utf8s(
+        arg0: *const u16,
+        arg1: i32,
+        arg2: u32,
+        arg3: *mut u8,
+        arg4: i32,
+    ) -> i32;
 }
 
 #[repr(C, packed)]
@@ -2401,6 +2417,7 @@ struct wmi_string {
     chars: [u16; 0],
 }
 
+const UTF16_LITTLE_ENDIAN: u32 = 1;
 
 /// wmi_string_to_utf8s - Convert a WMI string into a UTF8 string.
 /// @str: WMI string representation
@@ -2415,29 +2432,50 @@ struct wmi_string {
 /// Return: Length of the resulting UTF8 string or negative errno code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.string.wmi_string_to_utf8s")]
-extern "C" fn wmi_string_to_utf8s(str: *const wmi_string, dst: *mut u8, length: u64) -> i64 {
-// Contains the maximum number of UTF16 code points to read
-let inlen: i32 = ((unsafe { (*str).length }) as i32) / 2;
-let mut ret: i32 = 0;
-if length < 1 {
-return 22i32.wrapping_neg() as i64;
-}
-// We must leave room for the NUL character at the end of the destination buffer
-ret = unsafe { utf16s_to_utf8s(core::ptr::addr_of!((*str).chars) as *const u16, inlen, 1u32, dst, length.wrapping_sub(1) as i32) };
-if ret < 0 {
-return ret as i64;
-}
-unsafe {
-*dst.wrapping_offset(ret as isize) = 0;
-}
-ret as i64
+extern "C" fn wmi_string_to_utf8s(
+    str: *const wmi_string,
+    dst: *mut u8,
+    length: u64,
+) -> i64 {
+    // Contains the maximum number of UTF16 code points to read
+    let inlen: i32 = (unsafe { ((*str).length as u16) as i32 }) / 2;
+    let mut ret: i32 = 0;
+    if length < 1 {
+        return EINVAL.wrapping_neg() as i64;
+    }
+    // We must leave room for the NUL character at the end of the destination buffer
+    ret = unsafe {
+        utf16s_to_utf8s(
+            core::ptr::addr_of!((*str).chars) as *const u16,
+            inlen,
+            UTF16_LITTLE_ENDIAN,
+            dst,
+            length.wrapping_sub(1) as i32,
+        )
+    };
+    if ret < 0 {
+        return ret as i64;
+    }
+    unsafe {
+        *dst.wrapping_offset(ret as isize) = b'\0';
+    }
+    ret as i64
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_wmi_string_to_utf8s_463: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const wmi_string, *mut u8, u64) -> i64>, *mut ()>(Some(wmi_string_to_utf8s)) };
+static mut __UNIQUE_ID_addressable_wmi_string_to_utf8s_463: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const wmi_string, *mut u8, u64) -> i64>, *mut ()>(
+        Some(wmi_string_to_utf8s),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_wmi_string_to_utf8s: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_wmi_string_from_utf8s: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym wmi_string_to_utf8s, sym wmi_string_from_utf8s, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_wmi_string_to_utf8s: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_wmi_string_from_utf8s: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym wmi_string_to_utf8s,
+    sym wmi_string_from_utf8s,
+    options(att_syntax),
+);
 
 /// wmi_string_from_utf8s - Convert a UTF8 string into a WMI string.
 /// @str: WMI string representation
@@ -2452,30 +2490,50 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_wmi
 /// Return: Number of UTF16 code points inside the WMI string or negative errno code on failure.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.string.wmi_string_from_utf8s")]
-extern "C" fn wmi_string_from_utf8s(str: *mut wmi_string, max_chars: u64, src: *const u8, src_length: u64) -> i64 {
-let mut str_length: u64 = 0;
-let mut ret: i32 = 0;
-if max_chars < 1 {
-return 22i32.wrapping_neg() as i64;
-}
-// We must leave room for the NUL character at the end of the WMI string
-ret = unsafe { utf8s_to_utf16s(src, src_length as i32, 1u32, core::ptr::addr_of_mut!((*str).chars) as *mut u16, max_chars.wrapping_sub(1) as i32) };
-if ret < 0 {
-return ret as i64;
-}
-str_length = (ret.wrapping_add(1) as u64).wrapping_mul(core::mem::size_of::<u16>() as u64);
-if str_length > 65535u64 {
-return 75i32.wrapping_neg() as i64;
-}
-unsafe {
-(*str).length = str_length as u16;
-}
-unsafe {
-(core::ptr::addr_of_mut!((*str).chars) as *mut u16).wrapping_offset(ret as isize).write_unaligned(0u16);
-}
-ret as i64
+extern "C" fn wmi_string_from_utf8s(
+    str: *mut wmi_string,
+    max_chars: u64,
+    src: *const u8,
+    src_length: u64,
+) -> i64 {
+    let mut str_length: u64 = 0;
+    let mut ret: i32 = 0;
+    if max_chars < 1 {
+        return EINVAL.wrapping_neg() as i64;
+    }
+    // We must leave room for the NUL character at the end of the WMI string
+    ret = unsafe {
+        utf8s_to_utf16s(
+            src,
+            src_length as i32,
+            UTF16_LITTLE_ENDIAN,
+            core::ptr::addr_of_mut!((*str).chars) as *mut u16,
+            max_chars.wrapping_sub(1) as i32,
+        )
+    };
+    if ret < 0 {
+        return ret as i64;
+    }
+    str_length = (ret.wrapping_add(1) as u64)
+        .wrapping_mul(core::mem::size_of::<u16>() as u64);
+    if str_length > ((U16_MAX as i32) as u64) {
+        return EOVERFLOW.wrapping_neg() as i64;
+    }
+    unsafe {
+        (*str).length = str_length as u16;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*str).chars) as *mut u16)
+            .wrapping_offset(ret as isize)
+            .write_unaligned(b'\0' as u16)
+    };
+    ret as i64
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_wmi_string_from_utf8s_464: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut wmi_string, u64, *const u8, u64) -> i64>, *mut ()>(Some(wmi_string_from_utf8s)) };
+static mut __UNIQUE_ID_addressable_wmi_string_from_utf8s_464: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut wmi_string, u64, *const u8, u64) -> i64>, *mut ()>(
+        Some(wmi_string_from_utf8s),
+    )
+};

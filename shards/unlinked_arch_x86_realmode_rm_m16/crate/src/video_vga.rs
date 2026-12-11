@@ -433,6 +433,12 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ADAPTER_CGA: i32 = 0i32;
+
+const ADAPTER_EGA: i32 = 1i32;
+
+const ADAPTER_VGA: i32 = 2i32;
+
 unsafe extern "C" {
     static mut pio_ops: port_io_ops;
     static mut adapter: i32;
@@ -455,7 +461,6 @@ struct port_io_ops {
     f_outw: Option<unsafe extern "C" fn(u16, u16)>,
 }
 
-
 // Redirect port I/O operations via pio_ops callbacks.
 // TDX guests override these callbacks with TDX-specific helpers.
 #[repr(C)]
@@ -464,6 +469,11 @@ struct biosregs {
     __slate_anon_0: __SlateRecord_boot_h_205,
 }
 
+impl biosregs {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_205::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -473,6 +483,11 @@ union __SlateRecord_boot_h_205 {
     __slate_anon_2: __SlateRecord_boot_h_232,
 }
 
+impl __SlateRecord_boot_h_205 {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_206::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -490,6 +505,21 @@ struct __SlateRecord_boot_h_206 {
     eflags: u32,
 }
 
+impl __SlateRecord_boot_h_206 {
+    const ZERO: Self = Self {
+        edi: 0u32,
+        esi: 0u32,
+        ebp: 0u32,
+        _esp: 0u32,
+        ebx: 0u32,
+        edx: 0u32,
+        ecx: 0u32,
+        eax: 0u32,
+        _fsgs: 0u32,
+        _dses: 0u32,
+        eflags: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -517,7 +547,6 @@ struct __SlateRecord_boot_h_219 {
     flags: u16,
     hflags: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -556,7 +585,6 @@ struct __SlateRecord_boot_h_232 {
     eax3: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mode_info {
@@ -565,7 +593,6 @@ struct mode_info {
     y: u16,
     depth: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -580,271 +607,393 @@ struct card_info {
     xmode_n: u16,
 }
 
-
-// Basic video information
-// CGA/MDA/HGC
-fn out_idx(v: u8, port: u16, index: u8) {
-unsafe { unsafe { pio_ops.f_outw }.unwrap()(((index as i32) + ((v as i32) << 8i32)) as u16, port) };
+impl card_info {
+    const ZERO: Self = Self {
+        card_name: core::ptr::null(),
+        set_mode: None,
+        probe: None,
+        modes: core::ptr::null_mut(),
+        nmodes: 0i32,
+        r#unsafe: 0i32,
+        xmode_first: 0u16,
+        xmode_n: 0u16,
+    };
 }
 
-static mut vga_modes: [mode_info; 7] = [mode_info { mode: 3840u16, x: 80u16, y: 25u16, depth: 0u16 }, mode_info { mode: 3841u16, x: 80u16, y: 50u16, depth: 0u16 }, mode_info { mode: 3842u16, x: 80u16, y: 43u16, depth: 0u16 }, mode_info { mode: 3843u16, x: 80u16, y: 28u16, depth: 0u16 }, mode_info { mode: 3845u16, x: 80u16, y: 30u16, depth: 0u16 }, mode_info { mode: 3846u16, x: 80u16, y: 34u16, depth: 0u16 }, mode_info { mode: 3847u16, x: 80u16, y: 60u16, depth: 0u16 }];
+fn out_idx(v: u8, port: u16, index: u8) {
+    unsafe {
+        pio_ops.f_outw.unwrap()(((index as i32) + ((v as i32) << 8i32)) as u16, port)
+    };
+}
 
-static mut ega_modes: [mode_info; 2] = [mode_info { mode: 3840u16, x: 80u16, y: 25u16, depth: 0u16 }, mode_info { mode: 3841u16, x: 80u16, y: 43u16, depth: 0u16 }];
+static mut vga_modes: [mode_info; 7] = [
+    mode_info {
+        mode: 0x0f00u16,
+        x: 80u16,
+        y: 25u16,
+        depth: 0u16,
+    },
+    mode_info {
+        mode: 0x0f01u16,
+        x: 80u16,
+        y: 50u16,
+        depth: 0u16,
+    },
+    mode_info {
+        mode: 0x0f02u16,
+        x: 80u16,
+        y: 43u16,
+        depth: 0u16,
+    },
+    mode_info {
+        mode: 0x0f03u16,
+        x: 80u16,
+        y: 28u16,
+        depth: 0u16,
+    },
+    mode_info {
+        mode: 0x0f05u16,
+        x: 80u16,
+        y: 30u16,
+        depth: 0u16,
+    },
+    mode_info {
+        mode: 0x0f06u16,
+        x: 80u16,
+        y: 34u16,
+        depth: 0u16,
+    },
+    mode_info {
+        mode: 0x0f07u16,
+        x: 80u16,
+        y: 60u16,
+        depth: 0u16,
+    },
+];
 
-static mut cga_modes: [mode_info; 1] = [mode_info { mode: 3840u16, x: 80u16, y: 25u16, depth: 0u16 }];
+static mut ega_modes: [mode_info; 2] = [
+    mode_info {
+        mode: 0x0f00u16,
+        x: 80u16,
+        y: 25u16,
+        depth: 0u16,
+    },
+    mode_info {
+        mode: 0x0f01u16,
+        x: 80u16,
+        y: 43u16,
+        depth: 0u16,
+    },
+];
+
+static mut cga_modes: [mode_info; 1] = [
+    mode_info {
+        mode: 0x0f00u16,
+        x: 80u16,
+        y: 25u16,
+        depth: 0u16,
+    },
+];
 
 #[used(compiler)]
 #[unsafe(link_section = ".videocards")]
-static mut video_vga: card_info = {
-let mut __t0: card_info = unsafe { core::mem::zeroed() };
-__t0.card_name = (b"VGA\0".as_ptr() as *mut i8) as *const i8;
-__t0.set_mode = Some(vga_set_mode);
-__t0.probe = Some(vga_probe);
-__t0
+static mut video_vga: card_info = card_info {
+    card_name: c"VGA".as_ptr(),
+    set_mode: Some(vga_set_mode),
+    probe: Some(vga_probe),
+    ..card_info::ZERO
 };
 
 fn vga_set_basic_mode() -> u8 {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-let mut mode: u8 = 0;
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-// Query current mode
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 3840;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-mode = unsafe { oreg.__slate_anon_0.__slate_anon_2.al };
-if (mode as i32) != 3 && (mode as i32) != 7 {
-mode = 3;
-}
-// Set the mode
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = mode as u16;
-}
-// AH=0: set mode
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
-unsafe {
-do_restore = 1;
-}
-mode
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    // Query current mode
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x0f00;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    let mut mode: u8 = unsafe { oreg.__slate_anon_0.__slate_anon_2.al };
+    if (mode as i32) != 3 && (mode as i32) != 7 {
+        mode = 3;
+    }
+    // Set the mode
+    ireg.__slate_anon_0.__slate_anon_1.ax = mode as u16; // AH=0: set mode
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
+    unsafe {
+        do_restore = 1;
+    }
+    mode
 }
 
 fn vga_set_8font() {
-// Set 8x8 font - 80x43 on EGA, 80x50 on VGA
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-// Set 8x8 font
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 4370;
-}
-// ireg.bl = 0;
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
-// Use alternate print screen
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 4608;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.bl = 32;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
-// Turn off cursor emulation
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 4609;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.bl = 52;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
-// Cursor is scan lines 6-7
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 256;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.cx = 1543;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
+    // Set 8x8 font - 80x43 on EGA, 80x50 on VGA
+    let mut ireg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    // Set 8x8 font
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x1112;
+    // ireg.bl = 0;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
+    // Use alternate print screen
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x1200;
+    ireg.__slate_anon_0.__slate_anon_2.bl = 0x20;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
+    // Turn off cursor emulation
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x1201;
+    ireg.__slate_anon_0.__slate_anon_2.bl = 0x34;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
+    // Cursor is scan lines 6-7
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x0100;
+    ireg.__slate_anon_0.__slate_anon_1.cx = 0x0607;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
 }
 
 fn vga_set_14font() {
-// Set 9x14 font - 80x28 on VGA
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-// Set 9x14 font
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 4369;
-}
-// ireg.bl = 0;
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
-// Turn off cursor emulation
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 4609;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.bl = 52;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
-// Cursor is scan lines 11-12
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 256;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.cx = 2828;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
+    // Set 9x14 font - 80x28 on VGA
+    let mut ireg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    // Set 9x14 font
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x1111;
+    // ireg.bl = 0;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
+    // Turn off cursor emulation
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x1201;
+    ireg.__slate_anon_0.__slate_anon_2.bl = 0x34;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
+    // Cursor is scan lines 11-12
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x0100;
+    ireg.__slate_anon_0.__slate_anon_1.cx = 0x0b0c;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
 }
 
 fn vga_set_80x43() {
-// Set 80x43 mode on VGA (not EGA)
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-// Set 350 scans
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 4609;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.bl = 48;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
-// Reset video mode
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 3;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
-vga_set_8font();
+    // Set 80x43 mode on VGA (not EGA)
+    let mut ireg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    // Set 350 scans
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x1201;
+    ireg.__slate_anon_0.__slate_anon_2.bl = 0x30;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
+    // Reset video mode
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x0003;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
+    vga_set_8font();
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn vga_crtc() -> u16 {
-(if ((unsafe { unsafe { pio_ops.f_inb }.unwrap()(972u16) }) as i32) & 1 != 0 { 980i32 } else { 948i32 }) as u16
+    (if (unsafe { pio_ops.f_inb.unwrap()(0x3ccu16) as i32 }) & 1 != 0 {
+        0x3d4i32
+    } else {
+        0x3b4i32
+    }) as u16
 }
 
 fn vga_set_480_scanlines() {
-let mut crtc: u16 = 0; // CRTC base address
-let mut csel: u8 = 0; // CRTC miscellaneous output register
-crtc = vga_crtc();
-out_idx(12u8, crtc, 17u8); // Vertical sync end, unlock CR0-7
-out_idx(11u8, crtc, 6u8); // Vertical total
-out_idx(62u8, crtc, 7u8); // Vertical overflow
-out_idx(234u8, crtc, 16u8); // Vertical sync start
-out_idx(223u8, crtc, 18u8); // Vertical display end
-out_idx(231u8, crtc, 21u8); // Vertical blank start
-out_idx(4u8, crtc, 22u8); // Vertical blank end
-csel = unsafe { unsafe { pio_ops.f_inb }.unwrap()(972u16) };
-csel = ((csel as i32) & 13) as u8;
-csel = ((csel as i32) | 226) as u8;
-unsafe { unsafe { pio_ops.f_outb }.unwrap()(csel, 962u16) };
+    // CRTC base address
+    // CRTC miscellaneous output register
+    let crtc: u16 = vga_crtc();
+    out_idx(0x0cu8, crtc, 0x11u8); // Vertical sync end, unlock CR0-7
+    out_idx(0x0bu8, crtc, 0x06u8); // Vertical total
+    out_idx(0x3eu8, crtc, 0x07u8); // Vertical overflow
+    out_idx(234u8, crtc, 0x10u8); // Vertical sync start
+    out_idx(223u8, crtc, 0x12u8); // Vertical display end
+    out_idx(231u8, crtc, 0x15u8); // Vertical blank start
+    out_idx(0x04u8, crtc, 0x16u8); // Vertical blank end
+    let mut csel: u8 = unsafe { pio_ops.f_inb.unwrap()(0x3ccu16) };
+    csel = ((csel as i32) & 0x0d) as u8;
+    csel = ((csel as i32) | 0xe2) as u8;
+    unsafe { pio_ops.f_outb.unwrap()(csel, 0x3c2u16) };
 }
 
 fn vga_set_vertical_end(lines: i32) {
-let mut crtc: u16 = 0; // CRTC base address
-let mut ovfw: u8 = 0; // CRTC overflow register
-let end: i32 = lines - 1;
-crtc = vga_crtc();
-ovfw = (60 | end >> 7i32 & 2 | end >> 3i32 & 64) as u8;
-out_idx(ovfw, crtc, 7u8); // Vertical overflow
-out_idx(end as u8, crtc, 18u8); // Vertical display end
+    // CRTC base address
+    // CRTC overflow register
+    let end: i32 = lines - 1;
+    let crtc: u16 = vga_crtc();
+    let ovfw: u8 = (0x3c | end >> 8i32 - 1i32 & 0x02 | end >> 9i32 - 6i32 & 0x40) as u8;
+    out_idx(ovfw, crtc, 0x07u8); // Vertical overflow
+    out_idx(end as u8, crtc, 0x12u8); // Vertical display end
 }
 
 fn vga_set_80x30() {
-vga_set_480_scanlines();
-vga_set_vertical_end(480i32);
+    vga_set_480_scanlines();
+    vga_set_vertical_end(30i32 * 16i32);
 }
 
 fn vga_set_80x34() {
-vga_set_480_scanlines();
-vga_set_14font();
-vga_set_vertical_end(476i32);
+    vga_set_480_scanlines();
+    vga_set_14font();
+    vga_set_vertical_end(34i32 * 14i32);
 }
 
 fn vga_set_80x60() {
-vga_set_480_scanlines();
-vga_set_8font();
-vga_set_vertical_end(480i32);
+    vga_set_480_scanlines();
+    vga_set_8font();
+    vga_set_vertical_end(60i32 * 8i32);
 }
 
 #[unsafe(link_section = ".text.slate_distinct.video_vga.vga_set_mode")]
 extern "C" fn vga_set_mode(mode: *mut mode_info) -> i32 {
-// Set the basic mode
-vga_set_basic_mode();
-// Override a possibly broken BIOS
-unsafe {
-force_x = (*mode).x as i32;
-}
-unsafe {
-force_y = (*mode).y as i32;
-}
-match (unsafe { (*mode).mode }) as i32 {
-3840 => {
-}
-3841 => {
-vga_set_8font();
-}
-3842 => {
-vga_set_80x43();
-}
-3843 => {
-vga_set_14font();
-}
-3845 => {
-vga_set_80x30();
-}
-3846 => {
-vga_set_80x34();
-}
-3847 => {
-vga_set_80x60();
-}
-_ => {
-}
-}
-0
+    // Set the basic mode
+    vga_set_basic_mode();
+    // Override a possibly broken BIOS
+    unsafe {
+        force_x = (*mode).x as i32;
+        force_y = (*mode).y as i32;
+    }
+    match unsafe { (*mode).mode as i32 } {
+        0x0f00 => {}
+        0x0f01 => {
+            vga_set_8font();
+        }
+        0x0f02 => {
+            vga_set_80x43();
+        }
+        0x0f03 => {
+            vga_set_14font();
+        }
+        0x0f05 => {
+            vga_set_80x30();
+        }
+        0x0f06 => {
+            vga_set_80x34();
+        }
+        0x0f07 => {
+            vga_set_80x60();
+        }
+        _ => {}
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.video_vga.vga_probe")]
 extern "C" fn vga_probe() -> i32 {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 4608;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.bl = 16;
-}
-// Check EGA/VGA
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-// If we have MDA/CGA/HGC then BL will be unchanged at 0x10
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_2.bl }) as i32) != 16 {
-// EGA/VGA
-unsafe {
-ireg.__slate_anon_0.__slate_anon_1.ax = 6656;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_2.al }) as i32) == 26 {
-unsafe {
-adapter = 2;
-}
-} else {
-unsafe {
-adapter = 1;
-}
-}
-} else {
-unsafe {
-adapter = 0;
-}
-}
-unsafe {
-video_vga.modes = mode_lists[adapter as usize];
-}
-unsafe {
-video_vga.card_name = card_name[adapter as usize];
-}
-unsafe { mode_count[adapter as usize] }
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_1.ax = 0x1200;
+    ireg.__slate_anon_0.__slate_anon_2.bl = 0x10; // Check EGA/VGA
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    // If we have MDA/CGA/HGC then BL will be unchanged at 0x10
+    if (unsafe { oreg.__slate_anon_0.__slate_anon_2.bl as i32 }) != 0x10 {
+        // EGA/VGA
+        ireg.__slate_anon_0.__slate_anon_1.ax = 0x1a00;
+        unsafe {
+            intcall(
+                0x10u8,
+                core::ptr::addr_of_mut!(ireg) as *const biosregs,
+                core::ptr::addr_of_mut!(oreg),
+            )
+        };
+        if (unsafe { oreg.__slate_anon_0.__slate_anon_2.al as i32 }) == 0x1a {
+            unsafe {
+                adapter = ADAPTER_VGA;
+            }
+        } else {
+            unsafe {
+                adapter = ADAPTER_EGA;
+            }
+        }
+    } else {
+        unsafe {
+            adapter = ADAPTER_CGA;
+        }
+    }
+    unsafe {
+        video_vga.modes = mode_lists[adapter as usize];
+        video_vga.card_name = card_name[adapter as usize];
+    }
+    unsafe { mode_count[adapter as usize] }
 }
 
-static mut card_name: [*const i8; 3] = [(b"CGA/MDA/HGC\0".as_ptr() as *mut i8) as *const i8, (b"EGA\0".as_ptr() as *mut i8) as *const i8, (b"VGA\0".as_ptr() as *mut i8) as *const i8];
+static mut card_name: [*const i8; 3] = [
+    c"CGA/MDA/HGC".as_ptr(),
+    c"EGA".as_ptr(),
+    c"VGA".as_ptr(),
+];
 
-static mut mode_lists: [*mut mode_info; 3] = [unsafe { core::ptr::addr_of_mut!(cga_modes) as *mut mode_info }, unsafe { core::ptr::addr_of_mut!(ega_modes) as *mut mode_info }, unsafe { core::ptr::addr_of_mut!(vga_modes) as *mut mode_info }];
+static mut mode_lists: [*mut mode_info; 3] = [
+    core::ptr::addr_of_mut!(cga_modes) as *mut mode_info,
+    core::ptr::addr_of_mut!(ega_modes) as *mut mode_info,
+    core::ptr::addr_of_mut!(vga_modes) as *mut mode_info,
+];
 
-static mut mode_count: [i32; 3] = [((core::mem::size_of::<[mode_info; 1]>() as u32) / (core::mem::size_of::<mode_info>() as u32)) as i32, ((core::mem::size_of::<[mode_info; 2]>() as u32) / (core::mem::size_of::<mode_info>() as u32)) as i32, ((core::mem::size_of::<[mode_info; 7]>() as u32) / (core::mem::size_of::<mode_info>() as u32)) as i32];
+static mut mode_count: [i32; 3] = [
+    ((core::mem::size_of::<[mode_info; 1]>() as u32)
+        / (core::mem::size_of::<mode_info>() as u32)) as i32,
+    ((core::mem::size_of::<[mode_info; 2]>() as u32)
+        / (core::mem::size_of::<mode_info>() as u32)) as i32,
+    ((core::mem::size_of::<[mode_info; 7]>() as u32)
+        / (core::mem::size_of::<mode_info>() as u32)) as i32,
+];

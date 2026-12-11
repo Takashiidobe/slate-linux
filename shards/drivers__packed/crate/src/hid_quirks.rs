@@ -646,9 +646,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1295,8 +1292,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
 // Some subsystems have their own custom printk that applies a va_format to a
 // generic format, for example, to include a device number or other metadata
 // alongside the format supplied by the caller.
@@ -1312,28 +1307,6 @@
 // subsys_fmt_prefix must be known at compile time, or compilation will fail
 // (since this is a mistake). If fmt or level is not known at compile time, no
 // index entry will be made (since this can legitimately happen).
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1413,37 +1386,7 @@
 // @nr: the bit to set
 // @addr: the address to start counting from
 // @value: the value to assign
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1614,7 +1557,6 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Permission denied
 // Bad address
 // Device or resource busy
@@ -6185,80 +6127,250 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
+}
+
+const BUS_USB: i32 = 0x03i32;
+
+const ENOMEM: i32 = 12i32;
+
+const HID_BUS_ANY: i32 = 0xffffi32;
+
+macro_rules! HID_QUIRK_HAVE_SPECIAL_DRIVER {
+    () => {
+        BIT!(19i32)
+    };
+}
+
+macro_rules! HID_QUIRK_IGNORE_MOUSE {
+    () => {
+        BIT!(14i32)
+    };
+}
+
+macro_rules! HID_QUIRK_IGNORE {
+    () => {
+        BIT!(2i32)
+    };
+}
+
+macro_rules! HID_QUIRK_NO_IGNORE {
+    () => {
+        BIT!(30i32)
+    };
+}
+
+macro_rules! HID_QUIRK_NO_INIT_REPORTS {
+    () => {
+        BIT!(29i32)
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
+
+const SIZE_MAX: u64 = !(0i32 as u64);
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
+const USB_DEVICE_ID_ATMEL_V_USB: i32 = 0x05dfi32;
+
+const USB_DEVICE_ID_CODEMERCS_IOW_FIRST: i32 = 0x1500i32;
+
+const USB_DEVICE_ID_CODEMERCS_IOW_LAST: i32 = 0x15ffi32;
+
+const USB_DEVICE_ID_HANWANG_TABLET_FIRST: i32 = 0x5000i32;
+
+const USB_DEVICE_ID_HANWANG_TABLET_LAST: i32 = 0x8fffi32;
+
+const USB_DEVICE_ID_JESS_YUREX: i32 = 0x1010i32;
+
+const USB_DEVICE_ID_JIELI_SDK_4155: i32 = 0x4155i32;
+
+const USB_DEVICE_ID_LOGITECH_AUDIOHUB: i32 = 0x0a0ei32;
+
+const USB_DEVICE_ID_LOGITECH_HARMONY_FIRST: i32 = 0xc110i32;
+
+const USB_DEVICE_ID_LOGITECH_HARMONY_LAST: i32 = 0xc14fi32;
+
+const USB_DEVICE_ID_NCR_FIRST: i32 = 0x0300i32;
+
+const USB_DEVICE_ID_NCR_LAST: i32 = 0x03ffi32;
+
+const USB_DEVICE_ID_SOUNDGRAPH_IMON_FIRST: i32 = 0x0034i32;
+
+const USB_DEVICE_ID_SOUNDGRAPH_IMON_LAST: i32 = 0x0046i32;
+
+const USB_DEVICE_ID_VELLEMAN_K8055_FIRST: i32 = 0x5500i32;
+
+const USB_DEVICE_ID_VELLEMAN_K8055_LAST: i32 = 0x5503i32;
+
+const USB_DEVICE_ID_VELLEMAN_K8061_FIRST: i32 = 0x8061i32;
+
+const USB_DEVICE_ID_VELLEMAN_K8061_LAST: i32 = 0x8068i32;
+
+const USB_VENDOR_ID_JABRA: i32 = 0x0b0ei32;
+
+const USB_VENDOR_ID_NCR: i32 = 0x0404i32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -6268,36 +6380,61 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
-macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+macro_rules! __native_word__2 {
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -6310,21 +6447,15 @@ ____or!()
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -6337,17 +6468,19 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -6357,43 +6490,47 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__67 {
-($ptr:expr) => {
-{
-let mut __v: *mut quirks_list_struct;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__144!() as isize)) }) as *mut ()) as *mut quirks_list_struct;
-__v
-}
-};
+macro_rules! container_of__33 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut quirks_list_struct;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__144!() as isize)) as *mut ())
+                    as *mut quirks_list_struct
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
 /// @ptr:	the &struct list_head pointer.
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__23 {
-($ptr:expr) => {
-container_of__67!($ptr)
-};
+macro_rules! list_entry__32 {
+    ($ptr:expr) => {
+        container_of__33!($ptr)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -6401,9 +6538,12 @@ container_of__67!($ptr)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -6412,38 +6552,86 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const lis
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__16 {
-($ptr:expr) => {
-list_entry__23!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__15 {
+    ($ptr:expr) => {
+        unsafe { list_entry__32!((*$ptr).next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__13 {
-($pos:expr, $member:ident) => {
-list_entry__23!(unsafe { (*$pos).$member.next })
-};
+macro_rules! list_next_entry__11 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__32!((*$pos).$member.next) }
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
 }
 
 macro_rules! offsetof__144 {
-() => {
-core::mem::offset_of!(quirks_list_struct, node) as u64
-};
+    () => {
+        core::mem::offset_of!(quirks_list_struct, node) as u64
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
     static mut kstat: kernel_stat;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
@@ -6468,7 +6656,10 @@ unsafe extern "C" {
     fn __compiletime_assert_395();
     fn __compiletime_assert_416();
     fn hid_match_one_id(arg0: *const hid_device, arg1: *const hid_device_id) -> bool;
-    fn hid_match_id(arg0: *const hid_device, arg1: *const hid_device_id) -> *const hid_device_id;
+    fn hid_match_id(
+        arg0: *const hid_device,
+        arg1: *const hid_device_id,
+    ) -> *const hid_device_id;
 }
 
 unsafe extern "llvm-intrinsic" {
@@ -6480,24 +6671,33 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
+impl __SlateRecord_types_h_188 {
+    const ZERO: Self = Self {
+        counter: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
+impl __SlateRecord_types_h_195 {
+    const ZERO: Self = Self {
+        counter: 0i64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6506,13 +6706,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6521,7 +6719,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -6529,17 +6726,15 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -6562,11 +6757,11 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
@@ -6576,16 +6771,20 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
 
+impl qspinlock {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_qspinlock_types_h_15::ZERO,
+    };
+}
 
 // Bitfields in the atomic value:
 //
@@ -6603,63 +6802,59 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
+impl __SlateRecord_qspinlock_types_h_15 {
+    const ZERO: Self = Self {
+        val: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6667,6 +6862,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
+impl raw_spinlock {
+    const ZERO: Self = Self {
+        raw_lock: qspinlock::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6674,12 +6874,11 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6691,13 +6890,11 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct cacheline_padding {
     x: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6707,7 +6904,6 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct orc_entry {
@@ -6715,7 +6911,6 @@ struct orc_entry {
     bp_offset: i16,
     __slate_bits_0: __slate_bits::__SlateBits93U0,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -6725,20 +6920,17 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits94U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -6766,13 +6958,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -6781,13 +6971,11 @@ struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -6800,107 +6988,88 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 // LIST_HEAD - definition of a &struct list_head with initialization values
 // @name: name of the list_head
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_18() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_18() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 fn list_add_tail(new: *mut list_head, head: *mut list_head) {
-__list_add(new, unsafe { (*head).prev }, head);
+    __list_add(new, unsafe { (*head).prev }, head);
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_21() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_21() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).next = ((256i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).next = (((0x100i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 fn list_replace(old: *mut list_head, new: *mut list_head) {
-unsafe {
-(*new).next = (*old).next;
-}
-unsafe {
-(*(*new).next).prev = new;
-}
-unsafe {
-(*new).prev = (*old).prev;
-}
-unsafe {
-(*(*new).prev).next = new;
-}
+    unsafe {
+        (*new).next = (*old).next;
+        (*(*new).next).prev = new;
+        (*new).prev = (*old).prev;
+        (*(*new).prev).next = new;
+    }
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -6917,80 +7086,89 @@ fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
 // @member:	the name of the list_head within the struct.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_57() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_57() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -7000,12 +7178,9 @@ struct range {
     end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7030,13 +7205,11 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7044,14 +7217,12 @@ struct llist_node {
     next: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7062,14 +7233,12 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7078,12 +7247,9 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7093,7 +7259,6 @@ struct restart_block {
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_29 {
@@ -7101,7 +7266,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7114,7 +7278,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -7124,14 +7287,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7142,7 +7303,6 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_info {
@@ -7152,7 +7312,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7160,20 +7319,17 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7182,7 +7338,6 @@ struct hlist_nulls_node {
     pprev: *mut *mut hlist_nulls_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -7190,29 +7345,39 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
 
+impl optimistic_spin_queue {
+    const ZERO: Self = Self {
+        tail: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
+impl mutex {
+    const ZERO: Self = Self {
+        owner: __SlateRecord_types_h_195::ZERO,
+        wait_lock: raw_spinlock::ZERO,
+        osq: optimistic_spin_queue::ZERO,
+        first_waiter: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7220,13 +7385,11 @@ struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7235,14 +7398,12 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7252,7 +7413,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -7261,20 +7421,17 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7284,7 +7441,6 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -7293,13 +7449,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7307,7 +7461,6 @@ struct rb_root_cached {
     rb_root: rb_root,
     rb_leftmost: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7320,18 +7473,13 @@ struct futex_sched_data {
     state: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7341,10 +7489,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7354,19 +7501,15 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7375,13 +7518,11 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7389,12 +7530,9 @@ struct sysv_shm {
     shm_clist: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7404,13 +7542,11 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7418,7 +7554,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7434,7 +7569,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -7444,21 +7578,17 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7467,12 +7597,9 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7482,13 +7609,11 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7496,7 +7621,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7510,21 +7634,18 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7532,7 +7653,6 @@ struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7543,7 +7663,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -7551,7 +7670,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7563,14 +7681,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7582,7 +7698,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -7591,14 +7706,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7608,14 +7721,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7625,33 +7736,29 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7661,7 +7768,6 @@ struct syscall_user_dispatch {
     len: u64,
     on_dispatch: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7675,14 +7781,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7692,7 +7796,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -7700,7 +7803,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7710,22 +7812,19 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7734,12 +7833,9 @@ struct rseq_ids {
     node_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7751,12 +7847,9 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7766,14 +7859,12 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7784,14 +7875,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7801,14 +7890,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7817,13 +7904,11 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7832,14 +7917,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7858,20 +7941,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7881,7 +7961,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -7889,16 +7968,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -7949,7 +8026,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -7962,14 +8038,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7978,48 +8052,33 @@ struct load_weight {
     inv_weight: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8035,24 +8094,17 @@ struct sched_avg {
     util_est: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8084,42 +8136,29 @@ struct sched_statistics {
     nr_wakeups_affine_attempts: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8152,7 +8191,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -8164,7 +8202,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8186,7 +8223,6 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
@@ -8194,24 +8230,17 @@ union rcu_special {
     s: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -8221,19 +8250,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8352,16 +8377,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -8445,7 +8470,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
@@ -8472,7 +8496,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -8487,14 +8510,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -8616,9 +8637,7 @@ struct rcu_gp_seq {
 // This is a simple wrapper around rcu_dereference_check().
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -8631,7 +8650,6 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -8641,17 +8659,15 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8660,14 +8676,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8676,12 +8690,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8693,14 +8704,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8709,28 +8718,21 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8739,21 +8741,18 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8764,12 +8763,9 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8778,7 +8774,6 @@ struct rcu_work {
     rcu: callback_head,
     wq: *mut workqueue_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8791,21 +8786,18 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8829,12 +8821,9 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8847,7 +8836,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8870,14 +8858,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8889,7 +8876,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe {
@@ -8899,7 +8885,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -8908,12 +8893,9 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8922,7 +8904,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8940,14 +8921,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8964,13 +8943,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8981,12 +8958,11 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -8994,36 +8970,31 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9031,7 +9002,6 @@ union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9041,7 +9011,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -9050,14 +9019,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9066,13 +9033,11 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9083,13 +9048,11 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9098,14 +9061,12 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
     autask: arch_uprobe_task,
     vaddr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9114,18 +9075,13 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9134,7 +9090,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9145,21 +9100,17 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits396U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9170,13 +9121,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9193,7 +9143,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -9203,21 +9153,17 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9229,7 +9175,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -9238,7 +9183,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9249,14 +9193,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9265,22 +9207,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9289,14 +9227,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9304,7 +9240,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -9317,14 +9252,13 @@ struct mm_struct {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits427U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9333,19 +9267,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9355,14 +9287,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9371,7 +9301,6 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -9379,15 +9308,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9396,17 +9323,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9415,18 +9340,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9435,14 +9358,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9452,14 +9373,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9472,12 +9391,9 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -9485,145 +9401,158 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 #[repr(C)]
@@ -9634,7 +9563,6 @@ union __SlateRecord_mm_types_h_830 {
     map_kernel: __SlateRecord_mm_types_h_841,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_831 {
@@ -9644,14 +9572,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9661,7 +9587,6 @@ struct __SlateRecord_mm_types_h_841 {
     nr_pages: u64,
     pgoff: u64,
 }
-
 
 // __alloc_objs - Allocate objects of a given type using
 // @KMALLOC: which size-based kmalloc wrapper to allocate with.
@@ -9679,7 +9604,7 @@ struct __SlateRecord_mm_types_h_841 {
 // on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
@@ -9692,7 +9617,6 @@ struct hid_device_id {
     driver_data: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_id {
@@ -9702,14 +9626,12 @@ struct input_id {
     version: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_926 {
     __slate_anon_0: __SlateRecord_mm_types_h_927,
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9718,20 +9640,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9739,7 +9657,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9752,18 +9669,13 @@ struct input_absinfo {
     resolution: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9776,11 +9688,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -9792,7 +9704,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -9813,47 +9725,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9865,7 +9770,6 @@ struct input_keymap_entry {
     scancode: [u8; 32],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_replay {
@@ -9873,18 +9777,13 @@ struct ff_replay {
     delay: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9892,7 +9791,6 @@ struct ff_trigger {
     button: u16,
     interval: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9903,12 +9801,9 @@ struct ff_envelope {
     fade_level: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9917,7 +9812,6 @@ struct ff_constant_effect {
     envelope: ff_envelope,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_ramp_effect {
@@ -9925,7 +9819,6 @@ struct ff_ramp_effect {
     end_level: i16,
     envelope: ff_envelope,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9937,7 +9830,6 @@ struct ff_condition_effect {
     deadband: u16,
     center: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9952,14 +9844,12 @@ struct ff_periodic_effect {
     custom_data: *mut i16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_rumble_effect {
     strong_magnitude: u16,
     weak_magnitude: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9972,7 +9862,6 @@ struct ff_haptic_effect {
     retrigger_period: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_effect {
@@ -9984,7 +9873,6 @@ struct ff_effect {
     u: __SlateRecord_input_h_480,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xarray {
@@ -9992,7 +9880,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -10003,7 +9890,6 @@ struct idr {
     idr_base: u32,
     idr_next: u32,
 }
-
 
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
@@ -10017,13 +9903,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10034,12 +9918,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -10053,7 +9936,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10071,7 +9953,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits469U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10091,7 +9972,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -10103,7 +9983,6 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_input_h_480 {
@@ -10114,7 +9993,6 @@ union __SlateRecord_input_h_480 {
     rumble: ff_rumble_effect,
     haptic: ff_haptic_effect,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10128,8 +10006,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -10148,14 +10026,12 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10167,7 +10043,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10182,14 +10057,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -10205,7 +10078,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits471U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -10214,9 +10086,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10228,30 +10099,21 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10261,12 +10123,9 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10277,13 +10136,11 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10313,14 +10170,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10329,7 +10184,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10348,8 +10202,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits496U2,
     links_count: u32,
     request: u32,
@@ -10367,12 +10221,9 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits496U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10385,7 +10236,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10414,7 +10264,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -10428,18 +10277,16 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10454,14 +10301,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10470,14 +10315,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10493,14 +10336,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10509,23 +10350,20 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10534,14 +10372,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10554,12 +10390,9 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10570,7 +10403,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10585,15 +10417,12 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10603,27 +10432,22 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fwnode_handle {
-}
-
+struct fwnode_handle {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10632,13 +10456,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -10650,13 +10472,11 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10665,7 +10485,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -10673,7 +10492,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10685,14 +10503,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10704,14 +10520,12 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10720,7 +10534,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10733,8 +10546,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -10745,12 +10558,9 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10758,22 +10568,20 @@ struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10782,14 +10590,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10802,19 +10608,18 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -10834,7 +10639,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -10847,14 +10651,12 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10870,24 +10672,26 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -10898,7 +10702,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10912,7 +10715,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -10920,33 +10722,25 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10954,12 +10748,9 @@ struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10968,15 +10759,13 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10985,7 +10774,6 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
@@ -10993,12 +10781,11 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -11013,7 +10800,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits279U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -11063,21 +10850,23 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_395() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_395() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
@@ -11087,12 +10876,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11101,14 +10887,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11120,14 +10904,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11136,9 +10918,8 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -11148,12 +10929,9 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11164,7 +10942,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pid_h_62 {
@@ -11174,7 +10951,6 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -11182,16 +10958,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11199,7 +10973,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11215,7 +10988,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -11230,7 +11002,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -11240,7 +11011,7 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
@@ -11248,12 +11019,9 @@ struct dquot {
     dq_dqb: mem_dqblk,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11268,12 +11036,9 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11286,11 +11051,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11313,7 +11077,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -11329,14 +11092,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11351,15 +11112,13 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11377,7 +11136,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -11386,7 +11144,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11398,7 +11155,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -11408,7 +11164,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11443,7 +11198,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -11464,7 +11218,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -11485,7 +11239,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -11494,7 +11248,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -11515,7 +11269,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -11526,14 +11279,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -11542,7 +11293,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11565,7 +11315,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -11586,14 +11335,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11603,7 +11350,6 @@ struct semaphore {
     first_waiter: *mut semaphore_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct delayed_call {
@@ -11611,51 +11357,37 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11666,42 +11398,39 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_416() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_416() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -11709,10 +11438,9 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11721,14 +11449,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -11755,7 +11481,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11770,7 +11495,6 @@ struct kiocb {
     ki_waitq: *mut wait_page_queue,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
@@ -11778,14 +11502,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11810,12 +11532,9 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11823,7 +11542,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11834,7 +11552,6 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -11842,7 +11559,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -11853,12 +11570,9 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct semaphore_waiter {
-}
-
+struct semaphore_waiter {}
 
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
@@ -11867,12 +11581,9 @@ struct inode_state_flags {
     __state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11882,8 +11593,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -11914,12 +11625,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -11930,7 +11641,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -11940,11 +11650,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11957,7 +11666,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11980,21 +11688,16 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 // Multigrain timestamps
 //
@@ -12012,58 +11715,43 @@ struct dir_context {
     dt_flags_mask: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12104,12 +11792,9 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
@@ -12142,7 +11827,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -12177,14 +11861,12 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_790 {
     i_nlink: u32,
     __i_nlink: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12193,7 +11875,6 @@ union __SlateRecord_fs_h_834 {
     i_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_846 {
@@ -12201,12 +11882,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12214,7 +11892,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12225,12 +11902,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12239,13 +11913,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12254,14 +11926,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12272,18 +11942,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12293,12 +11958,9 @@ struct compat_robust_list_head {
     list_op_pending: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12322,7 +11984,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -12334,7 +11995,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -12343,7 +12003,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12357,14 +12016,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12373,7 +12030,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12385,13 +12041,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12399,7 +12053,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12410,7 +12063,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -12420,7 +12072,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12433,12 +12084,9 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12446,7 +12094,6 @@ struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12457,7 +12104,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12467,7 +12113,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -12529,39 +12174,28 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12572,6 +12206,14 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
+impl acpi_device_id {
+    const ZERO: Self = Self {
+        id: [0u8; 16],
+        driver_data: 0u64,
+        cls: 0u32,
+        cls_msk: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12582,19 +12224,15 @@ struct of_device_id {
     data: *const (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12621,36 +12259,25 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12658,11 +12285,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12671,7 +12297,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12682,7 +12307,6 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -12690,18 +12314,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12710,12 +12329,9 @@ struct dev_msi_info {
     data: *mut msi_device_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct input_dev_poller {
-}
-
+struct input_dev_poller {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12726,7 +12342,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12771,7 +12386,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -12796,12 +12410,9 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits493U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct input_mt {
-}
-
+struct input_mt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12824,7 +12435,6 @@ struct input_device_id {
     driver_info: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_value {
@@ -12832,7 +12442,6 @@ struct input_value {
     code: u16,
     value: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12889,14 +12498,12 @@ struct input_dev {
     ready: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12905,12 +12512,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12932,7 +12536,6 @@ struct input_handler {
     node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_h_754 {
@@ -12943,14 +12546,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12964,7 +12565,6 @@ struct input_handle {
     d_node: list_head,
     h_node: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12984,7 +12584,6 @@ struct ff_device {
     effect_owners: [*mut file; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vmem_altmap {
@@ -12996,7 +12595,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -13006,43 +12604,31 @@ struct dev_pagemap_ops {
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13059,14 +12645,12 @@ struct dev_pagemap {
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_user_namespace_h_26 {
     __slate_anon_0: __SlateRecord_user_namespace_h_27,
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13075,7 +12659,6 @@ struct __SlateRecord_user_namespace_h_27 {
     nr_extents: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_31 {
@@ -13083,12 +12666,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -13106,7 +12686,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13128,7 +12707,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -13261,7 +12839,6 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_file {
@@ -13279,7 +12856,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -13289,14 +12865,12 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_root {
     ns_rb: rb_root,
     ns_list_head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13305,24 +12879,20 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13335,7 +12905,6 @@ struct ns_common {
     __slate_anon_5: ns_tree,
     ns_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13351,7 +12920,6 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_extent {
@@ -13360,13 +12928,11 @@ struct uid_gid_extent {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13375,7 +12941,6 @@ union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_645 {
@@ -13383,12 +12948,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13397,7 +12959,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -13405,12 +12966,9 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13420,8 +12978,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -13437,43 +12995,33 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_pin {
-}
-
+struct fs_pin {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13482,24 +13030,17 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13509,7 +13050,6 @@ struct cgroup_file {
     notify_timer: timer_list,
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13523,7 +13063,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -13533,7 +13073,6 @@ struct cgroup_subsys_state {
     kill_finish_work: work_struct,
     rstat_flush_next: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13562,14 +13101,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13580,7 +13117,6 @@ struct css_rstat_cpu {
     owner: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_rstat_base_cpu {
@@ -13590,7 +13126,6 @@ struct cgroup_rstat_base_cpu {
     subtree_bstat: cgroup_base_stat,
     last_subtree_bstat: cgroup_base_stat,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13603,7 +13138,6 @@ struct cgroup_freezer_state {
     freeze_start_nsec: u64,
     frozen_nsec: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13649,7 +13183,6 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_root {
@@ -13658,19 +13191,47 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const HID_TYPE_USBMOUSE: u32 = 1;
+
+const HID_TYPE_USBNONE: u32 = 2;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -13814,30 +13375,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits94U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits113U0 {
@@ -13950,18 +13490,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits93U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits396U0 {
@@ -13969,6 +13500,102 @@ mod __slate_bits {
         pub hide_from_rmap_until_complete: bool,
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
+    }
+}
+
+impl __slate_bits::__SlateBits94U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits93U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
     }
 }
 
@@ -13997,7 +13624,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14035,7 +13661,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_namespace {
@@ -14045,7 +13670,6 @@ struct cgroup_namespace {
     root_cset: *mut css_set,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fprop_local_percpu {
@@ -14053,7 +13677,6 @@ struct fprop_local_percpu {
     period: u32,
     lock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14066,7 +13689,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -14085,7 +13708,6 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct backing_dev_info {
@@ -14099,7 +13721,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -14110,7 +13732,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -14118,7 +13739,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14129,10 +13749,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -14140,14 +13760,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14157,7 +13776,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14173,7 +13791,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xattr_handler {
@@ -14185,8 +13802,14 @@ struct xattr_handler {
     set: Option<unsafe extern "C" fn(*const xattr_handler, *mut mnt_idmap, *mut dentry, *mut inode, *const u8, *const (), u64, i32) -> i32>,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_hid_ignore: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hid_quirks_init: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hid_quirks_exit: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hid_lookup_quirk: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym hid_ignore, sym hid_quirks_init, sym hid_quirks_exit, sym hid_lookup_quirk, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_hid_ignore: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hid_quirks_init: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hid_quirks_exit: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hid_lookup_quirk: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym hid_ignore,
+    sym hid_quirks_init,
+    sym hid_quirks_exit,
+    sym hid_lookup_quirk,
+    options(att_syntax),
+);
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -14211,7 +13834,6 @@ struct pid_namespace {
     work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_collection {
@@ -14220,7 +13842,6 @@ struct hid_collection {
     usage: u32,
     level: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14237,7 +13858,6 @@ struct hid_usage {
     hat_dir: i16,
     wheel_accumulated: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14269,7 +13889,6 @@ struct hid_field {
     slot_idx: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_field_entry {
@@ -14278,7 +13897,6 @@ struct hid_field_entry {
     index: u32,
     priority: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14298,7 +13916,6 @@ struct hid_report {
     tool: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_report_enum {
@@ -14306,7 +13923,6 @@ struct hid_report_enum {
     report_list: list_head,
     report_id_hash: [*mut hid_report; 256],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14319,7 +13935,6 @@ struct hid_input {
     application: u32,
     registered: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14379,13 +13994,11 @@ struct hid_device {
     id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_report_id {
     report_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14394,7 +14007,6 @@ struct hid_usage_id {
     usage_type: u32,
     usage_code: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14424,7 +14036,6 @@ struct hid_driver {
     driver: device_driver,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hid_ll_driver {
@@ -14443,1643 +14054,1844 @@ struct hid_ll_driver {
     max_buffer_size: u32,
 }
 
-
-static elan_acpi_id: __SlateAlign16<[acpi_device_id; 53]> = __SlateAlign16([{
-let mut __t0: acpi_device_id = unsafe { core::mem::zeroed() };
-__t0.id = [69u8, 76u8, 65u8, 78u8, 48u8, 48u8, 48u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t0.driver_data = 0u64;
-__t0
-}, {
-let mut __t1: acpi_device_id = unsafe { core::mem::zeroed() };
-__t1.id = [69u8, 76u8, 65u8, 78u8, 48u8, 49u8, 48u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t1.driver_data = 0u64;
-__t1
-}, {
-let mut __t2: acpi_device_id = unsafe { core::mem::zeroed() };
-__t2.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t2.driver_data = 0u64;
-__t2
-}, {
-let mut __t3: acpi_device_id = unsafe { core::mem::zeroed() };
-__t3.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t3.driver_data = 0u64;
-__t3
-}, {
-let mut __t4: acpi_device_id = unsafe { core::mem::zeroed() };
-__t4.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t4.driver_data = 0u64;
-__t4
-}, {
-let mut __t5: acpi_device_id = unsafe { core::mem::zeroed() };
-__t5.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 51u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t5.driver_data = 0u64;
-__t5
-}, {
-let mut __t6: acpi_device_id = unsafe { core::mem::zeroed() };
-__t6.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 52u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t6.driver_data = 0u64;
-__t6
-}, {
-let mut __t7: acpi_device_id = unsafe { core::mem::zeroed() };
-__t7.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t7.driver_data = 0u64;
-__t7
-}, {
-let mut __t8: acpi_device_id = unsafe { core::mem::zeroed() };
-__t8.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 54u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t8.driver_data = 0u64;
-__t8
-}, {
-let mut __t9: acpi_device_id = unsafe { core::mem::zeroed() };
-__t9.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 55u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t9.driver_data = 0u64;
-__t9
-}, {
-let mut __t10: acpi_device_id = unsafe { core::mem::zeroed() };
-__t10.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 56u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t10.driver_data = 0u64;
-__t10
-}, {
-let mut __t11: acpi_device_id = unsafe { core::mem::zeroed() };
-__t11.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 57u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t11.driver_data = 0u64;
-__t11
-}, {
-let mut __t12: acpi_device_id = unsafe { core::mem::zeroed() };
-__t12.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 66u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t12.driver_data = 0u64;
-__t12
-}, {
-let mut __t13: acpi_device_id = unsafe { core::mem::zeroed() };
-__t13.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 67u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t13.driver_data = 0u64;
-__t13
-}, {
-let mut __t14: acpi_device_id = unsafe { core::mem::zeroed() };
-__t14.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 48u8, 70u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t14.driver_data = 0u64;
-__t14
-}, {
-let mut __t15: acpi_device_id = unsafe { core::mem::zeroed() };
-__t15.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t15.driver_data = 0u64;
-__t15
-}, {
-let mut __t16: acpi_device_id = unsafe { core::mem::zeroed() };
-__t16.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t16.driver_data = 0u64;
-__t16
-}, {
-let mut __t17: acpi_device_id = unsafe { core::mem::zeroed() };
-__t17.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t17.driver_data = 0u64;
-__t17
-}, {
-let mut __t18: acpi_device_id = unsafe { core::mem::zeroed() };
-__t18.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t18.driver_data = 0u64;
-__t18
-}, {
-let mut __t19: acpi_device_id = unsafe { core::mem::zeroed() };
-__t19.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 54u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t19.driver_data = 0u64;
-__t19
-}, {
-let mut __t20: acpi_device_id = unsafe { core::mem::zeroed() };
-__t20.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 55u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t20.driver_data = 0u64;
-__t20
-}, {
-let mut __t21: acpi_device_id = unsafe { core::mem::zeroed() };
-__t21.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 56u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t21.driver_data = 0u64;
-__t21
-}, {
-let mut __t22: acpi_device_id = unsafe { core::mem::zeroed() };
-__t22.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 57u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t22.driver_data = 0u64;
-__t22
-}, {
-let mut __t23: acpi_device_id = unsafe { core::mem::zeroed() };
-__t23.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t23.driver_data = 0u64;
-__t23
-}, {
-let mut __t24: acpi_device_id = unsafe { core::mem::zeroed() };
-__t24.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 67u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t24.driver_data = 0u64;
-__t24
-}, {
-let mut __t25: acpi_device_id = unsafe { core::mem::zeroed() };
-__t25.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 68u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t25.driver_data = 0u64;
-__t25
-}, {
-let mut __t26: acpi_device_id = unsafe { core::mem::zeroed() };
-__t26.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 69u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t26.driver_data = 0u64;
-__t26
-}, {
-let mut __t27: acpi_device_id = unsafe { core::mem::zeroed() };
-__t27.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 49u8, 70u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t27.driver_data = 0u64;
-__t27
-}, {
-let mut __t28: acpi_device_id = unsafe { core::mem::zeroed() };
-__t28.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t28.driver_data = 0u64;
-__t28
-}, {
-let mut __t29: acpi_device_id = unsafe { core::mem::zeroed() };
-__t29.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t29.driver_data = 0u64;
-__t29
-}, {
-let mut __t30: acpi_device_id = unsafe { core::mem::zeroed() };
-__t30.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t30.driver_data = 0u64;
-__t30
-}, {
-let mut __t31: acpi_device_id = unsafe { core::mem::zeroed() };
-__t31.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 51u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t31.driver_data = 0u64;
-__t31
-}, {
-let mut __t32: acpi_device_id = unsafe { core::mem::zeroed() };
-__t32.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 52u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t32.driver_data = 0u64;
-__t32
-}, {
-let mut __t33: acpi_device_id = unsafe { core::mem::zeroed() };
-__t33.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t33.driver_data = 0u64;
-__t33
-}, {
-let mut __t34: acpi_device_id = unsafe { core::mem::zeroed() };
-__t34.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 54u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t34.driver_data = 0u64;
-__t34
-}, {
-let mut __t35: acpi_device_id = unsafe { core::mem::zeroed() };
-__t35.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 55u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t35.driver_data = 0u64;
-__t35
-}, {
-let mut __t36: acpi_device_id = unsafe { core::mem::zeroed() };
-__t36.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 56u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t36.driver_data = 0u64;
-__t36
-}, {
-let mut __t37: acpi_device_id = unsafe { core::mem::zeroed() };
-__t37.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 57u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t37.driver_data = 0u64;
-__t37
-}, {
-let mut __t38: acpi_device_id = unsafe { core::mem::zeroed() };
-__t38.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t38.driver_data = 0u64;
-__t38
-}, {
-let mut __t39: acpi_device_id = unsafe { core::mem::zeroed() };
-__t39.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 66u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t39.driver_data = 0u64;
-__t39
-}, {
-let mut __t40: acpi_device_id = unsafe { core::mem::zeroed() };
-__t40.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 67u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t40.driver_data = 0u64;
-__t40
-}, {
-let mut __t41: acpi_device_id = unsafe { core::mem::zeroed() };
-__t41.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 68u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t41.driver_data = 0u64;
-__t41
-}, {
-let mut __t42: acpi_device_id = unsafe { core::mem::zeroed() };
-__t42.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 69u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t42.driver_data = 0u64;
-__t42
-}, {
-let mut __t43: acpi_device_id = unsafe { core::mem::zeroed() };
-__t43.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 50u8, 70u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t43.driver_data = 0u64;
-__t43
-}, {
-let mut __t44: acpi_device_id = unsafe { core::mem::zeroed() };
-__t44.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 51u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t44.driver_data = 0u64;
-__t44
-}, {
-let mut __t45: acpi_device_id = unsafe { core::mem::zeroed() };
-__t45.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 51u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t45.driver_data = 0u64;
-__t45
-}, {
-let mut __t46: acpi_device_id = unsafe { core::mem::zeroed() };
-__t46.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 51u8, 51u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t46.driver_data = 0u64;
-__t46
-}, {
-let mut __t47: acpi_device_id = unsafe { core::mem::zeroed() };
-__t47.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 51u8, 52u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t47.driver_data = 0u64;
-__t47
-}, {
-let mut __t48: acpi_device_id = unsafe { core::mem::zeroed() };
-__t48.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 51u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t48.driver_data = 0u64;
-__t48
-}, {
-let mut __t49: acpi_device_id = unsafe { core::mem::zeroed() };
-__t49.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 51u8, 54u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t49.driver_data = 0u64;
-__t49
-}, {
-let mut __t50: acpi_device_id = unsafe { core::mem::zeroed() };
-__t50.id = [69u8, 76u8, 65u8, 78u8, 48u8, 54u8, 51u8, 55u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t50.driver_data = 0u64;
-__t50
-}, {
-let mut __t51: acpi_device_id = unsafe { core::mem::zeroed() };
-__t51.id = [69u8, 76u8, 65u8, 78u8, 49u8, 48u8, 48u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t51.driver_data = 0u64;
-__t51
-}, {
-let mut __t52: acpi_device_id = unsafe { core::mem::zeroed() };
-__t52
-}]);
+static elan_acpi_id: __SlateAlign16<[acpi_device_id; 53]> = __SlateAlign16(
+    [
+        acpi_device_id {
+            id: *b"ELAN0000\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0100\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0600\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0601\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0602\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0603\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0604\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0605\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0606\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0607\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0608\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0609\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN060B\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN060C\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN060F\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0610\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0611\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0612\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0615\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0616\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0617\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0618\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0619\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN061A\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN061C\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN061D\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN061E\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN061F\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0620\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0621\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0622\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0623\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0624\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0625\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0626\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0627\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0628\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0629\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN062A\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN062B\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN062C\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN062D\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN062E\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN062F\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0631\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0632\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0633\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0634\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0635\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0636\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN0637\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"ELAN1000\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            ..acpi_device_id::ZERO
+        },
+    ],
+);
 
 // Alphabetically sorted by vendor then product.
-static hid_quirks: __SlateAlign16<[hid_device_id; 196]> = __SlateAlign16([{
-let mut __t0: hid_device_id = unsafe { core::mem::zeroed() };
-__t0.bus = 3u16;
-__t0.vendor = 11720u32;
-__t0.product = 24585u32;
-__t0.driver_data = 1024u64;
-__t0
-}, {
-let mut __t1: hid_device_id = unsafe { core::mem::zeroed() };
-__t1.bus = 3u16;
-__t1.vendor = 1750u32;
-__t1.product = 37u32;
-__t1.driver_data = 32u64;
-__t1
-}, {
-let mut __t2: hid_device_id = unsafe { core::mem::zeroed() };
-__t2.bus = 3u16;
-__t2.vendor = 1750u32;
-__t2.product = 38u32;
-__t2.driver_data = 32u64;
-__t2
-}, {
-let mut __t3: hid_device_id = unsafe { core::mem::zeroed() };
-__t3.bus = 3u16;
-__t3.vendor = 4703u32;
-__t3.product = 29957u32;
-__t3.driver_data = 1024u64;
-__t3
-}, {
-let mut __t4: hid_device_id = unsafe { core::mem::zeroed() };
-__t4.bus = 3u16;
-__t4.vendor = 4703u32;
-__t4.product = 29958u32;
-__t4.driver_data = 1024u64;
-__t4
-}, {
-let mut __t5: hid_device_id = unsafe { core::mem::zeroed() };
-__t5.bus = 3u16;
-__t5.vendor = 5540u32;
-__t5.product = 36886u32;
-__t5.driver_data = 268435456u64;
-__t5
-}, {
-let mut __t6: hid_device_id = unsafe { core::mem::zeroed() };
-__t6.bus = 3u16;
-__t6.vendor = 6700u32;
-__t6.product = 2u32;
-__t6.driver_data = 8u64;
-__t6
-}, {
-let mut __t7: hid_device_id = unsafe { core::mem::zeroed() };
-__t7.bus = 3u16;
-__t7.vendor = 2536u32;
-__t7.product = 49u32;
-__t7.driver_data = 536870912u64;
-__t7
-}, {
-let mut __t8: hid_device_id = unsafe { core::mem::zeroed() };
-__t8.bus = 3u16;
-__t8.vendor = 8209u32;
-__t8.product = 1813u32;
-__t8.driver_data = 536870912u64;
-__t8
-}, {
-let mut __t9: hid_device_id = unsafe { core::mem::zeroed() };
-__t9.bus = 3u16;
-__t9.vendor = 1075u32;
-__t9.product = 4353u32;
-__t9.driver_data = 32u64;
-__t9
-}, {
-let mut __t10: hid_device_id = unsafe { core::mem::zeroed() };
-__t10.bus = 3u16;
-__t10.vendor = 1131u32;
-__t10.product = 65296u32;
-__t10.driver_data = 1024u64;
-__t10
-}, {
-let mut __t11: hid_device_id = unsafe { core::mem::zeroed() };
-__t11.bus = 3u16;
-__t11.vendor = 1452u32;
-__t11.product = 591u32;
-__t11.driver_data = 1024u64;
-__t11
-}, {
-let mut __t12: hid_device_id = unsafe { core::mem::zeroed() };
-__t12.bus = 3u16;
-__t12.vendor = 1367u32;
-__t12.product = 8708u32;
-__t12.driver_data = 8u64;
-__t12
-}, {
-let mut __t13: hid_device_id = unsafe { core::mem::zeroed() };
-__t13.bus = 3u16;
-__t13.vendor = 1367u32;
-__t13.product = 8712u32;
-__t13.driver_data = 8u64;
-__t13
-}, {
-let mut __t14: hid_device_id = unsafe { core::mem::zeroed() };
-__t14.bus = 3u16;
-__t14.vendor = 1367u32;
-__t14.product = 8709u32;
-__t14.driver_data = 8u64;
-__t14
-}, {
-let mut __t15: hid_device_id = unsafe { core::mem::zeroed() };
-__t15.bus = 3u16;
-__t15.vendor = 1367u32;
-__t15.product = 8706u32;
-__t15.driver_data = 8u64;
-__t15
-}, {
-let mut __t16: hid_device_id = unsafe { core::mem::zeroed() };
-__t16.bus = 3u16;
-__t16.vendor = 1367u32;
-__t16.product = 8736u32;
-__t16.driver_data = 8u64;
-__t16
-}, {
-let mut __t17: hid_device_id = unsafe { core::mem::zeroed() };
-__t17.bus = 3u16;
-__t17.vendor = 1367u32;
-__t17.product = 8723u32;
-__t17.driver_data = 8u64;
-__t17
-}, {
-let mut __t18: hid_device_id = unsafe { core::mem::zeroed() };
-__t18.bus = 3u16;
-__t18.vendor = 1367u32;
-__t18.product = 32801u32;
-__t18.driver_data = 8u64;
-__t18
-}, {
-let mut __t19: hid_device_id = unsafe { core::mem::zeroed() };
-__t19.bus = 3u16;
-__t19.vendor = 1367u32;
-__t19.product = 8196u32;
-__t19.driver_data = 8u64;
-__t19
-}, {
-let mut __t20: hid_device_id = unsafe { core::mem::zeroed() };
-__t20.bus = 3u16;
-__t20.vendor = 8413u32;
-__t20.product = 20825u32;
-__t20.driver_data = 1024u64;
-__t20
-}, {
-let mut __t21: hid_device_id = unsafe { core::mem::zeroed() };
-__t21.bus = 3u16;
-__t21.vendor = 1266u32;
-__t21.product = 45469u32;
-__t21.driver_data = 64u64;
-__t21
-}, {
-let mut __t22: hid_device_id = unsafe { core::mem::zeroed() };
-__t22.bus = 3u16;
-__t22.vendor = 1266u32;
-__t22.product = 4179u32;
-__t22.driver_data = 1024u64;
-__t22
-}, {
-let mut __t23: hid_device_id = unsafe { core::mem::zeroed() };
-__t23.bus = 3u16;
-__t23.vendor = 1266u32;
-__t23.product = 2361u32;
-__t23.driver_data = 1024u64;
-__t23
-}, {
-let mut __t24: hid_device_id = unsafe { core::mem::zeroed() };
-__t24.bus = 3u16;
-__t24.vendor = 1266u32;
-__t24.product = 1560u32;
-__t24.driver_data = 64u64;
-__t24
-}, {
-let mut __t25: hid_device_id = unsafe { core::mem::zeroed() };
-__t25.bus = 3u16;
-__t25.vendor = 1534u32;
-__t25.product = 20u32;
-__t25.driver_data = 32u64;
-__t25
-}, {
-let mut __t26: hid_device_id = unsafe { core::mem::zeroed() };
-__t26.bus = 3u16;
-__t26.vendor = 1678u32;
-__t26.product = 211u32;
-__t26.driver_data = 8u64;
-__t26
-}, {
-let mut __t27: hid_device_id = unsafe { core::mem::zeroed() };
-__t27.bus = 3u16;
-__t27.vendor = 1678u32;
-__t27.product = 28u32;
-__t27.driver_data = 8u64;
-__t27
-}, {
-let mut __t28: hid_device_id = unsafe { core::mem::zeroed() };
-__t28.bus = 3u16;
-__t28.vendor = 1678u32;
-__t28.product = 244u32;
-__t28.driver_data = 8u64;
-__t28
-}, {
-let mut __t29: hid_device_id = unsafe { core::mem::zeroed() };
-__t29.bus = 3u16;
-__t29.vendor = 1678u32;
-__t29.product = 243u32;
-__t29.driver_data = 8u64;
-__t29
-}, {
-let mut __t30: hid_device_id = unsafe { core::mem::zeroed() };
-__t30.bus = 3u16;
-__t30.vendor = 1678u32;
-__t30.product = 81u32;
-__t30.driver_data = 8u64;
-__t30
-}, {
-let mut __t31: hid_device_id = unsafe { core::mem::zeroed() };
-__t31.bus = 3u16;
-__t31.vendor = 1678u32;
-__t31.product = 255u32;
-__t31.driver_data = 8u64;
-__t31
-}, {
-let mut __t32: hid_device_id = unsafe { core::mem::zeroed() };
-__t32.bus = 3u16;
-__t32.vendor = 1678u32;
-__t32.product = 242u32;
-__t32.driver_data = 8u64;
-__t32
-}, {
-let mut __t33: hid_device_id = unsafe { core::mem::zeroed() };
-__t33.bus = 3u16;
-__t33.vendor = 1678u32;
-__t33.product = 241u32;
-__t33.driver_data = 8u64;
-__t33
-}, {
-let mut __t34: hid_device_id = unsafe { core::mem::zeroed() };
-__t34.bus = 3u16;
-__t34.vendor = 9494u32;
-__t34.product = 439u32;
-__t34.driver_data = 1024u64;
-__t34
-}, {
-let mut __t35: hid_device_id = unsafe { core::mem::zeroed() };
-__t35.bus = 3u16;
-__t35.vendor = 6940u32;
-__t35.product = 6935u32;
-__t35.driver_data = 536870912u64;
-__t35
-}, {
-let mut __t36: hid_device_id = unsafe { core::mem::zeroed() };
-__t36.bus = 3u16;
-__t36.vendor = 6940u32;
-__t36.product = 6969u32;
-__t36.driver_data = 536871936u64;
-__t36
-}, {
-let mut __t37: hid_device_id = unsafe { core::mem::zeroed() };
-__t37.bus = 3u16;
-__t37.vendor = 6940u32;
-__t37.product = 6931u32;
-__t37.driver_data = 536870912u64;
-__t37
-}, {
-let mut __t38: hid_device_id = unsafe { core::mem::zeroed() };
-__t38.bus = 3u16;
-__t38.vendor = 6940u32;
-__t38.product = 6968u32;
-__t38.driver_data = 536871936u64;
-__t38
-}, {
-let mut __t39: hid_device_id = unsafe { core::mem::zeroed() };
-__t39.bus = 3u16;
-__t39.vendor = 6940u32;
-__t39.product = 6921u32;
-__t39.driver_data = 536870912u64;
-__t39
-}, {
-let mut __t40: hid_device_id = unsafe { core::mem::zeroed() };
-__t40.bus = 3u16;
-__t40.vendor = 6940u32;
-__t40.product = 6929u32;
-__t40.driver_data = 536871936u64;
-__t40
-}, {
-let mut __t41: hid_device_id = unsafe { core::mem::zeroed() };
-__t41.bus = 3u16;
-__t41.vendor = 6940u32;
-__t41.product = 6930u32;
-__t41.driver_data = 536870912u64;
-__t41
-}, {
-let mut __t42: hid_device_id = unsafe { core::mem::zeroed() };
-__t42.bus = 3u16;
-__t42.vendor = 6940u32;
-__t42.product = 6964u32;
-__t42.driver_data = 536871936u64;
-__t42
-}, {
-let mut __t43: hid_device_id = unsafe { core::mem::zeroed() };
-__t43.bus = 3u16;
-__t43.vendor = 6940u32;
-__t43.product = 6974u32;
-__t43.driver_data = 536871936u64;
-__t43
-}, {
-let mut __t44: hid_device_id = unsafe { core::mem::zeroed() };
-__t44.bus = 3u16;
-__t44.vendor = 6940u32;
-__t44.product = 6933u32;
-__t44.driver_data = 536871936u64;
-__t44
-}, {
-let mut __t45: hid_device_id = unsafe { core::mem::zeroed() };
-__t45.bus = 3u16;
-__t45.vendor = 1054u32;
-__t45.product = 12844u32;
-__t45.driver_data = 8u64;
-__t45
-}, {
-let mut __t46: hid_device_id = unsafe { core::mem::zeroed() };
-__t46.bus = 3u16;
-__t46.vendor = 16700u32;
-__t46.product = 12314u32;
-__t46.driver_data = 1024u64;
-__t46
-}, {
-let mut __t47: hid_device_id = unsafe { core::mem::zeroed() };
-__t47.bus = 3u16;
-__t47.vendor = 16700u32;
-__t47.product = 17667u32;
-__t47.driver_data = 1024u64;
-__t47
-}, {
-let mut __t48: hid_device_id = unsafe { core::mem::zeroed() };
-__t48.bus = 3u16;
-__t48.vendor = 3083u32;
-__t48.product = 24491u32;
-__t48.driver_data = 8u64;
-__t48
-}, {
-let mut __t49: hid_device_id = unsafe { core::mem::zeroed() };
-__t49.bus = 3u16;
-__t49.vendor = 10395u32;
-__t49.product = 2u32;
-__t49.driver_data = 64u64;
-__t49
-}, {
-let mut __t50: hid_device_id = unsafe { core::mem::zeroed() };
-__t50.bus = 3u16;
-__t50.vendor = 10395u32;
-__t50.product = 3u32;
-__t50.driver_data = 64u64;
-__t50
-}, {
-let mut __t51: hid_device_id = unsafe { core::mem::zeroed() };
-__t51.bus = 3u16;
-__t51.vendor = 121u32;
-__t51.product = 6u32;
-__t51.driver_data = 1048576u64;
-__t51
-}, {
-let mut __t52: hid_device_id = unsafe { core::mem::zeroed() };
-__t52.bus = 3u16;
-__t52.vendor = 121u32;
-__t52.product = 6147u32;
-__t52.driver_data = 64u64;
-__t52
-}, {
-let mut __t53: hid_device_id = unsafe { core::mem::zeroed() };
-__t53.bus = 3u16;
-__t53.vendor = 121u32;
-__t53.product = 6211u32;
-__t53.driver_data = 64u64;
-__t53
-}, {
-let mut __t54: hid_device_id = unsafe { core::mem::zeroed() };
-__t54.bus = 3u16;
-__t54.vendor = 121u32;
-__t54.product = 6214u32;
-__t54.driver_data = 64u64;
-__t54
-}, {
-let mut __t55: hid_device_id = unsafe { core::mem::zeroed() };
-__t55.bus = 3u16;
-__t55.vendor = 121u32;
-__t55.product = 6145u32;
-__t55.driver_data = 64u64;
-__t55
-}, {
-let mut __t56: hid_device_id = unsafe { core::mem::zeroed() };
-__t56.bus = 3u16;
-__t56.vendor = 121u32;
-__t56.product = 6144u32;
-__t56.driver_data = 64u64;
-__t56
-}, {
-let mut __t57: hid_device_id = unsafe { core::mem::zeroed() };
-__t57.bus = 3u16;
-__t57.vendor = 3823u32;
-__t57.product = 1u32;
-__t57.driver_data = 72u64;
-__t57
-}, {
-let mut __t58: hid_device_id = unsafe { core::mem::zeroed() };
-__t58.bus = 3u16;
-__t58.vendor = 11673u32;
-__t58.product = 41217u32;
-__t58.driver_data = 1024u64;
-__t58
-}, {
-let mut __t59: hid_device_id = unsafe { core::mem::zeroed() };
-__t59.bus = 3u16;
-__t59.vendor = 1267u32;
-__t59.product = 4294967295u32;
-__t59.driver_data = 1024u64;
-__t59
-}, {
-let mut __t60: hid_device_id = unsafe { core::mem::zeroed() };
-__t60.bus = 3u16;
-__t60.vendor = 1255u32;
-__t60.product = 32u32;
-__t60.driver_data = 8u64;
-__t60
-}, {
-let mut __t61: hid_device_id = unsafe { core::mem::zeroed() };
-__t61.bus = 3u16;
-__t61.vendor = 8198u32;
-__t61.product = 280u32;
-__t61.driver_data = 64u64;
-__t61
-}, {
-let mut __t62: hid_device_id = unsafe { core::mem::zeroed() };
-__t62.bus = 3u16;
-__t62.vendor = 8889u32;
-__t62.product = 10600u32;
-__t62.driver_data = 64u64;
-__t62
-}, {
-let mut __t63: hid_device_id = unsafe { core::mem::zeroed() };
-__t63.bus = 3u16;
-__t63.vendor = 8889u32;
-__t63.product = 6u32;
-__t63.driver_data = 64u64;
-__t63
-}, {
-let mut __t64: hid_device_id = unsafe { core::mem::zeroed() };
-__t64.bus = 3u16;
-__t64.vendor = 5242u32;
-__t64.product = 57406u32;
-__t64.driver_data = 536870912u64;
-__t64
-}, {
-let mut __t65: hid_device_id = unsafe { core::mem::zeroed() };
-__t65.bus = 3u16;
-__t65.vendor = 5538u32;
-__t65.product = 79u32;
-__t65.driver_data = 8u64;
-__t65
-}, {
-let mut __t66: hid_device_id = unsafe { core::mem::zeroed() };
-__t66.bus = 3u16;
-__t66.vendor = 1351u32;
-__t66.product = 28672u32;
-__t66.driver_data = 536870912u64;
-__t66
-}, {
-let mut __t67: hid_device_id = unsafe { core::mem::zeroed() };
-__t67.bus = 3u16;
-__t67.vendor = 3727u32;
-__t67.product = 12304u32;
-__t67.driver_data = 64u64;
-__t67
-}, {
-let mut __t68: hid_device_id = unsafe { core::mem::zeroed() };
-__t68.bus = 3u16;
-__t68.vendor = 3727u32;
-__t68.product = 12307u32;
-__t68.driver_data = 64u64;
-__t68
-}, {
-let mut __t69: hid_device_id = unsafe { core::mem::zeroed() };
-__t69.bus = 5u16;
-__t69.vendor = 10232u32;
-__t69.product = 3006u32;
-__t69.driver_data = 1048576u64;
-__t69
-}, {
-let mut __t70: hid_device_id = unsafe { core::mem::zeroed() };
-__t70.bus = 3u16;
-__t70.vendor = 10232u32;
-__t70.product = 3007u32;
-__t70.driver_data = 1048576u64;
-__t70
-}, {
-let mut __t71: hid_device_id = unsafe { core::mem::zeroed() };
-__t71.bus = 3u16;
-__t71.vendor = 1931u32;
-__t71.product = 16u32;
-__t71.driver_data = 96u64;
-__t71
-}, {
-let mut __t72: hid_device_id = unsafe { core::mem::zeroed() };
-__t72.bus = 3u16;
-__t72.vendor = 1931u32;
-__t72.product = 48u32;
-__t72.driver_data = 96u64;
-__t72
-}, {
-let mut __t73: hid_device_id = unsafe { core::mem::zeroed() };
-__t73.bus = 3u16;
-__t73.vendor = 1931u32;
-__t73.product = 32u32;
-__t73.driver_data = 96u64;
-__t73
-}, {
-let mut __t74: hid_device_id = unsafe { core::mem::zeroed() };
-__t74.bus = 3u16;
-__t74.vendor = 1241u32;
-__t74.product = 41110u32;
-__t74.driver_data = 536870912u64;
-__t74
-}, {
-let mut __t75: hid_device_id = unsafe { core::mem::zeroed() };
-__t75.bus = 3u16;
-__t75.vendor = 1241u32;
-__t75.product = 41619u32;
-__t75.driver_data = 1024u64;
-__t75
-}, {
-let mut __t76: hid_device_id = unsafe { core::mem::zeroed() };
-__t76.bus = 3u16;
-__t76.vendor = 1008u32;
-__t76.product = 2634u32;
-__t76.driver_data = 1024u64;
-__t76
-}, {
-let mut __t77: hid_device_id = unsafe { core::mem::zeroed() };
-__t77.bus = 5u16;
-__t77.vendor = 1008u32;
-__t77.product = 17994u32;
-__t77.driver_data = 64u64;
-__t77
-}, {
-let mut __t78: hid_device_id = unsafe { core::mem::zeroed() };
-__t78.bus = 3u16;
-__t78.vendor = 1008u32;
-__t78.product = 2890u32;
-__t78.driver_data = 1024u64;
-__t78
-}, {
-let mut __t79: hid_device_id = unsafe { core::mem::zeroed() };
-__t79.bus = 3u16;
-__t79.vendor = 1008u32;
-__t79.product = 4938u32;
-__t79.driver_data = 1024u64;
-__t79
-}, {
-let mut __t80: hid_device_id = unsafe { core::mem::zeroed() };
-__t80.bus = 3u16;
-__t80.vendor = 1008u32;
-__t80.product = 2378u32;
-__t80.driver_data = 1024u64;
-__t80
-}, {
-let mut __t81: hid_device_id = unsafe { core::mem::zeroed() };
-__t81.bus = 3u16;
-__t81.vendor = 1008u32;
-__t81.product = 2369u32;
-__t81.driver_data = 1024u64;
-__t81
-}, {
-let mut __t82: hid_device_id = unsafe { core::mem::zeroed() };
-__t82.bus = 3u16;
-__t82.vendor = 1008u32;
-__t82.product = 1601u32;
-__t82.driver_data = 1024u64;
-__t82
-}, {
-let mut __t83: hid_device_id = unsafe { core::mem::zeroed() };
-__t83.bus = 3u16;
-__t83.vendor = 1008u32;
-__t83.product = 8010u32;
-__t83.driver_data = 1024u64;
-__t83
-}, {
-let mut __t84: hid_device_id = unsafe { core::mem::zeroed() };
-__t84.bus = 3u16;
-__t84.vendor = 7350u32;
-__t84.product = 26240u32;
-__t84.driver_data = 64u64;
-__t84
-}, {
-let mut __t85: hid_device_id = unsafe { core::mem::zeroed() };
-__t85.bus = 3u16;
-__t85.vendor = 4754u32;
-__t85.product = 18245u32;
-__t85.driver_data = 64u64;
-__t85
-}, {
-let mut __t86: hid_device_id = unsafe { core::mem::zeroed() };
-__t86.bus = 3u16;
-__t86.vendor = 3141u32;
-__t86.product = 65278u32;
-__t86.driver_data = 1024u64;
-__t86
-}, {
-let mut __t87: hid_device_id = unsafe { core::mem::zeroed() };
-__t87.bus = 3u16;
-__t87.vendor = 1112u32;
-__t87.product = 311u32;
-__t87.driver_data = 1024u64;
-__t87
-}, {
-let mut __t88: hid_device_id = unsafe { core::mem::zeroed() };
-__t88.bus = 3u16;
-__t88.vendor = 1112u32;
-__t88.product = 20485u32;
-__t88.driver_data = 64u64;
-__t88
-}, {
-let mut __t89: hid_device_id = unsafe { core::mem::zeroed() };
-__t89.bus = 3u16;
-__t89.vendor = 1112u32;
-__t89.product = 20495u32;
-__t89.driver_data = 64u64;
-__t89
-}, {
-let mut __t90: hid_device_id = unsafe { core::mem::zeroed() };
-__t90.bus = 3u16;
-__t90.vendor = 1112u32;
-__t90.product = 20496u32;
-__t90.driver_data = 64u64;
-__t90
-}, {
-let mut __t91: hid_device_id = unsafe { core::mem::zeroed() };
-__t91.bus = 3u16;
-__t91.vendor = 1112u32;
-__t91.product = 20497u32;
-__t91.driver_data = 64u64;
-__t91
-}, {
-let mut __t92: hid_device_id = unsafe { core::mem::zeroed() };
-__t92.bus = 3u16;
-__t92.vendor = 1112u32;
-__t92.product = 20498u32;
-__t92.driver_data = 64u64;
-__t92
-}, {
-let mut __t93: hid_device_id = unsafe { core::mem::zeroed() };
-__t93.bus = 3u16;
-__t93.vendor = 1112u32;
-__t93.product = 20499u32;
-__t93.driver_data = 64u64;
-__t93
-}, {
-let mut __t94: hid_device_id = unsafe { core::mem::zeroed() };
-__t94.bus = 3u16;
-__t94.vendor = 1112u32;
-__t94.product = 20500u32;
-__t94.driver_data = 64u64;
-__t94
-}, {
-let mut __t95: hid_device_id = unsafe { core::mem::zeroed() };
-__t95.bus = 3u16;
-__t95.vendor = 1112u32;
-__t95.product = 20501u32;
-__t95.driver_data = 64u64;
-__t95
-}, {
-let mut __t96: hid_device_id = unsafe { core::mem::zeroed() };
-__t96.bus = 3u16;
-__t96.vendor = 1112u32;
-__t96.product = 20502u32;
-__t96.driver_data = 64u64;
-__t96
-}, {
-let mut __t97: hid_device_id = unsafe { core::mem::zeroed() };
-__t97.bus = 3u16;
-__t97.vendor = 1112u32;
-__t97.product = 20503u32;
-__t97.driver_data = 64u64;
-__t97
-}, {
-let mut __t98: hid_device_id = unsafe { core::mem::zeroed() };
-__t98.bus = 3u16;
-__t98.vendor = 1112u32;
-__t98.product = 20505u32;
-__t98.driver_data = 64u64;
-__t98
-}, {
-let mut __t99: hid_device_id = unsafe { core::mem::zeroed() };
-__t99.bus = 3u16;
-__t99.vendor = 1112u32;
-__t99.product = 20506u32;
-__t99.driver_data = 64u64;
-__t99
-}, {
-let mut __t100: hid_device_id = unsafe { core::mem::zeroed() };
-__t100.bus = 3u16;
-__t100.vendor = 1112u32;
-__t100.product = 20507u32;
-__t100.driver_data = 64u64;
-__t100
-}, {
-let mut __t101: hid_device_id = unsafe { core::mem::zeroed() };
-__t101.bus = 3u16;
-__t101.vendor = 4128u32;
-__t101.product = 34952u32;
-__t101.driver_data = 1024u64;
-__t101
-}, {
-let mut __t102: hid_device_id = unsafe { core::mem::zeroed() };
-__t102.bus = 3u16;
-__t102.vendor = 6127u32;
-__t102.product = 24964u32;
-__t102.driver_data = 64u64;
-__t102
-}, {
-let mut __t103: hid_device_id = unsafe { core::mem::zeroed() };
-__t103.bus = 3u16;
-__t103.vendor = 6127u32;
-__t103.product = 25069u32;
-__t103.driver_data = 64u64;
-__t103
-}, {
-let mut __t104: hid_device_id = unsafe { core::mem::zeroed() };
-__t104.bus = 3u16;
-__t104.vendor = 6127u32;
-__t104.product = 24590u32;
-__t104.driver_data = 1024u64;
-__t104
-}, {
-let mut __t105: hid_device_id = unsafe { core::mem::zeroed() };
-__t105.bus = 3u16;
-__t105.vendor = 6127u32;
-__t105.product = 24717u32;
-__t105.driver_data = 1024u64;
-__t105
-}, {
-let mut __t106: hid_device_id = unsafe { core::mem::zeroed() };
-__t106.bus = 3u16;
-__t106.vendor = 6127u32;
-__t106.product = 24601u32;
-__t106.driver_data = 1024u64;
-__t106
-}, {
-let mut __t107: hid_device_id = unsafe { core::mem::zeroed() };
-__t107.bus = 3u16;
-__t107.vendor = 6127u32;
-__t107.product = 24622u32;
-__t107.driver_data = 1024u64;
-__t107
-}, {
-let mut __t108: hid_device_id = unsafe { core::mem::zeroed() };
-__t108.bus = 3u16;
-__t108.vendor = 6127u32;
-__t108.product = 24723u32;
-__t108.driver_data = 1024u64;
-__t108
-}, {
-let mut __t109: hid_device_id = unsafe { core::mem::zeroed() };
-__t109.bus = 3u16;
-__t109.vendor = 1133u32;
-__t109.product = 50504u32;
-__t109.driver_data = 1024u64;
-__t109
-}, {
-let mut __t110: hid_device_id = unsafe { core::mem::zeroed() };
-__t110.bus = 3u16;
-__t110.vendor = 1133u32;
-__t110.product = 49159u32;
-__t110.driver_data = 1024u64;
-__t110
-}, {
-let mut __t111: hid_device_id = unsafe { core::mem::zeroed() };
-__t111.bus = 3u16;
-__t111.vendor = 1133u32;
-__t111.product = 49271u32;
-__t111.driver_data = 1024u64;
-__t111
-}, {
-let mut __t112: hid_device_id = unsafe { core::mem::zeroed() };
-__t112.bus = 3u16;
-__t112.vendor = 1133u32;
-__t112.product = 49741u32;
-__t112.driver_data = 8u64;
-__t112
-}, {
-let mut __t113: hid_device_id = unsafe { core::mem::zeroed() };
-__t113.bus = 3u16;
-__t113.vendor = 1133u32;
-__t113.product = 49178u32;
-__t113.driver_data = 1024u64;
-__t113
-}, {
-let mut __t114: hid_device_id = unsafe { core::mem::zeroed() };
-__t114.bus = 3u16;
-__t114.vendor = 1133u32;
-__t114.product = 49242u32;
-__t114.driver_data = 1024u64;
-__t114
-}, {
-let mut __t115: hid_device_id = unsafe { core::mem::zeroed() };
-__t115.bus = 3u16;
-__t115.vendor = 1133u32;
-__t115.product = 49258u32;
-__t115.driver_data = 1024u64;
-__t115
-}, {
-let mut __t116: hid_device_id = unsafe { core::mem::zeroed() };
-__t116.bus = 3u16;
-__t116.vendor = 5840u32;
-__t116.product = 3020u32;
-__t116.driver_data = 64u64;
-__t116
-}, {
-let mut __t117: hid_device_id = unsafe { core::mem::zeroed() };
-__t117.bus = 3u16;
-__t117.vendor = 1118u32;
-__t117.product = 1923u32;
-__t117.driver_data = 1024u64;
-__t117
-}, {
-let mut __t118: hid_device_id = unsafe { core::mem::zeroed() };
-__t118.bus = 3u16;
-__t118.vendor = 1118u32;
-__t118.product = 203u32;
-__t118.driver_data = 1024u64;
-__t118
-}, {
-let mut __t119: hid_device_id = unsafe { core::mem::zeroed() };
-__t119.bus = 3u16;
-__t119.vendor = 1118u32;
-__t119.product = 2010u32;
-__t119.driver_data = 536870912u64;
-__t119
-}, {
-let mut __t120: hid_device_id = unsafe { core::mem::zeroed() };
-__t120.bus = 3u16;
-__t120.vendor = 1118u32;
-__t120.product = 2014u32;
-__t120.driver_data = 536870912u64;
-__t120
-}, {
-let mut __t121: hid_device_id = unsafe { core::mem::zeroed() };
-__t121.bus = 3u16;
-__t121.vendor = 1118u32;
-__t121.product = 1945u32;
-__t121.driver_data = 536870912u64;
-__t121
-}, {
-let mut __t122: hid_device_id = unsafe { core::mem::zeroed() };
-__t122.bus = 3u16;
-__t122.vendor = 1118u32;
-__t122.product = 1959u32;
-__t122.driver_data = 536870912u64;
-__t122
-}, {
-let mut __t123: hid_device_id = unsafe { core::mem::zeroed() };
-__t123.bus = 3u16;
-__t123.vendor = 1118u32;
-__t123.product = 1961u32;
-__t123.driver_data = 536870912u64;
-__t123
-}, {
-let mut __t124: hid_device_id = unsafe { core::mem::zeroed() };
-__t124.bus = 3u16;
-__t124.vendor = 33410u32;
-__t124.product = 12801u32;
-__t124.driver_data = 64u64;
-__t124
-}, {
-let mut __t125: hid_device_id = unsafe { core::mem::zeroed() };
-__t125.bus = 3u16;
-__t125.vendor = 6000u32;
-__t125.product = 65280u32;
-__t125.driver_data = 536870912u64;
-__t125
-}, {
-let mut __t126: hid_device_id = unsafe { core::mem::zeroed() };
-__t126.bus = 3u16;
-__t126.vendor = 6017u32;
-__t126.product = 2717u32;
-__t126.driver_data = 64u64;
-__t126
-}, {
-let mut __t127: hid_device_id = unsafe { core::mem::zeroed() };
-__t127.bus = 3u16;
-__t127.vendor = 2231u32;
-__t127.product = 1u32;
-__t127.driver_data = 32u64;
-__t127
-}, {
-let mut __t128: hid_device_id = unsafe { core::mem::zeroed() };
-__t128.bus = 3u16;
-__t128.vendor = 1854u32;
-__t128.product = 769u32;
-__t128.driver_data = 32u64;
-__t128
-}, {
-let mut __t129: hid_device_id = unsafe { core::mem::zeroed() };
-__t129.bus = 3u16;
-__t129.vendor = 6256u32;
-__t129.product = 272u32;
-__t129.driver_data = 536870912u64;
-__t129
-}, {
-let mut __t130: hid_device_id = unsafe { core::mem::zeroed() };
-__t130.bus = 3u16;
-__t130.vendor = 6438u32;
-__t130.product = 3u32;
-__t130.driver_data = 64u64;
-__t130
-}, {
-let mut __t131: hid_device_id = unsafe { core::mem::zeroed() };
-__t131.bus = 3u16;
-__t131.vendor = 1539u32;
-__t131.product = 5634u32;
-__t131.driver_data = 536870912u64;
-__t131
-}, {
-let mut __t132: hid_device_id = unsafe { core::mem::zeroed() };
-__t132.bus = 3u16;
-__t132.vendor = 7062u32;
-__t132.product = 5376u32;
-__t132.driver_data = 536870912u64;
-__t132
-}, {
-let mut __t133: hid_device_id = unsafe { core::mem::zeroed() };
-__t133.bus = 3u16;
-__t133.vendor = 2064u32;
-__t133.product = 1u32;
-__t133.driver_data = 65600u64;
-__t133
-}, {
-let mut __t134: hid_device_id = unsafe { core::mem::zeroed() };
-__t134.bus = 3u16;
-__t134.vendor = 5345u32;
-__t134.product = 5648u32;
-__t134.driver_data = 8u64;
-__t134
-}, {
-let mut __t135: hid_device_id = unsafe { core::mem::zeroed() };
-__t135.bus = 3u16;
-__t135.vendor = 5345u32;
-__t135.product = 5696u32;
-__t135.driver_data = 8u64;
-__t135
-}, {
-let mut __t136: hid_device_id = unsafe { core::mem::zeroed() };
-__t136.bus = 3u16;
-__t136.vendor = 1523u32;
-__t136.product = 255u32;
-__t136.driver_data = 128u64;
-__t136
-}, {
-let mut __t137: hid_device_id = unsafe { core::mem::zeroed() };
-__t137.bus = 3u16;
-__t137.vendor = 2362u32;
-__t137.product = 32770u32;
-__t137.driver_data = 536870912u64;
-__t137
-}, {
-let mut __t138: hid_device_id = unsafe { core::mem::zeroed() };
-__t138.bus = 3u16;
-__t138.vendor = 2362u32;
-__t138.product = 32771u32;
-__t138.driver_data = 536870912u64;
-__t138
-}, {
-let mut __t139: hid_device_id = unsafe { core::mem::zeroed() };
-__t139.bus = 3u16;
-__t139.vendor = 2362u32;
-__t139.product = 32769u32;
-__t139.driver_data = 536870912u64;
-__t139
-}, {
-let mut __t140: hid_device_id = unsafe { core::mem::zeroed() };
-__t140.bus = 3u16;
-__t140.vendor = 2362u32;
-__t140.product = 9488u32;
-__t140.driver_data = 1024u64;
-__t140
-}, {
-let mut __t141: hid_device_id = unsafe { core::mem::zeroed() };
-__t141.bus = 3u16;
-__t141.vendor = 1121u32;
-__t141.product = 19746u32;
-__t141.driver_data = 1024u64;
-__t141
-}, {
-let mut __t142: hid_device_id = unsafe { core::mem::zeroed() };
-__t142.bus = 3u16;
-__t142.vendor = 1121u32;
-__t142.product = 20010u32;
-__t142.driver_data = 1024u64;
-__t142
-}, {
-let mut __t143: hid_device_id = unsafe { core::mem::zeroed() };
-__t143.bus = 3u16;
-__t143.vendor = 1121u32;
-__t143.product = 19727u32;
-__t143.driver_data = 1024u64;
-__t143
-}, {
-let mut __t144: hid_device_id = unsafe { core::mem::zeroed() };
-__t144.bus = 3u16;
-__t144.vendor = 1121u32;
-__t144.product = 19813u32;
-__t144.driver_data = 1024u64;
-__t144
-}, {
-let mut __t145: hid_device_id = unsafe { core::mem::zeroed() };
-__t145.bus = 3u16;
-__t145.vendor = 1121u32;
-__t145.product = 20002u32;
-__t145.driver_data = 1024u64;
-__t145
-}, {
-let mut __t146: hid_device_id = unsafe { core::mem::zeroed() };
-__t146.bus = 3u16;
-__t146.vendor = 1455u32;
-__t146.product = 12386u32;
-__t146.driver_data = 8u64;
-__t146
-}, {
-let mut __t147: hid_device_id = unsafe { core::mem::zeroed() };
-__t147.bus = 3u16;
-__t147.vendor = 1032u32;
-__t147.product = 12289u32;
-__t147.driver_data = 8u64;
-__t147
-}, {
-let mut __t148: hid_device_id = unsafe { core::mem::zeroed() };
-__t148.bus = 3u16;
-__t148.vendor = 1032u32;
-__t148.product = 12291u32;
-__t148.driver_data = 8u64;
-__t148
-}, {
-let mut __t149: hid_device_id = unsafe { core::mem::zeroed() };
-__t149.bus = 3u16;
-__t149.vendor = 1032u32;
-__t149.product = 12296u32;
-__t149.driver_data = 8u64;
-__t149
-}, {
-let mut __t150: hid_device_id = unsafe { core::mem::zeroed() };
-__t150.bus = 3u16;
-__t150.vendor = 3034u32;
-__t150.product = 338u32;
-__t150.driver_data = 536870912u64;
-__t150
-}, {
-let mut __t151: hid_device_id = unsafe { core::mem::zeroed() };
-__t151.bus = 3u16;
-__t151.vendor = 61440u32;
-__t151.product = 3u32;
-__t151.driver_data = 1048576u64;
-__t151
-}, {
-let mut __t152: hid_device_id = unsafe { core::mem::zeroed() };
-__t152.bus = 3u16;
-__t152.vendor = 61440u32;
-__t152.product = 241u32;
-__t152.driver_data = 1048576u64;
-__t152
-}, {
-let mut __t153: hid_device_id = unsafe { core::mem::zeroed() };
-__t153.bus = 3u16;
-__t153.vendor = 1699u32;
-__t153.product = 65303u32;
-__t153.driver_data = 32u64;
-__t153
-}, {
-let mut __t154: hid_device_id = unsafe { core::mem::zeroed() };
-__t154.bus = 3u16;
-__t154.vendor = 1699u32;
-__t154.product = 1884u32;
-__t154.driver_data = 1048576u64;
-__t154
-}, {
-let mut __t155: hid_device_id = unsafe { core::mem::zeroed() };
-__t155.bus = 3u16;
-__t155.vendor = 1699u32;
-__t155.product = 597u32;
-__t155.driver_data = 1048576u64;
-__t155
-}, {
-let mut __t156: hid_device_id = unsafe { core::mem::zeroed() };
-__t156.bus = 3u16;
-__t156.vendor = 1699u32;
-__t156.product = 1890u32;
-__t156.driver_data = 1048576u64;
-__t156
-}, {
-let mut __t157: hid_device_id = unsafe { core::mem::zeroed() };
-__t157.bus = 3u16;
-__t157.vendor = 1699u32;
-__t157.product = 2922u32;
-__t157.driver_data = 1048576u64;
-__t157
-}, {
-let mut __t158: hid_device_id = unsafe { core::mem::zeroed() };
-__t158.bus = 3u16;
-__t158.vendor = 13998u32;
-__t158.product = 65195u32;
-__t158.driver_data = 1024u64;
-__t158
-}, {
-let mut __t159: hid_device_id = unsafe { core::mem::zeroed() };
-__t159.bus = 3u16;
-__t159.vendor = 6700u32;
-__t159.product = 39u32;
-__t159.driver_data = 536870912u64;
-__t159
-}, {
-let mut __t160: hid_device_id = unsafe { core::mem::zeroed() };
-__t160.bus = 3u16;
-__t160.vendor = 6700u32;
-__t160.product = 35u32;
-__t160.driver_data = 536870912u64;
-__t160
-}, {
-let mut __t161: hid_device_id = unsafe { core::mem::zeroed() };
-__t161.bus = 3u16;
-__t161.vendor = 5013u32;
-__t161.product = 44u32;
-__t161.driver_data = 8u64;
-__t161
-}, {
-let mut __t162: hid_device_id = unsafe { core::mem::zeroed() };
-__t162.bus = 3u16;
-__t162.vendor = 7247u32;
-__t162.product = 2u32;
-__t162.driver_data = 536870912u64;
-__t162
-}, {
-let mut __t163: hid_device_id = unsafe { core::mem::zeroed() };
-__t163.bus = 3u16;
-__t163.vendor = 7247u32;
-__t163.product = 52u32;
-__t163.driver_data = 1024u64;
-__t163
-}, {
-let mut __t164: hid_device_id = unsafe { core::mem::zeroed() };
-__t164.bus = 3u16;
-__t164.vendor = 1647u32;
-__t164.product = 14208u32;
-__t164.driver_data = 8u64;
-__t164
-}, {
-let mut __t165: hid_device_id = unsafe { core::mem::zeroed() };
-__t165.bus = 3u16;
-__t165.vendor = 1111u32;
-__t165.product = 4144u32;
-__t165.driver_data = 8u64;
-__t165
-}, {
-let mut __t166: hid_device_id = unsafe { core::mem::zeroed() };
-__t166.bus = 3u16;
-__t166.vendor = 1111u32;
-__t166.product = 2071u32;
-__t166.driver_data = 8u64;
-__t166
-}, {
-let mut __t167: hid_device_id = unsafe { core::mem::zeroed() };
-__t167.bus = 3u16;
-__t167.vendor = 1111u32;
-__t167.product = 37376u32;
-__t167.driver_data = 8u64;
-__t167
-}, {
-let mut __t168: hid_device_id = unsafe { core::mem::zeroed() };
-__t168.bus = 3u16;
-__t168.vendor = 1111u32;
-__t168.product = 4115u32;
-__t168.driver_data = 536870912u64;
-__t168
-}, {
-let mut __t169: hid_device_id = unsafe { core::mem::zeroed() };
-__t169.bus = 3u16;
-__t169.vendor = 1072u32;
-__t169.product = 52651u32;
-__t169.driver_data = 8u64;
-__t169
-}, {
-let mut __t170: hid_device_id = unsafe { core::mem::zeroed() };
-__t170.bus = 3u16;
-__t170.vendor = 1504u32;
-__t170.product = 2048u32;
-__t170.driver_data = 8u64;
-__t170
-}, {
-let mut __t171: hid_device_id = unsafe { core::mem::zeroed() };
-__t171.bus = 3u16;
-__t171.vendor = 1504u32;
-__t171.product = 4864u32;
-__t171.driver_data = 8u64;
-__t171
-}, {
-let mut __t172: hid_device_id = unsafe { core::mem::zeroed() };
-__t172.bus = 3u16;
-__t172.vendor = 1739u32;
-__t172.product = 2755u32;
-__t172.driver_data = 536870912u64;
-__t172
-}, {
-let mut __t173: hid_device_id = unsafe { core::mem::zeroed() };
-__t173.bus = 3u16;
-__t173.vendor = 1739u32;
-__t173.product = 2808u32;
-__t173.driver_data = 536870912u64;
-__t173
-}, {
-let mut __t174: hid_device_id = unsafe { core::mem::zeroed() };
-__t174.bus = 3u16;
-__t174.vendor = 1739u32;
-__t174.product = 7440u32;
-__t174.driver_data = 536870912u64;
-__t174
-}, {
-let mut __t175: hid_device_id = unsafe { core::mem::zeroed() };
-__t175.bus = 3u16;
-__t175.vendor = 1739u32;
-__t175.product = 6851u32;
-__t175.driver_data = 536870912u64;
-__t175
-}, {
-let mut __t176: hid_device_id = unsafe { core::mem::zeroed() };
-__t176.bus = 3u16;
-__t176.vendor = 1739u32;
-__t176.product = 22288u32;
-__t176.driver_data = 536870912u64;
-__t176
-}, {
-let mut __t177: hid_device_id = unsafe { core::mem::zeroed() };
-__t177.bus = 3u16;
-__t177.vendor = 1739u32;
-__t177.product = 10265u32;
-__t177.driver_data = 536870912u64;
-__t177
-}, {
-let mut __t178: hid_device_id = unsafe { core::mem::zeroed() };
-__t178.bus = 3u16;
-__t178.vendor = 1739u32;
-__t178.product = 28193u32;
-__t178.driver_data = 536870912u64;
-__t178
-}, {
-let mut __t179: hid_device_id = unsafe { core::mem::zeroed() };
-__t179.bus = 3u16;
-__t179.vendor = 1635u32;
-__t179.product = 259u32;
-__t179.driver_data = 32u64;
-__t179
-}, {
-let mut __t180: hid_device_id = unsafe { core::mem::zeroed() };
-__t180.bus = 3u16;
-__t180.vendor = 7165u32;
-__t180.product = 5768u32;
-__t180.driver_data = 64u64;
-__t180
-}, {
-let mut __t181: hid_device_id = unsafe { core::mem::zeroed() };
-__t181.bus = 3u16;
-__t181.vendor = 9642u32;
-__t181.product = 34946u32;
-__t181.driver_data = 8u64;
-__t181
-}, {
-let mut __t182: hid_device_id = unsafe { core::mem::zeroed() };
-__t182.bus = 3u16;
-__t182.vendor = 9642u32;
-__t182.product = 34947u32;
-__t182.driver_data = 8u64;
-__t182
-}, {
-let mut __t183: hid_device_id = unsafe { core::mem::zeroed() };
-__t183.bus = 3u16;
-__t183.vendor = 1578u32;
-__t183.product = 513u32;
-__t183.driver_data = 8u64;
-__t183
-}, {
-let mut __t184: hid_device_id = unsafe { core::mem::zeroed() };
-__t184.bus = 3u16;
-__t184.vendor = 21827u32;
-__t184.product = 24577u32;
-__t184.driver_data = 64u64;
-__t184
-}, {
-let mut __t185: hid_device_id = unsafe { core::mem::zeroed() };
-__t185.bus = 3u16;
-__t185.vendor = 21827u32;
-__t185.product = 100u32;
-__t185.driver_data = 64u64;
-__t185
-}, {
-let mut __t186: hid_device_id = unsafe { core::mem::zeroed() };
-__t186.bus = 3u16;
-__t186.vendor = 8569u32;
-__t186.product = 4u32;
-__t186.driver_data = 64u64;
-__t186
-}, {
-let mut __t187: hid_device_id = unsafe { core::mem::zeroed() };
-__t187.bus = 3u16;
-__t187.vendor = 1155u32;
-__t187.product = 42060u32;
-__t187.driver_data = 1024u64;
-__t187
-}, {
-let mut __t188: hid_device_id = unsafe { core::mem::zeroed() };
-__t188.bus = 3u16;
-__t188.vendor = 5935u32;
-__t188.product = 1281u32;
-__t188.driver_data = 64u64;
-__t188
-}, {
-let mut __t189: hid_device_id = unsafe { core::mem::zeroed() };
-__t189.bus = 3u16;
-__t189.vendor = 5935u32;
-__t189.product = 1280u32;
-__t189.driver_data = 64u64;
-__t189
-}, {
-let mut __t190: hid_device_id = unsafe { core::mem::zeroed() };
-__t190.bus = 3u16;
-__t190.vendor = 5935u32;
-__t190.product = 1282u32;
-__t190.driver_data = 64u64;
-__t190
-}, {
-let mut __t191: hid_device_id = unsafe { core::mem::zeroed() };
-__t191.bus = 3u16;
-__t191.vendor = 26231u32;
-__t191.product = 34818u32;
-__t191.driver_data = 72u64;
-__t191
-}, {
-let mut __t192: hid_device_id = unsafe { core::mem::zeroed() };
-__t192.bus = 3u16;
-__t192.vendor = 2341u32;
-__t192.product = 34816u32;
-__t192.driver_data = 72u64;
-__t192
-}, {
-let mut __t193: hid_device_id = unsafe { core::mem::zeroed() };
-__t193.bus = 3u16;
-__t193.vendor = 5824u32;
-__t193.product = 1505u32;
-__t193.driver_data = 64u64;
-__t193
-}, {
-let mut __t194: hid_device_id = unsafe { core::mem::zeroed() };
-__t194.bus = 3u16;
-__t194.vendor = 1133u32;
-__t194.product = 2178u32;
-__t194.driver_data = 8u64;
-__t194
-}, {
-let mut __t195: hid_device_id = unsafe { core::mem::zeroed() };
-__t195.bus = 0u16;
-__t195
-}]);
+static hid_quirks: __SlateAlign16<[hid_device_id; 196]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: hid_device_id = unsafe { core::mem::zeroed() };
+            __t0.bus = 0x03u16;
+            __t0.vendor = 0x2dc8u32;
+            __t0.product = 0x6009u32;
+            __t0.driver_data = 1u64 << 10i32;
+            __t0
+        },
+        {
+            let mut __t1: hid_device_id = unsafe { core::mem::zeroed() };
+            __t1.bus = 0x03u16;
+            __t1.vendor = 0x06d6u32;
+            __t1.product = 0x0025u32;
+            __t1.driver_data = 1u64 << 5i32;
+            __t1
+        },
+        {
+            let mut __t2: hid_device_id = unsafe { core::mem::zeroed() };
+            __t2.bus = 0x03u16;
+            __t2.vendor = 0x06d6u32;
+            __t2.product = 0x0026u32;
+            __t2.driver_data = 1u64 << 5i32;
+            __t2
+        },
+        {
+            let mut __t3: hid_device_id = unsafe { core::mem::zeroed() };
+            __t3.bus = 0x03u16;
+            __t3.vendor = 0x125fu32;
+            __t3.product = 0x7505u32;
+            __t3.driver_data = 1u64 << 10i32;
+            __t3
+        },
+        {
+            let mut __t4: hid_device_id = unsafe { core::mem::zeroed() };
+            __t4.bus = 0x03u16;
+            __t4.vendor = 0x125fu32;
+            __t4.product = 0x7506u32;
+            __t4.driver_data = 1u64 << 10i32;
+            __t4
+        },
+        {
+            let mut __t5: hid_device_id = unsafe { core::mem::zeroed() };
+            __t5.bus = 0x03u16;
+            __t5.vendor = 0x15a4u32;
+            __t5.product = 0x9016u32;
+            __t5.driver_data = 1u64 << 28i32;
+            __t5
+        },
+        {
+            let mut __t6: hid_device_id = unsafe { core::mem::zeroed() };
+            __t6.bus = 0x03u16;
+            __t6.vendor = 0x1a2cu32;
+            __t6.product = 0x0002u32;
+            __t6.driver_data = 1u64 << 3i32;
+            __t6
+        },
+        {
+            let mut __t7: hid_device_id = unsafe { core::mem::zeroed() };
+            __t7.bus = 0x03u16;
+            __t7.vendor = 0x09e8u32;
+            __t7.product = 0x0031u32;
+            __t7.driver_data = 1u64 << 29i32;
+            __t7
+        },
+        {
+            let mut __t8: hid_device_id = unsafe { core::mem::zeroed() };
+            __t8.bus = 0x03u16;
+            __t8.vendor = 0x2011u32;
+            __t8.product = 0x0715u32;
+            __t8.driver_data = 1u64 << 29i32;
+            __t8
+        },
+        {
+            let mut __t9: hid_device_id = unsafe { core::mem::zeroed() };
+            __t9.bus = 0x03u16;
+            __t9.vendor = 0x0433u32;
+            __t9.product = 0x1101u32;
+            __t9.driver_data = 1u64 << 5i32;
+            __t9
+        },
+        {
+            let mut __t10: hid_device_id = unsafe { core::mem::zeroed() };
+            __t10.bus = 0x03u16;
+            __t10.vendor = 0x046bu32;
+            __t10.product = 0xff10u32;
+            __t10.driver_data = 1u64 << 10i32;
+            __t10
+        },
+        {
+            let mut __t11: hid_device_id = unsafe { core::mem::zeroed() };
+            __t11.bus = 0x03u16;
+            __t11.vendor = 0x05acu32;
+            __t11.product = 0x024fu32;
+            __t11.driver_data = 1u64 << 10i32;
+            __t11
+        },
+        {
+            let mut __t12: hid_device_id = unsafe { core::mem::zeroed() };
+            __t12.bus = 0x03u16;
+            __t12.vendor = 0x0557u32;
+            __t12.product = 0x2204u32;
+            __t12.driver_data = 1u64 << 3i32;
+            __t12
+        },
+        {
+            let mut __t13: hid_device_id = unsafe { core::mem::zeroed() };
+            __t13.bus = 0x03u16;
+            __t13.vendor = 0x0557u32;
+            __t13.product = 0x2208u32;
+            __t13.driver_data = 1u64 << 3i32;
+            __t13
+        },
+        {
+            let mut __t14: hid_device_id = unsafe { core::mem::zeroed() };
+            __t14.bus = 0x03u16;
+            __t14.vendor = 0x0557u32;
+            __t14.product = 0x2205u32;
+            __t14.driver_data = 1u64 << 3i32;
+            __t14
+        },
+        {
+            let mut __t15: hid_device_id = unsafe { core::mem::zeroed() };
+            __t15.bus = 0x03u16;
+            __t15.vendor = 0x0557u32;
+            __t15.product = 0x2202u32;
+            __t15.driver_data = 1u64 << 3i32;
+            __t15
+        },
+        {
+            let mut __t16: hid_device_id = unsafe { core::mem::zeroed() };
+            __t16.bus = 0x03u16;
+            __t16.vendor = 0x0557u32;
+            __t16.product = 0x2220u32;
+            __t16.driver_data = 1u64 << 3i32;
+            __t16
+        },
+        {
+            let mut __t17: hid_device_id = unsafe { core::mem::zeroed() };
+            __t17.bus = 0x03u16;
+            __t17.vendor = 0x0557u32;
+            __t17.product = 0x2213u32;
+            __t17.driver_data = 1u64 << 3i32;
+            __t17
+        },
+        {
+            let mut __t18: hid_device_id = unsafe { core::mem::zeroed() };
+            __t18.bus = 0x03u16;
+            __t18.vendor = 0x0557u32;
+            __t18.product = 0x8021u32;
+            __t18.driver_data = 1u64 << 3i32;
+            __t18
+        },
+        {
+            let mut __t19: hid_device_id = unsafe { core::mem::zeroed() };
+            __t19.bus = 0x03u16;
+            __t19.vendor = 0x0557u32;
+            __t19.product = 0x2004u32;
+            __t19.driver_data = 1u64 << 3i32;
+            __t19
+        },
+        {
+            let mut __t20: hid_device_id = unsafe { core::mem::zeroed() };
+            __t20.bus = 0x03u16;
+            __t20.vendor = 0x20ddu32;
+            __t20.product = 0x5159u32;
+            __t20.driver_data = 1u64 << 10i32;
+            __t20
+        },
+        {
+            let mut __t21: hid_device_id = unsafe { core::mem::zeroed() };
+            __t21.bus = 0x03u16;
+            __t21.vendor = 0x04f2u32;
+            __t21.product = 0xb19du32;
+            __t21.driver_data = 1u64 << 6i32;
+            __t21
+        },
+        {
+            let mut __t22: hid_device_id = unsafe { core::mem::zeroed() };
+            __t22.bus = 0x03u16;
+            __t22.vendor = 0x04f2u32;
+            __t22.product = 0x1053u32;
+            __t22.driver_data = 1u64 << 10i32;
+            __t22
+        },
+        {
+            let mut __t23: hid_device_id = unsafe { core::mem::zeroed() };
+            __t23.bus = 0x03u16;
+            __t23.vendor = 0x04f2u32;
+            __t23.product = 0x0939u32;
+            __t23.driver_data = 1u64 << 10i32;
+            __t23
+        },
+        {
+            let mut __t24: hid_device_id = unsafe { core::mem::zeroed() };
+            __t24.bus = 0x03u16;
+            __t24.vendor = 0x04f2u32;
+            __t24.product = 0x0618u32;
+            __t24.driver_data = 1u64 << 6i32;
+            __t24
+        },
+        {
+            let mut __t25: hid_device_id = unsafe { core::mem::zeroed() };
+            __t25.bus = 0x03u16;
+            __t25.vendor = 0x05feu32;
+            __t25.product = 0x0014u32;
+            __t25.driver_data = 1u64 << 5i32;
+            __t25
+        },
+        {
+            let mut __t26: hid_device_id = unsafe { core::mem::zeroed() };
+            __t26.bus = 0x03u16;
+            __t26.vendor = 0x068eu32;
+            __t26.product = 0x00d3u32;
+            __t26.driver_data = 1u64 << 3i32;
+            __t26
+        },
+        {
+            let mut __t27: hid_device_id = unsafe { core::mem::zeroed() };
+            __t27.bus = 0x03u16;
+            __t27.vendor = 0x068eu32;
+            __t27.product = 0x001cu32;
+            __t27.driver_data = 1u64 << 3i32;
+            __t27
+        },
+        {
+            let mut __t28: hid_device_id = unsafe { core::mem::zeroed() };
+            __t28.bus = 0x03u16;
+            __t28.vendor = 0x068eu32;
+            __t28.product = 0x00f4u32;
+            __t28.driver_data = 1u64 << 3i32;
+            __t28
+        },
+        {
+            let mut __t29: hid_device_id = unsafe { core::mem::zeroed() };
+            __t29.bus = 0x03u16;
+            __t29.vendor = 0x068eu32;
+            __t29.product = 0x00f3u32;
+            __t29.driver_data = 1u64 << 3i32;
+            __t29
+        },
+        {
+            let mut __t30: hid_device_id = unsafe { core::mem::zeroed() };
+            __t30.bus = 0x03u16;
+            __t30.vendor = 0x068eu32;
+            __t30.product = 0x0051u32;
+            __t30.driver_data = 1u64 << 3i32;
+            __t30
+        },
+        {
+            let mut __t31: hid_device_id = unsafe { core::mem::zeroed() };
+            __t31.bus = 0x03u16;
+            __t31.vendor = 0x068eu32;
+            __t31.product = 0x00ffu32;
+            __t31.driver_data = 1u64 << 3i32;
+            __t31
+        },
+        {
+            let mut __t32: hid_device_id = unsafe { core::mem::zeroed() };
+            __t32.bus = 0x03u16;
+            __t32.vendor = 0x068eu32;
+            __t32.product = 0x00f2u32;
+            __t32.driver_data = 1u64 << 3i32;
+            __t32
+        },
+        {
+            let mut __t33: hid_device_id = unsafe { core::mem::zeroed() };
+            __t33.bus = 0x03u16;
+            __t33.vendor = 0x068eu32;
+            __t33.product = 0x00f1u32;
+            __t33.driver_data = 1u64 << 3i32;
+            __t33
+        },
+        {
+            let mut __t34: hid_device_id = unsafe { core::mem::zeroed() };
+            __t34.bus = 0x03u16;
+            __t34.vendor = 0x2516u32;
+            __t34.product = 0x01b7u32;
+            __t34.driver_data = 1u64 << 10i32;
+            __t34
+        },
+        {
+            let mut __t35: hid_device_id = unsafe { core::mem::zeroed() };
+            __t35.bus = 0x03u16;
+            __t35.vendor = 0x1b1cu32;
+            __t35.product = 0x1b17u32;
+            __t35.driver_data = 1u64 << 29i32;
+            __t35
+        },
+        {
+            let mut __t36: hid_device_id = unsafe { core::mem::zeroed() };
+            __t36.bus = 0x03u16;
+            __t36.vendor = 0x1b1cu32;
+            __t36.product = 0x1b39u32;
+            __t36.driver_data = 1u64 << 29i32 | 1u64 << 10i32;
+            __t36
+        },
+        {
+            let mut __t37: hid_device_id = unsafe { core::mem::zeroed() };
+            __t37.bus = 0x03u16;
+            __t37.vendor = 0x1b1cu32;
+            __t37.product = 0x1b13u32;
+            __t37.driver_data = 1u64 << 29i32;
+            __t37
+        },
+        {
+            let mut __t38: hid_device_id = unsafe { core::mem::zeroed() };
+            __t38.bus = 0x03u16;
+            __t38.vendor = 0x1b1cu32;
+            __t38.product = 0x1b38u32;
+            __t38.driver_data = 1u64 << 29i32 | 1u64 << 10i32;
+            __t38
+        },
+        {
+            let mut __t39: hid_device_id = unsafe { core::mem::zeroed() };
+            __t39.bus = 0x03u16;
+            __t39.vendor = 0x1b1cu32;
+            __t39.product = 0x1b09u32;
+            __t39.driver_data = 1u64 << 29i32;
+            __t39
+        },
+        {
+            let mut __t40: hid_device_id = unsafe { core::mem::zeroed() };
+            __t40.bus = 0x03u16;
+            __t40.vendor = 0x1b1cu32;
+            __t40.product = 0x1b11u32;
+            __t40.driver_data = 1u64 << 29i32 | 1u64 << 10i32;
+            __t40
+        },
+        {
+            let mut __t41: hid_device_id = unsafe { core::mem::zeroed() };
+            __t41.bus = 0x03u16;
+            __t41.vendor = 0x1b1cu32;
+            __t41.product = 0x1b12u32;
+            __t41.driver_data = 1u64 << 29i32;
+            __t41
+        },
+        {
+            let mut __t42: hid_device_id = unsafe { core::mem::zeroed() };
+            __t42.bus = 0x03u16;
+            __t42.vendor = 0x1b1cu32;
+            __t42.product = 0x1b34u32;
+            __t42.driver_data = 1u64 << 29i32 | 1u64 << 10i32;
+            __t42
+        },
+        {
+            let mut __t43: hid_device_id = unsafe { core::mem::zeroed() };
+            __t43.bus = 0x03u16;
+            __t43.vendor = 0x1b1cu32;
+            __t43.product = 0x1b3eu32;
+            __t43.driver_data = 1u64 << 29i32 | 1u64 << 10i32;
+            __t43
+        },
+        {
+            let mut __t44: hid_device_id = unsafe { core::mem::zeroed() };
+            __t44.bus = 0x03u16;
+            __t44.vendor = 0x1b1cu32;
+            __t44.product = 0x1b15u32;
+            __t44.driver_data = 1u64 << 29i32 | 1u64 << 10i32;
+            __t44
+        },
+        {
+            let mut __t45: hid_device_id = unsafe { core::mem::zeroed() };
+            __t45.bus = 0x03u16;
+            __t45.vendor = 0x041eu32;
+            __t45.product = 0x322cu32;
+            __t45.driver_data = 1u64 << 3i32;
+            __t45
+        },
+        {
+            let mut __t46: hid_device_id = unsafe { core::mem::zeroed() };
+            __t46.bus = 0x03u16;
+            __t46.vendor = 0x413cu32;
+            __t46.product = 0x301au32;
+            __t46.driver_data = 1u64 << 10i32;
+            __t46
+        },
+        {
+            let mut __t47: hid_device_id = unsafe { core::mem::zeroed() };
+            __t47.bus = 0x03u16;
+            __t47.vendor = 0x413cu32;
+            __t47.product = 0x4503u32;
+            __t47.driver_data = 1u64 << 10i32;
+            __t47
+        },
+        {
+            let mut __t48: hid_device_id = unsafe { core::mem::zeroed() };
+            __t48.bus = 0x03u16;
+            __t48.vendor = 0x0c0bu32;
+            __t48.product = 0x5fabu32;
+            __t48.driver_data = 1u64 << 3i32;
+            __t48
+        },
+        {
+            let mut __t49: hid_device_id = unsafe { core::mem::zeroed() };
+            __t49.bus = 0x03u16;
+            __t49.vendor = 0x289bu32;
+            __t49.product = 0x0002u32;
+            __t49.driver_data = 1u64 << 6i32;
+            __t49
+        },
+        {
+            let mut __t50: hid_device_id = unsafe { core::mem::zeroed() };
+            __t50.bus = 0x03u16;
+            __t50.vendor = 0x289bu32;
+            __t50.product = 0x0003u32;
+            __t50.driver_data = 1u64 << 6i32;
+            __t50
+        },
+        {
+            let mut __t51: hid_device_id = unsafe { core::mem::zeroed() };
+            __t51.bus = 0x03u16;
+            __t51.vendor = 0x0079u32;
+            __t51.product = 0x0006u32;
+            __t51.driver_data = 1u64 << 20i32;
+            __t51
+        },
+        {
+            let mut __t52: hid_device_id = unsafe { core::mem::zeroed() };
+            __t52.bus = 0x03u16;
+            __t52.vendor = 0x0079u32;
+            __t52.product = 0x1803u32;
+            __t52.driver_data = 1u64 << 6i32;
+            __t52
+        },
+        {
+            let mut __t53: hid_device_id = unsafe { core::mem::zeroed() };
+            __t53.bus = 0x03u16;
+            __t53.vendor = 0x0079u32;
+            __t53.product = 0x1843u32;
+            __t53.driver_data = 1u64 << 6i32;
+            __t53
+        },
+        {
+            let mut __t54: hid_device_id = unsafe { core::mem::zeroed() };
+            __t54.bus = 0x03u16;
+            __t54.vendor = 0x0079u32;
+            __t54.product = 0x1846u32;
+            __t54.driver_data = 1u64 << 6i32;
+            __t54
+        },
+        {
+            let mut __t55: hid_device_id = unsafe { core::mem::zeroed() };
+            __t55.bus = 0x03u16;
+            __t55.vendor = 0x0079u32;
+            __t55.product = 0x1801u32;
+            __t55.driver_data = 1u64 << 6i32;
+            __t55
+        },
+        {
+            let mut __t56: hid_device_id = unsafe { core::mem::zeroed() };
+            __t56.bus = 0x03u16;
+            __t56.vendor = 0x0079u32;
+            __t56.product = 0x1800u32;
+            __t56.driver_data = 1u64 << 6i32;
+            __t56
+        },
+        {
+            let mut __t57: hid_device_id = unsafe { core::mem::zeroed() };
+            __t57.bus = 0x03u16;
+            __t57.vendor = 0x0eefu32;
+            __t57.product = 0x0001u32;
+            __t57.driver_data = 1u64 << 6i32 | 1u64 << 3i32;
+            __t57
+        },
+        {
+            let mut __t58: hid_device_id = unsafe { core::mem::zeroed() };
+            __t58.bus = 0x03u16;
+            __t58.vendor = 0x2d99u32;
+            __t58.product = 0xa101u32;
+            __t58.driver_data = 1u64 << 10i32;
+            __t58
+        },
+        {
+            let mut __t59: hid_device_id = unsafe { core::mem::zeroed() };
+            __t59.bus = 0x03u16;
+            __t59.vendor = 0x04f3u32;
+            __t59.product = !0i32 as u32;
+            __t59.driver_data = 1u64 << 10i32;
+            __t59
+        },
+        {
+            let mut __t60: hid_device_id = unsafe { core::mem::zeroed() };
+            __t60.bus = 0x03u16;
+            __t60.vendor = 0x04e7u32;
+            __t60.product = 0x0020u32;
+            __t60.driver_data = 1u64 << 3i32;
+            __t60
+        },
+        {
+            let mut __t61: hid_device_id = unsafe { core::mem::zeroed() };
+            __t61.bus = 0x03u16;
+            __t61.vendor = 0x2006u32;
+            __t61.product = 0x0118u32;
+            __t61.driver_data = 1u64 << 6i32;
+            __t61
+        },
+        {
+            let mut __t62: hid_device_id = unsafe { core::mem::zeroed() };
+            __t62.bus = 0x03u16;
+            __t62.vendor = 0x22b9u32;
+            __t62.product = 0x2968u32;
+            __t62.driver_data = 1u64 << 6i32;
+            __t62
+        },
+        {
+            let mut __t63: hid_device_id = unsafe { core::mem::zeroed() };
+            __t63.bus = 0x03u16;
+            __t63.vendor = 0x22b9u32;
+            __t63.product = 0x0006u32;
+            __t63.driver_data = 1u64 << 6i32;
+            __t63
+        },
+        {
+            let mut __t64: hid_device_id = unsafe { core::mem::zeroed() };
+            __t64.bus = 0x03u16;
+            __t64.vendor = 0x147au32;
+            __t64.product = 0xe03eu32;
+            __t64.driver_data = 1u64 << 29i32;
+            __t64
+        },
+        {
+            let mut __t65: hid_device_id = unsafe { core::mem::zeroed() };
+            __t65.bus = 0x03u16;
+            __t65.vendor = 0x15a2u32;
+            __t65.product = 0x004fu32;
+            __t65.driver_data = 1u64 << 3i32;
+            __t65
+        },
+        {
+            let mut __t66: hid_device_id = unsafe { core::mem::zeroed() };
+            __t66.bus = 0x03u16;
+            __t66.vendor = 0x0547u32;
+            __t66.product = 0x7000u32;
+            __t66.driver_data = 1u64 << 29i32;
+            __t66
+        },
+        {
+            let mut __t67: hid_device_id = unsafe { core::mem::zeroed() };
+            __t67.bus = 0x03u16;
+            __t67.vendor = 0x0e8fu32;
+            __t67.product = 0x3010u32;
+            __t67.driver_data = 1u64 << 6i32;
+            __t67
+        },
+        {
+            let mut __t68: hid_device_id = unsafe { core::mem::zeroed() };
+            __t68.bus = 0x03u16;
+            __t68.vendor = 0x0e8fu32;
+            __t68.product = 0x3013u32;
+            __t68.driver_data = 1u64 << 6i32;
+            __t68
+        },
+        {
+            let mut __t69: hid_device_id = unsafe { core::mem::zeroed() };
+            __t69.bus = 0x05u16;
+            __t69.vendor = 0x27f8u32;
+            __t69.product = 0x0bbeu32;
+            __t69.driver_data = 1u64 << 20i32;
+            __t69
+        },
+        {
+            let mut __t70: hid_device_id = unsafe { core::mem::zeroed() };
+            __t70.bus = 0x03u16;
+            __t70.vendor = 0x27f8u32;
+            __t70.product = 0x0bbfu32;
+            __t70.driver_data = 1u64 << 20i32;
+            __t70
+        },
+        {
+            let mut __t71: hid_device_id = unsafe { core::mem::zeroed() };
+            __t71.bus = 0x03u16;
+            __t71.vendor = 0x078bu32;
+            __t71.product = 0x0010u32;
+            __t71.driver_data = 1u64 << 5i32 | 1u64 << 6i32;
+            __t71
+        },
+        {
+            let mut __t72: hid_device_id = unsafe { core::mem::zeroed() };
+            __t72.bus = 0x03u16;
+            __t72.vendor = 0x078bu32;
+            __t72.product = 0x0030u32;
+            __t72.driver_data = 1u64 << 5i32 | 1u64 << 6i32;
+            __t72
+        },
+        {
+            let mut __t73: hid_device_id = unsafe { core::mem::zeroed() };
+            __t73.bus = 0x03u16;
+            __t73.vendor = 0x078bu32;
+            __t73.product = 0x0020u32;
+            __t73.driver_data = 1u64 << 5i32 | 1u64 << 6i32;
+            __t73
+        },
+        {
+            let mut __t74: hid_device_id = unsafe { core::mem::zeroed() };
+            __t74.bus = 0x03u16;
+            __t74.vendor = 0x04d9u32;
+            __t74.product = 0xa096u32;
+            __t74.driver_data = 1u64 << 29i32;
+            __t74
+        },
+        {
+            let mut __t75: hid_device_id = unsafe { core::mem::zeroed() };
+            __t75.bus = 0x03u16;
+            __t75.vendor = 0x04d9u32;
+            __t75.product = 0xa293u32;
+            __t75.driver_data = 1u64 << 10i32;
+            __t75
+        },
+        {
+            let mut __t76: hid_device_id = unsafe { core::mem::zeroed() };
+            __t76.bus = 0x03u16;
+            __t76.vendor = 0x03f0u32;
+            __t76.product = 0x0a4au32;
+            __t76.driver_data = 1u64 << 10i32;
+            __t76
+        },
+        {
+            let mut __t77: hid_device_id = unsafe { core::mem::zeroed() };
+            __t77.bus = 0x05u16;
+            __t77.vendor = 0x03f0u32;
+            __t77.product = 0x464au32;
+            __t77.driver_data = 1u64 << 6i32;
+            __t77
+        },
+        {
+            let mut __t78: hid_device_id = unsafe { core::mem::zeroed() };
+            __t78.bus = 0x03u16;
+            __t78.vendor = 0x03f0u32;
+            __t78.product = 0x0b4au32;
+            __t78.driver_data = 1u64 << 10i32;
+            __t78
+        },
+        {
+            let mut __t79: hid_device_id = unsafe { core::mem::zeroed() };
+            __t79.bus = 0x03u16;
+            __t79.vendor = 0x03f0u32;
+            __t79.product = 0x134au32;
+            __t79.driver_data = 1u64 << 10i32;
+            __t79
+        },
+        {
+            let mut __t80: hid_device_id = unsafe { core::mem::zeroed() };
+            __t80.bus = 0x03u16;
+            __t80.vendor = 0x03f0u32;
+            __t80.product = 0x094au32;
+            __t80.driver_data = 1u64 << 10i32;
+            __t80
+        },
+        {
+            let mut __t81: hid_device_id = unsafe { core::mem::zeroed() };
+            __t81.bus = 0x03u16;
+            __t81.vendor = 0x03f0u32;
+            __t81.product = 0x0941u32;
+            __t81.driver_data = 1u64 << 10i32;
+            __t81
+        },
+        {
+            let mut __t82: hid_device_id = unsafe { core::mem::zeroed() };
+            __t82.bus = 0x03u16;
+            __t82.vendor = 0x03f0u32;
+            __t82.product = 0x0641u32;
+            __t82.driver_data = 1u64 << 10i32;
+            __t82
+        },
+        {
+            let mut __t83: hid_device_id = unsafe { core::mem::zeroed() };
+            __t83.bus = 0x03u16;
+            __t83.vendor = 0x03f0u32;
+            __t83.product = 0x1f4au32;
+            __t83.driver_data = 1u64 << 10i32;
+            __t83
+        },
+        {
+            let mut __t84: hid_device_id = unsafe { core::mem::zeroed() };
+            __t84.bus = 0x03u16;
+            __t84.vendor = 0x1cb6u32;
+            __t84.product = 0x6680u32;
+            __t84.driver_data = 1u64 << 6i32;
+            __t84
+        },
+        {
+            let mut __t85: hid_device_id = unsafe { core::mem::zeroed() };
+            __t85.bus = 0x03u16;
+            __t85.vendor = 0x1292u32;
+            __t85.product = 0x4745u32;
+            __t85.driver_data = 1u64 << 6i32;
+            __t85
+        },
+        {
+            let mut __t86: hid_device_id = unsafe { core::mem::zeroed() };
+            __t86.bus = 0x03u16;
+            __t86.vendor = 0x0c45u32;
+            __t86.product = 0xfefeu32;
+            __t86.driver_data = 1u64 << 10i32;
+            __t86
+        },
+        {
+            let mut __t87: hid_device_id = unsafe { core::mem::zeroed() };
+            __t87.bus = 0x03u16;
+            __t87.vendor = 0x0458u32;
+            __t87.product = 0x0137u32;
+            __t87.driver_data = 1u64 << 10i32;
+            __t87
+        },
+        {
+            let mut __t88: hid_device_id = unsafe { core::mem::zeroed() };
+            __t88.bus = 0x03u16;
+            __t88.vendor = 0x0458u32;
+            __t88.product = 0x5005u32;
+            __t88.driver_data = 1u64 << 6i32;
+            __t88
+        },
+        {
+            let mut __t89: hid_device_id = unsafe { core::mem::zeroed() };
+            __t89.bus = 0x03u16;
+            __t89.vendor = 0x0458u32;
+            __t89.product = 0x500fu32;
+            __t89.driver_data = 1u64 << 6i32;
+            __t89
+        },
+        {
+            let mut __t90: hid_device_id = unsafe { core::mem::zeroed() };
+            __t90.bus = 0x03u16;
+            __t90.vendor = 0x0458u32;
+            __t90.product = 0x5010u32;
+            __t90.driver_data = 1u64 << 6i32;
+            __t90
+        },
+        {
+            let mut __t91: hid_device_id = unsafe { core::mem::zeroed() };
+            __t91.bus = 0x03u16;
+            __t91.vendor = 0x0458u32;
+            __t91.product = 0x5011u32;
+            __t91.driver_data = 1u64 << 6i32;
+            __t91
+        },
+        {
+            let mut __t92: hid_device_id = unsafe { core::mem::zeroed() };
+            __t92.bus = 0x03u16;
+            __t92.vendor = 0x0458u32;
+            __t92.product = 0x5012u32;
+            __t92.driver_data = 1u64 << 6i32;
+            __t92
+        },
+        {
+            let mut __t93: hid_device_id = unsafe { core::mem::zeroed() };
+            __t93.bus = 0x03u16;
+            __t93.vendor = 0x0458u32;
+            __t93.product = 0x5013u32;
+            __t93.driver_data = 1u64 << 6i32;
+            __t93
+        },
+        {
+            let mut __t94: hid_device_id = unsafe { core::mem::zeroed() };
+            __t94.bus = 0x03u16;
+            __t94.vendor = 0x0458u32;
+            __t94.product = 0x5014u32;
+            __t94.driver_data = 1u64 << 6i32;
+            __t94
+        },
+        {
+            let mut __t95: hid_device_id = unsafe { core::mem::zeroed() };
+            __t95.bus = 0x03u16;
+            __t95.vendor = 0x0458u32;
+            __t95.product = 0x5015u32;
+            __t95.driver_data = 1u64 << 6i32;
+            __t95
+        },
+        {
+            let mut __t96: hid_device_id = unsafe { core::mem::zeroed() };
+            __t96.bus = 0x03u16;
+            __t96.vendor = 0x0458u32;
+            __t96.product = 0x5016u32;
+            __t96.driver_data = 1u64 << 6i32;
+            __t96
+        },
+        {
+            let mut __t97: hid_device_id = unsafe { core::mem::zeroed() };
+            __t97.bus = 0x03u16;
+            __t97.vendor = 0x0458u32;
+            __t97.product = 0x5017u32;
+            __t97.driver_data = 1u64 << 6i32;
+            __t97
+        },
+        {
+            let mut __t98: hid_device_id = unsafe { core::mem::zeroed() };
+            __t98.bus = 0x03u16;
+            __t98.vendor = 0x0458u32;
+            __t98.product = 0x5019u32;
+            __t98.driver_data = 1u64 << 6i32;
+            __t98
+        },
+        {
+            let mut __t99: hid_device_id = unsafe { core::mem::zeroed() };
+            __t99.bus = 0x03u16;
+            __t99.vendor = 0x0458u32;
+            __t99.product = 0x501au32;
+            __t99.driver_data = 1u64 << 6i32;
+            __t99
+        },
+        {
+            let mut __t100: hid_device_id = unsafe { core::mem::zeroed() };
+            __t100.bus = 0x03u16;
+            __t100.vendor = 0x0458u32;
+            __t100.product = 0x501bu32;
+            __t100.driver_data = 1u64 << 6i32;
+            __t100
+        },
+        {
+            let mut __t101: hid_device_id = unsafe { core::mem::zeroed() };
+            __t101.bus = 0x03u16;
+            __t101.vendor = 0x1020u32;
+            __t101.product = 0x8888u32;
+            __t101.driver_data = 1u64 << 10i32;
+            __t101
+        },
+        {
+            let mut __t102: hid_device_id = unsafe { core::mem::zeroed() };
+            __t102.bus = 0x03u16;
+            __t102.vendor = 0x17efu32;
+            __t102.product = 0x6184u32;
+            __t102.driver_data = 1u64 << 6i32;
+            __t102
+        },
+        {
+            let mut __t103: hid_device_id = unsafe { core::mem::zeroed() };
+            __t103.bus = 0x03u16;
+            __t103.vendor = 0x17efu32;
+            __t103.product = 0x61edu32;
+            __t103.driver_data = 1u64 << 6i32;
+            __t103
+        },
+        {
+            let mut __t104: hid_device_id = unsafe { core::mem::zeroed() };
+            __t104.bus = 0x03u16;
+            __t104.vendor = 0x17efu32;
+            __t104.product = 0x600eu32;
+            __t104.driver_data = 1u64 << 10i32;
+            __t104
+        },
+        {
+            let mut __t105: hid_device_id = unsafe { core::mem::zeroed() };
+            __t105.bus = 0x03u16;
+            __t105.vendor = 0x17efu32;
+            __t105.product = 0x608du32;
+            __t105.driver_data = 1u64 << 10i32;
+            __t105
+        },
+        {
+            let mut __t106: hid_device_id = unsafe { core::mem::zeroed() };
+            __t106.bus = 0x03u16;
+            __t106.vendor = 0x17efu32;
+            __t106.product = 0x6019u32;
+            __t106.driver_data = 1u64 << 10i32;
+            __t106
+        },
+        {
+            let mut __t107: hid_device_id = unsafe { core::mem::zeroed() };
+            __t107.bus = 0x03u16;
+            __t107.vendor = 0x17efu32;
+            __t107.product = 0x602eu32;
+            __t107.driver_data = 1u64 << 10i32;
+            __t107
+        },
+        {
+            let mut __t108: hid_device_id = unsafe { core::mem::zeroed() };
+            __t108.bus = 0x03u16;
+            __t108.vendor = 0x17efu32;
+            __t108.product = 0x6093u32;
+            __t108.driver_data = 1u64 << 10i32;
+            __t108
+        },
+        {
+            let mut __t109: hid_device_id = unsafe { core::mem::zeroed() };
+            __t109.bus = 0x03u16;
+            __t109.vendor = 0x046du32;
+            __t109.product = 0xc548u32;
+            __t109.driver_data = 1u64 << 10i32;
+            __t109
+        },
+        {
+            let mut __t110: hid_device_id = unsafe { core::mem::zeroed() };
+            __t110.bus = 0x03u16;
+            __t110.vendor = 0x046du32;
+            __t110.product = 0xc007u32;
+            __t110.driver_data = 1u64 << 10i32;
+            __t110
+        },
+        {
+            let mut __t111: hid_device_id = unsafe { core::mem::zeroed() };
+            __t111.bus = 0x03u16;
+            __t111.vendor = 0x046du32;
+            __t111.product = 0xc077u32;
+            __t111.driver_data = 1u64 << 10i32;
+            __t111
+        },
+        {
+            let mut __t112: hid_device_id = unsafe { core::mem::zeroed() };
+            __t112.bus = 0x03u16;
+            __t112.vendor = 0x046du32;
+            __t112.product = 0xc24du32;
+            __t112.driver_data = 1u64 << 3i32;
+            __t112
+        },
+        {
+            let mut __t113: hid_device_id = unsafe { core::mem::zeroed() };
+            __t113.bus = 0x03u16;
+            __t113.vendor = 0x046du32;
+            __t113.product = 0xc01au32;
+            __t113.driver_data = 1u64 << 10i32;
+            __t113
+        },
+        {
+            let mut __t114: hid_device_id = unsafe { core::mem::zeroed() };
+            __t114.bus = 0x03u16;
+            __t114.vendor = 0x046du32;
+            __t114.product = 0xc05au32;
+            __t114.driver_data = 1u64 << 10i32;
+            __t114
+        },
+        {
+            let mut __t115: hid_device_id = unsafe { core::mem::zeroed() };
+            __t115.bus = 0x03u16;
+            __t115.vendor = 0x046du32;
+            __t115.product = 0xc06au32;
+            __t115.driver_data = 1u64 << 10i32;
+            __t115
+        },
+        {
+            let mut __t116: hid_device_id = unsafe { core::mem::zeroed() };
+            __t116.bus = 0x03u16;
+            __t116.vendor = 0x16d0u32;
+            __t116.product = 0x0bccu32;
+            __t116.driver_data = 1u64 << 6i32;
+            __t116
+        },
+        {
+            let mut __t117: hid_device_id = unsafe { core::mem::zeroed() };
+            __t117.bus = 0x03u16;
+            __t117.vendor = 0x045eu32;
+            __t117.product = 0x0783u32;
+            __t117.driver_data = 1u64 << 10i32;
+            __t117
+        },
+        {
+            let mut __t118: hid_device_id = unsafe { core::mem::zeroed() };
+            __t118.bus = 0x03u16;
+            __t118.vendor = 0x045eu32;
+            __t118.product = 0x00cbu32;
+            __t118.driver_data = 1u64 << 10i32;
+            __t118
+        },
+        {
+            let mut __t119: hid_device_id = unsafe { core::mem::zeroed() };
+            __t119.bus = 0x03u16;
+            __t119.vendor = 0x045eu32;
+            __t119.product = 0x07dau32;
+            __t119.driver_data = 1u64 << 29i32;
+            __t119
+        },
+        {
+            let mut __t120: hid_device_id = unsafe { core::mem::zeroed() };
+            __t120.bus = 0x03u16;
+            __t120.vendor = 0x045eu32;
+            __t120.product = 0x07deu32;
+            __t120.driver_data = 1u64 << 29i32;
+            __t120
+        },
+        {
+            let mut __t121: hid_device_id = unsafe { core::mem::zeroed() };
+            __t121.bus = 0x03u16;
+            __t121.vendor = 0x045eu32;
+            __t121.product = 0x0799u32;
+            __t121.driver_data = 1u64 << 29i32;
+            __t121
+        },
+        {
+            let mut __t122: hid_device_id = unsafe { core::mem::zeroed() };
+            __t122.bus = 0x03u16;
+            __t122.vendor = 0x045eu32;
+            __t122.product = 0x07a7u32;
+            __t122.driver_data = 1u64 << 29i32;
+            __t122
+        },
+        {
+            let mut __t123: hid_device_id = unsafe { core::mem::zeroed() };
+            __t123.bus = 0x03u16;
+            __t123.vendor = 0x045eu32;
+            __t123.product = 0x07a9u32;
+            __t123.driver_data = 1u64 << 29i32;
+            __t123
+        },
+        {
+            let mut __t124: hid_device_id = unsafe { core::mem::zeroed() };
+            __t124.bus = 0x03u16;
+            __t124.vendor = 0x8282u32;
+            __t124.product = 0x3201u32;
+            __t124.driver_data = 1u64 << 6i32;
+            __t124
+        },
+        {
+            let mut __t125: hid_device_id = unsafe { core::mem::zeroed() };
+            __t125.bus = 0x03u16;
+            __t125.vendor = 0x1770u32;
+            __t125.product = 0xff00u32;
+            __t125.driver_data = 1u64 << 29i32;
+            __t125
+        },
+        {
+            let mut __t126: hid_device_id = unsafe { core::mem::zeroed() };
+            __t126.bus = 0x03u16;
+            __t126.vendor = 0x1781u32;
+            __t126.product = 0x0a9du32;
+            __t126.driver_data = 1u64 << 6i32;
+            __t126
+        },
+        {
+            let mut __t127: hid_device_id = unsafe { core::mem::zeroed() };
+            __t127.bus = 0x03u16;
+            __t127.vendor = 0x08b7u32;
+            __t127.product = 0x0001u32;
+            __t127.driver_data = 1u64 << 5i32;
+            __t127
+        },
+        {
+            let mut __t128: hid_device_id = unsafe { core::mem::zeroed() };
+            __t128.bus = 0x03u16;
+            __t128.vendor = 0x073eu32;
+            __t128.product = 0x0301u32;
+            __t128.driver_data = 1u64 << 5i32;
+            __t128
+        },
+        {
+            let mut __t129: hid_device_id = unsafe { core::mem::zeroed() };
+            __t129.bus = 0x03u16;
+            __t129.vendor = 0x1870u32;
+            __t129.product = 0x0110u32;
+            __t129.driver_data = 1u64 << 29i32;
+            __t129
+        },
+        {
+            let mut __t130: hid_device_id = unsafe { core::mem::zeroed() };
+            __t130.bus = 0x03u16;
+            __t130.vendor = 0x1926u32;
+            __t130.product = 0x0003u32;
+            __t130.driver_data = 1u64 << 6i32;
+            __t130
+        },
+        {
+            let mut __t131: hid_device_id = unsafe { core::mem::zeroed() };
+            __t131.bus = 0x03u16;
+            __t131.vendor = 0x0603u32;
+            __t131.product = 0x1602u32;
+            __t131.driver_data = 1u64 << 29i32;
+            __t131
+        },
+        {
+            let mut __t132: hid_device_id = unsafe { core::mem::zeroed() };
+            __t132.bus = 0x03u16;
+            __t132.vendor = 0x1b96u32;
+            __t132.product = 0x1500u32;
+            __t132.driver_data = 1u64 << 29i32;
+            __t132
+        },
+        {
+            let mut __t133: hid_device_id = unsafe { core::mem::zeroed() };
+            __t133.bus = 0x03u16;
+            __t133.vendor = 0x0810u32;
+            __t133.product = 0x0001u32;
+            __t133.driver_data = 1u64 << 6i32 | 1u64 << 16i32;
+            __t133
+        },
+        {
+            let mut __t134: hid_device_id = unsafe { core::mem::zeroed() };
+            __t134.bus = 0x03u16;
+            __t134.vendor = 0x14e1u32;
+            __t134.product = 0x1610u32;
+            __t134.driver_data = 1u64 << 3i32;
+            __t134
+        },
+        {
+            let mut __t135: hid_device_id = unsafe { core::mem::zeroed() };
+            __t135.bus = 0x03u16;
+            __t135.vendor = 0x14e1u32;
+            __t135.product = 0x1640u32;
+            __t135.driver_data = 1u64 << 3i32;
+            __t135
+        },
+        {
+            let mut __t136: hid_device_id = unsafe { core::mem::zeroed() };
+            __t136.bus = 0x03u16;
+            __t136.vendor = 0x05f3u32;
+            __t136.product = 0xffu32;
+            __t136.driver_data = 1u64 << 7i32;
+            __t136
+        },
+        {
+            let mut __t137: hid_device_id = unsafe { core::mem::zeroed() };
+            __t137.bus = 0x03u16;
+            __t137.vendor = 0x093au32;
+            __t137.product = 0x8002u32;
+            __t137.driver_data = 1u64 << 29i32;
+            __t137
+        },
+        {
+            let mut __t138: hid_device_id = unsafe { core::mem::zeroed() };
+            __t138.bus = 0x03u16;
+            __t138.vendor = 0x093au32;
+            __t138.product = 0x8003u32;
+            __t138.driver_data = 1u64 << 29i32;
+            __t138
+        },
+        {
+            let mut __t139: hid_device_id = unsafe { core::mem::zeroed() };
+            __t139.bus = 0x03u16;
+            __t139.vendor = 0x093au32;
+            __t139.product = 0x8001u32;
+            __t139.driver_data = 1u64 << 29i32;
+            __t139
+        },
+        {
+            let mut __t140: hid_device_id = unsafe { core::mem::zeroed() };
+            __t140.bus = 0x03u16;
+            __t140.vendor = 0x093au32;
+            __t140.product = 0x2510u32;
+            __t140.driver_data = 1u64 << 10i32;
+            __t140
+        },
+        {
+            let mut __t141: hid_device_id = unsafe { core::mem::zeroed() };
+            __t141.bus = 0x03u16;
+            __t141.vendor = 0x0461u32;
+            __t141.product = 0x4d22u32;
+            __t141.driver_data = 1u64 << 10i32;
+            __t141
+        },
+        {
+            let mut __t142: hid_device_id = unsafe { core::mem::zeroed() };
+            __t142.bus = 0x03u16;
+            __t142.vendor = 0x0461u32;
+            __t142.product = 0x4e2au32;
+            __t142.driver_data = 1u64 << 10i32;
+            __t142
+        },
+        {
+            let mut __t143: hid_device_id = unsafe { core::mem::zeroed() };
+            __t143.bus = 0x03u16;
+            __t143.vendor = 0x0461u32;
+            __t143.product = 0x4d0fu32;
+            __t143.driver_data = 1u64 << 10i32;
+            __t143
+        },
+        {
+            let mut __t144: hid_device_id = unsafe { core::mem::zeroed() };
+            __t144.bus = 0x03u16;
+            __t144.vendor = 0x0461u32;
+            __t144.product = 0x4d65u32;
+            __t144.driver_data = 1u64 << 10i32;
+            __t144
+        },
+        {
+            let mut __t145: hid_device_id = unsafe { core::mem::zeroed() };
+            __t145.bus = 0x03u16;
+            __t145.vendor = 0x0461u32;
+            __t145.product = 0x4e22u32;
+            __t145.driver_data = 1u64 << 10i32;
+            __t145
+        },
+        {
+            let mut __t146: hid_device_id = unsafe { core::mem::zeroed() };
+            __t146.bus = 0x03u16;
+            __t146.vendor = 0x05afu32;
+            __t146.product = 0x3062u32;
+            __t146.driver_data = 1u64 << 3i32;
+            __t146
+        },
+        {
+            let mut __t147: hid_device_id = unsafe { core::mem::zeroed() };
+            __t147.bus = 0x03u16;
+            __t147.vendor = 0x0408u32;
+            __t147.product = 0x3001u32;
+            __t147.driver_data = 1u64 << 3i32;
+            __t147
+        },
+        {
+            let mut __t148: hid_device_id = unsafe { core::mem::zeroed() };
+            __t148.bus = 0x03u16;
+            __t148.vendor = 0x0408u32;
+            __t148.product = 0x3003u32;
+            __t148.driver_data = 1u64 << 3i32;
+            __t148
+        },
+        {
+            let mut __t149: hid_device_id = unsafe { core::mem::zeroed() };
+            __t149.bus = 0x03u16;
+            __t149.vendor = 0x0408u32;
+            __t149.product = 0x3008u32;
+            __t149.driver_data = 1u64 << 3i32;
+            __t149
+        },
+        {
+            let mut __t150: hid_device_id = unsafe { core::mem::zeroed() };
+            __t150.bus = 0x03u16;
+            __t150.vendor = 0x0bdau32;
+            __t150.product = 0x0152u32;
+            __t150.driver_data = 1u64 << 29i32;
+            __t150
+        },
+        {
+            let mut __t151: hid_device_id = unsafe { core::mem::zeroed() };
+            __t151.bus = 0x03u16;
+            __t151.vendor = 0xf000u32;
+            __t151.product = 0x0003u32;
+            __t151.driver_data = 1u64 << 20i32;
+            __t151
+        },
+        {
+            let mut __t152: hid_device_id = unsafe { core::mem::zeroed() };
+            __t152.bus = 0x03u16;
+            __t152.vendor = 0xf000u32;
+            __t152.product = 0x00f1u32;
+            __t152.driver_data = 1u64 << 20i32;
+            __t152
+        },
+        {
+            let mut __t153: hid_device_id = unsafe { core::mem::zeroed() };
+            __t153.bus = 0x03u16;
+            __t153.vendor = 0x06a3u32;
+            __t153.product = 0xff17u32;
+            __t153.driver_data = 1u64 << 5i32;
+            __t153
+        },
+        {
+            let mut __t154: hid_device_id = unsafe { core::mem::zeroed() };
+            __t154.bus = 0x03u16;
+            __t154.vendor = 0x06a3u32;
+            __t154.product = 0x075cu32;
+            __t154.driver_data = 1u64 << 20i32;
+            __t154
+        },
+        {
+            let mut __t155: hid_device_id = unsafe { core::mem::zeroed() };
+            __t155.bus = 0x03u16;
+            __t155.vendor = 0x06a3u32;
+            __t155.product = 0x0255u32;
+            __t155.driver_data = 1u64 << 20i32;
+            __t155
+        },
+        {
+            let mut __t156: hid_device_id = unsafe { core::mem::zeroed() };
+            __t156.bus = 0x03u16;
+            __t156.vendor = 0x06a3u32;
+            __t156.product = 0x0762u32;
+            __t156.driver_data = 1u64 << 20i32;
+            __t156
+        },
+        {
+            let mut __t157: hid_device_id = unsafe { core::mem::zeroed() };
+            __t157.bus = 0x03u16;
+            __t157.vendor = 0x06a3u32;
+            __t157.product = 0x0b6au32;
+            __t157.driver_data = 1u64 << 20i32;
+            __t157
+        },
+        {
+            let mut __t158: hid_device_id = unsafe { core::mem::zeroed() };
+            __t158.bus = 0x03u16;
+            __t158.vendor = 0x36aeu32;
+            __t158.product = 0xfeabu32;
+            __t158.driver_data = 1u64 << 10i32;
+            __t158
+        },
+        {
+            let mut __t159: hid_device_id = unsafe { core::mem::zeroed() };
+            __t159.bus = 0x03u16;
+            __t159.vendor = 0x1a2cu32;
+            __t159.product = 0x0027u32;
+            __t159.driver_data = 1u64 << 29i32;
+            __t159
+        },
+        {
+            let mut __t160: hid_device_id = unsafe { core::mem::zeroed() };
+            __t160.bus = 0x03u16;
+            __t160.vendor = 0x1a2cu32;
+            __t160.product = 0x0023u32;
+            __t160.driver_data = 1u64 << 29i32;
+            __t160
+        },
+        {
+            let mut __t161: hid_device_id = unsafe { core::mem::zeroed() };
+            __t161.bus = 0x03u16;
+            __t161.vendor = 0x1395u32;
+            __t161.product = 0x002cu32;
+            __t161.driver_data = 1u64 << 3i32;
+            __t161
+        },
+        {
+            let mut __t162: hid_device_id = unsafe { core::mem::zeroed() };
+            __t162.bus = 0x03u16;
+            __t162.vendor = 0x1c4fu32;
+            __t162.product = 0x0002u32;
+            __t162.driver_data = 1u64 << 29i32;
+            __t162
+        },
+        {
+            let mut __t163: hid_device_id = unsafe { core::mem::zeroed() };
+            __t163.bus = 0x03u16;
+            __t163.vendor = 0x1c4fu32;
+            __t163.product = 0x0034u32;
+            __t163.driver_data = 1u64 << 10i32;
+            __t163
+        },
+        {
+            let mut __t164: hid_device_id = unsafe { core::mem::zeroed() };
+            __t164.bus = 0x03u16;
+            __t164.vendor = 0x066fu32;
+            __t164.product = 0x3780u32;
+            __t164.driver_data = 1u64 << 3i32;
+            __t164
+        },
+        {
+            let mut __t165: hid_device_id = unsafe { core::mem::zeroed() };
+            __t165.bus = 0x03u16;
+            __t165.vendor = 0x0457u32;
+            __t165.product = 0x1030u32;
+            __t165.driver_data = 1u64 << 3i32;
+            __t165
+        },
+        {
+            let mut __t166: hid_device_id = unsafe { core::mem::zeroed() };
+            __t166.bus = 0x03u16;
+            __t166.vendor = 0x0457u32;
+            __t166.product = 0x0817u32;
+            __t166.driver_data = 1u64 << 3i32;
+            __t166
+        },
+        {
+            let mut __t167: hid_device_id = unsafe { core::mem::zeroed() };
+            __t167.bus = 0x03u16;
+            __t167.vendor = 0x0457u32;
+            __t167.product = 0x9200u32;
+            __t167.driver_data = 1u64 << 3i32;
+            __t167
+        },
+        {
+            let mut __t168: hid_device_id = unsafe { core::mem::zeroed() };
+            __t168.bus = 0x03u16;
+            __t168.vendor = 0x0457u32;
+            __t168.product = 0x1013u32;
+            __t168.driver_data = 1u64 << 29i32;
+            __t168
+        },
+        {
+            let mut __t169: hid_device_id = unsafe { core::mem::zeroed() };
+            __t169.bus = 0x03u16;
+            __t169.vendor = 0x0430u32;
+            __t169.product = 0xcdabu32;
+            __t169.driver_data = 1u64 << 3i32;
+            __t169
+        },
+        {
+            let mut __t170: hid_device_id = unsafe { core::mem::zeroed() };
+            __t170.bus = 0x03u16;
+            __t170.vendor = 0x05e0u32;
+            __t170.product = 0x0800u32;
+            __t170.driver_data = 1u64 << 3i32;
+            __t170
+        },
+        {
+            let mut __t171: hid_device_id = unsafe { core::mem::zeroed() };
+            __t171.bus = 0x03u16;
+            __t171.vendor = 0x05e0u32;
+            __t171.product = 0x1300u32;
+            __t171.driver_data = 1u64 << 3i32;
+            __t171
+        },
+        {
+            let mut __t172: hid_device_id = unsafe { core::mem::zeroed() };
+            __t172.bus = 0x03u16;
+            __t172.vendor = 0x06cbu32;
+            __t172.product = 0x0ac3u32;
+            __t172.driver_data = 1u64 << 29i32;
+            __t172
+        },
+        {
+            let mut __t173: hid_device_id = unsafe { core::mem::zeroed() };
+            __t173.bus = 0x03u16;
+            __t173.vendor = 0x06cbu32;
+            __t173.product = 0x0af8u32;
+            __t173.driver_data = 1u64 << 29i32;
+            __t173
+        },
+        {
+            let mut __t174: hid_device_id = unsafe { core::mem::zeroed() };
+            __t174.bus = 0x03u16;
+            __t174.vendor = 0x06cbu32;
+            __t174.product = 0x1d10u32;
+            __t174.driver_data = 1u64 << 29i32;
+            __t174
+        },
+        {
+            let mut __t175: hid_device_id = unsafe { core::mem::zeroed() };
+            __t175.bus = 0x03u16;
+            __t175.vendor = 0x06cbu32;
+            __t175.product = 0x1ac3u32;
+            __t175.driver_data = 1u64 << 29i32;
+            __t175
+        },
+        {
+            let mut __t176: hid_device_id = unsafe { core::mem::zeroed() };
+            __t176.bus = 0x03u16;
+            __t176.vendor = 0x06cbu32;
+            __t176.product = 0x5710u32;
+            __t176.driver_data = 1u64 << 29i32;
+            __t176
+        },
+        {
+            let mut __t177: hid_device_id = unsafe { core::mem::zeroed() };
+            __t177.bus = 0x03u16;
+            __t177.vendor = 0x06cbu32;
+            __t177.product = 0x2819u32;
+            __t177.driver_data = 1u64 << 29i32;
+            __t177
+        },
+        {
+            let mut __t178: hid_device_id = unsafe { core::mem::zeroed() };
+            __t178.bus = 0x03u16;
+            __t178.vendor = 0x06cbu32;
+            __t178.product = 0x6e21u32;
+            __t178.driver_data = 1u64 << 29i32;
+            __t178
+        },
+        {
+            let mut __t179: hid_device_id = unsafe { core::mem::zeroed() };
+            __t179.bus = 0x03u16;
+            __t179.vendor = 0x0663u32;
+            __t179.product = 0x0103u32;
+            __t179.driver_data = 1u64 << 5i32;
+            __t179
+        },
+        {
+            let mut __t180: hid_device_id = unsafe { core::mem::zeroed() };
+            __t180.bus = 0x03u16;
+            __t180.vendor = 0x1bfdu32;
+            __t180.product = 0x1688u32;
+            __t180.driver_data = 1u64 << 6i32;
+            __t180
+        },
+        {
+            let mut __t181: hid_device_id = unsafe { core::mem::zeroed() };
+            __t181.bus = 0x03u16;
+            __t181.vendor = 0x25aau32;
+            __t181.product = 0x8882u32;
+            __t181.driver_data = 1u64 << 3i32;
+            __t181
+        },
+        {
+            let mut __t182: hid_device_id = unsafe { core::mem::zeroed() };
+            __t182.bus = 0x03u16;
+            __t182.vendor = 0x25aau32;
+            __t182.product = 0x8883u32;
+            __t182.driver_data = 1u64 << 3i32;
+            __t182
+        },
+        {
+            let mut __t183: hid_device_id = unsafe { core::mem::zeroed() };
+            __t183.bus = 0x03u16;
+            __t183.vendor = 0x062au32;
+            __t183.product = 0x0201u32;
+            __t183.driver_data = 1u64 << 3i32;
+            __t183
+        },
+        {
+            let mut __t184: hid_device_id = unsafe { core::mem::zeroed() };
+            __t184.bus = 0x03u16;
+            __t184.vendor = 0x5543u32;
+            __t184.product = 0x6001u32;
+            __t184.driver_data = 1u64 << 6i32;
+            __t184
+        },
+        {
+            let mut __t185: hid_device_id = unsafe { core::mem::zeroed() };
+            __t185.bus = 0x03u16;
+            __t185.vendor = 0x5543u32;
+            __t185.product = 0x0064u32;
+            __t185.driver_data = 1u64 << 6i32;
+            __t185
+        },
+        {
+            let mut __t186: hid_device_id = unsafe { core::mem::zeroed() };
+            __t186.bus = 0x03u16;
+            __t186.vendor = 0x2179u32;
+            __t186.product = 0x0004u32;
+            __t186.driver_data = 1u64 << 6i32;
+            __t186
+        },
+        {
+            let mut __t187: hid_device_id = unsafe { core::mem::zeroed() };
+            __t187.bus = 0x03u16;
+            __t187.vendor = 0x0483u32;
+            __t187.product = 0xa44cu32;
+            __t187.driver_data = 1u64 << 10i32;
+            __t187
+        },
+        {
+            let mut __t188: hid_device_id = unsafe { core::mem::zeroed() };
+            __t188.bus = 0x03u16;
+            __t188.vendor = 0x172fu32;
+            __t188.product = 0x0501u32;
+            __t188.driver_data = 1u64 << 6i32;
+            __t188
+        },
+        {
+            let mut __t189: hid_device_id = unsafe { core::mem::zeroed() };
+            __t189.bus = 0x03u16;
+            __t189.vendor = 0x172fu32;
+            __t189.product = 0x0500u32;
+            __t189.driver_data = 1u64 << 6i32;
+            __t189
+        },
+        {
+            let mut __t190: hid_device_id = unsafe { core::mem::zeroed() };
+            __t190.bus = 0x03u16;
+            __t190.vendor = 0x172fu32;
+            __t190.product = 0x0502u32;
+            __t190.driver_data = 1u64 << 6i32;
+            __t190
+        },
+        {
+            let mut __t191: hid_device_id = unsafe { core::mem::zeroed() };
+            __t191.bus = 0x03u16;
+            __t191.vendor = 0x6677u32;
+            __t191.product = 0x8802u32;
+            __t191.driver_data = 1u64 << 3i32 | 1u64 << 6i32;
+            __t191
+        },
+        {
+            let mut __t192: hid_device_id = unsafe { core::mem::zeroed() };
+            __t192.bus = 0x03u16;
+            __t192.vendor = 0x0925u32;
+            __t192.product = 0x8800u32;
+            __t192.driver_data = 1u64 << 3i32 | 1u64 << 6i32;
+            __t192
+        },
+        {
+            let mut __t193: hid_device_id = unsafe { core::mem::zeroed() };
+            __t193.bus = 0x03u16;
+            __t193.vendor = 0x16c0u32;
+            __t193.product = 0x05e1u32;
+            __t193.driver_data = 1u64 << 6i32;
+            __t193
+        },
+        {
+            let mut __t194: hid_device_id = unsafe { core::mem::zeroed() };
+            __t194.bus = 0x03u16;
+            __t194.vendor = 0x046du32;
+            __t194.product = 0x0882u32;
+            __t194.driver_data = 1u64 << 3i32;
+            __t194
+        },
+        {
+            let mut __t195: hid_device_id = unsafe { core::mem::zeroed() };
+            __t195.bus = 0u16;
+            __t195
+        },
+    ],
+);
 
 /// A list of devices for which there is a specialized driver on HID bus.
 ///
@@ -16091,1456 +15903,1704 @@ __t195
 /// Autodetection for (USB) HID sensor hubs exists too. If a collection of type
 /// physical is found inside a usage page of type sensor, hid-sensor-hub will be
 /// used as a driver. See hid_scan_report().
-static hid_have_special_driver: __SlateAlign16<[hid_device_id; 84]> = __SlateAlign16([{
-let mut __t0: hid_device_id = unsafe { core::mem::zeroed() };
-__t0.bus = 3u16;
-__t0.vendor = 3094u32;
-__t0.product = 2u32;
-__t0
-}, {
-let mut __t1: hid_device_id = unsafe { core::mem::zeroed() };
-__t1.bus = 3u16;
-__t1.vendor = 3094u32;
-__t1.product = 3u32;
-__t1
-}, {
-let mut __t2: hid_device_id = unsafe { core::mem::zeroed() };
-__t2.bus = 3u16;
-__t2.vendor = 3094u32;
-__t2.product = 8u32;
-__t2
-}, {
-let mut __t3: hid_device_id = unsafe { core::mem::zeroed() };
-__t3.bus = 3u16;
-__t3.vendor = 7062u32;
-__t3.product = 1u32;
-__t3
-}, {
-let mut __t4: hid_device_id = unsafe { core::mem::zeroed() };
-__t4.bus = 3u16;
-__t4.vendor = 7062u32;
-__t4.product = 3u32;
-__t4
-}, {
-let mut __t5: hid_device_id = unsafe { core::mem::zeroed() };
-__t5.bus = 3u16;
-__t5.vendor = 7062u32;
-__t5.product = 4u32;
-__t5
-}, {
-let mut __t6: hid_device_id = unsafe { core::mem::zeroed() };
-__t6.bus = 3u16;
-__t6.vendor = 7062u32;
-__t6.product = 5u32;
-__t6
-}, {
-let mut __t7: hid_device_id = unsafe { core::mem::zeroed() };
-__t7.bus = 3u16;
-__t7.vendor = 7062u32;
-__t7.product = 6u32;
-__t7
-}, {
-let mut __t8: hid_device_id = unsafe { core::mem::zeroed() };
-__t8.bus = 3u16;
-__t8.vendor = 7062u32;
-__t8.product = 7u32;
-__t8
-}, {
-let mut __t9: hid_device_id = unsafe { core::mem::zeroed() };
-__t9.bus = 3u16;
-__t9.vendor = 7062u32;
-__t9.product = 8u32;
-__t9
-}, {
-let mut __t10: hid_device_id = unsafe { core::mem::zeroed() };
-__t10.bus = 3u16;
-__t10.vendor = 7062u32;
-__t10.product = 9u32;
-__t10
-}, {
-let mut __t11: hid_device_id = unsafe { core::mem::zeroed() };
-__t11.bus = 3u16;
-__t11.vendor = 7062u32;
-__t11.product = 10u32;
-__t11
-}, {
-let mut __t12: hid_device_id = unsafe { core::mem::zeroed() };
-__t12.bus = 3u16;
-__t12.vendor = 7062u32;
-__t12.product = 11u32;
-__t12
-}, {
-let mut __t13: hid_device_id = unsafe { core::mem::zeroed() };
-__t13.bus = 3u16;
-__t13.vendor = 7062u32;
-__t13.product = 12u32;
-__t13
-}, {
-let mut __t14: hid_device_id = unsafe { core::mem::zeroed() };
-__t14.bus = 3u16;
-__t14.vendor = 7062u32;
-__t14.product = 13u32;
-__t14
-}, {
-let mut __t15: hid_device_id = unsafe { core::mem::zeroed() };
-__t15.bus = 3u16;
-__t15.vendor = 7062u32;
-__t15.product = 14u32;
-__t15
-}, {
-let mut __t16: hid_device_id = unsafe { core::mem::zeroed() };
-__t16.bus = 3u16;
-__t16.vendor = 7062u32;
-__t16.product = 15u32;
-__t16
-}, {
-let mut __t17: hid_device_id = unsafe { core::mem::zeroed() };
-__t17.bus = 3u16;
-__t17.vendor = 7062u32;
-__t17.product = 16u32;
-__t17
-}, {
-let mut __t18: hid_device_id = unsafe { core::mem::zeroed() };
-__t18.bus = 3u16;
-__t18.vendor = 7062u32;
-__t18.product = 17u32;
-__t18
-}, {
-let mut __t19: hid_device_id = unsafe { core::mem::zeroed() };
-__t19.bus = 3u16;
-__t19.vendor = 7062u32;
-__t19.product = 18u32;
-__t19
-}, {
-let mut __t20: hid_device_id = unsafe { core::mem::zeroed() };
-__t20.bus = 3u16;
-__t20.vendor = 7062u32;
-__t20.product = 19u32;
-__t20
-}, {
-let mut __t21: hid_device_id = unsafe { core::mem::zeroed() };
-__t21.bus = 3u16;
-__t21.vendor = 7062u32;
-__t21.product = 20u32;
-__t21
-}, {
-let mut __t22: hid_device_id = unsafe { core::mem::zeroed() };
-__t22.bus = 3u16;
-__t22.vendor = 2064u32;
-__t22.product = 1u32;
-__t22
-}, {
-let mut __t23: hid_device_id = unsafe { core::mem::zeroed() };
-__t23.bus = 3u16;
-__t23.vendor = 2064u32;
-__t23.product = 2u32;
-__t23
-}, {
-let mut __t24: hid_device_id = unsafe { core::mem::zeroed() };
-__t24.bus = 3u16;
-__t24.vendor = 3727u32;
-__t24.product = 3u32;
-__t24
-}, {
-let mut __t25: hid_device_id = unsafe { core::mem::zeroed() };
-__t25.bus = 3u16;
-__t25.vendor = 3888u32;
-__t25.product = 273u32;
-__t25
-}, {
-let mut __t26: hid_device_id = unsafe { core::mem::zeroed() };
-__t26.bus = 3u16;
-__t26.vendor = 6321u32;
-__t26.product = 55u32;
-__t26
-}, {
-let mut __t27: hid_device_id = unsafe { core::mem::zeroed() };
-__t27.bus = 3u16;
-__t27.vendor = 1049u32;
-__t27.product = 1u32;
-__t27
-}, {
-let mut __t28: hid_device_id = unsafe { core::mem::zeroed() };
-__t28.bus = 3u16;
-__t28.vendor = 1049u32;
-__t28.product = 1536u32;
-__t28
-}, {
-let mut __t29: hid_device_id = unsafe { core::mem::zeroed() };
-__t29.bus = 3u16;
-__t29.vendor = 13905u32;
-__t29.product = 5376u32;
-__t29
-}, {
-let mut __t30: hid_device_id = unsafe { core::mem::zeroed() };
-__t30.bus = 3u16;
-__t30.vendor = 13905u32;
-__t30.product = 21760u32;
-__t30
-}, {
-let mut __t31: hid_device_id = unsafe { core::mem::zeroed() };
-__t31.bus = 3u16;
-__t31.vendor = 13905u32;
-__t31.product = 5632u32;
-__t31
-}, {
-let mut __t32: hid_device_id = unsafe { core::mem::zeroed() };
-__t32.bus = 3u16;
-__t32.vendor = 13905u32;
-__t32.product = 22016u32;
-__t32
-}, {
-let mut __t33: hid_device_id = unsafe { core::mem::zeroed() };
-__t33.bus = 3u16;
-__t33.vendor = 7085u32;
-__t33.product = 5u32;
-__t33
-}, {
-let mut __t34: hid_device_id = unsafe { core::mem::zeroed() };
-__t34.bus = 3u16;
-__t34.vendor = 7085u32;
-__t34.product = 4u32;
-__t34
-}, {
-let mut __t35: hid_device_id = unsafe { core::mem::zeroed() };
-__t35.bus = 3u16;
-__t35.vendor = 7085u32;
-__t35.product = 12560u32;
-__t35
-}, {
-let mut __t36: hid_device_id = unsafe { core::mem::zeroed() };
-__t36.bus = 3u16;
-__t36.vendor = 7085u32;
-__t36.product = 12304u32;
-__t36
-}, {
-let mut __t37: hid_device_id = unsafe { core::mem::zeroed() };
-__t37.bus = 3u16;
-__t37.vendor = 7085u32;
-__t37.product = 13104u32;
-__t37
-}, {
-let mut __t38: hid_device_id = unsafe { core::mem::zeroed() };
-__t38.bus = 3u16;
-__t38.vendor = 7085u32;
-__t38.product = 12600u32;
-__t38
-}, {
-let mut __t39: hid_device_id = unsafe { core::mem::zeroed() };
-__t39.bus = 3u16;
-__t39.vendor = 7085u32;
-__t39.product = 13112u32;
-__t39
-}, {
-let mut __t40: hid_device_id = unsafe { core::mem::zeroed() };
-__t40.bus = 3u16;
-__t40.vendor = 7085u32;
-__t40.product = 13368u32;
-__t40
-}, {
-let mut __t41: hid_device_id = unsafe { core::mem::zeroed() };
-__t41.bus = 3u16;
-__t41.vendor = 7085u32;
-__t41.product = 13624u32;
-__t41
-}, {
-let mut __t42: hid_device_id = unsafe { core::mem::zeroed() };
-__t42.bus = 3u16;
-__t42.vendor = 7085u32;
-__t42.product = 13360u32;
-__t42
-}, {
-let mut __t43: hid_device_id = unsafe { core::mem::zeroed() };
-__t43.bus = 5u16;
-__t43.vendor = 1133u32;
-__t43.product = 774u32;
-__t43
-}, {
-let mut __t44: hid_device_id = unsafe { core::mem::zeroed() };
-__t44.bus = 5u16;
-__t44.vendor = 1848u32;
-__t44.product = 33377u32;
-__t44
-}, {
-let mut __t45: hid_device_id = unsafe { core::mem::zeroed() };
-__t45.bus = 5u16;
-__t45.vendor = 3695u32;
-__t45.product = 371u32;
-__t45
-}, {
-let mut __t46: hid_device_id = unsafe { core::mem::zeroed() };
-__t46.bus = 3u16;
-__t46.vendor = 3695u32;
-__t46.product = 586u32;
-__t46
-}, {
-let mut __t47: hid_device_id = unsafe { core::mem::zeroed() };
-__t47.bus = 3u16;
-__t47.vendor = 3695u32;
-__t47.product = 585u32;
-__t47
-}, {
-let mut __t48: hid_device_id = unsafe { core::mem::zeroed() };
-__t48.bus = 3u16;
-__t48.vendor = 5168u32;
-__t48.product = 18252u32;
-__t48
-}, {
-let mut __t49: hid_device_id = unsafe { core::mem::zeroed() };
-__t49.bus = 3u16;
-__t49.vendor = 5168u32;
-__t49.product = 1979u32;
-__t49
-}, {
-let mut __t50: hid_device_id = unsafe { core::mem::zeroed() };
-__t50.bus = 3u16;
-__t50.vendor = 4933u32;
-__t50.product = 12296u32;
-__t50
-}, {
-let mut __t51: hid_device_id = unsafe { core::mem::zeroed() };
-__t51.bus = 5u16;
-__t51.vendor = 1545u32;
-__t51.product = 872u32;
-__t51
-}, {
-let mut __t52: hid_device_id = unsafe { core::mem::zeroed() };
-__t52.bus = 5u16;
-__t52.vendor = 1545u32;
-__t52.product = 873u32;
-__t52
-}, {
-let mut __t53: hid_device_id = unsafe { core::mem::zeroed() };
-__t53.bus = 5u16;
-__t53.vendor = 1545u32;
-__t53.product = 774u32;
-__t53
-}, {
-let mut __t54: hid_device_id = unsafe { core::mem::zeroed() };
-__t54.bus = 3u16;
-__t54.vendor = 1356u32;
-__t54.product = 2u32;
-__t54
-}, {
-let mut __t55: hid_device_id = unsafe { core::mem::zeroed() };
-__t55.bus = 5u16;
-__t55.vendor = 1356u32;
-__t55.product = 981u32;
-__t55
-}, {
-let mut __t56: hid_device_id = unsafe { core::mem::zeroed() };
-__t56.bus = 3u16;
-__t56.vendor = 1356u32;
-__t56.product = 981u32;
-__t56
-}, {
-let mut __t57: hid_device_id = unsafe { core::mem::zeroed() };
-__t57.bus = 5u16;
-__t57.vendor = 1356u32;
-__t57.product = 1071u32;
-__t57
-}, {
-let mut __t58: hid_device_id = unsafe { core::mem::zeroed() };
-__t58.bus = 3u16;
-__t58.vendor = 1356u32;
-__t58.product = 1071u32;
-__t58
-}, {
-let mut __t59: hid_device_id = unsafe { core::mem::zeroed() };
-__t59.bus = 5u16;
-__t59.vendor = 1356u32;
-__t59.product = 774u32;
-__t59
-}, {
-let mut __t60: hid_device_id = unsafe { core::mem::zeroed() };
-__t60.bus = 5u16;
-__t60.vendor = 1356u32;
-__t60.product = 616u32;
-__t60
-}, {
-let mut __t61: hid_device_id = unsafe { core::mem::zeroed() };
-__t61.bus = 3u16;
-__t61.vendor = 1356u32;
-__t61.product = 616u32;
-__t61
-}, {
-let mut __t62: hid_device_id = unsafe { core::mem::zeroed() };
-__t62.bus = 3u16;
-__t62.vendor = 1356u32;
-__t62.product = 884u32;
-__t62
-}, {
-let mut __t63: hid_device_id = unsafe { core::mem::zeroed() };
-__t63.bus = 3u16;
-__t63.vendor = 1356u32;
-__t63.product = 587u32;
-__t63
-}, {
-let mut __t64: hid_device_id = unsafe { core::mem::zeroed() };
-__t64.bus = 3u16;
-__t64.vendor = 1356u32;
-__t64.product = 4096u32;
-__t64
-}, {
-let mut __t65: hid_device_id = unsafe { core::mem::zeroed() };
-__t65.bus = 3u16;
-__t65.vendor = 4794u32;
-__t65.product = 1867u32;
-__t65
-}, {
-let mut __t66: hid_device_id = unsafe { core::mem::zeroed() };
-__t66.bus = 3u16;
-__t66.vendor = 4794u32;
-__t66.product = 320u32;
-__t66
-}, {
-let mut __t67: hid_device_id = unsafe { core::mem::zeroed() };
-__t67.bus = 3u16;
-__t67.vendor = 4794u32;
-__t67.product = 288u32;
-__t67
-}, {
-let mut __t68: hid_device_id = unsafe { core::mem::zeroed() };
-__t68.bus = 3u16;
-__t68.vendor = 4794u32;
-__t68.product = 256u32;
-__t68
-}, {
-let mut __t69: hid_device_id = unsafe { core::mem::zeroed() };
-__t69.bus = 3u16;
-__t69.vendor = 4794u32;
-__t69.product = 9008u32;
-__t69
-}, {
-let mut __t70: hid_device_id = unsafe { core::mem::zeroed() };
-__t70.bus = 3u16;
-__t70.vendor = 4794u32;
-__t70.product = 536u32;
-__t70
-}, {
-let mut __t71: hid_device_id = unsafe { core::mem::zeroed() };
-__t71.bus = 3u16;
-__t71.vendor = 4794u32;
-__t71.product = 9016u32;
-__t71
-}, {
-let mut __t72: hid_device_id = unsafe { core::mem::zeroed() };
-__t72.bus = 3u16;
-__t72.vendor = 4794u32;
-__t72.product = 9272u32;
-__t72
-}, {
-let mut __t73: hid_device_id = unsafe { core::mem::zeroed() };
-__t73.bus = 3u16;
-__t73.vendor = 4794u32;
-__t73.product = 9528u32;
-__t73
-}, {
-let mut __t74: hid_device_id = unsafe { core::mem::zeroed() };
-__t74.bus = 3u16;
-__t74.vendor = 4794u32;
-__t74.product = 9264u32;
-__t74
-}, {
-let mut __t75: hid_device_id = unsafe { core::mem::zeroed() };
-__t75.bus = 3u16;
-__t75.vendor = 4794u32;
-__t75.product = 528u32;
-__t75
-}, {
-let mut __t76: hid_device_id = unsafe { core::mem::zeroed() };
-__t76.bus = 3u16;
-__t76.vendor = 4794u32;
-__t76.product = 512u32;
-__t76
-}, {
-let mut __t77: hid_device_id = unsafe { core::mem::zeroed() };
-__t77.bus = 3u16;
-__t77.vendor = 1276u32;
-__t77.product = 1496u32;
-__t77
-}, {
-let mut __t78: hid_device_id = unsafe { core::mem::zeroed() };
-__t78.bus = 3u16;
-__t78.vendor = 1134u32;
-__t78.product = 21880u32;
-__t78
-}, {
-let mut __t79: hid_device_id = unsafe { core::mem::zeroed() };
-__t79.bus = 3u16;
-__t79.vendor = 1134u32;
-__t79.product = 21879u32;
-__t79
-}, {
-let mut __t80: hid_device_id = unsafe { core::mem::zeroed() };
-__t80.bus = 3u16;
-__t80.vendor = 1266u32;
-__t80.product = 1560u32;
-__t80
-}, {
-let mut __t81: hid_device_id = unsafe { core::mem::zeroed() };
-__t81.bus = 3u16;
-__t81.vendor = 1894u32;
-__t81.product = 516u32;
-__t81
-}, {
-let mut __t82: hid_device_id = unsafe { core::mem::zeroed() };
-__t82.bus = 3u16;
-__t82.vendor = 6020u32;
-__t82.product = 4u32;
-__t82
-}, {
-let mut __t83: hid_device_id = unsafe { core::mem::zeroed() };
-__t83
-}]);
+static hid_have_special_driver: __SlateAlign16<[hid_device_id; 84]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: hid_device_id = unsafe { core::mem::zeroed() };
+            __t0.bus = 0x03u16;
+            __t0.vendor = 0x0c16u32;
+            __t0.product = 0x0002u32;
+            __t0
+        },
+        {
+            let mut __t1: hid_device_id = unsafe { core::mem::zeroed() };
+            __t1.bus = 0x03u16;
+            __t1.vendor = 0x0c16u32;
+            __t1.product = 0x0003u32;
+            __t1
+        },
+        {
+            let mut __t2: hid_device_id = unsafe { core::mem::zeroed() };
+            __t2.bus = 0x03u16;
+            __t2.vendor = 0x0c16u32;
+            __t2.product = 0x0008u32;
+            __t2
+        },
+        {
+            let mut __t3: hid_device_id = unsafe { core::mem::zeroed() };
+            __t3.bus = 0x03u16;
+            __t3.vendor = 0x1b96u32;
+            __t3.product = 0x0001u32;
+            __t3
+        },
+        {
+            let mut __t4: hid_device_id = unsafe { core::mem::zeroed() };
+            __t4.bus = 0x03u16;
+            __t4.vendor = 0x1b96u32;
+            __t4.product = 0x0003u32;
+            __t4
+        },
+        {
+            let mut __t5: hid_device_id = unsafe { core::mem::zeroed() };
+            __t5.bus = 0x03u16;
+            __t5.vendor = 0x1b96u32;
+            __t5.product = 0x0004u32;
+            __t5
+        },
+        {
+            let mut __t6: hid_device_id = unsafe { core::mem::zeroed() };
+            __t6.bus = 0x03u16;
+            __t6.vendor = 0x1b96u32;
+            __t6.product = 0x0005u32;
+            __t6
+        },
+        {
+            let mut __t7: hid_device_id = unsafe { core::mem::zeroed() };
+            __t7.bus = 0x03u16;
+            __t7.vendor = 0x1b96u32;
+            __t7.product = 0x0006u32;
+            __t7
+        },
+        {
+            let mut __t8: hid_device_id = unsafe { core::mem::zeroed() };
+            __t8.bus = 0x03u16;
+            __t8.vendor = 0x1b96u32;
+            __t8.product = 0x0007u32;
+            __t8
+        },
+        {
+            let mut __t9: hid_device_id = unsafe { core::mem::zeroed() };
+            __t9.bus = 0x03u16;
+            __t9.vendor = 0x1b96u32;
+            __t9.product = 0x0008u32;
+            __t9
+        },
+        {
+            let mut __t10: hid_device_id = unsafe { core::mem::zeroed() };
+            __t10.bus = 0x03u16;
+            __t10.vendor = 0x1b96u32;
+            __t10.product = 0x0009u32;
+            __t10
+        },
+        {
+            let mut __t11: hid_device_id = unsafe { core::mem::zeroed() };
+            __t11.bus = 0x03u16;
+            __t11.vendor = 0x1b96u32;
+            __t11.product = 0x000au32;
+            __t11
+        },
+        {
+            let mut __t12: hid_device_id = unsafe { core::mem::zeroed() };
+            __t12.bus = 0x03u16;
+            __t12.vendor = 0x1b96u32;
+            __t12.product = 0x000bu32;
+            __t12
+        },
+        {
+            let mut __t13: hid_device_id = unsafe { core::mem::zeroed() };
+            __t13.bus = 0x03u16;
+            __t13.vendor = 0x1b96u32;
+            __t13.product = 0x000cu32;
+            __t13
+        },
+        {
+            let mut __t14: hid_device_id = unsafe { core::mem::zeroed() };
+            __t14.bus = 0x03u16;
+            __t14.vendor = 0x1b96u32;
+            __t14.product = 0x000du32;
+            __t14
+        },
+        {
+            let mut __t15: hid_device_id = unsafe { core::mem::zeroed() };
+            __t15.bus = 0x03u16;
+            __t15.vendor = 0x1b96u32;
+            __t15.product = 0x000eu32;
+            __t15
+        },
+        {
+            let mut __t16: hid_device_id = unsafe { core::mem::zeroed() };
+            __t16.bus = 0x03u16;
+            __t16.vendor = 0x1b96u32;
+            __t16.product = 0x000fu32;
+            __t16
+        },
+        {
+            let mut __t17: hid_device_id = unsafe { core::mem::zeroed() };
+            __t17.bus = 0x03u16;
+            __t17.vendor = 0x1b96u32;
+            __t17.product = 0x0010u32;
+            __t17
+        },
+        {
+            let mut __t18: hid_device_id = unsafe { core::mem::zeroed() };
+            __t18.bus = 0x03u16;
+            __t18.vendor = 0x1b96u32;
+            __t18.product = 0x0011u32;
+            __t18
+        },
+        {
+            let mut __t19: hid_device_id = unsafe { core::mem::zeroed() };
+            __t19.bus = 0x03u16;
+            __t19.vendor = 0x1b96u32;
+            __t19.product = 0x0012u32;
+            __t19
+        },
+        {
+            let mut __t20: hid_device_id = unsafe { core::mem::zeroed() };
+            __t20.bus = 0x03u16;
+            __t20.vendor = 0x1b96u32;
+            __t20.product = 0x0013u32;
+            __t20
+        },
+        {
+            let mut __t21: hid_device_id = unsafe { core::mem::zeroed() };
+            __t21.bus = 0x03u16;
+            __t21.vendor = 0x1b96u32;
+            __t21.product = 0x0014u32;
+            __t21
+        },
+        {
+            let mut __t22: hid_device_id = unsafe { core::mem::zeroed() };
+            __t22.bus = 0x03u16;
+            __t22.vendor = 0x0810u32;
+            __t22.product = 0x0001u32;
+            __t22
+        },
+        {
+            let mut __t23: hid_device_id = unsafe { core::mem::zeroed() };
+            __t23.bus = 0x03u16;
+            __t23.vendor = 0x0810u32;
+            __t23.product = 0x0002u32;
+            __t23
+        },
+        {
+            let mut __t24: hid_device_id = unsafe { core::mem::zeroed() };
+            __t24.bus = 0x03u16;
+            __t24.vendor = 0x0e8fu32;
+            __t24.product = 0x0003u32;
+            __t24
+        },
+        {
+            let mut __t25: hid_device_id = unsafe { core::mem::zeroed() };
+            __t25.bus = 0x03u16;
+            __t25.vendor = 0x0f30u32;
+            __t25.product = 0x0111u32;
+            __t25
+        },
+        {
+            let mut __t26: hid_device_id = unsafe { core::mem::zeroed() };
+            __t26.bus = 0x03u16;
+            __t26.vendor = 0x18b1u32;
+            __t26.product = 0x0037u32;
+            __t26
+        },
+        {
+            let mut __t27: hid_device_id = unsafe { core::mem::zeroed() };
+            __t27.bus = 0x03u16;
+            __t27.vendor = 0x0419u32;
+            __t27.product = 0x0001u32;
+            __t27
+        },
+        {
+            let mut __t28: hid_device_id = unsafe { core::mem::zeroed() };
+            __t28.bus = 0x03u16;
+            __t28.vendor = 0x0419u32;
+            __t28.product = 0x0600u32;
+            __t28
+        },
+        {
+            let mut __t29: hid_device_id = unsafe { core::mem::zeroed() };
+            __t29.bus = 0x03u16;
+            __t29.vendor = 0x3651u32;
+            __t29.product = 0x1500u32;
+            __t29
+        },
+        {
+            let mut __t30: hid_device_id = unsafe { core::mem::zeroed() };
+            __t30.bus = 0x03u16;
+            __t30.vendor = 0x3651u32;
+            __t30.product = 0x5500u32;
+            __t30
+        },
+        {
+            let mut __t31: hid_device_id = unsafe { core::mem::zeroed() };
+            __t31.bus = 0x03u16;
+            __t31.vendor = 0x3651u32;
+            __t31.product = 0x1600u32;
+            __t31
+        },
+        {
+            let mut __t32: hid_device_id = unsafe { core::mem::zeroed() };
+            __t32.bus = 0x03u16;
+            __t32.vendor = 0x3651u32;
+            __t32.product = 0x5600u32;
+            __t32
+        },
+        {
+            let mut __t33: hid_device_id = unsafe { core::mem::zeroed() };
+            __t33.bus = 0x03u16;
+            __t33.vendor = 0x1badu32;
+            __t33.product = 0x0005u32;
+            __t33
+        },
+        {
+            let mut __t34: hid_device_id = unsafe { core::mem::zeroed() };
+            __t34.bus = 0x03u16;
+            __t34.vendor = 0x1badu32;
+            __t34.product = 0x0004u32;
+            __t34
+        },
+        {
+            let mut __t35: hid_device_id = unsafe { core::mem::zeroed() };
+            __t35.bus = 0x03u16;
+            __t35.vendor = 0x1badu32;
+            __t35.product = 0x3110u32;
+            __t35
+        },
+        {
+            let mut __t36: hid_device_id = unsafe { core::mem::zeroed() };
+            __t36.bus = 0x03u16;
+            __t36.vendor = 0x1badu32;
+            __t36.product = 0x3010u32;
+            __t36
+        },
+        {
+            let mut __t37: hid_device_id = unsafe { core::mem::zeroed() };
+            __t37.bus = 0x03u16;
+            __t37.vendor = 0x1badu32;
+            __t37.product = 0x3330u32;
+            __t37
+        },
+        {
+            let mut __t38: hid_device_id = unsafe { core::mem::zeroed() };
+            __t38.bus = 0x03u16;
+            __t38.vendor = 0x1badu32;
+            __t38.product = 0x3138u32;
+            __t38
+        },
+        {
+            let mut __t39: hid_device_id = unsafe { core::mem::zeroed() };
+            __t39.bus = 0x03u16;
+            __t39.vendor = 0x1badu32;
+            __t39.product = 0x3338u32;
+            __t39
+        },
+        {
+            let mut __t40: hid_device_id = unsafe { core::mem::zeroed() };
+            __t40.bus = 0x03u16;
+            __t40.vendor = 0x1badu32;
+            __t40.product = 0x3438u32;
+            __t40
+        },
+        {
+            let mut __t41: hid_device_id = unsafe { core::mem::zeroed() };
+            __t41.bus = 0x03u16;
+            __t41.vendor = 0x1badu32;
+            __t41.product = 0x3538u32;
+            __t41
+        },
+        {
+            let mut __t42: hid_device_id = unsafe { core::mem::zeroed() };
+            __t42.bus = 0x03u16;
+            __t42.vendor = 0x1badu32;
+            __t42.product = 0x3430u32;
+            __t42
+        },
+        {
+            let mut __t43: hid_device_id = unsafe { core::mem::zeroed() };
+            __t43.bus = 0x05u16;
+            __t43.vendor = 0x046du32;
+            __t43.product = 0x0306u32;
+            __t43
+        },
+        {
+            let mut __t44: hid_device_id = unsafe { core::mem::zeroed() };
+            __t44.bus = 0x05u16;
+            __t44.vendor = 0x0738u32;
+            __t44.product = 0x8261u32;
+            __t44
+        },
+        {
+            let mut __t45: hid_device_id = unsafe { core::mem::zeroed() };
+            __t45.bus = 0x05u16;
+            __t45.vendor = 0x0e6fu32;
+            __t45.product = 0x0173u32;
+            __t45
+        },
+        {
+            let mut __t46: hid_device_id = unsafe { core::mem::zeroed() };
+            __t46.bus = 0x03u16;
+            __t46.vendor = 0x0e6fu32;
+            __t46.product = 0x024au32;
+            __t46
+        },
+        {
+            let mut __t47: hid_device_id = unsafe { core::mem::zeroed() };
+            __t47.bus = 0x03u16;
+            __t47.vendor = 0x0e6fu32;
+            __t47.product = 0x0249u32;
+            __t47
+        },
+        {
+            let mut __t48: hid_device_id = unsafe { core::mem::zeroed() };
+            __t48.bus = 0x03u16;
+            __t48.vendor = 0x1430u32;
+            __t48.product = 0x474cu32;
+            __t48
+        },
+        {
+            let mut __t49: hid_device_id = unsafe { core::mem::zeroed() };
+            __t49.bus = 0x03u16;
+            __t49.vendor = 0x1430u32;
+            __t49.product = 0x07bbu32;
+            __t49
+        },
+        {
+            let mut __t50: hid_device_id = unsafe { core::mem::zeroed() };
+            __t50.bus = 0x03u16;
+            __t50.vendor = 0x1345u32;
+            __t50.product = 0x3008u32;
+            __t50
+        },
+        {
+            let mut __t51: hid_device_id = unsafe { core::mem::zeroed() };
+            __t51.bus = 0x05u16;
+            __t51.vendor = 0x0609u32;
+            __t51.product = 0x0368u32;
+            __t51
+        },
+        {
+            let mut __t52: hid_device_id = unsafe { core::mem::zeroed() };
+            __t52.bus = 0x05u16;
+            __t52.vendor = 0x0609u32;
+            __t52.product = 0x0369u32;
+            __t52
+        },
+        {
+            let mut __t53: hid_device_id = unsafe { core::mem::zeroed() };
+            __t53.bus = 0x05u16;
+            __t53.vendor = 0x0609u32;
+            __t53.product = 0x0306u32;
+            __t53
+        },
+        {
+            let mut __t54: hid_device_id = unsafe { core::mem::zeroed() };
+            __t54.bus = 0x03u16;
+            __t54.vendor = 0x054cu32;
+            __t54.product = 0x0002u32;
+            __t54
+        },
+        {
+            let mut __t55: hid_device_id = unsafe { core::mem::zeroed() };
+            __t55.bus = 0x05u16;
+            __t55.vendor = 0x054cu32;
+            __t55.product = 0x03d5u32;
+            __t55
+        },
+        {
+            let mut __t56: hid_device_id = unsafe { core::mem::zeroed() };
+            __t56.bus = 0x03u16;
+            __t56.vendor = 0x054cu32;
+            __t56.product = 0x03d5u32;
+            __t56
+        },
+        {
+            let mut __t57: hid_device_id = unsafe { core::mem::zeroed() };
+            __t57.bus = 0x05u16;
+            __t57.vendor = 0x054cu32;
+            __t57.product = 0x042fu32;
+            __t57
+        },
+        {
+            let mut __t58: hid_device_id = unsafe { core::mem::zeroed() };
+            __t58.bus = 0x03u16;
+            __t58.vendor = 0x054cu32;
+            __t58.product = 0x042fu32;
+            __t58
+        },
+        {
+            let mut __t59: hid_device_id = unsafe { core::mem::zeroed() };
+            __t59.bus = 0x05u16;
+            __t59.vendor = 0x054cu32;
+            __t59.product = 0x0306u32;
+            __t59
+        },
+        {
+            let mut __t60: hid_device_id = unsafe { core::mem::zeroed() };
+            __t60.bus = 0x05u16;
+            __t60.vendor = 0x054cu32;
+            __t60.product = 0x0268u32;
+            __t60
+        },
+        {
+            let mut __t61: hid_device_id = unsafe { core::mem::zeroed() };
+            __t61.bus = 0x03u16;
+            __t61.vendor = 0x054cu32;
+            __t61.product = 0x0268u32;
+            __t61
+        },
+        {
+            let mut __t62: hid_device_id = unsafe { core::mem::zeroed() };
+            __t62.bus = 0x03u16;
+            __t62.vendor = 0x054cu32;
+            __t62.product = 0x0374u32;
+            __t62
+        },
+        {
+            let mut __t63: hid_device_id = unsafe { core::mem::zeroed() };
+            __t63.bus = 0x03u16;
+            __t63.vendor = 0x054cu32;
+            __t63.product = 0x024bu32;
+            __t63
+        },
+        {
+            let mut __t64: hid_device_id = unsafe { core::mem::zeroed() };
+            __t64.bus = 0x03u16;
+            __t64.vendor = 0x054cu32;
+            __t64.product = 0x1000u32;
+            __t64
+        },
+        {
+            let mut __t65: hid_device_id = unsafe { core::mem::zeroed() };
+            __t65.bus = 0x03u16;
+            __t65.vendor = 0x12bau32;
+            __t65.product = 0x074bu32;
+            __t65
+        },
+        {
+            let mut __t66: hid_device_id = unsafe { core::mem::zeroed() };
+            __t66.bus = 0x03u16;
+            __t66.vendor = 0x12bau32;
+            __t66.product = 0x0140u32;
+            __t66
+        },
+        {
+            let mut __t67: hid_device_id = unsafe { core::mem::zeroed() };
+            __t67.bus = 0x03u16;
+            __t67.vendor = 0x12bau32;
+            __t67.product = 0x0120u32;
+            __t67
+        },
+        {
+            let mut __t68: hid_device_id = unsafe { core::mem::zeroed() };
+            __t68.bus = 0x03u16;
+            __t68.vendor = 0x12bau32;
+            __t68.product = 0x0100u32;
+            __t68
+        },
+        {
+            let mut __t69: hid_device_id = unsafe { core::mem::zeroed() };
+            __t69.bus = 0x03u16;
+            __t69.vendor = 0x12bau32;
+            __t69.product = 0x2330u32;
+            __t69
+        },
+        {
+            let mut __t70: hid_device_id = unsafe { core::mem::zeroed() };
+            __t70.bus = 0x03u16;
+            __t70.vendor = 0x12bau32;
+            __t70.product = 0x0218u32;
+            __t70
+        },
+        {
+            let mut __t71: hid_device_id = unsafe { core::mem::zeroed() };
+            __t71.bus = 0x03u16;
+            __t71.vendor = 0x12bau32;
+            __t71.product = 0x2338u32;
+            __t71
+        },
+        {
+            let mut __t72: hid_device_id = unsafe { core::mem::zeroed() };
+            __t72.bus = 0x03u16;
+            __t72.vendor = 0x12bau32;
+            __t72.product = 0x2438u32;
+            __t72
+        },
+        {
+            let mut __t73: hid_device_id = unsafe { core::mem::zeroed() };
+            __t73.bus = 0x03u16;
+            __t73.vendor = 0x12bau32;
+            __t73.product = 0x2538u32;
+            __t73
+        },
+        {
+            let mut __t74: hid_device_id = unsafe { core::mem::zeroed() };
+            __t74.bus = 0x03u16;
+            __t74.vendor = 0x12bau32;
+            __t74.product = 0x2430u32;
+            __t74
+        },
+        {
+            let mut __t75: hid_device_id = unsafe { core::mem::zeroed() };
+            __t75.bus = 0x03u16;
+            __t75.vendor = 0x12bau32;
+            __t75.product = 0x0210u32;
+            __t75
+        },
+        {
+            let mut __t76: hid_device_id = unsafe { core::mem::zeroed() };
+            __t76.bus = 0x03u16;
+            __t76.vendor = 0x12bau32;
+            __t76.product = 0x0200u32;
+            __t76
+        },
+        {
+            let mut __t77: hid_device_id = unsafe { core::mem::zeroed() };
+            __t77.bus = 0x03u16;
+            __t77.vendor = 0x04fcu32;
+            __t77.product = 0x05d8u32;
+            __t77
+        },
+        {
+            let mut __t78: hid_device_id = unsafe { core::mem::zeroed() };
+            __t78.bus = 0x03u16;
+            __t78.vendor = 0x046eu32;
+            __t78.product = 0x5578u32;
+            __t78
+        },
+        {
+            let mut __t79: hid_device_id = unsafe { core::mem::zeroed() };
+            __t79.bus = 0x03u16;
+            __t79.vendor = 0x046eu32;
+            __t79.product = 0x5577u32;
+            __t79
+        },
+        {
+            let mut __t80: hid_device_id = unsafe { core::mem::zeroed() };
+            __t80.bus = 0x03u16;
+            __t80.vendor = 0x04f2u32;
+            __t80.product = 0x0618u32;
+            __t80
+        },
+        {
+            let mut __t81: hid_device_id = unsafe { core::mem::zeroed() };
+            __t81.bus = 0x03u16;
+            __t81.vendor = 0x0766u32;
+            __t81.product = 0x0204u32;
+            __t81
+        },
+        {
+            let mut __t82: hid_device_id = unsafe { core::mem::zeroed() };
+            __t82.bus = 0x03u16;
+            __t82.vendor = 0x1784u32;
+            __t82.product = 0x0004u32;
+            __t82
+        },
+        {
+            let mut __t83: hid_device_id = unsafe { core::mem::zeroed() };
+            __t83
+        },
+    ],
+);
 
 /// a list of devices that shouldn't be handled by HID core at all
-static hid_ignore_list: __SlateAlign16<[hid_device_id; 158]> = __SlateAlign16([{
-let mut __t0: hid_device_id = unsafe { core::mem::zeroed() };
-__t0.bus = 3u16;
-__t0.vendor = 1120u32;
-__t0.product = 4u32;
-__t0
-}, {
-let mut __t1: hid_device_id = unsafe { core::mem::zeroed() };
-__t1.bus = 3u16;
-__t1.vendor = 1120u32;
-__t1.product = 8u32;
-__t1
-}, {
-let mut __t2: hid_device_id = unsafe { core::mem::zeroed() };
-__t2.bus = 3u16;
-__t2.vendor = 1761u32;
-__t2.product = 41301u32;
-__t2
-}, {
-let mut __t3: hid_device_id = unsafe { core::mem::zeroed() };
-__t3.bus = 3u16;
-__t3.vendor = 2250u32;
-__t3.product = 1u32;
-__t3
-}, {
-let mut __t4: hid_device_id = unsafe { core::mem::zeroed() };
-__t4.bus = 3u16;
-__t4.vendor = 2250u32;
-__t4.product = 16u32;
-__t4
-}, {
-let mut __t5: hid_device_id = unsafe { core::mem::zeroed() };
-__t5.bus = 3u16;
-__t5.vendor = 2250u32;
-__t5.product = 32u32;
-__t5
-}, {
-let mut __t6: hid_device_id = unsafe { core::mem::zeroed() };
-__t6.bus = 3u16;
-__t6.vendor = 2250u32;
-__t6.product = 33u32;
-__t6
-}, {
-let mut __t7: hid_device_id = unsafe { core::mem::zeroed() };
-__t7.bus = 3u16;
-__t7.vendor = 2250u32;
-__t7.product = 34u32;
-__t7
-}, {
-let mut __t8: hid_device_id = unsafe { core::mem::zeroed() };
-__t8.bus = 3u16;
-__t8.vendor = 2250u32;
-__t8.product = 35u32;
-__t8
-}, {
-let mut __t9: hid_device_id = unsafe { core::mem::zeroed() };
-__t9.bus = 3u16;
-__t9.vendor = 2250u32;
-__t9.product = 36u32;
-__t9
-}, {
-let mut __t10: hid_device_id = unsafe { core::mem::zeroed() };
-__t10.bus = 3u16;
-__t10.vendor = 5834u32;
-__t10.product = 5378u32;
-__t10
-}, {
-let mut __t11: hid_device_id = unsafe { core::mem::zeroed() };
-__t11.bus = 3u16;
-__t11.vendor = 1423u32;
-__t11.product = 38688u32;
-__t11
-}, {
-let mut __t12: hid_device_id = unsafe { core::mem::zeroed() };
-__t12.bus = 3u16;
-__t12.vendor = 2821u32;
-__t12.product = 5926u32;
-__t12
-}, {
-let mut __t13: hid_device_id = unsafe { core::mem::zeroed() };
-__t13.bus = 3u16;
-__t13.vendor = 2821u32;
-__t13.product = 5979u32;
-__t13
-}, {
-let mut __t14: hid_device_id = unsafe { core::mem::zeroed() };
-__t14.bus = 3u16;
-__t14.vendor = 1994u32;
-__t14.product = 47104u32;
-__t14
-}, {
-let mut __t15: hid_device_id = unsafe { core::mem::zeroed() };
-__t15.bus = 3u16;
-__t15.vendor = 4815u32;
-__t15.product = 28945u32;
-__t15
-}, {
-let mut __t16: hid_device_id = unsafe { core::mem::zeroed() };
-__t16.bus = 3u16;
-__t16.vendor = 3224u32;
-__t16.product = 4416u32;
-__t16
-}, {
-let mut __t17: hid_device_id = unsafe { core::mem::zeroed() };
-__t17.bus = 3u16;
-__t17.vendor = 1266u32;
-__t17.product = 47140u32;
-__t17
-}, {
-let mut __t18: hid_device_id = unsafe { core::mem::zeroed() };
-__t18.bus = 3u16;
-__t18.vendor = 1266u32;
-__t18.product = 47148u32;
-__t18
-}, {
-let mut __t19: hid_device_id = unsafe { core::mem::zeroed() };
-__t19.bus = 3u16;
-__t19.vendor = 1266u32;
-__t19.product = 47234u32;
-__t19
-}, {
-let mut __t20: hid_device_id = unsafe { core::mem::zeroed() };
-__t20.bus = 3u16;
-__t20.vendor = 5751u32;
-__t20.product = 259u32;
-__t20
-}, {
-let mut __t21: hid_device_id = unsafe { core::mem::zeroed() };
-__t21.bus = 3u16;
-__t21.vendor = 4292u32;
-__t21.product = 33162u32;
-__t21
-}, {
-let mut __t22: hid_device_id = unsafe { core::mem::zeroed() };
-__t22.bus = 3u16;
-__t22.vendor = 4292u32;
-__t22.product = 33348u32;
-__t22
-}, {
-let mut __t23: hid_device_id = unsafe { core::mem::zeroed() };
-__t23.bus = 3u16;
-__t23.vendor = 3468u32;
-__t23.product = 14u32;
-__t23
-}, {
-let mut __t24: hid_device_id = unsafe { core::mem::zeroed() };
-__t24.bus = 3u16;
-__t24.vendor = 1204u32;
-__t24.product = 21760u32;
-__t24
-}, {
-let mut __t25: hid_device_id = unsafe { core::mem::zeroed() };
-__t25.bus = 3u16;
-__t25.vendor = 1204u32;
-__t25.product = 29719u32;
-__t25
-}, {
-let mut __t26: hid_device_id = unsafe { core::mem::zeroed() };
-__t26.bus = 3u16;
-__t26.vendor = 4293u32;
-__t26.product = 33178u32;
-__t26
-}, {
-let mut __t27: hid_device_id = unsafe { core::mem::zeroed() };
-__t27.bus = 3u16;
-__t27.vendor = 4451u32;
-__t27.product = 256u32;
-__t27
-}, {
-let mut __t28: hid_device_id = unsafe { core::mem::zeroed() };
-__t28.bus = 3u16;
-__t28.vendor = 4451u32;
-__t28.product = 512u32;
-__t28
-}, {
-let mut __t29: hid_device_id = unsafe { core::mem::zeroed() };
-__t29.bus = 3u16;
-__t29.vendor = 3455u32;
-__t29.product = 256u32;
-__t29
-}, {
-let mut __t30: hid_device_id = unsafe { core::mem::zeroed() };
-__t30.bus = 3u16;
-__t30.vendor = 1636u32;
-__t30.product = 777u32;
-__t30
-}, {
-let mut __t31: hid_device_id = unsafe { core::mem::zeroed() };
-__t31.bus = 3u16;
-__t31.vendor = 1636u32;
-__t31.product = 774u32;
-__t31
-}, {
-let mut __t32: hid_device_id = unsafe { core::mem::zeroed() };
-__t32.bus = 3u16;
-__t32.vendor = 3580u32;
-__t32.product = 1u32;
-__t32
-}, {
-let mut __t33: hid_device_id = unsafe { core::mem::zeroed() };
-__t33.bus = 3u16;
-__t33.vendor = 3580u32;
-__t33.product = 2u32;
-__t33
-}, {
-let mut __t34: hid_device_id = unsafe { core::mem::zeroed() };
-__t34.bus = 3u16;
-__t34.vendor = 3580u32;
-__t34.product = 4u32;
-__t34
-}, {
-let mut __t35: hid_device_id = unsafe { core::mem::zeroed() };
-__t35.bus = 3u16;
-__t35.vendor = 2290u32;
-__t35.product = 127u32;
-__t35
-}, {
-let mut __t36: hid_device_id = unsafe { core::mem::zeroed() };
-__t36.bus = 3u16;
-__t36.vendor = 2290u32;
-__t36.product = 206u32;
-__t36
-}, {
-let mut __t37: hid_device_id = unsafe { core::mem::zeroed() };
-__t37.bus = 3u16;
-__t37.vendor = 2290u32;
-__t37.product = 244u32;
-__t37
-}, {
-let mut __t38: hid_device_id = unsafe { core::mem::zeroed() };
-__t38.bus = 3u16;
-__t38.vendor = 2417u32;
-__t38.product = 8197u32;
-__t38
-}, {
-let mut __t39: hid_device_id = unsafe { core::mem::zeroed() };
-__t39.bus = 3u16;
-__t39.vendor = 1917u32;
-__t39.product = 1040u32;
-__t39
-}, {
-let mut __t40: hid_device_id = unsafe { core::mem::zeroed() };
-__t40.bus = 3u16;
-__t40.vendor = 1917u32;
-__t40.product = 1194u32;
-__t40
-}, {
-let mut __t41: hid_device_id = unsafe { core::mem::zeroed() };
-__t41.bus = 3u16;
-__t41.vendor = 1917u32;
-__t41.product = 25210u32;
-__t41
-}, {
-let mut __t42: hid_device_id = unsafe { core::mem::zeroed() };
-__t42.bus = 3u16;
-__t42.vendor = 1932u32;
-__t42.product = 144u32;
-__t42
-}, {
-let mut __t43: hid_device_id = unsafe { core::mem::zeroed() };
-__t43.bus = 3u16;
-__t43.vendor = 1932u32;
-__t43.product = 256u32;
-__t43
-}, {
-let mut __t44: hid_device_id = unsafe { core::mem::zeroed() };
-__t44.bus = 3u16;
-__t44.vendor = 1932u32;
-__t44.product = 257u32;
-__t44
-}, {
-let mut __t45: hid_device_id = unsafe { core::mem::zeroed() };
-__t45.bus = 3u16;
-__t45.vendor = 1932u32;
-__t45.product = 259u32;
-__t45
-}, {
-let mut __t46: hid_device_id = unsafe { core::mem::zeroed() };
-__t46.bus = 3u16;
-__t46.vendor = 1932u32;
-__t46.product = 260u32;
-__t46
-}, {
-let mut __t47: hid_device_id = unsafe { core::mem::zeroed() };
-__t47.bus = 3u16;
-__t47.vendor = 1932u32;
-__t47.product = 261u32;
-__t47
-}, {
-let mut __t48: hid_device_id = unsafe { core::mem::zeroed() };
-__t48.bus = 3u16;
-__t48.vendor = 1932u32;
-__t48.product = 262u32;
-__t48
-}, {
-let mut __t49: hid_device_id = unsafe { core::mem::zeroed() };
-__t49.bus = 3u16;
-__t49.vendor = 1932u32;
-__t49.product = 263u32;
-__t49
-}, {
-let mut __t50: hid_device_id = unsafe { core::mem::zeroed() };
-__t50.bus = 3u16;
-__t50.vendor = 1932u32;
-__t50.product = 264u32;
-__t50
-}, {
-let mut __t51: hid_device_id = unsafe { core::mem::zeroed() };
-__t51.bus = 3u16;
-__t51.vendor = 1932u32;
-__t51.product = 512u32;
-__t51
-}, {
-let mut __t52: hid_device_id = unsafe { core::mem::zeroed() };
-__t52.bus = 3u16;
-__t52.vendor = 1932u32;
-__t52.product = 513u32;
-__t52
-}, {
-let mut __t53: hid_device_id = unsafe { core::mem::zeroed() };
-__t53.bus = 3u16;
-__t53.vendor = 1932u32;
-__t53.product = 514u32;
-__t53
-}, {
-let mut __t54: hid_device_id = unsafe { core::mem::zeroed() };
-__t54.bus = 3u16;
-__t54.vendor = 1932u32;
-__t54.product = 515u32;
-__t54
-}, {
-let mut __t55: hid_device_id = unsafe { core::mem::zeroed() };
-__t55.bus = 3u16;
-__t55.vendor = 1932u32;
-__t55.product = 516u32;
-__t55
-}, {
-let mut __t56: hid_device_id = unsafe { core::mem::zeroed() };
-__t56.bus = 3u16;
-__t56.vendor = 1932u32;
-__t56.product = 517u32;
-__t56
-}, {
-let mut __t57: hid_device_id = unsafe { core::mem::zeroed() };
-__t57.bus = 3u16;
-__t57.vendor = 1932u32;
-__t57.product = 518u32;
-__t57
-}, {
-let mut __t58: hid_device_id = unsafe { core::mem::zeroed() };
-__t58.bus = 3u16;
-__t58.vendor = 1932u32;
-__t58.product = 519u32;
-__t58
-}, {
-let mut __t59: hid_device_id = unsafe { core::mem::zeroed() };
-__t59.bus = 3u16;
-__t59.vendor = 1932u32;
-__t59.product = 768u32;
-__t59
-}, {
-let mut __t60: hid_device_id = unsafe { core::mem::zeroed() };
-__t60.bus = 3u16;
-__t60.vendor = 1932u32;
-__t60.product = 769u32;
-__t60
-}, {
-let mut __t61: hid_device_id = unsafe { core::mem::zeroed() };
-__t61.bus = 3u16;
-__t61.vendor = 1932u32;
-__t61.product = 770u32;
-__t61
-}, {
-let mut __t62: hid_device_id = unsafe { core::mem::zeroed() };
-__t62.bus = 3u16;
-__t62.vendor = 1932u32;
-__t62.product = 771u32;
-__t62
-}, {
-let mut __t63: hid_device_id = unsafe { core::mem::zeroed() };
-__t63.bus = 3u16;
-__t63.vendor = 1932u32;
-__t63.product = 772u32;
-__t63
-}, {
-let mut __t64: hid_device_id = unsafe { core::mem::zeroed() };
-__t64.bus = 3u16;
-__t64.vendor = 1932u32;
-__t64.product = 773u32;
-__t64
-}, {
-let mut __t65: hid_device_id = unsafe { core::mem::zeroed() };
-__t65.bus = 3u16;
-__t65.vendor = 1932u32;
-__t65.product = 774u32;
-__t65
-}, {
-let mut __t66: hid_device_id = unsafe { core::mem::zeroed() };
-__t66.bus = 3u16;
-__t66.vendor = 1932u32;
-__t66.product = 775u32;
-__t66
-}, {
-let mut __t67: hid_device_id = unsafe { core::mem::zeroed() };
-__t67.bus = 3u16;
-__t67.vendor = 1932u32;
-__t67.product = 776u32;
-__t67
-}, {
-let mut __t68: hid_device_id = unsafe { core::mem::zeroed() };
-__t68.bus = 3u16;
-__t68.vendor = 1932u32;
-__t68.product = 777u32;
-__t68
-}, {
-let mut __t69: hid_device_id = unsafe { core::mem::zeroed() };
-__t69.bus = 3u16;
-__t69.vendor = 1932u32;
-__t69.product = 1024u32;
-__t69
-}, {
-let mut __t70: hid_device_id = unsafe { core::mem::zeroed() };
-__t70.bus = 3u16;
-__t70.vendor = 1932u32;
-__t70.product = 1025u32;
-__t70
-}, {
-let mut __t71: hid_device_id = unsafe { core::mem::zeroed() };
-__t71.bus = 3u16;
-__t71.vendor = 1932u32;
-__t71.product = 1026u32;
-__t71
-}, {
-let mut __t72: hid_device_id = unsafe { core::mem::zeroed() };
-__t72.bus = 3u16;
-__t72.vendor = 1932u32;
-__t72.product = 1027u32;
-__t72
-}, {
-let mut __t73: hid_device_id = unsafe { core::mem::zeroed() };
-__t73.bus = 3u16;
-__t73.vendor = 1932u32;
-__t73.product = 1028u32;
-__t73
-}, {
-let mut __t74: hid_device_id = unsafe { core::mem::zeroed() };
-__t74.bus = 3u16;
-__t74.vendor = 1932u32;
-__t74.product = 1029u32;
-__t74
-}, {
-let mut __t75: hid_device_id = unsafe { core::mem::zeroed() };
-__t75.bus = 3u16;
-__t75.vendor = 1932u32;
-__t75.product = 1280u32;
-__t75
-}, {
-let mut __t76: hid_device_id = unsafe { core::mem::zeroed() };
-__t76.bus = 3u16;
-__t76.vendor = 1932u32;
-__t76.product = 1281u32;
-__t76
-}, {
-let mut __t77: hid_device_id = unsafe { core::mem::zeroed() };
-__t77.bus = 3u16;
-__t77.vendor = 1932u32;
-__t77.product = 1282u32;
-__t77
-}, {
-let mut __t78: hid_device_id = unsafe { core::mem::zeroed() };
-__t78.bus = 3u16;
-__t78.vendor = 1932u32;
-__t78.product = 1283u32;
-__t78
-}, {
-let mut __t79: hid_device_id = unsafe { core::mem::zeroed() };
-__t79.bus = 3u16;
-__t79.vendor = 1932u32;
-__t79.product = 1284u32;
-__t79
-}, {
-let mut __t80: hid_device_id = unsafe { core::mem::zeroed() };
-__t80.bus = 3u16;
-__t80.vendor = 1932u32;
-__t80.product = 4096u32;
-__t80
-}, {
-let mut __t81: hid_device_id = unsafe { core::mem::zeroed() };
-__t81.bus = 3u16;
-__t81.vendor = 1932u32;
-__t81.product = 4097u32;
-__t81
-}, {
-let mut __t82: hid_device_id = unsafe { core::mem::zeroed() };
-__t82.bus = 3u16;
-__t82.vendor = 1932u32;
-__t82.product = 4098u32;
-__t82
-}, {
-let mut __t83: hid_device_id = unsafe { core::mem::zeroed() };
-__t83.bus = 3u16;
-__t83.vendor = 1932u32;
-__t83.product = 4099u32;
-__t83
-}, {
-let mut __t84: hid_device_id = unsafe { core::mem::zeroed() };
-__t84.bus = 3u16;
-__t84.vendor = 1932u32;
-__t84.product = 4100u32;
-__t84
-}, {
-let mut __t85: hid_device_id = unsafe { core::mem::zeroed() };
-__t85.bus = 3u16;
-__t85.vendor = 1932u32;
-__t85.product = 4101u32;
-__t85
-}, {
-let mut __t86: hid_device_id = unsafe { core::mem::zeroed() };
-__t86.bus = 3u16;
-__t86.vendor = 1932u32;
-__t86.product = 4102u32;
-__t86
-}, {
-let mut __t87: hid_device_id = unsafe { core::mem::zeroed() };
-__t87.bus = 3u16;
-__t87.vendor = 1932u32;
-__t87.product = 4103u32;
-__t87
-}, {
-let mut __t88: hid_device_id = unsafe { core::mem::zeroed() };
-__t88.bus = 3u16;
-__t88.vendor = 1816u32;
-__t88.product = 53248u32;
-__t88
-}, {
-let mut __t89: hid_device_id = unsafe { core::mem::zeroed() };
-__t89.bus = 3u16;
-__t89.vendor = 2830u32;
-__t89.product = 37712u32;
-__t89
-}, {
-let mut __t90: hid_device_id = unsafe { core::mem::zeroed() };
-__t90.bus = 3u16;
-__t90.vendor = 2126u32;
-__t90.product = 4097u32;
-__t90
-}, {
-let mut __t91: hid_device_id = unsafe { core::mem::zeroed() };
-__t91.bus = 3u16;
-__t91.vendor = 7040u32;
-__t91.product = 55040u32;
-__t91
-}, {
-let mut __t92: hid_device_id = unsafe { core::mem::zeroed() };
-__t92.bus = 3u16;
-__t92.vendor = 1112u32;
-__t92.product = 20483u32;
-__t92
-}, {
-let mut __t93: hid_device_id = unsafe { core::mem::zeroed() };
-__t93.bus = 5u16;
-__t93.vendor = 1112u32;
-__t93.product = 88u32;
-__t93
-}, {
-let mut __t94: hid_device_id = unsafe { core::mem::zeroed() };
-__t94.bus = 3u16;
-__t94.vendor = 3857u32;
-__t94.product = 4096u32;
-__t94
-}, {
-let mut __t95: hid_device_id = unsafe { core::mem::zeroed() };
-__t95.bus = 3u16;
-__t95.vendor = 3857u32;
-__t95.product = 4097u32;
-__t95
-}, {
-let mut __t96: hid_device_id = unsafe { core::mem::zeroed() };
-__t96.bus = 3u16;
-__t96.vendor = 3857u32;
-__t96.product = 4112u32;
-__t96
-}, {
-let mut __t97: hid_device_id = unsafe { core::mem::zeroed() };
-__t97.bus = 3u16;
-__t97.vendor = 3857u32;
-__t97.product = 4113u32;
-__t97
-}, {
-let mut __t98: hid_device_id = unsafe { core::mem::zeroed() };
-__t98.bus = 3u16;
-__t98.vendor = 3857u32;
-__t98.product = 4128u32;
-__t98
-}, {
-let mut __t99: hid_device_id = unsafe { core::mem::zeroed() };
-__t99.bus = 3u16;
-__t99.vendor = 3857u32;
-__t99.product = 4129u32;
-__t99
-}, {
-let mut __t100: hid_device_id = unsafe { core::mem::zeroed() };
-__t100.bus = 3u16;
-__t100.vendor = 3857u32;
-__t100.product = 4145u32;
-__t100
-}, {
-let mut __t101: hid_device_id = unsafe { core::mem::zeroed() };
-__t101.bus = 3u16;
-__t101.vendor = 3857u32;
-__t101.product = 4146u32;
-__t101
-}, {
-let mut __t102: hid_device_id = unsafe { core::mem::zeroed() };
-__t102.bus = 3u16;
-__t102.vendor = 3857u32;
-__t102.product = 4147u32;
-__t102
-}, {
-let mut __t103: hid_device_id = unsafe { core::mem::zeroed() };
-__t103.bus = 3u16;
-__t103.vendor = 3857u32;
-__t103.product = 4149u32;
-__t103
-}, {
-let mut __t104: hid_device_id = unsafe { core::mem::zeroed() };
-__t104.bus = 3u16;
-__t104.vendor = 3857u32;
-__t104.product = 4152u32;
-__t104
-}, {
-let mut __t105: hid_device_id = unsafe { core::mem::zeroed() };
-__t105.bus = 3u16;
-__t105.vendor = 3857u32;
-__t105.product = 4160u32;
-__t105
-}, {
-let mut __t106: hid_device_id = unsafe { core::mem::zeroed() };
-__t106.bus = 3u16;
-__t106.vendor = 3857u32;
-__t106.product = 4162u32;
-__t106
-}, {
-let mut __t107: hid_device_id = unsafe { core::mem::zeroed() };
-__t107.bus = 3u16;
-__t107.vendor = 3857u32;
-__t107.product = 4163u32;
-__t107
-}, {
-let mut __t108: hid_device_id = unsafe { core::mem::zeroed() };
-__t108.bus = 3u16;
-__t108.vendor = 3857u32;
-__t108.product = 4224u32;
-__t108
-}, {
-let mut __t109: hid_device_id = unsafe { core::mem::zeroed() };
-__t109.bus = 3u16;
-__t109.vendor = 3857u32;
-__t109.product = 4225u32;
-__t109
-}, {
-let mut __t110: hid_device_id = unsafe { core::mem::zeroed() };
-__t110.bus = 3u16;
-__t110.vendor = 3857u32;
-__t110.product = 4240u32;
-__t110
-}, {
-let mut __t111: hid_device_id = unsafe { core::mem::zeroed() };
-__t111.bus = 3u16;
-__t111.vendor = 3857u32;
-__t111.product = 4256u32;
-__t111
-}, {
-let mut __t112: hid_device_id = unsafe { core::mem::zeroed() };
-__t112.bus = 3u16;
-__t112.vendor = 3857u32;
-__t112.product = 4272u32;
-__t112
-}, {
-let mut __t113: hid_device_id = unsafe { core::mem::zeroed() };
-__t113.bus = 3u16;
-__t113.vendor = 3857u32;
-__t113.product = 4352u32;
-__t113
-}, {
-let mut __t114: hid_device_id = unsafe { core::mem::zeroed() };
-__t114.bus = 3u16;
-__t114.vendor = 3857u32;
-__t114.product = 4353u32;
-__t114
-}, {
-let mut __t115: hid_device_id = unsafe { core::mem::zeroed() };
-__t115.bus = 3u16;
-__t115.vendor = 3857u32;
-__t115.product = 4608u32;
-__t115
-}, {
-let mut __t116: hid_device_id = unsafe { core::mem::zeroed() };
-__t116.bus = 3u16;
-__t116.vendor = 3857u32;
-__t116.product = 4624u32;
-__t116
-}, {
-let mut __t117: hid_device_id = unsafe { core::mem::zeroed() };
-__t117.bus = 3u16;
-__t117.vendor = 3857u32;
-__t117.product = 8192u32;
-__t117
-}, {
-let mut __t118: hid_device_id = unsafe { core::mem::zeroed() };
-__t118.bus = 3u16;
-__t118.vendor = 3857u32;
-__t118.product = 8208u32;
-__t118
-}, {
-let mut __t119: hid_device_id = unsafe { core::mem::zeroed() };
-__t119.bus = 3u16;
-__t119.vendor = 3857u32;
-__t119.product = 8224u32;
-__t119
-}, {
-let mut __t120: hid_device_id = unsafe { core::mem::zeroed() };
-__t120.bus = 3u16;
-__t120.vendor = 3857u32;
-__t120.product = 8240u32;
-__t120
-}, {
-let mut __t121: hid_device_id = unsafe { core::mem::zeroed() };
-__t121.bus = 3u16;
-__t121.vendor = 3857u32;
-__t121.product = 8256u32;
-__t121
-}, {
-let mut __t122: hid_device_id = unsafe { core::mem::zeroed() };
-__t122.bus = 3u16;
-__t122.vendor = 3857u32;
-__t122.product = 8272u32;
-__t122
-}, {
-let mut __t123: hid_device_id = unsafe { core::mem::zeroed() };
-__t123.bus = 3u16;
-__t123.vendor = 3857u32;
-__t123.product = 8273u32;
-__t123
-}, {
-let mut __t124: hid_device_id = unsafe { core::mem::zeroed() };
-__t124.bus = 3u16;
-__t124.vendor = 3857u32;
-__t124.product = 8288u32;
-__t124
-}, {
-let mut __t125: hid_device_id = unsafe { core::mem::zeroed() };
-__t125.bus = 3u16;
-__t125.vendor = 3857u32;
-__t125.product = 8304u32;
-__t125
-}, {
-let mut __t126: hid_device_id = unsafe { core::mem::zeroed() };
-__t126.bus = 3u16;
-__t126.vendor = 3857u32;
-__t126.product = 8320u32;
-__t126
-}, {
-let mut __t127: hid_device_id = unsafe { core::mem::zeroed() };
-__t127.bus = 3u16;
-__t127.vendor = 3857u32;
-__t127.product = 8336u32;
-__t127
-}, {
-let mut __t128: hid_device_id = unsafe { core::mem::zeroed() };
-__t128.bus = 3u16;
-__t128.vendor = 3857u32;
-__t128.product = 8352u32;
-__t128
-}, {
-let mut __t129: hid_device_id = unsafe { core::mem::zeroed() };
-__t129.bus = 3u16;
-__t129.vendor = 1848u32;
-__t129.product = 17728u32;
-__t129
-}, {
-let mut __t130: hid_device_id = unsafe { core::mem::zeroed() };
-__t130.bus = 3u16;
-__t130.vendor = 2523u32;
-__t130.product = 118u32;
-__t130
-}, {
-let mut __t131: hid_device_id = unsafe { core::mem::zeroed() };
-__t131.bus = 3u16;
-__t131.vendor = 2523u32;
-__t131.product = 122u32;
-__t131
-}, {
-let mut __t132: hid_device_id = unsafe { core::mem::zeroed() };
-__t132.bus = 3u16;
-__t132.vendor = 1240u32;
-__t132.product = 50u32;
-__t132
-}, {
-let mut __t133: hid_device_id = unsafe { core::mem::zeroed() };
-__t133.bus = 3u16;
-__t133.vendor = 1240u32;
-__t133.product = 51u32;
-__t133
-}, {
-let mut __t134: hid_device_id = unsafe { core::mem::zeroed() };
-__t134.bus = 3u16;
-__t134.vendor = 1240u32;
-__t134.product = 66u32;
-__t134
-}, {
-let mut __t135: hid_device_id = unsafe { core::mem::zeroed() };
-__t135.bus = 3u16;
-__t135.vendor = 1240u32;
-__t135.product = 62199u32;
-__t135
-}, {
-let mut __t136: hid_device_id = unsafe { core::mem::zeroed() };
-__t136.bus = 3u16;
-__t136.vendor = 1024u32;
-__t136.product = 50009u32;
-__t136
-}, {
-let mut __t137: hid_device_id = unsafe { core::mem::zeroed() };
-__t137.bus = 3u16;
-__t137.vendor = 2567u32;
-__t137.product = 100u32;
-__t137
-}, {
-let mut __t138: hid_device_id = unsafe { core::mem::zeroed() };
-__t138.bus = 3u16;
-__t138.vendor = 2567u32;
-__t138.product = 120u32;
-__t138
-}, {
-let mut __t139: hid_device_id = unsafe { core::mem::zeroed() };
-__t139.bus = 3u16;
-__t139.vendor = 2567u32;
-__t139.product = 130u32;
-__t139
-}, {
-let mut __t140: hid_device_id = unsafe { core::mem::zeroed() };
-__t140.bus = 3u16;
-__t140.vendor = 2567u32;
-__t140.product = 200u32;
-__t140
-}, {
-let mut __t141: hid_device_id = unsafe { core::mem::zeroed() };
-__t141.bus = 3u16;
-__t141.vendor = 2567u32;
-__t141.product = 208u32;
-__t141
-}, {
-let mut __t142: hid_device_id = unsafe { core::mem::zeroed() };
-__t142.bus = 3u16;
-__t142.vendor = 2567u32;
-__t142.product = 218u32;
-__t142
-}, {
-let mut __t143: hid_device_id = unsafe { core::mem::zeroed() };
-__t143.bus = 3u16;
-__t143.vendor = 2567u32;
-__t143.product = 300u32;
-__t143
-}, {
-let mut __t144: hid_device_id = unsafe { core::mem::zeroed() };
-__t144.bus = 3u16;
-__t144.vendor = 2567u32;
-__t144.product = 400u32;
-__t144
-}, {
-let mut __t145: hid_device_id = unsafe { core::mem::zeroed() };
-__t145.bus = 3u16;
-__t145.vendor = 2567u32;
-__t145.product = 500u32;
-__t145
-}, {
-let mut __t146: hid_device_id = unsafe { core::mem::zeroed() };
-__t146.bus = 3u16;
-__t146.vendor = 2567u32;
-__t146.product = 600u32;
-__t146
-}, {
-let mut __t147: hid_device_id = unsafe { core::mem::zeroed() };
-__t147.bus = 3u16;
-__t147.vendor = 4940u32;
-__t147.product = 1u32;
-__t147
-}, {
-let mut __t148: hid_device_id = unsafe { core::mem::zeroed() };
-__t148.bus = 3u16;
-__t148.vendor = 4940u32;
-__t148.product = 2u32;
-__t148
-}, {
-let mut __t149: hid_device_id = unsafe { core::mem::zeroed() };
-__t149.bus = 3u16;
-__t149.vendor = 4940u32;
-__t149.product = 3u32;
-__t149
-}, {
-let mut __t150: hid_device_id = unsafe { core::mem::zeroed() };
-__t150.bus = 3u16;
-__t150.vendor = 4940u32;
-__t150.product = 4u32;
-__t150
-}, {
-let mut __t151: hid_device_id = unsafe { core::mem::zeroed() };
-__t151.bus = 3u16;
-__t151.vendor = 8482u32;
-__t151.product = 4660u32;
-__t151
-}, {
-let mut __t152: hid_device_id = unsafe { core::mem::zeroed() };
-__t152.bus = 3u16;
-__t152.vendor = 1137u32;
-__t152.product = 1559u32;
-__t152
-}, {
-let mut __t153: hid_device_id = unsafe { core::mem::zeroed() };
-__t153.bus = 3u16;
-__t153.vendor = 3487u32;
-__t153.product = 2u32;
-__t153
-}, {
-let mut __t154: hid_device_id = unsafe { core::mem::zeroed() };
-__t154.bus = 3u16;
-__t154.vendor = 6109u32;
-__t154.product = 21760u32;
-__t154
-}, {
-let mut __t155: hid_device_id = unsafe { core::mem::zeroed() };
-__t155.bus = 3u16;
-__t155.vendor = 27027u32;
-__t155.product = 45057u32;
-__t155
-}, {
-let mut __t156: hid_device_id = unsafe { core::mem::zeroed() };
-__t156.bus = 3u16;
-__t156.vendor = 1032u32;
-__t156.product = 21619u32;
-__t156
-}, {
-let mut __t157: hid_device_id = unsafe { core::mem::zeroed() };
-__t157
-}]);
+static hid_ignore_list: __SlateAlign16<[hid_device_id; 158]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: hid_device_id = unsafe { core::mem::zeroed() };
+            __t0.bus = 0x03u16;
+            __t0.vendor = 0x0460u32;
+            __t0.product = 0x0004u32;
+            __t0
+        },
+        {
+            let mut __t1: hid_device_id = unsafe { core::mem::zeroed() };
+            __t1.bus = 0x03u16;
+            __t1.vendor = 0x0460u32;
+            __t1.product = 0x0008u32;
+            __t1
+        },
+        {
+            let mut __t2: hid_device_id = unsafe { core::mem::zeroed() };
+            __t2.bus = 0x03u16;
+            __t2.vendor = 0x06e1u32;
+            __t2.product = 0xa155u32;
+            __t2
+        },
+        {
+            let mut __t3: hid_device_id = unsafe { core::mem::zeroed() };
+            __t3.bus = 0x03u16;
+            __t3.vendor = 0x08cau32;
+            __t3.product = 0x0001u32;
+            __t3
+        },
+        {
+            let mut __t4: hid_device_id = unsafe { core::mem::zeroed() };
+            __t4.bus = 0x03u16;
+            __t4.vendor = 0x08cau32;
+            __t4.product = 0x0010u32;
+            __t4
+        },
+        {
+            let mut __t5: hid_device_id = unsafe { core::mem::zeroed() };
+            __t5.bus = 0x03u16;
+            __t5.vendor = 0x08cau32;
+            __t5.product = 0x0020u32;
+            __t5
+        },
+        {
+            let mut __t6: hid_device_id = unsafe { core::mem::zeroed() };
+            __t6.bus = 0x03u16;
+            __t6.vendor = 0x08cau32;
+            __t6.product = 0x0021u32;
+            __t6
+        },
+        {
+            let mut __t7: hid_device_id = unsafe { core::mem::zeroed() };
+            __t7.bus = 0x03u16;
+            __t7.vendor = 0x08cau32;
+            __t7.product = 0x0022u32;
+            __t7
+        },
+        {
+            let mut __t8: hid_device_id = unsafe { core::mem::zeroed() };
+            __t8.bus = 0x03u16;
+            __t8.vendor = 0x08cau32;
+            __t8.product = 0x0023u32;
+            __t8
+        },
+        {
+            let mut __t9: hid_device_id = unsafe { core::mem::zeroed() };
+            __t9.bus = 0x03u16;
+            __t9.vendor = 0x08cau32;
+            __t9.product = 0x0024u32;
+            __t9
+        },
+        {
+            let mut __t10: hid_device_id = unsafe { core::mem::zeroed() };
+            __t10.bus = 0x03u16;
+            __t10.vendor = 0x16cau32;
+            __t10.product = 0x1502u32;
+            __t10
+        },
+        {
+            let mut __t11: hid_device_id = unsafe { core::mem::zeroed() };
+            __t11.bus = 0x03u16;
+            __t11.vendor = 0x058fu32;
+            __t11.product = 0x9720u32;
+            __t11
+        },
+        {
+            let mut __t12: hid_device_id = unsafe { core::mem::zeroed() };
+            __t12.bus = 0x03u16;
+            __t12.vendor = 0x0b05u32;
+            __t12.product = 0x1726u32;
+            __t12
+        },
+        {
+            let mut __t13: hid_device_id = unsafe { core::mem::zeroed() };
+            __t13.bus = 0x03u16;
+            __t13.vendor = 0x0b05u32;
+            __t13.product = 0x175bu32;
+            __t13
+        },
+        {
+            let mut __t14: hid_device_id = unsafe { core::mem::zeroed() };
+            __t14.bus = 0x03u16;
+            __t14.vendor = 0x07cau32;
+            __t14.product = 0xb800u32;
+            __t14
+        },
+        {
+            let mut __t15: hid_device_id = unsafe { core::mem::zeroed() };
+            __t15.bus = 0x03u16;
+            __t15.vendor = 0x12cfu32;
+            __t15.product = 0x7111u32;
+            __t15
+        },
+        {
+            let mut __t16: hid_device_id = unsafe { core::mem::zeroed() };
+            __t16.bus = 0x03u16;
+            __t16.vendor = 0x0c98u32;
+            __t16.product = 0x1140u32;
+            __t16
+        },
+        {
+            let mut __t17: hid_device_id = unsafe { core::mem::zeroed() };
+            __t17.bus = 0x03u16;
+            __t17.vendor = 0x04f2u32;
+            __t17.product = 0xb824u32;
+            __t17
+        },
+        {
+            let mut __t18: hid_device_id = unsafe { core::mem::zeroed() };
+            __t18.bus = 0x03u16;
+            __t18.vendor = 0x04f2u32;
+            __t18.product = 0xb82cu32;
+            __t18
+        },
+        {
+            let mut __t19: hid_device_id = unsafe { core::mem::zeroed() };
+            __t19.bus = 0x03u16;
+            __t19.vendor = 0x04f2u32;
+            __t19.product = 0xb882u32;
+            __t19
+        },
+        {
+            let mut __t20: hid_device_id = unsafe { core::mem::zeroed() };
+            __t20.bus = 0x03u16;
+            __t20.vendor = 0x1677u32;
+            __t20.product = 0x0103u32;
+            __t20
+        },
+        {
+            let mut __t21: hid_device_id = unsafe { core::mem::zeroed() };
+            __t21.bus = 0x03u16;
+            __t21.vendor = 0x10c4u32;
+            __t21.product = 0x818au32;
+            __t21
+        },
+        {
+            let mut __t22: hid_device_id = unsafe { core::mem::zeroed() };
+            __t22.bus = 0x03u16;
+            __t22.vendor = 0x10c4u32;
+            __t22.product = 0x8244u32;
+            __t22
+        },
+        {
+            let mut __t23: hid_device_id = unsafe { core::mem::zeroed() };
+            __t23.bus = 0x03u16;
+            __t23.vendor = 0x0d8cu32;
+            __t23.product = 0x000eu32;
+            __t23
+        },
+        {
+            let mut __t24: hid_device_id = unsafe { core::mem::zeroed() };
+            __t24.bus = 0x03u16;
+            __t24.vendor = 0x04b4u32;
+            __t24.product = 0x5500u32;
+            __t24
+        },
+        {
+            let mut __t25: hid_device_id = unsafe { core::mem::zeroed() };
+            __t25.bus = 0x03u16;
+            __t25.vendor = 0x04b4u32;
+            __t25.product = 0x7417u32;
+            __t25
+        },
+        {
+            let mut __t26: hid_device_id = unsafe { core::mem::zeroed() };
+            __t26.bus = 0x03u16;
+            __t26.vendor = 0x10c5u32;
+            __t26.product = 0x819au32;
+            __t26
+        },
+        {
+            let mut __t27: hid_device_id = unsafe { core::mem::zeroed() };
+            __t27.bus = 0x03u16;
+            __t27.vendor = 0x1163u32;
+            __t27.product = 0x0100u32;
+            __t27
+        },
+        {
+            let mut __t28: hid_device_id = unsafe { core::mem::zeroed() };
+            __t28.bus = 0x03u16;
+            __t28.vendor = 0x1163u32;
+            __t28.product = 0x0200u32;
+            __t28
+        },
+        {
+            let mut __t29: hid_device_id = unsafe { core::mem::zeroed() };
+            __t29.bus = 0x03u16;
+            __t29.vendor = 0x0d7fu32;
+            __t29.product = 0x0100u32;
+            __t29
+        },
+        {
+            let mut __t30: hid_device_id = unsafe { core::mem::zeroed() };
+            __t30.bus = 0x03u16;
+            __t30.vendor = 0x0664u32;
+            __t30.product = 0x0309u32;
+            __t30
+        },
+        {
+            let mut __t31: hid_device_id = unsafe { core::mem::zeroed() };
+            __t31.bus = 0x03u16;
+            __t31.vendor = 0x0664u32;
+            __t31.product = 0x0306u32;
+            __t31
+        },
+        {
+            let mut __t32: hid_device_id = unsafe { core::mem::zeroed() };
+            __t32.bus = 0x03u16;
+            __t32.vendor = 0x0dfcu32;
+            __t32.product = 0x0001u32;
+            __t32
+        },
+        {
+            let mut __t33: hid_device_id = unsafe { core::mem::zeroed() };
+            __t33.bus = 0x03u16;
+            __t33.vendor = 0x0dfcu32;
+            __t33.product = 0x0002u32;
+            __t33
+        },
+        {
+            let mut __t34: hid_device_id = unsafe { core::mem::zeroed() };
+            __t34.bus = 0x03u16;
+            __t34.vendor = 0x0dfcu32;
+            __t34.product = 0x0004u32;
+            __t34
+        },
+        {
+            let mut __t35: hid_device_id = unsafe { core::mem::zeroed() };
+            __t35.bus = 0x03u16;
+            __t35.vendor = 0x08f2u32;
+            __t35.product = 0x007fu32;
+            __t35
+        },
+        {
+            let mut __t36: hid_device_id = unsafe { core::mem::zeroed() };
+            __t36.bus = 0x03u16;
+            __t36.vendor = 0x08f2u32;
+            __t36.product = 0x00ceu32;
+            __t36
+        },
+        {
+            let mut __t37: hid_device_id = unsafe { core::mem::zeroed() };
+            __t37.bus = 0x03u16;
+            __t37.vendor = 0x08f2u32;
+            __t37.product = 0x00f4u32;
+            __t37
+        },
+        {
+            let mut __t38: hid_device_id = unsafe { core::mem::zeroed() };
+            __t38.bus = 0x03u16;
+            __t38.vendor = 0x0971u32;
+            __t38.product = 0x2005u32;
+            __t38
+        },
+        {
+            let mut __t39: hid_device_id = unsafe { core::mem::zeroed() };
+            __t39.bus = 0x03u16;
+            __t39.vendor = 0x077du32;
+            __t39.product = 0x0410u32;
+            __t39
+        },
+        {
+            let mut __t40: hid_device_id = unsafe { core::mem::zeroed() };
+            __t40.bus = 0x03u16;
+            __t40.vendor = 0x077du32;
+            __t40.product = 0x04aau32;
+            __t40
+        },
+        {
+            let mut __t41: hid_device_id = unsafe { core::mem::zeroed() };
+            __t41.bus = 0x03u16;
+            __t41.vendor = 0x077du32;
+            __t41.product = 0x627au32;
+            __t41
+        },
+        {
+            let mut __t42: hid_device_id = unsafe { core::mem::zeroed() };
+            __t42.bus = 0x03u16;
+            __t42.vendor = 0x078cu32;
+            __t42.product = 0x0090u32;
+            __t42
+        },
+        {
+            let mut __t43: hid_device_id = unsafe { core::mem::zeroed() };
+            __t43.bus = 0x03u16;
+            __t43.vendor = 0x078cu32;
+            __t43.product = 0x0100u32;
+            __t43
+        },
+        {
+            let mut __t44: hid_device_id = unsafe { core::mem::zeroed() };
+            __t44.bus = 0x03u16;
+            __t44.vendor = 0x078cu32;
+            __t44.product = 0x0101u32;
+            __t44
+        },
+        {
+            let mut __t45: hid_device_id = unsafe { core::mem::zeroed() };
+            __t45.bus = 0x03u16;
+            __t45.vendor = 0x078cu32;
+            __t45.product = 0x0103u32;
+            __t45
+        },
+        {
+            let mut __t46: hid_device_id = unsafe { core::mem::zeroed() };
+            __t46.bus = 0x03u16;
+            __t46.vendor = 0x078cu32;
+            __t46.product = 0x0104u32;
+            __t46
+        },
+        {
+            let mut __t47: hid_device_id = unsafe { core::mem::zeroed() };
+            __t47.bus = 0x03u16;
+            __t47.vendor = 0x078cu32;
+            __t47.product = 0x0105u32;
+            __t47
+        },
+        {
+            let mut __t48: hid_device_id = unsafe { core::mem::zeroed() };
+            __t48.bus = 0x03u16;
+            __t48.vendor = 0x078cu32;
+            __t48.product = 0x0106u32;
+            __t48
+        },
+        {
+            let mut __t49: hid_device_id = unsafe { core::mem::zeroed() };
+            __t49.bus = 0x03u16;
+            __t49.vendor = 0x078cu32;
+            __t49.product = 0x0107u32;
+            __t49
+        },
+        {
+            let mut __t50: hid_device_id = unsafe { core::mem::zeroed() };
+            __t50.bus = 0x03u16;
+            __t50.vendor = 0x078cu32;
+            __t50.product = 0x0108u32;
+            __t50
+        },
+        {
+            let mut __t51: hid_device_id = unsafe { core::mem::zeroed() };
+            __t51.bus = 0x03u16;
+            __t51.vendor = 0x078cu32;
+            __t51.product = 0x0200u32;
+            __t51
+        },
+        {
+            let mut __t52: hid_device_id = unsafe { core::mem::zeroed() };
+            __t52.bus = 0x03u16;
+            __t52.vendor = 0x078cu32;
+            __t52.product = 0x0201u32;
+            __t52
+        },
+        {
+            let mut __t53: hid_device_id = unsafe { core::mem::zeroed() };
+            __t53.bus = 0x03u16;
+            __t53.vendor = 0x078cu32;
+            __t53.product = 0x0202u32;
+            __t53
+        },
+        {
+            let mut __t54: hid_device_id = unsafe { core::mem::zeroed() };
+            __t54.bus = 0x03u16;
+            __t54.vendor = 0x078cu32;
+            __t54.product = 0x0203u32;
+            __t54
+        },
+        {
+            let mut __t55: hid_device_id = unsafe { core::mem::zeroed() };
+            __t55.bus = 0x03u16;
+            __t55.vendor = 0x078cu32;
+            __t55.product = 0x0204u32;
+            __t55
+        },
+        {
+            let mut __t56: hid_device_id = unsafe { core::mem::zeroed() };
+            __t56.bus = 0x03u16;
+            __t56.vendor = 0x078cu32;
+            __t56.product = 0x0205u32;
+            __t56
+        },
+        {
+            let mut __t57: hid_device_id = unsafe { core::mem::zeroed() };
+            __t57.bus = 0x03u16;
+            __t57.vendor = 0x078cu32;
+            __t57.product = 0x0206u32;
+            __t57
+        },
+        {
+            let mut __t58: hid_device_id = unsafe { core::mem::zeroed() };
+            __t58.bus = 0x03u16;
+            __t58.vendor = 0x078cu32;
+            __t58.product = 0x0207u32;
+            __t58
+        },
+        {
+            let mut __t59: hid_device_id = unsafe { core::mem::zeroed() };
+            __t59.bus = 0x03u16;
+            __t59.vendor = 0x078cu32;
+            __t59.product = 0x0300u32;
+            __t59
+        },
+        {
+            let mut __t60: hid_device_id = unsafe { core::mem::zeroed() };
+            __t60.bus = 0x03u16;
+            __t60.vendor = 0x078cu32;
+            __t60.product = 0x0301u32;
+            __t60
+        },
+        {
+            let mut __t61: hid_device_id = unsafe { core::mem::zeroed() };
+            __t61.bus = 0x03u16;
+            __t61.vendor = 0x078cu32;
+            __t61.product = 0x0302u32;
+            __t61
+        },
+        {
+            let mut __t62: hid_device_id = unsafe { core::mem::zeroed() };
+            __t62.bus = 0x03u16;
+            __t62.vendor = 0x078cu32;
+            __t62.product = 0x0303u32;
+            __t62
+        },
+        {
+            let mut __t63: hid_device_id = unsafe { core::mem::zeroed() };
+            __t63.bus = 0x03u16;
+            __t63.vendor = 0x078cu32;
+            __t63.product = 0x0304u32;
+            __t63
+        },
+        {
+            let mut __t64: hid_device_id = unsafe { core::mem::zeroed() };
+            __t64.bus = 0x03u16;
+            __t64.vendor = 0x078cu32;
+            __t64.product = 0x0305u32;
+            __t64
+        },
+        {
+            let mut __t65: hid_device_id = unsafe { core::mem::zeroed() };
+            __t65.bus = 0x03u16;
+            __t65.vendor = 0x078cu32;
+            __t65.product = 0x0306u32;
+            __t65
+        },
+        {
+            let mut __t66: hid_device_id = unsafe { core::mem::zeroed() };
+            __t66.bus = 0x03u16;
+            __t66.vendor = 0x078cu32;
+            __t66.product = 0x0307u32;
+            __t66
+        },
+        {
+            let mut __t67: hid_device_id = unsafe { core::mem::zeroed() };
+            __t67.bus = 0x03u16;
+            __t67.vendor = 0x078cu32;
+            __t67.product = 0x0308u32;
+            __t67
+        },
+        {
+            let mut __t68: hid_device_id = unsafe { core::mem::zeroed() };
+            __t68.bus = 0x03u16;
+            __t68.vendor = 0x078cu32;
+            __t68.product = 0x0309u32;
+            __t68
+        },
+        {
+            let mut __t69: hid_device_id = unsafe { core::mem::zeroed() };
+            __t69.bus = 0x03u16;
+            __t69.vendor = 0x078cu32;
+            __t69.product = 0x0400u32;
+            __t69
+        },
+        {
+            let mut __t70: hid_device_id = unsafe { core::mem::zeroed() };
+            __t70.bus = 0x03u16;
+            __t70.vendor = 0x078cu32;
+            __t70.product = 0x0401u32;
+            __t70
+        },
+        {
+            let mut __t71: hid_device_id = unsafe { core::mem::zeroed() };
+            __t71.bus = 0x03u16;
+            __t71.vendor = 0x078cu32;
+            __t71.product = 0x0402u32;
+            __t71
+        },
+        {
+            let mut __t72: hid_device_id = unsafe { core::mem::zeroed() };
+            __t72.bus = 0x03u16;
+            __t72.vendor = 0x078cu32;
+            __t72.product = 0x0403u32;
+            __t72
+        },
+        {
+            let mut __t73: hid_device_id = unsafe { core::mem::zeroed() };
+            __t73.bus = 0x03u16;
+            __t73.vendor = 0x078cu32;
+            __t73.product = 0x0404u32;
+            __t73
+        },
+        {
+            let mut __t74: hid_device_id = unsafe { core::mem::zeroed() };
+            __t74.bus = 0x03u16;
+            __t74.vendor = 0x078cu32;
+            __t74.product = 0x0405u32;
+            __t74
+        },
+        {
+            let mut __t75: hid_device_id = unsafe { core::mem::zeroed() };
+            __t75.bus = 0x03u16;
+            __t75.vendor = 0x078cu32;
+            __t75.product = 0x0500u32;
+            __t75
+        },
+        {
+            let mut __t76: hid_device_id = unsafe { core::mem::zeroed() };
+            __t76.bus = 0x03u16;
+            __t76.vendor = 0x078cu32;
+            __t76.product = 0x0501u32;
+            __t76
+        },
+        {
+            let mut __t77: hid_device_id = unsafe { core::mem::zeroed() };
+            __t77.bus = 0x03u16;
+            __t77.vendor = 0x078cu32;
+            __t77.product = 0x0502u32;
+            __t77
+        },
+        {
+            let mut __t78: hid_device_id = unsafe { core::mem::zeroed() };
+            __t78.bus = 0x03u16;
+            __t78.vendor = 0x078cu32;
+            __t78.product = 0x0503u32;
+            __t78
+        },
+        {
+            let mut __t79: hid_device_id = unsafe { core::mem::zeroed() };
+            __t79.bus = 0x03u16;
+            __t79.vendor = 0x078cu32;
+            __t79.product = 0x0504u32;
+            __t79
+        },
+        {
+            let mut __t80: hid_device_id = unsafe { core::mem::zeroed() };
+            __t80.bus = 0x03u16;
+            __t80.vendor = 0x078cu32;
+            __t80.product = 0x1000u32;
+            __t80
+        },
+        {
+            let mut __t81: hid_device_id = unsafe { core::mem::zeroed() };
+            __t81.bus = 0x03u16;
+            __t81.vendor = 0x078cu32;
+            __t81.product = 0x1001u32;
+            __t81
+        },
+        {
+            let mut __t82: hid_device_id = unsafe { core::mem::zeroed() };
+            __t82.bus = 0x03u16;
+            __t82.vendor = 0x078cu32;
+            __t82.product = 0x1002u32;
+            __t82
+        },
+        {
+            let mut __t83: hid_device_id = unsafe { core::mem::zeroed() };
+            __t83.bus = 0x03u16;
+            __t83.vendor = 0x078cu32;
+            __t83.product = 0x1003u32;
+            __t83
+        },
+        {
+            let mut __t84: hid_device_id = unsafe { core::mem::zeroed() };
+            __t84.bus = 0x03u16;
+            __t84.vendor = 0x078cu32;
+            __t84.product = 0x1004u32;
+            __t84
+        },
+        {
+            let mut __t85: hid_device_id = unsafe { core::mem::zeroed() };
+            __t85.bus = 0x03u16;
+            __t85.vendor = 0x078cu32;
+            __t85.product = 0x1005u32;
+            __t85
+        },
+        {
+            let mut __t86: hid_device_id = unsafe { core::mem::zeroed() };
+            __t86.bus = 0x03u16;
+            __t86.vendor = 0x078cu32;
+            __t86.product = 0x1006u32;
+            __t86
+        },
+        {
+            let mut __t87: hid_device_id = unsafe { core::mem::zeroed() };
+            __t87.bus = 0x03u16;
+            __t87.vendor = 0x078cu32;
+            __t87.product = 0x1007u32;
+            __t87
+        },
+        {
+            let mut __t88: hid_device_id = unsafe { core::mem::zeroed() };
+            __t88.bus = 0x03u16;
+            __t88.vendor = 0x0718u32;
+            __t88.product = 0xd000u32;
+            __t88
+        },
+        {
+            let mut __t89: hid_device_id = unsafe { core::mem::zeroed() };
+            __t89.bus = 0x03u16;
+            __t89.vendor = 0x0b0eu32;
+            __t89.product = 0x9350u32;
+            __t89
+        },
+        {
+            let mut __t90: hid_device_id = unsafe { core::mem::zeroed() };
+            __t90.bus = 0x03u16;
+            __t90.vendor = 0x084eu32;
+            __t90.product = 0x1001u32;
+            __t90
+        },
+        {
+            let mut __t91: hid_device_id = unsafe { core::mem::zeroed() };
+            __t91.bus = 0x03u16;
+            __t91.vendor = 0x1b80u32;
+            __t91.product = 0xd700u32;
+            __t91
+        },
+        {
+            let mut __t92: hid_device_id = unsafe { core::mem::zeroed() };
+            __t92.bus = 0x03u16;
+            __t92.vendor = 0x0458u32;
+            __t92.product = 0x5003u32;
+            __t92
+        },
+        {
+            let mut __t93: hid_device_id = unsafe { core::mem::zeroed() };
+            __t93.bus = 0x05u16;
+            __t93.vendor = 0x0458u32;
+            __t93.product = 0x0058u32;
+            __t93
+        },
+        {
+            let mut __t94: hid_device_id = unsafe { core::mem::zeroed() };
+            __t94.bus = 0x03u16;
+            __t94.vendor = 0x0f11u32;
+            __t94.product = 0x1000u32;
+            __t94
+        },
+        {
+            let mut __t95: hid_device_id = unsafe { core::mem::zeroed() };
+            __t95.bus = 0x03u16;
+            __t95.vendor = 0x0f11u32;
+            __t95.product = 0x1001u32;
+            __t95
+        },
+        {
+            let mut __t96: hid_device_id = unsafe { core::mem::zeroed() };
+            __t96.bus = 0x03u16;
+            __t96.vendor = 0x0f11u32;
+            __t96.product = 0x1010u32;
+            __t96
+        },
+        {
+            let mut __t97: hid_device_id = unsafe { core::mem::zeroed() };
+            __t97.bus = 0x03u16;
+            __t97.vendor = 0x0f11u32;
+            __t97.product = 0x1011u32;
+            __t97
+        },
+        {
+            let mut __t98: hid_device_id = unsafe { core::mem::zeroed() };
+            __t98.bus = 0x03u16;
+            __t98.vendor = 0x0f11u32;
+            __t98.product = 0x1020u32;
+            __t98
+        },
+        {
+            let mut __t99: hid_device_id = unsafe { core::mem::zeroed() };
+            __t99.bus = 0x03u16;
+            __t99.vendor = 0x0f11u32;
+            __t99.product = 0x1021u32;
+            __t99
+        },
+        {
+            let mut __t100: hid_device_id = unsafe { core::mem::zeroed() };
+            __t100.bus = 0x03u16;
+            __t100.vendor = 0x0f11u32;
+            __t100.product = 0x1031u32;
+            __t100
+        },
+        {
+            let mut __t101: hid_device_id = unsafe { core::mem::zeroed() };
+            __t101.bus = 0x03u16;
+            __t101.vendor = 0x0f11u32;
+            __t101.product = 0x1032u32;
+            __t101
+        },
+        {
+            let mut __t102: hid_device_id = unsafe { core::mem::zeroed() };
+            __t102.bus = 0x03u16;
+            __t102.vendor = 0x0f11u32;
+            __t102.product = 0x1033u32;
+            __t102
+        },
+        {
+            let mut __t103: hid_device_id = unsafe { core::mem::zeroed() };
+            __t103.bus = 0x03u16;
+            __t103.vendor = 0x0f11u32;
+            __t103.product = 0x1035u32;
+            __t103
+        },
+        {
+            let mut __t104: hid_device_id = unsafe { core::mem::zeroed() };
+            __t104.bus = 0x03u16;
+            __t104.vendor = 0x0f11u32;
+            __t104.product = 0x1038u32;
+            __t104
+        },
+        {
+            let mut __t105: hid_device_id = unsafe { core::mem::zeroed() };
+            __t105.bus = 0x03u16;
+            __t105.vendor = 0x0f11u32;
+            __t105.product = 0x1040u32;
+            __t105
+        },
+        {
+            let mut __t106: hid_device_id = unsafe { core::mem::zeroed() };
+            __t106.bus = 0x03u16;
+            __t106.vendor = 0x0f11u32;
+            __t106.product = 0x1042u32;
+            __t106
+        },
+        {
+            let mut __t107: hid_device_id = unsafe { core::mem::zeroed() };
+            __t107.bus = 0x03u16;
+            __t107.vendor = 0x0f11u32;
+            __t107.product = 0x1043u32;
+            __t107
+        },
+        {
+            let mut __t108: hid_device_id = unsafe { core::mem::zeroed() };
+            __t108.bus = 0x03u16;
+            __t108.vendor = 0x0f11u32;
+            __t108.product = 0x1080u32;
+            __t108
+        },
+        {
+            let mut __t109: hid_device_id = unsafe { core::mem::zeroed() };
+            __t109.bus = 0x03u16;
+            __t109.vendor = 0x0f11u32;
+            __t109.product = 0x1081u32;
+            __t109
+        },
+        {
+            let mut __t110: hid_device_id = unsafe { core::mem::zeroed() };
+            __t110.bus = 0x03u16;
+            __t110.vendor = 0x0f11u32;
+            __t110.product = 0x1090u32;
+            __t110
+        },
+        {
+            let mut __t111: hid_device_id = unsafe { core::mem::zeroed() };
+            __t111.bus = 0x03u16;
+            __t111.vendor = 0x0f11u32;
+            __t111.product = 0x10a0u32;
+            __t111
+        },
+        {
+            let mut __t112: hid_device_id = unsafe { core::mem::zeroed() };
+            __t112.bus = 0x03u16;
+            __t112.vendor = 0x0f11u32;
+            __t112.product = 0x10b0u32;
+            __t112
+        },
+        {
+            let mut __t113: hid_device_id = unsafe { core::mem::zeroed() };
+            __t113.bus = 0x03u16;
+            __t113.vendor = 0x0f11u32;
+            __t113.product = 0x1100u32;
+            __t113
+        },
+        {
+            let mut __t114: hid_device_id = unsafe { core::mem::zeroed() };
+            __t114.bus = 0x03u16;
+            __t114.vendor = 0x0f11u32;
+            __t114.product = 0x1101u32;
+            __t114
+        },
+        {
+            let mut __t115: hid_device_id = unsafe { core::mem::zeroed() };
+            __t115.bus = 0x03u16;
+            __t115.vendor = 0x0f11u32;
+            __t115.product = 0x1200u32;
+            __t115
+        },
+        {
+            let mut __t116: hid_device_id = unsafe { core::mem::zeroed() };
+            __t116.bus = 0x03u16;
+            __t116.vendor = 0x0f11u32;
+            __t116.product = 0x1210u32;
+            __t116
+        },
+        {
+            let mut __t117: hid_device_id = unsafe { core::mem::zeroed() };
+            __t117.bus = 0x03u16;
+            __t117.vendor = 0x0f11u32;
+            __t117.product = 0x2000u32;
+            __t117
+        },
+        {
+            let mut __t118: hid_device_id = unsafe { core::mem::zeroed() };
+            __t118.bus = 0x03u16;
+            __t118.vendor = 0x0f11u32;
+            __t118.product = 0x2010u32;
+            __t118
+        },
+        {
+            let mut __t119: hid_device_id = unsafe { core::mem::zeroed() };
+            __t119.bus = 0x03u16;
+            __t119.vendor = 0x0f11u32;
+            __t119.product = 0x2020u32;
+            __t119
+        },
+        {
+            let mut __t120: hid_device_id = unsafe { core::mem::zeroed() };
+            __t120.bus = 0x03u16;
+            __t120.vendor = 0x0f11u32;
+            __t120.product = 0x2030u32;
+            __t120
+        },
+        {
+            let mut __t121: hid_device_id = unsafe { core::mem::zeroed() };
+            __t121.bus = 0x03u16;
+            __t121.vendor = 0x0f11u32;
+            __t121.product = 0x2040u32;
+            __t121
+        },
+        {
+            let mut __t122: hid_device_id = unsafe { core::mem::zeroed() };
+            __t122.bus = 0x03u16;
+            __t122.vendor = 0x0f11u32;
+            __t122.product = 0x2050u32;
+            __t122
+        },
+        {
+            let mut __t123: hid_device_id = unsafe { core::mem::zeroed() };
+            __t123.bus = 0x03u16;
+            __t123.vendor = 0x0f11u32;
+            __t123.product = 0x2051u32;
+            __t123
+        },
+        {
+            let mut __t124: hid_device_id = unsafe { core::mem::zeroed() };
+            __t124.bus = 0x03u16;
+            __t124.vendor = 0x0f11u32;
+            __t124.product = 0x2060u32;
+            __t124
+        },
+        {
+            let mut __t125: hid_device_id = unsafe { core::mem::zeroed() };
+            __t125.bus = 0x03u16;
+            __t125.vendor = 0x0f11u32;
+            __t125.product = 0x2070u32;
+            __t125
+        },
+        {
+            let mut __t126: hid_device_id = unsafe { core::mem::zeroed() };
+            __t126.bus = 0x03u16;
+            __t126.vendor = 0x0f11u32;
+            __t126.product = 0x2080u32;
+            __t126
+        },
+        {
+            let mut __t127: hid_device_id = unsafe { core::mem::zeroed() };
+            __t127.bus = 0x03u16;
+            __t127.vendor = 0x0f11u32;
+            __t127.product = 0x2090u32;
+            __t127
+        },
+        {
+            let mut __t128: hid_device_id = unsafe { core::mem::zeroed() };
+            __t128.bus = 0x03u16;
+            __t128.vendor = 0x0f11u32;
+            __t128.product = 0x20a0u32;
+            __t128
+        },
+        {
+            let mut __t129: hid_device_id = unsafe { core::mem::zeroed() };
+            __t129.bus = 0x03u16;
+            __t129.vendor = 0x0738u32;
+            __t129.product = 0x4540u32;
+            __t129
+        },
+        {
+            let mut __t130: hid_device_id = unsafe { core::mem::zeroed() };
+            __t130.bus = 0x03u16;
+            __t130.vendor = 0x09dbu32;
+            __t130.product = 0x0076u32;
+            __t130
+        },
+        {
+            let mut __t131: hid_device_id = unsafe { core::mem::zeroed() };
+            __t131.bus = 0x03u16;
+            __t131.vendor = 0x09dbu32;
+            __t131.product = 0x007au32;
+            __t131
+        },
+        {
+            let mut __t132: hid_device_id = unsafe { core::mem::zeroed() };
+            __t132.bus = 0x03u16;
+            __t132.vendor = 0x04d8u32;
+            __t132.product = 0x0032u32;
+            __t132
+        },
+        {
+            let mut __t133: hid_device_id = unsafe { core::mem::zeroed() };
+            __t133.bus = 0x03u16;
+            __t133.vendor = 0x04d8u32;
+            __t133.product = 0x0033u32;
+            __t133
+        },
+        {
+            let mut __t134: hid_device_id = unsafe { core::mem::zeroed() };
+            __t134.bus = 0x03u16;
+            __t134.vendor = 0x04d8u32;
+            __t134.product = 0x0042u32;
+            __t134
+        },
+        {
+            let mut __t135: hid_device_id = unsafe { core::mem::zeroed() };
+            __t135.bus = 0x03u16;
+            __t135.vendor = 0x04d8u32;
+            __t135.product = 0xf2f7u32;
+            __t135
+        },
+        {
+            let mut __t136: hid_device_id = unsafe { core::mem::zeroed() };
+            __t136.bus = 0x03u16;
+            __t136.vendor = 0x0400u32;
+            __t136.product = 0xc359u32;
+            __t136
+        },
+        {
+            let mut __t137: hid_device_id = unsafe { core::mem::zeroed() };
+            __t137.bus = 0x03u16;
+            __t137.vendor = 0x0a07u32;
+            __t137.product = 0x0064u32;
+            __t137
+        },
+        {
+            let mut __t138: hid_device_id = unsafe { core::mem::zeroed() };
+            __t138.bus = 0x03u16;
+            __t138.vendor = 0x0a07u32;
+            __t138.product = 0x0064i32.wrapping_add(20i32) as u32;
+            __t138
+        },
+        {
+            let mut __t139: hid_device_id = unsafe { core::mem::zeroed() };
+            __t139.bus = 0x03u16;
+            __t139.vendor = 0x0a07u32;
+            __t139.product = 0x0064i32.wrapping_add(30i32) as u32;
+            __t139
+        },
+        {
+            let mut __t140: hid_device_id = unsafe { core::mem::zeroed() };
+            __t140.bus = 0x03u16;
+            __t140.vendor = 0x0a07u32;
+            __t140.product = 0x0064i32.wrapping_add(100i32) as u32;
+            __t140
+        },
+        {
+            let mut __t141: hid_device_id = unsafe { core::mem::zeroed() };
+            __t141.bus = 0x03u16;
+            __t141.vendor = 0x0a07u32;
+            __t141.product = 0x0064i32.wrapping_add(108i32) as u32;
+            __t141
+        },
+        {
+            let mut __t142: hid_device_id = unsafe { core::mem::zeroed() };
+            __t142.bus = 0x03u16;
+            __t142.vendor = 0x0a07u32;
+            __t142.product = 0x0064i32.wrapping_add(118i32) as u32;
+            __t142
+        },
+        {
+            let mut __t143: hid_device_id = unsafe { core::mem::zeroed() };
+            __t143.bus = 0x03u16;
+            __t143.vendor = 0x0a07u32;
+            __t143.product = 0x0064i32.wrapping_add(200i32) as u32;
+            __t143
+        },
+        {
+            let mut __t144: hid_device_id = unsafe { core::mem::zeroed() };
+            __t144.bus = 0x03u16;
+            __t144.vendor = 0x0a07u32;
+            __t144.product = 0x0064i32.wrapping_add(300i32) as u32;
+            __t144
+        },
+        {
+            let mut __t145: hid_device_id = unsafe { core::mem::zeroed() };
+            __t145.bus = 0x03u16;
+            __t145.vendor = 0x0a07u32;
+            __t145.product = 0x0064i32.wrapping_add(400i32) as u32;
+            __t145
+        },
+        {
+            let mut __t146: hid_device_id = unsafe { core::mem::zeroed() };
+            __t146.bus = 0x03u16;
+            __t146.vendor = 0x0a07u32;
+            __t146.product = 0x0064i32.wrapping_add(500i32) as u32;
+            __t146
+        },
+        {
+            let mut __t147: hid_device_id = unsafe { core::mem::zeroed() };
+            __t147.bus = 0x03u16;
+            __t147.vendor = 0x134cu32;
+            __t147.product = 0x0001u32;
+            __t147
+        },
+        {
+            let mut __t148: hid_device_id = unsafe { core::mem::zeroed() };
+            __t148.bus = 0x03u16;
+            __t148.vendor = 0x134cu32;
+            __t148.product = 0x0002u32;
+            __t148
+        },
+        {
+            let mut __t149: hid_device_id = unsafe { core::mem::zeroed() };
+            __t149.bus = 0x03u16;
+            __t149.vendor = 0x134cu32;
+            __t149.product = 0x0003u32;
+            __t149
+        },
+        {
+            let mut __t150: hid_device_id = unsafe { core::mem::zeroed() };
+            __t150.bus = 0x03u16;
+            __t150.vendor = 0x134cu32;
+            __t150.product = 0x0004u32;
+            __t150
+        },
+        {
+            let mut __t151: hid_device_id = unsafe { core::mem::zeroed() };
+            __t151.bus = 0x03u16;
+            __t151.vendor = 0x2122u32;
+            __t151.product = 0x1234u32;
+            __t151
+        },
+        {
+            let mut __t152: hid_device_id = unsafe { core::mem::zeroed() };
+            __t152.bus = 0x03u16;
+            __t152.vendor = 0x0471u32;
+            __t152.product = 0x0617u32;
+            __t152
+        },
+        {
+            let mut __t153: hid_device_id = unsafe { core::mem::zeroed() };
+            __t153.bus = 0x03u16;
+            __t153.vendor = 0x0d9fu32;
+            __t153.product = 0x0002u32;
+            __t153
+        },
+        {
+            let mut __t154: hid_device_id = unsafe { core::mem::zeroed() };
+            __t154.bus = 0x03u16;
+            __t154.vendor = 0x17ddu32;
+            __t154.product = 0x5500u32;
+            __t154
+        },
+        {
+            let mut __t155: hid_device_id = unsafe { core::mem::zeroed() };
+            __t155.bus = 0x03u16;
+            __t155.vendor = 0x6993u32;
+            __t155.product = 0xb001u32;
+            __t155
+        },
+        {
+            let mut __t156: hid_device_id = unsafe { core::mem::zeroed() };
+            __t156.bus = 0x03u16;
+            __t156.vendor = 0x0408u32;
+            __t156.product = 0x5473u32;
+            __t156
+        },
+        {
+            let mut __t157: hid_device_id = unsafe { core::mem::zeroed() };
+            __t157
+        },
+    ],
+);
 
 /// hid_mouse_ignore_list - mouse devices which should not be handled by the hid layer
 ///
@@ -17548,441 +17608,569 @@ __t157
 /// interface. This is a list of devices for which only the mouse interface will
 /// be ignored. This allows a dedicated driver to take care of the interface.
 /// appletouch driver
-static hid_mouse_ignore_list: __SlateAlign16<[hid_device_id; 56]> = __SlateAlign16([{
-let mut __t0: hid_device_id = unsafe { core::mem::zeroed() };
-__t0.bus = 3u16;
-__t0.vendor = 1452u32;
-__t0.product = 526u32;
-__t0
-}, {
-let mut __t1: hid_device_id = unsafe { core::mem::zeroed() };
-__t1.bus = 3u16;
-__t1.vendor = 1452u32;
-__t1.product = 527u32;
-__t1
-}, {
-let mut __t2: hid_device_id = unsafe { core::mem::zeroed() };
-__t2.bus = 3u16;
-__t2.vendor = 1452u32;
-__t2.product = 532u32;
-__t2
-}, {
-let mut __t3: hid_device_id = unsafe { core::mem::zeroed() };
-__t3.bus = 3u16;
-__t3.vendor = 1452u32;
-__t3.product = 533u32;
-__t3
-}, {
-let mut __t4: hid_device_id = unsafe { core::mem::zeroed() };
-__t4.bus = 3u16;
-__t4.vendor = 1452u32;
-__t4.product = 534u32;
-__t4
-}, {
-let mut __t5: hid_device_id = unsafe { core::mem::zeroed() };
-__t5.bus = 3u16;
-__t5.vendor = 1452u32;
-__t5.product = 535u32;
-__t5
-}, {
-let mut __t6: hid_device_id = unsafe { core::mem::zeroed() };
-__t6.bus = 3u16;
-__t6.vendor = 1452u32;
-__t6.product = 536u32;
-__t6
-}, {
-let mut __t7: hid_device_id = unsafe { core::mem::zeroed() };
-__t7.bus = 3u16;
-__t7.vendor = 1452u32;
-__t7.product = 537u32;
-__t7
-}, {
-let mut __t8: hid_device_id = unsafe { core::mem::zeroed() };
-__t8.bus = 3u16;
-__t8.vendor = 1452u32;
-__t8.product = 538u32;
-__t8
-}, {
-let mut __t9: hid_device_id = unsafe { core::mem::zeroed() };
-__t9.bus = 3u16;
-__t9.vendor = 1452u32;
-__t9.product = 539u32;
-__t9
-}, {
-let mut __t10: hid_device_id = unsafe { core::mem::zeroed() };
-__t10.bus = 3u16;
-__t10.vendor = 1452u32;
-__t10.product = 540u32;
-__t10
-}, {
-let mut __t11: hid_device_id = unsafe { core::mem::zeroed() };
-__t11.bus = 3u16;
-__t11.vendor = 1452u32;
-__t11.product = 553u32;
-__t11
-}, {
-let mut __t12: hid_device_id = unsafe { core::mem::zeroed() };
-__t12.bus = 3u16;
-__t12.vendor = 1452u32;
-__t12.product = 554u32;
-__t12
-}, {
-let mut __t13: hid_device_id = unsafe { core::mem::zeroed() };
-__t13.bus = 3u16;
-__t13.vendor = 1452u32;
-__t13.product = 555u32;
-__t13
-}, {
-let mut __t14: hid_device_id = unsafe { core::mem::zeroed() };
-__t14.bus = 3u16;
-__t14.vendor = 1452u32;
-__t14.product = 547u32;
-__t14
-}, {
-let mut __t15: hid_device_id = unsafe { core::mem::zeroed() };
-__t15.bus = 3u16;
-__t15.vendor = 1452u32;
-__t15.product = 548u32;
-__t15
-}, {
-let mut __t16: hid_device_id = unsafe { core::mem::zeroed() };
-__t16.bus = 3u16;
-__t16.vendor = 1452u32;
-__t16.product = 549u32;
-__t16
-}, {
-let mut __t17: hid_device_id = unsafe { core::mem::zeroed() };
-__t17.bus = 3u16;
-__t17.vendor = 1452u32;
-__t17.product = 560u32;
-__t17
-}, {
-let mut __t18: hid_device_id = unsafe { core::mem::zeroed() };
-__t18.bus = 3u16;
-__t18.vendor = 1452u32;
-__t18.product = 561u32;
-__t18
-}, {
-let mut __t19: hid_device_id = unsafe { core::mem::zeroed() };
-__t19.bus = 3u16;
-__t19.vendor = 1452u32;
-__t19.product = 562u32;
-__t19
-}, {
-let mut __t20: hid_device_id = unsafe { core::mem::zeroed() };
-__t20.bus = 3u16;
-__t20.vendor = 1452u32;
-__t20.product = 566u32;
-__t20
-}, {
-let mut __t21: hid_device_id = unsafe { core::mem::zeroed() };
-__t21.bus = 3u16;
-__t21.vendor = 1452u32;
-__t21.product = 567u32;
-__t21
-}, {
-let mut __t22: hid_device_id = unsafe { core::mem::zeroed() };
-__t22.bus = 3u16;
-__t22.vendor = 1452u32;
-__t22.product = 568u32;
-__t22
-}, {
-let mut __t23: hid_device_id = unsafe { core::mem::zeroed() };
-__t23.bus = 3u16;
-__t23.vendor = 1452u32;
-__t23.product = 575u32;
-__t23
-}, {
-let mut __t24: hid_device_id = unsafe { core::mem::zeroed() };
-__t24.bus = 3u16;
-__t24.vendor = 1452u32;
-__t24.product = 576u32;
-__t24
-}, {
-let mut __t25: hid_device_id = unsafe { core::mem::zeroed() };
-__t25.bus = 3u16;
-__t25.vendor = 1452u32;
-__t25.product = 577u32;
-__t25
-}, {
-let mut __t26: hid_device_id = unsafe { core::mem::zeroed() };
-__t26.bus = 3u16;
-__t26.vendor = 1452u32;
-__t26.product = 578u32;
-__t26
-}, {
-let mut __t27: hid_device_id = unsafe { core::mem::zeroed() };
-__t27.bus = 3u16;
-__t27.vendor = 1452u32;
-__t27.product = 579u32;
-__t27
-}, {
-let mut __t28: hid_device_id = unsafe { core::mem::zeroed() };
-__t28.bus = 3u16;
-__t28.vendor = 1452u32;
-__t28.product = 580u32;
-__t28
-}, {
-let mut __t29: hid_device_id = unsafe { core::mem::zeroed() };
-__t29.bus = 3u16;
-__t29.vendor = 1452u32;
-__t29.product = 581u32;
-__t29
-}, {
-let mut __t30: hid_device_id = unsafe { core::mem::zeroed() };
-__t30.bus = 3u16;
-__t30.vendor = 1452u32;
-__t30.product = 582u32;
-__t30
-}, {
-let mut __t31: hid_device_id = unsafe { core::mem::zeroed() };
-__t31.bus = 3u16;
-__t31.vendor = 1452u32;
-__t31.product = 583u32;
-__t31
-}, {
-let mut __t32: hid_device_id = unsafe { core::mem::zeroed() };
-__t32.bus = 3u16;
-__t32.vendor = 1452u32;
-__t32.product = 594u32;
-__t32
-}, {
-let mut __t33: hid_device_id = unsafe { core::mem::zeroed() };
-__t33.bus = 3u16;
-__t33.vendor = 1452u32;
-__t33.product = 595u32;
-__t33
-}, {
-let mut __t34: hid_device_id = unsafe { core::mem::zeroed() };
-__t34.bus = 3u16;
-__t34.vendor = 1452u32;
-__t34.product = 596u32;
-__t34
-}, {
-let mut __t35: hid_device_id = unsafe { core::mem::zeroed() };
-__t35.bus = 3u16;
-__t35.vendor = 1452u32;
-__t35.product = 588u32;
-__t35
-}, {
-let mut __t36: hid_device_id = unsafe { core::mem::zeroed() };
-__t36.bus = 3u16;
-__t36.vendor = 1452u32;
-__t36.product = 589u32;
-__t36
-}, {
-let mut __t37: hid_device_id = unsafe { core::mem::zeroed() };
-__t37.bus = 3u16;
-__t37.vendor = 1452u32;
-__t37.product = 590u32;
-__t37
-}, {
-let mut __t38: hid_device_id = unsafe { core::mem::zeroed() };
-__t38.bus = 3u16;
-__t38.vendor = 1452u32;
-__t38.product = 585u32;
-__t38
-}, {
-let mut __t39: hid_device_id = unsafe { core::mem::zeroed() };
-__t39.bus = 3u16;
-__t39.vendor = 1452u32;
-__t39.product = 586u32;
-__t39
-}, {
-let mut __t40: hid_device_id = unsafe { core::mem::zeroed() };
-__t40.bus = 3u16;
-__t40.vendor = 1452u32;
-__t40.product = 587u32;
-__t40
-}, {
-let mut __t41: hid_device_id = unsafe { core::mem::zeroed() };
-__t41.bus = 3u16;
-__t41.vendor = 1452u32;
-__t41.product = 610u32;
-__t41
-}, {
-let mut __t42: hid_device_id = unsafe { core::mem::zeroed() };
-__t42.bus = 3u16;
-__t42.vendor = 1452u32;
-__t42.product = 611u32;
-__t42
-}, {
-let mut __t43: hid_device_id = unsafe { core::mem::zeroed() };
-__t43.bus = 3u16;
-__t43.vendor = 1452u32;
-__t43.product = 612u32;
-__t43
-}, {
-let mut __t44: hid_device_id = unsafe { core::mem::zeroed() };
-__t44.bus = 3u16;
-__t44.vendor = 1452u32;
-__t44.product = 601u32;
-__t44
-}, {
-let mut __t45: hid_device_id = unsafe { core::mem::zeroed() };
-__t45.bus = 3u16;
-__t45.vendor = 1452u32;
-__t45.product = 602u32;
-__t45
-}, {
-let mut __t46: hid_device_id = unsafe { core::mem::zeroed() };
-__t46.bus = 3u16;
-__t46.vendor = 1452u32;
-__t46.product = 603u32;
-__t46
-}, {
-let mut __t47: hid_device_id = unsafe { core::mem::zeroed() };
-__t47.bus = 3u16;
-__t47.vendor = 1452u32;
-__t47.product = 656u32;
-__t47
-}, {
-let mut __t48: hid_device_id = unsafe { core::mem::zeroed() };
-__t48.bus = 3u16;
-__t48.vendor = 1452u32;
-__t48.product = 657u32;
-__t48
-}, {
-let mut __t49: hid_device_id = unsafe { core::mem::zeroed() };
-__t49.bus = 3u16;
-__t49.vendor = 1452u32;
-__t49.product = 658u32;
-__t49
-}, {
-let mut __t50: hid_device_id = unsafe { core::mem::zeroed() };
-__t50.bus = 3u16;
-__t50.vendor = 1452u32;
-__t50.product = 626u32;
-__t50
-}, {
-let mut __t51: hid_device_id = unsafe { core::mem::zeroed() };
-__t51.bus = 3u16;
-__t51.vendor = 1452u32;
-__t51.product = 627u32;
-__t51
-}, {
-let mut __t52: hid_device_id = unsafe { core::mem::zeroed() };
-__t52.bus = 3u16;
-__t52.vendor = 1452u32;
-__t52.product = 628u32;
-__t52
-}, {
-let mut __t53: hid_device_id = unsafe { core::mem::zeroed() };
-__t53.bus = 3u16;
-__t53.vendor = 1452u32;
-__t53.product = 778u32;
-__t53
-}, {
-let mut __t54: hid_device_id = unsafe { core::mem::zeroed() };
-__t54.bus = 3u16;
-__t54.vendor = 1452u32;
-__t54.product = 779u32;
-__t54
-}, {
-let mut __t55: hid_device_id = unsafe { core::mem::zeroed() };
-__t55
-}]);
+static hid_mouse_ignore_list: __SlateAlign16<[hid_device_id; 56]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: hid_device_id = unsafe { core::mem::zeroed() };
+            __t0.bus = 0x03u16;
+            __t0.vendor = 0x05acu32;
+            __t0.product = 0x020eu32;
+            __t0
+        },
+        {
+            let mut __t1: hid_device_id = unsafe { core::mem::zeroed() };
+            __t1.bus = 0x03u16;
+            __t1.vendor = 0x05acu32;
+            __t1.product = 0x020fu32;
+            __t1
+        },
+        {
+            let mut __t2: hid_device_id = unsafe { core::mem::zeroed() };
+            __t2.bus = 0x03u16;
+            __t2.vendor = 0x05acu32;
+            __t2.product = 0x0214u32;
+            __t2
+        },
+        {
+            let mut __t3: hid_device_id = unsafe { core::mem::zeroed() };
+            __t3.bus = 0x03u16;
+            __t3.vendor = 0x05acu32;
+            __t3.product = 0x0215u32;
+            __t3
+        },
+        {
+            let mut __t4: hid_device_id = unsafe { core::mem::zeroed() };
+            __t4.bus = 0x03u16;
+            __t4.vendor = 0x05acu32;
+            __t4.product = 0x0216u32;
+            __t4
+        },
+        {
+            let mut __t5: hid_device_id = unsafe { core::mem::zeroed() };
+            __t5.bus = 0x03u16;
+            __t5.vendor = 0x05acu32;
+            __t5.product = 0x0217u32;
+            __t5
+        },
+        {
+            let mut __t6: hid_device_id = unsafe { core::mem::zeroed() };
+            __t6.bus = 0x03u16;
+            __t6.vendor = 0x05acu32;
+            __t6.product = 0x0218u32;
+            __t6
+        },
+        {
+            let mut __t7: hid_device_id = unsafe { core::mem::zeroed() };
+            __t7.bus = 0x03u16;
+            __t7.vendor = 0x05acu32;
+            __t7.product = 0x0219u32;
+            __t7
+        },
+        {
+            let mut __t8: hid_device_id = unsafe { core::mem::zeroed() };
+            __t8.bus = 0x03u16;
+            __t8.vendor = 0x05acu32;
+            __t8.product = 0x021au32;
+            __t8
+        },
+        {
+            let mut __t9: hid_device_id = unsafe { core::mem::zeroed() };
+            __t9.bus = 0x03u16;
+            __t9.vendor = 0x05acu32;
+            __t9.product = 0x021bu32;
+            __t9
+        },
+        {
+            let mut __t10: hid_device_id = unsafe { core::mem::zeroed() };
+            __t10.bus = 0x03u16;
+            __t10.vendor = 0x05acu32;
+            __t10.product = 0x021cu32;
+            __t10
+        },
+        {
+            let mut __t11: hid_device_id = unsafe { core::mem::zeroed() };
+            __t11.bus = 0x03u16;
+            __t11.vendor = 0x05acu32;
+            __t11.product = 0x0229u32;
+            __t11
+        },
+        {
+            let mut __t12: hid_device_id = unsafe { core::mem::zeroed() };
+            __t12.bus = 0x03u16;
+            __t12.vendor = 0x05acu32;
+            __t12.product = 0x022au32;
+            __t12
+        },
+        {
+            let mut __t13: hid_device_id = unsafe { core::mem::zeroed() };
+            __t13.bus = 0x03u16;
+            __t13.vendor = 0x05acu32;
+            __t13.product = 0x022bu32;
+            __t13
+        },
+        {
+            let mut __t14: hid_device_id = unsafe { core::mem::zeroed() };
+            __t14.bus = 0x03u16;
+            __t14.vendor = 0x05acu32;
+            __t14.product = 0x0223u32;
+            __t14
+        },
+        {
+            let mut __t15: hid_device_id = unsafe { core::mem::zeroed() };
+            __t15.bus = 0x03u16;
+            __t15.vendor = 0x05acu32;
+            __t15.product = 0x0224u32;
+            __t15
+        },
+        {
+            let mut __t16: hid_device_id = unsafe { core::mem::zeroed() };
+            __t16.bus = 0x03u16;
+            __t16.vendor = 0x05acu32;
+            __t16.product = 0x0225u32;
+            __t16
+        },
+        {
+            let mut __t17: hid_device_id = unsafe { core::mem::zeroed() };
+            __t17.bus = 0x03u16;
+            __t17.vendor = 0x05acu32;
+            __t17.product = 0x0230u32;
+            __t17
+        },
+        {
+            let mut __t18: hid_device_id = unsafe { core::mem::zeroed() };
+            __t18.bus = 0x03u16;
+            __t18.vendor = 0x05acu32;
+            __t18.product = 0x0231u32;
+            __t18
+        },
+        {
+            let mut __t19: hid_device_id = unsafe { core::mem::zeroed() };
+            __t19.bus = 0x03u16;
+            __t19.vendor = 0x05acu32;
+            __t19.product = 0x0232u32;
+            __t19
+        },
+        {
+            let mut __t20: hid_device_id = unsafe { core::mem::zeroed() };
+            __t20.bus = 0x03u16;
+            __t20.vendor = 0x05acu32;
+            __t20.product = 0x0236u32;
+            __t20
+        },
+        {
+            let mut __t21: hid_device_id = unsafe { core::mem::zeroed() };
+            __t21.bus = 0x03u16;
+            __t21.vendor = 0x05acu32;
+            __t21.product = 0x0237u32;
+            __t21
+        },
+        {
+            let mut __t22: hid_device_id = unsafe { core::mem::zeroed() };
+            __t22.bus = 0x03u16;
+            __t22.vendor = 0x05acu32;
+            __t22.product = 0x0238u32;
+            __t22
+        },
+        {
+            let mut __t23: hid_device_id = unsafe { core::mem::zeroed() };
+            __t23.bus = 0x03u16;
+            __t23.vendor = 0x05acu32;
+            __t23.product = 0x023fu32;
+            __t23
+        },
+        {
+            let mut __t24: hid_device_id = unsafe { core::mem::zeroed() };
+            __t24.bus = 0x03u16;
+            __t24.vendor = 0x05acu32;
+            __t24.product = 0x0240u32;
+            __t24
+        },
+        {
+            let mut __t25: hid_device_id = unsafe { core::mem::zeroed() };
+            __t25.bus = 0x03u16;
+            __t25.vendor = 0x05acu32;
+            __t25.product = 0x0241u32;
+            __t25
+        },
+        {
+            let mut __t26: hid_device_id = unsafe { core::mem::zeroed() };
+            __t26.bus = 0x03u16;
+            __t26.vendor = 0x05acu32;
+            __t26.product = 0x0242u32;
+            __t26
+        },
+        {
+            let mut __t27: hid_device_id = unsafe { core::mem::zeroed() };
+            __t27.bus = 0x03u16;
+            __t27.vendor = 0x05acu32;
+            __t27.product = 0x0243u32;
+            __t27
+        },
+        {
+            let mut __t28: hid_device_id = unsafe { core::mem::zeroed() };
+            __t28.bus = 0x03u16;
+            __t28.vendor = 0x05acu32;
+            __t28.product = 0x0244u32;
+            __t28
+        },
+        {
+            let mut __t29: hid_device_id = unsafe { core::mem::zeroed() };
+            __t29.bus = 0x03u16;
+            __t29.vendor = 0x05acu32;
+            __t29.product = 0x0245u32;
+            __t29
+        },
+        {
+            let mut __t30: hid_device_id = unsafe { core::mem::zeroed() };
+            __t30.bus = 0x03u16;
+            __t30.vendor = 0x05acu32;
+            __t30.product = 0x0246u32;
+            __t30
+        },
+        {
+            let mut __t31: hid_device_id = unsafe { core::mem::zeroed() };
+            __t31.bus = 0x03u16;
+            __t31.vendor = 0x05acu32;
+            __t31.product = 0x0247u32;
+            __t31
+        },
+        {
+            let mut __t32: hid_device_id = unsafe { core::mem::zeroed() };
+            __t32.bus = 0x03u16;
+            __t32.vendor = 0x05acu32;
+            __t32.product = 0x0252u32;
+            __t32
+        },
+        {
+            let mut __t33: hid_device_id = unsafe { core::mem::zeroed() };
+            __t33.bus = 0x03u16;
+            __t33.vendor = 0x05acu32;
+            __t33.product = 0x0253u32;
+            __t33
+        },
+        {
+            let mut __t34: hid_device_id = unsafe { core::mem::zeroed() };
+            __t34.bus = 0x03u16;
+            __t34.vendor = 0x05acu32;
+            __t34.product = 0x0254u32;
+            __t34
+        },
+        {
+            let mut __t35: hid_device_id = unsafe { core::mem::zeroed() };
+            __t35.bus = 0x03u16;
+            __t35.vendor = 0x05acu32;
+            __t35.product = 0x024cu32;
+            __t35
+        },
+        {
+            let mut __t36: hid_device_id = unsafe { core::mem::zeroed() };
+            __t36.bus = 0x03u16;
+            __t36.vendor = 0x05acu32;
+            __t36.product = 0x024du32;
+            __t36
+        },
+        {
+            let mut __t37: hid_device_id = unsafe { core::mem::zeroed() };
+            __t37.bus = 0x03u16;
+            __t37.vendor = 0x05acu32;
+            __t37.product = 0x024eu32;
+            __t37
+        },
+        {
+            let mut __t38: hid_device_id = unsafe { core::mem::zeroed() };
+            __t38.bus = 0x03u16;
+            __t38.vendor = 0x05acu32;
+            __t38.product = 0x0249u32;
+            __t38
+        },
+        {
+            let mut __t39: hid_device_id = unsafe { core::mem::zeroed() };
+            __t39.bus = 0x03u16;
+            __t39.vendor = 0x05acu32;
+            __t39.product = 0x024au32;
+            __t39
+        },
+        {
+            let mut __t40: hid_device_id = unsafe { core::mem::zeroed() };
+            __t40.bus = 0x03u16;
+            __t40.vendor = 0x05acu32;
+            __t40.product = 0x024bu32;
+            __t40
+        },
+        {
+            let mut __t41: hid_device_id = unsafe { core::mem::zeroed() };
+            __t41.bus = 0x03u16;
+            __t41.vendor = 0x05acu32;
+            __t41.product = 0x0262u32;
+            __t41
+        },
+        {
+            let mut __t42: hid_device_id = unsafe { core::mem::zeroed() };
+            __t42.bus = 0x03u16;
+            __t42.vendor = 0x05acu32;
+            __t42.product = 0x0263u32;
+            __t42
+        },
+        {
+            let mut __t43: hid_device_id = unsafe { core::mem::zeroed() };
+            __t43.bus = 0x03u16;
+            __t43.vendor = 0x05acu32;
+            __t43.product = 0x0264u32;
+            __t43
+        },
+        {
+            let mut __t44: hid_device_id = unsafe { core::mem::zeroed() };
+            __t44.bus = 0x03u16;
+            __t44.vendor = 0x05acu32;
+            __t44.product = 0x0259u32;
+            __t44
+        },
+        {
+            let mut __t45: hid_device_id = unsafe { core::mem::zeroed() };
+            __t45.bus = 0x03u16;
+            __t45.vendor = 0x05acu32;
+            __t45.product = 0x025au32;
+            __t45
+        },
+        {
+            let mut __t46: hid_device_id = unsafe { core::mem::zeroed() };
+            __t46.bus = 0x03u16;
+            __t46.vendor = 0x05acu32;
+            __t46.product = 0x025bu32;
+            __t46
+        },
+        {
+            let mut __t47: hid_device_id = unsafe { core::mem::zeroed() };
+            __t47.bus = 0x03u16;
+            __t47.vendor = 0x05acu32;
+            __t47.product = 0x0290u32;
+            __t47
+        },
+        {
+            let mut __t48: hid_device_id = unsafe { core::mem::zeroed() };
+            __t48.bus = 0x03u16;
+            __t48.vendor = 0x05acu32;
+            __t48.product = 0x0291u32;
+            __t48
+        },
+        {
+            let mut __t49: hid_device_id = unsafe { core::mem::zeroed() };
+            __t49.bus = 0x03u16;
+            __t49.vendor = 0x05acu32;
+            __t49.product = 0x0292u32;
+            __t49
+        },
+        {
+            let mut __t50: hid_device_id = unsafe { core::mem::zeroed() };
+            __t50.bus = 0x03u16;
+            __t50.vendor = 0x05acu32;
+            __t50.product = 0x0272u32;
+            __t50
+        },
+        {
+            let mut __t51: hid_device_id = unsafe { core::mem::zeroed() };
+            __t51.bus = 0x03u16;
+            __t51.vendor = 0x05acu32;
+            __t51.product = 0x0273u32;
+            __t51
+        },
+        {
+            let mut __t52: hid_device_id = unsafe { core::mem::zeroed() };
+            __t52.bus = 0x03u16;
+            __t52.vendor = 0x05acu32;
+            __t52.product = 0x0274u32;
+            __t52
+        },
+        {
+            let mut __t53: hid_device_id = unsafe { core::mem::zeroed() };
+            __t53.bus = 0x03u16;
+            __t53.vendor = 0x05acu32;
+            __t53.product = 0x030au32;
+            __t53
+        },
+        {
+            let mut __t54: hid_device_id = unsafe { core::mem::zeroed() };
+            __t54.bus = 0x03u16;
+            __t54.vendor = 0x05acu32;
+            __t54.product = 0x030bu32;
+            __t54
+        },
+        {
+            let mut __t55: hid_device_id = unsafe { core::mem::zeroed() };
+            __t55
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_quirks.hid_ignore")]
 extern "C" fn hid_ignore(hdev: *mut hid_device) -> bool {
-let mut i: i32 = 0;
-if ((unsafe { (*hdev).quirks }) as u64) & BIT!(30i32) != 0 {
-return false;
-}
-if ((unsafe { (*hdev).quirks }) as u64) & BIT!(2i32) != 0 {
-return true;
-}
-match unsafe { (*hdev).vendor } {
-1984 => {
-if (unsafe { (*hdev).product }) >= 5376 && (unsafe { (*hdev).product }) <= 5631 {
-return true;
-}
-// ignore all Code Mercenaries IOWarrior devices
-}
-1133 => {
-if (unsafe { (*hdev).product }) >= 49424 && (unsafe { (*hdev).product }) <= 49487 {
-return true;
-}
-// The Keene FM transmitter USB device has the same USB ID as
-// the Logitech AudioHub Speaker, but it should ignore the hid.
-// Check if the name is that of the Keene device.
-// For reference: the name of the AudioHub is
-// "HOLTEK  AudioHub Speaker".
-let __v1: bool = (unsafe { (*hdev).product }) == 2574 && (unsafe { strcmp(((*hdev).name.as_mut_ptr() as *mut u8) as *const u8, c"HOLTEK  B-LINK USB Audio  ".as_ptr() as *const u8) }) == 0;
-if __v1 {
-return true;
-}
-}
-5570 => {
-if (unsafe { (*hdev).product }) >= 52 && (unsafe { (*hdev).product }) <= 70 {
-return true;
-}
-}
-2903 => {
-if (unsafe { (*hdev).product }) >= 20480 && (unsafe { (*hdev).product }) <= 36863 {
-return true;
-}
-}
-3141 => {
-if (unsafe { (*hdev).product }) == 4112 && ((unsafe { (*hdev).r#type }) as u32) == 2 {
-return true;
-}
-}
-4303 => {
-if (unsafe { (*hdev).product }) >= 21760 && (unsafe { (*hdev).product }) <= 21763 || (unsafe { (*hdev).product }) >= 32865 && (unsafe { (*hdev).product }) <= 32872 {
-return true;
-}
-// These are not HID devices.  They are handled by comedi.
-}
-5824 => {
-let __v2: bool = (unsafe { (*hdev).product }) == 1503 && ((unsafe { (*hdev).bus }) as i32) == 3 && (unsafe { strncmp(((*hdev).name.as_mut_ptr() as *mut u8) as *const u8, c"www.masterkit.ru MA901".as_ptr() as *const u8, 22u64) }) == 0;
-if __v2 {
-return true;
-}
-// Masterkit MA901 usb radio based on Atmel tiny85 chip and
-// it has the same USB ID as many Atmel V-USB devices. This
-// usb radio is handled by radio-ma901.c driver so we want
-// ignore the hid. Check the name, bus, product and ignore
-// if we have MA901 usb radio.
-}
-1267 => {
-if (unsafe { (*hdev).product }) == 1025 || (unsafe { (*hdev).product }) == 1024 {
-i = 0;
-while (unsafe { strlen((core::ptr::addr_of!(elan_acpi_id.0[i as usize].id) as *const u8) as *const u8) }) != 0 {
-if (unsafe { strncmp(((*hdev).name.as_mut_ptr() as *mut u8) as *const u8, (core::ptr::addr_of!(elan_acpi_id.0[i as usize].id) as *const u8) as *const u8, strlen((core::ptr::addr_of!(elan_acpi_id.0[i as usize].id) as *const u8) as *const u8)) }) == 0 {
-return true;
-}
-i = i.wrapping_add(1);
-}
-}
-// Blacklist of everything that gets handled by the elan_i2c
-// input driver.  This avoids disabling valid touchpads and
-// other ELAN devices.
-}
-19530 => {
-let __v6: bool = (unsafe { (*hdev).product }) == 16725 && (unsafe { strncmp(((*hdev).name.as_mut_ptr() as *mut u8) as *const u8, c"SmartlinkTechnology".as_ptr() as *const u8, 19u64) }) == 0;
-let __v7: bool = __v6 && (unsafe { strncmp(((*hdev).uniq.as_mut_ptr() as *mut u8) as *const u8, c"20201111000001".as_ptr() as *const u8, 14u64) }) == 0;
-if __v7 {
-return true;
-}
-// Multiple USB devices with identical IDs (mic & touchscreen).
-// The touch screen requires hid core processing, but the
-// microphone does not. They can be distinguished by manufacturer
-// and serial number.
-}
-_ => {
-}
-}
-if ((unsafe { (*hdev).r#type }) as u32) == 1 && ((unsafe { (*hdev).quirks }) as u64) & BIT!(14i32) != 0 {
-return true;
-}
-!unsafe { hid_match_id(hdev as *const hid_device, core::ptr::addr_of!(hid_ignore_list.0) as *const hid_device_id) }.is_null()
+    let mut i: i32 = 0;
+    if (unsafe { (*hdev).quirks as u64 }) & HID_QUIRK_NO_IGNORE!() != 0 {
+        return false;
+    }
+    if (unsafe { (*hdev).quirks as u64 }) & HID_QUIRK_IGNORE!() != 0 {
+        return true;
+    }
+    match unsafe { (*hdev).vendor } {
+        0x07c0 => {
+            if (unsafe { (*hdev).product }) >= (USB_DEVICE_ID_CODEMERCS_IOW_FIRST as u32)
+                && (unsafe { (*hdev).product })
+                    <= (USB_DEVICE_ID_CODEMERCS_IOW_LAST as u32) {
+                return true;
+            } // ignore all Code Mercenaries IOWarrior devices
+        }
+        0x046d => {
+            if (unsafe { (*hdev).product })
+                >= (USB_DEVICE_ID_LOGITECH_HARMONY_FIRST as u32)
+                && (unsafe { (*hdev).product })
+                    <= (USB_DEVICE_ID_LOGITECH_HARMONY_LAST as u32) {
+                return true;
+            }
+            // The Keene FM transmitter USB device has the same USB ID as
+            // the Logitech AudioHub Speaker, but it should ignore the hid.
+            // Check if the name is that of the Keene device.
+            // For reference: the name of the AudioHub is
+            // "HOLTEK  AudioHub Speaker".
+            if (unsafe { (*hdev).product }) == (USB_DEVICE_ID_LOGITECH_AUDIOHUB as u32)
+                && (unsafe {
+                    strcmp(
+                        (*hdev).name.as_mut_ptr() as *const u8,
+                        c"HOLTEK  B-LINK USB Audio  ".as_ptr() as *const u8,
+                    )
+                }) == 0 {
+                return true;
+            }
+        }
+        0x15c2 => {
+            if (unsafe { (*hdev).product })
+                >= (USB_DEVICE_ID_SOUNDGRAPH_IMON_FIRST as u32)
+                && (unsafe { (*hdev).product })
+                    <= (USB_DEVICE_ID_SOUNDGRAPH_IMON_LAST as u32) {
+                return true;
+            }
+        }
+        0x0b57 => {
+            if (unsafe { (*hdev).product })
+                >= (USB_DEVICE_ID_HANWANG_TABLET_FIRST as u32)
+                && (unsafe { (*hdev).product })
+                    <= (USB_DEVICE_ID_HANWANG_TABLET_LAST as u32) {
+                return true;
+            }
+        }
+        0x0c45 => {
+            if (unsafe { (*hdev).product }) == (USB_DEVICE_ID_JESS_YUREX as u32)
+                && (unsafe { (*hdev).r#type }) == HID_TYPE_USBNONE {
+                return true;
+            }
+        }
+        0x10cf => {
+            if (unsafe { (*hdev).product })
+                >= (USB_DEVICE_ID_VELLEMAN_K8055_FIRST as u32)
+                && (unsafe { (*hdev).product })
+                    <= (USB_DEVICE_ID_VELLEMAN_K8055_LAST as u32)
+                || (unsafe { (*hdev).product })
+                    >= (USB_DEVICE_ID_VELLEMAN_K8061_FIRST as u32)
+                    && (unsafe { (*hdev).product })
+                        <= (USB_DEVICE_ID_VELLEMAN_K8061_LAST as u32) {
+                return true;
+            } // These are not HID devices.  They are handled by comedi.
+        }
+        0x16c0 => {
+            if (unsafe { (*hdev).product }) == (USB_DEVICE_ID_ATMEL_V_USB as u32)
+                && (unsafe { (*hdev).bus as i32 }) == BUS_USB
+                && (unsafe {
+                    strncmp(
+                        (*hdev).name.as_mut_ptr() as *const u8,
+                        c"www.masterkit.ru MA901".as_ptr() as *const u8,
+                        22u64,
+                    )
+                }) == 0 {
+                return true;
+            }
+            // Masterkit MA901 usb radio based on Atmel tiny85 chip and
+            // it has the same USB ID as many Atmel V-USB devices. This
+            // usb radio is handled by radio-ma901.c driver so we want
+            // ignore the hid. Check the name, bus, product and ignore
+            // if we have MA901 usb radio.
+        }
+        0x04f3 => {
+            if (unsafe { (*hdev).product }) == 0x0401
+                || (unsafe { (*hdev).product }) == 0x0400 {
+                i = 0;
+                while (unsafe {
+                    strlen(
+                        core::ptr::addr_of!(elan_acpi_id.0[i as usize].id) as *const u8,
+                    )
+                }) != 0 {
+                    if (unsafe {
+                        strncmp(
+                            (*hdev).name.as_mut_ptr() as *const u8,
+                            core::ptr::addr_of!(elan_acpi_id.0[i as usize].id)
+                                as *const u8,
+                            strlen(
+                                core::ptr::addr_of!(elan_acpi_id.0[i as usize].id)
+                                    as *const u8,
+                            ),
+                        )
+                    }) == 0 {
+                        return true;
+                    }
+                    i = i.wrapping_add(1);
+                }
+            }
+            // Blacklist of everything that gets handled by the elan_i2c
+            // input driver.  This avoids disabling valid touchpads and
+            // other ELAN devices.
+        }
+        0x4c4a => {
+            let __v2: bool = (unsafe { (*hdev).product })
+                == (USB_DEVICE_ID_JIELI_SDK_4155 as u32)
+                && (unsafe {
+                    strncmp(
+                        (*hdev).name.as_mut_ptr() as *const u8,
+                        c"SmartlinkTechnology".as_ptr() as *const u8,
+                        19u64,
+                    )
+                }) == 0;
+            if __v2
+                && (unsafe {
+                    strncmp(
+                        (*hdev).uniq.as_mut_ptr() as *const u8,
+                        c"20201111000001".as_ptr() as *const u8,
+                        14u64,
+                    )
+                }) == 0 {
+                return true;
+            }
+            // Multiple USB devices with identical IDs (mic & touchscreen).
+            // The touch screen requires hid core processing, but the
+            // microphone does not. They can be distinguished by manufacturer
+            // and serial number.
+        }
+        _ => {}
+    }
+    if (unsafe { (*hdev).r#type }) == HID_TYPE_USBMOUSE
+        && (unsafe { (*hdev).quirks as u64 }) & HID_QUIRK_IGNORE_MOUSE!() != 0 {
+        return true;
+    }
+    !::slate_support::opaque_is_null(
+        unsafe {
+            hid_match_id(
+                hdev as *const hid_device,
+                core::ptr::addr_of!(hid_ignore_list.0) as *const hid_device_id,
+            )
+        },
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hid_ignore_632: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device) -> bool>, *mut ()>(Some(hid_ignore)) };
+static mut __UNIQUE_ID_addressable_hid_ignore_632: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut hid_device) -> bool>, *mut ()>(
+        Some(hid_ignore),
+    )
+};
 
 /// Dynamic HID quirks list - specified at runtime
 #[repr(C)]
@@ -17992,19 +18180,30 @@ struct quirks_list_struct {
     node: list_head,
 }
 
+static mut dquirks_list: list_head = list_head {
+    next: core::ptr::addr_of_mut!(dquirks_list),
+    prev: core::ptr::addr_of_mut!(dquirks_list),
+};
 
-static mut dquirks_list: list_head = list_head { next: unsafe { core::ptr::addr_of_mut!(dquirks_list) }, prev: unsafe { core::ptr::addr_of_mut!(dquirks_list) } };
-
-static mut dquirks_lock: mutex = {
-let mut __t0: mutex = unsafe { core::mem::zeroed() };
-__t0.owner = __SlateRecord_types_h_197 { counter: 0i64 };
-__t0.wait_lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.first_waiter = core::ptr::null_mut::<mutex_waiter>();
-__t0
+static mut dquirks_lock: mutex = mutex {
+    owner: __SlateRecord_types_h_195 {
+        counter: 0i64,
+    },
+    wait_lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    first_waiter: core::ptr::null_mut::<mutex_waiter>(),
+    ..mutex::ZERO
 };
 
 // Runtime ("dynamic") quirks manipulation functions
@@ -18018,24 +18217,35 @@ __t0
 ///
 /// Return: NULL if no quirk found, struct hid_device_id * if found.
 fn hid_exists_dquirk(hdev: *const hid_device) -> *mut hid_device_id {
-let mut q: *mut quirks_list_struct = unsafe { core::mem::zeroed() };
-let mut bl_entry: *mut hid_device_id = core::ptr::null_mut::<hid_device_id>();
-q = list_first_entry__16!(unsafe { core::ptr::addr_of_mut!(dquirks_list) });
-while list_entry_is_head!(q, unsafe { core::ptr::addr_of_mut!(dquirks_list) }, node) == 0 {
-if unsafe { hid_match_one_id(hdev, core::ptr::addr_of_mut!((*q).hid_bl_item) as *const hid_device_id) } {
-bl_entry = unsafe { core::ptr::addr_of_mut!((*q).hid_bl_item) };
-break;
-}
-q = list_next_entry__13!(q, node);
-}
-if !bl_entry.is_null() {
-let mut __v3: i32;
-if false {
-unsafe { _printk(c"\x017%s: Found dynamic quirk 0x%lx for HID device 0x%04x:0x%04x\n".as_ptr() as *const u8, c"/home/takashi/c-corpus/linux/drivers/hid/hid-quirks.c".as_ptr() as *mut u8, (*bl_entry).driver_data, (*bl_entry).vendor, (*bl_entry).product) };
-}
-__v3 = 0;
-}
-bl_entry
+    let mut q: *mut quirks_list_struct = core::ptr::null_mut();
+    let mut bl_entry: *mut hid_device_id = core::ptr::null_mut::<hid_device_id>();
+    q = list_first_entry__15!(core::ptr::addr_of_mut!(dquirks_list));
+    while list_entry_is_head!(q, core::ptr::addr_of_mut!(dquirks_list), node) == 0 {
+        if unsafe {
+            hid_match_one_id(
+                hdev,
+                core::ptr::addr_of_mut!((*q).hid_bl_item) as *const hid_device_id,
+            )
+        } {
+            bl_entry = unsafe { core::ptr::addr_of_mut!((*q).hid_bl_item) };
+            break;
+        }
+        q = list_next_entry__11!(q, node);
+    }
+    if !::slate_support::opaque_is_null(bl_entry) {
+        unsafe {
+            no_printk!(
+                c"\x017%s: Found dynamic quirk 0x%lx for HID device 0x%04x:0x%04x\n"
+                    .as_ptr() as *mut u8,
+                c"/home/takashi/c-corpus/linux/drivers/hid/hid-quirks.c".as_ptr()
+                    as *mut u8,
+                (*bl_entry).driver_data,
+                (*bl_entry).vendor,
+                (*bl_entry).product
+            );
+        }
+    }
+    bl_entry
 }
 
 /// hid_modify_dquirk - add/replace a HID quirk
@@ -18049,121 +18259,166 @@ bl_entry
 ///
 /// Return: 0 OK, -error on failure.
 fn hid_modify_dquirk(id: &hid_device_id, quirks: u64) -> i32 {
-let mut __slate_compound_23: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_25: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_26: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_28: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_size_1: u64 = unsafe { core::mem::zeroed() };
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut list_edited: i32 = unsafe { core::mem::zeroed() };
-let mut q: core::mem::MaybeUninit<*mut quirks_list_struct> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut *mut quirks_list_struct = core::ptr::addr_of_mut!(q) as *mut *mut quirks_list_struct;
-let mut q_new: core::mem::MaybeUninit<*mut quirks_list_struct> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut quirks_list_struct = core::ptr::addr_of_mut!(q_new) as *mut *mut quirks_list_struct;
-let mut hdev: core::mem::MaybeUninit<*mut hid_device> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut *mut hid_device = core::ptr::addr_of_mut!(hdev) as *mut *mut hid_device;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-list_edited = 0;
-ret = 0;
-__obj_size_1 = size_mul(core::mem::size_of::<hid_device>() as u64, 1u64);
-let __slate_auto_bytes_5 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_10 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_11 = _kzalloc_noprof(__obj_size_1, 3264u32, *{
-__slate_compound_26 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_26)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_11 = _kzalloc_noprof(__obj_size_1, 3264u32, *{
-__slate_compound_28 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_28)
-});
-}
-*__slate_slot_20 = *__slate_slot_11 as *mut hid_device;
-if (*__slate_slot_20).is_null() {
-return 12i32.wrapping_neg();
-} else {
-__obj_size = size_mul(core::mem::size_of::<quirks_list_struct>() as u64, 1u64);
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_4 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_5 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_23 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_23)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_5 = _kmalloc_noprof(__obj_size, 3264u32, *{
-__slate_compound_25 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_25)
-});
-}
-*__slate_slot_19 = *__slate_slot_5 as *mut quirks_list_struct;
-if (*__slate_slot_19).is_null() {
-ret = 12i32.wrapping_neg();
-} else {
-let __v3: u16 = (*(id as *const hid_device_id)).bus;
-(*(*__slate_slot_19)).hid_bl_item.bus = __v3;
-(*(*__slate_slot_20)).bus = __v3;
-let __v2: u16 = (*(id as *const hid_device_id)).group;
-(*(*__slate_slot_19)).hid_bl_item.group = __v2;
-(*(*__slate_slot_20)).group = __v2;
-let __v1: u32 = (*(id as *const hid_device_id)).vendor;
-(*(*__slate_slot_19)).hid_bl_item.vendor = __v1;
-(*(*__slate_slot_20)).vendor = __v1;
-let __v0: u32 = (*(id as *const hid_device_id)).product;
-(*(*__slate_slot_19)).hid_bl_item.product = __v0;
-(*(*__slate_slot_20)).product = __v0;
-(*(*__slate_slot_19)).hid_bl_item.driver_data = quirks;
-mutex_lock(core::ptr::addr_of_mut!(dquirks_lock));
-*__slate_slot_18 = list_first_entry__16!(core::ptr::addr_of_mut!(dquirks_list));
-'__join_3: {
-loop {
-if list_entry_is_head!(*__slate_slot_18, core::ptr::addr_of_mut!(dquirks_list), node) == 0 {
-if hid_match_one_id(*__slate_slot_20 as *const hid_device, core::ptr::addr_of_mut!((*(*__slate_slot_18)).hid_bl_item) as *const hid_device_id) {
-break;
-} else {
-*__slate_slot_18 = list_next_entry__13!(*__slate_slot_18, node);
-}
-} else {
-break '__join_3;
-}
-}
-list_replace(core::ptr::addr_of_mut!((*(*__slate_slot_18)).node), core::ptr::addr_of_mut!((*(*__slate_slot_19)).node));
-kfree(*__slate_slot_18 as *const ());
-list_edited = 1;
-}
-if list_edited == 0 {
-list_add_tail(core::ptr::addr_of_mut!((*(*__slate_slot_19)).node), core::ptr::addr_of_mut!(dquirks_list));
-}
-mutex_unlock(core::ptr::addr_of_mut!(dquirks_lock));
-}
-kfree(*__slate_slot_20 as *const ());
-return ret;
-}
-}
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut hdev: *mut hid_device = core::ptr::null_mut();
+    let mut q_new: *mut quirks_list_struct = core::ptr::null_mut();
+    let mut q: *mut quirks_list_struct = core::ptr::null_mut();
+    let mut list_edited: bool = false;
+    let mut ret: i32 = 0;
+    let mut __v0: *mut hid_device;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<hid_device>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut hid_device;
+    hdev = __v0;
+    if ::slate_support::opaque_is_null(hdev) {
+        return ENOMEM.wrapping_neg();
+    }
+    let mut __v5: *mut quirks_list_struct;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<quirks_list_struct>() as u64,
+        1u64,
+    );
+    let mut __v6: *mut ();
+    let mut __v7: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_8 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_8)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_9 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_9)
+                }
+            },
+        );
+    }
+    __v7 = _res;
+    __v6 = __v7;
+    __v5 = __v6 as *mut quirks_list_struct;
+    q_new = __v5;
+    if ::slate_support::opaque_is_null(q_new) {
+        ret = ENOMEM.wrapping_neg();
+    } else {
+        let __v10: u16 = (*id).bus;
+        unsafe {
+            (*q_new).hid_bl_item.bus = __v10;
+            (*hdev).bus = __v10;
+        }
+        let __v11: u16 = (*id).group;
+        unsafe {
+            (*q_new).hid_bl_item.group = __v11;
+            (*hdev).group = __v11;
+        }
+        let __v12: u32 = (*id).vendor;
+        unsafe {
+            (*q_new).hid_bl_item.vendor = __v12;
+            (*hdev).vendor = __v12;
+        }
+        let __v13: u32 = (*id).product;
+        unsafe {
+            (*q_new).hid_bl_item.product = __v13;
+            (*hdev).product = __v13;
+            (*q_new).hid_bl_item.driver_data = quirks;
+        }
+        unsafe { mutex_lock(core::ptr::addr_of_mut!(dquirks_lock)) };
+        q = list_first_entry__15!(core::ptr::addr_of_mut!(dquirks_list));
+        while list_entry_is_head!(q, core::ptr::addr_of_mut!(dquirks_list), node) == 0 {
+            if unsafe {
+                hid_match_one_id(
+                    hdev as *const hid_device,
+                    core::ptr::addr_of_mut!((*q).hid_bl_item) as *const hid_device_id,
+                )
+            } {
+                unsafe {
+                    list_replace(
+                        core::ptr::addr_of_mut!((*q).node),
+                        core::ptr::addr_of_mut!((*q_new).node),
+                    )
+                };
+                unsafe { kfree(q as *const ()) };
+                list_edited = true;
+                break;
+            }
+            q = list_next_entry__11!(q, node);
+        }
+        if !list_edited {
+            list_add_tail(
+                unsafe { core::ptr::addr_of_mut!((*q_new).node) },
+                core::ptr::addr_of_mut!(dquirks_list),
+            );
+        }
+        unsafe { mutex_unlock(core::ptr::addr_of_mut!(dquirks_lock)) };
+    }
+    unsafe { kfree(hdev as *const ()) };
+    ret
 }
 
 /// hid_remove_all_dquirks - remove all runtime HID quirks from memory
@@ -18173,20 +18428,21 @@ return ret;
 ///         Free all memory associated with dynamic quirks - called before
 ///         module unload.
 fn hid_remove_all_dquirks(bus: u16) {
-let mut q: *mut quirks_list_struct = unsafe { core::mem::zeroed() };
-let mut temp: *mut quirks_list_struct = unsafe { core::mem::zeroed() };
-unsafe { mutex_lock(core::ptr::addr_of_mut!(dquirks_lock)) };
-q = list_first_entry__16!(unsafe { core::ptr::addr_of_mut!(dquirks_list) });
-temp = list_next_entry__13!(q, node);
-while list_entry_is_head!(q, unsafe { core::ptr::addr_of_mut!(dquirks_list) }, node) == 0 {
-if (bus as i32) == 65535 || (bus as i32) == ((unsafe { (*q).hid_bl_item.bus }) as i32) {
-list_del(unsafe { core::ptr::addr_of_mut!((*q).node) });
-unsafe { kfree(q as *const ()) };
-}
-q = temp;
-temp = list_next_entry__13!(temp, node);
-}
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(dquirks_lock)) };
+    let mut q: *mut quirks_list_struct = core::ptr::null_mut();
+    let mut temp: *mut quirks_list_struct = core::ptr::null_mut();
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(dquirks_lock)) };
+    q = list_first_entry__15!(core::ptr::addr_of_mut!(dquirks_list));
+    temp = list_next_entry__11!(q, node);
+    while list_entry_is_head!(q, core::ptr::addr_of_mut!(dquirks_list), node) == 0 {
+        if (bus as i32) == HID_BUS_ANY
+            || (bus as i32) == unsafe { (*q).hid_bl_item.bus as i32 } {
+            list_del(unsafe { core::ptr::addr_of_mut!((*q).node) });
+            unsafe { kfree(q as *const ()) };
+        }
+        q = temp;
+        temp = list_next_entry__11!(temp, node);
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(dquirks_lock)) };
 }
 
 /// hid_quirks_init - apply HID quirks specified at module load time
@@ -18196,36 +18452,53 @@ unsafe { mutex_unlock(core::ptr::addr_of_mut!(dquirks_lock)) };
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_quirks.hid_quirks_init")]
 extern "C" fn hid_quirks_init(quirks_param: *mut *mut u8, bus: u16, count: i32) -> i32 {
-let mut id: hid_device_id = {
-let mut __t0: hid_device_id = unsafe { core::mem::zeroed() };
-__t0.bus = 0u16;
-__t0
-};
-let mut n: i32 = 0;
-let mut m: i32 = 0;
-let mut vendor: u16 = 0;
-let mut product: u16 = 0;
-let mut quirks: u32 = 0;
-id.bus = bus;
-while n < count && !unsafe { *quirks_param.wrapping_offset(n as isize) }.is_null() {
-m = unsafe { sscanf(*quirks_param.wrapping_offset(n as isize) as *const u8, c"0x%hx:0x%hx:0x%x".as_ptr() as *const u8, core::ptr::addr_of_mut!(vendor), core::ptr::addr_of_mut!(product), core::ptr::addr_of_mut!(quirks)) };
-id.vendor = vendor as u32;
-id.product = product as u32;
-let __v0: bool = m != 3 || hid_modify_dquirk(unsafe { &(*(core::ptr::addr_of_mut!(id) as *const hid_device_id)) }, quirks as u64) != 0;
-if __v0 {
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x014Could not parse HID quirk module param %s\n".as_ptr() as *const u8, *quirks_param.wrapping_offset(n as isize)) };
-}
-n = n.wrapping_add(1);
-}
-0
+    let mut id: hid_device_id = {
+        let mut __t0: hid_device_id = unsafe { core::mem::zeroed() };
+        __t0.bus = 0u16;
+        __t0
+    };
+    let mut n: i32 = 0;
+    let mut m: i32 = 0;
+    let mut vendor: u16 = 0;
+    let mut product: u16 = 0;
+    let mut quirks: u32 = 0;
+    id.bus = bus;
+    while n < count
+        && !::slate_support::opaque_is_null(
+            unsafe { *quirks_param.wrapping_offset(n as isize) },
+        ) {
+        m = unsafe {
+            sscanf(
+                *quirks_param.wrapping_offset(n as isize) as *const u8,
+                c"0x%hx:0x%hx:0x%x".as_ptr() as *const u8,
+                core::ptr::addr_of_mut!(vendor),
+                core::ptr::addr_of_mut!(product),
+                core::ptr::addr_of_mut!(quirks),
+            )
+        };
+        id.vendor = (vendor as u16) as u32;
+        id.product = (product as u16) as u32;
+        if m != 3 || hid_modify_dquirk(&id, quirks as u64) != 0 {
+            unsafe {
+                printk__3!(
+                    c"\x014Could not parse HID quirk module param %s\n".as_ptr()
+                        as *mut u8,
+                    *quirks_param.wrapping_offset(n as isize)
+                );
+            }
+        }
+        n = n.wrapping_add(1);
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hid_quirks_init_633: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut *mut u8, u16, i32) -> i32>, *mut ()>(Some(hid_quirks_init)) };
+static mut __UNIQUE_ID_addressable_hid_quirks_init_633: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut *mut u8, u16, i32) -> i32>, *mut ()>(
+        Some(hid_quirks_init),
+    )
+};
 
 /// hid_quirks_exit - release memory associated with dynamic_quirks
 /// @bus: a bus to match against
@@ -18239,12 +18512,16 @@ static mut __UNIQUE_ID_addressable_hid_quirks_init_633: *mut () = unsafe { core:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_quirks.hid_quirks_exit")]
 extern "C" fn hid_quirks_exit(bus: u16) {
-hid_remove_all_dquirks(bus);
+    hid_remove_all_dquirks(bus);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hid_quirks_exit_634: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u16)>, *mut ()>(Some(hid_quirks_exit)) };
+static mut __UNIQUE_ID_addressable_hid_quirks_exit_634: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u16)>, *mut ()>(
+        Some(hid_quirks_exit),
+    )
+};
 
 /// hid_gets_squirk - return any static quirks for a HID device
 /// @hdev: the HID device to match
@@ -18255,31 +18532,58 @@ static mut __UNIQUE_ID_addressable_hid_quirks_exit_634: *mut () = unsafe { core:
 ///
 /// Return: the quirks.
 fn hid_gets_squirk(hdev: *const hid_device) -> u64 {
-let mut quirks: u64 = (unsafe { (*hdev).initial_quirks }) as u64;
-if !unsafe { hid_match_id(hdev, core::ptr::addr_of!(hid_ignore_list.0) as *const hid_device_id) }.is_null() {
-let __v0: u64 = quirks;
-quirks = __v0 | BIT!(2i32);
-}
-if !unsafe { hid_match_id(hdev, core::ptr::addr_of!(hid_mouse_ignore_list.0) as *const hid_device_id) }.is_null() {
-let __v2: u64 = quirks;
-quirks = __v2 | BIT!(14i32);
-}
-if !unsafe { hid_match_id(hdev, core::ptr::addr_of!(hid_have_special_driver.0) as *const hid_device_id) }.is_null() {
-let __v4: u64 = quirks;
-quirks = __v4 | BIT!(19i32);
-}
-let bl_entry: *const hid_device_id = unsafe { hid_match_id(hdev, core::ptr::addr_of!(hid_quirks.0) as *const hid_device_id) };
-if !bl_entry.is_null() {
-quirks |= unsafe { (*bl_entry).driver_data };
-}
-if quirks != 0 {
-let mut __v8: i32;
-if false {
-unsafe { _printk(c"\x017%s: Found squirk 0x%lx for HID device 0x%04x:0x%04x\n".as_ptr() as *const u8, c"/home/takashi/c-corpus/linux/drivers/hid/hid-quirks.c".as_ptr() as *mut u8, quirks, (*hdev).vendor, (*hdev).product) };
-}
-__v8 = 0;
-}
-quirks
+    let mut bl_entry: *const hid_device_id = core::ptr::null();
+    let mut quirks: u64 = unsafe { (*hdev).initial_quirks as u64 };
+    if !::slate_support::opaque_is_null(
+        unsafe {
+            hid_match_id(
+                hdev,
+                core::ptr::addr_of!(hid_ignore_list.0) as *const hid_device_id,
+            )
+        },
+    ) {
+        quirks |= HID_QUIRK_IGNORE!();
+    }
+    if !::slate_support::opaque_is_null(
+        unsafe {
+            hid_match_id(
+                hdev,
+                core::ptr::addr_of!(hid_mouse_ignore_list.0) as *const hid_device_id,
+            )
+        },
+    ) {
+        quirks |= HID_QUIRK_IGNORE_MOUSE!();
+    }
+    if !::slate_support::opaque_is_null(
+        unsafe {
+            hid_match_id(
+                hdev,
+                core::ptr::addr_of!(hid_have_special_driver.0) as *const hid_device_id,
+            )
+        },
+    ) {
+        quirks |= HID_QUIRK_HAVE_SPECIAL_DRIVER!();
+    }
+    bl_entry = unsafe {
+        hid_match_id(hdev, core::ptr::addr_of!(hid_quirks.0) as *const hid_device_id)
+    };
+    if !::slate_support::opaque_is_null(bl_entry) {
+        quirks |= unsafe { (*bl_entry).driver_data };
+    }
+    if quirks != 0 {
+        unsafe {
+            no_printk!(
+                c"\x017%s: Found squirk 0x%lx for HID device 0x%04x:0x%04x\n".as_ptr()
+                    as *mut u8,
+                c"/home/takashi/c-corpus/linux/drivers/hid/hid-quirks.c".as_ptr()
+                    as *mut u8,
+                quirks,
+                (*hdev).vendor,
+                (*hdev).product
+            );
+        }
+    }
+    quirks
 }
 
 /// hid_lookup_quirk - return any quirks associated with a HID device
@@ -18292,44 +18596,51 @@ quirks
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hid_quirks.hid_lookup_quirk")]
 extern "C" fn hid_lookup_quirk(hdev: *const hid_device) -> u64 {
-let mut quirks: u64 = 0;
-let mut quirk_entry: *const hid_device_id = core::ptr::null::<hid_device_id>();
-// NCR devices must not be queried for reports
-if ((unsafe { (*hdev).bus }) as i32) == 3 && (unsafe { (*hdev).vendor }) == 1028 && (unsafe { (*hdev).product }) >= 768 && (unsafe { (*hdev).product }) <= 1023 {
-return BIT!(29i32);
-}
-// These devices must be ignored if version (bcdDevice) is too old
-if ((unsafe { (*hdev).bus }) as i32) == 3 && (unsafe { (*hdev).vendor }) == 2830 {
-match unsafe { (*hdev).product } {
-1042 => {
-if (unsafe { (*hdev).version }) < 273 {
-return BIT!(2i32);
-}
-}
-1056 => {
-if (unsafe { (*hdev).version }) < 532 {
-return BIT!(2i32);
-}
-}
-_ => {
-}
-}
-}
-unsafe { mutex_lock(core::ptr::addr_of_mut!(dquirks_lock)) };
-quirk_entry = hid_exists_dquirk(hdev) as *const hid_device_id;
-if !quirk_entry.is_null() {
-quirks = unsafe { (*quirk_entry).driver_data };
-} else {
-quirks = hid_gets_squirk(hdev);
-}
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(dquirks_lock)) };
-quirks
+    let mut quirks: u64 = 0;
+    let mut quirk_entry: *const hid_device_id = core::ptr::null::<hid_device_id>();
+    // NCR devices must not be queried for reports
+    if (unsafe { (*hdev).bus as i32 }) == BUS_USB
+        && (unsafe { (*hdev).vendor }) == (USB_VENDOR_ID_NCR as u32)
+        && (unsafe { (*hdev).product }) >= (USB_DEVICE_ID_NCR_FIRST as u32)
+        && (unsafe { (*hdev).product }) <= (USB_DEVICE_ID_NCR_LAST as u32) {
+        return HID_QUIRK_NO_INIT_REPORTS!();
+    }
+    // These devices must be ignored if version (bcdDevice) is too old
+    if (unsafe { (*hdev).bus as i32 }) == BUS_USB
+        && (unsafe { (*hdev).vendor }) == (USB_VENDOR_ID_JABRA as u32) {
+        match unsafe { (*hdev).product } {
+            0x0412 => {
+                if (unsafe { (*hdev).version }) < 0x0111 {
+                    return HID_QUIRK_IGNORE!();
+                }
+            }
+            0x0420 => {
+                if (unsafe { (*hdev).version }) < 0x0214 {
+                    return HID_QUIRK_IGNORE!();
+                }
+            }
+            _ => {}
+        }
+    }
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(dquirks_lock)) };
+    quirk_entry = hid_exists_dquirk(hdev) as *const hid_device_id;
+    if !::slate_support::opaque_is_null(quirk_entry) {
+        quirks = unsafe { (*quirk_entry).driver_data };
+    } else {
+        quirks = hid_gets_squirk(hdev);
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(dquirks_lock)) };
+    quirks
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hid_lookup_quirk_635: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const hid_device) -> u64>, *mut ()>(Some(hid_lookup_quirk)) };
+static mut __UNIQUE_ID_addressable_hid_lookup_quirk_635: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const hid_device) -> u64>, *mut ()>(
+        Some(hid_lookup_quirk),
+    )
+};
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

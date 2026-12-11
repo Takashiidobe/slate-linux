@@ -223,26 +223,10 @@
 //! Check at compile time that something is of a particular type.
 //! Always evaluates to 1 so you may use it easily in comparisons.
 //! Prevent speculative execution past this barrier.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
 //! writeable
-//! Operation not permitted
-//! File name too long
-//! These should never be seen by user programs.  To return one of ERESTART*
-//! codes, signal_pending() MUST be set.  Note that ptrace can observe these
-//! at syscall exit tracing, but they will never be left for the debugged user
-//! process to see.
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
 //! pointer with the same return value.
@@ -369,7 +353,6 @@
 //! in_hardirq()		- We're in hard IRQ context
 //! in_serving_softirq()	- We're in softirq context
 //! in_task()		- We're in task context
-//! signal pending
 //! New user namespace
 //! These constants are defined in the MSan LLVM instrumentation pass.
 //! ignore signal
@@ -534,7 +517,6 @@
 //! used to clear any hints previously set.
 //! Gives us 8 prio classes with 13-bits of data for each class
 //! no-op
-//! Don't overwrite target
 //! File supports atomic writes
 //! Must be a compile-time constant, so implement it as a macro
 //! Resource type
@@ -596,11 +578,6 @@
 //! Besides EXTENT_STATUS_REFERENCED, all these extent type masks
 //! are exclusive, only one type can be set at a time.
 //! Fast commit tags
-//! Number of credits needed if we need to insert an entry into a
-//! directory.  For each new index block, we need 4 blocks (old index
-//! block, new index block, bitmap block, bg summary).  For normal
-//! htree directories there are 2 levels; if the largedir feature
-//! enabled it's 3 levels.
 //! hlist_nulls_first_rcu - returns the first element of the hash list.
 //! @head: the head of the list.
 //! a_type field in acl_user_posix_entry_t
@@ -631,9 +608,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1227,28 +1201,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1404,29 +1356,15 @@
 // @nr: the bit to set
 // @addr: the address to start counting from
 // @value: the value to assign
-// No such file or directory
-// I/O error
 // No such device or address
 // Argument list too long
 // Try again
 // Out of memory
 // Bad address
 // Device or resource busy
-// File exists
-// Cross-device link
-// Invalid argument
 // Text file busy
-// No space left on device
-// Read-only file system
-// Too many links
-// Directory not empty
-// Bad CRC detected
 // Value too large for defined data type
-// Operation not supported on transport endpoint
 // Operation now in progress
-// Stale file handle
-// Filesystem is corrupted
-// Required key not available
 // Memory page has hardware error
 // restart by calling sys_restart_syscall
 // Operation is not supported
@@ -1956,8 +1894,6 @@
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
 // Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
-// Exchange source and dest
-// Whiteout source
 // per-IO O_SYNC
 // per-IO, return -EAGAIN if operation would block
 // per-IO O_APPEND
@@ -2015,193 +1951,539 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__28 {
-() => {
-((core::mem::size_of::<[*mut buffer_head; 8]>() as u64) / (core::mem::size_of::<*mut buffer_head>() as u64)).wrapping_add(__must_be_array__41!() as u64)
-};
+macro_rules! ARRAY_SIZE__12 {
+    () => {
+        ((core::mem::size_of::<[*mut buffer_head; 8]>() as u64)
+                / (core::mem::size_of::<*mut buffer_head>() as u64))
+            .wrapping_add(__must_be_array__12!() as u64)
+    };
 }
 
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
-}
-
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUFFER_TRACE {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 /// BUILD_BUG_ON_INVALID() permits the compiler to check the validity of the
 /// expression but avoids the generation of any code, even if that expression
 /// has side-effects.
 macro_rules! BUILD_BUG_ON_INVALID {
-() => {
-};
+    () => {
+        core::mem::size_of::<i64>() as u64;
+    };
 }
 
+const DX_HASH_HALF_MD4: i32 = 1i32;
+
+const DX_HASH_LEGACY: i32 = 0i32;
+
+const DX_HASH_SIPHASH: i32 = 6i32;
+
+const DX_HASH_TEA: i32 = 2i32;
+
+const EEXIST: i32 = 17i32;
+
+const EFSBADCRC: i32 = 74i32;
+
+const EFSCORRUPTED: i32 = 117i32;
+
+const EINVAL: i32 = 22i32;
+
+const EIO: i32 = 5i32;
+
+const EMLINK: i32 = 31i32;
+
+const ENAMETOOLONG: i32 = 36i32;
+
+const ENOENT: i32 = 2i32;
+
+const ENOKEY: i32 = 126i32;
+
+const ENOSPC: i32 = 28i32;
+
+const ENOTEMPTY: i32 = 39i32;
+
+const EOPNOTSUPP: i32 = 95i32;
+
+const EPERM: i32 = 1i32;
+
+const ERESTARTSYS: i32 = 512i32;
+
+const EROFS: i32 = 30i32;
+
+/// Special error return code only used by dx_probe() and its callers.
+macro_rules! ERR_BAD_DX_DIR {
+    () => {
+        4095i32.wrapping_sub(1i32).wrapping_neg()
+    };
+}
+
+const ESTALE: i32 = 116i32;
+
+const EXDEV: i32 = 18i32;
+
 macro_rules! EXT4_BLOCK_SIZE_BITS {
-($s:expr) => {
-unsafe { (*$s).s_blocksize_bits }
-};
+    ($s:expr) => {
+        unsafe { (*$s).s_blocksize_bits }
+    };
 }
 
 macro_rules! EXT4_BLOCK_SIZE {
-($s:expr) => {
-unsafe { (*$s).s_blocksize }
-};
+    ($s:expr) => {
+        unsafe { (*$s).s_blocksize }
+    };
 }
 
 macro_rules! EXT4_DATA_TRANS_BLOCKS {
-($sb:expr) => {
-EXT4_SINGLEDATA_TRANS_BLOCKS!($sb).wrapping_add(6).wrapping_sub(2).wrapping_add(EXT4_MAXQUOTAS_TRANS_BLOCKS!($sb) as u32)
-};
+    ($sb:expr) => {
+        EXT4_SINGLEDATA_TRANS_BLOCKS!($sb)
+            .wrapping_add(6)
+            .wrapping_sub(2)
+            .wrapping_add(EXT4_MAXQUOTAS_TRANS_BLOCKS!($sb) as u32)
+    };
 }
 
 /// Access the hashes at the end of ext4_dir_entry_2
 macro_rules! EXT4_DIRENT_HASHES {
-($entry:expr) => {
-((unsafe { ((($entry) as *mut ()) as *const u8).wrapping_offset((8i32.wrapping_add((*$entry).name_len as i32).wrapping_add(3i32) & -4i32) as isize) }) as *mut ()) as *mut ext4_dir_entry_hash
-};
+    ($entry:expr) => {
+        unsafe {
+            (((($entry) as *mut ()) as *const u8)
+                .wrapping_offset(
+                    (8i32
+                        .wrapping_add((*$entry).name_len as i32)
+                        .wrapping_add(4i32.wrapping_sub(1i32))
+                        & !4i32.wrapping_sub(1i32)) as isize,
+                ) as *mut ()) as *mut ext4_dir_entry_hash
+        }
+    };
 }
 
 macro_rules! EXT4_DIRENT_HASH {
-($entry:expr) => {
-unsafe { (*EXT4_DIRENT_HASHES!($entry)).hash }
-};
+    ($entry:expr) => {
+        unsafe { (*EXT4_DIRENT_HASHES!($entry)).hash as u32 }
+    };
 }
 
 macro_rules! EXT4_DIRENT_MINOR_HASH {
-($entry:expr) => {
-unsafe { (*EXT4_DIRENT_HASHES!($entry)).minor_hash }
-};
+    ($entry:expr) => {
+        unsafe { (*EXT4_DIRENT_HASHES!($entry)).minor_hash as u32 }
+    };
 }
 
 macro_rules! EXT4_DIRENT_TAIL {
-($block:expr, $blocksize:expr) => {
-((unsafe { ((($block) as *mut ()) as *const u8).wrapping_offset((($blocksize) as u64).wrapping_sub(core::mem::size_of::<ext4_dir_entry_tail>() as u64) as isize) }) as *mut ()) as *mut ext4_dir_entry_tail
-};
+    ($block:expr, $blocksize:expr) => {
+        unsafe {
+            (((($block) as *mut ()) as *const u8)
+                .wrapping_offset(
+                    (($blocksize) as u64)
+                        .wrapping_sub(core::mem::size_of::<ext4_dir_entry_tail>() as u64)
+                        as isize,
+                ) as *mut ()) as *mut ext4_dir_entry_tail
+        }
+    };
 }
 
 macro_rules! EXT4_DIRENT_TAIL__2 {
-($block:expr, $blocksize:expr) => {
-((unsafe { ((($block) as *mut ()) as *const u8).wrapping_offset($blocksize.wrapping_sub(core::mem::size_of::<ext4_dir_entry_tail>() as u64) as isize) }) as *mut ()) as *mut ext4_dir_entry_tail
-};
+    ($block:expr, $blocksize:expr) => {
+        unsafe {
+            (((($block) as *mut ()) as *const u8)
+                .wrapping_offset(
+                    $blocksize
+                        .wrapping_sub(core::mem::size_of::<ext4_dir_entry_tail>() as u64)
+                        as isize,
+                ) as *mut ()) as *mut ext4_dir_entry_tail
+        }
+    };
 }
 
 macro_rules! EXT4_DIR_LINK_EMPTY {
-($dir:expr) => {
-(unsafe { (*$dir).__slate_anon_12.i_nlink }) == 2 || (unsafe { (*$dir).__slate_anon_12.i_nlink }) == 1
-};
+    ($dir:expr) => {
+        (unsafe { (*$dir).__slate_anon_12.i_nlink }) == 2
+            || (unsafe { (*$dir).__slate_anon_12.i_nlink }) == 1
+    };
 }
 
 macro_rules! EXT4_DIR_LINK_MAX {
-($dir:expr) => {
-{
-let __v: bool = if (unsafe { (*$dir).__slate_anon_12.i_nlink }) >= 65000 {
-let __v2: bool = ext4_has_feature_dir_nlink(unsafe { (*$dir).i_sb }) && is_dx!($dir);
-!__v2
-} else {
-false
-};
-__v as i64
+    ($dir:expr) => {
+        {
+            let __v2: bool = if (unsafe { (*$dir).__slate_anon_12.i_nlink }) >= 65000 {
+                let __v: bool = if ext4_has_feature_dir_nlink(unsafe { (*$dir).i_sb }) {
+                    is_dx!($dir)
+                } else {
+                    false
+                };
+                !__v
+            } else {
+                false
+            };
+            !(!__v2) as i64
+        }
+    };
 }
-};
+
+macro_rules! EXT4_DIR_ROUND {
+    () => {
+        4i32.wrapping_sub(1i32)
+    };
 }
+
+macro_rules! EXT4_ERROR_INODE_ERR__3 {
+    ($inode:expr, $err:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_error_inode(
+                $inode,
+                c"__ext4_find_entry".as_ptr() as *const u8,
+                1628u32,
+                0u64,
+                $err,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE_ERR__4 {
+    ($inode:expr, $err:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_error_inode(
+                $inode,
+                c"__ext4_find_entry".as_ptr() as *const u8,
+                1617u32,
+                0u64,
+                $err,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__19 {
+    ($inode:expr, $fmt:expr) => {
+        ext4_error_inode__2!(
+            $inode,
+            c"ext4_append".as_ptr() as *mut u8,
+            79i32,
+            0i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__34 {
+    ($inode:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        ext4_error_inode!(
+            $inode,
+            c"ext4_lookup".as_ptr() as *mut u8,
+            1791i32,
+            0i32,
+            $fmt,
+            $__VA_ARGS____0
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__36 {
+    ($inode:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        ext4_error_inode!(
+            $inode,
+            c"ext4_lookup".as_ptr() as *mut u8,
+            1779i32,
+            0i32,
+            $fmt,
+            $__VA_ARGS____0
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__37 {
+    ($inode:expr, $fmt:expr) => {
+        ext4_error_inode__2!(
+            $inode,
+            c"ext4_dx_csum_set".as_ptr() as *mut u8,
+            499i32,
+            0i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__46 {
+    ($inode:expr, $fmt:expr) => {
+        ext4_error_inode__2!(
+            $inode,
+            c"ext4_get_first_dir_block".as_ptr() as *mut u8,
+            3550i32,
+            0i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__47 {
+    ($inode:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        ext4_error_inode!(
+            $inode,
+            c"ext4_lookup".as_ptr() as *mut u8,
+            1784i32,
+            0i32,
+            $fmt,
+            $__VA_ARGS____0
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__50 {
+    ($inode:expr, $fmt:expr) => {
+        ext4_error_inode__2!(
+            $inode,
+            c"ext4_dx_csum_verify".as_ptr() as *mut u8,
+            470i32,
+            0i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__51 {
+    ($inode:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        ext4_error_inode!(
+            $inode,
+            c"ext4_get_parent".as_ptr() as *mut u8,
+            1834i32,
+            0i32,
+            $fmt,
+            $__VA_ARGS____0
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__55 {
+    ($inode:expr, $fmt:expr) => {
+        ext4_error_inode__2!(
+            $inode,
+            c"__ext4_add_entry".as_ptr() as *mut u8,
+            2402i32,
+            0i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__56 {
+    ($inode:expr, $fmt:expr) => {
+        ext4_error_inode__2!(
+            $inode,
+            c"ext4_rename".as_ptr() as *mut u8,
+            3822i32,
+            0i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__59 {
+    ($inode:expr, $fmt:expr) => {
+        ext4_error_inode__2!(
+            $inode,
+            c"ext4_get_first_dir_block".as_ptr() as *mut u8,
+            3562i32,
+            0i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__60 {
+    ($inode:expr, $fmt:expr) => {
+        ext4_error_inode__2!(
+            $inode,
+            c"ext4_empty_dir".as_ptr() as *mut u8,
+            3084i32,
+            0i32,
+            $fmt
+        );
+    };
+}
+
+macro_rules! EXT4_ERROR_INODE__69 {
+    ($inode:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        ext4_error_inode!(
+            $inode,
+            c"ext4_check_dx_root".as_ptr() as *mut u8,
+            2203i32,
+            0i32,
+            $fmt,
+            $__VA_ARGS____0
+        );
+    };
+}
+
+const EXT4_FC_REPLAY: i32 = 0x0020i32;
+
+const EXT4_FEATURE_COMPAT_DIR_INDEX: i32 = 0x0020i32;
+
+const EXT4_FEATURE_INCOMPAT_EXTENTS: i32 = 0x0040i32;
+
+const EXT4_FEATURE_INCOMPAT_FILETYPE: i32 = 0x0002i32;
+
+const EXT4_FEATURE_INCOMPAT_LARGEDIR: i32 = 0x4000i32;
+
+const EXT4_FEATURE_RO_COMPAT_DIR_NLINK: i32 = 0x0020i32;
+
+const EXT4_FEATURE_RO_COMPAT_METADATA_CSUM: i32 = 0x0400i32;
+
+const EXT4_FEATURE_RO_COMPAT_QUOTA: i32 = 0x0100i32;
 
 macro_rules! EXT4_FIRST_INO {
-($s:expr) => {
-unsafe { (*EXT4_SB($s)).s_first_ino }
-};
+    ($s:expr) => {
+        unsafe { (*EXT4_SB($s)).s_first_ino }
+    };
 }
 
+const EXT4_FT_CHRDEV: i32 = 3i32;
+
+const EXT4_FT_DIR_CSUM: i32 = 0xdei32;
+
+const EXT4_FT_UNKNOWN: i32 = 0i32;
+
+const EXT4_GET_BLOCKS_CREATE: i32 = 0x0001i32;
+
+const EXT4_HTREE_LEVEL_COMPAT: i32 = 2i32;
+
+const EXT4_HTREE_LEVEL: i32 = 3i32;
+
+const EXT4_HT_DIR: i32 = 4i32;
+
+const EXT4_INDEX_EXTRA_TRANS_BLOCKS: u32 = 12u32;
+
 macro_rules! EXT4_I {
-($inode:expr) => {
-{
-let mut __v: *mut ext4_inode_info;
-__v = ((unsafe { ((($inode) as *mut ()) as *const u8).wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) }) as *mut ()) as *mut ext4_inode_info;
-__v
-}
-};
+    ($inode:expr) => {
+        {
+            let mut __v: *mut ext4_inode_info;
+            __v = unsafe {
+                (((($inode) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+                    as *mut ext4_inode_info
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! EXT4_LBLK_TO_B {
-($inode:expr, $lblk:expr) => {
-(($lblk) as i64) << ((unsafe { (*$inode).i_blkbits }) as i32)
-};
+    ($inode:expr, $lblk:expr) => {
+        (($lblk) as i64) << unsafe { (*$inode).i_blkbits as i32 }
+    };
 }
 
+const EXT4_LINK_MAX: i32 = 65000i32;
+
 macro_rules! EXT4_MAXQUOTAS_TRANS_BLOCKS {
-($sb:expr) => {
-3i32.wrapping_mul(EXT4_QUOTA_TRANS_BLOCKS!($sb))
-};
+    ($sb:expr) => {
+        3i32.wrapping_mul(EXT4_QUOTA_TRANS_BLOCKS!($sb))
+    };
+}
+
+macro_rules! EXT4_MAX_REC_LEN {
+    () => {
+        (1i32 << 16i32).wrapping_sub(1)
+    };
+}
+
+const EXT4_MOUNT2_JOURNAL_FAST_COMMIT: i32 = 0x00000010i32;
+
+const EXT4_MOUNT_NO_AUTO_DA_ALLOC: i32 = 0x10000i32;
+
+const EXT4_MOUNT_QUOTA: i32 = 0x40000i32;
+
+const EXT4_NAME_LEN: i32 = 255i32;
+
+macro_rules! EXT4_N_BLOCKS {
+    () => {
+        12i32.wrapping_add(1i32).wrapping_add(1).wrapping_add(1)
+    };
 }
 
 /// Amount of blocks needed for quota update - we know that the structure was
 /// allocated so we need to update only data block
 macro_rules! EXT4_QUOTA_TRANS_BLOCKS {
-($sb:expr) => {
-if ext4_quota_capable($sb) { 1i32 } else { 0i32 }
-};
+    ($sb:expr) => {
+        if ext4_quota_capable($sb) { 1i32 } else { 0i32 }
+    };
 }
+
+const EXT4_ROOT_INO: i32 = 2i32;
+
+const EXT4_SIM_DIRBLOCK_CRC: i32 = 8i32;
+
+const EXT4_SIM_DIRBLOCK_EIO: i32 = 7i32;
 
 macro_rules! EXT4_SINGLEDATA_TRANS_BLOCKS {
-($sb:expr) => {
-if ext4_has_feature_extents($sb) { 20u32 } else { 8u32 }
-};
+    ($sb:expr) => {
+        if ext4_has_feature_extents($sb) { 20u32 } else { 8u32 }
+    };
 }
 
+const EXT4_XATTR_TRANS_BLOCKS: u32 = 6u32;
+
+const HASH_NB_ALWAYS: i32 = 1i32;
+
+const IOP_CACHED_LINK: i32 = 0x0040i32;
+
 macro_rules! IS_CASEFOLDED {
-($inode:expr) => {
-(unsafe { (*$inode).i_flags }) & 32768u32
-};
+    ($inode:expr) => {
+        (unsafe { (*$inode).i_flags }) & ((1i32 << 15i32) as u32)
+    };
 }
 
 macro_rules! IS_DIRSYNC {
-($inode:expr) => {
-__IS_FLG!($inode, BIT!(4i32) | BIT!(7i32)) != 0 || (unsafe { (*$inode).i_flags }) & 65u32 != 0
-};
+    ($inode:expr) => {
+        __IS_FLG!($inode, BIT!(4i32) | BIT!(7i32)) != 0
+            || (unsafe { (*$inode).i_flags }) & ((1i32 << 0i32 | 1i32 << 6i32) as u32)
+                != 0
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 macro_rules! IS_ENCRYPTED {
-($inode:expr) => {
-(unsafe { (*$inode).i_flags }) & 16384u32
-};
+    ($inode:expr) => {
+        (unsafe { (*$inode).i_flags }) & ((1i32 << 14i32) as u32)
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -2209,51 +2491,106 @@ macro_rules! IS_ENCRYPTED {
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+macro_rules! I_DIRTY {
+    () => {
+        (I_DIRTY_SYNC as i32) | (I_DIRTY_DATASYNC as i32) | (I_DIRTY_PAGES as i32)
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
+const RENAME_EXCHANGE: i32 = 1i32 << 1i32;
+
+const RENAME_NOREPLACE: i32 = 1i32 << 0i32;
+
+const RENAME_WHITEOUT: i32 = 1i32 << 2i32;
+
+const SIGKILL: i32 = 9i32;
+
+const SRCU_READ_FLAVOR_FAST: i32 = 0x4i32;
+
+const S_IFCHR: i32 = 0o020000i32;
+
+const S_IFDIR: i32 = 0o040000i32;
+
+const S_IFLNK: i32 = 0o120000i32;
+
+const S_IFMT: i32 = 0o0170000i32;
+
+const S_IRWXUGO: i32 = 0o0700i32 | 0o0070i32 | 0o0007i32;
+
 macro_rules! S_ISDIR {
-($m:expr) => {
-(($m) as i32) & 61440 == 16384
-};
+    ($m:expr) => {
+        (($m) as i32) & 0o0170000 == 0o040000
+    };
 }
 
 macro_rules! S_ISLNK {
-($m:expr) => {
-(($m) as i32) & 61440 == 40960
-};
+    ($m:expr) => {
+        (($m) as i32) & 0o0170000 == 0o120000
+    };
 }
 
+const S_SHIFT: i32 = 12i32;
+
+const TIF_SIGPENDING: i32 = 1i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! VFS_WARN_ON_INODE {
-() => {
-BUILD_BUG_ON_INVALID!();
-};
+    () => {
+        BUILD_BUG_ON_INVALID!();
+    };
 }
+
+const WHITEOUT_DEV: i32 = 0i32;
+
+const WHITEOUT_MODE: i32 = 0i32;
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
+const _NSIG_BPW: i32 = 64i32;
+
+const _NSIG_WORDS: i32 = 64i32 / 64i32;
+
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 /// Note that nosuid etc flags are inode-specific: setting some file-system
@@ -2268,37 +2605,40 @@ _AC!()
 /// i_flags updated.  Hence, i_flags no longer inherit the superblock mount
 /// flags, so these have to be checked separately. -- rmk@arm.uk.linux.org
 macro_rules! __IS_FLG {
-($inode:expr, $flg:expr) => {
-(unsafe { (*(*$inode).i_sb).s_flags }) & $flg
-};
-}
-
-macro_rules! __WRITE_ONCE__3 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u32, ($val) as u32) };
-if true {
-break;
-}
-}
-};
+    ($inode:expr, $flg:expr) => {
+        (unsafe { (*(*$inode).i_sb).s_flags }) & $flg
+    };
 }
 
 macro_rules! __WRITE_ONCE__2 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, $val) };
-if true {
-break;
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i64, $val)
+        };
+    };
 }
-}
-};
+
+macro_rules! __WRITE_ONCE__3 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut u32,
+                ($val) as u32,
+            )
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// __acquire_shared() - function to acquire context lock shared
@@ -2307,16 +2647,13 @@ macro_rules! ____is_defined {
 /// No-op function that acquires the given context lock instance @x with shared
 /// access.
 macro_rules! __acquire_shared {
-() => {
-__acquire_shared_ctx_lock!();
-};
+    () => {
+        __acquire_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_shared_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2326,57 +2663,103 @@ while false {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__41 {
-() => {
-core::mem::size_of::<__SlateRecord_namei_c_1602>() as i32
-};
+macro_rules! __must_be_array__12 {
+    () => {
+        core::mem::size_of::<__SlateRecord_namei_c_1602>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<i64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__6 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__7 {
-() => {
-((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__8 {
-() => {
-((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __release_shared() - function to release context lock shared
@@ -2385,64 +2768,18 @@ macro_rules! __native_word__3 {
 /// No-op function that releases the given context lock instance @x with shared
 /// access.
 macro_rules! __release_shared {
-() => {
-__release_shared_ctx_lock!();
-};
+    () => {
+        __release_shared_ctx_lock!();
+    };
 }
 
 macro_rules! __release_shared_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// Atomic operations are already serializing on x86
 macro_rules! __smp_mb__before_atomic {
-() => {
-while false {
-}
-};
-}
-
-/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
-/// @ptr and is invoked once before a percpu area is accessed by all
-/// accessors and operations.  This is performed in the generic part of
-/// percpu and arch overrides don't need to worry about it; however, if an
-/// arch wants to implement an arch-specific percpu accessor or operation,
-/// it may use __verify_pcpu_ptr() to verify the parameters.
-///
-/// + 0 is required in order to convert the pointer type from a
-/// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__3 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<__SlateRecord_types_h_197>() as *const ();
-if true {
-break;
-}
-}
-};
-}
-
-/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
-/// @ptr and is invoked once before a percpu area is accessed by all
-/// accessors and operations.  This is performed in the generic part of
-/// percpu and arch overrides don't need to worry about it; however, if an
-/// arch wants to implement an arch-specific percpu accessor or operation,
-/// it may use __verify_pcpu_ptr() to verify the parameters.
-///
-/// + 0 is required in order to convert the pointer type from a
-/// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__4 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i64>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {};
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2455,44 +2792,278 @@ break;
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr__2 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
+
+/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
+/// @ptr and is invoked once before a percpu area is accessed by all
+/// accessors and operations.  This is performed in the generic part of
+/// percpu and arch overrides don't need to worry about it; however, if an
+/// arch wants to implement an arch-specific percpu accessor or operation,
+/// it may use __verify_pcpu_ptr() to verify the parameters.
+///
+/// + 0 is required in order to convert the pointer type from a
+/// potential array type to a pointer to a single item of the array.
+macro_rules! __verify_pcpu_ptr__3 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<__SlateRecord_types_h_195>()
+            as *const ();
+        __vpp_verify;
+    };
 }
-};
+
+/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
+/// @ptr and is invoked once before a percpu area is accessed by all
+/// accessors and operations.  This is performed in the generic part of
+/// percpu and arch overrides don't need to worry about it; however, if an
+/// arch wants to implement an arch-specific percpu accessor or operation,
+/// it may use __verify_pcpu_ptr() to verify the parameters.
+///
+/// + 0 is required in order to convert the pointer type from a
+/// potential array type to a pointer to a single item of the array.
+macro_rules! __verify_pcpu_ptr__4 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<i64>() as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
-macro_rules! cond_resched__3 {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/fs/ext4/namei.c".as_ptr() as *const u8, 1313i32, 0u32);
-__v = _cond_resched();
-};
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__7 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_a39e427d3b6c2df4($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__6 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                generic_test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__5 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: bool = if 1i32 != 0i32 && 0i32 != 0i32 {
+                (($addr) as u64) != 0
+            } else {
+                false
+            };
+            let __v2: i32 = if __v && 0i32 != 0i32 {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v2
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__2 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: bool = if (unsafe { __slate_intrinsic_a39e427d3b6c2df4($nr) })
+                && 0i32 != 0i32 {
+                (($addr) as u64) != 0
+            } else {
+                false
+            };
+            let __v2: i32 = if __v && 0i32 != 0i32 {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v2
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__4 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 0i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__3 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
+}
+
+macro_rules! cond_resched__4 {
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/fs/ext4/namei.c".as_ptr() as *const u8,
+            1227i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
+}
+
+macro_rules! cond_resched__7 {
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/fs/ext4/namei.c".as_ptr() as *const u8,
+            1313i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
 }
 
 macro_rules! cond_resched__10 {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/fs/ext4/namei.c".as_ptr() as *const u8, 1594i32, 0u32);
-__v = _cond_resched();
-};
-}
-
-macro_rules! cond_resched__12 {
-() => {
-let mut __v: i32;
-__might_resched(c"/home/takashi/c-corpus/linux/fs/ext4/namei.c".as_ptr() as *const u8, 1227i32, 0u32);
-__v = _cond_resched();
-};
+    () => {
+        let mut __v: i32;
+        __might_resched(
+            c"/home/takashi/c-corpus/linux/fs/ext4/namei.c".as_ptr() as *const u8,
+            1594i32,
+            0u32,
+        );
+        __v = _cond_resched();
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2503,1001 +3074,2102 @@ __v = _cond_resched();
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! ext4_check_dir_entry {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"ext4_empty_dir".as_ptr() as *const u8, 3103u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, $buf, ($size) as i32, $offset) })
-};
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"ext4_empty_dir".as_ptr() as *const u8,
+                    3093u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    $buf,
+                    ($size) as i32,
+                    ($offset) as u32,
+                )
+            )
+        }
+    };
 }
 
 macro_rules! ext4_check_dir_entry__2 {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"ext4_empty_dir".as_ptr() as *const u8, 3093u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, $buf, ($size) as i32, ($offset) as u32) })
-};
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"ext4_empty_dir".as_ptr() as *const u8,
+                    3103u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    $buf,
+                    ($size) as i32,
+                    $offset,
+                )
+            )
+        }
+    };
 }
 
 macro_rules! ext4_check_dir_entry__3 {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"ext4_empty_dir".as_ptr() as *const u8, 3127u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, $buf, ($size) as i32, $offset) })
-};
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"ext4_generic_delete_entry".as_ptr() as *const u8,
+                    2675u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    ($buf) as *mut u8,
+                    $size,
+                    ($offset) as u32,
+                )
+            )
+        }
+    };
 }
 
 macro_rules! ext4_check_dir_entry__5 {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"ext4_get_first_dir_block".as_ptr() as *const u8, 3559u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, $buf, ($size) as i32, $offset) })
-};
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"ext4_get_first_dir_block".as_ptr() as *const u8,
+                    3547u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    $buf,
+                    ($size) as i32,
+                    ($offset) as u32,
+                )
+            )
+        }
+    };
+}
+
+macro_rules! ext4_check_dir_entry__6 {
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"htree_dirblock_to_tree".as_ptr() as *const u8,
+                    1080u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    $buf,
+                    ($size) as i32,
+                    ($offset) as u32,
+                )
+            )
+        }
+    };
 }
 
 macro_rules! ext4_check_dir_entry__7 {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"ext4_find_dest_de".as_ptr() as *const u8, 2052u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, ($buf) as *mut u8, $size, $offset) })
-};
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"ext4_get_first_dir_block".as_ptr() as *const u8,
+                    3559u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    $buf,
+                    ($size) as i32,
+                    $offset,
+                )
+            )
+        }
+    };
 }
 
-macro_rules! ext4_check_dir_entry__9 {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"htree_dirblock_to_tree".as_ptr() as *const u8, 1080u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, $buf, ($size) as i32, ($offset) as u32) })
-};
+macro_rules! ext4_check_dir_entry__8 {
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"make_indexed_dir".as_ptr() as *const u8,
+                    2269u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    $buf,
+                    ($size) as i32,
+                    ($offset) as u32,
+                )
+            )
+        }
+    };
 }
 
-macro_rules! ext4_check_dir_entry__11 {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"ext4_get_first_dir_block".as_ptr() as *const u8, 3547u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, $buf, ($size) as i32, ($offset) as u32) })
-};
+macro_rules! ext4_check_dir_entry__10 {
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"dx_make_map".as_ptr() as *const u8,
+                    1296u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    $buf,
+                    ($size) as i32,
+                    ($offset) as u32,
+                )
+            )
+        }
+    };
 }
 
 macro_rules! ext4_check_dir_entry__12 {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"make_indexed_dir".as_ptr() as *const u8, 2269u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, $buf, ($size) as i32, ($offset) as u32) })
-};
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"ext4_find_dest_de".as_ptr() as *const u8,
+                    2052u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    ($buf) as *mut u8,
+                    $size,
+                    $offset,
+                )
+            )
+        }
+    };
 }
 
 macro_rules! ext4_check_dir_entry__14 {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"ext4_generic_delete_entry".as_ptr() as *const u8, 2675u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, ($buf) as *mut u8, $size, ($offset) as u32) })
-};
-}
-
-macro_rules! ext4_check_dir_entry__15 {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"dx_make_map".as_ptr() as *const u8, 1296u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, $buf, ($size) as i32, ($offset) as u32) })
-};
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"ext4_empty_dir".as_ptr() as *const u8,
+                    3127u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    $buf,
+                    ($size) as i32,
+                    $offset,
+                )
+            )
+        }
+    };
 }
 
 macro_rules! ext4_check_dir_entry__16 {
-($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
-unlikely__2!(unsafe { __ext4_check_dir_entry(c"ext4_search_dir".as_ptr() as *const u8, 1476u32, $dir, core::ptr::null_mut::<file>(), $de, $bh, $buf, $size, $offset) })
-};
+    ($dir:expr, $de:expr, $bh:expr, $buf:expr, $size:expr, $offset:expr) => {
+        unsafe {
+            unlikely__2!(
+                __ext4_check_dir_entry(
+                    c"ext4_search_dir".as_ptr() as *const u8,
+                    1476u32,
+                    $dir,
+                    core::ptr::null_mut::<file>(),
+                    $de,
+                    $bh,
+                    $buf,
+                    $size,
+                    $offset,
+                )
+            )
+        }
+    };
 }
 
-macro_rules! ext4_handle_dirty_metadata__11 {
-($handle:expr, $inode:expr, $bh:expr) => {
-unsafe { __ext4_handle_dirty_metadata(c"ext4_init_symlink_block".as_ptr() as *const u8, 3357u32, $handle, $inode, $bh) }
-};
+macro_rules! ext4_error_inode__3 {
+    ($inode:expr, $func:expr, $line:expr, $block:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_error_inode(
+                $inode,
+                $func,
+                $line,
+                ($block) as u64,
+                0i32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
 }
 
-macro_rules! ext4_handle_dirty_metadata__28 {
-($handle:expr, $inode:expr, $bh:expr) => {
-unsafe { __ext4_handle_dirty_metadata(c"ext4_handle_dirty_dx_node".as_ptr() as *const u8, 519u32, $handle, $inode, $bh) }
-};
+macro_rules! ext4_error_inode__4 {
+    ($inode:expr, $func:expr, $line:expr, $block:expr, $fmt:expr) => {
+        unsafe {
+            __ext4_error_inode(
+                $inode,
+                $func,
+                $line,
+                ($block) as u64,
+                0i32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
 }
 
-macro_rules! ext4_handle_dirty_metadata__59 {
-($handle:expr, $inode:expr, $bh:expr) => {
-unsafe { __ext4_handle_dirty_metadata(c"ext4_handle_dirty_dirblock".as_ptr() as *const u8, 409u32, $handle, $inode, $bh) }
-};
+macro_rules! ext4_error_inode {
+    ($inode:expr, $func:expr, $line:expr, $block:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_error_inode(
+                $inode,
+                ($func) as *const u8,
+                ($line) as u32,
+                ($block) as u64,
+                0i32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
 }
 
-macro_rules! ext4_iget__4 {
-($sb:expr, $ino:expr, $flags:expr) => {
-unsafe { __ext4_iget($sb, ($ino) as u64, ($flags) as u32, c"ext4_get_parent".as_ptr() as *const u8, 1838u32) }
-};
+macro_rules! ext4_error_inode__2 {
+    ($inode:expr, $func:expr, $line:expr, $block:expr, $fmt:expr) => {
+        unsafe {
+            __ext4_error_inode(
+                $inode,
+                ($func) as *const u8,
+                ($line) as u32,
+                ($block) as u64,
+                0i32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
 }
 
-macro_rules! ext4_iget__19 {
-($sb:expr, $ino:expr, $flags:expr) => {
-unsafe { __ext4_iget($sb, ($ino) as u64, ($flags) as u32, c"ext4_lookup".as_ptr() as *const u8, 1787u32) }
-};
+macro_rules! ext4_error_inode_block__3 {
+    ($inode:expr, $block:expr, $err:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_error_inode(
+                $inode,
+                c"do_split".as_ptr() as *const u8,
+                1981u32,
+                $block,
+                $err,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
 }
 
-macro_rules! ext4_journal_get_write_access__2 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"ext4_dx_add_entry".as_ptr() as *const u8, 2573u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+macro_rules! ext4_error_inode_err {
+    ($inode:expr, $func:expr, $line:expr, $block:expr, $err:expr, $fmt:expr) => {
+        unsafe {
+            __ext4_error_inode(
+                $inode,
+                $func,
+                $line,
+                ($block) as u64,
+                $err,
+                ($fmt) as *const u8,
+            )
+        };
+    };
 }
 
-macro_rules! ext4_journal_get_write_access__3 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"ext4_setent".as_ptr() as *const u8, 3650u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+macro_rules! ext4_handle_dirty_metadata__23 {
+    ($handle:expr, $inode:expr, $bh:expr) => {
+        unsafe {
+            __ext4_handle_dirty_metadata(
+                c"ext4_handle_dirty_dirblock".as_ptr() as *const u8,
+                409u32,
+                $handle,
+                $inode,
+                $bh,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_journal_get_write_access__9 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"ext4_append".as_ptr() as *const u8, 93u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+macro_rules! ext4_handle_dirty_metadata__46 {
+    ($handle:expr, $inode:expr, $bh:expr) => {
+        unsafe {
+            __ext4_handle_dirty_metadata(
+                c"ext4_handle_dirty_dx_node".as_ptr() as *const u8,
+                519u32,
+                $handle,
+                $inode,
+                $bh,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_journal_get_write_access__23 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"do_split".as_ptr() as *const u8, 1934u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+macro_rules! ext4_handle_dirty_metadata__53 {
+    ($handle:expr, $inode:expr, $bh:expr) => {
+        unsafe {
+            __ext4_handle_dirty_metadata(
+                c"ext4_init_symlink_block".as_ptr() as *const u8,
+                3357u32,
+                $handle,
+                $inode,
+                $bh,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_iget {
+    ($sb:expr, $ino:expr, $flags:expr) => {
+        unsafe {
+            __ext4_iget(
+                $sb,
+                ($ino) as u64,
+                ($flags) as u32,
+                c"ext4_get_parent".as_ptr() as *const u8,
+                1838u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_iget__7 {
+    ($sb:expr, $ino:expr, $flags:expr) => {
+        unsafe {
+            __ext4_iget(
+                $sb,
+                ($ino) as u64,
+                ($flags) as u32,
+                c"ext4_lookup".as_ptr() as *const u8,
+                1787u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_journal_get_write_access__6 {
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"add_dirent_to_buf".as_ptr() as *const u8,
+                2130u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_journal_get_write_access__11 {
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"ext4_setent".as_ptr() as *const u8,
+                3650u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_journal_get_write_access__12 {
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"ext4_delete_entry".as_ptr() as *const u8,
+                2729u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_journal_get_write_access__16 {
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"ext4_dx_add_entry".as_ptr() as *const u8,
+                2559u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_journal_get_write_access__27 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"ext4_init_symlink_block".as_ptr() as *const u8, 3349u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"do_split".as_ptr() as *const u8,
+                1940u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_journal_get_write_access__34 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"make_indexed_dir".as_ptr() as *const u8, 2235u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+macro_rules! ext4_journal_get_write_access__29 {
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"make_indexed_dir".as_ptr() as *const u8,
+                2235u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_journal_get_write_access__36 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"ext4_delete_entry".as_ptr() as *const u8, 2729u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+macro_rules! ext4_journal_get_write_access__31 {
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"ext4_dx_add_entry".as_ptr() as *const u8,
+                2573u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_journal_get_write_access__37 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"do_split".as_ptr() as *const u8, 1940u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+macro_rules! ext4_journal_get_write_access__41 {
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"do_split".as_ptr() as *const u8,
+                1934u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_journal_get_write_access__42 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"ext4_rename_dir_prepare".as_ptr() as *const u8, 3611u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"ext4_append".as_ptr() as *const u8,
+                93u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_journal_get_write_access__43 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"ext4_dx_add_entry".as_ptr() as *const u8, 2559u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+macro_rules! ext4_journal_get_write_access__45 {
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"ext4_dx_add_entry".as_ptr() as *const u8,
+                2501u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_journal_get_write_access__49 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"add_dirent_to_buf".as_ptr() as *const u8, 2130u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+macro_rules! ext4_journal_get_write_access__56 {
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"ext4_rename_dir_prepare".as_ptr() as *const u8,
+                3611u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_journal_get_write_access__59 {
-($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
-unsafe { __ext4_journal_get_write_access(c"ext4_dx_add_entry".as_ptr() as *const u8, 2501u32, $handle, $sb, $bh, ($trigger_type) as u32) }
-};
+macro_rules! ext4_journal_get_write_access__63 {
+    ($handle:expr, $sb:expr, $bh:expr, $trigger_type:expr) => {
+        unsafe {
+            __ext4_journal_get_write_access(
+                c"ext4_init_symlink_block".as_ptr() as *const u8,
+                3349u32,
+                $handle,
+                $sb,
+                $bh,
+                ($trigger_type) as u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_journal_start__6 {
-($inode:expr, $type:expr, $nblocks:expr) => {
-__ext4_journal_start($inode, 3465u32, $type, ($nblocks) as i32, 0i32, ext4_trans_default_revoke_credits(unsafe { (*$inode).i_sb }))
-};
+    ($inode:expr, $type:expr, $nblocks:expr) => {
+        __ext4_journal_start(
+            $inode,
+            4113u32,
+            $type,
+            ($nblocks) as i32,
+            0i32,
+            ext4_trans_default_revoke_credits(unsafe { (*$inode).i_sb }),
+        )
+    };
 }
 
-macro_rules! ext4_journal_start__12 {
-($inode:expr, $type:expr, $nblocks:expr) => {
-__ext4_journal_start($inode, 3883u32, $type, $nblocks, 0i32, ext4_trans_default_revoke_credits(unsafe { (*$inode).i_sb }))
-};
+macro_rules! ext4_journal_start__16 {
+    ($inode:expr, $type:expr, $nblocks:expr) => {
+        __ext4_journal_start(
+            $inode,
+            3262u32,
+            $type,
+            ($nblocks) as i32,
+            0i32,
+            ext4_trans_default_revoke_credits(unsafe { (*$inode).i_sb }),
+        )
+    };
 }
 
-macro_rules! ext4_journal_start__43 {
-($inode:expr, $type:expr, $nblocks:expr) => {
-__ext4_journal_start($inode, 3177u32, $type, ($nblocks) as i32, 0i32, ext4_trans_default_revoke_credits(unsafe { (*$inode).i_sb }))
-};
+macro_rules! ext4_journal_start__17 {
+    ($inode:expr, $type:expr, $nblocks:expr) => {
+        __ext4_journal_start(
+            $inode,
+            3177u32,
+            $type,
+            ($nblocks) as i32,
+            0i32,
+            ext4_trans_default_revoke_credits(unsafe { (*$inode).i_sb }),
+        )
+    };
 }
 
-macro_rules! ext4_journal_start__47 {
-($inode:expr, $type:expr, $nblocks:expr) => {
-__ext4_journal_start($inode, 4113u32, $type, ($nblocks) as i32, 0i32, ext4_trans_default_revoke_credits(unsafe { (*$inode).i_sb }))
-};
+macro_rules! ext4_journal_start__22 {
+    ($inode:expr, $type:expr, $nblocks:expr) => {
+        __ext4_journal_start(
+            $inode,
+            3883u32,
+            $type,
+            $nblocks,
+            0i32,
+            ext4_trans_default_revoke_credits(unsafe { (*$inode).i_sb }),
+        )
+    };
 }
 
-macro_rules! ext4_journal_start__48 {
-($inode:expr, $type:expr, $nblocks:expr) => {
-__ext4_journal_start($inode, 3262u32, $type, ($nblocks) as i32, 0i32, ext4_trans_default_revoke_credits(unsafe { (*$inode).i_sb }))
-};
+macro_rules! ext4_journal_start__24 {
+    ($inode:expr, $type:expr, $nblocks:expr) => {
+        __ext4_journal_start(
+            $inode,
+            3465u32,
+            $type,
+            ($nblocks) as i32,
+            0i32,
+            ext4_trans_default_revoke_credits(unsafe { (*$inode).i_sb }),
+        )
+    };
 }
 
-macro_rules! ext4_journal_stop {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"__ext4_unlink".as_ptr() as *const u8, 3295u32, $handle) };
-};
+macro_rules! ext4_journal_stop__2 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_symlink".as_ptr() as *const u8, 3437u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__7 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_mkdir".as_ptr() as *const u8, 3038u32, $handle) };
-};
+macro_rules! ext4_journal_stop__12 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_symlink".as_ptr() as *const u8, 3447u32, $handle)
+        };
+    };
 }
 
 macro_rules! ext4_journal_stop__13 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_rename".as_ptr() as *const u8, 4040u32, $handle) };
-};
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_rename".as_ptr() as *const u8, 4043u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__15 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_tmpfile".as_ptr() as *const u8, 2920u32, $handle) };
-};
+macro_rules! ext4_journal_stop__20 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_tmpfile".as_ptr() as *const u8, 2920u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__21 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_create".as_ptr() as *const u8, 2842u32, $handle) };
-};
+macro_rules! ext4_journal_stop__27 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_create".as_ptr() as *const u8, 2842u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__26 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_symlink".as_ptr() as *const u8, 3447u32, $handle) };
-};
+macro_rules! ext4_journal_stop {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_mkdir".as_ptr() as *const u8, 3038u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__30 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_mkdir".as_ptr() as *const u8, 3055u32, $handle) };
-};
+macro_rules! ext4_journal_stop__32 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(
+                c"ext4_whiteout_for_rename".as_ptr() as *const u8,
+                3779u32,
+                $handle,
+            )
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__40 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_cross_rename".as_ptr() as *const u8, 4190u32, $handle) };
-};
+macro_rules! ext4_journal_stop__35 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"__ext4_unlink".as_ptr() as *const u8, 3295u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__49 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_rename".as_ptr() as *const u8, 4043u32, $handle) };
-};
+macro_rules! ext4_journal_stop__38 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(
+                c"ext4_cross_rename".as_ptr() as *const u8,
+                4190u32,
+                $handle,
+            )
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__52 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_whiteout_for_rename".as_ptr() as *const u8, 3779u32, $handle) };
-};
+macro_rules! ext4_journal_stop__47 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_mknod".as_ptr() as *const u8, 2876u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__60 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_mknod".as_ptr() as *const u8, 2876u32, $handle) };
-};
+macro_rules! ext4_journal_stop__48 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_symlink".as_ptr() as *const u8, 3401u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__64 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_tmpfile".as_ptr() as *const u8, 2915u32, $handle) };
-};
+macro_rules! ext4_journal_stop__56 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_tmpfile".as_ptr() as *const u8, 2915u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__69 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_rmdir".as_ptr() as *const u8, 3224u32, $handle) };
-};
+macro_rules! ext4_journal_stop__61 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_rename".as_ptr() as *const u8, 4040u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__70 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_symlink".as_ptr() as *const u8, 3401u32, $handle) };
-};
+macro_rules! ext4_journal_stop__78 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_mkdir".as_ptr() as *const u8, 3055u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__77 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"__ext4_link".as_ptr() as *const u8, 3488u32, $handle) };
-};
+macro_rules! ext4_journal_stop__82 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"ext4_rmdir".as_ptr() as *const u8, 3224u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_journal_stop__84 {
-($handle:expr) => {
-unsafe { __ext4_journal_stop(c"ext4_symlink".as_ptr() as *const u8, 3437u32, $handle) };
-};
+macro_rules! ext4_journal_stop__89 {
+    ($handle:expr) => {
+        unsafe {
+            __ext4_journal_stop(c"__ext4_link".as_ptr() as *const u8, 3488u32, $handle)
+        };
+    };
 }
 
-macro_rules! ext4_mark_inode_dirty__9 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"make_indexed_dir".as_ptr() as *const u8, 2342u32) };
-};
+macro_rules! ext4_mark_inode_dirty__3 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_rename".as_ptr() as *const u8,
+                4022u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_mark_inode_dirty__12 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_append".as_ptr() as *const u8, 88u32) }
-};
+macro_rules! ext4_mark_inode_dirty__4 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"__ext4_add_entry".as_ptr() as *const u8,
+                2408u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_mark_inode_dirty__6 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_cross_rename".as_ptr() as *const u8,
+                4165u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_mark_inode_dirty__7 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_rename".as_ptr() as *const u8,
+                3933u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_mark_inode_dirty__8 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_rename".as_ptr() as *const u8,
+                3957u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_mark_inode_dirty__13 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_mkdir".as_ptr() as *const u8, 3045u32) }
-};
-}
-
-macro_rules! ext4_mark_inode_dirty__14 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"__ext4_add_entry".as_ptr() as *const u8, 2408u32) }
-};
-}
-
-macro_rules! ext4_mark_inode_dirty__17 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_mkdir".as_ptr() as *const u8, 3027u32) }
-};
-}
-
-macro_rules! ext4_mark_inode_dirty__19 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_rename".as_ptr() as *const u8, 3933u32) }
-};
-}
-
-macro_rules! ext4_mark_inode_dirty__23 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_rename".as_ptr() as *const u8, 3988u32) }
-};
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"__ext4_unlink".as_ptr() as *const u8,
+                3277u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_mark_inode_dirty__25 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_rmdir".as_ptr() as *const u8, 3204u32) }
-};
-}
-
-macro_rules! ext4_mark_inode_dirty__26 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_symlink".as_ptr() as *const u8, 3443u32) };
-};
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_rename".as_ptr() as *const u8,
+                3993u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_mark_inode_dirty__28 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_update_dir_count".as_ptr() as *const u8, 3752u32) };
-};
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_rename".as_ptr() as *const u8,
+                4036u32,
+            )
+        };
+    };
 }
 
-macro_rules! ext4_mark_inode_dirty__29 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_rename".as_ptr() as *const u8, 4022u32) }
-};
-}
-
-macro_rules! ext4_mark_inode_dirty__30 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_rename".as_ptr() as *const u8, 3957u32) }
-};
-}
-
-macro_rules! ext4_mark_inode_dirty__33 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_cross_rename".as_ptr() as *const u8, 4165u32) }
-};
+macro_rules! ext4_mark_inode_dirty__31 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_add_nondir".as_ptr() as *const u8,
+                2801u32,
+            )
+        };
+    };
 }
 
 macro_rules! ext4_mark_inode_dirty__34 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_mkdir".as_ptr() as *const u8, 3035u32) }
-};
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_mkdir".as_ptr() as *const u8,
+                3027u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_mark_inode_dirty__38 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_setent".as_ptr() as *const u8, 3658u32) }
-};
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_rmdir".as_ptr() as *const u8,
+                3210u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_mark_inode_dirty__48 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"__ext4_unlink".as_ptr() as *const u8, 3277u32) }
-};
+macro_rules! ext4_mark_inode_dirty__40 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"make_indexed_dir".as_ptr() as *const u8,
+                2342u32,
+            )
+        };
+    };
 }
 
-macro_rules! ext4_mark_inode_dirty__49 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_add_nondir".as_ptr() as *const u8, 2801u32) };
-};
+macro_rules! ext4_mark_inode_dirty {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_mkdir".as_ptr() as *const u8,
+                3035u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_mark_inode_dirty__50 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"add_dirent_to_buf".as_ptr() as *const u8, 2153u32) }
-};
+macro_rules! ext4_mark_inode_dirty__41 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_rename_dir_finish".as_ptr() as *const u8,
+                3634u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_mark_inode_dirty__46 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_symlink".as_ptr() as *const u8,
+                3443u32,
+            )
+        };
+    };
+}
+
+macro_rules! ext4_mark_inode_dirty__47 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_cross_rename".as_ptr() as *const u8,
+                4162u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_mark_inode_dirty__51 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_update_dir_count".as_ptr() as *const u8,
+                3752u32,
+            )
+        };
+    };
+}
+
+macro_rules! ext4_mark_inode_dirty__53 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"add_dirent_to_buf".as_ptr() as *const u8,
+                2153u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_mark_inode_dirty__55 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"__ext4_link".as_ptr() as *const u8,
+                3477u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_mark_inode_dirty__56 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_mkdir".as_ptr() as *const u8,
+                3045u32,
+            )
+        }
+    };
+}
+
+macro_rules! ext4_mark_inode_dirty__59 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_add_nondir".as_ptr() as *const u8,
+                2793u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_mark_inode_dirty__60 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_rename".as_ptr() as *const u8, 3993u32) }
-};
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_append".as_ptr() as *const u8,
+                88u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_mark_inode_dirty__67 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_add_nondir".as_ptr() as *const u8, 2793u32) }
-};
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_rmdir".as_ptr() as *const u8,
+                3204u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_mark_inode_dirty__68 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_rename".as_ptr() as *const u8, 4036u32) };
-};
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_rename".as_ptr() as *const u8,
+                3988u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_mark_inode_dirty__71 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_rename_dir_finish".as_ptr() as *const u8, 3634u32) }
-};
+macro_rules! ext4_mark_inode_dirty__69 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"ext4_setent".as_ptr() as *const u8,
+                3658u32,
+            )
+        }
+    };
 }
 
-macro_rules! ext4_mark_inode_dirty__73 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_cross_rename".as_ptr() as *const u8, 4162u32) }
-};
-}
-
-macro_rules! ext4_mark_inode_dirty__75 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"ext4_rmdir".as_ptr() as *const u8, 3210u32) }
-};
-}
-
-macro_rules! ext4_mark_inode_dirty__77 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"__ext4_unlink".as_ptr() as *const u8, 3291u32) }
-};
-}
-
-macro_rules! ext4_mark_inode_dirty__78 {
-($__h:expr, $__i:expr) => {
-unsafe { __ext4_mark_inode_dirty($__h, $__i, c"__ext4_link".as_ptr() as *const u8, 3477u32) }
-};
+macro_rules! ext4_mark_inode_dirty__80 {
+    ($__h:expr, $__i:expr) => {
+        unsafe {
+            __ext4_mark_inode_dirty(
+                $__h,
+                $__i,
+                c"__ext4_unlink".as_ptr() as *const u8,
+                3291u32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_new_inode_start_handle {
-($idmap:expr, $dir:expr, $mode:expr, $qstr:expr, $goal:expr, $type:expr, $nblocks:expr) => {
-unsafe { __ext4_new_inode($idmap, core::ptr::null_mut::<jbd2_journal_handle>(), $dir, $mode, $qstr, ($goal) as u32, core::ptr::null_mut::<u32>(), 0u32, $type, 2865u32, $nblocks) }
-};
+    ($idmap:expr, $dir:expr, $mode:expr, $qstr:expr, $goal:expr, $type:expr, $nblocks:expr) => {
+        unsafe {
+            __ext4_new_inode(
+                $idmap,
+                core::ptr::null_mut::<jbd2_journal_handle>(),
+                $dir,
+                ($mode) as u16,
+                $qstr,
+                ($goal) as u32,
+                core::ptr::null_mut::<u32>(),
+                0u32,
+                $type,
+                3774u32,
+                $nblocks,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_new_inode_start_handle__2 {
-($idmap:expr, $dir:expr, $mode:expr, $qstr:expr, $goal:expr, $type:expr, $nblocks:expr) => {
-unsafe { __ext4_new_inode($idmap, core::ptr::null_mut::<jbd2_journal_handle>(), $dir, ($mode) as u16, $qstr, ($goal) as u32, core::ptr::null_mut::<u32>(), 0u32, $type, 3397u32, $nblocks) }
-};
+    ($idmap:expr, $dir:expr, $mode:expr, $qstr:expr, $goal:expr, $type:expr, $nblocks:expr) => {
+        unsafe {
+            __ext4_new_inode(
+                $idmap,
+                core::ptr::null_mut::<jbd2_journal_handle>(),
+                $dir,
+                ($mode) as u16,
+                $qstr,
+                ($goal) as u32,
+                core::ptr::null_mut::<u32>(),
+                0u32,
+                $type,
+                3397u32,
+                $nblocks,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_new_inode_start_handle__3 {
-($idmap:expr, $dir:expr, $mode:expr, $qstr:expr, $goal:expr, $type:expr, $nblocks:expr) => {
-unsafe { __ext4_new_inode($idmap, core::ptr::null_mut::<jbd2_journal_handle>(), $dir, $mode, $qstr, ($goal) as u32, core::ptr::null_mut::<u32>(), 0u32, $type, 3016u32, $nblocks) }
-};
+    ($idmap:expr, $dir:expr, $mode:expr, $qstr:expr, $goal:expr, $type:expr, $nblocks:expr) => {
+        unsafe {
+            __ext4_new_inode(
+                $idmap,
+                core::ptr::null_mut::<jbd2_journal_handle>(),
+                $dir,
+                $mode,
+                $qstr,
+                ($goal) as u32,
+                core::ptr::null_mut::<u32>(),
+                0u32,
+                $type,
+                2865u32,
+                $nblocks,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_new_inode_start_handle__4 {
-($idmap:expr, $dir:expr, $mode:expr, $goal:expr, $type:expr, $nblocks:expr) => {
-unsafe { __ext4_new_inode($idmap, core::ptr::null_mut::<jbd2_journal_handle>(), $dir, $mode, core::ptr::null::<qstr>(), ($goal) as u32, core::ptr::null_mut::<u32>(), 0u32, $type, 2900u32, ($nblocks) as i32) }
-};
+    ($idmap:expr, $dir:expr, $mode:expr, $qstr:expr, $goal:expr, $type:expr, $nblocks:expr) => {
+        unsafe {
+            __ext4_new_inode(
+                $idmap,
+                core::ptr::null_mut::<jbd2_journal_handle>(),
+                $dir,
+                $mode,
+                $qstr,
+                ($goal) as u32,
+                core::ptr::null_mut::<u32>(),
+                0u32,
+                $type,
+                2830u32,
+                $nblocks,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_new_inode_start_handle__5 {
-($idmap:expr, $dir:expr, $mode:expr, $qstr:expr, $goal:expr, $type:expr, $nblocks:expr) => {
-unsafe { __ext4_new_inode($idmap, core::ptr::null_mut::<jbd2_journal_handle>(), $dir, ($mode) as u16, $qstr, ($goal) as u32, core::ptr::null_mut::<u32>(), 0u32, $type, 3774u32, $nblocks) }
-};
+    ($idmap:expr, $dir:expr, $mode:expr, $goal:expr, $type:expr, $nblocks:expr) => {
+        unsafe {
+            __ext4_new_inode(
+                $idmap,
+                core::ptr::null_mut::<jbd2_journal_handle>(),
+                $dir,
+                $mode,
+                core::ptr::null::<qstr>(),
+                ($goal) as u32,
+                core::ptr::null_mut::<u32>(),
+                0u32,
+                $type,
+                2900u32,
+                ($nblocks) as i32,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_new_inode_start_handle__6 {
-($idmap:expr, $dir:expr, $mode:expr, $qstr:expr, $goal:expr, $type:expr, $nblocks:expr) => {
-unsafe { __ext4_new_inode($idmap, core::ptr::null_mut::<jbd2_journal_handle>(), $dir, $mode, $qstr, ($goal) as u32, core::ptr::null_mut::<u32>(), 0u32, $type, 2830u32, $nblocks) }
-};
+    ($idmap:expr, $dir:expr, $mode:expr, $qstr:expr, $goal:expr, $type:expr, $nblocks:expr) => {
+        unsafe {
+            __ext4_new_inode(
+                $idmap,
+                core::ptr::null_mut::<jbd2_journal_handle>(),
+                $dir,
+                $mode,
+                $qstr,
+                ($goal) as u32,
+                core::ptr::null_mut::<u32>(),
+                0u32,
+                $type,
+                3016u32,
+                $nblocks,
+            )
+        }
+    };
 }
 
 macro_rules! ext4_read_dirblock {
-($inode:expr, $block:expr, $type:expr) => {
-__ext4_read_dirblock($inode, ($block) as u32, ($type) as u32, c"ext4_empty_dir".as_ptr() as *const u8, 3087u32)
-};
+    ($inode:expr, $block:expr, $type:expr) => {
+        __ext4_read_dirblock(
+            $inode,
+            $block,
+            ($type) as u32,
+            c"htree_dirblock_to_tree".as_ptr() as *const u8,
+            1051u32,
+        )
+    };
 }
 
 macro_rules! ext4_read_dirblock__2 {
-($inode:expr, $block:expr, $type:expr) => {
-__ext4_read_dirblock($inode, ($block) as u32, ($type) as u32, c"dx_probe".as_ptr() as *const u8, 791u32)
-};
+    ($inode:expr, $block:expr, $type:expr) => {
+        __ext4_read_dirblock(
+            $inode,
+            $block,
+            ($type) as u32,
+            c"ext4_dx_find_entry".as_ptr() as *const u8,
+            1728u32,
+        )
+    };
 }
 
 macro_rules! ext4_read_dirblock__3 {
-($inode:expr, $block:expr, $type:expr) => {
-__ext4_read_dirblock($inode, $block, ($type) as u32, c"ext4_empty_dir".as_ptr() as *const u8, 3116u32)
-};
+    ($inode:expr, $block:expr, $type:expr) => {
+        __ext4_read_dirblock(
+            $inode,
+            ($block) as u32,
+            ($type) as u32,
+            c"ext4_empty_dir".as_ptr() as *const u8,
+            3087u32,
+        )
+    };
 }
 
 macro_rules! ext4_read_dirblock__4 {
-($inode:expr, $block:expr, $type:expr) => {
-__ext4_read_dirblock($inode, $block, ($type) as u32, c"dx_probe".as_ptr() as *const u8, 910u32)
-};
+    ($inode:expr, $block:expr, $type:expr) => {
+        __ext4_read_dirblock(
+            $inode,
+            $block,
+            ($type) as u32,
+            c"__ext4_add_entry".as_ptr() as *const u8,
+            2414u32,
+        )
+    };
 }
 
 macro_rules! ext4_read_dirblock__5 {
-($inode:expr, $block:expr, $type:expr) => {
-__ext4_read_dirblock($inode, ($block) as u32, ($type) as u32, c"ext4_get_first_dir_block".as_ptr() as *const u8, 3539u32)
-};
+    ($inode:expr, $block:expr, $type:expr) => {
+        __ext4_read_dirblock(
+            $inode,
+            $block,
+            ($type) as u32,
+            c"ext4_empty_dir".as_ptr() as *const u8,
+            3116u32,
+        )
+    };
 }
 
 macro_rules! ext4_read_dirblock__6 {
-($inode:expr, $block:expr, $type:expr) => {
-__ext4_read_dirblock($inode, $block, ($type) as u32, c"__ext4_add_entry".as_ptr() as *const u8, 2414u32)
-};
+    ($inode:expr, $block:expr, $type:expr) => {
+        __ext4_read_dirblock(
+            $inode,
+            ($block) as u32,
+            ($type) as u32,
+            c"dx_probe".as_ptr() as *const u8,
+            791u32,
+        )
+    };
 }
 
 macro_rules! ext4_read_dirblock__7 {
-($inode:expr, $block:expr, $type:expr) => {
-__ext4_read_dirblock($inode, $block, ($type) as u32, c"ext4_htree_next_block".as_ptr() as *const u8, 1021u32)
-};
+    ($inode:expr, $block:expr, $type:expr) => {
+        __ext4_read_dirblock(
+            $inode,
+            $block,
+            ($type) as u32,
+            c"ext4_htree_next_block".as_ptr() as *const u8,
+            1021u32,
+        )
+    };
 }
 
 macro_rules! ext4_read_dirblock__8 {
-($inode:expr, $block:expr, $type:expr) => {
-__ext4_read_dirblock($inode, $block, ($type) as u32, c"ext4_dx_find_entry".as_ptr() as *const u8, 1728u32)
-};
+    ($inode:expr, $block:expr, $type:expr) => {
+        __ext4_read_dirblock(
+            $inode,
+            $block,
+            ($type) as u32,
+            c"ext4_dx_add_entry".as_ptr() as *const u8,
+            2493u32,
+        )
+    };
 }
 
 macro_rules! ext4_read_dirblock__9 {
-($inode:expr, $block:expr, $type:expr) => {
-__ext4_read_dirblock($inode, $block, ($type) as u32, c"ext4_dx_add_entry".as_ptr() as *const u8, 2493u32)
-};
+    ($inode:expr, $block:expr, $type:expr) => {
+        __ext4_read_dirblock(
+            $inode,
+            ($block) as u32,
+            ($type) as u32,
+            c"ext4_get_first_dir_block".as_ptr() as *const u8,
+            3539u32,
+        )
+    };
 }
 
 macro_rules! ext4_read_dirblock__10 {
-($inode:expr, $block:expr, $type:expr) => {
-__ext4_read_dirblock($inode, $block, ($type) as u32, c"htree_dirblock_to_tree".as_ptr() as *const u8, 1051u32)
-};
+    ($inode:expr, $block:expr, $type:expr) => {
+        __ext4_read_dirblock(
+            $inode,
+            $block,
+            ($type) as u32,
+            c"dx_probe".as_ptr() as *const u8,
+            910u32,
+        )
+    };
 }
 
-macro_rules! ext4_std_error__7 {
-($sb:expr, $errno:expr) => {
-loop {
-if ($errno) != 0 {
-unsafe { __ext4_std_error($sb, c"make_indexed_dir".as_ptr() as *const u8, 2237u32, $errno) };
-}
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! ext4_std_error__19 {
-($sb:expr, $errno:expr) => {
-loop {
-if ($errno) != 0 {
-unsafe { __ext4_std_error($sb, c"add_dirent_to_buf".as_ptr() as *const u8, 2157u32, $errno) };
-}
-if true {
-break;
-}
-}
-};
+macro_rules! ext4_std_error {
+    ($sb:expr, $errno:expr) => {
+        if ($errno) != 0 {
+            unsafe {
+                __ext4_std_error(
+                    $sb,
+                    c"add_dirent_to_buf".as_ptr() as *const u8,
+                    2157u32,
+                    $errno,
+                )
+            };
+        }
+    };
 }
 
-macro_rules! ext4_std_error__20 {
-($sb:expr, $errno:expr) => {
-loop {
-if ($errno) != 0 {
-unsafe { __ext4_std_error($sb, c"ext4_append".as_ptr() as *const u8, 100u32, $errno) };
+macro_rules! ext4_std_error__2 {
+    ($sb:expr, $errno:expr) => {
+        if ($errno) != 0 {
+            unsafe {
+                __ext4_std_error(
+                    $sb,
+                    c"ext4_setent".as_ptr() as *const u8,
+                    3663u32,
+                    $errno,
+                )
+            };
+        }
+    };
 }
-if true {
-break;
+
+macro_rules! ext4_std_error__5 {
+    ($sb:expr, $errno:expr) => {
+        if ($errno) != 0 {
+            unsafe {
+                __ext4_std_error(
+                    $sb,
+                    c"add_dirent_to_buf".as_ptr() as *const u8,
+                    2132u32,
+                    $errno,
+                )
+            };
+        }
+    };
 }
+
+macro_rules! ext4_std_error__10 {
+    ($sb:expr, $errno:expr) => {
+        if ($errno) != 0 {
+            unsafe {
+                __ext4_std_error(
+                    $sb,
+                    c"ext4_resetent".as_ptr() as *const u8,
+                    3688u32,
+                    $errno,
+                )
+            };
+        }
+    };
 }
-};
+
+macro_rules! ext4_std_error__11 {
+    ($sb:expr, $errno:expr) => {
+        if ($errno) != 0 {
+            unsafe {
+                __ext4_std_error($sb, c"do_split".as_ptr() as *const u8, 2029u32, $errno)
+            };
+        }
+    };
+}
+
+macro_rules! ext4_std_error__21 {
+    ($sb:expr, $errno:expr) => {
+        if ($errno) != 0 {
+            unsafe {
+                __ext4_std_error(
+                    $sb,
+                    c"ext4_rename_dir_finish".as_ptr() as *const u8,
+                    3637u32,
+                    $errno,
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ext4_std_error__22 {
-($sb:expr, $errno:expr) => {
-loop {
-if ($errno) != 0 {
-unsafe { __ext4_std_error($sb, c"ext4_setent".as_ptr() as *const u8, 3663u32, $errno) };
-}
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! ext4_std_error__26 {
-($sb:expr, $errno:expr) => {
-loop {
-if ($errno) != 0 {
-unsafe { __ext4_std_error($sb, c"ext4_delete_entry".as_ptr() as *const u8, 2746u32, $errno) };
-}
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! ext4_std_error__38 {
-($sb:expr, $errno:expr) => {
-loop {
-if ($errno) != 0 {
-unsafe { __ext4_std_error($sb, c"do_split".as_ptr() as *const u8, 2029u32, $errno) };
-}
-if true {
-break;
-}
-}
-};
+    ($sb:expr, $errno:expr) => {
+        if ($errno) != 0 {
+            unsafe {
+                __ext4_std_error(
+                    $sb,
+                    c"ext4_append".as_ptr() as *const u8,
+                    100u32,
+                    $errno,
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ext4_std_error__39 {
-($sb:expr, $errno:expr) => {
-loop {
-if ($errno) != 0 {
-unsafe { __ext4_std_error($sb, c"ext4_resetent".as_ptr() as *const u8, 3688u32, $errno) };
-}
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! ext4_std_error__44 {
-($sb:expr, $errno:expr) => {
-loop {
-if ($errno) != 0 {
-unsafe { __ext4_std_error($sb, c"add_dirent_to_buf".as_ptr() as *const u8, 2132u32, $errno) };
-}
-if true {
-break;
-}
-}
-};
+    ($sb:expr, $errno:expr) => {
+        if ($errno) != 0 {
+            unsafe {
+                __ext4_std_error(
+                    $sb,
+                    c"ext4_delete_entry".as_ptr() as *const u8,
+                    2746u32,
+                    $errno,
+                )
+            };
+        }
+    };
 }
 
-macro_rules! ext4_std_error__47 {
-($sb:expr, $errno:expr) => {
-loop {
-if ($errno) != 0 {
-unsafe { __ext4_std_error($sb, c"ext4_dx_add_entry".as_ptr() as *const u8, 2643u32, $errno) };
-}
-if true {
-break;
-}
-}
-};
+macro_rules! ext4_std_error__46 {
+    ($sb:expr, $errno:expr) => {
+        if ($errno) != 0 {
+            unsafe {
+                __ext4_std_error(
+                    $sb,
+                    c"ext4_dx_add_entry".as_ptr() as *const u8,
+                    2643u32,
+                    $errno,
+                )
+            };
+        }
+    };
 }
 
-macro_rules! ext4_std_error__51 {
-($sb:expr, $errno:expr) => {
-loop {
-if ($errno) != 0 {
-unsafe { __ext4_std_error($sb, c"ext4_rename_dir_finish".as_ptr() as *const u8, 3637u32, $errno) };
+macro_rules! ext4_std_error__50 {
+    ($sb:expr, $errno:expr) => {
+        if ($errno) != 0 {
+            unsafe {
+                __ext4_std_error(
+                    $sb,
+                    c"make_indexed_dir".as_ptr() as *const u8,
+                    2237u32,
+                    $errno,
+                )
+            };
+        }
+    };
 }
-if true {
-break;
+
+macro_rules! ext4_warning__30 {
+    ($sb:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning(
+                $sb,
+                c"ext4_lookup".as_ptr() as *const u8,
+                1799u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
 }
+
+macro_rules! ext4_warning__31 {
+    ($sb:expr, $fmt:expr) => {
+        unsafe {
+            __ext4_warning(
+                $sb,
+                c"dx_probe".as_ptr() as *const u8,
+                849u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
 }
-};
+
+macro_rules! ext4_warning__36 {
+    ($sb:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning(
+                $sb,
+                c"ext4_dx_add_entry".as_ptr() as *const u8,
+                2537u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning__44 {
+    ($sb:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning(
+                $sb,
+                c"dx_probe".as_ptr() as *const u8,
+                846u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning__46 {
+    ($sb:expr, $fmt:expr) => {
+        unsafe {
+            __ext4_warning(
+                $sb,
+                c"ext4_dx_add_entry".as_ptr() as *const u8,
+                2541u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__2 {
+    ($inode:expr, $fmt:expr) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"dx_probe".as_ptr() as *const u8,
+                813u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__3 {
+    ($inode:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"dx_probe".as_ptr() as *const u8,
+                922u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__4 {
+    ($inode:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"ext4_rename_delete".as_ptr() as *const u8,
+                3741u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__5 {
+    ($inode:expr, $fmt:expr) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"ext4_empty_dir".as_ptr() as *const u8,
+                3106u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__9 {
+    ($inode:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"dx_probe".as_ptr() as *const u8,
+                837u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__12 {
+    ($inode:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"dx_probe".as_ptr() as *const u8,
+                801u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__15 {
+    ($inode:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"__ext4_unlink".as_ptr() as *const u8,
+                3285u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__16 {
+    ($inode:expr, $fmt:expr) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"dx_probe".as_ptr() as *const u8,
+                807u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__21 {
+    ($inode:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"ext4_rmdir".as_ptr() as *const u8,
+                3194u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__22 {
+    ($inode:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"ext4_dx_find_entry".as_ptr() as *const u8,
+                1748u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__26 {
+    ($inode:expr, $fmt:expr) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"ext4_empty_dir".as_ptr() as *const u8,
+                3096u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__29 {
+    ($inode:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"dx_probe".as_ptr() as *const u8,
+                902u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__30 {
+    ($inode:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"dx_probe".as_ptr() as *const u8,
+                861u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__35 {
+    ($inode:expr, $fmt:expr) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"dx_probe".as_ptr() as *const u8,
+                934u32,
+                ($fmt) as *const u8,
+            )
+        };
+    };
+}
+
+macro_rules! ext4_warning_inode__37 {
+    ($inode:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            __ext4_warning_inode(
+                ($inode) as *const inode,
+                c"dx_probe".as_ptr() as *const u8,
+                873u32,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
 }
 
 macro_rules! fname_len {
-($p:expr) => {
-unsafe { (*$p).disk_name.len }
-};
+    ($p:expr) => {
+        unsafe { (*$p).disk_name.len }
+    };
 }
 
 macro_rules! fname_name {
-($p:expr) => {
-unsafe { (*$p).disk_name.name }
-};
+    ($p:expr) => {
+        unsafe { (*$p).disk_name.name }
+    };
 }
 
 macro_rules! is_dx {
-($dir:expr) => {
-{
-let __v: bool = ext4_has_feature_dir_index(unsafe { (*$dir).i_sb }) && ext4_test_inode_flag($dir, 12i32) != 0;
-__v
-}
-};
+    ($dir:expr) => {
+        {
+            let __v: bool = if ext4_has_feature_dir_index(unsafe { (*$dir).i_sb }) {
+                ext4_test_inode_flag($dir, EXT4_INODE_INDEX as i32) != 0
+            } else {
+                false
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! might_sleep {
-() => {
-loop {
-might_resched();
-if true {
-break;
-}
-}
-};
+    () => {
+        might_resched();
+    };
 }
 
 macro_rules! offsetof {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, vfs_inode) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, vfs_inode) as u64
+    };
 }
 
-macro_rules! offsetof__45 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, dt_checksum) as u64
-};
+macro_rules! offsetof__46 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, dt_checksum) as u64
+    };
 }
 
-macro_rules! offsetof__17 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, name_len) as u64
-};
+macro_rules! offsetof__19 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, name_len) as u64
+    };
 }
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
+const small_cpumask_bits: u32 = 64i32 as u32;
 
 macro_rules! smp_mb__before_atomic {
-() => {
-loop {
-kcsan_mb!();
-__smp_mb__before_atomic!();
-if true {
-break;
-}
-}
-};
+    () => {
+        kcsan_mb!();
+        __smp_mb__before_atomic!();
+    };
 }
 
 macro_rules! static_branch_unlikely {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const1(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const1(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
 
 macro_rules! static_branch_unlikely__2 {
-($x:expr) => {
-{
-let mut __v: i64;
-let mut __v2: bool = false;
-__v2 = arch_static_branch__const2(unsafe { core::ptr::addr_of_mut!((*$x).key) }, false);
-__v = __v2 as i64;
-__v
-}
-};
+    ($x:expr) => {
+        {
+            let mut __v: i64;
+            let mut branch: bool = false;
+            branch = arch_static_branch__const2(
+                unsafe { core::ptr::addr_of_mut!((*$x).key) },
+                0i32 != 0i32,
+            );
+            __v = !(!branch) as i64;
+            __v
+        }
+    };
 }
 
 /// swap - swap values of @a and @b
 /// @a: first value
 /// @b: second value
 macro_rules! swap {
-($a:expr, $b:expr) => {
-loop {
-let __tmp: *mut buffer_head = unsafe { $a };
-unsafe {
-$a = $b;
-}
-$b = __tmp;
-if true {
-break;
-}
-}
-};
+    ($a:expr, $b:expr) => {
+        let __tmp: dx_map_entry = $a;
+        $a = $b;
+        $b = __tmp;
+    };
 }
 
 /// swap - swap values of @a and @b
 /// @a: first value
 /// @b: second value
 macro_rules! swap__2 {
-($a:expr, $b:expr) => {
-loop {
-let __tmp: dx_map_entry = unsafe { $a };
-unsafe {
-$a = $b;
-}
-unsafe {
-$b = __tmp;
-}
-if true {
-break;
-}
-}
-};
+    ($a:expr, $b:expr) => {
+        let __tmp: *mut buffer_head = $a;
+        $a = $b;
+        $b = __tmp;
+    };
 }
 
 macro_rules! task_thread_info {
-($task:expr) => {
-unsafe { core::ptr::addr_of_mut!((*$task).thread_info) }
-};
-}
-
-macro_rules! test_bit__6 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_a39e427d3b6c2df4($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
-}
-
-macro_rules! test_bit__5 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if false && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
-}
-
-macro_rules! test_bit__4 {
-($nr:expr, $addr:expr) => {
-{
-let __v: bool = (unsafe { __slate_intrinsic_a39e427d3b6c2df4($nr) }) && false && (($addr) as u64) != 0;
-let __v2: i32 = if __v && false {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v2
-}
-};
+    ($task:expr) => {
+        unsafe { core::ptr::addr_of_mut!((*$task).thread_info) }
+    };
 }
 
 macro_rules! test_bit__3 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
+    ($nr:expr, $addr:expr) => {
+        bitop__2!($nr, $addr)
+    };
 }
-};
+
+macro_rules! test_bit__4 {
+    ($nr:expr, $addr:expr) => {
+        bitop!($nr, $addr)
+    };
 }
 
 macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: bool = true && false && (($addr) as u64) != 0;
-let __v2: i32 = if __v && false {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v2
+    ($nr:expr, $addr:expr) => {
+        bitop__5!($nr, $addr)
+    };
 }
-};
+
+macro_rules! test_bit__5 {
+    ($nr:expr, $addr:expr) => {
+        bitop__4!($nr, $addr)
+    };
+}
+
+macro_rules! test_bit__7 {
+    ($nr:expr, $addr:expr) => {
+        bitop__7!($nr, $addr)
+    };
 }
 
 macro_rules! test_bit__2 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__3!($nr, $addr)
+    };
 }
 
 macro_rules! test_bit_acquire {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*$addr) } {
-generic_test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit_acquire(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
+    ($nr:expr, $addr:expr) => {
+        bitop__6!($nr, $addr)
+    };
 }
-};
+
+macro_rules! test_opt2 {
+    ($sb:expr) => {
+        (unsafe { (*EXT4_SB($sb)).s_mount_opt2 })
+            & (EXT4_MOUNT2_JOURNAL_FAST_COMMIT as u32)
+    };
+}
+
+macro_rules! test_opt__18 {
+    ($sb:expr) => {
+        (unsafe { (*EXT4_SB($sb)).s_mount_opt }) & (EXT4_MOUNT_NO_AUTO_DA_ALLOC as u32)
+    };
+}
+
+macro_rules! test_opt__4 {
+    ($sb:expr) => {
+        (unsafe { (*EXT4_SB($sb)).s_mount_opt }) & (EXT4_MOUNT_QUOTA as u32)
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! warn_no_space_for_csum {
-($inode:expr) => {
-__warn_no_space_for_csum($inode, c"ext4_dirblock_csum_set".as_ptr() as *const u8, 396u32);
-};
+    ($inode:expr) => {
+        __warn_no_space_for_csum(
+            $inode,
+            c"ext4_dirblock_csum_verify".as_ptr() as *const u8,
+            375u32,
+        );
+    };
 }
 
 macro_rules! warn_no_space_for_csum__2 {
-($inode:expr) => {
-__warn_no_space_for_csum($inode, c"ext4_dirblock_csum_verify".as_ptr() as *const u8, 375u32);
-};
+    ($inode:expr) => {
+        __warn_no_space_for_csum(
+            $inode,
+            c"ext4_dx_csum_verify".as_ptr() as *const u8,
+            477u32,
+        );
+    };
 }
 
 macro_rules! warn_no_space_for_csum__3 {
-($inode:expr) => {
-__warn_no_space_for_csum($inode, c"ext4_dx_csum_set".as_ptr() as *const u8, 506u32);
-};
+    ($inode:expr) => {
+        __warn_no_space_for_csum(
+            $inode,
+            c"ext4_dirblock_csum_set".as_ptr() as *const u8,
+            396u32,
+        );
+    };
 }
 
 macro_rules! warn_no_space_for_csum__4 {
-($inode:expr) => {
-__warn_no_space_for_csum($inode, c"ext4_dx_csum_verify".as_ptr() as *const u8, 477u32);
-};
+    ($inode:expr) => {
+        __warn_no_space_for_csum(
+            $inode,
+            c"ext4_dx_csum_set".as_ptr() as *const u8,
+            506u32,
+        );
+    };
 }
 
 unsafe extern "C" {
     static mut __SCK__WARN_trap: static_call_key;
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut this_cpu_off: u64;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut __SCK__might_resched: static_call_key;
     static mut __cpu_online_mask: cpumask;
     static mut cpu_number: i32;
     static mut __SCK__cond_resched: static_call_key;
     static mut sighand_cachep: *mut kmem_cache;
-    static mut dotdot_name: qstr;
-    static mut dquot_operations: dquot_operations;
-    static mut ext4_dir_operations: file_operations;
-    static mut ext4_file_inode_operations: inode_operations;
-    static mut ext4_file_operations: file_operations;
-    static mut ext4_encrypted_symlink_inode_operations: inode_operations;
-    static mut ext4_symlink_inode_operations: inode_operations;
-    static mut ext4_fast_symlink_inode_operations: inode_operations;
+    static dotdot_name: qstr;
+    static dquot_operations: dquot_operations;
+    static ext4_dir_operations: file_operations;
+    static ext4_file_inode_operations: inode_operations;
+    static ext4_file_operations: file_operations;
+    static ext4_encrypted_symlink_inode_operations: inode_operations;
+    static ext4_symlink_inode_operations: inode_operations;
+    static ext4_fast_symlink_inode_operations: inode_operations;
     static mut tracepoint_srcu: srcu_struct;
     static mut __SCK__tp_func_ext4_unlink_enter: static_call_key;
     static mut __tracepoint_ext4_unlink_enter: tracepoint;
@@ -3544,7 +5216,11 @@ unsafe extern "C" {
     fn set_nlink(arg0: *mut inode, arg1: u32);
     fn ihold(arg0: *mut inode);
     fn iput(arg0: *mut inode);
-    fn finish_open(arg0: *mut file, arg1: *mut dentry, arg2: Option<unsafe extern "C" fn(*mut inode, *mut file) -> i32>) -> i32;
+    fn finish_open(
+        arg0: *mut file,
+        arg1: *mut dentry,
+        arg2: Option<unsafe extern "C" fn(*mut inode, *mut file) -> i32>,
+    ) -> i32;
     fn init_special_inode(arg0: *mut inode, arg1: u16, arg2: u32);
     fn unlock_new_inode(arg0: *mut inode);
     fn cache_get_priv_group(arg0: *mut cacheinfo) -> *const attribute_group;
@@ -3555,55 +5231,244 @@ unsafe extern "C" {
     fn crc32c(arg0: u32, arg1: *const (), arg2: u64) -> u32;
     fn __builtin_unreachable();
     fn ext4_should_retry_alloc(arg0: *mut super_block, arg1: *mut i32) -> i32;
-    fn __ext4_check_dir_entry(arg0: *const u8, arg1: u32, arg2: *mut inode, arg3: *mut file, arg4: *mut ext4_dir_entry_2, arg5: *mut buffer_head, arg6: *mut u8, arg7: i32, arg8: u32) -> i32;
-    fn ext4_htree_store_dirent(arg0: *mut file, arg1: u32, arg2: u32, arg3: *mut ext4_dir_entry_2, arg4: *mut fscrypt_str) -> i32;
-    fn ext4fs_dirhash(arg0: *const inode, arg1: *const u8, arg2: i32, arg3: *mut dx_hash_info) -> i32;
-    fn __ext4_new_inode(arg0: *mut mnt_idmap, arg1: *mut jbd2_journal_handle, arg2: *mut inode, arg3: u16, arg4: *const qstr, arg5: u32, arg6: *mut u32, arg7: u32, arg8: i32, arg9: u32, arg10: i32) -> *mut inode;
-    fn __ext4_fc_track_unlink(arg0: *mut jbd2_journal_handle, arg1: *mut inode, arg2: *mut dentry);
-    fn __ext4_fc_track_link(arg0: *mut jbd2_journal_handle, arg1: *mut inode, arg2: *mut dentry);
+    fn __ext4_check_dir_entry(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut inode,
+        arg3: *mut file,
+        arg4: *mut ext4_dir_entry_2,
+        arg5: *mut buffer_head,
+        arg6: *mut u8,
+        arg7: i32,
+        arg8: u32,
+    ) -> i32;
+    fn ext4_htree_store_dirent(
+        arg0: *mut file,
+        arg1: u32,
+        arg2: u32,
+        arg3: *mut ext4_dir_entry_2,
+        arg4: *mut fscrypt_str,
+    ) -> i32;
+    fn ext4fs_dirhash(
+        arg0: *const inode,
+        arg1: *const u8,
+        arg2: i32,
+        arg3: *mut dx_hash_info,
+    ) -> i32;
+    fn __ext4_new_inode(
+        arg0: *mut mnt_idmap,
+        arg1: *mut jbd2_journal_handle,
+        arg2: *mut inode,
+        arg3: u16,
+        arg4: *const qstr,
+        arg5: u32,
+        arg6: *mut u32,
+        arg7: u32,
+        arg8: i32,
+        arg9: u32,
+        arg10: i32,
+    ) -> *mut inode;
+    fn __ext4_fc_track_unlink(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut inode,
+        arg2: *mut dentry,
+    );
+    fn __ext4_fc_track_link(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut inode,
+        arg2: *mut dentry,
+    );
     fn ext4_fc_track_unlink(arg0: *mut jbd2_journal_handle, arg1: *mut dentry);
-    fn ext4_fc_track_link(arg0: *mut jbd2_journal_handle, arg1: *mut inode, arg2: *mut dentry);
-    fn __ext4_fc_track_create(arg0: *mut jbd2_journal_handle, arg1: *mut inode, arg2: *mut dentry);
+    fn ext4_fc_track_link(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut inode,
+        arg2: *mut dentry,
+    );
+    fn __ext4_fc_track_create(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut inode,
+        arg2: *mut dentry,
+    );
     fn ext4_fc_track_create(arg0: *mut jbd2_journal_handle, arg1: *mut dentry);
-    fn ext4_fc_mark_ineligible(arg0: *mut super_block, arg1: i32, arg2: *mut jbd2_journal_handle);
-    fn ext4_bread(arg0: *mut jbd2_journal_handle, arg1: *mut inode, arg2: u32, arg3: i32) -> *mut buffer_head;
-    fn ext4_bread_batch(arg0: *mut inode, arg1: u32, arg2: i32, arg3: bool, arg4: *mut *mut buffer_head) -> i32;
-    fn __ext4_iget(arg0: *mut super_block, arg1: u64, arg2: u32, arg3: *const u8, arg4: u32) -> *mut inode;
+    fn ext4_fc_mark_ineligible(
+        arg0: *mut super_block,
+        arg1: i32,
+        arg2: *mut jbd2_journal_handle,
+    );
+    fn ext4_bread(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut inode,
+        arg2: u32,
+        arg3: i32,
+    ) -> *mut buffer_head;
+    fn ext4_bread_batch(
+        arg0: *mut inode,
+        arg1: u32,
+        arg2: i32,
+        arg3: bool,
+        arg4: *mut *mut buffer_head,
+    ) -> i32;
+    fn __ext4_iget(
+        arg0: *mut super_block,
+        arg1: u64,
+        arg2: u32,
+        arg3: *const u8,
+        arg4: u32,
+    ) -> *mut inode;
     fn ext4_setattr(arg0: *mut mnt_idmap, arg1: *mut dentry, arg2: *mut iattr) -> i32;
-    fn ext4_getattr(arg0: *mut mnt_idmap, arg1: *const path, arg2: *mut kstat, arg3: u32, arg4: u32) -> i32;
+    fn ext4_getattr(
+        arg0: *mut mnt_idmap,
+        arg1: *const path,
+        arg2: *mut kstat,
+        arg3: u32,
+        arg4: u32,
+    ) -> i32;
     fn ext4_alloc_da_blocks(arg0: *mut inode) -> i32;
     fn ext4_set_aops(arg0: *mut inode);
-    fn ext4_fileattr_set(arg0: *mut mnt_idmap, arg1: *mut dentry, arg2: *mut file_kattr) -> i32;
+    fn ext4_fileattr_set(
+        arg0: *mut mnt_idmap,
+        arg1: *mut dentry,
+        arg2: *mut file_kattr,
+    ) -> i32;
     fn ext4_fileattr_get(arg0: *mut dentry, arg1: *mut file_kattr) -> i32;
-    fn __ext4_error_inode(arg0: *mut inode, arg1: *const u8, arg2: u32, arg3: u64, arg4: i32, arg5: *const u8, ...);
+    fn __ext4_error_inode(
+        arg0: *mut inode,
+        arg1: *const u8,
+        arg2: u32,
+        arg3: u64,
+        arg4: i32,
+        arg5: *const u8,
+        ...
+    );
     fn __ext4_std_error(arg0: *mut super_block, arg1: *const u8, arg2: u32, arg3: i32);
-    fn __ext4_warning(arg0: *mut super_block, arg1: *const u8, arg2: u32, arg3: *const u8, ...);
-    fn __ext4_warning_inode(arg0: *const inode, arg1: *const u8, arg2: u32, arg3: *const u8, ...);
+    fn __ext4_warning(
+        arg0: *mut super_block,
+        arg1: *const u8,
+        arg2: u32,
+        arg3: *const u8,
+        ...
+    );
+    fn __ext4_warning_inode(
+        arg0: *const inode,
+        arg1: *const u8,
+        arg2: u32,
+        arg3: *const u8,
+        ...
+    );
     fn ext4_update_final_de(arg0: *mut (), arg1: i32, arg2: i32);
-    fn ext4_try_add_inline_entry(arg0: *mut jbd2_journal_handle, arg1: *mut ext4_filename, arg2: *mut inode, arg3: *mut inode) -> i32;
-    fn ext4_try_create_inline_dir(arg0: *mut jbd2_journal_handle, arg1: *mut inode, arg2: *mut inode) -> i32;
-    fn ext4_inlinedir_to_tree(arg0: *mut file, arg1: *mut inode, arg2: u32, arg3: *mut dx_hash_info, arg4: u32, arg5: u32, arg6: *mut i32) -> i32;
-    fn ext4_find_inline_entry(arg0: *mut inode, arg1: *mut ext4_filename, arg2: *mut *mut ext4_dir_entry_2, arg3: *mut i32) -> *mut buffer_head;
-    fn ext4_delete_inline_entry(arg0: *mut jbd2_journal_handle, arg1: *mut inode, arg2: *mut ext4_dir_entry_2, arg3: *mut buffer_head, arg4: *mut i32) -> i32;
+    fn ext4_try_add_inline_entry(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut ext4_filename,
+        arg2: *mut inode,
+        arg3: *mut inode,
+    ) -> i32;
+    fn ext4_try_create_inline_dir(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut inode,
+        arg2: *mut inode,
+    ) -> i32;
+    fn ext4_inlinedir_to_tree(
+        arg0: *mut file,
+        arg1: *mut inode,
+        arg2: u32,
+        arg3: *mut dx_hash_info,
+        arg4: u32,
+        arg5: u32,
+        arg6: *mut i32,
+    ) -> i32;
+    fn ext4_find_inline_entry(
+        arg0: *mut inode,
+        arg1: *mut ext4_filename,
+        arg2: *mut *mut ext4_dir_entry_2,
+        arg3: *mut i32,
+    ) -> *mut buffer_head;
+    fn ext4_delete_inline_entry(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut inode,
+        arg2: *mut ext4_dir_entry_2,
+        arg3: *mut buffer_head,
+        arg4: *mut i32,
+    ) -> i32;
     fn empty_inline_dir(arg0: *mut inode, arg1: *mut i32) -> bool;
-    fn ext4_get_first_inline_block(arg0: *mut inode, arg1: *mut *mut ext4_dir_entry_2, arg2: *mut i32) -> *mut buffer_head;
-    fn ext4_map_blocks(arg0: *mut jbd2_journal_handle, arg1: *mut inode, arg2: *mut ext4_map_blocks, arg3: i32) -> i32;
-    fn ext4_fiemap(arg0: *mut inode, arg1: *mut fiemap_extent_info, arg2: u64, arg3: u64) -> i32;
+    fn ext4_get_first_inline_block(
+        arg0: *mut inode,
+        arg1: *mut *mut ext4_dir_entry_2,
+        arg2: *mut i32,
+    ) -> *mut buffer_head;
+    fn ext4_map_blocks(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut inode,
+        arg2: *mut ext4_map_blocks,
+        arg3: i32,
+    ) -> i32;
+    fn ext4_fiemap(
+        arg0: *mut inode,
+        arg1: *mut fiemap_extent_info,
+        arg2: u64,
+        arg3: u64,
+    ) -> i32;
     fn ext4_orphan_add(arg0: *mut jbd2_journal_handle, arg1: *mut inode) -> i32;
     fn ext4_orphan_del(arg0: *mut jbd2_journal_handle, arg1: *mut inode) -> i32;
-    fn __ext4_mark_inode_dirty(arg0: *mut jbd2_journal_handle, arg1: *mut inode, arg2: *const u8, arg3: u32) -> i32;
-    fn __ext4_journal_get_write_access(arg0: *const u8, arg1: u32, arg2: *mut jbd2_journal_handle, arg3: *mut super_block, arg4: *mut buffer_head, arg5: u32) -> i32;
-    fn __ext4_handle_dirty_metadata(arg0: *const u8, arg1: u32, arg2: *mut jbd2_journal_handle, arg3: *mut inode, arg4: *mut buffer_head) -> i32;
-    fn __ext4_journal_start_sb(arg0: *mut inode, arg1: *mut super_block, arg2: u32, arg3: i32, arg4: i32, arg5: i32, arg6: i32) -> *mut jbd2_journal_handle;
-    fn __ext4_journal_stop(arg0: *const u8, arg1: u32, arg2: *mut jbd2_journal_handle) -> i32;
+    fn __ext4_mark_inode_dirty(
+        arg0: *mut jbd2_journal_handle,
+        arg1: *mut inode,
+        arg2: *const u8,
+        arg3: u32,
+    ) -> i32;
+    fn __ext4_journal_get_write_access(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut jbd2_journal_handle,
+        arg3: *mut super_block,
+        arg4: *mut buffer_head,
+        arg5: u32,
+    ) -> i32;
+    fn __ext4_handle_dirty_metadata(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut jbd2_journal_handle,
+        arg3: *mut inode,
+        arg4: *mut buffer_head,
+    ) -> i32;
+    fn __ext4_journal_start_sb(
+        arg0: *mut inode,
+        arg1: *mut super_block,
+        arg2: u32,
+        arg3: i32,
+        arg4: i32,
+        arg5: i32,
+        arg6: i32,
+    ) -> *mut jbd2_journal_handle;
+    fn __ext4_journal_stop(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut jbd2_journal_handle,
+    ) -> i32;
     fn ext4_listxattr(arg0: *mut dentry, arg1: *mut u8, arg2: u64) -> i64;
     fn ext4_get_acl(arg0: *mut inode, arg1: i32, arg2: bool) -> *mut posix_acl;
-    fn ext4_set_acl(arg0: *mut mnt_idmap, arg1: *mut dentry, arg2: *mut posix_acl, arg3: i32) -> i32;
-    fn __traceiter_ext4_unlink_enter(arg0: *mut (), arg1: *mut inode, arg2: *mut dentry) -> i32;
-    fn __SCT__tp_func_ext4_unlink_enter(arg0: *mut (), arg1: *mut inode, arg2: *mut dentry) -> i32;
+    fn ext4_set_acl(
+        arg0: *mut mnt_idmap,
+        arg1: *mut dentry,
+        arg2: *mut posix_acl,
+        arg3: i32,
+    ) -> i32;
+    fn __traceiter_ext4_unlink_enter(
+        arg0: *mut (),
+        arg1: *mut inode,
+        arg2: *mut dentry,
+    ) -> i32;
+    fn __SCT__tp_func_ext4_unlink_enter(
+        arg0: *mut (),
+        arg1: *mut inode,
+        arg2: *mut dentry,
+    ) -> i32;
     fn __compiletime_assert_1060();
     fn __traceiter_ext4_unlink_exit(arg0: *mut (), arg1: *mut dentry, arg2: i32) -> i32;
-    fn __SCT__tp_func_ext4_unlink_exit(arg0: *mut (), arg1: *mut dentry, arg2: i32) -> i32;
+    fn __SCT__tp_func_ext4_unlink_exit(
+        arg0: *mut (),
+        arg1: *mut dentry,
+        arg2: i32,
+    ) -> i32;
     fn __compiletime_assert_1067();
     fn __compiletime_assert_1508();
 }
@@ -3625,24 +5490,21 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3651,13 +5513,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3666,7 +5526,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -3674,24 +5533,21 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -3821,7 +5677,6 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
@@ -3829,12 +5684,9 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3842,7 +5694,6 @@ struct static_call_site {
     addr: i32,
     key: i32,
 }
-
 
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
@@ -3854,10 +5705,8 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -3868,13 +5717,11 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -3892,63 +5739,53 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3956,19 +5793,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3980,77 +5815,87 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr__2!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_0() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr__2!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -4060,61 +5905,62 @@ struct range {
     end: u64,
 }
 
-
 #[inline(always)]
 fn generic_test_bit_acquire(nr: u64, addr: *const u64) -> bool {
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mut __v0: u64;
-let mut ___p1: u64 = 0;
-let mut __v1: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(p as *const u64) };
-___p1 = __v1;
-loop {
-if !__native_word__3!() {
-unsafe { __compiletime_assert_2() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-__v0 = ___p1;
-1 & __v0 >> (nr & 63u64) != 0
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mut __v0: u64;
+    let mut __v1: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe { core::ptr::read_volatile(p as *const u64) };
+    let ___p1: u64 = __v1;
+    if !__native_word__3!() {
+        unsafe { __compiletime_assert_2() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    __v0 = ___p1;
+    1 & __v0 >> (nr & (BITS_PER_LONG.wrapping_sub(1) as u64)) != 0
 }
 
 // const_*() definitions provide good compile-time optimizations when
 // the passed arguments can be resolved at compile time.
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
-fn arch_set_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock orb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) ((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_set_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock orb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) 1i32 << (nr & 7i64),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[repr(C, align(16))]
@@ -4123,49 +5969,71 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[inline(always)]
-fn arch_clear_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock andb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) !((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_clear_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock andb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) !(1i32 << (nr & 7i64)),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btrq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 #[inline(always)]
 fn arch_test_bit_acquire(nr: u64, addr: *const u64) -> bool {
-(variable_test_bit(nr as i64, addr) as i32) != 0
+    variable_test_bit(nr as i64, addr)
 }
 
 // __ffs - find first set bit in word
@@ -4177,76 +6045,85 @@ fn arch_test_bit_acquire(nr: u64, addr: *const u64) -> bool {
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
-fn fls64(mut x: u64) -> i32 {
-let mut bitpos: i32 = 1i32.wrapping_neg();
-if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
-return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrq {1:r},{0:r}", inlateout(reg) bitpos as u32 => __t0, in(reg) x as u64, options(pure, nomem, nostack, att_syntax));
-bitpos = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-bitpos.wrapping_add(1)
+fn fls64(x: u64) -> i32 {
+    let mut bitpos: i32 = -1;
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(x) } {
+        return if x != 0 { 64i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRQ won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before.
+    unsafe {
+        core::arch::asm!(
+            "bsrq {1:r},{0:r}",
+            inlateout(reg) bitpos => bitpos,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    bitpos.wrapping_add(1)
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}", const 4 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}",
+                    const 4i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[repr(C)]
@@ -4257,32 +6134,29 @@ union __SlateRecord_jump_label_h_95 {
     next: *mut static_key_mod,
 }
 
-
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_key_mod {
-}
-
+struct static_key_mod {}
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -4293,42 +6167,52 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn set_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_set_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn clear_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_clear_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_clear_bit(nr, addr);
 }
 
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 #[inline(always)]
 fn _test_bit_acquire(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit_acquire(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit_acquire(nr, addr)
 }
 
 #[inline(always)]
 fn __ilog2_u32(n: u32) -> i32 {
-fls(n).wrapping_sub(1)
+    fls(n).wrapping_sub(1)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[inline(always)]
 fn __ilog2_u64(n: u64) -> i32 {
-fls64(n).wrapping_sub(1)
+    fls64(n).wrapping_sub(1)
 }
 
 // ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
@@ -4369,13 +6253,11 @@ struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // 4th level page in 5-level paging case
 // 3rd level page
@@ -4387,9 +6269,8 @@ struct __SlateRecord_pgtable_64_types_h_22 {
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -4411,19 +6292,15 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4432,7 +6309,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4445,7 +6321,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -4455,14 +6330,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4473,14 +6346,12 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 // No need to mask any bits for !PAE
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -4490,10 +6361,9 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits121U0,
 }
 
-
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[repr(C)]
@@ -4502,88 +6372,90 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[inline(always)]
 fn PTR_ERR(ptr: *const ()) -> i64 {
-ptr as i64
+    ptr as i64
 }
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[inline(always)]
 fn IS_ERR_OR_NULL(ptr: *const ()) -> bool {
-unlikely!(ptr.is_null()) != 0 || IS_ERR_VALUE!(ptr as u64) != 0
+    unlikely!(ptr.is_null()) != 0 || IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[inline(always)]
 fn ERR_CAST(ptr: *const ()) -> *mut () {
-// cast away the const
-ptr as *mut ()
+    // cast away the const
+    ptr as *mut ()
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key {
-    enabled: __SlateRecord_types_h_190,
+    enabled: __SlateRecord_types_h_188,
     __slate_anon_1: __SlateRecord_jump_label_h_95,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[inline(always)]
 fn arch_static_branch__const1(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t", sym __tracepoint_ext4_unlink_enter, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t",
+            sym __tracepoint_ext4_unlink_enter,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[inline(always)]
 fn arch_static_branch__const2(key: *mut static_key, branch: bool) -> bool {
-unsafe {
-let mut __slate_asm_target: bool = false;
-core::arch::asm!("1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t", sym __tracepoint_ext4_unlink_exit, const 0 as u8, label {
-__slate_asm_target = true;
-}, options(nostack, att_syntax));
-if __slate_asm_target {
-return true;
-} else {
-return false;
-}
-}
+    let mut __slate_asm_target: bool = false;
+    unsafe {
+        core::arch::asm!(
+            "1: jmp {2} # objtool NOPs this \n\t.pushsection __jump_table,  \"aw\" \n\t .balign 8 \n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n.long 1b - . \n\t.long {2} - . \n\t .quad  {0}+8 + {1} + 2 - . \n\t.popsection \n\t",
+            sym __tracepoint_ext4_unlink_exit,
+            const 0u8,
+            label {
+                __slate_asm_target = true;
+            },
+            options(nostack, att_syntax),
+        );
+    }
+    if __slate_asm_target {
+        return true;
+    } else {
+        return false;
+    }
 }
 
 #[repr(C)]
@@ -4594,25 +6466,19 @@ struct jump_entry {
     key: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_key_false {
     key: static_key,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -4622,28 +6488,35 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits128U0,
 }
 
-
 #[inline(always)]
-fn arch_atomic64_inc(mut v: *mut __SlateRecord_types_h_197) {
-unsafe {
-core::arch::asm!("lock incq ({0:r})\n# {1}", in(reg) core::ptr::addr_of_mut!((*v).counter), in(reg) core::ptr::addr_of!((*v).counter), options(nostack, att_syntax));
-}
-}
-
-#[inline(always)]
-fn raw_atomic64_inc(v: *mut __SlateRecord_types_h_197) {
-arch_atomic64_inc(v);
-}
-
-#[inline(always)]
-fn raw_atomic_long_inc(v: *mut __SlateRecord_types_h_197) {
-raw_atomic64_inc(v);
+fn arch_atomic64_inc(v: *mut __SlateRecord_types_h_195) {
+    unsafe {
+        core::arch::asm!(
+            "lock incq ({0:r})\n# {1}",
+            in(reg) core::ptr::addr_of_mut!((*v).counter),
+            in(reg) core::ptr::addr_of!((*v).counter),
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn atomic_long_inc(v: *mut __SlateRecord_types_h_197) {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_197>() as u64);
-raw_atomic_long_inc(v);
+fn raw_atomic64_inc(v: *mut __SlateRecord_types_h_195) {
+    arch_atomic64_inc(v);
+}
+
+#[inline(always)]
+fn raw_atomic_long_inc(v: *mut __SlateRecord_types_h_195) {
+    raw_atomic64_inc(v);
+}
+
+#[inline(always)]
+fn atomic_long_inc(v: *mut __SlateRecord_types_h_195) {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_195>() as u64,
+    );
+    raw_atomic_long_inc(v);
 }
 
 #[repr(C)]
@@ -4651,7 +6524,6 @@ raw_atomic_long_inc(v);
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -4664,41 +6536,39 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn might_resched() {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__might_resched as *const ()) };
-unsafe { __v0.unwrap()() };
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__might_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() };
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__might_resched_13: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__might_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__might_resched_13: *mut () = core::ptr::addr_of_mut!(__SCK__might_resched)
+    as *mut ();
 
-fn __might_resched(file: *const u8, line: i32, offsets: u32) {
-}
+fn __might_resched(file: *const u8, line: i32, offsets: u32) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[inline(always)]
-fn cpu_max_bits_warn(cpu: u32, bits: u32) {
-}
+fn cpu_max_bits_warn(cpu: u32, bits: u32) {}
 
 #[inline(always)]
 fn cpumask_check(cpu: u32) -> u32 {
-cpu_max_bits_warn(cpu, 64u32);
-cpu
+    cpu_max_bits_warn(cpu, small_cpumask_bits);
+    cpu
 }
 
 // for_each_cpu - iterate over every cpu in a mask
@@ -4708,7 +6578,7 @@ cpu
 // After the loop, cpu is >= nr_cpu_ids.
 #[inline(always)]
 fn cpumask_test_cpu(cpu: i32, cpumask: *const cpumask) -> bool {
-test_bit__5!(cpumask_check(cpu as u32), unsafe { (*cpumask).bits.as_ptr() as *const u64 }) != 0
+    (unsafe { test_bit__5!(cpumask_check(cpu as u32), (*cpumask).bits.as_ptr()) }) != 0
 }
 
 // to_cpumask - convert a NR_CPUS bitmap to a struct cpumask *
@@ -4721,7 +6591,10 @@ test_bit__5!(cpumask_check(cpu as u32), unsafe { (*cpumask).bits.as_ptr() as *co
 // This does the conversion, and can be used as a constant initializer.
 #[inline(always)]
 fn cpu_online(cpu: u32) -> bool {
-cpumask_test_cpu(cpu as i32, (unsafe { core::ptr::addr_of_mut!(__cpu_online_mask) }) as *const cpumask)
+    cpumask_test_cpu(
+        cpu as i32,
+        core::ptr::addr_of_mut!(__cpu_online_mask) as *const cpumask,
+    )
 }
 
 #[repr(C)]
@@ -4747,13 +6620,11 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4761,7 +6632,6 @@ struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4772,7 +6642,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -4780,7 +6649,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4792,14 +6660,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4811,7 +6677,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4820,14 +6685,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4837,14 +6700,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4854,23 +6715,20 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4881,7 +6739,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -4889,7 +6746,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4900,18 +6756,16 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 fn test_ti_thread_flag(ti: *mut thread_info, flag: i32) -> i32 {
-test_bit__6!(flag, unsafe { core::ptr::addr_of_mut!((*ti).flags) })
+    unsafe { test_bit__7!(flag, core::ptr::addr_of_mut!((*ti).flags)) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4919,23 +6773,20 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4948,7 +6799,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -4957,10 +6807,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4970,13 +6819,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4985,20 +6832,17 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5008,12 +6852,9 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5023,12 +6864,9 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5038,14 +6876,12 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5056,14 +6892,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5073,14 +6907,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5089,13 +6921,11 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5104,14 +6934,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5120,13 +6948,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5134,7 +6960,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5150,7 +6975,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -5160,22 +6984,19 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5184,13 +7005,11 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5198,7 +7017,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5212,7 +7030,6 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
@@ -5220,27 +7037,22 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5248,33 +7060,24 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5282,24 +7085,17 @@ struct k_sigaction {
     sa: sigaction,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5309,42 +7105,29 @@ struct tracepoint_func {
     prio: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5354,12 +7137,9 @@ struct tracepoint_ext {
     __slate_bits_0: __slate_bits::__SlateBits218U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seq_file {
-}
-
+struct seq_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5373,7 +7153,6 @@ struct tracepoint {
     funcs: *mut tracepoint_func,
     ext: *mut tracepoint_ext,
 }
-
 
 // If a tracepoint needs to be called from a header file, it is not
 // recommended to call it directly, as tracepoints in header files
@@ -5406,24 +7185,17 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5431,7 +7203,6 @@ struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5441,7 +7212,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -5449,7 +7219,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5463,14 +7232,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5480,7 +7247,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -5489,12 +7255,9 @@ struct posix_cputimers_work {
     scheduled: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5503,7 +7266,6 @@ struct irq_work {
     func: Option<unsafe extern "C" fn(*mut irq_work)>,
     irqwait: rcuwait,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5514,22 +7276,19 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5538,7 +7297,6 @@ struct rseq_ids {
     node_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -5546,12 +7304,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5563,7 +7318,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -5572,13 +7326,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5597,30 +7349,21 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5628,13 +7371,11 @@ struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5643,26 +7384,21 @@ struct seqlock {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5672,7 +7408,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -5680,16 +7415,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // Convenience macros for the sake of set_current_state:
 // get_task_state():
@@ -5741,7 +7474,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -5754,7 +7486,6 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
@@ -5762,12 +7493,9 @@ struct load_weight {
     inv_weight: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5782,7 +7510,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5813,7 +7540,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5846,7 +7572,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -5858,7 +7583,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5880,13 +7604,11 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5895,12 +7617,9 @@ union rcu_special {
     s: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -5910,25 +7629,19 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6047,16 +7760,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -6140,7 +7853,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
@@ -6162,19 +7874,24 @@ struct task_struct {
 // Indirect branch speculation permanently restricted
 // Speculative Store Bypass clear on execve()
 fn test_tsk_thread_flag(tsk: *mut task_struct, flag: i32) -> i32 {
-test_ti_thread_flag(task_thread_info!(tsk), flag)
+    test_ti_thread_flag(task_thread_info!(tsk), flag)
 }
 
 #[inline(always)]
 fn _cond_resched() -> i32 {
-let mut __v0: Option<unsafe extern "C" fn() -> i32>;
-__v0 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(__SCT__cond_resched as *const ()) };
-unsafe { __v0.unwrap()() }
+    let mut __v0: Option<unsafe extern "C" fn() -> i32>;
+    __v0 = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> i32>>(
+            __SCT__cond_resched as *const (),
+        )
+    };
+    unsafe { __v0.unwrap()() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__cond_resched_88: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__cond_resched) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__cond_resched_88: *mut () = core::ptr::addr_of_mut!(__SCK__cond_resched)
+    as *mut ();
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6182,7 +7899,6 @@ struct sched_cache_time {
     runtime: u64,
     epoch: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6198,12 +7914,9 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6212,14 +7925,12 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6229,7 +7940,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -6238,7 +7948,6 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
@@ -6246,14 +7955,12 @@ struct __SlateRecord_uprobes_h_44 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_48 {
     reg_offset: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6267,8 +7974,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -6287,7 +7994,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_entry {
@@ -6297,14 +8003,12 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
     lock: spinlock,
     head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6313,14 +8017,12 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
     autask: arch_uprobe_task,
     vaddr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6329,7 +8031,6 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct swait_queue_head {
@@ -6337,12 +8038,9 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6350,7 +8048,6 @@ struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6361,7 +8058,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6376,15 +8072,12 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6393,13 +8086,11 @@ struct hlist_nulls_node {
     pprev: *mut *mut hlist_nulls_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6407,7 +8098,6 @@ struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Defined as a macro as it is a very low level header included from
 // areas that don't even know about current.  This gives the rcu_read_lock()
@@ -6569,7 +8259,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -6578,7 +8267,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6589,14 +8277,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6605,22 +8291,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6629,14 +8311,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -6649,17 +8329,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6668,19 +8346,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6690,7 +8366,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -6698,14 +8373,13 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -6715,15 +8389,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6732,17 +8404,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6751,18 +8421,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6771,14 +8439,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6788,14 +8454,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6808,7 +8472,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct delayed_work {
@@ -6817,7 +8480,6 @@ struct delayed_work {
     wq: *mut workqueue_struct,
     cpu: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6830,14 +8492,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6861,7 +8521,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -6869,7 +8528,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6880,14 +8538,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6897,7 +8553,6 @@ struct __SlateRecord_mm_types_h_841 {
     nr_pages: u64,
     pgoff: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6910,7 +8565,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6933,14 +8587,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6952,14 +8605,12 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_926 {
     __slate_anon_0: __SlateRecord_mm_types_h_927,
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6968,20 +8619,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6990,214 +8637,244 @@ struct __SlateRecord_mm_types_h_1062 {
     rb_subtree_last: u64,
 }
 
-
 fn __srcu_read_lock_fast(ssp: *mut srcu_struct) -> *mut srcu_ctr {
-let mut scp: *mut srcu_ctr = unsafe { core::mem::zeroed() };
-let mut __v0: *mut srcu_ctr;
-loop {
-if !(__native_word__8!() || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_167() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*ssp).srcu_ctrp) as *const *mut srcu_ctr) };
-scp = __v0;
-if IS_ENABLED!() == 0 {
-loop {
-__verify_pcpu_ptr__4!();
-match (const { core::mem::size_of::<i64>() }) as u64 {
-1 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incb %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decb %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u8 = 1u8;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addb {1:l}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incw %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decw %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u16 = 1u16;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addw {1:x}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incl %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decl %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u32 = 1u32;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addl {1:e}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incq %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decq %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u64 = 1;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addq {1:r}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter) as u64) as *mut i64, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
-} else {
-let mut __v13: *mut __SlateRecord_types_h_197;
-__verify_pcpu_ptr__3!();
-let mut __v15: *mut __SlateRecord_types_h_197;
-let mut tcp_ptr__: u64 = 0;
-let mut __v16: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t0, sym this_cpu_off, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v16 = pfo_val__;
-tcp_ptr__ = __v16;
-let __v18: u64 = tcp_ptr__.wrapping_add((unsafe { core::ptr::addr_of_mut!((*scp).srcu_locks) }) as u64);
-tcp_ptr__ = __v18;
-__v15 = tcp_ptr__ as *mut __SlateRecord_types_h_197;
-__v13 = __v15;
-atomic_long_inc(__v13);
-}
-// Y, and implicit RCU reader.
-// Y, and implicit RCU reader.
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-// Avoid leaking the critical section.
-__acquire_shared!();
-scp
+    let mut __v0: *mut srcu_ctr;
+    if !(__native_word__8!()
+        || ((const { core::mem::size_of::<*mut srcu_ctr>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_167() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*ssp).srcu_ctrp) as *const *mut srcu_ctr,
+        )
+    };
+    let scp: *mut srcu_ctr = __v0;
+    if IS_ENABLED!() == 0 {
+        __verify_pcpu_ptr__4!();
+        match (const { core::mem::size_of::<i64>() }) as u64 {
+            1 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incb %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decb %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u8 = ((1i32 as u64) & 0xff) as u8;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addb {1:l}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) (pto_val__ as u8) as u32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            2 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incw %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decw %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u16 = ((1i32 as u64) & 0xffff) as u16;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addw {1:x}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            4 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incl %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decl %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u32 = ((1i32 as u64) & 0xffffffff) as u32;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addl {1:e}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            8 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incq %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decq %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u64 = 1i32 as u64;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addq {1:r}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_locks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            _ => {
+                unsafe { __bad_size_call_parameter() };
+            }
+        }
+    } else {
+        let mut __v2: *mut __SlateRecord_types_h_195;
+        __verify_pcpu_ptr__3!();
+        let mut __v3: *mut __SlateRecord_types_h_195;
+        let mut __v4: u64;
+        let mut pfo_val__: u64 = 0;
+        unsafe {
+            core::arch::asm!(
+                "movq %gs:{1}(%rip), {0:r}",
+                lateout(reg) pfo_val__,
+                sym this_cpu_off,
+                options(pure, readonly, nostack, att_syntax),
+            );
+        }
+        __v4 = (pfo_val__ as u64) as u64;
+        let mut tcp_ptr__: u64 = __v4;
+        tcp_ptr__ = tcp_ptr__
+            .wrapping_add(unsafe { core::ptr::addr_of_mut!((*scp).srcu_locks) as u64 });
+        __v3 = tcp_ptr__ as *mut __SlateRecord_types_h_195;
+        __v2 = __v3;
+        atomic_long_inc(__v2);
+    } // Y, and implicit RCU reader.
+    // Y, and implicit RCU reader.
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    } // Avoid leaking the critical section.
+    __acquire_shared!();
+    scp
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7210,11 +8887,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -7226,7 +8903,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -7247,262 +8924,287 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
+struct mmu_notifier_subscriptions {}
 
-
-fn __srcu_read_unlock_fast(ssp: *mut srcu_struct, mut scp: *mut srcu_ctr) {
-__release_shared!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-// Avoid leaking the critical section.
-if IS_ENABLED!() == 0 {
-loop {
-__verify_pcpu_ptr__4!();
-match (const { core::mem::size_of::<i64>() }) as u64 {
-1 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incb %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decb %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u8 = 1u8;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addb {1:l}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incw %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decw %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u16 = 1u16;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addw {1:x}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incl %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decl %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u32 = 1u32;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addl {1:e}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let pao_ID__: i32 = if true && (true || 1 == 1i32.wrapping_neg()) { 1 } else { 0 };
-if false {
-let pao_tmp__: i64 = 1;
-}
-if pao_ID__ == 1 {
-unsafe {
-core::arch::asm!("incq %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-if pao_ID__ == 1i32.wrapping_neg() {
-unsafe {
-core::arch::asm!("decq %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, options(nostack, att_syntax));
-}
-} else {
-loop {
-let mut pto_val__: u64 = 1;
-if false {
-let pto_tmp__: i64 = 1;
-}
-unsafe {
-core::arch::asm!("addq {1:r}, %gs:({0:r})", in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter) as u64) as *mut i64, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
-} else {
-let mut __v12: *mut __SlateRecord_types_h_197;
-__verify_pcpu_ptr__3!();
-let mut __v14: *mut __SlateRecord_types_h_197;
-let mut tcp_ptr__: u64 = 0;
-let mut __v15: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t0, sym this_cpu_off, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v15 = pfo_val__;
-tcp_ptr__ = __v15;
-let __v17: u64 = tcp_ptr__.wrapping_add((unsafe { core::ptr::addr_of_mut!((*scp).srcu_unlocks) }) as u64);
-tcp_ptr__ = __v17;
-__v14 = tcp_ptr__ as *mut __SlateRecord_types_h_197;
-__v12 = __v14;
-atomic_long_inc(__v12);
-}
-// Z, and implicit RCU reader.
-// Z, and implicit RCU reader.
+fn __srcu_read_unlock_fast(ssp: *mut srcu_struct, scp: *mut srcu_ctr) {
+    __release_shared!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    } // Avoid leaking the critical section.
+    if IS_ENABLED!() == 0 {
+        __verify_pcpu_ptr__4!();
+        match (const { core::mem::size_of::<i64>() }) as u64 {
+            1 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incb %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decb %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u8 = ((1i32 as u64) & 0xff) as u8;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addb {1:l}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) (pto_val__ as u8) as u32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            2 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incw %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decw %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u16 = ((1i32 as u64) & 0xffff) as u16;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addw {1:x}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            4 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incl %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decl %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u32 = ((1i32 as u64) & 0xffffffff) as u32;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addl {1:e}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            8 => {
+                let pao_ID__: i32 = (true && (true || 1 == -1i32)) as i32;
+                if false {
+                    let mut pao_tmp__: i64 = 0;
+                    pao_tmp__ = 1;
+                    pao_tmp__;
+                }
+                if pao_ID__ == 1 {
+                    unsafe {
+                        core::arch::asm!(
+                            "incq %gs:({0:r})",
+                            in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                as u64) as *mut i64,
+                            options(nostack, att_syntax),
+                        );
+                    }
+                } else {
+                    if pao_ID__ == -1 {
+                        unsafe {
+                            core::arch::asm!(
+                                "decq %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    } else {
+                        let pto_val__: u64 = 1i32 as u64;
+                        if false {
+                            let mut pto_tmp__: i64 = 0;
+                            pto_tmp__ = 1;
+                            pto_tmp__;
+                        }
+                        unsafe {
+                            core::arch::asm!(
+                                "addq {1:r}, %gs:({0:r})",
+                                in(reg) (core::ptr::addr_of_mut!((*scp).srcu_unlocks.counter)
+                                    as u64) as *mut i64,
+                                in(reg) pto_val__,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                }
+            }
+            _ => {
+                unsafe { __bad_size_call_parameter() };
+            }
+        }
+    } else {
+        let mut __v1: *mut __SlateRecord_types_h_195;
+        __verify_pcpu_ptr__3!();
+        let mut __v2: *mut __SlateRecord_types_h_195;
+        let mut __v3: u64;
+        let mut pfo_val__: u64 = 0;
+        unsafe {
+            core::arch::asm!(
+                "movq %gs:{1}(%rip), {0:r}",
+                lateout(reg) pfo_val__,
+                sym this_cpu_off,
+                options(pure, readonly, nostack, att_syntax),
+            );
+        }
+        __v3 = (pfo_val__ as u64) as u64;
+        let mut tcp_ptr__: u64 = __v3;
+        tcp_ptr__ = tcp_ptr__
+            .wrapping_add(
+                unsafe { core::ptr::addr_of_mut!((*scp).srcu_unlocks) as u64 },
+            );
+        __v2 = tcp_ptr__ as *mut __SlateRecord_types_h_195;
+        __v1 = __v2;
+        atomic_long_inc(__v1);
+    } // Z, and implicit RCU reader.
+    // Z, and implicit RCU reader.
 }
 
 fn srcu_check_read_flavor(ssp: *mut srcu_struct, read_flavor: i32) {
-if IS_ENABLED!() != 0 {
-unsafe { __srcu_check_read_flavor(ssp, read_flavor) };
-}
+    if IS_ENABLED!() != 0 {
+        unsafe { __srcu_check_read_flavor(ssp, read_flavor) };
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 // srcu_read_lock().
 // srcu_read_lock_nmisafe().
-// 					0x4		// SRCU-lite is no longer with us.
-// srcu_read_lock_fast(), also NMI-safe.
 // srcu_read_lock_fast_updown().
 fn srcu_read_lock_fast_notrace(ssp: *mut srcu_struct) -> *mut srcu_ctr {
-srcu_check_read_flavor(ssp, 4i32);
-let retval: *mut srcu_ctr = __srcu_read_lock_fast(ssp);
-retval
+    let mut retval: *mut srcu_ctr = core::ptr::null_mut();
+    srcu_check_read_flavor(ssp, SRCU_READ_FLAVOR_FAST);
+    retval = __srcu_read_lock_fast(ssp);
+    retval
 }
 
 fn srcu_read_unlock_fast_notrace(ssp: *mut srcu_struct, scp: *mut srcu_ctr) {
-srcu_check_read_flavor(ssp, 4i32);
-__srcu_read_unlock_fast(ssp, scp);
+    srcu_check_read_flavor(ssp, SRCU_READ_FLAVOR_FAST);
+    __srcu_read_unlock_fast(ssp, scp);
 }
 
 #[repr(C)]
@@ -7512,35 +9214,37 @@ struct __SlateRecord_srcu_h_645 {
     scp: *mut srcu_ctr,
 }
 
+impl __SlateRecord_srcu_h_645 {
+    const ZERO: Self = Self {
+        lock: core::ptr::null_mut(),
+        scp: core::ptr::null_mut(),
+    };
+}
 
 #[inline(always)]
 fn class_srcu_fast_notrace_destructor(_T: *mut __SlateRecord_srcu_h_645) {
-srcu_read_unlock_fast_notrace(unsafe { (*_T).lock }, unsafe { (*_T).scp });
+    unsafe { srcu_read_unlock_fast_notrace((*_T).lock, (*_T).scp) };
 }
 
 #[inline(always)]
 fn class_srcu_fast_notrace_constructor(l: *mut srcu_struct) -> __SlateRecord_srcu_h_645 {
-let mut _t: __SlateRecord_srcu_h_645 = {
-let mut __t0: __SlateRecord_srcu_h_645 = unsafe { core::mem::zeroed() };
-__t0.lock = l;
-__t0
-};
-let _T: *mut __SlateRecord_srcu_h_645 = core::ptr::addr_of_mut!(_t);
-unsafe {
-(*_T).scp = srcu_read_lock_fast_notrace((*_T).lock);
-}
-return _t;
+    let mut _t: __SlateRecord_srcu_h_645 = __SlateRecord_srcu_h_645 {
+        lock: l,
+        ..__SlateRecord_srcu_h_645::ZERO
+    };
+    let _T: *mut __SlateRecord_srcu_h_645 = core::ptr::addr_of_mut!(_t);
+    unsafe {
+        (*_T).scp = srcu_read_lock_fast_notrace((*_T).lock);
+    }
+    return _t;
 }
 
 #[inline(always)]
-fn __class_srcu_fast_notrace_cleanup_ctx(_T: *mut *mut __SlateRecord_srcu_h_645) {
-}
+fn __class_srcu_fast_notrace_cleanup_ctx(_T: *mut *mut __SlateRecord_srcu_h_645) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7551,7 +9255,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -7559,7 +9262,6 @@ struct arch_uprobe_task {
     saved_trap_nr: u32,
     saved_tf: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7569,12 +9271,9 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7592,14 +9291,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7616,13 +9313,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7633,14 +9328,12 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7652,12 +9345,11 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -7665,55 +9357,45 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7724,14 +9406,12 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
     __slate_anon_0: __SlateRecord_key_h_118,
     x: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7740,19 +9420,15 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7761,12 +9437,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7775,14 +9448,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7794,7 +9465,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -7802,14 +9472,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7819,14 +9487,12 @@ struct pfnmap_track_ctx {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cred_h_147 {
     non_rcu: i32,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7837,21 +9503,17 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits414U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7862,7 +9524,6 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vm_area_desc {
@@ -7872,13 +9533,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7895,7 +9555,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -7905,15 +9565,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7921,7 +9579,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -7938,7 +9595,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -7967,39 +9623,30 @@ struct list_lru_one {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8008,23 +9655,28 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
 
-
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
-fn sigismember(set: *mut __SlateRecord_signal_h_25, _sig: i32) -> i32 {
-let sig: u64 = _sig.wrapping_sub(1) as u64;
-if 1i32 == 1 {
-return (1 & (unsafe { *((*set).sig.as_mut_ptr() as *mut u64).wrapping_offset(0 as isize) }) >> sig) as i32;
-} else {
-return (1 & (unsafe { *((*set).sig.as_mut_ptr() as *mut u64).wrapping_offset((sig / 64) as isize) }) >> sig % 64) as i32;
-}
+fn sigismember(set: *mut __SlateRecord_signal_h_23, _sig: i32) -> i32 {
+    let sig: u64 = _sig.wrapping_sub(1) as u64;
+    if _NSIG_WORDS == 1 {
+        return (1
+            & (unsafe { *(*set).sig.as_mut_ptr().wrapping_offset(0 as isize) }) >> sig)
+            as i32;
+    } else {
+        return (1
+            & (unsafe {
+                *(*set).sig
+                    .as_mut_ptr()
+                    .wrapping_offset((sig / (_NSIG_BPW as u64)) as isize)
+            }) >> sig % (_NSIG_BPW as u64)) as i32;
+    }
 }
 
 #[repr(C)]
@@ -8035,15 +9687,13 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8051,14 +9701,12 @@ struct __SlateRecord_capability_h_24 {
     val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8073,14 +9721,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8096,14 +9742,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8112,16 +9756,14 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8130,7 +9772,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -8138,7 +9779,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8150,14 +9790,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8166,7 +9804,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8179,8 +9816,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -8191,78 +9828,63 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -8282,16 +9904,13 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
 // since nobody else can modify it.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8299,14 +9918,12 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8322,14 +9939,12 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
     lock_count: u64,
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8338,13 +9953,12 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 #[repr(C)]
@@ -8354,7 +9968,6 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
@@ -8362,19 +9975,19 @@ struct __SlateRecord_dcache_h_51 {
     len: u32,
 }
 
-
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8382,7 +9995,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8393,9 +10005,8 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -8407,12 +10018,9 @@ struct sighand_struct {
     action: [k_sigaction; 64],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8426,7 +10034,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -8434,22 +10041,19 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8458,21 +10062,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -8487,7 +10089,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits284U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -8537,69 +10139,62 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_sigpending(p: *mut task_struct) -> i32 {
-unlikely__2!(test_tsk_thread_flag(p, 1i32)) as i32
+    unlikely__2!(test_tsk_thread_flag(p, TIF_SIGPENDING)) as i32
 }
 
 fn __fatal_signal_pending(p: *mut task_struct) -> i32 {
-unlikely__2!(sigismember(unsafe { core::ptr::addr_of_mut!((*p).pending.signal) }, 9i32)) as i32
+    unlikely__2!(
+        sigismember(unsafe { core::ptr::addr_of_mut!((*p).pending.signal) }, SIGKILL)
+    ) as i32
 }
 
 fn fatal_signal_pending(p: *mut task_struct) -> i32 {
-let __v0: bool = task_sigpending(p) != 0 && __fatal_signal_pending(p) != 0;
-__v0 as i32
+    (task_sigpending(p) != 0 && __fatal_signal_pending(p) != 0) as i32
 }
 
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_359() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_359() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct swap_info_struct {}
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8610,7 +10205,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -8618,39 +10212,35 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
 
-
-fn __kprojid_val(projid: __SlateRecord_projid_h_24) -> u32 {
-projid.val
+fn __kprojid_val(projid: __SlateRecord_projid_h_22) -> u32 {
+    projid.val
 }
 
-fn projid_eq(left: __SlateRecord_projid_h_24, right: __SlateRecord_projid_h_24) -> bool {
-__kprojid_val(left) == __kprojid_val(right)
+fn projid_eq(left: __SlateRecord_projid_h_22, right: __SlateRecord_projid_h_22) -> bool {
+    __kprojid_val(left) == __kprojid_val(right)
 }
 
 #[repr(C)]
@@ -8659,7 +10249,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8675,7 +10264,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -8690,7 +10278,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 // dquot modified since read
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8701,14 +10288,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8717,14 +10303,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8733,12 +10317,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8746,7 +10327,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8757,12 +10337,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8777,7 +10354,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -8789,11 +10365,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8802,14 +10377,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8820,18 +10393,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8854,12 +10422,9 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8876,14 +10441,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8892,7 +10455,6 @@ union __SlateRecord_memremap_h_143 {
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_memremap_h_145 {
@@ -8900,12 +10462,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8919,7 +10478,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8937,7 +10495,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -8946,7 +10503,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8958,7 +10514,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_h_754 {
@@ -8969,14 +10524,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8988,18 +10541,13 @@ struct sb_writers {
     rw_sem: [percpu_rw_semaphore; 3],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9034,12 +10582,9 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9061,7 +10606,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -9082,7 +10627,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -9091,7 +10636,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -9112,7 +10657,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -9123,14 +10667,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -9140,7 +10682,6 @@ union shortname_store {
     words: [u64; 5],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -9148,7 +10689,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9171,12 +10711,9 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9198,9 +10735,8 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 fn d_inode(dentry: *const dentry) -> *mut inode {
-unsafe { (*dentry).d_inode }
+    unsafe { (*dentry).d_inode }
 }
 
 #[repr(C)]
@@ -9210,14 +10746,12 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
     attrs: *mut *mut attribute,
     attrs_const: *const *const attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9226,7 +10760,6 @@ struct path {
     dentry: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct delayed_call {
@@ -9234,15 +10767,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9253,36 +10784,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__6!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_384() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__6!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_384() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -9291,14 +10821,13 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits570U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9307,13 +10836,11 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -9324,8 +10851,6 @@ struct __SlateRecord_file_ref_h_52 {
 // FMODE_NONOTIFY - suppress all (incl. non-permission) events.
 // FMODE_NONOTIFY_PERM - suppress permission (incl. pre-content) events.
 // FMODE_NONOTIFY | FMODE_NONOTIFY_PERM - suppress only FAN_ACCESS_PERM.
-// Whiteout is represented by a char device.  The following constants define the
-// mode and device number to use.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct iattr {
@@ -9340,12 +10865,9 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 // non-RWF related bits - start at 16
 #[repr(C)]
@@ -9360,7 +10882,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9385,12 +10906,9 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9400,7 +10918,6 @@ struct mapping_metadata_bhs {
     list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -9408,7 +10925,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -9419,14 +10936,12 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9436,8 +10951,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -9468,12 +10983,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -9484,19 +10999,14 @@ struct inode {
     i_private: *mut (),
 }
 
-
 fn inode_set_cached_link(inode: *mut inode, link: *mut u8, linklen: i32) {
-VFS_WARN_ON_INODE!();
-VFS_WARN_ON_INODE!();
-unsafe {
-(*inode).__slate_anon_47.i_link = link;
-}
-unsafe {
-(*inode).__slate_anon_46.i_linklen = linklen;
-}
-unsafe {
-(*inode).i_opflags = (((*inode).i_opflags as i32) | 64) as u16;
-}
+    VFS_WARN_ON_INODE!();
+    VFS_WARN_ON_INODE!();
+    unsafe {
+        (*inode).__slate_anon_47.i_link = link;
+        (*inode).__slate_anon_46.i_linklen = linklen;
+        (*inode).i_opflags = (((*inode).i_opflags as i32) | IOP_CACHED_LINK) as u16;
+    }
 }
 
 // Get bit address from inode->i_state to use with wait_var_event()
@@ -9508,11 +11018,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9526,12 +11035,9 @@ struct file_ra_state {
     prev_pos: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9540,14 +11046,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9560,7 +11064,6 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_78 {
@@ -9568,7 +11071,6 @@ union __SlateRecord_uio_h_78 {
     folioq_slot: u8,
     xarray_start: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9591,46 +11093,33 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
 
-
 fn file_inode(f: *const file) -> *mut inode {
-unsafe { (*f).f_inode }
+    unsafe { (*f).f_inode }
 }
 
 fn inode_set_mtime_to_ts(inode: *mut inode, ts: timespec64) -> timespec64 {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<i64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_412() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__2!((*inode).i_mtime_sec, ts.tv_sec);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__7!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_413() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*inode).i_mtime_nsec, ts.tv_nsec);
-if true {
-break;
-}
-}
-return ts;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<i64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_412() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__2!((*inode).i_mtime_sec, ts.tv_sec);
+    }
+    if !(__native_word__7!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_413() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__3!((*inode).i_mtime_nsec, ts.tv_nsec);
+    }
+    return ts;
 }
 
 // Multigrain timestamps
@@ -9649,7 +11138,6 @@ struct dir_context {
     dt_flags_mask: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -9657,7 +11145,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9698,7 +11185,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9731,10 +11217,9 @@ struct inode_operations {
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
 
-
 // no suid or xattr security attributes
 fn mark_inode_dirty(inode: *mut inode) {
-unsafe { __mark_inode_dirty(inode, 112i32) };
+    unsafe { __mark_inode_dirty(inode, I_DIRTY!()) };
 }
 
 #[repr(C)]
@@ -9758,12 +11243,11 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 fn finish_open_simple(file: *mut file, error: i32) -> i32 {
-if error != 0 {
-return error;
-}
-unsafe { finish_open(file, (*file).__slate_anon_10.f_path.dentry, None) }
+    if error != 0 {
+        return error;
+    }
+    unsafe { finish_open(file, (*file).__slate_anon_10.f_path.dentry, None) }
 }
 
 #[repr(C)]
@@ -9773,15 +11257,12 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 fn generic_ci_validate_strict_name(dir: *mut inode, name: *const qstr) -> bool {
-true
+    true
 }
 
 #[repr(C)]
@@ -9795,7 +11276,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -9804,7 +11284,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9821,30 +11300,21 @@ struct dev_pagemap {
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9864,7 +11334,6 @@ struct cacheinfo {
     r#priv: *mut (),
 }
 
-
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
 #[repr(C)]
@@ -9881,7 +11350,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9903,7 +11371,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -9952,16 +11419,13 @@ struct vm_operations_struct {
 // __page_pool_put_page() to avoid recycling the pfmemalloc page.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9972,37 +11436,27 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10013,12 +11467,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -10032,7 +11485,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10051,7 +11503,6 @@ struct kernfs_open_file {
     vm_ops: *const vm_operations_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -10059,18 +11510,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10090,12 +11536,9 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10108,14 +11551,12 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10124,12 +11565,9 @@ union __SlateRecord_blk_types_h_239 {
     __bi_nr_segments: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blkcg_gq {
-}
-
+struct blkcg_gq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10137,7 +11575,6 @@ union __SlateRecord_buffer_head_h_62 {
     b_page: *mut page,
     b_folio: *mut folio,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10149,7 +11586,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10164,12 +11600,9 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_alloc_cache {
-}
-
+struct bio_alloc_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10178,72 +11611,49 @@ struct sysfs_ops {
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct request {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request {
-}
-
+struct elevator_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct elevator_queue {
-}
-
+struct blk_trace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_trace {
-}
-
+struct blk_flush_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_flush_queue {
-}
-
+struct pr_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pr_ops {
-}
-
+struct rq_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_qos {
-}
-
+struct hd_geometry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hd_geometry {
-}
-
+struct blk_report_zones_args {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_report_zones_args {
-}
-
+struct blk_queue_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_queue_stats {
-}
-
+struct disk_events {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_events {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct badblocks {
-}
-
+struct badblocks {}
 
 // buffer for the variables
 #[repr(C)]
@@ -10259,7 +11669,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits579U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -10268,21 +11677,16 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct timer_rand_state {
-}
-
+struct timer_rand_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdrom_device_info {
-}
-
+struct cdrom_device_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10294,7 +11698,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -10303,36 +11706,25 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct blk_mq_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_mq_ops {
-}
-
+struct blk_mq_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_mq_ctx {
-}
-
+struct blk_mq_hw_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_mq_hw_ctx {
-}
-
+struct blk_mq_tags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_mq_tags {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct blk_mq_tag_set {
-}
-
+struct blk_mq_tag_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10343,7 +11735,6 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_page_queue {
@@ -10351,7 +11742,6 @@ struct wait_page_queue {
     bit_nr: i32,
     wait: wait_queue_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10367,7 +11757,6 @@ struct readahead_control {
     _pflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -10375,7 +11764,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C, packed(4))]
 #[derive(Clone, Copy)]
@@ -10386,13 +11774,11 @@ struct bvec_iter {
     bi_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10422,7 +11808,6 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
@@ -10430,12 +11815,9 @@ struct pm_subsys_data {
     refcount: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct jbd2_revoke_table_s {
-}
-
+struct jbd2_revoke_table_s {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10443,7 +11825,6 @@ union __SlateRecord_jbd2_h_499 {
     h_transaction: *mut transaction_s,
     h_journal: *mut journal_s,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10462,8 +11843,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits667U2,
     links_count: u32,
     request: u32,
@@ -10481,7 +11862,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits667U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -10493,7 +11873,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10522,12 +11901,9 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10542,10 +11918,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10554,14 +11929,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10574,13 +11947,11 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10589,7 +11960,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10613,7 +11983,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -10625,7 +11994,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -10634,7 +12002,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10648,14 +12015,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10667,13 +12032,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10681,7 +12044,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10692,7 +12054,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -10702,7 +12063,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10715,14 +12075,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10732,7 +12090,6 @@ struct module_memory {
     size: u32,
     mtn: mod_tree_node,
 }
-
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -10744,12 +12101,9 @@ struct mod_kallsyms {
     typetab: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ext4_fc_inode_snap {
-}
-
+struct ext4_fc_inode_snap {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10811,9 +12165,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10822,14 +12175,12 @@ union __SlateRecord_ext4_h_1077 {
     i_ea_iput_node: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ext4_h_1086 {
     i_orphan: list_head,
     i_orphan_idx: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10840,7 +12191,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -10849,7 +12199,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10876,12 +12225,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10889,11 +12235,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10903,12 +12248,9 @@ struct device_dma_parameters {
     segment_boundary_mask: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ext4_locality_group {
-}
-
+struct ext4_locality_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10919,18 +12261,13 @@ struct dev_links_info {
     status: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mb_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mb_cache {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct dax_device {
-}
-
+struct dax_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10938,7 +12275,6 @@ struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10949,7 +12285,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10994,7 +12329,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -11019,7 +12353,6 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits664U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct block_device {
@@ -11029,10 +12362,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -11040,14 +12373,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 // BLK_STS_AGAIN should only be returned if RQF_NOWAIT is set
 // and the bio would block (cf bio_wouldblock_error())
@@ -11063,7 +12395,7 @@ struct bio {
     bi_write_stream: u8,
     bi_status: u8,
     bi_bvec_gap_bit: u8,
-    __bi_remaining: __SlateRecord_types_h_190,
+    __bi_remaining: __SlateRecord_types_h_188,
     bi_io_vec: *mut bio_vec,
     bi_iter: bvec_iter,
     __slate_anon_12: __SlateRecord_blk_types_h_239,
@@ -11074,40 +12406,29 @@ struct bio {
     bi_iocost_cost: u64,
     bi_vcnt: u16,
     bi_max_vecs: u16,
-    __bi_cnt: __SlateRecord_types_h_190,
+    __bi_cnt: __SlateRecord_types_h_188,
     bi_pool: *mut bio_set,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct cgroup_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct time_namespace {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11122,10 +12443,9 @@ struct buffer_head {
     b_private: *mut (),
     b_assoc_buffers: list_head,
     b_mmb: *mut mapping_metadata_bhs,
-    b_count: __SlateRecord_types_h_190,
+    b_count: __SlateRecord_types_h_188,
     b_uptodate_lock: spinlock,
 }
-
 
 // macro tricks to expand the set_buffer_foo(), clear_buffer_foo()
 // and buffer_foo() functions.
@@ -11134,31 +12454,31 @@ struct buffer_head {
 // test_set_buffer_foo() and test_clear_buffer_foo()
 #[inline(always)]
 fn buffer_locked(bh: *const buffer_head) -> i32 {
-test_bit__2!(2i32, unsafe { core::ptr::addr_of!((*bh).b_state) })
+    unsafe { test_bit__2!(BH_Lock as i32, core::ptr::addr_of!((*bh).b_state)) }
 }
 
 #[inline(always)]
 fn set_buffer_uptodate(bh: *mut buffer_head) {
-// If somebody else already set this uptodate, they will
-// have done the memory barrier, and a reader will thus
-// see *some* valid buffer state.
-//
-// Any other serialization (with IO errors or whatever that
-// might clear the bit) has to come from other state (eg BH_Lock).
-if test_bit__3!(0i32, unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) != 0 {
-return;
-}
-// make it consistent with folio_mark_uptodate
-// pairs with smp_load_acquire in buffer_uptodate
-smp_mb__before_atomic!();
-set_bit(0i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
+    // If somebody else already set this uptodate, they will
+    // have done the memory barrier, and a reader will thus
+    // see *some* valid buffer state.
+    //
+    // Any other serialization (with IO errors or whatever that
+    // might clear the bit) has to come from other state (eg BH_Lock).
+    if (unsafe {
+        test_bit__3!(BH_Uptodate as i32, core::ptr::addr_of_mut!((*bh).b_state))
+    }) != 0 {
+        return;
+    }
+    // make it consistent with folio_mark_uptodate
+    // pairs with smp_load_acquire in buffer_uptodate
+    smp_mb__before_atomic!();
+    set_bit(BH_Uptodate as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -11166,12 +12486,11 @@ struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
 
-
 #[inline(always)]
 fn buffer_uptodate(bh: *const buffer_head) -> i32 {
-// make it consistent with folio_test_uptodate
-// pairs with smp_mb__before_atomic in set_buffer_uptodate
-test_bit_acquire!(0i32, unsafe { core::ptr::addr_of!((*bh).b_state) })
+    // make it consistent with folio_test_uptodate
+    // pairs with smp_mb__before_atomic in set_buffer_uptodate
+    unsafe { test_bit_acquire!(BH_Uptodate as i32, core::ptr::addr_of!((*bh).b_state)) }
 }
 
 #[repr(C)]
@@ -11181,14 +12500,12 @@ union __SlateRecord_user_namespace_h_26 {
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_27 {
     extent: [uid_gid_extent; 5],
     nr_extents: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11197,26 +12514,22 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 fn brelse(bh: *mut buffer_head) {
-if !bh.is_null() {
-unsafe { __brelse(bh) };
-}
+    if !::slate_support::opaque_is_null(bh) {
+        unsafe { __brelse(bh) };
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_posix_acl_h_23 {
-    e_uid: __SlateRecord_uidgid_types_h_9,
-    e_gid: __SlateRecord_uidgid_types_h_13,
+    e_uid: __SlateRecord_uidgid_types_h_7,
+    e_gid: __SlateRecord_uidgid_types_h_11,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11224,7 +12537,6 @@ union __SlateRecord_posix_acl_h_31 {
     __slate_anon_0: __SlateRecord_posix_acl_h_31_2,
     hdr: posix_acl_hdr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11234,7 +12546,6 @@ struct __SlateRecord_posix_acl_h_31_2 {
     a_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_acl_hdr {
@@ -11243,12 +12554,11 @@ struct posix_acl_hdr {
     a_rcu: callback_head,
 }
 
-
 fn wait_on_buffer(bh: *mut buffer_head) {
-might_sleep!();
-if buffer_locked(bh as *const buffer_head) != 0 {
-unsafe { __wait_on_buffer(bh) };
-}
+    might_sleep!();
+    if buffer_locked(bh as *const buffer_head) != 0 {
+        unsafe { __wait_on_buffer(bh) };
+    }
 }
 
 #[repr(C)]
@@ -11264,14 +12574,12 @@ struct mempool {
     wait: wait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_list {
     head: *mut bio,
     tail: *mut bio,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11289,9 +12597,8 @@ struct bio_set {
     cpuhp_dead: hlist_node,
 }
 
-
 fn inode_inc_iversion(inode: *mut inode) {
-unsafe { inode_maybe_inc_iversion(inode, true) };
+    unsafe { inode_maybe_inc_iversion(inode, true) };
 }
 
 #[repr(C)]
@@ -11305,14 +12612,12 @@ struct dx_root_info {
     unused_flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rq_list {
     head: *mut request,
     tail: *mut request,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11327,7 +12632,6 @@ struct blk_plug {
     cb_list: list_head,
 }
 
-
 // Enough for the string representation of any kind of UUID plus NULL.
 // EFI UUID is 36 characters. MSDOS UUID is 11 characters.
 #[repr(C)]
@@ -11336,7 +12640,6 @@ struct partition_meta_info {
     uuid: [u8; 37],
     volname: [u8; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11350,12 +12653,9 @@ struct blk_integrity {
     pi_tuple_size: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_namei_c_1602 {
-}
-
+struct __SlateRecord_namei_c_1602 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11392,18 +12692,63 @@ struct gendisk {
     rqos_state_mutex: mutex,
 }
 
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const I_DIRTY_SYNC: u32 = 16;
+
+const I_DIRTY_DATASYNC: u32 = 32;
+
+const I_DIRTY_PAGES: u32 = 64;
+
+const BH_Uptodate: u32 = 0;
+
+const BH_Lock: u32 = 2;
+
+const BH_Verified: u32 = 25;
+
+const EXT4_INODE_INDEX: u32 = 12;
+
+const EXT4_INODE_EXTENTS: u32 = 19;
+
+const EXT4_INODE_INLINE_DATA: u32 = 28;
+
+const EXT4_INODE_PROJINHERIT: u32 = 29;
+
+const EXT4_FC_REASON_CROSS_RENAME: u32 = 1;
+
+const EXT4_FC_REASON_RENAME_DIR: u32 = 6;
+
+const EXT4_JTR_NONE: u32 = 1;
+
+const EXT4_MF_FC_INELIGIBLE: u32 = 1;
+
+const EXT4_STATE_NEWENTRY: u32 = 5;
+
+const EXT4_STATE_MAY_INLINE_DATA: u32 = 6;
+
+const EXT4_FLAGS_SHUTDOWN: u32 = 1;
+
+const EXT4_FLAGS_EMERGENCY_RO: u32 = 3;
+
+const EXT4_IGET_NORMAL: u32 = 0;
+
+const EITHER: u32 = 0;
+
+const INDEX: u32 = 1;
+
+const DIRENT: u32 = 2;
+
+const DIRENT_HTREE: u32 = 3;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -11616,30 +12961,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits121U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits129U0 {
@@ -11679,18 +13003,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits128U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits218U0 {
@@ -11718,6 +13033,102 @@ mod __slate_bits {
         pub h_invalid: u8,
         #[bits(4, access = na)]
         pub __slate_pad_4: u8,
+    }
+}
+
+impl __slate_bits::__SlateBits121U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits128U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
     }
 }
 
@@ -11780,7 +13191,6 @@ struct queue_limits {
     integrity: blk_integrity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blk_independent_access_range {
@@ -11788,7 +13198,6 @@ struct blk_independent_access_range {
     sector: u64,
     nr_sectors: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11798,7 +13207,6 @@ struct blk_independent_access_ranges {
     nr_ia_ranges: u32,
     ia_range: [blk_independent_access_range; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11826,7 +13234,7 @@ struct request_queue {
     limits: queue_limits,
     dev: *mut device,
     rpm_status: i32,
-    pm_only: __SlateRecord_types_h_190,
+    pm_only: __SlateRecord_types_h_188,
     stats: *mut blk_queue_stats,
     rq_qos: *mut rq_qos,
     rq_qos_mutex: mutex,
@@ -11835,7 +13243,7 @@ struct request_queue {
     async_depth: u32,
     timeout: timer_list,
     timeout_work: work_struct,
-    nr_active_requests_shared_tags: __SlateRecord_types_h_190,
+    nr_active_requests_shared_tags: __SlateRecord_types_h_188,
     sched_shared_tags: *mut blk_mq_tags,
     icq_list: list_head,
     blkcg_pols: [u64; 1],
@@ -11866,7 +13274,6 @@ struct request_queue {
     debugfs_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct block_device_operations {
@@ -11890,7 +13297,6 @@ struct block_device_operations {
     alternative_gpt_sector: Option<unsafe extern "C" fn(*mut gendisk, *mut u64) -> i32>,
 }
 
-
 // Largest string for a blockdev identifier
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11901,7 +13307,6 @@ struct blk_holder_ops {
     thaw: Option<unsafe extern "C" fn(*mut block_device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_comp_batch {
@@ -11910,7 +13315,6 @@ struct io_comp_batch {
     complete: Option<unsafe extern "C" fn(*mut io_comp_batch)>,
     poll_ctx: *mut (),
 }
-
 
 // Maximum contiguous integrity buffer allocation.
 #[repr(C)]
@@ -11934,7 +13338,6 @@ struct journal_head {
     b_frozen_triggers: *mut jbd2_buffer_trigger_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct journal_header_s {
@@ -11942,7 +13345,6 @@ struct journal_header_s {
     h_blocktype: u32,
     h_sequence: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11971,17 +13373,18 @@ struct journal_superblock_s {
     s_users: [u8; 768],
 }
 
-
 #[inline(always)]
 fn set_buffer_verified(bh: *mut buffer_head) {
-if test_bit__3!(25i32, unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) == 0 {
-set_bit(25i64, (unsafe { core::ptr::addr_of_mut!((*bh).b_state) }) as *mut u64);
-}
+    if (unsafe {
+        test_bit__3!(BH_Verified as i32, core::ptr::addr_of_mut!((*bh).b_state))
+    }) == 0 {
+        set_bit(BH_Verified as i64, unsafe { core::ptr::addr_of_mut!((*bh).b_state) });
+    }
 }
 
 #[inline(always)]
 fn buffer_verified(bh: *const buffer_head) -> i32 {
-test_bit__2!(25i32, unsafe { core::ptr::addr_of!((*bh).b_state) })
+    unsafe { test_bit__2!(BH_Verified as i32, core::ptr::addr_of!((*bh).b_state)) }
 }
 
 #[repr(C)]
@@ -11995,7 +13398,6 @@ struct jbd2_inode {
     i_dirty_start_page: u64,
     i_dirty_end_page: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12015,7 +13417,6 @@ struct jbd2_journal_handle {
     saved_alloc_context: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct transaction_chp_stats_s {
@@ -12024,7 +13425,6 @@ struct transaction_chp_stats_s {
     cs_written: u32,
     cs_dropped: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12044,10 +13444,10 @@ struct transaction_s {
     t_start: u64,
     t_requested: u64,
     t_chp_stats: transaction_chp_stats_s,
-    t_updates: __SlateRecord_types_h_190,
-    t_outstanding_credits: __SlateRecord_types_h_190,
-    t_outstanding_revokes: __SlateRecord_types_h_190,
-    t_handle_count: __SlateRecord_types_h_190,
+    t_updates: __SlateRecord_types_h_188,
+    t_outstanding_credits: __SlateRecord_types_h_188,
+    t_outstanding_revokes: __SlateRecord_types_h_188,
+    t_handle_count: __SlateRecord_types_h_188,
     t_cpnext: *mut transaction_s,
     t_cpprev: *mut transaction_s,
     t_expires: u64,
@@ -12055,7 +13455,6 @@ struct transaction_s {
     __slate_bits_0: __slate_bits::__SlateBits783U0,
     t_need_data_flush: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12071,7 +13470,6 @@ struct transaction_run_stats_s {
     rs_blocks_logged: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct transaction_stats_s {
@@ -12079,7 +13477,6 @@ struct transaction_stats_s {
     ts_requested: u64,
     run: transaction_run_stats_s,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12121,7 +13518,7 @@ struct journal_s {
     j_fs_dev: *mut block_device,
     j_fs_dev_wb_err: u32,
     j_total_len: u32,
-    j_reserved_credits: __SlateRecord_types_h_190,
+    j_reserved_credits: __SlateRecord_types_h_188,
     j_list_lock: spinlock,
     j_inode: *mut inode,
     j_tail_sequence: u32,
@@ -12161,7 +13558,6 @@ struct journal_s {
     j_bmap: Option<unsafe extern "C" fn(*mut journal_s, *mut u64) -> i32>,
 }
 
-
 // journal feature predicate functions
 // Journaling has been aborted for errors.
 #[repr(C)]
@@ -12171,9 +13567,8 @@ struct jbd2_buffer_trigger_type {
     t_abort: Option<unsafe extern "C" fn(*mut jbd2_buffer_trigger_type, *mut buffer_head)>,
 }
 
-
 fn journal_current_handle() -> *mut jbd2_journal_handle {
-(unsafe { (*get_current()).journal_info }) as *mut jbd2_journal_handle
+    unsafe { (*get_current()).journal_info as *mut jbd2_journal_handle }
 }
 
 #[repr(C, align(64))]
@@ -12182,13 +13577,11 @@ struct bgl_lock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blockgroup_lock {
     locks: [bgl_lock; 128],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12201,7 +13594,6 @@ struct fiemap_extent {
     fe_reserved: [u32; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fiemap_extent_info {
@@ -12211,7 +13603,6 @@ struct fiemap_extent_info {
     fi_extents_start: *mut fiemap_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fscrypt_str {
@@ -12219,6 +13610,12 @@ struct fscrypt_str {
     len: u32,
 }
 
+impl fscrypt_str {
+    const ZERO: Self = Self {
+        name: core::ptr::null_mut(),
+        len: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12231,99 +13628,155 @@ struct fscrypt_name {
     is_nokey_name: bool,
 }
 
+impl fscrypt_name {
+    const ZERO: Self = Self {
+        usr_fname: core::ptr::null(),
+        disk_name: fscrypt_str::ZERO,
+        hash: 0u32,
+        minor_hash: 0u32,
+        crypto_buf: fscrypt_str::ZERO,
+        is_nokey_name: false,
+    };
+}
 
 fn fscrypt_is_nokey_name(dentry: *const dentry) -> bool {
-false
+    false
 }
 
 fn fscrypt_has_permitted_context(parent: *mut inode, child: *mut inode) -> i32 {
-0
+    0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fscrypt_dummy_policy {
-}
-
+struct fscrypt_dummy_policy {}
 
 fn fscrypt_fname_alloc_buffer(max_encrypted_len: u32, crypto_str: &fscrypt_str) -> i32 {
-95i32.wrapping_neg()
+    EOPNOTSUPP.wrapping_neg()
 }
 
 fn fscrypt_fname_free_buffer(crypto_str: &fscrypt_str) {
-return;
+    return;
 }
 
-fn fscrypt_fname_disk_to_usr(inode: *const inode, hash: u32, minor_hash: u32, iname: &fscrypt_str, oname: &fscrypt_str) -> i32 {
-95i32.wrapping_neg()
+fn fscrypt_fname_disk_to_usr(
+    inode: *const inode,
+    hash: u32,
+    minor_hash: u32,
+    iname: &fscrypt_str,
+    oname: &fscrypt_str,
+) -> i32 {
+    EOPNOTSUPP.wrapping_neg()
 }
 
-fn fscrypt_match_name(fname: &fscrypt_name, de_name: *const u8, de_name_len: u32) -> bool {
-// Encryption support disabled; use standard comparison
-if de_name_len != unsafe { (*(fname as *const fscrypt_name)).disk_name.len } {
-return false;
-}
-(unsafe { memcmp(de_name as *const (), (*(fname as *const fscrypt_name)).disk_name.name as *const (), (*(fname as *const fscrypt_name)).disk_name.len as u64) }) == 0
+fn fscrypt_match_name(
+    fname: &fscrypt_name,
+    de_name: *const u8,
+    de_name_len: u32,
+) -> bool {
+    // Encryption support disabled; use standard comparison
+    if de_name_len != (*fname).disk_name.len {
+        return false;
+    }
+    (unsafe {
+        memcmp(
+            de_name as *const (),
+            (*fname).disk_name.name as *const (),
+            (*fname).disk_name.len as u64,
+        )
+    }) == 0
 }
 
-fn __fscrypt_prepare_link(inode: *mut inode, dir: *mut inode, dentry: *mut dentry) -> i32 {
-95i32.wrapping_neg()
+fn __fscrypt_prepare_link(
+    inode: *mut inode,
+    dir: *mut inode,
+    dentry: *mut dentry,
+) -> i32 {
+    EOPNOTSUPP.wrapping_neg()
 }
 
-fn __fscrypt_prepare_rename(old_dir: *mut inode, old_dentry: *mut dentry, new_dir: *mut inode, new_dentry: *mut dentry, flags: u32) -> i32 {
-95i32.wrapping_neg()
+fn __fscrypt_prepare_rename(
+    old_dir: *mut inode,
+    old_dentry: *mut dentry,
+    new_dir: *mut inode,
+    new_dentry: *mut dentry,
+    flags: u32,
+) -> i32 {
+    EOPNOTSUPP.wrapping_neg()
 }
 
 fn __fscrypt_prepare_readdir(dir: *mut inode) -> i32 {
-95i32.wrapping_neg()
+    EOPNOTSUPP.wrapping_neg()
 }
 
-fn fscrypt_prepare_symlink(dir: *mut inode, target: *const u8, len: u32, max_len: u32, disk_link: &mut fscrypt_str) -> i32 {
-if IS_ENCRYPTED!(dir) != 0 {
-return 95i32.wrapping_neg();
-}
-unsafe {
-(*(disk_link as *mut fscrypt_str)).name = target as *mut u8;
-}
-unsafe {
-(*(disk_link as *mut fscrypt_str)).len = len.wrapping_add(1);
-}
-if (unsafe { (*(disk_link as *mut fscrypt_str)).len }) > max_len {
-return 36i32.wrapping_neg();
-}
-0
-}
-
-fn __fscrypt_encrypt_symlink(inode: *mut inode, target: *const u8, len: u32, disk_link: &fscrypt_str) -> i32 {
-95i32.wrapping_neg()
+fn fscrypt_prepare_symlink(
+    dir: *mut inode,
+    target: *const u8,
+    len: u32,
+    max_len: u32,
+    disk_link: &mut fscrypt_str,
+) -> i32 {
+    if IS_ENCRYPTED!(dir) != 0 {
+        return EOPNOTSUPP.wrapping_neg();
+    }
+    (*disk_link).name = target as *mut u8;
+    (*disk_link).len = len.wrapping_add(1);
+    if (*disk_link).len > max_len {
+        return ENAMETOOLONG.wrapping_neg();
+    }
+    0
 }
 
-fn fscrypt_prepare_link(old_dentry: *mut dentry, dir: *mut inode, dentry: *mut dentry) -> i32 {
-if IS_ENCRYPTED!(dir) != 0 {
-return __fscrypt_prepare_link(d_inode(old_dentry as *const dentry), dir, dentry);
-}
-0
+fn __fscrypt_encrypt_symlink(
+    inode: *mut inode,
+    target: *const u8,
+    len: u32,
+    disk_link: &fscrypt_str,
+) -> i32 {
+    EOPNOTSUPP.wrapping_neg()
 }
 
-fn fscrypt_prepare_rename(old_dir: *mut inode, old_dentry: *mut dentry, new_dir: *mut inode, new_dentry: *mut dentry, flags: u32) -> i32 {
-if IS_ENCRYPTED!(old_dir) != 0 || IS_ENCRYPTED!(new_dir) != 0 {
-return __fscrypt_prepare_rename(old_dir, old_dentry, new_dir, new_dentry, flags);
+fn fscrypt_prepare_link(
+    old_dentry: *mut dentry,
+    dir: *mut inode,
+    dentry: *mut dentry,
+) -> i32 {
+    if IS_ENCRYPTED!(dir) != 0 {
+        return __fscrypt_prepare_link(d_inode(old_dentry as *const dentry), dir, dentry);
+    }
+    0
 }
-0
+
+fn fscrypt_prepare_rename(
+    old_dir: *mut inode,
+    old_dentry: *mut dentry,
+    new_dir: *mut inode,
+    new_dentry: *mut dentry,
+    flags: u32,
+) -> i32 {
+    if IS_ENCRYPTED!(old_dir) != 0 || IS_ENCRYPTED!(new_dir) != 0 {
+        return __fscrypt_prepare_rename(old_dir, old_dentry, new_dir, new_dentry, flags);
+    }
+    0
 }
 
 fn fscrypt_prepare_readdir(dir: *mut inode) -> i32 {
-if IS_ENCRYPTED!(dir) != 0 {
-return __fscrypt_prepare_readdir(dir);
-}
-0
+    if IS_ENCRYPTED!(dir) != 0 {
+        return __fscrypt_prepare_readdir(dir);
+    }
+    0
 }
 
-fn fscrypt_encrypt_symlink(inode: *mut inode, target: *const u8, len: u32, disk_link: &fscrypt_str) -> i32 {
-if IS_ENCRYPTED!(inode) != 0 {
-return __fscrypt_encrypt_symlink(inode, target, len, disk_link);
-}
-0
+fn fscrypt_encrypt_symlink(
+    inode: *mut inode,
+    target: *const u8,
+    len: u32,
+    disk_link: &fscrypt_str,
+) -> i32 {
+    if IS_ENCRYPTED!(inode) != 0 {
+        return __fscrypt_encrypt_symlink(inode, target, len, disk_link);
+    }
+    0
 }
 
 #[repr(C)]
@@ -12337,7 +13790,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -12346,7 +13798,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -12354,7 +13805,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12384,7 +13834,6 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ext4_map_blocks {
@@ -12395,6 +13844,15 @@ struct ext4_map_blocks {
     m_seq: u64,
 }
 
+impl ext4_map_blocks {
+    const ZERO: Self = Self {
+        m_pblk: 0u64,
+        m_lblk: 0u32,
+        m_len: 0u32,
+        m_flags: 0u32,
+        m_seq: 0u64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12403,18 +13861,14 @@ struct ext4_system_blocks {
     rcu: callback_head,
 }
 
-
 // Flags for ext4_io_end->flags
-// Root inode
-// Maximal count of links to a file
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct flex_groups {
-    free_clusters: __SlateRecord_types_h_197,
-    free_inodes: __SlateRecord_types_h_190,
-    used_dirs: __SlateRecord_types_h_190,
+    free_clusters: __SlateRecord_types_h_195,
+    free_inodes: __SlateRecord_types_h_188,
+    used_dirs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12425,14 +13879,12 @@ struct extent_status {
     es_pblk: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ext4_es_tree {
     root: rb_root,
     cache_es: *mut extent_status,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12446,13 +13898,11 @@ struct ext4_es_stats {
     es_stats_shk_cnt: percpu_counter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ext4_pending_tree {
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12466,7 +13916,6 @@ struct ext4_fc_stats {
     s_fc_avg_commit_time: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ext4_fc_alloc_region {
@@ -12475,7 +13924,6 @@ struct ext4_fc_alloc_region {
     ino: i32,
     len: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12493,7 +13941,6 @@ struct ext4_fc_replay_state {
     fc_modified_inodes_used: i32,
     fc_modified_inodes_size: i32,
 }
-
 
 // Inode flags
 // Secure deletion
@@ -12537,10 +13984,6 @@ struct ext4_fc_replay_state {
 // defined in e2fsprogs.
 //
 // It's not paranoia if the Murphy's Law really *is* out to get you.  :-)
-// Flags used by ext4_map_blocks()
-//
-// Allocate any needed blocks and/or convert an unwritten
-// extent to be an initialized ext4
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ext4_inode_info {
@@ -12565,7 +14008,7 @@ struct ext4_inode_info {
     jinode: *mut jbd2_inode,
     i_metadata_bhs: *mut mapping_metadata_bhs,
     i_crtime: timespec64,
-    i_prealloc_active: __SlateRecord_types_h_190,
+    i_prealloc_active: __SlateRecord_types_h_188,
     i_reserved_data_blocks: u32,
     i_prealloc_node: rb_root,
     i_prealloc_lock: rwlock,
@@ -12590,18 +14033,13 @@ struct ext4_inode_info {
     i_datasync_tid: u32,
     i_dquot: [*mut dquot; 3],
     i_csum_seed: u32,
-    i_projid: __SlateRecord_projid_h_24,
+    i_projid: __SlateRecord_projid_h_22,
 }
 
-
-// Fast commit replay ongoing
 // Mode for data writes:
 // Write data to journal
-// No auto delalloc mapping
-// Some quota option set
 // Enable support for dio read nolocking
 // Delalloc support
-// Journal fast commit
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ext4_super_block {
@@ -12712,7 +14150,6 @@ struct ext4_super_block {
     s_checksum: u32,
 }
 
-
 // Number of quota types we support
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12721,14 +14158,12 @@ struct ext4_journal_trigger {
     sb: *mut super_block,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ext4_orphan_block {
-    ob_free_entries: __SlateRecord_types_h_190,
+    ob_free_entries: __SlateRecord_types_h_188,
     ob_bh: *mut buffer_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12738,25 +14173,23 @@ struct ext4_orphan_info {
     of_binfo: *mut ext4_orphan_block,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ext4_fc_snap_stats {
-    lock_updates_ns_total: __SlateRecord_types_h_197,
-    lock_updates_ns_max: __SlateRecord_types_h_197,
-    lock_updates_samples: __SlateRecord_types_h_197,
-    snap_inodes: __SlateRecord_types_h_197,
-    snap_ranges: __SlateRecord_types_h_197,
-    snap_fail_es_miss: __SlateRecord_types_h_197,
-    snap_fail_es_delayed: __SlateRecord_types_h_197,
-    snap_fail_es_other: __SlateRecord_types_h_197,
-    snap_fail_inodes_cap: __SlateRecord_types_h_197,
-    snap_fail_ranges_cap: __SlateRecord_types_h_197,
-    snap_fail_nomem: __SlateRecord_types_h_197,
-    snap_fail_inode_loc: __SlateRecord_types_h_197,
-    snap_fail_no_snap: __SlateRecord_types_h_197,
+    lock_updates_ns_total: __SlateRecord_types_h_195,
+    lock_updates_ns_max: __SlateRecord_types_h_195,
+    lock_updates_samples: __SlateRecord_types_h_195,
+    snap_inodes: __SlateRecord_types_h_195,
+    snap_ranges: __SlateRecord_types_h_195,
+    snap_fail_es_miss: __SlateRecord_types_h_195,
+    snap_fail_es_delayed: __SlateRecord_types_h_195,
+    snap_fail_es_other: __SlateRecord_types_h_195,
+    snap_fail_inodes_cap: __SlateRecord_types_h_195,
+    snap_fail_ranges_cap: __SlateRecord_types_h_195,
+    snap_fail_nomem: __SlateRecord_types_h_195,
+    snap_fail_inode_loc: __SlateRecord_types_h_195,
+    snap_fail_no_snap: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -12784,9 +14217,9 @@ struct ext4_sb_info {
     s_def_mount_opt: u32,
     s_def_mount_opt2: u32,
     s_sb_block: u64,
-    s_resv_clusters: __SlateRecord_types_h_197,
-    s_resuid: __SlateRecord_uidgid_types_h_9,
-    s_resgid: __SlateRecord_uidgid_types_h_13,
+    s_resv_clusters: __SlateRecord_types_h_195,
+    s_resuid: __SlateRecord_uidgid_types_h_7,
+    s_resgid: __SlateRecord_uidgid_types_h_11,
     s_mount_state: u16,
     s_pad: u16,
     s_addr_per_block_bits: i32,
@@ -12829,11 +14262,11 @@ struct ext4_sb_info {
     s_mb_offsets: *mut u16,
     s_mb_maxs: *mut u32,
     s_group_info_size: u32,
-    s_mb_free_pending: __SlateRecord_types_h_190,
+    s_mb_free_pending: __SlateRecord_types_h_188,
     s_freed_data_list: [list_head; 2],
     s_discard_list: list_head,
     s_discard_work: work_struct,
-    s_retry_alloc_pending: __SlateRecord_types_h_190,
+    s_retry_alloc_pending: __SlateRecord_types_h_188,
     s_mb_avg_fragment_size: *mut xarray,
     s_mb_largest_free_orders: *mut xarray,
     s_stripe: u64,
@@ -12852,26 +14285,26 @@ struct ext4_sb_info {
     s_sb_update_kb: u32,
     s_mb_last_groups: *mut u32,
     s_mb_nr_global_goals: u32,
-    s_bal_reqs: __SlateRecord_types_h_190,
-    s_bal_success: __SlateRecord_types_h_190,
-    s_bal_allocated: __SlateRecord_types_h_190,
-    s_bal_ex_scanned: __SlateRecord_types_h_190,
-    s_bal_cX_ex_scanned: [__SlateRecord_types_h_190; 5],
-    s_bal_groups_scanned: __SlateRecord_types_h_190,
-    s_bal_goals: __SlateRecord_types_h_190,
-    s_bal_stream_goals: __SlateRecord_types_h_190,
-    s_bal_len_goals: __SlateRecord_types_h_190,
-    s_bal_breaks: __SlateRecord_types_h_190,
-    s_bal_2orders: __SlateRecord_types_h_190,
-    s_bal_cX_groups_considered: [__SlateRecord_types_h_197; 5],
-    s_bal_cX_hits: [__SlateRecord_types_h_197; 5],
-    s_bal_cX_failed: [__SlateRecord_types_h_197; 5],
-    s_mb_buddies_generated: __SlateRecord_types_h_190,
-    s_mb_generation_time: __SlateRecord_types_h_197,
-    s_mb_lost_chunks: __SlateRecord_types_h_190,
-    s_mb_preallocated: __SlateRecord_types_h_190,
-    s_mb_discarded: __SlateRecord_types_h_190,
-    s_lock_busy: __SlateRecord_types_h_190,
+    s_bal_reqs: __SlateRecord_types_h_188,
+    s_bal_success: __SlateRecord_types_h_188,
+    s_bal_allocated: __SlateRecord_types_h_188,
+    s_bal_ex_scanned: __SlateRecord_types_h_188,
+    s_bal_cX_ex_scanned: [__SlateRecord_types_h_188; 5],
+    s_bal_groups_scanned: __SlateRecord_types_h_188,
+    s_bal_goals: __SlateRecord_types_h_188,
+    s_bal_stream_goals: __SlateRecord_types_h_188,
+    s_bal_len_goals: __SlateRecord_types_h_188,
+    s_bal_breaks: __SlateRecord_types_h_188,
+    s_bal_2orders: __SlateRecord_types_h_188,
+    s_bal_cX_groups_considered: [__SlateRecord_types_h_195; 5],
+    s_bal_cX_hits: [__SlateRecord_types_h_195; 5],
+    s_bal_cX_failed: [__SlateRecord_types_h_195; 5],
+    s_mb_buddies_generated: __SlateRecord_types_h_188,
+    s_mb_generation_time: __SlateRecord_types_h_195,
+    s_mb_lost_chunks: __SlateRecord_types_h_188,
+    s_mb_preallocated: __SlateRecord_types_h_188,
+    s_mb_discarded: __SlateRecord_types_h_188,
+    s_lock_busy: __SlateRecord_types_h_188,
     s_locality_groups: *mut ext4_locality_group,
     s_sectors_written_start: u64,
     s_kbytes_written: u64,
@@ -12903,8 +14336,8 @@ struct ext4_sb_info {
     s_err_ratelimit_state: ratelimit_state,
     s_warning_ratelimit_state: ratelimit_state,
     s_msg_ratelimit_state: ratelimit_state,
-    s_warning_count: __SlateRecord_types_h_190,
-    s_msg_count: __SlateRecord_types_h_190,
+    s_warning_count: __SlateRecord_types_h_188,
+    s_msg_count: __SlateRecord_types_h_188,
     s_dummy_enc_policy: fscrypt_dummy_policy,
     s_writepages_rwsem: percpu_rw_semaphore,
     s_daxdev: *mut dax_device,
@@ -12928,7 +14361,7 @@ struct ext4_sb_info {
     s_sb_upd_work: work_struct,
     s_awu_min: u32,
     s_awu_max: u32,
-    s_fc_subtid: __SlateRecord_types_h_190,
+    s_fc_subtid: __SlateRecord_types_h_188,
     s_fc_q: [list_head; 2],
     s_fc_dentry_q: [list_head; 2],
     s_fc_bytes: u32,
@@ -12940,46 +14373,69 @@ struct ext4_sb_info {
     s_fc_replay_state: ext4_fc_replay_state,
 }
 
-
 fn EXT4_SB(sb: *mut super_block) -> *mut ext4_sb_info {
-(unsafe { (*sb).s_fs_info }) as *mut ext4_sb_info
+    unsafe { (*sb).s_fs_info as *mut ext4_sb_info }
 }
 
 fn EXT4_I(inode: *mut inode) -> *mut ext4_inode_info {
-container_of!(inode, ext4_inode_info)
+    container_of!(inode, ext4_inode_info)
 }
 
 fn ext4_valid_inum(sb: *mut super_block, ino: u64) -> i32 {
-let __v0: bool = ino == 2 || ino >= (EXT4_FIRST_INO!(sb) as u64) && ino <= ((unsafe { (*(*EXT4_SB(sb)).s_es).s_inodes_count }) as u64);
-__v0 as i32
+    let __v0: bool = if ino == (EXT4_ROOT_INO as u64) {
+        true
+    } else {
+        ino >= (EXT4_FIRST_INO!(sb) as u64)
+            && ino <= unsafe { ((*(*EXT4_SB(sb)).s_es).s_inodes_count as u32) as u64 }
+    };
+    __v0 as i32
 }
 
 fn ext4_test_mount_flag(sb: *mut super_block, bit: i32) -> i32 {
-test_bit__4!(bit, unsafe { core::ptr::addr_of_mut!((*EXT4_SB(sb)).s_mount_flags) })
+    unsafe { test_bit__4!(bit, core::ptr::addr_of_mut!((*EXT4_SB(sb)).s_mount_flags)) }
 }
 
 fn ext4_simulate_fail(sb: *mut super_block, code: u64) -> bool {
-false
+    false
 }
 
 fn ext4_test_inode_flag(inode: *mut inode, bit: i32) -> i32 {
-test_bit__4!(bit.wrapping_add(0), unsafe { core::ptr::addr_of_mut!((*EXT4_I(inode)).i_flags) })
+    unsafe {
+        test_bit__4!(
+            bit.wrapping_add(0),
+            core::ptr::addr_of_mut!((*EXT4_I(inode)).i_flags)
+        )
+    }
 }
 
 fn ext4_set_inode_flag(inode: *mut inode, bit: i32) {
-set_bit(bit.wrapping_add(0) as i64, (unsafe { core::ptr::addr_of_mut!((*EXT4_I(inode)).i_flags) }) as *mut u64);
+    set_bit(
+        bit.wrapping_add(0) as i64,
+        unsafe { core::ptr::addr_of_mut!((*EXT4_I(inode)).i_flags) },
+    );
 }
 
 fn ext4_clear_inode_flag(inode: *mut inode, bit: i32) {
-clear_bit(bit.wrapping_add(0) as i64, (unsafe { core::ptr::addr_of_mut!((*EXT4_I(inode)).i_flags) }) as *mut u64);
+    clear_bit(
+        bit.wrapping_add(0) as i64,
+        unsafe { core::ptr::addr_of_mut!((*EXT4_I(inode)).i_flags) },
+    );
 }
 
 fn ext4_test_inode_state(inode: *mut inode, bit: i32) -> i32 {
-test_bit__4!(bit.wrapping_add(32), unsafe { core::ptr::addr_of_mut!((*EXT4_I(inode)).i_flags) })
+    unsafe {
+        test_bit__4!(
+            bit.wrapping_add(32),
+            core::ptr::addr_of_mut!((*EXT4_I(inode)).i_flags)
+        )
+    }
 }
 
 fn ext4_set_inode_state(inode: *mut inode, bit: i32) {
-set_bit(bit.wrapping_add(32) as i64, (unsafe { core::ptr::addr_of_mut!((*EXT4_I(inode)).i_flags) }) as *mut u64);
+    set_bit(
+        bit.wrapping_add(32) as i64,
+        unsafe { core::ptr::addr_of_mut!((*EXT4_I(inode)).i_flags) },
+    );
 }
 
 // The reason why "FAST_COMMIT" is a compat feature is that, FS becomes
@@ -12988,66 +14444,76 @@ set_bit(bit.wrapping_add(32) as i64, (unsafe { core::ptr::addr_of_mut!((*EXT4_I(
 // incompatible. We also have a JBD2 incompat feature, which gets set when
 // there are fast commit blocks present in the journal.
 // Orphan file exists
-// METADATA_CSUM also enables group descriptor checksums (GDT_CSUM).  When
-// METADATA_CSUM is set, group descriptor checksums use the same algorithm as
-// all other data structures' checksums.  However, the METADATA_CSUM and
-// GDT_CSUM bits are mutually exclusive.
 // Orphan file may be
 // non-empty
 // Needs recovery
 // Journal device
-// extents support
 // EA in inode
 // data in dirent
-// >2GB or 3-lvl htree
 // data in inode
 fn ext4_has_feature_dir_index(sb: *mut super_block) -> bool {
-(unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_compat }) & 32 != 0
+    (unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_compat })
+        & ((EXT4_FEATURE_COMPAT_DIR_INDEX as u32) as u32) != 0
 }
 
 fn ext4_has_feature_dir_nlink(sb: *mut super_block) -> bool {
-(unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_ro_compat }) & 32 != 0
+    (unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_ro_compat })
+        & ((EXT4_FEATURE_RO_COMPAT_DIR_NLINK as u32) as u32) != 0
 }
 
 fn ext4_has_feature_quota(sb: *mut super_block) -> bool {
-(unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_ro_compat }) & 256 != 0
+    (unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_ro_compat })
+        & ((EXT4_FEATURE_RO_COMPAT_QUOTA as u32) as u32) != 0
 }
 
 fn ext4_has_feature_metadata_csum(sb: *mut super_block) -> bool {
-(unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_ro_compat }) & 1024 != 0
+    (unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_ro_compat })
+        & ((EXT4_FEATURE_RO_COMPAT_METADATA_CSUM as u32) as u32) != 0
 }
 
 fn ext4_has_feature_filetype(sb: *mut super_block) -> bool {
-(unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_incompat }) & 2 != 0
+    (unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_incompat })
+        & ((EXT4_FEATURE_INCOMPAT_FILETYPE as u32) as u32) != 0
 }
 
 fn ext4_has_feature_extents(sb: *mut super_block) -> bool {
-(unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_incompat }) & 64 != 0
+    (unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_incompat })
+        & ((EXT4_FEATURE_INCOMPAT_EXTENTS as u32) as u32) != 0
 }
 
 fn ext4_has_feature_largedir(sb: *mut super_block) -> bool {
-(unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_incompat }) & 16384 != 0
+    (unsafe { (*(*EXT4_SB(sb)).s_es).s_feature_incompat })
+        & ((EXT4_FEATURE_INCOMPAT_LARGEDIR as u32) as u32) != 0
 }
 
 fn ext4_forced_shutdown(sb: *mut super_block) -> i32 {
-test_bit!(1i32, unsafe { core::ptr::addr_of_mut!((*EXT4_SB(sb)).s_ext4_flags) })
+    unsafe {
+        test_bit!(
+            EXT4_FLAGS_SHUTDOWN as i32,
+            core::ptr::addr_of_mut!((*EXT4_SB(sb)).s_ext4_flags)
+        )
+    }
 }
 
 fn ext4_emergency_ro(sb: *mut super_block) -> i32 {
-test_bit!(3i32, unsafe { core::ptr::addr_of_mut!((*EXT4_SB(sb)).s_ext4_flags) })
+    unsafe {
+        test_bit!(
+            EXT4_FLAGS_EMERGENCY_RO as i32,
+            core::ptr::addr_of_mut!((*EXT4_SB(sb)).s_ext4_flags)
+        )
+    }
 }
 
 fn ext4_emergency_state(sb: *mut super_block) -> i32 {
-if unlikely__2!(ext4_forced_shutdown(sb)) != 0 {
-return 5i32.wrapping_neg();
-}
-if unlikely__2!(ext4_emergency_ro(sb)) != 0 {
-return 30i32.wrapping_neg();
-}
-0
+    if unlikely__2!(ext4_forced_shutdown(sb)) != 0 {
+        return EIO.wrapping_neg();
+    }
+    if unlikely__2!(ext4_emergency_ro(sb)) != 0 {
+        return EROFS.wrapping_neg();
+    }
+    0
 }
 
-// Structure of a directory entry
 // Base length of the ext4 directory entry excluding the name length
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13058,14 +14524,12 @@ struct ext4_dir_entry {
     name: [u8; 255],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ext4_dir_entry_hash {
     hash: u32,
     minor_hash: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13077,9 +14541,8 @@ struct ext4_dir_entry_2 {
     name: [u8; 255],
 }
 
-
 fn ext4_hash_in_dirent(inode: *const inode) -> bool {
-IS_CASEFOLDED!(inode) != 0 && IS_ENCRYPTED!(inode) != 0
+    IS_CASEFOLDED!(inode) != 0 && IS_ENCRYPTED!(inode) != 0
 }
 
 #[repr(C)]
@@ -13092,66 +14555,61 @@ struct ext4_dir_entry_tail {
     det_checksum: u32,
 }
 
-
-// Ext4 directory file types.  Only the low 3 bits are used.  The
-// other bits are reserved for now.
 fn ext4_dir_rec_len(name_len: u8, dir: *const inode) -> u32 {
-let mut rec_len: i32 = (name_len as i32).wrapping_add(8).wrapping_add(3i32);
-let __v0: bool = !dir.is_null() && ext4_hash_in_dirent(dir);
-if __v0 {
-rec_len = (rec_len as u64).wrapping_add(core::mem::size_of::<ext4_dir_entry_hash>() as u64) as i32;
-}
-(rec_len & -4i32) as u32
+    let mut rec_len: i32 = (name_len as i32)
+        .wrapping_add(8)
+        .wrapping_add(EXT4_DIR_ROUND!());
+    if !::slate_support::opaque_is_null(dir) && ext4_hash_in_dirent(dir) {
+        rec_len = (rec_len as u64)
+            .wrapping_add(core::mem::size_of::<ext4_dir_entry_hash>() as u64) as i32;
+    }
+    (rec_len & !EXT4_DIR_ROUND!()) as u32
 }
 
 fn ext4_rec_len_from_disk(dlen: u16, blocksize: u32) -> u32 {
-let len: u32 = dlen as u32;
-if len == 65535u32 || len == 0 {
-return blocksize;
-}
-len & 65532 | (len & 3) << 16i32
+    let len: u32 = (dlen as u16) as u32;
+    if len == (EXT4_MAX_REC_LEN!() as u32) || len == 0 {
+        return blocksize;
+    }
+    len & 65532 | (len & 3) << 16i32
 }
 
 fn ext4_rec_len_to_disk(len: u32, blocksize: u32) -> u16 {
-loop {
-if unlikely!(len > blocksize || blocksize > 262144u32 || len & 3 != 0) != 0 {
-loop {
-unsafe {
-core::arch::asm!("648: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 648b - ., 3; .popsection\n# {0}", const 648 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_ext4_rec_len_to_disk_0, sym __slate_asm_string_ext4_rec_len_to_disk_1, const 2621 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-if len < 65536 {
-return len as u16;
-}
-if len == blocksize {
-if blocksize == 65536 {
-return 65535u16;
-} else {
-return 0;
-}
-}
-(len & 65532 | len >> 16i32 & 3) as u16
+    if unlikely!(len > blocksize || blocksize > ((1i32 << 18i32) as u32) || len & 3 != 0)
+        != 0 {
+        unsafe {
+            core::arch::asm!(
+                "648: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 648b - ., 3; .popsection\n# {0}",
+                const 648i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_ext4_rec_len_to_disk_0,
+                sym __slate_asm_string_ext4_rec_len_to_disk_1,
+                const 2621i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if len < 65536 {
+        return len as u16;
+    }
+    if len == blocksize {
+        if blocksize == 65536 {
+            return (EXT4_MAX_REC_LEN!() as u16) as u16;
+        } else {
+            return (0i32 as u16) as u16;
+        }
+    }
+    (len & 65532 | len >> 16i32 & 3) as u16
 }
 
 fn ext4_chksum(crc: u32, address: *const (), length: u32) -> u32 {
-unsafe { crc32c(crc, address, length as u64) }
+    unsafe { crc32c(crc, address, length as u64) }
 }
 
 #[repr(C)]
@@ -13163,8 +14621,15 @@ struct dx_hash_info {
     seed: *mut u32,
 }
 
+impl dx_hash_info {
+    const ZERO: Self = Self {
+        hash: 0u32,
+        minor_hash: 0u32,
+        hash_version: 0i32,
+        seed: core::ptr::null_mut(),
+    };
+}
 
-// Control parameters used by ext4_htree_next_block
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ext4_filename {
@@ -13173,11 +14638,20 @@ struct ext4_filename {
     hinfo: dx_hash_info,
 }
 
+impl ext4_filename {
+    const ZERO: Self = Self {
+        usr_fname: core::ptr::null(),
+        disk_name: fscrypt_str::ZERO,
+        hinfo: dx_hash_info::ZERO,
+    };
+}
 
-// Special error return code only used by dx_probe() and its callers.
-// htree levels for ext4
 fn ext4_dir_htree_level(sb: *mut super_block) -> i32 {
-if ext4_has_feature_largedir(sb) { 3 } else { 2 }
+    if ext4_has_feature_largedir(sb) {
+        EXT4_HTREE_LEVEL
+    } else {
+        EXT4_HTREE_LEVEL_COMPAT
+    }
 }
 
 #[repr(C)]
@@ -13192,66 +14666,80 @@ struct ext4_li_request {
     lr_timeout: u64,
 }
 
-
-fn ext4_fname_setup_ci_filename(dir: *mut inode, iname: *const qstr, fname: &mut ext4_filename) -> i32 {
-0
+fn ext4_fname_setup_ci_filename(
+    dir: *mut inode,
+    iname: *const qstr,
+    fname: *mut ext4_filename,
+) -> i32 {
+    0
 }
 
-fn ext4_fname_free_ci_filename(fname: &ext4_filename) {
+fn ext4_fname_free_ci_filename(fname: *mut ext4_filename) {}
+
+fn ext4_fname_setup_filename(
+    dir: *mut inode,
+    iname: *const qstr,
+    lookup: i32,
+    fname: *mut ext4_filename,
+) -> i32 {
+    unsafe {
+        (*fname).usr_fname = iname;
+        (*fname).disk_name.name = (*iname).name as *mut u8;
+        (*fname).disk_name.len = (*iname).__slate_anon_0.__slate_anon_0.len;
+    }
+    ext4_fname_setup_ci_filename(dir, iname, fname)
 }
 
-fn ext4_fname_setup_filename(dir: *mut inode, iname: *const qstr, lookup: i32, fname: &mut ext4_filename) -> i32 {
-unsafe {
-(*(fname as *mut ext4_filename)).usr_fname = iname;
-}
-unsafe {
-(*(fname as *mut ext4_filename)).disk_name.name = (*iname).name as *mut u8;
-}
-unsafe {
-(*(fname as *mut ext4_filename)).disk_name.len = (*iname).__slate_anon_0.__slate_anon_0.len;
-}
-ext4_fname_setup_ci_filename(dir, iname, fname)
-}
-
-fn ext4_fname_prepare_lookup(dir: *mut inode, dentry: *mut dentry, fname: &mut ext4_filename) -> i32 {
-ext4_fname_setup_filename(dir, unsafe { core::ptr::addr_of!((*dentry).__slate_anon_4.d_name) }, 1i32, fname)
+fn ext4_fname_prepare_lookup(
+    dir: *mut inode,
+    dentry: *mut dentry,
+    fname: *mut ext4_filename,
+) -> i32 {
+    ext4_fname_setup_filename(
+        dir,
+        unsafe { core::ptr::addr_of!((*dentry).__slate_anon_4.d_name) },
+        1i32,
+        fname,
+    )
 }
 
-fn ext4_fname_free_filename(fname: &ext4_filename) {
-ext4_fname_free_ci_filename(fname);
+fn ext4_fname_free_filename(fname: *mut ext4_filename) {
+    ext4_fname_free_ci_filename(fname);
 }
 
 fn ext4_update_dx_flag(inode: *mut inode) {
-let __v0: bool = !ext4_has_feature_dir_index(unsafe { (*inode).i_sb }) && ext4_test_inode_flag(inode, 12i32) != 0;
-if __v0 {
-// ext4_iget() should have caught this...
-let mut __v1: i64;
-let __ret_warn_on: i32 = !(!ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb })) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("649: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 649b - ., 3; .popsection\n# {0}", const 649 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_ext4_update_dx_flag_2, sym __slate_asm_string_ext4_update_dx_flag_3, const 3020 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("650: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 650b - ., 4; .popsection\n# {0}", const 650 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-ext4_clear_inode_flag(inode, 12i32);
-}
+    if !ext4_has_feature_dir_index(unsafe { (*inode).i_sb })
+        && ext4_test_inode_flag(inode, EXT4_INODE_INDEX as i32) != 0 {
+        // ext4_iget() should have caught this...
+        let __ret_warn_on: i32 = ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb })
+            as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "649: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 649b - ., 3; .popsection\n# {0}",
+                    const 649i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_ext4_update_dx_flag_0,
+                    sym __slate_asm_string_ext4_update_dx_flag_1,
+                    const 3020i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "650: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 650b - ., 4; .popsection\n# {0}",
+                    const 650i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        ext4_clear_inode_flag(inode, EXT4_INODE_INDEX as i32);
+    }
 }
 
 #[repr(C)]
@@ -13270,66 +14758,74 @@ struct ext4_group_info {
     bb_counters: [i32; 0],
 }
 
-
 fn ext4_quota_capable(sb: *mut super_block) -> bool {
-(unsafe { (*EXT4_SB(sb)).s_mount_opt }) & 262144 != 0 || ext4_has_feature_quota(sb)
+    test_opt__4!(sb) != 0 || ext4_has_feature_quota(sb)
 }
 
 fn ext4_has_inline_data(inode: *mut inode) -> i32 {
-let __v0: bool = ext4_test_inode_flag(inode, 28i32) != 0 && (unsafe { (*EXT4_I(inode)).i_inline_off }) != 0;
-__v0 as i32
+    (ext4_test_inode_flag(inode, EXT4_INODE_INLINE_DATA as i32) != 0
+        && (unsafe { (*EXT4_I(inode)).i_inline_off }) != 0) as i32
 }
 
-static ext4_type_by_mode: __SlateAlign16<[u8; 16]> = __SlateAlign16({
-let mut __t0: [u8; 16] = unsafe { core::mem::zeroed() };
-__t0[1] = 5u8;
-__t0[2] = 3u8;
-__t0[4] = 2u8;
-__t0[6] = 4u8;
-__t0[8] = 1u8;
-__t0[10] = 7u8;
-__t0[12] = 6u8;
-__t0
-});
+static ext4_type_by_mode: __SlateAlign16<[u8; 16]> = __SlateAlign16(
+    [0u8, 5u8, 3u8, 0u8, 2u8, 0u8, 4u8, 0u8, 1u8, 0u8, 7u8, 0u8, 6u8, 0u8, 0u8, 0u8],
+);
 
 fn ext4_set_de_type(sb: *mut super_block, de: *mut ext4_dir_entry_2, mode: u16) {
-if ext4_has_feature_filetype(sb) {
-unsafe {
-(*de).file_type = ext4_type_by_mode.0[(((mode as i32) & 61440) >> 12i32) as usize];
-}
-}
+    if ext4_has_feature_filetype(sb) {
+        unsafe {
+            (*de).file_type = ext4_type_by_mode.0[(((mode as i32) & S_IFMT) >> S_SHIFT)
+                as usize];
+        }
+    }
 }
 
 // Add new method to test whether block and inode bitmaps are properly
 // initialized. With uninit_bg reading the block from disk is not enough
 // to mark the bitmap uptodate. We need to also zero-out the bitmap
 fn ext4_handle_valid(handle: *mut jbd2_journal_handle) -> i32 {
-(!handle.is_null() && ((unsafe { (*handle).__slate_bits_0.__get_h_invalid() }) as i32) == 0) as i32
+    (!::slate_support::opaque_is_null(handle)
+        && (unsafe { (*handle).__slate_bits_0.__get_h_invalid() as i32 }) == 0) as i32
 }
 
 fn ext4_handle_sync(handle: *mut jbd2_journal_handle) {
-if ext4_handle_valid(handle) != 0 {
-unsafe {
-(*handle).__slate_bits_0.__set_h_sync(1u8);
-}
-}
+    if ext4_handle_valid(handle) != 0 {
+        unsafe { (*handle).__slate_bits_0.__set_h_sync(1u8) };
+    }
 }
 
 fn ext4_free_metadata_revoke_credits(sb: *mut super_block, blocks: i32) -> i32 {
-// Freeing each metadata block can result in freeing one cluster
-(blocks as u32).wrapping_mul(unsafe { (*EXT4_SB(sb)).s_cluster_ratio }) as i32
+    // Freeing each metadata block can result in freeing one cluster
+    (blocks as u32).wrapping_mul(unsafe { (*EXT4_SB(sb)).s_cluster_ratio }) as i32
 }
 
 fn ext4_trans_default_revoke_credits(sb: *mut super_block) -> i32 {
-ext4_free_metadata_revoke_credits(sb, 8i32)
+    ext4_free_metadata_revoke_credits(sb, 8i32)
 }
 
-fn __ext4_journal_start(inode: *mut inode, line: u32, r#type: i32, blocks: i32, rsv_blocks: i32, revoke_creds: i32) -> *mut jbd2_journal_handle {
-unsafe { __ext4_journal_start_sb(inode, (*inode).i_sb, line, r#type, blocks, rsv_blocks, revoke_creds) }
+fn __ext4_journal_start(
+    inode: *mut inode,
+    line: u32,
+    r#type: i32,
+    blocks: i32,
+    rsv_blocks: i32,
+    revoke_creds: i32,
+) -> *mut jbd2_journal_handle {
+    unsafe {
+        __ext4_journal_start_sb(
+            inode,
+            (*inode).i_sb,
+            line,
+            r#type,
+            blocks,
+            rsv_blocks,
+            revoke_creds,
+        )
+    }
 }
 
 fn ext4_journal_current_handle() -> *mut jbd2_journal_handle {
-journal_current_handle()
+    journal_current_handle()
 }
 
 // Ensure @handle has at least @check_creds credits available. If not,
@@ -13358,14 +14854,12 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_root {
     ns_rb: rb_root,
     ns_list_head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13374,18 +14868,16 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13399,7 +14891,6 @@ struct ns_common {
     ns_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_extent {
@@ -13408,13 +14899,11 @@ struct uid_gid_extent {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13424,8 +14913,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -13441,19 +14930,17 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13466,7 +14953,6 @@ struct xattr_handler {
     set: Option<unsafe extern "C" fn(*const xattr_handler, *mut mnt_idmap, *mut dentry, *mut inode, *const u8, *const (), u64, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_acl_entry {
@@ -13475,14 +14961,12 @@ struct posix_acl_entry {
     __slate_anon_2: __SlateRecord_posix_acl_h_23,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_acl {
     __slate_anon_0: __SlateRecord_posix_acl_h_31,
     a_entries: [posix_acl_entry; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13491,7 +14975,6 @@ struct fprop_local_percpu {
     period: u32,
     lock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13504,7 +14987,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -13523,7 +15006,6 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct backing_dev_info {
@@ -13537,7 +15019,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -13548,7 +15030,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct folio_batch {
@@ -13557,7 +15038,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -13573,7 +15053,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct static_call_mod {
@@ -13582,7 +15061,6 @@ struct static_call_mod {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct trace_eval_map {
@@ -13590,7 +15068,6 @@ struct trace_eval_map {
     eval_string: *const u8,
     eval_value: u64,
 }
-
 
 // When a tracepoint is used, it's name is added to the __tracepoint_check
 // section. This section is only used at build time to make sure all
@@ -13605,291 +15082,381 @@ struct trace_eval_map {
 // site if it is not watching, as it will need to be active when the
 // tracepoint is enabled.
 fn __do_trace_ext4_unlink_enter(parent: *mut inode, dentry: *mut dentry) {
-let mut __v0: i32;
-let mut pscr_ret__: i32 = 0;
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
-if true {
-break;
-}
-}
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-let mut __v2: i32;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v2 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v2;
-}
-2 => {
-let mut __v4: i32;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v4 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v4;
-}
-4 => {
-let mut __v5: i32;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v5 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v5;
-}
-8 => {
-let mut __v6: i32;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v6 = pfo_val__ as i32;
-pscr_ret__ = __v6;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v0 = pscr_ret__;
-if cpu_online(__v0 as u32) {
-let mut __UNIQUE_ID_guard_1057: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) });
-let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_1057) as *mut _;
-let __slate_cleanup_7 = ::slate_support::Guard(&mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_7 as *mut _));
-let mut __UNIQUE_ID_unlock_1058: *mut __SlateRecord_srcu_h_645 = ((unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) }) as u64) as *mut __SlateRecord_srcu_h_645;
-let __slate_cleanup_ptr_8 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_1058) as *mut _;
-let __slate_cleanup_8 = ::slate_support::Guard(&mut || __class_srcu_fast_notrace_cleanup_ctx(__slate_cleanup_ptr_8 as *mut _));
-loop {
-let mut __v9: *mut tracepoint_func;
-let mut __v10: *mut tracepoint_func;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1060() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v10 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_ext4_unlink_enter)).funcs) as *const *mut tracepoint_func) };
-let __UNIQUE_ID_rcu_1059: *mut tracepoint_func = __v10;
-__v9 = __UNIQUE_ID_rcu_1059;
-let it_func_ptr: *mut tracepoint_func = __v9;
-if !it_func_ptr.is_null() {
-let __data: *mut () = unsafe { (*it_func_ptr).data };
-let mut __v12: Option<unsafe extern "C" fn(*mut (), *mut inode, *mut dentry) -> i32>;
-__v12 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), *mut inode, *mut dentry) -> i32>>(__SCT__tp_func_ext4_unlink_enter as *const ()) };
-unsafe { __v12.unwrap()(__data, parent, dentry) };
-}
-if true {
-break;
-}
-}
-}
+    let mut __v0: i32;
+    let mut pscr_ret__: i32 = 0;
+    let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
+    __vpp_verify;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            let mut __v1: i32;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym cpu_number,
+                        options(nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v1 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v1;
+        }
+        2 => {
+            let mut __v3: i32;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v3 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v3;
+        }
+        4 => {
+            let mut __v4: i32;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v4;
+        }
+        8 => {
+            let mut __v5: i32;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v5;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v0 = pscr_ret__;
+    if cpu_online(__v0 as u32) {
+        let mut __UNIQUE_ID_guard_1057: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(
+            core::ptr::addr_of_mut!(tracepoint_srcu),
+        );
+        let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_1057)
+            as *mut _;
+        let __slate_cleanup_6 = ::slate_support::Guard(
+            &mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_6 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_1058: *mut __SlateRecord_srcu_h_645 = ((core::ptr::addr_of_mut!(tracepoint_srcu)
+            as u64) as *mut ()) as *mut __SlateRecord_srcu_h_645;
+        let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_1058)
+            as *mut _;
+        let __slate_cleanup_7 = ::slate_support::Guard(
+            &mut || __class_srcu_fast_notrace_cleanup_ctx(
+                __slate_cleanup_ptr_7 as *mut _,
+            ),
+        );
+        let mut it_func_ptr: *mut tracepoint_func = core::ptr::null_mut();
+        let mut __data: *mut () = core::ptr::null_mut();
+        let mut __v8: *mut tracepoint_func;
+        let mut __v9: *mut tracepoint_func;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_1060() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v9 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_ext4_unlink_enter)).funcs)
+                    as *const *mut tracepoint_func,
+            )
+        };
+        let __UNIQUE_ID_rcu_1059: *mut tracepoint_func = __v9;
+        __v8 = __UNIQUE_ID_rcu_1059;
+        it_func_ptr = __v8;
+        if !::slate_support::opaque_is_null(it_func_ptr) {
+            __data = unsafe { (*it_func_ptr).data };
+            let mut __v10: Option<unsafe extern "C" fn(*mut (), *mut inode, *mut dentry) -> i32>;
+            __v10 = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), *mut inode, *mut dentry) -> i32>>(
+                    __SCT__tp_func_ext4_unlink_enter as *const (),
+                )
+            };
+            unsafe { __v10.unwrap()(__data, parent, dentry) };
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "__tracepoint_check")]
-static __trace_check_ext4_unlink_enter: __SlateAlign16<[u8; 18]> = __SlateAlign16([101u8, 120u8, 116u8, 52u8, 95u8, 117u8, 110u8, 108u8, 105u8, 110u8, 107u8, 95u8, 101u8, 110u8, 116u8, 101u8, 114u8, 0u8]);
+static __trace_check_ext4_unlink_enter: __SlateAlign16<[u8; 18]> = __SlateAlign16(
+    *b"ext4_unlink_enter\0",
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__tp_func_ext4_unlink_enter_1061: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__tp_func_ext4_unlink_enter) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__tp_func_ext4_unlink_enter_1061: *mut () = core::ptr::addr_of_mut!(__SCK__tp_func_ext4_unlink_enter)
+    as *mut ();
 
 fn trace_ext4_unlink_enter(parent: *mut inode, dentry: *mut dentry) {
-if static_branch_unlikely!(unsafe { core::ptr::addr_of_mut!(__tracepoint_ext4_unlink_enter.key) }) != 0 {
-__do_trace_ext4_unlink_enter(parent, dentry);
-}
+    if (unsafe {
+        static_branch_unlikely!(
+            core::ptr::addr_of_mut!(__tracepoint_ext4_unlink_enter.key)
+        )
+    }) != 0 {
+        __do_trace_ext4_unlink_enter(parent, dentry);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_1062: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_1062: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 fn __do_trace_ext4_unlink_exit(dentry: *mut dentry, ret: i32) {
-let mut __v0: i32;
-let mut pscr_ret__: i32 = 0;
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
-if true {
-break;
-}
-}
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-let mut __v2: i32;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v2 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v2;
-}
-2 => {
-let mut __v4: i32;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v4 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v4;
-}
-4 => {
-let mut __v5: i32;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v5 = (pfo_val__ as u64) as i32;
-pscr_ret__ = __v5;
-}
-8 => {
-let mut __v6: i32;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym cpu_number, options(nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v6 = pfo_val__ as i32;
-pscr_ret__ = __v6;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v0 = pscr_ret__;
-if cpu_online(__v0 as u32) {
-let mut __UNIQUE_ID_guard_1064: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) });
-let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_1064) as *mut _;
-let __slate_cleanup_7 = ::slate_support::Guard(&mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_7 as *mut _));
-let mut __UNIQUE_ID_unlock_1065: *mut __SlateRecord_srcu_h_645 = ((unsafe { core::ptr::addr_of_mut!(tracepoint_srcu) }) as u64) as *mut __SlateRecord_srcu_h_645;
-let __slate_cleanup_ptr_8 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_1065) as *mut _;
-let __slate_cleanup_8 = ::slate_support::Guard(&mut || __class_srcu_fast_notrace_cleanup_ctx(__slate_cleanup_ptr_8 as *mut _));
-loop {
-let mut __v9: *mut tracepoint_func;
-let mut __v10: *mut tracepoint_func;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1067() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v10 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_ext4_unlink_exit)).funcs) as *const *mut tracepoint_func) };
-let __UNIQUE_ID_rcu_1066: *mut tracepoint_func = __v10;
-__v9 = __UNIQUE_ID_rcu_1066;
-let it_func_ptr: *mut tracepoint_func = __v9;
-if !it_func_ptr.is_null() {
-let __data: *mut () = unsafe { (*it_func_ptr).data };
-let mut __v12: Option<unsafe extern "C" fn(*mut (), *mut dentry, i32) -> i32>;
-__v12 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), *mut dentry, i32) -> i32>>(__SCT__tp_func_ext4_unlink_exit as *const ()) };
-unsafe { __v12.unwrap()(__data, dentry, ret) };
-}
-if true {
-break;
-}
-}
-}
+    let mut __v0: i32;
+    let mut pscr_ret__: i32 = 0;
+    let __vpp_verify: *const () = core::ptr::null_mut::<i32>() as *const ();
+    __vpp_verify;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            let mut __v1: i32;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym cpu_number,
+                        options(nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v1 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v1;
+        }
+        2 => {
+            let mut __v3: i32;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v3 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v3;
+        }
+        4 => {
+            let mut __v4: i32;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v4;
+        }
+        8 => {
+            let mut __v5: i32;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym cpu_number,
+                    options(nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as i32;
+            pscr_ret__ = __v5;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v0 = pscr_ret__;
+    if cpu_online(__v0 as u32) {
+        let mut __UNIQUE_ID_guard_1064: __SlateRecord_srcu_h_645 = class_srcu_fast_notrace_constructor(
+            core::ptr::addr_of_mut!(tracepoint_srcu),
+        );
+        let __slate_cleanup_ptr_6 = core::ptr::addr_of_mut!(__UNIQUE_ID_guard_1064)
+            as *mut _;
+        let __slate_cleanup_6 = ::slate_support::Guard(
+            &mut || class_srcu_fast_notrace_destructor(__slate_cleanup_ptr_6 as *mut _),
+        );
+        let mut __UNIQUE_ID_unlock_1065: *mut __SlateRecord_srcu_h_645 = ((core::ptr::addr_of_mut!(tracepoint_srcu)
+            as u64) as *mut ()) as *mut __SlateRecord_srcu_h_645;
+        let __slate_cleanup_ptr_7 = core::ptr::addr_of_mut!(__UNIQUE_ID_unlock_1065)
+            as *mut _;
+        let __slate_cleanup_7 = ::slate_support::Guard(
+            &mut || __class_srcu_fast_notrace_cleanup_ctx(
+                __slate_cleanup_ptr_7 as *mut _,
+            ),
+        );
+        let mut it_func_ptr: *mut tracepoint_func = core::ptr::null_mut();
+        let mut __data: *mut () = core::ptr::null_mut();
+        let mut __v8: *mut tracepoint_func;
+        let mut __v9: *mut tracepoint_func;
+        if !(__native_word!()
+            || ((const { core::mem::size_of::<*mut tracepoint_func>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_1067() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v9 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!(__tracepoint_ext4_unlink_exit)).funcs)
+                    as *const *mut tracepoint_func,
+            )
+        };
+        let __UNIQUE_ID_rcu_1066: *mut tracepoint_func = __v9;
+        __v8 = __UNIQUE_ID_rcu_1066;
+        it_func_ptr = __v8;
+        if !::slate_support::opaque_is_null(it_func_ptr) {
+            __data = unsafe { (*it_func_ptr).data };
+            let mut __v10: Option<unsafe extern "C" fn(*mut (), *mut dentry, i32) -> i32>;
+            __v10 = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), *mut dentry, i32) -> i32>>(
+                    __SCT__tp_func_ext4_unlink_exit as *const (),
+                )
+            };
+            unsafe { __v10.unwrap()(__data, dentry, ret) };
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "__tracepoint_check")]
-static __trace_check_ext4_unlink_exit: __SlateAlign16<[u8; 17]> = __SlateAlign16([101u8, 120u8, 116u8, 52u8, 95u8, 117u8, 110u8, 108u8, 105u8, 110u8, 107u8, 95u8, 101u8, 120u8, 105u8, 116u8, 0u8]);
+static __trace_check_ext4_unlink_exit: __SlateAlign16<[u8; 17]> = __SlateAlign16(
+    *b"ext4_unlink_exit\0",
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__tp_func_ext4_unlink_exit_1068: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__tp_func_ext4_unlink_exit) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__tp_func_ext4_unlink_exit_1068: *mut () = core::ptr::addr_of_mut!(__SCK__tp_func_ext4_unlink_exit)
+    as *mut ();
 
 fn trace_ext4_unlink_exit(dentry: *mut dentry, ret: i32) {
-if static_branch_unlikely__2!(unsafe { core::ptr::addr_of_mut!(__tracepoint_ext4_unlink_exit.key) }) != 0 {
-__do_trace_ext4_unlink_exit(dentry, ret);
-}
+    if (unsafe {
+        static_branch_unlikely__2!(
+            core::ptr::addr_of_mut!(__tracepoint_ext4_unlink_exit.key)
+        )
+    }) != 0 {
+        __do_trace_ext4_unlink_exit(dentry, ret);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_1069: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_1069: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
 // define how far ahead to read directories while searching them.
-fn ext4_append(handle: *mut jbd2_journal_handle, inode: *mut inode, block: &mut u32) -> *mut buffer_head {
-let mut __v3: bool = unsafe { core::mem::zeroed() };
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut bh: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh) as *mut *mut buffer_head;
-let mut map: core::mem::MaybeUninit<ext4_map_blocks> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut ext4_map_blocks = core::ptr::addr_of_mut!(map) as *mut ext4_map_blocks;
-unsafe {
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 32usize);
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if (*EXT4_SB((*inode).i_sb)).s_max_dir_size_kb != 0 {
-__v3 = (*inode).i_size >> 10i32 >= ((*EXT4_SB((*inode).i_sb)).s_max_dir_size_kb as i64);
-} else {
-__v3 = false;
-}
-if __v3 {
-return ERR_PTR(28i32.wrapping_neg() as i64) as *mut buffer_head;
-} else {
-*(block as *mut u32) = ((*inode).i_size >> ((*(*inode).i_sb).s_blocksize_bits as i32)) as u32;
-(*__slate_slot_6).m_lblk = *(block as *mut u32);
-(*__slate_slot_6).m_len = 1;
-// We're appending new directory block. Make sure the block is not
-// allocated yet, otherwise we will end up corrupting the
-// directory.
-*__slate_slot_4 = ext4_map_blocks(core::ptr::null_mut::<jbd2_journal_handle>(), inode, core::ptr::addr_of_mut!(*__slate_slot_6), 0i32);
-if *__slate_slot_4 < 0 {
-return ERR_PTR(*__slate_slot_4 as i64) as *mut buffer_head;
-} else {
-if *__slate_slot_4 != 0 {
-__ext4_error_inode(inode, c"ext4_append".as_ptr() as *const u8, 79u32, 0u64, 0i32, c"Logical block already allocated".as_ptr() as *const u8);
-return ERR_PTR(117i32.wrapping_neg() as i64) as *mut buffer_head;
-} else {
-*__slate_slot_5 = ext4_bread(handle, inode, *(block as *mut u32), 1i32);
-if IS_ERR(*__slate_slot_5 as *const ()) {
-return *__slate_slot_5;
-} else {
-(*inode).i_size = ((*inode).i_size as u64).wrapping_add((*(*inode).i_sb).s_blocksize) as i64;
-(*EXT4_I!(inode)).i_disksize = (*inode).i_size;
-*__slate_slot_4 = ext4_mark_inode_dirty__12!(handle, inode);
-if *__slate_slot_4 == 0 {
-BUFFER_TRACE!();
-*__slate_slot_4 = ext4_journal_get_write_access__9!(handle, unsafe { (*inode).i_sb }, *__slate_slot_5, 1i32);
-if *__slate_slot_4 == 0 {
-return *__slate_slot_5;
-}
-}
-brelse(*__slate_slot_5);
-ext4_std_error__20!(unsafe { (*inode).i_sb }, *__slate_slot_4);
-return ERR_PTR(*__slate_slot_4 as i64) as *mut buffer_head;
-}
-}
-}
-}
-}
+fn ext4_append(
+    handle: *mut jbd2_journal_handle,
+    inode: *mut inode,
+    block: &mut u32,
+) -> *mut buffer_head {
+    let mut map: ext4_map_blocks = ext4_map_blocks::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(map) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 32usize) };
+    }
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    if (((unsafe { (*EXT4_SB((*inode).i_sb)).s_max_dir_size_kb }) != 0
+        && (unsafe { (*inode).i_size }) >> 10i32
+            >= unsafe { (*EXT4_SB((*inode).i_sb)).s_max_dir_size_kb as i64 }) as i64)
+        != 0 {
+        return ERR_PTR(ENOSPC.wrapping_neg() as i64) as *mut buffer_head;
+    }
+    *block = unsafe {
+        ((*inode).i_size >> ((*(*inode).i_sb).s_blocksize_bits as i32)) as u32
+    };
+    map.m_lblk = *block;
+    map.m_len = 1;
+    // We're appending new directory block. Make sure the block is not
+    // allocated yet, otherwise we will end up corrupting the
+    // directory.
+    err = unsafe {
+        ext4_map_blocks(
+            core::ptr::null_mut::<jbd2_journal_handle>(),
+            inode,
+            core::ptr::addr_of_mut!(map),
+            0i32,
+        )
+    };
+    if err < 0 {
+        return ERR_PTR(err as i64) as *mut buffer_head;
+    }
+    if err != 0 {
+        EXT4_ERROR_INODE__19!(
+            inode,
+            c"Logical block already allocated".as_ptr() as *mut u8
+        );
+        return ERR_PTR(EFSCORRUPTED.wrapping_neg() as i64) as *mut buffer_head;
+    }
+    bh = unsafe { ext4_bread(handle, inode, *block, EXT4_GET_BLOCKS_CREATE) };
+    if IS_ERR(bh as *const ()) {
+        return bh;
+    }
+    unsafe {
+        (*inode).i_size = ((*inode).i_size as u64)
+            .wrapping_add((*(*inode).i_sb).s_blocksize) as i64;
+    }
+    let mut __v0: *mut ext4_inode_info;
+    __v0 = unsafe {
+        (((inode as *mut ()) as *const u8)
+            .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+            as *mut ext4_inode_info
+    };
+    unsafe {
+        (*__v0).i_disksize = (*inode).i_size;
+    }
+    err = ext4_mark_inode_dirty__60!(handle, inode);
+    if err == 0 {
+        BUFFER_TRACE!();
+        err = unsafe {
+            ext4_journal_get_write_access__42!(
+                handle,
+                (*inode).i_sb,
+                bh,
+                EXT4_JTR_NONE as i32
+            )
+        };
+        if err == 0 {
+            return bh;
+        }
+    }
+    brelse(bh);
+    unsafe {
+        ext4_std_error__22!((*inode).i_sb, err);
+    }
+    ERR_PTR(err as i64) as *mut buffer_head
 }
 
 // Hints to ext4_read_dirblock regarding whether we expect a directory
@@ -13900,74 +15467,150 @@ return ERR_PTR(*__slate_slot_4 as i64) as *mut buffer_head;
 // directory block read from the storage device.  EITHER will means
 // the caller doesn't know what kind of directory block will be read,
 // so no specific verification will be done.
-fn __ext4_read_dirblock(inode: *mut inode, block: u32, r#type: u32, func: *const u8, line: u32) -> *mut buffer_head {
-let mut bh: *mut buffer_head = unsafe { core::mem::zeroed() };
-let mut is_dx_block: i32 = 0;
-if (block as i64) >= (unsafe { (*inode).i_size }) >> ((unsafe { (*inode).i_blkbits }) as i32) {
-unsafe { __ext4_error_inode(inode, func, line, block as u64, 0i32, c"Attempting to read directory block (%u) that is past i_size (%llu)".as_ptr() as *const u8, block, (*inode).i_size) };
-return ERR_PTR(117i32.wrapping_neg() as i64) as *mut buffer_head;
-}
-if ext4_simulate_fail(unsafe { (*inode).i_sb }, 7u64) {
-bh = ERR_PTR(5i32.wrapping_neg() as i64) as *mut buffer_head;
-} else {
-bh = unsafe { ext4_bread(core::ptr::null_mut::<jbd2_journal_handle>(), inode, block, 0i32) };
-}
-if IS_ERR(bh as *const ()) {
-unsafe { __ext4_warning((*inode).i_sb, func, line, c"inode #%llu: lblock %lu: comm %s: error %pe reading directory block".as_ptr() as *const u8, (*inode).i_ino, block as u64, (*get_current()).comm.as_mut_ptr() as *mut u8, bh) };
-return bh;
-}
-// The first directory block must not be a hole.
-if bh.is_null() && ((r#type as u32) == 1 || (r#type as u32) == 3 || block == 0) {
-unsafe { __ext4_error_inode(inode, func, line, block as u64, 0i32, c"Directory hole found for htree %s block %u".as_ptr() as *const u8, if (r#type as u32) == 1 { c"index".as_ptr() as *mut u8 } else { c"leaf".as_ptr() as *mut u8 }, block) };
-return ERR_PTR(117i32.wrapping_neg() as i64) as *mut buffer_head;
-}
-if bh.is_null() {
-return core::ptr::null_mut::<buffer_head>();
-}
-let dirent: *mut ext4_dir_entry = (unsafe { (*bh).b_data }) as *mut ext4_dir_entry;
-// Determine whether or not we have an index block
-if is_dx!(inode) {
-if block == 0 {
-is_dx_block = 1;
-} else {
-if (ext4_rec_len_from_disk(unsafe { (*dirent).rec_len }, (unsafe { (*(*inode).i_sb).s_blocksize }) as u32) as u64) == unsafe { (*(*inode).i_sb).s_blocksize } {
-is_dx_block = 1;
-}
-}
-}
-if is_dx_block == 0 && (r#type as u32) == 1 {
-unsafe { __ext4_error_inode(inode, func, line, block as u64, 0i32, c"directory leaf block found instead of index block".as_ptr() as *const u8) };
-brelse(bh);
-return ERR_PTR(117i32.wrapping_neg() as i64) as *mut buffer_head;
-}
-let __v1: bool = !ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) || buffer_verified(bh as *const buffer_head) != 0;
-if __v1 {
-return bh;
-}
-// An empty leaf block can get mistaken for a index block; for
-// this reason, we can only check the index checksum when the
-// caller is sure it should be an index block.
-if is_dx_block != 0 && (r#type as u32) == 1 {
-let __v2: bool = ext4_dx_csum_verify(inode, dirent) != 0 && !ext4_simulate_fail(unsafe { (*inode).i_sb }, 8u64);
-if __v2 {
-set_buffer_verified(bh);
-} else {
-unsafe { __ext4_error_inode(inode, func, line, block as u64, 74i32, c"Directory index failed checksum".as_ptr() as *const u8) };
-brelse(bh);
-return ERR_PTR(74i32.wrapping_neg() as i64) as *mut buffer_head;
-}
-}
-if is_dx_block == 0 {
-let __v3: bool = ext4_dirblock_csum_verify(inode, bh) != 0 && !ext4_simulate_fail(unsafe { (*inode).i_sb }, 8u64);
-if __v3 {
-set_buffer_verified(bh);
-} else {
-unsafe { __ext4_error_inode(inode, func, line, block as u64, 74i32, c"Directory block failed checksum".as_ptr() as *const u8) };
-brelse(bh);
-return ERR_PTR(74i32.wrapping_neg() as i64) as *mut buffer_head;
-}
-}
-bh
+fn __ext4_read_dirblock(
+    inode: *mut inode,
+    block: u32,
+    r#type: u32,
+    func: *const u8,
+    line: u32,
+) -> *mut buffer_head {
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut dirent: *mut ext4_dir_entry = core::ptr::null_mut();
+    let mut is_dx_block: bool = false;
+    if (block as i64) >= unsafe { (*inode).i_size >> ((*inode).i_blkbits as i32) } {
+        unsafe {
+            ext4_error_inode__3!(
+                inode,
+                func,
+                line,
+                block,
+                c"Attempting to read directory block (%u) that is past i_size (%llu)"
+                    .as_ptr() as *mut u8,
+                block,
+                (*inode).i_size
+            );
+        }
+        return ERR_PTR(EFSCORRUPTED.wrapping_neg() as i64) as *mut buffer_head;
+    }
+    if ext4_simulate_fail(unsafe { (*inode).i_sb }, EXT4_SIM_DIRBLOCK_EIO as u64) {
+        bh = ERR_PTR(EIO.wrapping_neg() as i64) as *mut buffer_head;
+    } else {
+        bh = unsafe {
+            ext4_bread(core::ptr::null_mut::<jbd2_journal_handle>(), inode, block, 0i32)
+        };
+    }
+    if IS_ERR(bh as *const ()) {
+        unsafe {
+            __ext4_warning(
+                (*inode).i_sb,
+                func,
+                line,
+                c"inode #%llu: lblock %lu: comm %s: error %pe reading directory block"
+                    .as_ptr() as *const u8,
+                (*inode).i_ino,
+                block as u64,
+                (*get_current()).comm.as_mut_ptr(),
+                bh,
+            )
+        };
+        return bh;
+    }
+    // The first directory block must not be a hole.
+    if ::slate_support::opaque_is_null(bh)
+        && (r#type == INDEX || r#type == DIRENT_HTREE || block == 0) {
+        ext4_error_inode__3!(
+            inode,
+            func,
+            line,
+            block,
+            c"Directory hole found for htree %s block %u".as_ptr() as *mut u8,
+            if r#type == INDEX {
+                c"index".as_ptr() as *mut u8
+            } else {
+                c"leaf".as_ptr() as *mut u8
+            },
+            block
+        );
+        return ERR_PTR(EFSCORRUPTED.wrapping_neg() as i64) as *mut buffer_head;
+    }
+    if ::slate_support::opaque_is_null(bh) {
+        return core::ptr::null_mut::<buffer_head>();
+    }
+    dirent = unsafe { (*bh).b_data as *mut ext4_dir_entry };
+    // Determine whether or not we have an index block
+    if is_dx!(inode) {
+        if block == 0 {
+            is_dx_block = true;
+        } else {
+            if unsafe {
+                (ext4_rec_len_from_disk(
+                    (*dirent).rec_len,
+                    (*(*inode).i_sb).s_blocksize as u32,
+                ) as u64) == (*(*inode).i_sb).s_blocksize
+            } {
+                is_dx_block = true;
+            }
+        }
+    }
+    if !is_dx_block && r#type == INDEX {
+        ext4_error_inode__4!(
+            inode,
+            func,
+            line,
+            block,
+            c"directory leaf block found instead of index block".as_ptr() as *mut u8
+        );
+        brelse(bh);
+        return ERR_PTR(EFSCORRUPTED.wrapping_neg() as i64) as *mut buffer_head;
+    }
+    if !ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb })
+        || buffer_verified(bh as *const buffer_head) != 0 {
+        return bh;
+    }
+    // An empty leaf block can get mistaken for a index block; for
+    // this reason, we can only check the index checksum when the
+    // caller is sure it should be an index block.
+    if is_dx_block && r#type == INDEX {
+        if ext4_dx_csum_verify(inode, dirent) != 0
+            && !ext4_simulate_fail(
+                unsafe { (*inode).i_sb },
+                EXT4_SIM_DIRBLOCK_CRC as u64,
+            ) {
+            set_buffer_verified(bh);
+        } else {
+            ext4_error_inode_err!(
+                inode,
+                func,
+                line,
+                block,
+                EFSBADCRC,
+                c"Directory index failed checksum".as_ptr() as *mut u8
+            );
+            brelse(bh);
+            return ERR_PTR(EFSBADCRC.wrapping_neg() as i64) as *mut buffer_head;
+        }
+    }
+    if !is_dx_block {
+        if ext4_dirblock_csum_verify(inode, bh) != 0
+            && !ext4_simulate_fail(
+                unsafe { (*inode).i_sb },
+                EXT4_SIM_DIRBLOCK_CRC as u64,
+            ) {
+            set_buffer_verified(bh);
+        } else {
+            ext4_error_inode_err!(
+                inode,
+                func,
+                line,
+                block,
+                EFSBADCRC,
+                c"Directory block failed checksum".as_ptr() as *mut u8
+            );
+            brelse(bh);
+            return ERR_PTR(EFSBADCRC.wrapping_neg() as i64) as *mut buffer_head;
+        }
+    }
+    bh
 }
 
 #[repr(C)]
@@ -13979,7 +15622,6 @@ struct fake_dirent {
     file_type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dx_countlimit {
@@ -13987,14 +15629,12 @@ struct dx_countlimit {
     count: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dx_entry {
     hash: u32,
     block: u32,
 }
-
 
 // dx_root_info is laid out so that if it should somehow get overlaid by a
 // dirent the two low bits of the hash version will be zero.  Therefore, the
@@ -14010,14 +15650,12 @@ struct dx_root {
     entries: [dx_entry; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dx_node {
     fake: fake_dirent,
     entries: [dx_entry; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14027,6 +15665,13 @@ struct dx_frame {
     at: *mut dx_entry,
 }
 
+impl dx_frame {
+    const ZERO: Self = Self {
+        bh: core::ptr::null_mut(),
+        entries: core::ptr::null_mut(),
+        at: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -14035,7 +15680,6 @@ struct dx_map_entry {
     offs: u16,
     size: u16,
 }
-
 
 /// This goes at the end of each htree block.
 #[repr(C)]
@@ -14046,239 +15690,359 @@ struct dx_tail {
     dt_checksum: u32,
 }
 
-
 /// checksumming functions
 #[unsafe(no_mangle)]
 extern "C" fn ext4_initialize_dirent_tail(bh: *mut buffer_head, blocksize: u32) {
-let t: *mut ext4_dir_entry_tail = EXT4_DIRENT_TAIL!(unsafe { (*bh).b_data }, blocksize);
-unsafe { memset(t as *mut (), 0i32, core::mem::size_of::<ext4_dir_entry_tail>() as u64) };
-unsafe {
-(*t).det_rec_len = ext4_rec_len_to_disk(core::mem::size_of::<ext4_dir_entry_tail>() as u32, blocksize);
-}
-unsafe {
-(*t).det_reserved_ft = 222;
-}
+    let t: *mut ext4_dir_entry_tail = unsafe {
+        EXT4_DIRENT_TAIL!((*bh).b_data, blocksize)
+    };
+    unsafe {
+        memset(t as *mut (), 0i32, core::mem::size_of::<ext4_dir_entry_tail>() as u64)
+    };
+    unsafe {
+        (*t).det_rec_len = ext4_rec_len_to_disk(
+            core::mem::size_of::<ext4_dir_entry_tail>() as u32,
+            blocksize,
+        );
+        (*t).det_reserved_ft = EXT4_FT_DIR_CSUM as u8;
+    }
 }
 
 /// Walk through a dirent block to find a checksum "dirent" at the tail
 fn get_dirent_tail(inode: *mut inode, bh: *mut buffer_head) -> *mut ext4_dir_entry_tail {
-let blocksize: i32 = EXT4_BLOCK_SIZE!(unsafe { (*inode).i_sb }) as i32;
-let t: *mut ext4_dir_entry_tail = EXT4_DIRENT_TAIL__2!(unsafe { (*bh).b_data }, EXT4_BLOCK_SIZE!(unsafe { (*inode).i_sb }));
-let __v0: bool = (unsafe { (*t).det_reserved_zero1 }) != 0 || (ext4_rec_len_from_disk(unsafe { (*t).det_rec_len }, blocksize as u32) as u64) != (core::mem::size_of::<ext4_dir_entry_tail>() as u64);
-if __v0 || (unsafe { (*t).det_reserved_zero2 }) != 0 || ((unsafe { (*t).det_reserved_ft }) as i32) != 222 {
-return core::ptr::null_mut::<ext4_dir_entry_tail>();
-}
-t
+    let mut t: *mut ext4_dir_entry_tail = core::ptr::null_mut();
+    let blocksize: i32 = unsafe { EXT4_BLOCK_SIZE!((*inode).i_sb) as i32 };
+    t = unsafe { EXT4_DIRENT_TAIL__2!((*bh).b_data, EXT4_BLOCK_SIZE!((*inode).i_sb)) };
+    let __v0: bool = (unsafe { (*t).det_reserved_zero1 }) != 0
+        || (ext4_rec_len_from_disk(unsafe { (*t).det_rec_len }, blocksize as u32) as u64)
+            != (core::mem::size_of::<ext4_dir_entry_tail>() as u64);
+    if __v0 || (unsafe { (*t).det_reserved_zero2 }) != 0
+        || (unsafe { (*t).det_reserved_ft as i32 }) != EXT4_FT_DIR_CSUM {
+        return core::ptr::null_mut::<ext4_dir_entry_tail>();
+    }
+    t
 }
 
 fn ext4_dirblock_csum(inode: *mut inode, dirent: *mut (), size: i32) -> u32 {
-let ei: *mut ext4_inode_info = EXT4_I!(inode);
-let csum: u32 = ext4_chksum(unsafe { (*ei).i_csum_seed }, dirent as *const (), size as u32);
-csum
+    let ei: *mut ext4_inode_info = EXT4_I!(inode);
+    let mut csum: u32 = 0;
+    csum = ext4_chksum(
+        unsafe { (*ei).i_csum_seed },
+        (dirent as *mut u8) as *const (),
+        size as u32,
+    );
+    csum as u32
 }
 
 fn __warn_no_space_for_csum(inode: *mut inode, func: *const u8, line: u32) {
-unsafe { __ext4_warning_inode(inode as *const inode, func, line, c"No space for directory leaf checksum. Please run e2fsck -D.".as_ptr() as *const u8) };
+    unsafe {
+        __ext4_warning_inode(
+            inode as *const inode,
+            func,
+            line,
+            c"No space for directory leaf checksum. Please run e2fsck -D.".as_ptr()
+                as *const u8,
+        )
+    };
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn ext4_dirblock_csum_verify(inode: *mut inode, bh: *mut buffer_head) -> i32 {
-if !ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
-return 1;
-}
-let t: *mut ext4_dir_entry_tail = get_dirent_tail(inode, bh);
-if t.is_null() {
-warn_no_space_for_csum__2!(inode);
-return 0;
-}
-if (unsafe { (*t).det_checksum }) != ext4_dirblock_csum(inode, (unsafe { (*bh).b_data }) as *mut (), ((unsafe { (t as *mut u8).offset_from((*bh).b_data as *mut u8) }) as i64) as i32) {
-return 0;
-}
-1
+    let mut t: *mut ext4_dir_entry_tail = core::ptr::null_mut();
+    if !ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
+        return 1;
+    }
+    t = get_dirent_tail(inode, bh);
+    if ::slate_support::opaque_is_null(t) {
+        warn_no_space_for_csum!(inode);
+        return 0;
+    }
+    if unsafe {
+        (*t).det_checksum
+            != ext4_dirblock_csum(
+                inode,
+                (*bh).b_data as *mut (),
+                ((t as *mut u8).offset_from((*bh).b_data as *mut u8) as i64) as i32,
+            )
+    } {
+        return 0;
+    }
+    1
 }
 
 fn ext4_dirblock_csum_set(inode: *mut inode, bh: *mut buffer_head) {
-if !ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
-return;
-}
-let t: *mut ext4_dir_entry_tail = get_dirent_tail(inode, bh);
-if t.is_null() {
-warn_no_space_for_csum!(inode);
-return;
-}
-unsafe {
-(*t).det_checksum = ext4_dirblock_csum(inode, (*bh).b_data as *mut (), ((t as *mut u8).offset_from((*bh).b_data as *mut u8) as i64) as i32);
-}
+    let mut t: *mut ext4_dir_entry_tail = core::ptr::null_mut();
+    if !ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
+        return;
+    }
+    t = get_dirent_tail(inode, bh);
+    if ::slate_support::opaque_is_null(t) {
+        warn_no_space_for_csum__3!(inode);
+        return;
+    }
+    unsafe {
+        (*t).det_checksum = ext4_dirblock_csum(
+            inode,
+            (*bh).b_data as *mut (),
+            ((t as *mut u8).offset_from((*bh).b_data as *mut u8) as i64) as i32,
+        );
+    }
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn ext4_handle_dirty_dirblock(handle: *mut jbd2_journal_handle, inode: *mut inode, bh: *mut buffer_head) -> i32 {
-ext4_dirblock_csum_set(inode, bh);
-ext4_handle_dirty_metadata__59!(handle, inode, bh)
+extern "C" fn ext4_handle_dirty_dirblock(
+    handle: *mut jbd2_journal_handle,
+    inode: *mut inode,
+    bh: *mut buffer_head,
+) -> i32 {
+    ext4_dirblock_csum_set(inode, bh);
+    ext4_handle_dirty_metadata__23!(handle, inode, bh)
 }
 
-fn get_dx_countlimit(inode: *mut inode, dirent: *mut ext4_dir_entry, offset: *mut i32) -> *mut dx_countlimit {
-let mut count_offset: i32 = 0;
-let blocksize: i32 = EXT4_BLOCK_SIZE!(unsafe { (*inode).i_sb }) as i32;
-let rlen: u32 = ext4_rec_len_from_disk(unsafe { (*dirent).rec_len }, blocksize as u32);
-if rlen == (blocksize as u32) {
-count_offset = 8;
-} else {
-if rlen == 12 {
-let dp: *mut ext4_dir_entry = ((unsafe { (dirent as *const u8).wrapping_offset(12 as isize) }) as *mut ()) as *mut ext4_dir_entry;
-if ext4_rec_len_from_disk(unsafe { (*dp).rec_len }, blocksize as u32) != (blocksize.wrapping_sub(12) as u32) {
-return core::ptr::null_mut::<dx_countlimit>();
-}
-let root: *mut dx_root_info = ((unsafe { (dp as *const u8).wrapping_offset(12 as isize) }) as *mut ()) as *mut dx_root_info;
-if (unsafe { (*root).reserved_zero }) != 0 || (((unsafe { (*root).info_length }) as i32) as u64) != (core::mem::size_of::<dx_root_info>() as u64) {
-return core::ptr::null_mut::<dx_countlimit>();
-}
-count_offset = 32;
-} else {
-return core::ptr::null_mut::<dx_countlimit>();
-}
-}
-if !offset.is_null() {
-unsafe {
-*offset = count_offset;
-}
-}
-((unsafe { (dirent as *const u8).wrapping_offset(count_offset as isize) }) as *mut ()) as *mut dx_countlimit
+fn get_dx_countlimit(
+    inode: *mut inode,
+    dirent: *mut ext4_dir_entry,
+    offset: &mut i32,
+) -> *mut dx_countlimit {
+    let mut dp: *mut ext4_dir_entry = core::ptr::null_mut();
+    let mut root: *mut dx_root_info = core::ptr::null_mut();
+    let mut count_offset: i32 = 0;
+    let blocksize: i32 = unsafe { EXT4_BLOCK_SIZE!((*inode).i_sb) as i32 };
+    let rlen: u32 = ext4_rec_len_from_disk(
+        unsafe { (*dirent).rec_len },
+        blocksize as u32,
+    );
+    if rlen == (blocksize as u32) {
+        count_offset = 8;
+    } else {
+        if rlen == 12 {
+            dp = unsafe {
+                (((dirent as *mut ()) as *const u8).wrapping_offset(12 as isize)
+                    as *mut ()) as *mut ext4_dir_entry
+            };
+            if ext4_rec_len_from_disk(unsafe { (*dp).rec_len }, blocksize as u32)
+                != (blocksize.wrapping_sub(12) as u32) {
+                return core::ptr::null_mut::<dx_countlimit>();
+            }
+            root = unsafe {
+                (((dp as *mut ()) as *const u8).wrapping_offset(12 as isize) as *mut ())
+                    as *mut dx_root_info
+            };
+            if (unsafe { (*root).reserved_zero }) != 0
+                || (unsafe { (*root).info_length as u64 })
+                    != (core::mem::size_of::<dx_root_info>() as u64) {
+                return core::ptr::null_mut::<dx_countlimit>();
+            }
+            count_offset = 32;
+        } else {
+            return core::ptr::null_mut::<dx_countlimit>();
+        }
+    }
+    if true {
+        *offset = count_offset;
+    }
+    unsafe {
+        (((dirent as *mut ()) as *const u8).wrapping_offset(count_offset as isize)
+            as *mut ()) as *mut dx_countlimit
+    }
 }
 
-fn ext4_dx_csum(inode: *mut inode, dirent: *mut ext4_dir_entry, count_offset: i32, count: i32, t: *mut dx_tail) -> u32 {
-let ei: *mut ext4_inode_info = EXT4_I!(inode);
-let mut csum: u32 = 0;
-let mut size: i32 = 0;
-let mut dummy_csum: u32 = 0;
-let offset: i32 = offsetof__45!(dx_tail) as i32;
-size = (count_offset as u64).wrapping_add((count as u64).wrapping_mul(core::mem::size_of::<dx_entry>() as u64)) as i32;
-csum = ext4_chksum(unsafe { (*ei).i_csum_seed }, dirent as *const (), size as u32);
-csum = ext4_chksum(csum, t as *const (), offset as u32);
-csum = ext4_chksum(csum, (core::ptr::addr_of_mut!(dummy_csum) as *mut u8) as *const (), core::mem::size_of::<u32>() as u32);
-csum
+fn ext4_dx_csum(
+    inode: *mut inode,
+    dirent: *mut ext4_dir_entry,
+    count_offset: i32,
+    count: i32,
+    t: *mut dx_tail,
+) -> u32 {
+    let ei: *mut ext4_inode_info = EXT4_I!(inode);
+    let mut csum: u32 = 0;
+    let mut size: i32 = 0;
+    let mut dummy_csum: u32 = 0;
+    let offset: i32 = offsetof__46!(dx_tail) as i32;
+    size = (count_offset as u64)
+        .wrapping_add(
+            (count as u64).wrapping_mul(core::mem::size_of::<dx_entry>() as u64),
+        ) as i32;
+    csum = ext4_chksum(
+        unsafe { (*ei).i_csum_seed },
+        (dirent as *mut u8) as *const (),
+        size as u32,
+    );
+    csum = ext4_chksum(csum, (t as *mut u8) as *const (), offset as u32);
+    csum = ext4_chksum(
+        csum,
+        (core::ptr::addr_of_mut!(dummy_csum) as *mut u8) as *const (),
+        core::mem::size_of::<u32>() as u32,
+    );
+    csum as u32
 }
 
 fn ext4_dx_csum_verify(inode: *mut inode, dirent: *mut ext4_dir_entry) -> i32 {
-let mut count_offset: i32 = 0;
-let mut limit: i32 = 0;
-let mut count: i32 = 0;
-if !ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
-return 1;
-}
-let c: *mut dx_countlimit = get_dx_countlimit(inode, dirent, core::ptr::addr_of_mut!(count_offset));
-if c.is_null() {
-unsafe { __ext4_error_inode(inode, c"ext4_dx_csum_verify".as_ptr() as *const u8, 470u32, 0u64, 0i32, c"dir seems corrupt?  Run e2fsck -D.".as_ptr() as *const u8) };
-return 0;
-}
-limit = (unsafe { (*c).limit }) as i32;
-count = (unsafe { (*c).count }) as i32;
-if (count_offset as u64).wrapping_add((limit as u64).wrapping_mul(core::mem::size_of::<dx_entry>() as u64)) > EXT4_BLOCK_SIZE!(unsafe { (*inode).i_sb }).wrapping_sub(core::mem::size_of::<dx_tail>() as u64) {
-warn_no_space_for_csum__4!(inode);
-return 0;
-}
-let t: *mut dx_tail = (c as *mut dx_entry).wrapping_offset(limit as isize) as *mut dx_tail;
-if (unsafe { (*t).dt_checksum }) != ext4_dx_csum(inode, dirent, count_offset, count, t) {
-return 0;
-}
-1
+    let mut c: *mut dx_countlimit = core::ptr::null_mut();
+    let mut t: *mut dx_tail = core::ptr::null_mut();
+    let mut count_offset: i32 = 0;
+    let mut limit: i32 = 0;
+    let mut count: i32 = 0;
+    if !ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
+        return 1;
+    }
+    c = get_dx_countlimit(inode, dirent, &mut count_offset);
+    if ::slate_support::opaque_is_null(c) {
+        EXT4_ERROR_INODE__50!(
+            inode,
+            c"dir seems corrupt?  Run e2fsck -D.".as_ptr() as *mut u8
+        );
+        return 0;
+    }
+    limit = unsafe { ((*c).limit as u16) as i32 };
+    count = unsafe { ((*c).count as u16) as i32 };
+    if (count_offset as u64)
+        .wrapping_add(
+            (limit as u64).wrapping_mul(core::mem::size_of::<dx_entry>() as u64),
+        )
+        > unsafe {
+            EXT4_BLOCK_SIZE!((*inode).i_sb)
+                .wrapping_sub(core::mem::size_of::<dx_tail>() as u64)
+        } {
+        warn_no_space_for_csum__2!(inode);
+        return 0;
+    }
+    t = (c as *mut dx_entry).wrapping_offset(limit as isize) as *mut dx_tail;
+    if (unsafe { (*t).dt_checksum })
+        != ext4_dx_csum(inode, dirent, count_offset, count, t) {
+        return 0;
+    }
+    1
 }
 
 fn ext4_dx_csum_set(inode: *mut inode, dirent: *mut ext4_dir_entry) {
-let mut count_offset: i32 = 0;
-let mut limit: i32 = 0;
-let mut count: i32 = 0;
-if !ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
-return;
-}
-let c: *mut dx_countlimit = get_dx_countlimit(inode, dirent, core::ptr::addr_of_mut!(count_offset));
-if c.is_null() {
-unsafe { __ext4_error_inode(inode, c"ext4_dx_csum_set".as_ptr() as *const u8, 499u32, 0u64, 0i32, c"dir seems corrupt?  Run e2fsck -D.".as_ptr() as *const u8) };
-return;
-}
-limit = (unsafe { (*c).limit }) as i32;
-count = (unsafe { (*c).count }) as i32;
-if (count_offset as u64).wrapping_add((limit as u64).wrapping_mul(core::mem::size_of::<dx_entry>() as u64)) > EXT4_BLOCK_SIZE!(unsafe { (*inode).i_sb }).wrapping_sub(core::mem::size_of::<dx_tail>() as u64) {
-warn_no_space_for_csum__3!(inode);
-return;
-}
-let t: *mut dx_tail = (c as *mut dx_entry).wrapping_offset(limit as isize) as *mut dx_tail;
-unsafe {
-(*t).dt_checksum = ext4_dx_csum(inode, dirent, count_offset, count, t);
-}
+    let mut c: *mut dx_countlimit = core::ptr::null_mut();
+    let mut t: *mut dx_tail = core::ptr::null_mut();
+    let mut count_offset: i32 = 0;
+    let mut limit: i32 = 0;
+    let mut count: i32 = 0;
+    if !ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
+        return;
+    }
+    c = get_dx_countlimit(inode, dirent, &mut count_offset);
+    if ::slate_support::opaque_is_null(c) {
+        EXT4_ERROR_INODE__37!(
+            inode,
+            c"dir seems corrupt?  Run e2fsck -D.".as_ptr() as *mut u8
+        );
+        return;
+    }
+    limit = unsafe { ((*c).limit as u16) as i32 };
+    count = unsafe { ((*c).count as u16) as i32 };
+    if (count_offset as u64)
+        .wrapping_add(
+            (limit as u64).wrapping_mul(core::mem::size_of::<dx_entry>() as u64),
+        )
+        > unsafe {
+            EXT4_BLOCK_SIZE!((*inode).i_sb)
+                .wrapping_sub(core::mem::size_of::<dx_tail>() as u64)
+        } {
+        warn_no_space_for_csum__4!(inode);
+        return;
+    }
+    t = (c as *mut dx_entry).wrapping_offset(limit as isize) as *mut dx_tail;
+    unsafe {
+        (*t).dt_checksum = ext4_dx_csum(inode, dirent, count_offset, count, t);
+    }
 }
 
-fn ext4_handle_dirty_dx_node(handle: *mut jbd2_journal_handle, inode: *mut inode, bh: *mut buffer_head) -> i32 {
-ext4_dx_csum_set(inode, (unsafe { (*bh).b_data }) as *mut ext4_dir_entry);
-ext4_handle_dirty_metadata__28!(handle, inode, bh)
+fn ext4_handle_dirty_dx_node(
+    handle: *mut jbd2_journal_handle,
+    inode: *mut inode,
+    bh: *mut buffer_head,
+) -> i32 {
+    ext4_dx_csum_set(inode, unsafe { (*bh).b_data as *mut ext4_dir_entry });
+    ext4_handle_dirty_metadata__46!(handle, inode, bh)
 }
 
 /// p is at least 6 bytes before the end of page
 fn ext4_next_entry(p: *mut ext4_dir_entry_2, blocksize: u64) -> *mut ext4_dir_entry_2 {
-(p as *mut u8).wrapping_offset(ext4_rec_len_from_disk(unsafe { (*p).rec_len }, blocksize as u32) as isize) as *mut ext4_dir_entry_2
+    (p as *mut u8)
+        .wrapping_offset(
+            ext4_rec_len_from_disk(unsafe { (*p).rec_len }, blocksize as u32) as isize,
+        ) as *mut ext4_dir_entry_2
 }
 
 // Future: use high four bits of block for coalesce-on-delete flags
 // Mask them off for now.
 fn dx_get_block(entry: *mut dx_entry) -> u32 {
-(unsafe { (*entry).block }) & 268435455
+    (unsafe { (*entry).block as u32 }) & 0x0fffffff
 }
 
 fn dx_set_block(entry: *mut dx_entry, value: u32) {
-unsafe {
-(*entry).block = value;
-}
+    unsafe {
+        (*entry).block = (value as u32) as u32;
+    }
 }
 
 fn dx_get_hash(entry: *mut dx_entry) -> u32 {
-unsafe { (*entry).hash }
+    unsafe { (*entry).hash as u32 }
 }
 
 fn dx_set_hash(entry: *mut dx_entry, value: u32) {
-unsafe {
-(*entry).hash = value;
-}
+    unsafe {
+        (*entry).hash = (value as u32) as u32;
+    }
 }
 
 fn dx_get_count(entries: *mut dx_entry) -> u32 {
-(unsafe { (*(entries as *mut dx_countlimit)).count }) as u32
+    unsafe { ((*(entries as *mut dx_countlimit)).count as u16) as u32 }
 }
 
 fn dx_get_limit(entries: *mut dx_entry) -> u32 {
-(unsafe { (*(entries as *mut dx_countlimit)).limit }) as u32
+    unsafe { ((*(entries as *mut dx_countlimit)).limit as u16) as u32 }
 }
 
 fn dx_set_count(entries: *mut dx_entry, value: u32) {
-unsafe {
-(*(entries as *mut dx_countlimit)).count = value as u16;
-}
+    unsafe {
+        (*(entries as *mut dx_countlimit)).count = value as u16;
+    }
 }
 
 fn dx_set_limit(entries: *mut dx_entry, value: u32) {
-unsafe {
-(*(entries as *mut dx_countlimit)).limit = value as u16;
-}
+    unsafe {
+        (*(entries as *mut dx_countlimit)).limit = value as u16;
+    }
 }
 
 fn dx_root_limit(dir: *mut inode, infosize: u32) -> u32 {
-let mut entry_space: u32 = unsafe { (*(*dir).i_sb).s_blocksize }.wrapping_sub(ext4_dir_rec_len(1u8, core::ptr::null::<inode>()) as u64).wrapping_sub(ext4_dir_rec_len(2u8, core::ptr::null::<inode>()) as u64).wrapping_sub(infosize as u64) as u32;
-if ext4_has_feature_metadata_csum(unsafe { (*dir).i_sb }) {
-entry_space = (entry_space as u64).wrapping_sub(core::mem::size_of::<dx_tail>() as u64) as u32;
-}
-((entry_space as u64) / (core::mem::size_of::<dx_entry>() as u64)) as u32
+    let mut entry_space: u32 = unsafe {
+        (*(*dir).i_sb).s_blocksize
+            .wrapping_sub(ext4_dir_rec_len(1u8, core::ptr::null::<inode>()) as u64)
+            .wrapping_sub(ext4_dir_rec_len(2u8, core::ptr::null::<inode>()) as u64)
+            .wrapping_sub(infosize as u64) as u32
+    };
+    if ext4_has_feature_metadata_csum(unsafe { (*dir).i_sb }) {
+        entry_space = (entry_space as u64)
+            .wrapping_sub(core::mem::size_of::<dx_tail>() as u64) as u32;
+    }
+    ((entry_space as u64) / (core::mem::size_of::<dx_entry>() as u64)) as u32
 }
 
 fn dx_node_limit(dir: *mut inode) -> u32 {
-let mut entry_space: u32 = unsafe { (*(*dir).i_sb).s_blocksize }.wrapping_sub(ext4_dir_rec_len(0u8, dir as *const inode) as u64) as u32;
-if ext4_has_feature_metadata_csum(unsafe { (*dir).i_sb }) {
-entry_space = (entry_space as u64).wrapping_sub(core::mem::size_of::<dx_tail>() as u64) as u32;
-}
-((entry_space as u64) / (core::mem::size_of::<dx_entry>() as u64)) as u32
+    let mut entry_space: u32 = unsafe {
+        (*(*dir).i_sb).s_blocksize
+            .wrapping_sub(ext4_dir_rec_len(0u8, dir as *const inode) as u64) as u32
+    };
+    if ext4_has_feature_metadata_csum(unsafe { (*dir).i_sb }) {
+        entry_space = (entry_space as u64)
+            .wrapping_sub(core::mem::size_of::<dx_tail>() as u64) as u32;
+    }
+    ((entry_space as u64) / (core::mem::size_of::<dx_entry>() as u64)) as u32
 }
 
 /// Debug
-fn htree_rep_invariant_check(at: *mut dx_entry, target: *mut dx_entry, hash: u32, n: u32) {
-}
+fn htree_rep_invariant_check(
+    at: *mut dx_entry,
+    target: *mut dx_entry,
+    hash: u32,
+    n: u32,
+) {}
 
 /// Probe for a directory leaf block to search.
 ///
@@ -14287,232 +16051,292 @@ fn htree_rep_invariant_check(at: *mut dx_entry, target: *mut dx_entry, hash: u32
 /// searching the directory normally.  The callers of dx_probe **MUST**
 /// check for this error code, and make sure it never gets reflected
 /// back to userspace.
-fn dx_probe(fname: *mut ext4_filename, dir: *mut inode, mut hinfo: *mut dx_hash_info, frame_in: *mut dx_frame) -> *mut dx_frame {
-let mut __v8: bool = unsafe { core::mem::zeroed() };
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut blocks: core::mem::MaybeUninit<[u32; 3]> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut [u32; 3] = core::ptr::addr_of_mut!(blocks) as *mut [u32; 3];
-let mut block: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u32 = core::ptr::addr_of_mut!(block) as *mut u32;
-let mut hash: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u32 = core::ptr::addr_of_mut!(hash) as *mut u32;
-let mut ret_err: *mut dx_frame = unsafe { core::mem::zeroed() };
-let mut frame: *mut dx_frame = unsafe { core::mem::zeroed() };
-let mut root: core::mem::MaybeUninit<*mut dx_root> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut dx_root = core::ptr::addr_of_mut!(root) as *mut *mut dx_root;
-let mut m: core::mem::MaybeUninit<*mut dx_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut *mut dx_entry = core::ptr::addr_of_mut!(m) as *mut *mut dx_entry;
-let mut q: core::mem::MaybeUninit<*mut dx_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut *mut dx_entry = core::ptr::addr_of_mut!(q) as *mut *mut dx_entry;
-let mut p: core::mem::MaybeUninit<*mut dx_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut dx_entry = core::ptr::addr_of_mut!(p) as *mut *mut dx_entry;
-let mut entries: core::mem::MaybeUninit<*mut dx_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut *mut dx_entry = core::ptr::addr_of_mut!(entries) as *mut *mut dx_entry;
-let mut at: core::mem::MaybeUninit<*mut dx_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut *mut dx_entry = core::ptr::addr_of_mut!(at) as *mut *mut dx_entry;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut level: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u32 = core::ptr::addr_of_mut!(level) as *mut u32;
-let mut indirect: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut u32 = core::ptr::addr_of_mut!(indirect) as *mut u32;
-let mut count: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut u32 = core::ptr::addr_of_mut!(count) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_9 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-frame = frame_in;
-ret_err = ERR_PTR(4094i32.wrapping_neg() as i64) as *mut dx_frame;
-let __slate_auto_bytes_10 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_11 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 12usize);
-memset(frame_in as *mut (), 0i32, 3u64.wrapping_mul(core::mem::size_of::<dx_frame>() as u64));
-(*frame).bh = ext4_read_dirblock__2!(dir, 0i32, 1i32);
-if IS_ERR((*frame).bh as *const ()) {
-return (*frame).bh as *mut dx_frame;
-} else {
-'__join_3: {
-*__slate_slot_19 = (*(*frame).bh).b_data as *mut dx_root;
-if ((*(*__slate_slot_19)).info.hash_version as i32) != 2 && ((*(*__slate_slot_19)).info.hash_version as i32) != 1 && ((*(*__slate_slot_19)).info.hash_version as i32) != 0 && ((*(*__slate_slot_19)).info.hash_version as i32) != 6 {
-__ext4_warning_inode(dir as *const inode, c"dx_probe".as_ptr() as *const u8, 801u32, c"Unrecognised inode hash code %u".as_ptr() as *const u8, (*(*__slate_slot_19)).info.hash_version as i32);
-} else {
-if ext4_hash_in_dirent(dir as *const inode) {
-if ((*(*__slate_slot_19)).info.hash_version as i32) != 6 {
-__ext4_warning_inode(dir as *const inode, c"dx_probe".as_ptr() as *const u8, 807u32, c"Hash in dirent, but hash is not SIPHASH".as_ptr() as *const u8);
-break '__join_3;
-}
-} else {
-if ((*(*__slate_slot_19)).info.hash_version as i32) == 6 {
-__ext4_warning_inode(dir as *const inode, c"dx_probe".as_ptr() as *const u8, 813u32, c"Hash code is SIPHASH, but hash not in dirent".as_ptr() as *const u8);
-break '__join_3;
-}
-}
-if !fname.is_null() {
-hinfo = core::ptr::addr_of_mut!((*fname).hinfo);
-}
-(*hinfo).hash_version = (*(*__slate_slot_19)).info.hash_version as i32;
-if (*hinfo).hash_version <= 2 {
-let __v13: i32 = (*EXT4_SB((*dir).i_sb)).s_hash_unsigned;
-let __v11: i32 = (*hinfo).hash_version;
-(*hinfo).hash_version = __v11.wrapping_add(__v13);
-}
-(*hinfo).seed = (*EXT4_SB((*dir).i_sb)).s_hash_seed.as_mut_ptr() as *mut u32;
-// hash is already computed for encrypted casefolded directory
-if !fname.is_null() && !fname_name!(fname).is_null() && !(IS_ENCRYPTED!(dir) != 0 && IS_CASEFOLDED!(dir) != 0) {
-ret = ext4fs_dirhash(dir as *const inode, fname_name!(fname) as *const u8, fname_len!(fname) as i32, hinfo);
-if ret < 0 {
-ret_err = ERR_PTR(ret as i64) as *mut dx_frame;
-break '__join_3;
-}
-}
-*__slate_slot_16 = (*hinfo).hash;
-if ((*(*__slate_slot_19)).info.unused_flags as i32) & 1 != 0 {
-__ext4_warning_inode(dir as *const inode, c"dx_probe".as_ptr() as *const u8, 837u32, c"Unimplemented hash flags: %#06x".as_ptr() as *const u8, (*(*__slate_slot_19)).info.unused_flags as i32);
-} else {
-*__slate_slot_27 = (*(*__slate_slot_19)).info.indirect_levels as u32;
-if *__slate_slot_27 >= (ext4_dir_htree_level((*dir).i_sb) as u32) {
-__ext4_warning((*dir).i_sb, c"dx_probe".as_ptr() as *const u8, 846u32, c"Directory (ino: %llu) htree depth %#06x exceedsupported value".as_ptr() as *const u8, (*dir).i_ino, ext4_dir_htree_level((*dir).i_sb));
-if ext4_dir_htree_level((*dir).i_sb) < 3 {
-__ext4_warning((*dir).i_sb, c"dx_probe".as_ptr() as *const u8, 849u32, c"Enable large directory feature to access it".as_ptr() as *const u8);
-}
-} else {
-*__slate_slot_23 = (core::ptr::addr_of_mut!((*(*__slate_slot_19)).info) as *mut u8).wrapping_offset(((*(*__slate_slot_19)).info.info_length as i32) as isize) as *mut dx_entry;
-if dx_get_limit(*__slate_slot_23) != dx_root_limit(dir, (*(*__slate_slot_19)).info.info_length as u32) {
-__ext4_warning_inode(dir as *const inode, c"dx_probe".as_ptr() as *const u8, 861u32, c"dx entry: limit %u != root limit %u".as_ptr() as *const u8, dx_get_limit(*__slate_slot_23), dx_root_limit(dir, (*(*__slate_slot_19)).info.info_length as u32));
-} else {
-*__slate_slot_26 = 0;
-(*__slate_slot_14)[0] = 0;
-'__join_22: {
-'__join_14: {
-'__join_8: {
-loop {
-if true {
-*__slate_slot_28 = dx_get_count(*__slate_slot_23);
-if *__slate_slot_28 == 0 {
-__v8 = true;
-} else {
-__v8 = *__slate_slot_28 > dx_get_limit(*__slate_slot_23);
-}
-if __v8 {
-break '__join_22;
-} else {
-*__slate_slot_22 = (*__slate_slot_23).wrapping_offset(1 as isize);
-*__slate_slot_21 = (*__slate_slot_23).wrapping_offset(*__slate_slot_28 as isize).wrapping_offset(-(1 as isize));
-while *__slate_slot_22 <= *__slate_slot_21 {
-*__slate_slot_20 = (*__slate_slot_22).wrapping_offset((((*__slate_slot_21).offset_from(*__slate_slot_22 as *mut dx_entry) as i64) / 2) as isize);
-if dx_get_hash(*__slate_slot_20) > *__slate_slot_16 {
-*__slate_slot_21 = (*__slate_slot_20).wrapping_offset(-(1 as isize));
-} else {
-*__slate_slot_22 = (*__slate_slot_20).wrapping_offset(1 as isize);
-}
-}
-htree_rep_invariant_check(*__slate_slot_23, *__slate_slot_22, *__slate_slot_16, (*__slate_slot_28).wrapping_sub(1));
-*__slate_slot_24 = (*__slate_slot_22).wrapping_offset(-(1 as isize));
-(*frame).entries = *__slate_slot_23;
-(*frame).at = *__slate_slot_24;
-*__slate_slot_15 = dx_get_block(*__slate_slot_24);
-*__slate_slot_25 = 0;
-while *__slate_slot_25 <= *__slate_slot_26 {
-if (*__slate_slot_14)[*__slate_slot_25 as usize] == *__slate_slot_15 {
-break '__join_14;
-} else {
-let __v7: u32 = *__slate_slot_25;
-*__slate_slot_25 = __v7.wrapping_add(1);
-}
-}
-let __v5: u32 = *__slate_slot_26;
-let __v4: u32 = __v5.wrapping_add(1);
-*__slate_slot_26 = __v4;
-if __v4 > *__slate_slot_27 {
-return frame;
-} else {
-(*__slate_slot_14)[*__slate_slot_26 as usize] = *__slate_slot_15;
-let __v3: *mut dx_frame = frame;
-frame = __v3.wrapping_offset(1 as isize);
-(*frame).bh = ext4_read_dirblock__4!(dir, *__slate_slot_15, 1i32);
-if IS_ERR((*frame).bh as *const ()) {
-break '__join_8;
-} else {
-*__slate_slot_23 = core::ptr::addr_of_mut!((*((*(*frame).bh).b_data as *mut dx_node)).entries) as *mut dx_entry;
-if dx_get_limit(*__slate_slot_23) != dx_node_limit(dir) {
-break;
-}
-}
-}
-}
-} else {
-break '__join_3;
-}
-}
-__ext4_warning_inode(dir as *const inode, c"dx_probe".as_ptr() as *const u8, 922u32, c"dx entry: limit %u != node limit %u".as_ptr() as *const u8, dx_get_limit(*__slate_slot_23), dx_node_limit(dir));
-break '__join_3;
-}
-ret_err = (*frame).bh as *mut dx_frame;
-(*frame).bh = core::ptr::null_mut::<buffer_head>();
-break '__join_3;
-}
-__ext4_warning_inode(dir as *const inode, c"dx_probe".as_ptr() as *const u8, 902u32, c"dx entry: tree cycle block %u points back to block %u".as_ptr() as *const u8, (*__slate_slot_14)[*__slate_slot_26 as usize], *__slate_slot_15);
-break '__join_3;
-}
-__ext4_warning_inode(dir as *const inode, c"dx_probe".as_ptr() as *const u8, 873u32, c"dx entry: count %u beyond limit %u".as_ptr() as *const u8, *__slate_slot_28, dx_get_limit(*__slate_slot_23));
-}
-}
-}
-}
-}
-while frame >= frame_in {
-brelse((*frame).bh);
-let __v1: *mut dx_frame = frame;
-frame = __v1.wrapping_offset(-(1 as isize));
-}
-if ret_err == (ERR_PTR(4094i32.wrapping_neg() as i64) as *mut dx_frame) {
-__ext4_warning_inode(dir as *const inode, c"dx_probe".as_ptr() as *const u8, 934u32, c"Corrupt directory, running e2fsck is recommended".as_ptr() as *const u8);
-}
-return ret_err;
-}
-}
+fn dx_probe(
+    fname: *mut ext4_filename,
+    dir: *mut inode,
+    mut hinfo: *mut dx_hash_info,
+    frame_in: *mut dx_frame,
+) -> *mut dx_frame {
+    let mut count: u32 = 0;
+    let mut indirect: u32 = 0;
+    let mut level: u32 = 0;
+    let mut i: u32 = 0;
+    let mut at: *mut dx_entry = core::ptr::null_mut();
+    let mut entries: *mut dx_entry = core::ptr::null_mut();
+    let mut p: *mut dx_entry = core::ptr::null_mut();
+    let mut q: *mut dx_entry = core::ptr::null_mut();
+    let mut m: *mut dx_entry = core::ptr::null_mut();
+    let mut root: *mut dx_root = core::ptr::null_mut();
+    let mut frame: *mut dx_frame = frame_in;
+    let mut ret_err: *mut dx_frame = ERR_PTR(ERR_BAD_DX_DIR!() as i64) as *mut dx_frame;
+    let mut hash: u32 = 0;
+    let mut block: u32 = 0;
+    let mut blocks: [u32; 3] = [0u32; 3];
+    unsafe {
+        memset(
+            frame_in as *mut (),
+            0i32,
+            (EXT4_HTREE_LEVEL as u64)
+                .wrapping_mul(core::mem::size_of::<dx_frame>() as u64),
+        )
+    };
+    unsafe {
+        (*frame).bh = ext4_read_dirblock__6!(dir, 0i32, INDEX as i32);
+    }
+    if IS_ERR(unsafe { (*frame).bh as *const () }) {
+        return unsafe { (*frame).bh as *mut dx_frame };
+    }
+    root = unsafe { (*(*frame).bh).b_data as *mut dx_root };
+    '__slate_break_0: {
+        if (unsafe { (*root).info.hash_version as i32 }) != DX_HASH_TEA
+            && (unsafe { (*root).info.hash_version as i32 }) != DX_HASH_HALF_MD4
+            && (unsafe { (*root).info.hash_version as i32 }) != DX_HASH_LEGACY
+            && (unsafe { (*root).info.hash_version as i32 }) != DX_HASH_SIPHASH {
+            unsafe {
+                ext4_warning_inode__12!(
+                    dir,
+                    c"Unrecognised inode hash code %u".as_ptr() as *mut u8,
+                    (*root).info.hash_version as i32
+                );
+            }
+        } else {
+            if ext4_hash_in_dirent(dir as *const inode) {
+                if (unsafe { (*root).info.hash_version as i32 }) != DX_HASH_SIPHASH {
+                    ext4_warning_inode__16!(
+                        dir,
+                        c"Hash in dirent, but hash is not SIPHASH".as_ptr() as *mut u8
+                    );
+                    break '__slate_break_0;
+                }
+            } else {
+                if (unsafe { (*root).info.hash_version as i32 }) == DX_HASH_SIPHASH {
+                    ext4_warning_inode__2!(
+                        dir,
+                        c"Hash code is SIPHASH, but hash not in dirent".as_ptr()
+                            as *mut u8
+                    );
+                    break '__slate_break_0;
+                }
+            }
+            if !::slate_support::opaque_is_null(fname) {
+                hinfo = unsafe { core::ptr::addr_of_mut!((*fname).hinfo) };
+            }
+            unsafe {
+                (*hinfo).hash_version = (*root).info.hash_version as i32;
+            }
+            if (unsafe { (*hinfo).hash_version }) <= DX_HASH_TEA {
+                let __v1: i32 = unsafe { (*EXT4_SB((*dir).i_sb)).s_hash_unsigned };
+                unsafe {
+                    (*hinfo).hash_version = (*hinfo).hash_version.wrapping_add(__v1);
+                }
+            }
+            unsafe {
+                (*hinfo).seed = (*EXT4_SB((*dir).i_sb)).s_hash_seed.as_mut_ptr();
+            }
+            // hash is already computed for encrypted casefolded directory
+            if !::slate_support::opaque_is_null(fname)
+                && !::slate_support::opaque_is_null(fname_name!(fname))
+                && !(IS_ENCRYPTED!(dir) != 0 && IS_CASEFOLDED!(dir) != 0) {
+                let ret: i32 = unsafe {
+                    ext4fs_dirhash(
+                        dir as *const inode,
+                        fname_name!(fname) as *const u8,
+                        fname_len!(fname) as i32,
+                        hinfo,
+                    )
+                };
+                if ret < 0 {
+                    ret_err = ERR_PTR(ret as i64) as *mut dx_frame;
+                    break '__slate_break_0;
+                }
+            }
+            hash = unsafe { (*hinfo).hash };
+            if (unsafe { (*root).info.unused_flags as i32 }) & 1 != 0 {
+                unsafe {
+                    ext4_warning_inode__9!(
+                        dir,
+                        c"Unimplemented hash flags: %#06x".as_ptr() as *mut u8,
+                        (*root).info.unused_flags as i32
+                    );
+                }
+            } else {
+                indirect = unsafe { (*root).info.indirect_levels as u32 };
+                if indirect >= (ext4_dir_htree_level(unsafe { (*dir).i_sb }) as u32) {
+                    unsafe {
+                        ext4_warning__44!(
+                            (*dir).i_sb,
+                            c"Directory (ino: %llu) htree depth %#06x exceedsupported value"
+                                .as_ptr() as *mut u8,
+                            (*dir).i_ino,
+                            ext4_dir_htree_level((*dir).i_sb)
+                        );
+                    }
+                    if ext4_dir_htree_level(unsafe { (*dir).i_sb }) < EXT4_HTREE_LEVEL {
+                        unsafe {
+                            ext4_warning__31!(
+                                (*dir).i_sb,
+                                c"Enable large directory feature to access it".as_ptr()
+                                    as *mut u8
+                            );
+                        }
+                    }
+                } else {
+                    entries = unsafe {
+                        (core::ptr::addr_of_mut!((*root).info) as *mut u8)
+                            .wrapping_offset((*root).info.info_length as isize)
+                            as *mut dx_entry
+                    };
+                    if dx_get_limit(entries)
+                        != dx_root_limit(
+                            dir,
+                            unsafe { (*root).info.info_length as u32 },
+                        ) {
+                        ext4_warning_inode__30!(
+                            dir,
+                            c"dx entry: limit %u != root limit %u".as_ptr() as *mut u8,
+                            dx_get_limit(entries),
+                            dx_root_limit(
+                                dir,
+                                unsafe { (*root).info.info_length as u32 },
+                            )
+                        );
+                    } else {
+                        level = 0;
+                        blocks[0] = 0;
+                        loop {
+                            count = dx_get_count(entries);
+                            if count == 0 || count > dx_get_limit(entries) {
+                                ext4_warning_inode__37!(
+                                    dir,
+                                    c"dx entry: count %u beyond limit %u".as_ptr() as *mut u8,
+                                    count,
+                                    dx_get_limit(entries)
+                                );
+                                break;
+                            }
+                            p = entries.wrapping_offset(1 as isize);
+                            q = entries
+                                .wrapping_offset(count as isize)
+                                .wrapping_offset(-(1 as isize));
+                            while p <= q {
+                                m = p
+                                    .wrapping_offset(
+                                        ((unsafe { q.offset_from(p as *mut dx_entry) as i64 }) / 2)
+                                            as isize,
+                                    );
+                                if dx_get_hash(m) > hash {
+                                    q = m.wrapping_offset(-(1 as isize));
+                                } else {
+                                    p = m.wrapping_offset(1 as isize);
+                                }
+                            }
+                            htree_rep_invariant_check(
+                                entries,
+                                p,
+                                hash,
+                                count.wrapping_sub(1),
+                            );
+                            at = p.wrapping_offset(-(1 as isize));
+                            unsafe {
+                                (*frame).entries = entries;
+                                (*frame).at = at;
+                            }
+                            block = dx_get_block(at);
+                            i = 0;
+                            while i <= level {
+                                if blocks[i as usize] == block {
+                                    ext4_warning_inode__29!(
+                                        dir,
+                                        c"dx entry: tree cycle block %u points back to block %u"
+                                            .as_ptr() as *mut u8,
+                                        blocks[level as usize],
+                                        block
+                                    );
+                                    break '__slate_break_0;
+                                }
+                                i = i.wrapping_add(1);
+                            }
+                            let __v4: u32 = level.wrapping_add(1);
+                            level = __v4;
+                            if __v4 > indirect {
+                                return frame;
+                            }
+                            blocks[level as usize] = block;
+                            frame = frame.wrapping_offset(1 as isize);
+                            unsafe {
+                                (*frame).bh = ext4_read_dirblock__10!(
+                                    dir,
+                                    block,
+                                    INDEX as i32
+                                );
+                            }
+                            if IS_ERR(unsafe { (*frame).bh as *const () }) {
+                                ret_err = unsafe { (*frame).bh as *mut dx_frame };
+                                unsafe {
+                                    (*frame).bh = core::ptr::null_mut::<buffer_head>();
+                                }
+                                break;
+                            }
+                            entries = unsafe {
+                                core::ptr::addr_of_mut!((*((*(*frame).bh).b_data
+                                    as *mut dx_node)).entries) as *mut dx_entry
+                            };
+                            if dx_get_limit(entries) != dx_node_limit(dir) {
+                                ext4_warning_inode__3!(
+                                    dir,
+                                    c"dx entry: limit %u != node limit %u".as_ptr() as *mut u8,
+                                    dx_get_limit(entries),
+                                    dx_node_limit(dir)
+                                );
+                                break;
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    while frame >= frame_in {
+        brelse(unsafe { (*frame).bh });
+        frame = frame.wrapping_offset(-(1 as isize));
+    }
+    if ret_err == (ERR_PTR(ERR_BAD_DX_DIR!() as i64) as *mut dx_frame) {
+        ext4_warning_inode__35!(
+            dir,
+            c"Corrupt directory, running e2fsck is recommended".as_ptr() as *mut u8
+        );
+    }
+    ret_err
 }
 
 fn dx_release(frames: *mut dx_frame) {
-let mut i: i32 = 0;
-let mut indirect_levels: u32 = 0;
-if unsafe { (*frames.wrapping_offset(0 as isize)).bh }.is_null() {
-return;
-}
-let info: *mut dx_root_info = unsafe { core::ptr::addr_of_mut!((*((*(*frames.wrapping_offset(0 as isize)).bh).b_data as *mut dx_root)).info) };
-// save local copy, "info" may be freed after brelse()
-indirect_levels = (unsafe { (*info).indirect_levels }) as u32;
-while (i as u32) <= indirect_levels {
-if unsafe { (*frames.wrapping_offset(i as isize)).bh }.is_null() {
-break;
-}
-brelse(unsafe { (*frames.wrapping_offset(i as isize)).bh });
-unsafe {
-(*frames.wrapping_offset(i as isize)).bh = core::ptr::null_mut::<buffer_head>();
-}
-i = i.wrapping_add(1);
-}
+    let mut info: *mut dx_root_info = core::ptr::null_mut();
+    let mut i: i32 = 0;
+    let mut indirect_levels: u32 = 0;
+    if ::slate_support::opaque_is_null(
+        unsafe { (*frames.wrapping_offset(0 as isize)).bh },
+    ) {
+        return;
+    }
+    info = unsafe {
+        core::ptr::addr_of_mut!((*((*(*frames.wrapping_offset(0 as isize)).bh).b_data
+            as *mut dx_root)).info)
+    };
+    // save local copy, "info" may be freed after brelse()
+    indirect_levels = unsafe { (*info).indirect_levels as u32 };
+    i = 0;
+    while (i as u32) <= indirect_levels {
+        if ::slate_support::opaque_is_null(
+            unsafe { (*frames.wrapping_offset(i as isize)).bh },
+        ) {
+            break;
+        }
+        brelse(unsafe { (*frames.wrapping_offset(i as isize)).bh });
+        unsafe {
+            (*frames.wrapping_offset(i as isize)).bh = core::ptr::null_mut::<buffer_head>();
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 /// This function increments the frame pointer to search the next leaf
@@ -14530,212 +16354,241 @@ i = i.wrapping_add(1);
 ///
 /// If start_hash is non-null, it will be filled in with the starting
 /// hash of the next page.
-fn ext4_htree_next_block(dir: *mut inode, hash: u32, frame: *mut dx_frame, frames: *mut dx_frame, start_hash: *mut u32) -> i32 {
-let mut p: *mut dx_frame = unsafe { core::mem::zeroed() };
-let mut bh: *mut buffer_head = unsafe { core::mem::zeroed() };
-let mut num_frames: i32 = 0;
-let mut bhash: u32 = 0;
-p = frame;
-// Find the next leaf page by incrementing the frame pointer.
-// If we run out of entries in the interior node, loop around and
-// increment pointer in the parent node.  When we break out of
-// this loop, num_frames indicates the number of interior
-// nodes need to be read.
-while true {
-let __v1: *mut dx_entry = unsafe { (*p).at };
-let __v2: *mut dx_entry = __v1.wrapping_offset(1 as isize);
-unsafe {
-(*p).at = __v2;
-}
-if __v2 < unsafe { (*p).entries }.wrapping_offset(dx_get_count(unsafe { (*p).entries }) as isize) {
-break;
-}
-if p == frames {
-return 0;
-}
-num_frames = num_frames.wrapping_add(1);
-let __v6: *mut dx_frame = p;
-p = __v6.wrapping_offset(-(1 as isize));
-}
-// If the hash is 1, then continue only if the next page has a
-// continuation hash of any value.  This is used for readdir
-// handling.  Otherwise, check to see if the hash matches the
-// desired continuation hash.  If it doesn't, return since
-// there's no point to read in the successive index pages.
-bhash = dx_get_hash(unsafe { (*p).at });
-if !start_hash.is_null() {
-unsafe {
-*start_hash = bhash;
-}
-}
-if hash & 1 == 0 {
-if bhash & 4294967294u32 != hash {
-return 0;
-}
-}
-// If the hash is HASH_NB_ALWAYS, we always go to the next
-// block so no check is necessary
-loop {
-let __v11: i32 = num_frames;
-num_frames = __v11.wrapping_sub(1);
-if __v11 == 0 {
-break;
-}
-bh = ext4_read_dirblock__7!(dir, dx_get_block(unsafe { (*p).at }), 1i32);
-if IS_ERR(bh as *const ()) {
-return PTR_ERR(bh as *const ()) as i32;
-}
-let __v8: *mut dx_frame = p;
-p = __v8.wrapping_offset(1 as isize);
-brelse(unsafe { (*p).bh });
-unsafe {
-(*p).bh = bh;
-}
-let __v10: *mut dx_entry = unsafe { core::ptr::addr_of_mut!((*((*bh).b_data as *mut dx_node)).entries) as *mut dx_entry };
-unsafe {
-(*p).entries = __v10;
-}
-unsafe {
-(*p).at = __v10;
-}
-}
-1
+fn ext4_htree_next_block(
+    dir: *mut inode,
+    hash: u32,
+    frame: *mut dx_frame,
+    frames: *mut dx_frame,
+    start_hash: Option<&mut u32>,
+) -> i32 {
+    let mut start_hash = start_hash;
+    let mut p: *mut dx_frame = core::ptr::null_mut();
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut num_frames: i32 = 0;
+    let mut bhash: u32 = 0;
+    p = frame;
+    // Find the next leaf page by incrementing the frame pointer.
+    // If we run out of entries in the interior node, loop around and
+    // increment pointer in the parent node.  When we break out of
+    // this loop, num_frames indicates the number of interior
+    // nodes need to be read.
+    loop {
+        let __v0: *mut dx_entry = unsafe { (*p).at.wrapping_offset(1 as isize) };
+        unsafe {
+            (*p).at = __v0;
+        }
+        if __v0
+            < unsafe {
+                (*p).entries.wrapping_offset(dx_get_count((*p).entries) as isize)
+            } {
+            break;
+        }
+        if p == frames {
+            return 0;
+        }
+        num_frames = num_frames.wrapping_add(1);
+        p = p.wrapping_offset(-(1 as isize));
+    }
+    // If the hash is 1, then continue only if the next page has a
+    // continuation hash of any value.  This is used for readdir
+    // handling.  Otherwise, check to see if the hash matches the
+    // desired continuation hash.  If it doesn't, return since
+    // there's no point to read in the successive index pages.
+    bhash = dx_get_hash(unsafe { (*p).at });
+    if let Some(start_hash) = start_hash.as_deref_mut() {
+        *start_hash = bhash;
+    }
+    if hash & 1 == 0 {
+        if bhash & (!1i32 as u32) != hash {
+            return 0;
+        }
+    }
+    // If the hash is HASH_NB_ALWAYS, we always go to the next
+    // block so no check is necessary
+    loop {
+        let __v3: i32 = num_frames;
+        num_frames = __v3.wrapping_sub(1);
+        if __v3 == 0 {
+            break;
+        }
+        bh = ext4_read_dirblock__7!(dir, dx_get_block(unsafe { (*p).at }), INDEX as i32);
+        if IS_ERR(bh as *const ()) {
+            return PTR_ERR(bh as *const ()) as i32;
+        }
+        p = p.wrapping_offset(1 as isize);
+        brelse(unsafe { (*p).bh });
+        unsafe {
+            (*p).bh = bh;
+        }
+        let __v2: *mut dx_entry = unsafe {
+            core::ptr::addr_of_mut!((*((*bh).b_data as *mut dx_node)).entries)
+                as *mut dx_entry
+        };
+        unsafe {
+            (*p).entries = __v2;
+            (*p).at = __v2;
+        }
+    }
+    1
 }
 
 /// This function fills a red-black tree with information from a
 /// directory block.  It returns the number directory entries loaded
 /// into the tree.  If there is an error it is returned in err.
-fn htree_dirblock_to_tree(dir_file: *mut file, dir: *mut inode, block: u32, hinfo: *mut dx_hash_info, start_hash: u32, start_minor_hash: u32) -> i32 {
-let mut de_name: core::mem::MaybeUninit<fscrypt_str> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut fscrypt_str = core::ptr::addr_of_mut!(de_name) as *mut fscrypt_str;
-let mut save_len: i32 = unsafe { core::mem::zeroed() };
-let mut csum: i32 = unsafe { core::mem::zeroed() };
-let mut tmp_str: core::mem::MaybeUninit<fscrypt_str> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut fscrypt_str = core::ptr::addr_of_mut!(tmp_str) as *mut fscrypt_str;
-let mut fname_crypto_str: core::mem::MaybeUninit<fscrypt_str> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut fscrypt_str = core::ptr::addr_of_mut!(fname_crypto_str) as *mut fscrypt_str;
-let mut count: i32 = unsafe { core::mem::zeroed() };
-let mut err: i32 = unsafe { core::mem::zeroed() };
-let mut top: core::mem::MaybeUninit<*mut ext4_dir_entry_2> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut *mut ext4_dir_entry_2 = core::ptr::addr_of_mut!(top) as *mut *mut ext4_dir_entry_2;
-let mut de: core::mem::MaybeUninit<*mut ext4_dir_entry_2> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut ext4_dir_entry_2 = core::ptr::addr_of_mut!(de) as *mut *mut ext4_dir_entry_2;
-let mut bh: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh) as *mut *mut buffer_head;
-unsafe {
-let __slate_auto_bytes = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-err = 0;
-count = 0;
-core::ptr::write(__slate_slot_6, {
-let mut __t1: fscrypt_str = core::mem::zeroed();
-__t1.name = core::ptr::null_mut::<u8>();
-__t1.len = 0u32;
-__t1
-});
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-csum = ext4_has_feature_metadata_csum((*dir).i_sb) as i32;
-*__slate_slot_11 = ext4_read_dirblock__10!(dir, block, 3i32);
-if IS_ERR(*__slate_slot_11 as *const ()) {
-return PTR_ERR(*__slate_slot_11 as *const ()) as i32;
-} else {
-*__slate_slot_10 = (*(*__slate_slot_11)).b_data as *mut ext4_dir_entry_2;
-// csum entries are not larger in the casefolded encrypted case
-*__slate_slot_9 = (*__slate_slot_10 as *mut u8).wrapping_offset((*(*dir).i_sb).s_blocksize as isize).wrapping_offset(-(ext4_dir_rec_len(0u8, (if csum != 0 { core::ptr::null_mut::<inode>() } else { dir }) as *const inode) as isize)) as *mut ext4_dir_entry_2;
-// Check if the directory is encrypted
-if IS_ENCRYPTED!(dir) != 0 {
-err = fscrypt_prepare_readdir(dir);
-if err < 0 {
-brelse(*__slate_slot_11);
-return err;
-} else {
-err = fscrypt_fname_alloc_buffer(255u32, &(*core::ptr::addr_of_mut!(*__slate_slot_6)));
-if err < 0 {
-brelse(*__slate_slot_11);
-return err;
-}
-}
-}
-'__join_0: {
-'__join_19: {
-'__join_4: {
-'__join_8: {
-'__loop_1: loop {
-if *__slate_slot_10 < *__slate_slot_9 {
-if ext4_check_dir_entry__9!(dir, *__slate_slot_10, *__slate_slot_11, unsafe { (*(*__slate_slot_11)).b_data }, unsafe { (*(*__slate_slot_11)).b_size }, EXT4_LBLK_TO_B!(dir, block).wrapping_add((*__slate_slot_10 as *mut u8).offset_from((*(*__slate_slot_11)).b_data as *mut u8) as i64)) != 0 {
-break '__join_19;
-} else {
-if ext4_hash_in_dirent(dir as *const inode) {
-if (*(*__slate_slot_10)).name_len != 0 && (*(*__slate_slot_10)).inode != 0 {
-(*hinfo).hash = EXT4_DIRENT_HASH!(*__slate_slot_10);
-(*hinfo).minor_hash = EXT4_DIRENT_MINOR_HASH!(*__slate_slot_10);
-} else {
-(*hinfo).hash = 0;
-(*hinfo).minor_hash = 0;
-}
-} else {
-err = ext4fs_dirhash(dir as *const inode, ((*(*__slate_slot_10)).name.as_mut_ptr() as *mut u8) as *const u8, (*(*__slate_slot_10)).name_len as i32, hinfo);
-if err < 0 {
-break '__loop_1;
-}
-}
-if !((*hinfo).hash < start_hash || (*hinfo).hash == start_hash && (*hinfo).minor_hash < start_minor_hash) {
-if (*(*__slate_slot_10)).inode != 0 {
-if IS_ENCRYPTED!(dir) == 0 {
-(*__slate_slot_5).name = ((*(*__slate_slot_10)).name.as_mut_ptr() as *mut u8) as *mut u8;
-(*__slate_slot_5).len = (*(*__slate_slot_10)).name_len as u32;
-err = ext4_htree_store_dirent(dir_file, (*hinfo).hash, (*hinfo).minor_hash, *__slate_slot_10, core::ptr::addr_of_mut!(*__slate_slot_5));
-} else {
-save_len = (*__slate_slot_6).len as i32;
-core::ptr::write(__slate_slot_2, {
-let mut __t0: fscrypt_str = core::mem::zeroed();
-__t0.name = ((*(*__slate_slot_10)).name.as_mut_ptr() as *mut u8) as *mut u8;
-__t0.len = (*(*__slate_slot_10)).name_len as u32;
-__t0
-});
-// Directory is encrypted
-err = fscrypt_fname_disk_to_usr(dir as *const inode, (*hinfo).hash, (*hinfo).minor_hash, &(*(core::ptr::addr_of_mut!(*__slate_slot_2) as *const fscrypt_str)), &(*core::ptr::addr_of_mut!(*__slate_slot_6)));
-if err != 0 {
-break '__join_8;
-} else {
-err = ext4_htree_store_dirent(dir_file, (*hinfo).hash, (*hinfo).minor_hash, *__slate_slot_10, core::ptr::addr_of_mut!(*__slate_slot_6));
-(*__slate_slot_6).len = save_len as u32;
-}
-}
-if err != 0 {
-break '__join_4;
-} else {
-count = count.wrapping_add(1);
-}
-}
-}
-*__slate_slot_10 = ext4_next_entry(*__slate_slot_10, (*(*dir).i_sb).s_blocksize);
-}
-} else {
-break '__join_0;
-}
-}
-count = err;
-break '__join_0;
-}
-count = err;
-break '__join_0;
-}
-count = err;
-break '__join_0;
-}
-// silently ignore the rest of the block
-}
-brelse(*__slate_slot_11);
-fscrypt_fname_free_buffer(&(*core::ptr::addr_of_mut!(*__slate_slot_6)));
-return count;
-}
-}
+fn htree_dirblock_to_tree(
+    dir_file: *mut file,
+    dir: *mut inode,
+    block: u32,
+    hinfo: *mut dx_hash_info,
+    start_hash: u32,
+    start_minor_hash: u32,
+) -> i32 {
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut top: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let mut count: i32 = 0;
+    let mut fname_crypto_str: fscrypt_str = fscrypt_str {
+        name: core::ptr::null_mut::<u8>(),
+        len: 0,
+    };
+    let mut tmp_str: fscrypt_str = fscrypt_str::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(tmp_str) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    let csum: bool = ext4_has_feature_metadata_csum(unsafe { (*dir).i_sb });
+    bh = ext4_read_dirblock!(dir, block, DIRENT_HTREE as i32);
+    if IS_ERR(bh as *const ()) {
+        return PTR_ERR(bh as *const ()) as i32;
+    }
+    de = unsafe { (*bh).b_data as *mut ext4_dir_entry_2 };
+    // csum entries are not larger in the casefolded encrypted case
+    top = (de as *mut u8)
+        .wrapping_offset(unsafe { (*(*dir).i_sb).s_blocksize as isize })
+        .wrapping_offset(
+            -(ext4_dir_rec_len(
+                0u8,
+                (if csum { core::ptr::null_mut::<inode>() } else { dir }) as *const inode,
+            ) as isize),
+        ) as *mut ext4_dir_entry_2;
+    // Check if the directory is encrypted
+    if IS_ENCRYPTED!(dir) != 0 {
+        err = fscrypt_prepare_readdir(dir);
+        if err < 0 {
+            brelse(bh);
+            return err;
+        }
+        err = fscrypt_fname_alloc_buffer(EXT4_NAME_LEN as u32, &fname_crypto_str);
+        if err < 0 {
+            brelse(bh);
+            return err;
+        }
+    }
+    while de < top {
+        if (unsafe {
+            ext4_check_dir_entry__6!(
+                dir,
+                de,
+                bh,
+                (*bh).b_data,
+                (*bh).b_size,
+                EXT4_LBLK_TO_B!(dir, block)
+                    .wrapping_add(
+                        (de as *mut u8).offset_from((*bh).b_data as *mut u8) as i64,
+                    )
+            )
+        }) != 0 {
+            // silently ignore the rest of the block
+            break;
+        }
+        if ext4_hash_in_dirent(dir as *const inode) {
+            if (unsafe { (*de).name_len }) != 0 && (unsafe { (*de).inode }) != 0 {
+                unsafe {
+                    (*hinfo).hash = EXT4_DIRENT_HASH!(de);
+                    (*hinfo).minor_hash = EXT4_DIRENT_MINOR_HASH!(de);
+                }
+            } else {
+                unsafe {
+                    (*hinfo).hash = 0;
+                    (*hinfo).minor_hash = 0;
+                }
+            }
+        } else {
+            err = unsafe {
+                ext4fs_dirhash(
+                    dir as *const inode,
+                    (*de).name.as_mut_ptr() as *const u8,
+                    (*de).name_len as i32,
+                    hinfo,
+                )
+            };
+            if err < 0 {
+                count = err;
+                break;
+            }
+        }
+        if !((unsafe { (*hinfo).hash }) < start_hash
+            || (unsafe { (*hinfo).hash }) == start_hash
+                && (unsafe { (*hinfo).minor_hash }) < start_minor_hash) {
+            if (unsafe { (*de).inode }) != 0 {
+                if IS_ENCRYPTED!(dir) == 0 {
+                    tmp_str.name = unsafe { (*de).name.as_mut_ptr() };
+                    tmp_str.len = unsafe { (*de).name_len as u32 };
+                    err = unsafe {
+                        ext4_htree_store_dirent(
+                            dir_file,
+                            (*hinfo).hash,
+                            (*hinfo).minor_hash,
+                            de,
+                            core::ptr::addr_of_mut!(tmp_str),
+                        )
+                    };
+                } else {
+                    let save_len: i32 = fname_crypto_str.len as i32;
+                    let de_name: fscrypt_str = {
+                        let mut __t0: fscrypt_str = unsafe { core::mem::zeroed() };
+                        __t0.name = unsafe { (*de).name.as_mut_ptr() };
+                        __t0.len = unsafe { (*de).name_len as u32 };
+                        __t0
+                    };
+                    // Directory is encrypted
+                    err = unsafe {
+                        fscrypt_fname_disk_to_usr(
+                            dir as *const inode,
+                            (*hinfo).hash,
+                            (*hinfo).minor_hash,
+                            &de_name,
+                            &fname_crypto_str,
+                        )
+                    };
+                    if err != 0 {
+                        count = err;
+                        break;
+                    }
+                    err = unsafe {
+                        ext4_htree_store_dirent(
+                            dir_file,
+                            (*hinfo).hash,
+                            (*hinfo).minor_hash,
+                            de,
+                            core::ptr::addr_of_mut!(fname_crypto_str),
+                        )
+                    };
+                    fname_crypto_str.len = save_len as u32;
+                }
+                if err != 0 {
+                    count = err;
+                    break;
+                }
+                count = count.wrapping_add(1);
+            }
+        }
+        de = ext4_next_entry(de, unsafe { (*(*dir).i_sb).s_blocksize });
+    }
+    brelse(bh);
+    fscrypt_fname_free_buffer(&fname_crypto_str);
+    count
 }
 
 /// This function fills a red-black tree with information from a
@@ -14745,382 +16598,488 @@ return count;
 /// This function returns the number of entries inserted into the tree,
 /// or a negative error code.
 #[unsafe(no_mangle)]
-extern "C" fn ext4_htree_fill_tree(dir_file: *mut file, start_hash: u32, start_minor_hash: u32, next_hash: *mut u32) -> i32 {
-let mut has_inline_data: i32 = unsafe { core::mem::zeroed() };
-let mut tmp_str: core::mem::MaybeUninit<fscrypt_str> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut fscrypt_str = core::ptr::addr_of_mut!(tmp_str) as *mut fscrypt_str;
-let mut hashval: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u32 = core::ptr::addr_of_mut!(hashval) as *mut u32;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut count: i32 = unsafe { core::mem::zeroed() };
-let mut block: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u32 = core::ptr::addr_of_mut!(block) as *mut u32;
-let mut dir: core::mem::MaybeUninit<*mut inode> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut *mut inode = core::ptr::addr_of_mut!(dir) as *mut *mut inode;
-let mut frame: core::mem::MaybeUninit<*mut dx_frame> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut dx_frame = core::ptr::addr_of_mut!(frame) as *mut *mut dx_frame;
-let mut frames: core::mem::MaybeUninit<__SlateAlign16<[dx_frame; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut [dx_frame; 3] = core::ptr::addr_of_mut!(frames) as *mut [dx_frame; 3];
-let mut de: core::mem::MaybeUninit<*mut ext4_dir_entry_2> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut ext4_dir_entry_2 = core::ptr::addr_of_mut!(de) as *mut *mut ext4_dir_entry_2;
-let mut hinfo: core::mem::MaybeUninit<dx_hash_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut dx_hash_info = core::ptr::addr_of_mut!(hinfo) as *mut dx_hash_info;
-unsafe {
-let __slate_auto_bytes = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-let __slate_auto_bytes_1 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 72usize);
-let __slate_auto_bytes_3 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-count = 0;
-let __slate_auto_bytes_6 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-*__slate_slot_16 = file_inode(dir_file as *const file);
-if ext4_test_inode_flag(*__slate_slot_16, 12i32) == 0 {
-if ext4_hash_in_dirent(*__slate_slot_16 as *const inode) {
-(*__slate_slot_20).hash_version = 6;
-} else {
-(*__slate_slot_20).hash_version = (*EXT4_SB((*(*__slate_slot_16)).i_sb)).s_def_hash_version;
-}
-if (*__slate_slot_20).hash_version <= 2 {
-let __v9: i32 = (*EXT4_SB((*(*__slate_slot_16)).i_sb)).s_hash_unsigned;
-let __v8: i32 = (*__slate_slot_20).hash_version;
-(*__slate_slot_20).hash_version = __v8.wrapping_add(__v9);
-}
-(*__slate_slot_20).seed = (*EXT4_SB((*(*__slate_slot_16)).i_sb)).s_hash_seed.as_mut_ptr() as *mut u32;
-if ext4_has_inline_data(*__slate_slot_16) != 0 {
-has_inline_data = 1;
-count = ext4_inlinedir_to_tree(dir_file, *__slate_slot_16, 0u32, core::ptr::addr_of_mut!(*__slate_slot_20), start_hash, start_minor_hash, core::ptr::addr_of_mut!(has_inline_data));
-if has_inline_data != 0 {
-*next_hash = 4294967295u32;
-return count;
-}
-}
-count = htree_dirblock_to_tree(dir_file, *__slate_slot_16, 0u32, core::ptr::addr_of_mut!(*__slate_slot_20), start_hash, start_minor_hash);
-*next_hash = 4294967295u32;
-return count;
-} else {
-(*__slate_slot_20).hash = start_hash;
-(*__slate_slot_20).minor_hash = 0;
-*__slate_slot_17 = dx_probe(core::ptr::null_mut::<ext4_filename>(), *__slate_slot_16, core::ptr::addr_of_mut!(*__slate_slot_20), (*__slate_slot_18).as_mut_ptr() as *mut dx_frame);
-if IS_ERR(*__slate_slot_17 as *const ()) {
-return PTR_ERR(*__slate_slot_17 as *const ()) as i32;
-} else {
-'__join_0: {
-// Add '.' and '..' from the htree header
-if start_hash == 0 && start_minor_hash == 0 {
-*__slate_slot_19 = (*(*__slate_slot_18)[0].bh).b_data as *mut ext4_dir_entry_2;
-(*__slate_slot_10).name = ((*(*__slate_slot_19)).name.as_mut_ptr() as *mut u8) as *mut u8;
-(*__slate_slot_10).len = (*(*__slate_slot_19)).name_len as u32;
-*__slate_slot_12 = ext4_htree_store_dirent(dir_file, 0u32, 0u32, *__slate_slot_19, core::ptr::addr_of_mut!(*__slate_slot_10));
-if *__slate_slot_12 != 0 {
-break '__join_0;
-} else {
-count = count.wrapping_add(1);
-}
-}
-if start_hash < 2 || start_hash == 2 && start_minor_hash == 0 {
-*__slate_slot_19 = (*(*__slate_slot_18)[0].bh).b_data as *mut ext4_dir_entry_2;
-*__slate_slot_19 = ext4_next_entry(*__slate_slot_19, (*(*(*__slate_slot_16)).i_sb).s_blocksize);
-(*__slate_slot_10).name = ((*(*__slate_slot_19)).name.as_mut_ptr() as *mut u8) as *mut u8;
-(*__slate_slot_10).len = (*(*__slate_slot_19)).name_len as u32;
-*__slate_slot_12 = ext4_htree_store_dirent(dir_file, 2u32, 0u32, *__slate_slot_19, core::ptr::addr_of_mut!(*__slate_slot_10));
-if *__slate_slot_12 != 0 {
-break '__join_0;
-} else {
-count = count.wrapping_add(1);
-}
-}
-'__join_8: {
-'__join_6: {
-'__join_4: {
-while true {
-if fatal_signal_pending(get_current()) != 0 {
-break '__join_8;
-} else {
-cond_resched__12!();
-*__slate_slot_15 = dx_get_block((*(*__slate_slot_17)).at);
-*__slate_slot_13 = htree_dirblock_to_tree(dir_file, *__slate_slot_16, *__slate_slot_15, core::ptr::addr_of_mut!(*__slate_slot_20), start_hash, start_minor_hash);
-if *__slate_slot_13 < 0 {
-break '__join_6;
-} else {
-count = count.wrapping_add(*__slate_slot_13);
-*__slate_slot_11 = 4294967295u32;
-*__slate_slot_13 = ext4_htree_next_block(*__slate_slot_16, 1u32, *__slate_slot_17, (*__slate_slot_18).as_mut_ptr() as *mut dx_frame, core::ptr::addr_of_mut!(*__slate_slot_11));
-*next_hash = *__slate_slot_11;
-if *__slate_slot_13 < 0 {
-break '__join_4;
-} else {
-// Stop if:  (a) there are no more entries, or
-// (b) we have inserted at least one entry and the
-// next hash value is not a continuation
-if *__slate_slot_13 == 0 || count != 0 && *__slate_slot_11 & 1 == 0 {
-break;
-}
-}
-}
-}
-}
-dx_release((*__slate_slot_18).as_mut_ptr() as *mut dx_frame);
-return count;
-}
-*__slate_slot_12 = *__slate_slot_13;
-break '__join_0;
-}
-*__slate_slot_12 = *__slate_slot_13;
-break '__join_0;
-}
-*__slate_slot_12 = 512i32.wrapping_neg();
-}
-dx_release((*__slate_slot_18).as_mut_ptr() as *mut dx_frame);
-return *__slate_slot_12;
-}
-}
-}
+extern "C" fn ext4_htree_fill_tree(
+    dir_file: *mut file,
+    start_hash: u32,
+    start_minor_hash: u32,
+    next_hash: *mut u32,
+) -> i32 {
+    let mut hinfo: dx_hash_info = dx_hash_info::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hinfo) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut frames: __SlateAlign16<[dx_frame; 3]> = __SlateAlign16([dx_frame::ZERO; 3]);
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(frames.0) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 72usize) };
+    }
+    let mut frame: *mut dx_frame = core::ptr::null_mut();
+    let mut dir: *mut inode = core::ptr::null_mut();
+    let mut block: u32 = 0;
+    let mut count: i32 = 0;
+    let mut ret: i32 = 0;
+    let mut err: i32 = 0;
+    let mut hashval: u32 = 0;
+    let mut tmp_str: fscrypt_str = fscrypt_str::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(tmp_str) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    dir = file_inode(dir_file as *const file);
+    if ext4_test_inode_flag(dir, EXT4_INODE_INDEX as i32) == 0 {
+        if ext4_hash_in_dirent(dir as *const inode) {
+            hinfo.hash_version = DX_HASH_SIPHASH;
+        } else {
+            hinfo.hash_version = unsafe { (*EXT4_SB((*dir).i_sb)).s_def_hash_version };
+        }
+        if hinfo.hash_version <= DX_HASH_TEA {
+            let __v0: i32 = unsafe { (*EXT4_SB((*dir).i_sb)).s_hash_unsigned };
+            hinfo.hash_version = hinfo.hash_version.wrapping_add(__v0);
+        }
+        hinfo.seed = unsafe { (*EXT4_SB((*dir).i_sb)).s_hash_seed.as_mut_ptr() };
+        if ext4_has_inline_data(dir) != 0 {
+            let mut has_inline_data: i32 = 1;
+            count = unsafe {
+                ext4_inlinedir_to_tree(
+                    dir_file,
+                    dir,
+                    0u32,
+                    core::ptr::addr_of_mut!(hinfo),
+                    start_hash,
+                    start_minor_hash,
+                    core::ptr::addr_of_mut!(has_inline_data),
+                )
+            };
+            if has_inline_data != 0 {
+                unsafe {
+                    *next_hash = !0i32 as u32;
+                }
+                return count;
+            }
+        }
+        count = htree_dirblock_to_tree(
+            dir_file,
+            dir,
+            0u32,
+            core::ptr::addr_of_mut!(hinfo),
+            start_hash,
+            start_minor_hash,
+        );
+        unsafe {
+            *next_hash = !0i32 as u32;
+        }
+        return count;
+    }
+    hinfo.hash = start_hash;
+    hinfo.minor_hash = 0;
+    frame = dx_probe(
+        core::ptr::null_mut::<ext4_filename>(),
+        dir,
+        core::ptr::addr_of_mut!(hinfo),
+        frames.0.as_mut_ptr(),
+    );
+    if IS_ERR(frame as *const ()) {
+        return PTR_ERR(frame as *const ()) as i32;
+    }
+    // Add '.' and '..' from the htree header
+    '__slate_break_1: {
+        if start_hash == 0 && start_minor_hash == 0 {
+            de = unsafe { (*frames.0[0].bh).b_data as *mut ext4_dir_entry_2 };
+            tmp_str.name = unsafe { (*de).name.as_mut_ptr() };
+            tmp_str.len = unsafe { (*de).name_len as u32 };
+            err = unsafe {
+                ext4_htree_store_dirent(
+                    dir_file,
+                    0u32,
+                    0u32,
+                    de,
+                    core::ptr::addr_of_mut!(tmp_str),
+                )
+            };
+            if err != 0 {
+                break '__slate_break_1;
+            }
+            count = count.wrapping_add(1);
+        }
+        if start_hash < 2 || start_hash == 2 && start_minor_hash == 0 {
+            de = unsafe { (*frames.0[0].bh).b_data as *mut ext4_dir_entry_2 };
+            de = ext4_next_entry(de, unsafe { (*(*dir).i_sb).s_blocksize });
+            tmp_str.name = unsafe { (*de).name.as_mut_ptr() };
+            tmp_str.len = unsafe { (*de).name_len as u32 };
+            err = unsafe {
+                ext4_htree_store_dirent(
+                    dir_file,
+                    2u32,
+                    0u32,
+                    de,
+                    core::ptr::addr_of_mut!(tmp_str),
+                )
+            };
+            if err != 0 {
+                break '__slate_break_1;
+            }
+            count = count.wrapping_add(1);
+        }
+        loop {
+            if fatal_signal_pending(get_current()) != 0 {
+                err = ERESTARTSYS.wrapping_neg();
+                break '__slate_break_1;
+            }
+            cond_resched__4!();
+            block = dx_get_block(unsafe { (*frame).at });
+            ret = htree_dirblock_to_tree(
+                dir_file,
+                dir,
+                block,
+                core::ptr::addr_of_mut!(hinfo),
+                start_hash,
+                start_minor_hash,
+            );
+            if ret < 0 {
+                err = ret;
+                break '__slate_break_1;
+            }
+            count = count.wrapping_add(ret);
+            hashval = !0i32 as u32;
+            ret = ext4_htree_next_block(
+                dir,
+                HASH_NB_ALWAYS as u32,
+                frame,
+                frames.0.as_mut_ptr(),
+                Some(&mut hashval),
+            );
+            unsafe {
+                *next_hash = hashval;
+            }
+            if ret < 0 {
+                err = ret;
+                break '__slate_break_1;
+            }
+            // Stop if:  (a) there are no more entries, or
+            // (b) we have inserted at least one entry and the
+            // next hash value is not a continuation
+            if ret == 0 || count != 0 && hashval & 1 == 0 {
+                break;
+            }
+        }
+        dx_release(frames.0.as_mut_ptr());
+        return count;
+    }
+    dx_release(frames.0.as_mut_ptr());
+    err
 }
 
-fn search_dirblock(bh: *mut buffer_head, dir: *mut inode, fname: *mut ext4_filename, offset: u32, res_dir: *mut *mut ext4_dir_entry_2) -> i32 {
-ext4_search_dir(bh, unsafe { (*bh).b_data }, (unsafe { (*(*dir).i_sb).s_blocksize }) as i32, dir, fname, offset, res_dir)
+fn search_dirblock(
+    bh: *mut buffer_head,
+    dir: *mut inode,
+    fname: *mut ext4_filename,
+    offset: u32,
+    res_dir: *mut *mut ext4_dir_entry_2,
+) -> i32 {
+    unsafe {
+        ext4_search_dir(
+            bh,
+            (*bh).b_data,
+            (*(*dir).i_sb).s_blocksize as i32,
+            dir,
+            fname,
+            offset,
+            res_dir,
+        )
+    }
 }
 
 // Directory block splitting, compacting
 /// Create map of hash values, offsets, and sizes, stored at end of block.
 /// Returns number of entries mapped.
-fn dx_make_map(dir: *mut inode, bh: *mut buffer_head, hinfo: *mut dx_hash_info, mut map_tail: *mut dx_map_entry) -> i32 {
-let mut count: i32 = 0;
-let mut de: *mut ext4_dir_entry_2 = (unsafe { (*bh).b_data }) as *mut ext4_dir_entry_2;
-let mut buflen: u32 = (unsafe { (*bh).b_size }) as u32;
-let base: *mut u8 = unsafe { (*bh).b_data };
-let mut h: dx_hash_info = unsafe { *hinfo };
-let blocksize: i32 = EXT4_BLOCK_SIZE!(unsafe { (*dir).i_sb }) as i32;
-if ext4_has_feature_metadata_csum(unsafe { (*dir).i_sb }) {
-buflen = (buflen as u64).wrapping_sub(core::mem::size_of::<ext4_dir_entry_tail>() as u64) as u32;
-}
-while (de as *mut u8) < base.wrapping_offset(buflen as isize) {
-if ext4_check_dir_entry__15!(dir, de, bh, base, buflen, (unsafe { (de as *mut u8).offset_from(base as *mut u8) }) as i64) != 0 {
-return 117i32.wrapping_neg();
-}
-if (unsafe { (*de).name_len }) != 0 && (unsafe { (*de).inode }) != 0 {
-if ext4_hash_in_dirent(dir as *const inode) {
-h.hash = EXT4_DIRENT_HASH!(de);
-} else {
-let err: i32 = unsafe { ext4fs_dirhash(dir as *const inode, ((*de).name.as_mut_ptr() as *mut u8) as *const u8, (*de).name_len as i32, core::ptr::addr_of_mut!(h)) };
-if err < 0 {
-return err;
-}
-}
-let __v2: *mut dx_map_entry = map_tail;
-map_tail = __v2.wrapping_offset(-(1 as isize));
-unsafe {
-(*map_tail).hash = h.hash;
-}
-unsafe {
-(*map_tail).offs = (((de as *mut u8).offset_from(base as *mut u8) as i64) >> 2i32) as u16;
-}
-unsafe {
-(*map_tail).size = ext4_rec_len_from_disk((*de).rec_len, blocksize as u32) as u16;
-}
-count = count.wrapping_add(1);
-cond_resched__3!();
-}
-de = ext4_next_entry(de, blocksize as u64);
-}
-count
+fn dx_make_map(
+    dir: *mut inode,
+    bh: *mut buffer_head,
+    hinfo: *mut dx_hash_info,
+    mut map_tail: *mut dx_map_entry,
+) -> i32 {
+    let mut count: i32 = 0;
+    let mut de: *mut ext4_dir_entry_2 = unsafe { (*bh).b_data as *mut ext4_dir_entry_2 };
+    let mut buflen: u32 = unsafe { (*bh).b_size as u32 };
+    let base: *mut u8 = unsafe { (*bh).b_data };
+    let mut h: dx_hash_info = unsafe { *hinfo };
+    let blocksize: i32 = unsafe { EXT4_BLOCK_SIZE!((*dir).i_sb) as i32 };
+    if ext4_has_feature_metadata_csum(unsafe { (*dir).i_sb }) {
+        buflen = (buflen as u64)
+            .wrapping_sub(core::mem::size_of::<ext4_dir_entry_tail>() as u64) as u32;
+    }
+    while (de as *mut u8) < base.wrapping_offset(buflen as isize) {
+        if (unsafe {
+            ext4_check_dir_entry__10!(
+                dir,
+                de,
+                bh,
+                base,
+                buflen,
+                (de as *mut u8).offset_from(base as *mut u8) as i64
+            )
+        }) != 0 {
+            return EFSCORRUPTED.wrapping_neg();
+        }
+        if (unsafe { (*de).name_len }) != 0 && (unsafe { (*de).inode }) != 0 {
+            if ext4_hash_in_dirent(dir as *const inode) {
+                h.hash = EXT4_DIRENT_HASH!(de);
+            } else {
+                let err: i32 = unsafe {
+                    ext4fs_dirhash(
+                        dir as *const inode,
+                        (*de).name.as_mut_ptr() as *const u8,
+                        (*de).name_len as i32,
+                        core::ptr::addr_of_mut!(h),
+                    )
+                };
+                if err < 0 {
+                    return err;
+                }
+            }
+            map_tail = map_tail.wrapping_offset(-(1 as isize));
+            unsafe {
+                (*map_tail).hash = h.hash;
+                (*map_tail).offs = (((de as *mut u8).offset_from(base as *mut u8) as i64)
+                    >> 2i32) as u16;
+                (*map_tail).size = ext4_rec_len_from_disk(
+                    (*de).rec_len,
+                    blocksize as u32,
+                ) as u16;
+            }
+            count = count.wrapping_add(1);
+            cond_resched__7!();
+        }
+        de = ext4_next_entry(de, blocksize as u64);
+    }
+    count
 }
 
 /// Sort map by hash value
 fn dx_sort_map(map: *mut dx_map_entry, mut count: u32) {
-let mut p: *mut dx_map_entry = unsafe { core::mem::zeroed() };
-let mut q: *mut dx_map_entry = unsafe { core::mem::zeroed() };
-let top: *mut dx_map_entry = map.wrapping_offset(count as isize).wrapping_offset(-(1 as isize));
-let mut more: i32 = 0;
-// Combsort until bubble sort doesn't suck
-while count > 2 {
-count = count.wrapping_mul(10) / 13;
-if count.wrapping_sub(9) < 2 {
-count = 11;
-}
-// 9, 10 -> 11
-p = top;
-q = p.wrapping_offset(-(count as isize));
-while q >= map {
-if (unsafe { (*p).hash }) < unsafe { (*q).hash } {
-swap__2!(*p, *q);
-}
-let __v3: *mut dx_map_entry = p;
-p = __v3.wrapping_offset(-(1 as isize));
-let __v5: *mut dx_map_entry = q;
-q = __v5.wrapping_offset(-(1 as isize));
-}
-}
-// Garden variety bubble sort
-loop {
-more = 0;
-q = top;
-loop {
-let __v10: *mut dx_map_entry = q;
-q = __v10.wrapping_offset(-(1 as isize));
-if !(__v10 > map) {
-break;
-}
-if !((unsafe { (*q.wrapping_offset(1 as isize)).hash }) >= unsafe { (*q.wrapping_offset(0 as isize)).hash }) {
-swap__2!(*q.wrapping_offset(1 as isize), *q);
-more = 1;
-}
-}
-if more == 0 {
-break;
-}
-}
+    let mut p: *mut dx_map_entry = core::ptr::null_mut();
+    let mut q: *mut dx_map_entry = core::ptr::null_mut();
+    let top: *mut dx_map_entry = map
+        .wrapping_offset(count as isize)
+        .wrapping_offset(-(1 as isize));
+    let mut more: bool = false;
+    // Combsort until bubble sort doesn't suck
+    while count > 2 {
+        count = count.wrapping_mul(10) / 13;
+        if count.wrapping_sub(9) < 2 {
+            count = 11;
+        } // 9, 10 -> 11
+        p = top;
+        q = p.wrapping_offset(-(count as isize));
+        while q >= map {
+            if unsafe { (*p).hash < (*q).hash } {
+                unsafe {
+                    swap!(*p, *q);
+                }
+            }
+            p = p.wrapping_offset(-(1 as isize));
+            q = q.wrapping_offset(-(1 as isize));
+        }
+    }
+    // Garden variety bubble sort
+    loop {
+        more = false;
+        q = top;
+        loop {
+            let __v3: *mut dx_map_entry = q;
+            q = __v3.wrapping_offset(-(1 as isize));
+            if __v3 <= map {
+                break;
+            }
+            if unsafe {
+                (*q.wrapping_offset(1 as isize)).hash
+                    >= (*q.wrapping_offset(0 as isize)).hash
+            } {
+                continue;
+            }
+            unsafe {
+                swap!(*q.wrapping_offset(1 as isize), *q);
+            }
+            more = true;
+        }
+        if !more {
+            break;
+        }
+    }
 }
 
 fn dx_insert_block(frame: *mut dx_frame, hash: u32, block: u32) {
-let entries: *mut dx_entry = unsafe { (*frame).entries };
-let old: *mut dx_entry = unsafe { (*frame).at };
-let new: *mut dx_entry = old.wrapping_offset(1 as isize);
-let count: i32 = dx_get_count(entries) as i32;
-loop {
-if unlikely!((count as u32) >= dx_get_limit(entries)) != 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x010Assertion failure in %s() at %s:%d: '%s'\n".as_ptr() as *const u8, c"dx_insert_block".as_ptr() as *mut u8, c"/home/takashi/c-corpus/linux/fs/ext4/namei.c".as_ptr() as *mut u8, 1353i32, c"count < dx_get_limit(entries)".as_ptr() as *mut u8) };
-loop {
-unsafe {
-core::arch::asm!("1504: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1504b - ., 3; .popsection\n# {0}", const 1504 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_dx_insert_block_2, sym __slate_asm_string_dx_insert_block_3, const 1353 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-loop {
-if unlikely!(!(old < entries.wrapping_offset(count as isize))) != 0 {
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x010Assertion failure in %s() at %s:%d: '%s'\n".as_ptr() as *const u8, c"dx_insert_block".as_ptr() as *mut u8, c"/home/takashi/c-corpus/linux/fs/ext4/namei.c".as_ptr() as *mut u8, 1354i32, c"old < entries + count".as_ptr() as *mut u8) };
-loop {
-unsafe {
-core::arch::asm!("1505: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1505b - ., 3; .popsection\n# {0}", const 1505 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_dx_insert_block_9, sym __slate_asm_string_dx_insert_block_10, const 1354 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-if true {
-break;
-}
-}
-unsafe { memmove(new.wrapping_offset(1 as isize) as *mut (), new as *const (), ((entries.wrapping_offset(count as isize) as *mut u8).offset_from(new as *mut u8) as i64) as u64) };
-dx_set_hash(new, hash);
-dx_set_block(new, block);
-dx_set_count(entries, count.wrapping_add(1) as u32);
+    let entries: *mut dx_entry = unsafe { (*frame).entries };
+    let old: *mut dx_entry = unsafe { (*frame).at };
+    let new: *mut dx_entry = old.wrapping_offset(1 as isize);
+    let count: i32 = dx_get_count(entries) as i32;
+    if unlikely!(!((count as u32) < dx_get_limit(entries))) != 0 {
+        printk!(
+            c"\x010Assertion failure in %s() at %s:%d: '%s'\n".as_ptr() as *mut u8,
+            c"dx_insert_block".as_ptr() as *mut u8,
+            c"/home/takashi/c-corpus/linux/fs/ext4/namei.c".as_ptr() as *mut u8,
+            1353i32,
+            c"count < dx_get_limit(entries)".as_ptr() as *mut u8
+        );
+        unsafe {
+            core::arch::asm!(
+                "1504: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1504b - ., 3; .popsection\n# {0}",
+                const 1504i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_dx_insert_block_1,
+                sym __slate_asm_string_dx_insert_block_2,
+                const 1353i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if unlikely!(!(old < entries.wrapping_offset(count as isize))) != 0 {
+        printk!(
+            c"\x010Assertion failure in %s() at %s:%d: '%s'\n".as_ptr() as *mut u8,
+            c"dx_insert_block".as_ptr() as *mut u8,
+            c"/home/takashi/c-corpus/linux/fs/ext4/namei.c".as_ptr() as *mut u8,
+            1354i32,
+            c"old < entries + count".as_ptr() as *mut u8
+        );
+        unsafe {
+            core::arch::asm!(
+                "1505: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1505b - ., 3; .popsection\n# {0}",
+                const 1505i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string_dx_insert_block_4,
+                sym __slate_asm_string_dx_insert_block_5,
+                const 1354i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        memmove(
+            new.wrapping_offset(1 as isize) as *mut (),
+            new as *const (),
+            ((entries.wrapping_offset(count as isize) as *mut u8)
+                .offset_from((new as *mut u8) as *mut u8) as i64) as u64,
+        )
+    };
+    dx_set_hash(new, hash);
+    dx_set_block(new, block);
+    dx_set_count(entries, count.wrapping_add(1) as u32);
 }
 
 /// Test whether a directory entry matches the filename being searched for.
 ///
 /// Return: %true if the directory entry matches, otherwise %false.
-fn ext4_match(parent: *mut inode, fname: *const ext4_filename, de: *mut ext4_dir_entry_2) -> bool {
-let mut f: fscrypt_name = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(f) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 56usize);
-}
-if (unsafe { (*de).inode }) == 0 {
-return false;
-}
-f.usr_fname = unsafe { (*fname).usr_fname };
-f.disk_name = unsafe { (*fname).disk_name };
-fscrypt_match_name(unsafe { &(*(core::ptr::addr_of_mut!(f) as *const fscrypt_name)) }, (unsafe { (*de).name.as_mut_ptr() as *mut u8 }) as *const u8, (unsafe { (*de).name_len }) as u32)
+fn ext4_match(
+    parent: *mut inode,
+    fname: *const ext4_filename,
+    de: *mut ext4_dir_entry_2,
+) -> bool {
+    let mut f: fscrypt_name = fscrypt_name::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(f) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 56usize) };
+    }
+    if (unsafe { (*de).inode }) == 0 {
+        return false;
+    }
+    f.usr_fname = unsafe { (*fname).usr_fname };
+    f.disk_name = unsafe { (*fname).disk_name };
+    {
+        let __t0 = unsafe { (*de).name.as_mut_ptr() as *const u8 };
+        let __t1 = unsafe { (*de).name_len as u32 };
+        fscrypt_match_name(&f, __t0, __t1)
+    }
 }
 
 /// Returns 0 if not found, -EFSCORRUPTED on failure, and 1 on success
 #[unsafe(no_mangle)]
-extern "C" fn ext4_search_dir(bh: *mut buffer_head, search_buf: *mut u8, buf_size: i32, dir: *mut inode, fname: *mut ext4_filename, mut offset: u32, res_dir: *mut *mut ext4_dir_entry_2) -> i32 {
-let mut de: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-let mut de_len: i32 = 0;
-de = search_buf as *mut ext4_dir_entry_2;
-let dlimit: *mut u8 = search_buf.wrapping_offset(buf_size as isize);
-while (de as *mut u8) < dlimit.wrapping_offset(-((core::mem::size_of::<ext4_dir_entry_2>() as u64).wrapping_sub(255) as isize)) {
-// this code is executed quadratically often
-//
-// do minimal checking `by hand'
-let __v0: bool = unsafe { (*de).name.as_mut_ptr() as *mut u8 }.wrapping_offset(((unsafe { (*de).name_len }) as i32) as isize) <= dlimit && (!ext4_hash_in_dirent(dir as *const inode) || (de as *mut u8).wrapping_offset(ext4_dir_rec_len(unsafe { (*de).name_len }, dir as *const inode) as isize) <= dlimit);
-let __v2: bool = __v0 && ext4_match(dir, fname as *const ext4_filename, de);
-if __v2 {
-// found a match - just to be sure, do
-// a full check
-if ext4_check_dir_entry__16!(dir, de, bh, search_buf, buf_size, offset) != 0 {
-return 117i32.wrapping_neg();
-}
-unsafe {
-*res_dir = de;
-}
-return 1;
-}
-// prevent looping on a bad block
-de_len = ext4_rec_len_from_disk(unsafe { (*de).rec_len }, (unsafe { (*(*dir).i_sb).s_blocksize }) as u32) as i32;
-if de_len <= 0 {
-return 117i32.wrapping_neg();
-}
-offset = offset.wrapping_add(de_len as u32);
-de = (de as *mut u8).wrapping_offset(de_len as isize) as *mut ext4_dir_entry_2;
-}
-0
+extern "C" fn ext4_search_dir(
+    bh: *mut buffer_head,
+    search_buf: *mut u8,
+    buf_size: i32,
+    dir: *mut inode,
+    fname: *mut ext4_filename,
+    mut offset: u32,
+    res_dir: *mut *mut ext4_dir_entry_2,
+) -> i32 {
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut dlimit: *mut u8 = core::ptr::null_mut();
+    let mut de_len: i32 = 0;
+    de = search_buf as *mut ext4_dir_entry_2;
+    dlimit = search_buf.wrapping_offset(buf_size as isize);
+    while (de as *mut u8)
+        < dlimit
+            .wrapping_offset(
+                -((core::mem::size_of::<ext4_dir_entry_2>() as u64).wrapping_sub(255)
+                    as isize),
+            ) {
+        // this code is executed quadratically often
+        //
+        // do minimal checking `by hand'
+        if (unsafe { (*de).name.as_mut_ptr().wrapping_offset((*de).name_len as isize) })
+            <= dlimit
+            && (!ext4_hash_in_dirent(dir as *const inode)
+                || (de as *mut u8)
+                    .wrapping_offset(
+                        ext4_dir_rec_len(unsafe { (*de).name_len }, dir as *const inode)
+                            as isize,
+                    ) <= dlimit) && ext4_match(dir, fname as *const ext4_filename, de) {
+            // found a match - just to be sure, do
+            // a full check
+            if ext4_check_dir_entry__16!(dir, de, bh, search_buf, buf_size, offset)
+                != 0 {
+                return EFSCORRUPTED.wrapping_neg();
+            }
+            unsafe {
+                *res_dir = de;
+            }
+            return 1;
+        }
+        // prevent looping on a bad block
+        de_len = unsafe {
+            ext4_rec_len_from_disk((*de).rec_len, (*(*dir).i_sb).s_blocksize as u32)
+                as i32
+        };
+        if de_len <= 0 {
+            return EFSCORRUPTED.wrapping_neg();
+        }
+        offset = offset.wrapping_add(de_len as u32);
+        de = (de as *mut u8).wrapping_offset(de_len as isize) as *mut ext4_dir_entry_2;
+    }
+    0
 }
 
 fn is_dx_internal_node(dir: *mut inode, block: u32, de: *mut ext4_dir_entry) -> i32 {
-let sb: *mut super_block = unsafe { (*dir).i_sb };
-if !is_dx!(dir) {
-return 0;
-}
-if block == 0 {
-return 1;
-}
-let __v1: bool = (unsafe { (*de).inode }) == 0 && (ext4_rec_len_from_disk(unsafe { (*de).rec_len }, (unsafe { (*sb).s_blocksize }) as u32) as u64) == unsafe { (*sb).s_blocksize };
-if __v1 {
-return 1;
-}
-0
+    let sb: *mut super_block = unsafe { (*dir).i_sb };
+    if !is_dx!(dir) {
+        return 0;
+    }
+    if block == 0 {
+        return 1;
+    }
+    if (unsafe { (*de).inode }) == 0
+        && unsafe {
+            (ext4_rec_len_from_disk((*de).rec_len, (*sb).s_blocksize as u32) as u64)
+                == (*sb).s_blocksize
+        } {
+        return 1;
+    }
+    0
 }
 
 // 	__ext4_find_entry()
@@ -15132,702 +17091,825 @@ return 1;
 //
 // The returned buffer_head has ->b_count elevated.  The caller is expected
 // to brelse() it when appropriate.
-fn __ext4_find_entry(dir: *mut inode, fname: *mut ext4_filename, res_dir: *mut *mut ext4_dir_entry_2, inlined: *mut i32) -> *mut buffer_head {
-let mut __v4: bool = unsafe { core::mem::zeroed() };
-let mut __v5: bool = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_y__1507: u64 = unsafe { core::mem::zeroed() };
-let mut __UNIQUE_ID_x__1506: u64 = unsafe { core::mem::zeroed() };
-// On success, or if the error was file not found,
-// return.  Otherwise, fall back to doing a search the
-// old fashioned way.
-let mut __v12: bool = unsafe { core::mem::zeroed() };
-let mut __v13: bool = unsafe { core::mem::zeroed() };
-let mut has_inline_data: i32 = unsafe { core::mem::zeroed() };
-let mut retval: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut i32 = core::ptr::addr_of_mut!(retval) as *mut i32;
-let mut namelen: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut i32 = core::ptr::addr_of_mut!(namelen) as *mut i32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut nblocks: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut u32 = core::ptr::addr_of_mut!(nblocks) as *mut u32;
-// Current index into readahead
-// buffer
-let mut ra_ptr: u64 = unsafe { core::mem::zeroed() };
-// Number of bh's in the readahead
-// buffer, bh_use[]
-let mut ra_max: u64 = unsafe { core::mem::zeroed() };
-let mut name: *const u8 = unsafe { core::mem::zeroed() };
-let mut block: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut u32 = core::ptr::addr_of_mut!(block) as *mut u32;
-let mut start: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut u32 = core::ptr::addr_of_mut!(start) as *mut u32;
-let mut ret: *mut buffer_head = unsafe { core::mem::zeroed() };
-let mut bh: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh) as *mut *mut buffer_head;
-let mut bh_use: core::mem::MaybeUninit<__SlateAlign16<[*mut buffer_head; 8]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut [*mut buffer_head; 8] = core::ptr::addr_of_mut!(bh_use) as *mut [*mut buffer_head; 8];
-let mut sb: core::mem::MaybeUninit<*mut super_block> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut *mut super_block = core::ptr::addr_of_mut!(sb) as *mut *mut super_block;
-unsafe {
-let __slate_auto_bytes = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 64usize);
-let __slate_auto_bytes_2 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-ret = core::ptr::null_mut::<buffer_head>();
-let __slate_auto_bytes_3 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-name = (*(*fname).usr_fname).name;
-ra_max = 0;
-ra_ptr = 0;
-let __slate_auto_bytes_5 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*res_dir = core::ptr::null_mut::<ext4_dir_entry_2>();
-*__slate_slot_27 = (*dir).i_sb;
-*__slate_slot_16 = (*(*fname).usr_fname).__slate_anon_0.__slate_anon_0.len as i32;
-if *__slate_slot_16 > 255 {
-return core::ptr::null_mut::<buffer_head>();
-} else {
-'__join_1: {
-if ext4_has_inline_data(dir) != 0 {
-has_inline_data = 1;
-ret = ext4_find_inline_entry(dir, fname, res_dir, core::ptr::addr_of_mut!(has_inline_data));
-if !inlined.is_null() {
-*inlined = has_inline_data;
-}
-if has_inline_data != 0 {
-__v13 = true;
-} else {
-__v13 = IS_ERR(ret as *const ());
-}
-if __v13 {
-break '__join_1;
-}
-}
-if *__slate_slot_16 <= 2 && (*name.wrapping_offset(0 as isize) as i32) == 46 && ((*name.wrapping_offset(1 as isize) as i32) == 46 || (*name.wrapping_offset(1 as isize) as i32) == 0) {
-// "." or ".." will only be in the first block
-// NFS may look up ".."; "." should be handled by the VFS
-*__slate_slot_23 = 0;
-*__slate_slot_22 = 0;
-*__slate_slot_18 = 1;
-} else {
-if is_dx!(dir) {
-ret = ext4_dx_find_entry(dir, fname, res_dir);
-if IS_ERR(ret as *const ()) {
-__v12 = PTR_ERR(ret as *const ()) == (4094i32.wrapping_neg() as i64);
-} else {
-__v12 = false;
-}
-if __v12 {
-ret = core::ptr::null_mut::<buffer_head>();
-} else {
-break '__join_1;
-}
-}
-*__slate_slot_18 = ((*dir).i_size >> (EXT4_BLOCK_SIZE_BITS!(*__slate_slot_27) as i32)) as u32;
-if *__slate_slot_18 == 0 {
-ret = core::ptr::null_mut::<buffer_head>();
-break '__join_1;
-} else {
-*__slate_slot_23 = (*EXT4_I!(dir)).i_dir_start_lookup;
-if *__slate_slot_23 >= *__slate_slot_18 {
-*__slate_slot_23 = 0;
-}
-*__slate_slot_22 = *__slate_slot_23;
-}
-}
-'__join_23: {
-'__join_20: {
-'__join_12: {
-'__join_8: {
-loop {
-// We deal with the read-ahead logic here.
-cond_resched__10!();
-if ra_ptr >= ra_max {
-// Refill the readahead buffer
-ra_ptr = 0;
-if *__slate_slot_22 < *__slate_slot_23 {
-ra_max = (*__slate_slot_23).wrapping_sub(*__slate_slot_22) as u64;
-} else {
-ra_max = (*__slate_slot_18).wrapping_sub(*__slate_slot_22) as u64;
-}
-__UNIQUE_ID_x__1506 = ra_max;
-__UNIQUE_ID_y__1507 = ARRAY_SIZE__28!();
-while false {
-}
-ra_max = if __UNIQUE_ID_x__1506 < __UNIQUE_ID_y__1507 { __UNIQUE_ID_x__1506 } else { __UNIQUE_ID_y__1507 };
-*__slate_slot_15 = ext4_bread_batch(dir, *__slate_slot_22, ra_max as i32, false, (*__slate_slot_26).as_mut_ptr() as *mut *mut buffer_head); // wait
-if *__slate_slot_15 != 0 {
-break '__join_23;
-}
-}
-let __v8: u64 = ra_ptr;
-ra_ptr = __v8.wrapping_add(1);
-let __v6: *mut buffer_head = (*__slate_slot_26)[__v8 as usize];
-*__slate_slot_25 = __v6;
-if !__v6.is_null() {
-wait_on_buffer(*__slate_slot_25);
-if buffer_uptodate(*__slate_slot_25 as *const buffer_head) == 0 {
-break '__join_20;
-} else {
-if buffer_verified(*__slate_slot_25 as *const buffer_head) == 0 {
-__v5 = is_dx_internal_node(dir, *__slate_slot_22, (*(*__slate_slot_25)).b_data as *mut ext4_dir_entry) == 0;
-} else {
-__v5 = false;
-}
-if __v5 {
-__v4 = ext4_dirblock_csum_verify(dir, *__slate_slot_25) == 0;
-} else {
-__v4 = false;
-}
-if __v4 {
-break '__join_12;
-} else {
-set_buffer_verified(*__slate_slot_25);
-*__slate_slot_17 = search_dirblock(*__slate_slot_25, dir, fname, EXT4_LBLK_TO_B!(dir, *__slate_slot_22) as u32, res_dir);
-if *__slate_slot_17 == 1 {
-break '__join_8;
-} else {
-brelse(*__slate_slot_25);
-if *__slate_slot_17 < 0 {
-break;
-}
-}
-}
-}
-}
-let __v3: u32 = *__slate_slot_22;
-let __v2: u32 = __v3.wrapping_add(1);
-*__slate_slot_22 = __v2;
-if __v2 >= *__slate_slot_18 {
-*__slate_slot_22 = 0;
-}
-if *__slate_slot_22 == *__slate_slot_23 {
-// If the directory has grown while we were searching, then
-// search the last part of the directory before giving up.
-*__slate_slot_22 = *__slate_slot_18;
-*__slate_slot_18 = ((*dir).i_size >> (EXT4_BLOCK_SIZE_BITS!(*__slate_slot_27) as i32)) as u32;
-if *__slate_slot_22 < *__slate_slot_18 {
-*__slate_slot_23 = 0;
-} else {
-break '__join_1;
-}
-}
-}
-ret = ERR_PTR(*__slate_slot_17 as i64) as *mut buffer_head;
-break '__join_1;
-}
-(*EXT4_I!(dir)).i_dir_start_lookup = *__slate_slot_22;
-ret = *__slate_slot_25;
-break '__join_1;
-}
-__ext4_error_inode(dir, c"__ext4_find_entry".as_ptr() as *const u8, 1628u32, 0u64, 74i32, c"checksumming directory block %lu".as_ptr() as *const u8, *__slate_slot_22 as u64);
-brelse(*__slate_slot_25);
-ret = ERR_PTR(74i32.wrapping_neg() as i64) as *mut buffer_head;
-break '__join_1;
-}
-__ext4_error_inode(dir, c"__ext4_find_entry".as_ptr() as *const u8, 1617u32, 0u64, 5i32, c"reading directory lblock %lu".as_ptr() as *const u8, *__slate_slot_22 as u64);
-brelse(*__slate_slot_25);
-ret = ERR_PTR(5i32.wrapping_neg() as i64) as *mut buffer_head;
-break '__join_1;
-}
-ret = ERR_PTR(*__slate_slot_15 as i64) as *mut buffer_head;
-ra_max = 0;
-}
-while ra_ptr < ra_max {
-brelse((*__slate_slot_26)[ra_ptr as usize]);
-ra_ptr = ra_ptr.wrapping_add(1);
-}
-// Clean up the read-ahead blocks
-return ret;
-}
-}
+fn __ext4_find_entry(
+    dir: *mut inode,
+    fname: *mut ext4_filename,
+    res_dir: *mut *mut ext4_dir_entry_2,
+    inlined: *mut i32,
+) -> *mut buffer_head {
+    let mut sb: *mut super_block = core::ptr::null_mut();
+    let mut bh_use: __SlateAlign16<[*mut buffer_head; 8]> = __SlateAlign16(
+        [0 as *mut buffer_head; 8],
+    );
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut ret: *mut buffer_head = core::ptr::null_mut::<buffer_head>();
+    let mut start: u32 = 0;
+    let mut block: u32 = 0;
+    let name: *const u8 = unsafe { (*(*fname).usr_fname).name };
+    let mut ra_max: u64 = 0;
+    // Number of bh's in the readahead
+    // buffer, bh_use[]
+    let mut ra_ptr: u64 = 0;
+    // Current index into readahead
+    // buffer
+    let mut nblocks: u32 = 0;
+    let mut i: i32 = 0;
+    let mut namelen: i32 = 0;
+    let mut retval: i32 = 0;
+    unsafe {
+        *res_dir = core::ptr::null_mut::<ext4_dir_entry_2>();
+    }
+    sb = unsafe { (*dir).i_sb };
+    namelen = unsafe { (*(*fname).usr_fname).__slate_anon_0.__slate_anon_0.len as i32 };
+    if namelen > EXT4_NAME_LEN {
+        return core::ptr::null_mut::<buffer_head>();
+    }
+    '__slate_break_0: {
+        if ext4_has_inline_data(dir) != 0 {
+            let mut has_inline_data: i32 = 1;
+            ret = unsafe {
+                ext4_find_inline_entry(
+                    dir,
+                    fname,
+                    res_dir,
+                    core::ptr::addr_of_mut!(has_inline_data),
+                )
+            };
+            if !::slate_support::opaque_is_null(inlined) {
+                unsafe {
+                    *inlined = has_inline_data;
+                }
+            }
+            if has_inline_data != 0 || IS_ERR(ret as *const ()) {
+                break '__slate_break_0;
+            }
+        }
+        if namelen <= 2
+            && (unsafe { *name.wrapping_offset(0 as isize) as i32 }) == (b'.' as i32)
+            && ((unsafe { *name.wrapping_offset(1 as isize) as i32 }) == (b'.' as i32)
+                || (unsafe { *name.wrapping_offset(1 as isize) as i32 })
+                    == (b'\0' as i32)) {
+            // "." or ".." will only be in the first block
+            // NFS may look up ".."; "." should be handled by the VFS
+            start = 0;
+            block = 0;
+            nblocks = 1;
+        } else {
+            if is_dx!(dir) {
+                ret = ext4_dx_find_entry(dir, fname, res_dir);
+                // On success, or if the error was file not found,
+                // return.  Otherwise, fall back to doing a search the
+                // old fashioned way.
+                if IS_ERR(ret as *const ())
+                    && PTR_ERR(ret as *const ()) == (ERR_BAD_DX_DIR!() as i64) {} else {
+                    break '__slate_break_0;
+                }
+                ret = core::ptr::null_mut::<buffer_head>();
+            }
+            nblocks = ((unsafe { (*dir).i_size }) >> (EXT4_BLOCK_SIZE_BITS!(sb) as i32))
+                as u32;
+            if nblocks == 0 {
+                ret = core::ptr::null_mut::<buffer_head>();
+                break '__slate_break_0;
+            }
+            start = unsafe { (*EXT4_I!(dir)).i_dir_start_lookup };
+            if start >= nblocks {
+                start = 0;
+            }
+            block = start;
+        }
+        loop {
+            loop {
+                // We deal with the read-ahead logic here.
+                cond_resched__10!();
+                if ra_ptr >= ra_max {
+                    // Refill the readahead buffer
+                    ra_ptr = 0;
+                    if block < start {
+                        ra_max = start.wrapping_sub(block) as u64;
+                    } else {
+                        ra_max = nblocks.wrapping_sub(block) as u64;
+                    }
+                    let mut __v4: u64;
+                    let __UNIQUE_ID_x__1506: u64 = ra_max;
+                    let __UNIQUE_ID_y__1507: u64 = ARRAY_SIZE__12!();
+                    __v4 = if __UNIQUE_ID_x__1506 < __UNIQUE_ID_y__1507 {
+                        __UNIQUE_ID_x__1506
+                    } else {
+                        __UNIQUE_ID_y__1507
+                    };
+                    ra_max = __v4;
+                    retval = unsafe {
+                        ext4_bread_batch(
+                            dir,
+                            block,
+                            ra_max as i32,
+                            false,
+                            bh_use.0.as_mut_ptr(),
+                        )
+                    }; // wait
+                    if retval != 0 {
+                        ret = ERR_PTR(retval as i64) as *mut buffer_head;
+                        ra_max = 0;
+                        break '__slate_break_0;
+                    }
+                }
+                let __v5: u64 = ra_ptr;
+                ra_ptr = __v5.wrapping_add(1);
+                let __v6: *mut buffer_head = bh_use.0[__v5 as usize];
+                bh = __v6;
+                if !::slate_support::opaque_is_null(__v6) {
+                    wait_on_buffer(bh);
+                    if buffer_uptodate(bh as *const buffer_head) == 0 {
+                        EXT4_ERROR_INODE_ERR__4!(
+                            dir,
+                            EIO,
+                            c"reading directory lblock %lu".as_ptr() as *mut u8,
+                            block as u64
+                        );
+                        brelse(bh);
+                        ret = ERR_PTR(EIO.wrapping_neg() as i64) as *mut buffer_head;
+                        break '__slate_break_0;
+                    }
+                    if buffer_verified(bh as *const buffer_head) == 0
+                        && is_dx_internal_node(
+                            dir,
+                            block,
+                            unsafe { (*bh).b_data as *mut ext4_dir_entry },
+                        ) == 0 && ext4_dirblock_csum_verify(dir, bh) == 0 {
+                        EXT4_ERROR_INODE_ERR__3!(
+                            dir,
+                            EFSBADCRC,
+                            c"checksumming directory block %lu".as_ptr() as *mut u8,
+                            block as u64
+                        );
+                        brelse(bh);
+                        ret = ERR_PTR(EFSBADCRC.wrapping_neg() as i64)
+                            as *mut buffer_head;
+                        break '__slate_break_0;
+                    }
+                    set_buffer_verified(bh);
+                    i = search_dirblock(
+                        bh,
+                        dir,
+                        fname,
+                        EXT4_LBLK_TO_B!(dir, block) as u32,
+                        res_dir,
+                    );
+                    if i == 1 {
+                        let mut __v7: *mut ext4_inode_info;
+                        __v7 = unsafe {
+                            (((dir as *mut ()) as *const u8)
+                                .wrapping_offset(-(offsetof!(ext4_inode_info) as isize))
+                                as *mut ()) as *mut ext4_inode_info
+                        };
+                        unsafe {
+                            (*__v7).i_dir_start_lookup = block;
+                        }
+                        ret = bh;
+                        break '__slate_break_0;
+                    } else {
+                        brelse(bh);
+                        if i < 0 {
+                            ret = ERR_PTR(i as i64) as *mut buffer_head;
+                            break '__slate_break_0;
+                        }
+                    }
+                }
+                let __v8: u32 = block.wrapping_add(1);
+                block = __v8;
+                if __v8 >= nblocks {
+                    block = 0;
+                }
+                if block == start {
+                    break;
+                }
+            }
+            // If the directory has grown while we were searching, then
+            // search the last part of the directory before giving up.
+            block = nblocks;
+            nblocks = ((unsafe { (*dir).i_size }) >> (EXT4_BLOCK_SIZE_BITS!(sb) as i32))
+                as u32;
+            if block < nblocks {
+                start = 0;
+                continue;
+            }
+            break;
+        }
+    }
+    while ra_ptr < ra_max {
+        brelse(bh_use.0[ra_ptr as usize]);
+        ra_ptr = ra_ptr.wrapping_add(1);
+    } // Clean up the read-ahead blocks
+    ret
 }
 
-fn ext4_find_entry(dir: *mut inode, d_name: *const qstr, res_dir: *mut *mut ext4_dir_entry_2, inlined: *mut i32) -> *mut buffer_head {
-let mut err: i32 = 0;
-let mut fname: ext4_filename = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(fname) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 48usize);
-}
-err = ext4_fname_setup_filename(dir, d_name, 1i32, unsafe { &mut (*core::ptr::addr_of_mut!(fname)) });
-if err == 2i32.wrapping_neg() {
-return core::ptr::null_mut::<buffer_head>();
-}
-if err != 0 {
-return ERR_PTR(err as i64) as *mut buffer_head;
-}
-let bh: *mut buffer_head = __ext4_find_entry(dir, core::ptr::addr_of_mut!(fname), res_dir, inlined);
-ext4_fname_free_filename(unsafe { &(*core::ptr::addr_of_mut!(fname)) });
-bh
-}
-
-fn ext4_lookup_entry(dir: *mut inode, dentry: *mut dentry, res_dir: *mut *mut ext4_dir_entry_2) -> *mut buffer_head {
-let mut err: i32 = 0;
-let mut fname: ext4_filename = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(fname) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 48usize);
-}
-err = ext4_fname_prepare_lookup(dir, dentry, unsafe { &mut (*core::ptr::addr_of_mut!(fname)) });
-if err == 2i32.wrapping_neg() {
-return core::ptr::null_mut::<buffer_head>();
-}
-if err != 0 {
-return ERR_PTR(err as i64) as *mut buffer_head;
-}
-let bh: *mut buffer_head = __ext4_find_entry(dir, core::ptr::addr_of_mut!(fname), res_dir, core::ptr::null_mut::<i32>());
-ext4_fname_free_filename(unsafe { &(*core::ptr::addr_of_mut!(fname)) });
-bh
+fn ext4_find_entry(
+    dir: *mut inode,
+    d_name: *const qstr,
+    res_dir: *mut *mut ext4_dir_entry_2,
+    inlined: *mut i32,
+) -> *mut buffer_head {
+    let mut err: i32 = 0;
+    let mut fname: ext4_filename = ext4_filename::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(fname) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 48usize) };
+    }
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    err = ext4_fname_setup_filename(dir, d_name, 1i32, core::ptr::addr_of_mut!(fname));
+    if err == ENOENT.wrapping_neg() {
+        return core::ptr::null_mut::<buffer_head>();
+    }
+    if err != 0 {
+        return ERR_PTR(err as i64) as *mut buffer_head;
+    }
+    bh = __ext4_find_entry(dir, core::ptr::addr_of_mut!(fname), res_dir, inlined);
+    ext4_fname_free_filename(core::ptr::addr_of_mut!(fname));
+    bh
 }
 
-fn ext4_dx_find_entry(dir: *mut inode, fname: *mut ext4_filename, res_dir: *mut *mut ext4_dir_entry_2) -> *mut buffer_head {
-let mut retval: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(retval) as *mut i32;
-let mut block: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(block) as *mut u32;
-let mut bh: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh) as *mut *mut buffer_head;
-let mut frame: core::mem::MaybeUninit<*mut dx_frame> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut dx_frame = core::ptr::addr_of_mut!(frame) as *mut *mut dx_frame;
-let mut frames: core::mem::MaybeUninit<__SlateAlign16<[dx_frame; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut [dx_frame; 3] = core::ptr::addr_of_mut!(frames) as *mut [dx_frame; 3];
-unsafe {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 72usize);
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_3 = dx_probe(fname, dir, core::ptr::null_mut::<dx_hash_info>(), (*__slate_slot_4).as_mut_ptr() as *mut dx_frame);
-if IS_ERR(*__slate_slot_3 as *const ()) {
-return ERR_CAST(*__slate_slot_3 as *const ()) as *mut buffer_head;
-} else {
-'__join_0: {
-'__join_1: {
-'__join_6: {
-'__join_4: {
-loop {
-*__slate_slot_1 = dx_get_block((*(*__slate_slot_3)).at);
-*__slate_slot_2 = ext4_read_dirblock__8!(dir, *__slate_slot_1, 3i32);
-if IS_ERR(*__slate_slot_2 as *const ()) {
-break '__join_1;
-} else {
-*__slate_slot_0 = search_dirblock(*__slate_slot_2, dir, fname, EXT4_LBLK_TO_B!(dir, *__slate_slot_1) as u32, res_dir);
-if *__slate_slot_0 == 1 {
-break '__join_0;
-} else {
-brelse(*__slate_slot_2);
-if *__slate_slot_0 < 0 {
-break '__join_6;
-} else {
-// Check to see if we should continue to search
-*__slate_slot_0 = ext4_htree_next_block(dir, (*fname).hinfo.hash, *__slate_slot_3, (*__slate_slot_4).as_mut_ptr() as *mut dx_frame, core::ptr::null_mut::<u32>());
-if *__slate_slot_0 < 0 {
-break '__join_4;
-} else {
-if *__slate_slot_0 != 1 {
-break;
+fn ext4_lookup_entry(
+    dir: *mut inode,
+    dentry: *mut dentry,
+    res_dir: *mut *mut ext4_dir_entry_2,
+) -> *mut buffer_head {
+    let mut err: i32 = 0;
+    let mut fname: ext4_filename = ext4_filename::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(fname) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 48usize) };
+    }
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    err = ext4_fname_prepare_lookup(dir, dentry, core::ptr::addr_of_mut!(fname));
+    if err == ENOENT.wrapping_neg() {
+        return core::ptr::null_mut::<buffer_head>();
+    }
+    if err != 0 {
+        return ERR_PTR(err as i64) as *mut buffer_head;
+    }
+    bh = __ext4_find_entry(
+        dir,
+        core::ptr::addr_of_mut!(fname),
+        res_dir,
+        core::ptr::null_mut::<i32>(),
+    );
+    ext4_fname_free_filename(core::ptr::addr_of_mut!(fname));
+    bh
 }
-}
-}
-}
-}
-}
-*__slate_slot_2 = core::ptr::null_mut::<buffer_head>();
-break '__join_1;
-}
-__ext4_warning_inode(dir as *const inode, c"ext4_dx_find_entry".as_ptr() as *const u8, 1748u32, c"error %d reading directory index block".as_ptr() as *const u8, *__slate_slot_0);
-*__slate_slot_2 = ERR_PTR(*__slate_slot_0 as i64) as *mut buffer_head;
-break '__join_1;
-}
-*__slate_slot_2 = ERR_PTR(4094i32.wrapping_neg() as i64) as *mut buffer_head;
-}
-}
-dx_release((*__slate_slot_4).as_mut_ptr() as *mut dx_frame);
-return *__slate_slot_2;
-}
-}
+
+fn ext4_dx_find_entry(
+    dir: *mut inode,
+    fname: *mut ext4_filename,
+    res_dir: *mut *mut ext4_dir_entry_2,
+) -> *mut buffer_head {
+    let mut frames: __SlateAlign16<[dx_frame; 3]> = __SlateAlign16([dx_frame::ZERO; 3]);
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(frames.0) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 72usize) };
+    }
+    let mut frame: *mut dx_frame = core::ptr::null_mut();
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut block: u32 = 0;
+    let mut retval: i32 = 0;
+    frame = dx_probe(
+        fname,
+        dir,
+        core::ptr::null_mut::<dx_hash_info>(),
+        frames.0.as_mut_ptr(),
+    );
+    if IS_ERR(frame as *const ()) {
+        return ERR_CAST(frame as *const ()) as *mut buffer_head;
+    }
+    '__slate_break_0: {
+        '__slate_break_1: {
+            loop {
+                block = dx_get_block(unsafe { (*frame).at });
+                bh = ext4_read_dirblock__2!(dir, block, DIRENT_HTREE as i32);
+                if IS_ERR(bh as *const ()) {
+                    break '__slate_break_1;
+                }
+                retval = search_dirblock(
+                    bh,
+                    dir,
+                    fname,
+                    EXT4_LBLK_TO_B!(dir, block) as u32,
+                    res_dir,
+                );
+                if retval == 1 {
+                    break '__slate_break_0;
+                }
+                brelse(bh);
+                if retval < 0 {
+                    bh = ERR_PTR(ERR_BAD_DX_DIR!() as i64) as *mut buffer_head;
+                    break '__slate_break_1;
+                }
+                // Check to see if we should continue to search
+                retval = ext4_htree_next_block(
+                    dir,
+                    unsafe { (*fname).hinfo.hash },
+                    frame,
+                    frames.0.as_mut_ptr(),
+                    None,
+                );
+                if retval < 0 {
+                    ext4_warning_inode__22!(
+                        dir,
+                        c"error %d reading directory index block".as_ptr() as *mut u8,
+                        retval
+                    );
+                    bh = ERR_PTR(retval as i64) as *mut buffer_head;
+                    break '__slate_break_1;
+                }
+                if retval != 1 {
+                    break;
+                }
+            }
+            bh = core::ptr::null_mut::<buffer_head>();
+        }
+    }
+    dx_release(frames.0.as_mut_ptr());
+    bh
 }
 
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_lookup")]
-extern "C" fn ext4_lookup(dir: *mut inode, dentry: *mut dentry, flags: u32) -> *mut dentry {
-let mut inode: *mut inode = unsafe { core::mem::zeroed() };
-let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut::<ext4_dir_entry_2>();
-if (unsafe { (*dentry).__slate_anon_4.d_name.__slate_anon_0.__slate_anon_0.len }) > 255 {
-return ERR_PTR(36i32.wrapping_neg() as i64) as *mut dentry;
-}
-let bh: *mut buffer_head = ext4_lookup_entry(dir, dentry, core::ptr::addr_of_mut!(de));
-if IS_ERR(bh as *const ()) {
-return ERR_CAST(bh as *const ()) as *mut dentry;
-}
-inode = core::ptr::null_mut::<inode>();
-if !bh.is_null() {
-let ino: u32 = unsafe { (*de).inode };
-brelse(bh);
-if ext4_valid_inum(unsafe { (*dir).i_sb }, ino as u64) == 0 {
-unsafe { __ext4_error_inode(dir, c"ext4_lookup".as_ptr() as *const u8, 1779u32, 0u64, 0i32, c"bad inode number: %u".as_ptr() as *const u8, ino) };
-return ERR_PTR(117i32.wrapping_neg() as i64) as *mut dentry;
-}
-if unlikely!((ino as u64) == unsafe { (*dir).i_ino }) != 0 {
-unsafe { __ext4_error_inode(dir, c"ext4_lookup".as_ptr() as *const u8, 1784u32, 0u64, 0i32, c"'%pd' linked to parent dir".as_ptr() as *const u8, dentry) };
-return ERR_PTR(117i32.wrapping_neg() as i64) as *mut dentry;
-}
-inode = ext4_iget__19!(unsafe { (*dir).i_sb }, ino, 0i32);
-if inode == (ERR_PTR(116i32.wrapping_neg() as i64) as *mut inode) {
-unsafe { __ext4_error_inode(dir, c"ext4_lookup".as_ptr() as *const u8, 1791u32, 0u64, 0i32, c"deleted inode referenced: %u".as_ptr() as *const u8, ino) };
-return ERR_PTR(117i32.wrapping_neg() as i64) as *mut dentry;
-}
-let __v0: bool = !IS_ERR(inode as *const ()) && IS_ENCRYPTED!(dir) != 0 && (S_ISDIR!(unsafe { (*inode).i_mode }) || S_ISLNK!(unsafe { (*inode).i_mode })) && fscrypt_has_permitted_context(dir, inode) == 0;
-if __v0 {
-unsafe { __ext4_warning((*inode).i_sb, c"ext4_lookup".as_ptr() as *const u8, 1799u32, c"Inconsistent encryption contexts: %llu/%llu".as_ptr() as *const u8, (*dir).i_ino, (*inode).i_ino) };
-unsafe { iput(inode) };
-return ERR_PTR(1i32.wrapping_neg() as i64) as *mut dentry;
-}
-}
-unsafe { d_splice_alias(inode, dentry) }
+extern "C" fn ext4_lookup(
+    dir: *mut inode,
+    dentry: *mut dentry,
+    flags: u32,
+) -> *mut dentry {
+    let mut inode: *mut inode = core::ptr::null_mut();
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut::<ext4_dir_entry_2>();
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    if (unsafe { (*dentry).__slate_anon_4.d_name.__slate_anon_0.__slate_anon_0.len })
+        > (EXT4_NAME_LEN as u32) {
+        return ERR_PTR(ENAMETOOLONG.wrapping_neg() as i64) as *mut dentry;
+    }
+    bh = ext4_lookup_entry(dir, dentry, core::ptr::addr_of_mut!(de));
+    if IS_ERR(bh as *const ()) {
+        return ERR_CAST(bh as *const ()) as *mut dentry;
+    }
+    inode = core::ptr::null_mut::<inode>();
+    if !::slate_support::opaque_is_null(bh) {
+        let ino: u32 = unsafe { (*de).inode as u32 };
+        brelse(bh);
+        if ext4_valid_inum(unsafe { (*dir).i_sb }, ino as u64) == 0 {
+            EXT4_ERROR_INODE__36!(dir, c"bad inode number: %u".as_ptr() as *mut u8, ino);
+            return ERR_PTR(EFSCORRUPTED.wrapping_neg() as i64) as *mut dentry;
+        }
+        if unlikely!((ino as u64) == unsafe { (*dir).i_ino }) != 0 {
+            EXT4_ERROR_INODE__47!(
+                dir,
+                c"'%pd' linked to parent dir".as_ptr() as *mut u8,
+                dentry
+            );
+            return ERR_PTR(EFSCORRUPTED.wrapping_neg() as i64) as *mut dentry;
+        }
+        inode = unsafe { ext4_iget__7!((*dir).i_sb, ino, EXT4_IGET_NORMAL as i32) };
+        if inode == (ERR_PTR(ESTALE.wrapping_neg() as i64) as *mut inode) {
+            EXT4_ERROR_INODE__34!(
+                dir,
+                c"deleted inode referenced: %u".as_ptr() as *mut u8,
+                ino
+            );
+            return ERR_PTR(EFSCORRUPTED.wrapping_neg() as i64) as *mut dentry;
+        }
+        if !IS_ERR(inode as *const ()) && IS_ENCRYPTED!(dir) != 0
+            && unsafe { S_ISDIR!((*inode).i_mode) || S_ISLNK!((*inode).i_mode) }
+            && fscrypt_has_permitted_context(dir, inode) == 0 {
+            unsafe {
+                ext4_warning__30!(
+                    (*inode).i_sb,
+                    c"Inconsistent encryption contexts: %llu/%llu".as_ptr() as *mut u8,
+                    (*dir).i_ino,
+                    (*inode).i_ino
+                );
+            }
+            unsafe { iput(inode) };
+            return ERR_PTR(EPERM.wrapping_neg() as i64) as *mut dentry;
+        }
+    }
+    unsafe { d_splice_alias(inode, dentry) }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_get_parent")]
 extern "C" fn ext4_get_parent(child: *mut dentry) -> *mut dentry {
-let mut ino: u32 = 0;
-let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut::<ext4_dir_entry_2>();
-let bh: *mut buffer_head = ext4_find_entry(d_inode(child as *const dentry), unsafe { core::ptr::addr_of!(dotdot_name) }, core::ptr::addr_of_mut!(de), core::ptr::null_mut::<i32>());
-if IS_ERR(bh as *const ()) {
-return ERR_CAST(bh as *const ()) as *mut dentry;
-}
-if bh.is_null() {
-return ERR_PTR(2i32.wrapping_neg() as i64) as *mut dentry;
-}
-ino = unsafe { (*de).inode };
-brelse(bh);
-if ext4_valid_inum(unsafe { (*child).d_sb }, ino as u64) == 0 {
-unsafe { __ext4_error_inode(d_inode(child as *const dentry), c"ext4_get_parent".as_ptr() as *const u8, 1834u32, 0u64, 0i32, c"bad parent inode number: %u".as_ptr() as *const u8, ino) };
-return ERR_PTR(117i32.wrapping_neg() as i64) as *mut dentry;
-}
-unsafe { d_obtain_alias(ext4_iget__4!(unsafe { (*child).d_sb }, ino, 0i32)) }
+    let mut ino: u32 = 0;
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut::<ext4_dir_entry_2>();
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    bh = ext4_find_entry(
+        d_inode(child as *const dentry),
+        core::ptr::addr_of!(dotdot_name),
+        core::ptr::addr_of_mut!(de),
+        core::ptr::null_mut::<i32>(),
+    );
+    if IS_ERR(bh as *const ()) {
+        return ERR_CAST(bh as *const ()) as *mut dentry;
+    }
+    if ::slate_support::opaque_is_null(bh) {
+        return ERR_PTR(ENOENT.wrapping_neg() as i64) as *mut dentry;
+    }
+    ino = unsafe { (*de).inode as u32 };
+    brelse(bh);
+    if ext4_valid_inum(unsafe { (*child).d_sb }, ino as u64) == 0 {
+        EXT4_ERROR_INODE__51!(
+            d_inode(child as *const dentry),
+            c"bad parent inode number: %u".as_ptr() as *mut u8,
+            ino
+        );
+        return ERR_PTR(EFSCORRUPTED.wrapping_neg() as i64) as *mut dentry;
+    }
+    unsafe { d_obtain_alias(ext4_iget!((*child).d_sb, ino, EXT4_IGET_NORMAL as i32)) }
 }
 
 /// Move count entries from end of map between two memory locations.
 /// Returns pointer to last entry moved.
-fn dx_move_dirents(dir: *mut inode, from: *mut u8, mut to: *mut u8, mut map: *mut dx_map_entry, mut count: i32, blocksize: u32) -> *mut ext4_dir_entry_2 {
-let mut rec_len: u32 = 0;
-loop {
-let __v4: i32 = count;
-count = __v4.wrapping_sub(1);
-if __v4 == 0 {
-break;
-}
-let de: *mut ext4_dir_entry_2 = from.wrapping_offset((((unsafe { (*map).offs }) as i32) << 2i32) as isize) as *mut ext4_dir_entry_2;
-rec_len = ext4_dir_rec_len(unsafe { (*de).name_len }, dir as *const inode);
-unsafe { memcpy(to as *mut (), de as *const (), rec_len as u64) };
-unsafe {
-(*(to as *mut ext4_dir_entry_2)).rec_len = ext4_rec_len_to_disk(rec_len, blocksize);
-}
-// wipe dir_entry excluding the rec_len field
-unsafe {
-(*de).inode = 0;
-}
-unsafe { memset(core::ptr::addr_of_mut!((*de).name_len) as *mut (), 0i32, (ext4_rec_len_from_disk((*de).rec_len, blocksize) as u64).wrapping_sub(offsetof__17!(ext4_dir_entry_2))) };
-let __v0: *mut dx_map_entry = map;
-map = __v0.wrapping_offset(1 as isize);
-let __v2: *mut u8 = to;
-to = __v2.wrapping_offset(rec_len as isize);
-}
-to.wrapping_offset(-(rec_len as isize)) as *mut ext4_dir_entry_2
+fn dx_move_dirents(
+    dir: *mut inode,
+    from: *mut u8,
+    mut to: *mut u8,
+    mut map: *mut dx_map_entry,
+    mut count: i32,
+    blocksize: u32,
+) -> *mut ext4_dir_entry_2 {
+    let mut rec_len: u32 = 0;
+    loop {
+        let __v0: i32 = count;
+        count = __v0.wrapping_sub(1);
+        if __v0 == 0 {
+            break;
+        }
+        let de: *mut ext4_dir_entry_2 = from
+            .wrapping_offset(((unsafe { (*map).offs as i32 }) << 2i32) as isize)
+            as *mut ext4_dir_entry_2;
+        rec_len = ext4_dir_rec_len(unsafe { (*de).name_len }, dir as *const inode);
+        unsafe { memcpy(to as *mut (), de as *const (), rec_len as u64) };
+        unsafe {
+            (*(to as *mut ext4_dir_entry_2)).rec_len = ext4_rec_len_to_disk(
+                rec_len,
+                blocksize,
+            );
+        }
+        // wipe dir_entry excluding the rec_len field
+        unsafe {
+            (*de).inode = 0;
+        }
+        unsafe {
+            memset(
+                core::ptr::addr_of_mut!((*de).name_len) as *mut (),
+                0i32,
+                (ext4_rec_len_from_disk((*de).rec_len, blocksize) as u64)
+                    .wrapping_sub(offsetof__19!(ext4_dir_entry_2)),
+            )
+        };
+        map = map.wrapping_offset(1 as isize);
+        to = to.wrapping_offset(rec_len as isize);
+    }
+    to.wrapping_offset(-(rec_len as isize)) as *mut ext4_dir_entry_2
 }
 
 /// Compact each dir entry in the range to the minimal rec_len.
 /// Returns pointer to last entry in range.
-fn dx_pack_dirents(dir: *mut inode, base: *mut u8, blocksize: u32) -> *mut ext4_dir_entry_2 {
-let mut to: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-let mut prev: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-let mut de: *mut ext4_dir_entry_2 = base as *mut ext4_dir_entry_2;
-let mut rec_len: u32 = 0;
-let __v0: *mut ext4_dir_entry_2 = de;
-to = __v0;
-prev = __v0;
-while (de as *mut u8) < base.wrapping_offset(blocksize as isize) {
-let next: *mut ext4_dir_entry_2 = ext4_next_entry(de, blocksize as u64);
-if (unsafe { (*de).inode }) != 0 && (unsafe { (*de).name_len }) != 0 {
-rec_len = ext4_dir_rec_len(unsafe { (*de).name_len }, dir as *const inode);
-if de > to {
-unsafe { memmove(to as *mut (), de as *const (), rec_len as u64) };
-}
-unsafe {
-(*to).rec_len = ext4_rec_len_to_disk(rec_len, blocksize);
-}
-prev = to;
-to = (to as *mut u8).wrapping_offset(rec_len as isize) as *mut ext4_dir_entry_2;
-}
-de = next;
-}
-prev
+fn dx_pack_dirents(
+    dir: *mut inode,
+    base: *mut u8,
+    blocksize: u32,
+) -> *mut ext4_dir_entry_2 {
+    let mut next: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut to: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut prev: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut de: *mut ext4_dir_entry_2 = base as *mut ext4_dir_entry_2;
+    let mut rec_len: u32 = 0;
+    to = de;
+    prev = de;
+    while (de as *mut u8) < base.wrapping_offset(blocksize as isize) {
+        next = ext4_next_entry(de, blocksize as u64);
+        if (unsafe { (*de).inode }) != 0 && (unsafe { (*de).name_len }) != 0 {
+            rec_len = ext4_dir_rec_len(unsafe { (*de).name_len }, dir as *const inode);
+            if de > to {
+                unsafe { memmove(to as *mut (), de as *const (), rec_len as u64) };
+            }
+            unsafe {
+                (*to).rec_len = ext4_rec_len_to_disk(rec_len, blocksize);
+            }
+            prev = to;
+            to = (to as *mut u8).wrapping_offset(rec_len as isize)
+                as *mut ext4_dir_entry_2;
+        }
+        de = next;
+    }
+    prev
 }
 
 /// Split a full leaf block to make room for a new dir entry.
 /// Allocate a new block, and move entries so that they are approx. equally full.
 /// Returns pointer to de in block into which the new entry will be inserted.
-fn do_split(handle: *mut jbd2_journal_handle, dir: *mut inode, bh: *mut *mut buffer_head, frame: *mut dx_frame, hinfo: *mut dx_hash_info) -> *mut ext4_dir_entry_2 {
-let mut __ret_warn_on: i32 = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut err: i32 = unsafe { core::mem::zeroed() };
-let mut csum_size: i32 = unsafe { core::mem::zeroed() };
-let mut de2: core::mem::MaybeUninit<*mut ext4_dir_entry_2> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut *mut ext4_dir_entry_2 = core::ptr::addr_of_mut!(de2) as *mut *mut ext4_dir_entry_2;
-let mut de: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-let mut size: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u32 = core::ptr::addr_of_mut!(size) as *mut u32;
-let mut r#move: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u32 = core::ptr::addr_of_mut!(r#move) as *mut u32;
-let mut split: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut u32 = core::ptr::addr_of_mut!(split) as *mut u32;
-let mut data2: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut u8 = core::ptr::addr_of_mut!(data2) as *mut *mut u8;
-let mut data1: *mut u8 = unsafe { core::mem::zeroed() };
-let mut map: core::mem::MaybeUninit<*mut dx_map_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut *mut dx_map_entry = core::ptr::addr_of_mut!(map) as *mut *mut dx_map_entry;
-let mut hash2: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut u32 = core::ptr::addr_of_mut!(hash2) as *mut u32;
-let mut newblock: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut u32 = core::ptr::addr_of_mut!(newblock) as *mut u32;
-let mut bh2: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh2) as *mut *mut buffer_head;
-let mut count: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut i32 = core::ptr::addr_of_mut!(count) as *mut i32;
-let mut continued: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u32 = core::ptr::addr_of_mut!(continued) as *mut u32;
-let mut blocksize: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-blocksize = (*(*dir).i_sb).s_blocksize as u32;
-let __slate_auto_bytes = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-data1 = (*(*bh)).b_data;
-let __slate_auto_bytes_6 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 4usize);
-de = core::ptr::null_mut::<ext4_dir_entry_2>();
-let __slate_auto_bytes_10 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 8usize);
-csum_size = 0;
-err = 0;
-let __slate_auto_bytes = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if ext4_has_feature_metadata_csum((*dir).i_sb) {
-csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
-}
-*__slate_slot_24 = ext4_append(handle, dir, &mut (*core::ptr::addr_of_mut!(*__slate_slot_23)));
-if IS_ERR(*__slate_slot_24 as *const ()) {
-brelse(*bh);
-*bh = core::ptr::null_mut::<buffer_head>();
-return ERR_CAST(*__slate_slot_24 as *const ()) as *mut ext4_dir_entry_2;
-} else {
-'__join_0: {
-BUFFER_TRACE!();
-err = ext4_journal_get_write_access__23!(handle, unsafe { (*dir).i_sb }, unsafe { *bh }, 1i32);
-if err == 0 {
-BUFFER_TRACE!();
-err = ext4_journal_get_write_access__37!(handle, unsafe { (*dir).i_sb }, unsafe { (*frame).bh }, 1i32);
-if err == 0 {
-*__slate_slot_19 = (*(*__slate_slot_24)).b_data;
-// create map in the end of data2 block
-*__slate_slot_21 = (*__slate_slot_19).wrapping_offset(blocksize as isize) as *mut dx_map_entry;
-*__slate_slot_25 = dx_make_map(dir, *bh, hinfo, *__slate_slot_21);
-if *__slate_slot_25 < 0 {
-err = *__slate_slot_25;
-} else {
-let __v10: *mut dx_map_entry = *__slate_slot_21;
-*__slate_slot_21 = __v10.wrapping_offset(-(*__slate_slot_25 as isize));
-dx_sort_map(*__slate_slot_21, *__slate_slot_25 as u32);
-// Ensure that neither split block is over half full
-*__slate_slot_16 = 0;
-*__slate_slot_17 = 0;
-*__slate_slot_11 = (*__slate_slot_25).wrapping_sub(1);
-while *__slate_slot_11 >= 0 {
-// is more than half of this entry in 2nd half of the block?
-if (*__slate_slot_16).wrapping_add((((*(*__slate_slot_21).wrapping_offset(*__slate_slot_11 as isize)).size as i32) / 2) as u32) > blocksize / 2 {
-break;
-} else {
-let __v8: u32 = *__slate_slot_16;
-*__slate_slot_16 = __v8.wrapping_add(((*(*__slate_slot_21).wrapping_offset(*__slate_slot_11 as isize)).size as i32) as u32);
-let __v6: u32 = *__slate_slot_17;
-*__slate_slot_17 = __v6.wrapping_add(1);
-let __v4: i32 = *__slate_slot_11;
-*__slate_slot_11 = __v4.wrapping_sub(1);
-}
-}
-// map index at which we will split
-//
-// If the sum of active entries didn't exceed half the block size, just
-// split it in half by count; each resulting block will have at least
-// half the space free.
-if *__slate_slot_11 >= 0 {
-*__slate_slot_18 = (*__slate_slot_25 as u32).wrapping_sub(*__slate_slot_17);
-} else {
-*__slate_slot_18 = (*__slate_slot_25 / 2) as u32;
-}
-__ret_warn_on = (*__slate_slot_18 == 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-core::arch::asm!("1509: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1509b - ., 3; .popsection\n# {0}", const 1509 as i32, options(nostack, att_syntax));
-loop {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_do_split_30, sym __slate_asm_string_do_split_31, const 1977 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-core::arch::asm!("1510: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1510b - ., 4; .popsection\n# {0}", const 1510 as i32, options(nostack, att_syntax));
-if true {
-break;
-}
-}
-}
-let __v2: i64 = (__ret_warn_on != 0) as i64;
-if __v2 != 0 {
-// Should never happen, but avoid out-of-bounds access below
-__ext4_error_inode(dir, c"do_split".as_ptr() as *const u8, 1981u32, (*(*bh)).b_blocknr, 0i32, c"bad indexed directory? hash=%08x:%08x count=%d move=%u".as_ptr() as *const u8, (*hinfo).hash, (*hinfo).minor_hash, *__slate_slot_25, *__slate_slot_17);
-err = 117i32.wrapping_neg();
-break '__join_0;
-} else {
-*__slate_slot_22 = (*(*__slate_slot_21).wrapping_offset(*__slate_slot_18 as isize)).hash;
-*__slate_slot_26 = (*__slate_slot_22 == (*(*__slate_slot_21).wrapping_offset((*__slate_slot_18).wrapping_sub(1) as isize)).hash) as u32;
-// Fancy dance to stay within two buffers
-*__slate_slot_14 = dx_move_dirents(dir, data1, *__slate_slot_19, (*__slate_slot_21).wrapping_offset(*__slate_slot_18 as isize), (*__slate_slot_25 as u32).wrapping_sub(*__slate_slot_18) as i32, blocksize);
-de = dx_pack_dirents(dir, data1, blocksize);
-(*de).rec_len = ext4_rec_len_to_disk((data1.wrapping_offset(blocksize.wrapping_sub(csum_size as u32) as isize).offset_from(de as *mut u8) as i64) as u32, blocksize);
-(*(*__slate_slot_14)).rec_len = ext4_rec_len_to_disk(((*__slate_slot_19).wrapping_offset(blocksize.wrapping_sub(csum_size as u32) as isize).offset_from(*__slate_slot_14 as *mut u8) as i64) as u32, blocksize);
-if csum_size != 0 {
-ext4_initialize_dirent_tail(*bh, blocksize);
-ext4_initialize_dirent_tail(*__slate_slot_24, blocksize);
-}
-// Which block gets the new entry?
-if (*hinfo).hash >= *__slate_slot_22 {
-swap!(*bh, *__slate_slot_24);
-de = *__slate_slot_14;
-}
-dx_insert_block(frame, (*__slate_slot_22).wrapping_add(*__slate_slot_26), *__slate_slot_23);
-err = ext4_handle_dirty_dirblock(handle, dir, *__slate_slot_24);
-if err == 0 {
-err = ext4_handle_dirty_dx_node(handle, dir, (*frame).bh);
-if err == 0 {
-brelse(*__slate_slot_24);
-return de;
-}
-}
-}
-}
-}
-}
-ext4_std_error__38!(unsafe { (*dir).i_sb }, err);
-}
-brelse(*bh);
-brelse(*__slate_slot_24);
-*bh = core::ptr::null_mut::<buffer_head>();
-return ERR_PTR(err as i64) as *mut ext4_dir_entry_2;
-}
-}
+fn do_split(
+    handle: *mut jbd2_journal_handle,
+    dir: *mut inode,
+    bh: &mut *mut buffer_head,
+    frame: *mut dx_frame,
+    hinfo: *mut dx_hash_info,
+) -> *mut ext4_dir_entry_2 {
+    let blocksize: u32 = unsafe { (*(*dir).i_sb).s_blocksize as u32 };
+    let mut continued: u32 = 0;
+    let mut count: i32 = 0;
+    let mut bh2: *mut buffer_head = core::ptr::null_mut();
+    let mut newblock: u32 = 0;
+    let mut hash2: u32 = 0;
+    let mut map: *mut dx_map_entry = core::ptr::null_mut();
+    let data1: *mut u8 = unsafe { (*(*bh)).b_data };
+    let mut data2: *mut u8 = core::ptr::null_mut();
+    let mut split: u32 = 0;
+    let mut r#move: u32 = 0;
+    let mut size: u32 = 0;
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut::<ext4_dir_entry_2>();
+    let mut de2: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut csum_size: i32 = 0;
+    let mut err: i32 = 0;
+    let mut i: i32 = 0;
+    if ext4_has_feature_metadata_csum(unsafe { (*dir).i_sb }) {
+        csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
+    }
+    bh2 = ext4_append(handle, dir, &mut newblock);
+    if IS_ERR(bh2 as *const ()) {
+        brelse(*bh);
+        *bh = core::ptr::null_mut::<buffer_head>();
+        return ERR_CAST(bh2 as *const ()) as *mut ext4_dir_entry_2;
+    }
+    BUFFER_TRACE!();
+    err = unsafe {
+        ext4_journal_get_write_access__41!(
+            handle,
+            (*dir).i_sb,
+            *bh,
+            EXT4_JTR_NONE as i32
+        )
+    };
+    '__slate_break_0: {
+        if err == 0 {
+            BUFFER_TRACE!();
+            err = unsafe {
+                ext4_journal_get_write_access__27!(
+                    handle,
+                    (*dir).i_sb,
+                    (*frame).bh,
+                    EXT4_JTR_NONE as i32
+                )
+            };
+            if err == 0 {
+                data2 = unsafe { (*bh2).b_data };
+                // create map in the end of data2 block
+                map = data2.wrapping_offset(blocksize as isize) as *mut dx_map_entry;
+                count = dx_make_map(dir, *bh, hinfo, map);
+                if count < 0 {
+                    err = count;
+                } else {
+                    map = map.wrapping_offset(-(count as isize));
+                    dx_sort_map(map, count as u32);
+                    // Ensure that neither split block is over half full
+                    size = 0;
+                    r#move = 0;
+                    i = count.wrapping_sub(1);
+                    while i >= 0 {
+                        // is more than half of this entry in 2nd half of the block?
+                        if size
+                            .wrapping_add(
+                                ((unsafe { (*map.wrapping_offset(i as isize)).size as i32 })
+                                    / 2) as u32,
+                            ) > blocksize / 2 {
+                            break;
+                        }
+                        size = size
+                            .wrapping_add(
+                                unsafe { (*map.wrapping_offset(i as isize)).size as u32 },
+                            );
+                        r#move = r#move.wrapping_add(1);
+                        i = i.wrapping_sub(1);
+                    }
+                    // map index at which we will split
+                    //
+                    // If the sum of active entries didn't exceed half the block size, just
+                    // split it in half by count; each resulting block will have at least
+                    // half the space free.
+                    if i >= 0 {
+                        split = (count as u32).wrapping_sub(r#move);
+                    } else {
+                        split = (count / 2) as u32;
+                    }
+                    let mut __v2: i64;
+                    let __ret_warn_on: i32 = (split == 0) as i32;
+                    if unlikely__2!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32
+                            | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+                        unsafe {
+                            core::arch::asm!(
+                                "1509: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1509b - ., 3; .popsection\n# {0}",
+                                const 1509i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_do_split_3,
+                                sym __slate_asm_string_do_split_4,
+                                const 1977i32,
+                                const 2307i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1510: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1510b - ., 4; .popsection\n# {0}",
+                                const 1510i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    __v2 = (__ret_warn_on != 0) as i64;
+                    if __v2 != 0 {
+                        // Should never happen, but avoid out-of-bounds access below
+                        unsafe {
+                            ext4_error_inode_block__3!(
+                                dir,
+                                (*(*bh)).b_blocknr,
+                                0i32,
+                                c"bad indexed directory? hash=%08x:%08x count=%d move=%u"
+                                    .as_ptr() as *mut u8,
+                                (*hinfo).hash,
+                                (*hinfo).minor_hash,
+                                count,
+                                r#move
+                            );
+                        }
+                        err = EFSCORRUPTED.wrapping_neg();
+                        break '__slate_break_0;
+                    }
+                    hash2 = unsafe { (*map.wrapping_offset(split as isize)).hash };
+                    continued = (hash2
+                        == unsafe {
+                            (*map.wrapping_offset(split.wrapping_sub(1) as isize)).hash
+                        }) as u32;
+                    // Fancy dance to stay within two buffers
+                    de2 = dx_move_dirents(
+                        dir,
+                        data1,
+                        data2,
+                        map.wrapping_offset(split as isize),
+                        (count as u32).wrapping_sub(split) as i32,
+                        blocksize,
+                    );
+                    de = dx_pack_dirents(dir, data1, blocksize);
+                    unsafe {
+                        (*de).rec_len = ext4_rec_len_to_disk(
+                            (data1
+                                .wrapping_offset(
+                                    blocksize.wrapping_sub(csum_size as u32) as isize,
+                                )
+                                .offset_from((de as *mut u8) as *mut u8) as i64) as u32,
+                            blocksize,
+                        );
+                        (*de2).rec_len = ext4_rec_len_to_disk(
+                            (data2
+                                .wrapping_offset(
+                                    blocksize.wrapping_sub(csum_size as u32) as isize,
+                                )
+                                .offset_from((de2 as *mut u8) as *mut u8) as i64) as u32,
+                            blocksize,
+                        );
+                    }
+                    if csum_size != 0 {
+                        ext4_initialize_dirent_tail(*bh, blocksize);
+                        ext4_initialize_dirent_tail(bh2, blocksize);
+                    }
+                    // Which block gets the new entry?
+                    if (unsafe { (*hinfo).hash }) >= hash2 {
+                        unsafe {
+                            swap__2!(*(bh as *mut *mut buffer_head), bh2);
+                        }
+                        de = de2;
+                    }
+                    dx_insert_block(frame, hash2.wrapping_add(continued), newblock);
+                    err = ext4_handle_dirty_dirblock(handle, dir, bh2);
+                    if err == 0 {
+                        err = ext4_handle_dirty_dx_node(
+                            handle,
+                            dir,
+                            unsafe { (*frame).bh },
+                        );
+                        if err == 0 {
+                            brelse(bh2);
+                            return de;
+                        }
+                    }
+                }
+            }
+        }
+        unsafe {
+            ext4_std_error__11!((*dir).i_sb, err);
+        }
+    }
+    brelse(*bh);
+    brelse(bh2);
+    *bh = core::ptr::null_mut::<buffer_head>();
+    ERR_PTR(err as i64) as *mut ext4_dir_entry_2
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn ext4_find_dest_de(dir: *mut inode, bh: *mut buffer_head, buf: *mut (), buf_size: i32, fname: *mut ext4_filename, dest_de: *mut *mut ext4_dir_entry_2) -> i32 {
-let mut de: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-let reclen: u16 = ext4_dir_rec_len(fname_len!(fname) as u8, dir as *const inode) as u16;
-let mut nlen: i32 = 0;
-let mut rlen: i32 = 0;
-let mut offset: u32 = 0;
-de = buf as *mut ext4_dir_entry_2;
-let top: *mut u8 = ((unsafe { (((buf as *const u8).wrapping_offset(buf_size as isize) as *mut ()) as *const u8).wrapping_offset(-((reclen as i32) as isize)) }) as *mut ()) as *mut u8;
-while (de as *mut u8) <= top {
-if ext4_check_dir_entry__7!(dir, de, bh, buf, buf_size, offset) != 0 {
-return 117i32.wrapping_neg();
-}
-if ext4_match(dir, fname as *const ext4_filename, de) {
-return 17i32.wrapping_neg();
-}
-nlen = ext4_dir_rec_len(unsafe { (*de).name_len }, dir as *const inode) as i32;
-rlen = ext4_rec_len_from_disk(unsafe { (*de).rec_len }, buf_size as u32) as i32;
-if (if (unsafe { (*de).inode }) != 0 { rlen.wrapping_sub(nlen) } else { rlen }) >= (reclen as i32) {
-break;
-}
-de = (de as *mut u8).wrapping_offset(rlen as isize) as *mut ext4_dir_entry_2;
-offset = offset.wrapping_add(rlen as u32);
-}
-if (de as *mut u8) > top {
-return 28i32.wrapping_neg();
-}
-unsafe {
-*dest_de = de;
-}
-0
+extern "C" fn ext4_find_dest_de(
+    dir: *mut inode,
+    bh: *mut buffer_head,
+    buf: *mut (),
+    buf_size: i32,
+    fname: *mut ext4_filename,
+    dest_de: *mut *mut ext4_dir_entry_2,
+) -> i32 {
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let reclen: u16 = ext4_dir_rec_len(fname_len!(fname) as u8, dir as *const inode)
+        as u16;
+    let mut nlen: i32 = 0;
+    let mut rlen: i32 = 0;
+    let mut offset: u32 = 0;
+    let mut top: *mut u8 = core::ptr::null_mut();
+    de = buf as *mut ext4_dir_entry_2;
+    top = unsafe {
+        ((((buf as *const u8).wrapping_offset(buf_size as isize) as *mut ())
+                as *const u8)
+            .wrapping_offset(-(reclen as isize)) as *mut ()) as *mut u8
+    };
+    while (de as *mut u8) <= top {
+        if ext4_check_dir_entry__12!(dir, de, bh, buf, buf_size, offset) != 0 {
+            return EFSCORRUPTED.wrapping_neg();
+        }
+        if ext4_match(dir, fname as *const ext4_filename, de) {
+            return EEXIST.wrapping_neg();
+        }
+        nlen = ext4_dir_rec_len(unsafe { (*de).name_len }, dir as *const inode) as i32;
+        rlen = ext4_rec_len_from_disk(unsafe { (*de).rec_len }, buf_size as u32) as i32;
+        if (if (unsafe { (*de).inode }) != 0 { rlen.wrapping_sub(nlen) } else { rlen })
+            >= (reclen as i32) {
+            break;
+        }
+        de = (de as *mut u8).wrapping_offset(rlen as isize) as *mut ext4_dir_entry_2;
+        offset = offset.wrapping_add(rlen as u32);
+    }
+    if (de as *mut u8) > top {
+        return ENOSPC.wrapping_neg();
+    }
+    unsafe {
+        *dest_de = de;
+    }
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn ext4_insert_dentry(dir: *mut inode, inode: *mut inode, mut de: *mut ext4_dir_entry_2, buf_size: i32, fname: *mut ext4_filename) {
-let nlen: i32 = ext4_dir_rec_len(unsafe { (*de).name_len }, dir as *const inode) as i32;
-let rlen: i32 = ext4_rec_len_from_disk(unsafe { (*de).rec_len }, buf_size as u32) as i32;
-if (unsafe { (*de).inode }) != 0 {
-let de1: *mut ext4_dir_entry_2 = (de as *mut u8).wrapping_offset(nlen as isize) as *mut ext4_dir_entry_2;
-unsafe {
-(*de1).rec_len = ext4_rec_len_to_disk(rlen.wrapping_sub(nlen) as u32, buf_size as u32);
-}
-unsafe {
-(*de).rec_len = ext4_rec_len_to_disk(nlen as u32, buf_size as u32);
-}
-de = de1;
-}
-unsafe {
-(*de).file_type = 0;
-}
-unsafe {
-(*de).inode = (*inode).i_ino as u32;
-}
-ext4_set_de_type(unsafe { (*inode).i_sb }, de, unsafe { (*inode).i_mode });
-unsafe {
-(*de).name_len = fname_len!(fname) as u8;
-}
-unsafe { memcpy(((*de).name.as_mut_ptr() as *mut u8) as *mut (), fname_name!(fname) as *const (), fname_len!(fname) as u64) };
-if ext4_hash_in_dirent(dir as *const inode) {
-let hinfo: *mut dx_hash_info = unsafe { core::ptr::addr_of_mut!((*fname).hinfo) };
-unsafe {
-(*EXT4_DIRENT_HASHES!(de)).hash = (*hinfo).hash;
-}
-unsafe {
-(*EXT4_DIRENT_HASHES!(de)).minor_hash = (*hinfo).minor_hash;
-}
-}
+extern "C" fn ext4_insert_dentry(
+    dir: *mut inode,
+    inode: *mut inode,
+    mut de: *mut ext4_dir_entry_2,
+    buf_size: i32,
+    fname: *mut ext4_filename,
+) {
+    let mut nlen: i32 = 0;
+    let mut rlen: i32 = 0;
+    nlen = ext4_dir_rec_len(unsafe { (*de).name_len }, dir as *const inode) as i32;
+    rlen = ext4_rec_len_from_disk(unsafe { (*de).rec_len }, buf_size as u32) as i32;
+    if (unsafe { (*de).inode }) != 0 {
+        let de1: *mut ext4_dir_entry_2 = (de as *mut u8).wrapping_offset(nlen as isize)
+            as *mut ext4_dir_entry_2;
+        unsafe {
+            (*de1).rec_len = ext4_rec_len_to_disk(
+                rlen.wrapping_sub(nlen) as u32,
+                buf_size as u32,
+            );
+            (*de).rec_len = ext4_rec_len_to_disk(nlen as u32, buf_size as u32);
+        }
+        de = de1;
+    }
+    unsafe {
+        (*de).file_type = EXT4_FT_UNKNOWN as u8;
+        (*de).inode = (*inode).i_ino as u32;
+    }
+    unsafe { ext4_set_de_type((*inode).i_sb, de, (*inode).i_mode) };
+    unsafe {
+        (*de).name_len = fname_len!(fname) as u8;
+    }
+    unsafe {
+        memcpy(
+            (*de).name.as_mut_ptr() as *mut (),
+            fname_name!(fname) as *const (),
+            fname_len!(fname) as u64,
+        )
+    };
+    if ext4_hash_in_dirent(dir as *const inode) {
+        let hinfo: *mut dx_hash_info = unsafe {
+            core::ptr::addr_of_mut!((*fname).hinfo)
+        };
+        unsafe {
+            (*EXT4_DIRENT_HASHES!(de)).hash = ((*hinfo).hash as u32) as u32;
+            (*EXT4_DIRENT_HASHES!(de)).minor_hash = ((*hinfo).minor_hash as u32) as u32;
+        }
+    }
 }
 
 /// Add a new entry into a directory (leaf) block.  If de is non-NULL,
@@ -15836,276 +17918,341 @@ unsafe {
 /// add_dirent_to_buf will attempt search the directory block for
 /// space.  It will return -ENOSPC if no space is available, and -EIO
 /// and -EEXIST if directory entry already exists.
-fn add_dirent_to_buf(handle: *mut jbd2_journal_handle, fname: *mut ext4_filename, dir: *mut inode, inode: *mut inode, mut de: *mut ext4_dir_entry_2, bh: *mut buffer_head) -> i32 {
-let blocksize: u32 = (unsafe { (*(*dir).i_sb).s_blocksize }) as u32;
-let mut csum_size: i32 = 0;
-let mut err: i32 = 0;
-let mut err2: i32 = 0;
-if ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
-csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
-}
-if de.is_null() {
-err = ext4_find_dest_de(dir, bh, (unsafe { (*bh).b_data }) as *mut (), blocksize.wrapping_sub(csum_size as u32) as i32, fname, core::ptr::addr_of_mut!(de));
-if err != 0 {
-return err;
-}
-}
-BUFFER_TRACE!();
-err = ext4_journal_get_write_access__49!(handle, unsafe { (*dir).i_sb }, bh, 1i32);
-if err != 0 {
-ext4_std_error__44!(unsafe { (*dir).i_sb }, err);
-return err;
-}
-// By now the buffer is marked for journaling
-ext4_insert_dentry(dir, inode, de, blocksize as i32, fname);
-// XXX shouldn't update any times until successful
-// completion of syscall, but too many callers depend
-// on this.
-//
-// XXX similarly, too many callers depend on
-// ext4_new_inode() setting the times, but error
-// recovery deletes the inode, so the worst that can
-// happen is that the times are slightly out of date
-// and/or different from the directory change time.
-inode_set_mtime_to_ts(dir, unsafe { inode_set_ctime_current(dir) });
-ext4_update_dx_flag(dir);
-inode_inc_iversion(dir);
-err2 = ext4_mark_inode_dirty__50!(handle, dir);
-BUFFER_TRACE!();
-err = ext4_handle_dirty_dirblock(handle, dir, bh);
-if err != 0 {
-ext4_std_error__19!(unsafe { (*dir).i_sb }, err);
-}
-if err != 0 { err } else { err2 }
+fn add_dirent_to_buf(
+    handle: *mut jbd2_journal_handle,
+    fname: *mut ext4_filename,
+    dir: *mut inode,
+    inode: *mut inode,
+    mut de: *mut ext4_dir_entry_2,
+    bh: *mut buffer_head,
+) -> i32 {
+    let blocksize: u32 = unsafe { (*(*dir).i_sb).s_blocksize as u32 };
+    let mut csum_size: i32 = 0;
+    let mut err: i32 = 0;
+    let mut err2: i32 = 0;
+    if ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
+        csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
+    }
+    if ::slate_support::opaque_is_null(de) {
+        err = ext4_find_dest_de(
+            dir,
+            bh,
+            unsafe { (*bh).b_data as *mut () },
+            blocksize.wrapping_sub(csum_size as u32) as i32,
+            fname,
+            core::ptr::addr_of_mut!(de),
+        );
+        if err != 0 {
+            return err;
+        }
+    }
+    BUFFER_TRACE!();
+    err = unsafe {
+        ext4_journal_get_write_access__6!(handle, (*dir).i_sb, bh, EXT4_JTR_NONE as i32)
+    };
+    if err != 0 {
+        unsafe {
+            ext4_std_error__5!((*dir).i_sb, err);
+        }
+        return err;
+    }
+    // By now the buffer is marked for journaling
+    ext4_insert_dentry(dir, inode, de, blocksize as i32, fname);
+    // XXX shouldn't update any times until successful
+    // completion of syscall, but too many callers depend
+    // on this.
+    //
+    // XXX similarly, too many callers depend on
+    // ext4_new_inode() setting the times, but error
+    // recovery deletes the inode, so the worst that can
+    // happen is that the times are slightly out of date
+    // and/or different from the directory change time.
+    inode_set_mtime_to_ts(dir, unsafe { inode_set_ctime_current(dir) });
+    ext4_update_dx_flag(dir);
+    inode_inc_iversion(dir);
+    err2 = ext4_mark_inode_dirty__53!(handle, dir);
+    BUFFER_TRACE!();
+    err = ext4_handle_dirty_dirblock(handle, dir, bh);
+    if err != 0 {
+        unsafe {
+            ext4_std_error!((*dir).i_sb, err);
+        }
+    }
+    if err != 0 { err } else { err2 }
 }
 
 fn ext4_check_dx_root(dir: *mut inode, root: *mut dx_root) -> bool {
-let mut blockend: *mut u8 = unsafe { core::mem::zeroed() };
-let mut blocksize: u32 = unsafe { core::mem::zeroed() };
-let mut rlen: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u32 = core::ptr::addr_of_mut!(rlen) as *mut u32;
-let mut error_msg: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *const u8 = core::ptr::addr_of_mut!(error_msg) as *mut *const u8;
-let mut fde: core::mem::MaybeUninit<*mut fake_dirent> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut fake_dirent = core::ptr::addr_of_mut!(fde) as *mut *mut fake_dirent;
-unsafe {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-blocksize = (*(*dir).i_sb).s_blocksize as u32;
-blockend = (root as *mut u8).wrapping_offset((*(*dir).i_sb).s_blocksize as isize);
-*__slate_slot_4 = core::ptr::addr_of_mut!((*root).dot);
-if unlikely!(((*(*__slate_slot_4)).name_len as i32) != 1) != 0 {
-*__slate_slot_3 = c"invalid name_len for '.'".as_ptr() as *const u8;
-} else {
-if unlikely__2!(strncmp(((*root).dot_name.as_mut_ptr() as *mut u8) as *const u8, c".".as_ptr() as *const u8, (*(*__slate_slot_4)).name_len as u64)) != 0 {
-*__slate_slot_3 = c"invalid name for '.'".as_ptr() as *const u8;
-} else {
-*__slate_slot_2 = ext4_rec_len_from_disk((*(*__slate_slot_4)).rec_len, blocksize);
-if unlikely!((*__slate_slot_4 as *mut u8).wrapping_offset(*__slate_slot_2 as isize) >= blockend) != 0 {
-*__slate_slot_3 = c"invalid rec_len for '.'".as_ptr() as *const u8;
-} else {
-*__slate_slot_4 = core::ptr::addr_of_mut!((*root).dotdot);
-if unlikely!(((*(*__slate_slot_4)).name_len as i32) != 2) != 0 {
-*__slate_slot_3 = c"invalid name_len for '..'".as_ptr() as *const u8;
-} else {
-if unlikely__2!(strncmp(((*root).dotdot_name.as_mut_ptr() as *mut u8) as *const u8, c"..".as_ptr() as *const u8, (*(*__slate_slot_4)).name_len as u64)) != 0 {
-*__slate_slot_3 = c"invalid name for '..'".as_ptr() as *const u8;
-} else {
-*__slate_slot_2 = ext4_rec_len_from_disk((*(*__slate_slot_4)).rec_len, blocksize);
-if unlikely!((*__slate_slot_4 as *mut u8).wrapping_offset(*__slate_slot_2 as isize) >= blockend) != 0 {
-*__slate_slot_3 = c"invalid rec_len for '..'".as_ptr() as *const u8;
-} else {
-return true;
-}
-}
-}
-}
-}
-}
-__ext4_error_inode(dir, c"ext4_check_dx_root".as_ptr() as *const u8, 2203u32, 0u64, 0i32, c"Corrupt dir, %s, running e2fsck is recommended".as_ptr() as *const u8, *__slate_slot_3);
-return false;
-}
+    let mut fde: *mut fake_dirent = core::ptr::null_mut();
+    let mut error_msg: *const u8 = core::ptr::null();
+    let mut rlen: u32 = 0;
+    let blocksize: u32 = unsafe { (*(*dir).i_sb).s_blocksize as u32 };
+    let blockend: *mut u8 = (root as *mut u8)
+        .wrapping_offset(unsafe { (*(*dir).i_sb).s_blocksize as isize });
+    fde = unsafe { core::ptr::addr_of_mut!((*root).dot) };
+    if unlikely!((unsafe { (*fde).name_len as i32 }) != 1) != 0 {
+        error_msg = c"invalid name_len for '.'".as_ptr() as *const u8;
+    } else {
+        if (unsafe {
+            unlikely__2!(
+                strncmp(
+                    (*root).dot_name.as_mut_ptr() as *const u8,
+                    c".".as_ptr() as *const u8,
+                    (*fde).name_len as u64,
+                )
+            )
+        }) != 0 {
+            error_msg = c"invalid name for '.'".as_ptr() as *const u8;
+        } else {
+            rlen = ext4_rec_len_from_disk(unsafe { (*fde).rec_len }, blocksize);
+            if unlikely!((fde as *mut u8).wrapping_offset(rlen as isize) >= blockend)
+                != 0 {
+                error_msg = c"invalid rec_len for '.'".as_ptr() as *const u8;
+            } else {
+                fde = unsafe { core::ptr::addr_of_mut!((*root).dotdot) };
+                if unlikely!((unsafe { (*fde).name_len as i32 }) != 2) != 0 {
+                    error_msg = c"invalid name_len for '..'".as_ptr() as *const u8;
+                } else {
+                    if (unsafe {
+                        unlikely__2!(
+                            strncmp(
+                                (*root).dotdot_name.as_mut_ptr() as *const u8,
+                                c"..".as_ptr() as *const u8,
+                                (*fde).name_len as u64,
+                            )
+                        )
+                    }) != 0 {
+                        error_msg = c"invalid name for '..'".as_ptr() as *const u8;
+                    } else {
+                        rlen = ext4_rec_len_from_disk(
+                            unsafe { (*fde).rec_len },
+                            blocksize,
+                        );
+                        if unlikely!(
+                            (fde as *mut u8).wrapping_offset(rlen as isize) >= blockend
+                        ) != 0 {
+                            error_msg = c"invalid rec_len for '..'".as_ptr()
+                                as *const u8;
+                        } else {
+                            return true;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    EXT4_ERROR_INODE__69!(
+        dir,
+        c"Corrupt dir, %s, running e2fsck is recommended".as_ptr() as *mut u8,
+        error_msg
+    );
+    false
 }
 
 /// This converts a one block unindexed directory to a 3 block indexed
 /// directory, and adds the dentry to the indexed directory.
-fn make_indexed_dir(handle: *mut jbd2_journal_handle, fname: *mut ext4_filename, dir: *mut inode, inode: *mut inode, bh: *mut buffer_head) -> i32 {
-let mut err: i32 = unsafe { core::mem::zeroed() };
-let mut csum_size: i32 = unsafe { core::mem::zeroed() };
-let mut fde: core::mem::MaybeUninit<*mut fake_dirent> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut fake_dirent = core::ptr::addr_of_mut!(fde) as *mut *mut fake_dirent;
-let mut block: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u32 = core::ptr::addr_of_mut!(block) as *mut u32;
-let mut blocksize: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u32 = core::ptr::addr_of_mut!(blocksize) as *mut u32;
-let mut retval: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut i32 = core::ptr::addr_of_mut!(retval) as *mut i32;
-let mut len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u32 = core::ptr::addr_of_mut!(len) as *mut u32;
-let mut top: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut u8 = core::ptr::addr_of_mut!(top) as *mut *mut u8;
-let mut data2: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut u8 = core::ptr::addr_of_mut!(data2) as *mut *mut u8;
-let mut de2: core::mem::MaybeUninit<*mut ext4_dir_entry_2> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut *mut ext4_dir_entry_2 = core::ptr::addr_of_mut!(de2) as *mut *mut ext4_dir_entry_2;
-let mut de: core::mem::MaybeUninit<*mut ext4_dir_entry_2> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut *mut ext4_dir_entry_2 = core::ptr::addr_of_mut!(de) as *mut *mut ext4_dir_entry_2;
-let mut entries: core::mem::MaybeUninit<*mut dx_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut *mut dx_entry = core::ptr::addr_of_mut!(entries) as *mut *mut dx_entry;
-let mut frame: core::mem::MaybeUninit<*mut dx_frame> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut *mut dx_frame = core::ptr::addr_of_mut!(frame) as *mut *mut dx_frame;
-let mut frames: core::mem::MaybeUninit<__SlateAlign16<[dx_frame; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut [dx_frame; 3] = core::ptr::addr_of_mut!(frames) as *mut [dx_frame; 3];
-let mut root: core::mem::MaybeUninit<*mut dx_root> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut dx_root = core::ptr::addr_of_mut!(root) as *mut *mut dx_root;
-let mut bh2: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh2) as *mut *mut buffer_head;
-unsafe {
-let __slate_auto_bytes = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 72usize);
-let __slate_auto_bytes_3 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_9 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_10 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_11 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_12 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-csum_size = 0;
-if ext4_has_feature_metadata_csum((*inode).i_sb) {
-csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
-}
-*__slate_slot_9 = (*(*dir).i_sb).s_blocksize as u32;
-BUFFER_TRACE!();
-*__slate_slot_10 = ext4_journal_get_write_access__34!(handle, unsafe { (*dir).i_sb }, bh, 1i32);
-if *__slate_slot_10 != 0 {
-ext4_std_error__7!(unsafe { (*dir).i_sb }, *__slate_slot_10);
-brelse(bh);
-return *__slate_slot_10;
-} else {
-*__slate_slot_19 = (*bh).b_data as *mut dx_root;
-if !ext4_check_dx_root(dir, *__slate_slot_19) {
-brelse(bh);
-return 117i32.wrapping_neg();
-} else {
-// The 0th block becomes the root, move the dirents out
-*__slate_slot_7 = core::ptr::addr_of_mut!((*(*__slate_slot_19)).dotdot);
-*__slate_slot_15 = (*__slate_slot_7 as *mut u8).wrapping_offset(ext4_rec_len_from_disk((*(*__slate_slot_7)).rec_len, *__slate_slot_9) as isize) as *mut ext4_dir_entry_2;
-*__slate_slot_11 = ((*__slate_slot_19 as *mut u8).wrapping_offset((*__slate_slot_9).wrapping_sub(csum_size as u32) as isize).offset_from(*__slate_slot_15 as *mut u8) as i64) as u32;
-// Allocate new block for the 0th block's dirents
-*__slate_slot_20 = ext4_append(handle, dir, &mut (*core::ptr::addr_of_mut!(*__slate_slot_8)));
-if IS_ERR(*__slate_slot_20 as *const ()) {
-brelse(bh);
-return PTR_ERR(*__slate_slot_20 as *const ()) as i32;
-} else {
-ext4_set_inode_flag(dir, 12i32);
-*__slate_slot_13 = (*(*__slate_slot_20)).b_data;
-memcpy(*__slate_slot_13 as *mut (), *__slate_slot_15 as *const (), *__slate_slot_11 as u64);
-memset(*__slate_slot_15 as *mut (), 0i32, *__slate_slot_11 as u64); // wipe old data
-*__slate_slot_15 = *__slate_slot_13 as *mut ext4_dir_entry_2;
-*__slate_slot_12 = (*__slate_slot_13).wrapping_offset(*__slate_slot_11 as isize);
-loop {
-let __v5: *mut ext4_dir_entry_2 = ext4_next_entry(*__slate_slot_15, *__slate_slot_9 as u64);
-*__slate_slot_14 = __v5;
-if (__v5 as *mut u8) < *__slate_slot_12 {
-if ext4_check_dir_entry__12!(dir, *__slate_slot_15, *__slate_slot_20, *__slate_slot_13, *__slate_slot_11, (*__slate_slot_15 as *mut u8).offset_from(*__slate_slot_13 as *mut u8) as i64) != 0 {
-brelse(*__slate_slot_20);
-brelse(bh);
-return 117i32.wrapping_neg();
-} else {
-*__slate_slot_15 = *__slate_slot_14;
-}
-} else {
-break;
-}
-}
-(*(*__slate_slot_15)).rec_len = ext4_rec_len_to_disk(((*__slate_slot_13).wrapping_offset((*__slate_slot_9).wrapping_sub(csum_size as u32) as isize).offset_from(*__slate_slot_15 as *mut u8) as i64) as u32, *__slate_slot_9);
-if csum_size != 0 {
-ext4_initialize_dirent_tail(*__slate_slot_20, *__slate_slot_9);
-}
-// Initialize the root; the dot dirents already exist
-*__slate_slot_15 = core::ptr::addr_of_mut!((*(*__slate_slot_19)).dotdot) as *mut ext4_dir_entry_2;
-(*(*__slate_slot_15)).rec_len = ext4_rec_len_to_disk((*__slate_slot_9).wrapping_sub(ext4_dir_rec_len(2u8, core::ptr::null::<inode>())), *__slate_slot_9);
-memset(core::ptr::addr_of_mut!((*(*__slate_slot_19)).info) as *mut (), 0i32, core::mem::size_of::<dx_root_info>() as u64);
-(*(*__slate_slot_19)).info.info_length = core::mem::size_of::<dx_root_info>() as u8;
-if ext4_hash_in_dirent(dir as *const inode) {
-(*(*__slate_slot_19)).info.hash_version = 6;
-} else {
-(*(*__slate_slot_19)).info.hash_version = (*EXT4_SB((*dir).i_sb)).s_def_hash_version as u8;
-}
-*__slate_slot_16 = core::ptr::addr_of_mut!((*(*__slate_slot_19)).entries) as *mut dx_entry;
-dx_set_block(*__slate_slot_16, 1u32);
-dx_set_count(*__slate_slot_16, 1u32);
-dx_set_limit(*__slate_slot_16, dx_root_limit(dir, core::mem::size_of::<dx_root_info>() as u32));
-// Initialize as for dx_probe
-(*fname).hinfo.hash_version = (*(*__slate_slot_19)).info.hash_version as i32;
-if (*fname).hinfo.hash_version <= 2 {
-let __v4: i32 = (*EXT4_SB((*dir).i_sb)).s_hash_unsigned;
-let __v2: i32 = (*fname).hinfo.hash_version;
-(*fname).hinfo.hash_version = __v2.wrapping_add(__v4);
-}
-(*fname).hinfo.seed = (*EXT4_SB((*dir).i_sb)).s_hash_seed.as_mut_ptr() as *mut u32;
-// casefolded encrypted hashes are computed on fname setup
-if !ext4_hash_in_dirent(dir as *const inode) {
-err = ext4fs_dirhash(dir as *const inode, fname_name!(fname) as *const u8, fname_len!(fname) as i32, core::ptr::addr_of_mut!((*fname).hinfo));
-if err < 0 {
-brelse(*__slate_slot_20);
-brelse(bh);
-return err;
-}
-}
-memset((*__slate_slot_18).as_mut_ptr() as *mut (), 0i32, core::mem::size_of::<[dx_frame; 3]>() as u64);
-*__slate_slot_17 = (*__slate_slot_18).as_mut_ptr() as *mut dx_frame;
-(*(*__slate_slot_17)).entries = *__slate_slot_16;
-(*(*__slate_slot_17)).at = *__slate_slot_16;
-(*(*__slate_slot_17)).bh = bh;
-*__slate_slot_10 = ext4_handle_dirty_dx_node(handle, dir, (*(*__slate_slot_17)).bh);
-if *__slate_slot_10 == 0 {
-*__slate_slot_10 = ext4_handle_dirty_dirblock(handle, dir, *__slate_slot_20);
-if *__slate_slot_10 == 0 {
-*__slate_slot_15 = do_split(handle, dir, core::ptr::addr_of_mut!(*__slate_slot_20), *__slate_slot_17, core::ptr::addr_of_mut!((*fname).hinfo));
-if IS_ERR(*__slate_slot_15 as *const ()) {
-*__slate_slot_10 = PTR_ERR(*__slate_slot_15 as *const ()) as i32;
-} else {
-*__slate_slot_10 = add_dirent_to_buf(handle, fname, dir, inode, *__slate_slot_15, *__slate_slot_20);
-}
-}
-}
-if *__slate_slot_10 != 0 {
-ext4_mark_inode_dirty__9!(handle, dir);
-}
-// Even if the block split failed, we have to properly write
-// out all the changes we did so far. Otherwise we can end up
-// with corrupted filesystem.
-dx_release((*__slate_slot_18).as_mut_ptr() as *mut dx_frame);
-brelse(*__slate_slot_20);
-return *__slate_slot_10;
-}
-}
-}
-}
+fn make_indexed_dir(
+    handle: *mut jbd2_journal_handle,
+    fname: *mut ext4_filename,
+    dir: *mut inode,
+    inode: *mut inode,
+    bh: *mut buffer_head,
+) -> i32 {
+    let mut bh2: *mut buffer_head = core::ptr::null_mut();
+    let mut root: *mut dx_root = core::ptr::null_mut();
+    let mut frames: __SlateAlign16<[dx_frame; 3]> = __SlateAlign16([dx_frame::ZERO; 3]);
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(frames.0) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 72usize) };
+    }
+    let mut frame: *mut dx_frame = core::ptr::null_mut();
+    let mut entries: *mut dx_entry = core::ptr::null_mut();
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut de2: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut data2: *mut u8 = core::ptr::null_mut();
+    let mut top: *mut u8 = core::ptr::null_mut();
+    let mut len: u32 = 0;
+    let mut retval: i32 = 0;
+    let mut blocksize: u32 = 0;
+    let mut block: u32 = 0;
+    let mut fde: *mut fake_dirent = core::ptr::null_mut();
+    let mut csum_size: i32 = 0;
+    if ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
+        csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
+    }
+    blocksize = unsafe { (*(*dir).i_sb).s_blocksize as u32 };
+    BUFFER_TRACE!();
+    retval = unsafe {
+        ext4_journal_get_write_access__29!(handle, (*dir).i_sb, bh, EXT4_JTR_NONE as i32)
+    };
+    if retval != 0 {
+        unsafe {
+            ext4_std_error__50!((*dir).i_sb, retval);
+        }
+        brelse(bh);
+        return retval;
+    }
+    root = unsafe { (*bh).b_data as *mut dx_root };
+    if !ext4_check_dx_root(dir, root) {
+        brelse(bh);
+        return EFSCORRUPTED.wrapping_neg();
+    }
+    // The 0th block becomes the root, move the dirents out
+    fde = unsafe { core::ptr::addr_of_mut!((*root).dotdot) };
+    de = (fde as *mut u8)
+        .wrapping_offset(
+            ext4_rec_len_from_disk(unsafe { (*fde).rec_len }, blocksize) as isize,
+        ) as *mut ext4_dir_entry_2;
+    len = unsafe {
+        ((root as *mut u8)
+            .wrapping_offset(blocksize.wrapping_sub(csum_size as u32) as isize)
+            .offset_from((de as *mut u8) as *mut u8) as i64) as u32
+    };
+    // Allocate new block for the 0th block's dirents
+    bh2 = ext4_append(handle, dir, &mut block);
+    if IS_ERR(bh2 as *const ()) {
+        brelse(bh);
+        return PTR_ERR(bh2 as *const ()) as i32;
+    }
+    ext4_set_inode_flag(dir, EXT4_INODE_INDEX as i32);
+    data2 = unsafe { (*bh2).b_data };
+    unsafe { memcpy(data2 as *mut (), de as *const (), len as u64) };
+    unsafe { memset(de as *mut (), 0i32, len as u64) }; // wipe old data
+    de = data2 as *mut ext4_dir_entry_2;
+    top = data2.wrapping_offset(len as isize);
+    loop {
+        let __v0: *mut ext4_dir_entry_2 = ext4_next_entry(de, blocksize as u64);
+        de2 = __v0;
+        if (__v0 as *mut u8) >= top {
+            break;
+        }
+        if (unsafe {
+            ext4_check_dir_entry__8!(
+                dir,
+                de,
+                bh2,
+                data2,
+                len,
+                (de as *mut u8).offset_from(data2 as *mut u8) as i64
+            )
+        }) != 0 {
+            brelse(bh2);
+            brelse(bh);
+            return EFSCORRUPTED.wrapping_neg();
+        }
+        de = de2;
+    }
+    unsafe {
+        (*de).rec_len = ext4_rec_len_to_disk(
+            (data2
+                .wrapping_offset(blocksize.wrapping_sub(csum_size as u32) as isize)
+                .offset_from((de as *mut u8) as *mut u8) as i64) as u32,
+            blocksize,
+        );
+    }
+    if csum_size != 0 {
+        ext4_initialize_dirent_tail(bh2, blocksize);
+    }
+    // Initialize the root; the dot dirents already exist
+    de = unsafe { core::ptr::addr_of_mut!((*root).dotdot) as *mut ext4_dir_entry_2 };
+    unsafe {
+        (*de).rec_len = ext4_rec_len_to_disk(
+            blocksize.wrapping_sub(ext4_dir_rec_len(2u8, core::ptr::null::<inode>())),
+            blocksize,
+        );
+    }
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!((*root).info) as *mut (),
+            0i32,
+            core::mem::size_of::<dx_root_info>() as u64,
+        )
+    };
+    unsafe {
+        (*root).info.info_length = core::mem::size_of::<dx_root_info>() as u8;
+    }
+    if ext4_hash_in_dirent(dir as *const inode) {
+        unsafe {
+            (*root).info.hash_version = DX_HASH_SIPHASH as u8;
+        }
+    } else {
+        unsafe {
+            (*root).info.hash_version = (*EXT4_SB((*dir).i_sb)).s_def_hash_version as u8;
+        }
+    }
+    entries = unsafe { core::ptr::addr_of_mut!((*root).entries) as *mut dx_entry };
+    dx_set_block(entries, 1u32);
+    dx_set_count(entries, 1u32);
+    dx_set_limit(
+        entries,
+        dx_root_limit(dir, core::mem::size_of::<dx_root_info>() as u32),
+    );
+    // Initialize as for dx_probe
+    unsafe {
+        (*fname).hinfo.hash_version = (*root).info.hash_version as i32;
+    }
+    if (unsafe { (*fname).hinfo.hash_version }) <= DX_HASH_TEA {
+        let __v2: i32 = unsafe { (*EXT4_SB((*dir).i_sb)).s_hash_unsigned };
+        unsafe {
+            (*fname).hinfo.hash_version = (*fname).hinfo.hash_version.wrapping_add(__v2);
+        }
+    }
+    unsafe {
+        (*fname).hinfo.seed = (*EXT4_SB((*dir).i_sb)).s_hash_seed.as_mut_ptr();
+    }
+    // casefolded encrypted hashes are computed on fname setup
+    if !ext4_hash_in_dirent(dir as *const inode) {
+        let err: i32 = unsafe {
+            ext4fs_dirhash(
+                dir as *const inode,
+                fname_name!(fname) as *const u8,
+                fname_len!(fname) as i32,
+                core::ptr::addr_of_mut!((*fname).hinfo),
+            )
+        };
+        if err < 0 {
+            brelse(bh2);
+            brelse(bh);
+            return err;
+        }
+    }
+    unsafe {
+        memset(
+            frames.0.as_mut_ptr() as *mut (),
+            0i32,
+            core::mem::size_of::<[dx_frame; 3]>() as u64,
+        )
+    };
+    frame = frames.0.as_mut_ptr();
+    unsafe {
+        (*frame).entries = entries;
+        (*frame).at = entries;
+        (*frame).bh = bh;
+    }
+    retval = ext4_handle_dirty_dx_node(handle, dir, unsafe { (*frame).bh });
+    if retval == 0 {
+        retval = ext4_handle_dirty_dirblock(handle, dir, bh2);
+        if retval == 0 {
+            de = {
+                let __t0 = unsafe { core::ptr::addr_of_mut!((*fname).hinfo) };
+                do_split(handle, dir, &mut bh2, frame, __t0)
+            };
+            if IS_ERR(de as *const ()) {
+                retval = PTR_ERR(de as *const ()) as i32;
+            } else {
+                retval = add_dirent_to_buf(handle, fname, dir, inode, de, bh2);
+            }
+        }
+    }
+    if retval != 0 {
+        ext4_mark_inode_dirty__40!(handle, dir);
+    }
+    // Even if the block split failed, we have to properly write
+    // out all the changes we did so far. Otherwise we can end up
+    // with corrupted filesystem.
+    dx_release(frames.0.as_mut_ptr());
+    brelse(bh2);
+    retval
 }
 
 /// 	ext4_add_entry()
@@ -16116,474 +18263,595 @@ return *__slate_slot_10;
 /// NOTE!! The inode part of 'de' is left at 0 - which means you
 /// may not sleep between calling this and putting something into
 /// the entry, as someone else might have used it while you slept.
-fn __ext4_add_entry(handle: *mut jbd2_journal_handle, dir: *mut inode, d_name: *const qstr, inode: *mut inode) -> i32 {
-let mut __v2: bool = unsafe { core::mem::zeroed() };
-let mut csum_size: i32 = unsafe { core::mem::zeroed() };
-let mut blocks: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u32 = core::ptr::addr_of_mut!(blocks) as *mut u32;
-let mut block: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u32 = core::ptr::addr_of_mut!(block) as *mut u32;
-let mut blocksize: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u32 = core::ptr::addr_of_mut!(blocksize) as *mut u32;
-let mut dx_fallback: i32 = unsafe { core::mem::zeroed() };
-let mut retval: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut i32 = core::ptr::addr_of_mut!(retval) as *mut i32;
-let mut fname: core::mem::MaybeUninit<ext4_filename> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut ext4_filename = core::ptr::addr_of_mut!(fname) as *mut ext4_filename;
-let mut sb: core::mem::MaybeUninit<*mut super_block> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut super_block = core::ptr::addr_of_mut!(sb) as *mut *mut super_block;
-let mut de: core::mem::MaybeUninit<*mut ext4_dir_entry_2> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut ext4_dir_entry_2 = core::ptr::addr_of_mut!(de) as *mut *mut ext4_dir_entry_2;
-let mut bh: *mut buffer_head = unsafe { core::mem::zeroed() };
-unsafe {
-bh = core::ptr::null_mut::<buffer_head>();
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 48usize);
-let __slate_auto_bytes_3 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-dx_fallback = 0;
-let __slate_auto_bytes_4 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-csum_size = 0;
-if ext4_has_feature_metadata_csum((*inode).i_sb) {
-csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
-}
-*__slate_slot_12 = (*dir).i_sb;
-*__slate_slot_8 = (*(*__slate_slot_12)).s_blocksize as u32;
-if !generic_ci_validate_strict_name(dir, d_name) {
-return 22i32.wrapping_neg();
-} else {
-*__slate_slot_10 = ext4_fname_setup_filename(dir, d_name, 0i32, &mut (*core::ptr::addr_of_mut!(*__slate_slot_11)));
-if *__slate_slot_10 != 0 {
-return *__slate_slot_10;
-} else {
-'__join_2: {
-if ext4_has_inline_data(dir) != 0 {
-*__slate_slot_10 = ext4_try_add_inline_entry(handle, core::ptr::addr_of_mut!(*__slate_slot_11), dir, inode);
-if *__slate_slot_10 < 0 {
-break '__join_2;
-} else {
-if *__slate_slot_10 == 1 {
-*__slate_slot_10 = 0;
-break '__join_2;
-}
-}
-}
-if is_dx!(dir) {
-*__slate_slot_10 = ext4_dx_add_entry(handle, core::ptr::addr_of_mut!(*__slate_slot_11), dir, inode);
-if *__slate_slot_10 == 0 || *__slate_slot_10 != 4094i32.wrapping_neg() {
-break '__join_2;
-} else {
-// Can we just ignore htree data?
-if ext4_has_feature_metadata_csum(*__slate_slot_12) {
-__ext4_error_inode(dir, c"__ext4_add_entry".as_ptr() as *const u8, 2402u32, 0u64, 0i32, c"Directory has corrupted htree index.".as_ptr() as *const u8);
-*__slate_slot_10 = 117i32.wrapping_neg();
-break '__join_2;
-} else {
-ext4_clear_inode_flag(dir, 12i32);
-dx_fallback = dx_fallback.wrapping_add(1);
-*__slate_slot_10 = ext4_mark_inode_dirty__14!(handle, dir);
-if unlikely__2!(*__slate_slot_10) != 0 {
-break '__join_2;
-}
-}
-}
-}
-*__slate_slot_6 = ((*dir).i_size >> ((*(*__slate_slot_12)).s_blocksize_bits as i32)) as u32;
-*__slate_slot_7 = 0;
-'__join_7: {
-'__join_19: {
-'__join_17: {
-'__join_11: {
-while *__slate_slot_7 < *__slate_slot_6 {
-bh = ext4_read_dirblock__6!(dir, *__slate_slot_7, 2i32);
-if bh.is_null() {
-break '__join_19;
-} else {
-if IS_ERR(bh as *const ()) {
-break '__join_17;
-} else {
-*__slate_slot_10 = add_dirent_to_buf(handle, core::ptr::addr_of_mut!(*__slate_slot_11), dir, inode, core::ptr::null_mut::<ext4_dir_entry_2>(), bh);
-if *__slate_slot_10 != 28i32.wrapping_neg() {
-break '__join_2;
-} else {
-if *__slate_slot_6 == 1 && dx_fallback == 0 {
-__v2 = ext4_has_feature_dir_index(*__slate_slot_12);
-} else {
-__v2 = false;
-}
-if __v2 {
-break '__join_11;
-} else {
-brelse(bh);
-let __v1: u32 = *__slate_slot_7;
-*__slate_slot_7 = __v1.wrapping_add(1);
-}
-}
-}
-}
-}
-bh = ext4_append(handle, dir, &mut (*core::ptr::addr_of_mut!(*__slate_slot_7)));
-break '__join_7;
-}
-*__slate_slot_10 = make_indexed_dir(handle, core::ptr::addr_of_mut!(*__slate_slot_11), dir, inode, bh);
-bh = core::ptr::null_mut::<buffer_head>(); // make_indexed_dir releases bh
-break '__join_2;
-}
-*__slate_slot_10 = PTR_ERR(bh as *const ()) as i32;
-bh = core::ptr::null_mut::<buffer_head>();
-break '__join_2;
-}
-bh = ext4_bread(handle, dir, *__slate_slot_7, 1i32);
-}
-if IS_ERR(bh as *const ()) {
-*__slate_slot_10 = PTR_ERR(bh as *const ()) as i32;
-bh = core::ptr::null_mut::<buffer_head>();
-} else {
-*__slate_slot_13 = (*bh).b_data as *mut ext4_dir_entry_2;
-(*(*__slate_slot_13)).inode = 0;
-(*(*__slate_slot_13)).rec_len = ext4_rec_len_to_disk((*__slate_slot_8).wrapping_sub(csum_size as u32), *__slate_slot_8);
-if csum_size != 0 {
-ext4_initialize_dirent_tail(bh, *__slate_slot_8);
-}
-*__slate_slot_10 = add_dirent_to_buf(handle, core::ptr::addr_of_mut!(*__slate_slot_11), dir, inode, *__slate_slot_13, bh);
-}
-}
-ext4_fname_free_filename(&(*core::ptr::addr_of_mut!(*__slate_slot_11)));
-brelse(bh);
-if *__slate_slot_10 == 0 {
-ext4_set_inode_state(inode, 5i32);
-}
-return *__slate_slot_10;
-}
-}
-}
+fn __ext4_add_entry(
+    handle: *mut jbd2_journal_handle,
+    dir: *mut inode,
+    d_name: *const qstr,
+    inode: *mut inode,
+) -> i32 {
+    let mut bh: *mut buffer_head = core::ptr::null_mut::<buffer_head>();
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut sb: *mut super_block = core::ptr::null_mut();
+    let mut fname: ext4_filename = ext4_filename::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(fname) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 48usize) };
+    }
+    let mut retval: i32 = 0;
+    let mut dx_fallback: i32 = 0;
+    let mut blocksize: u32 = 0;
+    let mut block: u32 = 0;
+    let mut blocks: u32 = 0;
+    let mut csum_size: i32 = 0;
+    if ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
+        csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
+    }
+    sb = unsafe { (*dir).i_sb };
+    blocksize = unsafe { (*sb).s_blocksize as u32 };
+    if !generic_ci_validate_strict_name(dir, d_name) {
+        return EINVAL.wrapping_neg();
+    }
+    retval = ext4_fname_setup_filename(
+        dir,
+        d_name,
+        0i32,
+        core::ptr::addr_of_mut!(fname),
+    );
+    if retval != 0 {
+        return retval;
+    }
+    '__slate_break_0: {
+        if ext4_has_inline_data(dir) != 0 {
+            retval = unsafe {
+                ext4_try_add_inline_entry(
+                    handle,
+                    core::ptr::addr_of_mut!(fname),
+                    dir,
+                    inode,
+                )
+            };
+            if retval < 0 {
+                break '__slate_break_0;
+            }
+            if retval == 1 {
+                retval = 0;
+                break '__slate_break_0;
+            }
+        }
+        if is_dx!(dir) {
+            retval = ext4_dx_add_entry(
+                handle,
+                core::ptr::addr_of_mut!(fname),
+                dir,
+                inode,
+            );
+            if retval == 0 || retval != ERR_BAD_DX_DIR!() {
+                break '__slate_break_0;
+            }
+            // Can we just ignore htree data?
+            if ext4_has_feature_metadata_csum(sb) {
+                EXT4_ERROR_INODE__55!(
+                    dir,
+                    c"Directory has corrupted htree index.".as_ptr() as *mut u8
+                );
+                retval = EFSCORRUPTED.wrapping_neg();
+                break '__slate_break_0;
+            }
+            ext4_clear_inode_flag(dir, EXT4_INODE_INDEX as i32);
+            dx_fallback = dx_fallback.wrapping_add(1);
+            retval = ext4_mark_inode_dirty__4!(handle, dir);
+            if unlikely__2!(retval) != 0 {
+                break '__slate_break_0;
+            }
+        }
+        blocks = unsafe { ((*dir).i_size >> ((*sb).s_blocksize_bits as i32)) as u32 };
+        '__slate_break_2: {
+            block = 0;
+            while block < blocks {
+                bh = ext4_read_dirblock__4!(dir, block, DIRENT as i32);
+                if ::slate_support::opaque_is_null(bh) {
+                    bh = unsafe {
+                        ext4_bread(handle, dir, block, EXT4_GET_BLOCKS_CREATE)
+                    };
+                    break '__slate_break_2;
+                }
+                if IS_ERR(bh as *const ()) {
+                    retval = PTR_ERR(bh as *const ()) as i32;
+                    bh = core::ptr::null_mut::<buffer_head>();
+                    break '__slate_break_0;
+                }
+                retval = add_dirent_to_buf(
+                    handle,
+                    core::ptr::addr_of_mut!(fname),
+                    dir,
+                    inode,
+                    core::ptr::null_mut::<ext4_dir_entry_2>(),
+                    bh,
+                );
+                if retval != ENOSPC.wrapping_neg() {
+                    break '__slate_break_0;
+                }
+                if blocks == 1 && dx_fallback == 0 && ext4_has_feature_dir_index(sb) {
+                    retval = make_indexed_dir(
+                        handle,
+                        core::ptr::addr_of_mut!(fname),
+                        dir,
+                        inode,
+                        bh,
+                    );
+                    bh = core::ptr::null_mut::<buffer_head>(); // make_indexed_dir releases bh
+                    break '__slate_break_0;
+                }
+                brelse(bh);
+                block = block.wrapping_add(1);
+            }
+            bh = ext4_append(handle, dir, &mut block);
+        }
+        if IS_ERR(bh as *const ()) {
+            retval = PTR_ERR(bh as *const ()) as i32;
+            bh = core::ptr::null_mut::<buffer_head>();
+        } else {
+            de = unsafe { (*bh).b_data as *mut ext4_dir_entry_2 };
+            unsafe {
+                (*de).inode = 0;
+                (*de).rec_len = ext4_rec_len_to_disk(
+                    blocksize.wrapping_sub(csum_size as u32),
+                    blocksize,
+                );
+            }
+            if csum_size != 0 {
+                ext4_initialize_dirent_tail(bh, blocksize);
+            }
+            retval = add_dirent_to_buf(
+                handle,
+                core::ptr::addr_of_mut!(fname),
+                dir,
+                inode,
+                de,
+                bh,
+            );
+        }
+    }
+    ext4_fname_free_filename(core::ptr::addr_of_mut!(fname));
+    brelse(bh);
+    if retval == 0 {
+        ext4_set_inode_state(inode, EXT4_STATE_NEWENTRY as i32);
+    }
+    retval
 }
 
-fn ext4_add_entry(handle: *mut jbd2_journal_handle, dentry: *mut dentry, inode: *mut inode) -> i32 {
-let dir: *mut inode = d_inode((unsafe { (*dentry).d_parent }) as *const dentry);
-if fscrypt_is_nokey_name(dentry as *const dentry) {
-return 126i32.wrapping_neg();
-}
-__ext4_add_entry(handle, dir, unsafe { core::ptr::addr_of!((*dentry).__slate_anon_4.d_name) }, inode)
+fn ext4_add_entry(
+    handle: *mut jbd2_journal_handle,
+    dentry: *mut dentry,
+    inode: *mut inode,
+) -> i32 {
+    let dir: *mut inode = d_inode(unsafe { (*dentry).d_parent as *const dentry });
+    if fscrypt_is_nokey_name(dentry as *const dentry) {
+        return ENOKEY.wrapping_neg();
+    }
+    __ext4_add_entry(
+        handle,
+        dir,
+        unsafe { core::ptr::addr_of!((*dentry).__slate_anon_4.d_name) },
+        inode,
+    )
 }
 
 /// Returns 0 for success, or a negative error value
-fn ext4_dx_add_entry(handle: *mut jbd2_journal_handle, fname: *mut ext4_filename, dir: *mut inode, inode: *mut inode) -> i32 {
-let mut hash2: u32 = unsafe { core::mem::zeroed() };
-let mut icount2: u32 = unsafe { core::mem::zeroed() };
-let mut icount1: u32 = unsafe { core::mem::zeroed() };
-let mut dxroot: core::mem::MaybeUninit<*mut dx_root> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut dx_root = core::ptr::addr_of_mut!(dxroot) as *mut *mut dx_root;
-let mut __v8: bool = unsafe { core::mem::zeroed() };
-let mut bh2: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh2) as *mut *mut buffer_head;
-let mut node2: core::mem::MaybeUninit<*mut dx_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut dx_node = core::ptr::addr_of_mut!(node2) as *mut *mut dx_node;
-let mut entries2: core::mem::MaybeUninit<*mut dx_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut dx_entry = core::ptr::addr_of_mut!(entries2) as *mut *mut dx_entry;
-let mut add_level: i32 = unsafe { core::mem::zeroed() };
-let mut icount: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u32 = core::ptr::addr_of_mut!(icount) as *mut u32;
-let mut levels: i32 = unsafe { core::mem::zeroed() };
-let mut newblock: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u32 = core::ptr::addr_of_mut!(newblock) as *mut u32;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut restart: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut i32 = core::ptr::addr_of_mut!(restart) as *mut i32;
-let mut de: core::mem::MaybeUninit<*mut ext4_dir_entry_2> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut *mut ext4_dir_entry_2 = core::ptr::addr_of_mut!(de) as *mut *mut ext4_dir_entry_2;
-let mut sb: *mut super_block = unsafe { core::mem::zeroed() };
-let mut bh: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh) as *mut *mut buffer_head;
-let mut at: core::mem::MaybeUninit<*mut dx_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut *mut dx_entry = core::ptr::addr_of_mut!(at) as *mut *mut dx_entry;
-let mut entries: core::mem::MaybeUninit<*mut dx_entry> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut *mut dx_entry = core::ptr::addr_of_mut!(entries) as *mut *mut dx_entry;
-let mut frame: core::mem::MaybeUninit<*mut dx_frame> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut *mut dx_frame = core::ptr::addr_of_mut!(frame) as *mut *mut dx_frame;
-let mut frames: core::mem::MaybeUninit<__SlateAlign16<[dx_frame; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut [dx_frame; 3] = core::ptr::addr_of_mut!(frames) as *mut [dx_frame; 3];
-unsafe {
-let __slate_auto_bytes_6 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 72usize);
-let __slate_auto_bytes_7 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_9 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_10 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 8usize);
-sb = (*dir).i_sb;
-let __slate_auto_bytes_11 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_12 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_13 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_13.add(0usize), 0u8, 4usize);
-loop {
-*__slate_slot_19 = 0;
-*__slate_slot_25 = dx_probe(fname, dir, core::ptr::null_mut::<dx_hash_info>(), (*__slate_slot_26).as_mut_ptr() as *mut dx_frame);
-if IS_ERR(*__slate_slot_25 as *const ()) {
-return PTR_ERR(*__slate_slot_25 as *const ()) as i32;
-} else {
-'__join_1: {
-*__slate_slot_24 = (*(*__slate_slot_25)).entries;
-*__slate_slot_23 = (*(*__slate_slot_25)).at;
-*__slate_slot_22 = ext4_read_dirblock__9!(dir, dx_get_block((*(*__slate_slot_25)).at), 3i32);
-if IS_ERR(*__slate_slot_22 as *const ()) {
-*__slate_slot_18 = PTR_ERR(*__slate_slot_22 as *const ()) as i32;
-*__slate_slot_22 = core::ptr::null_mut::<buffer_head>();
-} else {
-'__join_2: {
-BUFFER_TRACE!();
-*__slate_slot_18 = ext4_journal_get_write_access__59!(handle, sb, *__slate_slot_22, 1i32);
-if *__slate_slot_18 == 0 {
-*__slate_slot_18 = add_dirent_to_buf(handle, fname, dir, inode, core::ptr::null_mut::<ext4_dir_entry_2>(), *__slate_slot_22);
-if *__slate_slot_18 != 28i32.wrapping_neg() {
-break '__join_1;
-} else {
-*__slate_slot_18 = 0;
-// Block full, should compress but for now just split
-// Need to split index?
-if dx_get_count(*__slate_slot_24) == dx_get_limit(*__slate_slot_24) {
-let __slate_auto_bytes_1 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-levels = ((*__slate_slot_25).offset_from((*__slate_slot_26).as_mut_ptr() as *mut dx_frame) as i64).wrapping_add(1) as i32;
-let __slate_auto_bytes_2 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-add_level = 1;
-let __slate_auto_bytes_3 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-'__join_28: {
-loop {
-if *__slate_slot_25 > ((*__slate_slot_26).as_mut_ptr() as *mut dx_frame) {
-if dx_get_count((*(*__slate_slot_25).wrapping_offset(-(1 as isize))).entries) < dx_get_limit((*(*__slate_slot_25).wrapping_offset(-(1 as isize))).entries) {
-break;
-} else {
-let __v10: *mut dx_frame = *__slate_slot_25;
-*__slate_slot_25 = __v10.wrapping_offset(-(1 as isize)); // split higher index block
-*__slate_slot_23 = (*(*__slate_slot_25)).at;
-*__slate_slot_24 = (*(*__slate_slot_25)).entries;
-*__slate_slot_19 = 1;
-}
-} else {
-break '__join_28;
-}
-}
-add_level = 0;
-}
-if add_level != 0 {
-__v8 = levels == ext4_dir_htree_level(sb);
-} else {
-__v8 = false;
-}
-if __v8 {
-__ext4_warning(sb, c"ext4_dx_add_entry".as_ptr() as *const u8, 2537u32, c"Directory (ino: %llu) index full, reach max htree level :%d".as_ptr() as *const u8, (*dir).i_ino, levels);
-if ext4_dir_htree_level(sb) < 3 {
-__ext4_warning(sb, c"ext4_dx_add_entry".as_ptr() as *const u8, 2541u32, c"Large directory feature is not enabled on this filesystem".as_ptr() as *const u8);
-}
-*__slate_slot_18 = 28i32.wrapping_neg();
-break '__join_1;
-} else {
-*__slate_slot_15 = dx_get_count(*__slate_slot_24);
-*__slate_slot_11 = ext4_append(handle, dir, &mut (*core::ptr::addr_of_mut!(*__slate_slot_17)));
-if IS_ERR(*__slate_slot_11 as *const ()) {
-*__slate_slot_18 = PTR_ERR(*__slate_slot_11 as *const ()) as i32;
-break '__join_1;
-} else {
-*__slate_slot_12 = (*(*__slate_slot_11)).b_data as *mut dx_node;
-*__slate_slot_13 = core::ptr::addr_of_mut!((*(*__slate_slot_12)).entries) as *mut dx_entry;
-memset(core::ptr::addr_of_mut!((*(*__slate_slot_12)).fake) as *mut (), 0i32, core::mem::size_of::<fake_dirent>() as u64);
-(*(*__slate_slot_12)).fake.rec_len = ext4_rec_len_to_disk((*sb).s_blocksize as u32, (*sb).s_blocksize as u32);
-BUFFER_TRACE!();
-*__slate_slot_18 = ext4_journal_get_write_access__43!(handle, sb, unsafe { (*(*__slate_slot_25)).bh }, 1i32);
-if *__slate_slot_18 != 0 {
-brelse(*__slate_slot_11);
-break '__join_2;
-} else {
-if add_level == 0 {
-icount1 = *__slate_slot_15 / 2;
-icount2 = (*__slate_slot_15).wrapping_sub(icount1);
-hash2 = dx_get_hash((*__slate_slot_24).wrapping_offset(icount1 as isize));
-BUFFER_TRACE!(); // index root
-*__slate_slot_18 = ext4_journal_get_write_access__2!(handle, sb, unsafe { (*(*__slate_slot_25).wrapping_offset(-(1 as isize))).bh }, 1i32);
-if *__slate_slot_18 != 0 {
-brelse(*__slate_slot_11);
-break '__join_2;
-} else {
-memcpy((*__slate_slot_13 as *mut u8) as *mut (), ((*__slate_slot_24).wrapping_offset(icount1 as isize) as *mut u8) as *const (), (icount2 as u64).wrapping_mul(core::mem::size_of::<dx_entry>() as u64));
-dx_set_count(*__slate_slot_24, icount1);
-dx_set_count(*__slate_slot_13, icount2);
-dx_set_limit(*__slate_slot_13, dx_node_limit(dir));
-// Which index block gets the new entry?
-if ((*__slate_slot_23).offset_from(*__slate_slot_24 as *mut dx_entry) as i64) >= (icount1 as i64) {
-(*(*__slate_slot_25)).at = (*__slate_slot_13).wrapping_offset(((*__slate_slot_23).offset_from(*__slate_slot_24 as *mut dx_entry) as i64).wrapping_sub(icount1 as i64) as isize);
-let __v0: *mut dx_entry = *__slate_slot_13;
-*__slate_slot_24 = __v0;
-(*(*__slate_slot_25)).entries = __v0;
-swap!((*(*__slate_slot_25)).bh, *__slate_slot_11);
-}
-dx_insert_block((*__slate_slot_25).wrapping_offset(-(1 as isize)), hash2, *__slate_slot_17);
-*__slate_slot_18 = ext4_handle_dirty_dx_node(handle, dir, *__slate_slot_11);
-if *__slate_slot_18 != 0 {
-brelse(*__slate_slot_11);
-break '__join_2;
-} else {
-brelse(*__slate_slot_11);
-*__slate_slot_18 = ext4_handle_dirty_dx_node(handle, dir, (*(*__slate_slot_25).wrapping_offset(-(1 as isize))).bh);
-if *__slate_slot_18 != 0 {
-break '__join_2;
-} else {
-*__slate_slot_18 = ext4_handle_dirty_dx_node(handle, dir, (*(*__slate_slot_25)).bh);
-if *__slate_slot_19 != 0 || *__slate_slot_18 != 0 {
-break '__join_2;
-}
-}
-}
-}
-} else {
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-memcpy((*__slate_slot_13 as *mut u8) as *mut (), (*__slate_slot_24 as *mut u8) as *const (), (*__slate_slot_15 as u64).wrapping_mul(core::mem::size_of::<dx_entry>() as u64));
-dx_set_limit(*__slate_slot_13, dx_node_limit(dir));
-// Set up root
-dx_set_count(*__slate_slot_24, 1u32);
-dx_set_block((*__slate_slot_24).wrapping_offset(0 as isize), *__slate_slot_17);
-*__slate_slot_7 = (*(*__slate_slot_26)[0].bh).b_data as *mut dx_root;
-let __v6: *mut dx_root = *__slate_slot_7;
-(*__v6).info.indirect_levels = ((*__v6).info.indirect_levels as i32).wrapping_add(1) as u8;
-*__slate_slot_18 = ext4_handle_dirty_dx_node(handle, dir, (*(*__slate_slot_25)).bh);
-if *__slate_slot_18 != 0 {
-brelse(*__slate_slot_11);
-break '__join_2;
-} else {
-*__slate_slot_18 = ext4_handle_dirty_dx_node(handle, dir, *__slate_slot_11);
-brelse(*__slate_slot_11);
-*__slate_slot_19 = 1;
-break '__join_2;
-}
-}
-}
-}
-}
-}
-*__slate_slot_20 = do_split(handle, dir, core::ptr::addr_of_mut!(*__slate_slot_22), *__slate_slot_25, core::ptr::addr_of_mut!((*fname).hinfo));
-if IS_ERR(*__slate_slot_20 as *const ()) {
-*__slate_slot_18 = PTR_ERR(*__slate_slot_20 as *const ()) as i32;
-break '__join_1;
-} else {
-*__slate_slot_18 = add_dirent_to_buf(handle, fname, dir, inode, *__slate_slot_20, *__slate_slot_22);
-break '__join_1;
-}
-}
-}
-}
-ext4_std_error__47!(unsafe { (*dir).i_sb }, *__slate_slot_18); // this is a no-op if err == 0
-}
-}
-brelse(*__slate_slot_22);
-dx_release((*__slate_slot_26).as_mut_ptr() as *mut dx_frame);
-// @restart is true means htree-path has been changed, we need to
-// repeat dx_probe() to find out valid htree-path
-if !(*__slate_slot_19 != 0 && *__slate_slot_18 == 0) {
-break;
-}
-}
-}
-return *__slate_slot_18;
-}
+fn ext4_dx_add_entry(
+    handle: *mut jbd2_journal_handle,
+    fname: *mut ext4_filename,
+    dir: *mut inode,
+    inode: *mut inode,
+) -> i32 {
+    let mut frames: __SlateAlign16<[dx_frame; 3]> = __SlateAlign16([dx_frame::ZERO; 3]);
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(frames.0) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 72usize) };
+    }
+    let mut frame: *mut dx_frame = core::ptr::null_mut();
+    let mut entries: *mut dx_entry = core::ptr::null_mut();
+    let mut at: *mut dx_entry = core::ptr::null_mut();
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let sb: *mut super_block = unsafe { (*dir).i_sb };
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut restart: bool = false;
+    let mut err: i32 = 0;
+    loop {
+        restart = false;
+        frame = dx_probe(
+            fname,
+            dir,
+            core::ptr::null_mut::<dx_hash_info>(),
+            frames.0.as_mut_ptr(),
+        );
+        if IS_ERR(frame as *const ()) {
+            return PTR_ERR(frame as *const ()) as i32;
+        }
+        entries = unsafe { (*frame).entries };
+        at = unsafe { (*frame).at };
+        bh = ext4_read_dirblock__8!(
+            dir,
+            dx_get_block(unsafe { (*frame).at }),
+            DIRENT_HTREE as i32
+        );
+        '__slate_break_0: {
+            if IS_ERR(bh as *const ()) {
+                err = PTR_ERR(bh as *const ()) as i32;
+                bh = core::ptr::null_mut::<buffer_head>();
+            } else {
+                BUFFER_TRACE!();
+                err = ext4_journal_get_write_access__45!(
+                    handle,
+                    sb,
+                    bh,
+                    EXT4_JTR_NONE as i32
+                );
+                '__slate_break_1: {
+                    if err == 0 {
+                        err = add_dirent_to_buf(
+                            handle,
+                            fname,
+                            dir,
+                            inode,
+                            core::ptr::null_mut::<ext4_dir_entry_2>(),
+                            bh,
+                        );
+                        if err != ENOSPC.wrapping_neg() {
+                            break '__slate_break_0;
+                        }
+                        err = 0;
+                        // Block full, should compress but for now just split
+                        // Need to split index?
+                        if dx_get_count(entries) == dx_get_limit(entries) {
+                            let mut newblock: u32 = 0;
+                            let levels: i32 = unsafe {
+                                (frame.offset_from(frames.0.as_mut_ptr() as *mut dx_frame)
+                                        as i64)
+                                    .wrapping_add(1) as i32
+                            };
+                            let mut icount: u32 = 0;
+                            let mut add_level: bool = true;
+                            let mut entries2: *mut dx_entry = core::ptr::null_mut();
+                            let mut node2: *mut dx_node = core::ptr::null_mut();
+                            let mut bh2: *mut buffer_head = core::ptr::null_mut();
+                            while frame > frames.0.as_mut_ptr() {
+                                if dx_get_count(
+                                    unsafe { (*frame.wrapping_offset(-(1 as isize))).entries },
+                                )
+                                    < dx_get_limit(
+                                        unsafe { (*frame.wrapping_offset(-(1 as isize))).entries },
+                                    ) {
+                                    add_level = false;
+                                    break;
+                                }
+                                frame = frame
+                                    .wrapping_offset(-(1 as isize)); // split higher index block
+                                at = unsafe { (*frame).at };
+                                entries = unsafe { (*frame).entries };
+                                restart = true;
+                            }
+                            if add_level && levels == ext4_dir_htree_level(sb) {
+                                unsafe {
+                                    ext4_warning__36!(
+                                        sb,
+                                        c"Directory (ino: %llu) index full, reach max htree level :%d"
+                                            .as_ptr() as *mut u8,
+                                        (*dir).i_ino,
+                                        levels
+                                    );
+                                }
+                                if ext4_dir_htree_level(sb) < EXT4_HTREE_LEVEL {
+                                    ext4_warning__46!(
+                                        sb,
+                                        c"Large directory feature is not enabled on this filesystem"
+                                            .as_ptr() as *mut u8
+                                    );
+                                }
+                                err = ENOSPC.wrapping_neg();
+                                break '__slate_break_0;
+                            }
+                            icount = dx_get_count(entries);
+                            bh2 = ext4_append(handle, dir, &mut newblock);
+                            if IS_ERR(bh2 as *const ()) {
+                                err = PTR_ERR(bh2 as *const ()) as i32;
+                                break '__slate_break_0;
+                            }
+                            node2 = unsafe { (*bh2).b_data as *mut dx_node };
+                            entries2 = unsafe {
+                                core::ptr::addr_of_mut!((*node2).entries) as *mut dx_entry
+                            };
+                            unsafe {
+                                memset(
+                                    core::ptr::addr_of_mut!((*node2).fake) as *mut (),
+                                    0i32,
+                                    core::mem::size_of::<fake_dirent>() as u64,
+                                )
+                            };
+                            unsafe {
+                                (*node2).fake.rec_len = ext4_rec_len_to_disk(
+                                    (*sb).s_blocksize as u32,
+                                    (*sb).s_blocksize as u32,
+                                );
+                            }
+                            BUFFER_TRACE!();
+                            err = unsafe {
+                                ext4_journal_get_write_access__16!(
+                                    handle,
+                                    sb,
+                                    (*frame).bh,
+                                    EXT4_JTR_NONE as i32
+                                )
+                            };
+                            if err != 0 {
+                                brelse(bh2);
+                                break '__slate_break_1;
+                            }
+                            if !add_level {
+                                let icount1: u32 = icount / 2;
+                                let icount2: u32 = icount.wrapping_sub(icount1);
+                                let hash2: u32 = dx_get_hash(
+                                    entries.wrapping_offset(icount1 as isize),
+                                );
+                                BUFFER_TRACE!(); // index root
+                                err = unsafe {
+                                    ext4_journal_get_write_access__31!(
+                                        handle,
+                                        sb,
+                                        (*frame.wrapping_offset(-(1 as isize))).bh,
+                                        EXT4_JTR_NONE as i32
+                                    )
+                                };
+                                if err != 0 {
+                                    brelse(bh2);
+                                    break '__slate_break_1;
+                                }
+                                unsafe {
+                                    memcpy(
+                                        (entries2 as *mut u8) as *mut (),
+                                        (entries.wrapping_offset(icount1 as isize) as *mut u8)
+                                            as *const (),
+                                        (icount2 as u64)
+                                            .wrapping_mul(core::mem::size_of::<dx_entry>() as u64),
+                                    )
+                                };
+                                dx_set_count(entries, icount1);
+                                dx_set_count(entries2, icount2);
+                                dx_set_limit(entries2, dx_node_limit(dir));
+                                // Which index block gets the new entry?
+                                if (unsafe {
+                                    at.offset_from(entries as *mut dx_entry) as i64
+                                }) >= (icount1 as i64) {
+                                    unsafe {
+                                        (*frame).at = entries2
+                                            .wrapping_offset(
+                                                (at.offset_from(entries as *mut dx_entry) as i64)
+                                                    .wrapping_sub(icount1 as i64) as isize,
+                                            );
+                                    }
+                                    entries = entries2;
+                                    unsafe {
+                                        (*frame).entries = entries2;
+                                        swap__2!((*frame).bh, bh2);
+                                    }
+                                }
+                                dx_insert_block(
+                                    frame.wrapping_offset(-(1 as isize)),
+                                    hash2,
+                                    newblock,
+                                );
+                                err = ext4_handle_dirty_dx_node(handle, dir, bh2);
+                                if err != 0 {
+                                    brelse(bh2);
+                                    break '__slate_break_1;
+                                }
+                                brelse(bh2);
+                                err = ext4_handle_dirty_dx_node(
+                                    handle,
+                                    dir,
+                                    unsafe { (*frame.wrapping_offset(-(1 as isize))).bh },
+                                );
+                                if err != 0 {
+                                    break '__slate_break_1;
+                                }
+                                err = ext4_handle_dirty_dx_node(
+                                    handle,
+                                    dir,
+                                    unsafe { (*frame).bh },
+                                );
+                                if restart || err != 0 {
+                                    break '__slate_break_1;
+                                }
+                            } else {
+                                let mut dxroot: *mut dx_root = core::ptr::null_mut();
+                                unsafe {
+                                    memcpy(
+                                        (entries2 as *mut u8) as *mut (),
+                                        (entries as *mut u8) as *const (),
+                                        (icount as u64)
+                                            .wrapping_mul(core::mem::size_of::<dx_entry>() as u64),
+                                    )
+                                };
+                                dx_set_limit(entries2, dx_node_limit(dir));
+                                // Set up root
+                                dx_set_count(entries, 1u32);
+                                dx_set_block(entries.wrapping_offset(0 as isize), newblock);
+                                dxroot = unsafe {
+                                    (*frames.0[0].bh).b_data as *mut dx_root
+                                };
+                                unsafe {
+                                    (*dxroot).info.indirect_levels = ((*dxroot).info.indirect_levels
+                                            as i32)
+                                        .wrapping_add(1) as u8;
+                                }
+                                err = ext4_handle_dirty_dx_node(
+                                    handle,
+                                    dir,
+                                    unsafe { (*frame).bh },
+                                );
+                                if err != 0 {
+                                    brelse(bh2);
+                                } else {
+                                    err = ext4_handle_dirty_dx_node(handle, dir, bh2);
+                                    brelse(bh2);
+                                    restart = true;
+                                }
+                                break '__slate_break_1;
+                            }
+                        }
+                        de = {
+                            let __t0 = unsafe {
+                                core::ptr::addr_of_mut!((*fname).hinfo)
+                            };
+                            do_split(handle, dir, &mut bh, frame, __t0)
+                        };
+                        if IS_ERR(de as *const ()) {
+                            err = PTR_ERR(de as *const ()) as i32;
+                            break '__slate_break_0;
+                        }
+                        err = add_dirent_to_buf(handle, fname, dir, inode, de, bh);
+                        break '__slate_break_0;
+                    }
+                }
+                unsafe {
+                    ext4_std_error__46!((*dir).i_sb, err);
+                } // this is a no-op if err == 0
+            }
+        }
+        brelse(bh);
+        dx_release(frames.0.as_mut_ptr());
+        // @restart is true means htree-path has been changed, we need to
+        // repeat dx_probe() to find out valid htree-path
+        if !(restart && err == 0) {
+            break;
+        }
+    }
+    err
 }
 
 /// ext4_generic_delete_entry deletes a directory entry by merging it
 /// with the previous entry
 #[unsafe(no_mangle)]
-extern "C" fn ext4_generic_delete_entry(dir: *mut inode, de_del: *mut ext4_dir_entry_2, bh: *mut buffer_head, entry_buf: *mut (), buf_size: i32, csum_size: i32) -> i32 {
-let mut de: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-let mut pde: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-let blocksize: u32 = (unsafe { (*(*dir).i_sb).s_blocksize }) as u32;
-let mut i: i32 = 0;
-pde = core::ptr::null_mut::<ext4_dir_entry_2>();
-de = entry_buf as *mut ext4_dir_entry_2;
-while i < buf_size.wrapping_sub(csum_size) {
-if ext4_check_dir_entry__14!(dir, de, bh, entry_buf, buf_size, i) != 0 {
-return 117i32.wrapping_neg();
-}
-if de == de_del {
-if !pde.is_null() {
-unsafe {
-(*pde).rec_len = ext4_rec_len_to_disk(ext4_rec_len_from_disk((*pde).rec_len, blocksize).wrapping_add(ext4_rec_len_from_disk((*de).rec_len, blocksize)), blocksize);
-}
-// wipe entire dir_entry
-unsafe { memset(de as *mut (), 0i32, ext4_rec_len_from_disk((*de).rec_len, blocksize) as u64) };
-} else {
-// wipe dir_entry excluding the rec_len field
-unsafe {
-(*de).inode = 0;
-}
-unsafe { memset(core::ptr::addr_of_mut!((*de).name_len) as *mut (), 0i32, (ext4_rec_len_from_disk((*de).rec_len, blocksize) as u64).wrapping_sub(offsetof__17!(ext4_dir_entry_2))) };
-}
-inode_inc_iversion(dir);
-return 0;
-}
-let __v0: u32 = ext4_rec_len_from_disk(unsafe { (*de).rec_len }, blocksize);
-i = (i as u32).wrapping_add(__v0) as i32;
-pde = de;
-de = ext4_next_entry(de, blocksize as u64);
-}
-2i32.wrapping_neg()
+extern "C" fn ext4_generic_delete_entry(
+    dir: *mut inode,
+    de_del: *mut ext4_dir_entry_2,
+    bh: *mut buffer_head,
+    entry_buf: *mut (),
+    buf_size: i32,
+    csum_size: i32,
+) -> i32 {
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut pde: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let blocksize: u32 = unsafe { (*(*dir).i_sb).s_blocksize as u32 };
+    let mut i: i32 = 0;
+    i = 0;
+    pde = core::ptr::null_mut::<ext4_dir_entry_2>();
+    de = entry_buf as *mut ext4_dir_entry_2;
+    while i < buf_size.wrapping_sub(csum_size) {
+        if ext4_check_dir_entry__3!(dir, de, bh, entry_buf, buf_size, i) != 0 {
+            return EFSCORRUPTED.wrapping_neg();
+        }
+        if de == de_del {
+            if !::slate_support::opaque_is_null(pde) {
+                unsafe {
+                    (*pde).rec_len = ext4_rec_len_to_disk(
+                        ext4_rec_len_from_disk((*pde).rec_len, blocksize)
+                            .wrapping_add(
+                                ext4_rec_len_from_disk((*de).rec_len, blocksize),
+                            ),
+                        blocksize,
+                    );
+                }
+                // wipe entire dir_entry
+                unsafe {
+                    memset(
+                        de as *mut (),
+                        0i32,
+                        ext4_rec_len_from_disk((*de).rec_len, blocksize) as u64,
+                    )
+                };
+            } else {
+                // wipe dir_entry excluding the rec_len field
+                unsafe {
+                    (*de).inode = 0;
+                }
+                unsafe {
+                    memset(
+                        core::ptr::addr_of_mut!((*de).name_len) as *mut (),
+                        0i32,
+                        (ext4_rec_len_from_disk((*de).rec_len, blocksize) as u64)
+                            .wrapping_sub(offsetof__19!(ext4_dir_entry_2)),
+                    )
+                };
+            }
+            inode_inc_iversion(dir);
+            return 0;
+        }
+        i = (i as u32)
+            .wrapping_add(ext4_rec_len_from_disk(unsafe { (*de).rec_len }, blocksize))
+            as i32;
+        pde = de;
+        de = ext4_next_entry(de, blocksize as u64);
+    }
+    ENOENT.wrapping_neg()
 }
 
-fn ext4_delete_entry(handle: *mut jbd2_journal_handle, dir: *mut inode, de_del: *mut ext4_dir_entry_2, bh: *mut buffer_head) -> i32 {
-let mut has_inline_data: i32 = unsafe { core::mem::zeroed() };
-let mut csum_size: i32 = unsafe { core::mem::zeroed() };
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-csum_size = 0;
-if ext4_has_inline_data(dir) != 0 {
-has_inline_data = 1;
-*__slate_slot_2 = ext4_delete_inline_entry(handle, dir, de_del, bh, core::ptr::addr_of_mut!(has_inline_data));
-if has_inline_data != 0 {
-return *__slate_slot_2;
-}
-}
-if ext4_has_feature_metadata_csum((*dir).i_sb) {
-csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
-}
-BUFFER_TRACE!();
-*__slate_slot_2 = ext4_journal_get_write_access__36!(handle, unsafe { (*dir).i_sb }, bh, 1i32);
-if unlikely__2!(*__slate_slot_2) == 0 {
-*__slate_slot_2 = ext4_generic_delete_entry(dir, de_del, bh, (*bh).b_data as *mut (), (*(*dir).i_sb).s_blocksize as i32, csum_size);
-if *__slate_slot_2 == 0 {
-BUFFER_TRACE!();
-*__slate_slot_2 = ext4_handle_dirty_dirblock(handle, dir, bh);
-if unlikely__2!(*__slate_slot_2) == 0 {
-return 0;
-}
-}
-}
-if *__slate_slot_2 != 2i32.wrapping_neg() {
-ext4_std_error__26!(unsafe { (*dir).i_sb }, *__slate_slot_2);
-}
-return *__slate_slot_2;
-}
+fn ext4_delete_entry(
+    handle: *mut jbd2_journal_handle,
+    dir: *mut inode,
+    de_del: *mut ext4_dir_entry_2,
+    bh: *mut buffer_head,
+) -> i32 {
+    let mut err: i32 = 0;
+    let mut csum_size: i32 = 0;
+    if ext4_has_inline_data(dir) != 0 {
+        let mut has_inline_data: i32 = 1;
+        err = unsafe {
+            ext4_delete_inline_entry(
+                handle,
+                dir,
+                de_del,
+                bh,
+                core::ptr::addr_of_mut!(has_inline_data),
+            )
+        };
+        if has_inline_data != 0 {
+            return err;
+        }
+    }
+    if ext4_has_feature_metadata_csum(unsafe { (*dir).i_sb }) {
+        csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
+    }
+    BUFFER_TRACE!();
+    err = unsafe {
+        ext4_journal_get_write_access__12!(handle, (*dir).i_sb, bh, EXT4_JTR_NONE as i32)
+    };
+    if unlikely__2!(err) == 0 {
+        err = unsafe {
+            ext4_generic_delete_entry(
+                dir,
+                de_del,
+                bh,
+                (*bh).b_data as *mut (),
+                (*(*dir).i_sb).s_blocksize as i32,
+                csum_size,
+            )
+        };
+        if err == 0 {
+            BUFFER_TRACE!();
+            err = ext4_handle_dirty_dirblock(handle, dir, bh);
+            if unlikely__2!(err) == 0 {
+                return 0;
+            }
+        }
+    }
+    if err != ENOENT.wrapping_neg() {
+        unsafe {
+            ext4_std_error__39!((*dir).i_sb, err);
+        }
+    }
+    err
 }
 
 /// Set directory link count to 1 if nlinks > EXT4_LINK_MAX, or if nlinks == 2
@@ -16596,44 +18864,51 @@ return *__slate_slot_2;
 /// for checking S_ISDIR(inode) (since the INODE_INDEX feature will not be set
 /// on regular files) and to avoid creating huge/slow non-HTREE directories.
 fn ext4_inc_count(inode: *mut inode) {
-unsafe { inc_nlink(inode) };
-if is_dx!(inode) && ((unsafe { (*inode).__slate_anon_12.i_nlink }) > 65000 || (unsafe { (*inode).__slate_anon_12.i_nlink }) == 2) {
-unsafe { set_nlink(inode, 1u32) };
-}
+    unsafe { inc_nlink(inode) };
+    let __v0: bool = ext4_has_feature_dir_index(unsafe { (*inode).i_sb })
+        && ext4_test_inode_flag(inode, EXT4_INODE_INDEX as i32) != 0;
+    if __v0
+        && ((unsafe { (*inode).__slate_anon_12.i_nlink }) > (EXT4_LINK_MAX as u32)
+            || (unsafe { (*inode).__slate_anon_12.i_nlink }) == 2) {
+        unsafe { set_nlink(inode, 1u32) };
+    }
 }
 
 /// If a directory had nlink == 1, then we should let it be 1. This indicates
 /// directory has >EXT4_LINK_MAX subdirs.
 fn ext4_dec_count(inode: *mut inode) {
-if !S_ISDIR!(unsafe { (*inode).i_mode }) || (unsafe { (*inode).__slate_anon_12.i_nlink }) > 2 {
-unsafe { drop_nlink(inode) };
-}
+    if !unsafe { S_ISDIR!((*inode).i_mode) }
+        || (unsafe { (*inode).__slate_anon_12.i_nlink }) > 2 {
+        unsafe { drop_nlink(inode) };
+    }
 }
 
 /// Add non-directory inode to a directory. On success, the inode reference is
 /// consumed by dentry is instantiation. This is also indicated by clearing of
 /// *inodep pointer. On failure, the caller is responsible for dropping the
 /// inode reference in the safe context.
-fn ext4_add_nondir(handle: *mut jbd2_journal_handle, dentry: *mut dentry, inodep: &mut *mut inode) -> i32 {
-let dir: *mut inode = d_inode((unsafe { (*dentry).d_parent }) as *const dentry);
-let inode: *mut inode = unsafe { *(inodep as *mut *mut inode) };
-let mut err: i32 = ext4_add_entry(handle, dentry, inode);
-if err == 0 {
-err = ext4_mark_inode_dirty__67!(handle, inode);
-if IS_DIRSYNC!(dir) {
-ext4_handle_sync(handle);
-}
-unsafe { d_instantiate_new(dentry, inode) };
-unsafe {
-*(inodep as *mut *mut inode) = core::ptr::null_mut::<inode>();
-}
-return err;
-}
-unsafe { drop_nlink(inode) };
-ext4_mark_inode_dirty__49!(handle, inode);
-unsafe { ext4_orphan_add(handle, inode) };
-unsafe { unlock_new_inode(inode) };
-err
+fn ext4_add_nondir(
+    handle: *mut jbd2_journal_handle,
+    dentry: *mut dentry,
+    inodep: &mut *mut inode,
+) -> i32 {
+    let dir: *mut inode = d_inode(unsafe { (*dentry).d_parent as *const dentry });
+    let inode: *mut inode = *inodep;
+    let mut err: i32 = ext4_add_entry(handle, dentry, inode);
+    if err == 0 {
+        err = ext4_mark_inode_dirty__59!(handle, inode);
+        if IS_DIRSYNC!(dir) {
+            ext4_handle_sync(handle);
+        }
+        unsafe { d_instantiate_new(dentry, inode) };
+        *inodep = core::ptr::null_mut::<inode>();
+        return err;
+    }
+    unsafe { drop_nlink(inode) };
+    ext4_mark_inode_dirty__31!(handle, inode);
+    unsafe { ext4_orphan_add(handle, inode) };
+    unsafe { unlock_new_inode(inode) };
+    err
 }
 
 /// By the time this is called, we already have created
@@ -16643,921 +18918,1133 @@ err
 /// If the create succeeds, we fill in the inode information
 /// with d_instantiate().
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_create")]
-extern "C" fn ext4_create(idmap: *mut mnt_idmap, dir: *mut inode, dentry: *mut dentry, mode: u16) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut retries: i32 = unsafe { core::mem::zeroed() };
-let mut credits: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(credits) as *mut i32;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut inode: core::mem::MaybeUninit<*mut inode> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut inode = core::ptr::addr_of_mut!(inode) as *mut *mut inode;
-let mut handle: core::mem::MaybeUninit<*mut jbd2_journal_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut jbd2_journal_handle = core::ptr::addr_of_mut!(handle) as *mut *mut jbd2_journal_handle;
-unsafe {
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-retries = 0;
-*__slate_slot_3 = dquot_initialize(dir);
-if *__slate_slot_3 != 0 {
-return *__slate_slot_3;
-} else {
-*__slate_slot_2 = EXT4_DATA_TRANS_BLOCKS!(unsafe { (*dir).i_sb }).wrapping_add(12).wrapping_add(3) as i32;
-loop {
-*__slate_slot_4 = ext4_new_inode_start_handle__6!(idmap, dir, mode, core::ptr::addr_of!((*dentry).__slate_anon_4.d_name), 0i32, 4i32, *__slate_slot_2);
-*__slate_slot_5 = ext4_journal_current_handle();
-*__slate_slot_3 = PTR_ERR(*__slate_slot_4 as *const ()) as i32;
-if !IS_ERR(*__slate_slot_4 as *const ()) {
-(*(*__slate_slot_4)).i_op = core::ptr::addr_of!(ext4_file_inode_operations);
-(*(*__slate_slot_4)).__slate_anon_43.i_fop = core::ptr::addr_of!(ext4_file_operations);
-ext4_set_aops(*__slate_slot_4);
-*__slate_slot_3 = ext4_add_nondir(*__slate_slot_5, dentry, &mut (*core::ptr::addr_of_mut!(*__slate_slot_4)));
-if *__slate_slot_3 == 0 {
-ext4_fc_track_create(*__slate_slot_5, dentry);
-}
-}
-if !(*__slate_slot_5).is_null() {
-ext4_journal_stop__21!(*__slate_slot_5);
-}
-if !IS_ERR_OR_NULL(*__slate_slot_4 as *const ()) {
-iput(*__slate_slot_4);
-}
-if *__slate_slot_3 == 28i32.wrapping_neg() {
-__v0 = ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries)) != 0;
-} else {
-__v0 = false;
-}
-if !__v0 {
-break;
-}
-}
-return *__slate_slot_3;
-}
-}
+extern "C" fn ext4_create(
+    idmap: *mut mnt_idmap,
+    dir: *mut inode,
+    dentry: *mut dentry,
+    mode: u16,
+) -> i32 {
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut();
+    let mut inode: *mut inode = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let mut credits: i32 = 0;
+    let mut retries: i32 = 0;
+    err = unsafe { dquot_initialize(dir) };
+    if err != 0 {
+        return err;
+    }
+    credits = unsafe {
+        EXT4_DATA_TRANS_BLOCKS!((*dir).i_sb)
+            .wrapping_add(EXT4_INDEX_EXTRA_TRANS_BLOCKS)
+            .wrapping_add(3) as i32
+    };
+    loop {
+        inode = unsafe {
+            ext4_new_inode_start_handle__4!(
+                idmap,
+                dir,
+                mode,
+                core::ptr::addr_of!((*dentry).__slate_anon_4.d_name),
+                0i32,
+                EXT4_HT_DIR,
+                credits
+            )
+        };
+        handle = ext4_journal_current_handle();
+        err = PTR_ERR(inode as *const ()) as i32;
+        if !IS_ERR(inode as *const ()) {
+            unsafe {
+                (*inode).i_op = core::ptr::addr_of!(ext4_file_inode_operations);
+                (*inode).__slate_anon_43.i_fop = core::ptr::addr_of!(ext4_file_operations);
+            }
+            unsafe { ext4_set_aops(inode) };
+            err = ext4_add_nondir(handle, dentry, &mut inode);
+            if err == 0 {
+                unsafe { ext4_fc_track_create(handle, dentry) };
+            }
+        }
+        if !::slate_support::opaque_is_null(handle) {
+            ext4_journal_stop__27!(handle);
+        }
+        if !IS_ERR_OR_NULL(inode as *const ()) {
+            unsafe { iput(inode) };
+        }
+        if !(err == ENOSPC.wrapping_neg()
+            && (unsafe {
+                ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries))
+            }) != 0) {
+            break;
+        }
+    }
+    err
 }
 
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_mknod")]
-extern "C" fn ext4_mknod(idmap: *mut mnt_idmap, dir: *mut inode, dentry: *mut dentry, mode: u16, rdev: u32) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut retries: i32 = unsafe { core::mem::zeroed() };
-let mut credits: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(credits) as *mut i32;
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut inode: core::mem::MaybeUninit<*mut inode> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut inode = core::ptr::addr_of_mut!(inode) as *mut *mut inode;
-let mut handle: core::mem::MaybeUninit<*mut jbd2_journal_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut jbd2_journal_handle = core::ptr::addr_of_mut!(handle) as *mut *mut jbd2_journal_handle;
-unsafe {
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-retries = 0;
-*__slate_slot_3 = dquot_initialize(dir);
-if *__slate_slot_3 != 0 {
-return *__slate_slot_3;
-} else {
-*__slate_slot_2 = EXT4_DATA_TRANS_BLOCKS!(unsafe { (*dir).i_sb }).wrapping_add(12).wrapping_add(3) as i32;
-loop {
-*__slate_slot_4 = ext4_new_inode_start_handle!(idmap, dir, mode, core::ptr::addr_of!((*dentry).__slate_anon_4.d_name), 0i32, 4i32, *__slate_slot_2);
-*__slate_slot_5 = ext4_journal_current_handle();
-*__slate_slot_3 = PTR_ERR(*__slate_slot_4 as *const ()) as i32;
-if !IS_ERR(*__slate_slot_4 as *const ()) {
-init_special_inode(*__slate_slot_4, (*(*__slate_slot_4)).i_mode, rdev);
-(*(*__slate_slot_4)).i_op = core::ptr::addr_of!(ext4_special_inode_operations.0);
-*__slate_slot_3 = ext4_add_nondir(*__slate_slot_5, dentry, &mut (*core::ptr::addr_of_mut!(*__slate_slot_4)));
-if *__slate_slot_3 == 0 {
-ext4_fc_track_create(*__slate_slot_5, dentry);
-}
-}
-if !(*__slate_slot_5).is_null() {
-ext4_journal_stop__60!(*__slate_slot_5);
-}
-if !IS_ERR_OR_NULL(*__slate_slot_4 as *const ()) {
-iput(*__slate_slot_4);
-}
-if *__slate_slot_3 == 28i32.wrapping_neg() {
-__v0 = ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries)) != 0;
-} else {
-__v0 = false;
-}
-if !__v0 {
-break;
-}
-}
-return *__slate_slot_3;
-}
-}
+extern "C" fn ext4_mknod(
+    idmap: *mut mnt_idmap,
+    dir: *mut inode,
+    dentry: *mut dentry,
+    mode: u16,
+    rdev: u32,
+) -> i32 {
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut();
+    let mut inode: *mut inode = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let mut credits: i32 = 0;
+    let mut retries: i32 = 0;
+    err = unsafe { dquot_initialize(dir) };
+    if err != 0 {
+        return err;
+    }
+    credits = unsafe {
+        EXT4_DATA_TRANS_BLOCKS!((*dir).i_sb)
+            .wrapping_add(EXT4_INDEX_EXTRA_TRANS_BLOCKS)
+            .wrapping_add(3) as i32
+    };
+    loop {
+        inode = unsafe {
+            ext4_new_inode_start_handle__3!(
+                idmap,
+                dir,
+                mode,
+                core::ptr::addr_of!((*dentry).__slate_anon_4.d_name),
+                0i32,
+                EXT4_HT_DIR,
+                credits
+            )
+        };
+        handle = ext4_journal_current_handle();
+        err = PTR_ERR(inode as *const ()) as i32;
+        if !IS_ERR(inode as *const ()) {
+            unsafe { init_special_inode(inode, (*inode).i_mode, rdev) };
+            unsafe {
+                (*inode).i_op = core::ptr::addr_of!(ext4_special_inode_operations.0);
+            }
+            err = ext4_add_nondir(handle, dentry, &mut inode);
+            if err == 0 {
+                unsafe { ext4_fc_track_create(handle, dentry) };
+            }
+        }
+        if !::slate_support::opaque_is_null(handle) {
+            ext4_journal_stop__47!(handle);
+        }
+        if !IS_ERR_OR_NULL(inode as *const ()) {
+            unsafe { iput(inode) };
+        }
+        if !(err == ENOSPC.wrapping_neg()
+            && (unsafe {
+                ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries))
+            }) != 0) {
+            break;
+        }
+    }
+    err
 }
 
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_tmpfile")]
-extern "C" fn ext4_tmpfile(idmap: *mut mnt_idmap, dir: *mut inode, file: *mut file, mode: u16) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut retries: i32 = unsafe { core::mem::zeroed() };
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut inode: core::mem::MaybeUninit<*mut inode> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut inode = core::ptr::addr_of_mut!(inode) as *mut *mut inode;
-let mut handle: core::mem::MaybeUninit<*mut jbd2_journal_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut *mut jbd2_journal_handle = core::ptr::addr_of_mut!(handle) as *mut *mut jbd2_journal_handle;
-unsafe {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-retries = 0;
-*__slate_slot_2 = dquot_initialize(dir);
-if *__slate_slot_2 != 0 {
-return *__slate_slot_2;
-} else {
-loop {
-*__slate_slot_3 = ext4_new_inode_start_handle__4!(idmap, dir, mode, 0i32, 4i32, (EXT4_MAXQUOTAS_TRANS_BLOCKS!(unsafe { (*dir).i_sb }).wrapping_add(4) as u32).wrapping_add(6));
-*__slate_slot_4 = ext4_journal_current_handle();
-*__slate_slot_2 = PTR_ERR(*__slate_slot_3 as *const ()) as i32;
-if !IS_ERR(*__slate_slot_3 as *const ()) {
-(*(*__slate_slot_3)).i_op = core::ptr::addr_of!(ext4_file_inode_operations);
-(*(*__slate_slot_3)).__slate_anon_43.i_fop = core::ptr::addr_of!(ext4_file_operations);
-ext4_set_aops(*__slate_slot_3);
-d_tmpfile(file, *__slate_slot_3);
-*__slate_slot_2 = ext4_orphan_add(*__slate_slot_4, *__slate_slot_3);
-if *__slate_slot_2 != 0 {
-ext4_journal_stop__15!(*__slate_slot_4);
-unlock_new_inode(*__slate_slot_3);
-return *__slate_slot_2;
-} else {
-mark_inode_dirty(*__slate_slot_3);
-unlock_new_inode(*__slate_slot_3);
-}
-}
-if !(*__slate_slot_4).is_null() {
-ext4_journal_stop__64!(*__slate_slot_4);
-}
-if *__slate_slot_2 == 28i32.wrapping_neg() {
-__v0 = ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries)) != 0;
-} else {
-__v0 = false;
-}
-if !__v0 {
-break;
-}
-}
-return finish_open_simple(file, *__slate_slot_2);
-}
-}
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn ext4_init_dirblock(handle: *mut jbd2_journal_handle, inode: *mut inode, bh: *mut buffer_head, parent_ino: u32, inline_buf: *mut (), inline_size: i32) -> i32 {
-let mut de: *mut ext4_dir_entry_2 = (unsafe { (*bh).b_data }) as *mut ext4_dir_entry_2;
-let blocksize: u64 = unsafe { (*bh).b_size };
-let mut csum_size: i32 = 0;
-let mut header_size: i32 = 0;
-if ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
-csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
-}
-unsafe {
-(*de).inode = (*inode).i_ino as u32;
-}
-unsafe {
-(*de).name_len = 1;
-}
-unsafe {
-(*de).rec_len = ext4_rec_len_to_disk(ext4_dir_rec_len((*de).name_len, core::ptr::null::<inode>()), blocksize as u32);
-}
-unsafe { memcpy(((*de).name.as_mut_ptr() as *mut u8) as *mut (), b".\0".as_ptr() as *const (), 2u64) };
-ext4_set_de_type(unsafe { (*inode).i_sb }, de, 16384u16);
-de = ext4_next_entry(de, blocksize);
-unsafe {
-(*de).inode = parent_ino;
-}
-unsafe {
-(*de).name_len = 2;
-}
-unsafe { memcpy(((*de).name.as_mut_ptr() as *mut u8) as *mut (), b"..\0".as_ptr() as *const (), 3u64) };
-ext4_set_de_type(unsafe { (*inode).i_sb }, de, 16384u16);
-if !inline_buf.is_null() {
-unsafe {
-(*de).rec_len = ext4_rec_len_to_disk(ext4_dir_rec_len((*de).name_len, core::ptr::null::<inode>()), blocksize as u32);
-}
-de = ext4_next_entry(de, blocksize);
-header_size = ((unsafe { (de as *mut u8).offset_from((*bh).b_data as *mut u8) }) as i64) as i32;
-unsafe { memcpy(de as *mut (), inline_buf as *const (), inline_size as u64) };
-unsafe { ext4_update_final_de((*bh).b_data as *mut (), inline_size.wrapping_add(header_size), blocksize.wrapping_sub(csum_size as u64) as i32) };
-} else {
-unsafe {
-(*de).rec_len = ext4_rec_len_to_disk(blocksize.wrapping_sub((csum_size as u32).wrapping_add(ext4_dir_rec_len(1u8, core::ptr::null::<inode>())) as u64) as u32, blocksize as u32);
-}
-}
-if csum_size != 0 {
-ext4_initialize_dirent_tail(bh, blocksize as u32);
-}
-BUFFER_TRACE!();
-set_buffer_uptodate(bh);
-set_buffer_verified(bh);
-ext4_handle_dirty_dirblock(handle, inode, bh)
+extern "C" fn ext4_tmpfile(
+    idmap: *mut mnt_idmap,
+    dir: *mut inode,
+    file: *mut file,
+    mode: u16,
+) -> i32 {
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut();
+    let mut inode: *mut inode = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let mut retries: i32 = 0;
+    err = unsafe { dquot_initialize(dir) };
+    if err != 0 {
+        return err;
+    }
+    loop {
+        inode = unsafe {
+            ext4_new_inode_start_handle__5!(
+                idmap,
+                dir,
+                mode,
+                0i32,
+                EXT4_HT_DIR,
+                (EXT4_MAXQUOTAS_TRANS_BLOCKS!((*dir).i_sb).wrapping_add(4) as u32)
+                    .wrapping_add(EXT4_XATTR_TRANS_BLOCKS)
+            )
+        };
+        handle = ext4_journal_current_handle();
+        err = PTR_ERR(inode as *const ()) as i32;
+        if !IS_ERR(inode as *const ()) {
+            unsafe {
+                (*inode).i_op = core::ptr::addr_of!(ext4_file_inode_operations);
+                (*inode).__slate_anon_43.i_fop = core::ptr::addr_of!(ext4_file_operations);
+            }
+            unsafe { ext4_set_aops(inode) };
+            unsafe { d_tmpfile(file, inode) };
+            err = unsafe { ext4_orphan_add(handle, inode) };
+            if err != 0 {
+                ext4_journal_stop__20!(handle);
+                unsafe { unlock_new_inode(inode) };
+                return err;
+            }
+            mark_inode_dirty(inode);
+            unsafe { unlock_new_inode(inode) };
+        }
+        if !::slate_support::opaque_is_null(handle) {
+            ext4_journal_stop__56!(handle);
+        }
+        if !(err == ENOSPC.wrapping_neg()
+            && (unsafe {
+                ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries))
+            }) != 0) {
+            break;
+        }
+    }
+    finish_open_simple(file, err)
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn ext4_init_new_dir(handle: *mut jbd2_journal_handle, dir: *mut inode, inode: *mut inode) -> i32 {
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut block: u32 = unsafe { core::mem::zeroed() };
-let mut dir_block: *mut buffer_head = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-dir_block = core::ptr::null_mut::<buffer_head>();
-block = 0;
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if ext4_test_inode_state(inode, 6i32) != 0 {
-*__slate_slot_0 = ext4_try_create_inline_dir(handle, dir, inode);
-if *__slate_slot_0 < 0 && *__slate_slot_0 != 28i32.wrapping_neg() {
-break '__join_0;
-} else {
-if *__slate_slot_0 == 0 {
-break '__join_0;
+extern "C" fn ext4_init_dirblock(
+    handle: *mut jbd2_journal_handle,
+    inode: *mut inode,
+    bh: *mut buffer_head,
+    parent_ino: u32,
+    inline_buf: *mut (),
+    inline_size: i32,
+) -> i32 {
+    let mut de: *mut ext4_dir_entry_2 = unsafe { (*bh).b_data as *mut ext4_dir_entry_2 };
+    let blocksize: u64 = unsafe { (*bh).b_size };
+    let mut csum_size: i32 = 0;
+    let mut header_size: i32 = 0;
+    if ext4_has_feature_metadata_csum(unsafe { (*inode).i_sb }) {
+        csum_size = core::mem::size_of::<ext4_dir_entry_tail>() as i32;
+    }
+    unsafe {
+        (*de).inode = (*inode).i_ino as u32;
+        (*de).name_len = 1;
+        (*de).rec_len = ext4_rec_len_to_disk(
+            ext4_dir_rec_len((*de).name_len, core::ptr::null::<inode>()),
+            blocksize as u32,
+        );
+    }
+    unsafe {
+        memcpy((*de).name.as_mut_ptr() as *mut (), b".\0".as_ptr() as *const (), 2u64)
+    };
+    ext4_set_de_type(unsafe { (*inode).i_sb }, de, S_IFDIR as u16);
+    de = ext4_next_entry(de, blocksize);
+    unsafe {
+        (*de).inode = (parent_ino as u32) as u32;
+        (*de).name_len = 2;
+    }
+    unsafe {
+        memcpy((*de).name.as_mut_ptr() as *mut (), b"..\0".as_ptr() as *const (), 3u64)
+    };
+    ext4_set_de_type(unsafe { (*inode).i_sb }, de, S_IFDIR as u16);
+    if !::slate_support::opaque_is_null(inline_buf) {
+        unsafe {
+            (*de).rec_len = ext4_rec_len_to_disk(
+                ext4_dir_rec_len((*de).name_len, core::ptr::null::<inode>()),
+                blocksize as u32,
+            );
+        }
+        de = ext4_next_entry(de, blocksize);
+        header_size = unsafe {
+            ((de as *mut u8).offset_from((*bh).b_data as *mut u8) as i64) as i32
+        };
+        unsafe { memcpy(de as *mut (), inline_buf as *const (), inline_size as u64) };
+        unsafe {
+            ext4_update_final_de(
+                (*bh).b_data as *mut (),
+                inline_size.wrapping_add(header_size),
+                blocksize.wrapping_sub(csum_size as u64) as i32,
+            )
+        };
+    } else {
+        unsafe {
+            (*de).rec_len = ext4_rec_len_to_disk(
+                blocksize
+                    .wrapping_sub(
+                        (csum_size as u32)
+                            .wrapping_add(
+                                ext4_dir_rec_len(1u8, core::ptr::null::<inode>()),
+                            ) as u64,
+                    ) as u32,
+                blocksize as u32,
+            );
+        }
+    }
+    if csum_size != 0 {
+        ext4_initialize_dirent_tail(bh, blocksize as u32);
+    }
+    BUFFER_TRACE!();
+    set_buffer_uptodate(bh);
+    set_buffer_verified(bh);
+    ext4_handle_dirty_dirblock(handle, inode, bh)
 }
-}
-}
-set_nlink(inode, 2u32);
-(*inode).i_size = 0;
-dir_block = ext4_append(handle, inode, &mut (*core::ptr::addr_of_mut!(block)));
-if IS_ERR(dir_block as *const ()) {
-return PTR_ERR(dir_block as *const ()) as i32;
-} else {
-*__slate_slot_0 = ext4_init_dirblock(handle, inode, dir_block, (*dir).i_ino as u32, core::ptr::null_mut::<()>(), 0i32);
-}
-}
-brelse(dir_block);
-return *__slate_slot_0;
-}
+
+#[unsafe(no_mangle)]
+extern "C" fn ext4_init_new_dir(
+    handle: *mut jbd2_journal_handle,
+    dir: *mut inode,
+    inode: *mut inode,
+) -> i32 {
+    let mut dir_block: *mut buffer_head = core::ptr::null_mut::<buffer_head>();
+    let mut block: u32 = 0;
+    let mut err: i32 = 0;
+    '__slate_break_0: {
+        if ext4_test_inode_state(inode, EXT4_STATE_MAY_INLINE_DATA as i32) != 0 {
+            err = unsafe { ext4_try_create_inline_dir(handle, dir, inode) };
+            if err < 0 && err != ENOSPC.wrapping_neg() {
+                break '__slate_break_0;
+            }
+            if err == 0 {
+                break '__slate_break_0;
+            }
+        }
+        unsafe { set_nlink(inode, 2u32) };
+        unsafe {
+            (*inode).i_size = 0;
+        }
+        dir_block = ext4_append(handle, inode, &mut block);
+        if IS_ERR(dir_block as *const ()) {
+            return PTR_ERR(dir_block as *const ()) as i32;
+        }
+        err = ext4_init_dirblock(
+            handle,
+            inode,
+            dir_block,
+            unsafe { (*dir).i_ino as u32 },
+            core::ptr::null_mut::<()>(),
+            0i32,
+        );
+    }
+    brelse(dir_block);
+    err
 }
 
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_mkdir")]
-extern "C" fn ext4_mkdir(idmap: *mut mnt_idmap, dir: *mut inode, dentry: *mut dentry, mode: u16) -> *mut dentry {
-let mut __v0: *mut () = unsafe { core::mem::zeroed() };
-let mut __v1: bool = unsafe { core::mem::zeroed() };
-let mut retries: i32 = unsafe { core::mem::zeroed() };
-let mut credits: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut i32 = core::ptr::addr_of_mut!(credits) as *mut i32;
-let mut err2: i32 = unsafe { core::mem::zeroed() };
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut inode: core::mem::MaybeUninit<*mut inode> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut inode = core::ptr::addr_of_mut!(inode) as *mut *mut inode;
-let mut handle: core::mem::MaybeUninit<*mut jbd2_journal_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut jbd2_journal_handle = core::ptr::addr_of_mut!(handle) as *mut *mut jbd2_journal_handle;
-unsafe {
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-err2 = 0;
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-retries = 0;
-if EXT4_DIR_LINK_MAX!(dir) != 0 {
-return ERR_PTR(31i32.wrapping_neg() as i64) as *mut dentry;
-} else {
-*__slate_slot_5 = dquot_initialize(dir);
-if *__slate_slot_5 != 0 {
-return ERR_PTR(*__slate_slot_5 as i64) as *mut dentry;
-} else {
-*__slate_slot_3 = EXT4_DATA_TRANS_BLOCKS!(unsafe { (*dir).i_sb }).wrapping_add(12).wrapping_add(3) as i32;
-loop {
-'__join_7: {
-'__join_9: {
-*__slate_slot_6 = ext4_new_inode_start_handle__3!(idmap, dir, mode, core::ptr::addr_of!((*dentry).__slate_anon_4.d_name), 0i32, 4i32, *__slate_slot_3);
-*__slate_slot_7 = ext4_journal_current_handle();
-*__slate_slot_5 = PTR_ERR(*__slate_slot_6 as *const ()) as i32;
-if !IS_ERR(*__slate_slot_6 as *const ()) {
-(*(*__slate_slot_6)).i_op = core::ptr::addr_of!(ext4_dir_inode_operations.0);
-(*(*__slate_slot_6)).__slate_anon_43.i_fop = core::ptr::addr_of!(ext4_dir_operations);
-*__slate_slot_5 = ext4_init_new_dir(*__slate_slot_7, dir, *__slate_slot_6);
-if *__slate_slot_5 == 0 {
-*__slate_slot_5 = ext4_mark_inode_dirty__17!(*__slate_slot_7, *__slate_slot_6);
-if *__slate_slot_5 == 0 {
-*__slate_slot_5 = ext4_add_entry(*__slate_slot_7, dentry, *__slate_slot_6);
-}
-if *__slate_slot_5 == 0 {
-ext4_inc_count(dir);
-ext4_update_dx_flag(dir);
-*__slate_slot_5 = ext4_mark_inode_dirty__13!(*__slate_slot_7, dir);
-if *__slate_slot_5 == 0 {
-d_instantiate_new(dentry, *__slate_slot_6);
-ext4_fc_track_create(*__slate_slot_7, dentry);
-if IS_DIRSYNC!(dir) {
-ext4_handle_sync(*__slate_slot_7);
-break '__join_9;
-} else {
-break '__join_9;
-}
-}
-}
-}
-clear_nlink(*__slate_slot_6);
-ext4_orphan_add(*__slate_slot_7, *__slate_slot_6);
-unlock_new_inode(*__slate_slot_6);
-err2 = ext4_mark_inode_dirty__34!(*__slate_slot_7, *__slate_slot_6);
-if unlikely__2!(err2) != 0 {
-*__slate_slot_5 = err2;
-}
-ext4_journal_stop__7!(*__slate_slot_7);
-iput(*__slate_slot_6);
-break '__join_7;
-}
-}
-if !(*__slate_slot_7).is_null() {
-ext4_journal_stop__30!(*__slate_slot_7);
-}
-}
-if *__slate_slot_5 == 28i32.wrapping_neg() {
-__v1 = ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries)) != 0;
-} else {
-__v1 = false;
-}
-if !__v1 {
-break;
-}
-}
-if *__slate_slot_5 != 0 {
-__v0 = ERR_PTR(*__slate_slot_5 as i64);
-} else {
-__v0 = core::ptr::null_mut::<()>();
-}
-return __v0 as *mut dentry;
-}
-}
-}
+extern "C" fn ext4_mkdir(
+    idmap: *mut mnt_idmap,
+    dir: *mut inode,
+    dentry: *mut dentry,
+    mode: u16,
+) -> *mut dentry {
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut();
+    let mut inode: *mut inode = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let mut err2: i32 = 0;
+    let mut credits: i32 = 0;
+    let mut retries: i32 = 0;
+    if EXT4_DIR_LINK_MAX!(dir) != 0 {
+        return ERR_PTR(EMLINK.wrapping_neg() as i64) as *mut dentry;
+    }
+    err = unsafe { dquot_initialize(dir) };
+    if err != 0 {
+        return ERR_PTR(err as i64) as *mut dentry;
+    }
+    credits = unsafe {
+        EXT4_DATA_TRANS_BLOCKS!((*dir).i_sb)
+            .wrapping_add(EXT4_INDEX_EXTRA_TRANS_BLOCKS)
+            .wrapping_add(3) as i32
+    };
+    loop {
+        inode = unsafe {
+            ext4_new_inode_start_handle__6!(
+                idmap,
+                dir,
+                mode,
+                core::ptr::addr_of!((*dentry).__slate_anon_4.d_name),
+                0i32,
+                EXT4_HT_DIR,
+                credits
+            )
+        };
+        handle = ext4_journal_current_handle();
+        err = PTR_ERR(inode as *const ()) as i32;
+        '__slate_break_3: {
+            if !IS_ERR(inode as *const ()) {
+                unsafe {
+                    (*inode).i_op = core::ptr::addr_of!(ext4_dir_inode_operations.0);
+                    (*inode).__slate_anon_43.i_fop = core::ptr::addr_of!(ext4_dir_operations);
+                }
+                err = ext4_init_new_dir(handle, dir, inode);
+                if err != 0 {
+                    unsafe { clear_nlink(inode) };
+                    unsafe { ext4_orphan_add(handle, inode) };
+                    unsafe { unlock_new_inode(inode) };
+                    err2 = ext4_mark_inode_dirty!(handle, inode);
+                    if unlikely__2!(err2) != 0 {
+                        err = err2;
+                        ext4_journal_stop!(handle);
+                        unsafe { iput(inode) };
+                        break '__slate_break_3;
+                    } else {
+                        ext4_journal_stop!(handle);
+                        unsafe { iput(inode) };
+                        break '__slate_break_3;
+                    }
+                } else {
+                    err = ext4_mark_inode_dirty__34!(handle, inode);
+                    if err == 0 {
+                        err = ext4_add_entry(handle, dentry, inode);
+                    }
+                    if err != 0 {
+                        unsafe { clear_nlink(inode) };
+                        unsafe { ext4_orphan_add(handle, inode) };
+                        unsafe { unlock_new_inode(inode) };
+                        err2 = ext4_mark_inode_dirty!(handle, inode);
+                        if unlikely__2!(err2) != 0 {
+                            err = err2;
+                            ext4_journal_stop!(handle);
+                            unsafe { iput(inode) };
+                            break '__slate_break_3;
+                        } else {
+                            ext4_journal_stop!(handle);
+                            unsafe { iput(inode) };
+                            break '__slate_break_3;
+                        }
+                    } else {
+                        ext4_inc_count(dir);
+                        ext4_update_dx_flag(dir);
+                        err = ext4_mark_inode_dirty__56!(handle, dir);
+                        if err != 0 {
+                            unsafe { clear_nlink(inode) };
+                            unsafe { ext4_orphan_add(handle, inode) };
+                            unsafe { unlock_new_inode(inode) };
+                            err2 = ext4_mark_inode_dirty!(handle, inode);
+                            if unlikely__2!(err2) != 0 {
+                                err = err2;
+                                ext4_journal_stop!(handle);
+                                unsafe { iput(inode) };
+                                break '__slate_break_3;
+                            } else {
+                                ext4_journal_stop!(handle);
+                                unsafe { iput(inode) };
+                                break '__slate_break_3;
+                            }
+                        }
+                    }
+                }
+                unsafe { d_instantiate_new(dentry, inode) };
+                unsafe { ext4_fc_track_create(handle, dentry) };
+                if IS_DIRSYNC!(dir) {
+                    ext4_handle_sync(handle);
+                }
+            }
+            if !::slate_support::opaque_is_null(handle) {
+                ext4_journal_stop__78!(handle);
+            }
+        }
+        if err == ENOSPC.wrapping_neg()
+            && (unsafe {
+                ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries))
+            }) != 0 {
+            continue;
+        }
+        break;
+    }
+    (if err != 0 { ERR_PTR(err as i64) } else { core::ptr::null_mut::<()>() })
+        as *mut dentry
 }
 
 /// routine to check that the specified directory is empty (for rmdir)
 #[unsafe(no_mangle)]
 extern "C" fn ext4_empty_dir(inode: *mut inode) -> bool {
-let mut offset: u32 = 0;
-let mut bh: *mut buffer_head = unsafe { core::mem::zeroed() };
-let mut de: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-if ext4_has_inline_data(inode) != 0 {
-let mut has_inline_data: i32 = 1;
-let ret: i32 = (unsafe { empty_inline_dir(inode, core::ptr::addr_of_mut!(has_inline_data)) }) as i32;
-if has_inline_data != 0 {
-return ret != 0;
-}
-}
-let sb: *mut super_block = unsafe { (*inode).i_sb };
-if (unsafe { (*inode).i_size }) < (ext4_dir_rec_len(1u8, core::ptr::null::<inode>()).wrapping_add(ext4_dir_rec_len(2u8, core::ptr::null::<inode>())) as i64) {
-unsafe { __ext4_error_inode(inode, c"ext4_empty_dir".as_ptr() as *const u8, 3084u32, 0u64, 0i32, c"invalid size".as_ptr() as *const u8) };
-return false;
-}
-bh = ext4_read_dirblock!(inode, 0i32, 0i32);
-if IS_ERR(bh as *const ()) {
-return false;
-}
-de = (unsafe { (*bh).b_data }) as *mut ext4_dir_entry_2;
-if ext4_check_dir_entry__2!(inode, de, bh, unsafe { (*bh).b_data }, unsafe { (*bh).b_size }, 0i32) != 0 || ((unsafe { (*de).inode }) as u64) != unsafe { (*inode).i_ino } || ((unsafe { (*de).name_len }) as i32) != 1 || ((unsafe { *((*de).name.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) != 46 {
-unsafe { __ext4_warning_inode(inode as *const inode, c"ext4_empty_dir".as_ptr() as *const u8, 3096u32, c"directory missing '.'".as_ptr() as *const u8) };
-brelse(bh);
-return false;
-}
-offset = ext4_rec_len_from_disk(unsafe { (*de).rec_len }, (unsafe { (*sb).s_blocksize }) as u32);
-de = ext4_next_entry(de, unsafe { (*sb).s_blocksize });
-if ext4_check_dir_entry!(inode, de, bh, unsafe { (*bh).b_data }, unsafe { (*bh).b_size }, offset) != 0 || (unsafe { (*de).inode }) == 0 || ((unsafe { (*de).name_len }) as i32) != 2 || ((unsafe { *((*de).name.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) != 46 || ((unsafe { *((*de).name.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as i32) != 46 {
-unsafe { __ext4_warning_inode(inode as *const inode, c"ext4_empty_dir".as_ptr() as *const u8, 3106u32, c"directory missing '..'".as_ptr() as *const u8) };
-brelse(bh);
-return false;
-}
-let __v0: u32 = ext4_rec_len_from_disk(unsafe { (*de).rec_len }, (unsafe { (*sb).s_blocksize }) as u32);
-offset = offset.wrapping_add(__v0);
-while (offset as i64) < unsafe { (*inode).i_size } {
-'__slate_continue_5: {
-if (offset as u64) & unsafe { (*sb).s_blocksize }.wrapping_sub(1) == 0 {
-let mut lblock: u32 = 0;
-brelse(bh);
-lblock = offset >> (EXT4_BLOCK_SIZE_BITS!(sb) as i32);
-bh = ext4_read_dirblock__3!(inode, lblock, 0i32);
-if bh.is_null() {
-offset = (offset as u64).wrapping_add(unsafe { (*sb).s_blocksize }) as u32;
-break '__slate_continue_5;
-}
-if IS_ERR(bh as *const ()) {
-return false;
-}
-}
-de = unsafe { (*bh).b_data }.wrapping_offset(((offset as u64) & unsafe { (*sb).s_blocksize }.wrapping_sub(1)) as isize) as *mut ext4_dir_entry_2;
-if ext4_check_dir_entry__3!(inode, de, bh, unsafe { (*bh).b_data }, unsafe { (*bh).b_size }, offset) != 0 || (unsafe { (*de).inode }) != 0 {
-brelse(bh);
-return false;
-}
-let __v6: u32 = ext4_rec_len_from_disk(unsafe { (*de).rec_len }, (unsafe { (*sb).s_blocksize }) as u32);
-offset = offset.wrapping_add(__v6);
-}
-}
-brelse(bh);
-true
+    let mut offset: u32 = 0;
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+    let mut sb: *mut super_block = core::ptr::null_mut();
+    if ext4_has_inline_data(inode) != 0 {
+        let mut has_inline_data: i32 = 1;
+        let mut ret: bool = false;
+        ret = unsafe {
+            empty_inline_dir(inode, core::ptr::addr_of_mut!(has_inline_data))
+        };
+        if has_inline_data != 0 {
+            return ret;
+        }
+    }
+    sb = unsafe { (*inode).i_sb };
+    if (unsafe { (*inode).i_size })
+        < (ext4_dir_rec_len(1u8, core::ptr::null::<inode>())
+            .wrapping_add(ext4_dir_rec_len(2u8, core::ptr::null::<inode>())) as i64) {
+        EXT4_ERROR_INODE__60!(inode, c"invalid size".as_ptr() as *mut u8);
+        return false;
+    }
+    bh = ext4_read_dirblock__3!(inode, 0i32, EITHER as i32);
+    if IS_ERR(bh as *const ()) {
+        return false;
+    }
+    de = unsafe { (*bh).b_data as *mut ext4_dir_entry_2 };
+    if (unsafe {
+        ext4_check_dir_entry!(inode, de, bh, (*bh).b_data, (*bh).b_size, 0i32)
+    }) != 0 || unsafe { (((*de).inode as u32) as u64) != (*inode).i_ino }
+        || (unsafe { (*de).name_len as i32 }) != 1
+        || (unsafe { *(*de).name.as_mut_ptr().wrapping_offset(0 as isize) as i32 })
+            != (b'.' as i32) {
+        ext4_warning_inode__26!(inode, c"directory missing '.'".as_ptr() as *mut u8);
+        brelse(bh);
+        return false;
+    }
+    offset = unsafe { ext4_rec_len_from_disk((*de).rec_len, (*sb).s_blocksize as u32) };
+    de = ext4_next_entry(de, unsafe { (*sb).s_blocksize });
+    if (unsafe {
+        ext4_check_dir_entry__2!(inode, de, bh, (*bh).b_data, (*bh).b_size, offset)
+    }) != 0 || (unsafe { (*de).inode as u32 }) == 0
+        || (unsafe { (*de).name_len as i32 }) != 2
+        || (unsafe { *(*de).name.as_mut_ptr().wrapping_offset(0 as isize) as i32 })
+            != (b'.' as i32)
+        || (unsafe { *(*de).name.as_mut_ptr().wrapping_offset(1 as isize) as i32 })
+            != (b'.' as i32) {
+        ext4_warning_inode__5!(inode, c"directory missing '..'".as_ptr() as *mut u8);
+        brelse(bh);
+        return false;
+    }
+    offset = offset
+        .wrapping_add(
+            unsafe { ext4_rec_len_from_disk((*de).rec_len, (*sb).s_blocksize as u32) },
+        );
+    while (offset as i64) < unsafe { (*inode).i_size } {
+        if (offset as u64) & unsafe { (*sb).s_blocksize.wrapping_sub(1) } == 0 {
+            let mut lblock: u32 = 0;
+            brelse(bh);
+            lblock = offset >> (EXT4_BLOCK_SIZE_BITS!(sb) as i32);
+            bh = ext4_read_dirblock__5!(inode, lblock, EITHER as i32);
+            if ::slate_support::opaque_is_null(bh) {
+                offset = (offset as u64).wrapping_add(unsafe { (*sb).s_blocksize })
+                    as u32;
+                continue;
+            }
+            if IS_ERR(bh as *const ()) {
+                return false;
+            }
+        }
+        de = unsafe {
+            (*bh).b_data
+                .wrapping_offset(
+                    ((offset as u64) & (*sb).s_blocksize.wrapping_sub(1)) as isize,
+                ) as *mut ext4_dir_entry_2
+        };
+        if (unsafe {
+            ext4_check_dir_entry__14!(inode, de, bh, (*bh).b_data, (*bh).b_size, offset)
+        }) != 0 || (unsafe { (*de).inode as u32 }) != 0 {
+            brelse(bh);
+            return false;
+        }
+        offset = offset
+            .wrapping_add(
+                unsafe {
+                    ext4_rec_len_from_disk((*de).rec_len, (*sb).s_blocksize as u32)
+                },
+            );
+    }
+    brelse(bh);
+    true
 }
 
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_rmdir")]
 extern "C" fn ext4_rmdir(dir: *mut inode, dentry: *mut dentry) -> i32 {
-let mut handle: *mut jbd2_journal_handle = unsafe { core::mem::zeroed() };
-let mut de: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-let mut bh: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh) as *mut *mut buffer_head;
-let mut inode: core::mem::MaybeUninit<*mut inode> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut inode = core::ptr::addr_of_mut!(inode) as *mut *mut inode;
-let mut retval: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(retval) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-de = core::ptr::null_mut::<ext4_dir_entry_2>();
-handle = core::ptr::null_mut::<jbd2_journal_handle>();
-*__slate_slot_4 = ext4_emergency_state((*dir).i_sb);
-if unlikely__2!(*__slate_slot_4) != 0 {
-return *__slate_slot_4;
-} else {
-// Initialize quotas before so that eventual writes go in
-// separate transaction
-*__slate_slot_4 = dquot_initialize(dir);
-if *__slate_slot_4 != 0 {
-return *__slate_slot_4;
-} else {
-*__slate_slot_4 = dquot_initialize(d_inode(dentry as *const dentry));
-if *__slate_slot_4 != 0 {
-return *__slate_slot_4;
-} else {
-*__slate_slot_4 = 2i32.wrapping_neg();
-*__slate_slot_2 = ext4_find_entry(dir, core::ptr::addr_of!((*dentry).__slate_anon_4.d_name), core::ptr::addr_of_mut!(de), core::ptr::null_mut::<i32>());
-if IS_ERR(*__slate_slot_2 as *const ()) {
-return PTR_ERR(*__slate_slot_2 as *const ()) as i32;
-} else {
-if !(*__slate_slot_2).is_null() {
-*__slate_slot_3 = d_inode(dentry as *const dentry);
-*__slate_slot_4 = 117i32.wrapping_neg();
-if ((*de).inode as u64) == (*(*__slate_slot_3)).i_ino {
-*__slate_slot_4 = 39i32.wrapping_neg();
-if ext4_empty_dir(*__slate_slot_3) {
-handle = ext4_journal_start__43!(dir, 4i32, EXT4_DATA_TRANS_BLOCKS!(unsafe { (*dir).i_sb }));
-if IS_ERR(handle as *const ()) {
-*__slate_slot_4 = PTR_ERR(handle as *const ()) as i32;
-handle = core::ptr::null_mut::<jbd2_journal_handle>();
-} else {
-if IS_DIRSYNC!(dir) {
-ext4_handle_sync(handle);
-}
-*__slate_slot_4 = ext4_delete_entry(handle, dir, de, *__slate_slot_2);
-if *__slate_slot_4 == 0 {
-if !EXT4_DIR_LINK_EMPTY!(*__slate_slot_3) {
-__ext4_warning_inode(*__slate_slot_3 as *const inode, c"ext4_rmdir".as_ptr() as *const u8, 3194u32, c"empty directory '%.*s' has too many links (%u)".as_ptr() as *const u8, (*dentry).__slate_anon_4.d_name.__slate_anon_0.__slate_anon_0.len, (*dentry).__slate_anon_4.d_name.name, (*(*__slate_slot_3)).__slate_anon_12.i_nlink);
-}
-inode_inc_iversion(*__slate_slot_3);
-clear_nlink(*__slate_slot_3);
-// There's no need to set i_disksize: the fact that i_nlink is
-// zero will ensure that the right thing happens during any
-// recovery.
-(*(*__slate_slot_3)).i_size = 0;
-ext4_orphan_add(handle, *__slate_slot_3);
-inode_set_mtime_to_ts(dir, inode_set_ctime_current(dir));
-inode_set_ctime_current(*__slate_slot_3);
-*__slate_slot_4 = ext4_mark_inode_dirty__25!(handle, *__slate_slot_3);
-if *__slate_slot_4 == 0 {
-ext4_dec_count(dir);
-ext4_update_dx_flag(dir);
-ext4_fc_track_unlink(handle, dentry);
-*__slate_slot_4 = ext4_mark_inode_dirty__75!(handle, dir);
-// VFS negative dentries are incompatible with Encoding and
-// Case-insensitiveness. Eventually we'll want avoid
-// invalidating the dentries here, alongside with returning the
-// negative dentries at ext4_lookup(), when it is better
-// supported by the VFS for the CI case.
-}
-}
-}
-}
-}
-}
-brelse(*__slate_slot_2);
-if !handle.is_null() {
-ext4_journal_stop__69!(handle);
-}
-return *__slate_slot_4;
-}
-}
-}
-}
-}
+    let mut retval: i32 = 0;
+    let mut inode: *mut inode = core::ptr::null_mut();
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut::<ext4_dir_entry_2>();
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut::<jbd2_journal_handle>();
+    retval = ext4_emergency_state(unsafe { (*dir).i_sb });
+    if unlikely__2!(retval) != 0 {
+        return retval;
+    }
+    // Initialize quotas before so that eventual writes go in
+    // separate transaction
+    retval = unsafe { dquot_initialize(dir) };
+    if retval != 0 {
+        return retval;
+    }
+    retval = unsafe { dquot_initialize(d_inode(dentry as *const dentry)) };
+    if retval != 0 {
+        return retval;
+    }
+    retval = ENOENT.wrapping_neg();
+    bh = ext4_find_entry(
+        dir,
+        unsafe { core::ptr::addr_of!((*dentry).__slate_anon_4.d_name) },
+        core::ptr::addr_of_mut!(de),
+        core::ptr::null_mut::<i32>(),
+    );
+    if IS_ERR(bh as *const ()) {
+        return PTR_ERR(bh as *const ()) as i32;
+    }
+    if !::slate_support::opaque_is_null(bh) {
+        inode = d_inode(dentry as *const dentry);
+        retval = EFSCORRUPTED.wrapping_neg();
+        if unsafe { (((*de).inode as u32) as u64) == (*inode).i_ino } {
+            retval = ENOTEMPTY.wrapping_neg();
+            if ext4_empty_dir(inode) {
+                handle = unsafe {
+                    ext4_journal_start__17!(
+                        dir,
+                        EXT4_HT_DIR,
+                        EXT4_DATA_TRANS_BLOCKS!((*dir).i_sb)
+                    )
+                };
+                if IS_ERR(handle as *const ()) {
+                    retval = PTR_ERR(handle as *const ()) as i32;
+                    handle = core::ptr::null_mut::<jbd2_journal_handle>();
+                } else {
+                    if IS_DIRSYNC!(dir) {
+                        ext4_handle_sync(handle);
+                    }
+                    retval = ext4_delete_entry(handle, dir, de, bh);
+                    if retval == 0 {
+                        if !EXT4_DIR_LINK_EMPTY!(inode) {
+                            unsafe {
+                                ext4_warning_inode__21!(
+                                    inode,
+                                    c"empty directory '%.*s' has too many links (%u)".as_ptr()
+                                        as *mut u8,
+                                    (*dentry).__slate_anon_4.d_name.__slate_anon_0.__slate_anon_0.len,
+                                    (*dentry).__slate_anon_4.d_name.name,
+                                    (*inode).__slate_anon_12.i_nlink
+                                );
+                            }
+                        }
+                        inode_inc_iversion(inode);
+                        unsafe { clear_nlink(inode) };
+                        // There's no need to set i_disksize: the fact that i_nlink is
+                        // zero will ensure that the right thing happens during any
+                        // recovery.
+                        unsafe {
+                            (*inode).i_size = 0;
+                        }
+                        unsafe { ext4_orphan_add(handle, inode) };
+                        inode_set_mtime_to_ts(
+                            dir,
+                            unsafe { inode_set_ctime_current(dir) },
+                        );
+                        unsafe { inode_set_ctime_current(inode) };
+                        retval = ext4_mark_inode_dirty__67!(handle, inode);
+                        if retval == 0 {
+                            ext4_dec_count(dir);
+                            ext4_update_dx_flag(dir);
+                            unsafe { ext4_fc_track_unlink(handle, dentry) };
+                            retval = ext4_mark_inode_dirty__38!(handle, dir);
+                            // VFS negative dentries are incompatible with Encoding and
+                            // Case-insensitiveness. Eventually we'll want avoid
+                            // invalidating the dentries here, alongside with returning the
+                            // negative dentries at ext4_lookup(), when it is better
+                            // supported by the VFS for the CI case.
+                        }
+                    }
+                }
+            }
+        }
+    }
+    brelse(bh);
+    if !::slate_support::opaque_is_null(handle) {
+        ext4_journal_stop__82!(handle);
+    }
+    retval
 }
 
 /// NULL during fast_commit recovery
 #[unsafe(no_mangle)]
-extern "C" fn __ext4_unlink(dir: *mut inode, d_name: *const qstr, inode: *mut inode, dentry: *mut dentry) -> i32 {
-let mut skip_remove_dentry: i32 = unsafe { core::mem::zeroed() };
-let mut handle: core::mem::MaybeUninit<*mut jbd2_journal_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut jbd2_journal_handle = core::ptr::addr_of_mut!(handle) as *mut *mut jbd2_journal_handle;
-let mut de: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-let mut bh: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh) as *mut *mut buffer_head;
-let mut retval: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-retval = 2i32.wrapping_neg();
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-de = core::ptr::null_mut::<ext4_dir_entry_2>();
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-skip_remove_dentry = 0;
-// Keep this outside the transaction; it may have to set up the
-// directory's encryption key, which isn't GFP_NOFS-safe.
-*__slate_slot_3 = ext4_find_entry(dir, d_name, core::ptr::addr_of_mut!(de), core::ptr::null_mut::<i32>());
-if IS_ERR(*__slate_slot_3 as *const ()) {
-return PTR_ERR(*__slate_slot_3 as *const ()) as i32;
-} else {
-if (*__slate_slot_3).is_null() {
-return 2i32.wrapping_neg();
-} else {
-'__join_0: {
-if ((*de).inode as u64) != (*inode).i_ino {
-// It's okay if we find dont find dentry which matches
-// the inode. That's because it might have gotten
-// renamed to a different inode number
-if ((*EXT4_SB((*inode).i_sb)).s_mount_state as i32) & 32 != 0 {
-skip_remove_dentry = 1;
-} else {
-break '__join_0;
-}
-}
-*__slate_slot_1 = ext4_journal_start__48!(dir, 4i32, EXT4_DATA_TRANS_BLOCKS!(unsafe { (*dir).i_sb }));
-if IS_ERR(*__slate_slot_1 as *const ()) {
-retval = PTR_ERR(*__slate_slot_1 as *const ()) as i32;
-} else {
-if IS_DIRSYNC!(dir) {
-ext4_handle_sync(*__slate_slot_1);
-}
-'__join_1: {
-if skip_remove_dentry == 0 {
-retval = ext4_delete_entry(*__slate_slot_1, dir, de, *__slate_slot_3);
-if retval != 0 {
-break '__join_1;
-} else {
-inode_set_mtime_to_ts(dir, inode_set_ctime_current(dir));
-ext4_update_dx_flag(dir);
-retval = ext4_mark_inode_dirty__48!(*__slate_slot_1, dir);
-if retval != 0 {
-break '__join_1;
-}
-}
-} else {
-retval = 0;
-}
-if (*inode).__slate_anon_12.i_nlink == 0 {
-__ext4_warning_inode(inode as *const inode, c"__ext4_unlink".as_ptr() as *const u8, 3285u32, c"Deleting file '%.*s' with no links".as_ptr() as *const u8, (*d_name).__slate_anon_0.__slate_anon_0.len, (*d_name).name);
-} else {
-drop_nlink(inode);
-}
-if (*inode).__slate_anon_12.i_nlink == 0 {
-ext4_orphan_add(*__slate_slot_1, inode);
-}
-inode_set_ctime_current(inode);
-retval = ext4_mark_inode_dirty__77!(*__slate_slot_1, inode);
-if !dentry.is_null() && retval == 0 {
-ext4_fc_track_unlink(*__slate_slot_1, dentry);
-}
-}
-ext4_journal_stop!(*__slate_slot_1);
-}
-}
-brelse(*__slate_slot_3);
-return retval;
-}
-}
-}
+extern "C" fn __ext4_unlink(
+    dir: *mut inode,
+    d_name: *const qstr,
+    inode: *mut inode,
+    dentry: *mut dentry,
+) -> i32 {
+    let mut retval: i32 = ENOENT.wrapping_neg();
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut::<ext4_dir_entry_2>();
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut();
+    let mut skip_remove_dentry: bool = false;
+    // Keep this outside the transaction; it may have to set up the
+    // directory's encryption key, which isn't GFP_NOFS-safe.
+    bh = ext4_find_entry(
+        dir,
+        d_name,
+        core::ptr::addr_of_mut!(de),
+        core::ptr::null_mut::<i32>(),
+    );
+    if IS_ERR(bh as *const ()) {
+        return PTR_ERR(bh as *const ()) as i32;
+    }
+    if ::slate_support::opaque_is_null(bh) {
+        return ENOENT.wrapping_neg();
+    }
+    '__slate_break_0: {
+        if unsafe { (((*de).inode as u32) as u64) != (*inode).i_ino } {
+            // It's okay if we find dont find dentry which matches
+            // the inode. That's because it might have gotten
+            // renamed to a different inode number
+            if (unsafe { (*EXT4_SB((*inode).i_sb)).s_mount_state as i32 })
+                & EXT4_FC_REPLAY != 0 {
+                skip_remove_dentry = true;
+            } else {
+                break '__slate_break_0;
+            }
+        }
+        handle = unsafe {
+            ext4_journal_start__16!(
+                dir,
+                EXT4_HT_DIR,
+                EXT4_DATA_TRANS_BLOCKS!((*dir).i_sb)
+            )
+        };
+        if IS_ERR(handle as *const ()) {
+            retval = PTR_ERR(handle as *const ()) as i32;
+        } else {
+            if IS_DIRSYNC!(dir) {
+                ext4_handle_sync(handle);
+            }
+            '__slate_break_1: {
+                if !skip_remove_dentry {
+                    retval = ext4_delete_entry(handle, dir, de, bh);
+                    if retval != 0 {
+                        break '__slate_break_1;
+                    }
+                    inode_set_mtime_to_ts(dir, unsafe { inode_set_ctime_current(dir) });
+                    ext4_update_dx_flag(dir);
+                    retval = ext4_mark_inode_dirty__13!(handle, dir);
+                    if retval != 0 {
+                        break '__slate_break_1;
+                    }
+                } else {
+                    retval = 0;
+                }
+                if (unsafe { (*inode).__slate_anon_12.i_nlink }) == 0 {
+                    unsafe {
+                        ext4_warning_inode__15!(
+                            inode,
+                            c"Deleting file '%.*s' with no links".as_ptr() as *mut u8,
+                            (*d_name).__slate_anon_0.__slate_anon_0.len,
+                            (*d_name).name
+                        );
+                    }
+                } else {
+                    unsafe { drop_nlink(inode) };
+                }
+                if (unsafe { (*inode).__slate_anon_12.i_nlink }) == 0 {
+                    unsafe { ext4_orphan_add(handle, inode) };
+                }
+                unsafe { inode_set_ctime_current(inode) };
+                retval = ext4_mark_inode_dirty__80!(handle, inode);
+                if !::slate_support::opaque_is_null(dentry) && retval == 0 {
+                    unsafe { ext4_fc_track_unlink(handle, dentry) };
+                }
+            }
+            ext4_journal_stop__35!(handle);
+        }
+    }
+    brelse(bh);
+    retval
 }
 
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_unlink")]
 extern "C" fn ext4_unlink(dir: *mut inode, dentry: *mut dentry) -> i32 {
-let mut retval: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(retval) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_0 = ext4_emergency_state((*dir).i_sb);
-if unlikely__2!(*__slate_slot_0) != 0 {
-return *__slate_slot_0;
-} else {
-trace_ext4_unlink_enter(dir, dentry);
-// Initialize quotas before so that eventual writes go
-// in separate transaction
-*__slate_slot_0 = dquot_initialize(dir);
-if *__slate_slot_0 == 0 {
-*__slate_slot_0 = dquot_initialize(d_inode(dentry as *const dentry));
-if *__slate_slot_0 == 0 {
-*__slate_slot_0 = __ext4_unlink(dir, core::ptr::addr_of!((*dentry).__slate_anon_4.d_name), d_inode(dentry as *const dentry), dentry);
-// VFS negative dentries are incompatible with Encoding and
-// Case-insensitiveness. Eventually we'll want avoid
-// invalidating the dentries here, alongside with returning the
-// negative dentries at ext4_lookup(), when it is  better
-// supported by the VFS for the CI case.
-}
-}
-trace_ext4_unlink_exit(dentry, *__slate_slot_0);
-return *__slate_slot_0;
-}
-}
+    let mut retval: i32 = 0;
+    retval = ext4_emergency_state(unsafe { (*dir).i_sb });
+    if unlikely__2!(retval) != 0 {
+        return retval;
+    }
+    trace_ext4_unlink_enter(dir, dentry);
+    // Initialize quotas before so that eventual writes go
+    // in separate transaction
+    retval = unsafe { dquot_initialize(dir) };
+    if retval == 0 {
+        retval = unsafe { dquot_initialize(d_inode(dentry as *const dentry)) };
+        if retval == 0 {
+            retval = __ext4_unlink(
+                dir,
+                unsafe { core::ptr::addr_of!((*dentry).__slate_anon_4.d_name) },
+                d_inode(dentry as *const dentry),
+                dentry,
+            );
+            // VFS negative dentries are incompatible with Encoding and
+            // Case-insensitiveness. Eventually we'll want avoid
+            // invalidating the dentries here, alongside with returning the
+            // negative dentries at ext4_lookup(), when it is  better
+            // supported by the VFS for the CI case.
+        }
+    }
+    trace_ext4_unlink_exit(dentry, retval);
+    retval
 }
 
-fn ext4_init_symlink_block(handle: *mut jbd2_journal_handle, inode: *mut inode, disk_link: &fscrypt_str) -> i32 {
-let mut err: i32 = unsafe { core::mem::zeroed() };
-let mut kaddr: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut u8 = core::ptr::addr_of_mut!(kaddr) as *mut *mut u8;
-let mut bh: core::mem::MaybeUninit<*mut buffer_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut buffer_head = core::ptr::addr_of_mut!(bh) as *mut *mut buffer_head;
-unsafe {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-err = 0;
-*__slate_slot_2 = ext4_bread(handle, inode, 0u32, 1i32);
-if IS_ERR(*__slate_slot_2 as *const ()) {
-return PTR_ERR(*__slate_slot_2 as *const ()) as i32;
-} else {
-BUFFER_TRACE!();
-err = ext4_journal_get_write_access__27!(handle, unsafe { (*inode).i_sb }, *__slate_slot_2, 1i32);
-if err == 0 {
-*__slate_slot_1 = (*(*__slate_slot_2)).b_data;
-memcpy(*__slate_slot_1 as *mut (), (*(disk_link as *const fscrypt_str)).name as *const (), (*(disk_link as *const fscrypt_str)).len as u64);
-(*inode).i_size = unsafe { (*(disk_link as *const fscrypt_str)).len }.wrapping_sub(1) as i64;
-(*EXT4_I!(inode)).i_disksize = (*inode).i_size;
-err = ext4_handle_dirty_metadata__11!(handle, inode, *__slate_slot_2);
-}
-brelse(*__slate_slot_2);
-return err;
-}
-}
+fn ext4_init_symlink_block(
+    handle: *mut jbd2_journal_handle,
+    inode: *mut inode,
+    disk_link: &fscrypt_str,
+) -> i32 {
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut kaddr: *mut u8 = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    bh = unsafe { ext4_bread(handle, inode, 0u32, EXT4_GET_BLOCKS_CREATE) };
+    if IS_ERR(bh as *const ()) {
+        return PTR_ERR(bh as *const ()) as i32;
+    }
+    BUFFER_TRACE!();
+    err = unsafe {
+        ext4_journal_get_write_access__63!(
+            handle,
+            (*inode).i_sb,
+            bh,
+            EXT4_JTR_NONE as i32
+        )
+    };
+    if err == 0 {
+        kaddr = unsafe { (*bh).b_data };
+        unsafe {
+            memcpy(
+                kaddr as *mut (),
+                (*disk_link).name as *const (),
+                (*disk_link).len as u64,
+            )
+        };
+        unsafe {
+            (*inode).i_size = (*disk_link).len.wrapping_sub(1) as i64;
+        }
+        let mut __v0: *mut ext4_inode_info;
+        __v0 = unsafe {
+            (((inode as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+                as *mut ext4_inode_info
+        };
+        unsafe {
+            (*__v0).i_disksize = (*inode).i_size;
+        }
+        err = ext4_handle_dirty_metadata__53!(handle, inode, bh);
+    }
+    brelse(bh);
+    err
 }
 
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_symlink")]
-extern "C" fn ext4_symlink(idmap: *mut mnt_idmap, dir: *mut inode, dentry: *mut dentry, symname: *const u8) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut retries: i32 = unsafe { core::mem::zeroed() };
-let mut disk_link: core::mem::MaybeUninit<fscrypt_str> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut fscrypt_str = core::ptr::addr_of_mut!(disk_link) as *mut fscrypt_str;
-let mut credits: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut i32 = core::ptr::addr_of_mut!(credits) as *mut i32;
-let mut len: i32 = unsafe { core::mem::zeroed() };
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut inode: core::mem::MaybeUninit<*mut inode> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut inode = core::ptr::addr_of_mut!(inode) as *mut *mut inode;
-let mut handle: core::mem::MaybeUninit<*mut jbd2_journal_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut *mut jbd2_journal_handle = core::ptr::addr_of_mut!(handle) as *mut *mut jbd2_journal_handle;
-unsafe {
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-len = strlen(symname) as i32;
-let __slate_auto_bytes_3 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-retries = 0;
-*__slate_slot_5 = ext4_emergency_state((*dir).i_sb);
-if unlikely__2!(*__slate_slot_5) != 0 {
-return *__slate_slot_5;
-} else {
-*__slate_slot_5 = fscrypt_prepare_symlink(dir, symname, len as u32, (*(*dir).i_sb).s_blocksize as u32, &mut (*core::ptr::addr_of_mut!(*__slate_slot_2)));
-if *__slate_slot_5 != 0 {
-return *__slate_slot_5;
-} else {
-*__slate_slot_5 = dquot_initialize(dir);
-if *__slate_slot_5 != 0 {
-return *__slate_slot_5;
-} else {
-// EXT4_INDEX_EXTRA_TRANS_BLOCKS for addition of entry into the
-// directory. +3 for inode, inode bitmap, group descriptor allocation.
-// EXT4_DATA_TRANS_BLOCKS for the data block allocation and
-// modification.
-*__slate_slot_3 = EXT4_DATA_TRANS_BLOCKS!(unsafe { (*dir).i_sb }).wrapping_add(12).wrapping_add(3) as i32;
-loop {
-'__join_6: {
-*__slate_slot_6 = ext4_new_inode_start_handle__2!(idmap, dir, 41471i32, core::ptr::addr_of!((*dentry).__slate_anon_4.d_name), 0i32, 4i32, *__slate_slot_3);
-*__slate_slot_7 = ext4_journal_current_handle();
-if IS_ERR(*__slate_slot_6 as *const ()) {
-if !(*__slate_slot_7).is_null() {
-ext4_journal_stop__70!(*__slate_slot_7);
-}
-*__slate_slot_5 = PTR_ERR(*__slate_slot_6 as *const ()) as i32;
-} else {
-'__join_9: {
-if IS_ENCRYPTED!(*__slate_slot_6) != 0 {
-*__slate_slot_5 = fscrypt_encrypt_symlink(*__slate_slot_6, symname, len as u32, &(*core::ptr::addr_of_mut!(*__slate_slot_2)));
-if *__slate_slot_5 != 0 {
-break '__join_9;
-} else {
-(*(*__slate_slot_6)).i_op = core::ptr::addr_of!(ext4_encrypted_symlink_inode_operations);
-}
-} else {
-if (*__slate_slot_2).len > 60u32 {
-(*(*__slate_slot_6)).i_op = core::ptr::addr_of!(ext4_symlink_inode_operations);
-} else {
-(*(*__slate_slot_6)).i_op = core::ptr::addr_of!(ext4_fast_symlink_inode_operations);
-}
-}
-if (*__slate_slot_2).len > 60u32 {
-// alloc symlink block and fill it
-*__slate_slot_5 = ext4_init_symlink_block(*__slate_slot_7, *__slate_slot_6, &(*core::ptr::addr_of_mut!(*__slate_slot_2)));
-if *__slate_slot_5 != 0 {
-break '__join_9;
-}
-} else {
-// clear the extent format for fast symlink
-ext4_clear_inode_flag(*__slate_slot_6, 19i32);
-memcpy((core::ptr::addr_of_mut!((*EXT4_I!(*__slate_slot_6)).i_data) as *mut u8) as *mut (), (*__slate_slot_2).name as *const (), (*__slate_slot_2).len as u64);
-(*(*__slate_slot_6)).i_size = (*__slate_slot_2).len.wrapping_sub(1) as i64;
-(*EXT4_I!(*__slate_slot_6)).i_disksize = (*(*__slate_slot_6)).i_size;
-if IS_ENCRYPTED!(*__slate_slot_6) == 0 {
-inode_set_cached_link(*__slate_slot_6, core::ptr::addr_of_mut!((*EXT4_I!(*__slate_slot_6)).i_data) as *mut u8, (*(*__slate_slot_6)).i_size as i32);
-}
-}
-*__slate_slot_5 = ext4_add_nondir(*__slate_slot_7, dentry, &mut (*core::ptr::addr_of_mut!(*__slate_slot_6)));
-if !(*__slate_slot_7).is_null() {
-ext4_journal_stop__84!(*__slate_slot_7);
-}
-iput(*__slate_slot_6);
-break '__join_6;
-}
-clear_nlink(*__slate_slot_6);
-ext4_mark_inode_dirty__26!(*__slate_slot_7, *__slate_slot_6);
-ext4_orphan_add(*__slate_slot_7, *__slate_slot_6);
-unlock_new_inode(*__slate_slot_6);
-if !(*__slate_slot_7).is_null() {
-ext4_journal_stop__26!(*__slate_slot_7);
-}
-iput(*__slate_slot_6);
-}
-}
-if *__slate_slot_5 == 28i32.wrapping_neg() {
-__v0 = ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries)) != 0;
-} else {
-__v0 = false;
-}
-if !__v0 {
-break;
-}
-}
-if (*__slate_slot_2).name != (symname as *mut u8) {
-kfree((*__slate_slot_2).name as *const ());
-}
-return *__slate_slot_5;
-}
-}
-}
-}
+extern "C" fn ext4_symlink(
+    idmap: *mut mnt_idmap,
+    dir: *mut inode,
+    dentry: *mut dentry,
+    symname: *const u8,
+) -> i32 {
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut();
+    let mut inode: *mut inode = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let len: i32 = unsafe { strlen(symname) as i32 };
+    let mut credits: i32 = 0;
+    let mut disk_link: fscrypt_str = fscrypt_str::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(disk_link) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    let mut retries: i32 = 0;
+    err = ext4_emergency_state(unsafe { (*dir).i_sb });
+    if unlikely__2!(err) != 0 {
+        return err;
+    }
+    err = fscrypt_prepare_symlink(
+        dir,
+        symname,
+        len as u32,
+        unsafe { (*(*dir).i_sb).s_blocksize as u32 },
+        &mut disk_link,
+    );
+    if err != 0 {
+        return err;
+    }
+    err = unsafe { dquot_initialize(dir) };
+    if err != 0 {
+        return err;
+    }
+    // EXT4_INDEX_EXTRA_TRANS_BLOCKS for addition of entry into the
+    // directory. +3 for inode, inode bitmap, group descriptor allocation.
+    // EXT4_DATA_TRANS_BLOCKS for the data block allocation and
+    // modification.
+    credits = unsafe {
+        EXT4_DATA_TRANS_BLOCKS!((*dir).i_sb)
+            .wrapping_add(EXT4_INDEX_EXTRA_TRANS_BLOCKS)
+            .wrapping_add(3) as i32
+    };
+    loop {
+        inode = unsafe {
+            ext4_new_inode_start_handle__2!(
+                idmap,
+                dir,
+                S_IFLNK | S_IRWXUGO,
+                core::ptr::addr_of!((*dentry).__slate_anon_4.d_name),
+                0i32,
+                EXT4_HT_DIR,
+                credits
+            )
+        };
+        handle = ext4_journal_current_handle();
+        '__slate_break_0: {
+            if IS_ERR(inode as *const ()) {
+                if !::slate_support::opaque_is_null(handle) {
+                    ext4_journal_stop__48!(handle);
+                }
+                err = PTR_ERR(inode as *const ()) as i32;
+            } else {
+                '__slate_break_1: {
+                    if IS_ENCRYPTED!(inode) != 0 {
+                        err = fscrypt_encrypt_symlink(
+                            inode,
+                            symname,
+                            len as u32,
+                            &disk_link,
+                        );
+                        if err != 0 {
+                            break '__slate_break_1;
+                        }
+                        unsafe {
+                            (*inode).i_op = core::ptr::addr_of!(ext4_encrypted_symlink_inode_operations);
+                        }
+                    } else {
+                        if disk_link.len > (EXT4_N_BLOCKS!().wrapping_mul(4) as u32) {
+                            unsafe {
+                                (*inode).i_op = core::ptr::addr_of!(ext4_symlink_inode_operations);
+                            }
+                        } else {
+                            unsafe {
+                                (*inode).i_op = core::ptr::addr_of!(ext4_fast_symlink_inode_operations);
+                            }
+                        }
+                    }
+                    if disk_link.len > (EXT4_N_BLOCKS!().wrapping_mul(4) as u32) {
+                        // alloc symlink block and fill it
+                        err = ext4_init_symlink_block(handle, inode, &disk_link);
+                        if err != 0 {
+                            break '__slate_break_1;
+                        }
+                    } else {
+                        // clear the extent format for fast symlink
+                        ext4_clear_inode_flag(inode, EXT4_INODE_EXTENTS as i32);
+                        unsafe {
+                            memcpy(
+                                (core::ptr::addr_of_mut!((*EXT4_I!(inode)).i_data)
+                                    as *mut u8) as *mut (),
+                                disk_link.name as *const (),
+                                disk_link.len as u64,
+                            )
+                        };
+                        unsafe {
+                            (*inode).i_size = disk_link.len.wrapping_sub(1) as i64;
+                        }
+                        let mut __v3: *mut ext4_inode_info;
+                        __v3 = unsafe {
+                            (((inode as *mut ()) as *const u8)
+                                .wrapping_offset(-(offsetof!(ext4_inode_info) as isize))
+                                as *mut ()) as *mut ext4_inode_info
+                        };
+                        unsafe {
+                            (*__v3).i_disksize = (*inode).i_size;
+                        }
+                        if IS_ENCRYPTED!(inode) == 0 {
+                            unsafe {
+                                inode_set_cached_link(
+                                    inode,
+                                    core::ptr::addr_of_mut!((*EXT4_I!(inode)).i_data)
+                                        as *mut u8,
+                                    (*inode).i_size as i32,
+                                )
+                            };
+                        }
+                    }
+                    err = ext4_add_nondir(handle, dentry, &mut inode);
+                    if !::slate_support::opaque_is_null(handle) {
+                        ext4_journal_stop__2!(handle);
+                    }
+                    unsafe { iput(inode) };
+                    break '__slate_break_0;
+                }
+                unsafe { clear_nlink(inode) };
+                ext4_mark_inode_dirty__46!(handle, inode);
+                unsafe { ext4_orphan_add(handle, inode) };
+                unsafe { unlock_new_inode(inode) };
+                if !::slate_support::opaque_is_null(handle) {
+                    ext4_journal_stop__12!(handle);
+                }
+                unsafe { iput(inode) };
+            }
+        }
+        if err == ENOSPC.wrapping_neg()
+            && (unsafe {
+                ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries))
+            }) != 0 {
+            continue;
+        }
+        break;
+    }
+    if disk_link.name != (symname as *mut u8) {
+        unsafe { kfree(disk_link.name as *const ()) };
+    }
+    err
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn __ext4_link(dir: *mut inode, inode: *mut inode, d_name: *const qstr, dentry: *mut dentry) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut retries: i32 = unsafe { core::mem::zeroed() };
-let mut err: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(err) as *mut i32;
-let mut handle: core::mem::MaybeUninit<*mut jbd2_journal_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut jbd2_journal_handle = core::ptr::addr_of_mut!(handle) as *mut *mut jbd2_journal_handle;
-unsafe {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-retries = 0;
-loop {
-*__slate_slot_3 = ext4_journal_start__6!(dir, 4i32, EXT4_DATA_TRANS_BLOCKS!(unsafe { (*dir).i_sb }).wrapping_add(12).wrapping_add(1));
-if IS_ERR(*__slate_slot_3 as *const ()) {
-return PTR_ERR(*__slate_slot_3 as *const ()) as i32;
-} else {
-if IS_DIRSYNC!(dir) {
-ext4_handle_sync(*__slate_slot_3);
-}
-inode_set_ctime_current(inode);
-ext4_inc_count(inode);
-*__slate_slot_2 = __ext4_add_entry(*__slate_slot_3, dir, d_name, inode);
-if *__slate_slot_2 == 0 {
-*__slate_slot_2 = ext4_mark_inode_dirty__78!(*__slate_slot_3, inode);
-// this can happen only for tmpfile being
-// linked the first time
-if (*inode).__slate_anon_12.i_nlink == 1 {
-ext4_orphan_del(*__slate_slot_3, inode);
-}
-if !dentry.is_null() {
-ext4_fc_track_link(*__slate_slot_3, inode, dentry);
-}
-} else {
-drop_nlink(inode);
-}
-ext4_journal_stop__77!(*__slate_slot_3);
-if *__slate_slot_2 == 28i32.wrapping_neg() {
-__v0 = ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries)) != 0;
-} else {
-__v0 = false;
-}
-if !__v0 {
-break;
-}
-}
-}
-return *__slate_slot_2;
-}
+extern "C" fn __ext4_link(
+    dir: *mut inode,
+    inode: *mut inode,
+    d_name: *const qstr,
+    dentry: *mut dentry,
+) -> i32 {
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut();
+    let mut err: i32 = 0;
+    let mut retries: i32 = 0;
+    loop {
+        handle = unsafe {
+            ext4_journal_start__24!(
+                dir,
+                EXT4_HT_DIR,
+                EXT4_DATA_TRANS_BLOCKS!((*dir).i_sb)
+                    .wrapping_add(EXT4_INDEX_EXTRA_TRANS_BLOCKS)
+                    .wrapping_add(1)
+            )
+        };
+        if IS_ERR(handle as *const ()) {
+            return PTR_ERR(handle as *const ()) as i32;
+        }
+        if IS_DIRSYNC!(dir) {
+            ext4_handle_sync(handle);
+        }
+        unsafe { inode_set_ctime_current(inode) };
+        ext4_inc_count(inode);
+        err = __ext4_add_entry(handle, dir, d_name, inode);
+        if err == 0 {
+            err = ext4_mark_inode_dirty__55!(handle, inode);
+            // this can happen only for tmpfile being
+            // linked the first time
+            if (unsafe { (*inode).__slate_anon_12.i_nlink }) == 1 {
+                unsafe { ext4_orphan_del(handle, inode) };
+            }
+            if !::slate_support::opaque_is_null(dentry) {
+                unsafe { ext4_fc_track_link(handle, inode, dentry) };
+            }
+        } else {
+            unsafe { drop_nlink(inode) };
+        }
+        ext4_journal_stop__89!(handle);
+        if !(err == ENOSPC.wrapping_neg()
+            && (unsafe {
+                ext4_should_retry_alloc((*dir).i_sb, core::ptr::addr_of_mut!(retries))
+            }) != 0) {
+            break;
+        }
+    }
+    err
 }
 
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_link")]
-extern "C" fn ext4_link(old_dentry: *mut dentry, dir: *mut inode, dentry: *mut dentry) -> i32 {
-let inode: *mut inode = d_inode(old_dentry as *const dentry);
-let mut err: i32 = 0;
-if (unsafe { (*inode).__slate_anon_12.i_nlink }) >= 65000 {
-return 31i32.wrapping_neg();
-}
-err = fscrypt_prepare_link(old_dentry, dir, dentry);
-if err != 0 {
-return err;
-}
-let __v0: bool = ext4_test_inode_flag(dir, 29i32) != 0 && !projid_eq(unsafe { (*EXT4_I!(dir)).i_projid }, unsafe { (*EXT4_I!(unsafe { (*old_dentry).d_inode })).i_projid });
-if __v0 {
-return 18i32.wrapping_neg();
-}
-err = unsafe { dquot_initialize(dir) };
-if err != 0 {
-return err;
-}
-err = __ext4_link(dir, inode, unsafe { core::ptr::addr_of!((*dentry).__slate_anon_4.d_name) }, dentry);
-if err == 0 {
-unsafe { ihold(inode) };
-unsafe { d_instantiate(dentry, inode) };
-}
-err
+extern "C" fn ext4_link(
+    old_dentry: *mut dentry,
+    dir: *mut inode,
+    dentry: *mut dentry,
+) -> i32 {
+    let inode: *mut inode = d_inode(old_dentry as *const dentry);
+    let mut err: i32 = 0;
+    if (unsafe { (*inode).__slate_anon_12.i_nlink }) >= (EXT4_LINK_MAX as u32) {
+        return EMLINK.wrapping_neg();
+    }
+    err = fscrypt_prepare_link(old_dentry, dir, dentry);
+    if err != 0 {
+        return err;
+    }
+    let __v0: bool = if ext4_test_inode_flag(dir, EXT4_INODE_PROJINHERIT as i32) != 0 {
+        let mut __v1: *mut ext4_inode_info;
+        __v1 = unsafe {
+            (((dir as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+                as *mut ext4_inode_info
+        };
+        let mut __v2: *mut ext4_inode_info;
+        __v2 = unsafe {
+            ((((*old_dentry).d_inode as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+                as *mut ext4_inode_info
+        };
+        !unsafe { projid_eq((*__v1).i_projid, (*__v2).i_projid) }
+    } else {
+        false
+    };
+    if __v0 {
+        return EXDEV.wrapping_neg();
+    }
+    err = unsafe { dquot_initialize(dir) };
+    if err != 0 {
+        return err;
+    }
+    err = __ext4_link(
+        dir,
+        inode,
+        unsafe { core::ptr::addr_of!((*dentry).__slate_anon_4.d_name) },
+        dentry,
+    );
+    if err == 0 {
+        unsafe { ihold(inode) };
+        unsafe { d_instantiate(dentry, inode) };
+    }
+    err
 }
 
 /// Try to find buffer head where contains the parent block.
 /// It should be the inode block if it is inlined or the 1st block
 /// if it is a normal dir.
-fn ext4_get_first_dir_block(handle: *mut jbd2_journal_handle, inode: *mut inode, retval: *mut i32, parent_de: *mut *mut ext4_dir_entry_2, inlined: *mut i32) -> *mut buffer_head {
-if ext4_has_inline_data(inode) == 0 {
-let mut de: *mut ext4_dir_entry_2 = unsafe { core::mem::zeroed() };
-let mut offset: u32 = 0;
-let bh: *mut buffer_head = ext4_read_dirblock__5!(inode, 0i32, 0i32);
-if IS_ERR(bh as *const ()) {
-unsafe {
-*retval = PTR_ERR(bh as *const ()) as i32;
-}
-return core::ptr::null_mut::<buffer_head>();
-}
-de = (unsafe { (*bh).b_data }) as *mut ext4_dir_entry_2;
-if ext4_check_dir_entry__11!(inode, de, bh, unsafe { (*bh).b_data }, unsafe { (*bh).b_size }, 0i32) != 0 || ((unsafe { (*de).inode }) as u64) != unsafe { (*inode).i_ino } || ((unsafe { (*de).name_len }) as i32) != 1 || ((unsafe { *((*de).name.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) != 46 {
-unsafe { __ext4_error_inode(inode, c"ext4_get_first_dir_block".as_ptr() as *const u8, 3550u32, 0u64, 0i32, c"directory missing '.'".as_ptr() as *const u8) };
-brelse(bh);
-unsafe {
-*retval = 117i32.wrapping_neg();
-}
-return core::ptr::null_mut::<buffer_head>();
-}
-offset = ext4_rec_len_from_disk(unsafe { (*de).rec_len }, (unsafe { (*(*inode).i_sb).s_blocksize }) as u32);
-de = ext4_next_entry(de, unsafe { (*(*inode).i_sb).s_blocksize });
-if ext4_check_dir_entry__5!(inode, de, bh, unsafe { (*bh).b_data }, unsafe { (*bh).b_size }, offset) != 0 || (unsafe { (*de).inode }) == 0 || ((unsafe { (*de).name_len }) as i32) != 2 || ((unsafe { *((*de).name.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) != 46 || ((unsafe { *((*de).name.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as i32) != 46 {
-unsafe { __ext4_error_inode(inode, c"ext4_get_first_dir_block".as_ptr() as *const u8, 3562u32, 0u64, 0i32, c"directory missing '..'".as_ptr() as *const u8) };
-brelse(bh);
-unsafe {
-*retval = 117i32.wrapping_neg();
-}
-return core::ptr::null_mut::<buffer_head>();
-}
-unsafe {
-*parent_de = de;
-}
-return bh;
-}
-unsafe {
-*inlined = 1;
-}
-unsafe { ext4_get_first_inline_block(inode, parent_de, retval) }
+fn ext4_get_first_dir_block(
+    handle: *mut jbd2_journal_handle,
+    inode: *mut inode,
+    retval: *mut i32,
+    parent_de: *mut *mut ext4_dir_entry_2,
+    inlined: *mut i32,
+) -> *mut buffer_head {
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    if ext4_has_inline_data(inode) == 0 {
+        let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut();
+        let mut offset: u32 = 0;
+        bh = ext4_read_dirblock__9!(inode, 0i32, EITHER as i32);
+        if IS_ERR(bh as *const ()) {
+            unsafe {
+                *retval = PTR_ERR(bh as *const ()) as i32;
+            }
+            return core::ptr::null_mut::<buffer_head>();
+        }
+        de = unsafe { (*bh).b_data as *mut ext4_dir_entry_2 };
+        if (unsafe {
+            ext4_check_dir_entry__5!(inode, de, bh, (*bh).b_data, (*bh).b_size, 0i32)
+        }) != 0 || unsafe { (((*de).inode as u32) as u64) != (*inode).i_ino }
+            || (unsafe { (*de).name_len as i32 }) != 1
+            || (unsafe { *(*de).name.as_mut_ptr().wrapping_offset(0 as isize) as i32 })
+                != (b'.' as i32) {
+            EXT4_ERROR_INODE__46!(inode, c"directory missing '.'".as_ptr() as *mut u8);
+            brelse(bh);
+            unsafe {
+                *retval = EFSCORRUPTED.wrapping_neg();
+            }
+            return core::ptr::null_mut::<buffer_head>();
+        }
+        offset = unsafe {
+            ext4_rec_len_from_disk((*de).rec_len, (*(*inode).i_sb).s_blocksize as u32)
+        };
+        de = ext4_next_entry(de, unsafe { (*(*inode).i_sb).s_blocksize });
+        if (unsafe {
+            ext4_check_dir_entry__7!(inode, de, bh, (*bh).b_data, (*bh).b_size, offset)
+        }) != 0 || (unsafe { (*de).inode as u32 }) == 0
+            || (unsafe { (*de).name_len as i32 }) != 2
+            || (unsafe { *(*de).name.as_mut_ptr().wrapping_offset(0 as isize) as i32 })
+                != (b'.' as i32)
+            || (unsafe { *(*de).name.as_mut_ptr().wrapping_offset(1 as isize) as i32 })
+                != (b'.' as i32) {
+            EXT4_ERROR_INODE__59!(inode, c"directory missing '..'".as_ptr() as *mut u8);
+            brelse(bh);
+            unsafe {
+                *retval = EFSCORRUPTED.wrapping_neg();
+            }
+            return core::ptr::null_mut::<buffer_head>();
+        }
+        unsafe {
+            *parent_de = de;
+        }
+        return bh;
+    }
+    unsafe {
+        *inlined = 1;
+    }
+    unsafe { ext4_get_first_inline_block(inode, parent_de, retval) }
 }
 
 #[repr(C)]
@@ -17578,192 +20065,317 @@ struct ext4_renament {
     dir_inlined: i32,
 }
 
-
-fn ext4_rename_dir_prepare(handle: *mut jbd2_journal_handle, ent: *mut ext4_renament, is_cross: bool) -> i32 {
-let mut retval: i32 = 0;
-unsafe {
-(*ent).is_dir = true;
-}
-if !is_cross {
-return 0;
-}
-unsafe {
-(*ent).dir_bh = ext4_get_first_dir_block(handle, (*ent).inode, core::ptr::addr_of_mut!(retval), core::ptr::addr_of_mut!((*ent).parent_de), core::ptr::addr_of_mut!((*ent).dir_inlined));
-}
-if unsafe { (*ent).dir_bh }.is_null() {
-return retval;
-}
-if ((unsafe { (*(*ent).parent_de).inode }) as u64) != unsafe { (*(*ent).dir).i_ino } {
-return 117i32.wrapping_neg();
-}
-BUFFER_TRACE!();
-ext4_journal_get_write_access__42!(handle, unsafe { (*(*ent).dir).i_sb }, unsafe { (*ent).dir_bh }, 1i32)
+impl ext4_renament {
+    const ZERO: Self = Self {
+        dir: core::ptr::null_mut(),
+        dentry: core::ptr::null_mut(),
+        inode: core::ptr::null_mut(),
+        is_dir: false,
+        dir_nlink_delta: 0i32,
+        bh: core::ptr::null_mut(),
+        de: core::ptr::null_mut(),
+        inlined: 0i32,
+        dir_bh: core::ptr::null_mut(),
+        parent_de: core::ptr::null_mut(),
+        dir_inlined: 0i32,
+    };
 }
 
-fn ext4_rename_dir_finish(handle: *mut jbd2_journal_handle, ent: *mut ext4_renament, dir_ino: u32) -> i32 {
-let mut retval: i32 = 0;
-if unsafe { (*ent).dir_bh }.is_null() {
-return 0;
-}
-unsafe {
-(*(*ent).parent_de).inode = dir_ino;
-}
-BUFFER_TRACE!();
-if (unsafe { (*ent).dir_inlined }) == 0 {
-if is_dx!(unsafe { (*ent).inode }) {
-retval = ext4_handle_dirty_dx_node(handle, unsafe { (*ent).inode }, unsafe { (*ent).dir_bh });
-} else {
-retval = ext4_handle_dirty_dirblock(handle, unsafe { (*ent).inode }, unsafe { (*ent).dir_bh });
-}
-} else {
-retval = ext4_mark_inode_dirty__71!(handle, unsafe { (*ent).inode });
-}
-if retval != 0 {
-ext4_std_error__51!(unsafe { (*(*ent).dir).i_sb }, retval);
-return retval;
-}
-0
-}
-
-fn ext4_setent(handle: *mut jbd2_journal_handle, ent: *mut ext4_renament, ino: u32, file_type: u32) -> i32 {
-let mut retval: i32 = 0;
-let mut retval2: i32 = 0;
-BUFFER_TRACE!();
-retval = ext4_journal_get_write_access__3!(handle, unsafe { (*(*ent).dir).i_sb }, unsafe { (*ent).bh }, 1i32);
-if retval != 0 {
-return retval;
-}
-unsafe {
-(*(*ent).de).inode = ino;
-}
-if ext4_has_feature_filetype(unsafe { (*(*ent).dir).i_sb }) {
-unsafe {
-(*(*ent).de).file_type = file_type as u8;
-}
-}
-inode_inc_iversion(unsafe { (*ent).dir });
-inode_set_mtime_to_ts(unsafe { (*ent).dir }, unsafe { inode_set_ctime_current((*ent).dir) });
-retval = ext4_mark_inode_dirty__38!(handle, unsafe { (*ent).dir });
-BUFFER_TRACE!();
-if (unsafe { (*ent).inlined }) == 0 {
-retval2 = ext4_handle_dirty_dirblock(handle, unsafe { (*ent).dir }, unsafe { (*ent).bh });
-if unlikely__2!(retval2) != 0 {
-ext4_std_error__22!(unsafe { (*(*ent).dir).i_sb }, retval2);
-return retval2;
-}
-}
-retval
+fn ext4_rename_dir_prepare(
+    handle: *mut jbd2_journal_handle,
+    ent: *mut ext4_renament,
+    is_cross: bool,
+) -> i32 {
+    let mut retval: i32 = 0;
+    unsafe {
+        (*ent).is_dir = true;
+    }
+    if !is_cross {
+        return 0;
+    }
+    unsafe {
+        (*ent).dir_bh = ext4_get_first_dir_block(
+            handle,
+            (*ent).inode,
+            core::ptr::addr_of_mut!(retval),
+            core::ptr::addr_of_mut!((*ent).parent_de),
+            core::ptr::addr_of_mut!((*ent).dir_inlined),
+        );
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*ent).dir_bh }) {
+        return retval;
+    }
+    if unsafe { (((*(*ent).parent_de).inode as u32) as u64) != (*(*ent).dir).i_ino } {
+        return EFSCORRUPTED.wrapping_neg();
+    }
+    BUFFER_TRACE!();
+    unsafe {
+        ext4_journal_get_write_access__56!(
+            handle,
+            (*(*ent).dir).i_sb,
+            (*ent).dir_bh,
+            EXT4_JTR_NONE as i32
+        )
+    }
 }
 
-fn ext4_resetent(handle: *mut jbd2_journal_handle, ent: &ext4_renament, ino: u32, file_type: u32) {
-let mut old: ext4_renament = unsafe { *(ent as *const ext4_renament) };
-let mut retval: i32 = 0;
-// old->de could have moved from under us during make indexed dir,
-// so the old->de may no longer valid and need to find it again
-// before reset old inode info.
-old.bh = ext4_find_entry(old.dir, unsafe { core::ptr::addr_of!((*old.dentry).__slate_anon_4.d_name) }, core::ptr::addr_of_mut!(old.de), core::ptr::addr_of_mut!(old.inlined));
-if IS_ERR(old.bh as *const ()) {
-retval = PTR_ERR(old.bh as *const ()) as i32;
-}
-if old.bh.is_null() {
-retval = 2i32.wrapping_neg();
-}
-if retval != 0 {
-ext4_std_error__39!(unsafe { (*old.dir).i_sb }, retval);
-return;
-}
-ext4_setent(handle, core::ptr::addr_of_mut!(old), ino, file_type);
-brelse(old.bh);
+fn ext4_rename_dir_finish(
+    handle: *mut jbd2_journal_handle,
+    ent: *mut ext4_renament,
+    dir_ino: u32,
+) -> i32 {
+    let mut retval: i32 = 0;
+    if ::slate_support::opaque_is_null(unsafe { (*ent).dir_bh }) {
+        return 0;
+    }
+    unsafe {
+        (*(*ent).parent_de).inode = (dir_ino as u32) as u32;
+    }
+    BUFFER_TRACE!();
+    if (unsafe { (*ent).dir_inlined }) == 0 {
+        if unsafe { is_dx!((*ent).inode) } {
+            retval = unsafe {
+                ext4_handle_dirty_dx_node(handle, (*ent).inode, (*ent).dir_bh)
+            };
+        } else {
+            retval = unsafe {
+                ext4_handle_dirty_dirblock(handle, (*ent).inode, (*ent).dir_bh)
+            };
+        }
+    } else {
+        retval = unsafe { ext4_mark_inode_dirty__41!(handle, (*ent).inode) };
+    }
+    if retval != 0 {
+        unsafe {
+            ext4_std_error__21!((*(*ent).dir).i_sb, retval);
+        }
+        return retval;
+    }
+    0
 }
 
-fn ext4_find_delete_entry(handle: *mut jbd2_journal_handle, dir: *mut inode, d_name: *const qstr) -> i32 {
-let mut retval: i32 = 2i32.wrapping_neg();
-let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut::<ext4_dir_entry_2>();
-let bh: *mut buffer_head = ext4_find_entry(dir, d_name, core::ptr::addr_of_mut!(de), core::ptr::null_mut::<i32>());
-if IS_ERR(bh as *const ()) {
-return PTR_ERR(bh as *const ()) as i32;
-}
-if !bh.is_null() {
-retval = ext4_delete_entry(handle, dir, de, bh);
-brelse(bh);
-}
-retval
+fn ext4_setent(
+    handle: *mut jbd2_journal_handle,
+    ent: *mut ext4_renament,
+    ino: u32,
+    file_type: u32,
+) -> i32 {
+    let mut retval: i32 = 0;
+    let mut retval2: i32 = 0;
+    BUFFER_TRACE!();
+    retval = unsafe {
+        ext4_journal_get_write_access__11!(
+            handle,
+            (*(*ent).dir).i_sb,
+            (*ent).bh,
+            EXT4_JTR_NONE as i32
+        )
+    };
+    if retval != 0 {
+        return retval;
+    }
+    unsafe {
+        (*(*ent).de).inode = (ino as u32) as u32;
+    }
+    if ext4_has_feature_filetype(unsafe { (*(*ent).dir).i_sb }) {
+        unsafe {
+            (*(*ent).de).file_type = file_type as u8;
+        }
+    }
+    inode_inc_iversion(unsafe { (*ent).dir });
+    unsafe { inode_set_mtime_to_ts((*ent).dir, inode_set_ctime_current((*ent).dir)) };
+    retval = unsafe { ext4_mark_inode_dirty__69!(handle, (*ent).dir) };
+    BUFFER_TRACE!();
+    if (unsafe { (*ent).inlined }) == 0 {
+        retval2 = unsafe { ext4_handle_dirty_dirblock(handle, (*ent).dir, (*ent).bh) };
+        if unlikely__2!(retval2) != 0 {
+            unsafe {
+                ext4_std_error__2!((*(*ent).dir).i_sb, retval2);
+            }
+            return retval2;
+        }
+    }
+    retval
 }
 
-fn ext4_rename_delete(handle: *mut jbd2_journal_handle, ent: &ext4_renament, force_reread: i32) {
-let mut retval: i32 = 0;
-// ent->de could have moved from under us during htree split, so make
-// sure that we are deleting the right entry.  We might also be pointing
-// to a stale entry in the unused part of ent->bh so just checking inum
-// and the name isn't enough.
-let __v0: bool = ((unsafe { (*(*(ent as *const ext4_renament)).de).inode }) as u64) != unsafe { (*(*(ent as *const ext4_renament)).inode).i_ino } || (((unsafe { (*(*(ent as *const ext4_renament)).de).name_len }) as i32) as u32) != unsafe { (*(*(ent as *const ext4_renament)).dentry).__slate_anon_4.d_name.__slate_anon_0.__slate_anon_0.len } || (unsafe { strncmp(((*(*(ent as *const ext4_renament)).de).name.as_mut_ptr() as *mut u8) as *const u8, (*(*(ent as *const ext4_renament)).dentry).__slate_anon_4.d_name.name as *const u8, (*(*(ent as *const ext4_renament)).de).name_len as u64) }) != 0;
-if __v0 || force_reread != 0 {
-retval = ext4_find_delete_entry(handle, unsafe { (*(ent as *const ext4_renament)).dir }, unsafe { core::ptr::addr_of!((*(*(ent as *const ext4_renament)).dentry).__slate_anon_4.d_name) });
-} else {
-retval = ext4_delete_entry(handle, unsafe { (*(ent as *const ext4_renament)).dir }, unsafe { (*(ent as *const ext4_renament)).de }, unsafe { (*(ent as *const ext4_renament)).bh });
-if retval == 2i32.wrapping_neg() {
-retval = ext4_find_delete_entry(handle, unsafe { (*(ent as *const ext4_renament)).dir }, unsafe { core::ptr::addr_of!((*(*(ent as *const ext4_renament)).dentry).__slate_anon_4.d_name) });
+fn ext4_resetent(
+    handle: *mut jbd2_journal_handle,
+    ent: *mut ext4_renament,
+    ino: u32,
+    file_type: u32,
+) {
+    let mut old: ext4_renament = unsafe { *ent };
+    let mut retval: i32 = 0;
+    // old->de could have moved from under us during make indexed dir,
+    // so the old->de may no longer valid and need to find it again
+    // before reset old inode info.
+    old.bh = ext4_find_entry(
+        old.dir,
+        unsafe { core::ptr::addr_of!((*old.dentry).__slate_anon_4.d_name) },
+        core::ptr::addr_of_mut!(old.de),
+        core::ptr::addr_of_mut!(old.inlined),
+    );
+    if IS_ERR(old.bh as *const ()) {
+        retval = PTR_ERR(old.bh as *const ()) as i32;
+    }
+    if ::slate_support::opaque_is_null(old.bh) {
+        retval = ENOENT.wrapping_neg();
+    }
+    if retval != 0 {
+        unsafe {
+            ext4_std_error__10!((*old.dir).i_sb, retval);
+        }
+        return;
+    }
+    ext4_setent(handle, core::ptr::addr_of_mut!(old), ino, file_type);
+    brelse(old.bh);
 }
+
+fn ext4_find_delete_entry(
+    handle: *mut jbd2_journal_handle,
+    dir: *mut inode,
+    d_name: *const qstr,
+) -> i32 {
+    let mut retval: i32 = ENOENT.wrapping_neg();
+    let mut bh: *mut buffer_head = core::ptr::null_mut();
+    let mut de: *mut ext4_dir_entry_2 = core::ptr::null_mut::<ext4_dir_entry_2>();
+    bh = ext4_find_entry(
+        dir,
+        d_name,
+        core::ptr::addr_of_mut!(de),
+        core::ptr::null_mut::<i32>(),
+    );
+    if IS_ERR(bh as *const ()) {
+        return PTR_ERR(bh as *const ()) as i32;
+    }
+    if !::slate_support::opaque_is_null(bh) {
+        retval = ext4_delete_entry(handle, dir, de, bh);
+        brelse(bh);
+    }
+    retval
 }
-if retval != 0 {
-unsafe { __ext4_warning_inode((*(ent as *const ext4_renament)).dir as *const inode, c"ext4_rename_delete".as_ptr() as *const u8, 3741u32, c"Deleting old file: nlink %d, error=%d".as_ptr() as *const u8, (*(*(ent as *const ext4_renament)).dir).__slate_anon_12.i_nlink, retval) };
-}
+
+fn ext4_rename_delete(
+    handle: *mut jbd2_journal_handle,
+    ent: *mut ext4_renament,
+    force_reread: i32,
+) {
+    let mut retval: i32 = 0;
+    // ent->de could have moved from under us during htree split, so make
+    // sure that we are deleting the right entry.  We might also be pointing
+    // to a stale entry in the unused part of ent->bh so just checking inum
+    // and the name isn't enough.
+    if (unsafe {
+        (((*(*ent).de).inode as u32) as u64) != (*(*ent).inode).i_ino
+            || ((*(*ent).de).name_len as u32)
+                != (*(*ent).dentry).__slate_anon_4.d_name.__slate_anon_0.__slate_anon_0.len
+    })
+        || (unsafe {
+            strncmp(
+                (*(*ent).de).name.as_mut_ptr() as *const u8,
+                (*(*ent).dentry).__slate_anon_4.d_name.name,
+                (*(*ent).de).name_len as u64,
+            )
+        }) != 0 || force_reread != 0 {
+        retval = unsafe {
+            ext4_find_delete_entry(
+                handle,
+                (*ent).dir,
+                core::ptr::addr_of!((*(*ent).dentry).__slate_anon_4.d_name),
+            )
+        };
+    } else {
+        retval = unsafe { ext4_delete_entry(handle, (*ent).dir, (*ent).de, (*ent).bh) };
+        if retval == ENOENT.wrapping_neg() {
+            retval = unsafe {
+                ext4_find_delete_entry(
+                    handle,
+                    (*ent).dir,
+                    core::ptr::addr_of!((*(*ent).dentry).__slate_anon_4.d_name),
+                )
+            };
+        }
+    }
+    if retval != 0 {
+        unsafe {
+            ext4_warning_inode__4!(
+                (*ent).dir,
+                c"Deleting old file: nlink %d, error=%d".as_ptr() as *mut u8,
+                (*(*ent).dir).__slate_anon_12.i_nlink,
+                retval
+            );
+        }
+    }
 }
 
 fn ext4_update_dir_count(handle: *mut jbd2_journal_handle, ent: *mut ext4_renament) {
-if (unsafe { (*ent).dir_nlink_delta }) != 0 {
-if (unsafe { (*ent).dir_nlink_delta }) == 1i32.wrapping_neg() {
-ext4_dec_count(unsafe { (*ent).dir });
-} else {
-ext4_inc_count(unsafe { (*ent).dir });
-}
-ext4_mark_inode_dirty__28!(handle, unsafe { (*ent).dir });
-}
+    if (unsafe { (*ent).dir_nlink_delta }) != 0 {
+        if (unsafe { (*ent).dir_nlink_delta }) == -1 {
+            ext4_dec_count(unsafe { (*ent).dir });
+        } else {
+            ext4_inc_count(unsafe { (*ent).dir });
+        }
+        unsafe {
+            ext4_mark_inode_dirty__51!(handle, (*ent).dir);
+        }
+    }
 }
 
-fn ext4_whiteout_for_rename(idmap: *mut mnt_idmap, ent: *mut ext4_renament, mut credits: i32, h: &mut *mut jbd2_journal_handle) -> *mut inode {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut retries: i32 = unsafe { core::mem::zeroed() };
-let mut handle: core::mem::MaybeUninit<*mut jbd2_journal_handle> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut jbd2_journal_handle = core::ptr::addr_of_mut!(handle) as *mut *mut jbd2_journal_handle;
-let mut wh: core::mem::MaybeUninit<*mut inode> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut inode = core::ptr::addr_of_mut!(wh) as *mut *mut inode;
-unsafe {
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-retries = 0;
-// for inode block, sb block, group summaries,
-// and inode bitmap
-let __v3: u32 = (EXT4_MAXQUOTAS_TRANS_BLOCKS!(unsafe { (*(*ent).dir).i_sb }) as u32).wrapping_add(6).wrapping_add(4);
-credits = (credits as u32).wrapping_add(__v3) as i32;
-'__join_0: {
-loop {
-*__slate_slot_6 = ext4_new_inode_start_handle__5!(idmap, unsafe { (*ent).dir }, 8192i32, core::ptr::addr_of!((*(*ent).dentry).__slate_anon_4.d_name), 0i32, 4i32, credits);
-*__slate_slot_5 = ext4_journal_current_handle();
-if IS_ERR(*__slate_slot_6 as *const ()) {
-if !(*__slate_slot_5).is_null() {
-ext4_journal_stop__52!(*__slate_slot_5);
-}
-if PTR_ERR(*__slate_slot_6 as *const ()) == (28i32.wrapping_neg() as i64) {
-__v0 = ext4_should_retry_alloc((*(*ent).dir).i_sb, core::ptr::addr_of_mut!(retries)) != 0;
-} else {
-__v0 = false;
-}
-if !__v0 {
-break '__join_0;
-}
-} else {
-break;
-}
-}
-*(h as *mut *mut jbd2_journal_handle) = *__slate_slot_5;
-init_special_inode(*__slate_slot_6, (*(*__slate_slot_6)).i_mode, 0u32);
-(*(*__slate_slot_6)).i_op = core::ptr::addr_of!(ext4_special_inode_operations.0);
-}
-return *__slate_slot_6;
-}
+fn ext4_whiteout_for_rename(
+    idmap: *mut mnt_idmap,
+    ent: *mut ext4_renament,
+    mut credits: i32,
+    h: &mut *mut jbd2_journal_handle,
+) -> *mut inode {
+    let mut wh: *mut inode = core::ptr::null_mut();
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut();
+    let mut retries: i32 = 0;
+    // for inode block, sb block, group summaries,
+    // and inode bitmap
+    credits = (credits as u32)
+        .wrapping_add(
+            unsafe {
+                (EXT4_MAXQUOTAS_TRANS_BLOCKS!((*(*ent).dir).i_sb) as u32)
+                    .wrapping_add(EXT4_XATTR_TRANS_BLOCKS)
+                    .wrapping_add(4)
+            },
+        ) as i32;
+    loop {
+        wh = unsafe {
+            ext4_new_inode_start_handle!(
+                idmap,
+                (*ent).dir,
+                S_IFCHR | WHITEOUT_MODE,
+                core::ptr::addr_of!((*(*ent).dentry).__slate_anon_4.d_name),
+                0i32,
+                EXT4_HT_DIR,
+                credits
+            )
+        };
+        handle = ext4_journal_current_handle();
+        if IS_ERR(wh as *const ()) {
+            if !::slate_support::opaque_is_null(handle) {
+                ext4_journal_stop__32!(handle);
+            }
+            if PTR_ERR(wh as *const ()) == (ENOSPC.wrapping_neg() as i64)
+                && (unsafe {
+                    ext4_should_retry_alloc(
+                        (*(*ent).dir).i_sb,
+                        core::ptr::addr_of_mut!(retries),
+                    )
+                }) != 0 {
+                continue;
+            }
+        } else {
+            *h = handle;
+            unsafe { init_special_inode(wh, (*wh).i_mode, WHITEOUT_DEV as u32) };
+            unsafe {
+                (*wh).i_op = core::ptr::addr_of!(ext4_special_inode_operations.0);
+            }
+        }
+        break;
+    }
+    wh
 }
 
 /// Anybody can rename anything with this: the permission checks are left to the
@@ -17772,556 +20384,711 @@ return *__slate_slot_6;
 /// n.b.  old_{dentry,inode) refers to the source dentry/inode
 /// while new_{dentry,inode) refers to the destination dentry/inode
 /// This comes from rename(const char *oldpath, const char *newpath)
-fn ext4_rename(idmap: *mut mnt_idmap, old_dir: *mut inode, old_dentry: *mut dentry, new_dir: *mut inode, new_dentry: *mut dentry, flags: u32) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut __v1: bool = unsafe { core::mem::zeroed() };
-let mut sb: *mut super_block = unsafe { core::mem::zeroed() };
-// If we're renaming a file within an inline_data dir and adding or
-// setting the new dirent causes a conversion from inline_data to
-// extents/blockmap, we need to force the dirent delete code to
-// re-read the directory, or else we end up trying to delete a dirent
-// from what is now the extent tree root (or a block map).
-let mut __v3: bool = unsafe { core::mem::zeroed() };
-let mut __v4: bool = unsafe { core::mem::zeroed() };
-let mut __v5: bool = unsafe { core::mem::zeroed() };
-let mut __v6: bool = unsafe { core::mem::zeroed() };
-let mut old_file_type: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u8 = core::ptr::addr_of_mut!(old_file_type) as *mut u8;
-let mut credits: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut i32 = core::ptr::addr_of_mut!(credits) as *mut i32;
-let mut whiteout: *mut inode = unsafe { core::mem::zeroed() };
-let mut retval: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut i32 = core::ptr::addr_of_mut!(retval) as *mut i32;
-let mut force_reread: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut i32 = core::ptr::addr_of_mut!(force_reread) as *mut i32;
-let mut new: core::mem::MaybeUninit<ext4_renament> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut ext4_renament = core::ptr::addr_of_mut!(new) as *mut ext4_renament;
-let mut old: core::mem::MaybeUninit<ext4_renament> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut ext4_renament = core::ptr::addr_of_mut!(old) as *mut ext4_renament;
-let mut handle: *mut jbd2_journal_handle = unsafe { core::mem::zeroed() };
-unsafe {
-handle = core::ptr::null_mut::<jbd2_journal_handle>();
-core::ptr::write(__slate_slot_13, {
-let mut __t0: ext4_renament = core::mem::zeroed();
-__t0.dir = old_dir;
-__t0.dentry = old_dentry;
-__t0.inode = d_inode(old_dentry as *const dentry);
-__t0
-});
-core::ptr::write(__slate_slot_12, {
-let mut __t1: ext4_renament = core::mem::zeroed();
-__t1.dir = new_dir;
-__t1.dentry = new_dentry;
-__t1.inode = d_inode(new_dentry as *const dentry);
-__t1
-});
-let __slate_auto_bytes = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-whiteout = core::ptr::null_mut::<inode>();
-let __slate_auto_bytes_2 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-if !(*__slate_slot_12).inode.is_null() && (*(*__slate_slot_12).inode).__slate_anon_12.i_nlink == 0 {
-__ext4_error_inode((*__slate_slot_12).inode, c"ext4_rename".as_ptr() as *const u8, 3822u32, 0u64, 0i32, c"target of rename is already freed".as_ptr() as *const u8);
-return 117i32.wrapping_neg();
-} else {
-if ext4_test_inode_flag(new_dir, 29i32) != 0 {
-__v6 = !projid_eq((*EXT4_I!(new_dir)).i_projid, (*EXT4_I!(unsafe { (*old_dentry).d_inode })).i_projid);
-} else {
-__v6 = false;
-}
-if __v6 {
-return 18i32.wrapping_neg();
-} else {
-*__slate_slot_10 = dquot_initialize((*__slate_slot_13).dir);
-if *__slate_slot_10 != 0 {
-return *__slate_slot_10;
-} else {
-*__slate_slot_10 = dquot_initialize((*__slate_slot_13).inode);
-if *__slate_slot_10 != 0 {
-return *__slate_slot_10;
-} else {
-*__slate_slot_10 = dquot_initialize((*__slate_slot_12).dir);
-if *__slate_slot_10 != 0 {
-return *__slate_slot_10;
-} else {
-// Initialize quotas before so that eventual writes go
-// in separate transaction
-if !(*__slate_slot_12).inode.is_null() {
-*__slate_slot_10 = dquot_initialize((*__slate_slot_12).inode);
-if *__slate_slot_10 != 0 {
-return *__slate_slot_10;
-}
-}
-(*__slate_slot_13).bh = ext4_find_entry((*__slate_slot_13).dir, core::ptr::addr_of!((*(*__slate_slot_13).dentry).__slate_anon_4.d_name), core::ptr::addr_of_mut!((*__slate_slot_13).de), core::ptr::addr_of_mut!((*__slate_slot_13).inlined));
-if IS_ERR((*__slate_slot_13).bh as *const ()) {
-return PTR_ERR((*__slate_slot_13).bh as *const ()) as i32;
-} else {
-'__join_0: {
-// Check for inode number is _not_ due to possible IO errors.
-// We might rmdir the source, keep it as pwd of some process
-// and merrily kill the link to whatever was created under the
-// same name. Goodbye sticky bit ;-<
-*__slate_slot_10 = 2i32.wrapping_neg();
-if !((*__slate_slot_13).bh.is_null() || ((*(*__slate_slot_13).de).inode as u64) != (*(*__slate_slot_13).inode).i_ino) {
-(*__slate_slot_12).bh = ext4_find_entry((*__slate_slot_12).dir, core::ptr::addr_of!((*(*__slate_slot_12).dentry).__slate_anon_4.d_name), core::ptr::addr_of_mut!((*__slate_slot_12).de), core::ptr::addr_of_mut!((*__slate_slot_12).inlined));
-if IS_ERR((*__slate_slot_12).bh as *const ()) {
-*__slate_slot_10 = PTR_ERR((*__slate_slot_12).bh as *const ()) as i32;
-(*__slate_slot_12).bh = core::ptr::null_mut::<buffer_head>();
-} else {
-if !(*__slate_slot_12).bh.is_null() {
-if (*__slate_slot_12).inode.is_null() {
-brelse((*__slate_slot_12).bh);
-(*__slate_slot_12).bh = core::ptr::null_mut::<buffer_head>();
-}
-}
-if !(*__slate_slot_12).inode.is_null() {
-__v5 = (*EXT4_SB((*(*__slate_slot_12).dir).i_sb)).s_mount_opt & 65536 == 0;
-} else {
-__v5 = false;
-}
-if __v5 {
-ext4_alloc_da_blocks((*__slate_slot_13).inode);
-}
-*__slate_slot_8 = 2u32.wrapping_mul(EXT4_DATA_TRANS_BLOCKS!(unsafe { (*(*__slate_slot_13).dir).i_sb })).wrapping_add(12).wrapping_add(2) as i32;
-if flags & 4u32 == 0 {
-handle = ext4_journal_start__12!((*__slate_slot_13).dir, 4i32, *__slate_slot_8);
-if IS_ERR(handle as *const ()) {
-*__slate_slot_10 = PTR_ERR(handle as *const ()) as i32;
-break '__join_0;
-}
-} else {
-whiteout = ext4_whiteout_for_rename(idmap, core::ptr::addr_of_mut!(*__slate_slot_13), *__slate_slot_8, &mut (*core::ptr::addr_of_mut!(handle)));
-if IS_ERR(whiteout as *const ()) {
-*__slate_slot_10 = PTR_ERR(whiteout as *const ()) as i32;
-break '__join_0;
-}
-}
-*__slate_slot_7 = (*(*__slate_slot_13).de).file_type;
-if IS_DIRSYNC!((*__slate_slot_13).dir) || IS_DIRSYNC!((*__slate_slot_12).dir) {
-ext4_handle_sync(handle);
-}
-'__join_5: {
-if S_ISDIR!(unsafe { (*(*__slate_slot_13).inode).i_mode }) {
-if !(*__slate_slot_12).inode.is_null() {
-*__slate_slot_10 = 39i32.wrapping_neg();
-if !ext4_empty_dir((*__slate_slot_12).inode) {
-break '__join_5;
-}
-} else {
-*__slate_slot_10 = 31i32.wrapping_neg();
-if (*__slate_slot_12).dir != (*__slate_slot_13).dir {
-__v4 = EXT4_DIR_LINK_MAX!((*__slate_slot_12).dir) != 0;
-} else {
-__v4 = false;
-}
-if __v4 {
-break '__join_5;
-}
-}
-*__slate_slot_10 = ext4_rename_dir_prepare(handle, core::ptr::addr_of_mut!(*__slate_slot_13), (*__slate_slot_12).dir != (*__slate_slot_13).dir);
-if *__slate_slot_10 != 0 {
-break '__join_5;
-}
-}
-if (*(*__slate_slot_12).dir).i_ino == (*(*__slate_slot_13).dir).i_ino {
-__v3 = ext4_test_inode_flag((*__slate_slot_12).dir, 28i32) != 0;
-} else {
-__v3 = false;
-}
-*__slate_slot_11 = __v3 as i32;
-if !whiteout.is_null() {
-// Do this before adding a new entry, so the old entry is sure
-// to be still pointing to the valid old entry.
-*__slate_slot_10 = ext4_setent(handle, core::ptr::addr_of_mut!(*__slate_slot_13), (*whiteout).i_ino as u32, 3u32);
-if *__slate_slot_10 != 0 {
-break '__join_5;
-} else {
-*__slate_slot_10 = ext4_mark_inode_dirty__19!(handle, whiteout);
-if unlikely__2!(*__slate_slot_10) != 0 {
-break '__join_5;
-}
-}
-}
-if (*__slate_slot_12).bh.is_null() {
-*__slate_slot_10 = ext4_add_entry(handle, (*__slate_slot_12).dentry, (*__slate_slot_13).inode);
-if *__slate_slot_10 != 0 {
-break '__join_5;
-}
-} else {
-*__slate_slot_10 = ext4_setent(handle, core::ptr::addr_of_mut!(*__slate_slot_12), (*(*__slate_slot_13).inode).i_ino as u32, *__slate_slot_7 as u32);
-if *__slate_slot_10 != 0 {
-break '__join_5;
-}
-}
-if *__slate_slot_11 != 0 {
-*__slate_slot_11 = (ext4_test_inode_flag((*__slate_slot_12).dir, 28i32) == 0) as i32;
-}
-// Like most other Unix systems, set the ctime for inodes on a
-// rename.
-inode_set_ctime_current((*__slate_slot_13).inode);
-*__slate_slot_10 = ext4_mark_inode_dirty__30!(handle, (*__slate_slot_13).inode);
-if unlikely__2!(*__slate_slot_10) == 0 {
-if whiteout.is_null() {
-// ok, that's it
-ext4_rename_delete(handle, &(*core::ptr::addr_of_mut!(*__slate_slot_13)), *__slate_slot_11);
-}
-if !(*__slate_slot_12).inode.is_null() {
-ext4_dec_count((*__slate_slot_12).inode);
-inode_set_ctime_current((*__slate_slot_12).inode);
-}
-inode_set_mtime_to_ts((*__slate_slot_13).dir, inode_set_ctime_current((*__slate_slot_13).dir));
-ext4_update_dx_flag((*__slate_slot_13).dir);
-if (*__slate_slot_13).is_dir {
-*__slate_slot_10 = ext4_rename_dir_finish(handle, core::ptr::addr_of_mut!(*__slate_slot_13), (*(*__slate_slot_12).dir).i_ino as u32);
-if *__slate_slot_10 != 0 {
-break '__join_5;
-} else {
-ext4_dec_count((*__slate_slot_13).dir);
-if !(*__slate_slot_12).inode.is_null() {
-// checked ext4_empty_dir above, can't have another
-// parent, ext4_dec_count() won't work for many-linked
-// dirs
-clear_nlink((*__slate_slot_12).inode);
-} else {
-ext4_inc_count((*__slate_slot_12).dir);
-ext4_update_dx_flag((*__slate_slot_12).dir);
-*__slate_slot_10 = ext4_mark_inode_dirty__23!(handle, (*__slate_slot_12).dir);
-if unlikely__2!(*__slate_slot_10) != 0 {
-break '__join_5;
-}
-}
-}
-}
-*__slate_slot_10 = ext4_mark_inode_dirty__60!(handle, (*__slate_slot_13).dir);
-if unlikely__2!(*__slate_slot_10) == 0 {
-if (*__slate_slot_13).is_dir {
-// We disable fast commits here that's because the
-// replay code is not yet capable of changing dot dot
-// dirents in directories.
-ext4_fc_mark_ineligible((*(*__slate_slot_13).inode).i_sb, 6i32, handle);
-} else {
-sb = (*(*__slate_slot_13).inode).i_sb;
-if !(*__slate_slot_12).inode.is_null() {
-ext4_fc_track_unlink(handle, (*__slate_slot_12).dentry);
-}
-if (*EXT4_SB(sb)).s_mount_opt2 & 16 != 0 {
-__v1 = ((*EXT4_SB(sb)).s_mount_state as i32) & 32 == 0;
-} else {
-__v1 = false;
-}
-if __v1 {
-__v0 = ext4_test_mount_flag(sb, 1i32) == 0;
-} else {
-__v0 = false;
-}
-if __v0 {
-__ext4_fc_track_link(handle, (*__slate_slot_13).inode, (*__slate_slot_12).dentry);
-__ext4_fc_track_unlink(handle, (*__slate_slot_13).inode, (*__slate_slot_13).dentry);
-if !whiteout.is_null() {
-__ext4_fc_track_create(handle, whiteout, (*__slate_slot_13).dentry);
-}
-}
-}
-if !(*__slate_slot_12).inode.is_null() {
-*__slate_slot_10 = ext4_mark_inode_dirty__29!(handle, (*__slate_slot_12).inode);
-if unlikely__2!(*__slate_slot_10) != 0 {
-break '__join_5;
-} else {
-if (*(*__slate_slot_12).inode).__slate_anon_12.i_nlink == 0 {
-ext4_orphan_add(handle, (*__slate_slot_12).inode);
-}
-}
-}
-*__slate_slot_10 = 0;
-}
-}
-}
-if !whiteout.is_null() {
-if *__slate_slot_10 != 0 {
-ext4_resetent(handle, &(*core::ptr::addr_of_mut!(*__slate_slot_13)), (*(*__slate_slot_13).inode).i_ino as u32, *__slate_slot_7 as u32);
-drop_nlink(whiteout);
-ext4_mark_inode_dirty__68!(handle, whiteout);
-ext4_orphan_add(handle, whiteout);
-}
-unlock_new_inode(whiteout);
-ext4_journal_stop__13!(handle);
-iput(whiteout);
-} else {
-ext4_journal_stop__49!(handle);
-}
-}
-}
-}
-brelse((*__slate_slot_13).dir_bh);
-brelse((*__slate_slot_13).bh);
-brelse((*__slate_slot_12).bh);
-return *__slate_slot_10;
-}
-}
-}
-}
-}
-}
-}
+fn ext4_rename(
+    idmap: *mut mnt_idmap,
+    old_dir: *mut inode,
+    old_dentry: *mut dentry,
+    new_dir: *mut inode,
+    new_dentry: *mut dentry,
+    flags: u32,
+) -> i32 {
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut::<jbd2_journal_handle>();
+    let mut old: ext4_renament = {
+        let mut __t0: ext4_renament = unsafe { core::mem::zeroed() };
+        __t0.dir = old_dir;
+        __t0.dentry = old_dentry;
+        __t0.inode = d_inode(old_dentry as *const dentry);
+        __t0
+    };
+    let mut new: ext4_renament = ext4_renament {
+        dir: new_dir,
+        dentry: new_dentry,
+        inode: d_inode(new_dentry as *const dentry),
+        ..ext4_renament::ZERO
+    };
+    let mut force_reread: i32 = 0;
+    let mut retval: i32 = 0;
+    let mut whiteout: *mut inode = core::ptr::null_mut::<inode>();
+    let mut credits: i32 = 0;
+    let mut old_file_type: u8 = 0;
+    if !::slate_support::opaque_is_null(new.inode)
+        && (unsafe { (*new.inode).__slate_anon_12.i_nlink }) == 0 {
+        EXT4_ERROR_INODE__56!(
+            new.inode,
+            c"target of rename is already freed".as_ptr() as *mut u8
+        );
+        return EFSCORRUPTED.wrapping_neg();
+    }
+    let __v0: bool = if ext4_test_inode_flag(new_dir, EXT4_INODE_PROJINHERIT as i32)
+        != 0 {
+        let mut __v1: *mut ext4_inode_info;
+        __v1 = unsafe {
+            (((new_dir as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+                as *mut ext4_inode_info
+        };
+        let mut __v2: *mut ext4_inode_info;
+        __v2 = unsafe {
+            ((((*old_dentry).d_inode as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+                as *mut ext4_inode_info
+        };
+        !unsafe { projid_eq((*__v1).i_projid, (*__v2).i_projid) }
+    } else {
+        false
+    };
+    if __v0 {
+        return EXDEV.wrapping_neg();
+    }
+    retval = unsafe { dquot_initialize(old.dir) };
+    if retval != 0 {
+        return retval;
+    }
+    retval = unsafe { dquot_initialize(old.inode) };
+    if retval != 0 {
+        return retval;
+    }
+    retval = unsafe { dquot_initialize(new.dir) };
+    if retval != 0 {
+        return retval;
+    }
+    // Initialize quotas before so that eventual writes go
+    // in separate transaction
+    if !::slate_support::opaque_is_null(new.inode) {
+        retval = unsafe { dquot_initialize(new.inode) };
+        if retval != 0 {
+            return retval;
+        }
+    }
+    old.bh = ext4_find_entry(
+        old.dir,
+        unsafe { core::ptr::addr_of!((*old.dentry).__slate_anon_4.d_name) },
+        core::ptr::addr_of_mut!(old.de),
+        core::ptr::addr_of_mut!(old.inlined),
+    );
+    if IS_ERR(old.bh as *const ()) {
+        return PTR_ERR(old.bh as *const ()) as i32;
+    }
+    // Check for inode number is _not_ due to possible IO errors.
+    // We might rmdir the source, keep it as pwd of some process
+    // and merrily kill the link to whatever was created under the
+    // same name. Goodbye sticky bit ;-<
+    retval = ENOENT.wrapping_neg();
+    '__slate_break_3: {
+        if !(::slate_support::opaque_is_null(old.bh)
+            || unsafe { (((*old.de).inode as u32) as u64) != (*old.inode).i_ino }) {
+            new.bh = ext4_find_entry(
+                new.dir,
+                unsafe { core::ptr::addr_of!((*new.dentry).__slate_anon_4.d_name) },
+                core::ptr::addr_of_mut!(new.de),
+                core::ptr::addr_of_mut!(new.inlined),
+            );
+            if IS_ERR(new.bh as *const ()) {
+                retval = PTR_ERR(new.bh as *const ()) as i32;
+                new.bh = core::ptr::null_mut::<buffer_head>();
+            } else {
+                if !::slate_support::opaque_is_null(new.bh) {
+                    if ::slate_support::opaque_is_null(new.inode) {
+                        brelse(new.bh);
+                        new.bh = core::ptr::null_mut::<buffer_head>();
+                    }
+                }
+                if !::slate_support::opaque_is_null(new.inode)
+                    && (unsafe { test_opt__18!((*new.dir).i_sb) }) == 0 {
+                    unsafe { ext4_alloc_da_blocks(old.inode) };
+                }
+                credits = 2u32
+                    .wrapping_mul(unsafe { EXT4_DATA_TRANS_BLOCKS!((*old.dir).i_sb) })
+                    .wrapping_add(EXT4_INDEX_EXTRA_TRANS_BLOCKS)
+                    .wrapping_add(2) as i32;
+                if flags & (RENAME_WHITEOUT as u32) == 0 {
+                    handle = ext4_journal_start__22!(old.dir, EXT4_HT_DIR, credits);
+                    if IS_ERR(handle as *const ()) {
+                        retval = PTR_ERR(handle as *const ()) as i32;
+                        break '__slate_break_3;
+                    }
+                } else {
+                    whiteout = ext4_whiteout_for_rename(
+                        idmap,
+                        core::ptr::addr_of_mut!(old),
+                        credits,
+                        &mut handle,
+                    );
+                    if IS_ERR(whiteout as *const ()) {
+                        retval = PTR_ERR(whiteout as *const ()) as i32;
+                        break '__slate_break_3;
+                    }
+                }
+                old_file_type = unsafe { (*old.de).file_type };
+                if IS_DIRSYNC!(old.dir) || IS_DIRSYNC!(new.dir) {
+                    ext4_handle_sync(handle);
+                }
+                '__slate_break_4: {
+                    if unsafe { S_ISDIR!((*old.inode).i_mode) } {
+                        if !::slate_support::opaque_is_null(new.inode) {
+                            retval = ENOTEMPTY.wrapping_neg();
+                            if !ext4_empty_dir(new.inode) {
+                                break '__slate_break_4;
+                            }
+                        } else {
+                            retval = EMLINK.wrapping_neg();
+                            if new.dir != old.dir && EXT4_DIR_LINK_MAX!(new.dir) != 0 {
+                                break '__slate_break_4;
+                            }
+                        }
+                        retval = ext4_rename_dir_prepare(
+                            handle,
+                            core::ptr::addr_of_mut!(old),
+                            new.dir != old.dir,
+                        );
+                        if retval != 0 {
+                            break '__slate_break_4;
+                        }
+                    }
+                    // If we're renaming a file within an inline_data dir and adding or
+                    // setting the new dirent causes a conversion from inline_data to
+                    // extents/blockmap, we need to force the dirent delete code to
+                    // re-read the directory, or else we end up trying to delete a dirent
+                    // from what is now the extent tree root (or a block map).
+                    force_reread = ((unsafe { (*new.dir).i_ino == (*old.dir).i_ino })
+                        && ext4_test_inode_flag(new.dir, EXT4_INODE_INLINE_DATA as i32)
+                            != 0) as i32;
+                    if !::slate_support::opaque_is_null(whiteout) {
+                        // Do this before adding a new entry, so the old entry is sure
+                        // to be still pointing to the valid old entry.
+                        retval = ext4_setent(
+                            handle,
+                            core::ptr::addr_of_mut!(old),
+                            unsafe { (*whiteout).i_ino as u32 },
+                            EXT4_FT_CHRDEV as u32,
+                        );
+                        if retval != 0 {
+                            break '__slate_break_4;
+                        }
+                        retval = ext4_mark_inode_dirty__7!(handle, whiteout);
+                        if unlikely__2!(retval) != 0 {
+                            break '__slate_break_4;
+                        }
+                    }
+                    if ::slate_support::opaque_is_null(new.bh) {
+                        retval = ext4_add_entry(handle, new.dentry, old.inode);
+                        if retval != 0 {
+                            break '__slate_break_4;
+                        }
+                    } else {
+                        retval = ext4_setent(
+                            handle,
+                            core::ptr::addr_of_mut!(new),
+                            unsafe { (*old.inode).i_ino as u32 },
+                            old_file_type as u32,
+                        );
+                        if retval != 0 {
+                            break '__slate_break_4;
+                        }
+                    }
+                    if force_reread != 0 {
+                        force_reread = (ext4_test_inode_flag(
+                            new.dir,
+                            EXT4_INODE_INLINE_DATA as i32,
+                        ) == 0) as i32;
+                    }
+                    // Like most other Unix systems, set the ctime for inodes on a
+                    // rename.
+                    unsafe { inode_set_ctime_current(old.inode) };
+                    retval = ext4_mark_inode_dirty__8!(handle, old.inode);
+                    if unlikely__2!(retval) == 0 {
+                        if ::slate_support::opaque_is_null(whiteout) {
+                            // ok, that's it
+                            ext4_rename_delete(
+                                handle,
+                                core::ptr::addr_of_mut!(old),
+                                force_reread,
+                            );
+                        }
+                        if !::slate_support::opaque_is_null(new.inode) {
+                            ext4_dec_count(new.inode);
+                            unsafe { inode_set_ctime_current(new.inode) };
+                        }
+                        inode_set_mtime_to_ts(
+                            old.dir,
+                            unsafe { inode_set_ctime_current(old.dir) },
+                        );
+                        ext4_update_dx_flag(old.dir);
+                        if old.is_dir {
+                            retval = ext4_rename_dir_finish(
+                                handle,
+                                core::ptr::addr_of_mut!(old),
+                                unsafe { (*new.dir).i_ino as u32 },
+                            );
+                            if retval != 0 {
+                                break '__slate_break_4;
+                            }
+                            ext4_dec_count(old.dir);
+                            if !::slate_support::opaque_is_null(new.inode) {
+                                // checked ext4_empty_dir above, can't have another
+                                // parent, ext4_dec_count() won't work for many-linked
+                                // dirs
+                                unsafe { clear_nlink(new.inode) };
+                            } else {
+                                ext4_inc_count(new.dir);
+                                ext4_update_dx_flag(new.dir);
+                                retval = ext4_mark_inode_dirty__68!(handle, new.dir);
+                                if unlikely__2!(retval) != 0 {
+                                    break '__slate_break_4;
+                                }
+                            }
+                        }
+                        retval = ext4_mark_inode_dirty__25!(handle, old.dir);
+                        if unlikely__2!(retval) == 0 {
+                            if old.is_dir {
+                                // We disable fast commits here that's because the
+                                // replay code is not yet capable of changing dot dot
+                                // dirents in directories.
+                                unsafe {
+                                    ext4_fc_mark_ineligible(
+                                        (*old.inode).i_sb,
+                                        EXT4_FC_REASON_RENAME_DIR as i32,
+                                        handle,
+                                    )
+                                };
+                            } else {
+                                let sb: *mut super_block = unsafe { (*old.inode).i_sb };
+                                if !::slate_support::opaque_is_null(new.inode) {
+                                    unsafe { ext4_fc_track_unlink(handle, new.dentry) };
+                                }
+                                let __v8: bool = test_opt2!(sb) != 0
+                                    && (unsafe { (*EXT4_SB(sb)).s_mount_state as i32 })
+                                        & EXT4_FC_REPLAY == 0;
+                                if __v8
+                                    && ext4_test_mount_flag(sb, EXT4_MF_FC_INELIGIBLE as i32)
+                                        == 0 {
+                                    unsafe {
+                                        __ext4_fc_track_link(handle, old.inode, new.dentry)
+                                    };
+                                    unsafe {
+                                        __ext4_fc_track_unlink(handle, old.inode, old.dentry)
+                                    };
+                                    if !::slate_support::opaque_is_null(whiteout) {
+                                        unsafe {
+                                            __ext4_fc_track_create(handle, whiteout, old.dentry)
+                                        };
+                                    }
+                                }
+                            }
+                            if !::slate_support::opaque_is_null(new.inode) {
+                                retval = ext4_mark_inode_dirty__3!(handle, new.inode);
+                                if unlikely__2!(retval) != 0 {
+                                    break '__slate_break_4;
+                                }
+                                if (unsafe { (*new.inode).__slate_anon_12.i_nlink }) == 0 {
+                                    unsafe { ext4_orphan_add(handle, new.inode) };
+                                }
+                            }
+                            retval = 0;
+                        }
+                    }
+                }
+                if !::slate_support::opaque_is_null(whiteout) {
+                    if retval != 0 {
+                        ext4_resetent(
+                            handle,
+                            core::ptr::addr_of_mut!(old),
+                            unsafe { (*old.inode).i_ino as u32 },
+                            old_file_type as u32,
+                        );
+                        unsafe { drop_nlink(whiteout) };
+                        ext4_mark_inode_dirty__28!(handle, whiteout);
+                        unsafe { ext4_orphan_add(handle, whiteout) };
+                    }
+                    unsafe { unlock_new_inode(whiteout) };
+                    ext4_journal_stop__61!(handle);
+                    unsafe { iput(whiteout) };
+                } else {
+                    ext4_journal_stop__13!(handle);
+                }
+            }
+        }
+    }
+    brelse(old.dir_bh);
+    brelse(old.bh);
+    brelse(new.bh);
+    retval
 }
 
-fn ext4_cross_rename(old_dir: *mut inode, old_dentry: *mut dentry, new_dir: *mut inode, new_dentry: *mut dentry) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut __v1: bool = unsafe { core::mem::zeroed() };
-let mut __v2: bool = unsafe { core::mem::zeroed() };
-let mut __v3: bool = unsafe { core::mem::zeroed() };
-let mut __v4: bool = unsafe { core::mem::zeroed() };
-let mut __v5: bool = unsafe { core::mem::zeroed() };
-let mut retval: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut i32 = core::ptr::addr_of_mut!(retval) as *mut i32;
-let mut new_file_type: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u8 = core::ptr::addr_of_mut!(new_file_type) as *mut u8;
-let mut new: core::mem::MaybeUninit<ext4_renament> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut ext4_renament = core::ptr::addr_of_mut!(new) as *mut ext4_renament;
-let mut old: core::mem::MaybeUninit<ext4_renament> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut ext4_renament = core::ptr::addr_of_mut!(old) as *mut ext4_renament;
-let mut handle: *mut jbd2_journal_handle = unsafe { core::mem::zeroed() };
-unsafe {
-handle = core::ptr::null_mut::<jbd2_journal_handle>();
-core::ptr::write(__slate_slot_9, {
-let mut __t0: ext4_renament = core::mem::zeroed();
-__t0.dir = old_dir;
-__t0.dentry = old_dentry;
-__t0.inode = d_inode(old_dentry as *const dentry);
-__t0
-});
-core::ptr::write(__slate_slot_8, {
-let mut __t1: ext4_renament = core::mem::zeroed();
-__t1.dir = new_dir;
-__t1.dentry = new_dentry;
-__t1.inode = d_inode(new_dentry as *const dentry);
-__t1
-});
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if ext4_test_inode_flag(new_dir, 29i32) != 0 {
-__v5 = !projid_eq((*EXT4_I!(new_dir)).i_projid, (*EXT4_I!(unsafe { (*old_dentry).d_inode })).i_projid);
-} else {
-__v5 = false;
-}
-if __v5 {
-__v4 = true;
-} else {
-if ext4_test_inode_flag(old_dir, 29i32) != 0 {
-__v3 = !projid_eq((*EXT4_I!(old_dir)).i_projid, (*EXT4_I!(unsafe { (*new_dentry).d_inode })).i_projid);
-} else {
-__v3 = false;
-}
-__v4 = __v3;
-}
-if __v4 {
-return 18i32.wrapping_neg();
-} else {
-*__slate_slot_6 = dquot_initialize((*__slate_slot_9).dir);
-if *__slate_slot_6 != 0 {
-return *__slate_slot_6;
-} else {
-*__slate_slot_6 = dquot_initialize((*__slate_slot_8).dir);
-if *__slate_slot_6 != 0 {
-return *__slate_slot_6;
-} else {
-(*__slate_slot_9).bh = ext4_find_entry((*__slate_slot_9).dir, core::ptr::addr_of!((*(*__slate_slot_9).dentry).__slate_anon_4.d_name), core::ptr::addr_of_mut!((*__slate_slot_9).de), core::ptr::addr_of_mut!((*__slate_slot_9).inlined));
-if IS_ERR((*__slate_slot_9).bh as *const ()) {
-return PTR_ERR((*__slate_slot_9).bh as *const ()) as i32;
-} else {
-'__join_2: {
-// Check for inode number is _not_ due to possible IO errors.
-// We might rmdir the source, keep it as pwd of some process
-// and merrily kill the link to whatever was created under the
-// same name. Goodbye sticky bit ;-<
-*__slate_slot_6 = 2i32.wrapping_neg();
-if !((*__slate_slot_9).bh.is_null() || ((*(*__slate_slot_9).de).inode as u64) != (*(*__slate_slot_9).inode).i_ino) {
-(*__slate_slot_8).bh = ext4_find_entry((*__slate_slot_8).dir, core::ptr::addr_of!((*(*__slate_slot_8).dentry).__slate_anon_4.d_name), core::ptr::addr_of_mut!((*__slate_slot_8).de), core::ptr::addr_of_mut!((*__slate_slot_8).inlined));
-if IS_ERR((*__slate_slot_8).bh as *const ()) {
-*__slate_slot_6 = PTR_ERR((*__slate_slot_8).bh as *const ()) as i32;
-(*__slate_slot_8).bh = core::ptr::null_mut::<buffer_head>();
-} else {
-// RENAME_EXCHANGE case: old *and* new must both exist
-if !((*__slate_slot_8).bh.is_null() || ((*(*__slate_slot_8).de).inode as u64) != (*(*__slate_slot_8).inode).i_ino) {
-handle = ext4_journal_start__47!((*__slate_slot_9).dir, 4i32, 2u32.wrapping_mul(EXT4_DATA_TRANS_BLOCKS!(unsafe { (*(*__slate_slot_9).dir).i_sb })).wrapping_add(24u32).wrapping_add(2));
-if IS_ERR(handle as *const ()) {
-*__slate_slot_6 = PTR_ERR(handle as *const ()) as i32;
-handle = core::ptr::null_mut::<jbd2_journal_handle>();
-} else {
-if IS_DIRSYNC!((*__slate_slot_9).dir) || IS_DIRSYNC!((*__slate_slot_8).dir) {
-ext4_handle_sync(handle);
-}
-if S_ISDIR!(unsafe { (*(*__slate_slot_9).inode).i_mode }) {
-*__slate_slot_6 = ext4_rename_dir_prepare(handle, core::ptr::addr_of_mut!(*__slate_slot_9), (*__slate_slot_8).dir != (*__slate_slot_9).dir);
-if *__slate_slot_6 != 0 {
-break '__join_2;
-}
-}
-if S_ISDIR!(unsafe { (*(*__slate_slot_8).inode).i_mode }) {
-*__slate_slot_6 = ext4_rename_dir_prepare(handle, core::ptr::addr_of_mut!(*__slate_slot_8), (*__slate_slot_8).dir != (*__slate_slot_9).dir);
-if *__slate_slot_6 != 0 {
-break '__join_2;
-}
-}
-// Other than the special case of overwriting a directory, parents'
-// nlink only needs to be modified if this is a cross directory rename.
-if (*__slate_slot_9).dir != (*__slate_slot_8).dir && ((*__slate_slot_9).is_dir as i32) != ((*__slate_slot_8).is_dir as i32) {
-(*__slate_slot_9).dir_nlink_delta = if (*__slate_slot_9).is_dir { 1i32.wrapping_neg() } else { 1 };
-(*__slate_slot_8).dir_nlink_delta = (*__slate_slot_9).dir_nlink_delta.wrapping_neg();
-*__slate_slot_6 = 31i32.wrapping_neg();
-if (*__slate_slot_9).dir_nlink_delta > 0 {
-__v2 = EXT4_DIR_LINK_MAX!((*__slate_slot_9).dir) != 0;
-} else {
-__v2 = false;
-}
-if __v2 {
-__v1 = true;
-} else {
-if (*__slate_slot_8).dir_nlink_delta > 0 {
-__v0 = EXT4_DIR_LINK_MAX!((*__slate_slot_8).dir) != 0;
-} else {
-__v0 = false;
-}
-__v1 = __v0;
-}
-if __v1 {
-break '__join_2;
-}
-}
-*__slate_slot_7 = (*(*__slate_slot_8).de).file_type;
-*__slate_slot_6 = ext4_setent(handle, core::ptr::addr_of_mut!(*__slate_slot_8), (*(*__slate_slot_9).inode).i_ino as u32, (*(*__slate_slot_9).de).file_type as u32);
-if *__slate_slot_6 == 0 {
-*__slate_slot_6 = ext4_setent(handle, core::ptr::addr_of_mut!(*__slate_slot_9), (*(*__slate_slot_8).inode).i_ino as u32, *__slate_slot_7 as u32);
-if *__slate_slot_6 == 0 {
-// Like most other Unix systems, set the ctime for inodes on a
-// rename.
-inode_set_ctime_current((*__slate_slot_9).inode);
-inode_set_ctime_current((*__slate_slot_8).inode);
-*__slate_slot_6 = ext4_mark_inode_dirty__73!(handle, (*__slate_slot_9).inode);
-if unlikely__2!(*__slate_slot_6) == 0 {
-*__slate_slot_6 = ext4_mark_inode_dirty__33!(handle, (*__slate_slot_8).inode);
-if unlikely__2!(*__slate_slot_6) == 0 {
-ext4_fc_mark_ineligible((*(*__slate_slot_8).inode).i_sb, 1i32, handle);
-if !(*__slate_slot_9).dir_bh.is_null() {
-*__slate_slot_6 = ext4_rename_dir_finish(handle, core::ptr::addr_of_mut!(*__slate_slot_9), (*(*__slate_slot_8).dir).i_ino as u32);
-if *__slate_slot_6 != 0 {
-break '__join_2;
-}
-}
-if !(*__slate_slot_8).dir_bh.is_null() {
-*__slate_slot_6 = ext4_rename_dir_finish(handle, core::ptr::addr_of_mut!(*__slate_slot_8), (*(*__slate_slot_9).dir).i_ino as u32);
-if *__slate_slot_6 != 0 {
-break '__join_2;
-}
-}
-ext4_update_dir_count(handle, core::ptr::addr_of_mut!(*__slate_slot_9));
-ext4_update_dir_count(handle, core::ptr::addr_of_mut!(*__slate_slot_8));
-*__slate_slot_6 = 0;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-brelse((*__slate_slot_9).dir_bh);
-brelse((*__slate_slot_8).dir_bh);
-brelse((*__slate_slot_9).bh);
-brelse((*__slate_slot_8).bh);
-if !handle.is_null() {
-ext4_journal_stop__40!(handle);
-}
-return *__slate_slot_6;
-}
-}
-}
-}
-}
+fn ext4_cross_rename(
+    old_dir: *mut inode,
+    old_dentry: *mut dentry,
+    new_dir: *mut inode,
+    new_dentry: *mut dentry,
+) -> i32 {
+    let mut handle: *mut jbd2_journal_handle = core::ptr::null_mut::<jbd2_journal_handle>();
+    let mut old: ext4_renament = ext4_renament {
+        dir: old_dir,
+        dentry: old_dentry,
+        inode: d_inode(old_dentry as *const dentry),
+        ..ext4_renament::ZERO
+    };
+    let mut new: ext4_renament = ext4_renament {
+        dir: new_dir,
+        dentry: new_dentry,
+        inode: d_inode(new_dentry as *const dentry),
+        ..ext4_renament::ZERO
+    };
+    let mut new_file_type: u8 = 0;
+    let mut retval: i32 = 0;
+    let __v0: bool = if ext4_test_inode_flag(new_dir, EXT4_INODE_PROJINHERIT as i32)
+        != 0 {
+        let mut __v1: *mut ext4_inode_info;
+        __v1 = unsafe {
+            (((new_dir as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+                as *mut ext4_inode_info
+        };
+        let mut __v2: *mut ext4_inode_info;
+        __v2 = unsafe {
+            ((((*old_dentry).d_inode as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+                as *mut ext4_inode_info
+        };
+        !unsafe { projid_eq((*__v1).i_projid, (*__v2).i_projid) }
+    } else {
+        false
+    };
+    let __v3: bool = if __v0 {
+        true
+    } else {
+        let __v4: bool = if ext4_test_inode_flag(old_dir, EXT4_INODE_PROJINHERIT as i32)
+            != 0 {
+            let mut __v5: *mut ext4_inode_info;
+            __v5 = unsafe {
+                (((old_dir as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+                    as *mut ext4_inode_info
+            };
+            let mut __v6: *mut ext4_inode_info;
+            __v6 = unsafe {
+                ((((*new_dentry).d_inode as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof!(ext4_inode_info) as isize)) as *mut ())
+                    as *mut ext4_inode_info
+            };
+            !unsafe { projid_eq((*__v5).i_projid, (*__v6).i_projid) }
+        } else {
+            false
+        };
+        __v4
+    };
+    if __v3 {
+        return EXDEV.wrapping_neg();
+    }
+    retval = unsafe { dquot_initialize(old.dir) };
+    if retval != 0 {
+        return retval;
+    }
+    retval = unsafe { dquot_initialize(new.dir) };
+    if retval != 0 {
+        return retval;
+    }
+    old.bh = ext4_find_entry(
+        old.dir,
+        unsafe { core::ptr::addr_of!((*old.dentry).__slate_anon_4.d_name) },
+        core::ptr::addr_of_mut!(old.de),
+        core::ptr::addr_of_mut!(old.inlined),
+    );
+    if IS_ERR(old.bh as *const ()) {
+        return PTR_ERR(old.bh as *const ()) as i32;
+    }
+    // Check for inode number is _not_ due to possible IO errors.
+    // We might rmdir the source, keep it as pwd of some process
+    // and merrily kill the link to whatever was created under the
+    // same name. Goodbye sticky bit ;-<
+    retval = ENOENT.wrapping_neg();
+    '__slate_break_7: {
+        if !(::slate_support::opaque_is_null(old.bh)
+            || unsafe { (((*old.de).inode as u32) as u64) != (*old.inode).i_ino }) {
+            new.bh = ext4_find_entry(
+                new.dir,
+                unsafe { core::ptr::addr_of!((*new.dentry).__slate_anon_4.d_name) },
+                core::ptr::addr_of_mut!(new.de),
+                core::ptr::addr_of_mut!(new.inlined),
+            );
+            if IS_ERR(new.bh as *const ()) {
+                retval = PTR_ERR(new.bh as *const ()) as i32;
+                new.bh = core::ptr::null_mut::<buffer_head>();
+            } else {
+                // RENAME_EXCHANGE case: old *and* new must both exist
+                if !(::slate_support::opaque_is_null(new.bh)
+                    || unsafe {
+                        (((*new.de).inode as u32) as u64) != (*new.inode).i_ino
+                    }) {
+                    handle = ext4_journal_start__6!(
+                        old.dir,
+                        EXT4_HT_DIR,
+                        2u32
+                            .wrapping_mul(
+                                unsafe { EXT4_DATA_TRANS_BLOCKS!((*old.dir).i_sb) },
+                            )
+                            .wrapping_add(
+                                2u32.wrapping_mul(EXT4_INDEX_EXTRA_TRANS_BLOCKS),
+                            )
+                            .wrapping_add(2)
+                    );
+                    if IS_ERR(handle as *const ()) {
+                        retval = PTR_ERR(handle as *const ()) as i32;
+                        handle = core::ptr::null_mut::<jbd2_journal_handle>();
+                    } else {
+                        if IS_DIRSYNC!(old.dir) || IS_DIRSYNC!(new.dir) {
+                            ext4_handle_sync(handle);
+                        }
+                        if unsafe { S_ISDIR!((*old.inode).i_mode) } {
+                            retval = ext4_rename_dir_prepare(
+                                handle,
+                                core::ptr::addr_of_mut!(old),
+                                new.dir != old.dir,
+                            );
+                            if retval != 0 {
+                                break '__slate_break_7;
+                            }
+                        }
+                        if unsafe { S_ISDIR!((*new.inode).i_mode) } {
+                            retval = ext4_rename_dir_prepare(
+                                handle,
+                                core::ptr::addr_of_mut!(new),
+                                new.dir != old.dir,
+                            );
+                            if retval != 0 {
+                                break '__slate_break_7;
+                            }
+                        }
+                        // Other than the special case of overwriting a directory, parents'
+                        // nlink only needs to be modified if this is a cross directory rename.
+                        if old.dir != new.dir
+                            && (old.is_dir as i32) != (new.is_dir as i32) {
+                            old.dir_nlink_delta = if old.is_dir { -1 } else { 1 };
+                            new.dir_nlink_delta = old.dir_nlink_delta.wrapping_neg();
+                            retval = EMLINK.wrapping_neg();
+                            let __v8: bool = if old.dir_nlink_delta > 0
+                                && EXT4_DIR_LINK_MAX!(old.dir) != 0 {
+                                true
+                            } else {
+                                new.dir_nlink_delta > 0 && EXT4_DIR_LINK_MAX!(new.dir) != 0
+                            };
+                            if __v8 {
+                                break '__slate_break_7;
+                            }
+                        }
+                        new_file_type = unsafe { (*new.de).file_type };
+                        retval = unsafe {
+                            ext4_setent(
+                                handle,
+                                core::ptr::addr_of_mut!(new),
+                                (*old.inode).i_ino as u32,
+                                (*old.de).file_type as u32,
+                            )
+                        };
+                        if retval == 0 {
+                            retval = ext4_setent(
+                                handle,
+                                core::ptr::addr_of_mut!(old),
+                                unsafe { (*new.inode).i_ino as u32 },
+                                new_file_type as u32,
+                            );
+                            if retval == 0 {
+                                // Like most other Unix systems, set the ctime for inodes on a
+                                // rename.
+                                unsafe { inode_set_ctime_current(old.inode) };
+                                unsafe { inode_set_ctime_current(new.inode) };
+                                retval = ext4_mark_inode_dirty__47!(handle, old.inode);
+                                if unlikely__2!(retval) == 0 {
+                                    retval = ext4_mark_inode_dirty__6!(handle, new.inode);
+                                    if unlikely__2!(retval) == 0 {
+                                        unsafe {
+                                            ext4_fc_mark_ineligible(
+                                                (*new.inode).i_sb,
+                                                EXT4_FC_REASON_CROSS_RENAME as i32,
+                                                handle,
+                                            )
+                                        };
+                                        if !::slate_support::opaque_is_null(old.dir_bh) {
+                                            retval = ext4_rename_dir_finish(
+                                                handle,
+                                                core::ptr::addr_of_mut!(old),
+                                                unsafe { (*new.dir).i_ino as u32 },
+                                            );
+                                            if retval != 0 {
+                                                break '__slate_break_7;
+                                            }
+                                        }
+                                        if !::slate_support::opaque_is_null(new.dir_bh) {
+                                            retval = ext4_rename_dir_finish(
+                                                handle,
+                                                core::ptr::addr_of_mut!(new),
+                                                unsafe { (*old.dir).i_ino as u32 },
+                                            );
+                                            if retval != 0 {
+                                                break '__slate_break_7;
+                                            }
+                                        }
+                                        ext4_update_dir_count(handle, core::ptr::addr_of_mut!(old));
+                                        ext4_update_dir_count(handle, core::ptr::addr_of_mut!(new));
+                                        retval = 0;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    brelse(old.dir_bh);
+    brelse(new.dir_bh);
+    brelse(old.bh);
+    brelse(new.bh);
+    if !::slate_support::opaque_is_null(handle) {
+        ext4_journal_stop__38!(handle);
+    }
+    retval
 }
 
 #[unsafe(link_section = ".text.slate_distinct.namei.ext4_rename2")]
-extern "C" fn ext4_rename2(idmap: *mut mnt_idmap, old_dir: *mut inode, old_dentry: *mut dentry, new_dir: *mut inode, new_dentry: *mut dentry, flags: u32) -> i32 {
-let mut err: i32 = ext4_emergency_state(unsafe { (*old_dir).i_sb });
-if unlikely__2!(err) != 0 {
-return err;
-}
-if flags & 4294967288u32 != 0 {
-return 22i32.wrapping_neg();
-}
-err = fscrypt_prepare_rename(old_dir, old_dentry, new_dir, new_dentry, flags);
-if err != 0 {
-return err;
-}
-if flags & 2u32 != 0 {
-return ext4_cross_rename(old_dir, old_dentry, new_dir, new_dentry);
-}
-ext4_rename(idmap, old_dir, old_dentry, new_dir, new_dentry, flags)
+extern "C" fn ext4_rename2(
+    idmap: *mut mnt_idmap,
+    old_dir: *mut inode,
+    old_dentry: *mut dentry,
+    new_dir: *mut inode,
+    new_dentry: *mut dentry,
+    flags: u32,
+) -> i32 {
+    let mut err: i32 = 0;
+    err = ext4_emergency_state(unsafe { (*old_dir).i_sb });
+    if unlikely__2!(err) != 0 {
+        return err;
+    }
+    if flags & (!(RENAME_NOREPLACE | RENAME_EXCHANGE | RENAME_WHITEOUT) as u32) != 0 {
+        return EINVAL.wrapping_neg();
+    }
+    err = fscrypt_prepare_rename(old_dir, old_dentry, new_dir, new_dentry, flags);
+    if err != 0 {
+        return err;
+    }
+    if flags & (RENAME_EXCHANGE as u32) != 0 {
+        return ext4_cross_rename(old_dir, old_dentry, new_dir, new_dentry);
+    }
+    ext4_rename(idmap, old_dir, old_dentry, new_dir, new_dentry, flags)
 }
 
 /// directories can handle most operations...
 #[unsafe(no_mangle)]
-static ext4_dir_inode_operations: __SlateConst<inode_operations> = __SlateConst({
-let mut __t0: inode_operations = unsafe { core::mem::zeroed() };
-__t0.lookup = Some(ext4_lookup);
-__t0.get_inode_acl = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, i32, bool) -> *mut posix_acl>>(ext4_get_acl as *const ()) };
-__t0.create = Some(ext4_create);
-__t0.link = Some(ext4_link);
-__t0.unlink = Some(ext4_unlink);
-__t0.symlink = Some(ext4_symlink);
-__t0.mkdir = Some(ext4_mkdir);
-__t0.rmdir = Some(ext4_rmdir);
-__t0.mknod = Some(ext4_mknod);
-__t0.rename = Some(ext4_rename2);
-__t0.setattr = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *mut dentry, *mut iattr) -> i32>>(ext4_setattr as *const ()) };
-__t0.getattr = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *const path, *mut kstat, u32, u32) -> i32>>(ext4_getattr as *const ()) };
-__t0.listxattr = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut dentry, *mut u8, u64) -> i64>>(ext4_listxattr as *const ()) };
-__t0.fiemap = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, *mut fiemap_extent_info, u64, u64) -> i32>>(ext4_fiemap as *const ()) };
-__t0.tmpfile = Some(ext4_tmpfile);
-__t0.set_acl = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *mut dentry, *mut posix_acl, i32) -> i32>>(ext4_set_acl as *const ()) };
-__t0.fileattr_set = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *mut dentry, *mut file_kattr) -> i32>>(ext4_fileattr_set as *const ()) };
-__t0.fileattr_get = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>>(ext4_fileattr_get as *const ()) };
-__t0
-});
+static ext4_dir_inode_operations: __SlateConst<inode_operations> = __SlateConst(
+    {
+        let mut __t0: inode_operations = unsafe { core::mem::zeroed() };
+        __t0.lookup = Some(ext4_lookup);
+        __t0.get_inode_acl = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, i32, bool) -> *mut posix_acl>>(
+                ext4_get_acl as *const (),
+            )
+        };
+        __t0.create = Some(ext4_create);
+        __t0.link = Some(ext4_link);
+        __t0.unlink = Some(ext4_unlink);
+        __t0.symlink = Some(ext4_symlink);
+        __t0.mkdir = Some(ext4_mkdir);
+        __t0.rmdir = Some(ext4_rmdir);
+        __t0.mknod = Some(ext4_mknod);
+        __t0.rename = Some(ext4_rename2);
+        __t0.setattr = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *mut dentry, *mut iattr) -> i32>>(
+                ext4_setattr as *const (),
+            )
+        };
+        __t0.getattr = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *const path, *mut kstat, u32, u32) -> i32>>(
+                ext4_getattr as *const (),
+            )
+        };
+        __t0.listxattr = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut dentry, *mut u8, u64) -> i64>>(
+                ext4_listxattr as *const (),
+            )
+        };
+        __t0.fiemap = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, *mut fiemap_extent_info, u64, u64) -> i32>>(
+                ext4_fiemap as *const (),
+            )
+        };
+        __t0.tmpfile = Some(ext4_tmpfile);
+        __t0.set_acl = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *mut dentry, *mut posix_acl, i32) -> i32>>(
+                ext4_set_acl as *const (),
+            )
+        };
+        __t0.fileattr_set = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *mut dentry, *mut file_kattr) -> i32>>(
+                ext4_fileattr_set as *const (),
+            )
+        };
+        __t0.fileattr_get = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>>(
+                ext4_fileattr_get as *const (),
+            )
+        };
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static ext4_special_inode_operations: __SlateConst<inode_operations> = __SlateConst({
-let mut __t0: inode_operations = unsafe { core::mem::zeroed() };
-__t0.get_inode_acl = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, i32, bool) -> *mut posix_acl>>(ext4_get_acl as *const ()) };
-__t0.setattr = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *mut dentry, *mut iattr) -> i32>>(ext4_setattr as *const ()) };
-__t0.getattr = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *const path, *mut kstat, u32, u32) -> i32>>(ext4_getattr as *const ()) };
-__t0.listxattr = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut dentry, *mut u8, u64) -> i64>>(ext4_listxattr as *const ()) };
-__t0.set_acl = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *mut dentry, *mut posix_acl, i32) -> i32>>(ext4_set_acl as *const ()) };
-__t0
-});
+static ext4_special_inode_operations: __SlateConst<inode_operations> = __SlateConst(
+    {
+        let mut __t0: inode_operations = unsafe { core::mem::zeroed() };
+        __t0.get_inode_acl = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut inode, i32, bool) -> *mut posix_acl>>(
+                ext4_get_acl as *const (),
+            )
+        };
+        __t0.setattr = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *mut dentry, *mut iattr) -> i32>>(
+                ext4_setattr as *const (),
+            )
+        };
+        __t0.getattr = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *const path, *mut kstat, u32, u32) -> i32>>(
+                ext4_getattr as *const (),
+            )
+        };
+        __t0.listxattr = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut dentry, *mut u8, u64) -> i64>>(
+                ext4_listxattr as *const (),
+            )
+        };
+        __t0.set_acl = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut mnt_idmap, *mut dentry, *mut posix_acl, i32) -> i32>>(
+                ext4_set_acl as *const (),
+            )
+        };
+        __t0
+    },
+);
 
-static __slate_asm_string_do_split_30: [u8; 1] = *b"\0";
+static __slate_asm_string_do_split_3: [u8; 1] = *b"\0";
 
-static __slate_asm_string_do_split_31: [u8; 45] = *b"/home/takashi/c-corpus/linux/fs/ext4/namei.c\0";
+static __slate_asm_string_do_split_4: [u8; 45] = *b"/home/takashi/c-corpus/linux/fs/ext4/namei.c\0";
 
-static __slate_asm_string_dx_insert_block_10: [u8; 45] = *b"/home/takashi/c-corpus/linux/fs/ext4/namei.c\0";
+static __slate_asm_string_dx_insert_block_1: [u8; 1] = *b"\0";
 
-static __slate_asm_string_dx_insert_block_2: [u8; 1] = *b"\0";
+static __slate_asm_string_dx_insert_block_2: [u8; 45] = *b"/home/takashi/c-corpus/linux/fs/ext4/namei.c\0";
 
-static __slate_asm_string_dx_insert_block_3: [u8; 45] = *b"/home/takashi/c-corpus/linux/fs/ext4/namei.c\0";
+static __slate_asm_string_dx_insert_block_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_dx_insert_block_9: [u8; 1] = *b"\0";
+static __slate_asm_string_dx_insert_block_5: [u8; 45] = *b"/home/takashi/c-corpus/linux/fs/ext4/namei.c\0";
 
 static __slate_asm_string_ext4_rec_len_to_disk_0: [u8; 1] = *b"\0";
 
 static __slate_asm_string_ext4_rec_len_to_disk_1: [u8; 44] = *b"/home/takashi/c-corpus/linux/fs/ext4/ext4.h\0";
 
-static __slate_asm_string_ext4_update_dx_flag_2: [u8; 1] = *b"\0";
+static __slate_asm_string_ext4_update_dx_flag_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_ext4_update_dx_flag_3: [u8; 44] = *b"/home/takashi/c-corpus/linux/fs/ext4/ext4.h\0";
+static __slate_asm_string_ext4_update_dx_flag_1: [u8; 44] = *b"/home/takashi/c-corpus/linux/fs/ext4/ext4.h\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

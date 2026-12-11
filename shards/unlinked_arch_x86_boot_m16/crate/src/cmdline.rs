@@ -439,41 +439,56 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
+
+const st_wordstart: u32 = 0;
+
+const st_wordcmp: u32 = 1;
+
+const st_wordskip: u32 = 2;
+
+const st_bufcpy: u32 = 3;
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-fn set_fs(mut seg: u16) {
-unsafe {
-core::arch::asm!("movw {0:x},%fs", in(reg) seg as u16, options(nostack, att_syntax));
-}
+fn set_fs(seg: u16) {
+    unsafe {
+        core::arch::asm!("movw {0:x},%fs", in(reg) seg, options(nostack, att_syntax));
+    }
 }
 
 fn rdfs8(addr: u32) -> u8 {
-let mut ptr: *mut u8 = absolute_pointer!(addr) as *mut u8;
-let mut v: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %fs:({1:e}),{0:l}", lateout(reg_abcd) __t0, in(reg) ptr, options(nostack, att_syntax));
-v = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-v
+    let ptr: *mut u8 = absolute_pointer!(addr) as *mut u8;
+    let mut v: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "movb %fs:({1:e}),{0:l}",
+                lateout(reg_abcd) __t0,
+                in(reg) ptr,
+                options(nostack, att_syntax),
+            );
+        }
+        v = __t0 as u8;
+    }
+    v
 }
 
 // Simple command-line parser for early boot.
 fn myisspace(c: u8) -> i32 {
-return ((c as i32) <= 32) as i32; // Close enough approximation
+    return ((c as i32) <= (b' ' as i32)) as i32; // Close enough approximation
 }
 
 /// Find a non-boolean option, that is, "option=argument".  In accordance
@@ -483,103 +498,98 @@ return ((c as i32) <= 32) as i32; // Close enough approximation
 /// Returns the length of the argument (regardless of if it was
 /// truncated to fit in the buffer), or -1 on not found.
 #[unsafe(no_mangle)]
-extern "C" fn __cmdline_find_option(cmdline_ptr: u32, option: *const i8, buffer: *mut i8, bufsize: i32) -> i32 {
-let mut cptr: u32 = 0;
-let mut c: i8 = 0;
-let mut len: i32 = -1;
-let mut opptr: *const i8 = core::ptr::null::<i8>();
-let mut bufptr: *mut i8 = buffer;
-let mut state: u32 = 0;
-if cmdline_ptr == 0 {
-return -1;
-}
-// No command line
-cptr = cmdline_ptr & 15;
-set_fs((cmdline_ptr >> 4i32) as u16);
-loop {
-let __v7: bool = if cptr < 65536 {
-let __v8: u32 = cptr;
-cptr = __v8.wrapping_add(1);
-let __v10: i8 = rdfs8(__v8) as i8;
-c = __v10;
-__v10 != 0
-} else {
-false
-};
-if !__v7 {
-break;
-}
-// else
-match state as u32 {
-0 => {
-if myisspace(c as u8) == 0 {
-// else
-state = 1;
-opptr = option;
-if (c as i32) == 61 && (unsafe { *opptr }) == 0 {
-len = 0;
-bufptr = buffer;
-state = 3;
-} else {
-if myisspace(c as u8) != 0 {
-state = 0;
-} else {
-let _v11: *const i8 = opptr;
-let _v12: *const i8 = unsafe { _v11.add(1) };
-opptr = _v12;
-if (c as i32) != ((unsafe { *_v11 }) as i32) {
-state = 2;
-}
-}
-}
-}
-}
-1 => {
-if (c as i32) == 61 && (unsafe { *opptr }) == 0 {
-len = 0;
-bufptr = buffer;
-state = 3;
-} else {
-if myisspace(c as u8) != 0 {
-state = 0;
-} else {
-let __v1: *const i8 = opptr;
-opptr = unsafe { __v1.add(1) };
-if (c as i32) != ((unsafe { *__v1 }) as i32) {
-state = 2;
-}
-}
-}
-}
-2 => {
-if myisspace(c as u8) != 0 {
-state = 0;
-}
-}
-3 => {
-if myisspace(c as u8) != 0 {
-state = 0;
-} else {
-if len < bufsize - 1 {
-let __v3: *mut i8 = bufptr;
-bufptr = unsafe { __v3.add(1) };
-unsafe {
-*__v3 = c;
-}
-}
-len += 1;
-}
-}
-_ => {
-}
-}
-}
-if bufsize != 0 {
-unsafe {
-*bufptr = 0;
-}
-}
-len
+extern "C" fn __cmdline_find_option(
+    cmdline_ptr: u32,
+    option: *const i8,
+    buffer: *mut i8,
+    bufsize: i32,
+) -> i32 {
+    let mut c: i8 = 0;
+    let mut len: i32 = -1;
+    let mut opptr: *const i8 = core::ptr::null::<i8>();
+    let mut bufptr: *mut i8 = buffer;
+    let mut state: u32 = st_wordstart;
+    if cmdline_ptr == 0 {
+        return -1;
+    } // No command line
+    let mut cptr: u32 = cmdline_ptr & 0xf;
+    set_fs((cmdline_ptr >> 4i32) as u16);
+    while cptr < 0x10000
+        && {
+            let __v3: u32 = cptr;
+            cptr = __v3.wrapping_add(1);
+            let __v4: i8 = rdfs8(__v3) as i8;
+            c = __v4;
+            __v4 != 0
+        } {
+        match state {
+            st_wordstart => {
+                if myisspace(c as u8) == 0 {
+                    // else
+                    state = st_wordcmp;
+                    opptr = option;
+                    if (c as i32) == (b'=' as i32) && (unsafe { *opptr }) == 0 {
+                        len = 0;
+                        bufptr = buffer;
+                        state = st_bufcpy;
+                    } else {
+                        if myisspace(c as u8) != 0 {
+                            state = st_wordstart;
+                        } else {
+                            let __t1: *const i8 = opptr;
+                            opptr = unsafe { __t1.add(1) };
+                            if (c as i32) != unsafe { *__t1 as i32 } {
+                                state = st_wordskip;
+                            }
+                        }
+                    }
+                }
+            }
+            st_wordcmp => {
+                if (c as i32) == (b'=' as i32) && (unsafe { *opptr }) == 0 {
+                    len = 0;
+                    bufptr = buffer;
+                    state = st_bufcpy;
+                } else {
+                    if myisspace(c as u8) != 0 {
+                        state = st_wordstart;
+                    } else {
+                        let __v1: *const i8 = opptr;
+                        opptr = unsafe { __v1.add(1) };
+                        if (c as i32) != unsafe { *__v1 as i32 } {
+                            state = st_wordskip;
+                        }
+                    }
+                }
+            }
+            st_wordskip => {
+                if myisspace(c as u8) != 0 {
+                    state = st_wordstart;
+                }
+            }
+            st_bufcpy => {
+                if myisspace(c as u8) != 0 {
+                    state = st_wordstart;
+                } else {
+                    if len < bufsize - 1 {
+                        let __v2: *mut i8 = bufptr;
+                        bufptr = unsafe { __v2.add(1) };
+                        unsafe {
+                            *__v2 = c;
+                        }
+                    }
+                    len += 1;
+                }
+            }
+            _ => {}
+        }
+    }
+    if bufsize != 0 {
+        unsafe {
+            *bufptr = b'\0' as i8;
+        }
+    }
+    len
 }
 
 /// Find a boolean option (like quiet,noapic,nosmp....)
@@ -588,89 +598,82 @@ len
 /// or 0 on not found
 #[unsafe(no_mangle)]
 extern "C" fn __cmdline_find_option_bool(cmdline_ptr: u32, option: *const i8) -> i32 {
-let mut cptr: u32 = 0;
-let mut c: i8 = 0;
-let mut pos: i32 = 0;
-let mut wstart: i32 = 0;
-let mut opptr: *const i8 = core::ptr::null::<i8>();
-let mut state: u32 = 0;
-if cmdline_ptr == 0 {
-return -1;
-}
-// No command line
-cptr = cmdline_ptr & 15;
-set_fs((cmdline_ptr >> 4i32) as u16);
-while cptr < 65536 {
-let __v0: u32 = cptr;
-cptr = __v0.wrapping_add(1);
-c = rdfs8(__v0) as i8;
-pos += 1;
-'__slate_break_4: {
-match state as u32 {
-0 => {
-if c == 0 {
-return 0;
-} else {
-if myisspace(c as u8) != 0 {
-break '__slate_break_4;
-}
-}
-state = 1;
-opptr = option;
-wstart = pos;
-if (unsafe { *opptr }) == 0 {
-let _v8: bool = c == 0 || myisspace(c as u8) != 0;
-if _v8 {
-return wstart;
-} else {
-state = 2;
-}
-} else {
-if c == 0 {
-return 0;
-} else {
-let _v9: *const i8 = opptr;
-let _v10: *const i8 = unsafe { _v9.add(1) };
-opptr = _v10;
-if (c as i32) != ((unsafe { *_v9 }) as i32) {
-state = 2;
-}
-}
-}
-}
-1 => {
-if (unsafe { *opptr }) == 0 {
-let __v5: bool = c == 0 || myisspace(c as u8) != 0;
-if __v5 {
-return wstart;
-} else {
-state = 2;
-}
-} else {
-if c == 0 {
-return 0;
-} else {
-let __v6: *const i8 = opptr;
-opptr = unsafe { __v6.add(1) };
-if (c as i32) != ((unsafe { *__v6 }) as i32) {
-state = 2;
-}
-}
-}
-}
-2 => {
-if c == 0 {
-return 0;
-} else {
-if myisspace(c as u8) != 0 {
-state = 0;
-}
-}
-}
-_ => {
-}
-}
-}
-}
-return 0; // Buffer overrun
+    let mut pos: i32 = 0;
+    let mut wstart: i32 = 0;
+    let mut opptr: *const i8 = core::ptr::null::<i8>();
+    let mut state: u32 = st_wordstart;
+    if cmdline_ptr == 0 {
+        return -1;
+    } // No command line
+    let mut cptr: u32 = cmdline_ptr & 0xf;
+    set_fs((cmdline_ptr >> 4i32) as u16);
+    while cptr < 0x10000 {
+        let __v0: u32 = cptr;
+        cptr = __v0.wrapping_add(1);
+        let c: i8 = rdfs8(__v0) as i8;
+        pos += 1;
+        '__slate_break_1: {
+            match state {
+                st_wordstart => {
+                    if c == 0 {
+                        return 0;
+                    } else {
+                        if myisspace(c as u8) != 0 {
+                            break '__slate_break_1;
+                        }
+                    }
+                    state = st_wordcmp;
+                    opptr = option;
+                    wstart = pos;
+                    if (unsafe { *opptr }) == 0 {
+                        if c == 0 || myisspace(c as u8) != 0 {
+                            return wstart;
+                        } else {
+                            state = st_wordskip;
+                        }
+                    } else {
+                        if c == 0 {
+                            return 0;
+                        } else {
+                            let __t1: *const i8 = opptr;
+                            opptr = unsafe { __t1.add(1) };
+                            if (c as i32) != unsafe { *__t1 as i32 } {
+                                state = st_wordskip;
+                            }
+                        }
+                    }
+                }
+                st_wordcmp => {
+                    if (unsafe { *opptr }) == 0 {
+                        if c == 0 || myisspace(c as u8) != 0 {
+                            return wstart;
+                        } else {
+                            state = st_wordskip;
+                        }
+                    } else {
+                        if c == 0 {
+                            return 0;
+                        } else {
+                            let __v2: *const i8 = opptr;
+                            opptr = unsafe { __v2.add(1) };
+                            if (c as i32) != unsafe { *__v2 as i32 } {
+                                state = st_wordskip;
+                            }
+                        }
+                    }
+                }
+                st_wordskip => {
+                    if c == 0 {
+                        return 0;
+                    } else {
+                        if myisspace(c as u8) != 0 {
+                            state = st_wordstart;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    return 0; // Buffer overrun
 }

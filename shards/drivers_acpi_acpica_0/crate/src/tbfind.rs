@@ -480,7 +480,6 @@
 //! For values, see Producer/Consumer above
 //! Debug level macros that are used in the DEBUG_PRINT macros
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
-//! Data for ACPI tables
 //! Common area for all objects.
 //!
 //! descriptor_type is used to differentiate between internal descriptors, and
@@ -1759,8 +1758,6 @@
 //
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
-// Fixed by ACPI spec
-// Acpi table exceptions
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1808,114 +1805,201 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_COPY_NAMESEG {
-($dest:expr, $src:expr) => {
-unsafe {
-*ACPI_CAST_PTR!(u32, $dest) = *ACPI_CAST_PTR!(u32, $src);
+    ($dest:expr, $src:expr) => {
+        unsafe {
+            *ACPI_CAST_PTR!(u32, $dest) = *ACPI_CAST_PTR!(u32, $src);
+        }
+    };
 }
-};
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__286 {
-() => {
-unsafe { acpi_ut_trace(41u32, c"acpi_tb_find_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__274 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                41u32,
+                c"acpi_tb_find_table".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000008u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__16 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(53i32 as $type, c"acpi_tb_find_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_MTX_TABLES: i32 = 2i32;
+
+const ACPI_NAMESEG_SIZE: i32 = 4i32;
+
+const ACPI_OEM_ID_SIZE: i32 = 6i32;
+
+const ACPI_OEM_TABLE_ID_SIZE: i32 = 8i32;
+
+macro_rules! ACPI_TRACE_EXIT__191 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    53u32,
+                    c"acpi_tb_find_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__29 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(121i32 as $type, c"acpi_tb_find_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__465 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    121u32,
+                    c"acpi_tb_find_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1036 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(46i32 as $type, c"acpi_tb_find_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__829 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    46u32,
+                    c"acpi_tb_find_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! AE_AML_STRING_LIMIT {
+    () => {
+        EXCEP_AML!(0x0011i32)
+    };
 }
-};
+
+/// Acpi table exceptions
+macro_rules! AE_BAD_SIGNATURE {
+    () => {
+        EXCEP_TBL!(0x0001i32)
+    };
 }
+
+macro_rules! AE_NOT_FOUND {
+    () => {
+        EXCEP_ENV!(0x0005i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_TBL {
-($code:expr) => {
-(($code) | 8192) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x2000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__105 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__16!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__593 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1036!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__417 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__829!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__685 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__29!(u32, $status);
+macro_rules! return_ACPI_STATUS__753 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__465!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__811 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__191!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -1926,10 +2010,24 @@ unsafe extern "C" {
     fn memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
     fn memcmp(arg0: *const (), arg1: *const (), arg2: u64) -> i32;
     fn strlen(arg0: *const u8) -> u64;
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_valid_nameseg(arg0: *mut u8) -> u8;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_acquire_mutex(arg0: u32) -> u32;
     fn acpi_ut_release_mutex(arg0: u32) -> u32;
     fn acpi_tb_validate_table(arg0: *mut acpi_table_desc) -> u32;
@@ -1949,6 +2047,19 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
+impl acpi_table_header {
+    const ZERO: Self = Self {
+        signature: [0u8; 4],
+        length: 0u32,
+        revision: 0u8,
+        checksum: 0u8,
+        oem_id: [0u8; 6],
+        oem_table_id: [0u8; 8],
+        oem_revision: 0u32,
+        asl_compiler_id: [0u8; 4],
+        asl_compiler_revision: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1956,7 +2067,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1970,7 +2080,6 @@ struct acpi_table_desc {
     validation_count: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_table_list {
@@ -1979,7 +2088,6 @@ struct acpi_table_list {
     max_table_count: u32,
     flags: u8,
 }
-
 
 // To differentiate various internal objs
 // Parent op
@@ -2003,7 +2111,7 @@ struct acpi_table_list {
 // comments that at the end of a block but before ) or }
 // Filename associated with this node. Used for ASL/ASL+ converter
 // Parent filename associated with this node. Used for ASL/ASL+ converter
-static _acpi_module_name: [u8; 7] = [116, 98, 102, 105, 110, 100, 0];
+static _acpi_module_name: [u8; 7] = *b"tbfind\0";
 
 /// FUNCTION:    acpi_tb_find_table
 ///
@@ -2018,108 +2126,151 @@ static _acpi_module_name: [u8; 7] = [116, 98, 102, 105, 110, 100, 0];
 ///              Signature, OEM ID and OEM Table ID. Returns an index that can
 ///              be used to get the table header or entire table.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_tb_find_table(signature: *mut u8, oem_id: *mut u8, oem_table_id: *mut u8, table_index: *mut u32) -> u32 {
-let mut __v2: bool = unsafe { core::mem::zeroed() };
-let mut __v3: bool = unsafe { core::mem::zeroed() };
-let mut __v4: bool = unsafe { core::mem::zeroed() };
-let mut __v5: bool = unsafe { core::mem::zeroed() };
-let mut __v6: bool = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut header: core::mem::MaybeUninit<acpi_table_header> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut acpi_table_header = core::ptr::addr_of_mut!(header) as *mut acpi_table_header;
-let mut status: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-status = 0;
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 36usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ACPI_FUNCTION_TRACE__286!();
-// Validate the input table signature
-if acpi_ut_valid_nameseg(signature) == 0 {
-return_ACPI_STATUS__593!(EXCEP_TBL!(1i32));
-}
-// Don't allow the OEM strings to be too long
-if strlen(oem_id as *const u8) > 6 {
-__v6 = true;
-} else {
-__v6 = strlen(oem_table_id as *const u8) > 8;
-}
-if __v6 {
-return_ACPI_STATUS__105!(EXCEP_AML!(17i32));
-}
-// Normalize the input strings
-memset(core::ptr::addr_of_mut!(*__slate_slot_8) as *mut (), 0i32, core::mem::size_of::<acpi_table_header>() as u64);
-ACPI_COPY_NAMESEG!(core::ptr::addr_of_mut!((*__slate_slot_8).signature) as *mut u8, signature);
-memcpy((core::ptr::addr_of_mut!((*__slate_slot_8).oem_id) as *mut u8) as *mut (), oem_id as *const (), 6u64);
-memcpy((core::ptr::addr_of_mut!((*__slate_slot_8).oem_table_id) as *mut u8) as *mut (), oem_table_id as *const (), 8u64);
-// Search for the table
-acpi_ut_acquire_mutex(2u32);
-*__slate_slot_7 = 0;
-'__join_0: {
-'__join_7: {
-while *__slate_slot_7 < acpi_gbl_root_table_list.current_table_count {
-'__join_3: {
-if memcmp(core::ptr::addr_of_mut!((*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(*__slate_slot_7 as isize)).signature) as *const (), (core::ptr::addr_of_mut!((*__slate_slot_8).signature) as *mut u8) as *const (), 4u64) != 0 {
-// Not the requested table
-} else {
-// Table with matching signature has been found
-if unsafe { (*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(*__slate_slot_7 as isize)).pointer }.is_null() {
-// Table is not currently mapped, map it
-status = acpi_tb_validate_table(unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(*__slate_slot_7 as isize));
-if ACPI_FAILURE!(status) != 0 {
-break '__join_0;
-} else {
-if unsafe { (*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(*__slate_slot_7 as isize)).pointer }.is_null() {
-break '__join_3;
-}
-}
-}
-// Check for table match on all IDs
-if memcmp((core::ptr::addr_of_mut!((*(*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(*__slate_slot_7 as isize)).pointer).signature) as *mut u8) as *const (), (core::ptr::addr_of_mut!((*__slate_slot_8).signature) as *mut u8) as *const (), 4u64) == 0 {
-if *oem_id.wrapping_offset(0 as isize) == 0 {
-__v4 = true;
-} else {
-__v4 = memcmp((core::ptr::addr_of_mut!((*(*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(*__slate_slot_7 as isize)).pointer).oem_id) as *mut u8) as *const (), (core::ptr::addr_of_mut!((*__slate_slot_8).oem_id) as *mut u8) as *const (), 6u64) == 0;
-}
-__v5 = __v4;
-} else {
-__v5 = false;
-}
-if __v5 {
-if *oem_table_id.wrapping_offset(0 as isize) == 0 {
-__v2 = true;
-} else {
-__v2 = memcmp((core::ptr::addr_of_mut!((*(*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(*__slate_slot_7 as isize)).pointer).oem_table_id) as *mut u8) as *const (), (core::ptr::addr_of_mut!((*__slate_slot_8).oem_table_id) as *mut u8) as *const (), 8u64) == 0;
-}
-__v3 = __v2;
-} else {
-__v3 = false;
-}
-if __v3 {
-break '__join_7;
-}
-}
-}
-let __v1: u32 = *__slate_slot_7;
-*__slate_slot_7 = __v1.wrapping_add(1);
-}
-status = EXCEP_ENV!(5i32);
-break '__join_0;
-}
-*table_index = *__slate_slot_7;
-loop {
-if ACPI_IS_DEBUG_ENABLED!(8192u32, 8i32) {
-acpi_debug_print(8192u32, 111u32, c"acpi_tb_find_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32, c"Found table [%4.4s]\n".as_ptr() as *const u8, core::ptr::addr_of_mut!((*__slate_slot_8).signature) as *mut u8);
-}
-if true {
-break;
-}
-}
-}
-acpi_ut_release_mutex(2u32);
-return_ACPI_STATUS__685!(status);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_tb_find_table(
+    signature: *mut u8,
+    oem_id: *mut u8,
+    oem_table_id: *mut u8,
+    table_index: *mut u32,
+) -> u32 {
+    let mut status: u32 = AE_OK;
+    let mut header: acpi_table_header = acpi_table_header::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(header) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 36usize) };
+    }
+    let mut i: u32 = 0;
+    ACPI_FUNCTION_TRACE__274!();
+    // Validate the input table signature
+    if (unsafe { acpi_ut_valid_nameseg(signature) }) == 0 {
+        return_ACPI_STATUS__417!(AE_BAD_SIGNATURE!());
+    }
+    // Don't allow the OEM strings to be too long
+    if (unsafe { strlen(oem_id as *const u8) }) > (ACPI_OEM_ID_SIZE as u64)
+        || (unsafe { strlen(oem_table_id as *const u8) })
+            > (ACPI_OEM_TABLE_ID_SIZE as u64) {
+        return_ACPI_STATUS__811!(AE_AML_STRING_LIMIT!());
+    }
+    // Normalize the input strings
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!(header) as *mut (),
+            0i32,
+            core::mem::size_of::<acpi_table_header>() as u64,
+        )
+    };
+    ACPI_COPY_NAMESEG!(core::ptr::addr_of_mut!(header.signature) as *mut u8, signature);
+    unsafe {
+        memcpy(
+            core::ptr::addr_of_mut!(header.oem_id) as *mut (),
+            oem_id as *const (),
+            ACPI_OEM_ID_SIZE as u64,
+        )
+    };
+    unsafe {
+        memcpy(
+            core::ptr::addr_of_mut!(header.oem_table_id) as *mut (),
+            oem_table_id as *const (),
+            ACPI_OEM_TABLE_ID_SIZE as u64,
+        )
+    };
+    // Search for the table
+    unsafe { acpi_ut_acquire_mutex(ACPI_MTX_TABLES as u32) };
+    '__slate_break_0: {
+        i = 0;
+        while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
+            '__slate_continue_1: {
+                if (unsafe {
+                    memcmp(
+                        core::ptr::addr_of_mut!((*acpi_gbl_root_table_list.tables
+                            .wrapping_offset(i as isize)).signature) as *const (),
+                        core::ptr::addr_of_mut!(header.signature) as *const (),
+                        ACPI_NAMESEG_SIZE as u64,
+                    )
+                }) != 0 {
+                    // Not the requested table
+                } else {
+                    // Table with matching signature has been found
+                    if ::slate_support::opaque_is_null(
+                        unsafe {
+                            (*acpi_gbl_root_table_list.tables
+                                .wrapping_offset(i as isize)).pointer
+                        },
+                    ) {
+                        // Table is not currently mapped, map it
+                        status = unsafe {
+                            acpi_tb_validate_table(
+                                acpi_gbl_root_table_list.tables.wrapping_offset(i as isize),
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            break '__slate_break_0;
+                        }
+                        if ::slate_support::opaque_is_null(
+                            unsafe {
+                                (*acpi_gbl_root_table_list.tables
+                                    .wrapping_offset(i as isize)).pointer
+                            },
+                        ) {
+                            break '__slate_continue_1;
+                        }
+                    }
+                    // Check for table match on all IDs
+                    let __v2: bool = if (unsafe {
+                        memcmp(
+                            core::ptr::addr_of_mut!((*(*acpi_gbl_root_table_list.tables
+                                .wrapping_offset(i as isize)).pointer).signature)
+                                as *const (),
+                            core::ptr::addr_of_mut!(header.signature) as *const (),
+                            ACPI_NAMESEG_SIZE as u64,
+                        )
+                    }) == 0 {
+                        (unsafe { *oem_id.wrapping_offset(0 as isize) }) == 0
+                            || (unsafe {
+                                memcmp(
+                                    core::ptr::addr_of_mut!((*(*acpi_gbl_root_table_list.tables
+                                        .wrapping_offset(i as isize)).pointer).oem_id) as *const (),
+                                    core::ptr::addr_of_mut!(header.oem_id) as *const (),
+                                    ACPI_OEM_ID_SIZE as u64,
+                                )
+                            }) == 0
+                    } else {
+                        false
+                    };
+                    let __v3: bool = if __v2 {
+                        (unsafe { *oem_table_id.wrapping_offset(0 as isize) }) == 0
+                            || (unsafe {
+                                memcmp(
+                                    core::ptr::addr_of_mut!((*(*acpi_gbl_root_table_list.tables
+                                        .wrapping_offset(i as isize)).pointer).oem_table_id)
+                                        as *const (),
+                                    core::ptr::addr_of_mut!(header.oem_table_id) as *const (),
+                                    ACPI_OEM_TABLE_ID_SIZE as u64,
+                                )
+                            }) == 0
+                    } else {
+                        false
+                    };
+                    if __v3 {
+                        unsafe {
+                            *table_index = i;
+                        }
+                        ACPI_DEBUG_PRINT!(
+                            0x00002000i32 as u32,
+                            0x00000008i32,
+                            111i32,
+                            c"acpi_tb_find_table".as_ptr() as *mut u8,
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            c"Found table [%4.4s]\n".as_ptr() as *mut u8,
+                            core::ptr::addr_of_mut!(header.signature) as *mut u8
+                        );
+                        break '__slate_break_0;
+                    }
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+        status = AE_NOT_FOUND!();
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_TABLES as u32) };
+    return_ACPI_STATUS__753!(status);
 }

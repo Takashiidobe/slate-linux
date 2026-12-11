@@ -344,7 +344,6 @@
 //! get_task_state():
 //! Dependency order vs. p above.
 //! wait_queue_entry::flags
-//! possessor can set key attributes
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -917,28 +916,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1249,22 +1226,120 @@
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
+}
+
+const KEY_ALLOC_BUILT_IN: i32 = 0x0004i32;
+
+const KEY_ALLOC_BYPASS_RESTRICTION: i32 = 0x0008i32;
+
+const KEY_ALLOC_NOT_IN_QUOTA: i32 = 0x0002i32;
+
+const KEY_POS_ALL: i32 = 0x3f000000i32;
+
+const KEY_POS_SETATTR: i32 = 0x20000000i32;
+
+const KEY_USR_READ: i32 = 0x00020000i32;
+
+const KEY_USR_VIEW: i32 = 0x00010000i32;
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     fn _printk(arg0: *const u8, ...) -> i32;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn key_put(arg0: *mut key);
-    fn key_create_or_update(arg0: *mut __key_reference_with_attributes, arg1: *const u8, arg2: *const u8, arg3: *const (), arg4: u64, arg5: u32, arg6: u64) -> *mut __key_reference_with_attributes;
+    fn key_create_or_update(
+        arg0: *mut __key_reference_with_attributes,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: *const (),
+        arg4: u64,
+        arg5: u32,
+        arg6: u64,
+    ) -> *mut __key_reference_with_attributes;
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -1273,17 +1348,15 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1292,7 +1365,6 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -1300,13 +1372,11 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -1323,41 +1393,35 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct raw_spinlock {
     raw_lock: qspinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1367,73 +1431,61 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[inline(always)]
 fn PTR_ERR(ptr: *const ()) -> i64 {
-ptr as i64
+    ptr as i64
 }
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seq_file {
-}
-
+struct seq_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1442,8 +1494,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
-// user permissions...
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -1451,7 +1501,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1463,14 +1512,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
     __slate_anon_0: __SlateRecord_key_h_118,
     x: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1479,7 +1526,6 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
@@ -1487,15 +1533,15 @@ union key_payload {
     data: [*mut (); 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __key_reference_with_attributes {
-}
+struct __key_reference_with_attributes {}
 
-
-fn make_key_ref(key: *const key, possession: bool) -> *mut __key_reference_with_attributes {
-((key as u64) | ((possession as i32) as u64)) as *mut __key_reference_with_attributes
+fn make_key_ref(
+    key: *const key,
+    possession: bool,
+) -> *mut __key_reference_with_attributes {
+    ((key as u64) | ((possession as i32) as u64)) as *mut __key_reference_with_attributes
 }
 
 #[repr(C)]
@@ -1505,12 +1551,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1519,14 +1562,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1538,14 +1579,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1554,21 +1593,16 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_pkey_query {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_pkey_query {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernel_pkey_params {
-}
-
+struct kernel_pkey_params {}
 
 fn key_ref_to_ptr(key_ref: *mut __key_reference_with_attributes) -> *mut key {
-((key_ref as u64) & !1) as *mut key
+    ((key_ref as u64) & !1) as *mut key
 }
 
 #[repr(C)]
@@ -1578,7 +1612,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1591,8 +1624,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -1603,14 +1636,14 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_x509_load_certificate_list: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym x509_load_certificate_list,
+    options(att_syntax),
+);
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_x509_load_certificate_list: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym x509_load_certificate_list, options(att_syntax));
-
-// not in quota
-// Key is built into kernel
-// Override the check on restricted keyrings
 fn key_ref_put(key_ref: *mut __key_reference_with_attributes) {
-unsafe { key_put(key_ref_to_ptr(key_ref)) };
+    unsafe { key_put(key_ref_to_ptr(key_ref)) };
 }
 
 #[repr(C)]
@@ -1625,7 +1658,6 @@ struct key_preparsed_payload {
     expiry: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_match_data {
@@ -1634,7 +1666,6 @@ struct key_match_data {
     preparsed: *mut (),
     lookup_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1662,71 +1693,78 @@ struct key_type {
     lock_class: lock_class_key,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.x509_loader.x509_load_certificate_list")]
-extern "C" fn x509_load_certificate_list(cert_list: *const u8, list_size: u64, keyring: *const key) -> i32 {
-let mut plen: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(plen) as *mut u64;
-let mut end: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut *const u8 = core::ptr::addr_of_mut!(end) as *mut *const u8;
-let mut p: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut *const u8 = core::ptr::addr_of_mut!(p) as *mut *const u8;
-let mut key: core::mem::MaybeUninit<*mut __key_reference_with_attributes> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut __key_reference_with_attributes = core::ptr::addr_of_mut!(key) as *mut *mut __key_reference_with_attributes;
-unsafe {
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_9 = cert_list;
-*__slate_slot_8 = (*__slate_slot_9).wrapping_offset(list_size as isize);
-'__join_1: {
-while *__slate_slot_9 < *__slate_slot_8 {
-// Each cert begins with an ASN.1 SEQUENCE tag and must be more
-// than 256 bytes in size.
-if ((*__slate_slot_8).offset_from(*__slate_slot_9 as *const u8) as i64) < 4 {
-break '__join_1;
-} else {
-if (*(*__slate_slot_9).wrapping_offset(0 as isize) as i32) != 48 || (*(*__slate_slot_9).wrapping_offset(1 as isize) as i32) != 130 {
-break '__join_1;
-} else {
-*__slate_slot_7 = ((*(*__slate_slot_9).wrapping_offset(2 as isize) as i32) << 8i32 | (*(*__slate_slot_9).wrapping_offset(3 as isize) as i32)) as u64;
-let __v6: u64 = *__slate_slot_7;
-*__slate_slot_7 = __v6.wrapping_add(4);
-if *__slate_slot_7 > (((*__slate_slot_8).offset_from(*__slate_slot_9 as *const u8) as i64) as u64) {
-break '__join_1;
-} else {
-*__slate_slot_10 = key_create_or_update(make_key_ref(keyring, true), c"asymmetric".as_ptr() as *const u8, core::ptr::null::<u8>(), *__slate_slot_9 as *const (), *__slate_slot_7, 520290304u32, 14u64);
-if IS_ERR(*__slate_slot_10 as *const ()) {
-while false {
-}
-_printk(c"\x013Problem loading in-kernel X.509 certificate (%ld)\n".as_ptr() as *const u8, PTR_ERR(*__slate_slot_10 as *const ()));
-} else {
-while false {
-}
-_printk(c"\x015Loaded X.509 cert '%s'\n".as_ptr() as *const u8, (*key_ref_to_ptr(*__slate_slot_10)).__slate_anon_15.__slate_anon_1.description);
-key_ref_put(*__slate_slot_10);
-}
-let __v2: *const u8 = *__slate_slot_9;
-*__slate_slot_9 = __v2.wrapping_offset(*__slate_slot_7 as isize);
-}
-}
-}
-}
-return 0;
-}
-while false {
-}
-_printk(c"\x013Problem parsing in-kernel X.509 certificate list\n".as_ptr() as *const u8);
-return 0;
-}
+extern "C" fn x509_load_certificate_list(
+    cert_list: *const u8,
+    list_size: u64,
+    keyring: *const key,
+) -> i32 {
+    let mut key: *mut __key_reference_with_attributes = core::ptr::null_mut();
+    let mut p: *const u8 = core::ptr::null();
+    let mut end: *const u8 = core::ptr::null();
+    let mut plen: u64 = 0;
+    p = cert_list;
+    end = p.wrapping_offset(list_size as isize);
+    '__slate_break_0: {
+        while p < end {
+            // Each cert begins with an ASN.1 SEQUENCE tag and must be more
+            // than 256 bytes in size.
+            if (unsafe { end.offset_from(p as *const u8) as i64 }) < 4 {
+                break '__slate_break_0;
+            }
+            if (unsafe { *p.wrapping_offset(0 as isize) as i32 }) != 0x30
+                || (unsafe { *p.wrapping_offset(1 as isize) as i32 }) != 0x82 {
+                break '__slate_break_0;
+            }
+            plen = ((unsafe { *p.wrapping_offset(2 as isize) as i32 }) << 8i32
+                | unsafe { *p.wrapping_offset(3 as isize) as i32 }) as u64;
+            plen = plen.wrapping_add(4);
+            if plen > unsafe { (end.offset_from(p as *const u8) as i64) as u64 } {
+                break '__slate_break_0;
+            }
+            key = unsafe {
+                key_create_or_update(
+                    make_key_ref(keyring, true),
+                    c"asymmetric".as_ptr() as *const u8,
+                    core::ptr::null::<u8>(),
+                    p as *const (),
+                    plen,
+                    (KEY_POS_ALL & !KEY_POS_SETATTR | KEY_USR_VIEW | KEY_USR_READ)
+                        as u32,
+                    (KEY_ALLOC_NOT_IN_QUOTA | KEY_ALLOC_BUILT_IN
+                        | KEY_ALLOC_BYPASS_RESTRICTION) as u64,
+                )
+            };
+            if IS_ERR(key as *const ()) {
+                printk__2!(
+                    c"\x013Problem loading in-kernel X.509 certificate (%ld)\n".as_ptr()
+                        as *mut u8,
+                    PTR_ERR(key as *const ())
+                );
+            } else {
+                unsafe {
+                    printk__2!(
+                        c"\x015Loaded X.509 cert '%s'\n".as_ptr() as *mut u8,
+                        (*key_ref_to_ptr(key)).__slate_anon_15.__slate_anon_1.description
+                    );
+                }
+                key_ref_put(key);
+            }
+            p = p.wrapping_offset(plen as isize);
+        }
+        return 0;
+    }
+    printk!(
+        c"\x013Problem parsing in-kernel X.509 certificate list\n".as_ptr() as *mut u8
+    );
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_x509_load_certificate_list_123: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, *const key) -> i32>, *mut ()>(Some(x509_load_certificate_list)) };
+static mut __UNIQUE_ID_addressable_x509_load_certificate_list_123: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u64, *const key) -> i32>, *mut ()>(
+        Some(x509_load_certificate_list),
+    )
+};

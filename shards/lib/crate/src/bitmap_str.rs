@@ -47,13 +47,6 @@
 //! actually be atomic in some cases (namely Armv7 + LPAE), but for others we
 //! rely on the access being split into 2x32-bit accesses for a 32-bit quantity
 //! (e.g. a virtual address) and a strong prevailing wind.
-//! Force a compilation error if condition is true, but also produce a
-//! result (of value 0 and type int), so the expression can be used
-//! e.g. in a structure initializer (or where-ever else comma expressions
-//! aren't permitted).
-//!
-//! Take an error message as an optional second argument. If omitted,
-//! default to the stringification of the tested expression.
 //! Check at compile time that something is of a particular type.
 //! Always evaluates to 1 so you may use it easily in comparisons.
 //! See linux/instrumentation.h
@@ -92,23 +85,12 @@
 //! strlen("ratelimit") + 1
 //! label
 //! Prevent speculative execution past this barrier.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! This counts to 15. Any more, it will return 16th argument.
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Defines x86 CPU feature bits
 //! Compile time versions of __arch_hweightN()
 //! Operation not permitted
-//! Value too large for defined data type
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
 //! pointer with the same return value.
@@ -1168,13 +1150,10 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // No space left on device
-// Math result not representable
 // Operation not supported on transport endpoint
 // Memory page has hardware error
 // Operation is not supported
@@ -2175,58 +2154,151 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// @a is a power of 2 value
-macro_rules! ALIGN__2 {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL!($x, $a)
-};
+macro_rules! ALIGN {
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL!($x, $a)
+    };
+}
+
+const BITMAP_MEM_ALIGNMENT: i32 = 8i32;
+
+macro_rules! BITMAP_MEM_MASK {
+    () => {
+        8i32.wrapping_sub(1i32)
+    };
 }
 
 macro_rules! BITS_PER_TYPE {
-($type:ty) => {
-(core::mem::size_of::<$type>() as u64).wrapping_mul(8i32 as $type)
-};
+    ($type:ty) => {
+        (core::mem::size_of::<$type>() as u64).wrapping_mul(8)
+    };
 }
 
 macro_rules! BITS_TO_U32 {
-($nr:expr) => {
-__KERNEL_DIV_ROUND_UP__2!($nr, (core::mem::size_of::<u32>() as u64).wrapping_mul(8))
-};
+    ($nr:expr) => {
+        __KERNEL_DIV_ROUND_UP!($nr, (core::mem::size_of::<u32>() as u64).wrapping_mul(8))
+    };
 }
 
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__10 {
+    () => {
+        core::mem::size_of::<__SlateRecord_bitmap_h_539>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO__6 {
+    () => {
+        core::mem::size_of::<__SlateRecord_bitmap_h_555>() as i32
+    };
+}
+
+/// Force a compilation error if condition is true, but also produce a
+/// result (of value 0 and type int), so the expression can be used
+/// e.g. in a structure initializer (or where-ever else comma expressions
+/// aren't permitted).
+///
+/// Take an error message as an optional second argument. If omitted,
+/// default to the stringification of the tested expression.
+macro_rules! BUILD_BUG_ON_ZERO {
+    () => {
+        core::mem::size_of::<__SlateRecord_find_h_67>() as i32
+    };
+}
+
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
+
+const EOVERFLOW: i32 = 75i32;
+
+const ERANGE: i32 = 34i32;
 
 macro_rules! GENMASK_INPUT_CHECK {
-() => {
-core::mem::size_of::<__SlateRecord_find_h_67>() as i32
-};
+    () => {
+        BUILD_BUG_ON_ZERO!()
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__4 {
-() => {
-core::mem::size_of::<__SlateRecord_bitmap_h_555>() as i32
-};
+macro_rules! GENMASK_INPUT_CHECK__8 {
+    () => {
+        BUILD_BUG_ON_ZERO__10!()
+    };
 }
 
-macro_rules! GENMASK_INPUT_CHECK__10 {
-() => {
-core::mem::size_of::<__SlateRecord_bitmap_h_539>() as i32
-};
+macro_rules! GENMASK_INPUT_CHECK__5 {
+    () => {
+        BUILD_BUG_ON_ZERO__6!()
+    };
+}
+
+/// Generate a mask for the specified type @t. Additional checks are made to
+/// guarantee the value returned fits in that type, relying on
+/// -Wshift-count-overflow compiler check to detect incompatible arguments.
+/// For example, all these create build errors or warnings:
+///
+/// - GENMASK(15, 20): wrong argument order
+/// - GENMASK(72, 15): doesn't fit unsigned long
+/// - GENMASK_U32(33, 15): doesn't fit in a u32
+macro_rules! GENMASK_TYPE__4 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__5!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
+}
+
+/// Generate a mask for the specified type @t. Additional checks are made to
+/// guarantee the value returned fits in that type, relying on
+/// -Wshift-count-overflow compiler check to detect incompatible arguments.
+/// For example, all these create build errors or warnings:
+///
+/// - GENMASK(15, 20): wrong argument order
+/// - GENMASK(72, 15): doesn't fit unsigned long
+/// - GENMASK_U32(33, 15): doesn't fit in a u32
+macro_rules! GENMASK_TYPE__8 {
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK__8!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!()
+                        >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub(($h) as $t),
+            ) as $t
+    };
 }
 
 /// Generate a mask for the specified type @t. Additional checks are made to
@@ -2238,61 +2310,45 @@ core::mem::size_of::<__SlateRecord_bitmap_h_539>() as i32
 /// - GENMASK(72, 15): doesn't fit unsigned long
 /// - GENMASK_U32(33, 15): doesn't fit in a u32
 macro_rules! GENMASK_TYPE {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub($h))
-};
+    ($t:ty, $h:expr, $l:expr) => {
+        (GENMASK_INPUT_CHECK!() as $t)
+            .wrapping_add(
+                type_max!() << $l
+                    & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1).wrapping_sub($h),
+            ) as $t
+    };
 }
 
-/// Generate a mask for the specified type @t. Additional checks are made to
-/// guarantee the value returned fits in that type, relying on
-/// -Wshift-count-overflow compiler check to detect incompatible arguments.
-/// For example, all these create build errors or warnings:
-///
-/// - GENMASK(15, 20): wrong argument order
-/// - GENMASK(72, 15): doesn't fit unsigned long
-/// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__9 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__10!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
-}
-
-/// Generate a mask for the specified type @t. Additional checks are made to
-/// guarantee the value returned fits in that type, relying on
-/// -Wshift-count-overflow compiler check to detect incompatible arguments.
-/// For example, all these create build errors or warnings:
-///
-/// - GENMASK(15, 20): wrong argument order
-/// - GENMASK(72, 15): doesn't fit unsigned long
-/// - GENMASK_U32(33, 15): doesn't fit in a u32
-macro_rules! GENMASK_TYPE__6 {
-($t:ty, $h:expr, $l:expr) => {
-(GENMASK_INPUT_CHECK__4!() as $t).wrapping_add(type_max!() << $l & type_max!() >> BITS_PER_TYPE!($t).wrapping_sub(1i32 as $t).wrapping_sub(($h) as $t))
-};
+macro_rules! GENMASK__8 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__8!(u64, $h, $l)
+    };
 }
 
 macro_rules! GENMASK {
-($h:expr, $l:expr) => {
-GENMASK_TYPE!(u64, $h, $l)
-};
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE!(u64, $h, $l)
+    };
 }
 
-macro_rules! GENMASK__9 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__9!(u64, $h, $l)
-};
+macro_rules! GENMASK__6 {
+    ($h:expr, $l:expr) => {
+        GENMASK_TYPE__4!(u64, $h, $l)
+    };
 }
 
-macro_rules! GENMASK__4 {
-($h:expr, $l:expr) => {
-GENMASK_TYPE__6!(u64, $h, $l)
-};
+macro_rules! GFP_KERNEL {
+    () => {
+        ((BIT!(___GFP_DIRECT_RECLAIM_BIT as i32)
+            | BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            | (BIT!(___GFP_IO_BIT as i32) as u32) | (BIT!(___GFP_FS_BIT as i32) as u32)
+    };
 }
 
 macro_rules! IS_ALIGNED {
-($x:expr, $a:expr) => {
-($x) & (($a) as u32).wrapping_sub(1) == 0
-};
+    ($x:expr, $a:expr) => {
+        ($x) & (($a) as u32).wrapping_sub(1) == 0
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -2300,61 +2356,67 @@ macro_rules! IS_ALIGNED {
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
+
+const KSTRTOX_OVERFLOW: u32 = 1u32 << 31i32;
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
 
+const UINT_MAX: u32 = !0u32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __ALIGN_KERNEL_MASK {
-($x:expr, $mask:expr) => {
-$x.wrapping_add($mask) & !$mask
-};
+    ($x:expr, $mask:expr) => {
+        $x.wrapping_add($mask) & !$mask
+    };
 }
 
 macro_rules! __ALIGN_KERNEL {
-($x:expr, $a:expr) => {
-__ALIGN_KERNEL_MASK!($x, (($a) as u32).wrapping_sub(1))
-};
+    ($x:expr, $a:expr) => {
+        __ALIGN_KERNEL_MASK!($x, (($a) as u32).wrapping_sub(1))
+    };
 }
 
-macro_rules! __KERNEL_DIV_ROUND_UP__2 {
-($n:expr, $d:expr) => {
-(($n) as u64).wrapping_add($d).wrapping_sub(1) / $d
-};
+macro_rules! __KERNEL_DIV_ROUND_UP {
+    ($n:expr, $d:expr) => {
+        (($n) as u64).wrapping_add($d).wrapping_sub(1) / $d
+    };
 }
 
 macro_rules! __clear_bit {
-($nr:expr, $addr:expr) => {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___clear_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___clear_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__2!($nr, $addr);
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -2362,33 +2424,36 @@ ___clear_bit(($nr) as u64, ($addr) as *mut u64);
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 /// The following macros are non-atomic versions of their non-underscored
 /// counterparts.
 macro_rules! __set_bit {
-($nr:expr, $addr:expr) => {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___set_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___set_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__4!($nr, $addr);
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2413,9 +2478,19 @@ ___set_bit(($nr) as u64, ($addr) as *mut u64);
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u32>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u32>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 /// We need to compute the minimum and maximum values representable in a given
@@ -2441,56 +2516,122 @@ if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1
 /// https://mail-index.netbsd.org/tech-misc/2007/02/05/0000.html -
 /// credit to Christian Biere.
 macro_rules! __type_half_max {
-() => {
-1u64 << 8u64.wrapping_mul(core::mem::size_of::<u64>() as u64).wrapping_sub(1).wrapping_sub((is_signed_type!() as i32) as u64)
-};
+    () => {
+        (1i32 as u64)
+            << 8u64
+                .wrapping_mul(core::mem::size_of::<u64>() as u64)
+                .wrapping_sub(1)
+                .wrapping_sub((is_signed_type!() as i32) as u64)
+    };
 }
 
 macro_rules! __type_max {
-() => {
-__type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
-};
+    () => {
+        __type_half_max!().wrapping_sub(1).wrapping_add(__type_half_max!())
+    };
 }
 
 macro_rules! __types_ok__2 {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
+}
+
+macro_rules! _parse_integer {
+    ($s:expr, $base:expr, $res:expr) => {
+        unsafe {
+            _parse_integer_limit(
+                $s,
+                ($base) as u32,
+                $res,
+                ((!0u32 >> 1i32) as i32) as u64,
+                0u64,
+            )
+        }
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! bitmap_size {
-($nbits:expr) => {
-ALIGN__2!($nbits, 64i32) / 8
-};
+    ($nbits:expr) => {
+        ALIGN!($nbits, 64i32) / 8
+    };
 }
 
-/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
-/// bool and also pointer types.
-macro_rules! is_signed_type__2 {
-() => {
-(1i32.wrapping_neg() as u32) < 1
-};
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__4 {
+    ($nr:expr, $addr:expr) => {
+        if (unsafe {
+            __slate_intrinsic_1c5364fcd9da51fe($nr)
+                && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+        }) && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___set_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___set_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
+}
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__2 {
+    ($nr:expr, $addr:expr) => {
+        if (unsafe {
+            __slate_intrinsic_1c5364fcd9da51fe($nr)
+                && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+        }) && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___clear_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___clear_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
+}
+
+/// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
+/// bool and also pointer types.
+macro_rules! is_signed_type__2 {
+    () => {
+        (1i32.wrapping_neg() as u32) < (1i32 as u32)
+    };
 }
 
 /// Note: isspace() must return false for %NUL-terminator
 macro_rules! isspace {
-($c:expr) => {
-(__ismask!($c) as i32) & 32 != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & 0x20 != 0
+    };
 }
 
 /// kcsan_check_write - check regular write access for races
@@ -2498,9 +2639,9 @@ macro_rules! isspace {
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32 << 0i32);
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2511,9 +2652,10 @@ kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits__2 {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 /// small_const_nbits(n) is true precisely when it is known at compile-time
@@ -2524,9 +2666,10 @@ macro_rules! small_const_nbits__2 {
 /// but using the out-of-line functions, so that the inline implementations
 /// can unconditionally dereference the pointer(s).
 macro_rules! small_const_nbits {
-($nbits:expr) => {
-(unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64 && ($nbits) > 0
-};
+    ($nbits:expr) => {
+        (unsafe { __slate_intrinsic_f217c4720f04f6db($nbits) }) && ($nbits) <= 64
+            && ($nbits) > 0
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2535,25 +2678,25 @@ macro_rules! small_const_nbits {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 macro_rules! type_max {
-() => {
-__type_max!()
-};
+    () => {
+        __type_max!()
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn _find_next_bit(arg0: *const u64, arg1: u64, arg2: u64) -> u64;
     fn memdup_user_nul(arg0: *const (), arg1: u64) -> *mut ();
@@ -2561,13 +2704,25 @@ unsafe extern "C" {
     fn strlen(arg0: *const u8) -> u64;
     fn strncasecmp(arg0: *const u8, arg1: *const u8, arg2: u64) -> i32;
     fn strnchrnul(arg0: *const u8, arg1: u64, arg2: i32) -> *mut u8;
-    fn memory_read_from_buffer(arg0: *mut (), arg1: u64, arg2: *mut i64, arg3: *const (), arg4: u64) -> i64;
+    fn memory_read_from_buffer(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: *mut i64,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i64;
     fn __bitmap_set(arg0: *mut u64, arg1: u32, arg2: i32);
     fn __bitmap_clear(arg0: *mut u64, arg1: u32, arg2: i32);
     fn hex_to_bin(arg0: u8) -> i32;
     fn kasprintf(arg0: u32, arg1: *const u8, ...) -> *mut u8;
     fn kfree(arg0: *const ());
-    fn _parse_integer_limit(arg0: *const u8, arg1: u32, arg2: *mut u64, arg3: u64, arg4: u64) -> u32;
+    fn _parse_integer_limit(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut u64,
+        arg3: u64,
+        arg4: u64,
+    ) -> u32;
     fn __compiletime_assert_490();
 }
 
@@ -2582,28 +2737,29 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_find_h_67 {
-}
-
+struct __SlateRecord_find_h_67 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_bitmap_h_539 {
-}
-
+struct __SlateRecord_bitmap_h_539 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_bitmap_h_555 {
-}
-
+struct __SlateRecord_bitmap_h_555 {}
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2724,59 +2880,80 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[inline(always)]
 fn generic___set_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-unsafe {
-*p = *p | mask;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p |= mask;
+    }
 }
 
 #[inline(always)]
 fn generic___clear_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let __v2: u64 = (unsafe { *p }) & !mask;
-unsafe {
-*p = __v2;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p &= !mask;
+    }
 }
 
 // const_*() definitions provide good compile-time optimizations when
 // the passed arguments can be resolved at compile time.
 #[inline(always)]
-fn arch___set_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___set_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btsq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
-fn arch___clear_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___clear_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btrq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
 // @word: The word to search
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_bitmap_parse_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bitmap_print_bitmask_to_buf: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bitmap_print_list_to_buf: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bitmap_parselist: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bitmap_parselist_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bitmap_parse: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous", sym bitmap_parse_user, sym bitmap_print_bitmask_to_buf, sym bitmap_print_list_to_buf, sym bitmap_parselist, sym bitmap_parselist_user, sym bitmap_parse, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_bitmap_parse_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bitmap_print_bitmask_to_buf: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bitmap_print_list_to_buf: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bitmap_parselist: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bitmap_parselist_user: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_bitmap_parse: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous",
+    sym bitmap_parse_user,
+    sym bitmap_print_bitmask_to_buf,
+    sym bitmap_print_list_to_buf,
+    sym bitmap_parselist,
+    sym bitmap_parselist_user,
+    sym bitmap_parse,
+    options(att_syntax),
+);
 
 #[inline(always)]
 fn instrument_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_write!(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2787,96 +2964,126 @@ kcsan_check_write!(v, size);
 // the userspace.
 #[inline(always)]
 fn ___set_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___set_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___set_bit(nr, addr);
 }
 
 #[inline(always)]
 fn ___clear_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___clear_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___clear_bit(nr, addr);
 }
 
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[inline(always)]
 fn PTR_ERR(ptr: *const ()) -> i64 {
-ptr as i64
+    ptr as i64
 }
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[inline(always)]
 fn find_next_bit(addr: *const u64, size: u64, offset: u64) -> u64 {
-if small_const_nbits!(size) {
-let mut val: u64 = 0;
-if unlikely!(offset >= size) != 0 {
-return size;
-}
-val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
-return if val != 0 { __ffs!(val) } else { size };
-}
-unsafe { _find_next_bit(addr, size, offset) }
+    if small_const_nbits!(size) {
+        let mut val: u64 = 0;
+        if unlikely!(offset >= size) != 0 {
+            return size;
+        }
+        val = (unsafe { *addr }) & GENMASK!(size.wrapping_sub(1), offset);
+        return if val != 0 { __ffs!(val) } else { size };
+    }
+    unsafe { _find_next_bit(addr, size, offset) }
 }
 
 #[inline(always)]
 fn bitmap_zero(dst: *mut u64, nbits: u32) {
-let len: u32 = bitmap_size!(nbits);
-if small_const_nbits__2!(nbits) {
-unsafe {
-*dst = 0;
-}
-} else {
-unsafe { memset(dst as *mut (), 0i32, len as u64) };
-}
+    let len: u32 = bitmap_size!(nbits);
+    if small_const_nbits__2!(nbits) {
+        unsafe {
+            *dst = 0;
+        }
+    } else {
+        unsafe { memset(dst as *mut (), 0i32, len as u64) };
+    }
 }
 
 #[inline(always)]
 fn bitmap_set(map: *mut u64, start: u32, nbits: u32) {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe(nbits) }) && nbits == 1 {
-__set_bit!(start, map);
-} else {
-if small_const_nbits__2!(start.wrapping_add(nbits)) {
-let __v1: u64 = unsafe { *map };
-let __v2: u64 = __v1 | GENMASK__9!(start.wrapping_add(nbits).wrapping_sub(1), start);
-unsafe {
-*map = __v2;
-}
-} else {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe(start & 7u32) }) && IS_ALIGNED!(start, 8i32) && unsafe { __slate_intrinsic_1c5364fcd9da51fe(nbits & 7u32) } && IS_ALIGNED!(nbits, 8i32) {
-unsafe { memset((map as *mut u8).wrapping_offset((start / 8) as isize) as *mut (), 255i32, (nbits / 8) as u64) };
-} else {
-unsafe { __bitmap_set(map, start, nbits as i32) };
-}
-}
-}
+    if (unsafe { __slate_intrinsic_1c5364fcd9da51fe(nbits) }) && nbits == 1 {
+        __set_bit!(start, map);
+    } else {
+        if small_const_nbits__2!(start.wrapping_add(nbits)) {
+            unsafe {
+                *map |= GENMASK__8!(start.wrapping_add(nbits).wrapping_sub(1), start);
+            }
+        } else {
+            if (unsafe {
+                __slate_intrinsic_1c5364fcd9da51fe(start & (BITMAP_MEM_MASK!() as u32))
+            }) && IS_ALIGNED!(start, BITMAP_MEM_ALIGNMENT)
+                && unsafe {
+                    __slate_intrinsic_1c5364fcd9da51fe(
+                        nbits & (BITMAP_MEM_MASK!() as u32),
+                    )
+                } && IS_ALIGNED!(nbits, BITMAP_MEM_ALIGNMENT) {
+                unsafe {
+                    memset(
+                        (map as *mut u8).wrapping_offset((start / 8) as isize)
+                            as *mut (),
+                        0xffi32,
+                        (nbits / 8) as u64,
+                    )
+                };
+            } else {
+                unsafe { __bitmap_set(map, start, nbits as i32) };
+            }
+        }
+    }
 }
 
 #[inline(always)]
 fn bitmap_clear(map: *mut u64, start: u32, nbits: u32) {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe(nbits) }) && nbits == 1 {
-__clear_bit!(start, map);
-} else {
-if small_const_nbits__2!(start.wrapping_add(nbits)) {
-let __v1: u64 = unsafe { *map };
-let __v2: u64 = __v1 & !GENMASK__4!(start.wrapping_add(nbits).wrapping_sub(1), start);
-unsafe {
-*map = __v2;
-}
-} else {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe(start & 7u32) }) && IS_ALIGNED!(start, 8i32) && unsafe { __slate_intrinsic_1c5364fcd9da51fe(nbits & 7u32) } && IS_ALIGNED!(nbits, 8i32) {
-unsafe { memset((map as *mut u8).wrapping_offset((start / 8) as isize) as *mut (), 0i32, (nbits / 8) as u64) };
-} else {
-unsafe { __bitmap_clear(map, start, nbits as i32) };
-}
-}
-}
+    if (unsafe { __slate_intrinsic_1c5364fcd9da51fe(nbits) }) && nbits == 1 {
+        __clear_bit!(start, map);
+    } else {
+        if small_const_nbits__2!(start.wrapping_add(nbits)) {
+            unsafe {
+                *map &= !GENMASK__6!(start.wrapping_add(nbits).wrapping_sub(1), start);
+            }
+        } else {
+            if (unsafe {
+                __slate_intrinsic_1c5364fcd9da51fe(start & (BITMAP_MEM_MASK!() as u32))
+            }) && IS_ALIGNED!(start, BITMAP_MEM_ALIGNMENT)
+                && unsafe {
+                    __slate_intrinsic_1c5364fcd9da51fe(
+                        nbits & (BITMAP_MEM_MASK!() as u32),
+                    )
+                } && IS_ALIGNED!(nbits, BITMAP_MEM_ALIGNMENT) {
+                unsafe {
+                    memset(
+                        (map as *mut u8).wrapping_offset((start / 8) as isize)
+                            as *mut (),
+                        0i32,
+                        (nbits / 8) as u64,
+                    )
+                };
+            } else {
+                unsafe { __bitmap_clear(map, start, nbits as i32) };
+            }
+        }
+    }
 }
 
 /// bitmap_parse_user - convert an ASCII hex string in a user buffer into a bitmap
@@ -2888,20 +3095,30 @@ unsafe { __bitmap_clear(map, start, nbits as i32) };
 /// @nmaskbits: size of bitmap, in bits.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.bitmap_str.bitmap_parse_user")]
-extern "C" fn bitmap_parse_user(ubuf: *const u8, ulen: u32, maskp: *mut u64, nmaskbits: i32) -> i32 {
-let mut ret: i32 = 0;
-let buf: *mut u8 = (unsafe { memdup_user_nul(ubuf as *const (), ulen as u64) }) as *mut u8;
-if IS_ERR(buf as *const ()) {
-return PTR_ERR(buf as *const ()) as i32;
-}
-ret = bitmap_parse(buf as *const u8, 4294967295u32, maskp, nmaskbits);
-unsafe { kfree(buf as *const ()) };
-ret
+extern "C" fn bitmap_parse_user(
+    ubuf: *const u8,
+    ulen: u32,
+    maskp: *mut u64,
+    nmaskbits: i32,
+) -> i32 {
+    let mut buf: *mut u8 = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    buf = unsafe { memdup_user_nul(ubuf as *const (), ulen as u64) as *mut u8 };
+    if IS_ERR(buf as *const ()) {
+        return PTR_ERR(buf as *const ()) as i32;
+    }
+    ret = bitmap_parse(buf as *const u8, UINT_MAX, maskp, nmaskbits);
+    unsafe { kfree(buf as *const ()) };
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_bitmap_parse_user_485: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64, i32) -> i32>, *mut ()>(Some(bitmap_parse_user)) };
+static mut __UNIQUE_ID_addressable_bitmap_parse_user_485: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64, i32) -> i32>, *mut ()>(
+        Some(bitmap_parse_user),
+    )
+};
 
 /// bitmap_print_to_buf  - convert bitmap to list or hex format ASCII string
 /// @list: indicates whether the bitmap must be list
@@ -2912,16 +3129,36 @@ static mut __UNIQUE_ID_addressable_bitmap_parse_user_485: *mut () = unsafe { cor
 /// @nmaskbits: size of bitmap, in bits
 /// @off: in the string from which we are copying, We copy to @buf
 /// @count: the maximum number of bytes to print
-fn bitmap_print_to_buf(list: bool, buf: *mut u8, maskp: *const u64, nmaskbits: i32, mut off: i64, count: u64) -> i32 {
-let fmt: *const u8 = (if list { c"%*pbl\n".as_ptr() as *mut u8 } else { c"%*pb\n".as_ptr() as *mut u8 }) as *const u8;
-let mut size: i64 = 0;
-let data: *mut () = (unsafe { kasprintf(((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32), fmt, nmaskbits, maskp) }) as *mut ();
-if data.is_null() {
-return 12i32.wrapping_neg();
-}
-size = unsafe { memory_read_from_buffer(buf as *mut (), count, core::ptr::addr_of_mut!(off), data as *const (), strlen(data as *const u8).wrapping_add(1)) };
-unsafe { kfree(data as *const ()) };
-size as i32
+fn bitmap_print_to_buf(
+    list: bool,
+    buf: *mut u8,
+    maskp: *const u64,
+    nmaskbits: i32,
+    mut off: i64,
+    count: u64,
+) -> i32 {
+    let fmt: *const u8 = (if list {
+        c"%*pbl\n".as_ptr() as *mut u8
+    } else {
+        c"%*pb\n".as_ptr() as *mut u8
+    }) as *const u8;
+    let mut size: i64 = 0;
+    let mut data: *mut () = core::ptr::null_mut();
+    data = unsafe { kasprintf(GFP_KERNEL!(), fmt, nmaskbits, maskp) as *mut () };
+    if ::slate_support::opaque_is_null(data) {
+        return ENOMEM.wrapping_neg();
+    }
+    size = unsafe {
+        memory_read_from_buffer(
+            buf as *mut (),
+            count,
+            core::ptr::addr_of_mut!(off),
+            data as *const (),
+            strlen(data as *const u8).wrapping_add(1),
+        )
+    };
+    unsafe { kfree(data as *const ()) };
+    size as i32
 }
 
 /// bitmap_print_bitmask_to_buf  - convert bitmap to hex bitmask format ASCII string
@@ -3001,13 +3238,23 @@ size as i32
 /// Returns the number of characters actually printed to @buf
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.bitmap_str.bitmap_print_bitmask_to_buf")]
-extern "C" fn bitmap_print_bitmask_to_buf(buf: *mut u8, maskp: *const u64, nmaskbits: i32, off: i64, count: u64) -> i32 {
-bitmap_print_to_buf(false, buf, maskp, nmaskbits, off, count)
+extern "C" fn bitmap_print_bitmask_to_buf(
+    buf: *mut u8,
+    maskp: *const u64,
+    nmaskbits: i32,
+    off: i64,
+    count: u64,
+) -> i32 {
+    bitmap_print_to_buf(false, buf, maskp, nmaskbits, off, count)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_bitmap_print_bitmask_to_buf_486: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u64, i32, i64, u64) -> i32>, *mut ()>(Some(bitmap_print_bitmask_to_buf)) };
+static mut __UNIQUE_ID_addressable_bitmap_print_bitmask_to_buf_486: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u64, i32, i64, u64) -> i32>, *mut ()>(
+        Some(bitmap_print_bitmask_to_buf),
+    )
+};
 
 /// bitmap_print_list_to_buf  - convert bitmap to decimal list format ASCII string
 /// @buf: buffer into which string is placed
@@ -3020,13 +3267,23 @@ static mut __UNIQUE_ID_addressable_bitmap_print_bitmask_to_buf_486: *mut () = un
 /// the print format.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.bitmap_str.bitmap_print_list_to_buf")]
-extern "C" fn bitmap_print_list_to_buf(buf: *mut u8, maskp: *const u64, nmaskbits: i32, off: i64, count: u64) -> i32 {
-bitmap_print_to_buf(true, buf, maskp, nmaskbits, off, count)
+extern "C" fn bitmap_print_list_to_buf(
+    buf: *mut u8,
+    maskp: *const u64,
+    nmaskbits: i32,
+    off: i64,
+    count: u64,
+) -> i32 {
+    bitmap_print_to_buf(true, buf, maskp, nmaskbits, off, count)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_bitmap_print_list_to_buf_487: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u64, i32, i64, u64) -> i32>, *mut ()>(Some(bitmap_print_list_to_buf)) };
+static mut __UNIQUE_ID_addressable_bitmap_print_list_to_buf_487: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u64, i32, i64, u64) -> i32>, *mut ()>(
+        Some(bitmap_print_list_to_buf),
+    )
+};
 
 /// Region 9-38:4/10 describes the following bitmap structure:
 /// 0	   9  12    18			38	     N
@@ -3043,145 +3300,138 @@ struct region {
     nbits: u32,
 }
 
+impl region {
+    const ZERO: Self = Self {
+        start: 0u32,
+        off: 0u32,
+        group_len: 0u32,
+        end: 0u32,
+        nbits: 0u32,
+    };
+}
 
 fn bitmap_set_region(r: &region, bitmap: *mut u64) {
-let mut start: u32 = unsafe { (*(r as *const region)).start };
-while start <= unsafe { (*(r as *const region)).end } {
-let mut __v0: u32;
-let __UNIQUE_ID_x__488: u32 = unsafe { (*(r as *const region)).end }.wrapping_sub(start).wrapping_add(1);
-let __UNIQUE_ID_y__489: u32 = unsafe { (*(r as *const region)).off };
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__488, __UNIQUE_ID_y__489) == 0 {
-unsafe { __compiletime_assert_490() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = if __UNIQUE_ID_x__488 < __UNIQUE_ID_y__489 { __UNIQUE_ID_x__488 } else { __UNIQUE_ID_y__489 };
-bitmap_set(bitmap, start, __v0);
-start = start.wrapping_add(unsafe { (*(r as *const region)).group_len });
-}
+    let mut start: u32 = 0;
+    start = (*r).start;
+    while start <= (*r).end {
+        let mut __v0: u32;
+        let __UNIQUE_ID_x__488: u32 = (*r).end.wrapping_sub(start).wrapping_add(1);
+        let __UNIQUE_ID_y__489: u32 = (*r).off;
+        if __types_ok__2!(__UNIQUE_ID_x__488, __UNIQUE_ID_y__489) == 0 {
+            unsafe { __compiletime_assert_490() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = if __UNIQUE_ID_x__488 < __UNIQUE_ID_y__489 {
+            __UNIQUE_ID_x__488
+        } else {
+            __UNIQUE_ID_y__489
+        };
+        bitmap_set(bitmap, start, __v0);
+        start = start.wrapping_add((*r).group_len);
+    }
 }
 
 fn bitmap_check_region(r: &region) -> i32 {
-if (unsafe { (*(r as *const region)).start }) > unsafe { (*(r as *const region)).end } || (unsafe { (*(r as *const region)).group_len }) == 0 || (unsafe { (*(r as *const region)).off }) > unsafe { (*(r as *const region)).group_len } {
-return 22i32.wrapping_neg();
-}
-if (unsafe { (*(r as *const region)).end }) >= unsafe { (*(r as *const region)).nbits } {
-return 34i32.wrapping_neg();
-}
-0
+    if (*r).start > (*r).end || (*r).group_len == 0 || (*r).off > (*r).group_len {
+        return EINVAL.wrapping_neg();
+    }
+    if (*r).end >= (*r).nbits {
+        return ERANGE.wrapping_neg();
+    }
+    0
 }
 
-fn bitmap_getnum(str: *const u8, num: *mut u32, lastbit: u32) -> *const u8 {
-let mut n: u64 = 0;
-let mut len: u32 = 0;
-if ((unsafe { *str.wrapping_offset(0 as isize) }) as i32) == 78 {
-unsafe {
-*num = lastbit;
-}
-return str.wrapping_offset(1 as isize);
-}
-len = unsafe { _parse_integer_limit(str, 10u32, core::ptr::addr_of_mut!(n), 2147483647u64, 0u64) };
-if len == 0 {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *const u8;
-}
-if len & 2147483648u32 != 0 || n != ((n as u32) as u64) {
-return ERR_PTR(75i32.wrapping_neg() as i64) as *const u8;
-}
-unsafe {
-*num = n as u32;
-}
-str.wrapping_offset(len as isize)
+fn bitmap_getnum(str: *const u8, num: &mut u32, lastbit: u32) -> *const u8 {
+    let mut n: u64 = 0;
+    let mut len: u32 = 0;
+    if (unsafe { *str.wrapping_offset(0 as isize) as i32 }) == (b'N' as i32) {
+        *num = lastbit;
+        return str.wrapping_offset(1 as isize);
+    }
+    len = _parse_integer!(str, 10i32, core::ptr::addr_of_mut!(n));
+    if len == 0 {
+        return ERR_PTR(EINVAL.wrapping_neg() as i64) as *const u8;
+    }
+    if len & KSTRTOX_OVERFLOW != 0 || n != ((n as u32) as u64) {
+        return ERR_PTR(EOVERFLOW.wrapping_neg() as i64) as *const u8;
+    }
+    *num = n as u32;
+    str.wrapping_offset(len as isize)
 }
 
 fn end_of_str(c: u8) -> bool {
-(c as i32) == 0 || (c as i32) == 10
+    (c as i32) == (b'\0' as i32) || (c as i32) == (b'\n' as i32)
 }
 
 fn __end_of_region(c: u8) -> bool {
-isspace!(c) || (c as i32) == 44
+    isspace!(c) || (c as i32) == (b',' as i32)
 }
 
 fn end_of_region(c: u8) -> bool {
-__end_of_region(c) || end_of_str(c)
+    __end_of_region(c) || end_of_str(c)
 }
 
 /// The format allows commas and whitespaces at the beginning
 /// of the region.
 fn bitmap_find_region(mut str: *const u8) -> *const u8 {
-while __end_of_region(unsafe { *str }) {
-let __v0: *const u8 = str;
-str = __v0.wrapping_offset(1 as isize);
-}
-if end_of_str(unsafe { *str }) { core::ptr::null::<u8>() } else { str }
+    while __end_of_region(unsafe { *str }) {
+        str = str.wrapping_offset(1 as isize);
+    }
+    if end_of_str(unsafe { *str }) { core::ptr::null::<u8>() } else { str }
 }
 
 fn bitmap_find_region_reverse(start: *const u8, mut end: *const u8) -> *const u8 {
-loop {
-let __v2: bool = start <= end && __end_of_region(unsafe { *end });
-if !__v2 {
-break;
-}
-let __v0: *const u8 = end;
-end = __v0.wrapping_offset(-(1 as isize));
-}
-end
+    while start <= end && __end_of_region(unsafe { *end }) {
+        end = end.wrapping_offset(-(1 as isize));
+    }
+    end
 }
 
 fn bitmap_parse_region(mut str: *const u8, r: &mut region) -> *const u8 {
-let mut lastbit: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-lastbit = unsafe { (*(r as *mut region)).nbits }.wrapping_sub(1);
-if strncasecmp(str, c"all".as_ptr() as *const u8, 3u64) == 0 {
-(*(r as *mut region)).start = 0;
-(*(r as *mut region)).end = lastbit;
-let __v1: *const u8 = str;
-str = __v1.wrapping_offset(3 as isize);
-} else {
-str = bitmap_getnum(str, core::ptr::addr_of_mut!((*(r as *mut region)).start), lastbit);
-if IS_ERR(str as *const ()) {
-return str;
-} else {
-if end_of_region(*str) {
-(*(r as *mut region)).end = (*(r as *mut region)).start;
-break '__join_0;
-} else {
-if (*str as i32) != 45 {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *const u8;
-} else {
-str = bitmap_getnum(str.wrapping_offset(1 as isize), core::ptr::addr_of_mut!((*(r as *mut region)).end), lastbit);
-if IS_ERR(str as *const ()) {
-return str;
-}
-}
-}
-}
-}
-if !end_of_region(*str) {
-if (*str as i32) != 58 {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *const u8;
-} else {
-str = bitmap_getnum(str.wrapping_offset(1 as isize), core::ptr::addr_of_mut!((*(r as *mut region)).off), lastbit);
-if IS_ERR(str as *const ()) {
-return str;
-} else {
-if (*str as i32) != 47 {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *const u8;
-} else {
-return bitmap_getnum(str.wrapping_offset(1 as isize), core::ptr::addr_of_mut!((*(r as *mut region)).group_len), lastbit);
-}
-}
-}
-}
-}
-(*(r as *mut region)).off = unsafe { (*(r as *mut region)).end }.wrapping_add(1);
-(*(r as *mut region)).group_len = unsafe { (*(r as *mut region)).end }.wrapping_add(1);
-return if end_of_str(*str) { core::ptr::null::<u8>() } else { str };
-}
+    let lastbit: u32 = (*r).nbits.wrapping_sub(1);
+    '__slate_break_0: {
+        if (unsafe { strncasecmp(str, c"all".as_ptr() as *const u8, 3u64) }) == 0 {
+            (*r).start = 0;
+            (*r).end = lastbit;
+            str = str.wrapping_offset(3 as isize);
+        } else {
+            str = bitmap_getnum(str, &mut (*r).start, lastbit);
+            if IS_ERR(str as *const ()) {
+                return str;
+            }
+            if end_of_region(unsafe { *str }) {
+                (*r).end = (*r).start;
+                break '__slate_break_0;
+            }
+            if (unsafe { *str as i32 }) != (b'-' as i32) {
+                return ERR_PTR(EINVAL.wrapping_neg() as i64) as *const u8;
+            }
+            str = bitmap_getnum(str.wrapping_offset(1 as isize), &mut (*r).end, lastbit);
+            if IS_ERR(str as *const ()) {
+                return str;
+            }
+        }
+        if !end_of_region(unsafe { *str }) {
+            if (unsafe { *str as i32 }) != (b':' as i32) {
+                return ERR_PTR(EINVAL.wrapping_neg() as i64) as *const u8;
+            }
+            str = bitmap_getnum(str.wrapping_offset(1 as isize), &mut (*r).off, lastbit);
+            if IS_ERR(str as *const ()) {
+                return str;
+            }
+            if (unsafe { *str as i32 }) != (b'/' as i32) {
+                return ERR_PTR(EINVAL.wrapping_neg() as i64) as *const u8;
+            }
+            return bitmap_getnum(
+                str.wrapping_offset(1 as isize),
+                &mut (*r).group_len,
+                lastbit,
+            );
+        }
+    }
+    (*r).off = (*r).end.wrapping_add(1);
+    (*r).group_len = (*r).end.wrapping_add(1);
+    if end_of_str(unsafe { *str }) { core::ptr::null::<u8>() } else { str }
 }
 
 /// bitmap_parselist - convert list format ASCII string to bitmap
@@ -3212,36 +3462,44 @@ return if end_of_str(*str) { core::ptr::null::<u8>() } else { str };
 ///   - ``-EOVERFLOW``: integer overflow in the input parameters
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.bitmap_str.bitmap_parselist")]
-extern "C" fn bitmap_parselist(mut buf: *const u8, maskp: *mut u64, nmaskbits: i32) -> i32 {
-let mut r: region = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(r) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 20usize);
-}
-let mut ret: i64 = 0;
-r.nbits = nmaskbits as u32;
-bitmap_zero(maskp, r.nbits);
-while !buf.is_null() {
-buf = bitmap_find_region(buf);
-if buf.is_null() {
-return 0;
-}
-buf = bitmap_parse_region(buf, unsafe { &mut (*core::ptr::addr_of_mut!(r)) });
-if IS_ERR(buf as *const ()) {
-return PTR_ERR(buf as *const ()) as i32;
-}
-ret = bitmap_check_region(unsafe { &(*(core::ptr::addr_of_mut!(r) as *const region)) }) as i64;
-if ret != 0 {
-return ret as i32;
-}
-bitmap_set_region(unsafe { &(*(core::ptr::addr_of_mut!(r) as *const region)) }, maskp);
-}
-0
+extern "C" fn bitmap_parselist(
+    mut buf: *const u8,
+    maskp: *mut u64,
+    nmaskbits: i32,
+) -> i32 {
+    let mut r: region = region::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(r) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 20usize) };
+    }
+    let mut ret: i64 = 0;
+    r.nbits = nmaskbits as u32;
+    bitmap_zero(maskp, r.nbits);
+    while !::slate_support::opaque_is_null(buf) {
+        buf = bitmap_find_region(buf);
+        if ::slate_support::opaque_is_null(buf) {
+            return 0;
+        }
+        buf = bitmap_parse_region(buf, &mut r);
+        if IS_ERR(buf as *const ()) {
+            return PTR_ERR(buf as *const ()) as i32;
+        }
+        ret = bitmap_check_region(&r) as i64;
+        if ret != 0 {
+            return ret as i32;
+        }
+        bitmap_set_region(&r, maskp);
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_bitmap_parselist_491: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u64, i32) -> i32>, *mut ()>(Some(bitmap_parselist)) };
+static mut __UNIQUE_ID_addressable_bitmap_parselist_491: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u64, i32) -> i32>, *mut ()>(
+        Some(bitmap_parselist),
+    )
+};
 
 /// bitmap_parselist_user() - convert user buffer's list format ASCII
 /// string to bitmap
@@ -3255,66 +3513,64 @@ static mut __UNIQUE_ID_addressable_bitmap_parselist_491: *mut () = unsafe { core
 /// Wrapper for bitmap_parselist(), providing it with user buffer.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.bitmap_str.bitmap_parselist_user")]
-extern "C" fn bitmap_parselist_user(ubuf: *const u8, ulen: u32, maskp: *mut u64, nmaskbits: i32) -> i32 {
-let mut ret: i32 = 0;
-let buf: *mut u8 = (unsafe { memdup_user_nul(ubuf as *const (), ulen as u64) }) as *mut u8;
-if IS_ERR(buf as *const ()) {
-return PTR_ERR(buf as *const ()) as i32;
-}
-ret = bitmap_parselist(buf as *const u8, maskp, nmaskbits);
-unsafe { kfree(buf as *const ()) };
-ret
+extern "C" fn bitmap_parselist_user(
+    ubuf: *const u8,
+    ulen: u32,
+    maskp: *mut u64,
+    nmaskbits: i32,
+) -> i32 {
+    let mut buf: *mut u8 = core::ptr::null_mut();
+    let mut ret: i32 = 0;
+    buf = unsafe { memdup_user_nul(ubuf as *const (), ulen as u64) as *mut u8 };
+    if IS_ERR(buf as *const ()) {
+        return PTR_ERR(buf as *const ()) as i32;
+    }
+    ret = bitmap_parselist(buf as *const u8, maskp, nmaskbits);
+    unsafe { kfree(buf as *const ()) };
+    ret
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_bitmap_parselist_user_492: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64, i32) -> i32>, *mut ()>(Some(bitmap_parselist_user)) };
+static mut __UNIQUE_ID_addressable_bitmap_parselist_user_492: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64, i32) -> i32>, *mut ()>(
+        Some(bitmap_parselist_user),
+    )
+};
 
-fn bitmap_get_x32_reverse(start: *const u8, mut end: *const u8, num: *mut u32) -> *const u8 {
-let mut __v4: bool = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut c: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut i32 = core::ptr::addr_of_mut!(c) as *mut i32;
-let mut ret: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-ret = 0;
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_9 = 0;
-'__join_0: {
-while *__slate_slot_9 < 32 {
-let __v8: *const u8 = end;
-end = __v8.wrapping_offset(-(1 as isize));
-*__slate_slot_10 = hex_to_bin(*__v8);
-if *__slate_slot_10 < 0 {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *const u8;
-} else {
-ret |= (*__slate_slot_10 << *__slate_slot_9) as u32;
-if start > end {
-__v4 = true;
-} else {
-__v4 = __end_of_region(*end);
-}
-if __v4 {
-break '__join_0;
-} else {
-let __v3: i32 = *__slate_slot_9;
-*__slate_slot_9 = __v3.wrapping_add(4);
-}
-}
-}
-let __v1: *const u8 = end;
-end = __v1.wrapping_offset(-(1 as isize));
-if hex_to_bin(*__v1) >= 0 {
-return ERR_PTR(75i32.wrapping_neg() as i64) as *const u8;
-}
-}
-*num = ret;
-return end;
-}
+fn bitmap_get_x32_reverse(
+    start: *const u8,
+    mut end: *const u8,
+    num: *mut u32,
+) -> *const u8 {
+    let mut ret: u32 = 0;
+    let mut c: i32 = 0;
+    let mut i: i32 = 0;
+    '__slate_break_0: {
+        i = 0;
+        while i < 32 {
+            let __v1: *const u8 = end;
+            end = __v1.wrapping_offset(-(1 as isize));
+            c = unsafe { hex_to_bin(*__v1) };
+            if c < 0 {
+                return ERR_PTR(EINVAL.wrapping_neg() as i64) as *const u8;
+            }
+            ret |= (c << i) as u32;
+            if start > end || __end_of_region(unsafe { *end }) {
+                break '__slate_break_0;
+            }
+            i = i.wrapping_add(4);
+        }
+        let __v3: *const u8 = end;
+        end = __v3.wrapping_offset(-(1 as isize));
+        if (unsafe { hex_to_bin(*__v3) }) >= 0 {
+            return ERR_PTR(EOVERFLOW.wrapping_neg() as i64) as *const u8;
+        }
+    }
+    unsafe {
+        *num = ret;
+    }
+    end
 }
 
 /// bitmap_parse - convert an ASCII hex string into a bitmap.
@@ -3333,39 +3589,54 @@ return end;
 /// Leading, embedded and trailing whitespace accepted.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.bitmap_str.bitmap_parse")]
-extern "C" fn bitmap_parse(start: *const u8, buflen: u32, maskp: *mut u64, nmaskbits: i32) -> i32 {
-let mut end: *const u8 = unsafe { strnchrnul(start, buflen as u64, 10i32) }.wrapping_offset(-(1 as isize)) as *const u8;
-let mut chunks: i32 = BITS_TO_U32!(nmaskbits) as i32;
-let bitmap: *mut u32 = maskp as *mut u32;
-let mut unset_bit: i32 = 0;
-let mut chunk: i32 = 0;
-loop {
-end = bitmap_find_region_reverse(start, end);
-if start > end {
-break;
-}
-let __v1: i32 = chunks;
-chunks = __v1.wrapping_sub(1);
-if __v1 == 0 {
-return 75i32.wrapping_neg();
-}
-end = bitmap_get_x32_reverse(start, end, bitmap.wrapping_offset(chunk as isize));
-if IS_ERR(end as *const ()) {
-return PTR_ERR(end as *const ()) as i32;
-}
-chunk = chunk.wrapping_add(1);
-}
-unset_bit = BITS_TO_U32!(nmaskbits).wrapping_sub(chunks as u64).wrapping_mul(32) as i32;
-if unset_bit < nmaskbits {
-bitmap_clear(maskp, unset_bit as u32, nmaskbits.wrapping_sub(unset_bit) as u32);
-return 0;
-}
-if find_next_bit(maskp as *const u64, unset_bit as u64, nmaskbits as u64) != (unset_bit as u64) {
-return 75i32.wrapping_neg();
-}
-0
+extern "C" fn bitmap_parse(
+    start: *const u8,
+    buflen: u32,
+    maskp: *mut u64,
+    nmaskbits: i32,
+) -> i32 {
+    let mut end: *const u8 = unsafe {
+        strnchrnul(start, buflen as u64, b'\n' as i32).wrapping_offset(-(1 as isize))
+            as *const u8
+    };
+    let mut chunks: i32 = BITS_TO_U32!(nmaskbits) as i32;
+    let bitmap: *mut u32 = maskp as *mut u32;
+    let mut unset_bit: i32 = 0;
+    let mut chunk: i32 = 0;
+    chunk = 0;
+    loop {
+        end = bitmap_find_region_reverse(start, end);
+        if start > end {
+            break;
+        }
+        let __v1: i32 = chunks;
+        chunks = __v1.wrapping_sub(1);
+        if __v1 == 0 {
+            return EOVERFLOW.wrapping_neg();
+        }
+        end = bitmap_get_x32_reverse(start, end, bitmap.wrapping_offset(chunk as isize));
+        if IS_ERR(end as *const ()) {
+            return PTR_ERR(end as *const ()) as i32;
+        }
+        chunk = chunk.wrapping_add(1);
+    }
+    unset_bit = BITS_TO_U32!(nmaskbits).wrapping_sub(chunks as u64).wrapping_mul(32)
+        as i32;
+    if unset_bit < nmaskbits {
+        bitmap_clear(maskp, unset_bit as u32, nmaskbits.wrapping_sub(unset_bit) as u32);
+        return 0;
+    }
+    if find_next_bit(maskp as *const u64, unset_bit as u64, nmaskbits as u64)
+        != (unset_bit as u64) {
+        return EOVERFLOW.wrapping_neg();
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_bitmap_parse_493: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64, i32) -> i32>, *mut ()>(Some(bitmap_parse)) };
+static mut __UNIQUE_ID_addressable_bitmap_parse_493: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, *mut u64, i32) -> i32>, *mut ()>(
+        Some(bitmap_parse),
+    )
+};

@@ -2445,8 +2445,11 @@ struct gcry_mpi {
     d: *mut u64,
 }
 
-
 #[unsafe(no_mangle)]
-extern "C" fn mpi_mod(rem: *mut gcry_mpi, dividend: *mut gcry_mpi, divisor: *mut gcry_mpi) -> i32 {
-unsafe { mpi_fdiv_r(rem, dividend, divisor) }
+extern "C" fn mpi_mod(
+    rem: *mut gcry_mpi,
+    dividend: *mut gcry_mpi,
+    divisor: *mut gcry_mpi,
+) -> i32 {
+    unsafe { mpi_fdiv_r(rem, dividend, divisor) }
 }

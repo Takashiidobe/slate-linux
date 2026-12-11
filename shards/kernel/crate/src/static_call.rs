@@ -2337,11 +2337,19 @@
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.static_call.__static_call_return0")]
 extern "C" fn __static_call_return0() -> i64 {
-0
+    0
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___static_call_return0: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym __static_call_return0, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol___static_call_return0: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym __static_call_return0,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___static_call_return0_461: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i64>, *mut ()>(Some(__static_call_return0)) };
+static mut __UNIQUE_ID_addressable___static_call_return0_461: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i64>, *mut ()>(
+        Some(__static_call_return0),
+    )
+};

@@ -26,6 +26,17 @@
 //!
 //! See BUILD_BUG_ON for description.
 //! @a is a power of 2 value
+//! __get_unaligned_t - read an unaligned value from memory.
+//! @type:	the type to load from the pointer.
+//! @ptr:	the pointer to load from.
+//!
+//! Use memcpy to affect an unaligned type sized load avoiding undefined behavior
+//! from approaches like type punning that require -fno-strict-aliasing in order
+//! to be correct. As type may be const, use __unqual_scalar_typeof to map to a
+//! non-const type - you can't memcpy into a const type. The
+//! __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
+//! expression rather than type, a pointer is used to avoid warnings about mixing
+//! the use of 0 and NULL. The void* cast silences ubsan warnings.
 //! These are for everybody (although not all archs will actually
 //! discard it in modules)
 //! check_add_overflow() - Calculate addition with overflow checking
@@ -40,14 +51,6 @@
 //! casts are necessary for constants, because we never know how for sure
 //! how U/UL/ULL map to __u16, __u32, __u64. At least not in a portable way.
 //! strlen("ratelimit") + 1
-//! Bad address
-//! page can be read
-//! Zero memory under memory pressure.
-//! Flags for getrandom(2)
-//!
-//! GRND_NONBLOCK	Don't block and return EAGAIN instead
-//! GRND_RANDOM		No effect
-//! GRND_INSECURE	Return non-cryptographic random bytes
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -296,7 +299,6 @@
 // 			       non-scalar types unchanged.
 // __signed_scalar_typeof(x) - Declare a signed scalar type, leaving
 // 			       non-scalar types unchanged.
-// Is this type a native word size -- useful for atomic operations
 // #ifdef __OPTIMIZE__ is only a good approximation; for instance "make
 // CFLAGS_foo.o=-Og" defines __OPTIMIZE__, does not elide the conditional code
 // and can break compilation with wrong error message(s). Combine with
@@ -344,8 +346,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// page can be written
-// don't use a file
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -368,275 +368,315 @@
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE {
-() => {
-((core::mem::size_of::<[u32; 13]>() as u64) / (core::mem::size_of::<u32>() as u64)).wrapping_add(__must_be_array!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[u32; 13]>() as u64)
+                / (core::mem::size_of::<u32>() as u64))
+            .wrapping_add(__must_be_array!() as u64)
+    };
 }
+
+const CHACHA_BLOCK_SIZE: i32 = 64i32;
+
+const EFAULT: i32 = 14i32;
+
+const GRND_INSECURE: i32 = 0x0004i32;
+
+const GRND_NONBLOCK: i32 = 0x0001i32;
+
+const GRND_RANDOM: i32 = 0x0002i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
+const MAP_ANONYMOUS: i32 = 0x20i32;
+
+const MAP_DROPPABLE: i32 = 0x08i32;
+
 macro_rules! MEMCPY_AND_ZERO_SRC {
-($type:ty, $dst:expr, $src:expr, $len:expr) => {
-loop {
-while ($len) >= (core::mem::size_of::<$type>() as u64) {
-__put_unaligned_t!($type, __get_unaligned_t__3!($type, $src), $dst);
-__put_unaligned_t__2!($type, 0i32, $src);
-let __v: *mut () = $dst;
-let __v2: *mut () = (unsafe { (__v as *const u8).wrapping_offset(core::mem::size_of::<$type>() as isize) }) as *mut ();
-$dst = __v2;
-let __v3: *mut () = $src;
-let __v4: *mut () = (unsafe { (__v3 as *const u8).wrapping_offset(core::mem::size_of::<$type>() as isize) }) as *mut ();
-$src = __v4;
-let mut __v5: $type = $len;
-let __v6: $type = __v5.wrapping_sub(core::mem::size_of::<$type>() as u64);
-$len = __v6;
-}
-if true {
-break;
-}
-}
-};
+    ($type:ty, $dst:expr, $src:expr, $len:expr) => {
+        while ($len) >= (core::mem::size_of::<$type>() as u64) {
+            let mut __put_unaligned_val: $type = 0;
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u64> = None;
+            let mut __get_unaligned_val: $type = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($src) as *const ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __put_unaligned_val = __v;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                    ($dst) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __put_unaligned_t!($type, 0i32, $src);
+            $dst = unsafe {
+                (($dst) as *const u8)
+                    .wrapping_offset((core::mem::size_of::<$type>() as u64) as isize)
+                    as *mut ()
+            };
+            $src = unsafe {
+                (($src) as *const u8)
+                    .wrapping_offset((core::mem::size_of::<$type>() as u64) as isize)
+                    as *mut ()
+            };
+            $len = $len.wrapping_sub(core::mem::size_of::<$type>() as u64);
+        }
+    };
 }
 
 macro_rules! MEMCPY_AND_ZERO_SRC__2 {
-($type:ty, $dst:expr, $src:expr, $len:expr) => {
-loop {
-while ($len) >= (core::mem::size_of::<$type>() as u64) {
-__put_unaligned_t!($type, __get_unaligned_t__4!($type, $src), $dst);
-__put_unaligned_t__2!($type, 0i32, $src);
-let __v: *mut () = $dst;
-let __v2: *mut () = (unsafe { (__v as *const u8).wrapping_offset(core::mem::size_of::<$type>() as isize) }) as *mut ();
-$dst = __v2;
-let __v3: *mut () = $src;
-let __v4: *mut () = (unsafe { (__v3 as *const u8).wrapping_offset(core::mem::size_of::<$type>() as isize) }) as *mut ();
-$src = __v4;
-let __v5: u64 = $len;
-let __v6: u64 = __v5.wrapping_sub(core::mem::size_of::<$type>() as u64);
-$len = __v6;
-}
-if true {
-break;
-}
-}
-};
+    ($type:ty, $dst:expr, $src:expr, $len:expr) => {
+        while ($len) >= (core::mem::size_of::<$type>() as u64) {
+            let mut __put_unaligned_val: $type = 0;
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u16> = None;
+            let mut __get_unaligned_val: $type = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($src) as *const ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __put_unaligned_val = __v;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                    ($dst) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __put_unaligned_t!($type, 0i32, $src);
+            $dst = unsafe {
+                (($dst) as *const u8)
+                    .wrapping_offset((core::mem::size_of::<$type>() as u64) as isize)
+                    as *mut ()
+            };
+            $src = unsafe {
+                (($src) as *const u8)
+                    .wrapping_offset((core::mem::size_of::<$type>() as u64) as isize)
+                    as *mut ()
+            };
+            $len = $len.wrapping_sub(core::mem::size_of::<$type>() as u64);
+        }
+    };
 }
 
 macro_rules! MEMCPY_AND_ZERO_SRC__3 {
-($type:ty, $dst:expr, $src:expr, $len:expr) => {
-loop {
-while ($len) >= (core::mem::size_of::<$type>() as u64) {
-__put_unaligned_t!($type, __get_unaligned_t!($type, $src), $dst);
-__put_unaligned_t__2!($type, 0i32, $src);
-let __v: *mut () = $dst;
-let __v2: *mut () = (unsafe { (__v as *const $type).wrapping_offset(core::mem::size_of::<$type>() as isize) }) as *mut ();
-$dst = __v2;
-let __v3: *mut () = $src;
-let __v4: *mut () = (unsafe { (__v3 as *const $type).wrapping_offset(core::mem::size_of::<$type>() as isize) }) as *mut ();
-$src = __v4;
-let __v5: u64 = $len;
-let __v6: u64 = __v5.wrapping_sub(core::mem::size_of::<$type>() as u64);
-$len = __v6;
-}
-if true {
-break;
-}
-}
-};
+    ($type:ty, $dst:expr, $src:expr, $len:expr) => {
+        while ($len) >= (core::mem::size_of::<$type>() as u64) {
+            let mut __put_unaligned_val: $type = 0;
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u8> = None;
+            let mut __get_unaligned_val: $type = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($src) as *const ()) as *const $type,
+                    core::ptr::addr_of_mut!(__get_unaligned_val),
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __put_unaligned_val = __v;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    core::ptr::addr_of_mut!(__put_unaligned_val) as *const $type,
+                    ($dst) as *mut $type,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __put_unaligned_t__2!($type, 0i32, $src);
+            $dst = unsafe {
+                (($dst) as *const $type)
+                    .wrapping_offset((core::mem::size_of::<$type>() as u64) as isize)
+                    as *mut ()
+            };
+            $src = unsafe {
+                (($src) as *const $type)
+                    .wrapping_offset((core::mem::size_of::<$type>() as u64) as isize)
+                    as *mut ()
+            };
+            $len = $len.wrapping_sub(core::mem::size_of::<$type>() as u64);
+        }
+    };
 }
 
 macro_rules! MEMCPY_AND_ZERO_SRC__4 {
-($type:ty, $dst:expr, $src:expr, $len:expr) => {
-loop {
-while ($len) >= (core::mem::size_of::<$type>() as u64) {
-__put_unaligned_t!($type, __get_unaligned_t__2!($type, $src), $dst);
-__put_unaligned_t__2!($type, 0i32, $src);
-let __v: *mut () = $dst;
-let __v2: *mut () = (unsafe { (__v as *const u8).wrapping_offset(core::mem::size_of::<$type>() as isize) }) as *mut ();
-$dst = __v2;
-let __v3: *mut () = $src;
-let __v4: *mut () = (unsafe { (__v3 as *const u8).wrapping_offset(core::mem::size_of::<$type>() as isize) }) as *mut ();
-$src = __v4;
-let __v5: u64 = $len;
-let __v6: u64 = __v5.wrapping_sub(core::mem::size_of::<$type>() as u64);
-$len = __v6;
-}
-if true {
-break;
-}
-}
-};
+    ($type:ty, $dst:expr, $src:expr, $len:expr) => {
+        while ($len) >= (core::mem::size_of::<$type>() as u64) {
+            let mut __put_unaligned_val: $type = 0;
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: $type = 0;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($src) as *const ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __put_unaligned_val = __v;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                    ($dst) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __put_unaligned_t!($type, 0i32, $src);
+            $dst = unsafe {
+                (($dst) as *const u8)
+                    .wrapping_offset((core::mem::size_of::<$type>() as u64) as isize)
+                    as *mut ()
+            };
+            $src = unsafe {
+                (($src) as *const u8)
+                    .wrapping_offset((core::mem::size_of::<$type>() as u64) as isize)
+                    as *mut ()
+            };
+            $len = $len.wrapping_sub(core::mem::size_of::<$type>() as u64);
+        }
+    };
 }
 
+macro_rules! PAGE_MASK {
+    () => {
+        !(_AC!() << 12i32).wrapping_sub(1)
+    };
+}
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
+}
+
+const PROT_READ: i32 = 0x1i32;
+
+const PROT_WRITE: i32 = 0x2i32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __WRITE_ONCE__2 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, ($val) as u64) };
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut bool, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut u64,
+                ($val) as u64,
+            )
+        };
+    };
 }
 
 macro_rules! __WRITE_ONCE__3 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, $val) };
-if true {
-break;
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u64, $val)
+        };
+    };
 }
-}
-};
+
+macro_rules! __WRITE_ONCE {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut bool, $val)
+        };
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 macro_rules! __cmp_once {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = $x;
-let __v3: $type = $y;
-__v = if __v2 < __v3 { __v2 } else { __v3 };
-__v
-}
-};
-}
-
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u8>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), ($ptr) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
-
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__2 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u16>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), ($ptr) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
-
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__3 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u64>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), ($ptr) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
-
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__4 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u32>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), ($ptr) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = $x;
+            let __UNIQUE_ID_y__1: $type = $y;
+            __v = if __UNIQUE_ID_x__1 < __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! __must_be_array {
-() => {
-core::mem::size_of::<__SlateRecord_getrandom_c_86>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_getrandom_c_86>() as i32
+    };
+}
+
+/// Is this type a native word size -- useful for atomic operations
+macro_rules! __native_word__2 {
+    () => {
+        ((const { core::mem::size_of::<bool>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<bool>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
+}
+
+/// Is this type a native word size -- useful for atomic operations
+macro_rules! __native_word__3 {
+    () => {
+        ((const { core::mem::size_of::<u8>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u8>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u8>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u8>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -648,15 +688,16 @@ ____or!()
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t {
-($type:ty, $val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: $type = $val;
-unsafe { __builtin_memcpy($ptr, core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<$type>() as u64) };
-if true {
-break;
-}
-}
-};
+    ($type:ty, $val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: $type = ($val) as $type;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                ($ptr) as *mut u8,
+                (core::mem::size_of::<$type>() as u64) as usize,
+            )
+        };
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -668,22 +709,20 @@ break;
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t__2 {
-($type:ty, $val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: $type = ($val) as $type;
-unsafe { __builtin_memcpy($ptr, core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<$type>() as u64) };
-if true {
-break;
-}
-}
-};
+    ($type:ty, $val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: $type = ($val) as $type;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const $type,
+                ($ptr) as *mut $type,
+                (core::mem::size_of::<$type>() as u64) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! kcsan_rmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// min_t - return minimum of two values, using the specified type
@@ -691,26 +730,31 @@ while false {
 /// @x: first value
 /// @y: second value
 macro_rules! min_t {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once!($type, $x, $y)
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut vdso_u_rng_data: vdso_rng_data;
-    fn __arch_chacha20_blocks_nostack(arg0: *mut u8, arg1: *const u32, arg2: *mut u32, arg3: u64);
+    fn __arch_chacha20_blocks_nostack(
+        arg0: *mut u8,
+        arg1: *const u32,
+        arg2: *mut u32,
+        arg3: u64,
+    );
     #[link_name = "memcpy"]
     fn __builtin_memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
@@ -735,7 +779,6 @@ struct vdso_rng_data {
     is_ready: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vgetrandom_state {
@@ -745,14 +788,12 @@ struct vgetrandom_state {
     in_use: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_getrandom_h_34 {
     __slate_anon_0: __SlateRecord_getrandom_h_35,
     batch_key: [u8; 128],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -761,25 +802,29 @@ struct __SlateRecord_getrandom_h_35 {
     key: [u32; 8],
 }
 
-
 #[inline(always)]
-fn getrandom_syscall(mut buffer: *mut (), mut len: u64, mut flags: u32) -> i64 {
-let mut ret: i64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("syscall", inlateout("ax") ((318 as i32) as u32) as u64 => __t0, in("di") buffer as u64, in("si") len as u64, in("dx") flags as u32, out("cx") _, out("r11") _, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u64, i64>(__t0 as u64) };
-}
-ret
+fn getrandom_syscall(buffer: *mut (), len: u64, flags: u32) -> i64 {
+    let mut ret: i64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "syscall",
+            inlateout("ax") (318i32 as u32) as u64 => ret,
+            in("di") buffer,
+            in("si") len,
+            in("dx") flags,
+            out("cx") _,
+            out("r11") _,
+            options(nostack, att_syntax),
+        );
+    }
+    ret
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_getrandom_c_86 {
-}
+struct __SlateRecord_getrandom_c_86 {}
 
-
-core::arch::global_asm!(".weak getrandom\n.set getrandom, {}", sym __vdso_getrandom);
+core::arch::global_asm!(".weak getrandom\n.set getrandom, {0}", sym __vdso_getrandom);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -790,283 +835,361 @@ struct vgetrandom_opaque_params {
     reserved: [u32; 13],
 }
 
-
 #[inline(always)]
 fn __arch_get_vdso_u_rng_data() -> *const vdso_rng_data {
-(unsafe { core::ptr::addr_of_mut!(vdso_u_rng_data) }) as *const vdso_rng_data
+    core::ptr::addr_of_mut!(vdso_u_rng_data) as *const vdso_rng_data
 }
 
 fn memcpy_and_zero_src(mut dst: *mut (), mut src: *mut (), mut len: u64) {
-if IS_ENABLED!() != 0 {
-if IS_ENABLED!() != 0 {
-MEMCPY_AND_ZERO_SRC!(u64, dst, src, len);
-}
-MEMCPY_AND_ZERO_SRC__2!(u32, dst, src, len);
-MEMCPY_AND_ZERO_SRC__4!(u16, dst, src, len);
-}
-MEMCPY_AND_ZERO_SRC__3!(u8, dst, src, len);
-}
-
-#[inline(always)]
-fn __cvdso_getrandom_data(rng_info: *const vdso_rng_data, mut buffer: *mut (), mut len: u64, flags: u32, opaque_state: *mut (), opaque_len: u64) -> i64 {
-// Since @rng_info->generation will never be 0, re-read @state->generation, rather
-// than using the local current_generation variable, to learn whether a fork
-// occurred or if @state was zeroed due to memory pressure. Primarily, though, this
-// indicates whether the kernel's RNG has reseeded, in which case generate a new key
-// and start over.
-let mut __v5: u64 = unsafe { core::mem::zeroed() };
-let mut i: u64 = unsafe { core::mem::zeroed() };
-let mut params: *mut vgetrandom_opaque_params = unsafe { core::mem::zeroed() };
-let mut counter: [u32; 2] = unsafe { core::mem::zeroed() };
-let mut current_generation: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut u64 = core::ptr::addr_of_mut!(current_generation) as *mut u64;
-let mut orig_buffer: *mut () = unsafe { core::mem::zeroed() };
-let mut have_retried: bool = unsafe { core::mem::zeroed() };
-let mut in_use: core::mem::MaybeUninit<bool> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut bool = core::ptr::addr_of_mut!(in_use) as *mut bool;
-let mut orig_len: u64 = unsafe { core::mem::zeroed() };
-let mut nblocks: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u64 = core::ptr::addr_of_mut!(nblocks) as *mut u64;
-let mut batch_len: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut u64 = core::ptr::addr_of_mut!(batch_len) as *mut u64;
-let mut state: *mut vgetrandom_state = unsafe { core::mem::zeroed() };
-// = MAX_RW_COUNT
-let mut ret: i64 = unsafe { core::mem::zeroed() };
-unsafe {
-ret = min_t!(u64, 2147483647u64 & !(_AC!() << 12i32).wrapping_sub(1), len) as i64;
-state = opaque_state as *mut vgetrandom_state;
-let __slate_auto_bytes = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-orig_len = len;
-let __slate_auto_bytes_2 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 1usize);
-have_retried = false;
-orig_buffer = buffer;
-let __slate_auto_bytes = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-counter = {
-let mut __t0: [u32; 2] = core::mem::zeroed();
-__t0[0] = 0u32;
-__t0
-};
-if unlikely!(opaque_len == !0 && buffer.is_null() && len == 0 && flags == 0) != 0 {
-params = opaque_state as *mut vgetrandom_opaque_params;
-(*params).size_of_opaque_state = core::mem::size_of::<vgetrandom_state>() as u32;
-(*params).mmap_prot = 3u32;
-(*params).mmap_flags = 40u32;
-i = 0;
-while i < ARRAY_SIZE!() {
-*((*params).reserved.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) = 0;
-i = i.wrapping_add(1);
-}
-return 0;
-} else {
-// The state must not straddle a page, since pages can be zeroed at any time.
-if unlikely!(((opaque_state as u64) & !(!(_AC!() << 12i32).wrapping_sub(1))).wrapping_add(core::mem::size_of::<vgetrandom_state>() as u64) > _AC!() << 12i32) != 0 {
-return 14i32.wrapping_neg() as i64;
-} else {
-'__join_0: {
-// Handle unexpected flags by falling back to the kernel.
-if unlikely__2!(flags & 4294967288u32) == 0 {
-// If the caller passes the wrong size, which might happen due to CRIU, fallback.
-if unlikely!(opaque_len != (core::mem::size_of::<vgetrandom_state>() as u64)) == 0 {
-while false {
-}
-// If the kernel's RNG is not yet ready, then it's not possible to provide random bytes from
-// userspace, because A) the various @flags require this to block, or not, depending on
-// various factors unavailable to userspace, and B) the kernel's behavior before the RNG is
-// ready is to reseed from the entropy pool at every invocation.
-let __v15: u8 = core::ptr::read_volatile(core::ptr::addr_of!((*rng_info).is_ready) as *const u8);
-if __v15 != 0 {
-// This condition is checked after @rng_info->is_ready, because before the kernel's RNG is
-// initialized, the @flags parameter may require this to block or return an error, even when
-// len is zero.
-if unlikely!(len == 0) != 0 {
-return 0;
-} else {
-while false {
-}
-// @state->in_use is basic reentrancy protection against this running in a signal handler
-// with the same @opaque_state, but obviously not atomic wrt multiple CPUs or more than one
-// level of reentrancy. If a signal interrupts this after reading @state->in_use, but before
-// writing @state->in_use, there is still no race, because the signal handler will run to
-// its completion before returning execution.
-let __v14: bool = core::ptr::read_volatile(core::ptr::addr_of_mut!((*state).in_use) as *const bool);
-*__slate_slot_24 = __v14;
-if unlikely!(*__slate_slot_24) == 0 {
-// The syscall simply fills the buffer and does not touch @state, so fallback.
-loop {
-if true {
-__WRITE_ONCE!((*state).in_use, true);
-if true {
-break;
-}
-}
-}
-'__join_28: {
-'__join_11: {
-loop {
-if true {
-let __v13: u64 = core::ptr::read_volatile(core::ptr::addr_of!((*rng_info).generation) as *const u64);
-*__slate_slot_21 = __v13;
-// @rng_info->generation must always be read here, as it serializes @state->key with the
-// kernel's RNG reseeding schedule.
-// If @state->generation doesn't match the kernel RNG's generation, then it means the
-// kernel's RNG has reseeded, and so @state->key is reseeded as well.
-if unlikely!((*state).generation != *__slate_slot_21) != 0 {
-// Write the generation before filling the key, in case of fork. If there is a fork
-// just after this line, the parent and child will get different random bytes from
-// the syscall, which is good. However, were this line to occur after the getrandom
-// syscall, then both child and parent could have the same bytes and the same
-// generation counter, so the fork would not be detected. Therefore, write
-// @state->generation before the call to the getrandom syscall.
-loop {
-if true {
-__WRITE_ONCE__3!((*state).generation, *__slate_slot_21);
-if true {
-break;
-}
-}
-}
-// Prevent the syscall from being reordered wrt current_generation. Pairs with the
-// smp_store_release(&vdso_k_rng_data->generation) in random.c.
-loop {
-kcsan_rmb!();
-loop {
-kcsan_rmb!();
-core::arch::asm!("", options(nostack, att_syntax));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-// Reseed @state->key using fresh bytes from the kernel.
-if (getrandom_syscall(((*state).__slate_anon_0.__slate_anon_0.key.as_mut_ptr() as *mut u32) as *mut (), core::mem::size_of::<[u32; 8]>() as u64, 0u32) as u64) != (core::mem::size_of::<[u32; 8]>() as u64) {
-break '__join_28;
-} else {
-// Set @state->pos to beyond the end of the batch, so that the batch is refilled
-// using the new key.
-(*state).pos = core::mem::size_of::<[u8; 96]>() as u8;
-}
-}
-// Set len to the total amount of bytes that this function is allowed to read, ret.
-len = ret as u64;
-loop {
-*__slate_slot_27 = min_t!(u64, (core::mem::size_of::<[u8; 96]>() as u64).wrapping_sub(((*state).pos as i32) as u64), len);
-// First use bytes out of @state->batch, which may have been filled by the last call to this
-// function.
-if *__slate_slot_27 != 0 {
-// Zeroing at the same time as memcpying helps preserve forward secrecy.
-memcpy_and_zero_src(buffer, ((*state).__slate_anon_0.__slate_anon_0.batch.as_mut_ptr() as *mut u8).wrapping_offset(((*state).pos as i32) as isize) as *mut (), *__slate_slot_27);
-(*state).pos = (((*state).pos as i32) as u64).wrapping_add(*__slate_slot_27) as u8;
-buffer = (buffer as *const u8).wrapping_offset(*__slate_slot_27 as isize) as *mut ();
-len = len.wrapping_sub(*__slate_slot_27);
-}
-if len == 0 {
-break;
-} else {
-// Generate blocks of RNG output directly into @buffer while there's enough room left.
-*__slate_slot_26 = len / 64;
-if *__slate_slot_26 != 0 {
-__arch_chacha20_blocks_nostack(buffer as *mut u8, ((*state).__slate_anon_0.__slate_anon_0.key.as_mut_ptr() as *mut u32) as *const u32, counter.as_mut_ptr() as *mut u32, *__slate_slot_26);
-buffer = (buffer as *const u8).wrapping_offset((*__slate_slot_26).wrapping_mul(64) as isize) as *mut ();
-len = len.wrapping_sub((*__slate_slot_26).wrapping_mul(64));
-}
-while false {
-}
-// Refill the batch and overwrite the key, in order to preserve forward secrecy.
-__arch_chacha20_blocks_nostack((*state).__slate_anon_0.batch_key.as_mut_ptr() as *mut u8, ((*state).__slate_anon_0.__slate_anon_0.key.as_mut_ptr() as *mut u32) as *const u32, counter.as_mut_ptr() as *mut u32, (core::mem::size_of::<[u8; 128]>() as u64) / 64);
-// Since the batch was just refilled, set the position back to 0 to indicate a full batch.
-(*state).pos = 0;
-}
-}
-// Prevent the loop from being reordered wrt ->generation.
-core::arch::asm!("", options(nostack, att_syntax));
-while false {
-}
-__v5 = core::ptr::read_volatile(core::ptr::addr_of_mut!((*state).generation) as *const u64);
-while false {
-}
-let __v4: u64 = core::ptr::read_volatile(core::ptr::addr_of!((*rng_info).generation) as *const u64);
-if __v5 != __v4 {
-// Prevent this from looping forever in case of low memory or racing with a
-// user force-reseeding the kernel's RNG using the ioctl.
-if have_retried {
-break '__join_11;
-} else {
-have_retried = true;
-buffer = orig_buffer;
-}
-} else {
-break;
-}
-}
-}
-// Set @state->in_use to false only when there will be no more reads or writes of
-// @state.
-loop {
-if true {
-__WRITE_ONCE!((*state).in_use, false);
-if true {
-break;
-}
-}
-}
-return ret;
-}
-loop {
-if true {
-__WRITE_ONCE!((*state).in_use, false);
-if true {
-break '__join_0;
-}
-}
-}
-}
-// If the syscall failed to refresh the key, then @state->key is now
-// invalid, so invalidate the generation so that it is not used again, and
-// fallback to using the syscall entirely.
-loop {
-if true {
-__WRITE_ONCE__2!((*state).generation, 0i32);
-if true {
-break;
-}
-}
-}
-// Set @state->in_use to false only after the last write to @state in the
-// line above.
-loop {
-if true {
-__WRITE_ONCE!((*state).in_use, false);
-if true {
-break;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-return getrandom_syscall(orig_buffer, orig_len, flags);
-}
-}
-}
+    if IS_ENABLED!() != 0 {
+        if IS_ENABLED!() != 0 {
+            MEMCPY_AND_ZERO_SRC!(u64, dst, src, len);
+        }
+        MEMCPY_AND_ZERO_SRC__4!(u32, dst, src, len);
+        MEMCPY_AND_ZERO_SRC__2!(u16, dst, src, len);
+    }
+    MEMCPY_AND_ZERO_SRC__3!(u8, dst, src, len);
 }
 
 #[inline(always)]
-fn __cvdso_getrandom(buffer: *mut (), len: u64, flags: u32, opaque_state: *mut (), opaque_len: u64) -> i64 {
-__cvdso_getrandom_data(__arch_get_vdso_u_rng_data(), buffer, len, flags, opaque_state, opaque_len)
+fn __cvdso_getrandom_data(
+    rng_info: *const vdso_rng_data,
+    mut buffer: *mut (),
+    mut len: u64,
+    flags: u32,
+    opaque_state: *mut (),
+    opaque_len: u64,
+) -> i64 {
+    let ret: i64 = min_t!(u64, (INT_MAX as u64) & PAGE_MASK!(), len)
+        as i64; // = MAX_RW_COUNT
+    let state: *mut vgetrandom_state = opaque_state as *mut vgetrandom_state;
+    let mut batch_len: u64 = 0;
+    let mut nblocks: u64 = 0;
+    let orig_len: u64 = len;
+    let mut in_use: bool = false;
+    let mut have_retried: bool = false;
+    let orig_buffer: *mut () = buffer;
+    let mut current_generation: u64 = 0;
+    let mut counter: [u32; 2] = [0u32; 2];
+    if unlikely!(opaque_len == !0 && buffer.is_null() && !(len != 0) && !(flags != 0))
+        != 0 {
+        let params: *mut vgetrandom_opaque_params = opaque_state
+            as *mut vgetrandom_opaque_params;
+        unsafe {
+            (*params).size_of_opaque_state = core::mem::size_of::<vgetrandom_state>()
+                as u32;
+            (*params).mmap_prot = (PROT_READ | PROT_WRITE) as u32;
+            (*params).mmap_flags = (MAP_DROPPABLE | MAP_ANONYMOUS) as u32;
+        }
+        for i in 0..ARRAY_SIZE!() {
+            unsafe {
+                *(*params).reserved.as_mut_ptr().wrapping_offset(i as isize) = 0;
+            }
+        }
+        return 0;
+    }
+    // The state must not straddle a page, since pages can be zeroed at any time.
+    if unlikely!(
+        ((opaque_state as u64) & !PAGE_MASK!())
+            .wrapping_add(core::mem::size_of::<vgetrandom_state>() as u64) > PAGE_SIZE!()
+    ) != 0 {
+        return EFAULT.wrapping_neg() as i64;
+    }
+    // Handle unexpected flags by falling back to the kernel.
+    '__slate_break_2: {
+        if unlikely__2!(flags & (!(GRND_NONBLOCK | GRND_RANDOM | GRND_INSECURE) as u32))
+            == 0 {
+            // If the caller passes the wrong size, which might happen due to CRIU, fallback.
+            if unlikely!(opaque_len != (core::mem::size_of::<vgetrandom_state>() as u64))
+                == 0 {
+                // If the kernel's RNG is not yet ready, then it's not possible to provide random bytes from
+                // userspace, because A) the various @flags require this to block, or not, depending on
+                // various factors unavailable to userspace, and B) the kernel's behavior before the RNG is
+                // ready is to reseed from the entropy pool at every invocation.
+                let mut __v3: u8;
+                if !(__native_word__3!()
+                    || ((const { core::mem::size_of::<u8>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_10() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v3 = unsafe {
+                    core::ptr::read_volatile(
+                        core::ptr::addr_of!((*rng_info).is_ready) as *const u8,
+                    )
+                };
+                if ((__v3 == 0) as i64) == 0 {
+                    // This condition is checked after @rng_info->is_ready, because before the kernel's RNG is
+                    // initialized, the @flags parameter may require this to block or return an error, even when
+                    // len is zero.
+                    if unlikely!(!(len != 0)) != 0 {
+                        return 0;
+                    }
+                    // @state->in_use is basic reentrancy protection against this running in a signal handler
+                    // with the same @opaque_state, but obviously not atomic wrt multiple CPUs or more than one
+                    // level of reentrancy. If a signal interrupts this after reading @state->in_use, but before
+                    // writing @state->in_use, there is still no race, because the signal handler will run to
+                    // its completion before returning execution.
+                    let mut __v4: bool;
+                    if !(__native_word__2!()
+                        || ((const { core::mem::size_of::<bool>() }) as u64)
+                            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                        unsafe { __compiletime_assert_11() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v4 = unsafe {
+                        core::ptr::read_volatile(
+                            core::ptr::addr_of_mut!((*state).in_use) as *const bool,
+                        )
+                    };
+                    in_use = __v4;
+                    if unlikely!(in_use) == 0 {
+                        // The syscall simply fills the buffer and does not touch @state, so fallback.
+                        if !(__native_word__2!()
+                            || ((const { core::mem::size_of::<bool>() }) as u64)
+                                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                            unsafe { __compiletime_assert_12() };
+                            unsafe { core::hint::unreachable_unchecked() };
+                        }
+                        unsafe {
+                            __WRITE_ONCE!((*state).in_use, 1i32 != 0i32);
+                        }
+                        // Since @rng_info->generation will never be 0, re-read @state->generation, rather
+                        // than using the local current_generation variable, to learn whether a fork
+                        // occurred or if @state was zeroed due to memory pressure. Primarily, though, this
+                        // indicates whether the kernel's RNG has reseeded, in which case generate a new key
+                        // and start over.
+                        let mut __slate_state: usize = 15usize;
+                        '__slate_dispatch: loop {
+                            match __slate_state {
+                                15 => {
+                                    let __v7: u64 = unsafe {
+                                        core::ptr::read_volatile(
+                                            core::ptr::addr_of!((*rng_info).generation) as *const u64,
+                                        )
+                                    };
+                                    current_generation = __v7;
+                                    // @rng_info->generation must always be read here, as it serializes @state->key with the
+                                    // kernel's RNG reseeding schedule.
+                                    // If @state->generation doesn't match the kernel RNG's generation, then it means the
+                                    // kernel's RNG has reseeded, and so @state->key is reseeded as well.
+                                    if unlikely!(
+                                        (unsafe { (*state).generation }) != current_generation
+                                    ) != 0 {
+                                        // Write the generation before filling the key, in case of fork. If there is a fork
+                                        // just after this line, the parent and child will get different random bytes from
+                                        // the syscall, which is good. However, were this line to occur after the getrandom
+                                        // syscall, then both child and parent could have the same bytes and the same
+                                        // generation counter, so the fork would not be detected. Therefore, write
+                                        // @state->generation before the call to the getrandom syscall.
+                                        unsafe {
+                                            __WRITE_ONCE__3!((*state).generation, current_generation);
+                                        }
+                                        // Prevent the syscall from being reordered wrt current_generation. Pairs with the
+                                        // smp_store_release(&vdso_k_rng_data->generation) in random.c.
+                                        kcsan_rmb!();
+                                        kcsan_rmb!();
+                                        unsafe {
+                                            core::arch::asm!("", options(nostack, att_syntax));
+                                        }
+                                        // Reseed @state->key using fresh bytes from the kernel.
+                                        if (getrandom_syscall(
+                                            unsafe {
+                                                (*state).__slate_anon_0.__slate_anon_0.key.as_mut_ptr()
+                                                    as *mut ()
+                                            },
+                                            core::mem::size_of::<[u32; 8]>() as u64,
+                                            0u32,
+                                        ) as u64) != (core::mem::size_of::<[u32; 8]>() as u64) {
+                                            // If the syscall failed to refresh the key, then @state->key is now
+                                            // invalid, so invalidate the generation so that it is not used again, and
+                                            // fallback to using the syscall entirely.
+                                            unsafe {
+                                                __WRITE_ONCE__2!((*state).generation, 0i32);
+                                            }
+                                            // Set @state->in_use to false only after the last write to @state in the
+                                            // line above.
+                                            unsafe {
+                                                __WRITE_ONCE!((*state).in_use, 0i32 != 0i32);
+                                            }
+                                            break;
+                                        } else {
+                                            // Set @state->pos to beyond the end of the batch, so that the batch is refilled
+                                            // using the new key.
+                                            unsafe {
+                                                (*state).pos = core::mem::size_of::<[u8; 96]>() as u8;
+                                            }
+                                            // Set len to the total amount of bytes that this function is allowed to read, ret.
+                                            len = ret as u64;
+                                        }
+                                    } else {
+                                        // Set len to the total amount of bytes that this function is allowed to read, ret.
+                                        len = ret as u64;
+                                    }
+                                    loop {
+                                        batch_len = min_t!(
+                                            u64,
+                                            (core::mem::size_of::<[u8; 96]>() as u64)
+                                                .wrapping_sub(unsafe { (*state).pos as u64 }),
+                                            len
+                                        );
+                                        // First use bytes out of @state->batch, which may have been filled by the last call to this
+                                        // function.
+                                        if batch_len != 0 {
+                                            // Zeroing at the same time as memcpying helps preserve forward secrecy.
+                                            memcpy_and_zero_src(
+                                                buffer,
+                                                unsafe {
+                                                    (*state).__slate_anon_0.__slate_anon_0.batch
+                                                        .as_mut_ptr()
+                                                        .wrapping_offset((*state).pos as isize) as *mut ()
+                                                },
+                                                batch_len,
+                                            );
+                                            unsafe {
+                                                (*state).pos = ((*state).pos as u64).wrapping_add(batch_len)
+                                                    as u8;
+                                            }
+                                            buffer = unsafe {
+                                                (buffer as *const u8).wrapping_offset(batch_len as isize)
+                                                    as *mut ()
+                                            };
+                                            len = len.wrapping_sub(batch_len);
+                                        }
+                                        if len == 0 {
+                                            // Prevent the loop from being reordered wrt ->generation.
+                                            unsafe {
+                                                core::arch::asm!("", options(nostack, att_syntax));
+                                            }
+                                            let __v6: u64 = unsafe {
+                                                core::ptr::read_volatile(
+                                                    core::ptr::addr_of_mut!((*state).generation) as *const u64,
+                                                )
+                                            };
+                                            let __v5: u64 = unsafe {
+                                                core::ptr::read_volatile(
+                                                    core::ptr::addr_of!((*rng_info).generation) as *const u64,
+                                                )
+                                            };
+                                            if ((__v6 != __v5) as i64) != 0 {
+                                                // Prevent this from looping forever in case of low memory or racing with a
+                                                // user force-reseeding the kernel's RNG using the ioctl.
+                                                if have_retried {
+                                                    unsafe {
+                                                        __WRITE_ONCE!((*state).in_use, 0i32 != 0i32);
+                                                    }
+                                                    break '__slate_break_2;
+                                                } else {
+                                                    have_retried = true;
+                                                    buffer = orig_buffer;
+                                                    __slate_state = 15usize;
+                                                    continue '__slate_dispatch;
+                                                }
+                                            } else {
+                                                // Set @state->in_use to false only when there will be no more reads or writes of
+                                                // @state.
+                                                unsafe {
+                                                    __WRITE_ONCE!((*state).in_use, 0i32 != 0i32);
+                                                }
+                                                return ret;
+                                            }
+                                        } else {
+                                            // Generate blocks of RNG output directly into @buffer while there's enough room left.
+                                            nblocks = len / (CHACHA_BLOCK_SIZE as u64);
+                                            if nblocks != 0 {
+                                                unsafe {
+                                                    __arch_chacha20_blocks_nostack(
+                                                        buffer as *mut u8,
+                                                        (*state).__slate_anon_0.__slate_anon_0.key.as_mut_ptr()
+                                                            as *const u32,
+                                                        counter.as_mut_ptr(),
+                                                        nblocks,
+                                                    )
+                                                };
+                                                buffer = unsafe {
+                                                    (buffer as *const u8)
+                                                        .wrapping_offset(
+                                                            nblocks.wrapping_mul(CHACHA_BLOCK_SIZE as u64) as isize,
+                                                        ) as *mut ()
+                                                };
+                                                len = len
+                                                    .wrapping_sub(
+                                                        nblocks.wrapping_mul(CHACHA_BLOCK_SIZE as u64),
+                                                    );
+                                                // Refill the batch and overwrite the key, in order to preserve forward secrecy.
+                                                unsafe {
+                                                    __arch_chacha20_blocks_nostack(
+                                                        (*state).__slate_anon_0.batch_key.as_mut_ptr(),
+                                                        (*state).__slate_anon_0.__slate_anon_0.key.as_mut_ptr()
+                                                            as *const u32,
+                                                        counter.as_mut_ptr(),
+                                                        (core::mem::size_of::<[u8; 128]>() as u64)
+                                                            / (CHACHA_BLOCK_SIZE as u64),
+                                                    )
+                                                };
+                                                // Since the batch was just refilled, set the position back to 0 to indicate a full batch.
+                                                unsafe {
+                                                    (*state).pos = 0;
+                                                }
+                                            } else {
+                                                // Refill the batch and overwrite the key, in order to preserve forward secrecy.
+                                                unsafe {
+                                                    __arch_chacha20_blocks_nostack(
+                                                        (*state).__slate_anon_0.batch_key.as_mut_ptr(),
+                                                        (*state).__slate_anon_0.__slate_anon_0.key.as_mut_ptr()
+                                                            as *const u32,
+                                                        counter.as_mut_ptr(),
+                                                        (core::mem::size_of::<[u8; 128]>() as u64)
+                                                            / (CHACHA_BLOCK_SIZE as u64),
+                                                    )
+                                                };
+                                                // Since the batch was just refilled, set the position back to 0 to indicate a full batch.
+                                                unsafe {
+                                                    (*state).pos = 0;
+                                                }
+                                            }
+                                            continue;
+                                        }
+                                    }
+                                }
+                                _ => {
+                                    unsafe { core::hint::unreachable_unchecked() };
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    getrandom_syscall(orig_buffer, orig_len, flags)
+}
+
+#[inline(always)]
+fn __cvdso_getrandom(
+    buffer: *mut (),
+    len: u64,
+    flags: u32,
+    opaque_state: *mut (),
+    opaque_len: u64,
+) -> i64 {
+    __cvdso_getrandom_data(
+        __arch_get_vdso_u_rng_data(),
+        buffer,
+        len,
+        flags,
+        opaque_state,
+        opaque_len,
+    )
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn __vdso_getrandom(buffer: *mut (), len: u64, flags: u32, opaque_state: *mut (), opaque_len: u64) -> i64 {
-__cvdso_getrandom(buffer, len, flags, opaque_state, opaque_len)
+extern "C" fn __vdso_getrandom(
+    buffer: *mut (),
+    len: u64,
+    flags: u32,
+    opaque_state: *mut (),
+    opaque_len: u64,
+) -> i64 {
+    __cvdso_getrandom(buffer, len, flags, opaque_state, opaque_len)
 }

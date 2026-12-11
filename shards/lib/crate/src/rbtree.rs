@@ -1196,120 +1196,126 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const RB_BLACK: i32 = 1i32;
+
 macro_rules! RB_CLEAR_LINKED_NODE {
-($lnode:expr) => {
-let mut __v: *mut rb_node_linked;
-RB_CLEAR_NODE!(unsafe { core::ptr::addr_of_mut!((*$lnode).node) });
-unsafe {
-(*$lnode).next = core::ptr::null_mut::<rb_node_linked>();
-}
-unsafe {
-(*$lnode).prev = core::ptr::null_mut::<rb_node_linked>();
-}
-__v = core::ptr::null_mut::<rb_node_linked>();
-};
+    ($lnode:expr) => {
+        let mut __v: *mut rb_node_linked;
+        unsafe {
+            RB_CLEAR_NODE!(core::ptr::addr_of_mut!((*$lnode).node));
+            (*$lnode).next = core::ptr::null_mut::<rb_node_linked>();
+            (*$lnode).prev = core::ptr::null_mut::<rb_node_linked>();
+        }
+        __v = core::ptr::null_mut::<rb_node_linked>();
+    };
 }
 
 macro_rules! RB_CLEAR_NODE {
-($node:expr) => {
-unsafe {
-(*$node).__rb_parent_color = ($node) as u64;
-}
-};
+    ($node:expr) => {
+        unsafe {
+            (*$node).__rb_parent_color = ($node) as u64;
+        }
+    };
 }
 
 /// 'empty' nodes are nodes that are known not to be inserted in an rbtree
 macro_rules! RB_EMPTY_NODE {
-($node:expr) => {
-(unsafe { (*$node).__rb_parent_color }) == (($node) as u64)
-};
+    ($node:expr) => {
+        (unsafe { (*$node).__rb_parent_color }) == (($node) as u64)
+    };
 }
+
+const RB_RED: i32 = 0i32;
 
 /// RCU_INITIALIZER() - statically initialize an RCU-protected global variable
 /// @v: The value to statically initialize with.
 macro_rules! RCU_INITIALIZER {
-($v:expr) => {
-$v
-};
+    ($v:expr) => {
+        $v
+    };
 }
 
 macro_rules! __WRITE_ONCE__3 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut rb_node, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut rb_node,
+                $val,
+            )
+        };
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __rb_color {
-($pc:expr) => {
-($pc) & 1
-};
+    ($pc:expr) => {
+        ($pc) & 1
+    };
 }
 
 macro_rules! __rb_is_black {
-($pc:expr) => {
-__rb_color!($pc)
-};
+    ($pc:expr) => {
+        __rb_color!($pc)
+    };
 }
 
 macro_rules! __rb_is_red {
-($pc:expr) => {
-__rb_color!($pc) == 0
-};
+    ($pc:expr) => {
+        !(__rb_color!($pc) != 0)
+    };
 }
 
 macro_rules! __rb_parent {
-($pc:expr) => {
-(($pc) & 18446744073709551612u64) as *mut rb_node
-};
+    ($pc:expr) => {
+        (($pc) & (!3i32 as u64)) as *mut rb_node
+    };
 }
 
 macro_rules! kcsan_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! rb_color {
-($rb:expr) => {
-__rb_color!(unsafe { (*$rb).__rb_parent_color })
-};
+    ($rb:expr) => {
+        unsafe { __rb_color!((*$rb).__rb_parent_color) }
+    };
 }
 
 macro_rules! rb_is_black {
-($rb:expr) => {
-__rb_is_black!(unsafe { (*$rb).__rb_parent_color })
-};
+    ($rb:expr) => {
+        unsafe { __rb_is_black!((*$rb).__rb_parent_color) }
+    };
 }
 
 macro_rules! rb_is_red {
-($rb:expr) => {
-__rb_is_red!(unsafe { (*$rb).__rb_parent_color })
-};
+    ($rb:expr) => {
+        unsafe { __rb_is_red!((*$rb).__rb_parent_color) }
+    };
 }
 
 macro_rules! rb_parent {
-($r:expr) => {
-((unsafe { (*$r).__rb_parent_color }) & 18446744073709551612u64) as *mut rb_node
-};
+    ($r:expr) => {
+        ((unsafe { (*$r).__rb_parent_color }) & (!3i32 as u64)) as *mut rb_node
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -1361,7 +1367,6 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -1370,13 +1375,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1384,7 +1387,6 @@ struct rb_root_linked {
     rb_root: rb_root,
     rb_leftmost: *mut rb_node_linked,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1394,397 +1396,309 @@ struct rb_augment_callbacks {
     rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
 }
 
-
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 fn rb_set_parent(rb: *mut rb_node, p: *mut rb_node) {
-unsafe {
-(*rb).__rb_parent_color = rb_color!(rb).wrapping_add(p as u64);
-}
+    unsafe {
+        (*rb).__rb_parent_color = rb_color!(rb).wrapping_add(p as u64);
+    }
 }
 
 fn rb_set_parent_color(rb: *mut rb_node, p: *mut rb_node, color: i32) {
-unsafe {
-(*rb).__rb_parent_color = (p as u64).wrapping_add(color as u64);
-}
-}
-
-fn __rb_change_child(old: *mut rb_node, new: *mut rb_node, parent: *mut rb_node, root: *mut rb_root) {
-if !parent.is_null() {
-if (unsafe { (*parent).rb_left }) == old {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_117() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, new);
-if true {
-break;
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_118() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_right, new);
-if true {
-break;
-}
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_119() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*root).rb_node, new);
-if true {
-break;
-}
-}
-}
+    unsafe {
+        (*rb).__rb_parent_color = (p as u64).wrapping_add(color as u64);
+    }
 }
 
-fn __rb_change_child_rcu(old: *mut rb_node, new: *mut rb_node, parent: *mut rb_node, root: *mut rb_root) {
-if !parent.is_null() {
-if (unsafe { (*parent).rb_left }) == old {
-let _r_a_p__v: u64 = new as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_120() };
-unsafe { core::hint::unreachable_unchecked() };
+fn __rb_change_child(
+    old: *mut rb_node,
+    new: *mut rb_node,
+    parent: *mut rb_node,
+    root: *mut rb_root,
+) {
+    if !::slate_support::opaque_is_null(parent) {
+        if (unsafe { (*parent).rb_left }) == old {
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_117() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*parent).rb_left, new);
+            }
+        } else {
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_118() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*parent).rb_right, new);
+            }
+        }
+    } else {
+        if !(__native_word__4!()
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_119() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__3!((*root).rb_node, new);
+        }
+    }
 }
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, _r_a_p__v as *mut rb_node);
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word__4!() {
-unsafe { __compiletime_assert_121() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_122() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!(*unsafe { core::ptr::addr_of_mut!((*parent).rb_left) }, RCU_INITIALIZER!(_r_a_p__v as *mut rb_node));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-} else {
-let _r_a_p__v: u64 = new as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_123() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_right, _r_a_p__v as *mut rb_node);
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word__4!() {
-unsafe { __compiletime_assert_124() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_125() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!(*unsafe { core::ptr::addr_of_mut!((*parent).rb_right) }, RCU_INITIALIZER!(_r_a_p__v as *mut rb_node));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-}
-} else {
-let _r_a_p__v: u64 = new as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_126() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*root).rb_node, _r_a_p__v as *mut rb_node);
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word__4!() {
-unsafe { __compiletime_assert_127() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_128() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!(*unsafe { core::ptr::addr_of_mut!((*root).rb_node) }, RCU_INITIALIZER!(_r_a_p__v as *mut rb_node));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-}
+
+fn __rb_change_child_rcu(
+    old: *mut rb_node,
+    new: *mut rb_node,
+    parent: *mut rb_node,
+    root: *mut rb_root,
+) {
+    if !::slate_support::opaque_is_null(parent) {
+        if (unsafe { (*parent).rb_left }) == old {
+            let _r_a_p__v: u64 = new as u64;
+            if false && _r_a_p__v == 0 {
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_120() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_left, _r_a_p__v as *mut rb_node);
+                }
+            } else {
+                kcsan_release!();
+                if !__native_word__4!() {
+                    unsafe { __compiletime_assert_121() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    core::arch::asm!("", options(nostack, att_syntax));
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_122() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!(
+                        *core::ptr::addr_of_mut!((*parent).rb_left),
+                        RCU_INITIALIZER!(_r_a_p__v as *mut rb_node)
+                    );
+                }
+            }
+        } else {
+            let _r_a_p__v: u64 = new as u64;
+            if false && _r_a_p__v == 0 {
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_123() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_right, _r_a_p__v as *mut rb_node);
+                }
+            } else {
+                kcsan_release!();
+                if !__native_word__4!() {
+                    unsafe { __compiletime_assert_124() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    core::arch::asm!("", options(nostack, att_syntax));
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_125() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!(
+                        *core::ptr::addr_of_mut!((*parent).rb_right),
+                        RCU_INITIALIZER!(_r_a_p__v as *mut rb_node)
+                    );
+                }
+            }
+        }
+    } else {
+        let _r_a_p__v: u64 = new as u64;
+        if false && _r_a_p__v == 0 {
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_126() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*root).rb_node, _r_a_p__v as *mut rb_node);
+            }
+        } else {
+            kcsan_release!();
+            if !__native_word__4!() {
+                unsafe { __compiletime_assert_127() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                core::arch::asm!("", options(nostack, att_syntax));
+            }
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_128() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!(
+                    *core::ptr::addr_of_mut!((*root).rb_node),
+                    RCU_INITIALIZER!(_r_a_p__v as *mut rb_node)
+                );
+            }
+        }
+    }
 }
 
 #[inline(always)]
-fn __rb_erase_augmented(node: *mut rb_node, root: *mut rb_root, augment: *const rb_augment_callbacks) -> *mut rb_node {
-let child: *mut rb_node = unsafe { (*node).rb_right };
-let mut tmp: *mut rb_node = unsafe { (*node).rb_left };
-let mut parent: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut rebalance: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut pc: u64 = 0;
-if tmp.is_null() {
-// Case 1: node to erase has no more than 1 child (easy!)
-//
-// Note that if there is one child it must be red due to 5)
-// and node must be black due to 4). We adjust colors locally
-// so as to bypass __rb_erase_color() later on.
-pc = unsafe { (*node).__rb_parent_color };
-parent = __rb_parent!(pc);
-__rb_change_child(node, child, parent, root);
-if !child.is_null() {
-unsafe {
-(*child).__rb_parent_color = pc;
-}
-rebalance = core::ptr::null_mut::<rb_node>();
-} else {
-rebalance = if __rb_is_black!(pc) != 0 { parent } else { core::ptr::null_mut::<rb_node>() };
-}
-tmp = parent;
-} else {
-if child.is_null() {
-// Still case 1, but this time the child is node->rb_left
-let __v0: u64 = unsafe { (*node).__rb_parent_color };
-pc = __v0;
-unsafe {
-(*tmp).__rb_parent_color = __v0;
-}
-parent = __rb_parent!(pc);
-__rb_change_child(node, tmp, parent, root);
-rebalance = core::ptr::null_mut::<rb_node>();
-tmp = parent;
-} else {
-let mut successor: *mut rb_node = child;
-let mut child2: *mut rb_node = unsafe { core::mem::zeroed() };
-tmp = unsafe { (*child).rb_left };
-if tmp.is_null() {
-// Case 2: node's successor is its right child
-//
-//    (n)          (s)
-//    / \          / 			 *  (x) (s)  ->  (x) (c)
-//        			 *        (c)
-parent = successor;
-child2 = unsafe { (*successor).rb_right };
-unsafe { unsafe { (*augment).copy }.unwrap()(node, successor) };
-} else {
-// Case 3: node's successor is leftmost under
-// node's right child subtree
-//
-//    (n)          (s)
-//    / \          / 			 *  (x) (y)  ->  (x) (y)
-//      /            /
-//    (p)          (p)
-//    /            /
-//  (s)          (c)
-//    			 *    (c)
-loop {
-parent = successor;
-successor = tmp;
-tmp = unsafe { (*tmp).rb_left };
-if tmp.is_null() {
-break;
-}
-}
-child2 = unsafe { (*successor).rb_right };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_129() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, child2);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_130() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*successor).rb_right, child);
-if true {
-break;
-}
-}
-rb_set_parent(child, successor);
-unsafe { unsafe { (*augment).copy }.unwrap()(node, successor) };
-unsafe { unsafe { (*augment).propagate }.unwrap()(parent, successor) };
-}
-tmp = unsafe { (*node).rb_left };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_131() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*successor).rb_left, tmp);
-if true {
-break;
-}
-}
-rb_set_parent(tmp, successor);
-pc = unsafe { (*node).__rb_parent_color };
-tmp = __rb_parent!(pc);
-__rb_change_child(node, successor, tmp, root);
-if !child2.is_null() {
-rb_set_parent_color(child2, parent, 1i32);
-rebalance = core::ptr::null_mut::<rb_node>();
-} else {
-rebalance = if rb_is_black!(successor) != 0 { parent } else { core::ptr::null_mut::<rb_node>() };
-}
-unsafe {
-(*successor).__rb_parent_color = pc;
-}
-tmp = successor;
-}
-}
-unsafe { unsafe { (*augment).propagate }.unwrap()(tmp, core::ptr::null_mut::<rb_node>()) };
-rebalance
+fn __rb_erase_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment: *const rb_augment_callbacks,
+) -> *mut rb_node {
+    let child: *mut rb_node = unsafe { (*node).rb_right };
+    let mut tmp: *mut rb_node = unsafe { (*node).rb_left };
+    let mut parent: *mut rb_node = core::ptr::null_mut();
+    let mut rebalance: *mut rb_node = core::ptr::null_mut();
+    let mut pc: u64 = 0;
+    if ::slate_support::opaque_is_null(tmp) {
+        // Case 1: node to erase has no more than 1 child (easy!)
+        //
+        // Note that if there is one child it must be red due to 5)
+        // and node must be black due to 4). We adjust colors locally
+        // so as to bypass __rb_erase_color() later on.
+        pc = unsafe { (*node).__rb_parent_color };
+        parent = __rb_parent!(pc);
+        __rb_change_child(node, child, parent, root);
+        if !::slate_support::opaque_is_null(child) {
+            unsafe {
+                (*child).__rb_parent_color = pc;
+            }
+            rebalance = core::ptr::null_mut::<rb_node>();
+        } else {
+            rebalance = if __rb_is_black!(pc) != 0 {
+                parent
+            } else {
+                core::ptr::null_mut::<rb_node>()
+            };
+        }
+        tmp = parent;
+    } else {
+        if ::slate_support::opaque_is_null(child) {
+            // Still case 1, but this time the child is node->rb_left
+            let __v0: u64 = unsafe { (*node).__rb_parent_color };
+            pc = __v0;
+            unsafe {
+                (*tmp).__rb_parent_color = __v0;
+            }
+            parent = __rb_parent!(pc);
+            __rb_change_child(node, tmp, parent, root);
+            rebalance = core::ptr::null_mut::<rb_node>();
+            tmp = parent;
+        } else {
+            let mut successor: *mut rb_node = child;
+            let mut child2: *mut rb_node = core::ptr::null_mut();
+            tmp = unsafe { (*child).rb_left };
+            if ::slate_support::opaque_is_null(tmp) {
+                // Case 2: node's successor is its right child
+                //
+                //    (n)          (s)
+                //    / \          / 			 *  (x) (s)  ->  (x) (c)
+                //        			 *        (c)
+                parent = successor;
+                child2 = unsafe { (*successor).rb_right };
+                unsafe { (*augment).copy.unwrap()(node, successor) };
+            } else {
+                // Case 3: node's successor is leftmost under
+                // node's right child subtree
+                //
+                //    (n)          (s)
+                //    / \          / 			 *  (x) (y)  ->  (x) (y)
+                //      /            /
+                //    (p)          (p)
+                //    /            /
+                //  (s)          (c)
+                //    			 *    (c)
+                loop {
+                    parent = successor;
+                    successor = tmp;
+                    tmp = unsafe { (*tmp).rb_left };
+                    if ::slate_support::opaque_is_null(tmp) {
+                        break;
+                    }
+                }
+                child2 = unsafe { (*successor).rb_right };
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_129() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_left, child2);
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_130() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*successor).rb_right, child);
+                }
+                rb_set_parent(child, successor);
+                unsafe { (*augment).copy.unwrap()(node, successor) };
+                unsafe { (*augment).propagate.unwrap()(parent, successor) };
+            }
+            tmp = unsafe { (*node).rb_left };
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_131() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*successor).rb_left, tmp);
+            }
+            rb_set_parent(tmp, successor);
+            pc = unsafe { (*node).__rb_parent_color };
+            tmp = __rb_parent!(pc);
+            __rb_change_child(node, successor, tmp, root);
+            if !::slate_support::opaque_is_null(child2) {
+                rb_set_parent_color(child2, parent, RB_BLACK);
+                rebalance = core::ptr::null_mut::<rb_node>();
+            } else {
+                rebalance = if rb_is_black!(successor) != 0 {
+                    parent
+                } else {
+                    core::ptr::null_mut::<rb_node>()
+                };
+            }
+            unsafe {
+                (*successor).__rb_parent_color = pc;
+            }
+            tmp = successor;
+        }
+    }
+    unsafe { (*augment).propagate.unwrap()(tmp, core::ptr::null_mut::<rb_node>()) };
+    rebalance
 }
 
 // red-black trees properties:  https://en.wikipedia.org/wiki/Rbtree
@@ -1825,700 +1739,622 @@ rebalance
 // Stores to __rb_parent_color are not important for simple lookups so those
 // are left undone as of now. Nor did I check for loops involving parent
 // pointers.
-fn rb_set_black(__v0: *mut rb_node) {
-let __v1: u64 = unsafe { (*__v0).__rb_parent_color };
-unsafe {
-(*__v0).__rb_parent_color = __v1.wrapping_add(1);
-}
+fn rb_set_black(rb: *mut rb_node) {
+    unsafe {
+        (*rb).__rb_parent_color = (*rb).__rb_parent_color.wrapping_add(RB_BLACK as u64);
+    }
 }
 
 fn rb_red_parent(red: *mut rb_node) -> *mut rb_node {
-(unsafe { (*red).__rb_parent_color }) as *mut rb_node
+    unsafe { (*red).__rb_parent_color as *mut rb_node }
 }
 
 /// Helper function for rotations:
 /// - old's parent and color get assigned to new
 /// - old gets assigned new as a parent and 'color' as a color.
-fn __rb_rotate_set_parents(old: *mut rb_node, new: *mut rb_node, root: *mut rb_root, color: i32) {
-let parent: *mut rb_node = rb_parent!(old);
-unsafe {
-(*new).__rb_parent_color = (*old).__rb_parent_color;
-}
-rb_set_parent_color(old, new, color);
-__rb_change_child(old, new, parent, root);
+fn __rb_rotate_set_parents(
+    old: *mut rb_node,
+    new: *mut rb_node,
+    root: *mut rb_root,
+    color: i32,
+) {
+    let parent: *mut rb_node = rb_parent!(old);
+    unsafe {
+        (*new).__rb_parent_color = (*old).__rb_parent_color;
+    }
+    rb_set_parent_color(old, new, color);
+    __rb_change_child(old, new, parent, root);
 }
 
 #[inline(always)]
-fn __rb_insert(mut node: *mut rb_node, root: *mut rb_root, augment_rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>) {
-let mut parent: *mut rb_node = rb_red_parent(node);
-let mut gparent: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut tmp: *mut rb_node = unsafe { core::mem::zeroed() };
-while true {
-// Loop invariant: node is red.
-if unlikely!(parent.is_null()) != 0 {
-// The inserted node is root. Either this is the
-// first node, or we recursed at Case 1 below and
-// are no longer violating 4).
-rb_set_parent_color(node, core::ptr::null_mut::<rb_node>(), 1i32);
-break;
-}
-// If there is a black parent, we are done.
-// Otherwise, take some corrective action as,
-// per 4), we don't want a red root or two
-// consecutive red nodes.
-if rb_is_black!(parent) != 0 {
-break;
-}
-gparent = rb_red_parent(parent);
-tmp = unsafe { (*gparent).rb_right };
-if parent != tmp {
-// parent == gparent->rb_left
-if !tmp.is_null() && rb_is_red!(tmp) {
-// Case 1 - node's uncle is red (color flips).
-//
-//       G            g
-//      / \          / 				 *     p   u  -->   P   U
-//    /            /
-//   n            n
-//
-// However, since g's parent might be red, and
-// 4) does not allow this, we need to recurse
-// at g.
-rb_set_parent_color(tmp, gparent, 1i32);
-rb_set_parent_color(parent, gparent, 1i32);
-node = gparent;
-parent = rb_parent!(node);
-rb_set_parent_color(node, parent, 0i32);
-} else {
-tmp = unsafe { (*parent).rb_right };
-if node == tmp {
-// Case 2 - node's uncle is black and node is
-// the parent's right child (left rotate at parent).
-//
-//      G             G
-//     / \           / 				 *    p   U  -->    n   U
-//     \           /
-//      n         p
-//
-// This still leaves us in violation of 4), the
-// continuation into Case 3 will fix that.
-tmp = unsafe { (*node).rb_left };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_132() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_right, tmp);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_133() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*node).rb_left, parent);
-if true {
-break;
-}
-}
-if !tmp.is_null() {
-rb_set_parent_color(tmp, parent, 1i32);
-}
-rb_set_parent_color(parent, node, 0i32);
-unsafe { augment_rotate.unwrap()(parent, node) };
-parent = node;
-tmp = unsafe { (*node).rb_right };
-}
-// Case 3 - node's uncle is black and node is
-// the parent's left child (right rotate at gparent).
-//
-//        G           P
-//       / \         / 			 *      p   U  -->  n   g
-//     /                 			 *    n                   U
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_134() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*gparent).rb_left, tmp);
-if true {
-break;
-}
-}
-// == parent->rb_right
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_135() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_right, gparent);
-if true {
-break;
-}
-}
-if !tmp.is_null() {
-rb_set_parent_color(tmp, gparent, 1i32);
-}
-__rb_rotate_set_parents(gparent, parent, root, 0i32);
-unsafe { augment_rotate.unwrap()(gparent, parent) };
-break;
-}
-} else {
-tmp = unsafe { (*gparent).rb_left };
-if !tmp.is_null() && rb_is_red!(tmp) {
-// Case 1 - color flips
-rb_set_parent_color(tmp, gparent, 1i32);
-rb_set_parent_color(parent, gparent, 1i32);
-node = gparent;
-parent = rb_parent!(node);
-rb_set_parent_color(node, parent, 0i32);
-} else {
-tmp = unsafe { (*parent).rb_left };
-if node == tmp {
-// Case 2 - right rotate at parent
-tmp = unsafe { (*node).rb_right };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_136() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, tmp);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_137() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*node).rb_right, parent);
-if true {
-break;
-}
-}
-if !tmp.is_null() {
-rb_set_parent_color(tmp, parent, 1i32);
-}
-rb_set_parent_color(parent, node, 0i32);
-unsafe { augment_rotate.unwrap()(parent, node) };
-parent = node;
-tmp = unsafe { (*node).rb_left };
-}
-// Case 3 - left rotate at gparent
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_138() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*gparent).rb_right, tmp);
-if true {
-break;
-}
-}
-// == parent->rb_left
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_139() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, gparent);
-if true {
-break;
-}
-}
-if !tmp.is_null() {
-rb_set_parent_color(tmp, gparent, 1i32);
-}
-__rb_rotate_set_parents(gparent, parent, root, 0i32);
-unsafe { augment_rotate.unwrap()(gparent, parent) };
-break;
-}
-}
-}
+fn __rb_insert(
+    mut node: *mut rb_node,
+    root: *mut rb_root,
+    augment_rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
+) {
+    let mut parent: *mut rb_node = rb_red_parent(node);
+    let mut gparent: *mut rb_node = core::ptr::null_mut();
+    let mut tmp: *mut rb_node = core::ptr::null_mut();
+    loop {
+        // Loop invariant: node is red.
+        if unlikely!(parent.is_null()) != 0 {
+            // The inserted node is root. Either this is the
+            // first node, or we recursed at Case 1 below and
+            // are no longer violating 4).
+            rb_set_parent_color(node, core::ptr::null_mut::<rb_node>(), RB_BLACK);
+            break;
+        }
+        // If there is a black parent, we are done.
+        // Otherwise, take some corrective action as,
+        // per 4), we don't want a red root or two
+        // consecutive red nodes.
+        if rb_is_black!(parent) != 0 {
+            break;
+        }
+        gparent = rb_red_parent(parent);
+        tmp = unsafe { (*gparent).rb_right };
+        if parent != tmp {
+            // parent == gparent->rb_left
+            if !::slate_support::opaque_is_null(tmp) && rb_is_red!(tmp) {
+                // Case 1 - node's uncle is red (color flips).
+                //
+                //       G            g
+                //      / \          / 				 *     p   u  -->   P   U
+                //    /            /
+                //   n            n
+                //
+                // However, since g's parent might be red, and
+                // 4) does not allow this, we need to recurse
+                // at g.
+                rb_set_parent_color(tmp, gparent, RB_BLACK);
+                rb_set_parent_color(parent, gparent, RB_BLACK);
+                node = gparent;
+                parent = rb_parent!(node);
+                rb_set_parent_color(node, parent, RB_RED);
+                continue;
+            }
+            tmp = unsafe { (*parent).rb_right };
+            if node == tmp {
+                // Case 2 - node's uncle is black and node is
+                // the parent's right child (left rotate at parent).
+                //
+                //      G             G
+                //     / \           / 				 *    p   U  -->    n   U
+                //     \           /
+                //      n         p
+                //
+                // This still leaves us in violation of 4), the
+                // continuation into Case 3 will fix that.
+                tmp = unsafe { (*node).rb_left };
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_132() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_right, tmp);
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_133() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*node).rb_left, parent);
+                }
+                if !::slate_support::opaque_is_null(tmp) {
+                    rb_set_parent_color(tmp, parent, RB_BLACK);
+                }
+                rb_set_parent_color(parent, node, RB_RED);
+                unsafe { augment_rotate.unwrap()(parent, node) };
+                parent = node;
+                tmp = unsafe { (*node).rb_right };
+            }
+            // Case 3 - node's uncle is black and node is
+            // the parent's left child (right rotate at gparent).
+            //
+            //        G           P
+            //       / \         / 			 *      p   U  -->  n   g
+            //     /                 			 *    n                   U
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_134() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*gparent).rb_left, tmp);
+            } // == parent->rb_right
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_135() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*parent).rb_right, gparent);
+            }
+            if !::slate_support::opaque_is_null(tmp) {
+                rb_set_parent_color(tmp, gparent, RB_BLACK);
+            }
+            __rb_rotate_set_parents(gparent, parent, root, RB_RED);
+            unsafe { augment_rotate.unwrap()(gparent, parent) };
+            break;
+        } else {
+            tmp = unsafe { (*gparent).rb_left };
+            if !::slate_support::opaque_is_null(tmp) && rb_is_red!(tmp) {
+                // Case 1 - color flips
+                rb_set_parent_color(tmp, gparent, RB_BLACK);
+                rb_set_parent_color(parent, gparent, RB_BLACK);
+                node = gparent;
+                parent = rb_parent!(node);
+                rb_set_parent_color(node, parent, RB_RED);
+                continue;
+            }
+            tmp = unsafe { (*parent).rb_left };
+            if node == tmp {
+                // Case 2 - right rotate at parent
+                tmp = unsafe { (*node).rb_right };
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_136() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_left, tmp);
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_137() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*node).rb_right, parent);
+                }
+                if !::slate_support::opaque_is_null(tmp) {
+                    rb_set_parent_color(tmp, parent, RB_BLACK);
+                }
+                rb_set_parent_color(parent, node, RB_RED);
+                unsafe { augment_rotate.unwrap()(parent, node) };
+                parent = node;
+                tmp = unsafe { (*node).rb_left };
+            }
+            // Case 3 - left rotate at gparent
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_138() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*gparent).rb_right, tmp);
+            } // == parent->rb_left
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_139() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*parent).rb_left, gparent);
+            }
+            if !::slate_support::opaque_is_null(tmp) {
+                rb_set_parent_color(tmp, gparent, RB_BLACK);
+            }
+            __rb_rotate_set_parents(gparent, parent, root, RB_RED);
+            unsafe { augment_rotate.unwrap()(gparent, parent) };
+            break;
+        }
+    }
 }
 
 // Inline version for rb_erase() use - we want to be able to inline
 // and eliminate the dummy_rotate callback there
 #[inline(always)]
-fn ____rb_erase_color(mut parent: *mut rb_node, root: *mut rb_root, augment_rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>) {
-let mut node: *mut rb_node = core::ptr::null_mut::<rb_node>();
-let mut sibling: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut tmp1: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut tmp2: *mut rb_node = unsafe { core::mem::zeroed() };
-'__slate_break_6: while true {
-'__slate_continue_6: {
-// Loop invariants:
-// - node is black (or NULL on first iteration)
-// - node is not the root (parent is not NULL)
-// - All leaf paths going through parent and node have a
-//   black node count that is 1 lower than other leaf paths.
-sibling = unsafe { (*parent).rb_right };
-if node != sibling {
-// node == parent->rb_left
-if rb_is_red!(sibling) {
-// Case 1 - left rotate at parent
-//
-//     P               S
-//    / \             / 				 *   N   s    -->    p   Sr
-//      / \         / 				 *     Sl  Sr      N   Sl
-tmp1 = unsafe { (*sibling).rb_left };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_140() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_right, tmp1);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_141() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*sibling).rb_left, parent);
-if true {
-break;
-}
-}
-rb_set_parent_color(tmp1, parent, 1i32);
-__rb_rotate_set_parents(parent, sibling, root, 0i32);
-unsafe { augment_rotate.unwrap()(parent, sibling) };
-sibling = tmp1;
-}
-tmp1 = unsafe { (*sibling).rb_right };
-if tmp1.is_null() || rb_is_black!(tmp1) != 0 {
-tmp2 = unsafe { (*sibling).rb_left };
-if tmp2.is_null() || rb_is_black!(tmp2) != 0 {
-// Case 2 - sibling color flip
-// (p could be either color here)
-//
-//    (p)           (p)
-//    / \           / 					 *   N   S    -->  N   s
-//      / \           / 					 *     Sl  Sr        Sl  Sr
-//
-// This leaves us violating 5) which
-// can be fixed by flipping p to black
-// if it was red, or by recursing at p.
-// p is red when coming from Case 1.
-rb_set_parent_color(sibling, parent, 0i32);
-if rb_is_red!(parent) {
-rb_set_black(parent);
-} else {
-node = parent;
-parent = rb_parent!(node);
-if !parent.is_null() {
-break '__slate_continue_6;
-}
-}
-break '__slate_break_6;
-}
-// Case 3 - right rotate at sibling
-// (p could be either color here)
-//
-//   (p)           (p)
-//   / \           / 				 *  N   S    -->  N   sl
-//     / \             				 *    sl  Sr            S
-//                       				 *                        Sr
-//
-// Note: p might be red, and then both
-// p and sl are red after rotation(which
-// breaks property 4). This is fixed in
-// Case 4 (in __rb_rotate_set_parents()
-//         which set sl the color of p
-//         and set p RB_BLACK)
-//
-//   (p)            (sl)
-//   / \            /  				 *  N   sl   -->   P    S
-//       \        /      				 *        S      N        Sr
-//         				 *          Sr
-tmp1 = unsafe { (*tmp2).rb_right };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_142() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*sibling).rb_left, tmp1);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_143() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*tmp2).rb_right, sibling);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_144() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_right, tmp2);
-if true {
-break;
-}
-}
-if !tmp1.is_null() {
-rb_set_parent_color(tmp1, sibling, 1i32);
-}
-unsafe { augment_rotate.unwrap()(sibling, tmp2) };
-tmp1 = sibling;
-sibling = tmp2;
-}
-// Case 4 - left rotate at parent + color flips
-// (p and sl could be either color here.
-//  After rotation, p becomes black, s acquires
-//  p's color, and sl keeps its color)
-//
-//      (p)             (s)
-//      / \             / 			 *     N   S     -->   P   Sr
-//        / \         / 			 *      (sl) sr      N  (sl)
-tmp2 = unsafe { (*sibling).rb_left };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_145() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_right, tmp2);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_146() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*sibling).rb_left, parent);
-if true {
-break;
-}
-}
-rb_set_parent_color(tmp1, sibling, 1i32);
-if !tmp2.is_null() {
-rb_set_parent(tmp2, parent);
-}
-__rb_rotate_set_parents(parent, sibling, root, 1i32);
-unsafe { augment_rotate.unwrap()(parent, sibling) };
-break '__slate_break_6;
-} else {
-sibling = unsafe { (*parent).rb_left };
-if rb_is_red!(sibling) {
-// Case 1 - right rotate at parent
-tmp1 = unsafe { (*sibling).rb_right };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_147() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, tmp1);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_148() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*sibling).rb_right, parent);
-if true {
-break;
-}
-}
-rb_set_parent_color(tmp1, parent, 1i32);
-__rb_rotate_set_parents(parent, sibling, root, 0i32);
-unsafe { augment_rotate.unwrap()(parent, sibling) };
-sibling = tmp1;
-}
-tmp1 = unsafe { (*sibling).rb_left };
-if tmp1.is_null() || rb_is_black!(tmp1) != 0 {
-tmp2 = unsafe { (*sibling).rb_right };
-if tmp2.is_null() || rb_is_black!(tmp2) != 0 {
-// Case 2 - sibling color flip
-rb_set_parent_color(sibling, parent, 0i32);
-if rb_is_red!(parent) {
-rb_set_black(parent);
-} else {
-node = parent;
-parent = rb_parent!(node);
-if !parent.is_null() {
-break '__slate_continue_6;
-}
-}
-break '__slate_break_6;
-}
-// Case 3 - left rotate at sibling
-tmp1 = unsafe { (*tmp2).rb_left };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_149() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*sibling).rb_right, tmp1);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_150() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*tmp2).rb_left, sibling);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_151() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, tmp2);
-if true {
-break;
-}
-}
-if !tmp1.is_null() {
-rb_set_parent_color(tmp1, sibling, 1i32);
-}
-unsafe { augment_rotate.unwrap()(sibling, tmp2) };
-tmp1 = sibling;
-sibling = tmp2;
-}
-// Case 4 - right rotate at parent + color flips
-tmp2 = unsafe { (*sibling).rb_right };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_152() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, tmp2);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_153() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*sibling).rb_right, parent);
-if true {
-break;
-}
-}
-rb_set_parent_color(tmp1, sibling, 1i32);
-if !tmp2.is_null() {
-rb_set_parent(tmp2, parent);
-}
-__rb_rotate_set_parents(parent, sibling, root, 1i32);
-unsafe { augment_rotate.unwrap()(parent, sibling) };
-break '__slate_break_6;
-}
-}
-}
+fn ____rb_erase_color(
+    mut parent: *mut rb_node,
+    root: *mut rb_root,
+    augment_rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
+) {
+    let mut node: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    let mut sibling: *mut rb_node = core::ptr::null_mut();
+    let mut tmp1: *mut rb_node = core::ptr::null_mut();
+    let mut tmp2: *mut rb_node = core::ptr::null_mut();
+    loop {
+        // Loop invariants:
+        // - node is black (or NULL on first iteration)
+        // - node is not the root (parent is not NULL)
+        // - All leaf paths going through parent and node have a
+        //   black node count that is 1 lower than other leaf paths.
+        sibling = unsafe { (*parent).rb_right };
+        if node != sibling {
+            // node == parent->rb_left
+            if rb_is_red!(sibling) {
+                // Case 1 - left rotate at parent
+                //
+                //     P               S
+                //    / \             / 				 *   N   s    -->    p   Sr
+                //      / \         / 				 *     Sl  Sr      N   Sl
+                tmp1 = unsafe { (*sibling).rb_left };
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_140() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_right, tmp1);
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_141() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*sibling).rb_left, parent);
+                }
+                rb_set_parent_color(tmp1, parent, RB_BLACK);
+                __rb_rotate_set_parents(parent, sibling, root, RB_RED);
+                unsafe { augment_rotate.unwrap()(parent, sibling) };
+                sibling = tmp1;
+            }
+            tmp1 = unsafe { (*sibling).rb_right };
+            if ::slate_support::opaque_is_null(tmp1) || rb_is_black!(tmp1) != 0 {
+                tmp2 = unsafe { (*sibling).rb_left };
+                if ::slate_support::opaque_is_null(tmp2) || rb_is_black!(tmp2) != 0 {
+                    // Case 2 - sibling color flip
+                    // (p could be either color here)
+                    //
+                    //    (p)           (p)
+                    //    / \           / 					 *   N   S    -->  N   s
+                    //      / \           / 					 *     Sl  Sr        Sl  Sr
+                    //
+                    // This leaves us violating 5) which
+                    // can be fixed by flipping p to black
+                    // if it was red, or by recursing at p.
+                    // p is red when coming from Case 1.
+                    rb_set_parent_color(sibling, parent, RB_RED);
+                    if rb_is_red!(parent) {
+                        rb_set_black(parent);
+                    } else {
+                        node = parent;
+                        parent = rb_parent!(node);
+                        if !::slate_support::opaque_is_null(parent) {
+                            continue;
+                        }
+                    }
+                    break;
+                }
+                // Case 3 - right rotate at sibling
+                // (p could be either color here)
+                //
+                //   (p)           (p)
+                //   / \           / 				 *  N   S    -->  N   sl
+                //     / \             				 *    sl  Sr            S
+                //                       				 *                        Sr
+                //
+                // Note: p might be red, and then both
+                // p and sl are red after rotation(which
+                // breaks property 4). This is fixed in
+                // Case 4 (in __rb_rotate_set_parents()
+                //         which set sl the color of p
+                //         and set p RB_BLACK)
+                //
+                //   (p)            (sl)
+                //   / \            /  				 *  N   sl   -->   P    S
+                //       \        /      				 *        S      N        Sr
+                //         				 *          Sr
+                tmp1 = unsafe { (*tmp2).rb_right };
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_142() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*sibling).rb_left, tmp1);
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_143() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*tmp2).rb_right, sibling);
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_144() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_right, tmp2);
+                }
+                if !::slate_support::opaque_is_null(tmp1) {
+                    rb_set_parent_color(tmp1, sibling, RB_BLACK);
+                }
+                unsafe { augment_rotate.unwrap()(sibling, tmp2) };
+                tmp1 = sibling;
+                sibling = tmp2;
+            }
+            // Case 4 - left rotate at parent + color flips
+            // (p and sl could be either color here.
+            //  After rotation, p becomes black, s acquires
+            //  p's color, and sl keeps its color)
+            //
+            //      (p)             (s)
+            //      / \             / 			 *     N   S     -->   P   Sr
+            //        / \         / 			 *      (sl) sr      N  (sl)
+            tmp2 = unsafe { (*sibling).rb_left };
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_145() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*parent).rb_right, tmp2);
+            }
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_146() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*sibling).rb_left, parent);
+            }
+            rb_set_parent_color(tmp1, sibling, RB_BLACK);
+            if !::slate_support::opaque_is_null(tmp2) {
+                rb_set_parent(tmp2, parent);
+            }
+            __rb_rotate_set_parents(parent, sibling, root, RB_BLACK);
+            unsafe { augment_rotate.unwrap()(parent, sibling) };
+            break;
+        } else {
+            sibling = unsafe { (*parent).rb_left };
+            if rb_is_red!(sibling) {
+                // Case 1 - right rotate at parent
+                tmp1 = unsafe { (*sibling).rb_right };
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_147() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_left, tmp1);
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_148() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*sibling).rb_right, parent);
+                }
+                rb_set_parent_color(tmp1, parent, RB_BLACK);
+                __rb_rotate_set_parents(parent, sibling, root, RB_RED);
+                unsafe { augment_rotate.unwrap()(parent, sibling) };
+                sibling = tmp1;
+            }
+            tmp1 = unsafe { (*sibling).rb_left };
+            if ::slate_support::opaque_is_null(tmp1) || rb_is_black!(tmp1) != 0 {
+                tmp2 = unsafe { (*sibling).rb_right };
+                if ::slate_support::opaque_is_null(tmp2) || rb_is_black!(tmp2) != 0 {
+                    // Case 2 - sibling color flip
+                    rb_set_parent_color(sibling, parent, RB_RED);
+                    if rb_is_red!(parent) {
+                        rb_set_black(parent);
+                    } else {
+                        node = parent;
+                        parent = rb_parent!(node);
+                        if !::slate_support::opaque_is_null(parent) {
+                            continue;
+                        }
+                    }
+                    break;
+                }
+                // Case 3 - left rotate at sibling
+                tmp1 = unsafe { (*tmp2).rb_left };
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_149() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*sibling).rb_right, tmp1);
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_150() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*tmp2).rb_left, sibling);
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_151() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_left, tmp2);
+                }
+                if !::slate_support::opaque_is_null(tmp1) {
+                    rb_set_parent_color(tmp1, sibling, RB_BLACK);
+                }
+                unsafe { augment_rotate.unwrap()(sibling, tmp2) };
+                tmp1 = sibling;
+                sibling = tmp2;
+            }
+            // Case 4 - right rotate at parent + color flips
+            tmp2 = unsafe { (*sibling).rb_right };
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_152() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*parent).rb_left, tmp2);
+            }
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_153() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*sibling).rb_right, parent);
+            }
+            rb_set_parent_color(tmp1, sibling, RB_BLACK);
+            if !::slate_support::opaque_is_null(tmp2) {
+                rb_set_parent(tmp2, parent);
+            }
+            __rb_rotate_set_parents(parent, sibling, root, RB_BLACK);
+            unsafe { augment_rotate.unwrap()(parent, sibling) };
+            break;
+        }
+    }
 }
 
 /// Non-inline version for rb_erase_augmented() use
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.__rb_erase_color")]
-extern "C" fn __rb_erase_color(parent: *mut rb_node, root: *mut rb_root, augment_rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>) {
-____rb_erase_color(parent, root, augment_rotate);
+extern "C" fn __rb_erase_color(
+    parent: *mut rb_node,
+    root: *mut rb_root,
+    augment_rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
+) {
+    ____rb_erase_color(parent, root, augment_rotate);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___rb_erase_color_154: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_root, Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>)>, *mut ()>(Some(__rb_erase_color)) };
+static mut __UNIQUE_ID_addressable___rb_erase_color_154: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_root, Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>)>, *mut ()>(
+        Some(__rb_erase_color),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___rb_erase_color: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_insert_color: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_erase: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_erase_linked: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___rb_insert_augmented: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_next: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_prev: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_replace_node: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_replace_node_rcu: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_next_postorder: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_first_postorder: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous", sym __rb_erase_color, sym rb_insert_color, sym rb_erase, sym rb_erase_linked, sym __rb_insert_augmented, sym rb_next, sym rb_prev, sym rb_replace_node, sym rb_replace_node_rcu, sym rb_next_postorder, sym rb_first_postorder, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol___rb_erase_color: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_insert_color: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_erase: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_erase_linked: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___rb_insert_augmented: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_next: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_prev: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_replace_node: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_replace_node_rcu: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_next_postorder: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_rb_first_postorder: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous",
+    sym __rb_erase_color,
+    sym rb_insert_color,
+    sym rb_erase,
+    sym rb_erase_linked,
+    sym __rb_insert_augmented,
+    sym rb_next,
+    sym rb_prev,
+    sym rb_replace_node,
+    sym rb_replace_node_rcu,
+    sym rb_next_postorder,
+    sym rb_first_postorder,
+    options(att_syntax),
+);
 
 // Non-augmented rbtree manipulation functions.
 //
 // We use dummy augmented callbacks here, and have the compiler optimize them
 // out of the rb_insert_color() and rb_erase() function definitions.
 #[unsafe(link_section = ".text.slate_distinct.rbtree.dummy_propagate")]
-extern "C" fn dummy_propagate(node: *mut rb_node, stop: *mut rb_node) {
-}
+extern "C" fn dummy_propagate(node: *mut rb_node, stop: *mut rb_node) {}
 
 #[unsafe(link_section = ".text.slate_distinct.rbtree.dummy_copy")]
-extern "C" fn dummy_copy(old: *mut rb_node, new: *mut rb_node) {
-}
+extern "C" fn dummy_copy(old: *mut rb_node, new: *mut rb_node) {}
 
 #[unsafe(link_section = ".text.slate_distinct.rbtree.dummy_rotate")]
-extern "C" fn dummy_rotate(old: *mut rb_node, new: *mut rb_node) {
-}
+extern "C" fn dummy_rotate(old: *mut rb_node, new: *mut rb_node) {}
 
-static dummy_callbacks: __SlateConst<rb_augment_callbacks> = __SlateConst(rb_augment_callbacks { propagate: Some(dummy_propagate), copy: Some(dummy_copy), rotate: Some(dummy_rotate) });
+static dummy_callbacks: __SlateConst<rb_augment_callbacks> = __SlateConst(
+    rb_augment_callbacks {
+        propagate: Some(dummy_propagate),
+        copy: Some(dummy_copy),
+        rotate: Some(dummy_rotate),
+    },
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.rb_insert_color")]
 extern "C" fn rb_insert_color(node: *mut rb_node, root: *mut rb_root) {
-__rb_insert(node, root, Some(dummy_rotate));
+    __rb_insert(node, root, Some(dummy_rotate));
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rb_insert_color_155: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_root)>, *mut ()>(Some(rb_insert_color)) };
+static mut __UNIQUE_ID_addressable_rb_insert_color_155: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_root)>, *mut ()>(
+        Some(rb_insert_color),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.rb_erase")]
 extern "C" fn rb_erase(node: *mut rb_node, root: *mut rb_root) {
-let rebalance: *mut rb_node = __rb_erase_augmented(node, root, unsafe { core::ptr::addr_of!(dummy_callbacks.0) });
-if !rebalance.is_null() {
-____rb_erase_color(rebalance, root, Some(dummy_rotate));
-}
+    let mut rebalance: *mut rb_node = core::ptr::null_mut();
+    rebalance = __rb_erase_augmented(node, root, core::ptr::addr_of!(dummy_callbacks.0));
+    if !::slate_support::opaque_is_null(rebalance) {
+        ____rb_erase_color(rebalance, root, Some(dummy_rotate));
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rb_erase_156: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_root)>, *mut ()>(Some(rb_erase)) };
+static mut __UNIQUE_ID_addressable_rb_erase_156: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_root)>, *mut ()>(
+        Some(rb_erase),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.rb_erase_linked")]
-extern "C" fn rb_erase_linked(node: *mut rb_node_linked, root: *mut rb_root_linked) -> bool {
-if !unsafe { (*node).prev }.is_null() {
-unsafe {
-(*(*node).prev).next = (*node).next;
-}
-} else {
-unsafe {
-(*root).rb_leftmost = (*node).next;
-}
-}
-if !unsafe { (*node).next }.is_null() {
-unsafe {
-(*(*node).next).prev = (*node).prev;
-}
-}
-rb_erase(unsafe { core::ptr::addr_of_mut!((*node).node) }, unsafe { core::ptr::addr_of_mut!((*root).rb_root) });
-RB_CLEAR_LINKED_NODE!(node);
-!unsafe { (*root).rb_leftmost }.is_null()
+extern "C" fn rb_erase_linked(
+    node: *mut rb_node_linked,
+    root: *mut rb_root_linked,
+) -> bool {
+    if !::slate_support::opaque_is_null(unsafe { (*node).prev }) {
+        unsafe {
+            (*(*node).prev).next = (*node).next;
+        }
+    } else {
+        unsafe {
+            (*root).rb_leftmost = (*node).next;
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*node).next }) {
+        unsafe {
+            (*(*node).next).prev = (*node).prev;
+        }
+    }
+    unsafe {
+        rb_erase(
+            core::ptr::addr_of_mut!((*node).node),
+            core::ptr::addr_of_mut!((*root).rb_root),
+        )
+    };
+    RB_CLEAR_LINKED_NODE!(node);
+    !::slate_support::opaque_is_null(unsafe { (*root).rb_leftmost })
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rb_erase_linked_157: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node_linked, *mut rb_root_linked) -> bool>, *mut ()>(Some(rb_erase_linked)) };
+static mut __UNIQUE_ID_addressable_rb_erase_linked_157: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node_linked, *mut rb_root_linked) -> bool>, *mut ()>(
+        Some(rb_erase_linked),
+    )
+};
 
 // Augmented rbtree manipulation functions.
 //
@@ -2526,177 +2362,221 @@ static mut __UNIQUE_ID_addressable_rb_erase_linked_157: *mut () = unsafe { core:
 // case, but this time with user-defined callbacks.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.__rb_insert_augmented")]
-extern "C" fn __rb_insert_augmented(node: *mut rb_node, root: *mut rb_root, augment_rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>) {
-__rb_insert(node, root, augment_rotate);
+extern "C" fn __rb_insert_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment_rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
+) {
+    __rb_insert(node, root, augment_rotate);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___rb_insert_augmented_158: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_root, Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>)>, *mut ()>(Some(__rb_insert_augmented)) };
+static mut __UNIQUE_ID_addressable___rb_insert_augmented_158: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_root, Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>)>, *mut ()>(
+        Some(__rb_insert_augmented),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.rb_next")]
 extern "C" fn rb_next(mut node: *const rb_node) -> *mut rb_node {
-let mut parent: *mut rb_node = unsafe { core::mem::zeroed() };
-if RB_EMPTY_NODE!(node) {
-return core::ptr::null_mut::<rb_node>();
-}
-// If we have a right-hand child, go down and then left as far
-// as we can.
-if !unsafe { (*node).rb_right }.is_null() {
-node = (unsafe { (*node).rb_right }) as *const rb_node;
-while !unsafe { (*node).rb_left }.is_null() {
-node = (unsafe { (*node).rb_left }) as *const rb_node;
-}
-return node as *mut rb_node;
-}
-// No right-hand children. Everything down and left is smaller than us,
-// so any 'next' node must be in the general direction of our parent.
-// Go up the tree; any time the ancestor is a right-hand child of its
-// parent, keep going up. First time it's a left-hand child of its
-// parent, said parent is our 'next' node.
-loop {
-let __v1: *mut rb_node = rb_parent!(node);
-parent = __v1;
-if !(!__v1.is_null() && node == ((unsafe { (*parent).rb_right }) as *const rb_node)) {
-break;
-}
-node = parent as *const rb_node;
-}
-parent
+    let mut parent: *mut rb_node = core::ptr::null_mut();
+    if RB_EMPTY_NODE!(node) {
+        return core::ptr::null_mut::<rb_node>();
+    }
+    // If we have a right-hand child, go down and then left as far
+    // as we can.
+    if !::slate_support::opaque_is_null(unsafe { (*node).rb_right }) {
+        node = unsafe { (*node).rb_right as *const rb_node };
+        while !::slate_support::opaque_is_null(unsafe { (*node).rb_left }) {
+            node = unsafe { (*node).rb_left as *const rb_node };
+        }
+        return node as *mut rb_node;
+    }
+    // No right-hand children. Everything down and left is smaller than us,
+    // so any 'next' node must be in the general direction of our parent.
+    // Go up the tree; any time the ancestor is a right-hand child of its
+    // parent, keep going up. First time it's a left-hand child of its
+    // parent, said parent is our 'next' node.
+    loop {
+        let __v1: *mut rb_node = rb_parent!(node);
+        parent = __v1;
+        if !(!::slate_support::opaque_is_null(__v1)
+            && node == unsafe { (*parent).rb_right as *const rb_node }) {
+            break;
+        }
+        node = parent as *const rb_node;
+    }
+    parent
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rb_next_159: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const rb_node) -> *mut rb_node>, *mut ()>(Some(rb_next)) };
+static mut __UNIQUE_ID_addressable_rb_next_159: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const rb_node) -> *mut rb_node>, *mut ()>(
+        Some(rb_next),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.rb_prev")]
 extern "C" fn rb_prev(mut node: *const rb_node) -> *mut rb_node {
-let mut parent: *mut rb_node = unsafe { core::mem::zeroed() };
-if RB_EMPTY_NODE!(node) {
-return core::ptr::null_mut::<rb_node>();
-}
-// If we have a left-hand child, go down and then right as far
-// as we can.
-if !unsafe { (*node).rb_left }.is_null() {
-node = (unsafe { (*node).rb_left }) as *const rb_node;
-while !unsafe { (*node).rb_right }.is_null() {
-node = (unsafe { (*node).rb_right }) as *const rb_node;
-}
-return node as *mut rb_node;
-}
-// No left-hand children. Go up till we find an ancestor which
-// is a right-hand child of its parent.
-loop {
-let __v1: *mut rb_node = rb_parent!(node);
-parent = __v1;
-if !(!__v1.is_null() && node == ((unsafe { (*parent).rb_left }) as *const rb_node)) {
-break;
-}
-node = parent as *const rb_node;
-}
-parent
+    let mut parent: *mut rb_node = core::ptr::null_mut();
+    if RB_EMPTY_NODE!(node) {
+        return core::ptr::null_mut::<rb_node>();
+    }
+    // If we have a left-hand child, go down and then right as far
+    // as we can.
+    if !::slate_support::opaque_is_null(unsafe { (*node).rb_left }) {
+        node = unsafe { (*node).rb_left as *const rb_node };
+        while !::slate_support::opaque_is_null(unsafe { (*node).rb_right }) {
+            node = unsafe { (*node).rb_right as *const rb_node };
+        }
+        return node as *mut rb_node;
+    }
+    // No left-hand children. Go up till we find an ancestor which
+    // is a right-hand child of its parent.
+    loop {
+        let __v1: *mut rb_node = rb_parent!(node);
+        parent = __v1;
+        if !(!::slate_support::opaque_is_null(__v1)
+            && node == unsafe { (*parent).rb_left as *const rb_node }) {
+            break;
+        }
+        node = parent as *const rb_node;
+    }
+    parent
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rb_prev_160: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const rb_node) -> *mut rb_node>, *mut ()>(Some(rb_prev)) };
+static mut __UNIQUE_ID_addressable_rb_prev_160: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const rb_node) -> *mut rb_node>, *mut ()>(
+        Some(rb_prev),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.rb_replace_node")]
-extern "C" fn rb_replace_node(victim: *mut rb_node, new: *mut rb_node, root: *mut rb_root) {
-let parent: *mut rb_node = rb_parent!(victim);
-// Copy the pointers/colour from the victim to the replacement
-unsafe {
-*new = *victim;
-}
-// Set the surrounding nodes to point to the replacement
-if !unsafe { (*victim).rb_left }.is_null() {
-rb_set_parent(unsafe { (*victim).rb_left }, new);
-}
-if !unsafe { (*victim).rb_right }.is_null() {
-rb_set_parent(unsafe { (*victim).rb_right }, new);
-}
-__rb_change_child(victim, new, parent, root);
+extern "C" fn rb_replace_node(
+    victim: *mut rb_node,
+    new: *mut rb_node,
+    root: *mut rb_root,
+) {
+    let parent: *mut rb_node = rb_parent!(victim);
+    // Copy the pointers/colour from the victim to the replacement
+    unsafe {
+        *new = *victim;
+    }
+    // Set the surrounding nodes to point to the replacement
+    if !::slate_support::opaque_is_null(unsafe { (*victim).rb_left }) {
+        rb_set_parent(unsafe { (*victim).rb_left }, new);
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*victim).rb_right }) {
+        rb_set_parent(unsafe { (*victim).rb_right }, new);
+    }
+    __rb_change_child(victim, new, parent, root);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rb_replace_node_161: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node, *mut rb_root)>, *mut ()>(Some(rb_replace_node)) };
+static mut __UNIQUE_ID_addressable_rb_replace_node_161: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node, *mut rb_root)>, *mut ()>(
+        Some(rb_replace_node),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.rb_replace_node_rcu")]
-extern "C" fn rb_replace_node_rcu(victim: *mut rb_node, new: *mut rb_node, root: *mut rb_root) {
-let parent: *mut rb_node = rb_parent!(victim);
-// Copy the pointers/colour from the victim to the replacement
-unsafe {
-*new = *victim;
-}
-// Set the surrounding nodes to point to the replacement
-if !unsafe { (*victim).rb_left }.is_null() {
-rb_set_parent(unsafe { (*victim).rb_left }, new);
-}
-if !unsafe { (*victim).rb_right }.is_null() {
-rb_set_parent(unsafe { (*victim).rb_right }, new);
-}
-// Set the parent's pointer to the new node last after an RCU barrier
-// so that the pointers onwards are seen to be set correctly when doing
-// an RCU walk over the tree.
-__rb_change_child_rcu(victim, new, parent, root);
+extern "C" fn rb_replace_node_rcu(
+    victim: *mut rb_node,
+    new: *mut rb_node,
+    root: *mut rb_root,
+) {
+    let parent: *mut rb_node = rb_parent!(victim);
+    // Copy the pointers/colour from the victim to the replacement
+    unsafe {
+        *new = *victim;
+    }
+    // Set the surrounding nodes to point to the replacement
+    if !::slate_support::opaque_is_null(unsafe { (*victim).rb_left }) {
+        rb_set_parent(unsafe { (*victim).rb_left }, new);
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*victim).rb_right }) {
+        rb_set_parent(unsafe { (*victim).rb_right }, new);
+    }
+    // Set the parent's pointer to the new node last after an RCU barrier
+    // so that the pointers onwards are seen to be set correctly when doing
+    // an RCU walk over the tree.
+    __rb_change_child_rcu(victim, new, parent, root);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rb_replace_node_rcu_162: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node, *mut rb_root)>, *mut ()>(Some(rb_replace_node_rcu)) };
+static mut __UNIQUE_ID_addressable_rb_replace_node_rcu_162: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node, *mut rb_root)>, *mut ()>(
+        Some(rb_replace_node_rcu),
+    )
+};
 
 fn rb_left_deepest_node(mut node: *const rb_node) -> *mut rb_node {
-loop {
-if !unsafe { (*node).rb_left }.is_null() {
-node = (unsafe { (*node).rb_left }) as *const rb_node;
-} else {
-if !unsafe { (*node).rb_right }.is_null() {
-node = (unsafe { (*node).rb_right }) as *const rb_node;
-} else {
-return node as *mut rb_node;
-}
-}
-}
-unsafe { core::mem::zeroed() }
+    loop {
+        if !::slate_support::opaque_is_null(unsafe { (*node).rb_left }) {
+            node = unsafe { (*node).rb_left as *const rb_node };
+        } else {
+            if !::slate_support::opaque_is_null(unsafe { (*node).rb_right }) {
+                node = unsafe { (*node).rb_right as *const rb_node };
+            } else {
+                return node as *mut rb_node;
+            }
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.rb_next_postorder")]
 extern "C" fn rb_next_postorder(node: *const rb_node) -> *mut rb_node {
-if node.is_null() {
-return core::ptr::null_mut::<rb_node>();
-}
-let parent: *const rb_node = rb_parent!(node) as *const rb_node;
-// If we're sitting on node, we've already seen our children
-if !parent.is_null() && node == ((unsafe { (*parent).rb_left }) as *const rb_node) && !unsafe { (*parent).rb_right }.is_null() {
-// If we are the parent's left node, go to the parent's right
-// node then all the way down to the left
-return rb_left_deepest_node((unsafe { (*parent).rb_right }) as *const rb_node);
-} else {
-return parent as *mut rb_node;
-}
-// Otherwise we are the parent's right node, and the parent
-// should be next
+    let mut parent: *const rb_node = core::ptr::null();
+    if ::slate_support::opaque_is_null(node) {
+        return core::ptr::null_mut::<rb_node>();
+    }
+    parent = rb_parent!(node) as *const rb_node;
+    // If we're sitting on node, we've already seen our children
+    if !::slate_support::opaque_is_null(parent)
+        && node == unsafe { (*parent).rb_left as *const rb_node }
+        && !::slate_support::opaque_is_null(unsafe { (*parent).rb_right }) {
+        // If we are the parent's left node, go to the parent's right
+        // node then all the way down to the left
+        return rb_left_deepest_node(unsafe { (*parent).rb_right as *const rb_node });
+    } else {
+        return parent as *mut rb_node;
+    }
+    // Otherwise we are the parent's right node, and the parent
+    // should be next
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rb_next_postorder_163: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const rb_node) -> *mut rb_node>, *mut ()>(Some(rb_next_postorder)) };
+static mut __UNIQUE_ID_addressable_rb_next_postorder_163: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const rb_node) -> *mut rb_node>, *mut ()>(
+        Some(rb_next_postorder),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rbtree.rb_first_postorder")]
 extern "C" fn rb_first_postorder(root: *const rb_root) -> *mut rb_node {
-if unsafe { (*root).rb_node }.is_null() {
-return core::ptr::null_mut::<rb_node>();
-}
-rb_left_deepest_node((unsafe { (*root).rb_node }) as *const rb_node)
+    if ::slate_support::opaque_is_null(unsafe { (*root).rb_node }) {
+        return core::ptr::null_mut::<rb_node>();
+    }
+    rb_left_deepest_node(unsafe { (*root).rb_node as *const rb_node })
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rb_first_postorder_164: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const rb_root) -> *mut rb_node>, *mut ()>(Some(rb_first_postorder)) };
+static mut __UNIQUE_ID_addressable_rb_first_postorder_164: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const rb_root) -> *mut rb_node>, *mut ()>(
+        Some(rb_first_postorder),
+    )
+};

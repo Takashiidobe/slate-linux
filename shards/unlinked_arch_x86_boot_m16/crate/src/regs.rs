@@ -440,28 +440,46 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+macro_rules! X86_EFLAGS_CF {
+    () => {
+        _BITUL!(0i32)
+    };
+}
+
 macro_rules! _AC {
-() => {
-1u32
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u32
+    };
 }
 
 macro_rules! memset {
-($d:expr, $c:expr, $l:expr) => {
-unsafe { __builtin_memset(($d) as *mut (), $c, $l) };
-};
+    ($d:expr, $c:expr, $l:expr) => {
+        unsafe {
+            core::ptr::write_bytes(
+                (($d) as *mut ()) as *mut u8,
+                ($c) as u8,
+                ($l) as usize,
+            )
+        };
+    };
 }
 
 unsafe extern "C" {
@@ -474,13 +492,15 @@ unsafe extern "C" {
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn ds() -> u16 {
-let mut seg: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("movw %ds,{0:x}", lateout(reg) __t0, options(pure, nomem, nostack, att_syntax));
-seg = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-seg
+    let mut seg: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movw %ds,{0:x}",
+            lateout(reg) seg,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    seg
 }
 
 #[repr(C)]
@@ -490,7 +510,6 @@ union __SlateRecord_boot_h_205 {
     __slate_anon_1: __SlateRecord_boot_h_219,
     __slate_anon_2: __SlateRecord_boot_h_232,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -507,7 +526,6 @@ struct __SlateRecord_boot_h_206 {
     _dses: u32,
     eflags: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -535,7 +553,6 @@ struct __SlateRecord_boot_h_219 {
     flags: u16,
     hflags: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -574,25 +591,28 @@ struct __SlateRecord_boot_h_232 {
     eax3: u8,
 }
 
-
 fn fs() -> u16 {
-let mut seg: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("movw %fs,{0:x}", lateout(reg) __t0, options(nostack, att_syntax));
-seg = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-seg
+    let mut seg: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movw %fs,{0:x}",
+            lateout(reg) seg,
+            options(nostack, att_syntax),
+        );
+    }
+    seg
 }
 
 fn gs() -> u16 {
-let mut seg: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("movw %gs,{0:x}", lateout(reg) __t0, options(nostack, att_syntax));
-seg = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-seg
+    let mut seg: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movw %gs,{0:x}",
+            lateout(reg) seg,
+            options(nostack, att_syntax),
+        );
+    }
+    seg
 }
 
 #[repr(C)]
@@ -601,25 +621,14 @@ struct biosregs {
     __slate_anon_0: __SlateRecord_boot_h_205,
 }
 
-
 #[unsafe(no_mangle)]
 extern "C" fn initregs(reg: *mut biosregs) {
-memset!(reg, 0i32, core::mem::size_of::<biosregs>() as u32);
-let __v1: u32 = unsafe { (*reg).__slate_anon_0.__slate_anon_0.eflags };
-let __v2: u32 = __v1 | _BITUL!(0i32);
-unsafe {
-(*reg).__slate_anon_0.__slate_anon_0.eflags = __v2;
-}
-unsafe {
-(*reg).__slate_anon_0.__slate_anon_1.ds = ds();
-}
-unsafe {
-(*reg).__slate_anon_0.__slate_anon_1.es = ds();
-}
-unsafe {
-(*reg).__slate_anon_0.__slate_anon_1.fs = fs();
-}
-unsafe {
-(*reg).__slate_anon_0.__slate_anon_1.gs = gs();
-}
+    memset!(reg, 0i32, core::mem::size_of::<biosregs>() as u32);
+    unsafe {
+        (*reg).__slate_anon_0.__slate_anon_0.eflags |= X86_EFLAGS_CF!();
+        (*reg).__slate_anon_0.__slate_anon_1.ds = ds();
+        (*reg).__slate_anon_0.__slate_anon_1.es = ds();
+        (*reg).__slate_anon_0.__slate_anon_1.fs = fs();
+        (*reg).__slate_anon_0.__slate_anon_1.gs = gs();
+    }
 }

@@ -1775,17 +1775,15 @@
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -1802,28 +1800,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1831,13 +1826,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1845,12 +1838,9 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 // Synchronization objects - Mutexes, Semaphores, and spin_locks
 //
@@ -1869,7 +1859,6 @@ struct acpi_predefined_names {
     val: *mut u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_table_header {
@@ -1884,7 +1873,6 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_generic_address {
@@ -1894,7 +1882,6 @@ struct acpi_generic_address {
     access_width: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1911,7 +1898,6 @@ struct acpi_table_facs {
     ospm_flags: u32,
     reserved1: [u8; 24],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1974,14 +1960,12 @@ struct acpi_table_fadt {
     hypervisor_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1995,63 +1979,62 @@ struct acpi_table_desc {
     validation_count: u16,
 }
 
+#[unsafe(no_mangle)]
+static mut acpi_gbl_enable_interpreter_slack: u8 = false as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_enable_interpreter_slack: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_auto_serialize_methods: u8 = true as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_auto_serialize_methods: u8 = (1i32 == 1i32) as u8;
+static mut acpi_gbl_create_osi_method: u8 = true as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_create_osi_method: u8 = (1i32 == 1i32) as u8;
+static mut acpi_gbl_use_default_register_widths: u8 = true as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_use_default_register_widths: u8 = (1i32 == 1i32) as u8;
+static mut acpi_gbl_enable_table_validation: u8 = true as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_enable_table_validation: u8 = (1i32 == 1i32) as u8;
+static mut acpi_gbl_enable_aml_debug_object: u8 = false as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_enable_aml_debug_object: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_copy_dsdt_locally: u8 = false as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_copy_dsdt_locally: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_do_not_use_xsdt: u8 = false as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_do_not_use_xsdt: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_use32_bit_fadt_addresses: u8 = false as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_use32_bit_fadt_addresses: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_use32_bit_facs_addresses: u8 = true as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_use32_bit_facs_addresses: u8 = (1i32 == 1i32) as u8;
+static mut acpi_gbl_truncate_io_addresses: u8 = false as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_truncate_io_addresses: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_disable_auto_repair: u8 = false as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_disable_auto_repair: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_disable_ssdt_table_install: u8 = false as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_disable_ssdt_table_install: u8 = (1i32 == 0i32) as u8;
-
-#[unsafe(no_mangle)]
-static mut acpi_gbl_runtime_namespace_override: u8 = (1i32 == 1i32) as u8;
+static mut acpi_gbl_runtime_namespace_override: u8 = true as u8;
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_osi_data: u8 = 0;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_reduced_hardware: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_reduced_hardware: u8 = false as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_use_global_lock: u8 = (1i32 == 1i32) as u8;
+static mut acpi_gbl_use_global_lock: u8 = true as u8;
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_max_loop_iterations: u32 = 30;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_ignore_package_resolution_errors: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_ignore_package_resolution_errors: u8 = false as u8;
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_trace_flags: u32 = 0;
@@ -2060,19 +2043,19 @@ static mut acpi_gbl_trace_flags: u32 = 0;
 static mut acpi_gbl_trace_method_name: *const u8 = core::ptr::null::<u8>();
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_trace_dbg_level: u32 = 16;
+static mut acpi_gbl_trace_dbg_level: u32 = 0x00000010;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_trace_dbg_layer: u32 = 128;
+static mut acpi_gbl_trace_dbg_layer: u32 = 0x00000080;
 
 #[unsafe(no_mangle)]
-static mut acpi_dbg_level: u32 = 12;
+static mut acpi_dbg_level: u32 = (0x00000004i32 | 0x00000008i32) as u32;
 
 #[unsafe(no_mangle)]
 static mut acpi_dbg_layer: u32 = 0;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_display_debug_timer: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_display_debug_timer: u8 = false as u8;
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_FADT: acpi_table_fadt = unsafe { core::mem::zeroed() };
@@ -2091,7 +2074,6 @@ struct acpi_rw_lock {
     num_readers: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_mutex_info {
@@ -2099,7 +2081,6 @@ struct acpi_mutex_info {
     use_count: u32,
     thread_id: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2115,7 +2096,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_table_list {
@@ -2125,7 +2105,6 @@ struct acpi_table_list {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_sci_handler_info {
@@ -2133,7 +2112,6 @@ struct acpi_sci_handler_info {
     address: Option<unsafe extern "C" fn(*mut ()) -> u32>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2145,14 +2123,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2161,7 +2137,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2174,14 +2149,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2194,7 +2167,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2213,7 +2185,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2223,14 +2194,12 @@ struct acpi_gpe_xrupt_info {
     interrupt_number: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_fixed_event_handler {
     handler: Option<unsafe extern "C" fn(*mut ()) -> u32>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2241,7 +2210,6 @@ struct acpi_fixed_event_info {
     enable_bit_mask: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_ged_handler_info {
@@ -2249,7 +2217,6 @@ struct acpi_ged_handler_info {
     int_id: u32,
     evt_method: *mut acpi_namespace_node,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2262,7 +2229,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2273,7 +2239,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2291,7 +2256,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2307,14 +2271,12 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2326,7 +2288,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2343,7 +2304,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2358,7 +2318,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2370,14 +2329,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2393,7 +2350,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2408,7 +2364,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_address_range {
@@ -2417,7 +2372,6 @@ struct acpi_address_range {
     start_address: u64,
     end_address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2431,7 +2385,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2442,7 +2395,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2472,7 +2424,6 @@ struct acpi_comment_node {
     next: *mut acpi_comment_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_common {
@@ -2490,7 +2441,6 @@ struct acpi_parse_obj_common {
     operator_symbol: *mut u8,
     aml_op_name: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2513,7 +2463,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2559,7 +2508,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2567,7 +2515,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2584,12 +2531,10 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2598,7 +2543,6 @@ struct acpi_bit_register_info {
     bit_position: u8,
     access_bit_mask: u16,
 }
-
 
 // Register IDs
 // These are the full ACPI registers
@@ -2615,7 +2559,6 @@ struct acpi_interface_info {
     value: u8,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2630,7 +2573,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2642,7 +2584,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2660,7 +2601,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2675,7 +2615,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2692,7 +2631,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2703,7 +2641,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2724,7 +2661,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2741,7 +2677,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2763,7 +2698,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2779,7 +2713,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2792,7 +2725,6 @@ struct acpi_object_device {
     handler: *mut acpi_operand_object,
     gpe_block: *mut acpi_gpe_block_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2807,7 +2739,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2824,7 +2755,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2836,7 +2766,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2870,7 +2799,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2895,7 +2823,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2916,7 +2843,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2939,7 +2865,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2961,7 +2886,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2976,7 +2900,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2997,7 +2920,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -3017,7 +2939,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -3033,7 +2954,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -3046,7 +2966,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -3057,7 +2976,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3089,7 +3007,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3148,7 +3065,6 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
 #[unsafe(no_mangle)]
 static mut acpi_gbl_root_table_list: acpi_table_list = unsafe { core::mem::zeroed() };
 
@@ -3156,22 +3072,24 @@ static mut acpi_gbl_root_table_list: acpi_table_list = unsafe { core::mem::zeroe
 static mut acpi_gbl_DSDT: *mut acpi_table_header = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_original_dsdt_header: acpi_table_header = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_original_dsdt_header: acpi_table_header = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_CDAT: *mut u8 = core::ptr::null_mut::<u8>();
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_dsdt_index: u32 = 4294967295;
+static mut acpi_gbl_dsdt_index: u32 = 0xffffffff;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_facs_index: u32 = 4294967295;
+static mut acpi_gbl_facs_index: u32 = 0xffffffff;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_xfacs_index: u32 = 4294967295;
+static mut acpi_gbl_xfacs_index: u32 = 0xffffffff;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_fadt_index: u32 = 4294967295;
+static mut acpi_gbl_fadt_index: u32 = 0xffffffff;
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_FACS: *mut acpi_table_facs = core::ptr::null_mut::<acpi_table_facs>();
@@ -3204,16 +3122,22 @@ static mut acpi_gbl_integer_byte_width: u8 = unsafe { core::mem::zeroed() };
 static mut acpi_gbl_integer_nybble_width: u8 = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_mutex_info: __SlateAlign16<[acpi_mutex_info; 6]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut acpi_gbl_mutex_info: __SlateAlign16<[acpi_mutex_info; 6]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_global_lock_mutex: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_global_lock_mutex: *mut acpi_operand_object = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_global_lock_semaphore: *mut () = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_global_lock_pending_lock: *mut spinlock = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_global_lock_pending_lock: *mut spinlock = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_global_lock_handle: u16 = unsafe { core::mem::zeroed() };
@@ -3261,37 +3185,53 @@ static mut acpi_gbl_operand_cache: *mut kmem_cache = unsafe { core::mem::zeroed(
 static mut acpi_gbl_startup_flags: u32 = 0;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_shutdown: u8 = (1i32 == 1i32) as u8;
+static mut acpi_gbl_shutdown: u8 = true as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_early_initialization: u8 = (1i32 == 1i32) as u8;
+static mut acpi_gbl_early_initialization: u8 = true as u8;
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_global_notify: __SlateAlign16<[acpi_global_notify_handler; 2]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut acpi_gbl_global_notify: __SlateAlign16<[acpi_global_notify_handler; 2]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_exception_handler: Option<unsafe extern "C" fn(u32, u32, u16, u32, *mut ()) -> u32> = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_exception_handler: Option<unsafe extern "C" fn(u32, u32, u16, u32, *mut ()) -> u32> = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_init_handler: Option<unsafe extern "C" fn(*mut (), u32) -> u32> = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_init_handler: Option<unsafe extern "C" fn(*mut (), u32) -> u32> = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_table_handler: Option<unsafe extern "C" fn(u32, *mut (), *mut ()) -> u32> = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_table_handler: Option<unsafe extern "C" fn(u32, *mut (), *mut ()) -> u32> = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_table_handler_context: *mut () = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_interface_handler: Option<unsafe extern "C" fn(*mut u8, u32) -> u32> = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_interface_handler: Option<unsafe extern "C" fn(*mut u8, u32) -> u32> = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_sci_handler_list: *mut acpi_sci_handler_info = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_sci_handler_list: *mut acpi_sci_handler_info = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_ged_handler_list: *mut acpi_ged_handler_info = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_ged_handler_list: *mut acpi_ged_handler_info = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_owner_id_mask: __SlateAlign16<[u32; 128]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut acpi_gbl_owner_id_mask: __SlateAlign16<[u32; 128]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_last_owner_id_index: u8 = unsafe { core::mem::zeroed() };
@@ -3300,7 +3240,7 @@ static mut acpi_gbl_last_owner_id_index: u8 = unsafe { core::mem::zeroed() };
 static mut acpi_gbl_next_owner_id_offset: u8 = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_namespace_initialized: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_namespace_initialized: u8 = false as u8;
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_original_mode: u32 = unsafe { core::mem::zeroed() };
@@ -3327,91 +3267,136 @@ static mut acpi_gbl_acpi_hardware_present: u8 = unsafe { core::mem::zeroed() };
 static mut acpi_gbl_events_initialized: u8 = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_supported_interfaces: *mut acpi_interface_info = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_supported_interfaces: *mut acpi_interface_info = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_address_range_list: __SlateAlign16<[*mut acpi_address_range; 2]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut acpi_gbl_address_range_list: __SlateAlign16<[*mut acpi_address_range; 2]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_sleep_state_names: __SlateAlign16<[*const u8; 6]> = __SlateAlign16([(b"\\_S0_\0".as_ptr() as *mut u8) as *const u8, (b"\\_S1_\0".as_ptr() as *mut u8) as *const u8, (b"\\_S2_\0".as_ptr() as *mut u8) as *const u8, (b"\\_S3_\0".as_ptr() as *mut u8) as *const u8, (b"\\_S4_\0".as_ptr() as *mut u8) as *const u8, (b"\\_S5_\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_sleep_state_names: __SlateAlign16<[*const u8; 6]> = __SlateAlign16(
+    [
+        c"\\_S0_".as_ptr() as *const u8,
+        c"\\_S1_".as_ptr() as *const u8,
+        c"\\_S2_".as_ptr() as *const u8,
+        c"\\_S3_".as_ptr() as *const u8,
+        c"\\_S4_".as_ptr() as *const u8,
+        c"\\_S5_".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_lowest_dstate_names: __SlateAlign16<[*const u8; 5]> = __SlateAlign16([(b"_S0W\0".as_ptr() as *mut u8) as *const u8, (b"_S1W\0".as_ptr() as *mut u8) as *const u8, (b"_S2W\0".as_ptr() as *mut u8) as *const u8, (b"_S3W\0".as_ptr() as *mut u8) as *const u8, (b"_S4W\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_lowest_dstate_names: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"_S0W".as_ptr() as *const u8,
+        c"_S1W".as_ptr() as *const u8,
+        c"_S2W".as_ptr() as *const u8,
+        c"_S3W".as_ptr() as *const u8,
+        c"_S4W".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_highest_dstate_names: __SlateAlign16<[*const u8; 4]> = __SlateAlign16([(b"_S1D\0".as_ptr() as *mut u8) as *const u8, (b"_S2D\0".as_ptr() as *mut u8) as *const u8, (b"_S3D\0".as_ptr() as *mut u8) as *const u8, (b"_S4D\0".as_ptr() as *mut u8) as *const u8]);
+static mut acpi_gbl_highest_dstate_names: __SlateAlign16<[*const u8; 4]> = __SlateAlign16(
+    [
+        c"_S1D".as_ptr() as *const u8,
+        c"_S2D".as_ptr() as *const u8,
+        c"_S3D".as_ptr() as *const u8,
+        c"_S4D".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_root_node_struct: acpi_namespace_node = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_root_node_struct: acpi_namespace_node = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_root_node: *mut acpi_namespace_node = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_fadt_gpe_device: *mut acpi_namespace_node = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_fadt_gpe_device: *mut acpi_namespace_node = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
-static acpi_gbl_pre_defined_names: __SlateAlign16<[acpi_predefined_names; 10]> = __SlateAlign16([{
-let mut __t0: acpi_predefined_names = unsafe { core::mem::zeroed() };
-__t0.name = (b"_GPE\0".as_ptr() as *mut u8) as *const u8;
-__t0.r#type = 27u8;
-__t0.val = core::ptr::null_mut::<u8>();
-__t0
-}, {
-let mut __t1: acpi_predefined_names = unsafe { core::mem::zeroed() };
-__t1.name = (b"_PR_\0".as_ptr() as *mut u8) as *const u8;
-__t1.r#type = 27u8;
-__t1.val = core::ptr::null_mut::<u8>();
-__t1
-}, {
-let mut __t2: acpi_predefined_names = unsafe { core::mem::zeroed() };
-__t2.name = (b"_SB_\0".as_ptr() as *mut u8) as *const u8;
-__t2.r#type = 6u8;
-__t2.val = core::ptr::null_mut::<u8>();
-__t2
-}, {
-let mut __t3: acpi_predefined_names = unsafe { core::mem::zeroed() };
-__t3.name = (b"_SI_\0".as_ptr() as *mut u8) as *const u8;
-__t3.r#type = 27u8;
-__t3.val = core::ptr::null_mut::<u8>();
-__t3
-}, {
-let mut __t4: acpi_predefined_names = unsafe { core::mem::zeroed() };
-__t4.name = (b"_TZ_\0".as_ptr() as *mut u8) as *const u8;
-__t4.r#type = 6u8;
-__t4.val = core::ptr::null_mut::<u8>();
-__t4
-}, {
-let mut __t5: acpi_predefined_names = unsafe { core::mem::zeroed() };
-__t5.name = (b"_REV\0".as_ptr() as *mut u8) as *const u8;
-__t5.r#type = 1u8;
-__t5.val = 2u64 as *mut u8;
-__t5
-}, {
-let mut __t6: acpi_predefined_names = unsafe { core::mem::zeroed() };
-__t6.name = (b"_OS_\0".as_ptr() as *mut u8) as *const u8;
-__t6.r#type = 2u8;
-__t6.val = b"Microsoft Windows NT\0".as_ptr() as *mut u8;
-__t6
-}, {
-let mut __t7: acpi_predefined_names = unsafe { core::mem::zeroed() };
-__t7.name = (b"_GL_\0".as_ptr() as *mut u8) as *const u8;
-__t7.r#type = 9u8;
-__t7.val = 1u64 as *mut u8;
-__t7
-}, {
-let mut __t8: acpi_predefined_names = unsafe { core::mem::zeroed() };
-__t8.name = (b"_OSI\0".as_ptr() as *mut u8) as *const u8;
-__t8.r#type = 8u8;
-__t8.val = 1u64 as *mut u8;
-__t8
-}, {
-let mut __t9: acpi_predefined_names = unsafe { core::mem::zeroed() };
-__t9.name = core::ptr::null::<u8>();
-__t9.r#type = 0u8;
-__t9.val = core::ptr::null_mut::<u8>();
-__t9
-}]);
+static acpi_gbl_pre_defined_names: __SlateAlign16<[acpi_predefined_names; 10]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: acpi_predefined_names = unsafe { core::mem::zeroed() };
+            __t0.name = c"_GPE".as_ptr() as *const u8;
+            __t0.r#type = 0x1bu8;
+            __t0.val = core::ptr::null_mut::<u8>();
+            __t0
+        },
+        {
+            let mut __t1: acpi_predefined_names = unsafe { core::mem::zeroed() };
+            __t1.name = c"_PR_".as_ptr() as *const u8;
+            __t1.r#type = 0x1bu8;
+            __t1.val = core::ptr::null_mut::<u8>();
+            __t1
+        },
+        {
+            let mut __t2: acpi_predefined_names = unsafe { core::mem::zeroed() };
+            __t2.name = c"_SB_".as_ptr() as *const u8;
+            __t2.r#type = 0x06u8;
+            __t2.val = core::ptr::null_mut::<u8>();
+            __t2
+        },
+        {
+            let mut __t3: acpi_predefined_names = unsafe { core::mem::zeroed() };
+            __t3.name = c"_SI_".as_ptr() as *const u8;
+            __t3.r#type = 0x1bu8;
+            __t3.val = core::ptr::null_mut::<u8>();
+            __t3
+        },
+        {
+            let mut __t4: acpi_predefined_names = unsafe { core::mem::zeroed() };
+            __t4.name = c"_TZ_".as_ptr() as *const u8;
+            __t4.r#type = 0x06u8;
+            __t4.val = core::ptr::null_mut::<u8>();
+            __t4
+        },
+        {
+            let mut __t5: acpi_predefined_names = unsafe { core::mem::zeroed() };
+            __t5.name = c"_REV".as_ptr() as *const u8;
+            __t5.r#type = 0x01u8;
+            __t5.val = (2i32 as u64) as *mut u8;
+            __t5
+        },
+        {
+            let mut __t6: acpi_predefined_names = unsafe { core::mem::zeroed() };
+            __t6.name = c"_OS_".as_ptr() as *const u8;
+            __t6.r#type = 0x02u8;
+            __t6.val = c"Microsoft Windows NT".as_ptr() as *mut u8;
+            __t6
+        },
+        {
+            let mut __t7: acpi_predefined_names = unsafe { core::mem::zeroed() };
+            __t7.name = c"_GL_".as_ptr() as *const u8;
+            __t7.r#type = 0x09u8;
+            __t7.val = (1i32 as u64) as *mut u8;
+            __t7
+        },
+        {
+            let mut __t8: acpi_predefined_names = unsafe { core::mem::zeroed() };
+            __t8.name = c"_OSI".as_ptr() as *const u8;
+            __t8.r#type = 0x08u8;
+            __t8.val = (1i32 as u64) as *mut u8;
+            __t8
+        },
+        {
+            let mut __t9: acpi_predefined_names = unsafe { core::mem::zeroed() };
+            __t9.name = core::ptr::null::<u8>();
+            __t9.r#type = 0x00u8;
+            __t9.val = core::ptr::null_mut::<u8>();
+            __t9
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_current_node_count: u32 = unsafe { core::mem::zeroed() };
@@ -3438,13 +3423,15 @@ static mut acpi_gbl_nesting_level: u32 = 0;
 static mut acpi_gbl_cm_single_step: u8 = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_current_walk_list: *mut acpi_thread_state = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_current_walk_list: *mut acpi_thread_state = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_current_scope: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_capture_comments: u8 = (1i32 == 0i32) as u8;
+static mut acpi_gbl_capture_comments: u8 = false as u8;
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_last_list_head: *mut acpi_comment_node = core::ptr::null_mut::<acpi_comment_node>();
@@ -3465,19 +3452,29 @@ static mut acpi_gbl_sleep_type_b_s0: u8 = unsafe { core::mem::zeroed() };
 static mut acpi_gbl_all_gpes_initialized: u8 = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_gpe_xrupt_list_head: *mut acpi_gpe_xrupt_info = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_gpe_xrupt_list_head: *mut acpi_gpe_xrupt_info = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_gpe_fadt_blocks: __SlateAlign16<[*mut acpi_gpe_block_info; 2]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut acpi_gbl_gpe_fadt_blocks: __SlateAlign16<[*mut acpi_gpe_block_info; 2]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_global_event_handler: Option<unsafe extern "C" fn(u32, *mut (), u32, *mut ())> = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_global_event_handler: Option<unsafe extern "C" fn(u32, *mut (), u32, *mut ())> = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_global_event_handler_context: *mut () = unsafe { core::mem::zeroed() };
+static mut acpi_gbl_global_event_handler_context: *mut () = unsafe {
+    core::mem::zeroed()
+};
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_fixed_event_handlers: __SlateAlign16<[acpi_fixed_event_handler; 5]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut acpi_gbl_fixed_event_handlers: __SlateAlign16<[acpi_fixed_event_handler; 5]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(no_mangle)]
 static mut acpi_method_count: u32 = unsafe { core::mem::zeroed() };
@@ -3489,7 +3486,9 @@ static mut acpi_gpe_count: u32 = unsafe { core::mem::zeroed() };
 static mut acpi_sci_count: u32 = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_fixed_event_count: __SlateAlign16<[u32; 5]> = __SlateAlign16(unsafe { core::mem::zeroed() });
+static mut acpi_fixed_event_count: __SlateAlign16<[u32; 5]> = __SlateAlign16(
+    unsafe { core::mem::zeroed() },
+);
 
 #[unsafe(no_mangle)]
 static mut acpi_gbl_original_dbg_level: u32 = unsafe { core::mem::zeroed() };
@@ -3498,19 +3497,23 @@ static mut acpi_gbl_original_dbg_level: u32 = unsafe { core::mem::zeroed() };
 static mut acpi_gbl_original_dbg_layer: u32 = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut acpi_gbl_db_output_flags: u8 = 2;
+static mut acpi_gbl_db_output_flags: u8 = 0x02;
 
-static _acpi_module_name: [u8; 9] = [117, 116, 103, 108, 111, 98, 97, 108, 0];
+static _acpi_module_name: [u8; 9] = *b"utglobal\0";
 
 // Hex-to-ascii
 // Static global variable initialization.
 //
 // Various state name strings
 #[unsafe(no_mangle)]
-static acpi_gbl_lower_hex_digits: __SlateAlign16<[u8; 17]> = __SlateAlign16([48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8, 97u8, 98u8, 99u8, 100u8, 101u8, 102u8, 0u8]);
+static acpi_gbl_lower_hex_digits: __SlateAlign16<[u8; 17]> = __SlateAlign16(
+    *b"0123456789abcdef\0",
+);
 
 #[unsafe(no_mangle)]
-static acpi_gbl_upper_hex_digits: __SlateAlign16<[u8; 17]> = __SlateAlign16([48u8, 49u8, 50u8, 51u8, 52u8, 53u8, 54u8, 55u8, 56u8, 57u8, 65u8, 66u8, 67u8, 68u8, 69u8, 70u8, 0u8]);
+static acpi_gbl_upper_hex_digits: __SlateAlign16<[u8; 17]> = __SlateAlign16(
+    *b"0123456789ABCDEF\0",
+);
 
 // Event and Hardware globals
 // Namespace globals
@@ -3552,7 +3555,110 @@ static acpi_gbl_upper_hex_digits: __SlateAlign16<[u8; 17]> = __SlateAlign16([48u
 /// ACPI_BITREG_SLEEP_ENABLE
 /// ACPI_BITREG_ARB_DIS
 #[unsafe(no_mangle)]
-static mut acpi_gbl_bit_register_info: __SlateAlign16<[acpi_bit_register_info; 20]> = __SlateAlign16([acpi_bit_register_info { parent_register: 1u8, bit_position: 0u8, access_bit_mask: 1u16 }, acpi_bit_register_info { parent_register: 1u8, bit_position: 4u8, access_bit_mask: 16u16 }, acpi_bit_register_info { parent_register: 1u8, bit_position: 5u8, access_bit_mask: 32u16 }, acpi_bit_register_info { parent_register: 1u8, bit_position: 8u8, access_bit_mask: 256u16 }, acpi_bit_register_info { parent_register: 1u8, bit_position: 9u8, access_bit_mask: 512u16 }, acpi_bit_register_info { parent_register: 1u8, bit_position: 10u8, access_bit_mask: 1024u16 }, acpi_bit_register_info { parent_register: 1u8, bit_position: 15u8, access_bit_mask: 32768u16 }, acpi_bit_register_info { parent_register: 1u8, bit_position: 14u8, access_bit_mask: 16384u16 }, acpi_bit_register_info { parent_register: 2u8, bit_position: 0u8, access_bit_mask: 1u16 }, acpi_bit_register_info { parent_register: 2u8, bit_position: 5u8, access_bit_mask: 32u16 }, acpi_bit_register_info { parent_register: 2u8, bit_position: 8u8, access_bit_mask: 256u16 }, acpi_bit_register_info { parent_register: 2u8, bit_position: 9u8, access_bit_mask: 512u16 }, acpi_bit_register_info { parent_register: 2u8, bit_position: 10u8, access_bit_mask: 1024u16 }, acpi_bit_register_info { parent_register: 2u8, bit_position: 14u8, access_bit_mask: 16384u16 }, acpi_bit_register_info { parent_register: 3u8, bit_position: 0u8, access_bit_mask: 1u16 }, acpi_bit_register_info { parent_register: 3u8, bit_position: 1u8, access_bit_mask: 2u16 }, acpi_bit_register_info { parent_register: 3u8, bit_position: 2u8, access_bit_mask: 4u16 }, acpi_bit_register_info { parent_register: 3u8, bit_position: 10u8, access_bit_mask: 7168u16 }, acpi_bit_register_info { parent_register: 3u8, bit_position: 13u8, access_bit_mask: 8192u16 }, acpi_bit_register_info { parent_register: 4u8, bit_position: 0u8, access_bit_mask: 1u16 }]);
+static mut acpi_gbl_bit_register_info: __SlateAlign16<[acpi_bit_register_info; 20]> = __SlateAlign16(
+    [
+        acpi_bit_register_info {
+            parent_register: 0x01u8,
+            bit_position: 0x00u8,
+            access_bit_mask: 0x0001u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x01u8,
+            bit_position: 0x04u8,
+            access_bit_mask: 0x0010u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x01u8,
+            bit_position: 0x05u8,
+            access_bit_mask: 0x0020u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x01u8,
+            bit_position: 0x08u8,
+            access_bit_mask: 0x0100u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x01u8,
+            bit_position: 0x09u8,
+            access_bit_mask: 0x0200u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x01u8,
+            bit_position: 0x0au8,
+            access_bit_mask: 0x0400u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x01u8,
+            bit_position: 0x0fu8,
+            access_bit_mask: 32768u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x01u8,
+            bit_position: 0x0eu8,
+            access_bit_mask: 0x4000u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x02u8,
+            bit_position: 0x00u8,
+            access_bit_mask: 0x0001u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x02u8,
+            bit_position: 0x05u8,
+            access_bit_mask: 0x0020u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x02u8,
+            bit_position: 0x08u8,
+            access_bit_mask: 0x0100u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x02u8,
+            bit_position: 0x09u8,
+            access_bit_mask: 0x0200u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x02u8,
+            bit_position: 0x0au8,
+            access_bit_mask: 0x0400u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x02u8,
+            bit_position: 0x0eu8,
+            access_bit_mask: 0x4000u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x03u8,
+            bit_position: 0x00u8,
+            access_bit_mask: 0x0001u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x03u8,
+            bit_position: 0x01u8,
+            access_bit_mask: 0x0002u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x03u8,
+            bit_position: 0x02u8,
+            access_bit_mask: 0x0004u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x03u8,
+            bit_position: 0x0au8,
+            access_bit_mask: 0x1c00u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x03u8,
+            bit_position: 0x0du8,
+            access_bit_mask: 0x2000u16,
+        },
+        acpi_bit_register_info {
+            parent_register: 0x04u8,
+            bit_position: 0x00u8,
+            access_bit_mask: 0x0001u16,
+        },
+    ],
+);
 
 /// ACPI_EVENT_PMTIMER
 /// ACPI_EVENT_GLOBAL
@@ -3560,27 +3666,73 @@ static mut acpi_gbl_bit_register_info: __SlateAlign16<[acpi_bit_register_info; 2
 /// ACPI_EVENT_SLEEP_BUTTON
 /// ACPI_EVENT_RTC
 #[unsafe(no_mangle)]
-static mut acpi_gbl_fixed_event_info: __SlateAlign16<[acpi_fixed_event_info; 5]> = __SlateAlign16([acpi_fixed_event_info { status_register_id: 0u8, enable_register_id: 8u8, status_bit_mask: 1u16, enable_bit_mask: 1u16 }, acpi_fixed_event_info { status_register_id: 2u8, enable_register_id: 9u8, status_bit_mask: 32u16, enable_bit_mask: 32u16 }, acpi_fixed_event_info { status_register_id: 3u8, enable_register_id: 10u8, status_bit_mask: 256u16, enable_bit_mask: 256u16 }, acpi_fixed_event_info { status_register_id: 4u8, enable_register_id: 11u8, status_bit_mask: 512u16, enable_bit_mask: 512u16 }, acpi_fixed_event_info { status_register_id: 5u8, enable_register_id: 12u8, status_bit_mask: 1024u16, enable_bit_mask: 1024u16 }]);
+static mut acpi_gbl_fixed_event_info: __SlateAlign16<[acpi_fixed_event_info; 5]> = __SlateAlign16(
+    [
+        acpi_fixed_event_info {
+            status_register_id: 0x00u8,
+            enable_register_id: 0x08u8,
+            status_bit_mask: 0x0001u16,
+            enable_bit_mask: 0x0001u16,
+        },
+        acpi_fixed_event_info {
+            status_register_id: 0x02u8,
+            enable_register_id: 0x09u8,
+            status_bit_mask: 0x0020u16,
+            enable_bit_mask: 0x0020u16,
+        },
+        acpi_fixed_event_info {
+            status_register_id: 0x03u8,
+            enable_register_id: 0x0au8,
+            status_bit_mask: 0x0100u16,
+            enable_bit_mask: 0x0100u16,
+        },
+        acpi_fixed_event_info {
+            status_register_id: 0x04u8,
+            enable_register_id: 0x0bu8,
+            status_bit_mask: 0x0200u16,
+            enable_bit_mask: 0x0200u16,
+        },
+        acpi_fixed_event_info {
+            status_register_id: 0x05u8,
+            enable_register_id: 0x0cu8,
+            status_bit_mask: 0x0400u16,
+            enable_bit_mask: 0x0400u16,
+        },
+    ],
+);
 
 // Public globals
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_gbl_FADT_210: *mut () = (unsafe { core::ptr::addr_of_mut!(acpi_gbl_FADT) }) as *mut ();
+static mut __UNIQUE_ID_addressable_acpi_gbl_FADT_210: *mut () = core::ptr::addr_of_mut!(acpi_gbl_FADT)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_dbg_level_211: *mut () = (unsafe { core::ptr::addr_of_mut!(acpi_dbg_level) }) as *mut ();
+static mut __UNIQUE_ID_addressable_acpi_dbg_level_211: *mut () = core::ptr::addr_of_mut!(acpi_dbg_level)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_dbg_layer_212: *mut () = (unsafe { core::ptr::addr_of_mut!(acpi_dbg_layer) }) as *mut ();
+static mut __UNIQUE_ID_addressable_acpi_dbg_layer_212: *mut () = core::ptr::addr_of_mut!(acpi_dbg_layer)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_gpe_count_213: *mut () = (unsafe { core::ptr::addr_of_mut!(acpi_gpe_count) }) as *mut ();
+static mut __UNIQUE_ID_addressable_acpi_gpe_count_213: *mut () = core::ptr::addr_of_mut!(acpi_gpe_count)
+    as *mut ();
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_current_gpe_count_214: *mut () = (unsafe { core::ptr::addr_of_mut!(acpi_current_gpe_count) }) as *mut ();
+static mut __UNIQUE_ID_addressable_acpi_current_gpe_count_214: *mut () = core::ptr::addr_of_mut!(acpi_current_gpe_count)
+    as *mut ();
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_gbl_FADT: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dbg_level: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dbg_layer: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_gpe_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_current_gpe_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous", sym acpi_gbl_FADT, sym acpi_dbg_level, sym acpi_dbg_layer, sym acpi_gpe_count, sym acpi_current_gpe_count, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_gbl_FADT: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dbg_level: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_dbg_layer: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_gpe_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_current_gpe_count: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous",
+    sym acpi_gbl_FADT,
+    sym acpi_dbg_level,
+    sym acpi_dbg_layer,
+    sym acpi_gpe_count,
+    sym acpi_current_gpe_count,
+    options(att_syntax),
+);

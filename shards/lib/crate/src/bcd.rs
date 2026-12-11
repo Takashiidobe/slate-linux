@@ -296,22 +296,35 @@
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.bcd._bcd2bin")]
 extern "C" fn _bcd2bin(val: u8) -> u32 {
-((val as i32) & 15).wrapping_add(((val as i32) >> 4i32).wrapping_mul(10)) as u32
+    ((val as i32) & 0x0f).wrapping_add(((val as i32) >> 4i32).wrapping_mul(10)) as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__bcd2bin_0: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> u32>, *mut ()>(Some(_bcd2bin)) };
+static mut __UNIQUE_ID_addressable__bcd2bin_0: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> u32>, *mut ()>(
+        Some(_bcd2bin),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol__bcd2bin: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__bin2bcd: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym _bcd2bin, sym _bin2bcd, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol__bcd2bin: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol__bin2bcd: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym _bcd2bin,
+    sym _bin2bcd,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.bcd._bin2bcd")]
 extern "C" fn _bin2bcd(val: u32) -> u8 {
-let t: u32 = val.wrapping_mul(103) >> 10i32;
-(t << 4i32 | val.wrapping_sub(t.wrapping_mul(10))) as u8
+    let t: u32 = val.wrapping_mul(103) >> 10i32;
+    (t << 4i32 | val.wrapping_sub(t.wrapping_mul(10))) as u8
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable__bin2bcd_1: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u8>, *mut ()>(Some(_bin2bcd)) };
+static mut __UNIQUE_ID_addressable__bin2bcd_1: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> u8>, *mut ()>(
+        Some(_bin2bcd),
+    )
+};

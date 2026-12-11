@@ -119,16 +119,6 @@
 //! Prevent speculative execution past this barrier.
 //! const_*() definitions provide good compile-time optimizations when
 //! the passed arguments can be resolved at compile time.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! This counts to 15. Any more, it will return 16th argument.
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
@@ -533,7 +523,6 @@
 //! number of env pointers
 //! Generic info of form tag = "info"
 //! Generate SD flag indexes
-//! use value, which < 0K, to indicate an invalid/uninitialized temperature
 //! This macro is used to tag functions as "printf-like" because
 //! some compilers (like GCC) can catch printf format string problems.
 //! Value returned by acpi_os_get_thread_id. There is no standard "thread_id"
@@ -568,9 +557,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1126,43 +1112,6 @@
 // suspicious, but generally harmless related to the firmware.
 //
 // Use it for information or very low priority BIOS bugs.
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1380,11 +1329,8 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
-// No such device
-// Invalid argument
 // Text file busy
 // Invalid system call number
 // Value too large for defined data type
@@ -1403,57 +1349,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// strscpy - Copy a C-string into a sized buffer
-// @dst: Where to copy the string to
-// @src: Where to copy the string from
-// @...: Size of destination buffer (optional)
-//
-// Copy the source string @src, or as much of it as fits, into the
-// destination @dst buffer. The behavior is undefined if the string
-// buffers overlap. The destination @dst buffer is always NUL terminated,
-// unless it's zero-sized.
-//
-// The size argument @... is only required when @dst is not an array, or
-// when the copy needs to be smaller than sizeof(@dst).
-//
-// Preferred to strncpy() since it always returns a valid string, and
-// doesn't unnecessarily force the tail of the destination buffer to be
-// zero padded. If padding is desired please use strscpy_pad().
-//
-// Returns the number of characters copied in @dst (not including the
-// trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
-// truncated.
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1899,8 +1795,6 @@
 // buffered IO that drops the cache after reading or writing data
 // mask of flags supported by the kernel
 // Set the IDR flag and the IDR_FREE tag
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
 // Generate SD flag bits
 // Flexible array members are not allowed to be part of a union under
 // C99, but this is not for any technical reason. Work around the
@@ -1925,24 +1819,42 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! ACPI_COMPANION {
-($dev:expr) => {
-to_acpi_device_node!(unsafe { (*$dev).fwnode })
-};
+macro_rules! ABSOLUTE_ZERO_MILLICELSIUS {
+    () => {
+        273150i32.wrapping_neg()
+    };
 }
 
+macro_rules! ACPI_COMPANION {
+    ($dev:expr) => {
+        unsafe { to_acpi_device_node!((*$dev).fwnode) }
+    };
+}
+
+const ACPI_DEVICE_NOTIFY: i32 = 0x2i32;
+
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
+
+const ACPI_THERMAL_MAX_ACTIVE: i32 = 10i32;
+
+const ACPI_THERMAL_MODE_ACTIVE: i32 = 0x00i32;
+
+const ACPI_THERMAL_NOTIFY_CRITICAL: i32 = 0xf0i32;
+
+const ACPI_THERMAL_NOTIFY_HOT: i32 = 0xf1i32;
+
+const ACPI_THERMAL_NOTIFY_THRESHOLDS: i32 = 0x81i32;
 
 /// This exception is thrown out in two cases:
 /// 1.An invalid trip point becomes invalid or a valid trip point becomes invalid
@@ -1950,63 +1862,87 @@ macro_rules! ACPI_SUCCESS {
 /// 2.TODO: Devices listed in _PSL, _ALx, _TZD may change.
 ///   We need to re-bind the cooling devices of a thermal zone when this occurs.
 macro_rules! ACPI_THERMAL_TRIPS_EXCEPTION {
-($tz:expr, $str:expr) => {
-loop {
-unsafe { acpi_handle_printk(c"\x016".as_ptr() as *const u8, (*(*$tz).device).handle, c"ACPI thermal trip point %s changed\nPlease report to linux-acpi@vger.kernel.org\n".as_ptr() as *const u8, $str) };
-if true {
-break;
-}
-}
-};
+    ($tz:expr, $str:expr) => {
+        unsafe {
+            acpi_handle_info!(
+                (*(*$tz).device).handle,
+                c"ACPI thermal trip point %s changed\nPlease report to linux-acpi@vger.kernel.org\n"
+                    .as_ptr() as *mut u8,
+                $str
+            );
+        }
+    };
 }
 
+macro_rules! ACPI_THERMAL_TRIP_PASSIVE {
+    () => {
+        1i32.wrapping_neg()
+    };
+}
+
+macro_rules! AE_NOT_FOUND {
+    () => {
+        EXCEP_ENV!(0x0005i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const EINVAL: i32 = 22i32;
+
+const ENODEV: i32 = 19i32;
+
+const ENOMEM: i32 = 12i32;
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
 /// IS_ERR_VALUE - Detect an error pointer.
@@ -2014,73 +1950,171 @@ __is_defined!()
 ///
 /// Like IS_ERR(), but does not generate a compiler warning if result is unused.
 macro_rules! IS_ERR_VALUE {
-($x:expr) => {
-unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
-};
+    ($x:expr) => {
+        unlikely!(((($x) as *mut ()) as u64) >= (4095i32.wrapping_neg() as u64))
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+const MILLIDEGREE_PER_DECIDEGREE: i32 = 100i32;
+
+const MILLIDEGREE_PER_DEGREE: i32 = 1000i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
+}
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+/// use value, which < 0K, to indicate an invalid/uninitialized temperature
+macro_rules! THERMAL_TEMP_INVALID {
+    () => {
+        274000i32.wrapping_neg()
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
+
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
 }
 
-macro_rules! __WRITE_ONCE__2 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i32, $val) };
-if true {
-break;
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
 }
-};
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
-}
-};
+
+macro_rules! __WRITE_ONCE__2 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut i32, $val)
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2090,56 +2124,81 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__8 {
-() => {
-core::mem::size_of::<__SlateRecord_thermal_c_811>() as i32
-};
-}
-
-/// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
-macro_rules! __must_be_cstr__14 {
-() => {
-core::mem::size_of::<__SlateRecord_thermal_c_811_2>() as i32
-};
+macro_rules! __must_be_array__14 {
+    () => {
+        core::mem::size_of::<__SlateRecord_thermal_c_811>() as i32
+    };
 }
 
 /// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
-macro_rules! __must_be_cstr__38 {
-() => {
-core::mem::size_of::<__SlateRecord_thermal_c_811_3>() as i32
-};
+macro_rules! __must_be_cstr__24 {
+    () => {
+        core::mem::size_of::<__SlateRecord_thermal_c_811_3>() as i32
+    };
+}
+
+/// Require C Strings (i.e. NUL-terminated) lack the "nonstring" attribute.
+macro_rules! __must_be_cstr__29 {
+    () => {
+        core::mem::size_of::<__SlateRecord_thermal_c_811_2>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2152,33 +2211,101 @@ ____or!()
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! acpi_device_bid {
-($d:expr) => {
-unsafe { (*$d).pnp.bus_id.as_mut_ptr() as *mut u8 }
-};
+    ($d:expr) => {
+        unsafe { (*$d).pnp.bus_id.as_mut_ptr() }
+    };
+}
+
+macro_rules! acpi_handle_debug {
+    ($handle:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe {
+                acpi_handle_printk(
+                    c"\x017".as_ptr() as *const u8,
+                    $handle,
+                    ($fmt) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+        __v = 0;
+    };
+}
+
+macro_rules! acpi_handle_debug__2 {
+    ($handle:expr, $fmt:expr) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe {
+                acpi_handle_printk(
+                    c"\x017".as_ptr() as *const u8,
+                    $handle,
+                    ($fmt) as *const u8,
+                )
+            };
+        }
+        __v = 0;
+    };
+}
+
+macro_rules! acpi_handle_info {
+    ($handle:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            acpi_handle_printk(
+                c"\x016".as_ptr() as *const u8,
+                $handle,
+                ($fmt) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__2 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if 1i32 != 0i32
+                && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+                && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2191,34 +2318,19 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__45 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__53!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2228,143 +2340,403 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__51 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__49!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
+macro_rules! container_of__17 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__53!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__52 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__49!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
+}
+
+macro_rules! dev_info {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_printk_index_wrap__2!($dev, $fmt, $__VA_ARGS____0);
+    };
+}
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap__2 {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_info(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! devm_add_action_or_reset__2 {
+    ($dev:expr, $action:expr, $data:expr) => {
+        __devm_add_action_or_reset(
+            $dev,
+            $action,
+            ($data) as *mut (),
+            c"acpi_thermal_zone_unregister".as_ptr() as *const u8,
+        )
+    };
+}
+
+macro_rules! devm_add_action_or_reset__3 {
+    ($dev:expr, $action:expr, $data:expr) => {
+        __devm_add_action_or_reset(
+            $dev,
+            $action,
+            ($data) as *mut (),
+            c"acpi_thermal_zone_free".as_ptr() as *const u8,
+        )
+    };
 }
 
 macro_rules! flush_workqueue {
-($wq:expr) => {
-let _wq: *mut workqueue_struct = $wq;
-if (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_percpu_wq) }) && _wq == unsafe { system_percpu_wq } || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_highpri_wq) }) && _wq == unsafe { system_highpri_wq } || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_long_wq) }) && _wq == unsafe { system_long_wq } || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_dfl_long_wq) }) && _wq == unsafe { system_dfl_long_wq } || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_dfl_wq) }) && _wq == unsafe { system_dfl_wq } || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_freezable_wq) }) && _wq == unsafe { system_freezable_wq } || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_power_efficient_wq) }) && _wq == unsafe { system_power_efficient_wq } || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_freezable_power_efficient_wq) }) && _wq == unsafe { system_freezable_power_efficient_wq } {
-unsafe { __warn_flushing_systemwide_wq() };
-}
-unsafe { __flush_workqueue(_wq) };
-};
+    ($wq:expr) => {
+        let _wq: *mut workqueue_struct = $wq;
+        if (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_percpu_wq) })
+            && _wq == unsafe { system_percpu_wq }
+            || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_highpri_wq) })
+                && _wq == unsafe { system_highpri_wq }
+            || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_long_wq) })
+                && _wq == unsafe { system_long_wq }
+            || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_dfl_long_wq) })
+                && _wq == unsafe { system_dfl_long_wq }
+            || (unsafe { __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_dfl_wq) })
+                && _wq == unsafe { system_dfl_wq }
+            || (unsafe {
+                __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_freezable_wq)
+            }) && _wq == unsafe { system_freezable_wq }
+            || (unsafe {
+                __slate_intrinsic_1cfe0293d0a2af8d(_wq == system_power_efficient_wq)
+            }) && _wq == unsafe { system_power_efficient_wq }
+            || (unsafe {
+                __slate_intrinsic_1cfe0293d0a2af8d(
+                    _wq == system_freezable_power_efficient_wq,
+                )
+            }) && _wq == unsafe { system_freezable_power_efficient_wq } {
+            unsafe { __warn_flushing_systemwide_wq() };
+        }
+        unsafe { __flush_workqueue(_wq) };
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
-macro_rules! offsetof__2 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, fwnode) as u64
-};
+macro_rules! offsetof {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, fwnode) as u64
+    };
 }
 
 macro_rules! offsetof__49 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, thermal_check_work) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, thermal_check_work) as u64
+    };
 }
 
 macro_rules! offsetof__53 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, trip) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, trip) as u64
+    };
 }
 
 /// use a macro to avoid include chaining to get THIS_MODULE
 macro_rules! platform_driver_register__4 {
-($drv:expr) => {
-unsafe { __platform_driver_register($drv, core::ptr::null_mut::<module>(), c"thermal".as_ptr() as *const u8) }
-};
+    ($drv:expr) => {
+        unsafe {
+            __platform_driver_register(
+                $drv,
+                core::ptr::null_mut::<module>(),
+                c"thermal".as_ptr() as *const u8,
+            )
+        }
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
+/// strscpy - Copy a C-string into a sized buffer
+/// @dst: Where to copy the string to
+/// @src: Where to copy the string from
+/// @...: Size of destination buffer (optional)
+///
+/// Copy the source string @src, or as much of it as fits, into the
+/// destination @dst buffer. The behavior is undefined if the string
+/// buffers overlap. The destination @dst buffer is always NUL terminated,
+/// unless it's zero-sized.
+///
+/// The size argument @... is only required when @dst is not an array, or
+/// when the copy needs to be smaller than sizeof(@dst).
+///
+/// Preferred to strncpy() since it always returns a valid string, and
+/// doesn't unnecessarily force the tail of the destination buffer to be
+/// zero padded. If padding is desired please use strscpy_pad().
+///
+/// Returns the number of characters copied in @dst (not including the
+/// trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
+/// truncated.
+macro_rules! strscpy__20 {
+    ($dst:expr, $src:expr) => {
+        unsafe {
+            sized_strscpy(
+                $dst,
+                ($src) as *const u8,
+                (core::mem::size_of::<[u8; 8]>() as u64)
+                    .wrapping_add(__must_be_array__14!() as u64)
+                    .wrapping_add(__must_be_cstr__29!() as u64)
+                    .wrapping_add(__must_be_cstr__24!() as u64),
+            )
+        };
+    };
 }
 
 macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__2!($nr, $addr)
+    };
 }
 
 macro_rules! to_acpi_device_node {
-($__fwnode:expr) => {
-{
-let mut __v: *mut acpi_device;
-let __v2: *mut fwnode_handle = $__fwnode;
-let __v3: *mut acpi_device = if unsafe { is_acpi_device_node(__v2 as *const fwnode_handle) } {
-let mut __v4: *mut acpi_device;
-__v4 = ((unsafe { (__v2 as *const u8).wrapping_offset(-(offsetof__2!(acpi_device) as isize)) }) as *mut ()) as *mut acpi_device;
-__v4
-} else {
-core::ptr::null_mut::<acpi_device>()
-};
-__v = __v3;
-__v
-}
-};
+    ($__fwnode:expr) => {
+        {
+            let mut __v: *mut acpi_device;
+            let __to_acpi_device_node_fwnode: *mut fwnode_handle = $__fwnode;
+            let __v3: *mut acpi_device = if unsafe {
+                is_acpi_device_node(__to_acpi_device_node_fwnode as *const fwnode_handle)
+            } {
+                let mut __v2: *mut acpi_device;
+                __v2 = unsafe {
+                    (((__to_acpi_device_node_fwnode as *mut ()) as *const u8)
+                        .wrapping_offset(-(offsetof!(acpi_device) as isize)) as *mut ())
+                        as *mut acpi_device
+                };
+                __v2
+            } else {
+                core::ptr::null_mut::<acpi_device>()
+            };
+            __v = __v3;
+            __v
+        }
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// work_pending - Find out whether a work item is currently pending
 /// @work: The work item in question
 macro_rules! work_pending {
-($work:expr) => {
-test_bit!(0i32, (unsafe { core::ptr::addr_of_mut!((*$work).data) }) as *mut u64)
-};
+    ($work:expr) => {
+        unsafe {
+            test_bit!(
+                WORK_STRUCT_PENDING_BIT as i32,
+                core::ptr::addr_of_mut!((*$work).data) as *mut u64
+            )
+        }
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut system_percpu_wq: *mut workqueue_struct;
     static mut system_highpri_wq: *mut workqueue_struct;
     static mut system_long_wq: *mut workqueue_struct;
@@ -2375,7 +2747,7 @@ unsafe extern "C" {
     static mut system_dfl_long_wq: *mut workqueue_struct;
     static mut sighand_cachep: *mut kmem_cache;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
-    static mut param_ops_int: kernel_param_ops;
+    static param_ops_int: kernel_param_ops;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn _printk(arg0: *const u8, ...) -> i32;
     fn __compiletime_assert_5();
@@ -2389,9 +2761,18 @@ unsafe extern "C" {
     fn mutex_unlock(arg0: *mut mutex);
     fn refcount_warn_saturate(arg0: *mut refcount_struct, arg1: u32);
     fn refcount_dec_not_one(arg0: *mut refcount_struct) -> bool;
-    fn alloc_workqueue_noprof(arg0: *const u8, arg1: u32, arg2: i32, ...) -> *mut workqueue_struct;
+    fn alloc_workqueue_noprof(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: i32,
+        ...
+    ) -> *mut workqueue_struct;
     fn destroy_workqueue(arg0: *mut workqueue_struct);
-    fn queue_work_on(arg0: i32, arg1: *mut workqueue_struct, arg2: *mut work_struct) -> bool;
+    fn queue_work_on(
+        arg0: i32,
+        arg1: *mut workqueue_struct,
+        arg2: *mut work_struct,
+    ) -> bool;
     fn __flush_workqueue(arg0: *mut workqueue_struct);
     fn __warn_flushing_systemwide_wq();
     fn hrtimer_start_range_ns(arg0: *mut hrtimer, arg1: i64, arg2: u64, arg3: u32);
@@ -2407,13 +2788,44 @@ unsafe extern "C" {
     fn sysfs_remove_link(arg0: *mut kobject, arg1: *const u8);
     fn dmi_check_system(arg0: *const dmi_system_id) -> i32;
     fn _dev_info(arg0: *const device, arg1: *const u8, ...);
-    fn __devm_add_action(arg0: *mut device, arg1: Option<unsafe extern "C" fn(*mut ())>, arg2: *mut (), arg3: *const u8) -> i32;
-    fn __platform_driver_register(arg0: *mut platform_driver, arg1: *mut module, arg2: *const u8) -> i32;
+    fn __devm_add_action(
+        arg0: *mut device,
+        arg1: Option<unsafe extern "C" fn(*mut ())>,
+        arg2: *mut (),
+        arg3: *const u8,
+    ) -> i32;
+    fn __platform_driver_register(
+        arg0: *mut platform_driver,
+        arg1: *mut module,
+        arg2: *const u8,
+    ) -> i32;
     fn platform_driver_unregister(arg0: *mut platform_driver);
-    fn thermal_zone_for_each_trip(arg0: *mut thermal_zone_device, arg1: Option<unsafe extern "C" fn(*mut thermal_trip, *mut ()) -> i32>, arg2: *mut ()) -> i32;
-    fn thermal_zone_set_trip_temp(arg0: *mut thermal_zone_device, arg1: *mut thermal_trip, arg2: i32);
-    fn thermal_zone_device_register_with_trips(arg0: *const u8, arg1: *const thermal_trip, arg2: i32, arg3: *mut (), arg4: *const thermal_zone_device_ops, arg5: *const thermal_zone_params, arg6: u32, arg7: u32) -> *mut thermal_zone_device;
-    fn thermal_tripless_zone_device_register(arg0: *const u8, arg1: *mut (), arg2: *const thermal_zone_device_ops, arg3: *const thermal_zone_params) -> *mut thermal_zone_device;
+    fn thermal_zone_for_each_trip(
+        arg0: *mut thermal_zone_device,
+        arg1: Option<unsafe extern "C" fn(*mut thermal_trip, *mut ()) -> i32>,
+        arg2: *mut (),
+    ) -> i32;
+    fn thermal_zone_set_trip_temp(
+        arg0: *mut thermal_zone_device,
+        arg1: *mut thermal_trip,
+        arg2: i32,
+    );
+    fn thermal_zone_device_register_with_trips(
+        arg0: *const u8,
+        arg1: *const thermal_trip,
+        arg2: i32,
+        arg3: *mut (),
+        arg4: *const thermal_zone_device_ops,
+        arg5: *const thermal_zone_params,
+        arg6: u32,
+        arg7: u32,
+    ) -> *mut thermal_zone_device;
+    fn thermal_tripless_zone_device_register(
+        arg0: *const u8,
+        arg1: *mut (),
+        arg2: *const thermal_zone_device_ops,
+        arg3: *const thermal_zone_params,
+    ) -> *mut thermal_zone_device;
     fn thermal_zone_device_unregister(arg0: *mut thermal_zone_device);
     fn thermal_zone_device_priv(arg0: *mut thermal_zone_device) -> *mut ();
     fn thermal_zone_device_id(arg0: *mut thermal_zone_device) -> i32;
@@ -2422,15 +2834,41 @@ unsafe extern "C" {
     fn thermal_zone_device_enable(arg0: *mut thermal_zone_device) -> i32;
     fn thermal_zone_device_disable(arg0: *mut thermal_zone_device) -> i32;
     fn thermal_zone_device_critical(arg0: *mut thermal_zone_device);
-    fn acpi_evaluate_integer(arg0: *mut (), arg1: *mut u8, arg2: *mut acpi_object_list, arg3: *mut u64) -> u32;
-    fn acpi_evaluate_reference(arg0: *mut (), arg1: *mut u8, arg2: *mut acpi_object_list, arg3: *mut acpi_handle_list) -> bool;
-    fn acpi_handle_list_equal(arg0: *mut acpi_handle_list, arg1: *mut acpi_handle_list) -> bool;
-    fn acpi_handle_list_replace(arg0: *mut acpi_handle_list, arg1: *mut acpi_handle_list);
+    fn acpi_evaluate_integer(
+        arg0: *mut (),
+        arg1: *mut u8,
+        arg2: *mut acpi_object_list,
+        arg3: *mut u64,
+    ) -> u32;
+    fn acpi_evaluate_reference(
+        arg0: *mut (),
+        arg1: *mut u8,
+        arg2: *mut acpi_object_list,
+        arg3: *mut acpi_handle_list,
+    ) -> bool;
+    fn acpi_handle_list_equal(
+        arg0: *mut acpi_handle_list,
+        arg1: *mut acpi_handle_list,
+    ) -> bool;
+    fn acpi_handle_list_replace(
+        arg0: *mut acpi_handle_list,
+        arg1: *mut acpi_handle_list,
+    );
     fn acpi_handle_list_free(arg0: *mut acpi_handle_list);
     fn acpi_execute_simple_method(arg0: *mut (), arg1: *mut u8, arg2: u64) -> u32;
     fn is_acpi_device_node(arg0: *const fwnode_handle) -> bool;
-    fn acpi_bus_generate_netlink_event(arg0: *const u8, arg1: *const u8, arg2: u8, arg3: i32) -> i32;
-    fn devm_acpi_install_notify_handler(arg0: *mut device, arg1: u32, arg2: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>, arg3: *mut ()) -> i32;
+    fn acpi_bus_generate_netlink_event(
+        arg0: *const u8,
+        arg1: *const u8,
+        arg2: u8,
+        arg3: i32,
+    ) -> i32;
+    fn devm_acpi_install_notify_handler(
+        arg0: *mut device,
+        arg1: u32,
+        arg2: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
+        arg3: *mut (),
+    ) -> i32;
     fn acpi_fetch_acpi_dev(arg0: *mut ()) -> *mut acpi_device;
     fn acpi_handle_printk(arg0: *const u8, arg1: *mut (), arg2: *const u8, ...);
     fn acpi_active_trip_temp(arg0: *mut acpi_device, arg1: i32, arg2: *mut i32) -> i32;
@@ -2450,17 +2888,15 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2469,13 +2905,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2484,7 +2918,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2492,24 +2925,21 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2634,7 +3064,7 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -2657,37 +3087,34 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2696,32 +3123,28 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2739,22 +3162,21 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
+
+impl lock_class_key {
+    const ZERO: Self = Self {};
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2762,26 +3184,23 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2793,45 +3212,54 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -2844,58 +3272,61 @@ __v0 != 0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}", const 2 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}",
+                    const 2i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2906,41 +3337,32 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_5() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_6() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_5() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).next, list);
+    }
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_6() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).prev, list);
+    }
 }
 
 // list_entry - get the struct for this entry
@@ -2974,7 +3396,6 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
@@ -2982,77 +3403,87 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_34() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_34() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 // was written to (raised by CPU)
@@ -3075,20 +3506,16 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
 
-
 // No need to mask any bits for !PAE
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3098,15 +3525,14 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits104U0,
 }
 
-
 #[inline(always)]
 fn PTR_ERR(ptr: *const ()) -> i64 {
-ptr as i64
+    ptr as i64
 }
 
 #[inline(always)]
 fn IS_ERR(ptr: *const ()) -> bool {
-IS_ERR_VALUE!(ptr as u64) != 0
+    IS_ERR_VALUE!(ptr as u64) != 0
 }
 
 #[repr(C)]
@@ -3117,14 +3543,12 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3134,16 +3558,15 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits109U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[inline(always)]
-fn arch_atomic_set(v: *mut __SlateRecord_types_h_190, i: i32) {
-__WRITE_ONCE__2!((*v).counter, i);
+fn arch_atomic_set(v: *mut __SlateRecord_types_h_188, i: i32) {
+    unsafe {
+        __WRITE_ONCE__2!((*v).counter, i);
+    }
 }
 
 #[repr(C)]
@@ -3153,7 +3576,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3166,7 +3588,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3176,14 +3597,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3194,67 +3613,85 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[inline(always)]
-fn arch_atomic_fetch_add(mut __ret: i32, mut v: *mut __SlateRecord_types_h_190) -> i32 {
-let mut __v0: i32;
-match (const { core::mem::size_of::<i32>() }) as u64 {
-1 => {
-unsafe {
-let __t0: u32;
-core::arch::asm!("lock xaddb {0:l}, ({1:r})", inlateout(reg) __ret as u32 => __t0, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-}
-2 => {
-unsafe {
-let __t1: u32;
-core::arch::asm!("lock xaddw {0:x}, ({1:r})", inlateout(reg) __ret as u32 => __t1, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t1 as u32) };
-}
-}
-4 => {
-unsafe {
-let __t2: u32;
-core::arch::asm!("lock xaddl {0:e}, ({1:r})", inlateout(reg) __ret as u32 => __t2, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t2 as u32) };
-}
-}
-8 => {
-unsafe {
-let __t3: u32;
-core::arch::asm!("lock xaddq {0:r}, ({1:r})", inlateout(reg) __ret as u32 => __t3, in(reg) core::ptr::addr_of_mut!((*v).counter), options(nostack, att_syntax));
-__ret = unsafe { core::mem::transmute::<u32, i32>(__t3 as u32) };
-}
-}
-_ => {
-unsafe { __xadd_wrong_size() };
-}
-}
-__v0 = __ret;
-__v0
-}
-
-#[inline(always)]
-fn raw_atomic_set(v: *mut __SlateRecord_types_h_190, i: i32) {
-arch_atomic_set(v, i);
-}
-
-#[inline(always)]
-fn raw_atomic_fetch_add_relaxed(i: i32, v: *mut __SlateRecord_types_h_190) -> i32 {
-arch_atomic_fetch_add(i, v)
-}
-
-#[inline(always)]
-fn atomic_set(v: *mut __SlateRecord_types_h_190, i: i32) {
-instrument_atomic_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_set(v, i);
+fn arch_atomic_fetch_add(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    let mut __v0: i32;
+    let mut __ret: i32 = i;
+    match (const { core::mem::size_of::<i32>() }) as u64 {
+        1 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddb {0:l}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddw {0:x}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddl {0:e}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            unsafe {
+                core::arch::asm!(
+                    "lock xaddq {0:r}, ({1:r})",
+                    inlateout(reg) __ret => __ret,
+                    in(reg) core::ptr::addr_of_mut!((*v).counter),
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __xadd_wrong_size() };
+        }
+    }
+    __v0 = __ret;
+    __v0
 }
 
 #[inline(always)]
-fn atomic_fetch_add_relaxed(i: i32, v: *mut __SlateRecord_types_h_190) -> i32 {
-instrument_atomic_read_write(v as *const (), core::mem::size_of::<__SlateRecord_types_h_190>() as u64);
-raw_atomic_fetch_add_relaxed(i, v)
+fn raw_atomic_set(v: *mut __SlateRecord_types_h_188, i: i32) {
+    arch_atomic_set(v, i);
+}
+
+#[inline(always)]
+fn raw_atomic_fetch_add_relaxed(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    arch_atomic_fetch_add(i, v)
+}
+
+#[inline(always)]
+fn atomic_set(v: *mut __SlateRecord_types_h_188, i: i32) {
+    instrument_atomic_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_set(v, i);
+}
+
+#[inline(always)]
+fn atomic_fetch_add_relaxed(i: i32, v: *mut __SlateRecord_types_h_188) -> i32 {
+    instrument_atomic_read_write(
+        v as *const (),
+        core::mem::size_of::<__SlateRecord_types_h_188>() as u64,
+    );
+    raw_atomic_fetch_add_relaxed(i, v)
 }
 
 #[repr(C)]
@@ -3263,13 +3700,11 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -3282,12 +3717,9 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3312,18 +3744,13 @@ struct thread_struct {
     pkru: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3335,26 +3762,21 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3365,7 +3787,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -3374,18 +3795,13 @@ struct restart_block {
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3396,7 +3812,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3405,7 +3820,6 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag {
@@ -3413,17 +3827,15 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3431,23 +3843,20 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3460,12 +3869,9 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3475,10 +3881,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3488,19 +3893,15 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3509,20 +3910,17 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3532,7 +3930,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -3541,14 +3938,12 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3559,7 +3954,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3567,7 +3961,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3579,14 +3972,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3598,7 +3989,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -3607,14 +3997,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3624,14 +4012,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3641,7 +4027,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -3650,29 +4035,24 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3681,13 +4061,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3695,7 +4073,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3711,7 +4088,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -3721,22 +4097,19 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3745,13 +4118,11 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3759,7 +4130,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3773,33 +4143,26 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3807,7 +4170,6 @@ union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3818,14 +4180,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3835,14 +4195,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3851,16 +4209,14 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3869,7 +4225,6 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
@@ -3877,13 +4232,11 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3894,14 +4247,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3911,7 +4262,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -3919,7 +4269,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3933,14 +4282,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3950,7 +4297,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -3958,7 +4304,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3968,15 +4313,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3985,55 +4328,39 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4042,66 +4369,45 @@ struct rseq_ids {
     node_id: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4113,12 +4419,9 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seq_file {
-}
-
+struct seq_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4128,31 +4431,23 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4171,20 +4466,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4193,20 +4485,17 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4216,12 +4505,9 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4229,7 +4515,6 @@ union unwind_task_id {
     __slate_anon_0: __SlateRecord_unwind_deferred_types_h_28,
     id: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4240,16 +4525,14 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -4300,7 +4583,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -4313,7 +4595,6 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4321,12 +4602,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4334,7 +4612,6 @@ struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4349,7 +4626,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4380,7 +4656,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4413,30 +4688,21 @@ struct sched_entity {
     avg: sched_avg,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4450,12 +4716,9 @@ struct sched_rt_entity {
     back: *mut sched_rt_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4477,12 +4740,9 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4491,12 +4751,9 @@ union rcu_special {
     s: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -4506,19 +4763,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4637,16 +4890,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4730,7 +4983,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // I am an IDLE thread
 // Allocating memory to free memory. See memalloc_noreclaim_save()
 // Kernel thread cloned from userspace thread
@@ -4755,7 +5007,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -4770,13 +5021,11 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4785,12 +5034,9 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4804,8 +5050,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -4824,12 +5070,9 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4838,37 +5081,39 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 fn __mutex_init(lock: *mut mutex, name: *const u8, key: *mut lock_class_key) {
-unsafe { mutex_init_generic(lock) };
+    unsafe { mutex_init_generic(lock) };
 }
 
 fn refcount_set(r: *mut refcount_struct, n: i32) {
-atomic_set(unsafe { core::ptr::addr_of_mut!((*r).refs) }, n);
+    atomic_set(unsafe { core::ptr::addr_of_mut!((*r).refs) }, n);
 }
 
-fn __refcount_add(i: i32, r: *mut refcount_struct, oldp: *mut i32) {
-let old: i32 = atomic_fetch_add_relaxed(i, unsafe { core::ptr::addr_of_mut!((*r).refs) });
-if !oldp.is_null() {
-unsafe {
-*oldp = old;
-}
-}
-if unlikely!(old == 0) != 0 {
-unsafe { refcount_warn_saturate(r, 2u32) };
-} else {
-if unlikely!(old < 0 || old.wrapping_add(i) < 0) != 0 {
-unsafe { refcount_warn_saturate(r, 1u32) };
-}
-}
+fn __refcount_add(i: i32, r: *mut refcount_struct, oldp: Option<&mut i32>) {
+    let mut oldp = oldp;
+    let old: i32 = atomic_fetch_add_relaxed(
+        i,
+        unsafe { core::ptr::addr_of_mut!((*r).refs) },
+    );
+    if let Some(oldp) = oldp.as_deref_mut() {
+        *oldp = old;
+    }
+    if unlikely!(!(old != 0)) != 0 {
+        unsafe { refcount_warn_saturate(r, REFCOUNT_ADD_UAF) };
+    } else {
+        if unlikely!(old < 0 || old.wrapping_add(i) < 0) != 0 {
+            unsafe { refcount_warn_saturate(r, REFCOUNT_ADD_OVF) };
+        }
+    }
 }
 
-fn __refcount_inc(r: *mut refcount_struct, oldp: *mut i32) {
-__refcount_add(1i32, r, oldp);
+fn __refcount_inc(r: *mut refcount_struct, oldp: Option<&mut i32>) {
+    let mut oldp = oldp;
+    __refcount_add(1i32, r, oldp.as_deref_mut());
 }
 
 fn refcount_inc(r: *mut refcount_struct) {
-__refcount_inc(r, core::ptr::null_mut::<i32>());
+    __refcount_inc(r, None);
 }
 
 #[repr(C)]
@@ -4877,12 +5122,9 @@ struct kref {
     refcount: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4890,7 +5132,6 @@ struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -5017,7 +5258,6 @@ union __SlateRecord_uprobes_h_31 {
     ixol: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_38 {
@@ -5025,7 +5265,6 @@ union __SlateRecord_uprobes_h_38 {
     defparam: __SlateRecord_uprobes_h_44,
     push: __SlateRecord_uprobes_h_48,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5035,7 +5274,6 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
@@ -5043,14 +5281,12 @@ struct __SlateRecord_uprobes_h_44 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_48 {
     reg_offset: u8,
     ilen: u8,
 }
-
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -5063,17 +5299,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5082,14 +5316,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5098,14 +5330,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5114,12 +5344,9 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
@@ -5127,7 +5354,7 @@ struct xol_area {
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -5139,18 +5366,14 @@ struct delayed_work {
     cpu: i32,
 }
 
-
-fn __init_work(work: *mut work_struct, onstack: i32) {
-}
+fn __init_work(work: *mut work_struct, onstack: i32) {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 fn queue_work(wq: *mut workqueue_struct, work: *mut work_struct) -> bool {
-unsafe { queue_work_on(64i32, wq, work) }
+    unsafe { queue_work_on(WORK_CPU_UNBOUND as i32, wq, work) }
 }
 
 #[repr(C)]
@@ -5164,20 +5387,16 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5189,7 +5408,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5198,7 +5416,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5209,14 +5426,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5225,22 +5440,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5249,14 +5460,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5280,7 +5489,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_406 {
@@ -5288,19 +5496,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5310,7 +5516,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -5318,12 +5523,9 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pagemap {
-}
-
+struct dev_pagemap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5332,15 +5534,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5349,17 +5549,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5368,18 +5566,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5388,14 +5584,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5405,14 +5599,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5425,7 +5617,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -5437,7 +5628,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5460,14 +5650,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5479,7 +5668,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe {
@@ -5489,7 +5677,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -5497,7 +5684,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5508,14 +5694,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5526,7 +5710,6 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -5534,7 +5717,6 @@ struct arch_uprobe_task {
     saved_trap_nr: u32,
     saved_tf: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5544,12 +5726,9 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_operations_struct {
-}
-
+struct vm_operations_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5558,7 +5737,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -5566,20 +5744,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5587,7 +5761,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5605,18 +5778,13 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5629,11 +5797,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -5645,7 +5813,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -5666,47 +5834,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5714,7 +5875,6 @@ struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5731,19 +5891,15 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5754,18 +5910,15 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -5773,20 +5926,18 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5795,14 +5946,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5815,22 +5964,18 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_vec {
-}
-
+struct bio_vec {}
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5840,19 +5985,15 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5863,19 +6004,15 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5884,7 +6021,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5895,21 +6031,17 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits390U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5920,13 +6052,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5943,7 +6074,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -5953,21 +6084,17 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5976,12 +6103,9 @@ struct mm_struct {
     flexible_array: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5989,12 +6113,9 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6003,14 +6124,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6019,14 +6138,12 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
     desc_len: u16,
     desc: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6039,7 +6156,6 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct shrink_control {
@@ -6050,7 +6166,6 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -6058,12 +6173,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6072,14 +6184,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6091,7 +6201,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -6099,14 +6208,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6121,9 +6228,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6132,12 +6238,9 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6146,7 +6249,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -6159,7 +6261,6 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru_one {
@@ -6168,21 +6269,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6191,13 +6289,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -6209,31 +6305,23 @@ struct exception_table_entry {
     data: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6242,7 +6330,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -6250,7 +6337,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6262,14 +6348,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6279,15 +6363,13 @@ struct key_restriction {
     keytype: *mut key_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6300,8 +6382,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -6312,42 +6394,39 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -6367,7 +6446,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -6378,7 +6456,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6394,24 +6471,26 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -6422,7 +6501,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6436,18 +6514,13 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct backing_dev_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backing_dev_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct block_device {
-}
-
+struct block_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6456,76 +6529,55 @@ struct cpu_itimer {
     incr: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct writeback_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct writeback_control {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6534,14 +6586,12 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
     lock_count: u64,
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6550,21 +6600,19 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -6579,7 +6627,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits265U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -6629,14 +6677,12 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
     __slate_anon_0: __SlateRecord_dcache_h_51,
     hash_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6645,28 +6691,28 @@ struct __SlateRecord_dcache_h_51 {
     len: u32,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_361() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_361() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6674,7 +6720,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6685,16 +6730,13 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6705,7 +6747,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -6713,16 +6754,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6731,18 +6770,13 @@ struct kqid {
     r#type: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6758,7 +6792,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -6773,36 +6806,25 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6813,7 +6835,7 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
@@ -6821,34 +6843,27 @@ struct dquot {
     dq_dqb: mem_dqblk,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6863,12 +6878,9 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6881,11 +6893,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6908,14 +6919,12 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_790 {
     i_nlink: u32,
     __i_nlink: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6924,7 +6933,6 @@ union __SlateRecord_fs_h_834 {
     i_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_846 {
@@ -6932,12 +6940,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6945,7 +6950,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6956,12 +6960,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6978,14 +6979,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6994,14 +6993,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7012,18 +7009,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7038,12 +7030,9 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7061,7 +7050,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -7070,7 +7058,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7082,24 +7069,17 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ns_common {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ns_common {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7111,12 +7091,9 @@ struct sb_writers {
     rw_sem: [percpu_rw_semaphore; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7151,7 +7128,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -7172,7 +7148,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -7193,7 +7169,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -7202,7 +7178,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -7223,7 +7199,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -7234,14 +7209,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7251,7 +7224,6 @@ union __SlateRecord_kernfs_h_221 {
     attr: kernfs_elem_attr,
 }
 
-
 // 192 bytes
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7259,7 +7231,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7282,7 +7253,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -7303,14 +7273,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7319,14 +7287,12 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
     is_visible: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, i32) -> u16>,
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7335,15 +7301,13 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7354,36 +7318,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_386() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_386() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -7391,9 +7354,7 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -7401,28 +7362,40 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[repr(C)]
@@ -7433,122 +7406,122 @@ union __SlateRecord_moduleparam_h_89 {
     arr: *const kparam_array,
 }
 
-
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_392() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}", const 393 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_392() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}",
+                const 393i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -7561,15 +7534,14 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -7596,7 +7568,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7611,12 +7582,9 @@ struct kiocb {
     ki_waitq: *mut wait_page_queue,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7641,7 +7609,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -7649,7 +7616,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -7660,13 +7627,11 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7676,8 +7641,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -7708,12 +7673,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -7724,36 +7689,25 @@ struct inode {
     i_private: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
@@ -7764,11 +7718,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7781,7 +7734,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7804,9 +7756,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -7823,7 +7774,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7864,12 +7814,9 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
@@ -7902,7 +7849,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -7937,12 +7883,9 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7951,13 +7894,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7966,7 +7907,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7990,7 +7930,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -8002,7 +7941,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_dir {
@@ -8012,13 +7950,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8029,12 +7965,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -8049,19 +7984,15 @@ struct kernfs_node {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8079,7 +8010,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits605U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8099,30 +8029,21 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8135,14 +8056,12 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8154,7 +8073,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8169,7 +8087,6 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -8177,18 +8094,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8197,16 +8109,13 @@ struct sysfs_ops {
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
 
-
 // Permissions on a sysfs file: you didn't miss the 0 prefix did you?
 // USER_READABLE >= GROUP_READABLE >= OTHER_READABLE
 // USER_WRITABLE >= GROUP_WRITABLE
 // OTHER_WRITABLE?  Generally considered a bad idea.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mfd_cell {
-}
-
+struct mfd_cell {}
 
 // buffer for the variables
 #[repr(C)]
@@ -8222,9 +8131,8 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits549U0,
 }
 
-
 fn kobject_name(kobj: *const kobject) -> *const u8 {
-unsafe { (*kobj).name }
+    unsafe { (*kobj).name }
 }
 
 #[repr(C)]
@@ -8235,9 +8143,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8249,7 +8156,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -8257,7 +8163,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8267,7 +8172,6 @@ struct kset {
     kobj: kobject,
     uevent_ops: *const kset_uevent_ops,
 }
-
 
 // One for each parameter, describing how to use it.  Some files do
 // multiple of these per line, so can't just use MODULE_INFO.
@@ -8279,7 +8183,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8293,14 +8196,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_property_h_397 {
     pointer: *const (),
     value: __SlateRecord_property_h_399,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8312,7 +8213,6 @@ union __SlateRecord_property_h_399 {
     str: [*const u8; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
@@ -8320,12 +8220,9 @@ struct kparam_string {
     string: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct thermal_zone_device {
-}
-
+struct thermal_zone_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8336,7 +8233,6 @@ struct kparam_array {
     ops: *const kernel_param_ops,
     elem: *mut (),
 }
-
 
 // module_param - typesafe helper for a module/cmdline parameter
 // @name: the variable to alter, and exposed parameter name.
@@ -8388,14 +8284,12 @@ struct latch_tree_node {
     node: [rb_node; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8405,7 +8299,6 @@ struct mod_arch_specific {
     orc_unwind: *mut orc_entry,
     its_pages: its_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8417,7 +8310,6 @@ struct module_kobject {
     kobj_completion: *mut completion,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_attribute {
@@ -8428,7 +8320,6 @@ struct module_attribute {
     test: Option<unsafe extern "C" fn(*mut module) -> i32>,
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
-
 
 // module_init() - driver initialization entry point
 // @x: function to be run at kernel boot time or module insertion
@@ -8500,14 +8391,12 @@ struct mod_tree_node {
     node: latch_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_910 {
     r#type: u32,
     value: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8517,7 +8406,6 @@ struct __SlateRecord_actypes_h_915 {
     pointer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_921 {
@@ -8525,7 +8413,6 @@ struct __SlateRecord_actypes_h_921 {
     length: u32,
     pointer: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8535,7 +8422,6 @@ struct __SlateRecord_actypes_h_927 {
     elements: *mut acpi_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_933 {
@@ -8543,7 +8429,6 @@ struct __SlateRecord_actypes_h_933 {
     actual_type: u32,
     handle: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8554,7 +8439,6 @@ struct __SlateRecord_actypes_h_939 {
     pblk_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_946 {
@@ -8562,7 +8446,6 @@ struct __SlateRecord_actypes_h_946 {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8572,7 +8455,6 @@ struct module_memory {
     size: u32,
     mtn: mod_tree_node,
 }
-
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -8584,12 +8466,9 @@ struct mod_kallsyms {
     typetab: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8651,9 +8530,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8661,7 +8539,6 @@ struct dmi_strmatch {
     __slate_bits_0: __slate_bits::__SlateBits640U0,
     substr: [u8; 79],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8671,7 +8548,6 @@ struct dmi_system_id {
     matches: [dmi_strmatch; 4],
     driver_data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8686,7 +8562,6 @@ struct resource {
     child: *mut resource,
 }
 
-
 // Resource type
 // Resource extended types
 // No address assigned yet
@@ -8695,7 +8570,6 @@ struct resource {
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8725,6 +8599,33 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
+impl dev_pm_ops {
+    const ZERO: Self = Self {
+        prepare: None,
+        complete: None,
+        suspend: None,
+        resume: None,
+        freeze: None,
+        thaw: None,
+        poweroff: None,
+        restore: None,
+        suspend_late: None,
+        resume_early: None,
+        freeze_late: None,
+        thaw_early: None,
+        poweroff_late: None,
+        restore_early: None,
+        suspend_noirq: None,
+        resume_noirq: None,
+        freeze_noirq: None,
+        thaw_noirq: None,
+        poweroff_noirq: None,
+        restore_noirq: None,
+        runtime_suspend: None,
+        runtime_resume: None,
+        runtime_idle: None,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8732,7 +8633,6 @@ struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8751,8 +8651,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits653U2,
     links_count: u32,
     request: u32,
@@ -8770,7 +8670,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits653U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -8782,7 +8681,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8811,13 +8709,11 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_249 {
     __slate_bits_0: __slate_bits::__SlateBits750U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8832,17 +8728,22 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
 
-
-fn __devm_add_action_or_reset(dev: *mut device, action: Option<unsafe extern "C" fn(*mut ())>, data: *mut (), name: *const u8) -> i32 {
-let ret: i32 = unsafe { __devm_add_action(dev, action, data, name) };
-if ret != 0 {
-unsafe { action.unwrap()(data) };
-}
-ret
+fn __devm_add_action_or_reset(
+    dev: *mut device,
+    action: Option<unsafe extern "C" fn(*mut ())>,
+    data: *mut (),
+    name: *const u8,
+) -> i32 {
+    let mut ret: i32 = 0;
+    ret = unsafe { __devm_add_action(dev, action, data, name) };
+    if ret != 0 {
+        unsafe { action.unwrap()(data) };
+    }
+    ret
 }
 
 #[repr(C)]
@@ -8854,13 +8755,20 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
+impl acpi_device_id {
+    const ZERO: Self = Self {
+        id: [0u8; 16],
+        driver_data: 0u64,
+        cls: 0u32,
+        cls_msk: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_281 {
     __slate_bits_0: __slate_bits::__SlateBits754U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8870,7 +8778,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8897,18 +8804,13 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct pdev_archdata {
-}
-
+struct pdev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8916,17 +8818,14 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct acpi_gpio_mapping {
-}
-
+struct acpi_gpio_mapping {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8935,7 +8834,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8946,186 +8844,125 @@ struct dev_links_info {
     status: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_thermal_c_67 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_67 {
-}
-
+struct __SlateRecord_thermal_c_67_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_67_2 {
-}
-
+struct __SlateRecord_thermal_c_67_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_67_3 {
-}
-
+struct __SlateRecord_thermal_c_67_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_67_4 {
-}
-
+struct __SlateRecord_thermal_c_67_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_67_5 {
-}
-
+struct __SlateRecord_thermal_c_67_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_67_6 {
-}
-
+struct __SlateRecord_thermal_c_71 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_71 {
-}
-
+struct __SlateRecord_thermal_c_71_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_71_2 {
-}
-
+struct __SlateRecord_thermal_c_71_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_71_3 {
-}
-
+struct __SlateRecord_thermal_c_71_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_71_4 {
-}
-
+struct __SlateRecord_thermal_c_71_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_71_5 {
-}
-
+struct __SlateRecord_thermal_c_71_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_71_6 {
-}
-
+struct __SlateRecord_thermal_c_75 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_75 {
-}
-
+struct __SlateRecord_thermal_c_75_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_75_2 {
-}
-
+struct __SlateRecord_thermal_c_75_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_75_3 {
-}
-
+struct __SlateRecord_thermal_c_75_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_75_4 {
-}
-
+struct __SlateRecord_thermal_c_75_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_75_5 {
-}
-
+struct __SlateRecord_thermal_c_75_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_75_6 {
-}
-
+struct __SlateRecord_thermal_c_79 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_79 {
-}
-
+struct __SlateRecord_thermal_c_79_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_79_2 {
-}
-
+struct __SlateRecord_thermal_c_79_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_79_3 {
-}
-
+struct __SlateRecord_thermal_c_79_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_79_4 {
-}
-
+struct __SlateRecord_thermal_c_79_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_79_5 {
-}
-
+struct __SlateRecord_thermal_c_79_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_79_6 {
-}
-
+struct __SlateRecord_thermal_c_83 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_83 {
-}
-
+struct __SlateRecord_thermal_c_83_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_83_2 {
-}
-
+struct __SlateRecord_thermal_c_83_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_83_3 {
-}
-
+struct __SlateRecord_thermal_c_83_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_83_4 {
-}
-
+struct __SlateRecord_thermal_c_83_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_83_5 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_83_6 {
-}
-
+struct __SlateRecord_thermal_c_83_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9133,7 +8970,6 @@ struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9144,7 +8980,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9189,7 +9024,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -9214,48 +9048,103 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits650U0,
 }
 
-
 fn dev_name(dev: *const device) -> *const u8 {
-// Use the init name until the kobject becomes available
-if !unsafe { (*dev).init_name }.is_null() {
-return unsafe { (*dev).init_name };
-}
-kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
+    // Use the init name until the kobject becomes available
+    if !::slate_support::opaque_is_null(unsafe { (*dev).init_name }) {
+        return unsafe { (*dev).init_name };
+    }
+    kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
 }
 
 fn dev_get_drvdata(dev: *const device) -> *mut () {
-unsafe { (*dev).driver_data }
+    unsafe { (*dev).driver_data }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_811 {
-}
-
+struct __SlateRecord_thermal_c_811 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_811_2 {
-}
-
+struct __SlateRecord_thermal_c_811_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_thermal_c_811_3 {
-}
+struct __SlateRecord_thermal_c_811_3 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const REFCOUNT_ADD_OVF: u32 = 1;
+
+const REFCOUNT_ADD_UAF: u32 = 2;
+
+const WORK_STRUCT_PENDING_BIT: u32 = 0;
+
+const WORK_OFFQ_POOL_SHIFT: u32 = 21;
+
+const WORK_OFFQ_POOL_BITS: u32 = 31;
+
+const WORK_CPU_UNBOUND: u32 = 64;
+
+const WQ_MEM_RECLAIM: u32 = 8;
+
+const WQ_HIGHPRI: u32 = 16;
+
+const WQ_PERCPU: u32 = 256;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const DMI_BOARD_VENDOR: u32 = 13;
+
+const DMI_BOARD_NAME: u32 = 14;
+
+const THERMAL_TRIP_ACTIVE: u32 = 0;
+
+const THERMAL_TRIP_PASSIVE: u32 = 1;
+
+const THERMAL_TRIP_HOT: u32 = 2;
+
+const THERMAL_TRIP_CRITICAL: u32 = 3;
+
+const THERMAL_TREND_STABLE: u32 = 0;
+
+const THERMAL_TREND_RAISING: u32 = 1;
+
+const THERMAL_TREND_DROPPING: u32 = 2;
+
+const THERMAL_EVENT_UNSPECIFIED: u32 = 0;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -9351,30 +9240,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits104U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits110U0 {
@@ -9407,18 +9275,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits109U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits390U0 {
@@ -9640,10 +9499,106 @@ mod __slate_bits {
     }
 }
 
-fn dev_set_drvdata(dev: *mut device, data: *mut ()) {
-unsafe {
-(*dev).driver_data = data;
+impl __slate_bits::__SlateBits104U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
 }
+
+impl __slate_bits::__SlateBits109U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
+fn dev_set_drvdata(dev: *mut device, data: *mut ()) {
+    unsafe {
+        (*dev).driver_data = data;
+    }
 }
 
 #[repr(C)]
@@ -9652,7 +9607,6 @@ struct platform_device_id {
     name: [u8; 24],
     driver_data: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9670,7 +9624,6 @@ struct platform_device {
     archdata: pdev_archdata,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct platform_driver {
@@ -9685,9 +9638,8 @@ struct platform_driver {
     driver_managed_dma: bool,
 }
 
-
 fn platform_set_drvdata(pdev: *mut platform_device, data: *mut ()) {
-dev_set_drvdata(unsafe { core::ptr::addr_of_mut!((*pdev).dev) }, data);
+    dev_set_drvdata(unsafe { core::ptr::addr_of_mut!((*pdev).dev) }, data);
 }
 
 #[repr(C)]
@@ -9701,7 +9653,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -9710,7 +9661,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -9718,7 +9668,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9748,7 +9697,6 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct software_node_ref_args {
@@ -9757,7 +9705,6 @@ struct software_node_ref_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9769,7 +9716,6 @@ struct property_entry {
     __slate_anon_4: __SlateRecord_property_h_397,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct software_node {
@@ -9777,7 +9723,6 @@ struct software_node {
     parent: *const software_node,
     properties: *const property_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9787,7 +9732,6 @@ struct property {
     value: *mut (),
     next: *mut property,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9805,7 +9749,6 @@ struct device_node {
     data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thermal_trip {
@@ -9816,7 +9759,6 @@ struct thermal_trip {
     r#priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cooling_spec {
@@ -9824,7 +9766,6 @@ struct cooling_spec {
     lower: u64,
     weight: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9841,6 +9782,20 @@ struct thermal_zone_device_ops {
     critical: Option<unsafe extern "C" fn(*mut thermal_zone_device)>,
 }
 
+impl thermal_zone_device_ops {
+    const ZERO: Self = Self {
+        should_bind: None,
+        get_temp: None,
+        set_trips: None,
+        change_mode: None,
+        set_trip_temp: None,
+        get_crit_temp: None,
+        set_emul_temp: None,
+        get_trend: None,
+        hot: None,
+        critical: None,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9852,7 +9807,6 @@ struct thermal_cooling_device_ops {
     state2power: Option<unsafe extern "C" fn(*mut thermal_cooling_device, u64, *mut u32) -> i32>,
     power2state: Option<unsafe extern "C" fn(*mut thermal_cooling_device, u32, *mut u64) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9870,7 +9824,6 @@ struct thermal_cooling_device {
     node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thermal_zone_params {
@@ -9886,7 +9839,6 @@ struct thermal_zone_params {
     offset: i32,
 }
 
-
 // Fixed by ACPI spec
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9901,14 +9853,12 @@ union acpi_object {
     power_resource: __SlateRecord_actypes_h_946,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_list {
     count: u32,
     pointer: *mut acpi_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9917,6 +9867,12 @@ struct acpi_handle_list {
     handles: *mut *mut (),
 }
 
+impl acpi_handle_list {
+    const ZERO: Self = Self {
+        count: 0u32,
+        handles: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9926,7 +9882,6 @@ struct acpi_hotplug_profile {
     notify_online: Option<unsafe extern "C" fn(*mut acpi_device)>,
     __slate_bits_0: __slate_bits::__SlateBits735U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9942,7 +9897,6 @@ struct acpi_scan_handler {
     hotplug: acpi_hotplug_profile,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_hotplug_context {
@@ -9952,13 +9906,11 @@ struct acpi_hotplug_context {
     fixup: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_status {
     __slate_bits_0: __slate_bits::__SlateBits741U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9966,20 +9918,17 @@ struct acpi_device_flags {
     __slate_bits_0: __slate_bits::__SlateBits742U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_dir {
     entry: *mut proc_dir_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_pnp_type {
     __slate_bits_0: __slate_bits::__SlateBits746U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9992,13 +9941,11 @@ struct acpi_device_pnp {
     ids: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_power_flags {
     __slate_bits_0: __slate_bits::__SlateBits748U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10009,7 +9956,6 @@ struct acpi_device_power_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_power {
@@ -10019,13 +9965,11 @@ struct acpi_device_power {
     state_for_enumeration: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf_flags {
     __slate_bits_0: __slate_bits::__SlateBits752U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10036,7 +9980,6 @@ struct acpi_device_perf_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf {
@@ -10046,13 +9989,11 @@ struct acpi_device_perf {
     states: *mut acpi_device_perf_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_wakeup_flags {
     __slate_bits_0: __slate_bits::__SlateBits756U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10060,7 +10001,6 @@ struct acpi_device_wakeup_context {
     func: Option<unsafe extern "C" fn(*mut acpi_device_wakeup_context)>,
     dev: *mut device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10076,8 +10016,11 @@ struct acpi_device_wakeup {
     enable_count: i32,
 }
 
-
-core::arch::global_asm!(".section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_thermal__473_1047_acpi_thermal_init6:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n", sym acpi_thermal_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_thermal__473_1047_acpi_thermal_init6:\t\t\t\n.long\t{0} - .\t\n.previous\t\t\t\t\t\n",
+    sym acpi_thermal_init,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10087,7 +10030,6 @@ struct acpi_device_data {
     of_compatible: *const acpi_object,
     subnodes: list_head,
 }
-
 
 // The maximum expected number of CSI-2 data lanes.
 //
@@ -10108,7 +10050,6 @@ struct acpi_device_software_node_port {
     remote_ep: [software_node_ref_args; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_software_nodes {
@@ -10118,7 +10059,6 @@ struct acpi_device_software_nodes {
     ports: *mut acpi_device_software_node_port,
     num_ports: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10150,186 +10090,245 @@ struct acpi_device {
     remove: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
 
-
 fn milli_kelvin_to_millicelsius(t: i64) -> i64 {
-t.wrapping_add(273150i32.wrapping_neg() as i64)
+    t.wrapping_add(ABSOLUTE_ZERO_MILLICELSIUS!() as i64)
 }
 
 fn millicelsius_to_milli_kelvin(t: i64) -> i64 {
-t.wrapping_sub(273150i32.wrapping_neg() as i64)
+    t.wrapping_sub(ABSOLUTE_ZERO_MILLICELSIUS!() as i64)
 }
 
 fn deci_kelvin_to_celsius(mut t: i64) -> i64 {
-t = milli_kelvin_to_millicelsius(t.wrapping_mul(100));
-let mut __v0: i64;
-let __x: i64 = t;
-let __d: i32 = 1000;
-__v0 = if (1i32.wrapping_neg() as i64) > 0 || 1i32.wrapping_neg() > 0 || ((__x > 0) as i32) == ((__d > 0) as i32) { __x.wrapping_add((__d / 2) as i64) / (__d as i64) } else { __x.wrapping_sub((__d / 2) as i64) / (__d as i64) };
-__v0
+    t = milli_kelvin_to_millicelsius(t.wrapping_mul(MILLIDEGREE_PER_DECIDEGREE as i64));
+    let mut __v0: i64;
+    let __x: i64 = t;
+    let __d: i32 = 1000;
+    __v0 = if (-1i32 as i64) > 0 || -1i32 > 0
+        || ((__x > 0) as i32) == ((__d > 0) as i32) {
+        __x.wrapping_add((__d / 2) as i64) / (__d as i64)
+    } else {
+        __x.wrapping_sub((__d / 2) as i64) / (__d as i64)
+    };
+    __v0
 }
 
 fn celsius_to_deci_kelvin(mut t: i64) -> i64 {
-t = millicelsius_to_milli_kelvin(t.wrapping_mul(1000));
-let mut __v0: i64;
-let __x: i64 = t;
-let __d: i32 = 100;
-__v0 = if (1i32.wrapping_neg() as i64) > 0 || 1i32.wrapping_neg() > 0 || ((__x > 0) as i32) == ((__d > 0) as i32) { __x.wrapping_add((__d / 2) as i64) / (__d as i64) } else { __x.wrapping_sub((__d / 2) as i64) / (__d as i64) };
-__v0
+    t = millicelsius_to_milli_kelvin(t.wrapping_mul(MILLIDEGREE_PER_DEGREE as i64));
+    let mut __v0: i64;
+    let __x: i64 = t;
+    let __d: i32 = 100;
+    __v0 = if (-1i32 as i64) > 0 || -1i32 > 0
+        || ((__x > 0) as i32) == ((__d > 0) as i32) {
+        __x.wrapping_add((__d / 2) as i64) / (__d as i64)
+    } else {
+        __x.wrapping_sub((__d / 2) as i64) / (__d as i64)
+    };
+    __v0
 }
 
 fn deci_kelvin_to_millicelsius_with_offset(t: i64, offset: i64) -> i64 {
-t.wrapping_mul(100).wrapping_sub(offset)
+    t.wrapping_mul(MILLIDEGREE_PER_DECIDEGREE as i64).wrapping_sub(offset)
 }
 
 static mut act: i32 = unsafe { core::mem::zeroed() };
 
 fn __check_act() -> *mut i32 {
-unsafe { core::ptr::addr_of_mut!(act) }
+    core::ptr::addr_of_mut!(act)
 }
 
-static __param_str_act: [u8; 12] = [116, 104, 101, 114, 109, 97, 108, 46, 97, 99, 116, 0];
+static __param_str_act: [u8; 12] = *b"thermal.act\0";
 
 #[used(compiler)]
 #[unsafe(link_section = "__param")]
-static __param_act: __SlateConst<kernel_param> = __SlateConst({
-let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
-__t0.name = unsafe { core::ptr::addr_of!(__param_str_act) as *const u8 };
-__t0.r#mod = core::ptr::null_mut::<module>();
-__t0.ops = unsafe { core::ptr::addr_of!(param_ops_int) };
-__t0.perm = ((core::mem::size_of::<__SlateRecord_thermal_c_67>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_67_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_67_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_67_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_67_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_67_6>() as u64) as i32).wrapping_add(420i32) as u16;
-__t0.level = 1i32.wrapping_neg() as i8;
-__t0.flags = 0u8;
-__t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 { arg: (unsafe { core::ptr::addr_of_mut!(act) }) as *mut () };
-__t0
-});
+static __param_act: __SlateConst<kernel_param> = __SlateConst(
+    {
+        let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
+        __t0.name = core::ptr::addr_of!(__param_str_act) as *const u8;
+        __t0.r#mod = core::ptr::null_mut::<module>();
+        __t0.ops = core::ptr::addr_of!(param_ops_int);
+        __t0.perm = (core::mem::size_of::<__SlateRecord_thermal_c_67>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_67_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_67_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_67_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_67_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_67_6>() as i32)
+            .wrapping_add(0o644i32) as u16;
+        __t0.level = -1i8;
+        __t0.flags = 0u8;
+        __t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 {
+            arg: core::ptr::addr_of_mut!(act) as *mut (),
+        };
+        __t0
+    },
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_463: [u8; 25] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 97, 114, 109, 116, 121, 112, 101, 61, 97, 99, 116, 58, 105, 110, 116, 0];
+static __UNIQUE_ID_modinfo_463: [u8; 25] = *b"thermal.parmtype=act:int\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_464: [u8; 68] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 97, 114, 109, 61, 97, 99, 116, 58, 68, 105, 115, 97, 98, 108, 101, 32, 111, 114, 32, 111, 118, 101, 114, 114, 105, 100, 101, 32, 97, 108, 108, 32, 108, 111, 119, 101, 115, 116, 32, 97, 99, 116, 105, 118, 101, 32, 116, 114, 105, 112, 32, 112, 111, 105, 110, 116, 115, 46, 0];
+static __UNIQUE_ID_modinfo_464: [u8; 68] = *b"thermal.parm=act:Disable or override all lowest active trip points.\0";
 
 static mut crt: i32 = unsafe { core::mem::zeroed() };
 
 fn __check_crt() -> *mut i32 {
-unsafe { core::ptr::addr_of_mut!(crt) }
+    core::ptr::addr_of_mut!(crt)
 }
 
-static __param_str_crt: [u8; 12] = [116, 104, 101, 114, 109, 97, 108, 46, 99, 114, 116, 0];
+static __param_str_crt: [u8; 12] = *b"thermal.crt\0";
 
 #[used(compiler)]
 #[unsafe(link_section = "__param")]
-static __param_crt: __SlateConst<kernel_param> = __SlateConst({
-let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
-__t0.name = unsafe { core::ptr::addr_of!(__param_str_crt) as *const u8 };
-__t0.r#mod = core::ptr::null_mut::<module>();
-__t0.ops = unsafe { core::ptr::addr_of!(param_ops_int) };
-__t0.perm = ((core::mem::size_of::<__SlateRecord_thermal_c_71>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_71_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_71_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_71_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_71_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_71_6>() as u64) as i32).wrapping_add(420i32) as u16;
-__t0.level = 1i32.wrapping_neg() as i8;
-__t0.flags = 0u8;
-__t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 { arg: (unsafe { core::ptr::addr_of_mut!(crt) }) as *mut () };
-__t0
-});
+static __param_crt: __SlateConst<kernel_param> = __SlateConst(
+    {
+        let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
+        __t0.name = core::ptr::addr_of!(__param_str_crt) as *const u8;
+        __t0.r#mod = core::ptr::null_mut::<module>();
+        __t0.ops = core::ptr::addr_of!(param_ops_int);
+        __t0.perm = (core::mem::size_of::<__SlateRecord_thermal_c_71>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_71_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_71_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_71_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_71_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_71_6>() as i32)
+            .wrapping_add(0o644i32) as u16;
+        __t0.level = -1i8;
+        __t0.flags = 0u8;
+        __t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 {
+            arg: core::ptr::addr_of_mut!(crt) as *mut (),
+        };
+        __t0
+    },
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_465: [u8; 25] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 97, 114, 109, 116, 121, 112, 101, 61, 99, 114, 116, 58, 105, 110, 116, 0];
+static __UNIQUE_ID_modinfo_465: [u8; 25] = *b"thermal.parmtype=crt:int\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_466: [u8; 60] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 97, 114, 109, 61, 99, 114, 116, 58, 68, 105, 115, 97, 98, 108, 101, 32, 111, 114, 32, 108, 111, 119, 101, 114, 32, 97, 108, 108, 32, 99, 114, 105, 116, 105, 99, 97, 108, 32, 116, 114, 105, 112, 32, 112, 111, 105, 110, 116, 115, 46, 0];
+static __UNIQUE_ID_modinfo_466: [u8; 60] = *b"thermal.parm=crt:Disable or lower all critical trip points.\0";
 
 static mut tzp: i32 = unsafe { core::mem::zeroed() };
 
 fn __check_tzp() -> *mut i32 {
-unsafe { core::ptr::addr_of_mut!(tzp) }
+    core::ptr::addr_of_mut!(tzp)
 }
 
-static __param_str_tzp: [u8; 12] = [116, 104, 101, 114, 109, 97, 108, 46, 116, 122, 112, 0];
+static __param_str_tzp: [u8; 12] = *b"thermal.tzp\0";
 
 #[used(compiler)]
 #[unsafe(link_section = "__param")]
-static __param_tzp: __SlateConst<kernel_param> = __SlateConst({
-let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
-__t0.name = unsafe { core::ptr::addr_of!(__param_str_tzp) as *const u8 };
-__t0.r#mod = core::ptr::null_mut::<module>();
-__t0.ops = unsafe { core::ptr::addr_of!(param_ops_int) };
-__t0.perm = ((core::mem::size_of::<__SlateRecord_thermal_c_75>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_75_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_75_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_75_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_75_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_75_6>() as u64) as i32).wrapping_add(292i32) as u16;
-__t0.level = 1i32.wrapping_neg() as i8;
-__t0.flags = 0u8;
-__t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 { arg: (unsafe { core::ptr::addr_of_mut!(tzp) }) as *mut () };
-__t0
-});
+static __param_tzp: __SlateConst<kernel_param> = __SlateConst(
+    {
+        let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
+        __t0.name = core::ptr::addr_of!(__param_str_tzp) as *const u8;
+        __t0.r#mod = core::ptr::null_mut::<module>();
+        __t0.ops = core::ptr::addr_of!(param_ops_int);
+        __t0.perm = (core::mem::size_of::<__SlateRecord_thermal_c_75>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_75_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_75_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_75_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_75_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_75_6>() as i32)
+            .wrapping_add(0o444i32) as u16;
+        __t0.level = -1i8;
+        __t0.flags = 0u8;
+        __t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 {
+            arg: core::ptr::addr_of_mut!(tzp) as *mut (),
+        };
+        __t0
+    },
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_467: [u8; 25] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 97, 114, 109, 116, 121, 112, 101, 61, 116, 122, 112, 58, 105, 110, 116, 0];
+static __UNIQUE_ID_modinfo_467: [u8; 25] = *b"thermal.parmtype=tzp:int\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_468: [u8; 66] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 97, 114, 109, 61, 116, 122, 112, 58, 84, 104, 101, 114, 109, 97, 108, 32, 122, 111, 110, 101, 32, 112, 111, 108, 108, 105, 110, 103, 32, 102, 114, 101, 113, 117, 101, 110, 99, 121, 44, 32, 105, 110, 32, 49, 47, 49, 48, 32, 115, 101, 99, 111, 110, 100, 115, 46, 0];
+static __UNIQUE_ID_modinfo_468: [u8; 66] = *b"thermal.parm=tzp:Thermal zone polling frequency, in 1/10 seconds.\0";
 
 static mut off: i32 = unsafe { core::mem::zeroed() };
 
 fn __check_off() -> *mut i32 {
-unsafe { core::ptr::addr_of_mut!(off) }
+    core::ptr::addr_of_mut!(off)
 }
 
-static __param_str_off: [u8; 12] = [116, 104, 101, 114, 109, 97, 108, 46, 111, 102, 102, 0];
+static __param_str_off: [u8; 12] = *b"thermal.off\0";
 
 #[used(compiler)]
 #[unsafe(link_section = "__param")]
-static __param_off: __SlateConst<kernel_param> = __SlateConst({
-let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
-__t0.name = unsafe { core::ptr::addr_of!(__param_str_off) as *const u8 };
-__t0.r#mod = core::ptr::null_mut::<module>();
-__t0.ops = unsafe { core::ptr::addr_of!(param_ops_int) };
-__t0.perm = ((core::mem::size_of::<__SlateRecord_thermal_c_79>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_79_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_79_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_79_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_79_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_79_6>() as u64) as i32).wrapping_add(0i32) as u16;
-__t0.level = 1i32.wrapping_neg() as i8;
-__t0.flags = 0u8;
-__t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 { arg: (unsafe { core::ptr::addr_of_mut!(off) }) as *mut () };
-__t0
-});
+static __param_off: __SlateConst<kernel_param> = __SlateConst(
+    {
+        let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
+        __t0.name = core::ptr::addr_of!(__param_str_off) as *const u8;
+        __t0.r#mod = core::ptr::null_mut::<module>();
+        __t0.ops = core::ptr::addr_of!(param_ops_int);
+        __t0.perm = (core::mem::size_of::<__SlateRecord_thermal_c_79>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_79_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_79_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_79_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_79_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_79_6>() as i32)
+            .wrapping_add(0i32) as u16;
+        __t0.level = -1i8;
+        __t0.flags = 0u8;
+        __t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 {
+            arg: core::ptr::addr_of_mut!(off) as *mut (),
+        };
+        __t0
+    },
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_469: [u8; 25] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 97, 114, 109, 116, 121, 112, 101, 61, 111, 102, 102, 58, 105, 110, 116, 0];
+static __UNIQUE_ID_modinfo_469: [u8; 25] = *b"thermal.parmtype=off:int\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_470: [u8; 54] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 97, 114, 109, 61, 111, 102, 102, 58, 83, 101, 116, 32, 116, 111, 32, 100, 105, 115, 97, 98, 108, 101, 32, 65, 67, 80, 73, 32, 116, 104, 101, 114, 109, 97, 108, 32, 115, 117, 112, 112, 111, 114, 116, 46, 0];
+static __UNIQUE_ID_modinfo_470: [u8; 54] = *b"thermal.parm=off:Set to disable ACPI thermal support.\0";
 
 static mut psv: i32 = unsafe { core::mem::zeroed() };
 
 fn __check_psv() -> *mut i32 {
-unsafe { core::ptr::addr_of_mut!(psv) }
+    core::ptr::addr_of_mut!(psv)
 }
 
-static __param_str_psv: [u8; 12] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 115, 118, 0];
+static __param_str_psv: [u8; 12] = *b"thermal.psv\0";
 
 #[used(compiler)]
 #[unsafe(link_section = "__param")]
-static __param_psv: __SlateConst<kernel_param> = __SlateConst({
-let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
-__t0.name = unsafe { core::ptr::addr_of!(__param_str_psv) as *const u8 };
-__t0.r#mod = core::ptr::null_mut::<module>();
-__t0.ops = unsafe { core::ptr::addr_of!(param_ops_int) };
-__t0.perm = ((core::mem::size_of::<__SlateRecord_thermal_c_83>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_83_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_83_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_83_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_83_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_thermal_c_83_6>() as u64) as i32).wrapping_add(420i32) as u16;
-__t0.level = 1i32.wrapping_neg() as i8;
-__t0.flags = 0u8;
-__t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 { arg: (unsafe { core::ptr::addr_of_mut!(psv) }) as *mut () };
-__t0
-});
+static __param_psv: __SlateConst<kernel_param> = __SlateConst(
+    {
+        let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
+        __t0.name = core::ptr::addr_of!(__param_str_psv) as *const u8;
+        __t0.r#mod = core::ptr::null_mut::<module>();
+        __t0.ops = core::ptr::addr_of!(param_ops_int);
+        __t0.perm = (core::mem::size_of::<__SlateRecord_thermal_c_83>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_83_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_83_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_83_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_83_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_thermal_c_83_6>() as i32)
+            .wrapping_add(0o644i32) as u16;
+        __t0.level = -1i8;
+        __t0.flags = 0u8;
+        __t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 {
+            arg: core::ptr::addr_of_mut!(psv) as *mut (),
+        };
+        __t0
+    },
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_471: [u8; 25] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 97, 114, 109, 116, 121, 112, 101, 61, 112, 115, 118, 58, 105, 110, 116, 0];
+static __UNIQUE_ID_modinfo_471: [u8; 25] = *b"thermal.parmtype=psv:int\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_472: [u8; 62] = [116, 104, 101, 114, 109, 97, 108, 46, 112, 97, 114, 109, 61, 112, 115, 118, 58, 68, 105, 115, 97, 98, 108, 101, 32, 111, 114, 32, 111, 118, 101, 114, 114, 105, 100, 101, 32, 97, 108, 108, 32, 112, 97, 115, 115, 105, 118, 101, 32, 116, 114, 105, 112, 32, 112, 111, 105, 110, 116, 115, 46, 0];
+static __UNIQUE_ID_modinfo_472: [u8; 62] = *b"thermal.parm=psv:Disable or override all passive trip points.\0";
 
 static mut acpi_thermal_pm_queue: *mut workqueue_struct = unsafe { core::mem::zeroed() };
 
@@ -10340,7 +10339,6 @@ struct acpi_thermal_trip {
     devices: acpi_handle_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thermal_passive {
@@ -10350,13 +10348,11 @@ struct acpi_thermal_passive {
     delay: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thermal_active {
     trip: acpi_thermal_trip,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10364,7 +10360,6 @@ struct acpi_thermal_trips {
     passive: acpi_thermal_passive,
     active: [acpi_thermal_active; 10],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10384,161 +10379,214 @@ struct acpi_thermal {
     thermal_check_count: refcount_struct,
 }
 
-
 // Thermal Zone Management
 fn acpi_thermal_get_temperature(tz: *mut acpi_thermal) -> i32 {
-let mut status: u32 = 0;
-let mut tmp: u64 = 0;
-if tz.is_null() {
-return 22i32.wrapping_neg();
-}
-unsafe {
-(*tz).last_temp_dk = (*tz).temp_dk;
-}
-status = unsafe { acpi_evaluate_integer((*(*tz).device).handle, c"_TMP".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(tmp)) };
-if ACPI_FAILURE!(status) != 0 {
-return 19i32.wrapping_neg();
-}
-unsafe {
-(*tz).temp_dk = tmp;
-}
-let mut __v0: i32;
-if false {
-unsafe { acpi_handle_printk(c"\x017".as_ptr() as *const u8, (*(*tz).device).handle, c"Temperature is %lu dK\n".as_ptr() as *const u8, (*tz).temp_dk) };
-}
-__v0 = 0;
-0
+    let mut status: u32 = AE_OK;
+    let mut tmp: u64 = 0;
+    if ::slate_support::opaque_is_null(tz) {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        (*tz).last_temp_dk = (*tz).temp_dk;
+    }
+    status = unsafe {
+        acpi_evaluate_integer(
+            (*(*tz).device).handle,
+            c"_TMP".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(tmp),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return ENODEV.wrapping_neg();
+    }
+    unsafe {
+        (*tz).temp_dk = tmp;
+        acpi_handle_debug!(
+            (*(*tz).device).handle,
+            c"Temperature is %lu dK\n".as_ptr() as *mut u8,
+            (*tz).temp_dk
+        );
+    }
+    0
 }
 
 fn acpi_thermal_get_polling_frequency(tz: *mut acpi_thermal) -> i32 {
-let mut status: u32 = 0;
-let mut tmp: u64 = 0;
-if tz.is_null() {
-return 22i32.wrapping_neg();
-}
-status = unsafe { acpi_evaluate_integer((*(*tz).device).handle, c"_TZP".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(tmp)) };
-if ACPI_FAILURE!(status) != 0 {
-return 19i32.wrapping_neg();
-}
-unsafe {
-(*tz).polling_frequency = tmp;
-}
-let mut __v0: i32;
-if false {
-unsafe { acpi_handle_printk(c"\x017".as_ptr() as *const u8, (*(*tz).device).handle, c"Polling frequency is %lu dS\n".as_ptr() as *const u8, (*tz).polling_frequency) };
-}
-__v0 = 0;
-0
+    let mut status: u32 = AE_OK;
+    let mut tmp: u64 = 0;
+    if ::slate_support::opaque_is_null(tz) {
+        return EINVAL.wrapping_neg();
+    }
+    status = unsafe {
+        acpi_evaluate_integer(
+            (*(*tz).device).handle,
+            c"_TZP".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(tmp),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return ENODEV.wrapping_neg();
+    }
+    unsafe {
+        (*tz).polling_frequency = tmp;
+        acpi_handle_debug!(
+            (*(*tz).device).handle,
+            c"Polling frequency is %lu dS\n".as_ptr() as *mut u8,
+            (*tz).polling_frequency
+        );
+    }
+    0
 }
 
 fn acpi_thermal_temp(tz: *mut acpi_thermal, temp_deci_k: i32) -> i32 {
-let mut temp: i32 = 0;
-if temp_deci_k == 274000i32.wrapping_neg() {
-return 274000i32.wrapping_neg();
-}
-temp = deci_kelvin_to_millicelsius_with_offset(temp_deci_k as i64, (unsafe { (*tz).kelvin_offset }) as i64) as i32;
-if temp <= 0 {
-return 274000i32.wrapping_neg();
-}
-temp
+    let mut temp: i32 = 0;
+    if temp_deci_k == THERMAL_TEMP_INVALID!() {
+        return THERMAL_TEMP_INVALID!();
+    }
+    temp = deci_kelvin_to_millicelsius_with_offset(
+        temp_deci_k as i64,
+        unsafe { (*tz).kelvin_offset as i64 },
+    ) as i32;
+    if temp <= 0 {
+        return THERMAL_TEMP_INVALID!();
+    }
+    temp
 }
 
 fn acpi_thermal_trip_valid(acpi_trip: *mut acpi_thermal_trip) -> bool {
-(unsafe { (*acpi_trip).temp_dk }) != (274000i32.wrapping_neg() as u64)
+    (unsafe { (*acpi_trip).temp_dk }) != (THERMAL_TEMP_INVALID!() as u64)
 }
 
 fn active_trip_index(tz: *mut acpi_thermal, acpi_trip: *mut acpi_thermal_trip) -> i32 {
-let active: *mut acpi_thermal_active = container_of__45!(acpi_trip, acpi_thermal_active);
-((unsafe { active.offset_from(((*tz).trips.active.as_mut_ptr() as *mut acpi_thermal_active) as *mut acpi_thermal_active) }) as i64) as i32
+    let mut active: *mut acpi_thermal_active = core::ptr::null_mut();
+    active = container_of__17!(acpi_trip, acpi_thermal_active);
+    unsafe {
+        (active.offset_from((*tz).trips.active.as_mut_ptr() as *mut acpi_thermal_active)
+            as i64) as i32
+    }
 }
 
 fn get_passive_temp(tz: *mut acpi_thermal) -> i64 {
-let mut temp: i32 = 0;
-if (unsafe { acpi_passive_trip_temp((*tz).device, core::ptr::addr_of_mut!(temp)) }) != 0 {
-return 274000i32.wrapping_neg() as i64;
-}
-temp as i64
+    let mut temp: i32 = 0;
+    if (unsafe { acpi_passive_trip_temp((*tz).device, core::ptr::addr_of_mut!(temp)) })
+        != 0 {
+        return THERMAL_TEMP_INVALID!() as i64;
+    }
+    temp as i64
 }
 
 fn get_active_temp(tz: *mut acpi_thermal, index: i32) -> i64 {
-let mut temp: i32 = 0;
-if (unsafe { acpi_active_trip_temp((*tz).device, index, core::ptr::addr_of_mut!(temp)) }) != 0 {
-return 274000i32.wrapping_neg() as i64;
-}
-// If an override has been provided, apply it so there are no active
-// trips with thresholds greater than the override.
-if (unsafe { act }) > 0 {
-let r#override: u64 = celsius_to_deci_kelvin((unsafe { act }) as i64) as u64;
-if (temp as u64) > r#override {
-return r#override as i64;
-}
-}
-temp as i64
+    let mut temp: i32 = 0;
+    if (unsafe {
+        acpi_active_trip_temp((*tz).device, index, core::ptr::addr_of_mut!(temp))
+    }) != 0 {
+        return THERMAL_TEMP_INVALID!() as i64;
+    }
+    // If an override has been provided, apply it so there are no active
+    // trips with thresholds greater than the override.
+    if (unsafe { act }) > 0 {
+        let r#override: u64 = celsius_to_deci_kelvin(unsafe { act as i64 }) as u64;
+        if (temp as u64) > r#override {
+            return r#override as i64;
+        }
+    }
+    temp as i64
 }
 
 fn acpi_thermal_update_trip(tz: *mut acpi_thermal, trip: *const thermal_trip) {
-let acpi_trip: *mut acpi_thermal_trip = (unsafe { (*trip).r#priv }) as *mut acpi_thermal_trip;
-if ((unsafe { (*trip).r#type }) as u32) == 1 {
-if (unsafe { psv }) > 0 {
-return;
-}
-unsafe {
-(*acpi_trip).temp_dk = get_passive_temp(tz) as u64;
-}
-} else {
-let index: i32 = active_trip_index(tz, acpi_trip);
-unsafe {
-(*acpi_trip).temp_dk = get_active_temp(tz, index) as u64;
-}
-}
-if !acpi_thermal_trip_valid(acpi_trip) {
-ACPI_THERMAL_TRIPS_EXCEPTION!(tz, c"state".as_ptr() as *mut u8);
-}
+    let acpi_trip: *mut acpi_thermal_trip = unsafe {
+        (*trip).r#priv as *mut acpi_thermal_trip
+    };
+    if (unsafe { (*trip).r#type }) == THERMAL_TRIP_PASSIVE {
+        if (unsafe { psv }) > 0 {
+            return;
+        }
+        unsafe {
+            (*acpi_trip).temp_dk = get_passive_temp(tz) as u64;
+        }
+    } else {
+        let index: i32 = active_trip_index(tz, acpi_trip);
+        unsafe {
+            (*acpi_trip).temp_dk = get_active_temp(tz, index) as u64;
+        }
+    }
+    if !acpi_thermal_trip_valid(acpi_trip) {
+        ACPI_THERMAL_TRIPS_EXCEPTION!(tz, c"state".as_ptr() as *mut u8);
+    }
 }
 
-fn update_trip_devices(tz: *mut acpi_thermal, acpi_trip: *mut acpi_thermal_trip, index: i32, compare: bool) -> bool {
-let mut devices: acpi_handle_list = {
-let mut __t0: acpi_handle_list = unsafe { core::mem::zeroed() };
-__t0.count = 0u32;
-__t0
-};
-let mut method: [u8; 5] = [95, 80, 83, 76, 0];
-if index != 1i32.wrapping_neg() {
-method[1] = 65;
-method[2] = 76;
-method[3] = 48i32.wrapping_add(index) as u8;
-}
-if !unsafe { acpi_evaluate_reference((*(*tz).device).handle, method.as_mut_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(devices)) } {
-unsafe { acpi_handle_printk(c"\x016".as_ptr() as *const u8, (*(*tz).device).handle, c"%s evaluation failure\n".as_ptr() as *const u8, method.as_mut_ptr() as *mut u8) };
-return false;
-}
-if unsafe { acpi_handle_list_equal(core::ptr::addr_of_mut!((*acpi_trip).devices), core::ptr::addr_of_mut!(devices)) } {
-unsafe { acpi_handle_list_free(core::ptr::addr_of_mut!(devices)) };
-return true;
-}
-if compare {
-ACPI_THERMAL_TRIPS_EXCEPTION!(tz, c"device".as_ptr() as *mut u8);
-}
-unsafe { acpi_handle_list_replace(core::ptr::addr_of_mut!((*acpi_trip).devices), core::ptr::addr_of_mut!(devices)) };
-true
+fn update_trip_devices(
+    tz: *mut acpi_thermal,
+    acpi_trip: *mut acpi_thermal_trip,
+    index: i32,
+    compare: bool,
+) -> bool {
+    let mut devices: acpi_handle_list = acpi_handle_list {
+        count: 0,
+        ..acpi_handle_list::ZERO
+    };
+    let mut method: [u8; 5] = *b"_PSL\0";
+    if index != ACPI_THERMAL_TRIP_PASSIVE!() {
+        method[1] = b'A';
+        method[2] = b'L';
+        method[3] = (b'0' as i32).wrapping_add(index) as u8;
+    }
+    if !unsafe {
+        acpi_evaluate_reference(
+            (*(*tz).device).handle,
+            method.as_mut_ptr(),
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(devices),
+        )
+    } {
+        unsafe {
+            acpi_handle_info!(
+                (*(*tz).device).handle,
+                c"%s evaluation failure\n".as_ptr() as *mut u8,
+                method.as_mut_ptr()
+            );
+        }
+        return false;
+    }
+    if unsafe {
+        acpi_handle_list_equal(
+            core::ptr::addr_of_mut!((*acpi_trip).devices),
+            core::ptr::addr_of_mut!(devices),
+        )
+    } {
+        unsafe { acpi_handle_list_free(core::ptr::addr_of_mut!(devices)) };
+        return true;
+    }
+    if compare {
+        ACPI_THERMAL_TRIPS_EXCEPTION!(tz, c"device".as_ptr() as *mut u8);
+    }
+    unsafe {
+        acpi_handle_list_replace(
+            core::ptr::addr_of_mut!((*acpi_trip).devices),
+            core::ptr::addr_of_mut!(devices),
+        )
+    };
+    true
 }
 
 fn acpi_thermal_update_trip_devices(tz: *mut acpi_thermal, trip: *const thermal_trip) {
-let acpi_trip: *mut acpi_thermal_trip = (unsafe { (*trip).r#priv }) as *mut acpi_thermal_trip;
-let mut index: i32 = 0;
-let __v0: i32 = if ((unsafe { (*trip).r#type }) as u32) == 1 {
-1i32.wrapping_neg()
-} else {
-active_trip_index(tz, acpi_trip)
-};
-index = __v0;
-if update_trip_devices(tz, acpi_trip, index, true) {
-return;
-}
-unsafe {
-(*acpi_trip).temp_dk = 274000i32.wrapping_neg() as u64;
-}
-ACPI_THERMAL_TRIPS_EXCEPTION!(tz, c"state".as_ptr() as *mut u8);
+    let acpi_trip: *mut acpi_thermal_trip = unsafe {
+        (*trip).r#priv as *mut acpi_thermal_trip
+    };
+    let __v0: i32 = if (unsafe { (*trip).r#type }) == THERMAL_TRIP_PASSIVE {
+        ACPI_THERMAL_TRIP_PASSIVE!()
+    } else {
+        active_trip_index(tz, acpi_trip)
+    };
+    let index: i32 = __v0;
+    if update_trip_devices(tz, acpi_trip, index, true) {
+        return;
+    }
+    unsafe {
+        (*acpi_trip).temp_dk = THERMAL_TEMP_INVALID!() as u64;
+    }
+    ACPI_THERMAL_TRIPS_EXCEPTION!(tz, c"state".as_ptr() as *mut u8);
 }
 
 #[repr(C)]
@@ -10548,396 +10596,563 @@ struct adjust_trip_data {
     event: u32,
 }
 
-
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_adjust_trip")]
 extern "C" fn acpi_thermal_adjust_trip(trip: *mut thermal_trip, data: *mut ()) -> i32 {
-let acpi_trip: *mut acpi_thermal_trip = (unsafe { (*trip).r#priv }) as *mut acpi_thermal_trip;
-let tz: *mut acpi_thermal = unsafe { (*(data as *mut adjust_trip_data)).tz };
-let mut temp: i32 = 0;
-let __v0: bool = acpi_trip.is_null() || !acpi_thermal_trip_valid(acpi_trip);
-if __v0 {
-return 0;
-}
-if (unsafe { (*(data as *mut adjust_trip_data)).event }) == 129 {
-acpi_thermal_update_trip(tz, trip as *const thermal_trip);
-} else {
-acpi_thermal_update_trip_devices(tz, trip as *const thermal_trip);
-}
-if acpi_thermal_trip_valid(acpi_trip) {
-temp = acpi_thermal_temp(tz, (unsafe { (*acpi_trip).temp_dk }) as i32);
-} else {
-temp = 274000i32.wrapping_neg();
-}
-unsafe { thermal_zone_set_trip_temp((*tz).thermal_zone, trip, temp) };
-0
+    let acpi_trip: *mut acpi_thermal_trip = unsafe {
+        (*trip).r#priv as *mut acpi_thermal_trip
+    };
+    let atd: *mut adjust_trip_data = data as *mut adjust_trip_data;
+    let tz: *mut acpi_thermal = unsafe { (*atd).tz };
+    let mut temp: i32 = 0;
+    if ::slate_support::opaque_is_null(acpi_trip)
+        || !acpi_thermal_trip_valid(acpi_trip) {
+        return 0;
+    }
+    if (unsafe { (*atd).event }) == (ACPI_THERMAL_NOTIFY_THRESHOLDS as u32) {
+        acpi_thermal_update_trip(tz, trip as *const thermal_trip);
+    } else {
+        acpi_thermal_update_trip_devices(tz, trip as *const thermal_trip);
+    }
+    if acpi_thermal_trip_valid(acpi_trip) {
+        temp = acpi_thermal_temp(tz, unsafe { (*acpi_trip).temp_dk as i32 });
+    } else {
+        temp = THERMAL_TEMP_INVALID!();
+    }
+    unsafe { thermal_zone_set_trip_temp((*tz).thermal_zone, trip, temp) };
+    0
 }
 
 fn acpi_queue_thermal_check(tz: *mut acpi_thermal) {
-if work_pending!(unsafe { core::ptr::addr_of_mut!((*tz).thermal_check_work) }) == 0 {
-queue_work(unsafe { acpi_thermal_pm_queue }, unsafe { core::ptr::addr_of_mut!((*tz).thermal_check_work) });
-}
+    if (unsafe { work_pending!(core::ptr::addr_of_mut!((*tz).thermal_check_work)) })
+        == 0 {
+        unsafe {
+            queue_work(
+                acpi_thermal_pm_queue,
+                core::ptr::addr_of_mut!((*tz).thermal_check_work),
+            )
+        };
+    }
 }
 
 fn acpi_thermal_trips_update(tz: *mut acpi_thermal, event: u32) {
-let mut atd: adjust_trip_data = {
-let mut __t0: adjust_trip_data = unsafe { core::mem::zeroed() };
-__t0.tz = tz;
-__t0.event = event;
-__t0
-};
-let adev: *mut acpi_device = unsafe { (*tz).device };
-// Use thermal_zone_for_each_trip() to carry out the trip points
-// update, so as to protect thermal_get_trend() from getting stale
-// trip point temperatures and to prevent thermal_zone_device_update()
-// invoked from acpi_thermal_check_fn() from producing inconsistent
-// results.
-unsafe { thermal_zone_for_each_trip((*tz).thermal_zone, Some(acpi_thermal_adjust_trip), core::ptr::addr_of_mut!(atd) as *mut ()) };
-acpi_queue_thermal_check(tz);
-unsafe { acpi_bus_generate_netlink_event(c"thermal_zone".as_ptr() as *const u8, dev_name(core::ptr::addr_of_mut!((*adev).dev) as *const device), event as u8, 0i32) };
+    let mut atd: adjust_trip_data = {
+        let mut __t0: adjust_trip_data = unsafe { core::mem::zeroed() };
+        __t0.tz = tz;
+        __t0.event = event;
+        __t0
+    };
+    let adev: *mut acpi_device = unsafe { (*tz).device };
+    // Use thermal_zone_for_each_trip() to carry out the trip points
+    // update, so as to protect thermal_get_trend() from getting stale
+    // trip point temperatures and to prevent thermal_zone_device_update()
+    // invoked from acpi_thermal_check_fn() from producing inconsistent
+    // results.
+    unsafe {
+        thermal_zone_for_each_trip(
+            (*tz).thermal_zone,
+            Some(acpi_thermal_adjust_trip),
+            core::ptr::addr_of_mut!(atd) as *mut (),
+        )
+    };
+    acpi_queue_thermal_check(tz);
+    unsafe {
+        acpi_bus_generate_netlink_event(
+            c"thermal_zone".as_ptr() as *const u8,
+            dev_name(core::ptr::addr_of_mut!((*adev).dev) as *const device),
+            event as u8,
+            0i32,
+        )
+    };
 }
 
 fn acpi_thermal_get_critical_trip(tz: *mut acpi_thermal) -> i32 {
-let mut temp: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut i32 = core::ptr::addr_of_mut!(temp) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if crt > 0 {
-*__slate_slot_3 = celsius_to_deci_kelvin(crt as i64) as i32;
-} else {
-if crt == 1i32.wrapping_neg() {
-return 274000i32.wrapping_neg();
-} else {
-if acpi_critical_trip_temp((*tz).device, core::ptr::addr_of_mut!(*__slate_slot_3)) != 0 {
-return 274000i32.wrapping_neg();
-} else {
-if *__slate_slot_3 <= 2732 {
-while false {
-}
-// Below zero (Celsius) values clearly aren't right for sure,
-// so discard them as invalid.
-_printk(c"\x016ACPI: thermal: [Firmware Bug]: Invalid critical threshold (%d)\n".as_ptr() as *const u8, *__slate_slot_3);
-return 274000i32.wrapping_neg();
-}
-}
-}
-}
-return *__slate_slot_3;
-}
+    let mut temp: i32 = 0;
+    if (unsafe { crt }) > 0 {
+        temp = celsius_to_deci_kelvin(unsafe { crt as i64 }) as i32;
+    } else {
+        if (unsafe { crt }) == -1 {
+            unsafe {
+                acpi_handle_debug__2!(
+                    (*(*tz).device).handle,
+                    c"Critical threshold disabled\n".as_ptr() as *mut u8
+                );
+            }
+            return THERMAL_TEMP_INVALID!();
+        }
+        if (unsafe {
+            acpi_critical_trip_temp((*tz).device, core::ptr::addr_of_mut!(temp))
+        }) != 0 {
+            return THERMAL_TEMP_INVALID!();
+        }
+        if temp <= 2732 {
+            // Below zero (Celsius) values clearly aren't right for sure,
+            // so discard them as invalid.
+            printk__2!(
+                c"\x016ACPI: thermal: [Firmware Bug]: Invalid critical threshold (%d)\n"
+                    .as_ptr() as *mut u8,
+                temp
+            );
+            return THERMAL_TEMP_INVALID!();
+        }
+    }
+    unsafe {
+        acpi_handle_debug!(
+            (*(*tz).device).handle,
+            c"Critical threshold [%d]\n".as_ptr() as *mut u8,
+            temp
+        );
+    }
+    temp
 }
 
 fn acpi_thermal_get_hot_trip(tz: *mut acpi_thermal) -> i32 {
-let mut temp: i32 = 0;
-if (unsafe { acpi_hot_trip_temp((*tz).device, core::ptr::addr_of_mut!(temp)) }) != 0 || temp == 274000i32.wrapping_neg() {
-let mut __v0: i32;
-if false {
-unsafe { acpi_handle_printk(c"\x017".as_ptr() as *const u8, (*(*tz).device).handle, c"No hot threshold\n".as_ptr() as *const u8) };
-}
-__v0 = 0;
-return 274000i32.wrapping_neg();
-}
-let mut __v1: i32;
-if false {
-unsafe { acpi_handle_printk(c"\x017".as_ptr() as *const u8, (*(*tz).device).handle, c"Hot threshold [%d]\n".as_ptr() as *const u8, temp) };
-}
-__v1 = 0;
-temp
+    let mut temp: i32 = 0;
+    if (unsafe { acpi_hot_trip_temp((*tz).device, core::ptr::addr_of_mut!(temp)) }) != 0
+        || temp == THERMAL_TEMP_INVALID!() {
+        unsafe {
+            acpi_handle_debug__2!(
+                (*(*tz).device).handle,
+                c"No hot threshold\n".as_ptr() as *mut u8
+            );
+        }
+        return THERMAL_TEMP_INVALID!();
+    }
+    unsafe {
+        acpi_handle_debug!(
+            (*(*tz).device).handle,
+            c"Hot threshold [%d]\n".as_ptr() as *mut u8,
+            temp
+        );
+    }
+    temp
 }
 
 fn passive_trip_params_init(tz: *mut acpi_thermal) -> bool {
-let mut tmp: u64 = 0;
-let mut status: u32 = unsafe { acpi_evaluate_integer((*(*tz).device).handle, c"_TC1".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(tmp)) };
-if ACPI_FAILURE!(status) != 0 {
-return false;
-}
-unsafe {
-(*tz).trips.passive.tc1 = tmp;
-}
-status = unsafe { acpi_evaluate_integer((*(*tz).device).handle, c"_TC2".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(tmp)) };
-if ACPI_FAILURE!(status) != 0 {
-return false;
-}
-unsafe {
-(*tz).trips.passive.tc2 = tmp;
-}
-status = unsafe { acpi_evaluate_integer((*(*tz).device).handle, c"_TFP".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(tmp)) };
-if ACPI_SUCCESS!(status) {
-unsafe {
-(*tz).trips.passive.delay = tmp;
-}
-return true;
-}
-status = unsafe { acpi_evaluate_integer((*(*tz).device).handle, c"_TSP".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(tmp)) };
-if ACPI_FAILURE!(status) != 0 {
-return false;
-}
-unsafe {
-(*tz).trips.passive.delay = tmp.wrapping_mul(100);
-}
-true
+    let mut tmp: u64 = 0;
+    let mut status: u32 = 0;
+    status = unsafe {
+        acpi_evaluate_integer(
+            (*(*tz).device).handle,
+            c"_TC1".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(tmp),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return false;
+    }
+    unsafe {
+        (*tz).trips.passive.tc1 = tmp;
+    }
+    status = unsafe {
+        acpi_evaluate_integer(
+            (*(*tz).device).handle,
+            c"_TC2".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(tmp),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return false;
+    }
+    unsafe {
+        (*tz).trips.passive.tc2 = tmp;
+    }
+    status = unsafe {
+        acpi_evaluate_integer(
+            (*(*tz).device).handle,
+            c"_TFP".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(tmp),
+        )
+    };
+    if ACPI_SUCCESS!(status) {
+        unsafe {
+            (*tz).trips.passive.delay = tmp;
+        }
+        return true;
+    }
+    status = unsafe {
+        acpi_evaluate_integer(
+            (*(*tz).device).handle,
+            c"_TSP".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(tmp),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return false;
+    }
+    unsafe {
+        (*tz).trips.passive.delay = tmp.wrapping_mul(100);
+    }
+    true
 }
 
 fn acpi_thermal_init_trip(tz: *mut acpi_thermal, index: i32) -> bool {
-let mut __v0: i64 = unsafe { core::mem::zeroed() };
-let mut temp: core::mem::MaybeUninit<i64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut i64 = core::ptr::addr_of_mut!(temp) as *mut i64;
-let mut acpi_trip: core::mem::MaybeUninit<*mut acpi_thermal_trip> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut *mut acpi_thermal_trip = core::ptr::addr_of_mut!(acpi_trip) as *mut *mut acpi_thermal_trip;
-unsafe {
-'__join_0: {
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-if index == 1i32.wrapping_neg() {
-*__slate_slot_2 = core::ptr::addr_of_mut!((*tz).trips.passive.trip);
-if psv == 1i32.wrapping_neg() {
-break '__join_0;
-} else {
-if !passive_trip_params_init(tz) {
-break '__join_0;
-} else {
-if psv > 0 {
-__v0 = celsius_to_deci_kelvin(psv as i64);
-} else {
-__v0 = get_passive_temp(tz);
-}
-*__slate_slot_1 = __v0;
-}
-}
-} else {
-*__slate_slot_2 = core::ptr::addr_of_mut!((*((*tz).trips.active.as_mut_ptr() as *mut acpi_thermal_active).wrapping_offset(index as isize)).trip);
-if act == 1i32.wrapping_neg() {
-break '__join_0;
-} else {
-*__slate_slot_1 = get_active_temp(tz, index);
-}
-}
-if *__slate_slot_1 != (274000i32.wrapping_neg() as i64) {
-if update_trip_devices(tz, *__slate_slot_2, index, false) {
-(*(*__slate_slot_2)).temp_dk = *__slate_slot_1 as u64;
-return true;
-}
-}
-}
-(*(*__slate_slot_2)).temp_dk = 274000i32.wrapping_neg() as u64;
-return false;
-}
+    let mut acpi_trip: *mut acpi_thermal_trip = core::ptr::null_mut();
+    let mut temp: i64 = 0;
+    '__slate_break_0: {
+        if index == ACPI_THERMAL_TRIP_PASSIVE!() {
+            acpi_trip = unsafe { core::ptr::addr_of_mut!((*tz).trips.passive.trip) };
+            if (unsafe { psv }) == -1 {
+                break '__slate_break_0;
+            }
+            if !passive_trip_params_init(tz) {
+                break '__slate_break_0;
+            }
+            temp = if (unsafe { psv }) > 0 {
+                celsius_to_deci_kelvin(unsafe { psv as i64 })
+            } else {
+                get_passive_temp(tz)
+            };
+        } else {
+            acpi_trip = unsafe {
+                core::ptr::addr_of_mut!((*(*tz).trips.active
+                    .as_mut_ptr()
+                    .wrapping_offset(index as isize)).trip)
+            };
+            if (unsafe { act }) == -1 {
+                break '__slate_break_0;
+            }
+            temp = get_active_temp(tz, index);
+        }
+        if temp != (THERMAL_TEMP_INVALID!() as i64) {
+            if update_trip_devices(tz, acpi_trip, index, false) {
+                unsafe {
+                    (*acpi_trip).temp_dk = temp as u64;
+                }
+                return true;
+            }
+        }
+    }
+    unsafe {
+        (*acpi_trip).temp_dk = THERMAL_TEMP_INVALID!() as u64;
+    }
+    false
 }
 
 fn acpi_thermal_get_trip_points(tz: *mut acpi_thermal) {
-let mut i: i32 = 0;
-acpi_thermal_init_trip(tz, 1i32.wrapping_neg());
-while i < 10 {
-if !acpi_thermal_init_trip(tz, i) {
-break;
-}
-i = i.wrapping_add(1);
-}
-loop {
-let __v4: i32 = i.wrapping_add(1);
-i = __v4;
-if __v4 >= 10 {
-break;
-}
-unsafe {
-(*((*tz).trips.active.as_mut_ptr() as *mut acpi_thermal_active).wrapping_offset(i as isize)).trip.temp_dk = 274000i32.wrapping_neg() as u64;
-}
-}
+    let mut i: i32 = 0;
+    acpi_thermal_init_trip(tz, ACPI_THERMAL_TRIP_PASSIVE!());
+    i = 0;
+    while i < ACPI_THERMAL_MAX_ACTIVE {
+        if !acpi_thermal_init_trip(tz, i) {
+            break;
+        }
+        i = i.wrapping_add(1);
+    }
+    loop {
+        let __v1: i32 = i.wrapping_add(1);
+        i = __v1;
+        if __v1 >= ACPI_THERMAL_MAX_ACTIVE {
+            break;
+        }
+        unsafe {
+            (*(*tz).trips.active
+                .as_mut_ptr()
+                .wrapping_offset(i as isize)).trip.temp_dk = THERMAL_TEMP_INVALID!()
+                as u64;
+        }
+    }
 }
 
 // sys I/F for generic thermal sysfs support
 #[unsafe(link_section = ".text.slate_distinct.thermal.thermal_get_temp")]
-extern "C" fn thermal_get_temp(thermal: *mut thermal_zone_device, temp: *mut i32) -> i32 {
-let tz: *mut acpi_thermal = (unsafe { thermal_zone_device_priv(thermal) }) as *mut acpi_thermal;
-let mut result: i32 = 0;
-if tz.is_null() {
-return 22i32.wrapping_neg();
-}
-result = acpi_thermal_get_temperature(tz);
-if result != 0 {
-return result;
-}
-unsafe {
-*temp = deci_kelvin_to_millicelsius_with_offset((*tz).temp_dk as i64, (*tz).kelvin_offset as i64) as i32;
-}
-0
+extern "C" fn thermal_get_temp(
+    thermal: *mut thermal_zone_device,
+    temp: *mut i32,
+) -> i32 {
+    let tz: *mut acpi_thermal = unsafe {
+        thermal_zone_device_priv(thermal) as *mut acpi_thermal
+    };
+    let mut result: i32 = 0;
+    if ::slate_support::opaque_is_null(tz) {
+        return EINVAL.wrapping_neg();
+    }
+    result = acpi_thermal_get_temperature(tz);
+    if result != 0 {
+        return result;
+    }
+    unsafe {
+        *temp = deci_kelvin_to_millicelsius_with_offset(
+            (*tz).temp_dk as i64,
+            (*tz).kelvin_offset as i64,
+        ) as i32;
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.thermal_get_trend")]
-extern "C" fn thermal_get_trend(thermal: *mut thermal_zone_device, trip: *const thermal_trip, trend: *mut u32) -> i32 {
-let tz: *mut acpi_thermal = (unsafe { thermal_zone_device_priv(thermal) }) as *mut acpi_thermal;
-let mut t: i32 = 0;
-if tz.is_null() || trip.is_null() {
-return 22i32.wrapping_neg();
-}
-let acpi_trip: *mut acpi_thermal_trip = (unsafe { (*trip).r#priv }) as *mut acpi_thermal_trip;
-let __v0: bool = acpi_trip.is_null() || !acpi_thermal_trip_valid(acpi_trip);
-if __v0 {
-return 22i32.wrapping_neg();
-}
-match (unsafe { (*trip).r#type }) as u32 {
-1 => {
-t = unsafe { (*tz).trips.passive.tc1 }.wrapping_mul(unsafe { (*tz).temp_dk }.wrapping_sub(unsafe { (*tz).last_temp_dk })).wrapping_add(unsafe { (*tz).trips.passive.tc2 }.wrapping_mul(unsafe { (*tz).temp_dk }.wrapping_sub(unsafe { (*acpi_trip).temp_dk }))) as i32;
-if t > 0 {
-unsafe {
-*trend = 1;
-}
-} else {
-if t < 0 {
-unsafe {
-*trend = 2;
-}
-} else {
-unsafe {
-*trend = 0;
-}
-}
-}
-return 0;
-}
-0 => {
-t = acpi_thermal_temp(tz, (unsafe { (*tz).temp_dk }) as i32);
-if t > unsafe { (*trip).temperature } {
-unsafe {
-*trend = 1;
-}
-return 0;
-}
-}
-_ => {
-}
-}
-22i32.wrapping_neg()
+extern "C" fn thermal_get_trend(
+    thermal: *mut thermal_zone_device,
+    trip: *const thermal_trip,
+    trend: *mut u32,
+) -> i32 {
+    let tz: *mut acpi_thermal = unsafe {
+        thermal_zone_device_priv(thermal) as *mut acpi_thermal
+    };
+    let mut acpi_trip: *mut acpi_thermal_trip = core::ptr::null_mut();
+    let mut t: i32 = 0;
+    if ::slate_support::opaque_is_null(tz) || ::slate_support::opaque_is_null(trip) {
+        return EINVAL.wrapping_neg();
+    }
+    acpi_trip = unsafe { (*trip).r#priv as *mut acpi_thermal_trip };
+    if ::slate_support::opaque_is_null(acpi_trip)
+        || !acpi_thermal_trip_valid(acpi_trip) {
+        return EINVAL.wrapping_neg();
+    }
+    match unsafe { (*trip).r#type } {
+        THERMAL_TRIP_PASSIVE => {
+            t = unsafe {
+                (*tz).trips.passive.tc1
+                    .wrapping_mul((*tz).temp_dk.wrapping_sub((*tz).last_temp_dk))
+                    .wrapping_add(
+                        (*tz).trips.passive.tc2
+                            .wrapping_mul(
+                                (*tz).temp_dk.wrapping_sub((*acpi_trip).temp_dk),
+                            ),
+                    ) as i32
+            };
+            if t > 0 {
+                unsafe {
+                    *trend = THERMAL_TREND_RAISING;
+                }
+            } else {
+                if t < 0 {
+                    unsafe {
+                        *trend = THERMAL_TREND_DROPPING;
+                    }
+                } else {
+                    unsafe {
+                        *trend = THERMAL_TREND_STABLE;
+                    }
+                }
+            }
+            return 0;
+        }
+        THERMAL_TRIP_ACTIVE => {
+            t = acpi_thermal_temp(tz, unsafe { (*tz).temp_dk as i32 });
+            if !(t <= unsafe { (*trip).temperature }) {
+                unsafe {
+                    *trend = THERMAL_TREND_RAISING;
+                }
+                return 0;
+            }
+        }
+        _ => {}
+    }
+    EINVAL.wrapping_neg()
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_zone_device_hot")]
 extern "C" fn acpi_thermal_zone_device_hot(thermal: *mut thermal_zone_device) {
-let tz: *mut acpi_thermal = (unsafe { thermal_zone_device_priv(thermal) }) as *mut acpi_thermal;
-unsafe { acpi_bus_generate_netlink_event(c"thermal_zone".as_ptr() as *const u8, dev_name(core::ptr::addr_of_mut!((*(*tz).device).dev) as *const device), 241u8, 1i32) };
+    let tz: *mut acpi_thermal = unsafe {
+        thermal_zone_device_priv(thermal) as *mut acpi_thermal
+    };
+    unsafe {
+        acpi_bus_generate_netlink_event(
+            c"thermal_zone".as_ptr() as *const u8,
+            dev_name(core::ptr::addr_of_mut!((*(*tz).device).dev) as *const device),
+            ACPI_THERMAL_NOTIFY_HOT as u8,
+            1i32,
+        )
+    };
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_zone_device_critical")]
 extern "C" fn acpi_thermal_zone_device_critical(thermal: *mut thermal_zone_device) {
-let tz: *mut acpi_thermal = (unsafe { thermal_zone_device_priv(thermal) }) as *mut acpi_thermal;
-unsafe { acpi_bus_generate_netlink_event(c"thermal_zone".as_ptr() as *const u8, dev_name(core::ptr::addr_of_mut!((*(*tz).device).dev) as *const device), 240u8, 1i32) };
-unsafe { thermal_zone_device_critical(thermal) };
+    let tz: *mut acpi_thermal = unsafe {
+        thermal_zone_device_priv(thermal) as *mut acpi_thermal
+    };
+    unsafe {
+        acpi_bus_generate_netlink_event(
+            c"thermal_zone".as_ptr() as *const u8,
+            dev_name(core::ptr::addr_of_mut!((*(*tz).device).dev) as *const device),
+            ACPI_THERMAL_NOTIFY_CRITICAL as u8,
+            1i32,
+        )
+    };
+    unsafe { thermal_zone_device_critical(thermal) };
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_should_bind_cdev")]
-extern "C" fn acpi_thermal_should_bind_cdev(thermal: *mut thermal_zone_device, trip: *const thermal_trip, cdev: *mut thermal_cooling_device, c: *mut cooling_spec) -> bool {
-let acpi_trip: *mut acpi_thermal_trip = (unsafe { (*trip).r#priv }) as *mut acpi_thermal_trip;
-let cdev_adev: *mut acpi_device = (unsafe { (*cdev).devdata }) as *mut acpi_device;
-let mut i: i32 = 0;
-// Skip critical and hot trips.
-if acpi_trip.is_null() {
-return false;
-}
-while (i as u32) < unsafe { (*acpi_trip).devices.count } {
-let handle: *mut () = unsafe { *unsafe { (*acpi_trip).devices.handles }.wrapping_offset(i as isize) };
-if (unsafe { acpi_fetch_acpi_dev(handle) }) == cdev_adev {
-return true;
-}
-i = i.wrapping_add(1);
-}
-false
+extern "C" fn acpi_thermal_should_bind_cdev(
+    thermal: *mut thermal_zone_device,
+    trip: *const thermal_trip,
+    cdev: *mut thermal_cooling_device,
+    c: *mut cooling_spec,
+) -> bool {
+    let acpi_trip: *mut acpi_thermal_trip = unsafe {
+        (*trip).r#priv as *mut acpi_thermal_trip
+    };
+    let cdev_adev: *mut acpi_device = unsafe { (*cdev).devdata as *mut acpi_device };
+    let mut i: i32 = 0;
+    // Skip critical and hot trips.
+    if ::slate_support::opaque_is_null(acpi_trip) {
+        return false;
+    }
+    i = 0;
+    while (i as u32) < unsafe { (*acpi_trip).devices.count } {
+        let handle: *mut () = unsafe {
+            *(*acpi_trip).devices.handles.wrapping_offset(i as isize)
+        };
+        if (unsafe { acpi_fetch_acpi_dev(handle) }) == cdev_adev {
+            return true;
+        }
+        i = i.wrapping_add(1);
+    }
+    false
 }
 
-static acpi_thermal_zone_ops: __SlateConst<thermal_zone_device_ops> = __SlateConst({
-let mut __t0: thermal_zone_device_ops = unsafe { core::mem::zeroed() };
-__t0.should_bind = Some(acpi_thermal_should_bind_cdev);
-__t0.get_temp = Some(thermal_get_temp);
-__t0.get_trend = Some(thermal_get_trend);
-__t0.hot = Some(acpi_thermal_zone_device_hot);
-__t0.critical = Some(acpi_thermal_zone_device_critical);
-__t0
-});
+static acpi_thermal_zone_ops: __SlateConst<thermal_zone_device_ops> = __SlateConst(
+    thermal_zone_device_ops {
+        should_bind: Some(acpi_thermal_should_bind_cdev),
+        get_temp: Some(thermal_get_temp),
+        get_trend: Some(thermal_get_trend),
+        hot: Some(acpi_thermal_zone_device_hot),
+        critical: Some(acpi_thermal_zone_device_critical),
+        ..thermal_zone_device_ops::ZERO
+    },
+);
 
 fn acpi_thermal_zone_sysfs_add(tz: *mut acpi_thermal) -> i32 {
-let tzdev: *mut device = unsafe { thermal_zone_device((*tz).thermal_zone) };
-let mut ret: i32 = unsafe { sysfs_create_link(core::ptr::addr_of_mut!((*(*tz).device).dev.kobj), core::ptr::addr_of_mut!((*tzdev).kobj), c"thermal_zone".as_ptr() as *const u8) };
-if ret != 0 {
-return ret;
-}
-ret = unsafe { sysfs_create_link(core::ptr::addr_of_mut!((*tzdev).kobj), core::ptr::addr_of_mut!((*(*tz).device).dev.kobj), c"device".as_ptr() as *const u8) };
-if ret != 0 {
-unsafe { sysfs_remove_link(core::ptr::addr_of_mut!((*(*tz).device).dev.kobj), c"thermal_zone".as_ptr() as *const u8) };
-}
-ret
+    let tzdev: *mut device = unsafe { thermal_zone_device((*tz).thermal_zone) };
+    let mut ret: i32 = 0;
+    ret = unsafe {
+        sysfs_create_link(
+            core::ptr::addr_of_mut!((*(*tz).device).dev.kobj),
+            core::ptr::addr_of_mut!((*tzdev).kobj),
+            c"thermal_zone".as_ptr() as *const u8,
+        )
+    };
+    if ret != 0 {
+        return ret;
+    }
+    ret = unsafe {
+        sysfs_create_link(
+            core::ptr::addr_of_mut!((*tzdev).kobj),
+            core::ptr::addr_of_mut!((*(*tz).device).dev.kobj),
+            c"device".as_ptr() as *const u8,
+        )
+    };
+    if ret != 0 {
+        unsafe {
+            sysfs_remove_link(
+                core::ptr::addr_of_mut!((*(*tz).device).dev.kobj),
+                c"thermal_zone".as_ptr() as *const u8,
+            )
+        };
+    }
+    ret
 }
 
 fn acpi_thermal_zone_sysfs_remove(tz: *mut acpi_thermal) {
-let tzdev: *mut device = unsafe { thermal_zone_device((*tz).thermal_zone) };
-unsafe { sysfs_remove_link(core::ptr::addr_of_mut!((*(*tz).device).dev.kobj), c"thermal_zone".as_ptr() as *const u8) };
-unsafe { sysfs_remove_link(core::ptr::addr_of_mut!((*tzdev).kobj), c"device".as_ptr() as *const u8) };
+    let tzdev: *mut device = unsafe { thermal_zone_device((*tz).thermal_zone) };
+    unsafe {
+        sysfs_remove_link(
+            core::ptr::addr_of_mut!((*(*tz).device).dev.kobj),
+            c"thermal_zone".as_ptr() as *const u8,
+        )
+    };
+    unsafe {
+        sysfs_remove_link(
+            core::ptr::addr_of_mut!((*tzdev).kobj),
+            c"device".as_ptr() as *const u8,
+        )
+    };
 }
 
-fn acpi_thermal_register_thermal_zone(tz: *mut acpi_thermal, trip_table: *const thermal_trip, trip_count: u32, passive_delay: i32) -> i32 {
-let mut result: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(result) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if trip_count != 0 {
-(*tz).thermal_zone = thermal_zone_device_register_with_trips(c"acpitz".as_ptr() as *const u8, trip_table, trip_count as i32, tz as *mut (), core::ptr::addr_of!(acpi_thermal_zone_ops.0), core::ptr::null::<thermal_zone_params>(), passive_delay as u32, unsafe { (*tz).polling_frequency }.wrapping_mul(100) as u32);
-} else {
-(*tz).thermal_zone = thermal_tripless_zone_device_register(c"acpitz".as_ptr() as *const u8, tz as *mut (), core::ptr::addr_of!(acpi_thermal_zone_ops.0), core::ptr::null::<thermal_zone_params>());
-}
-if IS_ERR((*tz).thermal_zone as *const ()) {
-return PTR_ERR((*tz).thermal_zone as *const ()) as i32;
-} else {
-*__slate_slot_0 = acpi_thermal_zone_sysfs_add(tz);
-if *__slate_slot_0 == 0 {
-*__slate_slot_0 = thermal_zone_device_enable((*tz).thermal_zone);
-if *__slate_slot_0 != 0 {
-acpi_thermal_zone_sysfs_remove(tz);
-} else {
-while false {
-}
-_dev_info(core::ptr::addr_of_mut!((*(*tz).device).dev) as *const device, c"registered as thermal_zone%d\n".as_ptr() as *const u8, thermal_zone_device_id((*tz).thermal_zone));
-return 0;
-}
-}
-thermal_zone_device_unregister((*tz).thermal_zone);
-return *__slate_slot_0;
-}
-}
+fn acpi_thermal_register_thermal_zone(
+    tz: *mut acpi_thermal,
+    trip_table: *const thermal_trip,
+    trip_count: u32,
+    passive_delay: i32,
+) -> i32 {
+    let mut result: i32 = 0;
+    if trip_count != 0 {
+        unsafe {
+            (*tz).thermal_zone = thermal_zone_device_register_with_trips(
+                c"acpitz".as_ptr() as *const u8,
+                trip_table,
+                trip_count as i32,
+                tz as *mut (),
+                core::ptr::addr_of!(acpi_thermal_zone_ops.0),
+                core::ptr::null::<thermal_zone_params>(),
+                passive_delay as u32,
+                (*tz).polling_frequency.wrapping_mul(100) as u32,
+            );
+        }
+    } else {
+        unsafe {
+            (*tz).thermal_zone = thermal_tripless_zone_device_register(
+                c"acpitz".as_ptr() as *const u8,
+                tz as *mut (),
+                core::ptr::addr_of!(acpi_thermal_zone_ops.0),
+                core::ptr::null::<thermal_zone_params>(),
+            );
+        }
+    }
+    if IS_ERR(unsafe { (*tz).thermal_zone as *const () }) {
+        return PTR_ERR(unsafe { (*tz).thermal_zone as *const () }) as i32;
+    }
+    result = acpi_thermal_zone_sysfs_add(tz);
+    if result == 0 {
+        result = unsafe { thermal_zone_device_enable((*tz).thermal_zone) };
+        if result == 0 {
+            unsafe {
+                dev_info!(
+                    core::ptr::addr_of_mut!((*(*tz).device).dev),
+                    c"registered as thermal_zone%d\n".as_ptr() as *mut u8,
+                    thermal_zone_device_id((*tz).thermal_zone)
+                );
+            }
+            return 0;
+        }
+        acpi_thermal_zone_sysfs_remove(tz);
+    }
+    unsafe { thermal_zone_device_unregister((*tz).thermal_zone) };
+    result
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_zone_unregister")]
 extern "C" fn acpi_thermal_zone_unregister(data: *mut ()) {
-let tz: *mut acpi_thermal = data as *mut acpi_thermal;
-flush_workqueue!(unsafe { acpi_thermal_pm_queue });
-unsafe { thermal_zone_device_disable((*tz).thermal_zone) };
-acpi_thermal_zone_sysfs_remove(tz);
-unsafe { thermal_zone_device_unregister((*tz).thermal_zone) };
-unsafe {
-(*tz).thermal_zone = core::ptr::null_mut::<thermal_zone_device>();
-}
+    let tz: *mut acpi_thermal = data as *mut acpi_thermal;
+    unsafe {
+        flush_workqueue!(acpi_thermal_pm_queue);
+    }
+    unsafe { thermal_zone_device_disable((*tz).thermal_zone) };
+    acpi_thermal_zone_sysfs_remove(tz);
+    unsafe { thermal_zone_device_unregister((*tz).thermal_zone) };
+    unsafe {
+        (*tz).thermal_zone = core::ptr::null_mut::<thermal_zone_device>();
+    }
 }
 
 // Driver Interface
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_notify")]
 extern "C" fn acpi_thermal_notify(handle: *mut (), event: u32, data: *mut ()) {
-let tz: *mut acpi_thermal = data as *mut acpi_thermal;
-if tz.is_null() {
-return;
-}
-match event {
-128 => {
-acpi_queue_thermal_check(tz);
-}
-129 | 130 => {
-acpi_thermal_trips_update(tz, event);
-}
-_ => {
-let mut __v1: i32;
-if false {
-unsafe { acpi_handle_printk(c"\x017".as_ptr() as *const u8, (*(*tz).device).handle, c"Unsupported event [0x%x]\n".as_ptr() as *const u8, event) };
-}
-__v1 = 0;
-}
-}
+    let tz: *mut acpi_thermal = data as *mut acpi_thermal;
+    if ::slate_support::opaque_is_null(tz) {
+        return;
+    }
+    match event {
+        0x80 => {
+            acpi_queue_thermal_check(tz);
+        }
+        0x81 | 0x82 => {
+            acpi_thermal_trips_update(tz, event);
+        }
+        _ => {
+            unsafe {
+                acpi_handle_debug!(
+                    (*(*tz).device).handle,
+                    c"Unsupported event [0x%x]\n".as_ptr() as *mut u8,
+                    event
+                );
+            }
+        }
+    }
 }
 
 /// On some platforms, the AML code has dependency about
@@ -10951,19 +11166,61 @@ __v1 = 0;
 /// all of them once, in the order of _CRT/_HOT/_PSV/_ACx,
 /// _TMP, before they are actually used.
 fn acpi_thermal_aml_dependency_fix(tz: *mut acpi_thermal) {
-let handle: *mut () = unsafe { (*(*tz).device).handle };
-let mut value: u64 = 0;
-unsafe { acpi_evaluate_integer(handle, c"_CRT".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(value)) };
-unsafe { acpi_evaluate_integer(handle, c"_HOT".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(value)) };
-unsafe { acpi_evaluate_integer(handle, c"_PSV".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(value)) };
-for i in 0i32..10i32 {
-let mut name: [u8; 5] = [95, 65, 67, 48i32.wrapping_add(i) as u8, 0];
-let status: u32 = unsafe { acpi_evaluate_integer(handle, name.as_mut_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(value)) };
-if status == EXCEP_ENV!(5i32) {
-break;
-}
-}
-unsafe { acpi_evaluate_integer(handle, c"_TMP".as_ptr() as *mut u8, core::ptr::null_mut::<acpi_object_list>(), core::ptr::addr_of_mut!(value)) };
+    let handle: *mut () = unsafe { (*(*tz).device).handle };
+    let mut value: u64 = 0;
+    unsafe {
+        acpi_evaluate_integer(
+            handle,
+            c"_CRT".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(value),
+        )
+    };
+    unsafe {
+        acpi_evaluate_integer(
+            handle,
+            c"_HOT".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(value),
+        )
+    };
+    unsafe {
+        acpi_evaluate_integer(
+            handle,
+            c"_PSV".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(value),
+        )
+    };
+    for i in 0..ACPI_THERMAL_MAX_ACTIVE {
+        let mut name: [u8; 5] = [
+            b'_',
+            b'A',
+            b'C',
+            (b'0' as i32).wrapping_add(i) as u8,
+            b'\0',
+        ];
+        let mut status: u32 = 0;
+        status = unsafe {
+            acpi_evaluate_integer(
+                handle,
+                name.as_mut_ptr(),
+                core::ptr::null_mut::<acpi_object_list>(),
+                core::ptr::addr_of_mut!(value),
+            )
+        };
+        if status == AE_NOT_FOUND!() {
+            break;
+        }
+    }
+    unsafe {
+        acpi_evaluate_integer(
+            handle,
+            c"_TMP".as_ptr() as *mut u8,
+            core::ptr::null_mut::<acpi_object_list>(),
+            core::ptr::addr_of_mut!(value),
+        )
+    };
 }
 
 /// The exact offset between Kelvin and degree Celsius is 273.15. However ACPI
@@ -10975,498 +11232,579 @@ unsafe { acpi_evaluate_integer(handle, c"_TMP".as_ptr() as *mut u8, core::ptr::n
 /// The heuristic below should work for all ACPI thermal zones which have a
 /// critical trip point with a value being a multiple of 0.5 degree Celsius.
 fn acpi_thermal_guess_offset(tz: *mut acpi_thermal, crit_temp: i64) {
-if crit_temp != (274000i32.wrapping_neg() as i64) && crit_temp % 5 == 1 {
-unsafe {
-(*tz).kelvin_offset = 273100;
-}
-} else {
-unsafe {
-(*tz).kelvin_offset = 273200;
-}
-}
+    if crit_temp != (THERMAL_TEMP_INVALID!() as i64) && crit_temp % 5 == 1 {
+        unsafe {
+            (*tz).kelvin_offset = 273100;
+        }
+    } else {
+        unsafe {
+            (*tz).kelvin_offset = 273200;
+        }
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_check_fn")]
 extern "C" fn acpi_thermal_check_fn(work: *mut work_struct) {
-let tz: *mut acpi_thermal = container_of__51!(work, acpi_thermal);
-// In general, it is not sufficient to check the pending bit, because
-// subsequent instances of this function may be queued after one of them
-// has started running (e.g. if _TMP sleeps).  Avoid bailing out if just
-// one of them is running, though, because it may have done the actual
-// check some time ago, so allow at least one of them to block on the
-// mutex while another one is running the update.
-if !unsafe { refcount_dec_not_one(core::ptr::addr_of_mut!((*tz).thermal_check_count)) } {
-return;
-}
-unsafe { mutex_lock(core::ptr::addr_of_mut!((*tz).thermal_check_lock)) };
-unsafe { thermal_zone_device_update((*tz).thermal_zone, 0u32) };
-refcount_inc(unsafe { core::ptr::addr_of_mut!((*tz).thermal_check_count) });
-unsafe { mutex_unlock(core::ptr::addr_of_mut!((*tz).thermal_check_lock)) };
+    let tz: *mut acpi_thermal = container_of__52!(work, acpi_thermal);
+    // In general, it is not sufficient to check the pending bit, because
+    // subsequent instances of this function may be queued after one of them
+    // has started running (e.g. if _TMP sleeps).  Avoid bailing out if just
+    // one of them is running, though, because it may have done the actual
+    // check some time ago, so allow at least one of them to block on the
+    // mutex while another one is running the update.
+    if !unsafe {
+        refcount_dec_not_one(core::ptr::addr_of_mut!((*tz).thermal_check_count))
+    } {
+        return;
+    }
+    unsafe { mutex_lock(core::ptr::addr_of_mut!((*tz).thermal_check_lock)) };
+    unsafe { thermal_zone_device_update((*tz).thermal_zone, THERMAL_EVENT_UNSPECIFIED) };
+    refcount_inc(unsafe { core::ptr::addr_of_mut!((*tz).thermal_check_count) });
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!((*tz).thermal_check_lock)) };
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_zone_free")]
 extern "C" fn acpi_thermal_zone_free(data: *mut ()) {
-let tz: *mut acpi_thermal = data as *mut acpi_thermal;
-unsafe { acpi_handle_list_free(core::ptr::addr_of_mut!((*tz).trips.passive.trip.devices)) };
-for i in 0i32..10i32 {
-unsafe { acpi_handle_list_free(core::ptr::addr_of_mut!((*((*tz).trips.active.as_mut_ptr() as *mut acpi_thermal_active).wrapping_offset(i as isize)).trip.devices)) };
-}
-unsafe { kfree(tz as *const ()) };
+    let tz: *mut acpi_thermal = data as *mut acpi_thermal;
+    unsafe {
+        acpi_handle_list_free(core::ptr::addr_of_mut!((*tz).trips.passive.trip.devices))
+    };
+    for i in 0..ACPI_THERMAL_MAX_ACTIVE {
+        unsafe {
+            acpi_handle_list_free(
+                core::ptr::addr_of_mut!((*(*tz).trips.active
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize)).trip.devices),
+            )
+        };
+    }
+    unsafe { kfree(tz as *const ()) };
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_probe")]
 extern "C" fn acpi_thermal_probe(pdev: *mut platform_device) -> i32 {
-let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_24: __SlateRecord_types_h_197 = unsafe { core::mem::zeroed() };
-let mut trip_table: __SlateAlign16<[thermal_trip; 13]> = __SlateAlign16({
-let mut __t0: [thermal_trip; 13] = unsafe { core::mem::zeroed() };
-__t0[0] = {
-let mut __t1: thermal_trip = unsafe { core::mem::zeroed() };
-__t1.temperature = 0i32;
-__t1
-};
-__t0
-});
-let dev: *mut device = unsafe { core::ptr::addr_of_mut!((*pdev).dev) };
-let device: *mut acpi_device = ACPI_COMPANION!(dev);
-let mut acpi_trip: *mut acpi_thermal_trip = unsafe { core::mem::zeroed() };
-let mut trip: *mut thermal_trip = unsafe { core::mem::zeroed() };
-let mut tz: *mut acpi_thermal = unsafe { core::mem::zeroed() };
-let mut crit_temp: i32 = 0;
-let mut hot_temp: i32 = 0;
-let mut passive_delay: i32 = 0;
-let mut result: i32 = 0;
-if device.is_null() {
-return 19i32.wrapping_neg();
-}
-let mut __v4: *mut acpi_thermal;
-let __obj_size: u64 = size_mul(core::mem::size_of::<acpi_thermal>() as u64, 1u64);
-let mut __v5: *mut ();
-let mut __v6: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_7 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_7)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_9 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_9)
-} });
-}
-__v6 = _res;
-__v5 = __v6;
-__v4 = __v5 as *mut acpi_thermal;
-tz = __v4;
-if tz.is_null() {
-return 12i32.wrapping_neg();
-}
-result = __devm_add_action_or_reset(dev, Some(acpi_thermal_zone_free), tz as *mut (), c"acpi_thermal_zone_free".as_ptr() as *const u8);
-if result != 0 {
-return result;
-}
-platform_set_drvdata(pdev, tz as *mut ());
-unsafe {
-(*tz).device = device;
-}
-unsafe { sized_strscpy((*tz).name.as_mut_ptr() as *mut u8, ((*device).pnp.bus_id.as_mut_ptr() as *mut u8) as *const u8, (core::mem::size_of::<[u8; 8]>() as u64).wrapping_add(__must_be_array__8!() as u64).wrapping_add(__must_be_cstr__14!() as u64).wrapping_add(__must_be_cstr__38!() as u64)) };
-acpi_thermal_aml_dependency_fix(tz);
-// Set the cooling mode [_SCP] to active cooling. This needs to happen before
-// we retrieve the trip point values.
-unsafe { acpi_execute_simple_method((*(*tz).device).handle, c"_SCP".as_ptr() as *mut u8, 0u64) };
-// Get trip points [_ACi, _PSV, etc.] (required).
-acpi_thermal_get_trip_points(tz);
-crit_temp = acpi_thermal_get_critical_trip(tz);
-hot_temp = acpi_thermal_get_hot_trip(tz);
-// Get temperature [_TMP] (required).
-result = acpi_thermal_get_temperature(tz);
-if result != 0 {
-return result;
-}
-// Determine the default polling frequency [_TZP].
-if (unsafe { tzp }) != 0 {
-unsafe {
-(*tz).polling_frequency = tzp as u64;
-}
-} else {
-acpi_thermal_get_polling_frequency(tz);
-}
-acpi_thermal_guess_offset(tz, crit_temp as i64);
-trip = trip_table.0.as_mut_ptr() as *mut thermal_trip;
-if crit_temp != 274000i32.wrapping_neg() {
-unsafe {
-(*trip).r#type = 3;
-}
-unsafe {
-(*trip).temperature = acpi_thermal_temp(tz, crit_temp);
-}
-let __v10: *mut thermal_trip = trip;
-trip = __v10.wrapping_offset(1 as isize);
-}
-if hot_temp != 274000i32.wrapping_neg() {
-unsafe {
-(*trip).r#type = 2;
-}
-unsafe {
-(*trip).temperature = acpi_thermal_temp(tz, hot_temp);
-}
-let __v12: *mut thermal_trip = trip;
-trip = __v12.wrapping_offset(1 as isize);
-}
-acpi_trip = unsafe { core::ptr::addr_of_mut!((*tz).trips.passive.trip) };
-if acpi_thermal_trip_valid(acpi_trip) {
-passive_delay = (unsafe { (*tz).trips.passive.delay }) as i32;
-unsafe {
-(*trip).r#type = 1;
-}
-unsafe {
-(*trip).temperature = acpi_thermal_temp(tz, (*acpi_trip).temp_dk as i32);
-}
-unsafe {
-(*trip).r#priv = acpi_trip as *mut ();
-}
-let __v14: *mut thermal_trip = trip;
-trip = __v14.wrapping_offset(1 as isize);
-}
-for i in 0i32..10i32 {
-acpi_trip = unsafe { core::ptr::addr_of_mut!((*((*tz).trips.active.as_mut_ptr() as *mut acpi_thermal_active).wrapping_offset(i as isize)).trip) };
-if !acpi_thermal_trip_valid(acpi_trip) {
-break;
-}
-unsafe {
-(*trip).r#type = 0;
-}
-unsafe {
-(*trip).temperature = acpi_thermal_temp(tz, (*acpi_trip).temp_dk as i32);
-}
-unsafe {
-(*trip).r#priv = acpi_trip as *mut ();
-}
-let __v17: *mut thermal_trip = trip;
-trip = __v17.wrapping_offset(1 as isize);
-}
-if trip == (trip_table.0.as_mut_ptr() as *mut thermal_trip) {
-let mut __v21: i32;
-while false {
-}
-__v21 = unsafe { _printk(c"\x014ACPI: thermal: [Firmware Bug]: No valid trip points!\n".as_ptr() as *const u8) };
-}
-result = acpi_thermal_register_thermal_zone(tz, trip_table.0.as_mut_ptr() as *const thermal_trip, ((unsafe { trip.offset_from(trip_table.0.as_mut_ptr() as *mut thermal_trip) }) as i64) as u32, passive_delay);
-if result != 0 {
-return result;
-}
-result = __devm_add_action_or_reset(dev, Some(acpi_thermal_zone_unregister), tz as *mut (), c"acpi_thermal_zone_unregister".as_ptr() as *const u8);
-if result != 0 {
-return result;
-}
-refcount_set(unsafe { core::ptr::addr_of_mut!((*tz).thermal_check_count) }, 3i32);
-loop {
-__mutex_init(unsafe { core::ptr::addr_of_mut!((*tz).thermal_check_lock) }, c"&tz->thermal_check_lock".as_ptr() as *const u8, unsafe { core::ptr::addr_of_mut!(__key__890) });
-if true {
-break;
-}
-}
-'__slate_break_26: loop {
-'__slate_break_25: loop {
-__init_work(unsafe { core::ptr::addr_of_mut!((*tz).thermal_check_work) }, 0i32);
-unsafe {
-(*core::ptr::addr_of_mut!((*tz).thermal_check_work)).data = *{
-__slate_compound_24 = __SlateRecord_types_h_197 { counter: 4503599625273344i64 };
-core::ptr::addr_of_mut!(__slate_compound_24)
-};
-}
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*tz).thermal_check_work)).entry) });
-unsafe {
-(*core::ptr::addr_of_mut!((*tz).thermal_check_work)).func = Some(acpi_thermal_check_fn);
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-let mut __v27: i32;
-while false {
-}
-__v27 = unsafe { _printk(c"\x016ACPI: thermal: Thermal Zone [%s] (%ld C)\n".as_ptr() as *const u8, acpi_device_bid!(device), deci_kelvin_to_celsius((*tz).temp_dk as i64)) };
-unsafe { devm_acpi_install_notify_handler(dev, 2u32, Some(acpi_thermal_notify), tz as *mut ()) }
+    let mut __slate_compound_6: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_10: __SlateRecord_types_h_195 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut trip_table: __SlateAlign16<[thermal_trip; 13]> = __SlateAlign16(
+        {
+            let mut __t0: [thermal_trip; 13] = unsafe { core::mem::zeroed() };
+            __t0[0] = {
+                let mut __t1: thermal_trip = unsafe { core::mem::zeroed() };
+                __t1.temperature = 0i32;
+                __t1
+            };
+            __t0
+        },
+    );
+    let dev: *mut device = unsafe { core::ptr::addr_of_mut!((*pdev).dev) };
+    let device: *mut acpi_device = ACPI_COMPANION!(dev);
+    let mut acpi_trip: *mut acpi_thermal_trip = core::ptr::null_mut();
+    let mut trip: *mut thermal_trip = core::ptr::null_mut();
+    let mut tz: *mut acpi_thermal = core::ptr::null_mut();
+    let mut crit_temp: i32 = 0;
+    let mut hot_temp: i32 = 0;
+    let mut passive_delay: i32 = 0;
+    let mut result: i32 = 0;
+    if ::slate_support::opaque_is_null(device) {
+        return ENODEV.wrapping_neg();
+    }
+    let mut __v3: *mut acpi_thermal;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<acpi_thermal>() as u64, 1u64);
+    let mut __v4: *mut ();
+    let mut __v5: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_6 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_6)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_7)
+                }
+            },
+        );
+    }
+    __v5 = _res;
+    __v4 = __v5;
+    __v3 = __v4 as *mut acpi_thermal;
+    tz = __v3;
+    if ::slate_support::opaque_is_null(tz) {
+        return ENOMEM.wrapping_neg();
+    }
+    result = devm_add_action_or_reset__3!(dev, Some(acpi_thermal_zone_free), tz);
+    if result != 0 {
+        return result;
+    }
+    platform_set_drvdata(pdev, tz as *mut ());
+    unsafe {
+        (*tz).device = device;
+        strscpy__20!((*tz).name.as_mut_ptr(), (*device).pnp.bus_id.as_mut_ptr());
+    }
+    acpi_thermal_aml_dependency_fix(tz);
+    // Set the cooling mode [_SCP] to active cooling. This needs to happen before
+    // we retrieve the trip point values.
+    unsafe {
+        acpi_execute_simple_method(
+            (*(*tz).device).handle,
+            c"_SCP".as_ptr() as *mut u8,
+            ACPI_THERMAL_MODE_ACTIVE as u64,
+        )
+    };
+    // Get trip points [_ACi, _PSV, etc.] (required).
+    acpi_thermal_get_trip_points(tz);
+    crit_temp = acpi_thermal_get_critical_trip(tz);
+    hot_temp = acpi_thermal_get_hot_trip(tz);
+    // Get temperature [_TMP] (required).
+    result = acpi_thermal_get_temperature(tz);
+    if result != 0 {
+        return result;
+    }
+    // Determine the default polling frequency [_TZP].
+    if (unsafe { tzp }) != 0 {
+        unsafe {
+            (*tz).polling_frequency = tzp as u64;
+        }
+    } else {
+        acpi_thermal_get_polling_frequency(tz);
+    }
+    acpi_thermal_guess_offset(tz, crit_temp as i64);
+    trip = trip_table.0.as_mut_ptr();
+    if crit_temp != THERMAL_TEMP_INVALID!() {
+        unsafe {
+            (*trip).r#type = THERMAL_TRIP_CRITICAL;
+            (*trip).temperature = acpi_thermal_temp(tz, crit_temp);
+        }
+        trip = trip.wrapping_offset(1 as isize);
+    }
+    if hot_temp != THERMAL_TEMP_INVALID!() {
+        unsafe {
+            (*trip).r#type = THERMAL_TRIP_HOT;
+            (*trip).temperature = acpi_thermal_temp(tz, hot_temp);
+        }
+        trip = trip.wrapping_offset(1 as isize);
+    }
+    acpi_trip = unsafe { core::ptr::addr_of_mut!((*tz).trips.passive.trip) };
+    if acpi_thermal_trip_valid(acpi_trip) {
+        passive_delay = unsafe { (*tz).trips.passive.delay as i32 };
+        unsafe {
+            (*trip).r#type = THERMAL_TRIP_PASSIVE;
+            (*trip).temperature = acpi_thermal_temp(tz, (*acpi_trip).temp_dk as i32);
+            (*trip).r#priv = acpi_trip as *mut ();
+        }
+        trip = trip.wrapping_offset(1 as isize);
+    }
+    for i in 0..ACPI_THERMAL_MAX_ACTIVE {
+        acpi_trip = unsafe {
+            core::ptr::addr_of_mut!((*(*tz).trips.active
+                .as_mut_ptr()
+                .wrapping_offset(i as isize)).trip)
+        };
+        if !acpi_thermal_trip_valid(acpi_trip) {
+            break;
+        }
+        unsafe {
+            (*trip).r#type = THERMAL_TRIP_ACTIVE;
+            (*trip).temperature = acpi_thermal_temp(tz, (*acpi_trip).temp_dk as i32);
+            (*trip).r#priv = acpi_trip as *mut ();
+        }
+        trip = trip.wrapping_offset(1 as isize);
+    }
+    if trip == trip_table.0.as_mut_ptr() {
+        printk!(
+            c"\x014ACPI: thermal: [Firmware Bug]: No valid trip points!\n".as_ptr()
+                as *mut u8
+        );
+    }
+    result = acpi_thermal_register_thermal_zone(
+        tz,
+        trip_table.0.as_mut_ptr() as *const thermal_trip,
+        unsafe {
+            (trip.offset_from(trip_table.0.as_mut_ptr() as *mut thermal_trip) as i64)
+                as u32
+        },
+        passive_delay,
+    );
+    if result != 0 {
+        return result;
+    }
+    result = devm_add_action_or_reset__2!(dev, Some(acpi_thermal_zone_unregister), tz);
+    if result != 0 {
+        return result;
+    }
+    refcount_set(unsafe { core::ptr::addr_of_mut!((*tz).thermal_check_count) }, 3i32);
+    __mutex_init(
+        unsafe { core::ptr::addr_of_mut!((*tz).thermal_check_lock) },
+        c"&tz->thermal_check_lock".as_ptr() as *const u8,
+        core::ptr::addr_of_mut!(__key__890),
+    );
+    __init_work(unsafe { core::ptr::addr_of_mut!((*tz).thermal_check_work) }, 0i32);
+    unsafe {
+        (*core::ptr::addr_of_mut!((*tz).thermal_check_work)).data = *{
+            __slate_compound_10 = __SlateRecord_types_h_195 {
+                counter: ((1u64 << (WORK_OFFQ_POOL_BITS as i32)).wrapping_sub(1)
+                    << (WORK_OFFQ_POOL_SHIFT as i32)) as i64,
+            };
+            core::ptr::addr_of_mut!(__slate_compound_10)
+        };
+    }
+    INIT_LIST_HEAD(
+        unsafe {
+            core::ptr::addr_of_mut!((*core::ptr::addr_of_mut!((*tz).thermal_check_work)).entry)
+        },
+    );
+    unsafe {
+        (*core::ptr::addr_of_mut!((*tz).thermal_check_work)).func = Some(
+            acpi_thermal_check_fn,
+        );
+    }
+    printk__3!(
+        c"\x016ACPI: thermal: Thermal Zone [%s] (%ld C)\n".as_ptr() as *mut u8,
+        acpi_device_bid!(device),
+        deci_kelvin_to_celsius(unsafe { (*tz).temp_dk as i64 })
+    );
+    unsafe {
+        devm_acpi_install_notify_handler(
+            dev,
+            ACPI_DEVICE_NOTIFY as u32,
+            Some(acpi_thermal_notify),
+            tz as *mut (),
+        )
+    }
 }
 
-static mut __key__890: lock_class_key = unsafe { core::mem::zeroed() };
+static mut __key__890: lock_class_key = lock_class_key::ZERO;
 
-static mut __key__891: lock_class_key = unsafe { core::mem::zeroed() };
+static mut __key__891: lock_class_key = lock_class_key::ZERO;
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_prepare")]
 extern "C" fn acpi_thermal_prepare(dev: *mut device) -> i32 {
-// Make sure the previously queued thermal check work has been done
-flush_workqueue!(unsafe { acpi_thermal_pm_queue });
-0
+    // Make sure the previously queued thermal check work has been done
+    unsafe {
+        flush_workqueue!(acpi_thermal_pm_queue);
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.acpi_thermal_complete")]
 extern "C" fn acpi_thermal_complete(dev: *mut device) {
-acpi_queue_thermal_check(dev_get_drvdata(dev as *const device) as *mut acpi_thermal);
+    acpi_queue_thermal_check(dev_get_drvdata(dev as *const device) as *mut acpi_thermal);
 }
 
-static acpi_thermal_pm_ops: __SlateConst<dev_pm_ops> = __SlateConst({
-let mut __t0: dev_pm_ops = unsafe { core::mem::zeroed() };
-__t0.prepare = Some(acpi_thermal_prepare);
-__t0.complete = Some(acpi_thermal_complete);
-__t0
-});
+static acpi_thermal_pm_ops: __SlateConst<dev_pm_ops> = __SlateConst(
+    dev_pm_ops {
+        prepare: Some(acpi_thermal_prepare),
+        complete: Some(acpi_thermal_complete),
+        ..dev_pm_ops::ZERO
+    },
+);
 
-static thermal_device_ids: __SlateAlign16<[acpi_device_id; 2]> = __SlateAlign16([{
-let mut __t0: acpi_device_id = unsafe { core::mem::zeroed() };
-__t0.id = [76u8, 78u8, 88u8, 84u8, 72u8, 69u8, 82u8, 77u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t0.driver_data = 0u64;
-__t0
-}, {
-let mut __t1: acpi_device_id = unsafe { core::mem::zeroed() };
-__t1.id = [0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t1.driver_data = 0u64;
-__t1
-}]);
+static thermal_device_ids: __SlateAlign16<[acpi_device_id; 2]> = __SlateAlign16(
+    [
+        acpi_device_id {
+            id: *b"LNXTHERM\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+        acpi_device_id {
+            id: *b"\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0",
+            driver_data: 0u64,
+            ..acpi_device_id::ZERO
+        },
+    ],
+);
 
 static mut acpi_thermal_driver: platform_driver = {
-let mut __t0: platform_driver = unsafe { core::mem::zeroed() };
-__t0.probe = Some(acpi_thermal_probe);
-__t0.driver = {
-let mut __t1: device_driver = unsafe { core::mem::zeroed() };
-__t1.name = (b"acpi-thermal\0".as_ptr() as *mut u8) as *const u8;
-__t1.acpi_match_table = unsafe { core::ptr::addr_of!(thermal_device_ids.0) as *const acpi_device_id };
-__t1.pm = unsafe { core::ptr::addr_of!(acpi_thermal_pm_ops.0) };
-__t1
-};
-__t0
+    let mut __t0: platform_driver = unsafe { core::mem::zeroed() };
+    __t0.probe = Some(acpi_thermal_probe);
+    __t0.driver = {
+        let mut __t1: device_driver = unsafe { core::mem::zeroed() };
+        __t1.name = c"acpi-thermal".as_ptr() as *const u8;
+        __t1.acpi_match_table = core::ptr::addr_of!(thermal_device_ids.0)
+            as *const acpi_device_id;
+        __t1.pm = core::ptr::addr_of!(acpi_thermal_pm_ops.0);
+        __t1
+    };
+    __t0
 };
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.thermal_act")]
 extern "C" fn thermal_act(d: *const dmi_system_id) -> i32 {
-if (unsafe { act }) == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: thermal: %s detected: disabling all active thermal trip points\n".as_ptr() as *const u8, (*d).ident) };
-unsafe {
-act = 1i32.wrapping_neg();
-}
-}
-0
+    if (unsafe { act }) == 0 {
+        unsafe {
+            printk__2!(
+                c"\x015ACPI: thermal: %s detected: disabling all active thermal trip points\n"
+                    .as_ptr() as *mut u8,
+                (*d).ident
+            );
+            act = -1;
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.thermal_nocrt")]
 extern "C" fn thermal_nocrt(d: *const dmi_system_id) -> i32 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: thermal: %s detected: disabling all critical thermal trip point actions.\n".as_ptr() as *const u8, (*d).ident) };
-unsafe {
-crt = 1i32.wrapping_neg();
-}
-0
+    unsafe {
+        printk__2!(
+            c"\x015ACPI: thermal: %s detected: disabling all critical thermal trip point actions.\n"
+                .as_ptr() as *mut u8,
+            (*d).ident
+        );
+        crt = -1;
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.thermal_tzp")]
 extern "C" fn thermal_tzp(d: *const dmi_system_id) -> i32 {
-if (unsafe { tzp }) == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: thermal: %s detected: enabling thermal zone polling\n".as_ptr() as *const u8, (*d).ident) };
-unsafe {
-tzp = 300;
-}
-// 300 dS = 30 Seconds
-}
-0
+    if (unsafe { tzp }) == 0 {
+        unsafe {
+            printk__2!(
+                c"\x015ACPI: thermal: %s detected: enabling thermal zone polling\n"
+                    .as_ptr() as *mut u8,
+                (*d).ident
+            );
+            tzp = 300;
+        } // 300 dS = 30 Seconds
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.thermal.thermal_psv")]
 extern "C" fn thermal_psv(d: *const dmi_system_id) -> i32 {
-if (unsafe { psv }) == 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: thermal: %s detected: disabling all passive thermal trip points\n".as_ptr() as *const u8, (*d).ident) };
-unsafe {
-psv = 1i32.wrapping_neg();
-}
-}
-0
+    if (unsafe { psv }) == 0 {
+        unsafe {
+            printk__2!(
+                c"\x015ACPI: thermal: %s detected: disabling all passive thermal trip points\n"
+                    .as_ptr() as *mut u8,
+                (*d).ident
+            );
+            psv = -1;
+        }
+    }
+    0
 }
 
 /// Award BIOS on this AOpen makes thermal control almost worthless.
 /// http://bugzilla.kernel.org/show_bug.cgi?id=8842
 #[unsafe(link_section = ".init.rodata")]
-static thermal_dmi_table: __SlateAlign16<[dmi_system_id; 5]> = __SlateAlign16([{
-let mut __t0: dmi_system_id = unsafe { core::mem::zeroed() };
-__t0.callback = Some(thermal_act);
-__t0.ident = (b"AOpen i915GMm-HFS\0".as_ptr() as *mut u8) as *const u8;
-__t0.matches = {
-let mut __t1: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t1[0] = {
-let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t2.__slate_bits_0.__set_slot(13u8);
-__t2.substr = [65u8, 79u8, 112u8, 101u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t2
-};
-__t1[1] = {
-let mut __t3: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t3.__slate_bits_0.__set_slot(14u8);
-__t3.substr = [105u8, 57u8, 49u8, 53u8, 71u8, 77u8, 109u8, 45u8, 72u8, 70u8, 83u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t3
-};
-__t1
-};
-__t0
-}, {
-let mut __t4: dmi_system_id = unsafe { core::mem::zeroed() };
-__t4.callback = Some(thermal_psv);
-__t4.ident = (b"AOpen i915GMm-HFS\0".as_ptr() as *mut u8) as *const u8;
-__t4.matches = {
-let mut __t5: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t5[0] = {
-let mut __t6: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t6.__slate_bits_0.__set_slot(13u8);
-__t6.substr = [65u8, 79u8, 112u8, 101u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t6
-};
-__t5[1] = {
-let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t7.__slate_bits_0.__set_slot(14u8);
-__t7.substr = [105u8, 57u8, 49u8, 53u8, 71u8, 77u8, 109u8, 45u8, 72u8, 70u8, 83u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t7
-};
-__t5
-};
-__t4
-}, {
-let mut __t8: dmi_system_id = unsafe { core::mem::zeroed() };
-__t8.callback = Some(thermal_tzp);
-__t8.ident = (b"AOpen i915GMm-HFS\0".as_ptr() as *mut u8) as *const u8;
-__t8.matches = {
-let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t9[0] = {
-let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t10.__slate_bits_0.__set_slot(13u8);
-__t10.substr = [65u8, 79u8, 112u8, 101u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t10
-};
-__t9[1] = {
-let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t11.__slate_bits_0.__set_slot(14u8);
-__t11.substr = [105u8, 57u8, 49u8, 53u8, 71u8, 77u8, 109u8, 45u8, 72u8, 70u8, 83u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t11
-};
-__t9
-};
-__t8
-}, {
-let mut __t12: dmi_system_id = unsafe { core::mem::zeroed() };
-__t12.callback = Some(thermal_nocrt);
-__t12.ident = (b"Gigabyte GA-7ZX\0".as_ptr() as *mut u8) as *const u8;
-__t12.matches = {
-let mut __t13: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t13[0] = {
-let mut __t14: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t14.__slate_bits_0.__set_slot(13u8);
-__t14.substr = [71u8, 105u8, 103u8, 97u8, 98u8, 121u8, 116u8, 101u8, 32u8, 84u8, 101u8, 99u8, 104u8, 110u8, 111u8, 108u8, 111u8, 103u8, 121u8, 32u8, 67u8, 111u8, 46u8, 44u8, 32u8, 76u8, 116u8, 100u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t14
-};
-__t13[1] = {
-let mut __t15: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t15.__slate_bits_0.__set_slot(14u8);
-__t15.substr = [55u8, 90u8, 88u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t15
-};
-__t13
-};
-__t12
-}, {
-let mut __t16: dmi_system_id = unsafe { core::mem::zeroed() };
-__t16
-}]);
+static thermal_dmi_table: __SlateAlign16<[dmi_system_id; 5]> = __SlateAlign16(
+    [
+        dmi_system_id {
+            callback: Some(thermal_act),
+            ident: c"AOpen i915GMm-HFS".as_ptr() as *const u8,
+            matches: {
+                let mut __t0: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t0[0] = {
+                    let mut __t1: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t1.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t1.substr = *b"AOpen\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t1
+                };
+                __t0[1] = {
+                    let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t2.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t2.substr = *b"i915GMm-HFS\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t2
+                };
+                __t0
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(thermal_psv),
+            ident: c"AOpen i915GMm-HFS".as_ptr() as *const u8,
+            matches: {
+                let mut __t3: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t3[0] = {
+                    let mut __t4: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t4.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t4.substr = *b"AOpen\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t4
+                };
+                __t3[1] = {
+                    let mut __t5: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t5.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t5.substr = *b"i915GMm-HFS\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t5
+                };
+                __t3
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(thermal_tzp),
+            ident: c"AOpen i915GMm-HFS".as_ptr() as *const u8,
+            matches: {
+                let mut __t6: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t6[0] = {
+                    let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t7.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t7.substr = *b"AOpen\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t7
+                };
+                __t6[1] = {
+                    let mut __t8: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t8.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t8.substr = *b"i915GMm-HFS\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t8
+                };
+                __t6
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(thermal_nocrt),
+            ident: c"Gigabyte GA-7ZX".as_ptr() as *const u8,
+            matches: {
+                let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t9[0] = {
+                    let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t10.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t10.substr = *b"Gigabyte Technology Co., Ltd.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t10
+                };
+                __t9[1] = {
+                    let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t11.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t11.substr = *b"7ZX\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t11
+                };
+                __t9
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        {
+            let mut __t12: dmi_system_id = unsafe { core::mem::zeroed() };
+            __t12
+        },
+    ],
+);
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_thermal_init() -> i32 {
-let mut result: i32 = 0;
-unsafe { dmi_check_system(core::ptr::addr_of!(thermal_dmi_table.0) as *const dmi_system_id) };
-if (unsafe { off }) != 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x015ACPI: thermal: thermal control disabled\n".as_ptr() as *const u8) };
-return 19i32.wrapping_neg();
-}
-let mut __v2: *mut workqueue_struct;
-let mut __v3: *mut workqueue_struct;
-let mut _res: *mut workqueue_struct = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = unsafe { alloc_workqueue_noprof(c"acpi_thermal_pm".as_ptr() as *const u8, 280u32, 0i32) };
-alloc_tag_restore!();
-} else {
-_res = unsafe { alloc_workqueue_noprof(c"acpi_thermal_pm".as_ptr() as *const u8, 280u32, 0i32) };
-}
-__v3 = _res;
-__v2 = __v3;
-unsafe {
-acpi_thermal_pm_queue = __v2;
-}
-if unsafe { acpi_thermal_pm_queue }.is_null() {
-return 19i32.wrapping_neg();
-}
-result = platform_driver_register__4!(unsafe { core::ptr::addr_of_mut!(acpi_thermal_driver) });
-if result < 0 {
-unsafe { destroy_workqueue(acpi_thermal_pm_queue) };
-return 19i32.wrapping_neg();
-}
-0
+    let mut result: i32 = 0;
+    unsafe {
+        dmi_check_system(
+            core::ptr::addr_of!(thermal_dmi_table.0) as *const dmi_system_id,
+        )
+    };
+    if (unsafe { off }) != 0 {
+        printk!(c"\x015ACPI: thermal: thermal control disabled\n".as_ptr() as *mut u8);
+        return ENODEV.wrapping_neg();
+    }
+    let mut __v1: *mut workqueue_struct;
+    let mut __v2: *mut workqueue_struct;
+    let mut _res: *mut workqueue_struct = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            alloc_workqueue_noprof(
+                c"acpi_thermal_pm".as_ptr() as *const u8,
+                ((WQ_HIGHPRI as i32) | (WQ_MEM_RECLAIM as i32) | (WQ_PERCPU as i32))
+                    as u32,
+                0i32,
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            alloc_workqueue_noprof(
+                c"acpi_thermal_pm".as_ptr() as *const u8,
+                ((WQ_HIGHPRI as i32) | (WQ_MEM_RECLAIM as i32) | (WQ_PERCPU as i32))
+                    as u32,
+                0i32,
+            )
+        };
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    unsafe {
+        acpi_thermal_pm_queue = __v1;
+    }
+    if ::slate_support::opaque_is_null(unsafe { acpi_thermal_pm_queue }) {
+        return ENODEV.wrapping_neg();
+    }
+    result = platform_driver_register__4!(core::ptr::addr_of_mut!(acpi_thermal_driver));
+    if result < 0 {
+        unsafe { destroy_workqueue(acpi_thermal_pm_queue) };
+        return ENODEV.wrapping_neg();
+    }
+    0
 }
 
 #[unsafe(link_section = ".exit.text")]
 extern "C" fn acpi_thermal_exit() {
-unsafe { platform_driver_unregister(core::ptr::addr_of_mut!(acpi_thermal_driver)) };
-unsafe { destroy_workqueue(acpi_thermal_pm_queue) };
+    unsafe { platform_driver_unregister(core::ptr::addr_of_mut!(acpi_thermal_driver)) };
+    unsafe { destroy_workqueue(acpi_thermal_pm_queue) };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_thermal_init_474: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(acpi_thermal_init)) };
+static mut __UNIQUE_ID_addressable_acpi_thermal_init_474: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(acpi_thermal_init),
+    )
+};
 
 #[unsafe(link_section = ".exitcall.exit")]
-static mut __exitcall_acpi_thermal_exit: Option<unsafe extern "C" fn()> = Some(acpi_thermal_exit);
+static mut __exitcall_acpi_thermal_exit: Option<unsafe extern "C" fn()> = Some(
+    acpi_thermal_exit,
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_475: [u8; 31] = [116, 104, 101, 114, 109, 97, 108, 46, 105, 109, 112, 111, 114, 116, 95, 110, 115, 61, 65, 67, 80, 73, 95, 84, 72, 69, 82, 77, 65, 76, 0];
+static __UNIQUE_ID_modinfo_475: [u8; 31] = *b"thermal.import_ns=ACPI_THERMAL\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_476: [u8; 32] = [116, 104, 101, 114, 109, 97, 108, 46, 97, 117, 116, 104, 111, 114, 61, 80, 97, 117, 108, 32, 68, 105, 101, 102, 101, 110, 98, 97, 117, 103, 104, 0];
+static __UNIQUE_ID_modinfo_476: [u8; 32] = *b"thermal.author=Paul Diefenbaugh\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_477: [u8; 45] = [116, 104, 101, 114, 109, 97, 108, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 65, 67, 80, 73, 32, 84, 104, 101, 114, 109, 97, 108, 32, 90, 111, 110, 101, 32, 68, 114, 105, 118, 101, 114, 0];
+static __UNIQUE_ID_modinfo_477: [u8; 45] = *b"thermal.description=ACPI Thermal Zone Driver\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_478: [u8; 34] = [116, 104, 101, 114, 109, 97, 108, 46, 102, 105, 108, 101, 61, 100, 114, 105, 118, 101, 114, 115, 47, 97, 99, 112, 105, 47, 116, 104, 101, 114, 109, 97, 108, 0];
+static __UNIQUE_ID_modinfo_478: [u8; 34] = *b"thermal.file=drivers/acpi/thermal\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_479: [u8; 20] = [116, 104, 101, 114, 109, 97, 108, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_479: [u8; 20] = *b"thermal.license=GPL\0";
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

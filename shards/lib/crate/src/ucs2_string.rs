@@ -1613,7 +1613,6 @@
 // This includes the protection key value.
 // No need to mask any bits for !PAE
 // No such file or directory
-// Argument list too long
 // Try again
 // Out of memory
 // Bad address
@@ -2359,15 +2358,19 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
+const E2BIG: i32 = 7i32;
+
+const INT_MAX: i32 = (!0u32 >> 1i32) as i32;
+
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2377,109 +2380,122 @@ unsafe extern "C" {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ucs2_string.ucs2_strscpy")]
 extern "C" fn ucs2_strscpy(dst: *mut u16, src: *const u16, count: u64) -> i64 {
-// Copy at most 'count' characters, return early if we find a
-// NUL-terminator.
-let mut res: i64 = 0;
-// Ensure that we have a valid amount of space. We need to store at
-// least one NUL-character.
-let __v0: bool = if count == 0 {
-true
-} else {
-let mut __v1: i64;
-let __ret_warn_on: i32 = (count > 2147483647u64 / (core::mem::size_of::<u16>() as u64)) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("444: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 444b - ., 3; .popsection\n# {0}", const 444 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_ucs2_strscpy_2, sym __slate_asm_string_ucs2_strscpy_3, const 60 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("445: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 445b - ., 4; .popsection\n# {0}", const 445 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v1 = (__ret_warn_on != 0) as i64;
-__v1 != 0
-};
-if __v0 {
-return 7i32.wrapping_neg() as i64;
-}
-while (res as u64) < count {
-let c: u16 = unsafe { *src.wrapping_offset(res as isize) };
-unsafe {
-*dst.wrapping_offset(res as isize) = c;
-}
-if c == 0 {
-return res;
-}
-res = res.wrapping_add(1);
-}
-// The loop above terminated without finding a NUL-terminator,
-// exceeding the 'count': Enforce proper NUL-termination and return
-// error.
-unsafe {
-*dst.wrapping_offset(count.wrapping_sub(1) as isize) = 0;
-}
-7i32.wrapping_neg() as i64
+    let mut res: i64 = 0;
+    // Ensure that we have a valid amount of space. We need to store at
+    // least one NUL-character.
+    let __v0: bool = if count == 0 {
+        true
+    } else {
+        let mut __v1: i64;
+        let __ret_warn_on: i32 = (count
+            > (INT_MAX as u64) / (core::mem::size_of::<u16>() as u64)) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "444: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 444b - ., 3; .popsection\n# {0}",
+                    const 444i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_ucs2_strscpy_2,
+                    sym __slate_asm_string_ucs2_strscpy_3,
+                    const 60i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "445: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 445b - ., 4; .popsection\n# {0}",
+                    const 445i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        __v1 = (__ret_warn_on != 0) as i64;
+        __v1 != 0
+    };
+    if __v0 {
+        return E2BIG.wrapping_neg() as i64;
+    }
+    // Copy at most 'count' characters, return early if we find a
+    // NUL-terminator.
+    res = 0;
+    while (res as u64) < count {
+        let mut c: u16 = 0;
+        c = unsafe { *src.wrapping_offset(res as isize) };
+        unsafe {
+            *dst.wrapping_offset(res as isize) = c;
+        }
+        if c == 0 {
+            return res;
+        }
+        res = res.wrapping_add(1);
+    }
+    // The loop above terminated without finding a NUL-terminator,
+    // exceeding the 'count': Enforce proper NUL-termination and return
+    // error.
+    unsafe {
+        *dst.wrapping_offset(count.wrapping_sub(1) as isize) = 0;
+    }
+    E2BIG.wrapping_neg() as i64
 }
 
 /// Return the number of unicode characters in data
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ucs2_string.ucs2_strnlen")]
 extern "C" fn ucs2_strnlen(mut s: *const u16, maxlength: u64) -> u64 {
-let mut length: u64 = 0;
-loop {
-let __v2: bool = if length < maxlength {
-let __v3: *const u16 = s;
-s = __v3.wrapping_offset(1 as isize);
-((unsafe { *__v3 }) as i32) != 0
-} else {
-false
-};
-if !__v2 {
-break;
-}
-length = length.wrapping_add(1);
-}
-length
+    let mut length: u64 = 0;
+    while length < maxlength
+        && {
+            let __v0: *const u16 = s;
+            s = __v0.wrapping_offset(1 as isize);
+            (unsafe { *__v0 as i32 }) != 0
+        } {
+        length = length.wrapping_add(1);
+    }
+    length
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ucs2_strnlen_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u16, u64) -> u64>, *mut ()>(Some(ucs2_strnlen)) };
+static mut __UNIQUE_ID_addressable_ucs2_strnlen_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u16, u64) -> u64>, *mut ()>(
+        Some(ucs2_strnlen),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ucs2_string.ucs2_strlen")]
 extern "C" fn ucs2_strlen(s: *const u16) -> u64 {
-ucs2_strnlen(s, 18446744073709551615u64)
+    ucs2_strnlen(s, !0u64)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ucs2_strlen_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u16) -> u64>, *mut ()>(Some(ucs2_strlen)) };
+static mut __UNIQUE_ID_addressable_ucs2_strlen_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u16) -> u64>, *mut ()>(
+        Some(ucs2_strlen),
+    )
+};
 
 /// Return the number of bytes is the length of this string
 /// Note: this is NOT the same as the number of unicode characters
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ucs2_string.ucs2_strsize")]
 extern "C" fn ucs2_strsize(data: *const u16, maxlength: u64) -> u64 {
-ucs2_strnlen(data, maxlength / (core::mem::size_of::<u16>() as u64)).wrapping_mul(core::mem::size_of::<u16>() as u64)
+    ucs2_strnlen(data, maxlength / (core::mem::size_of::<u16>() as u64))
+        .wrapping_mul(core::mem::size_of::<u16>() as u64)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ucs2_strsize_443: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u16, u64) -> u64>, *mut ()>(Some(ucs2_strsize)) };
+static mut __UNIQUE_ID_addressable_ucs2_strsize_443: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u16, u64) -> u64>, *mut ()>(
+        Some(ucs2_strsize),
+    )
+};
 
 // ucs2_strscpy() - Copy a UCS2 string into a sized buffer.
 //
@@ -2498,64 +2514,84 @@ static mut __UNIQUE_ID_addressable_ucs2_strsize_443: *mut () = unsafe { core::me
 // destination buffer being too small.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ucs2_strscpy_446: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u16, *const u16, u64) -> i64>, *mut ()>(Some(ucs2_strscpy)) };
+static mut __UNIQUE_ID_addressable_ucs2_strscpy_446: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u16, *const u16, u64) -> i64>, *mut ()>(
+        Some(ucs2_strscpy),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ucs2_string.ucs2_strncmp")]
 extern "C" fn ucs2_strncmp(mut a: *const u16, mut b: *const u16, mut len: u64) -> i32 {
-while true {
-if len == 0 {
-return 0;
-}
-if ((unsafe { *a }) as i32) < ((unsafe { *b }) as i32) {
-return 1i32.wrapping_neg();
-}
-if ((unsafe { *a }) as i32) > ((unsafe { *b }) as i32) {
-return 1;
-}
-if ((unsafe { *a }) as i32) == 0 {
-return 0;
-}
-// implies *b == 0
-let __v0: *const u16 = a;
-a = __v0.wrapping_offset(1 as isize);
-let __v2: *const u16 = b;
-b = __v2.wrapping_offset(1 as isize);
-len = len.wrapping_sub(1);
-}
-unsafe { core::mem::zeroed() }
+    loop {
+        if len == 0 {
+            return 0;
+        }
+        if unsafe { (*a as i32) < (*b as i32) } {
+            return -1;
+        }
+        if unsafe { (*a as i32) > (*b as i32) } {
+            return 1;
+        }
+        if (unsafe { *a as i32 }) == 0 {
+            return 0;
+        } // implies *b == 0
+        a = a.wrapping_offset(1 as isize);
+        b = b.wrapping_offset(1 as isize);
+        len = len.wrapping_sub(1);
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ucs2_strncmp_447: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u16, *const u16, u64) -> i32>, *mut ()>(Some(ucs2_strncmp)) };
+static mut __UNIQUE_ID_addressable_ucs2_strncmp_447: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u16, *const u16, u64) -> i32>, *mut ()>(
+        Some(ucs2_strncmp),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_ucs2_strnlen: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_strlen: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_strsize: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_strscpy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_strncmp: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_utf8size: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_as_utf8: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous", sym ucs2_strnlen, sym ucs2_strlen, sym ucs2_strsize, sym ucs2_strscpy, sym ucs2_strncmp, sym ucs2_utf8size, sym ucs2_as_utf8, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_ucs2_strnlen: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_strlen: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_strsize: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_strscpy: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_strncmp: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_utf8size: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ucs2_as_utf8: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous",
+    sym ucs2_strnlen,
+    sym ucs2_strlen,
+    sym ucs2_strsize,
+    sym ucs2_strscpy,
+    sym ucs2_strncmp,
+    sym ucs2_utf8size,
+    sym ucs2_as_utf8,
+    options(att_syntax),
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ucs2_string.ucs2_utf8size")]
 extern "C" fn ucs2_utf8size(src: *const u16) -> u64 {
-let mut i: u64 = 0;
-let mut j: u64 = 0;
-while (unsafe { *src.wrapping_offset(i as isize) }) != 0 {
-let c: u16 = unsafe { *src.wrapping_offset(i as isize) };
-if (c as i32) >= 2048 {
-j = j.wrapping_add(3);
-} else {
-if (c as i32) >= 128 {
-j = j.wrapping_add(2);
-} else {
-j = j.wrapping_add(1);
-}
-}
-i = i.wrapping_add(1);
-}
-j
+    let mut i: u64 = 0;
+    let mut j: u64 = 0;
+    i = 0;
+    while (unsafe { *src.wrapping_offset(i as isize) }) != 0 {
+        let c: u16 = unsafe { *src.wrapping_offset(i as isize) };
+        if (c as i32) >= 0x800 {
+            j = j.wrapping_add(3);
+        } else {
+            if (c as i32) >= 0x80 {
+                j = j.wrapping_add(2);
+            } else {
+                j = j.wrapping_add(1);
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    j
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ucs2_utf8size_448: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u16) -> u64>, *mut ()>(Some(ucs2_utf8size)) };
+static mut __UNIQUE_ID_addressable_ucs2_utf8size_448: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u16) -> u64>, *mut ()>(
+        Some(ucs2_utf8size),
+    )
+};
 
 /// copy at most maxlength bytes of whole utf8 characters to dest from the
 /// ucs2 string src.
@@ -2565,81 +2601,91 @@ static mut __UNIQUE_ID_addressable_ucs2_utf8size_448: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ucs2_string.ucs2_as_utf8")]
 extern "C" fn ucs2_as_utf8(dest: *mut u8, src: *const u16, mut maxlength: u64) -> u64 {
-let mut i: u32 = 0;
-let mut j: u64 = 0;
-let limit: u64 = ucs2_strnlen(src, maxlength);
-while maxlength != 0 && (i as u64) < limit {
-let c: u16 = unsafe { *src.wrapping_offset(i as isize) };
-if (c as i32) >= 2048 {
-if maxlength < 3 {
-break;
-}
-maxlength = maxlength.wrapping_sub(3);
-let __v3: u64 = j;
-j = __v3.wrapping_add(1);
-unsafe {
-*dest.wrapping_offset(__v3 as isize) = (224 | ((c as i32) & 61440) >> 12i32) as u8;
-}
-let __v5: u64 = j;
-j = __v5.wrapping_add(1);
-unsafe {
-*dest.wrapping_offset(__v5 as isize) = (128 | ((c as i32) & 4032) >> 6i32) as u8;
-}
-let __v7: u64 = j;
-j = __v7.wrapping_add(1);
-unsafe {
-*dest.wrapping_offset(__v7 as isize) = (128 | (c as i32) & 63) as u8;
-}
-} else {
-if (c as i32) >= 128 {
-if maxlength < 2 {
-break;
-}
-maxlength = maxlength.wrapping_sub(2);
-let __v11: u64 = j;
-j = __v11.wrapping_add(1);
-unsafe {
-*dest.wrapping_offset(__v11 as isize) = (192 | ((c as i32) & 1984) >> 6i32) as u8;
-}
-let __v13: u64 = j;
-j = __v13.wrapping_add(1);
-unsafe {
-*dest.wrapping_offset(__v13 as isize) = (128 | (c as i32) & 63) as u8;
-}
-} else {
-maxlength = maxlength.wrapping_sub(1);
-let __v17: u64 = j;
-j = __v17.wrapping_add(1);
-unsafe {
-*dest.wrapping_offset(__v17 as isize) = ((c as i32) & 127) as u8;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-if maxlength != 0 {
-unsafe {
-*dest.wrapping_offset(j as isize) = 0;
-}
-}
-j
+    let mut i: u32 = 0;
+    let mut j: u64 = 0;
+    let limit: u64 = ucs2_strnlen(src, maxlength);
+    i = 0;
+    while maxlength != 0 && (i as u64) < limit {
+        let c: u16 = unsafe { *src.wrapping_offset(i as isize) };
+        if (c as i32) >= 0x800 {
+            if maxlength < 3 {
+                break;
+            }
+            maxlength = maxlength.wrapping_sub(3);
+            let __v1: u64 = j;
+            j = __v1.wrapping_add(1);
+            unsafe {
+                *dest.wrapping_offset(__v1 as isize) = (0xe0
+                    | ((c as i32) & 0xf000) >> 12i32) as u8;
+            }
+            let __v2: u64 = j;
+            j = __v2.wrapping_add(1);
+            unsafe {
+                *dest.wrapping_offset(__v2 as isize) = (0x80
+                    | ((c as i32) & 0x0fc0) >> 6i32) as u8;
+            }
+            let __v3: u64 = j;
+            j = __v3.wrapping_add(1);
+            unsafe {
+                *dest.wrapping_offset(__v3 as isize) = (0x80 | (c as i32) & 0x003f)
+                    as u8;
+            }
+        } else {
+            if (c as i32) >= 0x80 {
+                if maxlength < 2 {
+                    break;
+                }
+                maxlength = maxlength.wrapping_sub(2);
+                let __v4: u64 = j;
+                j = __v4.wrapping_add(1);
+                unsafe {
+                    *dest.wrapping_offset(__v4 as isize) = (0xc0
+                        | ((c as i32) & 0x7c0) >> 6i32) as u8;
+                }
+                let __v5: u64 = j;
+                j = __v5.wrapping_add(1);
+                unsafe {
+                    *dest.wrapping_offset(__v5 as isize) = (0x80 | (c as i32) & 0x03f)
+                        as u8;
+                }
+            } else {
+                maxlength = maxlength.wrapping_sub(1);
+                let __v6: u64 = j;
+                j = __v6.wrapping_add(1);
+                unsafe {
+                    *dest.wrapping_offset(__v6 as isize) = ((c as i32) & 0x7f) as u8;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if maxlength != 0 {
+        unsafe {
+            *dest.wrapping_offset(j as isize) = b'\0';
+        }
+    }
+    j
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ucs2_as_utf8_449: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u16, u64) -> u64>, *mut ()>(Some(ucs2_as_utf8)) };
+static mut __UNIQUE_ID_addressable_ucs2_as_utf8_449: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, *const u16, u64) -> u64>, *mut ()>(
+        Some(ucs2_as_utf8),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_450: [u8; 45] = [117, 99, 115, 50, 95, 115, 116, 114, 105, 110, 103, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 85, 67, 83, 50, 32, 115, 116, 114, 105, 110, 103, 32, 104, 97, 110, 100, 108, 105, 110, 103, 0];
+static __UNIQUE_ID_modinfo_450: [u8; 45] = *b"ucs2_string.description=UCS2 string handling\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_451: [u8; 33] = [117, 99, 115, 50, 95, 115, 116, 114, 105, 110, 103, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 117, 99, 115, 50, 95, 115, 116, 114, 105, 110, 103, 0];
+static __UNIQUE_ID_modinfo_451: [u8; 33] = *b"ucs2_string.file=lib/ucs2_string\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_452: [u8; 27] = [117, 99, 115, 50, 95, 115, 116, 114, 105, 110, 103, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 32, 118, 50, 0];
+static __UNIQUE_ID_modinfo_452: [u8; 27] = *b"ucs2_string.license=GPL v2\0";
 
 static __slate_asm_string_ucs2_strscpy_2: [u8; 1] = *b"\0";
 

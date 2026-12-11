@@ -271,7 +271,6 @@ struct uf_node {
     rank: u32,
 }
 
-
 /// uf_find - Find the root of a node and perform path compression
 /// @node: the node to find the root of
 ///
@@ -281,14 +280,15 @@ struct uf_node {
 /// Returns the root node of the set containing node.
 #[unsafe(no_mangle)]
 extern "C" fn uf_find(mut node: *mut uf_node) -> *mut uf_node {
-while (unsafe { (*node).parent }) != node {
-let parent: *mut uf_node = unsafe { (*node).parent };
-unsafe {
-(*node).parent = (*parent).parent;
-}
-node = parent;
-}
-node
+    let mut parent: *mut uf_node = core::ptr::null_mut();
+    while (unsafe { (*node).parent }) != node {
+        parent = unsafe { (*node).parent };
+        unsafe {
+            (*node).parent = (*parent).parent;
+        }
+        node = parent;
+    }
+    node
 }
 
 /// uf_union - Merge two sets, using union by rank
@@ -299,28 +299,25 @@ node
 /// the ranks to keep the tree balanced.
 #[unsafe(no_mangle)]
 extern "C" fn uf_union(node1: *mut uf_node, node2: *mut uf_node) {
-let root1: *mut uf_node = uf_find(node1);
-let root2: *mut uf_node = uf_find(node2);
-if root1 == root2 {
-return;
-}
-if (unsafe { (*root1).rank }) < unsafe { (*root2).rank } {
-unsafe {
-(*root1).parent = root2;
-}
-} else {
-if (unsafe { (*root1).rank }) > unsafe { (*root2).rank } {
-unsafe {
-(*root2).parent = root1;
-}
-} else {
-unsafe {
-(*root2).parent = root1;
-}
-let __v1: u32 = unsafe { (*root1).rank };
-unsafe {
-(*root1).rank = __v1.wrapping_add(1);
-}
-}
-}
+    let root1: *mut uf_node = uf_find(node1);
+    let root2: *mut uf_node = uf_find(node2);
+    if root1 == root2 {
+        return;
+    }
+    if unsafe { (*root1).rank < (*root2).rank } {
+        unsafe {
+            (*root1).parent = root2;
+        }
+    } else {
+        if unsafe { (*root1).rank > (*root2).rank } {
+            unsafe {
+                (*root2).parent = root1;
+            }
+        } else {
+            unsafe {
+                (*root2).parent = root1;
+                (*root1).rank = (*root1).rank.wrapping_add(1);
+            }
+        }
+    }
 }

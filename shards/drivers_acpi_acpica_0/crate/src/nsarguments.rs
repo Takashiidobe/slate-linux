@@ -1762,7 +1762,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Name, byte_const, multiple Code
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -1779,45 +1778,102 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_BIOS_ERROR_PREDEFINED {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr, $plist__4:expr $(, $plist:expr)*) => {
-unsafe { acpi_ut_predefined_bios_error($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as u16, ($plist__4) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr, $plist__4:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_ut_predefined_bios_error(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as u16,
+                ($plist__4) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_INFO_PREDEFINED {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr, $plist__4:expr $(, $plist:expr)*) => {
-unsafe { acpi_ut_predefined_info($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as u16, ($plist__4) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr, $plist__4:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_ut_predefined_info(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as u16,
+                ($plist__4) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
+
+const ACPI_TYPE_ANY: i32 = 0x00i32;
+
+const ACPI_TYPE_METHOD: i32 = 0x08i32;
+
+const ACPI_WARN_ALWAYS: i32 = 0i32;
 
 macro_rules! ACPI_WARN_PREDEFINED__2 {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr, $plist__4:expr $(, $plist:expr)*) => {
-unsafe { acpi_ut_predefined_warning($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as u16, ($plist__4) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr, $plist__4:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_ut_predefined_warning(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as u16,
+                ($plist__4) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
+const ANOBJ_EVALUATED: i32 = 0x20i32;
+
+const ARG_COUNT_IS_MINIMUM: i32 = 0x8000i32;
+
 macro_rules! METHOD_GET_ARG_COUNT {
-($arg_list:expr) => {
-(($arg_list) as i32) & 7
-};
+    ($arg_list:expr) => {
+        (($arg_list) as i32) & 0x0007
+    };
 }
 
 macro_rules! METHOD_GET_NEXT_TYPE {
-($arg_list:expr) => {
-{
-let __v: u16 = $arg_list;
-let __v2: u16 = ((__v as i32) >> 3i32) as u16;
-$arg_list = __v2;
-(__v2 as i32) & 7
-}
-};
+    ($arg_list:expr) => {
+        {
+            let __v: u16 = ((($arg_list) as i32) >> 3i32) as u16;
+            $arg_list = __v;
+            (__v as i32) & 0x0007
+        }
+    };
 }
 
 unsafe extern "C" {
     fn acpi_ut_get_type_name(arg0: u32) -> *const u8;
-    fn acpi_ut_predefined_warning(arg0: *const u8, arg1: u32, arg2: *mut u8, arg3: u16, arg4: *const u8, ...);
-    fn acpi_ut_predefined_info(arg0: *const u8, arg1: u32, arg2: *mut u8, arg3: u16, arg4: *const u8, ...);
-    fn acpi_ut_predefined_bios_error(arg0: *const u8, arg1: u32, arg2: *mut u8, arg3: u16, arg4: *const u8, ...);
+    fn acpi_ut_predefined_warning(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut u8,
+        arg3: u16,
+        arg4: *const u8,
+        ...
+    );
+    fn acpi_ut_predefined_info(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut u8,
+        arg3: u16,
+        arg4: *const u8,
+        ...
+    );
+    fn acpi_ut_predefined_bios_error(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: *mut u8,
+        arg3: u16,
+        arg4: *const u8,
+        ...
+    );
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -1830,7 +1886,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1846,8 +1901,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
-// Set on first evaluation of node
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_name_info {
@@ -1855,7 +1908,6 @@ struct acpi_name_info {
     argument_list: u16,
     expected_btypes: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1868,7 +1920,6 @@ struct acpi_package_info {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_package_info2 {
@@ -1877,7 +1928,6 @@ struct acpi_package_info2 {
     object_type: [u8; 4],
     reserved: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1888,7 +1938,6 @@ struct acpi_package_info3 {
     tail_object_type: u8,
     reserved: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1901,7 +1950,6 @@ struct acpi_package_info4 {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_predefined_info {
@@ -1911,7 +1959,6 @@ union acpi_predefined_info {
     ret_info3: acpi_package_info3,
     ret_info4: acpi_package_info4,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1923,14 +1970,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1939,7 +1984,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1952,14 +1996,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1972,7 +2014,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1991,7 +2032,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2000,7 +2040,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2013,7 +2052,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2024,7 +2062,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2042,7 +2079,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2058,7 +2094,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2069,7 +2104,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2086,7 +2120,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2101,7 +2134,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2113,14 +2145,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2136,7 +2166,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2151,7 +2180,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2164,7 +2192,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2175,7 +2202,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2216,7 +2242,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2238,7 +2263,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2284,7 +2308,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2292,7 +2315,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2309,7 +2331,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2324,7 +2345,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2336,7 +2356,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2354,7 +2373,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2369,7 +2387,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2386,7 +2403,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2397,7 +2413,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2418,7 +2433,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2435,7 +2449,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2457,7 +2470,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2473,7 +2485,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2487,14 +2498,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2509,7 +2518,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2526,7 +2534,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2538,7 +2545,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2572,7 +2578,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2597,7 +2602,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2618,7 +2622,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2641,7 +2644,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2663,7 +2665,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2678,7 +2679,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2699,7 +2699,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2719,7 +2718,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2735,7 +2733,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2748,7 +2745,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2759,7 +2755,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2791,7 +2786,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2850,7 +2844,6 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_evaluate_info {
@@ -2872,8 +2865,7 @@ struct acpi_evaluate_info {
     flags: u8,
 }
 
-
-static _acpi_module_name: [u8; 12] = [110, 115, 97, 114, 103, 117, 109, 101, 110, 116, 115, 0];
+static _acpi_module_name: [u8; 12] = *b"nsarguments\0";
 
 /// FUNCTION:    acpi_ns_check_argument_types
 ///
@@ -2885,36 +2877,53 @@ static _acpi_module_name: [u8; 12] = [110, 115, 97, 114, 103, 117, 109, 101, 110
 ///              against the argument type list for a predefined name.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ns_check_argument_types(info: *mut acpi_evaluate_info) {
-let mut arg_type_list: u16 = 0;
-let mut arg_count: u8 = 0;
-let mut arg_type: u8 = 0;
-let mut user_arg_type: u8 = 0;
-let mut i: u32 = 0;
-// If not a predefined name, cannot typecheck args, because
-// we have no idea what argument types are expected.
-// Also, ignore typecheck if warnings/errors if this method
-// has already been evaluated at least once -- in order
-// to suppress repetitive messages.
-if unsafe { (*info).predefined }.is_null() || ((unsafe { (*(*info).node).flags }) as i32) & 32 != 0 {
-return;
-}
-arg_type_list = unsafe { (*(*info).predefined).info.argument_list };
-arg_count = METHOD_GET_ARG_COUNT!(arg_type_list) as u8;
-// Typecheck all arguments
-while i < ((arg_count as i32) as u32) && i < (((unsafe { (*info).param_count }) as i32) as u32) {
-arg_type = METHOD_GET_NEXT_TYPE!(arg_type_list) as u8;
-user_arg_type = unsafe { (*(*unsafe { (*info).parameters }.wrapping_offset(i as isize))).common.r#type };
-// No typechecking for ACPI_TYPE_ANY
-if (user_arg_type as i32) != (arg_type as i32) && (arg_type as i32) != 0 {
-ACPI_WARN_PREDEFINED__2!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 61i32, unsafe { (*info).full_pathname }, 0i32, c"Argument #%u type mismatch - Found [%s], ACPI requires [%s]".as_ptr() as *mut u8, i.wrapping_add(1), unsafe { acpi_ut_get_type_name(user_arg_type as u32) }, unsafe { acpi_ut_get_type_name(arg_type as u32) });
-// Prevent any additional typechecking for this method
-let __v2: *mut acpi_namespace_node = unsafe { (*info).node };
-unsafe {
-(*__v2).flags = (((*__v2).flags as i32) | 32) as u16;
-}
-}
-i = i.wrapping_add(1);
-}
+    let mut arg_type_list: u16 = 0;
+    let mut arg_count: u8 = 0;
+    let mut arg_type: u8 = 0;
+    let mut user_arg_type: u8 = 0;
+    let mut i: u32 = 0;
+    // If not a predefined name, cannot typecheck args, because
+    // we have no idea what argument types are expected.
+    // Also, ignore typecheck if warnings/errors if this method
+    // has already been evaluated at least once -- in order
+    // to suppress repetitive messages.
+    if ::slate_support::opaque_is_null(unsafe { (*info).predefined })
+        || (unsafe { (*(*info).node).flags as i32 }) & ANOBJ_EVALUATED != 0 {
+        return;
+    }
+    arg_type_list = unsafe { (*(*info).predefined).info.argument_list };
+    arg_count = METHOD_GET_ARG_COUNT!(arg_type_list) as u8;
+    // Typecheck all arguments
+    i = 0;
+    while i < (arg_count as u32) && i < unsafe { (*info).param_count as u32 } {
+        arg_type = METHOD_GET_NEXT_TYPE!(arg_type_list) as u8;
+        user_arg_type = unsafe {
+            (*(*(*info).parameters.wrapping_offset(i as isize))).common.r#type
+        };
+        // No typechecking for ACPI_TYPE_ANY
+        if (user_arg_type as i32) != (arg_type as i32)
+            && (arg_type as i32) != ACPI_TYPE_ANY {
+            unsafe {
+                ACPI_WARN_PREDEFINED__2!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    61i32,
+                    (*info).full_pathname,
+                    ACPI_WARN_ALWAYS,
+                    c"Argument #%u type mismatch - Found [%s], ACPI requires [%s]"
+                        .as_ptr() as *mut u8,
+                    i.wrapping_add(1),
+                    acpi_ut_get_type_name(user_arg_type as u32),
+                    acpi_ut_get_type_name(arg_type as u32)
+                );
+            }
+            // Prevent any additional typechecking for this method
+            unsafe {
+                (*(*info).node).flags = (((*(*info).node).flags as i32)
+                    | ANOBJ_EVALUATED) as u16;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 // FUNCTION:    acpi_ns_check_acpi_compliance
@@ -2929,44 +2938,93 @@ i = i.wrapping_add(1);
 //              predefined name is what is expected (matches what is defined in
 //              the ACPI specification for this predefined name.)
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_check_acpi_compliance(pathname: *mut u8, node: *mut acpi_namespace_node, predefined: *const acpi_predefined_info) {
-let mut aml_param_count: u32 = 0;
-let mut required_param_count: u32 = 0;
-if predefined.is_null() || ((unsafe { (*node).flags }) as i32) & 32 != 0 {
-return;
-}
-// Get the ACPI-required arg count from the predefined info table
-required_param_count = METHOD_GET_ARG_COUNT!(unsafe { (*predefined).info.argument_list }) as u32;
-// If this object is not a control method, we can check if the ACPI
-// spec requires that it be a method.
-if ((unsafe { (*node).r#type }) as i32) != 8 {
-if required_param_count > 0 {
-// Object requires args, must be implemented as a method
-ACPI_BIOS_ERROR_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 119i32, pathname, 0i32, c"Object (%s) must be a control method with %u arguments".as_ptr() as *mut u8, unsafe { acpi_ut_get_type_name((*node).r#type as u32) }, required_param_count);
-} else {
-if required_param_count == 0 && (unsafe { (*predefined).info.expected_btypes }) == 0 {
-// Object requires no args and no return value, must be a method
-ACPI_BIOS_ERROR_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 130i32, pathname, 0i32, c"Object (%s) must be a control method with no arguments and no return value".as_ptr() as *mut u8, unsafe { acpi_ut_get_type_name((*node).r#type as u32) });
-}
-}
-return;
-}
-// This is a control method.
-// Check that the ASL/AML-defined parameter count for this method
-// matches the ACPI-required parameter count
-//
-// Some methods are allowed to have a "minimum" number of args (_SCP)
-// because their definition in ACPI has changed over time.
-//
-// Note: These are BIOS errors in the declaration of the object
-aml_param_count = (unsafe { (*(*node).object).method.param_count }) as u32;
-if aml_param_count < required_param_count {
-ACPI_BIOS_ERROR_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 154i32, pathname, 0i32, c"Insufficient arguments - ASL declared %u, ACPI requires %u".as_ptr() as *mut u8, aml_param_count, required_param_count);
-} else {
-if aml_param_count > required_param_count && ((unsafe { (*predefined).info.argument_list }) as i32) & 32768 == 0 {
-ACPI_BIOS_ERROR_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 162i32, pathname, 0i32, c"Excess arguments - ASL declared %u, ACPI requires %u".as_ptr() as *mut u8, aml_param_count, required_param_count);
-}
-}
+extern "C" fn acpi_ns_check_acpi_compliance(
+    pathname: *mut u8,
+    node: *mut acpi_namespace_node,
+    predefined: *const acpi_predefined_info,
+) {
+    let mut aml_param_count: u32 = 0;
+    let mut required_param_count: u32 = 0;
+    if ::slate_support::opaque_is_null(predefined)
+        || (unsafe { (*node).flags as i32 }) & ANOBJ_EVALUATED != 0 {
+        return;
+    }
+    // Get the ACPI-required arg count from the predefined info table
+    required_param_count = unsafe {
+        METHOD_GET_ARG_COUNT!((*predefined).info.argument_list) as u32
+    };
+    // If this object is not a control method, we can check if the ACPI
+    // spec requires that it be a method.
+    if (unsafe { (*node).r#type as i32 }) != ACPI_TYPE_METHOD {
+        if required_param_count > 0 {
+            // Object requires args, must be implemented as a method
+            unsafe {
+                ACPI_BIOS_ERROR_PREDEFINED!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    119i32,
+                    pathname,
+                    ACPI_WARN_ALWAYS,
+                    c"Object (%s) must be a control method with %u arguments".as_ptr()
+                        as *mut u8,
+                    acpi_ut_get_type_name((*node).r#type as u32),
+                    required_param_count
+                );
+            }
+        } else {
+            if required_param_count == 0
+                && (unsafe { (*predefined).info.expected_btypes }) == 0 {
+                // Object requires no args and no return value, must be a method
+                unsafe {
+                    ACPI_BIOS_ERROR_PREDEFINED!(
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        130i32,
+                        pathname,
+                        ACPI_WARN_ALWAYS,
+                        c"Object (%s) must be a control method with no arguments and no return value"
+                            .as_ptr() as *mut u8,
+                        acpi_ut_get_type_name((*node).r#type as u32)
+                    );
+                }
+            }
+        }
+        return;
+    }
+    // This is a control method.
+    // Check that the ASL/AML-defined parameter count for this method
+    // matches the ACPI-required parameter count
+    //
+    // Some methods are allowed to have a "minimum" number of args (_SCP)
+    // because their definition in ACPI has changed over time.
+    //
+    // Note: These are BIOS errors in the declaration of the object
+    aml_param_count = unsafe { (*(*node).object).method.param_count as u32 };
+    if aml_param_count < required_param_count {
+        ACPI_BIOS_ERROR_PREDEFINED!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            154i32,
+            pathname,
+            ACPI_WARN_ALWAYS,
+            c"Insufficient arguments - ASL declared %u, ACPI requires %u".as_ptr()
+                as *mut u8,
+            aml_param_count,
+            required_param_count
+        );
+    } else {
+        if aml_param_count > required_param_count
+            && (unsafe { (*predefined).info.argument_list as i32 })
+                & ARG_COUNT_IS_MINIMUM == 0 {
+            ACPI_BIOS_ERROR_PREDEFINED!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                162i32,
+                pathname,
+                ACPI_WARN_ALWAYS,
+                c"Excess arguments - ASL declared %u, ACPI requires %u".as_ptr()
+                    as *mut u8,
+                aml_param_count,
+                required_param_count
+            );
+        }
+    }
 }
 
 // FUNCTION:    acpi_ns_check_argument_count
@@ -2981,55 +3039,111 @@ ACPI_BIOS_ERROR_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *
 // DESCRIPTION: Check that incoming argument count matches the declared
 //              parameter count (in the ASL/AML) for an object.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ns_check_argument_count(pathname: *mut u8, node: *mut acpi_namespace_node, user_param_count: u32, predefined: *const acpi_predefined_info) {
-let mut aml_param_count: u32 = 0;
-let mut required_param_count: u32 = 0;
-if ((unsafe { (*node).flags }) as i32) & 32 != 0 {
-return;
-}
-if predefined.is_null() {
-// Not a predefined name. Check the incoming user argument count
-// against the count that is specified in the method/object.
-if ((unsafe { (*node).r#type }) as i32) != 8 {
-if user_param_count != 0 {
-ACPI_INFO_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 206i32, pathname, 0i32, c"%u arguments were passed to a non-method ACPI object (%s)".as_ptr() as *mut u8, user_param_count, unsafe { acpi_ut_get_type_name((*node).r#type as u32) });
-}
-return;
-}
-// This is a control method. Check the parameter count.
-// We can only check the incoming argument count against the
-// argument count declared for the method in the ASL/AML.
-//
-// Emit a message if too few or too many arguments have been passed
-// by the caller.
-//
-// Note: Too many arguments will not cause the method to
-// fail. However, the method will fail if there are too few
-// arguments and the method attempts to use one of the missing ones.
-aml_param_count = (unsafe { (*(*node).object).method.param_count }) as u32;
-if user_param_count < aml_param_count {
-ACPI_WARN_PREDEFINED__2!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 232i32, pathname, 0i32, c"Insufficient arguments - Caller passed %u, method requires %u".as_ptr() as *mut u8, user_param_count, aml_param_count);
-} else {
-if user_param_count > aml_param_count {
-ACPI_INFO_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 239i32, pathname, 0i32, c"Excess arguments - Caller passed %u, method requires %u".as_ptr() as *mut u8, user_param_count, aml_param_count);
-}
-}
-return;
-}
-// This is a predefined name. Validate the user-supplied parameter
-// count against the ACPI specification. We don't validate against
-// the method itself because what is important here is that the
-// caller is in conformance with the spec. (The arg count for the
-// method was checked against the ACPI spec earlier.)
-//
-// Some methods are allowed to have a "minimum" number of args (_SCP)
-// because their definition in ACPI has changed over time.
-required_param_count = METHOD_GET_ARG_COUNT!(unsafe { (*predefined).info.argument_list }) as u32;
-if user_param_count < required_param_count {
-ACPI_WARN_PREDEFINED__2!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 264i32, pathname, 0i32, c"Insufficient arguments - Caller passed %u, ACPI requires %u".as_ptr() as *mut u8, user_param_count, required_param_count);
-} else {
-if user_param_count > required_param_count && ((unsafe { (*predefined).info.argument_list }) as i32) & 32768 == 0 {
-ACPI_INFO_PREDEFINED!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 270i32, pathname, 0i32, c"Excess arguments - Caller passed %u, ACPI requires %u".as_ptr() as *mut u8, user_param_count, required_param_count);
-}
-}
+extern "C" fn acpi_ns_check_argument_count(
+    pathname: *mut u8,
+    node: *mut acpi_namespace_node,
+    user_param_count: u32,
+    predefined: *const acpi_predefined_info,
+) {
+    let mut aml_param_count: u32 = 0;
+    let mut required_param_count: u32 = 0;
+    if (unsafe { (*node).flags as i32 }) & ANOBJ_EVALUATED != 0 {
+        return;
+    }
+    if ::slate_support::opaque_is_null(predefined) {
+        // Not a predefined name. Check the incoming user argument count
+        // against the count that is specified in the method/object.
+        if (unsafe { (*node).r#type as i32 }) != ACPI_TYPE_METHOD {
+            if user_param_count != 0 {
+                unsafe {
+                    ACPI_INFO_PREDEFINED!(
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        206i32,
+                        pathname,
+                        ACPI_WARN_ALWAYS,
+                        c"%u arguments were passed to a non-method ACPI object (%s)"
+                            .as_ptr() as *mut u8,
+                        user_param_count,
+                        acpi_ut_get_type_name((*node).r#type as u32)
+                    );
+                }
+            }
+            return;
+        }
+        // This is a control method. Check the parameter count.
+        // We can only check the incoming argument count against the
+        // argument count declared for the method in the ASL/AML.
+        //
+        // Emit a message if too few or too many arguments have been passed
+        // by the caller.
+        //
+        // Note: Too many arguments will not cause the method to
+        // fail. However, the method will fail if there are too few
+        // arguments and the method attempts to use one of the missing ones.
+        aml_param_count = unsafe { (*(*node).object).method.param_count as u32 };
+        if user_param_count < aml_param_count {
+            ACPI_WARN_PREDEFINED__2!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                232i32,
+                pathname,
+                ACPI_WARN_ALWAYS,
+                c"Insufficient arguments - Caller passed %u, method requires %u".as_ptr()
+                    as *mut u8,
+                user_param_count,
+                aml_param_count
+            );
+        } else {
+            if user_param_count > aml_param_count {
+                ACPI_INFO_PREDEFINED!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    239i32,
+                    pathname,
+                    ACPI_WARN_ALWAYS,
+                    c"Excess arguments - Caller passed %u, method requires %u".as_ptr()
+                        as *mut u8,
+                    user_param_count,
+                    aml_param_count
+                );
+            }
+        }
+        return;
+    }
+    // This is a predefined name. Validate the user-supplied parameter
+    // count against the ACPI specification. We don't validate against
+    // the method itself because what is important here is that the
+    // caller is in conformance with the spec. (The arg count for the
+    // method was checked against the ACPI spec earlier.)
+    //
+    // Some methods are allowed to have a "minimum" number of args (_SCP)
+    // because their definition in ACPI has changed over time.
+    required_param_count = unsafe {
+        METHOD_GET_ARG_COUNT!((*predefined).info.argument_list) as u32
+    };
+    if user_param_count < required_param_count {
+        ACPI_WARN_PREDEFINED__2!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            264i32,
+            pathname,
+            ACPI_WARN_ALWAYS,
+            c"Insufficient arguments - Caller passed %u, ACPI requires %u".as_ptr()
+                as *mut u8,
+            user_param_count,
+            required_param_count
+        );
+    } else {
+        if user_param_count > required_param_count
+            && (unsafe { (*predefined).info.argument_list as i32 })
+                & ARG_COUNT_IS_MINIMUM == 0 {
+            ACPI_INFO_PREDEFINED!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                270i32,
+                pathname,
+                ACPI_WARN_ALWAYS,
+                c"Excess arguments - Caller passed %u, ACPI requires %u".as_ptr()
+                    as *mut u8,
+                user_param_count,
+                required_param_count
+            );
+        }
+    }
 }

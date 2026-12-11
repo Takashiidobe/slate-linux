@@ -1777,76 +1777,242 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ACPI_ADDR_HANDLER_DEFAULT_INSTALLED: i32 = 0x01i32;
+
+macro_rules! ACPI_DEBUG_PRINT_RAW__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr) => {
+        ACPI_DO_DEBUG_PRINT__2!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT_RAW {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr) => {
+        ACPI_DO_DEBUG_PRINT__2!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__5 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+const ACPI_DESC_TYPE_NAMED: i32 = 0x0fi32;
+
+macro_rules! ACPI_DO_DEBUG_PRINT__2 {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print_raw(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_EXCEPTION {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
-unsafe { acpi_exception($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_exception(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FREE {
-($a:expr) => {
-acpi_os_free(($a) as *mut ());
-};
+    ($a:expr) => {
+        acpi_os_free(($a) as *mut ());
+    };
 }
 
 macro_rules! ACPI_FREE__2 {
-($a:expr) => {
-acpi_os_free($a);
-};
+    ($a:expr) => {
+        acpi_os_free($a);
+    };
 }
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__3 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__2!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__4 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__12!(*mut (), $pointer);
+    };
 }
 
 macro_rules! ACPI_GET_DESCRIPTOR_TYPE {
-($d:expr) => {
-unsafe { (*((($d) as *mut ()) as *mut acpi_descriptor)).common.descriptor_type }
-};
+    ($d:expr) => {
+        unsafe { (*((($d) as *mut ()) as *mut acpi_descriptor)).common.descriptor_type }
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__2 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(45u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, (($param) as $type) as *const ()) };
-};
+const ACPI_MAX_REFERENCE_COUNT: i32 = 0x4000i32;
+
+const ACPI_NUM_NOTIFY_TYPES: i32 = 2i32;
+
+const ACPI_REGION_DEACTIVATE: i32 = 1i32;
+
+macro_rules! ACPI_TRACE_ENTRY__12 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                45u32,
+                c"acpi_ut_delete_internal_obj".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_WARNING {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_warning($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_warning(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
+const AE_OK: u32 = 0x0000i32 as u32;
+
+const ANOBJ_TEMPORARY: i32 = 0x02i32;
+
+const AOPOBJ_STATIC_POINTER: i32 = 0x02i32;
+
+const REF_DECREMENT: u16 = 1i32 as u16;
+
+const REF_INCREMENT: u16 = 0i32 as u16;
+
 macro_rules! acpi_os_delete_mutex {
-($handle:expr) => {
-unsafe { acpi_os_delete_semaphore($handle) };
-};
+    ($handle:expr) => {
+        unsafe { acpi_os_delete_semaphore($handle) };
+    };
 }
 
 unsafe extern "C" {
@@ -1862,20 +2028,50 @@ unsafe extern "C" {
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_exception(arg0: *const u8, arg1: u32, arg2: u32, arg3: *const u8, ...);
     fn acpi_warning(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
-    fn acpi_debug_print_raw(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
+    fn acpi_debug_print_raw(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_get_object_type_name(arg0: *mut acpi_operand_object) -> *const u8;
     fn acpi_ut_track_stack_ptr();
-    fn acpi_ut_trace_ptr(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const ());
+    fn acpi_ut_trace_ptr(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const (),
+    );
     fn acpi_ut_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
     fn acpi_ut_delete_object_desc(arg0: *mut acpi_operand_object);
     fn acpi_ut_valid_internal_object(arg0: *mut ()) -> u8;
-    fn acpi_ut_pop_generic_state(arg0: *mut *mut acpi_generic_state) -> *mut acpi_generic_state;
-    fn acpi_ut_create_update_state_and_push(arg0: *mut acpi_operand_object, arg1: u16, arg2: *mut *mut acpi_generic_state) -> u32;
+    fn acpi_ut_pop_generic_state(
+        arg0: *mut *mut acpi_generic_state,
+    ) -> *mut acpi_generic_state;
+    fn acpi_ut_create_update_state_and_push(
+        arg0: *mut acpi_operand_object,
+        arg1: u16,
+        arg2: *mut *mut acpi_generic_state,
+    ) -> u32;
     fn acpi_ut_delete_generic_state(arg0: *mut acpi_generic_state);
     fn acpi_ut_remove_address_range(arg0: u8, arg1: *mut acpi_namespace_node);
     fn acpi_ex_unlink_mutex(arg0: *mut acpi_operand_object);
-    fn acpi_ns_get_secondary_object(arg0: *mut acpi_operand_object) -> *mut acpi_operand_object;
+    fn acpi_ns_get_secondary_object(
+        arg0: *mut acpi_operand_object,
+    ) -> *mut acpi_operand_object;
     fn acpi_ev_delete_gpe_block(arg0: *mut acpi_gpe_block_info) -> u32;
 }
 
@@ -1885,17 +2081,15 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -1912,28 +2106,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1941,20 +2132,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1963,9 +2151,8 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 fn acpi_os_free(memory: *mut ()) {
-unsafe { kfree(memory as *const ()) };
+    unsafe { kfree(memory as *const ()) };
 }
 
 #[repr(C)]
@@ -1982,8 +2169,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
-// Node is create by a method and is temporary
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1994,14 +2179,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2010,7 +2193,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2023,14 +2205,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2043,7 +2223,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2062,7 +2241,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2071,7 +2249,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2084,7 +2261,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2095,7 +2271,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2113,7 +2288,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2129,7 +2303,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2140,7 +2313,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2157,7 +2329,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2172,7 +2343,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2184,14 +2354,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2207,7 +2375,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2222,7 +2389,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2235,7 +2401,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2246,7 +2411,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2287,7 +2451,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2309,7 +2472,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2355,7 +2517,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2363,7 +2524,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2380,12 +2540,10 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
 // For object deletion management
-// Data is part of an ACPI table, don't delete
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_common {
@@ -2395,7 +2553,6 @@ struct acpi_object_common {
     reference_count: u16,
     flags: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2408,7 +2565,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2426,7 +2582,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2441,7 +2596,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2458,7 +2612,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2469,7 +2622,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2490,7 +2642,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2507,7 +2658,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2529,7 +2679,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2545,14 +2694,12 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2567,7 +2714,6 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_power_resource {
@@ -2581,7 +2727,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2598,7 +2743,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2610,7 +2754,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2644,7 +2787,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2669,7 +2811,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2690,7 +2831,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2713,7 +2853,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2735,7 +2874,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2750,7 +2888,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2771,7 +2908,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2791,7 +2927,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2807,7 +2942,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2820,7 +2954,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2831,7 +2964,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2864,14 +2996,12 @@ union acpi_operand_object {
     node: acpi_namespace_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_common_descriptor {
     common_pointer: *mut (),
     descriptor_type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2882,6 +3012,9 @@ union acpi_descriptor {
     op: acpi_parse_object,
 }
 
+const ACPI_REFCLASS_INDEX: u32 = 3;
+
+const ACPI_REFCLASS_NAME: u32 = 5;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2940,8 +3073,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 9] = [117, 116, 100, 101, 108, 101, 116, 101, 0];
+static _acpi_module_name: [u8; 9] = *b"utdelete\0";
 
 // FUNCTION:    acpi_ut_delete_internal_obj
 //
@@ -2953,299 +3085,364 @@ static _acpi_module_name: [u8; 9] = [117, 116, 100, 101, 108, 101, 116, 101, 0];
 //              updated (All reference counts, including sub-objects!)
 /// Local prototypes
 fn acpi_ut_delete_internal_obj(object: *mut acpi_operand_object) {
-let mut obj_pointer: *mut () = core::ptr::null_mut::<()>();
-let mut handler_desc: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut second_desc: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut next_desc: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut last_obj_ptr: *mut *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_TRACE_PTR__3!(object);
-if object.is_null() {
-loop {
-unsafe { acpi_ut_exit(48u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-return;
-}
-}
-// Must delete or free any pointers within the object that are not
-// actual ACPI objects (for example, a raw buffer pointer).
-// Free the actual string buffer
-// But only if it is NOT a pointer into an ACPI table
-// Free the actual buffer
-// But only if it is NOT a pointer into an ACPI table
-// Elements of the package are not handled here, they are deleted
-// separately
-// Free the (variable length) element pointer array
-// These objects have a possible list of notify handlers.
-// Device object also may have a GPE block.
-// Walk the address handler list for this object
-// Global Lock has extra semaphore
-// Delete the method mutex if it exists
-// Update address_range list. However, only permanent regions
-// are installed in this list. (Not created within a method)
-// Free the region_context if and only if the handler is one of the
-// default handlers -- and therefore, we created the context object
-// locally, it was not created by an external caller.
-// Remove the region object from the handler list
-// Walk the linked list of handlers
-// Prevent infinite loop if list is corrupted
-// Deactivate region and free region context
-// Now we can free the Extra object
-'__slate_break_1: {
-match (unsafe { (*object).common.r#type }) as i32 {
-2 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 58u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"**** String %p, ptr %p\n".as_ptr() as *const u8, object, (*object).string.pointer) };
-}
-if true {
-break;
-}
-}
-// Free the actual string buffer
-if ((unsafe { (*object).common.flags }) as i32) & 2 == 0 {
-// But only if it is NOT a pointer into an ACPI table
-obj_pointer = (unsafe { (*object).string.pointer }) as *mut ();
-}
-}
-3 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 74u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"**** Buffer %p, ptr %p\n".as_ptr() as *const u8, object, (*object).buffer.pointer) };
-}
-if true {
-break;
-}
-}
-// Free the actual buffer
-if ((unsafe { (*object).common.flags }) as i32) & 2 == 0 {
-// But only if it is NOT a pointer into an ACPI table
-obj_pointer = (unsafe { (*object).buffer.pointer }) as *mut ();
-}
-}
-4 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 90u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c" **** Package of count %X\n".as_ptr() as *const u8, (*object).package.count) };
-}
-if true {
-break;
-}
-}
-// Elements of the package are not handled here, they are deleted
-// separately
-// Free the (variable length) element pointer array
-obj_pointer = (unsafe { (*object).package.elements }) as *mut ();
-break '__slate_break_1;
-// These objects have a possible list of notify handlers.
-// Device object also may have a GPE block.
-}
-6 => {
-if !unsafe { (*object).device.gpe_block }.is_null() {
-unsafe { acpi_ev_delete_gpe_block((*object).device.gpe_block) };
-}
-handler_desc = unsafe { (*object).common_notify.handler }; // Walk the address handler list for this object
-while !handler_desc.is_null() {
-next_desc = unsafe { (*handler_desc).address_space.next };
-acpi_ut_remove_reference(handler_desc);
-handler_desc = next_desc;
-}
-}
-12 | 13 => {
-handler_desc = unsafe { (*object).common_notify.handler }; // Walk the address handler list for this object
-while !handler_desc.is_null() {
-next_desc = unsafe { (*handler_desc).address_space.next };
-acpi_ut_remove_reference(handler_desc);
-handler_desc = next_desc;
-}
-}
-9 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 132u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"***** Mutex %p, OS Mutex %p\n".as_ptr() as *const u8, object, (*object).mutex.os_mutex) };
-}
-if true {
-break;
-}
-}
-if object == unsafe { acpi_gbl_global_lock_mutex } {
-// Global Lock has extra semaphore
-unsafe { acpi_os_delete_semaphore(acpi_gbl_global_lock_semaphore) };
-unsafe {
-acpi_gbl_global_lock_semaphore = core::ptr::null_mut::<()>();
-}
-acpi_os_delete_mutex!(unsafe { (*object).mutex.os_mutex });
-unsafe {
-acpi_gbl_global_lock_mutex = core::ptr::null_mut::<acpi_operand_object>();
-}
-} else {
-unsafe { acpi_ex_unlink_mutex(object) };
-acpi_os_delete_mutex!(unsafe { (*object).mutex.os_mutex });
-}
-}
-7 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 155u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"***** Event %p, OS Semaphore %p\n".as_ptr() as *const u8, object, (*object).event.os_semaphore) };
-}
-if true {
-break;
-}
-}
-unsafe { acpi_os_delete_semaphore((*object).event.os_semaphore) };
-unsafe {
-(*object).event.os_semaphore = core::ptr::null_mut::<()>();
-}
-}
-8 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 165u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"***** Method %p\n".as_ptr() as *const u8, object) };
-}
-if true {
-break;
-}
-}
-// Delete the method mutex if it exists
-if !unsafe { (*object).method.mutex }.is_null() {
-acpi_os_delete_mutex!(unsafe { (*(*object).method.mutex).mutex.os_mutex });
-unsafe { acpi_ut_delete_object_desc((*object).method.mutex) };
-unsafe {
-(*object).method.mutex = core::ptr::null_mut::<acpi_operand_object>();
-}
-}
-if !unsafe { (*object).method.node }.is_null() {
-unsafe {
-(*object).method.node = core::ptr::null_mut::<acpi_operand_object>();
-}
-}
-}
-10 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 184u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"***** Region %p\n".as_ptr() as *const u8, object) };
-}
-if true {
-break;
-}
-}
-// Update address_range list. However, only permanent regions
-// are installed in this list. (Not created within a method)
-if ((unsafe { (*(*object).region.node).flags }) as i32) & 2 == 0 {
-unsafe { acpi_ut_remove_address_range((*object).region.space_id, (*object).region.node) };
-}
-second_desc = unsafe { acpi_ns_get_secondary_object(object) };
-if !second_desc.is_null() {
-// Free the region_context if and only if the handler is one of the
-// default handlers -- and therefore, we created the context object
-// locally, it was not created by an external caller.
-handler_desc = unsafe { (*object).region.handler };
-if !handler_desc.is_null() {
-next_desc = unsafe { (*handler_desc).address_space.region_list };
-let start_desc: *mut acpi_operand_object = next_desc;
-last_obj_ptr = unsafe { core::ptr::addr_of_mut!((*handler_desc).address_space.region_list) };
-// Remove the region object from the handler list
-while !next_desc.is_null() {
-if next_desc == object {
-unsafe {
-*last_obj_ptr = (*next_desc).region.next;
-}
-break;
-}
-// Walk the linked list of handlers
-last_obj_ptr = unsafe { core::ptr::addr_of_mut!((*next_desc).region.next) };
-next_desc = unsafe { (*next_desc).region.next };
-// Prevent infinite loop if list is corrupted
-if next_desc == start_desc {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 228i32, c"Circular region list in address handler object %p".as_ptr() as *mut u8, handler_desc);
-loop {
-unsafe { acpi_ut_exit(231u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-return;
-}
-}
-}
-if ((unsafe { (*handler_desc).address_space.handler_flags }) as i32) & 1 != 0 {
-// Deactivate region and free region context
-if (unsafe { (*handler_desc).address_space.setup }) != None {
-unsafe { unsafe { (*handler_desc).address_space.setup }.unwrap()(object as *mut (), 1u32, (*handler_desc).address_space.context, core::ptr::addr_of_mut!((*second_desc).extra.region_context)) };
-}
-}
-acpi_ut_remove_reference(handler_desc);
-}
-// Now we can free the Extra object
-unsafe { acpi_ut_delete_object_desc(second_desc) };
-}
-if !unsafe { (*object).field.internal_pcc_buffer }.is_null() {
-ACPI_FREE!(unsafe { (*object).field.internal_pcc_buffer });
-}
-}
-14 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 268u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"***** Buffer Field %p\n".as_ptr() as *const u8, object) };
-}
-if true {
-break;
-}
-}
-second_desc = unsafe { acpi_ns_get_secondary_object(object) };
-if !second_desc.is_null() {
-unsafe { acpi_ut_delete_object_desc(second_desc) };
-}
-}
-18 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 279u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"***** Bank Field %p\n".as_ptr() as *const u8, object) };
-}
-if true {
-break;
-}
-}
-second_desc = unsafe { acpi_ns_get_secondary_object(object) };
-if !second_desc.is_null() {
-unsafe { acpi_ut_delete_object_desc(second_desc) };
-}
-}
-24 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 290u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"***** Address handler %p\n".as_ptr() as *const u8, object) };
-}
-if true {
-break;
-}
-}
-acpi_os_delete_mutex!(unsafe { (*object).address_space.context_mutex });
-}
-_ => {
-}
-}
-}
-// Free any allocated memory (pointer within the object) found above
-if !obj_pointer.is_null() {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 304u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"Deleting Object Subptr %p\n".as_ptr() as *const u8, obj_pointer) };
-}
-if true {
-break;
-}
-}
-ACPI_FREE__2!(obj_pointer);
-}
-// Now the object can be safely deleted
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print_raw(1048576u32, 311u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"%s: Deleting Object %p [%s]\n".as_ptr() as *const u8, c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8, object, acpi_ut_get_object_type_name(object)) };
-}
-if true {
-break;
-}
-}
-unsafe { acpi_ut_delete_object_desc(object) };
-loop {
-unsafe { acpi_ut_exit(317u32, c"acpi_ut_delete_internal_obj".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-return;
-}
+    let mut obj_pointer: *mut () = core::ptr::null_mut::<()>();
+    let mut handler_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut second_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut next_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut start_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut last_obj_ptr: *mut *mut acpi_operand_object = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE_PTR__4!(object);
+    if ::slate_support::opaque_is_null(object) {
+        unsafe {
+            acpi_ut_exit(
+                48u32,
+                c"acpi_ut_delete_internal_obj".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+        return;
+    }
+    // Must delete or free any pointers within the object that are not
+    // actual ACPI objects (for example, a raw buffer pointer).
+    '__slate_break_0: {
+        match unsafe { (*object).common.r#type as i32 } {
+            0x02 => {
+                unsafe {
+                    ACPI_DEBUG_PRINT!(
+                        0x00100000i32 as u32,
+                        0x00000001i32,
+                        58i32,
+                        c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c"**** String %p, ptr %p\n".as_ptr() as *mut u8,
+                        object,
+                        (*object).string.pointer
+                    );
+                }
+                // Free the actual string buffer
+                if (unsafe { (*object).common.flags as i32 }) & AOPOBJ_STATIC_POINTER
+                    == 0 {
+                    // But only if it is NOT a pointer into an ACPI table
+                    obj_pointer = unsafe { (*object).string.pointer as *mut () };
+                }
+            }
+            0x03 => {
+                unsafe {
+                    ACPI_DEBUG_PRINT!(
+                        0x00100000i32 as u32,
+                        0x00000001i32,
+                        74i32,
+                        c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c"**** Buffer %p, ptr %p\n".as_ptr() as *mut u8,
+                        object,
+                        (*object).buffer.pointer
+                    );
+                }
+                // Free the actual buffer
+                if (unsafe { (*object).common.flags as i32 }) & AOPOBJ_STATIC_POINTER
+                    == 0 {
+                    // But only if it is NOT a pointer into an ACPI table
+                    obj_pointer = unsafe { (*object).buffer.pointer as *mut () };
+                }
+            }
+            0x04 => {
+                unsafe {
+                    ACPI_DEBUG_PRINT__2!(
+                        0x00100000i32 as u32,
+                        0x00000001i32,
+                        90i32,
+                        c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c" **** Package of count %X\n".as_ptr() as *mut u8,
+                        (*object).package.count
+                    );
+                }
+                // Elements of the package are not handled here, they are deleted
+                // separately
+                // Free the (variable length) element pointer array
+                obj_pointer = unsafe { (*object).package.elements as *mut () };
+                break '__slate_break_0;
+                // These objects have a possible list of notify handlers.
+                // Device object also may have a GPE block.
+            }
+            0x06 => {
+                if !::slate_support::opaque_is_null(
+                    unsafe { (*object).device.gpe_block },
+                ) {
+                    unsafe { acpi_ev_delete_gpe_block((*object).device.gpe_block) };
+                }
+                handler_desc = unsafe {
+                    (*object).common_notify.handler
+                }; // Walk the address handler list for this object
+                while !::slate_support::opaque_is_null(handler_desc) {
+                    next_desc = unsafe { (*handler_desc).address_space.next };
+                    acpi_ut_remove_reference(handler_desc);
+                    handler_desc = next_desc;
+                }
+            }
+            0x0c | 0x0d => {
+                handler_desc = unsafe {
+                    (*object).common_notify.handler
+                }; // Walk the address handler list for this object
+                while !::slate_support::opaque_is_null(handler_desc) {
+                    next_desc = unsafe { (*handler_desc).address_space.next };
+                    acpi_ut_remove_reference(handler_desc);
+                    handler_desc = next_desc;
+                }
+            }
+            0x09 => {
+                unsafe {
+                    ACPI_DEBUG_PRINT!(
+                        0x00100000i32 as u32,
+                        0x00000001i32,
+                        132i32,
+                        c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c"***** Mutex %p, OS Mutex %p\n".as_ptr() as *mut u8,
+                        object,
+                        (*object).mutex.os_mutex
+                    );
+                }
+                if object == unsafe { acpi_gbl_global_lock_mutex } {
+                    // Global Lock has extra semaphore
+                    unsafe { acpi_os_delete_semaphore(acpi_gbl_global_lock_semaphore) };
+                    unsafe {
+                        acpi_gbl_global_lock_semaphore = core::ptr::null_mut::<()>();
+                        acpi_os_delete_mutex!((*object).mutex.os_mutex);
+                        acpi_gbl_global_lock_mutex = core::ptr::null_mut::<acpi_operand_object>();
+                    }
+                } else {
+                    unsafe { acpi_ex_unlink_mutex(object) };
+                    unsafe {
+                        acpi_os_delete_mutex!((*object).mutex.os_mutex);
+                    }
+                }
+            }
+            0x07 => {
+                unsafe {
+                    ACPI_DEBUG_PRINT!(
+                        0x00100000i32 as u32,
+                        0x00000001i32,
+                        155i32,
+                        c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c"***** Event %p, OS Semaphore %p\n".as_ptr() as *mut u8,
+                        object,
+                        (*object).event.os_semaphore
+                    );
+                }
+                unsafe { acpi_os_delete_semaphore((*object).event.os_semaphore) };
+                unsafe {
+                    (*object).event.os_semaphore = core::ptr::null_mut::<()>();
+                }
+            }
+            0x08 => {
+                ACPI_DEBUG_PRINT__2!(
+                    0x00100000i32 as u32,
+                    0x00000001i32,
+                    165i32,
+                    c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"***** Method %p\n".as_ptr() as *mut u8,
+                    object
+                );
+                // Delete the method mutex if it exists
+                if !::slate_support::opaque_is_null(unsafe { (*object).method.mutex }) {
+                    unsafe {
+                        acpi_os_delete_mutex!((*(*object).method.mutex).mutex.os_mutex);
+                    }
+                    unsafe { acpi_ut_delete_object_desc((*object).method.mutex) };
+                    unsafe {
+                        (*object).method.mutex = core::ptr::null_mut::<acpi_operand_object>();
+                    }
+                }
+                if !::slate_support::opaque_is_null(unsafe { (*object).method.node }) {
+                    unsafe {
+                        (*object).method.node = core::ptr::null_mut::<acpi_operand_object>();
+                    }
+                }
+            }
+            0x0a => {
+                ACPI_DEBUG_PRINT__2!(
+                    0x00100000i32 as u32,
+                    0x00000001i32,
+                    184i32,
+                    c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"***** Region %p\n".as_ptr() as *mut u8,
+                    object
+                );
+                // Update address_range list. However, only permanent regions
+                // are installed in this list. (Not created within a method)
+                if (unsafe { (*(*object).region.node).flags as i32 }) & ANOBJ_TEMPORARY
+                    == 0 {
+                    unsafe {
+                        acpi_ut_remove_address_range(
+                            (*object).region.space_id,
+                            (*object).region.node,
+                        )
+                    };
+                }
+                second_desc = unsafe { acpi_ns_get_secondary_object(object) };
+                if !::slate_support::opaque_is_null(second_desc) {
+                    // Free the region_context if and only if the handler is one of the
+                    // default handlers -- and therefore, we created the context object
+                    // locally, it was not created by an external caller.
+                    handler_desc = unsafe { (*object).region.handler };
+                    if !::slate_support::opaque_is_null(handler_desc) {
+                        next_desc = unsafe { (*handler_desc).address_space.region_list };
+                        start_desc = next_desc;
+                        last_obj_ptr = unsafe {
+                            core::ptr::addr_of_mut!((*handler_desc).address_space.region_list)
+                        };
+                        // Remove the region object from the handler list
+                        while !::slate_support::opaque_is_null(next_desc) {
+                            if next_desc == object {
+                                unsafe {
+                                    *last_obj_ptr = (*next_desc).region.next;
+                                }
+                                break;
+                            }
+                            // Walk the linked list of handlers
+                            last_obj_ptr = unsafe {
+                                core::ptr::addr_of_mut!((*next_desc).region.next)
+                            };
+                            next_desc = unsafe { (*next_desc).region.next };
+                            // Prevent infinite loop if list is corrupted
+                            if next_desc == start_desc {
+                                ACPI_ERROR!(
+                                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                    228i32,
+                                    c"Circular region list in address handler object %p"
+                                        .as_ptr() as *mut u8,
+                                    handler_desc
+                                );
+                                unsafe {
+                                    acpi_ut_exit(
+                                        231u32,
+                                        c"acpi_ut_delete_internal_obj".as_ptr() as *const u8,
+                                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                        0x00000001u32,
+                                    )
+                                };
+                                return;
+                            }
+                        }
+                        if (unsafe {
+                            (*handler_desc).address_space.handler_flags as i32
+                        }) & ACPI_ADDR_HANDLER_DEFAULT_INSTALLED != 0 {
+                            // Deactivate region and free region context
+                            if (unsafe { (*handler_desc).address_space.setup }) != None {
+                                unsafe {
+                                    (*handler_desc).address_space.setup
+                                        .unwrap()(
+                                        object as *mut (),
+                                        ACPI_REGION_DEACTIVATE as u32,
+                                        (*handler_desc).address_space.context,
+                                        core::ptr::addr_of_mut!((*second_desc).extra.region_context),
+                                    )
+                                };
+                            }
+                        }
+                        acpi_ut_remove_reference(handler_desc);
+                    }
+                    // Now we can free the Extra object
+                    unsafe { acpi_ut_delete_object_desc(second_desc) };
+                }
+                if !::slate_support::opaque_is_null(
+                    unsafe { (*object).field.internal_pcc_buffer },
+                ) {
+                    unsafe {
+                        ACPI_FREE!((*object).field.internal_pcc_buffer);
+                    }
+                }
+            }
+            0x0e => {
+                ACPI_DEBUG_PRINT__2!(
+                    0x00100000i32 as u32,
+                    0x00000001i32,
+                    268i32,
+                    c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"***** Buffer Field %p\n".as_ptr() as *mut u8,
+                    object
+                );
+                second_desc = unsafe { acpi_ns_get_secondary_object(object) };
+                if !::slate_support::opaque_is_null(second_desc) {
+                    unsafe { acpi_ut_delete_object_desc(second_desc) };
+                }
+            }
+            0x12 => {
+                ACPI_DEBUG_PRINT__2!(
+                    0x00100000i32 as u32,
+                    0x00000001i32,
+                    279i32,
+                    c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"***** Bank Field %p\n".as_ptr() as *mut u8,
+                    object
+                );
+                second_desc = unsafe { acpi_ns_get_secondary_object(object) };
+                if !::slate_support::opaque_is_null(second_desc) {
+                    unsafe { acpi_ut_delete_object_desc(second_desc) };
+                }
+            }
+            0x18 => {
+                ACPI_DEBUG_PRINT__2!(
+                    0x00100000i32 as u32,
+                    0x00000001i32,
+                    290i32,
+                    c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"***** Address handler %p\n".as_ptr() as *mut u8,
+                    object
+                );
+                unsafe {
+                    acpi_os_delete_mutex!((*object).address_space.context_mutex);
+                }
+            }
+            _ => {}
+        }
+    }
+    // Free any allocated memory (pointer within the object) found above
+    if !::slate_support::opaque_is_null(obj_pointer) {
+        ACPI_DEBUG_PRINT__2!(
+            0x00100000i32 as u32,
+            0x00000001i32,
+            304i32,
+            c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Deleting Object Subptr %p\n".as_ptr() as *mut u8,
+            obj_pointer
+        );
+        ACPI_FREE__2!(obj_pointer);
+    }
+    // Now the object can be safely deleted
+    unsafe {
+        ACPI_DEBUG_PRINT_RAW!(
+            0x00100000i32 as u32,
+            0x00000001i32,
+            311i32,
+            c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"%s: Deleting Object %p [%s]\n".as_ptr() as *mut u8,
+            c"acpi_ut_delete_internal_obj".as_ptr() as *mut u8,
+            object,
+            acpi_ut_get_object_type_name(object)
+        );
+    }
+    unsafe { acpi_ut_delete_object_desc(object) };
+    unsafe {
+        acpi_ut_exit(
+            317u32,
+            c"acpi_ut_delete_internal_obj".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000001u32,
+        )
+    };
+    return;
 }
 
 // FUNCTION:    acpi_ut_delete_internal_object_list
@@ -3257,19 +3454,20 @@ return;
 // DESCRIPTION: This function deletes an internal object list, including both
 //              simple objects and package objects
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_delete_internal_object_list(obj_list: *mut *mut acpi_operand_object) {
-let mut internal_obj: *mut *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_ENTRY!();
-// Walk the null-terminated internal list
-internal_obj = obj_list;
-while !unsafe { *internal_obj }.is_null() {
-acpi_ut_remove_reference(unsafe { *internal_obj });
-let __v1: *mut *mut acpi_operand_object = internal_obj;
-internal_obj = __v1.wrapping_offset(1 as isize);
-}
-// Free the combined parameter pointer list and object array
-ACPI_FREE!(obj_list);
-return;
+extern "C" fn acpi_ut_delete_internal_object_list(
+    obj_list: *mut *mut acpi_operand_object,
+) {
+    let mut internal_obj: *mut *mut acpi_operand_object = core::ptr::null_mut();
+    ACPI_FUNCTION_ENTRY!();
+    // Walk the null-terminated internal list
+    internal_obj = obj_list;
+    while !::slate_support::opaque_is_null(unsafe { *internal_obj }) {
+        acpi_ut_remove_reference(unsafe { *internal_obj });
+        internal_obj = internal_obj.wrapping_offset(1 as isize);
+    }
+    // Free the combined parameter pointer list and object array
+    ACPI_FREE!(obj_list);
+    return;
 }
 
 // FUNCTION:    acpi_ut_update_ref_count
@@ -3281,77 +3479,118 @@ return;
 //
 // DESCRIPTION: Modify the reference count for an internal acpi object
 fn acpi_ut_update_ref_count(object: *mut acpi_operand_object, action: u32) {
-let mut original_count: u16 = 0;
-let mut new_count: u16 = 0;
-let mut lock_flags: u64 = 0;
-let mut message: *mut u8 = unsafe { core::mem::zeroed() };
-if object.is_null() {
-return;
-}
-// Always get the reference count lock. Note: Interpreter and/or
-// Namespace is not always locked when this function is called.
-lock_flags = unsafe { acpi_os_acquire_lock(acpi_gbl_reference_count_lock) };
-original_count = unsafe { (*object).common.reference_count };
-// Perform the reference count action (increment, decrement)
-match action {
-0 => {
-new_count = (original_count as i32).wrapping_add(1) as u16;
-unsafe {
-(*object).common.reference_count = new_count;
-}
-unsafe { acpi_os_release_lock(acpi_gbl_reference_count_lock, lock_flags) };
-// The current reference count should never be zero here
-if original_count == 0 {
-ACPI_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 397i32, c"Obj %p, Reference Count was zero before increment\n".as_ptr() as *mut u8, object);
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 402u32, c"acpi_ut_update_ref_count".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"Obj %p Type %.2X [%s] Refs %.2X [Incremented]\n".as_ptr() as *const u8, object, (*object).common.r#type as i32, acpi_ut_get_object_type_name(object), new_count as i32) };
-}
-if true {
-break;
-}
-}
-message = c"Increment".as_ptr() as *mut u8;
-}
-1 => {
-if original_count != 0 {
-new_count = (original_count as i32).wrapping_sub(1) as u16;
-unsafe {
-(*object).common.reference_count = new_count;
-}
-}
-// The current reference count must be non-zero
-unsafe { acpi_os_release_lock(acpi_gbl_reference_count_lock, lock_flags) };
-if original_count == 0 {
-ACPI_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 422i32, c"Obj %p, Reference Count is already zero, cannot decrement\n".as_ptr() as *mut u8, object);
-return;
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print_raw(1048576u32, 428u32, c"acpi_ut_update_ref_count".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"%s: Obj %p Type %.2X Refs %.2X [Decremented]\n".as_ptr() as *const u8, c"acpi_ut_update_ref_count".as_ptr() as *mut u8, object, (*object).common.r#type as i32, new_count as i32) };
-}
-if true {
-break;
-}
-}
-// Actually delete the object on a reference count of zero
-if (new_count as i32) == 0 {
-acpi_ut_delete_internal_obj(object);
-}
-message = c"Decrement".as_ptr() as *mut u8;
-}
-_ => {
-unsafe { acpi_os_release_lock(acpi_gbl_reference_count_lock, lock_flags) };
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 444i32, c"Unknown Reference Count action (0x%X)".as_ptr() as *mut u8, action);
-return;
-}
-}
-// Sanity check the reference count, for debug purposes only.
-// (A deleted object will have a huge reference count)
-if (new_count as i32) > 16384 {
-ACPI_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 454i32, c"Large Reference Count (0x%X) in object %p, Type=0x%.2X Operation=%s".as_ptr() as *mut u8, new_count as i32, object, (unsafe { (*object).common.r#type }) as i32, message);
-}
+    let mut original_count: u16 = 0;
+    let mut new_count: u16 = 0;
+    let mut lock_flags: u64 = 0;
+    let mut message: *mut u8 = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(object) {
+        return;
+    }
+    // Always get the reference count lock. Note: Interpreter and/or
+    // Namespace is not always locked when this function is called.
+    lock_flags = unsafe { acpi_os_acquire_lock(acpi_gbl_reference_count_lock) };
+    original_count = unsafe { (*object).common.reference_count };
+    // Perform the reference count action (increment, decrement)
+    match action {
+        0 => {
+            new_count = (original_count as i32).wrapping_add(1) as u16;
+            unsafe {
+                (*object).common.reference_count = new_count;
+            }
+            unsafe { acpi_os_release_lock(acpi_gbl_reference_count_lock, lock_flags) };
+            // The current reference count should never be zero here
+            if original_count == 0 {
+                ACPI_WARNING!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    397i32,
+                    c"Obj %p, Reference Count was zero before increment\n".as_ptr()
+                        as *mut u8,
+                    object
+                );
+            }
+            unsafe {
+                ACPI_DEBUG_PRINT__5!(
+                    0x00100000i32 as u32,
+                    0x00000001i32,
+                    402i32,
+                    c"acpi_ut_update_ref_count".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"Obj %p Type %.2X [%s] Refs %.2X [Incremented]\n".as_ptr()
+                        as *mut u8,
+                    object,
+                    (*object).common.r#type as i32,
+                    acpi_ut_get_object_type_name(object),
+                    new_count as i32
+                );
+            }
+            message = c"Increment".as_ptr() as *mut u8;
+        }
+        1 => {
+            if original_count != 0 {
+                new_count = (original_count as i32).wrapping_sub(1) as u16;
+                unsafe {
+                    (*object).common.reference_count = new_count;
+                }
+            } // The current reference count must be non-zero
+            unsafe { acpi_os_release_lock(acpi_gbl_reference_count_lock, lock_flags) };
+            if original_count == 0 {
+                ACPI_WARNING!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    422i32,
+                    c"Obj %p, Reference Count is already zero, cannot decrement\n"
+                        .as_ptr() as *mut u8,
+                    object
+                );
+                return;
+            }
+            unsafe {
+                ACPI_DEBUG_PRINT_RAW__2!(
+                    0x00100000i32 as u32,
+                    0x00000001i32,
+                    428i32,
+                    c"acpi_ut_update_ref_count".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"%s: Obj %p Type %.2X Refs %.2X [Decremented]\n".as_ptr()
+                        as *mut u8,
+                    c"acpi_ut_update_ref_count".as_ptr() as *mut u8,
+                    object,
+                    (*object).common.r#type as i32,
+                    new_count as i32
+                );
+            }
+            // Actually delete the object on a reference count of zero
+            if (new_count as i32) == 0 {
+                acpi_ut_delete_internal_obj(object);
+            }
+            message = c"Decrement".as_ptr() as *mut u8;
+        }
+        _ => {
+            unsafe { acpi_os_release_lock(acpi_gbl_reference_count_lock, lock_flags) };
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                444i32,
+                c"Unknown Reference Count action (0x%X)".as_ptr() as *mut u8,
+                action
+            );
+            return;
+        }
+    }
+    // Sanity check the reference count, for debug purposes only.
+    // (A deleted object will have a huge reference count)
+    if (new_count as i32) > ACPI_MAX_REFERENCE_COUNT {
+        unsafe {
+            ACPI_WARNING!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                454i32,
+                c"Large Reference Count (0x%X) in object %p, Type=0x%.2X Operation=%s"
+                    .as_ptr() as *mut u8,
+                new_count as i32,
+                object,
+                (*object).common.r#type as i32,
+                message
+            );
+        }
+    }
 }
 
 // FUNCTION:    acpi_ut_update_object_reference
@@ -3371,180 +3610,177 @@ ACPI_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 45
 // Object references are decremented when:
 // 1) An object is detached from an Node
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_update_object_reference(mut object: *mut acpi_operand_object, action: u16) -> u32 {
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut state: core::mem::MaybeUninit<*mut acpi_generic_state> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut *mut acpi_generic_state = core::ptr::addr_of_mut!(state) as *mut *mut acpi_generic_state;
-let mut prev_object: core::mem::MaybeUninit<*mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(prev_object) as *mut *mut acpi_operand_object;
-let mut next_object: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut state_list: *mut acpi_generic_state = unsafe { core::mem::zeroed() };
-let mut status: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-status = 0;
-state_list = core::ptr::null_mut::<acpi_generic_state>();
-next_object = core::ptr::null_mut::<acpi_operand_object>();
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-'__join_35: {
-'__join_3: {
-while !object.is_null() {
-// Make sure that this isn't a namespace handle
-if (ACPI_GET_DESCRIPTOR_TYPE!(object) as i32) == 15 {
-break '__join_35;
-} else {
-'__join_9: {
-// All sub-objects must have their reference count updated
-// also. Different object types have different subobjects.
-let __t1: i32 = (*object).common.r#type as i32;
-if __t1 != 6 {
-if __t1 != 12 {
-if __t1 != 11 {
-if __t1 != 13 {
-if __t1 == 4 {
-*__slate_slot_4 = 0;
-while *__slate_slot_4 < (*object).package.count {
-'__join_18: {
-// Null package elements are legal and can be simply
-// ignored.
-next_object = *unsafe { (*object).package.elements }.wrapping_offset(*__slate_slot_4 as isize);
-if !next_object.is_null() {
-let __t0: i32 = (*next_object).common.r#type as i32;
-if __t0 != 1 {
-if __t0 != 2 {
-if __t0 != 3 {
-status = acpi_ut_create_update_state_and_push(next_object, action, core::ptr::addr_of_mut!(state_list));
-// For complex sub-objects, push them onto the stack
-// for later processing (this eliminates recursion.)
-if ACPI_FAILURE!(status) != 0 {
-break '__join_3;
-} else {
-break '__join_18;
-}
-}
-}
-}
-acpi_ut_update_ref_count(next_object, action as u32);
-// For these very simple sub-objects, we can just
-// update the reference count here and continue.
-// Greatly increases performance of this operation.
-}
-}
-let __v1: u32 = *__slate_slot_4;
-*__slate_slot_4 = __v1.wrapping_add(1);
-}
-// We must update all the sub-objects of the package,
-// each of whom may have their own sub-objects.
-next_object = core::ptr::null_mut::<acpi_operand_object>();
-break '__join_9;
-} else {
-if __t1 == 14 {
-next_object = (*object).buffer_field.buffer_obj;
-break '__join_9;
-} else {
-if __t1 == 18 {
-next_object = (*object).bank_field.bank_obj;
-status = acpi_ut_create_update_state_and_push((*object).bank_field.region_obj, action, core::ptr::addr_of_mut!(state_list));
-if ACPI_FAILURE!(status) != 0 {
-break '__join_3;
-} else {
-break '__join_9;
-}
-} else {
-if __t1 == 19 {
-next_object = (*object).index_field.index_obj;
-status = acpi_ut_create_update_state_and_push((*object).index_field.data_obj, action, core::ptr::addr_of_mut!(state_list));
-if ACPI_FAILURE!(status) != 0 {
-break '__join_3;
-} else {
-break '__join_9;
-}
-} else {
-if __t1 == 20 {
-if ((*object).reference.class as i32) == 3 || ((*object).reference.class as i32) == 5 {
-next_object = (*object).reference.object as *mut acpi_operand_object;
-}
-// The target of an Index (a package, string, or buffer) or a named
-// reference must track changes to the ref count of the index or
-// target object.
-break '__join_9;
-} else {
-if __t1 == 17 {
-break '__join_9;
-} else {
-if __t1 == 10 {
-break '__join_9;
-} else {
-break '__join_9;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-*__slate_slot_4 = 0;
-while *__slate_slot_4 < 2 {
-*__slate_slot_6 = *((*object).common_notify.notify_list.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(*__slate_slot_4 as isize);
-while !(*__slate_slot_6).is_null() {
-next_object = *((*(*__slate_slot_6)).notify.next.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(*__slate_slot_4 as isize);
-acpi_ut_update_ref_count(*__slate_slot_6, action as u32);
-*__slate_slot_6 = next_object;
-}
-let __v3: u32 = *__slate_slot_4;
-*__slate_slot_4 = __v3.wrapping_add(1);
-}
-// Update the notify objects for these types (if present)
-// Two lists, system and device notify handlers.
-}
-// Now we can update the count in the main object. This can only
-// happen after we update the sub-objects in case this causes the
-// main object to be deleted.
-acpi_ut_update_ref_count(object, action as u32);
-object = core::ptr::null_mut::<acpi_operand_object>();
-// Move on to the next object to be updated
-if !next_object.is_null() {
-object = next_object;
-next_object = core::ptr::null_mut::<acpi_operand_object>();
-} else {
-if !state_list.is_null() {
-*__slate_slot_5 = acpi_ut_pop_generic_state(core::ptr::addr_of_mut!(state_list));
-object = (*(*__slate_slot_5)).update.object;
-acpi_ut_delete_generic_state(*__slate_slot_5);
-}
-}
-}
-}
-return 0;
-}
-ACPI_EXCEPTION!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 651i32, status, c"Could not update object reference count".as_ptr() as *mut u8);
-// Free any stacked Update State objects
-while !state_list.is_null() {
-*__slate_slot_5 = acpi_ut_pop_generic_state(core::ptr::addr_of_mut!(state_list));
-acpi_ut_delete_generic_state(*__slate_slot_5);
-}
-return status;
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-acpi_debug_print(1048576u32, 498u32, c"acpi_ut_update_object_reference".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"Object %p is NS handle\n".as_ptr() as *const u8, object);
-}
-if true {
-break;
-}
-}
-return 0;
-}
-// No subobjects for all other types
+extern "C" fn acpi_ut_update_object_reference(
+    mut object: *mut acpi_operand_object,
+    action: u16,
+) -> u32 {
+    let mut status: u32 = AE_OK;
+    let mut state_list: *mut acpi_generic_state = core::ptr::null_mut::<acpi_generic_state>();
+    let mut next_object: *mut acpi_operand_object = core::ptr::null_mut::<acpi_operand_object>();
+    let mut prev_object: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut state: *mut acpi_generic_state = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    '__slate_break_0: {
+        while !::slate_support::opaque_is_null(object) {
+            // Make sure that this isn't a namespace handle
+            if (ACPI_GET_DESCRIPTOR_TYPE!(object) as i32) == ACPI_DESC_TYPE_NAMED {
+                ACPI_DEBUG_PRINT__2!(
+                    0x00100000i32 as u32,
+                    0x00000001i32,
+                    498i32,
+                    c"acpi_ut_update_object_reference".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    c"Object %p is NS handle\n".as_ptr() as *mut u8,
+                    object
+                );
+                return AE_OK;
+            }
+            // All sub-objects must have their reference count updated
+            // also. Different object types have different subobjects.
+            '__slate_break_3: {
+                match unsafe { (*object).common.r#type as i32 } {
+                    0x06 | 0x0b..=0x0d => {
+                        i = 0;
+                        while i < (ACPI_NUM_NOTIFY_TYPES as u32) {
+                            prev_object = unsafe {
+                                *(*object).common_notify.notify_list
+                                    .as_mut_ptr()
+                                    .wrapping_offset(i as isize)
+                            };
+                            while !::slate_support::opaque_is_null(prev_object) {
+                                next_object = unsafe {
+                                    *(*prev_object).notify.next
+                                        .as_mut_ptr()
+                                        .wrapping_offset(i as isize)
+                                };
+                                acpi_ut_update_ref_count(prev_object, action as u32);
+                                prev_object = next_object;
+                            }
+                            i = i.wrapping_add(1);
+                        }
+                        // Update the notify objects for these types (if present)
+                        // Two lists, system and device notify handlers.
+                    }
+                    0x04 => {
+                        i = 0;
+                        while i < unsafe { (*object).package.count } {
+                            // Null package elements are legal and can be simply
+                            // ignored.
+                            next_object = unsafe {
+                                *(*object).package.elements.wrapping_offset(i as isize)
+                            };
+                            if !::slate_support::opaque_is_null(next_object) {
+                                match unsafe { (*next_object).common.r#type as i32 } {
+                                    0x01..=0x03 => {
+                                        acpi_ut_update_ref_count(next_object, action as u32);
+                                        // For these very simple sub-objects, we can just
+                                        // update the reference count here and continue.
+                                        // Greatly increases performance of this operation.
+                                    }
+                                    _ => {
+                                        status = unsafe {
+                                            acpi_ut_create_update_state_and_push(
+                                                next_object,
+                                                action,
+                                                core::ptr::addr_of_mut!(state_list),
+                                            )
+                                        };
+                                        // For complex sub-objects, push them onto the stack
+                                        // for later processing (this eliminates recursion.)
+                                        if ACPI_FAILURE!(status) != 0 {
+                                            break '__slate_break_0;
+                                        }
+                                    }
+                                }
+                            }
+                            i = i.wrapping_add(1);
+                        }
+                        // We must update all the sub-objects of the package,
+                        // each of whom may have their own sub-objects.
+                        next_object = core::ptr::null_mut::<acpi_operand_object>();
+                    }
+                    0x0e => {
+                        next_object = unsafe { (*object).buffer_field.buffer_obj };
+                    }
+                    0x12 => {
+                        next_object = unsafe { (*object).bank_field.bank_obj };
+                        status = unsafe {
+                            acpi_ut_create_update_state_and_push(
+                                (*object).bank_field.region_obj,
+                                action,
+                                core::ptr::addr_of_mut!(state_list),
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            break '__slate_break_0;
+                        }
+                    }
+                    0x13 => {
+                        next_object = unsafe { (*object).index_field.index_obj };
+                        status = unsafe {
+                            acpi_ut_create_update_state_and_push(
+                                (*object).index_field.data_obj,
+                                action,
+                                core::ptr::addr_of_mut!(state_list),
+                            )
+                        };
+                        if ACPI_FAILURE!(status) != 0 {
+                            break '__slate_break_0;
+                        }
+                    }
+                    0x14 => {
+                        if (unsafe { (*object).reference.class as i32 })
+                            == (ACPI_REFCLASS_INDEX as i32)
+                            || (unsafe { (*object).reference.class as i32 })
+                                == (ACPI_REFCLASS_NAME as i32) {
+                            next_object = unsafe {
+                                (*object).reference.object as *mut acpi_operand_object
+                            };
+                        }
+                        // The target of an Index (a package, string, or buffer) or a named
+                        // reference must track changes to the ref count of the index or
+                        // target object.
+                    }
+                    _ => {
+                        break '__slate_break_3; // No subobjects for all other types
+                    }
+                }
+            }
+            // Now we can update the count in the main object. This can only
+            // happen after we update the sub-objects in case this causes the
+            // main object to be deleted.
+            acpi_ut_update_ref_count(object, action as u32);
+            object = core::ptr::null_mut::<acpi_operand_object>();
+            // Move on to the next object to be updated
+            if !::slate_support::opaque_is_null(next_object) {
+                object = next_object;
+                next_object = core::ptr::null_mut::<acpi_operand_object>();
+            } else {
+                if !::slate_support::opaque_is_null(state_list) {
+                    state = unsafe {
+                        acpi_ut_pop_generic_state(core::ptr::addr_of_mut!(state_list))
+                    };
+                    object = unsafe { (*state).update.object };
+                    unsafe { acpi_ut_delete_generic_state(state) };
+                }
+            }
+        }
+        return AE_OK;
+    }
+    ACPI_EXCEPTION!(
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        651i32,
+        status,
+        c"Could not update object reference count".as_ptr() as *mut u8
+    );
+    // Free any stacked Update State objects
+    while !::slate_support::opaque_is_null(state_list) {
+        state = unsafe {
+            acpi_ut_pop_generic_state(core::ptr::addr_of_mut!(state_list))
+        };
+        unsafe { acpi_ut_delete_generic_state(state) };
+    }
+    status
 }
 
 // FUNCTION:    acpi_ut_add_reference
@@ -3557,21 +3793,25 @@ return 0;
 // DESCRIPTION: Add one reference to an ACPI object
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_add_reference(object: *mut acpi_operand_object) {
-// Ensure that we have a valid object
-if (unsafe { acpi_ut_valid_internal_object(object as *mut ()) }) == 0 {
-return;
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print(1048576u32, 688u32, c"acpi_ut_add_reference".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"Obj %p Current Refs=%X [To Be Incremented]\n".as_ptr() as *const u8, object, (*object).common.reference_count as i32) };
-}
-if true {
-break;
-}
-}
-// Increment the reference count
-acpi_ut_update_object_reference(object, 0u16);
-return;
+    // Ensure that we have a valid object
+    if (unsafe { acpi_ut_valid_internal_object(object as *mut ()) }) == 0 {
+        return;
+    }
+    unsafe {
+        ACPI_DEBUG_PRINT!(
+            0x00100000i32 as u32,
+            0x00000001i32,
+            688i32,
+            c"acpi_ut_add_reference".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Obj %p Current Refs=%X [To Be Incremented]\n".as_ptr() as *mut u8,
+            object,
+            (*object).common.reference_count as i32
+        );
+    }
+    // Increment the reference count
+    acpi_ut_update_object_reference(object, REF_INCREMENT);
+    return;
 }
 
 // FUNCTION:    acpi_ut_remove_reference
@@ -3583,26 +3823,32 @@ return;
 // DESCRIPTION: Decrement the reference count of an ACPI internal object
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_remove_reference(object: *mut acpi_operand_object) {
-// Allow a NULL pointer to be passed in, just ignore it. This saves
-// each caller from having to check. Also, ignore NS nodes.
-if object.is_null() || (ACPI_GET_DESCRIPTOR_TYPE!(object) as i32) == 15 {
-return;
-}
-// Ensure that we have a valid object
-if (unsafe { acpi_ut_valid_internal_object(object as *mut ()) }) == 0 {
-return;
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(1048576u32, 1i32) {
-unsafe { acpi_debug_print_raw(1048576u32, 730u32, c"acpi_ut_remove_reference".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"%s: Obj %p Current Refs=%X [To Be Decremented]\n".as_ptr() as *const u8, c"acpi_ut_remove_reference".as_ptr() as *mut u8, object, (*object).common.reference_count as i32) };
-}
-if true {
-break;
-}
-}
-// Decrement the reference count, and only actually delete the object
-// if the reference count becomes 0. (Must also decrement the ref count
-// of all subobjects!)
-acpi_ut_update_object_reference(object, 1u16);
-return;
+    // Allow a NULL pointer to be passed in, just ignore it. This saves
+    // each caller from having to check. Also, ignore NS nodes.
+    if ::slate_support::opaque_is_null(object)
+        || (ACPI_GET_DESCRIPTOR_TYPE!(object) as i32) == ACPI_DESC_TYPE_NAMED {
+        return;
+    }
+    // Ensure that we have a valid object
+    if (unsafe { acpi_ut_valid_internal_object(object as *mut ()) }) == 0 {
+        return;
+    }
+    unsafe {
+        ACPI_DEBUG_PRINT_RAW!(
+            0x00100000i32 as u32,
+            0x00000001i32,
+            730i32,
+            c"acpi_ut_remove_reference".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"%s: Obj %p Current Refs=%X [To Be Decremented]\n".as_ptr() as *mut u8,
+            c"acpi_ut_remove_reference".as_ptr() as *mut u8,
+            object,
+            (*object).common.reference_count as i32
+        );
+    }
+    // Decrement the reference count, and only actually delete the object
+    // if the reference count becomes 0. (Must also decrement the ref count
+    // of all subobjects!)
+    acpi_ut_update_object_reference(object, REF_DECREMENT);
+    return;
 }

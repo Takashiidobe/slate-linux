@@ -1805,19 +1805,27 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_COMPARE_NAMESEG {
-($a:expr, $b:expr) => {
-(unsafe { *ACPI_CAST_PTR!(u32, $a) }) == unsafe { *ACPI_CAST_PTR!(u32, $b) }
-};
+    ($a:expr, $b:expr) => {
+        unsafe { *ACPI_CAST_PTR!(u32, $a) == *ACPI_CAST_PTR!(u32, $b) }
+    };
 }
 
+const ACPI_NUM_RTYPES: i32 = 5i32;
+
+const ACPI_RTYPE_ALL: i32 = 0x3fi32;
+
+const ACPI_RTYPE_INTEGER: i32 = 0x02i32;
+
+const ACPI_RTYPE_PACKAGE: i32 = 0x10i32;
+
 unsafe extern "C" {
-    static mut acpi_gbl_predefined_methods: [acpi_predefined_info; 0];
+    static acpi_gbl_predefined_methods: [acpi_predefined_info; 0];
     fn strcpy(arg0: *mut u8, arg1: *const u8) -> *mut u8;
     fn strcat(arg0: *mut u8, arg1: *const u8) -> *mut u8;
 }
@@ -1830,7 +1838,6 @@ struct acpi_name_info {
     expected_btypes: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_package_info {
@@ -1842,7 +1849,6 @@ struct acpi_package_info {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_package_info2 {
@@ -1851,7 +1857,6 @@ struct acpi_package_info2 {
     object_type: [u8; 4],
     reserved: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1862,7 +1867,6 @@ struct acpi_package_info3 {
     tail_object_type: u8,
     reserved: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1875,7 +1879,6 @@ struct acpi_package_info4 {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_predefined_info {
@@ -1886,8 +1889,6 @@ union acpi_predefined_info {
     ret_info4: acpi_package_info4,
 }
 
-
-// Number of actual object types
 // To differentiate various internal objs
 // Parent op
 // To differentiate various internal objs
@@ -1913,14 +1914,21 @@ union acpi_predefined_info {
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static _acpi_module_name: [u8; 9] = [117, 116, 112, 114, 101, 100, 101, 102, 0];
+static _acpi_module_name: [u8; 9] = *b"utpredef\0";
 
 // Names for the types that can be returned by the predefined objects.
 // Used for warning messages. Must be in the same order as the ACPI_RTYPEs
-static mut ut_rtype_names: __SlateAlign16<[*const u8; 5]> = __SlateAlign16([(b"/Integer\0".as_ptr() as *mut u8) as *const u8, (b"/String\0".as_ptr() as *mut u8) as *const u8, (b"/Buffer\0".as_ptr() as *mut u8) as *const u8, (b"/Package\0".as_ptr() as *mut u8) as *const u8, (b"/Reference\0".as_ptr() as *mut u8) as *const u8]);
+static mut ut_rtype_names: __SlateAlign16<[*const u8; 5]> = __SlateAlign16(
+    [
+        c"/Integer".as_ptr() as *const u8,
+        c"/String".as_ptr() as *const u8,
+        c"/Buffer".as_ptr() as *const u8,
+        c"/Package".as_ptr() as *const u8,
+        c"/Reference".as_ptr() as *const u8,
+    ],
+);
 
 // FUNCTION:    acpi_ut_get_next_predefined_method
 //
@@ -1932,16 +1940,17 @@ static mut ut_rtype_names: __SlateAlign16<[*const u8; 5]> = __SlateAlign16([(b"/
 //              cases where a package info entry follows a method name that
 //              returns a package.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_get_next_predefined_method(mut this_name: *const acpi_predefined_info) -> *const acpi_predefined_info {
-// Skip next entry in the table if this name returns a Package
-// (next entry contains the package info)
-if ((unsafe { (*this_name).info.expected_btypes }) as i32) & 16 != 0 && ((unsafe { (*this_name).info.expected_btypes }) as i32) != 63 {
-let __v0: *const acpi_predefined_info = this_name;
-this_name = __v0.wrapping_offset(1 as isize);
-}
-let __v2: *const acpi_predefined_info = this_name;
-this_name = __v2.wrapping_offset(1 as isize);
-this_name
+extern "C" fn acpi_ut_get_next_predefined_method(
+    mut this_name: *const acpi_predefined_info,
+) -> *const acpi_predefined_info {
+    // Skip next entry in the table if this name returns a Package
+    // (next entry contains the package info)
+    if (unsafe { (*this_name).info.expected_btypes as i32 }) & ACPI_RTYPE_PACKAGE != 0
+        && (unsafe { (*this_name).info.expected_btypes as i32 }) != ACPI_RTYPE_ALL {
+        this_name = this_name.wrapping_offset(1 as isize);
+    }
+    this_name = this_name.wrapping_offset(1 as isize);
+    this_name
 }
 
 // FUNCTION:    acpi_ut_match_predefined_method
@@ -1952,21 +1961,33 @@ this_name
 //
 // DESCRIPTION: Check an object name against the predefined object list.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_match_predefined_method(name: *mut u8) -> *const acpi_predefined_info {
-let mut this_name: *const acpi_predefined_info = unsafe { core::mem::zeroed() };
-// Quick check for a predefined name, first character must be underscore
-if ((unsafe { *name.wrapping_offset(0 as isize) }) as i32) != 95 {
-return core::ptr::null::<acpi_predefined_info>();
-}
-// Search info table for a predefined method/object name
-this_name = unsafe { core::ptr::addr_of!(acpi_gbl_predefined_methods) as *const acpi_predefined_info };
-while (unsafe { (core::ptr::addr_of!((*this_name).info.name) as *const u8).wrapping_offset(0 as isize).read_unaligned() }) != 0 {
-if ACPI_COMPARE_NAMESEG!(name, unsafe { core::ptr::addr_of!((*this_name).info.name) as *const u8 }) {
-return this_name;
-}
-this_name = acpi_ut_get_next_predefined_method(this_name);
-}
-return core::ptr::null::<acpi_predefined_info>(); // Not found
+extern "C" fn acpi_ut_match_predefined_method(
+    name: *mut u8,
+) -> *const acpi_predefined_info {
+    let mut this_name: *const acpi_predefined_info = core::ptr::null();
+    // Quick check for a predefined name, first character must be underscore
+    if (unsafe { *name.wrapping_offset(0 as isize) as i32 }) != (b'_' as i32) {
+        return core::ptr::null::<acpi_predefined_info>();
+    }
+    // Search info table for a predefined method/object name
+    this_name = core::ptr::addr_of!(acpi_gbl_predefined_methods)
+        as *const acpi_predefined_info;
+    while (unsafe {
+        (core::ptr::addr_of!((*this_name).info.name) as *const u8)
+            .wrapping_offset(0 as isize)
+            .read_unaligned()
+    }) != 0 {
+        if unsafe {
+            ACPI_COMPARE_NAMESEG!(
+                name,
+                core::ptr::addr_of!((*this_name).info.name) as *const u8
+            )
+        } {
+            return this_name;
+        }
+        this_name = acpi_ut_get_next_predefined_method(this_name);
+    }
+    return core::ptr::null::<acpi_predefined_info>(); // Not found
 }
 
 // FUNCTION:    acpi_ut_get_expected_return_types
@@ -1979,23 +2000,27 @@ return core::ptr::null::<acpi_predefined_info>(); // Not found
 // DESCRIPTION: Format the expected object types into a printable string.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_get_expected_return_types(buffer: *mut u8, expected_btypes: u32) {
-let mut this_rtype: u32 = 2;
-let mut j: u32 = 1;
-if expected_btypes == 0 {
-unsafe { strcpy(buffer, c"NONE".as_ptr() as *const u8) };
-return;
-}
-unsafe {
-*buffer.wrapping_offset(0 as isize) = 0;
-}
-for i in 0u32..5u32 {
-// If one of the expected types, concatenate the name of this type
-if expected_btypes & this_rtype != 0 {
-unsafe { strcat(buffer, unsafe { ut_rtype_names.0[i as usize] }.wrapping_offset(j as isize)) };
-j = 0; // Use name separator from now on
-}
-this_rtype <<= 1i32; // Next Rtype
-}
+    let mut this_rtype: u32 = 0;
+    let mut j: u32 = 0;
+    if expected_btypes == 0 {
+        unsafe { strcpy(buffer, c"NONE".as_ptr() as *const u8) };
+        return;
+    }
+    j = 1;
+    unsafe {
+        *buffer.wrapping_offset(0 as isize) = 0;
+    }
+    this_rtype = ACPI_RTYPE_INTEGER as u32;
+    for i in 0..ACPI_NUM_RTYPES as u32 {
+        // If one of the expected types, concatenate the name of this type
+        if expected_btypes & this_rtype != 0 {
+            unsafe {
+                strcat(buffer, ut_rtype_names.0[i as usize].wrapping_offset(j as isize))
+            };
+            j = 0; // Use name separator from now on
+        }
+        this_rtype <<= 1i32; // Next Rtype
+    }
 }
 
 // The remaining functions are used by iASL and acpi_help only

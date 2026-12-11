@@ -296,8 +296,6 @@
 // *@d holds the results of the attempted multiplication, regardless of whether
 // wrap-around occurred.
 // N 32-bit words worth of info
-// Intel-defined CPU features, CPUID level 0x00000001 (EDX), word 0
-// "fpu" Onboard FPU
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -317,40 +315,71 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+macro_rules! X86_CR0_EM {
+    () => {
+        _BITUL!(2i32)
+    };
+}
+
+macro_rules! X86_CR0_TS {
+    () => {
+        _BITUL!(3i32)
+    };
+}
+
+macro_rules! X86_EFLAGS_ID {
+    () => {
+        _BITUL!(21i32)
+    };
+}
+
+const X86_FEATURE_FPU: i32 = 0i32 * 32i32 + 0i32;
+
 macro_rules! _AC {
-() => {
-1u32
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u32
+    };
 }
 
 macro_rules! cpuid {
-($id:expr, $a:expr, $b:expr, $c:expr, $d:expr) => {
-cpuid_count(($id) as u32, 0u32, $a, $b, $c, $d);
-};
+    ($id:expr, $a:expr, $b:expr, $c:expr, $d:expr) => {
+        cpuid_count($id, 0u32, $a, $b, $c, $d);
+    };
 }
 
 macro_rules! cpuid__2 {
-($id:expr, $a:expr, $b:expr, $c:expr, $d:expr) => {
-cpuid_count($id, 0u32, $a, $b, $c, $d);
-};
+    ($id:expr, $a:expr, $b:expr, $c:expr, $d:expr) => {
+        cpuid_count(($id) as u32, 0u32, $a, $b, $c, $d);
+    };
 }
 
-fn set_bit(mut nr: i32, mut addr: *mut ()) {
-unsafe {
-core::arch::asm!("btsl {1:e},({0:e})", in(reg) addr as *mut u32, in(reg) nr as u32, options(nostack, att_syntax));
-}
+fn set_bit(nr: i32, addr: *mut ()) {
+    unsafe {
+        core::arch::asm!(
+            "btsl {1:e},({0:e})",
+            in(reg) addr as *mut u32,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[repr(C)]
@@ -362,7 +391,6 @@ struct cpu_features {
     flags: [u32; 22],
 }
 
-
 #[unsafe(no_mangle)]
 static mut cpu: cpu_features = unsafe { core::mem::zeroed() };
 
@@ -370,88 +398,147 @@ static mut cpu: cpu_features = unsafe { core::mem::zeroed() };
 static mut cpu_vendor: [u32; 3] = unsafe { core::mem::zeroed() };
 
 fn has_eflag(mask: u32) -> bool {
-true
+    true
 }
 
 static mut loaded_flags: bool = unsafe { core::mem::zeroed() };
 
 fn has_fpu() -> i32 {
-let mut fcw: u16 = 65535u16;
-let mut fsw: u16 = 65535u16;
-let mut cr0: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("mov %cr0,{0:e}", lateout(reg) __t0, options(nostack, att_syntax));
-cr0 = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-if cr0 & (_BITUL!(2i32) | _BITUL!(3i32)) != 0 {
-let __v0: u32 = cr0;
-cr0 = __v0 & !(_BITUL!(2i32) | _BITUL!(3i32));
-unsafe {
-core::arch::asm!("mov {0:e},%cr0", in(reg) cr0 as u32, options(nostack, att_syntax));
-}
-}
-unsafe {
-core::arch::asm!("fninit ; fnstsw ({0:e}) ; fnstcw ({1:e})", in(reg) core::ptr::addr_of_mut!(fsw), in(reg) core::ptr::addr_of_mut!(fcw), options(nostack, att_syntax));
-}
-((fsw as i32) == 0 && (fcw as i32) & 4159 == 63) as i32
+    let mut fcw: u16 = 65535;
+    let mut fsw: u16 = 65535;
+    let mut cr0: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "mov %cr0,{0:e}",
+            lateout(reg) cr0,
+            options(nostack, att_syntax),
+        );
+    }
+    if cr0 & (X86_CR0_EM!() | X86_CR0_TS!()) != 0 {
+        cr0 &= !(X86_CR0_EM!() | X86_CR0_TS!());
+        unsafe {
+            core::arch::asm!(
+                "mov {0:e},%cr0",
+                in(reg) cr0,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    unsafe {
+        core::arch::asm!(
+            "fninit ; fnstsw ({0:e}) ; fnstcw ({1:e})",
+            in(reg) core::ptr::addr_of_mut!(fsw),
+            in(reg) core::ptr::addr_of_mut!(fcw),
+            options(nostack, att_syntax),
+        );
+    }
+    ((fsw as i32) == 0 && (fcw as i32) & 0x103f == 0x003f) as i32
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cpuid_count(mut id: u32, mut count: u32, a: *mut u32, b: *mut u32, c: *mut u32, d: *mut u32) {
-unsafe {
-let __t0: u32;
-let __t1: u32;
-let __t2: u32;
-let __t3: u32;
-core::arch::asm!("cpuid", inlateout("ax") id as u32 => __t0, lateout("bx") __t1, inlateout("cx") count as u32 => __t2, lateout("dx") __t3, options(nostack, att_syntax));
-*a = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-*b = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-*c = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-*d = unsafe { core::mem::transmute::<u32, u32>(__t3 as u32) };
-}
+extern "C" fn cpuid_count(
+    id: u32,
+    count: u32,
+    a: *mut u32,
+    b: *mut u32,
+    c: *mut u32,
+    d: *mut u32,
+) {
+    let __t0: u32;
+    let __t1: u32;
+    let __t2: u32;
+    let __t3: u32;
+    unsafe {
+        core::arch::asm!(
+            "cpuid",
+            inlateout("ax") id as u32 => __t0,
+            lateout("bx") __t1,
+            inlateout("cx") count as u32 => __t2,
+            lateout("dx") __t3,
+            options(nostack, att_syntax),
+        );
+        *a = __t0;
+        *b = __t1;
+        *c = __t2;
+        *d = __t3;
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn get_cpuflags() {
-let mut max_intel_level: u32 = 0;
-let mut max_amd_level: u32 = 0;
-let mut tfms: u32 = 0;
-let mut ignored: u32 = 0;
-if unsafe { loaded_flags } {
-return;
-}
-unsafe {
-loaded_flags = true;
-}
-if has_fpu() != 0 {
-set_bit(0i32, (unsafe { core::ptr::addr_of_mut!(cpu.flags) as *mut u32 }) as *mut ());
-}
-if has_eflag(_BITUL!(21i32)) {
-cpuid!(0i32, core::ptr::addr_of_mut!(max_intel_level), unsafe { (core::ptr::addr_of_mut!(cpu_vendor) as *mut u32).add(0) }, unsafe { (core::ptr::addr_of_mut!(cpu_vendor) as *mut u32).add(2) }, unsafe { (core::ptr::addr_of_mut!(cpu_vendor) as *mut u32).add(1) });
-if max_intel_level >= 1 && max_intel_level <= 65535 {
-cpuid!(1i32, core::ptr::addr_of_mut!(tfms), core::ptr::addr_of_mut!(ignored), unsafe { (core::ptr::addr_of_mut!(cpu.flags) as *mut u32).add(4) }, unsafe { (core::ptr::addr_of_mut!(cpu.flags) as *mut u32).add(0) });
-unsafe {
-cpu.level = (tfms >> 8i32 & 15) as i32;
-}
-unsafe {
-cpu.family = cpu.level;
-}
-unsafe {
-cpu.model = (tfms >> 4i32 & 15) as i32;
-}
-if (unsafe { cpu.level }) >= 6 {
-unsafe {
-cpu.model = (cpu.model as u32).wrapping_add((tfms >> 16i32 & 15) << 4i32) as i32;
-}
-}
-}
-if max_intel_level >= 7 {
-cpuid_count(7u32, 0u32, core::ptr::addr_of_mut!(ignored), core::ptr::addr_of_mut!(ignored), unsafe { (core::ptr::addr_of_mut!(cpu.flags) as *mut u32).add(16) }, core::ptr::addr_of_mut!(ignored));
-}
-cpuid__2!(2147483648u32, core::ptr::addr_of_mut!(max_amd_level), core::ptr::addr_of_mut!(ignored), core::ptr::addr_of_mut!(ignored), core::ptr::addr_of_mut!(ignored));
-if max_amd_level >= 2147483649 && max_amd_level <= 2147549183 {
-cpuid__2!(2147483649u32, core::ptr::addr_of_mut!(ignored), core::ptr::addr_of_mut!(ignored), unsafe { (core::ptr::addr_of_mut!(cpu.flags) as *mut u32).add(6) }, unsafe { (core::ptr::addr_of_mut!(cpu.flags) as *mut u32).add(1) });
-}
-}
+    let mut max_intel_level: u32 = 0;
+    let mut max_amd_level: u32 = 0;
+    let mut tfms: u32 = 0;
+    let mut ignored: u32 = 0;
+    if unsafe { loaded_flags } {
+        return;
+    }
+    unsafe {
+        loaded_flags = true;
+    }
+    if has_fpu() != 0 {
+        set_bit(
+            X86_FEATURE_FPU,
+            unsafe { core::ptr::addr_of_mut!(cpu.flags) as *mut () },
+        );
+    }
+    if has_eflag(X86_EFLAGS_ID!()) {
+        unsafe {
+            cpuid__2!(
+                0x0i32,
+                core::ptr::addr_of_mut!(max_intel_level),
+                (core::ptr::addr_of_mut!(cpu_vendor) as *mut u32).add(0),
+                (core::ptr::addr_of_mut!(cpu_vendor) as *mut u32).add(2),
+                (core::ptr::addr_of_mut!(cpu_vendor) as *mut u32).add(1)
+            );
+        }
+        if max_intel_level >= 0x00000001 && max_intel_level <= 0x0000ffff {
+            unsafe {
+                cpuid__2!(
+                    0x1i32,
+                    core::ptr::addr_of_mut!(tfms),
+                    core::ptr::addr_of_mut!(ignored),
+                    (core::ptr::addr_of_mut!(cpu.flags) as *mut u32).add(4),
+                    (core::ptr::addr_of_mut!(cpu.flags) as *mut u32).add(0)
+                );
+                cpu.level = (tfms >> 8i32 & 15) as i32;
+                cpu.family = cpu.level;
+                cpu.model = (tfms >> 4i32 & 15) as i32;
+            }
+            if (unsafe { cpu.level }) >= 6 {
+                unsafe {
+                    cpu.model = (cpu.model as u32)
+                        .wrapping_add((tfms >> 16i32 & 0xf) << 4i32) as i32;
+                }
+            }
+        }
+        if max_intel_level >= 0x00000007 {
+            cpuid_count(
+                0x00000007u32,
+                0u32,
+                core::ptr::addr_of_mut!(ignored),
+                core::ptr::addr_of_mut!(ignored),
+                unsafe { (core::ptr::addr_of_mut!(cpu.flags) as *mut u32).add(16) },
+                core::ptr::addr_of_mut!(ignored),
+            );
+        }
+        cpuid!(
+            0x80000000u32,
+            core::ptr::addr_of_mut!(max_amd_level),
+            core::ptr::addr_of_mut!(ignored),
+            core::ptr::addr_of_mut!(ignored),
+            core::ptr::addr_of_mut!(ignored)
+        );
+        if max_amd_level >= 0x80000001 && max_amd_level <= 0x8000ffff {
+            unsafe {
+                cpuid!(
+                    0x80000001u32,
+                    core::ptr::addr_of_mut!(ignored),
+                    core::ptr::addr_of_mut!(ignored),
+                    (core::ptr::addr_of_mut!(cpu.flags) as *mut u32).add(6),
+                    (core::ptr::addr_of_mut!(cpu.flags) as *mut u32).add(1)
+                );
+            }
+        }
+    }
 }

@@ -1760,59 +1760,35 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
-}
-
-macro_rules! alloc_hooks {
-($_do_alloc:expr) => {
-{
-let mut __v: *mut ();
-let mut __v2: *mut ();
-let mut __v3: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-__v3 = $_do_alloc;
-alloc_tag_restore!();
-} else {
-__v3 = $_do_alloc;
-}
-__v2 = __v3;
-__v = __v2;
-__v
-}
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
-macro_rules! va_arg__12 {
-($v:expr) => {
-unsafe { $v.next_arg::<*const u8>() }
-};
+macro_rules! va_arg__10 {
+    ($v:expr) => {
+        unsafe { $v.next_arg::<*const u8>() }
+    };
 }
 
 macro_rules! va_copy__2 {
-($d:expr, $s:expr) => {
-$d = $s.clone();
-};
+    ($d:expr, $s:expr) => {
+        $d = $s.clone();
+    };
 }
 
 macro_rules! va_end {
-() => {
-};
+    () => {};
 }
 
 unsafe extern "C" {
@@ -1822,8 +1798,18 @@ unsafe extern "C" {
     fn strcmp(arg0: *const u8, arg1: *const u8) -> i32;
     fn strchr(arg0: *const u8, arg1: i32) -> *mut u8;
     fn kstrdup_const(arg0: *const u8, arg1: u32) -> *const u8;
-    fn vsnprintf(arg0: *mut u8, arg1: u64, arg2: *const u8, arg3: core::ffi::VaList<'static>) -> i32;
-    fn __kmalloc_node_track_caller_noprof(arg0: u64, arg1: u32, arg2: i32, arg3: u64) -> *mut ();
+    fn vsnprintf(
+        arg0: *mut u8,
+        arg1: u64,
+        arg2: *const u8,
+        arg3: core::ffi::VaList<'static>,
+    ) -> i32;
+    fn __kmalloc_node_track_caller_noprof(
+        arg0: u64,
+        arg1: u32,
+        arg2: i32,
+        arg3: u64,
+    ) -> *mut ();
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
 }
 
@@ -1839,7 +1825,6 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
@@ -1850,10 +1835,8 @@ struct static_call_key {
     __slate_anon_1: __SlateRecord_static_call_types_h_65,
 }
 
-
 #[inline(always)]
-unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, __va_args: ...) {
-}
+unsafe extern "C" fn __WARN_validate_printf(fmt: *const u8, mut __va_args: ...) {}
 
 // inhibit tail-call optimization
 #[repr(C)]
@@ -1864,12 +1847,9 @@ union __SlateRecord_static_call_types_h_65 {
     sites: *mut static_call_site,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct static_call_mod {
-}
-
+struct static_call_mod {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1881,48 +1861,96 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kasprintf.kvasprintf")]
-extern "C" fn kvasprintf(gfp: u32, fmt: *const u8, mut ap: core::ffi::VaList<'static>) -> *mut u8 {
-let mut first: u32 = 0;
-let mut second: u32 = 0;
-let mut aq: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-va_copy__2!(aq, ap);
-first = (unsafe { vsnprintf(core::ptr::null_mut::<u8>(), 0u64, fmt, aq.clone()) }) as u32;
-va_end!();
-let p: *mut u8 = alloc_hooks!(unsafe { __kmalloc_node_track_caller_noprof(first.wrapping_add(1) as u64, gfp, 1i32.wrapping_neg(), __slate_intrinsic_ded315013ea6523(const { ((0 as i32) as u32) as i32 }) as u64) }) as *mut u8;
-if p.is_null() {
-return core::ptr::null_mut::<u8>();
-}
-second = (unsafe { vsnprintf(p, first.wrapping_add(1) as u64, fmt, ap.clone()) }) as u32;
-let mut __v5: i64;
-let __ret_warn_on: i32 = (first != second) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-BUGFLAG_TAINT!(9i32) | 1i32 | 16i32;
-unsafe { __WARN_validate_printf(c"different return values (%u and %u) from vsnprintf(\"%s\", ...)".as_ptr() as *const u8, first, second, fmt) };
-let mut __v6: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
-__v6 = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(__SCT__WARN_trap as *const ()) };
-let mut __v7: *mut bug_entry;
-let mut bug: *mut bug_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __t0: u64;
-core::arch::asm!("lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n", lateout(reg) __t0, sym __slate_asm_string_kvasprintf_8, sym __slate_asm_string_kvasprintf_9, const 31 as i32, const 2321 as i32, const 16 as u64, options(nostack, att_syntax));
-bug = unsafe { core::mem::transmute::<u64, *mut bug_entry>(__t0 as u64) };
-}
-__v7 = bug;
-unsafe { __v6.unwrap()(__v7, first, second, fmt) };
-unsafe {
-core::arch::asm!("", options(att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v5 = (__ret_warn_on != 0) as i64;
-p
+extern "C" fn kvasprintf(
+    gfp: u32,
+    fmt: *const u8,
+    mut ap: core::ffi::VaList<'static>,
+) -> *mut u8 {
+    let mut first: u32 = 0;
+    let mut second: u32 = 0;
+    let mut p: *mut u8 = core::ptr::null_mut();
+    let mut aq: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    va_copy__2!(aq, ap);
+    first = unsafe {
+        vsnprintf(core::ptr::null_mut::<u8>(), 0u64, fmt, aq.clone()) as u32
+    };
+    va_end!();
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = unsafe {
+            __kmalloc_node_track_caller_noprof(
+                first.wrapping_add(1) as u64,
+                gfp,
+                -1i32,
+                __slate_intrinsic_ded315013ea6523(const { 0u32 as i32 }) as u64,
+            )
+        };
+        alloc_tag_restore!();
+    } else {
+        _res = unsafe {
+            __kmalloc_node_track_caller_noprof(
+                first.wrapping_add(1) as u64,
+                gfp,
+                -1i32,
+                __slate_intrinsic_ded315013ea6523(const { 0u32 as i32 }) as u64,
+            )
+        };
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    p = __v0 as *mut u8;
+    if ::slate_support::opaque_is_null(p) {
+        return core::ptr::null_mut::<u8>();
+    }
+    second = unsafe {
+        vsnprintf(p, first.wrapping_add(1) as u64, fmt, ap.clone()) as u32
+    };
+    let __ret_warn_on: i32 = (first != second) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = BUGFLAG_TAINT!(9i32) | 1i32 << 0i32 | 1i32 << 4i32;
+        unsafe {
+            __WARN_validate_printf(
+                c"different return values (%u and %u) from vsnprintf(\"%s\", ...)"
+                    .as_ptr() as *const u8,
+                first,
+                second,
+                fmt,
+            )
+        };
+        let mut __v2: Option<unsafe extern "C" fn(*mut bug_entry, ...)>;
+        __v2 = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut bug_entry, ...)>>(
+                __SCT__WARN_trap as *const (),
+            )
+        };
+        let mut __v3: *mut bug_entry;
+        let mut bug: *mut bug_entry = core::ptr::null_mut();
+        unsafe {
+            core::arch::asm!(
+                "lea (2f)(%rip), {0:r}\n1:\n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {1} - .\t# bug_entry::format\n\t.long {2} - .\t# bug_entry::file\n\t.word {3}\t# bug_entry::line\n\t.word {4}\t# bug_entry::flags\n\t.org 2b + {5}\n.popsection\n",
+                lateout(reg) bug,
+                sym __slate_asm_string_kvasprintf_4,
+                sym __slate_asm_string_kvasprintf_5,
+                const 31i32,
+                const 2321i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        __v3 = bug;
+        unsafe { __v2.unwrap()(__v3, first, second, fmt) };
+        unsafe {
+            core::arch::asm!("", options(att_syntax));
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    p
 }
 
 #[repr(C)]
@@ -1935,14 +1963,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1951,21 +1977,31 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 // Simplified asprintf.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___SCK__WARN_trap_210: *mut () = (unsafe { core::ptr::addr_of_mut!(__SCK__WARN_trap) }) as *mut ();
+static mut __UNIQUE_ID_addressable___SCK__WARN_trap_210: *mut () = core::ptr::addr_of_mut!(__SCK__WARN_trap)
+    as *mut ();
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_kvasprintf: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kvasprintf_const: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kasprintf: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym kvasprintf, sym kvasprintf_const, sym kasprintf, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_kvasprintf: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kvasprintf_const: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_kasprintf: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym kvasprintf,
+    sym kvasprintf_const,
+    sym kasprintf,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kvasprintf_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, *const u8, core::ffi::VaList<'static>) -> *mut u8>, *mut ()>(Some(kvasprintf)) };
+static mut __UNIQUE_ID_addressable_kvasprintf_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, *const u8, core::ffi::VaList<'static>) -> *mut u8>, *mut ()>(
+        Some(kvasprintf),
+    )
+};
 
 /// If fmt contains no % (or is exactly %s), use kstrdup_const. If fmt
 /// (or the sole vararg) points to rodata, we will then save a memory
@@ -1973,33 +2009,50 @@ static mut __UNIQUE_ID_addressable_kvasprintf_211: *mut () = unsafe { core::mem:
 /// freed using kfree_const().
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kasprintf.kvasprintf_const")]
-extern "C" fn kvasprintf_const(gfp: u32, fmt: *const u8, mut ap: core::ffi::VaList<'static>) -> *const u8 {
-if unsafe { strchr(fmt, 37i32) }.is_null() {
-return unsafe { kstrdup_const(fmt, gfp) };
-}
-if (unsafe { strcmp(fmt, c"%s".as_ptr() as *const u8) }) == 0 {
-return unsafe { kstrdup_const(va_arg__12!(ap), gfp) };
-}
-kvasprintf(gfp, fmt, ap.clone()) as *const u8
+extern "C" fn kvasprintf_const(
+    gfp: u32,
+    fmt: *const u8,
+    mut ap: core::ffi::VaList<'static>,
+) -> *const u8 {
+    if ::slate_support::opaque_is_null(unsafe { strchr(fmt, b'%' as i32) }) {
+        return unsafe { kstrdup_const(fmt, gfp) };
+    }
+    if (unsafe { strcmp(fmt, c"%s".as_ptr() as *const u8) }) == 0 {
+        return unsafe { kstrdup_const(va_arg__10!(ap), gfp) };
+    }
+    kvasprintf(gfp, fmt, ap.clone()) as *const u8
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kvasprintf_const_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, *const u8, core::ffi::VaList<'static>) -> *const u8>, *mut ()>(Some(kvasprintf_const)) };
+static mut __UNIQUE_ID_addressable_kvasprintf_const_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, *const u8, core::ffi::VaList<'static>) -> *const u8>, *mut ()>(
+        Some(kvasprintf_const),
+    )
+};
 
 #[unsafe(no_mangle)]
 unsafe extern "C" fn kasprintf(gfp: u32, fmt: *const u8, mut __va_args: ...) -> *mut u8 {
-let mut ap: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-ap = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-let p: *mut u8 = kvasprintf(gfp, fmt, ap.clone());
-va_end!();
-p
+    let mut ap: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    let mut p: *mut u8 = core::ptr::null_mut();
+    ap = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    p = kvasprintf(gfp, fmt, ap.clone());
+    va_end!();
+    p
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_kasprintf_213: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, *const u8, ...) -> *mut u8>, *mut ()>(Some(kasprintf)) };
+static mut __UNIQUE_ID_addressable_kasprintf_213: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, *const u8, ...) -> *mut u8>, *mut ()>(
+        Some(kasprintf),
+    )
+};
 
-static __slate_asm_string_kvasprintf_8: [u8; 62] = *b"different return values (%u and %u) from vsnprintf(\"%s\", ...)\0";
+static __slate_asm_string_kvasprintf_4: [u8; 62] = *b"different return values (%u and %u) from vsnprintf(\"%s\", ...)\0";
 
-static __slate_asm_string_kvasprintf_9: [u8; 45] = *b"/home/takashi/c-corpus/linux/lib/kasprintf.c\0";
+static __slate_asm_string_kvasprintf_5: [u8; 45] = *b"/home/takashi/c-corpus/linux/lib/kasprintf.c\0";

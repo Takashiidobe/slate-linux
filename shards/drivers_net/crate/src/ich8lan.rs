@@ -620,7 +620,6 @@
 //! DMA_ATTR_WRITE_COMBINE: Specifies that writes to the mapping may be
 //! buffered to improve performance.
 //! copy'n'paste compression ;)
-//! Octets in one ethernet addr
 //! MQPRIO
 //! These macros are put here for binary compatibility with userspace apps that
 //! make use of them. For kernel code and new userspace apps, use the TCA_ID_*
@@ -697,7 +696,6 @@
 //! in the given order. Fallback to the indirect call.
 //! This socket can receive UDP GRO packets
 //! protocol version 1
-//! Generic MII registers.
 //! Advertise 2.5GBASE-T
 //! FIELD_GET() - extract a bitfield element
 //! @_mask: shifted mask defining the field's length and position
@@ -705,10 +703,6 @@
 //!
 //! FIELD_GET() extracts the field specified by @_mask from the
 //! bitfield passed in as @_reg by masking and shifting it down.
-//! Device Control - RW
-//! Wake Up Filter Control
-//! Wildcat Point PCH
-//! Requires up to 10 seconds when MNG might be accessing part.
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -732,9 +726,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -2262,7 +2253,6 @@
 // behavior from approaches like type punning that require -fno-strict-aliasing
 // in order to be correct. The void* cast silences ubsan warnings.
 // Total octets in header.
-// Max. octets in frame sans FCS
 // SO_TIMESTAMPING flags are either for recording a packet timestamp or for
 // reporting the timestamp to user space.
 // Recording flags can be set both via socket options and control messages.
@@ -2271,10 +2261,6 @@
 // event in an IPV4 UDP packet
 // event in an IPV6 UDP packet
 // mask for the packet type field
-// Basic mode control register
-// PHYS ID 1
-// PHYS ID 2
-// Link partner ability reg
 // MSB of Speed (1000)
 // Full duplex
 // Select 100Mbps
@@ -2294,7 +2280,6 @@
 // Can do 10mbps full-duplex
 // Can do 100mbps half-duplex
 // Can do 1000BASE-X pause
-// Can do 100mbps full-duplex
 // Can do 1000BASE-X pause asym
 // Can do 100mbps 4k packets
 // Link partner acked us
@@ -2328,185 +2313,6 @@
 // 10G KR EEE cap
 // 2.5GT EEE cap
 // 5GT EEE cap
-// Device Status - RO
-// EEPROM/Flash Control - RW
-// Extended Device Control - RW
-// Future Extended - RW
-// Future Extended NVM - RW
-// Future Extended NVM 3 - RW
-// Future Extended NVM 4 - RW
-// Future Extended NVM 6 - RW
-// Future Extended NVM 7 - RW
-// Future Extended NVM 12 - RW
-// PCIE Analog Config
-// Interrupt Cause Read - R/clr
-// Interrupt Mask Clear - WO
-// Rx Control - RW
-// Flow Control Transmit Timer Value - RW
-// Tx Control - RW
-// Tx Inter-packet gap -RW
-// LED Control - RW
-// Extended Configuration Control
-// Extended Configuration Size
-// PHY Control Register in CSR
-// Packet Buffer Allocation - RW
-// Packet Buffer Size
-// Packet Buffer ECC Status - RW
-// AFE Band Gap Transmit Ref Data
-// Alignment Error Count - R/clr
-// Receive Error Count - R/clr
-// Tx-No CRS - R/clr
-// Carrier Extension Error Count - R/clr
-// Management Packets Rx Count - R/clr
-// Management Packets Dropped Count - R/clr
-// Management Packets Tx Count - R/clr
-// TCP Segmentation Context Tx - R/clr
-// TCP Segmentation Context Tx Fail - R/clr
-// Interrupt Assertion Count
-// Interrupt Cause Receiver Overrun Count
-// CRC Offset register
-// Receive Filter Control
-// Multicast Table Array - RW Array
-// Wakeup Filter Control - RW
-// FW Semaphore
-// Debug Register
-// Link Status Change Wakeup Enable
-// Extended Device Control
-// LCD Power Cycle Done
-// Dynamic Power Gating Enable
-// Force SMBus mode
-// Speed Select Bypass
-// Relaxed Ordering disable
-// Strip Ethernet CRC
-// Set link up (Force Link)
-// Force 100Mb
-// Force 1Gb
-// Force Speed
-// Force Duplex
-// SW control of LANPHYPC
-// SW value of LANPHYPC
-// Memory Error Handling Enable
-// Global reset
-// PHY Reset
-// Device Status
-// Full duplex.0=half,1=full
-// Link up.0=no,1=link
-// Speed 100Mb/s
-// Speed 1000Mb/s
-// Lan Init Completion by NVM
-// PHY Reset Asserted
-// 1000/H is not supported, nor spec-compliant.
-// LED Control
-// pad short packets
-// Multiple request support
-// Header split receive
-// PBA constants
-// 8KB
-// Transmit Descriptor Control
-// TXDCTL Prefetch Threshold
-// TXDCTL Writeback Threshold
-// GRAN=1, WTHRESH=1
-// GRAN=1, PTHRESH=31
-// Receive descriptor valid
-// Error Codes
-// Number of milliseconds we wait for PHY configuration done after MAC reset
-// NVM Present
-// Sector One Valid
-// NVM Word Offsets
-// Word definitions for ID LED Settings
-// IGP01E1000 Specific Registers
-// Port Config
-// Page Select
-// BM/HV Specific Registers
-// BM PHY Copper Specific Status
-// 82577 Mobile Phy Status Register
-// Kumeran Control
-// Kumeran Diagnostic
-// Kumeran Timeouts
-// Kumeran InBand Parameters
-// Nearend Loopback mode
-// enable K1
-// Kumeran HD Control
-// PHY Special and LED Ctrl
-// MDI/MDI-X Control
-// IFE PHY Special Control and LED Control
-// Force LEDs 0 and 2 off
-// Force LEDs 0 and 2 on
-// 1=force MDI-X, 0=force MDI
-// 1=enable auto, 0=disable
-// Reset PHY on PCI Reset
-// FW established a valid mode
-// Low power cfg done
-// Host to ME
-// ULP Indication Bit
-// Enforce Settings
-// FEXT register bit definition
-// different on ICH8M
-// multiplier for NVMS field
-// offset of NVM access regs
-// RAR[0], SHRA[0-3]
-// RAR[0], SHRA[0-10]
-// KMRN Diagnostic
-// Voltage Regulator Control
-// PHY Wakeup Registers and defines
-// LED Configuration
-// Half-duplex collision counts
-// Single Collision
-// Excessive Coll.
-// Multiple Collision
-// Late Collision
-// Collision
-// Defer Count
-// Tx with no CRS
-// PCH Flow Control Refresh Timer Value
-// NVM K1 Config Word
-// NVM Enable K1 bit
-// SMBus Control Phy Register
-// I218 Ultra Low Power Configuration 1 Register
-// Start auto ULP config
-// Pwr up from ULP indication
-// Set sticky ULP mode
-// Inband on ULP exit
-// WoL Host on ULP exit
-// Reset to SMBus mode
-// enable ULP even if when phy powered down via lanphypc
-// disable clear of sticky ULP on PERST
-// Disable on PERST#
-// SMBus Address Phy Register
-// Strapping Option Register - RO
-// OEM Bits Phy Register
-// Low Power Link Up
-// Gigabit Disable
-// Restart Auto-negotiation
-// KMRN Mode Control
-// KMRN FIFO Control and Status
-// PHY Power Management Control
-// PHY Timeouts
-// SW Semaphore flag timeout in ms
-// Inband Control
-// Low Power Idle GPIO Control
-// PHY Low Power Idle Control
-// Extended Management Interface (EMI) Registers
-// in 40ns units + 40 ns base value
-// 82579 Mean Square Error Threshold
-// 82577 Mean Square Error Threshold
-// MSE count before dropping link
-// Receive configuration
-// LPI PLL Shut Enable
-// IEEE MMD Register 3.1 >> 8
-// IEEE MMD Register 7.60
-// IEEE MMD Register 7.61
-// 100BaseTx EEE
-// 1000BaseTx EEE
-// 100M LPI PLL Shut Enabled
-// IEEE MMD Register 3.1
-// IEEE MMD Register 7.60
-// IEEE MMD Register 7.61
-// Receive configuration
-// Intel Rapid Start Technology Support
-// Latency Tolerance Reporting
-// Proprietary Latency Tolerance Reporting PCI Capability
-// Don't gate wake DMA clock
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -2526,195 +2332,1151 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+const ADVERTISE_100_FULL: i32 = 0x0008i32;
+
+const AUTONEG_ADVERTISE_SPEED_DEFAULT: i32 = 0x0001i32 | 0x0002i32 | 0x0004i32
+    | 0x0008i32 | 0x0020i32;
+
+macro_rules! BIT_WORD {
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
+const BM_CS_STATUS_LINK_UP: i32 = 0x0400i32;
+
+const BM_CS_STATUS_RESOLVED: i32 = 0x0800i32;
+
+const BM_CS_STATUS_SPEED_1000: i32 = 0x8000i32;
+
+const BM_CS_STATUS_SPEED_MASK: i32 = 0xc000i32;
+
+const BM_CS_STATUS: i32 = 17i32;
+
 macro_rules! BM_PHY_REG {
-($page:expr, $reg:expr) => {
-($reg) & 31 | (($page) & 65535) << 5i32 | (($reg) & !31) << 16i32
-};
+    ($page:expr, $reg:expr) => {
+        ($reg) & 0x1f | (($page) & 0xffff) << 5i32
+            | (($reg) & !0x1f) << 21i32.wrapping_sub(5i32)
+    };
+}
+
+const BM_PORT_CTRL_PAGE: i32 = 769i32;
+
+/// PHY Wakeup Registers and defines
+macro_rules! BM_PORT_GEN_CFG {
+    () => {
+        PHY_REG!(769i32, 17i32)
+    };
 }
 
 macro_rules! BM_RAR_CTRL {
-($_i:expr) => {
-BM_PHY_REG!(800i32, 19i32.wrapping_add((($_i) as i32) << 2i32))
-};
+    ($_i:expr) => {
+        BM_PHY_REG!(800i32, 19i32.wrapping_add((($_i) as i32) << 2i32))
+    };
 }
 
 macro_rules! BM_RAR_H {
-($_i:expr) => {
-BM_PHY_REG!(800i32, 18i32.wrapping_add((($_i) as i32) << 2i32))
-};
+    ($_i:expr) => {
+        BM_PHY_REG!(800i32, 18i32.wrapping_add((($_i) as i32) << 2i32))
+    };
 }
 
 macro_rules! BM_RAR_L {
-($_i:expr) => {
-BM_PHY_REG!(800i32, 16i32.wrapping_add((($_i) as i32) << 2i32))
-};
+    ($_i:expr) => {
+        BM_PHY_REG!(800i32, 16i32.wrapping_add((($_i) as i32) << 2i32))
+    };
 }
 
 macro_rules! BM_RAR_M {
-($_i:expr) => {
-BM_PHY_REG!(800i32, 17i32.wrapping_add((($_i) as i32) << 2i32))
-};
+    ($_i:expr) => {
+        BM_PHY_REG!(800i32, 17i32.wrapping_add((($_i) as i32) << 2i32))
+    };
+}
+
+macro_rules! BM_WUC_HOST_WU_BIT {
+    () => {
+        BIT!(4i32)
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const CV_SMB_CTRL_FORCE_SMBUS: i32 = 0x0001i32;
+
+/// SMBus Control Phy Register
+macro_rules! CV_SMB_CTRL {
+    () => {
+        PHY_REG!(769i32, 23i32)
+    };
+}
+
+const DELAY_CONST_MAX: i32 = 20000i32;
+
+const E1000_ALGNERRC: i32 = 0x04004i32;
+
+const E1000_ALL_10_SPEED: i32 = 0x0001i32 | 0x0002i32;
+
+const E1000_ALL_NOT_GIG: i32 = 0x0001i32 | 0x0002i32 | 0x0004i32 | 0x0008i32;
+
+const E1000_ALL_SPEED_DUPLEX: i32 = 0x0001i32 | 0x0002i32 | 0x0004i32 | 0x0008i32
+    | 0x0020i32;
+
+const E1000_BLK_PHY_RESET: i32 = 12i32;
+
+const E1000_CEXTERR: i32 = 0x0403ci32;
+
+const E1000_CRC_OFFSET: i32 = 0x05f50i32;
+
+const E1000_CTRL_EXT_DPG_EN: i32 = 0x00000008i32;
+
+const E1000_CTRL_EXT_FORCE_SMBUS: i32 = 0x00000800i32;
+
+const E1000_CTRL_EXT_LPCD: i32 = 0x00000004i32;
+
+const E1000_CTRL_EXT_LSECCK: i32 = 0x00001000i32;
+
+const E1000_CTRL_EXT_PHYPDEN: i32 = 0x00100000i32;
+
+const E1000_CTRL_EXT_RO_DIS: i32 = 0x00020000i32;
+
+const E1000_CTRL_EXT_SPD_BYPS: i32 = 0x00008000i32;
+
+const E1000_CTRL_EXT: i32 = 0x00018i32;
+
+const E1000_CTRL_FRCDPX: i32 = 0x00001000i32;
+
+const E1000_CTRL_FRCSPD: i32 = 0x00000800i32;
+
+const E1000_CTRL_LANPHYPC_OVERRIDE: i32 = 0x00010000i32;
+
+const E1000_CTRL_LANPHYPC_VALUE: i32 = 0x00020000i32;
+
+const E1000_CTRL_MEHE: i32 = 0x00080000i32;
+
+const E1000_CTRL_PHY_RST: u32 = 0x80000000u32;
+
+const E1000_CTRL_RST: i32 = 0x04000000i32;
+
+const E1000_CTRL_SLU: i32 = 0x00000040i32;
+
+const E1000_CTRL_SPD_1000: i32 = 0x00000200i32;
+
+const E1000_CTRL_SPD_100: i32 = 0x00000100i32;
+
+const E1000_CTRL: i32 = 0x00000i32;
+
+const E1000_DEV_ID_ICH8_IGP_AMT: i32 = 0x104ai32;
+
+const E1000_DEV_ID_ICH8_IGP_C: i32 = 0x104bi32;
+
+const E1000_DEV_ID_PCH_I218_LM2: i32 = 0x15a0i32;
+
+const E1000_DEV_ID_PCH_I218_LM3: i32 = 0x15a2i32;
+
+const E1000_DEV_ID_PCH_I218_V2: i32 = 0x15a1i32;
+
+const E1000_DEV_ID_PCH_I218_V3: i32 = 0x15a3i32;
+
+const E1000_DEV_ID_PCH_LPTLP_I218_LM: i32 = 0x155ai32;
+
+const E1000_DEV_ID_PCH_LPTLP_I218_V: i32 = 0x1559i32;
+
+const E1000_DEV_ID_PCH_LPT_I217_LM: i32 = 0x153ai32;
+
+const E1000_DEV_ID_PCH_LPT_I217_V: i32 = 0x153bi32;
+
+const E1000_EECD_PRES: i32 = 0x00000100i32;
+
+const E1000_EECD_SEC1VAL_VALID_MASK: i32 = 0x00000200i32 | 0x00000100i32;
+
+const E1000_EECD_SEC1VAL: i32 = 0x00400000i32;
+
+const E1000_EECD: i32 = 0x00010i32;
+
+const E1000_ERR_CONFIG: i32 = 3i32;
+
+const E1000_ERR_NVM: i32 = 1i32;
+
+const E1000_ERR_PHY: i32 = 2i32;
+
+const E1000_EXTCNF_CTRL_EXT_CNF_POINTER_MASK: i32 = 0x0fff0000i32;
+
+const E1000_EXTCNF_CTRL_EXT_CNF_POINTER_SHIFT: i32 = 16i32;
+
+const E1000_EXTCNF_CTRL_GATE_PHY_CFG: i32 = 0x00000080i32;
+
+const E1000_EXTCNF_CTRL_LCD_WRITE_ENABLE: i32 = 0x00000001i32;
+
+const E1000_EXTCNF_CTRL_OEM_WRITE_ENABLE: i32 = 0x00000008i32;
+
+const E1000_EXTCNF_CTRL_SWFLAG: i32 = 0x00000020i32;
+
+const E1000_EXTCNF_CTRL: i32 = 0x00f00i32;
+
+const E1000_EXTCNF_SIZE_EXT_PCIE_LENGTH_MASK: i32 = 0x00ff0000i32;
+
+const E1000_EXTCNF_SIZE_EXT_PCIE_LENGTH_SHIFT: i32 = 16i32;
+
+const E1000_EXTCNF_SIZE: i32 = 0x00f08i32;
+
+const E1000_FCRTV_PCH: i32 = 0x05f40i32;
+
+const E1000_FCTTV: i32 = 0x00170i32;
+
+const E1000_FEXTNVM12_PHYPD_CTRL_MASK: i32 = 0x00c00000i32;
+
+const E1000_FEXTNVM12_PHYPD_CTRL_P1: i32 = 0x00800000i32;
+
+const E1000_FEXTNVM12: i32 = 0x5bc0i32;
+
+const E1000_FEXTNVM3_PHY_CFG_COUNTER_50MSEC: i32 = 0x08000000i32;
+
+const E1000_FEXTNVM3_PHY_CFG_COUNTER_MASK: i32 = 0x0c000000i32;
+
+const E1000_FEXTNVM3: i32 = 0x0003ci32;
+
+const E1000_FEXTNVM4_BEACON_DURATION_16USEC: i32 = 0x3i32;
+
+const E1000_FEXTNVM4_BEACON_DURATION_8USEC: i32 = 0x7i32;
+
+const E1000_FEXTNVM4_BEACON_DURATION_MASK: i32 = 0x7i32;
+
+const E1000_FEXTNVM4: i32 = 0x00024i32;
+
+const E1000_FEXTNVM6_ENABLE_K1_ENTRY_CONDITION: i32 = 0x00000200i32;
+
+const E1000_FEXTNVM6_K1_OFF_ENABLE: u32 = 0x80000000u32;
+
+const E1000_FEXTNVM6_REQ_PLL_CLK: i32 = 0x00000100i32;
+
+const E1000_FEXTNVM6: i32 = 0x00010i32;
+
+const E1000_FEXTNVM7_DISABLE_SMB_PERST: i32 = 0x00000020i32;
+
+const E1000_FEXTNVM7: i32 = 0x000e4i32;
+
+const E1000_FEXTNVM_SW_CONFIG_ICH8M: i32 = 1i32 << 27i32;
+
+const E1000_FEXTNVM_SW_CONFIG: i32 = 1i32;
+
+const E1000_FEXTNVM: i32 = 0x00028i32;
+
+const E1000_FEXT_PHY_CABLE_DISCONNECTED: i32 = 0x00000004i32;
+
+const E1000_FEXT: i32 = 0x0002ci32;
+
+const E1000_FFLT_DBG_DONT_GATE_WAKE_DMA_CLK: i32 = 0x1000i32;
+
+const E1000_FFLT_DBG: i32 = 0x05f04i32;
+
+const E1000_FLASH_BASE_ADDR: i32 = 0xe000i32;
+
+const E1000_FWSM_MODE_MASK: i32 = 0xei32;
+
+const E1000_FWSM_MODE_SHIFT: i32 = 1i32;
+
+const E1000_FWSM_ULP_CFG_DONE: i32 = 0x00000400i32;
+
+const E1000_FWSM_WLOCK_MAC_MASK: i32 = 0x0380i32;
+
+const E1000_FWSM_WLOCK_MAC_SHIFT: i32 = 7i32;
+
+const E1000_FWSM: i32 = 0x05b54i32;
+
+const E1000_H2ME_ENFORCE_SETTINGS: i32 = 0x00001000i32;
+
+const E1000_H2ME_ULP: i32 = 0x00000800i32;
+
+const E1000_H2ME: i32 = 0x05b50i32;
+
+const E1000_IAC: i32 = 0x04100i32;
+
+const E1000_ICH8_LAN_INIT_TIMEOUT: i32 = 1500i32;
+
+const E1000_ICH8_SHADOW_RAM_WORDS: i32 = 2048i32;
+
+const E1000_ICH_FWSM_FW_VALID: i32 = 0x00008000i32;
+
+const E1000_ICH_FWSM_RSPCIPHY: i32 = 0x00000040i32;
+
+const E1000_ICH_MNG_IAMT_MODE: i32 = 0x2i32;
+
+const E1000_ICH_NVM_SIG_MASK: u32 = 0xc000u32;
+
+const E1000_ICH_NVM_SIG_VALUE: u32 = 0x80u32;
+
+const E1000_ICH_NVM_SIG_WORD: u32 = 0x13u32;
+
+const E1000_ICH_NVM_VALID_SIG_MASK: u32 = 0xc0u32;
+
+const E1000_ICH_RAR_ENTRIES: i32 = 7i32;
+
+const E1000_ICRXOC: i32 = 0x04124i32;
+
+const E1000_ICR: i32 = 0x000c0i32;
+
+const E1000_IMC: i32 = 0x000d8i32;
+
+const E1000_KABGTXD_BGSQLBIAS: i32 = 0x00050000i32;
+
+const E1000_KABGTXD: i32 = 0x03004i32;
+
+const E1000_KMRNCTRLSTA_CTRL_OFFSET: i32 = 0x1i32;
+
+const E1000_KMRNCTRLSTA_DIAG_NELPBK: i32 = 0x1000i32;
+
+const E1000_KMRNCTRLSTA_DIAG_OFFSET: i32 = 0x3i32;
+
+const E1000_KMRNCTRLSTA_HD_CTRL: i32 = 0x10i32;
+
+const E1000_KMRNCTRLSTA_INBAND_PARAM: i32 = 0x9i32;
+
+const E1000_KMRNCTRLSTA_K1_CONFIG: i32 = 0x7i32;
+
+const E1000_KMRNCTRLSTA_K1_ENABLE: i32 = 0x0002i32;
+
+const E1000_KMRNCTRLSTA_TIMEOUTS: i32 = 0x4i32;
+
+const E1000_LEDCTL_LED0_MODE_MASK: i32 = 0x0000000fi32;
+
+const E1000_LEDCTL_MODE_LINK_UP: i32 = 0x2i32;
+
+const E1000_LEDCTL: i32 = 0x00e00i32;
+
+const E1000_LTRV_NOSNOOP_SHIFT: i32 = 16i32;
+
+const E1000_LTRV_REQ_SHIFT: i32 = 15i32;
+
+const E1000_LTRV_SCALE_FACTOR: i32 = 5i32;
+
+const E1000_LTRV_SCALE_MAX: i32 = 5i32;
+
+const E1000_LTRV_SEND: i32 = 1i32 << 30i32;
+
+const E1000_LTRV_VALUE_MASK: i32 = 0x000003ffi32;
+
+const E1000_LTRV: i32 = 0x000f8i32;
+
+const E1000_MGTPDC: i32 = 0x040b8i32;
+
+const E1000_MGTPRC: i32 = 0x040b4i32;
+
+const E1000_MGTPTC: i32 = 0x040bci32;
+
+const E1000_MTA: i32 = 0x05200i32;
+
+const E1000_NVM_K1_CONFIG: i32 = 0x1bi32;
+
+const E1000_NVM_K1_ENABLE: i32 = 0x1i32;
+
+const E1000_PBA_8K: i32 = 0x0008i32;
+
+const E1000_PBA_RXA_MASK: i32 = 0xffffi32;
+
+const E1000_PBA: i32 = 0x01000i32;
+
+const E1000_PBECCSTS_ECC_ENABLE: i32 = 0x00010000i32;
+
+const E1000_PBECCSTS: i32 = 0x0100ci32;
+
+const E1000_PBS_16K: i32 = 0x0010i32;
+
+const E1000_PBS: i32 = 0x01008i32;
+
+const E1000_PCH2_RAR_ENTRIES: i32 = 5i32;
+
+const E1000_PCH_LPT_RAR_ENTRIES: i32 = 12i32;
 
 /// Receive Address Initial CRC Calculation
 macro_rules! E1000_PCH_RAICC {
-($_n:expr) => {
-24400i32.wrapping_add((($_n) as i32).wrapping_mul(4))
-};
+    ($_n:expr) => {
+        0x05f50i32.wrapping_add((($_n) as i32).wrapping_mul(4))
+    };
 }
 
-macro_rules! E1000_RAH__2 {
-($_i:expr) => {
-if (($_i) as i32) <= 15 { 21508i32.wrapping_add((($_i) as i32).wrapping_mul(8)) } else { 21732i32.wrapping_add((($_i) as i32).wrapping_sub(16).wrapping_mul(8)) }
-};
-}
+const E1000_PCIEANACFG: i32 = 0x00f18i32;
+
+const E1000_PCI_LTR_CAP_LPT: i32 = 0xa8i32;
+
+const E1000_PHY_CTRL_D0A_LPLU: i32 = 0x00000002i32;
+
+const E1000_PHY_CTRL_GBE_DISABLE: i32 = 0x00000040i32;
+
+const E1000_PHY_CTRL_NOND0A_GBE_DISABLE: i32 = 0x00000008i32;
+
+const E1000_PHY_CTRL_NOND0A_LPLU: i32 = 0x00000004i32;
+
+const E1000_PHY_CTRL: i32 = 0x00f10i32;
+
+const E1000_PHY_LED0_IVRT: i32 = 0x00000008i32;
+
+const E1000_PHY_LED0_MASK: i32 = 0x0000001fi32;
+
+const E1000_PHY_LED0_MODE_MASK: i32 = 0x00000007i32;
+
+const E1000_RAH_AV: u32 = 0x80000000u32;
 
 macro_rules! E1000_RAH {
-($_i:expr) => {
-if ($_i) <= 15 { 21508u32.wrapping_add($_i.wrapping_mul(8)) } else { 21732u32.wrapping_add($_i.wrapping_sub(16).wrapping_mul(8)) }
-};
+    ($_i:expr) => {
+        if ($_i) <= 15 {
+            0x05404u32.wrapping_add($_i.wrapping_mul(8))
+        } else {
+            0x054e4u32.wrapping_add($_i.wrapping_sub(16).wrapping_mul(8))
+        }
+    };
+}
+
+macro_rules! E1000_RAH__3 {
+    ($_i:expr) => {
+        if (($_i) as i32) <= 15 {
+            0x05404i32.wrapping_add((($_i) as i32).wrapping_mul(8))
+        } else {
+            0x054e4i32.wrapping_add((($_i) as i32).wrapping_sub(16).wrapping_mul(8))
+        }
+    };
+}
+
+macro_rules! E1000_RAL__3 {
+    ($_i:expr) => {
+        if (($_i) as i32) <= 15 {
+            0x05400i32.wrapping_add((($_i) as i32).wrapping_mul(8))
+        } else {
+            0x054e0i32.wrapping_add((($_i) as i32).wrapping_sub(16).wrapping_mul(8))
+        }
+    };
 }
 
 macro_rules! E1000_RAL {
-($_i:expr) => {
-if ($_i) <= 15 { 21504u32.wrapping_add($_i.wrapping_mul(8)) } else { 21728u32.wrapping_add($_i.wrapping_sub(16).wrapping_mul(8)) }
-};
+    ($_i:expr) => {
+        if ($_i) <= 15 {
+            0x05400u32.wrapping_add($_i.wrapping_mul(8))
+        } else {
+            0x054e0u32.wrapping_add($_i.wrapping_sub(16).wrapping_mul(8))
+        }
+    };
 }
 
-macro_rules! E1000_RAL__2 {
-($_i:expr) => {
-if (($_i) as i32) <= 15 { 21504i32.wrapping_add((($_i) as i32).wrapping_mul(8)) } else { 21728i32.wrapping_add((($_i) as i32).wrapping_sub(16).wrapping_mul(8)) }
-};
-}
+const E1000_RCTL_SECRC: i32 = 0x04000000i32;
+
+const E1000_RCTL: i32 = 0x00100i32;
+
+const E1000_RFCTL_IPV6_EX_DIS: i32 = 0x00010000i32;
+
+const E1000_RFCTL_NEW_IPV6_EXT_DIS: i32 = 0x00020000i32;
+
+const E1000_RFCTL_NFSR_DIS: i32 = 0x00000080i32;
+
+const E1000_RFCTL_NFSW_DIS: i32 = 0x00000040i32;
+
+const E1000_RFCTL: i32 = 0x05008i32;
+
+const E1000_RXERRC: i32 = 0x0400ci32;
 
 macro_rules! E1000_SHRAH_PCH_LPT {
-($_i:expr) => {
-21516u32.wrapping_add($_i.wrapping_mul(8))
-};
+    ($_i:expr) => {
+        0x0540cu32.wrapping_add($_i.wrapping_mul(8))
+    };
 }
 
 macro_rules! E1000_SHRAH {
-($_i:expr) => {
-21564u32.wrapping_add($_i.wrapping_mul(8))
-};
+    ($_i:expr) => {
+        0x0543cu32.wrapping_add($_i.wrapping_mul(8))
+    };
 }
 
 /// Shared Receive Address Registers
 macro_rules! E1000_SHRAL_PCH_LPT {
-($_i:expr) => {
-21512u32.wrapping_add($_i.wrapping_mul(8))
-};
+    ($_i:expr) => {
+        0x05408u32.wrapping_add($_i.wrapping_mul(8))
+    };
 }
 
 macro_rules! E1000_SHRAL {
-($_i:expr) => {
-21560u32.wrapping_add($_i.wrapping_mul(8))
-};
+    ($_i:expr) => {
+        0x05438u32.wrapping_add($_i.wrapping_mul(8))
+    };
 }
+
+const E1000_STATUS_FD: i32 = 0x00000001i32;
+
+const E1000_STATUS_LAN_INIT_DONE: i32 = 0x00000200i32;
+
+const E1000_STATUS_LU: i32 = 0x00000002i32;
+
+const E1000_STATUS_PHYRA: i32 = 0x00000400i32;
+
+const E1000_STATUS_SPEED_1000: i32 = 0x00000080i32;
+
+const E1000_STATUS_SPEED_100: i32 = 0x00000040i32;
+
+const E1000_STATUS: i32 = 0x00008i32;
+
+const E1000_STRAP_SMBUS_ADDRESS_MASK: i32 = 0x00fe0000i32;
+
+const E1000_STRAP_SMBUS_ADDRESS_SHIFT: i32 = 17i32;
+
+const E1000_STRAP: i32 = 0x0000ci32;
 
 macro_rules! E1000_TARC {
-($_n:expr) => {
-14400i32.wrapping_add($_n.wrapping_mul(256))
-};
+    ($_n:expr) => {
+        0x03840i32.wrapping_add($_n.wrapping_mul(0x100))
+    };
 }
+
+const E1000_TCTL_MULR: i32 = 0x10000000i32;
+
+const E1000_TCTL_PSP: i32 = 0x00000008i32;
+
+const E1000_TCTL: i32 = 0x00400i32;
+
+const E1000_TIPG_IPGT_MASK: i32 = 0x000003ffi32;
+
+const E1000_TIPG: i32 = 0x00410i32;
+
+const E1000_TNCRS: i32 = 0x04034i32;
+
+const E1000_TSCTC: i32 = 0x040f8i32;
+
+const E1000_TSCTFC: i32 = 0x040fci32;
+
+const E1000_TXDCTL_FULL_TX_DESC_WB: i32 = 0x01010000i32;
+
+const E1000_TXDCTL_MAX_TX_DESC_PREFETCH: i32 = 0x0100001fi32;
+
+const E1000_TXDCTL_PTHRESH: i32 = 0x0000003fi32;
+
+const E1000_TXDCTL_WTHRESH: i32 = 0x003f0000i32;
 
 macro_rules! E1000_TXDCTL {
-($_n:expr) => {
-if ($_n) < 4 { 14376i32.wrapping_add($_n.wrapping_mul(256)) } else { 57384i32.wrapping_add($_n.wrapping_mul(64)) }
-};
+    ($_n:expr) => {
+        if ($_n) < 4 {
+            0x03828i32.wrapping_add($_n.wrapping_mul(0x100))
+        } else {
+            0x0e028i32.wrapping_add($_n.wrapping_mul(0x40))
+        }
+    };
 }
 
-macro_rules! E1000_WRITE_REG_ARRAY__2 {
-($a:expr, $reg:expr, $offset:expr, $value:expr) => {
-unsafe { __ew32($a, $reg.wrapping_add((($offset) as i32) << 2i32) as u64, ($value) as u32) };
-};
+const E1000_TX_PTR_GAP: i32 = 0x1fi32;
+
+macro_rules! E1000_WRITE_REG_ARRAY__3 {
+    ($a:expr, $reg:expr, $offset:expr, $value:expr) => {
+        unsafe {
+            __ew32(
+                $a,
+                $reg.wrapping_add((($offset) as i32) << 2i32) as u64,
+                ($value) as u32,
+            )
+        };
+    };
 }
+
+const E1000_WUFC_LNKC: i32 = 0x00000001i32;
+
+const E1000_WUFC: i32 = 0x05808i32;
+
+const ETH_ALEN: i32 = 6i32;
+
+const ETH_FCS_LEN: i32 = 4i32;
+
+macro_rules! FLAG2_DISABLE_K1 {
+    () => {
+        BIT!(16i32)
+    };
+}
+
+macro_rules! FLAG2_PCIM2PCI_ARBITER_WA {
+    () => {
+        BIT!(11i32)
+    };
+}
+
+macro_rules! FLAG_HAS_JUMBO_FRAMES {
+    () => {
+        BIT!(7i32)
+    };
+}
+
+macro_rules! FLAG_LSC_GIG_SPEED_DROP {
+    () => {
+        BIT!(25i32)
+    };
+}
+
+const FLASH_GFPREG_BASE_MASK: i32 = 0x1fffi32;
+
+const FLASH_SECTOR_ADDR_SHIFT: i32 = 12i32;
+
+const FULL_DUPLEX: i32 = 2i32;
+
+const HALF_DUPLEX: i32 = 1i32;
+
+macro_rules! HV_COLC_LOWER {
+    () => {
+        PHY_REG!(778i32, 26i32)
+    };
+}
+
+/// Collision
+macro_rules! HV_COLC_UPPER {
+    () => {
+        PHY_REG!(778i32, 25i32)
+    };
+}
+
+macro_rules! HV_DC_LOWER {
+    () => {
+        PHY_REG!(778i32, 28i32)
+    };
+}
+
+/// Defer Count
+macro_rules! HV_DC_UPPER {
+    () => {
+        PHY_REG!(778i32, 27i32)
+    };
+}
+
+macro_rules! HV_ECOL_LOWER {
+    () => {
+        PHY_REG!(778i32, 19i32)
+    };
+}
+
+/// Excessive Coll.
+macro_rules! HV_ECOL_UPPER {
+    () => {
+        PHY_REG!(778i32, 18i32)
+    };
+}
+
+const HV_KMRN_FIFO_CTRLSTA_PREAMBLE_MASK: i32 = 0x7000i32;
+
+const HV_KMRN_FIFO_CTRLSTA_PREAMBLE_SHIFT: i32 = 12i32;
+
+/// KMRN FIFO Control and Status
+macro_rules! HV_KMRN_FIFO_CTRLSTA {
+    () => {
+        PHY_REG!(770i32, 16i32)
+    };
+}
+
+const HV_KMRN_MDIO_SLOW: i32 = 0x0400i32;
+
+/// KMRN Mode Control
+macro_rules! HV_KMRN_MODE_CTRL {
+    () => {
+        PHY_REG!(769i32, 16i32)
+    };
+}
+
+macro_rules! HV_LATECOL_LOWER {
+    () => {
+        PHY_REG!(778i32, 24i32)
+    };
+}
+
+/// Late Collision
+macro_rules! HV_LATECOL_UPPER {
+    () => {
+        PHY_REG!(778i32, 23i32)
+    };
+}
+
+/// LED Configuration
+macro_rules! HV_LED_CONFIG {
+    () => {
+        PHY_REG!(768i32, 30i32)
+    };
+}
+
+macro_rules! HV_MCC_LOWER {
+    () => {
+        PHY_REG!(778i32, 21i32)
+    };
+}
+
+/// Multiple Collision
+macro_rules! HV_MCC_UPPER {
+    () => {
+        PHY_REG!(778i32, 20i32)
+    };
+}
+
+const HV_M_STATUS_AUTONEG_COMPLETE: i32 = 0x1000i32;
+
+const HV_M_STATUS_LINK_UP: i32 = 0x0040i32;
+
+const HV_M_STATUS_SPEED_1000: i32 = 0x0200i32;
+
+const HV_M_STATUS_SPEED_100: i32 = 0x0100i32;
+
+const HV_M_STATUS_SPEED_MASK: i32 = 0x0300i32;
+
+const HV_M_STATUS: i32 = 26i32;
+
+const HV_OEM_BITS_GBE_DIS: i32 = 0x0040i32;
+
+const HV_OEM_BITS_LPLU: i32 = 0x0004i32;
+
+const HV_OEM_BITS_RESTART_AN: i32 = 0x0400i32;
+
+/// OEM Bits Phy Register
+macro_rules! HV_OEM_BITS {
+    () => {
+        PHY_REG!(768i32, 25i32)
+    };
+}
+
+const HV_PM_CTRL_K1_CLK_REQ: i32 = 0x200i32;
+
+const HV_PM_CTRL_K1_ENABLE: i32 = 0x4000i32;
+
+/// PHY Power Management Control
+macro_rules! HV_PM_CTRL {
+    () => {
+        PHY_REG!(770i32, 17i32)
+    };
+}
+
+macro_rules! HV_SCC_LOWER {
+    () => {
+        PHY_REG!(778i32, 17i32)
+    };
+}
+
+/// Half-duplex collision counts
+/// Single Collision
+macro_rules! HV_SCC_UPPER {
+    () => {
+        PHY_REG!(778i32, 16i32)
+    };
+}
+
+const HV_SMB_ADDR_FREQ_HIGH_SHIFT: i32 = 12i32;
+
+const HV_SMB_ADDR_FREQ_LOW_SHIFT: i32 = 8i32;
+
+const HV_SMB_ADDR_FREQ_MASK: i32 = 0x1100i32;
+
+const HV_SMB_ADDR_MASK: i32 = 0x007fi32;
+
+const HV_SMB_ADDR_PEC_EN: i32 = 0x0200i32;
+
+const HV_SMB_ADDR_VALID: i32 = 0x0080i32;
+
+/// SMBus Address Phy Register
+macro_rules! HV_SMB_ADDR {
+    () => {
+        PHY_REG!(768i32, 26i32)
+    };
+}
+
+const HV_STATS_PAGE: i32 = 778i32;
+
+macro_rules! HV_TNCRS_LOWER {
+    () => {
+        PHY_REG!(778i32, 30i32)
+    };
+}
+
+/// Tx with no CRS
+macro_rules! HV_TNCRS_UPPER {
+    () => {
+        PHY_REG!(778i32, 29i32)
+    };
+}
+
+const I217_CGFREG_ENABLE_MTA_RESET: i32 = 0x0002i32;
+
+macro_rules! I217_CGFREG {
+    () => {
+        PHY_REG!(772i32, 29i32)
+    };
+}
+
+const I217_EEE_ADVERTISEMENT: i32 = 0x8001i32;
+
+const I217_EEE_LP_ABILITY: i32 = 0x8002i32;
+
+const I217_EEE_PCS_STATUS: i32 = 0x9401i32;
+
+const I217_INBAND_CTRL_LINK_STAT_TX_TIMEOUT_MASK: i32 = 0x3f00i32;
+
+const I217_INBAND_CTRL_LINK_STAT_TX_TIMEOUT_SHIFT: i32 = 8i32;
+
+/// Inband Control
+macro_rules! I217_INBAND_CTRL {
+    () => {
+        PHY_REG!(770i32, 18i32)
+    };
+}
+
+const I217_LPI_GPIO_CTRL_AUTO_EN_LPI: i32 = 0x0800i32;
+
+/// Low Power Idle GPIO Control
+macro_rules! I217_LPI_GPIO_CTRL {
+    () => {
+        PHY_REG!(772i32, 18i32)
+    };
+}
+
+const I217_MEMPWR_DISABLE_SMB_RELEASE: i32 = 0x0010i32;
+
+macro_rules! I217_MEMPWR {
+    () => {
+        PHY_REG!(772i32, 26i32)
+    };
+}
+
+const I217_PHY_TIMEOUTS_K1_EXIT_TO_MASK: i32 = 0x0fc0i32;
+
+/// PHY Timeouts
+macro_rules! I217_PHY_TIMEOUTS_REG {
+    () => {
+        PHY_REG!(770i32, 21i32)
+    };
+}
+
+const I217_PLL_CLOCK_GATE_MASK: i32 = 0x07ffi32;
+
+macro_rules! I217_PLL_CLOCK_GATE_REG {
+    () => {
+        PHY_REG!(772i32, 28i32)
+    };
+}
+
+const I217_PROXY_CTRL_AUTO_DISABLE: i32 = 0x0080i32;
+
+/// Intel Rapid Start Technology Support
+macro_rules! I217_PROXY_CTRL {
+    () => {
+        BM_PHY_REG!(800i32, 70i32)
+    };
+}
+
+const I217_RX_CONFIG: i32 = 0xb20ci32;
+
+const I217_SxCTRL_ENABLE_LPI_RESET: i32 = 0x1000i32;
+
+macro_rules! I217_SxCTRL {
+    () => {
+        PHY_REG!(769i32, 28i32)
+    };
+}
+
+const I218_ULP_CONFIG1_DISABLE_SMB_PERST: i32 = 0x1000i32;
+
+const I218_ULP_CONFIG1_DIS_CLR_STICKY_ON_PERST: i32 = 0x0800i32;
+
+const I218_ULP_CONFIG1_EN_ULP_LANPHYPC: i32 = 0x0400i32;
+
+const I218_ULP_CONFIG1_INBAND_EXIT: i32 = 0x0020i32;
+
+const I218_ULP_CONFIG1_IND: i32 = 0x0004i32;
+
+const I218_ULP_CONFIG1_RESET_TO_SMBUS: i32 = 0x0100i32;
+
+const I218_ULP_CONFIG1_START: i32 = 0x0001i32;
+
+const I218_ULP_CONFIG1_STICKY_ULP: i32 = 0x0010i32;
+
+const I218_ULP_CONFIG1_WOL_HOST: i32 = 0x0040i32;
+
+/// I218 Ultra Low Power Configuration 1 Register
+macro_rules! I218_ULP_CONFIG1 {
+    () => {
+        PHY_REG!(779i32, 16i32)
+    };
+}
+
+const I82577_MSE_THRESHOLD: i32 = 0x0887i32;
+
+const I82579_EEE_1000_SUPPORTED: i32 = 1i32 << 2i32;
+
+const I82579_EEE_100_SUPPORTED: i32 = 1i32 << 1i32;
+
+const I82579_EEE_ADVERTISEMENT: i32 = 0x040ei32;
+
+const I82579_EEE_LP_ABILITY: i32 = 0x040fi32;
+
+const I82579_EEE_PCS_STATUS: i32 = 0x182ei32;
+
+const I82579_EMI_ADDR: i32 = 0x10i32;
+
+const I82579_EMI_DATA: i32 = 0x11i32;
+
+const I82579_LPI_100_PLL_SHUT: i32 = 1i32 << 2i32;
+
+const I82579_LPI_CTRL_1000_ENABLE: i32 = 0x4000i32;
+
+const I82579_LPI_CTRL_100_ENABLE: i32 = 0x2000i32;
+
+const I82579_LPI_CTRL_ENABLE_MASK: i32 = 0x6000i32;
+
+/// PHY Low Power Idle Control
+macro_rules! I82579_LPI_CTRL {
+    () => {
+        PHY_REG!(772i32, 20i32)
+    };
+}
+
+const I82579_LPI_PLL_SHUT: i32 = 0x4412i32;
+
+const I82579_LPI_UPDATE_TIMER: i32 = 0x4805i32;
+
+const I82579_MSE_LINK_DOWN: i32 = 0x2411i32;
+
+const I82579_MSE_THRESHOLD: i32 = 0x084fi32;
+
+const I82579_RX_CONFIG: i32 = 0x3412i32;
+
+const ICH_CYCLE_ERASE: i32 = 3i32;
+
+const ICH_CYCLE_READ: i32 = 0i32;
+
+const ICH_CYCLE_WRITE: i32 = 2i32;
+
+const ICH_FLASH_CYCLE_REPEAT_COUNT: i32 = 10i32;
+
+const ICH_FLASH_ERASE_COMMAND_TIMEOUT: i32 = 10000000i32;
+
+const ICH_FLASH_FADDR: i32 = 0x0008i32;
+
+const ICH_FLASH_FDATA0: i32 = 0x0010i32;
+
+const ICH_FLASH_GFPREG: i32 = 0x0000i32;
+
+const ICH_FLASH_HSFCTL: i32 = 0x0006i32;
+
+const ICH_FLASH_HSFSTS: i32 = 0x0004i32;
+
+const ICH_FLASH_LINEAR_ADDR_MASK: i32 = 0x00ffffffi32;
+
+const ICH_FLASH_PR0: i32 = 0x0074i32;
+
+const ICH_FLASH_READ_COMMAND_TIMEOUT: i32 = 10000000i32;
+
+const ICH_FLASH_SEG_SIZE_256: i32 = 256i32;
+
+const ICH_FLASH_SEG_SIZE_4K: i32 = 4096i32;
+
+const ICH_FLASH_SEG_SIZE_64K: i32 = 65536i32;
+
+const ICH_FLASH_SEG_SIZE_8K: i32 = 8192i32;
+
+const ICH_FLASH_WRITE_COMMAND_TIMEOUT: i32 = 10000000i32;
+
+const ID_LED_DEFAULT_ICH8LAN: i32 = 0x1i32 << 12i32 | 0x9i32 << 8i32 | 0x8i32 << 4i32
+    | 0x1;
+
+const ID_LED_RESERVED_0000: i32 = 0x0000i32;
+
+const ID_LED_RESERVED_FFFF: i32 = 0xffffi32;
+
+const IFE_PHY_MDIX_CONTROL: i32 = 0x1ci32;
+
+const IFE_PHY_SPECIAL_CONTROL_LED: i32 = 0x1bi32;
+
+const IFE_PMC_AUTO_MDIX: i32 = 0x0080i32;
+
+const IFE_PMC_FORCE_MDIX: i32 = 0x0040i32;
+
+const IFE_PSCL_PROBE_LEDS_OFF: i32 = 0x0006i32;
+
+const IFE_PSCL_PROBE_LEDS_ON: i32 = 0x0007i32;
+
+const IFE_PSCL_PROBE_MODE: i32 = 0x0020i32;
+
+const IGP01E1000_PHY_PAGE_SELECT: i32 = 0x1fi32;
+
+const IGP01E1000_PHY_PORT_CONFIG: i32 = 0x10i32;
+
+const IGP01E1000_PSCFR_SMART_SPEED: i32 = 0x0080i32;
+
+const IGP3_KMRN_DIAG_PCS_LOCK_LOSS: i32 = 0x0002i32;
+
+/// KMRN Diagnostic
+macro_rules! IGP3_KMRN_DIAG {
+    () => {
+        PHY_REG!(770i32, 19i32)
+    };
+}
+
+const IGP3_VR_CTRL_DEV_POWERDOWN_MODE_MASK: i32 = 0x0300i32;
+
+const IGP3_VR_CTRL_MODE_SHUTDOWN: i32 = 0x0200i32;
+
+/// Voltage Regulator Control
+macro_rules! IGP3_VR_CTRL {
+    () => {
+        PHY_REG!(776i32, 18i32)
+    };
+}
+
+const IGP_PAGE_SHIFT: i32 = 5i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const LPA_100FULL: i32 = 0x0100i32;
+
+const MII_BMCR: i32 = 0x00i32;
+
+const MII_LPA: i32 = 0x05i32;
+
+const MII_PHYSID1: i32 = 0x02i32;
+
+const MII_PHYSID2: i32 = 0x03i32;
+
+const NVM_COMPAT_VALID_CSUM: i32 = 0x0001i32;
+
+const NVM_COMPAT: i32 = 0x0003i32;
+
+const NVM_FUTURE_INIT_WORD1_VALID_CSUM: i32 = 0x0040i32;
+
+const NVM_FUTURE_INIT_WORD1: i32 = 0x0019i32;
+
+const NVM_ID_LED_SETTINGS: i32 = 0x0004i32;
+
+const NVM_SIZE_MULTIPLIER: i32 = 4096i32;
+
+const PCIE_ICH8_SNOOP_ALL: i32 = 0x00000001i32 | 0x00000002i32 | 0x00000004i32
+    | 0x00000008i32 | 0x00000010i32 | 0x00000020i32;
+
+const PCIE_NO_SNOOP_ALL: i32 = 0x00000001i32 | 0x00000002i32 | 0x00000004i32
+    | 0x00000008i32 | 0x00000010i32 | 0x00000020i32;
+
+const PCI_LTR_SCALE_SHIFT: i32 = 10i32;
+
+const PCI_LTR_VALUE_MASK: i32 = 0x000003ffi32;
+
+const PHY_CFG_TIMEOUT: i32 = 100i32;
+
+const PHY_REG_MASK: i32 = 0x1fi32;
 
 macro_rules! PHY_REG {
-($page:expr, $reg:expr) => {
-($page) << 5i32 | ($reg) & 31
-};
+    ($page:expr, $reg:expr) => {
+        ($page) << 5i32 | ($reg) & 0x1f
+    };
 }
 
+const PHY_REVISION_MASK: u32 = 0xfffffff0u32;
+
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
+}
+
+const SPEED_1000: i32 = 1000i32;
+
+const SPEED_100: i32 = 100i32;
+
+const SPEED_10: i32 = 10i32;
+
+const SW_FLAG_TIMEOUT: i32 = 1000i32;
+
+const TASK_UNINTERRUPTIBLE: i32 = 0x00000002i32;
+
+/// The microseconds/nanosecond delay multiplicators are used to convert a
+/// constant microseconds/nanoseconds value to a value which can be used by the
+/// architectures specific implementation to transform it into loops.
+macro_rules! UDELAY_CONST_MULT {
+    () => {
+        ((1u64 << 32i32).wrapping_add(1000000).wrapping_sub(1) / 1000000) as u64
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
+const VLAN_ETH_FRAME_LEN: i32 = 1518i32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 macro_rules! __bf_cast_unsigned {
-($x:expr) => {
-($x) as u32
-};
+    ($x:expr) => {
+        ($x) as u32
+    };
 }
 
 macro_rules! __bf_cast_unsigned__3 {
-($x:expr) => {
-($x) as u16
-};
+    ($x:expr) => {
+        ($x) as u16
+    };
 }
 
-macro_rules! __cmp_once__6 {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: i32;
-let __v2: $type = $x;
-let __v3: $type = $y;
-__v = if (__v2 as i32) > (__v3 as i32) { __v2 as i32 } else { __v3 as i32 };
-__v
-}
-};
+macro_rules! __cmp_once__4 {
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: i32;
+            let __UNIQUE_ID_x__1: $type = $x;
+            let __UNIQUE_ID_y__1: $type = $y;
+            __v = if (__UNIQUE_ID_x__1 as i32) > (__UNIQUE_ID_y__1 as i32) {
+                __UNIQUE_ID_x__1 as i32
+            } else {
+                __UNIQUE_ID_y__1 as i32
+            };
+            __v
+        }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2724,23 +3486,37 @@ __v
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2753,98 +3529,663 @@ macro_rules! __native_word {
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! e1e_flush {
-($hw:expr) => {
-__er32($hw, 8u64);
-};
+    ($hw:expr) => {
+        er32__16!($hw);
+    };
+}
+
+macro_rules! e_dbg {
+    ($format:expr, $hw:expr) => {
+        unsafe {
+            netdev_dbg__2!((*(*$hw).adapter).netdev, $format);
+        }
+    };
+}
+
+macro_rules! e_dbg__3 {
+    ($format:expr, $__VA_ARGS____0:expr, $hw:expr) => {
+        unsafe {
+            netdev_dbg!((*(*$hw).adapter).netdev, $format, $__VA_ARGS____0);
+        }
+    };
+}
+
+macro_rules! e_dbg__5 {
+    ($format:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $hw:expr) => {
+        unsafe {
+            netdev_dbg!(
+                (*(*$hw).adapter).netdev,
+                $format,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1
+            );
+        }
+    };
+}
+
+macro_rules! e_err {
+    ($format:expr, $adapter:expr) => {
+        unsafe {
+            netdev_err((*$adapter).netdev as *const net_device, ($format) as *const u8)
+        };
+    };
+}
+
+macro_rules! e_warn {
+    ($format:expr, $adapter:expr) => {
+        unsafe {
+            netdev_warn((*$adapter).netdev as *const net_device, ($format) as *const u8)
+        };
+    };
+}
+
+macro_rules! e_warn__2 {
+    ($format:expr, $adapter:expr $(, $__VA_ARGS__:expr)*) => {
+        unsafe {
+            netdev_warn(
+                (*$adapter).netdev as *const net_device,
+                ($format) as *const u8,
+                $($__VA_ARGS__,)*
+            )
+        };
+    };
 }
 
 macro_rules! er16flash {
-($reg:expr, $hw:expr) => {
-__er16flash($hw, ($reg) as u64)
-};
+    ($reg:expr, $hw:expr) => {
+        __er16flash($hw, ($reg) as u64)
+    };
+}
+
+macro_rules! er32__18 {
+    ($hw:expr) => {
+        __er32($hw, E1000_FEXTNVM7 as u64)
+    };
+}
+
+macro_rules! er32__19 {
+    ($hw:expr) => {
+        __er32($hw, E1000_PHY_CTRL as u64)
+    };
+}
+
+macro_rules! er32__31 {
+    ($hw:expr) => {
+        __er32($hw, E1000_ICR as u64);
+    };
+}
+
+macro_rules! er32__147 {
+    ($hw:expr) => {
+        __er32($hw, E1000_EXTCNF_SIZE as u64)
+    };
+}
+
+macro_rules! er32__26 {
+    ($hw:expr) => {
+        __er32($hw, E1000_RFCTL as u64)
+    };
+}
+
+macro_rules! er32__69 {
+    ($hw:expr) => {
+        __er32($hw, E1000_FEXT as u64)
+    };
+}
+
+macro_rules! er32__3 {
+    ($hw:expr) => {
+        __er32($hw, E1000_CTRL_EXT as u64)
+    };
+}
+
+macro_rules! er32__39 {
+    ($hw:expr) => {
+        __er32($hw, E1000_TSCTC as u64);
+    };
+}
+
+macro_rules! er32__4 {
+    ($hw:expr) => {
+        __er32($hw, E1000_FWSM as u64)
+    };
+}
+
+macro_rules! er32__14 {
+    ($hw:expr) => {
+        __er32($hw, E1000_EXTCNF_CTRL as u64)
+    };
+}
+
+macro_rules! er32__167 {
+    ($hw:expr) => {
+        __er32($hw, E1000_PCIEANACFG as u64)
+    };
+}
+
+macro_rules! er32__21 {
+    ($hw:expr) => {
+        __er32($hw, E1000_H2ME as u64)
+    };
+}
+
+macro_rules! er32 {
+    ($hw:expr) => {
+        __er32($hw, E1000_CTRL as u64)
+    };
+}
+
+macro_rules! er32__40 {
+    ($hw:expr) => {
+        __er32($hw, E1000_FFLT_DBG as u64)
+    };
+}
+
+macro_rules! er32__32 {
+    ($hw:expr) => {
+        __er32($hw, E1000_TIPG as u64)
+    };
+}
+
+macro_rules! er32__10 {
+    ($reg:expr, $hw:expr) => {
+        __er32($hw, E1000_TXDCTL!($reg) as u64)
+    };
+}
+
+macro_rules! er32__7 {
+    ($hw:expr) => {
+        __er32($hw, E1000_RCTL as u64)
+    };
+}
+
+macro_rules! er32__80 {
+    ($reg:expr, $hw:expr) => {
+        __er32($hw, E1000_RAL__3!($reg) as u64)
+    };
+}
+
+macro_rules! er32__33 {
+    ($hw:expr) => {
+        __er32($hw, E1000_PBA as u64)
+    };
+}
+
+macro_rules! er32__41 {
+    ($hw:expr) => {
+        __er32($hw, E1000_MGTPTC as u64);
+    };
+}
+
+macro_rules! er32__85 {
+    ($hw:expr) => {
+        __er32($hw, E1000_FEXTNVM3 as u64)
+    };
+}
+
+macro_rules! er32__8 {
+    ($hw:expr) => {
+        __er32($hw, E1000_EECD as u64)
+    };
+}
+
+macro_rules! er32__34 {
+    ($hw:expr) => {
+        __er32($hw, E1000_PBECCSTS as u64)
+    };
+}
+
+macro_rules! er32__43 {
+    ($hw:expr) => {
+        __er32($hw, E1000_ALGNERRC as u64);
+    };
+}
+
+macro_rules! er32__250 {
+    ($reg:expr, $hw:expr) => {
+        __er32($hw, E1000_SHRAL_PCH_LPT!($reg) as u64)
+    };
+}
+
+macro_rules! er32__45 {
+    ($hw:expr) => {
+        __er32($hw, E1000_FEXTNVM as u64)
+    };
+}
+
+macro_rules! er32__47 {
+    ($hw:expr) => {
+        __er32($hw, E1000_MGTPDC as u64);
+    };
+}
+
+macro_rules! er32__49 {
+    ($hw:expr) => {
+        __er32($hw, E1000_FEXTNVM12 as u64)
+    };
+}
+
+macro_rules! er32__50 {
+    ($hw:expr) => {
+        __er32($hw, E1000_TNCRS as u64);
+    };
+}
+
+macro_rules! er32__51 {
+    ($hw:expr) => {
+        __er32($hw, E1000_RXERRC as u64);
+    };
+}
+
+macro_rules! er32__53 {
+    ($hw:expr) => {
+        __er32($hw, E1000_MGTPRC as u64);
+    };
+}
+
+macro_rules! er32__54 {
+    ($hw:expr) => {
+        __er32($hw, E1000_IAC as u64);
+    };
+}
+
+macro_rules! er32__279 {
+    ($reg:expr, $hw:expr) => {
+        __er32($hw, E1000_SHRAH!($reg) as u64)
+    };
+}
+
+macro_rules! er32__284 {
+    ($hw:expr) => {
+        __er32($hw, E1000_KABGTXD as u64)
+    };
+}
+
+macro_rules! er32__58 {
+    ($hw:expr) => {
+        __er32($hw, E1000_ICRXOC as u64);
+    };
+}
+
+macro_rules! er32__300 {
+    ($hw:expr) => {
+        __er32($hw, E1000_WUFC as u64)
+    };
+}
+
+macro_rules! er32__36 {
+    ($hw:expr) => {
+        __er32($hw, E1000_LEDCTL as u64)
+    };
+}
+
+macro_rules! er32__29 {
+    ($hw:expr) => {
+        __er32($hw, E1000_FEXTNVM6 as u64)
+    };
+}
+
+macro_rules! er32__16 {
+    ($hw:expr) => {
+        __er32($hw, E1000_STATUS as u64);
+    };
+}
+
+macro_rules! er32__307 {
+    ($reg:expr, $hw:expr) => {
+        __er32($hw, E1000_SHRAH_PCH_LPT!($reg) as u64)
+    };
+}
+
+macro_rules! er32__12 {
+    ($hw:expr) => {
+        __er32($hw, E1000_TCTL as u64)
+    };
+}
+
+macro_rules! er32__2 {
+    ($hw:expr) => {
+        __er32($hw, E1000_STATUS as u64)
+    };
+}
+
+macro_rules! er32__59 {
+    ($hw:expr) => {
+        __er32($hw, E1000_CEXTERR as u64);
+    };
+}
+
+macro_rules! er32__105 {
+    ($reg:expr, $hw:expr) => {
+        __er32($hw, E1000_RAH__3!($reg) as u64)
+    };
+}
+
+macro_rules! er32__11 {
+    ($reg:expr, $hw:expr) => {
+        __er32($hw, E1000_TARC!($reg) as u64)
+    };
+}
+
+macro_rules! er32__352 {
+    ($reg:expr, $hw:expr) => {
+        __er32($hw, E1000_SHRAL!($reg) as u64)
+    };
+}
+
+macro_rules! er32__116 {
+    ($hw:expr) => {
+        __er32($hw, E1000_FEXTNVM4 as u64)
+    };
+}
+
+macro_rules! er32__119 {
+    ($hw:expr) => {
+        __er32($hw, E1000_STRAP as u64)
+    };
+}
+
+macro_rules! er32__61 {
+    ($hw:expr) => {
+        __er32($hw, E1000_TSCTFC as u64);
+    };
 }
 
 macro_rules! er32flash {
-($reg:expr, $hw:expr) => {
-__er32flash($hw, ($reg) as u64)
-};
+    ($reg:expr, $hw:expr) => {
+        __er32flash($hw, ($reg) as u64)
+    };
 }
 
 macro_rules! ether_crc_le {
-($length:expr, $data:expr) => {
-unsafe { crc32_le(4294967295u32, ($data) as *const (), ($length) as u64) }
-};
+    ($length:expr, $data:expr) => {
+        unsafe { crc32_le(!0i32 as u32, ($data) as *const (), ($length) as u64) }
+    };
 }
 
 macro_rules! ew16flash {
-($reg:expr, $val:expr, $hw:expr) => {
-__ew16flash($hw, ($reg) as u64, $val);
-};
+    ($reg:expr, $val:expr, $hw:expr) => {
+        __ew16flash($hw, ($reg) as u64, $val);
+    };
+}
+
+macro_rules! ew32__104 {
+    ($reg:expr, $val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_PCH_RAICC!($reg) as u64, $val) };
+    };
+}
+
+macro_rules! ew32__105 {
+    ($reg:expr, $val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_SHRAH_PCH_LPT!($reg) as u64, $val) };
+    };
+}
+
+macro_rules! ew32__15 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_EXTCNF_CTRL as u64, $val) };
+    };
+}
+
+macro_rules! ew32__61 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_FEXTNVM3 as u64, $val) };
+    };
+}
+
+macro_rules! ew32__38 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_TCTL as u64, ($val) as u32) };
+    };
+}
+
+macro_rules! ew32__118 {
+    ($reg:expr, $val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_SHRAH!($reg) as u64, $val) };
+    };
+}
+
+macro_rules! ew32__16 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_PHY_CTRL as u64, $val) };
+    };
+}
+
+macro_rules! ew32__7 {
+    ($reg:expr, $val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_TXDCTL!($reg) as u64, $val) };
+    };
+}
+
+macro_rules! ew32__26 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_STATUS as u64, $val) };
+    };
+}
+
+macro_rules! ew32__11 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_LEDCTL as u64, $val) };
+    };
+}
+
+macro_rules! ew32__41 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_FFLT_DBG as u64, $val) };
+    };
+}
+
+macro_rules! ew32__131 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_LTRV as u64, $val) };
+    };
+}
+
+macro_rules! ew32__27 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_RFCTL as u64, $val) };
+    };
+}
+
+macro_rules! ew32__138 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_PBECCSTS as u64, $val) };
+    };
+}
+
+macro_rules! ew32__2 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_CTRL_EXT as u64, $val) };
+    };
+}
+
+macro_rules! ew32__44 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_FEXTNVM12 as u64, $val) };
+    };
+}
+
+macro_rules! ew32__73 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_FCTTV as u64, ($val) as u32) };
+    };
+}
+
+macro_rules! ew32__141 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_CRC_OFFSET as u64, ($val) as u32) };
+    };
+}
+
+macro_rules! ew32__18 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_FEXTNVM7 as u64, $val) };
+    };
+}
+
+macro_rules! ew32__144 {
+    ($reg:expr, $val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_SHRAL_PCH_LPT!($reg) as u64, $val) };
+    };
+}
+
+macro_rules! ew32__4 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_RCTL as u64, $val) };
+    };
+}
+
+macro_rules! ew32__149 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_FCRTV_PCH as u64, ($val) as u32) };
+    };
+}
+
+macro_rules! ew32__49 {
+    ($reg:expr, $val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_RAL!($reg) as u64, $val) };
+    };
+}
+
+macro_rules! ew32__152 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_PBS as u64, ($val) as u32) };
+    };
+}
+
+macro_rules! ew32__50 {
+    ($reg:expr, $val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_RAH!($reg) as u64, $val) };
+    };
+}
+
+macro_rules! ew32__22 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_FEXTNVM6 as u64, $val) };
+    };
+}
+
+macro_rules! ew32__8 {
+    ($reg:expr, $val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_TARC!($reg) as u64, $val) };
+    };
+}
+
+macro_rules! ew32__23 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_H2ME as u64, $val) };
+    };
+}
+
+macro_rules! ew32__158 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_KABGTXD as u64, $val) };
+    };
+}
+
+macro_rules! ew32__13 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_IMC as u64, $val) };
+    };
+}
+
+macro_rules! ew32 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_CTRL as u64, $val) };
+    };
+}
+
+macro_rules! ew32__55 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_RCTL as u64, ($val) as u32) };
+    };
+}
+
+macro_rules! ew32__173 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_TIPG as u64, ($val) as u32) };
+    };
+}
+
+macro_rules! ew32__180 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_PBA as u64, ($val) as u32) };
+    };
+}
+
+macro_rules! ew32__96 {
+    ($val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_FEXTNVM4 as u64, $val) };
+    };
+}
+
+macro_rules! ew32__187 {
+    ($reg:expr, $val:expr, $hw:expr) => {
+        unsafe { __ew32($hw, E1000_SHRAL!($reg) as u64, $val) };
+    };
 }
 
 macro_rules! ew32flash {
-($reg:expr, $val:expr, $hw:expr) => {
-__ew32flash($hw, ($reg) as u64, $val);
-};
+    ($reg:expr, $val:expr, $hw:expr) => {
+        __ew32flash($hw, ($reg) as u64, $val);
+    };
 }
 
 macro_rules! ew32flash__2 {
-($reg:expr, $val:expr, $hw:expr) => {
-__ew32flash($hw, ($reg) as u64, ($val) as u32);
-};
+    ($reg:expr, $val:expr, $hw:expr) => {
+        __ew32flash($hw, ($reg) as u64, ($val) as u32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_read_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 7i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32 | 1i32 << 0i32 | 1i32 << 1i32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kcsan_mb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 /// max_t - return maximum of two values, using the specified type
 /// @type: data type to use
 /// @x: first value
 /// @y: second value
-macro_rules! max_t__3 {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once__6!($type, $x, $y)
-};
+macro_rules! max_t__2 {
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once__4!($type, $x, $y)
+    };
 }
 
 /// mdelay - Inserting a delay based on milliseconds with busy waiting
@@ -2856,34 +4197,63 @@ __cmp_once__6!($type, $x, $y)
 /// refactoring of the code is the better variant to be able to use msleep()
 /// instead.
 macro_rules! mdelay {
-($n:expr) => {
-if true && ($n) <= 5 {
-udelay($n.wrapping_mul(1000) as u64);
-} else {
-let mut __ms: u64 = ($n) as u64;
-loop {
-let __v: u64 = __ms;
-__ms = __v.wrapping_sub(1);
-if __v == 0 {
-break;
+    ($n:expr) => {
+        if 1i32 != 0i32 && ($n) <= 5 {
+            udelay($n.wrapping_mul(1000) as u64);
+        } else {
+            let mut __ms: u64 = ($n) as u64;
+            loop {
+                let __v: u64 = __ms;
+                __ms = __v.wrapping_sub(1);
+                if __v == 0 {
+                    break;
+                }
+                udelay(1000u64);
+            }
+        }
+    };
 }
-udelay(1000u64);
+
+macro_rules! netdev_dbg__2 {
+    ($__dev:expr, $format:expr) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                netdev_printk(
+                    c"\x017".as_ptr() as *const u8,
+                    ($__dev) as *const net_device,
+                    ($format) as *const u8,
+                )
+            };
+        }
+    };
 }
-}
-};
+
+macro_rules! netdev_dbg {
+    ($__dev:expr, $format:expr $(, $__VA_ARGS__:expr)*) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                netdev_printk(
+                    c"\x017".as_ptr() as *const u8,
+                    ($__dev) as *const net_device,
+                    ($format) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut kstat: kernel_stat;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn __bad_size_call_parameter();
@@ -2910,7 +4280,11 @@ unsafe extern "C" {
     fn e1000e_get_auto_rd_done(arg0: *mut e1000_hw) -> i32;
     fn e1000e_get_bus_info_pcie(arg0: *mut e1000_hw) -> i32;
     fn e1000_set_lan_id_single_port(arg0: *mut e1000_hw);
-    fn e1000e_get_speed_and_duplex_copper(arg0: *mut e1000_hw, arg1: *mut u16, arg2: *mut u16) -> i32;
+    fn e1000e_get_speed_and_duplex_copper(
+        arg0: *mut e1000_hw,
+        arg1: *mut u16,
+        arg2: *mut u16,
+    ) -> i32;
     fn e1000e_id_led_init_generic(arg0: *mut e1000_hw) -> i32;
     fn e1000e_update_mc_addr_list_generic(arg0: *mut e1000_hw, arg1: *mut u8, arg2: u32);
     fn e1000e_set_fc_watermarks(arg0: *mut e1000_hw) -> i32;
@@ -2940,30 +4314,50 @@ unsafe extern "C" {
     fn e1000e_phy_sw_reset(arg0: *mut e1000_hw) -> i32;
     fn e1000e_phy_hw_reset_generic(arg0: *mut e1000_hw) -> i32;
     fn e1000e_read_kmrn_reg(arg0: *mut e1000_hw, arg1: u32, arg2: *mut u16) -> i32;
-    fn e1000e_read_kmrn_reg_locked(arg0: *mut e1000_hw, arg1: u32, arg2: *mut u16) -> i32;
+    fn e1000e_read_kmrn_reg_locked(
+        arg0: *mut e1000_hw,
+        arg1: u32,
+        arg2: *mut u16,
+    ) -> i32;
     fn e1000_set_page_igp(arg0: *mut e1000_hw, arg1: u16) -> i32;
     fn e1000e_read_phy_reg_igp(arg0: *mut e1000_hw, arg1: u32, arg2: *mut u16) -> i32;
-    fn e1000e_read_phy_reg_igp_locked(arg0: *mut e1000_hw, arg1: u32, arg2: *mut u16) -> i32;
+    fn e1000e_read_phy_reg_igp_locked(
+        arg0: *mut e1000_hw,
+        arg1: u32,
+        arg2: *mut u16,
+    ) -> i32;
     fn e1000e_setup_copper_link(arg0: *mut e1000_hw) -> i32;
     fn e1000e_write_kmrn_reg(arg0: *mut e1000_hw, arg1: u32, arg2: u16) -> i32;
     fn e1000e_write_kmrn_reg_locked(arg0: *mut e1000_hw, arg1: u32, arg2: u16) -> i32;
     fn e1000e_write_phy_reg_igp(arg0: *mut e1000_hw, arg1: u32, arg2: u16) -> i32;
     fn e1000e_write_phy_reg_igp_locked(arg0: *mut e1000_hw, arg1: u32, arg2: u16) -> i32;
-    fn e1000e_phy_has_link_generic(arg0: *mut e1000_hw, arg1: u32, arg2: u32, arg3: *mut bool) -> i32;
+    fn e1000e_phy_has_link_generic(
+        arg0: *mut e1000_hw,
+        arg1: u32,
+        arg2: u32,
+        arg3: *mut bool,
+    ) -> i32;
     fn e1000e_phy_init_script_igp3(arg0: *mut e1000_hw) -> i32;
     fn e1000e_get_phy_type_from_id(arg0: u32) -> u32;
     fn e1000e_determine_phy_address(arg0: *mut e1000_hw) -> i32;
     fn e1000e_write_phy_reg_bm(arg0: *mut e1000_hw, arg1: u32, arg2: u16) -> i32;
     fn e1000e_read_phy_reg_bm(arg0: *mut e1000_hw, arg1: u32, arg2: *mut u16) -> i32;
     fn e1000_enable_phy_wakeup_reg_access_bm(arg0: *mut e1000_hw, arg1: *mut u16) -> i32;
-    fn e1000_disable_phy_wakeup_reg_access_bm(arg0: *mut e1000_hw, arg1: *mut u16) -> i32;
+    fn e1000_disable_phy_wakeup_reg_access_bm(
+        arg0: *mut e1000_hw,
+        arg1: *mut u16,
+    ) -> i32;
     fn e1000_power_up_phy_copper(arg0: *mut e1000_hw);
     fn e1000_power_down_phy_copper(arg0: *mut e1000_hw);
     fn e1000e_disable_phy_retry(arg0: *mut e1000_hw);
     fn e1000e_enable_phy_retry(arg0: *mut e1000_hw);
     fn e1000e_write_phy_reg_mdic(arg0: *mut e1000_hw, arg1: u32, arg2: u16) -> i32;
     fn e1000_read_phy_reg_hv(arg0: *mut e1000_hw, arg1: u32, arg2: *mut u16) -> i32;
-    fn e1000_read_phy_reg_hv_locked(arg0: *mut e1000_hw, arg1: u32, arg2: *mut u16) -> i32;
+    fn e1000_read_phy_reg_hv_locked(
+        arg0: *mut e1000_hw,
+        arg1: u32,
+        arg2: *mut u16,
+    ) -> i32;
     fn e1000_read_phy_reg_page_hv(arg0: *mut e1000_hw, arg1: u32, arg2: *mut u16) -> i32;
     fn e1000_write_phy_reg_hv(arg0: *mut e1000_hw, arg1: u32, arg2: u16) -> i32;
     fn e1000_write_phy_reg_hv_locked(arg0: *mut e1000_hw, arg1: u32, arg2: u16) -> i32;
@@ -3016,24 +4410,33 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
+impl __SlateRecord_types_h_188 {
+    const ZERO: Self = Self {
+        counter: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
+impl __SlateRecord_types_h_195 {
+    const ZERO: Self = Self {
+        counter: 0i64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3042,13 +4445,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3057,12 +4458,9 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kcov_common_handle_id {
-}
-
+struct kcov_common_handle_id {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3071,20 +4469,17 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -3214,16 +4609,20 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
 
+impl qspinlock {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_qspinlock_types_h_15::ZERO,
+    };
+}
 
 // Bitfields in the atomic value:
 //
@@ -3241,63 +4640,59 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
+impl __SlateRecord_qspinlock_types_h_15 {
+    const ZERO: Self = Self {
+        val: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3305,6 +4700,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
+impl raw_spinlock {
+    const ZERO: Self = Self {
+        raw_lock: qspinlock::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3312,12 +4712,11 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3329,31 +4728,49 @@ struct bug_entry {
     flags: u16,
 }
 
+#[inline(always)]
+fn arch_clear_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock andb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) !(1i32 << (nr & 7i64)),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btrq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+}
 
 #[inline(always)]
-fn arch_clear_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock andb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) !((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
-}
-
-#[inline(always)]
-fn arch_test_and_set_bit(mut nr: i64, mut addr: *mut u64) -> bool {
-let mut __v0: bool;
-let mut c: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!("lock  btsq  {2:r}, ({0:r})\nsetc {1}", in(reg) addr, lateout(reg_byte) __t0, in(reg) nr as u64, options(nostack, att_syntax));
-c = (__t0 as u8) != 0;
-}
-__v0 = c;
-__v0
+fn arch_test_and_set_bit(nr: i64, addr: *mut u64) -> bool {
+    let mut __v0: bool;
+    let mut c: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {2:r}, ({0:r})\nsetc {1}",
+                in(reg) addr,
+                lateout(reg_byte) __t0,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        c = __t0 != 0;
+    }
+    __v0 = c;
+    __v0
 }
 
 // __ffs - find first set bit in word
@@ -3370,54 +4787,56 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}", const 2 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "2: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 2b - ., 3; .popsection\n# {0}",
+                    const 2i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 4; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 #[inline(always)]
 fn instrument_atomic_read_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_read_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_read_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -3428,21 +4847,25 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn clear_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_clear_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_clear_bit(nr, addr);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
 fn test_and_set_bit(nr: i64, addr: *mut u64) -> bool {
-kcsan_mb!();
-instrument_atomic_read_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_and_set_bit(nr, addr)
+    kcsan_mb!();
+    instrument_atomic_read_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_and_set_bit(nr, addr)
 }
 
 // __cacheline_group_end_aligned - declare an aligned group end
@@ -3458,14 +4881,12 @@ struct cacheline_padding {
     x: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3474,77 +4895,87 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_33() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_33() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -3554,20 +4985,17 @@ struct range {
     end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -3595,13 +5023,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -3609,7 +5035,6 @@ struct __SlateRecord_pgtable_types_h_295 {
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3619,7 +5044,6 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits121U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct jump_entry {
@@ -3627,7 +5051,6 @@ struct jump_entry {
     target: i32,
     key: i64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3637,13 +5060,11 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits126U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -3655,7 +5076,6 @@ struct cpumask {
 struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3680,13 +5100,11 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3694,12 +5112,9 @@ struct llist_node {
     next: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3710,7 +5125,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -3718,7 +5132,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3729,22 +5142,25 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
 
+impl optimistic_spin_queue {
+    const ZERO: Self = Self {
+        tail: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3752,13 +5168,11 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3767,7 +5181,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3780,7 +5193,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3790,14 +5202,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3808,16 +5218,23 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
+impl mutex {
+    const ZERO: Self = Self {
+        owner: __SlateRecord_types_h_195::ZERO,
+        wait_lock: raw_spinlock::ZERO,
+        osq: optimistic_spin_queue::ZERO,
+        first_waiter: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3830,7 +5247,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -3839,17 +5255,15 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3859,19 +5273,15 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3880,18 +5290,13 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3899,26 +5304,21 @@ struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct plist_head {
     node_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3928,7 +5328,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -3936,7 +5335,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3946,19 +5344,15 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3967,13 +5361,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3981,7 +5373,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3997,7 +5388,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -4007,22 +5397,19 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4030,7 +5417,6 @@ struct rlimit {
     rlim_cur: u64,
     rlim_max: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4040,19 +5426,15 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4061,12 +5443,9 @@ union sigval {
     sival_ptr: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4080,21 +5459,18 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4102,16 +5478,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4122,7 +5496,6 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
@@ -4130,14 +5503,12 @@ struct arch_tlbflush_unmap_batch {
     unmapped_pages: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4148,7 +5519,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -4156,7 +5526,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4168,14 +5537,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4187,7 +5554,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4196,14 +5562,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4213,14 +5577,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4230,7 +5592,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct page_frag {
@@ -4239,16 +5600,14 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4257,7 +5616,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4271,14 +5629,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4288,7 +5644,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -4296,7 +5651,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4306,15 +5660,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4322,14 +5674,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4341,7 +5691,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -4350,13 +5699,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4375,19 +5722,15 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4395,12 +5738,9 @@ struct seqcount_spinlock {
     seqcount: seqcount,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4409,14 +5749,12 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4427,14 +5765,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4444,14 +5780,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4460,13 +5794,11 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4475,7 +5807,6 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
@@ -4483,13 +5814,11 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4499,7 +5828,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -4507,16 +5835,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -4567,7 +5893,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -4580,14 +5905,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4602,7 +5925,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4633,7 +5955,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4666,7 +5987,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -4679,14 +5999,12 @@ struct sched_rt_entity {
     back: *mut sched_rt_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4708,54 +6026,37 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_local_storage {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_local_storage {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4764,24 +6065,17 @@ union rcu_special {
     s: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -4791,55 +6085,39 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4958,16 +6236,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -5051,7 +6329,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
@@ -5078,24 +6355,17 @@ struct sched_cache_time {
     epoch: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5111,7 +6381,6 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct old_timespec32 {
@@ -5119,14 +6388,13 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -5143,7 +6411,6 @@ struct system_time_snapshot {
     valid: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct system_counterval_t {
@@ -5151,7 +6418,6 @@ struct system_counterval_t {
     cs_id: u32,
     use_nsecs: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5163,14 +6429,12 @@ struct system_device_crosststamp {
     sys_monoraw: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // unrcu_pointer - mark a pointer as not being RCU protected
 // @p: pointer needing to lose its __rcu property
@@ -5325,9 +6589,7 @@ struct rcu_gp_seq {
 // comment of kfree_rcu() for details.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5338,7 +6600,6 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -5348,7 +6609,6 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_work {
@@ -5357,25 +6617,30 @@ struct rcu_work {
     wq: *mut workqueue_struct,
 }
 
+fn readw(addr: *const ()) -> u16 {
+    let mut ret: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movw ({1:r}),{0:x}",
+            lateout(reg) ret,
+            in(reg) addr as *mut u16,
+            options(nostack, att_syntax),
+        );
+    }
+    ret
+}
 
-fn readw(mut addr: *const ()) -> u16 {
-let mut ret: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("movw ({1:r}),{0:x}", lateout(reg) __t0, in(reg) addr as *mut u16, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-ret
-}
-
-fn readl(mut addr: *const ()) -> u32 {
-let mut ret: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movl ({1:r}),{0:e}", lateout(reg) __t0, in(reg) addr as *mut u32, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-ret
+fn readl(addr: *const ()) -> u32 {
+    let mut ret: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movl ({1:r}),{0:e}",
+            lateout(reg) ret,
+            in(reg) addr as *mut u32,
+            options(nostack, att_syntax),
+        );
+    }
+    ret
 }
 
 #[repr(C)]
@@ -5385,23 +6650,30 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
+struct sched_class {}
+
+fn writew(val: u16, addr: *mut ()) {
+    unsafe {
+        core::arch::asm!(
+            "movw {0:x},({1:r})",
+            in(reg) val,
+            in(reg) addr as *mut u16,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
-
-fn writew(mut val: u16, mut addr: *mut ()) {
-unsafe {
-core::arch::asm!("movw {0:x},({1:r})", in(reg) val as u16, in(reg) addr as *mut u16, options(nostack, att_syntax));
-}
-}
-
-fn writel(mut val: u32, mut addr: *mut ()) {
-unsafe {
-core::arch::asm!("movl {0:e},({1:r})", in(reg) val as u32, in(reg) addr as *mut u32, options(nostack, att_syntax));
-}
+fn writel(val: u32, addr: *mut ()) {
+    unsafe {
+        core::arch::asm!(
+            "movl {0:e},({1:r})",
+            in(reg) val,
+            in(reg) addr as *mut u32,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[repr(C)]
@@ -5415,7 +6687,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -5424,24 +6695,17 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5450,7 +6714,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5480,47 +6743,36 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
+struct gendisk {}
 
-
-// The microseconds/nanosecond delay multiplicators are used to convert a
-// constant microseconds/nanoseconds value to a value which can be used by the
-// architectures specific implementation to transform it into loops.
-// The maximum constant udelay/ndelay value picked out of thin air to prevent
-// too long constant udelays/ndelays.
 #[inline(always)]
 fn udelay(usec: u64) {
-if unsafe { __slate_intrinsic_f217c4720f04f6db(usec) } {
-if usec >= 20000 {
-unsafe { __bad_udelay() };
-} else {
-unsafe { __const_udelay(usec.wrapping_mul(4295u64)) };
-}
-} else {
-unsafe { __udelay(usec) };
-}
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(usec) } {
+        if usec >= (DELAY_CONST_MAX as u64) {
+            unsafe { __bad_udelay() };
+        } else {
+            unsafe { __const_udelay(usec.wrapping_mul(UDELAY_CONST_MULT!())) };
+        }
+    } else {
+        unsafe { __udelay(usec) };
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 fn usleep_range(min: u64, max: u64) {
-unsafe { usleep_range_state(min, max, 2u32) };
+    unsafe { usleep_range_state(min, max, TASK_UNINTERRUPTIBLE as u32) };
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_local_h_12 {
-    a: __SlateRecord_types_h_197,
+struct __SlateRecord_local_h_10 {
+    a: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5547,7 +6799,6 @@ struct dql {
     stall_cnt: u64,
 }
 
-
 // Set some static maximums
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5556,14 +6807,12 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5578,14 +6827,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5601,14 +6848,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5617,16 +6862,14 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5634,13 +6877,11 @@ struct in6_addr {
     in6_u: __SlateRecord_in6_h_34,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct flowi_tunnel {
     tun_id: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5654,11 +6895,10 @@ struct flowi_common {
     flowic_proto: u8,
     flowic_flags: u8,
     flowic_secid: u32,
-    flowic_uid: __SlateRecord_uidgid_types_h_9,
+    flowic_uid: __SlateRecord_uidgid_types_h_7,
     flowic_multipath_hash: u32,
     flowic_tun_key: flowi_tunnel,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5669,7 +6909,6 @@ union flowi_uli {
     mht: __SlateRecord_flow_h_63,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct flowi4 {
@@ -5678,7 +6917,6 @@ struct flowi4 {
     daddr: u32,
     uli: flowi_uli,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5691,13 +6929,11 @@ struct flowi6 {
     mp_hash: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct flowi {
     u: __SlateRecord_flow_h_158,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5713,26 +6949,21 @@ struct netns_core {
     rps_default_mask: *mut cpumask,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
+struct __SlateRecord_local64_h_24 {
+    a: __SlateRecord_local_h_10,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_local64_h_26 {
-    a: __SlateRecord_local_h_12,
+struct __SlateRecord_u64_stats_sync_h_73 {
+    v: __SlateRecord_local64_h_24,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_u64_stats_sync_h_75 {
-    v: __SlateRecord_local64_h_26,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5741,14 +6972,12 @@ struct ipstats_mib {
     syncp: u64_stats_sync,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5760,7 +6989,6 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 // ICMP
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5768,13 +6996,11 @@ struct icmp_mib {
     mibs: [u64; 30],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct icmpmsg_mib {
-    mibs: [__SlateRecord_types_h_197; 512],
+    mibs: [__SlateRecord_types_h_195; 512],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5784,7 +7010,6 @@ union __SlateRecord_in6_h_34 {
     u6_addr32: [u32; 4],
 }
 
-
 // ICMP6 (IPv6-ICMP)
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5792,13 +7017,11 @@ struct icmpv6_mib {
     mibs: [u64; 7],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct icmpv6msg_mib {
-    mibs: [__SlateRecord_types_h_197; 512],
+    mibs: [__SlateRecord_types_h_195; 512],
 }
-
 
 // TCP
 #[repr(C)]
@@ -5807,14 +7030,12 @@ struct tcp_mib {
     mibs: [u64; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_flow_h_51 {
     dport: u16,
     sport: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5823,13 +7044,11 @@ struct __SlateRecord_flow_h_56 {
     code: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_flow_h_63 {
     r#type: u8,
 }
-
 
 // UDP
 #[repr(C)]
@@ -5838,14 +7057,12 @@ struct udp_mib {
     mibs: [u64; 10],
 }
 
-
 // Linux
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct linux_mib {
     mibs: [u64; 136],
 }
-
 
 // Linux Xfrm
 // Linux TLS
@@ -5865,7 +7082,6 @@ struct netns_mib {
     proc_net_devsnmp6: *mut proc_dir_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_flow_h_158 {
@@ -5874,14 +7090,12 @@ union __SlateRecord_flow_h_158 {
     ip6: flowi6,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unix_table {
     locks: *mut spinlock,
     buckets: *mut hlist_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5891,7 +7105,6 @@ struct netns_unix {
     ctl: *mut ctl_table_header,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netns_packet {
@@ -5899,13 +7112,11 @@ struct netns_packet {
     sklist: hlist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5913,7 +7124,6 @@ struct rhashtable_compare_arg {
     ht: *mut rhashtable,
     key: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5931,7 +7141,6 @@ struct rhashtable_params {
     obj_cmpfn: Option<unsafe extern "C" fn(*mut rhashtable_compare_arg, *const ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhashtable {
@@ -5944,9 +7153,8 @@ struct rhashtable {
     run_irq_work: irq_work,
     mutex: mutex,
     lock: spinlock,
-    nelems: __SlateRecord_types_h_190,
+    nelems: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5955,14 +7163,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5977,11 +7183,10 @@ struct fqdir {
     __slate_pad_7: [u8; 23],
     rhashtable: rhashtable,
     __slate_pad_9: [u8; 32],
-    mem: __SlateRecord_types_h_197,
+    mem: __SlateRecord_types_h_195,
     destroy_work: work_struct,
     free_list: llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5994,7 +7199,6 @@ struct frag_v4_compare_key {
     protocol: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct frag_v6_compare_key {
@@ -6004,7 +7208,6 @@ struct frag_v6_compare_key {
     id: u32,
     iif: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6027,7 +7230,6 @@ struct inet_frag_queue {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inet_frags {
@@ -6042,19 +7244,15 @@ struct inet_frags {
     completion: completion,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_siphash_h_21 {
+struct __SlateRecord_siphash_h_19 {
     key: [u64; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6063,14 +7261,12 @@ struct local_ports {
     warned: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ping_group_range {
     lock: seqlock,
-    range: [__SlateRecord_uidgid_types_h_13; 2],
+    range: [__SlateRecord_uidgid_types_h_11; 2],
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6081,12 +7277,9 @@ struct inet_timewait_death_row {
     sysctl_max_tw_buckets: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bucket_table {
-}
-
+struct bucket_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6094,7 +7287,6 @@ struct sysctl_fib_multipath_hash_seed {
     user_seed: u32,
     mp_seed: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6125,7 +7317,7 @@ struct netns_ipv4 {
     __cacheline_group_end__netns_ipv4_read_rx: [u8; 0],
     __slate_pad_24: [u8; 4],
     __cacheline_group_begin__icmp: [u8; 0],
-    icmp_global_credit: __SlateRecord_types_h_190,
+    icmp_global_credit: __SlateRecord_types_h_188,
     icmp_global_stamp: u32,
     __cacheline_group_end__icmp: [u8; 0],
     __slate_pad_29: [u8; 56],
@@ -6243,7 +7435,7 @@ struct netns_ipv4 {
     tcp_congestion_control: *const tcp_congestion_ops,
     tcp_fastopen_ctx: *mut tcp_fastopen_context,
     sysctl_tcp_fastopen_blackhole_timeout: u32,
-    tfo_active_disable_times: __SlateRecord_types_h_190,
+    tfo_active_disable_times: __SlateRecord_types_h_188,
     tfo_active_disable_stamp: u64,
     tcp_challenge_timestamp: u32,
     tcp_challenge_count: u32,
@@ -6262,13 +7454,13 @@ struct netns_ipv4 {
     sysctl_igmp_qrv: i32,
     ping_group_range: ping_group_range,
     ping_port_rover: u16,
-    dev_addr_genid: __SlateRecord_types_h_190,
+    dev_addr_genid: __SlateRecord_types_h_188,
     sysctl_udp_child_hash_entries: u32,
     sysctl_local_reserved_ports: *mut u64,
     sysctl_ip_prot_sock: i32,
     mrt: *mut mr_table,
     ipmr_notifier_ops: *mut fib_notifier_ops,
-    ipmr_seq: __SlateRecord_types_h_190,
+    ipmr_seq: __SlateRecord_types_h_188,
     mfc_mutex: mutex,
     sysctl_fib_multipath_hash_seed: sysctl_fib_multipath_hash_seed,
     sysctl_fib_multipath_hash_fields: u32,
@@ -6276,12 +7468,11 @@ struct netns_ipv4 {
     sysctl_fib_multipath_hash_policy: u8,
     notifier_ops: *mut fib_notifier_ops,
     fib_seq: u32,
-    rt_genid: __SlateRecord_types_h_190,
-    ip_id_key: __SlateRecord_siphash_h_21,
+    rt_genid: __SlateRecord_types_h_188,
+    ip_id_key: __SlateRecord_siphash_h_19,
     inet_addr_lst: *mut hlist_head,
     addr_chk_work: delayed_work,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6291,7 +7482,6 @@ struct percpu_counter {
     list: list_head,
     counters: *mut i32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6315,7 +7505,6 @@ struct dst_ops {
     kmem_cachep: *mut kmem_cache,
     pcpuc_entries: percpu_counter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6366,7 +7555,6 @@ struct netns_sysctl_ipv6 {
     icmpv6_errors_extension_mask: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netns_ipv6 {
@@ -6386,7 +7574,7 @@ struct netns_ipv6 {
     fib6_walkers: list_head,
     fib6_walker_lock: rwlock,
     fib6_gc_lock: spinlock,
-    ip6_rt_gc_expire: __SlateRecord_types_h_190,
+    ip6_rt_gc_expire: __SlateRecord_types_h_188,
     ip6_rt_last_gc: u64,
     flowlabel_has_excl: u8,
     ndisc_sk: *mut sock,
@@ -6396,8 +7584,8 @@ struct netns_ipv6 {
     inet6_addr_lst: *mut hlist_head,
     addrconf_hash_lock: spinlock,
     addr_chk_work: delayed_work,
-    dev_addr_genid: __SlateRecord_types_h_190,
-    fib6_sernum: __SlateRecord_types_h_190,
+    dev_addr_genid: __SlateRecord_types_h_188,
+    fib6_sernum: __SlateRecord_types_h_188,
     seg6_data: *mut seg6_pernet_data,
     notifier_ops: *mut fib_notifier_ops,
     flowlabel_count: i32,
@@ -6405,17 +7593,15 @@ struct netns_ipv6 {
     ioam6_data: *mut ioam6_pernet_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6428,14 +7614,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6459,14 +7643,12 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_inet_frag_h_87 {
     v4: frag_v4_compare_key,
     v6: frag_v6_compare_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6480,12 +7662,9 @@ struct srcu_node {
     grphi: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6508,7 +7687,7 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
@@ -6516,12 +7695,9 @@ struct srcu_usage {
     srcu_ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipv4_devconf {
-}
-
+struct ipv4_devconf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6533,12 +7709,9 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fib_table {
-}
-
+struct fib_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6548,7 +7721,6 @@ struct notifier_block {
     priority: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blocking_notifier_head {
@@ -6556,21 +7728,17 @@ struct blocking_notifier_head {
     head: *mut notifier_block,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct raw_notifier_head {
     head: *mut notifier_block,
 }
 
-
 // Suits me
 // Don't call further
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct inet_hashinfo {
-}
-
+struct inet_hashinfo {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6582,19 +7750,15 @@ struct netns_nexthop {
     notifier_chain: blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tcp_fastopen_context {
-}
-
+struct tcp_fastopen_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -6607,42 +7771,29 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_ipv4_h_96 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ipv4_h_96 {
-}
-
+struct udp_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct udp_table {
-}
-
+struct ip_ra_chain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ip_ra_chain {
-}
-
+struct inet_peer_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct inet_peer_base {
-}
-
+struct tcp_congestion_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tcp_congestion_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct mr_table {
-}
-
+struct mr_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6653,7 +7804,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -6662,7 +7812,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -6670,7 +7819,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6688,14 +7836,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6712,49 +7858,35 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipv6_devconf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipv6_devconf {
-}
-
+struct fib6_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fib6_info {
-}
-
+struct rt6_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt6_info {
-}
-
+struct rt6_statistics {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt6_statistics {
-}
-
+struct fib6_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fib6_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct seg6_pernet_data {
-}
-
+struct seg6_pernet_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6764,18 +7896,15 @@ struct __SlateRecord_ipv6_h_124 {
     seq: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ioam6_pernet_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ioam6_pernet_data {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -6783,43 +7912,37 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6830,19 +7953,15 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6851,7 +7970,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6862,15 +7980,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits520U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6881,13 +7997,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6895,12 +8010,9 @@ union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6917,7 +8029,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -6927,21 +8039,17 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6949,7 +8057,6 @@ union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6959,7 +8066,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -6968,14 +8074,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6984,14 +8088,12 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -7008,14 +8110,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7024,7 +8124,6 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
@@ -7032,14 +8131,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 // == WRITE
 // == READ
@@ -7054,12 +8151,9 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7068,7 +8162,6 @@ struct sockaddr {
     sa_data: [u8; 14],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sockaddr_unsized {
@@ -7076,12 +8169,9 @@ struct sockaddr_unsized {
     sa_data: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7098,7 +8188,6 @@ struct msghdr {
     sg_from_iter: Option<unsafe extern "C" fn(*mut sk_buff, *mut iov_iter, u64) -> i32>,
 }
 
-
 // Supported address families.
 // Unix domain sockets
 // Internet IP Protocol
@@ -7112,16 +8201,13 @@ struct in_addr {
     s_addr: u32,
 }
 
-
 // sizeof(struct sockaddr)
 // Address to accept any incoming messages.
 // Address to send to all hosts.
 // 224.0.0.106
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7135,7 +8221,6 @@ struct netns_nf {
     defrag_ipv6_users: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_89 {
@@ -7146,7 +8231,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -7155,7 +8239,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7166,14 +8249,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7182,22 +8263,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7206,14 +8283,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7222,13 +8297,11 @@ struct hlist_nulls_node {
     pprev: *mut *mut hlist_nulls_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct nf_generic_net {
     timeout: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7237,19 +8310,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7259,14 +8330,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7278,7 +8347,6 @@ struct nf_tcp_net {
     tcp_ignore_invalid_rst: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -7286,15 +8354,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7303,17 +8369,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7322,18 +8386,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7342,14 +8404,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7359,14 +8419,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7379,20 +8437,17 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct nf_udp_net {
     timeouts: [u32; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct nf_icmp_net {
     timeout: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7403,7 +8458,6 @@ struct nf_ip_net {
     icmp: nf_icmp_net,
     icmpv6: nf_icmp_net,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7418,7 +8472,6 @@ struct netns_ct {
     nf_ct_proto: nf_ip_net,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -7426,7 +8479,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7437,14 +8489,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7454,7 +8504,6 @@ struct __SlateRecord_mm_types_h_841 {
     nr_pages: u64,
     pgoff: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7467,7 +8516,6 @@ struct xfrm_policy_hash {
     sbits6: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xfrm_policy_hthresh {
@@ -7478,7 +8526,6 @@ struct xfrm_policy_hthresh {
     lbits6: u8,
     rbits6: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7519,14 +8566,12 @@ struct netns_xfrm {
     nat_keepalive_work: delayed_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_926 {
     __slate_anon_0: __SlateRecord_mm_types_h_927,
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7535,20 +8580,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7556,7 +8597,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7566,18 +8606,13 @@ struct netns_bpf {
     links: [list_head; 2],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7590,11 +8625,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -7606,7 +8641,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -7627,71 +8662,56 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ref_tracker_dir {
-}
-
+struct ref_tracker_dir {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_net_trackers_h_9 {
-}
-
+struct __SlateRecord_net_trackers_h_9 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_net_trackers_h_15 {
-}
-
+struct __SlateRecord_net_trackers_h_15 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7700,7 +8720,6 @@ struct ns_tree_root {
     ns_list_head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_58 {
@@ -7708,14 +8727,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7728,7 +8745,6 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_node {
@@ -7736,18 +8752,16 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7756,7 +8770,6 @@ union __SlateRecord_uio_h_78 {
     folioq_slot: u8,
     xarray_start: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7770,7 +8783,6 @@ struct ns_common {
     ns_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xarray {
@@ -7778,7 +8790,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -7789,7 +8800,6 @@ struct idr {
     idr_base: u32,
     idr_next: u32,
 }
-
 
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
@@ -7806,8 +8816,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -7826,7 +8836,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct shrink_control {
@@ -7837,14 +8846,12 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_socket_h_84 {
     msg_control: *mut (),
     msg_control_user: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7859,9 +8866,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7871,33 +8877,26 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nf_logger {
-}
-
+struct nf_logger {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nf_hook_entries {
-}
-
+struct nf_hook_entries {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7906,13 +8905,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -7924,13 +8921,11 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7939,7 +8934,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -7947,7 +8941,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7959,12 +8952,9 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nf_ct_event_notifier {
-}
-
+struct nf_ct_event_notifier {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7973,7 +8963,6 @@ union key_payload {
     data: [*mut (); 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_restriction {
@@ -7981,7 +8970,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7994,8 +8982,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -8006,42 +8994,39 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -8061,7 +9046,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -8072,7 +9056,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8088,36 +9071,34 @@ struct pid {
     numbers: [upid; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -8128,7 +9109,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8142,7 +9122,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -8150,15 +9129,13 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8166,36 +9143,25 @@ struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8204,28 +9170,25 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -8240,7 +9203,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits285U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -8290,25 +9253,27 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_378() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_378() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -8320,7 +9285,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -8328,16 +9292,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8345,7 +9307,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8361,7 +9322,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -8376,7 +9336,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -8386,14 +9345,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8408,12 +9366,9 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8426,17 +9381,14 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8459,12 +9411,9 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8481,14 +9430,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8497,14 +9444,12 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
     desc_len: u16,
     desc: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8518,7 +9463,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8536,7 +9480,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -8544,12 +9487,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8558,14 +9498,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8577,7 +9515,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -8585,14 +9522,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8603,7 +9538,6 @@ struct quota_format_type {
     qf_next: *mut quota_format_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cred_h_147 {
@@ -8611,12 +9545,9 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8628,7 +9559,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pid_h_62 {
@@ -8637,7 +9567,6 @@ struct __SlateRecord_pid_h_62 {
     stashed: *mut dentry,
     attr: *mut pidfs_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8648,7 +9577,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8683,7 +9611,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -8704,7 +9631,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -8725,7 +9652,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -8734,7 +9661,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -8755,7 +9682,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -8766,14 +9692,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -8783,12 +9707,9 @@ union shortname_store {
     words: [u64; 5],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8811,12 +9732,9 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8838,14 +9756,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8854,15 +9770,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8873,45 +9787,43 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_399() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_399() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -8920,14 +9832,13 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits732U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8936,13 +9847,11 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -8969,7 +9878,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8983,7 +9891,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9008,7 +9915,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -9016,7 +9922,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -9027,14 +9933,12 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9044,8 +9948,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -9076,12 +9980,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -9092,7 +9996,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -9102,11 +10005,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9119,7 +10021,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9142,9 +10043,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9157,42 +10057,29 @@ struct fasync_struct {
     fa_rcu: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 // Multigrain timestamps
 //
@@ -9209,7 +10096,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9250,12 +10136,9 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
@@ -9288,7 +10171,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -9323,14 +10205,12 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
     mt: maple_tree,
     next_offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9339,14 +10219,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9360,7 +10238,6 @@ struct resource {
     sibling: *mut resource,
     child: *mut resource,
 }
-
 
 // Resource type
 // PCI/ISA I/O ports
@@ -9378,7 +10255,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
@@ -9386,14 +10262,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9404,12 +10278,9 @@ struct dev_pagemap_ops {
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9417,7 +10288,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9427,7 +10297,6 @@ union __SlateRecord_dcache_h_126 {
     d_rcu: callback_head,
     waiters: *mut completion_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9444,18 +10313,13 @@ struct dev_pagemap {
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9475,7 +10339,6 @@ struct cacheinfo {
     r#priv: *mut (),
 }
 
-
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
 #[repr(C)]
@@ -9492,7 +10355,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9514,7 +10376,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -9570,13 +10431,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9587,24 +10446,19 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -9618,7 +10472,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9636,7 +10489,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits799U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9656,30 +10508,21 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9692,34 +10535,27 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9728,12 +10564,9 @@ struct attribute {
     mode: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9745,7 +10578,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9760,14 +10592,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_790 {
     i_nlink: u32,
     __i_nlink: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9776,7 +10606,6 @@ union __SlateRecord_fs_h_834 {
     i_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_846 {
@@ -9784,12 +10613,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9797,7 +10623,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9808,14 +10633,12 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -9831,7 +10654,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits740U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -9840,9 +10662,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9851,14 +10672,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9869,18 +10688,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9892,7 +10706,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -9901,12 +10714,9 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9917,7 +10727,6 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -9926,14 +10735,12 @@ struct bio_vec {
     bv_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9942,19 +10749,15 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9984,14 +10787,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10010,8 +10811,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits821U2,
     links_count: u32,
     request: u32,
@@ -10029,7 +10830,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits821U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_h_754 {
@@ -10040,7 +10840,6 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
@@ -10048,18 +10847,13 @@ union __SlateRecord_mm_h_768 {
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10073,12 +10867,9 @@ struct dev_pm_domain {
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10107,7 +10898,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -10121,29 +10911,26 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_44 {
+struct __SlateRecord_ioctl_h_40 {
     clock_rate: u32,
     clock_type: u32,
     loopback: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_51 {
+struct __SlateRecord_ioctl_h_46 {
     clock_rate: u32,
     clock_type: u32,
     loopback: u16,
     slot_map: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10153,18 +10940,16 @@ union __SlateRecord_kernfs_h_221 {
     attr: kernfs_elem_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_56 {
+struct __SlateRecord_ioctl_h_53 {
     encoding: u16,
     parity: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_66 {
+struct __SlateRecord_ioctl_h_58 {
     t391: u32,
     t392: u32,
     n391: u32,
@@ -10174,13 +10959,11 @@ struct __SlateRecord_ioctl_h_66 {
     dce: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_70 {
+struct __SlateRecord_ioctl_h_68 {
     dlci: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10189,7 +10972,6 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_118 {
@@ -10197,26 +10979,23 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_75 {
+struct __SlateRecord_ioctl_h_72 {
     dlci: u32,
     master: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_80 {
+struct __SlateRecord_ioctl_h_77 {
     interval: u32,
     timeout: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ioctl_h_89 {
+struct __SlateRecord_ioctl_h_82 {
     dce: u16,
     modulo: u32,
     window: u32,
@@ -10224,7 +11003,6 @@ struct __SlateRecord_ioctl_h_89 {
     t2: u32,
     n2: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10237,7 +11015,6 @@ struct ifmap {
     port: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct if_settings {
@@ -10246,7 +11023,6 @@ struct if_settings {
     ifs_ifsu: __SlateRecord_if_h_210,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ifreq {
@@ -10254,13 +11030,11 @@ struct ifreq {
     ifr_ifru: __SlateRecord_if_h_241,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10270,12 +11044,9 @@ struct compat_robust_list_head {
     list_op_pending: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10299,7 +11070,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -10311,7 +11081,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -10320,7 +11089,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10334,14 +11102,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10353,13 +11119,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10367,7 +11131,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10378,7 +11141,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -10388,7 +11150,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10401,14 +11162,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10419,7 +11178,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10429,7 +11187,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10491,9 +11248,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10504,7 +11260,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -10513,7 +11268,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10540,33 +11294,28 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_if_h_210 {
-    raw_hdlc: *mut __SlateRecord_ioctl_h_56,
-    cisco: *mut __SlateRecord_ioctl_h_80,
-    fr: *mut __SlateRecord_ioctl_h_66,
-    fr_pvc: *mut __SlateRecord_ioctl_h_70,
-    fr_pvc_info: *mut __SlateRecord_ioctl_h_75,
-    x25: *mut __SlateRecord_ioctl_h_89,
-    sync: *mut __SlateRecord_ioctl_h_44,
-    te1: *mut __SlateRecord_ioctl_h_51,
+    raw_hdlc: *mut __SlateRecord_ioctl_h_53,
+    cisco: *mut __SlateRecord_ioctl_h_77,
+    fr: *mut __SlateRecord_ioctl_h_58,
+    fr_pvc: *mut __SlateRecord_ioctl_h_68,
+    fr_pvc_info: *mut __SlateRecord_ioctl_h_72,
+    x25: *mut __SlateRecord_ioctl_h_82,
+    sync: *mut __SlateRecord_ioctl_h_40,
+    te1: *mut __SlateRecord_ioctl_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_if_h_236 {
     ifrn_name: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10586,18 +11335,16 @@ union __SlateRecord_if_h_241 {
     ifru_settings: if_settings,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10606,7 +11353,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10617,14 +11363,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10633,7 +11377,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10644,7 +11387,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10689,7 +11431,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -10714,11 +11455,9 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits818U0,
 }
 
-
 // Octets in ethernet type field
 // Total octets in header.
 // Min. octets in frame sans FCS
-// Octets in the FCS
 // Internet Protocol packet
 // 802.1Q VLAN Extended Header
 // IPv6 over bluebook
@@ -10735,7 +11474,6 @@ struct ethhdr {
     h_source: [u8; 6],
     h_proto: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10755,7 +11493,6 @@ struct ip_conntrack_stat {
     chaintoolong: u32,
 }
 
-
 // Maximum value in skb->csum_level
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10765,12 +11502,9 @@ struct sk_buff_head {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 // Set skb_shinfo(skb)->gso_size to this in case you want skb_segment to
 // segment using its current segmentation instead.
@@ -10780,14 +11514,12 @@ struct skb_shared_hwtstamps {
     __slate_anon_0: __SlateRecord_skbuff_h_463,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ubuf_info_ops {
     complete: Option<unsafe extern "C" fn(*mut sk_buff, *mut ubuf_info, bool)>,
     link_skb: Option<unsafe extern "C" fn(*mut sk_buff, *mut ubuf_info) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10796,7 +11528,6 @@ struct ubuf_info {
     refcnt: refcount_struct,
     flags: u8,
 }
-
 
 // DOC: dataref and headerless skbs
 //
@@ -10850,36 +11581,25 @@ struct sk_buff {
     extensions: *mut skb_ext,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 // skb might have a dst pointer attached, refcounted or not.
 // _skb_refdst low order bit is set if refcount was _not_ taken
@@ -10896,7 +11616,6 @@ struct skb_ext {
     data: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct net {
@@ -10905,7 +11624,7 @@ struct net {
     dev_base_seq: u32,
     ifindex: u32,
     nsid_lock: spinlock,
-    fnhe_genid: __SlateRecord_types_h_190,
+    fnhe_genid: __SlateRecord_types_h_188,
     list: list_head,
     exit_list: list_head,
     defer_free_list: llist_node,
@@ -10950,19 +11669,15 @@ struct net {
     diag_nlsk: *mut sock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10981,30 +11696,21 @@ struct seq_file {
     private: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11015,13 +11721,11 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_net_namespace_h_410 {
+struct __SlateRecord_net_namespace_h_406 {
     net: *mut net,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11109,7 +11813,6 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct nsproxy {
@@ -11124,7 +11827,6 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -11132,18 +11834,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11153,13 +11850,11 @@ struct uid_gid_extent {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11169,8 +11864,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -11186,19 +11881,17 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11210,14 +11903,12 @@ struct irq_affinity_notify {
     release: Option<unsafe extern "C" fn(*mut kref)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_339 {
     __slate_anon_0: __SlateRecord_skbuff_h_339_2,
     list: sk_buff_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11226,14 +11917,12 @@ struct __SlateRecord_skbuff_h_339_2 {
     prev: *mut sk_buff,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sk_buff_list {
     next: *mut sk_buff,
     prev: *mut sk_buff,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11242,7 +11931,6 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_463 {
@@ -11250,12 +11938,9 @@ union __SlateRecord_skbuff_h_463 {
     netdev_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11266,7 +11951,6 @@ union __SlateRecord_skbuff_h_887 {
     ll_node: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_skbuff_h_888 {
@@ -11275,14 +11959,12 @@ struct __SlateRecord_skbuff_h_888 {
     __slate_anon_2: __SlateRecord_skbuff_h_893,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_893 {
     dev: *mut net_device,
     dev_scratch: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11291,14 +11973,12 @@ union __SlateRecord_skbuff_h_909 {
     skb_mstamp_ns: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_921 {
     __slate_anon_0: __SlateRecord_skbuff_h_922,
     tcp_tsorted_anchor: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11307,14 +11987,12 @@ struct __SlateRecord_skbuff_h_922 {
     destructor: Option<unsafe extern "C" fn(*mut sk_buff)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_970 {
     __slate_anon_0: __SlateRecord_skbuff_h_970_2,
     headers: __SlateRecord_skbuff_h_970_3,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11345,14 +12023,12 @@ struct __SlateRecord_skbuff_h_970_2 {
     kcov_handle: kcov_common_handle_id,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1041 {
     csum: u32,
     __slate_anon_1: __SlateRecord_skbuff_h_1043,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11361,14 +12037,12 @@ struct __SlateRecord_skbuff_h_1043 {
     csum_offset: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1051 {
     vlan_all: u32,
     __slate_anon_1: __SlateRecord_skbuff_h_1053,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11377,14 +12051,12 @@ struct __SlateRecord_skbuff_h_1053 {
     vlan_tci: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1059 {
     napi_id: u32,
     sender_cpu: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11393,14 +12065,12 @@ union __SlateRecord_skbuff_h_1068 {
     reserved_tailroom: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1073 {
     inner_protocol: u16,
     inner_ipproto: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11431,14 +12101,12 @@ struct __SlateRecord_skbuff_h_970_3 {
     kcov_handle: kcov_common_handle_id,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1041_2 {
     csum: u32,
     __slate_anon_1: __SlateRecord_skbuff_h_1043_2,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11447,14 +12115,12 @@ struct __SlateRecord_skbuff_h_1043_2 {
     csum_offset: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1051_2 {
     vlan_all: u32,
     __slate_anon_1: __SlateRecord_skbuff_h_1053_2,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11463,14 +12129,12 @@ struct __SlateRecord_skbuff_h_1053_2 {
     vlan_tci: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1059_2 {
     napi_id: u32,
     sender_cpu: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11479,7 +12143,6 @@ union __SlateRecord_skbuff_h_1068_2 {
     reserved_tailroom: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_skbuff_h_1073_2 {
@@ -11487,24 +12150,17 @@ union __SlateRecord_skbuff_h_1073_2 {
     inner_ipproto: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct net_generic {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct net_generic {
-}
-
+struct uevent_sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uevent_sock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11515,14 +12171,12 @@ struct cgroup_file {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_user_namespace_h_26 {
     __slate_anon_0: __SlateRecord_user_namespace_h_27,
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11531,7 +12185,6 @@ struct __SlateRecord_user_namespace_h_27 {
     nr_extents: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_31 {
@@ -11539,12 +12192,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11558,7 +12208,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -11568,7 +12218,6 @@ struct cgroup_subsys_state {
     kill_finish_work: work_struct,
     rstat_flush_next: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11597,14 +12246,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11615,7 +12262,6 @@ struct css_rstat_cpu {
     owner: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_rstat_base_cpu {
@@ -11625,7 +12271,6 @@ struct cgroup_rstat_base_cpu {
     subtree_bstat: cgroup_base_stat,
     last_subtree_bstat: cgroup_base_stat,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11638,7 +12283,6 @@ struct cgroup_freezer_state {
     freeze_start_nsec: u64,
     frozen_nsec: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11684,12 +12328,9 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11699,13 +12340,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11732,7 +12372,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11770,7 +12409,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sock_cgroup_data {
@@ -11778,7 +12416,6 @@ struct sock_cgroup_data {
     classid: u32,
     prioidx: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11789,14 +12426,12 @@ struct cgroup_namespace {
     root_cset: *mut css_set,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_0: __SlateRecord_cgroup_defs_h_645,
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11805,12 +12440,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11819,7 +12451,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -11827,12 +12458,9 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11842,14 +12470,12 @@ struct netprio_map {
     priomap: [u32; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_sockptr_h_20 {
-    __slate_anon_0: __SlateRecord_sockptr_h_20_2,
+struct __SlateRecord_sockptr_h_14 {
+    __slate_anon_0: __SlateRecord_sockptr_h_15,
     __slate_bits_0: __slate_bits::__SlateBits978U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11858,7 +12484,6 @@ struct sockopt {
     iter_out: iov_iter,
     optlen: i32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -11869,14 +12494,12 @@ struct socket_wq {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_sockptr_h_20_2 {
+union __SlateRecord_sockptr_h_15 {
     kernel: *mut (),
     user: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11890,16 +12513,14 @@ struct socket {
     wq: socket_wq,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_net_h_191 {
+struct __SlateRecord_net_h_183 {
     written: u64,
     count: u64,
-    arg: __SlateRecord_net_h_191_2,
+    arg: __SlateRecord_net_h_186,
     error: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11918,7 +12539,7 @@ struct proto_ops {
     gettstamp: Option<unsafe extern "C" fn(*mut socket, *mut (), bool, bool) -> i32>,
     listen: Option<unsafe extern "C" fn(*mut socket, i32) -> i32>,
     shutdown: Option<unsafe extern "C" fn(*mut socket, i32) -> i32>,
-    setsockopt: Option<unsafe extern "C" fn(*mut socket, i32, i32, __SlateRecord_sockptr_h_20, u32) -> i32>,
+    setsockopt: Option<unsafe extern "C" fn(*mut socket, i32, i32, __SlateRecord_sockptr_h_14, u32) -> i32>,
     getsockopt: Option<unsafe extern "C" fn(*mut socket, i32, i32, *mut u8, *mut i32) -> i32>,
     getsockopt_iter: Option<unsafe extern "C" fn(*mut socket, i32, i32, *mut sockopt) -> i32>,
     show_fdinfo: Option<unsafe extern "C" fn(*mut seq_file, *mut socket)>,
@@ -11929,13 +12550,12 @@ struct proto_ops {
     splice_eof: Option<unsafe extern "C" fn(*mut socket)>,
     set_peek_off: Option<unsafe extern "C" fn(*mut sock, i32) -> i32>,
     peek_len: Option<unsafe extern "C" fn(*mut socket) -> i32>,
-    read_sock: Option<unsafe extern "C" fn(*mut sock, *mut __SlateRecord_net_h_191, Option<unsafe extern "C" fn(*mut __SlateRecord_net_h_191, *mut sk_buff, u32, u64) -> i32>) -> i32>,
+    read_sock: Option<unsafe extern "C" fn(*mut sock, *mut __SlateRecord_net_h_183, Option<unsafe extern "C" fn(*mut __SlateRecord_net_h_183, *mut sk_buff, u32, u64) -> i32>) -> i32>,
     read_skb: Option<unsafe extern "C" fn(*mut sock, Option<unsafe extern "C" fn(*mut sock, *mut sk_buff) -> i32>) -> i32>,
     sendmsg_locked: Option<unsafe extern "C" fn(*mut sock, *mut msghdr, u64) -> i32>,
     set_rcvlowat: Option<unsafe extern "C" fn(*mut sock, i32) -> i32>,
     set_rcvbuf: Option<unsafe extern "C" fn(*mut sock, i32)>,
 }
-
 
 // double word (64-bit)
 #[repr(C)]
@@ -11947,14 +12567,12 @@ struct bpf_insn {
     imm: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_net_h_191_2 {
+union __SlateRecord_net_h_186 {
     buf: *mut u8,
     data: *mut (),
 }
-
 
 // 1 << 13
 // insn[0].src_reg:  BPF_PSEUDO_FUNC
@@ -11991,7 +12609,6 @@ union bpf_attr {
     prog_assoc_struct_ops: __SlateRecord_bpf_h_1947,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1528 {
@@ -12015,7 +12632,6 @@ struct __SlateRecord_bpf_h_1528 {
     excl_prog_hash_size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1581 {
@@ -12025,14 +12641,12 @@ struct __SlateRecord_bpf_h_1581 {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1584 {
     value: u64,
     next_key: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12046,7 +12660,6 @@ struct __SlateRecord_bpf_h_1591 {
     elem_flags: u64,
     flags: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12084,14 +12697,12 @@ struct __SlateRecord_bpf_h_1608 {
     keyring_id: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1633 {
     attach_prog_fd: u32,
     attach_btf_obj_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12101,7 +12712,6 @@ struct __SlateRecord_bpf_h_1674 {
     file_flags: u32,
     path_fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12115,7 +12725,6 @@ struct __SlateRecord_bpf_h_1687 {
     expected_revision: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1688 {
@@ -12123,14 +12732,12 @@ union __SlateRecord_bpf_h_1688 {
     target_ifindex: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1696 {
     relative_fd: u32,
     relative_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12152,7 +12759,6 @@ struct __SlateRecord_bpf_h_1703 {
     batch_size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1727 {
@@ -12161,7 +12767,6 @@ struct __SlateRecord_bpf_h_1727 {
     open_flags: u32,
     fd_by_id_token_fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12173,7 +12778,6 @@ union __SlateRecord_bpf_h_1728 {
     link_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1740 {
@@ -12181,7 +12785,6 @@ struct __SlateRecord_bpf_h_1740 {
     info_len: u32,
     info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12199,7 +12802,6 @@ struct __SlateRecord_bpf_h_1746 {
     revision: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1747 {
@@ -12207,14 +12809,12 @@ union __SlateRecord_bpf_h_1747 {
     target_ifindex: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1755 {
     prog_cnt: u32,
     count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12224,7 +12824,6 @@ struct __SlateRecord_bpf_h_1769 {
     __slate_bits_0: __slate_bits::__SlateBits1014U0,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12238,7 +12837,6 @@ struct __SlateRecord_bpf_h_1776 {
     btf_flags: u32,
     btf_token_fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12254,7 +12852,6 @@ struct __SlateRecord_bpf_h_1794 {
     probe_addr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1810 {
@@ -12265,7 +12862,6 @@ struct __SlateRecord_bpf_h_1810 {
     __slate_anon_4: __SlateRecord_bpf_h_1821,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1811 {
@@ -12273,14 +12869,12 @@ union __SlateRecord_bpf_h_1811 {
     map_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1815 {
     target_fd: u32,
     target_ifindex: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12298,7 +12892,6 @@ union __SlateRecord_bpf_h_1821 {
     tracing_multi: __SlateRecord_bpf_h_1887,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1823 {
@@ -12306,13 +12899,11 @@ struct __SlateRecord_bpf_h_1823 {
     iter_info_len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1827 {
     bpf_cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12324,14 +12915,12 @@ struct __SlateRecord_bpf_h_1834 {
     cookies: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1841 {
     target_btf_id: u32,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12342,7 +12931,6 @@ struct __SlateRecord_bpf_h_1850 {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1856 {
@@ -12350,14 +12938,12 @@ struct __SlateRecord_bpf_h_1856 {
     expected_revision: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1857 {
     relative_fd: u32,
     relative_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12372,14 +12958,12 @@ struct __SlateRecord_bpf_h_1863 {
     path_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1873 {
     __slate_anon_0: __SlateRecord_bpf_h_1874,
     expected_revision: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12388,14 +12972,12 @@ union __SlateRecord_bpf_h_1874 {
     relative_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1880 {
     __slate_anon_0: __SlateRecord_bpf_h_1881,
     expected_revision: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12404,7 +12986,6 @@ union __SlateRecord_bpf_h_1881 {
     relative_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1887 {
@@ -12412,7 +12993,6 @@ struct __SlateRecord_bpf_h_1887 {
     cookies: u64,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12423,14 +13003,12 @@ struct __SlateRecord_bpf_h_1895 {
     __slate_anon_3: __SlateRecord_bpf_h_1904,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1897 {
     new_prog_fd: u32,
     new_map_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12439,13 +13017,11 @@ union __SlateRecord_bpf_h_1904 {
     old_map_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1916 {
     link_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12453,14 +13029,12 @@ struct __SlateRecord_bpf_h_1920 {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1924 {
     link_fd: u32,
     flags: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12470,14 +13044,12 @@ struct __SlateRecord_bpf_h_1929 {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1935 {
     flags: u32,
     bpffs_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12488,7 +13060,6 @@ struct __SlateRecord_bpf_h_1940 {
     prog_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1947 {
@@ -12496,7 +13067,6 @@ struct __SlateRecord_bpf_h_1947 {
     prog_fd: u32,
     flags: u32,
 }
-
 
 // The description below is an attempt at providing documentation to eBPF
 // developers about the multiple available eBPF helper functions. It can be
@@ -16544,7 +17114,6 @@ struct bpf_link_info {
     __slate_anon_3: __SlateRecord_bpf_h_6842,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_6842 {
@@ -16565,7 +17134,6 @@ union __SlateRecord_bpf_h_6842 {
     sockmap: __SlateRecord_bpf_h_6967,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6843 {
@@ -16574,7 +17142,6 @@ struct __SlateRecord_bpf_h_6843 {
     __slate_bits_0: __slate_bits::__SlateBits1047U0,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16586,14 +17153,12 @@ struct __SlateRecord_bpf_h_6849 {
     cookie: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6856 {
     cgroup_id: u64,
     attach_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16604,20 +17169,17 @@ struct __SlateRecord_bpf_h_6860 {
     __slate_anon_3: __SlateRecord_bpf_h_6873,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_6868 {
     map: __SlateRecord_bpf_h_6869,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6869 {
     map_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16626,14 +17188,12 @@ union __SlateRecord_bpf_h_6873 {
     task: __SlateRecord_bpf_h_6878,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6874 {
     cgroup_id: u64,
     order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16642,7 +17202,6 @@ struct __SlateRecord_bpf_h_6878 {
     pid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6884 {
@@ -16650,20 +17209,17 @@ struct __SlateRecord_bpf_h_6884 {
     attach_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6888 {
     ifindex: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6891 {
     map_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16674,7 +17230,6 @@ struct __SlateRecord_bpf_h_6894 {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6900 {
@@ -16684,7 +17239,6 @@ struct __SlateRecord_bpf_h_6900 {
     missed: u64,
     cookies: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16699,7 +17253,6 @@ struct __SlateRecord_bpf_h_6907 {
     pid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6917 {
@@ -16712,7 +17265,6 @@ struct __SlateRecord_bpf_h_6917 {
     cookies: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6926 {
@@ -16720,7 +17272,6 @@ struct __SlateRecord_bpf_h_6926 {
     __slate_bits_0: __slate_bits::__SlateBits1063U0,
     __slate_anon_2: __SlateRecord_bpf_h_6929,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16731,7 +17282,6 @@ union __SlateRecord_bpf_h_6929 {
     event: __SlateRecord_bpf_h_6951,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6930 {
@@ -16741,7 +17291,6 @@ struct __SlateRecord_bpf_h_6930 {
     cookie: u64,
     ref_ctr_offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16754,7 +17303,6 @@ struct __SlateRecord_bpf_h_6937 {
     cookie: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6945 {
@@ -16763,7 +17311,6 @@ struct __SlateRecord_bpf_h_6945 {
     __slate_bits_0: __slate_bits::__SlateBits1067U0,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16774,14 +17321,12 @@ struct __SlateRecord_bpf_h_6951 {
     cookie: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6959 {
     ifindex: u32,
     attach_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16790,7 +17335,6 @@ struct __SlateRecord_bpf_h_6963 {
     attach_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6967 {
@@ -16798,14 +17342,12 @@ struct __SlateRecord_bpf_h_6967 {
     attach_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_func_info {
     insn_off: u32,
     type_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16816,7 +17358,6 @@ struct bpf_line_info {
     line_col: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sock_filter {
@@ -16826,7 +17367,6 @@ struct sock_filter {
     k: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct btf_type {
@@ -16835,14 +17375,12 @@ struct btf_type {
     __slate_anon_2: __SlateRecord_btf_h_64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_btf_h_64 {
     size: u32,
     r#type: u32,
 }
-
 
 // BTF_KIND_INT is followed by a u32 and the following
 // is the 32 bits arrangement:
@@ -16855,15 +17393,12 @@ struct btf_member {
     offset: u32,
 }
 
-
 // If the struct/union type info kind_flag is set, the
 // following two macros are used to access bitfield_size
 // and bit_offset from btf_member.offset.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct btf {
-}
-
+struct btf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16873,12 +17408,9 @@ struct fprop_local_percpu {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_verifier_log {
-}
-
+struct bpf_verifier_log {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16891,7 +17423,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -16910,42 +17442,29 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
+struct fs_pin {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_pin {
-}
-
+struct ftrace_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ftrace_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_verifier_env {
-}
-
+struct bpf_verifier_env {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16960,7 +17479,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -16971,7 +17490,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct block_device {
@@ -16981,10 +17499,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -16992,7 +17510,7 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
@@ -17000,30 +17518,21 @@ struct block_device {
     bd_device: device,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_arena {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_arena {
-}
-
+struct bpf_iter_aux_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_iter_aux_info {
-}
-
+struct bpf_local_storage_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_local_storage_map {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_func_state {
-}
-
+struct bpf_func_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17033,7 +17542,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17049,7 +17557,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xattr_handler {
@@ -17060,7 +17567,6 @@ struct xattr_handler {
     get: Option<unsafe extern "C" fn(*const xattr_handler, *mut dentry, *mut inode, *const u8, *mut (), u64) -> i32>,
     set: Option<unsafe extern "C" fn(*const xattr_handler, *mut mnt_idmap, *mut dentry, *mut inode, *const u8, *const (), u64, i32) -> i32>,
 }
-
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -17085,7 +17591,6 @@ struct pid_namespace {
     work: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_iter_seq_info {
@@ -17094,7 +17599,6 @@ struct bpf_iter_seq_info {
     fini_seq_private: Option<unsafe extern "C" fn(*mut ())>,
     seq_priv_size: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17146,14 +17650,12 @@ struct bpf_map_ops {
     iter_seq_info: *const bpf_iter_seq_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_256 {
     kptr: btf_field_kptr,
     graph_root: btf_field_graph_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17164,7 +17666,6 @@ struct btf_field_kptr {
     btf_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_329 {
@@ -17172,12 +17673,9 @@ union __SlateRecord_bpf_h_329 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_offload_dev {
-}
-
+struct bpf_offload_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17188,7 +17686,6 @@ struct btf_field_graph_root {
     value_rec: *mut btf_record,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct btf_field {
@@ -17197,7 +17694,6 @@ struct btf_field {
     r#type: u32,
     __slate_anon_3: __SlateRecord_bpf_h_256,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17213,14 +17709,12 @@ struct btf_record {
     fields: [btf_field; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_996 {
     __slate_anon_0: __SlateRecord_bpf_h_997,
     arg_type: [u32; 12],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17232,7 +17726,6 @@ struct __SlateRecord_bpf_h_997 {
     arg5_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1006 {
@@ -17241,7 +17734,6 @@ union __SlateRecord_bpf_h_1006 {
     __slate_anon_2: __SlateRecord_bpf_h_1015,
     arg_size: [u64; 12],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17253,7 +17745,6 @@ struct __SlateRecord_bpf_h_1007 {
     arg5_btf_id: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1015 {
@@ -17263,7 +17754,6 @@ struct __SlateRecord_bpf_h_1015 {
     arg4_size: u64,
     arg5_size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17277,14 +17767,12 @@ struct bpf_map_owner {
     expected_attach_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1109 {
     ctx_field_size: i32,
     __slate_anon_1: __SlateRecord_bpf_h_1111,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17293,7 +17781,6 @@ struct __SlateRecord_bpf_h_1111 {
     btf_id: u32,
     ref_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17317,28 +17804,25 @@ struct bpf_map {
     btf: *mut btf,
     name: [u8; 16],
     freeze_mutex: mutex,
-    refcnt: __SlateRecord_types_h_197,
-    usercnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
+    usercnt: __SlateRecord_types_h_195,
     __slate_anon_21: __SlateRecord_bpf_h_329,
-    writecnt: __SlateRecord_types_h_197,
+    writecnt: __SlateRecord_types_h_195,
     owner_lock: spinlock,
     owner: *mut bpf_map_owner,
     bypass_spec_v1: bool,
     frozen: bool,
     free_after_mult_rcu_gp: bool,
     free_after_rcu_gp: bool,
-    sleepable_refcnt: __SlateRecord_types_h_197,
+    sleepable_refcnt: __SlateRecord_types_h_195,
     elem_count: *mut i64,
     cookie: u64,
     excl_prog_sha: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_reg_state {
-}
-
+struct bpf_reg_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17349,7 +17833,6 @@ struct bpf_map_dev_ops {
     map_delete_elem: Option<unsafe extern "C" fn(*mut bpf_offloaded_map, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_offloaded_map {
@@ -17359,7 +17842,6 @@ struct bpf_offloaded_map {
     dev_priv: *mut (),
     offloads: list_head,
 }
-
 
 // bpf_type_flag contains a set of flags that are applicable to the values of
 // arg_type, ret_type and reg_type. For example, a pointer value may be null,
@@ -17392,7 +17874,6 @@ struct bpf_func_proto {
     allowed: Option<unsafe extern "C" fn(*const bpf_prog) -> bool>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_insn_access_aux {
@@ -17403,13 +17884,11 @@ struct bpf_insn_access_aux {
     is_retval: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_prog_ops {
     test_run: Option<unsafe extern "C" fn(*mut bpf_prog, *const bpf_attr, *mut bpf_attr) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17422,7 +17901,6 @@ struct bpf_verifier_ops {
     convert_ctx_access: Option<unsafe extern "C" fn(u32, *const bpf_insn, *mut bpf_insn, *mut bpf_prog, *mut u32) -> u32>,
     btf_struct_access: Option<unsafe extern "C" fn(*mut bpf_verifier_log, *const bpf_reg_state, i32, i32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17438,14 +17916,12 @@ struct bpf_prog_offload {
     jited_len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1393 {
     rcu: callback_head,
     work: work_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17455,14 +17931,12 @@ struct __SlateRecord_bpf_h_1423 {
     ftrace_managed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1442 {
     old_image: *mut bpf_tramp_image,
     old_flags: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17473,7 +17947,6 @@ struct btf_func_model {
     arg_size: [u8; 12],
     arg_flags: [u8; 12],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17488,13 +17961,11 @@ struct bpf_ksym {
     fp_end: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1705 {
     tail_call: __SlateRecord_bpf_h_1706,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17503,7 +17974,6 @@ struct __SlateRecord_bpf_h_1706 {
     key: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_tramp_skip {
@@ -17511,7 +17981,6 @@ struct bpf_tramp_skip {
     nop: *mut (),
     target: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17528,12 +17997,9 @@ struct bpf_tramp_image {
     __slate_anon_9: __SlateRecord_bpf_h_1393,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_kfunc_desc_tab {
-}
-
+struct bpf_kfunc_desc_tab {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17554,7 +18020,6 @@ struct bpf_trampoline {
     multi_attach: __SlateRecord_bpf_h_1442,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1821_2 {
@@ -17563,12 +18028,9 @@ struct __SlateRecord_bpf_h_1821_2 {
     verdict: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_kfunc_btf_tab {
-}
-
+struct bpf_kfunc_btf_tab {}
 
 // Fits in 2048B
 #[repr(C)]
@@ -17580,14 +18042,12 @@ struct bpf_func_info_aux {
     verified: [bool; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1892 {
     work: work_struct,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17596,18 +18056,13 @@ union __SlateRecord_bpf_h_1926 {
     tag: [u8; 8],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_prog_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_prog_stats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sock_fprog_kern {
-}
-
+struct sock_fprog_kern {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17616,7 +18071,6 @@ union __SlateRecord_bpf_h_1937 {
     __slate_anon_1: __SlateRecord_bpf_h_1939,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1938 {
@@ -17624,12 +18078,9 @@ struct __SlateRecord_bpf_h_1938 {
     insns: [sock_filter; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1938_2 {
-}
-
+struct __SlateRecord_bpf_h_1938_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17638,12 +18089,9 @@ struct __SlateRecord_bpf_h_1939 {
     insnsi: [bpf_insn; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1939_2 {
-}
-
+struct __SlateRecord_bpf_h_1939_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17659,7 +18107,6 @@ struct bpf_jit_poke_descriptor {
     insn_idx: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_ctx_arg_aux {
@@ -17671,14 +18118,12 @@ struct bpf_ctx_arg_aux {
     refcounted: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1964 {
     rcu: callback_head,
     work: work_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17687,7 +18132,6 @@ struct btf_mod_pair {
     module: *mut module,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_2532 {
@@ -17695,46 +18139,36 @@ union __SlateRecord_bpf_h_2532 {
     bpf_cookie: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_cgroup_storage {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_cgroup_storage {
-}
-
+struct xdp_frame {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xdp_frame {
-}
-
+struct xfrm_policy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xfrm_policy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct xfrm_state {
-}
-
+struct xfrm_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_stream {
-    capacity: __SlateRecord_types_h_190,
+    capacity: __SlateRecord_types_h_188,
     log: llist_head,
     lock: mutex,
     backlog_head: *mut llist_node,
     backlog_tail: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_prog_aux {
-    refcnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
     used_map_cnt: u32,
     used_btf_cnt: u32,
     max_ctx_offset: u32,
@@ -17825,7 +18259,6 @@ struct bpf_prog_aux {
     st_ops_assoc: *mut bpf_map,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_prog {
@@ -17844,11 +18277,10 @@ struct bpf_prog {
     __slate_anon_28: __SlateRecord_bpf_h_1937,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_link {
-    refcnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
     id: u32,
     r#type: u32,
     ops: *const bpf_link_ops,
@@ -17858,7 +18290,6 @@ struct bpf_link {
     __slate_anon_7: __SlateRecord_bpf_h_1964,
     sleepable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17874,12 +18305,11 @@ struct bpf_link_ops {
     poll: Option<unsafe extern "C" fn(*mut file, *mut poll_table_struct) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_token {
     work: work_struct,
-    refcnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
     userns: *mut user_namespace,
     allowed_cmds: u64,
     allowed_maps: u64,
@@ -17888,14 +18318,12 @@ struct bpf_token {
     security: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netlink_h_297 {
     ctx: [u8; 48],
     args: [i64; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17914,7 +18342,6 @@ struct bpf_struct_ops {
     func_models: [btf_func_model; 64],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_prog_array_item {
@@ -17922,14 +18349,12 @@ struct bpf_prog_array_item {
     __slate_anon_1: __SlateRecord_bpf_h_2532,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_prog_array {
     rcu: callback_head,
     items: [bpf_prog_array_item; 0],
 }
-
 
 // Per-cpu temp buffers used by printf-like helpers to store the bprintf binary
 // arguments representation.
@@ -17943,7 +18368,6 @@ struct nlmsghdr {
     nlmsg_pid: u32,
 }
 
-
 // Receive resulting notifications
 // Dump was inconsistent due to sequence change
 #[repr(C)]
@@ -17952,7 +18376,6 @@ struct nlattr {
     nla_len: u16,
     nla_type: u16,
 }
-
 
 // nla_type (16 bits)
 // | N | O | Attribute Type                |
@@ -17973,12 +18396,9 @@ struct netlink_ext_ack {
     _msg_buf: [u8; 80],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct netpoll_info {
-}
-
+struct netpoll_info {}
 
 // Always use this macro, this allows later putting the
 // message into a separate section or such for things
@@ -18004,7 +18424,6 @@ struct netlink_callback {
     __slate_anon_14: __SlateRecord_netlink_h_297,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ndmsg {
@@ -18017,66 +18436,45 @@ struct ndmsg {
     ndm_type: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct phy_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct phy_device {
-}
-
+struct ip_tunnel_parm_kern {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ip_tunnel_parm_kern {
-}
-
+struct netdev_config {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct netdev_config {
-}
-
+struct netdev_name_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct netdev_name_node {
-}
-
+struct sfp_bus {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sfp_bus {
-}
-
+struct wireless_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wireless_dev {
-}
-
+struct udp_tunnel_nic_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct udp_tunnel_nic_info {
-}
-
+struct udp_tunnel_nic {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct udp_tunnel_nic {
-}
-
+struct xdp_buff {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xdp_buff {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct xdp_metadata_ops {
-}
-
+struct xdp_metadata_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18108,12 +18506,9 @@ struct rtnl_link_stats64 {
     rx_otherhost_dropped: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct phy_link_topology {
-}
-
+struct phy_link_topology {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18129,7 +18524,6 @@ struct rtnl_hw_stats64 {
     multicast: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ifla_vf_guid {
@@ -18137,190 +18531,166 @@ struct ifla_vf_guid {
     guid: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_194 {
     rx_packets: u64,
-    __rx_packets: __SlateRecord_types_h_197,
+    __rx_packets: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_195 {
     tx_packets: u64,
-    __tx_packets: __SlateRecord_types_h_197,
+    __tx_packets: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_196 {
     rx_bytes: u64,
-    __rx_bytes: __SlateRecord_types_h_197,
+    __rx_bytes: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_197 {
     tx_bytes: u64,
-    __tx_bytes: __SlateRecord_types_h_197,
+    __tx_bytes: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_198 {
     rx_errors: u64,
-    __rx_errors: __SlateRecord_types_h_197,
+    __rx_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_199 {
     tx_errors: u64,
-    __tx_errors: __SlateRecord_types_h_197,
+    __tx_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_200 {
     rx_dropped: u64,
-    __rx_dropped: __SlateRecord_types_h_197,
+    __rx_dropped: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_201 {
     tx_dropped: u64,
-    __tx_dropped: __SlateRecord_types_h_197,
+    __tx_dropped: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_202 {
     multicast: u64,
-    __multicast: __SlateRecord_types_h_197,
+    __multicast: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_203 {
     collisions: u64,
-    __collisions: __SlateRecord_types_h_197,
+    __collisions: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_204 {
     rx_length_errors: u64,
-    __rx_length_errors: __SlateRecord_types_h_197,
+    __rx_length_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_205 {
     rx_over_errors: u64,
-    __rx_over_errors: __SlateRecord_types_h_197,
+    __rx_over_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_206 {
     rx_crc_errors: u64,
-    __rx_crc_errors: __SlateRecord_types_h_197,
+    __rx_crc_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_207 {
     rx_frame_errors: u64,
-    __rx_frame_errors: __SlateRecord_types_h_197,
+    __rx_frame_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_208 {
     rx_fifo_errors: u64,
-    __rx_fifo_errors: __SlateRecord_types_h_197,
+    __rx_fifo_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_209 {
     rx_missed_errors: u64,
-    __rx_missed_errors: __SlateRecord_types_h_197,
+    __rx_missed_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_210 {
     tx_aborted_errors: u64,
-    __tx_aborted_errors: __SlateRecord_types_h_197,
+    __tx_aborted_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_211 {
     tx_carrier_errors: u64,
-    __tx_carrier_errors: __SlateRecord_types_h_197,
+    __tx_carrier_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_212 {
     tx_fifo_errors: u64,
-    __tx_fifo_errors: __SlateRecord_types_h_197,
+    __tx_fifo_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_213 {
     tx_heartbeat_errors: u64,
-    __tx_heartbeat_errors: __SlateRecord_types_h_197,
+    __tx_heartbeat_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_214 {
     tx_window_errors: u64,
-    __tx_window_errors: __SlateRecord_types_h_197,
+    __tx_window_errors: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_215 {
     rx_compressed: u64,
-    __rx_compressed: __SlateRecord_types_h_197,
+    __rx_compressed: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_216 {
     tx_compressed: u64,
-    __tx_compressed: __SlateRecord_types_h_197,
+    __tx_compressed: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18334,7 +18704,6 @@ struct ifla_vf_stats {
     rx_dropped: u64,
     tx_dropped: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18351,7 +18720,6 @@ struct ifla_vf_info {
     trusted: u32,
     vlan_proto: u16,
 }
-
 
 // skb dropped
 // qdisc flags in net/sch_generic.h
@@ -18383,7 +18751,6 @@ struct net_device_stats {
     __slate_anon_22: __SlateRecord_netdevice_h_216,
 }
 
-
 #[repr(C, align(32))]
 #[derive(Clone, Copy)]
 struct net_device_core_stats {
@@ -18393,7 +18760,6 @@ struct net_device_core_stats {
     rx_otherhost_dropped: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netdev_hw_addr_list {
@@ -18402,7 +18768,6 @@ struct netdev_hw_addr_list {
     tree: rb_root,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hh_cache {
@@ -18410,7 +18775,6 @@ struct hh_cache {
     hh_lock: seqlock,
     hh_data: [u64; 12],
 }
-
 
 // Reserve HH_DATA_MOD byte-aligned hard_header_len, but at least that much.
 // Alternative is:
@@ -18430,14 +18794,12 @@ struct header_ops {
     parse_protocol: Option<unsafe extern "C" fn(*const sk_buff) -> u16>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct gro_list {
     list: list_head,
     count: i32,
 }
-
 
 // size of gro hash buckets, must be <= the number of bits in
 // gro_node::bitmask
@@ -18451,12 +18813,9 @@ struct gro_node {
     cached_napi_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct Qdisc {
-}
-
+struct Qdisc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18468,7 +18827,6 @@ struct napi_config {
     threaded: u8,
     napi_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18498,7 +18856,6 @@ struct napi_struct {
     config: *mut napi_config,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netdev_queue {
@@ -18509,7 +18866,7 @@ struct netdev_queue {
     kobj: kobject,
     groups: *mut *const attribute_group,
     tx_maxrate: u64,
-    trans_timeout: __SlateRecord_types_h_197,
+    trans_timeout: __SlateRecord_types_h_195,
     sb_dev: *mut net_device,
     dql: dql,
     _xmit_lock: spinlock,
@@ -18520,7 +18877,6 @@ struct netdev_queue {
     numa_node: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_835 {
@@ -18528,14 +18884,12 @@ union __SlateRecord_netdevice_h_835 {
     combined: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_netdevice_h_836 {
     count: u16,
     offset: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18546,7 +18900,6 @@ struct xps_map {
     queues: [u16; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct xps_dev_maps {
@@ -18555,7 +18908,6 @@ struct xps_dev_maps {
     num_tc: i16,
     attr_map: [*mut xps_map; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18567,7 +18919,6 @@ union __SlateRecord_netdevice_h_896 {
     mtk_wdma: __SlateRecord_netdevice_h_929,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_netdevice_h_897 {
@@ -18575,7 +18926,6 @@ struct __SlateRecord_netdevice_h_897 {
     proto: u16,
     h_dest: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18586,7 +18936,6 @@ struct __SlateRecord_netdevice_h_902 {
     inner_proto: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_904 {
@@ -18594,14 +18943,12 @@ union __SlateRecord_netdevice_h_904 {
     src_v6: in6_addr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_908 {
     dst_v4: in_addr,
     dst_v6: in6_addr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18611,14 +18958,12 @@ struct __SlateRecord_netdevice_h_915 {
     vlan_proto: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_netdevice_h_925 {
     port: i32,
     proto: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18630,13 +18975,11 @@ struct __SlateRecord_netdevice_h_929 {
     amsdu: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netdev_tc_txq {
     __slate_anon_0: __SlateRecord_netdevice_h_835,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18645,18 +18988,13 @@ struct __SlateRecord_netdevice_h_953 {
     proto: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xdp_dev_bulk_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xdp_dev_bulk_queue {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_xdp_link {
-}
-
+struct bpf_xdp_link {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18664,7 +19002,6 @@ struct netdev_phys_item_id {
     id: [u8; 32],
     id_len: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18674,7 +19011,6 @@ struct net_device_path {
     __slate_anon_2: __SlateRecord_netdevice_h_896,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_netdevice_h_1024 {
@@ -18682,7 +19018,6 @@ union __SlateRecord_netdevice_h_1024 {
     __slate_anon_1: __SlateRecord_netdevice_h_1032,
     xsk: __SlateRecord_netdevice_h_1036,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18692,13 +19027,11 @@ struct __SlateRecord_netdevice_h_1026 {
     extack: *mut netlink_ext_ack,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_netdevice_h_1032 {
     offmap: *mut bpf_offloaded_map,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18707,12 +19040,9 @@ struct __SlateRecord_netdevice_h_1036 {
     queue_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xsk_buff_pool {
-}
-
+struct xsk_buff_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18725,14 +19055,12 @@ struct net_device_path_ctx {
     ieee80211: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_xdp_entity {
     prog: *mut bpf_prog,
     link: *mut bpf_xdp_link,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18741,13 +19069,11 @@ union __SlateRecord_netdevice_h_2169 {
     priv_flags_fast: __SlateRecord_netdevice_h_2169_3,
 }
 
-
 #[repr(C, align(8))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_netdevice_h_2169_2 {
     __slate_bits_0: __slate_bits::__SlateBits1279U0,
 }
-
 
 #[repr(C, align(8))]
 #[derive(Clone, Copy)]
@@ -18755,12 +19081,9 @@ struct __SlateRecord_netdevice_h_2169_3 {
     __slate_bits_0: __slate_bits::__SlateBits1280U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_mprog_entry {
-}
-
+struct bpf_mprog_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18770,7 +19093,6 @@ union __SlateRecord_netdevice_h_2204 {
     dstats: *mut pcpu_dstats,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netdev_bpf {
@@ -18778,14 +19100,12 @@ struct netdev_bpf {
     __slate_anon_1: __SlateRecord_netdevice_h_1024,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_ifalias {
     rcuhead: callback_head,
     ifalias: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18879,18 +19199,13 @@ struct net_device_ops {
     ndo_hwtstamp_set: Option<unsafe extern "C" fn(*mut net_device, *mut kernel_hwtstamp_config, *mut netlink_ext_ack) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct inet6_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct inet6_dev {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct netdev_rx_queue {
-}
-
+struct netdev_rx_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18899,30 +19214,21 @@ struct __SlateRecord_netdevice_h_2264 {
     lower: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xsk_tx_metadata_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xsk_tx_metadata_ops {
-}
-
+struct ndisc_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ndisc_ops {
-}
-
+struct in_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct in_device {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct cpu_rmap {
-}
-
+struct cpu_rmap {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -18964,7 +19270,7 @@ struct net_device {
     gro_ipv4_max_size: u32,
     rx_handler: Option<unsafe extern "C" fn(*mut *mut sk_buff) -> u32>,
     rx_handler_data: *mut (),
-    nd_net: __SlateRecord_net_namespace_h_410,
+    nd_net: __SlateRecord_net_namespace_h_406,
     npinfo: *mut netpoll_info,
     tcx_ingress: *mut bpf_mprog_entry,
     __cacheline_group_end__net_device_read_rx: [u8; 0],
@@ -18999,8 +19305,8 @@ struct net_device {
     group: i32,
     stats: net_device_stats,
     core_stats: *mut net_device_core_stats,
-    carrier_up_count: __SlateRecord_types_h_190,
-    carrier_down_count: __SlateRecord_types_h_190,
+    carrier_up_count: __SlateRecord_types_h_188,
+    carrier_down_count: __SlateRecord_types_h_188,
     ethtool_ops: *const ethtool_ops,
     ndisc_ops: *const ndisc_ops,
     operstate: u32,
@@ -19113,80 +19419,65 @@ struct net_device {
     r#priv: [u8; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct netdev_stat_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct netdev_stat_ops {
-}
-
+struct netdev_queue_mgmt_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct netdev_queue_mgmt_ops {
-}
-
+struct devlink_port {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct devlink_port {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct dim_irq_moder {
-}
-
+struct dim_irq_moder {}
 
 // Default NAPI poll() weight
 // Device drivers are strongly advised to not use bigger value
 #[repr(C, align(32))]
 #[derive(Clone, Copy)]
 struct pcpu_sw_netstats {
-    rx_packets: __SlateRecord_u64_stats_sync_h_75,
-    rx_bytes: __SlateRecord_u64_stats_sync_h_75,
-    tx_packets: __SlateRecord_u64_stats_sync_h_75,
-    tx_bytes: __SlateRecord_u64_stats_sync_h_75,
+    rx_packets: __SlateRecord_u64_stats_sync_h_73,
+    rx_bytes: __SlateRecord_u64_stats_sync_h_73,
+    tx_packets: __SlateRecord_u64_stats_sync_h_73,
+    tx_bytes: __SlateRecord_u64_stats_sync_h_73,
     syncp: u64_stats_sync,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct pcpu_dstats {
-    rx_packets: __SlateRecord_u64_stats_sync_h_75,
-    rx_bytes: __SlateRecord_u64_stats_sync_h_75,
-    tx_packets: __SlateRecord_u64_stats_sync_h_75,
-    tx_bytes: __SlateRecord_u64_stats_sync_h_75,
-    rx_drops: __SlateRecord_u64_stats_sync_h_75,
-    tx_drops: __SlateRecord_u64_stats_sync_h_75,
+    rx_packets: __SlateRecord_u64_stats_sync_h_73,
+    rx_bytes: __SlateRecord_u64_stats_sync_h_73,
+    tx_packets: __SlateRecord_u64_stats_sync_h_73,
+    tx_bytes: __SlateRecord_u64_stats_sync_h_73,
+    rx_drops: __SlateRecord_u64_stats_sync_h_73,
+    tx_drops: __SlateRecord_u64_stats_sync_h_73,
     syncp: u64_stats_sync,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct pcpu_lstats {
-    packets: __SlateRecord_u64_stats_sync_h_75,
-    bytes: __SlateRecord_u64_stats_sync_h_75,
+    packets: __SlateRecord_u64_stats_sync_h_73,
+    bytes: __SlateRecord_u64_stats_sync_h_73,
     syncp: u64_stats_sync,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hotplug_slot {
-}
-
+struct hotplug_slot {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct numa_drop_counters {
-    drops0: __SlateRecord_types_h_190,
+    drops0: __SlateRecord_types_h_188,
     __slate_pad_1: [u8; 60],
-    drops1: __SlateRecord_types_h_190,
+    drops1: __SlateRecord_types_h_188,
 }
-
 
 // dev_addrs walker. Should be used only for read access. Call with
 // rcu_read_lock held.
@@ -19210,27 +19501,19 @@ struct numa_drop_counters {
 // Note: Avoid these macros in fast path, prefer per-cpu or per-queue counters.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pcie_bwctrl_data {
-}
-
+struct pcie_bwctrl_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pcie_link_state {
-}
-
+struct pcie_link_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pci_sriov {
-}
-
+struct pci_sriov {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcec_ea {
-}
-
+struct rcec_ea {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19245,7 +19528,6 @@ struct pci_device_id {
     override_only: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_pci_h_547 {
@@ -19253,12 +19535,9 @@ union __SlateRecord_pci_h_547 {
     physfn: *mut pci_dev,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gpio_desc {
-}
-
+struct gpio_desc {}
 
 // The PCI interface treats multi-function devices as independent
 // devices.  The slot/function address of each device is encoded
@@ -19281,7 +19560,6 @@ struct pci_slot {
     kobj: kobject,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pci_vpd {
@@ -19289,7 +19567,6 @@ struct pci_vpd {
     len: u32,
     cap: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19340,7 +19617,7 @@ struct pci_dev {
     driver_exclusive_resource: resource,
     __slate_bits_3: __slate_bits::__SlateBits328U3,
     dev_flags: u16,
-    enable_cnt: __SlateRecord_types_h_190,
+    enable_cnt: __SlateRecord_types_h_188,
     pcie_cap_lock: spinlock,
     saved_config_space: [u32; 16],
     saved_cap_space: hlist_head,
@@ -19365,7 +19642,6 @@ struct pci_dev {
     reset_methods: [u8; 8],
     wake: *mut gpio_desc,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19394,7 +19670,6 @@ struct pci_bus {
     __slate_bits_0: __slate_bits::__SlateBits595U0,
 }
 
-
 // Error values that may be returned by PCI functions
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19406,14 +19681,12 @@ struct pci_ops {
     write: Option<unsafe extern "C" fn(*mut pci_bus, u32, i32, i32, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pci_dynids {
     lock: spinlock,
     list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19426,7 +19699,6 @@ struct pci_error_handlers {
     resume: Option<unsafe extern "C" fn(*mut pci_dev)>,
     cor_error_detected: Option<unsafe extern "C" fn(*mut pci_dev)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19449,7 +19721,6 @@ struct pci_driver {
     driver_managed_dma: bool,
 }
 
-
 // Allow INTx interrupts
 // Allow MSI interrupts
 // Allow MSI-X interrupts
@@ -19459,7 +19730,6 @@ struct msix_entry {
     vector: u32,
     entry: u16,
 }
-
 
 // These helpers provide future and backwards compatibility
 // for accessing popular PCI BAR info
@@ -19472,7 +19742,6 @@ struct cyclecounter {
     shift: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptp_clock_h_119 {
@@ -19480,14 +19749,12 @@ union __SlateRecord_ptp_clock_h_119 {
     phase: ptp_clock_time,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptp_clock_h_136 {
     on: ptp_clock_time,
     rsv: [u32; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19499,7 +19766,6 @@ struct timecounter {
     frac: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hwtstamp_provider_desc {
@@ -19507,14 +19773,12 @@ struct hwtstamp_provider_desc {
     qualifier: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptp_clock_kernel_h_39 {
     extts: ptp_extts_request,
     perout: ptp_perout_request,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19524,7 +19788,6 @@ struct hwtstamp_provider {
     phydev: *mut phy_device,
     desc: hwtstamp_provider_desc,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19538,12 +19801,9 @@ struct kernel_hwtstamp_config {
     qualifier: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ptp_clock {
-}
-
+struct ptp_clock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19556,7 +19816,6 @@ struct cdev {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ptp_clock_time {
@@ -19564,7 +19823,6 @@ struct ptp_clock_time {
     nsec: u32,
     reserved: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19580,14 +19838,12 @@ union __SlateRecord_netlink_h_350 {
     validate: Option<unsafe extern "C" fn(*const nlattr, *mut netlink_ext_ack) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_netlink_h_381 {
     min: i16,
     max: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19596,7 +19852,6 @@ struct ptp_extts_request {
     flags: u32,
     rsv: [u32; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19607,7 +19862,6 @@ struct ptp_perout_request {
     flags: u32,
     __slate_anon_4: __SlateRecord_ptp_clock_h_136,
 }
-
 
 // Maximum allowed offset measurement samples.
 #[repr(C)]
@@ -19620,14 +19874,12 @@ struct ptp_pin_desc {
     rsv: [u32; 5],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ptp_clock_request {
     r#type: u32,
     __slate_anon_1: __SlateRecord_ptp_clock_kernel_h_39,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19637,14 +19889,12 @@ struct ptp_system_timestamp {
     clockid: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_neighbour_h_185 {
     free_node: list_head,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19678,7 +19928,6 @@ struct ptp_clock_info {
     perout_loopback: Option<unsafe extern "C" fn(*mut ptp_clock_info, u32, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dst_h_27 {
@@ -19686,18 +19935,13 @@ union __SlateRecord_dst_h_27 {
     dev_rcu: *mut net_device,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct uncached_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uncached_list {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lwtunnel_state {
-}
-
+struct lwtunnel_state {}
 
 // The rest seem to be more-or-less nonstandard. Check them!
 #[repr(C)]
@@ -19708,14 +19952,12 @@ struct pollfd {
     revents: i16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct poll_table_struct {
     _qproc: Option<unsafe extern "C" fn(*mut file, *mut wait_queue_head, *mut poll_table_struct)>,
     _key: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19724,14 +19966,12 @@ struct netlink_range_validation {
     max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netlink_range_validation_signed {
     min: i64,
     max: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19741,7 +19981,6 @@ struct nla_policy {
     len: u16,
     __slate_anon_3: __SlateRecord_netlink_h_350,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19753,14 +19992,12 @@ struct rtnl_newlink_params {
     data: *mut *mut nlattr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_sock_h_101_2 {
+union __SlateRecord_sock_h_84 {
     __slate_anon_0: slock_owned,
     combined: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19768,7 +20005,6 @@ struct slock_owned {
     owned: i32,
     slock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19803,11 +20039,10 @@ struct rtnl_link_ops {
     fill_linkxstats: Option<unsafe extern "C" fn(*mut sk_buff, *const net_device, *mut i32, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct neigh_parms {
-    net: __SlateRecord_net_namespace_h_410,
+    net: __SlateRecord_net_namespace_h_406,
     dev: *mut net_device,
     dev_tracker: __SlateRecord_net_trackers_h_9,
     list: list_head,
@@ -19823,14 +20058,12 @@ struct neigh_parms {
     data_state: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sock_h_157 {
     skc_addrpair: u64,
     __slate_anon_1: __SlateRecord_sock_h_159,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19839,14 +20072,12 @@ struct __SlateRecord_sock_h_159 {
     skc_rcv_saddr: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sock_h_164 {
     skc_hash: u32,
     skc_u16hashes: [u16; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19855,7 +20086,6 @@ union __SlateRecord_sock_h_169 {
     __slate_anon_1: __SlateRecord_sock_h_171,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sock_h_171 {
@@ -19863,14 +20093,12 @@ struct __SlateRecord_sock_h_171 {
     skc_num: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sock_h_185 {
     skc_bind_node: hlist_node,
     skc_portaddr_node: hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19880,14 +20108,12 @@ union __SlateRecord_sock_h_204 {
     skc_tw_dr: *mut inet_timewait_death_row,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sock_h_216 {
     skc_node: hlist_node,
     skc_nulls_node: hlist_nulls_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19897,7 +20123,6 @@ union __SlateRecord_sock_h_224 {
     skc_tw_rcv_nxt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sock_h_233 {
@@ -19906,22 +20131,18 @@ union __SlateRecord_sock_h_233 {
     skc_tw_snd_nxt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sk_filter {
-}
-
+struct sk_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sock_h_420 {
-    rmem_alloc: __SlateRecord_types_h_190,
+    rmem_alloc: __SlateRecord_types_h_188,
     len: i32,
     head: *mut sk_buff,
     tail: *mut sk_buff,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19930,14 +20151,12 @@ union __SlateRecord_sock_h_446 {
     sk_wq_raw: *mut socket_wq,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sock_h_487 {
     sk_send_head: *mut sk_buff,
     tcp_rtx_queue: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19947,7 +20166,6 @@ union __SlateRecord_sock_h_493 {
     mptcp_retransmit_timer: timer_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sock_h_557 {
@@ -19956,19 +20174,15 @@ union __SlateRecord_sock_h_557 {
     __slate_anon_2: __SlateRecord_sock_h_560,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sock_h_560 {
     __slate_bits_0: __slate_bits::__SlateBits1386U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock_reuseport {
-}
-
+struct sock_reuseport {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19976,7 +20190,6 @@ union __SlateRecord_sock_h_595 {
     sk_rcu: callback_head,
     sk_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19995,24 +20208,17 @@ struct neigh_statistics {
     table_fulls: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct timewait_sock_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct timewait_sock_ops {
-}
-
+struct raw_hashinfo {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct raw_hashinfo {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct smc_hashinfo {
-}
-
+struct smc_hashinfo {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20021,7 +20227,6 @@ union __SlateRecord_sock_h_1393 {
     raw_hash: *mut raw_hashinfo,
     smc_hash: *mut smc_hashinfo,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20038,7 +20243,7 @@ struct neighbour {
     arp_queue: sk_buff_head,
     timer: timer_list,
     used: u64,
-    probes: __SlateRecord_types_h_190,
+    probes: __SlateRecord_types_h_188,
     nud_state: u8,
     r#type: u8,
     dead: u8,
@@ -20058,7 +20263,6 @@ struct neighbour {
     primary_key: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct neigh_ops {
@@ -20069,12 +20273,11 @@ struct neigh_ops {
     connected_output: Option<unsafe extern "C" fn(*mut neighbour, *mut sk_buff) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pneigh_entry {
     next: *mut pneigh_entry,
-    net: __SlateRecord_net_namespace_h_410,
+    net: __SlateRecord_net_namespace_h_406,
     dev: *mut net_device,
     dev_tracker: __SlateRecord_net_trackers_h_9,
     __slate_anon_4: __SlateRecord_neighbour_h_185,
@@ -20084,7 +20287,6 @@ struct pneigh_entry {
     key: [u32; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct neigh_hash_table {
@@ -20093,7 +20295,6 @@ struct neigh_hash_table {
     hash_rnd: [u32; 4],
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20122,8 +20323,8 @@ struct neigh_table {
     managed_work: delayed_work,
     proxy_timer: timer_list,
     proxy_queue: sk_buff_head,
-    entries: __SlateRecord_types_h_190,
-    gc_entries: __SlateRecord_types_h_190,
+    entries: __SlateRecord_types_h_188,
+    gc_entries: __SlateRecord_types_h_188,
     gc_list: list_head,
     managed_list: list_head,
     lock: spinlock,
@@ -20133,7 +20334,6 @@ struct neigh_table {
     phash_lock: mutex,
     phash_buckets: *mut *mut pneigh_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20149,7 +20349,7 @@ struct dst_entry {
     obsolete: i16,
     header_len: u16,
     trailer_len: u16,
-    __rcuref: __SlateRecord_types_h_202,
+    __rcuref: __SlateRecord_types_h_200,
     __use: i32,
     lastuse: u64,
     callback_head: callback_head,
@@ -20161,7 +20361,6 @@ struct dst_entry {
     rt_uncached_list: *mut uncached_list,
     lwtstate: *mut lwtunnel_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20177,14 +20376,12 @@ struct fib_rule_hdr {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fib_rule_port_range {
     start: u16,
     end: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20197,14 +20394,12 @@ struct fib_notifier_ops {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fib_kuid_range {
-    start: __SlateRecord_uidgid_types_h_9,
-    end: __SlateRecord_uidgid_types_h_9,
+    start: __SlateRecord_uidgid_types_h_7,
+    end: __SlateRecord_uidgid_types_h_7,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20240,7 +20435,6 @@ struct fib_rule {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fib_lookup_arg {
@@ -20251,7 +20445,6 @@ struct fib_lookup_arg {
     table: u32,
     flags: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20281,14 +20474,12 @@ struct fib_rules_ops {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_sock_h_101 {
-    __slate_anon_0: __SlateRecord_sock_h_101_2,
+struct __SlateRecord_sock_h_83 {
+    __slate_anon_0: __SlateRecord_sock_h_84,
     wq: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20302,10 +20493,10 @@ struct sock_common {
     skc_bound_dev_if: i32,
     __slate_anon_11: __SlateRecord_sock_h_185,
     skc_prot: *mut proto,
-    skc_net: __SlateRecord_net_namespace_h_410,
+    skc_net: __SlateRecord_net_namespace_h_406,
     skc_v6_daddr: in6_addr,
     skc_v6_rcv_saddr: in6_addr,
-    skc_cookie: __SlateRecord_types_h_197,
+    skc_cookie: __SlateRecord_types_h_195,
     __slate_anon_17: __SlateRecord_sock_h_204,
     skc_dontcopy_begin: [i32; 0],
     __slate_anon_19: __SlateRecord_sock_h_216,
@@ -20317,13 +20508,12 @@ struct sock_common {
     __slate_anon_25: __SlateRecord_sock_h_233,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sock {
     __sk_common: sock_common,
     __cacheline_group_begin__sock_write_rx: [u8; 0],
-    sk_drops: __SlateRecord_types_h_190,
+    sk_drops: __SlateRecord_types_h_188,
     sk_peek_off: i32,
     sk_error_queue: sk_buff_head,
     sk_receive_queue: sk_buff_head,
@@ -20351,14 +20541,14 @@ struct sock {
     sk_policy: [*mut xfrm_policy; 2],
     __cacheline_group_end__sock_read_rxtx: [u8; 0],
     __cacheline_group_begin__sock_write_rxtx: [u8; 0],
-    sk_lock: __SlateRecord_sock_h_101,
+    sk_lock: __SlateRecord_sock_h_83,
     sk_reserved_mem: u32,
     sk_forward_alloc: i32,
     sk_tsflags: u32,
     __cacheline_group_end__sock_write_rxtx: [u8; 0],
     __cacheline_group_begin__sock_write_tx: [u8; 0],
     sk_write_pending: i32,
-    sk_omem_alloc: __SlateRecord_types_h_190,
+    sk_omem_alloc: __SlateRecord_types_h_188,
     sk_err_soft: i32,
     sk_wmem_queued: i32,
     sk_wmem_alloc: refcount_struct,
@@ -20368,8 +20558,8 @@ struct sock {
     sk_frag: page_frag,
     __slate_anon_45: __SlateRecord_sock_h_493,
     sk_pacing_rate: u64,
-    sk_zckey: __SlateRecord_types_h_190,
-    sk_tskey: __SlateRecord_types_h_190,
+    sk_zckey: __SlateRecord_types_h_188,
+    sk_tskey: __SlateRecord_types_h_188,
     sk_tx_queue_mapping_jiffies: u64,
     __cacheline_group_end__sock_write_tx: [u8; 0],
     __cacheline_group_begin__sock_read_tx: [u8; 0],
@@ -20379,7 +20569,7 @@ struct sock {
     sk_sndtimeo: i64,
     sk_priority: u32,
     sk_mark: u32,
-    sk_uid: __SlateRecord_uidgid_types_h_9,
+    sk_uid: __SlateRecord_uidgid_types_h_7,
     sk_protocol: u16,
     sk_type: u16,
     sk_dst_cache: *mut dst_entry,
@@ -20426,7 +20616,6 @@ struct sock {
     sk_user_frags: xarray,
 }
 
-
 // flag bits in sk_user_data
 //
 // - SK_USER_DATA_NOCOPY:      Pointer stored in sk_user_data might
@@ -20453,7 +20642,6 @@ struct proto_accept_arg {
     kern: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct proto {
@@ -20466,7 +20654,7 @@ struct proto {
     init: Option<unsafe extern "C" fn(*mut sock) -> i32>,
     destroy: Option<unsafe extern "C" fn(*mut sock)>,
     shutdown: Option<unsafe extern "C" fn(*mut sock, i32)>,
-    setsockopt: Option<unsafe extern "C" fn(*mut sock, i32, i32, __SlateRecord_sockptr_h_20, u32) -> i32>,
+    setsockopt: Option<unsafe extern "C" fn(*mut sock, i32, i32, __SlateRecord_sockptr_h_14, u32) -> i32>,
     getsockopt: Option<unsafe extern "C" fn(*mut sock, i32, i32, *mut u8, *mut i32) -> i32>,
     keepalive: Option<unsafe extern "C" fn(*mut sock, i32)>,
     compat_ioctl: Option<unsafe extern "C" fn(*mut sock, u32, u64) -> i32>,
@@ -20488,7 +20676,7 @@ struct proto {
     sock_is_readable: Option<unsafe extern "C" fn(*mut sock) -> bool>,
     enter_memory_pressure: Option<unsafe extern "C" fn(*mut sock)>,
     leave_memory_pressure: Option<unsafe extern "C" fn(*mut sock)>,
-    memory_allocated: *mut __SlateRecord_types_h_197,
+    memory_allocated: *mut __SlateRecord_types_h_195,
     per_cpu_fw_alloc: *mut i32,
     sockets_allocated: *mut percpu_counter,
     memory_pressure: *mut u64,
@@ -20515,7 +20703,6 @@ struct proto {
     diag_destroy: Option<unsafe extern "C" fn(*mut sock, i32) -> i32>,
 }
 
-
 // should be enough for the first time
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20523,7 +20710,6 @@ struct prot_inuse {
     all: i32,
     val: [i32; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20537,7 +20723,6 @@ struct request_sock_ops {
     destructor: Option<unsafe extern "C" fn(*mut request_sock)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct saved_syn {
@@ -20546,7 +20731,6 @@ struct saved_syn {
     tcp_hdrlen: u32,
     data: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20566,7 +20750,6 @@ struct request_sock {
     timeout: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_drvinfo {
@@ -20584,14 +20767,12 @@ struct ethtool_drvinfo {
     regdump_len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ethtool_h_1509 {
     rule_cnt: u32,
     rss_context: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20601,7 +20782,6 @@ struct ethtool_wolinfo {
     wolopts: u32,
     sopass: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20613,7 +20793,6 @@ struct ethtool_tunable {
     data: [*mut (); 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_regs {
@@ -20622,7 +20801,6 @@ struct ethtool_regs {
     len: u32,
     data: [u8; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20634,7 +20812,6 @@ struct ethtool_eeprom {
     data: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_modinfo {
@@ -20643,7 +20820,6 @@ struct ethtool_modinfo {
     eeprom_len: u32,
     reserved: [u32; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20673,7 +20849,6 @@ struct ethtool_coalesce {
     rate_sample_interval: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ethtool_h_138 {
@@ -20685,7 +20860,6 @@ union __SlateRecord_ethtool_h_138 {
     module: u32,
     __link_ext_substate: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20701,7 +20875,6 @@ struct ethtool_ringparam {
     tx_pending: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_channels {
@@ -20716,7 +20889,6 @@ struct ethtool_channels {
     combined_count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_pauseparam {
@@ -20726,7 +20898,6 @@ struct ethtool_pauseparam {
     tx_pause: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ethtool_h_275 {
@@ -20734,7 +20905,6 @@ struct __SlateRecord_ethtool_h_275 {
     advertising: [u64; 2],
     lp_advertising: [u64; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20746,7 +20916,6 @@ struct ethtool_test {
     data: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_stats {
@@ -20754,7 +20923,6 @@ struct ethtool_stats {
     n_stats: u32,
     data: [u64; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20766,14 +20934,12 @@ struct ethtool_tcpip4_spec {
     tos: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ethtool_h_445 {
     __slate_anon_0: __SlateRecord_ethtool_h_445_2,
     stats: __SlateRecord_ethtool_h_445_3,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20802,7 +20968,6 @@ struct __SlateRecord_ethtool_h_445_2 {
     FrameTooLongErrors: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ethtool_h_445_3 {
@@ -20830,7 +20995,6 @@ struct __SlateRecord_ethtool_h_445_3 {
     FrameTooLongErrors: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_ah_espip4_spec {
@@ -20840,7 +21004,6 @@ struct ethtool_ah_espip4_spec {
     tos: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ethtool_h_476 {
@@ -20848,20 +21011,17 @@ union __SlateRecord_ethtool_h_476 {
     stats: __SlateRecord_ethtool_h_476_3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ethtool_h_476_2 {
     SymbolErrorDuringCarrier: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ethtool_h_476_3 {
     SymbolErrorDuringCarrier: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20874,14 +21034,12 @@ struct ethtool_usrip4_spec {
     proto: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ethtool_h_509 {
     __slate_anon_0: __SlateRecord_ethtool_h_509_2,
     stats: __SlateRecord_ethtool_h_509_3,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20891,7 +21049,6 @@ struct __SlateRecord_ethtool_h_509_2 {
     UnsupportedOpcodesReceived: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ethtool_h_509_3 {
@@ -20899,7 +21056,6 @@ struct __SlateRecord_ethtool_h_509_3 {
     MACControlFramesReceived: u64,
     UnsupportedOpcodesReceived: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20911,14 +21067,12 @@ struct ethtool_tcpip6_spec {
     tclass: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ethtool_h_535 {
     __slate_anon_0: __SlateRecord_ethtool_h_535_2,
     stats: __SlateRecord_ethtool_h_535_3,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20928,7 +21082,6 @@ struct __SlateRecord_ethtool_h_535_2 {
     tx_pause_storm_events: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ethtool_h_535_3 {
@@ -20936,7 +21089,6 @@ struct __SlateRecord_ethtool_h_535_3 {
     rx_pause_frames: u64,
     tx_pause_storm_events: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20946,7 +21098,6 @@ struct ethtool_ah_espip6_spec {
     spi: u32,
     tclass: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20958,14 +21109,12 @@ struct ethtool_usrip6_spec {
     l4_proto: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_fec_hist_value {
     sum: u64,
     per_lane: [u64; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20986,14 +21135,12 @@ union ethtool_flow_union {
     hdata: [u8; 52],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_fec_stat {
     total: u64,
     lanes: [u64; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21004,7 +21151,6 @@ struct ethtool_flow_ext {
     vlan_tci: u16,
     data: [u32; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21018,14 +21164,12 @@ struct ethtool_rx_flow_spec {
     location: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ethtool_h_632 {
     __slate_anon_0: __SlateRecord_ethtool_h_632_2,
     stats: __SlateRecord_ethtool_h_632_3,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21038,7 +21182,6 @@ struct __SlateRecord_ethtool_h_632_2 {
     hist_tx: [u64; 11],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ethtool_h_632_3 {
@@ -21049,7 +21192,6 @@ struct __SlateRecord_ethtool_h_632_3 {
     hist: [u64; 11],
     hist_tx: [u64; 11],
 }
-
 
 // How rings are laid out when accessing virtual functions or
 // offloaded queues is device specific. To allow users to do flow
@@ -21072,14 +21214,12 @@ struct ethtool_rxnfc {
     rule_locs: [u32; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ethtool_h_662 {
     __slate_anon_0: __SlateRecord_ethtool_h_662_2,
     tx_stats: __SlateRecord_ethtool_h_662_3,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21090,7 +21230,6 @@ struct __SlateRecord_ethtool_h_662_2 {
     err: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ethtool_h_662_3 {
@@ -21100,7 +21239,6 @@ struct __SlateRecord_ethtool_h_662_3 {
     err: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_flash {
@@ -21108,7 +21246,6 @@ struct ethtool_flash {
     region: u32,
     data: [u8; 128],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21120,7 +21257,6 @@ struct ethtool_dump {
     data: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_fecparam {
@@ -21130,13 +21266,9 @@ struct ethtool_fecparam {
     reserved: u32,
 }
 
-
 // DEPRECATED macros. Please migrate to
 // ETHTOOL_GLINKSETTINGS/ETHTOOL_SLINKSETTINGS API. Please do NOT
 // define any new ADERTISE_* macro for bits > 31.
-// The forced speed, in units of 1Mb. All values 0 to INT_MAX are legal.
-// Update drivers/net/phy/phy.c:phy_speed_to_str() and
-// drivers/net/bonding/bond_3ad.c:__get_link_speed() when adding new values.
 // Duplex, half or full.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21158,7 +21290,6 @@ struct ethtool_link_settings {
     reserved: [u32; 7],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_ethtool_ringparam {
@@ -21173,7 +21304,6 @@ struct kernel_ethtool_ringparam {
     hds_thresh_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_link_ext_state_info {
@@ -21181,13 +21311,11 @@ struct ethtool_link_ext_state_info {
     __slate_anon_1: __SlateRecord_ethtool_h_138,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_link_ext_stats {
     link_down_events: u64,
 }
-
 
 #[repr(C, align(8))]
 #[derive(Clone, Copy)]
@@ -21203,7 +21331,6 @@ struct ethtool_rxfh_context {
     data: [u8; 0],
 }
 
-
 // declare a link mode bitmap
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21212,7 +21339,6 @@ struct ethtool_link_ksettings {
     link_modes: __SlateRecord_ethtool_h_275,
     lanes: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21226,7 +21352,6 @@ struct ethtool_keee {
     eee_enabled: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_ethtool_coalesce {
@@ -21239,14 +21364,12 @@ struct kernel_ethtool_coalesce {
     rx_cqe_nsecs: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_eth_mac_stats {
     src: u32,
     __slate_anon_1: __SlateRecord_ethtool_h_445,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21255,14 +21378,12 @@ struct ethtool_eth_phy_stats {
     __slate_anon_1: __SlateRecord_ethtool_h_476,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_eth_ctrl_stats {
     src: u32,
     __slate_anon_1: __SlateRecord_ethtool_h_509,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21271,7 +21392,6 @@ struct ethtool_pause_stats {
     __slate_anon_1: __SlateRecord_ethtool_h_535,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_pm_qos_h_109 {
@@ -21279,7 +21399,6 @@ union __SlateRecord_pm_qos_h_109 {
     flr: pm_qos_flags_request,
     freq: freq_qos_request,
 }
-
 
 // IEEE 802.3ck/df defines 16 bins for FEC histogram plus one more for
 // the end-of-list marker, total 17 items
@@ -21290,7 +21409,6 @@ struct ethtool_fec_hist_range {
     high: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_fec_hist {
@@ -21298,7 +21416,6 @@ struct ethtool_fec_hist {
     ranges: *const ethtool_fec_hist_range,
     ranges_buf: [ethtool_fec_hist_range; 17],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21308,14 +21425,12 @@ struct ethtool_fec_stats {
     corrected_bits: ethtool_fec_stat,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_rmon_hist_range {
     low: u16,
     high: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21324,13 +21439,11 @@ struct ethtool_rmon_stats {
     __slate_anon_1: __SlateRecord_ethtool_h_632,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_ts_stats {
     __slate_anon_0: __SlateRecord_ethtool_h_662,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21343,14 +21456,12 @@ struct ethtool_module_eeprom {
     data: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_module_power_mode_params {
     policy: u32,
     mode: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21366,7 +21477,6 @@ struct ethtool_mm_state {
     rx_min_frag_size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_mm_cfg {
@@ -21376,7 +21486,6 @@ struct ethtool_mm_cfg {
     pmac_enabled: bool,
     tx_min_frag_size: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21388,7 +21497,6 @@ struct ethtool_mm_stats {
     MACMergeFragCountTx: u64,
     MACMergeHoldCount: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21403,7 +21511,6 @@ struct ethtool_rxfh_param {
     input_xfrm: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_rxfh_fields {
@@ -21411,7 +21518,6 @@ struct ethtool_rxfh_fields {
     flow_type: u32,
     rss_context: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21425,7 +21531,6 @@ struct kernel_ethtool_ts_info {
     tx_types: u32,
     rx_filters: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21519,7 +21624,6 @@ struct ethtool_ops {
     get_mm_stats: Option<unsafe extern "C" fn(*mut net_device, *mut ethtool_mm_stats)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ethtool_netdev_state {
@@ -21528,7 +21632,6 @@ struct ethtool_netdev_state {
     rss_indir_user_size: u32,
     __slate_bits_0: __slate_bits::__SlateBits1199U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21541,7 +21644,6 @@ struct pm_qos_constraints {
     notifiers: *mut blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_hw_h_727 {
@@ -21550,14 +21652,12 @@ union __SlateRecord_hw_h_727 {
     ich8lan: e1000_dev_spec_ich8lan,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_qos_request {
     node: plist_node,
     qos: *mut pm_qos_constraints,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21566,7 +21666,6 @@ struct pm_qos_flags_request {
     flags: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_qos_flags {
@@ -21574,14 +21673,12 @@ struct pm_qos_flags {
     effective_flags: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_e1000_h_135 {
     __slate_anon_0: __SlateRecord_e1000_h_137,
     __slate_anon_1: __SlateRecord_e1000_h_146,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21594,14 +21691,12 @@ struct __SlateRecord_e1000_h_137 {
     mapped_as_page: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_e1000_h_146 {
     ps_pages: *mut e1000_ps_page,
     page: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21612,7 +21707,6 @@ struct freq_constraints {
     max_freq_notifiers: blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct freq_qos_request {
@@ -21621,7 +21715,6 @@ struct freq_qos_request {
     qos: *mut freq_constraints,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_qos_request {
@@ -21629,7 +21722,6 @@ struct dev_pm_qos_request {
     data: __SlateRecord_pm_qos_h_109,
     dev: *mut device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21646,7 +21738,6 @@ struct ich8_hsfsts {
     // bit 15 Flash Config Lock-Down
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_qos {
@@ -21659,7 +21750,6 @@ struct dev_pm_qos {
     flags_req: *mut dev_pm_qos_request,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ich8_hsflctl {
@@ -21671,8 +21761,6 @@ struct ich8_hsflctl {
     // 15:10 Reserved
 }
 
-
-// Wildcat Point PCH
 // Number of packet split data buffers (not including the header buffer)
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21742,7 +21830,6 @@ struct e1000_hw_stats {
     icrxoc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ich8_pr {
@@ -21755,12 +21842,82 @@ struct ich8_pr {
     // 31 Write Protection Enable
 }
 
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const e1000_ich8lan: u32 = 6;
+
+const e1000_ich9lan: u32 = 7;
+
+const e1000_ich10lan: u32 = 8;
+
+const e1000_pchlan: u32 = 9;
+
+const e1000_pch2lan: u32 = 10;
+
+const e1000_pch_lpt: u32 = 11;
+
+const e1000_pch_spt: u32 = 12;
+
+const e1000_pch_cnp: u32 = 13;
+
+const e1000_pch_tgp: u32 = 14;
+
+const e1000_pch_adp: u32 = 15;
+
+const e1000_pch_mtp: u32 = 16;
+
+const e1000_pch_lnp: u32 = 17;
+
+const e1000_pch_ptp: u32 = 18;
+
+const e1000_pch_nvp: u32 = 19;
+
+const e1000_media_type_copper: u32 = 1;
+
+const e1000_nvm_flash_sw: u32 = 4;
+
+const e1000_phy_unknown: u32 = 0;
+
+const e1000_phy_igp_3: u32 = 6;
+
+const e1000_phy_ife: u32 = 7;
+
+const e1000_phy_bm: u32 = 8;
+
+const e1000_phy_82578: u32 = 9;
+
+const e1000_phy_82577: u32 = 10;
+
+const e1000_phy_82579: u32 = 11;
+
+const e1000_phy_i217: u32 = 12;
+
+const e1000_bus_width_unknown: u32 = 0;
+
+const e1000_bus_width_pcie_x1: u32 = 1;
+
+const e1000_fc_rx_pause: u32 = 1;
+
+const e1000_fc_full: u32 = 3;
+
+const e1000_fc_default: u32 = 255;
+
+const e1000_smart_speed_on: u32 = 1;
+
+const e1000_smart_speed_off: u32 = 2;
+
+const e1000_ulp_state_unknown: u32 = 0;
+
+const e1000_ulp_state_off: u32 = 1;
+
+const e1000_ulp_state_on: u32 = 2;
+
+const __E1000_ACCESS_SHARED_RESOURCE: u32 = 2;
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -21891,66 +22048,17 @@ mod __slate_bits {
         #[bits(6, access = na)]
         pub __slate_pad_2: u8,
     }
-    #[bitfields::bitfield([u8; 5], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1279U0 {
-        #[bits(32)]
-        pub priv_flags: u64,
-        #[bits(1)]
-        pub lltx: u64,
-        #[bits(2)]
-        pub netmem_tx: u64,
-        #[bits(5, access = na)]
-        pub __slate_pad_3: u8,
+        pub bytes: [u8; 5],
     }
-    #[bitfields::bitfield([u8; 5], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1280U0 {
-        #[bits(32)]
-        pub priv_flags: u64,
-        #[bits(1)]
-        pub lltx: u64,
-        #[bits(2)]
-        pub netmem_tx: u64,
-        #[bits(5, access = na)]
-        pub __slate_pad_3: u8,
+        pub bytes: [u8; 5],
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits587U0 {
-        #[bits(1)]
-        pub jited: u32,
-        #[bits(1)]
-        pub jit_requested: u32,
-        #[bits(1)]
-        pub jit_required: u32,
-        #[bits(1)]
-        pub gpl_compatible: u32,
-        #[bits(1)]
-        pub cb_access: u32,
-        #[bits(1)]
-        pub dst_needed: u32,
-        #[bits(1)]
-        pub blinding_requested: u32,
-        #[bits(1)]
-        pub blinded: u32,
-        #[bits(1)]
-        pub is_func: u32,
-        #[bits(1)]
-        pub kprobe_override: u32,
-        #[bits(1)]
-        pub has_callchain_buf: u32,
-        #[bits(1)]
-        pub enforce_expected_attach_type: u32,
-        #[bits(1)]
-        pub call_get_stack: u32,
-        #[bits(1)]
-        pub call_get_func_ip: u32,
-        #[bits(1)]
-        pub call_session_cookie: u32,
-        #[bits(1)]
-        pub tstamp_type_access: u32,
-        #[bits(1)]
-        pub sleepable: u32,
-        #[bits(7, access = na)]
-        pub __slate_pad_17: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits992U0 {
@@ -22171,50 +22279,9 @@ mod __slate_bits {
         #[bits(1)]
         pub ooo_okay: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits926U1 {
-        #[bits(2)]
-        pub tstamp_type: u8,
-        #[bits(1)]
-        pub tc_at_ingress: u8,
-        #[bits(1)]
-        pub tc_skip_classify: u8,
-        #[bits(1)]
-        pub remcsum_offload: u8,
-        #[bits(1)]
-        pub csum_complete_sw: u8,
-        #[bits(2)]
-        pub csum_level: u8,
-        #[bits(1)]
-        pub inner_protocol_type: u8,
-        #[bits(1)]
-        pub l4_hash: u8,
-        #[bits(1)]
-        pub sw_hash: u8,
-        #[bits(1)]
-        pub wifi_acked_valid: u8,
-        #[bits(1)]
-        pub wifi_acked: u8,
-        #[bits(1)]
-        pub no_fcs: u8,
-        #[bits(1)]
-        pub encapsulation: u8,
-        #[bits(1)]
-        pub encap_hdr_csum: u8,
-        #[bits(1)]
-        pub csum_valid: u8,
-        #[bits(2)]
-        pub ndisc_nodetype: u8,
-        #[bits(1)]
-        pub redirected: u8,
-        #[bits(1)]
-        pub nf_skip_egress: u8,
-        #[bits(1)]
-        pub slow_gro: u8,
-        #[bits(1)]
-        pub unreadable: u8,
-        #[bits(1, access = na)]
-        pub __slate_pad_20: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits926U2 {
@@ -22236,50 +22303,9 @@ mod __slate_bits {
         #[bits(1)]
         pub ooo_okay: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits934U1 {
-        #[bits(2)]
-        pub tstamp_type: u8,
-        #[bits(1)]
-        pub tc_at_ingress: u8,
-        #[bits(1)]
-        pub tc_skip_classify: u8,
-        #[bits(1)]
-        pub remcsum_offload: u8,
-        #[bits(1)]
-        pub csum_complete_sw: u8,
-        #[bits(2)]
-        pub csum_level: u8,
-        #[bits(1)]
-        pub inner_protocol_type: u8,
-        #[bits(1)]
-        pub l4_hash: u8,
-        #[bits(1)]
-        pub sw_hash: u8,
-        #[bits(1)]
-        pub wifi_acked_valid: u8,
-        #[bits(1)]
-        pub wifi_acked: u8,
-        #[bits(1)]
-        pub no_fcs: u8,
-        #[bits(1)]
-        pub encapsulation: u8,
-        #[bits(1)]
-        pub encap_hdr_csum: u8,
-        #[bits(1)]
-        pub csum_valid: u8,
-        #[bits(2)]
-        pub ndisc_nodetype: u8,
-        #[bits(1)]
-        pub redirected: u8,
-        #[bits(1)]
-        pub nf_skip_egress: u8,
-        #[bits(1)]
-        pub slow_gro: u8,
-        #[bits(1)]
-        pub unreadable: u8,
-        #[bits(1, access = na)]
-        pub __slate_pad_20: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits934U2 {
@@ -22372,30 +22398,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits121U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits127U0 {
@@ -22419,18 +22424,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits126U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits520U0 {
@@ -22464,46 +22460,9 @@ mod __slate_bits {
         #[bits(5, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits328U1 {
-        #[bits(5)]
-        pub pme_support: u32,
-        #[bits(1)]
-        pub pme_poll: u32,
-        #[bits(1)]
-        pub pinned: u32,
-        #[bits(1)]
-        pub config_rrs_sv: u32,
-        #[bits(1)]
-        pub imm_ready: u32,
-        #[bits(1)]
-        pub d1_support: u32,
-        #[bits(1)]
-        pub d2_support: u32,
-        #[bits(1)]
-        pub no_d1d2: u32,
-        #[bits(1)]
-        pub no_d3cold: u32,
-        #[bits(1)]
-        pub bridge_d3: u32,
-        #[bits(1)]
-        pub d3cold_allowed: u32,
-        #[bits(1)]
-        pub mmio_always_on: u32,
-        #[bits(1)]
-        pub wakeup_prepared: u32,
-        #[bits(1)]
-        pub skip_bus_pm: u32,
-        #[bits(1)]
-        pub ignore_hotplug: u32,
-        #[bits(1)]
-        pub hotplug_user_indicators: u32,
-        #[bits(1)]
-        pub clear_retrain_link: u32,
-        #[bits(1)]
-        pub no_bw_notif: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_18: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits328U2 {
@@ -22520,94 +22479,9 @@ mod __slate_bits {
         #[bits(1, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 6], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits328U3 {
-        #[bits(1)]
-        pub transparent: u32,
-        #[bits(1)]
-        pub io_window: u32,
-        #[bits(1)]
-        pub pref_window: u32,
-        #[bits(1)]
-        pub pref_64_window: u32,
-        #[bits(1)]
-        pub multifunction: u32,
-        #[bits(1)]
-        pub is_busmaster: u32,
-        #[bits(1)]
-        pub no_msi: u32,
-        #[bits(1)]
-        pub block_cfg_access: u32,
-        #[bits(1)]
-        pub broken_parity_status: u32,
-        #[bits(2)]
-        pub irq_reroute_variant: u32,
-        #[bits(1)]
-        pub msi_enabled: u32,
-        #[bits(1)]
-        pub msix_enabled: u32,
-        #[bits(1)]
-        pub ari_enabled: u32,
-        #[bits(1)]
-        pub ats_enabled: u32,
-        #[bits(1)]
-        pub pasid_enabled: u32,
-        #[bits(1)]
-        pub pri_enabled: u32,
-        #[bits(1)]
-        pub tph_enabled: u32,
-        #[bits(1)]
-        pub fm_enabled: u32,
-        #[bits(1)]
-        pub is_managed: u32,
-        #[bits(1)]
-        pub is_msi_managed: u32,
-        #[bits(1)]
-        pub needs_freset: u32,
-        #[bits(1)]
-        pub state_saved: u32,
-        #[bits(1)]
-        pub is_physfn: u32,
-        #[bits(1)]
-        pub is_virtfn: u32,
-        #[bits(1)]
-        pub is_hotplug_bridge: u32,
-        #[bits(1)]
-        pub is_pciehp: u32,
-        #[bits(1)]
-        pub shpc_managed: u32,
-        #[bits(1)]
-        pub is_thunderbolt: u32,
-        #[bits(1)]
-        pub is_cxl: u32,
-        #[bits(1)]
-        pub untrusted: u32,
-        #[bits(1)]
-        pub external_facing: u32,
-        #[bits(1)]
-        pub broken_intx_masking: u32,
-        #[bits(1)]
-        pub io_window_1k: u32,
-        #[bits(1)]
-        pub irq_managed: u32,
-        #[bits(1)]
-        pub non_compliant_bars: u32,
-        #[bits(1)]
-        pub is_probed: u32,
-        #[bits(1)]
-        pub link_active_reporting: u32,
-        #[bits(1)]
-        pub no_vf_scan: u32,
-        #[bits(1)]
-        pub no_command_memory: u32,
-        #[bits(1)]
-        pub rom_bar_overlap: u32,
-        #[bits(1)]
-        pub rom_attr_enabled: u32,
-        #[bits(1)]
-        pub non_mappable_bars: u32,
-        #[bits(5, access = na)]
-        pub __slate_pad_42: u8,
+        pub bytes: [u8; 6],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits328U4 {
@@ -22667,13 +22541,867 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits1279U0 {
+    const fn __get_priv_flags(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 0, 32) as u64
+    }
+    const fn __set_priv_flags(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_lltx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 32, 1) as u64
+    }
+    const fn __set_lltx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_netmem_tx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 33, 2) as u64
+    }
+    const fn __set_netmem_tx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 33, 2, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1280U0 {
+    const fn __get_priv_flags(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 0, 32) as u64
+    }
+    const fn __set_priv_flags(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_lltx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 32, 1) as u64
+    }
+    const fn __set_lltx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_netmem_tx(&self) -> u64 {
+        bitint::load_bits(&self.bytes, 33, 2) as u64
+    }
+    const fn __set_netmem_tx(&mut self, value: u64) {
+        bitint::store_bits(&mut self.bytes, 33, 2, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits587U0 {
+    const fn __get_jited(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_jited(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_jit_requested(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_jit_requested(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_jit_required(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_jit_required(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_gpl_compatible(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 1) as u32
+    }
+    const fn __set_gpl_compatible(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_cb_access(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 1) as u32
+    }
+    const fn __set_cb_access(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_dst_needed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_dst_needed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_blinding_requested(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_blinding_requested(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_blinded(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_blinded(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_is_func(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_is_func(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_kprobe_override(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_kprobe_override(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_has_callchain_buf(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 1) as u32
+    }
+    const fn __set_has_callchain_buf(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_enforce_expected_attach_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_enforce_expected_attach_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_call_get_stack(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_call_get_stack(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_call_get_func_ip(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_call_get_func_ip(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_call_session_cookie(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_call_session_cookie(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_tstamp_type_access(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_tstamp_type_access(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_sleepable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_sleepable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits926U1 {
+    const fn __get_tstamp_type(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 2) as u8
+    }
+    const fn __set_tstamp_type(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 2, value as u128)
+    }
+    const fn __get_tc_at_ingress(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 2, 1) as u8
+    }
+    const fn __set_tc_at_ingress(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_tc_skip_classify(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 3, 1) as u8
+    }
+    const fn __set_tc_skip_classify(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_remcsum_offload(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 1) as u8
+    }
+    const fn __set_remcsum_offload(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_csum_complete_sw(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 5, 1) as u8
+    }
+    const fn __set_csum_complete_sw(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_csum_level(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 6, 2) as u8
+    }
+    const fn __set_csum_level(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_inner_protocol_type(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 1) as u8
+    }
+    const fn __set_inner_protocol_type(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_l4_hash(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 9, 1) as u8
+    }
+    const fn __set_l4_hash(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_sw_hash(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 10, 1) as u8
+    }
+    const fn __set_sw_hash(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_wifi_acked_valid(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 11, 1) as u8
+    }
+    const fn __set_wifi_acked_valid(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_wifi_acked(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 12, 1) as u8
+    }
+    const fn __set_wifi_acked(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_no_fcs(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 13, 1) as u8
+    }
+    const fn __set_no_fcs(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_encapsulation(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 14, 1) as u8
+    }
+    const fn __set_encapsulation(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_encap_hdr_csum(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 15, 1) as u8
+    }
+    const fn __set_encap_hdr_csum(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_csum_valid(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 16, 1) as u8
+    }
+    const fn __set_csum_valid(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_ndisc_nodetype(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 17, 2) as u8
+    }
+    const fn __set_ndisc_nodetype(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 17, 2, value as u128)
+    }
+    const fn __get_redirected(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 19, 1) as u8
+    }
+    const fn __set_redirected(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_nf_skip_egress(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 20, 1) as u8
+    }
+    const fn __set_nf_skip_egress(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_slow_gro(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 21, 1) as u8
+    }
+    const fn __set_slow_gro(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_unreadable(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 22, 1) as u8
+    }
+    const fn __set_unreadable(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits934U1 {
+    const fn __get_tstamp_type(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 2) as u8
+    }
+    const fn __set_tstamp_type(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 2, value as u128)
+    }
+    const fn __get_tc_at_ingress(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 2, 1) as u8
+    }
+    const fn __set_tc_at_ingress(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_tc_skip_classify(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 3, 1) as u8
+    }
+    const fn __set_tc_skip_classify(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_remcsum_offload(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 1) as u8
+    }
+    const fn __set_remcsum_offload(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_csum_complete_sw(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 5, 1) as u8
+    }
+    const fn __set_csum_complete_sw(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_csum_level(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 6, 2) as u8
+    }
+    const fn __set_csum_level(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 6, 2, value as u128)
+    }
+    const fn __get_inner_protocol_type(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 1) as u8
+    }
+    const fn __set_inner_protocol_type(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_l4_hash(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 9, 1) as u8
+    }
+    const fn __set_l4_hash(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_sw_hash(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 10, 1) as u8
+    }
+    const fn __set_sw_hash(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_wifi_acked_valid(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 11, 1) as u8
+    }
+    const fn __set_wifi_acked_valid(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_wifi_acked(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 12, 1) as u8
+    }
+    const fn __set_wifi_acked(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_no_fcs(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 13, 1) as u8
+    }
+    const fn __set_no_fcs(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_encapsulation(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 14, 1) as u8
+    }
+    const fn __set_encapsulation(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_encap_hdr_csum(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 15, 1) as u8
+    }
+    const fn __set_encap_hdr_csum(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_csum_valid(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 16, 1) as u8
+    }
+    const fn __set_csum_valid(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_ndisc_nodetype(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 17, 2) as u8
+    }
+    const fn __set_ndisc_nodetype(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 17, 2, value as u128)
+    }
+    const fn __get_redirected(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 19, 1) as u8
+    }
+    const fn __set_redirected(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_nf_skip_egress(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 20, 1) as u8
+    }
+    const fn __set_nf_skip_egress(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_slow_gro(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 21, 1) as u8
+    }
+    const fn __set_slow_gro(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_unreadable(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 22, 1) as u8
+    }
+    const fn __set_unreadable(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits121U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits126U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits328U1 {
+    const fn __get_pme_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 5) as u32
+    }
+    const fn __set_pme_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 5, value as u128)
+    }
+    const fn __get_pme_poll(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_pme_poll(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_pinned(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_pinned(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_config_rrs_sv(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_config_rrs_sv(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_imm_ready(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_imm_ready(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_d1_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_d1_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_d2_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 1) as u32
+    }
+    const fn __set_d2_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_no_d1d2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_no_d1d2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_no_d3cold(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_no_d3cold(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_bridge_d3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_bridge_d3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_d3cold_allowed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_d3cold_allowed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_mmio_always_on(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_mmio_always_on(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_wakeup_prepared(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_wakeup_prepared(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_skip_bus_pm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 17, 1) as u32
+    }
+    const fn __set_skip_bus_pm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_ignore_hotplug(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 18, 1) as u32
+    }
+    const fn __set_ignore_hotplug(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_hotplug_user_indicators(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 19, 1) as u32
+    }
+    const fn __set_hotplug_user_indicators(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_clear_retrain_link(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 1) as u32
+    }
+    const fn __set_clear_retrain_link(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_no_bw_notif(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 21, 1) as u32
+    }
+    const fn __set_no_bw_notif(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits328U3 {
+    const fn __get_transparent(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_transparent(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_io_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_io_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_pref_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_pref_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_pref_64_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 1) as u32
+    }
+    const fn __set_pref_64_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_multifunction(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 1) as u32
+    }
+    const fn __set_multifunction(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_is_busmaster(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_is_busmaster(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_no_msi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_no_msi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_block_cfg_access(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_block_cfg_access(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_broken_parity_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_broken_parity_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_irq_reroute_variant(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 2) as u32
+    }
+    const fn __set_irq_reroute_variant(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 2, value as u128)
+    }
+    const fn __get_msi_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_msi_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_msix_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_msix_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_ari_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_ari_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_ats_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_ats_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_pasid_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_pasid_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_pri_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_pri_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_tph_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 17, 1) as u32
+    }
+    const fn __set_tph_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_fm_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 18, 1) as u32
+    }
+    const fn __set_fm_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_is_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 19, 1) as u32
+    }
+    const fn __set_is_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_is_msi_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 1) as u32
+    }
+    const fn __set_is_msi_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_needs_freset(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 21, 1) as u32
+    }
+    const fn __set_needs_freset(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_state_saved(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 22, 1) as u32
+    }
+    const fn __set_state_saved(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_is_physfn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 23, 1) as u32
+    }
+    const fn __set_is_physfn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_is_virtfn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 24, 1) as u32
+    }
+    const fn __set_is_virtfn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 24, 1, value as u128)
+    }
+    const fn __get_is_hotplug_bridge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 25, 1) as u32
+    }
+    const fn __set_is_hotplug_bridge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 25, 1, value as u128)
+    }
+    const fn __get_is_pciehp(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 26, 1) as u32
+    }
+    const fn __set_is_pciehp(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 26, 1, value as u128)
+    }
+    const fn __get_shpc_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 27, 1) as u32
+    }
+    const fn __set_shpc_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 27, 1, value as u128)
+    }
+    const fn __get_is_thunderbolt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 28, 1) as u32
+    }
+    const fn __set_is_thunderbolt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 28, 1, value as u128)
+    }
+    const fn __get_is_cxl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 29, 1) as u32
+    }
+    const fn __set_is_cxl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 29, 1, value as u128)
+    }
+    const fn __get_untrusted(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 30, 1) as u32
+    }
+    const fn __set_untrusted(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 30, 1, value as u128)
+    }
+    const fn __get_external_facing(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 31, 1) as u32
+    }
+    const fn __set_external_facing(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 31, 1, value as u128)
+    }
+    const fn __get_broken_intx_masking(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 1) as u32
+    }
+    const fn __set_broken_intx_masking(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_io_window_1k(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 33, 1) as u32
+    }
+    const fn __set_io_window_1k(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 33, 1, value as u128)
+    }
+    const fn __get_irq_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 34, 1) as u32
+    }
+    const fn __set_irq_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 34, 1, value as u128)
+    }
+    const fn __get_non_compliant_bars(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 35, 1) as u32
+    }
+    const fn __set_non_compliant_bars(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 35, 1, value as u128)
+    }
+    const fn __get_is_probed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 36, 1) as u32
+    }
+    const fn __set_is_probed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 36, 1, value as u128)
+    }
+    const fn __get_link_active_reporting(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 37, 1) as u32
+    }
+    const fn __set_link_active_reporting(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 37, 1, value as u128)
+    }
+    const fn __get_no_vf_scan(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 38, 1) as u32
+    }
+    const fn __set_no_vf_scan(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 38, 1, value as u128)
+    }
+    const fn __get_no_command_memory(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 39, 1) as u32
+    }
+    const fn __set_no_command_memory(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 39, 1, value as u128)
+    }
+    const fn __get_rom_bar_overlap(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 1) as u32
+    }
+    const fn __set_rom_bar_overlap(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 1, value as u128)
+    }
+    const fn __get_rom_attr_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 41, 1) as u32
+    }
+    const fn __set_rom_attr_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 41, 1, value as u128)
+    }
+    const fn __get_non_mappable_bars(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 42, 1) as u32
+    }
+    const fn __set_non_mappable_bars(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 42, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e1000_phy_stats {
     idle_errors: u32,
     receive_errors: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22687,7 +23415,6 @@ struct e1000_host_mng_dhcp_cookie {
     reserved3: u8,
     checksum: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22717,6 +23444,33 @@ struct e1000_mac_operations {
     rar_get_count: Option<unsafe extern "C" fn(*mut e1000_hw) -> u32>,
 }
 
+impl e1000_mac_operations {
+    const ZERO: Self = Self {
+        id_led_init: None,
+        blink_led: None,
+        check_mng_mode: None,
+        check_for_link: None,
+        cleanup_led: None,
+        clear_hw_cntrs: None,
+        clear_vfta: None,
+        get_bus_info: None,
+        set_lan_id: None,
+        get_link_up_info: None,
+        led_on: None,
+        led_off: None,
+        update_mc_addr_list: None,
+        reset_hw: None,
+        init_hw: None,
+        setup_link: None,
+        setup_physical_interface: None,
+        setup_led: None,
+        write_vfta: None,
+        config_collision_dist: None,
+        rar_set: None,
+        read_mac_addr: None,
+        rar_get_count: None,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22745,6 +23499,32 @@ struct e1000_phy_operations {
     power_down: Option<unsafe extern "C" fn(*mut e1000_hw)>,
 }
 
+impl e1000_phy_operations {
+    const ZERO: Self = Self {
+        acquire: None,
+        cfg_on_link_up: None,
+        check_polarity: None,
+        check_reset_block: None,
+        commit: None,
+        force_speed_duplex: None,
+        get_cfg_done: None,
+        get_cable_length: None,
+        get_info: None,
+        set_page: None,
+        read_reg: None,
+        read_reg_locked: None,
+        read_reg_page: None,
+        release: None,
+        reset: None,
+        set_d0_lplu_state: None,
+        set_d3_lplu_state: None,
+        write_reg: None,
+        write_reg_locked: None,
+        write_reg_page: None,
+        power_up: None,
+        power_down: None,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22758,7 +23538,6 @@ struct e1000_nvm_operations {
     validate: Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>,
     write: Option<unsafe extern "C" fn(*mut e1000_hw, u16, u16, *mut u16) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22795,7 +23574,6 @@ struct e1000_mac_info {
     serdes_link_state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e1000_phy_info {
@@ -22827,7 +23605,6 @@ struct e1000_phy_info {
     retry_enabled: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e1000_nvm_info {
@@ -22843,14 +23620,12 @@ struct e1000_nvm_info {
     page_size: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e1000_bus_info {
     width: u32,
     func: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22865,7 +23640,6 @@ struct e1000_fc_info {
     requested_mode: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e1000_dev_spec_82571 {
@@ -22873,13 +23647,11 @@ struct e1000_dev_spec_82571 {
     smb_counter: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e1000_dev_spec_80003es2lan {
     mdic_wa_enable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22887,7 +23659,6 @@ struct e1000_shadow_ram {
     value: u16,
     modified: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22899,7 +23670,6 @@ struct e1000_dev_spec_ich8lan {
     eee_lp_ability: u16,
     ulp_state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22916,14 +23686,12 @@ struct e1000_hw {
     dev_spec: __SlateRecord_hw_h_727,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e1000_ps_page {
     page: *mut page,
     dma: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22932,7 +23700,6 @@ struct e1000_buffer {
     skb: *mut sk_buff,
     __slate_anon_2: __SlateRecord_e1000_h_135,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -22955,7 +23722,6 @@ struct e1000_ring {
     rx_skb_top: *mut sk_buff,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e1000_phy_regs {
@@ -22968,7 +23734,6 @@ struct e1000_phy_regs {
     stat1000: u16,
     estatus: u16,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -23080,7 +23845,6 @@ struct e1000_adapter {
     eee_advert: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e1000_info {
@@ -23095,43 +23859,47 @@ struct e1000_info {
     nvm_ops: *const e1000_nvm_operations,
 }
 
-
 // hardware capability, feature, and workaround flags
 // reserved BIT(4)
 fn e1000_phy_hw_reset(hw: *mut e1000_hw) -> i32 {
-unsafe { unsafe { (*hw).phy.ops.reset }.unwrap()(hw) }
+    unsafe { (*hw).phy.ops.reset.unwrap()(hw) }
 }
 
 fn e1e_rphy(hw: *mut e1000_hw, offset: u32, data: *mut u16) -> i32 {
-unsafe { unsafe { (*hw).phy.ops.read_reg }.unwrap()(hw, offset, data) }
+    unsafe { (*hw).phy.ops.read_reg.unwrap()(hw, offset, data) }
 }
 
 fn e1e_rphy_locked(hw: *mut e1000_hw, offset: u32, data: *mut u16) -> i32 {
-unsafe { unsafe { (*hw).phy.ops.read_reg_locked }.unwrap()(hw, offset, data) }
+    unsafe { (*hw).phy.ops.read_reg_locked.unwrap()(hw, offset, data) }
 }
 
 fn e1e_wphy(hw: *mut e1000_hw, offset: u32, data: u16) -> i32 {
-unsafe { unsafe { (*hw).phy.ops.write_reg }.unwrap()(hw, offset, data) }
+    unsafe { (*hw).phy.ops.write_reg.unwrap()(hw, offset, data) }
 }
 
 fn e1e_wphy_locked(hw: *mut e1000_hw, offset: u32, data: u16) -> i32 {
-unsafe { unsafe { (*hw).phy.ops.write_reg_locked }.unwrap()(hw, offset, data) }
+    unsafe { (*hw).phy.ops.write_reg_locked.unwrap()(hw, offset, data) }
 }
 
 fn e1000e_update_nvm_checksum(hw: *mut e1000_hw) -> i32 {
-unsafe { unsafe { (*hw).nvm.ops.update }.unwrap()(hw) }
+    unsafe { (*hw).nvm.ops.update.unwrap()(hw) }
 }
 
 fn e1000_read_nvm(hw: *mut e1000_hw, offset: u16, words: u16, data: *mut u16) -> i32 {
-unsafe { unsafe { (*hw).nvm.ops.read }.unwrap()(hw, offset, words, data) }
+    unsafe { (*hw).nvm.ops.read.unwrap()(hw, offset, words, data) }
 }
 
 fn e1000_write_nvm(hw: *mut e1000_hw, offset: u16, words: u16, data: *mut u16) -> i32 {
-unsafe { unsafe { (*hw).nvm.ops.write }.unwrap()(hw, offset, words, data) }
+    unsafe { (*hw).nvm.ops.write.unwrap()(hw, offset, words, data) }
 }
 
 fn __er32(hw: *mut e1000_hw, reg: u64) -> u32 {
-readl(((unsafe { ((*hw).hw_addr as *const u8).wrapping_offset(reg as isize) }) as *mut ()) as *const ())
+    readl(
+        unsafe {
+            (((*hw).hw_addr as *const u8).wrapping_offset(reg as isize) as *mut ())
+                as *const ()
+        },
+    )
 }
 
 // 82562G 10/100 Network Connection
@@ -23179,6 +23947,11 @@ union ich8_hws_flash_status {
     regval: u16,
 }
 
+impl ich8_hws_flash_status {
+    const ZERO: Self = Self {
+        regval: 0u16,
+    };
+}
 
 /// ICH GbE Flash Hardware Sequencing Flash control Register bit breakdown
 ///
@@ -23190,6 +23963,11 @@ union ich8_hws_flash_ctrl {
     regval: u16,
 }
 
+impl ich8_hws_flash_ctrl {
+    const ZERO: Self = Self {
+        regval: 0u16,
+    };
+}
 
 // ICH Flash Region Access Permissions
 /// ICH Flash Protected Region
@@ -23200,21 +23978,46 @@ union ich8_flash_protected_range {
     regval: u32,
 }
 
+impl ich8_flash_protected_range {
+    const ZERO: Self = Self {
+        regval: 0u32,
+    };
+}
 
 fn __er16flash(hw: *mut e1000_hw, reg: u64) -> u16 {
-readw(((unsafe { ((*hw).flash_address as *const u8).wrapping_offset(reg as isize) }) as *mut ()) as *const ())
+    readw(
+        unsafe {
+            (((*hw).flash_address as *const u8).wrapping_offset(reg as isize) as *mut ())
+                as *const ()
+        },
+    )
 }
 
 fn __er32flash(hw: *mut e1000_hw, reg: u64) -> u32 {
-readl(((unsafe { ((*hw).flash_address as *const u8).wrapping_offset(reg as isize) }) as *mut ()) as *const ())
+    readl(
+        unsafe {
+            (((*hw).flash_address as *const u8).wrapping_offset(reg as isize) as *mut ())
+                as *const ()
+        },
+    )
 }
 
 fn __ew16flash(hw: *mut e1000_hw, reg: u64, val: u16) {
-writew(val, (unsafe { ((*hw).flash_address as *const u8).wrapping_offset(reg as isize) }) as *mut ());
+    writew(
+        val,
+        unsafe {
+            ((*hw).flash_address as *const u8).wrapping_offset(reg as isize) as *mut ()
+        },
+    );
 }
 
 fn __ew32flash(hw: *mut e1000_hw, reg: u64, val: u32) {
-writel(val, (unsafe { ((*hw).flash_address as *const u8).wrapping_offset(reg as isize) }) as *mut ());
+    writel(
+        val,
+        unsafe {
+            ((*hw).flash_address as *const u8).wrapping_offset(reg as isize) as *mut ()
+        },
+    );
 }
 
 /// e1000_phy_is_accessible_pchlan - Check if able to access PHY registers
@@ -23225,88 +24028,81 @@ writel(val, (unsafe { ((*hw).flash_address as *const u8).wrapping_offset(reg as 
 /// otherwise assume the read PHY ID is correct if it is valid.
 ///
 /// Assumes the sw/fw/hw semaphore is already acquired.
-fn e1000_phy_is_accessible_pchlan(hw: *mut e1000_hw) -> bool {
-let mut mac_reg: u32 = unsafe { core::mem::zeroed() };
-let mut retry_count: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u16 = core::ptr::addr_of_mut!(retry_count) as *mut u16;
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-let mut phy_id: u32 = unsafe { core::mem::zeroed() };
-let mut phy_reg: u16 = unsafe { core::mem::zeroed() };
-unsafe {
-phy_reg = 0;
-phy_id = 0;
-ret_val = 0;
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-mac_reg = 0;
-*__slate_slot_9 = 0;
-'__join_13: {
-loop {
-if (*__slate_slot_9 as i32) < 2 {
-ret_val = e1e_rphy_locked(hw, 2u32, core::ptr::addr_of_mut!(phy_reg));
-if !(ret_val != 0 || (phy_reg as i32) == 65535) {
-phy_id = ((phy_reg as i32) << 16i32) as u32;
-ret_val = e1e_rphy_locked(hw, 3u32, core::ptr::addr_of_mut!(phy_reg));
-if ret_val != 0 || (phy_reg as i32) == 65535 {
-phy_id = 0;
-} else {
-break;
-}
-}
-*__slate_slot_9 = (*__slate_slot_9 as i32).wrapping_add(1) as u16;
-} else {
-break '__join_13;
-}
-}
-phy_id |= ((phy_reg as i32) as u32) & 4294967280;
-}
-'__join_3: {
-if (*hw).phy.id != 0 {
-if (*hw).phy.id == phy_id {
-break '__join_3;
-}
-} else {
-if phy_id != 0 {
-(*hw).phy.id = phy_id;
-(*hw).phy.revision = ((phy_reg as i32) as u32) & !4294967280;
-break '__join_3;
-}
-}
-// In case the PHY needs to be in mdio slow mode,
-// set slow mode and try to get the PHY id again.
-if ((*hw).mac.r#type as u32) < 11 {
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-ret_val = e1000_set_mdio_slow_mode_hv(hw);
-if ret_val == 0 {
-ret_val = e1000e_get_phy_id(hw);
-}
-unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-}
-if ret_val != 0 {
-return false;
-}
-}
-if ((*hw).mac.r#type as u32) >= 11 {
-// Only unforce SMBus if ME is not active
-if __er32(hw, 23380u64) & 32768 == 0 {
-// Switching PHY interface always returns MDI error
-// so disable retry mechanism to avoid wasting time
-e1000e_disable_phy_retry(hw);
-// Unforce SMBus mode in PHY
-e1e_rphy_locked(hw, PHY_REG!(769i32, 23i32) as u32, core::ptr::addr_of_mut!(phy_reg));
-let __v2: u16 = ((phy_reg as i32) & !1) as u16;
-phy_reg = __v2;
-e1e_wphy_locked(hw, PHY_REG!(769i32, 23i32) as u32, phy_reg);
-e1000e_enable_phy_retry(hw);
-// Unforce SMBus mode in MAC
-mac_reg = __er32(hw, 24u64);
-let __v0: u32 = mac_reg & 4294965247u32;
-mac_reg = __v0;
-__ew32(hw, 24u64, mac_reg);
-}
-}
-return true;
-}
+fn e1000_phy_is_accessible_pchlan(mut hw: *mut e1000_hw) -> bool {
+    let mut phy_reg: u16 = 0;
+    let mut phy_id: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut retry_count: u16 = 0;
+    let mut mac_reg: u32 = 0;
+    retry_count = 0;
+    while (retry_count as i32) < 2 {
+        ret_val = e1e_rphy_locked(
+            hw,
+            MII_PHYSID1 as u32,
+            core::ptr::addr_of_mut!(phy_reg),
+        );
+        if !(ret_val != 0 || (phy_reg as i32) == 0xffff) {
+            phy_id = ((phy_reg as i32) << 16i32) as u32;
+            ret_val = e1e_rphy_locked(
+                hw,
+                MII_PHYSID2 as u32,
+                core::ptr::addr_of_mut!(phy_reg),
+            );
+            if ret_val != 0 || (phy_reg as i32) == 0xffff {
+                phy_id = 0;
+            } else {
+                phy_id |= ((phy_reg as u32) & PHY_REVISION_MASK) as u32;
+                break;
+            }
+        }
+        retry_count = (retry_count as i32).wrapping_add(1) as u16;
+    }
+    '__slate_break_1: {
+        if (unsafe { (*hw).phy.id }) != 0 {
+            if (unsafe { (*hw).phy.id }) == phy_id {
+                break '__slate_break_1;
+            }
+        } else {
+            if phy_id != 0 {
+                unsafe {
+                    (*hw).phy.id = phy_id;
+                    (*hw).phy.revision = ((phy_reg as u32) & !PHY_REVISION_MASK) as u32;
+                }
+                break '__slate_break_1;
+            }
+        }
+        // In case the PHY needs to be in mdio slow mode,
+        // set slow mode and try to get the PHY id again.
+        if (unsafe { (*hw).mac.r#type }) < e1000_pch_lpt {
+            unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+            ret_val = e1000_set_mdio_slow_mode_hv(hw);
+            if ret_val == 0 {
+                ret_val = unsafe { e1000e_get_phy_id(hw) };
+            }
+            unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+        }
+        if ret_val != 0 {
+            return false;
+        }
+    }
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_lpt {
+        // Only unforce SMBus if ME is not active
+        if er32__4!(hw) & (E1000_ICH_FWSM_FW_VALID as u32) == 0 {
+            // Switching PHY interface always returns MDI error
+            // so disable retry mechanism to avoid wasting time
+            unsafe { e1000e_disable_phy_retry(hw) };
+            // Unforce SMBus mode in PHY
+            e1e_rphy_locked(hw, CV_SMB_CTRL!() as u32, core::ptr::addr_of_mut!(phy_reg));
+            phy_reg = ((phy_reg as i32) & !CV_SMB_CTRL_FORCE_SMBUS) as u16;
+            e1e_wphy_locked(hw, CV_SMB_CTRL!() as u32, phy_reg);
+            unsafe { e1000e_enable_phy_retry(hw) };
+            // Unforce SMBus mode in MAC
+            mac_reg = er32__3!(hw);
+            mac_reg &= !E1000_CTRL_EXT_FORCE_SMBUS as u32;
+            ew32__2!(mac_reg, hw);
+        }
+    }
+    true
 }
 
 /// e1000_toggle_lanphypc_pch_lpt - toggle the LANPHYPC pin value
@@ -23314,45 +24110,42 @@ return true;
 ///
 /// Toggling the LANPHYPC pin value fully power-cycles the PHY and is
 /// used to reset the PHY to a quiescent state when necessary.
-fn e1000_toggle_lanphypc_pch_lpt(hw: *mut e1000_hw) {
-let mut mac_reg: u32 = 0;
-// Set Phy Config Counter to 50msec
-mac_reg = __er32(hw, 60u64);
-let __v1: u32 = mac_reg & 4093640703u32;
-mac_reg = __v1;
-mac_reg |= 134217728;
-unsafe { __ew32(hw, 60u64, mac_reg) };
-// Toggle LANPHYPC Value bit
-mac_reg = __er32(hw, 0u64);
-mac_reg |= 65536;
-let __v7: u32 = mac_reg & 4294836223u32;
-mac_reg = __v7;
-unsafe { __ew32(hw, 0u64, mac_reg) };
-e1e_flush!(hw);
-usleep_range(10u64, 20u64);
-let __v9: u32 = mac_reg & 4294901759u32;
-mac_reg = __v9;
-unsafe { __ew32(hw, 0u64, mac_reg) };
-e1e_flush!(hw);
-if ((unsafe { (*hw).mac.r#type }) as u32) < 11 {
-unsafe { msleep(50u32) };
-} else {
-let mut count: u16 = 20;
-loop {
-usleep_range(5000u64, 6000u64);
-let __v11: bool = if __er32(hw, 24u64) & 4 == 0 {
-let __v12: u16 = count;
-count = (__v12 as i32).wrapping_sub(1) as u16;
-__v12 != 0
-} else {
-false
-};
-if !__v11 {
-break;
-}
-}
-unsafe { msleep(30u32) };
-}
+fn e1000_toggle_lanphypc_pch_lpt(mut hw: *mut e1000_hw) {
+    let mut mac_reg: u32 = 0;
+    // Set Phy Config Counter to 50msec
+    mac_reg = er32__85!(hw);
+    mac_reg &= !E1000_FEXTNVM3_PHY_CFG_COUNTER_MASK as u32;
+    mac_reg |= E1000_FEXTNVM3_PHY_CFG_COUNTER_50MSEC as u32;
+    ew32__61!(mac_reg, hw);
+    // Toggle LANPHYPC Value bit
+    mac_reg = er32!(hw);
+    mac_reg |= E1000_CTRL_LANPHYPC_OVERRIDE as u32;
+    mac_reg &= !E1000_CTRL_LANPHYPC_VALUE as u32;
+    ew32!(mac_reg, hw);
+    e1e_flush!(hw);
+    usleep_range(10u64, 20u64);
+    mac_reg &= !E1000_CTRL_LANPHYPC_OVERRIDE as u32;
+    ew32!(mac_reg, hw);
+    e1e_flush!(hw);
+    if (unsafe { (*hw).mac.r#type }) < e1000_pch_lpt {
+        unsafe { msleep(50u32) };
+    } else {
+        let mut count: u16 = 20;
+        loop {
+            usleep_range(5000u64, 6000u64);
+            let __v1: bool = if er32__3!(hw) & (E1000_CTRL_EXT_LPCD as u32) == 0 {
+                let __v2: u16 = count;
+                count = (__v2 as i32).wrapping_sub(1) as u16;
+                __v2 != 0
+            } else {
+                false
+            };
+            if !__v1 {
+                break;
+            }
+        }
+        unsafe { msleep(30u32) };
+    }
 }
 
 /// e1000_reconfigure_k1_params - reconfigure Kumeran K1 parameters.
@@ -23363,36 +24156,38 @@ unsafe { msleep(30u32) };
 ///
 /// Context: PHY semaphore must be held by caller.
 /// Return: 0 on success, negative on failure
-fn e1000_reconfigure_k1_params(hw: *mut e1000_hw) -> i32 {
-let mut phy_timeout: u16 = 0;
-let mut fextnvm12: u32 = 0;
-let mut ret_val: i32 = 0;
-if ((unsafe { (*hw).mac.r#type }) as u32) < 16 {
-if ((unsafe { (*(*hw).adapter).flags2 }) as u64) & BIT!(16i32) != 0 {
-return e1000_configure_k1_ich8lan(hw, false);
-}
-return 0;
-}
-// Change Kumeran K1 power down state from P0s to P1
-fextnvm12 = __er32(hw, 23488u64);
-let __v1: u32 = fextnvm12 & 4282384383u32;
-fextnvm12 = __v1;
-fextnvm12 |= 8388608;
-unsafe { __ew32(hw, 23488u64, fextnvm12) };
-// Wait for the interface the settle
-usleep_range(1000u64, 1100u64);
-if ((unsafe { (*(*hw).adapter).flags2 }) as u64) & BIT!(16i32) != 0 {
-return e1000_configure_k1_ich8lan(hw, false);
-}
-// Change K1 exit timeout
-ret_val = e1e_rphy_locked(hw, PHY_REG!(770i32, 21i32) as u32, core::ptr::addr_of_mut!(phy_timeout));
-if ret_val != 0 {
-return ret_val;
-}
-let __v5: u16 = ((phy_timeout as i32) & !4032) as u16;
-phy_timeout = __v5;
-phy_timeout = ((phy_timeout as i32) | 3840) as u16;
-e1e_wphy_locked(hw, PHY_REG!(770i32, 21i32) as u32, phy_timeout)
+fn e1000_reconfigure_k1_params(mut hw: *mut e1000_hw) -> i32 {
+    let mut phy_timeout: u16 = 0;
+    let mut fextnvm12: u32 = 0;
+    let mut ret_val: i32 = 0;
+    if (unsafe { (*hw).mac.r#type }) < e1000_pch_mtp {
+        if (unsafe { (*(*hw).adapter).flags2 as u64 }) & FLAG2_DISABLE_K1!() != 0 {
+            return e1000_configure_k1_ich8lan(hw, false);
+        }
+        return 0;
+    }
+    // Change Kumeran K1 power down state from P0s to P1
+    fextnvm12 = er32__49!(hw);
+    fextnvm12 &= !E1000_FEXTNVM12_PHYPD_CTRL_MASK as u32;
+    fextnvm12 |= E1000_FEXTNVM12_PHYPD_CTRL_P1 as u32;
+    ew32__44!(fextnvm12, hw);
+    // Wait for the interface the settle
+    usleep_range(1000u64, 1100u64);
+    if (unsafe { (*(*hw).adapter).flags2 as u64 }) & FLAG2_DISABLE_K1!() != 0 {
+        return e1000_configure_k1_ich8lan(hw, false);
+    }
+    // Change K1 exit timeout
+    ret_val = e1e_rphy_locked(
+        hw,
+        I217_PHY_TIMEOUTS_REG!() as u32,
+        core::ptr::addr_of_mut!(phy_timeout),
+    );
+    if ret_val != 0 {
+        return ret_val;
+    }
+    phy_timeout = ((phy_timeout as i32) & !I217_PHY_TIMEOUTS_K1_EXIT_TO_MASK) as u16;
+    phy_timeout = ((phy_timeout as i32) | 0xf00) as u16;
+    e1e_wphy_locked(hw, I217_PHY_TIMEOUTS_REG!() as u32, phy_timeout)
 }
 
 /// e1000_init_phy_workarounds_pchlan - PHY initialization workarounds
@@ -23400,168 +24195,238 @@ e1e_wphy_locked(hw, PHY_REG!(770i32, 21i32) as u32, phy_timeout)
 ///
 /// Workarounds/flow necessary for PHY initialization during driver load
 /// and resume paths.
-fn e1000_init_phy_workarounds_pchlan(hw: *mut e1000_hw) -> i32 {
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-let mut fwsm: u32 = unsafe { core::mem::zeroed() };
-let mut mac_reg: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u32 = core::ptr::addr_of_mut!(mac_reg) as *mut u32;
-let mut adapter: *mut e1000_adapter = unsafe { core::mem::zeroed() };
-unsafe {
-adapter = (*hw).adapter;
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-fwsm = __er32(hw, 23380u64);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// Gate automatic PHY configuration by hardware on managed and
-// non-managed 82579 and newer adapters.
-e1000_gate_hw_phy_config_ich8lan(hw, true);
-// It is not possible to be certain of the current state of ULP
-// so forcibly disable it.
-(*hw).dev_spec.ich8lan.ulp_state = 0;
-*__slate_slot_4 = e1000_disable_ulp_lpt_lp(hw, true);
-if *__slate_slot_4 != 0 {
-netdev_warn((*adapter).netdev as *const net_device, c"Failed to disable ULP\n".as_ptr() as *const u8);
-}
-*__slate_slot_4 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_4 == 0 {
-'__join_12: {
-'__join_19: {
-'__join_21: {
-'__join_23: {
-// There is no guarantee that the PHY is accessible at this time
-// so disable retry mechanism to avoid wasting time
-e1000e_disable_phy_retry(hw);
-// The MAC-PHY interconnect may be in SMBus mode.  If the PHY is
-// inaccessible and resetting the PHY is not blocked, toggle the
-// LANPHYPC Value bit to force the interconnect to PCIe mode.
-let __t0: u32 = (*hw).mac.r#type as u32;
-if __t0 != 16 {
-if __t0 != 17 {
-if __t0 != 18 {
-if __t0 != 19 {
-if __t0 == 11 {
-break '__join_23;
-} else {
-if __t0 == 12 {
-break '__join_23;
-} else {
-if __t0 == 13 {
-break '__join_23;
-} else {
-if __t0 == 14 {
-break '__join_23;
-} else {
-if __t0 == 15 {
-break '__join_23;
-} else {
-if __t0 == 10 {
-break '__join_21;
-} else {
-if __t0 == 9 {
-break '__join_19;
-} else {
-break '__join_12;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-if e1000_reconfigure_k1_params(hw) != 0 {
-}
-// At this point the PHY might be inaccessible so don't
-// propagate the failure
-}
-if e1000_phy_is_accessible_pchlan(hw) {
-break '__join_12;
-} else {
-// Before toggling LANPHYPC, see if PHY is accessible by
-// forcing MAC to SMBus mode first.
-*__slate_slot_6 = __er32(hw, 24u64);
-*__slate_slot_6 |= 2048;
-__ew32(hw, 24u64, *__slate_slot_6);
-// Wait 50 milliseconds for MAC to finish any retries
-// that it might be trying to perform from previous
-// attempts to acknowledge any phy read requests.
-msleep(50u32);
-}
-}
-if e1000_phy_is_accessible_pchlan(hw) {
-break '__join_12;
-}
-}
-if !(((*hw).mac.r#type as u32) == 9 && fwsm & 32768 != 0) {
-if unsafe { (*hw).phy.ops.check_reset_block }.unwrap()(hw) != 0 {
-*__slate_slot_4 = 2i32.wrapping_neg();
-} else {
-// Toggle LANPHYPC Value bit
-e1000_toggle_lanphypc_pch_lpt(hw);
-if ((*hw).mac.r#type as u32) >= 11 {
-if !e1000_phy_is_accessible_pchlan(hw) {
-// Toggling LANPHYPC brings the PHY out of SMBus mode
-// so ensure that the MAC is also out of SMBus mode
-*__slate_slot_6 = __er32(hw, 24u64);
-let __v0: u32 = *__slate_slot_6 & 4294965247u32;
-*__slate_slot_6 = __v0;
-__ew32(hw, 24u64, *__slate_slot_6);
-if !e1000_phy_is_accessible_pchlan(hw) {
-*__slate_slot_4 = 2i32.wrapping_neg();
-}
-}
-}
-}
-}
-}
-e1000e_enable_phy_retry(hw);
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-if *__slate_slot_4 == 0 {
-// Check to see if able to reset PHY.  Print error if not
-if unsafe { (*hw).phy.ops.check_reset_block }.unwrap()(hw) != 0 {
-netdev_err((*adapter).netdev as *const net_device, c"Reset blocked by ME\n".as_ptr() as *const u8);
-} else {
-// Reset the PHY before any access to it.  Doing so, ensures
-// that the PHY is in a known good state before we read/write
-// PHY registers.  The generic reset is sufficient here,
-// because we haven't determined the PHY type yet.
-*__slate_slot_4 = e1000e_phy_hw_reset_generic(hw);
-if *__slate_slot_4 == 0 {
-// On a successful reset, possibly need to wait for the PHY
-// to quiesce to an accessible state before returning control
-// to the calling function.  If the PHY does not quiesce, then
-// return E1000E_BLK_PHY_RESET, as this is the condition that
-//  the PHY is in.
-*__slate_slot_4 = unsafe { (*hw).phy.ops.check_reset_block }.unwrap()(hw);
-if *__slate_slot_4 != 0 {
-netdev_err((*adapter).netdev as *const net_device, c"ME blocked access to PHY after reset\n".as_ptr() as *const u8);
-} else {
-if ((*hw).mac.r#type as u32) >= 16 {
-*__slate_slot_4 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_4 != 0 {
-netdev_err((*adapter).netdev as *const net_device, c"Failed to reconfigure K1 parameters\n".as_ptr() as *const u8);
-} else {
-*__slate_slot_4 = e1000_reconfigure_k1_params(hw);
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-}
-}
-}
-}
-}
-}
-}
-if ((*hw).mac.r#type as u32) == 10 && fwsm & 32768 == 0 {
-usleep_range(10000u64, 11000u64);
-e1000_gate_hw_phy_config_ich8lan(hw, false);
-}
-// Ungate automatic PHY configuration on non-managed 82579
-return *__slate_slot_4;
-}
+fn e1000_init_phy_workarounds_pchlan(mut hw: *mut e1000_hw) -> i32 {
+    let mut adapter: *mut e1000_adapter = unsafe { (*hw).adapter };
+    let mut mac_reg: u32 = 0;
+    let fwsm: u32 = er32__4!(hw);
+    let mut ret_val: i32 = 0;
+    // Gate automatic PHY configuration by hardware on managed and
+    // non-managed 82579 and newer adapters.
+    e1000_gate_hw_phy_config_ich8lan(hw, true);
+    // It is not possible to be certain of the current state of ULP
+    // so forcibly disable it.
+    unsafe {
+        (*hw).dev_spec.ich8lan.ulp_state = e1000_ulp_state_unknown;
+    }
+    ret_val = e1000_disable_ulp_lpt_lp(hw, true);
+    if ret_val != 0 {
+        e_warn!(c"Failed to disable ULP\n".as_ptr() as *mut u8, adapter);
+    }
+    ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+    if ret_val != 0 {
+        e_dbg!(c"Failed to initialize PHY flow\n".as_ptr() as *mut u8, hw);
+    } else {
+        // There is no guarantee that the PHY is accessible at this time
+        // so disable retry mechanism to avoid wasting time
+        unsafe { e1000e_disable_phy_retry(hw) };
+        // The MAC-PHY interconnect may be in SMBus mode.  If the PHY is
+        // inaccessible and resetting the PHY is not blocked, toggle the
+        // LANPHYPC Value bit to force the interconnect to PCIe mode.
+        match unsafe { (*hw).mac.r#type } {
+            e1000_pch_mtp | e1000_pch_lnp | e1000_pch_ptp | e1000_pch_nvp => {
+                if e1000_reconfigure_k1_params(hw) != 0 {
+                    e_dbg!(
+                        c"Failed to reconfigure K1 parameters\n".as_ptr() as *mut u8,
+                        hw
+                    );
+                }
+                // At this point the PHY might be inaccessible so don't
+                // propagate the failure
+                if !e1000_phy_is_accessible_pchlan(hw) {
+                    // Before toggling LANPHYPC, see if PHY is accessible by
+                    // forcing MAC to SMBus mode first.
+                    mac_reg = er32__3!(hw);
+                    mac_reg |= E1000_CTRL_EXT_FORCE_SMBUS as u32;
+                    ew32__2!(mac_reg, hw);
+                    // Wait 50 milliseconds for MAC to finish any retries
+                    // that it might be trying to perform from previous
+                    // attempts to acknowledge any phy read requests.
+                    unsafe { msleep(50u32) };
+                    if !e1000_phy_is_accessible_pchlan(hw) {
+                        if !((unsafe { (*hw).mac.r#type }) == e1000_pchlan
+                            && fwsm & (E1000_ICH_FWSM_FW_VALID as u32) != 0) {
+                            if (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) })
+                                != 0 {
+                                e_dbg!(
+                                    c"Required LANPHYPC toggle blocked by ME\n".as_ptr()
+                                        as *mut u8,
+                                    hw
+                                );
+                                ret_val = E1000_ERR_PHY.wrapping_neg();
+                            } else {
+                                // Toggle LANPHYPC Value bit
+                                e1000_toggle_lanphypc_pch_lpt(hw);
+                                if (unsafe { (*hw).mac.r#type }) >= e1000_pch_lpt {
+                                    if !e1000_phy_is_accessible_pchlan(hw) {
+                                        // Toggling LANPHYPC brings the PHY out of SMBus mode
+                                        // so ensure that the MAC is also out of SMBus mode
+                                        mac_reg = er32__3!(hw);
+                                        mac_reg &= !E1000_CTRL_EXT_FORCE_SMBUS as u32;
+                                        ew32__2!(mac_reg, hw);
+                                        if !e1000_phy_is_accessible_pchlan(hw) {
+                                            ret_val = E1000_ERR_PHY.wrapping_neg();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            e1000_pch_lpt | e1000_pch_spt | e1000_pch_cnp | e1000_pch_tgp
+                | e1000_pch_adp => {
+                if !e1000_phy_is_accessible_pchlan(hw) {
+                    // Before toggling LANPHYPC, see if PHY is accessible by
+                    // forcing MAC to SMBus mode first.
+                    mac_reg = er32__3!(hw);
+                    mac_reg |= E1000_CTRL_EXT_FORCE_SMBUS as u32;
+                    ew32__2!(mac_reg, hw);
+                    // Wait 50 milliseconds for MAC to finish any retries
+                    // that it might be trying to perform from previous
+                    // attempts to acknowledge any phy read requests.
+                    unsafe { msleep(50u32) };
+                    if !e1000_phy_is_accessible_pchlan(hw) {
+                        if !((unsafe { (*hw).mac.r#type }) == e1000_pchlan
+                            && fwsm & (E1000_ICH_FWSM_FW_VALID as u32) != 0) {
+                            if (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) })
+                                != 0 {
+                                e_dbg!(
+                                    c"Required LANPHYPC toggle blocked by ME\n".as_ptr()
+                                        as *mut u8,
+                                    hw
+                                );
+                                ret_val = E1000_ERR_PHY.wrapping_neg();
+                            } else {
+                                // Toggle LANPHYPC Value bit
+                                e1000_toggle_lanphypc_pch_lpt(hw);
+                                if (unsafe { (*hw).mac.r#type }) >= e1000_pch_lpt {
+                                    if !e1000_phy_is_accessible_pchlan(hw) {
+                                        // Toggling LANPHYPC brings the PHY out of SMBus mode
+                                        // so ensure that the MAC is also out of SMBus mode
+                                        mac_reg = er32__3!(hw);
+                                        mac_reg &= !E1000_CTRL_EXT_FORCE_SMBUS as u32;
+                                        ew32__2!(mac_reg, hw);
+                                        if !e1000_phy_is_accessible_pchlan(hw) {
+                                            ret_val = E1000_ERR_PHY.wrapping_neg();
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            e1000_pch2lan => {
+                if !e1000_phy_is_accessible_pchlan(hw) {
+                    if !((unsafe { (*hw).mac.r#type }) == e1000_pchlan
+                        && fwsm & (E1000_ICH_FWSM_FW_VALID as u32) != 0) {
+                        if (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) })
+                            != 0 {
+                            e_dbg!(
+                                c"Required LANPHYPC toggle blocked by ME\n".as_ptr()
+                                    as *mut u8,
+                                hw
+                            );
+                            ret_val = E1000_ERR_PHY.wrapping_neg();
+                        } else {
+                            // Toggle LANPHYPC Value bit
+                            e1000_toggle_lanphypc_pch_lpt(hw);
+                            if (unsafe { (*hw).mac.r#type }) >= e1000_pch_lpt {
+                                if !e1000_phy_is_accessible_pchlan(hw) {
+                                    // Toggling LANPHYPC brings the PHY out of SMBus mode
+                                    // so ensure that the MAC is also out of SMBus mode
+                                    mac_reg = er32__3!(hw);
+                                    mac_reg &= !E1000_CTRL_EXT_FORCE_SMBUS as u32;
+                                    ew32__2!(mac_reg, hw);
+                                    if !e1000_phy_is_accessible_pchlan(hw) {
+                                        ret_val = E1000_ERR_PHY.wrapping_neg();
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            e1000_pchlan => {
+                if !((unsafe { (*hw).mac.r#type }) == e1000_pchlan
+                    && fwsm & (E1000_ICH_FWSM_FW_VALID as u32) != 0) {
+                    if (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) }) != 0 {
+                        e_dbg!(
+                            c"Required LANPHYPC toggle blocked by ME\n".as_ptr()
+                                as *mut u8,
+                            hw
+                        );
+                        ret_val = E1000_ERR_PHY.wrapping_neg();
+                    } else {
+                        // Toggle LANPHYPC Value bit
+                        e1000_toggle_lanphypc_pch_lpt(hw);
+                        if (unsafe { (*hw).mac.r#type }) >= e1000_pch_lpt {
+                            if !e1000_phy_is_accessible_pchlan(hw) {
+                                // Toggling LANPHYPC brings the PHY out of SMBus mode
+                                // so ensure that the MAC is also out of SMBus mode
+                                mac_reg = er32__3!(hw);
+                                mac_reg &= !E1000_CTRL_EXT_FORCE_SMBUS as u32;
+                                ew32__2!(mac_reg, hw);
+                                if !e1000_phy_is_accessible_pchlan(hw) {
+                                    ret_val = E1000_ERR_PHY.wrapping_neg();
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            _ => {}
+        }
+        unsafe { e1000e_enable_phy_retry(hw) };
+        unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+        if ret_val == 0 {
+            // Check to see if able to reset PHY.  Print error if not
+            if (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) }) != 0 {
+                e_err!(c"Reset blocked by ME\n".as_ptr() as *mut u8, adapter);
+            } else {
+                // Reset the PHY before any access to it.  Doing so, ensures
+                // that the PHY is in a known good state before we read/write
+                // PHY registers.  The generic reset is sufficient here,
+                // because we haven't determined the PHY type yet.
+                ret_val = unsafe { e1000e_phy_hw_reset_generic(hw) };
+                if ret_val == 0 {
+                    // On a successful reset, possibly need to wait for the PHY
+                    // to quiesce to an accessible state before returning control
+                    // to the calling function.  If the PHY does not quiesce, then
+                    // return E1000E_BLK_PHY_RESET, as this is the condition that
+                    //  the PHY is in.
+                    ret_val = unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) };
+                    if ret_val != 0 {
+                        e_err!(
+                            c"ME blocked access to PHY after reset\n".as_ptr()
+                                as *mut u8,
+                            adapter
+                        );
+                    } else {
+                        if (unsafe { (*hw).mac.r#type }) >= e1000_pch_mtp {
+                            ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+                            if ret_val != 0 {
+                                e_err!(
+                                    c"Failed to reconfigure K1 parameters\n".as_ptr()
+                                        as *mut u8,
+                                    adapter
+                                );
+                            } else {
+                                ret_val = e1000_reconfigure_k1_params(hw);
+                                unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    }
+    if (unsafe { (*hw).mac.r#type }) == e1000_pch2lan
+        && fwsm & (E1000_ICH_FWSM_FW_VALID as u32) == 0 {
+        usleep_range(10000u64, 11000u64);
+        e1000_gate_hw_phy_config_ich8lan(hw, false);
+    } // Ungate automatic PHY configuration on non-managed 82579
+    ret_val
 }
 
 /// e1000_init_phy_params_pchlan - Initialize PHY function pointers
@@ -23569,272 +24434,251 @@ return *__slate_slot_4;
 ///
 /// Initialize family-specific PHY parameters and function pointers.
 fn e1000_init_phy_params_pchlan(hw: *mut e1000_hw) -> i32 {
-let phy: *mut e1000_phy_info = unsafe { core::ptr::addr_of_mut!((*hw).phy) };
-let mut ret_val: i32 = 0;
-unsafe {
-(*phy).addr = 1;
-}
-unsafe {
-(*phy).reset_delay_us = 100;
-}
-unsafe {
-(*phy).ops.set_page = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u16) -> i32>>(e1000_set_page_igp as *const ()) };
-}
-unsafe {
-(*phy).ops.read_reg = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(e1000_read_phy_reg_hv as *const ()) };
-}
-unsafe {
-(*phy).ops.read_reg_locked = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(e1000_read_phy_reg_hv_locked as *const ()) };
-}
-unsafe {
-(*phy).ops.read_reg_page = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(e1000_read_phy_reg_page_hv as *const ()) };
-}
-unsafe {
-(*phy).ops.set_d0_lplu_state = Some(e1000_set_lplu_state_pchlan);
-}
-unsafe {
-(*phy).ops.set_d3_lplu_state = Some(e1000_set_lplu_state_pchlan);
-}
-unsafe {
-(*phy).ops.write_reg = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(e1000_write_phy_reg_hv as *const ()) };
-}
-unsafe {
-(*phy).ops.write_reg_locked = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(e1000_write_phy_reg_hv_locked as *const ()) };
-}
-unsafe {
-(*phy).ops.write_reg_page = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(e1000_write_phy_reg_page_hv as *const ()) };
-}
-unsafe {
-(*phy).ops.power_up = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(e1000_power_up_phy_copper as *const ()) };
-}
-unsafe {
-(*phy).ops.power_down = Some(e1000_power_down_phy_copper_ich8lan);
-}
-unsafe {
-(*phy).autoneg_mask = 47u16;
-}
-unsafe {
-(*phy).id = 0;
-}
-if ((unsafe { (*hw).mac.r#type }) as u32) == 16 || ((unsafe { (*hw).mac.r#type }) as u32) == 18 {
-unsafe {
-(*phy).retry_count = 2;
-}
-unsafe { e1000e_enable_phy_retry(hw) };
-}
-ret_val = e1000_init_phy_workarounds_pchlan(hw);
-if ret_val != 0 {
-return ret_val;
-}
-if (unsafe { (*phy).id }) == 0 {
-// In case the PHY needs to be in mdio slow mode,
-// set slow mode and try to get the PHY id again.
-match (unsafe { (*hw).mac.r#type }) as u32 {
-10..=19 => {
-ret_val = e1000_set_mdio_slow_mode_hv(hw);
-// In case the PHY needs to be in mdio slow mode,
-// set slow mode and try to get the PHY id again.
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = unsafe { e1000e_get_phy_id(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-}
-_ => {
-ret_val = unsafe { e1000e_get_phy_id(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-if !((unsafe { (*phy).id }) != 0 && (unsafe { (*phy).id }) != 4294967280) {
-ret_val = e1000_set_mdio_slow_mode_hv(hw);
-// In case the PHY needs to be in mdio slow mode,
-// set slow mode and try to get the PHY id again.
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = unsafe { e1000e_get_phy_id(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-}
-}
-}
-}
-unsafe {
-(*phy).r#type = e1000e_get_phy_type_from_id((*phy).id);
-}
-match (unsafe { (*phy).r#type }) as u32 {
-10..=12 => {
-unsafe {
-(*phy).ops.check_polarity = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000_check_polarity_82577 as *const ()) };
-}
-unsafe {
-(*phy).ops.force_speed_duplex = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000_phy_force_speed_duplex_82577 as *const ()) };
-}
-unsafe {
-(*phy).ops.get_cable_length = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000_get_cable_length_82577 as *const ()) };
-}
-unsafe {
-(*phy).ops.get_info = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000_get_phy_info_82577 as *const ()) };
-}
-unsafe {
-(*phy).ops.commit = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_phy_sw_reset as *const ()) };
-}
-}
-9 => {
-unsafe {
-(*phy).ops.check_polarity = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000_check_polarity_m88 as *const ()) };
-}
-unsafe {
-(*phy).ops.force_speed_duplex = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_phy_force_speed_duplex_m88 as *const ()) };
-}
-unsafe {
-(*phy).ops.get_cable_length = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_get_cable_length_m88 as *const ()) };
-}
-unsafe {
-(*phy).ops.get_info = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_get_phy_info_m88 as *const ()) };
-}
-}
-_ => {
-ret_val = 2i32.wrapping_neg();
-}
-}
-ret_val
+    let phy: *mut e1000_phy_info = unsafe { core::ptr::addr_of_mut!((*hw).phy) };
+    let mut ret_val: i32 = 0;
+    unsafe {
+        (*phy).addr = 1;
+        (*phy).reset_delay_us = 100;
+        (*phy).ops.set_page = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u16) -> i32>>(
+            e1000_set_page_igp as *const (),
+        );
+        (*phy).ops.read_reg = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(
+            e1000_read_phy_reg_hv as *const (),
+        );
+        (*phy).ops.read_reg_locked = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(
+            e1000_read_phy_reg_hv_locked as *const (),
+        );
+        (*phy).ops.read_reg_page = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(
+            e1000_read_phy_reg_page_hv as *const (),
+        );
+        (*phy).ops.set_d0_lplu_state = Some(e1000_set_lplu_state_pchlan);
+        (*phy).ops.set_d3_lplu_state = Some(e1000_set_lplu_state_pchlan);
+        (*phy).ops.write_reg = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(
+            e1000_write_phy_reg_hv as *const (),
+        );
+        (*phy).ops.write_reg_locked = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(
+            e1000_write_phy_reg_hv_locked as *const (),
+        );
+        (*phy).ops.write_reg_page = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(
+            e1000_write_phy_reg_page_hv as *const (),
+        );
+        (*phy).ops.power_up = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(
+            e1000_power_up_phy_copper as *const (),
+        );
+        (*phy).ops.power_down = Some(e1000_power_down_phy_copper_ich8lan);
+        (*phy).autoneg_mask = AUTONEG_ADVERTISE_SPEED_DEFAULT as u16;
+        (*phy).id = e1000_phy_unknown;
+    }
+    if (unsafe { (*hw).mac.r#type }) == e1000_pch_mtp
+        || (unsafe { (*hw).mac.r#type }) == e1000_pch_ptp {
+        unsafe {
+            (*phy).retry_count = 2;
+        }
+        unsafe { e1000e_enable_phy_retry(hw) };
+    }
+    ret_val = e1000_init_phy_workarounds_pchlan(hw);
+    if ret_val != 0 {
+        return ret_val;
+    }
+    if (unsafe { (*phy).id }) == e1000_phy_unknown {
+        match unsafe { (*hw).mac.r#type } {
+            e1000_pch2lan | e1000_pch_lpt | e1000_pch_spt | e1000_pch_cnp | e1000_pch_tgp
+                | e1000_pch_adp | e1000_pch_mtp | e1000_pch_lnp | e1000_pch_ptp
+                | e1000_pch_nvp => {
+                ret_val = e1000_set_mdio_slow_mode_hv(hw);
+                // In case the PHY needs to be in mdio slow mode,
+                // set slow mode and try to get the PHY id again.
+                if ret_val != 0 {
+                    return ret_val;
+                }
+                ret_val = unsafe { e1000e_get_phy_id(hw) };
+                if ret_val != 0 {
+                    return ret_val;
+                }
+            }
+            _ => {
+                ret_val = unsafe { e1000e_get_phy_id(hw) };
+                if ret_val != 0 {
+                    return ret_val;
+                }
+                if !((unsafe { (*phy).id }) != 0
+                    && (unsafe { (*phy).id }) != PHY_REVISION_MASK) {
+                    ret_val = e1000_set_mdio_slow_mode_hv(hw);
+                    // In case the PHY needs to be in mdio slow mode,
+                    // set slow mode and try to get the PHY id again.
+                    if ret_val != 0 {
+                        return ret_val;
+                    }
+                    ret_val = unsafe { e1000e_get_phy_id(hw) };
+                    if ret_val != 0 {
+                        return ret_val;
+                    }
+                }
+            }
+        }
+    }
+    unsafe {
+        (*phy).r#type = e1000e_get_phy_type_from_id((*phy).id);
+    }
+    match unsafe { (*phy).r#type } {
+        e1000_phy_82577 | e1000_phy_82579 | e1000_phy_i217 => {
+            unsafe {
+                (*phy).ops.check_polarity = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000_check_polarity_82577 as *const (),
+                );
+                (*phy).ops.force_speed_duplex = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000_phy_force_speed_duplex_82577 as *const (),
+                );
+                (*phy).ops.get_cable_length = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000_get_cable_length_82577 as *const (),
+                );
+                (*phy).ops.get_info = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000_get_phy_info_82577 as *const (),
+                );
+                (*phy).ops.commit = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_phy_sw_reset as *const (),
+                );
+            }
+        }
+        e1000_phy_82578 => {
+            unsafe {
+                (*phy).ops.check_polarity = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000_check_polarity_m88 as *const (),
+                );
+                (*phy).ops.force_speed_duplex = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_phy_force_speed_duplex_m88 as *const (),
+                );
+                (*phy).ops.get_cable_length = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_get_cable_length_m88 as *const (),
+                );
+                (*phy).ops.get_info = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_get_phy_info_m88 as *const (),
+                );
+            }
+        }
+        _ => {
+            ret_val = E1000_ERR_PHY.wrapping_neg();
+        }
+    }
+    ret_val
 }
 
 /// e1000_init_phy_params_ich8lan - Initialize PHY function pointers
 /// @hw: pointer to the HW structure
 ///
 /// Initialize family-specific PHY parameters and function pointers.
-fn e1000_init_phy_params_ich8lan(hw: *mut e1000_hw) -> i32 {
-let phy: *mut e1000_phy_info = unsafe { core::ptr::addr_of_mut!((*hw).phy) };
-let mut ret_val: i32 = 0;
-let mut i: u16 = 0;
-unsafe {
-(*phy).addr = 1;
-}
-unsafe {
-(*phy).reset_delay_us = 100;
-}
-unsafe {
-(*phy).ops.power_up = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(e1000_power_up_phy_copper as *const ()) };
-}
-unsafe {
-(*phy).ops.power_down = Some(e1000_power_down_phy_copper_ich8lan);
-}
-// We may need to do this twice - once for IGP and if that fails,
-// we'll set BM func pointers and try again
-ret_val = unsafe { e1000e_determine_phy_address(hw) };
-if ret_val != 0 {
-unsafe {
-(*phy).ops.write_reg = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(e1000e_write_phy_reg_bm as *const ()) };
-}
-unsafe {
-(*phy).ops.read_reg = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(e1000e_read_phy_reg_bm as *const ()) };
-}
-ret_val = unsafe { e1000e_determine_phy_address(hw) };
-if ret_val != 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Cannot determine PHY addr. Erroring out\n".as_ptr() as *const u8) };
-}
-return ret_val;
-}
-}
-unsafe {
-(*phy).id = 0;
-}
-loop {
-let __v0: bool = if 0 == ((unsafe { e1000e_get_phy_type_from_id((*phy).id) }) as u32) {
-let __v1: u16 = i;
-i = (__v1 as i32).wrapping_add(1) as u16;
-(__v1 as i32) < 100
-} else {
-false
-};
-if !__v0 {
-break;
-}
-usleep_range(1000u64, 1100u64);
-ret_val = unsafe { e1000e_get_phy_id(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-}
-// Verify phy id
-match unsafe { (*phy).id } {
-44565392 => {
-unsafe {
-(*phy).r#type = 6;
-}
-unsafe {
-(*phy).autoneg_mask = 47u16;
-}
-unsafe {
-(*phy).ops.read_reg_locked = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(e1000e_read_phy_reg_igp_locked as *const ()) };
-}
-unsafe {
-(*phy).ops.write_reg_locked = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(e1000e_write_phy_reg_igp_locked as *const ()) };
-}
-unsafe {
-(*phy).ops.get_info = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_get_phy_info_igp as *const ()) };
-}
-unsafe {
-(*phy).ops.check_polarity = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000_check_polarity_igp as *const ()) };
-}
-unsafe {
-(*phy).ops.force_speed_duplex = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_phy_force_speed_duplex_igp as *const ()) };
-}
-}
-44565264 | 44565280 | 44565296 => {
-unsafe {
-(*phy).r#type = 7;
-}
-unsafe {
-(*phy).autoneg_mask = 15u16;
-}
-unsafe {
-(*phy).ops.get_info = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000_get_phy_info_ife as *const ()) };
-}
-unsafe {
-(*phy).ops.check_polarity = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000_check_polarity_ife as *const ()) };
-}
-unsafe {
-(*phy).ops.force_speed_duplex = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000_phy_force_speed_duplex_ife as *const ()) };
-}
-}
-21040304 => {
-unsafe {
-(*phy).r#type = 8;
-}
-unsafe {
-(*phy).autoneg_mask = 47u16;
-}
-unsafe {
-(*phy).ops.read_reg = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(e1000e_read_phy_reg_bm as *const ()) };
-}
-unsafe {
-(*phy).ops.write_reg = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(e1000e_write_phy_reg_bm as *const ()) };
-}
-unsafe {
-(*phy).ops.commit = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_phy_sw_reset as *const ()) };
-}
-unsafe {
-(*phy).ops.get_info = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_get_phy_info_m88 as *const ()) };
-}
-unsafe {
-(*phy).ops.check_polarity = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000_check_polarity_m88 as *const ()) };
-}
-unsafe {
-(*phy).ops.force_speed_duplex = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_phy_force_speed_duplex_m88 as *const ()) };
-}
-}
-_ => {
-return 2i32.wrapping_neg();
-}
-}
-0
+fn e1000_init_phy_params_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let phy: *mut e1000_phy_info = unsafe { core::ptr::addr_of_mut!((*hw).phy) };
+    let mut ret_val: i32 = 0;
+    let mut i: u16 = 0;
+    unsafe {
+        (*phy).addr = 1;
+        (*phy).reset_delay_us = 100;
+        (*phy).ops.power_up = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(
+            e1000_power_up_phy_copper as *const (),
+        );
+        (*phy).ops.power_down = Some(e1000_power_down_phy_copper_ich8lan);
+    }
+    // We may need to do this twice - once for IGP and if that fails,
+    // we'll set BM func pointers and try again
+    ret_val = unsafe { e1000e_determine_phy_address(hw) };
+    if ret_val != 0 {
+        unsafe {
+            (*phy).ops.write_reg = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(
+                e1000e_write_phy_reg_bm as *const (),
+            );
+            (*phy).ops.read_reg = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(
+                e1000e_read_phy_reg_bm as *const (),
+            );
+        }
+        ret_val = unsafe { e1000e_determine_phy_address(hw) };
+        if ret_val != 0 {
+            e_dbg!(c"Cannot determine PHY addr. Erroring out\n".as_ptr() as *mut u8, hw);
+            return ret_val;
+        }
+    }
+    unsafe {
+        (*phy).id = 0;
+    }
+    while e1000_phy_unknown == unsafe { e1000e_get_phy_type_from_id((*phy).id) }
+        && {
+            let __v0: u16 = i;
+            i = (__v0 as i32).wrapping_add(1) as u16;
+            (__v0 as i32) < 100
+        } {
+        usleep_range(1000u64, 1100u64);
+        ret_val = unsafe { e1000e_get_phy_id(hw) };
+        if ret_val != 0 {
+            return ret_val;
+        }
+    }
+    // Verify phy id
+    match unsafe { (*phy).id } {
+        0x02a80390 => {
+            unsafe {
+                (*phy).r#type = e1000_phy_igp_3;
+                (*phy).autoneg_mask = AUTONEG_ADVERTISE_SPEED_DEFAULT as u16;
+                (*phy).ops.read_reg_locked = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(
+                    e1000e_read_phy_reg_igp_locked as *const (),
+                );
+                (*phy).ops.write_reg_locked = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(
+                    e1000e_write_phy_reg_igp_locked as *const (),
+                );
+                (*phy).ops.get_info = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_get_phy_info_igp as *const (),
+                );
+                (*phy).ops.check_polarity = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000_check_polarity_igp as *const (),
+                );
+                (*phy).ops.force_speed_duplex = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_phy_force_speed_duplex_igp as *const (),
+                );
+            }
+        }
+        0x02a80310 | 0x02a80320 | 0x02a80330 => {
+            unsafe {
+                (*phy).r#type = e1000_phy_ife;
+                (*phy).autoneg_mask = E1000_ALL_NOT_GIG as u16;
+                (*phy).ops.get_info = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000_get_phy_info_ife as *const (),
+                );
+                (*phy).ops.check_polarity = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000_check_polarity_ife as *const (),
+                );
+                (*phy).ops.force_speed_duplex = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000_phy_force_speed_duplex_ife as *const (),
+                );
+            }
+        }
+        0x01410cb0 => {
+            unsafe {
+                (*phy).r#type = e1000_phy_bm;
+                (*phy).autoneg_mask = AUTONEG_ADVERTISE_SPEED_DEFAULT as u16;
+                (*phy).ops.read_reg = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(
+                    e1000e_read_phy_reg_bm as *const (),
+                );
+                (*phy).ops.write_reg = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(
+                    e1000e_write_phy_reg_bm as *const (),
+                );
+                (*phy).ops.commit = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_phy_sw_reset as *const (),
+                );
+                (*phy).ops.get_info = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_get_phy_info_m88 as *const (),
+                );
+                (*phy).ops.check_polarity = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000_check_polarity_m88 as *const (),
+                );
+                (*phy).ops.force_speed_duplex = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_phy_force_speed_duplex_m88 as *const (),
+                );
+            }
+        }
+        _ => {
+            return E1000_ERR_PHY.wrapping_neg();
+        }
+    }
+    0
 }
 
 /// e1000_init_nvm_params_ich8lan - Initialize NVM function pointers
@@ -23842,83 +24686,89 @@ return 2i32.wrapping_neg();
 ///
 /// Initialize family-specific NVM parameters and function
 /// pointers.
-fn e1000_init_nvm_params_ich8lan(hw: *mut e1000_hw) -> i32 {
-let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
-let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan) };
-let mut gfpreg: u32 = 0;
-let mut sector_base_addr: u32 = 0;
-let mut sector_end_addr: u32 = 0;
-// Clear shadow ram
-let mut i: u16 = 0;
-let mut nvm_size: u32 = 0;
-unsafe {
-(*nvm).r#type = 4;
-}
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-// in SPT, gfpreg doesn't exist. NVM size is taken from the
-// STRAP register. This is because in SPT the GbE Flash region
-// is no longer accessed through the flash registers. Instead,
-// the mechanism has changed, and the Flash region access
-// registers are now implemented in GbE memory space.
-unsafe {
-(*nvm).flash_base_addr = 0;
-}
-nvm_size = (__er32(hw, 12u64) >> 1i32 & 31).wrapping_add(1).wrapping_mul(4096);
-unsafe {
-(*nvm).flash_bank_size = nvm_size / 2;
-}
-// Adjust to word count
-unsafe {
-(*nvm).flash_bank_size = (((*nvm).flash_bank_size as u64) / (core::mem::size_of::<u16>() as u64)) as u32;
-}
-// Set the base address for flash register access
-unsafe {
-(*hw).flash_address = ((*hw).hw_addr as *const u8).wrapping_offset(57344 as isize) as *mut ();
-}
-} else {
-// Can't read flash registers if register set isn't mapped.
-if unsafe { (*hw).flash_address }.is_null() {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"ERROR: Flash registers not mapped\n".as_ptr() as *const u8) };
-}
-return 3i32.wrapping_neg();
-}
-gfpreg = er32flash!(0i32, hw);
-// sector_X_addr is a "sector"-aligned address (4096 bytes)
-// Add 1 to sector_end_addr since this sector is included in
-// the overall size.
-sector_base_addr = gfpreg & 8191;
-sector_end_addr = (gfpreg >> 16i32 & 8191).wrapping_add(1);
-// flash_base_addr is byte-aligned
-unsafe {
-(*nvm).flash_base_addr = sector_base_addr << 12i32;
-}
-// find total size of the NVM, then cut in half since the total
-// size represents two separate NVM banks.
-unsafe {
-(*nvm).flash_bank_size = sector_end_addr.wrapping_sub(sector_base_addr) << 12i32;
-}
-unsafe {
-(*nvm).flash_bank_size = (*nvm).flash_bank_size / 2;
-}
-// Adjust to word count
-unsafe {
-(*nvm).flash_bank_size = (((*nvm).flash_bank_size as u64) / (core::mem::size_of::<u16>() as u64)) as u32;
-}
-}
-unsafe {
-(*nvm).word_size = 2048;
-}
-while (i as i32) < ((unsafe { (*nvm).word_size }) as i32) {
-unsafe {
-(*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((i as i32) as isize)).modified = false;
-}
-unsafe {
-(*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((i as i32) as isize)).value = 65535;
-}
-i = (i as i32).wrapping_add(1) as u16;
-}
-0
+fn e1000_init_nvm_params_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    let mut gfpreg: u32 = 0;
+    let mut sector_base_addr: u32 = 0;
+    let mut sector_end_addr: u32 = 0;
+    let mut i: u16 = 0;
+    let mut nvm_size: u32 = 0;
+    unsafe {
+        (*nvm).r#type = e1000_nvm_flash_sw;
+    }
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+        // in SPT, gfpreg doesn't exist. NVM size is taken from the
+        // STRAP register. This is because in SPT the GbE Flash region
+        // is no longer accessed through the flash registers. Instead,
+        // the mechanism has changed, and the Flash region access
+        // registers are now implemented in GbE memory space.
+        unsafe {
+            (*nvm).flash_base_addr = 0;
+        }
+        nvm_size = (er32__119!(hw) >> 1i32 & 0x1f)
+            .wrapping_add(1)
+            .wrapping_mul(NVM_SIZE_MULTIPLIER as u32);
+        unsafe {
+            (*nvm).flash_bank_size = nvm_size / 2;
+        }
+        // Adjust to word count
+        unsafe {
+            (*nvm).flash_bank_size = (((*nvm).flash_bank_size as u64)
+                / (core::mem::size_of::<u16>() as u64)) as u32;
+        }
+        // Set the base address for flash register access
+        unsafe {
+            (*hw).flash_address = ((*hw).hw_addr as *const u8)
+                .wrapping_offset(E1000_FLASH_BASE_ADDR as isize) as *mut ();
+        }
+    } else {
+        // Can't read flash registers if register set isn't mapped.
+        if ::slate_support::opaque_is_null(unsafe { (*hw).flash_address }) {
+            e_dbg!(c"ERROR: Flash registers not mapped\n".as_ptr() as *mut u8, hw);
+            return E1000_ERR_CONFIG.wrapping_neg();
+        }
+        gfpreg = er32flash!(ICH_FLASH_GFPREG, hw);
+        // sector_X_addr is a "sector"-aligned address (4096 bytes)
+        // Add 1 to sector_end_addr since this sector is included in
+        // the overall size.
+        sector_base_addr = gfpreg & (FLASH_GFPREG_BASE_MASK as u32);
+        sector_end_addr = (gfpreg >> 16i32 & (FLASH_GFPREG_BASE_MASK as u32))
+            .wrapping_add(1);
+        // flash_base_addr is byte-aligned
+        unsafe {
+            (*nvm).flash_base_addr = sector_base_addr << FLASH_SECTOR_ADDR_SHIFT;
+        }
+        // find total size of the NVM, then cut in half since the total
+        // size represents two separate NVM banks.
+        unsafe {
+            (*nvm).flash_bank_size = sector_end_addr.wrapping_sub(sector_base_addr)
+                << FLASH_SECTOR_ADDR_SHIFT;
+            (*nvm).flash_bank_size /= 2;
+        }
+        // Adjust to word count
+        unsafe {
+            (*nvm).flash_bank_size = (((*nvm).flash_bank_size as u64)
+                / (core::mem::size_of::<u16>() as u64)) as u32;
+        }
+    }
+    unsafe {
+        (*nvm).word_size = E1000_ICH8_SHADOW_RAM_WORDS as u16;
+    }
+    // Clear shadow ram
+    i = 0;
+    while (i as i32) < unsafe { (*nvm).word_size as i32 } {
+        unsafe {
+            (*(*dev_spec).shadow_ram
+                .as_mut_ptr()
+                .wrapping_offset(i as isize)).modified = false;
+            (*(*dev_spec).shadow_ram.as_mut_ptr().wrapping_offset(i as isize)).value = 65535;
+        }
+        i = (i as i32).wrapping_add(1) as u16;
+    }
+    0
 }
 
 /// e1000_init_mac_params_ich8lan - Initialize MAC function pointers
@@ -23927,156 +24777,134 @@ i = (i as i32).wrapping_add(1) as u16;
 /// Initialize family-specific MAC parameters and function
 /// pointers.
 fn e1000_init_mac_params_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mac: *mut e1000_mac_info = unsafe { core::ptr::addr_of_mut!((*hw).mac) };
-// Set media type function pointer
-unsafe {
-(*hw).phy.media_type = 1;
-}
-// Set mta register count
-unsafe {
-(*mac).mta_reg_count = 32;
-}
-// Set rar entry count
-unsafe {
-(*mac).rar_entry_count = 7;
-}
-if ((unsafe { (*mac).r#type }) as u32) == 6 {
-unsafe {
-(*mac).rar_entry_count = ((*mac).rar_entry_count as i32).wrapping_sub(1) as u16;
-}
-}
-// FWSM register
-unsafe {
-(*mac).has_fwsm = true;
-}
-// ARC subsystem not supported
-unsafe {
-(*mac).arc_subsystem_valid = false;
-}
-// Adaptive IFS supported
-unsafe {
-(*mac).adaptive_ifs = true;
-}
-// LED and other operations
-// check management mode
-// ID LED init
-// blink LED
-// setup LED
-// cleanup LED
-// turn on/off LED
-// check management mode
-// ID LED init
-// setup LED
-// cleanup LED
-// turn on/off LED
-match (unsafe { (*mac).r#type }) as u32 {
-6..=8 => {
-unsafe {
-(*mac).ops.check_mng_mode = Some(e1000_check_mng_mode_ich8lan);
-}
-// check management mode
-// ID LED init
-unsafe {
-(*mac).ops.id_led_init = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_id_led_init_generic as *const ()) };
-}
-// blink LED
-unsafe {
-(*mac).ops.blink_led = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_blink_led_generic as *const ()) };
-}
-// setup LED
-unsafe {
-(*mac).ops.setup_led = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_setup_led_generic as *const ()) };
-}
-// cleanup LED
-unsafe {
-(*mac).ops.cleanup_led = Some(e1000_cleanup_led_ich8lan);
-}
-// turn on/off LED
-unsafe {
-(*mac).ops.led_on = Some(e1000_led_on_ich8lan);
-}
-unsafe {
-(*mac).ops.led_off = Some(e1000_led_off_ich8lan);
-}
-}
-10 => {
-unsafe {
-(*mac).rar_entry_count = 5;
-}
-unsafe {
-(*mac).ops.rar_set = Some(e1000_rar_set_pch2lan);
-}
-unsafe {
-(*mac).ops.check_mng_mode = Some(e1000_check_mng_mode_pchlan);
-}
-// check management mode
-// ID LED init
-unsafe {
-(*mac).ops.id_led_init = Some(e1000_id_led_init_pchlan);
-}
-// setup LED
-unsafe {
-(*mac).ops.setup_led = Some(e1000_setup_led_pchlan);
-}
-// cleanup LED
-unsafe {
-(*mac).ops.cleanup_led = Some(e1000_cleanup_led_pchlan);
-}
-// turn on/off LED
-unsafe {
-(*mac).ops.led_on = Some(e1000_led_on_pchlan);
-}
-unsafe {
-(*mac).ops.led_off = Some(e1000_led_off_pchlan);
-}
-}
-9 | 11..=19 => {
-unsafe {
-(*mac).ops.check_mng_mode = Some(e1000_check_mng_mode_pchlan);
-}
-// check management mode
-// ID LED init
-unsafe {
-(*mac).ops.id_led_init = Some(e1000_id_led_init_pchlan);
-}
-// setup LED
-unsafe {
-(*mac).ops.setup_led = Some(e1000_setup_led_pchlan);
-}
-// cleanup LED
-unsafe {
-(*mac).ops.cleanup_led = Some(e1000_cleanup_led_pchlan);
-}
-// turn on/off LED
-unsafe {
-(*mac).ops.led_on = Some(e1000_led_on_pchlan);
-}
-unsafe {
-(*mac).ops.led_off = Some(e1000_led_off_pchlan);
-}
-}
-_ => {
-}
-}
-if ((unsafe { (*mac).r#type }) as u32) >= 11 {
-unsafe {
-(*mac).rar_entry_count = 12;
-}
-unsafe {
-(*mac).ops.rar_set = Some(e1000_rar_set_pch_lpt);
-}
-unsafe {
-(*mac).ops.setup_physical_interface = Some(e1000_setup_copper_link_pch_lpt);
-}
-unsafe {
-(*mac).ops.rar_get_count = Some(e1000_rar_get_count_pch_lpt);
-}
-}
-// Enable PCS Lock-loss workaround for ICH8
-if ((unsafe { (*mac).r#type }) as u32) == 6 {
-e1000e_set_kmrn_lock_loss_workaround_ich8lan(hw, true);
-}
-0
+    let mac: *mut e1000_mac_info = unsafe { core::ptr::addr_of_mut!((*hw).mac) };
+    // Set media type function pointer
+    unsafe {
+        (*hw).phy.media_type = e1000_media_type_copper;
+    }
+    // Set mta register count
+    unsafe {
+        (*mac).mta_reg_count = 32;
+    }
+    // Set rar entry count
+    unsafe {
+        (*mac).rar_entry_count = E1000_ICH_RAR_ENTRIES as u16;
+    }
+    if (unsafe { (*mac).r#type }) == e1000_ich8lan {
+        unsafe {
+            (*mac).rar_entry_count = ((*mac).rar_entry_count as i32).wrapping_sub(1)
+                as u16;
+        }
+    }
+    // FWSM register
+    unsafe {
+        (*mac).has_fwsm = true;
+    }
+    // ARC subsystem not supported
+    unsafe {
+        (*mac).arc_subsystem_valid = false;
+    }
+    // Adaptive IFS supported
+    unsafe {
+        (*mac).adaptive_ifs = true;
+    }
+    // LED and other operations
+    match unsafe { (*mac).r#type } {
+        e1000_ich8lan | e1000_ich9lan | e1000_ich10lan => {
+            unsafe {
+                (*mac).ops.check_mng_mode = Some(e1000_check_mng_mode_ich8lan);
+            } // check management mode
+            // ID LED init
+            unsafe {
+                (*mac).ops.id_led_init = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_id_led_init_generic as *const (),
+                );
+            }
+            // blink LED
+            unsafe {
+                (*mac).ops.blink_led = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_blink_led_generic as *const (),
+                );
+            }
+            // setup LED
+            unsafe {
+                (*mac).ops.setup_led = core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                    e1000e_setup_led_generic as *const (),
+                );
+            }
+            // cleanup LED
+            unsafe {
+                (*mac).ops.cleanup_led = Some(e1000_cleanup_led_ich8lan);
+            }
+            // turn on/off LED
+            unsafe {
+                (*mac).ops.led_on = Some(e1000_led_on_ich8lan);
+                (*mac).ops.led_off = Some(e1000_led_off_ich8lan);
+            }
+        }
+        e1000_pch2lan => {
+            unsafe {
+                (*mac).rar_entry_count = E1000_PCH2_RAR_ENTRIES as u16;
+                (*mac).ops.rar_set = Some(e1000_rar_set_pch2lan);
+                (*mac).ops.check_mng_mode = Some(e1000_check_mng_mode_pchlan);
+            } // check management mode
+            // ID LED init
+            unsafe {
+                (*mac).ops.id_led_init = Some(e1000_id_led_init_pchlan);
+            }
+            // setup LED
+            unsafe {
+                (*mac).ops.setup_led = Some(e1000_setup_led_pchlan);
+            }
+            // cleanup LED
+            unsafe {
+                (*mac).ops.cleanup_led = Some(e1000_cleanup_led_pchlan);
+            }
+            // turn on/off LED
+            unsafe {
+                (*mac).ops.led_on = Some(e1000_led_on_pchlan);
+                (*mac).ops.led_off = Some(e1000_led_off_pchlan);
+            }
+        }
+        e1000_pch_lpt | e1000_pch_spt | e1000_pch_cnp | e1000_pch_tgp | e1000_pch_adp
+            | e1000_pch_mtp | e1000_pch_lnp | e1000_pch_ptp | e1000_pch_nvp
+            | e1000_pchlan => {
+            unsafe {
+                (*mac).ops.check_mng_mode = Some(e1000_check_mng_mode_pchlan);
+            } // check management mode
+            // ID LED init
+            unsafe {
+                (*mac).ops.id_led_init = Some(e1000_id_led_init_pchlan);
+            }
+            // setup LED
+            unsafe {
+                (*mac).ops.setup_led = Some(e1000_setup_led_pchlan);
+            }
+            // cleanup LED
+            unsafe {
+                (*mac).ops.cleanup_led = Some(e1000_cleanup_led_pchlan);
+            }
+            // turn on/off LED
+            unsafe {
+                (*mac).ops.led_on = Some(e1000_led_on_pchlan);
+                (*mac).ops.led_off = Some(e1000_led_off_pchlan);
+            }
+        }
+        _ => {}
+    }
+    if (unsafe { (*mac).r#type }) >= e1000_pch_lpt {
+        unsafe {
+            (*mac).rar_entry_count = E1000_PCH_LPT_RAR_ENTRIES as u16;
+            (*mac).ops.rar_set = Some(e1000_rar_set_pch_lpt);
+            (*mac).ops.setup_physical_interface = Some(e1000_setup_copper_link_pch_lpt);
+            (*mac).ops.rar_get_count = Some(e1000_rar_get_count_pch_lpt);
+        }
+    }
+    // Enable PCS Lock-loss workaround for ICH8
+    if (unsafe { (*mac).r#type }) == e1000_ich8lan {
+        e1000e_set_kmrn_lock_loss_workaround_ich8lan(hw, true);
+    }
+    0
 }
 
 /// __e1000_access_emi_reg_locked - Read/write EMI register
@@ -24086,17 +24914,23 @@ e1000e_set_kmrn_lock_loss_workaround_ich8lan(hw, true);
 /// @read: boolean flag to indicate read or write
 ///
 /// This helper function assumes the SW/FW/HW Semaphore is already acquired.
-fn __e1000_access_emi_reg_locked(hw: *mut e1000_hw, address: u16, data: *mut u16, read: bool) -> i32 {
-let mut ret_val: i32 = e1e_wphy_locked(hw, 16u32, address);
-if ret_val != 0 {
-return ret_val;
-}
-if read {
-ret_val = e1e_rphy_locked(hw, 17u32, data);
-} else {
-ret_val = e1e_wphy_locked(hw, 17u32, unsafe { *data });
-}
-ret_val
+fn __e1000_access_emi_reg_locked(
+    hw: *mut e1000_hw,
+    address: u16,
+    data: *mut u16,
+    read: bool,
+) -> i32 {
+    let mut ret_val: i32 = 0;
+    ret_val = e1e_wphy_locked(hw, I82579_EMI_ADDR as u32, address);
+    if ret_val != 0 {
+        return ret_val;
+    }
+    if read {
+        ret_val = e1e_rphy_locked(hw, I82579_EMI_DATA as u32, data);
+    } else {
+        ret_val = e1e_wphy_locked(hw, I82579_EMI_DATA as u32, unsafe { *data });
+    }
+    ret_val
 }
 
 /// e1000_read_emi_reg_locked - Read Extended Management Interface register
@@ -24106,8 +24940,12 @@ ret_val
 ///
 /// Assumes the SW/FW/HW Semaphore is already acquired.
 #[unsafe(no_mangle)]
-extern "C" fn e1000_read_emi_reg_locked(hw: *mut e1000_hw, addr: u16, data: *mut u16) -> i32 {
-__e1000_access_emi_reg_locked(hw, addr, data, true)
+extern "C" fn e1000_read_emi_reg_locked(
+    hw: *mut e1000_hw,
+    addr: u16,
+    data: *mut u16,
+) -> i32 {
+    __e1000_access_emi_reg_locked(hw, addr, data, true)
 }
 
 /// e1000_write_emi_reg_locked - Write Extended Management Interface register
@@ -24117,8 +24955,12 @@ __e1000_access_emi_reg_locked(hw, addr, data, true)
 ///
 /// Assumes the SW/FW/HW Semaphore is already acquired.
 #[unsafe(no_mangle)]
-extern "C" fn e1000_write_emi_reg_locked(hw: *mut e1000_hw, addr: u16, mut data: u16) -> i32 {
-__e1000_access_emi_reg_locked(hw, addr, core::ptr::addr_of_mut!(data), false)
+extern "C" fn e1000_write_emi_reg_locked(
+    hw: *mut e1000_hw,
+    addr: u16,
+    mut data: u16,
+) -> i32 {
+    __e1000_access_emi_reg_locked(hw, addr, core::ptr::addr_of_mut!(data), false)
 }
 
 /// e1000_set_eee_pchlan - Enable/disable EEE support
@@ -24135,114 +24977,116 @@ __e1000_access_emi_reg_locked(hw, addr, core::ptr::addr_of_mut!(data), false)
 /// prevents LPI from being asserted too early.
 #[unsafe(no_mangle)]
 extern "C" fn e1000_set_eee_pchlan(hw: *mut e1000_hw) -> i32 {
-let mut data: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u16 = core::ptr::addr_of_mut!(data) as *mut u16;
-let mut lpi_ctrl: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u16 = core::ptr::addr_of_mut!(lpi_ctrl) as *mut u16;
-let mut adv_addr: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u16 = core::ptr::addr_of_mut!(adv_addr) as *mut u16;
-let mut adv: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u16 = core::ptr::addr_of_mut!(adv) as *mut u16;
-let mut pcs_status: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u16 = core::ptr::addr_of_mut!(pcs_status) as *mut u16;
-let mut lpa: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u16 = core::ptr::addr_of_mut!(lpa) as *mut u16;
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-let mut dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::mem::zeroed() };
-unsafe {
-dev_spec = core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan);
-let __slate_auto_bytes = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_2 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_3 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_4 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_5 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-let __t0: u32 = (*hw).phy.r#type as u32;
-if __t0 == 11 {
-*__slate_slot_16 = 1039;
-*__slate_slot_15 = 6190;
-*__slate_slot_13 = 1038;
-} else {
-if __t0 == 12 {
-*__slate_slot_16 = 32770;
-*__slate_slot_15 = 37889;
-*__slate_slot_13 = 32769;
-} else {
-return 0;
-}
-}
-*__slate_slot_17 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_17 != 0 {
-return *__slate_slot_17;
-} else {
-'__join_0: {
-*__slate_slot_17 = e1e_rphy_locked(hw, PHY_REG!(772i32, 20i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_12));
-if *__slate_slot_17 == 0 {
-// Clear bits that enable EEE in various speeds
-let __v9: u16 = ((*__slate_slot_12 as i32) & !24576) as u16;
-*__slate_slot_12 = __v9;
-// Enable EEE if not disabled by user
-if !(*dev_spec).eee_disable {
-// Save off link partner's EEE ability
-*__slate_slot_17 = e1000_read_emi_reg_locked(hw, *__slate_slot_16, core::ptr::addr_of_mut!((*dev_spec).eee_lp_ability));
-if *__slate_slot_17 != 0 {
-break '__join_0;
-} else {
-// Read EEE advertisement
-*__slate_slot_17 = e1000_read_emi_reg_locked(hw, *__slate_slot_13, core::ptr::addr_of_mut!(*__slate_slot_14));
-if *__slate_slot_17 != 0 {
-break '__join_0;
-} else {
-// Enable EEE only for speeds in which the link partner is
-// EEE capable and for which we advertise EEE.
-if (*__slate_slot_14 as i32) & ((*dev_spec).eee_lp_ability as i32) & 4i32 != 0 {
-*__slate_slot_12 = ((*__slate_slot_12 as i32) | 16384) as u16;
-}
-if (*__slate_slot_14 as i32) & ((*dev_spec).eee_lp_ability as i32) & 2i32 != 0 {
-e1e_rphy_locked(hw, 5u32, core::ptr::addr_of_mut!(*__slate_slot_11));
-if (*__slate_slot_11 as i32) & 256 != 0 {
-*__slate_slot_12 = ((*__slate_slot_12 as i32) | 8192) as u16;
-} else {
-let __v4: u16 = (((*dev_spec).eee_lp_ability as i32) & -3i32) as u16;
-(*dev_spec).eee_lp_ability = __v4;
-}
-// EEE is not supported in 100Half, so ignore
-// partner's EEE in 100 ability if full-duplex
-// is not advertised.
-}
-}
-}
-}
-if ((*hw).phy.r#type as u32) == 11 {
-*__slate_slot_17 = e1000_read_emi_reg_locked(hw, 17426u16, core::ptr::addr_of_mut!(*__slate_slot_11));
-if *__slate_slot_17 != 0 {
-break '__join_0;
-} else {
-let __v0: u16 = ((*__slate_slot_11 as i32) & -5i32) as u16;
-*__slate_slot_11 = __v0;
-*__slate_slot_17 = e1000_write_emi_reg_locked(hw, 17426u16, *__slate_slot_11);
-}
-}
-// R/Clr IEEE MMD 3.1 bits 11:10 - Tx/Rx LPI Received
-*__slate_slot_17 = e1000_read_emi_reg_locked(hw, *__slate_slot_15, core::ptr::addr_of_mut!(*__slate_slot_11));
-if *__slate_slot_17 == 0 {
-*__slate_slot_17 = e1e_wphy_locked(hw, PHY_REG!(772i32, 20i32) as u32, *__slate_slot_12);
-}
-}
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-return *__slate_slot_17;
-}
-}
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    let mut ret_val: i32 = 0;
+    let mut lpa: u16 = 0;
+    let mut pcs_status: u16 = 0;
+    let mut adv: u16 = 0;
+    let mut adv_addr: u16 = 0;
+    let mut lpi_ctrl: u16 = 0;
+    let mut data: u16 = 0;
+    match unsafe { (*hw).phy.r#type } {
+        e1000_phy_82579 => {
+            lpa = I82579_EEE_LP_ABILITY as u16;
+            pcs_status = I82579_EEE_PCS_STATUS as u16;
+            adv_addr = I82579_EEE_ADVERTISEMENT as u16;
+        }
+        e1000_phy_i217 => {
+            lpa = I217_EEE_LP_ABILITY as u16;
+            pcs_status = I217_EEE_PCS_STATUS as u16;
+            adv_addr = I217_EEE_ADVERTISEMENT as u16;
+        }
+        _ => {
+            return 0;
+        }
+    }
+    ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    ret_val = e1e_rphy_locked(
+        hw,
+        I82579_LPI_CTRL!() as u32,
+        core::ptr::addr_of_mut!(lpi_ctrl),
+    );
+    '__slate_break_1: {
+        if ret_val == 0 {
+            // Clear bits that enable EEE in various speeds
+            lpi_ctrl = ((lpi_ctrl as i32) & !I82579_LPI_CTRL_ENABLE_MASK) as u16;
+            // Enable EEE if not disabled by user
+            if !unsafe { (*dev_spec).eee_disable } {
+                // Save off link partner's EEE ability
+                ret_val = e1000_read_emi_reg_locked(
+                    hw,
+                    lpa,
+                    unsafe { core::ptr::addr_of_mut!((*dev_spec).eee_lp_ability) },
+                );
+                if ret_val != 0 {
+                    break '__slate_break_1;
+                }
+                // Read EEE advertisement
+                ret_val = e1000_read_emi_reg_locked(
+                    hw,
+                    adv_addr,
+                    core::ptr::addr_of_mut!(adv),
+                );
+                if ret_val != 0 {
+                    break '__slate_break_1;
+                }
+                // Enable EEE only for speeds in which the link partner is
+                // EEE capable and for which we advertise EEE.
+                if (adv as i32) & unsafe { (*dev_spec).eee_lp_ability as i32 }
+                    & I82579_EEE_1000_SUPPORTED != 0 {
+                    lpi_ctrl = ((lpi_ctrl as i32) | I82579_LPI_CTRL_1000_ENABLE) as u16;
+                }
+                if (adv as i32) & unsafe { (*dev_spec).eee_lp_ability as i32 }
+                    & I82579_EEE_100_SUPPORTED != 0 {
+                    e1e_rphy_locked(hw, MII_LPA as u32, core::ptr::addr_of_mut!(data));
+                    if (data as i32) & LPA_100FULL != 0 {
+                        lpi_ctrl = ((lpi_ctrl as i32) | I82579_LPI_CTRL_100_ENABLE)
+                            as u16;
+                    } else {
+                        unsafe {
+                            (*dev_spec).eee_lp_ability = (((*dev_spec).eee_lp_ability
+                                as i32) & !I82579_EEE_100_SUPPORTED) as u16;
+                        }
+                    }
+                    // EEE is not supported in 100Half, so ignore
+                    // partner's EEE in 100 ability if full-duplex
+                    // is not advertised.
+                }
+            }
+            if (unsafe { (*hw).phy.r#type }) == e1000_phy_82579 {
+                ret_val = e1000_read_emi_reg_locked(
+                    hw,
+                    I82579_LPI_PLL_SHUT as u16,
+                    core::ptr::addr_of_mut!(data),
+                );
+                if ret_val != 0 {
+                    break '__slate_break_1;
+                }
+                data = ((data as i32) & !I82579_LPI_100_PLL_SHUT) as u16;
+                ret_val = e1000_write_emi_reg_locked(
+                    hw,
+                    I82579_LPI_PLL_SHUT as u16,
+                    data,
+                );
+            }
+            // R/Clr IEEE MMD 3.1 bits 11:10 - Tx/Rx LPI Received
+            ret_val = e1000_read_emi_reg_locked(
+                hw,
+                pcs_status,
+                core::ptr::addr_of_mut!(data),
+            );
+            if ret_val == 0 {
+                ret_val = e1e_wphy_locked(hw, I82579_LPI_CTRL!() as u32, lpi_ctrl);
+            }
+        }
+    }
+    unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    ret_val
 }
 
 /// e1000_k1_workaround_lpt_lp - K1 workaround on Lynxpoint-LP
@@ -24254,68 +25098,81 @@ return *__slate_slot_17;
 /// the de-assertion of the clock request when in 1Gpbs mode.
 /// Also, set appropriate Tx re-transmission timeouts for 10 and 100Half link
 /// speeds in order to avoid Tx hangs.
-fn e1000_k1_workaround_lpt_lp(hw: *mut e1000_hw, link: bool) -> i32 {
-let mut reg: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u16 = core::ptr::addr_of_mut!(reg) as *mut u16;
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-let mut status: u32 = unsafe { core::mem::zeroed() };
-let mut fextnvm6: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-fextnvm6 = __er32(hw, 16u64);
-status = __er32(hw, 8u64);
-ret_val = 0;
-let __slate_auto_bytes = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-if link && status & 128 != 0 {
-ret_val = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if ret_val != 0 {
-return ret_val;
-} else {
-ret_val = e1000e_read_kmrn_reg_locked(hw, 7u32, core::ptr::addr_of_mut!(*__slate_slot_12));
-if ret_val == 0 {
-ret_val = e1000e_write_kmrn_reg_locked(hw, 7u32, ((*__slate_slot_12 as i32) & !2) as u16);
-if ret_val == 0 {
-usleep_range(10u64, 20u64);
-__ew32(hw, 16u64, fextnvm6 | 256);
-ret_val = e1000e_write_kmrn_reg_locked(hw, 7u32, *__slate_slot_12);
-}
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-}
-} else {
-// clear FEXTNVM6 bit 8 on link down or 10/100
-let __v10: u32 = fextnvm6 & 4294967039u32;
-fextnvm6 = __v10;
-if !((*hw).phy.revision > 5 || !link || status & 64 != 0 && status & 1 != 0) {
-ret_val = e1e_rphy(hw, PHY_REG!(770i32, 18i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_12));
-if ret_val != 0 {
-return ret_val;
-} else {
-// Clear link status transmit timeout
-let __v8: u16 = ((*__slate_slot_12 as i32) & !16128) as u16;
-*__slate_slot_12 = __v8;
-if status & 64 != 0 {
-// Set inband Tx timeout to 5x10us for 100Half
-*__slate_slot_12 = ((*__slate_slot_12 as i32) | 1280i32) as u16;
-// Do not extend the K1 entry latency for 100Half
-let __v0: u32 = fextnvm6 & 4294966783u32;
-fextnvm6 = __v0;
-} else {
-// Set inband Tx timeout to 50x10us for 10Full/Half
-*__slate_slot_12 = ((*__slate_slot_12 as i32) | 12800i32) as u16;
-// Extend the K1 entry latency for 10 Mbps
-fextnvm6 |= 512;
-}
-ret_val = e1e_wphy(hw, PHY_REG!(770i32, 18i32) as u32, *__slate_slot_12);
-if ret_val != 0 {
-return ret_val;
-}
-}
-}
-__ew32(hw, 16u64, fextnvm6);
-}
-return ret_val;
-}
+fn e1000_k1_workaround_lpt_lp(mut hw: *mut e1000_hw, link: bool) -> i32 {
+    let mut fextnvm6: u32 = er32__29!(hw);
+    let status: u32 = er32__2!(hw);
+    let mut ret_val: i32 = 0;
+    let mut reg: u16 = 0;
+    if link && status & (E1000_STATUS_SPEED_1000 as u32) != 0 {
+        ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        ret_val = unsafe {
+            e1000e_read_kmrn_reg_locked(
+                hw,
+                E1000_KMRNCTRLSTA_K1_CONFIG as u32,
+                core::ptr::addr_of_mut!(reg),
+            )
+        };
+        if ret_val == 0 {
+            ret_val = unsafe {
+                e1000e_write_kmrn_reg_locked(
+                    hw,
+                    E1000_KMRNCTRLSTA_K1_CONFIG as u32,
+                    ((reg as i32) & !E1000_KMRNCTRLSTA_K1_ENABLE) as u16,
+                )
+            };
+            if ret_val == 0 {
+                usleep_range(10u64, 20u64);
+                ew32__22!(fextnvm6 | (E1000_FEXTNVM6_REQ_PLL_CLK as u32), hw);
+                ret_val = unsafe {
+                    e1000e_write_kmrn_reg_locked(
+                        hw,
+                        E1000_KMRNCTRLSTA_K1_CONFIG as u32,
+                        reg,
+                    )
+                };
+            }
+        }
+        unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    } else {
+        // clear FEXTNVM6 bit 8 on link down or 10/100
+        fextnvm6 &= !E1000_FEXTNVM6_REQ_PLL_CLK as u32;
+        if !((unsafe { (*hw).phy.revision }) > 5 || !link
+            || status & (E1000_STATUS_SPEED_100 as u32) != 0
+                && status & (E1000_STATUS_FD as u32) != 0) {
+            ret_val = e1e_rphy(
+                hw,
+                I217_INBAND_CTRL!() as u32,
+                core::ptr::addr_of_mut!(reg),
+            );
+            if ret_val != 0 {
+                return ret_val;
+            }
+            // Clear link status transmit timeout
+            reg = ((reg as i32) & !I217_INBAND_CTRL_LINK_STAT_TX_TIMEOUT_MASK) as u16;
+            if status & (E1000_STATUS_SPEED_100 as u32) != 0 {
+                // Set inband Tx timeout to 5x10us for 100Half
+                reg = ((reg as i32)
+                    | 5i32 << I217_INBAND_CTRL_LINK_STAT_TX_TIMEOUT_SHIFT) as u16;
+                // Do not extend the K1 entry latency for 100Half
+                fextnvm6 &= !E1000_FEXTNVM6_ENABLE_K1_ENTRY_CONDITION as u32;
+            } else {
+                // Set inband Tx timeout to 50x10us for 10Full/Half
+                reg = ((reg as i32)
+                    | 50i32 << I217_INBAND_CTRL_LINK_STAT_TX_TIMEOUT_SHIFT) as u16;
+                // Extend the K1 entry latency for 10 Mbps
+                fextnvm6 |= E1000_FEXTNVM6_ENABLE_K1_ENTRY_CONDITION as u32;
+            }
+            ret_val = e1e_wphy(hw, I217_INBAND_CTRL!() as u32, reg);
+            if ret_val != 0 {
+                return ret_val;
+            }
+        }
+        ew32__22!(fextnvm6, hw);
+    }
+    ret_val
 }
 
 // e1000_platform_pm_pch_lpt - Set platform power management values
@@ -24332,167 +25189,164 @@ return ret_val;
 // equivalent snoop/no-snoop latencies in the LTRV register in the MAC and
 // set the SEND bit to send an Intel On-chip System Fabric sideband (IOSF-SB)
 // message to the PMC.
-fn e1000_platform_pm_pch_lpt(hw: *mut e1000_hw, link: bool) -> i32 {
-let mut reg: u32 = ((link as i32) << 31i32 | (link as i32) << 15i32 | 1073741824i32) as u32;
-let mut max_ltr_enc_d: u32 = 0; // maximum LTR decoded by platform
-let mut lat_enc_d: u32 = 0; // latency decoded
-let mut lat_enc: u16 = 0; // latency encoded
-if link {
-let mut speed: u16 = 0;
-let mut duplex: u16 = 0;
-let mut scale: u16 = 0;
-let mut max_snoop: u16 = 0;
-let mut max_nosnoop: u16 = 0;
-let mut max_ltr_enc: u16 = 0; // max LTR latency encoded
-let mut value: u64 = 0;
-let mut rxa: u32 = 0;
-if (unsafe { (*(*hw).adapter).max_frame_size }) == 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"max_frame_size not set.\n".as_ptr() as *const u8) };
-}
-return 3i32.wrapping_neg();
-}
-unsafe { unsafe { (*hw).mac.ops.get_link_up_info }.unwrap()(hw, core::ptr::addr_of_mut!(speed), core::ptr::addr_of_mut!(duplex)) };
-if speed == 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Speed not set.\n".as_ptr() as *const u8) };
-}
-return 3i32.wrapping_neg();
-}
-// Rx Packet Buffer Allocation size (KB)
-rxa = __er32(hw, 4096u64) & 65535;
-// Determine the maximum latency tolerated by the device.
-//
-// Per the PCIe spec, the tolerated latencies are encoded as
-// a 3-bit encoded scale (only 0-5 are valid) multiplied by
-// a 10-bit value (0-1023) to provide a range from 1 ns to
-// 2^25*(2^10-1) ns.  The scale is encoded as 0=2^0ns,
-// 1=2^5ns, 2=2^10ns,...5=2^25ns.
-rxa = rxa.wrapping_mul(512);
-value = (if rxa > unsafe { (*(*hw).adapter).max_frame_size } { rxa.wrapping_sub(unsafe { (*(*hw).adapter).max_frame_size }).wrapping_mul((16000 / (speed as i32)) as u32) } else { 0u32 }) as u64;
-while value > 1023 {
-scale = (scale as i32).wrapping_add(1) as u16;
-value = value.wrapping_add(32u64).wrapping_sub(1) / 32u64;
-}
-if (scale as i32) > 5 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Invalid LTR latency scale %d\n".as_ptr() as *const u8, scale as i32) };
-}
-return 3i32.wrapping_neg();
-}
-lat_enc = ((((scale as i32) << 10i32) as u64) | value) as u16;
-// Determine the maximum latency tolerated by the platform
-unsafe { pci_read_config_word((*(*hw).adapter).pdev as *const pci_dev, 168i32, core::ptr::addr_of_mut!(max_snoop)) };
-unsafe { pci_read_config_word((*(*hw).adapter).pdev as *const pci_dev, 170i32, core::ptr::addr_of_mut!(max_nosnoop)) };
-max_ltr_enc = max_t__3!(u16, max_snoop, max_nosnoop) as u16;
-let mut __v8: i32;
-loop {
-if __bf_cast_unsigned!(7168i32) > ((__bf_cast_unsigned__3!(18446744073709551615u64) as i32) as u32) {
-unsafe { __compiletime_assert_955() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v10: i32;
-loop {
-if false {
-unsafe { __compiletime_assert_956() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if false {
-unsafe { __compiletime_assert_957() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { (!(7168i32 >> (7168u64.trailing_zeros() as i32)) as u32) & 0u32 } else { 0u32 }) != 0 {
-unsafe { __compiletime_assert_958() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if 7168u64.wrapping_add(1u64 << (7168u64.trailing_zeros() as i32)) & 7168u64.wrapping_add(1u64 << (7168u64.trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_959() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v10 = ((lat_enc as i32) & 7168) >> (7168u64.trailing_zeros() as i32);
-__v8 = __v10;
-lat_enc_d = (((lat_enc as i32) & 1023) as u32).wrapping_mul(1u32 << 5i32.wrapping_mul(__v8));
-let mut __v15: i32;
-loop {
-if __bf_cast_unsigned!(7168i32) > ((__bf_cast_unsigned__3!(18446744073709551615u64) as i32) as u32) {
-unsafe { __compiletime_assert_960() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v17: i32;
-loop {
-if false {
-unsafe { __compiletime_assert_961() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if false {
-unsafe { __compiletime_assert_962() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { (!(7168i32 >> (7168u64.trailing_zeros() as i32)) as u32) & 0u32 } else { 0u32 }) != 0 {
-unsafe { __compiletime_assert_963() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if 7168u64.wrapping_add(1u64 << (7168u64.trailing_zeros() as i32)) & 7168u64.wrapping_add(1u64 << (7168u64.trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_964() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v17 = ((max_ltr_enc as i32) & 7168) >> (7168u64.trailing_zeros() as i32);
-__v15 = __v17;
-max_ltr_enc_d = (((max_ltr_enc as i32) & 1023) as u32).wrapping_mul(1u32 << 5i32.wrapping_mul(__v15));
-if lat_enc_d > max_ltr_enc_d {
-lat_enc = max_ltr_enc;
-}
-}
-// Set Snoop and No-Snoop latencies the same
-reg |= ((lat_enc as i32) | (lat_enc as i32) << 16i32) as u32;
-unsafe { __ew32(hw, 248u64, reg) };
-0
+fn e1000_platform_pm_pch_lpt(mut hw: *mut e1000_hw, link: bool) -> i32 {
+    let mut reg: u32 = ((link as i32)
+        << E1000_LTRV_REQ_SHIFT.wrapping_add(E1000_LTRV_NOSNOOP_SHIFT)
+        | (link as i32) << E1000_LTRV_REQ_SHIFT | E1000_LTRV_SEND) as u32;
+    let mut max_ltr_enc_d: u32 = 0; // maximum LTR decoded by platform
+    let mut lat_enc_d: u32 = 0; // latency decoded
+    let mut lat_enc: u16 = 0; // latency encoded
+    if link {
+        let mut speed: u16 = 0;
+        let mut duplex: u16 = 0;
+        let mut scale: u16 = 0;
+        let mut max_snoop: u16 = 0;
+        let mut max_nosnoop: u16 = 0;
+        let mut max_ltr_enc: u16 = 0; // max LTR latency encoded
+        let mut value: u64 = 0;
+        let mut rxa: u32 = 0;
+        if (unsafe { (*(*hw).adapter).max_frame_size }) == 0 {
+            e_dbg!(c"max_frame_size not set.\n".as_ptr() as *mut u8, hw);
+            return E1000_ERR_CONFIG.wrapping_neg();
+        }
+        unsafe {
+            (*hw).mac.ops.get_link_up_info
+                .unwrap()(
+                hw,
+                core::ptr::addr_of_mut!(speed),
+                core::ptr::addr_of_mut!(duplex),
+            )
+        };
+        if speed == 0 {
+            e_dbg!(c"Speed not set.\n".as_ptr() as *mut u8, hw);
+            return E1000_ERR_CONFIG.wrapping_neg();
+        }
+        // Rx Packet Buffer Allocation size (KB)
+        rxa = er32__33!(hw) & (E1000_PBA_RXA_MASK as u32);
+        // Determine the maximum latency tolerated by the device.
+        //
+        // Per the PCIe spec, the tolerated latencies are encoded as
+        // a 3-bit encoded scale (only 0-5 are valid) multiplied by
+        // a 10-bit value (0-1023) to provide a range from 1 ns to
+        // 2^25*(2^10-1) ns.  The scale is encoded as 0=2^0ns,
+        // 1=2^5ns, 2=2^10ns,...5=2^25ns.
+        rxa = rxa.wrapping_mul(512);
+        value = (if rxa > unsafe { (*(*hw).adapter).max_frame_size } {
+            rxa
+                .wrapping_sub(unsafe { (*(*hw).adapter).max_frame_size })
+                .wrapping_mul((16000 / (speed as i32)) as u32)
+        } else {
+            0u32
+        }) as u64;
+        while value > (PCI_LTR_VALUE_MASK as u64) {
+            scale = (scale as i32).wrapping_add(1) as u16;
+            value = value.wrapping_add(1u64 << 5i32).wrapping_sub(1) / (1u64 << 5i32);
+        }
+        if (scale as i32) > E1000_LTRV_SCALE_MAX {
+            e_dbg__3!(
+                c"Invalid LTR latency scale %d\n".as_ptr() as *mut u8,
+                scale as i32,
+                hw
+            );
+            return E1000_ERR_CONFIG.wrapping_neg();
+        }
+        lat_enc = ((((scale as i32) << PCI_LTR_SCALE_SHIFT) as u64) | value) as u16;
+        // Determine the maximum latency tolerated by the platform
+        unsafe {
+            pci_read_config_word(
+                (*(*hw).adapter).pdev as *const pci_dev,
+                E1000_PCI_LTR_CAP_LPT,
+                core::ptr::addr_of_mut!(max_snoop),
+            )
+        };
+        unsafe {
+            pci_read_config_word(
+                (*(*hw).adapter).pdev as *const pci_dev,
+                E1000_PCI_LTR_CAP_LPT.wrapping_add(2),
+                core::ptr::addr_of_mut!(max_nosnoop),
+            )
+        };
+        max_ltr_enc = max_t__2!(u16, max_snoop, max_nosnoop) as u16;
+        let mut __v2: i32;
+        if __bf_cast_unsigned!(0x00001c00i32)
+            > ((__bf_cast_unsigned__3!(!0u64) as i32) as u32) {
+            unsafe { __compiletime_assert_955() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        let mut __v3: i32;
+        if false {
+            unsafe { __compiletime_assert_956() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if false {
+            unsafe { __compiletime_assert_957() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if (if true {
+            (!(0x00001c00i32 >> (0x00001c00u64.trailing_zeros() as i32)) as u32)
+                & 0u32.wrapping_add(0u32)
+        } else {
+            0u32
+        }) != 0 {
+            unsafe { __compiletime_assert_958() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if 0x00001c00u64.wrapping_add(1u64 << (0x00001c00u64.trailing_zeros() as i32))
+            & 0x00001c00u64
+                .wrapping_add(1u64 << (0x00001c00u64.trailing_zeros() as i32))
+                .wrapping_sub(1) != 0 {
+            unsafe { __compiletime_assert_959() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v3 = (((lat_enc as i32) & 0x00001c00)
+            >> (0x00001c00u64.trailing_zeros() as i32)) as i32;
+        __v2 = __v3;
+        lat_enc_d = (((lat_enc as i32) & E1000_LTRV_VALUE_MASK) as u32)
+            .wrapping_mul(1u32 << E1000_LTRV_SCALE_FACTOR.wrapping_mul(__v2));
+        let mut __v4: i32;
+        if __bf_cast_unsigned!(0x00001c00i32)
+            > ((__bf_cast_unsigned__3!(!0u64) as i32) as u32) {
+            unsafe { __compiletime_assert_960() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        let mut __v5: i32;
+        if false {
+            unsafe { __compiletime_assert_961() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if false {
+            unsafe { __compiletime_assert_962() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if (if true {
+            (!(0x00001c00i32 >> (0x00001c00u64.trailing_zeros() as i32)) as u32)
+                & 0u32.wrapping_add(0u32)
+        } else {
+            0u32
+        }) != 0 {
+            unsafe { __compiletime_assert_963() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        if 0x00001c00u64.wrapping_add(1u64 << (0x00001c00u64.trailing_zeros() as i32))
+            & 0x00001c00u64
+                .wrapping_add(1u64 << (0x00001c00u64.trailing_zeros() as i32))
+                .wrapping_sub(1) != 0 {
+            unsafe { __compiletime_assert_964() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v5 = (((max_ltr_enc as i32) & 0x00001c00)
+            >> (0x00001c00u64.trailing_zeros() as i32)) as i32;
+        __v4 = __v5;
+        max_ltr_enc_d = (((max_ltr_enc as i32) & E1000_LTRV_VALUE_MASK) as u32)
+            .wrapping_mul(1u32 << E1000_LTRV_SCALE_FACTOR.wrapping_mul(__v4));
+        if lat_enc_d > max_ltr_enc_d {
+            lat_enc = max_ltr_enc;
+        }
+    }
+    // Set Snoop and No-Snoop latencies the same
+    reg |= ((lat_enc as i32) | (lat_enc as i32) << E1000_LTRV_NOSNOOP_SHIFT) as u32;
+    ew32__131!(reg, hw);
+    0
 }
 
 ///  e1000e_force_smbus - Force interfaces to transition to SMBUS mode.
@@ -24502,27 +25356,33 @@ unsafe { __ew32(hw, 248u64, reg) };
 ///  acquired.
 ///
 /// Return: 0 on success, negative errno on failure.
-fn e1000e_force_smbus(hw: *mut e1000_hw) -> i32 {
-let mut smb_ctrl: u16 = 0;
-let mut ctrl_ext: u32 = 0;
-let mut ret_val: i32 = 0;
-// Switching PHY interface always returns MDI error
-// so disable retry mechanism to avoid wasting time
-unsafe { e1000e_disable_phy_retry(hw) };
-// Force SMBus mode in the PHY
-ret_val = unsafe { e1000_read_phy_reg_hv_locked(hw, PHY_REG!(769i32, 23i32) as u32, core::ptr::addr_of_mut!(smb_ctrl)) };
-if ret_val != 0 {
-unsafe { e1000e_enable_phy_retry(hw) };
-return ret_val;
-}
-smb_ctrl = ((smb_ctrl as i32) | 1) as u16;
-unsafe { e1000_write_phy_reg_hv_locked(hw, PHY_REG!(769i32, 23i32) as u32, smb_ctrl) };
-unsafe { e1000e_enable_phy_retry(hw) };
-// Force SMBus mode in the MAC
-ctrl_ext = __er32(hw, 24u64);
-ctrl_ext |= 2048;
-unsafe { __ew32(hw, 24u64, ctrl_ext) };
-0
+fn e1000e_force_smbus(mut hw: *mut e1000_hw) -> i32 {
+    let mut smb_ctrl: u16 = 0;
+    let mut ctrl_ext: u32 = 0;
+    let mut ret_val: i32 = 0;
+    // Switching PHY interface always returns MDI error
+    // so disable retry mechanism to avoid wasting time
+    unsafe { e1000e_disable_phy_retry(hw) };
+    // Force SMBus mode in the PHY
+    ret_val = unsafe {
+        e1000_read_phy_reg_hv_locked(
+            hw,
+            CV_SMB_CTRL!() as u32,
+            core::ptr::addr_of_mut!(smb_ctrl),
+        )
+    };
+    if ret_val != 0 {
+        unsafe { e1000e_enable_phy_retry(hw) };
+        return ret_val;
+    }
+    smb_ctrl = ((smb_ctrl as i32) | CV_SMB_CTRL_FORCE_SMBUS) as u16;
+    unsafe { e1000_write_phy_reg_hv_locked(hw, CV_SMB_CTRL!() as u32, smb_ctrl) };
+    unsafe { e1000e_enable_phy_retry(hw) };
+    // Force SMBus mode in the MAC
+    ctrl_ext = er32__3!(hw);
+    ctrl_ext |= E1000_CTRL_EXT_FORCE_SMBUS as u32;
+    ew32__2!(ctrl_ext, hw);
+    0
 }
 
 /// e1000_enable_ulp_lpt_lp - configure Ultra Low Power mode for LynxPoint-LP
@@ -24534,126 +25394,173 @@ unsafe { __ew32(hw, 24u64, ctrl_ext) };
 /// ME firmware to start the ULP configuration.  If not on an ME enabled
 /// system, configure the ULP mode by software.
 #[unsafe(no_mangle)]
-extern "C" fn e1000_enable_ulp_lpt_lp(hw: *mut e1000_hw, to_sx: bool) -> i32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut i: i32 = unsafe { core::mem::zeroed() };
-let mut oem_reg: u16 = unsafe { core::mem::zeroed() };
-let mut phy_reg: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut u16 = core::ptr::addr_of_mut!(phy_reg) as *mut u16;
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-let mut mac_reg: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut u32 = core::ptr::addr_of_mut!(mac_reg) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ret_val = 0;
-let __slate_auto_bytes = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-oem_reg = 0;
-if ((*hw).mac.r#type as u32) < 11 || ((*(*(*hw).adapter).pdev).device as i32) == 5434 || ((*(*(*hw).adapter).pdev).device as i32) == 5435 || ((*(*(*hw).adapter).pdev).device as i32) == 5536 || ((*(*(*hw).adapter).pdev).device as i32) == 5537 || ((*hw).dev_spec.ich8lan.ulp_state as u32) == 2 {
-return 0;
-} else {
-if __er32(hw, 23380u64) & 32768 != 0 {
-// Request ME configure ULP mode in the PHY
-*__slate_slot_31 = __er32(hw, 23376u64);
-*__slate_slot_31 |= 6144u32;
-__ew32(hw, 23376u64, *__slate_slot_31);
-} else {
-'__join_20: {
-if !to_sx {
-i = 0;
-// Poll up to 5 seconds for Cable Disconnected indication
-loop {
-if __er32(hw, 44u64) & 4 == 0 {
-// Bail if link is re-acquired
-if __er32(hw, 8u64) & 2 != 0 {
-break;
-} else {
-let __v24: i32 = i;
-i = __v24.wrapping_add(1);
-if __v24 == 100 {
-break '__join_20;
-} else {
-msleep(50u32);
-}
-}
-} else {
-break '__join_20;
-}
-}
-return 2i32.wrapping_neg();
-}
-}
-ret_val = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if ret_val == 0 {
-'__join_3: {
-ret_val = e1000e_force_smbus(hw);
-if ret_val == 0 {
-// Si workaround for ULP entry flow on i127/rev6 h/w.  Enable
-// LPLU and disable Gig speed when entering ULP
-if ((*hw).phy.r#type as u32) == 12 && (*hw).phy.revision == 6 {
-ret_val = e1000_read_phy_reg_hv_locked(hw, PHY_REG!(768i32, 25i32) as u32, core::ptr::addr_of_mut!(oem_reg));
-if ret_val != 0 {
-break '__join_3;
-} else {
-*__slate_slot_29 = oem_reg;
-*__slate_slot_29 = ((*__slate_slot_29 as i32) | (4 | 64)) as u16;
-ret_val = e1000_write_phy_reg_hv_locked(hw, PHY_REG!(768i32, 25i32) as u32, *__slate_slot_29);
-if ret_val != 0 {
-break '__join_3;
-}
-}
-}
-// Set Inband ULP Exit, Reset to SMBus mode and
-// Disable SMBus Release on PERST# in PHY
-ret_val = e1000_read_phy_reg_hv_locked(hw, PHY_REG!(779i32, 16i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_29));
-if ret_val == 0 {
-*__slate_slot_29 = ((*__slate_slot_29 as i32) | (256 | 4096)) as u16;
-if to_sx {
-if __er32(hw, 22536u64) & 1 != 0 {
-*__slate_slot_29 = ((*__slate_slot_29 as i32) | 64) as u16;
-} else {
-let __v11: u16 = ((*__slate_slot_29 as i32) & !64) as u16;
-*__slate_slot_29 = __v11;
-}
-*__slate_slot_29 = ((*__slate_slot_29 as i32) | 16) as u16;
-let __v5: u16 = ((*__slate_slot_29 as i32) & !32) as u16;
-*__slate_slot_29 = __v5;
-} else {
-*__slate_slot_29 = ((*__slate_slot_29 as i32) | 32) as u16;
-let __v15: u16 = ((*__slate_slot_29 as i32) & !16) as u16;
-*__slate_slot_29 = __v15;
-let __v13: u16 = ((*__slate_slot_29 as i32) & !64) as u16;
-*__slate_slot_29 = __v13;
-}
-e1000_write_phy_reg_hv_locked(hw, PHY_REG!(779i32, 16i32) as u32, *__slate_slot_29);
-// Set Disable SMBus Release on PERST# in MAC
-*__slate_slot_31 = __er32(hw, 228u64);
-*__slate_slot_31 |= 32;
-__ew32(hw, 228u64, *__slate_slot_31);
-// Commit ULP changes in PHY by starting auto ULP configuration
-*__slate_slot_29 = ((*__slate_slot_29 as i32) | 1) as u16;
-e1000_write_phy_reg_hv_locked(hw, PHY_REG!(779i32, 16i32) as u32, *__slate_slot_29);
-if ((*hw).phy.r#type as u32) == 12 && (*hw).phy.revision == 6 && to_sx {
-__v0 = __er32(hw, 8u64) & 2 != 0;
-} else {
-__v0 = false;
-}
-if __v0 {
-ret_val = e1000_write_phy_reg_hv_locked(hw, PHY_REG!(768i32, 25i32) as u32, oem_reg);
-}
-}
-}
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-}
-}
-if ret_val == 0 {
-(*hw).dev_spec.ich8lan.ulp_state = 2;
-}
-return ret_val;
-}
-}
+extern "C" fn e1000_enable_ulp_lpt_lp(mut hw: *mut e1000_hw, to_sx: bool) -> i32 {
+    let mut mac_reg: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut phy_reg: u16 = 0;
+    let mut oem_reg: u16 = 0;
+    if (unsafe { (*hw).mac.r#type }) < e1000_pch_lpt
+        || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+            == E1000_DEV_ID_PCH_LPT_I217_LM
+        || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+            == E1000_DEV_ID_PCH_LPT_I217_V
+        || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+            == E1000_DEV_ID_PCH_I218_LM2
+        || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+            == E1000_DEV_ID_PCH_I218_V2
+        || (unsafe { (*hw).dev_spec.ich8lan.ulp_state }) == e1000_ulp_state_on {
+        return 0;
+    }
+    if er32__4!(hw) & (E1000_ICH_FWSM_FW_VALID as u32) != 0 {
+        // Request ME configure ULP mode in the PHY
+        mac_reg = er32__21!(hw);
+        mac_reg |= (E1000_H2ME_ULP | E1000_H2ME_ENFORCE_SETTINGS) as u32;
+        ew32__23!(mac_reg, hw);
+    } else {
+        if !to_sx {
+            let mut i: i32 = 0;
+            // Poll up to 5 seconds for Cable Disconnected indication
+            while er32__69!(hw) & (E1000_FEXT_PHY_CABLE_DISCONNECTED as u32) == 0 {
+                // Bail if link is re-acquired
+                if er32__2!(hw) & (E1000_STATUS_LU as u32) != 0 {
+                    return E1000_ERR_PHY.wrapping_neg();
+                }
+                let __v0: i32 = i;
+                i = __v0.wrapping_add(1);
+                if __v0 == 100 {
+                    break;
+                }
+                unsafe { msleep(50u32) };
+            }
+            e_dbg__5!(
+                c"CABLE_DISCONNECTED %s set after %dmsec\n".as_ptr() as *mut u8,
+                if er32__69!(hw) & (E1000_FEXT_PHY_CABLE_DISCONNECTED as u32) != 0 {
+                    c"".as_ptr() as *mut u8
+                } else {
+                    c"not".as_ptr() as *mut u8
+                },
+                i.wrapping_mul(50),
+                hw
+            );
+        }
+        ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+        if ret_val == 0 {
+            ret_val = e1000e_force_smbus(hw);
+            '__slate_break_2: {
+                if ret_val != 0 {
+                    e_dbg__3!(
+                        c"Failed to force SMBUS: %d\n".as_ptr() as *mut u8,
+                        ret_val,
+                        hw
+                    );
+                } else {
+                    // Si workaround for ULP entry flow on i127/rev6 h/w.  Enable
+                    // LPLU and disable Gig speed when entering ULP
+                    if (unsafe { (*hw).phy.r#type }) == e1000_phy_i217
+                        && (unsafe { (*hw).phy.revision }) == 6 {
+                        ret_val = unsafe {
+                            e1000_read_phy_reg_hv_locked(
+                                hw,
+                                HV_OEM_BITS!() as u32,
+                                core::ptr::addr_of_mut!(oem_reg),
+                            )
+                        };
+                        if ret_val != 0 {
+                            break '__slate_break_2;
+                        }
+                        phy_reg = oem_reg;
+                        phy_reg = ((phy_reg as i32)
+                            | (HV_OEM_BITS_LPLU | HV_OEM_BITS_GBE_DIS)) as u16;
+                        ret_val = unsafe {
+                            e1000_write_phy_reg_hv_locked(
+                                hw,
+                                HV_OEM_BITS!() as u32,
+                                phy_reg,
+                            )
+                        };
+                        if ret_val != 0 {
+                            break '__slate_break_2;
+                        }
+                    }
+                    // Set Inband ULP Exit, Reset to SMBus mode and
+                    // Disable SMBus Release on PERST# in PHY
+                    ret_val = unsafe {
+                        e1000_read_phy_reg_hv_locked(
+                            hw,
+                            I218_ULP_CONFIG1!() as u32,
+                            core::ptr::addr_of_mut!(phy_reg),
+                        )
+                    };
+                    if ret_val == 0 {
+                        phy_reg = ((phy_reg as i32)
+                            | (I218_ULP_CONFIG1_RESET_TO_SMBUS
+                                | I218_ULP_CONFIG1_DISABLE_SMB_PERST)) as u16;
+                        if to_sx {
+                            if er32__300!(hw) & (E1000_WUFC_LNKC as u32) != 0 {
+                                phy_reg = ((phy_reg as i32) | I218_ULP_CONFIG1_WOL_HOST)
+                                    as u16;
+                            } else {
+                                phy_reg = ((phy_reg as i32) & !I218_ULP_CONFIG1_WOL_HOST)
+                                    as u16;
+                            }
+                            phy_reg = ((phy_reg as i32) | I218_ULP_CONFIG1_STICKY_ULP)
+                                as u16;
+                            phy_reg = ((phy_reg as i32) & !I218_ULP_CONFIG1_INBAND_EXIT)
+                                as u16;
+                        } else {
+                            phy_reg = ((phy_reg as i32) | I218_ULP_CONFIG1_INBAND_EXIT)
+                                as u16;
+                            phy_reg = ((phy_reg as i32) & !I218_ULP_CONFIG1_STICKY_ULP)
+                                as u16;
+                            phy_reg = ((phy_reg as i32) & !I218_ULP_CONFIG1_WOL_HOST)
+                                as u16;
+                        }
+                        unsafe {
+                            e1000_write_phy_reg_hv_locked(
+                                hw,
+                                I218_ULP_CONFIG1!() as u32,
+                                phy_reg,
+                            )
+                        };
+                        // Set Disable SMBus Release on PERST# in MAC
+                        mac_reg = er32__18!(hw);
+                        mac_reg |= E1000_FEXTNVM7_DISABLE_SMB_PERST as u32;
+                        ew32__18!(mac_reg, hw);
+                        // Commit ULP changes in PHY by starting auto ULP configuration
+                        phy_reg = ((phy_reg as i32) | I218_ULP_CONFIG1_START) as u16;
+                        unsafe {
+                            e1000_write_phy_reg_hv_locked(
+                                hw,
+                                I218_ULP_CONFIG1!() as u32,
+                                phy_reg,
+                            )
+                        };
+                        if (unsafe { (*hw).phy.r#type }) == e1000_phy_i217
+                            && (unsafe { (*hw).phy.revision }) == 6 && to_sx
+                            && er32__2!(hw) & (E1000_STATUS_LU as u32) != 0 {
+                            ret_val = unsafe {
+                                e1000_write_phy_reg_hv_locked(
+                                    hw,
+                                    HV_OEM_BITS!() as u32,
+                                    oem_reg,
+                                )
+                            };
+                            if ret_val != 0 {}
+                        }
+                    }
+                }
+            }
+            unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+        }
+    }
+    if ret_val != 0 {
+        e_dbg__3!(c"Error in ULP enable flow: %d\n".as_ptr() as *mut u8, ret_val, hw);
+    } else {
+        unsafe {
+            (*hw).dev_spec.ich8lan.ulp_state = e1000_ulp_state_on;
+        }
+    }
+    ret_val
 }
 
 /// e1000_disable_ulp_lpt_lp - unconfigure Ultra Low Power mode for LynxPoint-LP
@@ -24669,143 +25576,187 @@ return ret_val;
 /// to disable ULP mode (force=false); otherwise, for example when unloading
 /// the driver or during Sx->S0 transitions, this is called with force=true
 /// to forcibly disable ULP.
-fn e1000_disable_ulp_lpt_lp(hw: *mut e1000_hw, force: bool) -> i32 {
-let mut firmware_bug: bool = unsafe { core::mem::zeroed() };
-let mut adapter: *mut e1000_adapter = unsafe { core::mem::zeroed() };
-let mut i: i32 = unsafe { core::mem::zeroed() };
-let mut phy_reg: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut u16 = core::ptr::addr_of_mut!(phy_reg) as *mut u16;
-let mut mac_reg: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut u32 = core::ptr::addr_of_mut!(mac_reg) as *mut u32;
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-ret_val = 0;
-let __slate_auto_bytes = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-i = 0;
-if ((*hw).mac.r#type as u32) < 11 || ((*(*(*hw).adapter).pdev).device as i32) == 5434 || ((*(*(*hw).adapter).pdev).device as i32) == 5435 || ((*(*(*hw).adapter).pdev).device as i32) == 5536 || ((*(*(*hw).adapter).pdev).device as i32) == 5537 || ((*hw).dev_spec.ich8lan.ulp_state as u32) == 1 {
-return 0;
-} else {
-'__join_2: {
-if __er32(hw, 23380u64) & 32768 != 0 {
-adapter = (*hw).adapter;
-firmware_bug = false;
-if force {
-// Request ME un-configure ULP mode in the PHY
-*__slate_slot_28 = __er32(hw, 23376u64);
-let __v22: u32 = *__slate_slot_28 & 4294965247u32;
-*__slate_slot_28 = __v22;
-*__slate_slot_28 |= 4096;
-__ew32(hw, 23376u64, *__slate_slot_28);
-}
-// Poll up to 2.5 seconds for ME to clear ULP_CFG_DONE.
-// If this takes more than 1 second, show a warning indicating a
-// firmware bug
-'__join_22: {
-while __er32(hw, 23380u64) & 1024 != 0 {
-let __v19: i32 = i;
-i = __v19.wrapping_add(1);
-if __v19 == 250 {
-break '__join_22;
-} else {
-if i > 100 && !firmware_bug {
-firmware_bug = true;
-}
-usleep_range(10000u64, 11000u64);
-}
-}
-if firmware_bug {
-netdev_warn((*adapter).netdev as *const net_device, c"ULP_CONFIG_DONE took %d msec. This is a firmware bug\n".as_ptr() as *const u8, i.wrapping_mul(10));
-}
-if force {
-*__slate_slot_28 = __er32(hw, 23376u64);
-let __v14: u32 = *__slate_slot_28 & 4294963199u32;
-*__slate_slot_28 = __v14;
-__ew32(hw, 23376u64, *__slate_slot_28);
-break '__join_2;
-} else {
-// Clear H2ME.ULP after ME ULP configuration
-*__slate_slot_28 = __er32(hw, 23376u64);
-let __v16: u32 = *__slate_slot_28 & 4294965247u32;
-*__slate_slot_28 = __v16;
-__ew32(hw, 23376u64, *__slate_slot_28);
-break '__join_2;
-}
-}
-ret_val = 2i32.wrapping_neg();
-} else {
-ret_val = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if ret_val == 0 {
-if force {
-e1000_toggle_lanphypc_pch_lpt(hw);
-}
-'__join_4: {
-// Toggle LANPHYPC Value bit
-// Switching PHY interface always returns MDI error
-// so disable retry mechanism to avoid wasting time
-e1000e_disable_phy_retry(hw);
-// Unforce SMBus mode in PHY
-ret_val = e1000_read_phy_reg_hv_locked(hw, PHY_REG!(769i32, 23i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_27));
-if ret_val != 0 {
-// The MAC might be in PCIe mode, so temporarily force to
-// SMBus mode in order to access the PHY.
-*__slate_slot_28 = __er32(hw, 24u64);
-*__slate_slot_28 |= 2048;
-__ew32(hw, 24u64, *__slate_slot_28);
-msleep(50u32);
-ret_val = e1000_read_phy_reg_hv_locked(hw, PHY_REG!(769i32, 23i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_27));
-if ret_val != 0 {
-break '__join_4;
-}
-}
-let __v10: u16 = ((*__slate_slot_27 as i32) & !1) as u16;
-*__slate_slot_27 = __v10;
-e1000_write_phy_reg_hv_locked(hw, PHY_REG!(769i32, 23i32) as u32, *__slate_slot_27);
-e1000e_enable_phy_retry(hw);
-// Unforce SMBus mode in MAC
-*__slate_slot_28 = __er32(hw, 24u64);
-let __v8: u32 = *__slate_slot_28 & 4294965247u32;
-*__slate_slot_28 = __v8;
-__ew32(hw, 24u64, *__slate_slot_28);
-// When ULP mode was previously entered, K1 was disabled by the
-// hardware.  Re-Enable K1 in the PHY when exiting ULP.
-ret_val = e1000_read_phy_reg_hv_locked(hw, PHY_REG!(770i32, 17i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_27));
-if ret_val == 0 {
-*__slate_slot_27 = ((*__slate_slot_27 as i32) | 16384) as u16;
-e1000_write_phy_reg_hv_locked(hw, PHY_REG!(770i32, 17i32) as u32, *__slate_slot_27);
-// Clear ULP enabled configuration
-ret_val = e1000_read_phy_reg_hv_locked(hw, PHY_REG!(779i32, 16i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_27));
-if ret_val == 0 {
-let __v4: u16 = ((*__slate_slot_27 as i32) & !(4 | 16 | 256 | 64 | 32 | 1024 | 2048 | 4096)) as u16;
-*__slate_slot_27 = __v4;
-e1000_write_phy_reg_hv_locked(hw, PHY_REG!(779i32, 16i32) as u32, *__slate_slot_27);
-// Commit ULP changes by starting auto ULP configuration
-*__slate_slot_27 = ((*__slate_slot_27 as i32) | 1) as u16;
-e1000_write_phy_reg_hv_locked(hw, PHY_REG!(779i32, 16i32) as u32, *__slate_slot_27);
-// Clear Disable SMBus Release on PERST# in MAC
-*__slate_slot_28 = __er32(hw, 228u64);
-let __v0: u32 = *__slate_slot_28 & 4294967263u32;
-*__slate_slot_28 = __v0;
-__ew32(hw, 228u64, *__slate_slot_28);
-}
-}
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-if force {
-e1000_phy_hw_reset(hw);
-msleep(50u32);
-}
-}
-}
-}
-if ret_val == 0 {
-(*hw).dev_spec.ich8lan.ulp_state = 1;
-}
-return ret_val;
-}
-}
+fn e1000_disable_ulp_lpt_lp(mut hw: *mut e1000_hw, force: bool) -> i32 {
+    let mut ret_val: i32 = 0;
+    let mut mac_reg: u32 = 0;
+    let mut phy_reg: u16 = 0;
+    let mut i: i32 = 0;
+    if (unsafe { (*hw).mac.r#type }) < e1000_pch_lpt
+        || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+            == E1000_DEV_ID_PCH_LPT_I217_LM
+        || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+            == E1000_DEV_ID_PCH_LPT_I217_V
+        || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+            == E1000_DEV_ID_PCH_I218_LM2
+        || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+            == E1000_DEV_ID_PCH_I218_V2
+        || (unsafe { (*hw).dev_spec.ich8lan.ulp_state }) == e1000_ulp_state_off {
+        return 0;
+    }
+    '__slate_break_0: {
+        if er32__4!(hw) & (E1000_ICH_FWSM_FW_VALID as u32) != 0 {
+            let mut adapter: *mut e1000_adapter = unsafe { (*hw).adapter };
+            let mut firmware_bug: bool = false;
+            if force {
+                // Request ME un-configure ULP mode in the PHY
+                mac_reg = er32__21!(hw);
+                mac_reg &= !E1000_H2ME_ULP as u32;
+                mac_reg |= E1000_H2ME_ENFORCE_SETTINGS as u32;
+                ew32__23!(mac_reg, hw);
+            }
+            // Poll up to 2.5 seconds for ME to clear ULP_CFG_DONE.
+            // If this takes more than 1 second, show a warning indicating a
+            // firmware bug
+            while er32__4!(hw) & (E1000_FWSM_ULP_CFG_DONE as u32) != 0 {
+                let __v1: i32 = i;
+                i = __v1.wrapping_add(1);
+                if __v1 == 250 {
+                    ret_val = E1000_ERR_PHY.wrapping_neg();
+                    break '__slate_break_0;
+                }
+                if i > 100 && !firmware_bug {
+                    firmware_bug = true;
+                }
+                usleep_range(10000u64, 11000u64);
+            }
+            if firmware_bug {
+                e_warn__2!(
+                    c"ULP_CONFIG_DONE took %d msec. This is a firmware bug\n".as_ptr()
+                        as *mut u8,
+                    adapter,
+                    i.wrapping_mul(10)
+                );
+            } else {
+                e_dbg__3!(
+                    c"ULP_CONFIG_DONE cleared after %d msec\n".as_ptr() as *mut u8,
+                    i.wrapping_mul(10),
+                    hw
+                );
+            }
+            if force {
+                mac_reg = er32__21!(hw);
+                mac_reg &= !E1000_H2ME_ENFORCE_SETTINGS as u32;
+                ew32__23!(mac_reg, hw);
+            } else {
+                // Clear H2ME.ULP after ME ULP configuration
+                mac_reg = er32__21!(hw);
+                mac_reg &= !E1000_H2ME_ULP as u32;
+                ew32__23!(mac_reg, hw);
+            }
+            break '__slate_break_0;
+        }
+        ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+        if ret_val == 0 {
+            if force {
+                e1000_toggle_lanphypc_pch_lpt(hw);
+            } // Toggle LANPHYPC Value bit
+            // Switching PHY interface always returns MDI error
+            // so disable retry mechanism to avoid wasting time
+            unsafe { e1000e_disable_phy_retry(hw) };
+            // Unforce SMBus mode in PHY
+            ret_val = unsafe {
+                e1000_read_phy_reg_hv_locked(
+                    hw,
+                    CV_SMB_CTRL!() as u32,
+                    core::ptr::addr_of_mut!(phy_reg),
+                )
+            };
+            '__slate_break_3: {
+                if ret_val != 0 {
+                    // The MAC might be in PCIe mode, so temporarily force to
+                    // SMBus mode in order to access the PHY.
+                    mac_reg = er32__3!(hw);
+                    mac_reg |= E1000_CTRL_EXT_FORCE_SMBUS as u32;
+                    ew32__2!(mac_reg, hw);
+                    unsafe { msleep(50u32) };
+                    ret_val = unsafe {
+                        e1000_read_phy_reg_hv_locked(
+                            hw,
+                            CV_SMB_CTRL!() as u32,
+                            core::ptr::addr_of_mut!(phy_reg),
+                        )
+                    };
+                    if ret_val != 0 {
+                        break '__slate_break_3;
+                    }
+                }
+                phy_reg = ((phy_reg as i32) & !CV_SMB_CTRL_FORCE_SMBUS) as u16;
+                unsafe {
+                    e1000_write_phy_reg_hv_locked(hw, CV_SMB_CTRL!() as u32, phy_reg)
+                };
+                unsafe { e1000e_enable_phy_retry(hw) };
+                // Unforce SMBus mode in MAC
+                mac_reg = er32__3!(hw);
+                mac_reg &= !E1000_CTRL_EXT_FORCE_SMBUS as u32;
+                ew32__2!(mac_reg, hw);
+                // When ULP mode was previously entered, K1 was disabled by the
+                // hardware.  Re-Enable K1 in the PHY when exiting ULP.
+                ret_val = unsafe {
+                    e1000_read_phy_reg_hv_locked(
+                        hw,
+                        HV_PM_CTRL!() as u32,
+                        core::ptr::addr_of_mut!(phy_reg),
+                    )
+                };
+                if ret_val == 0 {
+                    phy_reg = ((phy_reg as i32) | HV_PM_CTRL_K1_ENABLE) as u16;
+                    unsafe {
+                        e1000_write_phy_reg_hv_locked(hw, HV_PM_CTRL!() as u32, phy_reg)
+                    };
+                    // Clear ULP enabled configuration
+                    ret_val = unsafe {
+                        e1000_read_phy_reg_hv_locked(
+                            hw,
+                            I218_ULP_CONFIG1!() as u32,
+                            core::ptr::addr_of_mut!(phy_reg),
+                        )
+                    };
+                    if ret_val == 0 {
+                        phy_reg = ((phy_reg as i32)
+                            & !(I218_ULP_CONFIG1_IND | I218_ULP_CONFIG1_STICKY_ULP
+                                | I218_ULP_CONFIG1_RESET_TO_SMBUS
+                                | I218_ULP_CONFIG1_WOL_HOST | I218_ULP_CONFIG1_INBAND_EXIT
+                                | I218_ULP_CONFIG1_EN_ULP_LANPHYPC
+                                | I218_ULP_CONFIG1_DIS_CLR_STICKY_ON_PERST
+                                | I218_ULP_CONFIG1_DISABLE_SMB_PERST)) as u16;
+                        unsafe {
+                            e1000_write_phy_reg_hv_locked(
+                                hw,
+                                I218_ULP_CONFIG1!() as u32,
+                                phy_reg,
+                            )
+                        };
+                        // Commit ULP changes by starting auto ULP configuration
+                        phy_reg = ((phy_reg as i32) | I218_ULP_CONFIG1_START) as u16;
+                        unsafe {
+                            e1000_write_phy_reg_hv_locked(
+                                hw,
+                                I218_ULP_CONFIG1!() as u32,
+                                phy_reg,
+                            )
+                        };
+                        // Clear Disable SMBus Release on PERST# in MAC
+                        mac_reg = er32__18!(hw);
+                        mac_reg &= !E1000_FEXTNVM7_DISABLE_SMB_PERST as u32;
+                        ew32__18!(mac_reg, hw);
+                    }
+                }
+            }
+            unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+            if force {
+                e1000_phy_hw_reset(hw);
+                unsafe { msleep(50u32) };
+            }
+        }
+    }
+    if ret_val != 0 {
+        e_dbg__3!(c"Error in ULP disable flow: %d\n".as_ptr() as *mut u8, ret_val, hw);
+    } else {
+        unsafe {
+            (*hw).dev_spec.ich8lan.ulp_state = e1000_ulp_state_off;
+        }
+    }
+    ret_val
 }
 
 /// e1000_check_for_copper_link_ich8lan - Check for link (Copper)
@@ -24815,355 +25766,392 @@ return ret_val;
 /// change in link status has been detected, then we read the PHY registers
 /// to get the current speed/duplex if link exists.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_check_for_copper_link_ich8lan")]
-extern "C" fn e1000_check_for_copper_link_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut fextnvm6: u32 = unsafe { core::mem::zeroed() };
-let mut mac_reg: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u32 = core::ptr::addr_of_mut!(mac_reg) as *mut u32;
-let mut ptr_gap: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut u16 = core::ptr::addr_of_mut!(ptr_gap) as *mut u16;
-let mut data: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut u16 = core::ptr::addr_of_mut!(data) as *mut u16;
-let mut phy_reg: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_31: *mut u16 = core::ptr::addr_of_mut!(phy_reg) as *mut u16;
-let mut duplex: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut u16 = core::ptr::addr_of_mut!(duplex) as *mut u16;
-let mut speed: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_41: *mut u16 = core::ptr::addr_of_mut!(speed) as *mut u16;
-let mut phy_reg: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_42: *mut u16 = core::ptr::addr_of_mut!(phy_reg) as *mut u16;
-let mut link: core::mem::MaybeUninit<bool> = core::mem::MaybeUninit::uninit();
-let __slate_slot_43: *mut bool = core::ptr::addr_of_mut!(link) as *mut bool;
-let mut emi_val: u16 = unsafe { core::mem::zeroed() };
-let mut emi_addr: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_45: *mut u16 = core::ptr::addr_of_mut!(emi_addr) as *mut u16;
-let mut tipg_reg: i32 = unsafe { core::mem::zeroed() };
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_47: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-let mut mac: *mut e1000_mac_info = unsafe { core::mem::zeroed() };
-unsafe {
-mac = core::ptr::addr_of_mut!((*hw).mac);
-let __slate_auto_bytes_3 = __slate_slot_47 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-tipg_reg = 0;
-let __slate_auto_bytes_4 = __slate_slot_45 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 2usize);
-emi_val = 0;
-let __slate_auto_bytes_5 = __slate_slot_43 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_6 = __slate_slot_42 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 2usize);
-// We only want to go out to the PHY registers to see if Auto-Neg
-// has completed and/or if our link status has changed.  The
-// get_link_status flag is set upon receiving a Link Status
-// Change or Rx Sequence Error interrupt.
-if !(*mac).get_link_status {
-return 0;
-} else {
-'__join_0: {
-(*mac).get_link_status = false;
-// First we want to see if the MII Status Register reports
-// link.  If so, then we want to get the current speed/duplex
-// of the PHY.
-*__slate_slot_47 = e1000e_phy_has_link_generic(hw, 1u32, 0u32, core::ptr::addr_of_mut!(*__slate_slot_43));
-if *__slate_slot_47 == 0 {
-if ((*hw).mac.r#type as u32) == 9 {
-*__slate_slot_47 = e1000_k1_gig_workaround_hv(hw, *__slate_slot_43);
-if *__slate_slot_47 != 0 {
-break '__join_0;
-}
-}
-// When connected at 10Mbps half-duplex, some parts are excessively
-// aggressive resulting in many collisions. To avoid this, increase
-// the IPG and reduce Rx latency in the PHY.
-if ((*hw).mac.r#type as u32) >= 10 && *__slate_slot_43 {
-{
-let __slate_auto_bytes_2 = __slate_slot_41 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-e1000e_get_speed_and_duplex_copper(hw, core::ptr::addr_of_mut!(*__slate_slot_41), core::ptr::addr_of_mut!(*__slate_slot_40));
-tipg_reg = __er32(hw, 1040u64) as i32;
-let __v38: i32 = tipg_reg & !1023;
-tipg_reg = __v38;
-if (*__slate_slot_40 as i32) == 1 && (*__slate_slot_41 as i32) == 10 {
-tipg_reg |= 255;
-// Reduce Rx latency in analog PHY
-emi_val = 0;
-} else {
-if ((*hw).mac.r#type as u32) >= 12 && (*__slate_slot_40 as i32) == 2 && (*__slate_slot_41 as i32) != 1000 {
-tipg_reg |= 12;
-emi_val = 1;
-} else {
-// Roll back the default values
-tipg_reg |= 8;
-emi_val = 1;
-}
-}
-}
-__ew32(hw, 1040u64, tipg_reg as u32);
-*__slate_slot_47 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_47 != 0 {
-break '__join_0;
-} else {
-if ((*hw).mac.r#type as u32) == 10 {
-*__slate_slot_45 = 13330;
-} else {
-*__slate_slot_45 = 45580;
-}
-*__slate_slot_47 = e1000_write_emi_reg_locked(hw, *__slate_slot_45, emi_val);
-if ((*hw).mac.r#type as u32) >= 11 {
-let __slate_auto_bytes = __slate_slot_31 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-e1e_rphy_locked(hw, PHY_REG!(772i32, 28i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_31));
-let __v29: u16 = ((*__slate_slot_31 as i32) & !2047) as u16;
-*__slate_slot_31 = __v29;
-if (*__slate_slot_41 as i32) == 100 || (*__slate_slot_41 as i32) == 10 {
-*__slate_slot_31 = ((*__slate_slot_31 as i32) | 1000) as u16;
-} else {
-if ((*hw).mac.r#type as u32) == 16 || ((*hw).mac.r#type as u32) == 18 {
-*__slate_slot_31 = ((*__slate_slot_31 as i32) | 469) as u16;
-} else {
-*__slate_slot_31 = ((*__slate_slot_31 as i32) | 250) as u16;
-}
-}
-e1e_wphy_locked(hw, PHY_REG!(772i32, 28i32) as u32, *__slate_slot_31);
-if (*__slate_slot_41 as i32) == 1000 {
-unsafe { (*hw).phy.ops.read_reg_locked }.unwrap()(hw, PHY_REG!(770i32, 17i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_31));
-*__slate_slot_31 = ((*__slate_slot_31 as i32) | 512) as u16;
-unsafe { (*hw).phy.ops.write_reg_locked }.unwrap()(hw, PHY_REG!(770i32, 17i32) as u32, *__slate_slot_31);
-}
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-if *__slate_slot_47 != 0 {
-break '__join_0;
-} else {
-if ((*hw).mac.r#type as u32) >= 12 {
-let __slate_auto_bytes_1 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-if (*__slate_slot_41 as i32) == 1000 {
-*__slate_slot_47 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_47 != 0 {
-break '__join_0;
-} else {
-*__slate_slot_47 = e1e_rphy_locked(hw, PHY_REG!(776i32, 20i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_20));
-if *__slate_slot_47 != 0 {
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-break '__join_0;
-} else {
-*__slate_slot_19 = (((*__slate_slot_20 as i32) & 4092i32) >> 2i32) as u16;
-if (*__slate_slot_19 as i32) < 24 {
-let __v17: u16 = ((*__slate_slot_20 as i32) & -4093i32) as u16;
-*__slate_slot_20 = __v17;
-*__slate_slot_20 = ((*__slate_slot_20 as i32) | 96i32) as u16;
-*__slate_slot_47 = e1e_wphy_locked(hw, PHY_REG!(776i32, 20i32) as u32, *__slate_slot_20);
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-if *__slate_slot_47 != 0 {
-break '__join_0;
-}
-}
-}
-} else {
-*__slate_slot_47 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_47 != 0 {
-break '__join_0;
-} else {
-*__slate_slot_47 = e1e_wphy_locked(hw, PHY_REG!(776i32, 20i32) as u32, 49187u16);
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-if *__slate_slot_47 != 0 {
-break '__join_0;
-}
-}
-}
-}
-}
-}
-}
-// I217 Packet Loss issue:
-// ensure that FEXTNVM4 Beacon Duration is set correctly
-// on power up.
-// Set the Beacon Duration for I217 to 8 usec
-if ((*hw).mac.r#type as u32) >= 11 {
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_14 = __er32(hw, 36u64);
-let __v12: u32 = *__slate_slot_14 & 4294967288u32;
-*__slate_slot_14 = __v12;
-*__slate_slot_14 |= 7;
-__ew32(hw, 36u64, *__slate_slot_14);
-}
-// Work-around I218 hang issue
-if ((*(*(*hw).adapter).pdev).device as i32) == 5466 || ((*(*(*hw).adapter).pdev).device as i32) == 5465 || ((*(*(*hw).adapter).pdev).device as i32) == 5538 || ((*(*(*hw).adapter).pdev).device as i32) == 5539 {
-*__slate_slot_47 = e1000_k1_workaround_lpt_lp(hw, *__slate_slot_43);
-if *__slate_slot_47 != 0 {
-break '__join_0;
-}
-}
-if ((*hw).mac.r#type as u32) >= 11 {
-// Set platform power management values for
-// Latency Tolerance Reporting (LTR)
-*__slate_slot_47 = e1000_platform_pm_pch_lpt(hw, *__slate_slot_43);
-if *__slate_slot_47 != 0 {
-break '__join_0;
-}
-}
-// Clear link partner's EEE ability
-(*hw).dev_spec.ich8lan.eee_lp_ability = 0;
-if ((*hw).mac.r#type as u32) >= 11 {
-fextnvm6 = __er32(hw, 16u64);
-if ((*hw).mac.r#type as u32) == 12 {
-// FEXTNVM6 K1-off workaround - for SPT only
-let pcieanacfg: u32 = __er32(hw, 3864u64);
-if pcieanacfg & 2147483648 != 0 {
-fextnvm6 |= 2147483648;
-} else {
-let __v6: u32 = fextnvm6 & !2147483648;
-fextnvm6 = __v6;
-}
-}
-__ew32(hw, 16u64, fextnvm6);
-}
-if *__slate_slot_43 {
-'__join_7: {
-let __t0: u32 = (*hw).mac.r#type as u32;
-if __t0 == 10 {
-*__slate_slot_47 = e1000_k1_workaround_lv(hw);
-if *__slate_slot_47 != 0 {
-return *__slate_slot_47;
-}
-} else {
-if __t0 != 9 {
-break '__join_7;
-}
-}
-if ((*hw).phy.r#type as u32) == 9 {
-*__slate_slot_47 = e1000_link_stall_workaround_hv(hw);
-if *__slate_slot_47 != 0 {
-return *__slate_slot_47;
-}
-}
-// Workaround for PCHx parts in half-duplex:
-// Set the number of preambles removed from the packet
-// when it is passed from the PHY to the MAC to prevent
-// the MAC from misinterpreting the packet type.
-e1e_rphy(hw, PHY_REG!(770i32, 16i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_42));
-let __v2: u16 = ((*__slate_slot_42 as i32) & !28672) as u16;
-*__slate_slot_42 = __v2;
-if __er32(hw, 8u64) & 1 != 1 {
-let __v1: u16 = *__slate_slot_42;
-let __v0: u16 = (((__v1 as i32) as u64) | BIT!(12i32)) as u16;
-*__slate_slot_42 = __v0;
-}
-e1e_wphy(hw, PHY_REG!(770i32, 16i32) as u32, *__slate_slot_42);
-}
-// Check if there was DownShift, must be checked
-// immediately after link-up
-e1000e_check_downshift(hw);
-// Enable/Disable EEE after link up
-if ((*hw).phy.r#type as u32) > 11 {
-*__slate_slot_47 = e1000_set_eee_pchlan(hw);
-if *__slate_slot_47 != 0 {
-return *__slate_slot_47;
-}
-}
-// If we are forcing speed/duplex, then we simply return since
-// we have already determined whether we have link or not.
-if !(*mac).autoneg {
-return 3i32.wrapping_neg();
-} else {
-// Auto-Neg is enabled.  Auto Speed Detection takes care
-// of MAC speed/duplex configuration.  So we only need to
-// configure Collision Distance in the MAC.
-unsafe { (*mac).ops.config_collision_dist }.unwrap()(hw);
-// Configure Flow Control now that Auto-Neg has completed.
-// First, we need to restore the desired flow control
-// settings because we may have had to re-autoneg with a
-// different link partner.
-*__slate_slot_47 = e1000e_config_fc_after_link_up(hw);
-if *__slate_slot_47 != 0 {
-}
-return *__slate_slot_47;
-}
-}
-}
-}
-(*mac).get_link_status = true;
-return *__slate_slot_47;
-}
-}
+extern "C" fn e1000_check_for_copper_link_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mac: *mut e1000_mac_info = unsafe { core::ptr::addr_of_mut!((*hw).mac) };
+    let mut ret_val: i32 = 0;
+    let mut tipg_reg: i32 = 0;
+    let mut emi_addr: u16 = 0;
+    let mut emi_val: u16 = 0;
+    let mut link: bool = false;
+    let mut phy_reg: u16 = 0;
+    // We only want to go out to the PHY registers to see if Auto-Neg
+    // has completed and/or if our link status has changed.  The
+    // get_link_status flag is set upon receiving a Link Status
+    // Change or Rx Sequence Error interrupt.
+    if !unsafe { (*mac).get_link_status } {
+        return 0;
+    }
+    unsafe {
+        (*mac).get_link_status = false;
+    }
+    // First we want to see if the MII Status Register reports
+    // link.  If so, then we want to get the current speed/duplex
+    // of the PHY.
+    ret_val = unsafe {
+        e1000e_phy_has_link_generic(hw, 1u32, 0u32, core::ptr::addr_of_mut!(link))
+    };
+    '__slate_break_0: {
+        if ret_val == 0 {
+            if (unsafe { (*hw).mac.r#type }) == e1000_pchlan {
+                ret_val = e1000_k1_gig_workaround_hv(hw, link);
+                if ret_val != 0 {
+                    break '__slate_break_0;
+                }
+            }
+            // When connected at 10Mbps half-duplex, some parts are excessively
+            // aggressive resulting in many collisions. To avoid this, increase
+            // the IPG and reduce Rx latency in the PHY.
+            if (unsafe { (*hw).mac.r#type }) >= e1000_pch2lan && link {
+                let mut speed: u16 = 0;
+                let mut duplex: u16 = 0;
+                unsafe {
+                    e1000e_get_speed_and_duplex_copper(
+                        hw,
+                        core::ptr::addr_of_mut!(speed),
+                        core::ptr::addr_of_mut!(duplex),
+                    )
+                };
+                tipg_reg = er32__32!(hw) as i32;
+                tipg_reg &= !E1000_TIPG_IPGT_MASK;
+                if (duplex as i32) == HALF_DUPLEX && (speed as i32) == SPEED_10 {
+                    tipg_reg |= 0xff;
+                    // Reduce Rx latency in analog PHY
+                    emi_val = 0;
+                } else {
+                    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt
+                        && (duplex as i32) == FULL_DUPLEX
+                        && (speed as i32) != SPEED_1000 {
+                        tipg_reg |= 0xc;
+                        emi_val = 1;
+                    } else {
+                        // Roll back the default values
+                        tipg_reg |= 0x08;
+                        emi_val = 1;
+                    }
+                }
+                ew32__173!(tipg_reg, hw);
+                ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+                if ret_val != 0 {
+                    break '__slate_break_0;
+                }
+                if (unsafe { (*hw).mac.r#type }) == e1000_pch2lan {
+                    emi_addr = I82579_RX_CONFIG as u16;
+                } else {
+                    emi_addr = I217_RX_CONFIG as u16;
+                }
+                ret_val = e1000_write_emi_reg_locked(hw, emi_addr, emi_val);
+                if (unsafe { (*hw).mac.r#type }) >= e1000_pch_lpt {
+                    let mut phy_reg: u16 = 0;
+                    e1e_rphy_locked(
+                        hw,
+                        I217_PLL_CLOCK_GATE_REG!() as u32,
+                        core::ptr::addr_of_mut!(phy_reg),
+                    );
+                    phy_reg = ((phy_reg as i32) & !I217_PLL_CLOCK_GATE_MASK) as u16;
+                    if (speed as i32) == SPEED_100 || (speed as i32) == SPEED_10 {
+                        phy_reg = ((phy_reg as i32) | 0x3e8) as u16;
+                    } else {
+                        if (unsafe { (*hw).mac.r#type }) == e1000_pch_mtp
+                            || (unsafe { (*hw).mac.r#type }) == e1000_pch_ptp {
+                            phy_reg = ((phy_reg as i32) | 0x1d5) as u16;
+                        } else {
+                            phy_reg = ((phy_reg as i32) | 0xfa) as u16;
+                        }
+                    }
+                    e1e_wphy_locked(hw, I217_PLL_CLOCK_GATE_REG!() as u32, phy_reg);
+                    if (speed as i32) == SPEED_1000 {
+                        unsafe {
+                            (*hw).phy.ops.read_reg_locked
+                                .unwrap()(
+                                hw,
+                                HV_PM_CTRL!() as u32,
+                                core::ptr::addr_of_mut!(phy_reg),
+                            )
+                        };
+                        phy_reg = ((phy_reg as i32) | HV_PM_CTRL_K1_CLK_REQ) as u16;
+                        unsafe {
+                            (*hw).phy.ops.write_reg_locked
+                                .unwrap()(hw, HV_PM_CTRL!() as u32, phy_reg)
+                        };
+                    }
+                }
+                unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+                if ret_val != 0 {
+                    break '__slate_break_0;
+                }
+                if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+                    let mut data: u16 = 0;
+                    let mut ptr_gap: u16 = 0;
+                    if (speed as i32) == SPEED_1000 {
+                        ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+                        if ret_val != 0 {
+                            break '__slate_break_0;
+                        }
+                        ret_val = e1e_rphy_locked(
+                            hw,
+                            PHY_REG!(776i32, 20i32) as u32,
+                            core::ptr::addr_of_mut!(data),
+                        );
+                        if ret_val != 0 {
+                            unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+                            break '__slate_break_0;
+                        }
+                        ptr_gap = (((data as i32) & 0x3ffi32 << 2i32) >> 2i32) as u16;
+                        if (ptr_gap as i32) < 0x18 {
+                            data = ((data as i32) & !(0x3ffi32 << 2i32)) as u16;
+                            data = ((data as i32) | 0x18i32 << 2i32) as u16;
+                            ret_val = e1e_wphy_locked(
+                                hw,
+                                PHY_REG!(776i32, 20i32) as u32,
+                                data,
+                            );
+                        }
+                        unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+                        if ret_val != 0 {
+                            break '__slate_break_0;
+                        }
+                    } else {
+                        ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+                        if ret_val != 0 {
+                            break '__slate_break_0;
+                        }
+                        ret_val = e1e_wphy_locked(
+                            hw,
+                            PHY_REG!(776i32, 20i32) as u32,
+                            49187u16,
+                        );
+                        unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+                        if ret_val != 0 {
+                            break '__slate_break_0;
+                        }
+                    }
+                }
+            }
+            // I217 Packet Loss issue:
+            // ensure that FEXTNVM4 Beacon Duration is set correctly
+            // on power up.
+            // Set the Beacon Duration for I217 to 8 usec
+            if (unsafe { (*hw).mac.r#type }) >= e1000_pch_lpt {
+                let mut mac_reg: u32 = 0;
+                mac_reg = er32__116!(hw);
+                mac_reg &= !E1000_FEXTNVM4_BEACON_DURATION_MASK as u32;
+                mac_reg |= E1000_FEXTNVM4_BEACON_DURATION_8USEC as u32;
+                ew32__96!(mac_reg, hw);
+            }
+            // Work-around I218 hang issue
+            if (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+                == E1000_DEV_ID_PCH_LPTLP_I218_LM
+                || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+                    == E1000_DEV_ID_PCH_LPTLP_I218_V
+                || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+                    == E1000_DEV_ID_PCH_I218_LM3
+                || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+                    == E1000_DEV_ID_PCH_I218_V3 {
+                ret_val = e1000_k1_workaround_lpt_lp(hw, link);
+                if ret_val != 0 {
+                    break '__slate_break_0;
+                }
+            }
+            if (unsafe { (*hw).mac.r#type }) >= e1000_pch_lpt {
+                // Set platform power management values for
+                // Latency Tolerance Reporting (LTR)
+                ret_val = e1000_platform_pm_pch_lpt(hw, link);
+                if ret_val != 0 {
+                    break '__slate_break_0;
+                }
+            }
+            // Clear link partner's EEE ability
+            unsafe {
+                (*hw).dev_spec.ich8lan.eee_lp_ability = 0;
+            }
+            if (unsafe { (*hw).mac.r#type }) >= e1000_pch_lpt {
+                let mut fextnvm6: u32 = er32__29!(hw);
+                if (unsafe { (*hw).mac.r#type }) == e1000_pch_spt {
+                    // FEXTNVM6 K1-off workaround - for SPT only
+                    let pcieanacfg: u32 = er32__167!(hw);
+                    if pcieanacfg & E1000_FEXTNVM6_K1_OFF_ENABLE != 0 {
+                        fextnvm6 |= E1000_FEXTNVM6_K1_OFF_ENABLE;
+                    } else {
+                        fextnvm6 &= !E1000_FEXTNVM6_K1_OFF_ENABLE;
+                    }
+                }
+                ew32__22!(fextnvm6, hw);
+            }
+            if link {
+                match unsafe { (*hw).mac.r#type } {
+                    e1000_pch2lan => {
+                        ret_val = e1000_k1_workaround_lv(hw);
+                        if ret_val != 0 {
+                            return ret_val;
+                        }
+                        if (unsafe { (*hw).phy.r#type }) == e1000_phy_82578 {
+                            ret_val = unsafe { e1000_link_stall_workaround_hv(hw) };
+                            if ret_val != 0 {
+                                return ret_val;
+                            }
+                        }
+                        // Workaround for PCHx parts in half-duplex:
+                        // Set the number of preambles removed from the packet
+                        // when it is passed from the PHY to the MAC to prevent
+                        // the MAC from misinterpreting the packet type.
+                        e1e_rphy(
+                            hw,
+                            HV_KMRN_FIFO_CTRLSTA!() as u32,
+                            core::ptr::addr_of_mut!(phy_reg),
+                        );
+                        phy_reg = ((phy_reg as i32)
+                            & !HV_KMRN_FIFO_CTRLSTA_PREAMBLE_MASK) as u16;
+                        if er32__2!(hw) & (E1000_STATUS_FD as u32)
+                            != (E1000_STATUS_FD as u32) {
+                            phy_reg = ((phy_reg as u64)
+                                | BIT!(HV_KMRN_FIFO_CTRLSTA_PREAMBLE_SHIFT)) as u16;
+                        }
+                        e1e_wphy(hw, HV_KMRN_FIFO_CTRLSTA!() as u32, phy_reg);
+                    }
+                    e1000_pchlan => {
+                        if (unsafe { (*hw).phy.r#type }) == e1000_phy_82578 {
+                            ret_val = unsafe { e1000_link_stall_workaround_hv(hw) };
+                            if ret_val != 0 {
+                                return ret_val;
+                            }
+                        }
+                        // Workaround for PCHx parts in half-duplex:
+                        // Set the number of preambles removed from the packet
+                        // when it is passed from the PHY to the MAC to prevent
+                        // the MAC from misinterpreting the packet type.
+                        e1e_rphy(
+                            hw,
+                            HV_KMRN_FIFO_CTRLSTA!() as u32,
+                            core::ptr::addr_of_mut!(phy_reg),
+                        );
+                        phy_reg = ((phy_reg as i32)
+                            & !HV_KMRN_FIFO_CTRLSTA_PREAMBLE_MASK) as u16;
+                        if er32__2!(hw) & (E1000_STATUS_FD as u32)
+                            != (E1000_STATUS_FD as u32) {
+                            phy_reg = ((phy_reg as u64)
+                                | BIT!(HV_KMRN_FIFO_CTRLSTA_PREAMBLE_SHIFT)) as u16;
+                        }
+                        e1e_wphy(hw, HV_KMRN_FIFO_CTRLSTA!() as u32, phy_reg);
+                    }
+                    _ => {}
+                }
+                // Check if there was DownShift, must be checked
+                // immediately after link-up
+                unsafe { e1000e_check_downshift(hw) };
+                // Enable/Disable EEE after link up
+                if (unsafe { (*hw).phy.r#type }) > e1000_phy_82579 {
+                    ret_val = e1000_set_eee_pchlan(hw);
+                    if ret_val != 0 {
+                        return ret_val;
+                    }
+                }
+                // If we are forcing speed/duplex, then we simply return since
+                // we have already determined whether we have link or not.
+                if !unsafe { (*mac).autoneg } {
+                    return E1000_ERR_CONFIG.wrapping_neg();
+                }
+                // Auto-Neg is enabled.  Auto Speed Detection takes care
+                // of MAC speed/duplex configuration.  So we only need to
+                // configure Collision Distance in the MAC.
+                unsafe { (*mac).ops.config_collision_dist.unwrap()(hw) };
+                // Configure Flow Control now that Auto-Neg has completed.
+                // First, we need to restore the desired flow control
+                // settings because we may have had to re-autoneg with a
+                // different link partner.
+                ret_val = unsafe { e1000e_config_fc_after_link_up(hw) };
+                if ret_val != 0 {
+                    e_dbg!(c"Error configuring flow control\n".as_ptr() as *mut u8, hw);
+                }
+                return ret_val;
+            }
+        }
+    }
+    unsafe {
+        (*mac).get_link_status = true;
+    }
+    ret_val
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_get_variants_ich8lan")]
 extern "C" fn e1000_get_variants_ich8lan(adapter: *mut e1000_adapter) -> i32 {
-let hw: *mut e1000_hw = unsafe { core::ptr::addr_of_mut!((*adapter).hw) };
-let mut rc: i32 = e1000_init_mac_params_ich8lan(hw);
-if rc != 0 {
-return rc;
-}
-rc = e1000_init_nvm_params_ich8lan(hw);
-if rc != 0 {
-return rc;
-}
-match (unsafe { (*hw).mac.r#type }) as u32 {
-6..=8 => {
-rc = e1000_init_phy_params_ich8lan(hw);
-}
-9..=19 => {
-rc = e1000_init_phy_params_pchlan(hw);
-}
-_ => {
-}
-}
-if rc != 0 {
-return rc;
-}
-// Disable Jumbo Frame support on parts with Intel 10/100 PHY or
-// on parts with MACsec enabled in NVM (reflected in CTRL_EXT).
-let __v1: bool = ((unsafe { (*adapter).hw.phy.r#type }) as u32) == 7 || ((unsafe { (*adapter).hw.mac.r#type }) as u32) >= 10 && __er32(hw, 24u64) & 4096 == 0;
-if __v1 {
-let __v4: u32 = unsafe { (*adapter).flags };
-let __v5: u32 = ((__v4 as u64) & !BIT!(7i32)) as u32;
-unsafe {
-(*adapter).flags = __v5;
-}
-unsafe {
-(*adapter).max_hw_frame_size = 1522u32;
-}
-unsafe {
-(*hw).mac.ops.blink_led = None;
-}
-}
-if ((unsafe { (*adapter).hw.mac.r#type }) as u32) == 6 && ((unsafe { (*adapter).hw.phy.r#type }) as u32) != 7 {
-let __v7: u32 = unsafe { (*adapter).flags };
-let __v8: u32 = ((__v7 as u64) | BIT!(25i32)) as u32;
-unsafe {
-(*adapter).flags = __v8;
-}
-}
-// Enable workaround for 82579 w/ ME enabled
-let __v9: bool = ((unsafe { (*adapter).hw.mac.r#type }) as u32) == 10 && __er32(hw, 23380u64) & 32768 != 0;
-if __v9 {
-let __v11: u32 = unsafe { (*adapter).flags2 };
-let __v12: u32 = ((__v11 as u64) | BIT!(11i32)) as u32;
-unsafe {
-(*adapter).flags2 = __v12;
-}
-}
-0
+    let mut hw: *mut e1000_hw = unsafe { core::ptr::addr_of_mut!((*adapter).hw) };
+    let mut rc: i32 = 0;
+    rc = e1000_init_mac_params_ich8lan(hw);
+    if rc != 0 {
+        return rc;
+    }
+    rc = e1000_init_nvm_params_ich8lan(hw);
+    if rc != 0 {
+        return rc;
+    }
+    match unsafe { (*hw).mac.r#type } {
+        e1000_ich8lan | e1000_ich9lan | e1000_ich10lan => {
+            rc = e1000_init_phy_params_ich8lan(hw);
+        }
+        e1000_pchlan | e1000_pch2lan | e1000_pch_lpt | e1000_pch_spt | e1000_pch_cnp
+            | e1000_pch_tgp | e1000_pch_adp | e1000_pch_mtp | e1000_pch_lnp
+            | e1000_pch_ptp | e1000_pch_nvp => {
+            rc = e1000_init_phy_params_pchlan(hw);
+        }
+        _ => {}
+    }
+    if rc != 0 {
+        return rc;
+    }
+    // Disable Jumbo Frame support on parts with Intel 10/100 PHY or
+    // on parts with MACsec enabled in NVM (reflected in CTRL_EXT).
+    let __v1: bool = if (unsafe { (*adapter).hw.phy.r#type }) == e1000_phy_ife {
+        true
+    } else {
+        (unsafe { (*adapter).hw.mac.r#type }) >= e1000_pch2lan
+            && er32__3!(hw) & (E1000_CTRL_EXT_LSECCK as u32) == 0
+    };
+    if __v1 {
+        unsafe {
+            (*adapter).flags = (((*adapter).flags as u64) & !FLAG_HAS_JUMBO_FRAMES!())
+                as u32;
+            (*adapter).max_hw_frame_size = VLAN_ETH_FRAME_LEN.wrapping_add(ETH_FCS_LEN)
+                as u32;
+            (*hw).mac.ops.blink_led = None;
+        }
+    }
+    if (unsafe { (*adapter).hw.mac.r#type }) == e1000_ich8lan
+        && (unsafe { (*adapter).hw.phy.r#type }) != e1000_phy_ife {
+        unsafe {
+            (*adapter).flags = (((*adapter).flags as u64) | FLAG_LSC_GIG_SPEED_DROP!())
+                as u32;
+        }
+    }
+    // Enable workaround for 82579 w/ ME enabled
+    if (unsafe { (*adapter).hw.mac.r#type }) == e1000_pch2lan
+        && er32__4!(hw) & (E1000_ICH_FWSM_FW_VALID as u32) != 0 {
+        unsafe {
+            (*adapter).flags2 = (((*adapter).flags2 as u64)
+                | FLAG2_PCIM2PCI_ARBITER_WA!()) as u32;
+        }
+    }
+    0
 }
 
-static mut nvm_mutex: mutex = {
-let mut __t0: mutex = unsafe { core::mem::zeroed() };
-__t0.owner = __SlateRecord_types_h_197 { counter: 0i64 };
-__t0.wait_lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.first_waiter = core::ptr::null_mut::<mutex_waiter>();
-__t0
+static mut nvm_mutex: mutex = mutex {
+    owner: __SlateRecord_types_h_195 {
+        counter: 0i64,
+    },
+    wait_lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    first_waiter: core::ptr::null_mut::<mutex_waiter>(),
+    ..mutex::ZERO
 };
 
 /// e1000_acquire_nvm_ich8lan - Acquire NVM mutex
@@ -25172,8 +26160,8 @@ __t0
 /// Acquires the mutex for performing NVM operations.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_acquire_nvm_ich8lan")]
 extern "C" fn e1000_acquire_nvm_ich8lan(hw: *mut e1000_hw) -> i32 {
-unsafe { mutex_lock(core::ptr::addr_of_mut!(nvm_mutex)) };
-0
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(nvm_mutex)) };
+    0
 }
 
 /// e1000_release_nvm_ich8lan - Release NVM mutex
@@ -25182,7 +26170,7 @@ unsafe { mutex_lock(core::ptr::addr_of_mut!(nvm_mutex)) };
 /// Releases the mutex used while performing NVM operations.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_release_nvm_ich8lan")]
 extern "C" fn e1000_release_nvm_ich8lan(hw: *mut e1000_hw) {
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(nvm_mutex)) };
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(nvm_mutex)) };
 }
 
 /// e1000_acquire_swflag_ich8lan - Acquire software control flag
@@ -25191,56 +26179,60 @@ unsafe { mutex_unlock(core::ptr::addr_of_mut!(nvm_mutex)) };
 /// Acquires the software control flag for performing PHY and select
 /// MAC CSR accesses.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_acquire_swflag_ich8lan")]
-extern "C" fn e1000_acquire_swflag_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-let mut timeout: u32 = unsafe { core::mem::zeroed() };
-let mut extcnf_ctrl: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u32 = core::ptr::addr_of_mut!(extcnf_ctrl) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-timeout = 100;
-ret_val = 0;
-if test_and_set_bit(2i64, core::ptr::addr_of_mut!((*(*hw).adapter).state) as *mut u64) {
-return 2i32.wrapping_neg();
-} else {
-while timeout != 0 {
-*__slate_slot_10 = __er32(hw, 3840u64);
-if *__slate_slot_10 & 32 == 0 {
-break;
-} else {
-mdelay!(1i32);
-timeout = timeout.wrapping_sub(1);
-}
-}
-if timeout == 0 {
-ret_val = 3i32.wrapping_neg();
-} else {
-timeout = 1000;
-*__slate_slot_10 |= 32;
-__ew32(hw, 3840u64, *__slate_slot_10);
-while timeout != 0 {
-*__slate_slot_10 = __er32(hw, 3840u64);
-if *__slate_slot_10 & 32 != 0 {
-break;
-} else {
-mdelay!(1i32);
-timeout = timeout.wrapping_sub(1);
-}
-}
-if timeout == 0 {
-let __v0: u32 = *__slate_slot_10 & 4294967263u32;
-*__slate_slot_10 = __v0;
-__ew32(hw, 3840u64, *__slate_slot_10);
-ret_val = 3i32.wrapping_neg();
-}
-}
-if ret_val != 0 {
-clear_bit(2i64, core::ptr::addr_of_mut!((*(*hw).adapter).state) as *mut u64);
-}
-return ret_val;
-}
-}
+extern "C" fn e1000_acquire_swflag_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mut extcnf_ctrl: u32 = 0;
+    let mut timeout: u32 = PHY_CFG_TIMEOUT as u32;
+    let mut ret_val: i32 = 0;
+    if test_and_set_bit(
+        __E1000_ACCESS_SHARED_RESOURCE as i64,
+        unsafe { core::ptr::addr_of_mut!((*(*hw).adapter).state) },
+    ) {
+        e_dbg!(c"contention for Phy access\n".as_ptr() as *mut u8, hw);
+        return E1000_ERR_PHY.wrapping_neg();
+    }
+    while timeout != 0 {
+        extcnf_ctrl = er32__14!(hw);
+        if extcnf_ctrl & (E1000_EXTCNF_CTRL_SWFLAG as u32) == 0 {
+            break;
+        }
+        mdelay!(1i32);
+        timeout = timeout.wrapping_sub(1);
+    }
+    if timeout == 0 {
+        e_dbg!(c"SW has already locked the resource.\n".as_ptr() as *mut u8, hw);
+        ret_val = E1000_ERR_CONFIG.wrapping_neg();
+    } else {
+        timeout = SW_FLAG_TIMEOUT as u32;
+        extcnf_ctrl |= E1000_EXTCNF_CTRL_SWFLAG as u32;
+        ew32__15!(extcnf_ctrl, hw);
+        while timeout != 0 {
+            extcnf_ctrl = er32__14!(hw);
+            if extcnf_ctrl & (E1000_EXTCNF_CTRL_SWFLAG as u32) != 0 {
+                break;
+            }
+            mdelay!(1i32);
+            timeout = timeout.wrapping_sub(1);
+        }
+        if timeout == 0 {
+            e_dbg__5!(
+                c"Failed to acquire the semaphore, FW or HW has it: FWSM=0x%8.8x EXTCNF_CTRL=0x%8.8x)\n"
+                    .as_ptr() as *mut u8,
+                er32__4!(hw),
+                extcnf_ctrl,
+                hw
+            );
+            extcnf_ctrl &= !E1000_EXTCNF_CTRL_SWFLAG as u32;
+            ew32__15!(extcnf_ctrl, hw);
+            ret_val = E1000_ERR_CONFIG.wrapping_neg();
+        }
+    }
+    if ret_val != 0 {
+        clear_bit(
+            __E1000_ACCESS_SHARED_RESOURCE as i64,
+            unsafe { core::ptr::addr_of_mut!((*(*hw).adapter).state) },
+        );
+    }
+    ret_val
 }
 
 /// e1000_release_swflag_ich8lan - Release software control flag
@@ -25249,18 +26241,19 @@ return ret_val;
 /// Releases the software control flag for performing PHY and select
 /// MAC CSR accesses.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_release_swflag_ich8lan")]
-extern "C" fn e1000_release_swflag_ich8lan(hw: *mut e1000_hw) {
-let mut extcnf_ctrl: u32 = __er32(hw, 3840u64);
-if extcnf_ctrl & 32 != 0 {
-let __v1: u32 = extcnf_ctrl & 4294967263u32;
-extcnf_ctrl = __v1;
-unsafe { __ew32(hw, 3840u64, extcnf_ctrl) };
-} else {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Semaphore unexpectedly released by sw/fw/hw\n".as_ptr() as *const u8) };
-}
-}
-clear_bit(2i64, (unsafe { core::ptr::addr_of_mut!((*(*hw).adapter).state) }) as *mut u64);
+extern "C" fn e1000_release_swflag_ich8lan(mut hw: *mut e1000_hw) {
+    let mut extcnf_ctrl: u32 = 0;
+    extcnf_ctrl = er32__14!(hw);
+    if extcnf_ctrl & (E1000_EXTCNF_CTRL_SWFLAG as u32) != 0 {
+        extcnf_ctrl &= !E1000_EXTCNF_CTRL_SWFLAG as u32;
+        ew32__15!(extcnf_ctrl, hw);
+    } else {
+        e_dbg!(c"Semaphore unexpectedly released by sw/fw/hw\n".as_ptr() as *mut u8, hw);
+    }
+    clear_bit(
+        __E1000_ACCESS_SHARED_RESOURCE as i64,
+        unsafe { core::ptr::addr_of_mut!((*(*hw).adapter).state) },
+    );
 }
 
 /// e1000_check_mng_mode_ich8lan - Checks management mode
@@ -25270,9 +26263,12 @@ clear_bit(2i64, (unsafe { core::ptr::addr_of_mut!((*(*hw).adapter).state) }) as 
 /// This is a function pointer entry point only called by read/write
 /// routines for the PHY and NVM parts.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_check_mng_mode_ich8lan")]
-extern "C" fn e1000_check_mng_mode_ich8lan(hw: *mut e1000_hw) -> bool {
-let fwsm: u32 = __er32(hw, 23380u64);
-fwsm & 32768 != 0 && fwsm & 14 == 4u32
+extern "C" fn e1000_check_mng_mode_ich8lan(mut hw: *mut e1000_hw) -> bool {
+    let mut fwsm: u32 = 0;
+    fwsm = er32__4!(hw);
+    fwsm & (E1000_ICH_FWSM_FW_VALID as u32) != 0
+        && fwsm & (E1000_FWSM_MODE_MASK as u32)
+            == ((E1000_ICH_MNG_IAMT_MODE << E1000_FWSM_MODE_SHIFT) as u32)
 }
 
 /// e1000_check_mng_mode_pchlan - Checks management mode
@@ -25282,9 +26278,11 @@ fwsm & 32768 != 0 && fwsm & 14 == 4u32
 /// This is a function pointer entry point only called by read/write
 /// routines for the PHY and NVM parts.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_check_mng_mode_pchlan")]
-extern "C" fn e1000_check_mng_mode_pchlan(hw: *mut e1000_hw) -> bool {
-let fwsm: u32 = __er32(hw, 23380u64);
-fwsm & 32768 != 0 && fwsm & 4u32 != 0
+extern "C" fn e1000_check_mng_mode_pchlan(mut hw: *mut e1000_hw) -> bool {
+    let mut fwsm: u32 = 0;
+    fwsm = er32__4!(hw);
+    fwsm & (E1000_ICH_FWSM_FW_VALID as u32) != 0
+        && fwsm & ((E1000_ICH_MNG_IAMT_MODE << E1000_FWSM_MODE_SHIFT) as u32) != 0
 }
 
 /// e1000_rar_set_pch2lan - Set receive address register
@@ -25297,62 +26295,62 @@ fwsm & 32768 != 0 && fwsm & 4u32 != 0
 /// contain the MAC address but RAR[1-6] are reserved for manageability (ME).
 /// Use SHRA[0-3] in place of those reserved for ME.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_rar_set_pch2lan")]
-extern "C" fn e1000_rar_set_pch2lan(hw: *mut e1000_hw, addr: *mut u8, index: u32) -> i32 {
-// verify the register updates
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-let mut rar_high: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u32 = core::ptr::addr_of_mut!(rar_high) as *mut u32;
-let mut rar_low: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u32 = core::ptr::addr_of_mut!(rar_low) as *mut u32;
-unsafe {
-{
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// HW expects these in little endian so we reverse the byte order
-// from network order (big endian) to little endian
-*__slate_slot_5 = (*addr.wrapping_offset(0 as isize) as u32) | (*addr.wrapping_offset(1 as isize) as u32) << 8i32 | (*addr.wrapping_offset(2 as isize) as u32) << 16i32 | (*addr.wrapping_offset(3 as isize) as u32) << 24i32;
-*__slate_slot_4 = (*addr.wrapping_offset(4 as isize) as u32) | (*addr.wrapping_offset(5 as isize) as u32) << 8i32;
-// If MAC address zero, no need to set the AV bit
-if *__slate_slot_5 != 0 || *__slate_slot_4 != 0 {
-*__slate_slot_4 |= 2147483648;
-}
-}
-if index == 0 {
-__ew32(hw, E1000_RAL!(index) as u64, *__slate_slot_5);
-e1e_flush!(hw);
-__ew32(hw, E1000_RAH!(index) as u64, *__slate_slot_4);
-e1e_flush!(hw);
-return 0;
-} else {
-// RAR[1-6] are owned by manageability.  Skip those and program the
-// next address into the SHRA register array.
-if index < ((*hw).mac.rar_entry_count as u32) {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_1 = e1000_acquire_swflag_ich8lan(hw);
-if *__slate_slot_1 == 0 {
-__ew32(hw, E1000_SHRAL!(index.wrapping_sub(1)) as u64, *__slate_slot_5);
-e1e_flush!(hw);
-__ew32(hw, E1000_SHRAH!(index.wrapping_sub(1)) as u64, *__slate_slot_4);
-e1e_flush!(hw);
-e1000_release_swflag_ich8lan(hw);
-if __er32(hw, E1000_SHRAL!(index.wrapping_sub(1)) as u64) == *__slate_slot_5 {
-__v0 = __er32(hw, E1000_SHRAH!(index.wrapping_sub(1)) as u64) == *__slate_slot_4;
-} else {
-__v0 = false;
-}
-if __v0 {
-return 0;
-}
-}
-}
-return 3i32.wrapping_neg();
-}
-}
+extern "C" fn e1000_rar_set_pch2lan(
+    mut hw: *mut e1000_hw,
+    addr: *mut u8,
+    index: u32,
+) -> i32 {
+    let mut rar_low: u32 = 0;
+    let mut rar_high: u32 = 0;
+    // HW expects these in little endian so we reverse the byte order
+    // from network order (big endian) to little endian
+    rar_low = (unsafe { *addr.wrapping_offset(0 as isize) as u32 })
+        | (unsafe { *addr.wrapping_offset(1 as isize) as u32 }) << 8i32
+        | (unsafe { *addr.wrapping_offset(2 as isize) as u32 }) << 16i32
+        | (unsafe { *addr.wrapping_offset(3 as isize) as u32 }) << 24i32;
+    rar_high = (unsafe { *addr.wrapping_offset(4 as isize) as u32 })
+        | (unsafe { *addr.wrapping_offset(5 as isize) as u32 }) << 8i32;
+    // If MAC address zero, no need to set the AV bit
+    if rar_low != 0 || rar_high != 0 {
+        rar_high |= E1000_RAH_AV;
+    }
+    if index == 0 {
+        ew32__49!(index, rar_low, hw);
+        e1e_flush!(hw);
+        ew32__50!(index, rar_high, hw);
+        e1e_flush!(hw);
+        return 0;
+    }
+    // RAR[1-6] are owned by manageability.  Skip those and program the
+    // next address into the SHRA register array.
+    if index < unsafe { (*hw).mac.rar_entry_count as u32 } {
+        let mut ret_val: i32 = 0;
+        ret_val = e1000_acquire_swflag_ich8lan(hw);
+        if ret_val == 0 {
+            ew32__187!(index.wrapping_sub(1), rar_low, hw);
+            e1e_flush!(hw);
+            ew32__118!(index.wrapping_sub(1), rar_high, hw);
+            e1e_flush!(hw);
+            e1000_release_swflag_ich8lan(hw);
+            // verify the register updates
+            if er32__352!(index.wrapping_sub(1), hw) == rar_low
+                && er32__279!(index.wrapping_sub(1), hw) == rar_high {
+                return 0;
+            }
+            e_dbg__5!(
+                c"SHRA[%d] might be locked by ME - FWSM=0x%8.8x\n".as_ptr() as *mut u8,
+                index.wrapping_sub(1),
+                er32__4!(hw),
+                hw
+            );
+        }
+    }
+    e_dbg__3!(
+        c"Failed to write receive address at index %d\n".as_ptr() as *mut u8,
+        index,
+        hw
+    );
+    E1000_ERR_CONFIG.wrapping_neg()
 }
 
 /// e1000_rar_get_count_pch_lpt - Get the number of available SHRA
@@ -25364,22 +26362,26 @@ return 3i32.wrapping_neg();
 /// ME can reserve any number of addresses and the host needs to be
 /// able to tell how many available registers it has access to.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_rar_get_count_pch_lpt")]
-extern "C" fn e1000_rar_get_count_pch_lpt(hw: *mut e1000_hw) -> u32 {
-let mut wlock_mac: u32 = __er32(hw, 23380u64) & 896;
-let mut num_entries: u32 = 0;
-wlock_mac >>= 7i32;
-match wlock_mac {
-0 => {
-num_entries = (unsafe { (*hw).mac.rar_entry_count }) as u32; // All SHRA[0..10] and RAR[0] available
-}
-1 => {
-num_entries = 1; // Only RAR[0] available
-}
-_ => {
-num_entries = wlock_mac.wrapping_add(1); // SHRA[0..(wlock_mac - 1)] available + RAR[0]
-}
-}
-num_entries
+extern "C" fn e1000_rar_get_count_pch_lpt(mut hw: *mut e1000_hw) -> u32 {
+    let mut wlock_mac: u32 = 0;
+    let mut num_entries: u32 = 0;
+    wlock_mac = er32__4!(hw) & (E1000_FWSM_WLOCK_MAC_MASK as u32);
+    wlock_mac >>= E1000_FWSM_WLOCK_MAC_SHIFT;
+    match wlock_mac {
+        0 => {
+            num_entries = unsafe {
+                (*hw).mac.rar_entry_count as u32
+            }; // All SHRA[0..10] and RAR[0] available
+        }
+        1 => {
+            num_entries = 1; // Only RAR[0] available
+        }
+        _ => {
+            num_entries = wlock_mac
+                .wrapping_add(1); // SHRA[0..(wlock_mac - 1)] available + RAR[0]
+        }
+    }
+    num_entries
 }
 
 /// e1000_rar_set_pch_lpt - Set receive address registers
@@ -25392,73 +26394,64 @@ num_entries
 /// contain the MAC address. SHRA[0-10] are the shared receive address
 /// registers that are shared between the Host and manageability engine (ME).
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_rar_set_pch_lpt")]
-extern "C" fn e1000_rar_set_pch_lpt(hw: *mut e1000_hw, addr: *mut u8, index: u32) -> i32 {
-// verify the register updates
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-let mut wlock_mac: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u32 = core::ptr::addr_of_mut!(wlock_mac) as *mut u32;
-let mut rar_high: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u32 = core::ptr::addr_of_mut!(rar_high) as *mut u32;
-let mut rar_low: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u32 = core::ptr::addr_of_mut!(rar_low) as *mut u32;
-unsafe {
-{
-let __slate_auto_bytes_1 = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// HW expects these in little endian so we reverse the byte order
-// from network order (big endian) to little endian
-*__slate_slot_8 = (*addr.wrapping_offset(0 as isize) as u32) | (*addr.wrapping_offset(1 as isize) as u32) << 8i32 | (*addr.wrapping_offset(2 as isize) as u32) << 16i32 | (*addr.wrapping_offset(3 as isize) as u32) << 24i32;
-*__slate_slot_7 = (*addr.wrapping_offset(4 as isize) as u32) | (*addr.wrapping_offset(5 as isize) as u32) << 8i32;
-// If MAC address zero, no need to set the AV bit
-if *__slate_slot_8 != 0 || *__slate_slot_7 != 0 {
-*__slate_slot_7 |= 2147483648;
-}
-}
-if index == 0 {
-__ew32(hw, E1000_RAL!(index) as u64, *__slate_slot_8);
-e1e_flush!(hw);
-__ew32(hw, E1000_RAH!(index) as u64, *__slate_slot_7);
-e1e_flush!(hw);
-return 0;
-} else {
-// The manageability engine (ME) can lock certain SHRAR registers that
-// it is using - those registers are unavailable for use.
-if index < (((*hw).mac.rar_entry_count as i32) as u32) {
-*__slate_slot_6 = __er32(hw, 23380u64) & 896;
-*__slate_slot_6 >>= 7i32;
-// Check if all SHRAR registers are locked
-if *__slate_slot_6 != 1 {
-if *__slate_slot_6 == 0 || index <= *__slate_slot_6 {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_1 = e1000_acquire_swflag_ich8lan(hw);
-if *__slate_slot_1 == 0 {
-__ew32(hw, E1000_SHRAL_PCH_LPT!(index.wrapping_sub(1)) as u64, *__slate_slot_8);
-e1e_flush!(hw);
-__ew32(hw, E1000_SHRAH_PCH_LPT!(index.wrapping_sub(1)) as u64, *__slate_slot_7);
-e1e_flush!(hw);
-e1000_release_swflag_ich8lan(hw);
-if __er32(hw, E1000_SHRAL_PCH_LPT!(index.wrapping_sub(1)) as u64) == *__slate_slot_8 {
-__v0 = __er32(hw, E1000_SHRAH_PCH_LPT!(index.wrapping_sub(1)) as u64) == *__slate_slot_7;
-} else {
-__v0 = false;
-}
-if __v0 {
-return 0;
-}
-}
-}
-}
-}
-return 3i32.wrapping_neg();
-}
-}
+extern "C" fn e1000_rar_set_pch_lpt(
+    mut hw: *mut e1000_hw,
+    addr: *mut u8,
+    index: u32,
+) -> i32 {
+    let mut rar_low: u32 = 0;
+    let mut rar_high: u32 = 0;
+    let mut wlock_mac: u32 = 0;
+    // HW expects these in little endian so we reverse the byte order
+    // from network order (big endian) to little endian
+    rar_low = (unsafe { *addr.wrapping_offset(0 as isize) as u32 })
+        | (unsafe { *addr.wrapping_offset(1 as isize) as u32 }) << 8i32
+        | (unsafe { *addr.wrapping_offset(2 as isize) as u32 }) << 16i32
+        | (unsafe { *addr.wrapping_offset(3 as isize) as u32 }) << 24i32;
+    rar_high = (unsafe { *addr.wrapping_offset(4 as isize) as u32 })
+        | (unsafe { *addr.wrapping_offset(5 as isize) as u32 }) << 8i32;
+    // If MAC address zero, no need to set the AV bit
+    if rar_low != 0 || rar_high != 0 {
+        rar_high |= E1000_RAH_AV;
+    }
+    if index == 0 {
+        ew32__49!(index, rar_low, hw);
+        e1e_flush!(hw);
+        ew32__50!(index, rar_high, hw);
+        e1e_flush!(hw);
+        return 0;
+    }
+    // The manageability engine (ME) can lock certain SHRAR registers that
+    // it is using - those registers are unavailable for use.
+    if index < unsafe { (*hw).mac.rar_entry_count as u32 } {
+        wlock_mac = er32__4!(hw) & (E1000_FWSM_WLOCK_MAC_MASK as u32);
+        wlock_mac >>= E1000_FWSM_WLOCK_MAC_SHIFT;
+        // Check if all SHRAR registers are locked
+        if wlock_mac != 1 {
+            if wlock_mac == 0 || index <= wlock_mac {
+                let mut ret_val: i32 = 0;
+                ret_val = e1000_acquire_swflag_ich8lan(hw);
+                if ret_val == 0 {
+                    ew32__144!(index.wrapping_sub(1), rar_low, hw);
+                    e1e_flush!(hw);
+                    ew32__105!(index.wrapping_sub(1), rar_high, hw);
+                    e1e_flush!(hw);
+                    e1000_release_swflag_ich8lan(hw);
+                    // verify the register updates
+                    if er32__250!(index.wrapping_sub(1), hw) == rar_low
+                        && er32__307!(index.wrapping_sub(1), hw) == rar_high {
+                        return 0;
+                    }
+                }
+            }
+        }
+    }
+    e_dbg__3!(
+        c"Failed to write receive address at index %d\n".as_ptr() as *mut u8,
+        index,
+        hw
+    );
+    E1000_ERR_CONFIG.wrapping_neg()
 }
 
 /// e1000_check_reset_block_ich8lan - Check if PHY reset is blocked
@@ -25468,113 +26461,96 @@ return 3i32.wrapping_neg();
 /// This is a function pointer entry point only called by
 /// reset routines.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_check_reset_block_ich8lan")]
-extern "C" fn e1000_check_reset_block_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut blocked: bool = false;
-let mut i: i32 = 0;
-loop {
-let __v0: bool = __er32(hw, 23380u64) & 64 == 0;
-blocked = __v0;
-let __v1: bool = if __v0 {
-let __v2: i32 = i;
-i = __v2.wrapping_add(1);
-__v2 < 30
-} else {
-false
-};
-if !__v1 {
-break;
-}
-usleep_range(10000u64, 11000u64);
-}
-if blocked { 12 } else { 0 }
+extern "C" fn e1000_check_reset_block_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mut blocked: bool = false;
+    let mut i: i32 = 0;
+    loop {
+        let __v0: bool = er32__4!(hw) & (E1000_ICH_FWSM_RSPCIPHY as u32) == 0;
+        blocked = __v0;
+        if !(__v0
+            && {
+                let __v1: i32 = i;
+                i = __v1.wrapping_add(1);
+                __v1 < 30
+            }) {
+            break;
+        }
+        usleep_range(10000u64, 11000u64);
+    }
+    if blocked { E1000_BLK_PHY_RESET } else { 0 }
 }
 
 // e1000_write_smbus_addr - Write SMBus address to PHY needed during Sx states
 // @hw: pointer to the HW structure
 //
 // Assumes semaphore already acquired.
-fn e1000_write_smbus_addr(hw: *mut e1000_hw) -> i32 {
-let mut phy_data: u16 = 0;
-let mut strap: u32 = __er32(hw, 12u64);
-let mut freq: u32 = 0;
-let mut __v0: i32;
-loop {
-if __bf_cast_unsigned!(12288i32) > __bf_cast_unsigned!(18446744073709551615u64) {
-unsafe { __compiletime_assert_965() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v2: i32;
-loop {
-if false {
-unsafe { __compiletime_assert_966() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if false {
-unsafe { __compiletime_assert_967() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { (!(12288i32 >> (12288u64.trailing_zeros() as i32)) as u32) & 0u32 } else { 0u32 }) != 0 {
-unsafe { __compiletime_assert_968() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if 12288u64.wrapping_add(1u64 << (12288u64.trailing_zeros() as i32)) & 12288u64.wrapping_add(1u64 << (12288u64.trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_969() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v2 = ((strap & 12288) >> (12288u64.trailing_zeros() as i32)) as i32;
-__v0 = __v2;
-freq = __v0 as u32;
-let mut ret_val: i32 = 0;
-strap &= 16646144;
-ret_val = unsafe { e1000_read_phy_reg_hv_locked(hw, PHY_REG!(768i32, 26i32) as u32, core::ptr::addr_of_mut!(phy_data)) };
-if ret_val != 0 {
-return ret_val;
-}
-let __v10: u16 = ((phy_data as i32) & !127) as u16;
-phy_data = __v10;
-phy_data = (((phy_data as i32) as u32) | strap >> 17i32) as u16;
-phy_data = ((phy_data as i32) | (512 | 128)) as u16;
-if ((unsafe { (*hw).phy.r#type }) as u32) == 12 {
-// Restore SMBus frequency
-let __v15: u32 = freq;
-freq = __v15.wrapping_sub(1);
-if __v15 != 0 {
-let __v18: u16 = ((phy_data as i32) & !4352) as u16;
-phy_data = __v18;
-let __v19: u16 = phy_data;
-phy_data = (((__v19 as i32) as u64) | ((freq as u64) & BIT!(0i32)) << 8i32) as u16;
-let __v21: u16 = phy_data;
-phy_data = (((__v21 as i32) as u64) | ((freq as u64) & BIT!(1i32)) << 11i32) as u16;
-} else {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Unsupported SMB frequency in PHY\n".as_ptr() as *const u8) };
-}
-}
-}
-unsafe { e1000_write_phy_reg_hv_locked(hw, PHY_REG!(768i32, 26i32) as u32, phy_data) }
+fn e1000_write_smbus_addr(mut hw: *mut e1000_hw) -> i32 {
+    let mut phy_data: u16 = 0;
+    let mut strap: u32 = er32__119!(hw);
+    let mut __v0: i32;
+    if __bf_cast_unsigned!(0x00003000i32) > __bf_cast_unsigned!(!0u64) {
+        unsafe { __compiletime_assert_965() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    let mut __v1: i32;
+    if false {
+        unsafe { __compiletime_assert_966() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if false {
+        unsafe { __compiletime_assert_967() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if (if true {
+        (!(0x00003000i32 >> (0x00003000u64.trailing_zeros() as i32)) as u32)
+            & 0u32.wrapping_add(0u32)
+    } else {
+        0u32
+    }) != 0 {
+        unsafe { __compiletime_assert_968() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    if 0x00003000u64.wrapping_add(1u64 << (0x00003000u64.trailing_zeros() as i32))
+        & 0x00003000u64
+            .wrapping_add(1u64 << (0x00003000u64.trailing_zeros() as i32))
+            .wrapping_sub(1) != 0 {
+        unsafe { __compiletime_assert_969() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = ((strap & 0x00003000) >> (0x00003000u64.trailing_zeros() as i32)) as i32;
+    __v0 = __v1;
+    let mut freq: u32 = __v0 as u32;
+    let mut ret_val: i32 = 0;
+    strap &= E1000_STRAP_SMBUS_ADDRESS_MASK as u32;
+    ret_val = unsafe {
+        e1000_read_phy_reg_hv_locked(
+            hw,
+            HV_SMB_ADDR!() as u32,
+            core::ptr::addr_of_mut!(phy_data),
+        )
+    };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    phy_data = ((phy_data as i32) & !HV_SMB_ADDR_MASK) as u16;
+    phy_data = ((phy_data as u32) | strap >> E1000_STRAP_SMBUS_ADDRESS_SHIFT) as u16;
+    phy_data = ((phy_data as i32) | (HV_SMB_ADDR_PEC_EN | HV_SMB_ADDR_VALID)) as u16;
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_i217 {
+        // Restore SMBus frequency
+        let __v2: u32 = freq;
+        freq = __v2.wrapping_sub(1);
+        if __v2 != 0 {
+            phy_data = ((phy_data as i32) & !HV_SMB_ADDR_FREQ_MASK) as u16;
+            phy_data = ((phy_data as u64)
+                | ((freq as u64) & BIT!(0i32)) << HV_SMB_ADDR_FREQ_LOW_SHIFT) as u16;
+            phy_data = ((phy_data as u64)
+                | ((freq as u64) & BIT!(1i32))
+                    << HV_SMB_ADDR_FREQ_HIGH_SHIFT.wrapping_sub(1)) as u16;
+        } else {
+            e_dbg!(c"Unsupported SMB frequency in PHY\n".as_ptr() as *mut u8, hw);
+        }
+    }
+    unsafe { e1000_write_phy_reg_hv_locked(hw, HV_SMB_ADDR!() as u32, phy_data) }
 }
 
 /// e1000_sw_lcd_config_ich8lan - SW-based LCD Configuration
@@ -25582,159 +26558,129 @@ unsafe { e1000_write_phy_reg_hv_locked(hw, PHY_REG!(768i32, 26i32) as u32, phy_d
 ///
 /// SW should configure the LCD from the NVM extended configuration region
 /// as a workaround for certain parts.
-fn e1000_sw_lcd_config_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut phy_page: u16 = unsafe { core::mem::zeroed() };
-let mut reg_addr: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u16 = core::ptr::addr_of_mut!(reg_addr) as *mut u16;
-let mut reg_data: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u16 = core::ptr::addr_of_mut!(reg_data) as *mut u16;
-let mut word_addr: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u16 = core::ptr::addr_of_mut!(word_addr) as *mut u16;
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-let mut sw_cfg_mask: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u32 = core::ptr::addr_of_mut!(sw_cfg_mask) as *mut u32;
-let mut cnf_base_addr: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut u32 = core::ptr::addr_of_mut!(cnf_base_addr) as *mut u32;
-let mut cnf_size: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut u32 = core::ptr::addr_of_mut!(cnf_size) as *mut u32;
-let mut data: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut u32 = core::ptr::addr_of_mut!(data) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut phy: *mut e1000_phy_info = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_16: {
-phy = core::ptr::addr_of_mut!((*hw).phy);
-let __slate_auto_bytes = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-ret_val = 0;
-let __slate_auto_bytes_5 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes_6 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-phy_page = 0;
-// Initialize the PHY from the NVM on ICH platforms.  This
-// is needed due to an issue where the NVM configuration is
-// not properly autoloaded after power transitions.
-// Therefore, after each PHY reset, we will load the
-// configuration data out of the NVM manually.
-let __t0: u32 = (*hw).mac.r#type as u32;
-if __t0 == 6 {
-if ((*phy).r#type as u32) != 6 {
-return ret_val;
-} else {
-if ((*(*(*hw).adapter).pdev).device as i32) == 4170 || ((*(*(*hw).adapter).pdev).device as i32) == 4171 {
-*__slate_slot_17 = 1;
-break '__join_16;
-}
-}
-} else {
-if __t0 != 9 {
-if __t0 != 10 {
-if __t0 != 11 {
-if __t0 != 12 {
-if __t0 != 13 {
-if __t0 != 14 {
-if __t0 != 15 {
-if __t0 != 16 {
-if __t0 != 17 {
-if __t0 != 18 {
-if __t0 != 19 {
-return ret_val;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-*__slate_slot_17 = 134217728u32;
-}
-ret_val = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if ret_val != 0 {
-return ret_val;
-} else {
-'__join_0: {
-*__slate_slot_20 = __er32(hw, 40u64);
-if *__slate_slot_20 & *__slate_slot_17 != 0 {
-// Make sure HW does not configure LCD from PHY
-// extended configuration before SW configuration
-*__slate_slot_20 = __er32(hw, 3840u64);
-if !(((*hw).mac.r#type as u32) < 10 && *__slate_slot_20 & 1 != 0) {
-*__slate_slot_19 = __er32(hw, 3848u64);
-*__slate_slot_19 &= 16711680;
-*__slate_slot_19 >>= 16i32;
-if *__slate_slot_19 != 0 {
-*__slate_slot_18 = *__slate_slot_20 & 268369920;
-*__slate_slot_18 >>= 16i32;
-if ((*hw).mac.r#type as u32) == 9 && *__slate_slot_20 & 8 == 0 || ((*hw).mac.r#type as u32) > 9 {
-// HW configures the SMBus address and LEDs when the
-// OEM and LCD Write Enable bits are set in the NVM.
-// When both NVM bits are cleared, SW will configure
-// them instead.
-ret_val = e1000_write_smbus_addr(hw);
-if ret_val != 0 {
-break '__join_0;
-} else {
-*__slate_slot_20 = __er32(hw, 3584u64);
-ret_val = e1000_write_phy_reg_hv_locked(hw, PHY_REG!(768i32, 30i32) as u32, *__slate_slot_20 as u16);
-if ret_val != 0 {
-break '__join_0;
-}
-}
-}
-// Configure LCD from extended configuration region.
-// cnf_base_addr is in DWORD
-*__slate_slot_15 = (*__slate_slot_18 << 1i32) as u16;
-*__slate_slot_21 = 0;
-while *__slate_slot_21 < *__slate_slot_19 {
-ret_val = e1000_read_nvm(hw, ((*__slate_slot_15 as i32) as u32).wrapping_add((*__slate_slot_21).wrapping_mul(2)) as u16, 1u16, core::ptr::addr_of_mut!(*__slate_slot_14));
-if ret_val != 0 {
-break;
-} else {
-ret_val = e1000_read_nvm(hw, ((*__slate_slot_15 as i32) as u32).wrapping_add((*__slate_slot_21).wrapping_mul(2)).wrapping_add(1) as u16, 1u16, core::ptr::addr_of_mut!(*__slate_slot_13));
-if ret_val != 0 {
-break;
-} else {
-// Save off the PHY page for future writes.
-if (*__slate_slot_13 as i32) == 31 {
-phy_page = *__slate_slot_14;
-} else {
-*__slate_slot_13 = ((*__slate_slot_13 as i32) & 31) as u16;
-*__slate_slot_13 = ((*__slate_slot_13 as i32) | (phy_page as i32)) as u16;
-ret_val = e1e_wphy_locked(hw, *__slate_slot_13 as u32, *__slate_slot_14);
-if ret_val != 0 {
-break;
-}
-}
-let __v1: u32 = *__slate_slot_21;
-*__slate_slot_21 = __v1.wrapping_add(1);
-}
-}
-}
-}
-}
-}
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-return ret_val;
-}
-}
+fn e1000_sw_lcd_config_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let phy: *mut e1000_phy_info = unsafe { core::ptr::addr_of_mut!((*hw).phy) };
+    let mut data: u32 = 0;
+    let mut cnf_size: u32 = 0;
+    let mut cnf_base_addr: u32 = 0;
+    let mut sw_cfg_mask: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut word_addr: u16 = 0;
+    let mut reg_data: u16 = 0;
+    let mut reg_addr: u16 = 0;
+    let mut phy_page: u16 = 0;
+    // Initialize the PHY from the NVM on ICH platforms.  This
+    // is needed due to an issue where the NVM configuration is
+    // not properly autoloaded after power transitions.
+    // Therefore, after each PHY reset, we will load the
+    // configuration data out of the NVM manually.
+    match unsafe { (*hw).mac.r#type } {
+        e1000_ich8lan => {
+            if (unsafe { (*phy).r#type }) != e1000_phy_igp_3 {
+                return ret_val;
+            }
+            if (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+                == E1000_DEV_ID_ICH8_IGP_AMT
+                || (unsafe { (*(*(*hw).adapter).pdev).device as i32 })
+                    == E1000_DEV_ID_ICH8_IGP_C {
+                sw_cfg_mask = E1000_FEXTNVM_SW_CONFIG as u32;
+            } else {
+                sw_cfg_mask = E1000_FEXTNVM_SW_CONFIG_ICH8M as u32;
+            }
+        }
+        e1000_pchlan | e1000_pch2lan | e1000_pch_lpt | e1000_pch_spt | e1000_pch_cnp
+            | e1000_pch_tgp | e1000_pch_adp | e1000_pch_mtp | e1000_pch_lnp
+            | e1000_pch_ptp | e1000_pch_nvp => {
+            sw_cfg_mask = E1000_FEXTNVM_SW_CONFIG_ICH8M as u32;
+        }
+        _ => {
+            return ret_val;
+        }
+    }
+    ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    data = er32__45!(hw);
+    '__slate_break_1: {
+        if data & sw_cfg_mask != 0 {
+            // Make sure HW does not configure LCD from PHY
+            // extended configuration before SW configuration
+            data = er32__14!(hw);
+            if !((unsafe { (*hw).mac.r#type }) < e1000_pch2lan
+                && data & (E1000_EXTCNF_CTRL_LCD_WRITE_ENABLE as u32) != 0) {
+                cnf_size = er32__147!(hw);
+                cnf_size &= E1000_EXTCNF_SIZE_EXT_PCIE_LENGTH_MASK as u32;
+                cnf_size >>= E1000_EXTCNF_SIZE_EXT_PCIE_LENGTH_SHIFT;
+                if cnf_size != 0 {
+                    cnf_base_addr = data
+                        & (E1000_EXTCNF_CTRL_EXT_CNF_POINTER_MASK as u32);
+                    cnf_base_addr >>= E1000_EXTCNF_CTRL_EXT_CNF_POINTER_SHIFT;
+                    if (unsafe { (*hw).mac.r#type }) == e1000_pchlan
+                        && data & (E1000_EXTCNF_CTRL_OEM_WRITE_ENABLE as u32) == 0
+                        || (unsafe { (*hw).mac.r#type }) > e1000_pchlan {
+                        // HW configures the SMBus address and LEDs when the
+                        // OEM and LCD Write Enable bits are set in the NVM.
+                        // When both NVM bits are cleared, SW will configure
+                        // them instead.
+                        ret_val = e1000_write_smbus_addr(hw);
+                        if ret_val != 0 {
+                            break '__slate_break_1;
+                        }
+                        data = er32__36!(hw);
+                        ret_val = unsafe {
+                            e1000_write_phy_reg_hv_locked(
+                                hw,
+                                HV_LED_CONFIG!() as u32,
+                                data as u16,
+                            )
+                        };
+                        if ret_val != 0 {
+                            break '__slate_break_1;
+                        }
+                    }
+                    // Configure LCD from extended configuration region.
+                    // cnf_base_addr is in DWORD
+                    word_addr = (cnf_base_addr << 1i32) as u16;
+                    for i in 0..cnf_size {
+                        ret_val = e1000_read_nvm(
+                            hw,
+                            (word_addr as u32).wrapping_add(i.wrapping_mul(2)) as u16,
+                            1u16,
+                            core::ptr::addr_of_mut!(reg_data),
+                        );
+                        if ret_val != 0 {
+                            break;
+                        }
+                        ret_val = e1000_read_nvm(
+                            hw,
+                            (word_addr as u32)
+                                .wrapping_add(i.wrapping_mul(2))
+                                .wrapping_add(1) as u16,
+                            1u16,
+                            core::ptr::addr_of_mut!(reg_addr),
+                        );
+                        if ret_val != 0 {
+                            break;
+                        }
+                        // Save off the PHY page for future writes.
+                        if (reg_addr as i32) == IGP01E1000_PHY_PAGE_SELECT {
+                            phy_page = reg_data;
+                            continue;
+                        }
+                        reg_addr = ((reg_addr as i32) & PHY_REG_MASK) as u16;
+                        reg_addr = ((reg_addr as i32) | (phy_page as i32)) as u16;
+                        ret_val = e1e_wphy_locked(hw, reg_addr as u32, reg_data);
+                        if ret_val != 0 {
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+    }
+    unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    ret_val
 }
 
 /// e1000_k1_gig_workaround_hv - K1 Si workaround
@@ -25746,65 +26692,72 @@ return ret_val;
 /// If link is down, the function will restore the default K1 setting located
 /// in the NVM.
 fn e1000_k1_gig_workaround_hv(hw: *mut e1000_hw, link: bool) -> i32 {
-let mut k1_enable: bool = unsafe { core::mem::zeroed() };
-let mut status_reg: u16 = unsafe { core::mem::zeroed() };
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-ret_val = 0;
-status_reg = 0;
-k1_enable = (*hw).dev_spec.ich8lan.nvm_k1_enabled;
-if ((*hw).mac.r#type as u32) != 9 {
-return 0;
-} else {
-// Wrap the whole flow with the sw flag
-ret_val = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if ret_val != 0 {
-return ret_val;
-} else {
-'__join_0: {
-// Disable K1 when link is 1Gbps, otherwise use the NVM setting
-if link {
-if ((*hw).phy.r#type as u32) == 9 {
-ret_val = e1e_rphy_locked(hw, 17u32, core::ptr::addr_of_mut!(status_reg));
-if ret_val != 0 {
-break '__join_0;
-} else {
-status_reg = ((status_reg as i32) & (1024 | 2048 | 49152)) as u16;
-if (status_reg as i32) == 1024 | 2048 | 32768 {
-k1_enable = false;
-}
-}
-}
-if ((*hw).phy.r#type as u32) == 10 {
-ret_val = e1e_rphy_locked(hw, 26u32, core::ptr::addr_of_mut!(status_reg));
-if ret_val != 0 {
-break '__join_0;
-} else {
-status_reg = ((status_reg as i32) & (64 | 4096 | 768)) as u16;
-if (status_reg as i32) == 64 | 4096 | 512 {
-k1_enable = false;
-}
-}
-}
-// Link stall fix for link up
-ret_val = e1e_wphy_locked(hw, PHY_REG!(770i32, 19i32) as u32, 256u16);
-if ret_val != 0 {
-break '__join_0;
-}
-} else {
-// Link stall fix for link down
-ret_val = e1e_wphy_locked(hw, PHY_REG!(770i32, 19i32) as u32, 16640u16);
-if ret_val != 0 {
-break '__join_0;
-}
-}
-ret_val = e1000_configure_k1_ich8lan(hw, k1_enable);
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-return ret_val;
-}
-}
-}
+    let mut ret_val: i32 = 0;
+    let mut status_reg: u16 = 0;
+    let mut k1_enable: bool = unsafe { (*hw).dev_spec.ich8lan.nvm_k1_enabled };
+    if (unsafe { (*hw).mac.r#type }) != e1000_pchlan {
+        return 0;
+    }
+    // Wrap the whole flow with the sw flag
+    ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    // Disable K1 when link is 1Gbps, otherwise use the NVM setting
+    '__slate_break_0: {
+        if link {
+            if (unsafe { (*hw).phy.r#type }) == e1000_phy_82578 {
+                ret_val = e1e_rphy_locked(
+                    hw,
+                    BM_CS_STATUS as u32,
+                    core::ptr::addr_of_mut!(status_reg),
+                );
+                if ret_val != 0 {
+                    break '__slate_break_0;
+                }
+                status_reg = ((status_reg as i32)
+                    & (BM_CS_STATUS_LINK_UP | BM_CS_STATUS_RESOLVED
+                        | BM_CS_STATUS_SPEED_MASK)) as u16;
+                if (status_reg as i32)
+                    == BM_CS_STATUS_LINK_UP | BM_CS_STATUS_RESOLVED
+                        | BM_CS_STATUS_SPEED_1000 {
+                    k1_enable = false;
+                }
+            }
+            if (unsafe { (*hw).phy.r#type }) == e1000_phy_82577 {
+                ret_val = e1e_rphy_locked(
+                    hw,
+                    HV_M_STATUS as u32,
+                    core::ptr::addr_of_mut!(status_reg),
+                );
+                if ret_val != 0 {
+                    break '__slate_break_0;
+                }
+                status_reg = ((status_reg as i32)
+                    & (HV_M_STATUS_LINK_UP | HV_M_STATUS_AUTONEG_COMPLETE
+                        | HV_M_STATUS_SPEED_MASK)) as u16;
+                if (status_reg as i32)
+                    == HV_M_STATUS_LINK_UP | HV_M_STATUS_AUTONEG_COMPLETE
+                        | HV_M_STATUS_SPEED_1000 {
+                    k1_enable = false;
+                }
+            }
+            // Link stall fix for link up
+            ret_val = e1e_wphy_locked(hw, PHY_REG!(770i32, 19i32) as u32, 0x0100u16);
+            if ret_val != 0 {
+                break '__slate_break_0;
+            }
+        } else {
+            // Link stall fix for link down
+            ret_val = e1e_wphy_locked(hw, PHY_REG!(770i32, 19i32) as u32, 0x4100u16);
+            if ret_val != 0 {
+                break '__slate_break_0;
+            }
+        }
+        ret_val = e1000_configure_k1_ich8lan(hw, k1_enable);
+    }
+    unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    ret_val
 }
 
 /// e1000_configure_k1_ich8lan - Configure K1 power state
@@ -25816,40 +26769,47 @@ return ret_val;
 ///
 /// Success returns 0, Failure returns -E1000_ERR_PHY (-2)
 #[unsafe(no_mangle)]
-extern "C" fn e1000_configure_k1_ich8lan(hw: *mut e1000_hw, k1_enable: bool) -> i32 {
-let mut ret_val: i32 = 0;
-let mut ctrl_reg: u32 = 0;
-let mut ctrl_ext: u32 = 0;
-let mut reg: u32 = 0;
-let mut kmrn_reg: u16 = 0;
-ret_val = unsafe { e1000e_read_kmrn_reg_locked(hw, 7u32, core::ptr::addr_of_mut!(kmrn_reg)) };
-if ret_val != 0 {
-return ret_val;
-}
-if k1_enable {
-kmrn_reg = ((kmrn_reg as i32) | 2) as u16;
-} else {
-let __v3: u16 = ((kmrn_reg as i32) & !2) as u16;
-kmrn_reg = __v3;
-}
-ret_val = unsafe { e1000e_write_kmrn_reg_locked(hw, 7u32, kmrn_reg) };
-if ret_val != 0 {
-return ret_val;
-}
-usleep_range(20u64, 40u64);
-ctrl_ext = __er32(hw, 24u64);
-ctrl_reg = __er32(hw, 0u64);
-reg = ctrl_reg & 4294966527u32;
-reg |= 2048;
-unsafe { __ew32(hw, 0u64, reg) };
-unsafe { __ew32(hw, 24u64, ctrl_ext | 32768) };
-e1e_flush!(hw);
-usleep_range(20u64, 40u64);
-unsafe { __ew32(hw, 0u64, ctrl_reg) };
-unsafe { __ew32(hw, 24u64, ctrl_ext) };
-e1e_flush!(hw);
-usleep_range(20u64, 40u64);
-0
+extern "C" fn e1000_configure_k1_ich8lan(mut hw: *mut e1000_hw, k1_enable: bool) -> i32 {
+    let mut ret_val: i32 = 0;
+    let mut ctrl_reg: u32 = 0;
+    let mut ctrl_ext: u32 = 0;
+    let mut reg: u32 = 0;
+    let mut kmrn_reg: u16 = 0;
+    ret_val = unsafe {
+        e1000e_read_kmrn_reg_locked(
+            hw,
+            E1000_KMRNCTRLSTA_K1_CONFIG as u32,
+            core::ptr::addr_of_mut!(kmrn_reg),
+        )
+    };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    if k1_enable {
+        kmrn_reg = ((kmrn_reg as i32) | E1000_KMRNCTRLSTA_K1_ENABLE) as u16;
+    } else {
+        kmrn_reg = ((kmrn_reg as i32) & !E1000_KMRNCTRLSTA_K1_ENABLE) as u16;
+    }
+    ret_val = unsafe {
+        e1000e_write_kmrn_reg_locked(hw, E1000_KMRNCTRLSTA_K1_CONFIG as u32, kmrn_reg)
+    };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    usleep_range(20u64, 40u64);
+    ctrl_ext = er32__3!(hw);
+    ctrl_reg = er32!(hw);
+    reg = ctrl_reg & (!(E1000_CTRL_SPD_1000 | E1000_CTRL_SPD_100) as u32);
+    reg |= E1000_CTRL_FRCSPD as u32;
+    ew32!(reg, hw);
+    ew32__2!(ctrl_ext | (E1000_CTRL_EXT_SPD_BYPS as u32), hw);
+    e1e_flush!(hw);
+    usleep_range(20u64, 40u64);
+    ew32!(ctrl_reg, hw);
+    ew32__2!(ctrl_ext, hw);
+    e1e_flush!(hw);
+    usleep_range(20u64, 40u64);
+    0
 }
 
 /// e1000_oem_bits_config_ich8lan - SW-based LCD Configuration
@@ -25859,87 +26819,79 @@ usleep_range(20u64, 40u64);
 /// SW will configure Gbe Disable and LPLU based on the NVM. The four bits are
 /// collectively called OEM bits.  The OEM Write Enable bit and SW Config bit
 /// in NVM determines whether HW should configure LPLU and Gbe Disable.
-fn e1000_oem_bits_config_ich8lan(hw: *mut e1000_hw, d0_state: bool) -> i32 {
-// Set Restart auto-neg to activate the bits
-let mut __v2: bool = unsafe { core::mem::zeroed() };
-let mut oem_reg: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u16 = core::ptr::addr_of_mut!(oem_reg) as *mut u16;
-let mut mac_reg: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u32 = core::ptr::addr_of_mut!(mac_reg) as *mut u32;
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-ret_val = 0;
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-if ((*hw).mac.r#type as u32) < 9 {
-return ret_val;
-} else {
-ret_val = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if ret_val != 0 {
-return ret_val;
-} else {
-'__join_0: {
-if ((*hw).mac.r#type as u32) == 9 {
-*__slate_slot_14 = __er32(hw, 3840u64);
-if *__slate_slot_14 & 8 != 0 {
-break '__join_0;
-}
-}
-*__slate_slot_14 = __er32(hw, 40u64);
-if *__slate_slot_14 & 134217728u32 != 0 {
-*__slate_slot_14 = __er32(hw, 3856u64);
-ret_val = e1e_rphy_locked(hw, PHY_REG!(768i32, 25i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_13));
-if ret_val == 0 {
-let __v11: u16 = ((*__slate_slot_13 as i32) & !(64 | 4)) as u16;
-*__slate_slot_13 = __v11;
-if d0_state {
-if *__slate_slot_14 & 64 != 0 {
-*__slate_slot_13 = ((*__slate_slot_13 as i32) | 64) as u16;
-}
-if *__slate_slot_14 & 2 != 0 {
-*__slate_slot_13 = ((*__slate_slot_13 as i32) | 4) as u16;
-}
-} else {
-if *__slate_slot_14 & 72u32 != 0 {
-*__slate_slot_13 = ((*__slate_slot_13 as i32) | 64) as u16;
-}
-if *__slate_slot_14 & 6u32 != 0 {
-*__slate_slot_13 = ((*__slate_slot_13 as i32) | 4) as u16;
-}
-}
-if d0_state || ((*hw).mac.r#type as u32) != 9 {
-__v2 = unsafe { (*hw).phy.ops.check_reset_block }.unwrap()(hw) == 0;
-} else {
-__v2 = false;
-}
-if __v2 {
-*__slate_slot_13 = ((*__slate_slot_13 as i32) | 1024) as u16;
-}
-ret_val = e1e_wphy_locked(hw, PHY_REG!(768i32, 25i32) as u32, *__slate_slot_13);
-}
-}
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-return ret_val;
-}
-}
-}
+fn e1000_oem_bits_config_ich8lan(mut hw: *mut e1000_hw, d0_state: bool) -> i32 {
+    let mut ret_val: i32 = 0;
+    let mut mac_reg: u32 = 0;
+    let mut oem_reg: u16 = 0;
+    if (unsafe { (*hw).mac.r#type }) < e1000_pchlan {
+        return ret_val;
+    }
+    ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    '__slate_break_0: {
+        if (unsafe { (*hw).mac.r#type }) == e1000_pchlan {
+            mac_reg = er32__14!(hw);
+            if mac_reg & (E1000_EXTCNF_CTRL_OEM_WRITE_ENABLE as u32) != 0 {
+                break '__slate_break_0;
+            }
+        }
+        mac_reg = er32__45!(hw);
+        if mac_reg & (E1000_FEXTNVM_SW_CONFIG_ICH8M as u32) != 0 {
+            mac_reg = er32__19!(hw);
+            ret_val = e1e_rphy_locked(
+                hw,
+                HV_OEM_BITS!() as u32,
+                core::ptr::addr_of_mut!(oem_reg),
+            );
+            if ret_val == 0 {
+                oem_reg = ((oem_reg as i32) & !(HV_OEM_BITS_GBE_DIS | HV_OEM_BITS_LPLU))
+                    as u16;
+                if d0_state {
+                    if mac_reg & (E1000_PHY_CTRL_GBE_DISABLE as u32) != 0 {
+                        oem_reg = ((oem_reg as i32) | HV_OEM_BITS_GBE_DIS) as u16;
+                    }
+                    if mac_reg & (E1000_PHY_CTRL_D0A_LPLU as u32) != 0 {
+                        oem_reg = ((oem_reg as i32) | HV_OEM_BITS_LPLU) as u16;
+                    }
+                } else {
+                    if mac_reg
+                        & ((E1000_PHY_CTRL_GBE_DISABLE
+                            | E1000_PHY_CTRL_NOND0A_GBE_DISABLE) as u32) != 0 {
+                        oem_reg = ((oem_reg as i32) | HV_OEM_BITS_GBE_DIS) as u16;
+                    }
+                    if mac_reg
+                        & ((E1000_PHY_CTRL_D0A_LPLU | E1000_PHY_CTRL_NOND0A_LPLU) as u32)
+                        != 0 {
+                        oem_reg = ((oem_reg as i32) | HV_OEM_BITS_LPLU) as u16;
+                    }
+                }
+                // Set Restart auto-neg to activate the bits
+                if (d0_state || (unsafe { (*hw).mac.r#type }) != e1000_pchlan)
+                    && (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) }) == 0 {
+                    oem_reg = ((oem_reg as i32) | HV_OEM_BITS_RESTART_AN) as u16;
+                }
+                ret_val = e1e_wphy_locked(hw, HV_OEM_BITS!() as u32, oem_reg);
+            }
+        }
+    }
+    unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    ret_val
 }
 
 /// e1000_set_mdio_slow_mode_hv - Set slow MDIO access mode
 /// @hw:   pointer to the HW structure
 fn e1000_set_mdio_slow_mode_hv(hw: *mut e1000_hw) -> i32 {
-let mut ret_val: i32 = 0;
-let mut data: u16 = 0;
-ret_val = e1e_rphy(hw, PHY_REG!(769i32, 16i32) as u32, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-data = ((data as i32) | 1024) as u16;
-ret_val = e1e_wphy(hw, PHY_REG!(769i32, 16i32) as u32, data);
-ret_val
+    let mut ret_val: i32 = 0;
+    let mut data: u16 = 0;
+    ret_val = e1e_rphy(hw, HV_KMRN_MODE_CTRL!() as u32, core::ptr::addr_of_mut!(data));
+    if ret_val != 0 {
+        return ret_val;
+    }
+    data = ((data as i32) | HV_KMRN_MDIO_SLOW) as u16;
+    ret_val = e1e_wphy(hw, HV_KMRN_MODE_CTRL!() as u32, data);
+    ret_val
 }
 
 /// e1000_hv_phy_workarounds_ich8lan - apply PHY workarounds
@@ -25947,128 +26899,146 @@ ret_val
 ///
 /// A series of PHY workarounds to be done after every PHY reset.
 fn e1000_hv_phy_workarounds_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut phy_data: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u16 = core::ptr::addr_of_mut!(phy_data) as *mut u16;
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-ret_val = 0;
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-if ((*hw).mac.r#type as u32) != 9 {
-return 0;
-} else {
-// Set MDIO slow mode before any other MDIO access
-if ((*hw).phy.r#type as u32) == 10 {
-ret_val = e1000_set_mdio_slow_mode_hv(hw);
-if ret_val != 0 {
-return ret_val;
-}
-}
-if ((*hw).phy.r#type as u32) == 10 && ((*hw).phy.revision == 1 || (*hw).phy.revision == 2) || ((*hw).phy.r#type as u32) == 9 && (*hw).phy.revision == 1 {
-// Disable generation of early preamble
-ret_val = e1e_wphy(hw, PHY_REG!(769i32, 25i32) as u32, 17457u16);
-if ret_val != 0 {
-return ret_val;
-} else {
-// Preamble tuning for SSC
-ret_val = e1e_wphy(hw, PHY_REG!(770i32, 16i32) as u32, 41476u16);
-if ret_val != 0 {
-return ret_val;
-}
-}
-}
-if ((*hw).phy.r#type as u32) == 9 {
-// Return registers to default by doing a soft reset then
-// writing 0x3140 to the control register.
-if (*hw).phy.revision < 2 {
-e1000e_phy_sw_reset(hw);
-ret_val = e1e_wphy(hw, 0u32, 12608u16);
-if ret_val != 0 {
-return ret_val;
-}
-}
-}
-// Select page 0
-ret_val = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if ret_val != 0 {
-return ret_val;
-} else {
-(*hw).phy.addr = 1;
-ret_val = e1000e_write_phy_reg_mdic(hw, 31u32, 0u16);
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-if ret_val != 0 {
-return ret_val;
-} else {
-// Configure the K1 Si workaround during phy reset assuming there is
-// link so that it disables K1 if link is in 1Gbps.
-ret_val = e1000_k1_gig_workaround_hv(hw, true);
-if ret_val != 0 {
-return ret_val;
-} else {
-// Workaround for link disconnects on a busy hub in half duplex
-ret_val = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if ret_val != 0 {
-return ret_val;
-} else {
-ret_val = e1e_rphy_locked(hw, PHY_REG!(769i32, 17i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_0));
-if ret_val == 0 {
-ret_val = e1e_wphy_locked(hw, PHY_REG!(769i32, 17i32) as u32, ((*__slate_slot_0 as i32) & 255) as u16);
-if ret_val == 0 {
-// set MSE higher to enable link to stay up when noise is high
-ret_val = e1000_write_emi_reg_locked(hw, 2183u16, 52u16);
-}
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-return ret_val;
-}
-}
-}
-}
-}
-}
+    let mut ret_val: i32 = 0;
+    let mut phy_data: u16 = 0;
+    if (unsafe { (*hw).mac.r#type }) != e1000_pchlan {
+        return 0;
+    }
+    // Set MDIO slow mode before any other MDIO access
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_82577 {
+        ret_val = e1000_set_mdio_slow_mode_hv(hw);
+        if ret_val != 0 {
+            return ret_val;
+        }
+    }
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_82577
+        && ((unsafe { (*hw).phy.revision }) == 1 || (unsafe { (*hw).phy.revision }) == 2)
+        || (unsafe { (*hw).phy.r#type }) == e1000_phy_82578
+            && (unsafe { (*hw).phy.revision }) == 1 {
+        // Disable generation of early preamble
+        ret_val = e1e_wphy(hw, PHY_REG!(769i32, 25i32) as u32, 0x4431u16);
+        if ret_val != 0 {
+            return ret_val;
+        }
+        // Preamble tuning for SSC
+        ret_val = e1e_wphy(hw, HV_KMRN_FIFO_CTRLSTA!() as u32, 41476u16);
+        if ret_val != 0 {
+            return ret_val;
+        }
+    }
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_82578 {
+        // Return registers to default by doing a soft reset then
+        // writing 0x3140 to the control register.
+        if (unsafe { (*hw).phy.revision }) < 2 {
+            unsafe { e1000e_phy_sw_reset(hw) };
+            ret_val = e1e_wphy(hw, MII_BMCR as u32, 0x3140u16);
+            if ret_val != 0 {
+                return ret_val;
+            }
+        }
+    }
+    // Select page 0
+    ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    unsafe {
+        (*hw).phy.addr = 1;
+    }
+    ret_val = unsafe {
+        e1000e_write_phy_reg_mdic(hw, IGP01E1000_PHY_PAGE_SELECT as u32, 0u16)
+    };
+    unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    // Configure the K1 Si workaround during phy reset assuming there is
+    // link so that it disables K1 if link is in 1Gbps.
+    ret_val = e1000_k1_gig_workaround_hv(hw, true);
+    if ret_val != 0 {
+        return ret_val;
+    }
+    // Workaround for link disconnects on a busy hub in half duplex
+    ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    ret_val = e1e_rphy_locked(
+        hw,
+        BM_PORT_GEN_CFG!() as u32,
+        core::ptr::addr_of_mut!(phy_data),
+    );
+    if ret_val == 0 {
+        ret_val = e1e_wphy_locked(
+            hw,
+            BM_PORT_GEN_CFG!() as u32,
+            ((phy_data as i32) & 0x00ff) as u16,
+        );
+        if ret_val == 0 {
+            // set MSE higher to enable link to stay up when noise is high
+            ret_val = e1000_write_emi_reg_locked(
+                hw,
+                I82577_MSE_THRESHOLD as u16,
+                0x0034u16,
+            );
+        }
+    }
+    unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    ret_val
 }
 
 /// e1000_copy_rx_addrs_to_phy_ich8lan - Copy Rx addresses from MAC to PHY
 /// @hw:   pointer to the HW structure
 #[unsafe(no_mangle)]
-extern "C" fn e1000_copy_rx_addrs_to_phy_ich8lan(hw: *mut e1000_hw) {
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-let mut phy_reg: u16 = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u16 = core::ptr::addr_of_mut!(i) as *mut u16;
-let mut mac_reg: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u32 = core::ptr::addr_of_mut!(mac_reg) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 2usize);
-phy_reg = 0;
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_2 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_2 != 0 {
-return;
-} else {
-*__slate_slot_2 = e1000_enable_phy_wakeup_reg_access_bm(hw, core::ptr::addr_of_mut!(phy_reg));
-if *__slate_slot_2 == 0 {
-// Copy both RAL/H (rar_entry_count) and SHRAL/H to PHY
-*__slate_slot_4 = 0;
-while (*__slate_slot_4 as i32) < ((*hw).mac.rar_entry_count as i32) {
-*__slate_slot_5 = __er32(hw, E1000_RAL__2!(*__slate_slot_4) as u64);
-unsafe { (*hw).phy.ops.write_reg_page }.unwrap()(hw, BM_RAR_L!(*__slate_slot_4) as u32, (*__slate_slot_5 & 65535) as u16);
-unsafe { (*hw).phy.ops.write_reg_page }.unwrap()(hw, BM_RAR_M!(*__slate_slot_4) as u32, (*__slate_slot_5 >> 16i32 & 65535) as u16);
-*__slate_slot_5 = __er32(hw, E1000_RAH__2!(*__slate_slot_4) as u64);
-unsafe { (*hw).phy.ops.write_reg_page }.unwrap()(hw, BM_RAR_H!(*__slate_slot_4) as u32, (*__slate_slot_5 & 65535) as u16);
-unsafe { (*hw).phy.ops.write_reg_page }.unwrap()(hw, BM_RAR_CTRL!(*__slate_slot_4) as u32, ((*__slate_slot_5 & 2147483648) >> 16i32) as u16);
-*__slate_slot_4 = (*__slate_slot_4 as i32).wrapping_add(1) as u16;
-}
-e1000_disable_phy_wakeup_reg_access_bm(hw, core::ptr::addr_of_mut!(phy_reg));
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-}
-}
+extern "C" fn e1000_copy_rx_addrs_to_phy_ich8lan(mut hw: *mut e1000_hw) {
+    let mut mac_reg: u32 = 0;
+    let mut i: u16 = 0;
+    let mut phy_reg: u16 = 0;
+    let mut ret_val: i32 = 0;
+    ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+    if ret_val != 0 {
+        return;
+    }
+    ret_val = unsafe {
+        e1000_enable_phy_wakeup_reg_access_bm(hw, core::ptr::addr_of_mut!(phy_reg))
+    };
+    if ret_val == 0 {
+        // Copy both RAL/H (rar_entry_count) and SHRAL/H to PHY
+        i = 0;
+        while (i as i32) < unsafe { (*hw).mac.rar_entry_count as i32 } {
+            mac_reg = er32__80!(i, hw);
+            unsafe {
+                (*hw).phy.ops.write_reg_page
+                    .unwrap()(hw, BM_RAR_L!(i) as u32, (mac_reg & 0xffff) as u16)
+            };
+            unsafe {
+                (*hw).phy.ops.write_reg_page
+                    .unwrap()(
+                    hw,
+                    BM_RAR_M!(i) as u32,
+                    (mac_reg >> 16i32 & 0xffff) as u16,
+                )
+            };
+            mac_reg = er32__105!(i, hw);
+            unsafe {
+                (*hw).phy.ops.write_reg_page
+                    .unwrap()(hw, BM_RAR_H!(i) as u32, (mac_reg & 0xffff) as u16)
+            };
+            unsafe {
+                (*hw).phy.ops.write_reg_page
+                    .unwrap()(
+                    hw,
+                    BM_RAR_CTRL!(i) as u32,
+                    ((mac_reg & E1000_RAH_AV) >> 16i32) as u16,
+                )
+            };
+            i = (i as i32).wrapping_add(1) as u16;
+        }
+        unsafe {
+            e1000_disable_phy_wakeup_reg_access_bm(hw, core::ptr::addr_of_mut!(phy_reg))
+        };
+    }
+    unsafe { (*hw).phy.ops.release.unwrap()(hw) };
 }
 
 /// e1000_lv_jumbo_workaround_ich8lan - required for jumbo frame operation
@@ -26076,172 +27046,217 @@ unsafe { (*hw).phy.ops.release }.unwrap()(hw);
 /// @hw: pointer to the HW structure
 /// @enable: flag to enable/disable workaround when enabling/disabling jumbos
 #[unsafe(no_mangle)]
-extern "C" fn e1000_lv_jumbo_workaround_ich8lan(hw: *mut e1000_hw, enable: bool) -> i32 {
-let mut ret_val: i32 = 0;
-let mut phy_reg: u16 = 0;
-let mut data: u16 = 0;
-let mut mac_reg: u32 = 0;
-let mut i: u16 = 0;
-if ((unsafe { (*hw).mac.r#type }) as u32) < 10 {
-return 0;
-}
-// disable Rx path while enabling/disabling workaround
-e1e_rphy(hw, PHY_REG!(769i32, 20i32) as u32, core::ptr::addr_of_mut!(phy_reg));
-ret_val = e1e_wphy(hw, PHY_REG!(769i32, 20i32) as u32, (((phy_reg as i32) as u64) | BIT!(14i32)) as u16);
-if ret_val != 0 {
-return ret_val;
-}
-if enable {
-// Write Rx addresses (rar_entry_count for RAL/H, and
-// SHRAL/H) and initial CRC values to the MAC
-i = 0;
-'__slate_break_0: while (i as i32) < ((unsafe { (*hw).mac.rar_entry_count }) as i32) {
-let mut mac_addr: [u8; 6] = {
-let mut __t0: [u8; 6] = unsafe { core::mem::zeroed() };
-__t0[0] = 0u8;
-__t0
-};
-let addr_high: u32 = __er32(hw, E1000_RAH__2!(i) as u64);
-let mut addr_low: u32 = 0;
-if addr_high & 2147483648 != 0 {
-addr_low = __er32(hw, E1000_RAL__2!(i) as u64);
-mac_addr[0] = (addr_low & 255) as u8;
-mac_addr[1] = (addr_low >> 8i32 & 255) as u8;
-mac_addr[2] = (addr_low >> 16i32 & 255) as u8;
-mac_addr[3] = (addr_low >> 24i32 & 255) as u8;
-mac_addr[4] = (addr_high & 255) as u8;
-mac_addr[5] = (addr_high >> 8i32 & 255) as u8;
-unsafe { __ew32(hw, E1000_PCH_RAICC!(i) as u64, !ether_crc_le!(6i32, mac_addr.as_mut_ptr() as *mut u8)) };
-}
-i = (i as i32).wrapping_add(1) as u16;
-}
-// Write Rx addresses to the PHY
-e1000_copy_rx_addrs_to_phy_ich8lan(hw);
-// Enable jumbo frame workaround in the MAC
-mac_reg = __er32(hw, 24324u64);
-let __v3: u32 = mac_reg;
-mac_reg = ((__v3 as u64) & !BIT!(14i32)) as u32;
-mac_reg |= 229376u32;
-unsafe { __ew32(hw, 24324u64, mac_reg) };
-mac_reg = __er32(hw, 256u64);
-mac_reg |= 67108864;
-unsafe { __ew32(hw, 256u64, mac_reg) };
-ret_val = unsafe { e1000e_read_kmrn_reg(hw, 1u32, core::ptr::addr_of_mut!(data)) };
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = unsafe { e1000e_write_kmrn_reg(hw, 1u32, (((data as i32) as u64) | BIT!(0i32)) as u16) };
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = unsafe { e1000e_read_kmrn_reg(hw, 16u32, core::ptr::addr_of_mut!(data)) };
-if ret_val != 0 {
-return ret_val;
-}
-let __v10: u16 = ((data as i32) & -3841i32) as u16;
-data = __v10;
-data = ((data as i32) | 2816i32) as u16;
-ret_val = unsafe { e1000e_write_kmrn_reg(hw, 16u32, data) };
-if ret_val != 0 {
-return ret_val;
-}
-// Enable jumbo frame workaround in the PHY
-e1e_rphy(hw, PHY_REG!(769i32, 23i32) as u32, core::ptr::addr_of_mut!(data));
-let __v14: u16 = ((data as i32) & -4065i32) as u16;
-data = __v14;
-data = ((data as i32) | 1760i32) as u16;
-ret_val = e1e_wphy(hw, PHY_REG!(769i32, 23i32) as u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-e1e_rphy(hw, PHY_REG!(769i32, 16i32) as u32, core::ptr::addr_of_mut!(data));
-let __v17: u16 = data;
-data = (((__v17 as i32) as u64) & !BIT!(13i32)) as u16;
-ret_val = e1e_wphy(hw, PHY_REG!(769i32, 16i32) as u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-e1e_rphy(hw, PHY_REG!(776i32, 20i32) as u32, core::ptr::addr_of_mut!(data));
-let __v20: u16 = ((data as i32) & -4093i32) as u16;
-data = __v20;
-data = ((data as i32) | 124i32) as u16;
-ret_val = e1e_wphy(hw, PHY_REG!(776i32, 20i32) as u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = e1e_wphy(hw, PHY_REG!(776i32, 23i32) as u32, 61696u16);
-if ret_val != 0 {
-return ret_val;
-}
-e1e_rphy(hw, PHY_REG!(770i32, 17i32) as u32, core::ptr::addr_of_mut!(data));
-ret_val = e1e_wphy(hw, PHY_REG!(770i32, 17i32) as u32, (((data as i32) as u64) | BIT!(10i32)) as u16);
-if ret_val != 0 {
-return ret_val;
-}
-} else {
-// Write MAC register values back to h/w defaults
-mac_reg = __er32(hw, 24324u64);
-let __v24: u32 = mac_reg & 4294721535u32;
-mac_reg = __v24;
-unsafe { __ew32(hw, 24324u64, mac_reg) };
-mac_reg = __er32(hw, 256u64);
-let __v26: u32 = mac_reg & 4227858431u32;
-mac_reg = __v26;
-unsafe { __ew32(hw, 256u64, mac_reg) };
-ret_val = unsafe { e1000e_read_kmrn_reg(hw, 1u32, core::ptr::addr_of_mut!(data)) };
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = unsafe { e1000e_write_kmrn_reg(hw, 1u32, (((data as i32) as u64) & !BIT!(0i32)) as u16) };
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = unsafe { e1000e_read_kmrn_reg(hw, 16u32, core::ptr::addr_of_mut!(data)) };
-if ret_val != 0 {
-return ret_val;
-}
-let __v28: u16 = ((data as i32) & -3841i32) as u16;
-data = __v28;
-data = ((data as i32) | 2816i32) as u16;
-ret_val = unsafe { e1000e_write_kmrn_reg(hw, 16u32, data) };
-if ret_val != 0 {
-return ret_val;
-}
-// Write PHY register values back to h/w defaults
-e1e_rphy(hw, PHY_REG!(769i32, 23i32) as u32, core::ptr::addr_of_mut!(data));
-let __v32: u16 = ((data as i32) & -4065i32) as u16;
-data = __v32;
-ret_val = e1e_wphy(hw, PHY_REG!(769i32, 23i32) as u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-e1e_rphy(hw, PHY_REG!(769i32, 16i32) as u32, core::ptr::addr_of_mut!(data));
-let __v33: u16 = data;
-data = (((__v33 as i32) as u64) | BIT!(13i32)) as u16;
-ret_val = e1e_wphy(hw, PHY_REG!(769i32, 16i32) as u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-e1e_rphy(hw, PHY_REG!(776i32, 20i32) as u32, core::ptr::addr_of_mut!(data));
-let __v36: u16 = ((data as i32) & -4093i32) as u16;
-data = __v36;
-data = ((data as i32) | 32i32) as u16;
-ret_val = e1e_wphy(hw, PHY_REG!(776i32, 20i32) as u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = e1e_wphy(hw, PHY_REG!(776i32, 23i32) as u32, 32256u16);
-if ret_val != 0 {
-return ret_val;
-}
-e1e_rphy(hw, PHY_REG!(770i32, 17i32) as u32, core::ptr::addr_of_mut!(data));
-ret_val = e1e_wphy(hw, PHY_REG!(770i32, 17i32) as u32, (((data as i32) as u64) & !BIT!(10i32)) as u16);
-if ret_val != 0 {
-return ret_val;
-}
-}
-// re-enable Rx path after enabling/disabling workaround
-e1e_wphy(hw, PHY_REG!(769i32, 20i32) as u32, (((phy_reg as i32) as u64) & !BIT!(14i32)) as u16)
+extern "C" fn e1000_lv_jumbo_workaround_ich8lan(
+    mut hw: *mut e1000_hw,
+    enable: bool,
+) -> i32 {
+    let mut ret_val: i32 = 0;
+    let mut phy_reg: u16 = 0;
+    let mut data: u16 = 0;
+    let mut mac_reg: u32 = 0;
+    let mut i: u16 = 0;
+    if (unsafe { (*hw).mac.r#type }) < e1000_pch2lan {
+        return 0;
+    }
+    // disable Rx path while enabling/disabling workaround
+    e1e_rphy(hw, PHY_REG!(769i32, 20i32) as u32, core::ptr::addr_of_mut!(phy_reg));
+    ret_val = e1e_wphy(
+        hw,
+        PHY_REG!(769i32, 20i32) as u32,
+        ((phy_reg as u64) | BIT!(14i32)) as u16,
+    );
+    if ret_val != 0 {
+        return ret_val;
+    }
+    if enable {
+        // Write Rx addresses (rar_entry_count for RAL/H, and
+        // SHRAL/H) and initial CRC values to the MAC
+        i = 0;
+        while (i as i32) < unsafe { (*hw).mac.rar_entry_count as i32 } {
+            let mut mac_addr: [u8; 6] = [0u8; 6];
+            let mut addr_high: u32 = 0;
+            let mut addr_low: u32 = 0;
+            addr_high = er32__105!(i, hw);
+            if addr_high & E1000_RAH_AV != 0 {
+                addr_low = er32__80!(i, hw);
+                mac_addr[0] = (addr_low & 0xff) as u8;
+                mac_addr[1] = (addr_low >> 8i32 & 0xff) as u8;
+                mac_addr[2] = (addr_low >> 16i32 & 0xff) as u8;
+                mac_addr[3] = (addr_low >> 24i32 & 0xff) as u8;
+                mac_addr[4] = (addr_high & 0xff) as u8;
+                mac_addr[5] = (addr_high >> 8i32 & 0xff) as u8;
+                ew32__104!(i, !ether_crc_le!(ETH_ALEN, mac_addr.as_mut_ptr()), hw);
+            }
+            i = (i as i32).wrapping_add(1) as u16;
+        }
+        // Write Rx addresses to the PHY
+        e1000_copy_rx_addrs_to_phy_ich8lan(hw);
+        // Enable jumbo frame workaround in the MAC
+        mac_reg = er32__40!(hw);
+        mac_reg = ((mac_reg as u64) & !BIT!(14i32)) as u32;
+        mac_reg |= (7i32 << 15i32) as u32;
+        ew32__41!(mac_reg, hw);
+        mac_reg = er32__7!(hw);
+        mac_reg |= E1000_RCTL_SECRC as u32;
+        ew32__4!(mac_reg, hw);
+        ret_val = unsafe {
+            e1000e_read_kmrn_reg(
+                hw,
+                E1000_KMRNCTRLSTA_CTRL_OFFSET as u32,
+                core::ptr::addr_of_mut!(data),
+            )
+        };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        ret_val = unsafe {
+            e1000e_write_kmrn_reg(
+                hw,
+                E1000_KMRNCTRLSTA_CTRL_OFFSET as u32,
+                ((data as u64) | BIT!(0i32)) as u16,
+            )
+        };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        ret_val = unsafe {
+            e1000e_read_kmrn_reg(
+                hw,
+                E1000_KMRNCTRLSTA_HD_CTRL as u32,
+                core::ptr::addr_of_mut!(data),
+            )
+        };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        data = ((data as i32) & !(0xfi32 << 8i32)) as u16;
+        data = ((data as i32) | 0xbi32 << 8i32) as u16;
+        ret_val = unsafe {
+            e1000e_write_kmrn_reg(hw, E1000_KMRNCTRLSTA_HD_CTRL as u32, data)
+        };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        // Enable jumbo frame workaround in the PHY
+        e1e_rphy(hw, PHY_REG!(769i32, 23i32) as u32, core::ptr::addr_of_mut!(data));
+        data = ((data as i32) & !(0x7fi32 << 5i32)) as u16;
+        data = ((data as i32) | 0x37i32 << 5i32) as u16;
+        ret_val = e1e_wphy(hw, PHY_REG!(769i32, 23i32) as u32, data);
+        if ret_val != 0 {
+            return ret_val;
+        }
+        e1e_rphy(hw, PHY_REG!(769i32, 16i32) as u32, core::ptr::addr_of_mut!(data));
+        data = ((data as u64) & !BIT!(13i32)) as u16;
+        ret_val = e1e_wphy(hw, PHY_REG!(769i32, 16i32) as u32, data);
+        if ret_val != 0 {
+            return ret_val;
+        }
+        e1e_rphy(hw, PHY_REG!(776i32, 20i32) as u32, core::ptr::addr_of_mut!(data));
+        data = ((data as i32) & !(0x3ffi32 << 2i32)) as u16;
+        data = ((data as i32) | E1000_TX_PTR_GAP << 2i32) as u16;
+        ret_val = e1e_wphy(hw, PHY_REG!(776i32, 20i32) as u32, data);
+        if ret_val != 0 {
+            return ret_val;
+        }
+        ret_val = e1e_wphy(hw, PHY_REG!(776i32, 23i32) as u32, 61696u16);
+        if ret_val != 0 {
+            return ret_val;
+        }
+        e1e_rphy(hw, HV_PM_CTRL!() as u32, core::ptr::addr_of_mut!(data));
+        ret_val = e1e_wphy(
+            hw,
+            HV_PM_CTRL!() as u32,
+            ((data as u64) | BIT!(10i32)) as u16,
+        );
+        if ret_val != 0 {
+            return ret_val;
+        }
+    } else {
+        // Write MAC register values back to h/w defaults
+        mac_reg = er32__40!(hw);
+        mac_reg &= !(0xfi32 << 14i32) as u32;
+        ew32__41!(mac_reg, hw);
+        mac_reg = er32__7!(hw);
+        mac_reg &= !E1000_RCTL_SECRC as u32;
+        ew32__4!(mac_reg, hw);
+        ret_val = unsafe {
+            e1000e_read_kmrn_reg(
+                hw,
+                E1000_KMRNCTRLSTA_CTRL_OFFSET as u32,
+                core::ptr::addr_of_mut!(data),
+            )
+        };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        ret_val = unsafe {
+            e1000e_write_kmrn_reg(
+                hw,
+                E1000_KMRNCTRLSTA_CTRL_OFFSET as u32,
+                ((data as u64) & !BIT!(0i32)) as u16,
+            )
+        };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        ret_val = unsafe {
+            e1000e_read_kmrn_reg(
+                hw,
+                E1000_KMRNCTRLSTA_HD_CTRL as u32,
+                core::ptr::addr_of_mut!(data),
+            )
+        };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        data = ((data as i32) & !(0xfi32 << 8i32)) as u16;
+        data = ((data as i32) | 0xbi32 << 8i32) as u16;
+        ret_val = unsafe {
+            e1000e_write_kmrn_reg(hw, E1000_KMRNCTRLSTA_HD_CTRL as u32, data)
+        };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        // Write PHY register values back to h/w defaults
+        e1e_rphy(hw, PHY_REG!(769i32, 23i32) as u32, core::ptr::addr_of_mut!(data));
+        data = ((data as i32) & !(0x7fi32 << 5i32)) as u16;
+        ret_val = e1e_wphy(hw, PHY_REG!(769i32, 23i32) as u32, data);
+        if ret_val != 0 {
+            return ret_val;
+        }
+        e1e_rphy(hw, PHY_REG!(769i32, 16i32) as u32, core::ptr::addr_of_mut!(data));
+        data = ((data as u64) | BIT!(13i32)) as u16;
+        ret_val = e1e_wphy(hw, PHY_REG!(769i32, 16i32) as u32, data);
+        if ret_val != 0 {
+            return ret_val;
+        }
+        e1e_rphy(hw, PHY_REG!(776i32, 20i32) as u32, core::ptr::addr_of_mut!(data));
+        data = ((data as i32) & !(0x3ffi32 << 2i32)) as u16;
+        data = ((data as i32) | 0x8i32 << 2i32) as u16;
+        ret_val = e1e_wphy(hw, PHY_REG!(776i32, 20i32) as u32, data);
+        if ret_val != 0 {
+            return ret_val;
+        }
+        ret_val = e1e_wphy(hw, PHY_REG!(776i32, 23i32) as u32, 0x7e00u16);
+        if ret_val != 0 {
+            return ret_val;
+        }
+        e1e_rphy(hw, HV_PM_CTRL!() as u32, core::ptr::addr_of_mut!(data));
+        ret_val = e1e_wphy(
+            hw,
+            HV_PM_CTRL!() as u32,
+            ((data as u64) & !BIT!(10i32)) as u16,
+        );
+        if ret_val != 0 {
+            return ret_val;
+        }
+    }
+    // re-enable Rx path after enabling/disabling workaround
+    e1e_wphy(
+        hw,
+        PHY_REG!(769i32, 20i32) as u32,
+        ((phy_reg as u64) & !BIT!(14i32)) as u16,
+    )
 }
 
 /// e1000_lv_phy_workarounds_ich8lan - apply ich8 specific workarounds
@@ -26249,33 +27264,27 @@ e1e_wphy(hw, PHY_REG!(769i32, 20i32) as u32, (((phy_reg as i32) as u64) & !BIT!(
 ///
 /// A series of PHY workarounds to be done after every PHY reset.
 fn e1000_lv_phy_workarounds_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-ret_val = 0;
-if ((*hw).mac.r#type as u32) != 10 {
-return 0;
-} else {
-// Set MDIO slow mode before any other MDIO access
-ret_val = e1000_set_mdio_slow_mode_hv(hw);
-if ret_val != 0 {
-return ret_val;
-} else {
-ret_val = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if ret_val != 0 {
-return ret_val;
-} else {
-// set MSE higher to enable link to stay up when noise is high
-ret_val = e1000_write_emi_reg_locked(hw, 2127u16, 52u16);
-if ret_val == 0 {
-// drop link after 5 times MSE threshold was reached
-ret_val = e1000_write_emi_reg_locked(hw, 9233u16, 5u16);
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-return ret_val;
-}
-}
-}
-}
+    let mut ret_val: i32 = 0;
+    if (unsafe { (*hw).mac.r#type }) != e1000_pch2lan {
+        return 0;
+    }
+    // Set MDIO slow mode before any other MDIO access
+    ret_val = e1000_set_mdio_slow_mode_hv(hw);
+    if ret_val != 0 {
+        return ret_val;
+    }
+    ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    // set MSE higher to enable link to stay up when noise is high
+    ret_val = e1000_write_emi_reg_locked(hw, I82579_MSE_THRESHOLD as u16, 0x0034u16);
+    if ret_val == 0 {
+        // drop link after 5 times MSE threshold was reached
+        ret_val = e1000_write_emi_reg_locked(hw, I82579_MSE_LINK_DOWN as u16, 0x0005u16);
+    }
+    unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    ret_val
 }
 
 /// e1000_k1_workaround_lv - K1 Si workaround
@@ -26283,40 +27292,44 @@ return ret_val;
 ///
 /// Workaround to set the K1 beacon duration for 82579 parts in 10Mbps
 /// Disable K1 in 1000Mbps and 100Mbps
-fn e1000_k1_workaround_lv(hw: *mut e1000_hw) -> i32 {
-let mut ret_val: i32 = 0;
-let mut status_reg: u16 = 0;
-if ((unsafe { (*hw).mac.r#type }) as u32) != 10 {
-return 0;
-}
-// Set K1 beacon duration based on 10Mbs speed
-ret_val = e1e_rphy(hw, 26u32, core::ptr::addr_of_mut!(status_reg));
-if ret_val != 0 {
-return ret_val;
-}
-if (status_reg as i32) & (64 | 4096) == 64 | 4096 {
-if (status_reg as i32) & (512 | 256) != 0 {
-let mut pm_phy_reg: u16 = 0;
-// LV 1G/100 Packet drop issue wa
-ret_val = e1e_rphy(hw, PHY_REG!(770i32, 17i32) as u32, core::ptr::addr_of_mut!(pm_phy_reg));
-if ret_val != 0 {
-return ret_val;
-}
-let __v1: u16 = ((pm_phy_reg as i32) & !16384) as u16;
-pm_phy_reg = __v1;
-ret_val = e1e_wphy(hw, PHY_REG!(770i32, 17i32) as u32, pm_phy_reg);
-if ret_val != 0 {
-return ret_val;
-}
-} else {
-let mut mac_reg: u32 = __er32(hw, 36u64);
-let __v3: u32 = mac_reg & 4294967288u32;
-mac_reg = __v3;
-mac_reg |= 3;
-unsafe { __ew32(hw, 36u64, mac_reg) };
-}
-}
-ret_val
+fn e1000_k1_workaround_lv(mut hw: *mut e1000_hw) -> i32 {
+    let mut ret_val: i32 = 0;
+    let mut status_reg: u16 = 0;
+    if (unsafe { (*hw).mac.r#type }) != e1000_pch2lan {
+        return 0;
+    }
+    // Set K1 beacon duration based on 10Mbs speed
+    ret_val = e1e_rphy(hw, HV_M_STATUS as u32, core::ptr::addr_of_mut!(status_reg));
+    if ret_val != 0 {
+        return ret_val;
+    }
+    if (status_reg as i32) & (HV_M_STATUS_LINK_UP | HV_M_STATUS_AUTONEG_COMPLETE)
+        == HV_M_STATUS_LINK_UP | HV_M_STATUS_AUTONEG_COMPLETE {
+        if (status_reg as i32) & (HV_M_STATUS_SPEED_1000 | HV_M_STATUS_SPEED_100) != 0 {
+            let mut pm_phy_reg: u16 = 0;
+            // LV 1G/100 Packet drop issue wa
+            ret_val = e1e_rphy(
+                hw,
+                HV_PM_CTRL!() as u32,
+                core::ptr::addr_of_mut!(pm_phy_reg),
+            );
+            if ret_val != 0 {
+                return ret_val;
+            }
+            pm_phy_reg = ((pm_phy_reg as i32) & !HV_PM_CTRL_K1_ENABLE) as u16;
+            ret_val = e1e_wphy(hw, HV_PM_CTRL!() as u32, pm_phy_reg);
+            if ret_val != 0 {
+                return ret_val;
+            }
+        } else {
+            let mut mac_reg: u32 = 0;
+            mac_reg = er32__116!(hw);
+            mac_reg &= !E1000_FEXTNVM4_BEACON_DURATION_MASK as u32;
+            mac_reg |= E1000_FEXTNVM4_BEACON_DURATION_16USEC as u32;
+            ew32__96!(mac_reg, hw);
+        }
+    }
+    ret_val
 }
 
 /// e1000_gate_hw_phy_config_ich8lan - disable PHY config via hardware
@@ -26325,19 +27338,18 @@ ret_val
 ///
 /// Gate/ungate the automatic PHY configuration via hardware; perform
 /// the configuration via software instead.
-fn e1000_gate_hw_phy_config_ich8lan(hw: *mut e1000_hw, gate: bool) {
-let mut extcnf_ctrl: u32 = 0;
-if ((unsafe { (*hw).mac.r#type }) as u32) < 10 {
-return;
-}
-extcnf_ctrl = __er32(hw, 3840u64);
-if gate {
-extcnf_ctrl |= 128;
-} else {
-let __v3: u32 = extcnf_ctrl & 4294967167u32;
-extcnf_ctrl = __v3;
-}
-unsafe { __ew32(hw, 3840u64, extcnf_ctrl) };
+fn e1000_gate_hw_phy_config_ich8lan(mut hw: *mut e1000_hw, gate: bool) {
+    let mut extcnf_ctrl: u32 = 0;
+    if (unsafe { (*hw).mac.r#type }) < e1000_pch2lan {
+        return;
+    }
+    extcnf_ctrl = er32__14!(hw);
+    if gate {
+        extcnf_ctrl |= E1000_EXTCNF_CTRL_GATE_PHY_CFG as u32;
+    } else {
+        extcnf_ctrl &= !E1000_EXTCNF_CTRL_GATE_PHY_CFG as u32;
+    }
+    ew32__15!(extcnf_ctrl, hw);
 }
 
 /// e1000_lan_init_done_ich8lan - Check for PHY config completion
@@ -26345,96 +27357,93 @@ unsafe { __ew32(hw, 3840u64, extcnf_ctrl) };
 ///
 /// Check the appropriate indication the MAC has finished configuring the
 /// PHY after a software reset.
-fn e1000_lan_init_done_ich8lan(hw: *mut e1000_hw) {
-let mut data: u32 = 0;
-let mut r#loop: u32 = 1500;
-// Wait for basic configuration completes before proceeding
-loop {
-data = __er32(hw, 8u64);
-data &= 512;
-usleep_range(100u64, 200u64);
-let __v3: bool = if data == 0 {
-let __v5: u32 = r#loop.wrapping_sub(1);
-r#loop = __v5;
-__v5 != 0
-} else {
-false
-};
-if !__v3 {
-break;
-}
-}
-// If basic configuration is incomplete before the above loop
-// count reaches 0, loading the configuration from NVM will
-// leave the PHY in a bad state possibly resulting in no link.
-if r#loop == 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"LAN_INIT_DONE not set, increase timeout\n".as_ptr() as *const u8) };
-}
-}
-// Clear the Init Done bit for the next init event
-data = __er32(hw, 8u64);
-let __v7: u32 = data & 4294966783u32;
-data = __v7;
-unsafe { __ew32(hw, 8u64, data) };
+fn e1000_lan_init_done_ich8lan(mut hw: *mut e1000_hw) {
+    let mut data: u32 = 0;
+    let mut r#loop: u32 = E1000_ICH8_LAN_INIT_TIMEOUT as u32;
+    // Wait for basic configuration completes before proceeding
+    loop {
+        data = er32__2!(hw);
+        data &= E1000_STATUS_LAN_INIT_DONE as u32;
+        usleep_range(100u64, 200u64);
+        if !(data == 0
+            && {
+                let __v1: u32 = r#loop.wrapping_sub(1);
+                r#loop = __v1;
+                __v1 != 0
+            }) {
+            break;
+        }
+    }
+    // If basic configuration is incomplete before the above loop
+    // count reaches 0, loading the configuration from NVM will
+    // leave the PHY in a bad state possibly resulting in no link.
+    if r#loop == 0 {
+        e_dbg!(c"LAN_INIT_DONE not set, increase timeout\n".as_ptr() as *mut u8, hw);
+    }
+    // Clear the Init Done bit for the next init event
+    data = er32__2!(hw);
+    data &= !E1000_STATUS_LAN_INIT_DONE as u32;
+    ew32__26!(data, hw);
 }
 
 /// e1000_post_phy_reset_ich8lan - Perform steps required after a PHY reset
 /// @hw: pointer to the HW structure
-fn e1000_post_phy_reset_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut ret_val: i32 = 0;
-let mut reg: u16 = 0;
-if (unsafe { unsafe { (*hw).phy.ops.check_reset_block }.unwrap()(hw) }) != 0 {
-return 0;
-}
-// Allow time for h/w to get to quiescent state after reset
-usleep_range(10000u64, 11000u64);
-// Perform any necessary post-reset workarounds
-match (unsafe { (*hw).mac.r#type }) as u32 {
-9 => {
-ret_val = e1000_hv_phy_workarounds_ich8lan(hw);
-if ret_val != 0 {
-return ret_val;
-}
-}
-10 => {
-ret_val = e1000_lv_phy_workarounds_ich8lan(hw);
-if ret_val != 0 {
-return ret_val;
-}
-}
-_ => {
-}
-}
-// Clear the host wakeup bit after lcd reset
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 9 {
-e1e_rphy(hw, PHY_REG!(769i32, 17i32) as u32, core::ptr::addr_of_mut!(reg));
-let __v1: u16 = reg;
-reg = (((__v1 as i32) as u64) & !BIT!(4i32)) as u16;
-e1e_wphy(hw, PHY_REG!(769i32, 17i32) as u32, reg);
-}
-// Configure the LCD with the extended configuration region in NVM
-ret_val = e1000_sw_lcd_config_ich8lan(hw);
-if ret_val != 0 {
-return ret_val;
-}
-// Configure the LCD with the OEM bits in NVM
-ret_val = e1000_oem_bits_config_ich8lan(hw, true);
-if ((unsafe { (*hw).mac.r#type }) as u32) == 10 {
-// Ungate automatic PHY configuration on non-managed 82579
-if __er32(hw, 23380u64) & 32768 == 0 {
-usleep_range(10000u64, 11000u64);
-e1000_gate_hw_phy_config_ich8lan(hw, false);
-}
-// Set EEE LPI Update Timer to 200usec
-ret_val = unsafe { unsafe { (*hw).phy.ops.acquire }.unwrap()(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = e1000_write_emi_reg_locked(hw, 18437u16, 4999u16);
-unsafe { unsafe { (*hw).phy.ops.release }.unwrap()(hw) };
-}
-ret_val
+fn e1000_post_phy_reset_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mut ret_val: i32 = 0;
+    let mut reg: u16 = 0;
+    if (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) }) != 0 {
+        return 0;
+    }
+    // Allow time for h/w to get to quiescent state after reset
+    usleep_range(10000u64, 11000u64);
+    // Perform any necessary post-reset workarounds
+    match unsafe { (*hw).mac.r#type } {
+        e1000_pchlan => {
+            ret_val = e1000_hv_phy_workarounds_ich8lan(hw);
+            if ret_val != 0 {
+                return ret_val;
+            }
+        }
+        e1000_pch2lan => {
+            ret_val = e1000_lv_phy_workarounds_ich8lan(hw);
+            if ret_val != 0 {
+                return ret_val;
+            }
+        }
+        _ => {}
+    }
+    // Clear the host wakeup bit after lcd reset
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pchlan {
+        e1e_rphy(hw, BM_PORT_GEN_CFG!() as u32, core::ptr::addr_of_mut!(reg));
+        reg = ((reg as u64) & !BM_WUC_HOST_WU_BIT!()) as u16;
+        e1e_wphy(hw, BM_PORT_GEN_CFG!() as u32, reg);
+    }
+    // Configure the LCD with the extended configuration region in NVM
+    ret_val = e1000_sw_lcd_config_ich8lan(hw);
+    if ret_val != 0 {
+        return ret_val;
+    }
+    // Configure the LCD with the OEM bits in NVM
+    ret_val = e1000_oem_bits_config_ich8lan(hw, true);
+    if (unsafe { (*hw).mac.r#type }) == e1000_pch2lan {
+        // Ungate automatic PHY configuration on non-managed 82579
+        if er32__4!(hw) & (E1000_ICH_FWSM_FW_VALID as u32) == 0 {
+            usleep_range(10000u64, 11000u64);
+            e1000_gate_hw_phy_config_ich8lan(hw, false);
+        }
+        // Set EEE LPI Update Timer to 200usec
+        ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        ret_val = e1000_write_emi_reg_locked(
+            hw,
+            I82579_LPI_UPDATE_TIMER as u16,
+            0x1387u16,
+        );
+        unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    }
+    ret_val
 }
 
 /// e1000_phy_hw_reset_ich8lan - Performs a PHY reset
@@ -26444,18 +27453,18 @@ ret_val
 /// This is a function pointer entry point called by drivers
 /// or other shared routines.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_phy_hw_reset_ich8lan")]
-extern "C" fn e1000_phy_hw_reset_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut ret_val: i32 = 0;
-// Gate automatic PHY configuration by hardware on non-managed 82579
-let __v0: bool = ((unsafe { (*hw).mac.r#type }) as u32) == 10 && __er32(hw, 23380u64) & 32768 == 0;
-if __v0 {
-e1000_gate_hw_phy_config_ich8lan(hw, true);
-}
-ret_val = unsafe { e1000e_phy_hw_reset_generic(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-e1000_post_phy_reset_ich8lan(hw)
+extern "C" fn e1000_phy_hw_reset_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mut ret_val: i32 = 0;
+    // Gate automatic PHY configuration by hardware on non-managed 82579
+    if (unsafe { (*hw).mac.r#type }) == e1000_pch2lan
+        && er32__4!(hw) & (E1000_ICH_FWSM_FW_VALID as u32) == 0 {
+        e1000_gate_hw_phy_config_ich8lan(hw, true);
+    }
+    ret_val = unsafe { e1000e_phy_hw_reset_generic(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    e1000_post_phy_reset_ich8lan(hw)
 }
 
 /// e1000_set_lplu_state_pchlan - Set Low Power Link Up state
@@ -26469,22 +27478,21 @@ e1000_post_phy_reset_ich8lan(hw)
 /// since it configures the same bit.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_set_lplu_state_pchlan")]
 extern "C" fn e1000_set_lplu_state_pchlan(hw: *mut e1000_hw, active: bool) -> i32 {
-let mut ret_val: i32 = 0;
-let mut oem_reg: u16 = 0;
-ret_val = e1e_rphy(hw, PHY_REG!(768i32, 25i32) as u32, core::ptr::addr_of_mut!(oem_reg));
-if ret_val != 0 {
-return ret_val;
-}
-if active {
-oem_reg = ((oem_reg as i32) | 4) as u16;
-} else {
-let __v3: u16 = ((oem_reg as i32) & !4) as u16;
-oem_reg = __v3;
-}
-if (unsafe { unsafe { (*hw).phy.ops.check_reset_block }.unwrap()(hw) }) == 0 {
-oem_reg = ((oem_reg as i32) | 1024) as u16;
-}
-e1e_wphy(hw, PHY_REG!(768i32, 25i32) as u32, oem_reg)
+    let mut ret_val: i32 = 0;
+    let mut oem_reg: u16 = 0;
+    ret_val = e1e_rphy(hw, HV_OEM_BITS!() as u32, core::ptr::addr_of_mut!(oem_reg));
+    if ret_val != 0 {
+        return ret_val;
+    }
+    if active {
+        oem_reg = ((oem_reg as i32) | HV_OEM_BITS_LPLU) as u16;
+    } else {
+        oem_reg = ((oem_reg as i32) & !HV_OEM_BITS_LPLU) as u16;
+    }
+    if (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) }) == 0 {
+        oem_reg = ((oem_reg as i32) | HV_OEM_BITS_RESTART_AN) as u16;
+    }
+    e1e_wphy(hw, HV_OEM_BITS!() as u32, oem_reg)
 }
 
 /// e1000_set_d0_lplu_state_ich8lan - Set Low Power Linkup D0 state
@@ -26499,74 +27507,86 @@ e1e_wphy(hw, PHY_REG!(768i32, 25i32) as u32, oem_reg)
 /// This is a function pointer entry point only called by
 /// PHY setup routines.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_set_d0_lplu_state_ich8lan")]
-extern "C" fn e1000_set_d0_lplu_state_ich8lan(hw: *mut e1000_hw, active: bool) -> i32 {
-let phy: *mut e1000_phy_info = unsafe { core::ptr::addr_of_mut!((*hw).phy) };
-let mut phy_ctrl: u32 = 0;
-let mut ret_val: i32 = 0;
-let mut data: u16 = 0;
-if ((unsafe { (*phy).r#type }) as u32) == 7 {
-return 0;
-}
-phy_ctrl = __er32(hw, 3856u64);
-if active {
-phy_ctrl |= 2;
-unsafe { __ew32(hw, 3856u64, phy_ctrl) };
-if ((unsafe { (*phy).r#type }) as u32) != 6 {
-return 0;
-}
-// Call gig speed drop workaround on LPLU before accessing
-// any PHY registers
-if ((unsafe { (*hw).mac.r#type }) as u32) == 6 {
-e1000e_gig_downshift_workaround_ich8lan(hw);
-}
-// When LPLU is enabled, we should disable SmartSpeed
-ret_val = e1e_rphy(hw, 16u32, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-let __v3: u16 = ((data as i32) & !128) as u16;
-data = __v3;
-ret_val = e1e_wphy(hw, 16u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-} else {
-let __v5: u32 = phy_ctrl & 4294967293u32;
-phy_ctrl = __v5;
-unsafe { __ew32(hw, 3856u64, phy_ctrl) };
-if ((unsafe { (*phy).r#type }) as u32) != 6 {
-return 0;
-}
-// LPLU and SmartSpeed are mutually exclusive.  LPLU is used
-// during Dx states where the power conservation is most
-// important.  During driver activity we should enable
-// SmartSpeed, so performance is maintained.
-if ((unsafe { (*phy).smart_speed }) as u32) == 1 {
-ret_val = e1e_rphy(hw, 16u32, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-data = ((data as i32) | 128) as u16;
-ret_val = e1e_wphy(hw, 16u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-} else {
-if ((unsafe { (*phy).smart_speed }) as u32) == 2 {
-ret_val = e1e_rphy(hw, 16u32, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-let __v9: u16 = ((data as i32) & !128) as u16;
-data = __v9;
-ret_val = e1e_wphy(hw, 16u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-}
-}
-}
-0
+extern "C" fn e1000_set_d0_lplu_state_ich8lan(
+    mut hw: *mut e1000_hw,
+    active: bool,
+) -> i32 {
+    let phy: *mut e1000_phy_info = unsafe { core::ptr::addr_of_mut!((*hw).phy) };
+    let mut phy_ctrl: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut data: u16 = 0;
+    if (unsafe { (*phy).r#type }) == e1000_phy_ife {
+        return 0;
+    }
+    phy_ctrl = er32__19!(hw);
+    if active {
+        phy_ctrl |= E1000_PHY_CTRL_D0A_LPLU as u32;
+        ew32__16!(phy_ctrl, hw);
+        if (unsafe { (*phy).r#type }) != e1000_phy_igp_3 {
+            return 0;
+        }
+        // Call gig speed drop workaround on LPLU before accessing
+        // any PHY registers
+        if (unsafe { (*hw).mac.r#type }) == e1000_ich8lan {
+            e1000e_gig_downshift_workaround_ich8lan(hw);
+        }
+        // When LPLU is enabled, we should disable SmartSpeed
+        ret_val = e1e_rphy(
+            hw,
+            IGP01E1000_PHY_PORT_CONFIG as u32,
+            core::ptr::addr_of_mut!(data),
+        );
+        if ret_val != 0 {
+            return ret_val;
+        }
+        data = ((data as i32) & !IGP01E1000_PSCFR_SMART_SPEED) as u16;
+        ret_val = e1e_wphy(hw, IGP01E1000_PHY_PORT_CONFIG as u32, data);
+        if ret_val != 0 {
+            return ret_val;
+        }
+    } else {
+        phy_ctrl &= !E1000_PHY_CTRL_D0A_LPLU as u32;
+        ew32__16!(phy_ctrl, hw);
+        if (unsafe { (*phy).r#type }) != e1000_phy_igp_3 {
+            return 0;
+        }
+        // LPLU and SmartSpeed are mutually exclusive.  LPLU is used
+        // during Dx states where the power conservation is most
+        // important.  During driver activity we should enable
+        // SmartSpeed, so performance is maintained.
+        if (unsafe { (*phy).smart_speed }) == e1000_smart_speed_on {
+            ret_val = e1e_rphy(
+                hw,
+                IGP01E1000_PHY_PORT_CONFIG as u32,
+                core::ptr::addr_of_mut!(data),
+            );
+            if ret_val != 0 {
+                return ret_val;
+            }
+            data = ((data as i32) | IGP01E1000_PSCFR_SMART_SPEED) as u16;
+            ret_val = e1e_wphy(hw, IGP01E1000_PHY_PORT_CONFIG as u32, data);
+            if ret_val != 0 {
+                return ret_val;
+            }
+        } else {
+            if (unsafe { (*phy).smart_speed }) == e1000_smart_speed_off {
+                ret_val = e1e_rphy(
+                    hw,
+                    IGP01E1000_PHY_PORT_CONFIG as u32,
+                    core::ptr::addr_of_mut!(data),
+                );
+                if ret_val != 0 {
+                    return ret_val;
+                }
+                data = ((data as i32) & !IGP01E1000_PSCFR_SMART_SPEED) as u16;
+                ret_val = e1e_wphy(hw, IGP01E1000_PHY_PORT_CONFIG as u32, data);
+                if ret_val != 0 {
+                    return ret_val;
+                }
+            }
+        }
+    }
+    0
 }
 
 /// e1000_set_d3_lplu_state_ich8lan - Set Low Power Linkup D3 state
@@ -26581,69 +27601,84 @@ return ret_val;
 /// This is a function pointer entry point only called by
 /// PHY setup routines.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_set_d3_lplu_state_ich8lan")]
-extern "C" fn e1000_set_d3_lplu_state_ich8lan(hw: *mut e1000_hw, active: bool) -> i32 {
-let phy: *mut e1000_phy_info = unsafe { core::ptr::addr_of_mut!((*hw).phy) };
-let mut phy_ctrl: u32 = __er32(hw, 3856u64);
-let mut ret_val: i32 = 0;
-let mut data: u16 = 0;
-if !active {
-let __v1: u32 = phy_ctrl & 4294967291u32;
-phy_ctrl = __v1;
-unsafe { __ew32(hw, 3856u64, phy_ctrl) };
-if ((unsafe { (*phy).r#type }) as u32) != 6 {
-return 0;
-}
-// LPLU and SmartSpeed are mutually exclusive.  LPLU is used
-// during Dx states where the power conservation is most
-// important.  During driver activity we should enable
-// SmartSpeed, so performance is maintained.
-if ((unsafe { (*phy).smart_speed }) as u32) == 1 {
-ret_val = e1e_rphy(hw, 16u32, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-data = ((data as i32) | 128) as u16;
-ret_val = e1e_wphy(hw, 16u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-} else {
-if ((unsafe { (*phy).smart_speed }) as u32) == 2 {
-ret_val = e1e_rphy(hw, 16u32, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-let __v5: u16 = ((data as i32) & !128) as u16;
-data = __v5;
-ret_val = e1e_wphy(hw, 16u32, data);
-if ret_val != 0 {
-return ret_val;
-}
-}
-}
-} else {
-if ((unsafe { (*phy).autoneg_advertised }) as i32) == 1 | 2 | 4 | 8 | 32 || ((unsafe { (*phy).autoneg_advertised }) as i32) == 1 | 2 | 4 | 8 || ((unsafe { (*phy).autoneg_advertised }) as i32) == 1 | 2 {
-phy_ctrl |= 4;
-unsafe { __ew32(hw, 3856u64, phy_ctrl) };
-if ((unsafe { (*phy).r#type }) as u32) != 6 {
-return 0;
-}
-// Call gig speed drop workaround on LPLU before accessing
-// any PHY registers
-if ((unsafe { (*hw).mac.r#type }) as u32) == 6 {
-e1000e_gig_downshift_workaround_ich8lan(hw);
-}
-// When LPLU is enabled, we should disable SmartSpeed
-ret_val = e1e_rphy(hw, 16u32, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-let __v9: u16 = ((data as i32) & !128) as u16;
-data = __v9;
-ret_val = e1e_wphy(hw, 16u32, data);
-}
-}
-ret_val
+extern "C" fn e1000_set_d3_lplu_state_ich8lan(
+    mut hw: *mut e1000_hw,
+    active: bool,
+) -> i32 {
+    let phy: *mut e1000_phy_info = unsafe { core::ptr::addr_of_mut!((*hw).phy) };
+    let mut phy_ctrl: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut data: u16 = 0;
+    phy_ctrl = er32__19!(hw);
+    if !active {
+        phy_ctrl &= !E1000_PHY_CTRL_NOND0A_LPLU as u32;
+        ew32__16!(phy_ctrl, hw);
+        if (unsafe { (*phy).r#type }) != e1000_phy_igp_3 {
+            return 0;
+        }
+        // LPLU and SmartSpeed are mutually exclusive.  LPLU is used
+        // during Dx states where the power conservation is most
+        // important.  During driver activity we should enable
+        // SmartSpeed, so performance is maintained.
+        if (unsafe { (*phy).smart_speed }) == e1000_smart_speed_on {
+            ret_val = e1e_rphy(
+                hw,
+                IGP01E1000_PHY_PORT_CONFIG as u32,
+                core::ptr::addr_of_mut!(data),
+            );
+            if ret_val != 0 {
+                return ret_val;
+            }
+            data = ((data as i32) | IGP01E1000_PSCFR_SMART_SPEED) as u16;
+            ret_val = e1e_wphy(hw, IGP01E1000_PHY_PORT_CONFIG as u32, data);
+            if ret_val != 0 {
+                return ret_val;
+            }
+        } else {
+            if (unsafe { (*phy).smart_speed }) == e1000_smart_speed_off {
+                ret_val = e1e_rphy(
+                    hw,
+                    IGP01E1000_PHY_PORT_CONFIG as u32,
+                    core::ptr::addr_of_mut!(data),
+                );
+                if ret_val != 0 {
+                    return ret_val;
+                }
+                data = ((data as i32) & !IGP01E1000_PSCFR_SMART_SPEED) as u16;
+                ret_val = e1e_wphy(hw, IGP01E1000_PHY_PORT_CONFIG as u32, data);
+                if ret_val != 0 {
+                    return ret_val;
+                }
+            }
+        }
+    } else {
+        if (unsafe { (*phy).autoneg_advertised as i32 }) == E1000_ALL_SPEED_DUPLEX
+            || (unsafe { (*phy).autoneg_advertised as i32 }) == E1000_ALL_NOT_GIG
+            || (unsafe { (*phy).autoneg_advertised as i32 }) == E1000_ALL_10_SPEED {
+            phy_ctrl |= E1000_PHY_CTRL_NOND0A_LPLU as u32;
+            ew32__16!(phy_ctrl, hw);
+            if (unsafe { (*phy).r#type }) != e1000_phy_igp_3 {
+                return 0;
+            }
+            // Call gig speed drop workaround on LPLU before accessing
+            // any PHY registers
+            if (unsafe { (*hw).mac.r#type }) == e1000_ich8lan {
+                e1000e_gig_downshift_workaround_ich8lan(hw);
+            }
+            // When LPLU is enabled, we should disable SmartSpeed
+            ret_val = e1e_rphy(
+                hw,
+                IGP01E1000_PHY_PORT_CONFIG as u32,
+                core::ptr::addr_of_mut!(data),
+            );
+            if ret_val != 0 {
+                return ret_val;
+            }
+            data = ((data as i32) & !IGP01E1000_PSCFR_SMART_SPEED) as u16;
+            ret_val = e1e_wphy(hw, IGP01E1000_PHY_PORT_CONFIG as u32, data);
+        }
+    }
+    ret_val
 }
 
 // e1000_valid_nvm_bank_detect_ich8lan - finds out the valid bank 0 or 1
@@ -26652,237 +27687,192 @@ ret_val
 //
 // Reads signature byte from the NVM using the flash access registers.
 // Word 0x13 bits 15:14 = 10b indicate a valid signature for that bank.
-fn e1000_valid_nvm_bank_detect_ich8lan(hw: *mut e1000_hw, bank: &mut u32) -> i32 {
-let mut eecd: u32 = 0;
-let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
-let mut bank1_offset: u32 = ((unsafe { (*nvm).flash_bank_size }) as u64).wrapping_mul(core::mem::size_of::<u16>() as u64) as u32;
-let mut act_offset: u32 = 39u32;
-let mut nvm_dword: u32 = 0;
-let mut sig_byte: u8 = 0;
-let mut ret_val: i32 = 0;
-// set bank to 0 in case flash read fails
-// Check bank 0
-// Check bank 1
-// set bank to 0 in case flash read fails
-// Check bank 0
-// Check bank 1
-match (unsafe { (*hw).mac.r#type }) as u32 {
-12..=19 => {
-bank1_offset = unsafe { (*nvm).flash_bank_size };
-act_offset = 19;
-// set bank to 0 in case flash read fails
-unsafe {
-*(bank as *mut u32) = 0;
-}
-// Check bank 0
-ret_val = e1000_read_flash_dword_ich8lan(hw, act_offset, unsafe { &mut (*core::ptr::addr_of_mut!(nvm_dword)) });
-if ret_val != 0 {
-return ret_val;
-}
-let mut __v1: i32;
-loop {
-if __bf_cast_unsigned!(65280i32) > __bf_cast_unsigned!(18446744073709551615u64) {
-unsafe { __compiletime_assert_970() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v3: i32;
-loop {
-if false {
-unsafe { __compiletime_assert_971() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if false {
-unsafe { __compiletime_assert_972() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { (!(65280i32 >> (65280u64.trailing_zeros() as i32)) as u32) & 0u32 } else { 0u32 }) != 0 {
-unsafe { __compiletime_assert_973() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if 65280u64.wrapping_add(1u64 << (65280u64.trailing_zeros() as i32)) & 65280u64.wrapping_add(1u64 << (65280u64.trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_974() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = ((nvm_dword & 65280) >> (65280u64.trailing_zeros() as i32)) as i32;
-__v1 = __v3;
-sig_byte = __v1 as u8;
-if ((sig_byte as i32) as u32) & 192 == 128 {
-unsafe {
-*(bank as *mut u32) = 0;
-}
-return 0;
-}
-// Check bank 1
-ret_val = e1000_read_flash_dword_ich8lan(hw, act_offset.wrapping_add(bank1_offset), unsafe { &mut (*core::ptr::addr_of_mut!(nvm_dword)) });
-if ret_val != 0 {
-return ret_val;
-}
-let mut __v8: i32;
-loop {
-if __bf_cast_unsigned!(65280i32) > __bf_cast_unsigned!(18446744073709551615u64) {
-unsafe { __compiletime_assert_975() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-let mut __v10: i32;
-loop {
-if false {
-unsafe { __compiletime_assert_976() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if false {
-unsafe { __compiletime_assert_977() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if (if true { (!(65280i32 >> (65280u64.trailing_zeros() as i32)) as u32) & 0u32 } else { 0u32 }) != 0 {
-unsafe { __compiletime_assert_978() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-loop {
-if 65280u64.wrapping_add(1u64 << (65280u64.trailing_zeros() as i32)) & 65280u64.wrapping_add(1u64 << (65280u64.trailing_zeros() as i32)).wrapping_sub(1) != 0 {
-unsafe { __compiletime_assert_979() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v10 = ((nvm_dword & 65280) >> (65280u64.trailing_zeros() as i32)) as i32;
-__v8 = __v10;
-sig_byte = __v8 as u8;
-if ((sig_byte as i32) as u32) & 192 == 128 {
-unsafe {
-*(bank as *mut u32) = 1;
-}
-return 0;
-}
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"ERROR: No valid NVM bank present\n".as_ptr() as *const u8) };
-}
-return 1i32.wrapping_neg();
-}
-6 | 7 => {
-eecd = __er32(hw, 16u64);
-if eecd & 768u32 == 768u32 {
-if eecd & 4194304 != 0 {
-unsafe {
-*(bank as *mut u32) = 1;
-}
-} else {
-unsafe {
-*(bank as *mut u32) = 0;
-}
-}
-return 0;
-}
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Unable to determine valid NVM bank via EEC - reading flash signature\n".as_ptr() as *const u8) };
-}
-unsafe {
-*(bank as *mut u32) = 0;
-}
-// set bank to 0 in case flash read fails
-// Check bank 0
-ret_val = e1000_read_flash_byte_ich8lan(hw, act_offset, unsafe { &mut (*core::ptr::addr_of_mut!(sig_byte)) });
-if ret_val != 0 {
-return ret_val;
-}
-if ((sig_byte as i32) as u32) & 192 == 128 {
-unsafe {
-*(bank as *mut u32) = 0;
-}
-return 0;
-}
-// Check bank 1
-ret_val = e1000_read_flash_byte_ich8lan(hw, act_offset.wrapping_add(bank1_offset), unsafe { &mut (*core::ptr::addr_of_mut!(sig_byte)) });
-if ret_val != 0 {
-return ret_val;
-}
-if ((sig_byte as i32) as u32) & 192 == 128 {
-unsafe {
-*(bank as *mut u32) = 1;
-}
-return 0;
-}
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"ERROR: No valid NVM bank present\n".as_ptr() as *const u8) };
-}
-return 1i32.wrapping_neg();
-}
-_ => {
-unsafe {
-*(bank as *mut u32) = 0;
-}
-// set bank to 0 in case flash read fails
-// Check bank 0
-ret_val = e1000_read_flash_byte_ich8lan(hw, act_offset, unsafe { &mut (*core::ptr::addr_of_mut!(sig_byte)) });
-if ret_val != 0 {
-return ret_val;
-}
-if ((sig_byte as i32) as u32) & 192 == 128 {
-unsafe {
-*(bank as *mut u32) = 0;
-}
-return 0;
-}
-// Check bank 1
-ret_val = e1000_read_flash_byte_ich8lan(hw, act_offset.wrapping_add(bank1_offset), unsafe { &mut (*core::ptr::addr_of_mut!(sig_byte)) });
-if ret_val != 0 {
-return ret_val;
-}
-if ((sig_byte as i32) as u32) & 192 == 128 {
-unsafe {
-*(bank as *mut u32) = 1;
-}
-return 0;
-}
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"ERROR: No valid NVM bank present\n".as_ptr() as *const u8) };
-}
-return 1i32.wrapping_neg();
-}
-}
-unsafe { core::mem::zeroed() }
+fn e1000_valid_nvm_bank_detect_ich8lan(mut hw: *mut e1000_hw, bank: &mut u32) -> i32 {
+    let mut eecd: u32 = 0;
+    let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
+    let mut bank1_offset: u32 = unsafe {
+        ((*nvm).flash_bank_size as u64).wrapping_mul(core::mem::size_of::<u16>() as u64)
+            as u32
+    };
+    let mut act_offset: u32 = E1000_ICH_NVM_SIG_WORD.wrapping_mul(2).wrapping_add(1);
+    let mut nvm_dword: u32 = 0;
+    let mut sig_byte: u8 = 0;
+    let mut ret_val: i32 = 0;
+    match unsafe { (*hw).mac.r#type } {
+        e1000_pch_spt | e1000_pch_cnp | e1000_pch_tgp | e1000_pch_adp | e1000_pch_mtp
+            | e1000_pch_lnp | e1000_pch_ptp | e1000_pch_nvp => {
+            bank1_offset = unsafe { (*nvm).flash_bank_size };
+            act_offset = E1000_ICH_NVM_SIG_WORD;
+            // set bank to 0 in case flash read fails
+            *bank = 0;
+            // Check bank 0
+            ret_val = e1000_read_flash_dword_ich8lan(hw, act_offset, &mut nvm_dword);
+            if ret_val != 0 {
+                return ret_val;
+            }
+            let mut __v0: i32;
+            if __bf_cast_unsigned!(0xff00i32) > __bf_cast_unsigned!(!0u64) {
+                unsafe { __compiletime_assert_970() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            let mut __v1: i32;
+            if false {
+                unsafe { __compiletime_assert_971() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if false {
+                unsafe { __compiletime_assert_972() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if (if true {
+                (!(0xff00i32 >> (0xff00u64.trailing_zeros() as i32)) as u32)
+                    & 0u32.wrapping_add(0u32)
+            } else {
+                0u32
+            }) != 0 {
+                unsafe { __compiletime_assert_973() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if 0xff00u64.wrapping_add(1u64 << (0xff00u64.trailing_zeros() as i32))
+                & 0xff00u64
+                    .wrapping_add(1u64 << (0xff00u64.trailing_zeros() as i32))
+                    .wrapping_sub(1) != 0 {
+                unsafe { __compiletime_assert_974() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v1 = ((nvm_dword & 0xff00) >> (0xff00u64.trailing_zeros() as i32)) as i32;
+            __v0 = __v1;
+            sig_byte = __v0 as u8;
+            if (sig_byte as u32) & E1000_ICH_NVM_VALID_SIG_MASK
+                == E1000_ICH_NVM_SIG_VALUE {
+                *bank = 0;
+                return 0;
+            }
+            // Check bank 1
+            ret_val = e1000_read_flash_dword_ich8lan(
+                hw,
+                act_offset.wrapping_add(bank1_offset),
+                &mut nvm_dword,
+            );
+            if ret_val != 0 {
+                return ret_val;
+            }
+            let mut __v2: i32;
+            if __bf_cast_unsigned!(0xff00i32) > __bf_cast_unsigned!(!0u64) {
+                unsafe { __compiletime_assert_975() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            let mut __v3: i32;
+            if false {
+                unsafe { __compiletime_assert_976() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if false {
+                unsafe { __compiletime_assert_977() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if (if true {
+                (!(0xff00i32 >> (0xff00u64.trailing_zeros() as i32)) as u32)
+                    & 0u32.wrapping_add(0u32)
+            } else {
+                0u32
+            }) != 0 {
+                unsafe { __compiletime_assert_978() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            if 0xff00u64.wrapping_add(1u64 << (0xff00u64.trailing_zeros() as i32))
+                & 0xff00u64
+                    .wrapping_add(1u64 << (0xff00u64.trailing_zeros() as i32))
+                    .wrapping_sub(1) != 0 {
+                unsafe { __compiletime_assert_979() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            __v3 = ((nvm_dword & 0xff00) >> (0xff00u64.trailing_zeros() as i32)) as i32;
+            __v2 = __v3;
+            sig_byte = __v2 as u8;
+            if (sig_byte as u32) & E1000_ICH_NVM_VALID_SIG_MASK
+                == E1000_ICH_NVM_SIG_VALUE {
+                *bank = 1;
+                return 0;
+            }
+            e_dbg!(c"ERROR: No valid NVM bank present\n".as_ptr() as *mut u8, hw);
+            return E1000_ERR_NVM.wrapping_neg();
+        }
+        e1000_ich8lan | e1000_ich9lan => {
+            eecd = er32__8!(hw);
+            if eecd & (E1000_EECD_SEC1VAL_VALID_MASK as u32)
+                == (E1000_EECD_SEC1VAL_VALID_MASK as u32) {
+                if eecd & (E1000_EECD_SEC1VAL as u32) != 0 {
+                    *bank = 1;
+                } else {
+                    *bank = 0;
+                }
+                return 0;
+            }
+            e_dbg!(
+                c"Unable to determine valid NVM bank via EEC - reading flash signature\n"
+                    .as_ptr() as *mut u8,
+                hw
+            );
+            *bank = 0; // set bank to 0 in case flash read fails
+            // Check bank 0
+            ret_val = e1000_read_flash_byte_ich8lan(hw, act_offset, &mut sig_byte);
+            if ret_val != 0 {
+                return ret_val;
+            }
+            if (sig_byte as u32) & E1000_ICH_NVM_VALID_SIG_MASK
+                == E1000_ICH_NVM_SIG_VALUE {
+                *bank = 0;
+                return 0;
+            }
+            // Check bank 1
+            ret_val = e1000_read_flash_byte_ich8lan(
+                hw,
+                act_offset.wrapping_add(bank1_offset),
+                &mut sig_byte,
+            );
+            if ret_val != 0 {
+                return ret_val;
+            }
+            if (sig_byte as u32) & E1000_ICH_NVM_VALID_SIG_MASK
+                == E1000_ICH_NVM_SIG_VALUE {
+                *bank = 1;
+                return 0;
+            }
+            e_dbg!(c"ERROR: No valid NVM bank present\n".as_ptr() as *mut u8, hw);
+            return E1000_ERR_NVM.wrapping_neg();
+        }
+        _ => {
+            *bank = 0; // set bank to 0 in case flash read fails
+            // Check bank 0
+            ret_val = e1000_read_flash_byte_ich8lan(hw, act_offset, &mut sig_byte);
+            if ret_val != 0 {
+                return ret_val;
+            }
+            if (sig_byte as u32) & E1000_ICH_NVM_VALID_SIG_MASK
+                == E1000_ICH_NVM_SIG_VALUE {
+                *bank = 0;
+                return 0;
+            }
+            // Check bank 1
+            ret_val = e1000_read_flash_byte_ich8lan(
+                hw,
+                act_offset.wrapping_add(bank1_offset),
+                &mut sig_byte,
+            );
+            if ret_val != 0 {
+                return ret_val;
+            }
+            if (sig_byte as u32) & E1000_ICH_NVM_VALID_SIG_MASK
+                == E1000_ICH_NVM_SIG_VALUE {
+                *bank = 1;
+                return 0;
+            }
+            e_dbg!(c"ERROR: No valid NVM bank present\n".as_ptr() as *mut u8, hw);
+            return E1000_ERR_NVM.wrapping_neg();
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 /// e1000_read_nvm_spt - NVM access for SPT
@@ -26893,85 +27883,156 @@ unsafe { core::mem::zeroed() }
 ///
 /// Reads a word(s) from the NVM
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_read_nvm_spt")]
-extern "C" fn e1000_read_nvm_spt(hw: *mut e1000_hw, offset: u16, words: u16, data: *mut u16) -> i32 {
-let mut i: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u16 = core::ptr::addr_of_mut!(i) as *mut u16;
-let mut offset_to_read: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u16 = core::ptr::addr_of_mut!(offset_to_read) as *mut u16;
-let mut dword: u32 = unsafe { core::mem::zeroed() };
-let mut bank: u32 = unsafe { core::mem::zeroed() };
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-let mut act_offset: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u32 = core::ptr::addr_of_mut!(act_offset) as *mut u32;
-let mut dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::mem::zeroed() };
-let mut nvm: *mut e1000_nvm_info = unsafe { core::mem::zeroed() };
-unsafe {
-nvm = core::ptr::addr_of_mut!((*hw).nvm);
-dev_spec = core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan);
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ret_val = 0;
-bank = 0;
-dword = 0;
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-if (offset as i32) >= ((*nvm).word_size as i32) || (words as i32) > ((*nvm).word_size as i32).wrapping_sub(offset as i32) || (words as i32) == 0 {
-ret_val = 1i32.wrapping_neg();
-} else {
-unsafe { (*nvm).ops.acquire }.unwrap()(hw);
-ret_val = e1000_valid_nvm_bank_detect_ich8lan(hw, &mut (*core::ptr::addr_of_mut!(bank)));
-if ret_val != 0 {
-bank = 0;
-}
-*__slate_slot_9 = if bank != 0 { (*nvm).flash_bank_size } else { 0 };
-let __v3: u32 = *__slate_slot_9;
-*__slate_slot_9 = __v3.wrapping_add((offset as i32) as u32);
-ret_val = 0;
-*__slate_slot_4 = 0;
-while (*__slate_slot_4 as i32) < (words as i32) {
-if (words as i32).wrapping_sub(*__slate_slot_4 as i32) == 1 {
-if (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(*__slate_slot_4 as i32) as isize)).modified {
-*data.wrapping_offset((*__slate_slot_4 as i32) as isize) = (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(*__slate_slot_4 as i32) as isize)).value;
-} else {
-*__slate_slot_5 = (*__slate_slot_9).wrapping_add((*__slate_slot_4 as i32) as u32).wrapping_sub((*__slate_slot_9).wrapping_add((*__slate_slot_4 as i32) as u32) % 2) as u16;
-ret_val = e1000_read_flash_dword_ich8lan(hw, *__slate_slot_5 as u32, &mut (*core::ptr::addr_of_mut!(dword)));
-if ret_val != 0 {
-break;
-} else {
-if (*__slate_slot_9).wrapping_add((*__slate_slot_4 as i32) as u32) % 2 == 0 {
-*data.wrapping_offset((*__slate_slot_4 as i32) as isize) = (dword & 65535) as u16;
-} else {
-*data.wrapping_offset((*__slate_slot_4 as i32) as isize) = (dword >> 16i32 & 65535) as u16;
-}
-}
-}
-} else {
-*__slate_slot_5 = (*__slate_slot_9).wrapping_add((*__slate_slot_4 as i32) as u32) as u16;
-if !(*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(*__slate_slot_4 as i32) as isize)).modified || !(*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(*__slate_slot_4 as i32).wrapping_add(1) as isize)).modified {
-ret_val = e1000_read_flash_dword_ich8lan(hw, *__slate_slot_5 as u32, &mut (*core::ptr::addr_of_mut!(dword)));
-if ret_val != 0 {
-break;
-}
-}
-if (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(*__slate_slot_4 as i32) as isize)).modified {
-*data.wrapping_offset((*__slate_slot_4 as i32) as isize) = (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(*__slate_slot_4 as i32) as isize)).value;
-} else {
-*data.wrapping_offset((*__slate_slot_4 as i32) as isize) = (dword & 65535) as u16;
-}
-if (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(*__slate_slot_4 as i32) as isize)).modified {
-*data.wrapping_offset((*__slate_slot_4 as i32).wrapping_add(1) as isize) = (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(*__slate_slot_4 as i32).wrapping_add(1) as isize)).value;
-} else {
-*data.wrapping_offset((*__slate_slot_4 as i32).wrapping_add(1) as isize) = (dword >> 16i32 & 65535) as u16;
-}
-}
-*__slate_slot_4 = (*__slate_slot_4 as i32).wrapping_add(2) as u16;
-}
-unsafe { (*nvm).ops.release }.unwrap()(hw);
-}
-return ret_val;
-}
+extern "C" fn e1000_read_nvm_spt(
+    mut hw: *mut e1000_hw,
+    offset: u16,
+    words: u16,
+    data: *mut u16,
+) -> i32 {
+    let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    let mut act_offset: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut bank: u32 = 0;
+    let mut dword: u32 = 0;
+    let mut offset_to_read: u16 = 0;
+    let mut i: u16 = 0;
+    if (offset as i32) >= unsafe { (*nvm).word_size as i32 }
+        || (words as i32)
+            > unsafe { ((*nvm).word_size as i32).wrapping_sub(offset as i32) }
+        || (words as i32) == 0 {
+        e_dbg!(c"nvm parameter(s) out of bounds\n".as_ptr() as *mut u8, hw);
+        ret_val = E1000_ERR_NVM.wrapping_neg();
+    } else {
+        unsafe { (*nvm).ops.acquire.unwrap()(hw) };
+        ret_val = e1000_valid_nvm_bank_detect_ich8lan(hw, &mut bank);
+        if ret_val != 0 {
+            e_dbg!(
+                c"Could not detect valid bank, assuming bank 0\n".as_ptr() as *mut u8,
+                hw
+            );
+            bank = 0;
+        }
+        act_offset = if bank != 0 { unsafe { (*nvm).flash_bank_size } } else { 0 };
+        act_offset = act_offset.wrapping_add(offset as u32);
+        ret_val = 0;
+        i = 0;
+        while (i as i32) < (words as i32) {
+            if (words as i32).wrapping_sub(i as i32) == 1 {
+                if unsafe {
+                    (*(*dev_spec).shadow_ram
+                        .as_mut_ptr()
+                        .wrapping_offset(
+                            (offset as i32).wrapping_add(i as i32) as isize,
+                        )).modified
+                } {
+                    unsafe {
+                        *data.wrapping_offset(i as isize) = (*(*dev_spec).shadow_ram
+                            .as_mut_ptr()
+                            .wrapping_offset(
+                                (offset as i32).wrapping_add(i as i32) as isize,
+                            )).value;
+                    }
+                } else {
+                    offset_to_read = act_offset
+                        .wrapping_add(i as u32)
+                        .wrapping_sub(act_offset.wrapping_add(i as u32) % 2) as u16;
+                    ret_val = e1000_read_flash_dword_ich8lan(
+                        hw,
+                        offset_to_read as u32,
+                        &mut dword,
+                    );
+                    if ret_val != 0 {
+                        break;
+                    }
+                    if act_offset.wrapping_add(i as u32) % 2 == 0 {
+                        unsafe {
+                            *data.wrapping_offset(i as isize) = (dword & 0xffff) as u16;
+                        }
+                    } else {
+                        unsafe {
+                            *data.wrapping_offset(i as isize) = (dword >> 16i32 & 0xffff)
+                                as u16;
+                        }
+                    }
+                }
+            } else {
+                offset_to_read = act_offset.wrapping_add(i as u32) as u16;
+                if !unsafe {
+                    (*(*dev_spec).shadow_ram
+                        .as_mut_ptr()
+                        .wrapping_offset(
+                            (offset as i32).wrapping_add(i as i32) as isize,
+                        )).modified
+                }
+                    || !unsafe {
+                        (*(*dev_spec).shadow_ram
+                            .as_mut_ptr()
+                            .wrapping_offset(
+                                (offset as i32).wrapping_add(i as i32).wrapping_add(1)
+                                    as isize,
+                            )).modified
+                    } {
+                    ret_val = e1000_read_flash_dword_ich8lan(
+                        hw,
+                        offset_to_read as u32,
+                        &mut dword,
+                    );
+                    if ret_val != 0 {
+                        break;
+                    }
+                }
+                if unsafe {
+                    (*(*dev_spec).shadow_ram
+                        .as_mut_ptr()
+                        .wrapping_offset(
+                            (offset as i32).wrapping_add(i as i32) as isize,
+                        )).modified
+                } {
+                    unsafe {
+                        *data.wrapping_offset(i as isize) = (*(*dev_spec).shadow_ram
+                            .as_mut_ptr()
+                            .wrapping_offset(
+                                (offset as i32).wrapping_add(i as i32) as isize,
+                            )).value;
+                    }
+                } else {
+                    unsafe {
+                        *data.wrapping_offset(i as isize) = (dword & 0xffff) as u16;
+                    }
+                }
+                if unsafe {
+                    (*(*dev_spec).shadow_ram
+                        .as_mut_ptr()
+                        .wrapping_offset(
+                            (offset as i32).wrapping_add(i as i32) as isize,
+                        )).modified
+                } {
+                    unsafe {
+                        *data.wrapping_offset((i as i32).wrapping_add(1) as isize) = (*(*dev_spec).shadow_ram
+                            .as_mut_ptr()
+                            .wrapping_offset(
+                                (offset as i32).wrapping_add(i as i32).wrapping_add(1)
+                                    as isize,
+                            )).value;
+                    }
+                } else {
+                    unsafe {
+                        *data.wrapping_offset((i as i32).wrapping_add(1) as isize) = (dword
+                            >> 16i32 & 0xffff) as u16;
+                    }
+                }
+            }
+            i = (i as i32).wrapping_add(2) as u16;
+        }
+        unsafe { (*nvm).ops.release.unwrap()(hw) };
+    }
+    if ret_val != 0 {
+        e_dbg__3!(c"NVM read error: %d\n".as_ptr() as *mut u8, ret_val, hw);
+    }
+    ret_val
 }
 
 /// e1000_read_nvm_ich8lan - Read word(s) from the NVM
@@ -26982,58 +28043,77 @@ return ret_val;
 ///
 /// Reads a word(s) from the NVM using the flash access registers.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_read_nvm_ich8lan")]
-extern "C" fn e1000_read_nvm_ich8lan(hw: *mut e1000_hw, offset: u16, words: u16, data: *mut u16) -> i32 {
-let mut word: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u16 = core::ptr::addr_of_mut!(word) as *mut u16;
-let mut i: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u16 = core::ptr::addr_of_mut!(i) as *mut u16;
-let mut bank: u32 = unsafe { core::mem::zeroed() };
-let mut ret_val: i32 = unsafe { core::mem::zeroed() };
-let mut act_offset: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_8: *mut u32 = core::ptr::addr_of_mut!(act_offset) as *mut u32;
-let mut dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::mem::zeroed() };
-let mut nvm: *mut e1000_nvm_info = unsafe { core::mem::zeroed() };
-unsafe {
-nvm = core::ptr::addr_of_mut!((*hw).nvm);
-dev_spec = core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan);
-let __slate_auto_bytes = __slate_slot_8 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ret_val = 0;
-bank = 0;
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-if (offset as i32) >= ((*nvm).word_size as i32) || (words as i32) > ((*nvm).word_size as i32).wrapping_sub(offset as i32) || (words as i32) == 0 {
-ret_val = 1i32.wrapping_neg();
-} else {
-unsafe { (*nvm).ops.acquire }.unwrap()(hw);
-ret_val = e1000_valid_nvm_bank_detect_ich8lan(hw, &mut (*core::ptr::addr_of_mut!(bank)));
-if ret_val != 0 {
-bank = 0;
-}
-*__slate_slot_8 = if bank != 0 { (*nvm).flash_bank_size } else { 0 };
-let __v3: u32 = *__slate_slot_8;
-*__slate_slot_8 = __v3.wrapping_add((offset as i32) as u32);
-ret_val = 0;
-*__slate_slot_5 = 0;
-while (*__slate_slot_5 as i32) < (words as i32) {
-if (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(*__slate_slot_5 as i32) as isize)).modified {
-*data.wrapping_offset((*__slate_slot_5 as i32) as isize) = (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(*__slate_slot_5 as i32) as isize)).value;
-} else {
-ret_val = e1000_read_flash_word_ich8lan(hw, (*__slate_slot_8).wrapping_add((*__slate_slot_5 as i32) as u32), &mut (*core::ptr::addr_of_mut!(*__slate_slot_4)));
-if ret_val != 0 {
-break;
-} else {
-*data.wrapping_offset((*__slate_slot_5 as i32) as isize) = *__slate_slot_4;
-}
-}
-*__slate_slot_5 = (*__slate_slot_5 as i32).wrapping_add(1) as u16;
-}
-unsafe { (*nvm).ops.release }.unwrap()(hw);
-}
-return ret_val;
-}
+extern "C" fn e1000_read_nvm_ich8lan(
+    mut hw: *mut e1000_hw,
+    offset: u16,
+    words: u16,
+    data: *mut u16,
+) -> i32 {
+    let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    let mut act_offset: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut bank: u32 = 0;
+    let mut i: u16 = 0;
+    let mut word: u16 = 0;
+    if (offset as i32) >= unsafe { (*nvm).word_size as i32 }
+        || (words as i32)
+            > unsafe { ((*nvm).word_size as i32).wrapping_sub(offset as i32) }
+        || (words as i32) == 0 {
+        e_dbg!(c"nvm parameter(s) out of bounds\n".as_ptr() as *mut u8, hw);
+        ret_val = E1000_ERR_NVM.wrapping_neg();
+    } else {
+        unsafe { (*nvm).ops.acquire.unwrap()(hw) };
+        ret_val = e1000_valid_nvm_bank_detect_ich8lan(hw, &mut bank);
+        if ret_val != 0 {
+            e_dbg!(
+                c"Could not detect valid bank, assuming bank 0\n".as_ptr() as *mut u8,
+                hw
+            );
+            bank = 0;
+        }
+        act_offset = if bank != 0 { unsafe { (*nvm).flash_bank_size } } else { 0 };
+        act_offset = act_offset.wrapping_add(offset as u32);
+        ret_val = 0;
+        i = 0;
+        while (i as i32) < (words as i32) {
+            if unsafe {
+                (*(*dev_spec).shadow_ram
+                    .as_mut_ptr()
+                    .wrapping_offset(
+                        (offset as i32).wrapping_add(i as i32) as isize,
+                    )).modified
+            } {
+                unsafe {
+                    *data.wrapping_offset(i as isize) = (*(*dev_spec).shadow_ram
+                        .as_mut_ptr()
+                        .wrapping_offset(
+                            (offset as i32).wrapping_add(i as i32) as isize,
+                        )).value;
+                }
+            } else {
+                ret_val = e1000_read_flash_word_ich8lan(
+                    hw,
+                    act_offset.wrapping_add(i as u32),
+                    &mut word,
+                );
+                if ret_val != 0 {
+                    break;
+                }
+                unsafe {
+                    *data.wrapping_offset(i as isize) = word;
+                }
+            }
+            i = (i as i32).wrapping_add(1) as u16;
+        }
+        unsafe { (*nvm).ops.release.unwrap()(hw) };
+    }
+    if ret_val != 0 {
+        e_dbg__3!(c"NVM read error: %d\n".as_ptr() as *mut u8, ret_val, hw);
+    }
+    ret_val
 }
 
 /// e1000_flash_cycle_init_ich8lan - Initialize flash
@@ -27041,85 +28121,91 @@ return ret_val;
 ///
 /// This function does initial flash setup so that a new read/write/erase cycle
 /// can be started.
-fn e1000_flash_cycle_init_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut hsfsts: ich8_hws_flash_status = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut ret_val: i32 = 1i32.wrapping_neg();
-unsafe {
-hsfsts.regval = er16flash!(4i32, hw);
-}
-// Check if the flash descriptor is valid
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_fldesvalid() }) as i32) == 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Flash descriptor invalid.  SW Sequencing must be used.\n".as_ptr() as *const u8) };
-}
-return 1i32.wrapping_neg();
-}
-// Clear FCERR and DAEL in hw status by writing 1
-unsafe {
-hsfsts.hsf_status.__slate_bits_0.__set_flcerr(1u16);
-}
-unsafe {
-hsfsts.hsf_status.__slate_bits_0.__set_dael(1u16);
-}
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-ew32flash__2!(4i32, ((unsafe { hsfsts.regval }) as i32) & 65535, hw);
-} else {
-ew16flash!(4i32, unsafe { hsfsts.regval }, hw);
-}
-// Either we should have a hardware SPI cycle in progress
-// bit to check against, in order to start a new cycle or
-// FDONE bit should be changed in the hardware so that it
-// is 1 after hardware reset, which can then be used as an
-// indication whether a cycle is in progress or has been
-// completed.
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcinprog() }) as i32) == 0 {
-// There is no cycle running at present,
-// so we can start a cycle.
-// Begin by setting Flash Cycle Done.
-unsafe {
-hsfsts.hsf_status.__slate_bits_0.__set_flcdone(1u16);
-}
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-ew32flash__2!(4i32, ((unsafe { hsfsts.regval }) as i32) & 65535, hw);
-} else {
-ew16flash!(4i32, unsafe { hsfsts.regval }, hw);
-}
-ret_val = 0;
-} else {
-// Otherwise poll for sometime so the current
-// cycle has a chance to end before giving up.
-for i in 0i32..10000000i32 {
-unsafe {
-hsfsts.regval = er16flash!(4i32, hw);
-}
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcinprog() }) as i32) == 0 {
-ret_val = 0;
-break;
-}
-udelay(1u64);
-}
-if ret_val == 0 {
-// Successful in waiting for previous cycle to timeout,
-// now set the Flash Cycle Done.
-unsafe {
-hsfsts.hsf_status.__slate_bits_0.__set_flcdone(1u16);
-}
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-ew32flash__2!(4i32, ((unsafe { hsfsts.regval }) as i32) & 65535, hw);
-} else {
-ew16flash!(4i32, unsafe { hsfsts.regval }, hw);
-}
-} else {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Flash controller busy, cannot get access\n".as_ptr() as *const u8) };
-}
-}
-}
-ret_val
+fn e1000_flash_cycle_init_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mut hsfsts: ich8_hws_flash_status = ich8_hws_flash_status::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut ret_val: i32 = E1000_ERR_NVM.wrapping_neg();
+    hsfsts.regval = er16flash!(ICH_FLASH_HSFSTS, hw);
+    // Check if the flash descriptor is valid
+    if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_fldesvalid() as i32 }) == 0 {
+        e_dbg!(
+            c"Flash descriptor invalid.  SW Sequencing must be used.\n".as_ptr()
+                as *mut u8,
+            hw
+        );
+        return E1000_ERR_NVM.wrapping_neg();
+    }
+    // Clear FCERR and DAEL in hw status by writing 1
+    unsafe { hsfsts.hsf_status.__slate_bits_0.__set_flcerr(1u16) };
+    unsafe { hsfsts.hsf_status.__slate_bits_0.__set_dael(1u16) };
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+        ew32flash__2!(ICH_FLASH_HSFSTS, (unsafe { hsfsts.regval as i32 }) & 0xffff, hw);
+    } else {
+        unsafe {
+            ew16flash!(ICH_FLASH_HSFSTS, hsfsts.regval, hw);
+        }
+    }
+    // Either we should have a hardware SPI cycle in progress
+    // bit to check against, in order to start a new cycle or
+    // FDONE bit should be changed in the hardware so that it
+    // is 1 after hardware reset, which can then be used as an
+    // indication whether a cycle is in progress or has been
+    // completed.
+    if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcinprog() as i32 }) == 0 {
+        // There is no cycle running at present,
+        // so we can start a cycle.
+        // Begin by setting Flash Cycle Done.
+        unsafe { hsfsts.hsf_status.__slate_bits_0.__set_flcdone(1u16) };
+        if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+            ew32flash__2!(
+                ICH_FLASH_HSFSTS,
+                (unsafe { hsfsts.regval as i32 }) & 0xffff,
+                hw
+            );
+        } else {
+            unsafe {
+                ew16flash!(ICH_FLASH_HSFSTS, hsfsts.regval, hw);
+            }
+        }
+        ret_val = 0;
+    } else {
+        // Otherwise poll for sometime so the current
+        // cycle has a chance to end before giving up.
+        for i in 0..ICH_FLASH_READ_COMMAND_TIMEOUT {
+            hsfsts.regval = er16flash!(ICH_FLASH_HSFSTS, hw);
+            if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcinprog() as i32 })
+                == 0 {
+                ret_val = 0;
+                break;
+            }
+            udelay(1u64);
+        }
+        if ret_val == 0 {
+            // Successful in waiting for previous cycle to timeout,
+            // now set the Flash Cycle Done.
+            unsafe { hsfsts.hsf_status.__slate_bits_0.__set_flcdone(1u16) };
+            if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+                ew32flash__2!(
+                    ICH_FLASH_HSFSTS,
+                    (unsafe { hsfsts.regval as i32 }) & 0xffff,
+                    hw
+                );
+            } else {
+                unsafe {
+                    ew16flash!(ICH_FLASH_HSFSTS, hsfsts.regval, hw);
+                }
+            }
+        } else {
+            e_dbg!(
+                c"Flash controller busy, cannot get access\n".as_ptr() as *mut u8,
+                hw
+            );
+        }
+    }
+    ret_val
 }
 
 /// e1000_flash_cycle_ich8lan - Starts flash cycle (read/write/erase)
@@ -27127,55 +28213,50 @@ ret_val
 /// @timeout: maximum time to wait for completion
 ///
 /// This function starts a flash cycle and waits for its completion.
-fn e1000_flash_cycle_ich8lan(hw: *mut e1000_hw, timeout: u32) -> i32 {
-let mut hsflctl: ich8_hws_flash_ctrl = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut hsfsts: ich8_hws_flash_status = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut i: u32 = 0;
-// Start a cycle by writing 1 in Flash Cycle Go in Hw Flash Control
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-unsafe {
-hsflctl.regval = (er32flash!(4i32, hw) >> 16i32) as u16;
-}
-} else {
-unsafe {
-hsflctl.regval = er16flash!(6i32, hw);
-}
-}
-unsafe {
-hsflctl.hsf_ctrl.__slate_bits_0.__set_flcgo(1u16);
-}
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-ew32flash__2!(4i32, ((unsafe { hsflctl.regval }) as i32) << 16i32, hw);
-} else {
-ew16flash!(6i32, unsafe { hsflctl.regval }, hw);
-}
-// wait till FDONE bit is set to 1
-loop {
-unsafe {
-hsfsts.regval = er16flash!(4i32, hw);
-}
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() }) as i32) != 0 {
-break;
-}
-udelay(1u64);
-let __v1: u32 = i;
-i = __v1.wrapping_add(1);
-if __v1 >= timeout {
-break;
-}
-}
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() }) as i32) != 0 && ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() }) as i32) == 0 {
-return 0;
-}
-1i32.wrapping_neg()
+fn e1000_flash_cycle_ich8lan(mut hw: *mut e1000_hw, timeout: u32) -> i32 {
+    let mut hsflctl: ich8_hws_flash_ctrl = ich8_hws_flash_ctrl::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut hsfsts: ich8_hws_flash_status = ich8_hws_flash_status::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut i: u32 = 0;
+    // Start a cycle by writing 1 in Flash Cycle Go in Hw Flash Control
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+        hsflctl.regval = (er32flash!(ICH_FLASH_HSFSTS, hw) >> 16i32) as u16;
+    } else {
+        hsflctl.regval = er16flash!(ICH_FLASH_HSFCTL, hw);
+    }
+    unsafe { hsflctl.hsf_ctrl.__slate_bits_0.__set_flcgo(1u16) };
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+        ew32flash__2!(ICH_FLASH_HSFSTS, (unsafe { hsflctl.regval as i32 }) << 16i32, hw);
+    } else {
+        unsafe {
+            ew16flash!(ICH_FLASH_HSFCTL, hsflctl.regval, hw);
+        }
+    }
+    // wait till FDONE bit is set to 1
+    loop {
+        hsfsts.regval = er16flash!(ICH_FLASH_HSFSTS, hw);
+        if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() as i32 }) != 0 {
+            break;
+        }
+        udelay(1u64);
+        let __v1: u32 = i;
+        i = __v1.wrapping_add(1);
+        if __v1 >= timeout {
+            break;
+        }
+    }
+    if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() as i32 }) != 0
+        && (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() as i32 }) == 0 {
+        return 0;
+    }
+    E1000_ERR_NVM.wrapping_neg()
 }
 
 /// e1000_read_flash_dword_ich8lan - Read dword from flash
@@ -27185,10 +28266,14 @@ return 0;
 ///
 /// Reads the flash dword at offset into data.  Offset is converted
 /// to bytes before read.
-fn e1000_read_flash_dword_ich8lan(hw: *mut e1000_hw, mut offset: u32, data: &mut u32) -> i32 {
-// Must convert word offset into bytes.
-offset <<= 1i32;
-e1000_read_flash_data32_ich8lan(hw, offset, data)
+fn e1000_read_flash_dword_ich8lan(
+    hw: *mut e1000_hw,
+    mut offset: u32,
+    data: &mut u32,
+) -> i32 {
+    // Must convert word offset into bytes.
+    offset <<= 1i32;
+    e1000_read_flash_data32_ich8lan(hw, offset, data)
 }
 
 /// e1000_read_flash_word_ich8lan - Read word from flash
@@ -27198,10 +28283,14 @@ e1000_read_flash_data32_ich8lan(hw, offset, data)
 ///
 /// Reads the flash word at offset into data.  Offset is converted
 /// to bytes before read.
-fn e1000_read_flash_word_ich8lan(hw: *mut e1000_hw, mut offset: u32, data: &mut u16) -> i32 {
-// Must convert offset into bytes.
-offset <<= 1i32;
-e1000_read_flash_data_ich8lan(hw, offset, 2u8, data)
+fn e1000_read_flash_word_ich8lan(
+    hw: *mut e1000_hw,
+    mut offset: u32,
+    data: &mut u16,
+) -> i32 {
+    // Must convert offset into bytes.
+    offset <<= 1i32;
+    e1000_read_flash_data_ich8lan(hw, offset, 2u8, data)
 }
 
 /// e1000_read_flash_byte_ich8lan - Read byte from flash
@@ -27211,22 +28300,20 @@ e1000_read_flash_data_ich8lan(hw, offset, 2u8, data)
 ///
 /// Reads a single byte from the NVM using the flash access registers.
 fn e1000_read_flash_byte_ich8lan(hw: *mut e1000_hw, offset: u32, data: &mut u8) -> i32 {
-let mut ret_val: i32 = 0;
-let mut word: u16 = 0;
-// In SPT, only 32 bits access is supported,
-// so this function should not be called.
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-return 1i32.wrapping_neg();
-} else {
-ret_val = e1000_read_flash_data_ich8lan(hw, offset, 1u8, unsafe { &mut (*core::ptr::addr_of_mut!(word)) });
-}
-if ret_val != 0 {
-return ret_val;
-}
-unsafe {
-*(data as *mut u8) = word as u8;
-}
-0
+    let mut ret_val: i32 = 0;
+    let mut word: u16 = 0;
+    // In SPT, only 32 bits access is supported,
+    // so this function should not be called.
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+        return E1000_ERR_NVM.wrapping_neg();
+    } else {
+        ret_val = e1000_read_flash_data_ich8lan(hw, offset, 1u8, &mut word);
+    }
+    if ret_val != 0 {
+        return ret_val;
+    }
+    *data = word as u8;
+    0
 }
 
 /// e1000_read_flash_data_ich8lan - Read byte or word from NVM
@@ -27236,90 +28323,91 @@ unsafe {
 /// @data: Pointer to the word to store the value read.
 ///
 /// Reads a byte or word from the NVM using the flash access registers.
-fn e1000_read_flash_data_ich8lan(hw: *mut e1000_hw, offset: u32, size: u8, data: &mut u16) -> i32 {
-let mut hsfsts: ich8_hws_flash_status = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut hsflctl: ich8_hws_flash_ctrl = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut flash_linear_addr: u32 = 0;
-let mut flash_data: u32 = 0;
-let mut ret_val: i32 = 1i32.wrapping_neg();
-let mut count: u8 = 0;
-if (size as i32) < 1 || (size as i32) > 2 || offset > 16777215 {
-return 1i32.wrapping_neg();
-}
-flash_linear_addr = (16777215 & offset).wrapping_add(unsafe { (*hw).nvm.flash_base_addr });
-loop {
-udelay(1u64);
-// Steps
-ret_val = e1000_flash_cycle_init_ich8lan(hw);
-if ret_val != 0 {
-break;
-}
-unsafe {
-hsflctl.regval = er16flash!(6i32, hw);
-}
-// 0b/1b corresponds to 1 or 2 byte size, respectively.
-unsafe {
-let __t0 = (size as i32).wrapping_sub(1) as u16;
-hsflctl.hsf_ctrl.__slate_bits_0.__set_fldbcount(__t0);
-}
-unsafe {
-hsflctl.hsf_ctrl.__slate_bits_0.__set_flcycle(0u16);
-}
-ew16flash!(6i32, unsafe { hsflctl.regval }, hw);
-ew32flash!(8i32, flash_linear_addr, hw);
-ret_val = e1000_flash_cycle_ich8lan(hw, 10000000u32);
-// Check if FCERR is set to 1, if set to 1, clear it
-// and try the whole sequence a few more times, else
-// read in (shift in) the Flash Data0, the order is
-// least significant byte first msb to lsb
-if ret_val == 0 {
-flash_data = er32flash!(16i32, hw);
-if (size as i32) == 1 {
-unsafe {
-*(data as *mut u16) = ((flash_data & 255) as u8) as u16;
-}
-} else {
-if (size as i32) == 2 {
-unsafe {
-*(data as *mut u16) = (flash_data & 65535) as u16;
-}
-}
-}
-break;
-} else {
-// If we've gotten here, then things are probably
-// completely hosed, but if the error condition is
-// detected, it won't hurt to give it another try...
-// ICH_FLASH_CYCLE_REPEAT_COUNT times.
-unsafe {
-hsfsts.regval = er16flash!(4i32, hw);
-}
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() }) as i32) != 0 {
-// Repeat for some time before giving up.
-} else {
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() }) as i32) == 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Timeout error - flash cycle did not complete.\n".as_ptr() as *const u8) };
-}
-break;
-}
-}
-}
-let __v1: u8 = count;
-count = (__v1 as i32).wrapping_add(1) as u8;
-if (__v1 as i32) >= 10 {
-break;
-}
-}
-ret_val
+fn e1000_read_flash_data_ich8lan(
+    mut hw: *mut e1000_hw,
+    offset: u32,
+    size: u8,
+    data: &mut u16,
+) -> i32 {
+    let mut hsfsts: ich8_hws_flash_status = ich8_hws_flash_status::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut hsflctl: ich8_hws_flash_ctrl = ich8_hws_flash_ctrl::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut flash_linear_addr: u32 = 0;
+    let mut flash_data: u32 = 0;
+    let mut ret_val: i32 = E1000_ERR_NVM.wrapping_neg();
+    let mut count: u8 = 0;
+    if (size as i32) < 1 || (size as i32) > 2
+        || offset > (ICH_FLASH_LINEAR_ADDR_MASK as u32) {
+        return E1000_ERR_NVM.wrapping_neg();
+    }
+    flash_linear_addr = ((ICH_FLASH_LINEAR_ADDR_MASK as u32) & offset)
+        .wrapping_add(unsafe { (*hw).nvm.flash_base_addr });
+    loop {
+        udelay(1u64);
+        // Steps
+        ret_val = e1000_flash_cycle_init_ich8lan(hw);
+        if ret_val != 0 {
+            break;
+        }
+        hsflctl.regval = er16flash!(ICH_FLASH_HSFCTL, hw);
+        // 0b/1b corresponds to 1 or 2 byte size, respectively.
+        let __t0 = (size as i32).wrapping_sub(1) as u16;
+        unsafe { hsflctl.hsf_ctrl.__slate_bits_0.__set_fldbcount(__t0) };
+        let __t1 = ICH_CYCLE_READ as u16;
+        unsafe { hsflctl.hsf_ctrl.__slate_bits_0.__set_flcycle(__t1) };
+        unsafe {
+            ew16flash!(ICH_FLASH_HSFCTL, hsflctl.regval, hw);
+        }
+        ew32flash!(ICH_FLASH_FADDR, flash_linear_addr, hw);
+        ret_val = e1000_flash_cycle_ich8lan(hw, ICH_FLASH_READ_COMMAND_TIMEOUT as u32);
+        // Check if FCERR is set to 1, if set to 1, clear it
+        // and try the whole sequence a few more times, else
+        // read in (shift in) the Flash Data0, the order is
+        // least significant byte first msb to lsb
+        if ret_val == 0 {
+            flash_data = er32flash!(ICH_FLASH_FDATA0, hw);
+            if (size as i32) == 1 {
+                *data = ((flash_data & 0x000000ff) as u8) as u16;
+            } else {
+                if (size as i32) == 2 {
+                    *data = (flash_data & 0x0000ffff) as u16;
+                }
+            }
+            break;
+        } else {
+            // If we've gotten here, then things are probably
+            // completely hosed, but if the error condition is
+            // detected, it won't hurt to give it another try...
+            // ICH_FLASH_CYCLE_REPEAT_COUNT times.
+            hsfsts.regval = er16flash!(ICH_FLASH_HSFSTS, hw);
+            if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() as i32 }) != 0 {
+                // Repeat for some time before giving up.
+            } else {
+                if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() as i32 })
+                    == 0 {
+                    e_dbg!(
+                        c"Timeout error - flash cycle did not complete.\n".as_ptr()
+                            as *mut u8,
+                        hw
+                    );
+                    break;
+                }
+            }
+        }
+        let __v1: u8 = count;
+        count = (__v1 as i32).wrapping_add(1) as u8;
+        if (__v1 as i32) >= ICH_FLASH_CYCLE_REPEAT_COUNT {
+            break;
+        }
+    }
+    ret_val
 }
 
 // e1000_read_flash_data32_ich8lan - Read dword from NVM
@@ -27328,84 +28416,84 @@ ret_val
 // @data: Pointer to the dword to store the value read.
 //
 // Reads a byte or word from the NVM using the flash access registers.
-fn e1000_read_flash_data32_ich8lan(hw: *mut e1000_hw, offset: u32, data: &mut u32) -> i32 {
-let mut hsfsts: ich8_hws_flash_status = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut hsflctl: ich8_hws_flash_ctrl = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut flash_linear_addr: u32 = 0;
-let mut ret_val: i32 = 1i32.wrapping_neg();
-let mut count: u8 = 0;
-if offset > 16777215 || ((unsafe { (*hw).mac.r#type }) as u32) < 12 {
-return 1i32.wrapping_neg();
-}
-flash_linear_addr = (16777215 & offset).wrapping_add(unsafe { (*hw).nvm.flash_base_addr });
-loop {
-udelay(1u64);
-// Steps
-ret_val = e1000_flash_cycle_init_ich8lan(hw);
-if ret_val != 0 {
-break;
-}
-// In SPT, This register is in Lan memory space, not flash.
-// Therefore, only 32 bit access is supported
-unsafe {
-hsflctl.regval = (er32flash!(4i32, hw) >> 16i32) as u16;
-}
-// 0b/1b corresponds to 1 or 2 byte size, respectively.
-unsafe {
-let __t0 = (core::mem::size_of::<u32>() as u64).wrapping_sub(1) as u16;
-hsflctl.hsf_ctrl.__slate_bits_0.__set_fldbcount(__t0);
-}
-unsafe {
-hsflctl.hsf_ctrl.__slate_bits_0.__set_flcycle(0u16);
-}
-// In SPT, This register is in Lan memory space, not flash.
-// Therefore, only 32 bit access is supported
-ew32flash!(4i32, ((unsafe { hsflctl.regval }) as u32) << 16i32, hw);
-ew32flash!(8i32, flash_linear_addr, hw);
-ret_val = e1000_flash_cycle_ich8lan(hw, 10000000u32);
-// Check if FCERR is set to 1, if set to 1, clear it
-// and try the whole sequence a few more times, else
-// read in (shift in) the Flash Data0, the order is
-// least significant byte first msb to lsb
-if ret_val == 0 {
-unsafe {
-*(data as *mut u32) = er32flash!(16i32, hw);
-}
-break;
-} else {
-// If we've gotten here, then things are probably
-// completely hosed, but if the error condition is
-// detected, it won't hurt to give it another try...
-// ICH_FLASH_CYCLE_REPEAT_COUNT times.
-unsafe {
-hsfsts.regval = er16flash!(4i32, hw);
-}
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() }) as i32) != 0 {
-// Repeat for some time before giving up.
-} else {
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() }) as i32) == 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Timeout error - flash cycle did not complete.\n".as_ptr() as *const u8) };
-}
-break;
-}
-}
-}
-let __v1: u8 = count;
-count = (__v1 as i32).wrapping_add(1) as u8;
-if (__v1 as i32) >= 10 {
-break;
-}
-}
-ret_val
+fn e1000_read_flash_data32_ich8lan(
+    mut hw: *mut e1000_hw,
+    offset: u32,
+    data: &mut u32,
+) -> i32 {
+    let mut hsfsts: ich8_hws_flash_status = ich8_hws_flash_status::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut hsflctl: ich8_hws_flash_ctrl = ich8_hws_flash_ctrl::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut flash_linear_addr: u32 = 0;
+    let mut ret_val: i32 = E1000_ERR_NVM.wrapping_neg();
+    let mut count: u8 = 0;
+    if offset > (ICH_FLASH_LINEAR_ADDR_MASK as u32)
+        || (unsafe { (*hw).mac.r#type }) < e1000_pch_spt {
+        return E1000_ERR_NVM.wrapping_neg();
+    }
+    flash_linear_addr = ((ICH_FLASH_LINEAR_ADDR_MASK as u32) & offset)
+        .wrapping_add(unsafe { (*hw).nvm.flash_base_addr });
+    loop {
+        udelay(1u64);
+        // Steps
+        ret_val = e1000_flash_cycle_init_ich8lan(hw);
+        if ret_val != 0 {
+            break;
+        }
+        // In SPT, This register is in Lan memory space, not flash.
+        // Therefore, only 32 bit access is supported
+        hsflctl.regval = (er32flash!(ICH_FLASH_HSFSTS, hw) >> 16i32) as u16;
+        // 0b/1b corresponds to 1 or 2 byte size, respectively.
+        let __t0 = (core::mem::size_of::<u32>() as u64).wrapping_sub(1) as u16;
+        unsafe { hsflctl.hsf_ctrl.__slate_bits_0.__set_fldbcount(__t0) };
+        let __t1 = ICH_CYCLE_READ as u16;
+        unsafe { hsflctl.hsf_ctrl.__slate_bits_0.__set_flcycle(__t1) };
+        // In SPT, This register is in Lan memory space, not flash.
+        // Therefore, only 32 bit access is supported
+        ew32flash!(ICH_FLASH_HSFSTS, (unsafe { hsflctl.regval as u32 }) << 16i32, hw);
+        ew32flash!(ICH_FLASH_FADDR, flash_linear_addr, hw);
+        ret_val = e1000_flash_cycle_ich8lan(hw, ICH_FLASH_READ_COMMAND_TIMEOUT as u32);
+        // Check if FCERR is set to 1, if set to 1, clear it
+        // and try the whole sequence a few more times, else
+        // read in (shift in) the Flash Data0, the order is
+        // least significant byte first msb to lsb
+        if ret_val == 0 {
+            *data = er32flash!(ICH_FLASH_FDATA0, hw);
+            break;
+        } else {
+            // If we've gotten here, then things are probably
+            // completely hosed, but if the error condition is
+            // detected, it won't hurt to give it another try...
+            // ICH_FLASH_CYCLE_REPEAT_COUNT times.
+            hsfsts.regval = er16flash!(ICH_FLASH_HSFSTS, hw);
+            if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() as i32 }) != 0 {
+                // Repeat for some time before giving up.
+            } else {
+                if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() as i32 })
+                    == 0 {
+                    e_dbg!(
+                        c"Timeout error - flash cycle did not complete.\n".as_ptr()
+                            as *mut u8,
+                        hw
+                    );
+                    break;
+                }
+            }
+        }
+        let __v1: u8 = count;
+        count = (__v1 as i32).wrapping_add(1) as u8;
+        if (__v1 as i32) >= ICH_FLASH_CYCLE_REPEAT_COUNT {
+            break;
+        }
+    }
+    ret_val
 }
 
 /// e1000_write_nvm_ich8lan - Write word(s) to the NVM
@@ -27416,28 +28504,43 @@ ret_val
 ///
 /// Writes a byte or word to the NVM using the flash access registers.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_write_nvm_ich8lan")]
-extern "C" fn e1000_write_nvm_ich8lan(hw: *mut e1000_hw, offset: u16, words: u16, data: *mut u16) -> i32 {
-let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
-let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan) };
-let mut i: u16 = 0;
-if (offset as i32) >= ((unsafe { (*nvm).word_size }) as i32) || (words as i32) > ((unsafe { (*nvm).word_size }) as i32).wrapping_sub(offset as i32) || (words as i32) == 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"nvm parameter(s) out of bounds\n".as_ptr() as *const u8) };
-}
-return 1i32.wrapping_neg();
-}
-unsafe { unsafe { (*nvm).ops.acquire }.unwrap()(hw) };
-while (i as i32) < (words as i32) {
-unsafe {
-(*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(i as i32) as isize)).modified = true;
-}
-unsafe {
-(*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((offset as i32).wrapping_add(i as i32) as isize)).value = *data.wrapping_offset((i as i32) as isize);
-}
-i = (i as i32).wrapping_add(1) as u16;
-}
-unsafe { unsafe { (*nvm).ops.release }.unwrap()(hw) };
-0
+extern "C" fn e1000_write_nvm_ich8lan(
+    mut hw: *mut e1000_hw,
+    offset: u16,
+    words: u16,
+    data: *mut u16,
+) -> i32 {
+    let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    let mut i: u16 = 0;
+    if (offset as i32) >= unsafe { (*nvm).word_size as i32 }
+        || (words as i32)
+            > unsafe { ((*nvm).word_size as i32).wrapping_sub(offset as i32) }
+        || (words as i32) == 0 {
+        e_dbg!(c"nvm parameter(s) out of bounds\n".as_ptr() as *mut u8, hw);
+        return E1000_ERR_NVM.wrapping_neg();
+    }
+    unsafe { (*nvm).ops.acquire.unwrap()(hw) };
+    i = 0;
+    while (i as i32) < (words as i32) {
+        unsafe {
+            (*(*dev_spec).shadow_ram
+                .as_mut_ptr()
+                .wrapping_offset(
+                    (offset as i32).wrapping_add(i as i32) as isize,
+                )).modified = true;
+            (*(*dev_spec).shadow_ram
+                .as_mut_ptr()
+                .wrapping_offset(
+                    (offset as i32).wrapping_add(i as i32) as isize,
+                )).value = *data.wrapping_offset(i as isize);
+        }
+        i = (i as i32).wrapping_add(1) as u16;
+    }
+    unsafe { (*nvm).ops.release.unwrap()(hw) };
+    0
 }
 
 /// e1000_update_nvm_checksum_spt - Update the checksum for NVM
@@ -27450,159 +28553,182 @@ unsafe { unsafe { (*nvm).ops.release }.unwrap()(hw) };
 /// After a successful commit, the shadow ram is cleared and is ready for
 /// future writes.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_update_nvm_checksum_spt")]
-extern "C" fn e1000_update_nvm_checksum_spt(hw: *mut e1000_hw) -> i32 {
-let mut dword: u32 = unsafe { core::mem::zeroed() };
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_21: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-let mut bank: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut u32 = core::ptr::addr_of_mut!(bank) as *mut u32;
-let mut old_bank_offset: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut u32 = core::ptr::addr_of_mut!(old_bank_offset) as *mut u32;
-let mut new_bank_offset: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut u32 = core::ptr::addr_of_mut!(new_bank_offset) as *mut u32;
-let mut act_offset: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u32 = core::ptr::addr_of_mut!(act_offset) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::mem::zeroed() };
-let mut nvm: *mut e1000_nvm_info = unsafe { core::mem::zeroed() };
-unsafe {
-nvm = core::ptr::addr_of_mut!((*hw).nvm);
-dev_spec = core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan);
-let __slate_auto_bytes = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_21 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-dword = 0;
-*__slate_slot_21 = e1000e_update_nvm_checksum_generic(hw);
-if *__slate_slot_21 == 0 {
-if ((*nvm).r#type as u32) == 4 {
-unsafe { (*nvm).ops.acquire }.unwrap()(hw);
-// We're writing to the opposite bank so if we're on bank 1,
-// write to bank 0 etc.  We also need to erase the segment that
-// is going to be written
-*__slate_slot_21 = e1000_valid_nvm_bank_detect_ich8lan(hw, &mut (*core::ptr::addr_of_mut!(*__slate_slot_22)));
-if *__slate_slot_21 != 0 {
-*__slate_slot_22 = 0;
-}
-'__join_3: {
-if *__slate_slot_22 == 0 {
-*__slate_slot_24 = (*nvm).flash_bank_size;
-*__slate_slot_23 = 0;
-*__slate_slot_21 = e1000_erase_flash_bank_ich8lan(hw, 1u32);
-if *__slate_slot_21 != 0 {
-break '__join_3;
-}
-} else {
-*__slate_slot_23 = (*nvm).flash_bank_size;
-*__slate_slot_24 = 0;
-*__slate_slot_21 = e1000_erase_flash_bank_ich8lan(hw, 0u32);
-if *__slate_slot_21 != 0 {
-break '__join_3;
-}
-}
-*__slate_slot_26 = 0;
-while *__slate_slot_26 < 2048 {
-// Determine whether to write the value stored
-// in the other NVM bank or a modified value stored
-// in the shadow RAM
-*__slate_slot_21 = e1000_read_flash_dword_ich8lan(hw, (*__slate_slot_26).wrapping_add(*__slate_slot_23), &mut (*core::ptr::addr_of_mut!(dword)));
-if (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset(*__slate_slot_26 as isize)).modified {
-dword &= 4294901760;
-let __v17: u32 = dword;
-dword = __v17 | ((((*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset(*__slate_slot_26 as isize)).value as i32) & 65535) as u32);
-}
-if (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((*__slate_slot_26).wrapping_add(1) as isize)).modified {
-dword &= 65535;
-let __v13: u32 = dword;
-dword = __v13 | (((((*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset((*__slate_slot_26).wrapping_add(1) as isize)).value as i32) & 65535) << 16i32) as u32);
-}
-if *__slate_slot_21 != 0 {
-break;
-} else {
-// If the word is 0x13, then make sure the signature bits
-// (15:14) are 11b until the commit has completed.
-// This will allow us to write 10b which indicates the
-// signature is valid.  We want to do this after the write
-// has completed so that we don't mark the segment valid
-// while the write is still in progress
-if *__slate_slot_26 == 18u32 {
-dword |= 3221225472u32;
-}
-// Convert offset to bytes.
-*__slate_slot_25 = (*__slate_slot_26).wrapping_add(*__slate_slot_24) << 1i32;
-usleep_range(100u64, 200u64);
-// Write the data to the new bank. Offset in words
-*__slate_slot_25 = (*__slate_slot_26).wrapping_add(*__slate_slot_24);
-*__slate_slot_21 = e1000_retry_write_flash_dword_ich8lan(hw, *__slate_slot_25, dword);
-if *__slate_slot_21 != 0 {
-break;
-} else {
-let __v9: u32 = *__slate_slot_26;
-*__slate_slot_26 = __v9.wrapping_add(2);
-}
-}
-}
-// Don't bother writing the segment valid bits if sector
-// programming failed.
-if *__slate_slot_21 != 0 {
-// Possibly read-only, see e1000e_write_protect_nvm_ich8lan()
-} else {
-// Finally validate the new segment by setting bit 15:14
-// to 10b in word 0x13 , this can be done without an
-// erase as well since these bits are 11 to start with
-// and we need to change bit 14 to 0b
-*__slate_slot_25 = (*__slate_slot_24).wrapping_add(19);
-// offset in words but we read dword
-let __v7: u32 = *__slate_slot_25;
-*__slate_slot_25 = __v7.wrapping_sub(1);
-*__slate_slot_21 = e1000_read_flash_dword_ich8lan(hw, *__slate_slot_25, &mut (*core::ptr::addr_of_mut!(dword)));
-if *__slate_slot_21 == 0 {
-dword &= 3221225471;
-*__slate_slot_21 = e1000_retry_write_flash_dword_ich8lan(hw, *__slate_slot_25, dword);
-if *__slate_slot_21 == 0 {
-// offset in words but we read dword
-*__slate_slot_25 = (*__slate_slot_23).wrapping_add(19).wrapping_sub(1);
-*__slate_slot_21 = e1000_read_flash_dword_ich8lan(hw, *__slate_slot_25, &mut (*core::ptr::addr_of_mut!(dword)));
-if *__slate_slot_21 == 0 {
-dword &= 16777215;
-*__slate_slot_21 = e1000_retry_write_flash_dword_ich8lan(hw, *__slate_slot_25, dword);
-if *__slate_slot_21 == 0 {
-// Great!  Everything worked, we can now clear the cached entries.
-*__slate_slot_26 = 0;
-while *__slate_slot_26 < 2048 {
-(*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset(*__slate_slot_26 as isize)).modified = false;
-(*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset(*__slate_slot_26 as isize)).value = 65535;
-let __v1: u32 = *__slate_slot_26;
-*__slate_slot_26 = __v1.wrapping_add(1);
-}
-}
-}
-}
-}
-}
-}
-unsafe { (*nvm).ops.release }.unwrap()(hw);
-// Reload the EEPROM, or else modifications will not appear
-// until after the next adapter reset.
-if *__slate_slot_21 == 0 {
-unsafe { (*nvm).ops.reload }.unwrap()(hw);
-usleep_range(10000u64, 11000u64);
-}
-}
-}
-if *__slate_slot_21 != 0 {
-}
-return *__slate_slot_21;
-}
+extern "C" fn e1000_update_nvm_checksum_spt(mut hw: *mut e1000_hw) -> i32 {
+    let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    let mut i: u32 = 0;
+    let mut act_offset: u32 = 0;
+    let mut new_bank_offset: u32 = 0;
+    let mut old_bank_offset: u32 = 0;
+    let mut bank: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut dword: u32 = 0;
+    ret_val = unsafe { e1000e_update_nvm_checksum_generic(hw) };
+    if ret_val == 0 {
+        if (unsafe { (*nvm).r#type }) == e1000_nvm_flash_sw {
+            unsafe { (*nvm).ops.acquire.unwrap()(hw) };
+            // We're writing to the opposite bank so if we're on bank 1,
+            // write to bank 0 etc.  We also need to erase the segment that
+            // is going to be written
+            ret_val = e1000_valid_nvm_bank_detect_ich8lan(hw, &mut bank);
+            if ret_val != 0 {
+                e_dbg!(
+                    c"Could not detect valid bank, assuming bank 0\n".as_ptr()
+                        as *mut u8,
+                    hw
+                );
+                bank = 0;
+            }
+            '__slate_break_0: {
+                if bank == 0 {
+                    new_bank_offset = unsafe { (*nvm).flash_bank_size };
+                    old_bank_offset = 0;
+                    ret_val = e1000_erase_flash_bank_ich8lan(hw, 1u32);
+                    if ret_val != 0 {
+                        break '__slate_break_0;
+                    }
+                } else {
+                    old_bank_offset = unsafe { (*nvm).flash_bank_size };
+                    new_bank_offset = 0;
+                    ret_val = e1000_erase_flash_bank_ich8lan(hw, 0u32);
+                    if ret_val != 0 {
+                        break '__slate_break_0;
+                    }
+                }
+                i = 0;
+                while i < (E1000_ICH8_SHADOW_RAM_WORDS as u32) {
+                    // Determine whether to write the value stored
+                    // in the other NVM bank or a modified value stored
+                    // in the shadow RAM
+                    ret_val = e1000_read_flash_dword_ich8lan(
+                        hw,
+                        i.wrapping_add(old_bank_offset),
+                        &mut dword,
+                    );
+                    if unsafe {
+                        (*(*dev_spec).shadow_ram
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize)).modified
+                    } {
+                        dword &= 0xffff0000;
+                        dword |= ((unsafe {
+                            (*(*dev_spec).shadow_ram
+                                .as_mut_ptr()
+                                .wrapping_offset(i as isize)).value as i32
+                        }) & 0xffff) as u32;
+                    }
+                    if unsafe {
+                        (*(*dev_spec).shadow_ram
+                            .as_mut_ptr()
+                            .wrapping_offset(i.wrapping_add(1) as isize)).modified
+                    } {
+                        dword &= 0x0000ffff;
+                        dword |= (((unsafe {
+                            (*(*dev_spec).shadow_ram
+                                .as_mut_ptr()
+                                .wrapping_offset(i.wrapping_add(1) as isize)).value as i32
+                        }) & 0xffff) << 16i32) as u32;
+                    }
+                    if ret_val != 0 {
+                        break;
+                    }
+                    // If the word is 0x13, then make sure the signature bits
+                    // (15:14) are 11b until the commit has completed.
+                    // This will allow us to write 10b which indicates the
+                    // signature is valid.  We want to do this after the write
+                    // has completed so that we don't mark the segment valid
+                    // while the write is still in progress
+                    if i == E1000_ICH_NVM_SIG_WORD.wrapping_sub(1) {
+                        dword |= E1000_ICH_NVM_SIG_MASK << 16i32;
+                    }
+                    // Convert offset to bytes.
+                    act_offset = i.wrapping_add(new_bank_offset) << 1i32;
+                    usleep_range(100u64, 200u64);
+                    // Write the data to the new bank. Offset in words
+                    act_offset = i.wrapping_add(new_bank_offset);
+                    ret_val = e1000_retry_write_flash_dword_ich8lan(
+                        hw,
+                        act_offset,
+                        dword,
+                    );
+                    if ret_val != 0 {
+                        break;
+                    }
+                    i = i.wrapping_add(2);
+                }
+                // Don't bother writing the segment valid bits if sector
+                // programming failed.
+                if ret_val != 0 {
+                    // Possibly read-only, see e1000e_write_protect_nvm_ich8lan()
+                    e_dbg!(c"Flash commit failed.\n".as_ptr() as *mut u8, hw);
+                } else {
+                    // Finally validate the new segment by setting bit 15:14
+                    // to 10b in word 0x13 , this can be done without an
+                    // erase as well since these bits are 11 to start with
+                    // and we need to change bit 14 to 0b
+                    act_offset = new_bank_offset.wrapping_add(E1000_ICH_NVM_SIG_WORD);
+                    // offset in words but we read dword
+                    act_offset = act_offset.wrapping_sub(1);
+                    ret_val = e1000_read_flash_dword_ich8lan(hw, act_offset, &mut dword);
+                    if ret_val == 0 {
+                        dword &= 0xbfffffff;
+                        ret_val = e1000_retry_write_flash_dword_ich8lan(
+                            hw,
+                            act_offset,
+                            dword,
+                        );
+                        if ret_val == 0 {
+                            // offset in words but we read dword
+                            act_offset = old_bank_offset
+                                .wrapping_add(E1000_ICH_NVM_SIG_WORD)
+                                .wrapping_sub(1);
+                            ret_val = e1000_read_flash_dword_ich8lan(
+                                hw,
+                                act_offset,
+                                &mut dword,
+                            );
+                            if ret_val == 0 {
+                                dword &= 0x00ffffff;
+                                ret_val = e1000_retry_write_flash_dword_ich8lan(
+                                    hw,
+                                    act_offset,
+                                    dword,
+                                );
+                                if ret_val == 0 {
+                                    // Great!  Everything worked, we can now clear the cached entries.
+                                    i = 0;
+                                    while i < (E1000_ICH8_SHADOW_RAM_WORDS as u32) {
+                                        unsafe {
+                                            (*(*dev_spec).shadow_ram
+                                                .as_mut_ptr()
+                                                .wrapping_offset(i as isize)).modified = false;
+                                            (*(*dev_spec).shadow_ram
+                                                .as_mut_ptr()
+                                                .wrapping_offset(i as isize)).value = 65535;
+                                        }
+                                        i = i.wrapping_add(1);
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            unsafe { (*nvm).ops.release.unwrap()(hw) };
+            // Reload the EEPROM, or else modifications will not appear
+            // until after the next adapter reset.
+            if ret_val == 0 {
+                unsafe { (*nvm).ops.reload.unwrap()(hw) };
+                usleep_range(10000u64, 11000u64);
+            }
+        }
+    }
+    if ret_val != 0 {
+        e_dbg__3!(c"NVM update error: %d\n".as_ptr() as *mut u8, ret_val, hw);
+    }
+    ret_val
 }
 
 /// e1000_update_nvm_checksum_ich8lan - Update the checksum for NVM
@@ -27615,150 +28741,164 @@ return *__slate_slot_21;
 /// After a successful commit, the shadow ram is cleared and is ready for
 /// future writes.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_update_nvm_checksum_ich8lan")]
-extern "C" fn e1000_update_nvm_checksum_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut data: u16 = unsafe { core::mem::zeroed() };
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-let mut bank: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u32 = core::ptr::addr_of_mut!(bank) as *mut u32;
-let mut old_bank_offset: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u32 = core::ptr::addr_of_mut!(old_bank_offset) as *mut u32;
-let mut new_bank_offset: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u32 = core::ptr::addr_of_mut!(new_bank_offset) as *mut u32;
-let mut act_offset: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u32 = core::ptr::addr_of_mut!(act_offset) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::mem::zeroed() };
-let mut nvm: *mut e1000_nvm_info = unsafe { core::mem::zeroed() };
-unsafe {
-nvm = core::ptr::addr_of_mut!((*hw).nvm);
-dev_spec = core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan);
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-data = 0;
-*__slate_slot_9 = e1000e_update_nvm_checksum_generic(hw);
-if *__slate_slot_9 == 0 {
-if ((*nvm).r#type as u32) == 4 {
-unsafe { (*nvm).ops.acquire }.unwrap()(hw);
-// We're writing to the opposite bank so if we're on bank 1,
-// write to bank 0 etc.  We also need to erase the segment that
-// is going to be written
-*__slate_slot_9 = e1000_valid_nvm_bank_detect_ich8lan(hw, &mut (*core::ptr::addr_of_mut!(*__slate_slot_10)));
-if *__slate_slot_9 != 0 {
-*__slate_slot_10 = 0;
-}
-'__join_3: {
-if *__slate_slot_10 == 0 {
-*__slate_slot_12 = (*nvm).flash_bank_size;
-*__slate_slot_11 = 0;
-*__slate_slot_9 = e1000_erase_flash_bank_ich8lan(hw, 1u32);
-if *__slate_slot_9 != 0 {
-break '__join_3;
-}
-} else {
-*__slate_slot_11 = (*nvm).flash_bank_size;
-*__slate_slot_12 = 0;
-*__slate_slot_9 = e1000_erase_flash_bank_ich8lan(hw, 0u32);
-if *__slate_slot_9 != 0 {
-break '__join_3;
-}
-}
-*__slate_slot_14 = 0;
-while *__slate_slot_14 < 2048 {
-if (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset(*__slate_slot_14 as isize)).modified {
-data = (*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset(*__slate_slot_14 as isize)).value;
-} else {
-*__slate_slot_9 = e1000_read_flash_word_ich8lan(hw, (*__slate_slot_14).wrapping_add(*__slate_slot_11), &mut (*core::ptr::addr_of_mut!(data)));
-if *__slate_slot_9 != 0 {
-break;
-}
-}
-// If the word is 0x13, then make sure the signature bits
-// (15:14) are 11b until the commit has completed.
-// This will allow us to write 10b which indicates the
-// signature is valid.  We want to do this after the write
-// has completed so that we don't mark the segment valid
-// while the write is still in progress
-if *__slate_slot_14 == 19 {
-data = (((data as i32) as u32) | 49152) as u16;
-}
-// Convert offset to bytes.
-*__slate_slot_13 = (*__slate_slot_14).wrapping_add(*__slate_slot_12) << 1i32;
-usleep_range(100u64, 200u64);
-// Write the bytes to the new bank.
-*__slate_slot_9 = e1000_retry_write_flash_byte_ich8lan(hw, *__slate_slot_13, data as u8);
-if *__slate_slot_9 != 0 {
-break;
-} else {
-usleep_range(100u64, 200u64);
-*__slate_slot_9 = e1000_retry_write_flash_byte_ich8lan(hw, (*__slate_slot_13).wrapping_add(1), ((data as i32) >> 8i32) as u8);
-if *__slate_slot_9 != 0 {
-break;
-} else {
-let __v5: u32 = *__slate_slot_14;
-*__slate_slot_14 = __v5.wrapping_add(1);
-}
-}
-}
-// Don't bother writing the segment valid bits if sector
-// programming failed.
-if *__slate_slot_9 != 0 {
-// Possibly read-only, see e1000e_write_protect_nvm_ich8lan()
-} else {
-// Finally validate the new segment by setting bit 15:14
-// to 10b in word 0x13 , this can be done without an
-// erase as well since these bits are 11 to start with
-// and we need to change bit 14 to 0b
-*__slate_slot_13 = (*__slate_slot_12).wrapping_add(19);
-*__slate_slot_9 = e1000_read_flash_word_ich8lan(hw, *__slate_slot_13, &mut (*core::ptr::addr_of_mut!(data)));
-if *__slate_slot_9 == 0 {
-data = ((data as i32) & 49151) as u16;
-*__slate_slot_9 = e1000_retry_write_flash_byte_ich8lan(hw, (*__slate_slot_13).wrapping_mul(2).wrapping_add(1), ((data as i32) >> 8i32) as u8);
-if *__slate_slot_9 == 0 {
-// And invalidate the previously valid segment by setting
-// its signature word (0x13) high_byte to 0b. This can be
-// done without an erase because flash erase sets all bits
-// to 1's. We can write 1's to 0's without an erase
-*__slate_slot_13 = (*__slate_slot_11).wrapping_add(19).wrapping_mul(2).wrapping_add(1);
-*__slate_slot_9 = e1000_retry_write_flash_byte_ich8lan(hw, *__slate_slot_13, 0u8);
-if *__slate_slot_9 == 0 {
-// Great!  Everything worked, we can now clear the cached entries.
-*__slate_slot_14 = 0;
-while *__slate_slot_14 < 2048 {
-(*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset(*__slate_slot_14 as isize)).modified = false;
-(*((*dev_spec).shadow_ram.as_mut_ptr() as *mut e1000_shadow_ram).wrapping_offset(*__slate_slot_14 as isize)).value = 65535;
-let __v1: u32 = *__slate_slot_14;
-*__slate_slot_14 = __v1.wrapping_add(1);
-}
-}
-}
-}
-}
-}
-unsafe { (*nvm).ops.release }.unwrap()(hw);
-// Reload the EEPROM, or else modifications will not appear
-// until after the next adapter reset.
-if *__slate_slot_9 == 0 {
-unsafe { (*nvm).ops.reload }.unwrap()(hw);
-usleep_range(10000u64, 11000u64);
-}
-}
-}
-if *__slate_slot_9 != 0 {
-}
-return *__slate_slot_9;
-}
+extern "C" fn e1000_update_nvm_checksum_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    let mut act_offset: u32 = 0;
+    let mut new_bank_offset: u32 = 0;
+    let mut old_bank_offset: u32 = 0;
+    let mut bank: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut data: u16 = 0;
+    ret_val = unsafe { e1000e_update_nvm_checksum_generic(hw) };
+    if ret_val == 0 {
+        if (unsafe { (*nvm).r#type }) == e1000_nvm_flash_sw {
+            unsafe { (*nvm).ops.acquire.unwrap()(hw) };
+            // We're writing to the opposite bank so if we're on bank 1,
+            // write to bank 0 etc.  We also need to erase the segment that
+            // is going to be written
+            ret_val = e1000_valid_nvm_bank_detect_ich8lan(hw, &mut bank);
+            if ret_val != 0 {
+                e_dbg!(
+                    c"Could not detect valid bank, assuming bank 0\n".as_ptr()
+                        as *mut u8,
+                    hw
+                );
+                bank = 0;
+            }
+            '__slate_break_0: {
+                if bank == 0 {
+                    new_bank_offset = unsafe { (*nvm).flash_bank_size };
+                    old_bank_offset = 0;
+                    ret_val = e1000_erase_flash_bank_ich8lan(hw, 1u32);
+                    if ret_val != 0 {
+                        break '__slate_break_0;
+                    }
+                } else {
+                    old_bank_offset = unsafe { (*nvm).flash_bank_size };
+                    new_bank_offset = 0;
+                    ret_val = e1000_erase_flash_bank_ich8lan(hw, 0u32);
+                    if ret_val != 0 {
+                        break '__slate_break_0;
+                    }
+                }
+                for i in 0..E1000_ICH8_SHADOW_RAM_WORDS as u32 {
+                    if unsafe {
+                        (*(*dev_spec).shadow_ram
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize)).modified
+                    } {
+                        data = unsafe {
+                            (*(*dev_spec).shadow_ram
+                                .as_mut_ptr()
+                                .wrapping_offset(i as isize)).value
+                        };
+                    } else {
+                        ret_val = e1000_read_flash_word_ich8lan(
+                            hw,
+                            i.wrapping_add(old_bank_offset),
+                            &mut data,
+                        );
+                        if ret_val != 0 {
+                            break;
+                        }
+                    }
+                    // If the word is 0x13, then make sure the signature bits
+                    // (15:14) are 11b until the commit has completed.
+                    // This will allow us to write 10b which indicates the
+                    // signature is valid.  We want to do this after the write
+                    // has completed so that we don't mark the segment valid
+                    // while the write is still in progress
+                    if i == E1000_ICH_NVM_SIG_WORD {
+                        data = ((data as u32) | E1000_ICH_NVM_SIG_MASK) as u16;
+                    }
+                    // Convert offset to bytes.
+                    act_offset = i.wrapping_add(new_bank_offset) << 1i32;
+                    usleep_range(100u64, 200u64);
+                    // Write the bytes to the new bank.
+                    ret_val = e1000_retry_write_flash_byte_ich8lan(
+                        hw,
+                        act_offset,
+                        data as u8,
+                    );
+                    if ret_val != 0 {
+                        break;
+                    }
+                    usleep_range(100u64, 200u64);
+                    ret_val = e1000_retry_write_flash_byte_ich8lan(
+                        hw,
+                        act_offset.wrapping_add(1),
+                        ((data as i32) >> 8i32) as u8,
+                    );
+                    if ret_val != 0 {
+                        break;
+                    }
+                }
+                // Don't bother writing the segment valid bits if sector
+                // programming failed.
+                if ret_val != 0 {
+                    // Possibly read-only, see e1000e_write_protect_nvm_ich8lan()
+                    e_dbg!(c"Flash commit failed.\n".as_ptr() as *mut u8, hw);
+                } else {
+                    // Finally validate the new segment by setting bit 15:14
+                    // to 10b in word 0x13 , this can be done without an
+                    // erase as well since these bits are 11 to start with
+                    // and we need to change bit 14 to 0b
+                    act_offset = new_bank_offset.wrapping_add(E1000_ICH_NVM_SIG_WORD);
+                    ret_val = e1000_read_flash_word_ich8lan(hw, act_offset, &mut data);
+                    if ret_val == 0 {
+                        data = ((data as i32) & 0xbfff) as u16;
+                        ret_val = e1000_retry_write_flash_byte_ich8lan(
+                            hw,
+                            act_offset.wrapping_mul(2).wrapping_add(1),
+                            ((data as i32) >> 8i32) as u8,
+                        );
+                        if ret_val == 0 {
+                            // And invalidate the previously valid segment by setting
+                            // its signature word (0x13) high_byte to 0b. This can be
+                            // done without an erase because flash erase sets all bits
+                            // to 1's. We can write 1's to 0's without an erase
+                            act_offset = old_bank_offset
+                                .wrapping_add(E1000_ICH_NVM_SIG_WORD)
+                                .wrapping_mul(2)
+                                .wrapping_add(1);
+                            ret_val = e1000_retry_write_flash_byte_ich8lan(
+                                hw,
+                                act_offset,
+                                0u8,
+                            );
+                            if ret_val == 0 {
+                                // Great!  Everything worked, we can now clear the cached entries.
+                                for i in 0..E1000_ICH8_SHADOW_RAM_WORDS as u32 {
+                                    unsafe {
+                                        (*(*dev_spec).shadow_ram
+                                            .as_mut_ptr()
+                                            .wrapping_offset(i as isize)).modified = false;
+                                        (*(*dev_spec).shadow_ram
+                                            .as_mut_ptr()
+                                            .wrapping_offset(i as isize)).value = 65535;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+            unsafe { (*nvm).ops.release.unwrap()(hw) };
+            // Reload the EEPROM, or else modifications will not appear
+            // until after the next adapter reset.
+            if ret_val == 0 {
+                unsafe { (*nvm).ops.reload.unwrap()(hw) };
+                usleep_range(10000u64, 11000u64);
+            }
+        }
+    }
+    if ret_val != 0 {
+        e_dbg__3!(c"NVM update error: %d\n".as_ptr() as *mut u8, ret_val, hw);
+    }
+    ret_val
 }
 
 /// e1000_validate_nvm_checksum_ich8lan - Validate EEPROM checksum
@@ -27768,50 +28908,49 @@ return *__slate_slot_9;
 /// If the bit is 0, that the EEPROM had been modified, but the checksum was not
 /// calculated, in which case we need to calculate the checksum and set bit 6.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_validate_nvm_checksum_ich8lan")]
-extern "C" fn e1000_validate_nvm_checksum_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut ret_val: i32 = 0;
-let mut data: u16 = 0;
-let mut word: u16 = 0;
-let mut valid_csum_mask: u16 = 0;
-// Read NVM and check Invalid Image CSUM bit.  If this bit is 0,
-// the checksum needs to be fixed.  This bit is an indication that
-// the NVM was prepared by OEM software and did not calculate
-// the checksum...a likely scenario.
-match (unsafe { (*hw).mac.r#type }) as u32 {
-11..=19 => {
-word = 3;
-valid_csum_mask = 1;
-}
-_ => {
-word = 25;
-valid_csum_mask = 64;
-}
-}
-ret_val = e1000_read_nvm(hw, word, 1u16, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-if (data as i32) & (valid_csum_mask as i32) == 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"NVM Checksum valid bit not set\n".as_ptr() as *const u8) };
-}
-if ((unsafe { (*hw).mac.r#type }) as u32) < 14 {
-data = ((data as i32) | (valid_csum_mask as i32)) as u16;
-ret_val = e1000_write_nvm(hw, word, 1u16, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = e1000e_update_nvm_checksum(hw);
-if ret_val != 0 {
-return ret_val;
-}
-} else {
-if ((unsafe { (*hw).mac.r#type }) as u32) == 14 {
-return 0;
-}
-}
-}
-unsafe { e1000e_validate_nvm_checksum_generic(hw) }
+extern "C" fn e1000_validate_nvm_checksum_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mut ret_val: i32 = 0;
+    let mut data: u16 = 0;
+    let mut word: u16 = 0;
+    let mut valid_csum_mask: u16 = 0;
+    // Read NVM and check Invalid Image CSUM bit.  If this bit is 0,
+    // the checksum needs to be fixed.  This bit is an indication that
+    // the NVM was prepared by OEM software and did not calculate
+    // the checksum...a likely scenario.
+    match unsafe { (*hw).mac.r#type } {
+        e1000_pch_lpt | e1000_pch_spt | e1000_pch_cnp | e1000_pch_tgp | e1000_pch_adp
+            | e1000_pch_mtp | e1000_pch_lnp | e1000_pch_ptp | e1000_pch_nvp => {
+            word = NVM_COMPAT as u16;
+            valid_csum_mask = NVM_COMPAT_VALID_CSUM as u16;
+        }
+        _ => {
+            word = NVM_FUTURE_INIT_WORD1 as u16;
+            valid_csum_mask = NVM_FUTURE_INIT_WORD1_VALID_CSUM as u16;
+        }
+    }
+    ret_val = e1000_read_nvm(hw, word, 1u16, core::ptr::addr_of_mut!(data));
+    if ret_val != 0 {
+        return ret_val;
+    }
+    if (data as i32) & (valid_csum_mask as i32) == 0 {
+        e_dbg!(c"NVM Checksum valid bit not set\n".as_ptr() as *mut u8, hw);
+        if (unsafe { (*hw).mac.r#type }) < e1000_pch_tgp {
+            data = ((data as i32) | (valid_csum_mask as i32)) as u16;
+            ret_val = e1000_write_nvm(hw, word, 1u16, core::ptr::addr_of_mut!(data));
+            if ret_val != 0 {
+                return ret_val;
+            }
+            ret_val = e1000e_update_nvm_checksum(hw);
+            if ret_val != 0 {
+                return ret_val;
+            }
+        } else {
+            if (unsafe { (*hw).mac.r#type }) == e1000_pch_tgp {
+                return 0;
+            }
+        }
+    }
+    unsafe { e1000e_validate_nvm_checksum_generic(hw) }
 }
 
 /// e1000e_write_protect_nvm_ich8lan - Make the NVM read-only
@@ -27823,49 +28962,41 @@ unsafe { e1000e_validate_nvm_checksum_generic(hw) }
 /// still be updated, however any updates to this copy will not stick
 /// across driver reloads.
 #[unsafe(no_mangle)]
-extern "C" fn e1000e_write_protect_nvm_ich8lan(hw: *mut e1000_hw) {
-let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
-let mut pr0: ich8_flash_protected_range = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(pr0) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-}
-let mut hsfsts: ich8_hws_flash_status = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut gfpreg: u32 = 0;
-unsafe { unsafe { (*nvm).ops.acquire }.unwrap()(hw) };
-gfpreg = er32flash!(0i32, hw);
-// Write-protect GbE Sector of NVM
-unsafe {
-pr0.regval = er32flash!(116i32, hw);
-}
-unsafe {
-let __t0 = gfpreg & 8191;
-pr0.range.__slate_bits_0.__set_base(__t0);
-}
-unsafe {
-let __t1 = gfpreg >> 16i32 & 8191;
-pr0.range.__slate_bits_0.__set_limit(__t1);
-}
-unsafe {
-pr0.range.__slate_bits_0.__set_wpe(1u32);
-}
-ew32flash!(116i32, unsafe { pr0.regval }, hw);
-// Lock down a subset of GbE Flash Control Registers, e.g.
-// PR0 to prevent the write-protection from being lifted.
-// Once FLOCKDN is set, the registers protected by it cannot
-// be written until FLOCKDN is cleared by a hardware reset.
-unsafe {
-hsfsts.regval = er16flash!(4i32, hw);
-}
-unsafe {
-hsfsts.hsf_status.__slate_bits_0.__set_flockdn(1u16);
-}
-ew32flash__2!(4i32, unsafe { hsfsts.regval }, hw);
-unsafe { unsafe { (*nvm).ops.release }.unwrap()(hw) };
+extern "C" fn e1000e_write_protect_nvm_ich8lan(mut hw: *mut e1000_hw) {
+    let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
+    let mut pr0: ich8_flash_protected_range = ich8_flash_protected_range::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(pr0) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize) };
+    }
+    let mut hsfsts: ich8_hws_flash_status = ich8_hws_flash_status::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut gfpreg: u32 = 0;
+    unsafe { (*nvm).ops.acquire.unwrap()(hw) };
+    gfpreg = er32flash!(ICH_FLASH_GFPREG, hw);
+    // Write-protect GbE Sector of NVM
+    pr0.regval = er32flash!(ICH_FLASH_PR0, hw);
+    let __t0 = gfpreg & (FLASH_GFPREG_BASE_MASK as u32);
+    unsafe { pr0.range.__slate_bits_0.__set_base(__t0) };
+    let __t1 = gfpreg >> 16i32 & (FLASH_GFPREG_BASE_MASK as u32);
+    unsafe { pr0.range.__slate_bits_0.__set_limit(__t1) };
+    unsafe { pr0.range.__slate_bits_0.__set_wpe(1u32) };
+    unsafe {
+        ew32flash!(ICH_FLASH_PR0, pr0.regval, hw);
+    }
+    // Lock down a subset of GbE Flash Control Registers, e.g.
+    // PR0 to prevent the write-protection from being lifted.
+    // Once FLOCKDN is set, the registers protected by it cannot
+    // be written until FLOCKDN is cleared by a hardware reset.
+    hsfsts.regval = er16flash!(ICH_FLASH_HSFSTS, hw);
+    unsafe { hsfsts.hsf_status.__slate_bits_0.__set_flockdn(1u16) };
+    unsafe {
+        ew32flash__2!(ICH_FLASH_HSFSTS, hsfsts.regval, hw);
+    }
+    unsafe { (*nvm).ops.release.unwrap()(hw) };
 }
 
 /// e1000_write_flash_data_ich8lan - Writes bytes to the NVM
@@ -27875,101 +29006,108 @@ unsafe { unsafe { (*nvm).ops.release }.unwrap()(hw) };
 /// @data: The byte(s) to write to the NVM.
 ///
 /// Writes one/two bytes to the NVM using the flash access registers.
-fn e1000_write_flash_data_ich8lan(hw: *mut e1000_hw, offset: u32, size: u8, data: u16) -> i32 {
-let mut hsfsts: ich8_hws_flash_status = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut hsflctl: ich8_hws_flash_ctrl = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut flash_linear_addr: u32 = 0;
-let mut flash_data: u32 = 0;
-let mut ret_val: i32 = 0;
-let mut count: u8 = 0;
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-if (size as i32) != 4 || offset > 16777215 {
-return 1i32.wrapping_neg();
-}
-} else {
-if (size as i32) < 1 || (size as i32) > 2 || offset > 16777215 {
-return 1i32.wrapping_neg();
-}
-}
-flash_linear_addr = (16777215 & offset).wrapping_add(unsafe { (*hw).nvm.flash_base_addr });
-loop {
-udelay(1u64);
-// Steps
-ret_val = e1000_flash_cycle_init_ich8lan(hw);
-if ret_val != 0 {
-break;
-}
-// In SPT, This register is in Lan memory space, not
-// flash.  Therefore, only 32 bit access is supported
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-unsafe {
-hsflctl.regval = (er32flash!(4i32, hw) >> 16i32) as u16;
-}
-} else {
-unsafe {
-hsflctl.regval = er16flash!(6i32, hw);
-}
-}
-// 0b/1b corresponds to 1 or 2 byte size, respectively.
-unsafe {
-let __t0 = (size as i32).wrapping_sub(1) as u16;
-hsflctl.hsf_ctrl.__slate_bits_0.__set_fldbcount(__t0);
-}
-unsafe {
-hsflctl.hsf_ctrl.__slate_bits_0.__set_flcycle(2u16);
-}
-// In SPT, This register is in Lan memory space,
-// not flash.  Therefore, only 32 bit access is
-// supported
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-ew32flash__2!(4i32, ((unsafe { hsflctl.regval }) as i32) << 16i32, hw);
-} else {
-ew16flash!(6i32, unsafe { hsflctl.regval }, hw);
-}
-ew32flash!(8i32, flash_linear_addr, hw);
-if (size as i32) == 1 {
-flash_data = (data as u32) & 255;
-} else {
-flash_data = data as u32;
-}
-ew32flash!(16i32, flash_data, hw);
-// check if FCERR is set to 1 , if set to 1, clear it
-// and try the whole sequence a few more times else done
-ret_val = e1000_flash_cycle_ich8lan(hw, 10000000u32);
-if ret_val == 0 {
-break;
-}
-// If we're here, then things are most likely
-// completely hosed, but if the error condition
-// is detected, it won't hurt to give it another
-// try...ICH_FLASH_CYCLE_REPEAT_COUNT times.
-unsafe {
-hsfsts.regval = er16flash!(4i32, hw);
-}
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() }) as i32) == 0 {
-// Repeat for some time before giving up.
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() }) as i32) == 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Timeout error - flash cycle did not complete.\n".as_ptr() as *const u8) };
-}
-break;
-}
-}
-let __v1: u8 = count;
-count = (__v1 as i32).wrapping_add(1) as u8;
-if (__v1 as i32) >= 10 {
-break;
-}
-}
-ret_val
+fn e1000_write_flash_data_ich8lan(
+    mut hw: *mut e1000_hw,
+    offset: u32,
+    size: u8,
+    data: u16,
+) -> i32 {
+    let mut hsfsts: ich8_hws_flash_status = ich8_hws_flash_status::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut hsflctl: ich8_hws_flash_ctrl = ich8_hws_flash_ctrl::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut flash_linear_addr: u32 = 0;
+    let mut flash_data: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut count: u8 = 0;
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+        if (size as i32) != 4 || offset > (ICH_FLASH_LINEAR_ADDR_MASK as u32) {
+            return E1000_ERR_NVM.wrapping_neg();
+        }
+    } else {
+        if (size as i32) < 1 || (size as i32) > 2
+            || offset > (ICH_FLASH_LINEAR_ADDR_MASK as u32) {
+            return E1000_ERR_NVM.wrapping_neg();
+        }
+    }
+    flash_linear_addr = ((ICH_FLASH_LINEAR_ADDR_MASK as u32) & offset)
+        .wrapping_add(unsafe { (*hw).nvm.flash_base_addr });
+    loop {
+        udelay(1u64);
+        // Steps
+        ret_val = e1000_flash_cycle_init_ich8lan(hw);
+        if ret_val != 0 {
+            break;
+        }
+        // In SPT, This register is in Lan memory space, not
+        // flash.  Therefore, only 32 bit access is supported
+        if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+            hsflctl.regval = (er32flash!(ICH_FLASH_HSFSTS, hw) >> 16i32) as u16;
+        } else {
+            hsflctl.regval = er16flash!(ICH_FLASH_HSFCTL, hw);
+        }
+        // 0b/1b corresponds to 1 or 2 byte size, respectively.
+        let __t0 = (size as i32).wrapping_sub(1) as u16;
+        unsafe { hsflctl.hsf_ctrl.__slate_bits_0.__set_fldbcount(__t0) };
+        let __t1 = ICH_CYCLE_WRITE as u16;
+        unsafe { hsflctl.hsf_ctrl.__slate_bits_0.__set_flcycle(__t1) };
+        // In SPT, This register is in Lan memory space,
+        // not flash.  Therefore, only 32 bit access is
+        // supported
+        if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+            ew32flash__2!(
+                ICH_FLASH_HSFSTS,
+                (unsafe { hsflctl.regval as i32 }) << 16i32,
+                hw
+            );
+        } else {
+            unsafe {
+                ew16flash!(ICH_FLASH_HSFCTL, hsflctl.regval, hw);
+            }
+        }
+        ew32flash!(ICH_FLASH_FADDR, flash_linear_addr, hw);
+        if (size as i32) == 1 {
+            flash_data = (data as u32) & 0x00ff;
+        } else {
+            flash_data = data as u32;
+        }
+        ew32flash!(ICH_FLASH_FDATA0, flash_data, hw);
+        // check if FCERR is set to 1 , if set to 1, clear it
+        // and try the whole sequence a few more times else done
+        ret_val = e1000_flash_cycle_ich8lan(hw, ICH_FLASH_WRITE_COMMAND_TIMEOUT as u32);
+        if ret_val == 0 {
+            break;
+        }
+        // If we're here, then things are most likely
+        // completely hosed, but if the error condition
+        // is detected, it won't hurt to give it another
+        // try...ICH_FLASH_CYCLE_REPEAT_COUNT times.
+        hsfsts.regval = er16flash!(ICH_FLASH_HSFSTS, hw);
+        if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() as i32 }) == 0 {
+            // Repeat for some time before giving up.
+            if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() as i32 })
+                == 0 {
+                e_dbg!(
+                    c"Timeout error - flash cycle did not complete.\n".as_ptr()
+                        as *mut u8,
+                    hw
+                );
+                break;
+            }
+        }
+        let __v1: u8 = count;
+        count = (__v1 as i32).wrapping_add(1) as u8;
+        if (__v1 as i32) >= ICH_FLASH_CYCLE_REPEAT_COUNT {
+            break;
+        }
+    }
+    ret_val
 }
 
 /// e1000_write_flash_data32_ich8lan - Writes 4 bytes to the NVM
@@ -27978,90 +29116,95 @@ ret_val
 /// @data: The 4 bytes to write to the NVM.
 ///
 /// Writes one/two/four bytes to the NVM using the flash access registers.
-fn e1000_write_flash_data32_ich8lan(hw: *mut e1000_hw, offset: u32, data: u32) -> i32 {
-let mut hsfsts: ich8_hws_flash_status = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut hsflctl: ich8_hws_flash_ctrl = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut flash_linear_addr: u32 = 0;
-let mut ret_val: i32 = 0;
-let mut count: u8 = 0;
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-if offset > 16777215 {
-return 1i32.wrapping_neg();
-}
-}
-flash_linear_addr = (16777215 & offset).wrapping_add(unsafe { (*hw).nvm.flash_base_addr });
-loop {
-udelay(1u64);
-// Steps
-ret_val = e1000_flash_cycle_init_ich8lan(hw);
-if ret_val != 0 {
-break;
-}
-// In SPT, This register is in Lan memory space, not
-// flash.  Therefore, only 32 bit access is supported
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-unsafe {
-hsflctl.regval = (er32flash!(4i32, hw) >> 16i32) as u16;
-}
-} else {
-unsafe {
-hsflctl.regval = er16flash!(6i32, hw);
-}
-}
-unsafe {
-let __t0 = (core::mem::size_of::<u32>() as u64).wrapping_sub(1) as u16;
-hsflctl.hsf_ctrl.__slate_bits_0.__set_fldbcount(__t0);
-}
-unsafe {
-hsflctl.hsf_ctrl.__slate_bits_0.__set_flcycle(2u16);
-}
-// In SPT, This register is in Lan memory space,
-// not flash.  Therefore, only 32 bit access is
-// supported
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-ew32flash__2!(4i32, ((unsafe { hsflctl.regval }) as i32) << 16i32, hw);
-} else {
-ew16flash!(6i32, unsafe { hsflctl.regval }, hw);
-}
-ew32flash!(8i32, flash_linear_addr, hw);
-ew32flash!(16i32, data, hw);
-// check if FCERR is set to 1 , if set to 1, clear it
-// and try the whole sequence a few more times else done
-ret_val = e1000_flash_cycle_ich8lan(hw, 10000000u32);
-if ret_val == 0 {
-break;
-}
-// If we're here, then things are most likely
-// completely hosed, but if the error condition
-// is detected, it won't hurt to give it another
-// try...ICH_FLASH_CYCLE_REPEAT_COUNT times.
-unsafe {
-hsfsts.regval = er16flash!(4i32, hw);
-}
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() }) as i32) == 0 {
-// Repeat for some time before giving up.
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() }) as i32) == 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Timeout error - flash cycle did not complete.\n".as_ptr() as *const u8) };
-}
-break;
-}
-}
-let __v1: u8 = count;
-count = (__v1 as i32).wrapping_add(1) as u8;
-if (__v1 as i32) >= 10 {
-break;
-}
-}
-ret_val
+fn e1000_write_flash_data32_ich8lan(
+    mut hw: *mut e1000_hw,
+    offset: u32,
+    data: u32,
+) -> i32 {
+    let mut hsfsts: ich8_hws_flash_status = ich8_hws_flash_status::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut hsflctl: ich8_hws_flash_ctrl = ich8_hws_flash_ctrl::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut flash_linear_addr: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut count: u8 = 0;
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+        if offset > (ICH_FLASH_LINEAR_ADDR_MASK as u32) {
+            return E1000_ERR_NVM.wrapping_neg();
+        }
+    }
+    flash_linear_addr = ((ICH_FLASH_LINEAR_ADDR_MASK as u32) & offset)
+        .wrapping_add(unsafe { (*hw).nvm.flash_base_addr });
+    loop {
+        udelay(1u64);
+        // Steps
+        ret_val = e1000_flash_cycle_init_ich8lan(hw);
+        if ret_val != 0 {
+            break;
+        }
+        // In SPT, This register is in Lan memory space, not
+        // flash.  Therefore, only 32 bit access is supported
+        if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+            hsflctl.regval = (er32flash!(ICH_FLASH_HSFSTS, hw) >> 16i32) as u16;
+        } else {
+            hsflctl.regval = er16flash!(ICH_FLASH_HSFCTL, hw);
+        }
+        let __t0 = (core::mem::size_of::<u32>() as u64).wrapping_sub(1) as u16;
+        unsafe { hsflctl.hsf_ctrl.__slate_bits_0.__set_fldbcount(__t0) };
+        let __t1 = ICH_CYCLE_WRITE as u16;
+        unsafe { hsflctl.hsf_ctrl.__slate_bits_0.__set_flcycle(__t1) };
+        // In SPT, This register is in Lan memory space,
+        // not flash.  Therefore, only 32 bit access is
+        // supported
+        if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+            ew32flash__2!(
+                ICH_FLASH_HSFSTS,
+                (unsafe { hsflctl.regval as i32 }) << 16i32,
+                hw
+            );
+        } else {
+            unsafe {
+                ew16flash!(ICH_FLASH_HSFCTL, hsflctl.regval, hw);
+            }
+        }
+        ew32flash!(ICH_FLASH_FADDR, flash_linear_addr, hw);
+        ew32flash!(ICH_FLASH_FDATA0, data, hw);
+        // check if FCERR is set to 1 , if set to 1, clear it
+        // and try the whole sequence a few more times else done
+        ret_val = e1000_flash_cycle_ich8lan(hw, ICH_FLASH_WRITE_COMMAND_TIMEOUT as u32);
+        if ret_val == 0 {
+            break;
+        }
+        // If we're here, then things are most likely
+        // completely hosed, but if the error condition
+        // is detected, it won't hurt to give it another
+        // try...ICH_FLASH_CYCLE_REPEAT_COUNT times.
+        hsfsts.regval = er16flash!(ICH_FLASH_HSFSTS, hw);
+        if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() as i32 }) == 0 {
+            // Repeat for some time before giving up.
+            if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() as i32 })
+                == 0 {
+                e_dbg!(
+                    c"Timeout error - flash cycle did not complete.\n".as_ptr()
+                        as *mut u8,
+                    hw
+                );
+                break;
+            }
+        }
+        let __v1: u8 = count;
+        count = (__v1 as i32).wrapping_add(1) as u8;
+        if (__v1 as i32) >= ICH_FLASH_CYCLE_REPEAT_COUNT {
+            break;
+        }
+    }
+    ret_val
 }
 
 /// e1000_write_flash_byte_ich8lan - Write a single byte to NVM
@@ -28071,8 +29214,8 @@ ret_val
 ///
 /// Writes a single byte to the NVM using the flash access registers.
 fn e1000_write_flash_byte_ich8lan(hw: *mut e1000_hw, offset: u32, data: u8) -> i32 {
-let word: u16 = data as u16;
-e1000_write_flash_data_ich8lan(hw, offset, 1u8, word)
+    let word: u16 = data as u16;
+    e1000_write_flash_data_ich8lan(hw, offset, 1u8, word)
 }
 
 /// e1000_retry_write_flash_dword_ich8lan - Writes a dword to NVM
@@ -28082,30 +29225,38 @@ e1000_write_flash_data_ich8lan(hw, offset, 1u8, word)
 ///
 /// Writes a single dword to the NVM using the flash access registers.
 /// Goes through a retry algorithm before giving up.
-fn e1000_retry_write_flash_dword_ich8lan(hw: *mut e1000_hw, mut offset: u32, dword: u32) -> i32 {
-let mut ret_val: i32 = 0;
-let mut program_retries: u16 = 0;
-// Must convert word offset into bytes.
-offset <<= 1i32;
-ret_val = e1000_write_flash_data32_ich8lan(hw, offset, dword);
-if ret_val == 0 {
-return ret_val;
-}
-while (program_retries as i32) < 100 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Retrying Byte %8.8X at offset %u\n".as_ptr() as *const u8, dword, offset) };
-}
-usleep_range(100u64, 200u64);
-ret_val = e1000_write_flash_data32_ich8lan(hw, offset, dword);
-if ret_val == 0 {
-break;
-}
-program_retries = (program_retries as i32).wrapping_add(1) as u16;
-}
-if (program_retries as i32) == 100 {
-return 1i32.wrapping_neg();
-}
-0
+fn e1000_retry_write_flash_dword_ich8lan(
+    mut hw: *mut e1000_hw,
+    mut offset: u32,
+    dword: u32,
+) -> i32 {
+    let mut ret_val: i32 = 0;
+    let mut program_retries: u16 = 0;
+    // Must convert word offset into bytes.
+    offset <<= 1i32;
+    ret_val = e1000_write_flash_data32_ich8lan(hw, offset, dword);
+    if ret_val == 0 {
+        return ret_val;
+    }
+    program_retries = 0;
+    while (program_retries as i32) < 100 {
+        e_dbg__5!(
+            c"Retrying Byte %8.8X at offset %u\n".as_ptr() as *mut u8,
+            dword,
+            offset,
+            hw
+        );
+        usleep_range(100u64, 200u64);
+        ret_val = e1000_write_flash_data32_ich8lan(hw, offset, dword);
+        if ret_val == 0 {
+            break;
+        }
+        program_retries = (program_retries as i32).wrapping_add(1) as u16;
+    }
+    if (program_retries as i32) == 100 {
+        return E1000_ERR_NVM.wrapping_neg();
+    }
+    0
 }
 
 /// e1000_retry_write_flash_byte_ich8lan - Writes a single byte to NVM
@@ -28115,27 +29266,36 @@ return 1i32.wrapping_neg();
 ///
 /// Writes a single byte to the NVM using the flash access registers.
 /// Goes through a retry algorithm before giving up.
-fn e1000_retry_write_flash_byte_ich8lan(hw: *mut e1000_hw, offset: u32, byte: u8) -> i32 {
-let mut ret_val: i32 = e1000_write_flash_byte_ich8lan(hw, offset, byte);
-let mut program_retries: u16 = 0;
-if ret_val == 0 {
-return ret_val;
-}
-while (program_retries as i32) < 100 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Retrying Byte %2.2X at offset %u\n".as_ptr() as *const u8, byte as i32, offset) };
-}
-usleep_range(100u64, 200u64);
-ret_val = e1000_write_flash_byte_ich8lan(hw, offset, byte);
-if ret_val == 0 {
-break;
-}
-program_retries = (program_retries as i32).wrapping_add(1) as u16;
-}
-if (program_retries as i32) == 100 {
-return 1i32.wrapping_neg();
-}
-0
+fn e1000_retry_write_flash_byte_ich8lan(
+    mut hw: *mut e1000_hw,
+    offset: u32,
+    byte: u8,
+) -> i32 {
+    let mut ret_val: i32 = 0;
+    let mut program_retries: u16 = 0;
+    ret_val = e1000_write_flash_byte_ich8lan(hw, offset, byte);
+    if ret_val == 0 {
+        return ret_val;
+    }
+    program_retries = 0;
+    while (program_retries as i32) < 100 {
+        e_dbg__5!(
+            c"Retrying Byte %2.2X at offset %u\n".as_ptr() as *mut u8,
+            byte as i32,
+            offset,
+            hw
+        );
+        usleep_range(100u64, 200u64);
+        ret_val = e1000_write_flash_byte_ich8lan(hw, offset, byte);
+        if ret_val == 0 {
+            break;
+        }
+        program_retries = (program_retries as i32).wrapping_add(1) as u16;
+    }
+    if (program_retries as i32) == 100 {
+        return E1000_ERR_NVM.wrapping_neg();
+    }
+    0
 }
 
 /// e1000_erase_flash_bank_ich8lan - Erase a bank (4k) from NVM
@@ -28144,123 +29304,124 @@ return 1i32.wrapping_neg();
 ///
 /// Erases the bank specified. Each bank is a 4k block. Banks are 0 based.
 /// bank N is 4096 * N + flash_reg_addr.
-fn e1000_erase_flash_bank_ich8lan(hw: *mut e1000_hw, bank: u32) -> i32 {
-let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
-let mut hsfsts: ich8_hws_flash_status = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut hsflctl: ich8_hws_flash_ctrl = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-}
-let mut flash_linear_addr: u32 = 0;
-// bank size is in 16bit words - adjust to bytes
-let flash_bank_size: u32 = unsafe { (*nvm).flash_bank_size }.wrapping_mul(2);
-let mut ret_val: i32 = 0;
-let mut count: i32 = 0;
-let mut iteration: i32 = 0;
-let mut sector_size: i32 = 0;
-unsafe {
-hsfsts.regval = er16flash!(4i32, hw);
-}
-// Determine HW Sector size: Read BERASE bits of hw flash status
-// register
-// 00: The Hw sector is 256 bytes, hence we need to erase 16
-//     consecutive sectors.  The start index for the nth Hw sector
-//     can be calculated as = bank * 4096 + n * 256
-// 01: The Hw sector is 4K bytes, hence we need to erase 1 sector.
-//     The start index for the nth Hw sector can be calculated
-//     as = bank * 4096
-// 10: The Hw sector is 8K bytes, nth sector = bank * 8192
-//     (ich9 only, otherwise error condition)
-// 11: The Hw sector is 64K bytes, nth sector = bank * 65536
-match (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_berasesz() }) as i32 {
-0 => {
-sector_size = 256; // Hw sector size 256
-iteration = (flash_bank_size / 256) as i32;
-}
-1 => {
-sector_size = 4096;
-iteration = 1;
-}
-2 => {
-sector_size = 8192;
-iteration = 1;
-}
-3 => {
-sector_size = 65536;
-iteration = 1;
-}
-_ => {
-return 1i32.wrapping_neg();
-}
-}
-// Start with the base address, then add the sector offset.
-flash_linear_addr = unsafe { (*hw).nvm.flash_base_addr };
-flash_linear_addr = flash_linear_addr.wrapping_add(if bank != 0 { flash_bank_size } else { 0 });
-for j in 0..iteration {
-'__slate_break_5: loop {
-'__slate_continue_5: {
-let timeout: u32 = 10000000;
-// Steps
-ret_val = e1000_flash_cycle_init_ich8lan(hw);
-if ret_val != 0 {
-return ret_val;
-}
-// Write a value 11 (block Erase) in Flash
-// Cycle field in hw flash control
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-unsafe {
-hsflctl.regval = (er32flash!(4i32, hw) >> 16i32) as u16;
-}
-} else {
-unsafe {
-hsflctl.regval = er16flash!(6i32, hw);
-}
-}
-unsafe {
-hsflctl.hsf_ctrl.__slate_bits_0.__set_flcycle(3u16);
-}
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 12 {
-ew32flash__2!(4i32, ((unsafe { hsflctl.regval }) as i32) << 16i32, hw);
-} else {
-ew16flash!(6i32, unsafe { hsflctl.regval }, hw);
-}
-// Write the last 24 bits of an index within the
-// block into Flash Linear address field in Flash
-// Address.
-flash_linear_addr = flash_linear_addr.wrapping_add(j.wrapping_mul(sector_size) as u32);
-ew32flash!(8i32, flash_linear_addr, hw);
-ret_val = e1000_flash_cycle_ich8lan(hw, timeout);
-if ret_val == 0 {
-break '__slate_break_5;
-}
-// Check if FCERR is set to 1.  If 1,
-// clear it and try the whole sequence
-// a few more times else Done
-unsafe {
-hsfsts.regval = er16flash!(4i32, hw);
-}
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() }) as i32) != 0 {
-break '__slate_continue_5;
-} else {
-if ((unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcdone() }) as i32) == 0 {
-return ret_val;
-}
-}
-// repeat for some time before giving up
-}
-let __v7: i32 = count.wrapping_add(1);
-count = __v7;
-if __v7 >= 10 {
-break;
-}
-}
-}
-0
+fn e1000_erase_flash_bank_ich8lan(mut hw: *mut e1000_hw, bank: u32) -> i32 {
+    let nvm: *mut e1000_nvm_info = unsafe { core::ptr::addr_of_mut!((*hw).nvm) };
+    let mut hsfsts: ich8_hws_flash_status = ich8_hws_flash_status::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsfsts) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut hsflctl: ich8_hws_flash_ctrl = ich8_hws_flash_ctrl::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(hsflctl) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize) };
+    }
+    let mut flash_linear_addr: u32 = 0;
+    // bank size is in 16bit words - adjust to bytes
+    let flash_bank_size: u32 = unsafe { (*nvm).flash_bank_size.wrapping_mul(2) };
+    let mut ret_val: i32 = 0;
+    let mut count: i32 = 0;
+    let mut iteration: i32 = 0;
+    let mut sector_size: i32 = 0;
+    hsfsts.regval = er16flash!(ICH_FLASH_HSFSTS, hw);
+    // Determine HW Sector size: Read BERASE bits of hw flash status
+    // register
+    // 00: The Hw sector is 256 bytes, hence we need to erase 16
+    //     consecutive sectors.  The start index for the nth Hw sector
+    //     can be calculated as = bank * 4096 + n * 256
+    // 01: The Hw sector is 4K bytes, hence we need to erase 1 sector.
+    //     The start index for the nth Hw sector can be calculated
+    //     as = bank * 4096
+    // 10: The Hw sector is 8K bytes, nth sector = bank * 8192
+    //     (ich9 only, otherwise error condition)
+    // 11: The Hw sector is 64K bytes, nth sector = bank * 65536
+    match unsafe { hsfsts.hsf_status.__slate_bits_0.__get_berasesz() as i32 } {
+        0 => {
+            sector_size = ICH_FLASH_SEG_SIZE_256; // Hw sector size 256
+            iteration = (flash_bank_size / (ICH_FLASH_SEG_SIZE_256 as u32)) as i32;
+        }
+        1 => {
+            sector_size = ICH_FLASH_SEG_SIZE_4K;
+            iteration = 1;
+        }
+        2 => {
+            sector_size = ICH_FLASH_SEG_SIZE_8K;
+            iteration = 1;
+        }
+        3 => {
+            sector_size = ICH_FLASH_SEG_SIZE_64K;
+            iteration = 1;
+        }
+        _ => {
+            return E1000_ERR_NVM.wrapping_neg();
+        }
+    }
+    // Start with the base address, then add the sector offset.
+    flash_linear_addr = unsafe { (*hw).nvm.flash_base_addr };
+    flash_linear_addr = flash_linear_addr
+        .wrapping_add(if bank != 0 { flash_bank_size } else { 0 });
+    for j in 0..iteration {
+        '__slate_break_1: loop {
+            '__slate_continue_1: {
+                let timeout: u32 = ICH_FLASH_ERASE_COMMAND_TIMEOUT as u32;
+                // Steps
+                ret_val = e1000_flash_cycle_init_ich8lan(hw);
+                if ret_val != 0 {
+                    return ret_val;
+                }
+                // Write a value 11 (block Erase) in Flash
+                // Cycle field in hw flash control
+                if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+                    hsflctl.regval = (er32flash!(ICH_FLASH_HSFSTS, hw) >> 16i32) as u16;
+                } else {
+                    hsflctl.regval = er16flash!(ICH_FLASH_HSFCTL, hw);
+                }
+                let __t0 = ICH_CYCLE_ERASE as u16;
+                unsafe { hsflctl.hsf_ctrl.__slate_bits_0.__set_flcycle(__t0) };
+                if (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+                    ew32flash__2!(
+                        ICH_FLASH_HSFSTS,
+                        (unsafe { hsflctl.regval as i32 }) << 16i32,
+                        hw
+                    );
+                } else {
+                    unsafe {
+                        ew16flash!(ICH_FLASH_HSFCTL, hsflctl.regval, hw);
+                    }
+                }
+                // Write the last 24 bits of an index within the
+                // block into Flash Linear address field in Flash
+                // Address.
+                flash_linear_addr = flash_linear_addr
+                    .wrapping_add(j.wrapping_mul(sector_size) as u32);
+                ew32flash!(ICH_FLASH_FADDR, flash_linear_addr, hw);
+                ret_val = e1000_flash_cycle_ich8lan(hw, timeout);
+                if ret_val == 0 {
+                    break '__slate_break_1;
+                }
+                // Check if FCERR is set to 1.  If 1,
+                // clear it and try the whole sequence
+                // a few more times else Done
+                hsfsts.regval = er16flash!(ICH_FLASH_HSFSTS, hw);
+                if (unsafe { hsfsts.hsf_status.__slate_bits_0.__get_flcerr() as i32 })
+                    != 0 {
+                    break '__slate_continue_1;
+                } else {
+                    if (unsafe {
+                        hsfsts.hsf_status.__slate_bits_0.__get_flcdone() as i32
+                    }) == 0 {
+                        return ret_val;
+                    }
+                } // repeat for some time before giving up
+            }
+            let __v2: i32 = count.wrapping_add(1);
+            count = __v2;
+            if __v2 >= ICH_FLASH_CYCLE_REPEAT_COUNT {
+                break;
+            }
+        }
+    }
+    0
 }
 
 /// e1000_valid_led_default_ich8lan - Set the default LED settings
@@ -28271,20 +29432,23 @@ break;
 /// settings is all 0's or F's, set the LED default to a valid LED default
 /// setting.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_valid_led_default_ich8lan")]
-extern "C" fn e1000_valid_led_default_ich8lan(hw: *mut e1000_hw, data: *mut u16) -> i32 {
-let ret_val: i32 = e1000_read_nvm(hw, 4u16, 1u16, data);
-if ret_val != 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"NVM Read Error\n".as_ptr() as *const u8) };
-}
-return ret_val;
-}
-if ((unsafe { *data }) as i32) == 0 || ((unsafe { *data }) as i32) == 65535 {
-unsafe {
-*data = 6529u16;
-}
-}
-0
+extern "C" fn e1000_valid_led_default_ich8lan(
+    mut hw: *mut e1000_hw,
+    data: *mut u16,
+) -> i32 {
+    let mut ret_val: i32 = 0;
+    ret_val = e1000_read_nvm(hw, NVM_ID_LED_SETTINGS as u16, 1u16, data);
+    if ret_val != 0 {
+        e_dbg!(c"NVM Read Error\n".as_ptr() as *mut u8, hw);
+        return ret_val;
+    }
+    if (unsafe { *data as i32 }) == ID_LED_RESERVED_0000
+        || (unsafe { *data as i32 }) == ID_LED_RESERVED_FFFF {
+        unsafe {
+            *data = ID_LED_DEFAULT_ICH8LAN as u16;
+        }
+    }
+    0
 }
 
 /// e1000_id_led_init_pchlan - store LED configurations
@@ -28299,85 +29463,77 @@ unsafe {
 /// use "link_up" mode.  The LEDs will still ID on request if there is no
 /// link based on logic in e1000_led_[on|off]_pchlan().
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_id_led_init_pchlan")]
-extern "C" fn e1000_id_led_init_pchlan(hw: *mut e1000_hw) -> i32 {
-let mac: *mut e1000_mac_info = unsafe { core::ptr::addr_of_mut!((*hw).mac) };
-let mut ret_val: i32 = 0;
-let ledctl_on: u32 = 2;
-let ledctl_off: u32 = 10u32;
-let mut data: u16 = 0;
-let mut i: u16 = 0;
-let mut temp: u16 = 0;
-let mut shift: u16 = 0;
-// Get default ID LED modes
-ret_val = unsafe { unsafe { (*hw).nvm.ops.valid_led_default }.unwrap()(hw, core::ptr::addr_of_mut!(data)) };
-if ret_val != 0 {
-return ret_val;
-}
-unsafe {
-(*mac).ledctl_default = __er32(hw, 3584u64);
-}
-unsafe {
-(*mac).ledctl_mode1 = (*mac).ledctl_default;
-}
-unsafe {
-(*mac).ledctl_mode2 = (*mac).ledctl_default;
-}
-while (i as i32) < 4 {
-temp = ((data as i32) >> ((i as i32) << 2i32) & 15) as u16;
-shift = (i as i32).wrapping_mul(5) as u16;
-'__slate_break_6: {
-match temp as i32 {
-4..=6 => {
-let __v2: u32 = (unsafe { (*mac).ledctl_mode1 }) & (!(31i32 << (shift as i32)) as u32);
-unsafe {
-(*mac).ledctl_mode1 = __v2;
-}
-unsafe {
-(*mac).ledctl_mode1 = (*mac).ledctl_mode1 | ledctl_on << (shift as i32);
-}
-}
-7..=9 => {
-let __v9: u32 = (unsafe { (*mac).ledctl_mode1 }) & (!(31i32 << (shift as i32)) as u32);
-unsafe {
-(*mac).ledctl_mode1 = __v9;
-}
-unsafe {
-(*mac).ledctl_mode1 = (*mac).ledctl_mode1 | ledctl_off << (shift as i32);
-}
-}
-_ => {
-break '__slate_break_6; // Do nothing
-}
-}
-}
-'__slate_break_19: {
-match temp as i32 {
-2 | 5 | 8 => {
-let __v15: u32 = (unsafe { (*mac).ledctl_mode2 }) & (!(31i32 << (shift as i32)) as u32);
-unsafe {
-(*mac).ledctl_mode2 = __v15;
-}
-unsafe {
-(*mac).ledctl_mode2 = (*mac).ledctl_mode2 | ledctl_on << (shift as i32);
-}
-}
-3 | 6 | 9 => {
-let __v22: u32 = (unsafe { (*mac).ledctl_mode2 }) & (!(31i32 << (shift as i32)) as u32);
-unsafe {
-(*mac).ledctl_mode2 = __v22;
-}
-unsafe {
-(*mac).ledctl_mode2 = (*mac).ledctl_mode2 | ledctl_off << (shift as i32);
-}
-}
-_ => {
-break '__slate_break_19; // Do nothing
-}
-}
-}
-i = (i as i32).wrapping_add(1) as u16;
-}
-0
+extern "C" fn e1000_id_led_init_pchlan(mut hw: *mut e1000_hw) -> i32 {
+    let mac: *mut e1000_mac_info = unsafe { core::ptr::addr_of_mut!((*hw).mac) };
+    let mut ret_val: i32 = 0;
+    let ledctl_on: u32 = E1000_LEDCTL_MODE_LINK_UP as u32;
+    let ledctl_off: u32 = (E1000_LEDCTL_MODE_LINK_UP | E1000_PHY_LED0_IVRT) as u32;
+    let mut data: u16 = 0;
+    let mut i: u16 = 0;
+    let mut temp: u16 = 0;
+    let mut shift: u16 = 0;
+    // Get default ID LED modes
+    ret_val = unsafe {
+        (*hw).nvm.ops.valid_led_default.unwrap()(hw, core::ptr::addr_of_mut!(data))
+    };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    unsafe {
+        (*mac).ledctl_default = er32__36!(hw);
+        (*mac).ledctl_mode1 = (*mac).ledctl_default;
+        (*mac).ledctl_mode2 = (*mac).ledctl_default;
+    }
+    i = 0;
+    while (i as i32) < 4 {
+        temp = ((data as i32) >> ((i as i32) << 2i32) & E1000_LEDCTL_LED0_MODE_MASK)
+            as u16;
+        shift = (i as i32).wrapping_mul(5) as u16;
+        '__slate_break_0: {
+            match temp as i32 {
+                0x4..=0x6 => {
+                    unsafe {
+                        (*mac).ledctl_mode1 &= !(E1000_PHY_LED0_MASK << (shift as i32))
+                            as u32;
+                        (*mac).ledctl_mode1 |= ledctl_on << (shift as i32);
+                    }
+                }
+                0x7..=0x9 => {
+                    unsafe {
+                        (*mac).ledctl_mode1 &= !(E1000_PHY_LED0_MASK << (shift as i32))
+                            as u32;
+                        (*mac).ledctl_mode1 |= ledctl_off << (shift as i32);
+                    }
+                }
+                _ => {
+                    break '__slate_break_0; // Do nothing
+                }
+            }
+        }
+        '__slate_break_1: {
+            match temp as i32 {
+                0x2 | 0x5 | 0x8 => {
+                    unsafe {
+                        (*mac).ledctl_mode2 &= !(E1000_PHY_LED0_MASK << (shift as i32))
+                            as u32;
+                        (*mac).ledctl_mode2 |= ledctl_on << (shift as i32);
+                    }
+                }
+                0x3 | 0x6 | 0x9 => {
+                    unsafe {
+                        (*mac).ledctl_mode2 &= !(E1000_PHY_LED0_MASK << (shift as i32))
+                            as u32;
+                        (*mac).ledctl_mode2 |= ledctl_off << (shift as i32);
+                    }
+                }
+                _ => {
+                    break '__slate_break_1; // Do nothing
+                }
+            }
+        }
+        i = (i as i32).wrapping_add(1) as u16;
+    }
+    0
 }
 
 /// e1000_get_bus_info_ich8lan - Get/Set the bus type and width
@@ -28387,18 +29543,19 @@ i = (i as i32).wrapping_add(1) as u16;
 /// register, so the bus width is hard coded.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_get_bus_info_ich8lan")]
 extern "C" fn e1000_get_bus_info_ich8lan(hw: *mut e1000_hw) -> i32 {
-let bus: *mut e1000_bus_info = unsafe { core::ptr::addr_of_mut!((*hw).bus) };
-let ret_val: i32 = unsafe { e1000e_get_bus_info_pcie(hw) };
-// ICH devices are "PCI Express"-ish.  They have
-// a configuration space, but do not contain
-// PCI Express Capability registers, so bus width
-// must be hardcoded.
-if ((unsafe { (*bus).width }) as u32) == 0 {
-unsafe {
-(*bus).width = 1;
-}
-}
-ret_val
+    let bus: *mut e1000_bus_info = unsafe { core::ptr::addr_of_mut!((*hw).bus) };
+    let mut ret_val: i32 = 0;
+    ret_val = unsafe { e1000e_get_bus_info_pcie(hw) };
+    // ICH devices are "PCI Express"-ish.  They have
+    // a configuration space, but do not contain
+    // PCI Express Capability registers, so bus width
+    // must be hardcoded.
+    if (unsafe { (*bus).width }) == e1000_bus_width_unknown {
+        unsafe {
+            (*bus).width = e1000_bus_width_pcie_x1;
+        }
+    }
+    ret_val
 }
 
 /// e1000_reset_hw_ich8lan - Reset the hardware
@@ -28407,115 +29564,117 @@ ret_val
 /// Does a full reset of the hardware which includes a reset of the PHY and
 /// MAC.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_reset_hw_ich8lan")]
-extern "C" fn e1000_reset_hw_ich8lan(hw: *mut e1000_hw) -> i32 {
-let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan) };
-let mut kum_cfg: u16 = 0;
-let mut ctrl: u32 = 0;
-let mut reg: u32 = 0;
-let mut ret_val: i32 = 0;
-// Prevent the PCI-E bus from sticking if there is no TLP connection
-// on the last TLP read/write transaction when MAC is reset.
-ret_val = unsafe { e1000e_disable_pcie_master(hw) };
-if ret_val != 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"PCI-E Master disable polling has failed.\n".as_ptr() as *const u8) };
-}
-}
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Masking off all interrupts\n".as_ptr() as *const u8) };
-}
-unsafe { __ew32(hw, 216u64, 4294967295u32) };
-// Disable the Transmit and Receive units.  Then delay to allow
-// any pending transactions to complete before we hit the MAC
-// with the global reset.
-unsafe { __ew32(hw, 256u64, 0u32) };
-unsafe { __ew32(hw, 1024u64, 8u32) };
-e1e_flush!(hw);
-usleep_range(10000u64, 11000u64);
-// Workaround for ICH8 bit corruption issue in FIFO memory
-if ((unsafe { (*hw).mac.r#type }) as u32) == 6 {
-// Set Tx and Rx buffer allocation to 8k apiece.
-unsafe { __ew32(hw, 4096u64, 8u32) };
-// Set Packet Buffer Size to 16k.
-unsafe { __ew32(hw, 4104u64, 16u32) };
-}
-if ((unsafe { (*hw).mac.r#type }) as u32) == 9 {
-// Save the NVM K1 bit setting
-ret_val = e1000_read_nvm(hw, 27u16, 1u16, core::ptr::addr_of_mut!(kum_cfg));
-if ret_val != 0 {
-return ret_val;
-}
-if (kum_cfg as i32) & 1 != 0 {
-unsafe {
-(*dev_spec).nvm_k1_enabled = true;
-}
-} else {
-unsafe {
-(*dev_spec).nvm_k1_enabled = false;
-}
-}
-}
-ctrl = __er32(hw, 0u64);
-if (unsafe { unsafe { (*hw).phy.ops.check_reset_block }.unwrap()(hw) }) == 0 {
-// Full-chip reset requires MAC and PHY reset at the same
-// time to make sure the interface between MAC and the
-// external PHY is reset.
-ctrl |= 2147483648;
-// Gate automatic PHY configuration by hardware on
-// non-managed 82579
-let __v2: bool = ((unsafe { (*hw).mac.r#type }) as u32) == 10 && __er32(hw, 23380u64) & 32768 == 0;
-if __v2 {
-e1000_gate_hw_phy_config_ich8lan(hw, true);
-}
-}
-ret_val = e1000_acquire_swflag_ich8lan(hw);
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Issuing a global reset to ich8lan\n".as_ptr() as *const u8) };
-}
-unsafe { __ew32(hw, 0u64, ctrl | 67108864) };
-// cannot issue a flush here because it hangs the hardware
-unsafe { msleep(20u32) };
-// Set Phy Config Counter to 50msec
-if ((unsafe { (*hw).mac.r#type }) as u32) == 10 {
-reg = __er32(hw, 60u64);
-let __v4: u32 = reg & 4093640703u32;
-reg = __v4;
-reg |= 134217728;
-unsafe { __ew32(hw, 60u64, reg) };
-}
-if ret_val == 0 {
-clear_bit(2i64, (unsafe { core::ptr::addr_of_mut!((*(*hw).adapter).state) }) as *mut u64);
-}
-if ctrl & 2147483648 != 0 {
-ret_val = unsafe { unsafe { (*hw).phy.ops.get_cfg_done }.unwrap()(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = e1000_post_phy_reset_ich8lan(hw);
-if ret_val != 0 {
-return ret_val;
-}
-}
-// For PCH, this write will make sure that any noise
-// will be detected as a CRC error and be dropped rather than show up
-// as a bad packet to the DMA engine.
-if ((unsafe { (*hw).mac.r#type }) as u32) == 9 {
-unsafe { __ew32(hw, 24400u64, 1701143909u32) };
-}
-unsafe { __ew32(hw, 216u64, 4294967295u32) };
-__er32(hw, 192u64);
-reg = __er32(hw, 12292u64);
-reg |= 327680;
-unsafe { __ew32(hw, 12292u64, reg) };
-// The hardware reset value of the DPG_EN bit is 1.
-// Clear DPG_EN to prevent unexpected autonomous power gating.
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 18 {
-reg = __er32(hw, 24u64);
-let __v10: u32 = reg & 4294967287u32;
-reg = __v10;
-unsafe { __ew32(hw, 24u64, reg) };
-}
-0
+extern "C" fn e1000_reset_hw_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    let mut kum_cfg: u16 = 0;
+    let mut ctrl: u32 = 0;
+    let mut reg: u32 = 0;
+    let mut ret_val: i32 = 0;
+    // Prevent the PCI-E bus from sticking if there is no TLP connection
+    // on the last TLP read/write transaction when MAC is reset.
+    ret_val = unsafe { e1000e_disable_pcie_master(hw) };
+    if ret_val != 0 {
+        e_dbg!(c"PCI-E Master disable polling has failed.\n".as_ptr() as *mut u8, hw);
+    }
+    e_dbg!(c"Masking off all interrupts\n".as_ptr() as *mut u8, hw);
+    ew32__13!(0xffffffffu32, hw);
+    // Disable the Transmit and Receive units.  Then delay to allow
+    // any pending transactions to complete before we hit the MAC
+    // with the global reset.
+    ew32__55!(0i32, hw);
+    ew32__38!(E1000_TCTL_PSP, hw);
+    e1e_flush!(hw);
+    usleep_range(10000u64, 11000u64);
+    // Workaround for ICH8 bit corruption issue in FIFO memory
+    if (unsafe { (*hw).mac.r#type }) == e1000_ich8lan {
+        // Set Tx and Rx buffer allocation to 8k apiece.
+        ew32__180!(E1000_PBA_8K, hw);
+        // Set Packet Buffer Size to 16k.
+        ew32__152!(E1000_PBS_16K, hw);
+    }
+    if (unsafe { (*hw).mac.r#type }) == e1000_pchlan {
+        // Save the NVM K1 bit setting
+        ret_val = e1000_read_nvm(
+            hw,
+            E1000_NVM_K1_CONFIG as u16,
+            1u16,
+            core::ptr::addr_of_mut!(kum_cfg),
+        );
+        if ret_val != 0 {
+            return ret_val;
+        }
+        if (kum_cfg as i32) & E1000_NVM_K1_ENABLE != 0 {
+            unsafe {
+                (*dev_spec).nvm_k1_enabled = true;
+            }
+        } else {
+            unsafe {
+                (*dev_spec).nvm_k1_enabled = false;
+            }
+        }
+    }
+    ctrl = er32!(hw);
+    if (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) }) == 0 {
+        // Full-chip reset requires MAC and PHY reset at the same
+        // time to make sure the interface between MAC and the
+        // external PHY is reset.
+        ctrl |= E1000_CTRL_PHY_RST;
+        // Gate automatic PHY configuration by hardware on
+        // non-managed 82579
+        if (unsafe { (*hw).mac.r#type }) == e1000_pch2lan
+            && er32__4!(hw) & (E1000_ICH_FWSM_FW_VALID as u32) == 0 {
+            e1000_gate_hw_phy_config_ich8lan(hw, true);
+        }
+    }
+    ret_val = e1000_acquire_swflag_ich8lan(hw);
+    e_dbg!(c"Issuing a global reset to ich8lan\n".as_ptr() as *mut u8, hw);
+    ew32!(ctrl | (E1000_CTRL_RST as u32), hw);
+    // cannot issue a flush here because it hangs the hardware
+    unsafe { msleep(20u32) };
+    // Set Phy Config Counter to 50msec
+    if (unsafe { (*hw).mac.r#type }) == e1000_pch2lan {
+        reg = er32__85!(hw);
+        reg &= !E1000_FEXTNVM3_PHY_CFG_COUNTER_MASK as u32;
+        reg |= E1000_FEXTNVM3_PHY_CFG_COUNTER_50MSEC as u32;
+        ew32__61!(reg, hw);
+    }
+    if ret_val == 0 {
+        clear_bit(
+            __E1000_ACCESS_SHARED_RESOURCE as i64,
+            unsafe { core::ptr::addr_of_mut!((*(*hw).adapter).state) },
+        );
+    }
+    if ctrl & E1000_CTRL_PHY_RST != 0 {
+        ret_val = unsafe { (*hw).phy.ops.get_cfg_done.unwrap()(hw) };
+        if ret_val != 0 {
+            return ret_val;
+        }
+        ret_val = e1000_post_phy_reset_ich8lan(hw);
+        if ret_val != 0 {
+            return ret_val;
+        }
+    }
+    // For PCH, this write will make sure that any noise
+    // will be detected as a CRC error and be dropped rather than show up
+    // as a bad packet to the DMA engine.
+    if (unsafe { (*hw).mac.r#type }) == e1000_pchlan {
+        ew32__141!(0x65656565i32, hw);
+    }
+    ew32__13!(0xffffffffu32, hw);
+    er32__31!(hw);
+    reg = er32__284!(hw);
+    reg |= E1000_KABGTXD_BGSQLBIAS as u32;
+    ew32__158!(reg, hw);
+    // The hardware reset value of the DPG_EN bit is 1.
+    // Clear DPG_EN to prevent unexpected autonomous power gating.
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_ptp {
+        reg = er32__3!(hw);
+        reg &= !E1000_CTRL_EXT_DPG_EN as u32;
+        ew32__2!(reg, hw);
+    }
+    0
 }
 
 /// e1000_init_hw_ich8lan - Initialize the hardware
@@ -28529,93 +29688,91 @@ unsafe { __ew32(hw, 24u64, reg) };
 ///  - setup transmit descriptors
 ///  - clear statistics
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_init_hw_ich8lan")]
-extern "C" fn e1000_init_hw_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mac: *mut e1000_mac_info = unsafe { core::ptr::addr_of_mut!((*hw).mac) };
-let mut ctrl_ext: u32 = 0;
-let mut txdctl: u32 = 0;
-let mut snoop: u32 = 0;
-let mut fflt_dbg: u32 = 0;
-let mut ret_val: i32 = 0;
-let mut i: u16 = 0;
-e1000_initialize_hw_bits_ich8lan(hw);
-ret_val = unsafe { unsafe { (*hw).phy.ops.acquire }.unwrap()(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = e1000_reconfigure_k1_params(hw);
-unsafe { unsafe { (*hw).phy.ops.release }.unwrap()(hw) };
-if ret_val != 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Error failed to reconfigure K1 parameters\n".as_ptr() as *const u8) };
-}
-return ret_val;
-}
-// Initialize identification LED
-ret_val = unsafe { unsafe { (*mac).ops.id_led_init }.unwrap()(hw) };
-// An error is not fatal and we should not stop init due to this
-if ret_val != 0 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Error initializing identification LED\n".as_ptr() as *const u8) };
-}
-}
-// Setup the receive address.
-unsafe { e1000e_init_rx_addrs(hw, (*mac).rar_entry_count) };
-// Zero out the Multicast HASH table
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Zeroing the MTA\n".as_ptr() as *const u8) };
-}
-while (i as i32) < ((unsafe { (*mac).mta_reg_count }) as i32) {
-E1000_WRITE_REG_ARRAY__2!(hw, 20992i32, i, 0i32);
-i = (i as i32).wrapping_add(1) as u16;
-}
-// The 82578 Rx buffer will stall if wakeup is enabled in host and
-// the ME.  Disable wakeup by clearing the host wakeup bit.
-// Reset the phy after disabling host wakeup to reset the Rx buffer.
-if ((unsafe { (*hw).phy.r#type }) as u32) == 9 {
-e1e_rphy(hw, PHY_REG!(769i32, 17i32) as u32, core::ptr::addr_of_mut!(i));
-let __v3: u16 = i;
-i = (((__v3 as i32) as u64) & !BIT!(4i32)) as u16;
-e1e_wphy(hw, PHY_REG!(769i32, 17i32) as u32, i);
-ret_val = e1000_phy_hw_reset_ich8lan(hw);
-if ret_val != 0 {
-return ret_val;
-}
-}
-// Setup link and flow control
-ret_val = unsafe { unsafe { (*mac).ops.setup_link }.unwrap()(hw) };
-// Set the transmit descriptor write-back policy for both queues
-txdctl = __er32(hw, E1000_TXDCTL!(0i32) as u64);
-txdctl = txdctl & 4290838527u32 | 16842752;
-txdctl = txdctl & 4294967232u32 | 16777247;
-unsafe { __ew32(hw, E1000_TXDCTL!(0i32) as u64, txdctl) };
-txdctl = __er32(hw, E1000_TXDCTL!(1i32) as u64);
-txdctl = txdctl & 4290838527u32 | 16842752;
-txdctl = txdctl & 4294967232u32 | 16777247;
-unsafe { __ew32(hw, E1000_TXDCTL!(1i32) as u64, txdctl) };
-// ICH8 has opposite polarity of no_snoop bits.
-// By default, we should use snoop behavior.
-if ((unsafe { (*mac).r#type }) as u32) == 6 {
-snoop = 63u32;
-} else {
-snoop = 4294967232u32;
-}
-unsafe { e1000e_set_pcie_no_snoop(hw, snoop) };
-// Enable workaround for packet loss issue on TGP PCH
-// Do not gate DMA clock from the modPHY block
-if ((unsafe { (*mac).r#type }) as u32) >= 14 {
-fflt_dbg = __er32(hw, 24324u64);
-fflt_dbg |= 4096;
-unsafe { __ew32(hw, 24324u64, fflt_dbg) };
-}
-ctrl_ext = __er32(hw, 24u64);
-ctrl_ext |= 131072;
-unsafe { __ew32(hw, 24u64, ctrl_ext) };
-// Clear all of the statistics registers (clear on read).  It is
-// important that we do this after we have tried to establish link
-// because the symbol error count will increment wildly if there
-// is no link.
-e1000_clear_hw_cntrs_ich8lan(hw);
-ret_val
+extern "C" fn e1000_init_hw_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mac: *mut e1000_mac_info = unsafe { core::ptr::addr_of_mut!((*hw).mac) };
+    let mut ctrl_ext: u32 = 0;
+    let mut txdctl: u32 = 0;
+    let mut snoop: u32 = 0;
+    let mut fflt_dbg: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut i: u16 = 0;
+    e1000_initialize_hw_bits_ich8lan(hw);
+    ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    ret_val = e1000_reconfigure_k1_params(hw);
+    unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    if ret_val != 0 {
+        e_dbg!(c"Error failed to reconfigure K1 parameters\n".as_ptr() as *mut u8, hw);
+        return ret_val;
+    }
+    // Initialize identification LED
+    ret_val = unsafe { (*mac).ops.id_led_init.unwrap()(hw) };
+    // An error is not fatal and we should not stop init due to this
+    if ret_val != 0 {
+        e_dbg!(c"Error initializing identification LED\n".as_ptr() as *mut u8, hw);
+    }
+    // Setup the receive address.
+    unsafe { e1000e_init_rx_addrs(hw, (*mac).rar_entry_count) };
+    // Zero out the Multicast HASH table
+    e_dbg!(c"Zeroing the MTA\n".as_ptr() as *mut u8, hw);
+    i = 0;
+    while (i as i32) < unsafe { (*mac).mta_reg_count as i32 } {
+        E1000_WRITE_REG_ARRAY__3!(hw, E1000_MTA, i, 0i32);
+        i = (i as i32).wrapping_add(1) as u16;
+    }
+    // The 82578 Rx buffer will stall if wakeup is enabled in host and
+    // the ME.  Disable wakeup by clearing the host wakeup bit.
+    // Reset the phy after disabling host wakeup to reset the Rx buffer.
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_82578 {
+        e1e_rphy(hw, BM_PORT_GEN_CFG!() as u32, core::ptr::addr_of_mut!(i));
+        i = ((i as u64) & !BM_WUC_HOST_WU_BIT!()) as u16;
+        e1e_wphy(hw, BM_PORT_GEN_CFG!() as u32, i);
+        ret_val = e1000_phy_hw_reset_ich8lan(hw);
+        if ret_val != 0 {
+            return ret_val;
+        }
+    }
+    // Setup link and flow control
+    ret_val = unsafe { (*mac).ops.setup_link.unwrap()(hw) };
+    // Set the transmit descriptor write-back policy for both queues
+    txdctl = er32__10!(0i32, hw);
+    txdctl = txdctl & (!E1000_TXDCTL_WTHRESH as u32)
+        | (E1000_TXDCTL_FULL_TX_DESC_WB as u32);
+    txdctl = txdctl & (!E1000_TXDCTL_PTHRESH as u32)
+        | (E1000_TXDCTL_MAX_TX_DESC_PREFETCH as u32);
+    ew32__7!(0i32, txdctl, hw);
+    txdctl = er32__10!(1i32, hw);
+    txdctl = txdctl & (!E1000_TXDCTL_WTHRESH as u32)
+        | (E1000_TXDCTL_FULL_TX_DESC_WB as u32);
+    txdctl = txdctl & (!E1000_TXDCTL_PTHRESH as u32)
+        | (E1000_TXDCTL_MAX_TX_DESC_PREFETCH as u32);
+    ew32__7!(1i32, txdctl, hw);
+    // ICH8 has opposite polarity of no_snoop bits.
+    // By default, we should use snoop behavior.
+    if (unsafe { (*mac).r#type }) == e1000_ich8lan {
+        snoop = PCIE_ICH8_SNOOP_ALL as u32;
+    } else {
+        snoop = !PCIE_NO_SNOOP_ALL as u32;
+    }
+    unsafe { e1000e_set_pcie_no_snoop(hw, snoop) };
+    // Enable workaround for packet loss issue on TGP PCH
+    // Do not gate DMA clock from the modPHY block
+    if (unsafe { (*mac).r#type }) >= e1000_pch_tgp {
+        fflt_dbg = er32__40!(hw);
+        fflt_dbg |= E1000_FFLT_DBG_DONT_GATE_WAKE_DMA_CLK as u32;
+        ew32__41!(fflt_dbg, hw);
+    }
+    ctrl_ext = er32__3!(hw);
+    ctrl_ext |= E1000_CTRL_EXT_RO_DIS as u32;
+    ew32__2!(ctrl_ext, hw);
+    // Clear all of the statistics registers (clear on read).  It is
+    // important that we do this after we have tried to establish link
+    // because the symbol error count will increment wildly if there
+    // is no link.
+    e1000_clear_hw_cntrs_ich8lan(hw);
+    ret_val
 }
 
 /// e1000_initialize_hw_bits_ich8lan - Initialize required hardware bits
@@ -28623,74 +29780,66 @@ ret_val
 ///
 /// Sets/Clears required hardware bits necessary for correctly setting up the
 /// hardware for transmit and receive.
-fn e1000_initialize_hw_bits_ich8lan(hw: *mut e1000_hw) {
-let mut reg: u32 = 0;
-// Extended Device Control
-reg = __er32(hw, 24u64);
-let __v0: u32 = reg;
-reg = ((__v0 as u64) | BIT!(22i32)) as u32;
-// Enable PHY low-power state when MAC is at D3 w/o WoL
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 9 {
-reg |= 1048576;
-}
-unsafe { __ew32(hw, 24u64, reg) };
-// Transmit Descriptor Control 0
-reg = __er32(hw, E1000_TXDCTL!(0i32) as u64);
-let __v4: u32 = reg;
-reg = ((__v4 as u64) | BIT!(22i32)) as u32;
-unsafe { __ew32(hw, E1000_TXDCTL!(0i32) as u64, reg) };
-// Transmit Descriptor Control 1
-reg = __er32(hw, E1000_TXDCTL!(1i32) as u64);
-let __v6: u32 = reg;
-reg = ((__v6 as u64) | BIT!(22i32)) as u32;
-unsafe { __ew32(hw, E1000_TXDCTL!(1i32) as u64, reg) };
-// Transmit Arbitration Control 0
-reg = __er32(hw, E1000_TARC!(0i32) as u64);
-if ((unsafe { (*hw).mac.r#type }) as u32) == 6 {
-let __v8: u32 = reg;
-reg = ((__v8 as u64) | (BIT!(28i32) | BIT!(29i32))) as u32;
-}
-let __v10: u32 = reg;
-reg = ((__v10 as u64) | (BIT!(23i32) | BIT!(24i32) | BIT!(26i32) | BIT!(27i32))) as u32;
-unsafe { __ew32(hw, E1000_TARC!(0i32) as u64, reg) };
-// Transmit Arbitration Control 1
-reg = __er32(hw, E1000_TARC!(1i32) as u64);
-if __er32(hw, 1024u64) & 268435456 != 0 {
-let __v12: u32 = reg;
-reg = ((__v12 as u64) & !BIT!(28i32)) as u32;
-} else {
-let __v14: u32 = reg;
-reg = ((__v14 as u64) | BIT!(28i32)) as u32;
-}
-let __v16: u32 = reg;
-reg = ((__v16 as u64) | (BIT!(24i32) | BIT!(26i32) | BIT!(30i32))) as u32;
-unsafe { __ew32(hw, E1000_TARC!(1i32) as u64, reg) };
-// Device Status
-if ((unsafe { (*hw).mac.r#type }) as u32) == 6 {
-reg = __er32(hw, 8u64);
-let __v18: u32 = reg;
-reg = ((__v18 as u64) & !BIT!(31i32)) as u32;
-unsafe { __ew32(hw, 8u64, reg) };
-}
-// work-around descriptor data corruption issue during nfs v2 udp
-// traffic, just disable the nfs filtering capability
-reg = __er32(hw, 20488u64);
-reg |= 192u32;
-// Disable IPv6 extension header parsing because some malformed
-// IPv6 headers can hang the Rx.
-if ((unsafe { (*hw).mac.r#type }) as u32) == 6 {
-reg |= 196608u32;
-}
-unsafe { __ew32(hw, 20488u64, reg) };
-// Enable ECC on Lynxpoint
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 11 {
-reg = __er32(hw, 4108u64);
-reg |= 65536;
-unsafe { __ew32(hw, 4108u64, reg) };
-reg = __er32(hw, 0u64);
-reg |= 524288;
-unsafe { __ew32(hw, 0u64, reg) };
-}
+fn e1000_initialize_hw_bits_ich8lan(mut hw: *mut e1000_hw) {
+    let mut reg: u32 = 0;
+    // Extended Device Control
+    reg = er32__3!(hw);
+    reg = ((reg as u64) | BIT!(22i32)) as u32;
+    // Enable PHY low-power state when MAC is at D3 w/o WoL
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pchlan {
+        reg |= E1000_CTRL_EXT_PHYPDEN as u32;
+    }
+    ew32__2!(reg, hw);
+    // Transmit Descriptor Control 0
+    reg = er32__10!(0i32, hw);
+    reg = ((reg as u64) | BIT!(22i32)) as u32;
+    ew32__7!(0i32, reg, hw);
+    // Transmit Descriptor Control 1
+    reg = er32__10!(1i32, hw);
+    reg = ((reg as u64) | BIT!(22i32)) as u32;
+    ew32__7!(1i32, reg, hw);
+    // Transmit Arbitration Control 0
+    reg = er32__11!(0i32, hw);
+    if (unsafe { (*hw).mac.r#type }) == e1000_ich8lan {
+        reg = ((reg as u64) | (BIT!(28i32) | BIT!(29i32))) as u32;
+    }
+    reg = ((reg as u64) | (BIT!(23i32) | BIT!(24i32) | BIT!(26i32) | BIT!(27i32)))
+        as u32;
+    ew32__8!(0i32, reg, hw);
+    // Transmit Arbitration Control 1
+    reg = er32__11!(1i32, hw);
+    if er32__12!(hw) & (E1000_TCTL_MULR as u32) != 0 {
+        reg = ((reg as u64) & !BIT!(28i32)) as u32;
+    } else {
+        reg = ((reg as u64) | BIT!(28i32)) as u32;
+    }
+    reg = ((reg as u64) | (BIT!(24i32) | BIT!(26i32) | BIT!(30i32))) as u32;
+    ew32__8!(1i32, reg, hw);
+    // Device Status
+    if (unsafe { (*hw).mac.r#type }) == e1000_ich8lan {
+        reg = er32__2!(hw);
+        reg = ((reg as u64) & !BIT!(31i32)) as u32;
+        ew32__26!(reg, hw);
+    }
+    // work-around descriptor data corruption issue during nfs v2 udp
+    // traffic, just disable the nfs filtering capability
+    reg = er32__26!(hw);
+    reg |= (E1000_RFCTL_NFSW_DIS | E1000_RFCTL_NFSR_DIS) as u32;
+    // Disable IPv6 extension header parsing because some malformed
+    // IPv6 headers can hang the Rx.
+    if (unsafe { (*hw).mac.r#type }) == e1000_ich8lan {
+        reg |= (E1000_RFCTL_IPV6_EX_DIS | E1000_RFCTL_NEW_IPV6_EXT_DIS) as u32;
+    }
+    ew32__27!(reg, hw);
+    // Enable ECC on Lynxpoint
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pch_lpt {
+        reg = er32__34!(hw);
+        reg |= E1000_PBECCSTS_ECC_ENABLE as u32;
+        ew32__138!(reg, hw);
+        reg = er32!(hw);
+        reg |= E1000_CTRL_MEHE as u32;
+        ew32!(reg, hw);
+    }
 }
 
 /// e1000_setup_link_ich8lan - Setup flow control and link settings
@@ -28702,48 +29851,61 @@ unsafe { __ew32(hw, 0u64, reg) };
 /// should be established.  Assumes the hardware has previously been reset
 /// and the transmitter and receiver are not enabled.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_setup_link_ich8lan")]
-extern "C" fn e1000_setup_link_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut ret_val: i32 = 0;
-if (unsafe { unsafe { (*hw).phy.ops.check_reset_block }.unwrap()(hw) }) != 0 {
-return 0;
-}
-// ICH parts do not have a word in the NVM to determine
-// the default flow control setting, so we explicitly
-// set it to full.
-if ((unsafe { (*hw).fc.requested_mode }) as u32) == 255 {
-// Workaround h/w hang when Tx flow control enabled
-if ((unsafe { (*hw).mac.r#type }) as u32) == 9 {
-unsafe {
-(*hw).fc.requested_mode = 1;
-}
-} else {
-unsafe {
-(*hw).fc.requested_mode = 3;
-}
-}
-}
-// Save off the requested flow control mode for use later.  Depending
-// on the link partner's capabilities, we may or may not use this mode.
-unsafe {
-(*hw).fc.current_mode = (*hw).fc.requested_mode;
-}
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"After fix-ups FlowControl is now = %x\n".as_ptr() as *const u8, (*hw).fc.current_mode as u32) };
-}
-// Continue to configure the copper link.
-ret_val = unsafe { unsafe { (*hw).mac.ops.setup_physical_interface }.unwrap()(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-unsafe { __ew32(hw, 368u64, (*hw).fc.pause_time as u32) };
-if ((unsafe { (*hw).phy.r#type }) as u32) == 9 || ((unsafe { (*hw).phy.r#type }) as u32) == 11 || ((unsafe { (*hw).phy.r#type }) as u32) == 12 || ((unsafe { (*hw).phy.r#type }) as u32) == 10 {
-unsafe { __ew32(hw, 24384u64, (*hw).fc.refresh_time as u32) };
-ret_val = e1e_wphy(hw, PHY_REG!(769i32, 27i32) as u32, unsafe { (*hw).fc.pause_time });
-if ret_val != 0 {
-return ret_val;
-}
-}
-unsafe { e1000e_set_fc_watermarks(hw) }
+extern "C" fn e1000_setup_link_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mut ret_val: i32 = 0;
+    if (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) }) != 0 {
+        return 0;
+    }
+    // ICH parts do not have a word in the NVM to determine
+    // the default flow control setting, so we explicitly
+    // set it to full.
+    if (unsafe { (*hw).fc.requested_mode }) == e1000_fc_default {
+        // Workaround h/w hang when Tx flow control enabled
+        if (unsafe { (*hw).mac.r#type }) == e1000_pchlan {
+            unsafe {
+                (*hw).fc.requested_mode = e1000_fc_rx_pause;
+            }
+        } else {
+            unsafe {
+                (*hw).fc.requested_mode = e1000_fc_full;
+            }
+        }
+    }
+    // Save off the requested flow control mode for use later.  Depending
+    // on the link partner's capabilities, we may or may not use this mode.
+    unsafe {
+        (*hw).fc.current_mode = (*hw).fc.requested_mode;
+        e_dbg__3!(
+            c"After fix-ups FlowControl is now = %x\n".as_ptr() as *mut u8,
+            (*hw).fc.current_mode,
+            hw
+        );
+    }
+    // Continue to configure the copper link.
+    ret_val = unsafe { (*hw).mac.ops.setup_physical_interface.unwrap()(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    unsafe {
+        ew32__73!((*hw).fc.pause_time, hw);
+    }
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_82578
+        || (unsafe { (*hw).phy.r#type }) == e1000_phy_82579
+        || (unsafe { (*hw).phy.r#type }) == e1000_phy_i217
+        || (unsafe { (*hw).phy.r#type }) == e1000_phy_82577 {
+        unsafe {
+            ew32__149!((*hw).fc.refresh_time, hw);
+        }
+        ret_val = e1e_wphy(
+            hw,
+            PHY_REG!(BM_PORT_CTRL_PAGE, 27i32) as u32,
+            unsafe { (*hw).fc.pause_time },
+        );
+        if ret_val != 0 {
+            return ret_val;
+        }
+    }
+    unsafe { e1000e_set_fc_watermarks(hw) }
 }
 
 /// e1000_setup_copper_link_ich8lan - Configure MAC/PHY interface
@@ -28753,77 +29915,88 @@ unsafe { e1000e_set_fc_watermarks(hw) }
 /// when polling the PHY, then call the generic setup_copper_link to finish
 /// configuring the copper link.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_setup_copper_link_ich8lan")]
-extern "C" fn e1000_setup_copper_link_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut ctrl: u32 = __er32(hw, 0u64);
-let mut ret_val: i32 = 0;
-let mut reg_data: u16 = 0;
-ctrl |= 64;
-let __v3: u32 = ctrl & 4294961151u32;
-ctrl = __v3;
-unsafe { __ew32(hw, 0u64, ctrl) };
-// Set the mac to wait the maximum time between each iteration
-// and increase the max iterations when polling the phy;
-// this fixes erroneous timeouts at 10Mbps.
-ret_val = unsafe { e1000e_write_kmrn_reg(hw, 4u32, 65535u16) };
-if ret_val != 0 {
-return ret_val;
-}
-ret_val = unsafe { e1000e_read_kmrn_reg(hw, 9u32, core::ptr::addr_of_mut!(reg_data)) };
-if ret_val != 0 {
-return ret_val;
-}
-reg_data = ((reg_data as i32) | 63) as u16;
-ret_val = unsafe { e1000e_write_kmrn_reg(hw, 9u32, reg_data) };
-if ret_val != 0 {
-return ret_val;
-}
-match (unsafe { (*hw).phy.r#type }) as u32 {
-6 => {
-ret_val = unsafe { e1000e_copper_link_setup_igp(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-}
-8 | 9 => {
-ret_val = unsafe { e1000e_copper_link_setup_m88(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-}
-10 | 11 => {
-ret_val = unsafe { e1000_copper_link_setup_82577(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-}
-7 => {
-ret_val = e1e_rphy(hw, 28u32, core::ptr::addr_of_mut!(reg_data));
-if ret_val != 0 {
-return ret_val;
-}
-let __v8: u16 = ((reg_data as i32) & !128) as u16;
-reg_data = __v8;
-match (unsafe { (*hw).phy.mdix }) as i32 {
-1 => {
-let __v10: u16 = ((reg_data as i32) & !64) as u16;
-reg_data = __v10;
-}
-2 => {
-reg_data = ((reg_data as i32) | 64) as u16;
-}
-_ => {
-reg_data = ((reg_data as i32) | 128) as u16;
-}
-}
-ret_val = e1e_wphy(hw, 28u32, reg_data);
-if ret_val != 0 {
-return ret_val;
-}
-}
-_ => {
-}
-}
-unsafe { e1000e_setup_copper_link(hw) }
+extern "C" fn e1000_setup_copper_link_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mut ctrl: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut reg_data: u16 = 0;
+    ctrl = er32!(hw);
+    ctrl |= E1000_CTRL_SLU as u32;
+    ctrl &= !(E1000_CTRL_FRCSPD | E1000_CTRL_FRCDPX) as u32;
+    ew32!(ctrl, hw);
+    // Set the mac to wait the maximum time between each iteration
+    // and increase the max iterations when polling the phy;
+    // this fixes erroneous timeouts at 10Mbps.
+    ret_val = unsafe {
+        e1000e_write_kmrn_reg(hw, E1000_KMRNCTRLSTA_TIMEOUTS as u32, 65535u16)
+    };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    ret_val = unsafe {
+        e1000e_read_kmrn_reg(
+            hw,
+            E1000_KMRNCTRLSTA_INBAND_PARAM as u32,
+            core::ptr::addr_of_mut!(reg_data),
+        )
+    };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    reg_data = ((reg_data as i32) | 0x3f) as u16;
+    ret_val = unsafe {
+        e1000e_write_kmrn_reg(hw, E1000_KMRNCTRLSTA_INBAND_PARAM as u32, reg_data)
+    };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    match unsafe { (*hw).phy.r#type } {
+        e1000_phy_igp_3 => {
+            ret_val = unsafe { e1000e_copper_link_setup_igp(hw) };
+            if ret_val != 0 {
+                return ret_val;
+            }
+        }
+        e1000_phy_bm | e1000_phy_82578 => {
+            ret_val = unsafe { e1000e_copper_link_setup_m88(hw) };
+            if ret_val != 0 {
+                return ret_val;
+            }
+        }
+        e1000_phy_82577 | e1000_phy_82579 => {
+            ret_val = unsafe { e1000_copper_link_setup_82577(hw) };
+            if ret_val != 0 {
+                return ret_val;
+            }
+        }
+        e1000_phy_ife => {
+            ret_val = e1e_rphy(
+                hw,
+                IFE_PHY_MDIX_CONTROL as u32,
+                core::ptr::addr_of_mut!(reg_data),
+            );
+            if ret_val != 0 {
+                return ret_val;
+            }
+            reg_data = ((reg_data as i32) & !IFE_PMC_AUTO_MDIX) as u16;
+            match unsafe { (*hw).phy.mdix as i32 } {
+                1 => {
+                    reg_data = ((reg_data as i32) & !IFE_PMC_FORCE_MDIX) as u16;
+                }
+                2 => {
+                    reg_data = ((reg_data as i32) | IFE_PMC_FORCE_MDIX) as u16;
+                }
+                _ => {
+                    reg_data = ((reg_data as i32) | IFE_PMC_AUTO_MDIX) as u16;
+                }
+            }
+            ret_val = e1e_wphy(hw, IFE_PHY_MDIX_CONTROL as u32, reg_data);
+            if ret_val != 0 {
+                return ret_val;
+            }
+        }
+        _ => {}
+    }
+    unsafe { e1000e_setup_copper_link(hw) }
 }
 
 /// e1000_setup_copper_link_pch_lpt - Configure MAC/PHY interface
@@ -28833,18 +30006,18 @@ unsafe { e1000e_setup_copper_link(hw) }
 /// generic setup_copper_link to finish configuring the link for
 /// Lynxpoint PCH devices
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_setup_copper_link_pch_lpt")]
-extern "C" fn e1000_setup_copper_link_pch_lpt(hw: *mut e1000_hw) -> i32 {
-let mut ctrl: u32 = __er32(hw, 0u64);
-let mut ret_val: i32 = 0;
-ctrl |= 64;
-let __v3: u32 = ctrl & 4294961151u32;
-ctrl = __v3;
-unsafe { __ew32(hw, 0u64, ctrl) };
-ret_val = unsafe { e1000_copper_link_setup_82577(hw) };
-if ret_val != 0 {
-return ret_val;
-}
-unsafe { e1000e_setup_copper_link(hw) }
+extern "C" fn e1000_setup_copper_link_pch_lpt(mut hw: *mut e1000_hw) -> i32 {
+    let mut ctrl: u32 = 0;
+    let mut ret_val: i32 = 0;
+    ctrl = er32!(hw);
+    ctrl |= E1000_CTRL_SLU as u32;
+    ctrl &= !(E1000_CTRL_FRCSPD | E1000_CTRL_FRCDPX) as u32;
+    ew32!(ctrl, hw);
+    ret_val = unsafe { e1000_copper_link_setup_82577(hw) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    unsafe { e1000e_setup_copper_link(hw) }
 }
 
 /// e1000_get_link_up_info_ich8lan - Get current link speed and duplex
@@ -28856,15 +30029,22 @@ unsafe { e1000e_setup_copper_link(hw) }
 /// information and then calls the Kumeran lock loss workaround for links at
 /// gigabit speeds.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_get_link_up_info_ich8lan")]
-extern "C" fn e1000_get_link_up_info_ich8lan(hw: *mut e1000_hw, speed: *mut u16, duplex: *mut u16) -> i32 {
-let mut ret_val: i32 = unsafe { e1000e_get_speed_and_duplex_copper(hw, speed, duplex) };
-if ret_val != 0 {
-return ret_val;
-}
-if ((unsafe { (*hw).mac.r#type }) as u32) == 6 && ((unsafe { (*hw).phy.r#type }) as u32) == 6 && ((unsafe { *speed }) as i32) == 1000 {
-ret_val = e1000_kmrn_lock_loss_workaround_ich8lan(hw);
-}
-ret_val
+extern "C" fn e1000_get_link_up_info_ich8lan(
+    hw: *mut e1000_hw,
+    speed: *mut u16,
+    duplex: *mut u16,
+) -> i32 {
+    let mut ret_val: i32 = 0;
+    ret_val = unsafe { e1000e_get_speed_and_duplex_copper(hw, speed, duplex) };
+    if ret_val != 0 {
+        return ret_val;
+    }
+    if (unsafe { (*hw).mac.r#type }) == e1000_ich8lan
+        && (unsafe { (*hw).phy.r#type }) == e1000_phy_igp_3
+        && (unsafe { *speed as i32 }) == SPEED_1000 {
+        ret_val = e1000_kmrn_lock_loss_workaround_ich8lan(hw);
+    }
+    ret_val
 }
 
 /// e1000_kmrn_lock_loss_workaround_ich8lan - Kumeran workaround
@@ -28880,52 +30060,57 @@ ret_val
 ///   4) reset the PHY
 ///   5) repeat up to 10 times
 /// Note: this is only called for IGP3 copper when speed is 1gb.
-fn e1000_kmrn_lock_loss_workaround_ich8lan(hw: *mut e1000_hw) -> i32 {
-let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan) };
-let mut phy_ctrl: u32 = 0;
-let mut ret_val: i32 = 0;
-let mut i: u16 = 0;
-let mut data: u16 = 0;
-let mut link: bool = false;
-if !unsafe { (*dev_spec).kmrn_lock_loss_workaround_enabled } {
-return 0;
-}
-// Make sure link is up before proceeding.  If not just return.
-// Attempting this while link is negotiating fouled up link
-// stability
-ret_val = unsafe { e1000e_phy_has_link_generic(hw, 1u32, 0u32, core::ptr::addr_of_mut!(link)) };
-if !link {
-return 0;
-}
-while (i as i32) < 10 {
-// read once to clear
-ret_val = e1e_rphy(hw, PHY_REG!(770i32, 19i32) as u32, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-// and again to get new status
-ret_val = e1e_rphy(hw, PHY_REG!(770i32, 19i32) as u32, core::ptr::addr_of_mut!(data));
-if ret_val != 0 {
-return ret_val;
-}
-// check for PCS lock
-if (data as i32) & 2 == 0 {
-return 0;
-}
-// Issue PHY reset
-e1000_phy_hw_reset(hw);
-mdelay!(5i32);
-i = (i as i32).wrapping_add(1) as u16;
-}
-// Disable GigE link negotiation
-phy_ctrl = __er32(hw, 3856u64);
-phy_ctrl |= 72u32;
-unsafe { __ew32(hw, 3856u64, phy_ctrl) };
-// Call gig speed drop workaround on Gig disable before accessing
-// any PHY registers
-e1000e_gig_downshift_workaround_ich8lan(hw);
-// unable to acquire PCS lock
-2i32.wrapping_neg()
+fn e1000_kmrn_lock_loss_workaround_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    let mut phy_ctrl: u32 = 0;
+    let mut ret_val: i32 = 0;
+    let mut i: u16 = 0;
+    let mut data: u16 = 0;
+    let mut link: bool = false;
+    if !unsafe { (*dev_spec).kmrn_lock_loss_workaround_enabled } {
+        return 0;
+    }
+    // Make sure link is up before proceeding.  If not just return.
+    // Attempting this while link is negotiating fouled up link
+    // stability
+    ret_val = unsafe {
+        e1000e_phy_has_link_generic(hw, 1u32, 0u32, core::ptr::addr_of_mut!(link))
+    };
+    if !link {
+        return 0;
+    }
+    i = 0;
+    while (i as i32) < 10 {
+        // read once to clear
+        ret_val = e1e_rphy(hw, IGP3_KMRN_DIAG!() as u32, core::ptr::addr_of_mut!(data));
+        if ret_val != 0 {
+            return ret_val;
+        }
+        // and again to get new status
+        ret_val = e1e_rphy(hw, IGP3_KMRN_DIAG!() as u32, core::ptr::addr_of_mut!(data));
+        if ret_val != 0 {
+            return ret_val;
+        }
+        // check for PCS lock
+        if (data as i32) & IGP3_KMRN_DIAG_PCS_LOCK_LOSS == 0 {
+            return 0;
+        }
+        // Issue PHY reset
+        e1000_phy_hw_reset(hw);
+        mdelay!(5i32);
+        i = (i as i32).wrapping_add(1) as u16;
+    }
+    // Disable GigE link negotiation
+    phy_ctrl = er32__19!(hw);
+    phy_ctrl |= (E1000_PHY_CTRL_GBE_DISABLE | E1000_PHY_CTRL_NOND0A_GBE_DISABLE) as u32;
+    ew32__16!(phy_ctrl, hw);
+    // Call gig speed drop workaround on Gig disable before accessing
+    // any PHY registers
+    e1000e_gig_downshift_workaround_ich8lan(hw);
+    // unable to acquire PCS lock
+    E1000_ERR_PHY.wrapping_neg()
 }
 
 /// e1000e_set_kmrn_lock_loss_workaround_ich8lan - Set Kumeran workaround state
@@ -28935,17 +30120,20 @@ e1000e_gig_downshift_workaround_ich8lan(hw);
 /// If ICH8, set the current Kumeran workaround state (enabled - true
 /// /disabled - false).
 #[unsafe(no_mangle)]
-extern "C" fn e1000e_set_kmrn_lock_loss_workaround_ich8lan(hw: *mut e1000_hw, state: bool) {
-let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan) };
-if ((unsafe { (*hw).mac.r#type }) as u32) != 6 {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Workaround applies to ICH8 only.\n".as_ptr() as *const u8) };
-}
-return;
-}
-unsafe {
-(*dev_spec).kmrn_lock_loss_workaround_enabled = state;
-}
+extern "C" fn e1000e_set_kmrn_lock_loss_workaround_ich8lan(
+    mut hw: *mut e1000_hw,
+    state: bool,
+) {
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    if (unsafe { (*hw).mac.r#type }) != e1000_ich8lan {
+        e_dbg!(c"Workaround applies to ICH8 only.\n".as_ptr() as *mut u8, hw);
+        return;
+    }
+    unsafe {
+        (*dev_spec).kmrn_lock_loss_workaround_enabled = state;
+    }
 }
 
 /// e1000e_igp3_phy_powerdown_workaround_ich8lan - Power down workaround on D3
@@ -28957,43 +30145,46 @@ unsafe {
 ///   3) read it back
 /// Continue if successful, else issue LCD reset and repeat
 #[unsafe(no_mangle)]
-extern "C" fn e1000e_igp3_phy_powerdown_workaround_ich8lan(hw: *mut e1000_hw) {
-let mut reg: u32 = 0;
-let mut data: u16 = 0;
-let mut retry: u8 = 0;
-if ((unsafe { (*hw).phy.r#type }) as u32) != 6 {
-return;
-}
-// Try the workaround twice (if needed)
-loop {
-// Disable link
-reg = __er32(hw, 3856u64);
-reg |= 72u32;
-unsafe { __ew32(hw, 3856u64, reg) };
-// Call gig speed drop workaround on Gig disable before
-// accessing any PHY registers
-if ((unsafe { (*hw).mac.r#type }) as u32) == 6 {
-e1000e_gig_downshift_workaround_ich8lan(hw);
-}
-// Write VR power-down enable
-e1e_rphy(hw, PHY_REG!(776i32, 18i32) as u32, core::ptr::addr_of_mut!(data));
-let __v3: u16 = ((data as i32) & !768) as u16;
-data = __v3;
-e1e_wphy(hw, PHY_REG!(776i32, 18i32) as u32, ((data as i32) | 512) as u16);
-// Read it back and test
-e1e_rphy(hw, PHY_REG!(776i32, 18i32) as u32, core::ptr::addr_of_mut!(data));
-data = ((data as i32) & 768) as u16;
-if (data as i32) == 512 || retry != 0 {
-break;
-}
-// Issue PHY reset and repeat at most one more time
-reg = __er32(hw, 0u64);
-unsafe { __ew32(hw, 0u64, reg | 2147483648) };
-retry = (retry as i32).wrapping_add(1) as u8;
-if retry == 0 {
-break;
-}
-}
+extern "C" fn e1000e_igp3_phy_powerdown_workaround_ich8lan(mut hw: *mut e1000_hw) {
+    let mut reg: u32 = 0;
+    let mut data: u16 = 0;
+    let mut retry: u8 = 0;
+    if (unsafe { (*hw).phy.r#type }) != e1000_phy_igp_3 {
+        return;
+    }
+    // Try the workaround twice (if needed)
+    loop {
+        // Disable link
+        reg = er32__19!(hw);
+        reg |= (E1000_PHY_CTRL_GBE_DISABLE | E1000_PHY_CTRL_NOND0A_GBE_DISABLE) as u32;
+        ew32__16!(reg, hw);
+        // Call gig speed drop workaround on Gig disable before
+        // accessing any PHY registers
+        if (unsafe { (*hw).mac.r#type }) == e1000_ich8lan {
+            e1000e_gig_downshift_workaround_ich8lan(hw);
+        }
+        // Write VR power-down enable
+        e1e_rphy(hw, IGP3_VR_CTRL!() as u32, core::ptr::addr_of_mut!(data));
+        data = ((data as i32) & !IGP3_VR_CTRL_DEV_POWERDOWN_MODE_MASK) as u16;
+        e1e_wphy(
+            hw,
+            IGP3_VR_CTRL!() as u32,
+            ((data as i32) | IGP3_VR_CTRL_MODE_SHUTDOWN) as u16,
+        );
+        // Read it back and test
+        e1e_rphy(hw, IGP3_VR_CTRL!() as u32, core::ptr::addr_of_mut!(data));
+        data = ((data as i32) & IGP3_VR_CTRL_DEV_POWERDOWN_MODE_MASK) as u16;
+        if (data as i32) == IGP3_VR_CTRL_MODE_SHUTDOWN || retry != 0 {
+            break;
+        }
+        // Issue PHY reset and repeat at most one more time
+        reg = er32!(hw);
+        ew32!(reg | E1000_CTRL_PHY_RST, hw);
+        retry = (retry as i32).wrapping_add(1) as u8;
+        if retry == 0 {
+            break;
+        }
+    }
 }
 
 /// e1000e_gig_downshift_workaround_ich8lan - WoL from S5 stops working
@@ -29006,23 +30197,31 @@ break;
 /// Should only be called for ICH8[m] devices with any 1G Phy.
 #[unsafe(no_mangle)]
 extern "C" fn e1000e_gig_downshift_workaround_ich8lan(hw: *mut e1000_hw) {
-let mut ret_val: i32 = 0;
-let mut reg_data: u16 = 0;
-if ((unsafe { (*hw).mac.r#type }) as u32) != 6 || ((unsafe { (*hw).phy.r#type }) as u32) == 7 {
-return;
-}
-ret_val = unsafe { e1000e_read_kmrn_reg(hw, 3u32, core::ptr::addr_of_mut!(reg_data)) };
-if ret_val != 0 {
-return;
-}
-reg_data = ((reg_data as i32) | 4096) as u16;
-ret_val = unsafe { e1000e_write_kmrn_reg(hw, 3u32, reg_data) };
-if ret_val != 0 {
-return;
-}
-let __v3: u16 = ((reg_data as i32) & !4096) as u16;
-reg_data = __v3;
-unsafe { e1000e_write_kmrn_reg(hw, 3u32, reg_data) };
+    let mut ret_val: i32 = 0;
+    let mut reg_data: u16 = 0;
+    if (unsafe { (*hw).mac.r#type }) != e1000_ich8lan
+        || (unsafe { (*hw).phy.r#type }) == e1000_phy_ife {
+        return;
+    }
+    ret_val = unsafe {
+        e1000e_read_kmrn_reg(
+            hw,
+            E1000_KMRNCTRLSTA_DIAG_OFFSET as u32,
+            core::ptr::addr_of_mut!(reg_data),
+        )
+    };
+    if ret_val != 0 {
+        return;
+    }
+    reg_data = ((reg_data as i32) | E1000_KMRNCTRLSTA_DIAG_NELPBK) as u16;
+    ret_val = unsafe {
+        e1000e_write_kmrn_reg(hw, E1000_KMRNCTRLSTA_DIAG_OFFSET as u32, reg_data)
+    };
+    if ret_val != 0 {
+        return;
+    }
+    reg_data = ((reg_data as i32) & !E1000_KMRNCTRLSTA_DIAG_NELPBK) as u16;
+    unsafe { e1000e_write_kmrn_reg(hw, E1000_KMRNCTRLSTA_DIAG_OFFSET as u32, reg_data) };
 }
 
 /// e1000_suspend_workarounds_ich8lan - workarounds needed during S0->Sx
@@ -29038,108 +30237,124 @@ unsafe { e1000e_write_kmrn_reg(hw, 3u32, reg_data) };
 /// 100Mbps should disable LPLU since 100Mbps w/ EEE requires less power
 /// than 10Mbps w/o EEE.
 #[unsafe(no_mangle)]
-extern "C" fn e1000_suspend_workarounds_ich8lan(hw: *mut e1000_hw) {
-let mut eee_advert: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u16 = core::ptr::addr_of_mut!(eee_advert) as *mut u16;
-let mut phy_reg: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u16 = core::ptr::addr_of_mut!(phy_reg) as *mut u16;
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_18: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-let mut phy_ctrl: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut u32 = core::ptr::addr_of_mut!(phy_ctrl) as *mut u32;
-let mut dev_spec: *mut e1000_dev_spec_ich8lan = unsafe { core::mem::zeroed() };
-unsafe {
-dev_spec = core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan);
-let __slate_auto_bytes_1 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_18 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-*__slate_slot_19 = __er32(hw, 3856u64);
-*__slate_slot_19 |= 64;
-if ((*hw).phy.r#type as u32) == 12 {
-{
-let __slate_auto_bytes = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-let device_id: u16 = (*(*(*hw).adapter).pdev).device;
-if (device_id as i32) == 5466 || (device_id as i32) == 5465 || (device_id as i32) == 5538 || (device_id as i32) == 5539 || ((*hw).mac.r#type as u32) >= 12 {
-let fextnvm6: u32 = __er32(hw, 16u64);
-__ew32(hw, 16u64, fextnvm6 & 4294967039u32);
-}
-}
-*__slate_slot_18 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_18 == 0 {
-'__join_9: {
-if !(*dev_spec).eee_disable {
-let __slate_auto_bytes = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-*__slate_slot_18 = e1000_read_emi_reg_locked(hw, 32769u16, core::ptr::addr_of_mut!(*__slate_slot_12));
-if *__slate_slot_18 != 0 {
-break '__join_9;
-} else {
-// Disable LPLU if both link partners support 100BaseT
-// EEE and 100Full is advertised on both ends of the
-// link, and enable Auto Enable LPI since there will
-// be no driver to enable LPI while in Sx.
-if (*__slate_slot_12 as i32) & 2i32 != 0 && ((*dev_spec).eee_lp_ability as i32) & 2i32 != 0 && ((*hw).phy.autoneg_advertised as i32) & 8 != 0 {
-let __v10: u32 = *__slate_slot_19 & 4294967289u32;
-*__slate_slot_19 = __v10;
-// Set Auto Enable LPI after link up
-e1e_rphy_locked(hw, PHY_REG!(772i32, 18i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_15));
-*__slate_slot_15 = ((*__slate_slot_15 as i32) | 2048) as u16;
-e1e_wphy_locked(hw, PHY_REG!(772i32, 18i32) as u32, *__slate_slot_15);
-}
-}
-}
-// For i217 Intel Rapid Start Technology support,
-// when the system is going into Sx and no manageability engine
-// is present, the driver must configure proxy to reset only on
-// power good.  LPI (Low Power Idle) state must also reset only
-// on power good, as well as the MTA (Multicast table array).
-// The SMBus release must also be disabled on LCD reset.
-if __er32(hw, 23380u64) & 32768 == 0 {
-// Enable proxy to reset only on power good.
-e1e_rphy_locked(hw, BM_PHY_REG!(800i32, 70i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_15));
-*__slate_slot_15 = ((*__slate_slot_15 as i32) | 128) as u16;
-e1e_wphy_locked(hw, BM_PHY_REG!(800i32, 70i32) as u32, *__slate_slot_15);
-// Set bit enable LPI (EEE) to reset only on
-// power good.
-e1e_rphy_locked(hw, PHY_REG!(769i32, 28i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_15));
-*__slate_slot_15 = ((*__slate_slot_15 as i32) | 4096) as u16;
-e1e_wphy_locked(hw, PHY_REG!(769i32, 28i32) as u32, *__slate_slot_15);
-// Disable the SMB release on LCD reset.
-e1e_rphy_locked(hw, PHY_REG!(772i32, 26i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_15));
-let __v2: u16 = ((*__slate_slot_15 as i32) & !16) as u16;
-*__slate_slot_15 = __v2;
-e1e_wphy_locked(hw, PHY_REG!(772i32, 26i32) as u32, *__slate_slot_15);
-}
-// Enable MTA to reset for Intel Rapid Start Technology
-// Support
-e1e_rphy_locked(hw, PHY_REG!(772i32, 29i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_15));
-*__slate_slot_15 = ((*__slate_slot_15 as i32) | 2) as u16;
-e1e_wphy_locked(hw, PHY_REG!(772i32, 29i32) as u32, *__slate_slot_15);
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-}
-}
-__ew32(hw, 3856u64, *__slate_slot_19);
-if ((*hw).mac.r#type as u32) == 6 {
-e1000e_gig_downshift_workaround_ich8lan(hw);
-}
-if ((*hw).mac.r#type as u32) >= 9 {
-e1000_oem_bits_config_ich8lan(hw, false);
-// Reset PHY to activate OEM bits on 82577/8
-if ((*hw).mac.r#type as u32) == 9 {
-e1000e_phy_hw_reset_generic(hw);
-}
-*__slate_slot_18 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_18 != 0 {
-return;
-} else {
-e1000_write_smbus_addr(hw);
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-}
-}
-}
+extern "C" fn e1000_suspend_workarounds_ich8lan(mut hw: *mut e1000_hw) {
+    let dev_spec: *mut e1000_dev_spec_ich8lan = unsafe {
+        core::ptr::addr_of_mut!((*hw).dev_spec.ich8lan)
+    };
+    let mut phy_ctrl: u32 = 0;
+    let mut ret_val: i32 = 0;
+    phy_ctrl = er32__19!(hw);
+    phy_ctrl |= E1000_PHY_CTRL_GBE_DISABLE as u32;
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_i217 {
+        let mut phy_reg: u16 = 0;
+        let device_id: u16 = unsafe { (*(*(*hw).adapter).pdev).device };
+        if (device_id as i32) == E1000_DEV_ID_PCH_LPTLP_I218_LM
+            || (device_id as i32) == E1000_DEV_ID_PCH_LPTLP_I218_V
+            || (device_id as i32) == E1000_DEV_ID_PCH_I218_LM3
+            || (device_id as i32) == E1000_DEV_ID_PCH_I218_V3
+            || (unsafe { (*hw).mac.r#type }) >= e1000_pch_spt {
+            let fextnvm6: u32 = er32__29!(hw);
+            ew32__22!(fextnvm6 & (!E1000_FEXTNVM6_REQ_PLL_CLK as u32), hw);
+        }
+        ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+        if ret_val == 0 {
+            '__slate_break_0: {
+                if !unsafe { (*dev_spec).eee_disable } {
+                    let mut eee_advert: u16 = 0;
+                    ret_val = e1000_read_emi_reg_locked(
+                        hw,
+                        I217_EEE_ADVERTISEMENT as u16,
+                        core::ptr::addr_of_mut!(eee_advert),
+                    );
+                    if ret_val != 0 {
+                        break '__slate_break_0;
+                    }
+                    // Disable LPLU if both link partners support 100BaseT
+                    // EEE and 100Full is advertised on both ends of the
+                    // link, and enable Auto Enable LPI since there will
+                    // be no driver to enable LPI while in Sx.
+                    if (eee_advert as i32) & I82579_EEE_100_SUPPORTED != 0
+                        && (unsafe { (*dev_spec).eee_lp_ability as i32 })
+                            & I82579_EEE_100_SUPPORTED != 0
+                        && (unsafe { (*hw).phy.autoneg_advertised as i32 })
+                            & ADVERTISE_100_FULL != 0 {
+                        phy_ctrl &= !(E1000_PHY_CTRL_D0A_LPLU
+                            | E1000_PHY_CTRL_NOND0A_LPLU) as u32;
+                        // Set Auto Enable LPI after link up
+                        e1e_rphy_locked(
+                            hw,
+                            I217_LPI_GPIO_CTRL!() as u32,
+                            core::ptr::addr_of_mut!(phy_reg),
+                        );
+                        phy_reg = ((phy_reg as i32) | I217_LPI_GPIO_CTRL_AUTO_EN_LPI)
+                            as u16;
+                        e1e_wphy_locked(hw, I217_LPI_GPIO_CTRL!() as u32, phy_reg);
+                    }
+                }
+                // For i217 Intel Rapid Start Technology support,
+                // when the system is going into Sx and no manageability engine
+                // is present, the driver must configure proxy to reset only on
+                // power good.  LPI (Low Power Idle) state must also reset only
+                // on power good, as well as the MTA (Multicast table array).
+                // The SMBus release must also be disabled on LCD reset.
+                if er32__4!(hw) & (E1000_ICH_FWSM_FW_VALID as u32) == 0 {
+                    // Enable proxy to reset only on power good.
+                    e1e_rphy_locked(
+                        hw,
+                        I217_PROXY_CTRL!() as u32,
+                        core::ptr::addr_of_mut!(phy_reg),
+                    );
+                    phy_reg = ((phy_reg as i32) | I217_PROXY_CTRL_AUTO_DISABLE) as u16;
+                    e1e_wphy_locked(hw, I217_PROXY_CTRL!() as u32, phy_reg);
+                    // Set bit enable LPI (EEE) to reset only on
+                    // power good.
+                    e1e_rphy_locked(
+                        hw,
+                        I217_SxCTRL!() as u32,
+                        core::ptr::addr_of_mut!(phy_reg),
+                    );
+                    phy_reg = ((phy_reg as i32) | I217_SxCTRL_ENABLE_LPI_RESET) as u16;
+                    e1e_wphy_locked(hw, I217_SxCTRL!() as u32, phy_reg);
+                    // Disable the SMB release on LCD reset.
+                    e1e_rphy_locked(
+                        hw,
+                        I217_MEMPWR!() as u32,
+                        core::ptr::addr_of_mut!(phy_reg),
+                    );
+                    phy_reg = ((phy_reg as i32) & !I217_MEMPWR_DISABLE_SMB_RELEASE)
+                        as u16;
+                    e1e_wphy_locked(hw, I217_MEMPWR!() as u32, phy_reg);
+                }
+                // Enable MTA to reset for Intel Rapid Start Technology
+                // Support
+                e1e_rphy_locked(
+                    hw,
+                    I217_CGFREG!() as u32,
+                    core::ptr::addr_of_mut!(phy_reg),
+                );
+                phy_reg = ((phy_reg as i32) | I217_CGFREG_ENABLE_MTA_RESET) as u16;
+                e1e_wphy_locked(hw, I217_CGFREG!() as u32, phy_reg);
+            }
+            unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+        }
+    }
+    ew32__16!(phy_ctrl, hw);
+    if (unsafe { (*hw).mac.r#type }) == e1000_ich8lan {
+        e1000e_gig_downshift_workaround_ich8lan(hw);
+    }
+    if (unsafe { (*hw).mac.r#type }) >= e1000_pchlan {
+        e1000_oem_bits_config_ich8lan(hw, false);
+        // Reset PHY to activate OEM bits on 82577/8
+        if (unsafe { (*hw).mac.r#type }) == e1000_pchlan {
+            unsafe { e1000e_phy_hw_reset_generic(hw) };
+        }
+        ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+        if ret_val != 0 {
+            return;
+        }
+        e1000_write_smbus_addr(hw);
+        unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    }
 }
 
 /// e1000_resume_workarounds_pchlan - workarounds needed during Sx->S0
@@ -29151,67 +30366,76 @@ unsafe { (*hw).phy.ops.release }.unwrap()(hw);
 /// the PHY.
 /// On i217, setup Intel Rapid Start Technology.
 #[unsafe(no_mangle)]
-extern "C" fn e1000_resume_workarounds_pchlan(hw: *mut e1000_hw) {
-let mut phy_reg: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u16 = core::ptr::addr_of_mut!(phy_reg) as *mut u16;
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-if ((*hw).mac.r#type as u32) < 10 {
-return;
-} else {
-*__slate_slot_7 = e1000_init_phy_workarounds_pchlan(hw);
-if *__slate_slot_7 != 0 {
-return;
-} else {
-// For i217 Intel Rapid Start Technology support when the system
-// is transitioning from Sx and no manageability engine is present
-// configure SMBus to restore on reset, disable proxy, and enable
-// the reset on MTA (Multicast table array).
-if ((*hw).phy.r#type as u32) == 12 {
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-*__slate_slot_7 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_7 != 0 {
-return;
-} else {
-'__join_2: {
-// Clear Auto Enable LPI after link up
-e1e_rphy_locked(hw, PHY_REG!(772i32, 18i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_6));
-let __v4: u16 = ((*__slate_slot_6 as i32) & !2048) as u16;
-*__slate_slot_6 = __v4;
-e1e_wphy_locked(hw, PHY_REG!(772i32, 18i32) as u32, *__slate_slot_6);
-if __er32(hw, 23380u64) & 32768 == 0 {
-// Restore clear on SMB if no manageability engine
-// is present
-*__slate_slot_7 = e1e_rphy_locked(hw, PHY_REG!(772i32, 26i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_6));
-if *__slate_slot_7 != 0 {
-break '__join_2;
-} else {
-*__slate_slot_6 = ((*__slate_slot_6 as i32) | 16) as u16;
-e1e_wphy_locked(hw, PHY_REG!(772i32, 26i32) as u32, *__slate_slot_6);
-// Disable Proxy
-e1e_wphy_locked(hw, BM_PHY_REG!(800i32, 70i32) as u32, 0u16);
-}
-}
-// Enable reset on MTA
-*__slate_slot_7 = e1e_rphy_locked(hw, PHY_REG!(772i32, 29i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_6));
-if *__slate_slot_7 == 0 {
-let __v0: u16 = ((*__slate_slot_6 as i32) & !2) as u16;
-*__slate_slot_6 = __v0;
-e1e_wphy_locked(hw, PHY_REG!(772i32, 29i32) as u32, *__slate_slot_6);
-}
-}
-if *__slate_slot_7 != 0 {
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-}
-}
-}
-}
-}
+extern "C" fn e1000_resume_workarounds_pchlan(mut hw: *mut e1000_hw) {
+    let mut ret_val: i32 = 0;
+    if (unsafe { (*hw).mac.r#type }) < e1000_pch2lan {
+        return;
+    }
+    ret_val = e1000_init_phy_workarounds_pchlan(hw);
+    if ret_val != 0 {
+        e_dbg__3!(
+            c"Failed to init PHY flow ret_val=%d\n".as_ptr() as *mut u8,
+            ret_val,
+            hw
+        );
+        return;
+    }
+    // For i217 Intel Rapid Start Technology support when the system
+    // is transitioning from Sx and no manageability engine is present
+    // configure SMBus to restore on reset, disable proxy, and enable
+    // the reset on MTA (Multicast table array).
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_i217 {
+        let mut phy_reg: u16 = 0;
+        ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+        if ret_val != 0 {
+            e_dbg!(c"Failed to setup iRST\n".as_ptr() as *mut u8, hw);
+            return;
+        }
+        // Clear Auto Enable LPI after link up
+        e1e_rphy_locked(
+            hw,
+            I217_LPI_GPIO_CTRL!() as u32,
+            core::ptr::addr_of_mut!(phy_reg),
+        );
+        phy_reg = ((phy_reg as i32) & !I217_LPI_GPIO_CTRL_AUTO_EN_LPI) as u16;
+        e1e_wphy_locked(hw, I217_LPI_GPIO_CTRL!() as u32, phy_reg);
+        '__slate_break_0: {
+            if er32__4!(hw) & (E1000_ICH_FWSM_FW_VALID as u32) == 0 {
+                // Restore clear on SMB if no manageability engine
+                // is present
+                ret_val = e1e_rphy_locked(
+                    hw,
+                    I217_MEMPWR!() as u32,
+                    core::ptr::addr_of_mut!(phy_reg),
+                );
+                if ret_val != 0 {
+                    break '__slate_break_0;
+                }
+                phy_reg = ((phy_reg as i32) | I217_MEMPWR_DISABLE_SMB_RELEASE) as u16;
+                e1e_wphy_locked(hw, I217_MEMPWR!() as u32, phy_reg);
+                // Disable Proxy
+                e1e_wphy_locked(hw, I217_PROXY_CTRL!() as u32, 0u16);
+            }
+            // Enable reset on MTA
+            ret_val = e1e_rphy_locked(
+                hw,
+                I217_CGFREG!() as u32,
+                core::ptr::addr_of_mut!(phy_reg),
+            );
+            if ret_val == 0 {
+                phy_reg = ((phy_reg as i32) & !I217_CGFREG_ENABLE_MTA_RESET) as u16;
+                e1e_wphy_locked(hw, I217_CGFREG!() as u32, phy_reg);
+            }
+        }
+        if ret_val != 0 {
+            e_dbg__3!(
+                c"Error %d in resume workarounds\n".as_ptr() as *mut u8,
+                ret_val,
+                hw
+            );
+        }
+        unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    }
 }
 
 /// e1000_cleanup_led_ich8lan - Restore the default LED operation
@@ -29219,12 +30443,14 @@ unsafe { (*hw).phy.ops.release }.unwrap()(hw);
 ///
 /// Return the LED back to the default configuration.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_cleanup_led_ich8lan")]
-extern "C" fn e1000_cleanup_led_ich8lan(hw: *mut e1000_hw) -> i32 {
-if ((unsafe { (*hw).phy.r#type }) as u32) == 7 {
-return e1e_wphy(hw, 27u32, 0u16);
-}
-unsafe { __ew32(hw, 3584u64, (*hw).mac.ledctl_default) };
-0
+extern "C" fn e1000_cleanup_led_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_ife {
+        return e1e_wphy(hw, IFE_PHY_SPECIAL_CONTROL_LED as u32, 0u16);
+    }
+    unsafe {
+        ew32__11!((*hw).mac.ledctl_default, hw);
+    }
+    0
 }
 
 /// e1000_led_on_ich8lan - Turn LEDs on
@@ -29232,12 +30458,18 @@ unsafe { __ew32(hw, 3584u64, (*hw).mac.ledctl_default) };
 ///
 /// Turn on the LEDs.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_led_on_ich8lan")]
-extern "C" fn e1000_led_on_ich8lan(hw: *mut e1000_hw) -> i32 {
-if ((unsafe { (*hw).phy.r#type }) as u32) == 7 {
-return e1e_wphy(hw, 27u32, 39u16);
-}
-unsafe { __ew32(hw, 3584u64, (*hw).mac.ledctl_mode2) };
-0
+extern "C" fn e1000_led_on_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_ife {
+        return e1e_wphy(
+            hw,
+            IFE_PHY_SPECIAL_CONTROL_LED as u32,
+            (IFE_PSCL_PROBE_MODE | IFE_PSCL_PROBE_LEDS_ON) as u16,
+        );
+    }
+    unsafe {
+        ew32__11!((*hw).mac.ledctl_mode2, hw);
+    }
+    0
 }
 
 /// e1000_led_off_ich8lan - Turn LEDs off
@@ -29245,12 +30477,18 @@ unsafe { __ew32(hw, 3584u64, (*hw).mac.ledctl_mode2) };
 ///
 /// Turn off the LEDs.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_led_off_ich8lan")]
-extern "C" fn e1000_led_off_ich8lan(hw: *mut e1000_hw) -> i32 {
-if ((unsafe { (*hw).phy.r#type }) as u32) == 7 {
-return e1e_wphy(hw, 27u32, 38u16);
-}
-unsafe { __ew32(hw, 3584u64, (*hw).mac.ledctl_mode1) };
-0
+extern "C" fn e1000_led_off_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_ife {
+        return e1e_wphy(
+            hw,
+            IFE_PHY_SPECIAL_CONTROL_LED as u32,
+            (IFE_PSCL_PROBE_MODE | IFE_PSCL_PROBE_LEDS_OFF) as u16,
+        );
+    }
+    unsafe {
+        ew32__11!((*hw).mac.ledctl_mode1, hw);
+    }
+    0
 }
 
 /// e1000_setup_led_pchlan - Configures SW controllable LED
@@ -29259,7 +30497,7 @@ unsafe { __ew32(hw, 3584u64, (*hw).mac.ledctl_mode1) };
 /// This prepares the SW controllable LED for use.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_setup_led_pchlan")]
 extern "C" fn e1000_setup_led_pchlan(hw: *mut e1000_hw) -> i32 {
-e1e_wphy(hw, PHY_REG!(768i32, 30i32) as u32, (unsafe { (*hw).mac.ledctl_mode1 }) as u16)
+    e1e_wphy(hw, HV_LED_CONFIG!() as u32, unsafe { (*hw).mac.ledctl_mode1 as u16 })
 }
 
 /// e1000_cleanup_led_pchlan - Restore the default LED operation
@@ -29268,7 +30506,7 @@ e1e_wphy(hw, PHY_REG!(768i32, 30i32) as u32, (unsafe { (*hw).mac.ledctl_mode1 })
 /// Return the LED back to the default configuration.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_cleanup_led_pchlan")]
 extern "C" fn e1000_cleanup_led_pchlan(hw: *mut e1000_hw) -> i32 {
-e1e_wphy(hw, PHY_REG!(768i32, 30i32) as u32, (unsafe { (*hw).mac.ledctl_default }) as u16)
+    e1e_wphy(hw, HV_LED_CONFIG!() as u32, unsafe { (*hw).mac.ledctl_default as u16 })
 }
 
 /// e1000_led_on_pchlan - Turn LEDs on
@@ -29276,25 +30514,27 @@ e1e_wphy(hw, PHY_REG!(768i32, 30i32) as u32, (unsafe { (*hw).mac.ledctl_default 
 ///
 /// Turn on the LEDs.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_led_on_pchlan")]
-extern "C" fn e1000_led_on_pchlan(hw: *mut e1000_hw) -> i32 {
-let mut data: u16 = (unsafe { (*hw).mac.ledctl_mode2 }) as u16;
-let mut led: u32 = 0;
-// If no link, then turn LED on by setting the invert bit
-// for each LED that's mode is "link_up" in ledctl_mode2.
-if __er32(hw, 8u64) & 2 == 0 {
-for i in 0u32..3u32 {
-led = ((data as i32) >> i.wrapping_mul(5) & 31) as u32;
-if led & 7 == 2 {
-if led & 8 != 0 {
-let __v2: u16 = ((data as i32) & !(8i32 << i.wrapping_mul(5))) as u16;
-data = __v2;
-} else {
-data = ((data as i32) | 8i32 << i.wrapping_mul(5)) as u16;
-}
-}
-}
-}
-e1e_wphy(hw, PHY_REG!(768i32, 30i32) as u32, data)
+extern "C" fn e1000_led_on_pchlan(mut hw: *mut e1000_hw) -> i32 {
+    let mut data: u16 = unsafe { (*hw).mac.ledctl_mode2 as u16 };
+    let mut led: u32 = 0;
+    // If no link, then turn LED on by setting the invert bit
+    // for each LED that's mode is "link_up" in ledctl_mode2.
+    if er32__2!(hw) & (E1000_STATUS_LU as u32) == 0 {
+        for i in 0u32..3u32 {
+            led = ((data as i32) >> i.wrapping_mul(5) & E1000_PHY_LED0_MASK) as u32;
+            if led & (E1000_PHY_LED0_MODE_MASK as u32)
+                != (E1000_LEDCTL_MODE_LINK_UP as u32) {
+                continue;
+            }
+            if led & (E1000_PHY_LED0_IVRT as u32) != 0 {
+                data = ((data as i32) & !(E1000_PHY_LED0_IVRT << i.wrapping_mul(5)))
+                    as u16;
+            } else {
+                data = ((data as i32) | E1000_PHY_LED0_IVRT << i.wrapping_mul(5)) as u16;
+            }
+        }
+    }
+    e1e_wphy(hw, HV_LED_CONFIG!() as u32, data)
 }
 
 /// e1000_led_off_pchlan - Turn LEDs off
@@ -29302,25 +30542,27 @@ e1e_wphy(hw, PHY_REG!(768i32, 30i32) as u32, data)
 ///
 /// Turn off the LEDs.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_led_off_pchlan")]
-extern "C" fn e1000_led_off_pchlan(hw: *mut e1000_hw) -> i32 {
-let mut data: u16 = (unsafe { (*hw).mac.ledctl_mode1 }) as u16;
-let mut led: u32 = 0;
-// If no link, then turn LED off by clearing the invert bit
-// for each LED that's mode is "link_up" in ledctl_mode1.
-if __er32(hw, 8u64) & 2 == 0 {
-for i in 0u32..3u32 {
-led = ((data as i32) >> i.wrapping_mul(5) & 31) as u32;
-if led & 7 == 2 {
-if led & 8 != 0 {
-let __v2: u16 = ((data as i32) & !(8i32 << i.wrapping_mul(5))) as u16;
-data = __v2;
-} else {
-data = ((data as i32) | 8i32 << i.wrapping_mul(5)) as u16;
-}
-}
-}
-}
-e1e_wphy(hw, PHY_REG!(768i32, 30i32) as u32, data)
+extern "C" fn e1000_led_off_pchlan(mut hw: *mut e1000_hw) -> i32 {
+    let mut data: u16 = unsafe { (*hw).mac.ledctl_mode1 as u16 };
+    let mut led: u32 = 0;
+    // If no link, then turn LED off by clearing the invert bit
+    // for each LED that's mode is "link_up" in ledctl_mode1.
+    if er32__2!(hw) & (E1000_STATUS_LU as u32) == 0 {
+        for i in 0u32..3u32 {
+            led = ((data as i32) >> i.wrapping_mul(5) & E1000_PHY_LED0_MASK) as u32;
+            if led & (E1000_PHY_LED0_MODE_MASK as u32)
+                != (E1000_LEDCTL_MODE_LINK_UP as u32) {
+                continue;
+            }
+            if led & (E1000_PHY_LED0_IVRT as u32) != 0 {
+                data = ((data as i32) & !(E1000_PHY_LED0_IVRT << i.wrapping_mul(5)))
+                    as u16;
+            } else {
+                data = ((data as i32) | E1000_PHY_LED0_IVRT << i.wrapping_mul(5)) as u16;
+            }
+        }
+    }
+    e1e_wphy(hw, HV_LED_CONFIG!() as u32, data)
 }
 
 /// e1000_get_cfg_done_ich8lan - Read config done bit after Full or PHY reset
@@ -29334,50 +30576,45 @@ e1e_wphy(hw, PHY_REG!(768i32, 30i32) as u32, data)
 /// to return with error, EEPROM-less silicon would not be able to be reset
 /// or change link.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_get_cfg_done_ich8lan")]
-extern "C" fn e1000_get_cfg_done_ich8lan(hw: *mut e1000_hw) -> i32 {
-let mut ret_val: i32 = 0;
-let mut bank: u32 = 0;
-let mut status: u32 = 0;
-unsafe { e1000e_get_cfg_done_generic(hw) };
-// Wait for indication from h/w that it has completed basic config
-if ((unsafe { (*hw).mac.r#type }) as u32) >= 8 {
-e1000_lan_init_done_ich8lan(hw);
-} else {
-ret_val = unsafe { e1000e_get_auto_rd_done(hw) };
-if ret_val != 0 {
-// When auto config read does not complete, do not
-// return with an error. This can happen in situations
-// where there is no eeprom and prevents getting link.
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"Auto Read Done did not complete\n".as_ptr() as *const u8) };
-}
-ret_val = 0;
-}
-}
-// Clear PHY Reset Asserted bit
-status = __er32(hw, 8u64);
-if status & 1024 != 0 {
-unsafe { __ew32(hw, 8u64, status & 4294966271u32) };
-} else {
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"PHY Reset Asserted not set - needs delay\n".as_ptr() as *const u8) };
-}
-}
-// If EEPROM is not marked present, init the IGP 3 PHY manually
-if ((unsafe { (*hw).mac.r#type }) as u32) <= 7 {
-if __er32(hw, 16u64) & 256 == 0 && ((unsafe { (*hw).phy.r#type }) as u32) == 6 {
-unsafe { e1000e_phy_init_script_igp3(hw) };
-}
-} else {
-if e1000_valid_nvm_bank_detect_ich8lan(hw, unsafe { &mut (*core::ptr::addr_of_mut!(bank)) }) != 0 {
-// Maybe we should do a basic PHY config
-if false {
-unsafe { netdev_printk(c"\x017".as_ptr() as *const u8, (*(*hw).adapter).netdev as *const net_device, c"EEPROM not present\n".as_ptr() as *const u8) };
-}
-ret_val = 3i32.wrapping_neg();
-}
-}
-ret_val
+extern "C" fn e1000_get_cfg_done_ich8lan(mut hw: *mut e1000_hw) -> i32 {
+    let mut ret_val: i32 = 0;
+    let mut bank: u32 = 0;
+    let mut status: u32 = 0;
+    unsafe { e1000e_get_cfg_done_generic(hw) };
+    // Wait for indication from h/w that it has completed basic config
+    if (unsafe { (*hw).mac.r#type }) >= e1000_ich10lan {
+        e1000_lan_init_done_ich8lan(hw);
+    } else {
+        ret_val = unsafe { e1000e_get_auto_rd_done(hw) };
+        if ret_val != 0 {
+            // When auto config read does not complete, do not
+            // return with an error. This can happen in situations
+            // where there is no eeprom and prevents getting link.
+            e_dbg!(c"Auto Read Done did not complete\n".as_ptr() as *mut u8, hw);
+            ret_val = 0;
+        }
+    }
+    // Clear PHY Reset Asserted bit
+    status = er32__2!(hw);
+    if status & (E1000_STATUS_PHYRA as u32) != 0 {
+        ew32__26!(status & (!E1000_STATUS_PHYRA as u32), hw);
+    } else {
+        e_dbg!(c"PHY Reset Asserted not set - needs delay\n".as_ptr() as *mut u8, hw);
+    }
+    // If EEPROM is not marked present, init the IGP 3 PHY manually
+    if (unsafe { (*hw).mac.r#type }) <= e1000_ich9lan {
+        if er32__8!(hw) & (E1000_EECD_PRES as u32) == 0
+            && (unsafe { (*hw).phy.r#type }) == e1000_phy_igp_3 {
+            unsafe { e1000e_phy_init_script_igp3(hw) };
+        }
+    } else {
+        if e1000_valid_nvm_bank_detect_ich8lan(hw, &mut bank) != 0 {
+            // Maybe we should do a basic PHY config
+            e_dbg!(c"EEPROM not present\n".as_ptr() as *mut u8, hw);
+            ret_val = E1000_ERR_CONFIG.wrapping_neg();
+        }
+    }
+    ret_val
 }
 
 /// e1000_power_down_phy_copper_ich8lan - Remove link during PHY power down
@@ -29387,11 +30624,11 @@ ret_val
 /// driver unload, or wake on lan is not enabled, remove the link.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_power_down_phy_copper_ich8lan")]
 extern "C" fn e1000_power_down_phy_copper_ich8lan(hw: *mut e1000_hw) {
-// If the management interface is not enabled, then power down
-let __v0: bool = (unsafe { unsafe { (*hw).mac.ops.check_mng_mode }.unwrap()(hw) }) || (unsafe { unsafe { (*hw).phy.ops.check_reset_block }.unwrap()(hw) }) != 0;
-if !__v0 {
-unsafe { e1000_power_down_phy_copper(hw) };
-}
+    // If the management interface is not enabled, then power down
+    if !((unsafe { (*hw).mac.ops.check_mng_mode.unwrap()(hw) })
+        || (unsafe { (*hw).phy.ops.check_reset_block.unwrap()(hw) }) != 0) {
+        unsafe { e1000_power_down_phy_copper(hw) };
+    }
 }
 
 /// e1000_clear_hw_cntrs_ich8lan - Clear statistical counters
@@ -29400,55 +30637,149 @@ unsafe { e1000_power_down_phy_copper(hw) };
 /// Clears hardware counters specific to the silicon family and calls
 /// clear_hw_cntrs_generic to clear all general purpose counters.
 #[unsafe(link_section = ".text.slate_distinct.ich8lan.e1000_clear_hw_cntrs_ich8lan")]
-extern "C" fn e1000_clear_hw_cntrs_ich8lan(hw: *mut e1000_hw) {
-let mut ret_val: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(ret_val) as *mut i32;
-let mut phy_data: core::mem::MaybeUninit<u16> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u16 = core::ptr::addr_of_mut!(phy_data) as *mut u16;
-unsafe {
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 2usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-e1000e_clear_hw_cntrs_base(hw);
-__er32(hw, 16388u64);
-__er32(hw, 16396u64);
-__er32(hw, 16436u64);
-__er32(hw, 16444u64);
-__er32(hw, 16632u64);
-__er32(hw, 16636u64);
-__er32(hw, 16564u64);
-__er32(hw, 16568u64);
-__er32(hw, 16572u64);
-__er32(hw, 16640u64);
-__er32(hw, 16676u64);
-// Clear PHY statistics registers
-if ((*hw).phy.r#type as u32) == 9 || ((*hw).phy.r#type as u32) == 11 || ((*hw).phy.r#type as u32) == 12 || ((*hw).phy.r#type as u32) == 10 {
-*__slate_slot_0 = unsafe { (*hw).phy.ops.acquire }.unwrap()(hw);
-if *__slate_slot_0 != 0 {
-return;
-} else {
-*__slate_slot_0 = unsafe { (*hw).phy.ops.set_page }.unwrap()(hw, 24896u16);
-if *__slate_slot_0 == 0 {
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 16i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 17i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 18i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 19i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 20i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 21i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 23i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 24i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 25i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 26i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 27i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 28i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 29i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-unsafe { (*hw).phy.ops.read_reg_page }.unwrap()(hw, PHY_REG!(778i32, 30i32) as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-}
-unsafe { (*hw).phy.ops.release }.unwrap()(hw);
-}
-}
-}
+extern "C" fn e1000_clear_hw_cntrs_ich8lan(mut hw: *mut e1000_hw) {
+    let mut phy_data: u16 = 0;
+    let mut ret_val: i32 = 0;
+    unsafe { e1000e_clear_hw_cntrs_base(hw) };
+    er32__43!(hw);
+    er32__51!(hw);
+    er32__50!(hw);
+    er32__59!(hw);
+    er32__39!(hw);
+    er32__61!(hw);
+    er32__53!(hw);
+    er32__47!(hw);
+    er32__41!(hw);
+    er32__54!(hw);
+    er32__58!(hw);
+    // Clear PHY statistics registers
+    if (unsafe { (*hw).phy.r#type }) == e1000_phy_82578
+        || (unsafe { (*hw).phy.r#type }) == e1000_phy_82579
+        || (unsafe { (*hw).phy.r#type }) == e1000_phy_i217
+        || (unsafe { (*hw).phy.r#type }) == e1000_phy_82577 {
+        ret_val = unsafe { (*hw).phy.ops.acquire.unwrap()(hw) };
+        if ret_val != 0 {
+            return;
+        }
+        ret_val = unsafe {
+            (*hw).phy.ops.set_page.unwrap()(hw, (HV_STATS_PAGE << IGP_PAGE_SHIFT) as u16)
+        };
+        if ret_val == 0 {
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_SCC_UPPER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_SCC_LOWER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_ECOL_UPPER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_ECOL_LOWER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_MCC_UPPER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_MCC_LOWER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_LATECOL_UPPER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_LATECOL_LOWER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_COLC_UPPER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_COLC_LOWER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_DC_UPPER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_DC_LOWER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_TNCRS_UPPER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+            unsafe {
+                (*hw).phy.ops.read_reg_page
+                    .unwrap()(
+                    hw,
+                    HV_TNCRS_LOWER!() as u32,
+                    core::ptr::addr_of_mut!(phy_data),
+                )
+            };
+        }
+        unsafe { (*hw).phy.ops.release.unwrap()(hw) };
+    }
 }
 
 /// check_mng_mode dependent on mac type
@@ -29457,222 +30788,310 @@ unsafe { (*hw).phy.ops.release }.unwrap()(hw);
 ///
 /// led_off dependent on mac type
 /// id_led_init dependent on mac type
-static ich8_mac_ops: __SlateConst<e1000_mac_operations> = __SlateConst({
-let mut __t0: e1000_mac_operations = unsafe { core::mem::zeroed() };
-__t0.check_for_link = Some(e1000_check_for_copper_link_ich8lan);
-__t0.clear_hw_cntrs = Some(e1000_clear_hw_cntrs_ich8lan);
-__t0.get_bus_info = Some(e1000_get_bus_info_ich8lan);
-__t0.set_lan_id = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(e1000_set_lan_id_single_port as *const ()) };
-__t0.get_link_up_info = Some(e1000_get_link_up_info_ich8lan);
-__t0.update_mc_addr_list = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, *mut u8, u32)>>(e1000e_update_mc_addr_list_generic as *const ()) };
-__t0.reset_hw = Some(e1000_reset_hw_ich8lan);
-__t0.init_hw = Some(e1000_init_hw_ich8lan);
-__t0.setup_link = Some(e1000_setup_link_ich8lan);
-__t0.setup_physical_interface = Some(e1000_setup_copper_link_ich8lan);
-__t0.config_collision_dist = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(e1000e_config_collision_dist_generic as *const ()) };
-__t0.rar_set = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, *mut u8, u32) -> i32>>(e1000e_rar_set_generic as *const ()) };
-__t0.rar_get_count = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> u32>>(e1000e_rar_get_count_generic as *const ()) };
-__t0
-});
+static ich8_mac_ops: __SlateConst<e1000_mac_operations> = __SlateConst(
+    unsafe {
+        e1000_mac_operations {
+            check_for_link: Some(e1000_check_for_copper_link_ich8lan),
+            clear_hw_cntrs: Some(e1000_clear_hw_cntrs_ich8lan),
+            get_bus_info: Some(e1000_get_bus_info_ich8lan),
+            set_lan_id: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(
+                e1000_set_lan_id_single_port as *const (),
+            ),
+            get_link_up_info: Some(e1000_get_link_up_info_ich8lan),
+            update_mc_addr_list: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, *mut u8, u32)>>(
+                e1000e_update_mc_addr_list_generic as *const (),
+            ),
+            reset_hw: Some(e1000_reset_hw_ich8lan),
+            init_hw: Some(e1000_init_hw_ich8lan),
+            setup_link: Some(e1000_setup_link_ich8lan),
+            setup_physical_interface: Some(e1000_setup_copper_link_ich8lan),
+            config_collision_dist: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(
+                e1000e_config_collision_dist_generic as *const (),
+            ),
+            rar_set: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, *mut u8, u32) -> i32>>(
+                e1000e_rar_set_generic as *const (),
+            ),
+            rar_get_count: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> u32>>(
+                e1000e_rar_get_count_generic as *const (),
+            ),
+            ..e1000_mac_operations::ZERO
+        }
+    },
+);
 
-static ich8_phy_ops: __SlateConst<e1000_phy_operations> = __SlateConst({
-let mut __t0: e1000_phy_operations = unsafe { core::mem::zeroed() };
-__t0.acquire = Some(e1000_acquire_swflag_ich8lan);
-__t0.check_reset_block = Some(e1000_check_reset_block_ich8lan);
-__t0.commit = None;
-__t0.get_cfg_done = Some(e1000_get_cfg_done_ich8lan);
-__t0.get_cable_length = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(e1000e_get_cable_length_igp_2 as *const ()) };
-__t0.read_reg = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(e1000e_read_phy_reg_igp as *const ()) };
-__t0.release = Some(e1000_release_swflag_ich8lan);
-__t0.reset = Some(e1000_phy_hw_reset_ich8lan);
-__t0.set_d0_lplu_state = Some(e1000_set_d0_lplu_state_ich8lan);
-__t0.set_d3_lplu_state = Some(e1000_set_d3_lplu_state_ich8lan);
-__t0.write_reg = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(e1000e_write_phy_reg_igp as *const ()) };
-__t0
-});
+static ich8_phy_ops: __SlateConst<e1000_phy_operations> = __SlateConst(
+    unsafe {
+        e1000_phy_operations {
+            acquire: Some(e1000_acquire_swflag_ich8lan),
+            check_reset_block: Some(e1000_check_reset_block_ich8lan),
+            commit: None,
+            get_cfg_done: Some(e1000_get_cfg_done_ich8lan),
+            get_cable_length: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw) -> i32>>(
+                e1000e_get_cable_length_igp_2 as *const (),
+            ),
+            read_reg: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, *mut u16) -> i32>>(
+                e1000e_read_phy_reg_igp as *const (),
+            ),
+            release: Some(e1000_release_swflag_ich8lan),
+            reset: Some(e1000_phy_hw_reset_ich8lan),
+            set_d0_lplu_state: Some(e1000_set_d0_lplu_state_ich8lan),
+            set_d3_lplu_state: Some(e1000_set_d3_lplu_state_ich8lan),
+            write_reg: core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw, u32, u16) -> i32>>(
+                e1000e_write_phy_reg_igp as *const (),
+            ),
+            ..e1000_phy_operations::ZERO
+        }
+    },
+);
 
-static ich8_nvm_ops: __SlateConst<e1000_nvm_operations> = __SlateConst(e1000_nvm_operations { acquire: Some(e1000_acquire_nvm_ich8lan), read: Some(e1000_read_nvm_ich8lan), release: Some(e1000_release_nvm_ich8lan), reload: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(e1000e_reload_nvm_generic as *const ()) }, update: Some(e1000_update_nvm_checksum_ich8lan), valid_led_default: Some(e1000_valid_led_default_ich8lan), validate: Some(e1000_validate_nvm_checksum_ich8lan), write: Some(e1000_write_nvm_ich8lan) });
+static ich8_nvm_ops: __SlateConst<e1000_nvm_operations> = __SlateConst(
+    e1000_nvm_operations {
+        acquire: Some(e1000_acquire_nvm_ich8lan),
+        read: Some(e1000_read_nvm_ich8lan),
+        release: Some(e1000_release_nvm_ich8lan),
+        reload: unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(
+                e1000e_reload_nvm_generic as *const (),
+            )
+        },
+        update: Some(e1000_update_nvm_checksum_ich8lan),
+        valid_led_default: Some(e1000_valid_led_default_ich8lan),
+        validate: Some(e1000_validate_nvm_checksum_ich8lan),
+        write: Some(e1000_write_nvm_ich8lan),
+    },
+);
 
-static spt_nvm_ops: __SlateConst<e1000_nvm_operations> = __SlateConst(e1000_nvm_operations { acquire: Some(e1000_acquire_nvm_ich8lan), read: Some(e1000_read_nvm_spt), release: Some(e1000_release_nvm_ich8lan), reload: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(e1000e_reload_nvm_generic as *const ()) }, update: Some(e1000_update_nvm_checksum_spt), valid_led_default: Some(e1000_valid_led_default_ich8lan), validate: Some(e1000_validate_nvm_checksum_ich8lan), write: Some(e1000_write_nvm_ich8lan) });
+static spt_nvm_ops: __SlateConst<e1000_nvm_operations> = __SlateConst(
+    e1000_nvm_operations {
+        acquire: Some(e1000_acquire_nvm_ich8lan),
+        read: Some(e1000_read_nvm_spt),
+        release: Some(e1000_release_nvm_ich8lan),
+        reload: unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut e1000_hw)>>(
+                e1000e_reload_nvm_generic as *const (),
+            )
+        },
+        update: Some(e1000_update_nvm_checksum_spt),
+        valid_led_default: Some(e1000_valid_led_default_ich8lan),
+        validate: Some(e1000_validate_nvm_checksum_ich8lan),
+        write: Some(e1000_write_nvm_ich8lan),
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_ich8_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 6u32;
-__t0.flags = 33323u32;
-__t0.pba = 8u32;
-__t0.max_hw_frame_size = 1522u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(ich8_nvm_ops.0) };
-__t0
-});
+static e1000_ich8_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_ich8lan;
+        __t0.flags = (1u64 << 3i32 | 1u64 << 9i32 | 1u64 << 5i32 | 1u64 << 0i32
+            | 1u64 << 1i32 | 1u64 << 15i32) as u32;
+        __t0.pba = 8u32;
+        __t0.max_hw_frame_size = 1518i32.wrapping_add(4i32) as u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(ich8_nvm_ops.0);
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_ich9_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 7u32;
-__t0.flags = 33451u32;
-__t0.pba = 18u32;
-__t0.max_hw_frame_size = 9234u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(ich8_nvm_ops.0) };
-__t0
-});
+static e1000_ich9_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_ich9lan;
+        __t0.flags = (1u64 << 7i32 | 1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 5i32
+            | 1u64 << 0i32 | 1u64 << 1i32 | 1u64 << 15i32) as u32;
+        __t0.pba = 18u32;
+        __t0.max_hw_frame_size = 9234u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(ich8_nvm_ops.0);
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_ich10_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 8u32;
-__t0.flags = 33451u32;
-__t0.pba = 18u32;
-__t0.max_hw_frame_size = 9234u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(ich8_nvm_ops.0) };
-__t0
-});
+static e1000_ich10_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_ich10lan;
+        __t0.flags = (1u64 << 7i32 | 1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 5i32
+            | 1u64 << 0i32 | 1u64 << 1i32 | 1u64 << 15i32) as u32;
+        __t0.pba = 18u32;
+        __t0.max_hw_frame_size = 9234u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(ich8_nvm_ops.0);
+        __t0
+    },
+);
 
 /// errata
 #[unsafe(no_mangle)]
-static e1000_pch_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 9u32;
-__t0.flags = 295595u32;
-__t0.flags2 = 16u32;
-__t0.pba = 26u32;
-__t0.max_hw_frame_size = 4096u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(ich8_nvm_ops.0) };
-__t0
-});
+static e1000_pch_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_pchlan;
+        __t0.flags = (1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 5i32 | 1u64 << 0i32
+            | 1u64 << 1i32 | 1u64 << 7i32 | 1u64 << 18i32 | 1u64 << 15i32) as u32;
+        __t0.flags2 = (1u64 << 4i32) as u32;
+        __t0.pba = 26u32;
+        __t0.max_hw_frame_size = 4096u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(ich8_nvm_ops.0);
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_pch2_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 10u32;
-__t0.flags = 49835u32;
-__t0.flags2 = 16432u32;
-__t0.pba = 26u32;
-__t0.max_hw_frame_size = 9022u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(ich8_nvm_ops.0) };
-__t0
-});
+static e1000_pch2_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_pch2lan;
+        __t0.flags = (1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 14i32 | 1u64 << 5i32
+            | 1u64 << 0i32 | 1u64 << 1i32 | 1u64 << 7i32 | 1u64 << 15i32) as u32;
+        __t0.flags2 = (1u64 << 4i32 | 1u64 << 5i32 | 1u64 << 14i32) as u32;
+        __t0.pba = 26u32;
+        __t0.max_hw_frame_size = 9022u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(ich8_nvm_ops.0);
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_pch_lpt_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 11u32;
-__t0.flags = 49835u32;
-__t0.flags2 = 16432u32;
-__t0.pba = 26u32;
-__t0.max_hw_frame_size = 9022u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(ich8_nvm_ops.0) };
-__t0
-});
+static e1000_pch_lpt_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_pch_lpt;
+        __t0.flags = (1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 14i32 | 1u64 << 5i32
+            | 1u64 << 0i32 | 1u64 << 1i32 | 1u64 << 7i32 | 1u64 << 15i32) as u32;
+        __t0.flags2 = (1u64 << 4i32 | 1u64 << 5i32 | 1u64 << 14i32) as u32;
+        __t0.pba = 26u32;
+        __t0.max_hw_frame_size = 9022u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(ich8_nvm_ops.0);
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_pch_spt_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 12u32;
-__t0.flags = 49835u32;
-__t0.flags2 = 48u32;
-__t0.pba = 26u32;
-__t0.max_hw_frame_size = 9022u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(spt_nvm_ops.0) };
-__t0
-});
+static e1000_pch_spt_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_pch_spt;
+        __t0.flags = (1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 14i32 | 1u64 << 5i32
+            | 1u64 << 0i32 | 1u64 << 1i32 | 1u64 << 7i32 | 1u64 << 15i32) as u32;
+        __t0.flags2 = (1u64 << 4i32 | 1u64 << 5i32) as u32;
+        __t0.pba = 26u32;
+        __t0.max_hw_frame_size = 9022u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(spt_nvm_ops.0);
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_pch_cnp_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 13u32;
-__t0.flags = 49835u32;
-__t0.flags2 = 48u32;
-__t0.pba = 26u32;
-__t0.max_hw_frame_size = 9022u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(spt_nvm_ops.0) };
-__t0
-});
+static e1000_pch_cnp_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_pch_cnp;
+        __t0.flags = (1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 14i32 | 1u64 << 5i32
+            | 1u64 << 0i32 | 1u64 << 1i32 | 1u64 << 7i32 | 1u64 << 15i32) as u32;
+        __t0.flags2 = (1u64 << 4i32 | 1u64 << 5i32) as u32;
+        __t0.pba = 26u32;
+        __t0.max_hw_frame_size = 9022u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(spt_nvm_ops.0);
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_pch_tgp_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 14u32;
-__t0.flags = 49835u32;
-__t0.flags2 = 48u32;
-__t0.pba = 26u32;
-__t0.max_hw_frame_size = 9022u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(spt_nvm_ops.0) };
-__t0
-});
+static e1000_pch_tgp_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_pch_tgp;
+        __t0.flags = (1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 14i32 | 1u64 << 5i32
+            | 1u64 << 0i32 | 1u64 << 1i32 | 1u64 << 7i32 | 1u64 << 15i32) as u32;
+        __t0.flags2 = (1u64 << 4i32 | 1u64 << 5i32) as u32;
+        __t0.pba = 26u32;
+        __t0.max_hw_frame_size = 9022u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(spt_nvm_ops.0);
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_pch_adp_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 15u32;
-__t0.flags = 49835u32;
-__t0.flags2 = 48u32;
-__t0.pba = 26u32;
-__t0.max_hw_frame_size = 9022u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(spt_nvm_ops.0) };
-__t0
-});
+static e1000_pch_adp_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_pch_adp;
+        __t0.flags = (1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 14i32 | 1u64 << 5i32
+            | 1u64 << 0i32 | 1u64 << 1i32 | 1u64 << 7i32 | 1u64 << 15i32) as u32;
+        __t0.flags2 = (1u64 << 4i32 | 1u64 << 5i32) as u32;
+        __t0.pba = 26u32;
+        __t0.max_hw_frame_size = 9022u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(spt_nvm_ops.0);
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_pch_mtp_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 16u32;
-__t0.flags = 49835u32;
-__t0.flags2 = 48u32;
-__t0.pba = 26u32;
-__t0.max_hw_frame_size = 9022u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(spt_nvm_ops.0) };
-__t0
-});
+static e1000_pch_mtp_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_pch_mtp;
+        __t0.flags = (1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 14i32 | 1u64 << 5i32
+            | 1u64 << 0i32 | 1u64 << 1i32 | 1u64 << 7i32 | 1u64 << 15i32) as u32;
+        __t0.flags2 = (1u64 << 4i32 | 1u64 << 5i32) as u32;
+        __t0.pba = 26u32;
+        __t0.max_hw_frame_size = 9022u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(spt_nvm_ops.0);
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
-static e1000_pch_ptp_info: __SlateConst<e1000_info> = __SlateConst({
-let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
-__t0.mac = 18u32;
-__t0.flags = 49835u32;
-__t0.flags2 = 48u32;
-__t0.pba = 26u32;
-__t0.max_hw_frame_size = 9022u32;
-__t0.get_variants = Some(e1000_get_variants_ich8lan);
-__t0.mac_ops = unsafe { core::ptr::addr_of!(ich8_mac_ops.0) };
-__t0.phy_ops = unsafe { core::ptr::addr_of!(ich8_phy_ops.0) };
-__t0.nvm_ops = unsafe { core::ptr::addr_of!(spt_nvm_ops.0) };
-__t0
-});
+static e1000_pch_ptp_info: __SlateConst<e1000_info> = __SlateConst(
+    {
+        let mut __t0: e1000_info = unsafe { core::mem::zeroed() };
+        __t0.mac = e1000_pch_ptp;
+        __t0.flags = (1u64 << 9i32 | 1u64 << 3i32 | 1u64 << 14i32 | 1u64 << 5i32
+            | 1u64 << 0i32 | 1u64 << 1i32 | 1u64 << 7i32 | 1u64 << 15i32) as u32;
+        __t0.flags2 = (1u64 << 4i32 | 1u64 << 5i32) as u32;
+        __t0.pba = 26u32;
+        __t0.max_hw_frame_size = 9022u32;
+        __t0.get_variants = Some(e1000_get_variants_ich8lan);
+        __t0.mac_ops = core::ptr::addr_of!(ich8_mac_ops.0);
+        __t0.phy_ops = core::ptr::addr_of!(ich8_phy_ops.0);
+        __t0.nvm_ops = core::ptr::addr_of!(spt_nvm_ops.0);
+        __t0
+    },
+);
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

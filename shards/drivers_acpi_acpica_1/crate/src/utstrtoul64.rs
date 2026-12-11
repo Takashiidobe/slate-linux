@@ -1825,240 +1825,326 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! ACPI_FUNCTION_TRACE_STR {
-($string:expr) => {
-ACPI_TRACE_ENTRY__5!(*const u8, $string);
-};
-}
-
 macro_rules! ACPI_FUNCTION_TRACE_STR__2 {
-($string:expr) => {
-ACPI_TRACE_ENTRY__10!(*const u8, $string);
-};
+    ($string:expr) => {
+        ACPI_TRACE_ENTRY__4!(*const u8, $string);
+    };
 }
 
 macro_rules! ACPI_FUNCTION_TRACE_STR__3 {
-($string:expr) => {
-ACPI_TRACE_ENTRY!(*const u8, $string);
-};
+    ($string:expr) => {
+        ACPI_TRACE_ENTRY__13!(*const u8, $string);
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_str(292u32, (c"acpi_ut_explicit_strtoul64".as_ptr() as *mut u8) as $type, core::ptr::addr_of!(_acpi_module_name) as $type, 1u32, ($param) as $type) };
-};
+macro_rules! ACPI_FUNCTION_TRACE_STR__4 {
+    ($string:expr) => {
+        ACPI_TRACE_ENTRY__11!(*const u8, $string);
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__5 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_str(210u32, (c"acpi_ut_implicit_strtoul64".as_ptr() as *mut u8) as $type, core::ptr::addr_of!(_acpi_module_name) as $type, 1u32, ($param) as $type) };
-};
+macro_rules! ACPI_TRACE_ENTRY__4 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_str(
+                292u32,
+                c"acpi_ut_explicit_strtoul64".as_ptr() as $type,
+                core::ptr::addr_of!(_acpi_module_name) as $type,
+                0x00000001u32,
+                ($param) as $type,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__10 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_str(86u32, (c"acpi_ut_strtoul64".as_ptr() as *mut u8) as $type, core::ptr::addr_of!(_acpi_module_name) as $type, 1u32, ($param) as $type) };
-};
+macro_rules! ACPI_TRACE_ENTRY__11 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_str(
+                210u32,
+                c"acpi_ut_implicit_strtoul64".as_ptr() as $type,
+                core::ptr::addr_of!(_acpi_module_name) as $type,
+                0x00000001u32,
+                ($param) as $type,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__7 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(213u32, c"acpi_ut_implicit_strtoul64".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__10 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(295u32, c"acpi_ut_explicit_strtoul64".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_ENTRY__13 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_str(
+                86u32,
+                c"acpi_ut_strtoul64".as_ptr() as $type,
+                core::ptr::addr_of!(_acpi_module_name) as $type,
+                0x00000001u32,
+                ($param) as $type,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__30 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(326u32, c"acpi_ut_explicit_strtoul64".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__3 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    116u32,
+                    c"acpi_ut_strtoul64".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__23 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    224u32,
+                    c"acpi_ut_implicit_strtoul64".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__25 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    295u32,
+                    c"acpi_ut_explicit_strtoul64".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__28 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    233u32,
+                    c"acpi_ut_implicit_strtoul64".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__36 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    326u32,
+                    c"acpi_ut_explicit_strtoul64".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_TRACE_EXIT__39 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(116i32 as $type, c"acpi_ut_strtoul64".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__57 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(233u32, c"acpi_ut_implicit_strtoul64".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, _param) };
-return _param;
-}
-}
-};
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    213u32,
+                    c"acpi_ut_implicit_strtoul64".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__71 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(149i32 as $type, c"acpi_ut_strtoul64".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__89 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(307u32, c"acpi_ut_explicit_strtoul64".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__56 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    149u32,
+                    c"acpi_ut_strtoul64".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__97 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(97i32 as $type, c"acpi_ut_strtoul64".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__116 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(224u32, c"acpi_ut_implicit_strtoul64".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__61 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    93u32,
+                    c"acpi_ut_strtoul64".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__117 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(93i32 as $type, c"acpi_ut_strtoul64".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__12 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__117!(u32, $status);
-}
-};
+macro_rules! ACPI_TRACE_EXIT__92 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    97u32,
+                    c"acpi_ut_strtoul64".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__15 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__39!(u32, $status);
-}
-};
+macro_rules! ACPI_TRACE_EXIT__111 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    307u32,
+                    c"acpi_ut_explicit_strtoul64".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__21 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__97!(u32, $status);
-}
-};
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! return_ACPI_STATUS {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__92!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__33 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__71!(u32, $status);
+macro_rules! return_ACPI_STATUS__29 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__3!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__84 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__56!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__96 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__61!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_VALUE {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__7!(u64, $value);
-}
-};
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__39!(u64, $value);
+        }
+    };
 }
 
 macro_rules! return_VALUE__2 {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__10!(u64, $value);
-}
-};
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__23!(u64, $value);
+        }
+    };
 }
 
 macro_rules! return_VALUE__3 {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__57!(u64, $value);
-}
-};
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__36!(u64, $value);
+        }
+    };
 }
 
 macro_rules! return_VALUE__4 {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__30!(u64, $value);
-}
-};
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__111!(u64, $value);
+        }
+    };
 }
 
 macro_rules! return_VALUE__5 {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__116!(u64, $value);
-}
-};
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__25!(u64, $value);
+        }
+    };
 }
 
 macro_rules! return_VALUE__6 {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__89!(u64, $value);
-}
-};
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__28!(u64, $value);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2071,12 +2157,30 @@ unsafe extern "C" {
     fn acpi_ut_detect_hex_prefix(arg0: *mut *mut u8) -> u8;
     fn acpi_ut_remove_hex_prefix(arg0: *mut *mut u8);
     fn acpi_ut_detect_octal_prefix(arg0: *mut *mut u8) -> u8;
-    fn acpi_ut_trace_str(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const u8);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
-    fn acpi_ut_value_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u64);
+    fn acpi_ut_trace_str(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const u8,
+    );
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
+    fn acpi_ut_value_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u64,
+    );
 }
 
-static _acpi_module_name: [u8; 12] = [117, 116, 115, 116, 114, 116, 111, 117, 108, 54, 52, 0];
+static _acpi_module_name: [u8; 12] = *b"utstrtoul64\0";
 
 /// This module contains the top-level string to 64/32-bit unsigned integer
 /// conversion functions:
@@ -2138,59 +2242,59 @@ static _acpi_module_name: [u8; 12] = [117, 116, 115, 116, 114, 116, 111, 117, 10
 ///  acpi_exec   - Support for namespace overrides
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_strtoul64(mut string: *mut u8, return_value: *mut u64) -> u32 {
-let mut status: u32 = 0;
-let mut original_bit_width: u8 = 0;
-let mut base: u32 = 10; // Default is decimal
-ACPI_FUNCTION_TRACE_STR__2!(string);
-unsafe {
-*return_value = 0;
-}
-// A NULL return string returns a value of zero
-if ((unsafe { *string }) as i32) == 0 {
-return_ACPI_STATUS__12!(0u32);
-}
-if (unsafe { acpi_ut_remove_whitespace(core::ptr::addr_of_mut!(string)) }) == 0 {
-return_ACPI_STATUS__21!(0u32);
-}
-// 1) Check for a hex constant. A "0x" prefix indicates base 16.
-if (unsafe { acpi_ut_detect_hex_prefix(core::ptr::addr_of_mut!(string)) }) != 0 {
-base = 16;
-} else {
-if (unsafe { acpi_ut_detect_octal_prefix(core::ptr::addr_of_mut!(string)) }) != 0 {
-base = 8;
-}
-}
-// 2) Check for an octal constant, defined to be a leading zero
-// followed by sequence of octal digits (0-7)
-if (unsafe { acpi_ut_remove_leading_zeros(core::ptr::addr_of_mut!(string)) }) == 0 {
-return_ACPI_STATUS__15!(0u32); // Return value 0
-}
-// Force a full 64-bit conversion. The caller (usually iASL) must
-// check for a 32-bit overflow later as necessary (If current mode
-// is 32-bit, meaning a 32-bit DSDT).
-original_bit_width = unsafe { acpi_gbl_integer_bit_width };
-unsafe {
-acpi_gbl_integer_bit_width = 64;
-}
-// Perform the base 8, 10, or 16 conversion. A 64-bit numeric overflow
-// will return an exception (to allow iASL to flag the statement).
-match base {
-8 => {
-status = unsafe { acpi_ut_convert_octal_string(string, return_value) };
-}
-10 => {
-status = unsafe { acpi_ut_convert_decimal_string(string, return_value) };
-}
-_ => {
-status = unsafe { acpi_ut_convert_hex_string(string, return_value) };
-}
-}
-// Only possible exception from above is a 64-bit overflow
-unsafe {
-acpi_gbl_integer_bit_width = original_bit_width;
-}
-return_ACPI_STATUS__33!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = AE_OK;
+    let mut original_bit_width: u8 = 0;
+    let mut base: u32 = 10; // Default is decimal
+    ACPI_FUNCTION_TRACE_STR__3!(string);
+    unsafe {
+        *return_value = 0;
+    }
+    // A NULL return string returns a value of zero
+    if (unsafe { *string as i32 }) == 0 {
+        return_ACPI_STATUS__96!(AE_OK);
+    }
+    if (unsafe { acpi_ut_remove_whitespace(core::ptr::addr_of_mut!(string)) }) == 0 {
+        return_ACPI_STATUS!(AE_OK);
+    }
+    // 1) Check for a hex constant. A "0x" prefix indicates base 16.
+    if (unsafe { acpi_ut_detect_hex_prefix(core::ptr::addr_of_mut!(string)) }) != 0 {
+        base = 16;
+    } else {
+        if (unsafe { acpi_ut_detect_octal_prefix(core::ptr::addr_of_mut!(string)) })
+            != 0 {
+            base = 8;
+        }
+    }
+    // 2) Check for an octal constant, defined to be a leading zero
+    // followed by sequence of octal digits (0-7)
+    if (unsafe { acpi_ut_remove_leading_zeros(core::ptr::addr_of_mut!(string)) }) == 0 {
+        return_ACPI_STATUS__29!(AE_OK); // Return value 0
+    }
+    // Force a full 64-bit conversion. The caller (usually iASL) must
+    // check for a 32-bit overflow later as necessary (If current mode
+    // is 32-bit, meaning a 32-bit DSDT).
+    original_bit_width = unsafe { acpi_gbl_integer_bit_width };
+    unsafe {
+        acpi_gbl_integer_bit_width = 64;
+    }
+    // Perform the base 8, 10, or 16 conversion. A 64-bit numeric overflow
+    // will return an exception (to allow iASL to flag the statement).
+    match base {
+        8 => {
+            status = unsafe { acpi_ut_convert_octal_string(string, return_value) };
+        }
+        10 => {
+            status = unsafe { acpi_ut_convert_decimal_string(string, return_value) };
+        }
+        _ => {
+            status = unsafe { acpi_ut_convert_hex_string(string, return_value) };
+        }
+    }
+    // Only possible exception from above is a 64-bit overflow
+    unsafe {
+        acpi_gbl_integer_bit_width = original_bit_width;
+    }
+    return_ACPI_STATUS__84!(status);
 }
 
 // FUNCTION:    acpi_ut_implicit_strtoul64
@@ -2243,24 +2347,25 @@ unsafe { core::mem::zeroed() }
 //  iASL        - Data Table Compiler parser (constants and math expressions)
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_implicit_strtoul64(mut string: *mut u8) -> u64 {
-let mut converted_integer: u64 = 0;
-ACPI_FUNCTION_TRACE_STR!(string);
-if (unsafe { acpi_ut_remove_whitespace(core::ptr::addr_of_mut!(string)) }) == 0 {
-return_VALUE!(0i32);
-}
-// Per the ACPI specification, only hexadecimal is supported for
-// implicit conversions, and the "0x" prefix is "not allowed".
-// However, allow a "0x" prefix as an ACPI extension.
-unsafe { acpi_ut_remove_hex_prefix(core::ptr::addr_of_mut!(string)) };
-if (unsafe { acpi_ut_remove_leading_zeros(core::ptr::addr_of_mut!(string)) }) == 0 {
-return_VALUE__5!(0i32);
-}
-// Ignore overflow as per the ACPI specification. This is implemented by
-// ignoring the return status from the conversion function called below.
-// On overflow, the input string is simply truncated.
-unsafe { acpi_ut_convert_hex_string(string, core::ptr::addr_of_mut!(converted_integer)) };
-return_VALUE__3!(converted_integer);
-unsafe { core::mem::zeroed() }
+    let mut converted_integer: u64 = 0;
+    ACPI_FUNCTION_TRACE_STR__4!(string);
+    if (unsafe { acpi_ut_remove_whitespace(core::ptr::addr_of_mut!(string)) }) == 0 {
+        return_VALUE!(0i32);
+    }
+    // Per the ACPI specification, only hexadecimal is supported for
+    // implicit conversions, and the "0x" prefix is "not allowed".
+    // However, allow a "0x" prefix as an ACPI extension.
+    unsafe { acpi_ut_remove_hex_prefix(core::ptr::addr_of_mut!(string)) };
+    if (unsafe { acpi_ut_remove_leading_zeros(core::ptr::addr_of_mut!(string)) }) == 0 {
+        return_VALUE__2!(0i32);
+    }
+    // Ignore overflow as per the ACPI specification. This is implemented by
+    // ignoring the return status from the conversion function called below.
+    // On overflow, the input string is simply truncated.
+    unsafe {
+        acpi_ut_convert_hex_string(string, core::ptr::addr_of_mut!(converted_integer))
+    };
+    return_VALUE__6!(converted_integer);
 }
 
 // FUNCTION:    acpi_ut_explicit_strtoul64
@@ -2310,31 +2415,40 @@ unsafe { core::mem::zeroed() }
 //  interpreter - Runtime ASL to_integer operator, as per the ACPI specification
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_explicit_strtoul64(mut string: *mut u8) -> u64 {
-let mut converted_integer: u64 = 0;
-let mut base: u32 = 10; // Default is decimal
-ACPI_FUNCTION_TRACE_STR__3!(string);
-if (unsafe { acpi_ut_remove_whitespace(core::ptr::addr_of_mut!(string)) }) == 0 {
-return_VALUE__2!(0i32);
-}
-// Only Hex and Decimal are supported, as per the ACPI specification.
-// A "0x" prefix indicates hex; otherwise decimal is assumed.
-if (unsafe { acpi_ut_detect_hex_prefix(core::ptr::addr_of_mut!(string)) }) != 0 {
-base = 16;
-}
-if (unsafe { acpi_ut_remove_leading_zeros(core::ptr::addr_of_mut!(string)) }) == 0 {
-return_VALUE__6!(0i32);
-}
-// Ignore overflow as per the ACPI specification. This is implemented by
-// ignoring the return status from the conversion functions called below.
-// On overflow, the input string is simply truncated.
-match base {
-16 => {
-unsafe { acpi_ut_convert_hex_string(string, core::ptr::addr_of_mut!(converted_integer)) };
-}
-_ => {
-unsafe { acpi_ut_convert_decimal_string(string, core::ptr::addr_of_mut!(converted_integer)) };
-}
-}
-return_VALUE__4!(converted_integer);
-unsafe { core::mem::zeroed() }
+    let mut converted_integer: u64 = 0;
+    let mut base: u32 = 10; // Default is decimal
+    ACPI_FUNCTION_TRACE_STR__2!(string);
+    if (unsafe { acpi_ut_remove_whitespace(core::ptr::addr_of_mut!(string)) }) == 0 {
+        return_VALUE__5!(0i32);
+    }
+    // Only Hex and Decimal are supported, as per the ACPI specification.
+    // A "0x" prefix indicates hex; otherwise decimal is assumed.
+    if (unsafe { acpi_ut_detect_hex_prefix(core::ptr::addr_of_mut!(string)) }) != 0 {
+        base = 16;
+    }
+    if (unsafe { acpi_ut_remove_leading_zeros(core::ptr::addr_of_mut!(string)) }) == 0 {
+        return_VALUE__4!(0i32);
+    }
+    // Ignore overflow as per the ACPI specification. This is implemented by
+    // ignoring the return status from the conversion functions called below.
+    // On overflow, the input string is simply truncated.
+    match base {
+        16 => {
+            unsafe {
+                acpi_ut_convert_hex_string(
+                    string,
+                    core::ptr::addr_of_mut!(converted_integer),
+                )
+            };
+        }
+        _ => {
+            unsafe {
+                acpi_ut_convert_decimal_string(
+                    string,
+                    core::ptr::addr_of_mut!(converted_integer),
+                )
+            };
+        }
+    }
+    return_VALUE__3!(converted_integer);
 }

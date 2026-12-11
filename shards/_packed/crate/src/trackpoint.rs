@@ -216,16 +216,6 @@
 //! returns the old value.
 //! Prevent speculative execution past this barrier.
 //! @a is a power of 2 value
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
@@ -271,13 +261,6 @@
 //! Pointers end up being checked by the normal C type rules at the actual
 //! comparison, and these expressions only need to be careful to not cause
 //! warnings for pointer use.
-//! container_of - cast a member of a structure out to the containing structure
-//! @ptr:	the pointer to the member.
-//! @type:	the type of the container struct this is embedded in.
-//! @member:	the name of the member within the struct.
-//!
-//! WARNING: any const qualifier of @ptr is lost.
-//! Do not use container_of() in new code.
 //! ilog2 - log base 2 of 32-bit or a 64-bit unsigned value
 //! @n: parameter
 //!
@@ -555,7 +538,6 @@
 //! non-init state, header.xfeatures's bit 1 must to be set to '1', etc.
 //! needs a pointer
 //! Input
-//! Commands start with this
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -579,9 +561,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1103,21 +1082,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
 // printk - print a kernel message
 // @fmt: format string
 //
@@ -1146,37 +1110,7 @@
 //
 // This macro expands to a printk with KERN_WARNING loglevel. It uses pr_fmt()
 // to generate the format string.
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1346,11 +1280,8 @@
 // No such file or directory
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
-// No such device
-// Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
 // IS_ERR_VALUE - Detect an error pointer.
@@ -1771,8 +1702,6 @@
 // allowed.
 // The maximum constant udelay/ndelay value picked out of thin air to prevent
 // too long constant udelays/ndelays.
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
 // The bottom two bits of the slot determine how the remaining bits in the
 // slot are interpreted:
 //
@@ -1904,94 +1833,834 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__10 {
-() => {
-((core::mem::size_of::<[*const u8; 7]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__31!() as u64)
-};
+macro_rules! ARRAY_SIZE__36 {
+    () => {
+        ((core::mem::size_of::<[*const u8; 7]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__14!() as u64)
+    };
 }
 
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
+
+const BTN_MIDDLE: i32 = 0x112i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENODEV: i32 = 19i32;
+
+const ENOMEM: i32 = 12i32;
+
+const EV_KEY: i32 = 0x01i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! MAKE_PS2_CMD {
-($params:expr, $results:expr, $cmd:expr) => {
-($params) << 12i32 | ($results) << 8i32 | $cmd
-};
+    ($params:expr, $results:expr, $cmd:expr) => {
+        ($params) << 12i32 | ($results) << 8i32 | $cmd
+    };
 }
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
+}
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const TP_COMMAND: i32 = 0xe2i32;
+
+const TP_DEF_MB: i32 = 0x00i32;
+
+const TP_DEF_SOURCE_TAG: i32 = 0x00i32;
+
+const TP_DEF_TWOHAND: i32 = 0x00i32;
+
+const TP_DOUBLETAP_ENABLE: i32 = 0xffi32;
+
+const TP_DOUBLETAP: i32 = 0x58i32;
+
+const TP_EXT_BTN: i32 = 0x4bi32;
+
+const TP_MASK_MB: i32 = 0x01i32;
+
+const TP_MASK_SOURCE_TAG: i32 = 0x80i32;
+
+const TP_MASK_TWOHAND: i32 = 0x01i32;
+
+const TP_POR: i32 = 0x7fi32;
+
+const TP_READ_ID: i32 = 0xe1i32;
+
+const TP_TOGGLE_MB: i32 = 0x23i32;
+
+const TP_TOGGLE_SOURCE_TAG: i32 = 0x20i32;
+
+const TP_TOGGLE_TWOHAND: i32 = 0x2di32;
+
+const TP_TOGGLE: i32 = 0x47i32;
+
+const TP_VARIANT_IBM: i32 = 0x01i32;
+
+const TP_WRITE_MEM: i32 = 0x81i32;
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_inertia.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__2 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_speed.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__3 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_jenks.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__4 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_mindrag.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__5 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_draghys.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__6 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_skipback.power_on_default != 0;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__7 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_drift_time.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__8 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_sensitivity.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__9 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_upthresh.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__10 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_press_to_select.power_on_default != 0;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__11 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_ext_dev.power_on_default != 0;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__12 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_ztime.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__13 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_thresh.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_SET_POWER_ON_DEFAULT__14 {
+    ($_tp:expr, $_name:ident) => {
+        unsafe {
+            (*$_tp).$_name = trackpoint_attr_reach.power_on_default;
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_speed);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_speed.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__2 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_draghys);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_draghys.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__3 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_upthresh);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_upthresh.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__4 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_ztime);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_ztime.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__5 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_mindrag);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_mindrag.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__6 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_drift_time);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_drift_time.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__7 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_press_to_select);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe {
+                    core::ptr::addr_of_mut!(psmouse_attr_press_to_select.dattr.attr)
+                },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name as u8,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name as u8,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__8 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_reach);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_reach.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__9 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_skipback);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_skipback.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name as u8,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name as u8,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__10 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_thresh);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_thresh.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__11 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_sensitivity);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_sensitivity.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__12 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_jenks);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_jenks.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__13 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_ext_dev);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_ext_dev.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name as u8,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name as u8,
+                    )
+                };
+            }
+        }
+    };
+}
+
+macro_rules! TRACKPOINT_UPDATE__14 {
+    ($_power_on:expr, $_psmouse:expr, $_tp:expr, $_name:ident) => {
+        let _attr: *mut trackpoint_attr_data = core::ptr::addr_of_mut!(trackpoint_attr_inertia);
+        let __v: bool = if !$_power_on
+            || unsafe { ((*$_tp).$_name as i32) != ((*_attr).power_on_default as i32) } {
+            trackpoint_is_attr_available(
+                $_psmouse,
+                unsafe { core::ptr::addr_of_mut!(psmouse_attr_inertia.dattr.attr) },
+            )
+        } else {
+            false
+        };
+        if __v {
+            if !((unsafe { (*_attr).mask }) != 0) {
+                unsafe {
+                    trackpoint_write(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*$_tp).$_name,
+                    )
+                };
+            } else {
+                unsafe {
+                    trackpoint_update_bit(
+                        core::ptr::addr_of_mut!((*$_psmouse).ps2dev),
+                        (*_attr).command,
+                        (*_attr).mask,
+                        (*$_tp).$_name,
+                    )
+                };
+            }
+        }
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2001,47 +2670,61 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__31 {
-() => {
-core::mem::size_of::<__SlateRecord_trackpoint_c_429>() as i32
-};
+macro_rules! __must_be_array__14 {
+    () => {
+        core::mem::size_of::<__SlateRecord_trackpoint_c_429>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// The following macros are non-atomic versions of their non-underscored
 /// counterparts.
 macro_rules! __set_bit {
-($nr:expr, $addr:expr) => {
-if true && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-generic___set_bit(($nr) as u64, ($addr) as *mut u64);
-} else {
-___set_bit(($nr) as u64, ($addr) as *mut u64);
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop__3!($nr, $addr);
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2054,27 +2737,44 @@ ___set_bit(($nr) as u64, ($addr) as *mut u64);
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__3 {
+    ($nr:expr, $addr:expr) => {
+        if 1i32 != 0i32
+            && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) }
+            && (($addr) as u64) != 0
+            && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
+            generic___set_bit(($nr) as u64, ($addr) as *mut u64);
+        } else {
+            ___set_bit(($nr) as u64, ($addr) as *mut u64);
+        }
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2087,17 +2787,113 @@ while false {
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__2 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__4!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
+}
+
+macro_rules! dev_err {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_printk_index_wrap!($dev, $fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! dev_info__4 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        dev_printk_index_wrap__5!(
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap__6 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_warn(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_err(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__5 {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_info(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__3 {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_warn(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_warn {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_wrap__6!($dev, $fmt);
+    };
+}
+
+macro_rules! dev_warn__2 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_printk_index_wrap__3!($dev, $fmt, $__VA_ARGS____0);
+    };
 }
 
 /// kcsan_check_write - check regular write access for races
@@ -2105,72 +2901,93 @@ __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// @ptr: address of access
 /// @size: size of access
 macro_rules! kcsan_check_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 1i32 << 0i32);
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! kobj_to_dev {
-($__kobj:expr) => {
-{
-let mut __v: *mut device;
-__v = ((unsafe { ((($__kobj) as *mut ()) as *const u8).wrapping_offset(-(offsetof__4!(device) as isize)) }) as *mut ()) as *mut device;
-__v
-}
-};
+    ($__kobj:expr) => {
+        container_of__2!($__kobj, device)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
-macro_rules! offsetof__3 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, dev) as u64
-};
+macro_rules! offsetof__2 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, dev) as u64
+    };
 }
 
 macro_rules! offsetof__4 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, kobj) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, kobj) as u64
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
 }
 
 macro_rules! to_serio_port {
-($d:expr) => {
-{
-let mut __v: *mut serio;
-__v = ((unsafe { ((($d) as *mut ()) as *const u8).wrapping_offset(-(offsetof__3!(serio) as isize)) }) as *mut ()) as *mut serio;
-__v
-}
-};
+    ($d:expr) => {
+        {
+            let mut __v: *mut serio;
+            __v = unsafe {
+                (((($d) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__2!(serio) as isize)) as *mut ())
+                    as *mut serio
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn __bad_size_call_parameter();
@@ -2197,8 +3014,17 @@ unsafe extern "C" {
     fn input_set_capability(arg0: *mut input_dev, arg1: u32, arg2: u32);
     fn ps2_command(arg0: *mut ps2dev, arg1: *mut u8, arg2: u32) -> i32;
     fn psmouse_from_serio(arg0: *mut serio) -> *mut psmouse;
-    fn psmouse_attr_show_helper(arg0: *mut device, arg1: *mut device_attribute, arg2: *mut u8) -> i64;
-    fn psmouse_attr_set_helper(arg0: *mut device, arg1: *mut device_attribute, arg2: *const u8, arg3: u64) -> i64;
+    fn psmouse_attr_show_helper(
+        arg0: *mut device,
+        arg1: *mut device_attribute,
+        arg2: *mut u8,
+    ) -> i64;
+    fn psmouse_attr_set_helper(
+        arg0: *mut device,
+        arg1: *mut device_attribute,
+        arg2: *const u8,
+        arg3: u64,
+    ) -> i64;
 }
 
 unsafe extern "llvm-intrinsic" {
@@ -2212,17 +3038,15 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2231,13 +3055,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2246,7 +3068,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2254,20 +3075,17 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2393,13 +3211,12 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_add_overflow() - Calculate addition with overflow checking
@@ -2422,44 +3239,40 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2476,39 +3289,32 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2516,19 +3322,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2540,7 +3344,6 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct jump_entry {
@@ -2548,7 +3351,6 @@ struct jump_entry {
     target: i32,
     key: i64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2558,7 +3360,6 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits90U0,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct desc_struct {
@@ -2566,7 +3367,6 @@ struct desc_struct {
     base0: u16,
     __slate_bits_0: __slate_bits::__SlateBits91U0,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -2588,19 +3388,17 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
 
-
 // No need to mask any bits for !PAE
 #[inline(always)]
 fn instrument_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_write!(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_write!(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2611,20 +3409,25 @@ kcsan_check_write!(v, size);
 // the userspace.
 #[inline(always)]
 fn generic___set_bit(nr: u64, addr: *mut u64) {
-let mask: u64 = BIT_MASK!(nr);
-let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
-unsafe {
-*p = *p | mask;
-}
+    let mask: u64 = BIT_MASK!(nr);
+    let p: *mut u64 = (addr as *mut u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    unsafe {
+        *p |= mask;
+    }
 }
 
 // const_*() definitions provide good compile-time optimizations when
 // the passed arguments can be resolved at compile time.
 #[inline(always)]
-fn arch___set_bit(mut nr: u64, mut addr: *mut u64) {
-unsafe {
-core::arch::asm!(" btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
+fn arch___set_bit(nr: u64, addr: *mut u64) {
+    unsafe {
+        core::arch::asm!(
+            " btsq  {1:r},({0:r})",
+            in(reg) addr as *mut i64,
+            in(reg) nr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 // __ffs - find first set bit in word
@@ -2637,12 +3440,15 @@ core::arch::asm!(" btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn ___set_bit(nr: u64, addr: *mut u64) {
-instrument_write(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch___set_bit(nr, addr);
+    instrument_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch___set_bit(nr, addr);
 }
 
 fn strstarts(str: *const u8, prefix: *const u8) -> bool {
-(unsafe { strncmp(str, prefix, strlen(prefix)) }) == 0
+    (unsafe { strncmp(str, prefix, strlen(prefix)) }) == 0
 }
 
 #[repr(C)]
@@ -2650,7 +3456,6 @@ fn strstarts(str: *const u8, prefix: *const u8) -> bool {
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -2663,77 +3468,87 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_57() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_57() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -2759,18 +3574,13 @@ struct thread_struct {
     pkru: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2778,13 +3588,11 @@ struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2795,14 +3603,12 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2811,14 +3617,12 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2828,12 +3632,9 @@ struct restart_block {
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2844,7 +3645,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2853,7 +3653,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2866,7 +3665,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -2876,14 +3674,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2894,13 +3690,11 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2908,13 +3702,11 @@ struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2923,23 +3715,20 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2947,19 +3736,15 @@ struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2968,14 +3753,12 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2985,7 +3768,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -2994,20 +3776,17 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3017,7 +3796,6 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -3026,13 +3804,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3040,7 +3816,6 @@ struct rb_root_cached {
     rb_root: rb_root,
     rb_leftmost: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3053,7 +3828,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -3062,22 +3836,17 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3087,19 +3856,15 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3108,13 +3873,11 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3122,18 +3885,13 @@ struct sysv_shm {
     shm_clist: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3143,13 +3901,11 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3157,7 +3913,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3173,7 +3928,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -3183,21 +3937,17 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3206,19 +3956,15 @@ struct rlimit {
     rlim_max: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3226,7 +3972,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3240,21 +3985,18 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3262,7 +4004,6 @@ struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3273,7 +4014,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3281,7 +4021,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3293,14 +4032,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3312,7 +4049,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -3321,14 +4057,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3338,14 +4072,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3355,39 +4087,33 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3397,7 +4123,6 @@ struct syscall_user_dispatch {
     len: u64,
     on_dispatch: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3411,14 +4136,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3428,7 +4151,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -3436,7 +4158,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3446,15 +4167,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3462,12 +4181,9 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3476,12 +4192,9 @@ struct rseq_ids {
     node_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3493,14 +4206,12 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3511,14 +4222,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3528,7 +4237,6 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
@@ -3536,14 +4244,12 @@ union __SlateRecord_rseq_types_h_52 {
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_54 {
     fatal: u8,
     slowpath: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3553,14 +4259,12 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_74 {
     cpu_cid: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3569,13 +4273,11 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3594,20 +4296,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3617,7 +4316,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -3625,16 +4323,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -3685,14 +4381,12 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3706,48 +4400,33 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3756,66 +4435,45 @@ struct load_weight {
     inv_weight: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3831,12 +4489,9 @@ struct sched_avg {
     util_est: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seq_file {
-}
-
+struct seq_file {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3867,7 +4522,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3900,24 +4554,17 @@ struct sched_entity {
     avg: sched_avg,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3930,7 +4577,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3952,14 +4598,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -3969,19 +4613,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4100,16 +4740,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4193,12 +4833,9 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 // Per process flags
 // I'm a virtual CPU
@@ -4226,7 +4863,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -4235,7 +4871,6 @@ struct __SlateRecord_sched_h_791 {
     exp_hint: u8,
     need_mb: u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4251,14 +4886,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -4389,7 +5022,6 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4397,23 +5029,19 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4422,14 +5050,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4441,30 +5067,21 @@ struct codetag {
     filename: *const u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4473,12 +5090,9 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4487,15 +5101,12 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
@@ -4505,14 +5116,13 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -4520,7 +5130,6 @@ kt
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4531,12 +5140,9 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4549,14 +5155,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4580,7 +5184,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -4593,12 +5196,9 @@ struct srcu_node {
     grphi: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4621,14 +5221,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4640,7 +5239,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe {
@@ -4650,7 +5248,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -4659,7 +5256,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -4667,7 +5263,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4685,7 +5280,6 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
@@ -4693,12 +5287,9 @@ struct return_consumer {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4715,14 +5306,12 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4732,7 +5321,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -4741,14 +5329,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4757,13 +5343,11 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4774,12 +5358,11 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -4787,13 +5370,12 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4802,14 +5384,12 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
     autask: arch_uprobe_task,
     vaddr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4818,36 +5398,30 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4858,12 +5432,9 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4871,18 +5442,13 @@ struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4891,7 +5457,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4903,7 +5468,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -4912,7 +5476,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4923,14 +5486,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4939,22 +5500,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4963,14 +5520,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4981,15 +5536,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits377U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4998,19 +5551,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5020,7 +5571,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -5028,12 +5578,9 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pagemap {
-}
-
+struct dev_pagemap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5042,15 +5589,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5059,17 +5604,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5078,18 +5621,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5098,14 +5639,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5115,14 +5654,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5135,7 +5672,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vm_area_desc {
@@ -5145,13 +5681,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5168,7 +5703,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -5178,15 +5713,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5195,7 +5728,6 @@ struct mm_struct {
     flexible_array: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -5203,7 +5735,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5214,14 +5745,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5232,12 +5761,9 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -5245,35 +5771,45 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_operations_struct {
-}
-
+struct vm_operations_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5282,7 +5818,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -5290,20 +5825,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5312,122 +5843,112 @@ struct __SlateRecord_mm_types_h_1062 {
     rb_subtree_last: u64,
 }
 
-
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5440,11 +5961,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -5456,7 +5977,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -5477,77 +5998,70 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -5560,39 +6074,38 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // allocated @TYPE objects, or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ns_common {
-}
-
+struct ns_common {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5602,30 +6115,21 @@ struct exception_table_entry {
     data: i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5635,14 +6139,11 @@ struct xarray {
     xa_head: *mut (),
 }
 
-
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5653,13 +6154,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5670,12 +6169,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -5690,7 +6188,6 @@ struct kernfs_node {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -5698,7 +6195,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5717,12 +6213,9 @@ struct kernfs_open_file {
     vm_ops: *const vm_operations_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5742,7 +6235,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -5753,7 +6245,6 @@ struct kobj_ns_type_operations {
     initial_ns: Option<unsafe extern "C" fn() -> *const ns_common>,
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5767,8 +6258,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -5787,14 +6278,12 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5807,6 +6296,16 @@ struct attribute_group {
     bin_attrs: *const *const bin_attribute,
 }
 
+impl attribute_group {
+    const ZERO: Self = Self {
+        name: core::ptr::null(),
+        __slate_anon_1: __SlateRecord_sysfs_h_107::ZERO,
+        is_bin_visible: None,
+        bin_size: None,
+        __slate_anon_4: __SlateRecord_sysfs_h_118::ZERO,
+        bin_attrs: core::ptr::null(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5821,7 +6320,6 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
@@ -5829,6 +6327,11 @@ union __SlateRecord_sysfs_h_107 {
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
 
+impl __SlateRecord_sysfs_h_107 {
+    const ZERO: Self = Self {
+        is_visible: None,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5837,6 +6340,11 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
+impl __SlateRecord_sysfs_h_118 {
+    const ZERO: Self = Self {
+        attrs: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5844,7 +6352,6 @@ struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -5860,7 +6367,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits431U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -5869,9 +6375,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5883,7 +6388,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -5891,7 +6395,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5902,13 +6405,11 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5938,12 +6439,9 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5951,7 +6449,6 @@ struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5970,8 +6467,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits456U2,
     links_count: u32,
     request: u32,
@@ -5989,12 +6486,9 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits456U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6007,7 +6501,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6036,12 +6529,9 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fwnode_handle {
-}
-
+struct fwnode_handle {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6056,17 +6546,15 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6075,14 +6563,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6095,12 +6581,9 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6111,7 +6594,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6126,9 +6608,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6137,14 +6618,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6157,12 +6636,9 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_vec {
-}
-
+struct bio_vec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6172,7 +6648,6 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru_one {
@@ -6181,21 +6656,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6204,13 +6676,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -6220,7 +6690,6 @@ struct __SlateRecord_capability_h_24 {
     val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct assoc_array {
@@ -6228,12 +6697,9 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6243,12 +6709,9 @@ struct key_tag {
     removed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6260,12 +6723,9 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6273,7 +6733,6 @@ union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6283,7 +6742,6 @@ struct key_restriction {
     keytype: *mut key_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
@@ -6291,14 +6749,12 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
     desc_len: u16,
     desc: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6311,8 +6767,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -6323,20 +6779,18 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6345,12 +6799,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6359,14 +6810,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6378,14 +6827,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6394,15 +6841,13 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6411,25 +6856,22 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -6449,7 +6891,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -6463,14 +6904,12 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6486,7 +6925,6 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sighand_struct {
@@ -6495,7 +6933,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6509,7 +6946,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -6517,40 +6953,31 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6559,21 +6986,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -6588,7 +7013,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits262U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -6638,34 +7063,35 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_395() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_395() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
 
-
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -6677,7 +7103,6 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -6685,16 +7110,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6702,7 +7125,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6718,7 +7140,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -6733,7 +7154,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -6743,14 +7163,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6765,7 +7184,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -6777,11 +7195,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6804,7 +7221,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -6820,18 +7236,13 @@ struct qc_type_state {
     nextents: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct backing_dev_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backing_dev_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct block_device {
-}
-
+struct block_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6840,60 +7251,41 @@ struct qc_state {
     s_state: [qc_type_state; 3],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct writeback_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct writeback_control {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6907,7 +7299,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6925,7 +7316,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -6935,7 +7325,6 @@ struct quota_format_type {
     qf_next: *mut quota_format_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
@@ -6943,14 +7332,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6962,7 +7349,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -6973,7 +7359,6 @@ struct sb_writers {
     rw_sem: [percpu_rw_semaphore; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
@@ -6981,14 +7366,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7023,12 +7406,9 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7036,7 +7416,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7046,7 +7425,6 @@ union __SlateRecord_dcache_h_126 {
     d_rcu: callback_head,
     waiters: *mut completion_list,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7068,7 +7446,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -7089,7 +7467,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -7098,7 +7476,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -7119,7 +7497,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -7130,14 +7507,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -7147,18 +7522,13 @@ union shortname_store {
     words: [u64; 5],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7181,58 +7551,43 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7254,12 +7609,9 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7268,14 +7620,12 @@ struct path {
     dentry: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct delayed_call {
     r#fn: Option<unsafe extern "C" fn(*mut ())>,
     arg: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7284,14 +7634,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7300,12 +7648,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7313,7 +7658,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7324,21 +7668,17 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7349,7 +7689,6 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -7357,14 +7696,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7375,54 +7712,47 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_416() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_416() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -7430,10 +7760,9 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -7460,7 +7789,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7475,7 +7803,6 @@ struct kiocb {
     ki_waitq: *mut wait_page_queue,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -7483,7 +7810,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7508,7 +7834,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -7516,7 +7841,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -7527,13 +7852,11 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7543,8 +7866,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -7575,12 +7898,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -7591,7 +7914,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -7601,11 +7923,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7619,12 +7940,9 @@ struct file_ra_state {
     prev_pos: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7647,9 +7965,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -7666,7 +7983,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7707,7 +8023,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7740,36 +8055,25 @@ struct inode_operations {
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -7804,7 +8108,6 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
@@ -7812,12 +8115,9 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7825,37 +8125,27 @@ struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7865,7 +8155,6 @@ struct compat_robust_list_head {
     list_op_pending: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_device_h_108 {
@@ -7873,14 +8162,12 @@ union __SlateRecord_device_h_108 {
     show_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *mut u8) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_device_h_114 {
     store: Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>,
     store_const: Option<unsafe extern "C" fn(*mut device, *const device_attribute, *const u8, u64) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7904,7 +8191,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -7916,7 +8202,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -7925,7 +8210,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7939,7 +8223,6 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -7947,18 +8230,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7966,7 +8244,6 @@ struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7978,13 +8255,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7992,7 +8267,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8003,7 +8277,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -8013,7 +8286,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8026,14 +8298,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8044,7 +8314,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8054,7 +8323,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8116,9 +8384,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8129,7 +8396,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -8138,7 +8404,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8165,12 +8430,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8178,11 +8440,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8195,7 +8456,6 @@ union __SlateRecord_input_h_480 {
     haptic: ff_haptic_effect,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_attribute {
@@ -8204,12 +8464,9 @@ struct device_attribute {
     __slate_anon_2: __SlateRecord_device_h_114,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct input_dev_poller {
-}
-
+struct input_dev_poller {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8218,7 +8475,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8229,7 +8485,6 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
@@ -8237,12 +8492,9 @@ struct dev_msi_info {
     data: *mut msi_device_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct input_mt {
-}
-
+struct input_mt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8253,7 +8505,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8298,7 +8549,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -8323,15 +8573,22 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits453U0,
 }
 
-
 fn device_add_group(dev: *mut device, grp: *const attribute_group) -> i32 {
-let mut groups: __SlateAlign16<[*const attribute_group; 2]> = __SlateAlign16([grp, core::ptr::null::<attribute_group>()]);
-unsafe { device_add_groups(dev, groups.0.as_mut_ptr() as *const *const attribute_group) }
+    let mut groups: __SlateAlign16<[*const attribute_group; 2]> = __SlateAlign16(
+        [grp, core::ptr::null::<attribute_group>()],
+    );
+    unsafe {
+        device_add_groups(dev, groups.0.as_mut_ptr() as *const *const attribute_group)
+    }
 }
 
 fn device_remove_group(dev: *mut device, grp: *const attribute_group) {
-let mut groups: __SlateAlign16<[*const attribute_group; 2]> = __SlateAlign16([grp, core::ptr::null::<attribute_group>()]);
-unsafe { device_remove_groups(dev, groups.0.as_mut_ptr() as *const *const attribute_group) };
+    let mut groups: __SlateAlign16<[*const attribute_group; 2]> = __SlateAlign16(
+        [grp, core::ptr::null::<attribute_group>()],
+    );
+    unsafe {
+        device_remove_groups(dev, groups.0.as_mut_ptr() as *const *const attribute_group)
+    };
 }
 
 #[repr(C)]
@@ -8342,7 +8599,6 @@ struct serio_device_id {
     id: u8,
     proto: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8370,7 +8626,6 @@ struct serio {
     ps2_cmd_mutex: *mut mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct serio_driver {
@@ -8387,18 +8642,40 @@ struct serio_driver {
     driver: device_driver,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_trackpoint_c_429 {
-}
+struct __SlateRecord_trackpoint_c_429 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const HRTIMER_MODE_ABS: u32 = 0;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -8494,30 +8771,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits91U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits101U0 {
@@ -8550,18 +8806,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits90U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits377U0 {
@@ -8661,6 +8908,102 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits91U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits90U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_id {
@@ -8669,7 +9012,6 @@ struct input_id {
     product: u16,
     version: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8682,7 +9024,6 @@ struct input_absinfo {
     resolution: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_keymap_entry {
@@ -8693,7 +9034,6 @@ struct input_keymap_entry {
     scancode: [u8; 32],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_replay {
@@ -8701,14 +9041,12 @@ struct ff_replay {
     delay: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_trigger {
     button: u16,
     interval: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8719,14 +9057,12 @@ struct ff_envelope {
     fade_level: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_constant_effect {
     level: i16,
     envelope: ff_envelope,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8735,7 +9071,6 @@ struct ff_ramp_effect {
     end_level: i16,
     envelope: ff_envelope,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8747,7 +9082,6 @@ struct ff_condition_effect {
     deadband: u16,
     center: i16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8762,14 +9096,12 @@ struct ff_periodic_effect {
     custom_data: *mut i16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_rumble_effect {
     strong_magnitude: u16,
     weak_magnitude: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8782,7 +9114,6 @@ struct ff_haptic_effect {
     retrigger_period: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ff_effect {
@@ -8793,7 +9124,6 @@ struct ff_effect {
     replay: ff_replay,
     u: __SlateRecord_input_h_480,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8816,7 +9146,6 @@ struct input_device_id {
     driver_info: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_value {
@@ -8824,7 +9153,6 @@ struct input_value {
     code: u16,
     value: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8881,7 +9209,6 @@ struct input_dev {
     ready: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_handler {
@@ -8902,7 +9229,6 @@ struct input_handler {
     node: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct input_handle {
@@ -8915,7 +9241,6 @@ struct input_handle {
     d_node: list_head,
     h_node: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8935,7 +9260,6 @@ struct ff_device {
     effect_owners: [*mut file; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ps2dev {
@@ -8950,7 +9274,6 @@ struct ps2dev {
     receive_handler: Option<unsafe extern "C" fn(*mut ps2dev, u8)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct psmouse_protocol {
@@ -8964,7 +9287,6 @@ struct psmouse_protocol {
     detect: Option<unsafe extern "C" fn(*mut psmouse, bool) -> i32>,
     init: Option<unsafe extern "C" fn(*mut psmouse) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9008,7 +9330,6 @@ struct psmouse {
     pt_deactivate: Option<unsafe extern "C" fn(*mut psmouse)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct psmouse_attribute {
@@ -9019,40 +9340,22 @@ struct psmouse_attribute {
     protect: bool,
 }
 
-
-// Sent for device identification
-// Valid first byte responses to the "Read Secondary ID" (0xE1) command.
-// 0x01 was the original IBM trackpoint, others implement very limited
-// subset of trackpoint features.
-// Read extended button status
-// Execute Power on Reset
-// Register oriented commands/properties
 // RAM Locations for properties
 // Sensitivity
 // Negative Inertia
 // Speed of TP Cursor
 // Backup for Z-axis press
 // Drag Hysteresis
-// TrackPoint doubletap register
 // Minimum amount of force needed
 // Minimum value for a Z-axis press
 // Used to generate a 'click' on Z-axis
 // How sharp of a press
 // Minimum curvature for double click
 // How long a 'hands off' condition
-// Toggling Flag bits
-// Toggle command
-// Disable/Enable Middle Button
 // Disable external device
 // Press to Select
-// Two handed
 // Suppress movement after drag release
-// Bit 3 of the first packet will be set to
-// to the origin of the packet (external or TP)
-// Doubletap register values
-// Enable value
 // Default power on values
-// Toggles
 // 0 means enabled
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9075,71 +9378,87 @@ struct trackpoint_data {
     ext_dev: bool,
 }
 
-
-static trackpoint_variants: __SlateAlign16<[*const u8; 7]> = __SlateAlign16({
-let mut __t0: [*const u8; 7] = unsafe { core::mem::zeroed() };
-__t0[1] = (b"IBM\0".as_ptr() as *mut u8) as *const u8;
-__t0[2] = (b"ALPS\0".as_ptr() as *mut u8) as *const u8;
-__t0[3] = (b"Elan\0".as_ptr() as *mut u8) as *const u8;
-__t0[4] = (b"NXP\0".as_ptr() as *mut u8) as *const u8;
-__t0[5] = (b"JYT_Synaptics\0".as_ptr() as *mut u8) as *const u8;
-__t0[6] = (b"Synaptics\0".as_ptr() as *mut u8) as *const u8;
-__t0
-});
+static trackpoint_variants: __SlateAlign16<[*const u8; 7]> = __SlateAlign16(
+    [
+        core::ptr::null::<u8>(),
+        c"IBM".as_ptr() as *const u8,
+        c"ALPS".as_ptr() as *const u8,
+        c"Elan".as_ptr() as *const u8,
+        c"NXP".as_ptr() as *const u8,
+        c"JYT_Synaptics".as_ptr() as *const u8,
+        c"Synaptics".as_ptr() as *const u8,
+    ],
+);
 
 /// Power-on Reset: Resets all trackpoint parameters, including RAM values,
 /// to defaults.
 /// Returns zero on success, non-zero on failure.
 fn trackpoint_power_on_reset(ps2dev: *mut ps2dev) -> i32 {
-let mut param: [u8; 2] = {
-let mut __t0: [u8; 2] = unsafe { core::mem::zeroed() };
-__t0[0] = 127u8;
-__t0
-};
-let err: i32 = unsafe { ps2_command(ps2dev, param.as_mut_ptr() as *mut u8, MAKE_PS2_CMD!(1i32, 2i32, 226i32) as u32) };
-if err != 0 {
-return err;
-}
-// Check for success response -- 0xAA00
-if (param[0] as i32) != 170 || (param[1] as i32) != 0 {
-return 19i32.wrapping_neg();
-}
-0
+    let mut param: [u8; 2] = [TP_POR as u8, 0];
+    let mut err: i32 = 0;
+    err = unsafe {
+        ps2_command(
+            ps2dev,
+            param.as_mut_ptr(),
+            MAKE_PS2_CMD!(1i32, 2i32, TP_COMMAND) as u32,
+        )
+    };
+    if err != 0 {
+        return err;
+    }
+    // Check for success response -- 0xAA00
+    if (param[0] as i32) != 0xaa || (param[1] as i32) != 0x00 {
+        return ENODEV.wrapping_neg();
+    }
+    0
 }
 
 /// Device IO: read, write and toggle bit
 fn trackpoint_read(ps2dev: *mut ps2dev, loc: u8, results: *mut u8) -> i32 {
-unsafe {
-*results.wrapping_offset(0 as isize) = loc;
-}
-unsafe { ps2_command(ps2dev, results, MAKE_PS2_CMD!(1i32, 1i32, 226i32) as u32) }
+    unsafe {
+        *results.wrapping_offset(0 as isize) = loc;
+    }
+    unsafe { ps2_command(ps2dev, results, MAKE_PS2_CMD!(1i32, 1i32, TP_COMMAND) as u32) }
 }
 
 fn trackpoint_write(ps2dev: *mut ps2dev, loc: u8, val: u8) -> i32 {
-let mut param: [u8; 3] = [129, loc, val];
-unsafe { ps2_command(ps2dev, param.as_mut_ptr() as *mut u8, MAKE_PS2_CMD!(3i32, 0i32, 226i32) as u32) }
+    let mut param: [u8; 3] = [TP_WRITE_MEM as u8, loc, val];
+    unsafe {
+        ps2_command(
+            ps2dev,
+            param.as_mut_ptr(),
+            MAKE_PS2_CMD!(3i32, 0i32, TP_COMMAND) as u32,
+        )
+    }
 }
 
 fn trackpoint_toggle_bit(ps2dev: *mut ps2dev, loc: u8, mask: u8) -> i32 {
-let mut param: [u8; 3] = [71, loc, mask];
-// Bad things will happen if the loc param isn't in this range
-if (loc as i32) < 32 || (loc as i32) >= 47 {
-return 22i32.wrapping_neg();
-}
-unsafe { ps2_command(ps2dev, param.as_mut_ptr() as *mut u8, MAKE_PS2_CMD!(3i32, 0i32, 226i32) as u32) }
+    let mut param: [u8; 3] = [TP_TOGGLE as u8, loc, mask];
+    // Bad things will happen if the loc param isn't in this range
+    if (loc as i32) < 0x20 || (loc as i32) >= 0x2f {
+        return EINVAL.wrapping_neg();
+    }
+    unsafe {
+        ps2_command(
+            ps2dev,
+            param.as_mut_ptr(),
+            MAKE_PS2_CMD!(3i32, 0i32, TP_COMMAND) as u32,
+        )
+    }
 }
 
 fn trackpoint_update_bit(ps2dev: *mut ps2dev, loc: u8, mask: u8, value: u8) -> i32 {
-let mut retval: i32 = 0;
-let mut data: u8 = 0;
-retval = trackpoint_read(ps2dev, loc, core::ptr::addr_of_mut!(data));
-if retval != 0 {
-return retval;
-}
-if (((data as i32) & (mask as i32) == (mask as i32)) as i32) != ((value != 0) as i32) {
-retval = trackpoint_toggle_bit(ps2dev, loc, mask);
-}
-retval
+    let mut retval: i32 = 0;
+    let mut data: u8 = 0;
+    retval = trackpoint_read(ps2dev, loc, core::ptr::addr_of_mut!(data));
+    if retval != 0 {
+        return retval;
+    }
+    if (((data as i32) & (mask as i32) == (mask as i32)) as i32)
+        != ((value != 0) as i32) {
+        retval = trackpoint_toggle_bit(ps2dev, loc, mask);
+    }
+    retval
 }
 
 /// Trackpoint-specific attributes
@@ -9153,434 +9472,738 @@ struct trackpoint_attr_data {
     power_on_default: u8,
 }
 
-
 #[unsafe(link_section = ".text.slate_distinct.trackpoint.trackpoint_show_int_attr")]
-extern "C" fn trackpoint_show_int_attr(psmouse: *mut psmouse, data: *mut (), buf: *mut u8) -> i64 {
-let tp: *mut trackpoint_data = (unsafe { (*psmouse).private }) as *mut trackpoint_data;
-let mut value: u8 = unsafe { *(((tp as *const u8).wrapping_offset((*(data as *mut trackpoint_attr_data)).field_offset as isize) as *mut ()) as *mut u8) };
-if unsafe { (*(data as *mut trackpoint_attr_data)).inverted } {
-value = (value == 0) as u8;
-}
-(unsafe { sprintf(buf, c"%u\n".as_ptr() as *const u8, value as i32) }) as i64
+extern "C" fn trackpoint_show_int_attr(
+    psmouse: *mut psmouse,
+    data: *mut (),
+    buf: *mut u8,
+) -> i64 {
+    let tp: *mut trackpoint_data = unsafe { (*psmouse).private as *mut trackpoint_data };
+    let attr: *mut trackpoint_attr_data = data as *mut trackpoint_attr_data;
+    let mut value: u8 = unsafe {
+        *((((tp as *mut ()) as *const u8).wrapping_offset((*attr).field_offset as isize)
+            as *mut ()) as *mut u8)
+    };
+    if unsafe { (*attr).inverted } {
+        value = (value == 0) as u8;
+    }
+    unsafe { sprintf(buf, c"%u\n".as_ptr() as *const u8, value as i32) as i64 }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.trackpoint.trackpoint_set_int_attr")]
-extern "C" fn trackpoint_set_int_attr(psmouse: *mut psmouse, data: *mut (), buf: *const u8, count: u64) -> i64 {
-let tp: *mut trackpoint_data = (unsafe { (*psmouse).private }) as *mut trackpoint_data;
-let field: *mut u8 = ((unsafe { (tp as *const u8).wrapping_offset((*(data as *mut trackpoint_attr_data)).field_offset as isize) }) as *mut ()) as *mut u8;
-let mut value: u8 = 0;
-let mut err: i32 = unsafe { kstrtou8(buf, 10u32, core::ptr::addr_of_mut!(value)) };
-if err != 0 {
-return err as i64;
-}
-unsafe {
-*field = value;
-}
-err = trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*(data as *mut trackpoint_attr_data)).command }, value);
-let __v0: i32 = err;
-(if __v0 != 0 { __v0 as u64 } else { count }) as i64
+extern "C" fn trackpoint_set_int_attr(
+    psmouse: *mut psmouse,
+    data: *mut (),
+    buf: *const u8,
+    count: u64,
+) -> i64 {
+    let tp: *mut trackpoint_data = unsafe { (*psmouse).private as *mut trackpoint_data };
+    let attr: *mut trackpoint_attr_data = data as *mut trackpoint_attr_data;
+    let field: *mut u8 = unsafe {
+        (((tp as *mut ()) as *const u8).wrapping_offset((*attr).field_offset as isize)
+            as *mut ()) as *mut u8
+    };
+    let mut value: u8 = 0;
+    let mut err: i32 = 0;
+    err = unsafe { kstrtou8(buf, 10u32, core::ptr::addr_of_mut!(value)) };
+    if err != 0 {
+        return err as i64;
+    }
+    unsafe {
+        *field = value;
+    }
+    err = unsafe {
+        trackpoint_write(
+            core::ptr::addr_of_mut!((*psmouse).ps2dev),
+            (*attr).command,
+            value,
+        )
+    };
+    (if err != 0 { err as u64 } else { count }) as i64
 }
 
 #[unsafe(link_section = ".text.slate_distinct.trackpoint.trackpoint_set_bit_attr")]
-extern "C" fn trackpoint_set_bit_attr(psmouse: *mut psmouse, data: *mut (), buf: *const u8, count: u64) -> i64 {
-let tp: *mut trackpoint_data = (unsafe { (*psmouse).private }) as *mut trackpoint_data;
-let field: *mut bool = ((unsafe { (tp as *const u8).wrapping_offset((*(data as *mut trackpoint_attr_data)).field_offset as isize) }) as *mut ()) as *mut bool;
-let mut value: bool = false;
-let mut err: i32 = unsafe { kstrtobool(buf, core::ptr::addr_of_mut!(value)) };
-if err != 0 {
-return err as i64;
-}
-if unsafe { (*(data as *mut trackpoint_attr_data)).inverted } {
-value = !value;
-}
-if ((unsafe { *field }) as i32) != (value as i32) {
-unsafe {
-*field = value;
-}
-err = trackpoint_toggle_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*(data as *mut trackpoint_attr_data)).command }, unsafe { (*(data as *mut trackpoint_attr_data)).mask });
-}
-let __v0: i32 = err;
-(if __v0 != 0 { __v0 as u64 } else { count }) as i64
+extern "C" fn trackpoint_set_bit_attr(
+    psmouse: *mut psmouse,
+    data: *mut (),
+    buf: *const u8,
+    count: u64,
+) -> i64 {
+    let tp: *mut trackpoint_data = unsafe { (*psmouse).private as *mut trackpoint_data };
+    let attr: *mut trackpoint_attr_data = data as *mut trackpoint_attr_data;
+    let field: *mut bool = unsafe {
+        (((tp as *mut ()) as *const u8).wrapping_offset((*attr).field_offset as isize)
+            as *mut ()) as *mut bool
+    };
+    let mut value: bool = false;
+    let mut err: i32 = 0;
+    err = unsafe { kstrtobool(buf, core::ptr::addr_of_mut!(value)) };
+    if err != 0 {
+        return err as i64;
+    }
+    if unsafe { (*attr).inverted } {
+        value = !value;
+    }
+    if (unsafe { *field as i32 }) != (value as i32) {
+        unsafe {
+            *field = value;
+        }
+        err = unsafe {
+            trackpoint_toggle_bit(
+                core::ptr::addr_of_mut!((*psmouse).ps2dev),
+                (*attr).command,
+                (*attr).mask,
+            )
+        };
+    }
+    (if err != 0 { err as u64 } else { count }) as i64
 }
 
 static mut trackpoint_attr_sensitivity: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, sensitivity) as u64;
-__t0.command = 74u8;
-__t0.power_on_default = 128u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, sensitivity) as u64;
+    __t0.command = 0x4au8;
+    __t0.power_on_default = 128u8;
+    __t0
 };
 
 static mut psmouse_attr_sensitivity: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"sensitivity\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_sensitivity) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"sensitivity".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_sensitivity) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_speed: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, speed) as u64;
-__t0.command = 96u8;
-__t0.power_on_default = 97u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, speed) as u64;
+    __t0.command = 0x60u8;
+    __t0.power_on_default = 0x61u8;
+    __t0
 };
 
 static mut psmouse_attr_speed: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"speed\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_speed) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"speed".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_speed) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_inertia: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, inertia) as u64;
-__t0.command = 77u8;
-__t0.power_on_default = 6u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, inertia) as u64;
+    __t0.command = 0x4du8;
+    __t0.power_on_default = 0x06u8;
+    __t0
 };
 
 static mut psmouse_attr_inertia: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"inertia\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_inertia) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"inertia".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_inertia) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_reach: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, reach) as u64;
-__t0.command = 87u8;
-__t0.power_on_default = 10u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, reach) as u64;
+    __t0.command = 0x57u8;
+    __t0.power_on_default = 0x0au8;
+    __t0
 };
 
 static mut psmouse_attr_reach: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"reach\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_reach) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"reach".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_reach) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_draghys: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, draghys) as u64;
-__t0.command = 88u8;
-__t0.power_on_default = 255u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, draghys) as u64;
+    __t0.command = 0x58u8;
+    __t0.power_on_default = 255u8;
+    __t0
 };
 
 static mut psmouse_attr_draghys: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"draghys\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_draghys) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"draghys".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_draghys) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_mindrag: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, mindrag) as u64;
-__t0.command = 89u8;
-__t0.power_on_default = 20u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, mindrag) as u64;
+    __t0.command = 0x59u8;
+    __t0.power_on_default = 0x14u8;
+    __t0
 };
 
 static mut psmouse_attr_mindrag: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"mindrag\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_mindrag) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"mindrag".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_mindrag) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_thresh: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, thresh) as u64;
-__t0.command = 92u8;
-__t0.power_on_default = 8u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, thresh) as u64;
+    __t0.command = 0x5cu8;
+    __t0.power_on_default = 0x08u8;
+    __t0
 };
 
 static mut psmouse_attr_thresh: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"thresh\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_thresh) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"thresh".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_thresh) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_upthresh: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, upthresh) as u64;
-__t0.command = 90u8;
-__t0.power_on_default = 255u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, upthresh) as u64;
+    __t0.command = 0x5au8;
+    __t0.power_on_default = 255u8;
+    __t0
 };
 
 static mut psmouse_attr_upthresh: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"upthresh\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_upthresh) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"upthresh".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_upthresh) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_ztime: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, ztime) as u64;
-__t0.command = 94u8;
-__t0.power_on_default = 38u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, ztime) as u64;
+    __t0.command = 0x5eu8;
+    __t0.power_on_default = 0x26u8;
+    __t0
 };
 
 static mut psmouse_attr_ztime: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"ztime\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_ztime) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"ztime".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_ztime) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_jenks: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, jenks) as u64;
-__t0.command = 93u8;
-__t0.power_on_default = 135u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, jenks) as u64;
+    __t0.command = 0x5du8;
+    __t0.power_on_default = 135u8;
+    __t0
 };
 
 static mut psmouse_attr_jenks: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"jenks\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_jenks) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"jenks".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_jenks) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_drift_time: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, drift_time) as u64;
-__t0.command = 95u8;
-__t0.power_on_default = 5u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, drift_time) as u64;
+    __t0.command = 0x5fu8;
+    __t0.power_on_default = 0x05u8;
+    __t0
 };
 
 static mut psmouse_attr_drift_time: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"drift_time\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_drift_time) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_int_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"drift_time".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_drift_time) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_int_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_press_to_select: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, press_to_select) as u64;
-__t0.command = 44u8;
-__t0.mask = 1u8;
-__t0.inverted = 0i32 != 0i32;
-__t0.power_on_default = 0u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, press_to_select) as u64;
+    __t0.command = 0x2cu8;
+    __t0.mask = 0x01u8;
+    __t0.inverted = false;
+    __t0.power_on_default = 0x00u8;
+    __t0
 };
 
 static mut psmouse_attr_press_to_select: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"press_to_select\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_press_to_select) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_bit_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"press_to_select".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_press_to_select) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_bit_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_skipback: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, skipback) as u64;
-__t0.command = 45u8;
-__t0.mask = 8u8;
-__t0.inverted = 0i32 != 0i32;
-__t0.power_on_default = 0u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, skipback) as u64;
+    __t0.command = 0x2du8;
+    __t0.mask = 0x08u8;
+    __t0.inverted = false;
+    __t0.power_on_default = 0x00u8;
+    __t0
 };
 
 static mut psmouse_attr_skipback: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"skipback\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_skipback) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_bit_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"skipback".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_skipback) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_bit_attr);
+    __t0.protect = true;
+    __t0
 };
 
 static mut trackpoint_attr_ext_dev: trackpoint_attr_data = {
-let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
-__t0.field_offset = core::mem::offset_of!(trackpoint_data, ext_dev) as u64;
-__t0.command = 35u8;
-__t0.mask = 2u8;
-__t0.inverted = 1i32 != 0i32;
-__t0.power_on_default = 0u8;
-__t0
+    let mut __t0: trackpoint_attr_data = unsafe { core::mem::zeroed() };
+    __t0.field_offset = core::mem::offset_of!(trackpoint_data, ext_dev) as u64;
+    __t0.command = 0x23u8;
+    __t0.mask = 0x02u8;
+    __t0.inverted = true;
+    __t0.power_on_default = 0x00u8;
+    __t0
 };
 
 static mut psmouse_attr_ext_dev: psmouse_attribute = {
-let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
-__t0.dattr = device_attribute { attr: {
-let mut __t1: attribute = unsafe { core::mem::zeroed() };
-__t1.name = (b"ext_dev\0".as_ptr() as *mut u8) as *const u8;
-__t1.mode = 420u16;
-__t1
-}, __slate_anon_1: __SlateRecord_device_h_108 { show: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(psmouse_attr_show_helper as *const ()) } }, __slate_anon_2: __SlateRecord_device_h_114 { store: unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(psmouse_attr_set_helper as *const ()) } } };
-__t0.data = (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_ext_dev) }) as *mut ();
-__t0.show = Some(trackpoint_show_int_attr);
-__t0.set = Some(trackpoint_set_bit_attr);
-__t0.protect = 1i32 != 0i32;
-__t0
+    let mut __t0: psmouse_attribute = unsafe { core::mem::zeroed() };
+    __t0.dattr = device_attribute {
+        attr: {
+            let mut __t1: attribute = unsafe { core::mem::zeroed() };
+            __t1.name = c"ext_dev".as_ptr() as *const u8;
+            __t1.mode = (0o0200i32 | (0o0400i32 | 0o0040i32 | 0o0004i32)) as u16;
+            __t1
+        },
+        __slate_anon_1: __SlateRecord_device_h_108 {
+            show: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *mut u8) -> i64>>(
+                    psmouse_attr_show_helper as *const (),
+                )
+            },
+        },
+        __slate_anon_2: __SlateRecord_device_h_114 {
+            store: unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut device, *mut device_attribute, *const u8, u64) -> i64>>(
+                    psmouse_attr_set_helper as *const (),
+                )
+            },
+        },
+    };
+    __t0.data = core::ptr::addr_of_mut!(trackpoint_attr_ext_dev) as *mut ();
+    __t0.show = Some(trackpoint_show_int_attr);
+    __t0.set = Some(trackpoint_set_bit_attr);
+    __t0.protect = true;
+    __t0
 };
 
 fn trackpoint_is_attr_available(psmouse: *mut psmouse, attr: *mut attribute) -> bool {
-let tp: *mut trackpoint_data = (unsafe { (*psmouse).private }) as *mut trackpoint_data;
-((unsafe { (*tp).variant_id }) as i32) == 1 || attr == unsafe { core::ptr::addr_of_mut!(psmouse_attr_sensitivity.dattr.attr) } || attr == unsafe { core::ptr::addr_of_mut!(psmouse_attr_press_to_select.dattr.attr) }
+    let tp: *mut trackpoint_data = unsafe { (*psmouse).private as *mut trackpoint_data };
+    (unsafe { (*tp).variant_id as i32 }) == TP_VARIANT_IBM
+        || attr
+            == unsafe { core::ptr::addr_of_mut!(psmouse_attr_sensitivity.dattr.attr) }
+        || attr
+            == unsafe {
+                core::ptr::addr_of_mut!(psmouse_attr_press_to_select.dattr.attr)
+            }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.trackpoint.trackpoint_is_attr_visible")]
-extern "C" fn trackpoint_is_attr_visible(kobj: *mut kobject, attr: *mut attribute, n: i32) -> u16 {
-let dev: *mut device = kobj_to_dev!(kobj);
-let serio: *mut serio = to_serio_port!(dev);
-let psmouse: *mut psmouse = unsafe { psmouse_from_serio(serio) };
-(if trackpoint_is_attr_available(psmouse, attr) { (unsafe { (*attr).mode }) as i32 } else { 0i32 }) as u16
+extern "C" fn trackpoint_is_attr_visible(
+    kobj: *mut kobject,
+    attr: *mut attribute,
+    n: i32,
+) -> u16 {
+    let dev: *mut device = kobj_to_dev!(kobj);
+    let serio: *mut serio = to_serio_port!(dev);
+    let psmouse: *mut psmouse = unsafe { psmouse_from_serio(serio) };
+    (if trackpoint_is_attr_available(psmouse, attr) {
+        unsafe { (*attr).mode as i32 }
+    } else {
+        0i32
+    }) as u16
 }
 
-static mut trackpoint_attrs: __SlateAlign16<[*mut attribute; 15]> = __SlateAlign16([unsafe { core::ptr::addr_of_mut!(psmouse_attr_sensitivity.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_speed.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_inertia.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_reach.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_draghys.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_mindrag.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_thresh.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_upthresh.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_ztime.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_jenks.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_drift_time.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_press_to_select.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_skipback.dattr.attr) }, unsafe { core::ptr::addr_of_mut!(psmouse_attr_ext_dev.dattr.attr) }, core::ptr::null_mut::<attribute>()]);
+static mut trackpoint_attrs: __SlateAlign16<[*mut attribute; 15]> = __SlateAlign16(
+    unsafe {
+        [
+            core::ptr::addr_of_mut!(psmouse_attr_sensitivity.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_speed.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_inertia.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_reach.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_draghys.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_mindrag.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_thresh.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_upthresh.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_ztime.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_jenks.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_drift_time.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_press_to_select.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_skipback.dattr.attr),
+            core::ptr::addr_of_mut!(psmouse_attr_ext_dev.dattr.attr),
+            core::ptr::null_mut::<attribute>(),
+        ]
+    },
+);
 
-static mut trackpoint_attr_group: attribute_group = {
-let mut __t0: attribute_group = unsafe { core::mem::zeroed() };
-__t0.__slate_anon_1 = __SlateRecord_sysfs_h_107 { is_visible: Some(trackpoint_is_attr_visible) };
-__t0.__slate_anon_4 = __SlateRecord_sysfs_h_118 { attrs: unsafe { core::ptr::addr_of_mut!(trackpoint_attrs.0) as *mut *mut attribute } };
-__t0
+static mut trackpoint_attr_group: attribute_group = attribute_group {
+    __slate_anon_1: __SlateRecord_sysfs_h_107 {
+        is_visible: Some(trackpoint_is_attr_visible),
+    },
+    __slate_anon_4: __SlateRecord_sysfs_h_118 {
+        attrs: unsafe {
+            core::ptr::addr_of_mut!(trackpoint_attrs.0) as *mut *mut attribute
+        },
+    },
+    ..attribute_group::ZERO
 };
 
-fn trackpoint_start_protocol(psmouse: *mut psmouse, variant_id: *mut u8, firmware_id: *mut u8) -> i32 {
-let mut param: [u8; 2] = {
-let mut __t0: [u8; 2] = unsafe { core::mem::zeroed() };
-__t0[0] = 0u8;
-__t0
-};
-let error: i32 = unsafe { ps2_command(core::ptr::addr_of_mut!((*psmouse).ps2dev), param.as_mut_ptr() as *mut u8, MAKE_PS2_CMD!(0i32, 2i32, 225i32) as u32) };
-if error != 0 {
-return error;
-}
-match param[0] as i32 {
-1..=6 => {
-if !variant_id.is_null() {
-unsafe {
-*variant_id = param[0];
-}
-}
-if !firmware_id.is_null() {
-unsafe {
-*firmware_id = param[1];
-}
-}
-return 0;
-}
-_ => {
-}
-}
-19i32.wrapping_neg()
+fn trackpoint_start_protocol(
+    psmouse: *mut psmouse,
+    variant_id: Option<&mut u8>,
+    firmware_id: Option<&mut u8>,
+) -> i32 {
+    let mut variant_id = variant_id;
+    let mut firmware_id = firmware_id;
+    let mut param: [u8; 2] = [0u8; 2];
+    let mut error: i32 = 0;
+    error = unsafe {
+        ps2_command(
+            core::ptr::addr_of_mut!((*psmouse).ps2dev),
+            param.as_mut_ptr(),
+            MAKE_PS2_CMD!(0i32, 2i32, TP_READ_ID) as u32,
+        )
+    };
+    if error != 0 {
+        return error;
+    }
+    match param[0] as i32 {
+        0x01..=0x06 => {
+            if let Some(variant_id) = variant_id.as_deref_mut() {
+                *variant_id = param[0];
+            }
+            if let Some(firmware_id) = firmware_id.as_deref_mut() {
+                *firmware_id = param[1];
+            }
+            return 0;
+        }
+        _ => {}
+    }
+    ENODEV.wrapping_neg()
 }
 
 /// Write parameters to trackpad.
@@ -9588,503 +10211,313 @@ _ => {
 /// 		      power-on reset was run). If so, values will only be
 /// 		      written to TP if they differ from power-on default.
 fn trackpoint_sync(psmouse: *mut psmouse, in_power_on_state: bool) -> i32 {
-let tp: *mut trackpoint_data = (unsafe { (*psmouse).private }) as *mut trackpoint_data;
-if !in_power_on_state && ((unsafe { (*tp).variant_id }) as i32) == 1 {
-// Disable features that may make device unusable
-// with this driver.
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, 45u8, 1u8, 0u8);
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, 32u8, 128u8, 0u8);
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, 35u8, 1u8, 0u8);
-}
-// These properties can be changed in this driver. Only
-// configure them if the values are non-default or if the TP is in
-// an unknown state.
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_sensitivity) };
-let __v0: bool = (!in_power_on_state || ((unsafe { (*tp).sensitivity }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_sensitivity.dattr.attr) });
-if __v0 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).sensitivity });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).sensitivity });
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_inertia) };
-let __v2: bool = (!in_power_on_state || ((unsafe { (*tp).inertia }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_inertia.dattr.attr) });
-if __v2 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).inertia });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).inertia });
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_speed) };
-let __v4: bool = (!in_power_on_state || ((unsafe { (*tp).speed }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_speed.dattr.attr) });
-if __v4 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).speed });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).speed });
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_reach) };
-let __v6: bool = (!in_power_on_state || ((unsafe { (*tp).reach }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_reach.dattr.attr) });
-if __v6 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).reach });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).reach });
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_draghys) };
-let __v8: bool = (!in_power_on_state || ((unsafe { (*tp).draghys }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_draghys.dattr.attr) });
-if __v8 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).draghys });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).draghys });
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_mindrag) };
-let __v10: bool = (!in_power_on_state || ((unsafe { (*tp).mindrag }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_mindrag.dattr.attr) });
-if __v10 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).mindrag });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).mindrag });
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_thresh) };
-let __v12: bool = (!in_power_on_state || ((unsafe { (*tp).thresh }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_thresh.dattr.attr) });
-if __v12 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).thresh });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).thresh });
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_upthresh) };
-let __v14: bool = (!in_power_on_state || ((unsafe { (*tp).upthresh }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_upthresh.dattr.attr) });
-if __v14 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).upthresh });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).upthresh });
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_ztime) };
-let __v16: bool = (!in_power_on_state || ((unsafe { (*tp).ztime }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_ztime.dattr.attr) });
-if __v16 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).ztime });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).ztime });
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_jenks) };
-let __v18: bool = (!in_power_on_state || ((unsafe { (*tp).jenks }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_jenks.dattr.attr) });
-if __v18 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).jenks });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).jenks });
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_drift_time) };
-let __v20: bool = (!in_power_on_state || ((unsafe { (*tp).drift_time }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_drift_time.dattr.attr) });
-if __v20 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*tp).drift_time });
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, unsafe { (*tp).drift_time });
-}
-}
-if true {
-break;
-}
-}
-// toggles
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_press_to_select) };
-let __v22: bool = (!in_power_on_state || ((unsafe { (*tp).press_to_select }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_press_to_select.dattr.attr) });
-if __v22 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, (unsafe { (*tp).press_to_select }) as u8);
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, (unsafe { (*tp).press_to_select }) as u8);
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_skipback) };
-let __v24: bool = (!in_power_on_state || ((unsafe { (*tp).skipback }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_skipback.dattr.attr) });
-if __v24 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, (unsafe { (*tp).skipback }) as u8);
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, (unsafe { (*tp).skipback }) as u8);
-}
-}
-if true {
-break;
-}
-}
-loop {
-let _attr: *mut trackpoint_attr_data = unsafe { core::ptr::addr_of_mut!(trackpoint_attr_ext_dev) };
-let __v26: bool = (!in_power_on_state || ((unsafe { (*tp).ext_dev }) as i32) != ((unsafe { (*_attr).power_on_default }) as i32)) && trackpoint_is_attr_available(psmouse, unsafe { core::ptr::addr_of_mut!(psmouse_attr_ext_dev.dattr.attr) });
-if __v26 {
-if (unsafe { (*_attr).mask }) == 0 {
-trackpoint_write(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, (unsafe { (*tp).ext_dev }) as u8);
-} else {
-trackpoint_update_bit(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }, unsafe { (*_attr).command }, unsafe { (*_attr).mask }, (unsafe { (*tp).ext_dev }) as u8);
-}
-}
-if true {
-break;
-}
-}
-0
+    let tp: *mut trackpoint_data = unsafe { (*psmouse).private as *mut trackpoint_data };
+    if !in_power_on_state && (unsafe { (*tp).variant_id as i32 }) == TP_VARIANT_IBM {
+        // Disable features that may make device unusable
+        // with this driver.
+        trackpoint_update_bit(
+            unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) },
+            TP_TOGGLE_TWOHAND as u8,
+            TP_MASK_TWOHAND as u8,
+            TP_DEF_TWOHAND as u8,
+        );
+        trackpoint_update_bit(
+            unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) },
+            TP_TOGGLE_SOURCE_TAG as u8,
+            TP_MASK_SOURCE_TAG as u8,
+            TP_DEF_SOURCE_TAG as u8,
+        );
+        trackpoint_update_bit(
+            unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) },
+            TP_TOGGLE_MB as u8,
+            TP_MASK_MB as u8,
+            TP_DEF_MB as u8,
+        );
+    }
+    // These properties can be changed in this driver. Only
+    // configure them if the values are non-default or if the TP is in
+    // an unknown state.
+    TRACKPOINT_UPDATE__11!(in_power_on_state, psmouse, tp, sensitivity);
+    TRACKPOINT_UPDATE__14!(in_power_on_state, psmouse, tp, inertia);
+    TRACKPOINT_UPDATE!(in_power_on_state, psmouse, tp, speed);
+    TRACKPOINT_UPDATE__8!(in_power_on_state, psmouse, tp, reach);
+    TRACKPOINT_UPDATE__2!(in_power_on_state, psmouse, tp, draghys);
+    TRACKPOINT_UPDATE__5!(in_power_on_state, psmouse, tp, mindrag);
+    TRACKPOINT_UPDATE__10!(in_power_on_state, psmouse, tp, thresh);
+    TRACKPOINT_UPDATE__3!(in_power_on_state, psmouse, tp, upthresh);
+    TRACKPOINT_UPDATE__4!(in_power_on_state, psmouse, tp, ztime);
+    TRACKPOINT_UPDATE__12!(in_power_on_state, psmouse, tp, jenks);
+    TRACKPOINT_UPDATE__6!(in_power_on_state, psmouse, tp, drift_time);
+    // toggles
+    TRACKPOINT_UPDATE__7!(in_power_on_state, psmouse, tp, press_to_select);
+    TRACKPOINT_UPDATE__9!(in_power_on_state, psmouse, tp, skipback);
+    TRACKPOINT_UPDATE__13!(in_power_on_state, psmouse, tp, ext_dev);
+    0
 }
 
 fn trackpoint_defaults(tp: *mut trackpoint_data) {
-loop {
-unsafe {
-(*tp).sensitivity = trackpoint_attr_sensitivity.power_on_default;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).speed = trackpoint_attr_speed.power_on_default;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).reach = trackpoint_attr_reach.power_on_default;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).draghys = trackpoint_attr_draghys.power_on_default;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).mindrag = trackpoint_attr_mindrag.power_on_default;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).thresh = trackpoint_attr_thresh.power_on_default;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).upthresh = trackpoint_attr_upthresh.power_on_default;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).ztime = trackpoint_attr_ztime.power_on_default;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).jenks = trackpoint_attr_jenks.power_on_default;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).drift_time = trackpoint_attr_drift_time.power_on_default;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).inertia = trackpoint_attr_inertia.power_on_default;
-}
-if true {
-break;
-}
-}
-// toggles
-loop {
-unsafe {
-(*tp).press_to_select = trackpoint_attr_press_to_select.power_on_default != 0;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).skipback = trackpoint_attr_skipback.power_on_default != 0;
-}
-if true {
-break;
-}
-}
-loop {
-unsafe {
-(*tp).ext_dev = trackpoint_attr_ext_dev.power_on_default != 0;
-}
-if true {
-break;
-}
-}
+    TRACKPOINT_SET_POWER_ON_DEFAULT__8!(tp, sensitivity);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__2!(tp, speed);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__14!(tp, reach);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__5!(tp, draghys);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__4!(tp, mindrag);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__13!(tp, thresh);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__9!(tp, upthresh);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__12!(tp, ztime);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__3!(tp, jenks);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__7!(tp, drift_time);
+    TRACKPOINT_SET_POWER_ON_DEFAULT!(tp, inertia);
+    // toggles
+    TRACKPOINT_SET_POWER_ON_DEFAULT__10!(tp, press_to_select);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__6!(tp, skipback);
+    TRACKPOINT_SET_POWER_ON_DEFAULT__11!(tp, ext_dev);
 }
 
 #[unsafe(link_section = ".text.slate_distinct.trackpoint.trackpoint_disconnect")]
 extern "C" fn trackpoint_disconnect(psmouse: *mut psmouse) {
-device_remove_group(unsafe { core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev) }, (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_group) }) as *const attribute_group);
-unsafe { kfree((*psmouse).private as *const ()) };
-unsafe {
-(*psmouse).private = core::ptr::null_mut::<()>();
-}
+    device_remove_group(
+        unsafe { core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev) },
+        core::ptr::addr_of_mut!(trackpoint_attr_group) as *const attribute_group,
+    );
+    unsafe { kfree((*psmouse).private as *const ()) };
+    unsafe {
+        (*psmouse).private = core::ptr::null_mut::<()>();
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.trackpoint.trackpoint_reconnect")]
 extern "C" fn trackpoint_reconnect(psmouse: *mut psmouse) -> i32 {
-let tp: *mut trackpoint_data = (unsafe { (*psmouse).private }) as *mut trackpoint_data;
-let mut error: i32 = trackpoint_start_protocol(psmouse, core::ptr::null_mut::<u8>(), core::ptr::null_mut::<u8>());
-let mut was_reset: bool = false;
-if error != 0 {
-return error;
-}
-was_reset = ((unsafe { (*tp).variant_id }) as i32) == 1 && trackpoint_power_on_reset(unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) }) == 0;
-error = trackpoint_sync(psmouse, was_reset);
-if error != 0 {
-return error;
-}
-0
+    let tp: *mut trackpoint_data = unsafe { (*psmouse).private as *mut trackpoint_data };
+    let mut error: i32 = 0;
+    let mut was_reset: bool = false;
+    error = trackpoint_start_protocol(psmouse, None, None);
+    if error != 0 {
+        return error;
+    }
+    was_reset = (unsafe { (*tp).variant_id as i32 }) == TP_VARIANT_IBM
+        && trackpoint_power_on_reset(
+            unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) },
+        ) == 0;
+    error = trackpoint_sync(psmouse, was_reset);
+    if error != 0 {
+        return error;
+    }
+    0
 }
 
 // List of known incapable device PNP IDs
-static dt_incompatible_devices: __SlateAlign16<[*const u8; 7]> = __SlateAlign16([(b"LEN0304\0".as_ptr() as *mut u8) as *const u8, (b"LEN0306\0".as_ptr() as *mut u8) as *const u8, (b"LEN0317\0".as_ptr() as *mut u8) as *const u8, (b"LEN031A\0".as_ptr() as *mut u8) as *const u8, (b"LEN031B\0".as_ptr() as *mut u8) as *const u8, (b"LEN031C\0".as_ptr() as *mut u8) as *const u8, (b"LEN031D\0".as_ptr() as *mut u8) as *const u8]);
+static dt_incompatible_devices: __SlateAlign16<[*const u8; 7]> = __SlateAlign16(
+    [
+        c"LEN0304".as_ptr() as *const u8,
+        c"LEN0306".as_ptr() as *const u8,
+        c"LEN0317".as_ptr() as *const u8,
+        c"LEN031A".as_ptr() as *const u8,
+        c"LEN031B".as_ptr() as *const u8,
+        c"LEN031C".as_ptr() as *const u8,
+        c"LEN031D".as_ptr() as *const u8,
+    ],
+);
 
 /// Checks if it's a doubletap capable device.
 /// The PNP ID format is "PNP: LEN030d PNP0f13".
 fn trackpoint_is_dt_capable(pnp_id: *const u8) -> bool {
-// Check deny-list
-let mut i: u64 = 0;
-if pnp_id.is_null() {
-return false;
-}
-// Must start with "PNP: LEN03"
-if !strstarts(pnp_id, c"PNP: LEN03".as_ptr() as *const u8) {
-return false;
-}
-// Ensure enough length before comparing
-if (unsafe { strlen(pnp_id) }) < 12 {
-return false;
-}
-while i < ARRAY_SIZE__10!() {
-if (unsafe { strncmp(pnp_id.wrapping_offset(5 as isize), dt_incompatible_devices.0[i as usize], 7u64) }) == 0 {
-return false;
-}
-i = i.wrapping_add(1);
-}
-true
+    if ::slate_support::opaque_is_null(pnp_id) {
+        return false;
+    }
+    // Must start with "PNP: LEN03"
+    if !strstarts(pnp_id, c"PNP: LEN03".as_ptr() as *const u8) {
+        return false;
+    }
+    // Ensure enough length before comparing
+    if (unsafe { strlen(pnp_id) }) < 12 {
+        return false;
+    }
+    // Check deny-list
+    for i in 0..ARRAY_SIZE__36!() {
+        if (unsafe {
+            strncmp(
+                pnp_id.wrapping_offset(5 as isize),
+                dt_incompatible_devices.0[i as usize],
+                7u64,
+            )
+        }) == 0 {
+            return false;
+        }
+    }
+    true
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.trackpoint.trackpoint_detect")]
 extern "C" fn trackpoint_detect(psmouse: *mut psmouse, set_properties: bool) -> i32 {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let ps2dev: *mut ps2dev = unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) };
-let mut variant_id: u8 = 0;
-let mut firmware_id: u8 = 0;
-let mut button_info: u8 = 0;
-let mut error: i32 = trackpoint_start_protocol(psmouse, core::ptr::addr_of_mut!(variant_id), core::ptr::addr_of_mut!(firmware_id));
-if error != 0 {
-return error;
-}
-if !set_properties {
-return 0;
-}
-let mut __v0: *mut trackpoint_data;
-let __obj_size: u64 = size_mul(core::mem::size_of::<trackpoint_data>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut trackpoint_data;
-let tp: *mut trackpoint_data = __v0;
-if tp.is_null() {
-return 12i32.wrapping_neg();
-}
-trackpoint_defaults(tp);
-unsafe {
-(*tp).variant_id = variant_id;
-}
-unsafe {
-(*tp).firmware_id = firmware_id;
-}
-unsafe {
-(*psmouse).private = tp as *mut ();
-}
-unsafe {
-(*psmouse).vendor = trackpoint_variants.0[(variant_id as i32) as usize];
-}
-unsafe {
-(*psmouse).name = c"TrackPoint".as_ptr() as *const u8;
-}
-unsafe {
-(*psmouse).reconnect = Some(trackpoint_reconnect);
-}
-unsafe {
-(*psmouse).disconnect = Some(trackpoint_disconnect);
-}
-if (variant_id as i32) != 1 {
-// Newer variants do not support extended button query.
-button_info = 51;
-} else {
-error = trackpoint_read(ps2dev, 75u8, core::ptr::addr_of_mut!(button_info));
-if error != 0 {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev) as *const device, c"trackpoint: failed to get extended button data, assuming 3 buttons\n".as_ptr() as *const u8) };
-button_info = 51;
-} else {
-if button_info == 0 {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev) as *const device, c"trackpoint: got 0 in extended button data, assuming 3 buttons\n".as_ptr() as *const u8) };
-button_info = 51;
-}
-}
-}
-if (button_info as i32) & 15 >= 3 {
-unsafe { input_set_capability((*psmouse).dev, 1u32, 274u32) };
-}
-__set_bit!(0i32, unsafe { (*(*psmouse).dev).propbit.as_mut_ptr() as *mut u64 });
-__set_bit!(5i32, unsafe { (*(*psmouse).dev).propbit.as_mut_ptr() as *mut u64 });
-let __v8: bool = (variant_id as i32) != 1 || trackpoint_power_on_reset(ps2dev) != 0;
-if __v8 {
-// Write defaults to TP if we did not reset the trackpoint.
-trackpoint_sync(psmouse, false);
-}
-error = device_add_group(unsafe { core::ptr::addr_of_mut!((*(*ps2dev).serio).dev) }, (unsafe { core::ptr::addr_of_mut!(trackpoint_attr_group) }) as *const attribute_group);
-if error != 0 {
-while false {
-}
-unsafe { _dev_err(core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev) as *const device, c"trackpoint: failed to create sysfs attributes, error: %d\n".as_ptr() as *const u8, error) };
-unsafe { kfree((*psmouse).private as *const ()) };
-unsafe {
-(*psmouse).private = core::ptr::null_mut::<()>();
-}
-return 1i32.wrapping_neg();
-}
-while false {
-}
-unsafe { _dev_info(core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev) as *const device, c"trackpoint: %s TrackPoint firmware: 0x%02x, buttons: %d/%d\n".as_ptr() as *const u8, (*psmouse).vendor, firmware_id as i32, ((button_info as i32) & 240) >> 4i32, (button_info as i32) & 15) };
-if trackpoint_is_dt_capable((unsafe { (*(*ps2dev).serio).firmware_id.as_mut_ptr() as *mut u8 }) as *const u8) {
-error = trackpoint_write(ps2dev, 88u8, 255u8);
-if error != 0 {
-while false {
-}
-unsafe { _dev_warn(core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev) as *const device, c"trackpoint: Failed to enable doubletap: %d\n".as_ptr() as *const u8, error) };
-}
-}
-0
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let ps2dev: *mut ps2dev = unsafe { core::ptr::addr_of_mut!((*psmouse).ps2dev) };
+    let mut tp: *mut trackpoint_data = core::ptr::null_mut();
+    let mut variant_id: u8 = 0;
+    let mut firmware_id: u8 = 0;
+    let mut button_info: u8 = 0;
+    let mut error: i32 = 0;
+    error = trackpoint_start_protocol(
+        psmouse,
+        Some(&mut variant_id),
+        Some(&mut firmware_id),
+    );
+    if error != 0 {
+        return error;
+    }
+    if !set_properties {
+        return 0;
+    }
+    let mut __v0: *mut trackpoint_data;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<trackpoint_data>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut trackpoint_data;
+    tp = __v0;
+    if ::slate_support::opaque_is_null(tp) {
+        return ENOMEM.wrapping_neg();
+    }
+    trackpoint_defaults(tp);
+    unsafe {
+        (*tp).variant_id = variant_id;
+        (*tp).firmware_id = firmware_id;
+        (*psmouse).private = tp as *mut ();
+        (*psmouse).vendor = trackpoint_variants.0[variant_id as usize];
+        (*psmouse).name = c"TrackPoint".as_ptr() as *const u8;
+        (*psmouse).reconnect = Some(trackpoint_reconnect);
+        (*psmouse).disconnect = Some(trackpoint_disconnect);
+    }
+    if (variant_id as i32) != TP_VARIANT_IBM {
+        // Newer variants do not support extended button query.
+        button_info = 0x33;
+    } else {
+        error = trackpoint_read(
+            ps2dev,
+            TP_EXT_BTN as u8,
+            core::ptr::addr_of_mut!(button_info),
+        );
+        if error != 0 {
+            unsafe {
+                dev_warn!(
+                    core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev),
+                    c"trackpoint: failed to get extended button data, assuming 3 buttons\n"
+                        .as_ptr() as *mut u8
+                );
+            }
+            button_info = 0x33;
+        } else {
+            if button_info == 0 {
+                unsafe {
+                    dev_warn!(
+                        core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev),
+                        c"trackpoint: got 0 in extended button data, assuming 3 buttons\n"
+                            .as_ptr() as *mut u8
+                    );
+                }
+                button_info = 0x33;
+            }
+        }
+    }
+    if (button_info as i32) & 0x0f >= 3 {
+        unsafe {
+            input_set_capability((*psmouse).dev, EV_KEY as u32, BTN_MIDDLE as u32)
+        };
+    }
+    unsafe {
+        __set_bit!(0x00i32, (*(*psmouse).dev).propbit.as_mut_ptr());
+        __set_bit!(0x05i32, (*(*psmouse).dev).propbit.as_mut_ptr());
+    }
+    if (variant_id as i32) != TP_VARIANT_IBM || trackpoint_power_on_reset(ps2dev) != 0 {
+        // Write defaults to TP if we did not reset the trackpoint.
+        trackpoint_sync(psmouse, false);
+    }
+    error = device_add_group(
+        unsafe { core::ptr::addr_of_mut!((*(*ps2dev).serio).dev) },
+        core::ptr::addr_of_mut!(trackpoint_attr_group) as *const attribute_group,
+    );
+    if error != 0 {
+        unsafe {
+            dev_err!(
+                core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev),
+                c"trackpoint: failed to create sysfs attributes, error: %d\n".as_ptr()
+                    as *mut u8,
+                error
+            );
+        }
+        unsafe { kfree((*psmouse).private as *const ()) };
+        unsafe {
+            (*psmouse).private = core::ptr::null_mut::<()>();
+        }
+        return -1;
+    }
+    unsafe {
+        dev_info__4!(
+            core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev),
+            c"trackpoint: %s TrackPoint firmware: 0x%02x, buttons: %d/%d\n".as_ptr()
+                as *mut u8,
+            (*psmouse).vendor,
+            firmware_id as i32,
+            ((button_info as i32) & 0xf0) >> 4i32,
+            (button_info as i32) & 0x0f
+        );
+    }
+    if trackpoint_is_dt_capable(
+        unsafe { (*(*ps2dev).serio).firmware_id.as_mut_ptr() as *const u8 },
+    ) {
+        error = trackpoint_write(ps2dev, TP_DOUBLETAP as u8, TP_DOUBLETAP_ENABLE as u8);
+        if error != 0 {
+            unsafe {
+                dev_warn__2!(
+                    core::ptr::addr_of_mut!((*(*psmouse).ps2dev.serio).dev),
+                    c"trackpoint: Failed to enable doubletap: %d\n".as_ptr() as *mut u8,
+                    error
+                );
+            }
+        }
+    }
+    0
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

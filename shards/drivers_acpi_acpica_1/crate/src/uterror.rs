@@ -1783,20 +1783,23 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FREE {
-($a:expr) => {
-acpi_os_free(($a) as *mut ());
-};
+    ($a:expr) => {
+        acpi_os_free(($a) as *mut ());
+    };
 }
 
+const ACPI_NS_NO_UPSEARCH: i32 = 0i32;
+
+const ANOBJ_EVALUATED: i32 = 0x20i32;
+
 macro_rules! va_end {
-() => {
-};
+    () => {};
 }
 
 unsafe extern "C" {
@@ -1804,8 +1807,16 @@ unsafe extern "C" {
     fn acpi_os_printf(arg0: *const u8, ...);
     fn acpi_os_vprintf(arg0: *const u8, arg1: core::ffi::VaList<'static>);
     fn acpi_format_exception(arg0: u32) -> *const u8;
-    fn acpi_ns_build_prefixed_pathname(arg0: *mut acpi_generic_state, arg1: *const u8) -> *mut u8;
-    fn acpi_ns_get_node(arg0: *mut acpi_namespace_node, arg1: *const u8, arg2: u32, arg3: *mut *mut acpi_namespace_node) -> u32;
+    fn acpi_ns_build_prefixed_pathname(
+        arg0: *mut acpi_generic_state,
+        arg1: *const u8,
+    ) -> *mut u8;
+    fn acpi_ns_get_node(
+        arg0: *mut acpi_namespace_node,
+        arg1: *const u8,
+        arg2: u32,
+        arg3: *mut *mut acpi_namespace_node,
+    ) -> u32;
     fn acpi_ns_print_node_pathname(arg0: *mut acpi_namespace_node, arg1: *const u8);
 }
 
@@ -1816,9 +1827,8 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 fn acpi_os_free(memory: *mut ()) {
-unsafe { kfree(memory as *const ()) };
+    unsafe { kfree(memory as *const ()) };
 }
 
 #[repr(C)]
@@ -1835,8 +1845,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
-// Set on first evaluation of node
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1847,14 +1855,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1863,7 +1869,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1876,14 +1881,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1896,7 +1899,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1915,7 +1917,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -1924,7 +1925,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -1937,7 +1937,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -1948,7 +1947,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1966,7 +1964,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -1982,7 +1979,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -1993,7 +1989,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2010,7 +2005,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2025,7 +2019,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2037,14 +2030,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2060,7 +2051,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2075,7 +2065,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2088,7 +2077,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2099,7 +2087,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2140,7 +2127,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2162,7 +2148,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2208,7 +2193,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2216,7 +2200,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2233,7 +2216,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2248,7 +2230,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2260,7 +2241,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2278,7 +2258,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2293,7 +2272,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2310,7 +2288,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2321,7 +2298,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2342,7 +2318,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2359,7 +2334,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2381,7 +2355,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2397,14 +2370,12 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2419,7 +2390,6 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_power_resource {
@@ -2433,7 +2403,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2450,7 +2419,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2462,7 +2430,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2496,7 +2463,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2521,7 +2487,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2542,7 +2507,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2565,7 +2529,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2587,7 +2550,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2602,7 +2564,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2623,7 +2584,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2643,7 +2603,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2659,7 +2618,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2672,7 +2630,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2683,7 +2640,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2715,7 +2671,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2774,8 +2729,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 8] = [117, 116, 101, 114, 114, 111, 114, 0];
+static _acpi_module_name: [u8; 8] = *b"uterror\0";
 
 /// This module contains internal error functions that may
 /// be configured out.
@@ -2795,18 +2749,38 @@ static _acpi_module_name: [u8; 8] = [117, 116, 101, 114, 114, 111, 114, 0];
 ///              method/object is detected. This prevents a flood of error
 ///              messages for methods that are repeatedly evaluated.
 #[unsafe(no_mangle)]
-unsafe extern "C" fn acpi_ut_predefined_warning(module_name: *const u8, line_number: u32, pathname: *mut u8, node_flags: u16, format: *const u8, mut __va_args: ...) {
-let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// Warning messages for this method/object will be disabled after the
-// first time a validation fails or an object is successfully repaired.
-if (node_flags as i32) & 32 != 0 {
-return;
-}
-unsafe { acpi_os_printf(c"\x014ACPI Warning: %s: ".as_ptr() as *const u8, pathname) };
-arg_list = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-unsafe { acpi_os_vprintf(format, arg_list.clone()) };
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
-va_end!();
+unsafe extern "C" fn acpi_ut_predefined_warning(
+    module_name: *const u8,
+    line_number: u32,
+    pathname: *mut u8,
+    node_flags: u16,
+    format: *const u8,
+    mut __va_args: ...,
+) {
+    let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    // Warning messages for this method/object will be disabled after the
+    // first time a validation fails or an object is successfully repaired.
+    if (node_flags as i32) & ANOBJ_EVALUATED != 0 {
+        return;
+    }
+    unsafe {
+        acpi_os_printf(c"\x014ACPI Warning: %s: ".as_ptr() as *const u8, pathname)
+    };
+    arg_list = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    unsafe { acpi_os_vprintf(format, arg_list.clone()) };
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
+    va_end!();
 }
 
 // FUNCTION:    acpi_ut_predefined_info
@@ -2824,18 +2798,36 @@ va_end!();
 //              method/object is detected. This prevents a flood of
 //              messages for methods that are repeatedly evaluated.
 #[unsafe(no_mangle)]
-unsafe extern "C" fn acpi_ut_predefined_info(module_name: *const u8, line_number: u32, pathname: *mut u8, node_flags: u16, format: *const u8, mut __va_args: ...) {
-let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// Warning messages for this method/object will be disabled after the
-// first time a validation fails or an object is successfully repaired.
-if (node_flags as i32) & 32 != 0 {
-return;
-}
-unsafe { acpi_os_printf(c"\x016ACPI: %s: ".as_ptr() as *const u8, pathname) };
-arg_list = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-unsafe { acpi_os_vprintf(format, arg_list.clone()) };
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
-va_end!();
+unsafe extern "C" fn acpi_ut_predefined_info(
+    module_name: *const u8,
+    line_number: u32,
+    pathname: *mut u8,
+    node_flags: u16,
+    format: *const u8,
+    mut __va_args: ...,
+) {
+    let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    // Warning messages for this method/object will be disabled after the
+    // first time a validation fails or an object is successfully repaired.
+    if (node_flags as i32) & ANOBJ_EVALUATED != 0 {
+        return;
+    }
+    unsafe { acpi_os_printf(c"\x016ACPI: %s: ".as_ptr() as *const u8, pathname) };
+    arg_list = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    unsafe { acpi_os_vprintf(format, arg_list.clone()) };
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
+    va_end!();
 }
 
 // FUNCTION:    acpi_ut_predefined_bios_error
@@ -2853,18 +2845,41 @@ va_end!();
 //              method/object is detected. This prevents a flood of
 //              messages for methods that are repeatedly evaluated.
 #[unsafe(no_mangle)]
-unsafe extern "C" fn acpi_ut_predefined_bios_error(module_name: *const u8, line_number: u32, pathname: *mut u8, node_flags: u16, format: *const u8, mut __va_args: ...) {
-let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-// Warning messages for this method/object will be disabled after the
-// first time a validation fails or an object is successfully repaired.
-if (node_flags as i32) & 32 != 0 {
-return;
-}
-unsafe { acpi_os_printf(c"\x013ACPI BIOS Error (bug): %s: ".as_ptr() as *const u8, pathname) };
-arg_list = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-unsafe { acpi_os_vprintf(format, arg_list.clone()) };
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
-va_end!();
+unsafe extern "C" fn acpi_ut_predefined_bios_error(
+    module_name: *const u8,
+    line_number: u32,
+    pathname: *mut u8,
+    node_flags: u16,
+    format: *const u8,
+    mut __va_args: ...,
+) {
+    let mut arg_list: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
+    // Warning messages for this method/object will be disabled after the
+    // first time a validation fails or an object is successfully repaired.
+    if (node_flags as i32) & ANOBJ_EVALUATED != 0 {
+        return;
+    }
+    unsafe {
+        acpi_os_printf(
+            c"\x013ACPI BIOS Error (bug): %s: ".as_ptr() as *const u8,
+            pathname,
+        )
+    };
+    arg_list = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    unsafe { acpi_os_vprintf(format, arg_list.clone()) };
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
+    va_end!();
 }
 
 // FUNCTION:    acpi_ut_prefixed_namespace_error
@@ -2883,32 +2898,61 @@ va_end!();
 //
 // NOTE:        10/2017: Treat the major ns_lookup errors as firmware errors
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_prefixed_namespace_error(module_name: *const u8, line_number: u32, prefix_scope: *mut acpi_generic_state, internal_path: *const u8, lookup_status: u32) {
-let mut message: *const u8 = unsafe { core::mem::zeroed() };
-// Main cases:
-// 1) Object creation, object must not already exist
-// 2) Object lookup, object must exist
-match lookup_status {
-7 => {
-unsafe { acpi_os_printf(c"\x013ACPI BIOS Error (bug): ".as_ptr() as *const u8) };
-message = c"Failure creating named object".as_ptr() as *const u8;
-}
-5 => {
-unsafe { acpi_os_printf(c"\x013ACPI BIOS Error (bug): ".as_ptr() as *const u8) };
-message = c"Could not resolve symbol".as_ptr() as *const u8;
-}
-_ => {
-unsafe { acpi_os_printf(c"\x013ACPI Error: ".as_ptr() as *const u8) };
-message = c"Failure resolving symbol".as_ptr() as *const u8;
-}
-}
-// Concatenate the prefix path and the internal path
-let full_path: *mut u8 = unsafe { acpi_ns_build_prefixed_pathname(prefix_scope, internal_path) };
-unsafe { acpi_os_printf(c"%s [%s], %s".as_ptr() as *const u8, message, if !full_path.is_null() { full_path } else { c"Could not get pathname".as_ptr() as *mut u8 }, acpi_format_exception(lookup_status)) };
-if !full_path.is_null() {
-ACPI_FREE!(full_path);
-}
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
+extern "C" fn acpi_ut_prefixed_namespace_error(
+    module_name: *const u8,
+    line_number: u32,
+    prefix_scope: *mut acpi_generic_state,
+    internal_path: *const u8,
+    lookup_status: u32,
+) {
+    let mut full_path: *mut u8 = core::ptr::null_mut();
+    let mut message: *const u8 = core::ptr::null();
+    // Main cases:
+    // 1) Object creation, object must not already exist
+    // 2) Object lookup, object must exist
+    match lookup_status {
+        7 => {
+            unsafe {
+                acpi_os_printf(c"\x013ACPI BIOS Error (bug): ".as_ptr() as *const u8)
+            };
+            message = c"Failure creating named object".as_ptr() as *const u8;
+        }
+        5 => {
+            unsafe {
+                acpi_os_printf(c"\x013ACPI BIOS Error (bug): ".as_ptr() as *const u8)
+            };
+            message = c"Could not resolve symbol".as_ptr() as *const u8;
+        }
+        _ => {
+            unsafe { acpi_os_printf(c"\x013ACPI Error: ".as_ptr() as *const u8) };
+            message = c"Failure resolving symbol".as_ptr() as *const u8;
+        }
+    }
+    // Concatenate the prefix path and the internal path
+    full_path = unsafe { acpi_ns_build_prefixed_pathname(prefix_scope, internal_path) };
+    unsafe {
+        acpi_os_printf(
+            c"%s [%s], %s".as_ptr() as *const u8,
+            message,
+            if !::slate_support::opaque_is_null(full_path) {
+                full_path
+            } else {
+                c"Could not get pathname".as_ptr() as *mut u8
+            },
+            acpi_format_exception(lookup_status),
+        )
+    };
+    if !::slate_support::opaque_is_null(full_path) {
+        ACPI_FREE!(full_path);
+    }
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
 }
 
 // FUNCTION:    acpi_ut_method_error
@@ -2924,17 +2968,45 @@ unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32,
 //
 // DESCRIPTION: Print error message with the full pathname for the method.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_method_error(module_name: *const u8, line_number: u32, message: *const u8, prefix_node: *mut acpi_namespace_node, path: *const u8, method_status: u32) {
-let mut status: u32 = 0;
-let mut node: *mut acpi_namespace_node = prefix_node;
-unsafe { acpi_os_printf(c"\x013ACPI Error: ".as_ptr() as *const u8) };
-if !path.is_null() {
-status = unsafe { acpi_ns_get_node(prefix_node, path, 0u32, core::ptr::addr_of_mut!(node)) };
-if ACPI_FAILURE!(status) != 0 {
-unsafe { acpi_os_printf(c"[Could not get node by pathname]".as_ptr() as *const u8) };
-}
-}
-unsafe { acpi_ns_print_node_pathname(node, message) };
-unsafe { acpi_os_printf(c" due to previous error (%s)".as_ptr() as *const u8, acpi_format_exception(method_status)) };
-unsafe { acpi_os_printf(c" (%8.8X/%s-%u)\n".as_ptr() as *const u8, 539362312i32, module_name, line_number) };
+extern "C" fn acpi_ut_method_error(
+    module_name: *const u8,
+    line_number: u32,
+    message: *const u8,
+    prefix_node: *mut acpi_namespace_node,
+    path: *const u8,
+    method_status: u32,
+) {
+    let mut status: u32 = 0;
+    let mut node: *mut acpi_namespace_node = prefix_node;
+    unsafe { acpi_os_printf(c"\x013ACPI Error: ".as_ptr() as *const u8) };
+    if !::slate_support::opaque_is_null(path) {
+        status = unsafe {
+            acpi_ns_get_node(
+                prefix_node,
+                path,
+                ACPI_NS_NO_UPSEARCH as u32,
+                core::ptr::addr_of_mut!(node),
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            unsafe {
+                acpi_os_printf(c"[Could not get node by pathname]".as_ptr() as *const u8)
+            };
+        }
+    }
+    unsafe { acpi_ns_print_node_pathname(node, message) };
+    unsafe {
+        acpi_os_printf(
+            c" due to previous error (%s)".as_ptr() as *const u8,
+            acpi_format_exception(method_status),
+        )
+    };
+    unsafe {
+        acpi_os_printf(
+            c" (%8.8X/%s-%u)\n".as_ptr() as *const u8,
+            0x20260408i32,
+            module_name,
+            line_number,
+        )
+    };
 }

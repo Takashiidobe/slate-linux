@@ -485,7 +485,6 @@
 //!
 //! This has to be kept in sync with the statistics in zone_stat_item
 //! above and the descriptions in vmstat_text in mm/vmstat.c
-//! Docs say 0 for future compat.
 //! GFP_ZONE_BAD is a bitmap for all combinations of __GFP_DMA, __GFP_DMA32
 //! __GFP_HIGHMEM and __GFP_MOVABLE that are not permitted. One flag per
 //! entry starting with bit 0. Bit is set if the combination is not
@@ -2335,26 +2334,41 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const APIC_EOI_ACK: i32 = 0x0i32;
+
+const APIC_EOI: i32 = 0xb0i32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! __fix_to_virt {
-($x:expr) => {
-round_up__2!((10u64.wrapping_neg() << 20i32).wrapping_add(4096u64), 2097152i32).wrapping_sub(_AC!() << 12i32).wrapping_sub((($x) << 12i32) as u64)
-};
+    ($x:expr) => {
+        round_up!(
+                (10u64.wrapping_neg() << 20i32).wrapping_add(1u64 << 12i32),
+                1i32 << 21i32
+            )
+            .wrapping_sub(_AC!() << 12i32)
+            .wrapping_sub((($x) << 12i32) as u64)
+    };
 }
 
 /// This looks more complex than it should be. But we need to
 /// get the type for the ~ right in round_down (it needs to be
 /// as wide as the result!), and we want to evaluate the macro
 /// arguments just once each.
-macro_rules! __round_mask__2 {
-($y:expr) => {
-$y.wrapping_sub(1) as u64
-};
+macro_rules! __round_mask {
+    ($y:expr) => {
+        $y.wrapping_sub(1) as u64
+    };
 }
 
 /// round_up - round up to next specified power of 2
@@ -2363,10 +2377,10 @@ $y.wrapping_sub(1) as u64
 ///
 /// Rounds @x up to next multiple of @y (which must be a power of 2).
 /// To perform arbitrary rounding up, use roundup() below.
-macro_rules! round_up__2 {
-($x:expr, $y:expr) => {
-($x.wrapping_sub(1) | __round_mask__2!($y)).wrapping_add(1)
-};
+macro_rules! round_up {
+    ($x:expr, $y:expr) => {
+        ($x.wrapping_sub(1) | __round_mask!($y)).wrapping_add(1)
+    };
 }
 
 unsafe extern "C" {
@@ -2391,7 +2405,6 @@ struct cpumask {
     bits: [u64; 1],
 }
 
-
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
 //
@@ -2399,17 +2412,16 @@ struct cpumask {
 // a macro so it's const-correct.
 #[inline(always)]
 fn fix_to_virt(idx: u32) -> u64 {
-loop {
-if idx >= 1536 {
-unsafe { __compiletime_assert_317() };
-unsafe { core::hint::unreachable_unchecked() };
+    if idx >= __end_of_fixed_addresses {
+        unsafe { __compiletime_assert_317() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __fix_to_virt!(idx)
 }
-if true {
-break;
-}
-}
-__fix_to_virt!(idx)
-}
+
+const FIX_APIC_BASE: u32 = 515;
+
+const __end_of_fixed_addresses: u32 = 1536;
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2427,37 +2439,49 @@ mod __slate_bits {
     }
 }
 
-fn readl(mut addr: *const ()) -> u32 {
-let mut ret: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movl ({1:r}),{0:e}", lateout(reg) __t0, in(reg) addr as *mut u32, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-ret
+fn readl(addr: *const ()) -> u32 {
+    let mut ret: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movl ({1:r}),{0:e}",
+            lateout(reg) ret,
+            in(reg) addr as *mut u32,
+            options(nostack, att_syntax),
+        );
+    }
+    ret
 }
 
 #[unsafe(link_section = ".text.slate_distinct.apic_flat_64.native_apic_mem_write")]
 extern "C" fn native_apic_mem_write(reg: u32, mut v: u32) {
-let mut addr: *mut u32 = fix_to_virt(515u32).wrapping_add(reg as u64) as *mut u32;
-unsafe {
-let __t0: u32;
-core::arch::asm!("# ALT: oldinstr\n771:\n\tmovl {0:e}, ({1:r})\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (22*32 + (5))\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\txchgl {0:e}, ({1:r})\n775:\n.popsection\n\n# {2}\n# {3}", inlateout(reg) v as u32 => __t0, in(reg) addr, const 0 as i32, in(reg) addr, options(nostack, att_syntax));
-v = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
+    let addr: *mut u32 = fix_to_virt(FIX_APIC_BASE).wrapping_add(reg as u64) as *mut u32;
+    unsafe {
+        core::arch::asm!(
+            "# ALT: oldinstr\n771:\n\tmovl {0:e}, ({1:r})\n772:\n# ALT: padding\n.skip -(((775f-774f)-(772b-771b)) > 0) * ((775f-774f)-(772b-771b)),0x90\n773:\n.pushsection .altinstructions, \"aM\", @progbits, 14\n .long 771b - .\n .long 774f - .\n .4byte (22*32 + (5))\n .byte 773b-771b\n .byte 775f-774f\n.popsection\n.pushsection .altinstr_replacement, \"ax\"\n912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n# ALT: replacement\n774:\n\txchgl {0:e}, ({1:r})\n775:\n.popsection\n\n# {2}\n# {3}",
+            inlateout(reg) v => v,
+            in(reg) addr,
+            const 0i32,
+            in(reg) addr,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.apic_flat_64.native_apic_mem_read")]
 extern "C" fn native_apic_mem_read(reg: u32) -> u32 {
-readl((fix_to_virt(515u32).wrapping_add(reg as u64) as *mut ()) as *const ())
+    readl((fix_to_virt(FIX_APIC_BASE).wrapping_add(reg as u64) as *mut ()) as *const ())
 }
 
 #[unsafe(link_section = ".text.slate_distinct.apic_flat_64.native_apic_mem_eoi")]
 extern "C" fn native_apic_mem_eoi() {
-native_apic_mem_write(176u32, 0u32);
+    native_apic_mem_write(APIC_EOI as u32, APIC_EOI_ACK as u32);
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_apic: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym apic, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_apic: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym apic,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2492,62 +2516,114 @@ struct apic {
     name: *mut u8,
 }
 
-
 // APIC drivers are probed based on how they are listed in the .apicdrivers
 // section. So the order is important and enforced by the ordering
 // of different apic driver files in the Makefile.
 #[unsafe(link_section = ".text.slate_distinct.apic_flat_64.physflat_get_apic_id")]
 extern "C" fn physflat_get_apic_id(x: u32) -> u32 {
-x >> 24i32 & 255
+    x >> 24i32 & 0xff
 }
 
 #[unsafe(link_section = ".text.slate_distinct.apic_flat_64.physflat_probe")]
 extern "C" fn physflat_probe() -> i32 {
-1
+    1
 }
 
 #[unsafe(link_section = ".text.slate_distinct.apic_flat_64.physflat_acpi_madt_oem_check")]
-extern "C" fn physflat_acpi_madt_oem_check(oem_id: *mut u8, oem_table_id: *mut u8) -> i32 {
-1
+extern "C" fn physflat_acpi_madt_oem_check(
+    oem_id: *mut u8,
+    oem_table_id: *mut u8,
+) -> i32 {
+    1
 }
 
 #[unsafe(link_section = ".data..ro_after_init")]
 static mut apic_physflat: apic = {
-let mut __t0: apic = unsafe { core::mem::zeroed() };
-__t0.eoi = Some(native_apic_mem_eoi);
-__t0.write = Some(native_apic_mem_write);
-__t0.read = Some(native_apic_mem_read);
-__t0.wait_icr_idle = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(apic_mem_wait_icr_idle as *const ()) };
-__t0.safe_wait_icr_idle = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> u32>>(apic_mem_wait_icr_idle_timeout as *const ()) };
-__t0.send_IPI = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32, i32)>>(default_send_IPI_single_phys as *const ()) };
-__t0.send_IPI_mask = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const cpumask, i32)>>(default_send_IPI_mask_sequence_phys as *const ()) };
-__t0.send_IPI_mask_allbutself = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const cpumask, i32)>>(default_send_IPI_mask_allbutself_phys as *const ()) };
-__t0.send_IPI_allbutself = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32)>>(default_send_IPI_allbutself as *const ()) };
-__t0.send_IPI_all = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32)>>(default_send_IPI_all as *const ()) };
-__t0.send_IPI_self = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32)>>(default_send_IPI_self as *const ()) };
-__t0.__slate_bits_0.__set_disable_esr(0u32);
-__t0.__slate_bits_0.__set_dest_mode_logical(0u32);
-__t0.__slate_bits_0.__set_nmi_to_offline_cpu(1u32);
-__t0.calc_dest_apicid = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32) -> u32>>(apic_default_calc_apicid as *const ()) };
-__t0.icr_read = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> u64>>(native_apic_icr_read as *const ()) };
-__t0.icr_write = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u32)>>(native_apic_icr_write as *const ()) };
-__t0.max_apic_id = 254u32;
-__t0.probe = Some(physflat_probe);
-__t0.acpi_madt_oem_check = Some(physflat_acpi_madt_oem_check);
-__t0.cpu_present_to_apicid = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32) -> u32>>(default_cpu_present_to_apicid as *const ()) };
-__t0.get_apic_id = Some(physflat_get_apic_id);
-__t0.name = b"physical flat\0".as_ptr() as *mut u8;
-__t0
+    let mut __t0: apic = unsafe { core::mem::zeroed() };
+    __t0.eoi = Some(native_apic_mem_eoi);
+    __t0.write = Some(native_apic_mem_write);
+    __t0.read = Some(native_apic_mem_read);
+    __t0.wait_icr_idle = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn()>>(
+            apic_mem_wait_icr_idle as *const (),
+        )
+    };
+    __t0.safe_wait_icr_idle = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> u32>>(
+            apic_mem_wait_icr_idle_timeout as *const (),
+        )
+    };
+    __t0.send_IPI = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32, i32)>>(
+            default_send_IPI_single_phys as *const (),
+        )
+    };
+    __t0.send_IPI_mask = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const cpumask, i32)>>(
+            default_send_IPI_mask_sequence_phys as *const (),
+        )
+    };
+    __t0.send_IPI_mask_allbutself = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*const cpumask, i32)>>(
+            default_send_IPI_mask_allbutself_phys as *const (),
+        )
+    };
+    __t0.send_IPI_allbutself = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32)>>(
+            default_send_IPI_allbutself as *const (),
+        )
+    };
+    __t0.send_IPI_all = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32)>>(
+            default_send_IPI_all as *const (),
+        )
+    };
+    __t0.send_IPI_self = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32)>>(
+            default_send_IPI_self as *const (),
+        )
+    };
+    __t0.__slate_bits_0.__set_disable_esr(0u32);
+    __t0.__slate_bits_0.__set_dest_mode_logical(0u32);
+    __t0.__slate_bits_0.__set_nmi_to_offline_cpu(1u32);
+    __t0.calc_dest_apicid = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32) -> u32>>(
+            apic_default_calc_apicid as *const (),
+        )
+    };
+    __t0.icr_read = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn() -> u64>>(
+            native_apic_icr_read as *const (),
+        )
+    };
+    __t0.icr_write = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(u32, u32)>>(
+            native_apic_icr_write as *const (),
+        )
+    };
+    __t0.max_apic_id = 0xfeu32;
+    __t0.probe = Some(physflat_probe);
+    __t0.acpi_madt_oem_check = Some(physflat_acpi_madt_oem_check);
+    __t0.cpu_present_to_apicid = unsafe {
+        core::mem::transmute::<*const (), Option<unsafe extern "C" fn(i32) -> u32>>(
+            default_cpu_present_to_apicid as *const (),
+        )
+    };
+    __t0.get_apic_id = Some(physflat_get_apic_id);
+    __t0.name = c"physical flat".as_ptr() as *mut u8;
+    __t0
 };
 
 #[used(compiler)]
 #[unsafe(link_section = ".apicdrivers")]
-static mut __apicdrivers_apic_physflat: *const apic = (unsafe { core::ptr::addr_of_mut!(apic_physflat) }) as *const apic;
+static mut __apicdrivers_apic_physflat: *const apic = core::ptr::addr_of_mut!(apic_physflat)
+    as *const apic;
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".data..ro_after_init")]
-static mut apic: *mut apic = unsafe { core::ptr::addr_of_mut!(apic_physflat) };
+static mut apic: *mut apic = core::ptr::addr_of_mut!(apic_physflat);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_apic_477: *mut () = (unsafe { core::ptr::addr_of_mut!(apic) }) as *mut ();
+static mut __UNIQUE_ID_addressable_apic_477: *mut () = core::ptr::addr_of_mut!(apic)
+    as *mut ();

@@ -235,8 +235,6 @@
 //! Returns the number of characters copied in @dst (not including the
 //! trailing %NUL) or -E2BIG if @size is 0 or the copy from @src was
 //! truncated.
-//! 2 113 929 216 bytes
-//! Constants
 //! container_of - cast a member of a structure out to the containing structure
 //! @ptr:	the pointer to the member.
 //! @type:	the type of the container struct this is embedded in.
@@ -2381,11 +2379,39 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const GB: u32 = 1u32 << 30i32;
+
+const KB: i32 = 1i32 << 10i32;
+
+const LASTLITERALS: i32 = 5i32;
+
+const LZ4_ACCELERATION_DEFAULT: i32 = 1i32;
+
 macro_rules! LZ4_COMPRESSBOUND {
-($isize:expr) => {
-if (($isize) as u32) > 2113929216 { 0i32 } else { $isize.wrapping_add(($isize) / 255).wrapping_add(16) }
-};
+    ($isize:expr) => {
+        if (($isize) as u32) > (0x7e000000i32 as u32) {
+            0i32
+        } else {
+            $isize.wrapping_add(($isize) / 255).wrapping_add(16)
+        }
+    };
 }
+
+macro_rules! LZ4_HASHLOG {
+    () => {
+        14i32.wrapping_sub(2i32)
+    };
+}
+
+macro_rules! LZ4_HASH_SIZE_U32 {
+    () => {
+        1i32 << 14i32.wrapping_sub(2i32)
+    };
+}
+
+const LZ4_MAX_INPUT_SIZE: i32 = 0x7e000000i32;
+
+const LZ4_SKIPTRIGGER: i32 = 6i32;
 
 /// LZ4 relies on memcpy with a constant size being inlined. In freestanding
 /// environments, the compiler can't assume the implementation of memcpy() is
@@ -2393,10 +2419,40 @@ if (($isize) as u32) > 2113929216 { 0i32 } else { $isize.wrapping_add(($isize) /
 /// possible, use __builtin_memcpy() to tell the compiler to analyze memcpy()
 /// as-if it were standard compliant, so it can inline it in freestanding
 /// environments. This is needed when decompressing the Linux Kernel, for example.
-macro_rules! LZ4_memcpy__2 {
-($dst:expr, $src:expr, $size:expr) => {
-unsafe { __builtin_memcpy(($dst) as *mut (), ($src) as *const (), $size) };
-};
+macro_rules! LZ4_memcpy {
+    ($dst:expr, $src:expr, $size:expr) => {
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                (($src) as *const ()) as *const u8,
+                (($dst) as *mut ()) as *mut u8,
+                ($size) as usize,
+            )
+        };
+    };
+}
+
+const MAX_DISTANCE: i32 = 65535i32;
+
+macro_rules! MFLIMIT {
+    () => {
+        8i32.wrapping_add(4i32)
+    };
+}
+
+const MINMATCH: i32 = 4i32;
+
+const ML_BITS: i32 = 4i32;
+
+macro_rules! ML_MASK {
+    () => {
+        (1u32 << 4i32).wrapping_sub(1)
+    };
+}
+
+macro_rules! RUN_MASK {
+    () => {
+        (1u32 << 8i32.wrapping_sub(4i32)).wrapping_sub(1)
+    };
 }
 
 /// __ffs - find first set bit in word
@@ -2404,9 +2460,13 @@ unsafe { __builtin_memcpy(($dst) as *mut (), ($src) as *const (), $size) };
 ///
 /// Undefined if no bit exists, so code should check against 0 first.
 macro_rules! __ffs {
-($word:expr) => {
-if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros() as i32) as u64 } else { variable__ffs($word) }
-};
+    ($word:expr) => {
+        if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } {
+            ($word.trailing_zeros() as i32) as u64
+        } else {
+            variable__ffs($word)
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -2421,40 +2481,22 @@ if unsafe { __slate_intrinsic_f217c4720f04f6db($word) } { ($word.trailing_zeros(
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
 macro_rules! __get_unaligned_t__2 {
-($ptr:expr) => {
-{
-let mut __v: u64;
-core::ptr::null::<u64>();
-let mut __v3: u64 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u64>() as u64) };
-__v = __v3;
-__v
-}
-};
-}
-
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__7 {
-($ptr:expr) => {
-{
-let mut __v: u16;
-core::ptr::null::<u16>();
-let mut __v3: u16 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u16>() as u64) };
-__v = __v3;
-__v
-}
-};
+    ($ptr:expr) => {
+        {
+            let mut __v: u64;
+            let __get_unaligned_ctrl_type: Option<&u64> = None;
+            let mut __get_unaligned_val: u64 = 0u64;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u64>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -2468,17 +2510,53 @@ __v
 /// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__4 {
-($ptr:expr) => {
-{
-let mut __v: u32;
-core::ptr::null::<u32>();
-let mut __v3: u32 = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<u32>() as u64) };
-__v = __v3;
-__v
+macro_rules! __get_unaligned_t__5 {
+    ($ptr:expr) => {
+        {
+            let mut __v: u16;
+            let __get_unaligned_ctrl_type: Option<&u16> = None;
+            let mut __get_unaligned_val: u16 = 0u16;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u16>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
-};
+
+/// __get_unaligned_t - read an unaligned value from memory.
+/// @type:	the type to load from the pointer.
+/// @ptr:	the pointer to load from.
+///
+/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
+/// from approaches like type punning that require -fno-strict-aliasing in order
+/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
+/// non-const type - you can't memcpy into a const type. The
+/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
+/// expression rather than type, a pointer is used to avoid warnings about mixing
+/// the use of 0 and NULL. The void* cast silences ubsan warnings.
+macro_rules! __get_unaligned_t__6 {
+    ($ptr:expr) => {
+        {
+            let mut __v: u32;
+            let __get_unaligned_ctrl_type: Option<&u32> = None;
+            let mut __get_unaligned_val: u32 = 0u32;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<u32>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -2490,15 +2568,16 @@ __v
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t__2 {
-($type:ty, $val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: $type = $val;
-unsafe { __builtin_memcpy($ptr, core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<$type>() as u64) };
-if true {
-break;
-}
-}
-};
+    ($val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: u64 = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                (($ptr) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u64>() as u64) as usize,
+            )
+        };
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -2510,15 +2589,16 @@ break;
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u64 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u64>() as u64) };
-if true {
-break;
-}
-}
-};
+    ($type:ty, $val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: $type = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                ($ptr) as *mut u8,
+                (core::mem::size_of::<$type>() as u64) as usize,
+            )
+        };
+    };
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -2530,57 +2610,58 @@ break;
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t__3 {
-($val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: u32 = $val;
-unsafe { __builtin_memcpy(($ptr) as *mut (), core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<u32>() as u64) };
-if true {
-break;
-}
-}
-};
-}
-
-macro_rules! get_unaligned__3 {
-($ptr:expr) => {
-__get_unaligned_t__4!($ptr)
-};
-}
-
-macro_rules! get_unaligned__4 {
-($ptr:expr) => {
-__get_unaligned_t__7!($ptr)
-};
+    ($val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: u32 = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                (($ptr) as *mut ()) as *mut u8,
+                (core::mem::size_of::<u32>() as u64) as usize,
+            )
+        };
+    };
 }
 
 macro_rules! get_unaligned {
-($ptr:expr) => {
-__get_unaligned_t__2!($ptr)
-};
+    ($ptr:expr) => {
+        __get_unaligned_t__2!($ptr)
+    };
+}
+
+macro_rules! get_unaligned__2 {
+    ($ptr:expr) => {
+        __get_unaligned_t__5!($ptr)
+    };
+}
+
+macro_rules! get_unaligned__3 {
+    ($ptr:expr) => {
+        __get_unaligned_t__6!($ptr)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
-}
-
-macro_rules! put_unaligned__2 {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t__3!($val, $ptr);
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! put_unaligned {
-($val:expr, $ptr:expr) => {
-__put_unaligned_t!($val, $ptr);
-};
+    ($val:expr, $ptr:expr) => {
+        __put_unaligned_t__2!($val, $ptr);
+    };
+}
+
+macro_rules! put_unaligned__2 {
+    ($val:expr, $ptr:expr) => {
+        __put_unaligned_t__3!($val, $ptr);
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2601,27 +2682,50 @@ unsafe extern "llvm-intrinsic" {
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn put_unaligned_le16(val: u16, p: *mut ()) {
-__put_unaligned_t__2!(u16, val, p);
+    __put_unaligned_t!(u16, (val as u16) as u16, p);
 }
 
 #[inline(always)]
 fn variable__ffs(mut word: u64) -> u64 {
-unsafe {
-let __t0: u64;
-core::arch::asm!("tzcnt {1:r},{0:r}", lateout(reg) __t0, in(reg) word as u64, options(pure, nomem, nostack, att_syntax));
-word = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-word
+    unsafe {
+        core::arch::asm!(
+            "tzcnt {1:r},{0:r}",
+            lateout(reg) word,
+            in(reg) word,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    word
 }
 
 // ffz - find first zero bit in word
 // @word: The word to search
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
+const noLimit: u32 = 0;
+
+const limitedOutput: u32 = 1;
+
+const byPtr: u32 = 0;
+
+const byU32: u32 = 1;
+
+const byU16: u32 = 2;
+
+const noDict: u32 = 0;
+
+const withPrefix64k: u32 = 1;
+
+const usingExtDict: u32 = 2;
+
+const noDictIssue: u32 = 0;
+
+const dictSmall: u32 = 1;
+
 // STREAMING CONSTANTS AND STRUCTURES
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_lz4_h_105 {
+struct __SlateRecord_lz4_h_98 {
     hashTable: [u32; 4096],
     currentOffset: u32,
     initCheck: u32,
@@ -2630,1026 +2734,1412 @@ struct __SlateRecord_lz4_h_105 {
     dictSize: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_lz4_h_109 {
+union __SlateRecord_lz4_h_106 {
     table: [u64; 2052],
-    internal_donotuse: __SlateRecord_lz4_h_105,
+    internal_donotuse: __SlateRecord_lz4_h_98,
 }
 
-
-// Increase this value ==> compression run slower on incompressible data
 #[inline(always)]
 fn LZ4_read16(ptr: *const ()) -> u16 {
-get_unaligned__4!(ptr as *const u16)
+    get_unaligned__2!(ptr as *const u16)
 }
 
 #[inline(always)]
 fn LZ4_read32(ptr: *const ()) -> u32 {
-get_unaligned__3!(ptr as *const u32)
+    get_unaligned__3!(ptr as *const u32)
 }
 
 #[inline(always)]
 fn LZ4_read_ARCH(ptr: *const ()) -> u64 {
-get_unaligned!(ptr as *const u64)
+    get_unaligned!(ptr as *const u64)
 }
 
 #[inline(always)]
 fn LZ4_write32(memPtr: *mut (), value: u32) {
-put_unaligned__2!(value, memPtr as *mut u32);
+    put_unaligned__2!(value, memPtr as *mut u32);
 }
 
 #[inline(always)]
 fn LZ4_writeLE16(memPtr: *mut (), value: u16) {
-put_unaligned_le16(value, memPtr);
-return;
+    put_unaligned_le16(value, memPtr);
+    return;
 }
 
 #[inline(always)]
 fn LZ4_copy8(dst: *mut (), src: *const ()) {
-let a: u64 = get_unaligned!(src as *const u64);
-put_unaligned!(a, dst as *mut u64);
+    let a: u64 = get_unaligned!(src as *const u64);
+    put_unaligned!(a, dst as *mut u64);
 }
 
 #[inline(always)]
 fn LZ4_wildCopy(dstPtr: *mut (), srcPtr: *const (), dstEnd: *mut ()) {
-let mut d: *mut u8 = dstPtr as *mut u8;
-let mut s: *const u8 = srcPtr as *const u8;
-let e: *mut u8 = dstEnd as *mut u8;
-loop {
-LZ4_copy8(d as *mut (), s as *const ());
-let __v0: *mut u8 = d;
-d = __v0.wrapping_offset(8 as isize);
-let __v2: *const u8 = s;
-s = __v2.wrapping_offset(8 as isize);
-if !(d < e) {
-break;
-}
-}
+    let mut d: *mut u8 = dstPtr as *mut u8;
+    let mut s: *const u8 = srcPtr as *const u8;
+    let e: *mut u8 = dstEnd as *mut u8;
+    loop {
+        LZ4_copy8(d as *mut (), s as *const ());
+        d = d.wrapping_offset(8 as isize);
+        s = s.wrapping_offset(8 as isize);
+        if d >= e {
+            break;
+        }
+    }
 }
 
 #[inline(always)]
 fn LZ4_NbCommonBytes(val: u64) -> u32 {
-(__ffs!(val) >> 3i32) as u32
+    (__ffs!(val) >> 3i32) as u32
 }
 
 #[inline(always)]
 fn LZ4_count(mut pIn: *const u8, mut pMatch: *const u8, pInLimit: *const u8) -> u32 {
-let pStart: *const u8 = pIn;
-while likely!(pIn < pInLimit.wrapping_offset(-((core::mem::size_of::<u64>() as u64).wrapping_sub(1) as isize))) != 0 {
-let diff: u64 = LZ4_read_ARCH(pMatch as *const ()) ^ LZ4_read_ARCH(pIn as *const ());
-if diff == 0 {
-let __v0: *const u8 = pIn;
-pIn = __v0.wrapping_offset(core::mem::size_of::<u64>() as isize);
-let __v2: *const u8 = pMatch;
-pMatch = __v2.wrapping_offset(core::mem::size_of::<u64>() as isize);
-} else {
-let __v5: u32 = LZ4_NbCommonBytes(diff);
-let __v6: *const u8 = pIn;
-pIn = __v6.wrapping_offset(__v5 as isize);
-return ((unsafe { pIn.offset_from(pStart as *const u8) }) as i64) as u32;
-}
-}
-let __v8: bool = pIn < pInLimit.wrapping_offset(-(3 as isize)) && LZ4_read32(pMatch as *const ()) == LZ4_read32(pIn as *const ());
-if __v8 {
-let __v9: *const u8 = pIn;
-pIn = __v9.wrapping_offset(4 as isize);
-let __v11: *const u8 = pMatch;
-pMatch = __v11.wrapping_offset(4 as isize);
-}
-let __v13: bool = pIn < pInLimit.wrapping_offset(-(1 as isize)) && (LZ4_read16(pMatch as *const ()) as i32) == (LZ4_read16(pIn as *const ()) as i32);
-if __v13 {
-let __v14: *const u8 = pIn;
-pIn = __v14.wrapping_offset(2 as isize);
-let __v16: *const u8 = pMatch;
-pMatch = __v16.wrapping_offset(2 as isize);
-}
-if pIn < pInLimit && ((unsafe { *pMatch }) as i32) == ((unsafe { *pIn }) as i32) {
-let __v18: *const u8 = pIn;
-pIn = __v18.wrapping_offset(1 as isize);
-}
-((unsafe { pIn.offset_from(pStart as *const u8) }) as i64) as u32
+    let pStart: *const u8 = pIn;
+    while likely!(
+        pIn
+            < pInLimit
+                .wrapping_offset(
+                    -((core::mem::size_of::<u64>() as u64).wrapping_sub(1) as isize),
+                )
+    ) != 0 {
+        let diff: u64 = LZ4_read_ARCH(pMatch as *const ())
+            ^ LZ4_read_ARCH(pIn as *const ());
+        if diff == 0 {
+            pIn = pIn.wrapping_offset((core::mem::size_of::<u64>() as u64) as isize);
+            pMatch = pMatch
+                .wrapping_offset((core::mem::size_of::<u64>() as u64) as isize);
+            continue;
+        }
+        pIn = pIn.wrapping_offset(LZ4_NbCommonBytes(diff) as isize);
+        return unsafe { (pIn.offset_from(pStart as *const u8) as i64) as u32 };
+    }
+    if pIn < pInLimit.wrapping_offset(-(3 as isize))
+        && LZ4_read32(pMatch as *const ()) == LZ4_read32(pIn as *const ()) {
+        pIn = pIn.wrapping_offset(4 as isize);
+        pMatch = pMatch.wrapping_offset(4 as isize);
+    }
+    if pIn < pInLimit.wrapping_offset(-(1 as isize))
+        && (LZ4_read16(pMatch as *const ()) as i32)
+            == (LZ4_read16(pIn as *const ()) as i32) {
+        pIn = pIn.wrapping_offset(2 as isize);
+        pMatch = pMatch.wrapping_offset(2 as isize);
+    }
+    if pIn < pInLimit && unsafe { (*pMatch as i32) == (*pIn as i32) } {
+        pIn = pIn.wrapping_offset(1 as isize);
+    }
+    unsafe { (pIn.offset_from(pStart as *const u8) as i64) as u32 }
 }
 
 // Dependencies
-static LZ4_minLength: i32 = 13;
+static LZ4_minLength: i32 = 8i32.wrapping_add(4i32).wrapping_add(1i32);
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_LZ4_compress_fast: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_compress_default: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_compress_destSize: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_loadDict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_saveDict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_compress_fast_continue: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous", sym LZ4_compress_fast, sym LZ4_compress_default, sym LZ4_compress_destSize, sym LZ4_loadDict, sym LZ4_saveDict, sym LZ4_compress_fast_continue, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_LZ4_compress_fast: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_compress_default: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_compress_destSize: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_loadDict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_saveDict: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_LZ4_compress_fast_continue: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous",
+    sym LZ4_compress_fast,
+    sym LZ4_compress_default,
+    sym LZ4_compress_destSize,
+    sym LZ4_loadDict,
+    sym LZ4_saveDict,
+    sym LZ4_compress_fast_continue,
+    options(att_syntax),
+);
 
-static LZ4_64Klimit: i32 = 65547;
+static LZ4_64Klimit: i32 = 64i32
+    .wrapping_mul(1i32 << 10i32)
+    .wrapping_add(8i32.wrapping_add(4i32).wrapping_sub(1i32));
 
 /// Compression functions
 #[inline(always)]
 fn LZ4_hash4(sequence: u32, tableType: u32) -> u32 {
-if (tableType as u32) == 2 {
-return sequence.wrapping_mul(2654435761) >> 19i32;
-} else {
-return sequence.wrapping_mul(2654435761) >> 20i32;
-}
+    if tableType == byU16 {
+        return sequence.wrapping_mul(2654435761)
+            >> MINMATCH.wrapping_mul(8).wrapping_sub(LZ4_HASHLOG!().wrapping_add(1));
+    } else {
+        return sequence.wrapping_mul(2654435761)
+            >> MINMATCH.wrapping_mul(8).wrapping_sub(LZ4_HASHLOG!());
+    }
 }
 
 #[inline(always)]
 fn LZ4_hash5(sequence: u64, tableType: u32) -> u32 {
-let hashLog: u32 = (if (tableType as u32) == 2 { 13i32 } else { 12i32 }) as u32;
-((sequence << 24i32).wrapping_mul(unsafe { prime5bytes }) >> 64u32.wrapping_sub(hashLog)) as u32
+    let hashLog: u32 = (if tableType == byU16 {
+        LZ4_HASHLOG!().wrapping_add(1)
+    } else {
+        LZ4_HASHLOG!()
+    }) as u32;
+    ((sequence << 24i32).wrapping_mul(unsafe { prime5bytes })
+        >> 64u32.wrapping_sub(hashLog)) as u32
 }
 
 static prime5bytes: u64 = 889523592379;
 
 #[inline(always)]
 fn LZ4_hashPosition(p: *const (), tableType: u32) -> u32 {
-if (tableType as u32) == 1 {
-return LZ4_hash5(LZ4_read_ARCH(p), tableType);
-}
-LZ4_hash4(LZ4_read32(p), tableType)
-}
-
-fn LZ4_putPositionOnHash(p: *const u8, h: u32, tableBase: *mut (), tableType: u32, srcBase: *const u8) {
-match tableType as u32 {
-0 => {
-let hashTable: *mut *const u8 = tableBase as *mut *const u8;
-unsafe {
-*hashTable.wrapping_offset(h as isize) = p;
-}
-return;
-}
-1 => {
-let hashTable: *mut u32 = tableBase as *mut u32;
-unsafe {
-*hashTable.wrapping_offset(h as isize) = (p.offset_from(srcBase as *const u8) as i64) as u32;
-}
-return;
-}
-2 => {
-let hashTable: *mut u16 = tableBase as *mut u16;
-unsafe {
-*hashTable.wrapping_offset(h as isize) = (p.offset_from(srcBase as *const u8) as i64) as u16;
-}
-return;
-}
-_ => {
-}
-}
+    if tableType == byU32 {
+        return LZ4_hash5(LZ4_read_ARCH(p), tableType);
+    }
+    LZ4_hash4(LZ4_read32(p), tableType)
 }
 
-#[inline(always)]
-fn LZ4_putPosition(p: *const u8, tableBase: *mut (), tableType: u32, srcBase: *const u8) {
-let h: u32 = LZ4_hashPosition(p as *const (), tableType);
-LZ4_putPositionOnHash(p, h, tableBase, tableType, srcBase);
-}
-
-fn LZ4_getPositionOnHash(h: u32, tableBase: *mut (), tableType: u32, srcBase: *const u8) -> *const u8 {
-if (tableType as u32) == 0 {
-let hashTable: *mut *const u8 = tableBase as *mut *const u8;
-return unsafe { *hashTable.wrapping_offset(h as isize) };
-}
-if (tableType as u32) == 1 {
-let hashTable: *const u32 = tableBase as *const u32;
-return srcBase.wrapping_offset((unsafe { *hashTable.wrapping_offset(h as isize) }) as isize);
-}
-// default, to ensure a return
-let hashTable: *const u16 = tableBase as *const u16;
-srcBase.wrapping_offset(((unsafe { *hashTable.wrapping_offset(h as isize) }) as i32) as isize)
+fn LZ4_putPositionOnHash(
+    p: *const u8,
+    h: u32,
+    tableBase: *mut (),
+    tableType: u32,
+    srcBase: *const u8,
+) {
+    match tableType {
+        byPtr => {
+            let hashTable: *mut *const u8 = tableBase as *mut *const u8;
+            unsafe {
+                *hashTable.wrapping_offset(h as isize) = p;
+            }
+            return;
+        }
+        byU32 => {
+            let hashTable: *mut u32 = tableBase as *mut u32;
+            unsafe {
+                *hashTable.wrapping_offset(h as isize) = (p
+                    .offset_from(srcBase as *const u8) as i64) as u32;
+            }
+            return;
+        }
+        byU16 => {
+            let hashTable: *mut u16 = tableBase as *mut u16;
+            unsafe {
+                *hashTable.wrapping_offset(h as isize) = (p
+                    .offset_from(srcBase as *const u8) as i64) as u16;
+            }
+            return;
+        }
+        _ => {}
+    }
 }
 
 #[inline(always)]
-fn LZ4_getPosition(p: *const u8, tableBase: *mut (), tableType: u32, srcBase: *const u8) -> *const u8 {
-let h: u32 = LZ4_hashPosition(p as *const (), tableType);
-LZ4_getPositionOnHash(h, tableBase, tableType, srcBase)
+fn LZ4_putPosition(
+    p: *const u8,
+    tableBase: *mut (),
+    tableType: u32,
+    srcBase: *const u8,
+) {
+    let h: u32 = LZ4_hashPosition(p as *const (), tableType);
+    LZ4_putPositionOnHash(p, h, tableBase, tableType, srcBase);
+}
+
+fn LZ4_getPositionOnHash(
+    h: u32,
+    tableBase: *mut (),
+    tableType: u32,
+    srcBase: *const u8,
+) -> *const u8 {
+    if tableType == byPtr {
+        let hashTable: *mut *const u8 = tableBase as *mut *const u8;
+        return unsafe { *hashTable.wrapping_offset(h as isize) };
+    }
+    if tableType == byU32 {
+        let hashTable: *const u32 = (tableBase as *mut u32) as *const u32;
+        return srcBase
+            .wrapping_offset(unsafe { *hashTable.wrapping_offset(h as isize) as isize });
+    }
+    // default, to ensure a return
+    let hashTable: *const u16 = (tableBase as *mut u16) as *const u16;
+    srcBase.wrapping_offset(unsafe { *hashTable.wrapping_offset(h as isize) as isize })
+}
+
+#[inline(always)]
+fn LZ4_getPosition(
+    p: *const u8,
+    tableBase: *mut (),
+    tableType: u32,
+    srcBase: *const u8,
+) -> *const u8 {
+    let h: u32 = LZ4_hashPosition(p as *const (), tableType);
+    LZ4_getPositionOnHash(h, tableBase, tableType, srcBase)
 }
 
 /// LZ4_compress_generic() :
 /// inlined, to ensure branches are decided at compilation time
 #[inline(always)]
-fn LZ4_compress_generic(dictPtr: *mut __SlateRecord_lz4_h_105, source: *const u8, dest: *mut u8, inputSize: i32, maxOutputSize: i32, outputLimited: u32, tableType: u32, dict: u32, dictIssue: u32, acceleration: u32) -> i32 {
-let mut accumulator: u64 = unsafe { core::mem::zeroed() };
-let mut lastRun: u64 = unsafe { core::mem::zeroed() };
-let mut __v18: bool = unsafe { core::mem::zeroed() };
-let mut limit: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_44: *mut *const u8 = core::ptr::addr_of_mut!(limit) as *mut *const u8;
-// Encode MatchLength
-let mut matchCode: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_47: *mut u32 = core::ptr::addr_of_mut!(matchCode) as *mut u32;
-let mut len: i32 = unsafe { core::mem::zeroed() };
-// Encode Literals
-let mut litLength: u32 = unsafe { core::mem::zeroed() };
-let mut __v66: bool = unsafe { core::mem::zeroed() };
-let mut h: u32 = unsafe { core::mem::zeroed() };
-let mut searchMatchNb: u32 = unsafe { core::mem::zeroed() };
-let mut step: u32 = unsafe { core::mem::zeroed() };
-// Find a match
-let mut forwardIp: *const u8 = unsafe { core::mem::zeroed() };
-let mut token: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_75: *mut *mut u8 = core::ptr::addr_of_mut!(token) as *mut *mut u8;
-let mut r#match: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_76: *mut *const u8 = core::ptr::addr_of_mut!(r#match) as *mut *const u8;
-let mut refDelta: u64 = unsafe { core::mem::zeroed() };
-let mut forwardH: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_80: *mut u32 = core::ptr::addr_of_mut!(forwardH) as *mut u32;
-let mut olimit: *mut u8 = unsafe { core::mem::zeroed() };
-let mut op: *mut u8 = unsafe { core::mem::zeroed() };
-let mut matchlimit: *const u8 = unsafe { core::mem::zeroed() };
-let mut mflimit: *const u8 = unsafe { core::mem::zeroed() };
-let mut iend: *const u8 = unsafe { core::mem::zeroed() };
-let mut anchor: *const u8 = unsafe { core::mem::zeroed() };
-let mut dictDelta: u64 = unsafe { core::mem::zeroed() };
-let mut dictEnd: *const u8 = unsafe { core::mem::zeroed() };
-let mut dictionary: *const u8 = unsafe { core::mem::zeroed() };
-let mut lowRefLimit: *const u8 = unsafe { core::mem::zeroed() };
-let mut lowLimit: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_91: *mut *const u8 = core::ptr::addr_of_mut!(lowLimit) as *mut *const u8;
-let mut base: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_92: *mut *const u8 = core::ptr::addr_of_mut!(base) as *mut *const u8;
-let mut ip: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-ip = source as *const u8;
-let __slate_auto_bytes_4 = __slate_slot_92 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_91 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-lowRefLimit = ip.wrapping_offset(-((*dictPtr).dictSize as isize));
-dictionary = (*dictPtr).dictionary;
-dictEnd = dictionary.wrapping_offset((*dictPtr).dictSize as isize);
-dictDelta = (dictEnd.offset_from(source as *const u8) as i64) as u64;
-anchor = source as *const u8;
-iend = ip.wrapping_offset(inputSize as isize);
-mflimit = iend.wrapping_offset(-(12i32 as isize));
-matchlimit = iend.wrapping_offset(-(5 as isize));
-op = dest as *mut u8;
-olimit = op.wrapping_offset(maxOutputSize as isize);
-let __slate_auto_bytes_6 = __slate_slot_80 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-refDelta = 0;
-// Init conditions
-if (inputSize as u32) > 2113929216 {
-// Unsupported inputSize, too large (or negative)
-return 0;
-} else {
-'__join_60: {
-let __t0: u32 = dict as u32;
-if __t0 != 0 {
-if __t0 == 1 {
-*__slate_slot_92 = (source as *const u8).wrapping_offset(-((*dictPtr).currentOffset as isize));
-*__slate_slot_91 = (source as *const u8).wrapping_offset(-((*dictPtr).dictSize as isize));
-break '__join_60;
-} else {
-if __t0 == 2 {
-*__slate_slot_92 = (source as *const u8).wrapping_offset(-((*dictPtr).currentOffset as isize));
-*__slate_slot_91 = source as *const u8;
-break '__join_60;
-}
-}
-}
-*__slate_slot_92 = source as *const u8;
-*__slate_slot_91 = source as *const u8;
-}
-if (tableType as u32) == 2 && inputSize >= LZ4_64Klimit {
-// Size too large (not within 64K limit)
-return 0;
-} else {
-'__join_8: {
-if inputSize < LZ4_minLength {
-// Input too small, no compression (all literals)
-} else {
-// First Byte
-LZ4_putPosition(ip, ((*dictPtr).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, *__slate_slot_92);
-let __v78: *const u8 = ip;
-ip = __v78.wrapping_offset(1 as isize);
-*__slate_slot_80 = LZ4_hashPosition(ip as *const (), tableType);
-// Main Loop
-'__loop_55: loop {
-let __slate_auto_bytes_2 = __slate_slot_76 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_75 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-forwardIp = ip;
-step = 1;
-searchMatchNb = acceleration << 6i32;
-loop {
-h = *__slate_slot_80;
-ip = forwardIp;
-let __v70: *const u8 = forwardIp;
-forwardIp = __v70.wrapping_offset(step as isize);
-let __v68: u32 = searchMatchNb;
-searchMatchNb = __v68.wrapping_add(1);
-step = __v68 >> 6i32;
-if unlikely!(forwardIp > mflimit) != 0 {
-break '__join_8;
-} else {
-*__slate_slot_76 = LZ4_getPositionOnHash(h, ((*dictPtr).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, *__slate_slot_92);
-if (dict as u32) == 2 {
-if *__slate_slot_76 < (source as *const u8) {
-refDelta = dictDelta;
-*__slate_slot_91 = dictionary;
-} else {
-refDelta = 0;
-*__slate_slot_91 = source as *const u8;
-}
-}
-*__slate_slot_80 = LZ4_hashPosition(forwardIp as *const (), tableType);
-LZ4_putPositionOnHash(ip, h, ((*dictPtr).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, *__slate_slot_92);
-if (dictIssue as u32) == 1 && *__slate_slot_76 < lowRefLimit || (if (tableType as u32) == 2 { 0i32 } else { ((*__slate_slot_76).wrapping_offset(65535 as isize) < ip) as i32 }) != 0 {
-__v66 = true;
-} else {
-__v66 = LZ4_read32((*__slate_slot_76).wrapping_offset(refDelta as isize) as *const ()) != LZ4_read32(ip as *const ());
-}
-if !__v66 {
-break;
-}
-}
-}
-// Catch up
-while ((ip > anchor) as i32) & (((*__slate_slot_76).wrapping_offset(refDelta as isize) > *__slate_slot_91) as i32) != 0 && unlikely!((*ip.wrapping_offset(1i32.wrapping_neg() as isize) as i32) == (*(*__slate_slot_76).wrapping_offset(refDelta.wrapping_sub(1) as isize) as i32)) != 0 {
-let __v65: *const u8 = ip;
-ip = __v65.wrapping_offset(-(1 as isize));
-let __v63: *const u8 = *__slate_slot_76;
-*__slate_slot_76 = __v63.wrapping_offset(-(1 as isize));
-}
-litLength = (ip.offset_from(anchor as *const u8) as i64) as u32;
-let __v60: *mut u8 = op;
-op = __v60.wrapping_offset(1 as isize);
-*__slate_slot_75 = __v60;
-if (outputLimited as u32) != 0 && unlikely!(op.wrapping_offset(litLength as isize).wrapping_offset(8i32 as isize).wrapping_offset((litLength / 255) as isize) > olimit) != 0 {
-return 0;
-} else {
-// Check output buffer overflow
-if litLength >= 15u32 {
-len = ((litLength as i32) as u32).wrapping_sub(15u32) as i32;
-*(*__slate_slot_75) = 240u8;
-while len >= 255 {
-let __v57: *mut u8 = op;
-op = __v57.wrapping_offset(1 as isize);
-*__v57 = 255;
-len = len.wrapping_sub(255);
-}
-let __v53: *mut u8 = op;
-op = __v53.wrapping_offset(1 as isize);
-*__v53 = len as u8;
-} else {
-*(*__slate_slot_75) = (litLength << 4i32) as u8;
-}
-// Copy Literals
-LZ4_wildCopy(op as *mut (), anchor as *const (), op.wrapping_offset(litLength as isize) as *mut ());
-let __v51: *mut u8 = op;
-op = __v51.wrapping_offset(litLength as isize);
-loop {
-LZ4_writeLE16(op as *mut (), (ip.offset_from(*__slate_slot_76 as *const u8) as i64) as u16); // Encode Offset
-let __v49: *mut u8 = op;
-op = __v49.wrapping_offset(2 as isize);
-let __slate_auto_bytes_1 = __slate_slot_47 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-if (dict as u32) == 2 && *__slate_slot_91 == dictionary {
-let __slate_auto_bytes = __slate_slot_44 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __v43: *const u8 = *__slate_slot_76;
-*__slate_slot_76 = __v43.wrapping_offset(refDelta as isize);
-*__slate_slot_44 = ip.wrapping_offset((dictEnd.offset_from(*__slate_slot_76 as *const u8) as i64) as isize);
-if *__slate_slot_44 > matchlimit {
-*__slate_slot_44 = matchlimit;
-}
-*__slate_slot_47 = LZ4_count(ip.wrapping_offset(4 as isize), (*__slate_slot_76).wrapping_offset(4 as isize), *__slate_slot_44);
-let __v41: *const u8 = ip;
-ip = __v41.wrapping_offset(4u32.wrapping_add(*__slate_slot_47) as isize);
-if ip == *__slate_slot_44 {
-let more: u32 = LZ4_count(ip, source as *const u8, matchlimit);
-let __v38: u32 = *__slate_slot_47;
-*__slate_slot_47 = __v38.wrapping_add(more);
-let __v36: *const u8 = ip;
-ip = __v36.wrapping_offset(more as isize);
-}
-} else {
-*__slate_slot_47 = LZ4_count(ip.wrapping_offset(4 as isize), (*__slate_slot_76).wrapping_offset(4 as isize), matchlimit);
-let __v46: *const u8 = ip;
-ip = __v46.wrapping_offset(4u32.wrapping_add(*__slate_slot_47) as isize);
-}
-if (outputLimited as u32) != 0 && unlikely!(op.wrapping_offset(6i32 as isize).wrapping_offset((*__slate_slot_47 >> 8i32) as isize) > olimit) != 0 {
-break '__loop_55;
-} else {
-// Check output buffer overflow
-if *__slate_slot_47 >= 15u32 {
-let __v31: *mut u8 = *__slate_slot_75;
-*__v31 = ((*__v31 as i32) as u32).wrapping_add(15u32) as u8;
-let __v28: u32 = *__slate_slot_47;
-*__slate_slot_47 = __v28.wrapping_sub(15u32);
-LZ4_write32(op as *mut (), 4294967295u32);
-while *__slate_slot_47 >= 1020u32 {
-let __v26: *mut u8 = op;
-op = __v26.wrapping_offset(4 as isize);
-LZ4_write32(op as *mut (), 4294967295u32);
-let __v24: u32 = *__slate_slot_47;
-*__slate_slot_47 = __v24.wrapping_sub(1020u32);
-}
-let __v22: *mut u8 = op;
-op = __v22.wrapping_offset((*__slate_slot_47 / 255) as isize);
-let __v20: *mut u8 = op;
-op = __v20.wrapping_offset(1 as isize);
-*__v20 = (*__slate_slot_47 % 255) as u8;
-} else {
-let __v34: *mut u8 = *__slate_slot_75;
-*__v34 = (*__v34 as i32).wrapping_add((*__slate_slot_47 as u8) as i32) as u8;
-}
-anchor = ip;
-// Test end of chunk
-if ip > mflimit {
-break '__join_8;
-} else {
-// Fill table
-LZ4_putPosition(ip.wrapping_offset(-(2 as isize)), ((*dictPtr).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, *__slate_slot_92);
-// Test next position
-*__slate_slot_76 = LZ4_getPosition(ip, ((*dictPtr).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, *__slate_slot_92);
-if (dict as u32) == 2 {
-if *__slate_slot_76 < (source as *const u8) {
-refDelta = dictDelta;
-*__slate_slot_91 = dictionary;
-} else {
-refDelta = 0;
-*__slate_slot_91 = source as *const u8;
-}
-}
-LZ4_putPosition(ip, ((*dictPtr).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, *__slate_slot_92);
-if (if (dictIssue as u32) == 1 { (*__slate_slot_76 >= lowRefLimit) as i32 } else { 1i32 }) != 0 && (*__slate_slot_76).wrapping_offset(65535 as isize) >= ip {
-__v18 = LZ4_read32((*__slate_slot_76).wrapping_offset(refDelta as isize) as *const ()) == LZ4_read32(ip as *const ());
-} else {
-__v18 = false;
-}
-if __v18 {
-let __v17: *mut u8 = op;
-op = __v17.wrapping_offset(1 as isize);
-*__slate_slot_75 = __v17;
-*(*__slate_slot_75) = 0;
-} else {
-break;
-}
-}
-}
-}
-// Prepare next loop
-let __v15: *const u8 = ip;
-let __v14: *const u8 = __v15.wrapping_offset(1 as isize);
-ip = __v14;
-*__slate_slot_80 = LZ4_hashPosition(__v14 as *const (), tableType);
-}
-}
-return 0;
-}
-}
-lastRun = (iend.offset_from(anchor as *const u8) as i64) as u64;
-if (outputLimited as u32) != 0 && ((op.offset_from(dest as *mut u8) as i64) as u64).wrapping_add(lastRun).wrapping_add(1).wrapping_add(lastRun.wrapping_add(255).wrapping_sub(15u64) / 255) > ((maxOutputSize as u32) as u64) {
-return 0;
-} else {
-// Check output buffer overflow
-if lastRun >= 15u64 {
-accumulator = lastRun.wrapping_sub(15u64);
-let __v9: *mut u8 = op;
-op = __v9.wrapping_offset(1 as isize);
-*__v9 = 240u8;
-while accumulator >= 255 {
-let __v7: *mut u8 = op;
-op = __v7.wrapping_offset(1 as isize);
-*__v7 = 255;
-accumulator = accumulator.wrapping_sub(255);
-}
-let __v3: *mut u8 = op;
-op = __v3.wrapping_offset(1 as isize);
-*__v3 = accumulator as u8;
-} else {
-let __v12: *mut u8 = op;
-op = __v12.wrapping_offset(1 as isize);
-*__v12 = (lastRun << 4i32) as u8;
-}
-LZ4_memcpy__2!(op, anchor, lastRun);
-let __v1: *mut u8 = op;
-op = __v1.wrapping_offset(lastRun as isize); // Encode Last Literals
-// End
-return ((op as *mut u8).offset_from(dest as *mut u8) as i64) as i32;
-}
-}
-}
-}
+fn LZ4_compress_generic(
+    dictPtr: *mut __SlateRecord_lz4_h_98,
+    source: *const u8,
+    dest: *mut u8,
+    inputSize: i32,
+    maxOutputSize: i32,
+    outputLimited: u32,
+    tableType: u32,
+    dict: u32,
+    dictIssue: u32,
+    acceleration: u32,
+) -> i32 {
+    let mut ip: *const u8 = source as *const u8;
+    let mut base: *const u8 = core::ptr::null();
+    let mut lowLimit: *const u8 = core::ptr::null();
+    let lowRefLimit: *const u8 = ip
+        .wrapping_offset(-unsafe { (*dictPtr).dictSize as isize });
+    let dictionary: *const u8 = unsafe { (*dictPtr).dictionary };
+    let dictEnd: *const u8 = dictionary
+        .wrapping_offset(unsafe { (*dictPtr).dictSize as isize });
+    let dictDelta: u64 = unsafe {
+        (dictEnd.offset_from((source as *const u8) as *const u8) as i64) as u64
+    };
+    let mut anchor: *const u8 = source as *const u8;
+    let iend: *const u8 = ip.wrapping_offset(inputSize as isize);
+    let mflimit: *const u8 = iend.wrapping_offset(-(MFLIMIT!() as isize));
+    let matchlimit: *const u8 = iend.wrapping_offset(-(LASTLITERALS as isize));
+    let mut op: *mut u8 = dest as *mut u8;
+    let olimit: *mut u8 = op.wrapping_offset(maxOutputSize as isize);
+    let mut forwardH: u32 = 0;
+    let mut refDelta: u64 = 0;
+    // Init conditions
+    if (inputSize as u32) > (LZ4_MAX_INPUT_SIZE as u32) {
+        // Unsupported inputSize, too large (or negative)
+        return 0;
+    }
+    match dict {
+        withPrefix64k => {
+            base = (source as *const u8)
+                .wrapping_offset(-unsafe { (*dictPtr).currentOffset as isize });
+            lowLimit = (source as *const u8)
+                .wrapping_offset(-unsafe { (*dictPtr).dictSize as isize });
+        }
+        usingExtDict => {
+            base = (source as *const u8)
+                .wrapping_offset(-unsafe { (*dictPtr).currentOffset as isize });
+            lowLimit = source as *const u8;
+        }
+        _ => {
+            base = source as *const u8;
+            lowLimit = source as *const u8;
+        }
+    }
+    if tableType == byU16 && inputSize >= unsafe { LZ4_64Klimit } {
+        // Size too large (not within 64K limit)
+        return 0;
+    }
+    '__slate_break_1: {
+        if inputSize < unsafe { LZ4_minLength } {
+            // Input too small, no compression (all literals)
+        } else {
+            // First Byte
+            LZ4_putPosition(
+                ip,
+                unsafe { (*dictPtr).hashTable.as_mut_ptr() as *mut () },
+                tableType,
+                base,
+            );
+            ip = ip.wrapping_offset(1 as isize);
+            forwardH = LZ4_hashPosition(ip as *const (), tableType);
+            // Main Loop
+            '__slate_break_11: loop {
+                let mut r#match: *const u8 = core::ptr::null();
+                let mut token: *mut u8 = core::ptr::null_mut();
+                // Find a match
+                let mut forwardIp: *const u8 = ip;
+                let mut step: u32 = 1;
+                let mut searchMatchNb: u32 = acceleration << LZ4_SKIPTRIGGER;
+                loop {
+                    let h: u32 = forwardH;
+                    ip = forwardIp;
+                    forwardIp = forwardIp.wrapping_offset(step as isize);
+                    let __v2: u32 = searchMatchNb;
+                    searchMatchNb = __v2.wrapping_add(1);
+                    step = __v2 >> LZ4_SKIPTRIGGER;
+                    if unlikely!(forwardIp > mflimit) != 0 {
+                        break '__slate_break_1;
+                    }
+                    r#match = LZ4_getPositionOnHash(
+                        h,
+                        unsafe { (*dictPtr).hashTable.as_mut_ptr() as *mut () },
+                        tableType,
+                        base,
+                    );
+                    if dict == usingExtDict {
+                        if r#match < (source as *const u8) {
+                            refDelta = dictDelta;
+                            lowLimit = dictionary;
+                        } else {
+                            refDelta = 0;
+                            lowLimit = source as *const u8;
+                        }
+                    }
+                    forwardH = LZ4_hashPosition(forwardIp as *const (), tableType);
+                    LZ4_putPositionOnHash(
+                        ip,
+                        h,
+                        unsafe { (*dictPtr).hashTable.as_mut_ptr() as *mut () },
+                        tableType,
+                        base,
+                    );
+                    if !(dictIssue == dictSmall && r#match < lowRefLimit
+                        || (if tableType == byU16 {
+                            0i32
+                        } else {
+                            (r#match.wrapping_offset(MAX_DISTANCE as isize) < ip) as i32
+                        }) != 0
+                        || LZ4_read32(
+                            r#match.wrapping_offset(refDelta as isize) as *const (),
+                        ) != LZ4_read32(ip as *const ())) {
+                        break;
+                    }
+                }
+                // Catch up
+                while ((ip > anchor) as i32)
+                    & ((r#match.wrapping_offset(refDelta as isize) > lowLimit) as i32)
+                    != 0
+                    && (unsafe {
+                        unlikely!(
+                            (*ip.wrapping_offset(1i32.wrapping_neg() as isize) as i32)
+                                == (*r#match
+                                    .wrapping_offset(refDelta.wrapping_sub(1) as isize) as i32)
+                        )
+                    }) != 0 {
+                    ip = ip.wrapping_offset(-(1 as isize));
+                    r#match = r#match.wrapping_offset(-(1 as isize));
+                }
+                // Encode Literals
+                let litLength: u32 = unsafe {
+                    (ip.offset_from(anchor as *const u8) as i64) as u32
+                };
+                let __v5: *mut u8 = op;
+                op = __v5.wrapping_offset(1 as isize);
+                token = __v5;
+                if outputLimited != 0
+                    && unlikely!(
+                        op
+                            .wrapping_offset(litLength as isize)
+                            .wrapping_offset(
+                                2i32.wrapping_add(1i32).wrapping_add(LASTLITERALS) as isize,
+                            )
+                            .wrapping_offset((litLength / 255) as isize) > olimit
+                    ) != 0 {
+                    return 0;
+                } // Check output buffer overflow
+                if litLength >= RUN_MASK!() {
+                    let mut len: i32 = ((litLength as i32) as u32)
+                        .wrapping_sub(RUN_MASK!()) as i32;
+                    unsafe {
+                        *token = (RUN_MASK!() << ML_BITS) as u8;
+                    }
+                    while len >= 255 {
+                        let __v6: *mut u8 = op;
+                        op = __v6.wrapping_offset(1 as isize);
+                        unsafe {
+                            *__v6 = 255;
+                        }
+                        len = len.wrapping_sub(255);
+                    }
+                    let __v8: *mut u8 = op;
+                    op = __v8.wrapping_offset(1 as isize);
+                    unsafe {
+                        *__v8 = len as u8;
+                    }
+                } else {
+                    unsafe {
+                        *token = (litLength << ML_BITS) as u8;
+                    }
+                }
+                // Copy Literals
+                LZ4_wildCopy(
+                    op as *mut (),
+                    anchor as *const (),
+                    op.wrapping_offset(litLength as isize) as *mut (),
+                );
+                op = op.wrapping_offset(litLength as isize);
+                loop {
+                    LZ4_writeLE16(
+                        op as *mut (),
+                        unsafe { (ip.offset_from(r#match as *const u8) as i64) as u16 },
+                    ); // Encode Offset
+                    op = op.wrapping_offset(2 as isize);
+                    // Encode MatchLength
+                    let mut matchCode: u32 = 0;
+                    if dict == usingExtDict && lowLimit == dictionary {
+                        let mut limit: *const u8 = core::ptr::null();
+                        r#match = r#match.wrapping_offset(refDelta as isize);
+                        limit = ip
+                            .wrapping_offset(
+                                unsafe {
+                                    (dictEnd.offset_from(r#match as *const u8) as i64) as isize
+                                },
+                            );
+                        if limit > matchlimit {
+                            limit = matchlimit;
+                        }
+                        matchCode = LZ4_count(
+                            ip.wrapping_offset(MINMATCH as isize),
+                            r#match.wrapping_offset(MINMATCH as isize),
+                            limit,
+                        );
+                        ip = ip
+                            .wrapping_offset(
+                                (MINMATCH as u32).wrapping_add(matchCode) as isize,
+                            );
+                        if ip == limit {
+                            let more: u32 = LZ4_count(
+                                ip,
+                                source as *const u8,
+                                matchlimit,
+                            );
+                            matchCode = matchCode.wrapping_add(more);
+                            ip = ip.wrapping_offset(more as isize);
+                        }
+                    } else {
+                        matchCode = LZ4_count(
+                            ip.wrapping_offset(MINMATCH as isize),
+                            r#match.wrapping_offset(MINMATCH as isize),
+                            matchlimit,
+                        );
+                        ip = ip
+                            .wrapping_offset(
+                                (MINMATCH as u32).wrapping_add(matchCode) as isize,
+                            );
+                    }
+                    if outputLimited != 0
+                        && unlikely!(
+                            op
+                                .wrapping_offset(1i32.wrapping_add(LASTLITERALS) as isize)
+                                .wrapping_offset((matchCode >> 8i32) as isize) > olimit
+                        ) != 0 {
+                        return 0;
+                    } // Check output buffer overflow
+                    if matchCode >= ML_MASK!() {
+                        unsafe {
+                            *token = (*token as u32).wrapping_add(ML_MASK!()) as u8;
+                        }
+                        matchCode = matchCode.wrapping_sub(ML_MASK!());
+                        LZ4_write32(op as *mut (), 0xffffffffu32);
+                        while matchCode >= (4i32.wrapping_mul(255i32) as u32) {
+                            op = op.wrapping_offset(4 as isize);
+                            LZ4_write32(op as *mut (), 0xffffffffu32);
+                            matchCode = matchCode
+                                .wrapping_sub(4i32.wrapping_mul(255i32) as u32);
+                        }
+                        op = op.wrapping_offset((matchCode / 255) as isize);
+                        let __v10: *mut u8 = op;
+                        op = __v10.wrapping_offset(1 as isize);
+                        unsafe {
+                            *__v10 = (matchCode % 255) as u8;
+                        }
+                    } else {
+                        unsafe {
+                            *token = (*token as i32)
+                                .wrapping_add((matchCode as u8) as i32) as u8;
+                        }
+                    }
+                    anchor = ip;
+                    // Test end of chunk
+                    if ip > mflimit {
+                        break '__slate_break_11;
+                    }
+                    // Fill table
+                    LZ4_putPosition(
+                        ip.wrapping_offset(-(2 as isize)),
+                        unsafe { (*dictPtr).hashTable.as_mut_ptr() as *mut () },
+                        tableType,
+                        base,
+                    );
+                    // Test next position
+                    r#match = LZ4_getPosition(
+                        ip,
+                        unsafe { (*dictPtr).hashTable.as_mut_ptr() as *mut () },
+                        tableType,
+                        base,
+                    );
+                    if dict == usingExtDict {
+                        if r#match < (source as *const u8) {
+                            refDelta = dictDelta;
+                            lowLimit = dictionary;
+                        } else {
+                            refDelta = 0;
+                            lowLimit = source as *const u8;
+                        }
+                    }
+                    LZ4_putPosition(
+                        ip,
+                        unsafe { (*dictPtr).hashTable.as_mut_ptr() as *mut () },
+                        tableType,
+                        base,
+                    );
+                    if (if dictIssue == dictSmall {
+                        (r#match >= lowRefLimit) as i32
+                    } else {
+                        1i32
+                    }) != 0 && r#match.wrapping_offset(MAX_DISTANCE as isize) >= ip
+                        && LZ4_read32(
+                            r#match.wrapping_offset(refDelta as isize) as *const (),
+                        ) == LZ4_read32(ip as *const ()) {
+                        let __v12: *mut u8 = op;
+                        op = __v12.wrapping_offset(1 as isize);
+                        token = __v12;
+                        unsafe {
+                            *token = 0;
+                        }
+                        continue;
+                    }
+                    break;
+                }
+                // Prepare next loop
+                let __v14: *const u8 = ip.wrapping_offset(1 as isize);
+                ip = __v14;
+                forwardH = LZ4_hashPosition(__v14 as *const (), tableType);
+            }
+        }
+    }
+    let lastRun: u64 = unsafe { (iend.offset_from(anchor as *const u8) as i64) as u64 };
+    if outputLimited != 0
+        && (unsafe {
+            ((op.offset_from((dest as *mut u8) as *mut u8) as i64) as u64)
+                .wrapping_add(lastRun)
+                .wrapping_add(1)
+                .wrapping_add(
+                    lastRun.wrapping_add(255).wrapping_sub(RUN_MASK!() as u64) / 255,
+                )
+        }) > ((maxOutputSize as u32) as u64) {
+        return 0;
+    } // Check output buffer overflow
+    if lastRun >= (RUN_MASK!() as u64) {
+        let mut accumulator: u64 = lastRun.wrapping_sub(RUN_MASK!() as u64);
+        let __v15: *mut u8 = op;
+        op = __v15.wrapping_offset(1 as isize);
+        unsafe {
+            *__v15 = (RUN_MASK!() << ML_BITS) as u8;
+        }
+        while accumulator >= 255 {
+            let __v16: *mut u8 = op;
+            op = __v16.wrapping_offset(1 as isize);
+            unsafe {
+                *__v16 = 255;
+            }
+            accumulator = accumulator.wrapping_sub(255);
+        }
+        let __v18: *mut u8 = op;
+        op = __v18.wrapping_offset(1 as isize);
+        unsafe {
+            *__v18 = accumulator as u8;
+        }
+    } else {
+        let __v19: *mut u8 = op;
+        op = __v19.wrapping_offset(1 as isize);
+        unsafe {
+            *__v19 = (lastRun << ML_BITS) as u8;
+        }
+    }
+    LZ4_memcpy!(op, anchor, lastRun);
+    op = op.wrapping_offset(lastRun as isize); // Encode Last Literals
+    // End
+    unsafe { ((op as *mut u8).offset_from(dest as *mut u8) as i64) as i32 }
 }
 
-fn LZ4_compress_fast_extState(state: *mut (), source: *const u8, dest: *mut u8, inputSize: i32, maxOutputSize: i32, mut acceleration: i32) -> i32 {
-let ctx: *mut __SlateRecord_lz4_h_105 = unsafe { core::ptr::addr_of_mut!((*(state as *mut __SlateRecord_lz4_h_109)).internal_donotuse) };
-let tableType: u32 = 1;
-LZ4_resetStream(state as *mut __SlateRecord_lz4_h_109);
-if acceleration < 1 {
-acceleration = 1;
-}
-if maxOutputSize >= LZ4_COMPRESSBOUND!(inputSize) {
-if inputSize < unsafe { LZ4_64Klimit } {
-return LZ4_compress_generic(ctx, source, dest, inputSize, 0i32, 0u32, 2u32, 0u32, 0u32, acceleration as u32);
-} else {
-return LZ4_compress_generic(ctx, source, dest, inputSize, 0i32, 0u32, tableType, 0u32, 0u32, acceleration as u32);
-}
-} else {
-if inputSize < unsafe { LZ4_64Klimit } {
-return LZ4_compress_generic(ctx, source, dest, inputSize, maxOutputSize, 1u32, 2u32, 0u32, 0u32, acceleration as u32);
-} else {
-return LZ4_compress_generic(ctx, source, dest, inputSize, maxOutputSize, 1u32, tableType, 0u32, 0u32, acceleration as u32);
-}
-}
+fn LZ4_compress_fast_extState(
+    state: *mut (),
+    source: *const u8,
+    dest: *mut u8,
+    inputSize: i32,
+    maxOutputSize: i32,
+    mut acceleration: i32,
+) -> i32 {
+    let ctx: *mut __SlateRecord_lz4_h_98 = unsafe {
+        core::ptr::addr_of_mut!((*(state
+            as *mut __SlateRecord_lz4_h_106)).internal_donotuse)
+    };
+    let tableType: u32 = byU32;
+    LZ4_resetStream(state as *mut __SlateRecord_lz4_h_106);
+    if acceleration < 1 {
+        acceleration = LZ4_ACCELERATION_DEFAULT;
+    }
+    if maxOutputSize >= LZ4_COMPRESSBOUND!(inputSize) {
+        if inputSize < unsafe { LZ4_64Klimit } {
+            return LZ4_compress_generic(
+                ctx,
+                source,
+                dest,
+                inputSize,
+                0i32,
+                noLimit,
+                byU16,
+                noDict,
+                noDictIssue,
+                acceleration as u32,
+            );
+        } else {
+            return LZ4_compress_generic(
+                ctx,
+                source,
+                dest,
+                inputSize,
+                0i32,
+                noLimit,
+                tableType,
+                noDict,
+                noDictIssue,
+                acceleration as u32,
+            );
+        }
+    } else {
+        if inputSize < unsafe { LZ4_64Klimit } {
+            return LZ4_compress_generic(
+                ctx,
+                source,
+                dest,
+                inputSize,
+                maxOutputSize,
+                limitedOutput,
+                byU16,
+                noDict,
+                noDictIssue,
+                acceleration as u32,
+            );
+        } else {
+            return LZ4_compress_generic(
+                ctx,
+                source,
+                dest,
+                inputSize,
+                maxOutputSize,
+                limitedOutput,
+                tableType,
+                noDict,
+                noDictIssue,
+                acceleration as u32,
+            );
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_compress.LZ4_compress_fast")]
-extern "C" fn LZ4_compress_fast(source: *const u8, dest: *mut u8, inputSize: i32, maxOutputSize: i32, acceleration: i32, wrkmem: *mut ()) -> i32 {
-LZ4_compress_fast_extState(wrkmem, source, dest, inputSize, maxOutputSize, acceleration)
+extern "C" fn LZ4_compress_fast(
+    source: *const u8,
+    dest: *mut u8,
+    inputSize: i32,
+    maxOutputSize: i32,
+    acceleration: i32,
+    wrkmem: *mut (),
+) -> i32 {
+    LZ4_compress_fast_extState(
+        wrkmem,
+        source,
+        dest,
+        inputSize,
+        maxOutputSize,
+        acceleration,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_compress_fast_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, i32, i32, *mut ()) -> i32>, *mut ()>(Some(LZ4_compress_fast)) };
+static mut __UNIQUE_ID_addressable_LZ4_compress_fast_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, i32, i32, *mut ()) -> i32>, *mut ()>(
+        Some(LZ4_compress_fast),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_compress.LZ4_compress_default")]
-extern "C" fn LZ4_compress_default(source: *const u8, dest: *mut u8, inputSize: i32, maxOutputSize: i32, wrkmem: *mut ()) -> i32 {
-LZ4_compress_fast(source, dest, inputSize, maxOutputSize, 1i32, wrkmem)
+extern "C" fn LZ4_compress_default(
+    source: *const u8,
+    dest: *mut u8,
+    inputSize: i32,
+    maxOutputSize: i32,
+    wrkmem: *mut (),
+) -> i32 {
+    LZ4_compress_fast(
+        source,
+        dest,
+        inputSize,
+        maxOutputSize,
+        LZ4_ACCELERATION_DEFAULT,
+        wrkmem,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_compress_default_442: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, i32, *mut ()) -> i32>, *mut ()>(Some(LZ4_compress_default)) };
+static mut __UNIQUE_ID_addressable_LZ4_compress_default_442: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, i32, i32, *mut ()) -> i32>, *mut ()>(
+        Some(LZ4_compress_default),
+    )
+};
 
 /// *_destSize() variant
-fn LZ4_compress_destSize_generic(ctx: *mut __SlateRecord_lz4_h_105, src: *const u8, dst: *mut u8, srcSizePtr: *mut i32, targetDstSize: i32, tableType: u32) -> i32 {
-let mut accumulator: u64 = unsafe { core::mem::zeroed() };
-let mut lastRunSize: u64 = unsafe { core::mem::zeroed() };
-let mut __v20: bool = unsafe { core::mem::zeroed() };
-// Encode MatchLength
-let mut matchLength: u64 = unsafe { core::mem::zeroed() };
-let mut len: u32 = unsafe { core::mem::zeroed() };
-// Encode Literal length
-let mut litLength: u32 = unsafe { core::mem::zeroed() };
-let mut __v58: bool = unsafe { core::mem::zeroed() };
-let mut h: u32 = unsafe { core::mem::zeroed() };
-let mut searchMatchNb: u32 = unsafe { core::mem::zeroed() };
-let mut step: u32 = unsafe { core::mem::zeroed() };
-// Find a match
-let mut forwardIp: *const u8 = unsafe { core::mem::zeroed() };
-let mut token: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_67: *mut *mut u8 = core::ptr::addr_of_mut!(token) as *mut *mut u8;
-let mut r#match: core::mem::MaybeUninit<*const u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_68: *mut *const u8 = core::ptr::addr_of_mut!(r#match) as *mut *const u8;
-let mut forwardH: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_71: *mut u32 = core::ptr::addr_of_mut!(forwardH) as *mut u32; // token
-let mut oMaxSeq: *mut u8 = unsafe { core::mem::zeroed() };
-// token
-let mut oMaxMatch: *mut u8 = unsafe { core::mem::zeroed() };
-// offset
-// because 8 + MINMATCH == MFLIMIT
-// token
-let mut oMaxLit: *mut u8 = unsafe { core::mem::zeroed() };
-let mut oend: *mut u8 = unsafe { core::mem::zeroed() };
-let mut op: *mut u8 = unsafe { core::mem::zeroed() };
-let mut matchlimit: *const u8 = unsafe { core::mem::zeroed() };
-let mut mflimit: *const u8 = unsafe { core::mem::zeroed() };
-let mut iend: *const u8 = unsafe { core::mem::zeroed() };
-let mut anchor: *const u8 = unsafe { core::mem::zeroed() };
-let mut lowLimit: *const u8 = unsafe { core::mem::zeroed() };
-let mut base: *const u8 = unsafe { core::mem::zeroed() };
-let mut ip: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-ip = src as *const u8;
-base = src as *const u8;
-lowLimit = src as *const u8;
-anchor = ip;
-iend = ip.wrapping_offset(*srcSizePtr as isize);
-mflimit = iend.wrapping_offset(-(12i32 as isize));
-matchlimit = iend.wrapping_offset(-(5 as isize));
-op = dst as *mut u8;
-oend = op.wrapping_offset(targetDstSize as isize);
-oMaxLit = op.wrapping_offset(targetDstSize as isize).wrapping_offset(-(2 as isize)).wrapping_offset(-(8 as isize)).wrapping_offset(-(1 as isize));
-oMaxMatch = op.wrapping_offset(targetDstSize as isize).wrapping_offset(-(6i32 as isize));
-oMaxSeq = oMaxLit.wrapping_offset(-(1 as isize));
-let __slate_auto_bytes_1 = __slate_slot_71 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-// Init conditions
-//
-// Impossible to store anything
-if targetDstSize < 1 {
-return 0;
-} else {
-// Unsupported input size, too large (or negative)
-if (*srcSizePtr as u32) > 2113929216 {
-return 0;
-} else {
-// Size too large (not within 64K limit)
-if (tableType as u32) == 2 && *srcSizePtr >= LZ4_64Klimit {
-return 0;
-} else {
-'__join_8: {
-// Input too small, no compression (all literals)
-if !(*srcSizePtr < LZ4_minLength) {
-// First Byte
-*srcSizePtr = 0;
-LZ4_putPosition(ip, ((*ctx).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, base);
-let __v70: *const u8 = ip;
-ip = __v70.wrapping_offset(1 as isize);
-*__slate_slot_71 = LZ4_hashPosition(ip as *const (), tableType);
-// Main Loop
-loop {
-let __slate_auto_bytes = __slate_slot_68 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_67 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-forwardIp = ip;
-step = 1;
-searchMatchNb = 64u32;
-loop {
-h = *__slate_slot_71;
-ip = forwardIp;
-let __v62: *const u8 = forwardIp;
-forwardIp = __v62.wrapping_offset(step as isize);
-let __v60: u32 = searchMatchNb;
-searchMatchNb = __v60.wrapping_add(1);
-step = __v60 >> 6i32;
-if unlikely!(forwardIp > mflimit) != 0 {
-break '__join_8;
-} else {
-*__slate_slot_68 = LZ4_getPositionOnHash(h, ((*ctx).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, base);
-*__slate_slot_71 = LZ4_hashPosition(forwardIp as *const (), tableType);
-LZ4_putPositionOnHash(ip, h, ((*ctx).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, base);
-if (if (tableType as u32) == 2 { 0i32 } else { ((*__slate_slot_68).wrapping_offset(65535 as isize) < ip) as i32 }) != 0 {
-__v58 = true;
-} else {
-__v58 = LZ4_read32(*__slate_slot_68 as *const ()) != LZ4_read32(ip as *const ());
-}
-if !__v58 {
-break;
-}
-}
-}
-// Catch up
-while ip > anchor && *__slate_slot_68 > lowLimit && unlikely!((*ip.wrapping_offset(1i32.wrapping_neg() as isize) as i32) == (*(*__slate_slot_68).wrapping_offset(1i32.wrapping_neg() as isize) as i32)) != 0 {
-let __v57: *const u8 = ip;
-ip = __v57.wrapping_offset(-(1 as isize));
-let __v55: *const u8 = *__slate_slot_68;
-*__slate_slot_68 = __v55.wrapping_offset(-(1 as isize));
-}
-litLength = (ip.offset_from(anchor as *const u8) as i64) as u32;
-let __v52: *mut u8 = op;
-op = __v52.wrapping_offset(1 as isize);
-*__slate_slot_67 = __v52;
-if op.wrapping_offset((litLength.wrapping_add(240) / 255) as isize).wrapping_offset(litLength as isize) > oMaxLit {
-break;
-} else {
-if litLength >= 15u32 {
-len = litLength.wrapping_sub(15u32);
-*(*__slate_slot_67) = 240u8;
-while len >= 255 {
-let __v47: *mut u8 = op;
-op = __v47.wrapping_offset(1 as isize);
-*__v47 = 255;
-len = len.wrapping_sub(255);
-}
-let __v43: *mut u8 = op;
-op = __v43.wrapping_offset(1 as isize);
-*__v43 = len as u8;
-} else {
-*(*__slate_slot_67) = (litLength << 4i32) as u8;
-}
-// Copy Literals
-LZ4_wildCopy(op as *mut (), anchor as *const (), op.wrapping_offset(litLength as isize) as *mut ());
-let __v41: *mut u8 = op;
-op = __v41.wrapping_offset(litLength as isize);
-loop {
-LZ4_writeLE16(op as *mut (), (ip.offset_from(*__slate_slot_68 as *const u8) as i64) as u16); // Encode Offset
-let __v39: *mut u8 = op;
-op = __v39.wrapping_offset(2 as isize);
-matchLength = LZ4_count(ip.wrapping_offset(4 as isize), (*__slate_slot_68).wrapping_offset(4 as isize), matchlimit) as u64;
-if op.wrapping_offset((matchLength.wrapping_add(240) / 255) as isize) > oMaxMatch {
-// Match description too long : reduce it
-matchLength = 14i64.wrapping_add((oMaxMatch.offset_from(op as *mut u8) as i64).wrapping_mul(255)) as u64;
-}
-let __v36: *const u8 = ip;
-ip = __v36.wrapping_offset(4u64.wrapping_add(matchLength) as isize);
-if matchLength >= 15u64 {
-let __v31: *mut u8 = *__slate_slot_67;
-*__v31 = ((*__v31 as i32) as u32).wrapping_add(15u32) as u8;
-matchLength = matchLength.wrapping_sub(15u64);
-while matchLength >= 255 {
-matchLength = matchLength.wrapping_sub(255);
-let __v24: *mut u8 = op;
-op = __v24.wrapping_offset(1 as isize);
-*__v24 = 255;
-}
-let __v22: *mut u8 = op;
-op = __v22.wrapping_offset(1 as isize);
-*__v22 = matchLength as u8;
-} else {
-let __v34: *mut u8 = *__slate_slot_67;
-*__v34 = (*__v34 as i32).wrapping_add((matchLength as u8) as i32) as u8;
-}
-anchor = ip;
-// Test end of block
-if ip > mflimit {
-break '__join_8;
-} else {
-if op > oMaxSeq {
-break '__join_8;
-} else {
-// Fill table
-LZ4_putPosition(ip.wrapping_offset(-(2 as isize)), ((*ctx).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, base);
-// Test next position
-*__slate_slot_68 = LZ4_getPosition(ip, ((*ctx).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, base);
-LZ4_putPosition(ip, ((*ctx).hashTable.as_mut_ptr() as *mut u32) as *mut (), tableType, base);
-if (*__slate_slot_68).wrapping_offset(65535 as isize) >= ip {
-__v20 = LZ4_read32(*__slate_slot_68 as *const ()) == LZ4_read32(ip as *const ());
-} else {
-__v20 = false;
-}
-if __v20 {
-let __v19: *mut u8 = op;
-op = __v19.wrapping_offset(1 as isize);
-*__slate_slot_67 = __v19;
-*(*__slate_slot_67) = 0;
-} else {
-break;
-}
-}
-}
-}
-// Prepare next loop
-let __v17: *const u8 = ip;
-let __v16: *const u8 = __v17.wrapping_offset(1 as isize);
-ip = __v16;
-*__slate_slot_71 = LZ4_hashPosition(__v16 as *const (), tableType);
-}
-}
-// Not enough space for a last match
-let __v50: *mut u8 = op;
-op = __v50.wrapping_offset(-(1 as isize));
-}
-}
-lastRunSize = (iend.offset_from(anchor as *const u8) as i64) as u64;
-if op.wrapping_offset(1 as isize).wrapping_offset((lastRunSize.wrapping_add(240) / 255) as isize).wrapping_offset(lastRunSize as isize) > oend {
-// literals
-// adapt lastRunSize to fill 'dst'
-lastRunSize = (oend.offset_from(op as *mut u8) as i64).wrapping_sub(1) as u64;
-lastRunSize = lastRunSize.wrapping_sub(lastRunSize.wrapping_add(240) / 255);
-}
-// token
-// litLength
-ip = anchor.wrapping_offset(lastRunSize as isize);
-if lastRunSize >= 15u64 {
-accumulator = lastRunSize.wrapping_sub(15u64);
-let __v9: *mut u8 = op;
-op = __v9.wrapping_offset(1 as isize);
-*__v9 = 240u8;
-while accumulator >= 255 {
-let __v7: *mut u8 = op;
-op = __v7.wrapping_offset(1 as isize);
-*__v7 = 255;
-accumulator = accumulator.wrapping_sub(255);
-}
-let __v3: *mut u8 = op;
-op = __v3.wrapping_offset(1 as isize);
-*__v3 = accumulator as u8;
-} else {
-let __v12: *mut u8 = op;
-op = __v12.wrapping_offset(1 as isize);
-*__v12 = (lastRunSize << 4i32) as u8;
-}
-LZ4_memcpy__2!(op, anchor, lastRunSize);
-let __v1: *mut u8 = op;
-op = __v1.wrapping_offset(lastRunSize as isize); // Encode Last Literals
-// End
-*srcSizePtr = ((ip as *const u8).offset_from(src as *const u8) as i64) as i32;
-return ((op as *mut u8).offset_from(dst as *mut u8) as i64) as i32;
-}
-}
-}
-}
+fn LZ4_compress_destSize_generic(
+    ctx: *mut __SlateRecord_lz4_h_98,
+    src: *const u8,
+    dst: *mut u8,
+    srcSizePtr: *mut i32,
+    targetDstSize: i32,
+    tableType: u32,
+) -> i32 {
+    let mut ip: *const u8 = src as *const u8;
+    let base: *const u8 = src as *const u8;
+    let lowLimit: *const u8 = src as *const u8;
+    let mut anchor: *const u8 = ip;
+    let iend: *const u8 = ip.wrapping_offset(unsafe { *srcSizePtr as isize });
+    let mflimit: *const u8 = iend.wrapping_offset(-(MFLIMIT!() as isize));
+    let matchlimit: *const u8 = iend.wrapping_offset(-(LASTLITERALS as isize));
+    let mut op: *mut u8 = dst as *mut u8;
+    let oend: *mut u8 = op.wrapping_offset(targetDstSize as isize);
+    let oMaxLit: *mut u8 = op
+        .wrapping_offset(targetDstSize as isize)
+        .wrapping_offset(-(2 as isize))
+        .wrapping_offset(-(8 as isize))
+        .wrapping_offset(-(1 as isize)); // offset
+    // because 8 + MINMATCH == MFLIMIT
+    // token
+    let oMaxMatch: *mut u8 = op
+        .wrapping_offset(targetDstSize as isize)
+        .wrapping_offset(-(LASTLITERALS.wrapping_add(1) as isize)); // token
+    let oMaxSeq: *mut u8 = oMaxLit.wrapping_offset(-(1 as isize)); // token
+    let mut forwardH: u32 = 0;
+    // Init conditions
+    //
+    // Impossible to store anything
+    if targetDstSize < 1 {
+        return 0;
+    }
+    // Unsupported input size, too large (or negative)
+    if (unsafe { *srcSizePtr as u32 }) > (LZ4_MAX_INPUT_SIZE as u32) {
+        return 0;
+    }
+    // Size too large (not within 64K limit)
+    if tableType == byU16 && unsafe { *srcSizePtr >= LZ4_64Klimit } {
+        return 0;
+    }
+    // Input too small, no compression (all literals)
+    '__slate_break_0: {
+        if unsafe { *srcSizePtr >= LZ4_minLength } {
+            // First Byte
+            unsafe {
+                *srcSizePtr = 0;
+            }
+            LZ4_putPosition(
+                ip,
+                unsafe { (*ctx).hashTable.as_mut_ptr() as *mut () },
+                tableType,
+                base,
+            );
+            ip = ip.wrapping_offset(1 as isize);
+            forwardH = LZ4_hashPosition(ip as *const (), tableType);
+            // Main Loop
+            '__slate_break_11: loop {
+                let mut r#match: *const u8 = core::ptr::null();
+                let mut token: *mut u8 = core::ptr::null_mut();
+                // Find a match
+                let mut forwardIp: *const u8 = ip;
+                let mut step: u32 = 1;
+                let mut searchMatchNb: u32 = (1i32 << LZ4_SKIPTRIGGER) as u32;
+                loop {
+                    let h: u32 = forwardH;
+                    ip = forwardIp;
+                    forwardIp = forwardIp.wrapping_offset(step as isize);
+                    let __v1: u32 = searchMatchNb;
+                    searchMatchNb = __v1.wrapping_add(1);
+                    step = __v1 >> LZ4_SKIPTRIGGER;
+                    if unlikely!(forwardIp > mflimit) != 0 {
+                        break '__slate_break_0;
+                    }
+                    r#match = LZ4_getPositionOnHash(
+                        h,
+                        unsafe { (*ctx).hashTable.as_mut_ptr() as *mut () },
+                        tableType,
+                        base,
+                    );
+                    forwardH = LZ4_hashPosition(forwardIp as *const (), tableType);
+                    LZ4_putPositionOnHash(
+                        ip,
+                        h,
+                        unsafe { (*ctx).hashTable.as_mut_ptr() as *mut () },
+                        tableType,
+                        base,
+                    );
+                    if !((if tableType == byU16 {
+                        0i32
+                    } else {
+                        (r#match.wrapping_offset(MAX_DISTANCE as isize) < ip) as i32
+                    }) != 0
+                        || LZ4_read32(r#match as *const ())
+                            != LZ4_read32(ip as *const ())) {
+                        break;
+                    }
+                }
+                // Catch up
+                while ip > anchor && r#match > lowLimit
+                    && (unsafe {
+                        unlikely!(
+                            (*ip.wrapping_offset(1i32.wrapping_neg() as isize) as i32)
+                                == (*r#match.wrapping_offset(1i32.wrapping_neg() as isize)
+                                    as i32)
+                        )
+                    }) != 0 {
+                    ip = ip.wrapping_offset(-(1 as isize));
+                    r#match = r#match.wrapping_offset(-(1 as isize));
+                }
+                // Encode Literal length
+                let litLength: u32 = unsafe {
+                    (ip.offset_from(anchor as *const u8) as i64) as u32
+                };
+                let __v4: *mut u8 = op;
+                op = __v4.wrapping_offset(1 as isize);
+                token = __v4;
+                if op
+                    .wrapping_offset((litLength.wrapping_add(240) / 255) as isize)
+                    .wrapping_offset(litLength as isize) > oMaxLit {
+                    // Not enough space for a last match
+                    op = op.wrapping_offset(-(1 as isize));
+                    break;
+                }
+                if litLength >= RUN_MASK!() {
+                    let mut len: u32 = litLength.wrapping_sub(RUN_MASK!());
+                    unsafe {
+                        *token = (RUN_MASK!() << ML_BITS) as u8;
+                    }
+                    while len >= 255 {
+                        let __v5: *mut u8 = op;
+                        op = __v5.wrapping_offset(1 as isize);
+                        unsafe {
+                            *__v5 = 255;
+                        }
+                        len = len.wrapping_sub(255);
+                    }
+                    let __v7: *mut u8 = op;
+                    op = __v7.wrapping_offset(1 as isize);
+                    unsafe {
+                        *__v7 = len as u8;
+                    }
+                } else {
+                    unsafe {
+                        *token = (litLength << ML_BITS) as u8;
+                    }
+                }
+                // Copy Literals
+                LZ4_wildCopy(
+                    op as *mut (),
+                    anchor as *const (),
+                    op.wrapping_offset(litLength as isize) as *mut (),
+                );
+                op = op.wrapping_offset(litLength as isize);
+                loop {
+                    LZ4_writeLE16(
+                        op as *mut (),
+                        unsafe { (ip.offset_from(r#match as *const u8) as i64) as u16 },
+                    ); // Encode Offset
+                    op = op.wrapping_offset(2 as isize);
+                    // Encode MatchLength
+                    let mut matchLength: u64 = LZ4_count(
+                        ip.wrapping_offset(MINMATCH as isize),
+                        r#match.wrapping_offset(MINMATCH as isize),
+                        matchlimit,
+                    ) as u64;
+                    if op.wrapping_offset((matchLength.wrapping_add(240) / 255) as isize)
+                        > oMaxMatch {
+                        // Match description too long : reduce it
+                        matchLength = (15i32.wrapping_sub(1i32) as i64)
+                            .wrapping_add(
+                                unsafe {
+                                    (oMaxMatch.offset_from(op as *mut u8) as i64)
+                                        .wrapping_mul(255)
+                                },
+                            ) as u64;
+                    }
+                    ip = ip
+                        .wrapping_offset(
+                            (MINMATCH as u64).wrapping_add(matchLength) as isize,
+                        );
+                    if matchLength >= (ML_MASK!() as u64) {
+                        unsafe {
+                            *token = (*token as u32).wrapping_add(ML_MASK!()) as u8;
+                        }
+                        matchLength = matchLength.wrapping_sub(ML_MASK!() as u64);
+                        while matchLength >= 255 {
+                            matchLength = matchLength.wrapping_sub(255);
+                            let __v8: *mut u8 = op;
+                            op = __v8.wrapping_offset(1 as isize);
+                            unsafe {
+                                *__v8 = 255;
+                            }
+                        }
+                        let __v10: *mut u8 = op;
+                        op = __v10.wrapping_offset(1 as isize);
+                        unsafe {
+                            *__v10 = matchLength as u8;
+                        }
+                    } else {
+                        unsafe {
+                            *token = (*token as i32)
+                                .wrapping_add((matchLength as u8) as i32) as u8;
+                        }
+                    }
+                    anchor = ip;
+                    // Test end of block
+                    if ip > mflimit {
+                        break '__slate_break_11;
+                    }
+                    if op > oMaxSeq {
+                        break '__slate_break_11;
+                    }
+                    // Fill table
+                    LZ4_putPosition(
+                        ip.wrapping_offset(-(2 as isize)),
+                        unsafe { (*ctx).hashTable.as_mut_ptr() as *mut () },
+                        tableType,
+                        base,
+                    );
+                    // Test next position
+                    r#match = LZ4_getPosition(
+                        ip,
+                        unsafe { (*ctx).hashTable.as_mut_ptr() as *mut () },
+                        tableType,
+                        base,
+                    );
+                    LZ4_putPosition(
+                        ip,
+                        unsafe { (*ctx).hashTable.as_mut_ptr() as *mut () },
+                        tableType,
+                        base,
+                    );
+                    if r#match.wrapping_offset(MAX_DISTANCE as isize) >= ip
+                        && LZ4_read32(r#match as *const ())
+                            == LZ4_read32(ip as *const ()) {
+                        let __v12: *mut u8 = op;
+                        op = __v12.wrapping_offset(1 as isize);
+                        token = __v12;
+                        unsafe {
+                            *token = 0;
+                        }
+                        continue;
+                    }
+                    break;
+                }
+                // Prepare next loop
+                let __v14: *const u8 = ip.wrapping_offset(1 as isize);
+                ip = __v14;
+                forwardH = LZ4_hashPosition(__v14 as *const (), tableType);
+            }
+        }
+    }
+    let mut lastRunSize: u64 = unsafe {
+        (iend.offset_from(anchor as *const u8) as i64) as u64
+    };
+    if op
+        .wrapping_offset(1 as isize)
+        .wrapping_offset((lastRunSize.wrapping_add(240) / 255) as isize)
+        .wrapping_offset(lastRunSize as isize) > oend {
+        // literals
+        // adapt lastRunSize to fill 'dst'
+        lastRunSize = unsafe {
+            (oend.offset_from(op as *mut u8) as i64).wrapping_sub(1) as u64
+        };
+        lastRunSize = lastRunSize.wrapping_sub(lastRunSize.wrapping_add(240) / 255);
+    } // token
+    // litLength
+    ip = anchor.wrapping_offset(lastRunSize as isize);
+    if lastRunSize >= (RUN_MASK!() as u64) {
+        let mut accumulator: u64 = lastRunSize.wrapping_sub(RUN_MASK!() as u64);
+        let __v15: *mut u8 = op;
+        op = __v15.wrapping_offset(1 as isize);
+        unsafe {
+            *__v15 = (RUN_MASK!() << ML_BITS) as u8;
+        }
+        while accumulator >= 255 {
+            let __v16: *mut u8 = op;
+            op = __v16.wrapping_offset(1 as isize);
+            unsafe {
+                *__v16 = 255;
+            }
+            accumulator = accumulator.wrapping_sub(255);
+        }
+        let __v18: *mut u8 = op;
+        op = __v18.wrapping_offset(1 as isize);
+        unsafe {
+            *__v18 = accumulator as u8;
+        }
+    } else {
+        let __v19: *mut u8 = op;
+        op = __v19.wrapping_offset(1 as isize);
+        unsafe {
+            *__v19 = (lastRunSize << ML_BITS) as u8;
+        }
+    }
+    LZ4_memcpy!(op, anchor, lastRunSize);
+    op = op.wrapping_offset(lastRunSize as isize); // Encode Last Literals
+    // End
+    unsafe {
+        *srcSizePtr = ((ip as *const u8).offset_from(src as *const u8) as i64) as i32;
+    }
+    unsafe { ((op as *mut u8).offset_from(dst as *mut u8) as i64) as i32 }
 }
 
-fn LZ4_compress_destSize_extState(state: *mut __SlateRecord_lz4_h_109, src: *const u8, dst: *mut u8, srcSizePtr: *mut i32, targetDstSize: i32) -> i32 {
-let tableType: u32 = 1;
-LZ4_resetStream(state);
-if targetDstSize >= LZ4_COMPRESSBOUND!(unsafe { *srcSizePtr }) {
-// compression success is guaranteed
-return LZ4_compress_fast_extState(state as *mut (), src, dst, unsafe { *srcSizePtr }, targetDstSize, 1i32);
-} else {
-if (unsafe { *srcSizePtr }) < unsafe { LZ4_64Klimit } {
-return LZ4_compress_destSize_generic(unsafe { core::ptr::addr_of_mut!((*state).internal_donotuse) }, src, dst, srcSizePtr, targetDstSize, 2u32);
-} else {
-return LZ4_compress_destSize_generic(unsafe { core::ptr::addr_of_mut!((*state).internal_donotuse) }, src, dst, srcSizePtr, targetDstSize, tableType);
-}
-}
+fn LZ4_compress_destSize_extState(
+    state: *mut __SlateRecord_lz4_h_106,
+    src: *const u8,
+    dst: *mut u8,
+    srcSizePtr: *mut i32,
+    targetDstSize: i32,
+) -> i32 {
+    let tableType: u32 = byU32;
+    LZ4_resetStream(state);
+    if targetDstSize >= unsafe { LZ4_COMPRESSBOUND!(*srcSizePtr) } {
+        // compression success is guaranteed
+        return LZ4_compress_fast_extState(
+            state as *mut (),
+            src,
+            dst,
+            unsafe { *srcSizePtr },
+            targetDstSize,
+            1i32,
+        );
+    } else {
+        if unsafe { *srcSizePtr < LZ4_64Klimit } {
+            return LZ4_compress_destSize_generic(
+                unsafe { core::ptr::addr_of_mut!((*state).internal_donotuse) },
+                src,
+                dst,
+                srcSizePtr,
+                targetDstSize,
+                byU16,
+            );
+        } else {
+            return LZ4_compress_destSize_generic(
+                unsafe { core::ptr::addr_of_mut!((*state).internal_donotuse) },
+                src,
+                dst,
+                srcSizePtr,
+                targetDstSize,
+                tableType,
+            );
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_compress.LZ4_compress_destSize")]
-extern "C" fn LZ4_compress_destSize(src: *const u8, dst: *mut u8, srcSizePtr: *mut i32, targetDstSize: i32, wrkmem: *mut ()) -> i32 {
-LZ4_compress_destSize_extState(wrkmem as *mut __SlateRecord_lz4_h_109, src, dst, srcSizePtr, targetDstSize)
+extern "C" fn LZ4_compress_destSize(
+    src: *const u8,
+    dst: *mut u8,
+    srcSizePtr: *mut i32,
+    targetDstSize: i32,
+    wrkmem: *mut (),
+) -> i32 {
+    LZ4_compress_destSize_extState(
+        wrkmem as *mut __SlateRecord_lz4_h_106,
+        src,
+        dst,
+        srcSizePtr,
+        targetDstSize,
+    )
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_compress_destSize_443: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, *mut i32, i32, *mut ()) -> i32>, *mut ()>(Some(LZ4_compress_destSize)) };
+static mut __UNIQUE_ID_addressable_LZ4_compress_destSize_443: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut u8, *mut i32, i32, *mut ()) -> i32>, *mut ()>(
+        Some(LZ4_compress_destSize),
+    )
+};
 
 /// Streaming functions
 #[unsafe(no_mangle)]
-extern "C" fn LZ4_resetStream(LZ4_stream: *mut __SlateRecord_lz4_h_109) {
-unsafe { memset(LZ4_stream as *mut (), 0i32, core::mem::size_of::<__SlateRecord_lz4_h_109>() as u64) };
+extern "C" fn LZ4_resetStream(LZ4_stream: *mut __SlateRecord_lz4_h_106) {
+    unsafe {
+        memset(
+            LZ4_stream as *mut (),
+            0i32,
+            core::mem::size_of::<__SlateRecord_lz4_h_106>() as u64,
+        )
+    };
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_compress.LZ4_loadDict")]
-extern "C" fn LZ4_loadDict(LZ4_dict: *mut __SlateRecord_lz4_h_109, dictionary: *const u8, dictSize: i32) -> i32 {
-let dict: *mut __SlateRecord_lz4_h_105 = unsafe { core::ptr::addr_of_mut!((*LZ4_dict).internal_donotuse) };
-let mut p: *const u8 = dictionary as *const u8;
-let dictEnd: *const u8 = p.wrapping_offset(dictSize as isize);
-if (unsafe { (*dict).initCheck }) != 0 || (unsafe { (*dict).currentOffset }) > 1073741824u32 {
-// Uninitialized structure, or reuse overflow
-LZ4_resetStream(LZ4_dict);
-}
-if dictSize < (core::mem::size_of::<u64>() as i32) {
-unsafe {
-(*dict).dictionary = core::ptr::null::<u8>();
-}
-unsafe {
-(*dict).dictSize = 0;
-}
-return 0;
-}
-if ((unsafe { dictEnd.offset_from(p as *const u8) }) as i64) > 65536i64 {
-p = dictEnd.wrapping_offset(-(65536i32 as isize));
-}
-let __v1: u32 = unsafe { (*dict).currentOffset };
-unsafe {
-(*dict).currentOffset = __v1.wrapping_add(65536u32);
-}
-let base: *const u8 = p.wrapping_offset(-((unsafe { (*dict).currentOffset }) as isize));
-unsafe {
-(*dict).dictionary = p;
-}
-unsafe {
-(*dict).dictSize = (dictEnd.offset_from(p as *const u8) as i64) as u32;
-}
-let __v4: u32 = unsafe { (*dict).currentOffset };
-unsafe {
-(*dict).currentOffset = __v4.wrapping_add((*dict).dictSize);
-}
-while p <= dictEnd.wrapping_offset(-(core::mem::size_of::<u64>() as isize)) {
-LZ4_putPosition(p, (unsafe { (*dict).hashTable.as_mut_ptr() as *mut u32 }) as *mut (), 1u32, base);
-let __v6: *const u8 = p;
-p = __v6.wrapping_offset(3 as isize);
-}
-(unsafe { (*dict).dictSize }) as i32
+extern "C" fn LZ4_loadDict(
+    LZ4_dict: *mut __SlateRecord_lz4_h_106,
+    dictionary: *const u8,
+    dictSize: i32,
+) -> i32 {
+    let dict: *mut __SlateRecord_lz4_h_98 = unsafe {
+        core::ptr::addr_of_mut!((*LZ4_dict).internal_donotuse)
+    };
+    let mut p: *const u8 = dictionary as *const u8;
+    let dictEnd: *const u8 = p.wrapping_offset(dictSize as isize);
+    let mut base: *const u8 = core::ptr::null();
+    if (unsafe { (*dict).initCheck }) != 0
+        || (unsafe { (*dict).currentOffset }) > 1u32.wrapping_mul(GB) {
+        // Uninitialized structure, or reuse overflow
+        LZ4_resetStream(LZ4_dict);
+    }
+    if dictSize < (core::mem::size_of::<u64>() as i32) {
+        unsafe {
+            (*dict).dictionary = core::ptr::null::<u8>();
+            (*dict).dictSize = 0;
+        }
+        return 0;
+    }
+    if (unsafe { dictEnd.offset_from(p as *const u8) as i64 })
+        > (64i32.wrapping_mul(KB) as i64) {
+        p = dictEnd.wrapping_offset(-(64i32.wrapping_mul(KB) as isize));
+    }
+    unsafe {
+        (*dict).currentOffset = (*dict).currentOffset
+            .wrapping_add(64i32.wrapping_mul(KB) as u32);
+    }
+    base = p.wrapping_offset(-unsafe { (*dict).currentOffset as isize });
+    unsafe {
+        (*dict).dictionary = p;
+        (*dict).dictSize = (dictEnd.offset_from(p as *const u8) as i64) as u32;
+        (*dict).currentOffset = (*dict).currentOffset.wrapping_add((*dict).dictSize);
+    }
+    while p
+        <= dictEnd.wrapping_offset(-((core::mem::size_of::<u64>() as u64) as isize)) {
+        LZ4_putPosition(
+            p,
+            unsafe { (*dict).hashTable.as_mut_ptr() as *mut () },
+            byU32,
+            base,
+        );
+        p = p.wrapping_offset(3 as isize);
+    }
+    unsafe { (*dict).dictSize as i32 }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_loadDict_444: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_109, *const u8, i32) -> i32>, *mut ()>(Some(LZ4_loadDict)) };
+static mut __UNIQUE_ID_addressable_LZ4_loadDict_444: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_106, *const u8, i32) -> i32>, *mut ()>(
+        Some(LZ4_loadDict),
+    )
+};
 
-fn LZ4_renormDictT(LZ4_dict: *mut __SlateRecord_lz4_h_105, src: *const u8) {
-if (unsafe { (*LZ4_dict).currentOffset }) > 2147483648 || ((unsafe { (*LZ4_dict).currentOffset }) as u64) > (src as u64) {
-// address space overflow
-//
-// rescale hash table
-let delta: u32 = unsafe { (*LZ4_dict).currentOffset }.wrapping_sub(65536u32);
-let dictEnd: *const u8 = unsafe { (*LZ4_dict).dictionary }.wrapping_offset((unsafe { (*LZ4_dict).dictSize }) as isize);
-let mut i: i32 = 0;
-while i < 4096i32 {
-if (unsafe { *((*LZ4_dict).hashTable.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) }) < delta {
-unsafe {
-*((*LZ4_dict).hashTable.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) = 0;
-}
-} else {
-let __v0: *mut u32 = unsafe { (*LZ4_dict).hashTable.as_mut_ptr() as *mut u32 }.wrapping_offset(i as isize);
-let __v1: u32 = unsafe { *__v0 };
-unsafe {
-*__v0 = __v1.wrapping_sub(delta);
-}
-}
-i = i.wrapping_add(1);
-}
-unsafe {
-(*LZ4_dict).currentOffset = 65536u32;
-}
-if (unsafe { (*LZ4_dict).dictSize }) > 65536u32 {
-unsafe {
-(*LZ4_dict).dictSize = 65536u32;
-}
-}
-unsafe {
-(*LZ4_dict).dictionary = dictEnd.wrapping_offset(-((*LZ4_dict).dictSize as isize));
-}
-}
+fn LZ4_renormDictT(LZ4_dict: *mut __SlateRecord_lz4_h_98, src: *const u8) {
+    if (unsafe { (*LZ4_dict).currentOffset }) > 0x80000000
+        || (unsafe { (*LZ4_dict).currentOffset as u64 }) > (src as u64) {
+        // address space overflow
+        //
+        // rescale hash table
+        let delta: u32 = unsafe {
+            (*LZ4_dict).currentOffset.wrapping_sub(64i32.wrapping_mul(KB) as u32)
+        };
+        let dictEnd: *const u8 = unsafe {
+            (*LZ4_dict).dictionary.wrapping_offset((*LZ4_dict).dictSize as isize)
+        };
+        for i in 0..LZ4_HASH_SIZE_U32!() {
+            if (unsafe {
+                *(*LZ4_dict).hashTable.as_mut_ptr().wrapping_offset(i as isize)
+            }) < delta {
+                unsafe {
+                    *(*LZ4_dict).hashTable.as_mut_ptr().wrapping_offset(i as isize) = 0;
+                }
+            } else {
+                unsafe {
+                    *(*LZ4_dict).hashTable.as_mut_ptr().wrapping_offset(i as isize) = (*(*LZ4_dict).hashTable
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize))
+                        .wrapping_sub(delta);
+                }
+            }
+        }
+        unsafe {
+            (*LZ4_dict).currentOffset = 64i32.wrapping_mul(KB) as u32;
+        }
+        if (unsafe { (*LZ4_dict).dictSize }) > (64i32.wrapping_mul(KB) as u32) {
+            unsafe {
+                (*LZ4_dict).dictSize = 64i32.wrapping_mul(KB) as u32;
+            }
+        }
+        unsafe {
+            (*LZ4_dict).dictionary = dictEnd
+                .wrapping_offset(-((*LZ4_dict).dictSize as isize));
+        }
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_compress.LZ4_saveDict")]
-extern "C" fn LZ4_saveDict(LZ4_dict: *mut __SlateRecord_lz4_h_109, safeBuffer: *mut u8, mut dictSize: i32) -> i32 {
-let dict: *mut __SlateRecord_lz4_h_105 = unsafe { core::ptr::addr_of_mut!((*LZ4_dict).internal_donotuse) };
-let previousDictEnd: *const u8 = unsafe { (*dict).dictionary }.wrapping_offset((unsafe { (*dict).dictSize }) as isize);
-if (dictSize as u32) > 65536u32 {
-// useless to define a dictionary > 64 * KB
-dictSize = 65536i32;
-}
-if (dictSize as u32) > unsafe { (*dict).dictSize } {
-dictSize = (unsafe { (*dict).dictSize }) as i32;
-}
-unsafe { memmove(safeBuffer as *mut (), previousDictEnd.wrapping_offset(-(dictSize as isize)) as *const (), dictSize as u64) };
-unsafe {
-(*dict).dictionary = safeBuffer as *const u8;
-}
-unsafe {
-(*dict).dictSize = dictSize as u32;
-}
-dictSize
+extern "C" fn LZ4_saveDict(
+    LZ4_dict: *mut __SlateRecord_lz4_h_106,
+    safeBuffer: *mut u8,
+    mut dictSize: i32,
+) -> i32 {
+    let dict: *mut __SlateRecord_lz4_h_98 = unsafe {
+        core::ptr::addr_of_mut!((*LZ4_dict).internal_donotuse)
+    };
+    let previousDictEnd: *const u8 = unsafe {
+        (*dict).dictionary.wrapping_offset((*dict).dictSize as isize)
+    };
+    if (dictSize as u32) > (64i32.wrapping_mul(KB) as u32) {
+        // useless to define a dictionary > 64 * KB
+        dictSize = 64i32.wrapping_mul(KB);
+    }
+    if (dictSize as u32) > unsafe { (*dict).dictSize } {
+        dictSize = unsafe { (*dict).dictSize as i32 };
+    }
+    unsafe {
+        memmove(
+            safeBuffer as *mut (),
+            previousDictEnd.wrapping_offset(-(dictSize as isize)) as *const (),
+            dictSize as u64,
+        )
+    };
+    unsafe {
+        (*dict).dictionary = safeBuffer as *const u8;
+        (*dict).dictSize = dictSize as u32;
+    }
+    dictSize
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_saveDict_445: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_109, *mut u8, i32) -> i32>, *mut ()>(Some(LZ4_saveDict)) };
+static mut __UNIQUE_ID_addressable_LZ4_saveDict_445: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_106, *mut u8, i32) -> i32>, *mut ()>(
+        Some(LZ4_saveDict),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.lz4_compress.LZ4_compress_fast_continue")]
-extern "C" fn LZ4_compress_fast_continue(LZ4_stream: *mut __SlateRecord_lz4_h_109, source: *const u8, dest: *mut u8, inputSize: i32, maxOutputSize: i32, mut acceleration: i32) -> i32 {
-let streamPtr: *mut __SlateRecord_lz4_h_105 = unsafe { core::ptr::addr_of_mut!((*LZ4_stream).internal_donotuse) };
-let dictEnd: *const u8 = unsafe { (*streamPtr).dictionary }.wrapping_offset((unsafe { (*streamPtr).dictSize }) as isize);
-let mut smallest: *const u8 = source as *const u8;
-if (unsafe { (*streamPtr).initCheck }) != 0 {
-// Uninitialized structure detected
-return 0;
-}
-if (unsafe { (*streamPtr).dictSize }) > 0 && smallest > dictEnd {
-smallest = dictEnd;
-}
-LZ4_renormDictT(streamPtr, smallest);
-if acceleration < 1 {
-acceleration = 1;
-}
-// Check overlapping input/dictionary space
-let sourceEnd: *const u8 = (source as *const u8).wrapping_offset(inputSize as isize);
-if sourceEnd > unsafe { (*streamPtr).dictionary } && sourceEnd < dictEnd {
-unsafe {
-(*streamPtr).dictSize = (dictEnd.offset_from(sourceEnd as *const u8) as i64) as u32;
-}
-if (unsafe { (*streamPtr).dictSize }) > 65536u32 {
-unsafe {
-(*streamPtr).dictSize = 65536u32;
-}
-}
-if (unsafe { (*streamPtr).dictSize }) < 4 {
-unsafe {
-(*streamPtr).dictSize = 0;
-}
-}
-unsafe {
-(*streamPtr).dictionary = dictEnd.wrapping_offset(-((*streamPtr).dictSize as isize));
-}
-}
-// prefix mode : source data follows dictionary
-if dictEnd == (source as *const u8) {
-let result: i32 = if (unsafe { (*streamPtr).dictSize }) < 65536u32 && (unsafe { (*streamPtr).dictSize }) < unsafe { (*streamPtr).currentOffset } {
-LZ4_compress_generic(streamPtr, source, dest, inputSize, maxOutputSize, 1u32, 1u32, 1u32, 1u32, acceleration as u32)
-} else {
-LZ4_compress_generic(streamPtr, source, dest, inputSize, maxOutputSize, 1u32, 1u32, 1u32, 0u32, acceleration as u32)
-};
-let __v1: u32 = unsafe { (*streamPtr).dictSize };
-unsafe {
-(*streamPtr).dictSize = __v1.wrapping_add(inputSize as u32);
-}
-let __v4: u32 = unsafe { (*streamPtr).currentOffset };
-unsafe {
-(*streamPtr).currentOffset = __v4.wrapping_add(inputSize as u32);
-}
-return result;
-}
-// external dictionary mode
-let result: i32 = if (unsafe { (*streamPtr).dictSize }) < 65536u32 && (unsafe { (*streamPtr).dictSize }) < unsafe { (*streamPtr).currentOffset } {
-LZ4_compress_generic(streamPtr, source, dest, inputSize, maxOutputSize, 1u32, 1u32, 2u32, 1u32, acceleration as u32)
-} else {
-LZ4_compress_generic(streamPtr, source, dest, inputSize, maxOutputSize, 1u32, 1u32, 2u32, 0u32, acceleration as u32)
-};
-unsafe {
-(*streamPtr).dictionary = source as *const u8;
-}
-unsafe {
-(*streamPtr).dictSize = inputSize as u32;
-}
-let __v7: u32 = unsafe { (*streamPtr).currentOffset };
-unsafe {
-(*streamPtr).currentOffset = __v7.wrapping_add(inputSize as u32);
-}
-result
+extern "C" fn LZ4_compress_fast_continue(
+    LZ4_stream: *mut __SlateRecord_lz4_h_106,
+    source: *const u8,
+    dest: *mut u8,
+    inputSize: i32,
+    maxOutputSize: i32,
+    mut acceleration: i32,
+) -> i32 {
+    let streamPtr: *mut __SlateRecord_lz4_h_98 = unsafe {
+        core::ptr::addr_of_mut!((*LZ4_stream).internal_donotuse)
+    };
+    let dictEnd: *const u8 = unsafe {
+        (*streamPtr).dictionary.wrapping_offset((*streamPtr).dictSize as isize)
+    };
+    let mut smallest: *const u8 = source as *const u8;
+    if (unsafe { (*streamPtr).initCheck }) != 0 {
+        // Uninitialized structure detected
+        return 0;
+    }
+    if (unsafe { (*streamPtr).dictSize }) > 0 && smallest > dictEnd {
+        smallest = dictEnd;
+    }
+    LZ4_renormDictT(streamPtr, smallest);
+    if acceleration < 1 {
+        acceleration = LZ4_ACCELERATION_DEFAULT;
+    }
+    // Check overlapping input/dictionary space
+    let sourceEnd: *const u8 = (source as *const u8).wrapping_offset(inputSize as isize);
+    if sourceEnd > unsafe { (*streamPtr).dictionary } && sourceEnd < dictEnd {
+        unsafe {
+            (*streamPtr).dictSize = (dictEnd.offset_from(sourceEnd as *const u8) as i64)
+                as u32;
+        }
+        if (unsafe { (*streamPtr).dictSize }) > (64i32.wrapping_mul(KB) as u32) {
+            unsafe {
+                (*streamPtr).dictSize = 64i32.wrapping_mul(KB) as u32;
+            }
+        }
+        if (unsafe { (*streamPtr).dictSize }) < 4 {
+            unsafe {
+                (*streamPtr).dictSize = 0;
+            }
+        }
+        unsafe {
+            (*streamPtr).dictionary = dictEnd
+                .wrapping_offset(-((*streamPtr).dictSize as isize));
+        }
+    }
+    // prefix mode : source data follows dictionary
+    if dictEnd == (source as *const u8) {
+        let result: i32 = if (unsafe { (*streamPtr).dictSize })
+            < (64i32.wrapping_mul(KB) as u32)
+            && unsafe { (*streamPtr).dictSize < (*streamPtr).currentOffset } {
+            LZ4_compress_generic(
+                streamPtr,
+                source,
+                dest,
+                inputSize,
+                maxOutputSize,
+                limitedOutput,
+                byU32,
+                withPrefix64k,
+                dictSmall,
+                acceleration as u32,
+            )
+        } else {
+            LZ4_compress_generic(
+                streamPtr,
+                source,
+                dest,
+                inputSize,
+                maxOutputSize,
+                limitedOutput,
+                byU32,
+                withPrefix64k,
+                noDictIssue,
+                acceleration as u32,
+            )
+        };
+        unsafe {
+            (*streamPtr).dictSize = (*streamPtr).dictSize.wrapping_add(inputSize as u32);
+            (*streamPtr).currentOffset = (*streamPtr).currentOffset
+                .wrapping_add(inputSize as u32);
+        }
+        return result;
+    }
+    // external dictionary mode
+    let result: i32 = if (unsafe { (*streamPtr).dictSize })
+        < (64i32.wrapping_mul(KB) as u32)
+        && unsafe { (*streamPtr).dictSize < (*streamPtr).currentOffset } {
+        LZ4_compress_generic(
+            streamPtr,
+            source,
+            dest,
+            inputSize,
+            maxOutputSize,
+            limitedOutput,
+            byU32,
+            usingExtDict,
+            dictSmall,
+            acceleration as u32,
+        )
+    } else {
+        LZ4_compress_generic(
+            streamPtr,
+            source,
+            dest,
+            inputSize,
+            maxOutputSize,
+            limitedOutput,
+            byU32,
+            usingExtDict,
+            noDictIssue,
+            acceleration as u32,
+        )
+    };
+    unsafe {
+        (*streamPtr).dictionary = source as *const u8;
+        (*streamPtr).dictSize = inputSize as u32;
+        (*streamPtr).currentOffset = (*streamPtr).currentOffset
+            .wrapping_add(inputSize as u32);
+    }
+    result
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_LZ4_compress_fast_continue_446: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_109, *const u8, *mut u8, i32, i32, i32) -> i32>, *mut ()>(Some(LZ4_compress_fast_continue)) };
+static mut __UNIQUE_ID_addressable_LZ4_compress_fast_continue_446: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut __SlateRecord_lz4_h_106, *const u8, *mut u8, i32, i32, i32) -> i32>, *mut ()>(
+        Some(LZ4_compress_fast_continue),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_447: [u8; 39] = [108, 122, 52, 95, 99, 111, 109, 112, 114, 101, 115, 115, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 108, 122, 52, 47, 108, 122, 52, 95, 99, 111, 109, 112, 114, 101, 115, 115, 0];
+static __UNIQUE_ID_modinfo_447: [u8; 39] = *b"lz4_compress.file=lib/lz4/lz4_compress\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_448: [u8; 34] = [108, 122, 52, 95, 99, 111, 109, 112, 114, 101, 115, 115, 46, 108, 105, 99, 101, 110, 115, 101, 61, 68, 117, 97, 108, 32, 66, 83, 68, 47, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_448: [u8; 34] = *b"lz4_compress.license=Dual BSD/GPL\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_449: [u8; 40] = [108, 122, 52, 95, 99, 111, 109, 112, 114, 101, 115, 115, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 76, 90, 52, 32, 99, 111, 109, 112, 114, 101, 115, 115, 111, 114, 0];
+static __UNIQUE_ID_modinfo_449: [u8; 40] = *b"lz4_compress.description=LZ4 compressor\0";

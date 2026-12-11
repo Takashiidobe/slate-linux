@@ -1,7 +1,7 @@
 {
   "units": [
     {
-      "file": "kernel/bounds.c",
+      "file": "../kernel/bounds.c",
       "module": null
     }
   ],

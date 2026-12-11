@@ -1012,7 +1012,6 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
 // Operation is not supported
@@ -1373,28 +1372,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -2394,6 +2371,82 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EINVAL: i32 = 22i32;
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__5 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        printk_index_wrap!(
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
 unsafe extern "C" {
     fn _printk(arg0: *const u8, ...) -> i32;
     fn strncmp(arg0: *const u8, arg1: *const u8, arg2: u64) -> i32;
@@ -2413,7 +2466,6 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 // Heterogeneous Memory Attributes Table
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2421,7 +2473,6 @@ struct acpi_subtable_header {
     r#type: u8,
     length: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2433,7 +2484,6 @@ struct acpi_table_cdat {
     sequence: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_cdat_header {
@@ -2441,7 +2491,6 @@ struct acpi_cdat_header {
     reserved: u8,
     length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2451,7 +2500,6 @@ struct acpi_cedt_header {
     length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_hmat_structure {
@@ -2460,7 +2508,6 @@ struct acpi_hmat_structure {
     length: u32,
 }
 
-
 // Platform Runtime Mechanism Table
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2468,7 +2515,6 @@ struct acpi_prmt_module_header {
     revision: u16,
     length: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2480,6 +2526,15 @@ struct acpi_subtable_proc {
     count: i32,
 }
 
+impl acpi_subtable_proc {
+    const ZERO: Self = Self {
+        id: 0i32,
+        handler: None,
+        handler_arg: None,
+        arg: core::ptr::null_mut(),
+        count: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2487,7 +2542,6 @@ union fw_table_header {
     acpi: acpi_table_header,
     cdat: acpi_table_cdat,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2499,7 +2553,6 @@ union acpi_subtable_headers {
     cdat: acpi_cdat_header,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_subtable_entry {
@@ -2507,115 +2560,132 @@ struct acpi_subtable_entry {
     r#type: u32,
 }
 
+impl acpi_subtable_entry {
+    const ZERO: Self = Self {
+        hdr: core::ptr::null_mut(),
+        r#type: 0u32,
+    };
+}
+
+const ACPI_SUBTABLE_COMMON: u32 = 0;
+
+const ACPI_SUBTABLE_HMAT: u32 = 1;
+
+const ACPI_SUBTABLE_PRMT: u32 = 2;
+
+const ACPI_SUBTABLE_CEDT: u32 = 3;
+
+const CDAT_SUBTABLE: u32 = 4;
 
 #[unsafe(link_section = ".init.text")]
 fn acpi_get_entry_type(entry: &acpi_subtable_entry) -> u64 {
-match (unsafe { (*(entry as *const acpi_subtable_entry)).r#type }) as u32 {
-0 => {
-return (unsafe { (*(*(entry as *const acpi_subtable_entry)).hdr).common.r#type }) as u64;
-}
-1 => {
-return (unsafe { (*(*(entry as *const acpi_subtable_entry)).hdr).hmat.r#type }) as u64;
-}
-2 => {
-return 0;
-}
-3 => {
-return (unsafe { (*(*(entry as *const acpi_subtable_entry)).hdr).cedt.r#type }) as u64;
-}
-4 => {
-return (unsafe { (*(*(entry as *const acpi_subtable_entry)).hdr).cdat.r#type }) as u64;
-}
-_ => {
-}
-}
-0
+    match (*entry).r#type {
+        ACPI_SUBTABLE_COMMON => {
+            return unsafe { (*(*entry).hdr).common.r#type as u64 };
+        }
+        ACPI_SUBTABLE_HMAT => {
+            return unsafe { (*(*entry).hdr).hmat.r#type as u64 };
+        }
+        ACPI_SUBTABLE_PRMT => {
+            return 0;
+        }
+        ACPI_SUBTABLE_CEDT => {
+            return unsafe { (*(*entry).hdr).cedt.r#type as u64 };
+        }
+        CDAT_SUBTABLE => {
+            return unsafe { (*(*entry).hdr).cdat.r#type as u64 };
+        }
+        _ => {}
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.text")]
 fn acpi_get_entry_length(entry: &acpi_subtable_entry) -> u64 {
-match (unsafe { (*(entry as *const acpi_subtable_entry)).r#type }) as u32 {
-0 => {
-return (unsafe { (*(*(entry as *const acpi_subtable_entry)).hdr).common.length }) as u64;
-}
-1 => {
-return (unsafe { (*(*(entry as *const acpi_subtable_entry)).hdr).hmat.length }) as u64;
-}
-2 => {
-return (unsafe { (*(*(entry as *const acpi_subtable_entry)).hdr).prmt.length }) as u64;
-}
-3 => {
-return (unsafe { (*(*(entry as *const acpi_subtable_entry)).hdr).cedt.length }) as u64;
-}
-4 => {
-let length: u16 = unsafe { (*(*(entry as *const acpi_subtable_entry)).hdr).cdat.length };
-return length as u64;
-}
-_ => {
-}
-}
-0
+    match (*entry).r#type {
+        ACPI_SUBTABLE_COMMON => {
+            return unsafe { (*(*entry).hdr).common.length as u64 };
+        }
+        ACPI_SUBTABLE_HMAT => {
+            return unsafe { (*(*entry).hdr).hmat.length as u64 };
+        }
+        ACPI_SUBTABLE_PRMT => {
+            return unsafe { (*(*entry).hdr).prmt.length as u64 };
+        }
+        ACPI_SUBTABLE_CEDT => {
+            return unsafe { (*(*entry).hdr).cedt.length as u64 };
+        }
+        CDAT_SUBTABLE => {
+            let length: u16 = unsafe { (*(*entry).hdr).cdat.length as u16 };
+            return (length as u16) as u64;
+        }
+        _ => {}
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.text")]
 fn acpi_get_subtable_header_length(entry: &acpi_subtable_entry) -> u64 {
-match (unsafe { (*(entry as *const acpi_subtable_entry)).r#type }) as u32 {
-0 => {
-return core::mem::size_of::<acpi_subtable_header>() as u64;
-}
-1 => {
-return core::mem::size_of::<acpi_hmat_structure>() as u64;
-}
-2 => {
-return core::mem::size_of::<acpi_prmt_module_header>() as u64;
-}
-3 => {
-return core::mem::size_of::<acpi_cedt_header>() as u64;
-}
-4 => {
-return core::mem::size_of::<acpi_cdat_header>() as u64;
-}
-_ => {
-}
-}
-0
+    match (*entry).r#type {
+        ACPI_SUBTABLE_COMMON => {
+            return core::mem::size_of::<acpi_subtable_header>() as u64;
+        }
+        ACPI_SUBTABLE_HMAT => {
+            return core::mem::size_of::<acpi_hmat_structure>() as u64;
+        }
+        ACPI_SUBTABLE_PRMT => {
+            return core::mem::size_of::<acpi_prmt_module_header>() as u64;
+        }
+        ACPI_SUBTABLE_CEDT => {
+            return core::mem::size_of::<acpi_cedt_header>() as u64;
+        }
+        CDAT_SUBTABLE => {
+            return core::mem::size_of::<acpi_cdat_header>() as u64;
+        }
+        _ => {}
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.text")]
 fn acpi_get_subtable_type(id: *mut u8) -> u32 {
-if (unsafe { strncmp(id as *const u8, c"HMAT".as_ptr() as *const u8, 4u64) }) == 0 {
-return 1;
-}
-if (unsafe { strncmp(id as *const u8, c"PRMT".as_ptr() as *const u8, 4u64) }) == 0 {
-return 2;
-}
-if (unsafe { strncmp(id as *const u8, c"CEDT".as_ptr() as *const u8, 4u64) }) == 0 {
-return 3;
-}
-if (unsafe { strncmp(id as *const u8, c"CDAT".as_ptr() as *const u8, 4u64) }) == 0 {
-return 4;
-}
-0
+    if (unsafe { strncmp(id as *const u8, c"HMAT".as_ptr() as *const u8, 4u64) }) == 0 {
+        return ACPI_SUBTABLE_HMAT;
+    }
+    if (unsafe { strncmp(id as *const u8, c"PRMT".as_ptr() as *const u8, 4u64) }) == 0 {
+        return ACPI_SUBTABLE_PRMT;
+    }
+    if (unsafe { strncmp(id as *const u8, c"CEDT".as_ptr() as *const u8, 4u64) }) == 0 {
+        return ACPI_SUBTABLE_CEDT;
+    }
+    if (unsafe { strncmp(id as *const u8, c"CDAT".as_ptr() as *const u8, 4u64) }) == 0 {
+        return CDAT_SUBTABLE;
+    }
+    ACPI_SUBTABLE_COMMON
 }
 
 #[unsafe(link_section = ".init.text")]
 fn acpi_table_get_length(r#type: u32, header: *mut fw_table_header) -> u64 {
-if (r#type as u32) == 4 {
-let length: u32 = unsafe { (*header).cdat.length };
-return length as u64;
-}
-(unsafe { (*header).acpi.length }) as u64
+    if r#type == CDAT_SUBTABLE {
+        let length: u32 = unsafe { (*header).cdat.length as u32 };
+        return (length as u32) as u64;
+    }
+    unsafe { (*header).acpi.length as u64 }
 }
 
 #[unsafe(link_section = ".init.text")]
-fn call_handler(proc: *mut acpi_subtable_proc, hdr: *mut acpi_subtable_headers, end: u64) -> i32 {
-if (unsafe { (*proc).handler }) != None {
-return unsafe { unsafe { (*proc).handler }.unwrap()(hdr, end) };
-}
-if (unsafe { (*proc).handler_arg }) != None {
-return unsafe { unsafe { (*proc).handler_arg }.unwrap()(hdr, (*proc).arg, end) };
-}
-22i32.wrapping_neg()
+fn call_handler(
+    proc: *mut acpi_subtable_proc,
+    hdr: *mut acpi_subtable_headers,
+    end: u64,
+) -> i32 {
+    if (unsafe { (*proc).handler }) != None {
+        return unsafe { (*proc).handler.unwrap()(hdr, end) };
+    }
+    if (unsafe { (*proc).handler_arg }) != None {
+        return unsafe { (*proc).handler_arg.unwrap()(hdr, (*proc).arg, end) };
+    }
+    EINVAL.wrapping_neg()
 }
 
 /// acpi_parse_entries_array - for each proc_num find a suitable subtable
@@ -2642,77 +2712,113 @@ return unsafe { unsafe { (*proc).handler_arg }.unwrap()(hdr, (*proc).arg, end) }
 /// Otherwise, -ENODEV or -EINVAL is returned.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn acpi_parse_entries_array(id: *mut u8, table_size: u64, table_header: *mut fw_table_header, max_length: u64, proc: *mut acpi_subtable_proc, proc_num: i32, max_entries: u32) -> i32 {
-let mut table_len: u64 = 0;
-let mut table_end: u64 = 0;
-let mut subtable_len: u64 = 0;
-let mut entry_len: u64 = 0;
-let mut entry: acpi_subtable_entry = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(entry) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-let r#type: u32 = acpi_get_subtable_type(id);
-let mut count: i32 = 0;
-table_len = acpi_table_get_length(r#type, table_header);
-if max_length != 0 && max_length < table_len {
-table_len = max_length;
-}
-table_end = (table_header as u64).wrapping_add(table_len);
-// Parse all entries looking for a match.
-entry.r#type = r#type;
-entry.hdr = (table_header as u64).wrapping_add(table_size) as *mut acpi_subtable_headers;
-subtable_len = acpi_get_subtable_header_length(unsafe { &(*core::ptr::addr_of_mut!(entry)) });
-while (entry.hdr as u64).wrapping_add(subtable_len) < table_end {
-for i in 0..proc_num {
-if acpi_get_entry_type(unsafe { &(*core::ptr::addr_of_mut!(entry)) }) == ((unsafe { (*proc.wrapping_offset(i as isize)).id }) as u64) {
-if max_entries == 0 || (count as u32) < max_entries {
-if call_handler(proc.wrapping_offset(i as isize), entry.hdr, table_end) != 0 {
-return 22i32.wrapping_neg();
-}
-}
-let __v1: *mut acpi_subtable_proc = proc.wrapping_offset(i as isize);
-let __v2: i32 = unsafe { (*__v1).count };
-unsafe {
-(*__v1).count = __v2.wrapping_add(1);
-}
-count = count.wrapping_add(1);
-break;
-}
-}
-// If entry->length is 0, break from this loop to avoid
-// infinite loop.
-entry_len = acpi_get_entry_length(unsafe { &(*core::ptr::addr_of_mut!(entry)) });
-if entry_len == 0 {
-let mut __v8: i32;
-while false {
-}
-__v8 = unsafe { _printk(c"\x013[%4.4s:0x%02x] Invalid zero length\n".as_ptr() as *const u8, id, (*proc).id) };
-return 22i32.wrapping_neg();
-}
-entry.hdr = (entry.hdr as u64).wrapping_add(entry_len) as *mut acpi_subtable_headers;
-}
-if max_entries != 0 && (count as u32) > max_entries {
-let mut __v11: i32;
-while false {
-}
-__v11 = unsafe { _printk(c"\x014[%4.4s:0x%02x] ignored %i entries of %i found\n".as_ptr() as *const u8, id, (*proc).id, (count as u32).wrapping_sub(max_entries), count) };
-}
-count
+extern "C" fn acpi_parse_entries_array(
+    id: *mut u8,
+    table_size: u64,
+    table_header: *mut fw_table_header,
+    max_length: u64,
+    proc: *mut acpi_subtable_proc,
+    proc_num: i32,
+    max_entries: u32,
+) -> i32 {
+    let mut table_len: u64 = 0;
+    let mut table_end: u64 = 0;
+    let mut subtable_len: u64 = 0;
+    let mut entry_len: u64 = 0;
+    let mut entry: acpi_subtable_entry = acpi_subtable_entry::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(entry) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    let mut r#type: u32 = 0;
+    let mut count: i32 = 0;
+    r#type = acpi_get_subtable_type(id);
+    table_len = acpi_table_get_length(r#type, table_header);
+    if max_length != 0 && max_length < table_len {
+        table_len = max_length;
+    }
+    table_end = (table_header as u64).wrapping_add(table_len);
+    // Parse all entries looking for a match.
+    entry.r#type = r#type;
+    entry.hdr = (table_header as u64).wrapping_add(table_size)
+        as *mut acpi_subtable_headers;
+    subtable_len = acpi_get_subtable_header_length(&entry);
+    while (entry.hdr as u64).wrapping_add(subtable_len) < table_end {
+        for i in 0..proc_num {
+            if acpi_get_entry_type(&entry)
+                != unsafe { (*proc.wrapping_offset(i as isize)).id as u64 } {
+                continue;
+            }
+            if max_entries == 0 || (count as u32) < max_entries {
+                if call_handler(proc.wrapping_offset(i as isize), entry.hdr, table_end)
+                    != 0 {
+                    return EINVAL.wrapping_neg();
+                }
+            }
+            unsafe {
+                (*proc.wrapping_offset(i as isize)).count = (*proc
+                        .wrapping_offset(i as isize)).count
+                    .wrapping_add(1);
+            }
+            count = count.wrapping_add(1);
+            break;
+        }
+        // If entry->length is 0, break from this loop to avoid
+        // infinite loop.
+        entry_len = acpi_get_entry_length(&entry);
+        if entry_len == 0 {
+            unsafe {
+                printk__2!(
+                    c"\x013[%4.4s:0x%02x] Invalid zero length\n".as_ptr() as *mut u8,
+                    id,
+                    (*proc).id
+                );
+            }
+            return EINVAL.wrapping_neg();
+        }
+        entry.hdr = (entry.hdr as u64).wrapping_add(entry_len)
+            as *mut acpi_subtable_headers;
+    }
+    if max_entries != 0 && (count as u32) > max_entries {
+        unsafe {
+            printk__5!(
+                c"\x014[%4.4s:0x%02x] ignored %i entries of %i found\n".as_ptr()
+                    as *mut u8,
+                id,
+                (*proc).id,
+                (count as u32).wrapping_sub(max_entries),
+                count
+            );
+        }
+    }
+    count
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn cdat_table_parse(r#type: u32, handler_arg: Option<unsafe extern "C" fn(*mut acpi_subtable_headers, *mut (), u64) -> i32>, arg: *mut (), table_header: *mut acpi_table_cdat, length: u64) -> i32 {
-let mut proc: acpi_subtable_proc = {
-let mut __t0: acpi_subtable_proc = unsafe { core::mem::zeroed() };
-__t0.id = (r#type as u32) as i32;
-__t0.handler_arg = handler_arg;
-__t0.arg = arg;
-__t0
-};
-if table_header.is_null() {
-return 22i32.wrapping_neg();
-}
-acpi_parse_entries_array(c"CDAT".as_ptr() as *mut u8, core::mem::size_of::<acpi_table_cdat>() as u64, table_header as *mut fw_table_header, length, core::ptr::addr_of_mut!(proc), 1i32, 0u32)
+extern "C" fn cdat_table_parse(
+    r#type: u32,
+    handler_arg: Option<unsafe extern "C" fn(*mut acpi_subtable_headers, *mut (), u64) -> i32>,
+    arg: *mut (),
+    table_header: *mut acpi_table_cdat,
+    length: u64,
+) -> i32 {
+    let mut proc: acpi_subtable_proc = acpi_subtable_proc {
+        id: r#type as i32,
+        handler_arg: handler_arg,
+        arg: arg,
+        ..acpi_subtable_proc::ZERO
+    };
+    if ::slate_support::opaque_is_null(table_header) {
+        return EINVAL.wrapping_neg();
+    }
+    acpi_parse_entries_array(
+        c"CDAT".as_ptr() as *mut u8,
+        core::mem::size_of::<acpi_table_cdat>() as u64,
+        table_header as *mut fw_table_header,
+        length,
+        core::ptr::addr_of_mut!(proc),
+        1i32,
+        0u32,
+    )
 }

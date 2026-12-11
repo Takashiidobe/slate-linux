@@ -608,7 +608,6 @@
 //! non-init state, header.xfeatures's bit 1 must to be set to '1', etc.
 //! This macro is used to tag functions as "printf-like" because
 //! some compilers (like GCC) can catch printf format string problems.
-//! 0xFFFFFFFF
 //! For values, see Producer/Consumer above
 //! See the comment in asm-generic/io.h about ioremap_np().
 //! Number of standard BARs
@@ -645,9 +644,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -2179,36 +2175,61 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR__2 {
-($p:expr) => {
-(($p) as u64) as *mut ()
-};
+    ($p:expr) => {
+        (($p) as u64) as *mut ()
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_TO_POINTER {
-($i:expr) => {
-ACPI_CAST_PTR__2!(($i) as u64)
-};
+    ($i:expr) => {
+        ACPI_CAST_PTR__2!(($i) as u64)
+    };
 }
+
+const ACPI_TYPE_DEVICE: i32 = 0x06i32;
+
+const ACPI_UINT32_MAX: u32 = !(0i32 as u32);
+
+const ACPI_VIDEO_BACKLIGHT: i32 = 0x0008i32;
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const PCI_VENDOR_ID_TRIDENT: i32 = 0x1023i32;
+
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2218,23 +2239,37 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2247,27 +2282,24 @@ macro_rules! __native_word__3 {
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut acpi_video_backlight_string: [u8; 0];
     fn iomem_get_mapping() -> *mut address_space;
     fn __bad_size_call_parameter();
@@ -2278,12 +2310,26 @@ unsafe extern "C" {
     fn hrtimer_start_range_ns(arg0: *mut hrtimer, arg1: i64, arg2: u64, arg3: u32);
     fn __compiletime_assert_395();
     fn __compiletime_assert_416();
-    fn acpi_walk_namespace(arg0: u32, arg1: *mut (), arg2: u32, arg3: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, arg4: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>, arg5: *mut (), arg6: *mut *mut ()) -> u32;
+    fn acpi_walk_namespace(
+        arg0: u32,
+        arg1: *mut (),
+        arg2: u32,
+        arg3: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+        arg4: Option<unsafe extern "C" fn(*mut (), u32, *mut (), *mut *mut ()) -> u32>,
+        arg5: *mut (),
+        arg6: *mut *mut (),
+    ) -> u32;
     fn acpi_dev_found(arg0: *const u8) -> bool;
     fn acpi_dev_present(arg0: *const u8, arg1: *const u8, arg2: i64) -> bool;
     fn acpi_fetch_acpi_dev(arg0: *mut ()) -> *mut acpi_device;
     fn acpi_dev_get_pci_dev(arg0: *mut acpi_device) -> *mut pci_dev;
-    fn wmi_evaluate_method(arg0: *const u8, arg1: u8, arg2: u32, arg3: *const acpi_buffer, arg4: *mut acpi_buffer) -> u32;
+    fn wmi_evaluate_method(
+        arg0: *const u8,
+        arg1: u8,
+        arg2: u32,
+        arg3: *const acpi_buffer,
+        arg4: *mut acpi_buffer,
+    ) -> u32;
     fn acpi_dev_is_video_device(arg0: *mut acpi_device) -> bool;
     fn acpi_is_video_device(arg0: *mut ()) -> i64;
     fn acpi_osi_is_win8() -> bool;
@@ -2296,17 +2342,27 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
+impl __SlateRecord_types_h_188 {
+    const ZERO: Self = Self {
+        counter: 0i32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
+impl __SlateRecord_types_h_195 {
+    const ZERO: Self = Self {
+        counter: 0i64,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2315,13 +2371,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2330,7 +2384,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2338,13 +2391,11 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2359,7 +2410,6 @@ struct resource {
     child: *mut resource,
 }
 
-
 // Resource type
 // PCI/ISA I/O ports
 // Resource extended types
@@ -2372,16 +2422,20 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
 
+impl qspinlock {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_qspinlock_types_h_15::ZERO,
+    };
+}
 
 // Bitfields in the atomic value:
 //
@@ -2399,22 +2453,17 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2422,6 +2471,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
+impl raw_spinlock {
+    const ZERO: Self = Self {
+        raw_lock: qspinlock::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2429,37 +2483,39 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
+impl __SlateRecord_qspinlock_types_h_15 {
+    const ZERO: Self = Self {
+        val: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2471,22 +2527,19 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2496,7 +2549,6 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct orc_entry {
@@ -2504,7 +2556,6 @@ struct orc_entry {
     bp_offset: i16,
     __slate_bits_0: __slate_bits::__SlateBits93U0,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2514,20 +2565,17 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits94U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -2555,13 +2603,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -2570,13 +2616,11 @@ struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -2589,77 +2633,87 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_69() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_69() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -2668,7 +2722,6 @@ struct range {
     start: u64,
     end: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2693,20 +2746,17 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2717,14 +2767,12 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2733,7 +2781,6 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -2741,7 +2788,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2752,7 +2798,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2760,19 +2805,15 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2781,29 +2822,39 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
 
+impl optimistic_spin_queue {
+    const ZERO: Self = Self {
+        tail: __SlateRecord_types_h_188::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
+impl mutex {
+    const ZERO: Self = Self {
+        owner: __SlateRecord_types_h_195::ZERO,
+        wait_lock: raw_spinlock::ZERO,
+        osq: optimistic_spin_queue::ZERO,
+        first_waiter: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2811,21 +2862,18 @@ struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2834,7 +2882,6 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
@@ -2842,12 +2889,9 @@ struct arch_tlbflush_unmap_batch {
     unmapped_pages: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2857,7 +2901,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_29 {
@@ -2865,7 +2908,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2878,7 +2920,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -2888,14 +2929,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2906,7 +2945,6 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -2915,13 +2953,11 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2929,13 +2965,11 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2945,7 +2979,6 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -2954,19 +2987,15 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2974,7 +3003,6 @@ struct rb_root_cached {
     rb_root: rb_root,
     rb_leftmost: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2987,7 +3015,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -2996,10 +3023,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3009,13 +3035,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3024,20 +3048,17 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3047,13 +3068,11 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3061,7 +3080,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3077,7 +3095,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -3087,27 +3104,21 @@ struct timer_list {
     flags: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3116,19 +3127,15 @@ struct rlimit {
     rlim_max: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3136,7 +3143,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3150,33 +3156,26 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3184,16 +3183,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3204,12 +3201,9 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3223,7 +3217,6 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
@@ -3231,12 +3224,9 @@ struct posix_cputimer_base {
     tqhead: timerqueue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3246,7 +3236,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -3254,7 +3243,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3264,15 +3252,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3280,14 +3266,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3298,7 +3282,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3306,7 +3289,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3318,14 +3300,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3337,7 +3317,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -3346,14 +3325,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3363,14 +3340,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3380,7 +3355,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
@@ -3388,22 +3362,18 @@ struct rseq_ids {
     node_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3415,7 +3385,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -3424,13 +3393,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3449,20 +3416,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3472,7 +3436,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -3480,22 +3443,18 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -3546,12 +3505,9 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3565,14 +3521,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3583,14 +3537,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3600,14 +3552,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3616,14 +3566,12 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3632,14 +3580,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3654,7 +3600,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3685,7 +3630,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3718,7 +3662,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -3730,7 +3673,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3752,14 +3694,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -3769,12 +3709,9 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3783,55 +3720,39 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3950,16 +3871,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4043,66 +3964,45 @@ struct task_struct {
     thread: thread_struct,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 // Per process flags
 // I'm a virtual CPU
@@ -4130,12 +4030,9 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seq_file {
-}
-
+struct seq_file {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4151,14 +4048,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -4280,21 +4175,15 @@ struct rcu_gp_seq {
 // This is a simple wrapper around rcu_dereference_check().
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -4307,17 +4196,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4326,14 +4213,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4342,14 +4227,13 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -4361,12 +4245,9 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4379,7 +4260,6 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -4389,14 +4269,12 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4420,7 +4298,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -4433,7 +4310,6 @@ struct srcu_node {
     grphi: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4441,12 +4317,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4469,14 +4342,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4488,7 +4360,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe {
@@ -4498,7 +4369,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -4507,30 +4377,21 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4540,12 +4401,9 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4563,12 +4421,9 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4576,7 +4431,6 @@ struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4593,20 +4447,17 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4617,18 +4468,15 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -4636,43 +4484,37 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4683,19 +4525,15 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4705,12 +4543,9 @@ struct pfnmap_track_ctx {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4721,14 +4556,12 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits385U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4738,7 +4571,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -4747,14 +4579,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4763,15 +4593,13 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4782,13 +4610,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4805,7 +4632,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -4815,14 +4642,12 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4831,7 +4656,6 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
@@ -4839,21 +4663,17 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4861,7 +4681,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -4874,14 +4693,13 @@ struct mm_struct {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits417U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4890,12 +4708,9 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4905,14 +4720,11 @@ struct xarray {
     xa_head: *mut (),
 }
 
-
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4922,7 +4734,6 @@ struct kernfs_elem_dir {
     root: *mut kernfs_root,
     rev: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4934,7 +4745,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -4943,7 +4753,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4954,14 +4763,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4970,22 +4777,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4994,21 +4797,18 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5019,7 +4819,6 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_406 {
@@ -5027,19 +4826,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5049,7 +4846,6 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
@@ -5057,12 +4853,11 @@ struct __SlateRecord_mm_types_h_414 {
     mlock_count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -5077,7 +4872,6 @@ struct kernfs_node {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -5085,15 +4879,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5102,17 +4894,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5121,18 +4911,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5141,14 +4929,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5158,14 +4944,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5177,7 +4961,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_cgroup_rsvd: *mut (),
     _hugetlb_hwpoison: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5195,7 +4978,6 @@ struct kernfs_open_file {
     __slate_bits_0: __slate_bits::__SlateBits436U0,
     vm_ops: *const vm_operations_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5215,7 +4997,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -5226,7 +5007,6 @@ struct kobj_ns_type_operations {
     initial_ns: Option<unsafe extern "C" fn() -> *const ns_common>,
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5240,8 +5020,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -5260,7 +5040,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -5268,7 +5047,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5279,14 +5057,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5297,14 +5073,12 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5316,7 +5090,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5331,14 +5104,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_926 {
     __slate_anon_0: __SlateRecord_mm_types_h_927,
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5347,20 +5118,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5369,7 +5136,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb_subtree_last: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
@@ -5377,18 +5143,13 @@ struct sysfs_ops {
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5401,11 +5162,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -5417,7 +5178,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -5438,47 +5199,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 // buffer for the variables
 #[repr(C)]
@@ -5494,7 +5248,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits438U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -5503,21 +5256,16 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5529,7 +5277,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -5537,7 +5284,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5548,13 +5294,11 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5584,12 +5328,9 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5597,7 +5338,6 @@ struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5616,8 +5356,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits463U2,
     links_count: u32,
     request: u32,
@@ -5635,12 +5375,9 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits463U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ns_common {
-}
-
+struct ns_common {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5654,30 +5391,21 @@ struct dev_pm_domain {
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5706,12 +5434,9 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5726,17 +5451,15 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5745,14 +5468,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5761,7 +5482,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5774,12 +5494,9 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5790,7 +5507,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5805,9 +5521,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5817,21 +5532,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5840,14 +5552,12 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
     is_visible: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, i32) -> u16>,
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5856,13 +5566,11 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -5874,13 +5582,11 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5889,7 +5595,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -5897,7 +5602,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5909,14 +5613,12 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
     rcu_data0: *mut (),
     data: [*mut (); 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5926,12 +5628,9 @@ struct key_restriction {
     keytype: *mut key_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5944,8 +5643,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -5956,48 +5655,43 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -6017,7 +5711,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -6028,7 +5721,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6044,24 +5736,26 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -6073,12 +5767,9 @@ struct sighand_struct {
     action: [k_sigaction; 64],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6092,14 +5783,12 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
     expires: u64,
     incr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6108,14 +5797,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6128,12 +5815,9 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_vec {
-}
-
+struct bio_vec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6143,22 +5827,19 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6167,21 +5848,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -6196,7 +5875,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits274U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -6246,25 +5925,27 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_395() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_395() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -6276,12 +5957,9 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6290,28 +5968,22 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6319,7 +5991,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6335,7 +6006,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
@@ -6343,14 +6013,12 @@ union __SlateRecord_key_h_117 {
     x: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_118 {
     desc_len: u16,
     desc: [u8; 6],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6366,7 +6034,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -6376,14 +6043,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6392,12 +6058,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6406,14 +6069,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6425,7 +6086,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -6433,14 +6093,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6455,7 +6113,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cred_h_147 {
@@ -6463,12 +6120,9 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6481,11 +6135,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6495,7 +6148,6 @@ struct __SlateRecord_pid_h_62 {
     stashed: *mut dentry,
     attr: *mut pidfs_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6518,7 +6170,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -6534,14 +6185,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6555,7 +6204,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6573,7 +6221,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -6583,24 +6230,17 @@ struct quota_format_type {
     qf_next: *mut quota_format_type,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6612,7 +6252,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -6622,7 +6261,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6657,7 +6295,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -6678,7 +6315,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -6699,7 +6336,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -6708,7 +6345,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -6729,7 +6366,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -6740,15 +6376,13 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6757,7 +6391,6 @@ struct qstr {
     name: *const u8,
 }
 
-
 // 192 bytes
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6765,7 +6398,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6788,7 +6420,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -6809,14 +6440,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6825,15 +6454,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6844,36 +6471,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_416() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_416() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -6881,22 +6507,17 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backing_dev_info {
-}
-
+struct backing_dev_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct block_device {
-}
-
+struct block_device {}
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -6923,60 +6544,41 @@ struct iattr {
     ia_file: *mut file,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct writeback_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct writeback_control {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 // non-RWF related bits - start at 16
 #[repr(C)]
@@ -6991,7 +6593,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7016,7 +6617,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -7024,7 +6624,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -7035,14 +6635,12 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
     lock_count: u64,
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7051,13 +6649,11 @@ struct __SlateRecord_lockref_h_30 {
     count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7067,8 +6663,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -7099,12 +6695,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -7115,7 +6711,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
@@ -7123,14 +6718,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
@@ -7141,17 +6734,14 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7159,7 +6749,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7169,7 +6758,6 @@ union __SlateRecord_dcache_h_126 {
     d_rcu: callback_head,
     waiters: *mut completion_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7182,7 +6770,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7205,9 +6792,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -7224,7 +6810,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7265,18 +6850,13 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
@@ -7310,58 +6890,43 @@ struct inode_operations {
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -7396,12 +6961,9 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7410,13 +6972,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7425,14 +6985,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7441,12 +6999,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7454,7 +7009,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7465,12 +7019,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7479,7 +7030,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7503,7 +7053,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -7511,14 +7060,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7529,18 +7076,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7553,12 +7095,9 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7568,7 +7107,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7582,14 +7120,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7601,13 +7137,11 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7617,14 +7151,12 @@ union __SlateRecord_moduleparam_h_89 {
     arr: *const kparam_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7635,7 +7167,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -7645,7 +7176,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7658,14 +7188,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7676,12 +7204,9 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
@@ -7692,7 +7217,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7754,9 +7278,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7767,7 +7290,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -7777,36 +7299,25 @@ struct of_device_id {
     data: *const (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7833,18 +7344,13 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7852,42 +7358,32 @@ struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7896,7 +7392,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7907,14 +7402,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7926,7 +7419,6 @@ struct device_physical_location {
     lid: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_device_h_719 {
@@ -7934,18 +7426,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7990,7 +7477,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -8015,7 +7501,6 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits460U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_handle {
@@ -8027,7 +7512,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -8036,7 +7520,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -8044,7 +7527,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8074,14 +7556,12 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_property_h_397 {
     pointer: *const (),
     value: __SlateRecord_property_h_399,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8093,7 +7573,6 @@ union __SlateRecord_property_h_399 {
     str: [*const u8; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct software_node_ref_args {
@@ -8103,14 +7582,12 @@ struct software_node_ref_args {
     args: [u64; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_910 {
     r#type: u32,
     value: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8120,7 +7597,6 @@ struct __SlateRecord_actypes_h_915 {
     pointer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_921 {
@@ -8128,7 +7604,6 @@ struct __SlateRecord_actypes_h_921 {
     length: u32,
     pointer: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8138,7 +7613,6 @@ struct __SlateRecord_actypes_h_927 {
     elements: *mut acpi_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_933 {
@@ -8146,7 +7620,6 @@ struct __SlateRecord_actypes_h_933 {
     actual_type: u32,
     handle: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8157,7 +7630,6 @@ struct __SlateRecord_actypes_h_939 {
     pblk_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_946 {
@@ -8165,7 +7637,6 @@ struct __SlateRecord_actypes_h_946 {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8177,12 +7648,9 @@ struct property_entry {
     __slate_anon_4: __SlateRecord_property_h_397,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8192,7 +7660,6 @@ struct software_node {
     properties: *const property_entry,
 }
 
-
 // Value returned by acpi_os_get_thread_id. There is no standard "thread_id"
 // across operating systems or even the various UNIX systems. Since ACPICA
 // only needs the thread ID as a unique thread identifier, we use a u64
@@ -8201,7 +7668,6 @@ struct software_node {
 // native thread ID type to a u64 (in acpi_os_get_thread_id).
 // Fixed by ACPI spec
 // Constants with special meanings
-// Name, multiple Node
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_object {
@@ -8215,14 +7681,12 @@ union acpi_object {
     power_resource: __SlateRecord_actypes_h_946,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_buffer {
     length: u64,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8232,7 +7696,6 @@ struct acpi_hotplug_profile {
     notify_online: Option<unsafe extern "C" fn(*mut acpi_device)>,
     __slate_bits_0: __slate_bits::__SlateBits708U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8248,7 +7711,6 @@ struct acpi_scan_handler {
     hotplug: acpi_hotplug_profile,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_hotplug_context {
@@ -8258,13 +7720,11 @@ struct acpi_hotplug_context {
     fixup: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_status {
     __slate_bits_0: __slate_bits::__SlateBits714U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8272,13 +7732,11 @@ struct acpi_device_flags {
     __slate_bits_0: __slate_bits::__SlateBits715U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_dir {
     entry: *mut proc_dir_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8286,13 +7744,11 @@ struct acpi_pnp_type {
     __slate_bits_0: __slate_bits::__SlateBits719U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_249 {
     __slate_bits_0: __slate_bits::__SlateBits723U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8305,13 +7761,11 @@ struct acpi_device_pnp {
     ids: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_power_flags {
     __slate_bits_0: __slate_bits::__SlateBits721U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8322,13 +7776,11 @@ struct acpi_device_power_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_acpi_bus_h_281 {
     __slate_bits_0: __slate_bits::__SlateBits727U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8339,13 +7791,11 @@ struct acpi_device_power {
     state_for_enumeration: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf_flags {
     __slate_bits_0: __slate_bits::__SlateBits725U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8356,7 +7806,6 @@ struct acpi_device_perf_state {
     latency: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_perf {
@@ -8366,19 +7815,15 @@ struct acpi_device_perf {
     states: *mut acpi_device_perf_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_wakeup_flags {
     __slate_bits_0: __slate_bits::__SlateBits729U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct acpi_gpio_mapping {
-}
-
+struct acpi_gpio_mapping {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8386,7 +7831,6 @@ struct acpi_device_wakeup_context {
     func: Option<unsafe extern "C" fn(*mut acpi_device_wakeup_context)>,
     dev: *mut device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8402,7 +7846,6 @@ struct acpi_device_wakeup {
     enable_count: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_data {
@@ -8411,7 +7854,6 @@ struct acpi_device_data {
     of_compatible: *const acpi_object,
     subnodes: list_head,
 }
-
 
 // The maximum expected number of CSI-2 data lanes.
 //
@@ -8432,7 +7874,6 @@ struct acpi_device_software_node_port {
     remote_ep: [software_node_ref_args; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_device_software_nodes {
@@ -8443,13 +7884,11 @@ struct acpi_device_software_nodes {
     num_ports: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pnp_h_21 {
     id: [u8; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8481,14 +7920,12 @@ struct acpi_device {
     remove: Option<unsafe extern "C" fn(*mut acpi_device)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pnp_device_id {
     id: [u8; 8],
     driver_data: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8497,7 +7934,6 @@ struct pnp_card_device_id {
     driver_data: u64,
     devs: [__SlateRecord_pnp_h_21; 8],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8517,7 +7953,6 @@ struct pnp_card {
     procdir: *mut proc_dir_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pnp_card_link {
@@ -8526,7 +7961,6 @@ struct pnp_card_link {
     driver_data: *mut (),
     pm_state: pm_message,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8555,14 +7989,12 @@ struct pnp_dev {
     data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pnp_id {
     id: [u8; 8],
     next: *mut pnp_id,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8578,7 +8010,6 @@ struct pnp_driver {
     driver: device_driver,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pnp_card_driver {
@@ -8592,7 +8023,6 @@ struct pnp_card_driver {
     resume: Option<unsafe extern "C" fn(*mut pnp_card_link) -> i32>,
     link: pnp_driver,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8611,44 +8041,33 @@ struct pnp_protocol {
     devices: list_head,
 }
 
-
 fn apple_gmux_present() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hotplug_slot {
-}
+struct hotplug_slot {}
 
-
-fn apple_gmux_detect(pnp_dev: *mut pnp_dev, indexed_ret: *mut bool) -> bool {
-false
+fn apple_gmux_detect(pnp_dev: Option<&pnp_dev>, indexed_ret: Option<&bool>) -> bool {
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pcie_bwctrl_data {
-}
-
+struct pcie_bwctrl_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pcie_link_state {
-}
-
+struct pcie_link_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pci_sriov {
-}
-
+struct pci_sriov {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcec_ea {
-}
-
+struct rcec_ea {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8657,7 +8076,6 @@ struct dmi_strmatch {
     substr: [u8; 79],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_pci_h_547 {
@@ -8665,12 +8083,9 @@ union __SlateRecord_pci_h_547 {
     physfn: *mut pci_dev,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gpio_desc {
-}
-
+struct gpio_desc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8680,7 +8095,6 @@ struct dmi_system_id {
     matches: [dmi_strmatch; 4],
     driver_data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8694,7 +8108,6 @@ struct pci_device_id {
     driver_data: u64,
     override_only: u32,
 }
-
 
 // The PCI interface treats multi-function devices as independent
 // devices.  The slot/function address of each device is encoded
@@ -8717,7 +8130,6 @@ struct pci_slot {
     kobj: kobject,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pci_vpd {
@@ -8726,14 +8138,12 @@ struct pci_vpd {
     cap: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8742,12 +8152,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8759,14 +8166,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8817,7 +8222,7 @@ struct pci_dev {
     driver_exclusive_resource: resource,
     __slate_bits_3: __slate_bits::__SlateBits739U3,
     dev_flags: u16,
-    enable_cnt: __SlateRecord_types_h_190,
+    enable_cnt: __SlateRecord_types_h_188,
     pcie_cap_lock: spinlock,
     saved_config_space: [u32; 16],
     saved_cap_space: hlist_head,
@@ -8843,12 +8248,48 @@ struct pci_dev {
     wake: *mut gpio_desc,
 }
 
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const DMI_BIOS_VERSION: u32 = 2;
+
+const DMI_SYS_VENDOR: u32 = 6;
+
+const DMI_PRODUCT_NAME: u32 = 7;
+
+const DMI_PRODUCT_VERSION: u32 = 8;
+
+const DMI_PRODUCT_SKU: u32 = 11;
+
+const DMI_BOARD_VENDOR: u32 = 13;
+
+const DMI_BOARD_NAME: u32 = 14;
+
+const WMI_BRIGHTNESS_METHOD_SOURCE: u32 = 2;
+
+const WMI_BRIGHTNESS_MODE_GET: u32 = 0;
+
+const WMI_BRIGHTNESS_SOURCE_EC: u32 = 2;
+
+const acpi_backlight_undef: i32 = -1;
+
+const acpi_backlight_none: i32 = 0;
+
+const acpi_backlight_video: i32 = 1;
+
+const acpi_backlight_vendor: i32 = 2;
+
+const acpi_backlight_native: i32 = 3;
+
+const acpi_backlight_nvidia_wmi_ec: i32 = 4;
+
+const acpi_backlight_apple_gmux: i32 = 5;
+
+const acpi_backlight_dell_uart: i32 = 6;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -8944,30 +8385,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits94U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits113U0 {
@@ -9009,18 +8429,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits93U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits385U0 {
@@ -9265,46 +8676,9 @@ mod __slate_bits {
         #[bits(5, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits739U1 {
-        #[bits(5)]
-        pub pme_support: u32,
-        #[bits(1)]
-        pub pme_poll: u32,
-        #[bits(1)]
-        pub pinned: u32,
-        #[bits(1)]
-        pub config_rrs_sv: u32,
-        #[bits(1)]
-        pub imm_ready: u32,
-        #[bits(1)]
-        pub d1_support: u32,
-        #[bits(1)]
-        pub d2_support: u32,
-        #[bits(1)]
-        pub no_d1d2: u32,
-        #[bits(1)]
-        pub no_d3cold: u32,
-        #[bits(1)]
-        pub bridge_d3: u32,
-        #[bits(1)]
-        pub d3cold_allowed: u32,
-        #[bits(1)]
-        pub mmio_always_on: u32,
-        #[bits(1)]
-        pub wakeup_prepared: u32,
-        #[bits(1)]
-        pub skip_bus_pm: u32,
-        #[bits(1)]
-        pub ignore_hotplug: u32,
-        #[bits(1)]
-        pub hotplug_user_indicators: u32,
-        #[bits(1)]
-        pub clear_retrain_link: u32,
-        #[bits(1)]
-        pub no_bw_notif: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_18: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits739U2 {
@@ -9321,94 +8695,9 @@ mod __slate_bits {
         #[bits(1, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 6], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits739U3 {
-        #[bits(1)]
-        pub transparent: u32,
-        #[bits(1)]
-        pub io_window: u32,
-        #[bits(1)]
-        pub pref_window: u32,
-        #[bits(1)]
-        pub pref_64_window: u32,
-        #[bits(1)]
-        pub multifunction: u32,
-        #[bits(1)]
-        pub is_busmaster: u32,
-        #[bits(1)]
-        pub no_msi: u32,
-        #[bits(1)]
-        pub block_cfg_access: u32,
-        #[bits(1)]
-        pub broken_parity_status: u32,
-        #[bits(2)]
-        pub irq_reroute_variant: u32,
-        #[bits(1)]
-        pub msi_enabled: u32,
-        #[bits(1)]
-        pub msix_enabled: u32,
-        #[bits(1)]
-        pub ari_enabled: u32,
-        #[bits(1)]
-        pub ats_enabled: u32,
-        #[bits(1)]
-        pub pasid_enabled: u32,
-        #[bits(1)]
-        pub pri_enabled: u32,
-        #[bits(1)]
-        pub tph_enabled: u32,
-        #[bits(1)]
-        pub fm_enabled: u32,
-        #[bits(1)]
-        pub is_managed: u32,
-        #[bits(1)]
-        pub is_msi_managed: u32,
-        #[bits(1)]
-        pub needs_freset: u32,
-        #[bits(1)]
-        pub state_saved: u32,
-        #[bits(1)]
-        pub is_physfn: u32,
-        #[bits(1)]
-        pub is_virtfn: u32,
-        #[bits(1)]
-        pub is_hotplug_bridge: u32,
-        #[bits(1)]
-        pub is_pciehp: u32,
-        #[bits(1)]
-        pub shpc_managed: u32,
-        #[bits(1)]
-        pub is_thunderbolt: u32,
-        #[bits(1)]
-        pub is_cxl: u32,
-        #[bits(1)]
-        pub untrusted: u32,
-        #[bits(1)]
-        pub external_facing: u32,
-        #[bits(1)]
-        pub broken_intx_masking: u32,
-        #[bits(1)]
-        pub io_window_1k: u32,
-        #[bits(1)]
-        pub irq_managed: u32,
-        #[bits(1)]
-        pub non_compliant_bars: u32,
-        #[bits(1)]
-        pub is_probed: u32,
-        #[bits(1)]
-        pub link_active_reporting: u32,
-        #[bits(1)]
-        pub no_vf_scan: u32,
-        #[bits(1)]
-        pub no_command_memory: u32,
-        #[bits(1)]
-        pub rom_bar_overlap: u32,
-        #[bits(1)]
-        pub rom_attr_enabled: u32,
-        #[bits(1)]
-        pub non_mappable_bars: u32,
-        #[bits(5, access = na)]
-        pub __slate_pad_42: u8,
+        pub bytes: [u8; 6],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits739U4 {
@@ -9416,6 +8705,468 @@ mod __slate_bits {
         pub pasid_required: u32,
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
+    }
+}
+
+impl __slate_bits::__SlateBits94U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits93U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits739U1 {
+    const fn __get_pme_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 5) as u32
+    }
+    const fn __set_pme_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 5, value as u128)
+    }
+    const fn __get_pme_poll(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_pme_poll(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_pinned(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_pinned(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_config_rrs_sv(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_config_rrs_sv(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_imm_ready(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_imm_ready(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_d1_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_d1_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_d2_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 1) as u32
+    }
+    const fn __set_d2_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_no_d1d2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_no_d1d2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_no_d3cold(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_no_d3cold(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_bridge_d3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_bridge_d3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_d3cold_allowed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_d3cold_allowed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_mmio_always_on(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_mmio_always_on(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_wakeup_prepared(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_wakeup_prepared(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_skip_bus_pm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 17, 1) as u32
+    }
+    const fn __set_skip_bus_pm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_ignore_hotplug(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 18, 1) as u32
+    }
+    const fn __set_ignore_hotplug(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_hotplug_user_indicators(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 19, 1) as u32
+    }
+    const fn __set_hotplug_user_indicators(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_clear_retrain_link(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 1) as u32
+    }
+    const fn __set_clear_retrain_link(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_no_bw_notif(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 21, 1) as u32
+    }
+    const fn __set_no_bw_notif(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits739U3 {
+    const fn __get_transparent(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_transparent(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_io_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_io_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_pref_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_pref_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_pref_64_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 1) as u32
+    }
+    const fn __set_pref_64_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_multifunction(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 1) as u32
+    }
+    const fn __set_multifunction(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_is_busmaster(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_is_busmaster(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_no_msi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_no_msi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_block_cfg_access(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_block_cfg_access(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_broken_parity_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_broken_parity_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_irq_reroute_variant(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 2) as u32
+    }
+    const fn __set_irq_reroute_variant(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 2, value as u128)
+    }
+    const fn __get_msi_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_msi_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_msix_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_msix_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_ari_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_ari_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_ats_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_ats_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_pasid_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_pasid_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_pri_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_pri_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_tph_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 17, 1) as u32
+    }
+    const fn __set_tph_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_fm_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 18, 1) as u32
+    }
+    const fn __set_fm_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_is_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 19, 1) as u32
+    }
+    const fn __set_is_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_is_msi_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 1) as u32
+    }
+    const fn __set_is_msi_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_needs_freset(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 21, 1) as u32
+    }
+    const fn __set_needs_freset(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_state_saved(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 22, 1) as u32
+    }
+    const fn __set_state_saved(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_is_physfn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 23, 1) as u32
+    }
+    const fn __set_is_physfn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_is_virtfn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 24, 1) as u32
+    }
+    const fn __set_is_virtfn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 24, 1, value as u128)
+    }
+    const fn __get_is_hotplug_bridge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 25, 1) as u32
+    }
+    const fn __set_is_hotplug_bridge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 25, 1, value as u128)
+    }
+    const fn __get_is_pciehp(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 26, 1) as u32
+    }
+    const fn __set_is_pciehp(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 26, 1, value as u128)
+    }
+    const fn __get_shpc_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 27, 1) as u32
+    }
+    const fn __set_shpc_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 27, 1, value as u128)
+    }
+    const fn __get_is_thunderbolt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 28, 1) as u32
+    }
+    const fn __set_is_thunderbolt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 28, 1, value as u128)
+    }
+    const fn __get_is_cxl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 29, 1) as u32
+    }
+    const fn __set_is_cxl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 29, 1, value as u128)
+    }
+    const fn __get_untrusted(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 30, 1) as u32
+    }
+    const fn __set_untrusted(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 30, 1, value as u128)
+    }
+    const fn __get_external_facing(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 31, 1) as u32
+    }
+    const fn __set_external_facing(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 31, 1, value as u128)
+    }
+    const fn __get_broken_intx_masking(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 1) as u32
+    }
+    const fn __set_broken_intx_masking(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_io_window_1k(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 33, 1) as u32
+    }
+    const fn __set_io_window_1k(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 33, 1, value as u128)
+    }
+    const fn __get_irq_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 34, 1) as u32
+    }
+    const fn __set_irq_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 34, 1, value as u128)
+    }
+    const fn __get_non_compliant_bars(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 35, 1) as u32
+    }
+    const fn __set_non_compliant_bars(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 35, 1, value as u128)
+    }
+    const fn __get_is_probed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 36, 1) as u32
+    }
+    const fn __set_is_probed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 36, 1, value as u128)
+    }
+    const fn __get_link_active_reporting(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 37, 1) as u32
+    }
+    const fn __set_link_active_reporting(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 37, 1, value as u128)
+    }
+    const fn __get_no_vf_scan(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 38, 1) as u32
+    }
+    const fn __set_no_vf_scan(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 38, 1, value as u128)
+    }
+    const fn __get_no_command_memory(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 39, 1) as u32
+    }
+    const fn __set_no_command_memory(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 39, 1, value as u128)
+    }
+    const fn __get_rom_bar_overlap(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 1) as u32
+    }
+    const fn __set_rom_bar_overlap(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 1, value as u128)
+    }
+    const fn __get_rom_attr_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 41, 1) as u32
+    }
+    const fn __set_rom_attr_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 41, 1, value as u128)
+    }
+    const fn __get_non_mappable_bars(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 42, 1) as u32
+    }
+    const fn __set_non_mappable_bars(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 42, 1, value as u128)
     }
 }
 
@@ -9446,7 +9197,6 @@ struct pci_bus {
     __slate_bits_0: __slate_bits::__SlateBits414U0,
 }
 
-
 // Error values that may be returned by PCI functions
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9458,14 +9208,12 @@ struct pci_ops {
     write: Option<unsafe extern "C" fn(*mut pci_bus, u32, i32, i32, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pci_dynids {
     lock: spinlock,
     list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9478,7 +9226,6 @@ struct pci_error_handlers {
     resume: Option<unsafe extern "C" fn(*mut pci_dev)>,
     cor_error_detected: Option<unsafe extern "C" fn(*mut pci_dev)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9501,7 +9248,6 @@ struct pci_driver {
     driver_managed_dma: bool,
 }
 
-
 // Allow INTx interrupts
 // Allow MSI interrupts
 // Allow MSI-X interrupts
@@ -9518,7 +9264,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -9527,7 +9272,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9543,7 +9287,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -9561,7 +9304,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9583,7 +9325,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -9639,124 +9380,196 @@ struct wmi_brightness_args {
     ignored: [u32; 3],
 }
 
+impl wmi_brightness_args {
+    const ZERO: Self = Self {
+        mode: 0u32,
+        val: 0u32,
+        ret: 0u32,
+        ignored: [0u32; 3],
+    };
+}
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___acpi_video_get_backlight_type: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym __acpi_video_get_backlight_type, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol___acpi_video_get_backlight_type: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym __acpi_video_get_backlight_type,
+    options(att_syntax),
+);
 
-static mut acpi_backlight_cmdline: i32 = -1;
+static mut acpi_backlight_cmdline: i32 = acpi_backlight_undef;
 
-static mut acpi_backlight_dmi: i32 = -1;
+static mut acpi_backlight_dmi: i32 = acpi_backlight_undef;
 
 fn acpi_video_parse_cmdline() {
-if (unsafe { strcmp(c"vendor".as_ptr() as *const u8, (core::ptr::addr_of_mut!(acpi_video_backlight_string) as *mut u8) as *const u8) }) == 0 {
-unsafe {
-acpi_backlight_cmdline = 2;
-}
-}
-if (unsafe { strcmp(c"video".as_ptr() as *const u8, (core::ptr::addr_of_mut!(acpi_video_backlight_string) as *mut u8) as *const u8) }) == 0 {
-unsafe {
-acpi_backlight_cmdline = 1;
-}
-}
-if (unsafe { strcmp(c"native".as_ptr() as *const u8, (core::ptr::addr_of_mut!(acpi_video_backlight_string) as *mut u8) as *const u8) }) == 0 {
-unsafe {
-acpi_backlight_cmdline = 3;
-}
-}
-if (unsafe { strcmp(c"nvidia_wmi_ec".as_ptr() as *const u8, (core::ptr::addr_of_mut!(acpi_video_backlight_string) as *mut u8) as *const u8) }) == 0 {
-unsafe {
-acpi_backlight_cmdline = 4;
-}
-}
-if (unsafe { strcmp(c"apple_gmux".as_ptr() as *const u8, (core::ptr::addr_of_mut!(acpi_video_backlight_string) as *mut u8) as *const u8) }) == 0 {
-unsafe {
-acpi_backlight_cmdline = 5;
-}
-}
-if (unsafe { strcmp(c"dell_uart".as_ptr() as *const u8, (core::ptr::addr_of_mut!(acpi_video_backlight_string) as *mut u8) as *const u8) }) == 0 {
-unsafe {
-acpi_backlight_cmdline = 6;
-}
-}
-if (unsafe { strcmp(c"none".as_ptr() as *const u8, (core::ptr::addr_of_mut!(acpi_video_backlight_string) as *mut u8) as *const u8) }) == 0 {
-unsafe {
-acpi_backlight_cmdline = 0;
-}
-}
+    if (unsafe {
+        strcmp(
+            c"vendor".as_ptr() as *const u8,
+            core::ptr::addr_of_mut!(acpi_video_backlight_string) as *const u8,
+        )
+    }) == 0 {
+        unsafe {
+            acpi_backlight_cmdline = acpi_backlight_vendor;
+        }
+    }
+    if (unsafe {
+        strcmp(
+            c"video".as_ptr() as *const u8,
+            core::ptr::addr_of_mut!(acpi_video_backlight_string) as *const u8,
+        )
+    }) == 0 {
+        unsafe {
+            acpi_backlight_cmdline = acpi_backlight_video;
+        }
+    }
+    if (unsafe {
+        strcmp(
+            c"native".as_ptr() as *const u8,
+            core::ptr::addr_of_mut!(acpi_video_backlight_string) as *const u8,
+        )
+    }) == 0 {
+        unsafe {
+            acpi_backlight_cmdline = acpi_backlight_native;
+        }
+    }
+    if (unsafe {
+        strcmp(
+            c"nvidia_wmi_ec".as_ptr() as *const u8,
+            core::ptr::addr_of_mut!(acpi_video_backlight_string) as *const u8,
+        )
+    }) == 0 {
+        unsafe {
+            acpi_backlight_cmdline = acpi_backlight_nvidia_wmi_ec;
+        }
+    }
+    if (unsafe {
+        strcmp(
+            c"apple_gmux".as_ptr() as *const u8,
+            core::ptr::addr_of_mut!(acpi_video_backlight_string) as *const u8,
+        )
+    }) == 0 {
+        unsafe {
+            acpi_backlight_cmdline = acpi_backlight_apple_gmux;
+        }
+    }
+    if (unsafe {
+        strcmp(
+            c"dell_uart".as_ptr() as *const u8,
+            core::ptr::addr_of_mut!(acpi_video_backlight_string) as *const u8,
+        )
+    }) == 0 {
+        unsafe {
+            acpi_backlight_cmdline = acpi_backlight_dell_uart;
+        }
+    }
+    if (unsafe {
+        strcmp(
+            c"none".as_ptr() as *const u8,
+            core::ptr::addr_of_mut!(acpi_video_backlight_string) as *const u8,
+        )
+    }) == 0 {
+        unsafe {
+            acpi_backlight_cmdline = acpi_backlight_none;
+        }
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.video_detect.find_video")]
-extern "C" fn find_video(handle: *mut (), lvl: u32, context: *mut (), rv: *mut *mut ()) -> u32 {
-let acpi_dev: *mut acpi_device = unsafe { acpi_fetch_acpi_dev(handle) };
-if unsafe { acpi_dev_is_video_device(acpi_dev) } {
-let dev: *mut pci_dev = unsafe { acpi_dev_get_pci_dev(acpi_dev) };
-if dev.is_null() {
-return 0;
-}
-unsafe { pci_dev_put(dev) };
-let __v0: i64 = unsafe { acpi_is_video_device(handle) };
-unsafe {
-*(context as *mut i64) = *(context as *mut i64) | __v0;
-}
-}
-0
+extern "C" fn find_video(
+    handle: *mut (),
+    lvl: u32,
+    context: *mut (),
+    rv: *mut *mut (),
+) -> u32 {
+    let acpi_dev: *mut acpi_device = unsafe { acpi_fetch_acpi_dev(handle) };
+    let cap: *mut i64 = context as *mut i64;
+    let mut dev: *mut pci_dev = core::ptr::null_mut();
+    if unsafe { acpi_dev_is_video_device(acpi_dev) } {
+        dev = unsafe { acpi_dev_get_pci_dev(acpi_dev) };
+        if ::slate_support::opaque_is_null(dev) {
+            return AE_OK;
+        }
+        unsafe { pci_dev_put(dev) };
+        let __v0: i64 = unsafe { acpi_is_video_device(handle) };
+        unsafe {
+            *cap |= __v0;
+        }
+    }
+    AE_OK
 }
 
 /// This depends on ACPI_WMI which is X86 only
 fn nvidia_wmi_ec_supported() -> bool {
-let mut args: wmi_brightness_args = {
-let mut __t0: wmi_brightness_args = unsafe { core::mem::zeroed() };
-__t0.mode = 0u32;
-__t0.val = 0u32;
-__t0.ret = 0u32;
-__t0
-};
-let mut buf: acpi_buffer = acpi_buffer { length: core::mem::size_of::<wmi_brightness_args>() as u64, pointer: core::ptr::addr_of_mut!(args) as *mut () };
-let status: u32 = unsafe { wmi_evaluate_method(c"603E9613-EF25-4338-A3D0-C46177516DB7".as_ptr() as *const u8, 0u8, 2u32, core::ptr::addr_of_mut!(buf) as *const acpi_buffer, core::ptr::addr_of_mut!(buf)) };
-if ACPI_FAILURE!(status) != 0 {
-return false;
-}
-// If brightness is handled by the EC then nvidia-wmi-ec-backlight
-// should be used, else the GPU driver(s) should be used.
-args.ret == 2
+    let mut args: wmi_brightness_args = wmi_brightness_args {
+        mode: WMI_BRIGHTNESS_MODE_GET,
+        val: 0,
+        ret: 0,
+        ..wmi_brightness_args::ZERO
+    };
+    let mut buf: acpi_buffer = acpi_buffer {
+        length: core::mem::size_of::<wmi_brightness_args>() as u64,
+        pointer: core::ptr::addr_of_mut!(args) as *mut (),
+    };
+    let mut status: u32 = 0;
+    status = unsafe {
+        wmi_evaluate_method(
+            c"603E9613-EF25-4338-A3D0-C46177516DB7".as_ptr() as *const u8,
+            0u8,
+            WMI_BRIGHTNESS_METHOD_SOURCE,
+            core::ptr::addr_of_mut!(buf) as *const acpi_buffer,
+            core::ptr::addr_of_mut!(buf),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return false;
+    }
+    // If brightness is handled by the EC then nvidia-wmi-ec-backlight
+    // should be used, else the GPU driver(s) should be used.
+    args.ret == WMI_BRIGHTNESS_SOURCE_EC
 }
 
 /// Force to use vendor driver when the ACPI device is known to be
 /// buggy
 #[unsafe(link_section = ".text.slate_distinct.video_detect.video_detect_force_vendor")]
 extern "C" fn video_detect_force_vendor(d: *const dmi_system_id) -> i32 {
-unsafe {
-acpi_backlight_dmi = 2;
-}
-0
+    unsafe {
+        acpi_backlight_dmi = acpi_backlight_vendor;
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.video_detect.video_detect_force_video")]
 extern "C" fn video_detect_force_video(d: *const dmi_system_id) -> i32 {
-unsafe {
-acpi_backlight_dmi = 1;
-}
-0
+    unsafe {
+        acpi_backlight_dmi = acpi_backlight_video;
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.video_detect.video_detect_force_native")]
 extern "C" fn video_detect_force_native(d: *const dmi_system_id) -> i32 {
-unsafe {
-acpi_backlight_dmi = 3;
-}
-0
+    unsafe {
+        acpi_backlight_dmi = acpi_backlight_native;
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.video_detect.video_detect_portege_r100")]
 extern "C" fn video_detect_portege_r100(d: *const dmi_system_id) -> i32 {
-// Search for Trident CyberBlade XP4m32 to confirm Portégé R100
-let dev: *mut pci_dev = unsafe { pci_get_device(4131u32, 8448u32, core::ptr::null_mut::<pci_dev>()) };
-if !dev.is_null() {
-unsafe {
-acpi_backlight_dmi = 2;
-}
-unsafe { pci_dev_put(dev) };
-}
-0
+    let mut dev: *mut pci_dev = core::ptr::null_mut();
+    // Search for Trident CyberBlade XP4m32 to confirm Portégé R100
+    dev = unsafe {
+        pci_get_device(
+            PCI_VENDOR_ID_TRIDENT as u32,
+            0x2100u32,
+            core::ptr::null_mut::<pci_dev>(),
+        )
+    };
+    if !::slate_support::opaque_is_null(dev) {
+        unsafe {
+            acpi_backlight_dmi = acpi_backlight_vendor;
+        }
+        unsafe { pci_dev_put(dev) };
+    }
+    0
 }
 
 /// Models which should use the vendor backlight interface,
@@ -9918,2001 +9731,2037 @@ unsafe { pci_dev_put(dev) };
 /// Partial match on beginning of BIOS version
 /// Lenovo Yoga Tab 3 Pro YT3-X90F
 /// Xiaomi Mi Pad 2
-static video_detect_dmi_table: __SlateAlign16<[dmi_system_id; 91]> = __SlateAlign16([{
-let mut __t0: dmi_system_id = unsafe { core::mem::zeroed() };
-__t0.callback = Some(video_detect_force_vendor);
-__t0.matches = {
-let mut __t1: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t1[0] = {
-let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t2.__slate_bits_0.__set_slot(6u8);
-__t2.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t2
-};
-__t1[1] = {
-let mut __t3: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t3.__slate_bits_0.__set_slot(7u8);
-__t3.substr = [75u8, 65u8, 86u8, 56u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t3
-};
-__t1
-};
-__t0
-}, {
-let mut __t4: dmi_system_id = unsafe { core::mem::zeroed() };
-__t4.callback = Some(video_detect_force_vendor);
-__t4.matches = {
-let mut __t5: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t5[0] = {
-let mut __t6: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t6.__slate_bits_0.__set_slot(6u8);
-__t6.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 111u8, 109u8, 112u8, 117u8, 116u8, 101u8, 114u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t6
-};
-__t5[1] = {
-let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t7.__slate_bits_0.__set_slot(7u8);
-__t7.substr = [85u8, 76u8, 51u8, 48u8, 86u8, 84u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t7
-};
-__t5
-};
-__t4
-}, {
-let mut __t8: dmi_system_id = unsafe { core::mem::zeroed() };
-__t8.callback = Some(video_detect_force_vendor);
-__t8.matches = {
-let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t9[0] = {
-let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t10.__slate_bits_0.__set_slot(6u8);
-__t10.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 111u8, 109u8, 112u8, 117u8, 116u8, 101u8, 114u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t10
-};
-__t9[1] = {
-let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t11.__slate_bits_0.__set_slot(7u8);
-__t11.substr = [85u8, 76u8, 51u8, 48u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t11
-};
-__t9
-};
-__t8
-}, {
-let mut __t12: dmi_system_id = unsafe { core::mem::zeroed() };
-__t12.callback = Some(video_detect_force_vendor);
-__t12.matches = {
-let mut __t13: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t13[0] = {
-let mut __t14: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t14.__slate_bits_0.__set_slot(6u8);
-__t14.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 79u8, 77u8, 80u8, 85u8, 84u8, 69u8, 82u8, 32u8, 73u8, 78u8, 67u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t14
-};
-__t13[1] = {
-let mut __t15: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t15.__slate_bits_0.__set_slot(7u8);
-__t15.substr = [88u8, 53u8, 53u8, 85u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t15
-};
-__t13
-};
-__t12
-}, {
-let mut __t16: dmi_system_id = unsafe { core::mem::zeroed() };
-__t16.callback = Some(video_detect_force_vendor);
-__t16.matches = {
-let mut __t17: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t17[0] = {
-let mut __t18: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t18.__slate_bits_0.__set_slot(6u8);
-__t18.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 79u8, 77u8, 80u8, 85u8, 84u8, 69u8, 82u8, 32u8, 73u8, 78u8, 67u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t18
-};
-__t17[1] = {
-let mut __t19: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t19.__slate_bits_0.__set_slot(7u8);
-__t19.substr = [88u8, 49u8, 48u8, 49u8, 67u8, 72u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t19
-};
-__t17
-};
-__t16
-}, {
-let mut __t20: dmi_system_id = unsafe { core::mem::zeroed() };
-__t20.callback = Some(video_detect_force_vendor);
-__t20.matches = {
-let mut __t21: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t21[0] = {
-let mut __t22: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t22.__slate_bits_0.__set_slot(6u8);
-__t22.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 79u8, 77u8, 80u8, 85u8, 84u8, 69u8, 82u8, 32u8, 73u8, 78u8, 67u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t22
-};
-__t21[1] = {
-let mut __t23: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t23.__slate_bits_0.__set_slot(7u8);
-__t23.substr = [88u8, 52u8, 48u8, 49u8, 85u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t23
-};
-__t21
-};
-__t20
-}, {
-let mut __t24: dmi_system_id = unsafe { core::mem::zeroed() };
-__t24.callback = Some(video_detect_force_vendor);
-__t24.matches = {
-let mut __t25: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t25[0] = {
-let mut __t26: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t26.__slate_bits_0.__set_slot(6u8);
-__t26.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 79u8, 77u8, 80u8, 85u8, 84u8, 69u8, 82u8, 32u8, 73u8, 78u8, 67u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t26
-};
-__t25[1] = {
-let mut __t27: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t27.__slate_bits_0.__set_slot(7u8);
-__t27.substr = [88u8, 53u8, 48u8, 49u8, 85u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t27
-};
-__t25
-};
-__t24
-}, {
-let mut __t28: dmi_system_id = unsafe { core::mem::zeroed() };
-__t28.callback = Some(video_detect_force_vendor);
-__t28.matches = {
-let mut __t29: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t29[0] = {
-let mut __t30: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t30.__slate_bits_0.__set_slot(6u8);
-__t30.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 79u8, 77u8, 80u8, 85u8, 84u8, 69u8, 82u8, 32u8, 73u8, 78u8, 67u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t30
-};
-__t29[1] = {
-let mut __t31: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t31.__slate_bits_0.__set_slot(7u8);
-__t31.substr = [49u8, 48u8, 49u8, 53u8, 67u8, 88u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t31
-};
-__t29
-};
-__t28
-}, {
-let mut __t32: dmi_system_id = unsafe { core::mem::zeroed() };
-__t32.callback = Some(video_detect_force_vendor);
-__t32.matches = {
-let mut __t33: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t33[0] = {
-let mut __t34: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t34.__slate_bits_0.__set_slot(6u8);
-__t34.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t34
-};
-__t33[1] = {
-let mut __t35: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t35.__slate_bits_0.__set_slot(7u8);
-__t35.substr = [78u8, 49u8, 53u8, 48u8, 47u8, 78u8, 50u8, 49u8, 48u8, 47u8, 78u8, 50u8, 50u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t35
-};
-__t33[2] = {
-let mut __t36: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t36.__slate_bits_0.__set_slot(14u8);
-__t36.substr = [78u8, 49u8, 53u8, 48u8, 47u8, 78u8, 50u8, 49u8, 48u8, 47u8, 78u8, 50u8, 50u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t36
-};
-__t33
-};
-__t32
-}, {
-let mut __t37: dmi_system_id = unsafe { core::mem::zeroed() };
-__t37.callback = Some(video_detect_force_vendor);
-__t37.matches = {
-let mut __t38: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t38[0] = {
-let mut __t39: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t39.__slate_bits_0.__set_slot(6u8);
-__t39.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t39
-};
-__t38[1] = {
-let mut __t40: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t40.__slate_bits_0.__set_slot(7u8);
-__t40.substr = [78u8, 70u8, 49u8, 49u8, 48u8, 47u8, 78u8, 70u8, 50u8, 49u8, 48u8, 47u8, 78u8, 70u8, 51u8, 49u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t40
-};
-__t38[2] = {
-let mut __t41: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t41.__slate_bits_0.__set_slot(14u8);
-__t41.substr = [78u8, 70u8, 49u8, 49u8, 48u8, 47u8, 78u8, 70u8, 50u8, 49u8, 48u8, 47u8, 78u8, 70u8, 51u8, 49u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t41
-};
-__t38
-};
-__t37
-}, {
-let mut __t42: dmi_system_id = unsafe { core::mem::zeroed() };
-__t42.callback = Some(video_detect_force_vendor);
-__t42.matches = {
-let mut __t43: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t43[0] = {
-let mut __t44: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t44.__slate_bits_0.__set_slot(6u8);
-__t44.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t44
-};
-__t43[1] = {
-let mut __t45: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t45.__slate_bits_0.__set_slot(7u8);
-__t45.substr = [78u8, 67u8, 50u8, 49u8, 48u8, 47u8, 78u8, 67u8, 49u8, 49u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t45
-};
-__t43[2] = {
-let mut __t46: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t46.__slate_bits_0.__set_slot(14u8);
-__t46.substr = [78u8, 67u8, 50u8, 49u8, 48u8, 47u8, 78u8, 67u8, 49u8, 49u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t46
-};
-__t43
-};
-__t42
-}, {
-let mut __t47: dmi_system_id = unsafe { core::mem::zeroed() };
-__t47.callback = Some(video_detect_force_vendor);
-__t47.matches = {
-let mut __t48: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t48[0] = {
-let mut __t49: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t49.__slate_bits_0.__set_slot(6u8);
-__t49.substr = [83u8, 111u8, 110u8, 121u8, 32u8, 67u8, 111u8, 114u8, 112u8, 111u8, 114u8, 97u8, 116u8, 105u8, 111u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t49
-};
-__t48[1] = {
-let mut __t50: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t50.__slate_bits_0.__set_slot(7u8);
-__t50.substr = [80u8, 67u8, 71u8, 45u8, 70u8, 82u8, 86u8, 51u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t50
-};
-__t48
-};
-__t47
-}, {
-let mut __t51: dmi_system_id = unsafe { core::mem::zeroed() };
-__t51.callback = Some(video_detect_force_vendor);
-__t51.matches = {
-let mut __t52: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t52[0] = {
-let mut __t53: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t53.__slate_bits_0.__set_slot(6u8);
-__t53.substr = [77u8, 97u8, 116u8, 115u8, 117u8, 115u8, 104u8, 105u8, 116u8, 97u8, 32u8, 69u8, 108u8, 101u8, 99u8, 116u8, 114u8, 105u8, 99u8, 32u8, 73u8, 110u8, 100u8, 117u8, 115u8, 116u8, 114u8, 105u8, 97u8, 108u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t53
-};
-__t52[1] = {
-let mut __t54: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t54.__slate_bits_0.__set_slot(7u8);
-__t54.substr = [67u8, 70u8, 45u8, 49u8, 56u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t54
-};
-__t52
-};
-__t51
-}, {
-let mut __t55: dmi_system_id = unsafe { core::mem::zeroed() };
-__t55.callback = Some(video_detect_force_vendor);
-__t55.matches = {
-let mut __t56: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t56[0] = {
-let mut __t57: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t57.__slate_bits_0.__set_slot(6u8);
-__t57.substr = [84u8, 79u8, 83u8, 72u8, 73u8, 66u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t57
-};
-__t56[1] = {
-let mut __t58: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t58.__slate_bits_0.__set_slot(7u8);
-__t58.substr = [80u8, 79u8, 82u8, 84u8, 69u8, 71u8, 69u8, 32u8, 82u8, 53u8, 48u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t58
-};
-__t56
-};
-__t55
-}, {
-let mut __t59: dmi_system_id = unsafe { core::mem::zeroed() };
-__t59.callback = Some(video_detect_force_vendor);
-__t59.matches = {
-let mut __t60: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t60[0] = {
-let mut __t61: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t61.__slate_bits_0.__set_slot(6u8);
-__t61.substr = [84u8, 79u8, 83u8, 72u8, 73u8, 66u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t61
-};
-__t60[1] = {
-let mut __t62: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t62.__slate_bits_0.__set_slot(7u8);
-__t62.substr = [80u8, 79u8, 82u8, 84u8, 69u8, 71u8, 69u8, 32u8, 82u8, 54u8, 48u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t62
-};
-__t60
-};
-__t59
-}, {
-let mut __t63: dmi_system_id = unsafe { core::mem::zeroed() };
-__t63.callback = Some(video_detect_portege_r100);
-__t63.matches = [{
-let mut __t64: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t64.__slate_bits_0.__set_slot(6u8);
-__t64.substr = [84u8, 79u8, 83u8, 72u8, 73u8, 66u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t64
-}, {
-let mut __t65: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t65.__slate_bits_0.__set_slot(7u8);
-__t65.substr = [80u8, 111u8, 114u8, 116u8, 97u8, 98u8, 108u8, 101u8, 32u8, 80u8, 67u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t65
-}, {
-let mut __t66: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t66.__slate_bits_0.__set_slot(8u8);
-__t66.substr = [86u8, 101u8, 114u8, 115u8, 105u8, 111u8, 110u8, 32u8, 49u8, 46u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t66
-}, {
-let mut __t67: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t67.__slate_bits_0.__set_slot(14u8);
-__t67.substr = [80u8, 111u8, 114u8, 116u8, 97u8, 98u8, 108u8, 101u8, 32u8, 80u8, 67u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t67
-}];
-__t63
-}, {
-let mut __t68: dmi_system_id = unsafe { core::mem::zeroed() };
-__t68.callback = Some(video_detect_force_video);
-__t68.matches = {
-let mut __t69: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t69[0] = {
-let mut __t70: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t70.__slate_bits_0.__set_slot(6u8);
-__t70.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t70
-};
-__t69[1] = {
-let mut __t71: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t71.__slate_bits_0.__set_slot(7u8);
-__t71.substr = [105u8, 77u8, 97u8, 99u8, 49u8, 52u8, 44u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t71
-};
-__t69
-};
-__t68
-}, {
-let mut __t72: dmi_system_id = unsafe { core::mem::zeroed() };
-__t72.callback = Some(video_detect_force_video);
-__t72.matches = {
-let mut __t73: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t73[0] = {
-let mut __t74: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t74.__slate_bits_0.__set_slot(6u8);
-__t74.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t74
-};
-__t73[1] = {
-let mut __t75: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t75.__slate_bits_0.__set_slot(7u8);
-__t75.substr = [105u8, 77u8, 97u8, 99u8, 49u8, 52u8, 44u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t75
-};
-__t73
-};
-__t72
-}, {
-let mut __t76: dmi_system_id = unsafe { core::mem::zeroed() };
-__t76.callback = Some(video_detect_force_video);
-__t76.matches = {
-let mut __t77: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t77[0] = {
-let mut __t78: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t78.__slate_bits_0.__set_slot(6u8);
-__t78.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t78
-};
-__t77[1] = {
-let mut __t79: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t79.__slate_bits_0.__set_slot(8u8);
-__t79.substr = [84u8, 104u8, 105u8, 110u8, 107u8, 80u8, 97u8, 100u8, 32u8, 84u8, 52u8, 50u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t79
-};
-__t77
-};
-__t76
-}, {
-let mut __t80: dmi_system_id = unsafe { core::mem::zeroed() };
-__t80.callback = Some(video_detect_force_video);
-__t80.matches = {
-let mut __t81: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t81[0] = {
-let mut __t82: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t82.__slate_bits_0.__set_slot(6u8);
-__t82.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t82
-};
-__t81[1] = {
-let mut __t83: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t83.__slate_bits_0.__set_slot(8u8);
-__t83.substr = [84u8, 104u8, 105u8, 110u8, 107u8, 80u8, 97u8, 100u8, 32u8, 84u8, 53u8, 50u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t83
-};
-__t81
-};
-__t80
-}, {
-let mut __t84: dmi_system_id = unsafe { core::mem::zeroed() };
-__t84.callback = Some(video_detect_force_video);
-__t84.matches = {
-let mut __t85: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t85[0] = {
-let mut __t86: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t86.__slate_bits_0.__set_slot(6u8);
-__t86.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t86
-};
-__t85[1] = {
-let mut __t87: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t87.__slate_bits_0.__set_slot(8u8);
-__t87.substr = [84u8, 104u8, 105u8, 110u8, 107u8, 80u8, 97u8, 100u8, 32u8, 88u8, 50u8, 48u8, 49u8, 115u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t87
-};
-__t85
-};
-__t84
-}, {
-let mut __t88: dmi_system_id = unsafe { core::mem::zeroed() };
-__t88.callback = Some(video_detect_force_video);
-__t88.matches = {
-let mut __t89: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t89[0] = {
-let mut __t90: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t90.__slate_bits_0.__set_slot(6u8);
-__t90.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t90
-};
-__t89[1] = {
-let mut __t91: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t91.__slate_bits_0.__set_slot(8u8);
-__t91.substr = [84u8, 104u8, 105u8, 110u8, 107u8, 80u8, 97u8, 100u8, 32u8, 88u8, 50u8, 48u8, 49u8, 84u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t91
-};
-__t89
-};
-__t88
-}, {
-let mut __t92: dmi_system_id = unsafe { core::mem::zeroed() };
-__t92.callback = Some(video_detect_force_video);
-__t92.matches = {
-let mut __t93: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t93[0] = {
-let mut __t94: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t94.__slate_bits_0.__set_slot(6u8);
-__t94.substr = [72u8, 101u8, 119u8, 108u8, 101u8, 116u8, 116u8, 45u8, 80u8, 97u8, 99u8, 107u8, 97u8, 114u8, 100u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t94
-};
-__t93[1] = {
-let mut __t95: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t95.__slate_bits_0.__set_slot(7u8);
-__t95.substr = [72u8, 80u8, 32u8, 69u8, 78u8, 86u8, 89u8, 32u8, 49u8, 53u8, 32u8, 78u8, 111u8, 116u8, 101u8, 98u8, 111u8, 111u8, 107u8, 32u8, 80u8, 67u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t95
-};
-__t93
-};
-__t92
-}, {
-let mut __t96: dmi_system_id = unsafe { core::mem::zeroed() };
-__t96.callback = Some(video_detect_force_video);
-__t96.matches = {
-let mut __t97: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t97[0] = {
-let mut __t98: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t98.__slate_bits_0.__set_slot(6u8);
-__t98.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t98
-};
-__t97[1] = {
-let mut __t99: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t99.__slate_bits_0.__set_slot(7u8);
-__t99.substr = [56u8, 55u8, 48u8, 90u8, 53u8, 69u8, 47u8, 56u8, 56u8, 48u8, 90u8, 53u8, 69u8, 47u8, 54u8, 56u8, 48u8, 90u8, 53u8, 69u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t99
-};
-__t97
-};
-__t96
-}, {
-let mut __t100: dmi_system_id = unsafe { core::mem::zeroed() };
-__t100.callback = Some(video_detect_force_video);
-__t100.matches = {
-let mut __t101: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t101[0] = {
-let mut __t102: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t102.__slate_bits_0.__set_slot(6u8);
-__t102.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t102
-};
-__t101[1] = {
-let mut __t103: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t103.__slate_bits_0.__set_slot(7u8);
-__t103.substr = [51u8, 55u8, 48u8, 82u8, 52u8, 69u8, 47u8, 51u8, 55u8, 48u8, 82u8, 52u8, 86u8, 47u8, 51u8, 55u8, 48u8, 82u8, 53u8, 69u8, 47u8, 51u8, 53u8, 55u8, 48u8, 82u8, 69u8, 47u8, 51u8, 55u8, 48u8, 82u8, 53u8, 86u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t103
-};
-__t101
-};
-__t100
-}, {
-let mut __t104: dmi_system_id = unsafe { core::mem::zeroed() };
-__t104.callback = Some(video_detect_force_video);
-__t104.matches = {
-let mut __t105: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t105[0] = {
-let mut __t106: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t106.__slate_bits_0.__set_slot(6u8);
-__t106.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t106
-};
-__t105[1] = {
-let mut __t107: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t107.__slate_bits_0.__set_slot(7u8);
-__t107.substr = [51u8, 53u8, 55u8, 48u8, 82u8, 47u8, 51u8, 55u8, 48u8, 82u8, 47u8, 52u8, 55u8, 48u8, 82u8, 47u8, 52u8, 53u8, 48u8, 82u8, 47u8, 53u8, 49u8, 48u8, 82u8, 47u8, 52u8, 52u8, 53u8, 48u8, 82u8, 86u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t107
-};
-__t105
-};
-__t104
-}, {
-let mut __t108: dmi_system_id = unsafe { core::mem::zeroed() };
-__t108.callback = Some(video_detect_force_video);
-__t108.matches = {
-let mut __t109: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t109[0] = {
-let mut __t110: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t110.__slate_bits_0.__set_slot(6u8);
-__t110.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t110
-};
-__t109[1] = {
-let mut __t111: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t111.__slate_bits_0.__set_slot(7u8);
-__t111.substr = [54u8, 55u8, 48u8, 90u8, 53u8, 69u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t111
-};
-__t109
-};
-__t108
-}, {
-let mut __t112: dmi_system_id = unsafe { core::mem::zeroed() };
-__t112.callback = Some(video_detect_force_video);
-__t112.matches = {
-let mut __t113: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t113[0] = {
-let mut __t114: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t114.__slate_bits_0.__set_slot(6u8);
-__t114.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t114
-};
-__t113[1] = {
-let mut __t115: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t115.__slate_bits_0.__set_slot(7u8);
-__t115.substr = [55u8, 51u8, 48u8, 85u8, 51u8, 69u8, 47u8, 55u8, 52u8, 48u8, 85u8, 51u8, 69u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t115
-};
-__t113
-};
-__t112
-}, {
-let mut __t116: dmi_system_id = unsafe { core::mem::zeroed() };
-__t116.callback = Some(video_detect_force_video);
-__t116.matches = {
-let mut __t117: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t117[0] = {
-let mut __t118: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t118.__slate_bits_0.__set_slot(6u8);
-__t118.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t118
-};
-__t117[1] = {
-let mut __t119: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t119.__slate_bits_0.__set_slot(7u8);
-__t119.substr = [57u8, 48u8, 48u8, 88u8, 51u8, 67u8, 47u8, 57u8, 48u8, 48u8, 88u8, 51u8, 68u8, 47u8, 57u8, 48u8, 48u8, 88u8, 51u8, 69u8, 47u8, 57u8, 48u8, 48u8, 88u8, 52u8, 67u8, 47u8, 57u8, 48u8, 48u8, 88u8, 52u8, 68u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t119
-};
-__t117
-};
-__t116
-}, {
-let mut __t120: dmi_system_id = unsafe { core::mem::zeroed() };
-__t120.callback = Some(video_detect_force_video);
-__t120.matches = {
-let mut __t121: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t121[0] = {
-let mut __t122: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t122.__slate_bits_0.__set_slot(6u8);
-__t122.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t122
-};
-__t121[1] = {
-let mut __t123: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t123.__slate_bits_0.__set_slot(7u8);
-__t123.substr = [88u8, 80u8, 83u8, 32u8, 76u8, 52u8, 50u8, 49u8, 88u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t123
-};
-__t121
-};
-__t120
-}, {
-let mut __t124: dmi_system_id = unsafe { core::mem::zeroed() };
-__t124.callback = Some(video_detect_force_video);
-__t124.matches = {
-let mut __t125: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t125[0] = {
-let mut __t126: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t126.__slate_bits_0.__set_slot(6u8);
-__t126.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t126
-};
-__t125[1] = {
-let mut __t127: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t127.__slate_bits_0.__set_slot(7u8);
-__t127.substr = [88u8, 80u8, 83u8, 32u8, 76u8, 53u8, 50u8, 49u8, 88u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t127
-};
-__t125
-};
-__t124
-}, {
-let mut __t128: dmi_system_id = unsafe { core::mem::zeroed() };
-__t128.callback = Some(video_detect_force_video);
-__t128.matches = {
-let mut __t129: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t129[0] = {
-let mut __t130: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t130.__slate_bits_0.__set_slot(6u8);
-__t130.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t130
-};
-__t129[1] = {
-let mut __t131: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t131.__slate_bits_0.__set_slot(7u8);
-__t131.substr = [53u8, 51u8, 48u8, 85u8, 52u8, 69u8, 47u8, 53u8, 52u8, 48u8, 85u8, 52u8, 69u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t131
-};
-__t129
-};
-__t128
-}, {
-let mut __t132: dmi_system_id = unsafe { core::mem::zeroed() };
-__t132.callback = Some(video_detect_force_video);
-__t132.matches = {
-let mut __t133: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t133[0] = {
-let mut __t134: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t134.__slate_bits_0.__set_slot(6u8);
-__t134.substr = [72u8, 101u8, 119u8, 108u8, 101u8, 116u8, 116u8, 45u8, 80u8, 97u8, 99u8, 107u8, 97u8, 114u8, 100u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t134
-};
-__t133[1] = {
-let mut __t135: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t135.__slate_bits_0.__set_slot(7u8);
-__t135.substr = [72u8, 80u8, 32u8, 54u8, 51u8, 53u8, 32u8, 78u8, 111u8, 116u8, 101u8, 98u8, 111u8, 111u8, 107u8, 32u8, 80u8, 67u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t135
-};
-__t133
-};
-__t132
-}, {
-let mut __t136: dmi_system_id = unsafe { core::mem::zeroed() };
-__t136.callback = Some(video_detect_force_native);
-__t136.matches = {
-let mut __t137: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t137[0] = {
-let mut __t138: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t138.__slate_bits_0.__set_slot(6u8);
-__t138.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t138
-};
-__t137[1] = {
-let mut __t139: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t139.__slate_bits_0.__set_slot(14u8);
-__t139.substr = [76u8, 101u8, 110u8, 111u8, 118u8, 111u8, 32u8, 73u8, 100u8, 101u8, 97u8, 80u8, 97u8, 100u8, 32u8, 83u8, 52u8, 48u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t139
-};
-__t137
-};
-__t136
-}, {
-let mut __t140: dmi_system_id = unsafe { core::mem::zeroed() };
-__t140.callback = Some(video_detect_force_native);
-__t140.matches = {
-let mut __t141: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t141[0] = {
-let mut __t142: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t142.__slate_bits_0.__set_slot(6u8);
-__t142.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t142
-};
-__t141[1] = {
-let mut __t143: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t143.__slate_bits_0.__set_slot(8u8);
-__t143.substr = [73u8, 100u8, 101u8, 97u8, 80u8, 97u8, 100u8, 32u8, 90u8, 52u8, 55u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t143
-};
-__t141
-};
-__t140
-}, {
-let mut __t144: dmi_system_id = unsafe { core::mem::zeroed() };
-__t144.callback = Some(video_detect_force_native);
-__t144.matches = {
-let mut __t145: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t145[0] = {
-let mut __t146: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t146.__slate_bits_0.__set_slot(6u8);
-__t146.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t146
-};
-__t145[1] = {
-let mut __t147: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t147.__slate_bits_0.__set_slot(8u8);
-__t147.substr = [73u8, 100u8, 101u8, 97u8, 112u8, 97u8, 100u8, 32u8, 90u8, 53u8, 55u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t147
-};
-__t145
-};
-__t144
-}, {
-let mut __t148: dmi_system_id = unsafe { core::mem::zeroed() };
-__t148.callback = Some(video_detect_force_native);
-__t148.matches = {
-let mut __t149: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t149[0] = {
-let mut __t150: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t150.__slate_bits_0.__set_slot(6u8);
-__t150.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t150
-};
-__t149[1] = {
-let mut __t151: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t151.__slate_bits_0.__set_slot(7u8);
-__t151.substr = [56u8, 49u8, 70u8, 83u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t151
-};
-__t149
-};
-__t148
-}, {
-let mut __t152: dmi_system_id = unsafe { core::mem::zeroed() };
-__t152.callback = Some(video_detect_force_native);
-__t152.matches = {
-let mut __t153: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t153[0] = {
-let mut __t154: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t154.__slate_bits_0.__set_slot(6u8);
-__t154.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t154
-};
-__t153[1] = {
-let mut __t155: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t155.__slate_bits_0.__set_slot(7u8);
-__t155.substr = [56u8, 50u8, 66u8, 75u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t155
-};
-__t153
-};
-__t152
-}, {
-let mut __t156: dmi_system_id = unsafe { core::mem::zeroed() };
-__t156.callback = Some(video_detect_force_native);
-__t156.matches = {
-let mut __t157: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t157[0] = {
-let mut __t158: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t158.__slate_bits_0.__set_slot(6u8);
-__t158.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t158
-};
-__t157[1] = {
-let mut __t159: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t159.__slate_bits_0.__set_slot(7u8);
-__t159.substr = [56u8, 50u8, 85u8, 88u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t159
-};
-__t157
-};
-__t156
-}, {
-let mut __t160: dmi_system_id = unsafe { core::mem::zeroed() };
-__t160.callback = Some(video_detect_force_native);
-__t160.matches = {
-let mut __t161: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t161[0] = {
-let mut __t162: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t162.__slate_bits_0.__set_slot(6u8);
-__t162.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t162
-};
-__t161[1] = {
-let mut __t163: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t163.__slate_bits_0.__set_slot(7u8);
-__t163.substr = [51u8, 51u8, 55u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t163
-};
-__t161
-};
-__t160
-}, {
-let mut __t164: dmi_system_id = unsafe { core::mem::zeroed() };
-__t164.callback = Some(video_detect_force_native);
-__t164.matches = {
-let mut __t165: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t165[0] = {
-let mut __t166: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t166.__slate_bits_0.__set_slot(6u8);
-__t166.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t166
-};
-__t165[1] = {
-let mut __t167: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t167.__slate_bits_0.__set_slot(7u8);
-__t167.substr = [105u8, 77u8, 97u8, 99u8, 49u8, 49u8, 44u8, 51u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t167
-};
-__t165
-};
-__t164
-}, {
-let mut __t168: dmi_system_id = unsafe { core::mem::zeroed() };
-__t168.callback = Some(video_detect_force_native);
-__t168.matches = {
-let mut __t169: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t169[0] = {
-let mut __t170: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t170.__slate_bits_0.__set_slot(6u8);
-__t170.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t170
-};
-__t169[1] = {
-let mut __t171: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t171.__slate_bits_0.__set_slot(7u8);
-__t171.substr = [105u8, 77u8, 97u8, 99u8, 49u8, 50u8, 44u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t171
-};
-__t169
-};
-__t168
-}, {
-let mut __t172: dmi_system_id = unsafe { core::mem::zeroed() };
-__t172.callback = Some(video_detect_force_native);
-__t172.matches = {
-let mut __t173: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t173[0] = {
-let mut __t174: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t174.__slate_bits_0.__set_slot(6u8);
-__t174.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t174
-};
-__t173[1] = {
-let mut __t175: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t175.__slate_bits_0.__set_slot(7u8);
-__t175.substr = [105u8, 77u8, 97u8, 99u8, 49u8, 50u8, 44u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t175
-};
-__t173
-};
-__t172
-}, {
-let mut __t176: dmi_system_id = unsafe { core::mem::zeroed() };
-__t176.callback = Some(video_detect_force_native);
-__t176.matches = {
-let mut __t177: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t177[0] = {
-let mut __t178: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t178.__slate_bits_0.__set_slot(6u8);
-__t178.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t178
-};
-__t177[1] = {
-let mut __t179: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t179.__slate_bits_0.__set_slot(7u8);
-__t179.substr = [77u8, 97u8, 99u8, 66u8, 111u8, 111u8, 107u8, 65u8, 105u8, 114u8, 55u8, 44u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t179
-};
-__t177
-};
-__t176
-}, {
-let mut __t180: dmi_system_id = unsafe { core::mem::zeroed() };
-__t180.callback = Some(video_detect_force_native);
-__t180.matches = {
-let mut __t181: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t181[0] = {
-let mut __t182: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t182.__slate_bits_0.__set_slot(6u8);
-__t182.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t182
-};
-__t181[1] = {
-let mut __t183: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t183.__slate_bits_0.__set_slot(7u8);
-__t183.substr = [77u8, 97u8, 99u8, 66u8, 111u8, 111u8, 107u8, 65u8, 105u8, 114u8, 57u8, 44u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t183
-};
-__t181
-};
-__t180
-}, {
-let mut __t184: dmi_system_id = unsafe { core::mem::zeroed() };
-__t184.callback = Some(video_detect_force_native);
-__t184.matches = {
-let mut __t185: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t185[0] = {
-let mut __t186: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t186.__slate_bits_0.__set_slot(6u8);
-__t186.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t186
-};
-__t185[1] = {
-let mut __t187: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t187.__slate_bits_0.__set_slot(7u8);
-__t187.substr = [77u8, 97u8, 99u8, 66u8, 111u8, 111u8, 107u8, 80u8, 114u8, 111u8, 57u8, 44u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t187
-};
-__t185
-};
-__t184
-}, {
-let mut __t188: dmi_system_id = unsafe { core::mem::zeroed() };
-__t188.callback = Some(video_detect_force_native);
-__t188.matches = {
-let mut __t189: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t189[0] = {
-let mut __t190: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t190.__slate_bits_0.__set_slot(6u8);
-__t190.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t190
-};
-__t189[1] = {
-let mut __t191: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t191.__slate_bits_0.__set_slot(7u8);
-__t191.substr = [77u8, 97u8, 99u8, 66u8, 111u8, 111u8, 107u8, 80u8, 114u8, 111u8, 49u8, 49u8, 44u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t191
-};
-__t189
-};
-__t188
-}, {
-let mut __t192: dmi_system_id = unsafe { core::mem::zeroed() };
-__t192.callback = Some(video_detect_force_native);
-__t192.matches = {
-let mut __t193: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t193[0] = {
-let mut __t194: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t194.__slate_bits_0.__set_slot(6u8);
-__t194.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t194
-};
-__t193[1] = {
-let mut __t195: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t195.__slate_bits_0.__set_slot(7u8);
-__t195.substr = [77u8, 97u8, 99u8, 66u8, 111u8, 111u8, 107u8, 80u8, 114u8, 111u8, 49u8, 50u8, 44u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t195
-};
-__t193
-};
-__t192
-}, {
-let mut __t196: dmi_system_id = unsafe { core::mem::zeroed() };
-__t196.callback = Some(video_detect_force_native);
-__t196.matches = {
-let mut __t197: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t197[0] = {
-let mut __t198: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t198.__slate_bits_0.__set_slot(6u8);
-__t198.substr = [65u8, 112u8, 112u8, 108u8, 101u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t198
-};
-__t197[1] = {
-let mut __t199: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t199.__slate_bits_0.__set_slot(7u8);
-__t199.substr = [77u8, 97u8, 99u8, 66u8, 111u8, 111u8, 107u8, 80u8, 114u8, 111u8, 49u8, 54u8, 44u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t199
-};
-__t197
-};
-__t196
-}, {
-let mut __t200: dmi_system_id = unsafe { core::mem::zeroed() };
-__t200.callback = Some(video_detect_force_native);
-__t200.matches = {
-let mut __t201: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t201[0] = {
-let mut __t202: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t202.__slate_bits_0.__set_slot(6u8);
-__t202.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t202
-};
-__t201[1] = {
-let mut __t203: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t203.__slate_bits_0.__set_slot(7u8);
-__t203.substr = [73u8, 110u8, 115u8, 112u8, 105u8, 114u8, 111u8, 110u8, 32u8, 78u8, 52u8, 48u8, 49u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t203
-};
-__t201
-};
-__t200
-}, {
-let mut __t204: dmi_system_id = unsafe { core::mem::zeroed() };
-__t204.callback = Some(video_detect_force_native);
-__t204.matches = {
-let mut __t205: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t205[0] = {
-let mut __t206: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t206.__slate_bits_0.__set_slot(6u8);
-__t206.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t206
-};
-__t205[1] = {
-let mut __t207: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t207.__slate_bits_0.__set_slot(7u8);
-__t207.substr = [86u8, 111u8, 115u8, 116u8, 114u8, 111u8, 32u8, 86u8, 49u8, 51u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t207
-};
-__t205
-};
-__t204
-}, {
-let mut __t208: dmi_system_id = unsafe { core::mem::zeroed() };
-__t208.callback = Some(video_detect_force_native);
-__t208.matches = {
-let mut __t209: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t209[0] = {
-let mut __t210: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t210.__slate_bits_0.__set_slot(6u8);
-__t210.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t210
-};
-__t209[1] = {
-let mut __t211: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t211.__slate_bits_0.__set_slot(7u8);
-__t211.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 83u8, 121u8, 115u8, 116u8, 101u8, 109u8, 32u8, 88u8, 80u8, 83u8, 32u8, 76u8, 55u8, 48u8, 50u8, 88u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t211
-};
-__t209
-};
-__t208
-}, {
-let mut __t212: dmi_system_id = unsafe { core::mem::zeroed() };
-__t212.callback = Some(video_detect_force_native);
-__t212.matches = {
-let mut __t213: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t213[0] = {
-let mut __t214: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t214.__slate_bits_0.__set_slot(6u8);
-__t214.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t214
-};
-__t213[1] = {
-let mut __t215: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t215.__slate_bits_0.__set_slot(7u8);
-__t215.substr = [80u8, 114u8, 101u8, 99u8, 105u8, 115u8, 105u8, 111u8, 110u8, 32u8, 55u8, 53u8, 49u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t215
-};
-__t213
-};
-__t212
-}, {
-let mut __t216: dmi_system_id = unsafe { core::mem::zeroed() };
-__t216.callback = Some(video_detect_force_native);
-__t216.matches = {
-let mut __t217: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t217[0] = {
-let mut __t218: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t218.__slate_bits_0.__set_slot(6u8);
-__t218.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t218
-};
-__t217[1] = {
-let mut __t219: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t219.__slate_bits_0.__set_slot(7u8);
-__t219.substr = [83u8, 116u8, 117u8, 100u8, 105u8, 111u8, 32u8, 49u8, 53u8, 54u8, 57u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t219
-};
-__t217
-};
-__t216
-}, {
-let mut __t220: dmi_system_id = unsafe { core::mem::zeroed() };
-__t220.callback = Some(video_detect_force_native);
-__t220.matches = {
-let mut __t221: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t221[0] = {
-let mut __t222: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t222.__slate_bits_0.__set_slot(6u8);
-__t222.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t222
-};
-__t221[1] = {
-let mut __t223: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t223.__slate_bits_0.__set_slot(7u8);
-__t223.substr = [65u8, 115u8, 112u8, 105u8, 114u8, 101u8, 32u8, 51u8, 56u8, 51u8, 48u8, 84u8, 71u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t223
-};
-__t221
-};
-__t220
-}, {
-let mut __t224: dmi_system_id = unsafe { core::mem::zeroed() };
-__t224.callback = Some(video_detect_force_native);
-__t224.matches = {
-let mut __t225: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t225[0] = {
-let mut __t226: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t226.__slate_bits_0.__set_slot(6u8);
-__t226.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t226
-};
-__t225[1] = {
-let mut __t227: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t227.__slate_bits_0.__set_slot(7u8);
-__t227.substr = [65u8, 115u8, 112u8, 105u8, 114u8, 101u8, 32u8, 52u8, 56u8, 49u8, 48u8, 84u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t227
-};
-__t225
-};
-__t224
-}, {
-let mut __t228: dmi_system_id = unsafe { core::mem::zeroed() };
-__t228.callback = Some(video_detect_force_native);
-__t228.matches = {
-let mut __t229: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t229[0] = {
-let mut __t230: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t230.__slate_bits_0.__set_slot(6u8);
-__t230.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t230
-};
-__t229[1] = {
-let mut __t231: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t231.__slate_bits_0.__set_slot(7u8);
-__t231.substr = [65u8, 115u8, 112u8, 105u8, 114u8, 101u8, 32u8, 53u8, 55u8, 51u8, 56u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t231
-};
-__t229[2] = {
-let mut __t232: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t232.__slate_bits_0.__set_slot(14u8);
-__t232.substr = [74u8, 86u8, 53u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t232
-};
-__t229
-};
-__t228
-}, {
-let mut __t233: dmi_system_id = unsafe { core::mem::zeroed() };
-__t233.callback = Some(video_detect_force_native);
-__t233.matches = {
-let mut __t234: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t234[0] = {
-let mut __t235: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t235.__slate_bits_0.__set_slot(13u8);
-__t235.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t235
-};
-__t234[1] = {
-let mut __t236: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t236.__slate_bits_0.__set_slot(7u8);
-__t236.substr = [65u8, 115u8, 112u8, 105u8, 114u8, 101u8, 32u8, 53u8, 55u8, 52u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t236
-};
-__t234
-};
-__t233
-}, {
-let mut __t237: dmi_system_id = unsafe { core::mem::zeroed() };
-__t237.callback = Some(video_detect_force_native);
-__t237.matches = {
-let mut __t238: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t238[0] = {
-let mut __t239: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t239.__slate_bits_0.__set_slot(13u8);
-__t239.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t239
-};
-__t238[1] = {
-let mut __t240: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t240.__slate_bits_0.__set_slot(7u8);
-__t240.substr = [65u8, 115u8, 112u8, 105u8, 114u8, 101u8, 32u8, 53u8, 55u8, 53u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t240
-};
-__t238
-};
-__t237
-}, {
-let mut __t241: dmi_system_id = unsafe { core::mem::zeroed() };
-__t241.callback = Some(video_detect_force_native);
-__t241.matches = {
-let mut __t242: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t242[0] = {
-let mut __t243: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t243.__slate_bits_0.__set_slot(13u8);
-__t243.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t243
-};
-__t242[1] = {
-let mut __t244: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t244.__slate_bits_0.__set_slot(7u8);
-__t244.substr = [69u8, 120u8, 116u8, 101u8, 110u8, 115u8, 97u8, 32u8, 53u8, 50u8, 51u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t244
-};
-__t242
-};
-__t241
-}, {
-let mut __t245: dmi_system_id = unsafe { core::mem::zeroed() };
-__t245.callback = Some(video_detect_force_native);
-__t245.matches = {
-let mut __t246: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t246[0] = {
-let mut __t247: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t247.__slate_bits_0.__set_slot(13u8);
-__t247.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t247
-};
-__t246[1] = {
-let mut __t248: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t248.__slate_bits_0.__set_slot(7u8);
-__t248.substr = [84u8, 114u8, 97u8, 118u8, 101u8, 108u8, 77u8, 97u8, 116u8, 101u8, 32u8, 52u8, 55u8, 53u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t248
-};
-__t246
-};
-__t245
-}, {
-let mut __t249: dmi_system_id = unsafe { core::mem::zeroed() };
-__t249.callback = Some(video_detect_force_native);
-__t249.matches = {
-let mut __t250: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t250[0] = {
-let mut __t251: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t251.__slate_bits_0.__set_slot(6u8);
-__t251.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t251
-};
-__t250[1] = {
-let mut __t252: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t252.__slate_bits_0.__set_slot(7u8);
-__t252.substr = [84u8, 114u8, 97u8, 118u8, 101u8, 108u8, 77u8, 97u8, 116u8, 101u8, 32u8, 53u8, 55u8, 51u8, 53u8, 90u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t252
-};
-__t250[2] = {
-let mut __t253: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t253.__slate_bits_0.__set_slot(14u8);
-__t253.substr = [66u8, 65u8, 53u8, 49u8, 95u8, 77u8, 86u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t253
-};
-__t250
-};
-__t249
-}, {
-let mut __t254: dmi_system_id = unsafe { core::mem::zeroed() };
-__t254.callback = Some(video_detect_force_native);
-__t254.matches = {
-let mut __t255: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t255[0] = {
-let mut __t256: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t256.__slate_bits_0.__set_slot(13u8);
-__t256.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t256
-};
-__t255[1] = {
-let mut __t257: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t257.__slate_bits_0.__set_slot(7u8);
-__t257.substr = [84u8, 114u8, 97u8, 118u8, 101u8, 108u8, 77u8, 97u8, 116u8, 101u8, 32u8, 53u8, 55u8, 54u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t257
-};
-__t255
-};
-__t254
-}, {
-let mut __t258: dmi_system_id = unsafe { core::mem::zeroed() };
-__t258.callback = Some(video_detect_force_native);
-__t258.matches = {
-let mut __t259: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t259[0] = {
-let mut __t260: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t260.__slate_bits_0.__set_slot(6u8);
-__t260.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 79u8, 77u8, 80u8, 85u8, 84u8, 69u8, 82u8, 32u8, 73u8, 78u8, 67u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t260
-};
-__t259[1] = {
-let mut __t261: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t261.__slate_bits_0.__set_slot(7u8);
-__t261.substr = [71u8, 65u8, 52u8, 48u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t261
-};
-__t259
-};
-__t258
-}, {
-let mut __t262: dmi_system_id = unsafe { core::mem::zeroed() };
-__t262.callback = Some(video_detect_force_native);
-__t262.matches = {
-let mut __t263: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t263[0] = {
-let mut __t264: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t264.__slate_bits_0.__set_slot(6u8);
-__t264.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 79u8, 77u8, 80u8, 85u8, 84u8, 69u8, 82u8, 32u8, 73u8, 78u8, 67u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t264
-};
-__t263[1] = {
-let mut __t265: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t265.__slate_bits_0.__set_slot(7u8);
-__t265.substr = [71u8, 65u8, 53u8, 48u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t265
-};
-__t263
-};
-__t262
-}, {
-let mut __t266: dmi_system_id = unsafe { core::mem::zeroed() };
-__t266.callback = Some(video_detect_force_native);
-__t266.matches = {
-let mut __t267: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t267[0] = {
-let mut __t268: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t268.__slate_bits_0.__set_slot(6u8);
-__t268.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 79u8, 77u8, 80u8, 85u8, 84u8, 69u8, 82u8, 32u8, 73u8, 78u8, 67u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t268
-};
-__t267[1] = {
-let mut __t269: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t269.__slate_bits_0.__set_slot(7u8);
-__t269.substr = [71u8, 65u8, 53u8, 48u8, 51u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t269
-};
-__t267
-};
-__t266
-}, {
-let mut __t270: dmi_system_id = unsafe { core::mem::zeroed() };
-__t270.callback = Some(video_detect_force_native);
-__t270.matches = {
-let mut __t271: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t271[0] = {
-let mut __t272: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t272.__slate_bits_0.__set_slot(6u8);
-__t272.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 111u8, 109u8, 112u8, 117u8, 116u8, 101u8, 114u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t272
-};
-__t271[1] = {
-let mut __t273: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t273.__slate_bits_0.__set_slot(7u8);
-__t273.substr = [85u8, 52u8, 54u8, 69u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t273
-};
-__t271
-};
-__t270
-}, {
-let mut __t274: dmi_system_id = unsafe { core::mem::zeroed() };
-__t274.callback = Some(video_detect_force_native);
-__t274.matches = {
-let mut __t275: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t275[0] = {
-let mut __t276: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t276.__slate_bits_0.__set_slot(6u8);
-__t276.substr = [65u8, 83u8, 85u8, 83u8, 84u8, 101u8, 75u8, 32u8, 67u8, 79u8, 77u8, 80u8, 85u8, 84u8, 69u8, 82u8, 32u8, 73u8, 78u8, 67u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t276
-};
-__t275[1] = {
-let mut __t277: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t277.__slate_bits_0.__set_slot(7u8);
-__t277.substr = [85u8, 88u8, 51u8, 48u8, 51u8, 85u8, 66u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t277
-};
-__t275
-};
-__t274
-}, {
-let mut __t278: dmi_system_id = unsafe { core::mem::zeroed() };
-__t278.callback = Some(video_detect_force_native);
-__t278.matches = {
-let mut __t279: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t279[0] = {
-let mut __t280: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t280.__slate_bits_0.__set_slot(6u8);
-__t280.substr = [72u8, 101u8, 119u8, 108u8, 101u8, 116u8, 116u8, 45u8, 80u8, 97u8, 99u8, 107u8, 97u8, 114u8, 100u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t280
-};
-__t279[1] = {
-let mut __t281: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t281.__slate_bits_0.__set_slot(7u8);
-__t281.substr = [72u8, 80u8, 32u8, 69u8, 108u8, 105u8, 116u8, 101u8, 66u8, 111u8, 111u8, 107u8, 32u8, 56u8, 52u8, 54u8, 48u8, 112u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t281
-};
-__t279
-};
-__t278
-}, {
-let mut __t282: dmi_system_id = unsafe { core::mem::zeroed() };
-__t282.callback = Some(video_detect_force_native);
-__t282.matches = {
-let mut __t283: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t283[0] = {
-let mut __t284: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t284.__slate_bits_0.__set_slot(6u8);
-__t284.substr = [72u8, 101u8, 119u8, 108u8, 101u8, 116u8, 116u8, 45u8, 80u8, 97u8, 99u8, 107u8, 97u8, 114u8, 100u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t284
-};
-__t283[1] = {
-let mut __t285: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t285.__slate_bits_0.__set_slot(7u8);
-__t285.substr = [72u8, 80u8, 32u8, 80u8, 97u8, 118u8, 105u8, 108u8, 105u8, 111u8, 110u8, 32u8, 103u8, 54u8, 32u8, 78u8, 111u8, 116u8, 101u8, 98u8, 111u8, 111u8, 107u8, 32u8, 80u8, 67u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t285
-};
-__t283[2] = {
-let mut __t286: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t286.__slate_bits_0.__set_slot(11u8);
-__t286.substr = [66u8, 52u8, 85u8, 49u8, 57u8, 85u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t286
-};
-__t283
-};
-__t282
-}, {
-let mut __t287: dmi_system_id = unsafe { core::mem::zeroed() };
-__t287.callback = Some(video_detect_force_native);
-__t287.matches = {
-let mut __t288: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t288[0] = {
-let mut __t289: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t289.__slate_bits_0.__set_slot(6u8);
-__t289.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t289
-};
-__t288[1] = {
-let mut __t290: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t290.__slate_bits_0.__set_slot(7u8);
-__t290.substr = [78u8, 49u8, 53u8, 48u8, 80u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t290
-};
-__t288[2] = {
-let mut __t291: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t291.__slate_bits_0.__set_slot(14u8);
-__t291.substr = [78u8, 49u8, 53u8, 48u8, 80u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t291
-};
-__t288
-};
-__t287
-}, {
-let mut __t292: dmi_system_id = unsafe { core::mem::zeroed() };
-__t292.callback = Some(video_detect_force_native);
-__t292.matches = {
-let mut __t293: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t293[0] = {
-let mut __t294: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t294.__slate_bits_0.__set_slot(6u8);
-__t294.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t294
-};
-__t293[1] = {
-let mut __t295: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t295.__slate_bits_0.__set_slot(7u8);
-__t295.substr = [78u8, 49u8, 52u8, 53u8, 80u8, 47u8, 78u8, 50u8, 53u8, 48u8, 80u8, 47u8, 78u8, 50u8, 54u8, 48u8, 80u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t295
-};
-__t293[2] = {
-let mut __t296: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t296.__slate_bits_0.__set_slot(14u8);
-__t296.substr = [78u8, 49u8, 52u8, 53u8, 80u8, 47u8, 78u8, 50u8, 53u8, 48u8, 80u8, 47u8, 78u8, 50u8, 54u8, 48u8, 80u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t296
-};
-__t293
-};
-__t292
-}, {
-let mut __t297: dmi_system_id = unsafe { core::mem::zeroed() };
-__t297.callback = Some(video_detect_force_native);
-__t297.matches = {
-let mut __t298: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t298[0] = {
-let mut __t299: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t299.__slate_bits_0.__set_slot(6u8);
-__t299.substr = [83u8, 65u8, 77u8, 83u8, 85u8, 78u8, 71u8, 32u8, 69u8, 76u8, 69u8, 67u8, 84u8, 82u8, 79u8, 78u8, 73u8, 67u8, 83u8, 32u8, 67u8, 79u8, 46u8, 44u8, 32u8, 76u8, 84u8, 68u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t299
-};
-__t298[1] = {
-let mut __t300: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t300.__slate_bits_0.__set_slot(7u8);
-__t300.substr = [78u8, 50u8, 53u8, 48u8, 80u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t300
-};
-__t298[2] = {
-let mut __t301: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t301.__slate_bits_0.__set_slot(14u8);
-__t301.substr = [78u8, 50u8, 53u8, 48u8, 80u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t301
-};
-__t298
-};
-__t297
-}, {
-let mut __t302: dmi_system_id = unsafe { core::mem::zeroed() };
-__t302.callback = Some(video_detect_force_native);
-__t302.matches = {
-let mut __t303: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t303[0] = {
-let mut __t304: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t304.__slate_bits_0.__set_slot(6u8);
-__t304.substr = [83u8, 111u8, 110u8, 121u8, 32u8, 67u8, 111u8, 114u8, 112u8, 111u8, 114u8, 97u8, 116u8, 105u8, 111u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t304
-};
-__t303[1] = {
-let mut __t305: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t305.__slate_bits_0.__set_slot(7u8);
-__t305.substr = [86u8, 80u8, 67u8, 69u8, 72u8, 51u8, 85u8, 49u8, 69u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t305
-};
-__t303
-};
-__t302
-}, {
-let mut __t306: dmi_system_id = unsafe { core::mem::zeroed() };
-__t306.callback = Some(video_detect_force_native);
-__t306.matches = {
-let mut __t307: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t307[0] = {
-let mut __t308: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t308.__slate_bits_0.__set_slot(6u8);
-__t308.substr = [83u8, 111u8, 110u8, 121u8, 32u8, 67u8, 111u8, 114u8, 112u8, 111u8, 114u8, 97u8, 116u8, 105u8, 111u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t308
-};
-__t307[1] = {
-let mut __t309: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t309.__slate_bits_0.__set_slot(7u8);
-__t309.substr = [86u8, 80u8, 67u8, 89u8, 49u8, 49u8, 83u8, 49u8, 69u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t309
-};
-__t307
-};
-__t306
-}, {
-let mut __t310: dmi_system_id = unsafe { core::mem::zeroed() };
-__t310.callback = Some(video_detect_force_native);
-__t310.matches = {
-let mut __t311: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t311[0] = {
-let mut __t312: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t312.__slate_bits_0.__set_slot(6u8);
-__t312.substr = [84u8, 79u8, 83u8, 72u8, 73u8, 66u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t312
-};
-__t311[1] = {
-let mut __t313: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t313.__slate_bits_0.__set_slot(7u8);
-__t313.substr = [80u8, 79u8, 82u8, 84u8, 69u8, 71u8, 69u8, 32u8, 82u8, 55u8, 48u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t313
-};
-__t311
-};
-__t310
-}, {
-let mut __t314: dmi_system_id = unsafe { core::mem::zeroed() };
-__t314.callback = Some(video_detect_force_native);
-__t314.matches = {
-let mut __t315: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t315[0] = {
-let mut __t316: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t316.__slate_bits_0.__set_slot(6u8);
-__t316.substr = [84u8, 79u8, 83u8, 72u8, 73u8, 66u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t316
-};
-__t315[1] = {
-let mut __t317: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t317.__slate_bits_0.__set_slot(7u8);
-__t317.substr = [82u8, 56u8, 51u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t317
-};
-__t315
-};
-__t314
-}, {
-let mut __t318: dmi_system_id = unsafe { core::mem::zeroed() };
-__t318.callback = Some(video_detect_force_native);
-__t318.matches = {
-let mut __t319: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t319[0] = {
-let mut __t320: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t320.__slate_bits_0.__set_slot(6u8);
-__t320.substr = [84u8, 79u8, 83u8, 72u8, 73u8, 66u8, 65u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t320
-};
-__t319[1] = {
-let mut __t321: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t321.__slate_bits_0.__set_slot(7u8);
-__t321.substr = [90u8, 56u8, 51u8, 48u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t321
-};
-__t319
-};
-__t318
-}, {
-let mut __t322: dmi_system_id = unsafe { core::mem::zeroed() };
-__t322.callback = Some(video_detect_force_native);
-__t322.matches = {
-let mut __t323: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t323[0] = {
-let mut __t324: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t324.__slate_bits_0.__set_slot(6u8);
-__t324.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t324
-};
-__t323[1] = {
-let mut __t325: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t325.__slate_bits_0.__set_slot(7u8);
-__t325.substr = [79u8, 112u8, 116u8, 105u8, 80u8, 108u8, 101u8, 120u8, 32u8, 53u8, 52u8, 56u8, 48u8, 32u8, 65u8, 73u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t325
-};
-__t323
-};
-__t322
-}, {
-let mut __t326: dmi_system_id = unsafe { core::mem::zeroed() };
-__t326.callback = Some(video_detect_force_native);
-__t326.matches = {
-let mut __t327: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t327[0] = {
-let mut __t328: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t328.__slate_bits_0.__set_slot(6u8);
-__t328.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t328
-};
-__t327[1] = {
-let mut __t329: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t329.__slate_bits_0.__set_slot(7u8);
-__t329.substr = [79u8, 112u8, 116u8, 105u8, 80u8, 108u8, 101u8, 120u8, 32u8, 55u8, 55u8, 54u8, 48u8, 32u8, 65u8, 73u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t329
-};
-__t327
-};
-__t326
-}, {
-let mut __t330: dmi_system_id = unsafe { core::mem::zeroed() };
-__t330.callback = Some(video_detect_force_native);
-__t330.matches = {
-let mut __t331: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t331[0] = {
-let mut __t332: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t332.__slate_bits_0.__set_slot(6u8);
-__t332.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t332
-};
-__t331[1] = {
-let mut __t333: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t333.__slate_bits_0.__set_slot(7u8);
-__t333.substr = [79u8, 112u8, 116u8, 105u8, 80u8, 108u8, 101u8, 120u8, 32u8, 55u8, 55u8, 55u8, 48u8, 32u8, 65u8, 73u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t333
-};
-__t331
-};
-__t330
-}, {
-let mut __t334: dmi_system_id = unsafe { core::mem::zeroed() };
-__t334.callback = Some(video_detect_force_native);
-__t334.matches = {
-let mut __t335: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t335[0] = {
-let mut __t336: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t336.__slate_bits_0.__set_slot(6u8);
-__t336.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t336
-};
-__t335[1] = {
-let mut __t337: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t337.__slate_bits_0.__set_slot(7u8);
-__t337.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 71u8, 49u8, 53u8, 32u8, 53u8, 53u8, 49u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t337
-};
-__t335
-};
-__t334
-}, {
-let mut __t338: dmi_system_id = unsafe { core::mem::zeroed() };
-__t338.callback = Some(video_detect_force_native);
-__t338.matches = {
-let mut __t339: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t339[0] = {
-let mut __t340: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t340.__slate_bits_0.__set_slot(6u8);
-__t340.substr = [68u8, 101u8, 108u8, 108u8, 32u8, 73u8, 110u8, 99u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t340
-};
-__t339[1] = {
-let mut __t341: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t341.__slate_bits_0.__set_slot(7u8);
-__t341.substr = [86u8, 111u8, 115u8, 116u8, 114u8, 111u8, 32u8, 49u8, 53u8, 32u8, 51u8, 53u8, 51u8, 53u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t341
-};
-__t339
-};
-__t338
-}, {
-let mut __t342: dmi_system_id = unsafe { core::mem::zeroed() };
-__t342.callback = Some(video_detect_force_native);
-__t342.matches = {
-let mut __t343: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t343[0] = {
-let mut __t344: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t344.__slate_bits_0.__set_slot(6u8);
-__t344.substr = [76u8, 69u8, 78u8, 79u8, 86u8, 79u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t344
-};
-__t343[1] = {
-let mut __t345: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t345.__slate_bits_0.__set_slot(7u8);
-__t345.substr = [56u8, 50u8, 75u8, 56u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t345
-};
-__t343
-};
-__t342
-}, {
-let mut __t346: dmi_system_id = unsafe { core::mem::zeroed() };
-__t346.callback = Some(video_detect_force_native);
-__t346.matches = {
-let mut __t347: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t347[0] = {
-let mut __t348: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t348.__slate_bits_0.__set_slot(6u8);
-__t348.substr = [72u8, 80u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t348
-};
-__t347[1] = {
-let mut __t349: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t349.__slate_bits_0.__set_slot(7u8);
-__t349.substr = [79u8, 77u8, 69u8, 78u8, 32u8, 98u8, 121u8, 32u8, 72u8, 80u8, 32u8, 71u8, 97u8, 109u8, 105u8, 110u8, 103u8, 32u8, 76u8, 97u8, 112u8, 116u8, 111u8, 112u8, 32u8, 49u8, 54u8, 45u8, 110u8, 48u8, 120u8, 120u8, 120u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t349
-};
-__t347
-};
-__t346
-}, {
-let mut __t350: dmi_system_id = unsafe { core::mem::zeroed() };
-__t350.callback = Some(video_detect_force_native);
-__t350.matches = {
-let mut __t351: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t351[0] = {
-let mut __t352: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t352.__slate_bits_0.__set_slot(6u8);
-__t352.substr = [65u8, 99u8, 101u8, 114u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t352
-};
-__t351[1] = {
-let mut __t353: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t353.__slate_bits_0.__set_slot(7u8);
-__t353.substr = [78u8, 105u8, 116u8, 114u8, 111u8, 32u8, 65u8, 78u8, 53u8, 49u8, 53u8, 45u8, 52u8, 54u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t353
-};
-__t351
-};
-__t350
-}, {
-let mut __t354: dmi_system_id = unsafe { core::mem::zeroed() };
-__t354.callback = Some(video_detect_force_vendor);
-__t354.matches = {
-let mut __t355: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t355[0] = {
-let mut __t356: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t356.__slate_bits_0.__set_slot(6u8);
-__t356.__slate_bits_0.__set_exact_match(1u8);
-__t356.substr = [73u8, 110u8, 116u8, 101u8, 108u8, 32u8, 67u8, 111u8, 114u8, 112u8, 111u8, 114u8, 97u8, 116u8, 105u8, 111u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t356
-};
-__t355[1] = {
-let mut __t357: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t357.__slate_bits_0.__set_slot(7u8);
-__t357.__slate_bits_0.__set_exact_match(1u8);
-__t357.substr = [67u8, 72u8, 69u8, 82u8, 82u8, 89u8, 86u8, 73u8, 69u8, 87u8, 32u8, 68u8, 49u8, 32u8, 80u8, 76u8, 65u8, 84u8, 70u8, 79u8, 82u8, 77u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t357
-};
-__t355[2] = {
-let mut __t358: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t358.__slate_bits_0.__set_slot(8u8);
-__t358.__slate_bits_0.__set_exact_match(1u8);
-__t358.substr = [89u8, 69u8, 84u8, 73u8, 45u8, 49u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t358
-};
-__t355
-};
-__t354
-}, {
-let mut __t359: dmi_system_id = unsafe { core::mem::zeroed() };
-__t359.callback = Some(video_detect_force_vendor);
-__t359.matches = [{
-let mut __t360: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t360.__slate_bits_0.__set_slot(6u8);
-__t360.substr = [73u8, 110u8, 116u8, 101u8, 108u8, 32u8, 67u8, 111u8, 114u8, 112u8, 46u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t360
-}, {
-let mut __t361: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t361.__slate_bits_0.__set_slot(7u8);
-__t361.substr = [86u8, 65u8, 76u8, 76u8, 69u8, 89u8, 86u8, 73u8, 69u8, 87u8, 32u8, 67u8, 48u8, 32u8, 80u8, 76u8, 65u8, 84u8, 70u8, 79u8, 82u8, 77u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t361
-}, {
-let mut __t362: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t362.__slate_bits_0.__set_slot(14u8);
-__t362.substr = [66u8, 89u8, 84u8, 45u8, 84u8, 32u8, 70u8, 70u8, 68u8, 56u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t362
-}, {
-let mut __t363: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t363.__slate_bits_0.__set_slot(2u8);
-__t363.substr = [66u8, 76u8, 65u8, 68u8, 69u8, 95u8, 50u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t363
-}];
-__t359
-}, {
-let mut __t364: dmi_system_id = unsafe { core::mem::zeroed() };
-__t364.callback = Some(video_detect_force_vendor);
-__t364.matches = {
-let mut __t365: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t365[0] = {
-let mut __t366: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t366.__slate_bits_0.__set_slot(6u8);
-__t366.substr = [73u8, 110u8, 116u8, 101u8, 108u8, 32u8, 67u8, 111u8, 114u8, 112u8, 111u8, 114u8, 97u8, 116u8, 105u8, 111u8, 110u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t366
-};
-__t365[1] = {
-let mut __t367: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t367.__slate_bits_0.__set_slot(8u8);
-__t367.substr = [66u8, 108u8, 97u8, 100u8, 101u8, 51u8, 45u8, 49u8, 48u8, 65u8, 45u8, 48u8, 48u8, 49u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t367
-};
-__t365
-};
-__t364
-}, {
-let mut __t368: dmi_system_id = unsafe { core::mem::zeroed() };
-__t368.callback = Some(video_detect_force_vendor);
-__t368.matches = {
-let mut __t369: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
-__t369[0] = {
-let mut __t370: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t370.__slate_bits_0.__set_slot(6u8);
-__t370.substr = [88u8, 105u8, 97u8, 111u8, 109u8, 105u8, 32u8, 73u8, 110u8, 99u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t370
-};
-__t369[1] = {
-let mut __t371: dmi_strmatch = unsafe { core::mem::zeroed() };
-__t371.__slate_bits_0.__set_slot(7u8);
-__t371.substr = [77u8, 105u8, 112u8, 97u8, 100u8, 50u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8, 0u8];
-__t371
-};
-__t369
-};
-__t368
-}, {
-let mut __t372: dmi_system_id = unsafe { core::mem::zeroed() };
-__t372
-}]);
+static video_detect_dmi_table: __SlateAlign16<[dmi_system_id; 91]> = __SlateAlign16(
+    [
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t0: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t0[0] = {
+                    let mut __t1: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t1.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t1.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t1
+                };
+                __t0[1] = {
+                    let mut __t2: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t2.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t2.substr = *b"KAV80\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t2
+                };
+                __t0
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t3: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t3[0] = {
+                    let mut __t4: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t4.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t4.substr = *b"ASUSTeK Computer Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t4
+                };
+                __t3[1] = {
+                    let mut __t5: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t5.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t5.substr = *b"UL30VT\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t5
+                };
+                __t3
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t6: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t6[0] = {
+                    let mut __t7: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t7.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t7.substr = *b"ASUSTeK Computer Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t7
+                };
+                __t6[1] = {
+                    let mut __t8: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t8.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t8.substr = *b"UL30A\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t8
+                };
+                __t6
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t9: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t9[0] = {
+                    let mut __t10: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t10.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t10.substr = *b"ASUSTeK COMPUTER INC.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t10
+                };
+                __t9[1] = {
+                    let mut __t11: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t11.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t11.substr = *b"X55U\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t11
+                };
+                __t9
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t12: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t12[0] = {
+                    let mut __t13: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t13.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t13.substr = *b"ASUSTeK COMPUTER INC.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t13
+                };
+                __t12[1] = {
+                    let mut __t14: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t14.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t14.substr = *b"X101CH\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t14
+                };
+                __t12
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t15: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t15[0] = {
+                    let mut __t16: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t16.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t16.substr = *b"ASUSTeK COMPUTER INC.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t16
+                };
+                __t15[1] = {
+                    let mut __t17: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t17.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t17.substr = *b"X401U\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t17
+                };
+                __t15
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t18: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t18[0] = {
+                    let mut __t19: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t19.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t19.substr = *b"ASUSTeK COMPUTER INC.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t19
+                };
+                __t18[1] = {
+                    let mut __t20: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t20.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t20.substr = *b"X501U\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t20
+                };
+                __t18
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t21: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t21[0] = {
+                    let mut __t22: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t22.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t22.substr = *b"ASUSTeK COMPUTER INC.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t22
+                };
+                __t21[1] = {
+                    let mut __t23: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t23.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t23.substr = *b"1015CX\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t23
+                };
+                __t21
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t24: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t24[0] = {
+                    let mut __t25: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t25.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t25.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t25
+                };
+                __t24[1] = {
+                    let mut __t26: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t26.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t26.substr = *b"N150/N210/N220\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t26
+                };
+                __t24[2] = {
+                    let mut __t27: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t27.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t27.substr = *b"N150/N210/N220\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t27
+                };
+                __t24
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t28: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t28[0] = {
+                    let mut __t29: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t29.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t29.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t29
+                };
+                __t28[1] = {
+                    let mut __t30: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t30.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t30.substr = *b"NF110/NF210/NF310\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t30
+                };
+                __t28[2] = {
+                    let mut __t31: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t31.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t31.substr = *b"NF110/NF210/NF310\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t31
+                };
+                __t28
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t32: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t32[0] = {
+                    let mut __t33: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t33.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t33.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t33
+                };
+                __t32[1] = {
+                    let mut __t34: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t34.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t34.substr = *b"NC210/NC110\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t34
+                };
+                __t32[2] = {
+                    let mut __t35: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t35.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t35.substr = *b"NC210/NC110\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t35
+                };
+                __t32
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t36: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t36[0] = {
+                    let mut __t37: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t37.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t37.substr = *b"Sony Corporation\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t37
+                };
+                __t36[1] = {
+                    let mut __t38: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t38.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t38.substr = *b"PCG-FRV35\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t38
+                };
+                __t36
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t39: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t39[0] = {
+                    let mut __t40: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t40.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t40.substr = *b"Matsushita Electric Industrial\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t40
+                };
+                __t39[1] = {
+                    let mut __t41: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t41.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t41.substr = *b"CF-18\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t41
+                };
+                __t39
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t42: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t42[0] = {
+                    let mut __t43: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t43.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t43.substr = *b"TOSHIBA\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t43
+                };
+                __t42[1] = {
+                    let mut __t44: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t44.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t44.substr = *b"PORTEGE R500\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t44
+                };
+                __t42
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t45: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t45[0] = {
+                    let mut __t46: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t46.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t46.substr = *b"TOSHIBA\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t46
+                };
+                __t45[1] = {
+                    let mut __t47: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t47.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t47.substr = *b"PORTEGE R600\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t47
+                };
+                __t45
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_portege_r100),
+            matches: [
+                {
+                    let mut __t48: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t48.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t48.substr = *b"TOSHIBA\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t48
+                },
+                {
+                    let mut __t49: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t49.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t49.substr = *b"Portable PC\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t49
+                },
+                {
+                    let mut __t50: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t50.__slate_bits_0.__set_slot(DMI_PRODUCT_VERSION as u8);
+                    __t50.substr = *b"Version 1.0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t50
+                },
+                {
+                    let mut __t51: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t51.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t51.substr = *b"Portable PC\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t51
+                },
+            ],
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t52: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t52[0] = {
+                    let mut __t53: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t53.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t53.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t53
+                };
+                __t52[1] = {
+                    let mut __t54: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t54.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t54.substr = *b"iMac14,1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t54
+                };
+                __t52
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t55: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t55[0] = {
+                    let mut __t56: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t56.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t56.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t56
+                };
+                __t55[1] = {
+                    let mut __t57: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t57.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t57.substr = *b"iMac14,2\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t57
+                };
+                __t55
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t58: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t58[0] = {
+                    let mut __t59: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t59.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t59.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t59
+                };
+                __t58[1] = {
+                    let mut __t60: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t60.__slate_bits_0.__set_slot(DMI_PRODUCT_VERSION as u8);
+                    __t60.substr = *b"ThinkPad T420\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t60
+                };
+                __t58
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t61: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t61[0] = {
+                    let mut __t62: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t62.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t62.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t62
+                };
+                __t61[1] = {
+                    let mut __t63: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t63.__slate_bits_0.__set_slot(DMI_PRODUCT_VERSION as u8);
+                    __t63.substr = *b"ThinkPad T520\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t63
+                };
+                __t61
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t64: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t64[0] = {
+                    let mut __t65: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t65.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t65.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t65
+                };
+                __t64[1] = {
+                    let mut __t66: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t66.__slate_bits_0.__set_slot(DMI_PRODUCT_VERSION as u8);
+                    __t66.substr = *b"ThinkPad X201s\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t66
+                };
+                __t64
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t67: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t67[0] = {
+                    let mut __t68: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t68.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t68.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t68
+                };
+                __t67[1] = {
+                    let mut __t69: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t69.__slate_bits_0.__set_slot(DMI_PRODUCT_VERSION as u8);
+                    __t69.substr = *b"ThinkPad X201T\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t69
+                };
+                __t67
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t70: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t70[0] = {
+                    let mut __t71: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t71.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t71.substr = *b"Hewlett-Packard\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t71
+                };
+                __t70[1] = {
+                    let mut __t72: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t72.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t72.substr = *b"HP ENVY 15 Notebook PC\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t72
+                };
+                __t70
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t73: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t73[0] = {
+                    let mut __t74: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t74.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t74.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t74
+                };
+                __t73[1] = {
+                    let mut __t75: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t75.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t75.substr = *b"870Z5E/880Z5E/680Z5E\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t75
+                };
+                __t73
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t76: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t76[0] = {
+                    let mut __t77: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t77.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t77.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t77
+                };
+                __t76[1] = {
+                    let mut __t78: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t78.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t78.substr = *b"370R4E/370R4V/370R5E/3570RE/370R5V\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t78
+                };
+                __t76
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t79: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t79[0] = {
+                    let mut __t80: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t80.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t80.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t80
+                };
+                __t79[1] = {
+                    let mut __t81: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t81.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t81.substr = *b"3570R/370R/470R/450R/510R/4450RV\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t81
+                };
+                __t79
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t82: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t82[0] = {
+                    let mut __t83: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t83.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t83.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t83
+                };
+                __t82[1] = {
+                    let mut __t84: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t84.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t84.substr = *b"670Z5E\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t84
+                };
+                __t82
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t85: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t85[0] = {
+                    let mut __t86: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t86.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t86.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t86
+                };
+                __t85[1] = {
+                    let mut __t87: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t87.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t87.substr = *b"730U3E/740U3E\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t87
+                };
+                __t85
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t88: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t88[0] = {
+                    let mut __t89: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t89.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t89.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t89
+                };
+                __t88[1] = {
+                    let mut __t90: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t90.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t90.substr = *b"900X3C/900X3D/900X3E/900X4C/900X4D\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t90
+                };
+                __t88
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t91: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t91[0] = {
+                    let mut __t92: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t92.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t92.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t92
+                };
+                __t91[1] = {
+                    let mut __t93: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t93.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t93.substr = *b"XPS L421X\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t93
+                };
+                __t91
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t94: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t94[0] = {
+                    let mut __t95: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t95.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t95.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t95
+                };
+                __t94[1] = {
+                    let mut __t96: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t96.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t96.substr = *b"XPS L521X\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t96
+                };
+                __t94
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t97: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t97[0] = {
+                    let mut __t98: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t98.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t98.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t98
+                };
+                __t97[1] = {
+                    let mut __t99: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t99.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t99.substr = *b"530U4E/540U4E\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t99
+                };
+                __t97
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_video),
+            matches: {
+                let mut __t100: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t100[0] = {
+                    let mut __t101: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t101.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t101.substr = *b"Hewlett-Packard\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t101
+                };
+                __t100[1] = {
+                    let mut __t102: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t102.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t102.substr = *b"HP 635 Notebook PC\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t102
+                };
+                __t100
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t103: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t103[0] = {
+                    let mut __t104: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t104.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t104.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t104
+                };
+                __t103[1] = {
+                    let mut __t105: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t105.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t105.substr = *b"Lenovo IdeaPad S405\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t105
+                };
+                __t103
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t106: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t106[0] = {
+                    let mut __t107: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t107.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t107.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t107
+                };
+                __t106[1] = {
+                    let mut __t108: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t108.__slate_bits_0.__set_slot(DMI_PRODUCT_VERSION as u8);
+                    __t108.substr = *b"IdeaPad Z470\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t108
+                };
+                __t106
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t109: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t109[0] = {
+                    let mut __t110: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t110.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t110.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t110
+                };
+                __t109[1] = {
+                    let mut __t111: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t111.__slate_bits_0.__set_slot(DMI_PRODUCT_VERSION as u8);
+                    __t111.substr = *b"Ideapad Z570\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t111
+                };
+                __t109
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t112: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t112[0] = {
+                    let mut __t113: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t113.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t113.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t113
+                };
+                __t112[1] = {
+                    let mut __t114: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t114.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t114.substr = *b"81FS\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t114
+                };
+                __t112
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t115: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t115[0] = {
+                    let mut __t116: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t116.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t116.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t116
+                };
+                __t115[1] = {
+                    let mut __t117: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t117.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t117.substr = *b"82BK\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t117
+                };
+                __t115
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t118: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t118[0] = {
+                    let mut __t119: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t119.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t119.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t119
+                };
+                __t118[1] = {
+                    let mut __t120: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t120.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t120.substr = *b"82UX\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t120
+                };
+                __t118
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t121: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t121[0] = {
+                    let mut __t122: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t122.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t122.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t122
+                };
+                __t121[1] = {
+                    let mut __t123: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t123.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t123.substr = *b"3371\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t123
+                };
+                __t121
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t124: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t124[0] = {
+                    let mut __t125: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t125.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t125.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t125
+                };
+                __t124[1] = {
+                    let mut __t126: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t126.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t126.substr = *b"iMac11,3\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t126
+                };
+                __t124
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t127: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t127[0] = {
+                    let mut __t128: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t128.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t128.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t128
+                };
+                __t127[1] = {
+                    let mut __t129: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t129.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t129.substr = *b"iMac12,1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t129
+                };
+                __t127
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t130: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t130[0] = {
+                    let mut __t131: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t131.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t131.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t131
+                };
+                __t130[1] = {
+                    let mut __t132: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t132.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t132.substr = *b"iMac12,2\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t132
+                };
+                __t130
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t133: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t133[0] = {
+                    let mut __t134: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t134.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t134.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t134
+                };
+                __t133[1] = {
+                    let mut __t135: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t135.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t135.substr = *b"MacBookAir7,2\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t135
+                };
+                __t133
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t136: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t136[0] = {
+                    let mut __t137: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t137.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t137.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t137
+                };
+                __t136[1] = {
+                    let mut __t138: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t138.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t138.substr = *b"MacBookAir9,1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t138
+                };
+                __t136
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t139: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t139[0] = {
+                    let mut __t140: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t140.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t140.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t140
+                };
+                __t139[1] = {
+                    let mut __t141: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t141.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t141.substr = *b"MacBookPro9,2\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t141
+                };
+                __t139
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t142: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t142[0] = {
+                    let mut __t143: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t143.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t143.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t143
+                };
+                __t142[1] = {
+                    let mut __t144: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t144.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t144.substr = *b"MacBookPro11,2\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t144
+                };
+                __t142
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t145: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t145[0] = {
+                    let mut __t146: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t146.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t146.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t146
+                };
+                __t145[1] = {
+                    let mut __t147: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t147.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t147.substr = *b"MacBookPro12,1\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t147
+                };
+                __t145
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t148: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t148[0] = {
+                    let mut __t149: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t149.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t149.substr = *b"Apple Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t149
+                };
+                __t148[1] = {
+                    let mut __t150: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t150.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t150.substr = *b"MacBookPro16,2\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t150
+                };
+                __t148
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t151: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t151[0] = {
+                    let mut __t152: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t152.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t152.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t152
+                };
+                __t151[1] = {
+                    let mut __t153: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t153.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t153.substr = *b"Inspiron N4010\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t153
+                };
+                __t151
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t154: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t154[0] = {
+                    let mut __t155: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t155.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t155.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t155
+                };
+                __t154[1] = {
+                    let mut __t156: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t156.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t156.substr = *b"Vostro V131\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t156
+                };
+                __t154
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t157: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t157[0] = {
+                    let mut __t158: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t158.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t158.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t158
+                };
+                __t157[1] = {
+                    let mut __t159: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t159.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t159.substr = *b"Dell System XPS L702X\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t159
+                };
+                __t157
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t160: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t160[0] = {
+                    let mut __t161: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t161.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t161.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t161
+                };
+                __t160[1] = {
+                    let mut __t162: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t162.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t162.substr = *b"Precision 7510\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t162
+                };
+                __t160
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t163: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t163[0] = {
+                    let mut __t164: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t164.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t164.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t164
+                };
+                __t163[1] = {
+                    let mut __t165: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t165.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t165.substr = *b"Studio 1569\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t165
+                };
+                __t163
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t166: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t166[0] = {
+                    let mut __t167: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t167.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t167.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t167
+                };
+                __t166[1] = {
+                    let mut __t168: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t168.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t168.substr = *b"Aspire 3830TG\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t168
+                };
+                __t166
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t169: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t169[0] = {
+                    let mut __t170: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t170.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t170.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t170
+                };
+                __t169[1] = {
+                    let mut __t171: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t171.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t171.substr = *b"Aspire 4810T\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t171
+                };
+                __t169
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t172: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t172[0] = {
+                    let mut __t173: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t173.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t173.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t173
+                };
+                __t172[1] = {
+                    let mut __t174: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t174.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t174.substr = *b"Aspire 5738\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t174
+                };
+                __t172[2] = {
+                    let mut __t175: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t175.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t175.substr = *b"JV50\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t175
+                };
+                __t172
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t176: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t176[0] = {
+                    let mut __t177: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t177.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t177.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t177
+                };
+                __t176[1] = {
+                    let mut __t178: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t178.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t178.substr = *b"Aspire 5741\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t178
+                };
+                __t176
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t179: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t179[0] = {
+                    let mut __t180: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t180.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t180.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t180
+                };
+                __t179[1] = {
+                    let mut __t181: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t181.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t181.substr = *b"Aspire 5750\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t181
+                };
+                __t179
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t182: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t182[0] = {
+                    let mut __t183: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t183.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t183.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t183
+                };
+                __t182[1] = {
+                    let mut __t184: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t184.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t184.substr = *b"Extensa 5235\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t184
+                };
+                __t182
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t185: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t185[0] = {
+                    let mut __t186: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t186.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t186.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t186
+                };
+                __t185[1] = {
+                    let mut __t187: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t187.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t187.substr = *b"TravelMate 4750\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t187
+                };
+                __t185
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t188: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t188[0] = {
+                    let mut __t189: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t189.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t189.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t189
+                };
+                __t188[1] = {
+                    let mut __t190: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t190.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t190.substr = *b"TravelMate 5735Z\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t190
+                };
+                __t188[2] = {
+                    let mut __t191: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t191.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t191.substr = *b"BA51_MV\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t191
+                };
+                __t188
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t192: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t192[0] = {
+                    let mut __t193: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t193.__slate_bits_0.__set_slot(DMI_BOARD_VENDOR as u8);
+                    __t193.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t193
+                };
+                __t192[1] = {
+                    let mut __t194: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t194.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t194.substr = *b"TravelMate 5760\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t194
+                };
+                __t192
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t195: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t195[0] = {
+                    let mut __t196: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t196.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t196.substr = *b"ASUSTeK COMPUTER INC.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t196
+                };
+                __t195[1] = {
+                    let mut __t197: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t197.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t197.substr = *b"GA401\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t197
+                };
+                __t195
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t198: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t198[0] = {
+                    let mut __t199: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t199.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t199.substr = *b"ASUSTeK COMPUTER INC.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t199
+                };
+                __t198[1] = {
+                    let mut __t200: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t200.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t200.substr = *b"GA502\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t200
+                };
+                __t198
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t201: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t201[0] = {
+                    let mut __t202: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t202.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t202.substr = *b"ASUSTeK COMPUTER INC.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t202
+                };
+                __t201[1] = {
+                    let mut __t203: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t203.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t203.substr = *b"GA503\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t203
+                };
+                __t201
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t204: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t204[0] = {
+                    let mut __t205: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t205.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t205.substr = *b"ASUSTeK Computer Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t205
+                };
+                __t204[1] = {
+                    let mut __t206: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t206.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t206.substr = *b"U46E\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t206
+                };
+                __t204
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t207: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t207[0] = {
+                    let mut __t208: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t208.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t208.substr = *b"ASUSTeK COMPUTER INC.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t208
+                };
+                __t207[1] = {
+                    let mut __t209: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t209.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t209.substr = *b"UX303UB\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t209
+                };
+                __t207
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t210: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t210[0] = {
+                    let mut __t211: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t211.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t211.substr = *b"Hewlett-Packard\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t211
+                };
+                __t210[1] = {
+                    let mut __t212: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t212.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t212.substr = *b"HP EliteBook 8460p\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t212
+                };
+                __t210
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t213: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t213[0] = {
+                    let mut __t214: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t214.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t214.substr = *b"Hewlett-Packard\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t214
+                };
+                __t213[1] = {
+                    let mut __t215: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t215.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t215.substr = *b"HP Pavilion g6 Notebook PC\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t215
+                };
+                __t213[2] = {
+                    let mut __t216: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t216.__slate_bits_0.__set_slot(DMI_PRODUCT_SKU as u8);
+                    __t216.substr = *b"B4U19UA\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t216
+                };
+                __t213
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t217: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t217[0] = {
+                    let mut __t218: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t218.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t218.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t218
+                };
+                __t217[1] = {
+                    let mut __t219: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t219.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t219.substr = *b"N150P\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t219
+                };
+                __t217[2] = {
+                    let mut __t220: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t220.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t220.substr = *b"N150P\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t220
+                };
+                __t217
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t221: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t221[0] = {
+                    let mut __t222: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t222.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t222.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t222
+                };
+                __t221[1] = {
+                    let mut __t223: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t223.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t223.substr = *b"N145P/N250P/N260P\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t223
+                };
+                __t221[2] = {
+                    let mut __t224: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t224.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t224.substr = *b"N145P/N250P/N260P\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t224
+                };
+                __t221
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t225: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t225[0] = {
+                    let mut __t226: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t226.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t226.substr = *b"SAMSUNG ELECTRONICS CO., LTD.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t226
+                };
+                __t225[1] = {
+                    let mut __t227: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t227.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t227.substr = *b"N250P\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t227
+                };
+                __t225[2] = {
+                    let mut __t228: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t228.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t228.substr = *b"N250P\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t228
+                };
+                __t225
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t229: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t229[0] = {
+                    let mut __t230: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t230.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t230.substr = *b"Sony Corporation\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t230
+                };
+                __t229[1] = {
+                    let mut __t231: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t231.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t231.substr = *b"VPCEH3U1E\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t231
+                };
+                __t229
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t232: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t232[0] = {
+                    let mut __t233: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t233.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t233.substr = *b"Sony Corporation\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t233
+                };
+                __t232[1] = {
+                    let mut __t234: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t234.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t234.substr = *b"VPCY11S1E\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t234
+                };
+                __t232
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t235: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t235[0] = {
+                    let mut __t236: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t236.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t236.substr = *b"TOSHIBA\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t236
+                };
+                __t235[1] = {
+                    let mut __t237: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t237.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t237.substr = *b"PORTEGE R700\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t237
+                };
+                __t235
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t238: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t238[0] = {
+                    let mut __t239: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t239.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t239.substr = *b"TOSHIBA\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t239
+                };
+                __t238[1] = {
+                    let mut __t240: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t240.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t240.substr = *b"R830\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t240
+                };
+                __t238
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t241: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t241[0] = {
+                    let mut __t242: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t242.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t242.substr = *b"TOSHIBA\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t242
+                };
+                __t241[1] = {
+                    let mut __t243: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t243.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t243.substr = *b"Z830\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t243
+                };
+                __t241
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t244: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t244[0] = {
+                    let mut __t245: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t245.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t245.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t245
+                };
+                __t244[1] = {
+                    let mut __t246: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t246.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t246.substr = *b"OptiPlex 5480 AIO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t246
+                };
+                __t244
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t247: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t247[0] = {
+                    let mut __t248: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t248.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t248.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t248
+                };
+                __t247[1] = {
+                    let mut __t249: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t249.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t249.substr = *b"OptiPlex 7760 AIO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t249
+                };
+                __t247
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t250: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t250[0] = {
+                    let mut __t251: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t251.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t251.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t251
+                };
+                __t250[1] = {
+                    let mut __t252: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t252.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t252.substr = *b"OptiPlex 7770 AIO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t252
+                };
+                __t250
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t253: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t253[0] = {
+                    let mut __t254: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t254.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t254.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t254
+                };
+                __t253[1] = {
+                    let mut __t255: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t255.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t255.substr = *b"Dell G15 5515\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t255
+                };
+                __t253
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t256: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t256[0] = {
+                    let mut __t257: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t257.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t257.substr = *b"Dell Inc.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t257
+                };
+                __t256[1] = {
+                    let mut __t258: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t258.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t258.substr = *b"Vostro 15 3535\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t258
+                };
+                __t256
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t259: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t259[0] = {
+                    let mut __t260: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t260.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t260.substr = *b"LENOVO\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t260
+                };
+                __t259[1] = {
+                    let mut __t261: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t261.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t261.substr = *b"82K8\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t261
+                };
+                __t259
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t262: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t262[0] = {
+                    let mut __t263: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t263.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t263.substr = *b"HP\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t263
+                };
+                __t262[1] = {
+                    let mut __t264: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t264.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t264.substr = *b"OMEN by HP Gaming Laptop 16-n0xxx\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t264
+                };
+                __t262
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_native),
+            matches: {
+                let mut __t265: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t265[0] = {
+                    let mut __t266: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t266.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t266.substr = *b"Acer\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t266
+                };
+                __t265[1] = {
+                    let mut __t267: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t267.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t267.substr = *b"Nitro AN515-46\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t267
+                };
+                __t265
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t268: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t268[0] = {
+                    let mut __t269: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t269.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t269.__slate_bits_0.__set_exact_match(1u8);
+                    __t269.substr = *b"Intel Corporation\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t269
+                };
+                __t268[1] = {
+                    let mut __t270: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t270.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t270.__slate_bits_0.__set_exact_match(1u8);
+                    __t270.substr = *b"CHERRYVIEW D1 PLATFORM\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t270
+                };
+                __t268[2] = {
+                    let mut __t271: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t271.__slate_bits_0.__set_slot(DMI_PRODUCT_VERSION as u8);
+                    __t271.__slate_bits_0.__set_exact_match(1u8);
+                    __t271.substr = *b"YETI-11\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t271
+                };
+                __t268
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: [
+                {
+                    let mut __t272: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t272.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t272.substr = *b"Intel Corp.\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t272
+                },
+                {
+                    let mut __t273: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t273.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t273.substr = *b"VALLEYVIEW C0 PLATFORM\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t273
+                },
+                {
+                    let mut __t274: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t274.__slate_bits_0.__set_slot(DMI_BOARD_NAME as u8);
+                    __t274.substr = *b"BYT-T FFD8\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t274
+                },
+                {
+                    let mut __t275: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t275.__slate_bits_0.__set_slot(DMI_BIOS_VERSION as u8);
+                    __t275.substr = *b"BLADE_21\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t275
+                },
+            ],
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t276: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t276[0] = {
+                    let mut __t277: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t277.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t277.substr = *b"Intel Corporation\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t277
+                };
+                __t276[1] = {
+                    let mut __t278: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t278.__slate_bits_0.__set_slot(DMI_PRODUCT_VERSION as u8);
+                    __t278.substr = *b"Blade3-10A-001\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t278
+                };
+                __t276
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        dmi_system_id {
+            callback: Some(video_detect_force_vendor),
+            matches: {
+                let mut __t279: [dmi_strmatch; 4] = unsafe { core::mem::zeroed() };
+                __t279[0] = {
+                    let mut __t280: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t280.__slate_bits_0.__set_slot(DMI_SYS_VENDOR as u8);
+                    __t280.substr = *b"Xiaomi Inc\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t280
+                };
+                __t279[1] = {
+                    let mut __t281: dmi_strmatch = unsafe { core::mem::zeroed() };
+                    __t281.__slate_bits_0.__set_slot(DMI_PRODUCT_NAME as u8);
+                    __t281.substr = *b"Mipad2\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0\0";
+                    __t281
+                };
+                __t279
+            },
+            ..unsafe { core::mem::zeroed() }
+        },
+        {
+            let mut __t282: dmi_system_id = unsafe { core::mem::zeroed() };
+            __t282
+        },
+    ],
+);
 
 fn google_cros_ec_present() -> bool {
-(unsafe { acpi_dev_found(c"GOOG0004".as_ptr() as *const u8) }) || unsafe { acpi_dev_found(c"GOOG000C".as_ptr() as *const u8) }
+    unsafe {
+        acpi_dev_found(c"GOOG0004".as_ptr() as *const u8)
+            || acpi_dev_found(c"GOOG000C".as_ptr() as *const u8)
+    }
 }
 
 /// Windows 8 and newer no longer use the ACPI video interface, so it often
 /// does not work. So on win8+ systems prefer native brightness control.
 /// Chromebooks should always prefer native backlight control.
 fn prefer_native_over_acpi_video() -> bool {
-(unsafe { acpi_osi_is_win8() }) || google_cros_ec_present()
+    (unsafe { acpi_osi_is_win8() }) || google_cros_ec_present()
 }
 
 /// Determine which type of backlight interface to use on this system,
 /// First check cmdline, then dmi quirks, then do autodetect.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.video_detect.__acpi_video_get_backlight_type")]
-extern "C" fn __acpi_video_get_backlight_type(native: bool, auto_detect: *mut bool) -> i32 {
-// Parse cmdline, dmi and acpi only once
-unsafe { mutex_lock(core::ptr::addr_of_mut!(init_mutex)) };
-if !unsafe { init_done } {
-acpi_video_parse_cmdline();
-unsafe { dmi_check_system(core::ptr::addr_of!(video_detect_dmi_table.0) as *const dmi_system_id) };
-unsafe { acpi_walk_namespace(6u32, ACPI_TO_POINTER!(18446744073709551615u64), 4294967295u32, Some(find_video), None, core::ptr::addr_of_mut!(video_caps) as *mut (), core::ptr::null_mut::<*mut ()>()) };
-unsafe {
-nvidia_wmi_ec_present = nvidia_wmi_ec_supported();
-}
-unsafe {
-apple_gmux_present__1007 = apple_gmux_detect(core::ptr::null_mut::<pnp_dev>(), core::ptr::null_mut::<bool>());
-}
-unsafe {
-dell_uart_present = acpi_dev_present(c"DELL0501".as_ptr() as *const u8, core::ptr::null::<u8>(), 1i32.wrapping_neg() as i64);
-}
-unsafe {
-init_done = true;
-}
-}
-if native {
-unsafe {
-native_available = true;
-}
-}
-unsafe { mutex_unlock(core::ptr::addr_of_mut!(init_mutex)) };
-if !auto_detect.is_null() {
-unsafe {
-*auto_detect = false;
-}
-}
-// The below heuristics / detection steps are in order of descending
-// presedence. The commandline takes presedence over anything else.
-if ((unsafe { acpi_backlight_cmdline }) as i32) != -1 {
-return unsafe { acpi_backlight_cmdline };
-}
-// DMI quirks override any autodetection.
-if ((unsafe { acpi_backlight_dmi }) as i32) != -1 {
-return unsafe { acpi_backlight_dmi };
-}
-if !auto_detect.is_null() {
-unsafe {
-*auto_detect = true;
-}
-}
-// Special cases such as nvidia_wmi_ec and apple gmux.
-if unsafe { nvidia_wmi_ec_present } {
-return 4;
-}
-if unsafe { apple_gmux_present__1007 } {
-return 5;
-}
-if unsafe { dell_uart_present } {
-return 6;
-}
-// Use ACPI video if available, except when native should be preferred.
-let __v0: bool = if (unsafe { video_caps }) & 8 != 0 {
-let __v1: bool = (unsafe { native_available }) && prefer_native_over_acpi_video();
-!__v1
-} else {
-false
-};
-if __v0 {
-return 1;
-}
-// Use native if available
-if unsafe { native_available } {
-return 3;
-}
-// The vendor specific BIOS interfaces are only necessary for
-// laptops from before ~2008.
-//
-// For laptops from ~2008 till ~2023 this point is never reached
-// because on those (video_caps & ACPI_VIDEO_BACKLIGHT) above is true.
-//
-// Laptops from after ~2023 no longer support ACPI_VIDEO_BACKLIGHT,
-// if this point is reached on those, this likely means that
-// the GPU kms driver which sets native_available has not loaded yet.
-//
-// Returning acpi_backlight_vendor in this case is known to sometimes
-// cause a non working vendor specific /sys/class/backlight device to
-// get registered.
-//
-// Return acpi_backlight_none on laptops with ACPI tables written
-// for Windows 8 (laptops from after ~2012) to avoid this problem.
-if unsafe { acpi_osi_is_win8() } {
-return 0;
-}
-// No ACPI video/native (old hw), use vendor specific fw methods.
-2
+extern "C" fn __acpi_video_get_backlight_type(
+    native: bool,
+    auto_detect: *mut bool,
+) -> i32 {
+    // Parse cmdline, dmi and acpi only once
+    unsafe { mutex_lock(core::ptr::addr_of_mut!(init_mutex)) };
+    if !unsafe { init_done } {
+        acpi_video_parse_cmdline();
+        unsafe {
+            dmi_check_system(
+                core::ptr::addr_of!(video_detect_dmi_table.0) as *const dmi_system_id,
+            )
+        };
+        unsafe {
+            acpi_walk_namespace(
+                ACPI_TYPE_DEVICE as u32,
+                ACPI_TO_POINTER!(!(0i32 as u64)),
+                ACPI_UINT32_MAX,
+                Some(find_video),
+                None,
+                core::ptr::addr_of_mut!(video_caps) as *mut (),
+                core::ptr::null_mut::<*mut ()>(),
+            )
+        };
+        unsafe {
+            nvidia_wmi_ec_present = nvidia_wmi_ec_supported();
+            apple_gmux_present__1007 = apple_gmux_detect(None, None);
+            dell_uart_present = acpi_dev_present(
+                c"DELL0501".as_ptr() as *const u8,
+                core::ptr::null::<u8>(),
+                -1i64,
+            );
+            init_done = true;
+        }
+    }
+    if native {
+        unsafe {
+            native_available = true;
+        }
+    }
+    unsafe { mutex_unlock(core::ptr::addr_of_mut!(init_mutex)) };
+    if !::slate_support::opaque_is_null(auto_detect) {
+        unsafe {
+            *auto_detect = false;
+        }
+    }
+    // The below heuristics / detection steps are in order of descending
+    // presedence. The commandline takes presedence over anything else.
+    if (unsafe { acpi_backlight_cmdline }) != acpi_backlight_undef {
+        return unsafe { acpi_backlight_cmdline };
+    }
+    // DMI quirks override any autodetection.
+    if (unsafe { acpi_backlight_dmi }) != acpi_backlight_undef {
+        return unsafe { acpi_backlight_dmi };
+    }
+    if !::slate_support::opaque_is_null(auto_detect) {
+        unsafe {
+            *auto_detect = true;
+        }
+    }
+    // Special cases such as nvidia_wmi_ec and apple gmux.
+    if unsafe { nvidia_wmi_ec_present } {
+        return acpi_backlight_nvidia_wmi_ec;
+    }
+    if unsafe { apple_gmux_present__1007 } {
+        return acpi_backlight_apple_gmux;
+    }
+    if unsafe { dell_uart_present } {
+        return acpi_backlight_dell_uart;
+    }
+    // Use ACPI video if available, except when native should be preferred.
+    if (unsafe { video_caps }) & (ACPI_VIDEO_BACKLIGHT as i64) != 0
+        && !((unsafe { native_available }) && prefer_native_over_acpi_video()) {
+        return acpi_backlight_video;
+    }
+    // Use native if available
+    if unsafe { native_available } {
+        return acpi_backlight_native;
+    }
+    // The vendor specific BIOS interfaces are only necessary for
+    // laptops from before ~2008.
+    //
+    // For laptops from ~2008 till ~2023 this point is never reached
+    // because on those (video_caps & ACPI_VIDEO_BACKLIGHT) above is true.
+    //
+    // Laptops from after ~2023 no longer support ACPI_VIDEO_BACKLIGHT,
+    // if this point is reached on those, this likely means that
+    // the GPU kms driver which sets native_available has not loaded yet.
+    //
+    // Returning acpi_backlight_vendor in this case is known to sometimes
+    // cause a non working vendor specific /sys/class/backlight device to
+    // get registered.
+    //
+    // Return acpi_backlight_none on laptops with ACPI tables written
+    // for Windows 8 (laptops from after ~2012) to avoid this problem.
+    if unsafe { acpi_osi_is_win8() } {
+        return acpi_backlight_none;
+    }
+    // No ACPI video/native (old hw), use vendor specific fw methods.
+    acpi_backlight_vendor
 }
 
-static mut init_mutex: mutex = {
-let mut __t0: mutex = unsafe { core::mem::zeroed() };
-__t0.owner = __SlateRecord_types_h_197 { counter: 0i64 };
-__t0.wait_lock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = unsafe { core::mem::zeroed() };
-__t1.val = __SlateRecord_types_h_190 { counter: 0i32 };
-__t1
-} } };
-__t0.first_waiter = core::ptr::null_mut::<mutex_waiter>();
-__t0
+static mut init_mutex: mutex = mutex {
+    owner: __SlateRecord_types_h_195 {
+        counter: 0i64,
+    },
+    wait_lock: raw_spinlock {
+        raw_lock: qspinlock {
+            __slate_anon_0: {
+                let mut __t0: __SlateRecord_qspinlock_types_h_15 = unsafe {
+                    core::mem::zeroed()
+                };
+                __t0.val = __SlateRecord_types_h_188 {
+                    counter: 0i32,
+                };
+                __t0
+            },
+        },
+    },
+    first_waiter: core::ptr::null_mut::<mutex_waiter>(),
+    ..mutex::ZERO
 };
 
 static mut nvidia_wmi_ec_present: bool = unsafe { core::mem::zeroed() };
@@ -11929,4 +11778,8 @@ static mut video_caps: i64 = unsafe { core::mem::zeroed() };
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___acpi_video_get_backlight_type_520: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(bool, *mut bool) -> i32>, *mut ()>(Some(__acpi_video_get_backlight_type)) };
+static mut __UNIQUE_ID_addressable___acpi_video_get_backlight_type_520: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(bool, *mut bool) -> i32>, *mut ()>(
+        Some(__acpi_video_get_backlight_type),
+    )
+};

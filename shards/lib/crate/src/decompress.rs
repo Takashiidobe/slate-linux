@@ -339,8 +339,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -356,14 +354,82 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
+}
+
 unsafe extern "C" {
-    fn bunzip2(arg0: *mut u8, arg1: i64, arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg4: *mut u8, arg5: *mut i64, arg6: Option<unsafe extern "C" fn(*mut u8)>) -> i32;
-    fn unlzma(arg0: *mut u8, arg1: i64, arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg4: *mut u8, arg5: *mut i64, arg6: Option<unsafe extern "C" fn(*mut u8)>) -> i32;
-    fn unxz(arg0: *mut u8, arg1: i64, arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg4: *mut u8, arg5: *mut i64, arg6: Option<unsafe extern "C" fn(*mut u8)>) -> i32;
-    fn gunzip(arg0: *mut u8, arg1: i64, arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg4: *mut u8, arg5: *mut i64, arg6: Option<unsafe extern "C" fn(*mut u8)>) -> i32;
-    fn unlzo(arg0: *mut u8, arg1: i64, arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg4: *mut u8, arg5: *mut i64, arg6: Option<unsafe extern "C" fn(*mut u8)>) -> i32;
-    fn unlz4(arg0: *mut u8, arg1: i64, arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg4: *mut u8, arg5: *mut i64, arg6: Option<unsafe extern "C" fn(*mut u8)>) -> i32;
-    fn unzstd(arg0: *mut u8, arg1: i64, arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, arg4: *mut u8, arg5: *mut i64, arg6: Option<unsafe extern "C" fn(*mut u8)>) -> i32;
+    fn bunzip2(
+        arg0: *mut u8,
+        arg1: i64,
+        arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg4: *mut u8,
+        arg5: *mut i64,
+        arg6: Option<unsafe extern "C" fn(*mut u8)>,
+    ) -> i32;
+    fn unlzma(
+        arg0: *mut u8,
+        arg1: i64,
+        arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg4: *mut u8,
+        arg5: *mut i64,
+        arg6: Option<unsafe extern "C" fn(*mut u8)>,
+    ) -> i32;
+    fn unxz(
+        arg0: *mut u8,
+        arg1: i64,
+        arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg4: *mut u8,
+        arg5: *mut i64,
+        arg6: Option<unsafe extern "C" fn(*mut u8)>,
+    ) -> i32;
+    fn gunzip(
+        arg0: *mut u8,
+        arg1: i64,
+        arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg4: *mut u8,
+        arg5: *mut i64,
+        arg6: Option<unsafe extern "C" fn(*mut u8)>,
+    ) -> i32;
+    fn unlzo(
+        arg0: *mut u8,
+        arg1: i64,
+        arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg4: *mut u8,
+        arg5: *mut i64,
+        arg6: Option<unsafe extern "C" fn(*mut u8)>,
+    ) -> i32;
+    fn unlz4(
+        arg0: *mut u8,
+        arg1: i64,
+        arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg4: *mut u8,
+        arg5: *mut i64,
+        arg6: Option<unsafe extern "C" fn(*mut u8)>,
+    ) -> i32;
+    fn unzstd(
+        arg0: *mut u8,
+        arg1: i64,
+        arg2: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg3: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+        arg4: *mut u8,
+        arg5: *mut i64,
+        arg6: Option<unsafe extern "C" fn(*mut u8)>,
+    ) -> i32;
     fn memcmp(arg0: *const (), arg1: *const (), arg2: u64) -> i32;
     fn _printk(arg0: *const u8, ...) -> i32;
 }
@@ -376,67 +442,109 @@ struct compress_format {
     decompressor: Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 /// sentinel
 #[unsafe(link_section = ".init.rodata")]
-static compressed_formats: __SlateAlign16<[compress_format; 9]> = __SlateAlign16([{
-let mut __t0: compress_format = unsafe { core::mem::zeroed() };
-__t0.magic = [31u8, 139u8];
-__t0.name = (b"gzip\0".as_ptr() as *mut u8) as *const u8;
-__t0.decompressor = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(gunzip as *const ()) };
-__t0
-}, {
-let mut __t1: compress_format = unsafe { core::mem::zeroed() };
-__t1.magic = [31u8, 158u8];
-__t1.name = (b"gzip\0".as_ptr() as *mut u8) as *const u8;
-__t1.decompressor = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(gunzip as *const ()) };
-__t1
-}, {
-let mut __t2: compress_format = unsafe { core::mem::zeroed() };
-__t2.magic = [66u8, 90u8];
-__t2.name = (b"bzip2\0".as_ptr() as *mut u8) as *const u8;
-__t2.decompressor = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(bunzip2 as *const ()) };
-__t2
-}, {
-let mut __t3: compress_format = unsafe { core::mem::zeroed() };
-__t3.magic = [93u8, 0u8];
-__t3.name = (b"lzma\0".as_ptr() as *mut u8) as *const u8;
-__t3.decompressor = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(unlzma as *const ()) };
-__t3
-}, {
-let mut __t4: compress_format = unsafe { core::mem::zeroed() };
-__t4.magic = [253u8, 55u8];
-__t4.name = (b"xz\0".as_ptr() as *mut u8) as *const u8;
-__t4.decompressor = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(unxz as *const ()) };
-__t4
-}, {
-let mut __t5: compress_format = unsafe { core::mem::zeroed() };
-__t5.magic = [137u8, 76u8];
-__t5.name = (b"lzo\0".as_ptr() as *mut u8) as *const u8;
-__t5.decompressor = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(unlzo as *const ()) };
-__t5
-}, {
-let mut __t6: compress_format = unsafe { core::mem::zeroed() };
-__t6.magic = [2u8, 33u8];
-__t6.name = (b"lz4\0".as_ptr() as *mut u8) as *const u8;
-__t6.decompressor = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(unlz4 as *const ()) };
-__t6
-}, {
-let mut __t7: compress_format = unsafe { core::mem::zeroed() };
-__t7.magic = [40u8, 181u8];
-__t7.name = (b"zstd\0".as_ptr() as *mut u8) as *const u8;
-__t7.decompressor = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(unzstd as *const ()) };
-__t7
-}, {
-let mut __t8: compress_format = unsafe { core::mem::zeroed() };
-__t8
-}]);
+static compressed_formats: __SlateAlign16<[compress_format; 9]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: compress_format = unsafe { core::mem::zeroed() };
+            __t0.magic = [0x1fu8, 139u8];
+            __t0.name = c"gzip".as_ptr() as *const u8;
+            __t0.decompressor = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(
+                    gunzip as *const (),
+                )
+            };
+            __t0
+        },
+        {
+            let mut __t1: compress_format = unsafe { core::mem::zeroed() };
+            __t1.magic = [0x1fu8, 158u8];
+            __t1.name = c"gzip".as_ptr() as *const u8;
+            __t1.decompressor = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(
+                    gunzip as *const (),
+                )
+            };
+            __t1
+        },
+        {
+            let mut __t2: compress_format = unsafe { core::mem::zeroed() };
+            __t2.magic = [0x42u8, 0x5au8];
+            __t2.name = c"bzip2".as_ptr() as *const u8;
+            __t2.decompressor = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(
+                    bunzip2 as *const (),
+                )
+            };
+            __t2
+        },
+        {
+            let mut __t3: compress_format = unsafe { core::mem::zeroed() };
+            __t3.magic = [0x5du8, 0x00u8];
+            __t3.name = c"lzma".as_ptr() as *const u8;
+            __t3.decompressor = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(
+                    unlzma as *const (),
+                )
+            };
+            __t3
+        },
+        {
+            let mut __t4: compress_format = unsafe { core::mem::zeroed() };
+            __t4.magic = [253u8, 0x37u8];
+            __t4.name = c"xz".as_ptr() as *const u8;
+            __t4.decompressor = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(
+                    unxz as *const (),
+                )
+            };
+            __t4
+        },
+        {
+            let mut __t5: compress_format = unsafe { core::mem::zeroed() };
+            __t5.magic = [137u8, 0x4cu8];
+            __t5.name = c"lzo".as_ptr() as *const u8;
+            __t5.decompressor = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(
+                    unlzo as *const (),
+                )
+            };
+            __t5
+        },
+        {
+            let mut __t6: compress_format = unsafe { core::mem::zeroed() };
+            __t6.magic = [0x02u8, 0x21u8];
+            __t6.name = c"lz4".as_ptr() as *const u8;
+            __t6.decompressor = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(
+                    unlz4 as *const (),
+                )
+            };
+            __t6
+        },
+        {
+            let mut __t7: compress_format = unsafe { core::mem::zeroed() };
+            __t7.magic = [0x28u8, 181u8];
+            __t7.name = c"zstd".as_ptr() as *const u8;
+            __t7.decompressor = unsafe {
+                core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32>>(
+                    unzstd as *const (),
+                )
+            };
+            __t7
+        },
+        {
+            let mut __t8: compress_format = unsafe { core::mem::zeroed() };
+            __t8
+        },
+    ],
+);
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
@@ -444,33 +552,40 @@ __t8
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn decompress_method(inbuf: *const u8, len: i64, name: *mut *const u8) -> Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32> {
-let mut cf: *const compress_format = unsafe { core::mem::zeroed() };
-if len < 2 {
-if !name.is_null() {
-unsafe {
-*name = core::ptr::null::<u8>();
-}
-}
-return None; // Need at least this much...
-}
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017Compressed data magic: %#.2x %#.2x\n".as_ptr() as *const u8, *inbuf.wrapping_offset(0 as isize) as i32, *inbuf.wrapping_offset(1 as isize) as i32) };
-}
-__v0 = 0;
-cf = unsafe { core::ptr::addr_of!(compressed_formats.0) as *const compress_format };
-while !unsafe { (*cf).name }.is_null() {
-if (unsafe { memcmp(inbuf as *const (), ((*cf).magic.as_ptr() as *const u8) as *const (), 2u64) }) == 0 {
-break;
-}
-let __v2: *const compress_format = cf;
-cf = __v2.wrapping_offset(1 as isize);
-}
-if !name.is_null() {
-unsafe {
-*name = (*cf).name;
-}
-}
-unsafe { (*cf).decompressor }
+extern "C" fn decompress_method(
+    inbuf: *const u8,
+    len: i64,
+    name: *mut *const u8,
+) -> Option<unsafe extern "C" fn(*mut u8, i64, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, Option<unsafe extern "C" fn(*mut (), u64) -> i64>, *mut u8, *mut i64, Option<unsafe extern "C" fn(*mut u8)>) -> i32> {
+    let mut cf: *const compress_format = core::ptr::null();
+    if len < 2 {
+        if !::slate_support::opaque_is_null(name) {
+            unsafe {
+                *name = core::ptr::null::<u8>();
+            }
+        }
+        return None; // Need at least this much...
+    }
+    unsafe {
+        no_printk!(
+            c"\x017Compressed data magic: %#.2x %#.2x\n".as_ptr() as *mut u8,
+            *inbuf.wrapping_offset(0 as isize) as i32,
+            *inbuf.wrapping_offset(1 as isize) as i32
+        );
+    }
+    cf = core::ptr::addr_of!(compressed_formats.0) as *const compress_format;
+    while !::slate_support::opaque_is_null(unsafe { (*cf).name }) {
+        if (unsafe {
+            memcmp(inbuf as *const (), (*cf).magic.as_ptr() as *const (), 2u64)
+        }) == 0 {
+            break;
+        }
+        cf = cf.wrapping_offset(1 as isize);
+    }
+    if !::slate_support::opaque_is_null(name) {
+        unsafe {
+            *name = (*cf).name;
+        }
+    }
+    unsafe { (*cf).decompressor }
 }

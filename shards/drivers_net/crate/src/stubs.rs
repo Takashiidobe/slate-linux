@@ -6815,7 +6815,6 @@ struct nlattr {
     nla_type: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netlink_ext_ack {
@@ -6829,42 +6828,29 @@ struct netlink_ext_ack {
     _msg_buf: [u8; 80],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct nla_policy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nla_policy {
-}
-
+struct kernel_hwtstamp_config {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_hwtstamp_config {
-}
-
+struct phy_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct phy_device {
-}
-
+struct ethtool_eth_phy_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ethtool_eth_phy_stats {
-}
-
+struct ethtool_link_ext_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ethtool_link_ext_stats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct ethtool_phy_stats {
-}
-
+struct ethtool_phy_stats {}
 
 #[unsafe(no_mangle)]
 static mut phylib_stubs: *const phylib_stubs = unsafe { core::mem::zeroed() };
@@ -6878,9 +6864,13 @@ struct phylib_stubs {
     get_link_ext_stats: Option<unsafe extern "C" fn(*mut phy_device, *mut ethtool_link_ext_stats)>,
 }
 
-
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_phylib_stubs_766: *mut () = (unsafe { core::ptr::addr_of_mut!(phylib_stubs) }) as *mut ();
+static mut __UNIQUE_ID_addressable_phylib_stubs_766: *mut () = core::ptr::addr_of_mut!(phylib_stubs)
+    as *mut ();
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_phylib_stubs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym phylib_stubs, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_phylib_stubs: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym phylib_stubs,
+    options(att_syntax),
+);

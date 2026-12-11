@@ -2496,6 +2496,10 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ISO_DATE_HIGH_SIERRA: i32 = 1i32 << 0i32;
+
+const ISO_DATE_LONG_FORM: i32 = 1i32 << 1i32;
+
 unsafe extern "C" {
     fn mktime64(arg0: u32, arg1: u32, arg2: u32, arg3: u32, arg4: u32, arg5: u32) -> i64;
 }
@@ -2511,6 +2515,12 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
+impl timespec64 {
+    const ZERO: Self = Self {
+        tv_sec: 0i64,
+        tv_nsec: 0i64,
+    };
+}
 
 // We have to convert from a MM/DD/YY format to the Unix ctime format.
 // We have to take into account leap years and all of that good stuff.
@@ -2521,73 +2531,147 @@ struct timespec64 {
 // to GMT.  Thus  we should always be correct.
 #[unsafe(no_mangle)]
 extern "C" fn iso_date(p: *mut u8, flags: i32) -> timespec64 {
-let mut year: i32 = 0;
-let mut month: i32 = 0;
-let mut day: i32 = 0;
-let mut hour: i32 = 0;
-let mut minute: i32 = 0;
-let mut second: i32 = 0;
-let mut tz: i32 = 0;
-let mut ts: timespec64 = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(ts) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-if flags & 2i32 != 0 {
-year = ((unsafe { *p.wrapping_offset(0 as isize) }) as i32).wrapping_sub(48).wrapping_mul(1000).wrapping_add(((unsafe { *p.wrapping_offset(1 as isize) }) as i32).wrapping_sub(48).wrapping_mul(100)).wrapping_add(((unsafe { *p.wrapping_offset(2 as isize) }) as i32).wrapping_sub(48).wrapping_mul(10)).wrapping_add(((unsafe { *p.wrapping_offset(3 as isize) }) as i32).wrapping_sub(48)).wrapping_sub(1900);
-month = ((unsafe { *p.wrapping_offset(4 as isize) }) as i32).wrapping_sub(48).wrapping_mul(10).wrapping_add(((unsafe { *p.wrapping_offset(5 as isize) }) as i32).wrapping_sub(48));
-day = ((unsafe { *p.wrapping_offset(6 as isize) }) as i32).wrapping_sub(48).wrapping_mul(10).wrapping_add(((unsafe { *p.wrapping_offset(7 as isize) }) as i32).wrapping_sub(48));
-hour = ((unsafe { *p.wrapping_offset(8 as isize) }) as i32).wrapping_sub(48).wrapping_mul(10).wrapping_add(((unsafe { *p.wrapping_offset(9 as isize) }) as i32).wrapping_sub(48));
-minute = ((unsafe { *p.wrapping_offset(10 as isize) }) as i32).wrapping_sub(48).wrapping_mul(10).wrapping_add(((unsafe { *p.wrapping_offset(11 as isize) }) as i32).wrapping_sub(48));
-second = ((unsafe { *p.wrapping_offset(12 as isize) }) as i32).wrapping_sub(48).wrapping_mul(10).wrapping_add(((unsafe { *p.wrapping_offset(13 as isize) }) as i32).wrapping_sub(48));
-ts.tv_nsec = ((unsafe { *p.wrapping_offset(14 as isize) }) as i32).wrapping_sub(48).wrapping_mul(10).wrapping_add(((unsafe { *p.wrapping_offset(15 as isize) }) as i32).wrapping_sub(48)).wrapping_mul(10000000) as i64;
-tz = (unsafe { *p.wrapping_offset(16 as isize) }) as i32;
-} else {
-year = (unsafe { *p.wrapping_offset(0 as isize) }) as i32;
-month = (unsafe { *p.wrapping_offset(1 as isize) }) as i32;
-day = (unsafe { *p.wrapping_offset(2 as isize) }) as i32;
-hour = (unsafe { *p.wrapping_offset(3 as isize) }) as i32;
-minute = (unsafe { *p.wrapping_offset(4 as isize) }) as i32;
-second = (unsafe { *p.wrapping_offset(5 as isize) }) as i32;
-ts.tv_nsec = 0;
-// High sierra has no time zone
-tz = if flags & 1i32 != 0 { 0 } else { (unsafe { *p.wrapping_offset(6 as isize) }) as i32 };
-}
-if year < 0 {
-ts.tv_sec = 0;
-} else {
-ts.tv_sec = unsafe { mktime64(year.wrapping_add(1900) as u32, month as u32, day as u32, hour as u32, minute as u32, second as u32) };
-// sign extend
-if tz & 128 != 0 {
-tz |= 1i32.wrapping_neg() << 8i32;
-}
-// The timezone offset is unreliable on some disks,
-// so we make a sanity check.  In no case is it ever
-// more than 13 hours from GMT, which is 52*15min.
-// The time is always stored in localtime with the
-// timezone offset being what get added to GMT to
-// get to localtime.  Thus we need to subtract the offset
-// to get to true GMT, which is what we store the time
-// as internally.  On the local system, the user may set
-// their timezone any way they wish, of course, so GMT
-// gets converted back to localtime on the receiving
-// system.
-//
-// NOTE: mkisofs in versions prior to mkisofs-1.10 had
-// the sign wrong on the timezone offset.  This has now
-// been corrected there too, but if you are getting screwy
-// results this may be the explanation.  If enough people
-// complain, a user configuration option could be added
-// to add the timezone offset in with the wrong sign
-// for 'compatibility' with older discs, but I cannot see how
-// it will matter that much.
-//
-// Thanks to kuhlmav@elec.canterbury.ac.nz (Volker Kuhlmann)
-// for pointing out the sign error.
-if 52i32.wrapping_neg() <= tz && tz <= 52 {
-let __v2: i64 = ts.tv_sec;
-ts.tv_sec = __v2.wrapping_sub(tz.wrapping_mul(15).wrapping_mul(60) as i64);
-}
-}
-return ts;
+    let mut year: i32 = 0;
+    let mut month: i32 = 0;
+    let mut day: i32 = 0;
+    let mut hour: i32 = 0;
+    let mut minute: i32 = 0;
+    let mut second: i32 = 0;
+    let mut tz: i32 = 0;
+    let mut ts: timespec64 = timespec64::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(ts) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    if flags & ISO_DATE_LONG_FORM != 0 {
+        year = unsafe {
+            (*p.wrapping_offset(0 as isize) as i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_mul(1000)
+                .wrapping_add(
+                    (*p.wrapping_offset(1 as isize) as i32)
+                        .wrapping_sub(b'0' as i32)
+                        .wrapping_mul(100),
+                )
+                .wrapping_add(
+                    (*p.wrapping_offset(2 as isize) as i32)
+                        .wrapping_sub(b'0' as i32)
+                        .wrapping_mul(10),
+                )
+                .wrapping_add(
+                    (*p.wrapping_offset(3 as isize) as i32).wrapping_sub(b'0' as i32),
+                )
+                .wrapping_sub(1900)
+        };
+        month = unsafe {
+            (*p.wrapping_offset(4 as isize) as i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_mul(10)
+                .wrapping_add(
+                    (*p.wrapping_offset(5 as isize) as i32).wrapping_sub(b'0' as i32),
+                )
+        };
+        day = unsafe {
+            (*p.wrapping_offset(6 as isize) as i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_mul(10)
+                .wrapping_add(
+                    (*p.wrapping_offset(7 as isize) as i32).wrapping_sub(b'0' as i32),
+                )
+        };
+        hour = unsafe {
+            (*p.wrapping_offset(8 as isize) as i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_mul(10)
+                .wrapping_add(
+                    (*p.wrapping_offset(9 as isize) as i32).wrapping_sub(b'0' as i32),
+                )
+        };
+        minute = unsafe {
+            (*p.wrapping_offset(10 as isize) as i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_mul(10)
+                .wrapping_add(
+                    (*p.wrapping_offset(11 as isize) as i32).wrapping_sub(b'0' as i32),
+                )
+        };
+        second = unsafe {
+            (*p.wrapping_offset(12 as isize) as i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_mul(10)
+                .wrapping_add(
+                    (*p.wrapping_offset(13 as isize) as i32).wrapping_sub(b'0' as i32),
+                )
+        };
+        ts.tv_nsec = unsafe {
+            (*p.wrapping_offset(14 as isize) as i32)
+                .wrapping_sub(b'0' as i32)
+                .wrapping_mul(10)
+                .wrapping_add(
+                    (*p.wrapping_offset(15 as isize) as i32).wrapping_sub(b'0' as i32),
+                )
+                .wrapping_mul(10000000) as i64
+        };
+        tz = unsafe { *p.wrapping_offset(16 as isize) as i32 };
+    } else {
+        year = unsafe { *p.wrapping_offset(0 as isize) as i32 };
+        month = unsafe { *p.wrapping_offset(1 as isize) as i32 };
+        day = unsafe { *p.wrapping_offset(2 as isize) as i32 };
+        hour = unsafe { *p.wrapping_offset(3 as isize) as i32 };
+        minute = unsafe { *p.wrapping_offset(4 as isize) as i32 };
+        second = unsafe { *p.wrapping_offset(5 as isize) as i32 };
+        ts.tv_nsec = 0;
+        // High sierra has no time zone
+        tz = if flags & ISO_DATE_HIGH_SIERRA != 0 {
+            0
+        } else {
+            unsafe { *p.wrapping_offset(6 as isize) as i32 }
+        };
+    }
+    if year < 0 {
+        ts.tv_sec = 0;
+    } else {
+        ts.tv_sec = unsafe {
+            mktime64(
+                year.wrapping_add(1900) as u32,
+                month as u32,
+                day as u32,
+                hour as u32,
+                minute as u32,
+                second as u32,
+            )
+        };
+        // sign extend
+        if tz & 0x80 != 0 {
+            tz |= -1i32 << 8i32;
+        }
+        // The timezone offset is unreliable on some disks,
+        // so we make a sanity check.  In no case is it ever
+        // more than 13 hours from GMT, which is 52*15min.
+        // The time is always stored in localtime with the
+        // timezone offset being what get added to GMT to
+        // get to localtime.  Thus we need to subtract the offset
+        // to get to true GMT, which is what we store the time
+        // as internally.  On the local system, the user may set
+        // their timezone any way they wish, of course, so GMT
+        // gets converted back to localtime on the receiving
+        // system.
+        //
+        // NOTE: mkisofs in versions prior to mkisofs-1.10 had
+        // the sign wrong on the timezone offset.  This has now
+        // been corrected there too, but if you are getting screwy
+        // results this may be the explanation.  If enough people
+        // complain, a user configuration option could be added
+        // to add the timezone offset in with the wrong sign
+        // for 'compatibility' with older discs, but I cannot see how
+        // it will matter that much.
+        //
+        // Thanks to kuhlmav@elec.canterbury.ac.nz (Volker Kuhlmann)
+        // for pointing out the sign error.
+        if -52 <= tz && tz <= 52 {
+            ts.tv_sec = ts.tv_sec
+                .wrapping_sub(tz.wrapping_mul(15).wrapping_mul(60) as i64);
+        }
+    }
+    return ts;
 }

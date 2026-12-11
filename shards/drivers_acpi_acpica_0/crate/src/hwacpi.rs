@@ -1760,7 +1760,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Programmer exceptions
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1824,273 +1823,408 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ACPI_BITREG_SCI_ENABLE: i32 = 0x0ei32;
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_EXCEPTION {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
-unsafe { acpi_exception($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_exception(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__112 {
-() => {
-unsafe { acpi_ut_trace(33u32, c"acpi_hw_set_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                33u32,
+                c"acpi_hw_set_mode".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__129 {
-() => {
-unsafe { acpi_ut_trace(119u32, c"acpi_hw_get_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__170 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                119u32,
+                c"acpi_hw_get_mode".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__49 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(48i32 as $type, c"acpi_hw_set_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_SYS_MODE_ACPI: i32 = 0x0001i32;
+
+const ACPI_SYS_MODE_LEGACY: i32 = 0x0002i32;
+
+macro_rules! ACPI_TRACE_EXIT__84 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    98u32,
+                    c"acpi_hw_set_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__113 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(132i32 as $type, c"acpi_hw_get_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param as u64) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__125 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(95i32 as $type, c"acpi_hw_set_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__118 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    95u32,
+                    c"acpi_hw_set_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__341 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(124i32 as $type, c"acpi_hw_get_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param as u64) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__487 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(143i32 as $type, c"acpi_hw_get_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param as u64) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__392 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    141u32,
+                    c"acpi_hw_get_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param as u64,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__689 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(137i32 as $type, c"acpi_hw_get_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param as u64) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__769 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(89i32 as $type, c"acpi_hw_set_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__441 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    143u32,
+                    c"acpi_hw_get_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param as u64,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__792 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(62i32 as $type, c"acpi_hw_set_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__855 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_value_exit(141i32 as $type, c"acpi_hw_get_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param as u64) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__463 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    48u32,
+                    c"acpi_hw_set_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1011 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(98i32 as $type, c"acpi_hw_set_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__506 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    38u32,
+                    c"acpi_hw_set_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1117 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(38i32 as $type, c"acpi_hw_set_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__528 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    124u32,
+                    c"acpi_hw_get_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param as u64,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__707 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    137u32,
+                    c"acpi_hw_get_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param as u64,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__738 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    89u32,
+                    c"acpi_hw_set_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__830 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_value_exit(
+                    132u32,
+                    c"acpi_hw_get_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param as u64,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1004 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    62u32,
+                    c"acpi_hw_set_mode".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NO_HARDWARE_RESPONSE {
+    () => {
+        EXCEP_ENV!(0x0016i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__255 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__792!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__272 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__769!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__47 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1004!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__332 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__49!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__730 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1117!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__205 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__118!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__830 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__125!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__288 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__84!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__856 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1011!(u32, $status);
+macro_rules! return_ACPI_STATUS__419 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__738!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__637 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__506!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__862 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__463!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_UINT32 {
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__441!(u32, $value);
+        }
+    };
 }
 
 macro_rules! return_UINT32__4 {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__113!(u32, $value);
-}
-};
-}
-
-macro_rules! return_UINT32__5 {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__341!(u32, $value);
-}
-};
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__707!(u32, $value);
+        }
+    };
 }
 
-macro_rules! return_UINT32__7 {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__689!(u32, $value);
-}
-};
-}
-
-macro_rules! return_UINT32__8 {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__487!(u32, $value);
-}
-};
+macro_rules! return_UINT32__10 {
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__830!(u32, $value);
+        }
+    };
 }
 
-macro_rules! return_UINT32__9 {
-($value:expr) => {
-{
-ACPI_TRACE_EXIT__855!(u32, $value);
+macro_rules! return_UINT32__12 {
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__528!(u32, $value);
+        }
+    };
 }
-};
+
+macro_rules! return_UINT32__16 {
+    ($value:expr) => {
+        {
+            ACPI_TRACE_EXIT__392!(u32, $value);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2101,11 +2235,31 @@ unsafe extern "C" {
     fn acpi_read_bit_register(arg0: u32, arg1: *mut u32) -> u32;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_exception(arg0: *const u8, arg1: u32, arg2: u32, arg3: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_hw_write_port(arg0: u64, arg1: u32, arg2: u32) -> u32;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
-    fn acpi_ut_value_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u64);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
+    fn acpi_ut_value_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u64,
+    );
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -2126,7 +2280,6 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_generic_address {
@@ -2136,7 +2289,6 @@ struct acpi_generic_address {
     access_width: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2199,8 +2351,7 @@ struct acpi_table_fadt {
     hypervisor_id: u64,
 }
 
-
-static _acpi_module_name: [u8; 7] = [104, 119, 97, 99, 112, 105, 0];
+static _acpi_module_name: [u8; 7] = *b"hwacpi\0";
 
 /// FUNCTION:    acpi_hw_set_mode
 ///
@@ -2211,62 +2362,88 @@ static _acpi_module_name: [u8; 7] = [104, 119, 97, 99, 112, 105, 0];
 /// DESCRIPTION: Transitions the system into the requested mode.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_set_mode(mode: u32) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__112!();
-// If the Hardware Reduced flag is set, machine is always in acpi mode
-if (unsafe { acpi_gbl_reduced_hardware }) != 0 {
-return_ACPI_STATUS__730!(0u32);
-}
-// ACPI 2.0 clarified that if SMI_CMD in FADT is zero,
-// system does not support mode transition.
-if (unsafe { acpi_gbl_FADT.smi_command }) == 0 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 46i32, c"No SMI_CMD in FADT, mode transition failed".as_ptr() as *mut u8);
-return_ACPI_STATUS__332!(EXCEP_ENV!(22i32));
-}
-// ACPI 2.0 clarified the meaning of ACPI_ENABLE and ACPI_DISABLE
-// in FADT: If it is zero, enabling or disabling is not supported.
-// As old systems may have used zero for mode transition,
-// we make sure both the numbers are zero to determine these
-// transitions are not supported.
-if (unsafe { acpi_gbl_FADT.acpi_enable }) == 0 && (unsafe { acpi_gbl_FADT.acpi_disable }) == 0 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 59i32, c"No ACPI mode transition supported in this system (enable/disable both zero)".as_ptr() as *mut u8);
-return_ACPI_STATUS__255!(0u32);
-}
-match mode {
-1 => {
-status = unsafe { acpi_hw_write_port(acpi_gbl_FADT.smi_command as u64, acpi_gbl_FADT.acpi_enable as u32, 8u32) }; // BIOS should have disabled ALL fixed and GP events
-loop {
-if ACPI_IS_DEBUG_ENABLED!(4u32, 2i32) {
-unsafe { acpi_debug_print(4u32, 72u32, c"acpi_hw_set_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32, c"Attempting to enable ACPI mode\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-}
-2 => {
-status = unsafe { acpi_hw_write_port(acpi_gbl_FADT.smi_command as u64, acpi_gbl_FADT.acpi_disable as u32, 8u32) };
-// BIOS should clear all fixed status bits and restore fixed event
-// enable bits to default
-loop {
-if ACPI_IS_DEBUG_ENABLED!(4u32, 2i32) {
-unsafe { acpi_debug_print(4u32, 83u32, c"acpi_hw_set_mode".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32, c"Attempting to enable Legacy (non-ACPI) mode\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-}
-_ => {
-return_ACPI_STATUS__272!(EXCEP_PGM!(1i32));
-}
-}
-if ACPI_FAILURE!(status) != 0 {
-ACPI_EXCEPTION!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 93i32, status, c"Could not write ACPI mode change".as_ptr() as *mut u8);
-return_ACPI_STATUS__830!(status);
-}
-return_ACPI_STATUS__856!(0u32);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE!();
+    // If the Hardware Reduced flag is set, machine is always in acpi mode
+    if (unsafe { acpi_gbl_reduced_hardware }) != 0 {
+        return_ACPI_STATUS__637!(AE_OK);
+    }
+    // ACPI 2.0 clarified that if SMI_CMD in FADT is zero,
+    // system does not support mode transition.
+    if (unsafe { acpi_gbl_FADT.smi_command }) == 0 {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            46i32,
+            c"No SMI_CMD in FADT, mode transition failed".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__862!(AE_NO_HARDWARE_RESPONSE!());
+    }
+    // ACPI 2.0 clarified the meaning of ACPI_ENABLE and ACPI_DISABLE
+    // in FADT: If it is zero, enabling or disabling is not supported.
+    // As old systems may have used zero for mode transition,
+    // we make sure both the numbers are zero to determine these
+    // transitions are not supported.
+    if (unsafe { acpi_gbl_FADT.acpi_enable }) == 0
+        && (unsafe { acpi_gbl_FADT.acpi_disable }) == 0 {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            59i32,
+            c"No ACPI mode transition supported in this system (enable/disable both zero)"
+                .as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__47!(AE_OK);
+    }
+    match mode {
+        0x0001 => {
+            status = unsafe {
+                acpi_hw_write_port(
+                    acpi_gbl_FADT.smi_command as u64,
+                    acpi_gbl_FADT.acpi_enable as u32,
+                    8u32,
+                )
+            }; // BIOS should have disabled ALL fixed and GP events
+            ACPI_DO_DEBUG_PRINT!(
+                0x00000004i32 as u32,
+                72i32,
+                c"acpi_hw_set_mode".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002i32,
+                c"Attempting to enable ACPI mode\n".as_ptr() as *mut u8
+            );
+        }
+        0x0002 => {
+            status = unsafe {
+                acpi_hw_write_port(
+                    acpi_gbl_FADT.smi_command as u64,
+                    acpi_gbl_FADT.acpi_disable as u32,
+                    8u32,
+                )
+            };
+            // BIOS should clear all fixed status bits and restore fixed event
+            // enable bits to default
+            ACPI_DO_DEBUG_PRINT!(
+                0x00000004i32 as u32,
+                83i32,
+                c"acpi_hw_set_mode".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002i32,
+                c"Attempting to enable Legacy (non-ACPI) mode\n".as_ptr() as *mut u8
+            );
+        }
+        _ => {
+            return_ACPI_STATUS__419!(AE_BAD_PARAMETER!());
+        }
+    }
+    if ACPI_FAILURE!(status) != 0 {
+        ACPI_EXCEPTION!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            93i32,
+            status,
+            c"Could not write ACPI mode change".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__205!(status);
+    }
+    return_ACPI_STATUS__288!(AE_OK);
 }
 
 // FUNCTION:    acpi_hw_get_mode
@@ -2279,26 +2456,31 @@ unsafe { core::mem::zeroed() }
 //              querying the SCI_EN bit.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_get_mode() -> u32 {
-let mut status: u32 = 0;
-let mut value: u32 = 0;
-ACPI_FUNCTION_TRACE__129!();
-// If the Hardware Reduced flag is set, machine is always in acpi mode
-if (unsafe { acpi_gbl_reduced_hardware }) != 0 {
-return_UINT32__5!(1i32);
-}
-// ACPI 2.0 clarified that if SMI_CMD in FADT is zero,
-// system does not support mode transition.
-if (unsafe { acpi_gbl_FADT.smi_command }) == 0 {
-return_UINT32__4!(1i32);
-}
-status = unsafe { acpi_read_bit_register(14u32, core::ptr::addr_of_mut!(value)) };
-if ACPI_FAILURE!(status) != 0 {
-return_UINT32__7!(2i32);
-}
-if value != 0 {
-return_UINT32__9!(1i32);
-} else {
-return_UINT32__8!(2i32);
-}
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    let mut value: u32 = 0;
+    ACPI_FUNCTION_TRACE__170!();
+    // If the Hardware Reduced flag is set, machine is always in acpi mode
+    if (unsafe { acpi_gbl_reduced_hardware }) != 0 {
+        return_UINT32__12!(ACPI_SYS_MODE_ACPI);
+    }
+    // ACPI 2.0 clarified that if SMI_CMD in FADT is zero,
+    // system does not support mode transition.
+    if (unsafe { acpi_gbl_FADT.smi_command }) == 0 {
+        return_UINT32__10!(ACPI_SYS_MODE_ACPI);
+    }
+    status = unsafe {
+        acpi_read_bit_register(
+            ACPI_BITREG_SCI_ENABLE as u32,
+            core::ptr::addr_of_mut!(value),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_UINT32__4!(ACPI_SYS_MODE_LEGACY);
+    }
+    if value != 0 {
+        return_UINT32__16!(ACPI_SYS_MODE_ACPI);
+    } else {
+        return_UINT32!(ACPI_SYS_MODE_LEGACY);
+    }
+    unsafe { core::mem::zeroed() }
 }

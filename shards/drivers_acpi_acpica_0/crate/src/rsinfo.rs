@@ -1897,7 +1897,6 @@ struct acpi_resource_start_dependent {
     performance_robustness: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_io {
@@ -1908,14 +1907,12 @@ struct acpi_resource_io {
     maximum: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_fixed_io {
     address: u16,
     address_length: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1924,7 +1921,6 @@ struct acpi_resource_fixed_dma {
     channels: u16,
     width: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -1936,7 +1932,6 @@ struct acpi_resource_memory24 {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_memory32 {
@@ -1947,7 +1942,6 @@ struct acpi_resource_memory32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_fixed_memory32 {
@@ -1955,7 +1949,6 @@ struct acpi_resource_fixed_memory32 {
     address: u32,
     address_length: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1966,7 +1959,6 @@ struct acpi_memory_attribute {
     translation: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_io_attribute {
@@ -1976,7 +1968,6 @@ struct acpi_io_attribute {
     reserved1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_resource_attribute {
@@ -1985,14 +1976,12 @@ union acpi_resource_attribute {
     type_specific: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_label {
     string_length: u16,
     string_ptr: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2001,7 +1990,6 @@ struct acpi_resource_source {
     string_length: u16,
     string_ptr: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2013,7 +2001,6 @@ struct acpi_address16_attribute {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_address32_attribute {
@@ -2024,7 +2011,6 @@ struct acpi_address32_attribute {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_address64_attribute {
@@ -2034,7 +2020,6 @@ struct acpi_address64_attribute {
     translation_offset: u64,
     address_length: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2049,7 +2034,6 @@ struct acpi_resource_address16 {
     resource_source: acpi_resource_source,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_address32 {
@@ -2063,7 +2047,6 @@ struct acpi_resource_address32 {
     resource_source: acpi_resource_source,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_resource_address64 {
@@ -2076,7 +2059,6 @@ struct acpi_resource_address64 {
     address: acpi_address64_attribute,
     resource_source: acpi_resource_source,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2092,7 +2074,6 @@ struct acpi_resource_extended_address64 {
     type_specific: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_generic_register {
@@ -2102,7 +2083,6 @@ struct acpi_resource_generic_register {
     access_size: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2125,7 +2105,6 @@ struct acpi_resource_gpio {
     vendor_data: *mut u8,
 }
 
-
 // For values, see Producer/Consumer above
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2141,7 +2120,6 @@ struct acpi_resource_common_serialbus {
     resource_source: acpi_resource_source,
     vendor_data: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2161,7 +2139,6 @@ struct acpi_resource_i2c_serialbus {
     connection_speed: u32,
     lvr: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2184,7 +2161,6 @@ struct acpi_resource_spi_serialbus {
     device_selection: u16,
     connection_speed: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2210,7 +2186,6 @@ struct acpi_resource_uart_serialbus {
     default_baud_rate: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_csi2_serialbus {
@@ -2228,7 +2203,6 @@ struct acpi_resource_csi2_serialbus {
     phy_type: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_pin_function {
@@ -2242,7 +2216,6 @@ struct acpi_resource_pin_function {
     pin_table: *mut u16,
     vendor_data: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2259,7 +2232,6 @@ struct acpi_resource_pin_config {
     vendor_data: *mut u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_clock_input {
@@ -2270,7 +2242,6 @@ struct acpi_resource_clock_input {
     frequency_numerator: u32,
     resource_source: acpi_resource_source,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2284,7 +2255,6 @@ struct acpi_resource_pin_group {
     vendor_data: *mut u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_resource_pin_group_function {
@@ -2297,7 +2267,6 @@ struct acpi_resource_pin_group_function {
     resource_source_label: acpi_resource_label,
     vendor_data: *mut u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2313,7 +2282,6 @@ struct acpi_resource_pin_group_config {
     vendor_data: *mut u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_irq {
@@ -2321,7 +2289,6 @@ struct aml_resource_irq {
     irq_mask: u16,
     flags: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2331,7 +2298,6 @@ struct aml_resource_dma {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_start_dependent {
@@ -2339,13 +2305,11 @@ struct aml_resource_start_dependent {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_end_dependent {
     descriptor_type: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2358,7 +2322,6 @@ struct aml_resource_io {
     address_length: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_fixed_io {
@@ -2367,13 +2330,11 @@ struct aml_resource_fixed_io {
     address_length: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct aml_resource_vendor_small {
     descriptor_type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2381,7 +2342,6 @@ struct aml_resource_end_tag {
     descriptor_type: u8,
     checksum: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2391,7 +2351,6 @@ struct aml_resource_fixed_dma {
     channels: u16,
     width: u8,
 }
-
 
 // LARGE descriptors
 #[repr(C, packed)]
@@ -2406,7 +2365,6 @@ struct aml_resource_memory24 {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_memory32 {
@@ -2419,7 +2377,6 @@ struct aml_resource_memory32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_fixed_memory32 {
@@ -2429,7 +2386,6 @@ struct aml_resource_fixed_memory32 {
     address: u32,
     address_length: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2449,7 +2405,6 @@ struct aml_resource_extended_address64 {
     type_specific: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_address64 {
@@ -2464,7 +2419,6 @@ struct aml_resource_address64 {
     translation_offset: u64,
     address_length: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2481,7 +2435,6 @@ struct aml_resource_address32 {
     address_length: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_address16 {
@@ -2497,7 +2450,6 @@ struct aml_resource_address16 {
     address_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_generic_register {
@@ -2509,7 +2461,6 @@ struct aml_resource_generic_register {
     access_size: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2530,7 +2481,6 @@ struct aml_resource_gpio {
     vendor_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_common_serialbus {
@@ -2545,7 +2495,6 @@ struct aml_resource_common_serialbus {
     type_data_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_csi2_serialbus {
@@ -2559,7 +2508,6 @@ struct aml_resource_csi2_serialbus {
     type_revision_id: u8,
     type_data_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2576,7 +2524,6 @@ struct aml_resource_i2c_serialbus {
     connection_speed: u32,
     slave_address: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2597,7 +2544,6 @@ struct aml_resource_spi_serialbus {
     device_selection: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_uart_serialbus {
@@ -2617,7 +2563,6 @@ struct aml_resource_uart_serialbus {
     lines_enabled: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_pin_function {
@@ -2633,7 +2578,6 @@ struct aml_resource_pin_function {
     vendor_offset: u16,
     vendor_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2651,7 +2595,6 @@ struct aml_resource_pin_config {
     vendor_length: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_clock_input {
@@ -2662,7 +2605,6 @@ struct aml_resource_clock_input {
     frequency_divisor: u16,
     frequency_numerator: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2676,7 +2618,6 @@ struct aml_resource_pin_group {
     vendor_offset: u16,
     vendor_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2692,7 +2633,6 @@ struct aml_resource_pin_group_function {
     vendor_offset: u16,
     vendor_length: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2710,7 +2650,6 @@ struct aml_resource_pin_group_config {
     vendor_length: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_rsconvert_info {
@@ -2719,7 +2658,6 @@ struct acpi_rsconvert_info {
     aml_offset: u8,
     value: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2730,14 +2668,12 @@ struct acpi_rsdump_info {
     pointer: *mut *const u8,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static _acpi_module_name: [u8; 7] = [114, 115, 105, 110, 102, 111, 0];
+static _acpi_module_name: [u8; 7] = *b"rsinfo\0";
 
 /// Resource dispatch and information tables. Any new resource types (either
 /// Large or Small) must be reflected in each of these tables, so they are here
@@ -2776,7 +2712,41 @@ static _acpi_module_name: [u8; 7] = [114, 115, 105, 110, 102, 111, 0];
 /// 0x18, ACPI_RESOURCE_TYPE_PIN_GROUP_CONFIG
 /// 0x19, ACPI_RESOURCE_TYPE_CLOCK_INPUT
 #[unsafe(no_mangle)]
-static mut acpi_gbl_set_resource_dispatch: __SlateAlign16<[*mut acpi_rsconvert_info; 26]> = __SlateAlign16([unsafe { core::ptr::addr_of_mut!(acpi_rs_set_irq) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_dma) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_set_start_dpf) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_end_dpf) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_io) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_fixed_io) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_set_vendor) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_end_tag) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_memory24) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_memory32) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_fixed_memory32) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_address16) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_address32) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_address64) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_ext_address64) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_ext_irq) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_generic_reg) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_gpio) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_fixed_dma) as *mut acpi_rsconvert_info }, core::ptr::null_mut::<acpi_rsconvert_info>(), unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_pin_function) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_pin_config) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_pin_group) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_pin_group_function) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_pin_group_config) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_clock_input) as *mut acpi_rsconvert_info }]);
+static mut acpi_gbl_set_resource_dispatch: __SlateAlign16<[*mut acpi_rsconvert_info; 26]> = __SlateAlign16(
+    [
+        core::ptr::addr_of_mut!(acpi_rs_set_irq) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_dma) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_set_start_dpf) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_end_dpf) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_io) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_fixed_io) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_set_vendor) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_end_tag) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_memory24) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_memory32) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_fixed_memory32)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_address16) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_address32) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_address64) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_ext_address64)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_ext_irq) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_generic_reg) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_gpio) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_fixed_dma) as *mut acpi_rsconvert_info,
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::addr_of_mut!(acpi_rs_convert_pin_function)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_pin_config) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_pin_group) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_pin_group_function)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_pin_group_config)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_clock_input) as *mut acpi_rsconvert_info,
+    ],
+);
 
 // Dispatch tables for AML-to-resource (Get Resource) conversion functions
 /// Small descriptors
@@ -2818,11 +2788,67 @@ static mut acpi_gbl_set_resource_dispatch: __SlateAlign16<[*mut acpi_rsconvert_i
 /// 0x12, ACPI_RESOURCE_NAME_PIN_GROUP_CONFIG
 /// 0x13, ACPI_RESOURCE_NAME_CLOCK_INPUT
 #[unsafe(no_mangle)]
-static mut acpi_gbl_get_resource_dispatch: __SlateAlign16<[*mut acpi_rsconvert_info; 36]> = __SlateAlign16([core::ptr::null_mut::<acpi_rsconvert_info>(), core::ptr::null_mut::<acpi_rsconvert_info>(), core::ptr::null_mut::<acpi_rsconvert_info>(), core::ptr::null_mut::<acpi_rsconvert_info>(), unsafe { core::ptr::addr_of_mut!(acpi_rs_get_irq) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_dma) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_get_start_dpf) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_end_dpf) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_io) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_fixed_io) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_fixed_dma) as *mut acpi_rsconvert_info }, core::ptr::null_mut::<acpi_rsconvert_info>(), core::ptr::null_mut::<acpi_rsconvert_info>(), core::ptr::null_mut::<acpi_rsconvert_info>(), unsafe { core::ptr::addr_of_mut!(acpi_rs_get_vendor_small) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_end_tag) as *mut acpi_rsconvert_info }, core::ptr::null_mut::<acpi_rsconvert_info>(), unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_memory24) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_generic_reg) as *mut acpi_rsconvert_info }, core::ptr::null_mut::<acpi_rsconvert_info>(), unsafe { core::ptr::addr_of_mut!(acpi_rs_get_vendor_large) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_memory32) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_fixed_memory32) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_address32) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_address16) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_ext_irq) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_address64) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_ext_address64) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_gpio) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_pin_function) as *mut acpi_rsconvert_info }, core::ptr::null_mut::<acpi_rsconvert_info>(), unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_pin_config) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_pin_group) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_pin_group_function) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_pin_group_config) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_clock_input) as *mut acpi_rsconvert_info }]);
+static mut acpi_gbl_get_resource_dispatch: __SlateAlign16<[*mut acpi_rsconvert_info; 36]> = __SlateAlign16(
+    [
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::addr_of_mut!(acpi_rs_get_irq) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_dma) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_get_start_dpf) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_end_dpf) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_io) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_fixed_io) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_fixed_dma) as *mut acpi_rsconvert_info,
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::addr_of_mut!(acpi_rs_get_vendor_small) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_end_tag) as *mut acpi_rsconvert_info,
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::addr_of_mut!(acpi_rs_convert_memory24) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_generic_reg) as *mut acpi_rsconvert_info,
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::addr_of_mut!(acpi_rs_get_vendor_large) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_memory32) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_fixed_memory32)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_address32) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_address16) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_ext_irq) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_address64) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_ext_address64)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_gpio) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_pin_function)
+            as *mut acpi_rsconvert_info,
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::addr_of_mut!(acpi_rs_convert_pin_config) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_pin_group) as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_pin_group_function)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_pin_group_config)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_clock_input) as *mut acpi_rsconvert_info,
+    ],
+);
 
 // Subtype table for serial_bus -- I2C, SPI, UART, and CSI2
 #[unsafe(no_mangle)]
-static mut acpi_gbl_convert_resource_serial_bus_dispatch: __SlateAlign16<[*mut acpi_rsconvert_info; 5]> = __SlateAlign16([core::ptr::null_mut::<acpi_rsconvert_info>(), unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_i2c_serial_bus) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_spi_serial_bus) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_uart_serial_bus) as *mut acpi_rsconvert_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_convert_csi2_serial_bus) as *mut acpi_rsconvert_info }]);
+static mut acpi_gbl_convert_resource_serial_bus_dispatch: __SlateAlign16<[*mut acpi_rsconvert_info; 5]> = __SlateAlign16(
+    [
+        core::ptr::null_mut::<acpi_rsconvert_info>(),
+        core::ptr::addr_of_mut!(acpi_rs_convert_i2c_serial_bus)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_spi_serial_bus)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_uart_serial_bus)
+            as *mut acpi_rsconvert_info,
+        core::ptr::addr_of_mut!(acpi_rs_convert_csi2_serial_bus)
+            as *mut acpi_rsconvert_info,
+    ],
+);
 
 // Dispatch table for resource dump functions
 /// ACPI_RESOURCE_TYPE_IRQ
@@ -2852,14 +2878,52 @@ static mut acpi_gbl_convert_resource_serial_bus_dispatch: __SlateAlign16<[*mut a
 /// ACPI_RESOURCE_TYPE_PIN_GROUP_CONFIG
 /// ACPI_RESOURCE_TYPE_CLOCK_INPUT
 #[unsafe(no_mangle)]
-static mut acpi_gbl_dump_resource_dispatch: __SlateAlign16<[*mut acpi_rsdump_info; 26]> = __SlateAlign16([unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_irq) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_dma) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_start_dpf) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_end_dpf) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_io) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_fixed_io) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_vendor) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_end_tag) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_memory24) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_memory32) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_fixed_memory32) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_address16) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_address32) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_address64) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_ext_address64) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_ext_irq) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_generic_reg) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_gpio) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_fixed_dma) as *mut acpi_rsdump_info }, core::ptr::null_mut::<acpi_rsdump_info>(), unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_pin_function) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_pin_config) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_pin_group) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_pin_group_function) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_pin_group_config) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_clock_input) as *mut acpi_rsdump_info }]);
+static mut acpi_gbl_dump_resource_dispatch: __SlateAlign16<[*mut acpi_rsdump_info; 26]> = __SlateAlign16(
+    [
+        core::ptr::addr_of_mut!(acpi_rs_dump_irq) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_dma) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_start_dpf) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_end_dpf) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_io) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_fixed_io) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_vendor) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_end_tag) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_memory24) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_memory32) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_fixed_memory32) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_address16) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_address32) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_address64) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_ext_address64) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_ext_irq) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_generic_reg) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_gpio) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_fixed_dma) as *mut acpi_rsdump_info,
+        core::ptr::null_mut::<acpi_rsdump_info>(),
+        core::ptr::addr_of_mut!(acpi_rs_dump_pin_function) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_pin_config) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_pin_group) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_pin_group_function)
+            as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_pin_group_config) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_clock_input) as *mut acpi_rsdump_info,
+    ],
+);
 
 /// AML_RESOURCE_I2C_BUS_TYPE
 /// AML_RESOURCE_SPI_BUS_TYPE
 /// AML_RESOURCE_UART_BUS_TYPE
 /// AML_RESOURCE_CSI2_BUS_TYPE
 #[unsafe(no_mangle)]
-static mut acpi_gbl_dump_serial_bus_dispatch: __SlateAlign16<[*mut acpi_rsdump_info; 5]> = __SlateAlign16([core::ptr::null_mut::<acpi_rsdump_info>(), unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_i2c_serial_bus) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_spi_serial_bus) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_uart_serial_bus) as *mut acpi_rsdump_info }, unsafe { core::ptr::addr_of_mut!(acpi_rs_dump_csi2_serial_bus) as *mut acpi_rsdump_info }]);
+static mut acpi_gbl_dump_serial_bus_dispatch: __SlateAlign16<[*mut acpi_rsdump_info; 5]> = __SlateAlign16(
+    [
+        core::ptr::null_mut::<acpi_rsdump_info>(),
+        core::ptr::addr_of_mut!(acpi_rs_dump_i2c_serial_bus) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_spi_serial_bus) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_uart_serial_bus) as *mut acpi_rsdump_info,
+        core::ptr::addr_of_mut!(acpi_rs_dump_csi2_serial_bus) as *mut acpi_rsdump_info,
+    ],
+);
 
 /// Base sizes for external AML resource descriptors, indexed by internal type.
 /// Includes size of the descriptor header (1 byte for small descriptors,
@@ -2891,15 +2955,127 @@ static mut acpi_gbl_dump_serial_bus_dispatch: __SlateAlign16<[*mut acpi_rsdump_i
 /// ACPI_RESOURCE_TYPE_PIN_GROUP_CONFIG
 /// ACPI_RESOURCE_TYPE_CLOCK_INPUT
 #[unsafe(no_mangle)]
-static acpi_gbl_aml_resource_sizes: __SlateAlign16<[u8; 26]> = __SlateAlign16([(core::mem::size_of::<aml_resource_irq>() as u64) as u8, (core::mem::size_of::<aml_resource_dma>() as u64) as u8, (core::mem::size_of::<aml_resource_start_dependent>() as u64) as u8, (core::mem::size_of::<aml_resource_end_dependent>() as u64) as u8, (core::mem::size_of::<aml_resource_io>() as u64) as u8, (core::mem::size_of::<aml_resource_fixed_io>() as u64) as u8, (core::mem::size_of::<aml_resource_vendor_small>() as u64) as u8, (core::mem::size_of::<aml_resource_end_tag>() as u64) as u8, (core::mem::size_of::<aml_resource_memory24>() as u64) as u8, (core::mem::size_of::<aml_resource_memory32>() as u64) as u8, (core::mem::size_of::<aml_resource_fixed_memory32>() as u64) as u8, (core::mem::size_of::<aml_resource_address16>() as u64) as u8, (core::mem::size_of::<aml_resource_address32>() as u64) as u8, (core::mem::size_of::<aml_resource_address64>() as u64) as u8, (core::mem::size_of::<aml_resource_extended_address64>() as u64) as u8, 9u8, (core::mem::size_of::<aml_resource_generic_register>() as u64) as u8, (core::mem::size_of::<aml_resource_gpio>() as u64) as u8, (core::mem::size_of::<aml_resource_fixed_dma>() as u64) as u8, (core::mem::size_of::<aml_resource_common_serialbus>() as u64) as u8, (core::mem::size_of::<aml_resource_pin_function>() as u64) as u8, (core::mem::size_of::<aml_resource_pin_config>() as u64) as u8, (core::mem::size_of::<aml_resource_pin_group>() as u64) as u8, (core::mem::size_of::<aml_resource_pin_group_function>() as u64) as u8, (core::mem::size_of::<aml_resource_pin_group_config>() as u64) as u8, (core::mem::size_of::<aml_resource_clock_input>() as u64) as u8]);
+static acpi_gbl_aml_resource_sizes: __SlateAlign16<[u8; 26]> = __SlateAlign16(
+    [
+        core::mem::size_of::<aml_resource_irq>() as u8,
+        core::mem::size_of::<aml_resource_dma>() as u8,
+        core::mem::size_of::<aml_resource_start_dependent>() as u8,
+        core::mem::size_of::<aml_resource_end_dependent>() as u8,
+        core::mem::size_of::<aml_resource_io>() as u8,
+        core::mem::size_of::<aml_resource_fixed_io>() as u8,
+        core::mem::size_of::<aml_resource_vendor_small>() as u8,
+        core::mem::size_of::<aml_resource_end_tag>() as u8,
+        core::mem::size_of::<aml_resource_memory24>() as u8,
+        core::mem::size_of::<aml_resource_memory32>() as u8,
+        core::mem::size_of::<aml_resource_fixed_memory32>() as u8,
+        core::mem::size_of::<aml_resource_address16>() as u8,
+        core::mem::size_of::<aml_resource_address32>() as u8,
+        core::mem::size_of::<aml_resource_address64>() as u8,
+        core::mem::size_of::<aml_resource_extended_address64>() as u8,
+        9u8,
+        core::mem::size_of::<aml_resource_generic_register>() as u8,
+        core::mem::size_of::<aml_resource_gpio>() as u8,
+        core::mem::size_of::<aml_resource_fixed_dma>() as u8,
+        core::mem::size_of::<aml_resource_common_serialbus>() as u8,
+        core::mem::size_of::<aml_resource_pin_function>() as u8,
+        core::mem::size_of::<aml_resource_pin_config>() as u8,
+        core::mem::size_of::<aml_resource_pin_group>() as u8,
+        core::mem::size_of::<aml_resource_pin_group_function>() as u8,
+        core::mem::size_of::<aml_resource_pin_group_config>() as u8,
+        core::mem::size_of::<aml_resource_clock_input>() as u8,
+    ],
+);
 
 /// Small descriptors
 /// Large descriptors
 #[unsafe(no_mangle)]
-static acpi_gbl_resource_struct_sizes: __SlateAlign16<[u8; 36]> = __SlateAlign16([0u8, 0u8, 0u8, 0u8, 15u8, 13u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_start_dependent>() as u64) as u32) as u8, ((12u64.wrapping_add((core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) & !(core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_io>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_fixed_io>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_fixed_dma>() as u64) as u32) as u8, 0u8, 0u8, 0u8, 10u8, ((12u64.wrapping_add((core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) & !(core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) as u32) as u8, 0u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_memory24>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_generic_register>() as u64) as u32) as u8, 0u8, 10u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_memory32>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_fixed_memory32>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_address32>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_address16>() as u64) as u32) as u8, 29u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_address64>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_extended_address64>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_gpio>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_pin_function>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_common_serialbus>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_pin_config>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_pin_group>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_pin_group_function>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_pin_group_config>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_clock_input>() as u64) as u32) as u8]);
+static acpi_gbl_resource_struct_sizes: __SlateAlign16<[u8; 36]> = __SlateAlign16(
+    [
+        0u8,
+        0u8,
+        0u8,
+        0u8,
+        (8u64.wrapping_add(7u64) as u32) as u8,
+        (8u64.wrapping_add(5u64) as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_start_dependent>() as u64)
+            as u32) as u8,
+        (((12i32 as u64)
+            .wrapping_add((core::mem::size_of::<u64>() as u64).wrapping_sub(1u64))
+            & !(core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_io>() as u64) as u32)
+            as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_fixed_io>() as u64) as u32)
+            as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_fixed_dma>() as u64)
+            as u32) as u8,
+        0u8,
+        0u8,
+        0u8,
+        (8u64.wrapping_add(2u64) as u32) as u8,
+        (((12i32 as u64)
+            .wrapping_add((core::mem::size_of::<u64>() as u64).wrapping_sub(1u64))
+            & !(core::mem::size_of::<u64>() as u64).wrapping_sub(1u64)) as u32) as u8,
+        0u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_memory24>() as u64) as u32)
+            as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_generic_register>() as u64)
+            as u32) as u8,
+        0u8,
+        (8u64.wrapping_add(2u64) as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_memory32>() as u64) as u32)
+            as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_fixed_memory32>() as u64)
+            as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_address32>() as u64)
+            as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_address16>() as u64)
+            as u32) as u8,
+        (8u64.wrapping_add(21u64) as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_address64>() as u64)
+            as u32) as u8,
+        (8u64
+            .wrapping_add(
+                core::mem::size_of::<acpi_resource_extended_address64>() as u64,
+            ) as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_gpio>() as u64) as u32)
+            as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_pin_function>() as u64)
+            as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_common_serialbus>() as u64)
+            as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_pin_config>() as u64)
+            as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_pin_group>() as u64)
+            as u32) as u8,
+        (8u64
+            .wrapping_add(
+                core::mem::size_of::<acpi_resource_pin_group_function>() as u64,
+            ) as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_pin_group_config>() as u64)
+            as u32) as u8,
+        (8u64.wrapping_add(core::mem::size_of::<acpi_resource_clock_input>() as u64)
+            as u32) as u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static acpi_gbl_aml_resource_serial_bus_sizes: [u8; 5] = [0, (core::mem::size_of::<aml_resource_i2c_serialbus>() as u64) as u8, (core::mem::size_of::<aml_resource_spi_serialbus>() as u64) as u8, (core::mem::size_of::<aml_resource_uart_serialbus>() as u64) as u8, (core::mem::size_of::<aml_resource_csi2_serialbus>() as u64) as u8];
+static acpi_gbl_aml_resource_serial_bus_sizes: [u8; 5] = [
+    0,
+    core::mem::size_of::<aml_resource_i2c_serialbus>() as u8,
+    core::mem::size_of::<aml_resource_spi_serialbus>() as u8,
+    core::mem::size_of::<aml_resource_uart_serialbus>() as u8,
+    core::mem::size_of::<aml_resource_csi2_serialbus>() as u8,
+];
 
 #[unsafe(no_mangle)]
-static acpi_gbl_resource_struct_serial_bus_sizes: [u8; 5] = [0, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_i2c_serialbus>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_spi_serialbus>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_uart_serialbus>() as u64) as u32) as u8, (8u64.wrapping_add(core::mem::size_of::<acpi_resource_csi2_serialbus>() as u64) as u32) as u8];
+static acpi_gbl_resource_struct_serial_bus_sizes: [u8; 5] = [
+    0,
+    (8u64.wrapping_add(core::mem::size_of::<acpi_resource_i2c_serialbus>() as u64)
+        as u32) as u8,
+    (8u64.wrapping_add(core::mem::size_of::<acpi_resource_spi_serialbus>() as u64)
+        as u32) as u8,
+    (8u64.wrapping_add(core::mem::size_of::<acpi_resource_uart_serialbus>() as u64)
+        as u32) as u8,
+    (8u64.wrapping_add(core::mem::size_of::<acpi_resource_csi2_serialbus>() as u64)
+        as u32) as u8,
+];

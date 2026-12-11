@@ -12,7 +12,6 @@
 //! Copyright (C) 1991, 1992 Linus Torvalds
 //! Copyright 2007 rPath, Inc. - All Rights Reserved
 //! Copyright 2009 Intel Corporation; author H. Peter Anvin
-//! ask for it at bootup
 //! number of edd_info structs starting at EDDBUF
 //! This returns a constant expression while determining if an argument is
 //! a constant expression, most importantly without evaluating the argument.
@@ -424,37 +423,55 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ADAPTER_CGA: i32 = 0i32;
+
+const ASK_VGA: i32 = 0xfffdi32;
+
 macro_rules! GET_HEAP {
-($type:ty, $n:expr) => {
-__get_heap(core::mem::size_of::<$type>() as u32, core::mem::align_of::<$type>() as u32, ($n) as u32) as *mut $type
-};
+    ($type:ty, $n:expr) => {
+        __get_heap(
+            core::mem::size_of::<$type>() as u32,
+            core::mem::align_of::<$type>() as u32,
+            ($n) as u32,
+        ) as *mut $type
+    };
 }
 
 macro_rules! H {
-($x:expr) => {
-($x) - 97 + 10
-};
+    ($x:expr) => {
+        ($x) - (b'a' as i32) + 10
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u32).wrapping_add(($off) as u32) as *mut ()
+    };
 }
 
 macro_rules! RESET_HEAP {
-() => {
-let __v: *mut i8 = unsafe { core::ptr::addr_of_mut!(_end) as *mut i8 };
-unsafe {
-HEAP = __v;
-}
-};
+    () => {
+        unsafe {
+            HEAP = core::ptr::addr_of_mut!(_end) as *mut i8;
+        }
+    };
 }
 
+macro_rules! SCAN {
+    () => {
+        (H!(b's' as i32) << 12i32) + (H!(b'c' as i32) << 8i32)
+            + (H!(b'a' as i32) << 4i32) + H!(b'n' as i32)
+    };
+}
+
+const VIDEO_CURRENT_MODE: i32 = 0x0f04i32;
+
+const VIDEO_FLAGS_NOCURSOR: i32 = 1i32 << 0i32;
+
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 unsafe extern "C" {
@@ -514,7 +531,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_edd_h_87 {
@@ -526,7 +542,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -534,7 +549,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -546,13 +560,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -560,20 +572,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -590,7 +599,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -600,7 +608,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -613,7 +620,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -623,14 +629,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -639,14 +643,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -655,7 +657,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -663,7 +664,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -675,14 +675,12 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
     reserved1: u64,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -696,7 +694,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct boot_e820_entry {
@@ -704,7 +701,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -747,7 +743,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -762,7 +757,6 @@ struct screen_info {
 // Sun PCI based frame buffer.
 // PowerMacintosh frame buffer.
 // EFI graphic mode
-// The video mode has no cursor set
 // Frame buffer base is 64-bit
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -778,7 +772,6 @@ struct apm_bios_info {
     dseg_len: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ist_info {
@@ -788,13 +781,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -840,14 +831,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -857,7 +846,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -871,7 +859,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -915,11 +902,10 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
-
-fn set_fs(mut seg: u16) {
-unsafe {
-core::arch::asm!("movw {0:x},%fs", in(reg) seg as u16, options(nostack, att_syntax));
-}
+fn set_fs(seg: u16) {
+    unsafe {
+        core::arch::asm!("movw {0:x},%fs", in(reg) seg, options(nostack, att_syntax));
+    }
 }
 
 #[repr(C)]
@@ -930,6 +916,11 @@ union __SlateRecord_boot_h_205 {
     __slate_anon_2: __SlateRecord_boot_h_232,
 }
 
+impl __SlateRecord_boot_h_205 {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_206::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -947,6 +938,21 @@ struct __SlateRecord_boot_h_206 {
     eflags: u32,
 }
 
+impl __SlateRecord_boot_h_206 {
+    const ZERO: Self = Self {
+        edi: 0u32,
+        esi: 0u32,
+        ebp: 0u32,
+        _esp: 0u32,
+        ebx: 0u32,
+        edx: 0u32,
+        ecx: 0u32,
+        eax: 0u32,
+        _fsgs: 0u32,
+        _dses: 0u32,
+        eflags: 0u32,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -974,7 +980,6 @@ struct __SlateRecord_boot_h_219 {
     flags: u16,
     hflags: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1013,43 +1018,52 @@ struct __SlateRecord_boot_h_232 {
     eax3: u8,
 }
 
-
 fn rdfs8(addr: u32) -> u8 {
-let mut ptr: *mut u8 = absolute_pointer!(addr) as *mut u8;
-let mut v: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %fs:({1:e}),{0:l}", lateout(reg_abcd) __t0, in(reg) ptr, options(nostack, att_syntax));
-v = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-v
+    let ptr: *mut u8 = absolute_pointer!(addr) as *mut u8;
+    let mut v: u8 = 0;
+    {
+        let __t0: u32;
+        unsafe {
+            core::arch::asm!(
+                "movb %fs:({1:e}),{0:l}",
+                lateout(reg_abcd) __t0,
+                in(reg) ptr,
+                options(nostack, att_syntax),
+            );
+        }
+        v = __t0 as u8;
+    }
+    v
 }
 
 fn rdfs16(addr: u32) -> u16 {
-let mut ptr: *mut u16 = absolute_pointer!(addr) as *mut u16;
-let mut v: u16 = 0;
-unsafe {
-let __t0: u16;
-core::arch::asm!("movw %fs:({1:e}),{0:x}", lateout(reg) __t0, in(reg) ptr, options(nostack, att_syntax));
-v = unsafe { core::mem::transmute::<u16, u16>(__t0 as u16) };
-}
-v
+    let ptr: *mut u16 = absolute_pointer!(addr) as *mut u16;
+    let mut v: u16 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movw %fs:({1:e}),{0:x}",
+            lateout(reg) v,
+            in(reg) ptr,
+            options(nostack, att_syntax),
+        );
+    }
+    v
 }
 
 fn __get_heap(s: u32, a: u32, n: u32) -> *mut i8 {
-unsafe {
-HEAP = ((HEAP as u32).wrapping_add(a.wrapping_sub(1)) & !a.wrapping_sub(1)) as *mut i8;
-}
-let tmp: *mut i8 = unsafe { HEAP };
-let __v0: *mut i8 = unsafe { HEAP };
-unsafe {
-HEAP = __v0.offset(s.wrapping_mul(n) as isize);
-}
-tmp
+    unsafe {
+        HEAP = ((HEAP as u32).wrapping_add(a.wrapping_sub(1)) & !a.wrapping_sub(1))
+            as *mut i8;
+    }
+    let tmp: *mut i8 = unsafe { HEAP };
+    unsafe {
+        HEAP = HEAP.add(s.wrapping_mul(n) as usize);
+    }
+    tmp
 }
 
 fn heap_free(n: u32) -> bool {
-((unsafe { unsafe { heap_end }.offset_from(HEAP as *mut i8) }) as i32) >= (n as i32)
+    (unsafe { (heap_end.offset_from(HEAP as *mut i8) as i32) as i32 }) >= (n as i32)
 }
 
 #[repr(C)]
@@ -1058,6 +1072,11 @@ struct biosregs {
     __slate_anon_0: __SlateRecord_boot_h_205,
 }
 
+impl biosregs {
+    const ZERO: Self = Self {
+        __slate_anon_0: __SlateRecord_boot_h_205::ZERO,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1067,7 +1086,6 @@ struct mode_info {
     y: u16,
     depth: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1082,55 +1100,61 @@ struct card_info {
     xmode_n: u16,
 }
 
-
 // Select video mode
-// Basic video information
-// CGA/MDA/HGC
 static mut video_segment: u16 = unsafe { core::mem::zeroed() };
 
 fn store_cursor_position() {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.ah = 3;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-unsafe {
-boot_params.screen_info.orig_x = oreg.__slate_anon_0.__slate_anon_2.dl;
-}
-unsafe {
-boot_params.screen_info.orig_y = oreg.__slate_anon_0.__slate_anon_2.dh;
-}
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_2.ch }) as i32) & 32 != 0 {
-unsafe {
-boot_params.screen_info.flags = ((boot_params.screen_info.flags as i32) | 1i32) as u8;
-}
-}
-if ((unsafe { oreg.__slate_anon_0.__slate_anon_2.ch }) as i32) & 31 > ((unsafe { oreg.__slate_anon_0.__slate_anon_2.cl }) as i32) & 31 {
-unsafe {
-boot_params.screen_info.flags = ((boot_params.screen_info.flags as i32) | 1i32) as u8;
-}
-}
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_2.ah = 0x03;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    unsafe {
+        boot_params.screen_info.orig_x = oreg.__slate_anon_0.__slate_anon_2.dl;
+        boot_params.screen_info.orig_y = oreg.__slate_anon_0.__slate_anon_2.dh;
+    }
+    if (unsafe { oreg.__slate_anon_0.__slate_anon_2.ch as i32 }) & 0x20 != 0 {
+        unsafe {
+            boot_params.screen_info.flags = ((boot_params.screen_info.flags as i32)
+                | VIDEO_FLAGS_NOCURSOR) as u8;
+        }
+    }
+    if (unsafe { oreg.__slate_anon_0.__slate_anon_2.ch as i32 }) & 0x1f
+        > (unsafe { oreg.__slate_anon_0.__slate_anon_2.cl as i32 }) & 0x1f {
+        unsafe {
+            boot_params.screen_info.flags = ((boot_params.screen_info.flags as i32)
+                | VIDEO_FLAGS_NOCURSOR) as u8;
+        }
+    }
 }
 
 fn store_video_mode() {
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-let mut oreg: biosregs = unsafe { core::mem::zeroed() };
-// N.B.: the saving of the video page here is a bit silly,
-// since we pretty much assume page 0 everywhere.
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.ah = 15;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::addr_of_mut!(oreg)) };
-// Not all BIOSes are clean with respect to the top bit
-unsafe {
-boot_params.screen_info.orig_video_mode = ((oreg.__slate_anon_0.__slate_anon_2.al as i32) & 127) as u8;
-}
-unsafe {
-boot_params.screen_info.orig_video_page = oreg.__slate_anon_0.__slate_anon_2.bh as u16;
-}
+    let mut ireg: biosregs = biosregs::ZERO;
+    let mut oreg: biosregs = biosregs::ZERO;
+    // N.B.: the saving of the video page here is a bit silly,
+    // since we pretty much assume page 0 everywhere.
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_2.ah = 0x0f;
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::addr_of_mut!(oreg),
+        )
+    };
+    // Not all BIOSes are clean with respect to the top bit
+    unsafe {
+        boot_params.screen_info.orig_video_mode = ((oreg.__slate_anon_0.__slate_anon_2.al
+            as i32) & 0x7f) as u8;
+        boot_params.screen_info.orig_video_page = oreg.__slate_anon_0.__slate_anon_2.bh
+            as u16;
+    }
 }
 
 /// Store the video mode parameters for later usage by the kernel.
@@ -1138,185 +1162,209 @@ boot_params.screen_info.orig_video_page = oreg.__slate_anon_0.__slate_anon_2.bh 
 /// parameters in the default 80x25 mode -- these are set directly,
 /// because some very obscure BIOSes supply insane values.
 fn store_mode_params() {
-let mut font_size: u16 = 0;
-let mut x: i32 = 0;
-let mut y: i32 = 0;
-// For graphics mode, it is up to the mode-setting driver
-// (currently only video-vesa.c) to store the parameters
-if (unsafe { graphic_mode }) != 0 {
-return;
-}
-store_cursor_position();
-store_video_mode();
-if ((unsafe { boot_params.screen_info.orig_video_mode }) as i32) == 7 {
-// MDA, HGC, or VGA in monochrome mode
-unsafe {
-video_segment = 45056;
-}
-} else {
-// CGA, EGA, VGA and so forth
-unsafe {
-video_segment = 47104;
-}
-}
-set_fs(0u16);
-font_size = rdfs16(1157u32); // Font size, BIOS area
-unsafe {
-boot_params.screen_info.orig_video_points = font_size;
-}
-x = rdfs16(1098u32) as i32;
-let __v0: i32 = if (unsafe { adapter }) == 0 {
-25
-} else {
-(rdfs8(1156u32) as i32) + 1
-};
-y = __v0;
-if (unsafe { force_x }) != 0 {
-x = unsafe { force_x };
-}
-if (unsafe { force_y }) != 0 {
-y = unsafe { force_y };
-}
-unsafe {
-boot_params.screen_info.orig_video_cols = x as u8;
-}
-unsafe {
-boot_params.screen_info.orig_video_lines = y as u8;
-}
+    // For graphics mode, it is up to the mode-setting driver
+    // (currently only video-vesa.c) to store the parameters
+    if (unsafe { graphic_mode }) != 0 {
+        return;
+    }
+    store_cursor_position();
+    store_video_mode();
+    if (unsafe { boot_params.screen_info.orig_video_mode as i32 }) == 0x07 {
+        // MDA, HGC, or VGA in monochrome mode
+        unsafe {
+            video_segment = 45056;
+        }
+    } else {
+        // CGA, EGA, VGA and so forth
+        unsafe {
+            video_segment = 47104;
+        }
+    }
+    set_fs(0u16);
+    let font_size: u16 = rdfs16(0x485u32); // Font size, BIOS area
+    unsafe {
+        boot_params.screen_info.orig_video_points = font_size;
+    }
+    let mut x: i32 = rdfs16(0x44au32) as i32;
+    let __v0: i32 = if (unsafe { adapter }) == ADAPTER_CGA {
+        25
+    } else {
+        (rdfs8(0x484u32) as i32) + 1
+    };
+    let mut y: i32 = __v0;
+    if (unsafe { force_x }) != 0 {
+        x = unsafe { force_x };
+    }
+    if (unsafe { force_y }) != 0 {
+        y = unsafe { force_y };
+    }
+    unsafe {
+        boot_params.screen_info.orig_video_cols = x as u8;
+        boot_params.screen_info.orig_video_lines = y as u8;
+    }
 }
 
 fn get_entry() -> u32 {
-let mut entry_buf: [i8; 4] = [0i8; 4];
-let mut len: i32 = 0;
-let mut key: i32 = 0;
-let mut v: u32 = 0;
-loop {
-key = unsafe { getchar() };
-if key == 8 {
-if len > 0 {
-unsafe { puts(c"\x08 \x08".as_ptr()) };
-len -= 1;
-}
-} else {
-if key >= 48 && key <= 57 || key >= 65 && key <= 90 || key >= 97 && key <= 122 {
-if (len as u32) < (core::mem::size_of::<[i8; 4]>() as u32) {
-let __v2: i32 = len;
-len = __v2 + 1;
-entry_buf[__v2 as usize] = key as i8;
-unsafe { putchar(key) };
-}
-}
-}
-if key == 13 {
-break;
-}
-}
-unsafe { putchar(10i32) };
-if len == 0 {
-return 3844;
-}
-// Default
-for i in 0..len {
-v <<= 4i32;
-key = (entry_buf[i as usize] as i32) | 32;
-v = v.wrapping_add((if key > 57 { key - 97 + 10 } else { key - 48 }) as u32);
-}
-v
+    let mut entry_buf: [i8; 4] = [0i8; 4];
+    let mut len: i32 = 0;
+    let mut key: i32 = 0;
+    loop {
+        key = unsafe { getchar() };
+        if key == (b'\x08' as i32) {
+            if len > 0 {
+                unsafe { puts(c"\x08 \x08".as_ptr()) };
+                len -= 1;
+            }
+        } else {
+            if key >= (b'0' as i32) && key <= (b'9' as i32)
+                || key >= (b'A' as i32) && key <= (b'Z' as i32)
+                || key >= (b'a' as i32) && key <= (b'z' as i32) {
+                if (len as u32) < (core::mem::size_of::<[i8; 4]>() as u32) {
+                    let __v0: i32 = len;
+                    len = __v0 + 1;
+                    entry_buf[__v0 as usize] = key as i8;
+                    unsafe { putchar(key) };
+                }
+            }
+        }
+        if key == (b'\r' as i32) {
+            break;
+        }
+    }
+    unsafe { putchar(b'\n' as i32) };
+    if len == 0 {
+        return VIDEO_CURRENT_MODE as u32;
+    } // Default
+    let mut v: u32 = 0;
+    for i in 0..len {
+        v <<= 4i32;
+        key = (entry_buf[i as usize] as i32) | 0x20;
+        v = v
+            .wrapping_add(
+                (if key > (b'9' as i32) {
+                    key - (b'a' as i32) + 10
+                } else {
+                    key - (b'0' as i32)
+                }) as u32,
+            );
+    }
+    v
 }
 
 fn display_menu() {
-let mut card: *mut card_info = unsafe { core::mem::zeroed() };
-let mut mi: *mut mode_info = unsafe { core::mem::zeroed() };
-let mut ch: i8 = 48;
-let mut i: i32 = 0;
-let mut nmodes: i32 = 0;
-let mut modes_per_line: i32 = 1;
-let mut col: i32 = 0;
-card = unsafe { core::ptr::addr_of_mut!(video_cards) as *mut card_info };
-while card < unsafe { core::ptr::addr_of_mut!(video_cards_end) as *mut card_info } {
-nmodes += unsafe { (*card).nmodes };
-let __v3: *mut card_info = card;
-card = unsafe { __v3.add(1) };
-}
-if nmodes >= 20 {
-modes_per_line = 3;
-}
-while col < modes_per_line {
-unsafe { puts(c"Mode: Resolution:  Type: ".as_ptr()) };
-col += 1;
-}
-unsafe { putchar(10i32) };
-col = 0;
-card = unsafe { core::ptr::addr_of_mut!(video_cards) as *mut card_info };
-while card < unsafe { core::ptr::addr_of_mut!(video_cards_end) as *mut card_info } {
-mi = unsafe { (*card).modes };
-i = 0;
-while i < unsafe { (*card).nmodes } {
-let mut resbuf: [i8; 32] = [0i8; 32];
-let visible: i32 = ((unsafe { (*mi).x }) != 0 && (unsafe { (*mi).y }) != 0) as i32;
-let mode_id: u16 = (if (unsafe { (*mi).mode }) != 0 { (unsafe { (*mi).mode }) as i32 } else { (((unsafe { (*mi).y }) as i32) << 8i32) + ((unsafe { (*mi).x }) as i32) }) as u16;
-if visible != 0 {
-// Hidden mode
-if (unsafe { (*mi).depth }) != 0 {
-unsafe { sprintf(resbuf.as_mut_ptr() as *mut i8, c"%dx%d".as_ptr(), (*mi).y as i32, (*mi).depth as i32) };
-} else {
-unsafe { sprintf(resbuf.as_mut_ptr() as *mut i8, c"%d".as_ptr(), (*mi).y as i32) };
-}
-unsafe { printf(c"%c %03X %4dx%-7s %-6s".as_ptr(), ch as i32, mode_id as i32, (*mi).x as i32, resbuf.as_mut_ptr() as *mut i8, (*card).card_name) };
-col += 1;
-if col >= modes_per_line {
-unsafe { putchar(10i32) };
-col = 0;
-}
-if (ch as i32) == 57 {
-ch = 97;
-} else {
-if (ch as i32) == 122 || (ch as i32) == 32 {
-ch = 32;
-} else {
-ch = ((ch as i32) + 1) as i8;
-}
-}
-// Out of keys...
-}
-i += 1;
-let __v15: *mut mode_info = mi;
-mi = unsafe { __v15.add(1) };
-}
-let __v18: *mut card_info = card;
-card = unsafe { __v18.add(1) };
-}
-if col != 0 {
-unsafe { putchar(10i32) };
-}
+    let mut nmodes: i32 = 0;
+    let mut card: *mut card_info = core::ptr::addr_of_mut!(video_cards)
+        as *mut card_info;
+    while card < (core::ptr::addr_of_mut!(video_cards_end) as *mut card_info) {
+        nmodes += unsafe { (*card).nmodes };
+        card = unsafe { card.add(1) };
+    }
+    let mut modes_per_line: i32 = 1;
+    if nmodes >= 20 {
+        modes_per_line = 3;
+    }
+    let mut col: i32 = 0;
+    while col < modes_per_line {
+        unsafe { puts(c"Mode: Resolution:  Type: ".as_ptr()) };
+        col += 1;
+    }
+    unsafe { putchar(b'\n' as i32) };
+    col = 0;
+    let mut ch: i8 = b'0' as i8;
+    card = core::ptr::addr_of_mut!(video_cards) as *mut card_info;
+    while card < (core::ptr::addr_of_mut!(video_cards_end) as *mut card_info) {
+        let mut mi: *mut mode_info = unsafe { (*card).modes };
+        let mut i: i32 = 0;
+        while i < unsafe { (*card).nmodes } {
+            let mut resbuf: [i8; 32] = [0i8; 32];
+            let visible: bool = (unsafe { (*mi).x }) != 0 && (unsafe { (*mi).y }) != 0;
+            let mode_id: u16 = (if (unsafe { (*mi).mode }) != 0 {
+                unsafe { (*mi).mode as i32 }
+            } else {
+                ((unsafe { (*mi).y as i32 }) << 8i32) + unsafe { (*mi).x as i32 }
+            }) as u16;
+            if visible {
+                // Hidden mode
+                if (unsafe { (*mi).depth }) != 0 {
+                    unsafe {
+                        sprintf(
+                            resbuf.as_mut_ptr(),
+                            c"%dx%d".as_ptr(),
+                            (*mi).y as i32,
+                            (*mi).depth as i32,
+                        )
+                    };
+                } else {
+                    unsafe {
+                        sprintf(resbuf.as_mut_ptr(), c"%d".as_ptr(), (*mi).y as i32)
+                    };
+                }
+                unsafe {
+                    printf(
+                        c"%c %03X %4dx%-7s %-6s".as_ptr(),
+                        ch as i32,
+                        mode_id as i32,
+                        (*mi).x as i32,
+                        resbuf.as_mut_ptr(),
+                        (*card).card_name,
+                    )
+                };
+                col += 1;
+                if col >= modes_per_line {
+                    unsafe { putchar(b'\n' as i32) };
+                    col = 0;
+                }
+                if (ch as i32) == (b'9' as i32) {
+                    ch = b'a' as i8;
+                } else {
+                    if (ch as i32) == (b'z' as i32) || (ch as i32) == (b' ' as i32) {
+                        ch = b' ' as i8;
+                    } else {
+                        ch = ((ch as i32) + 1) as i8;
+                    }
+                } // Out of keys...
+            }
+            i += 1;
+            mi = unsafe { mi.add(1) };
+        }
+        card = unsafe { card.add(1) };
+    }
+    if col != 0 {
+        unsafe { putchar(b'\n' as i32) };
+    }
 }
 
 fn mode_menu() -> u32 {
-let mut key: i32 = 0;
-let mut sel: u32 = 0;
-unsafe { puts(c"Press <ENTER> to see video modes available, <SPACE> to continue, or wait 30 sec\n".as_ptr()) };
-unsafe { kbd_flush() };
-while true {
-key = unsafe { getchar_timeout() };
-if key == 32 || key == 0 {
-return 3844;
-}
-// Default
-if key == 13 {
-break;
-}
-unsafe { putchar(7i32) }; // Beep!
-}
-loop {
-display_menu();
-unsafe { puts(c"Enter a video mode or \"scan\" to scan for additional modes: ".as_ptr()) };
-sel = get_entry();
-if sel != (((H!(115i32) << 12i32) + (H!(99i32) << 8i32) + (H!(97i32) << 4i32) + H!(110i32)) as u32) {
-return sel;
-}
-unsafe { probe_cards(1i32) };
-}
-unsafe { core::mem::zeroed() }
+    unsafe {
+        puts(
+            c"Press <ENTER> to see video modes available, <SPACE> to continue, or wait 30 sec\n"
+                .as_ptr(),
+        )
+    };
+    unsafe { kbd_flush() };
+    loop {
+        let key: i32 = unsafe { getchar_timeout() };
+        if key == (b' ' as i32) || key == 0 {
+            return VIDEO_CURRENT_MODE as u32;
+        } // Default
+        if key == (b'\r' as i32) {
+            break;
+        }
+        unsafe { putchar(b'\x07' as i32) }; // Beep!
+    }
+    loop {
+        display_menu();
+        unsafe {
+            puts(
+                c"Enter a video mode or \"scan\" to scan for additional modes: ".as_ptr(),
+            )
+        };
+        let sel: u32 = get_entry();
+        if sel != (SCAN!() as u32) {
+            return sel;
+        }
+        unsafe { probe_cards(1i32) };
+    }
 }
 
 /// Save screen content to the heap
@@ -1330,121 +1378,139 @@ struct saved_screen {
     data: *mut u16,
 }
 
-
 static mut saved: saved_screen = unsafe { core::mem::zeroed() };
 
 fn save_screen() {
-// Should be called after store_mode_params()
-unsafe {
-saved.x = boot_params.screen_info.orig_video_cols as i32;
-}
-unsafe {
-saved.y = boot_params.screen_info.orig_video_lines as i32;
-}
-unsafe {
-saved.curx = boot_params.screen_info.orig_x as i32;
-}
-unsafe {
-saved.cury = boot_params.screen_info.orig_y as i32;
-}
-if !heap_free((((unsafe { saved.x }) * unsafe { saved.y }) as u32).wrapping_mul(core::mem::size_of::<u16>() as u32).wrapping_add(512)) {
-return;
-}
-// Not enough heap to save the screen
-unsafe {
-saved.data = GET_HEAP!(u16, saved.x * saved.y);
-}
-set_fs(unsafe { video_segment });
-unsafe { copy_from_fs(saved.data as *mut (), 0u32, ((saved.x * saved.y) as u32).wrapping_mul(core::mem::size_of::<u16>() as u32)) };
+    // Should be called after store_mode_params()
+    unsafe {
+        saved.x = boot_params.screen_info.orig_video_cols as i32;
+        saved.y = boot_params.screen_info.orig_video_lines as i32;
+        saved.curx = boot_params.screen_info.orig_x as i32;
+        saved.cury = boot_params.screen_info.orig_y as i32;
+    }
+    if !heap_free(
+        unsafe {
+            ((saved.x * saved.y) as u32)
+                .wrapping_mul(core::mem::size_of::<u16>() as u32)
+                .wrapping_add(512)
+        },
+    ) {
+        return;
+    } // Not enough heap to save the screen
+    unsafe {
+        saved.data = GET_HEAP!(u16, saved.x * saved.y);
+    }
+    set_fs(unsafe { video_segment });
+    unsafe {
+        copy_from_fs(
+            saved.data as *mut (),
+            0u32,
+            ((saved.x * saved.y) as u32).wrapping_mul(core::mem::size_of::<u16>() as u32),
+        )
+    };
 }
 
 fn restore_screen() {
-// Should be called after store_mode_params()
-let xs: i32 = (unsafe { boot_params.screen_info.orig_video_cols }) as i32;
-let ys: i32 = (unsafe { boot_params.screen_info.orig_video_lines }) as i32;
-let mut dst: u32 = 0;
-let mut src: *mut u16 = unsafe { saved.data };
-let mut ireg: biosregs = unsafe { core::mem::zeroed() };
-if (unsafe { graphic_mode }) != 0 {
-return;
-}
-// Can't restore onto a graphic mode
-if src.is_null() {
-return;
-}
-// No saved screen contents
-// Restore screen contents
-set_fs(unsafe { video_segment });
-for y in 0..ys {
-let mut npad: i32 = if y < unsafe { saved.y } {
-let copy: i32 = if xs < unsafe { saved.x } { xs } else { unsafe { saved.x } };
-unsafe { copy_to_fs(dst, src as *mut (), (copy as u32).wrapping_mul(core::mem::size_of::<u16>() as u32)) };
-dst = dst.wrapping_add((copy as u32).wrapping_mul(core::mem::size_of::<u16>() as u32));
-let __v2: *mut u16 = src;
-src = unsafe { __v2.offset(saved.x as isize) };
-if xs < unsafe { saved.x } { 0 } else { xs - unsafe { saved.x } }
-} else {
-xs
-};
-// Writes "npad" blank characters to
-// video_segment:dst and advances dst
-unsafe {
-let __t0: u32;
-let __t1: u32;
-core::arch::asm!("pushw %es ; movw %bx,%es ; shrw %cx ; jnc 1f ; stosw \n\t1: rep stosl ; popw %es", inlateout("di") dst as u32 => __t0, inlateout("cx") npad as u32 => __t1, in("bx") video_segment as u16, in("ax") (119539488 as i32) as u32, options(nostack, att_syntax));
-dst = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-npad = unsafe { core::mem::transmute::<u32, i32>(__t1 as u32) };
-}
-}
-// Restore cursor position
-if (unsafe { saved.curx }) >= xs {
-unsafe {
-saved.curx = xs - 1;
-}
-}
-if (unsafe { saved.cury }) >= ys {
-unsafe {
-saved.cury = ys - 1;
-}
-}
-unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.ah = 2;
-}
-// Set cursor position
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.dh = saved.cury as u8;
-}
-unsafe {
-ireg.__slate_anon_0.__slate_anon_2.dl = saved.curx as u8;
-}
-unsafe { intcall(16u8, core::ptr::addr_of_mut!(ireg) as *const biosregs, core::ptr::null_mut::<biosregs>()) };
-store_cursor_position();
+    // Should be called after store_mode_params()
+    let xs: i32 = unsafe { boot_params.screen_info.orig_video_cols as i32 };
+    let ys: i32 = unsafe { boot_params.screen_info.orig_video_lines as i32 };
+    let mut dst: u32 = 0;
+    let mut src: *mut u16 = unsafe { saved.data };
+    let mut ireg: biosregs = biosregs::ZERO;
+    if (unsafe { graphic_mode }) != 0 {
+        return;
+    } // Can't restore onto a graphic mode
+    if src.is_null() {
+        return;
+    } // No saved screen contents
+    // Restore screen contents
+    set_fs(unsafe { video_segment });
+    let mut y: i32 = 0;
+    while y < ys {
+        let mut npad: i32 = if y < unsafe { saved.y } {
+            let copy: i32 = if xs < unsafe { saved.x } {
+                xs
+            } else {
+                unsafe { saved.x }
+            };
+            unsafe {
+                copy_to_fs(
+                    dst,
+                    src as *mut (),
+                    (copy as u32).wrapping_mul(core::mem::size_of::<u16>() as u32),
+                )
+            };
+            dst = dst
+                .wrapping_add(
+                    (copy as u32).wrapping_mul(core::mem::size_of::<u16>() as u32),
+                );
+            src = unsafe { src.offset(saved.x as isize) };
+            if xs < unsafe { saved.x } { 0 } else { xs - unsafe { saved.x } }
+        } else {
+            xs
+        };
+        // Writes "npad" blank characters to
+        // video_segment:dst and advances dst
+        unsafe {
+            core::arch::asm!(
+                "pushw %es ; movw %bx,%es ; shrw %cx ; jnc 1f ; stosw \n\t1: rep stosl ; popw %es",
+                inlateout("di") dst => dst,
+                inlateout("cx") npad => npad,
+                in("bx") video_segment,
+                in("ax") 0x07200720i32,
+                options(nostack, att_syntax),
+            );
+        }
+        y += 1;
+    }
+    // Restore cursor position
+    if (unsafe { saved.curx }) >= xs {
+        unsafe {
+            saved.curx = xs - 1;
+        }
+    }
+    if (unsafe { saved.cury }) >= ys {
+        unsafe {
+            saved.cury = ys - 1;
+        }
+    }
+    unsafe { initregs(core::ptr::addr_of_mut!(ireg)) };
+    ireg.__slate_anon_0.__slate_anon_2.ah = 0x02; // Set cursor position
+    ireg.__slate_anon_0.__slate_anon_2.dh = unsafe { saved.cury as u8 };
+    ireg.__slate_anon_0.__slate_anon_2.dl = unsafe { saved.curx as u8 };
+    unsafe {
+        intcall(
+            0x10u8,
+            core::ptr::addr_of_mut!(ireg) as *const biosregs,
+            core::ptr::null_mut::<biosregs>(),
+        )
+    };
+    store_cursor_position();
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn set_video() {
-let mut mode: u16 = unsafe { boot_params.hdr.vid_mode };
-RESET_HEAP!();
-store_mode_params();
-save_screen();
-unsafe { probe_cards(0i32) };
-loop {
-if (mode as i32) == 65533 {
-mode = mode_menu() as u16;
-}
-if (unsafe { set_mode(mode) }) == 0 {
-break;
-}
-unsafe { printf(c"Undefined video mode number: %x\n".as_ptr(), mode as i32) };
-mode = 65533;
-}
-unsafe {
-boot_params.hdr.vid_mode = mode;
-}
-unsafe { vesa_store_edid() };
-store_mode_params();
-if (unsafe { do_restore }) != 0 {
-restore_screen();
-}
+    let mut mode: u16 = unsafe { boot_params.hdr.vid_mode };
+    RESET_HEAP!();
+    store_mode_params();
+    save_screen();
+    unsafe { probe_cards(0i32) };
+    loop {
+        if (mode as i32) == ASK_VGA {
+            mode = mode_menu() as u16;
+        }
+        if (unsafe { set_mode(mode) }) == 0 {
+            break;
+        }
+        unsafe { printf(c"Undefined video mode number: %x\n".as_ptr(), mode as i32) };
+        mode = ASK_VGA as u16;
+    }
+    unsafe {
+        boot_params.hdr.vid_mode = mode;
+    }
+    unsafe { vesa_store_edid() };
+    store_mode_params();
+    if (unsafe { do_restore }) != 0 {
+        restore_screen();
+    }
 }

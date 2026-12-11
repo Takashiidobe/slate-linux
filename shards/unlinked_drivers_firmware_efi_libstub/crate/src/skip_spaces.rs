@@ -350,27 +350,29 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 /// Note: isspace() must return false for %NUL-terminator
 macro_rules! isspace {
-($c:expr) => {
-(__ismask!($c) as i32) & 32 != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & 0x20 != 0
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn skip_spaces(mut str: *const i8) -> *mut i8 {
-while isspace!(unsafe { *str }) {
-let __v0: *const i8 = str;
-str = unsafe { __v0.add(1) };
-}
-str as *mut i8
+    while unsafe { isspace!(*str) } {
+        str = unsafe { str.add(1) };
+    }
+    str as *mut i8
 }

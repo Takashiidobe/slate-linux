@@ -581,6 +581,17 @@
 //! per-IO O_SYNC
 //! File supports atomic writes
 //! ***DANGEROUS*** don't add guard page
+//! __get_unaligned_t - read an unaligned value from memory.
+//! @type:	the type to load from the pointer.
+//! @ptr:	the pointer to load from.
+//!
+//! Use memcpy to affect an unaligned type sized load avoiding undefined behavior
+//! from approaches like type punning that require -fno-strict-aliasing in order
+//! to be correct. As type may be const, use __unqual_scalar_typeof to map to a
+//! non-const type - you can't memcpy into a const type. The
+//! __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
+//! expression rather than type, a pointer is used to avoid warnings about mixing
+//! the use of 0 and NULL. The void* cast silences ubsan warnings.
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -604,9 +615,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -948,7 +956,6 @@
 // compiler has support to do so.
 // Helpers for emitting diagnostics in pragmas.
 // The type of an index into the pagecache.
-// Return values (< 0 = Error)
 // This version is i.e. to prevent dead stores elimination on @ptr
 // where gcc and llvm may behave differently when otherwise using
 // normal barrier(): while gcc behavior gets along with a normal
@@ -1544,37 +1551,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2283,111 +2260,178 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
+}
+
+const HEADER_HAS_FILTER: i64 = 0x00000800i64;
+
+macro_rules! HEADER_SIZE_MAX {
+    () => {
+        9i32
+            .wrapping_add(7i32)
+            .wrapping_add(1)
+            .wrapping_add(8)
+            .wrapping_add(8)
+            .wrapping_add(4)
+            .wrapping_add(1)
+            .wrapping_add(255)
+            .wrapping_add(4)
+    };
+}
+
+macro_rules! HEADER_SIZE_MIN {
+    () => {
+        9i32
+            .wrapping_add(7i32)
+            .wrapping_add(4)
+            .wrapping_add(8)
+            .wrapping_add(1)
+            .wrapping_add(4)
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+macro_rules! LZO_BLOCK_SIZE {
+    () => {
+        256i64.wrapping_mul(1024i64)
+    };
+}
+
+const LZO_E_OK: i32 = 0i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
 }
 
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u32>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
-/// __get_unaligned_t - read an unaligned value from memory.
-/// @type:	the type to load from the pointer.
-/// @ptr:	the pointer to load from.
-///
-/// Use memcpy to affect an unaligned type sized load avoiding undefined behavior
-/// from approaches like type punning that require -fno-strict-aliasing in order
-/// to be correct. As type may be const, use __unqual_scalar_typeof to map to a
-/// non-const type - you can't memcpy into a const type. The
-/// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
-/// expression rather than type, a pointer is used to avoid warnings about mixing
-/// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__6 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u16>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2397,64 +2441,54 @@ __v
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
-}
-
-macro_rules! __swab16 {
-($x:expr) => {
-unsafe { __slate_intrinsic_1a0c079c71348b00(($x) as u16) }
-};
-}
-
-macro_rules! __swab32 {
-($x:expr) => {
-unsafe { __slate_intrinsic_e94e9cf815168b51(($x) as u32) }
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! free {
-($a:expr) => {
-unsafe { kfree(($a) as *const ()) };
-};
+    ($a:expr) => {
+        unsafe { kfree(($a) as *const ()) };
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut sighand_cachep: *mut kmem_cache;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
-    fn lzo1x_decompress_safe(arg0: *const u8, arg1: u64, arg2: *mut u8, arg3: *mut u64) -> i32;
+    fn lzo1x_decompress_safe(
+        arg0: *const u8,
+        arg1: u64,
+        arg2: *mut u8,
+        arg3: *mut u64,
+    ) -> i32;
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn kfree(arg0: *const ());
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
@@ -2486,14 +2520,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2502,22 +2534,39 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
+
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2525,226 +2574,255 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_390() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("391: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 391b - ., 3; .popsection\n# {0}", const 391 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_390() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "391: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 391b - ., 3; .popsection\n# {0}",
+                const 391i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 fn get_unaligned_be16(p: *const ()) -> u16 {
-__swab16!(__get_unaligned_t__6!(u16, p))
+    let mut __v0: u16;
+    let __get_unaligned_ctrl_type: Option<&u16> = None;
+    let mut __get_unaligned_val: u16 = 0;
+    unsafe {
+        core::ptr::copy_nonoverlapping(
+            (p as *mut ()) as *const u8,
+            core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+            (core::mem::size_of::<u16>() as u64) as usize,
+        )
+    };
+    __v0 = __get_unaligned_val;
+    unsafe { __slate_intrinsic_1a0c079c71348b00((__v0 as u16) as u16) as u16 }
 }
 
 fn get_unaligned_be32(p: *const ()) -> u32 {
-__swab32!(__get_unaligned_t!(u32, p))
+    let mut __v0: u32;
+    let __get_unaligned_ctrl_type: Option<&u32> = None;
+    let mut __get_unaligned_val: u32 = 0;
+    unsafe {
+        core::ptr::copy_nonoverlapping(
+            (p as *mut ()) as *const u8,
+            core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+            (core::mem::size_of::<u32>() as u64) as usize,
+        )
+    };
+    __v0 = __get_unaligned_val;
+    unsafe { __slate_intrinsic_e94e9cf815168b51((__v0 as u32) as u32) as u32 }
 }
 
-static lzop_magic: [u8; 9] = [137, 76, 90, 79, 0, 13, 10, 26, 10];
+static lzop_magic: [u8; 9] = [137, 0x4c, 0x5a, 0x4f, 0x00, 0x0d, 0x0a, 0x1a, 0x0a];
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn parse_header(input: *mut u8, skip: *mut i64, in_len: i64) -> i64 {
-// read magic: 9 first bits
-let mut l: i32 = 0;
-let mut parse: *mut u8 = input;
-let end: *mut u8 = input.wrapping_offset(in_len as isize);
-let mut version: u16 = 0;
-// Check that there's enough input to possibly have a valid header.
-// Then it is possible to parse several fields until the minimum
-// size may have been used.
-if in_len < 33i64 {
-return 0;
-}
-while l < 9 {
-let __v0: *mut u8 = parse;
-parse = __v0.wrapping_offset(1 as isize);
-if ((unsafe { *__v0 }) as i32) != ((unsafe { lzop_magic[l as usize] }) as i32) {
-return 0;
-}
-l = l.wrapping_add(1);
-}
-// get version (2bytes), skip library version (2),
-// 'need to be extracted' version (2) and
-// method (1)
-version = get_unaligned_be16(parse as *const ());
-let __v5: *mut u8 = parse;
-parse = __v5.wrapping_offset(7 as isize);
-if (version as i32) >= 2368 {
-let __v7: *mut u8 = parse;
-parse = __v7.wrapping_offset(1 as isize);
-}
-if (get_unaligned_be32(parse as *const ()) as i64) & 2048 != 0 {
-let __v9: *mut u8 = parse;
-parse = __v9.wrapping_offset(8 as isize);
-} else {
-let __v11: *mut u8 = parse;
-parse = __v11.wrapping_offset(4 as isize);
-}
-// flags + filter info
-// flags
-// At least mode, mtime_low, filename length, and checksum must
-// be left to be parsed. If also mtime_high is present, it's OK
-// because the next input buffer check is after reading the
-// filename length.
-if ((unsafe { end.offset_from(parse as *mut u8) }) as i64) < 13i64 {
-return 0;
-}
-// skip mode and mtime_low
-let __v13: *mut u8 = parse;
-parse = __v13.wrapping_offset(8 as isize);
-if (version as i32) >= 2368 {
-let __v15: *mut u8 = parse;
-parse = __v15.wrapping_offset(4 as isize);
-}
-// skip mtime_high
-let __v17: *mut u8 = parse;
-parse = __v17.wrapping_offset(1 as isize);
-l = (unsafe { *__v17 }) as i32;
-// don't care about the file name, and skip checksum
-if ((unsafe { end.offset_from(parse as *mut u8) }) as i64) < (l.wrapping_add(4) as i64) {
-return 0;
-}
-let __v19: *mut u8 = parse;
-parse = __v19.wrapping_offset(l.wrapping_add(4) as isize);
-unsafe {
-*skip = parse.offset_from(input as *mut u8) as i64;
-}
-1
+    let mut l: i32 = 0;
+    let mut parse: *mut u8 = input;
+    let end: *mut u8 = input.wrapping_offset(in_len as isize);
+    let mut version: u16 = 0;
+    // Check that there's enough input to possibly have a valid header.
+    // Then it is possible to parse several fields until the minimum
+    // size may have been used.
+    if in_len < (HEADER_SIZE_MIN!() as i64) {
+        return 0;
+    }
+    // read magic: 9 first bits
+    l = 0;
+    while l < 9 {
+        let __v0: *mut u8 = parse;
+        parse = __v0.wrapping_offset(1 as isize);
+        if (unsafe { *__v0 as i32 }) != (lzop_magic[l as usize] as i32) {
+            return 0;
+        }
+        l = l.wrapping_add(1);
+    }
+    // get version (2bytes), skip library version (2),
+    // 'need to be extracted' version (2) and
+    // method (1)
+    version = get_unaligned_be16(parse as *const ());
+    parse = parse.wrapping_offset(7 as isize);
+    if (version as i32) >= 0x0940 {
+        parse = parse.wrapping_offset(1 as isize);
+    }
+    if (get_unaligned_be32(parse as *const ()) as i64) & HEADER_HAS_FILTER != 0 {
+        parse = parse.wrapping_offset(8 as isize);
+    } else {
+        parse = parse.wrapping_offset(4 as isize);
+    } // flags + filter info
+    // flags
+    // At least mode, mtime_low, filename length, and checksum must
+    // be left to be parsed. If also mtime_high is present, it's OK
+    // because the next input buffer check is after reading the
+    // filename length.
+    if (unsafe { end.offset_from(parse as *mut u8) as i64 })
+        < (8i32.wrapping_add(1i32).wrapping_add(4) as i64) {
+        return 0;
+    }
+    // skip mode and mtime_low
+    parse = parse.wrapping_offset(8 as isize);
+    if (version as i32) >= 0x0940 {
+        parse = parse.wrapping_offset(4 as isize);
+    } // skip mtime_high
+    let __v2: *mut u8 = parse;
+    parse = __v2.wrapping_offset(1 as isize);
+    l = unsafe { *__v2 as i32 };
+    // don't care about the file name, and skip checksum
+    if (unsafe { end.offset_from(parse as *mut u8) as i64 })
+        < (l.wrapping_add(4) as i64) {
+        return 0;
+    }
+    parse = parse.wrapping_offset(l.wrapping_add(4) as isize);
+    unsafe {
+        *skip = parse.offset_from(input as *mut u8) as i64;
+    }
+    1
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -2753,291 +2831,385 @@ unsafe {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn unlzo(input: *mut u8, mut in_len: i64, fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, flush: Option<unsafe extern "C" fn(*mut (), u64) -> i64>, output: *mut u8, posp: *mut i64, error: Option<unsafe extern "C" fn(*mut u8)>) -> i32 {
-let mut __slate_compound_52: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_54: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_55: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_57: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __v11: bool = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_35: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_39: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut ret: i32 = unsafe { core::mem::zeroed() };
-let mut out_buf: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_44: *mut *mut u8 = core::ptr::addr_of_mut!(out_buf) as *mut *mut u8;
-let mut in_buf_save: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_45: *mut *mut u8 = core::ptr::addr_of_mut!(in_buf_save) as *mut *mut u8;
-let mut in_buf: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_46: *mut *mut u8 = core::ptr::addr_of_mut!(in_buf) as *mut *mut u8;
-let mut tmp: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_47: *mut u64 = core::ptr::addr_of_mut!(tmp) as *mut u64;
-let mut dst_len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_48: *mut u32 = core::ptr::addr_of_mut!(dst_len) as *mut u32;
-let mut src_len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_49: *mut u32 = core::ptr::addr_of_mut!(src_len) as *mut u32;
-let mut skip: i64 = unsafe { core::mem::zeroed() };
-let mut r: u8 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-r = 0;
-skip = 0;
-let __slate_auto_bytes_3 = __slate_slot_49 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_48 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_47 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_46 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_45 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_44 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 8usize);
-ret = 1i32.wrapping_neg();
-if !output.is_null() {
-*__slate_slot_44 = output;
-} else {
-if flush == None {
-error.unwrap()(c"NULL output pointer and no flush function provided".as_ptr() as *mut u8);
-break '__join_0;
-} else {
-let __slate_auto_bytes_2 = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_39 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_39 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_40 = _kmalloc_noprof(262144u64, 3264u32, *{
-__slate_compound_55 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_55)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_40 = _kmalloc_noprof(262144u64, 3264u32, *{
-__slate_compound_57 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_57)
-});
-}
-*__slate_slot_44 = *__slate_slot_40 as *mut u8;
-if (*__slate_slot_44).is_null() {
-error.unwrap()(c"Could not allocate output buffer".as_ptr() as *mut u8);
-break '__join_0;
-}
-}
-}
-'__join_2: {
-if !input.is_null() && fill != None {
-error.unwrap()(c"Both input pointer and fill function provided, don't know what to do".as_ptr() as *mut u8);
-} else {
-if !input.is_null() {
-*__slate_slot_46 = input;
-} else {
-if fill == None {
-error.unwrap()(c"NULL input pointer and missing fill function".as_ptr() as *mut u8);
-break '__join_2;
-} else {
-let __slate_auto_bytes_1 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_35 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_35 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_36 = _kmalloc_noprof(278597u64, 3264u32, *{
-__slate_compound_52 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_52)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_36 = _kmalloc_noprof(278597u64, 3264u32, *{
-__slate_compound_54 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_54)
-});
-}
-*__slate_slot_46 = *__slate_slot_36 as *mut u8;
-if (*__slate_slot_46).is_null() {
-error.unwrap()(c"Could not allocate input buffer".as_ptr() as *mut u8);
-break '__join_2;
-}
-}
-}
-*__slate_slot_45 = *__slate_slot_46;
-if !posp.is_null() {
-*posp = 0;
-}
-if fill != None {
-// Start from in_buf + HEADER_SIZE_MAX to make it possible
-// to use memcpy() to copy the unused data to the beginning
-// of the buffer. This way memmove() isn't needed which
-// is missing from pre-boot environments of most archs.
-let __v34: *mut u8 = *__slate_slot_46;
-*__slate_slot_46 = __v34.wrapping_offset(297i32 as isize);
-in_len = fill.unwrap()(*__slate_slot_46 as *mut (), 297u64);
-}
-'__join_4: {
-if parse_header(*__slate_slot_46, core::ptr::addr_of_mut!(skip), in_len) == 0 {
-error.unwrap()(c"invalid header".as_ptr() as *mut u8);
-} else {
-let __v32: *mut u8 = *__slate_slot_46;
-*__slate_slot_46 = __v32.wrapping_offset(skip as isize);
-in_len = in_len.wrapping_sub(skip);
-if fill != None {
-// Move the unused data to the beginning of the buffer.
-memcpy(*__slate_slot_45 as *mut (), *__slate_slot_46 as *const (), in_len as u64);
-*__slate_slot_46 = *__slate_slot_45;
-}
-if !posp.is_null() {
-*posp = skip;
-}
-'__join_41: {
-'__join_39: {
-'__join_36: {
-'__join_31: {
-'__join_29: {
-'__join_24: {
-loop {
-// read uncompressed block size
-if fill != None && in_len < 4 {
-skip = fill.unwrap()((*__slate_slot_46).wrapping_offset(in_len as isize) as *mut (), 4i64.wrapping_sub(in_len) as u64);
-if skip > 0 {
-in_len = in_len.wrapping_add(skip);
-}
-}
-if in_len < 4 {
-break '__join_41;
-} else {
-*__slate_slot_48 = get_unaligned_be32(*__slate_slot_46 as *const ());
-let __v26: *mut u8 = *__slate_slot_46;
-*__slate_slot_46 = __v26.wrapping_offset(4 as isize);
-in_len = in_len.wrapping_sub(4);
-// exit if last block
-if *__slate_slot_48 == 0 {
-break '__join_39;
-} else {
-if (*__slate_slot_48 as i64) > 262144i64 {
-break '__join_36;
-} else {
-// read compressed block size, and skip block checksum info
-if fill != None && in_len < 8 {
-skip = fill.unwrap()((*__slate_slot_46).wrapping_offset(in_len as isize) as *mut (), 8i64.wrapping_sub(in_len) as u64);
-if skip > 0 {
-in_len = in_len.wrapping_add(skip);
-}
-}
-if in_len < 8 {
-break '__join_31;
-} else {
-*__slate_slot_49 = get_unaligned_be32(*__slate_slot_46 as *const ());
-let __v17: *mut u8 = *__slate_slot_46;
-*__slate_slot_46 = __v17.wrapping_offset(8 as isize);
-in_len = in_len.wrapping_sub(8);
-if *__slate_slot_49 <= 0 || *__slate_slot_49 > *__slate_slot_48 {
-break '__join_29;
-} else {
-// decompress
-if fill != None && in_len < (*__slate_slot_49 as i64) {
-skip = fill.unwrap()((*__slate_slot_46).wrapping_offset(in_len as isize) as *mut (), (*__slate_slot_49 as i64).wrapping_sub(in_len) as u64);
-if skip > 0 {
-in_len = in_len.wrapping_add(skip);
-}
-}
-if in_len < (*__slate_slot_49 as i64) {
-break '__join_24;
-} else {
-*__slate_slot_47 = *__slate_slot_48 as u64;
-// When the input data is not compressed at all,
-// lzo1x_decompress_safe will fail, so call memcpy()
-// instead
-if unlikely!(*__slate_slot_48 == *__slate_slot_49) != 0 {
-memcpy(*__slate_slot_44 as *mut (), *__slate_slot_46 as *const (), *__slate_slot_49 as u64);
-} else {
-r = lzo1x_decompress_safe(*__slate_slot_46 as *const u8, *__slate_slot_49 as u64, *__slate_slot_44, core::ptr::addr_of_mut!(*__slate_slot_47)) as u8;
-if (r as i32) != 0 || (*__slate_slot_48 as u64) != *__slate_slot_47 {
-break;
-}
-}
-if flush != None {
-__v11 = flush.unwrap()(*__slate_slot_44 as *mut (), *__slate_slot_48 as u64) != (*__slate_slot_48 as i64);
-} else {
-__v11 = false;
-}
-if __v11 {
-break '__join_4;
-} else {
-if !output.is_null() {
-let __v10: *mut u8 = *__slate_slot_44;
-*__slate_slot_44 = __v10.wrapping_offset(*__slate_slot_48 as isize);
-}
-if !posp.is_null() {
-let __v7: i64 = *posp;
-*posp = __v7.wrapping_add((*__slate_slot_49).wrapping_add(12) as i64);
-}
-let __v5: *mut u8 = *__slate_slot_46;
-*__slate_slot_46 = __v5.wrapping_offset(*__slate_slot_49 as isize);
-in_len = in_len.wrapping_sub(*__slate_slot_49 as i64);
-if fill != None {
-// If there happens to still be unused data left in
-// in_buf, move it to the beginning of the buffer.
-// Use a loop to avoid memmove() dependency.
-if in_len > 0 {
-skip = 0;
-while skip < in_len {
-*(*__slate_slot_45).wrapping_offset(skip as isize) = *(*__slate_slot_46).wrapping_offset(skip as isize);
-skip = skip.wrapping_add(1);
-}
-}
-*__slate_slot_46 = *__slate_slot_45;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-error.unwrap()(c"Compressed data violation".as_ptr() as *mut u8);
-break '__join_4;
-}
-error.unwrap()(c"file corrupted".as_ptr() as *mut u8);
-break '__join_4;
-}
-error.unwrap()(c"file corrupted".as_ptr() as *mut u8);
-break '__join_4;
-}
-error.unwrap()(c"file corrupted".as_ptr() as *mut u8);
-break '__join_4;
-}
-error.unwrap()(c"dest len longer than block size".as_ptr() as *mut u8);
-break '__join_4;
-}
-if !posp.is_null() {
-let __v21: i64 = *posp;
-*posp = __v21.wrapping_add(4);
-}
-ret = 0;
-break '__join_4;
-}
-error.unwrap()(c"file corrupted".as_ptr() as *mut u8);
-}
-}
-if input.is_null() {
-free!(*__slate_slot_45);
-}
-}
-}
-if output.is_null() {
-free!(*__slate_slot_44);
-}
-}
-return ret;
-}
+extern "C" fn unlzo(
+    input: *mut u8,
+    mut in_len: i64,
+    fill: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    flush: Option<unsafe extern "C" fn(*mut (), u64) -> i64>,
+    output: *mut u8,
+    posp: *mut i64,
+    error: Option<unsafe extern "C" fn(*mut u8)>,
+) -> i32 {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_8: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_9: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut r: u8 = 0;
+    let mut skip: i64 = 0;
+    let mut src_len: u32 = 0;
+    let mut dst_len: u32 = 0;
+    let mut tmp: u64 = 0;
+    let mut in_buf: *mut u8 = core::ptr::null_mut();
+    let mut in_buf_save: *mut u8 = core::ptr::null_mut();
+    let mut out_buf: *mut u8 = core::ptr::null_mut();
+    let mut ret: i32 = -1;
+    '__slate_break_0: {
+        if !::slate_support::opaque_is_null(output) {
+            out_buf = output;
+        } else {
+            if flush == None {
+                unsafe {
+                    error
+                        .unwrap()(
+                        c"NULL output pointer and no flush function provided".as_ptr()
+                            as *mut u8,
+                    )
+                };
+                break '__slate_break_0;
+            } else {
+                let mut __v1: *mut ();
+                let mut __v2: *mut ();
+                let mut _res: *mut () = core::ptr::null_mut();
+                if mem_alloc_profiling_enabled() {
+                    let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                    _old = core::ptr::null_mut::<alloc_tag>();
+                    _res = _kmalloc_noprof(
+                        256i64.wrapping_mul(1024i64) as u64,
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_3)
+                            }
+                        },
+                    );
+                    alloc_tag_restore!();
+                } else {
+                    _res = _kmalloc_noprof(
+                        256i64.wrapping_mul(1024i64) as u64,
+                        ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                            | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                            | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                        unsafe {
+                            *{
+                                __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                                core::ptr::addr_of_mut!(__slate_compound_4)
+                            }
+                        },
+                    );
+                }
+                __v2 = _res;
+                __v1 = __v2;
+                out_buf = __v1 as *mut u8;
+                if ::slate_support::opaque_is_null(out_buf) {
+                    unsafe {
+                        error
+                            .unwrap()(
+                            c"Could not allocate output buffer".as_ptr() as *mut u8,
+                        )
+                    };
+                    break '__slate_break_0;
+                }
+            }
+        }
+        '__slate_break_5: {
+            if !::slate_support::opaque_is_null(input) && fill != None {
+                unsafe {
+                    error
+                        .unwrap()(
+                        c"Both input pointer and fill function provided, don't know what to do"
+                            .as_ptr() as *mut u8,
+                    )
+                };
+            } else {
+                if !::slate_support::opaque_is_null(input) {
+                    in_buf = input;
+                } else {
+                    if fill == None {
+                        unsafe {
+                            error
+                                .unwrap()(
+                                c"NULL input pointer and missing fill function".as_ptr()
+                                    as *mut u8,
+                            )
+                        };
+                        break '__slate_break_5;
+                    } else {
+                        let mut __v6: *mut ();
+                        let mut __v7: *mut ();
+                        let mut _res: *mut () = core::ptr::null_mut();
+                        if mem_alloc_profiling_enabled() {
+                            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+                            _old = core::ptr::null_mut::<alloc_tag>();
+                            _res = _kmalloc_noprof(
+                                256i64
+                                    .wrapping_mul(1024i64)
+                                    .wrapping_add(256i64.wrapping_mul(1024i64) / 16)
+                                    .wrapping_add(64)
+                                    .wrapping_add(3)
+                                    .wrapping_add(2) as u64,
+                                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                                unsafe {
+                                    *{
+                                        __slate_compound_8 = __SlateRecord_slab_h_532 {};
+                                        core::ptr::addr_of_mut!(__slate_compound_8)
+                                    }
+                                },
+                            );
+                            alloc_tag_restore!();
+                        } else {
+                            _res = _kmalloc_noprof(
+                                256i64
+                                    .wrapping_mul(1024i64)
+                                    .wrapping_add(256i64.wrapping_mul(1024i64) / 16)
+                                    .wrapping_add(64)
+                                    .wrapping_add(3)
+                                    .wrapping_add(2) as u64,
+                                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                                unsafe {
+                                    *{
+                                        __slate_compound_9 = __SlateRecord_slab_h_532 {};
+                                        core::ptr::addr_of_mut!(__slate_compound_9)
+                                    }
+                                },
+                            );
+                        }
+                        __v7 = _res;
+                        __v6 = __v7;
+                        in_buf = __v6 as *mut u8;
+                        if ::slate_support::opaque_is_null(in_buf) {
+                            unsafe {
+                                error
+                                    .unwrap()(
+                                    c"Could not allocate input buffer".as_ptr() as *mut u8,
+                                )
+                            };
+                            break '__slate_break_5;
+                        }
+                    }
+                }
+                in_buf_save = in_buf;
+                if !::slate_support::opaque_is_null(posp) {
+                    unsafe {
+                        *posp = 0;
+                    }
+                }
+                if fill != None {
+                    // Start from in_buf + HEADER_SIZE_MAX to make it possible
+                    // to use memcpy() to copy the unused data to the beginning
+                    // of the buffer. This way memmove() isn't needed which
+                    // is missing from pre-boot environments of most archs.
+                    in_buf = in_buf.wrapping_offset(HEADER_SIZE_MAX!() as isize);
+                    in_len = unsafe {
+                        fill.unwrap()(in_buf as *mut (), HEADER_SIZE_MAX!() as u64)
+                    };
+                }
+                '__slate_break_10: {
+                    if parse_header(in_buf, core::ptr::addr_of_mut!(skip), in_len) == 0 {
+                        unsafe { error.unwrap()(c"invalid header".as_ptr() as *mut u8) };
+                    } else {
+                        in_buf = in_buf.wrapping_offset(skip as isize);
+                        in_len = in_len.wrapping_sub(skip);
+                        if fill != None {
+                            // Move the unused data to the beginning of the buffer.
+                            unsafe {
+                                memcpy(
+                                    in_buf_save as *mut (),
+                                    in_buf as *const (),
+                                    in_len as u64,
+                                )
+                            };
+                            in_buf = in_buf_save;
+                        }
+                        if !::slate_support::opaque_is_null(posp) {
+                            unsafe {
+                                *posp = skip;
+                            }
+                        }
+                        loop {
+                            // read uncompressed block size
+                            if fill != None && in_len < 4 {
+                                skip = unsafe {
+                                    fill
+                                        .unwrap()(
+                                        in_buf.wrapping_offset(in_len as isize) as *mut (),
+                                        4i64.wrapping_sub(in_len) as u64,
+                                    )
+                                };
+                                if skip > 0 {
+                                    in_len = in_len.wrapping_add(skip);
+                                }
+                            }
+                            if in_len < 4 {
+                                unsafe {
+                                    error.unwrap()(c"file corrupted".as_ptr() as *mut u8)
+                                };
+                                break '__slate_break_10;
+                            }
+                            dst_len = get_unaligned_be32(in_buf as *const ());
+                            in_buf = in_buf.wrapping_offset(4 as isize);
+                            in_len = in_len.wrapping_sub(4);
+                            // exit if last block
+                            if dst_len == 0 {
+                                if !::slate_support::opaque_is_null(posp) {
+                                    unsafe {
+                                        *posp = (*posp).wrapping_add(4);
+                                    }
+                                }
+                                break;
+                            }
+                            if (dst_len as i64) > LZO_BLOCK_SIZE!() {
+                                unsafe {
+                                    error
+                                        .unwrap()(
+                                        c"dest len longer than block size".as_ptr() as *mut u8,
+                                    )
+                                };
+                                break '__slate_break_10;
+                            }
+                            // read compressed block size, and skip block checksum info
+                            if fill != None && in_len < 8 {
+                                skip = unsafe {
+                                    fill
+                                        .unwrap()(
+                                        in_buf.wrapping_offset(in_len as isize) as *mut (),
+                                        8i64.wrapping_sub(in_len) as u64,
+                                    )
+                                };
+                                if skip > 0 {
+                                    in_len = in_len.wrapping_add(skip);
+                                }
+                            }
+                            if in_len < 8 {
+                                unsafe {
+                                    error.unwrap()(c"file corrupted".as_ptr() as *mut u8)
+                                };
+                                break '__slate_break_10;
+                            }
+                            src_len = get_unaligned_be32(in_buf as *const ());
+                            in_buf = in_buf.wrapping_offset(8 as isize);
+                            in_len = in_len.wrapping_sub(8);
+                            if src_len <= 0 || src_len > dst_len {
+                                unsafe {
+                                    error.unwrap()(c"file corrupted".as_ptr() as *mut u8)
+                                };
+                                break '__slate_break_10;
+                            }
+                            // decompress
+                            if fill != None && in_len < (src_len as i64) {
+                                skip = unsafe {
+                                    fill
+                                        .unwrap()(
+                                        in_buf.wrapping_offset(in_len as isize) as *mut (),
+                                        (src_len as i64).wrapping_sub(in_len) as u64,
+                                    )
+                                };
+                                if skip > 0 {
+                                    in_len = in_len.wrapping_add(skip);
+                                }
+                            }
+                            if in_len < (src_len as i64) {
+                                unsafe {
+                                    error.unwrap()(c"file corrupted".as_ptr() as *mut u8)
+                                };
+                                break '__slate_break_10;
+                            }
+                            tmp = dst_len as u64;
+                            // When the input data is not compressed at all,
+                            // lzo1x_decompress_safe will fail, so call memcpy()
+                            // instead
+                            if unlikely!(dst_len == src_len) != 0 {
+                                unsafe {
+                                    memcpy(
+                                        out_buf as *mut (),
+                                        in_buf as *const (),
+                                        src_len as u64,
+                                    )
+                                };
+                            } else {
+                                r = unsafe {
+                                    lzo1x_decompress_safe(
+                                        in_buf as *const u8,
+                                        src_len as u64,
+                                        out_buf,
+                                        core::ptr::addr_of_mut!(tmp),
+                                    ) as u8
+                                };
+                                if (r as i32) != LZO_E_OK || (dst_len as u64) != tmp {
+                                    unsafe {
+                                        error
+                                            .unwrap()(c"Compressed data violation".as_ptr() as *mut u8)
+                                    };
+                                    break '__slate_break_10;
+                                }
+                            }
+                            if flush != None
+                                && (unsafe {
+                                    flush.unwrap()(out_buf as *mut (), dst_len as u64)
+                                }) != (dst_len as i64) {
+                                break '__slate_break_10;
+                            }
+                            if !::slate_support::opaque_is_null(output) {
+                                out_buf = out_buf.wrapping_offset(dst_len as isize);
+                            }
+                            if !::slate_support::opaque_is_null(posp) {
+                                unsafe {
+                                    *posp = (*posp)
+                                        .wrapping_add(src_len.wrapping_add(12) as i64);
+                                }
+                            }
+                            in_buf = in_buf.wrapping_offset(src_len as isize);
+                            in_len = in_len.wrapping_sub(src_len as i64);
+                            if fill != None {
+                                // If there happens to still be unused data left in
+                                // in_buf, move it to the beginning of the buffer.
+                                // Use a loop to avoid memmove() dependency.
+                                if in_len > 0 {
+                                    skip = 0;
+                                    while skip < in_len {
+                                        unsafe {
+                                            *in_buf_save.wrapping_offset(skip as isize) = *in_buf
+                                                .wrapping_offset(skip as isize);
+                                        }
+                                        skip = skip.wrapping_add(1);
+                                    }
+                                }
+                                in_buf = in_buf_save;
+                            }
+                        }
+                        ret = 0;
+                    }
+                }
+                if ::slate_support::opaque_is_null(input) {
+                    free!(in_buf_save);
+                }
+            }
+        }
+        if ::slate_support::opaque_is_null(output) {
+            free!(out_buf);
+        }
+    }
+    ret
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

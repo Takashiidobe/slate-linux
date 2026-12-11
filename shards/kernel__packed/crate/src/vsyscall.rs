@@ -1831,29 +1831,50 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
-macro_rules! __WRITE_ONCE__7 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u32, $val) };
-if true {
-break;
-}
-}
-};
+const CLOCK_BOOTTIME: i32 = 7i32;
+
+const CLOCK_MONOTONIC_COARSE: i32 = 6i32;
+
+const CLOCK_MONOTONIC_RAW: i32 = 4i32;
+
+const CLOCK_MONOTONIC: i32 = 1i32;
+
+const CLOCK_REALTIME_COARSE: i32 = 5i32;
+
+const CLOCK_REALTIME: i32 = 0i32;
+
+const CLOCK_TAI: i32 = 11i32;
+
+const CS_HRES_COARSE: i32 = 0i32;
+
+const CS_RAW: i32 = 1i32;
+
+const NSEC_PER_SEC: i64 = 1000000000i64;
+
+macro_rules! __WRITE_ONCE__6 {
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut u32, $val)
+        };
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u32>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! kcsan_wmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 unsafe extern "C" {
@@ -1878,31 +1899,30 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module {
-}
-
+struct module {}
 
 #[inline(always)]
 fn __iter_div_u64_rem(mut dividend: u64, divisor: u32, remainder: *mut u64) -> u32 {
-let mut ret: u32 = 0;
-while dividend >= (divisor as u64) {
-// The following asm() prevents the compiler from
-// optimising this loop into a modulo operation.
-unsafe {
-let __t0: u64;
-core::arch::asm!("\n# {0:r}", inlateout(reg) dividend as u64 => __t0, options(pure, nomem, nostack, att_syntax));
-dividend = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-dividend = dividend.wrapping_sub(divisor as u64);
-ret = ret.wrapping_add(1);
-}
-unsafe {
-*remainder = dividend;
-}
-ret
+    let mut ret: u32 = 0;
+    while dividend >= (divisor as u64) {
+        // The following asm() prevents the compiler from
+        // optimising this loop into a modulo operation.
+        unsafe {
+            core::arch::asm!(
+                "\n# {0:r}",
+                inlateout(reg) dividend => dividend,
+                options(pure, nomem, nostack, att_syntax),
+            );
+        }
+        dividend = dividend.wrapping_sub(divisor as u64);
+        ret = ret.wrapping_add(1);
+    }
+    unsafe {
+        *remainder = dividend;
+    }
+    ret
 }
 
 #[repr(C)]
@@ -1912,15 +1932,12 @@ struct timezone {
     tz_dsttime: i32,
 }
 
-
-// The IDs of the various system clocks (for POSIX.1b interval timers):
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1929,14 +1946,12 @@ struct timens_offset {
     nsec: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct clocksource_hw_snapshot {
     hw_cycles: u64,
     hw_csid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1971,7 +1986,6 @@ struct clocksource {
     owner: *mut module,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct clocksource_base {
@@ -1981,7 +1995,6 @@ struct clocksource_base {
     numerator: u32,
     denominator: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1996,7 +2009,6 @@ struct tk_read_base {
     base_real: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_timekeeper_internal_h_156 {
@@ -2004,14 +2016,12 @@ union __SlateRecord_timekeeper_internal_h_156 {
     offs_aux: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_timekeeper_internal_h_176 {
     monotonic_to_boot: timespec64,
     monotonic_to_aux: timespec64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2049,12 +2059,9 @@ struct timekeeper {
     tai_offset: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct arch_vdso_time_data {
-}
-
+struct arch_vdso_time_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2063,14 +2070,12 @@ struct vdso_timestamp {
     nsec: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_datapage_h_104 {
     basetime: [vdso_timestamp; 12],
     offset: [timens_offset; 12],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2085,6 +2090,7 @@ struct vdso_clock {
     __slate_anon_7: __SlateRecord_datapage_h_104,
 }
 
+const VDSO_CLOCKMODE_NONE: u32 = 0;
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -2098,254 +2104,252 @@ struct vdso_time_data {
     __unused: u32,
 }
 
-
 #[inline(always)]
 fn vdso_write_seq_begin(vc: *mut vdso_clock) {
-// WRITE_ONCE() is required otherwise the compiler can validly tear
-// updates to vc->seq and it is possible that the value seen by the
-// reader is inconsistent.
-loop {
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_235() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__7!((*vc).seq, unsafe { (*vc).seq }.wrapping_add(1));
-if true {
-break;
-}
-}
+    // WRITE_ONCE() is required otherwise the compiler can validly tear
+    // updates to vc->seq and it is possible that the value seen by the
+    // reader is inconsistent.
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_235() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__6!((*vc).seq, (*vc).seq.wrapping_add(1));
+    }
 }
 
 #[inline(always)]
 fn vdso_write_seq_end(vc: *mut vdso_clock) {
-// WRITE_ONCE() is required otherwise the compiler can validly tear
-// updates to vc->seq and it is possible that the value seen by the
-// reader is inconsistent.
-loop {
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_236() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__7!((*vc).seq, unsafe { (*vc).seq }.wrapping_add(1));
-if true {
-break;
-}
-}
+    // WRITE_ONCE() is required otherwise the compiler can validly tear
+    // updates to vc->seq and it is possible that the value seen by the
+    // reader is inconsistent.
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_236() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__6!((*vc).seq, (*vc).seq.wrapping_add(1));
+    }
 }
 
 #[inline(always)]
 fn vdso_write_begin(vd: *mut vdso_time_data) {
-let vc: *mut vdso_clock = unsafe { (*vd).clock_data.as_mut_ptr() as *mut vdso_clock };
-vdso_write_seq_begin(vc.wrapping_offset(0 as isize));
-vdso_write_seq_begin(vc.wrapping_offset(1 as isize));
-// Ensure the sequence invalidation is visible before data is modified
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
+    let vc: *mut vdso_clock = unsafe { (*vd).clock_data.as_mut_ptr() };
+    vdso_write_seq_begin(vc.wrapping_offset(CS_HRES_COARSE as isize));
+    vdso_write_seq_begin(vc.wrapping_offset(CS_RAW as isize));
+    // Ensure the sequence invalidation is visible before data is modified
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
 }
 
 #[inline(always)]
 fn vdso_write_end(vd: *mut vdso_time_data) {
-let vc: *mut vdso_clock = unsafe { (*vd).clock_data.as_mut_ptr() as *mut vdso_clock };
-// Ensure the data update is visible before the sequence is set valid again
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-vdso_write_seq_end(vc.wrapping_offset(0 as isize));
-vdso_write_seq_end(vc.wrapping_offset(1 as isize));
+    let vc: *mut vdso_clock = unsafe { (*vd).clock_data.as_mut_ptr() };
+    // Ensure the data update is visible before the sequence is set valid again
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("", options(nostack, att_syntax));
+    }
+    vdso_write_seq_end(vc.wrapping_offset(CS_HRES_COARSE as isize));
+    vdso_write_seq_end(vc.wrapping_offset(CS_RAW as isize));
 }
 
 #[inline(always)]
-fn __arch_update_vdso_clock(vc: *mut vdso_clock) {
-}
+fn __arch_update_vdso_clock(vc: *mut vdso_clock) {}
 
 #[inline(always)]
-fn __arch_sync_vdso_time_data(vdata: *mut vdso_time_data) {
-}
+fn __arch_sync_vdso_time_data(vdata: *mut vdso_time_data) {}
 
 #[unsafe(no_mangle)]
 extern "C" fn update_vsyscall(tk: *mut timekeeper) {
-let vdata: *mut vdso_time_data = unsafe { vdso_k_time_data };
-let vc: *mut vdso_clock = unsafe { (*vdata).clock_data.as_mut_ptr() as *mut vdso_clock };
-let mut vdso_ts: *mut vdso_timestamp = unsafe { core::mem::zeroed() };
-let mut clock_mode: i32 = 0;
-let mut nsec: u64 = 0;
-// copy vsyscall data
-vdso_write_begin(vdata);
-clock_mode = ((unsafe { (*(*tk).tkr_mono.clock).vdso_clock_mode }) as u32) as i32;
-unsafe {
-(*vc.wrapping_offset(0 as isize)).clock_mode = clock_mode;
-}
-unsafe {
-(*vc.wrapping_offset(1 as isize)).clock_mode = clock_mode;
-}
-// CLOCK_REALTIME also required for time()
-vdso_ts = unsafe { (*vc.wrapping_offset(0 as isize)).__slate_anon_7.basetime.as_mut_ptr() as *mut vdso_timestamp }.wrapping_offset(0 as isize);
-unsafe {
-(*vdso_ts).sec = (*tk).xtime_sec;
-}
-unsafe {
-(*vdso_ts).nsec = (*tk).tkr_mono.xtime_nsec;
-}
-// CLOCK_REALTIME_COARSE
-vdso_ts = unsafe { (*vc.wrapping_offset(0 as isize)).__slate_anon_7.basetime.as_mut_ptr() as *mut vdso_timestamp }.wrapping_offset(5 as isize);
-unsafe {
-(*vdso_ts).sec = (*tk).xtime_sec;
-}
-unsafe {
-(*vdso_ts).nsec = (*tk).coarse_nsec as u64;
-}
-// CLOCK_MONOTONIC_COARSE
-vdso_ts = unsafe { (*vc.wrapping_offset(0 as isize)).__slate_anon_7.basetime.as_mut_ptr() as *mut vdso_timestamp }.wrapping_offset(6 as isize);
-unsafe {
-(*vdso_ts).sec = unsafe { (*tk).xtime_sec }.wrapping_add((*tk).wall_to_monotonic.tv_sec as u64);
-}
-nsec = (unsafe { (*tk).coarse_nsec }) as u64;
-nsec = nsec.wrapping_add((unsafe { (*tk).wall_to_monotonic.tv_nsec }) as u64);
-let __v0: u32 = __iter_div_u64_rem(nsec, 1000000000u32, unsafe { core::ptr::addr_of_mut!((*vdso_ts).nsec) });
-let __v2: u64 = unsafe { (*vdso_ts).sec };
-unsafe {
-(*vdso_ts).sec = __v2.wrapping_add(__v0 as u64);
-}
-// Read without the seqlock held by clock_getres().
-loop {
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u32>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_237() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__7!((*vdata).hrtimer_res, unsafe { hrtimer_resolution });
-if true {
-break;
-}
-}
-// If the current clocksource is not VDSO capable, then spare the
-// update of the high resolution parts.
-if clock_mode != 0 {
-update_vdso_time_data(vdata, tk);
-}
-__arch_update_vdso_clock(vc.wrapping_offset(0 as isize));
-__arch_update_vdso_clock(vc.wrapping_offset(1 as isize));
-vdso_write_end(vdata);
-__arch_sync_vdso_time_data(vdata);
+    let vdata: *mut vdso_time_data = unsafe { vdso_k_time_data };
+    let vc: *mut vdso_clock = unsafe { (*vdata).clock_data.as_mut_ptr() };
+    let mut vdso_ts: *mut vdso_timestamp = core::ptr::null_mut();
+    let mut clock_mode: i32 = 0;
+    let mut nsec: u64 = 0;
+    // copy vsyscall data
+    vdso_write_begin(vdata);
+    clock_mode = unsafe { (*(*tk).tkr_mono.clock).vdso_clock_mode as i32 };
+    unsafe {
+        (*vc.wrapping_offset(CS_HRES_COARSE as isize)).clock_mode = clock_mode;
+        (*vc.wrapping_offset(CS_RAW as isize)).clock_mode = clock_mode;
+    }
+    // CLOCK_REALTIME also required for time()
+    vdso_ts = unsafe {
+        (*vc.wrapping_offset(CS_HRES_COARSE as isize)).__slate_anon_7.basetime
+            .as_mut_ptr()
+            .wrapping_offset(CLOCK_REALTIME as isize)
+    };
+    unsafe {
+        (*vdso_ts).sec = (*tk).xtime_sec;
+        (*vdso_ts).nsec = (*tk).tkr_mono.xtime_nsec;
+    }
+    // CLOCK_REALTIME_COARSE
+    vdso_ts = unsafe {
+        (*vc.wrapping_offset(CS_HRES_COARSE as isize)).__slate_anon_7.basetime
+            .as_mut_ptr()
+            .wrapping_offset(CLOCK_REALTIME_COARSE as isize)
+    };
+    unsafe {
+        (*vdso_ts).sec = (*tk).xtime_sec;
+        (*vdso_ts).nsec = (*tk).coarse_nsec as u64;
+    }
+    // CLOCK_MONOTONIC_COARSE
+    vdso_ts = unsafe {
+        (*vc.wrapping_offset(CS_HRES_COARSE as isize)).__slate_anon_7.basetime
+            .as_mut_ptr()
+            .wrapping_offset(CLOCK_MONOTONIC_COARSE as isize)
+    };
+    unsafe {
+        (*vdso_ts).sec = (*tk).xtime_sec
+            .wrapping_add((*tk).wall_to_monotonic.tv_sec as u64);
+    }
+    nsec = unsafe { (*tk).coarse_nsec as u64 };
+    nsec = nsec.wrapping_add(unsafe { (*tk).wall_to_monotonic.tv_nsec as u64 });
+    let __v0: u32 = __iter_div_u64_rem(
+        nsec,
+        NSEC_PER_SEC as u32,
+        unsafe { core::ptr::addr_of_mut!((*vdso_ts).nsec) },
+    );
+    unsafe {
+        (*vdso_ts).sec = (*vdso_ts).sec.wrapping_add(__v0 as u64);
+    }
+    // Read without the seqlock held by clock_getres().
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u32>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_237() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE__6!((*vdata).hrtimer_res, hrtimer_resolution);
+    }
+    // If the current clocksource is not VDSO capable, then spare the
+    // update of the high resolution parts.
+    if clock_mode != (VDSO_CLOCKMODE_NONE as i32) {
+        update_vdso_time_data(vdata, tk);
+    }
+    __arch_update_vdso_clock(vc.wrapping_offset(CS_HRES_COARSE as isize));
+    __arch_update_vdso_clock(vc.wrapping_offset(CS_RAW as isize));
+    vdso_write_end(vdata);
+    __arch_sync_vdso_time_data(vdata);
 }
 
 fn fill_clock_configuration(vc: *mut vdso_clock, base: *const tk_read_base) {
-unsafe {
-(*vc).cycle_last = (*base).cycle_last;
-}
-unsafe {
-(*vc).max_cycles = (*(*base).clock).max_cycles;
-}
-unsafe {
-(*vc).mask = (*base).mask;
-}
-unsafe {
-(*vc).mult = (*base).mult;
-}
-unsafe {
-(*vc).shift = (*base).shift;
-}
+    unsafe {
+        (*vc).cycle_last = (*base).cycle_last;
+        (*vc).max_cycles = (*(*base).clock).max_cycles;
+        (*vc).mask = (*base).mask;
+        (*vc).mult = (*base).mult;
+        (*vc).shift = (*base).shift;
+    }
 }
 
 fn update_vdso_time_data(vdata: *mut vdso_time_data, tk: *mut timekeeper) {
-let vc: *mut vdso_clock = unsafe { (*vdata).clock_data.as_mut_ptr() as *mut vdso_clock };
-let mut vdso_ts: *mut vdso_timestamp = unsafe { core::mem::zeroed() };
-let mut nsec: u64 = 0;
-let mut sec: u64 = 0;
-fill_clock_configuration(vc.wrapping_offset(0 as isize), (unsafe { core::ptr::addr_of_mut!((*tk).tkr_mono) }) as *const tk_read_base);
-fill_clock_configuration(vc.wrapping_offset(1 as isize), (unsafe { core::ptr::addr_of_mut!((*tk).tkr_raw) }) as *const tk_read_base);
-// CLOCK_MONOTONIC
-vdso_ts = unsafe { (*vc.wrapping_offset(0 as isize)).__slate_anon_7.basetime.as_mut_ptr() as *mut vdso_timestamp }.wrapping_offset(1 as isize);
-unsafe {
-(*vdso_ts).sec = unsafe { (*tk).xtime_sec }.wrapping_add((*tk).wall_to_monotonic.tv_sec as u64);
-}
-nsec = unsafe { (*tk).tkr_mono.xtime_nsec };
-nsec = nsec.wrapping_add(((unsafe { (*tk).wall_to_monotonic.tv_nsec }) as u64) << unsafe { (*tk).tkr_mono.shift });
-while nsec >= 1000000000u64 << unsafe { (*tk).tkr_mono.shift } {
-nsec = nsec.wrapping_sub(1000000000u64 << unsafe { (*tk).tkr_mono.shift });
-let __v5: u64 = unsafe { (*vdso_ts).sec };
-unsafe {
-(*vdso_ts).sec = __v5.wrapping_add(1);
-}
-}
-unsafe {
-(*vdso_ts).nsec = nsec;
-}
-// Copy MONOTONIC time for BOOTTIME
-sec = unsafe { (*vdso_ts).sec };
-// Add the boot offset
-sec = sec.wrapping_add((unsafe { (*tk).__slate_anon_18.monotonic_to_boot.tv_sec }) as u64);
-nsec = nsec.wrapping_add(((unsafe { (*tk).__slate_anon_18.monotonic_to_boot.tv_nsec }) as u64) << unsafe { (*tk).tkr_mono.shift });
-// CLOCK_BOOTTIME
-vdso_ts = unsafe { (*vc.wrapping_offset(0 as isize)).__slate_anon_7.basetime.as_mut_ptr() as *mut vdso_timestamp }.wrapping_offset(7 as isize);
-unsafe {
-(*vdso_ts).sec = sec;
-}
-while nsec >= 1000000000u64 << unsafe { (*tk).tkr_mono.shift } {
-nsec = nsec.wrapping_sub(1000000000u64 << unsafe { (*tk).tkr_mono.shift });
-let __v15: u64 = unsafe { (*vdso_ts).sec };
-unsafe {
-(*vdso_ts).sec = __v15.wrapping_add(1);
-}
-}
-unsafe {
-(*vdso_ts).nsec = nsec;
-}
-// CLOCK_MONOTONIC_RAW
-vdso_ts = unsafe { (*vc.wrapping_offset(1 as isize)).__slate_anon_7.basetime.as_mut_ptr() as *mut vdso_timestamp }.wrapping_offset(4 as isize);
-unsafe {
-(*vdso_ts).sec = (*tk).raw_sec;
-}
-unsafe {
-(*vdso_ts).nsec = (*tk).tkr_raw.xtime_nsec;
-}
-// CLOCK_TAI
-vdso_ts = unsafe { (*vc.wrapping_offset(0 as isize)).__slate_anon_7.basetime.as_mut_ptr() as *mut vdso_timestamp }.wrapping_offset(11 as isize);
-unsafe {
-(*vdso_ts).sec = unsafe { (*tk).xtime_sec }.wrapping_add((*tk).tai_offset as u64);
-}
-unsafe {
-(*vdso_ts).nsec = (*tk).tkr_mono.xtime_nsec;
-}
+    let vc: *mut vdso_clock = unsafe { (*vdata).clock_data.as_mut_ptr() };
+    let mut vdso_ts: *mut vdso_timestamp = core::ptr::null_mut();
+    let mut nsec: u64 = 0;
+    let mut sec: u64 = 0;
+    fill_clock_configuration(
+        vc.wrapping_offset(CS_HRES_COARSE as isize),
+        unsafe { core::ptr::addr_of_mut!((*tk).tkr_mono) as *const tk_read_base },
+    );
+    fill_clock_configuration(
+        vc.wrapping_offset(CS_RAW as isize),
+        unsafe { core::ptr::addr_of_mut!((*tk).tkr_raw) as *const tk_read_base },
+    );
+    // CLOCK_MONOTONIC
+    vdso_ts = unsafe {
+        (*vc.wrapping_offset(CS_HRES_COARSE as isize)).__slate_anon_7.basetime
+            .as_mut_ptr()
+            .wrapping_offset(CLOCK_MONOTONIC as isize)
+    };
+    unsafe {
+        (*vdso_ts).sec = (*tk).xtime_sec
+            .wrapping_add((*tk).wall_to_monotonic.tv_sec as u64);
+    }
+    nsec = unsafe { (*tk).tkr_mono.xtime_nsec };
+    nsec = nsec
+        .wrapping_add(
+            unsafe { ((*tk).wall_to_monotonic.tv_nsec as u64) << (*tk).tkr_mono.shift },
+        );
+    while nsec >= (NSEC_PER_SEC as u64) << unsafe { (*tk).tkr_mono.shift } {
+        nsec = nsec
+            .wrapping_sub((NSEC_PER_SEC as u64) << unsafe { (*tk).tkr_mono.shift });
+        unsafe {
+            (*vdso_ts).sec = (*vdso_ts).sec.wrapping_add(1);
+        }
+    }
+    unsafe {
+        (*vdso_ts).nsec = nsec;
+    }
+    // Copy MONOTONIC time for BOOTTIME
+    sec = unsafe { (*vdso_ts).sec };
+    // Add the boot offset
+    sec = sec
+        .wrapping_add(unsafe { (*tk).__slate_anon_18.monotonic_to_boot.tv_sec as u64 });
+    nsec = nsec
+        .wrapping_add(
+            unsafe {
+                ((*tk).__slate_anon_18.monotonic_to_boot.tv_nsec as u64)
+                    << (*tk).tkr_mono.shift
+            },
+        );
+    // CLOCK_BOOTTIME
+    vdso_ts = unsafe {
+        (*vc.wrapping_offset(CS_HRES_COARSE as isize)).__slate_anon_7.basetime
+            .as_mut_ptr()
+            .wrapping_offset(CLOCK_BOOTTIME as isize)
+    };
+    unsafe {
+        (*vdso_ts).sec = sec;
+    }
+    while nsec >= (NSEC_PER_SEC as u64) << unsafe { (*tk).tkr_mono.shift } {
+        nsec = nsec
+            .wrapping_sub((NSEC_PER_SEC as u64) << unsafe { (*tk).tkr_mono.shift });
+        unsafe {
+            (*vdso_ts).sec = (*vdso_ts).sec.wrapping_add(1);
+        }
+    }
+    unsafe {
+        (*vdso_ts).nsec = nsec;
+    }
+    // CLOCK_MONOTONIC_RAW
+    vdso_ts = unsafe {
+        (*vc.wrapping_offset(CS_RAW as isize)).__slate_anon_7.basetime
+            .as_mut_ptr()
+            .wrapping_offset(CLOCK_MONOTONIC_RAW as isize)
+    };
+    unsafe {
+        (*vdso_ts).sec = (*tk).raw_sec;
+        (*vdso_ts).nsec = (*tk).tkr_raw.xtime_nsec;
+    }
+    // CLOCK_TAI
+    vdso_ts = unsafe {
+        (*vc.wrapping_offset(CS_HRES_COARSE as isize)).__slate_anon_7.basetime
+            .as_mut_ptr()
+            .wrapping_offset(CLOCK_TAI as isize)
+    };
+    unsafe {
+        (*vdso_ts).sec = (*tk).xtime_sec.wrapping_add((*tk).tai_offset as u64);
+        (*vdso_ts).nsec = (*tk).tkr_mono.xtime_nsec;
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn update_vsyscall_tz() {
-let vdata: *mut vdso_time_data = unsafe { vdso_k_time_data };
-unsafe {
-(*vdata).tz_minuteswest = sys_tz.tz_minuteswest;
-}
-unsafe {
-(*vdata).tz_dsttime = sys_tz.tz_dsttime;
-}
-__arch_sync_vdso_time_data(vdata);
+    let vdata: *mut vdso_time_data = unsafe { vdso_k_time_data };
+    unsafe {
+        (*vdata).tz_minuteswest = sys_tz.tz_minuteswest;
+        (*vdata).tz_dsttime = sys_tz.tz_dsttime;
+    }
+    __arch_sync_vdso_time_data(vdata);
 }
 
 /// vdso_update_begin - Start of a VDSO update section
@@ -2360,10 +2364,10 @@ __arch_sync_vdso_time_data(vdata);
 /// vdso_update_end().
 #[unsafe(no_mangle)]
 extern "C" fn vdso_update_begin() -> u64 {
-let vdata: *mut vdso_time_data = unsafe { vdso_k_time_data };
-let flags: u64 = unsafe { timekeeper_lock_irqsave() };
-vdso_write_begin(vdata);
-flags
+    let vdata: *mut vdso_time_data = unsafe { vdso_k_time_data };
+    let flags: u64 = unsafe { timekeeper_lock_irqsave() };
+    vdso_write_begin(vdata);
+    flags
 }
 
 /// vdso_update_end - End of a VDSO update section
@@ -2374,8 +2378,8 @@ flags
 /// and restores interrupt flags.
 #[unsafe(no_mangle)]
 extern "C" fn vdso_update_end(flags: u64) {
-let vdata: *mut vdso_time_data = unsafe { vdso_k_time_data };
-vdso_write_end(vdata);
-__arch_sync_vdso_time_data(vdata);
-unsafe { timekeeper_unlock_irqrestore(flags) };
+    let vdata: *mut vdso_time_data = unsafe { vdso_k_time_data };
+    vdso_write_end(vdata);
+    __arch_sync_vdso_time_data(vdata);
+    unsafe { timekeeper_unlock_irqrestore(flags) };
 }

@@ -829,28 +829,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_info - Print an info-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1115,6 +1093,52 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const BIOS_ROM_BASE: u32 = 0xffe00000u32;
+
+const BIOS_ROM_END: u32 = 0xffffffffu32;
+
+const IORESOURCE_MEM: i32 = 0x00000200i32;
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__3 {
+    ($fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
 unsafe extern "C" {
     static mut e820_table: *mut e820_table;
     static mut pci_use_e820: bool;
@@ -1138,7 +1162,6 @@ struct resource {
     child: *mut resource,
 }
 
-
 // Resource type
 // Resource extended types
 // No address assigned yet
@@ -1150,7 +1173,6 @@ struct e820_entry {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct e820_table {
@@ -1158,73 +1180,82 @@ struct e820_table {
     entries: [e820_entry; 320],
 }
 
-
 // Various well-known legacy memory ranges in physical memory:
 fn resource_clip(res: *mut resource, start: u64, end: u64) {
-let mut low: u64 = 0;
-let mut high: u64 = 0;
-if (unsafe { (*res).end }) < start || (unsafe { (*res).start }) > end {
-return;
-}
-// no conflict
-if (unsafe { (*res).start }) < start {
-low = start.wrapping_sub(unsafe { (*res).start });
-}
-if (unsafe { (*res).end }) > end {
-high = unsafe { (*res).end }.wrapping_sub(end);
-}
-// Keep the area above or below the conflict, whichever is larger
-if low > high {
-unsafe {
-(*res).end = start.wrapping_sub(1);
-}
-} else {
-unsafe {
-(*res).start = end.wrapping_add(1);
-}
-}
+    let mut low: u64 = 0;
+    let mut high: u64 = 0;
+    if (unsafe { (*res).end }) < start || (unsafe { (*res).start }) > end {
+        return;
+    } // no conflict
+    if (unsafe { (*res).start }) < start {
+        low = start.wrapping_sub(unsafe { (*res).start });
+    }
+    if (unsafe { (*res).end }) > end {
+        high = unsafe { (*res).end.wrapping_sub(end) };
+    }
+    // Keep the area above or below the conflict, whichever is larger
+    if low > high {
+        unsafe {
+            (*res).end = start.wrapping_sub(1);
+        }
+    } else {
+        unsafe {
+            (*res).start = end.wrapping_add(1);
+        }
+    }
 }
 
 fn remove_e820_regions(avail: *mut resource) {
-let mut i: i32 = 0;
-let mut e820_start: u64 = 0;
-let mut e820_end: u64 = 0;
-let mut orig: resource = unsafe { *avail };
-if !unsafe { pci_use_e820 } {
-return;
-}
-while (i as u32) < unsafe { (*e820_table).nr_entries } {
-let entry: *mut e820_entry = unsafe { (*e820_table).entries.as_mut_ptr() as *mut e820_entry }.wrapping_offset(i as isize);
-e820_start = unsafe { (*entry).addr };
-e820_end = unsafe { (*entry).addr }.wrapping_add(unsafe { (*entry).size }).wrapping_sub(1);
-resource_clip(avail, e820_start, e820_end);
-if orig.start != unsafe { (*avail).start } || orig.end != unsafe { (*avail).end } {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x016resource: avoiding allocation from e820 entry [mem %#010Lx-%#010Lx]\n".as_ptr() as *const u8, e820_start, e820_end) };
-if (unsafe { (*avail).end }) > unsafe { (*avail).start } {
-let mut __v2: i32;
-while false {
-}
-__v2 = unsafe { _printk(c"\x016resource: remaining [mem %pa-%pa] available\n".as_ptr() as *const u8, core::ptr::addr_of_mut!((*avail).start), core::ptr::addr_of_mut!((*avail).end)) };
-}
-// Use %pa instead of %pR because "avail"
-// is typically IORESOURCE_UNSET, so %pR
-// shows the size instead of addresses.
-orig = unsafe { *avail };
-}
-i = i.wrapping_add(1);
-}
+    let mut i: i32 = 0;
+    let mut entry: *mut e820_entry = core::ptr::null_mut();
+    let mut e820_start: u64 = 0;
+    let mut e820_end: u64 = 0;
+    let mut orig: resource = unsafe { *avail };
+    if !unsafe { pci_use_e820 } {
+        return;
+    }
+    i = 0;
+    while (i as u32) < unsafe { (*e820_table).nr_entries } {
+        entry = unsafe {
+            (*e820_table).entries.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        e820_start = unsafe { (*entry).addr };
+        e820_end = unsafe { (*entry).addr.wrapping_add((*entry).size).wrapping_sub(1) };
+        resource_clip(avail, e820_start, e820_end);
+        if orig.start != unsafe { (*avail).start }
+            || orig.end != unsafe { (*avail).end } {
+            printk__3!(
+                c"\x016resource: avoiding allocation from e820 entry [mem %#010Lx-%#010Lx]\n"
+                    .as_ptr() as *mut u8,
+                e820_start,
+                e820_end
+            );
+            if unsafe { (*avail).end > (*avail).start } {
+                unsafe {
+                    printk__3!(
+                        c"\x016resource: remaining [mem %pa-%pa] available\n".as_ptr()
+                            as *mut u8,
+                        core::ptr::addr_of_mut!((*avail).start),
+                        core::ptr::addr_of_mut!((*avail).end)
+                    );
+                }
+            }
+            // Use %pa instead of %pR because "avail"
+            // is typically IORESOURCE_UNSET, so %pR
+            // shows the size instead of addresses.
+            orig = unsafe { *avail };
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn arch_remove_reservations(avail: *mut resource) {
-// Trim out BIOS area (high 2MB) and E820 regions. We do not remove
-// the low 1MB unconditionally, as this area is needed for some ISA
-// cards requiring a memory range.
-if (unsafe { (*avail).flags }) & 512 != 0 {
-resource_clip(avail, 4292870144u64, 4294967295u64);
-remove_e820_regions(avail);
-}
+    // Trim out BIOS area (high 2MB) and E820 regions. We do not remove
+    // the low 1MB unconditionally, as this area is needed for some ISA
+    // cards requiring a memory range.
+    if (unsafe { (*avail).flags }) & (IORESOURCE_MEM as u64) != 0 {
+        resource_clip(avail, BIOS_ROM_BASE as u64, BIOS_ROM_END as u64);
+        remove_e820_regions(avail);
+    }
 }

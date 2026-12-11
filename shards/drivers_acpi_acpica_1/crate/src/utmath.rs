@@ -1825,194 +1825,292 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__14 {
-() => {
-unsafe { acpi_ut_trace(216u32, c"acpi_ut_short_shift_right".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__10 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                473u32,
+                c"acpi_ut_divide".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__21 {
-() => {
-unsafe { acpi_ut_trace(473u32, c"acpi_ut_divide".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__15 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                216u32,
+                c"acpi_ut_short_shift_right".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__23 {
-() => {
-unsafe { acpi_ut_trace(448u32, c"acpi_ut_short_divide".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__18 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                192u32,
+                c"acpi_ut_short_shift_left".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__31 {
-() => {
-unsafe { acpi_ut_trace(168u32, c"acpi_ut_short_multiply".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__19 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                448u32,
+                c"acpi_ut_short_divide".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__44 {
-() => {
-unsafe { acpi_ut_trace(192u32, c"acpi_ut_short_shift_left".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__36 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                168u32,
+                c"acpi_ut_short_multiply".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000001u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__16 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(454i32 as $type, c"acpi_ut_short_divide".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__4 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    176u32,
+                    c"acpi_ut_short_multiply".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__34 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(479i32 as $type, c"acpi_ut_divide".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__19 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    454u32,
+                    c"acpi_ut_short_divide".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-}
-};
+
+macro_rules! ACPI_TRACE_EXIT__38 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    466u32,
+                    c"acpi_ut_short_divide".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_TRACE_EXIT__46 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(200i32 as $type, c"acpi_ut_short_shift_left".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__52 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(224i32 as $type, c"acpi_ut_short_shift_right".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    479u32,
+                    c"acpi_ut_divide".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__63 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(491i32 as $type, c"acpi_ut_divide".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__93 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(176i32 as $type, c"acpi_ut_short_multiply".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__79 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    491u32,
+                    c"acpi_ut_divide".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__94 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(466i32 as $type, c"acpi_ut_short_divide".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__100 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    224u32,
+                    c"acpi_ut_short_shift_right".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__109 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    200u32,
+                    c"acpi_ut_short_shift_left".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000001u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! AE_AML_DIVIDE_BY_ZERO {
+    () => {
+        EXCEP_AML!(0x000ci32)
+    };
 }
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__2 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__63!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__20 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__16!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__23 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__4!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__42 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__46!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__70 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__52!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__46 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__46!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__72 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__34!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__84 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__94!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__49 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__79!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__90 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__93!(u32, $status);
+macro_rules! return_ACPI_STATUS__68 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__19!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__88 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__109!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__103 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__38!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__106 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__100!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
 }
 
-static _acpi_module_name: [u8; 7] = [117, 116, 109, 97, 116, 104, 0];
+static _acpi_module_name: [u8; 7] = *b"utmath\0";
 
 // Optional support for 64-bit double-precision integer multiply and shift.
 // This code is configurable and is implemented in order to support 32-bit
@@ -2025,16 +2123,19 @@ static _acpi_module_name: [u8; 7] = [117, 116, 109, 97, 116, 104, 0];
 // DESCRIPTION: Native version of the ut_short_multiply function.
 // Structures used only for 64-bit divide
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_short_multiply(multiplicand: u64, multiplier: u32, out_product: *mut u64) -> u32 {
-ACPI_FUNCTION_TRACE__31!();
-// Return only what was requested
-if !out_product.is_null() {
-unsafe {
-*out_product = multiplicand.wrapping_mul(multiplier as u64);
-}
-}
-return_ACPI_STATUS__90!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ut_short_multiply(
+    multiplicand: u64,
+    multiplier: u32,
+    out_product: *mut u64,
+) -> u32 {
+    ACPI_FUNCTION_TRACE__36!();
+    // Return only what was requested
+    if !::slate_support::opaque_is_null(out_product) {
+        unsafe {
+            *out_product = multiplicand.wrapping_mul(multiplier as u64);
+        }
+    }
+    return_ACPI_STATUS__23!(AE_OK);
 }
 
 // FUNCTION:    acpi_ut_short_shift_left
@@ -2043,16 +2144,19 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Native version of the ut_short_shift_left function.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_short_shift_left(operand: u64, count: u32, out_result: *mut u64) -> u32 {
-ACPI_FUNCTION_TRACE__44!();
-// Return only what was requested
-if !out_result.is_null() {
-unsafe {
-*out_result = operand << count;
-}
-}
-return_ACPI_STATUS__42!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ut_short_shift_left(
+    operand: u64,
+    count: u32,
+    out_result: *mut u64,
+) -> u32 {
+    ACPI_FUNCTION_TRACE__18!();
+    // Return only what was requested
+    if !::slate_support::opaque_is_null(out_result) {
+        unsafe {
+            *out_result = operand << count;
+        }
+    }
+    return_ACPI_STATUS__88!(AE_OK);
 }
 
 // FUNCTION:    acpi_ut_short_shift_right
@@ -2061,16 +2165,19 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Native version of the ut_short_shift_right function.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_short_shift_right(operand: u64, count: u32, out_result: *mut u64) -> u32 {
-ACPI_FUNCTION_TRACE__14!();
-// Return only what was requested
-if !out_result.is_null() {
-unsafe {
-*out_result = operand >> count;
-}
-}
-return_ACPI_STATUS__70!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ut_short_shift_right(
+    operand: u64,
+    count: u32,
+    out_result: *mut u64,
+) -> u32 {
+    ACPI_FUNCTION_TRACE__15!();
+    // Return only what was requested
+    if !::slate_support::opaque_is_null(out_result) {
+        unsafe {
+            *out_result = operand >> count;
+        }
+    }
+    return_ACPI_STATUS__106!(AE_OK);
 }
 
 // Optional support for 64-bit double-precision integer divide. This code
@@ -2090,47 +2197,63 @@ unsafe { core::mem::zeroed() }
 //                 double-precision integer math library is available to
 //                 perform the divide.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_short_divide(in_dividend: u64, divisor: u32, out_quotient: *mut u64, out_remainder: *mut u32) -> u32 {
-ACPI_FUNCTION_TRACE__23!();
-// Always check for a zero divisor
-if divisor == 0 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 453i32, c"Divide by zero".as_ptr() as *mut u8);
-return_ACPI_STATUS__20!(EXCEP_AML!(12i32));
-}
-// Return only what was requested
-if !out_quotient.is_null() {
-unsafe {
-*out_quotient = in_dividend / (divisor as u64);
-}
-}
-if !out_remainder.is_null() {
-unsafe {
-*out_remainder = (in_dividend % (divisor as u64)) as u32;
-}
-}
-return_ACPI_STATUS__84!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ut_short_divide(
+    in_dividend: u64,
+    divisor: u32,
+    out_quotient: *mut u64,
+    out_remainder: *mut u32,
+) -> u32 {
+    ACPI_FUNCTION_TRACE__19!();
+    // Always check for a zero divisor
+    if divisor == 0 {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            453i32,
+            c"Divide by zero".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__68!(AE_AML_DIVIDE_BY_ZERO!());
+    }
+    // Return only what was requested
+    if !::slate_support::opaque_is_null(out_quotient) {
+        unsafe {
+            *out_quotient = in_dividend / (divisor as u64);
+        }
+    }
+    if !::slate_support::opaque_is_null(out_remainder) {
+        unsafe {
+            *out_remainder = (in_dividend % (divisor as u64)) as u32;
+        }
+    }
+    return_ACPI_STATUS__103!(AE_OK);
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ut_divide(in_dividend: u64, in_divisor: u64, out_quotient: *mut u64, out_remainder: *mut u64) -> u32 {
-ACPI_FUNCTION_TRACE__21!();
-// Always check for a zero divisor
-if in_divisor == 0 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 478i32, c"Divide by zero".as_ptr() as *mut u8);
-return_ACPI_STATUS__72!(EXCEP_AML!(12i32));
-}
-// Return only what was requested
-if !out_quotient.is_null() {
-unsafe {
-*out_quotient = in_dividend / in_divisor;
-}
-}
-if !out_remainder.is_null() {
-unsafe {
-*out_remainder = in_dividend % in_divisor;
-}
-}
-return_ACPI_STATUS__2!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ut_divide(
+    in_dividend: u64,
+    in_divisor: u64,
+    out_quotient: *mut u64,
+    out_remainder: *mut u64,
+) -> u32 {
+    ACPI_FUNCTION_TRACE__10!();
+    // Always check for a zero divisor
+    if in_divisor == 0 {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            478i32,
+            c"Divide by zero".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__46!(AE_AML_DIVIDE_BY_ZERO!());
+    }
+    // Return only what was requested
+    if !::slate_support::opaque_is_null(out_quotient) {
+        unsafe {
+            *out_quotient = in_dividend / in_divisor;
+        }
+    }
+    if !::slate_support::opaque_is_null(out_remainder) {
+        unsafe {
+            *out_remainder = in_dividend % in_divisor;
+        }
+    }
+    return_ACPI_STATUS__49!(AE_OK);
 }

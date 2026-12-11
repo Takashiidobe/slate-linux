@@ -2442,33 +2442,20 @@
 /// Return 1 if OP1 > OP2, 0 if they are equal, and -1 if OP1 < OP2.
 #[unsafe(no_mangle)]
 extern "C" fn mpihelp_cmp(op1_ptr: *mut u64, op2_ptr: *mut u64, size: i32) -> i32 {
-let mut op2_word: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u64 = core::ptr::addr_of_mut!(op2_word) as *mut u64;
-let mut op1_word: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut u64 = core::ptr::addr_of_mut!(op1_word) as *mut u64;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_4 = size.wrapping_sub(1);
-while *__slate_slot_4 >= 0 {
-*__slate_slot_3 = *op1_ptr.wrapping_offset(*__slate_slot_4 as isize);
-*__slate_slot_2 = *op2_ptr.wrapping_offset(*__slate_slot_4 as isize);
-if *__slate_slot_3 != *__slate_slot_2 {
-return if *__slate_slot_3 > *__slate_slot_2 { 1 } else { 1i32.wrapping_neg() };
-} else {
-let __v1: i32 = *__slate_slot_4;
-*__slate_slot_4 = __v1.wrapping_sub(1);
-}
-}
-return 0;
-}
-// This can *not* be simplified to
-//   op2_word - op2_word
-// since that expression might give signed overflow.
+    let mut i: i32 = 0;
+    let mut op1_word: u64 = 0;
+    let mut op2_word: u64 = 0;
+    i = size.wrapping_sub(1);
+    while i >= 0 {
+        op1_word = unsafe { *op1_ptr.wrapping_offset(i as isize) };
+        op2_word = unsafe { *op2_ptr.wrapping_offset(i as isize) };
+        if op1_word != op2_word {
+            return if op1_word > op2_word { 1 } else { -1 };
+        }
+        i = i.wrapping_sub(1);
+    }
+    return 0;
+    // This can *not* be simplified to
+    //   op2_word - op2_word
+    // since that expression might give signed overflow.
 }

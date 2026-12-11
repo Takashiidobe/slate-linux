@@ -247,7 +247,6 @@
 //! writeable
 //! 4th level page in 5-level paging case
 //! Operation not permitted
-//! Not a data message
 //! restart by calling sys_restart_syscall
 //! Kernel pointers have redundant information, so we can use a
 //! scheme where we can return either an error code or a normal
@@ -1627,7 +1626,6 @@
 // Text file busy
 // Value too large for defined data type
 // Operation not supported on transport endpoint
-// No buffer space available
 // Operation is not supported
 // IS_ERR_VALUE - Detect an error pointer.
 // @x: The pointer to check.
@@ -2371,17 +2369,250 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EBADMSG: i32 = 74i32;
+
+const ENOBUFS: i32 = 105i32;
+
 unsafe extern "C" {
     fn snprintf(arg0: *mut u8, arg1: u64, arg2: *const u8, ...) -> i32;
 }
 
-static oid_index: __SlateAlign16<[u16; 107]> = __SlateAlign16([0u16, 7u16, 14u16, 21u16, 29u16, 37u16, 44u16, 52u16, 60u16, 68u16, 76u16, 85u16, 94u16, 103u16, 112u16, 121u16, 130u16, 139u16, 148u16, 157u16, 166u16, 175u16, 184u16, 193u16, 204u16, 213u16, 222u16, 232u16, 242u16, 252u16, 262u16, 272u16, 282u16, 291u16, 301u16, 311u16, 317u16, 323u16, 329u16, 335u16, 343u16, 348u16, 353u16, 358u16, 367u16, 376u16, 385u16, 394u16, 397u16, 400u16, 403u16, 406u16, 409u16, 412u16, 415u16, 418u16, 421u16, 424u16, 427u16, 430u16, 433u16, 436u16, 439u16, 442u16, 445u16, 448u16, 451u16, 454u16, 457u16, 460u16, 466u16, 472u16, 479u16, 486u16, 493u16, 501u16, 509u16, 517u16, 525u16, 533u16, 541u16, 550u16, 559u16, 568u16, 577u16, 586u16, 595u16, 604u16, 612u16, 620u16, 628u16, 636u16, 642u16, 648u16, 654u16, 663u16, 672u16, 681u16, 690u16, 699u16, 708u16, 717u16, 726u16, 735u16, 744u16, 753u16, 762u16]);
+static oid_index: __SlateAlign16<[u16; 107]> = __SlateAlign16(
+    [
+        0u16, 7u16, 14u16, 21u16, 29u16, 37u16, 44u16, 52u16, 60u16, 68u16, 76u16, 85u16,
+        94u16, 103u16, 112u16, 121u16, 130u16, 139u16, 148u16, 157u16, 166u16, 175u16,
+        184u16, 193u16, 204u16, 213u16, 222u16, 232u16, 242u16, 252u16, 262u16, 272u16,
+        282u16, 291u16, 301u16, 311u16, 317u16, 323u16, 329u16, 335u16, 343u16, 348u16,
+        353u16, 358u16, 367u16, 376u16, 385u16, 394u16, 397u16, 400u16, 403u16, 406u16,
+        409u16, 412u16, 415u16, 418u16, 421u16, 424u16, 427u16, 430u16, 433u16, 436u16,
+        439u16, 442u16, 445u16, 448u16, 451u16, 454u16, 457u16, 460u16, 466u16, 472u16,
+        479u16, 486u16, 493u16, 501u16, 509u16, 517u16, 525u16, 533u16, 541u16, 550u16,
+        559u16, 568u16, 577u16, 586u16, 595u16, 604u16, 612u16, 620u16, 628u16, 636u16,
+        642u16, 648u16, 654u16, 663u16, 672u16, 681u16, 690u16, 699u16, 708u16, 717u16,
+        726u16, 735u16, 744u16, 753u16, 762u16,
+    ],
+);
+
+const OID_id_dsa_with_sha1: u32 = 0;
+
+const OID_id_dsa: u32 = 1;
+
+const OID_id_ecPublicKey: u32 = 2;
+
+const OID_id_prime192v1: u32 = 3;
+
+const OID_id_prime256v1: u32 = 4;
+
+const OID_id_ecdsa_with_sha1: u32 = 5;
+
+const OID_id_ecdsa_with_sha224: u32 = 6;
+
+const OID_id_ecdsa_with_sha256: u32 = 7;
+
+const OID_id_ecdsa_with_sha384: u32 = 8;
+
+const OID_id_ecdsa_with_sha512: u32 = 9;
+
+const OID_rsaEncryption: u32 = 10;
+
+const OID_sha1WithRSAEncryption: u32 = 11;
+
+const OID_sha256WithRSAEncryption: u32 = 12;
+
+const OID_sha384WithRSAEncryption: u32 = 13;
+
+const OID_sha512WithRSAEncryption: u32 = 14;
+
+const OID_sha224WithRSAEncryption: u32 = 15;
+
+const OID_data: u32 = 16;
+
+const OID_signed_data: u32 = 17;
+
+const OID_email_address: u32 = 18;
+
+const OID_contentType: u32 = 19;
+
+const OID_messageDigest: u32 = 20;
+
+const OID_signingTime: u32 = 21;
+
+const OID_smimeCapabilites: u32 = 22;
+
+const OID_smimeAuthenticatedAttrs: u32 = 23;
+
+const OID_mskrb5: u32 = 24;
+
+const OID_krb5: u32 = 25;
+
+const OID_krb5u2u: u32 = 26;
+
+const OID_msIndirectData: u32 = 27;
+
+const OID_msStatementType: u32 = 28;
+
+const OID_msSpOpusInfo: u32 = 29;
+
+const OID_msPeImageDataObjId: u32 = 30;
+
+const OID_msIndividualSPKeyPurpose: u32 = 31;
+
+const OID_msOutlookExpress: u32 = 32;
+
+const OID_ntlmssp: u32 = 33;
+
+const OID_negoex: u32 = 34;
+
+const OID_spnego: u32 = 35;
+
+const OID_IAKerb: u32 = 36;
+
+const OID_PKU2U: u32 = 37;
+
+const OID_Scram: u32 = 38;
+
+const OID_certAuthInfoAccess: u32 = 39;
+
+const OID_sha1: u32 = 40;
+
+const OID_id_ansip384r1: u32 = 41;
+
+const OID_id_ansip521r1: u32 = 42;
+
+const OID_sha256: u32 = 43;
+
+const OID_sha384: u32 = 44;
+
+const OID_sha512: u32 = 45;
+
+const OID_sha224: u32 = 46;
+
+const OID_commonName: u32 = 47;
+
+const OID_surname: u32 = 48;
+
+const OID_countryName: u32 = 49;
+
+const OID_locality: u32 = 50;
+
+const OID_stateOrProvinceName: u32 = 51;
+
+const OID_organizationName: u32 = 52;
+
+const OID_organizationUnitName: u32 = 53;
+
+const OID_title: u32 = 54;
+
+const OID_description: u32 = 55;
+
+const OID_name: u32 = 56;
+
+const OID_givenName: u32 = 57;
+
+const OID_initials: u32 = 58;
+
+const OID_generationalQualifier: u32 = 59;
+
+const OID_subjectKeyIdentifier: u32 = 60;
+
+const OID_keyUsage: u32 = 61;
+
+const OID_subjectAltName: u32 = 62;
+
+const OID_issuerAltName: u32 = 63;
+
+const OID_basicConstraints: u32 = 64;
+
+const OID_crlDistributionPoints: u32 = 65;
+
+const OID_certPolicies: u32 = 66;
+
+const OID_authorityKeyIdentifier: u32 = 67;
+
+const OID_extKeyUsage: u32 = 68;
+
+const OID_NetlogonMechanism: u32 = 69;
+
+const OID_appleLocalKdcSupported: u32 = 70;
+
+const OID_gostCPSignA: u32 = 71;
+
+const OID_gostCPSignB: u32 = 72;
+
+const OID_gostCPSignC: u32 = 73;
+
+const OID_gost2012PKey256: u32 = 74;
+
+const OID_gost2012PKey512: u32 = 75;
+
+const OID_gost2012Digest256: u32 = 76;
+
+const OID_gost2012Digest512: u32 = 77;
+
+const OID_gost2012Signature256: u32 = 78;
+
+const OID_gost2012Signature512: u32 = 79;
+
+const OID_gostTC26Sign256A: u32 = 80;
+
+const OID_gostTC26Sign256B: u32 = 81;
+
+const OID_gostTC26Sign256C: u32 = 82;
+
+const OID_gostTC26Sign256D: u32 = 83;
+
+const OID_gostTC26Sign512A: u32 = 84;
+
+const OID_gostTC26Sign512B: u32 = 85;
+
+const OID_gostTC26Sign512C: u32 = 86;
+
+const OID_sm2: u32 = 87;
+
+const OID_sm3: u32 = 88;
+
+const OID_SM2_with_SM3: u32 = 89;
+
+const OID_sm3WithRSAEncryption: u32 = 90;
+
+const OID_TPMLoadableKey: u32 = 91;
+
+const OID_TPMImportableKey: u32 = 92;
+
+const OID_TPMSealedData: u32 = 93;
+
+const OID_sha3_256: u32 = 94;
+
+const OID_sha3_384: u32 = 95;
+
+const OID_sha3_512: u32 = 96;
+
+const OID_id_ecdsa_with_sha3_256: u32 = 97;
+
+const OID_id_ecdsa_with_sha3_384: u32 = 98;
+
+const OID_id_ecdsa_with_sha3_512: u32 = 99;
+
+const OID_id_rsassa_pkcs1_v1_5_with_sha3_256: u32 = 100;
+
+const OID_id_rsassa_pkcs1_v1_5_with_sha3_384: u32 = 101;
+
+const OID_id_rsassa_pkcs1_v1_5_with_sha3_512: u32 = 102;
+
+const OID_id_ml_dsa_44: u32 = 103;
+
+const OID_id_ml_dsa_65: u32 = 104;
+
+const OID_id_ml_dsa_87: u32 = 105;
+
+const OID__NR: u32 = 106;
+
+const ASN1_OID: u32 = 6;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2391,563 +2622,941 @@ mod __slate_bits {
     }
 }
 
-static oid_data: __SlateAlign16<[u8; 762]> = __SlateAlign16([42u8, 134u8, 72u8, 206u8, 46u8, 4u8, 3u8, 42u8, 134u8, 72u8, 206u8, 56u8, 4u8, 1u8, 42u8, 134u8, 72u8, 206u8, 61u8, 2u8, 1u8, 42u8, 134u8, 72u8, 206u8, 61u8, 3u8, 1u8, 1u8, 42u8, 134u8, 72u8, 206u8, 61u8, 3u8, 1u8, 7u8, 42u8, 134u8, 72u8, 206u8, 61u8, 4u8, 1u8, 42u8, 134u8, 72u8, 206u8, 61u8, 4u8, 3u8, 1u8, 42u8, 134u8, 72u8, 206u8, 61u8, 4u8, 3u8, 2u8, 42u8, 134u8, 72u8, 206u8, 61u8, 4u8, 3u8, 3u8, 42u8, 134u8, 72u8, 206u8, 61u8, 4u8, 3u8, 4u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 1u8, 1u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 1u8, 5u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 1u8, 11u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 1u8, 12u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 1u8, 13u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 1u8, 14u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 7u8, 1u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 7u8, 2u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 9u8, 1u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 9u8, 3u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 9u8, 4u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 9u8, 5u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 9u8, 15u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 9u8, 16u8, 2u8, 11u8, 42u8, 134u8, 72u8, 130u8, 247u8, 18u8, 1u8, 2u8, 2u8, 42u8, 134u8, 72u8, 134u8, 247u8, 18u8, 1u8, 2u8, 2u8, 42u8, 134u8, 72u8, 134u8, 247u8, 18u8, 1u8, 2u8, 2u8, 3u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 1u8, 4u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 1u8, 11u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 1u8, 12u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 1u8, 15u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 1u8, 21u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 16u8, 4u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 2u8, 10u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 2u8, 30u8, 43u8, 6u8, 1u8, 5u8, 5u8, 2u8, 43u8, 6u8, 1u8, 5u8, 2u8, 5u8, 43u8, 5u8, 1u8, 5u8, 2u8, 7u8, 43u8, 6u8, 1u8, 5u8, 5u8, 14u8, 43u8, 6u8, 1u8, 5u8, 5u8, 7u8, 1u8, 1u8, 43u8, 14u8, 3u8, 2u8, 26u8, 43u8, 129u8, 4u8, 0u8, 34u8, 43u8, 129u8, 4u8, 0u8, 35u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 1u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 2u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 3u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 4u8, 85u8, 4u8, 3u8, 85u8, 4u8, 4u8, 85u8, 4u8, 6u8, 85u8, 4u8, 7u8, 85u8, 4u8, 8u8, 85u8, 4u8, 10u8, 85u8, 4u8, 11u8, 85u8, 4u8, 12u8, 85u8, 4u8, 13u8, 85u8, 4u8, 41u8, 85u8, 4u8, 42u8, 85u8, 4u8, 43u8, 85u8, 4u8, 44u8, 85u8, 29u8, 14u8, 85u8, 29u8, 15u8, 85u8, 29u8, 17u8, 85u8, 29u8, 18u8, 85u8, 29u8, 19u8, 85u8, 29u8, 31u8, 85u8, 29u8, 32u8, 85u8, 29u8, 35u8, 85u8, 29u8, 37u8, 42u8, 133u8, 112u8, 43u8, 14u8, 2u8, 42u8, 133u8, 112u8, 43u8, 14u8, 3u8, 42u8, 133u8, 3u8, 2u8, 2u8, 35u8, 1u8, 42u8, 133u8, 3u8, 2u8, 2u8, 35u8, 2u8, 42u8, 133u8, 3u8, 2u8, 2u8, 35u8, 3u8, 42u8, 133u8, 3u8, 7u8, 1u8, 1u8, 1u8, 1u8, 42u8, 133u8, 3u8, 7u8, 1u8, 1u8, 1u8, 2u8, 42u8, 133u8, 3u8, 7u8, 1u8, 1u8, 2u8, 2u8, 42u8, 133u8, 3u8, 7u8, 1u8, 1u8, 2u8, 3u8, 42u8, 133u8, 3u8, 7u8, 1u8, 1u8, 3u8, 2u8, 42u8, 133u8, 3u8, 7u8, 1u8, 1u8, 3u8, 3u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 1u8, 1u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 1u8, 2u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 1u8, 3u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 1u8, 4u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 2u8, 1u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 2u8, 2u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 2u8, 3u8, 42u8, 129u8, 28u8, 207u8, 85u8, 1u8, 130u8, 45u8, 42u8, 129u8, 28u8, 207u8, 85u8, 1u8, 131u8, 17u8, 42u8, 129u8, 28u8, 207u8, 85u8, 1u8, 131u8, 117u8, 42u8, 129u8, 28u8, 207u8, 85u8, 1u8, 131u8, 120u8, 103u8, 129u8, 5u8, 10u8, 1u8, 3u8, 103u8, 129u8, 5u8, 10u8, 1u8, 4u8, 103u8, 129u8, 5u8, 10u8, 1u8, 5u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 8u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 9u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 10u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 10u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 11u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 12u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 14u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 15u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 16u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 17u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 18u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 19u8]);
+static oid_data: __SlateAlign16<[u8; 762]> = __SlateAlign16(
+    [
+        42u8, 134u8, 72u8, 206u8, 46u8, 4u8, 3u8, 42u8, 134u8, 72u8, 206u8, 56u8, 4u8,
+        1u8, 42u8, 134u8, 72u8, 206u8, 61u8, 2u8, 1u8, 42u8, 134u8, 72u8, 206u8, 61u8,
+        3u8, 1u8, 1u8, 42u8, 134u8, 72u8, 206u8, 61u8, 3u8, 1u8, 7u8, 42u8, 134u8, 72u8,
+        206u8, 61u8, 4u8, 1u8, 42u8, 134u8, 72u8, 206u8, 61u8, 4u8, 3u8, 1u8, 42u8,
+        134u8, 72u8, 206u8, 61u8, 4u8, 3u8, 2u8, 42u8, 134u8, 72u8, 206u8, 61u8, 4u8,
+        3u8, 3u8, 42u8, 134u8, 72u8, 206u8, 61u8, 4u8, 3u8, 4u8, 42u8, 134u8, 72u8,
+        134u8, 247u8, 13u8, 1u8, 1u8, 1u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8,
+        1u8, 5u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 1u8, 11u8, 42u8, 134u8,
+        72u8, 134u8, 247u8, 13u8, 1u8, 1u8, 12u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8,
+        1u8, 1u8, 13u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 1u8, 14u8, 42u8,
+        134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 7u8, 1u8, 42u8, 134u8, 72u8, 134u8, 247u8,
+        13u8, 1u8, 7u8, 2u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 9u8, 1u8, 42u8,
+        134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 9u8, 3u8, 42u8, 134u8, 72u8, 134u8, 247u8,
+        13u8, 1u8, 9u8, 4u8, 42u8, 134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 9u8, 5u8, 42u8,
+        134u8, 72u8, 134u8, 247u8, 13u8, 1u8, 9u8, 15u8, 42u8, 134u8, 72u8, 134u8, 247u8,
+        13u8, 1u8, 9u8, 16u8, 2u8, 11u8, 42u8, 134u8, 72u8, 130u8, 247u8, 18u8, 1u8, 2u8,
+        2u8, 42u8, 134u8, 72u8, 134u8, 247u8, 18u8, 1u8, 2u8, 2u8, 42u8, 134u8, 72u8,
+        134u8, 247u8, 18u8, 1u8, 2u8, 2u8, 3u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8,
+        2u8, 1u8, 4u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 1u8, 11u8, 43u8, 6u8,
+        1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 1u8, 12u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8,
+        55u8, 2u8, 1u8, 15u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 1u8, 21u8,
+        43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 16u8, 4u8, 43u8, 6u8, 1u8, 4u8, 1u8,
+        130u8, 55u8, 2u8, 2u8, 10u8, 43u8, 6u8, 1u8, 4u8, 1u8, 130u8, 55u8, 2u8, 2u8,
+        30u8, 43u8, 6u8, 1u8, 5u8, 5u8, 2u8, 43u8, 6u8, 1u8, 5u8, 2u8, 5u8, 43u8, 5u8,
+        1u8, 5u8, 2u8, 7u8, 43u8, 6u8, 1u8, 5u8, 5u8, 14u8, 43u8, 6u8, 1u8, 5u8, 5u8,
+        7u8, 1u8, 1u8, 43u8, 14u8, 3u8, 2u8, 26u8, 43u8, 129u8, 4u8, 0u8, 34u8, 43u8,
+        129u8, 4u8, 0u8, 35u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 1u8, 96u8,
+        134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 2u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8,
+        4u8, 2u8, 3u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 4u8, 85u8, 4u8, 3u8,
+        85u8, 4u8, 4u8, 85u8, 4u8, 6u8, 85u8, 4u8, 7u8, 85u8, 4u8, 8u8, 85u8, 4u8, 10u8,
+        85u8, 4u8, 11u8, 85u8, 4u8, 12u8, 85u8, 4u8, 13u8, 85u8, 4u8, 41u8, 85u8, 4u8,
+        42u8, 85u8, 4u8, 43u8, 85u8, 4u8, 44u8, 85u8, 29u8, 14u8, 85u8, 29u8, 15u8, 85u8,
+        29u8, 17u8, 85u8, 29u8, 18u8, 85u8, 29u8, 19u8, 85u8, 29u8, 31u8, 85u8, 29u8,
+        32u8, 85u8, 29u8, 35u8, 85u8, 29u8, 37u8, 42u8, 133u8, 112u8, 43u8, 14u8, 2u8,
+        42u8, 133u8, 112u8, 43u8, 14u8, 3u8, 42u8, 133u8, 3u8, 2u8, 2u8, 35u8, 1u8, 42u8,
+        133u8, 3u8, 2u8, 2u8, 35u8, 2u8, 42u8, 133u8, 3u8, 2u8, 2u8, 35u8, 3u8, 42u8,
+        133u8, 3u8, 7u8, 1u8, 1u8, 1u8, 1u8, 42u8, 133u8, 3u8, 7u8, 1u8, 1u8, 1u8, 2u8,
+        42u8, 133u8, 3u8, 7u8, 1u8, 1u8, 2u8, 2u8, 42u8, 133u8, 3u8, 7u8, 1u8, 1u8, 2u8,
+        3u8, 42u8, 133u8, 3u8, 7u8, 1u8, 1u8, 3u8, 2u8, 42u8, 133u8, 3u8, 7u8, 1u8, 1u8,
+        3u8, 3u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 1u8, 1u8, 42u8, 133u8, 3u8, 7u8,
+        1u8, 2u8, 1u8, 1u8, 2u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 1u8, 3u8, 42u8,
+        133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 1u8, 4u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8,
+        2u8, 1u8, 42u8, 133u8, 3u8, 7u8, 1u8, 2u8, 1u8, 2u8, 2u8, 42u8, 133u8, 3u8, 7u8,
+        1u8, 2u8, 1u8, 2u8, 3u8, 42u8, 129u8, 28u8, 207u8, 85u8, 1u8, 130u8, 45u8, 42u8,
+        129u8, 28u8, 207u8, 85u8, 1u8, 131u8, 17u8, 42u8, 129u8, 28u8, 207u8, 85u8, 1u8,
+        131u8, 117u8, 42u8, 129u8, 28u8, 207u8, 85u8, 1u8, 131u8, 120u8, 103u8, 129u8,
+        5u8, 10u8, 1u8, 3u8, 103u8, 129u8, 5u8, 10u8, 1u8, 4u8, 103u8, 129u8, 5u8, 10u8,
+        1u8, 5u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8, 8u8, 96u8, 134u8, 72u8,
+        1u8, 101u8, 3u8, 4u8, 2u8, 9u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 2u8,
+        10u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 10u8, 96u8, 134u8, 72u8, 1u8,
+        101u8, 3u8, 4u8, 3u8, 11u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 12u8,
+        96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 14u8, 96u8, 134u8, 72u8, 1u8,
+        101u8, 3u8, 4u8, 3u8, 15u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 16u8,
+        96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 17u8, 96u8, 134u8, 72u8, 1u8,
+        101u8, 3u8, 4u8, 3u8, 18u8, 96u8, 134u8, 72u8, 1u8, 101u8, 3u8, 4u8, 3u8, 19u8,
+    ],
+);
 
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
-struct __SlateRecord_oid_registry_data_c_227 {
+struct __SlateRecord_oid_registry_data_c_224 {
     hash: u8,
     __slate_bits_0: __slate_bits::__SlateBits11U0,
 }
 
-
-static oid_search_table: __SlateAlign16<[__SlateRecord_oid_registry_data_c_227; 106]> = __SlateAlign16([{
-let mut __t0: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t0.hash = 3u8;
-__t0.__slate_bits_0.__set_oid(100u32);
-__t0
-}, {
-let mut __t1: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t1.hash = 10u8;
-__t1.__slate_bits_0.__set_oid(54u32);
-__t1
-}, {
-let mut __t2: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t2.hash = 11u8;
-__t2.__slate_bits_0.__set_oid(35u32);
-__t2
-}, {
-let mut __t3: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t3.hash = 11u8;
-__t3.__slate_bits_0.__set_oid(36u32);
-__t3
-}, {
-let mut __t4: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t4.hash = 13u8;
-__t4.__slate_bits_0.__set_oid(41u32);
-__t4
-}, {
-let mut __t5: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t5.hash = 19u8;
-__t5.__slate_bits_0.__set_oid(86u32);
-__t5
-}, {
-let mut __t6: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t6.hash = 19u8;
-__t6.__slate_bits_0.__set_oid(83u32);
-__t6
-}, {
-let mut __t7: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t7.hash = 23u8;
-__t7.__slate_bits_0.__set_oid(63u32);
-__t7
-}, {
-let mut __t8: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t8.hash = 23u8;
-__t8.__slate_bits_0.__set_oid(58u32);
-__t8
-}, {
-let mut __t9: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t9.hash = 32u8;
-__t9.__slate_bits_0.__set_oid(0u32);
-__t9
-}, {
-let mut __t10: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t10.hash = 35u8;
-__t10.__slate_bits_0.__set_oid(19u32);
-__t10
-}, {
-let mut __t11: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t11.hash = 35u8;
-__t11.__slate_bits_0.__set_oid(12u32);
-__t11
-}, {
-let mut __t12: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t12.hash = 36u8;
-__t12.__slate_bits_0.__set_oid(67u32);
-__t12
-}, {
-let mut __t13: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t13.hash = 37u8;
-__t13.__slate_bits_0.__set_oid(55u32);
-__t13
-}, {
-let mut __t14: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t14.hash = 43u8;
-__t14.__slate_bits_0.__set_oid(1u32);
-__t14
-}, {
-let mut __t15: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t15.hash = 44u8;
-__t15.__slate_bits_0.__set_oid(42u32);
-__t15
-}, {
-let mut __t16: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t16.hash = 44u8;
-__t16.__slate_bits_0.__set_oid(37u32);
-__t16
-}, {
-let mut __t17: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t17.hash = 44u8;
-__t17.__slate_bits_0.__set_oid(26u32);
-__t17
-}, {
-let mut __t18: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t18.hash = 49u8;
-__t18.__slate_bits_0.__set_oid(6u32);
-__t18
-}, {
-let mut __t19: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t19.hash = 51u8;
-__t19.__slate_bits_0.__set_oid(31u32);
-__t19
-}, {
-let mut __t20: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t20.hash = 52u8;
-__t20.__slate_bits_0.__set_oid(89u32);
-__t20
-}, {
-let mut __t21: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t21.hash = 54u8;
-__t21.__slate_bits_0.__set_oid(64u32);
-__t21
-}, {
-let mut __t22: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t22.hash = 54u8;
-__t22.__slate_bits_0.__set_oid(59u32);
-__t22
-}, {
-let mut __t23: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t23.hash = 60u8;
-__t23.__slate_bits_0.__set_oid(71u32);
-__t23
-}, {
-let mut __t24: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t24.hash = 64u8;
-__t24.__slate_bits_0.__set_oid(91u32);
-__t24
-}, {
-let mut __t25: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t25.hash = 64u8;
-__t25.__slate_bits_0.__set_oid(25u32);
-__t25
-}, {
-let mut __t26: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t26.hash = 64u8;
-__t26.__slate_bits_0.__set_oid(17u32);
-__t26
-}, {
-let mut __t27: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t27.hash = 65u8;
-__t27.__slate_bits_0.__set_oid(102u32);
-__t27
-}, {
-let mut __t28: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t28.hash = 76u8;
-__t28.__slate_bits_0.__set_oid(3u32);
-__t28
-}, {
-let mut __t29: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t29.hash = 77u8;
-__t29.__slate_bits_0.__set_oid(49u32);
-__t29
-}, {
-let mut __t30: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t30.hash = 77u8;
-__t30.__slate_bits_0.__set_oid(5u32);
-__t30
-}, {
-let mut __t31: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t31.hash = 83u8;
-__t31.__slate_bits_0.__set_oid(43u32);
-__t31
-}, {
-let mut __t32: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t32.hash = 84u8;
-__t32.__slate_bits_0.__set_oid(87u32);
-__t32
-}, {
-let mut __t33: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t33.hash = 85u8;
-__t33.__slate_bits_0.__set_oid(22u32);
-__t33
-}, {
-let mut __t34: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t34.hash = 87u8;
-__t34.__slate_bits_0.__set_oid(40u32);
-__t34
-}, {
-let mut __t35: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t35.hash = 88u8;
-__t35.__slate_bits_0.__set_oid(95u32);
-__t35
-}, {
-let mut __t36: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t36.hash = 93u8;
-__t36.__slate_bits_0.__set_oid(72u32);
-__t36
-}, {
-let mut __t37: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t37.hash = 97u8;
-__t37.__slate_bits_0.__set_oid(18u32);
-__t37
-}, {
-let mut __t38: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t38.hash = 98u8;
-__t38.__slate_bits_0.__set_oid(101u32);
-__t38
-}, {
-let mut __t39: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t39.hash = 106u8;
-__t39.__slate_bits_0.__set_oid(68u32);
-__t39
-}, {
-let mut __t40: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t40.hash = 106u8;
-__t40.__slate_bits_0.__set_oid(30u32);
-__t40
-}, {
-let mut __t41: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t41.hash = 110u8;
-__t41.__slate_bits_0.__set_oid(50u32);
-__t41
-}, {
-let mut __t42: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t42.hash = 120u8;
-__t42.__slate_bits_0.__set_oid(34u32);
-__t42
-}, {
-let mut __t43: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t43.hash = 123u8;
-__t43.__slate_bits_0.__set_oid(94u32);
-__t43
-}, {
-let mut __t44: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t44.hash = 124u8;
-__t44.__slate_bits_0.__set_oid(74u32);
-__t44
-}, {
-let mut __t45: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t45.hash = 126u8;
-__t45.__slate_bits_0.__set_oid(73u32);
-__t45
-}, {
-let mut __t46: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t46.hash = 126u8;
-__t46.__slate_bits_0.__set_oid(10u32);
-__t46
-}, {
-let mut __t47: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t47.hash = 130u8;
-__t47.__slate_bits_0.__set_oid(93u32);
-__t47
-}, {
-let mut __t48: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t48.hash = 132u8;
-__t48.__slate_bits_0.__set_oid(23u32);
-__t48
-}, {
-let mut __t49: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t49.hash = 134u8;
-__t49.__slate_bits_0.__set_oid(38u32);
-__t49
-}, {
-let mut __t50: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t50.hash = 134u8;
-__t50.__slate_bits_0.__set_oid(97u32);
-__t50
-}, {
-let mut __t51: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t51.hash = 142u8;
-__t51.__slate_bits_0.__set_oid(2u32);
-__t51
-}, {
-let mut __t52: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t52.hash = 142u8;
-__t52.__slate_bits_0.__set_oid(15u32);
-__t52
-}, {
-let mut __t53: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t53.hash = 143u8;
-__t53.__slate_bits_0.__set_oid(51u32);
-__t53
-}, {
-let mut __t54: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t54.hash = 143u8;
-__t54.__slate_bits_0.__set_oid(104u32);
-__t54
-}, {
-let mut __t55: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t55.hash = 145u8;
-__t55.__slate_bits_0.__set_oid(90u32);
-__t55
-}, {
-let mut __t56: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t56.hash = 146u8;
-__t56.__slate_bits_0.__set_oid(60u32);
-__t56
-}, {
-let mut __t57: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t57.hash = 150u8;
-__t57.__slate_bits_0.__set_oid(9u32);
-__t57
-}, {
-let mut __t58: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t58.hash = 150u8;
-__t58.__slate_bits_0.__set_oid(4u32);
-__t58
-}, {
-let mut __t59: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t59.hash = 157u8;
-__t59.__slate_bits_0.__set_oid(75u32);
-__t59
-}, {
-let mut __t60: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t60.hash = 157u8;
-__t60.__slate_bits_0.__set_oid(45u32);
-__t60
-}, {
-let mut __t61: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t61.hash = 160u8;
-__t61.__slate_bits_0.__set_oid(16u32);
-__t61
-}, {
-let mut __t62: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t62.hash = 160u8;
-__t62.__slate_bits_0.__set_oid(103u32);
-__t62
-}, {
-let mut __t63: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t63.hash = 161u8;
-__t63.__slate_bits_0.__set_oid(65u32);
-__t63
-}, {
-let mut __t64: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t64.hash = 161u8;
-__t64.__slate_bits_0.__set_oid(92u32);
-__t64
-}, {
-let mut __t65: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t65.hash = 173u8;
-__t65.__slate_bits_0.__set_oid(32u32);
-__t65
-}, {
-let mut __t66: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t66.hash = 178u8;
-__t66.__slate_bits_0.__set_oid(44u32);
-__t66
-}, {
-let mut __t67: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t67.hash = 179u8;
-__t67.__slate_bits_0.__set_oid(61u32);
-__t67
-}, {
-let mut __t68: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t68.hash = 179u8;
-__t68.__slate_bits_0.__set_oid(69u32);
-__t68
-}, {
-let mut __t69: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t69.hash = 185u8;
-__t69.__slate_bits_0.__set_oid(96u32);
-__t69
-}, {
-let mut __t70: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t70.hash = 190u8;
-__t70.__slate_bits_0.__set_oid(76u32);
-__t70
-}, {
-let mut __t71: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t71.hash = 191u8;
-__t71.__slate_bits_0.__set_oid(80u32);
-__t71
-}, {
-let mut __t72: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t72.hash = 195u8;
-__t72.__slate_bits_0.__set_oid(24u32);
-__t72
-}, {
-let mut __t73: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t73.hash = 196u8;
-__t73.__slate_bits_0.__set_oid(99u32);
-__t73
-}, {
-let mut __t74: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t74.hash = 198u8;
-__t74.__slate_bits_0.__set_oid(66u32);
-__t74
-}, {
-let mut __t75: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t75.hash = 200u8;
-__t75.__slate_bits_0.__set_oid(29u32);
-__t75
-}, {
-let mut __t76: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t76.hash = 201u8;
-__t76.__slate_bits_0.__set_oid(52u32);
-__t76
-}, {
-let mut __t77: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t77.hash = 204u8;
-__t77.__slate_bits_0.__set_oid(20u32);
-__t77
-}, {
-let mut __t78: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t78.hash = 204u8;
-__t78.__slate_bits_0.__set_oid(13u32);
-__t78
-}, {
-let mut __t79: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t79.hash = 208u8;
-__t79.__slate_bits_0.__set_oid(7u32);
-__t79
-}, {
-let mut __t80: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t80.hash = 208u8;
-__t80.__slate_bits_0.__set_oid(84u32);
-__t80
-}, {
-let mut __t81: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t81.hash = 208u8;
-__t81.__slate_bits_0.__set_oid(81u32);
-__t81
-}, {
-let mut __t82: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t82.hash = 212u8;
-__t82.__slate_bits_0.__set_oid(56u32);
-__t82
-}, {
-let mut __t83: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t83.hash = 213u8;
-__t83.__slate_bits_0.__set_oid(47u32);
-__t83
-}, {
-let mut __t84: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t84.hash = 213u8;
-__t84.__slate_bits_0.__set_oid(88u32);
-__t84
-}, {
-let mut __t85: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t85.hash = 223u8;
-__t85.__slate_bits_0.__set_oid(78u32);
-__t85
-}, {
-let mut __t86: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t86.hash = 223u8;
-__t86.__slate_bits_0.__set_oid(77u32);
-__t86
-}, {
-let mut __t87: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t87.hash = 226u8;
-__t87.__slate_bits_0.__set_oid(11u32);
-__t87
-}, {
-let mut __t88: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t88.hash = 228u8;
-__t88.__slate_bits_0.__set_oid(39u32);
-__t88
-}, {
-let mut __t89: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t89.hash = 231u8;
-__t89.__slate_bits_0.__set_oid(98u32);
-__t89
-}, {
-let mut __t90: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t90.hash = 231u8;
-__t90.__slate_bits_0.__set_oid(33u32);
-__t90
-}, {
-let mut __t91: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t91.hash = 231u8;
-__t91.__slate_bits_0.__set_oid(28u32);
-__t91
-}, {
-let mut __t92: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t92.hash = 234u8;
-__t92.__slate_bits_0.__set_oid(53u32);
-__t92
-}, {
-let mut __t93: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t93.hash = 236u8;
-__t93.__slate_bits_0.__set_oid(70u32);
-__t93
-}, {
-let mut __t94: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t94.hash = 237u8;
-__t94.__slate_bits_0.__set_oid(21u32);
-__t94
-}, {
-let mut __t95: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t95.hash = 237u8;
-__t95.__slate_bits_0.__set_oid(14u32);
-__t95
-}, {
-let mut __t96: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t96.hash = 238u8;
-__t96.__slate_bits_0.__set_oid(105u32);
-__t96
-}, {
-let mut __t97: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t97.hash = 240u8;
-__t97.__slate_bits_0.__set_oid(79u32);
-__t97
-}, {
-let mut __t98: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t98.hash = 241u8;
-__t98.__slate_bits_0.__set_oid(85u32);
-__t98
-}, {
-let mut __t99: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t99.hash = 241u8;
-__t99.__slate_bits_0.__set_oid(82u32);
-__t99
-}, {
-let mut __t100: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t100.hash = 244u8;
-__t100.__slate_bits_0.__set_oid(48u32);
-__t100
-}, {
-let mut __t101: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t101.hash = 245u8;
-__t101.__slate_bits_0.__set_oid(62u32);
-__t101
-}, {
-let mut __t102: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t102.hash = 245u8;
-__t102.__slate_bits_0.__set_oid(57u32);
-__t102
-}, {
-let mut __t103: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t103.hash = 247u8;
-__t103.__slate_bits_0.__set_oid(8u32);
-__t103
-}, {
-let mut __t104: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t104.hash = 252u8;
-__t104.__slate_bits_0.__set_oid(46u32);
-__t104
-}, {
-let mut __t105: __SlateRecord_oid_registry_data_c_227 = unsafe { core::mem::zeroed() };
-__t105.hash = 255u8;
-__t105.__slate_bits_0.__set_oid(27u32);
-__t105
-}]);
+static oid_search_table: __SlateAlign16<[__SlateRecord_oid_registry_data_c_224; 106]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t0.hash = 3u8;
+            __t0.__slate_bits_0.__set_oid(OID_id_rsassa_pkcs1_v1_5_with_sha3_256);
+            __t0
+        },
+        {
+            let mut __t1: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t1.hash = 10u8;
+            __t1.__slate_bits_0.__set_oid(OID_title);
+            __t1
+        },
+        {
+            let mut __t2: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t2.hash = 11u8;
+            __t2.__slate_bits_0.__set_oid(OID_spnego);
+            __t2
+        },
+        {
+            let mut __t3: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t3.hash = 11u8;
+            __t3.__slate_bits_0.__set_oid(OID_IAKerb);
+            __t3
+        },
+        {
+            let mut __t4: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t4.hash = 13u8;
+            __t4.__slate_bits_0.__set_oid(OID_id_ansip384r1);
+            __t4
+        },
+        {
+            let mut __t5: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t5.hash = 19u8;
+            __t5.__slate_bits_0.__set_oid(OID_gostTC26Sign512C);
+            __t5
+        },
+        {
+            let mut __t6: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t6.hash = 19u8;
+            __t6.__slate_bits_0.__set_oid(OID_gostTC26Sign256D);
+            __t6
+        },
+        {
+            let mut __t7: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t7.hash = 23u8;
+            __t7.__slate_bits_0.__set_oid(OID_issuerAltName);
+            __t7
+        },
+        {
+            let mut __t8: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t8.hash = 23u8;
+            __t8.__slate_bits_0.__set_oid(OID_initials);
+            __t8
+        },
+        {
+            let mut __t9: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t9.hash = 32u8;
+            __t9.__slate_bits_0.__set_oid(OID_id_dsa_with_sha1);
+            __t9
+        },
+        {
+            let mut __t10: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t10.hash = 35u8;
+            __t10.__slate_bits_0.__set_oid(OID_contentType);
+            __t10
+        },
+        {
+            let mut __t11: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t11.hash = 35u8;
+            __t11.__slate_bits_0.__set_oid(OID_sha256WithRSAEncryption);
+            __t11
+        },
+        {
+            let mut __t12: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t12.hash = 36u8;
+            __t12.__slate_bits_0.__set_oid(OID_authorityKeyIdentifier);
+            __t12
+        },
+        {
+            let mut __t13: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t13.hash = 37u8;
+            __t13.__slate_bits_0.__set_oid(OID_description);
+            __t13
+        },
+        {
+            let mut __t14: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t14.hash = 43u8;
+            __t14.__slate_bits_0.__set_oid(OID_id_dsa);
+            __t14
+        },
+        {
+            let mut __t15: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t15.hash = 44u8;
+            __t15.__slate_bits_0.__set_oid(OID_id_ansip521r1);
+            __t15
+        },
+        {
+            let mut __t16: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t16.hash = 44u8;
+            __t16.__slate_bits_0.__set_oid(OID_PKU2U);
+            __t16
+        },
+        {
+            let mut __t17: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t17.hash = 44u8;
+            __t17.__slate_bits_0.__set_oid(OID_krb5u2u);
+            __t17
+        },
+        {
+            let mut __t18: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t18.hash = 49u8;
+            __t18.__slate_bits_0.__set_oid(OID_id_ecdsa_with_sha224);
+            __t18
+        },
+        {
+            let mut __t19: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t19.hash = 51u8;
+            __t19.__slate_bits_0.__set_oid(OID_msIndividualSPKeyPurpose);
+            __t19
+        },
+        {
+            let mut __t20: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t20.hash = 52u8;
+            __t20.__slate_bits_0.__set_oid(OID_SM2_with_SM3);
+            __t20
+        },
+        {
+            let mut __t21: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t21.hash = 54u8;
+            __t21.__slate_bits_0.__set_oid(OID_basicConstraints);
+            __t21
+        },
+        {
+            let mut __t22: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t22.hash = 54u8;
+            __t22.__slate_bits_0.__set_oid(OID_generationalQualifier);
+            __t22
+        },
+        {
+            let mut __t23: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t23.hash = 60u8;
+            __t23.__slate_bits_0.__set_oid(OID_gostCPSignA);
+            __t23
+        },
+        {
+            let mut __t24: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t24.hash = 64u8;
+            __t24.__slate_bits_0.__set_oid(OID_TPMLoadableKey);
+            __t24
+        },
+        {
+            let mut __t25: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t25.hash = 64u8;
+            __t25.__slate_bits_0.__set_oid(OID_krb5);
+            __t25
+        },
+        {
+            let mut __t26: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t26.hash = 64u8;
+            __t26.__slate_bits_0.__set_oid(OID_signed_data);
+            __t26
+        },
+        {
+            let mut __t27: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t27.hash = 65u8;
+            __t27.__slate_bits_0.__set_oid(OID_id_rsassa_pkcs1_v1_5_with_sha3_512);
+            __t27
+        },
+        {
+            let mut __t28: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t28.hash = 76u8;
+            __t28.__slate_bits_0.__set_oid(OID_id_prime192v1);
+            __t28
+        },
+        {
+            let mut __t29: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t29.hash = 77u8;
+            __t29.__slate_bits_0.__set_oid(OID_countryName);
+            __t29
+        },
+        {
+            let mut __t30: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t30.hash = 77u8;
+            __t30.__slate_bits_0.__set_oid(OID_id_ecdsa_with_sha1);
+            __t30
+        },
+        {
+            let mut __t31: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t31.hash = 83u8;
+            __t31.__slate_bits_0.__set_oid(OID_sha256);
+            __t31
+        },
+        {
+            let mut __t32: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t32.hash = 84u8;
+            __t32.__slate_bits_0.__set_oid(OID_sm2);
+            __t32
+        },
+        {
+            let mut __t33: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t33.hash = 85u8;
+            __t33.__slate_bits_0.__set_oid(OID_smimeCapabilites);
+            __t33
+        },
+        {
+            let mut __t34: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t34.hash = 87u8;
+            __t34.__slate_bits_0.__set_oid(OID_sha1);
+            __t34
+        },
+        {
+            let mut __t35: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t35.hash = 88u8;
+            __t35.__slate_bits_0.__set_oid(OID_sha3_384);
+            __t35
+        },
+        {
+            let mut __t36: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t36.hash = 93u8;
+            __t36.__slate_bits_0.__set_oid(OID_gostCPSignB);
+            __t36
+        },
+        {
+            let mut __t37: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t37.hash = 97u8;
+            __t37.__slate_bits_0.__set_oid(OID_email_address);
+            __t37
+        },
+        {
+            let mut __t38: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t38.hash = 98u8;
+            __t38.__slate_bits_0.__set_oid(OID_id_rsassa_pkcs1_v1_5_with_sha3_384);
+            __t38
+        },
+        {
+            let mut __t39: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t39.hash = 106u8;
+            __t39.__slate_bits_0.__set_oid(OID_extKeyUsage);
+            __t39
+        },
+        {
+            let mut __t40: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t40.hash = 106u8;
+            __t40.__slate_bits_0.__set_oid(OID_msPeImageDataObjId);
+            __t40
+        },
+        {
+            let mut __t41: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t41.hash = 110u8;
+            __t41.__slate_bits_0.__set_oid(OID_locality);
+            __t41
+        },
+        {
+            let mut __t42: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t42.hash = 120u8;
+            __t42.__slate_bits_0.__set_oid(OID_negoex);
+            __t42
+        },
+        {
+            let mut __t43: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t43.hash = 123u8;
+            __t43.__slate_bits_0.__set_oid(OID_sha3_256);
+            __t43
+        },
+        {
+            let mut __t44: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t44.hash = 124u8;
+            __t44.__slate_bits_0.__set_oid(OID_gost2012PKey256);
+            __t44
+        },
+        {
+            let mut __t45: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t45.hash = 126u8;
+            __t45.__slate_bits_0.__set_oid(OID_gostCPSignC);
+            __t45
+        },
+        {
+            let mut __t46: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t46.hash = 126u8;
+            __t46.__slate_bits_0.__set_oid(OID_rsaEncryption);
+            __t46
+        },
+        {
+            let mut __t47: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t47.hash = 130u8;
+            __t47.__slate_bits_0.__set_oid(OID_TPMSealedData);
+            __t47
+        },
+        {
+            let mut __t48: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t48.hash = 132u8;
+            __t48.__slate_bits_0.__set_oid(OID_smimeAuthenticatedAttrs);
+            __t48
+        },
+        {
+            let mut __t49: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t49.hash = 134u8;
+            __t49.__slate_bits_0.__set_oid(OID_Scram);
+            __t49
+        },
+        {
+            let mut __t50: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t50.hash = 134u8;
+            __t50.__slate_bits_0.__set_oid(OID_id_ecdsa_with_sha3_256);
+            __t50
+        },
+        {
+            let mut __t51: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t51.hash = 142u8;
+            __t51.__slate_bits_0.__set_oid(OID_id_ecPublicKey);
+            __t51
+        },
+        {
+            let mut __t52: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t52.hash = 142u8;
+            __t52.__slate_bits_0.__set_oid(OID_sha224WithRSAEncryption);
+            __t52
+        },
+        {
+            let mut __t53: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t53.hash = 143u8;
+            __t53.__slate_bits_0.__set_oid(OID_stateOrProvinceName);
+            __t53
+        },
+        {
+            let mut __t54: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t54.hash = 143u8;
+            __t54.__slate_bits_0.__set_oid(OID_id_ml_dsa_65);
+            __t54
+        },
+        {
+            let mut __t55: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t55.hash = 145u8;
+            __t55.__slate_bits_0.__set_oid(OID_sm3WithRSAEncryption);
+            __t55
+        },
+        {
+            let mut __t56: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t56.hash = 146u8;
+            __t56.__slate_bits_0.__set_oid(OID_subjectKeyIdentifier);
+            __t56
+        },
+        {
+            let mut __t57: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t57.hash = 150u8;
+            __t57.__slate_bits_0.__set_oid(OID_id_ecdsa_with_sha512);
+            __t57
+        },
+        {
+            let mut __t58: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t58.hash = 150u8;
+            __t58.__slate_bits_0.__set_oid(OID_id_prime256v1);
+            __t58
+        },
+        {
+            let mut __t59: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t59.hash = 157u8;
+            __t59.__slate_bits_0.__set_oid(OID_gost2012PKey512);
+            __t59
+        },
+        {
+            let mut __t60: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t60.hash = 157u8;
+            __t60.__slate_bits_0.__set_oid(OID_sha512);
+            __t60
+        },
+        {
+            let mut __t61: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t61.hash = 160u8;
+            __t61.__slate_bits_0.__set_oid(OID_data);
+            __t61
+        },
+        {
+            let mut __t62: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t62.hash = 160u8;
+            __t62.__slate_bits_0.__set_oid(OID_id_ml_dsa_44);
+            __t62
+        },
+        {
+            let mut __t63: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t63.hash = 161u8;
+            __t63.__slate_bits_0.__set_oid(OID_crlDistributionPoints);
+            __t63
+        },
+        {
+            let mut __t64: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t64.hash = 161u8;
+            __t64.__slate_bits_0.__set_oid(OID_TPMImportableKey);
+            __t64
+        },
+        {
+            let mut __t65: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t65.hash = 173u8;
+            __t65.__slate_bits_0.__set_oid(OID_msOutlookExpress);
+            __t65
+        },
+        {
+            let mut __t66: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t66.hash = 178u8;
+            __t66.__slate_bits_0.__set_oid(OID_sha384);
+            __t66
+        },
+        {
+            let mut __t67: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t67.hash = 179u8;
+            __t67.__slate_bits_0.__set_oid(OID_keyUsage);
+            __t67
+        },
+        {
+            let mut __t68: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t68.hash = 179u8;
+            __t68.__slate_bits_0.__set_oid(OID_NetlogonMechanism);
+            __t68
+        },
+        {
+            let mut __t69: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t69.hash = 185u8;
+            __t69.__slate_bits_0.__set_oid(OID_sha3_512);
+            __t69
+        },
+        {
+            let mut __t70: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t70.hash = 190u8;
+            __t70.__slate_bits_0.__set_oid(OID_gost2012Digest256);
+            __t70
+        },
+        {
+            let mut __t71: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t71.hash = 191u8;
+            __t71.__slate_bits_0.__set_oid(OID_gostTC26Sign256A);
+            __t71
+        },
+        {
+            let mut __t72: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t72.hash = 195u8;
+            __t72.__slate_bits_0.__set_oid(OID_mskrb5);
+            __t72
+        },
+        {
+            let mut __t73: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t73.hash = 196u8;
+            __t73.__slate_bits_0.__set_oid(OID_id_ecdsa_with_sha3_512);
+            __t73
+        },
+        {
+            let mut __t74: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t74.hash = 198u8;
+            __t74.__slate_bits_0.__set_oid(OID_certPolicies);
+            __t74
+        },
+        {
+            let mut __t75: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t75.hash = 200u8;
+            __t75.__slate_bits_0.__set_oid(OID_msSpOpusInfo);
+            __t75
+        },
+        {
+            let mut __t76: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t76.hash = 201u8;
+            __t76.__slate_bits_0.__set_oid(OID_organizationName);
+            __t76
+        },
+        {
+            let mut __t77: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t77.hash = 204u8;
+            __t77.__slate_bits_0.__set_oid(OID_messageDigest);
+            __t77
+        },
+        {
+            let mut __t78: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t78.hash = 204u8;
+            __t78.__slate_bits_0.__set_oid(OID_sha384WithRSAEncryption);
+            __t78
+        },
+        {
+            let mut __t79: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t79.hash = 208u8;
+            __t79.__slate_bits_0.__set_oid(OID_id_ecdsa_with_sha256);
+            __t79
+        },
+        {
+            let mut __t80: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t80.hash = 208u8;
+            __t80.__slate_bits_0.__set_oid(OID_gostTC26Sign512A);
+            __t80
+        },
+        {
+            let mut __t81: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t81.hash = 208u8;
+            __t81.__slate_bits_0.__set_oid(OID_gostTC26Sign256B);
+            __t81
+        },
+        {
+            let mut __t82: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t82.hash = 212u8;
+            __t82.__slate_bits_0.__set_oid(OID_name);
+            __t82
+        },
+        {
+            let mut __t83: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t83.hash = 213u8;
+            __t83.__slate_bits_0.__set_oid(OID_commonName);
+            __t83
+        },
+        {
+            let mut __t84: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t84.hash = 213u8;
+            __t84.__slate_bits_0.__set_oid(OID_sm3);
+            __t84
+        },
+        {
+            let mut __t85: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t85.hash = 223u8;
+            __t85.__slate_bits_0.__set_oid(OID_gost2012Signature256);
+            __t85
+        },
+        {
+            let mut __t86: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t86.hash = 223u8;
+            __t86.__slate_bits_0.__set_oid(OID_gost2012Digest512);
+            __t86
+        },
+        {
+            let mut __t87: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t87.hash = 226u8;
+            __t87.__slate_bits_0.__set_oid(OID_sha1WithRSAEncryption);
+            __t87
+        },
+        {
+            let mut __t88: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t88.hash = 228u8;
+            __t88.__slate_bits_0.__set_oid(OID_certAuthInfoAccess);
+            __t88
+        },
+        {
+            let mut __t89: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t89.hash = 231u8;
+            __t89.__slate_bits_0.__set_oid(OID_id_ecdsa_with_sha3_384);
+            __t89
+        },
+        {
+            let mut __t90: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t90.hash = 231u8;
+            __t90.__slate_bits_0.__set_oid(OID_ntlmssp);
+            __t90
+        },
+        {
+            let mut __t91: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t91.hash = 231u8;
+            __t91.__slate_bits_0.__set_oid(OID_msStatementType);
+            __t91
+        },
+        {
+            let mut __t92: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t92.hash = 234u8;
+            __t92.__slate_bits_0.__set_oid(OID_organizationUnitName);
+            __t92
+        },
+        {
+            let mut __t93: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t93.hash = 236u8;
+            __t93.__slate_bits_0.__set_oid(OID_appleLocalKdcSupported);
+            __t93
+        },
+        {
+            let mut __t94: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t94.hash = 237u8;
+            __t94.__slate_bits_0.__set_oid(OID_signingTime);
+            __t94
+        },
+        {
+            let mut __t95: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t95.hash = 237u8;
+            __t95.__slate_bits_0.__set_oid(OID_sha512WithRSAEncryption);
+            __t95
+        },
+        {
+            let mut __t96: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t96.hash = 238u8;
+            __t96.__slate_bits_0.__set_oid(OID_id_ml_dsa_87);
+            __t96
+        },
+        {
+            let mut __t97: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t97.hash = 240u8;
+            __t97.__slate_bits_0.__set_oid(OID_gost2012Signature512);
+            __t97
+        },
+        {
+            let mut __t98: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t98.hash = 241u8;
+            __t98.__slate_bits_0.__set_oid(OID_gostTC26Sign512B);
+            __t98
+        },
+        {
+            let mut __t99: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t99.hash = 241u8;
+            __t99.__slate_bits_0.__set_oid(OID_gostTC26Sign256C);
+            __t99
+        },
+        {
+            let mut __t100: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t100.hash = 244u8;
+            __t100.__slate_bits_0.__set_oid(OID_surname);
+            __t100
+        },
+        {
+            let mut __t101: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t101.hash = 245u8;
+            __t101.__slate_bits_0.__set_oid(OID_subjectAltName);
+            __t101
+        },
+        {
+            let mut __t102: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t102.hash = 245u8;
+            __t102.__slate_bits_0.__set_oid(OID_givenName);
+            __t102
+        },
+        {
+            let mut __t103: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t103.hash = 247u8;
+            __t103.__slate_bits_0.__set_oid(OID_id_ecdsa_with_sha384);
+            __t103
+        },
+        {
+            let mut __t104: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t104.hash = 252u8;
+            __t104.__slate_bits_0.__set_oid(OID_sha224);
+            __t104
+        },
+        {
+            let mut __t105: __SlateRecord_oid_registry_data_c_224 = unsafe {
+                core::mem::zeroed()
+            };
+            __t105.hash = 255u8;
+            __t105.__slate_bits_0.__set_oid(OID_msIndirectData);
+            __t105
+        },
+    ],
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_441: [u8; 38] = [111, 105, 100, 95, 114, 101, 103, 105, 115, 116, 114, 121, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 79, 73, 68, 32, 82, 101, 103, 105, 115, 116, 114, 121, 0];
+static __UNIQUE_ID_modinfo_441: [u8; 38] = *b"oid_registry.description=OID Registry\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_442: [u8; 34] = [111, 105, 100, 95, 114, 101, 103, 105, 115, 116, 114, 121, 46, 97, 117, 116, 104, 111, 114, 61, 82, 101, 100, 32, 72, 97, 116, 44, 32, 73, 110, 99, 46, 0];
+static __UNIQUE_ID_modinfo_442: [u8; 34] = *b"oid_registry.author=Red Hat, Inc.\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_443: [u8; 35] = [111, 105, 100, 95, 114, 101, 103, 105, 115, 116, 114, 121, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 111, 105, 100, 95, 114, 101, 103, 105, 115, 116, 114, 121, 0];
+static __UNIQUE_ID_modinfo_443: [u8; 35] = *b"oid_registry.file=lib/oid_registry\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_444: [u8; 25] = [111, 105, 100, 95, 114, 101, 103, 105, 115, 116, 114, 121, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_444: [u8; 25] = *b"oid_registry.license=GPL\0";
 
 /// look_up_OID - Find an OID registration for the specified data
 /// @data: Binary representation of the OID
@@ -2955,111 +3564,89 @@ static __UNIQUE_ID_modinfo_444: [u8; 25] = [111, 105, 100, 95, 114, 101, 103, 10
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.oid_registry.look_up_OID")]
 extern "C" fn look_up_OID(data: *const (), datasize: u64) -> u32 {
-let mut b: u8 = unsafe { core::mem::zeroed() };
-let mut a: u8 = unsafe { core::mem::zeroed() };
-let mut len: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u64 = core::ptr::addr_of_mut!(len) as *mut u64;
-let mut hash: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u32 = core::ptr::addr_of_mut!(hash) as *mut u32;
-let mut k: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut u32 = core::ptr::addr_of_mut!(k) as *mut u32;
-let mut j: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut u32 = core::ptr::addr_of_mut!(j) as *mut u32;
-let mut i: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u32 = core::ptr::addr_of_mut!(i) as *mut u32;
-let mut xhash: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u8 = core::ptr::addr_of_mut!(xhash) as *mut u8;
-let mut oid: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u32 = core::ptr::addr_of_mut!(oid) as *mut u32;
-let mut octets: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-octets = data as *const u8;
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_1 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_2 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_4 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_5 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-// Hash the OID data
-*__slate_slot_11 = datasize.wrapping_sub(1) as u32;
-*__slate_slot_14 = 0;
-while (*__slate_slot_14 as u64) < datasize {
-let __v9: u32 = *__slate_slot_11;
-*__slate_slot_11 = __v9.wrapping_add((*octets.wrapping_offset(*__slate_slot_14 as isize) as i32).wrapping_mul(33) as u32);
-let __v7: u32 = *__slate_slot_14;
-*__slate_slot_14 = __v7.wrapping_add(1);
-}
-*__slate_slot_11 = *__slate_slot_11 >> 24i32 ^ *__slate_slot_11 >> 16i32 ^ *__slate_slot_11 >> 8i32 ^ *__slate_slot_11;
-*__slate_slot_11 &= 255;
-// Binary search the OID registry.  OIDs are stored in ascending order
-// of hash value then ascending order of size and then in ascending
-// order of reverse value.
-*__slate_slot_14 = 0;
-*__slate_slot_12 = 106;
-while *__slate_slot_14 < *__slate_slot_12 {
-*__slate_slot_13 = (*__slate_slot_14).wrapping_add(*__slate_slot_12) / 2;
-*__slate_slot_15 = oid_search_table.0[*__slate_slot_13 as usize].hash;
-if ((*__slate_slot_15 as i32) as u32) > *__slate_slot_11 {
-*__slate_slot_12 = *__slate_slot_13;
-} else {
-if ((*__slate_slot_15 as i32) as u32) < *__slate_slot_11 {
-*__slate_slot_14 = (*__slate_slot_13).wrapping_add(1);
-} else {
-*__slate_slot_16 = (((*core::ptr::addr_of!(oid_search_table.0[*__slate_slot_13 as usize].__slate_bits_0)).__get_oid() as u32) as i32) as u32;
-*__slate_slot_10 = (oid_index.0[(*__slate_slot_16 as u32).wrapping_add(1) as usize] as i32).wrapping_sub(oid_index.0[(*__slate_slot_16 as u32) as usize] as i32) as u64;
-if *__slate_slot_10 > datasize {
-*__slate_slot_12 = *__slate_slot_13;
-} else {
-if *__slate_slot_10 < datasize {
-*__slate_slot_14 = (*__slate_slot_13).wrapping_add(1);
-} else {
-// Variation is most likely to be at the tail end of the
-// OID, so do the comparison in reverse.
-'__join_2: {
-'__join_7: {
-loop {
-if *__slate_slot_10 > 0 {
-let __v2: u64 = *__slate_slot_10;
-let __v1: u64 = __v2.wrapping_sub(1);
-*__slate_slot_10 = __v1;
-a = oid_data.0[((oid_index.0[(*__slate_slot_16 as u32) as usize] as i32) as u64).wrapping_add(__v1) as usize];
-b = *octets.wrapping_offset(*__slate_slot_10 as isize);
-if (a as i32) > (b as i32) {
-break '__join_7;
-} else {
-if (a as i32) < (b as i32) {
-break;
-}
-}
-} else {
-return *__slate_slot_16;
-}
-}
-*__slate_slot_14 = (*__slate_slot_13).wrapping_add(1);
-break '__join_2;
-}
-*__slate_slot_12 = *__slate_slot_13;
-}
-}
-}
-}
-}
-}
-return 106;
-}
+    let octets: *const u8 = data as *const u8;
+    let mut oid: u32 = 0;
+    let mut xhash: u8 = 0;
+    let mut i: u32 = 0;
+    let mut j: u32 = 0;
+    let mut k: u32 = 0;
+    let mut hash: u32 = 0;
+    let mut len: u64 = 0;
+    // Hash the OID data
+    hash = datasize.wrapping_sub(1) as u32;
+    i = 0;
+    while (i as u64) < datasize {
+        hash = hash
+            .wrapping_add(
+                unsafe {
+                    (*octets.wrapping_offset(i as isize) as i32).wrapping_mul(33) as u32
+                },
+            );
+        i = i.wrapping_add(1);
+    }
+    hash = hash >> 24i32 ^ hash >> 16i32 ^ hash >> 8i32 ^ hash;
+    hash &= 0xff;
+    // Binary search the OID registry.  OIDs are stored in ascending order
+    // of hash value then ascending order of size and then in ascending
+    // order of reverse value.
+    i = 0;
+    k = OID__NR;
+    while i < k {
+        j = i.wrapping_add(k) / 2;
+        xhash = oid_search_table.0[j as usize].hash;
+        if (xhash as u32) > hash {
+            k = j;
+            continue;
+        }
+        if (xhash as u32) < hash {
+            i = j.wrapping_add(1);
+            continue;
+        }
+        oid = unsafe {
+            (*core::ptr::addr_of!(oid_search_table.0[j as usize].__slate_bits_0))
+                .__get_oid()
+        };
+        len = (oid_index.0[oid.wrapping_add(1) as usize] as i32)
+            .wrapping_sub(oid_index.0[oid as usize] as i32) as u64;
+        if len > datasize {
+            k = j;
+            continue;
+        }
+        if len < datasize {
+            i = j.wrapping_add(1);
+            continue;
+        }
+        // Variation is most likely to be at the tail end of the
+        // OID, so do the comparison in reverse.
+        '__slate_break_2: {
+            while len > 0 {
+                let __v3: u64 = len.wrapping_sub(1);
+                len = __v3;
+                let a: u8 = oid_data.0[(oid_index.0[oid as usize] as u64)
+                    .wrapping_add(__v3) as usize];
+                let b: u8 = unsafe { *octets.wrapping_offset(len as isize) };
+                if (a as i32) > (b as i32) {
+                    k = j;
+                    break '__slate_break_2;
+                }
+                if (a as i32) < (b as i32) {
+                    i = j.wrapping_add(1);
+                    break '__slate_break_2;
+                }
+            }
+            return oid;
+        }
+    }
+    OID__NR
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_look_up_OID_445: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64) -> u32>, *mut ()>(Some(look_up_OID)) };
+static mut __UNIQUE_ID_addressable_look_up_OID_445: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64) -> u32>, *mut ()>(
+        Some(look_up_OID),
+    )
+};
 
 /// parse_OID - Parse an OID from a bytestream
 /// @data: Binary representation of the header + OID
@@ -3072,22 +3659,38 @@ static mut __UNIQUE_ID_addressable_look_up_OID_445: *mut () = unsafe { core::mem
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.oid_registry.parse_OID")]
 extern "C" fn parse_OID(data: *const (), datasize: u64, oid: *mut u32) -> i32 {
-let v: *const u8 = data as *const u8;
-// we need 2 bytes of header and at least 1 byte for oid
-if datasize < 3 || ((unsafe { *v.wrapping_offset(0 as isize) }) as i32) != 6 || (((unsafe { *v.wrapping_offset(1 as isize) }) as i32) as u64) != datasize.wrapping_sub(2) {
-return 74i32.wrapping_neg();
-}
-unsafe {
-*oid = look_up_OID((data as *const u8).wrapping_offset(2 as isize) as *const (), datasize.wrapping_sub(2));
-}
-0
+    let v: *const u8 = data as *const u8;
+    // we need 2 bytes of header and at least 1 byte for oid
+    if datasize < 3
+        || (unsafe { *v.wrapping_offset(0 as isize) as i32 }) != (ASN1_OID as i32)
+        || (unsafe { *v.wrapping_offset(1 as isize) as u64 })
+            != datasize.wrapping_sub(2) {
+        return EBADMSG.wrapping_neg();
+    }
+    unsafe {
+        *oid = look_up_OID(
+            (data as *const u8).wrapping_offset(2 as isize) as *const (),
+            datasize.wrapping_sub(2),
+        );
+    }
+    0
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_look_up_OID: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_parse_OID: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_sprint_oid: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous", sym look_up_OID, sym parse_OID, sym sprint_oid, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_look_up_OID: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_parse_OID: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_sprint_oid: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous",
+    sym look_up_OID,
+    sym parse_OID,
+    sym sprint_oid,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_parse_OID_446: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, *mut u32) -> i32>, *mut ()>(Some(parse_OID)) };
+static mut __UNIQUE_ID_addressable_parse_OID_446: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, *mut u32) -> i32>, *mut ()>(
+        Some(parse_OID),
+    )
+};
 
 /// sprint_oid - Print an Object Identifier into a buffer
 /// @data: The encoded OID to print
@@ -3100,86 +3703,83 @@ static mut __UNIQUE_ID_addressable_parse_OID_446: *mut () = unsafe { core::mem::
 /// and -ENOBUFS if the buffer was too small.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.oid_registry.sprint_oid")]
-extern "C" fn sprint_oid(data: *const (), datasize: u64, mut buffer: *mut u8, mut bufsize: u64) -> i32 {
-let mut count: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut i32 = core::ptr::addr_of_mut!(count) as *mut i32;
-let mut ret: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut u64 = core::ptr::addr_of_mut!(ret) as *mut u64;
-let mut n: core::mem::MaybeUninit<u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut u8 = core::ptr::addr_of_mut!(n) as *mut u8;
-let mut num: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u64 = core::ptr::addr_of_mut!(num) as *mut u64;
-let mut end: *const u8 = unsafe { core::mem::zeroed() };
-let mut v: *const u8 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-v = data as *const u8;
-end = v.wrapping_offset(datasize as isize);
-let __slate_auto_bytes = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 1usize);
-let __slate_auto_bytes_2 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-if !(v >= end) {
-let __v22: *const u8 = v;
-v = __v22.wrapping_offset(1 as isize);
-*__slate_slot_25 = *__v22;
-let __v20: i32 = snprintf(buffer, bufsize, c"%u.%u".as_ptr() as *const u8, (*__slate_slot_25 as i32) / 40, (*__slate_slot_25 as i32) % 40);
-*__slate_slot_23 = __v20;
-*__slate_slot_24 = __v20 as u64;
-if (*__slate_slot_23 as u64) >= bufsize {
-return 105i32.wrapping_neg();
-} else {
-let __v19: *mut u8 = buffer;
-buffer = __v19.wrapping_offset(*__slate_slot_23 as isize);
-bufsize = bufsize.wrapping_sub(*__slate_slot_23 as u64);
-while v < end {
-let __v15: *const u8 = v;
-v = __v15.wrapping_offset(1 as isize);
-*__slate_slot_25 = *__v15;
-if (*__slate_slot_25 as i32) & 128 == 0 {
-*__slate_slot_26 = *__slate_slot_25 as u64;
-} else {
-*__slate_slot_26 = ((*__slate_slot_25 as i32) & 127) as u64;
-loop {
-if v >= end {
-break '__join_0;
-} else {
-let __v13: *const u8 = v;
-v = __v13.wrapping_offset(1 as isize);
-*__slate_slot_25 = *__v13;
-*__slate_slot_26 <<= 7i32;
-*__slate_slot_26 |= ((*__slate_slot_25 as i32) & 127) as u64;
-if (*__slate_slot_25 as i32) & 128 == 0 {
-break;
-}
-}
-}
-}
-let __v7: i32 = snprintf(buffer, bufsize, c".%lu".as_ptr() as *const u8, *__slate_slot_26);
-*__slate_slot_23 = __v7;
-let __v5: u64 = *__slate_slot_24;
-*__slate_slot_24 = __v5.wrapping_add(__v7 as u64);
-if (*__slate_slot_23 as u64) >= bufsize {
-return 105i32.wrapping_neg();
-} else {
-let __v3: *mut u8 = buffer;
-buffer = __v3.wrapping_offset(*__slate_slot_23 as isize);
-bufsize = bufsize.wrapping_sub(*__slate_slot_23 as u64);
-}
-}
-return *__slate_slot_24 as i32;
-}
-}
-}
-snprintf(buffer, bufsize, c"(bad)".as_ptr() as *const u8);
-return 74i32.wrapping_neg();
-}
+extern "C" fn sprint_oid(
+    data: *const (),
+    datasize: u64,
+    mut buffer: *mut u8,
+    mut bufsize: u64,
+) -> i32 {
+    let mut v: *const u8 = data as *const u8;
+    let end: *const u8 = v.wrapping_offset(datasize as isize);
+    let mut num: u64 = 0;
+    let mut n: u8 = 0;
+    let mut ret: u64 = 0;
+    let mut count: i32 = 0;
+    '__slate_break_0: {
+        if v < end {
+            let __v1: *const u8 = v;
+            v = __v1.wrapping_offset(1 as isize);
+            n = unsafe { *__v1 };
+            let __v2: i32 = unsafe {
+                snprintf(
+                    buffer,
+                    bufsize,
+                    c"%u.%u".as_ptr() as *const u8,
+                    (n as i32) / 40,
+                    (n as i32) % 40,
+                )
+            };
+            count = __v2;
+            ret = __v2 as u64;
+            if (count as u64) >= bufsize {
+                return ENOBUFS.wrapping_neg();
+            }
+            buffer = buffer.wrapping_offset(count as isize);
+            bufsize = bufsize.wrapping_sub(count as u64);
+            while v < end {
+                let __v3: *const u8 = v;
+                v = __v3.wrapping_offset(1 as isize);
+                n = unsafe { *__v3 };
+                if (n as i32) & 0x80 == 0 {
+                    num = n as u64;
+                } else {
+                    num = ((n as i32) & 0x7f) as u64;
+                    loop {
+                        if v >= end {
+                            break '__slate_break_0;
+                        }
+                        let __v4: *const u8 = v;
+                        v = __v4.wrapping_offset(1 as isize);
+                        n = unsafe { *__v4 };
+                        num <<= 7i32;
+                        num |= ((n as i32) & 0x7f) as u64;
+                        if (n as i32) & 0x80 == 0 {
+                            break;
+                        }
+                    }
+                }
+                let __v6: i32 = unsafe {
+                    snprintf(buffer, bufsize, c".%lu".as_ptr() as *const u8, num)
+                };
+                count = __v6;
+                ret = ret.wrapping_add(__v6 as u64);
+                if (count as u64) >= bufsize {
+                    return ENOBUFS.wrapping_neg();
+                }
+                buffer = buffer.wrapping_offset(count as isize);
+                bufsize = bufsize.wrapping_sub(count as u64);
+            }
+            return ret as i32;
+        }
+    }
+    unsafe { snprintf(buffer, bufsize, c"(bad)".as_ptr() as *const u8) };
+    EBADMSG.wrapping_neg()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_sprint_oid_447: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, *mut u8, u64) -> i32>, *mut ()>(Some(sprint_oid)) };
+static mut __UNIQUE_ID_addressable_sprint_oid_447: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, *mut u8, u64) -> i32>, *mut ()>(
+        Some(sprint_oid),
+    )
+};

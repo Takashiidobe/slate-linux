@@ -1762,7 +1762,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// u16, as per ACPI spec
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -1806,33 +1805,35 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
+const ACPI_WAIT_FOREVER: i32 = 0xffffi32;
+
 macro_rules! acpi_os_acquire_mutex {
-($handle:expr, $time:expr) => {
-unsafe { acpi_os_wait_semaphore($handle, 1u32, ($time) as u16) }
-};
+    ($handle:expr, $time:expr) => {
+        unsafe { acpi_os_wait_semaphore($handle, 1u32, ($time) as u16) }
+    };
 }
 
 macro_rules! acpi_os_create_mutex {
-($out_handle:expr) => {
-unsafe { acpi_os_create_semaphore(1u32, 1u32, $out_handle) }
-};
+    ($out_handle:expr) => {
+        unsafe { acpi_os_create_semaphore(1u32, 1u32, $out_handle) }
+    };
 }
 
 macro_rules! acpi_os_delete_mutex {
-($handle:expr) => {
-unsafe { acpi_os_delete_semaphore($handle) };
-};
+    ($handle:expr) => {
+        unsafe { acpi_os_delete_semaphore($handle) };
+    };
 }
 
 macro_rules! acpi_os_release_mutex {
-($handle:expr) => {
-unsafe { acpi_os_signal_semaphore($handle, 1u32) };
-};
+    ($handle:expr) => {
+        unsafe { acpi_os_signal_semaphore($handle, 1u32) };
+    };
 }
 
 unsafe extern "C" {
@@ -1849,7 +1850,6 @@ struct acpi_rw_lock {
     reader_mutex: *mut (),
     num_readers: u32,
 }
-
 
 // To differentiate various internal objs
 // Parent op
@@ -1873,7 +1873,7 @@ struct acpi_rw_lock {
 // comments that at the end of a block but before ) or }
 // Filename associated with this node. Used for ASL/ASL+ converter
 // Parent filename associated with this node. Used for ASL/ASL+ converter
-static _acpi_module_name: [u8; 7] = [117, 116, 108, 111, 99, 107, 0];
+static _acpi_module_name: [u8; 7] = *b"utlock\0";
 
 /// FUNCTION:    acpi_ut_create_rw_lock
 ///              acpi_ut_delete_rw_lock
@@ -1885,31 +1885,31 @@ static _acpi_module_name: [u8; 7] = [117, 116, 108, 111, 99, 107, 0];
 /// DESCRIPTION: Reader/writer lock creation and deletion interfaces.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_create_rw_lock(lock: *mut acpi_rw_lock) -> u32 {
-let mut status: u32 = 0;
-unsafe {
-(*lock).num_readers = 0;
-}
-status = acpi_os_create_mutex!(unsafe { core::ptr::addr_of_mut!((*lock).reader_mutex) });
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-status = acpi_os_create_mutex!(unsafe { core::ptr::addr_of_mut!((*lock).writer_mutex) });
-status
+    let mut status: u32 = 0;
+    unsafe {
+        (*lock).num_readers = 0;
+    }
+    status = unsafe {
+        acpi_os_create_mutex!(core::ptr::addr_of_mut!((*lock).reader_mutex))
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    status = unsafe {
+        acpi_os_create_mutex!(core::ptr::addr_of_mut!((*lock).writer_mutex))
+    };
+    status
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_delete_rw_lock(lock: *mut acpi_rw_lock) {
-acpi_os_delete_mutex!(unsafe { (*lock).reader_mutex });
-acpi_os_delete_mutex!(unsafe { (*lock).writer_mutex });
-unsafe {
-(*lock).num_readers = 0;
-}
-unsafe {
-(*lock).reader_mutex = core::ptr::null_mut::<()>();
-}
-unsafe {
-(*lock).writer_mutex = core::ptr::null_mut::<()>();
-}
+    unsafe {
+        acpi_os_delete_mutex!((*lock).reader_mutex);
+        acpi_os_delete_mutex!((*lock).writer_mutex);
+        (*lock).num_readers = 0;
+        (*lock).reader_mutex = core::ptr::null_mut::<()>();
+        (*lock).writer_mutex = core::ptr::null_mut::<()>();
+    }
 }
 
 // FUNCTION:    acpi_ut_acquire_read_lock
@@ -1927,38 +1927,46 @@ unsafe {
 //              in comparison to (for example) an I/O system.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_acquire_read_lock(lock: *mut acpi_rw_lock) -> u32 {
-let mut status: u32 = acpi_os_acquire_mutex!(unsafe { (*lock).reader_mutex }, 65535i32);
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-// Acquire the write lock only for the first reader
-let __v1: u32 = unsafe { (*lock).num_readers };
-unsafe {
-(*lock).num_readers = __v1.wrapping_add(1);
-}
-if (unsafe { (*lock).num_readers }) == 1 {
-status = acpi_os_acquire_mutex!(unsafe { (*lock).writer_mutex }, 65535i32);
-}
-acpi_os_release_mutex!(unsafe { (*lock).reader_mutex });
-status
+    let mut status: u32 = 0;
+    status = unsafe { acpi_os_acquire_mutex!((*lock).reader_mutex, ACPI_WAIT_FOREVER) };
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    // Acquire the write lock only for the first reader
+    unsafe {
+        (*lock).num_readers = (*lock).num_readers.wrapping_add(1);
+    }
+    if (unsafe { (*lock).num_readers }) == 1 {
+        status = unsafe {
+            acpi_os_acquire_mutex!((*lock).writer_mutex, ACPI_WAIT_FOREVER)
+        };
+    }
+    unsafe {
+        acpi_os_release_mutex!((*lock).reader_mutex);
+    }
+    status
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_release_read_lock(lock: *mut acpi_rw_lock) -> u32 {
-let status: u32 = acpi_os_acquire_mutex!(unsafe { (*lock).reader_mutex }, 65535i32);
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-// Release the write lock only for the very last reader
-let __v1: u32 = unsafe { (*lock).num_readers };
-unsafe {
-(*lock).num_readers = __v1.wrapping_sub(1);
-}
-if (unsafe { (*lock).num_readers }) == 0 {
-acpi_os_release_mutex!(unsafe { (*lock).writer_mutex });
-}
-acpi_os_release_mutex!(unsafe { (*lock).reader_mutex });
-status
+    let mut status: u32 = 0;
+    status = unsafe { acpi_os_acquire_mutex!((*lock).reader_mutex, ACPI_WAIT_FOREVER) };
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    // Release the write lock only for the very last reader
+    unsafe {
+        (*lock).num_readers = (*lock).num_readers.wrapping_sub(1);
+    }
+    if (unsafe { (*lock).num_readers }) == 0 {
+        unsafe {
+            acpi_os_release_mutex!((*lock).writer_mutex);
+        }
+    }
+    unsafe {
+        acpi_os_release_mutex!((*lock).reader_mutex);
+    }
+    status
 }
 
 // FUNCTION:    acpi_ut_acquire_write_lock
@@ -1974,11 +1982,14 @@ status
 //              writers until it is released.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_acquire_write_lock(lock: *mut acpi_rw_lock) -> u32 {
-let status: u32 = acpi_os_acquire_mutex!(unsafe { (*lock).writer_mutex }, 65535i32);
-status
+    let mut status: u32 = 0;
+    status = unsafe { acpi_os_acquire_mutex!((*lock).writer_mutex, ACPI_WAIT_FOREVER) };
+    status
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_release_write_lock(lock: *mut acpi_rw_lock) {
-acpi_os_release_mutex!(unsafe { (*lock).writer_mutex });
+    unsafe {
+        acpi_os_release_mutex!((*lock).writer_mutex);
+    }
 }

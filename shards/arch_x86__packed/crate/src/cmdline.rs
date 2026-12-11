@@ -141,9 +141,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -635,19 +632,36 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const COMMAND_LINE_SIZE: i32 = 2048i32;
+
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -657,17 +671,27 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
+
+const builtin_cmdline_added: i32 = 0i32;
 
 unsafe extern "C" {
     static mut builtin_cmdline: [u8; 2048];
 }
 
+const st_wordstart: u32 = 0;
+
+const st_wordcmp: u32 = 1;
+
+const st_wordskip: u32 = 2;
+
+const st_bufcpy: u32 = 3;
+
 fn myisspace(c: u8) -> i32 {
-return ((c as i32) <= 32) as i32; // Close enough approximation
+    return ((c as i32) <= (b' ' as i32)) as i32; // Close enough approximation
 }
 
 /// Find a boolean option (like quiet,noapic,nosmp....)
@@ -680,136 +704,124 @@ return ((c as i32) <= 32) as i32; // Close enough approximation
 /// or 0 on not found.  @option will only be found if it is found
 /// as an entire word in @cmdline.  For instance, if @option="car"
 /// then a cmdline which contains "cart" will not match.
-fn __cmdline_find_option_bool(mut cmdline: *const u8, max_cmdline_size: i32, option: *const u8) -> i32 {
-let mut c: u8 = 0;
-let mut pos: i32 = 0;
-let mut wstart: i32 = 0;
-let mut opptr: *const u8 = core::ptr::null::<u8>();
-let mut state: u32 = 0;
-if cmdline.is_null() {
-return 1i32.wrapping_neg();
-}
-// No command line
-// This 'pos' check ensures we do not overrun
-// a non-NULL-terminated 'cmdline'
-while pos < max_cmdline_size {
-let __v0: *const u8 = cmdline;
-cmdline = __v0.wrapping_offset(1 as isize);
-c = unsafe { *(__v0 as *mut u8) };
-pos = pos.wrapping_add(1);
-// We matched all the way to the end of the
-// option we were looking for.  If the
-// command-line has a space _or_ ends, then
-// we matched!
-// We hit the end of the option, but _not_
-// the end of a word on the cmdline.  Not
-// a match.
-// Hit the NULL terminator on the end of
-// cmdline.
-// We are currently matching, so continue
-// to the next character on the cmdline.
-'__slate_break_4: {
-match state as u32 {
-0 => {
-if c == 0 {
-return 0;
-} else {
-if myisspace(c) != 0 {
-break '__slate_break_4;
-}
-}
-state = 1;
-opptr = option;
-wstart = pos;
-if (unsafe { *opptr }) == 0 {
-// We matched all the way to the end of the
-// option we were looking for.  If the
-// command-line has a space _or_ ends, then
-// we matched!
-let _v8: bool = c == 0 || myisspace(c) != 0;
-if _v8 {
-return wstart;
-}
-// We hit the end of the option, but _not_
-// the end of a word on the cmdline.  Not
-// a match.
-} else {
-if c == 0 {
-// Hit the NULL terminator on the end of
-// cmdline.
-return 0;
-} else {
-let _v9: *const u8 = opptr;
-let _v10: *const u8 = _v9.wrapping_offset(1 as isize);
-opptr = _v10;
-if (c as i32) == ((unsafe { *_v9 }) as i32) {
-// We are currently matching, so continue
-// to the next character on the cmdline.
-break '__slate_break_4;
-}
-}
-}
-state = 2;
-if c == 0 {
-return 0;
-} else {
-if myisspace(c) != 0 {
-state = 0;
-}
-}
-}
-1 => {
-if (unsafe { *opptr }) == 0 {
-// We matched all the way to the end of the
-// option we were looking for.  If the
-// command-line has a space _or_ ends, then
-// we matched!
-let __v5: bool = c == 0 || myisspace(c) != 0;
-if __v5 {
-return wstart;
-}
-// We hit the end of the option, but _not_
-// the end of a word on the cmdline.  Not
-// a match.
-} else {
-if c == 0 {
-// Hit the NULL terminator on the end of
-// cmdline.
-return 0;
-} else {
-let __v6: *const u8 = opptr;
-opptr = __v6.wrapping_offset(1 as isize);
-if (c as i32) == ((unsafe { *__v6 }) as i32) {
-// We are currently matching, so continue
-// to the next character on the cmdline.
-break '__slate_break_4;
-}
-}
-}
-state = 2;
-if c == 0 {
-return 0;
-} else {
-if myisspace(c) != 0 {
-state = 0;
-}
-}
-}
-2 => {
-if c == 0 {
-return 0;
-} else {
-if myisspace(c) != 0 {
-state = 0;
-}
-}
-}
-_ => {
-}
-}
-}
-}
-return 0; // Buffer overrun
+fn __cmdline_find_option_bool(
+    mut cmdline: *const u8,
+    max_cmdline_size: i32,
+    option: *const u8,
+) -> i32 {
+    let mut c: u8 = 0;
+    let mut pos: i32 = 0;
+    let mut wstart: i32 = 0;
+    let mut opptr: *const u8 = core::ptr::null::<u8>();
+    let mut state: u32 = st_wordstart;
+    if ::slate_support::opaque_is_null(cmdline) {
+        return -1;
+    } // No command line
+    // This 'pos' check ensures we do not overrun
+    // a non-NULL-terminated 'cmdline'
+    while pos < max_cmdline_size {
+        let __v0: *const u8 = cmdline;
+        cmdline = __v0.wrapping_offset(1 as isize);
+        c = unsafe { *(__v0 as *mut u8) };
+        pos = pos.wrapping_add(1);
+        '__slate_break_1: {
+            match state {
+                st_wordstart => {
+                    if c == 0 {
+                        return 0;
+                    } else {
+                        if myisspace(c) != 0 {
+                            break '__slate_break_1;
+                        }
+                    }
+                    state = st_wordcmp;
+                    opptr = option;
+                    wstart = pos;
+                    if (unsafe { *opptr }) == 0 {
+                        // We matched all the way to the end of the
+                        // option we were looking for.  If the
+                        // command-line has a space _or_ ends, then
+                        // we matched!
+                        if c == 0 || myisspace(c) != 0 {
+                            return wstart;
+                        }
+                        // We hit the end of the option, but _not_
+                        // the end of a word on the cmdline.  Not
+                        // a match.
+                    } else {
+                        if c == 0 {
+                            // Hit the NULL terminator on the end of
+                            // cmdline.
+                            return 0;
+                        } else {
+                            let __t1: *const u8 = opptr;
+                            opptr = __t1.wrapping_offset(1 as isize);
+                            if (c as i32) == unsafe { *__t1 as i32 } {
+                                // We are currently matching, so continue
+                                // to the next character on the cmdline.
+                                break '__slate_break_1;
+                            }
+                        }
+                    }
+                    state = st_wordskip;
+                    if c == 0 {
+                        return 0;
+                    } else {
+                        if myisspace(c) != 0 {
+                            state = st_wordstart;
+                        }
+                    }
+                }
+                st_wordcmp => {
+                    if (unsafe { *opptr }) == 0 {
+                        // We matched all the way to the end of the
+                        // option we were looking for.  If the
+                        // command-line has a space _or_ ends, then
+                        // we matched!
+                        if c == 0 || myisspace(c) != 0 {
+                            return wstart;
+                        }
+                        // We hit the end of the option, but _not_
+                        // the end of a word on the cmdline.  Not
+                        // a match.
+                    } else {
+                        if c == 0 {
+                            // Hit the NULL terminator on the end of
+                            // cmdline.
+                            return 0;
+                        } else {
+                            let __v2: *const u8 = opptr;
+                            opptr = __v2.wrapping_offset(1 as isize);
+                            if (c as i32) == unsafe { *__v2 as i32 } {
+                                // We are currently matching, so continue
+                                // to the next character on the cmdline.
+                                break '__slate_break_1;
+                            }
+                        }
+                    }
+                    state = st_wordskip;
+                    if c == 0 {
+                        return 0;
+                    } else {
+                        if myisspace(c) != 0 {
+                            state = st_wordstart;
+                        }
+                    }
+                }
+                st_wordskip => {
+                    if c == 0 {
+                        return 0;
+                    } else {
+                        if myisspace(c) != 0 {
+                            state = st_wordstart;
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    return 0; // Buffer overrun
 }
 
 /// Find a non-boolean option (i.e. option=argument). In accordance with
@@ -824,148 +836,160 @@ return 0; // Buffer overrun
 ///
 /// Returns the length of the argument (regardless of if it was
 /// truncated to fit in the buffer), or -1 on not found.
-fn __cmdline_find_option(mut cmdline: *const u8, max_cmdline_size: i32, option: *const u8, buffer: *mut u8, bufsize: i32) -> i32 {
-let mut c: u8 = 0;
-let mut pos: i32 = 0;
-let mut len: i32 = 1i32.wrapping_neg();
-let mut opptr: *const u8 = core::ptr::null::<u8>();
-let mut bufptr: *mut u8 = buffer;
-let mut state: u32 = 0;
-if cmdline.is_null() {
-return 1i32.wrapping_neg();
-}
-// No command line
-// This 'pos' check ensures we do not overrun
-// a non-NULL-terminated 'cmdline'
-loop {
-let __v10: i32 = pos;
-pos = __v10.wrapping_add(1);
-if __v10 >= max_cmdline_size {
-break;
-}
-let __v0: *const u8 = cmdline;
-cmdline = __v0.wrapping_offset(1 as isize);
-c = unsafe { *(__v0 as *mut u8) };
-if c == 0 {
-break;
-}
-// We matched all the way to the end of the
-// option we were looking for, prepare to
-// copy the argument.
-// We are currently matching, so continue
-// to the next character on the cmdline.
-// Increment len, but don't overrun the
-// supplied buffer and leave room for the
-// NULL terminator.
-'__slate_break_3: {
-match state as u32 {
-0 => {
-if myisspace(c) == 0 {
-state = 1;
-opptr = option;
-if (c as i32) == 61 && (unsafe { *opptr }) == 0 {
-// We matched all the way to the end of the
-// option we were looking for, prepare to
-// copy the argument.
-len = 0;
-bufptr = buffer;
-state = 3;
-break '__slate_break_3;
-} else {
-let _v11: *const u8 = opptr;
-let _v12: *const u8 = _v11.wrapping_offset(1 as isize);
-opptr = _v12;
-if (c as i32) == ((unsafe { *_v11 }) as i32) {
-// We are currently matching, so continue
-// to the next character on the cmdline.
-break '__slate_break_3;
-}
-}
-state = 2;
-if myisspace(c) != 0 {
-state = 0;
-}
-}
-}
-1 => {
-if (c as i32) == 61 && (unsafe { *opptr }) == 0 {
-// We matched all the way to the end of the
-// option we were looking for, prepare to
-// copy the argument.
-len = 0;
-bufptr = buffer;
-state = 3;
-break '__slate_break_3;
-} else {
-let __v4: *const u8 = opptr;
-opptr = __v4.wrapping_offset(1 as isize);
-if (c as i32) == ((unsafe { *__v4 }) as i32) {
-// We are currently matching, so continue
-// to the next character on the cmdline.
-break '__slate_break_3;
-}
-}
-state = 2;
-if myisspace(c) != 0 {
-state = 0;
-}
-}
-2 => {
-if myisspace(c) != 0 {
-state = 0;
-}
-}
-3 => {
-if myisspace(c) != 0 {
-state = 0;
-} else {
-// Increment len, but don't overrun the
-// supplied buffer and leave room for the
-// NULL terminator.
-let __v7: i32 = len.wrapping_add(1);
-len = __v7;
-if __v7 < bufsize {
-let __v8: *mut u8 = bufptr;
-bufptr = __v8.wrapping_offset(1 as isize);
-unsafe {
-*__v8 = c;
-}
-}
-}
-}
-_ => {
-}
-}
-}
-}
-if bufsize != 0 {
-unsafe {
-*bufptr = 0;
-}
-}
-len
+fn __cmdline_find_option(
+    mut cmdline: *const u8,
+    max_cmdline_size: i32,
+    option: *const u8,
+    buffer: *mut u8,
+    bufsize: i32,
+) -> i32 {
+    let mut c: u8 = 0;
+    let mut pos: i32 = 0;
+    let mut len: i32 = -1;
+    let mut opptr: *const u8 = core::ptr::null::<u8>();
+    let mut bufptr: *mut u8 = buffer;
+    let mut state: u32 = st_wordstart;
+    if ::slate_support::opaque_is_null(cmdline) {
+        return -1;
+    } // No command line
+    // This 'pos' check ensures we do not overrun
+    // a non-NULL-terminated 'cmdline'
+    loop {
+        let __v6: i32 = pos;
+        pos = __v6.wrapping_add(1);
+        if __v6 >= max_cmdline_size {
+            break;
+        }
+        let __v0: *const u8 = cmdline;
+        cmdline = __v0.wrapping_offset(1 as isize);
+        c = unsafe { *(__v0 as *mut u8) };
+        if c == 0 {
+            break;
+        }
+        '__slate_break_2: {
+            match state {
+                st_wordstart => {
+                    if myisspace(c) == 0 {
+                        state = st_wordcmp;
+                        opptr = option;
+                        if (c as i32) == (b'=' as i32) && (unsafe { *opptr }) == 0 {
+                            // We matched all the way to the end of the
+                            // option we were looking for, prepare to
+                            // copy the argument.
+                            len = 0;
+                            bufptr = buffer;
+                            state = st_bufcpy;
+                            break '__slate_break_2;
+                        } else {
+                            let __t1: *const u8 = opptr;
+                            opptr = __t1.wrapping_offset(1 as isize);
+                            if (c as i32) == unsafe { *__t1 as i32 } {
+                                // We are currently matching, so continue
+                                // to the next character on the cmdline.
+                                break '__slate_break_2;
+                            }
+                        }
+                        state = st_wordskip;
+                        if myisspace(c) != 0 {
+                            state = st_wordstart;
+                        }
+                    }
+                }
+                st_wordcmp => {
+                    if (c as i32) == (b'=' as i32) && (unsafe { *opptr }) == 0 {
+                        // We matched all the way to the end of the
+                        // option we were looking for, prepare to
+                        // copy the argument.
+                        len = 0;
+                        bufptr = buffer;
+                        state = st_bufcpy;
+                        break '__slate_break_2;
+                    } else {
+                        let __v3: *const u8 = opptr;
+                        opptr = __v3.wrapping_offset(1 as isize);
+                        if (c as i32) == unsafe { *__v3 as i32 } {
+                            // We are currently matching, so continue
+                            // to the next character on the cmdline.
+                            break '__slate_break_2;
+                        }
+                    }
+                    state = st_wordskip;
+                    if myisspace(c) != 0 {
+                        state = st_wordstart;
+                    }
+                }
+                st_wordskip => {
+                    if myisspace(c) != 0 {
+                        state = st_wordstart;
+                    }
+                }
+                st_bufcpy => {
+                    if myisspace(c) != 0 {
+                        state = st_wordstart;
+                    } else {
+                        // Increment len, but don't overrun the
+                        // supplied buffer and leave room for the
+                        // NULL terminator.
+                        let __v4: i32 = len.wrapping_add(1);
+                        len = __v4;
+                        if __v4 < bufsize {
+                            let __v5: *mut u8 = bufptr;
+                            bufptr = __v5.wrapping_offset(1 as isize);
+                            unsafe {
+                                *__v5 = c;
+                            }
+                        }
+                    }
+                }
+                _ => {}
+            }
+        }
+    }
+    if bufsize != 0 {
+        unsafe {
+            *bufptr = b'\0';
+        }
+    }
+    len
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn cmdline_find_option_bool(cmdline: *const u8, option: *const u8) -> i32 {
-let ret: i32 = __cmdline_find_option_bool(cmdline, 2048i32, option);
-if ret > 0 {
-return ret;
-}
-if IS_ENABLED!() != 0 && true {
-return __cmdline_find_option_bool((unsafe { core::ptr::addr_of_mut!(builtin_cmdline) as *mut u8 }) as *const u8, 2048i32, option);
-}
-ret
+    let mut ret: i32 = 0;
+    ret = __cmdline_find_option_bool(cmdline, COMMAND_LINE_SIZE, option);
+    if ret > 0 {
+        return ret;
+    }
+    if IS_ENABLED!() != 0 && builtin_cmdline_added == 0 {
+        return __cmdline_find_option_bool(
+            core::ptr::addr_of_mut!(builtin_cmdline) as *const u8,
+            COMMAND_LINE_SIZE,
+            option,
+        );
+    }
+    ret
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn cmdline_find_option(cmdline: *const u8, option: *const u8, buffer: *mut u8, bufsize: i32) -> i32 {
-let ret: i32 = __cmdline_find_option(cmdline, 2048i32, option, buffer, bufsize);
-if ret > 0 {
-return ret;
-}
-if IS_ENABLED!() != 0 && true {
-return __cmdline_find_option((unsafe { core::ptr::addr_of_mut!(builtin_cmdline) as *mut u8 }) as *const u8, 2048i32, option, buffer, bufsize);
-}
-ret
+extern "C" fn cmdline_find_option(
+    cmdline: *const u8,
+    option: *const u8,
+    buffer: *mut u8,
+    bufsize: i32,
+) -> i32 {
+    let mut ret: i32 = 0;
+    ret = __cmdline_find_option(cmdline, COMMAND_LINE_SIZE, option, buffer, bufsize);
+    if ret > 0 {
+        return ret;
+    }
+    if IS_ENABLED!() != 0 && builtin_cmdline_added == 0 {
+        return __cmdline_find_option(
+            core::ptr::addr_of_mut!(builtin_cmdline) as *const u8,
+            COMMAND_LINE_SIZE,
+            option,
+            buffer,
+            bufsize,
+        );
+    }
+    ret
 }

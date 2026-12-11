@@ -2578,27 +2578,47 @@
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__7 {
-() => {
-((core::mem::size_of::<[u16; 128]>() as u64) / (core::mem::size_of::<u16>() as u64)).wrapping_add(__must_be_array__15!() as u64)
-};
+macro_rules! ARRAY_SIZE__8 {
+    () => {
+        ((core::mem::size_of::<[u16; 128]>() as u64)
+                / (core::mem::size_of::<u16>() as u64))
+            .wrapping_add(__must_be_array!() as u64)
+    };
 }
 
-macro_rules! __must_be_array__15 {
-() => {
-core::mem::size_of::<__SlateRecord_printk_c_78>() as i32
-};
+const KERN_SOH_ASCII: i32 = b'\x01' as i32;
+
+macro_rules! __efi_nargs___5 {
+    () => {
+        3i32
+    };
+}
+
+macro_rules! __efi_nargs__5 {
+    () => {
+        __efi_nargs___5!()
+    };
+}
+
+macro_rules! __must_be_array {
+    () => {
+        core::mem::size_of::<__SlateRecord_printk_c_78>() as i32
+    };
 }
 
 macro_rules! va_end {
-() => {
-};
+    () => {};
 }
 
 unsafe extern "C" {
-    static mut efi_is64: bool;
-    static mut efi_system_table: *const __SlateRecord_efi_h_535;
-    fn vsnprintf(arg0: *mut i8, arg1: u64, arg2: *const i8, arg3: core::ffi::VaList<'static>) -> i32;
+    static efi_is64: bool;
+    static mut efi_system_table: *const __SlateRecord_efi_h_518;
+    fn vsnprintf(
+        arg0: *mut i8,
+        arg1: u64,
+        arg2: *const i8,
+        arg3: core::ffi::VaList<'static>,
+    ) -> i32;
     fn __efi64_thunk(arg0: u32, ...) -> u64;
     fn __compiletime_assert_726();
 }
@@ -2608,23 +2628,23 @@ unsafe extern "C" {
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn printk_get_level(buffer: *const i8) -> i32 {
-if ((unsafe { *buffer.add(0) }) as i32) == 1 && (unsafe { *buffer.add(1) }) != 0 {
-match (unsafe { *buffer.add(1) }) as i32 {
-48..=55 | 99 => {
-return (unsafe { *buffer.add(1) }) as i32; // KERN_CONT
-}
-_ => {
-}
-}
-}
-0
+    if (unsafe { *buffer.add(0) as i32 }) == KERN_SOH_ASCII
+        && (unsafe { *buffer.add(1) }) != 0 {
+        match unsafe { *buffer.add(1) as i32 } {
+            48..=55 | 99 => {
+                return unsafe { *buffer.add(1) as i32 }; // KERN_CONT
+            }
+            _ => {}
+        }
+    }
+    0
 }
 
 fn printk_skip_level(buffer: *const i8) -> *const i8 {
-if printk_get_level(buffer) != 0 {
-return unsafe { buffer.add(2) };
-}
-buffer
+    if printk_get_level(buffer) != 0 {
+        return unsafe { buffer.add(2) };
+    }
+    buffer
 }
 
 // strlen("ratelimit") + 1
@@ -2660,11 +2680,11 @@ buffer
 // counterparts.
 // Check that the bitops prototypes are sane
 fn ror64(word: u64, shift: u32) -> u64 {
-word >> (shift & 63) | word << (shift.wrapping_neg() & 63)
+    word >> (shift & 63) | word << (shift.wrapping_neg() & 63)
 }
 
 fn rol32(word: u32, shift: u32) -> u32 {
-word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
+    word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
 }
 
 // assign_bit - Assign value to a bit in memory
@@ -2673,16 +2693,15 @@ word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
 // @value: the value to assign
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_17 {
+struct __SlateRecord_uuid_h_15 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_91 {
+struct __SlateRecord_efi_h_85 {
     signature: u64,
     revision: u32,
     headersize: u32,
@@ -2690,10 +2709,9 @@ struct __SlateRecord_efi_h_91 {
     reserved: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_146 {
+struct __SlateRecord_efi_h_139 {
     r#type: u32,
     pad: u32,
     phys_addr: u64,
@@ -2702,20 +2720,18 @@ struct __SlateRecord_efi_h_146 {
     attribute: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_153 {
-    guid: __SlateRecord_uuid_h_17,
+struct __SlateRecord_efi_h_148 {
+    guid: __SlateRecord_uuid_h_15,
     headersize: u32,
     flags: u32,
     imagesize: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_243 {
+struct __SlateRecord_efi_h_231 {
     year: u16,
     month: u8,
     day: u8,
@@ -2729,41 +2745,38 @@ struct __SlateRecord_efi_h_243 {
     pad2: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_337_2 {
-    hdr: __SlateRecord_efi_h_91,
-    get_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_243, *mut __SlateRecord_efi_h_249) -> u64>,
-    set_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_243) -> u64>,
-    get_wakeup_time: Option<unsafe extern "win64" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_wakeup_time: Option<unsafe extern "win64" fn(u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_virtual_address_map: Option<unsafe extern "win64" fn(u64, u64, u32, *mut __SlateRecord_efi_h_146) -> u64>,
+struct __SlateRecord_efi_h_319 {
+    hdr: __SlateRecord_efi_h_85,
+    get_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_231, *mut __SlateRecord_efi_h_245) -> u64>,
+    set_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_231) -> u64>,
+    get_wakeup_time: Option<unsafe extern "win64" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_wakeup_time: Option<unsafe extern "win64" fn(u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_virtual_address_map: Option<unsafe extern "win64" fn(u64, u64, u32, *mut __SlateRecord_efi_h_139) -> u64>,
     convert_pointer: *mut (),
-    get_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_17, *mut u32, *mut u64, *mut ()) -> u64>,
-    get_next_variable: Option<unsafe extern "win64" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_17) -> u64>,
-    set_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_17, u32, u64, *mut ()) -> u64>,
+    get_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_15, *mut u32, *mut u64, *mut ()) -> u64>,
+    get_next_variable: Option<unsafe extern "win64" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_15) -> u64>,
+    set_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_15, u32, u64, *mut ()) -> u64>,
     get_next_high_mono_count: Option<unsafe extern "win64" fn(*mut u32) -> u64>,
     reset_system: Option<unsafe extern "win64" fn(i32, u64, u64, *mut u16)>,
-    update_capsule: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_153, u64, u64) -> u64>,
-    query_capsule_caps: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_153, u64, *mut u64, *mut i32) -> u64>,
+    update_capsule: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_148, u64, u64) -> u64>,
+    query_capsule_caps: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_148, u64, *mut u64, *mut i32) -> u64>,
     query_variable_info: Option<unsafe extern "win64" fn(u32, *mut u64, *mut u64, *mut u64) -> u64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_249 {
+struct __SlateRecord_efi_h_245 {
     resolution: u32,
     accuracy: u32,
     sets_to_zero: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_282 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_266 {
+    hdr: __SlateRecord_efi_h_85,
     get_time: u32,
     set_time: u32,
     get_wakeup_time: u32,
@@ -2780,19 +2793,17 @@ struct __SlateRecord_efi_h_282 {
     query_variable_info: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_efi_h_337 {
-    __slate_anon_0: __SlateRecord_efi_h_337_2,
-    mixed_mode: __SlateRecord_efi_h_282,
+union __SlateRecord_efi_h_318 {
+    __slate_anon_0: __SlateRecord_efi_h_319,
+    mixed_mode: __SlateRecord_efi_h_266,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_513 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_499 {
+    hdr: __SlateRecord_efi_h_85,
     fw_vendor: u32,
     fw_revision: u32,
     con_in_handle: u32,
@@ -2807,11 +2818,10 @@ struct __SlateRecord_efi_h_513 {
     tables: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_535_2 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_519 {
+    hdr: __SlateRecord_efi_h_85,
     fw_vendor: u64,
     fw_revision: u32,
     con_in_handle: u64,
@@ -2820,25 +2830,23 @@ struct __SlateRecord_efi_h_535_2 {
     con_out: *mut efi_simple_text_output_protocol,
     stderr_handle: u64,
     stderr: u64,
-    runtime: *mut __SlateRecord_efi_h_337,
+    runtime: *mut __SlateRecord_efi_h_318,
     boottime: *mut efi_boot_services,
     nr_tables: u64,
     tables: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_efi_h_535 {
-    __slate_anon_0: __SlateRecord_efi_h_535_2,
-    mixed_mode: __SlateRecord_efi_h_513,
+union __SlateRecord_efi_h_518 {
+    __slate_anon_0: __SlateRecord_efi_h_519,
+    mixed_mode: __SlateRecord_efi_h_499,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_257 {
-    hdr: __SlateRecord_efi_h_91,
+    hdr: __SlateRecord_efi_h_85,
     raise_tpl: *mut (),
     restore_tpl: *mut (),
     allocate_pages: Option<unsafe extern "win64" fn(i32, i32, u64, *mut u64) -> u64>,
@@ -2855,12 +2863,12 @@ struct __SlateRecord_efistub_h_257 {
     install_protocol_interface: *mut (),
     reinstall_protocol_interface: *mut (),
     uninstall_protocol_interface: *mut (),
-    handle_protocol: Option<unsafe extern "win64" fn(*mut (), *mut __SlateRecord_uuid_h_17, *mut *mut ()) -> u64>,
+    handle_protocol: Option<unsafe extern "win64" fn(*mut (), *mut __SlateRecord_uuid_h_15, *mut *mut ()) -> u64>,
     __reserved: *mut (),
     register_protocol_notify: *mut (),
-    locate_handle: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_17, *mut (), *mut u64, *mut *mut ()) -> u64>,
-    locate_device_path: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut *mut efi_generic_dev_path, *mut *mut ()) -> u64>,
-    install_configuration_table: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut ()) -> u64>,
+    locate_handle: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_15, *mut (), *mut u64, *mut *mut ()) -> u64>,
+    locate_device_path: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut *mut efi_generic_dev_path, *mut *mut ()) -> u64>,
+    install_configuration_table: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut ()) -> u64>,
     load_image: Option<unsafe extern "win64" fn(bool, *mut (), *mut efi_generic_dev_path, *mut (), u64, *mut *mut ()) -> u64>,
     start_image: Option<unsafe extern "win64" fn(*mut (), *mut u64, *mut *mut u16) -> u64>,
     exit: Option<unsafe extern "win64" fn(*mut (), u64, u64, *mut u16) -> u64>,
@@ -2875,8 +2883,8 @@ struct __SlateRecord_efistub_h_257 {
     close_protocol: *mut (),
     open_protocol_information: *mut (),
     protocols_per_handle: *mut (),
-    locate_handle_buffer: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_17, *mut (), *mut u64, *mut *mut *mut ()) -> u64>,
-    locate_protocol: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut (), *mut *mut ()) -> u64>,
+    locate_handle_buffer: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_15, *mut (), *mut u64, *mut *mut *mut ()) -> u64>,
+    locate_protocol: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut (), *mut *mut ()) -> u64>,
     install_multiple_protocol_interfaces: Option<unsafe extern "win64" fn(*mut *mut (), ...) -> u64>,
     uninstall_multiple_protocol_interfaces: Option<unsafe extern "win64" fn(*mut (), ...) -> u64>,
     calculate_crc32: *mut (),
@@ -2885,11 +2893,10 @@ struct __SlateRecord_efistub_h_257 {
     create_event_ex: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_333 {
-    hdr: __SlateRecord_efi_h_91,
+    hdr: __SlateRecord_efi_h_85,
     raise_tpl: u32,
     restore_tpl: u32,
     allocate_pages: u32,
@@ -2936,7 +2943,6 @@ struct __SlateRecord_efistub_h_333 {
     create_event_ex: u32,
 }
 
-
 // Is the firmware 64-bit?
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2946,15 +2952,13 @@ struct efi_generic_dev_path {
     length: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_494 {
     reset: *mut (),
-    read_keystroke: Option<unsafe extern "win64" fn(*mut efi_simple_text_input_protocol, *mut __SlateRecord_efistub_h_491) -> u64>,
+    read_keystroke: Option<unsafe extern "win64" fn(*mut efi_simple_text_input_protocol, *mut __SlateRecord_efistub_h_488) -> u64>,
     wait_for_key: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2964,7 +2968,6 @@ struct __SlateRecord_efistub_h_500 {
     wait_for_key: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_510 {
@@ -2972,7 +2975,6 @@ struct __SlateRecord_efistub_h_510 {
     output_string: Option<unsafe extern "win64" fn(*mut efi_simple_text_output_protocol, *mut u16) -> u64>,
     test_string: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2982,31 +2984,27 @@ struct __SlateRecord_efistub_h_516 {
     test_string: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_printk_c_78 {
-}
-
+struct __SlateRecord_printk_c_78 {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 // must have space for 3 args on the stack
 fn efi_is_64bit() -> bool {
-unsafe { efi_is64 }
+    unsafe { efi_is64 }
 }
 
 fn efi_is_native() -> bool {
-efi_is_64bit()
+    efi_is_64bit()
 }
 
 fn __efi64_widen_efi_status(status: u64) -> u64 {
-// use rotate to move the value of bit #31 into position #63
-ror64(rol32(status as u32, 1u32) as u64, 1u32)
+    // use rotate to move the value of bit #31 into position #63
+    ror64(rol32(status as u32, 1u32) as u64, 1u32)
 }
 
 #[repr(C)]
@@ -3016,14 +3014,12 @@ union efi_boot_services {
     mixed_mode: __SlateRecord_efistub_h_333,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efistub_h_491 {
+struct __SlateRecord_efistub_h_488 {
     scan_code: u16,
     unicode_char: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3032,7 +3028,6 @@ union efi_simple_text_input_protocol {
     mixed_mode: __SlateRecord_efistub_h_500,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union efi_simple_text_output_protocol {
@@ -3040,29 +3035,35 @@ union efi_simple_text_output_protocol {
     mixed_mode: __SlateRecord_efistub_h_516,
 }
 
-
 #[unsafe(no_mangle)]
 extern "C" fn efi_char16_puts(str: *mut u16) {
-let mut __v0: u64;
-let __inst: *mut efi_simple_text_output_protocol = if efi_is_native() { unsafe { (*efi_system_table).__slate_anon_0.con_out } } else { ((unsafe { (*efi_system_table).mixed_mode.con_out }) as u64) as *mut efi_simple_text_output_protocol };
-let __v1: u64 = if efi_is_native() {
-unsafe { unsafe { (*__inst).__slate_anon_0.output_string }.unwrap()(__inst, str) }
-} else {
-let mut __v2: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_726() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v2 = unsafe { __efi64_thunk((*__inst).mixed_mode.output_string, __inst, str, __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v2)
-};
-__v0 = __v1;
+    let __inst: *mut efi_simple_text_output_protocol = unsafe {
+        if efi_is_native() {
+            (*efi_system_table).__slate_anon_0.con_out
+        } else {
+            ((*efi_system_table).mixed_mode.con_out as u64)
+                as *mut efi_simple_text_output_protocol
+        }
+    };
+    let __v0: u64 = if efi_is_native() {
+        unsafe { (*__inst).__slate_anon_0.output_string.unwrap()(__inst, str) }
+    } else {
+        let mut __v1: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs__5!() > 9 {
+            unsafe { __compiletime_assert_726() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = unsafe {
+            __efi64_thunk(
+                (*__inst).mixed_mode.output_string,
+                __inst,
+                str,
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v1)
+    };
 }
 
 #[unsafe(no_mangle)]
@@ -3071,93 +3072,88 @@ static mut efi_loglevel: i32 = 5;
 // efi_char16_puts() - Write a UCS-2 encoded string to the console
 // @str:	UCS-2 encoded string
 fn utf8_to_utf32(s8: &mut *const u8) -> u32 {
-let mut c32: u32 = 0;
-let mut c0: u8 = 0;
-let mut cx: u8 = 0;
-// The position of the most-significant 0 bit gives us the length of
-// a multi-octet encoding.
-let mut clen: u64 = 0;
-let __v1: *const u8 = unsafe { *s8 };
-unsafe {
-*s8 = __v1.add(1);
-}
-let __v3: u8 = unsafe { *__v1 };
-cx = __v3;
-c0 = __v3;
-while (cx as i32) & 128 != 0 {
-cx = ((cx as i32) << 1i32) as u8;
-clen = clen.wrapping_add(1);
-}
-// If the 0 bit is in position 8, this is a valid single-octet
-// encoding. If the 0 bit is in position 7 or positions 1-3, the
-// encoding is invalid.
-// In either case, we just return the first octet.
-if clen < 2 || clen > 4 {
-return c0 as u32;
-}
-// Get the bits from the first octet.
-let __v9: u64 = clen;
-clen = __v9.wrapping_sub(1);
-c32 = ((cx as i32) >> __v9) as u32;
-for i in 0..clen {
-// Trailing octets must have 10 in most significant bits.
-cx = (((unsafe { *unsafe { *(s8 as *mut *const u8) }.add(i as usize) }) as i32) ^ 128) as u8;
-if (cx as i32) & 192 != 0 {
-return c0 as u32;
-}
-c32 = c32 << 6i32 | ((cx as i32) as u32);
-}
-// Check for validity:
-// - The character must be in the Unicode range.
-// - It must not be a surrogate.
-// - It must be encoded using the correct number of octets.
-if c32 > 1114111 || c32 & 63488 == 55296 || clen != ((((c32 >= 128) as i32) + ((c32 >= 2048) as i32) + ((c32 >= 65536) as i32)) as u64) {
-return c0 as u32;
-}
-let __v15: *const u8 = unsafe { *s8 };
-unsafe {
-*s8 = __v15.add(clen as usize);
-}
-c32
+    let __v0: *const u8 = *s8;
+    *s8 = unsafe { __v0.add(1) };
+    let __v1: u8 = unsafe { *__v0 };
+    let mut cx: u8 = __v1;
+    let c0: u8 = __v1;
+    // The position of the most-significant 0 bit gives us the length of
+    // a multi-octet encoding.
+    let mut clen: u64 = 0;
+    while (cx as i32) & 0x80 != 0 {
+        cx = ((cx as i32) << 1i32) as u8;
+        clen = clen.wrapping_add(1);
+    }
+    // If the 0 bit is in position 8, this is a valid single-octet
+    // encoding. If the 0 bit is in position 7 or positions 1-3, the
+    // encoding is invalid.
+    // In either case, we just return the first octet.
+    if clen < 2 || clen > 4 {
+        return c0 as u32;
+    }
+    // Get the bits from the first octet.
+    let __v3: u64 = clen;
+    clen = __v3.wrapping_sub(1);
+    let mut c32: u32 = ((cx as i32) >> __v3) as u32;
+    for i in 0..clen {
+        // Trailing octets must have 10 in most significant bits.
+        cx = ((unsafe { *(*s8).add(i as usize) as i32 }) ^ 0x80) as u8;
+        if (cx as i32) & 0xc0 != 0 {
+            return c0 as u32;
+        }
+        c32 = c32 << 6i32 | (cx as u32);
+    }
+    // Check for validity:
+    // - The character must be in the Unicode range.
+    // - It must not be a surrogate.
+    // - It must be encoded using the correct number of octets.
+    if c32 > 0x10ffff || c32 & 0xf800 == 0xd800
+        || clen
+            != ((((c32 >= 0x80) as i32) + ((c32 >= 0x800) as i32)
+                + ((c32 >= 0x10000) as i32)) as u64) {
+        return c0 as u32;
+    }
+    *s8 = unsafe { (*s8).add(clen as usize) };
+    c32
 }
 
 /// efi_puts() - Write a UTF-8 encoded string to the console
 /// @str:	UTF-8 encoded string
 #[unsafe(no_mangle)]
 extern "C" fn efi_puts(str: *const i8) {
-let mut buf: __SlateAlign16<[u16; 128]> = __SlateAlign16([0u16; 128]);
-let mut pos: u64 = 0;
-let lim: u64 = ARRAY_SIZE__7!();
-let mut s8: *const u8 = str as *const u8;
-let mut c32: u32 = 0;
-while (unsafe { *s8 }) != 0 {
-if ((unsafe { *s8 }) as i32) == 10 {
-let __v0: u64 = pos;
-pos = __v0.wrapping_add(1);
-buf.0[__v0 as usize] = 13;
-}
-c32 = utf8_to_utf32(unsafe { &mut (*core::ptr::addr_of_mut!(s8)) });
-if c32 < 65536 {
-// Characters in plane 0 use a single word.
-let __v2: u64 = pos;
-pos = __v2.wrapping_add(1);
-buf.0[__v2 as usize] = c32 as u16;
-} else {
-// Characters in other planes encode into a surrogate
-// pair.
-let __v4: u64 = pos;
-pos = __v4.wrapping_add(1);
-buf.0[__v4 as usize] = 55232u32.wrapping_add(c32 >> 10i32) as u16;
-let __v6: u64 = pos;
-pos = __v6.wrapping_add(1);
-buf.0[__v6 as usize] = 56320u32.wrapping_add(c32 & 1023) as u16;
-}
-if ((unsafe { *s8 }) as i32) == 0 || pos >= lim.wrapping_sub(2) {
-buf.0[pos as usize] = 0;
-efi_char16_puts(buf.0.as_mut_ptr() as *mut u16);
-pos = 0;
-}
-}
+    let mut buf: __SlateAlign16<[u16; 128]> = __SlateAlign16([0u16; 128]);
+    let mut pos: u64 = 0;
+    let lim: u64 = ARRAY_SIZE__8!();
+    let mut s8: *const u8 = str as *const u8;
+    while (unsafe { *s8 }) != 0 {
+        if (unsafe { *s8 as i32 }) == (b'\n' as i32) {
+            let __v0: u64 = pos;
+            pos = __v0.wrapping_add(1);
+            buf.0[__v0 as usize] = 13;
+        }
+        let c32: u32 = utf8_to_utf32(&mut s8);
+        if c32 < 0x10000 {
+            // Characters in plane 0 use a single word.
+            let __v1: u64 = pos;
+            pos = __v1.wrapping_add(1);
+            buf.0[__v1 as usize] = c32 as u16;
+        } else {
+            // Characters in other planes encode into a surrogate
+            // pair.
+            let __v2: u64 = pos;
+            pos = __v2.wrapping_add(1);
+            buf.0[__v2 as usize] = ((0xd800 - (0x10000i32 >> 10i32)) as u32)
+                .wrapping_add(c32 >> 10i32) as u16;
+            let __v3: u64 = pos;
+            pos = __v3.wrapping_add(1);
+            buf.0[__v3 as usize] = 0xdc00u32.wrapping_add(c32 & 0x3ff) as u16;
+        }
+        if (unsafe { *s8 as i32 }) == (b'\0' as i32) || pos >= lim.wrapping_sub(2) {
+            buf.0[pos as usize] = 0;
+            efi_char16_puts(buf.0.as_mut_ptr());
+            pos = 0;
+        }
+    }
 }
 
 /// efi_printk() - Print a kernel message
@@ -3170,34 +3166,43 @@ pos = 0;
 /// Return:	number of printed characters
 #[unsafe(no_mangle)]
 unsafe extern "C" fn efi_printk(mut fmt: *const i8, mut __va_args: ...) -> i32 {
-let mut printf_buf: __SlateAlign16<[i8; 256]> = __SlateAlign16([0i8; 256]);
-let mut args: core::ffi::VaList<'static> = unsafe { core::mem::zeroed() };
-let mut printed: i32 = 0;
-let mut loglevel: i32 = printk_get_level(fmt);
-match loglevel {
-48..=57 => {
-loglevel -= 48;
-}
-_ => {
-loglevel = -1;
-// Use loglevel -1 for cases where we just want to print to
-// the screen.
-}
-}
-if loglevel >= unsafe { efi_loglevel } {
-return 0;
-}
-if loglevel >= 0 {
-efi_puts(c"EFI stub: ".as_ptr());
-}
-fmt = printk_skip_level(fmt);
-args = unsafe { core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(__va_args.clone()) };
-printed = unsafe { vsnprintf(printf_buf.0.as_mut_ptr() as *mut i8, core::mem::size_of::<[i8; 256]>() as u64, fmt, args.clone()) };
-va_end!();
-efi_puts(printf_buf.0.as_mut_ptr() as *const i8);
-if (printed as u64) >= (core::mem::size_of::<[i8; 256]>() as u64) {
-efi_puts(c"[Message truncated]\n".as_ptr());
-return -1;
-}
-printed
+    let mut printf_buf: __SlateAlign16<[i8; 256]> = __SlateAlign16([0i8; 256]);
+    let mut loglevel: i32 = printk_get_level(fmt);
+    match loglevel {
+        48..=57 => {
+            loglevel -= b'0' as i32;
+        }
+        _ => {
+            loglevel = -1;
+            // Use loglevel -1 for cases where we just want to print to
+            // the screen.
+        }
+    }
+    if loglevel >= unsafe { efi_loglevel } {
+        return 0;
+    }
+    if loglevel >= 0 {
+        efi_puts(c"EFI stub: ".as_ptr());
+    }
+    fmt = printk_skip_level(fmt);
+    let mut args: core::ffi::VaList<'static> = unsafe {
+        core::mem::transmute::<core::ffi::VaList<'_>, core::ffi::VaList<'static>>(
+            __va_args.clone(),
+        )
+    };
+    let printed: i32 = unsafe {
+        vsnprintf(
+            printf_buf.0.as_mut_ptr(),
+            core::mem::size_of::<[i8; 256]>() as u64,
+            fmt,
+            args.clone(),
+        )
+    };
+    va_end!();
+    efi_puts(printf_buf.0.as_mut_ptr() as *const i8);
+    if (printed as u64) >= (core::mem::size_of::<[i8; 256]>() as u64) {
+        efi_puts(c"[Message truncated]\n".as_ptr());
+        return -1;
+    }
+    printed
 }

@@ -1749,15 +1749,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// GPE info flags - Per GPE
-// |7:6|5|4|3|2:0|
-//   |  | | |  |
-//   |  | | |  +-- Type of dispatch:to method, handler, notify, or none
-//   |  | | +----- Interrupt type: edge or level triggered
-//   |  | +------- Is a Wake GPE
-//   |  +--------- Has been enabled automatically at init time
-//   +------------ <Reserved>
-// Programmer exceptions
 // Skipped when running bindgen due to a libclang issue;
 // see https://github.com/rust-lang/rust-bindgen/issues/2244.
 // Annotating a function/variable with __retain tells the compiler to place
@@ -1773,250 +1764,356 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ACPI_ADR_SPACE_SYSTEM_MEMORY: u8 = 0i32 as u8;
+
 /// Extract data using a pointer. Any more than a byte and we
 /// get into potential alignment issues -- see the STORE macros below.
 /// Use with care.
 macro_rules! ACPI_CAST8 {
-($ptr:expr) => {
-ACPI_CAST_PTR!(u8, $ptr)
-};
+    ($ptr:expr) => {
+        ACPI_CAST_PTR!(u8, $ptr)
+    };
 }
 
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
-macro_rules! ACPI_CLEAR_BIT {
-($target:expr, $bit:expr) => {
-let __v: u64 = $target;
-let __v2: u64 = __v & (!$bit as u64);
-$target = __v2;
-};
+macro_rules! ACPI_CLEAR_BIT__3 {
+    ($target:expr, $bit:expr) => {
+        $target &= !$bit as u64;
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
+const ACPI_EVENT_FLAG_ENABLED: u32 = 0x01i32 as u32;
+
+const ACPI_EVENT_FLAG_ENABLE_SET: u32 = 0x08i32 as u32;
+
+const ACPI_EVENT_FLAG_HAS_HANDLER: u32 = 0x10i32 as u32;
+
+const ACPI_EVENT_FLAG_MASKED: u32 = 0x20i32 as u32;
+
+const ACPI_EVENT_FLAG_STATUS_SET: u32 = 0x04i32 as u32;
+
+const ACPI_EVENT_FLAG_WAKE_ENABLED: u32 = 0x02i32 as u32;
+
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__4 {
-() => {
-unsafe { acpi_ut_trace(636u32, c"acpi_hw_enable_all_wakeup_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__61 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                614u32,
+                c"acpi_hw_enable_all_runtime_gpes".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__34 {
-() => {
-unsafe { acpi_ut_trace(592u32, c"acpi_hw_disable_all_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__112 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                592u32,
+                c"acpi_hw_disable_all_gpes".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__49 {
-() => {
-unsafe { acpi_ut_trace(666u32, c"acpi_hw_check_all_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__146 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                666u32,
+                c"acpi_hw_check_all_gpes".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__210 {
-() => {
-unsafe { acpi_ut_trace(614u32, c"acpi_hw_enable_all_runtime_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__163 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                636u32,
+                c"acpi_hw_enable_all_wakeup_gpes".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_GET8 {
-($ptr:expr) => {
-unsafe { *ACPI_CAST8!($ptr) }
-};
+    ($ptr:expr) => {
+        unsafe { *ACPI_CAST8!($ptr) }
+    };
 }
+
+const ACPI_GPE_DISPATCH_NONE: u8 = 0x00i32 as u8;
 
 macro_rules! ACPI_GPE_DISPATCH_TYPE {
-($flags:expr) => {
-((($flags) as i32) & 7) as u8
-};
+    ($flags:expr) => {
+        ((($flags) as i32) & ((0x07i32 as u8) as i32)) as u8
+    };
 }
+
+const ACPI_GPE_REGISTER_WIDTH: i32 = 8i32;
 
 macro_rules! ACPI_SET8 {
-($ptr:expr, $val:expr) => {
-unsafe {
-*ACPI_CAST8!($ptr) = ($val) as u8;
-}
-};
-}
-
-macro_rules! ACPI_SET_BIT {
-($target:expr, $bit:expr) => {
-let __v: u64 = $target;
-let __v2: u64 = __v | (($bit) as u64);
-$target = __v2;
-};
+    ($ptr:expr, $val:expr) => {
+        unsafe {
+            *ACPI_CAST8!($ptr) = ($val) as u8;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__9 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(639i32 as $type, c"acpi_hw_enable_all_wakeup_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_SET_BIT__2 {
+    ($target:expr, $bit:expr) => {
+        $target |= ($bit) as u64;
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__24 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(51i32 as $type, c"acpi_hw_gpe_read".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__149 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(617i32 as $type, c"acpi_hw_enable_all_runtime_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__135 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    86u32,
+                    c"acpi_hw_gpe_write".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__369 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(595i32 as $type, c"acpi_hw_disable_all_gpes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__801 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(65i32 as $type, c"acpi_hw_gpe_read".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__234 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    51u32,
+                    c"acpi_hw_gpe_read".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__831 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(86i32 as $type, c"acpi_hw_gpe_write".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__375 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    595u32,
+                    c"acpi_hw_disable_all_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1103 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(61i32 as $type, c"acpi_hw_gpe_read".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__418 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    65u32,
+                    c"acpi_hw_gpe_read".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__522 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    617u32,
+                    c"acpi_hw_enable_all_runtime_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__619 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    639u32,
+                    c"acpi_hw_enable_all_wakeup_gpes".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__1023 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    61u32,
+                    c"acpi_hw_gpe_read".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NOT_EXIST {
+    () => {
+        EXCEP_ENV!(0x0006i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__97 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__801!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__110 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__369!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__165 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__375!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__117 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__24!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__151 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__149!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__231 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__135!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__290 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__831!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__457 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1103!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__710 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__234!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__917 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__9!(u32, $status);
+macro_rules! return_ACPI_STATUS__804 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1023!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__889 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__418!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__955 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__619!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1082 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__522!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2028,9 +2125,18 @@ unsafe extern "C" {
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_ut_track_stack_ptr();
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ev_get_gpe_event_info(arg0: *mut (), arg1: u32) -> *mut acpi_gpe_event_info;
-    fn acpi_ev_walk_gpe_list(arg0: Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>, arg1: *mut ()) -> u32;
+    fn acpi_ev_walk_gpe_list(
+        arg0: Option<unsafe extern "C" fn(*mut acpi_gpe_xrupt_info, *mut acpi_gpe_block_info, *mut ()) -> u32>,
+        arg1: *mut (),
+    ) -> u32;
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -2039,17 +2145,15 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2066,28 +2170,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2095,13 +2196,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2109,14 +2208,12 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2132,7 +2229,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -2143,14 +2239,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2159,7 +2253,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2172,14 +2265,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2192,7 +2283,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2211,7 +2301,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2220,7 +2309,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2233,7 +2321,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2244,7 +2331,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2262,7 +2348,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2278,7 +2363,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2289,7 +2373,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2306,7 +2389,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2321,7 +2403,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2333,14 +2414,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2356,7 +2435,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2371,7 +2449,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2384,7 +2461,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2395,7 +2471,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2436,7 +2511,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2458,7 +2532,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2504,7 +2577,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2512,7 +2584,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2529,7 +2600,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2544,7 +2614,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2556,7 +2625,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2574,7 +2642,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2589,7 +2656,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2606,7 +2672,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2617,7 +2682,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2638,7 +2702,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2655,7 +2718,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2677,7 +2739,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2693,7 +2754,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2707,14 +2767,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2729,7 +2787,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2746,7 +2803,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2758,7 +2814,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2792,7 +2847,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2817,7 +2871,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2838,7 +2891,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2861,7 +2913,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2883,7 +2934,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2898,7 +2948,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2919,7 +2968,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2939,7 +2987,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2955,7 +3002,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2968,7 +3014,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2979,7 +3024,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3011,7 +3055,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3070,8 +3113,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 6] = [104, 119, 103, 112, 101, 0];
+static _acpi_module_name: [u8; 6] = *b"hwgpe\0";
 
 // FUNCTION:    acpi_hw_gpe_read
 //
@@ -3086,23 +3128,28 @@ static _acpi_module_name: [u8; 6] = [104, 119, 103, 112, 101, 0];
 //      space_ID must be system_memory or system_IO.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_gpe_read(value: *mut u64, reg: *mut acpi_gpe_address) -> u32 {
-let mut status: u32 = 0;
-let mut value32: u32 = 0;
-if ((unsafe { (*reg).space_id }) as i32) == 0 {
-unsafe {
-*value = ACPI_GET8!(unsafe { (*reg).address }) as u64;
-}
-return_ACPI_STATUS__117!(0u32);
-}
-status = unsafe { acpi_os_read_port((*reg).address, core::ptr::addr_of_mut!(value32), 8u32) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__457!(status);
-}
-unsafe {
-*value = value32 as u64;
-}
-return_ACPI_STATUS__97!(0u32);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    let mut value32: u32 = 0;
+    if (unsafe { (*reg).space_id as i32 }) == (ACPI_ADR_SPACE_SYSTEM_MEMORY as i32) {
+        unsafe {
+            *value = ACPI_GET8!((*reg).address as u64) as u64;
+        }
+        return_ACPI_STATUS__710!(AE_OK);
+    }
+    status = unsafe {
+        acpi_os_read_port(
+            (*reg).address as u64,
+            core::ptr::addr_of_mut!(value32),
+            ACPI_GPE_REGISTER_WIDTH as u32,
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__804!(status);
+    }
+    unsafe {
+        *value = value32 as u64;
+    }
+    return_ACPI_STATUS__889!(AE_OK);
 }
 
 // FUNCTION:    acpi_hw_gpe_write
@@ -3115,11 +3162,19 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Write to a GPE register in either memory or IO space.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_gpe_write(value: u64, reg: *mut acpi_gpe_address) -> u32 {
-if ((unsafe { (*reg).space_id }) as i32) == 0 {
-ACPI_SET8!(unsafe { (*reg).address }, value);
-return_ACPI_STATUS__290!(0u32);
-}
-unsafe { acpi_os_write_port((*reg).address, value as u32, 8u32) }
+    if (unsafe { (*reg).space_id as i32 }) == (ACPI_ADR_SPACE_SYSTEM_MEMORY as i32) {
+        unsafe {
+            ACPI_SET8!((*reg).address as u64, value);
+        }
+        return_ACPI_STATUS__231!(AE_OK);
+    }
+    unsafe {
+        acpi_os_write_port(
+            (*reg).address as u64,
+            value as u32,
+            ACPI_GPE_REGISTER_WIDTH as u32,
+        )
+    }
 }
 
 // FUNCTION:	acpi_hw_get_gpe_register_bit
@@ -3131,8 +3186,14 @@ unsafe { acpi_os_write_port((*reg).address, value as u32, 8u32) }
 // DESCRIPTION: Compute the register mask for this GPE. One bit is set in the
 //              correct position for the input GPE.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_hw_get_gpe_register_bit(gpe_event_info: *mut acpi_gpe_event_info) -> u32 {
-1u32 << ((unsafe { (*gpe_event_info).gpe_number }) as i32).wrapping_sub((unsafe { (*(*gpe_event_info).register_info).base_gpe_number }) as i32)
+extern "C" fn acpi_hw_get_gpe_register_bit(
+    gpe_event_info: *mut acpi_gpe_event_info,
+) -> u32 {
+    (1i32 as u32)
+        << unsafe {
+            ((*gpe_event_info).gpe_number as i32)
+                .wrapping_sub((*(*gpe_event_info).register_info).base_gpe_number as i32)
+        }
 }
 
 // FUNCTION:	acpi_hw_low_set_gpe
@@ -3146,49 +3207,61 @@ extern "C" fn acpi_hw_get_gpe_register_bit(gpe_event_info: *mut acpi_gpe_event_i
 //              The enable_mask field of the involved GPE register must be
 //              updated by the caller if necessary.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_hw_low_set_gpe(gpe_event_info: *mut acpi_gpe_event_info, action: u32) -> u32 {
-let mut gpe_register_info: *mut acpi_gpe_register_info = unsafe { core::mem::zeroed() };
-let mut status: u32 = 0;
-let mut enable_mask: u64 = 0;
-let mut register_bit: u32 = 0;
-ACPI_FUNCTION_ENTRY!();
-// Get the info block for the entire GPE register
-gpe_register_info = unsafe { (*gpe_event_info).register_info };
-if gpe_register_info.is_null() {
-return EXCEP_ENV!(6i32);
-}
-// Get current value of the enable register that contains this GPE
-status = acpi_hw_gpe_read(core::ptr::addr_of_mut!(enable_mask), unsafe { core::ptr::addr_of_mut!((*gpe_register_info).enable_address) });
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-// Set or clear just the bit that corresponds to this GPE
-register_bit = acpi_hw_get_gpe_register_bit(gpe_event_info);
-// Only enable if the corresponding enable_mask bit is set
-match action {
-2 => {
-if register_bit & (((unsafe { (*gpe_register_info).enable_mask }) as i32) as u32) == 0 {
-return EXCEP_PGM!(1i32);
-}
-// Only enable if the corresponding enable_mask bit is set
-ACPI_SET_BIT!(enable_mask, register_bit);
-}
-0 => {
-ACPI_SET_BIT!(enable_mask, register_bit);
-}
-1 => {
-ACPI_CLEAR_BIT!(enable_mask, register_bit);
-}
-_ => {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 184i32, c"Invalid GPE Action, %u".as_ptr() as *mut u8, action);
-return EXCEP_PGM!(1i32);
-}
-}
-if register_bit & (((unsafe { (*gpe_register_info).mask_for_run }) as i32) as u32) == 0 {
-// Write the updated enable mask
-status = acpi_hw_gpe_write(enable_mask, unsafe { core::ptr::addr_of_mut!((*gpe_register_info).enable_address) });
-}
-status
+extern "C" fn acpi_hw_low_set_gpe(
+    gpe_event_info: *mut acpi_gpe_event_info,
+    action: u32,
+) -> u32 {
+    let mut gpe_register_info: *mut acpi_gpe_register_info = core::ptr::null_mut();
+    let mut status: u32 = AE_OK;
+    let mut enable_mask: u64 = 0;
+    let mut register_bit: u32 = 0;
+    ACPI_FUNCTION_ENTRY!();
+    // Get the info block for the entire GPE register
+    gpe_register_info = unsafe { (*gpe_event_info).register_info };
+    if ::slate_support::opaque_is_null(gpe_register_info) {
+        return AE_NOT_EXIST!();
+    }
+    // Get current value of the enable register that contains this GPE
+    status = acpi_hw_gpe_read(
+        core::ptr::addr_of_mut!(enable_mask),
+        unsafe { core::ptr::addr_of_mut!((*gpe_register_info).enable_address) },
+    );
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    // Set or clear just the bit that corresponds to this GPE
+    register_bit = acpi_hw_get_gpe_register_bit(gpe_event_info);
+    match action {
+        2 => {
+            if register_bit & unsafe { (*gpe_register_info).enable_mask as u32 } == 0 {
+                return AE_BAD_PARAMETER!();
+            } // Only enable if the corresponding enable_mask bit is set
+            ACPI_SET_BIT__2!(enable_mask, register_bit);
+        }
+        0 => {
+            ACPI_SET_BIT__2!(enable_mask, register_bit);
+        }
+        1 => {
+            ACPI_CLEAR_BIT__3!(enable_mask, register_bit);
+        }
+        _ => {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                184i32,
+                c"Invalid GPE Action, %u".as_ptr() as *mut u8,
+                action
+            );
+            return AE_BAD_PARAMETER!();
+        }
+    }
+    if register_bit & unsafe { (*gpe_register_info).mask_for_run as u32 } == 0 {
+        // Write the updated enable mask
+        status = acpi_hw_gpe_write(
+            enable_mask,
+            unsafe { core::ptr::addr_of_mut!((*gpe_register_info).enable_address) },
+        );
+    }
+    status
 }
 
 // FUNCTION:    acpi_hw_clear_gpe
@@ -3200,20 +3273,23 @@ status
 // DESCRIPTION: Clear the status bit for a single GPE.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_clear_gpe(gpe_event_info: *mut acpi_gpe_event_info) -> u32 {
-let mut gpe_register_info: *mut acpi_gpe_register_info = unsafe { core::mem::zeroed() };
-let mut status: u32 = 0;
-let mut register_bit: u32 = 0;
-ACPI_FUNCTION_ENTRY!();
-// Get the info block for the entire GPE register
-gpe_register_info = unsafe { (*gpe_event_info).register_info };
-if gpe_register_info.is_null() {
-return EXCEP_ENV!(6i32);
-}
-// Write a one to the appropriate bit in the status register to
-// clear this GPE.
-register_bit = acpi_hw_get_gpe_register_bit(gpe_event_info);
-status = acpi_hw_gpe_write(register_bit as u64, unsafe { core::ptr::addr_of_mut!((*gpe_register_info).status_address) });
-status
+    let mut gpe_register_info: *mut acpi_gpe_register_info = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    let mut register_bit: u32 = 0;
+    ACPI_FUNCTION_ENTRY!();
+    // Get the info block for the entire GPE register
+    gpe_register_info = unsafe { (*gpe_event_info).register_info };
+    if ::slate_support::opaque_is_null(gpe_register_info) {
+        return AE_NOT_EXIST!();
+    }
+    // Write a one to the appropriate bit in the status register to
+    // clear this GPE.
+    register_bit = acpi_hw_get_gpe_register_bit(gpe_event_info);
+    status = acpi_hw_gpe_write(
+        register_bit as u64,
+        unsafe { core::ptr::addr_of_mut!((*gpe_register_info).status_address) },
+    );
+    status
 }
 
 // FUNCTION:    acpi_hw_get_gpe_status
@@ -3225,57 +3301,67 @@ status
 //
 // DESCRIPTION: Return the status of a single GPE.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_hw_get_gpe_status(gpe_event_info: *mut acpi_gpe_event_info, event_status: *mut u32) -> u32 {
-let mut in_byte: u64 = 0;
-let mut register_bit: u32 = 0;
-let mut gpe_register_info: *mut acpi_gpe_register_info = unsafe { core::mem::zeroed() };
-let mut local_event_status: u32 = 0;
-let mut status: u32 = 0;
-ACPI_FUNCTION_ENTRY!();
-if event_status.is_null() {
-return EXCEP_PGM!(1i32);
-}
-// GPE currently handled?
-if (ACPI_GPE_DISPATCH_TYPE!(unsafe { (*gpe_event_info).flags }) as i32) != 0 {
-local_event_status |= 16;
-}
-// Get the info block for the entire GPE register
-gpe_register_info = unsafe { (*gpe_event_info).register_info };
-// Get the register bitmask for this GPE
-register_bit = acpi_hw_get_gpe_register_bit(gpe_event_info);
-// GPE currently enabled? (enabled for runtime?)
-if register_bit & (((unsafe { (*gpe_register_info).enable_for_run }) as i32) as u32) != 0 {
-local_event_status |= 1;
-}
-// GPE currently masked? (masked for runtime?)
-if register_bit & (((unsafe { (*gpe_register_info).mask_for_run }) as i32) as u32) != 0 {
-local_event_status |= 32;
-}
-// GPE enabled for wake?
-if register_bit & (((unsafe { (*gpe_register_info).enable_for_wake }) as i32) as u32) != 0 {
-local_event_status |= 2;
-}
-// GPE currently enabled (enable bit == 1)?
-status = acpi_hw_gpe_read(core::ptr::addr_of_mut!(in_byte), unsafe { core::ptr::addr_of_mut!((*gpe_register_info).enable_address) });
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-if (register_bit as u64) & in_byte != 0 {
-local_event_status |= 8;
-}
-// GPE currently active (status bit == 1)?
-status = acpi_hw_gpe_read(core::ptr::addr_of_mut!(in_byte), unsafe { core::ptr::addr_of_mut!((*gpe_register_info).status_address) });
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-if (register_bit as u64) & in_byte != 0 {
-local_event_status |= 4;
-}
-// Set return value
-unsafe {
-*event_status = local_event_status;
-}
-0
+extern "C" fn acpi_hw_get_gpe_status(
+    gpe_event_info: *mut acpi_gpe_event_info,
+    event_status: *mut u32,
+) -> u32 {
+    let mut in_byte: u64 = 0;
+    let mut register_bit: u32 = 0;
+    let mut gpe_register_info: *mut acpi_gpe_register_info = core::ptr::null_mut();
+    let mut local_event_status: u32 = 0;
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_ENTRY!();
+    if ::slate_support::opaque_is_null(event_status) {
+        return AE_BAD_PARAMETER!();
+    }
+    // GPE currently handled?
+    if (unsafe { ACPI_GPE_DISPATCH_TYPE!((*gpe_event_info).flags) as i32 })
+        != (ACPI_GPE_DISPATCH_NONE as i32) {
+        local_event_status |= ACPI_EVENT_FLAG_HAS_HANDLER;
+    }
+    // Get the info block for the entire GPE register
+    gpe_register_info = unsafe { (*gpe_event_info).register_info };
+    // Get the register bitmask for this GPE
+    register_bit = acpi_hw_get_gpe_register_bit(gpe_event_info);
+    // GPE currently enabled? (enabled for runtime?)
+    if register_bit & unsafe { (*gpe_register_info).enable_for_run as u32 } != 0 {
+        local_event_status |= ACPI_EVENT_FLAG_ENABLED;
+    }
+    // GPE currently masked? (masked for runtime?)
+    if register_bit & unsafe { (*gpe_register_info).mask_for_run as u32 } != 0 {
+        local_event_status |= ACPI_EVENT_FLAG_MASKED;
+    }
+    // GPE enabled for wake?
+    if register_bit & unsafe { (*gpe_register_info).enable_for_wake as u32 } != 0 {
+        local_event_status |= ACPI_EVENT_FLAG_WAKE_ENABLED;
+    }
+    // GPE currently enabled (enable bit == 1)?
+    status = acpi_hw_gpe_read(
+        core::ptr::addr_of_mut!(in_byte),
+        unsafe { core::ptr::addr_of_mut!((*gpe_register_info).enable_address) },
+    );
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    if (register_bit as u64) & in_byte != 0 {
+        local_event_status |= ACPI_EVENT_FLAG_ENABLE_SET;
+    }
+    // GPE currently active (status bit == 1)?
+    status = acpi_hw_gpe_read(
+        core::ptr::addr_of_mut!(in_byte),
+        unsafe { core::ptr::addr_of_mut!((*gpe_register_info).status_address) },
+    );
+    if ACPI_FAILURE!(status) != 0 {
+        return status;
+    }
+    if (register_bit as u64) & in_byte != 0 {
+        local_event_status |= ACPI_EVENT_FLAG_STATUS_SET;
+    }
+    // Set return value
+    unsafe {
+        *event_status = local_event_status;
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_hw_gpe_enable_write
@@ -3286,13 +3372,19 @@ unsafe {
 // RETURN:      Status
 //
 // DESCRIPTION: Write the enable mask byte to the given GPE register.
-fn acpi_hw_gpe_enable_write(enable_mask: u8, gpe_register_info: *mut acpi_gpe_register_info) -> u32 {
-let mut status: u32 = 0;
-unsafe {
-(*gpe_register_info).enable_mask = enable_mask;
-}
-status = acpi_hw_gpe_write(enable_mask as u64, unsafe { core::ptr::addr_of_mut!((*gpe_register_info).enable_address) });
-status
+fn acpi_hw_gpe_enable_write(
+    enable_mask: u8,
+    gpe_register_info: *mut acpi_gpe_register_info,
+) -> u32 {
+    let mut status: u32 = 0;
+    unsafe {
+        (*gpe_register_info).enable_mask = enable_mask;
+    }
+    status = acpi_hw_gpe_write(
+        enable_mask as u64,
+        unsafe { core::ptr::addr_of_mut!((*gpe_register_info).enable_address) },
+    );
+    status
 }
 
 // FUNCTION:    acpi_hw_disable_gpe_block
@@ -3305,19 +3397,27 @@ status
 // DESCRIPTION: Disable all GPEs within a single GPE block
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwgpe.acpi_hw_disable_gpe_block")]
-extern "C" fn acpi_hw_disable_gpe_block(gpe_xrupt_info: *mut acpi_gpe_xrupt_info, gpe_block: *mut acpi_gpe_block_info, context: *mut ()) -> u32 {
-let mut i: u32 = 0;
-let mut status: u32 = 0;
-// Examine each GPE Register within the block
-while i < unsafe { (*gpe_block).register_count } {
-// Disable all GPEs in this register
-status = acpi_hw_gpe_enable_write(0u8, unsafe { (*gpe_block).register_info }.wrapping_offset(i as isize));
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-i = i.wrapping_add(1);
-}
-0
+extern "C" fn acpi_hw_disable_gpe_block(
+    gpe_xrupt_info: *mut acpi_gpe_xrupt_info,
+    gpe_block: *mut acpi_gpe_block_info,
+    context: *mut (),
+) -> u32 {
+    let mut i: u32 = 0;
+    let mut status: u32 = 0;
+    // Examine each GPE Register within the block
+    i = 0;
+    while i < unsafe { (*gpe_block).register_count } {
+        // Disable all GPEs in this register
+        status = acpi_hw_gpe_enable_write(
+            0x00u8,
+            unsafe { (*gpe_block).register_info.wrapping_offset(i as isize) },
+        );
+        if ACPI_FAILURE!(status) != 0 {
+            return status;
+        }
+        i = i.wrapping_add(1);
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_hw_clear_gpe_block
@@ -3330,19 +3430,30 @@ i = i.wrapping_add(1);
 // DESCRIPTION: Clear status bits for all GPEs within a single GPE block
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwgpe.acpi_hw_clear_gpe_block")]
-extern "C" fn acpi_hw_clear_gpe_block(gpe_xrupt_info: *mut acpi_gpe_xrupt_info, gpe_block: *mut acpi_gpe_block_info, context: *mut ()) -> u32 {
-let mut i: u32 = 0;
-let mut status: u32 = 0;
-// Examine each GPE Register within the block
-while i < unsafe { (*gpe_block).register_count } {
-// Clear status on all GPEs in this register
-status = acpi_hw_gpe_write(255u64, unsafe { core::ptr::addr_of_mut!((*unsafe { (*gpe_block).register_info }.wrapping_offset(i as isize)).status_address) });
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-i = i.wrapping_add(1);
-}
-0
+extern "C" fn acpi_hw_clear_gpe_block(
+    gpe_xrupt_info: *mut acpi_gpe_xrupt_info,
+    gpe_block: *mut acpi_gpe_block_info,
+    context: *mut (),
+) -> u32 {
+    let mut i: u32 = 0;
+    let mut status: u32 = 0;
+    // Examine each GPE Register within the block
+    i = 0;
+    while i < unsafe { (*gpe_block).register_count } {
+        // Clear status on all GPEs in this register
+        status = acpi_hw_gpe_write(
+            0xffu64,
+            unsafe {
+                core::ptr::addr_of_mut!((*(*gpe_block).register_info
+                    .wrapping_offset(i as isize)).status_address)
+            },
+        );
+        if ACPI_FAILURE!(status) != 0 {
+            return status;
+        }
+        i = i.wrapping_add(1);
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_hw_enable_runtime_gpe_block
@@ -3356,25 +3467,34 @@ i = i.wrapping_add(1);
 //              combination wake/run GPEs.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwgpe.acpi_hw_enable_runtime_gpe_block")]
-extern "C" fn acpi_hw_enable_runtime_gpe_block(gpe_xrupt_info: *mut acpi_gpe_xrupt_info, gpe_block: *mut acpi_gpe_block_info, context: *mut ()) -> u32 {
-let mut i: u32 = 0;
-let mut status: u32 = 0;
-let mut enable_mask: u8 = 0;
-// NOTE: assumes that all GPEs are currently disabled
-// Examine each GPE Register within the block
-while i < unsafe { (*gpe_block).register_count } {
-let gpe_register_info: *mut acpi_gpe_register_info = unsafe { (*gpe_block).register_info }.wrapping_offset(i as isize);
-if (unsafe { (*gpe_register_info).enable_for_run }) != 0 {
-// Enable all "runtime" GPEs in this register
-enable_mask = (((unsafe { (*gpe_register_info).enable_for_run }) as i32) & !((unsafe { (*gpe_register_info).mask_for_run }) as i32)) as u8;
-status = acpi_hw_gpe_enable_write(enable_mask, gpe_register_info);
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-}
-i = i.wrapping_add(1);
-}
-0
+extern "C" fn acpi_hw_enable_runtime_gpe_block(
+    gpe_xrupt_info: *mut acpi_gpe_xrupt_info,
+    gpe_block: *mut acpi_gpe_block_info,
+    context: *mut (),
+) -> u32 {
+    let mut i: u32 = 0;
+    let mut status: u32 = 0;
+    let mut gpe_register_info: *mut acpi_gpe_register_info = core::ptr::null_mut();
+    let mut enable_mask: u8 = 0;
+    // NOTE: assumes that all GPEs are currently disabled
+    // Examine each GPE Register within the block
+    i = 0;
+    while i < unsafe { (*gpe_block).register_count } {
+        gpe_register_info = unsafe {
+            (*gpe_block).register_info.wrapping_offset(i as isize)
+        };
+        if (unsafe { (*gpe_register_info).enable_for_run }) != 0 {
+            // Enable all "runtime" GPEs in this register
+            enable_mask = ((unsafe { (*gpe_register_info).enable_for_run as i32 })
+                & !unsafe { (*gpe_register_info).mask_for_run as i32 }) as u8;
+            status = acpi_hw_gpe_enable_write(enable_mask, gpe_register_info);
+            if ACPI_FAILURE!(status) != 0 {
+                return status;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_hw_enable_wakeup_gpe_block
@@ -3388,21 +3508,32 @@ i = i.wrapping_add(1);
 //              combination wake/run GPEs.
 /// Local prototypes
 #[unsafe(link_section = ".text.slate_distinct.hwgpe.acpi_hw_enable_wakeup_gpe_block")]
-extern "C" fn acpi_hw_enable_wakeup_gpe_block(gpe_xrupt_info: *mut acpi_gpe_xrupt_info, gpe_block: *mut acpi_gpe_block_info, context: *mut ()) -> u32 {
-let mut i: u32 = 0;
-let mut status: u32 = 0;
-// Examine each GPE Register within the block
-while i < unsafe { (*gpe_block).register_count } {
-let gpe_register_info: *mut acpi_gpe_register_info = unsafe { (*gpe_block).register_info }.wrapping_offset(i as isize);
-// Enable all "wake" GPEs in this register and disable the
-// remaining ones.
-status = acpi_hw_gpe_enable_write(unsafe { (*gpe_register_info).enable_for_wake }, gpe_register_info);
-if ACPI_FAILURE!(status) != 0 {
-return status;
-}
-i = i.wrapping_add(1);
-}
-0
+extern "C" fn acpi_hw_enable_wakeup_gpe_block(
+    gpe_xrupt_info: *mut acpi_gpe_xrupt_info,
+    gpe_block: *mut acpi_gpe_block_info,
+    context: *mut (),
+) -> u32 {
+    let mut i: u32 = 0;
+    let mut status: u32 = 0;
+    let mut gpe_register_info: *mut acpi_gpe_register_info = core::ptr::null_mut();
+    // Examine each GPE Register within the block
+    i = 0;
+    while i < unsafe { (*gpe_block).register_count } {
+        gpe_register_info = unsafe {
+            (*gpe_block).register_info.wrapping_offset(i as isize)
+        };
+        // Enable all "wake" GPEs in this register and disable the
+        // remaining ones.
+        status = acpi_hw_gpe_enable_write(
+            unsafe { (*gpe_register_info).enable_for_wake },
+            gpe_register_info,
+        );
+        if ACPI_FAILURE!(status) != 0 {
+            return status;
+        }
+        i = i.wrapping_add(1);
+    }
+    AE_OK
 }
 
 #[repr(C)]
@@ -3412,7 +3543,6 @@ struct acpi_gpe_block_status_context {
     gpe_skip_mask: u8,
     retval: u8,
 }
-
 
 // FUNCTION:    acpi_hw_get_gpe_block_status
 //
@@ -3424,33 +3554,49 @@ struct acpi_gpe_block_status_context {
 //
 // DESCRIPTION: Produce a combined GPE status bits mask for the given block.
 #[unsafe(link_section = ".text.slate_distinct.hwgpe.acpi_hw_get_gpe_block_status")]
-extern "C" fn acpi_hw_get_gpe_block_status(gpe_xrupt_info: *mut acpi_gpe_xrupt_info, gpe_block: *mut acpi_gpe_block_info, context: *mut ()) -> u32 {
-let mut gpe_register_info: *mut acpi_gpe_register_info = unsafe { core::mem::zeroed() };
-let mut in_enable: u64 = 0;
-let mut in_status: u64 = 0;
-let mut status: u32 = 0;
-let mut ret_mask: u8 = 0;
-let mut i: u32 = 0;
-// Examine each GPE Register within the block
-while i < unsafe { (*gpe_block).register_count } {
-gpe_register_info = unsafe { (*gpe_block).register_info }.wrapping_offset(i as isize);
-status = acpi_hw_gpe_read(core::ptr::addr_of_mut!(in_enable), unsafe { core::ptr::addr_of_mut!((*gpe_register_info).enable_address) });
-if ACPI_FAILURE!(status) == 0 {
-status = acpi_hw_gpe_read(core::ptr::addr_of_mut!(in_status), unsafe { core::ptr::addr_of_mut!((*gpe_register_info).status_address) });
-if ACPI_FAILURE!(status) == 0 {
-ret_mask = (in_enable & in_status) as u8;
-if ret_mask != 0 && (unsafe { (*(context as *mut acpi_gpe_block_status_context)).gpe_skip_register_info }) == gpe_register_info {
-let __v2: u8 = ((ret_mask as i32) & !((unsafe { (*(context as *mut acpi_gpe_block_status_context)).gpe_skip_mask }) as i32)) as u8;
-ret_mask = __v2;
-}
-unsafe {
-(*(context as *mut acpi_gpe_block_status_context)).retval = (((*(context as *mut acpi_gpe_block_status_context)).retval as i32) | (ret_mask as i32)) as u8;
-}
-}
-}
-i = i.wrapping_add(1);
-}
-0
+extern "C" fn acpi_hw_get_gpe_block_status(
+    gpe_xrupt_info: *mut acpi_gpe_xrupt_info,
+    gpe_block: *mut acpi_gpe_block_info,
+    context: *mut (),
+) -> u32 {
+    let c: *mut acpi_gpe_block_status_context = context
+        as *mut acpi_gpe_block_status_context;
+    let mut gpe_register_info: *mut acpi_gpe_register_info = core::ptr::null_mut();
+    let mut in_enable: u64 = 0;
+    let mut in_status: u64 = 0;
+    let mut status: u32 = 0;
+    let mut ret_mask: u8 = 0;
+    let mut i: u32 = 0;
+    // Examine each GPE Register within the block
+    i = 0;
+    while i < unsafe { (*gpe_block).register_count } {
+        gpe_register_info = unsafe {
+            (*gpe_block).register_info.wrapping_offset(i as isize)
+        };
+        status = acpi_hw_gpe_read(
+            core::ptr::addr_of_mut!(in_enable),
+            unsafe { core::ptr::addr_of_mut!((*gpe_register_info).enable_address) },
+        );
+        if ACPI_FAILURE!(status) == 0 {
+            status = acpi_hw_gpe_read(
+                core::ptr::addr_of_mut!(in_status),
+                unsafe { core::ptr::addr_of_mut!((*gpe_register_info).status_address) },
+            );
+            if ACPI_FAILURE!(status) == 0 {
+                ret_mask = (in_enable & in_status) as u8;
+                if ret_mask != 0
+                    && (unsafe { (*c).gpe_skip_register_info }) == gpe_register_info {
+                    ret_mask = ((ret_mask as i32)
+                        & !unsafe { (*c).gpe_skip_mask as i32 }) as u8;
+                }
+                unsafe {
+                    (*c).retval = (((*c).retval as i32) | (ret_mask as i32)) as u8;
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    AE_OK
 }
 
 // FUNCTION:    acpi_hw_disable_all_gpes
@@ -3462,11 +3608,15 @@ i = i.wrapping_add(1);
 // DESCRIPTION: Disable and clear all GPEs in all GPE blocks
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_disable_all_gpes() -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__34!();
-status = unsafe { acpi_ev_walk_gpe_list(Some(acpi_hw_disable_gpe_block), core::ptr::null_mut::<()>()) };
-return_ACPI_STATUS__110!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__112!();
+    status = unsafe {
+        acpi_ev_walk_gpe_list(
+            Some(acpi_hw_disable_gpe_block),
+            core::ptr::null_mut::<()>(),
+        )
+    };
+    return_ACPI_STATUS__165!(status);
 }
 
 // FUNCTION:    acpi_hw_enable_all_runtime_gpes
@@ -3478,11 +3628,15 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Enable all "runtime" GPEs, in all GPE blocks
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_enable_all_runtime_gpes() -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__210!();
-status = unsafe { acpi_ev_walk_gpe_list(Some(acpi_hw_enable_runtime_gpe_block), core::ptr::null_mut::<()>()) };
-return_ACPI_STATUS__151!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__61!();
+    status = unsafe {
+        acpi_ev_walk_gpe_list(
+            Some(acpi_hw_enable_runtime_gpe_block),
+            core::ptr::null_mut::<()>(),
+        )
+    };
+    return_ACPI_STATUS__1082!(status);
 }
 
 // FUNCTION:    acpi_hw_enable_all_wakeup_gpes
@@ -3494,11 +3648,15 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Enable all "wakeup" GPEs, in all GPE blocks
 #[unsafe(no_mangle)]
 extern "C" fn acpi_hw_enable_all_wakeup_gpes() -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__4!();
-status = unsafe { acpi_ev_walk_gpe_list(Some(acpi_hw_enable_wakeup_gpe_block), core::ptr::null_mut::<()>()) };
-return_ACPI_STATUS__917!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__163!();
+    status = unsafe {
+        acpi_ev_walk_gpe_list(
+            Some(acpi_hw_enable_wakeup_gpe_block),
+            core::ptr::null_mut::<()>(),
+        )
+    };
+    return_ACPI_STATUS__955!(status);
 }
 
 // FUNCTION:    acpi_hw_check_all_gpes
@@ -3512,22 +3670,33 @@ unsafe { core::mem::zeroed() }
 //              represented by the "skip" arguments, and return TRUE if the
 //              status bit is set for at least one of them of FALSE otherwise.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_hw_check_all_gpes(gpe_skip_device: *mut (), gpe_skip_number: u32) -> u8 {
-let mut context: acpi_gpe_block_status_context = {
-let mut __t0: acpi_gpe_block_status_context = unsafe { core::mem::zeroed() };
-__t0.gpe_skip_register_info = core::ptr::null_mut::<acpi_gpe_register_info>();
-__t0.retval = 0u8;
-__t0
-};
-let mut flags: u64 = 0;
-ACPI_FUNCTION_TRACE__49!();
-flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
-let gpe_event_info: *mut acpi_gpe_event_info = unsafe { acpi_ev_get_gpe_event_info(gpe_skip_device, gpe_skip_number) };
-if !gpe_event_info.is_null() {
-context.gpe_skip_register_info = unsafe { (*gpe_event_info).register_info };
-context.gpe_skip_mask = acpi_hw_get_gpe_register_bit(gpe_event_info) as u8;
-}
-unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
-unsafe { acpi_ev_walk_gpe_list(Some(acpi_hw_get_gpe_block_status), core::ptr::addr_of_mut!(context) as *mut ()) };
-((context.retval as i32) != 0) as u8
+extern "C" fn acpi_hw_check_all_gpes(
+    gpe_skip_device: *mut (),
+    gpe_skip_number: u32,
+) -> u8 {
+    let mut context: acpi_gpe_block_status_context = {
+        let mut __t0: acpi_gpe_block_status_context = unsafe { core::mem::zeroed() };
+        __t0.gpe_skip_register_info = core::ptr::null_mut::<acpi_gpe_register_info>();
+        __t0.retval = 0u8;
+        __t0
+    };
+    let mut gpe_event_info: *mut acpi_gpe_event_info = core::ptr::null_mut();
+    let mut flags: u64 = 0;
+    ACPI_FUNCTION_TRACE__146!();
+    flags = unsafe { acpi_os_acquire_lock(acpi_gbl_gpe_lock) };
+    gpe_event_info = unsafe {
+        acpi_ev_get_gpe_event_info(gpe_skip_device, gpe_skip_number)
+    };
+    if !::slate_support::opaque_is_null(gpe_event_info) {
+        context.gpe_skip_register_info = unsafe { (*gpe_event_info).register_info };
+        context.gpe_skip_mask = acpi_hw_get_gpe_register_bit(gpe_event_info) as u8;
+    }
+    unsafe { acpi_os_release_lock(acpi_gbl_gpe_lock, flags) };
+    unsafe {
+        acpi_ev_walk_gpe_list(
+            Some(acpi_hw_get_gpe_block_status),
+            core::ptr::addr_of_mut!(context) as *mut (),
+        )
+    };
+    ((context.retval as i32) != 0) as u8
 }

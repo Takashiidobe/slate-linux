@@ -2591,9 +2591,27 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const EFI_NOT_FOUND: u64 = 14 | 1u64 << 64i32 - 1i32;
+
+const EFI_SUCCESS: i32 = 0i32;
+
+const EFI_VARIABLE_NON_VOLATILE: i32 = 0x0000000000000001i32;
+
+macro_rules! __efi_nargs___2 {
+    () => {
+        6i32
+    };
+}
+
+macro_rules! __efi_nargs__2 {
+    () => {
+        __efi_nargs___2!()
+    };
+}
+
 unsafe extern "C" {
-    static mut efi_is64: bool;
-    static mut efi_system_table: *const __SlateRecord_efi_h_535;
+    static efi_is64: bool;
+    static mut efi_system_table: *const __SlateRecord_efi_h_518;
     fn __efi64_thunk(arg0: u32, ...) -> u64;
     fn efi_printk(arg0: *const i8, ...) -> i32;
     fn __compiletime_assert_726();
@@ -2608,11 +2626,11 @@ unsafe extern "C" {
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn ror64(word: u64, shift: u32) -> u64 {
-word >> (shift & 63) | word << (shift.wrapping_neg() & 63)
+    word >> (shift & 63) | word << (shift.wrapping_neg() & 63)
 }
 
 fn rol32(word: u32, shift: u32) -> u32 {
-word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
+    word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
 }
 
 // assign_bit - Assign value to a bit in memory
@@ -2621,16 +2639,15 @@ word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
 // @value: the value to assign
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_17 {
+struct __SlateRecord_uuid_h_15 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_91 {
+struct __SlateRecord_efi_h_85 {
     signature: u64,
     revision: u32,
     headersize: u32,
@@ -2638,10 +2655,9 @@ struct __SlateRecord_efi_h_91 {
     reserved: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_146 {
+struct __SlateRecord_efi_h_139 {
     r#type: u32,
     pad: u32,
     phys_addr: u64,
@@ -2650,20 +2666,18 @@ struct __SlateRecord_efi_h_146 {
     attribute: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_153 {
-    guid: __SlateRecord_uuid_h_17,
+struct __SlateRecord_efi_h_148 {
+    guid: __SlateRecord_uuid_h_15,
     headersize: u32,
     flags: u32,
     imagesize: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_243 {
+struct __SlateRecord_efi_h_231 {
     year: u16,
     month: u8,
     day: u8,
@@ -2677,20 +2691,18 @@ struct __SlateRecord_efi_h_243 {
     pad2: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_249 {
+struct __SlateRecord_efi_h_245 {
     resolution: u32,
     accuracy: u32,
     sets_to_zero: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_282 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_266 {
+    hdr: __SlateRecord_efi_h_85,
     get_time: u32,
     set_time: u32,
     get_wakeup_time: u32,
@@ -2707,40 +2719,37 @@ struct __SlateRecord_efi_h_282 {
     query_variable_info: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_337_2 {
-    hdr: __SlateRecord_efi_h_91,
-    get_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_243, *mut __SlateRecord_efi_h_249) -> u64>,
-    set_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_243) -> u64>,
-    get_wakeup_time: Option<unsafe extern "win64" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_wakeup_time: Option<unsafe extern "win64" fn(u8, *mut __SlateRecord_efi_h_243) -> u64>,
-    set_virtual_address_map: Option<unsafe extern "win64" fn(u64, u64, u32, *mut __SlateRecord_efi_h_146) -> u64>,
+struct __SlateRecord_efi_h_319 {
+    hdr: __SlateRecord_efi_h_85,
+    get_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_231, *mut __SlateRecord_efi_h_245) -> u64>,
+    set_time: Option<unsafe extern "win64" fn(*mut __SlateRecord_efi_h_231) -> u64>,
+    get_wakeup_time: Option<unsafe extern "win64" fn(*mut u8, *mut u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_wakeup_time: Option<unsafe extern "win64" fn(u8, *mut __SlateRecord_efi_h_231) -> u64>,
+    set_virtual_address_map: Option<unsafe extern "win64" fn(u64, u64, u32, *mut __SlateRecord_efi_h_139) -> u64>,
     convert_pointer: *mut (),
-    get_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_17, *mut u32, *mut u64, *mut ()) -> u64>,
-    get_next_variable: Option<unsafe extern "win64" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_17) -> u64>,
-    set_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_17, u32, u64, *mut ()) -> u64>,
+    get_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_15, *mut u32, *mut u64, *mut ()) -> u64>,
+    get_next_variable: Option<unsafe extern "win64" fn(*mut u64, *mut u16, *mut __SlateRecord_uuid_h_15) -> u64>,
+    set_variable: Option<unsafe extern "win64" fn(*mut u16, *mut __SlateRecord_uuid_h_15, u32, u64, *mut ()) -> u64>,
     get_next_high_mono_count: Option<unsafe extern "win64" fn(*mut u32) -> u64>,
     reset_system: Option<unsafe extern "win64" fn(i32, u64, u64, *mut u16)>,
-    update_capsule: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_153, u64, u64) -> u64>,
-    query_capsule_caps: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_153, u64, *mut u64, *mut i32) -> u64>,
+    update_capsule: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_148, u64, u64) -> u64>,
+    query_capsule_caps: Option<unsafe extern "win64" fn(*mut *mut __SlateRecord_efi_h_148, u64, *mut u64, *mut i32) -> u64>,
     query_variable_info: Option<unsafe extern "win64" fn(u32, *mut u64, *mut u64, *mut u64) -> u64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_efi_h_337 {
-    __slate_anon_0: __SlateRecord_efi_h_337_2,
-    mixed_mode: __SlateRecord_efi_h_282,
+union __SlateRecord_efi_h_318 {
+    __slate_anon_0: __SlateRecord_efi_h_319,
+    mixed_mode: __SlateRecord_efi_h_266,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_513 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_499 {
+    hdr: __SlateRecord_efi_h_85,
     fw_vendor: u32,
     fw_revision: u32,
     con_in_handle: u32,
@@ -2755,17 +2764,14 @@ struct __SlateRecord_efi_h_513 {
     tables: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_efi_h_535 {
-    __slate_anon_0: __SlateRecord_efi_h_535_2,
-    mixed_mode: __SlateRecord_efi_h_513,
+union __SlateRecord_efi_h_518 {
+    __slate_anon_0: __SlateRecord_efi_h_519,
+    mixed_mode: __SlateRecord_efi_h_499,
 }
 
-
 // Is the firmware 64-bit?
-// Variable Attributes
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct efi_generic_dev_path {
@@ -2774,11 +2780,10 @@ struct efi_generic_dev_path {
     length: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efi_h_535_2 {
-    hdr: __SlateRecord_efi_h_91,
+struct __SlateRecord_efi_h_519 {
+    hdr: __SlateRecord_efi_h_85,
     fw_vendor: u64,
     fw_revision: u32,
     con_in_handle: u64,
@@ -2787,45 +2792,105 @@ struct __SlateRecord_efi_h_535_2 {
     con_out: *mut efi_simple_text_output_protocol,
     stderr_handle: u64,
     stderr: u64,
-    runtime: *mut __SlateRecord_efi_h_337,
+    runtime: *mut __SlateRecord_efi_h_318,
     boottime: *mut efi_boot_services,
     nr_tables: u64,
     tables: u64,
 }
 
-
-fn efi_get_secureboot_mode(get_var: Option<unsafe extern "C" fn(*mut u16, *mut __SlateRecord_uuid_h_17, *mut u32, *mut u64, *mut ()) -> u64>) -> u32 {
-let mut __slate_compound_0: __SlateAlign4<__SlateRecord_uuid_h_17> = unsafe { core::mem::zeroed() };
-let mut __slate_compound_1: __SlateAlign4<__SlateRecord_uuid_h_17> = unsafe { core::mem::zeroed() };
-let mut secboot: u8 = 0;
-let mut setupmode: u8 = 0;
-let mut status: u64 = 0;
-let mut size: u64 = core::mem::size_of::<u8>() as u64;
-status = unsafe { get_var.unwrap()(core::ptr::addr_of_mut!(__slate_str172) as *mut u16, core::ptr::addr_of_mut!(*{
-__slate_compound_0.0 = __SlateRecord_uuid_h_17 { b: [97u8, 223u8, 228u8, 139u8, 202u8, 147u8, 210u8, 17u8, 170, 13, 0, 224, 152, 3, 43, 140] };
-core::ptr::addr_of_mut!(__slate_compound_0.0)
-}), core::ptr::null_mut::<u32>(), core::ptr::addr_of_mut!(size), core::ptr::addr_of_mut!(secboot) as *mut ()) };
-if status == 9223372036854775822u64 {
-return 2;
-}
-if status != 0 {
-return 1;
-}
-size = core::mem::size_of::<u8>() as u64;
-unsafe { get_var.unwrap()(core::ptr::addr_of_mut!(__slate_str174) as *mut u16, core::ptr::addr_of_mut!(*{
-__slate_compound_1.0 = __SlateRecord_uuid_h_17 { b: [97u8, 223u8, 228u8, 139u8, 202u8, 147u8, 210u8, 17u8, 170, 13, 0, 224, 152, 3, 43, 140] };
-core::ptr::addr_of_mut!(__slate_compound_1.0)
-}), core::ptr::null_mut::<u32>(), core::ptr::addr_of_mut!(size), core::ptr::addr_of_mut!(setupmode) as *mut ()) };
-if (secboot as i32) == 0 || (setupmode as i32) == 1 {
-return 2;
-}
-3
+fn efi_get_secureboot_mode(
+    get_var: Option<unsafe extern "C" fn(*mut u16, *mut __SlateRecord_uuid_h_15, *mut u32, *mut u64, *mut ()) -> u64>,
+) -> u32 {
+    let mut __slate_compound_0: __SlateAlign4<__SlateRecord_uuid_h_15> = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_1: __SlateAlign4<__SlateRecord_uuid_h_15> = unsafe {
+        core::mem::zeroed()
+    };
+    let mut secboot: u8 = 0;
+    let mut setupmode: u8 = 0;
+    let mut size: u64 = core::mem::size_of::<u8>() as u64;
+    let status: u64 = unsafe {
+        get_var
+            .unwrap()(
+            core::ptr::addr_of_mut!(__slate_str172) as *mut u16,
+            core::ptr::addr_of_mut!(*{
+                __slate_compound_0.0 = __SlateRecord_uuid_h_15 {
+                    b: [
+                        (0x8be4df61u32 & 0xffu32) as u8,
+                        (0x8be4df61u32 >> 8i32 & 0xff) as u8,
+                        (0x8be4df61u32 >> 16i32 & 0xff) as u8,
+                        (0x8be4df61u32 >> 24i32 & 0xff) as u8,
+                        (0x93cai32 & 0xffi32) as u8,
+                        (0x93cai32 >> 8i32 & 0xff) as u8,
+                        (0x11d2i32 & 0xffi32) as u8,
+                        (0x11d2i32 >> 8i32 & 0xff) as u8,
+                        170,
+                        0x0d,
+                        0x00,
+                        224,
+                        152,
+                        0x03,
+                        0x2b,
+                        140,
+                    ],
+                };
+                core::ptr::addr_of_mut!(__slate_compound_0.0)
+            }),
+            core::ptr::null_mut::<u32>(),
+            core::ptr::addr_of_mut!(size),
+            core::ptr::addr_of_mut!(secboot) as *mut (),
+        )
+    };
+    if status == EFI_NOT_FOUND {
+        return efi_secureboot_mode_disabled;
+    }
+    if status != (EFI_SUCCESS as u64) {
+        return efi_secureboot_mode_unknown;
+    }
+    size = core::mem::size_of::<u8>() as u64;
+    unsafe {
+        get_var
+            .unwrap()(
+            core::ptr::addr_of_mut!(__slate_str174) as *mut u16,
+            core::ptr::addr_of_mut!(*{
+                __slate_compound_1.0 = __SlateRecord_uuid_h_15 {
+                    b: [
+                        (0x8be4df61u32 & 0xffu32) as u8,
+                        (0x8be4df61u32 >> 8i32 & 0xff) as u8,
+                        (0x8be4df61u32 >> 16i32 & 0xff) as u8,
+                        (0x8be4df61u32 >> 24i32 & 0xff) as u8,
+                        (0x93cai32 & 0xffi32) as u8,
+                        (0x93cai32 >> 8i32 & 0xff) as u8,
+                        (0x11d2i32 & 0xffi32) as u8,
+                        (0x11d2i32 >> 8i32 & 0xff) as u8,
+                        170,
+                        0x0d,
+                        0x00,
+                        224,
+                        152,
+                        0x03,
+                        0x2b,
+                        140,
+                    ],
+                };
+                core::ptr::addr_of_mut!(__slate_compound_1.0)
+            }),
+            core::ptr::null_mut::<u32>(),
+            core::ptr::addr_of_mut!(size),
+            core::ptr::addr_of_mut!(setupmode) as *mut (),
+        )
+    };
+    if (secboot as i32) == 0 || (setupmode as i32) == 1 {
+        return efi_secureboot_mode_disabled;
+    }
+    efi_secureboot_mode_enabled
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_257 {
-    hdr: __SlateRecord_efi_h_91,
+    hdr: __SlateRecord_efi_h_85,
     raise_tpl: *mut (),
     restore_tpl: *mut (),
     allocate_pages: Option<unsafe extern "win64" fn(i32, i32, u64, *mut u64) -> u64>,
@@ -2842,12 +2907,12 @@ struct __SlateRecord_efistub_h_257 {
     install_protocol_interface: *mut (),
     reinstall_protocol_interface: *mut (),
     uninstall_protocol_interface: *mut (),
-    handle_protocol: Option<unsafe extern "win64" fn(*mut (), *mut __SlateRecord_uuid_h_17, *mut *mut ()) -> u64>,
+    handle_protocol: Option<unsafe extern "win64" fn(*mut (), *mut __SlateRecord_uuid_h_15, *mut *mut ()) -> u64>,
     __reserved: *mut (),
     register_protocol_notify: *mut (),
-    locate_handle: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_17, *mut (), *mut u64, *mut *mut ()) -> u64>,
-    locate_device_path: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut *mut efi_generic_dev_path, *mut *mut ()) -> u64>,
-    install_configuration_table: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut ()) -> u64>,
+    locate_handle: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_15, *mut (), *mut u64, *mut *mut ()) -> u64>,
+    locate_device_path: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut *mut efi_generic_dev_path, *mut *mut ()) -> u64>,
+    install_configuration_table: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut ()) -> u64>,
     load_image: Option<unsafe extern "win64" fn(bool, *mut (), *mut efi_generic_dev_path, *mut (), u64, *mut *mut ()) -> u64>,
     start_image: Option<unsafe extern "win64" fn(*mut (), *mut u64, *mut *mut u16) -> u64>,
     exit: Option<unsafe extern "win64" fn(*mut (), u64, u64, *mut u16) -> u64>,
@@ -2862,8 +2927,8 @@ struct __SlateRecord_efistub_h_257 {
     close_protocol: *mut (),
     open_protocol_information: *mut (),
     protocols_per_handle: *mut (),
-    locate_handle_buffer: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_17, *mut (), *mut u64, *mut *mut *mut ()) -> u64>,
-    locate_protocol: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_17, *mut (), *mut *mut ()) -> u64>,
+    locate_handle_buffer: Option<unsafe extern "win64" fn(i32, *mut __SlateRecord_uuid_h_15, *mut (), *mut u64, *mut *mut *mut ()) -> u64>,
+    locate_protocol: Option<unsafe extern "win64" fn(*mut __SlateRecord_uuid_h_15, *mut (), *mut *mut ()) -> u64>,
     install_multiple_protocol_interfaces: Option<unsafe extern "win64" fn(*mut *mut (), ...) -> u64>,
     uninstall_multiple_protocol_interfaces: Option<unsafe extern "win64" fn(*mut (), ...) -> u64>,
     calculate_crc32: *mut (),
@@ -2872,11 +2937,10 @@ struct __SlateRecord_efistub_h_257 {
     create_event_ex: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_333 {
-    hdr: __SlateRecord_efi_h_91,
+    hdr: __SlateRecord_efi_h_85,
     raise_tpl: u32,
     restore_tpl: u32,
     allocate_pages: u32,
@@ -2923,17 +2987,17 @@ struct __SlateRecord_efistub_h_333 {
     create_event_ex: u32,
 }
 
-
-static mut __slate_str172: [u16; 11] = [83, 101, 99, 117, 114, 101, 66, 111, 111, 116, 0];
+static mut __slate_str172: [u16; 11] = [
+    83, 101, 99, 117, 114, 101, 66, 111, 111, 116, 0,
+];
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_494 {
     reset: *mut (),
-    read_keystroke: Option<unsafe extern "win64" fn(*mut efi_simple_text_input_protocol, *mut __SlateRecord_efistub_h_491) -> u64>,
+    read_keystroke: Option<unsafe extern "win64" fn(*mut efi_simple_text_input_protocol, *mut __SlateRecord_efistub_h_488) -> u64>,
     wait_for_key: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2943,7 +3007,6 @@ struct __SlateRecord_efistub_h_500 {
     wait_for_key: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_efistub_h_510 {
@@ -2951,7 +3014,6 @@ struct __SlateRecord_efistub_h_510 {
     output_string: Option<unsafe extern "win64" fn(*mut efi_simple_text_output_protocol, *mut u16) -> u64>,
     test_string: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2961,33 +3023,36 @@ struct __SlateRecord_efistub_h_516 {
     test_string: u32,
 }
 
+const efi_secureboot_mode_unknown: u32 = 1;
+
+const efi_secureboot_mode_disabled: u32 = 2;
+
+const efi_secureboot_mode_enabled: u32 = 3;
 
 #[repr(C, align(4))]
 struct __SlateAlign4<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign4<T> {
-}
+unsafe impl<T> Sync for __SlateAlign4<T> {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 static mut __slate_str174: [u16; 10] = [83, 101, 116, 117, 112, 77, 111, 100, 101, 0];
 
 // must have space for 3 args on the stack
 fn efi_is_64bit() -> bool {
-unsafe { efi_is64 }
+    unsafe { efi_is64 }
 }
 
 fn efi_is_native() -> bool {
-efi_is_64bit()
+    efi_is_64bit()
 }
 
 fn __efi64_widen_efi_status(status: u64) -> u64 {
-// use rotate to move the value of bit #31 into position #63
-ror64(rol32(status as u32, 1u32) as u64, 1u32)
+    // use rotate to move the value of bit #31 into position #63
+    ror64(rol32(status as u32, 1u32) as u64, 1u32)
 }
 
 #[repr(C)]
@@ -2997,14 +3062,12 @@ union efi_boot_services {
     mixed_mode: __SlateRecord_efistub_h_333,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_efistub_h_491 {
+struct __SlateRecord_efistub_h_488 {
     scan_code: u16,
     unicode_char: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3013,7 +3076,6 @@ union efi_simple_text_input_protocol {
     mixed_mode: __SlateRecord_efistub_h_500,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union efi_simple_text_output_protocol {
@@ -3021,76 +3083,153 @@ union efi_simple_text_output_protocol {
     mixed_mode: __SlateRecord_efistub_h_516,
 }
 
-
 #[unsafe(no_mangle)]
 extern "C" fn efi_get_secureboot() -> u32 {
-let mut __pad: core::mem::MaybeUninit<__SlateAlign16<[u64; 3]>> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut [u64; 3] = core::ptr::addr_of_mut!(__pad) as *mut [u64; 3];
-let mut __v2: u64 = unsafe { core::mem::zeroed() };
-let mut moksbstate: u8 = unsafe { core::mem::zeroed() };
-let mut mode: u32 = unsafe { core::mem::zeroed() };
-let mut size: u64 = unsafe { core::mem::zeroed() };
-let mut attr: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-mode = efi_get_secureboot_mode(Some(get_var));
-if (mode as u32) == 1 {
-efi_printk(c"\x013ERROR: Could not determine UEFI Secure Boot status.\n".as_ptr());
-return 1;
-} else {
-if (mode as u32) != 3 {
-return mode;
-} else {
-// See if a user has put the shim into insecure mode. If so, and if the
-// variable doesn't have the non-volatile attribute set, we might as
-// well honor that.
-size = core::mem::size_of::<u8>() as u64;
-if efi_is_native() {
-__v2 = unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.runtime } else { ((*efi_system_table).mixed_mode.runtime as u64) as *mut __SlateRecord_efi_h_337 }).__slate_anon_0.get_variable }.unwrap()((core::ptr::addr_of!(shim_MokSBState_name.0) as *const u16) as *mut u16, core::ptr::addr_of!(shim_guid.0) as *mut __SlateRecord_uuid_h_17, core::ptr::addr_of_mut!(attr), core::ptr::addr_of_mut!(size), core::ptr::addr_of_mut!(moksbstate) as *mut ());
-} else {
-while false {
-}
-let __v1: u64 = __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.runtime } else { ((*efi_system_table).mixed_mode.runtime as u64) as *mut __SlateRecord_efi_h_337 }).mixed_mode.get_variable, (core::ptr::addr_of!(shim_MokSBState_name.0) as *const u16) as *mut u16, core::ptr::addr_of!(shim_guid.0) as *mut __SlateRecord_uuid_h_17, core::ptr::addr_of_mut!(attr), core::ptr::addr_of_mut!(size), core::ptr::addr_of_mut!(moksbstate), (*__slate_slot_0).as_mut_ptr() as *mut u64);
-__v2 = __efi64_widen_efi_status(__v1);
-}
-let status: u64 = __v2;
-// If it fails, we don't care why. Default to secure
-if status == 0 {
-if attr & 1 == 0 && (moksbstate as i32) == 1 {
-return 2;
-}
-}
-efi_printk(c"\x016UEFI Secure Boot is enabled.\n".as_ptr());
-return 3;
-}
-}
-}
+    let mut attr: u32 = 0;
+    let mut moksbstate: u8 = 0;
+    let mode: u32 = efi_get_secureboot_mode(Some(get_var));
+    if mode == efi_secureboot_mode_unknown {
+        unsafe {
+            efi_printk(
+                c"\x013ERROR: Could not determine UEFI Secure Boot status.\n".as_ptr(),
+            )
+        };
+        return efi_secureboot_mode_unknown;
+    }
+    if mode != efi_secureboot_mode_enabled {
+        return mode;
+    }
+    // See if a user has put the shim into insecure mode. If so, and if the
+    // variable doesn't have the non-volatile attribute set, we might as
+    // well honor that.
+    let mut size: u64 = core::mem::size_of::<u8>() as u64;
+    let __v0: u64 = if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.runtime
+                } else {
+                    ((*efi_system_table).mixed_mode.runtime as u64)
+                        as *mut __SlateRecord_efi_h_318
+                }).__slate_anon_0.get_variable
+                .unwrap()(
+                core::ptr::addr_of!(shim_MokSBState_name.0) as *mut u16,
+                core::ptr::addr_of!(shim_guid.0) as *mut __SlateRecord_uuid_h_15,
+                core::ptr::addr_of_mut!(attr),
+                core::ptr::addr_of_mut!(size),
+                core::ptr::addr_of_mut!(moksbstate) as *mut (),
+            )
+        }
+    } else {
+        let mut __v1: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs__2!() > 9 {
+            unsafe { __compiletime_assert_729() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.runtime
+                } else {
+                    ((*efi_system_table).mixed_mode.runtime as u64)
+                        as *mut __SlateRecord_efi_h_318
+                }).mixed_mode.get_variable,
+                core::ptr::addr_of!(shim_MokSBState_name.0) as *mut u16,
+                core::ptr::addr_of!(shim_guid.0) as *mut __SlateRecord_uuid_h_15,
+                core::ptr::addr_of_mut!(attr),
+                core::ptr::addr_of_mut!(size),
+                core::ptr::addr_of_mut!(moksbstate),
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v1)
+    };
+    let status: u64 = __v0;
+    // If it fails, we don't care why. Default to secure
+    if status == (EFI_SUCCESS as u64) {
+        if attr & (EFI_VARIABLE_NON_VOLATILE as u32) == 0 && (moksbstate as i32) == 1 {
+            return efi_secureboot_mode_disabled;
+        }
+    }
+    unsafe { efi_printk(c"\x016UEFI Secure Boot is enabled.\n".as_ptr()) };
+    efi_secureboot_mode_enabled
 }
 
 /// SHIM variables
-static shim_guid: __SlateAlign4<__SlateRecord_uuid_h_17> = __SlateAlign4(__SlateRecord_uuid_h_17 { b: [80u8, 171u8, 93u8, 96u8, 70u8, 224u8, 0u8, 67u8, 171u8, 182u8, 61u8, 216u8, 16u8, 221u8, 139u8, 35u8] });
+static shim_guid: __SlateAlign4<__SlateRecord_uuid_h_15> = __SlateAlign4(
+    __SlateRecord_uuid_h_15 {
+        b: [
+            (0x605dab50i32 & 0xffi32) as u8,
+            (0x605dab50i32 >> 8i32 & 0xffi32) as u8,
+            (0x605dab50i32 >> 16i32 & 0xffi32) as u8,
+            (0x605dab50i32 >> 24i32 & 0xffi32) as u8,
+            (0xe046i32 & 0xffi32) as u8,
+            (0xe046i32 >> 8i32 & 0xffi32) as u8,
+            (0x4300i32 & 0xffi32) as u8,
+            (0x4300i32 >> 8i32 & 0xffi32) as u8,
+            171u8,
+            182u8,
+            0x3du8,
+            216u8,
+            0x10u8,
+            221u8,
+            139u8,
+            0x23u8,
+        ],
+    },
+);
 
-static shim_MokSBState_name: __SlateAlign16<[u16; 13]> = __SlateAlign16([77u16, 111u16, 107u16, 83u16, 66u16, 83u16, 116u16, 97u16, 116u16, 101u16, 82u16, 84u16, 0u16]);
+static shim_MokSBState_name: __SlateAlign16<[u16; 13]> = __SlateAlign16(
+    [
+        77u16, 111u16, 107u16, 83u16, 66u16, 83u16, 116u16, 97u16, 116u16, 101u16, 82u16,
+        84u16, 0u16,
+    ],
+);
 
 #[unsafe(link_section = ".text.slate_distinct.secureboot.get_var")]
-extern "C" fn get_var(name: *mut u16, vendor: *mut __SlateRecord_uuid_h_17, attr: *mut u32, data_size: *mut u64, data: *mut ()) -> u64 {
-let __v0: u64 = if efi_is_native() {
-unsafe { unsafe { (*if efi_is_native() { (*efi_system_table).__slate_anon_0.runtime } else { ((*efi_system_table).mixed_mode.runtime as u64) as *mut __SlateRecord_efi_h_337 }).__slate_anon_0.get_variable }.unwrap()(name, vendor, attr, data_size, data) }
-} else {
-let mut __v1: u64;
-let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
-loop {
-if false {
-unsafe { __compiletime_assert_726() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { __efi64_thunk((*if efi_is_native() { (*efi_system_table).__slate_anon_0.runtime } else { ((*efi_system_table).mixed_mode.runtime as u64) as *mut __SlateRecord_efi_h_337 }).mixed_mode.get_variable, name, vendor, attr, data_size, data, __pad.0.as_mut_ptr() as *mut u64) };
-__efi64_widen_efi_status(__v1)
-};
-__v0
+extern "C" fn get_var(
+    name: *mut u16,
+    vendor: *mut __SlateRecord_uuid_h_15,
+    attr: *mut u32,
+    data_size: *mut u64,
+    data: *mut (),
+) -> u64 {
+    let __v0: u64 = if efi_is_native() {
+        unsafe {
+            (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.runtime
+                } else {
+                    ((*efi_system_table).mixed_mode.runtime as u64)
+                        as *mut __SlateRecord_efi_h_318
+                }).__slate_anon_0.get_variable
+                .unwrap()(name, vendor, attr, data_size, data)
+        }
+    } else {
+        let mut __v1: u64;
+        let mut __pad: __SlateAlign16<[u64; 3]> = __SlateAlign16([0u64; 3]);
+        if __efi_nargs__2!() > 9 {
+            unsafe { __compiletime_assert_726() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v1 = unsafe {
+            __efi64_thunk(
+                (*if efi_is_native() {
+                    (*efi_system_table).__slate_anon_0.runtime
+                } else {
+                    ((*efi_system_table).mixed_mode.runtime as u64)
+                        as *mut __SlateRecord_efi_h_318
+                }).mixed_mode.get_variable,
+                name,
+                vendor,
+                attr,
+                data_size,
+                data,
+                __pad.0.as_mut_ptr(),
+            )
+        };
+        __efi64_widen_efi_status(__v1)
+    };
+    __v0
 }
 
 // Determine whether we're in secure boot mode.

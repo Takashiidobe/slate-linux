@@ -2339,13 +2339,11 @@ struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits15U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits16U0,
 }
-
 
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
@@ -2377,14 +2375,12 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2394,7 +2390,6 @@ union __SlateRecord_ptrace_h_144 {
     fred_cs: fred_cs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_156 {
@@ -2402,7 +2397,6 @@ union __SlateRecord_ptrace_h_156 {
     ssx: u64,
     fred_ss: fred_ss,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2415,19 +2409,15 @@ struct x86_guest {
     enc_kexec_finish: Option<unsafe extern "C" fn()>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ghcb {
-}
-
+struct ghcb {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_legacy_devices {
     pnpbios: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2440,7 +2430,6 @@ struct x86_legacy_features {
     devices: x86_legacy_devices,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct x86_hyper_runtime {
@@ -2449,7 +2438,6 @@ struct x86_hyper_runtime {
     sev_es_hcall_finish: Option<unsafe extern "C" fn(*mut ghcb, *mut pt_regs) -> bool>,
     is_private_mmio: Option<unsafe extern "C" fn(u64) -> bool>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2473,7 +2461,6 @@ struct x86_platform_ops {
     guest: x86_guest,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct boot_e820_entry {
@@ -2481,7 +2468,6 @@ struct boot_e820_entry {
     size: u64,
     r#type: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2524,7 +2510,6 @@ struct screen_info {
     _reserved: [u8; 2],
 }
 
-
 // Monochrome Text Display
 // CGA Display
 // EGA/VGA in Monochrome Mode
@@ -2554,7 +2539,6 @@ struct apm_bios_info {
     dseg_len: u16,
 }
 
-
 // max number of signatures to store
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2579,7 +2563,6 @@ struct edd_device_params {
     checksum: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct edd_info {
@@ -2592,7 +2575,6 @@ struct edd_info {
     params: edd_device_params,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_edd_h_87 {
@@ -2604,7 +2586,6 @@ union __SlateRecord_edd_h_87 {
     unknown: __SlateRecord_edd_h_110,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_88 {
@@ -2612,7 +2593,6 @@ struct __SlateRecord_edd_h_88 {
     reserved1: u16,
     reserved2: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2624,13 +2604,11 @@ struct __SlateRecord_edd_h_93 {
     reserved: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_101 {
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2638,20 +2616,17 @@ struct __SlateRecord_edd_h_104 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_107 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_110 {
     reserved: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2668,7 +2643,6 @@ union __SlateRecord_edd_h_114 {
     unknown: __SlateRecord_edd_h_164,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_115 {
@@ -2678,7 +2652,6 @@ struct __SlateRecord_edd_h_115 {
     reserved3: u32,
     reserved4: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2691,7 +2664,6 @@ struct __SlateRecord_edd_h_122 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_130 {
@@ -2701,14 +2673,12 @@ struct __SlateRecord_edd_h_130 {
     reserved2: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_136 {
     serial_number: u64,
     reserved: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2717,14 +2687,12 @@ struct __SlateRecord_edd_h_140 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_144 {
     wwid: u64,
     lun: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2733,7 +2701,6 @@ struct __SlateRecord_edd_h_148 {
     reserved: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_152 {
@@ -2741,7 +2708,6 @@ struct __SlateRecord_edd_h_152 {
     reserved1: u32,
     reserved2: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2753,14 +2719,12 @@ struct __SlateRecord_edd_h_157 {
     reserved4: u64,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_edd_h_164 {
     reserved1: u64,
     reserved2: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2771,13 +2735,11 @@ struct ist_info {
     perf_level: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct edid_info {
     dummy: [u8; 128],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2823,14 +2785,12 @@ struct setup_header {
     kernel_info_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sys_desc_table {
     length: u16,
     table: [u8; 14],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2840,7 +2800,6 @@ struct olpc_ofw_header {
     cif_handler: u32,
     irq_desc_table: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2854,7 +2813,6 @@ struct efi_info {
     efi_systab_hi: u32,
     efi_memmap_hi: u32,
 }
-
 
 // This is the maximum number of entries in struct boot_params::e820_table
 // (the zeropage), which is part of the x86 boot protocol ABI:
@@ -2898,6 +2856,17 @@ struct boot_params {
     _pad9: [u8; 276],
 }
 
+const X86_LEGACY_I8042_PLATFORM_ABSENT: u32 = 0;
+
+const X86_LEGACY_I8042_EXPECTED_PRESENT: u32 = 2;
+
+const X86_SUBARCH_PC: u32 = 0;
+
+const X86_SUBARCH_XEN: u32 = 2;
+
+const X86_SUBARCH_INTEL_MID: u32 = 3;
+
+const X86_SUBARCH_CE4100: u32 = 4;
 
 mod __slate_bits {
     #[bitfields::bitfield(u64, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2947,56 +2916,41 @@ mod __slate_bits {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn x86_early_init_platform_quirks() {
-unsafe {
-x86_platform.legacy.i8042 = 2;
-}
-unsafe {
-x86_platform.legacy.rtc = 1;
-}
-unsafe {
-x86_platform.legacy.warm_reset = 1;
-}
-unsafe {
-x86_platform.legacy.reserve_bios_regions = 0;
-}
-unsafe {
-x86_platform.legacy.devices.pnpbios = 1;
-}
-match unsafe { boot_params.hdr.hardware_subarch } {
-0 => {
-unsafe {
-x86_platform.legacy.reserve_bios_regions = 1;
-}
-}
-2 => {
-unsafe {
-x86_platform.legacy.devices.pnpbios = 0;
-}
-unsafe {
-x86_platform.legacy.rtc = 0;
-}
-}
-3 | 4 => {
-unsafe {
-x86_platform.legacy.devices.pnpbios = 0;
-}
-unsafe {
-x86_platform.legacy.rtc = 0;
-}
-unsafe {
-x86_platform.legacy.i8042 = 0;
-}
-}
-_ => {
-}
-}
-if (unsafe { x86_platform.set_legacy_features }) != None {
-unsafe { unsafe { x86_platform.set_legacy_features }.unwrap()() };
-}
+    unsafe {
+        x86_platform.legacy.i8042 = X86_LEGACY_I8042_EXPECTED_PRESENT;
+        x86_platform.legacy.rtc = 1;
+        x86_platform.legacy.warm_reset = 1;
+        x86_platform.legacy.reserve_bios_regions = 0;
+        x86_platform.legacy.devices.pnpbios = 1;
+    }
+    match unsafe { boot_params.hdr.hardware_subarch } {
+        X86_SUBARCH_PC => {
+            unsafe {
+                x86_platform.legacy.reserve_bios_regions = 1;
+            }
+        }
+        X86_SUBARCH_XEN => {
+            unsafe {
+                x86_platform.legacy.devices.pnpbios = 0;
+                x86_platform.legacy.rtc = 0;
+            }
+        }
+        X86_SUBARCH_INTEL_MID | X86_SUBARCH_CE4100 => {
+            unsafe {
+                x86_platform.legacy.devices.pnpbios = 0;
+                x86_platform.legacy.rtc = 0;
+                x86_platform.legacy.i8042 = X86_LEGACY_I8042_PLATFORM_ABSENT;
+            }
+        }
+        _ => {}
+    }
+    if (unsafe { x86_platform.set_legacy_features }) != None {
+        unsafe { x86_platform.set_legacy_features.unwrap()() };
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn x86_pnpbios_disabled() -> bool {
-(unsafe { x86_platform.legacy.devices.pnpbios }) == 0
+    (unsafe { x86_platform.legacy.devices.pnpbios }) == 0
 }

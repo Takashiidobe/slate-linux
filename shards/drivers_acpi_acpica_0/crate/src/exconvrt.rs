@@ -1763,7 +1763,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// 2^64 = 18,446,744,073,709,551,616
 // Byte/Word/Dword/Zero/One/Ones
 // These are object types that do not map directly to the ACPI
 // object_type() operator. They are used for various internal purposes
@@ -1771,7 +1770,6 @@
 // specification), these internal types must move upwards. (There
 // is code that depends on these values being contiguous with the
 // external types above.)
-// Programmer exceptions
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1798,471 +1796,694 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ACPI_ASCII_ZERO: i32 = 0x30i32;
+
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
+
+const ACPI_EXPLICIT_CONVERT_HEX: i32 = 0x00000001i32;
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__22!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__52 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__46!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__24 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__48!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__59 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__66!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__67 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__76!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__68 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__91!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__284 {
-() => {
-unsafe { acpi_ut_trace(624u32, c"acpi_ex_convert_to_target_type".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__279 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                624u32,
+                c"acpi_ex_convert_to_target_type".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_HIDWORD {
-($integer64:expr) => {
-((($integer64) as u64) >> 32i32) as u32
-};
+    ($integer64:expr) => {
+        ((($integer64) as u64) >> 32i32) as u32
+    };
 }
+
+const ACPI_IMPLICIT_CONVERT_HEX: i32 = 0x00000002i32;
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_LODWORD {
-($integer64:expr) => {
-(($integer64) as u64) as u32
-};
+macro_rules! ACPI_LODWORD__2 {
+    ($integer64:expr) => {
+        ($integer64) as u32
+    };
 }
+
+const ACPI_MAX32_DECIMAL_DIGITS: i32 = 10i32;
+
+const ACPI_MAX64_DECIMAL_DIGITS: i32 = 20i32;
+
+const ACPI_MAX8_DECIMAL_DIGITS: i32 = 3i32;
+
+const ACPI_MAX_DECIMAL_DIGITS: i32 = 20i32;
 
 macro_rules! ACPI_MUL_2 {
-($a:expr) => {
-_ACPI_MUL!($a, 1i32)
-};
+    ($a:expr) => {
+        _ACPI_MUL!($a, 1i32)
+    };
 }
 
 macro_rules! ACPI_MUL_4 {
-($a:expr) => {
-_ACPI_MUL__2!($a, 2i32)
-};
+    ($a:expr) => {
+        _ACPI_MUL__2!($a, 2i32)
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__22 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(181u32, c"acpi_ex_convert_to_buffer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__46 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                49u32,
+                c"acpi_ex_convert_to_integer".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__48 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(396u32, c"acpi_ex_convert_to_string".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__66 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                181u32,
+                c"acpi_ex_convert_to_buffer".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__76 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(49u32, c"acpi_ex_convert_to_integer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__91 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                396u32,
+                c"acpi_ex_convert_to_string".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__12 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(735i32 as $type, c"acpi_ex_convert_to_target_type".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__20 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(199i32 as $type, c"acpi_ex_convert_to_buffer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__169 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    735u32,
+                    c"acpi_ex_convert_to_target_type".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__139 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(242i32 as $type, c"acpi_ex_convert_to_buffer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__188 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(598i32 as $type, c"acpi_ex_convert_to_string".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__196 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    147u32,
+                    c"acpi_ex_convert_to_integer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__323 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(157i32 as $type, c"acpi_ex_convert_to_integer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__386 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(147i32 as $type, c"acpi_ex_convert_to_integer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__312 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    57u32,
+                    c"acpi_ex_convert_to_integer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__393 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(594i32 as $type, c"acpi_ex_convert_to_string".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__474 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(446i32 as $type, c"acpi_ex_convert_to_string".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__322 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    113u32,
+                    c"acpi_ex_convert_to_integer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__534 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(554i32 as $type, c"acpi_ex_convert_to_string".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__540 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(57i32 as $type, c"acpi_ex_convert_to_integer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__331 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    157u32,
+                    c"acpi_ex_convert_to_integer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__656 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(235i32 as $type, c"acpi_ex_convert_to_buffer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__660 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(189i32 as $type, c"acpi_ex_convert_to_buffer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__363 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    594u32,
+                    c"acpi_ex_convert_to_string".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__711 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(70i32 as $type, c"acpi_ex_convert_to_integer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__714 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(539i32 as $type, c"acpi_ex_convert_to_string".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__376 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    70u32,
+                    c"acpi_ex_convert_to_integer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__858 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(113i32 as $type, c"acpi_ex_convert_to_integer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__884 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(223i32 as $type, c"acpi_ex_convert_to_buffer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__437 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    223u32,
+                    c"acpi_ex_convert_to_buffer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1032 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(404i32 as $type, c"acpi_ex_convert_to_string".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__470 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    235u32,
+                    c"acpi_ex_convert_to_buffer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__496 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    404u32,
+                    c"acpi_ex_convert_to_string".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__632 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    199u32,
+                    c"acpi_ex_convert_to_buffer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__725 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    598u32,
+                    c"acpi_ex_convert_to_string".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__742 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    242u32,
+                    c"acpi_ex_convert_to_buffer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__803 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    446u32,
+                    c"acpi_ex_convert_to_string".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1025 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    554u32,
+                    c"acpi_ex_convert_to_string".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1031 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    189u32,
+                    c"acpi_ex_convert_to_buffer".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1062 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    539u32,
+                    c"acpi_ex_convert_to_string".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! AE_AML_BUFFER_LIMIT {
+    () => {
+        EXCEP_AML!(0x000ai32)
+    };
+}
+
+macro_rules! AE_AML_INTERNAL {
+    () => {
+        EXCEP_AML!(0x000fi32)
+    };
+}
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! AE_TYPE {
+    () => {
+        EXCEP_ENV!(0x0008i32)
+    };
+}
+
+const AOPOBJ_DATA_VALID: i32 = 0x04i32;
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 macro_rules! GET_CURRENT_ARG_TYPE {
-($list:expr) => {
-($list) & 31
-};
+    ($list:expr) => {
+        ($list) & (0x1fi32 as u32)
+    };
 }
 
 macro_rules! _ACPI_MUL {
-($value:expr, $power_of2:expr) => {
-((($value) as i32) << $power_of2) as u32
-};
+    ($value:expr, $power_of2:expr) => {
+        ((($value) as i32) << $power_of2) as u32
+    };
 }
 
 macro_rules! _ACPI_MUL__2 {
-($value:expr, $power_of2:expr) => {
-($value) << $power_of2
-};
-}
-
-macro_rules! return_ACPI_STATUS__183 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__711!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__395 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__139!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__422 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__386!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__430 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__393!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__439 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__858!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__461 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__188!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__467 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__12!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__519 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__656!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__576 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__660!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__905 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1032!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__11 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__20!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__943 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__323!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__981 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__884!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__1021 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__540!(u32, $status);
-}
-};
+    ($value:expr, $power_of2:expr) => {
+        ($value) << $power_of2
+    };
 }
 
 macro_rules! return_ACPI_STATUS__13 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__474!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__1037 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__714!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__322!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1045 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__534!(u32, $status);
+macro_rules! return_ACPI_STATUS__46 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__496!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__182 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__437!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__254 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__363!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__315 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__196!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__492 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1025!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__589 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__376!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__621 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__312!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__731 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__169!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__739 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__725!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__762 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__331!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__849 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__803!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__932 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1062!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__988 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1031!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1021 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__470!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1050 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__742!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1086 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__632!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2271,7 +2492,15 @@ unsafe extern "C" {
     static mut acpi_gbl_integer_byte_width: u8;
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_explicit_strtoul64(arg0: *mut u8) -> u64;
     fn acpi_ut_implicit_strtoul64(arg0: *mut u8) -> u64;
     fn acpi_ut_get_type_name(arg0: u32) -> *const u8;
@@ -2279,8 +2508,20 @@ unsafe extern "C" {
     fn acpi_ut_hex_to_ascii_char(arg0: u64, arg1: u32) -> u8;
     fn acpi_ut_track_stack_ptr();
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_trace_ptr(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const ());
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_trace_ptr(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const (),
+    );
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_create_integer_object(arg0: u64) -> *mut acpi_operand_object;
     fn acpi_ut_create_buffer_object(arg0: u64) -> *mut acpi_operand_object;
     fn acpi_ut_create_string_object(arg0: u64) -> *mut acpi_operand_object;
@@ -2294,7 +2535,6 @@ union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2310,7 +2550,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -2321,14 +2560,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2337,7 +2574,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2350,14 +2586,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2370,7 +2604,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2389,7 +2622,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2398,7 +2630,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2411,7 +2642,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2422,7 +2652,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2440,7 +2669,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2456,7 +2684,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2467,7 +2694,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2484,7 +2710,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2499,7 +2724,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2511,14 +2735,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2534,7 +2756,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2549,7 +2770,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2562,7 +2782,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2573,7 +2792,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2614,7 +2832,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2636,7 +2853,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2682,7 +2898,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2690,7 +2905,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2707,12 +2921,10 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
 // For object deletion management
-// Object is initialized and data is valid
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_common {
@@ -2722,7 +2934,6 @@ struct acpi_object_common {
     reference_count: u16,
     flags: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2735,7 +2946,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2753,7 +2963,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2768,7 +2977,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2785,7 +2993,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2796,7 +3003,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2817,7 +3023,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2834,7 +3039,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2856,7 +3060,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2872,7 +3075,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -2886,14 +3088,12 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2908,7 +3108,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2925,7 +3124,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2937,7 +3135,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2971,7 +3168,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2996,7 +3192,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -3017,7 +3212,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3040,7 +3234,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -3062,7 +3255,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -3077,7 +3269,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3098,7 +3289,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -3118,7 +3308,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -3134,7 +3323,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -3147,7 +3335,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -3158,7 +3345,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3190,7 +3376,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3249,8 +3434,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 9] = [101, 120, 99, 111, 110, 118, 114, 116, 0];
+static _acpi_module_name: [u8; 9] = *b"exconvrt\0";
 
 // FUNCTION:    acpi_ex_convert_to_integer
 //
@@ -3263,98 +3447,106 @@ static _acpi_module_name: [u8; 9] = [101, 120, 99, 111, 110, 118, 114, 116, 0];
 //
 // DESCRIPTION: Convert an ACPI Object to an integer.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_convert_to_integer(obj_desc: *mut acpi_operand_object, result_desc: *mut *mut acpi_operand_object, implicit_conversion: u32) -> u32 {
-let mut pointer: *mut u8 = unsafe { core::mem::zeroed() };
-// Convert the buffer/string to an integer. Note that both buffers and
-// strings are treated as raw data - we don't convert ascii to hex for
-// strings.
-//
-// There are two terminating conditions for the loop:
-// 1) The size of an integer has been reached, or
-// 2) The end of the buffer or string has been reached
-let mut result: u64 = 0;
-let mut count: u32 = 0;
-ACPI_FUNCTION_TRACE_PTR__67!(obj_desc);
-// No conversion necessary
-// Note: Takes advantage of common buffer/string fields
-match (unsafe { (*obj_desc).common.r#type }) as i32 {
-1 => {
-unsafe {
-*result_desc = obj_desc;
-}
-// No conversion necessary
-return_ACPI_STATUS__1021!(0u32);
-pointer = unsafe { (*obj_desc).buffer.pointer }; // Note: Takes advantage of common buffer/string fields
-count = unsafe { (*obj_desc).buffer.length };
-}
-2 | 3 => {
-pointer = unsafe { (*obj_desc).buffer.pointer }; // Note: Takes advantage of common buffer/string fields
-count = unsafe { (*obj_desc).buffer.length };
-}
-_ => {
-return_ACPI_STATUS__183!(EXCEP_ENV!(8i32));
-}
-}
-// String conversion is different than Buffer conversion
-'__slate_break_3: {
-match (unsafe { (*obj_desc).common.r#type }) as i32 {
-2 => {
-if implicit_conversion != 0 {
-result = unsafe { acpi_ut_implicit_strtoul64(ACPI_CAST_PTR!(u8, pointer)) };
-} else {
-result = unsafe { acpi_ut_explicit_strtoul64(ACPI_CAST_PTR!(u8, pointer)) };
-}
-// Convert string to an integer - for most cases, the string must be
-// hexadecimal as per the ACPI specification. The only exception (as
-// of ACPI 3.0) is that the to_integer() operator allows both decimal
-// and hexadecimal strings (hex prefixed with "0x").
-//
-// Explicit conversion is used only by to_integer.
-// All other string-to-integer conversions are implicit conversions.
-}
-3 => {
-if count == 0 {
-return_ACPI_STATUS__439!(EXCEP_AML!(10i32));
-}
-// Check for zero-length buffer
-// Transfer no more than an integer's worth of data
-if count > (((unsafe { acpi_gbl_integer_byte_width }) as i32) as u32) {
-count = (unsafe { acpi_gbl_integer_byte_width }) as u32;
-}
-// Convert buffer to an integer - we simply grab enough raw data
-// from the buffer to fill an integer
-for i in 0..count {
-// Get next byte and shift it into the Result.
-// Little endian is used, meaning that the first byte of the buffer
-// is the LSB of the integer
-result |= ((unsafe { *pointer.wrapping_offset(i as isize) }) as u64) << i.wrapping_mul(8);
-}
-}
-_ => {
-break '__slate_break_3; // No other types can get here
-}
-}
-}
-// Create a new integer
-let return_desc: *mut acpi_operand_object = unsafe { acpi_ut_create_integer_object(result) };
-if return_desc.is_null() {
-return_ACPI_STATUS__422!(EXCEP_ENV!(4i32));
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(512u32, 128i32) {
-unsafe { acpi_debug_print(512u32, 150u32, c"acpi_ex_convert_to_integer".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"Converted value: %8.8X%8.8X\n".as_ptr() as *const u8, ACPI_HIDWORD!(result), ACPI_LODWORD!(result)) };
-}
-if true {
-break;
-}
-}
-// Save the Result
-unsafe { acpi_ex_truncate_for32bit_table(return_desc) };
-unsafe {
-*result_desc = return_desc;
-}
-return_ACPI_STATUS__943!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_convert_to_integer(
+    obj_desc: *mut acpi_operand_object,
+    result_desc: *mut *mut acpi_operand_object,
+    implicit_conversion: u32,
+) -> u32 {
+    let mut return_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut pointer: *mut u8 = core::ptr::null_mut();
+    let mut result: u64 = 0;
+    let mut count: u32 = 0;
+    ACPI_FUNCTION_TRACE_PTR__52!(obj_desc);
+    match unsafe { (*obj_desc).common.r#type as i32 } {
+        0x01 => {
+            unsafe {
+                *result_desc = obj_desc;
+            } // No conversion necessary
+            return_ACPI_STATUS__621!(AE_OK);
+        }
+        0x02 | 0x03 => {
+            pointer = unsafe {
+                (*obj_desc).buffer.pointer
+            }; // Note: Takes advantage of common buffer/string fields
+            count = unsafe { (*obj_desc).buffer.length };
+        }
+        _ => {
+            return_ACPI_STATUS__589!(AE_TYPE!());
+        }
+    }
+    // Convert the buffer/string to an integer. Note that both buffers and
+    // strings are treated as raw data - we don't convert ascii to hex for
+    // strings.
+    //
+    // There are two terminating conditions for the loop:
+    // 1) The size of an integer has been reached, or
+    // 2) The end of the buffer or string has been reached
+    result = 0;
+    // String conversion is different than Buffer conversion
+    '__slate_break_1: {
+        match unsafe { (*obj_desc).common.r#type as i32 } {
+            0x02 => {
+                if implicit_conversion != 0 {
+                    result = unsafe {
+                        acpi_ut_implicit_strtoul64(ACPI_CAST_PTR!(u8, pointer))
+                    };
+                } else {
+                    result = unsafe {
+                        acpi_ut_explicit_strtoul64(ACPI_CAST_PTR!(u8, pointer))
+                    };
+                }
+                // Convert string to an integer - for most cases, the string must be
+                // hexadecimal as per the ACPI specification. The only exception (as
+                // of ACPI 3.0) is that the to_integer() operator allows both decimal
+                // and hexadecimal strings (hex prefixed with "0x").
+                //
+                // Explicit conversion is used only by to_integer.
+                // All other string-to-integer conversions are implicit conversions.
+            }
+            0x03 => {
+                if count == 0 {
+                    return_ACPI_STATUS__13!(AE_AML_BUFFER_LIMIT!());
+                } // Check for zero-length buffer
+                // Transfer no more than an integer's worth of data
+                if count > unsafe { acpi_gbl_integer_byte_width as u32 } {
+                    count = unsafe { acpi_gbl_integer_byte_width as u32 };
+                }
+                // Convert buffer to an integer - we simply grab enough raw data
+                // from the buffer to fill an integer
+                for i in 0..count {
+                    // Get next byte and shift it into the Result.
+                    // Little endian is used, meaning that the first byte of the buffer
+                    // is the LSB of the integer
+                    result |= (unsafe { *pointer.wrapping_offset(i as isize) as u64 })
+                        << i.wrapping_mul(8);
+                }
+            }
+            _ => {
+                break '__slate_break_1; // No other types can get here
+            }
+        }
+    }
+    // Create a new integer
+    return_desc = unsafe { acpi_ut_create_integer_object(result) };
+    if ::slate_support::opaque_is_null(return_desc) {
+        return_ACPI_STATUS__315!(AE_NO_MEMORY!());
+    }
+    ACPI_DEBUG_PRINT__2!(
+        0x00000200i32 as u32,
+        0x00000080i32,
+        150i32,
+        c"acpi_ex_convert_to_integer".as_ptr() as *mut u8,
+        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+        c"Converted value: %8.8X%8.8X\n".as_ptr() as *mut u8,
+        ACPI_HIDWORD!(result),
+        ACPI_LODWORD__2!(result)
+    );
+    // Save the Result
+    unsafe { acpi_ex_truncate_for32bit_table(return_desc) };
+    unsafe {
+        *result_desc = return_desc;
+    }
+    return_ACPI_STATUS__762!(AE_OK);
 }
 
 // FUNCTION:    acpi_ex_convert_to_buffer
@@ -3367,79 +3559,76 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Convert an ACPI Object to a Buffer
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_convert_to_buffer(obj_desc: *mut acpi_operand_object, result_desc: *mut *mut acpi_operand_object) -> u32 {
-let mut return_desc: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut new_buf: *mut u8 = unsafe { core::mem::zeroed() };
-ACPI_FUNCTION_TRACE_PTR!(obj_desc);
-// No conversion necessary
-// Create a new Buffer object.
-// Need enough space for one integer
-// Copy the integer to the buffer, LSB first
-// Create a new Buffer object
-// Size will be the string length
-//
-// NOTE: Add one to the string length to include the null terminator.
-// The ACPI spec is unclear on this subject, but there is existing
-// ASL/AML code that depends on the null being transferred to the new
-// buffer.
-// Copy the string to the buffer
-match (unsafe { (*obj_desc).common.r#type }) as i32 {
-3 => {
-unsafe {
-*result_desc = obj_desc;
-}
-// No conversion necessary
-return_ACPI_STATUS__576!(0u32);
-return_desc = unsafe { acpi_ut_create_buffer_object(acpi_gbl_integer_byte_width as u64) };
-// Create a new Buffer object.
-// Need enough space for one integer
-if return_desc.is_null() {
-return_ACPI_STATUS__11!(EXCEP_ENV!(4i32));
-}
-// Copy the integer to the buffer, LSB first
-new_buf = unsafe { (*return_desc).buffer.pointer };
-unsafe { memcpy(new_buf as *mut (), core::ptr::addr_of_mut!((*obj_desc).integer.value) as *const (), acpi_gbl_integer_byte_width as u64) };
-}
-1 => {
-return_desc = unsafe { acpi_ut_create_buffer_object(acpi_gbl_integer_byte_width as u64) };
-// Create a new Buffer object.
-// Need enough space for one integer
-if return_desc.is_null() {
-return_ACPI_STATUS__11!(EXCEP_ENV!(4i32));
-}
-// Copy the integer to the buffer, LSB first
-new_buf = unsafe { (*return_desc).buffer.pointer };
-unsafe { memcpy(new_buf as *mut (), core::ptr::addr_of_mut!((*obj_desc).integer.value) as *const (), acpi_gbl_integer_byte_width as u64) };
-}
-2 => {
-return_desc = unsafe { acpi_ut_create_buffer_object(((*obj_desc).string.length as u64).wrapping_add(1)) };
-// Create a new Buffer object
-// Size will be the string length
-//
-// NOTE: Add one to the string length to include the null terminator.
-// The ACPI spec is unclear on this subject, but there is existing
-// ASL/AML code that depends on the null being transferred to the new
-// buffer.
-if return_desc.is_null() {
-return_ACPI_STATUS__981!(EXCEP_ENV!(4i32));
-}
-// Copy the string to the buffer
-new_buf = unsafe { (*return_desc).buffer.pointer };
-unsafe { memcpy(new_buf as *mut (), (*obj_desc).string.pointer as *const (), (*obj_desc).string.length as u64) };
-}
-_ => {
-return_ACPI_STATUS__519!(EXCEP_ENV!(8i32));
-}
-}
-// Mark buffer initialized
-unsafe {
-(*return_desc).common.flags = (((*return_desc).common.flags as i32) | 4) as u8;
-}
-unsafe {
-*result_desc = return_desc;
-}
-return_ACPI_STATUS__395!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_convert_to_buffer(
+    obj_desc: *mut acpi_operand_object,
+    result_desc: *mut *mut acpi_operand_object,
+) -> u32 {
+    let mut return_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut new_buf: *mut u8 = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE_PTR__59!(obj_desc);
+    match unsafe { (*obj_desc).common.r#type as i32 } {
+        0x03 => {
+            unsafe {
+                *result_desc = obj_desc;
+            } // No conversion necessary
+            return_ACPI_STATUS__988!(AE_OK);
+        }
+        0x01 => {
+            return_desc = unsafe {
+                acpi_ut_create_buffer_object(acpi_gbl_integer_byte_width as u64)
+            };
+            // Create a new Buffer object.
+            // Need enough space for one integer
+            if ::slate_support::opaque_is_null(return_desc) {
+                return_ACPI_STATUS__1086!(AE_NO_MEMORY!());
+            }
+            // Copy the integer to the buffer, LSB first
+            new_buf = unsafe { (*return_desc).buffer.pointer };
+            unsafe {
+                memcpy(
+                    new_buf as *mut (),
+                    core::ptr::addr_of_mut!((*obj_desc).integer.value) as *const (),
+                    acpi_gbl_integer_byte_width as u64,
+                )
+            };
+        }
+        0x02 => {
+            return_desc = unsafe {
+                acpi_ut_create_buffer_object(
+                    ((*obj_desc).string.length as u64).wrapping_add(1),
+                )
+            };
+            // Create a new Buffer object
+            // Size will be the string length
+            //
+            // NOTE: Add one to the string length to include the null terminator.
+            // The ACPI spec is unclear on this subject, but there is existing
+            // ASL/AML code that depends on the null being transferred to the new
+            // buffer.
+            if ::slate_support::opaque_is_null(return_desc) {
+                return_ACPI_STATUS__182!(AE_NO_MEMORY!());
+            }
+            // Copy the string to the buffer
+            new_buf = unsafe { (*return_desc).buffer.pointer };
+            unsafe {
+                memcpy(
+                    (new_buf as *mut u8) as *mut (),
+                    (*obj_desc).string.pointer as *const (),
+                    (*obj_desc).string.length as u64,
+                )
+            };
+        }
+        _ => {
+            return_ACPI_STATUS__1021!(AE_TYPE!());
+        }
+    }
+    // Mark buffer initialized
+    unsafe {
+        (*return_desc).common.flags = (((*return_desc).common.flags as i32)
+            | AOPOBJ_DATA_VALID) as u8;
+        *result_desc = return_desc;
+    }
+    return_ACPI_STATUS__1050!(AE_OK);
 }
 
 // FUNCTION:    acpi_ex_convert_to_ascii
@@ -3454,91 +3643,107 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Convert an ACPI Integer to a hex or decimal string
 /// Local prototypes
-fn acpi_ex_convert_to_ascii(integer: u64, base: u16, string: *mut u8, data_width: u8, leading_zeros: u8) -> u32 {
-let mut digit: u64 = 0;
-let mut i: u32 = 0;
-let mut j: u32 = 0;
-let mut k: u32 = 0;
-let mut hex_length: u32 = 0;
-let mut decimal_length: u32 = 0;
-let mut remainder: u32 = 0;
-let mut supress_zeros: u8 = (leading_zeros == 0) as u8;
-let mut hex_char: u8 = 0;
-ACPI_FUNCTION_ENTRY!();
-match base as i32 {
-10 => {
-match data_width as i32 {
-1 => {
-decimal_length = 3;
-}
-4 => {
-decimal_length = 10;
-}
-_ => {
-decimal_length = 20;
-}
-}
-// Setup max length for the decimal number
-remainder = 0;
-i = decimal_length;
-while i > 0 {
-// Divide by nth factor of 10
-digit = integer;
-j = 0;
-while j < i {
-unsafe { acpi_ut_short_divide(digit, 10u32, core::ptr::addr_of_mut!(digit), core::ptr::addr_of_mut!(remainder)) };
-j = j.wrapping_add(1);
-}
-// Handle leading zeros
-if remainder != 0 {
-supress_zeros = false as u8;
-}
-if supress_zeros == 0 {
-unsafe {
-*string.wrapping_offset(k as isize) = 48u32.wrapping_add(remainder) as u8;
-}
-k = k.wrapping_add(1);
-}
-i = i.wrapping_sub(1);
-}
-}
-16 => {
-hex_length = (data_width as i32).wrapping_mul(2) as u32; // hex_length: 2 ascii hex chars per data byte
-i = 0;
-j = hex_length.wrapping_sub(1);
-while i < hex_length {
-// Get one hex digit, most significant digits first
-hex_char = unsafe { acpi_ut_hex_to_ascii_char(integer, ACPI_MUL_4!(j)) };
-// Supress leading zeros until the first non-zero character
-if !((hex_char as i32) == 48 && supress_zeros != 0) {
-supress_zeros = false as u8;
-unsafe {
-*string.wrapping_offset(k as isize) = hex_char;
-}
-k = k.wrapping_add(1);
-}
-i = i.wrapping_add(1);
-j = j.wrapping_sub(1);
-}
-}
-_ => {
-return 0;
-}
-}
-// Since leading zeros are suppressed, we must check for the case where
-// the integer equals 0
-//
-// Finally, null terminate the string and return the length
-if k == 0 {
-unsafe {
-*string.wrapping_offset(0 as isize) = 48;
-}
-k = 1;
-}
-unsafe {
-*string.wrapping_offset(k as isize) = 0;
-}
-k
+fn acpi_ex_convert_to_ascii(
+    integer: u64,
+    base: u16,
+    string: *mut u8,
+    data_width: u8,
+    leading_zeros: u8,
+) -> u32 {
+    let mut digit: u64 = 0;
+    let mut i: u32 = 0;
+    let mut j: u32 = 0;
+    let mut k: u32 = 0;
+    let mut hex_length: u32 = 0;
+    let mut decimal_length: u32 = 0;
+    let mut remainder: u32 = 0;
+    let mut supress_zeros: bool = leading_zeros == 0;
+    let mut hex_char: u8 = 0;
+    ACPI_FUNCTION_ENTRY!();
+    match base as i32 {
+        10 => {
+            match data_width as i32 {
+                1 => {
+                    decimal_length = ACPI_MAX8_DECIMAL_DIGITS as u32;
+                }
+                4 => {
+                    decimal_length = ACPI_MAX32_DECIMAL_DIGITS as u32;
+                }
+                _ => {
+                    decimal_length = ACPI_MAX64_DECIMAL_DIGITS as u32;
+                }
+            } // Setup max length for the decimal number
+            remainder = 0;
+            i = decimal_length;
+            while i > 0 {
+                // Divide by nth factor of 10
+                digit = integer;
+                j = 0;
+                while j < i {
+                    unsafe {
+                        acpi_ut_short_divide(
+                            digit,
+                            10u32,
+                            core::ptr::addr_of_mut!(digit),
+                            core::ptr::addr_of_mut!(remainder),
+                        )
+                    };
+                    j = j.wrapping_add(1);
+                }
+                // Handle leading zeros
+                if remainder != 0 {
+                    supress_zeros = false;
+                }
+                if !supress_zeros {
+                    unsafe {
+                        *string.wrapping_offset(k as isize) = (ACPI_ASCII_ZERO as u32)
+                            .wrapping_add(remainder) as u8;
+                    }
+                    k = k.wrapping_add(1);
+                }
+                i = i.wrapping_sub(1);
+            }
+        }
+        16 => {
+            hex_length = (data_width as i32).wrapping_mul(2)
+                as u32; // hex_length: 2 ascii hex chars per data byte
+            i = 0;
+            j = hex_length.wrapping_sub(1);
+            while i < hex_length {
+                // Get one hex digit, most significant digits first
+                hex_char = unsafe {
+                    acpi_ut_hex_to_ascii_char(integer, ACPI_MUL_4!(j)) as u8
+                };
+                // Supress leading zeros until the first non-zero character
+                if !((hex_char as i32) == ACPI_ASCII_ZERO && supress_zeros) {
+                    supress_zeros = false;
+                    unsafe {
+                        *string.wrapping_offset(k as isize) = hex_char;
+                    }
+                    k = k.wrapping_add(1);
+                }
+                i = i.wrapping_add(1);
+                j = j.wrapping_sub(1);
+            }
+        }
+        _ => {
+            return 0;
+        }
+    }
+    // Since leading zeros are suppressed, we must check for the case where
+    // the integer equals 0
+    //
+    // Finally, null terminate the string and return the length
+    if k == 0 {
+        unsafe {
+            *string.wrapping_offset(0 as isize) = ACPI_ASCII_ZERO as u8;
+        }
+        k = 1;
+    }
+    unsafe {
+        *string.wrapping_offset(k as isize) = 0;
+    }
+    k
 }
 
 // FUNCTION:    acpi_ex_convert_to_string
@@ -3553,297 +3758,221 @@ k
 // DESCRIPTION: Convert an ACPI Object to a string. Supports both implicit
 //              and explicit conversions and related rules.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_convert_to_string(obj_desc: *mut acpi_operand_object, result_desc: *mut *mut acpi_operand_object, r#type: u32) -> u32 {
-let mut return_desc: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut new_buf: *mut u8 = unsafe { core::mem::zeroed() };
-let mut i: u32 = 0;
-let mut string_length: u32 = 0;
-let mut base: u16 = 16;
-let mut separator: u8 = 44;
-let mut leading_zeros: u8 = 0;
-ACPI_FUNCTION_TRACE_PTR__24!(obj_desc);
-// No conversion necessary
-// From to_decimal_string, integer source.
-//
-// Make room for the maximum decimal number size
-// From to_hex_string.
-//
-// Supress leading zeros and append "0x"
-// Two hex string characters for each integer byte
-// Create a new String
-// Need enough space for one ASCII integer (plus null terminator)
-// Append "0x" prefix for explicit hex conversion
-// Convert integer to string
-// Null terminate at the correct place
-// Take "0x" prefix into account
-// Used by to_decimal_string
-// Explicit conversion from the to_decimal_string ASL operator.
-//
-// From ACPI: "If the input is a buffer, it is converted to a
-// a string of decimal values separated by commas."
-// Calculate the final string length. Individual string values
-// are variable length (include separator for each)
-// Implicit buffer-to-string conversion
-//
-// From the ACPI spec:
-// "The entire contents of the buffer are converted to a string of
-// two-character hexadecimal numbers, each separated by a space."
-//
-// Each hex number is prefixed with 0x (11/2018)
-// Explicit conversion from the to_hex_string ASL operator.
-//
-// From ACPI: "If Data is a buffer, it is converted to a string of
-// hexadecimal values separated by commas."
-//
-// Each hex number is prefixed with 0x (11/2018)
-// Setup string length, base, and separator
-// Create a new string object and string buffer
-// (-1 because of extra separator included in string_length from above)
-// Allow creation of zero-length strings from zero-length buffers.
-// Convert buffer bytes to hex or decimal values
-// (separated by commas or spaces)
-// Emit 0x prefix for explicit/implicit hex conversion
-// Each digit is separated by either a comma or space
-// Null terminate the string
-// (overwrites final comma/space from above)
-match (unsafe { (*obj_desc).common.r#type }) as i32 {
-2 => {
-unsafe {
-*result_desc = obj_desc;
-}
-// No conversion necessary
-return_ACPI_STATUS__905!(0u32);
-match r#type {
-3 => {
-string_length = 20;
-// From to_decimal_string, integer source.
-//
-// Make room for the maximum decimal number size
-leading_zeros = false as u8;
-base = 10;
-}
-1 => {
-string_length = ACPI_MUL_2!(unsafe { acpi_gbl_integer_byte_width }).wrapping_add(2);
-// From to_hex_string.
-//
-// Supress leading zeros and append "0x"
-leading_zeros = false as u8;
-}
-_ => {
-string_length = ACPI_MUL_2!(unsafe { acpi_gbl_integer_byte_width }); // Two hex string characters for each integer byte
-leading_zeros = true as u8;
-}
-}
-// Create a new String
-// Need enough space for one ASCII integer (plus null terminator)
-return_desc = unsafe { acpi_ut_create_string_object(string_length as u64) };
-if return_desc.is_null() {
-return_ACPI_STATUS__13!(EXCEP_ENV!(4i32));
-}
-new_buf = unsafe { (*return_desc).buffer.pointer };
-if r#type == 1 {
-// Append "0x" prefix for explicit hex conversion
-let _v39: *mut u8 = new_buf;
-let _v40: *mut u8 = _v39.wrapping_offset(1 as isize);
-new_buf = _v40;
-unsafe {
-*_v39 = 48;
-}
-let _v41: *mut u8 = new_buf;
-let _v42: *mut u8 = _v41.wrapping_offset(1 as isize);
-new_buf = _v42;
-unsafe {
-*_v41 = 120;
-}
-}
-// Convert integer to string
-string_length = acpi_ex_convert_to_ascii(unsafe { (*obj_desc).integer.value }, base, new_buf, unsafe { acpi_gbl_integer_byte_width }, leading_zeros);
-// Null terminate at the correct place
-unsafe {
-(*return_desc).string.length = string_length;
-}
-if r#type == 1 {
-// Take "0x" prefix into account
-let _v44: u32 = unsafe { (*return_desc).string.length };
-let _v45: u32 = _v44.wrapping_add(2);
-unsafe {
-(*return_desc).string.length = _v45;
-}
-}
-unsafe {
-*new_buf.wrapping_offset(string_length as isize) = 0;
-}
-}
-1 => {
-match r#type {
-3 => {
-string_length = 20;
-// From to_decimal_string, integer source.
-//
-// Make room for the maximum decimal number size
-leading_zeros = false as u8;
-base = 10;
-}
-1 => {
-string_length = ACPI_MUL_2!(unsafe { acpi_gbl_integer_byte_width }).wrapping_add(2);
-// From to_hex_string.
-//
-// Supress leading zeros and append "0x"
-leading_zeros = false as u8;
-}
-_ => {
-string_length = ACPI_MUL_2!(unsafe { acpi_gbl_integer_byte_width }); // Two hex string characters for each integer byte
-leading_zeros = true as u8;
-}
-}
-// Create a new String
-// Need enough space for one ASCII integer (plus null terminator)
-return_desc = unsafe { acpi_ut_create_string_object(string_length as u64) };
-if return_desc.is_null() {
-return_ACPI_STATUS__13!(EXCEP_ENV!(4i32));
-}
-new_buf = unsafe { (*return_desc).buffer.pointer };
-if r#type == 1 {
-// Append "0x" prefix for explicit hex conversion
-let __v4: *mut u8 = new_buf;
-new_buf = __v4.wrapping_offset(1 as isize);
-unsafe {
-*__v4 = 48;
-}
-let __v6: *mut u8 = new_buf;
-new_buf = __v6.wrapping_offset(1 as isize);
-unsafe {
-*__v6 = 120;
-}
-}
-// Convert integer to string
-string_length = acpi_ex_convert_to_ascii(unsafe { (*obj_desc).integer.value }, base, new_buf, unsafe { acpi_gbl_integer_byte_width }, leading_zeros);
-// Null terminate at the correct place
-unsafe {
-(*return_desc).string.length = string_length;
-}
-if r#type == 1 {
-// Take "0x" prefix into account
-let __v9: u32 = unsafe { (*return_desc).string.length };
-unsafe {
-(*return_desc).string.length = __v9.wrapping_add(2);
-}
-}
-unsafe {
-*new_buf.wrapping_offset(string_length as isize) = 0;
-}
-}
-3 => {
-match r#type {
-3 => {
-leading_zeros = false as u8; // Used by to_decimal_string
-// Explicit conversion from the to_decimal_string ASL operator.
-//
-// From ACPI: "If the input is a buffer, it is converted to a
-// a string of decimal values separated by commas."
-base = 10;
-// Calculate the final string length. Individual string values
-// are variable length (include separator for each)
-i = 0;
-while i < unsafe { (*obj_desc).buffer.length } {
-if ((unsafe { *unsafe { (*obj_desc).buffer.pointer }.wrapping_offset(i as isize) }) as i32) >= 100 {
-string_length = string_length.wrapping_add(4);
-} else {
-if ((unsafe { *unsafe { (*obj_desc).buffer.pointer }.wrapping_offset(i as isize) }) as i32) >= 10 {
-string_length = string_length.wrapping_add(3);
-} else {
-string_length = string_length.wrapping_add(2);
-}
-}
-i = i.wrapping_add(1);
-}
-}
-2 => {
-leading_zeros = true as u8;
-// Implicit buffer-to-string conversion
-//
-// From the ACPI spec:
-// "The entire contents of the buffer are converted to a string of
-// two-character hexadecimal numbers, each separated by a space."
-//
-// Each hex number is prefixed with 0x (11/2018)
-separator = 32;
-string_length = unsafe { (*obj_desc).buffer.length }.wrapping_mul(5);
-}
-1 => {
-leading_zeros = true as u8;
-// Explicit conversion from the to_hex_string ASL operator.
-//
-// From ACPI: "If Data is a buffer, it is converted to a string of
-// hexadecimal values separated by commas."
-//
-// Each hex number is prefixed with 0x (11/2018)
-separator = 44;
-string_length = unsafe { (*obj_desc).buffer.length }.wrapping_mul(5);
-}
-_ => {
-return_ACPI_STATUS__1037!(EXCEP_PGM!(1i32));
-}
-}
-// Setup string length, base, and separator
-// Create a new string object and string buffer
-// (-1 because of extra separator included in string_length from above)
-// Allow creation of zero-length strings from zero-length buffers.
-if string_length != 0 {
-string_length = string_length.wrapping_sub(1);
-}
-return_desc = unsafe { acpi_ut_create_string_object(string_length as u64) };
-if return_desc.is_null() {
-return_ACPI_STATUS__1045!(EXCEP_ENV!(4i32));
-}
-new_buf = unsafe { (*return_desc).buffer.pointer };
-// Convert buffer bytes to hex or decimal values
-// (separated by commas or spaces)
-i = 0;
-while i < unsafe { (*obj_desc).buffer.length } {
-if (base as i32) == 16 {
-// Emit 0x prefix for explicit/implicit hex conversion
-let __v25: *mut u8 = new_buf;
-new_buf = __v25.wrapping_offset(1 as isize);
-unsafe {
-*__v25 = 48;
-}
-let __v27: *mut u8 = new_buf;
-new_buf = __v27.wrapping_offset(1 as isize);
-unsafe {
-*__v27 = 120;
-}
-}
-let __v29: u32 = acpi_ex_convert_to_ascii((unsafe { *unsafe { (*obj_desc).buffer.pointer }.wrapping_offset(i as isize) }) as u64, base, new_buf, 1u8, leading_zeros);
-let __v30: *mut u8 = new_buf;
-new_buf = __v30.wrapping_offset(__v29 as isize);
-// Each digit is separated by either a comma or space
-let __v32: *mut u8 = new_buf;
-new_buf = __v32.wrapping_offset(1 as isize);
-unsafe {
-*__v32 = separator;
-}
-i = i.wrapping_add(1);
-}
-// Null terminate the string
-// (overwrites final comma/space from above)
-if (unsafe { (*obj_desc).buffer.length }) != 0 {
-let __v37: *mut u8 = new_buf;
-new_buf = __v37.wrapping_offset(-(1 as isize));
-}
-unsafe {
-*new_buf = 0;
-}
-}
-_ => {
-return_ACPI_STATUS__430!(EXCEP_ENV!(8i32));
-}
-}
-unsafe {
-*result_desc = return_desc;
-}
-return_ACPI_STATUS__461!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_convert_to_string(
+    obj_desc: *mut acpi_operand_object,
+    result_desc: *mut *mut acpi_operand_object,
+    r#type: u32,
+) -> u32 {
+    let mut return_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut new_buf: *mut u8 = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let mut string_length: u32 = 0;
+    let mut base: u16 = 16;
+    let mut separator: u8 = b',';
+    let mut leading_zeros: u8 = 0;
+    ACPI_FUNCTION_TRACE_PTR__68!(obj_desc);
+    match unsafe { (*obj_desc).common.r#type as i32 } {
+        0x02 => {
+            unsafe {
+                *result_desc = obj_desc;
+            } // No conversion necessary
+            return_ACPI_STATUS__46!(AE_OK);
+        }
+        0x01 => {
+            match r#type {
+                0x00000003 => {
+                    string_length = ACPI_MAX_DECIMAL_DIGITS as u32;
+                    // From to_decimal_string, integer source.
+                    //
+                    // Make room for the maximum decimal number size
+                    leading_zeros = false as u8;
+                    base = 10;
+                }
+                0x00000001 => {
+                    string_length = unsafe {
+                        ACPI_MUL_2!(acpi_gbl_integer_byte_width).wrapping_add(2)
+                    };
+                    // From to_hex_string.
+                    //
+                    // Supress leading zeros and append "0x"
+                    leading_zeros = false as u8;
+                }
+                _ => {
+                    string_length = unsafe {
+                        ACPI_MUL_2!(acpi_gbl_integer_byte_width)
+                    }; // Two hex string characters for each integer byte
+                    leading_zeros = true as u8;
+                }
+            }
+            // Create a new String
+            // Need enough space for one ASCII integer (plus null terminator)
+            return_desc = unsafe { acpi_ut_create_string_object(string_length as u64) };
+            if ::slate_support::opaque_is_null(return_desc) {
+                return_ACPI_STATUS__849!(AE_NO_MEMORY!());
+            }
+            new_buf = unsafe { (*return_desc).buffer.pointer };
+            if r#type == (ACPI_EXPLICIT_CONVERT_HEX as u32) {
+                // Append "0x" prefix for explicit hex conversion
+                let __v1: *mut u8 = new_buf;
+                new_buf = __v1.wrapping_offset(1 as isize);
+                unsafe {
+                    *__v1 = b'0';
+                }
+                let __v2: *mut u8 = new_buf;
+                new_buf = __v2.wrapping_offset(1 as isize);
+                unsafe {
+                    *__v2 = b'x';
+                }
+            }
+            // Convert integer to string
+            string_length = unsafe {
+                acpi_ex_convert_to_ascii(
+                    (*obj_desc).integer.value,
+                    base,
+                    new_buf,
+                    acpi_gbl_integer_byte_width,
+                    leading_zeros,
+                )
+            };
+            // Null terminate at the correct place
+            unsafe {
+                (*return_desc).string.length = string_length;
+            }
+            if r#type == (ACPI_EXPLICIT_CONVERT_HEX as u32) {
+                // Take "0x" prefix into account
+                unsafe {
+                    (*return_desc).string.length = (*return_desc).string.length
+                        .wrapping_add(2);
+                }
+            }
+            unsafe {
+                *new_buf.wrapping_offset(string_length as isize) = 0;
+            }
+        }
+        0x03 => {
+            match r#type {
+                0x00000003 => {
+                    leading_zeros = false as u8; // Used by to_decimal_string
+                    // Explicit conversion from the to_decimal_string ASL operator.
+                    //
+                    // From ACPI: "If the input is a buffer, it is converted to a
+                    // a string of decimal values separated by commas."
+                    base = 10;
+                    // Calculate the final string length. Individual string values
+                    // are variable length (include separator for each)
+                    i = 0;
+                    while i < unsafe { (*obj_desc).buffer.length } {
+                        if (unsafe {
+                            *(*obj_desc).buffer.pointer.wrapping_offset(i as isize)
+                                as i32
+                        }) >= 100 {
+                            string_length = string_length.wrapping_add(4);
+                        } else {
+                            if (unsafe {
+                                *(*obj_desc).buffer.pointer.wrapping_offset(i as isize)
+                                    as i32
+                            }) >= 10 {
+                                string_length = string_length.wrapping_add(3);
+                            } else {
+                                string_length = string_length.wrapping_add(2);
+                            }
+                        }
+                        i = i.wrapping_add(1);
+                    }
+                }
+                0x00000002 => {
+                    leading_zeros = true as u8;
+                    // Implicit buffer-to-string conversion
+                    //
+                    // From the ACPI spec:
+                    // "The entire contents of the buffer are converted to a string of
+                    // two-character hexadecimal numbers, each separated by a space."
+                    //
+                    // Each hex number is prefixed with 0x (11/2018)
+                    separator = b' ';
+                    string_length = unsafe { (*obj_desc).buffer.length.wrapping_mul(5) };
+                }
+                0x00000001 => {
+                    leading_zeros = true as u8;
+                    // Explicit conversion from the to_hex_string ASL operator.
+                    //
+                    // From ACPI: "If Data is a buffer, it is converted to a string of
+                    // hexadecimal values separated by commas."
+                    //
+                    // Each hex number is prefixed with 0x (11/2018)
+                    separator = b',';
+                    string_length = unsafe { (*obj_desc).buffer.length.wrapping_mul(5) };
+                }
+                _ => {
+                    return_ACPI_STATUS__932!(AE_BAD_PARAMETER!());
+                }
+            } // Setup string length, base, and separator
+            // Create a new string object and string buffer
+            // (-1 because of extra separator included in string_length from above)
+            // Allow creation of zero-length strings from zero-length buffers.
+            if string_length != 0 {
+                string_length = string_length.wrapping_sub(1);
+            }
+            return_desc = unsafe { acpi_ut_create_string_object(string_length as u64) };
+            if ::slate_support::opaque_is_null(return_desc) {
+                return_ACPI_STATUS__492!(AE_NO_MEMORY!());
+            }
+            new_buf = unsafe { (*return_desc).buffer.pointer };
+            // Convert buffer bytes to hex or decimal values
+            // (separated by commas or spaces)
+            i = 0;
+            while i < unsafe { (*obj_desc).buffer.length } {
+                if (base as i32) == 16 {
+                    // Emit 0x prefix for explicit/implicit hex conversion
+                    let __v6: *mut u8 = new_buf;
+                    new_buf = __v6.wrapping_offset(1 as isize);
+                    unsafe {
+                        *__v6 = b'0';
+                    }
+                    let __v7: *mut u8 = new_buf;
+                    new_buf = __v7.wrapping_offset(1 as isize);
+                    unsafe {
+                        *__v7 = b'x';
+                    }
+                }
+                new_buf = new_buf
+                    .wrapping_offset(
+                        acpi_ex_convert_to_ascii(
+                            unsafe {
+                                *(*obj_desc).buffer.pointer.wrapping_offset(i as isize)
+                                    as u64
+                            },
+                            base,
+                            new_buf,
+                            1u8,
+                            leading_zeros,
+                        ) as isize,
+                    );
+                // Each digit is separated by either a comma or space
+                let __v8: *mut u8 = new_buf;
+                new_buf = __v8.wrapping_offset(1 as isize);
+                unsafe {
+                    *__v8 = separator;
+                }
+                i = i.wrapping_add(1);
+            }
+            // Null terminate the string
+            // (overwrites final comma/space from above)
+            if (unsafe { (*obj_desc).buffer.length }) != 0 {
+                new_buf = new_buf.wrapping_offset(-(1 as isize));
+            }
+            unsafe {
+                *new_buf = 0;
+            }
+        }
+        _ => {
+            return_ACPI_STATUS__254!(AE_TYPE!());
+        }
+    }
+    unsafe {
+        *result_desc = return_desc;
+    }
+    return_ACPI_STATUS__739!(AE_OK);
 }
 
 // FUNCTION:    acpi_ex_convert_to_target_type
@@ -3857,80 +3986,112 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Implements "implicit conversion" rules for storing an object.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_convert_to_target_type(destination_type: u32, source_desc: *mut acpi_operand_object, result_desc: *mut *mut acpi_operand_object, walk_state: *mut acpi_walk_state) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__284!();
-// Default behavior
-unsafe {
-*result_desc = source_desc;
-}
-// If required by the target,
-// perform implicit conversion on the source before we store it.
-'__slate_break_2: {
-match GET_CURRENT_ARG_TYPE!(unsafe { (*(*walk_state).op_info).runtime_args }) {
-11 | 16 | 17 => {
-'__slate_break_0: {
-match destination_type {
-17 => {
-break '__slate_break_0; // Named field can always handle conversions
-}
-_ => {
-if destination_type != (((unsafe { (*source_desc).common.r#type }) as i32) as u32) {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(4u32, 128i32) {
-unsafe { acpi_debug_print(4u32, 651u32, c"acpi_ex_convert_to_target_type".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"Explicit operator, will store (%s) over existing type (%s)\n".as_ptr() as *const u8, acpi_ut_get_object_type_name(source_desc), acpi_ut_get_type_name(destination_type)) };
-}
-if true {
-break;
-}
-}
-status = EXCEP_ENV!(8i32);
-}
-// No conversion allowed for these types
-}
-}
-}
-// Handles Increment, Decrement cases
-}
-15 | 18 => {
-match destination_type {
-1 | 14 | 18 | 19 => {
-status = acpi_ex_convert_to_integer(source_desc, result_desc, true as u32);
-// These types require an Integer operand. We can convert
-// a Buffer or a String to an Integer if necessary.
-}
-2 => {
-status = acpi_ex_convert_to_string(source_desc, result_desc, 2u32);
-// The operand must be a String. We can convert an
-// Integer or Buffer if necessary
-}
-3 => {
-status = acpi_ex_convert_to_buffer(source_desc, result_desc);
-// The operand must be a Buffer. We can convert an
-// Integer or String if necessary
-}
-_ => {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 700i32, c"Bad destination type during conversion: 0x%X".as_ptr() as *mut u8, destination_type);
-status = EXCEP_AML!(15i32);
-}
-}
-}
-14 => {
-break '__slate_break_2; // create_xxxx_field cases - we are storing the field object into the name
-}
-_ => {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 716i32, c"Unknown Target type ID 0x%X AmlOpcode 0x%X DestType %s".as_ptr() as *mut u8, GET_CURRENT_ARG_TYPE!(unsafe { (*(*walk_state).op_info).runtime_args }), (unsafe { (*walk_state).opcode }) as i32, unsafe { acpi_ut_get_type_name(destination_type) });
-status = EXCEP_AML!(15i32);
-}
-}
-}
-// Source-to-Target conversion semantics:
-//
-// If conversion to the target type cannot be performed, then simply
-// overwrite the target with the new object and type.
-if status == EXCEP_ENV!(8i32) {
-status = 0;
-}
-return_ACPI_STATUS__467!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ex_convert_to_target_type(
+    destination_type: u32,
+    source_desc: *mut acpi_operand_object,
+    result_desc: *mut *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) -> u32 {
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE__279!();
+    // Default behavior
+    unsafe {
+        *result_desc = source_desc;
+    }
+    // If required by the target,
+    // perform implicit conversion on the source before we store it.
+    '__slate_break_1: {
+        match unsafe { GET_CURRENT_ARG_TYPE!((*(*walk_state).op_info).runtime_args) } {
+            0x0b | 0x10 | 0x11 => {
+                '__slate_break_0: {
+                    match destination_type {
+                        0x11 => {
+                            break '__slate_break_0; // Named field can always handle conversions
+                        }
+                        _ => {
+                            if destination_type
+                                != unsafe { (*source_desc).common.r#type as u32 } {
+                                unsafe {
+                                    ACPI_DEBUG_PRINT__2!(
+                                        0x00000004i32 as u32,
+                                        0x00000080i32,
+                                        651i32,
+                                        c"acpi_ex_convert_to_target_type".as_ptr() as *mut u8,
+                                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                                        c"Explicit operator, will store (%s) over existing type (%s)\n"
+                                            .as_ptr() as *mut u8,
+                                        acpi_ut_get_object_type_name(source_desc),
+                                        acpi_ut_get_type_name(destination_type)
+                                    );
+                                }
+                                status = AE_TYPE!();
+                            } // No conversion allowed for these types
+                        }
+                    }
+                } // Handles Increment, Decrement cases
+            }
+            0x0f | 0x12 => {
+                match destination_type {
+                    0x01 | 0x0e | 0x12 | 0x13 => {
+                        status = acpi_ex_convert_to_integer(
+                            source_desc,
+                            result_desc,
+                            true as u32,
+                        );
+                        // These types require an Integer operand. We can convert
+                        // a Buffer or a String to an Integer if necessary.
+                    }
+                    0x02 => {
+                        status = acpi_ex_convert_to_string(
+                            source_desc,
+                            result_desc,
+                            ACPI_IMPLICIT_CONVERT_HEX as u32,
+                        );
+                        // The operand must be a String. We can convert an
+                        // Integer or Buffer if necessary
+                    }
+                    0x03 => {
+                        status = acpi_ex_convert_to_buffer(source_desc, result_desc);
+                        // The operand must be a Buffer. We can convert an
+                        // Integer or String if necessary
+                    }
+                    _ => {
+                        ACPI_ERROR!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            700i32,
+                            c"Bad destination type during conversion: 0x%X".as_ptr()
+                                as *mut u8,
+                            destination_type
+                        );
+                        status = AE_AML_INTERNAL!();
+                    }
+                }
+            }
+            0x0e => {
+                break '__slate_break_1; // create_xxxx_field cases - we are storing the field object into the name
+            }
+            _ => {
+                unsafe {
+                    ACPI_ERROR!(
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        716i32,
+                        c"Unknown Target type ID 0x%X AmlOpcode 0x%X DestType %s"
+                            .as_ptr() as *mut u8,
+                        GET_CURRENT_ARG_TYPE!((*(*walk_state).op_info).runtime_args),
+                        (*walk_state).opcode as i32,
+                        acpi_ut_get_type_name(destination_type)
+                    );
+                }
+                status = AE_AML_INTERNAL!();
+            }
+        }
+    }
+    // Source-to-Target conversion semantics:
+    //
+    // If conversion to the target type cannot be performed, then simply
+    // overwrite the target with the new object and type.
+    if status == AE_TYPE!() {
+        status = AE_OK;
+    }
+    return_ACPI_STATUS__731!(status);
 }

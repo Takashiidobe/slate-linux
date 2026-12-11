@@ -492,9 +492,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1317,36 +1314,6 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1732,9 +1699,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Byte/Word/Dword/Zero/One/Ones
-// byte_const, multiple data_term/Constant/super_name
-// Programmer exceptions
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1758,287 +1722,580 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const ACPI_ADR_SPACE_SYSTEM_IO: u8 = 1i32 as u8;
+
+macro_rules! ACPI_DEBUG_PRINT__4 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_EXCEPTION {
-($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
-unsafe { acpi_exception($plist__0, ($plist__1) as u32, $plist__2, ($plist__3) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr, $plist__3:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_exception(
+                $plist__0,
+                ($plist__1) as u32,
+                $plist__2,
+                ($plist__3) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
+const ACPI_FADT_RESET_REGISTER: i32 = 1i32 << 10i32;
+
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FREE {
-($a:expr) => {
-acpi_os_free(($a) as *mut ());
-};
+    ($a:expr) => {
+        acpi_os_free(($a) as *mut ());
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_U32__2 {
-($value:expr) => {
-ACPI_TRACE_ENTRY__97!(u32, $value);
-};
+macro_rules! ACPI_FUNCTION_TRACE_U32__3 {
+    ($value:expr) => {
+        ACPI_TRACE_ENTRY__13!(u32, $value);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_U32__8 {
-($value:expr) => {
-ACPI_TRACE_ENTRY__101!(u32, $value);
-};
+macro_rules! ACPI_FUNCTION_TRACE_U32__4 {
+    ($value:expr) => {
+        ACPI_TRACE_ENTRY__63!(u32, $value);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__16 {
-() => {
-unsafe { acpi_ut_trace(37u32, c"acpi_reset".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__108 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                341u32,
+                c"acpi_get_sleep_type_data".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__231 {
-() => {
-unsafe { acpi_ut_trace(341u32, c"acpi_get_sleep_type_data".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__245 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                37u32,
+                c"acpi_reset".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
 macro_rules! ACPI_REGISTER_INSERT_VALUE {
-($reg:expr, $pos:expr, $mask:expr, $val:expr) => {
-$reg = ($reg) & (!(($mask) as i32) as u32) | ACPI_REGISTER_PREPARE_BITS!($val, $pos, $mask);
-};
+    ($reg:expr, $pos:expr, $mask:expr, $val:expr) => {
+        $reg = ($reg) & (!(($mask) as i32) as u32)
+            | ACPI_REGISTER_PREPARE_BITS!($val, $pos, $mask);
+    };
 }
+
+const ACPI_REGISTER_PM1_STATUS: i32 = 0x01i32;
 
 macro_rules! ACPI_REGISTER_PREPARE_BITS {
-($val:expr, $pos:expr, $mask:expr) => {
-($val) << (($pos) as i32) & ((($mask) as i32) as u32)
-};
+    ($val:expr, $pos:expr, $mask:expr) => {
+        ($val) << (($pos) as i32) & ((($mask) as i32) as u32)
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__97 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_u32(160i32 as $type, c"acpi_read_bit_register".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, ($param) as $type) };
-};
+const ACPI_RESET_REGISTER_WIDTH: i32 = 8i32;
+
+const ACPI_S_STATES_MAX: u8 = 5i32 as u8;
+
+macro_rules! ACPI_TRACE_ENTRY__13 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_u32(
+                221u32,
+                c"acpi_write_bit_register".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+                ($param) as $type,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__101 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_u32(221i32 as $type, c"acpi_write_bit_register".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, ($param) as $type) };
-};
+macro_rules! ACPI_TRACE_ENTRY__63 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_u32(
+                160u32,
+                c"acpi_read_bit_register".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+                ($param) as $type,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__19 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(227i32 as $type, c"acpi_write_bit_register".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__236 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(45i32 as $type, c"acpi_reset".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__149 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    174u32,
+                    c"acpi_read_bit_register".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__245 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(445i32 as $type, c"acpi_get_sleep_type_data".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__454 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(188i32 as $type, c"acpi_read_bit_register".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__303 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    69u32,
+                    c"acpi_reset".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__507 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(346i32 as $type, c"acpi_get_sleep_type_data".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__552 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(292i32 as $type, c"acpi_write_bit_register".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__382 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    227u32,
+                    c"acpi_write_bit_register".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__590 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(69i32 as $type, c"acpi_reset".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__673 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(166i32 as $type, c"acpi_read_bit_register".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__772 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    166u32,
+                    c"acpi_read_bit_register".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__944 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(353i32 as $type, c"acpi_get_sleep_type_data".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__817 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    292u32,
+                    c"acpi_write_bit_register".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1069 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(174i32 as $type, c"acpi_read_bit_register".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__924 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    445u32,
+                    c"acpi_get_sleep_type_data".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__945 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    353u32,
+                    c"acpi_get_sleep_type_data".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__974 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    346u32,
+                    c"acpi_get_sleep_type_data".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__1002 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    45u32,
+                    c"acpi_reset".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1073 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    188u32,
+                    c"acpi_read_bit_register".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const ACPI_TYPE_INTEGER: i32 = 0x01i32;
+
+const ACPI_TYPE_PACKAGE: i32 = 0x04i32;
+
+macro_rules! AE_AML_NO_RETURN_VALUE {
+    () => {
+        EXCEP_AML!(0x0012i32)
+    };
+}
+
+macro_rules! AE_AML_OPERAND_TYPE {
+    () => {
+        EXCEP_AML!(0x0003i32)
+    };
+}
+
+macro_rules! AE_AML_PACKAGE_LIMIT {
+    () => {
+        EXCEP_AML!(0x000bi32)
+    };
+}
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NOT_EXIST {
+    () => {
+        EXCEP_ENV!(0x0006i32)
+    };
+}
+
+macro_rules! AE_NOT_FOUND {
+    () => {
+        EXCEP_ENV!(0x0005i32)
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
+}
+
+macro_rules! X86_EFLAGS_IF {
+    () => {
+        _BITUL!(9i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2048,150 +2305,137 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
-macro_rules! return_ACPI_STATUS__296 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__507!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__298 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__245!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__16 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__149!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__354 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__590!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__464 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1069!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__102 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__974!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__523 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__19!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__737 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__944!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__274 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__303!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__740 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__454!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__750 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__673!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__299 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__772!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__793 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__236!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__597 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__924!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__798 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__552!(u32, $status);
+macro_rules! return_ACPI_STATUS__656 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__382!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__776 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1002!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__814 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__945!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__993 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1073!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1017 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__817!(u32, $status);
+        }
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 unsafe extern "C" {
@@ -2213,15 +2457,35 @@ unsafe extern "C" {
     fn acpi_os_write_port(arg0: u64, arg1: u32, arg2: u32) -> u32;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_exception(arg0: *const u8, arg1: u32, arg2: u32, arg3: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_hw_read(arg0: *mut u64, arg1: *mut acpi_generic_address) -> u32;
     fn acpi_hw_write(arg0: u64, arg1: *mut acpi_generic_address) -> u32;
     fn acpi_hw_get_bit_register_info(arg0: u32) -> *mut acpi_bit_register_info;
     fn acpi_hw_register_read(arg0: u32, arg1: *mut u32) -> u32;
     fn acpi_hw_register_write(arg0: u32, arg1: u32) -> u32;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_trace_u32(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_trace_u32(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_remove_reference(arg0: *mut acpi_operand_object);
     fn acpi_ns_evaluate(arg0: *mut acpi_evaluate_info) -> u32;
 }
@@ -2233,17 +2497,15 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2260,28 +2522,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2289,37 +2548,35 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[inline(always)]
 fn native_save_fl() -> u64 {
-let mut flags: u64 = 0;
-// "=rm" is safe here, because "pop" adjusts the stack before
-// it evaluates its effective address -- this is part of the
-// documented behavior of the "pop" instruction.
-unsafe {
-let __t0: u64;
-core::arch::asm!("# __raw_save_flags\n\tpushf ; pop {0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-flags = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-// no input
-flags
+    let mut flags: u64 = 0;
+    // "=rm" is safe here, because "pop" adjusts the stack before
+    // it evaluates its effective address -- this is part of the
+    // documented behavior of the "pop" instruction.
+    unsafe {
+        core::arch::asm!(
+            "# __raw_save_flags\n\tpushf ; pop {0:r}",
+            lateout(reg) flags,
+            options(nostack, att_syntax),
+        );
+    } // no input
+    flags
 }
 
 #[inline(always)]
 fn arch_local_save_flags() -> u64 {
-native_save_fl()
+    native_save_fl()
 }
 
 #[inline(always)]
 fn arch_irqs_disabled_flags(flags: u64) -> i32 {
-(flags & _BITUL!(9i32) == 0) as i32
+    (flags & X86_EFLAGS_IF!() == 0) as i32
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2331,14 +2588,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2347,16 +2602,13 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2364,149 +2616,162 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C, packed)]
@@ -2523,7 +2788,6 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_generic_address {
@@ -2533,7 +2797,6 @@ struct acpi_generic_address {
     access_width: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2596,8 +2859,6 @@ struct acpi_table_fadt {
     hypervisor_id: u64,
 }
 
-
-// 10: [V2] System reset via the FADT RESET_REG supported
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_name_union {
@@ -2605,19 +2866,18 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 fn acpi_os_free(memory: *mut ()) {
-unsafe { kfree(memory as *const ()) };
+    unsafe { kfree(memory as *const ()) };
 }
 
 fn acpi_os_acquire_raw_lock(lockp: *mut raw_spinlock) -> u64 {
-let mut flags: u64 = 0;
-raw_spin_lock_irqsave!(lockp, flags);
-flags
+    let mut flags: u64 = 0;
+    raw_spin_lock_irqsave!(lockp, flags);
+    flags
 }
 
 fn acpi_os_release_raw_lock(lockp: *mut raw_spinlock, flags: u64) {
-raw_spin_unlock_irqrestore!(lockp, flags);
+    raw_spin_unlock_irqrestore!(lockp, flags);
 }
 
 #[repr(C)]
@@ -2634,7 +2894,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_name_info {
@@ -2642,7 +2901,6 @@ struct acpi_name_info {
     argument_list: u16,
     expected_btypes: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2655,7 +2913,6 @@ struct acpi_package_info {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_package_info2 {
@@ -2664,7 +2921,6 @@ struct acpi_package_info2 {
     object_type: [u8; 4],
     reserved: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2675,7 +2931,6 @@ struct acpi_package_info3 {
     tail_object_type: u8,
     reserved: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2688,7 +2943,6 @@ struct acpi_package_info4 {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_predefined_info {
@@ -2698,7 +2952,6 @@ union acpi_predefined_info {
     ret_info3: acpi_package_info3,
     ret_info4: acpi_package_info4,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2710,14 +2963,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2726,7 +2977,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2739,14 +2989,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2759,7 +3007,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2778,7 +3025,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -2787,7 +3033,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -2800,7 +3045,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -2811,7 +3055,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2829,7 +3072,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2845,7 +3087,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2856,7 +3097,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2873,7 +3113,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2888,7 +3127,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2900,14 +3138,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2923,7 +3159,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2938,7 +3173,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2951,7 +3185,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2962,7 +3195,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -3003,7 +3235,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -3025,7 +3256,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3071,7 +3301,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -3079,7 +3308,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3096,7 +3324,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_bit_register_info {
@@ -3105,16 +3332,12 @@ struct acpi_bit_register_info {
     access_bit_mask: u16,
 }
 
-
-// Register IDs
-// These are the full ACPI registers
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 // Objects linked to parent NS node
 // To differentiate various internal objs
@@ -3130,7 +3353,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -3142,7 +3364,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -3160,7 +3381,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -3175,7 +3395,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3192,7 +3411,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -3203,7 +3421,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3224,7 +3441,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -3241,7 +3457,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3263,7 +3478,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -3279,7 +3493,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -3292,7 +3505,6 @@ struct acpi_object_device {
     handler: *mut acpi_operand_object,
     gpe_block: *mut acpi_gpe_block_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3307,7 +3519,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3324,7 +3535,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -3336,7 +3546,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -3370,7 +3579,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -3395,7 +3603,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -3417,6 +3624,31 @@ struct acpi_object_bank_field {
     bank_obj: *mut acpi_operand_object,
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_HIGH_BIT: u32 = 5;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3439,7 +3671,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -3461,7 +3692,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -3476,7 +3706,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3497,7 +3726,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -3517,7 +3745,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -3533,7 +3760,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -3546,8 +3772,16 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_reset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_read: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_write: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_read_bit_register: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_write_bit_register: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_sleep_type_data: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous", sym acpi_reset, sym acpi_read, sym acpi_write, sym acpi_read_bit_register, sym acpi_write_bit_register, sym acpi_get_sleep_type_data, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_reset: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_read: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_write: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_read_bit_register: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_write_bit_register: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_sleep_type_data: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous",
+    sym acpi_reset,
+    sym acpi_read,
+    sym acpi_write,
+    sym acpi_read_bit_register,
+    sym acpi_write_bit_register,
+    sym acpi_get_sleep_type_data,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3559,7 +3793,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3591,7 +3824,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3650,7 +3882,6 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_evaluate_info {
@@ -3672,8 +3903,7 @@ struct acpi_evaluate_info {
     flags: u8,
 }
 
-
-static _acpi_module_name: [u8; 8] = [104, 119, 120, 102, 97, 99, 101, 0];
+static _acpi_module_name: [u8; 8] = *b"hwxface\0";
 
 /// FUNCTION:    acpi_reset
 ///
@@ -3687,35 +3917,46 @@ static _acpi_module_name: [u8; 8] = [104, 119, 120, 102, 97, 99, 101, 0];
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxface.acpi_reset")]
 extern "C" fn acpi_reset() -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__16!();
-let reset_reg: *mut acpi_generic_address = unsafe { core::ptr::addr_of_mut!(acpi_gbl_FADT.reset_register) };
-// Check if the reset register is supported
-if (unsafe { acpi_gbl_FADT.flags }) & 1024u32 == 0 || (unsafe { (*reset_reg).address }) == 0 {
-return_ACPI_STATUS__793!(EXCEP_ENV!(6i32));
-}
-if ((unsafe { (*reset_reg).space_id }) as i32) == 1 {
-// For I/O space, write directly to the OSL. This bypasses the port
-// validation mechanism, which may block a valid write to the reset
-// register.
-//
-// NOTE:
-// The ACPI spec requires the reset register width to be 8, so we
-// hardcode it here and ignore the FADT value. This maintains
-// compatibility with other ACPI implementations that have allowed
-// BIOS code with bad register width values to go unnoticed.
-status = unsafe { acpi_os_write_port((*reset_reg).address, acpi_gbl_FADT.reset_value as u32, 8u32) };
-} else {
-// Write the reset value to the reset register
-status = unsafe { acpi_hw_write(acpi_gbl_FADT.reset_value as u64, reset_reg) };
-}
-return_ACPI_STATUS__354!(status);
-unsafe { core::mem::zeroed() }
+    let mut reset_reg: *mut acpi_generic_address = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__245!();
+    reset_reg = unsafe { core::ptr::addr_of_mut!(acpi_gbl_FADT.reset_register) };
+    // Check if the reset register is supported
+    if (unsafe { acpi_gbl_FADT.flags }) & (ACPI_FADT_RESET_REGISTER as u32) == 0
+        || (unsafe { (*reset_reg).address }) == 0 {
+        return_ACPI_STATUS__776!(AE_NOT_EXIST!());
+    }
+    if (unsafe { (*reset_reg).space_id as i32 }) == (ACPI_ADR_SPACE_SYSTEM_IO as i32) {
+        // For I/O space, write directly to the OSL. This bypasses the port
+        // validation mechanism, which may block a valid write to the reset
+        // register.
+        //
+        // NOTE:
+        // The ACPI spec requires the reset register width to be 8, so we
+        // hardcode it here and ignore the FADT value. This maintains
+        // compatibility with other ACPI implementations that have allowed
+        // BIOS code with bad register width values to go unnoticed.
+        status = unsafe {
+            acpi_os_write_port(
+                (*reset_reg).address as u64,
+                acpi_gbl_FADT.reset_value as u32,
+                ACPI_RESET_REGISTER_WIDTH as u32,
+            )
+        };
+    } else {
+        // Write the reset value to the reset register
+        status = unsafe { acpi_hw_write(acpi_gbl_FADT.reset_value as u64, reset_reg) };
+    }
+    return_ACPI_STATUS__274!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_reset_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(Some(acpi_reset)) };
+static mut __UNIQUE_ID_addressable_acpi_reset_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(
+        Some(acpi_reset),
+    )
+};
 
 /// FUNCTION:    acpi_read
 ///
@@ -3734,14 +3975,18 @@ static mut __UNIQUE_ID_addressable_acpi_reset_210: *mut () = unsafe { core::mem:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxface.acpi_read")]
 extern "C" fn acpi_read(return_value: *mut u64, reg: *mut acpi_generic_address) -> u32 {
-let mut status: u32 = 0;
-status = unsafe { acpi_hw_read(return_value, reg) };
-status
+    let mut status: u32 = 0;
+    status = unsafe { acpi_hw_read(return_value, reg) };
+    status
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_read_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u64, *mut acpi_generic_address) -> u32>, *mut ()>(Some(acpi_read)) };
+static mut __UNIQUE_ID_addressable_acpi_read_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u64, *mut acpi_generic_address) -> u32>, *mut ()>(
+        Some(acpi_read),
+    )
+};
 
 /// FUNCTION:    acpi_write
 ///
@@ -3754,14 +3999,18 @@ static mut __UNIQUE_ID_addressable_acpi_read_211: *mut () = unsafe { core::mem::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxface.acpi_write")]
 extern "C" fn acpi_write(value: u64, reg: *mut acpi_generic_address) -> u32 {
-let mut status: u32 = 0;
-status = unsafe { acpi_hw_write(value, reg) };
-status
+    let mut status: u32 = 0;
+    status = unsafe { acpi_hw_write(value, reg) };
+    status
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_write_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, *mut acpi_generic_address) -> u32>, *mut ()>(Some(acpi_write)) };
+static mut __UNIQUE_ID_addressable_acpi_write_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, *mut acpi_generic_address) -> u32>, *mut ()>(
+        Some(acpi_write),
+    )
+};
 
 /// FUNCTION:    acpi_read_bit_register
 ///
@@ -3786,40 +4035,55 @@ static mut __UNIQUE_ID_addressable_acpi_write_212: *mut () = unsafe { core::mem:
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxface.acpi_read_bit_register")]
 extern "C" fn acpi_read_bit_register(register_id: u32, return_value: *mut u32) -> u32 {
-let mut register_value: u32 = 0;
-let mut value: u32 = 0;
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE_U32__2!(register_id);
-// Get the info structure corresponding to the requested ACPI Register
-let bit_reg_info: *mut acpi_bit_register_info = unsafe { acpi_hw_get_bit_register_info(register_id) };
-if bit_reg_info.is_null() {
-return_ACPI_STATUS__750!(EXCEP_PGM!(1i32));
-}
-// Read the entire parent register
-status = unsafe { acpi_hw_register_read((*bit_reg_info).parent_register as u32, core::ptr::addr_of_mut!(register_value)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__464!(status);
-}
-// Normalize the value that was read, mask off other bits
-value = (register_value & (((unsafe { (*bit_reg_info).access_bit_mask }) as i32) as u32)) >> ((unsafe { (*bit_reg_info).bit_position }) as i32);
-loop {
-if ACPI_IS_DEBUG_ENABLED!(67108864u32, 2i32) {
-unsafe { acpi_debug_print(67108864u32, 182u32, c"acpi_read_bit_register".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32, c"BitReg %X, ParentReg %X, Actual %8.8X, ReturnValue %8.8X\n".as_ptr() as *const u8, register_id, (*bit_reg_info).parent_register as i32, register_value, value) };
-}
-if true {
-break;
-}
-}
-unsafe {
-*return_value = value;
-}
-return_ACPI_STATUS__740!(0u32);
-unsafe { core::mem::zeroed() }
+    let mut bit_reg_info: *mut acpi_bit_register_info = core::ptr::null_mut();
+    let mut register_value: u32 = 0;
+    let mut value: u32 = 0;
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE_U32__4!(register_id);
+    // Get the info structure corresponding to the requested ACPI Register
+    bit_reg_info = unsafe { acpi_hw_get_bit_register_info(register_id) };
+    if ::slate_support::opaque_is_null(bit_reg_info) {
+        return_ACPI_STATUS__299!(AE_BAD_PARAMETER!());
+    }
+    // Read the entire parent register
+    status = unsafe {
+        acpi_hw_register_read(
+            (*bit_reg_info).parent_register as u32,
+            core::ptr::addr_of_mut!(register_value),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__16!(status);
+    }
+    // Normalize the value that was read, mask off other bits
+    value = (register_value & unsafe { (*bit_reg_info).access_bit_mask as u32 })
+        >> unsafe { (*bit_reg_info).bit_position as i32 };
+    unsafe {
+        ACPI_DEBUG_PRINT__4!(
+            0x04000000i32 as u32,
+            0x00000002i32,
+            182i32,
+            c"acpi_read_bit_register".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"BitReg %X, ParentReg %X, Actual %8.8X, ReturnValue %8.8X\n".as_ptr()
+                as *mut u8,
+            register_id,
+            (*bit_reg_info).parent_register as i32,
+            register_value,
+            value
+        );
+        *return_value = value;
+    }
+    return_ACPI_STATUS__993!(AE_OK);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_read_bit_register_213: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, *mut u32) -> u32>, *mut ()>(Some(acpi_read_bit_register)) };
+static mut __UNIQUE_ID_addressable_acpi_read_bit_register_213: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, *mut u32) -> u32>, *mut ()>(
+        Some(acpi_read_bit_register),
+    )
+};
 
 /// FUNCTION:    acpi_write_bit_register
 ///
@@ -3841,76 +4105,102 @@ static mut __UNIQUE_ID_addressable_acpi_read_bit_register_213: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxface.acpi_write_bit_register")]
 extern "C" fn acpi_write_bit_register(register_id: u32, value: u32) -> u32 {
-let mut status: u32 = unsafe { core::mem::zeroed() };
-let mut register_value: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u32 = core::ptr::addr_of_mut!(register_value) as *mut u32;
-let mut lock_flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut u64 = core::ptr::addr_of_mut!(lock_flags) as *mut u64;
-let mut bit_reg_info: core::mem::MaybeUninit<*mut acpi_bit_register_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut *mut acpi_bit_register_info = core::ptr::addr_of_mut!(bit_reg_info) as *mut *mut acpi_bit_register_info;
-unsafe {
-let __slate_auto_bytes = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-status = 0;
-ACPI_FUNCTION_TRACE_U32__8!(register_id);
-// Get the info structure corresponding to the requested ACPI Register
-*__slate_slot_3 = acpi_hw_get_bit_register_info(register_id);
-if (*__slate_slot_3).is_null() {
-return_ACPI_STATUS__523!(EXCEP_PGM!(1i32));
-}
-'__join_0: {
-*__slate_slot_2 = acpi_os_acquire_raw_lock(acpi_gbl_hardware_lock);
-// At this point, we know that the parent register is one of the
-// following: PM1 Status, PM1 Enable, PM1 Control, or PM2 Control
-if ((*(*__slate_slot_3)).parent_register as i32) != 1 {
-// 1) Case for PM1 Enable, PM1 Control, and PM2 Control
-//
-// Perform a register read to preserve the bits that we are not
-// interested in
-status = acpi_hw_register_read((*(*__slate_slot_3)).parent_register as u32, core::ptr::addr_of_mut!(*__slate_slot_1));
-if ACPI_FAILURE!(status) != 0 {
-break '__join_0;
-} else {
-// Insert the input bit into the value that was just read
-// and write the register
-ACPI_REGISTER_INSERT_VALUE!(*__slate_slot_1, unsafe { (*(*__slate_slot_3)).bit_position }, unsafe { (*(*__slate_slot_3)).access_bit_mask }, value);
-status = acpi_hw_register_write((*(*__slate_slot_3)).parent_register as u32, *__slate_slot_1);
-}
-} else {
-// 2) Case for PM1 Status
-//
-// The Status register is different from the rest. Clear an event
-// by writing 1, writing 0 has no effect. So, the only relevant
-// information is the single bit we're interested in, all others
-// should be written as 0 so they will be left unchanged.
-*__slate_slot_1 = ACPI_REGISTER_PREPARE_BITS!(value, unsafe { (*(*__slate_slot_3)).bit_position }, unsafe { (*(*__slate_slot_3)).access_bit_mask });
-// No need to write the register if value is all zeros
-if *__slate_slot_1 != 0 {
-status = acpi_hw_register_write(1u32, *__slate_slot_1);
-}
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(67108864u32, 2i32) {
-acpi_debug_print(67108864u32, 284u32, c"acpi_write_bit_register".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32, c"BitReg %X, ParentReg %X, Value %8.8X, Actual %8.8X\n".as_ptr() as *const u8, register_id, (*(*__slate_slot_3)).parent_register as i32, value, *__slate_slot_1);
-}
-if true {
-break;
-}
-}
-}
-acpi_os_release_raw_lock(acpi_gbl_hardware_lock, *__slate_slot_2);
-return_ACPI_STATUS__798!(status);
-}
-unsafe { core::mem::zeroed() }
+    let mut bit_reg_info: *mut acpi_bit_register_info = core::ptr::null_mut();
+    let mut lock_flags: u64 = 0;
+    let mut register_value: u32 = 0;
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE_U32__3!(register_id);
+    // Get the info structure corresponding to the requested ACPI Register
+    bit_reg_info = unsafe { acpi_hw_get_bit_register_info(register_id) };
+    if ::slate_support::opaque_is_null(bit_reg_info) {
+        return_ACPI_STATUS__656!(AE_BAD_PARAMETER!());
+    }
+    lock_flags = acpi_os_acquire_raw_lock(unsafe { acpi_gbl_hardware_lock });
+    // At this point, we know that the parent register is one of the
+    // following: PM1 Status, PM1 Enable, PM1 Control, or PM2 Control
+    '__slate_break_0: {
+        if (unsafe { (*bit_reg_info).parent_register as i32 })
+            != ACPI_REGISTER_PM1_STATUS {
+            // 1) Case for PM1 Enable, PM1 Control, and PM2 Control
+            //
+            // Perform a register read to preserve the bits that we are not
+            // interested in
+            status = unsafe {
+                acpi_hw_register_read(
+                    (*bit_reg_info).parent_register as u32,
+                    core::ptr::addr_of_mut!(register_value),
+                )
+            };
+            if ACPI_FAILURE!(status) != 0 {
+                break '__slate_break_0;
+            }
+            // Insert the input bit into the value that was just read
+            // and write the register
+            unsafe {
+                ACPI_REGISTER_INSERT_VALUE!(
+                    register_value,
+                    (*bit_reg_info).bit_position,
+                    (*bit_reg_info).access_bit_mask,
+                    value
+                );
+            }
+            status = unsafe {
+                acpi_hw_register_write(
+                    (*bit_reg_info).parent_register as u32,
+                    register_value,
+                )
+            };
+        } else {
+            // 2) Case for PM1 Status
+            //
+            // The Status register is different from the rest. Clear an event
+            // by writing 1, writing 0 has no effect. So, the only relevant
+            // information is the single bit we're interested in, all others
+            // should be written as 0 so they will be left unchanged.
+            register_value = unsafe {
+                ACPI_REGISTER_PREPARE_BITS!(
+                    value,
+                    (*bit_reg_info).bit_position,
+                    (*bit_reg_info).access_bit_mask
+                )
+            };
+            // No need to write the register if value is all zeros
+            if register_value != 0 {
+                status = unsafe {
+                    acpi_hw_register_write(
+                        ACPI_REGISTER_PM1_STATUS as u32,
+                        register_value,
+                    )
+                };
+            }
+        }
+        unsafe {
+            ACPI_DEBUG_PRINT__4!(
+                0x04000000i32 as u32,
+                0x00000002i32,
+                284i32,
+                c"acpi_write_bit_register".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"BitReg %X, ParentReg %X, Value %8.8X, Actual %8.8X\n".as_ptr()
+                    as *mut u8,
+                register_id,
+                (*bit_reg_info).parent_register as i32,
+                value,
+                register_value
+            );
+        }
+    }
+    acpi_os_release_raw_lock(unsafe { acpi_gbl_hardware_lock }, lock_flags);
+    return_ACPI_STATUS__1017!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_write_bit_register_214: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32) -> u32>, *mut ()>(Some(acpi_write_bit_register)) };
+static mut __UNIQUE_ID_addressable_acpi_write_bit_register_214: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32) -> u32>, *mut ()>(
+        Some(acpi_write_bit_register),
+    )
+};
 
 /// FUNCTION:    acpi_get_sleep_type_data
 ///
@@ -3947,184 +4237,211 @@ static mut __UNIQUE_ID_addressable_acpi_write_bit_register_214: *mut () = unsafe
 ///      Integer 1 - Value for the PM1A SLP_TYP register
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxface.acpi_get_sleep_type_data")]
-extern "C" fn acpi_get_sleep_type_data(sleep_state: u8, sleep_type_a: *mut u8, sleep_type_b: *mut u8) -> u32 {
-let mut __slate_compound_27: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_29: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __dummy2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(__dummy2) as *mut u64;
-let mut __dummy: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u64 = core::ptr::addr_of_mut!(__dummy) as *mut u64;
-let mut __dummy2_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u64 = core::ptr::addr_of_mut!(__dummy2_1) as *mut u64;
-let mut __dummy_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(__dummy_1) as *mut u64;
-let mut _flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(_flags) as *mut u64;
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut __dummy2_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u64 = core::ptr::addr_of_mut!(__dummy2_2) as *mut u64;
-let mut __dummy_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u64 = core::ptr::addr_of_mut!(__dummy_2) as *mut u64;
-let mut __dummy2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u64 = core::ptr::addr_of_mut!(__dummy2) as *mut u64;
-let mut __dummy: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u64 = core::ptr::addr_of_mut!(__dummy) as *mut u64;
-let mut _flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u64 = core::ptr::addr_of_mut!(_flags) as *mut u64;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut elements: core::mem::MaybeUninit<*mut *mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(elements) as *mut *mut *mut acpi_operand_object;
-let mut info: core::mem::MaybeUninit<*mut acpi_evaluate_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut *mut acpi_evaluate_info = core::ptr::addr_of_mut!(info) as *mut *mut acpi_evaluate_info;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_24: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-{
-let __slate_auto_bytes_8 = __slate_slot_24 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE__231!();
-// Validate parameters
-if (sleep_state as i32) > 5 || sleep_type_a.is_null() || sleep_type_b.is_null() {
-return_ACPI_STATUS__296!(EXCEP_PGM!(1i32));
-}
-}
-// Allocate the evaluation information block
-let __slate_auto_bytes_7 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes_2 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-*__slate_slot_9 = core::ptr::null_mut::<alloc_tag>();
-let __slate_auto_bytes_3 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-loop {
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_5) == core::ptr::addr_of_mut!(*__slate_slot_4);
-*__slate_slot_7 = arch_local_save_flags();
-if true {
-break;
-}
-}
-let __slate_auto_bytes_10 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_1) == core::ptr::addr_of_mut!(*__slate_slot_0);
-let __v3: i32 = arch_irqs_disabled_flags(*__slate_slot_7);
-let __v8: i32 = __v3;
-*__slate_slot_19 = _kzalloc_noprof(core::mem::size_of::<acpi_evaluate_info>() as u64, if __v8 != 0 { 2080u32 } else { 3264u32 }, *{
-__slate_compound_27 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_27)
-});
-alloc_tag_restore!();
-} else {
-let __slate_auto_bytes_6 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-loop {
-let __slate_auto_bytes_5 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_15) == core::ptr::addr_of_mut!(*__slate_slot_14);
-*__slate_slot_17 = arch_local_save_flags();
-if true {
-break;
-}
-}
-let __slate_auto_bytes_4 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_11) == core::ptr::addr_of_mut!(*__slate_slot_10);
-let __v13: i32 = arch_irqs_disabled_flags(*__slate_slot_17);
-let __v18: i32 = __v13;
-*__slate_slot_19 = _kzalloc_noprof(core::mem::size_of::<acpi_evaluate_info>() as u64, if __v18 != 0 { 2080u32 } else { 3264u32 }, *{
-__slate_compound_29 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_29)
-});
-}
-*__slate_slot_23 = *__slate_slot_19 as *mut acpi_evaluate_info;
-if (*__slate_slot_23).is_null() {
-return_ACPI_STATUS__737!(EXCEP_ENV!(4i32));
-}
-'__join_0: {
-// Evaluate the \_Sx namespace object containing the register values
-// for this state
-(*(*__slate_slot_23)).relative_pathname = acpi_gbl_sleep_state_names[(sleep_state as i32) as usize];
-*__slate_slot_24 = acpi_ns_evaluate(*__slate_slot_23);
-if ACPI_FAILURE!(*__slate_slot_24) != 0 {
-if *__slate_slot_24 == EXCEP_ENV!(5i32) {
-// The _Sx states are optional, ignore NOT_FOUND
-break '__join_0;
-}
-} else {
-// Must have a return object
-if unsafe { (*(*__slate_slot_23)).return_object }.is_null() {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 377i32, c"No Sleep State object returned from [%s]".as_ptr() as *mut u8, unsafe { (*(*__slate_slot_23)).relative_pathname });
-*__slate_slot_24 = EXCEP_AML!(18i32);
-} else {
-'__join_3: {
-// Return object must be of type Package
-if ((*(*(*__slate_slot_23)).return_object).common.r#type as i32) != 4 {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 386i32, c"Sleep State return object is not a Package".as_ptr() as *mut u8);
-*__slate_slot_24 = EXCEP_AML!(3i32);
-} else {
-// Any warnings about the package length or the object types have
-// already been issued by the predefined name module -- there is no
-// need to repeat them here.
-*__slate_slot_22 = (*(*(*__slate_slot_23)).return_object).package.elements;
-let __t0: u32 = (*(*(*__slate_slot_23)).return_object).package.count;
-if __t0 == 0 {
-*__slate_slot_24 = EXCEP_AML!(11i32);
-break '__join_3;
-} else {
-if __t0 == 1 {
-if ((*(*(*__slate_slot_22).wrapping_offset(0 as isize))).common.r#type as i32) != 1 {
-*__slate_slot_24 = EXCEP_AML!(3i32);
-break '__join_3;
-} else {
-// A valid _Sx_ package with one integer
-*sleep_type_a = (*(*(*__slate_slot_22).wrapping_offset(0 as isize))).integer.value as u8;
-*sleep_type_b = ((*(*(*__slate_slot_22).wrapping_offset(0 as isize))).integer.value >> 8i32) as u8;
-break '__join_3;
-}
-}
-}
-if ((*(*(*__slate_slot_22).wrapping_offset(0 as isize))).common.r#type as i32) != 1 || ((*(*(*__slate_slot_22).wrapping_offset(1 as isize))).common.r#type as i32) != 1 {
-*__slate_slot_24 = EXCEP_AML!(3i32);
-} else {
-// A valid _Sx_ package with two integers
-*sleep_type_a = (*(*(*__slate_slot_22).wrapping_offset(0 as isize))).integer.value as u8;
-*sleep_type_b = (*(*(*__slate_slot_22).wrapping_offset(1 as isize))).integer.value as u8;
-}
-}
-}
-acpi_ut_remove_reference((*(*__slate_slot_23)).return_object);
-}
-}
-if ACPI_FAILURE!(*__slate_slot_24) != 0 {
-ACPI_EXCEPTION!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 438i32, *__slate_slot_24, c"While evaluating Sleep State [%s]".as_ptr() as *mut u8, unsafe { (*(*__slate_slot_23)).relative_pathname });
-}
-}
-ACPI_FREE!(*__slate_slot_23);
-return_ACPI_STATUS__298!(*__slate_slot_24);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_get_sleep_type_data(
+    sleep_state: u8,
+    sleep_type_a: *mut u8,
+    sleep_type_b: *mut u8,
+) -> u32 {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut status: u32 = 0;
+    let mut info: *mut acpi_evaluate_info = core::ptr::null_mut();
+    let mut elements: *mut *mut acpi_operand_object = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE__108!();
+    // Validate parameters
+    if (sleep_state as i32) > (ACPI_S_STATES_MAX as i32)
+        || ::slate_support::opaque_is_null(sleep_type_a)
+        || ::slate_support::opaque_is_null(sleep_type_b) {
+        return_ACPI_STATUS__102!(AE_BAD_PARAMETER!());
+    }
+    // Allocate the evaluation information block
+    let mut __v0: *mut ();
+    let mut __v1: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        let mut __v2: i32;
+        let mut _flags: u64 = 0;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        _flags = arch_local_save_flags();
+        let mut __v3: i32;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v3 = arch_irqs_disabled_flags(_flags);
+        __v2 = __v3;
+        _res = _kzalloc_noprof(
+            core::mem::size_of::<acpi_evaluate_info>() as u64,
+            if __v2 != 0 {
+                ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            } else {
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+            },
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        let mut __v5: i32;
+        let mut _flags: u64 = 0;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        _flags = arch_local_save_flags();
+        let mut __v6: i32;
+        let mut __dummy: u64 = 0;
+        let mut __dummy2: u64 = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v6 = arch_irqs_disabled_flags(_flags);
+        __v5 = __v6;
+        _res = _kzalloc_noprof(
+            core::mem::size_of::<acpi_evaluate_info>() as u64,
+            if __v5 != 0 {
+                ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            } else {
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+            },
+            unsafe {
+                *{
+                    __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_7)
+                }
+            },
+        );
+    }
+    __v1 = _res;
+    __v0 = __v1;
+    info = __v0 as *mut acpi_evaluate_info;
+    if ::slate_support::opaque_is_null(info) {
+        return_ACPI_STATUS__814!(AE_NO_MEMORY!());
+    }
+    // Evaluate the \_Sx namespace object containing the register values
+    // for this state
+    unsafe {
+        (*info).relative_pathname = acpi_gbl_sleep_state_names[sleep_state as usize];
+    }
+    status = unsafe { acpi_ns_evaluate(info) };
+    '__slate_break_8: {
+        if ACPI_FAILURE!(status) != 0 {
+            if status == AE_NOT_FOUND!() {
+                // The _Sx states are optional, ignore NOT_FOUND
+                break '__slate_break_8;
+            }
+        } else {
+            // Must have a return object
+            if ::slate_support::opaque_is_null(unsafe { (*info).return_object }) {
+                unsafe {
+                    ACPI_ERROR!(
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        377i32,
+                        c"No Sleep State object returned from [%s]".as_ptr() as *mut u8,
+                        (*info).relative_pathname
+                    );
+                }
+                status = AE_AML_NO_RETURN_VALUE!();
+            } else {
+                // Return object must be of type Package
+                if (unsafe { (*(*info).return_object).common.r#type as i32 })
+                    != ACPI_TYPE_PACKAGE {
+                    ACPI_ERROR!(
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        386i32,
+                        c"Sleep State return object is not a Package".as_ptr() as *mut u8
+                    );
+                    status = AE_AML_OPERAND_TYPE!();
+                } else {
+                    // Any warnings about the package length or the object types have
+                    // already been issued by the predefined name module -- there is no
+                    // need to repeat them here.
+                    elements = unsafe { (*(*info).return_object).package.elements };
+                    match unsafe { (*(*info).return_object).package.count } {
+                        0 => {
+                            status = AE_AML_PACKAGE_LIMIT!();
+                        }
+                        1 => {
+                            if (unsafe {
+                                (*(*elements.wrapping_offset(0 as isize))).common.r#type
+                                    as i32
+                            }) != ACPI_TYPE_INTEGER {
+                                status = AE_AML_OPERAND_TYPE!();
+                            } else {
+                                // A valid _Sx_ package with one integer
+                                unsafe {
+                                    *sleep_type_a = (*(*elements
+                                        .wrapping_offset(0 as isize))).integer.value as u8;
+                                    *sleep_type_b = ((*(*elements
+                                        .wrapping_offset(0 as isize))).integer.value >> 8i32) as u8;
+                                }
+                            }
+                        }
+                        _ => {
+                            if (unsafe {
+                                (*(*elements.wrapping_offset(0 as isize))).common.r#type
+                                    as i32
+                            }) != ACPI_TYPE_INTEGER
+                                || (unsafe {
+                                    (*(*elements.wrapping_offset(1 as isize))).common.r#type
+                                        as i32
+                                }) != ACPI_TYPE_INTEGER {
+                                status = AE_AML_OPERAND_TYPE!();
+                            } else {
+                                // A valid _Sx_ package with two integers
+                                unsafe {
+                                    *sleep_type_a = (*(*elements
+                                        .wrapping_offset(0 as isize))).integer.value as u8;
+                                    *sleep_type_b = (*(*elements
+                                        .wrapping_offset(1 as isize))).integer.value as u8;
+                                }
+                            }
+                        }
+                    }
+                }
+                unsafe { acpi_ut_remove_reference((*info).return_object) };
+            }
+        }
+        if ACPI_FAILURE!(status) != 0 {
+            unsafe {
+                ACPI_EXCEPTION!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    438i32,
+                    status,
+                    c"While evaluating Sleep State [%s]".as_ptr() as *mut u8,
+                    (*info).relative_pathname
+                );
+            }
+        }
+    }
+    ACPI_FREE!(info);
+    return_ACPI_STATUS__597!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_sleep_type_data_215: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u8, *mut u8, *mut u8) -> u32>, *mut ()>(Some(acpi_get_sleep_type_data)) };
+static mut __UNIQUE_ID_addressable_acpi_get_sleep_type_data_215: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u8, *mut u8, *mut u8) -> u32>, *mut ()>(
+        Some(acpi_get_sleep_type_data),
+    )
+};
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";

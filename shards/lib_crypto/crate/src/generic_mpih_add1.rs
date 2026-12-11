@@ -2441,36 +2441,42 @@
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
-extern "C" fn mpihelp_add_n(mut res_ptr: *mut u64, mut s1_ptr: *mut u64, mut s2_ptr: *mut u64, size: i32) -> u64 {
-let mut x: u64 = 0;
-let mut y: u64 = 0;
-let mut cy: u64 = 0;
-let mut j: i32 = 0;
-// The loop counter and index J goes from -SIZE to -1.  This way
-// the loop becomes faster.
-j = size.wrapping_neg();
-// Offset the base pointers to compensate for the negative indices.
-let __v0: *mut u64 = s1_ptr;
-s1_ptr = __v0.wrapping_offset(-(j as isize));
-let __v2: *mut u64 = s2_ptr;
-s2_ptr = __v2.wrapping_offset(-(j as isize));
-let __v4: *mut u64 = res_ptr;
-res_ptr = __v4.wrapping_offset(-(j as isize));
-loop {
-y = unsafe { *s2_ptr.wrapping_offset(j as isize) };
-x = unsafe { *s1_ptr.wrapping_offset(j as isize) };
-y = y.wrapping_add(cy); // add previous carry to one addend
-cy = (y < cy) as u64; // get out carry from that addition
-y = y.wrapping_add(x); // add other addend
-cy = cy.wrapping_add(((y < x) as i32) as u64); // get out carry from that add, combine
-unsafe {
-*res_ptr.wrapping_offset(j as isize) = y;
-}
-let __v14: i32 = j.wrapping_add(1);
-j = __v14;
-if __v14 == 0 {
-break;
-}
-}
-cy
+extern "C" fn mpihelp_add_n(
+    mut res_ptr: *mut u64,
+    mut s1_ptr: *mut u64,
+    mut s2_ptr: *mut u64,
+    size: i32,
+) -> u64 {
+    let mut x: u64 = 0;
+    let mut y: u64 = 0;
+    let mut cy: u64 = 0;
+    let mut j: i32 = 0;
+    // The loop counter and index J goes from -SIZE to -1.  This way
+    // the loop becomes faster.
+    j = size.wrapping_neg();
+    // Offset the base pointers to compensate for the negative indices.
+    s1_ptr = s1_ptr.wrapping_offset(-(j as isize));
+    s2_ptr = s2_ptr.wrapping_offset(-(j as isize));
+    res_ptr = res_ptr.wrapping_offset(-(j as isize));
+    cy = 0;
+    loop {
+        y = unsafe { *s2_ptr.wrapping_offset(j as isize) };
+        x = unsafe { *s1_ptr.wrapping_offset(j as isize) };
+        y = y.wrapping_add(cy); // add previous carry to one addend
+        cy = (y < cy) as u64; // get out carry from that addition
+        y = y.wrapping_add(x); // add other addend
+        cy = cy
+            .wrapping_add(
+                ((y < x) as i32) as u64,
+            ); // get out carry from that add, combine
+        unsafe {
+            *res_ptr.wrapping_offset(j as isize) = y;
+        }
+        let __v1: i32 = j.wrapping_add(1);
+        j = __v1;
+        if __v1 == 0 {
+            break;
+        }
+    }
+    cy
 }

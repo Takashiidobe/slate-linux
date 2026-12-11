@@ -218,16 +218,6 @@
 //! Always evaluates to 1 so you may use it easily in comparisons.
 //! const_*() definitions provide good compile-time optimizations when
 //! the passed arguments can be resolved at compile time.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
@@ -669,9 +659,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1447,10 +1434,8 @@
 // No such file or directory
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
 // Device or resource busy
-// Invalid argument
 // Text file busy
 // Operation not supported on transport endpoint
 // Operation is not supported
@@ -1465,37 +1450,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -2195,123 +2150,217 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
+macro_rules! ARRAY_SIZE {
+    () => {
+        (((const { core::mem::size_of::<[*const font_desc; 1]>() }) as u64)
+                / ((const { core::mem::size_of::<*const font_desc>() }) as u64))
+            .wrapping_add(__must_be_array__4!() as u64)
+    };
+}
+
+/// ARRAY_SIZE - get the number of elements in array @arr
+/// @arr: array to be sized
 macro_rules! ARRAY_SIZE__2 {
-() => {
-((core::mem::size_of::<[*const font_desc; 1]>() as u64) / (core::mem::size_of::<*const font_desc>() as u64)).wrapping_add(__must_be_array__2!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[*const font_desc; 1]>() as u64)
+                / (core::mem::size_of::<*const font_desc>() as u64))
+            .wrapping_add(__must_be_array__5!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__3 {
-() => {
-(((const { core::mem::size_of::<[*const font_desc; 1]>() }) as u64) / ((const { core::mem::size_of::<*const font_desc>() }) as u64)).wrapping_add(__must_be_array__4!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[*const font_desc; 1]>() as u64)
+                / (core::mem::size_of::<*const font_desc>() as u64))
+            .wrapping_add(__must_be_array!() as u64)
+    };
 }
 
-/// ARRAY_SIZE - get the number of elements in array @arr
-/// @arr: array to be sized
-macro_rules! ARRAY_SIZE__4 {
-() => {
-((core::mem::size_of::<[*const font_desc; 1]>() as u64) / (core::mem::size_of::<*const font_desc>() as u64)).wrapping_add(__must_be_array!() as u64)
-};
-}
+const BITS_PER_LONG: i32 = 64i32;
 
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
+
 macro_rules! FNTSIZE {
-($fd:expr) => {
-unsafe { *(($fd) as *mut i32).wrapping_offset(2i32.wrapping_neg() as isize) }
-};
+    ($fd:expr) => {
+        unsafe { *(($fd) as *mut i32).wrapping_offset(2i32.wrapping_neg() as isize) }
+    };
 }
 
 macro_rules! FNTSUM {
-($fd:expr) => {
-unsafe { *(($fd) as *mut i32).wrapping_offset(4i32.wrapping_neg() as isize) }
-};
+    ($fd:expr) => {
+        unsafe { *(($fd) as *mut i32).wrapping_offset(4i32.wrapping_neg() as isize) }
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 /// Extra word getters
 macro_rules! REFCOUNT {
-($fd:expr) => {
-unsafe { *(($fd) as *mut i32).wrapping_offset(1i32.wrapping_neg() as isize) }
-};
+    ($fd:expr) => {
+        unsafe { *(($fd) as *mut i32).wrapping_offset(1i32.wrapping_neg() as isize) }
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2321,40 +2370,66 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __must_be_array {
-() => {
-core::mem::size_of::<__SlateRecord_fonts_c_349>() as i32
-};
-}
-
-macro_rules! __must_be_array__2 {
-() => {
-core::mem::size_of::<__SlateRecord_fonts_c_382>() as i32
-};
+    () => {
+        core::mem::size_of::<__SlateRecord_fonts_c_349>() as i32
+    };
 }
 
 macro_rules! __must_be_array__4 {
-() => {
-((const { core::mem::size_of::<__SlateRecord_fonts_c_348>() }) as u64) as i32
-};
+    () => {
+        (const { core::mem::size_of::<__SlateRecord_fonts_c_348>() }) as i32
+    };
+}
+
+macro_rules! __must_be_array__5 {
+    () => {
+        core::mem::size_of::<__SlateRecord_fonts_c_382>() as i32
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
+    () => {};
 }
-};
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_1c5364fcd9da51fe($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
 }
 
 /// check_add_overflow() - Calculate addition with overflow checking
@@ -2367,17 +2442,17 @@ while false {
 /// *@d holds the results of the attempted addition, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_add_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*$d = __t3 as i32;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as i32) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) + (($b) as i128);
+                unsafe {
+                    *$d = __t as i32;
+                }
+                ((__t as i32) as i128) != __t
+            },
+        )
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2390,78 +2465,71 @@ __t.checked_add(__t2).is_none() || ((__t3 as i32) as i128) != __t3
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow__2 {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as i32;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as i32) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) * (($b) as i128);
+                unsafe {
+                    *$d = __t as i32;
+                }
+                ((__t as i32) as i128) != __t
+            },
+        )
+    };
 }
 
 macro_rules! console_font_pitch {
-($font:expr) => {
-font_glyph_pitch(unsafe { (*$font).width })
-};
+    ($font:expr) => {
+        font_glyph_pitch(unsafe { (*$font).width })
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 macro_rules! offsetof__2 {
-() => {
-16u64
-};
+    () => {
+        16u64
+    };
 }
 
 macro_rules! test_bit {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
-}
-};
+    ($nr:expr, $addr:expr) => {
+        bitop!($nr, $addr)
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
     static mut sighand_cachep: *mut kmem_cache;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
-    static mut font_vga_8x16: font_desc;
+    static font_vga_8x16: font_desc;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
     fn memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn memset(arg0: *mut (), arg1: i32, arg2: u64) -> *mut ();
@@ -2486,7 +2554,7 @@ unsafe extern "llvm-intrinsic" {
 }
 
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
 #[repr(C, align(16))]
@@ -2495,9 +2563,7 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2629,10 +2695,9 @@ struct console_font {
     data: *mut u8,
 }
 
-
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_sub_overflow() - Calculate subtraction with overflow checking
@@ -2646,60 +2711,88 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_fonts_c_348 {
-}
-
+struct __SlateRecord_fonts_c_348 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_fonts_c_349 {
-}
-
+struct __SlateRecord_fonts_c_349 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_fonts_c_382 {
-}
+struct __SlateRecord_fonts_c_382 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_HARDWALL_BIT: u32 = 20;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
 
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -2712,44 +2805,47 @@ __v0 != 0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("32: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 32b - ., 3; .popsection\n# {0}", const 32 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("33: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 33b - ., 4; .popsection\n# {0}", const 33 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "32: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 32b - ., 3; .popsection\n# {0}",
+                    const 32i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "33: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 33b - ., 4; .popsection\n# {0}",
+                    const 33i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2760,8 +2856,11 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 // IS_ERR_VALUE - Detect an error pointer.
@@ -2770,7 +2869,7 @@ arch_test_bit(nr, addr)
 // Like IS_ERR(), but does not generate a compiler warning if result is unused.
 #[inline(always)]
 fn ERR_PTR(error: i64) -> *mut () {
-error as *mut ()
+    error as *mut ()
 }
 
 #[repr(C)]
@@ -2783,14 +2882,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2799,16 +2896,13 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -2816,159 +2910,184 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_392() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}", const 393 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_392() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}",
+                const 393i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 fn font_glyph_pitch(width: u32) -> u32 {
-width.wrapping_add(8).wrapping_sub(1) / 8
+    width.wrapping_add(8).wrapping_sub(1) / 8
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_font_data_import: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_get: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_put: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_size: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_glyph_buf: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_is_equal: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_export: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_find_font: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_get_default_font: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous", sym font_data_import, sym font_data_get, sym font_data_put, sym font_data_size, sym font_data_glyph_buf, sym font_data_is_equal, sym font_data_export, sym find_font, sym get_default_font, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_font_data_import: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_get: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_put: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_size: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_glyph_buf: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_is_equal: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_font_data_export: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_find_font: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_get_default_font: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous",
+    sym font_data_import,
+    sym font_data_get,
+    sym font_data_put,
+    sym font_data_size,
+    sym font_data_glyph_buf,
+    sym font_data_is_equal,
+    sym font_data_export,
+    sym find_font,
+    sym get_default_font,
+    options(att_syntax),
+);
 
 fn font_glyph_size(width: u32, vpitch: u32) -> u32 {
-font_glyph_pitch(width).wrapping_mul(vpitch)
+    font_glyph_pitch(width).wrapping_mul(vpitch)
 }
 
 fn font_data_buf(fd: *const u8) -> *const u8 {
-fd
+    fd
 }
 
 #[repr(C)]
@@ -2983,27 +3102,22 @@ struct font_desc {
     pref: i32,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fonts.find_font")]
 extern "C" fn find_font(name: *const u8) -> *const font_desc {
-let mut i: u32 = 0;
-loop {
-if ARRAY_SIZE__3!() == 0 {
-unsafe { __compiletime_assert_452() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-while (i as u64) < ARRAY_SIZE__4!() {
-if (unsafe { strcmp((*fonts[i as usize]).name, name) }) == 0 {
-return unsafe { fonts[i as usize] };
-}
-i = i.wrapping_add(1);
-}
-core::ptr::null::<font_desc>()
+    let mut i: u32 = 0;
+    if ARRAY_SIZE!() == 0 {
+        unsafe { __compiletime_assert_452() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__3!() {
+        if (unsafe { strcmp((*fonts[i as usize]).name, name) }) == 0 {
+            return unsafe { fonts[i as usize] };
+        }
+        i = i.wrapping_add(1);
+    }
+    core::ptr::null::<font_desc>()
 }
 
 #[repr(C, packed)]
@@ -3013,20 +3127,22 @@ struct font_data {
     data: [u8; 0],
 }
 
-
 // Helpers for font_data_t
 fn to_font_data_struct(fd: *const u8) -> *mut font_data {
-let mut __v0: *mut font_data;
-__v0 = ((unsafe { (fd as *const u8).wrapping_offset(-(offsetof__2!() as isize)) }) as *mut ()) as *mut font_data;
-__v0
+    let mut __v0: *mut font_data;
+    __v0 = unsafe {
+        (((fd as *mut ()) as *const u8).wrapping_offset(-(offsetof__2!() as isize))
+            as *mut ()) as *mut font_data
+    };
+    __v0
 }
 
 fn font_data_is_internal(fd: *const u8) -> bool {
-return REFCOUNT!(fd) == 0; // internal fonts have no reference counting
+    return REFCOUNT!(fd) == 0; // internal fonts have no reference counting
 }
 
 fn font_data_free(fd: *const u8) {
-unsafe { kfree(to_font_data_struct(fd) as *const ()) };
+    unsafe { kfree(to_font_data_struct(fd) as *const ()) };
 }
 
 /// font_data_import - Allocates and initializes font data from user space
@@ -3045,72 +3161,129 @@ unsafe { kfree(to_font_data_struct(fd) as *const ()) };
 /// Newly initialized font data on success, or a pointer-encoded errno value otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fonts.font_data_import")]
-extern "C" fn font_data_import(font: *const console_font, vpitch: u32, calc_csum: Option<unsafe extern "C" fn(u32, *const (), u64) -> u32>) -> *const u8 {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let pitch: u32 = console_font_pitch!(font);
-let h: u32 = unsafe { (*font).height };
-let charcount: u32 = unsafe { (*font).charcount };
-let data: *const u8 = (unsafe { (*font).data }) as *const u8;
-let mut csum: u32 = 0;
-let mut font_data: *mut font_data = unsafe { core::mem::zeroed() };
-let mut size: i32 = 0;
-let mut alloc_size: i32 = 0;
-// Check for integer overflow in font-size calculation
-let __v0: bool = check_mul_overflow__2!(h, pitch, core::ptr::addr_of_mut!(size)) || check_mul_overflow__2!(size, charcount, core::ptr::addr_of_mut!(size));
-if __v0 {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *const u8;
-}
-// Check for overflow in allocation size calculation
-if check_add_overflow!(16u64, size, core::ptr::addr_of_mut!(alloc_size)) {
-return ERR_PTR(22i32.wrapping_neg() as i64) as *const u8;
-}
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(alloc_size as u64, 1051840u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(alloc_size as u64, 1051840u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-font_data = __v1 as *mut font_data;
-if font_data.is_null() {
-return ERR_PTR(12i32.wrapping_neg() as i64) as *const u8;
-}
-unsafe { memset((core::ptr::addr_of_mut!((*font_data).extra) as *mut u32) as *mut (), 0i32, core::mem::size_of::<[u32; 4]>() as u64) };
-for i in 0..charcount {
-unsafe { memcpy((core::ptr::addr_of_mut!((*font_data).data) as *mut u8).wrapping_offset(i.wrapping_mul(h).wrapping_mul(pitch) as isize) as *mut (), data.wrapping_offset(i.wrapping_mul(vpitch).wrapping_mul(pitch) as isize) as *const (), h.wrapping_mul(pitch) as u64) };
-}
-if calc_csum != None {
-csum = unsafe { calc_csum.unwrap()(0u32, (core::ptr::addr_of_mut!((*font_data).data) as *mut u8) as *const (), size as u64) };
-}
-let fd: *const u8 = (unsafe { core::ptr::addr_of_mut!((*font_data).data) as *mut u8 }) as *const u8;
-unsafe {
-*(fd as *mut i32).wrapping_offset(1i32.wrapping_neg() as isize) = 1;
-}
-// start with reference acquired
-unsafe {
-*(fd as *mut i32).wrapping_offset(2i32.wrapping_neg() as isize) = size;
-}
-unsafe {
-*(fd as *mut i32).wrapping_offset(4i32.wrapping_neg() as isize) = csum as i32;
-}
-fd
+extern "C" fn font_data_import(
+    font: *const console_font,
+    vpitch: u32,
+    calc_csum: Option<unsafe extern "C" fn(u32, *const (), u64) -> u32>,
+) -> *const u8 {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let pitch: u32 = console_font_pitch!(font);
+    let h: u32 = unsafe { (*font).height };
+    let charcount: u32 = unsafe { (*font).charcount };
+    let data: *const u8 = unsafe { (*font).data as *const u8 };
+    let mut csum: u32 = 0;
+    let mut font_data: *mut font_data = core::ptr::null_mut();
+    let mut size: i32 = 0;
+    let mut alloc_size: i32 = 0;
+    let mut fd: *const u8 = core::ptr::null();
+    // Check for integer overflow in font-size calculation
+    let __v0: bool = if check_mul_overflow__2!(h, pitch, core::ptr::addr_of_mut!(size)) {
+        true
+    } else {
+        check_mul_overflow__2!(size, charcount, core::ptr::addr_of_mut!(size))
+    };
+    if __v0 {
+        return ERR_PTR(EINVAL.wrapping_neg() as i64) as *const u8;
+    }
+    // Check for overflow in allocation size calculation
+    if check_add_overflow!(16u64, size, core::ptr::addr_of_mut!(alloc_size)) {
+        return ERR_PTR(EINVAL.wrapping_neg() as i64) as *const u8;
+    }
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            alloc_size as u64,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_HARDWALL_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            alloc_size as u64,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_HARDWALL_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    font_data = __v1 as *mut font_data;
+    if ::slate_support::opaque_is_null(font_data) {
+        return ERR_PTR(ENOMEM.wrapping_neg() as i64) as *const u8;
+    }
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!((*font_data).extra) as *mut (),
+            0i32,
+            core::mem::size_of::<[u32; 4]>() as u64,
+        )
+    };
+    for i in 0..charcount {
+        unsafe {
+            memcpy(
+                (core::ptr::addr_of_mut!((*font_data).data) as *mut u8)
+                    .wrapping_offset(i.wrapping_mul(h).wrapping_mul(pitch) as isize)
+                    as *mut (),
+                data.wrapping_offset(i.wrapping_mul(vpitch).wrapping_mul(pitch) as isize)
+                    as *const (),
+                h.wrapping_mul(pitch) as u64,
+            )
+        };
+    }
+    if calc_csum != None {
+        csum = unsafe {
+            calc_csum
+                .unwrap()(
+                0u32,
+                core::ptr::addr_of_mut!((*font_data).data) as *const (),
+                size as u64,
+            )
+        };
+    }
+    fd = unsafe { core::ptr::addr_of_mut!((*font_data).data) as *const u8 };
+    unsafe {
+        *(fd as *mut i32).wrapping_offset(-1 as isize) = 1;
+    } // start with reference acquired
+    unsafe {
+        *(fd as *mut i32).wrapping_offset(-2 as isize) = size;
+        *(fd as *mut i32).wrapping_offset(-4 as isize) = csum as i32;
+    }
+    fd
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_font_data_import_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const console_font, u32, Option<unsafe extern "C" fn(u32, *const (), u64) -> u32>) -> *const u8>, *mut ()>(Some(font_data_import)) };
+static mut __UNIQUE_ID_addressable_font_data_import_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const console_font, u32, Option<unsafe extern "C" fn(u32, *const (), u64) -> u32>) -> *const u8>, *mut ()>(
+        Some(font_data_import),
+    )
+};
 
 /// font_data_get - Acquires a reference on font data
 /// @fd: Font data
@@ -3125,49 +3298,53 @@ static mut __UNIQUE_ID_addressable_font_data_import_441: *mut () = unsafe { core
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fonts.font_data_get")]
 extern "C" fn font_data_get(fd: *const u8) {
-if font_data_is_internal(fd) {
-return;
-}
-// never ref static data
-let mut __v0: i64;
-let __ret_warn_on: i32 = (REFCOUNT!(fd) == 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("442: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 442b - ., 3; .popsection\n# {0}", const 442 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_font_data_get_1, sym __slate_asm_string_font_data_get_2, const 130 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("443: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 443b - ., 4; .popsection\n# {0}", const 443 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return;
-}
-// should never be 0
-let __v5: *mut i32 = (fd as *mut i32).wrapping_offset(1i32.wrapping_neg() as isize);
-let __v6: i32 = unsafe { *__v5 };
-unsafe {
-*__v5 = __v6.wrapping_add(1);
-}
+    if font_data_is_internal(fd) {
+        return;
+    } // never ref static data
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (REFCOUNT!(fd) == 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "442: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 442b - ., 3; .popsection\n# {0}",
+                const 442i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_font_data_get_1,
+                sym __slate_asm_string_font_data_get_2,
+                const 130i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "443: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 443b - ., 4; .popsection\n# {0}",
+                const 443i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return;
+    } // should never be 0
+    unsafe {
+        *(fd as *mut i32).wrapping_offset(-1 as isize) = (*(fd as *mut i32)
+                .wrapping_offset(-1 as isize))
+            .wrapping_add(1);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_font_data_get_444: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8)>, *mut ()>(Some(font_data_get)) };
+static mut __UNIQUE_ID_addressable_font_data_get_444: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8)>, *mut ()>(
+        Some(font_data_get),
+    )
+};
 
 /// font_data_put - Release a reference on font data
 /// @fd: Font data
@@ -3184,56 +3361,59 @@ static mut __UNIQUE_ID_addressable_font_data_get_444: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fonts.font_data_put")]
 extern "C" fn font_data_put(fd: *const u8) -> bool {
-let mut count: u32 = 0;
-if font_data_is_internal(fd) {
-return false;
-}
-// never unref static data
-let mut __v0: i64;
-let __ret_warn_on: i32 = (REFCOUNT!(fd) == 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("445: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 445b - ., 3; .popsection\n# {0}", const 445 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_font_data_put_1, sym __slate_asm_string_font_data_put_2, const 157 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("446: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 446b - ., 4; .popsection\n# {0}", const 446 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-if __v0 != 0 {
-return false;
-}
-// should never be 0
-let __v5: *mut i32 = (fd as *mut i32).wrapping_offset(1i32.wrapping_neg() as isize);
-let __v6: i32 = unsafe { *__v5 };
-let __v7: i32 = __v6.wrapping_sub(1);
-unsafe {
-*__v5 = __v7;
-}
-count = __v7 as u32;
-if count == 0 {
-font_data_free(fd);
-}
-count == 0
+    let mut count: u32 = 0;
+    if font_data_is_internal(fd) {
+        return false;
+    } // never unref static data
+    let mut __v0: i64;
+    let __ret_warn_on: i32 = (REFCOUNT!(fd) == 0) as i32;
+    if unlikely__2!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "445: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 445b - ., 3; .popsection\n# {0}",
+                const 445i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_font_data_put_1,
+                sym __slate_asm_string_font_data_put_2,
+                const 157i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "446: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 446b - ., 4; .popsection\n# {0}",
+                const 446i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    __v0 = (__ret_warn_on != 0) as i64;
+    if __v0 != 0 {
+        return false;
+    } // should never be 0
+    let __v3: *mut i32 = (fd as *mut i32).wrapping_offset(-1 as isize);
+    let __v4: i32 = unsafe { (*__v3).wrapping_sub(1) };
+    unsafe {
+        *__v3 = __v4;
+    }
+    count = __v4 as u32;
+    if count == 0 {
+        font_data_free(fd);
+    }
+    count == 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_font_data_put_447: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(Some(font_data_put)) };
+static mut __UNIQUE_ID_addressable_font_data_put_447: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> bool>, *mut ()>(
+        Some(font_data_put),
+    )
+};
 
 /// font_data_size - Return size of the font data in bytes
 /// @fd: Font data
@@ -3243,15 +3423,19 @@ static mut __UNIQUE_ID_addressable_font_data_put_447: *mut () = unsafe { core::m
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fonts.font_data_size")]
 extern "C" fn font_data_size(fd: *const u8) -> u32 {
-FNTSIZE!(fd) as u32
+    FNTSIZE!(fd) as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_font_data_size_448: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> u32>, *mut ()>(Some(font_data_size)) };
+static mut __UNIQUE_ID_addressable_font_data_size_448: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> u32>, *mut ()>(
+        Some(font_data_size),
+    )
+};
 
 fn font_data_num_glyphs(fd: *const u8, width: u32, height: u32) -> u32 {
-font_data_size(fd) / font_glyph_size(width, height)
+    font_data_size(fd) / font_glyph_size(width, height)
 }
 
 /// font_data_glyph_buf() - Returns the glyph for a specific character as raw bytes
@@ -3269,16 +3453,26 @@ font_data_size(fd) / font_glyph_size(width, height)
 /// provided buffer is read-only.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fonts.font_data_glyph_buf")]
-extern "C" fn font_data_glyph_buf(fd: *const u8, width: u32, vpitch: u32, c: u32) -> *const u8 {
-if c >= font_data_num_glyphs(fd, width, vpitch) {
-return core::ptr::null::<u8>();
-}
-font_data_buf(fd).wrapping_offset(font_glyph_size(width, vpitch).wrapping_mul(c) as isize)
+extern "C" fn font_data_glyph_buf(
+    fd: *const u8,
+    width: u32,
+    vpitch: u32,
+    c: u32,
+) -> *const u8 {
+    if c >= font_data_num_glyphs(fd, width, vpitch) {
+        return core::ptr::null::<u8>();
+    }
+    font_data_buf(fd)
+        .wrapping_offset(font_glyph_size(width, vpitch).wrapping_mul(c) as isize)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_font_data_glyph_buf_449: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, u32, u32) -> *const u8>, *mut ()>(Some(font_data_glyph_buf)) };
+static mut __UNIQUE_ID_addressable_font_data_glyph_buf_449: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, u32, u32, u32) -> *const u8>, *mut ()>(
+        Some(font_data_glyph_buf),
+    )
+};
 
 /// font_data_is_equal - Compares font data for equality
 /// @lhs: Left-hand side font data
@@ -3294,21 +3488,25 @@ static mut __UNIQUE_ID_addressable_font_data_glyph_buf_449: *mut () = unsafe { c
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fonts.font_data_is_equal")]
 extern "C" fn font_data_is_equal(lhs: *const u8, rhs: *const u8) -> bool {
-if (font_data_is_internal(lhs) as i32) != (font_data_is_internal(rhs) as i32) {
-return false;
-}
-if font_data_size(lhs) != font_data_size(rhs) {
-return false;
-}
-if FNTSUM!(lhs) != 0 && FNTSUM!(rhs) != 0 && FNTSUM!(lhs) != FNTSUM!(rhs) {
-return false;
-}
-(unsafe { memcmp(lhs as *const (), rhs as *const (), FNTSIZE!(lhs) as u64) }) == 0
+    if (font_data_is_internal(lhs) as i32) != (font_data_is_internal(rhs) as i32) {
+        return false;
+    }
+    if font_data_size(lhs) != font_data_size(rhs) {
+        return false;
+    }
+    if FNTSUM!(lhs) != 0 && FNTSUM!(rhs) != 0 && FNTSUM!(lhs) != FNTSUM!(rhs) {
+        return false;
+    }
+    (unsafe { memcmp(lhs as *const (), rhs as *const (), FNTSIZE!(lhs) as u64) }) == 0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_font_data_is_equal_450: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> bool>, *mut ()>(Some(font_data_is_equal)) };
+static mut __UNIQUE_ID_addressable_font_data_is_equal_450: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *const u8) -> bool>, *mut ()>(
+        Some(font_data_is_equal),
+    )
+};
 
 /// font_data_export - Stores font data for user space
 /// @fd: Font data
@@ -3324,37 +3522,52 @@ static mut __UNIQUE_ID_addressable_font_data_is_equal_450: *mut () = unsafe { co
 /// 0 on success, or a negative errno code otherwise.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fonts.font_data_export")]
-extern "C" fn font_data_export(fd: *const u8, font: *mut console_font, vpitch: u32) -> i32 {
-let mut font_data: *const u8 = font_data_buf(fd);
-let mut data: *mut u8 = unsafe { (*font).data };
-let pitch: u32 = console_font_pitch!(font);
-let mut glyphsize: u32 = 0;
-let mut i: u32 = 0;
-if (unsafe { (*font).width }) == 0 || (unsafe { (*font).height }) == 0 || (unsafe { (*font).charcount }) == 0 || unsafe { (*font).data }.is_null() {
-return 0;
-}
-glyphsize = unsafe { (*font).height }.wrapping_mul(pitch);
-if unsafe { (*font).charcount }.wrapping_mul(glyphsize) > font_data_size(fd) {
-return 22i32.wrapping_neg();
-}
-while i < unsafe { (*font).charcount } {
-unsafe { memcpy(data as *mut (), font_data as *const (), glyphsize as u64) };
-unsafe { memset(data.wrapping_offset(glyphsize as isize) as *mut (), 0i32, pitch.wrapping_mul(vpitch).wrapping_sub(glyphsize) as u64) };
-let __v0: *mut u8 = data;
-data = __v0.wrapping_offset(pitch.wrapping_mul(vpitch) as isize);
-let __v2: *const u8 = font_data;
-font_data = __v2.wrapping_offset(glyphsize as isize);
-i = i.wrapping_add(1);
-}
-0
+extern "C" fn font_data_export(
+    fd: *const u8,
+    font: *mut console_font,
+    vpitch: u32,
+) -> i32 {
+    let mut font_data: *const u8 = font_data_buf(fd);
+    let mut data: *mut u8 = unsafe { (*font).data };
+    let pitch: u32 = console_font_pitch!(font);
+    let mut glyphsize: u32 = 0;
+    let mut i: u32 = 0;
+    if (unsafe { (*font).width }) == 0 || (unsafe { (*font).height }) == 0
+        || (unsafe { (*font).charcount }) == 0
+        || ::slate_support::opaque_is_null(unsafe { (*font).data }) {
+        return 0;
+    }
+    glyphsize = unsafe { (*font).height.wrapping_mul(pitch) };
+    if (unsafe { (*font).charcount.wrapping_mul(glyphsize) }) > font_data_size(fd) {
+        return EINVAL.wrapping_neg();
+    }
+    i = 0;
+    while i < unsafe { (*font).charcount } {
+        unsafe { memcpy(data as *mut (), font_data as *const (), glyphsize as u64) };
+        unsafe {
+            memset(
+                data.wrapping_offset(glyphsize as isize) as *mut (),
+                0i32,
+                pitch.wrapping_mul(vpitch).wrapping_sub(glyphsize) as u64,
+            )
+        };
+        data = data.wrapping_offset(pitch.wrapping_mul(vpitch) as isize);
+        font_data = font_data.wrapping_offset(glyphsize as isize);
+        i = i.wrapping_add(1);
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_font_data_export_451: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut console_font, u32) -> i32>, *mut ()>(Some(font_data_export)) };
+static mut __UNIQUE_ID_addressable_font_data_export_451: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8, *mut console_font, u32) -> i32>, *mut ()>(
+        Some(font_data_export),
+    )
+};
 
 // Font lookup
-static mut fonts: [*const font_desc; 1] = [unsafe { core::ptr::addr_of!(font_vga_8x16) }];
+static mut fonts: [*const font_desc; 1] = [core::ptr::addr_of!(font_vga_8x16)];
 
 // find_font - find a font
 // @name: string name of a font
@@ -3365,7 +3578,11 @@ static mut fonts: [*const font_desc; 1] = [unsafe { core::ptr::addr_of!(font_vga
 // specified font.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_find_font_453: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> *const font_desc>, *mut ()>(Some(find_font)) };
+static mut __UNIQUE_ID_addressable_find_font_453: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const u8) -> *const font_desc>, *mut ()>(
+        Some(find_font),
+    )
+};
 
 /// get_default_font - get default font
 /// @xres: screen size of X
@@ -3382,62 +3599,79 @@ static mut __UNIQUE_ID_addressable_find_font_453: *mut () = unsafe { core::mem::
 /// chosen font.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.fonts.get_default_font")]
-extern "C" fn get_default_font(xres: i32, yres: i32, font_w: *mut u64, font_h: *mut u64) -> *const font_desc {
-let mut i: i32 = 0;
-let mut c: i32 = 0;
-let mut cc: i32 = 0;
-let mut res: i32 = 0;
-let mut g: *const font_desc = unsafe { core::mem::zeroed() };
-g = core::ptr::null::<font_desc>();
-cc = 10000i32.wrapping_neg();
-while (i as u64) < ARRAY_SIZE__2!() {
-let f: *const font_desc = unsafe { fonts[i as usize] };
-c = unsafe { (*f).pref };
-if ((yres < 400) as i32) == (((unsafe { (*f).height }) <= 8) as i32) {
-c = c.wrapping_add(1000);
-}
-// prefer a bigger font for high resolution
-res = (((xres as u32) / unsafe { (*f).width }).wrapping_mul((yres as u32) / unsafe { (*f).height }) / 1000) as i32;
-if res > 20 {
-c = c.wrapping_add(20i32.wrapping_sub(res));
-}
-let __v4: bool = font_w.is_null() || test_bit!(unsafe { (*f).width }.wrapping_sub(1), font_w) != 0;
-let __v6: bool = __v4 && (font_h.is_null() || test_bit!(unsafe { (*f).height }.wrapping_sub(1), font_h) != 0);
-if __v6 {
-c = c.wrapping_add(1000);
-}
-if c > cc {
-cc = c;
-g = f;
-}
-i = i.wrapping_add(1);
-}
-g
+extern "C" fn get_default_font(
+    xres: i32,
+    yres: i32,
+    font_w: *mut u64,
+    font_h: *mut u64,
+) -> *const font_desc {
+    let mut i: i32 = 0;
+    let mut c: i32 = 0;
+    let mut cc: i32 = 0;
+    let mut res: i32 = 0;
+    let mut f: *const font_desc = core::ptr::null();
+    let mut g: *const font_desc = core::ptr::null();
+    g = core::ptr::null::<font_desc>();
+    cc = -10000;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__2!() {
+        f = unsafe { fonts[i as usize] };
+        c = unsafe { (*f).pref };
+        if ((yres < 400) as i32) == (((unsafe { (*f).height }) <= 8) as i32) {
+            c = c.wrapping_add(1000);
+        }
+        // prefer a bigger font for high resolution
+        res = (((xres as u32) / unsafe { (*f).width })
+            .wrapping_mul((yres as u32) / unsafe { (*f).height }) / 1000) as i32;
+        if res > 20 {
+            c = c.wrapping_add(20i32.wrapping_sub(res));
+        }
+        let __v0: bool = if ::slate_support::opaque_is_null(font_w)
+            || (unsafe { test_bit!((*f).width.wrapping_sub(1), font_w) }) != 0 {
+            ::slate_support::opaque_is_null(font_h)
+                || (unsafe { test_bit!((*f).height.wrapping_sub(1), font_h) }) != 0
+        } else {
+            false
+        };
+        if __v0 {
+            c = c.wrapping_add(1000);
+        }
+        if c > cc {
+            cc = c;
+            g = f;
+        }
+        i = i.wrapping_add(1);
+    }
+    g
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_get_default_font_454: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32, *mut u64, *mut u64) -> *const font_desc>, *mut ()>(Some(get_default_font)) };
+static mut __UNIQUE_ID_addressable_get_default_font_454: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32, i32, *mut u64, *mut u64) -> *const font_desc>, *mut ()>(
+        Some(get_default_font),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_455: [u8; 50] = [102, 111, 110, 116, 46, 97, 117, 116, 104, 111, 114, 61, 74, 97, 109, 101, 115, 32, 83, 105, 109, 109, 111, 110, 115, 32, 60, 106, 115, 105, 109, 109, 111, 110, 115, 64, 117, 115, 101, 114, 115, 46, 115, 102, 46, 110, 101, 116, 62, 0];
+static __UNIQUE_ID_modinfo_455: [u8; 50] = *b"font.author=James Simmons <jsimmons@users.sf.net>\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_456: [u8; 31] = [102, 111, 110, 116, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 67, 111, 110, 115, 111, 108, 101, 32, 70, 111, 110, 116, 115, 0];
+static __UNIQUE_ID_modinfo_456: [u8; 31] = *b"font.description=Console Fonts\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_457: [u8; 25] = [102, 111, 110, 116, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 102, 111, 110, 116, 115, 47, 102, 111, 110, 116, 0];
+static __UNIQUE_ID_modinfo_457: [u8; 25] = *b"font.file=lib/fonts/font\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_458: [u8; 17] = [102, 111, 110, 116, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_458: [u8; 17] = *b"font.license=GPL\0";
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
 static __slate_asm_string_font_data_get_1: [u8; 1] = *b"\0";
 
@@ -3447,6 +3681,6 @@ static __slate_asm_string_font_data_put_1: [u8; 1] = *b"\0";
 
 static __slate_asm_string_font_data_put_2: [u8; 47] = *b"/home/takashi/c-corpus/linux/lib/fonts/fonts.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

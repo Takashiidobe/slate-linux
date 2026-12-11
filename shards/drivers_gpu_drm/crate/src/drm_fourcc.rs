@@ -452,7 +452,6 @@
 //! Keep unconverted code working
 //! Number of bits in the handle that stack depot doesn't use. Users may store
 //! information in them via stack_depot_set/get_extra_bits.
-//! Reserve 0 for the invalid format specifier
 //! DRM_FORMAT_MAX_PLANES - maximum number of planes a DRM format can have
 // This header exists to force full rebuild when the compiler is upgraded.
 //
@@ -1089,28 +1088,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1728,11 +1705,6 @@
 // the tree for this index (no matter what level of the tree it is found at).
 // This means that storing a NULL entry in the tree is the same as deleting
 // the entry from the tree.
-// color index
-// [7:0] C0:C1:C2:C3:C4:C5:C6:C7 1:1:1:1:1:1:1:1 eight pixels/byte
-// [7:0] C0:C1:C2:C3 2:2:2:2 four pixels/byte
-// [7:0] C0:C1 4:4 two pixels/byte
-// [7:0] C
 // 1 bpp Darkness (inverse relationship between channel value and brightness)
 // [7:0] D0:D1:D2:D3:D4:D5:D6:D7 1:1:1:1:1:1:1:1 eight pixels/byte
 // 2 bpp Darkness (inverse relationship between channel value and brightness)
@@ -1765,7 +1737,6 @@
 // [15:0] A:B:G:R 4:4:4:4 little endian
 // [15:0] R:G:B:A 4:4:4:4 little endian
 // [15:0] B:G:R:A 4:4:4:4 little endian
-// [15:0] x:R:G:B 1:5:5:5 little endian
 // [15:0] x:B:G:R 1:5:5:5 little endian
 // [15:0] R:G:B:x 5:5:5:1 little endian
 // [15:0] B:G:R:x 5:5:5:1 little endian
@@ -1773,22 +1744,14 @@
 // [15:0] A:B:G:R 1:5:5:5 little endian
 // [15:0] R:G:B:A 5:5:5:1 little endian
 // [15:0] B:G:R:A 5:5:5:1 little endian
-// [15:0] R:G:B 5:6:5 little endian
 // [15:0] B:G:R 5:6:5 little endian
-// 24 bpp RGB
-// [23:0] R:G:B little endian
 // [23:0] B:G:R little endian
-// 32 bpp RGB
-// [31:0] x:R:G:B 8:8:8:8 little endian
 // [31:0] x:B:G:R 8:8:8:8 little endian
 // [31:0] R:G:B:x 8:8:8:8 little endian
 // [31:0] B:G:R:x 8:8:8:8 little endian
-// [31:0] A:R:G:B 8:8:8:8 little endian
 // [31:0] A:B:G:R 8:8:8:8 little endian
 // [31:0] R:G:B:A 8:8:8:8 little endian
 // [31:0] B:G:R:A 8:8:8:8 little endian
-// [31:0] x:R:G:B 2:10:10:10 little endian
-// [31:0] x:B:G:R 2:10:10:10 little endian
 // [31:0] R:G:B:x 10:10:10:2 little endian
 // [31:0] B:G:R:x 10:10:10:2 little endian
 // [31:0] A:R:G:B 2:10:10:10 little endian
@@ -1975,40 +1938,134 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__12 {
-() => {
-((core::mem::size_of::<[drm_format_info; 134]>() as u64) / (core::mem::size_of::<drm_format_info>() as u64)).wrapping_add(__must_be_array__19!() as u64)
-};
+macro_rules! ARRAY_SIZE__30 {
+    () => {
+        ((core::mem::size_of::<[drm_format_info; 134]>() as u64)
+                / (core::mem::size_of::<drm_format_info>() as u64))
+            .wrapping_add(__must_be_array__35!() as u64)
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
-macro_rules! DIV_ROUND_DOWN_ULL__2 {
-($ll:expr, $d:expr) => {
-{
-let mut __v: u64;
-let mut __v2: u64 = $ll;
-do_div__2!(__v2, $d);
-__v = __v2;
-__v
-}
-};
+/// [31:0] A:R:G:B 8:8:8:8 little endian
+macro_rules! DRM_FORMAT_ARGB8888 {
+    () => {
+        fourcc_code!(b'A' as i32, b'R' as i32, b'2' as i32, b'4' as i32)
+    };
 }
 
-macro_rules! DIV_ROUND_UP_ULL {
-($ll:expr, $d:expr) => {
-DIV_ROUND_DOWN_ULL__2!((($ll) as u64).wrapping_add(($d) as u64).wrapping_sub(1), $d)
-};
+/// color index
+/// [7:0] C0:C1:C2:C3:C4:C5:C6:C7 1:1:1:1:1:1:1:1 eight pixels/byte
+macro_rules! DRM_FORMAT_C1 {
+    () => {
+        fourcc_code!(b'C' as i32, b'1' as i32, b' ' as i32, b' ' as i32)
+    };
 }
 
-macro_rules! __must_be_array__19 {
-() => {
-core::mem::size_of::<__SlateRecord_drm_fourcc_c_399>() as i32
-};
+/// [7:0] C0:C1:C2:C3 2:2:2:2 four pixels/byte
+macro_rules! DRM_FORMAT_C2 {
+    () => {
+        fourcc_code!(b'C' as i32, b'2' as i32, b' ' as i32, b' ' as i32)
+    };
+}
+
+/// [7:0] C0:C1 4:4 two pixels/byte
+macro_rules! DRM_FORMAT_C4 {
+    () => {
+        fourcc_code!(b'C' as i32, b'4' as i32, b' ' as i32, b' ' as i32)
+    };
+}
+
+/// [7:0] C
+macro_rules! DRM_FORMAT_C8 {
+    () => {
+        fourcc_code!(b'C' as i32, b'8' as i32, b' ' as i32, b' ' as i32)
+    };
+}
+
+macro_rules! DRM_FORMAT_HOST_ARGB8888 {
+    () => {
+        fourcc_code!(b'A' as i32, b'R' as i32, b'2' as i32, b'4' as i32)
+    };
+}
+
+macro_rules! DRM_FORMAT_HOST_RGB565 {
+    () => {
+        fourcc_code!(b'R' as i32, b'G' as i32, b'1' as i32, b'6' as i32)
+    };
+}
+
+macro_rules! DRM_FORMAT_HOST_XRGB1555 {
+    () => {
+        fourcc_code!(b'X' as i32, b'R' as i32, b'1' as i32, b'5' as i32)
+    };
+}
+
+macro_rules! DRM_FORMAT_HOST_XRGB8888 {
+    () => {
+        fourcc_code!(b'X' as i32, b'R' as i32, b'2' as i32, b'4' as i32)
+    };
+}
+
+const DRM_FORMAT_INVALID: i32 = 0i32;
+
+/// [15:0] R:G:B 5:6:5 little endian
+macro_rules! DRM_FORMAT_RGB565 {
+    () => {
+        fourcc_code!(b'R' as i32, b'G' as i32, b'1' as i32, b'6' as i32)
+    };
+}
+
+/// 24 bpp RGB
+/// [23:0] R:G:B little endian
+macro_rules! DRM_FORMAT_RGB888 {
+    () => {
+        fourcc_code!(b'R' as i32, b'G' as i32, b'2' as i32, b'4' as i32)
+    };
+}
+
+/// [31:0] x:B:G:R 2:10:10:10 little endian
+macro_rules! DRM_FORMAT_XBGR2101010 {
+    () => {
+        fourcc_code!(b'X' as i32, b'B' as i32, b'3' as i32, b'0' as i32)
+    };
+}
+
+/// [15:0] x:R:G:B 1:5:5:5 little endian
+macro_rules! DRM_FORMAT_XRGB1555 {
+    () => {
+        fourcc_code!(b'X' as i32, b'R' as i32, b'1' as i32, b'5' as i32)
+    };
+}
+
+/// [31:0] x:R:G:B 2:10:10:10 little endian
+macro_rules! DRM_FORMAT_XRGB2101010 {
+    () => {
+        fourcc_code!(b'X' as i32, b'R' as i32, b'3' as i32, b'0' as i32)
+    };
+}
+
+/// 32 bpp RGB
+/// [31:0] x:R:G:B 8:8:8:8 little endian
+macro_rules! DRM_FORMAT_XRGB8888 {
+    () => {
+        fourcc_code!(b'X' as i32, b'R' as i32, b'2' as i32, b'4' as i32)
+    };
+}
+
+macro_rules! __must_be_array__35 {
+    () => {
+        core::mem::size_of::<__SlateRecord_drm_fourcc_c_399>() as i32
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// do_div - returns 2 values: calculate remainder and update new dividend
@@ -2024,46 +2081,85 @@ core::mem::size_of::<__SlateRecord_drm_fourcc_c_399>() as i32
 /// NOTE: macro parameter @n is evaluated multiple times,
 /// beware of side effects!
 macro_rules! do_div__2 {
-($n:expr, $base:expr) => {
-let mut __v: u32;
-let __v2: u32 = $base;
-let __v3: u32 = ((($n) as u64) % (__v2 as u64)) as u32;
-$n = (($n) as u64) / (__v2 as u64);
-__v = __v3;
-};
+    ($n:expr, $base:expr) => {
+        let mut __v: u32;
+        let __base: u32 = $base;
+        let mut __rem: u32 = 0;
+        __rem = ((($n) as u64) % (__base as u64)) as u32;
+        $n = (($n) as u64) / (__base as u64);
+        __v = __rem;
+    };
 }
 
 macro_rules! fourcc_code {
-($a:expr, $b:expr, $c:expr, $d:expr) => {
-(($a) as u32) | (($b) as u32) << 8i32 | (($c) as u32) << 16i32 | (($d) as u32) << 24i32
-};
+    ($a:expr, $b:expr, $c:expr, $d:expr) => {
+        (($a) as u32) | (($b) as u32) << 8i32 | (($c) as u32) << 16i32
+            | (($d) as u32) << 24i32
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
     fn _printk(arg0: *const u8, ...) -> i32;
-    fn drm_modeset_lock(arg0: *mut drm_modeset_lock, arg1: *mut drm_modeset_acquire_ctx) -> i32;
+    fn drm_modeset_lock(
+        arg0: *mut drm_modeset_lock,
+        arg1: *mut drm_modeset_acquire_ctx,
+    ) -> i32;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2072,13 +2168,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2087,7 +2181,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2095,20 +2188,17 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2129,31 +2219,27 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2162,7 +2248,6 @@ struct desc_struct {
     base0: u16,
     __slate_bits_0: __slate_bits::__SlateBits58U0,
 }
-
 
 // On 2MB or 1GB pages
 // Extracts the PFN from a (pte|pmd|pud|pgd)val_t of a 4KB page
@@ -2174,14 +2259,12 @@ struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
 
-
 // No need to mask any bits for !PAE
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -2193,7 +2276,6 @@ struct cpumask {
 struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2218,12 +2300,9 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file {
-}
-
+struct file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2231,13 +2310,11 @@ struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2248,12 +2325,9 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device {
-}
-
+struct device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2262,18 +2336,13 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2282,7 +2351,6 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -2290,7 +2358,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2301,14 +2368,12 @@ struct thread_info {
     cpu: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2316,13 +2381,11 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2330,19 +2393,15 @@ struct kref {
     refcount: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2351,7 +2410,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2364,7 +2422,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -2374,14 +2431,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2392,16 +2447,14 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2414,13 +2467,11 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2430,10 +2481,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2443,13 +2493,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2458,30 +2506,21 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct compat_robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct compat_robust_list_head {
-}
-
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2489,19 +2528,15 @@ struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2511,7 +2546,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -2519,7 +2553,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2529,19 +2562,15 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2550,13 +2579,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2564,7 +2591,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2580,7 +2606,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -2590,22 +2615,19 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2614,12 +2636,9 @@ union sigval {
     sival_ptr: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2633,27 +2652,22 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2664,14 +2678,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2681,14 +2693,12 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2699,7 +2709,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -2707,7 +2716,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2719,14 +2727,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2738,7 +2744,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -2747,14 +2752,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2764,14 +2767,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2781,7 +2782,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -2790,16 +2790,14 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2813,14 +2811,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2830,7 +2826,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -2838,7 +2833,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2848,15 +2842,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2864,14 +2856,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2883,7 +2873,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -2892,12 +2881,9 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -2905,12 +2891,9 @@ struct mm_cid_pcpu {
     cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -2929,14 +2912,12 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2947,14 +2928,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2964,14 +2943,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2980,13 +2957,11 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2995,7 +2970,6 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
@@ -3003,20 +2977,17 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3026,7 +2997,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -3034,16 +3004,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // set_current_state() includes a barrier so that the write of current->__state
 // is correctly serialised wrt the caller's subsequent test of whether to
@@ -3088,7 +3056,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -3101,14 +3068,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3124,14 +3089,12 @@ struct sched_avg {
     util_est: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3163,114 +3126,77 @@ struct sched_statistics {
     nr_wakeups_affine_attempts: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct io_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_context {
-}
-
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3303,36 +3229,25 @@ struct sched_entity {
     avg: sched_avg,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct sighand_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sighand_struct {
-}
-
+struct signal_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct signal_struct {
-}
-
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3345,7 +3260,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3367,14 +3281,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -3384,19 +3296,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3515,16 +3423,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -3608,12 +3516,9 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 // I am an IDLE thread
 // Allocating memory to free memory. See memalloc_noreclaim_save()
@@ -3639,7 +3544,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_sched_h_791 {
@@ -3648,7 +3552,6 @@ struct __SlateRecord_sched_h_791 {
     exp_hint: u8,
     need_mb: u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3664,7 +3567,6 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 // 256 bytes including ->parent
 // 256 bytes
 // 240 bytes
@@ -3676,17 +3578,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3695,12 +3595,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3709,48 +3606,33 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid {
-}
-
+struct cred {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cred {
-}
-
+struct key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key {
-}
-
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3759,12 +3641,9 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3773,12 +3652,9 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3789,21 +3665,18 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3814,12 +3687,9 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3829,18 +3699,13 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct inode {
-}
-
+struct inode {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3850,12 +3715,9 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3873,14 +3735,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3890,7 +3750,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -3899,14 +3758,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3915,14 +3772,12 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3939,13 +3794,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3954,7 +3807,6 @@ union __SlateRecord_uprobes_h_136 {
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_137 {
@@ -3962,14 +3814,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3980,18 +3830,15 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -3999,57 +3846,47 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vdso_image {
-}
-
+struct vdso_image {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct address_space {
-}
-
+struct address_space {}
 
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4061,7 +3898,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -4070,7 +3906,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4081,14 +3916,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4097,22 +3930,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4121,23 +3950,20 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4146,18 +3972,13 @@ struct mm_struct {
     flexible_array: [u8; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4170,11 +3991,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -4186,7 +4007,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -4207,47 +4028,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4256,7 +4070,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -4268,7 +4081,6 @@ struct idr {
     idr_next: u32,
 }
 
-
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
 // Set the IDR flag and the IDR_FREE tag
@@ -4278,14 +4090,12 @@ struct ida {
     xa: xarray,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ww_mutex {
     base: mutex,
     ctx: *mut ww_acquire_ctx,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4296,7 +4106,6 @@ struct ww_acquire_ctx {
     wounded: u16,
     is_wait_die: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4309,14 +4118,12 @@ struct drm_modeset_acquire_ctx {
     interruptible: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_modeset_lock {
     mutex: ww_mutex,
     head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4331,18 +4138,13 @@ struct drm_mode_config_funcs {
     atomic_state_free: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_file {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_atomic_commit {
-}
-
+struct drm_atomic_commit {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4459,7 +4261,6 @@ struct drm_mode_config {
     helper_private: *const drm_mode_config_helper_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_device {
@@ -4480,7 +4281,7 @@ struct drm_device {
     anon_inode: *mut inode,
     unique: *mut u8,
     master_mutex: mutex,
-    open_count: __SlateRecord_types_h_190,
+    open_count: __SlateRecord_types_h_188,
     filelist_mutex: mutex,
     filelist: list_head,
     filelist_internal: list_head,
@@ -4506,12 +4307,9 @@ struct drm_device {
     gem_lru_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_display_mode {
-}
-
+struct drm_display_mode {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4527,12 +4325,9 @@ struct drm_mode_fb_cmd2 {
     modifier: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_framebuffer {
-}
-
+struct drm_framebuffer {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4550,60 +4345,41 @@ struct drm_format_info {
     is_color_indexed: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_property {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_property {
-}
-
+struct drm_mode_config_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_mode_config_helper_funcs {
-}
-
+struct drm_driver {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_driver {
-}
-
+struct drm_minor {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_minor {
-}
-
+struct drm_master {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_master {
-}
-
+struct drm_vblank_crtc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vblank_crtc {
-}
-
+struct drm_vma_offset_manager {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vma_offset_manager {
-}
-
+struct drm_vram_mm {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vram_mm {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_fb_helper {
-}
-
+struct drm_fb_helper {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4613,12 +4389,9 @@ struct __SlateRecord_drm_device_h_113 {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dentry {
-}
-
+struct dentry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4627,18 +4400,14 @@ union __SlateRecord_drm_fourcc_h_77 {
     char_per_block: [u8; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_drm_fourcc_c_399 {
-}
-
+struct __SlateRecord_drm_fourcc_c_399 {}
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -4721,30 +4490,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits58U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits65U0 {
@@ -4755,36 +4503,107 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits58U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_fourcc.drm_format_info")]
 extern "C" fn drm_format_info(format: u32) -> *const drm_format_info {
-let info: *const drm_format_info = __drm_format_info(format);
-let mut __v0: i64;
-let __ret_warn_on: i32 = info.is_null() as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("230: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 230b - ., 3; .popsection\n# {0}", const 230 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_drm_format_info_1, sym __slate_asm_string_drm_format_info_2, const 423 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("231: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 231b - ., 4; .popsection\n# {0}", const 231 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-info
+    let mut info: *const drm_format_info = core::ptr::null();
+    info = __drm_format_info(format);
+    let __ret_warn_on: i32 = ::slate_support::opaque_is_null(info) as i32;
+    if unlikely!(__ret_warn_on) != 0 {
+        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+        unsafe {
+            core::arch::asm!(
+                "230: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 230b - ., 3; .popsection\n# {0}",
+                const 230i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                sym __slate_asm_string_drm_format_info_0,
+                sym __slate_asm_string_drm_format_info_1,
+                const 423i32,
+                const 2305i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "231: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 231b - ., 4; .popsection\n# {0}",
+                const 231i32,
+                options(nostack, att_syntax),
+            );
+        }
+    }
+    (__ret_warn_on != 0) as i64;
+    info
 }
 
 /// drm_mode_legacy_fb_format - compute drm fourcc code from legacy description
@@ -4795,69 +4614,70 @@ info
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_fourcc.drm_mode_legacy_fb_format")]
 extern "C" fn drm_mode_legacy_fb_format(bpp: u32, depth: u32) -> u32 {
-let mut fmt: u32 = 0;
-match bpp {
-1 => {
-if depth == 1 {
-fmt = fourcc_code!(67i32, 49i32, 32i32, 32i32);
-}
-}
-2 => {
-if depth == 2 {
-fmt = fourcc_code!(67i32, 50i32, 32i32, 32i32);
-}
-}
-4 => {
-if depth == 4 {
-fmt = fourcc_code!(67i32, 52i32, 32i32, 32i32);
-}
-}
-8 => {
-if depth == 8 {
-fmt = fourcc_code!(67i32, 56i32, 32i32, 32i32);
-}
-}
-16 => {
-match depth {
-15 => {
-fmt = fourcc_code!(88i32, 82i32, 49i32, 53i32);
-}
-16 => {
-fmt = fourcc_code!(82i32, 71i32, 49i32, 54i32);
-}
-_ => {
-}
-}
-}
-24 => {
-if depth == 24 {
-fmt = fourcc_code!(82i32, 71i32, 50i32, 52i32);
-}
-}
-32 => {
-match depth {
-24 => {
-fmt = fourcc_code!(88i32, 82i32, 50i32, 52i32);
-}
-30 => {
-fmt = fourcc_code!(88i32, 82i32, 51i32, 48i32);
-}
-32 => {
-fmt = fourcc_code!(65i32, 82i32, 50i32, 52i32);
-}
-_ => {
-}
-}
-}
-_ => {
-}
-}
-fmt
+    let mut fmt: u32 = DRM_FORMAT_INVALID as u32;
+    match bpp {
+        1 => {
+            if depth == 1 {
+                fmt = DRM_FORMAT_C1!();
+            }
+        }
+        2 => {
+            if depth == 2 {
+                fmt = DRM_FORMAT_C2!();
+            }
+        }
+        4 => {
+            if depth == 4 {
+                fmt = DRM_FORMAT_C4!();
+            }
+        }
+        8 => {
+            if depth == 8 {
+                fmt = DRM_FORMAT_C8!();
+            }
+        }
+        16 => {
+            match depth {
+                15 => {
+                    fmt = DRM_FORMAT_XRGB1555!();
+                }
+                16 => {
+                    fmt = DRM_FORMAT_RGB565!();
+                }
+                _ => {}
+            }
+        }
+        24 => {
+            if depth == 24 {
+                fmt = DRM_FORMAT_RGB888!();
+            }
+        }
+        32 => {
+            match depth {
+                24 => {
+                    fmt = DRM_FORMAT_XRGB8888!();
+                }
+                30 => {
+                    fmt = DRM_FORMAT_XRGB2101010!();
+                }
+                32 => {
+                    fmt = DRM_FORMAT_ARGB8888!();
+                }
+                _ => {}
+            }
+        }
+        _ => {}
+    }
+    fmt
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_mode_legacy_fb_format_227: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32) -> u32>, *mut ()>(Some(drm_mode_legacy_fb_format)) };
+static mut __UNIQUE_ID_addressable_drm_mode_legacy_fb_format_227: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32) -> u32>, *mut ()>(
+        Some(drm_mode_legacy_fb_format),
+    )
+};
 
 /// drm_driver_legacy_fb_format - compute drm fourcc code from legacy description
 /// @dev: DRM device
@@ -4870,31 +4690,40 @@ static mut __UNIQUE_ID_addressable_drm_mode_legacy_fb_format_227: *mut () = unsa
 /// it returns little endian byte order or host byte order framebuffer formats.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_fourcc.drm_driver_legacy_fb_format")]
-extern "C" fn drm_driver_legacy_fb_format(dev: *mut drm_device, bpp: u32, depth: u32) -> u32 {
-let mut fmt: u32 = drm_mode_legacy_fb_format(bpp, depth);
-if unsafe { (*dev).mode_config.quirk_addfb_prefer_host_byte_order } {
-if fmt == fourcc_code!(88i32, 82i32, 50i32, 52i32) {
-fmt = fourcc_code!(88i32, 82i32, 50i32, 52i32);
-}
-if fmt == fourcc_code!(65i32, 82i32, 50i32, 52i32) {
-fmt = fourcc_code!(65i32, 82i32, 50i32, 52i32);
-}
-if fmt == fourcc_code!(82i32, 71i32, 49i32, 54i32) {
-fmt = fourcc_code!(82i32, 71i32, 49i32, 54i32);
-}
-if fmt == fourcc_code!(88i32, 82i32, 49i32, 53i32) {
-fmt = fourcc_code!(88i32, 82i32, 49i32, 53i32);
-}
-}
-if (unsafe { (*dev).mode_config.quirk_addfb_prefer_xbgr_30bpp }) && fmt == fourcc_code!(88i32, 82i32, 51i32, 48i32) {
-fmt = fourcc_code!(88i32, 66i32, 51i32, 48i32);
-}
-fmt
+extern "C" fn drm_driver_legacy_fb_format(
+    dev: *mut drm_device,
+    bpp: u32,
+    depth: u32,
+) -> u32 {
+    let mut fmt: u32 = drm_mode_legacy_fb_format(bpp, depth);
+    if unsafe { (*dev).mode_config.quirk_addfb_prefer_host_byte_order } {
+        if fmt == DRM_FORMAT_XRGB8888!() {
+            fmt = DRM_FORMAT_HOST_XRGB8888!();
+        }
+        if fmt == DRM_FORMAT_ARGB8888!() {
+            fmt = DRM_FORMAT_HOST_ARGB8888!();
+        }
+        if fmt == DRM_FORMAT_RGB565!() {
+            fmt = DRM_FORMAT_HOST_RGB565!();
+        }
+        if fmt == DRM_FORMAT_XRGB1555!() {
+            fmt = DRM_FORMAT_HOST_XRGB1555!();
+        }
+    }
+    if (unsafe { (*dev).mode_config.quirk_addfb_prefer_xbgr_30bpp })
+        && fmt == DRM_FORMAT_XRGB2101010!() {
+        fmt = DRM_FORMAT_XBGR2101010!();
+    }
+    fmt
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_driver_legacy_fb_format_228: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, u32, u32) -> u32>, *mut ()>(Some(drm_driver_legacy_fb_format)) };
+static mut __UNIQUE_ID_addressable_drm_driver_legacy_fb_format_228: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, u32, u32) -> u32>, *mut ()>(
+        Some(drm_driver_legacy_fb_format),
+    )
+};
 
 /// drm_driver_color_mode_format - Compute DRM 4CC code from color mode
 /// @dev: DRM device
@@ -4912,2618 +4741,1972 @@ static mut __UNIQUE_ID_addressable_drm_driver_legacy_fb_format_228: *mut () = un
 /// RGB/BGA formats.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_fourcc.drm_driver_color_mode_format")]
-extern "C" fn drm_driver_color_mode_format(dev: *mut drm_device, color_mode: u32) -> u32 {
-match color_mode {
-15 => {
-return drm_driver_legacy_fb_format(dev, 16u32, 15u32);
-}
-32 => {
-return drm_driver_legacy_fb_format(dev, 32u32, 24u32);
-}
-_ => {
-return drm_driver_legacy_fb_format(dev, color_mode, color_mode);
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn drm_driver_color_mode_format(
+    dev: *mut drm_device,
+    color_mode: u32,
+) -> u32 {
+    match color_mode {
+        15 => {
+            return drm_driver_legacy_fb_format(dev, 16u32, 15u32);
+        }
+        32 => {
+            return drm_driver_legacy_fb_format(dev, 32u32, 24u32);
+        }
+        _ => {
+            return drm_driver_legacy_fb_format(dev, color_mode, color_mode);
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_driver_color_mode_format_229: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, u32) -> u32>, *mut ()>(Some(drm_driver_color_mode_format)) };
+static mut __UNIQUE_ID_addressable_drm_driver_color_mode_format_229: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, u32) -> u32>, *mut ()>(
+        Some(drm_driver_color_mode_format),
+    )
+};
 
 /// Internal function to query information for a given format. See
 /// drm_format_info() for the public API.
 #[unsafe(no_mangle)]
 extern "C" fn __drm_format_info(format: u32) -> *const drm_format_info {
-let mut i: u32 = 0;
-while (i as u64) < ARRAY_SIZE__12!() {
-if (unsafe { formats.0[i as usize].format }) == format {
-return unsafe { core::ptr::addr_of!(formats.0) as *const drm_format_info }.wrapping_offset(i as isize);
-}
-i = i.wrapping_add(1);
-}
-core::ptr::null::<drm_format_info>()
+    let mut i: u32 = 0;
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__30!() {
+        if formats.0[i as usize].format == format {
+            return (core::ptr::addr_of!(formats.0) as *const drm_format_info)
+                .wrapping_offset(i as isize);
+        }
+        i = i.wrapping_add(1);
+    }
+    core::ptr::null::<drm_format_info>()
 }
 
-static formats: __SlateAlign16<[drm_format_info; 134]> = __SlateAlign16([{
-let mut __t0: drm_format_info = unsafe { core::mem::zeroed() };
-__t0.format = 538980675u32;
-__t0.depth = 1u8;
-__t0.num_planes = 1u8;
-__t0.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t1: [u8; 4] = unsafe { core::mem::zeroed() };
-__t1[0] = 1u8;
-__t1
-} };
-__t0.block_w = {
-let mut __t2: [u8; 4] = unsafe { core::mem::zeroed() };
-__t2[0] = 8u8;
-__t2
-};
-__t0.block_h = {
-let mut __t3: [u8; 4] = unsafe { core::mem::zeroed() };
-__t3[0] = 1u8;
-__t3
-};
-__t0.hsub = 1u8;
-__t0.vsub = 1u8;
-__t0.is_color_indexed = 1i32 != 0i32;
-__t0
-}, {
-let mut __t4: drm_format_info = unsafe { core::mem::zeroed() };
-__t4.format = 538980931u32;
-__t4.depth = 2u8;
-__t4.num_planes = 1u8;
-__t4.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t5: [u8; 4] = unsafe { core::mem::zeroed() };
-__t5[0] = 1u8;
-__t5
-} };
-__t4.block_w = {
-let mut __t6: [u8; 4] = unsafe { core::mem::zeroed() };
-__t6[0] = 4u8;
-__t6
-};
-__t4.block_h = {
-let mut __t7: [u8; 4] = unsafe { core::mem::zeroed() };
-__t7[0] = 1u8;
-__t7
-};
-__t4.hsub = 1u8;
-__t4.vsub = 1u8;
-__t4.is_color_indexed = 1i32 != 0i32;
-__t4
-}, {
-let mut __t8: drm_format_info = unsafe { core::mem::zeroed() };
-__t8.format = 538981443u32;
-__t8.depth = 4u8;
-__t8.num_planes = 1u8;
-__t8.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t9: [u8; 4] = unsafe { core::mem::zeroed() };
-__t9[0] = 1u8;
-__t9
-} };
-__t8.block_w = {
-let mut __t10: [u8; 4] = unsafe { core::mem::zeroed() };
-__t10[0] = 2u8;
-__t10
-};
-__t8.block_h = {
-let mut __t11: [u8; 4] = unsafe { core::mem::zeroed() };
-__t11[0] = 1u8;
-__t11
-};
-__t8.hsub = 1u8;
-__t8.vsub = 1u8;
-__t8.is_color_indexed = 1i32 != 0i32;
-__t8
-}, {
-let mut __t12: drm_format_info = unsafe { core::mem::zeroed() };
-__t12.format = 538982467u32;
-__t12.depth = 8u8;
-__t12.num_planes = 1u8;
-__t12.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t13: [u8; 4] = unsafe { core::mem::zeroed() };
-__t13[0] = 1u8;
-__t13[1] = 0u8;
-__t13[2] = 0u8;
-__t13
-} };
-__t12.hsub = 1u8;
-__t12.vsub = 1u8;
-__t12.is_color_indexed = 1i32 != 0i32;
-__t12
-}, {
-let mut __t14: drm_format_info = unsafe { core::mem::zeroed() };
-__t14.format = 538980676u32;
-__t14.depth = 1u8;
-__t14.num_planes = 1u8;
-__t14.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t15: [u8; 4] = unsafe { core::mem::zeroed() };
-__t15[0] = 1u8;
-__t15
-} };
-__t14.block_w = {
-let mut __t16: [u8; 4] = unsafe { core::mem::zeroed() };
-__t16[0] = 8u8;
-__t16
-};
-__t14.block_h = {
-let mut __t17: [u8; 4] = unsafe { core::mem::zeroed() };
-__t17[0] = 1u8;
-__t17
-};
-__t14.hsub = 1u8;
-__t14.vsub = 1u8;
-__t14
-}, {
-let mut __t18: drm_format_info = unsafe { core::mem::zeroed() };
-__t18.format = 538980932u32;
-__t18.depth = 2u8;
-__t18.num_planes = 1u8;
-__t18.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t19: [u8; 4] = unsafe { core::mem::zeroed() };
-__t19[0] = 1u8;
-__t19
-} };
-__t18.block_w = {
-let mut __t20: [u8; 4] = unsafe { core::mem::zeroed() };
-__t20[0] = 4u8;
-__t20
-};
-__t18.block_h = {
-let mut __t21: [u8; 4] = unsafe { core::mem::zeroed() };
-__t21[0] = 1u8;
-__t21
-};
-__t18.hsub = 1u8;
-__t18.vsub = 1u8;
-__t18
-}, {
-let mut __t22: drm_format_info = unsafe { core::mem::zeroed() };
-__t22.format = 538981444u32;
-__t22.depth = 4u8;
-__t22.num_planes = 1u8;
-__t22.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t23: [u8; 4] = unsafe { core::mem::zeroed() };
-__t23[0] = 1u8;
-__t23
-} };
-__t22.block_w = {
-let mut __t24: [u8; 4] = unsafe { core::mem::zeroed() };
-__t24[0] = 2u8;
-__t24
-};
-__t22.block_h = {
-let mut __t25: [u8; 4] = unsafe { core::mem::zeroed() };
-__t25[0] = 1u8;
-__t25
-};
-__t22.hsub = 1u8;
-__t22.vsub = 1u8;
-__t22
-}, {
-let mut __t26: drm_format_info = unsafe { core::mem::zeroed() };
-__t26.format = 538982468u32;
-__t26.depth = 8u8;
-__t26.num_planes = 1u8;
-__t26.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t27: [u8; 4] = unsafe { core::mem::zeroed() };
-__t27[0] = 1u8;
-__t27[1] = 0u8;
-__t27[2] = 0u8;
-__t27
-} };
-__t26.hsub = 1u8;
-__t26.vsub = 1u8;
-__t26
-}, {
-let mut __t28: drm_format_info = unsafe { core::mem::zeroed() };
-__t28.format = 538980690u32;
-__t28.depth = 1u8;
-__t28.num_planes = 1u8;
-__t28.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t29: [u8; 4] = unsafe { core::mem::zeroed() };
-__t29[0] = 1u8;
-__t29
-} };
-__t28.block_w = {
-let mut __t30: [u8; 4] = unsafe { core::mem::zeroed() };
-__t30[0] = 8u8;
-__t30
-};
-__t28.block_h = {
-let mut __t31: [u8; 4] = unsafe { core::mem::zeroed() };
-__t31[0] = 1u8;
-__t31
-};
-__t28.hsub = 1u8;
-__t28.vsub = 1u8;
-__t28
-}, {
-let mut __t32: drm_format_info = unsafe { core::mem::zeroed() };
-__t32.format = 538980946u32;
-__t32.depth = 2u8;
-__t32.num_planes = 1u8;
-__t32.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t33: [u8; 4] = unsafe { core::mem::zeroed() };
-__t33[0] = 1u8;
-__t33
-} };
-__t32.block_w = {
-let mut __t34: [u8; 4] = unsafe { core::mem::zeroed() };
-__t34[0] = 4u8;
-__t34
-};
-__t32.block_h = {
-let mut __t35: [u8; 4] = unsafe { core::mem::zeroed() };
-__t35[0] = 1u8;
-__t35
-};
-__t32.hsub = 1u8;
-__t32.vsub = 1u8;
-__t32
-}, {
-let mut __t36: drm_format_info = unsafe { core::mem::zeroed() };
-__t36.format = 538981458u32;
-__t36.depth = 4u8;
-__t36.num_planes = 1u8;
-__t36.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t37: [u8; 4] = unsafe { core::mem::zeroed() };
-__t37[0] = 1u8;
-__t37
-} };
-__t36.block_w = {
-let mut __t38: [u8; 4] = unsafe { core::mem::zeroed() };
-__t38[0] = 2u8;
-__t38
-};
-__t36.block_h = {
-let mut __t39: [u8; 4] = unsafe { core::mem::zeroed() };
-__t39[0] = 1u8;
-__t39
-};
-__t36.hsub = 1u8;
-__t36.vsub = 1u8;
-__t36
-}, {
-let mut __t40: drm_format_info = unsafe { core::mem::zeroed() };
-__t40.format = 538982482u32;
-__t40.depth = 8u8;
-__t40.num_planes = 1u8;
-__t40.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t41: [u8; 4] = unsafe { core::mem::zeroed() };
-__t41[0] = 1u8;
-__t41[1] = 0u8;
-__t41[2] = 0u8;
-__t41
-} };
-__t40.hsub = 1u8;
-__t40.vsub = 1u8;
-__t40
-}, {
-let mut __t42: drm_format_info = unsafe { core::mem::zeroed() };
-__t42.format = 540029266u32;
-__t42.depth = 10u8;
-__t42.num_planes = 1u8;
-__t42.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t43: [u8; 4] = unsafe { core::mem::zeroed() };
-__t43[0] = 2u8;
-__t43[1] = 0u8;
-__t43[2] = 0u8;
-__t43
-} };
-__t42.hsub = 1u8;
-__t42.vsub = 1u8;
-__t42
-}, {
-let mut __t44: drm_format_info = unsafe { core::mem::zeroed() };
-__t44.format = 540160338u32;
-__t44.depth = 12u8;
-__t44.num_planes = 1u8;
-__t44.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t45: [u8; 4] = unsafe { core::mem::zeroed() };
-__t45[0] = 2u8;
-__t45[1] = 0u8;
-__t45[2] = 0u8;
-__t45
-} };
-__t44.hsub = 1u8;
-__t44.vsub = 1u8;
-__t44
-}, {
-let mut __t46: drm_format_info = unsafe { core::mem::zeroed() };
-__t46.format = 943867730u32;
-__t46.depth = 8u8;
-__t46.num_planes = 1u8;
-__t46.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t47: [u8; 4] = unsafe { core::mem::zeroed() };
-__t47[0] = 1u8;
-__t47[1] = 0u8;
-__t47[2] = 0u8;
-__t47
-} };
-__t46.hsub = 1u8;
-__t46.vsub = 1u8;
-__t46
-}, {
-let mut __t48: drm_format_info = unsafe { core::mem::zeroed() };
-__t48.format = 944916290u32;
-__t48.depth = 8u8;
-__t48.num_planes = 1u8;
-__t48.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t49: [u8; 4] = unsafe { core::mem::zeroed() };
-__t49[0] = 1u8;
-__t49[1] = 0u8;
-__t49[2] = 0u8;
-__t49
-} };
-__t48.hsub = 1u8;
-__t48.vsub = 1u8;
-__t48
-}, {
-let mut __t50: drm_format_info = unsafe { core::mem::zeroed() };
-__t50.format = 842093144u32;
-__t50.depth = 0u8;
-__t50.num_planes = 1u8;
-__t50.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t51: [u8; 4] = unsafe { core::mem::zeroed() };
-__t51[0] = 2u8;
-__t51[1] = 0u8;
-__t51[2] = 0u8;
-__t51
-} };
-__t50.hsub = 1u8;
-__t50.vsub = 1u8;
-__t50
-}, {
-let mut __t52: drm_format_info = unsafe { core::mem::zeroed() };
-__t52.format = 842089048u32;
-__t52.depth = 0u8;
-__t52.num_planes = 1u8;
-__t52.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t53: [u8; 4] = unsafe { core::mem::zeroed() };
-__t53[0] = 2u8;
-__t53[1] = 0u8;
-__t53[2] = 0u8;
-__t53
-} };
-__t52.hsub = 1u8;
-__t52.vsub = 1u8;
-__t52
-}, {
-let mut __t54: drm_format_info = unsafe { core::mem::zeroed() };
-__t54.format = 842094674u32;
-__t54.depth = 0u8;
-__t54.num_planes = 1u8;
-__t54.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t55: [u8; 4] = unsafe { core::mem::zeroed() };
-__t55[0] = 2u8;
-__t55[1] = 0u8;
-__t55[2] = 0u8;
-__t55
-} };
-__t54.hsub = 1u8;
-__t54.vsub = 1u8;
-__t54
-}, {
-let mut __t56: drm_format_info = unsafe { core::mem::zeroed() };
-__t56.format = 842094658u32;
-__t56.depth = 0u8;
-__t56.num_planes = 1u8;
-__t56.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t57: [u8; 4] = unsafe { core::mem::zeroed() };
-__t57[0] = 2u8;
-__t57[1] = 0u8;
-__t57[2] = 0u8;
-__t57
-} };
-__t56.hsub = 1u8;
-__t56.vsub = 1u8;
-__t56
-}, {
-let mut __t58: drm_format_info = unsafe { core::mem::zeroed() };
-__t58.format = 842093121u32;
-__t58.depth = 0u8;
-__t58.num_planes = 1u8;
-__t58.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t59: [u8; 4] = unsafe { core::mem::zeroed() };
-__t59[0] = 2u8;
-__t59[1] = 0u8;
-__t59[2] = 0u8;
-__t59
-} };
-__t58.hsub = 1u8;
-__t58.vsub = 1u8;
-__t58.has_alpha = 1i32 != 0i32;
-__t58
-}, {
-let mut __t60: drm_format_info = unsafe { core::mem::zeroed() };
-__t60.format = 842089025u32;
-__t60.depth = 0u8;
-__t60.num_planes = 1u8;
-__t60.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t61: [u8; 4] = unsafe { core::mem::zeroed() };
-__t61[0] = 2u8;
-__t61[1] = 0u8;
-__t61[2] = 0u8;
-__t61
-} };
-__t60.hsub = 1u8;
-__t60.vsub = 1u8;
-__t60.has_alpha = 1i32 != 0i32;
-__t60
-}, {
-let mut __t62: drm_format_info = unsafe { core::mem::zeroed() };
-__t62.format = 842088786u32;
-__t62.depth = 0u8;
-__t62.num_planes = 1u8;
-__t62.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t63: [u8; 4] = unsafe { core::mem::zeroed() };
-__t63[0] = 2u8;
-__t63[1] = 0u8;
-__t63[2] = 0u8;
-__t63
-} };
-__t62.hsub = 1u8;
-__t62.vsub = 1u8;
-__t62.has_alpha = 1i32 != 0i32;
-__t62
-}, {
-let mut __t64: drm_format_info = unsafe { core::mem::zeroed() };
-__t64.format = 842088770u32;
-__t64.depth = 0u8;
-__t64.num_planes = 1u8;
-__t64.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t65: [u8; 4] = unsafe { core::mem::zeroed() };
-__t65[0] = 2u8;
-__t65[1] = 0u8;
-__t65[2] = 0u8;
-__t65
-} };
-__t64.hsub = 1u8;
-__t64.vsub = 1u8;
-__t64.has_alpha = 1i32 != 0i32;
-__t64
-}, {
-let mut __t66: drm_format_info = unsafe { core::mem::zeroed() };
-__t66.format = 892424792u32;
-__t66.depth = 15u8;
-__t66.num_planes = 1u8;
-__t66.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t67: [u8; 4] = unsafe { core::mem::zeroed() };
-__t67[0] = 2u8;
-__t67[1] = 0u8;
-__t67[2] = 0u8;
-__t67
-} };
-__t66.hsub = 1u8;
-__t66.vsub = 1u8;
-__t66
-}, {
-let mut __t68: drm_format_info = unsafe { core::mem::zeroed() };
-__t68.format = 892420696u32;
-__t68.depth = 15u8;
-__t68.num_planes = 1u8;
-__t68.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t69: [u8; 4] = unsafe { core::mem::zeroed() };
-__t69[0] = 2u8;
-__t69[1] = 0u8;
-__t69[2] = 0u8;
-__t69
-} };
-__t68.hsub = 1u8;
-__t68.vsub = 1u8;
-__t68
-}, {
-let mut __t70: drm_format_info = unsafe { core::mem::zeroed() };
-__t70.format = 892426322u32;
-__t70.depth = 15u8;
-__t70.num_planes = 1u8;
-__t70.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t71: [u8; 4] = unsafe { core::mem::zeroed() };
-__t71[0] = 2u8;
-__t71[1] = 0u8;
-__t71[2] = 0u8;
-__t71
-} };
-__t70.hsub = 1u8;
-__t70.vsub = 1u8;
-__t70
-}, {
-let mut __t72: drm_format_info = unsafe { core::mem::zeroed() };
-__t72.format = 892426306u32;
-__t72.depth = 15u8;
-__t72.num_planes = 1u8;
-__t72.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t73: [u8; 4] = unsafe { core::mem::zeroed() };
-__t73[0] = 2u8;
-__t73[1] = 0u8;
-__t73[2] = 0u8;
-__t73
-} };
-__t72.hsub = 1u8;
-__t72.vsub = 1u8;
-__t72
-}, {
-let mut __t74: drm_format_info = unsafe { core::mem::zeroed() };
-__t74.format = 892424769u32;
-__t74.depth = 15u8;
-__t74.num_planes = 1u8;
-__t74.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t75: [u8; 4] = unsafe { core::mem::zeroed() };
-__t75[0] = 2u8;
-__t75[1] = 0u8;
-__t75[2] = 0u8;
-__t75
-} };
-__t74.hsub = 1u8;
-__t74.vsub = 1u8;
-__t74.has_alpha = 1i32 != 0i32;
-__t74
-}, {
-let mut __t76: drm_format_info = unsafe { core::mem::zeroed() };
-__t76.format = 892420673u32;
-__t76.depth = 15u8;
-__t76.num_planes = 1u8;
-__t76.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t77: [u8; 4] = unsafe { core::mem::zeroed() };
-__t77[0] = 2u8;
-__t77[1] = 0u8;
-__t77[2] = 0u8;
-__t77
-} };
-__t76.hsub = 1u8;
-__t76.vsub = 1u8;
-__t76.has_alpha = 1i32 != 0i32;
-__t76
-}, {
-let mut __t78: drm_format_info = unsafe { core::mem::zeroed() };
-__t78.format = 892420434u32;
-__t78.depth = 15u8;
-__t78.num_planes = 1u8;
-__t78.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t79: [u8; 4] = unsafe { core::mem::zeroed() };
-__t79[0] = 2u8;
-__t79[1] = 0u8;
-__t79[2] = 0u8;
-__t79
-} };
-__t78.hsub = 1u8;
-__t78.vsub = 1u8;
-__t78.has_alpha = 1i32 != 0i32;
-__t78
-}, {
-let mut __t80: drm_format_info = unsafe { core::mem::zeroed() };
-__t80.format = 892420418u32;
-__t80.depth = 15u8;
-__t80.num_planes = 1u8;
-__t80.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t81: [u8; 4] = unsafe { core::mem::zeroed() };
-__t81[0] = 2u8;
-__t81[1] = 0u8;
-__t81[2] = 0u8;
-__t81
-} };
-__t80.hsub = 1u8;
-__t80.vsub = 1u8;
-__t80.has_alpha = 1i32 != 0i32;
-__t80
-}, {
-let mut __t82: drm_format_info = unsafe { core::mem::zeroed() };
-__t82.format = 909199186u32;
-__t82.depth = 16u8;
-__t82.num_planes = 1u8;
-__t82.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t83: [u8; 4] = unsafe { core::mem::zeroed() };
-__t83[0] = 2u8;
-__t83[1] = 0u8;
-__t83[2] = 0u8;
-__t83
-} };
-__t82.hsub = 1u8;
-__t82.vsub = 1u8;
-__t82
-}, {
-let mut __t84: drm_format_info = unsafe { core::mem::zeroed() };
-__t84.format = 909199170u32;
-__t84.depth = 16u8;
-__t84.num_planes = 1u8;
-__t84.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t85: [u8; 4] = unsafe { core::mem::zeroed() };
-__t85[0] = 2u8;
-__t85[1] = 0u8;
-__t85[2] = 0u8;
-__t85
-} };
-__t84.hsub = 1u8;
-__t84.vsub = 1u8;
-__t84
-}, {
-let mut __t86: drm_format_info = unsafe { core::mem::zeroed() };
-__t86.format = 875710290u32;
-__t86.depth = 24u8;
-__t86.num_planes = 1u8;
-__t86.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t87: [u8; 4] = unsafe { core::mem::zeroed() };
-__t87[0] = 3u8;
-__t87[1] = 0u8;
-__t87[2] = 0u8;
-__t87
-} };
-__t86.hsub = 1u8;
-__t86.vsub = 1u8;
-__t86
-}, {
-let mut __t88: drm_format_info = unsafe { core::mem::zeroed() };
-__t88.format = 875710274u32;
-__t88.depth = 24u8;
-__t88.num_planes = 1u8;
-__t88.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t89: [u8; 4] = unsafe { core::mem::zeroed() };
-__t89[0] = 3u8;
-__t89[1] = 0u8;
-__t89[2] = 0u8;
-__t89
-} };
-__t88.hsub = 1u8;
-__t88.vsub = 1u8;
-__t88
-}, {
-let mut __t90: drm_format_info = unsafe { core::mem::zeroed() };
-__t90.format = 875713112u32;
-__t90.depth = 24u8;
-__t90.num_planes = 1u8;
-__t90.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t91: [u8; 4] = unsafe { core::mem::zeroed() };
-__t91[0] = 4u8;
-__t91[1] = 0u8;
-__t91[2] = 0u8;
-__t91
-} };
-__t90.hsub = 1u8;
-__t90.vsub = 1u8;
-__t90
-}, {
-let mut __t92: drm_format_info = unsafe { core::mem::zeroed() };
-__t92.format = 875709016u32;
-__t92.depth = 24u8;
-__t92.num_planes = 1u8;
-__t92.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t93: [u8; 4] = unsafe { core::mem::zeroed() };
-__t93[0] = 4u8;
-__t93[1] = 0u8;
-__t93[2] = 0u8;
-__t93
-} };
-__t92.hsub = 1u8;
-__t92.vsub = 1u8;
-__t92
-}, {
-let mut __t94: drm_format_info = unsafe { core::mem::zeroed() };
-__t94.format = 875714642u32;
-__t94.depth = 24u8;
-__t94.num_planes = 1u8;
-__t94.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t95: [u8; 4] = unsafe { core::mem::zeroed() };
-__t95[0] = 4u8;
-__t95[1] = 0u8;
-__t95[2] = 0u8;
-__t95
-} };
-__t94.hsub = 1u8;
-__t94.vsub = 1u8;
-__t94
-}, {
-let mut __t96: drm_format_info = unsafe { core::mem::zeroed() };
-__t96.format = 875714626u32;
-__t96.depth = 24u8;
-__t96.num_planes = 1u8;
-__t96.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t97: [u8; 4] = unsafe { core::mem::zeroed() };
-__t97[0] = 4u8;
-__t97[1] = 0u8;
-__t97[2] = 0u8;
-__t97
-} };
-__t96.hsub = 1u8;
-__t96.vsub = 1u8;
-__t96
-}, {
-let mut __t98: drm_format_info = unsafe { core::mem::zeroed() };
-__t98.format = 943797586u32;
-__t98.depth = 24u8;
-__t98.num_planes = 2u8;
-__t98.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t99: [u8; 4] = unsafe { core::mem::zeroed() };
-__t99[0] = 2u8;
-__t99[1] = 1u8;
-__t99[2] = 0u8;
-__t99
-} };
-__t98.hsub = 1u8;
-__t98.vsub = 1u8;
-__t98.has_alpha = 1i32 != 0i32;
-__t98
-}, {
-let mut __t100: drm_format_info = unsafe { core::mem::zeroed() };
-__t100.format = 943797570u32;
-__t100.depth = 24u8;
-__t100.num_planes = 2u8;
-__t100.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t101: [u8; 4] = unsafe { core::mem::zeroed() };
-__t101[0] = 2u8;
-__t101[1] = 1u8;
-__t101[2] = 0u8;
-__t101
-} };
-__t100.hsub = 1u8;
-__t100.vsub = 1u8;
-__t100.has_alpha = 1i32 != 0i32;
-__t100
-}, {
-let mut __t102: drm_format_info = unsafe { core::mem::zeroed() };
-__t102.format = 808669784u32;
-__t102.depth = 30u8;
-__t102.num_planes = 1u8;
-__t102.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t103: [u8; 4] = unsafe { core::mem::zeroed() };
-__t103[0] = 4u8;
-__t103[1] = 0u8;
-__t103[2] = 0u8;
-__t103
-} };
-__t102.hsub = 1u8;
-__t102.vsub = 1u8;
-__t102
-}, {
-let mut __t104: drm_format_info = unsafe { core::mem::zeroed() };
-__t104.format = 808665688u32;
-__t104.depth = 30u8;
-__t104.num_planes = 1u8;
-__t104.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t105: [u8; 4] = unsafe { core::mem::zeroed() };
-__t105[0] = 4u8;
-__t105[1] = 0u8;
-__t105[2] = 0u8;
-__t105
-} };
-__t104.hsub = 1u8;
-__t104.vsub = 1u8;
-__t104
-}, {
-let mut __t106: drm_format_info = unsafe { core::mem::zeroed() };
-__t106.format = 808671314u32;
-__t106.depth = 30u8;
-__t106.num_planes = 1u8;
-__t106.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t107: [u8; 4] = unsafe { core::mem::zeroed() };
-__t107[0] = 4u8;
-__t107[1] = 0u8;
-__t107[2] = 0u8;
-__t107
-} };
-__t106.hsub = 1u8;
-__t106.vsub = 1u8;
-__t106
-}, {
-let mut __t108: drm_format_info = unsafe { core::mem::zeroed() };
-__t108.format = 808671298u32;
-__t108.depth = 30u8;
-__t108.num_planes = 1u8;
-__t108.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t109: [u8; 4] = unsafe { core::mem::zeroed() };
-__t109[0] = 4u8;
-__t109[1] = 0u8;
-__t109[2] = 0u8;
-__t109
-} };
-__t108.hsub = 1u8;
-__t108.vsub = 1u8;
-__t108
-}, {
-let mut __t110: drm_format_info = unsafe { core::mem::zeroed() };
-__t110.format = 808669761u32;
-__t110.depth = 30u8;
-__t110.num_planes = 1u8;
-__t110.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t111: [u8; 4] = unsafe { core::mem::zeroed() };
-__t111[0] = 4u8;
-__t111[1] = 0u8;
-__t111[2] = 0u8;
-__t111
-} };
-__t110.hsub = 1u8;
-__t110.vsub = 1u8;
-__t110.has_alpha = 1i32 != 0i32;
-__t110
-}, {
-let mut __t112: drm_format_info = unsafe { core::mem::zeroed() };
-__t112.format = 808665665u32;
-__t112.depth = 30u8;
-__t112.num_planes = 1u8;
-__t112.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t113: [u8; 4] = unsafe { core::mem::zeroed() };
-__t113[0] = 4u8;
-__t113[1] = 0u8;
-__t113[2] = 0u8;
-__t113
-} };
-__t112.hsub = 1u8;
-__t112.vsub = 1u8;
-__t112.has_alpha = 1i32 != 0i32;
-__t112
-}, {
-let mut __t114: drm_format_info = unsafe { core::mem::zeroed() };
-__t114.format = 808665426u32;
-__t114.depth = 30u8;
-__t114.num_planes = 1u8;
-__t114.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t115: [u8; 4] = unsafe { core::mem::zeroed() };
-__t115[0] = 4u8;
-__t115[1] = 0u8;
-__t115[2] = 0u8;
-__t115
-} };
-__t114.hsub = 1u8;
-__t114.vsub = 1u8;
-__t114.has_alpha = 1i32 != 0i32;
-__t114
-}, {
-let mut __t116: drm_format_info = unsafe { core::mem::zeroed() };
-__t116.format = 808665410u32;
-__t116.depth = 30u8;
-__t116.num_planes = 1u8;
-__t116.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t117: [u8; 4] = unsafe { core::mem::zeroed() };
-__t117[0] = 4u8;
-__t117[1] = 0u8;
-__t117[2] = 0u8;
-__t117
-} };
-__t116.hsub = 1u8;
-__t116.vsub = 1u8;
-__t116.has_alpha = 1i32 != 0i32;
-__t116
-}, {
-let mut __t118: drm_format_info = unsafe { core::mem::zeroed() };
-__t118.format = 942950226u32;
-__t118.depth = 0u8;
-__t118.num_planes = 1u8;
-__t118.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t119: [u8; 4] = unsafe { core::mem::zeroed() };
-__t119[0] = 6u8;
-__t119[1] = 0u8;
-__t119[2] = 0u8;
-__t119
-} };
-__t118.block_w = {
-let mut __t120: [u8; 4] = unsafe { core::mem::zeroed() };
-__t120[0] = 1u8;
-__t120[1] = 0u8;
-__t120[2] = 0u8;
-__t120
-};
-__t118.block_h = {
-let mut __t121: [u8; 4] = unsafe { core::mem::zeroed() };
-__t121[0] = 1u8;
-__t121[1] = 0u8;
-__t121[2] = 0u8;
-__t121
-};
-__t118.hsub = 1u8;
-__t118.vsub = 1u8;
-__t118.has_alpha = 0i32 != 0i32;
-__t118
-}, {
-let mut __t122: drm_format_info = unsafe { core::mem::zeroed() };
-__t122.format = 942950210u32;
-__t122.depth = 0u8;
-__t122.num_planes = 1u8;
-__t122.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t123: [u8; 4] = unsafe { core::mem::zeroed() };
-__t123[0] = 6u8;
-__t123[1] = 0u8;
-__t123[2] = 0u8;
-__t123
-} };
-__t122.block_w = {
-let mut __t124: [u8; 4] = unsafe { core::mem::zeroed() };
-__t124[0] = 1u8;
-__t124[1] = 0u8;
-__t124[2] = 0u8;
-__t124
-};
-__t122.block_h = {
-let mut __t125: [u8; 4] = unsafe { core::mem::zeroed() };
-__t125[0] = 1u8;
-__t125[1] = 0u8;
-__t125[2] = 0u8;
-__t125
-};
-__t122.hsub = 1u8;
-__t122.vsub = 1u8;
-__t122.has_alpha = 0i32 != 0i32;
-__t122
-}, {
-let mut __t126: drm_format_info = unsafe { core::mem::zeroed() };
-__t126.format = 875713089u32;
-__t126.depth = 32u8;
-__t126.num_planes = 1u8;
-__t126.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t127: [u8; 4] = unsafe { core::mem::zeroed() };
-__t127[0] = 4u8;
-__t127[1] = 0u8;
-__t127[2] = 0u8;
-__t127
-} };
-__t126.hsub = 1u8;
-__t126.vsub = 1u8;
-__t126.has_alpha = 1i32 != 0i32;
-__t126
-}, {
-let mut __t128: drm_format_info = unsafe { core::mem::zeroed() };
-__t128.format = 875708993u32;
-__t128.depth = 32u8;
-__t128.num_planes = 1u8;
-__t128.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t129: [u8; 4] = unsafe { core::mem::zeroed() };
-__t129[0] = 4u8;
-__t129[1] = 0u8;
-__t129[2] = 0u8;
-__t129
-} };
-__t128.hsub = 1u8;
-__t128.vsub = 1u8;
-__t128.has_alpha = 1i32 != 0i32;
-__t128
-}, {
-let mut __t130: drm_format_info = unsafe { core::mem::zeroed() };
-__t130.format = 875708754u32;
-__t130.depth = 32u8;
-__t130.num_planes = 1u8;
-__t130.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t131: [u8; 4] = unsafe { core::mem::zeroed() };
-__t131[0] = 4u8;
-__t131[1] = 0u8;
-__t131[2] = 0u8;
-__t131
-} };
-__t130.hsub = 1u8;
-__t130.vsub = 1u8;
-__t130.has_alpha = 1i32 != 0i32;
-__t130
-}, {
-let mut __t132: drm_format_info = unsafe { core::mem::zeroed() };
-__t132.format = 875708738u32;
-__t132.depth = 32u8;
-__t132.num_planes = 1u8;
-__t132.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t133: [u8; 4] = unsafe { core::mem::zeroed() };
-__t133[0] = 4u8;
-__t133[1] = 0u8;
-__t133[2] = 0u8;
-__t133
-} };
-__t132.hsub = 1u8;
-__t132.vsub = 1u8;
-__t132.has_alpha = 1i32 != 0i32;
-__t132
-}, {
-let mut __t134: drm_format_info = unsafe { core::mem::zeroed() };
-__t134.format = 1211388504u32;
-__t134.depth = 0u8;
-__t134.num_planes = 1u8;
-__t134.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t135: [u8; 4] = unsafe { core::mem::zeroed() };
-__t135[0] = 8u8;
-__t135[1] = 0u8;
-__t135[2] = 0u8;
-__t135
-} };
-__t134.hsub = 1u8;
-__t134.vsub = 1u8;
-__t134
-}, {
-let mut __t136: drm_format_info = unsafe { core::mem::zeroed() };
-__t136.format = 1211384408u32;
-__t136.depth = 0u8;
-__t136.num_planes = 1u8;
-__t136.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t137: [u8; 4] = unsafe { core::mem::zeroed() };
-__t137[0] = 8u8;
-__t137[1] = 0u8;
-__t137[2] = 0u8;
-__t137
-} };
-__t136.hsub = 1u8;
-__t136.vsub = 1u8;
-__t136
-}, {
-let mut __t138: drm_format_info = unsafe { core::mem::zeroed() };
-__t138.format = 1211388481u32;
-__t138.depth = 0u8;
-__t138.num_planes = 1u8;
-__t138.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t139: [u8; 4] = unsafe { core::mem::zeroed() };
-__t139[0] = 8u8;
-__t139[1] = 0u8;
-__t139[2] = 0u8;
-__t139
-} };
-__t138.hsub = 1u8;
-__t138.vsub = 1u8;
-__t138.has_alpha = 1i32 != 0i32;
-__t138
-}, {
-let mut __t140: drm_format_info = unsafe { core::mem::zeroed() };
-__t140.format = 1211384385u32;
-__t140.depth = 0u8;
-__t140.num_planes = 1u8;
-__t140.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t141: [u8; 4] = unsafe { core::mem::zeroed() };
-__t141[0] = 8u8;
-__t141[1] = 0u8;
-__t141[2] = 0u8;
-__t141
-} };
-__t140.hsub = 1u8;
-__t140.vsub = 1u8;
-__t140.has_alpha = 1i32 != 0i32;
-__t140
-}, {
-let mut __t142: drm_format_info = unsafe { core::mem::zeroed() };
-__t142.format = 808534593u32;
-__t142.depth = 0u8;
-__t142.num_planes = 1u8;
-__t142.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t143: [u8; 4] = unsafe { core::mem::zeroed() };
-__t143[0] = 8u8;
-__t143[1] = 0u8;
-__t143[2] = 0u8;
-__t143
-} };
-__t142.hsub = 1u8;
-__t142.vsub = 1u8;
-__t142.has_alpha = 1i32 != 0i32;
-__t142
-}, {
-let mut __t144: drm_format_info = unsafe { core::mem::zeroed() };
-__t144.format = 942953048u32;
-__t144.depth = 0u8;
-__t144.num_planes = 1u8;
-__t144.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t145: [u8; 4] = unsafe { core::mem::zeroed() };
-__t145[0] = 8u8;
-__t145[1] = 0u8;
-__t145[2] = 0u8;
-__t145
-} };
-__t144.hsub = 1u8;
-__t144.vsub = 1u8;
-__t144
-}, {
-let mut __t146: drm_format_info = unsafe { core::mem::zeroed() };
-__t146.format = 942948952u32;
-__t146.depth = 0u8;
-__t146.num_planes = 1u8;
-__t146.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t147: [u8; 4] = unsafe { core::mem::zeroed() };
-__t147[0] = 8u8;
-__t147[1] = 0u8;
-__t147[2] = 0u8;
-__t147
-} };
-__t146.hsub = 1u8;
-__t146.vsub = 1u8;
-__t146
-}, {
-let mut __t148: drm_format_info = unsafe { core::mem::zeroed() };
-__t148.format = 942953025u32;
-__t148.depth = 0u8;
-__t148.num_planes = 1u8;
-__t148.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t149: [u8; 4] = unsafe { core::mem::zeroed() };
-__t149[0] = 8u8;
-__t149[1] = 0u8;
-__t149[2] = 0u8;
-__t149
-} };
-__t148.hsub = 1u8;
-__t148.vsub = 1u8;
-__t148.has_alpha = 1i32 != 0i32;
-__t148
-}, {
-let mut __t150: drm_format_info = unsafe { core::mem::zeroed() };
-__t150.format = 942948929u32;
-__t150.depth = 0u8;
-__t150.num_planes = 1u8;
-__t150.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t151: [u8; 4] = unsafe { core::mem::zeroed() };
-__t151[0] = 8u8;
-__t151[1] = 0u8;
-__t151[2] = 0u8;
-__t151
-} };
-__t150.hsub = 1u8;
-__t150.vsub = 1u8;
-__t150.has_alpha = 1i32 != 0i32;
-__t150
-}, {
-let mut __t152: drm_format_info = unsafe { core::mem::zeroed() };
-__t152.format = 943798354u32;
-__t152.depth = 32u8;
-__t152.num_planes = 2u8;
-__t152.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t153: [u8; 4] = unsafe { core::mem::zeroed() };
-__t153[0] = 3u8;
-__t153[1] = 1u8;
-__t153[2] = 0u8;
-__t153
-} };
-__t152.hsub = 1u8;
-__t152.vsub = 1u8;
-__t152.has_alpha = 1i32 != 0i32;
-__t152
-}, {
-let mut __t154: drm_format_info = unsafe { core::mem::zeroed() };
-__t154.format = 943798338u32;
-__t154.depth = 32u8;
-__t154.num_planes = 2u8;
-__t154.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t155: [u8; 4] = unsafe { core::mem::zeroed() };
-__t155[0] = 3u8;
-__t155[1] = 1u8;
-__t155[2] = 0u8;
-__t155
-} };
-__t154.hsub = 1u8;
-__t154.vsub = 1u8;
-__t154.has_alpha = 1i32 != 0i32;
-__t154
-}, {
-let mut __t156: drm_format_info = unsafe { core::mem::zeroed() };
-__t156.format = 943805016u32;
-__t156.depth = 32u8;
-__t156.num_planes = 2u8;
-__t156.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t157: [u8; 4] = unsafe { core::mem::zeroed() };
-__t157[0] = 4u8;
-__t157[1] = 1u8;
-__t157[2] = 0u8;
-__t157
-} };
-__t156.hsub = 1u8;
-__t156.vsub = 1u8;
-__t156.has_alpha = 1i32 != 0i32;
-__t156
-}, {
-let mut __t158: drm_format_info = unsafe { core::mem::zeroed() };
-__t158.format = 943800920u32;
-__t158.depth = 32u8;
-__t158.num_planes = 2u8;
-__t158.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t159: [u8; 4] = unsafe { core::mem::zeroed() };
-__t159[0] = 4u8;
-__t159[1] = 1u8;
-__t159[2] = 0u8;
-__t159
-} };
-__t158.hsub = 1u8;
-__t158.vsub = 1u8;
-__t158.has_alpha = 1i32 != 0i32;
-__t158
-}, {
-let mut __t160: drm_format_info = unsafe { core::mem::zeroed() };
-__t160.format = 943806546u32;
-__t160.depth = 32u8;
-__t160.num_planes = 2u8;
-__t160.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t161: [u8; 4] = unsafe { core::mem::zeroed() };
-__t161[0] = 4u8;
-__t161[1] = 1u8;
-__t161[2] = 0u8;
-__t161
-} };
-__t160.hsub = 1u8;
-__t160.vsub = 1u8;
-__t160.has_alpha = 1i32 != 0i32;
-__t160
-}, {
-let mut __t162: drm_format_info = unsafe { core::mem::zeroed() };
-__t162.format = 943806530u32;
-__t162.depth = 32u8;
-__t162.num_planes = 2u8;
-__t162.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t163: [u8; 4] = unsafe { core::mem::zeroed() };
-__t163[0] = 4u8;
-__t163[1] = 1u8;
-__t163[2] = 0u8;
-__t163
-} };
-__t162.hsub = 1u8;
-__t162.vsub = 1u8;
-__t162.has_alpha = 1i32 != 0i32;
-__t162
-}, {
-let mut __t164: drm_format_info = unsafe { core::mem::zeroed() };
-__t164.format = 961959257u32;
-__t164.depth = 0u8;
-__t164.num_planes = 3u8;
-__t164.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t165: [u8; 4] = unsafe { core::mem::zeroed() };
-__t165[0] = 1u8;
-__t165[1] = 1u8;
-__t165[2] = 1u8;
-__t165
-} };
-__t164.hsub = 4u8;
-__t164.vsub = 4u8;
-__t164.is_yuv = 1i32 != 0i32;
-__t164
-}, {
-let mut __t166: drm_format_info = unsafe { core::mem::zeroed() };
-__t166.format = 961893977u32;
-__t166.depth = 0u8;
-__t166.num_planes = 3u8;
-__t166.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t167: [u8; 4] = unsafe { core::mem::zeroed() };
-__t167[0] = 1u8;
-__t167[1] = 1u8;
-__t167[2] = 1u8;
-__t167
-} };
-__t166.hsub = 4u8;
-__t166.vsub = 4u8;
-__t166.is_yuv = 1i32 != 0i32;
-__t166
-}, {
-let mut __t168: drm_format_info = unsafe { core::mem::zeroed() };
-__t168.format = 825316697u32;
-__t168.depth = 0u8;
-__t168.num_planes = 3u8;
-__t168.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t169: [u8; 4] = unsafe { core::mem::zeroed() };
-__t169[0] = 1u8;
-__t169[1] = 1u8;
-__t169[2] = 1u8;
-__t169
-} };
-__t168.hsub = 4u8;
-__t168.vsub = 1u8;
-__t168.is_yuv = 1i32 != 0i32;
-__t168
-}, {
-let mut __t170: drm_format_info = unsafe { core::mem::zeroed() };
-__t170.format = 825316953u32;
-__t170.depth = 0u8;
-__t170.num_planes = 3u8;
-__t170.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t171: [u8; 4] = unsafe { core::mem::zeroed() };
-__t171[0] = 1u8;
-__t171[1] = 1u8;
-__t171[2] = 1u8;
-__t171
-} };
-__t170.hsub = 4u8;
-__t170.vsub = 1u8;
-__t170.is_yuv = 1i32 != 0i32;
-__t170
-}, {
-let mut __t172: drm_format_info = unsafe { core::mem::zeroed() };
-__t172.format = 842093913u32;
-__t172.depth = 0u8;
-__t172.num_planes = 3u8;
-__t172.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t173: [u8; 4] = unsafe { core::mem::zeroed() };
-__t173[0] = 1u8;
-__t173[1] = 1u8;
-__t173[2] = 1u8;
-__t173
-} };
-__t172.hsub = 2u8;
-__t172.vsub = 2u8;
-__t172.is_yuv = 1i32 != 0i32;
-__t172
-}, {
-let mut __t174: drm_format_info = unsafe { core::mem::zeroed() };
-__t174.format = 842094169u32;
-__t174.depth = 0u8;
-__t174.num_planes = 3u8;
-__t174.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t175: [u8; 4] = unsafe { core::mem::zeroed() };
-__t175[0] = 1u8;
-__t175[1] = 1u8;
-__t175[2] = 1u8;
-__t175
-} };
-__t174.hsub = 2u8;
-__t174.vsub = 2u8;
-__t174.is_yuv = 1i32 != 0i32;
-__t174
-}, {
-let mut __t176: drm_format_info = unsafe { core::mem::zeroed() };
-__t176.format = 909202777u32;
-__t176.depth = 0u8;
-__t176.num_planes = 3u8;
-__t176.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t177: [u8; 4] = unsafe { core::mem::zeroed() };
-__t177[0] = 1u8;
-__t177[1] = 1u8;
-__t177[2] = 1u8;
-__t177
-} };
-__t176.hsub = 2u8;
-__t176.vsub = 1u8;
-__t176.is_yuv = 1i32 != 0i32;
-__t176
-}, {
-let mut __t178: drm_format_info = unsafe { core::mem::zeroed() };
-__t178.format = 909203033u32;
-__t178.depth = 0u8;
-__t178.num_planes = 3u8;
-__t178.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t179: [u8; 4] = unsafe { core::mem::zeroed() };
-__t179[0] = 1u8;
-__t179[1] = 1u8;
-__t179[2] = 1u8;
-__t179
-} };
-__t178.hsub = 2u8;
-__t178.vsub = 1u8;
-__t178.is_yuv = 1i32 != 0i32;
-__t178
-}, {
-let mut __t180: drm_format_info = unsafe { core::mem::zeroed() };
-__t180.format = 875713881u32;
-__t180.depth = 0u8;
-__t180.num_planes = 3u8;
-__t180.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t181: [u8; 4] = unsafe { core::mem::zeroed() };
-__t181[0] = 1u8;
-__t181[1] = 1u8;
-__t181[2] = 1u8;
-__t181
-} };
-__t180.hsub = 1u8;
-__t180.vsub = 1u8;
-__t180.is_yuv = 1i32 != 0i32;
-__t180
-}, {
-let mut __t182: drm_format_info = unsafe { core::mem::zeroed() };
-__t182.format = 875714137u32;
-__t182.depth = 0u8;
-__t182.num_planes = 3u8;
-__t182.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t183: [u8; 4] = unsafe { core::mem::zeroed() };
-__t183[0] = 1u8;
-__t183[1] = 1u8;
-__t183[2] = 1u8;
-__t183
-} };
-__t182.hsub = 1u8;
-__t182.vsub = 1u8;
-__t182.is_yuv = 1i32 != 0i32;
-__t182
-}, {
-let mut __t184: drm_format_info = unsafe { core::mem::zeroed() };
-__t184.format = 1497715271u32;
-__t184.depth = 8u8;
-__t184.num_planes = 1u8;
-__t184.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t185: [u8; 4] = unsafe { core::mem::zeroed() };
-__t185[0] = 1u8;
-__t185[1] = 0u8;
-__t185[2] = 0u8;
-__t185
-} };
-__t184.hsub = 1u8;
-__t184.vsub = 1u8;
-__t184.is_yuv = 1i32 != 0i32;
-__t184
-}, {
-let mut __t186: drm_format_info = unsafe { core::mem::zeroed() };
-__t186.format = 842094158u32;
-__t186.depth = 0u8;
-__t186.num_planes = 2u8;
-__t186.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t187: [u8; 4] = unsafe { core::mem::zeroed() };
-__t187[0] = 1u8;
-__t187[1] = 2u8;
-__t187[2] = 0u8;
-__t187
-} };
-__t186.hsub = 2u8;
-__t186.vsub = 2u8;
-__t186.is_yuv = 1i32 != 0i32;
-__t186
-}, {
-let mut __t188: drm_format_info = unsafe { core::mem::zeroed() };
-__t188.format = 825382478u32;
-__t188.depth = 0u8;
-__t188.num_planes = 2u8;
-__t188.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t189: [u8; 4] = unsafe { core::mem::zeroed() };
-__t189[0] = 1u8;
-__t189[1] = 2u8;
-__t189[2] = 0u8;
-__t189
-} };
-__t188.hsub = 2u8;
-__t188.vsub = 2u8;
-__t188.is_yuv = 1i32 != 0i32;
-__t188
-}, {
-let mut __t190: drm_format_info = unsafe { core::mem::zeroed() };
-__t190.format = 909203022u32;
-__t190.depth = 0u8;
-__t190.num_planes = 2u8;
-__t190.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t191: [u8; 4] = unsafe { core::mem::zeroed() };
-__t191[0] = 1u8;
-__t191[1] = 2u8;
-__t191[2] = 0u8;
-__t191
-} };
-__t190.hsub = 2u8;
-__t190.vsub = 1u8;
-__t190.is_yuv = 1i32 != 0i32;
-__t190
-}, {
-let mut __t192: drm_format_info = unsafe { core::mem::zeroed() };
-__t192.format = 825644622u32;
-__t192.depth = 0u8;
-__t192.num_planes = 2u8;
-__t192.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t193: [u8; 4] = unsafe { core::mem::zeroed() };
-__t193[0] = 1u8;
-__t193[1] = 2u8;
-__t193[2] = 0u8;
-__t193
-} };
-__t192.hsub = 2u8;
-__t192.vsub = 1u8;
-__t192.is_yuv = 1i32 != 0i32;
-__t192
-}, {
-let mut __t194: drm_format_info = unsafe { core::mem::zeroed() };
-__t194.format = 875714126u32;
-__t194.depth = 0u8;
-__t194.num_planes = 2u8;
-__t194.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t195: [u8; 4] = unsafe { core::mem::zeroed() };
-__t195[0] = 1u8;
-__t195[1] = 2u8;
-__t195[2] = 0u8;
-__t195
-} };
-__t194.hsub = 1u8;
-__t194.vsub = 1u8;
-__t194.is_yuv = 1i32 != 0i32;
-__t194
-}, {
-let mut __t196: drm_format_info = unsafe { core::mem::zeroed() };
-__t196.format = 842290766u32;
-__t196.depth = 0u8;
-__t196.num_planes = 2u8;
-__t196.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t197: [u8; 4] = unsafe { core::mem::zeroed() };
-__t197[0] = 1u8;
-__t197[1] = 2u8;
-__t197[2] = 0u8;
-__t197
-} };
-__t196.hsub = 1u8;
-__t196.vsub = 1u8;
-__t196.is_yuv = 1i32 != 0i32;
-__t196
-}, {
-let mut __t198: drm_format_info = unsafe { core::mem::zeroed() };
-__t198.format = 1448695129u32;
-__t198.depth = 0u8;
-__t198.num_planes = 1u8;
-__t198.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t199: [u8; 4] = unsafe { core::mem::zeroed() };
-__t199[0] = 2u8;
-__t199[1] = 0u8;
-__t199[2] = 0u8;
-__t199
-} };
-__t198.hsub = 2u8;
-__t198.vsub = 1u8;
-__t198.is_yuv = 1i32 != 0i32;
-__t198
-}, {
-let mut __t200: drm_format_info = unsafe { core::mem::zeroed() };
-__t200.format = 1431918169u32;
-__t200.depth = 0u8;
-__t200.num_planes = 1u8;
-__t200.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t201: [u8; 4] = unsafe { core::mem::zeroed() };
-__t201[0] = 2u8;
-__t201[1] = 0u8;
-__t201[2] = 0u8;
-__t201
-} };
-__t200.hsub = 2u8;
-__t200.vsub = 1u8;
-__t200.is_yuv = 1i32 != 0i32;
-__t200
-}, {
-let mut __t202: drm_format_info = unsafe { core::mem::zeroed() };
-__t202.format = 1498831189u32;
-__t202.depth = 0u8;
-__t202.num_planes = 1u8;
-__t202.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t203: [u8; 4] = unsafe { core::mem::zeroed() };
-__t203[0] = 2u8;
-__t203[1] = 0u8;
-__t203[2] = 0u8;
-__t203
-} };
-__t202.hsub = 2u8;
-__t202.vsub = 1u8;
-__t202.is_yuv = 1i32 != 0i32;
-__t202
-}, {
-let mut __t204: drm_format_info = unsafe { core::mem::zeroed() };
-__t204.format = 1498765654u32;
-__t204.depth = 0u8;
-__t204.num_planes = 1u8;
-__t204.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t205: [u8; 4] = unsafe { core::mem::zeroed() };
-__t205[0] = 2u8;
-__t205[1] = 0u8;
-__t205[2] = 0u8;
-__t205
-} };
-__t204.hsub = 2u8;
-__t204.vsub = 1u8;
-__t204.is_yuv = 1i32 != 0i32;
-__t204
-}, {
-let mut __t206: drm_format_info = unsafe { core::mem::zeroed() };
-__t206.format = 1448434008u32;
-__t206.depth = 0u8;
-__t206.num_planes = 1u8;
-__t206.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t207: [u8; 4] = unsafe { core::mem::zeroed() };
-__t207[0] = 4u8;
-__t207[1] = 0u8;
-__t207[2] = 0u8;
-__t207
-} };
-__t206.hsub = 1u8;
-__t206.vsub = 1u8;
-__t206.is_yuv = 1i32 != 0i32;
-__t206
-}, {
-let mut __t208: drm_format_info = unsafe { core::mem::zeroed() };
-__t208.format = 875713878u32;
-__t208.depth = 0u8;
-__t208.num_planes = 1u8;
-__t208.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t209: [u8; 4] = unsafe { core::mem::zeroed() };
-__t209[0] = 3u8;
-__t209[1] = 0u8;
-__t209[2] = 0u8;
-__t209
-} };
-__t208.hsub = 1u8;
-__t208.vsub = 1u8;
-__t208.is_yuv = 1i32 != 0i32;
-__t208
-}, {
-let mut __t210: drm_format_info = unsafe { core::mem::zeroed() };
-__t210.format = 808671576u32;
-__t210.depth = 0u8;
-__t210.num_planes = 1u8;
-__t210.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t211: [u8; 4] = unsafe { core::mem::zeroed() };
-__t211[0] = 4u8;
-__t211[1] = 0u8;
-__t211[2] = 0u8;
-__t211
-} };
-__t210.hsub = 1u8;
-__t210.vsub = 1u8;
-__t210.is_yuv = 1i32 != 0i32;
-__t210
-}, {
-let mut __t212: drm_format_info = unsafe { core::mem::zeroed() };
-__t212.format = 1448433985u32;
-__t212.depth = 0u8;
-__t212.num_planes = 1u8;
-__t212.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t213: [u8; 4] = unsafe { core::mem::zeroed() };
-__t213[0] = 4u8;
-__t213[1] = 0u8;
-__t213[2] = 0u8;
-__t213
-} };
-__t212.hsub = 1u8;
-__t212.vsub = 1u8;
-__t212.has_alpha = 1i32 != 0i32;
-__t212.is_yuv = 1i32 != 0i32;
-__t212
-}, {
-let mut __t214: drm_format_info = unsafe { core::mem::zeroed() };
-__t214.format = 808530521u32;
-__t214.depth = 0u8;
-__t214.num_planes = 1u8;
-__t214.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t215: [u8; 4] = unsafe { core::mem::zeroed() };
-__t215[0] = 4u8;
-__t215[1] = 0u8;
-__t215[2] = 0u8;
-__t215
-} };
-__t214.hsub = 2u8;
-__t214.vsub = 1u8;
-__t214.is_yuv = 1i32 != 0i32;
-__t214
-}, {
-let mut __t216: drm_format_info = unsafe { core::mem::zeroed() };
-__t216.format = 842084953u32;
-__t216.depth = 0u8;
-__t216.num_planes = 1u8;
-__t216.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t217: [u8; 4] = unsafe { core::mem::zeroed() };
-__t217[0] = 4u8;
-__t217[1] = 0u8;
-__t217[2] = 0u8;
-__t217
-} };
-__t216.hsub = 2u8;
-__t216.vsub = 1u8;
-__t216.is_yuv = 1i32 != 0i32;
-__t216
-}, {
-let mut __t218: drm_format_info = unsafe { core::mem::zeroed() };
-__t218.format = 909193817u32;
-__t218.depth = 0u8;
-__t218.num_planes = 1u8;
-__t218.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t219: [u8; 4] = unsafe { core::mem::zeroed() };
-__t219[0] = 4u8;
-__t219[1] = 0u8;
-__t219[2] = 0u8;
-__t219
-} };
-__t218.hsub = 2u8;
-__t218.vsub = 1u8;
-__t218.is_yuv = 1i32 != 0i32;
-__t218
-}, {
-let mut __t220: drm_format_info = unsafe { core::mem::zeroed() };
-__t220.format = 808531033u32;
-__t220.depth = 0u8;
-__t220.num_planes = 1u8;
-__t220.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t221: [u8; 4] = unsafe { core::mem::zeroed() };
-__t221[0] = 4u8;
-__t221[1] = 0u8;
-__t221[2] = 0u8;
-__t221
-} };
-__t220.hsub = 1u8;
-__t220.vsub = 1u8;
-__t220.has_alpha = 1i32 != 0i32;
-__t220.is_yuv = 1i32 != 0i32;
-__t220
-}, {
-let mut __t222: drm_format_info = unsafe { core::mem::zeroed() };
-__t222.format = 842085465u32;
-__t222.depth = 0u8;
-__t222.num_planes = 1u8;
-__t222.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t223: [u8; 4] = unsafe { core::mem::zeroed() };
-__t223[0] = 8u8;
-__t223[1] = 0u8;
-__t223[2] = 0u8;
-__t223
-} };
-__t222.hsub = 1u8;
-__t222.vsub = 1u8;
-__t222.has_alpha = 1i32 != 0i32;
-__t222.is_yuv = 1i32 != 0i32;
-__t222
-}, {
-let mut __t224: drm_format_info = unsafe { core::mem::zeroed() };
-__t224.format = 909194329u32;
-__t224.depth = 0u8;
-__t224.num_planes = 1u8;
-__t224.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t225: [u8; 4] = unsafe { core::mem::zeroed() };
-__t225[0] = 8u8;
-__t225[1] = 0u8;
-__t225[2] = 0u8;
-__t225
-} };
-__t224.hsub = 1u8;
-__t224.vsub = 1u8;
-__t224.has_alpha = 1i32 != 0i32;
-__t224.is_yuv = 1i32 != 0i32;
-__t224
-}, {
-let mut __t226: drm_format_info = unsafe { core::mem::zeroed() };
-__t226.format = 808670808u32;
-__t226.depth = 0u8;
-__t226.num_planes = 1u8;
-__t226.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t227: [u8; 4] = unsafe { core::mem::zeroed() };
-__t227[0] = 4u8;
-__t227[1] = 0u8;
-__t227[2] = 0u8;
-__t227
-} };
-__t226.hsub = 1u8;
-__t226.vsub = 1u8;
-__t226.is_yuv = 1i32 != 0i32;
-__t226
-}, {
-let mut __t228: drm_format_info = unsafe { core::mem::zeroed() };
-__t228.format = 909334104u32;
-__t228.depth = 0u8;
-__t228.num_planes = 1u8;
-__t228.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t229: [u8; 4] = unsafe { core::mem::zeroed() };
-__t229[0] = 8u8;
-__t229[1] = 0u8;
-__t229[2] = 0u8;
-__t229
-} };
-__t228.hsub = 1u8;
-__t228.vsub = 1u8;
-__t228.is_yuv = 1i32 != 0i32;
-__t228
-}, {
-let mut __t230: drm_format_info = unsafe { core::mem::zeroed() };
-__t230.format = 942954072u32;
-__t230.depth = 0u8;
-__t230.num_planes = 1u8;
-__t230.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t231: [u8; 4] = unsafe { core::mem::zeroed() };
-__t231[0] = 8u8;
-__t231[1] = 0u8;
-__t231[2] = 0u8;
-__t231
-} };
-__t230.hsub = 1u8;
-__t230.vsub = 1u8;
-__t230.is_yuv = 1i32 != 0i32;
-__t230
-}, {
-let mut __t232: drm_format_info = unsafe { core::mem::zeroed() };
-__t232.format = 810299481u32;
-__t232.depth = 0u8;
-__t232.num_planes = 1u8;
-__t232.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t233: [u8; 4] = unsafe { core::mem::zeroed() };
-__t233[0] = 8u8;
-__t233[1] = 0u8;
-__t233[2] = 0u8;
-__t233
-} };
-__t232.block_w = {
-let mut __t234: [u8; 4] = unsafe { core::mem::zeroed() };
-__t234[0] = 2u8;
-__t234[1] = 0u8;
-__t234[2] = 0u8;
-__t234
-};
-__t232.block_h = {
-let mut __t235: [u8; 4] = unsafe { core::mem::zeroed() };
-__t235[0] = 2u8;
-__t235[1] = 0u8;
-__t235[2] = 0u8;
-__t235
-};
-__t232.hsub = 2u8;
-__t232.vsub = 2u8;
-__t232.has_alpha = 1i32 != 0i32;
-__t232.is_yuv = 1i32 != 0i32;
-__t232
-}, {
-let mut __t236: drm_format_info = unsafe { core::mem::zeroed() };
-__t236.format = 810299480u32;
-__t236.depth = 0u8;
-__t236.num_planes = 1u8;
-__t236.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t237: [u8; 4] = unsafe { core::mem::zeroed() };
-__t237[0] = 8u8;
-__t237[1] = 0u8;
-__t237[2] = 0u8;
-__t237
-} };
-__t236.block_w = {
-let mut __t238: [u8; 4] = unsafe { core::mem::zeroed() };
-__t238[0] = 2u8;
-__t238[1] = 0u8;
-__t238[2] = 0u8;
-__t238
-};
-__t236.block_h = {
-let mut __t239: [u8; 4] = unsafe { core::mem::zeroed() };
-__t239[0] = 2u8;
-__t239[1] = 0u8;
-__t239[2] = 0u8;
-__t239
-};
-__t236.hsub = 2u8;
-__t236.vsub = 2u8;
-__t236.is_yuv = 1i32 != 0i32;
-__t236
-}, {
-let mut __t240: drm_format_info = unsafe { core::mem::zeroed() };
-__t240.format = 843853913u32;
-__t240.depth = 0u8;
-__t240.num_planes = 1u8;
-__t240.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t241: [u8; 4] = unsafe { core::mem::zeroed() };
-__t241[0] = 8u8;
-__t241[1] = 0u8;
-__t241[2] = 0u8;
-__t241
-} };
-__t240.block_w = {
-let mut __t242: [u8; 4] = unsafe { core::mem::zeroed() };
-__t242[0] = 2u8;
-__t242[1] = 0u8;
-__t242[2] = 0u8;
-__t242
-};
-__t240.block_h = {
-let mut __t243: [u8; 4] = unsafe { core::mem::zeroed() };
-__t243[0] = 2u8;
-__t243[1] = 0u8;
-__t243[2] = 0u8;
-__t243
-};
-__t240.hsub = 2u8;
-__t240.vsub = 2u8;
-__t240.has_alpha = 1i32 != 0i32;
-__t240.is_yuv = 1i32 != 0i32;
-__t240
-}, {
-let mut __t244: drm_format_info = unsafe { core::mem::zeroed() };
-__t244.format = 843853912u32;
-__t244.depth = 0u8;
-__t244.num_planes = 1u8;
-__t244.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t245: [u8; 4] = unsafe { core::mem::zeroed() };
-__t245[0] = 8u8;
-__t245[1] = 0u8;
-__t245[2] = 0u8;
-__t245
-} };
-__t244.block_w = {
-let mut __t246: [u8; 4] = unsafe { core::mem::zeroed() };
-__t246[0] = 2u8;
-__t246[1] = 0u8;
-__t246[2] = 0u8;
-__t246
-};
-__t244.block_h = {
-let mut __t247: [u8; 4] = unsafe { core::mem::zeroed() };
-__t247[0] = 2u8;
-__t247[1] = 0u8;
-__t247[2] = 0u8;
-__t247
-};
-__t244.hsub = 2u8;
-__t244.vsub = 2u8;
-__t244.is_yuv = 1i32 != 0i32;
-__t244
-}, {
-let mut __t248: drm_format_info = unsafe { core::mem::zeroed() };
-__t248.format = 808530000u32;
-__t248.depth = 0u8;
-__t248.num_planes = 2u8;
-__t248.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t249: [u8; 4] = unsafe { core::mem::zeroed() };
-__t249[0] = 2u8;
-__t249[1] = 4u8;
-__t249[2] = 0u8;
-__t249
-} };
-__t248.block_w = {
-let mut __t250: [u8; 4] = unsafe { core::mem::zeroed() };
-__t250[0] = 1u8;
-__t250[1] = 1u8;
-__t250[2] = 0u8;
-__t250
-};
-__t248.block_h = {
-let mut __t251: [u8; 4] = unsafe { core::mem::zeroed() };
-__t251[0] = 1u8;
-__t251[1] = 1u8;
-__t251[2] = 0u8;
-__t251
-};
-__t248.hsub = 2u8;
-__t248.vsub = 2u8;
-__t248.is_yuv = 1i32 != 0i32;
-__t248
-}, {
-let mut __t252: drm_format_info = unsafe { core::mem::zeroed() };
-__t252.format = 842084432u32;
-__t252.depth = 0u8;
-__t252.num_planes = 2u8;
-__t252.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t253: [u8; 4] = unsafe { core::mem::zeroed() };
-__t253[0] = 2u8;
-__t253[1] = 4u8;
-__t253[2] = 0u8;
-__t253
-} };
-__t252.block_w = {
-let mut __t254: [u8; 4] = unsafe { core::mem::zeroed() };
-__t254[0] = 1u8;
-__t254[1] = 1u8;
-__t254[2] = 0u8;
-__t254
-};
-__t252.block_h = {
-let mut __t255: [u8; 4] = unsafe { core::mem::zeroed() };
-__t255[0] = 1u8;
-__t255[1] = 1u8;
-__t255[2] = 0u8;
-__t255
-};
-__t252.hsub = 2u8;
-__t252.vsub = 2u8;
-__t252.is_yuv = 1i32 != 0i32;
-__t252
-}, {
-let mut __t256: drm_format_info = unsafe { core::mem::zeroed() };
-__t256.format = 909193296u32;
-__t256.depth = 0u8;
-__t256.num_planes = 2u8;
-__t256.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t257: [u8; 4] = unsafe { core::mem::zeroed() };
-__t257[0] = 2u8;
-__t257[1] = 4u8;
-__t257[2] = 0u8;
-__t257
-} };
-__t256.block_w = {
-let mut __t258: [u8; 4] = unsafe { core::mem::zeroed() };
-__t258[0] = 1u8;
-__t258[1] = 1u8;
-__t258[2] = 0u8;
-__t258
-};
-__t256.block_h = {
-let mut __t259: [u8; 4] = unsafe { core::mem::zeroed() };
-__t259[0] = 1u8;
-__t259[1] = 1u8;
-__t259[2] = 0u8;
-__t259
-};
-__t256.hsub = 2u8;
-__t256.vsub = 2u8;
-__t256.is_yuv = 1i32 != 0i32;
-__t256
-}, {
-let mut __t260: drm_format_info = unsafe { core::mem::zeroed() };
-__t260.format = 808530512u32;
-__t260.depth = 0u8;
-__t260.num_planes = 2u8;
-__t260.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t261: [u8; 4] = unsafe { core::mem::zeroed() };
-__t261[0] = 2u8;
-__t261[1] = 4u8;
-__t261[2] = 0u8;
-__t261
-} };
-__t260.block_w = {
-let mut __t262: [u8; 4] = unsafe { core::mem::zeroed() };
-__t262[0] = 1u8;
-__t262[1] = 1u8;
-__t262[2] = 0u8;
-__t262
-};
-__t260.block_h = {
-let mut __t263: [u8; 4] = unsafe { core::mem::zeroed() };
-__t263[0] = 1u8;
-__t263[1] = 1u8;
-__t263[2] = 0u8;
-__t263
-};
-__t260.hsub = 2u8;
-__t260.vsub = 1u8;
-__t260.is_yuv = 1i32 != 0i32;
-__t260
-}, {
-let mut __t264: drm_format_info = unsafe { core::mem::zeroed() };
-__t264.format = 808670550u32;
-__t264.depth = 0u8;
-__t264.num_planes = 1u8;
-__t264.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t265: [u8; 4] = unsafe { core::mem::zeroed() };
-__t265[0] = 0u8;
-__t265[1] = 0u8;
-__t265[2] = 0u8;
-__t265
-} };
-__t264.hsub = 1u8;
-__t264.vsub = 1u8;
-__t264.is_yuv = 1i32 != 0i32;
-__t264
-}, {
-let mut __t266: drm_format_info = unsafe { core::mem::zeroed() };
-__t266.format = 942691673u32;
-__t266.depth = 0u8;
-__t266.num_planes = 1u8;
-__t266.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t267: [u8; 4] = unsafe { core::mem::zeroed() };
-__t267[0] = 0u8;
-__t267[1] = 0u8;
-__t267[2] = 0u8;
-__t267
-} };
-__t266.hsub = 2u8;
-__t266.vsub = 2u8;
-__t266.is_yuv = 1i32 != 0i32;
-__t266
-}, {
-let mut __t268: drm_format_info = unsafe { core::mem::zeroed() };
-__t268.format = 808539481u32;
-__t268.depth = 0u8;
-__t268.num_planes = 1u8;
-__t268.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { cpp: {
-let mut __t269: [u8; 4] = unsafe { core::mem::zeroed() };
-__t269[0] = 0u8;
-__t269[1] = 0u8;
-__t269[2] = 0u8;
-__t269
-} };
-__t268.hsub = 2u8;
-__t268.vsub = 2u8;
-__t268.is_yuv = 1i32 != 0i32;
-__t268
-}, {
-let mut __t270: drm_format_info = unsafe { core::mem::zeroed() };
-__t270.format = 892425806u32;
-__t270.depth = 0u8;
-__t270.num_planes = 2u8;
-__t270.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t271: [u8; 4] = unsafe { core::mem::zeroed() };
-__t271[0] = 5u8;
-__t271[1] = 5u8;
-__t271[2] = 0u8;
-__t271
-} };
-__t270.block_w = {
-let mut __t272: [u8; 4] = unsafe { core::mem::zeroed() };
-__t272[0] = 4u8;
-__t272[1] = 2u8;
-__t272[2] = 0u8;
-__t272
-};
-__t270.block_h = {
-let mut __t273: [u8; 4] = unsafe { core::mem::zeroed() };
-__t273[0] = 1u8;
-__t273[1] = 1u8;
-__t273[2] = 0u8;
-__t273
-};
-__t270.hsub = 2u8;
-__t270.vsub = 2u8;
-__t270.is_yuv = 1i32 != 0i32;
-__t270
-}, {
-let mut __t274: drm_format_info = unsafe { core::mem::zeroed() };
-__t274.format = 808605262u32;
-__t274.depth = 0u8;
-__t274.num_planes = 2u8;
-__t274.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t275: [u8; 4] = unsafe { core::mem::zeroed() };
-__t275[0] = 5u8;
-__t275[1] = 5u8;
-__t275[2] = 0u8;
-__t275
-} };
-__t274.block_w = {
-let mut __t276: [u8; 4] = unsafe { core::mem::zeroed() };
-__t276[0] = 4u8;
-__t276[1] = 2u8;
-__t276[2] = 0u8;
-__t276
-};
-__t274.block_h = {
-let mut __t277: [u8; 4] = unsafe { core::mem::zeroed() };
-__t277[0] = 1u8;
-__t277[1] = 1u8;
-__t277[2] = 0u8;
-__t277
-};
-__t274.hsub = 2u8;
-__t274.vsub = 1u8;
-__t274.is_yuv = 1i32 != 0i32;
-__t274
-}, {
-let mut __t278: drm_format_info = unsafe { core::mem::zeroed() };
-__t278.format = 808670798u32;
-__t278.depth = 0u8;
-__t278.num_planes = 2u8;
-__t278.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t279: [u8; 4] = unsafe { core::mem::zeroed() };
-__t279[0] = 5u8;
-__t279[1] = 5u8;
-__t279[2] = 0u8;
-__t279
-} };
-__t278.block_w = {
-let mut __t280: [u8; 4] = unsafe { core::mem::zeroed() };
-__t280[0] = 4u8;
-__t280[1] = 2u8;
-__t280[2] = 0u8;
-__t280
-};
-__t278.block_h = {
-let mut __t281: [u8; 4] = unsafe { core::mem::zeroed() };
-__t281[0] = 1u8;
-__t281[1] = 1u8;
-__t281[2] = 0u8;
-__t281
-};
-__t278.hsub = 1u8;
-__t278.vsub = 1u8;
-__t278.is_yuv = 1i32 != 0i32;
-__t278
-}, {
-let mut __t282: drm_format_info = unsafe { core::mem::zeroed() };
-__t282.format = 808531025u32;
-__t282.depth = 0u8;
-__t282.num_planes = 3u8;
-__t282.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t283: [u8; 4] = unsafe { core::mem::zeroed() };
-__t283[0] = 2u8;
-__t283[1] = 2u8;
-__t283[2] = 2u8;
-__t283
-} };
-__t282.block_w = {
-let mut __t284: [u8; 4] = unsafe { core::mem::zeroed() };
-__t284[0] = 1u8;
-__t284[1] = 1u8;
-__t284[2] = 1u8;
-__t284
-};
-__t282.block_h = {
-let mut __t285: [u8; 4] = unsafe { core::mem::zeroed() };
-__t285[0] = 1u8;
-__t285[1] = 1u8;
-__t285[2] = 1u8;
-__t285
-};
-__t282.hsub = 1u8;
-__t282.vsub = 1u8;
-__t282.is_yuv = 1i32 != 0i32;
-__t282
-}, {
-let mut __t286: drm_format_info = unsafe { core::mem::zeroed() };
-__t286.format = 825242705u32;
-__t286.depth = 0u8;
-__t286.num_planes = 3u8;
-__t286.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t287: [u8; 4] = unsafe { core::mem::zeroed() };
-__t287[0] = 2u8;
-__t287[1] = 2u8;
-__t287[2] = 2u8;
-__t287
-} };
-__t286.block_w = {
-let mut __t288: [u8; 4] = unsafe { core::mem::zeroed() };
-__t288[0] = 1u8;
-__t288[1] = 1u8;
-__t288[2] = 1u8;
-__t288
-};
-__t286.block_h = {
-let mut __t289: [u8; 4] = unsafe { core::mem::zeroed() };
-__t289[0] = 1u8;
-__t289[1] = 1u8;
-__t289[2] = 1u8;
-__t289
-};
-__t286.hsub = 1u8;
-__t286.vsub = 1u8;
-__t286.is_yuv = 1i32 != 0i32;
-__t286
-}, {
-let mut __t290: drm_format_info = unsafe { core::mem::zeroed() };
-__t290.format = 808661072u32;
-__t290.depth = 0u8;
-__t290.num_planes = 2u8;
-__t290.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t291: [u8; 4] = unsafe { core::mem::zeroed() };
-__t291[0] = 4u8;
-__t291[1] = 8u8;
-__t291[2] = 0u8;
-__t291
-} };
-__t290.block_w = {
-let mut __t292: [u8; 4] = unsafe { core::mem::zeroed() };
-__t292[0] = 3u8;
-__t292[1] = 3u8;
-__t292[2] = 0u8;
-__t292
-};
-__t290.block_h = {
-let mut __t293: [u8; 4] = unsafe { core::mem::zeroed() };
-__t293[0] = 1u8;
-__t293[1] = 1u8;
-__t293[2] = 0u8;
-__t293
-};
-__t290.hsub = 2u8;
-__t290.vsub = 2u8;
-__t290.is_yuv = 1i32 != 0i32;
-__t290
-}, {
-let mut __t294: drm_format_info = unsafe { core::mem::zeroed() };
-__t294.format = 808661584u32;
-__t294.depth = 0u8;
-__t294.num_planes = 2u8;
-__t294.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t295: [u8; 4] = unsafe { core::mem::zeroed() };
-__t295[0] = 4u8;
-__t295[1] = 8u8;
-__t295[2] = 0u8;
-__t295
-} };
-__t294.block_w = {
-let mut __t296: [u8; 4] = unsafe { core::mem::zeroed() };
-__t296[0] = 3u8;
-__t296[1] = 3u8;
-__t296[2] = 0u8;
-__t296
-};
-__t294.block_h = {
-let mut __t297: [u8; 4] = unsafe { core::mem::zeroed() };
-__t297[0] = 1u8;
-__t297[1] = 1u8;
-__t297[2] = 0u8;
-__t297
-};
-__t294.hsub = 2u8;
-__t294.vsub = 1u8;
-__t294.is_yuv = 1i32 != 0i32;
-__t294
-}, {
-let mut __t298: drm_format_info = unsafe { core::mem::zeroed() };
-__t298.format = 808530003u32;
-__t298.depth = 0u8;
-__t298.num_planes = 3u8;
-__t298.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t299: [u8; 4] = unsafe { core::mem::zeroed() };
-__t299[0] = 2u8;
-__t299[1] = 2u8;
-__t299[2] = 2u8;
-__t299
-} };
-__t298.block_w = {
-let mut __t300: [u8; 4] = unsafe { core::mem::zeroed() };
-__t300[0] = 1u8;
-__t300[1] = 1u8;
-__t300[2] = 1u8;
-__t300
-};
-__t298.block_h = {
-let mut __t301: [u8; 4] = unsafe { core::mem::zeroed() };
-__t301[0] = 1u8;
-__t301[1] = 1u8;
-__t301[2] = 1u8;
-__t301
-};
-__t298.hsub = 2u8;
-__t298.vsub = 2u8;
-__t298.is_yuv = 1i32 != 0i32;
-__t298
-}, {
-let mut __t302: drm_format_info = unsafe { core::mem::zeroed() };
-__t302.format = 808530515u32;
-__t302.depth = 0u8;
-__t302.num_planes = 3u8;
-__t302.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t303: [u8; 4] = unsafe { core::mem::zeroed() };
-__t303[0] = 2u8;
-__t303[1] = 2u8;
-__t303[2] = 2u8;
-__t303
-} };
-__t302.block_w = {
-let mut __t304: [u8; 4] = unsafe { core::mem::zeroed() };
-__t304[0] = 1u8;
-__t304[1] = 1u8;
-__t304[2] = 1u8;
-__t304
-};
-__t302.block_h = {
-let mut __t305: [u8; 4] = unsafe { core::mem::zeroed() };
-__t305[0] = 1u8;
-__t305[1] = 1u8;
-__t305[2] = 1u8;
-__t305
-};
-__t302.hsub = 2u8;
-__t302.vsub = 1u8;
-__t302.is_yuv = 1i32 != 0i32;
-__t302
-}, {
-let mut __t306: drm_format_info = unsafe { core::mem::zeroed() };
-__t306.format = 808531027u32;
-__t306.depth = 0u8;
-__t306.num_planes = 3u8;
-__t306.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t307: [u8; 4] = unsafe { core::mem::zeroed() };
-__t307[0] = 2u8;
-__t307[1] = 2u8;
-__t307[2] = 2u8;
-__t307
-} };
-__t306.block_w = {
-let mut __t308: [u8; 4] = unsafe { core::mem::zeroed() };
-__t308[0] = 1u8;
-__t308[1] = 1u8;
-__t308[2] = 1u8;
-__t308
-};
-__t306.block_h = {
-let mut __t309: [u8; 4] = unsafe { core::mem::zeroed() };
-__t309[0] = 1u8;
-__t309[1] = 1u8;
-__t309[2] = 1u8;
-__t309
-};
-__t306.hsub = 1u8;
-__t306.vsub = 1u8;
-__t306.is_yuv = 1i32 != 0i32;
-__t306
-}, {
-let mut __t310: drm_format_info = unsafe { core::mem::zeroed() };
-__t310.format = 842084435u32;
-__t310.depth = 0u8;
-__t310.num_planes = 3u8;
-__t310.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t311: [u8; 4] = unsafe { core::mem::zeroed() };
-__t311[0] = 2u8;
-__t311[1] = 2u8;
-__t311[2] = 2u8;
-__t311
-} };
-__t310.block_w = {
-let mut __t312: [u8; 4] = unsafe { core::mem::zeroed() };
-__t312[0] = 1u8;
-__t312[1] = 1u8;
-__t312[2] = 1u8;
-__t312
-};
-__t310.block_h = {
-let mut __t313: [u8; 4] = unsafe { core::mem::zeroed() };
-__t313[0] = 1u8;
-__t313[1] = 1u8;
-__t313[2] = 1u8;
-__t313
-};
-__t310.hsub = 2u8;
-__t310.vsub = 2u8;
-__t310.is_yuv = 1i32 != 0i32;
-__t310
-}, {
-let mut __t314: drm_format_info = unsafe { core::mem::zeroed() };
-__t314.format = 842084947u32;
-__t314.depth = 0u8;
-__t314.num_planes = 3u8;
-__t314.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t315: [u8; 4] = unsafe { core::mem::zeroed() };
-__t315[0] = 2u8;
-__t315[1] = 2u8;
-__t315[2] = 2u8;
-__t315
-} };
-__t314.block_w = {
-let mut __t316: [u8; 4] = unsafe { core::mem::zeroed() };
-__t316[0] = 1u8;
-__t316[1] = 1u8;
-__t316[2] = 1u8;
-__t316
-};
-__t314.block_h = {
-let mut __t317: [u8; 4] = unsafe { core::mem::zeroed() };
-__t317[0] = 1u8;
-__t317[1] = 1u8;
-__t317[2] = 1u8;
-__t317
-};
-__t314.hsub = 2u8;
-__t314.vsub = 1u8;
-__t314.is_yuv = 1i32 != 0i32;
-__t314
-}, {
-let mut __t318: drm_format_info = unsafe { core::mem::zeroed() };
-__t318.format = 842085459u32;
-__t318.depth = 0u8;
-__t318.num_planes = 3u8;
-__t318.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t319: [u8; 4] = unsafe { core::mem::zeroed() };
-__t319[0] = 2u8;
-__t319[1] = 2u8;
-__t319[2] = 2u8;
-__t319
-} };
-__t318.block_w = {
-let mut __t320: [u8; 4] = unsafe { core::mem::zeroed() };
-__t320[0] = 1u8;
-__t320[1] = 1u8;
-__t320[2] = 1u8;
-__t320
-};
-__t318.block_h = {
-let mut __t321: [u8; 4] = unsafe { core::mem::zeroed() };
-__t321[0] = 1u8;
-__t321[1] = 1u8;
-__t321[2] = 1u8;
-__t321
-};
-__t318.hsub = 1u8;
-__t318.vsub = 1u8;
-__t318.is_yuv = 1i32 != 0i32;
-__t318
-}, {
-let mut __t322: drm_format_info = unsafe { core::mem::zeroed() };
-__t322.format = 909193299u32;
-__t322.depth = 0u8;
-__t322.num_planes = 3u8;
-__t322.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t323: [u8; 4] = unsafe { core::mem::zeroed() };
-__t323[0] = 2u8;
-__t323[1] = 2u8;
-__t323[2] = 2u8;
-__t323
-} };
-__t322.block_w = {
-let mut __t324: [u8; 4] = unsafe { core::mem::zeroed() };
-__t324[0] = 1u8;
-__t324[1] = 1u8;
-__t324[2] = 1u8;
-__t324
-};
-__t322.block_h = {
-let mut __t325: [u8; 4] = unsafe { core::mem::zeroed() };
-__t325[0] = 1u8;
-__t325[1] = 1u8;
-__t325[2] = 1u8;
-__t325
-};
-__t322.hsub = 2u8;
-__t322.vsub = 2u8;
-__t322.is_yuv = 1i32 != 0i32;
-__t322
-}, {
-let mut __t326: drm_format_info = unsafe { core::mem::zeroed() };
-__t326.format = 909193811u32;
-__t326.depth = 0u8;
-__t326.num_planes = 3u8;
-__t326.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t327: [u8; 4] = unsafe { core::mem::zeroed() };
-__t327[0] = 2u8;
-__t327[1] = 2u8;
-__t327[2] = 2u8;
-__t327
-} };
-__t326.block_w = {
-let mut __t328: [u8; 4] = unsafe { core::mem::zeroed() };
-__t328[0] = 1u8;
-__t328[1] = 1u8;
-__t328[2] = 1u8;
-__t328
-};
-__t326.block_h = {
-let mut __t329: [u8; 4] = unsafe { core::mem::zeroed() };
-__t329[0] = 1u8;
-__t329[1] = 1u8;
-__t329[2] = 1u8;
-__t329
-};
-__t326.hsub = 2u8;
-__t326.vsub = 1u8;
-__t326.is_yuv = 1i32 != 0i32;
-__t326
-}, {
-let mut __t330: drm_format_info = unsafe { core::mem::zeroed() };
-__t330.format = 909194323u32;
-__t330.depth = 0u8;
-__t330.num_planes = 3u8;
-__t330.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t331: [u8; 4] = unsafe { core::mem::zeroed() };
-__t331[0] = 2u8;
-__t331[1] = 2u8;
-__t331[2] = 2u8;
-__t331
-} };
-__t330.block_w = {
-let mut __t332: [u8; 4] = unsafe { core::mem::zeroed() };
-__t332[0] = 1u8;
-__t332[1] = 1u8;
-__t332[2] = 1u8;
-__t332
-};
-__t330.block_h = {
-let mut __t333: [u8; 4] = unsafe { core::mem::zeroed() };
-__t333[0] = 1u8;
-__t333[1] = 1u8;
-__t333[2] = 1u8;
-__t333
-};
-__t330.hsub = 1u8;
-__t330.vsub = 1u8;
-__t330.is_yuv = 1i32 != 0i32;
-__t330
-}, {
-let mut __t334: drm_format_info = unsafe { core::mem::zeroed() };
-__t334.format = 876695641u32;
-__t334.depth = 0u8;
-__t334.num_planes = 1u8;
-__t334.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t335: [u8; 4] = unsafe { core::mem::zeroed() };
-__t335[0] = 4u8;
-__t335[1] = 0u8;
-__t335[2] = 0u8;
-__t335
-} };
-__t334.block_w = {
-let mut __t336: [u8; 4] = unsafe { core::mem::zeroed() };
-__t336[0] = 3u8;
-__t336[1] = 0u8;
-__t336[2] = 0u8;
-__t336
-};
-__t334.block_h = {
-let mut __t337: [u8; 4] = unsafe { core::mem::zeroed() };
-__t337[0] = 1u8;
-__t337[1] = 0u8;
-__t337[2] = 0u8;
-__t337
-};
-__t334.hsub = 1u8;
-__t334.vsub = 1u8;
-__t334.is_yuv = 1i32 != 0i32;
-__t334
-}, {
-let mut __t338: drm_format_info = unsafe { core::mem::zeroed() };
-__t338.format = 808662100u32;
-__t338.depth = 0u8;
-__t338.num_planes = 3u8;
-__t338.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 { char_per_block: {
-let mut __t339: [u8; 4] = unsafe { core::mem::zeroed() };
-__t339[0] = 4u8;
-__t339[1] = 4u8;
-__t339[2] = 4u8;
-__t339
-} };
-__t338.block_w = {
-let mut __t340: [u8; 4] = unsafe { core::mem::zeroed() };
-__t340[0] = 3u8;
-__t340[1] = 3u8;
-__t340[2] = 3u8;
-__t340
-};
-__t338.block_h = {
-let mut __t341: [u8; 4] = unsafe { core::mem::zeroed() };
-__t341[0] = 1u8;
-__t341[1] = 1u8;
-__t341[2] = 1u8;
-__t341
-};
-__t338.hsub = 1u8;
-__t338.vsub = 1u8;
-__t338.is_yuv = 1i32 != 0i32;
-__t338
-}]);
+static formats: __SlateAlign16<[drm_format_info; 134]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: drm_format_info = unsafe { core::mem::zeroed() };
+            __t0.format = ((b'C' as i32) as u32) | ((b'1' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t0.depth = 1u8;
+            __t0.num_planes = 1u8;
+            __t0.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t0.block_w = [8u8, 0u8, 0u8, 0u8];
+            __t0.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t0.hsub = 1u8;
+            __t0.vsub = 1u8;
+            __t0.is_color_indexed = true;
+            __t0
+        },
+        {
+            let mut __t1: drm_format_info = unsafe { core::mem::zeroed() };
+            __t1.format = ((b'C' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t1.depth = 2u8;
+            __t1.num_planes = 1u8;
+            __t1.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t1.block_w = [4u8, 0u8, 0u8, 0u8];
+            __t1.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t1.hsub = 1u8;
+            __t1.vsub = 1u8;
+            __t1.is_color_indexed = true;
+            __t1
+        },
+        {
+            let mut __t2: drm_format_info = unsafe { core::mem::zeroed() };
+            __t2.format = ((b'C' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t2.depth = 4u8;
+            __t2.num_planes = 1u8;
+            __t2.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t2.block_w = [2u8, 0u8, 0u8, 0u8];
+            __t2.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t2.hsub = 1u8;
+            __t2.vsub = 1u8;
+            __t2.is_color_indexed = true;
+            __t2
+        },
+        {
+            let mut __t3: drm_format_info = unsafe { core::mem::zeroed() };
+            __t3.format = ((b'C' as i32) as u32) | ((b'8' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t3.depth = 8u8;
+            __t3.num_planes = 1u8;
+            __t3.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t3.hsub = 1u8;
+            __t3.vsub = 1u8;
+            __t3.is_color_indexed = true;
+            __t3
+        },
+        {
+            let mut __t4: drm_format_info = unsafe { core::mem::zeroed() };
+            __t4.format = ((b'D' as i32) as u32) | ((b'1' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t4.depth = 1u8;
+            __t4.num_planes = 1u8;
+            __t4.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t4.block_w = [8u8, 0u8, 0u8, 0u8];
+            __t4.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t4.hsub = 1u8;
+            __t4.vsub = 1u8;
+            __t4
+        },
+        {
+            let mut __t5: drm_format_info = unsafe { core::mem::zeroed() };
+            __t5.format = ((b'D' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t5.depth = 2u8;
+            __t5.num_planes = 1u8;
+            __t5.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t5.block_w = [4u8, 0u8, 0u8, 0u8];
+            __t5.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t5.hsub = 1u8;
+            __t5.vsub = 1u8;
+            __t5
+        },
+        {
+            let mut __t6: drm_format_info = unsafe { core::mem::zeroed() };
+            __t6.format = ((b'D' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t6.depth = 4u8;
+            __t6.num_planes = 1u8;
+            __t6.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t6.block_w = [2u8, 0u8, 0u8, 0u8];
+            __t6.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t6.hsub = 1u8;
+            __t6.vsub = 1u8;
+            __t6
+        },
+        {
+            let mut __t7: drm_format_info = unsafe { core::mem::zeroed() };
+            __t7.format = ((b'D' as i32) as u32) | ((b'8' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t7.depth = 8u8;
+            __t7.num_planes = 1u8;
+            __t7.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t7.hsub = 1u8;
+            __t7.vsub = 1u8;
+            __t7
+        },
+        {
+            let mut __t8: drm_format_info = unsafe { core::mem::zeroed() };
+            __t8.format = ((b'R' as i32) as u32) | ((b'1' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t8.depth = 1u8;
+            __t8.num_planes = 1u8;
+            __t8.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t8.block_w = [8u8, 0u8, 0u8, 0u8];
+            __t8.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t8.hsub = 1u8;
+            __t8.vsub = 1u8;
+            __t8
+        },
+        {
+            let mut __t9: drm_format_info = unsafe { core::mem::zeroed() };
+            __t9.format = ((b'R' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t9.depth = 2u8;
+            __t9.num_planes = 1u8;
+            __t9.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t9.block_w = [4u8, 0u8, 0u8, 0u8];
+            __t9.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t9.hsub = 1u8;
+            __t9.vsub = 1u8;
+            __t9
+        },
+        {
+            let mut __t10: drm_format_info = unsafe { core::mem::zeroed() };
+            __t10.format = ((b'R' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t10.depth = 4u8;
+            __t10.num_planes = 1u8;
+            __t10.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t10.block_w = [2u8, 0u8, 0u8, 0u8];
+            __t10.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t10.hsub = 1u8;
+            __t10.vsub = 1u8;
+            __t10
+        },
+        {
+            let mut __t11: drm_format_info = unsafe { core::mem::zeroed() };
+            __t11.format = ((b'R' as i32) as u32) | ((b'8' as i32) as u32) << 8i32
+                | ((b' ' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t11.depth = 8u8;
+            __t11.num_planes = 1u8;
+            __t11.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t11.hsub = 1u8;
+            __t11.vsub = 1u8;
+            __t11
+        },
+        {
+            let mut __t12: drm_format_info = unsafe { core::mem::zeroed() };
+            __t12.format = ((b'R' as i32) as u32) | ((b'1' as i32) as u32) << 8i32
+                | ((b'0' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t12.depth = 10u8;
+            __t12.num_planes = 1u8;
+            __t12.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t12.hsub = 1u8;
+            __t12.vsub = 1u8;
+            __t12
+        },
+        {
+            let mut __t13: drm_format_info = unsafe { core::mem::zeroed() };
+            __t13.format = ((b'R' as i32) as u32) | ((b'1' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b' ' as i32) as u32) << 24i32;
+            __t13.depth = 12u8;
+            __t13.num_planes = 1u8;
+            __t13.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t13.hsub = 1u8;
+            __t13.vsub = 1u8;
+            __t13
+        },
+        {
+            let mut __t14: drm_format_info = unsafe { core::mem::zeroed() };
+            __t14.format = ((b'R' as i32) as u32) | ((b'G' as i32) as u32) << 8i32
+                | ((b'B' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t14.depth = 8u8;
+            __t14.num_planes = 1u8;
+            __t14.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t14.hsub = 1u8;
+            __t14.vsub = 1u8;
+            __t14
+        },
+        {
+            let mut __t15: drm_format_info = unsafe { core::mem::zeroed() };
+            __t15.format = ((b'B' as i32) as u32) | ((b'G' as i32) as u32) << 8i32
+                | ((b'R' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t15.depth = 8u8;
+            __t15.num_planes = 1u8;
+            __t15.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t15.hsub = 1u8;
+            __t15.vsub = 1u8;
+            __t15
+        },
+        {
+            let mut __t16: drm_format_info = unsafe { core::mem::zeroed() };
+            __t16.format = ((b'X' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t16.depth = 0u8;
+            __t16.num_planes = 1u8;
+            __t16.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t16.hsub = 1u8;
+            __t16.vsub = 1u8;
+            __t16
+        },
+        {
+            let mut __t17: drm_format_info = unsafe { core::mem::zeroed() };
+            __t17.format = ((b'X' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t17.depth = 0u8;
+            __t17.num_planes = 1u8;
+            __t17.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t17.hsub = 1u8;
+            __t17.vsub = 1u8;
+            __t17
+        },
+        {
+            let mut __t18: drm_format_info = unsafe { core::mem::zeroed() };
+            __t18.format = ((b'R' as i32) as u32) | ((b'X' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t18.depth = 0u8;
+            __t18.num_planes = 1u8;
+            __t18.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t18.hsub = 1u8;
+            __t18.vsub = 1u8;
+            __t18
+        },
+        {
+            let mut __t19: drm_format_info = unsafe { core::mem::zeroed() };
+            __t19.format = ((b'B' as i32) as u32) | ((b'X' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t19.depth = 0u8;
+            __t19.num_planes = 1u8;
+            __t19.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t19.hsub = 1u8;
+            __t19.vsub = 1u8;
+            __t19
+        },
+        {
+            let mut __t20: drm_format_info = unsafe { core::mem::zeroed() };
+            __t20.format = ((b'A' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t20.depth = 0u8;
+            __t20.num_planes = 1u8;
+            __t20.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t20.hsub = 1u8;
+            __t20.vsub = 1u8;
+            __t20.has_alpha = true;
+            __t20
+        },
+        {
+            let mut __t21: drm_format_info = unsafe { core::mem::zeroed() };
+            __t21.format = ((b'A' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t21.depth = 0u8;
+            __t21.num_planes = 1u8;
+            __t21.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t21.hsub = 1u8;
+            __t21.vsub = 1u8;
+            __t21.has_alpha = true;
+            __t21
+        },
+        {
+            let mut __t22: drm_format_info = unsafe { core::mem::zeroed() };
+            __t22.format = ((b'R' as i32) as u32) | ((b'A' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t22.depth = 0u8;
+            __t22.num_planes = 1u8;
+            __t22.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t22.hsub = 1u8;
+            __t22.vsub = 1u8;
+            __t22.has_alpha = true;
+            __t22
+        },
+        {
+            let mut __t23: drm_format_info = unsafe { core::mem::zeroed() };
+            __t23.format = ((b'B' as i32) as u32) | ((b'A' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t23.depth = 0u8;
+            __t23.num_planes = 1u8;
+            __t23.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t23.hsub = 1u8;
+            __t23.vsub = 1u8;
+            __t23.has_alpha = true;
+            __t23
+        },
+        {
+            let mut __t24: drm_format_info = unsafe { core::mem::zeroed() };
+            __t24.format = ((b'X' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'5' as i32) as u32) << 24i32;
+            __t24.depth = 15u8;
+            __t24.num_planes = 1u8;
+            __t24.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t24.hsub = 1u8;
+            __t24.vsub = 1u8;
+            __t24
+        },
+        {
+            let mut __t25: drm_format_info = unsafe { core::mem::zeroed() };
+            __t25.format = ((b'X' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'5' as i32) as u32) << 24i32;
+            __t25.depth = 15u8;
+            __t25.num_planes = 1u8;
+            __t25.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t25.hsub = 1u8;
+            __t25.vsub = 1u8;
+            __t25
+        },
+        {
+            let mut __t26: drm_format_info = unsafe { core::mem::zeroed() };
+            __t26.format = ((b'R' as i32) as u32) | ((b'X' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'5' as i32) as u32) << 24i32;
+            __t26.depth = 15u8;
+            __t26.num_planes = 1u8;
+            __t26.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t26.hsub = 1u8;
+            __t26.vsub = 1u8;
+            __t26
+        },
+        {
+            let mut __t27: drm_format_info = unsafe { core::mem::zeroed() };
+            __t27.format = ((b'B' as i32) as u32) | ((b'X' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'5' as i32) as u32) << 24i32;
+            __t27.depth = 15u8;
+            __t27.num_planes = 1u8;
+            __t27.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t27.hsub = 1u8;
+            __t27.vsub = 1u8;
+            __t27
+        },
+        {
+            let mut __t28: drm_format_info = unsafe { core::mem::zeroed() };
+            __t28.format = ((b'A' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'5' as i32) as u32) << 24i32;
+            __t28.depth = 15u8;
+            __t28.num_planes = 1u8;
+            __t28.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t28.hsub = 1u8;
+            __t28.vsub = 1u8;
+            __t28.has_alpha = true;
+            __t28
+        },
+        {
+            let mut __t29: drm_format_info = unsafe { core::mem::zeroed() };
+            __t29.format = ((b'A' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'5' as i32) as u32) << 24i32;
+            __t29.depth = 15u8;
+            __t29.num_planes = 1u8;
+            __t29.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t29.hsub = 1u8;
+            __t29.vsub = 1u8;
+            __t29.has_alpha = true;
+            __t29
+        },
+        {
+            let mut __t30: drm_format_info = unsafe { core::mem::zeroed() };
+            __t30.format = ((b'R' as i32) as u32) | ((b'A' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'5' as i32) as u32) << 24i32;
+            __t30.depth = 15u8;
+            __t30.num_planes = 1u8;
+            __t30.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t30.hsub = 1u8;
+            __t30.vsub = 1u8;
+            __t30.has_alpha = true;
+            __t30
+        },
+        {
+            let mut __t31: drm_format_info = unsafe { core::mem::zeroed() };
+            __t31.format = ((b'B' as i32) as u32) | ((b'A' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'5' as i32) as u32) << 24i32;
+            __t31.depth = 15u8;
+            __t31.num_planes = 1u8;
+            __t31.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t31.hsub = 1u8;
+            __t31.vsub = 1u8;
+            __t31.has_alpha = true;
+            __t31
+        },
+        {
+            let mut __t32: drm_format_info = unsafe { core::mem::zeroed() };
+            __t32.format = ((b'R' as i32) as u32) | ((b'G' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t32.depth = 16u8;
+            __t32.num_planes = 1u8;
+            __t32.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t32.hsub = 1u8;
+            __t32.vsub = 1u8;
+            __t32
+        },
+        {
+            let mut __t33: drm_format_info = unsafe { core::mem::zeroed() };
+            __t33.format = ((b'B' as i32) as u32) | ((b'G' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t33.depth = 16u8;
+            __t33.num_planes = 1u8;
+            __t33.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t33.hsub = 1u8;
+            __t33.vsub = 1u8;
+            __t33
+        },
+        {
+            let mut __t34: drm_format_info = unsafe { core::mem::zeroed() };
+            __t34.format = ((b'R' as i32) as u32) | ((b'G' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t34.depth = 24u8;
+            __t34.num_planes = 1u8;
+            __t34.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [3u8, 0u8, 0u8, 0u8],
+            };
+            __t34.hsub = 1u8;
+            __t34.vsub = 1u8;
+            __t34
+        },
+        {
+            let mut __t35: drm_format_info = unsafe { core::mem::zeroed() };
+            __t35.format = ((b'B' as i32) as u32) | ((b'G' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t35.depth = 24u8;
+            __t35.num_planes = 1u8;
+            __t35.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [3u8, 0u8, 0u8, 0u8],
+            };
+            __t35.hsub = 1u8;
+            __t35.vsub = 1u8;
+            __t35
+        },
+        {
+            let mut __t36: drm_format_info = unsafe { core::mem::zeroed() };
+            __t36.format = ((b'X' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t36.depth = 24u8;
+            __t36.num_planes = 1u8;
+            __t36.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t36.hsub = 1u8;
+            __t36.vsub = 1u8;
+            __t36
+        },
+        {
+            let mut __t37: drm_format_info = unsafe { core::mem::zeroed() };
+            __t37.format = ((b'X' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t37.depth = 24u8;
+            __t37.num_planes = 1u8;
+            __t37.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t37.hsub = 1u8;
+            __t37.vsub = 1u8;
+            __t37
+        },
+        {
+            let mut __t38: drm_format_info = unsafe { core::mem::zeroed() };
+            __t38.format = ((b'R' as i32) as u32) | ((b'X' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t38.depth = 24u8;
+            __t38.num_planes = 1u8;
+            __t38.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t38.hsub = 1u8;
+            __t38.vsub = 1u8;
+            __t38
+        },
+        {
+            let mut __t39: drm_format_info = unsafe { core::mem::zeroed() };
+            __t39.format = ((b'B' as i32) as u32) | ((b'X' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t39.depth = 24u8;
+            __t39.num_planes = 1u8;
+            __t39.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t39.hsub = 1u8;
+            __t39.vsub = 1u8;
+            __t39
+        },
+        {
+            let mut __t40: drm_format_info = unsafe { core::mem::zeroed() };
+            __t40.format = ((b'R' as i32) as u32) | ((b'5' as i32) as u32) << 8i32
+                | ((b'A' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t40.depth = 24u8;
+            __t40.num_planes = 2u8;
+            __t40.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 1u8, 0u8, 0u8],
+            };
+            __t40.hsub = 1u8;
+            __t40.vsub = 1u8;
+            __t40.has_alpha = true;
+            __t40
+        },
+        {
+            let mut __t41: drm_format_info = unsafe { core::mem::zeroed() };
+            __t41.format = ((b'B' as i32) as u32) | ((b'5' as i32) as u32) << 8i32
+                | ((b'A' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t41.depth = 24u8;
+            __t41.num_planes = 2u8;
+            __t41.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 1u8, 0u8, 0u8],
+            };
+            __t41.hsub = 1u8;
+            __t41.vsub = 1u8;
+            __t41.has_alpha = true;
+            __t41
+        },
+        {
+            let mut __t42: drm_format_info = unsafe { core::mem::zeroed() };
+            __t42.format = ((b'X' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t42.depth = 30u8;
+            __t42.num_planes = 1u8;
+            __t42.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t42.hsub = 1u8;
+            __t42.vsub = 1u8;
+            __t42
+        },
+        {
+            let mut __t43: drm_format_info = unsafe { core::mem::zeroed() };
+            __t43.format = ((b'X' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t43.depth = 30u8;
+            __t43.num_planes = 1u8;
+            __t43.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t43.hsub = 1u8;
+            __t43.vsub = 1u8;
+            __t43
+        },
+        {
+            let mut __t44: drm_format_info = unsafe { core::mem::zeroed() };
+            __t44.format = ((b'R' as i32) as u32) | ((b'X' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t44.depth = 30u8;
+            __t44.num_planes = 1u8;
+            __t44.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t44.hsub = 1u8;
+            __t44.vsub = 1u8;
+            __t44
+        },
+        {
+            let mut __t45: drm_format_info = unsafe { core::mem::zeroed() };
+            __t45.format = ((b'B' as i32) as u32) | ((b'X' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t45.depth = 30u8;
+            __t45.num_planes = 1u8;
+            __t45.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t45.hsub = 1u8;
+            __t45.vsub = 1u8;
+            __t45
+        },
+        {
+            let mut __t46: drm_format_info = unsafe { core::mem::zeroed() };
+            __t46.format = ((b'A' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t46.depth = 30u8;
+            __t46.num_planes = 1u8;
+            __t46.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t46.hsub = 1u8;
+            __t46.vsub = 1u8;
+            __t46.has_alpha = true;
+            __t46
+        },
+        {
+            let mut __t47: drm_format_info = unsafe { core::mem::zeroed() };
+            __t47.format = ((b'A' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t47.depth = 30u8;
+            __t47.num_planes = 1u8;
+            __t47.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t47.hsub = 1u8;
+            __t47.vsub = 1u8;
+            __t47.has_alpha = true;
+            __t47
+        },
+        {
+            let mut __t48: drm_format_info = unsafe { core::mem::zeroed() };
+            __t48.format = ((b'R' as i32) as u32) | ((b'A' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t48.depth = 30u8;
+            __t48.num_planes = 1u8;
+            __t48.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t48.hsub = 1u8;
+            __t48.vsub = 1u8;
+            __t48.has_alpha = true;
+            __t48
+        },
+        {
+            let mut __t49: drm_format_info = unsafe { core::mem::zeroed() };
+            __t49.format = ((b'B' as i32) as u32) | ((b'A' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t49.depth = 30u8;
+            __t49.num_planes = 1u8;
+            __t49.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t49.hsub = 1u8;
+            __t49.vsub = 1u8;
+            __t49.has_alpha = true;
+            __t49
+        },
+        {
+            let mut __t50: drm_format_info = unsafe { core::mem::zeroed() };
+            __t50.format = ((b'R' as i32) as u32) | ((b'G' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t50.depth = 0u8;
+            __t50.num_planes = 1u8;
+            __t50.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [6u8, 0u8, 0u8, 0u8],
+            };
+            __t50.block_w = [1u8, 0u8, 0u8, 0u8];
+            __t50.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t50.hsub = 1u8;
+            __t50.vsub = 1u8;
+            __t50.has_alpha = false;
+            __t50
+        },
+        {
+            let mut __t51: drm_format_info = unsafe { core::mem::zeroed() };
+            __t51.format = ((b'B' as i32) as u32) | ((b'G' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t51.depth = 0u8;
+            __t51.num_planes = 1u8;
+            __t51.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [6u8, 0u8, 0u8, 0u8],
+            };
+            __t51.block_w = [1u8, 0u8, 0u8, 0u8];
+            __t51.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t51.hsub = 1u8;
+            __t51.vsub = 1u8;
+            __t51.has_alpha = false;
+            __t51
+        },
+        {
+            let mut __t52: drm_format_info = unsafe { core::mem::zeroed() };
+            __t52.format = ((b'A' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t52.depth = 32u8;
+            __t52.num_planes = 1u8;
+            __t52.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t52.hsub = 1u8;
+            __t52.vsub = 1u8;
+            __t52.has_alpha = true;
+            __t52
+        },
+        {
+            let mut __t53: drm_format_info = unsafe { core::mem::zeroed() };
+            __t53.format = ((b'A' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t53.depth = 32u8;
+            __t53.num_planes = 1u8;
+            __t53.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t53.hsub = 1u8;
+            __t53.vsub = 1u8;
+            __t53.has_alpha = true;
+            __t53
+        },
+        {
+            let mut __t54: drm_format_info = unsafe { core::mem::zeroed() };
+            __t54.format = ((b'R' as i32) as u32) | ((b'A' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t54.depth = 32u8;
+            __t54.num_planes = 1u8;
+            __t54.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t54.hsub = 1u8;
+            __t54.vsub = 1u8;
+            __t54.has_alpha = true;
+            __t54
+        },
+        {
+            let mut __t55: drm_format_info = unsafe { core::mem::zeroed() };
+            __t55.format = ((b'B' as i32) as u32) | ((b'A' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t55.depth = 32u8;
+            __t55.num_planes = 1u8;
+            __t55.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t55.hsub = 1u8;
+            __t55.vsub = 1u8;
+            __t55.has_alpha = true;
+            __t55
+        },
+        {
+            let mut __t56: drm_format_info = unsafe { core::mem::zeroed() };
+            __t56.format = ((b'X' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'H' as i32) as u32) << 24i32;
+            __t56.depth = 0u8;
+            __t56.num_planes = 1u8;
+            __t56.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t56.hsub = 1u8;
+            __t56.vsub = 1u8;
+            __t56
+        },
+        {
+            let mut __t57: drm_format_info = unsafe { core::mem::zeroed() };
+            __t57.format = ((b'X' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'H' as i32) as u32) << 24i32;
+            __t57.depth = 0u8;
+            __t57.num_planes = 1u8;
+            __t57.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t57.hsub = 1u8;
+            __t57.vsub = 1u8;
+            __t57
+        },
+        {
+            let mut __t58: drm_format_info = unsafe { core::mem::zeroed() };
+            __t58.format = ((b'A' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'H' as i32) as u32) << 24i32;
+            __t58.depth = 0u8;
+            __t58.num_planes = 1u8;
+            __t58.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t58.hsub = 1u8;
+            __t58.vsub = 1u8;
+            __t58.has_alpha = true;
+            __t58
+        },
+        {
+            let mut __t59: drm_format_info = unsafe { core::mem::zeroed() };
+            __t59.format = ((b'A' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'H' as i32) as u32) << 24i32;
+            __t59.depth = 0u8;
+            __t59.num_planes = 1u8;
+            __t59.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t59.hsub = 1u8;
+            __t59.vsub = 1u8;
+            __t59.has_alpha = true;
+            __t59
+        },
+        {
+            let mut __t60: drm_format_info = unsafe { core::mem::zeroed() };
+            __t60.format = ((b'A' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t60.depth = 0u8;
+            __t60.num_planes = 1u8;
+            __t60.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t60.hsub = 1u8;
+            __t60.vsub = 1u8;
+            __t60.has_alpha = true;
+            __t60
+        },
+        {
+            let mut __t61: drm_format_info = unsafe { core::mem::zeroed() };
+            __t61.format = ((b'X' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t61.depth = 0u8;
+            __t61.num_planes = 1u8;
+            __t61.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t61.hsub = 1u8;
+            __t61.vsub = 1u8;
+            __t61
+        },
+        {
+            let mut __t62: drm_format_info = unsafe { core::mem::zeroed() };
+            __t62.format = ((b'X' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t62.depth = 0u8;
+            __t62.num_planes = 1u8;
+            __t62.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t62.hsub = 1u8;
+            __t62.vsub = 1u8;
+            __t62
+        },
+        {
+            let mut __t63: drm_format_info = unsafe { core::mem::zeroed() };
+            __t63.format = ((b'A' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t63.depth = 0u8;
+            __t63.num_planes = 1u8;
+            __t63.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t63.hsub = 1u8;
+            __t63.vsub = 1u8;
+            __t63.has_alpha = true;
+            __t63
+        },
+        {
+            let mut __t64: drm_format_info = unsafe { core::mem::zeroed() };
+            __t64.format = ((b'A' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t64.depth = 0u8;
+            __t64.num_planes = 1u8;
+            __t64.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t64.hsub = 1u8;
+            __t64.vsub = 1u8;
+            __t64.has_alpha = true;
+            __t64
+        },
+        {
+            let mut __t65: drm_format_info = unsafe { core::mem::zeroed() };
+            __t65.format = ((b'R' as i32) as u32) | ((b'8' as i32) as u32) << 8i32
+                | ((b'A' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t65.depth = 32u8;
+            __t65.num_planes = 2u8;
+            __t65.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [3u8, 1u8, 0u8, 0u8],
+            };
+            __t65.hsub = 1u8;
+            __t65.vsub = 1u8;
+            __t65.has_alpha = true;
+            __t65
+        },
+        {
+            let mut __t66: drm_format_info = unsafe { core::mem::zeroed() };
+            __t66.format = ((b'B' as i32) as u32) | ((b'8' as i32) as u32) << 8i32
+                | ((b'A' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t66.depth = 32u8;
+            __t66.num_planes = 2u8;
+            __t66.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [3u8, 1u8, 0u8, 0u8],
+            };
+            __t66.hsub = 1u8;
+            __t66.vsub = 1u8;
+            __t66.has_alpha = true;
+            __t66
+        },
+        {
+            let mut __t67: drm_format_info = unsafe { core::mem::zeroed() };
+            __t67.format = ((b'X' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'A' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t67.depth = 32u8;
+            __t67.num_planes = 2u8;
+            __t67.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 1u8, 0u8, 0u8],
+            };
+            __t67.hsub = 1u8;
+            __t67.vsub = 1u8;
+            __t67.has_alpha = true;
+            __t67
+        },
+        {
+            let mut __t68: drm_format_info = unsafe { core::mem::zeroed() };
+            __t68.format = ((b'X' as i32) as u32) | ((b'B' as i32) as u32) << 8i32
+                | ((b'A' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t68.depth = 32u8;
+            __t68.num_planes = 2u8;
+            __t68.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 1u8, 0u8, 0u8],
+            };
+            __t68.hsub = 1u8;
+            __t68.vsub = 1u8;
+            __t68.has_alpha = true;
+            __t68
+        },
+        {
+            let mut __t69: drm_format_info = unsafe { core::mem::zeroed() };
+            __t69.format = ((b'R' as i32) as u32) | ((b'X' as i32) as u32) << 8i32
+                | ((b'A' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t69.depth = 32u8;
+            __t69.num_planes = 2u8;
+            __t69.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 1u8, 0u8, 0u8],
+            };
+            __t69.hsub = 1u8;
+            __t69.vsub = 1u8;
+            __t69.has_alpha = true;
+            __t69
+        },
+        {
+            let mut __t70: drm_format_info = unsafe { core::mem::zeroed() };
+            __t70.format = ((b'B' as i32) as u32) | ((b'X' as i32) as u32) << 8i32
+                | ((b'A' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t70.depth = 32u8;
+            __t70.num_planes = 2u8;
+            __t70.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 1u8, 0u8, 0u8],
+            };
+            __t70.hsub = 1u8;
+            __t70.vsub = 1u8;
+            __t70.has_alpha = true;
+            __t70
+        },
+        {
+            let mut __t71: drm_format_info = unsafe { core::mem::zeroed() };
+            __t71.format = ((b'Y' as i32) as u32) | ((b'U' as i32) as u32) << 8i32
+                | ((b'V' as i32) as u32) << 16i32 | ((b'9' as i32) as u32) << 24i32;
+            __t71.depth = 0u8;
+            __t71.num_planes = 3u8;
+            __t71.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 1u8, 1u8, 0u8],
+            };
+            __t71.hsub = 4u8;
+            __t71.vsub = 4u8;
+            __t71.is_yuv = true;
+            __t71
+        },
+        {
+            let mut __t72: drm_format_info = unsafe { core::mem::zeroed() };
+            __t72.format = ((b'Y' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'U' as i32) as u32) << 16i32 | ((b'9' as i32) as u32) << 24i32;
+            __t72.depth = 0u8;
+            __t72.num_planes = 3u8;
+            __t72.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 1u8, 1u8, 0u8],
+            };
+            __t72.hsub = 4u8;
+            __t72.vsub = 4u8;
+            __t72.is_yuv = true;
+            __t72
+        },
+        {
+            let mut __t73: drm_format_info = unsafe { core::mem::zeroed() };
+            __t73.format = ((b'Y' as i32) as u32) | ((b'U' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'1' as i32) as u32) << 24i32;
+            __t73.depth = 0u8;
+            __t73.num_planes = 3u8;
+            __t73.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 1u8, 1u8, 0u8],
+            };
+            __t73.hsub = 4u8;
+            __t73.vsub = 1u8;
+            __t73.is_yuv = true;
+            __t73
+        },
+        {
+            let mut __t74: drm_format_info = unsafe { core::mem::zeroed() };
+            __t74.format = ((b'Y' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'1' as i32) as u32) << 24i32;
+            __t74.depth = 0u8;
+            __t74.num_planes = 3u8;
+            __t74.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 1u8, 1u8, 0u8],
+            };
+            __t74.hsub = 4u8;
+            __t74.vsub = 1u8;
+            __t74.is_yuv = true;
+            __t74
+        },
+        {
+            let mut __t75: drm_format_info = unsafe { core::mem::zeroed() };
+            __t75.format = ((b'Y' as i32) as u32) | ((b'U' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t75.depth = 0u8;
+            __t75.num_planes = 3u8;
+            __t75.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 1u8, 1u8, 0u8],
+            };
+            __t75.hsub = 2u8;
+            __t75.vsub = 2u8;
+            __t75.is_yuv = true;
+            __t75
+        },
+        {
+            let mut __t76: drm_format_info = unsafe { core::mem::zeroed() };
+            __t76.format = ((b'Y' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t76.depth = 0u8;
+            __t76.num_planes = 3u8;
+            __t76.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 1u8, 1u8, 0u8],
+            };
+            __t76.hsub = 2u8;
+            __t76.vsub = 2u8;
+            __t76.is_yuv = true;
+            __t76
+        },
+        {
+            let mut __t77: drm_format_info = unsafe { core::mem::zeroed() };
+            __t77.format = ((b'Y' as i32) as u32) | ((b'U' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t77.depth = 0u8;
+            __t77.num_planes = 3u8;
+            __t77.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 1u8, 1u8, 0u8],
+            };
+            __t77.hsub = 2u8;
+            __t77.vsub = 1u8;
+            __t77.is_yuv = true;
+            __t77
+        },
+        {
+            let mut __t78: drm_format_info = unsafe { core::mem::zeroed() };
+            __t78.format = ((b'Y' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t78.depth = 0u8;
+            __t78.num_planes = 3u8;
+            __t78.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 1u8, 1u8, 0u8],
+            };
+            __t78.hsub = 2u8;
+            __t78.vsub = 1u8;
+            __t78.is_yuv = true;
+            __t78
+        },
+        {
+            let mut __t79: drm_format_info = unsafe { core::mem::zeroed() };
+            __t79.format = ((b'Y' as i32) as u32) | ((b'U' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t79.depth = 0u8;
+            __t79.num_planes = 3u8;
+            __t79.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 1u8, 1u8, 0u8],
+            };
+            __t79.hsub = 1u8;
+            __t79.vsub = 1u8;
+            __t79.is_yuv = true;
+            __t79
+        },
+        {
+            let mut __t80: drm_format_info = unsafe { core::mem::zeroed() };
+            __t80.format = ((b'Y' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t80.depth = 0u8;
+            __t80.num_planes = 3u8;
+            __t80.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 1u8, 1u8, 0u8],
+            };
+            __t80.hsub = 1u8;
+            __t80.vsub = 1u8;
+            __t80.is_yuv = true;
+            __t80
+        },
+        {
+            let mut __t81: drm_format_info = unsafe { core::mem::zeroed() };
+            __t81.format = ((b'G' as i32) as u32) | ((b'R' as i32) as u32) << 8i32
+                | ((b'E' as i32) as u32) << 16i32 | ((b'Y' as i32) as u32) << 24i32;
+            __t81.depth = 8u8;
+            __t81.num_planes = 1u8;
+            __t81.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 0u8, 0u8, 0u8],
+            };
+            __t81.hsub = 1u8;
+            __t81.vsub = 1u8;
+            __t81.is_yuv = true;
+            __t81
+        },
+        {
+            let mut __t82: drm_format_info = unsafe { core::mem::zeroed() };
+            __t82.format = ((b'N' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t82.depth = 0u8;
+            __t82.num_planes = 2u8;
+            __t82.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 2u8, 0u8, 0u8],
+            };
+            __t82.hsub = 2u8;
+            __t82.vsub = 2u8;
+            __t82.is_yuv = true;
+            __t82
+        },
+        {
+            let mut __t83: drm_format_info = unsafe { core::mem::zeroed() };
+            __t83.format = ((b'N' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'1' as i32) as u32) << 24i32;
+            __t83.depth = 0u8;
+            __t83.num_planes = 2u8;
+            __t83.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 2u8, 0u8, 0u8],
+            };
+            __t83.hsub = 2u8;
+            __t83.vsub = 2u8;
+            __t83.is_yuv = true;
+            __t83
+        },
+        {
+            let mut __t84: drm_format_info = unsafe { core::mem::zeroed() };
+            __t84.format = ((b'N' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t84.depth = 0u8;
+            __t84.num_planes = 2u8;
+            __t84.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 2u8, 0u8, 0u8],
+            };
+            __t84.hsub = 2u8;
+            __t84.vsub = 1u8;
+            __t84.is_yuv = true;
+            __t84
+        },
+        {
+            let mut __t85: drm_format_info = unsafe { core::mem::zeroed() };
+            __t85.format = ((b'N' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'6' as i32) as u32) << 16i32 | ((b'1' as i32) as u32) << 24i32;
+            __t85.depth = 0u8;
+            __t85.num_planes = 2u8;
+            __t85.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 2u8, 0u8, 0u8],
+            };
+            __t85.hsub = 2u8;
+            __t85.vsub = 1u8;
+            __t85.is_yuv = true;
+            __t85
+        },
+        {
+            let mut __t86: drm_format_info = unsafe { core::mem::zeroed() };
+            __t86.format = ((b'N' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t86.depth = 0u8;
+            __t86.num_planes = 2u8;
+            __t86.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 2u8, 0u8, 0u8],
+            };
+            __t86.hsub = 1u8;
+            __t86.vsub = 1u8;
+            __t86.is_yuv = true;
+            __t86
+        },
+        {
+            let mut __t87: drm_format_info = unsafe { core::mem::zeroed() };
+            __t87.format = ((b'N' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t87.depth = 0u8;
+            __t87.num_planes = 2u8;
+            __t87.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [1u8, 2u8, 0u8, 0u8],
+            };
+            __t87.hsub = 1u8;
+            __t87.vsub = 1u8;
+            __t87.is_yuv = true;
+            __t87
+        },
+        {
+            let mut __t88: drm_format_info = unsafe { core::mem::zeroed() };
+            __t88.format = ((b'Y' as i32) as u32) | ((b'U' as i32) as u32) << 8i32
+                | ((b'Y' as i32) as u32) << 16i32 | ((b'V' as i32) as u32) << 24i32;
+            __t88.depth = 0u8;
+            __t88.num_planes = 1u8;
+            __t88.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t88.hsub = 2u8;
+            __t88.vsub = 1u8;
+            __t88.is_yuv = true;
+            __t88
+        },
+        {
+            let mut __t89: drm_format_info = unsafe { core::mem::zeroed() };
+            __t89.format = ((b'Y' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'Y' as i32) as u32) << 16i32 | ((b'U' as i32) as u32) << 24i32;
+            __t89.depth = 0u8;
+            __t89.num_planes = 1u8;
+            __t89.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t89.hsub = 2u8;
+            __t89.vsub = 1u8;
+            __t89.is_yuv = true;
+            __t89
+        },
+        {
+            let mut __t90: drm_format_info = unsafe { core::mem::zeroed() };
+            __t90.format = ((b'U' as i32) as u32) | ((b'Y' as i32) as u32) << 8i32
+                | ((b'V' as i32) as u32) << 16i32 | ((b'Y' as i32) as u32) << 24i32;
+            __t90.depth = 0u8;
+            __t90.num_planes = 1u8;
+            __t90.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t90.hsub = 2u8;
+            __t90.vsub = 1u8;
+            __t90.is_yuv = true;
+            __t90
+        },
+        {
+            let mut __t91: drm_format_info = unsafe { core::mem::zeroed() };
+            __t91.format = ((b'V' as i32) as u32) | ((b'Y' as i32) as u32) << 8i32
+                | ((b'U' as i32) as u32) << 16i32 | ((b'Y' as i32) as u32) << 24i32;
+            __t91.depth = 0u8;
+            __t91.num_planes = 1u8;
+            __t91.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [2u8, 0u8, 0u8, 0u8],
+            };
+            __t91.hsub = 2u8;
+            __t91.vsub = 1u8;
+            __t91.is_yuv = true;
+            __t91
+        },
+        {
+            let mut __t92: drm_format_info = unsafe { core::mem::zeroed() };
+            __t92.format = ((b'X' as i32) as u32) | ((b'Y' as i32) as u32) << 8i32
+                | ((b'U' as i32) as u32) << 16i32 | ((b'V' as i32) as u32) << 24i32;
+            __t92.depth = 0u8;
+            __t92.num_planes = 1u8;
+            __t92.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t92.hsub = 1u8;
+            __t92.vsub = 1u8;
+            __t92.is_yuv = true;
+            __t92
+        },
+        {
+            let mut __t93: drm_format_info = unsafe { core::mem::zeroed() };
+            __t93.format = ((b'V' as i32) as u32) | ((b'U' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t93.depth = 0u8;
+            __t93.num_planes = 1u8;
+            __t93.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [3u8, 0u8, 0u8, 0u8],
+            };
+            __t93.hsub = 1u8;
+            __t93.vsub = 1u8;
+            __t93.is_yuv = true;
+            __t93
+        },
+        {
+            let mut __t94: drm_format_info = unsafe { core::mem::zeroed() };
+            __t94.format = ((b'X' as i32) as u32) | ((b'Y' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t94.depth = 0u8;
+            __t94.num_planes = 1u8;
+            __t94.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t94.hsub = 1u8;
+            __t94.vsub = 1u8;
+            __t94.is_yuv = true;
+            __t94
+        },
+        {
+            let mut __t95: drm_format_info = unsafe { core::mem::zeroed() };
+            __t95.format = ((b'A' as i32) as u32) | ((b'Y' as i32) as u32) << 8i32
+                | ((b'U' as i32) as u32) << 16i32 | ((b'V' as i32) as u32) << 24i32;
+            __t95.depth = 0u8;
+            __t95.num_planes = 1u8;
+            __t95.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t95.hsub = 1u8;
+            __t95.vsub = 1u8;
+            __t95.has_alpha = true;
+            __t95.is_yuv = true;
+            __t95
+        },
+        {
+            let mut __t96: drm_format_info = unsafe { core::mem::zeroed() };
+            __t96.format = ((b'Y' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t96.depth = 0u8;
+            __t96.num_planes = 1u8;
+            __t96.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t96.hsub = 2u8;
+            __t96.vsub = 1u8;
+            __t96.is_yuv = true;
+            __t96
+        },
+        {
+            let mut __t97: drm_format_info = unsafe { core::mem::zeroed() };
+            __t97.format = ((b'Y' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t97.depth = 0u8;
+            __t97.num_planes = 1u8;
+            __t97.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t97.hsub = 2u8;
+            __t97.vsub = 1u8;
+            __t97.is_yuv = true;
+            __t97
+        },
+        {
+            let mut __t98: drm_format_info = unsafe { core::mem::zeroed() };
+            __t98.format = ((b'Y' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t98.depth = 0u8;
+            __t98.num_planes = 1u8;
+            __t98.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t98.hsub = 2u8;
+            __t98.vsub = 1u8;
+            __t98.is_yuv = true;
+            __t98
+        },
+        {
+            let mut __t99: drm_format_info = unsafe { core::mem::zeroed() };
+            __t99.format = ((b'Y' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t99.depth = 0u8;
+            __t99.num_planes = 1u8;
+            __t99.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t99.hsub = 1u8;
+            __t99.vsub = 1u8;
+            __t99.has_alpha = true;
+            __t99.is_yuv = true;
+            __t99
+        },
+        {
+            let mut __t100: drm_format_info = unsafe { core::mem::zeroed() };
+            __t100.format = ((b'Y' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t100.depth = 0u8;
+            __t100.num_planes = 1u8;
+            __t100.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t100.hsub = 1u8;
+            __t100.vsub = 1u8;
+            __t100.has_alpha = true;
+            __t100.is_yuv = true;
+            __t100
+        },
+        {
+            let mut __t101: drm_format_info = unsafe { core::mem::zeroed() };
+            __t101.format = ((b'Y' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t101.depth = 0u8;
+            __t101.num_planes = 1u8;
+            __t101.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t101.hsub = 1u8;
+            __t101.vsub = 1u8;
+            __t101.has_alpha = true;
+            __t101.is_yuv = true;
+            __t101
+        },
+        {
+            let mut __t102: drm_format_info = unsafe { core::mem::zeroed() };
+            __t102.format = ((b'X' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t102.depth = 0u8;
+            __t102.num_planes = 1u8;
+            __t102.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t102.hsub = 1u8;
+            __t102.vsub = 1u8;
+            __t102.is_yuv = true;
+            __t102
+        },
+        {
+            let mut __t103: drm_format_info = unsafe { core::mem::zeroed() };
+            __t103.format = ((b'X' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t103.depth = 0u8;
+            __t103.num_planes = 1u8;
+            __t103.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t103.hsub = 1u8;
+            __t103.vsub = 1u8;
+            __t103.is_yuv = true;
+            __t103
+        },
+        {
+            let mut __t104: drm_format_info = unsafe { core::mem::zeroed() };
+            __t104.format = ((b'X' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'4' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t104.depth = 0u8;
+            __t104.num_planes = 1u8;
+            __t104.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t104.hsub = 1u8;
+            __t104.vsub = 1u8;
+            __t104.is_yuv = true;
+            __t104
+        },
+        {
+            let mut __t105: drm_format_info = unsafe { core::mem::zeroed() };
+            __t105.format = ((b'Y' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'L' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t105.depth = 0u8;
+            __t105.num_planes = 1u8;
+            __t105.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t105.block_w = [2u8, 0u8, 0u8, 0u8];
+            __t105.block_h = [2u8, 0u8, 0u8, 0u8];
+            __t105.hsub = 2u8;
+            __t105.vsub = 2u8;
+            __t105.has_alpha = true;
+            __t105.is_yuv = true;
+            __t105
+        },
+        {
+            let mut __t106: drm_format_info = unsafe { core::mem::zeroed() };
+            __t106.format = ((b'X' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'L' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t106.depth = 0u8;
+            __t106.num_planes = 1u8;
+            __t106.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t106.block_w = [2u8, 0u8, 0u8, 0u8];
+            __t106.block_h = [2u8, 0u8, 0u8, 0u8];
+            __t106.hsub = 2u8;
+            __t106.vsub = 2u8;
+            __t106.is_yuv = true;
+            __t106
+        },
+        {
+            let mut __t107: drm_format_info = unsafe { core::mem::zeroed() };
+            __t107.format = ((b'Y' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'L' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t107.depth = 0u8;
+            __t107.num_planes = 1u8;
+            __t107.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t107.block_w = [2u8, 0u8, 0u8, 0u8];
+            __t107.block_h = [2u8, 0u8, 0u8, 0u8];
+            __t107.hsub = 2u8;
+            __t107.vsub = 2u8;
+            __t107.has_alpha = true;
+            __t107.is_yuv = true;
+            __t107
+        },
+        {
+            let mut __t108: drm_format_info = unsafe { core::mem::zeroed() };
+            __t108.format = ((b'X' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'L' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t108.depth = 0u8;
+            __t108.num_planes = 1u8;
+            __t108.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [8u8, 0u8, 0u8, 0u8],
+            };
+            __t108.block_w = [2u8, 0u8, 0u8, 0u8];
+            __t108.block_h = [2u8, 0u8, 0u8, 0u8];
+            __t108.hsub = 2u8;
+            __t108.vsub = 2u8;
+            __t108.is_yuv = true;
+            __t108
+        },
+        {
+            let mut __t109: drm_format_info = unsafe { core::mem::zeroed() };
+            __t109.format = ((b'P' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t109.depth = 0u8;
+            __t109.num_planes = 2u8;
+            __t109.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 4u8, 0u8, 0u8],
+            };
+            __t109.block_w = [1u8, 1u8, 0u8, 0u8];
+            __t109.block_h = [1u8, 1u8, 0u8, 0u8];
+            __t109.hsub = 2u8;
+            __t109.vsub = 2u8;
+            __t109.is_yuv = true;
+            __t109
+        },
+        {
+            let mut __t110: drm_format_info = unsafe { core::mem::zeroed() };
+            __t110.format = ((b'P' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t110.depth = 0u8;
+            __t110.num_planes = 2u8;
+            __t110.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 4u8, 0u8, 0u8],
+            };
+            __t110.block_w = [1u8, 1u8, 0u8, 0u8];
+            __t110.block_h = [1u8, 1u8, 0u8, 0u8];
+            __t110.hsub = 2u8;
+            __t110.vsub = 2u8;
+            __t110.is_yuv = true;
+            __t110
+        },
+        {
+            let mut __t111: drm_format_info = unsafe { core::mem::zeroed() };
+            __t111.format = ((b'P' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t111.depth = 0u8;
+            __t111.num_planes = 2u8;
+            __t111.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 4u8, 0u8, 0u8],
+            };
+            __t111.block_w = [1u8, 1u8, 0u8, 0u8];
+            __t111.block_h = [1u8, 1u8, 0u8, 0u8];
+            __t111.hsub = 2u8;
+            __t111.vsub = 2u8;
+            __t111.is_yuv = true;
+            __t111
+        },
+        {
+            let mut __t112: drm_format_info = unsafe { core::mem::zeroed() };
+            __t112.format = ((b'P' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t112.depth = 0u8;
+            __t112.num_planes = 2u8;
+            __t112.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 4u8, 0u8, 0u8],
+            };
+            __t112.block_w = [1u8, 1u8, 0u8, 0u8];
+            __t112.block_h = [1u8, 1u8, 0u8, 0u8];
+            __t112.hsub = 2u8;
+            __t112.vsub = 1u8;
+            __t112.is_yuv = true;
+            __t112
+        },
+        {
+            let mut __t113: drm_format_info = unsafe { core::mem::zeroed() };
+            __t113.format = ((b'V' as i32) as u32) | ((b'U' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t113.depth = 0u8;
+            __t113.num_planes = 1u8;
+            __t113.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [0u8; 4],
+            };
+            __t113.hsub = 1u8;
+            __t113.vsub = 1u8;
+            __t113.is_yuv = true;
+            __t113
+        },
+        {
+            let mut __t114: drm_format_info = unsafe { core::mem::zeroed() };
+            __t114.format = ((b'Y' as i32) as u32) | ((b'U' as i32) as u32) << 8i32
+                | ((b'0' as i32) as u32) << 16i32 | ((b'8' as i32) as u32) << 24i32;
+            __t114.depth = 0u8;
+            __t114.num_planes = 1u8;
+            __t114.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [0u8; 4],
+            };
+            __t114.hsub = 2u8;
+            __t114.vsub = 2u8;
+            __t114.is_yuv = true;
+            __t114
+        },
+        {
+            let mut __t115: drm_format_info = unsafe { core::mem::zeroed() };
+            __t115.format = ((b'Y' as i32) as u32) | ((b'U' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t115.depth = 0u8;
+            __t115.num_planes = 1u8;
+            __t115.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                cpp: [0u8; 4],
+            };
+            __t115.hsub = 2u8;
+            __t115.vsub = 2u8;
+            __t115.is_yuv = true;
+            __t115
+        },
+        {
+            let mut __t116: drm_format_info = unsafe { core::mem::zeroed() };
+            __t116.format = ((b'N' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'5' as i32) as u32) << 24i32;
+            __t116.depth = 0u8;
+            __t116.num_planes = 2u8;
+            __t116.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [5u8, 5u8, 0u8, 0u8],
+            };
+            __t116.block_w = [4u8, 2u8, 0u8, 0u8];
+            __t116.block_h = [1u8, 1u8, 0u8, 0u8];
+            __t116.hsub = 2u8;
+            __t116.vsub = 2u8;
+            __t116.is_yuv = true;
+            __t116
+        },
+        {
+            let mut __t117: drm_format_info = unsafe { core::mem::zeroed() };
+            __t117.format = ((b'N' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'2' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t117.depth = 0u8;
+            __t117.num_planes = 2u8;
+            __t117.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [5u8, 5u8, 0u8, 0u8],
+            };
+            __t117.block_w = [4u8, 2u8, 0u8, 0u8];
+            __t117.block_h = [1u8, 1u8, 0u8, 0u8];
+            __t117.hsub = 2u8;
+            __t117.vsub = 1u8;
+            __t117.is_yuv = true;
+            __t117
+        },
+        {
+            let mut __t118: drm_format_info = unsafe { core::mem::zeroed() };
+            __t118.format = ((b'N' as i32) as u32) | ((b'V' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t118.depth = 0u8;
+            __t118.num_planes = 2u8;
+            __t118.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [5u8, 5u8, 0u8, 0u8],
+            };
+            __t118.block_w = [4u8, 2u8, 0u8, 0u8];
+            __t118.block_h = [1u8, 1u8, 0u8, 0u8];
+            __t118.hsub = 1u8;
+            __t118.vsub = 1u8;
+            __t118.is_yuv = true;
+            __t118
+        },
+        {
+            let mut __t119: drm_format_info = unsafe { core::mem::zeroed() };
+            __t119.format = ((b'Q' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t119.depth = 0u8;
+            __t119.num_planes = 3u8;
+            __t119.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t119.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t119.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t119.hsub = 1u8;
+            __t119.vsub = 1u8;
+            __t119.is_yuv = true;
+            __t119
+        },
+        {
+            let mut __t120: drm_format_info = unsafe { core::mem::zeroed() };
+            __t120.format = ((b'Q' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b'0' as i32) as u32) << 16i32 | ((b'1' as i32) as u32) << 24i32;
+            __t120.depth = 0u8;
+            __t120.num_planes = 3u8;
+            __t120.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t120.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t120.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t120.hsub = 1u8;
+            __t120.vsub = 1u8;
+            __t120.is_yuv = true;
+            __t120
+        },
+        {
+            let mut __t121: drm_format_info = unsafe { core::mem::zeroed() };
+            __t121.format = ((b'P' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t121.depth = 0u8;
+            __t121.num_planes = 2u8;
+            __t121.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [4u8, 8u8, 0u8, 0u8],
+            };
+            __t121.block_w = [3u8, 3u8, 0u8, 0u8];
+            __t121.block_h = [1u8, 1u8, 0u8, 0u8];
+            __t121.hsub = 2u8;
+            __t121.vsub = 2u8;
+            __t121.is_yuv = true;
+            __t121
+        },
+        {
+            let mut __t122: drm_format_info = unsafe { core::mem::zeroed() };
+            __t122.format = ((b'P' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t122.depth = 0u8;
+            __t122.num_planes = 2u8;
+            __t122.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [4u8, 8u8, 0u8, 0u8],
+            };
+            __t122.block_w = [3u8, 3u8, 0u8, 0u8];
+            __t122.block_h = [1u8, 1u8, 0u8, 0u8];
+            __t122.hsub = 2u8;
+            __t122.vsub = 1u8;
+            __t122.is_yuv = true;
+            __t122
+        },
+        {
+            let mut __t123: drm_format_info = unsafe { core::mem::zeroed() };
+            __t123.format = ((b'S' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t123.depth = 0u8;
+            __t123.num_planes = 3u8;
+            __t123.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t123.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t123.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t123.hsub = 2u8;
+            __t123.vsub = 2u8;
+            __t123.is_yuv = true;
+            __t123
+        },
+        {
+            let mut __t124: drm_format_info = unsafe { core::mem::zeroed() };
+            __t124.format = ((b'S' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t124.depth = 0u8;
+            __t124.num_planes = 3u8;
+            __t124.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t124.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t124.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t124.hsub = 2u8;
+            __t124.vsub = 1u8;
+            __t124.is_yuv = true;
+            __t124
+        },
+        {
+            let mut __t125: drm_format_info = unsafe { core::mem::zeroed() };
+            __t125.format = ((b'S' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t125.depth = 0u8;
+            __t125.num_planes = 3u8;
+            __t125.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t125.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t125.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t125.hsub = 1u8;
+            __t125.vsub = 1u8;
+            __t125.is_yuv = true;
+            __t125
+        },
+        {
+            let mut __t126: drm_format_info = unsafe { core::mem::zeroed() };
+            __t126.format = ((b'S' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t126.depth = 0u8;
+            __t126.num_planes = 3u8;
+            __t126.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t126.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t126.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t126.hsub = 2u8;
+            __t126.vsub = 2u8;
+            __t126.is_yuv = true;
+            __t126
+        },
+        {
+            let mut __t127: drm_format_info = unsafe { core::mem::zeroed() };
+            __t127.format = ((b'S' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t127.depth = 0u8;
+            __t127.num_planes = 3u8;
+            __t127.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t127.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t127.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t127.hsub = 2u8;
+            __t127.vsub = 1u8;
+            __t127.is_yuv = true;
+            __t127
+        },
+        {
+            let mut __t128: drm_format_info = unsafe { core::mem::zeroed() };
+            __t128.format = ((b'S' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'2' as i32) as u32) << 24i32;
+            __t128.depth = 0u8;
+            __t128.num_planes = 3u8;
+            __t128.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t128.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t128.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t128.hsub = 1u8;
+            __t128.vsub = 1u8;
+            __t128.is_yuv = true;
+            __t128
+        },
+        {
+            let mut __t129: drm_format_info = unsafe { core::mem::zeroed() };
+            __t129.format = ((b'S' as i32) as u32) | ((b'0' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t129.depth = 0u8;
+            __t129.num_planes = 3u8;
+            __t129.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t129.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t129.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t129.hsub = 2u8;
+            __t129.vsub = 2u8;
+            __t129.is_yuv = true;
+            __t129
+        },
+        {
+            let mut __t130: drm_format_info = unsafe { core::mem::zeroed() };
+            __t130.format = ((b'S' as i32) as u32) | ((b'2' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t130.depth = 0u8;
+            __t130.num_planes = 3u8;
+            __t130.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t130.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t130.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t130.hsub = 2u8;
+            __t130.vsub = 1u8;
+            __t130.is_yuv = true;
+            __t130
+        },
+        {
+            let mut __t131: drm_format_info = unsafe { core::mem::zeroed() };
+            __t131.format = ((b'S' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b'1' as i32) as u32) << 16i32 | ((b'6' as i32) as u32) << 24i32;
+            __t131.depth = 0u8;
+            __t131.num_planes = 3u8;
+            __t131.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [2u8, 2u8, 2u8, 0u8],
+            };
+            __t131.block_w = [1u8, 1u8, 1u8, 0u8];
+            __t131.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t131.hsub = 1u8;
+            __t131.vsub = 1u8;
+            __t131.is_yuv = true;
+            __t131
+        },
+        {
+            let mut __t132: drm_format_info = unsafe { core::mem::zeroed() };
+            __t132.format = ((b'Y' as i32) as u32) | ((b'P' as i32) as u32) << 8i32
+                | ((b'A' as i32) as u32) << 16i32 | ((b'4' as i32) as u32) << 24i32;
+            __t132.depth = 0u8;
+            __t132.num_planes = 1u8;
+            __t132.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [4u8, 0u8, 0u8, 0u8],
+            };
+            __t132.block_w = [3u8, 0u8, 0u8, 0u8];
+            __t132.block_h = [1u8, 0u8, 0u8, 0u8];
+            __t132.hsub = 1u8;
+            __t132.vsub = 1u8;
+            __t132.is_yuv = true;
+            __t132
+        },
+        {
+            let mut __t133: drm_format_info = unsafe { core::mem::zeroed() };
+            __t133.format = ((b'T' as i32) as u32) | ((b'4' as i32) as u32) << 8i32
+                | ((b'3' as i32) as u32) << 16i32 | ((b'0' as i32) as u32) << 24i32;
+            __t133.depth = 0u8;
+            __t133.num_planes = 3u8;
+            __t133.__slate_anon_3 = __SlateRecord_drm_fourcc_h_77 {
+                char_per_block: [4u8, 4u8, 4u8, 0u8],
+            };
+            __t133.block_w = [3u8, 3u8, 3u8, 0u8];
+            __t133.block_h = [1u8, 1u8, 1u8, 0u8];
+            __t133.hsub = 1u8;
+            __t133.vsub = 1u8;
+            __t133.is_yuv = true;
+            __t133
+        },
+    ],
+);
 
 // drm_format_info - query information for a given format
 // @format: pixel format (DRM_FORMAT_*)
@@ -7536,9 +6719,25 @@ __t338
 // NULL if the format is unsupported.
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_format_info_232: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> *const drm_format_info>, *mut ()>(Some(drm_format_info)) };
+static mut __UNIQUE_ID_addressable_drm_format_info_232: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> *const drm_format_info>, *mut ()>(
+        Some(drm_format_info),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_legacy_fb_format: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_driver_legacy_fb_format: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_driver_color_mode_format: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_format_info: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_get_format_info: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_format_info_block_width: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_format_info_block_height: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_format_info_bpp: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_format_info_min_pitch: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous", sym drm_mode_legacy_fb_format, sym drm_driver_legacy_fb_format, sym drm_driver_color_mode_format, sym drm_format_info, sym drm_get_format_info, sym drm_format_info_block_width, sym drm_format_info_block_height, sym drm_format_info_bpp, sym drm_format_info_min_pitch, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_drm_mode_legacy_fb_format: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_driver_legacy_fb_format: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_driver_color_mode_format: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_format_info: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_get_format_info: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_format_info_block_width: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_format_info_block_height: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_format_info_bpp: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_drm_format_info_min_pitch: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous",
+    sym drm_mode_legacy_fb_format,
+    sym drm_driver_legacy_fb_format,
+    sym drm_driver_color_mode_format,
+    sym drm_format_info,
+    sym drm_get_format_info,
+    sym drm_format_info_block_width,
+    sym drm_format_info_block_height,
+    sym drm_format_info_bpp,
+    sym drm_format_info_min_pitch,
+    options(att_syntax),
+);
 
 /// drm_get_format_info - query information for a given framebuffer configuration
 /// @dev: DRM device
@@ -7550,20 +6749,30 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_drm
 /// NULL if the format is unsupported.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_fourcc.drm_get_format_info")]
-extern "C" fn drm_get_format_info(dev: *mut drm_device, pixel_format: u32, modifier: u64) -> *const drm_format_info {
-let mut info: *const drm_format_info = core::ptr::null::<drm_format_info>();
-if (unsafe { (*(*dev).mode_config.funcs).get_format_info }) != None {
-info = unsafe { unsafe { (*(*dev).mode_config.funcs).get_format_info }.unwrap()(pixel_format, modifier) };
-}
-if info.is_null() {
-info = drm_format_info(pixel_format);
-}
-info
+extern "C" fn drm_get_format_info(
+    dev: *mut drm_device,
+    pixel_format: u32,
+    modifier: u64,
+) -> *const drm_format_info {
+    let mut info: *const drm_format_info = core::ptr::null::<drm_format_info>();
+    if (unsafe { (*(*dev).mode_config.funcs).get_format_info }) != None {
+        info = unsafe {
+            (*(*dev).mode_config.funcs).get_format_info.unwrap()(pixel_format, modifier)
+        };
+    }
+    if ::slate_support::opaque_is_null(info) {
+        info = drm_format_info(pixel_format);
+    }
+    info
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_get_format_info_233: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, u32, u64) -> *const drm_format_info>, *mut ()>(Some(drm_get_format_info)) };
+static mut __UNIQUE_ID_addressable_drm_get_format_info_233: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut drm_device, u32, u64) -> *const drm_format_info>, *mut ()>(
+        Some(drm_get_format_info),
+    )
+};
 
 /// drm_format_info_block_width - width in pixels of block.
 /// @info: pixel format info
@@ -7573,19 +6782,27 @@ static mut __UNIQUE_ID_addressable_drm_get_format_info_233: *mut () = unsafe { c
 /// The width in pixels of a block, depending on the plane index.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_fourcc.drm_format_info_block_width")]
-extern "C" fn drm_format_info_block_width(info: *const drm_format_info, plane: i32) -> u32 {
-if info.is_null() || plane < 0 || plane >= ((unsafe { (*info).num_planes }) as i32) {
-return 0;
-}
-if (unsafe { *((*info).block_w.as_ptr() as *const u8).wrapping_offset(plane as isize) }) == 0 {
-return 1;
-}
-(unsafe { *((*info).block_w.as_ptr() as *const u8).wrapping_offset(plane as isize) }) as u32
+extern "C" fn drm_format_info_block_width(
+    info: *const drm_format_info,
+    plane: i32,
+) -> u32 {
+    if ::slate_support::opaque_is_null(info) || plane < 0
+        || plane >= unsafe { (*info).num_planes as i32 } {
+        return 0;
+    }
+    if (unsafe { *(*info).block_w.as_ptr().wrapping_offset(plane as isize) }) == 0 {
+        return 1;
+    }
+    unsafe { *(*info).block_w.as_ptr().wrapping_offset(plane as isize) as u32 }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_format_info_block_width_234: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_format_info, i32) -> u32>, *mut ()>(Some(drm_format_info_block_width)) };
+static mut __UNIQUE_ID_addressable_drm_format_info_block_width_234: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_format_info, i32) -> u32>, *mut ()>(
+        Some(drm_format_info_block_width),
+    )
+};
 
 /// drm_format_info_block_height - height in pixels of a block
 /// @info: pixel format info
@@ -7595,19 +6812,27 @@ static mut __UNIQUE_ID_addressable_drm_format_info_block_width_234: *mut () = un
 /// The height in pixels of a block, depending on the plane index.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_fourcc.drm_format_info_block_height")]
-extern "C" fn drm_format_info_block_height(info: *const drm_format_info, plane: i32) -> u32 {
-if info.is_null() || plane < 0 || plane >= ((unsafe { (*info).num_planes }) as i32) {
-return 0;
-}
-if (unsafe { *((*info).block_h.as_ptr() as *const u8).wrapping_offset(plane as isize) }) == 0 {
-return 1;
-}
-(unsafe { *((*info).block_h.as_ptr() as *const u8).wrapping_offset(plane as isize) }) as u32
+extern "C" fn drm_format_info_block_height(
+    info: *const drm_format_info,
+    plane: i32,
+) -> u32 {
+    if ::slate_support::opaque_is_null(info) || plane < 0
+        || plane >= unsafe { (*info).num_planes as i32 } {
+        return 0;
+    }
+    if (unsafe { *(*info).block_h.as_ptr().wrapping_offset(plane as isize) }) == 0 {
+        return 1;
+    }
+    unsafe { *(*info).block_h.as_ptr().wrapping_offset(plane as isize) as u32 }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_format_info_block_height_235: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_format_info, i32) -> u32>, *mut ()>(Some(drm_format_info_block_height)) };
+static mut __UNIQUE_ID_addressable_drm_format_info_block_height_235: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_format_info, i32) -> u32>, *mut ()>(
+        Some(drm_format_info_block_height),
+    )
+};
 
 /// drm_format_info_bpp - number of bits per pixel
 /// @info: pixel format info
@@ -7618,24 +6843,35 @@ static mut __UNIQUE_ID_addressable_drm_format_info_block_height_235: *mut () = u
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_fourcc.drm_format_info_bpp")]
 extern "C" fn drm_format_info_bpp(info: *const drm_format_info, plane: i32) -> u32 {
-let mut block_size: u32 = 0;
-if info.is_null() || plane < 0 || plane >= ((unsafe { (*info).num_planes }) as i32) {
-return 0;
-}
-block_size = drm_format_info_block_width(info, plane).wrapping_mul(drm_format_info_block_height(info, plane));
-if (((unsafe { *((*info).__slate_anon_3.char_per_block.as_ptr() as *const u8).wrapping_offset(plane as isize) }) as i32).wrapping_mul(8) as u32) % block_size != 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014unable to return an integer bpp\n".as_ptr() as *const u8) };
-return 0;
-}
-(((unsafe { *((*info).__slate_anon_3.char_per_block.as_ptr() as *const u8).wrapping_offset(plane as isize) }) as i32).wrapping_mul(8) as u32) / block_size
+    let mut block_size: u32 = 0;
+    if ::slate_support::opaque_is_null(info) || plane < 0
+        || plane >= unsafe { (*info).num_planes as i32 } {
+        return 0;
+    }
+    block_size = drm_format_info_block_width(info, plane)
+        .wrapping_mul(drm_format_info_block_height(info, plane));
+    if (unsafe {
+        (*(*info).__slate_anon_3.char_per_block.as_ptr().wrapping_offset(plane as isize)
+                as i32)
+            .wrapping_mul(8) as u32
+    }) % block_size != 0 {
+        printk!(c"\x014unable to return an integer bpp\n".as_ptr() as *mut u8);
+        return 0;
+    }
+    (unsafe {
+        (*(*info).__slate_anon_3.char_per_block.as_ptr().wrapping_offset(plane as isize)
+                as i32)
+            .wrapping_mul(8) as u32
+    }) / block_size
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_format_info_bpp_236: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_format_info, i32) -> u32>, *mut ()>(Some(drm_format_info_bpp)) };
+static mut __UNIQUE_ID_addressable_drm_format_info_bpp_236: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_format_info, i32) -> u32>, *mut ()>(
+        Some(drm_format_info_bpp),
+    )
+};
 
 /// drm_format_info_min_pitch - computes the minimum required pitch in bytes
 /// @info: pixel format info
@@ -7647,17 +6883,46 @@ static mut __UNIQUE_ID_addressable_drm_format_info_bpp_236: *mut () = unsafe { c
 /// the pixel format information and the buffer width.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.drm_fourcc.drm_format_info_min_pitch")]
-extern "C" fn drm_format_info_min_pitch(info: *const drm_format_info, plane: i32, buffer_width: u32) -> u64 {
-if info.is_null() || plane < 0 || plane >= ((unsafe { (*info).num_planes }) as i32) {
-return 0;
-}
-DIV_ROUND_UP_ULL!((buffer_width as u64).wrapping_mul(((unsafe { *((*info).__slate_anon_3.char_per_block.as_ptr() as *const u8).wrapping_offset(plane as isize) }) as i32) as u64), drm_format_info_block_width(info, plane).wrapping_mul(drm_format_info_block_height(info, plane)))
+extern "C" fn drm_format_info_min_pitch(
+    info: *const drm_format_info,
+    plane: i32,
+    buffer_width: u32,
+) -> u64 {
+    if ::slate_support::opaque_is_null(info) || plane < 0
+        || plane >= unsafe { (*info).num_planes as i32 } {
+        return 0;
+    }
+    let mut __v0: u64;
+    let mut _tmp: u64 = ((buffer_width as u64)
+            .wrapping_mul(
+                unsafe {
+                    *(*info).__slate_anon_3.char_per_block
+                        .as_ptr()
+                        .wrapping_offset(plane as isize) as u64
+                },
+            ) as u64)
+        .wrapping_add(
+            drm_format_info_block_width(info, plane)
+                .wrapping_mul(drm_format_info_block_height(info, plane)) as u64,
+        )
+        .wrapping_sub(1);
+    do_div__2!(
+        _tmp,
+        drm_format_info_block_width(info, plane)
+            .wrapping_mul(drm_format_info_block_height(info, plane))
+    );
+    __v0 = _tmp;
+    __v0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_drm_format_info_min_pitch_237: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_format_info, i32, u32) -> u64>, *mut ()>(Some(drm_format_info_min_pitch)) };
+static mut __UNIQUE_ID_addressable_drm_format_info_min_pitch_237: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const drm_format_info, i32, u32) -> u64>, *mut ()>(
+        Some(drm_format_info_min_pitch),
+    )
+};
 
-static __slate_asm_string_drm_format_info_1: [u8; 1] = *b"\0";
+static __slate_asm_string_drm_format_info_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_drm_format_info_2: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_fourcc.c\0";
+static __slate_asm_string_drm_format_info_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/drivers/gpu/drm/drm_fourcc.c\0";

@@ -516,7 +516,6 @@
 //! Keep unconverted code working
 //! Number of bits in the handle that stack depot doesn't use. Users may store
 //! information in them via stack_depot_set/get_extra_bits.
-//! MMIO+GTT, despite the name
 //! I855_GM
 //! FIELD_FIT() - check if value fits in the field
 //! @_mask: shifted mask defining the field's length and position
@@ -725,9 +724,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1485,21 +1481,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
 // printk - print a kernel message
 // @fmt: format string
 //
@@ -1576,7 +1557,6 @@
 // No such file or directory
 // Interrupted system call
 // I/O error
-// No such device or address
 // Argument list too long
 // Exec format error
 // Try again
@@ -1584,9 +1564,7 @@
 // Permission denied
 // Bad address
 // Device or resource busy
-// No such device
 // Invalid argument
-// Not a typewriter
 // Text file busy
 // No space left on device
 // Math result not representable
@@ -1755,7 +1733,6 @@
 // @addr: the address to start counting from
 // @value: the value to assign
 // restart by calling sys_restart_syscall
-// Driver requests probe retry
 // Operation is not supported
 // Physical address zone modifiers (see linux/mmzone.h - low four bits)
 //
@@ -2538,8 +2515,6 @@
 // Atomic Write
 // buffered IO that drops the cache after reading or writing data
 // mask of flags supported by the kernel
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
 // Generate SD flag bits
 // Implementation specific max size
 // DMA_ATTR_NO_WARN: This tells the DMA-mapping subsystem to suppress
@@ -2631,48 +2606,95 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
+
+const ENODEV: i32 = 19i32;
+
+const ENOTTY: i32 = 25i32;
+
+const ENXIO: i32 = 6i32;
+
+const EPROBE_DEFER: i32 = 517i32;
+
+const GEN2_MMADR_BAR: i32 = 1i32;
+
+const GEN3_MMADR_BAR: i32 = 0i32;
+
+const GEN4_GTTMMADR_BAR: i32 = 0i32;
+
+macro_rules! GFP_KERNEL {
+    () => {
+        ((BIT!(___GFP_DIRECT_RECLAIM_BIT as i32)
+            | BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            | (BIT!(___GFP_IO_BIT as i32) as u32) | (BIT!(___GFP_FS_BIT as i32) as u32)
+    };
+}
+
+const IORESOURCE_UNSET: i32 = 0x20000000i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 macro_rules! PCI_FUNC {
-($devfn:expr) => {
-($devfn) & 7
-};
+    ($devfn:expr) => {
+        ($devfn) & 0x07
+    };
 }
 
+const TAINT_USER: i32 = 6i32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2682,23 +2704,41 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2711,14 +2751,11 @@ macro_rules! __native_word__2 {
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2729,76 +2766,142 @@ break;
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+macro_rules! dev_info {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_printk_index_wrap__4!($dev, $fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! dev_info__2 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        dev_printk_index_wrap__4!(
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2
+        );
+    };
+}
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap__4 {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_info(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! offsetof {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, drm) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, drm) as u64
+    };
 }
 
 /// pci_register_driver() must be a macro so KBUILD_MODNAME can be expanded
 macro_rules! pci_register_driver {
-($driver:expr) => {
-unsafe { __pci_register_driver($driver, core::ptr::null_mut::<module>(), c"i915".as_ptr() as *const u8) }
-};
+    ($driver:expr) => {
+        unsafe {
+            __pci_register_driver(
+                $driver,
+                core::ptr::null_mut::<module>(),
+                c"i915".as_ptr() as *const u8,
+            )
+        }
+    };
 }
 
 macro_rules! pci_resource_end {
-($dev:expr, $bar:expr) => {
-unsafe { (*pci_resource_n!($dev, $bar)).end }
-};
+    ($dev:expr, $bar:expr) => {
+        unsafe { (*pci_resource_n!($dev, $bar)).end }
+    };
 }
 
 macro_rules! pci_resource_flags {
-($dev:expr, $bar:expr) => {
-unsafe { (*pci_resource_n!($dev, $bar)).flags }
-};
+    ($dev:expr, $bar:expr) => {
+        unsafe { (*pci_resource_n!($dev, $bar)).flags }
+    };
 }
 
 macro_rules! pci_resource_len {
-($dev:expr, $bar:expr) => {
-{
-let __v: u64 = if pci_resource_end!($dev, $bar) != 0 {
-resource_size(pci_resource_n!($dev, $bar) as *const resource)
-} else {
-0
-};
-__v
-}
-};
+    ($dev:expr, $bar:expr) => {
+        {
+            let __v: u64 = if pci_resource_end!($dev, $bar) != 0 {
+                resource_size(pci_resource_n!($dev, $bar) as *const resource)
+            } else {
+                0u64
+            };
+            __v
+        }
+    };
 }
 
 /// These helpers provide future and backwards compatibility
 /// for accessing popular PCI BAR info
 macro_rules! pci_resource_n {
-($dev:expr, $bar:expr) => {
-unsafe { (*$dev).resource.as_mut_ptr() as *mut resource }.wrapping_offset(($bar) as isize)
-};
+    ($dev:expr, $bar:expr) => {
+        unsafe { (*$dev).resource.as_mut_ptr().wrapping_offset(($bar) as isize) }
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut kstat: kernel_stat;
     static mut perf_callchain_entry: perf_callchain_entry;
-    static mut i915_pm_ops: dev_pm_ops;
+    static i915_pm_ops: dev_pm_ops;
     static mut i915_modparams: i915_params;
     fn add_taint(arg0: u32, arg1: u32);
     fn __bad_size_call_parameter();
@@ -2807,7 +2910,10 @@ unsafe extern "C" {
     fn kstrdup(arg0: *const u8, arg1: u32) -> *mut u8;
     fn kstrtou16(arg0: *const u8, arg1: u32, arg2: *mut u16) -> i32;
     fn __compiletime_assert_57();
-    fn drm_modeset_lock(arg0: *mut drm_modeset_lock, arg1: *mut drm_modeset_acquire_ctx) -> i32;
+    fn drm_modeset_lock(
+        arg0: *mut drm_modeset_lock,
+        arg1: *mut drm_modeset_acquire_ctx,
+    ) -> i32;
     fn intel_display_driver_probe_defer(arg0: *mut pci_dev) -> bool;
     fn kfree(arg0: *const ());
     fn cache_get_priv_group(arg0: *mut cacheinfo) -> *const attribute_group;
@@ -2815,7 +2921,11 @@ unsafe extern "C" {
     fn __compiletime_assert_396();
     fn __compiletime_assert_427();
     fn _dev_info(arg0: *const device, arg1: *const u8, ...);
-    fn __pci_register_driver(arg0: *mut pci_driver, arg1: *mut module, arg2: *const u8) -> i32;
+    fn __pci_register_driver(
+        arg0: *mut pci_driver,
+        arg1: *mut module,
+        arg2: *const u8,
+    ) -> i32;
     fn pci_unregister_driver(arg0: *mut pci_driver);
     fn intel_wakeref_auto(arg0: *mut intel_wakeref_auto, arg1: u64);
     fn i915_driver_probe(arg0: *mut pci_dev, arg1: *const pci_device_id) -> i32;
@@ -2827,24 +2937,21 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2853,13 +2960,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2868,7 +2973,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2876,13 +2980,11 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2891,16 +2993,14 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2918,53 +3018,43 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
+struct lockdep_map {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pin_cookie {}
+
+#[repr(C)]
+#[derive(Clone, Copy)]
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct pin_cookie {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2972,22 +3062,19 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2995,12 +3082,11 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3012,7 +3098,6 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct jump_entry {
@@ -3020,7 +3105,6 @@ struct jump_entry {
     target: i32,
     key: i64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3030,7 +3114,6 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits97U0,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct desc_struct {
@@ -3039,20 +3122,17 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits98U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -3080,13 +3160,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -3095,13 +3173,11 @@ struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -3114,20 +3190,17 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits130U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits131U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3155,84 +3228,93 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct cacheline_padding {
     x: [u8; 0],
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_57() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_57() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -3241,7 +3323,6 @@ struct range {
     start: u64,
     end: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3266,20 +3347,17 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3290,7 +3368,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
@@ -3298,14 +3375,12 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3315,12 +3390,9 @@ struct restart_block {
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3331,14 +3403,12 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3348,7 +3418,6 @@ union __SlateRecord_ptrace_h_144 {
     fred_cs: fred_cs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_156 {
@@ -3357,27 +3426,23 @@ union __SlateRecord_ptrace_h_156 {
     fred_ss: fred_ss,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kref {
     refcount: refcount_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3389,7 +3454,6 @@ struct drm_mode_object {
     free_cb: Option<unsafe extern "C" fn(*mut kref)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_object_properties {
@@ -3397,7 +3461,6 @@ struct drm_object_properties {
     properties: [*mut drm_property; 64],
     values: [u64; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3413,7 +3476,6 @@ struct drm_mode_fb_cmd2 {
     modifier: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mode_create_dumb {
@@ -3426,14 +3488,12 @@ struct drm_mode_create_dumb {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3448,23 +3508,20 @@ struct drm_property {
     enum_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3477,7 +3534,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -3486,10 +3542,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3498,7 +3553,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3511,7 +3565,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -3521,14 +3574,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3539,7 +3590,6 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_range {
@@ -3548,20 +3598,17 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3570,13 +3617,11 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3584,13 +3629,11 @@ struct sysv_shm {
     shm_clist: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct plist_head {
     node_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3600,7 +3643,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -3609,12 +3651,9 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_master {
-}
-
+struct drm_master {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3624,13 +3663,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3639,13 +3676,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3653,7 +3688,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3669,12 +3703,9 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3685,27 +3716,21 @@ struct timer_list {
     flags: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3714,12 +3739,9 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3729,13 +3751,11 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3743,7 +3763,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3757,27 +3776,22 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3785,16 +3799,14 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct k_sigaction {
     sa: sigaction,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3805,14 +3817,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3822,7 +3832,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -3830,7 +3839,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3844,7 +3852,6 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
@@ -3852,12 +3859,9 @@ struct posix_cputimer_base {
     tqhead: timerqueue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3867,7 +3871,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -3876,12 +3879,9 @@ struct posix_cputimers_work {
     scheduled: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3891,15 +3891,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3907,14 +3905,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3926,7 +3922,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -3935,14 +3930,12 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3953,7 +3946,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3961,7 +3953,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3973,14 +3964,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3992,7 +3981,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4001,14 +3989,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4018,14 +4004,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4035,23 +4019,20 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4070,13 +4051,11 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4084,13 +4063,11 @@ struct seqcount_spinlock {
     seqcount: seqcount,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_mutex {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4099,20 +4076,17 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4122,12 +4096,9 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct net_device {
-}
-
+struct net_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4136,16 +4107,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -4196,7 +4165,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -4209,7 +4177,6 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
@@ -4217,12 +4184,9 @@ struct load_weight {
     inv_weight: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4238,12 +4202,9 @@ struct sched_avg {
     util_est: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4275,14 +4236,12 @@ struct sched_statistics {
     nr_wakeups_affine_attempts: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4293,14 +4252,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4310,7 +4267,6 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
@@ -4318,14 +4274,12 @@ union __SlateRecord_rseq_types_h_52 {
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_54 {
     fatal: u8,
     slowpath: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4358,7 +4312,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_74 {
@@ -4366,14 +4319,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4386,7 +4337,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4408,14 +4358,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -4425,19 +4373,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4556,16 +4500,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4649,7 +4593,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
@@ -4676,7 +4619,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -4691,14 +4633,12 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -4879,7 +4819,6 @@ struct hlist_nulls_node {
     pprev: *mut *mut hlist_nulls_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_entry {
@@ -4889,7 +4828,6 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
@@ -4897,14 +4835,12 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
     lock: spinlock,
     head: list_head,
 }
-
 
 // explicit shadow
 // wait_event - sleep until a condition gets true
@@ -4919,51 +4855,35 @@ struct wait_queue_head {
 // change the result of the wait condition.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_local_storage {
-}
-
+struct bpf_local_storage {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -4976,35 +4896,27 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5013,7 +4925,6 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
@@ -5021,30 +4932,21 @@ struct completion {
     wait: swait_queue_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5053,14 +4955,13 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -5072,7 +4973,6 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_work {
@@ -5081,24 +4981,17 @@ struct rcu_work {
     wq: *mut workqueue_struct,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5111,14 +5004,12 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5142,7 +5033,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -5154,7 +5044,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5177,14 +5066,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5196,7 +5084,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct notifier_block {
@@ -5205,12 +5092,9 @@ struct notifier_block {
     priority: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5218,7 +5102,6 @@ struct atomic_notifier_head {
     lock: spinlock,
     head: *mut notifier_block,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5229,14 +5112,12 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blocking_notifier_head {
     rwsem: rw_semaphore,
     head: *mut notifier_block,
 }
-
 
 // Suits me
 // Don't call further
@@ -5249,7 +5130,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -5258,7 +5138,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -5266,12 +5145,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5280,7 +5156,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5298,14 +5173,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5322,31 +5195,23 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5357,18 +5222,15 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct gendisk {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -5376,43 +5238,37 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5423,26 +5279,21 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5452,12 +5303,9 @@ struct pfnmap_track_ctx {
     size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5468,21 +5316,17 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits426U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5493,13 +5337,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5516,7 +5359,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -5526,15 +5369,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5542,7 +5383,6 @@ struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -5560,7 +5400,6 @@ struct xarray {
     xa_head: *mut (),
 }
 
-
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
 #[repr(C)]
@@ -5571,7 +5410,6 @@ struct idr {
     idr_next: u32,
 }
 
-
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
 // Set the IDR flag and the IDR_FREE tag
@@ -5581,14 +5419,12 @@ struct ida {
     xa: xarray,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ww_mutex {
     base: mutex,
     ctx: *mut ww_acquire_ctx,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5599,7 +5435,6 @@ struct ww_acquire_ctx {
     wounded: u16,
     is_wait_die: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5612,12 +5447,9 @@ struct drm_modeset_acquire_ctx {
     interruptible: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5626,14 +5458,12 @@ struct drm_modeset_lock {
     head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5643,7 +5473,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -5652,7 +5481,6 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
@@ -5660,14 +5488,12 @@ struct __SlateRecord_uprobes_h_44 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_48 {
     reg_offset: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5681,7 +5507,6 @@ struct drm_mode_config_funcs {
     atomic_state_clear: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
     atomic_state_free: Option<unsafe extern "C" fn(*mut drm_atomic_commit)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5798,7 +5623,6 @@ struct drm_mode_config {
     helper_private: *const drm_mode_config_helper_funcs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_device {
@@ -5819,7 +5643,7 @@ struct drm_device {
     anon_inode: *mut inode,
     unique: *mut u8,
     master_mutex: mutex,
-    open_count: __SlateRecord_types_h_190,
+    open_count: __SlateRecord_types_h_188,
     filelist_mutex: mutex,
     filelist: list_head,
     filelist_internal: list_head,
@@ -5845,14 +5669,12 @@ struct drm_device {
     gem_lru_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5861,14 +5683,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5901,52 +5721,43 @@ struct drm_driver {
     fops: *const file_operations,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
+struct xol_area {}
 
-
-// MMIO only
-// MMIO+GTT
 fn intel_mmio_bar(graphics_ver: i32) -> i32 {
-match graphics_ver {
-2 => {
-return 1;
-}
-3 => {
-return 0;
-}
-_ => {
-return 0;
-}
-}
-unsafe { core::mem::zeroed() }
+    match graphics_ver {
+        2 => {
+            return GEN2_MMADR_BAR;
+        }
+        3 => {
+            return GEN3_MMADR_BAR;
+        }
+        _ => {
+            return GEN4_GTTMMADR_BAR;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_i915_reg_defs_h_14 {
+struct __SlateRecord_i915_reg_defs_h_12 {
     reg: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_i915_reg_defs_h_20 {
+struct __SlateRecord_i915_reg_defs_h_18 {
     reg: u32,
 }
-
 
 // These macros can be used on either i915_reg_t or i915_mcr_reg_t since they're
 // simply operations on the register's offset and don't care about the MCR vs
 // non-MCR nature of the register.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5957,7 +5768,6 @@ struct interval_tree_node {
     __subtree_last: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mmu_interval_notifier_finish {
@@ -5965,12 +5775,9 @@ struct mmu_interval_notifier_finish {
     notifier: *mut mmu_interval_notifier,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5979,7 +5786,6 @@ struct mmu_interval_notifier_ops {
     invalidate_start: Option<unsafe extern "C" fn(*mut mmu_interval_notifier, *const mmu_notifier_range, u64, *mut *mut mmu_interval_notifier_finish) -> bool>,
     invalidate_finish: Option<unsafe extern "C" fn(*mut mmu_interval_notifier_finish)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5991,7 +5797,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -6000,7 +5805,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6011,14 +5815,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6027,22 +5829,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6051,14 +5849,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6069,7 +5865,6 @@ struct mmu_interval_notifier {
     deferred_item: hlist_node,
     invalidate_seq: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6082,7 +5877,6 @@ struct mmu_notifier_range {
     owner: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_406 {
@@ -6090,19 +5884,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6112,14 +5904,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6132,7 +5922,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -6140,15 +5929,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6157,17 +5944,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6176,18 +5961,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6196,14 +5979,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6213,14 +5994,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6233,7 +6012,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -6242,7 +6020,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -6250,7 +6027,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6280,14 +6056,12 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct iosys_map {
     __slate_anon_0: __SlateRecord_iosys_map_h_110,
     is_iomem: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6296,7 +6070,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6307,14 +6080,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6325,11 +6096,10 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits515U0,
@@ -6337,14 +6107,12 @@ struct percpu_ref_data {
     r#ref: *mut percpu_ref,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref {
     percpu_count_ptr: u64,
     data: *mut percpu_ref_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6356,14 +6124,12 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_926 {
     __slate_anon_0: __SlateRecord_mm_types_h_927,
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6372,20 +6138,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6393,7 +6155,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6408,21 +6169,16 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6435,11 +6191,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -6451,7 +6207,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -6472,47 +6228,40 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6527,14 +6276,12 @@ struct resource {
     child: *mut resource,
 }
 
-
 // Resource type
 // PCI/ISA I/O ports
 // Resource extended types
 // Userland may not map this resource
-// No address assigned yet
 fn resource_size(res: *const resource) -> u64 {
-unsafe { (*res).end }.wrapping_sub(unsafe { (*res).start }).wrapping_add(1)
+    unsafe { (*res).end.wrapping_sub((*res).start).wrapping_add(1) }
 }
 
 #[repr(C)]
@@ -6548,18 +6295,13 @@ struct vmem_altmap {
     alloc: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6569,7 +6311,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6585,7 +6326,6 @@ struct dev_pagemap {
     nr_range: i32,
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6605,7 +6345,6 @@ struct cacheinfo {
     r#priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct exception_table_entry {
@@ -6614,21 +6353,18 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6643,14 +6379,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6666,24 +6400,17 @@ struct ctl_table_header {
     r#type: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_atomic_commit {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_atomic_commit {
-}
-
+struct drm_format_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_format_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_display_mode {
-}
-
+struct drm_display_mode {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6692,12 +6419,9 @@ struct ctl_dir {
     root: rb_root,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_framebuffer {
-}
-
+struct drm_framebuffer {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6706,22 +6430,18 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_mode_config_helper_funcs {
-}
-
+struct drm_mode_config_helper_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6730,12 +6450,9 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vblank_crtc {
-}
-
+struct drm_vblank_crtc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6745,18 +6462,13 @@ struct key_tag {
     removed: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_vram_mm {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_vram_mm {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_fb_helper {
-}
-
+struct drm_fb_helper {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6768,7 +6480,6 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_device_h_113 {
@@ -6777,7 +6488,6 @@ struct __SlateRecord_drm_device_h_113 {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
@@ -6785,18 +6495,13 @@ union key_payload {
     data: [*mut (); 4],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct dmem_cgroup_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dmem_cgroup_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct drm_fb_helper_surface_size {
-}
-
+struct drm_fb_helper_surface_size {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6805,7 +6510,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6818,8 +6522,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -6830,60 +6534,51 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_printer {
-}
-
+struct drm_printer {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_ioctl_desc {
-}
-
+struct drm_ioctl_desc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_display {
-}
-
+struct intel_display {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -6903,7 +6598,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -6914,7 +6608,6 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhlist_head {
@@ -6922,14 +6615,12 @@ struct rhlist_head {
     next: *mut rhlist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6945,24 +6636,26 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -6973,7 +6666,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6987,7 +6679,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -6995,15 +6686,13 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7012,13 +6701,11 @@ union __SlateRecord_iosys_map_h_110 {
     vaddr: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7027,21 +6714,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -7056,7 +6741,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits302U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -7106,32 +6791,32 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_396() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_396() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -7150,14 +6835,12 @@ struct vm_fault {
     prealloc_pte: *mut page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7166,12 +6849,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7193,7 +6873,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -7252,8 +6931,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -7272,7 +6951,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru_one {
@@ -7281,21 +6959,18 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7304,13 +6979,11 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -7323,12 +6996,9 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7337,16 +7007,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7354,7 +7022,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7370,7 +7037,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mem_dqinfo {
@@ -7385,14 +7051,12 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7404,7 +7068,6 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -7414,14 +7077,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7436,18 +7098,13 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7460,17 +7117,14 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7493,7 +7147,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -7509,14 +7162,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
     __slate_anon_0: __SlateRecord_key_h_118,
     x: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7525,14 +7176,12 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7547,7 +7196,6 @@ struct qc_info {
     i_rt_spc_warnlimit: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_198 {
@@ -7555,12 +7203,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7569,14 +7214,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7588,7 +7231,6 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
@@ -7596,14 +7238,12 @@ union __SlateRecord_key_h_261 {
     __slate_anon_1: __SlateRecord_key_h_263,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_key_h_263 {
     name_link: list_head,
     keys: assoc_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7621,14 +7261,12 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cred_h_147 {
     non_rcu: i32,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7638,7 +7276,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7650,12 +7287,9 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7667,7 +7301,6 @@ struct sb_writers {
     rw_sem: [percpu_rw_semaphore; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pid_h_62 {
@@ -7676,7 +7309,6 @@ struct __SlateRecord_pid_h_62 {
     stashed: *mut dentry,
     attr: *mut pidfs_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7711,7 +7343,6 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct super_block {
@@ -7732,7 +7363,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -7753,7 +7384,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -7762,7 +7393,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -7783,7 +7414,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -7794,14 +7424,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -7810,7 +7438,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7833,12 +7460,9 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7860,12 +7484,9 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7873,7 +7494,6 @@ struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7885,14 +7505,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7901,15 +7519,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7920,36 +7536,35 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_427() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_427() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -7957,10 +7572,9 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -7987,7 +7601,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8001,7 +7614,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8026,7 +7638,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -8034,7 +7645,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -8045,15 +7656,13 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
@@ -8061,7 +7670,6 @@ union __SlateRecord_quota_h_69 {
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8071,8 +7679,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -8103,12 +7711,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -8119,7 +7727,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -8129,11 +7736,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8146,7 +7752,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8169,9 +7774,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8183,7 +7787,6 @@ struct fasync_struct {
     fa_file: *mut file,
     fa_rcu: callback_head,
 }
-
 
 // Multigrain timestamps
 //
@@ -8200,7 +7803,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8241,7 +7843,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8273,7 +7874,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -8308,14 +7908,12 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
     mt: maple_tree,
     next_offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8326,13 +7924,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8343,48 +7939,35 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -8398,7 +7981,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8417,12 +7999,9 @@ struct kernfs_open_file {
     vm_ops: *const vm_operations_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8442,7 +8021,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -8454,14 +8032,12 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8470,14 +8046,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8490,7 +8064,6 @@ struct attribute_group {
     bin_attrs: *const *const bin_attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
@@ -8498,14 +8071,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8520,12 +8091,9 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8533,7 +8101,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8544,7 +8111,6 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
@@ -8552,18 +8118,13 @@ struct sysfs_ops {
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 // buffer for the variables
 #[repr(C)]
@@ -8579,7 +8140,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits664U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -8588,9 +8148,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8602,7 +8161,6 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset_uevent_ops {
@@ -8611,18 +8169,13 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8632,7 +8185,6 @@ struct kobj_attribute {
     __slate_anon_2: __SlateRecord_kobject_h_146,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kset {
@@ -8641,7 +8193,6 @@ struct kset {
     kobj: kobject,
     uevent_ops: *const kset_uevent_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8654,12 +8205,9 @@ struct scatterlist {
     dma_flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct swap_info_struct {}
 
 // These macros should be used after a dma_map_sg call has been done
 // to get bus addresses of each of the SG entries and their lengths.
@@ -8674,27 +8222,20 @@ struct sg_table {
     orig_nents: u32,
 }
 
-
 // We overload the LSB of the page pointer to indicate whether it's
 // a valid sg entry, or whether it points to the start of a new scatterlist.
 // Those low bits are there for everyone! (thanks mason :-)
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8702,34 +8243,27 @@ struct pm_message {
     event: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8759,12 +8293,9 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8772,7 +8303,6 @@ struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8791,8 +8321,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits741U2,
     links_count: u32,
     request: u32,
@@ -8810,14 +8340,12 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits741U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_790 {
     i_nlink: u32,
     __i_nlink: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8826,7 +8354,6 @@ union __SlateRecord_fs_h_834 {
     i_rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_846 {
@@ -8834,12 +8361,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8847,7 +8371,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8858,12 +8381,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8876,7 +8396,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8905,7 +8424,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1267 {
@@ -8913,14 +8431,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8931,18 +8447,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8957,10 +8468,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8969,12 +8479,9 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8982,7 +8489,6 @@ struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8995,18 +8501,13 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9014,12 +8515,9 @@ struct compat_robust_list {
     next: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9028,7 +8526,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9052,7 +8549,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -9064,7 +8560,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -9074,7 +8569,6 @@ struct kernel_param_ops {
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kernfs_h_221 {
@@ -9082,7 +8576,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9096,12 +8589,9 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9109,7 +8599,6 @@ struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9121,14 +8610,12 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
     is_visible: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, i32) -> u16>,
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9137,13 +8624,11 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9151,7 +8636,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9162,7 +8646,6 @@ struct mod_arch_specific {
     its_pages: its_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct module_kobject {
@@ -9172,7 +8655,6 @@ struct module_kobject {
     mp: *mut module_param_attrs,
     kobj_completion: *mut completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9185,7 +8667,6 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 // Format: __mod_device_table__kmod_<modname>__<type>__<name>
 // Parts of the string `__kmod_` and `__` are used as delimiters when parsing
 // a symbol in file2alias.c
@@ -9197,7 +8678,6 @@ struct mod_tree_node {
     node: latch_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kobject_h_141 {
@@ -9205,14 +8685,12 @@ union __SlateRecord_kobject_h_141 {
     show_const: Option<unsafe extern "C" fn(*mut kobject, *const kobj_attribute, *mut u8) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_kobject_h_146 {
     store: Option<unsafe extern "C" fn(*mut kobject, *mut kobj_attribute, *const u8, u64) -> i64>,
     store_const: Option<unsafe extern "C" fn(*mut kobject, *const kobj_attribute, *const u8, u64) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9223,7 +8701,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9233,7 +8710,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9295,9 +8771,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9308,7 +8783,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -9318,12 +8792,9 @@ struct of_device_id {
     data: *const (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9350,12 +8821,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9363,11 +8831,10 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9376,7 +8843,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9387,14 +8853,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9405,7 +8869,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9450,7 +8913,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -9475,12 +8937,9 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits738U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9489,14 +8948,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9509,9 +8966,8 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 fn dev_get_drvdata(dev: *const device) -> *mut () {
-unsafe { (*dev).driver_data }
+    unsafe { (*dev).driver_data }
 }
 
 #[repr(C)]
@@ -9522,11 +8978,10 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 fn dev_set_drvdata(dev: *mut device, data: *mut ()) {
-unsafe {
-(*dev).driver_data = data;
-}
+    unsafe {
+        (*dev).driver_data = data;
+    }
 }
 
 #[repr(C)]
@@ -9542,14 +8997,12 @@ struct dma_fence {
     error: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dma_fence_cb {
     node: list_head,
     func: Option<unsafe extern "C" fn(*mut dma_fence, *mut dma_fence_cb)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9563,7 +9016,6 @@ struct dma_fence_ops {
     set_deadline: Option<unsafe extern "C" fn(*mut dma_fence, i64)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -9571,7 +9023,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9586,18 +9037,16 @@ struct pci_device_id {
     override_only: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tasklet_struct {
     next: *mut tasklet_struct,
     state: u64,
-    count: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
     use_callback: bool,
     __slate_anon_4: __SlateRecord_interrupt_h_697,
     data: u64,
 }
-
 
 // The PCI interface treats multi-function devices as independent
 // devices.  The slot/function address of each device is encoded
@@ -9620,7 +9069,6 @@ struct pci_slot {
     kobj: kobject,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pci_vpd {
@@ -9628,7 +9076,6 @@ struct pci_vpd {
     len: u32,
     cap: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9679,7 +9126,7 @@ struct pci_dev {
     driver_exclusive_resource: resource,
     __slate_bits_3: __slate_bits::__SlateBits480U3,
     dev_flags: u16,
-    enable_cnt: __SlateRecord_types_h_190,
+    enable_cnt: __SlateRecord_types_h_188,
     pcie_cap_lock: spinlock,
     saved_config_space: [u32; 16],
     saved_cap_space: hlist_head,
@@ -9704,7 +9151,6 @@ struct pci_dev {
     reset_methods: [u8; 8],
     wake: *mut gpio_desc,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9733,12 +9179,9 @@ struct pci_bus {
     __slate_bits_0: __slate_bits::__SlateBits456U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 // Error values that may be returned by PCI functions
 #[repr(C)]
@@ -9751,14 +9194,12 @@ struct pci_ops {
     write: Option<unsafe extern "C" fn(*mut pci_bus, u32, i32, i32, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pci_dynids {
     lock: spinlock,
     list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9771,7 +9212,6 @@ struct pci_error_handlers {
     resume: Option<unsafe extern "C" fn(*mut pci_dev)>,
     cor_error_detected: Option<unsafe extern "C" fn(*mut pci_dev)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9794,36 +9234,25 @@ struct pci_driver {
     driver_managed_dma: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 // PCI_DEVICE - macro used to describe a specific PCI device
 // @vend: the 16 bit PCI Vendor ID
@@ -9836,25 +9265,22 @@ struct trace_eval_map {
 // Allow MSI interrupts
 // Allow MSI-X interrupts
 fn pci_get_drvdata(pdev: *mut pci_dev) -> *mut () {
-dev_get_drvdata((unsafe { core::ptr::addr_of_mut!((*pdev).dev) }) as *const device)
+    dev_get_drvdata(unsafe { core::ptr::addr_of_mut!((*pdev).dev) as *const device })
 }
 
 fn pci_set_drvdata(pdev: *mut pci_dev, data: *mut ()) {
-dev_set_drvdata(unsafe { core::ptr::addr_of_mut!((*pdev).dev) }, data);
+    dev_set_drvdata(unsafe { core::ptr::addr_of_mut!((*pdev).dev) }, data);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9873,30 +9299,21 @@ struct dma_buf_ops {
     vunmap: Option<unsafe extern "C" fn(*mut dma_buf, *mut iosys_map)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9919,14 +9336,12 @@ struct dma_buf {
     cb_out: dma_buf_poll_cb_t,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dma_buf_attach_ops {
     allow_peer2peer: bool,
     invalidate_mappings: Option<unsafe extern "C" fn(*mut dma_buf_attachment)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9940,14 +9355,12 @@ struct dma_buf_attachment {
     r#priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dma_resv {
     lock: ww_mutex,
     fences: *mut dma_resv_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9956,18 +9369,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9987,7 +9395,6 @@ struct drm_mm_node {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_mm {
@@ -9999,7 +9406,6 @@ struct drm_mm {
     holes_addr: rb_root,
     scan_active: u64,
 }
-
 
 // drm_mm_nodes - list of nodes under the drm_mm range manager
 // @mm: the struct drm_mm range manager
@@ -10020,14 +9426,12 @@ struct drm_vma_offset_node {
     driver_private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dma_fence_h_71 {
     extern_lock: *mut spinlock,
     inline_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10037,7 +9441,6 @@ union __SlateRecord_dma_fence_h_92 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_vma_offset_manager {
@@ -10045,12 +9448,9 @@ struct drm_vma_offset_manager {
     vm_addr_space_mm: drm_mm,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_dir_entry {
-}
-
+struct proc_dir_entry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10072,14 +9472,12 @@ struct drm_gem_object_funcs {
     vm_ops: *const vm_operations_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_interrupt_h_697 {
     func: Option<unsafe extern "C" fn(u64)>,
     callback: Option<unsafe extern "C" fn(*mut tasklet_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10088,12 +9486,9 @@ struct drm_gem_lru {
     list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hotplug_slot {
-}
-
+struct hotplug_slot {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10115,30 +9510,21 @@ struct drm_gem_object {
     lru: *mut drm_gem_lru,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pcie_bwctrl_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pcie_bwctrl_data {
-}
-
+struct pcie_link_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pcie_link_state {
-}
-
+struct pci_sriov {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pci_sriov {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcec_ea {
-}
-
+struct rcec_ea {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10147,7 +9533,6 @@ struct ttm_lru_item {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_pci_h_547 {
@@ -10155,12 +9540,9 @@ union __SlateRecord_pci_h_547 {
     physfn: *mut pci_dev,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gpio_desc {
-}
-
+struct gpio_desc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10171,7 +9553,6 @@ struct ttm_resource_manager_func {
     compatible: Option<unsafe extern "C" fn(*mut ttm_resource_manager, *mut ttm_resource, *const ttm_place, u64) -> bool>,
     debug: Option<unsafe extern "C" fn(*mut ttm_resource_manager, *mut drm_printer)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10188,7 +9569,6 @@ struct ttm_resource_manager {
     cg: *mut dmem_cgroup_region,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ttm_bus_placement {
@@ -10197,7 +9577,6 @@ struct ttm_bus_placement {
     is_iomem: bool,
     caching: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10212,14 +9591,12 @@ struct ttm_resource {
     lru: ttm_lru_item,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ttm_lru_bulk_move_pos {
     first: *mut ttm_resource,
     last: *mut ttm_resource,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10229,7 +9606,6 @@ struct dma_buf_poll_cb_t {
     active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ttm_lru_bulk_move {
@@ -10237,12 +9613,9 @@ struct ttm_lru_bulk_move {
     cursor_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dma_resv_list {
-}
-
+struct dma_resv_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10254,7 +9627,6 @@ struct ttm_pool_type {
     pages: list_lru,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ttm_pool {
@@ -10263,7 +9635,6 @@ struct ttm_pool {
     alloc_flags: u32,
     caching: [__SlateRecord_ttm_pool_h_75; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10284,7 +9655,6 @@ struct ttm_device_funcs {
     release_notify: Option<unsafe extern "C" fn(*mut ttm_buffer_object)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ttm_device {
@@ -10300,7 +9670,6 @@ struct ttm_device {
     dev_mapping: *mut address_space,
     wq: *mut workqueue_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10321,14 +9690,12 @@ struct ttm_buffer_object {
     sg: *mut sg_table,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_drm_gem_h_406 {
     list: list_head,
     lock: mutex,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10340,7 +9707,6 @@ struct ttm_operation_ctx {
     resv: *mut dma_resv,
     bytes_moved: u64,
 }
-
 
 // Each region is a minimum of 16k, and there are at most 255 of them.
 // table size 2k - maximum due to use
@@ -10357,7 +9723,6 @@ struct drm_i915_gem_pread {
     data_ptr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_i915_gem_pwrite {
@@ -10367,7 +9732,6 @@ struct drm_i915_gem_pwrite {
     size: u64,
     data_ptr: u64,
 }
-
 
 // @{
 // Intel memory domains
@@ -10379,9 +9743,7 @@ struct drm_i915_gem_pwrite {
 // CPU cache
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ttm_place {
-}
-
+struct ttm_place {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10390,17 +9752,14 @@ struct i915_active_fence {
     cb: dma_fence_cb,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ttm_placement {
-}
-
+struct ttm_placement {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_active {
-    count: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
     mutex: mutex,
     tree_lock: spinlock,
     cache: *mut active_node,
@@ -10413,16 +9772,14 @@ struct i915_active {
     preallocated_barriers: llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_sw_fence {
     wait: wait_queue_head,
     r#fn: Option<unsafe extern "C" fn(*mut i915_sw_fence, u32) -> i32>,
-    pending: __SlateRecord_types_h_190,
+    pending: __SlateRecord_types_h_188,
     error: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10430,7 +9787,6 @@ struct i915_sw_dma_fence_cb {
     base: dma_fence_cb,
     fence: *mut i915_sw_fence,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10461,12 +9817,9 @@ struct perf_event_attr {
     config4: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dmem_cgroup_pool_state {
-}
-
+struct dmem_cgroup_pool_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10474,7 +9827,6 @@ union perf_mem_data_src {
     val: u64,
     __slate_anon_1: __SlateRecord_perf_event_h_1322,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10484,14 +9836,12 @@ struct perf_branch_entry {
     __slate_bits_0: __slate_bits::__SlateBits908U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union perf_sample_weight {
     full: u64,
     __slate_anon_1: __SlateRecord_perf_event_h_1512,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10507,12 +9857,9 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ttm_tt {
-}
-
+struct ttm_tt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10521,13 +9868,11 @@ struct ns_tree_root {
     ns_list_head: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ttm_pool_h_75 {
     orders: [ttm_pool_type; 11],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10536,18 +9881,16 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10560,7 +9903,6 @@ struct ns_common {
     __slate_anon_5: ns_tree,
     ns_rcu: callback_head,
 }
-
 
 // MFD_EXEC implied if unset
 #[repr(C)]
@@ -10585,26 +9927,21 @@ struct pid_namespace {
     work: work_struct,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct active_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct active_node {
+struct __SlateRecord_local_h_10 {
+    a: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_local_h_12 {
-    a: __SlateRecord_types_h_197,
+struct __SlateRecord_local64_h_24 {
+    a: __SlateRecord_local_h_10,
 }
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_local64_h_26 {
-    a: __SlateRecord_local_h_12,
-}
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10615,14 +9952,12 @@ struct arch_hw_breakpoint {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct perf_regs {
     abi: u64,
     regs: *mut pt_regs,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10710,7 +10045,6 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_file {
@@ -10728,7 +10062,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -10738,7 +10071,6 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_extent {
@@ -10747,13 +10079,11 @@ struct uid_gid_extent {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10762,14 +10092,12 @@ union __SlateRecord_perf_event_h_410 {
     sample_freq: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_perf_event_h_471 {
     wakeup_events: u32,
     wakeup_watermark: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10780,7 +10108,6 @@ union __SlateRecord_perf_event_h_477 {
     config1: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_perf_event_h_483 {
@@ -10790,7 +10117,6 @@ union __SlateRecord_perf_event_h_483 {
     config2: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_perf_event_h_530 {
@@ -10798,13 +10124,11 @@ union __SlateRecord_perf_event_h_530 {
     __slate_anon_1: __SlateRecord_perf_event_h_532,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_perf_event_h_532 {
     __slate_bits_0: __slate_bits::__SlateBits905U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10814,8 +10138,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -10831,26 +10155,23 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_perf_event_h_1322 {
     __slate_bits_0: __slate_bits::__SlateBits907U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10858,7 +10179,6 @@ struct kernel_stat {
     irqs_sum: u64,
     softirqs: [u32; 10],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10868,48 +10188,33 @@ struct __SlateRecord_perf_event_h_1512 {
     var3_w: u16,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10920,12 +10225,9 @@ struct cgroup_file {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -10933,12 +10235,9 @@ struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_pin {
-}
-
+struct fs_pin {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10952,7 +10251,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -10962,7 +10261,6 @@ struct cgroup_subsys_state {
     kill_finish_work: work_struct,
     rstat_flush_next: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10991,14 +10289,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11009,12 +10305,9 @@ struct css_rstat_cpu {
     owner: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ftrace_ops {
-}
-
+struct ftrace_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11025,7 +10318,6 @@ struct cgroup_rstat_base_cpu {
     subtree_bstat: cgroup_base_stat,
     last_subtree_bstat: cgroup_base_stat,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11039,14 +10331,12 @@ struct cgroup_freezer_state {
     frozen_nsec: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_user_namespace_h_26 {
     __slate_anon_0: __SlateRecord_user_namespace_h_27,
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11055,7 +10345,6 @@ struct __SlateRecord_user_namespace_h_27 {
     nr_extents: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_31 {
@@ -11063,12 +10352,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11114,7 +10400,6 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_root {
@@ -11123,13 +10408,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11156,7 +10440,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11194,7 +10477,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_namespace {
@@ -11203,7 +10485,6 @@ struct cgroup_namespace {
     ucounts: *mut ucounts,
     root_cset: *mut css_set,
 }
-
 
 // double word (64-bit)
 #[repr(C)]
@@ -11214,7 +10495,6 @@ struct bpf_insn {
     off: i16,
     imm: i32,
 }
-
 
 // 1 << 13
 // insn[0].src_reg:  BPF_PSEUDO_FUNC
@@ -11251,12 +10531,9 @@ union bpf_attr {
     prog_assoc_struct_ops: __SlateRecord_bpf_h_1947,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 // The description below is an attempt at providing documentation to eBPF
 // developers about the multiple available eBPF helper functions. It can be
@@ -15304,14 +14581,12 @@ struct bpf_link_info {
     __slate_anon_3: __SlateRecord_bpf_h_6842,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_func_info {
     insn_off: u32,
     type_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15322,7 +14597,6 @@ struct bpf_line_info {
     line_col: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sock_filter {
@@ -15332,7 +14606,6 @@ struct sock_filter {
     k: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct btf_type {
@@ -15341,14 +14614,12 @@ struct btf_type {
     __slate_anon_2: __SlateRecord_btf_h_64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_0: __SlateRecord_cgroup_defs_h_645,
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15357,12 +14628,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15371,7 +14639,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -15379,12 +14646,9 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
 // BTF_KIND_INT is followed by a u32 and the following
 // is the 32 bits arrangement:
@@ -15397,7 +14661,6 @@ struct btf_member {
     offset: u32,
 }
 
-
 // If the struct/union type info kind_flag is set, the
 // following two macros are used to access bitfield_size
 // and bit_offset from btf_member.offset.
@@ -15408,7 +14671,6 @@ struct fprop_local_percpu {
     period: u32,
     lock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15421,7 +14683,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -15439,7 +14701,6 @@ struct bdi_writeback {
     bw_dwork: delayed_work,
     bdi_node: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15464,7 +14725,6 @@ struct __SlateRecord_bpf_h_1528 {
     excl_prog_hash_size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1581 {
@@ -15474,14 +14734,12 @@ struct __SlateRecord_bpf_h_1581 {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1584 {
     value: u64,
     next_key: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15495,7 +14753,6 @@ struct __SlateRecord_bpf_h_1591 {
     elem_flags: u64,
     flags: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15533,14 +14790,12 @@ struct __SlateRecord_bpf_h_1608 {
     keyring_id: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1633 {
     attach_prog_fd: u32,
     attach_btf_obj_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15550,7 +14805,6 @@ struct __SlateRecord_bpf_h_1674 {
     file_flags: u32,
     path_fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15564,7 +14818,6 @@ struct __SlateRecord_bpf_h_1687 {
     expected_revision: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1688 {
@@ -15572,14 +14825,12 @@ union __SlateRecord_bpf_h_1688 {
     target_ifindex: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1696 {
     relative_fd: u32,
     relative_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15601,7 +14852,6 @@ struct __SlateRecord_bpf_h_1703 {
     batch_size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1727 {
@@ -15610,7 +14860,6 @@ struct __SlateRecord_bpf_h_1727 {
     open_flags: u32,
     fd_by_id_token_fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15622,7 +14871,6 @@ union __SlateRecord_bpf_h_1728 {
     link_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1740 {
@@ -15630,7 +14878,6 @@ struct __SlateRecord_bpf_h_1740 {
     info_len: u32,
     info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15648,7 +14895,6 @@ struct __SlateRecord_bpf_h_1746 {
     revision: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1747 {
@@ -15656,14 +14902,12 @@ union __SlateRecord_bpf_h_1747 {
     target_ifindex: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1755 {
     prog_cnt: u32,
     count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15673,7 +14917,6 @@ struct __SlateRecord_bpf_h_1769 {
     __slate_bits_0: __slate_bits::__SlateBits981U0,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15687,7 +14930,6 @@ struct __SlateRecord_bpf_h_1776 {
     btf_flags: u32,
     btf_token_fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15703,7 +14945,6 @@ struct __SlateRecord_bpf_h_1794 {
     probe_addr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1810 {
@@ -15714,7 +14955,6 @@ struct __SlateRecord_bpf_h_1810 {
     __slate_anon_4: __SlateRecord_bpf_h_1821,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1811 {
@@ -15722,14 +14962,12 @@ union __SlateRecord_bpf_h_1811 {
     map_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1815 {
     target_fd: u32,
     target_ifindex: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15747,7 +14985,6 @@ union __SlateRecord_bpf_h_1821 {
     tracing_multi: __SlateRecord_bpf_h_1887,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1823 {
@@ -15755,13 +14992,11 @@ struct __SlateRecord_bpf_h_1823 {
     iter_info_len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1827 {
     bpf_cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15773,14 +15008,12 @@ struct __SlateRecord_bpf_h_1834 {
     cookies: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1841 {
     target_btf_id: u32,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15791,7 +15024,6 @@ struct __SlateRecord_bpf_h_1850 {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1856 {
@@ -15799,14 +15031,12 @@ struct __SlateRecord_bpf_h_1856 {
     expected_revision: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1857 {
     relative_fd: u32,
     relative_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15821,14 +15051,12 @@ struct __SlateRecord_bpf_h_1863 {
     path_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1873 {
     __slate_anon_0: __SlateRecord_bpf_h_1874,
     expected_revision: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15837,14 +15065,12 @@ union __SlateRecord_bpf_h_1874 {
     relative_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1880 {
     __slate_anon_0: __SlateRecord_bpf_h_1881,
     expected_revision: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15853,7 +15079,6 @@ union __SlateRecord_bpf_h_1881 {
     relative_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1887 {
@@ -15861,7 +15086,6 @@ struct __SlateRecord_bpf_h_1887 {
     cookies: u64,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15872,14 +15096,12 @@ struct __SlateRecord_bpf_h_1895 {
     __slate_anon_3: __SlateRecord_bpf_h_1904,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1897 {
     new_prog_fd: u32,
     new_map_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15888,13 +15110,11 @@ union __SlateRecord_bpf_h_1904 {
     old_map_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1916 {
     link_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15902,14 +15122,12 @@ struct __SlateRecord_bpf_h_1920 {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1924 {
     link_fd: u32,
     flags: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15919,14 +15137,12 @@ struct __SlateRecord_bpf_h_1929 {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1935 {
     flags: u32,
     bpffs_fd: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15937,7 +15153,6 @@ struct __SlateRecord_bpf_h_1940 {
     prog_fd: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1947 {
@@ -15945,7 +15160,6 @@ struct __SlateRecord_bpf_h_1947 {
     prog_fd: u32,
     flags: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15960,7 +15174,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -15970,7 +15184,6 @@ struct backing_dev_info {
     owner: *mut device,
     debug_dir: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -15992,7 +15205,6 @@ union __SlateRecord_bpf_h_6842 {
     sockmap: __SlateRecord_bpf_h_6967,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6843 {
@@ -16001,7 +15213,6 @@ struct __SlateRecord_bpf_h_6843 {
     __slate_bits_0: __slate_bits::__SlateBits1014U0,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16013,14 +15224,12 @@ struct __SlateRecord_bpf_h_6849 {
     cookie: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6856 {
     cgroup_id: u64,
     attach_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16031,20 +15240,17 @@ struct __SlateRecord_bpf_h_6860 {
     __slate_anon_3: __SlateRecord_bpf_h_6873,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_6868 {
     map: __SlateRecord_bpf_h_6869,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6869 {
     map_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16053,14 +15259,12 @@ union __SlateRecord_bpf_h_6873 {
     task: __SlateRecord_bpf_h_6878,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6874 {
     cgroup_id: u64,
     order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16069,7 +15273,6 @@ struct __SlateRecord_bpf_h_6878 {
     pid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6884 {
@@ -16077,20 +15280,17 @@ struct __SlateRecord_bpf_h_6884 {
     attach_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6888 {
     ifindex: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6891 {
     map_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16101,7 +15301,6 @@ struct __SlateRecord_bpf_h_6894 {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6900 {
@@ -16111,7 +15310,6 @@ struct __SlateRecord_bpf_h_6900 {
     missed: u64,
     cookies: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16126,7 +15324,6 @@ struct __SlateRecord_bpf_h_6907 {
     pid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6917 {
@@ -16139,7 +15336,6 @@ struct __SlateRecord_bpf_h_6917 {
     cookies: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6926 {
@@ -16147,7 +15343,6 @@ struct __SlateRecord_bpf_h_6926 {
     __slate_bits_0: __slate_bits::__SlateBits1030U0,
     __slate_anon_2: __SlateRecord_bpf_h_6929,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16158,7 +15353,6 @@ union __SlateRecord_bpf_h_6929 {
     event: __SlateRecord_bpf_h_6951,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6930 {
@@ -16168,7 +15362,6 @@ struct __SlateRecord_bpf_h_6930 {
     cookie: u64,
     ref_ctr_offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16181,7 +15374,6 @@ struct __SlateRecord_bpf_h_6937 {
     cookie: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6945 {
@@ -16190,7 +15382,6 @@ struct __SlateRecord_bpf_h_6945 {
     __slate_bits_0: __slate_bits::__SlateBits1034U0,
     cookie: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16201,14 +15392,12 @@ struct __SlateRecord_bpf_h_6951 {
     cookie: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6959 {
     ifindex: u32,
     attach_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16217,14 +15406,12 @@ struct __SlateRecord_bpf_h_6963 {
     attach_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_6967 {
     map_id: u32,
     attach_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16233,7 +15420,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16244,10 +15430,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -16255,14 +15441,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16272,7 +15457,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16288,14 +15472,12 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_btf_h_64 {
     size: u32,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16308,12 +15490,9 @@ struct xattr_handler {
     set: Option<unsafe extern "C" fn(*const xattr_handler, *mut mnt_idmap, *mut dentry, *mut inode, *const u8, *const (), u64, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct btf {
-}
-
+struct btf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16323,7 +15502,6 @@ struct bpf_iter_seq_info {
     fini_seq_private: Option<unsafe extern "C" fn(*mut ())>,
     seq_priv_size: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16375,12 +15553,9 @@ struct bpf_map_ops {
     iter_seq_info: *const bpf_iter_seq_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_verifier_log {
-}
-
+struct bpf_verifier_log {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16391,30 +15566,21 @@ struct btf_field_kptr {
     btf_id: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_verifier_env {
-}
-
+struct bpf_verifier_env {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16425,7 +15591,6 @@ struct btf_field_graph_root {
     value_rec: *mut btf_record,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct btf_field {
@@ -16435,30 +15600,21 @@ struct btf_field {
     __slate_anon_3: __SlateRecord_bpf_h_256,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_arena {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_arena {
-}
-
+struct bpf_iter_aux_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_iter_aux_info {
-}
-
+struct bpf_local_storage_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_local_storage_map {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct bpf_func_state {
-}
-
+struct bpf_func_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16474,7 +15630,6 @@ struct btf_record {
     fields: [btf_field; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_map_owner {
@@ -16486,7 +15641,6 @@ struct bpf_map_owner {
     attach_func_proto: *const btf_type,
     expected_attach_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16510,22 +15664,21 @@ struct bpf_map {
     btf: *mut btf,
     name: [u8; 16],
     freeze_mutex: mutex,
-    refcnt: __SlateRecord_types_h_197,
-    usercnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
+    usercnt: __SlateRecord_types_h_195,
     __slate_anon_21: __SlateRecord_bpf_h_329,
-    writecnt: __SlateRecord_types_h_197,
+    writecnt: __SlateRecord_types_h_195,
     owner_lock: spinlock,
     owner: *mut bpf_map_owner,
     bypass_spec_v1: bool,
     frozen: bool,
     free_after_mult_rcu_gp: bool,
     free_after_rcu_gp: bool,
-    sleepable_refcnt: __SlateRecord_types_h_197,
+    sleepable_refcnt: __SlateRecord_types_h_195,
     elem_count: *mut i64,
     cookie: u64,
     excl_prog_sha: *mut u8,
 }
-
 
 // bpf_type_flag contains a set of flags that are applicable to the values of
 // arg_type, ret_type and reg_type. For example, a pointer value may be null,
@@ -16558,7 +15711,6 @@ struct bpf_func_proto {
     allowed: Option<unsafe extern "C" fn(*const bpf_prog) -> bool>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_insn_access_aux {
@@ -16569,13 +15721,11 @@ struct bpf_insn_access_aux {
     is_retval: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_prog_ops {
     test_run: Option<unsafe extern "C" fn(*mut bpf_prog, *const bpf_attr, *mut bpf_attr) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16583,7 +15733,6 @@ union __SlateRecord_bpf_h_256 {
     kptr: btf_field_kptr,
     graph_root: btf_field_graph_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16597,7 +15746,6 @@ struct bpf_verifier_ops {
     btf_struct_access: Option<unsafe extern "C" fn(*mut bpf_verifier_log, *const bpf_reg_state, i32, i32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_329 {
@@ -16605,12 +15753,9 @@ union __SlateRecord_bpf_h_329 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_offload_dev {
-}
-
+struct bpf_offload_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16626,14 +15771,12 @@ struct bpf_prog_offload {
     jited_len: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_996 {
     __slate_anon_0: __SlateRecord_bpf_h_997,
     arg_type: [u32; 12],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16645,7 +15788,6 @@ struct __SlateRecord_bpf_h_997 {
     arg5_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1006 {
@@ -16654,7 +15796,6 @@ union __SlateRecord_bpf_h_1006 {
     __slate_anon_2: __SlateRecord_bpf_h_1015,
     arg_size: [u64; 12],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16666,7 +15807,6 @@ struct __SlateRecord_bpf_h_1007 {
     arg5_btf_id: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1015 {
@@ -16676,7 +15816,6 @@ struct __SlateRecord_bpf_h_1015 {
     arg4_size: u64,
     arg5_size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16688,14 +15827,12 @@ struct btf_func_model {
     arg_flags: [u8; 12],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1109 {
     ctx_field_size: i32,
     __slate_anon_1: __SlateRecord_bpf_h_1111,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16704,7 +15841,6 @@ struct __SlateRecord_bpf_h_1111 {
     btf_id: u32,
     ref_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16719,12 +15855,9 @@ struct bpf_ksym {
     fp_end: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_reg_state {
-}
-
+struct bpf_reg_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16733,7 +15866,6 @@ struct bpf_tramp_skip {
     nop: *mut (),
     target: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16749,7 +15881,6 @@ struct bpf_tramp_image {
     skips: *mut bpf_tramp_skip,
     __slate_anon_9: __SlateRecord_bpf_h_1393,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16770,7 +15901,6 @@ struct bpf_trampoline {
     multi_attach: __SlateRecord_bpf_h_1442,
 }
 
-
 // Fits in 2048B
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16780,7 +15910,6 @@ struct bpf_func_info_aux {
     called: [bool; 2],
     verified: [bool; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16796,7 +15925,6 @@ struct bpf_jit_poke_descriptor {
     insn_idx: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_ctx_arg_aux {
@@ -16808,7 +15936,6 @@ struct bpf_ctx_arg_aux {
     refcounted: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct btf_mod_pair {
@@ -16816,14 +15943,12 @@ struct btf_mod_pair {
     module: *mut module,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1393 {
     rcu: callback_head,
     work: work_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16833,7 +15958,6 @@ struct __SlateRecord_bpf_h_1423 {
     ftrace_managed: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1442 {
@@ -16841,22 +15965,20 @@ struct __SlateRecord_bpf_h_1442 {
     old_flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_stream {
-    capacity: __SlateRecord_types_h_190,
+    capacity: __SlateRecord_types_h_188,
     log: llist_head,
     lock: mutex,
     backlog_head: *mut llist_node,
     backlog_tail: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_prog_aux {
-    refcnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
     used_map_cnt: u32,
     used_btf_cnt: u32,
     max_ctx_offset: u32,
@@ -16947,13 +16069,11 @@ struct bpf_prog_aux {
     st_ops_assoc: *mut bpf_map,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1705 {
     tail_call: __SlateRecord_bpf_h_1706,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16961,7 +16081,6 @@ struct __SlateRecord_bpf_h_1706 {
     map: *mut bpf_map,
     key: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -16981,11 +16100,10 @@ struct bpf_prog {
     __slate_anon_28: __SlateRecord_bpf_h_1937,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_link {
-    refcnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
     id: u32,
     r#type: u32,
     ops: *const bpf_link_ops,
@@ -16996,12 +16114,9 @@ struct bpf_link {
     sleepable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_kfunc_desc_tab {
-}
-
+struct bpf_kfunc_desc_tab {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17017,7 +16132,6 @@ struct bpf_link_ops {
     poll: Option<unsafe extern "C" fn(*mut file, *mut poll_table_struct) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1821_2 {
@@ -17026,18 +16140,15 @@ struct __SlateRecord_bpf_h_1821_2 {
     verdict: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_kfunc_btf_tab {
-}
-
+struct bpf_kfunc_btf_tab {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bpf_token {
     work: work_struct,
-    refcnt: __SlateRecord_types_h_197,
+    refcnt: __SlateRecord_types_h_195,
     userns: *mut user_namespace,
     allowed_cmds: u64,
     allowed_maps: u64,
@@ -17046,14 +16157,12 @@ struct bpf_token {
     security: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1892 {
     work: work_struct,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17062,18 +16171,13 @@ union __SlateRecord_bpf_h_1926 {
     tag: [u8; 8],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_prog_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_prog_stats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sock_fprog_kern {
-}
-
+struct sock_fprog_kern {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17082,7 +16186,6 @@ union __SlateRecord_bpf_h_1937 {
     __slate_anon_1: __SlateRecord_bpf_h_1939,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_bpf_h_1938 {
@@ -17090,12 +16193,9 @@ struct __SlateRecord_bpf_h_1938 {
     insns: [sock_filter; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1938_2 {
-}
-
+struct __SlateRecord_bpf_h_1938_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17104,12 +16204,9 @@ struct __SlateRecord_bpf_h_1939 {
     insnsi: [bpf_insn; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_bpf_h_1939_2 {
-}
-
+struct __SlateRecord_bpf_h_1939_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17128,7 +16225,6 @@ struct bpf_struct_ops {
     func_models: [btf_func_model; 64],
 }
 
-
 // Per-cpu temp buffers used by printf-like helpers to store the bprintf binary
 // arguments representation.
 #[repr(C)]
@@ -17138,14 +16234,12 @@ struct perf_callchain_entry {
     ip: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_bpf_h_1964 {
     rcu: callback_head,
     work: work_struct,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -17156,7 +16250,6 @@ struct perf_raw_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct perf_raw_record {
@@ -17164,14 +16257,12 @@ struct perf_raw_record {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_perf_event_h_76 {
     next: *mut perf_raw_frag,
     pad: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17181,7 +16272,6 @@ struct perf_branch_stack {
     entries: [perf_branch_entry; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hw_perf_event_extra {
@@ -17190,7 +16280,6 @@ struct hw_perf_event_extra {
     alloc: i32,
     idx: i32,
 }
-
 
 // hw_perf_event::flag values
 //
@@ -17204,7 +16293,7 @@ struct hw_perf_event {
     addr_filters: *mut (),
     addr_filters_gen: u64,
     state: i32,
-    prev_count: __SlateRecord_local64_h_26,
+    prev_count: __SlateRecord_local64_h_24,
     sample_period: u64,
     __slate_anon_7: __SlateRecord_perf_event_h_244,
     interrupts_seq: u64,
@@ -17212,7 +16301,6 @@ struct hw_perf_event {
     freq_time_stamp: u64,
     freq_count_stamp: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17230,7 +16318,7 @@ struct pmu {
     capabilities: i32,
     scope: u32,
     cpu_pmu_context: *mut *mut perf_cpu_pmu_context,
-    exclusive_cnt: __SlateRecord_types_h_190,
+    exclusive_cnt: __SlateRecord_types_h_188,
     task_ctx_nr: i32,
     hrtimer_interval_ms: i32,
     nr_addr_filters: u32,
@@ -17260,7 +16348,6 @@ struct pmu {
     check_period: Option<unsafe extern "C" fn(*mut perf_event, u64) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_perf_event_h_149 {
@@ -17272,7 +16359,6 @@ union __SlateRecord_perf_event_h_149 {
     __slate_anon_5: __SlateRecord_perf_event_h_186,
     __slate_anon_6: __SlateRecord_perf_event_h_196,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17291,7 +16377,6 @@ struct __SlateRecord_perf_event_h_150 {
     branch_reg: hw_perf_event_extra,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_perf_event_h_165 {
@@ -17299,20 +16384,17 @@ struct __SlateRecord_perf_event_h_165 {
     aux_paused: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_perf_event_h_174 {
     hrtimer: hrtimer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_perf_event_h_177 {
     tp_list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17321,14 +16403,12 @@ struct __SlateRecord_perf_event_h_181 {
     ptsc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_perf_event_h_186 {
     info: arch_hw_breakpoint,
     bp_list: rhlist_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17340,7 +16420,6 @@ struct __SlateRecord_perf_event_h_196 {
     conf1: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_perf_event_h_244 {
@@ -17348,14 +16427,12 @@ union __SlateRecord_perf_event_h_244 {
     __slate_anon_1: __SlateRecord_perf_event_h_259,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_perf_event_h_245 {
     last_period: u64,
-    period_left: __SlateRecord_local64_h_26,
+    period_left: __SlateRecord_local64_h_24,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17363,7 +16440,6 @@ struct __SlateRecord_perf_event_h_259 {
     saved_metric: u64,
     saved_slots: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17373,14 +16449,12 @@ struct perf_addr_filters_head {
     nr_file_filters: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct perf_addr_filter_range {
     start: u64,
     size: u64,
 }
-
 
 // Event capabilities. For event_caps and groups caps.
 //
@@ -17412,8 +16486,8 @@ struct perf_event {
     pmu_private: *mut (),
     state: i32,
     attach_state: u32,
-    count: __SlateRecord_local64_h_26,
-    child_count: __SlateRecord_types_h_197,
+    count: __SlateRecord_local64_h_24,
+    child_count: __SlateRecord_types_h_195,
     total_time_enabled: u64,
     total_time_running: u64,
     tstamp: u64,
@@ -17424,9 +16498,9 @@ struct perf_event {
     hw: hw_perf_event,
     ctx: *mut perf_event_context,
     pmu_ctx: *mut perf_event_pmu_context,
-    refcount: __SlateRecord_types_h_197,
-    child_total_time_enabled: __SlateRecord_types_h_197,
-    child_total_time_running: __SlateRecord_types_h_197,
+    refcount: __SlateRecord_types_h_195,
+    child_total_time_enabled: __SlateRecord_types_h_195,
+    child_total_time_running: __SlateRecord_types_h_195,
     child_mutex: mutex,
     child_list: list_head,
     parent: *mut perf_event,
@@ -17450,7 +16524,7 @@ struct perf_event {
     pending_disable_irq: irq_work,
     pending_task: callback_head,
     pending_work: u32,
-    event_limit: __SlateRecord_types_h_190,
+    event_limit: __SlateRecord_types_h_188,
     addr_filters: perf_addr_filters_head,
     addr_filter_ranges: *mut perf_addr_filter_range,
     addr_filters_gen: u64,
@@ -17459,7 +16533,7 @@ struct perf_event {
     callback_head: callback_head,
     ns: *mut pid_namespace,
     id: u64,
-    lost_samples: __SlateRecord_types_h_197,
+    lost_samples: __SlateRecord_types_h_195,
     clock: Option<unsafe extern "C" fn() -> u64>,
     overflow_handler: Option<unsafe extern "C" fn(*mut perf_event, *mut perf_sample_data, *mut pt_regs)>,
     overflow_handler_context: *mut (),
@@ -17474,7 +16548,6 @@ struct perf_event {
     orig_type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct perf_event_pmu_context {
@@ -17487,11 +16560,10 @@ struct perf_event_pmu_context {
     nr_events: u32,
     nr_cgroups: u32,
     nr_freq: u32,
-    refcount: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_188,
     callback_head: callback_head,
     rotate_necessary: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17500,7 +16572,6 @@ struct perf_event_groups {
     index: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct perf_time_ctx {
@@ -17508,7 +16579,6 @@ struct perf_time_ctx {
     stamp: u64,
     offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17535,21 +16605,16 @@ struct perf_event_context {
     pin_count: i32,
     nr_cgroups: i32,
     callback_head: callback_head,
-    nr_no_switch_fast: __SlateRecord_local_h_12,
+    nr_no_switch_fast: __SlateRecord_local_h_10,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_buffer {
-}
-
+struct perf_buffer {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct event_filter {
-}
-
+struct event_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17560,7 +16625,6 @@ struct perf_ctx_data {
     ctx_cache: *mut kmem_cache,
     data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17578,7 +16642,6 @@ struct perf_cpu_pmu_context {
     hrtimer_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_perf_event_h_1156 {
@@ -17587,13 +16650,11 @@ union __SlateRecord_perf_event_h_1156 {
     __slate_anon_2: __SlateRecord_perf_event_h_1159,
 }
 
-
 #[repr(C, align(8))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_perf_event_h_1159 {
     __slate_bits_0: __slate_bits::__SlateBits1163U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17601,7 +16662,6 @@ union __SlateRecord_perf_event_h_1163 {
     addr: *mut (),
     head: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17615,7 +16675,6 @@ struct perf_output_handle {
     page: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_perf_event_h_1315 {
@@ -17623,14 +16682,12 @@ struct __SlateRecord_perf_event_h_1315 {
     tid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_perf_event_h_1321 {
     cpu: u32,
     reserved: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17640,14 +16697,12 @@ struct perf_cgroup_info {
     active: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct perf_cgroup {
     css: cgroup_subsys_state,
     info: *mut perf_cgroup_info,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -17680,7 +16735,6 @@ struct perf_sample_data {
     aux_size: u64,
 }
 
-
 // How many different events we track in the global PMU mask.
 //
 // It is also used to know to needed number of event reference counters.
@@ -17689,7 +16743,6 @@ struct perf_sample_data {
 struct i915_pmu_sample {
     cur: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17712,14 +16765,12 @@ struct i915_pmu {
     pmu_attr: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_sseu_h_73 {
     hsw: [[u16; 8]; 3],
     xehp: [u16; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17729,19 +16780,16 @@ struct i915_priolist {
     priority: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i915_syncmap {
-}
-
+struct i915_syncmap {}
 
 fn i915_live_selftests(pdev: *mut pci_dev) -> i32 {
-0
+    0
 }
 
 fn i915_perf_selftests(pdev: *mut pci_dev) -> i32 {
-0
+    0
 }
 
 // Maximum number of subslices that can exist within a HSW-style slice.  This
@@ -17749,19 +16797,18 @@ fn i915_perf_selftests(pdev: *mut pci_dev) -> i32 {
 // I915_MAX_SS_FUSE_BITS value below).
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_intel_sseu_h_64 {
+union __SlateRecord_intel_sseu_h_59 {
     hsw: [u8; 3],
     xehp: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sseu_dev_info {
     slice_mask: u8,
-    subslice_mask: __SlateRecord_intel_sseu_h_64,
-    geometry_subslice_mask: __SlateRecord_intel_sseu_h_64,
-    compute_subslice_mask: __SlateRecord_intel_sseu_h_64,
+    subslice_mask: __SlateRecord_intel_sseu_h_59,
+    geometry_subslice_mask: __SlateRecord_intel_sseu_h_59,
+    compute_subslice_mask: __SlateRecord_intel_sseu_h_59,
     eu_mask: __SlateRecord_intel_sseu_h_73,
     eu_total: u16,
     eu_per_subslice: u8,
@@ -17773,7 +16820,6 @@ struct sseu_dev_info {
     max_eus_per_subslice: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_sseu {
@@ -17783,15 +16829,14 @@ struct intel_sseu {
     max_eus_per_subslice: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_timeline {
     fence_context: u64,
     seqno: u32,
     mutex: mutex,
-    pin_count: __SlateRecord_types_h_190,
-    active_count: __SlateRecord_types_h_190,
+    pin_count: __SlateRecord_types_h_188,
+    active_count: __SlateRecord_types_h_188,
     hwsp_map: *mut (),
     hwsp_seqno: *const u32,
     hwsp_ggtt: *mut i915_vma,
@@ -17809,7 +16854,6 @@ struct intel_timeline {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_uncore_mmio_debug {
@@ -17819,12 +16863,9 @@ struct intel_uncore_mmio_debug {
     suspend_count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i915_mmio_range {
-}
-
+struct i915_mmio_range {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17839,12 +16880,9 @@ struct intel_uncore_forcewake_domain {
     reg_ack: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ref_tracker {
-}
-
+struct ref_tracker {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17852,21 +16890,19 @@ struct intel_uncore_fw_get {
     force_wake_get: Option<unsafe extern "C" fn(*mut intel_uncore, u32)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_uncore_funcs {
-    read_fw_domains: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_14) -> u32>,
-    write_fw_domains: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_14) -> u32>,
-    mmio_readb: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_14, bool) -> u8>,
-    mmio_readw: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_14, bool) -> u16>,
-    mmio_readl: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_14, bool) -> u32>,
-    mmio_readq: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_14, bool) -> u64>,
-    mmio_writeb: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_14, u8, bool)>,
-    mmio_writew: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_14, u16, bool)>,
-    mmio_writel: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_14, u32, bool)>,
+    read_fw_domains: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_12) -> u32>,
+    write_fw_domains: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_12) -> u32>,
+    mmio_readb: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_12, bool) -> u8>,
+    mmio_readw: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_12, bool) -> u16>,
+    mmio_readl: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_12, bool) -> u32>,
+    mmio_readq: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_12, bool) -> u64>,
+    mmio_writeb: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_12, u8, bool)>,
+    mmio_writew: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_12, u16, bool)>,
+    mmio_writel: Option<unsafe extern "C" fn(*mut intel_uncore, __SlateRecord_i915_reg_defs_h_12, u32, bool)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17875,7 +16911,6 @@ struct intel_forcewake_range {
     end: u32,
     domains: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17903,7 +16938,6 @@ struct intel_uncore {
     user_forcewake_count: u32,
     debug: *mut intel_uncore_mmio_debug,
 }
-
 
 // register access functions
 // These are untraced mmio-accessors that are only valid to be used inside
@@ -17934,10 +16968,9 @@ struct intel_uncore {
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_workarounds_types_h_16 {
-    reg: __SlateRecord_i915_reg_defs_h_14,
-    mcr_reg: __SlateRecord_i915_reg_defs_h_20,
+    reg: __SlateRecord_i915_reg_defs_h_12,
+    mcr_reg: __SlateRecord_i915_reg_defs_h_18,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17946,24 +16979,20 @@ struct intel_wakeref_ops {
     put: Option<unsafe extern "C" fn(*mut intel_wakeref) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_i915_reg_table {
-}
-
+struct drm_i915_reg_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_wakeref {
-    count: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
     mutex: mutex,
     wakeref: *mut ref_tracker,
     i915: *mut drm_i915_private,
     ops: *const intel_wakeref_ops,
     work: delayed_work,
 }
-
 
 // flags for __intel_wakeref_put() and __intel_wakeref_put_last
 #[repr(C)]
@@ -17976,7 +17005,6 @@ struct intel_wakeref_auto {
     count: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_wa {
@@ -17986,7 +17014,6 @@ struct i915_wa {
     read: u32,
     __slate_bits_0: __slate_bits::__SlateBits1195U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -17999,18 +17026,13 @@ struct i915_wa_list {
     wa_count: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct intel_ring {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_ring {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct intel_breadcrumbs {
-}
-
+struct intel_breadcrumbs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18019,7 +17041,6 @@ struct intel_hw_status_page {
     vma: *mut i915_vma,
     addr: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18032,7 +17053,6 @@ struct intel_instdone {
     geom_svg: [[u32; 8]; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_ctx_workarounds {
@@ -18041,13 +17061,11 @@ struct i915_ctx_workarounds {
     vma: *mut i915_vma,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ewma__engine_latency {
     internal: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18072,14 +17090,12 @@ struct intel_engine_execlists {
     csb_head: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_wa_ctx_bb {
     offset: u32,
     size: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18089,7 +17105,6 @@ struct intel_engine_execlists_stats {
     total: i64,
     start: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18101,14 +17116,12 @@ struct intel_engine_guc_stats {
     total: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union intel_engine_tlb_inv_reg {
-    reg: __SlateRecord_i915_reg_defs_h_14,
-    mcr_reg: __SlateRecord_i915_reg_defs_h_20,
+    reg: __SlateRecord_i915_reg_defs_h_12,
+    mcr_reg: __SlateRecord_i915_reg_defs_h_18,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18118,7 +17131,6 @@ struct intel_engine_tlb_inv {
     request: u32,
     done: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18209,14 +17221,12 @@ struct intel_engine_cs {
     oa_group: *mut i915_perf_group,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct slpc_task_state_data {
     __slate_anon_0: __SlateRecord_guc_actions_slpc_abi_h_152,
     __slate_anon_1: __SlateRecord_guc_actions_slpc_abi_h_165,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18226,7 +17236,6 @@ union __SlateRecord_intel_engine_types_h_414 {
     uabi_node: rb_node,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct slpc_shared_data_header {
@@ -18234,7 +17243,6 @@ struct slpc_shared_data_header {
     global_state: u32,
     display_data_addr: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18244,14 +17252,12 @@ struct __SlateRecord_intel_engine_types_h_445 {
     blocked: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_engine_types_h_459 {
     ring: *mut intel_ring,
     timeline: *mut intel_timeline,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18260,7 +17266,6 @@ struct intel_engine_pmu {
     enable_count: [u32; 3],
     sample: [i915_pmu_sample; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18271,14 +17276,12 @@ struct __SlateRecord_intel_engine_types_h_513 {
     finish: Option<unsafe extern "C" fn(*mut intel_engine_cs)>,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct slpc_override_params {
     bits: [u32; 8],
     values: [u32; 256],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18287,14 +17290,12 @@ struct __SlateRecord_intel_engine_types_h_621 {
     rps: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_engine_types_h_622 {
     execlists: intel_engine_execlists_stats,
     guc: intel_engine_guc_stats,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18305,7 +17306,6 @@ struct __SlateRecord_intel_engine_types_h_633 {
     stop_timeout_ms: u64,
     timeslice_duration_ms: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18321,7 +17321,6 @@ struct slpc_shared_data {
     reserved_mode_definition: [u8; 4096],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_guc_actions_slpc_abi_h_152 {
@@ -18329,13 +17328,11 @@ union __SlateRecord_guc_actions_slpc_abi_h_152 {
     __slate_anon_1: __SlateRecord_guc_actions_slpc_abi_h_154,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_guc_actions_slpc_abi_h_154 {
     status: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18344,13 +17341,11 @@ union __SlateRecord_guc_actions_slpc_abi_h_165 {
     __slate_anon_1: __SlateRecord_guc_actions_slpc_abi_h_167,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_guc_actions_slpc_abi_h_167 {
     freq: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -18360,7 +17355,6 @@ struct guc_ct_buffer_desc {
     status: u32,
     reserved: [u32; 13],
 }
-
 
 // Can't dynamically allocate memory for the scheduling policy KLV because
 // it will be sent from within the reset path. Need a fixed size lump on
@@ -18380,13 +17374,11 @@ struct guc_mmio_reg {
     mask: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ewma_runtime {
     internal: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18410,7 +17402,6 @@ struct intel_context_ops {
     create_parallel: Option<unsafe extern "C" fn(*mut *mut intel_engine_cs, u32, u32) -> *mut intel_context>,
     get_sibling: Option<unsafe extern "C" fn(*mut intel_engine_cs, u32) -> *mut intel_engine_cs>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18436,7 +17427,7 @@ struct intel_context {
     tag: u32,
     stats: intel_context_stats,
     active_count: u32,
-    pin_count: __SlateRecord_types_h_190,
+    pin_count: __SlateRecord_types_h_188,
     pin_mutex: mutex,
     active: i915_active,
     ops: *const intel_context_ops,
@@ -18449,13 +17440,11 @@ struct intel_context {
     parallel: __SlateRecord_intel_context_types_h_252,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_sched_attr {
     priority: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18463,7 +17452,6 @@ union __SlateRecord_intel_context_types_h_84 {
     r#ref: kref,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18476,13 +17464,11 @@ struct i915_sched_node {
     semaphores: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_context_types_h_137 {
     timeout_us: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18491,14 +17477,12 @@ union __SlateRecord_intel_context_types_h_142 {
     desc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_context_types_h_143 {
     lrca: u32,
     ccid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18507,7 +17491,6 @@ struct intel_context_stats {
     runtime: __SlateRecord_intel_context_types_h_156,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_context_types_h_156 {
@@ -18515,7 +17498,6 @@ struct __SlateRecord_intel_context_types_h_156 {
     total: u64,
     last: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18530,15 +17512,13 @@ struct __SlateRecord_intel_context_types_h_191 {
     sched_disable_delay_work: delayed_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_context_types_h_225 {
     id: u16,
-    r#ref: __SlateRecord_types_h_190,
+    r#ref: __SlateRecord_types_h_188,
     link: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18553,14 +17533,12 @@ struct __SlateRecord_intel_context_types_h_252 {
     guc: __SlateRecord_intel_context_types_h_289,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_context_types_h_253 {
     child_list: list_head,
     child_link: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18573,7 +17551,6 @@ struct __SlateRecord_intel_context_types_h_289 {
     parent_page: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_dependency {
@@ -18584,7 +17561,6 @@ struct i915_dependency {
     dfs_link: list_head,
     flags: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18607,7 +17583,6 @@ struct i915_sched_engine {
     schedule: Option<unsafe extern "C" fn(*mut i915_request, *const i915_sched_attr)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_gem_engines {
@@ -18617,7 +17592,6 @@ struct i915_gem_engines {
     num_engines: u32,
     engines: [*mut intel_context; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18641,8 +17615,8 @@ struct i915_gem_context {
     pxp_wakeref: *mut ref_tracker,
     mutex: mutex,
     sched: i915_sched_attr,
-    guilty_count: __SlateRecord_types_h_190,
-    active_count: __SlateRecord_types_h_190,
+    guilty_count: __SlateRecord_types_h_188,
+    active_count: __SlateRecord_types_h_188,
     hang_timestamp: [u64; 2],
     remap_slice: u8,
     handles_vma: xarray,
@@ -18651,7 +17625,6 @@ struct i915_gem_context {
     stale: __SlateRecord_i915_gem_context_types_h_414,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i915_gem_context_types_h_36 {
@@ -18659,12 +17632,9 @@ union __SlateRecord_i915_gem_context_types_h_36 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_syncobj {
-}
-
+struct drm_syncobj {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18672,14 +17642,12 @@ struct i915_refct_sgt_ops {
     release: Option<unsafe extern "C" fn(*mut kref)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_i915_gem_context_types_h_414 {
     lock: spinlock,
     engines: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18690,11 +17658,10 @@ struct i915_refct_sgt {
     ops: *const i915_refct_sgt_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_runtime_pm {
-    wakeref_count: __SlateRecord_types_h_190,
+    wakeref_count: __SlateRecord_types_h_188,
     kdev: *mut device,
     available: bool,
     no_wakeref_tracking: bool,
@@ -18703,14 +17670,12 @@ struct intel_runtime_pm {
     userfault_wakeref: intel_wakeref_auto,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_page_sizes {
     phys: u32,
     sg: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18720,7 +17685,6 @@ struct i915_vma_bindinfo {
     pages_rsgt: *mut i915_refct_sgt,
     __slate_bits_0: __slate_bits::__SlateBits1265U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18748,14 +17712,12 @@ struct i915_vma_resource {
     tlb: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_capture_list {
     vma_res: *mut i915_vma_resource,
     next: *mut i915_capture_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18796,7 +17758,6 @@ struct i915_request {
     hucq: wait_queue_entry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_i915_gem_object_ops {
@@ -18818,7 +17779,6 @@ struct drm_i915_gem_object_ops {
     name: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i915_request_h_245 {
@@ -18827,7 +17787,6 @@ union __SlateRecord_i915_request_h_245 {
     duration: i915_request_duration_cb,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_request_duration_cb {
@@ -18835,14 +17794,12 @@ struct i915_request_duration_cb {
     emitted: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_request_watchdog {
     link: llist_node,
     timer: hrtimer,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18853,7 +17810,6 @@ struct i915_mmap_offset {
     offset: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_gem_object_page_iter {
@@ -18862,7 +17818,6 @@ struct i915_gem_object_page_iter {
     radix: xarray,
     lock: mutex,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18894,14 +17849,12 @@ struct drm_i915_gem_object {
     __slate_anon_28: __SlateRecord_i915_gem_object_types_h_713,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i915_gem_object_types_h_246 {
     base: drm_gem_object,
     __do_not_access: ttm_buffer_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18911,14 +17864,12 @@ struct __SlateRecord_i915_gem_object_types_h_253 {
     tree: rb_root,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i915_gem_object_types_h_316 {
     rcu: callback_head,
     freed: llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18927,18 +17878,15 @@ struct __SlateRecord_i915_gem_object_types_h_328 {
     offsets: rb_root,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i915_frontbuffer {
-}
-
+struct i915_frontbuffer {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_i915_gem_object_types_h_587 {
-    pages_pin_count: __SlateRecord_types_h_190,
-    shrink_pin: __SlateRecord_types_h_190,
+    pages_pin_count: __SlateRecord_types_h_188,
+    shrink_pin: __SlateRecord_types_h_188,
     ttm_shrinkable: bool,
     unknown_state: bool,
     placements: *mut *mut intel_memory_region,
@@ -18957,7 +17905,6 @@ struct __SlateRecord_i915_gem_object_types_h_587 {
     tlb: [u32; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_i915_gem_object_types_h_696 {
@@ -18966,7 +17913,6 @@ struct __SlateRecord_i915_gem_object_types_h_696 {
     backup: *mut drm_i915_gem_object,
     __slate_bits_0: __slate_bits::__SlateBits1283U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -18979,7 +17925,6 @@ union __SlateRecord_i915_gem_object_types_h_713 {
     gvt_info: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_gem_userptr {
@@ -18989,7 +17934,6 @@ struct i915_gem_userptr {
     pvec: *mut *mut page,
     page_ref: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19002,14 +17946,12 @@ struct pm_qos_constraints {
     notifiers: *mut blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_qos_request {
     node: plist_node,
     qos: *mut pm_qos_constraints,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19018,14 +17960,12 @@ struct pm_qos_flags_request {
     flags: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_qos_flags {
     list: list_head,
     effective_flags: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19036,7 +17976,6 @@ struct freq_constraints {
     max_freq_notifiers: blocking_notifier_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct freq_qos_request {
@@ -19044,7 +17983,6 @@ struct freq_qos_request {
     pnode: plist_node,
     qos: *mut freq_constraints,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19054,7 +17992,6 @@ struct dev_pm_qos_request {
     dev: *mut device,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_pm_qos_h_109 {
@@ -19062,7 +17999,6 @@ union __SlateRecord_pm_qos_h_109 {
     flr: pm_qos_flags_request,
     freq: freq_qos_request,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19076,14 +18012,12 @@ struct dev_pm_qos {
     flags_req: *mut dev_pm_qos_request,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_step_info {
     graphics_step: u8,
     media_step: u8,
 }
-
 
 // Keep has_* in alphabetical order
 #[repr(C)]
@@ -19094,6 +18028,13 @@ struct intel_ip_version {
     step: u8,
 }
 
+impl intel_ip_version {
+    const ZERO: Self = Self {
+        ver: 0u8,
+        rel: 0u8,
+        step: 0u8,
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19109,20 +18050,17 @@ struct intel_runtime_info {
     has_pooled_eu: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_device_info_h_195 {
     ip: intel_ip_version,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_device_info_h_198 {
     ip: intel_ip_version,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19139,14 +18077,12 @@ struct intel_device_info {
     max_pat_index: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_driver_caps {
     scheduler: u32,
     __slate_bits_0: __slate_bits::__SlateBits1306U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19157,7 +18093,6 @@ struct io_mapping {
     iomem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct drm_prime_file_private {
@@ -19166,14 +18101,12 @@ struct drm_prime_file_private {
     handles: rb_root,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_memory_region_h_78 {
     lock: mutex,
     list: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19185,7 +18118,6 @@ struct drm_minor {
     debugfs_symlink: *mut dentry,
     debugfs_root: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19226,7 +18158,6 @@ struct drm_file {
     debugfs_client: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_memory_region_ops {
@@ -19235,14 +18166,12 @@ struct intel_memory_region_ops {
     init_object: Option<unsafe extern "C" fn(*mut intel_memory_region, *mut drm_i915_gem_object, u64, u64, u64, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i915_gtt_view_types_h_13 {
     __slate_anon_0: __SlateRecord_i915_gtt_view_types_h_15,
     size: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19252,7 +18181,6 @@ struct __SlateRecord_i915_gtt_view_types_h_15 {
     src_stride: u16,
     dst_stride: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19275,7 +18203,6 @@ struct intel_memory_region {
     region_private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_reset {
@@ -19285,14 +18212,12 @@ struct intel_reset {
     backoff_srcu: srcu_struct,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct intel_remapped_plane_info {
     __slate_bits_0: __slate_bits::__SlateBits1314U0,
     __slate_anon_2: __SlateRecord_i915_gtt_view_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19302,13 +18227,11 @@ union __SlateRecord_i915_gtt_view_types_h_51 {
     remapped: intel_remapped_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_rotation_info {
     plane: [intel_remapped_plane_info; 2],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -19317,7 +18240,6 @@ struct intel_partial_info {
     size: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct intel_remapped_info {
@@ -19325,14 +18247,12 @@ struct intel_remapped_info {
     plane_alignment: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_gtt_h_179 {
-    used: __SlateRecord_types_h_190,
+    used: __SlateRecord_types_h_188,
     stash: *mut i915_page_table,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19340,7 +18260,6 @@ struct i915_gtt_view {
     r#type: u32,
     __slate_anon_1: __SlateRecord_i915_gtt_view_types_h_51,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19360,10 +18279,10 @@ struct i915_vma {
     fence_size: u32,
     fence_alignment: u32,
     display_alignment: u32,
-    open_count: __SlateRecord_types_h_190,
-    flags: __SlateRecord_types_h_190,
+    open_count: __SlateRecord_types_h_188,
+    flags: __SlateRecord_types_h_188,
     active: i915_active,
-    pages_count: __SlateRecord_types_h_190,
+    pages_count: __SlateRecord_types_h_188,
     vm_ddestroy: bool,
     gtt_view: i915_gtt_view,
     vm_link: list_head,
@@ -19374,14 +18293,12 @@ struct i915_vma {
     resource: *mut i915_vma_resource,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_gtt_h_252 {
     obj: *mut drm_i915_gem_object,
     vma: *mut i915_vma,
 }
-
 
 // leave bools at the end to not create holes
 #[repr(C)]
@@ -19406,7 +18323,6 @@ struct i915_params {
     enable_debug_only_api: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_page_table {
@@ -19414,7 +18330,6 @@ struct i915_page_table {
     __slate_anon_1: __SlateRecord_intel_gtt_h_179,
     is_compact: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19424,14 +18339,12 @@ struct i915_page_directory {
     entry: *mut *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_vm_pt_stash {
     pt: [*mut i915_page_table; 2],
     pt_sz: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19440,7 +18353,6 @@ struct i915_vma_ops {
     unbind_vma: Option<unsafe extern "C" fn(*mut i915_address_space, *mut i915_vma_resource)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_intel_uc_fw_h_92 {
@@ -19448,12 +18360,9 @@ union __SlateRecord_intel_uc_fw_h_92 {
     __status: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i915_gsc_proxy_component {
-}
-
+struct i915_gsc_proxy_component {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19499,7 +18408,6 @@ struct i915_address_space {
     vma_ops: i915_vma_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_gsc_uc_h_50 {
@@ -19510,7 +18418,6 @@ struct __SlateRecord_intel_gsc_uc_h_50 {
     to_csme: *mut (),
     mutex: mutex,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19537,7 +18444,6 @@ struct i915_ggtt {
     gt_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_ppgtt {
@@ -19545,14 +18451,12 @@ struct i915_ppgtt {
     pd: *mut i915_page_directory,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_guc_ct_h_67 {
     send: intel_guc_ct_buffer,
     recv: intel_guc_ct_buffer,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19564,7 +18468,6 @@ struct __SlateRecord_intel_guc_ct_h_77 {
     worker: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_gem_ww_ctx {
@@ -19574,14 +18477,13 @@ struct i915_gem_ww_ctx {
     intr: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_fence_reg {
     link: list_head,
     ggtt: *mut i915_ggtt,
     vma: *mut i915_vma,
-    pin_count: __SlateRecord_types_h_190,
+    pin_count: __SlateRecord_types_h_188,
     active: i915_active,
     id: i32,
     dirty: bool,
@@ -19590,7 +18492,6 @@ struct i915_fence_reg {
     tiling: u32,
     stride: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19601,14 +18502,12 @@ struct intel_uc_fw_ver {
     build: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_uc_fw_file {
     path: *const u8,
     ver: intel_uc_fw_ver,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19630,7 +18529,6 @@ struct intel_uc_fw {
     has_gsc_headers: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_guc_log_h_54 {
@@ -19639,7 +18537,6 @@ struct __SlateRecord_intel_guc_log_h_54 {
     count: i32,
     flag: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19652,7 +18549,6 @@ struct __SlateRecord_intel_guc_log_h_67 {
     full_count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_guc_log_h_77 {
@@ -19660,7 +18556,6 @@ struct __SlateRecord_intel_guc_log_h_77 {
     overflow: u32,
     flush: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19677,12 +18572,9 @@ struct intel_gsc_uc {
     proxy: __SlateRecord_intel_gsc_uc_h_50,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_guc_state_capture {
-}
-
+struct intel_guc_state_capture {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19692,7 +18584,6 @@ struct __SlateRecord_intel_guc_h_95 {
     enable: Option<unsafe extern "C" fn(*mut intel_guc)>,
     disable: Option<unsafe extern "C" fn(*mut intel_guc)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19711,7 +18602,6 @@ struct __SlateRecord_intel_guc_h_106 {
     sched_disable_gucid_threshold: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_guc_h_227 {
@@ -19719,7 +18609,6 @@ struct __SlateRecord_intel_guc_h_227 {
     count: u32,
     fw_domains: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19732,7 +18621,6 @@ struct __SlateRecord_intel_guc_h_250 {
     last_stat_jiffies: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_guc_ct_buffer {
@@ -19743,19 +18631,17 @@ struct intel_guc_ct_buffer {
     resv_space: u32,
     tail: u32,
     head: u32,
-    space: __SlateRecord_types_h_190,
+    space: __SlateRecord_types_h_188,
     broken: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_huc_h_37 {
-    reg: __SlateRecord_i915_reg_defs_h_14,
+    reg: __SlateRecord_i915_reg_defs_h_12,
     mask: u32,
     value: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19765,7 +18651,6 @@ struct __SlateRecord_intel_huc_h_43 {
     nb: notifier_block,
     status: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19779,7 +18664,6 @@ struct intel_guc_ct {
     stall_time: i64,
 }
 
-
 // The rest seem to be more-or-less nonstandard. Check them!
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19789,12 +18673,9 @@ struct pollfd {
     revents: i16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mei_aux_device {
-}
-
+struct mei_aux_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19802,7 +18683,6 @@ struct poll_table_struct {
     _qproc: Option<unsafe extern "C" fn(*mut file, *mut wait_queue_head, *mut poll_table_struct)>,
     _key: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19813,14 +18693,12 @@ struct intel_gsc_intf {
     id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rchan_buf_stats {
     full_count: u32,
     big_count: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -19845,7 +18723,6 @@ struct rchan_buf {
     cpu: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rchan {
@@ -19864,7 +18741,6 @@ struct rchan {
     base_filename: [u8; 255],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rchan_callbacks {
@@ -19872,7 +18748,6 @@ struct rchan_callbacks {
     create_buf_file: Option<unsafe extern "C" fn(*const u8, *mut dentry, u16, *mut rchan_buf, *mut i32) -> *mut dentry>,
     remove_buf_file: Option<unsafe extern "C" fn(*mut dentry) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19886,7 +18761,6 @@ struct intel_guc_log {
     relay: __SlateRecord_intel_guc_log_h_67,
     stats: [__SlateRecord_intel_guc_log_h_77; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19907,10 +18781,9 @@ struct intel_guc_slpc {
     media_ratio_mode: u32,
     lock: mutex,
     boost_work: work_struct,
-    num_waiters: __SlateRecord_types_h_190,
+    num_waiters: __SlateRecord_types_h_188,
     num_boosts: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19926,7 +18799,7 @@ struct intel_guc {
     submission_stall_reason: u32,
     irq_lock: spinlock,
     msg_enabled_mask: u32,
-    outstanding_submission_g2h: __SlateRecord_types_h_190,
+    outstanding_submission_g2h: __SlateRecord_types_h_188,
     tlb_lookup: xarray,
     serial_slot: u32,
     next_seqno: u32,
@@ -19951,14 +18824,13 @@ struct intel_guc {
     context_lookup: xarray,
     params: [u32; 14],
     send_regs: __SlateRecord_intel_guc_h_227,
-    notify_reg: __SlateRecord_i915_reg_defs_h_14,
+    notify_reg: __SlateRecord_i915_reg_defs_h_12,
     mmio_msg: u32,
     send_mutex: mutex,
     timestamp: __SlateRecord_intel_guc_h_250,
     dead_guc_worker: work_struct,
     last_dead_guc_jiffies: u64,
 }
-
 
 // GuC addresses above GUC_GGTT_TOP also don't map through the GTT
 #[repr(C)]
@@ -19973,7 +18845,6 @@ struct __SlateRecord_i915_perf_types_h_286 {
     tail: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_huc {
@@ -19983,7 +18854,6 @@ struct intel_huc {
     heci_pkt: *mut i915_vma,
     loaded_via_gsc: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -19998,7 +18868,6 @@ struct intel_uc_ops {
     resume_mappings: Option<unsafe extern "C" fn(*mut intel_uc)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_uc {
@@ -20011,28 +18880,25 @@ struct intel_uc {
     fw_table_invalid: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_gsc {
     intf: [intel_gsc_intf; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_perf_regs {
     base: u32,
-    oa_head_ptr: __SlateRecord_i915_reg_defs_h_14,
-    oa_tail_ptr: __SlateRecord_i915_reg_defs_h_14,
-    oa_buffer: __SlateRecord_i915_reg_defs_h_14,
-    oa_ctx_ctrl: __SlateRecord_i915_reg_defs_h_14,
-    oa_ctrl: __SlateRecord_i915_reg_defs_h_14,
-    oa_debug: __SlateRecord_i915_reg_defs_h_14,
-    oa_status: __SlateRecord_i915_reg_defs_h_14,
+    oa_head_ptr: __SlateRecord_i915_reg_defs_h_12,
+    oa_tail_ptr: __SlateRecord_i915_reg_defs_h_12,
+    oa_buffer: __SlateRecord_i915_reg_defs_h_12,
+    oa_ctx_ctrl: __SlateRecord_i915_reg_defs_h_12,
+    oa_ctrl: __SlateRecord_i915_reg_defs_h_12,
+    oa_debug: __SlateRecord_i915_reg_defs_h_12,
+    oa_status: __SlateRecord_i915_reg_defs_h_12,
     oa_ctrl_counter_format_shift: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20043,14 +18909,12 @@ struct i915_oa_format {
     header: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_oa_reg {
-    addr: __SlateRecord_i915_reg_defs_h_14,
+    addr: __SlateRecord_i915_reg_defs_h_12,
     value: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20071,7 +18935,6 @@ struct i915_oa_config {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_perf_stream_ops {
@@ -20083,7 +18946,6 @@ struct i915_perf_stream_ops {
     destroy: Option<unsafe extern "C" fn(*mut i915_perf_stream)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_rps_types_h_99 {
@@ -20093,7 +18955,6 @@ struct __SlateRecord_intel_rps_types_h_99 {
     up_threshold: u8,
     down_threshold: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20123,7 +18984,6 @@ struct i915_perf_stream {
     poll_oa_period: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_oa_ops {
@@ -20138,14 +18998,12 @@ struct i915_oa_ops {
     oa_hw_tail_read: Option<unsafe extern "C" fn(*mut i915_perf_stream) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_wopcm_h_20 {
     base: u32,
     size: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20156,7 +19014,6 @@ struct i915_perf_group {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_perf_gt {
@@ -20166,14 +19023,12 @@ struct i915_perf_gt {
     group: *mut i915_perf_group,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_gt_types_h_109 {
     invalidate_lock: mutex,
     seqno: seqcount_mutex,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20182,13 +19037,11 @@ struct intel_gt_timelines {
     active_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_gt_requests {
     retire_work: delayed_work,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20196,7 +19049,6 @@ struct __SlateRecord_intel_gt_types_h_144 {
     list: llist_head,
     work: work_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20207,13 +19059,11 @@ struct __SlateRecord_intel_gt_types_h_181 {
     start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_gt_types_h_210 {
     cslices: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20221,7 +19071,6 @@ struct __SlateRecord_intel_gt_types_h_241 {
     groupid: u8,
     instanceid: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20237,14 +19086,12 @@ struct intel_gt_info {
     hwconfig: intel_hwconfig,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_intel_gt_types_h_283 {
     uc_index: u8,
     wb_index: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20253,12 +19100,9 @@ union __SlateRecord_i915_file_private_h_20 {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_display_snapshot {
-}
-
+struct intel_display_snapshot {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20276,9 +19120,8 @@ struct i915_perf {
     ops: i915_oa_ops,
     oa_formats: *const i915_oa_format,
     format_mask: [u64; 1],
-    noa_programming_delay: __SlateRecord_types_h_197,
+    noa_programming_delay: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20288,12 +19131,9 @@ struct intel_gt_buffer_pool {
     work: delayed_work,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __guc_capture_parsed_output {
-}
-
+struct __guc_capture_parsed_output {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20301,7 +19141,6 @@ struct intel_hwconfig {
     size: u32,
     ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20316,14 +19155,12 @@ struct i915_gem_context_coredump {
     hwsp_seqno: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_i915_gpu_error_h_119 {
     gfx_mode: u32,
     __slate_anon_1: __SlateRecord_i915_gpu_error_h_121,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20332,17 +19169,14 @@ union __SlateRecord_i915_gpu_error_h_121 {
     pp_dir_base: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_llc {
-}
-
+struct intel_llc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_rc6 {
-    res_reg: [__SlateRecord_i915_reg_defs_h_14; 4],
+    res_reg: [__SlateRecord_i915_reg_defs_h_12; 4],
     prev_hw_residency: [u64; 4],
     cur_residency: [u64; 4],
     ctl_enable: u32,
@@ -20351,7 +19185,6 @@ struct intel_rc6 {
     __slate_bits_0: __slate_bits::__SlateBits1388U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_uc_coredump {
@@ -20359,7 +19192,6 @@ struct intel_uc_coredump {
     huc_fw: intel_uc_fw,
     guc: guc_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20372,7 +19204,6 @@ struct guc_info {
     last_fence: u16,
     is_guc_capture: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20388,7 +19219,6 @@ struct intel_ips {
     m: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_rps_ei {
@@ -20397,30 +19227,21 @@ struct intel_rps_ei {
     media_c0: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct drm_i915_clock_gating_funcs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct drm_i915_clock_gating_funcs {
-}
-
+struct i915_overlay {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i915_overlay {
-}
-
+struct intel_pxp {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_pxp {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct vlv_s0ix_state {
-}
-
+struct vlv_s0ix_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20448,19 +19269,17 @@ struct intel_rps {
     gpll_ref_freq: u16,
     last_adj: i32,
     power: __SlateRecord_intel_rps_types_h_99,
-    num_waiters: __SlateRecord_types_h_190,
+    num_waiters: __SlateRecord_types_h_188,
     boosts: u32,
     ei: intel_rps_ei,
     ips: intel_ips,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_migrate {
     context: *mut intel_context,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20469,7 +19288,6 @@ struct intel_wopcm {
     guc: __SlateRecord_intel_wopcm_h_20,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_mmio_range {
@@ -20477,12 +19295,9 @@ struct intel_mmio_range {
     end: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct intel_gvt {
-}
-
+struct intel_gvt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20492,7 +19307,6 @@ struct __SlateRecord_i915_drv_h_194 {
     mchbar_need_disable: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_i915_drv_h_211 {
@@ -20500,7 +19314,6 @@ union __SlateRecord_i915_drv_h_211 {
     uabi_engines_list: list_head,
     uabi_engines: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20510,12 +19323,9 @@ struct __SlateRecord_i915_drv_h_224 {
     qos: pm_qos_request,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct i915_hwmon {
-}
-
+struct i915_hwmon {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -20524,7 +19334,6 @@ struct __SlateRecord_i915_drv_h_290 {
     mmap_singleton: *mut file,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_gem_contexts {
@@ -20532,20 +19341,141 @@ struct i915_gem_contexts {
     list: list_head,
 }
 
+const LOCKDEP_STILL_OK: u32 = 0;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const RCS0: u32 = 0;
+
+const BCS0: u32 = 1;
+
+const VCS0: u32 = 10;
+
+const VCS1: u32 = 11;
+
+const VCS2: u32 = 12;
+
+const VECS0: u32 = 18;
+
+const VECS1: u32 = 19;
+
+const CCS0: u32 = 22;
+
+const CCS1: u32 = 23;
+
+const CCS2: u32 = 24;
+
+const CCS3: u32 = 25;
+
+const GSC0: u32 = 26;
+
+const INTEL_I830: u32 = 1;
+
+const INTEL_I845G: u32 = 2;
+
+const INTEL_I85X: u32 = 3;
+
+const INTEL_I865G: u32 = 4;
+
+const INTEL_I915G: u32 = 5;
+
+const INTEL_I915GM: u32 = 6;
+
+const INTEL_I945G: u32 = 7;
+
+const INTEL_I945GM: u32 = 8;
+
+const INTEL_G33: u32 = 9;
+
+const INTEL_PINEVIEW: u32 = 10;
+
+const INTEL_I965G: u32 = 11;
+
+const INTEL_I965GM: u32 = 12;
+
+const INTEL_G45: u32 = 13;
+
+const INTEL_GM45: u32 = 14;
+
+const INTEL_IRONLAKE: u32 = 15;
+
+const INTEL_SANDYBRIDGE: u32 = 16;
+
+const INTEL_IVYBRIDGE: u32 = 17;
+
+const INTEL_VALLEYVIEW: u32 = 18;
+
+const INTEL_HASWELL: u32 = 19;
+
+const INTEL_BROADWELL: u32 = 20;
+
+const INTEL_CHERRYVIEW: u32 = 21;
+
+const INTEL_SKYLAKE: u32 = 22;
+
+const INTEL_BROXTON: u32 = 23;
+
+const INTEL_KABYLAKE: u32 = 24;
+
+const INTEL_GEMINILAKE: u32 = 25;
+
+const INTEL_COFFEELAKE: u32 = 26;
+
+const INTEL_COMETLAKE: u32 = 27;
+
+const INTEL_ICELAKE: u32 = 28;
+
+const INTEL_ELKHARTLAKE: u32 = 29;
+
+const INTEL_JASPERLAKE: u32 = 30;
+
+const INTEL_TIGERLAKE: u32 = 31;
+
+const INTEL_ROCKETLAKE: u32 = 32;
+
+const INTEL_DG1: u32 = 33;
+
+const INTEL_ALDERLAKE_S: u32 = 34;
+
+const INTEL_ALDERLAKE_P: u32 = 35;
+
+const INTEL_DG2: u32 = 36;
+
+const INTEL_METEORLAKE: u32 = 37;
+
+const INTEL_PPGTT_ALIASING: u32 = 1;
+
+const INTEL_PPGTT_FULL: u32 = 2;
+
+const INTEL_REGION_SMEM: u32 = 0;
+
+const INTEL_REGION_LMEM_0: u32 = 1;
+
+const INTEL_REGION_STOLEN_SMEM: u32 = 5;
+
+const INTEL_REGION_STOLEN_LMEM: u32 = 6;
+
+const GT_MEDIA: u32 = 2;
 
 type __SlateImage_pciidlist = __SlateAlign16<[pci_device_id; 366]>;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -20689,30 +19619,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits98U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits741U0 {
@@ -21003,44 +19912,9 @@ mod __slate_bits {
         #[bits(4)]
         pub insnlen: u64,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1046U0 {
-        #[bits(1)]
-        pub jited: u32,
-        #[bits(1)]
-        pub jit_requested: u32,
-        #[bits(1)]
-        pub jit_required: u32,
-        #[bits(1)]
-        pub gpl_compatible: u32,
-        #[bits(1)]
-        pub cb_access: u32,
-        #[bits(1)]
-        pub dst_needed: u32,
-        #[bits(1)]
-        pub blinding_requested: u32,
-        #[bits(1)]
-        pub blinded: u32,
-        #[bits(1)]
-        pub is_func: u32,
-        #[bits(1)]
-        pub kprobe_override: u32,
-        #[bits(1)]
-        pub has_callchain_buf: u32,
-        #[bits(1)]
-        pub enforce_expected_attach_type: u32,
-        #[bits(1)]
-        pub call_get_stack: u32,
-        #[bits(1)]
-        pub call_get_func_ip: u32,
-        #[bits(1)]
-        pub call_session_cookie: u32,
-        #[bits(1)]
-        pub tstamp_type_access: u32,
-        #[bits(1)]
-        pub sleepable: u32,
-        #[bits(7, access = na)]
-        pub __slate_pad_17: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits958U0 {
@@ -21111,18 +19985,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits97U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits426U0 {
@@ -21131,84 +19996,9 @@ mod __slate_bits {
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 5], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1305U0 {
-        #[bits(1)]
-        pub is_mobile: u8,
-        #[bits(1)]
-        pub require_force_probe: u8,
-        #[bits(1)]
-        pub is_dgfx: u8,
-        #[bits(1)]
-        pub has_64bit_reloc: u8,
-        #[bits(1)]
-        pub has_64k_pages: u8,
-        #[bits(1)]
-        pub gpu_reset_clobbers_display: u8,
-        #[bits(1)]
-        pub has_reset_engine: u8,
-        #[bits(1)]
-        pub has_3d_pipeline: u8,
-        #[bits(1)]
-        pub has_flat_ccs: u8,
-        #[bits(1)]
-        pub has_global_mocs: u8,
-        #[bits(1)]
-        pub has_gmd_id: u8,
-        #[bits(1)]
-        pub has_gt_uc: u8,
-        #[bits(1)]
-        pub has_heci_pxp: u8,
-        #[bits(1)]
-        pub has_heci_gscfi: u8,
-        #[bits(1)]
-        pub has_guc_deprivilege: u8,
-        #[bits(1)]
-        pub has_guc_tlb_invalidation: u8,
-        #[bits(1)]
-        pub has_l3_ccs_read: u8,
-        #[bits(1)]
-        pub has_l3_dpf: u8,
-        #[bits(1)]
-        pub has_llc: u8,
-        #[bits(1)]
-        pub has_logical_ring_contexts: u8,
-        #[bits(1)]
-        pub has_logical_ring_elsq: u8,
-        #[bits(1)]
-        pub has_media_ratio_mode: u8,
-        #[bits(1)]
-        pub has_mslice_steering: u8,
-        #[bits(1)]
-        pub has_oa_bpc_reporting: u8,
-        #[bits(1)]
-        pub has_oa_slice_contrib_limits: u8,
-        #[bits(1)]
-        pub has_oam: u8,
-        #[bits(1)]
-        pub has_one_eu_per_fuse_bit: u8,
-        #[bits(1)]
-        pub has_pxp: u8,
-        #[bits(1)]
-        pub has_rc6: u8,
-        #[bits(1)]
-        pub has_rc6p: u8,
-        #[bits(1)]
-        pub has_rps: u8,
-        #[bits(1)]
-        pub has_runtime_pm: u8,
-        #[bits(1)]
-        pub has_snoop: u8,
-        #[bits(1)]
-        pub has_coherent_ggtt: u8,
-        #[bits(1)]
-        pub tuning_thread_rr_after_dep: u8,
-        #[bits(1)]
-        pub unfenced_needs_alignment: u8,
-        #[bits(1)]
-        pub hws_needs_physical: u8,
-        #[bits(3, access = na)]
-        pub __slate_pad_37: u8,
+        pub bytes: [u8; 5],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits456U0 {
@@ -21235,46 +20025,9 @@ mod __slate_bits {
         #[bits(5, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 3], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits480U1 {
-        #[bits(5)]
-        pub pme_support: u32,
-        #[bits(1)]
-        pub pme_poll: u32,
-        #[bits(1)]
-        pub pinned: u32,
-        #[bits(1)]
-        pub config_rrs_sv: u32,
-        #[bits(1)]
-        pub imm_ready: u32,
-        #[bits(1)]
-        pub d1_support: u32,
-        #[bits(1)]
-        pub d2_support: u32,
-        #[bits(1)]
-        pub no_d1d2: u32,
-        #[bits(1)]
-        pub no_d3cold: u32,
-        #[bits(1)]
-        pub bridge_d3: u32,
-        #[bits(1)]
-        pub d3cold_allowed: u32,
-        #[bits(1)]
-        pub mmio_always_on: u32,
-        #[bits(1)]
-        pub wakeup_prepared: u32,
-        #[bits(1)]
-        pub skip_bus_pm: u32,
-        #[bits(1)]
-        pub ignore_hotplug: u32,
-        #[bits(1)]
-        pub hotplug_user_indicators: u32,
-        #[bits(1)]
-        pub clear_retrain_link: u32,
-        #[bits(1)]
-        pub no_bw_notif: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_18: u8,
+        pub bytes: [u8; 3],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits480U2 {
@@ -21291,94 +20044,9 @@ mod __slate_bits {
         #[bits(1, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 6], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits480U3 {
-        #[bits(1)]
-        pub transparent: u32,
-        #[bits(1)]
-        pub io_window: u32,
-        #[bits(1)]
-        pub pref_window: u32,
-        #[bits(1)]
-        pub pref_64_window: u32,
-        #[bits(1)]
-        pub multifunction: u32,
-        #[bits(1)]
-        pub is_busmaster: u32,
-        #[bits(1)]
-        pub no_msi: u32,
-        #[bits(1)]
-        pub block_cfg_access: u32,
-        #[bits(1)]
-        pub broken_parity_status: u32,
-        #[bits(2)]
-        pub irq_reroute_variant: u32,
-        #[bits(1)]
-        pub msi_enabled: u32,
-        #[bits(1)]
-        pub msix_enabled: u32,
-        #[bits(1)]
-        pub ari_enabled: u32,
-        #[bits(1)]
-        pub ats_enabled: u32,
-        #[bits(1)]
-        pub pasid_enabled: u32,
-        #[bits(1)]
-        pub pri_enabled: u32,
-        #[bits(1)]
-        pub tph_enabled: u32,
-        #[bits(1)]
-        pub fm_enabled: u32,
-        #[bits(1)]
-        pub is_managed: u32,
-        #[bits(1)]
-        pub is_msi_managed: u32,
-        #[bits(1)]
-        pub needs_freset: u32,
-        #[bits(1)]
-        pub state_saved: u32,
-        #[bits(1)]
-        pub is_physfn: u32,
-        #[bits(1)]
-        pub is_virtfn: u32,
-        #[bits(1)]
-        pub is_hotplug_bridge: u32,
-        #[bits(1)]
-        pub is_pciehp: u32,
-        #[bits(1)]
-        pub shpc_managed: u32,
-        #[bits(1)]
-        pub is_thunderbolt: u32,
-        #[bits(1)]
-        pub is_cxl: u32,
-        #[bits(1)]
-        pub untrusted: u32,
-        #[bits(1)]
-        pub external_facing: u32,
-        #[bits(1)]
-        pub broken_intx_masking: u32,
-        #[bits(1)]
-        pub io_window_1k: u32,
-        #[bits(1)]
-        pub irq_managed: u32,
-        #[bits(1)]
-        pub non_compliant_bars: u32,
-        #[bits(1)]
-        pub is_probed: u32,
-        #[bits(1)]
-        pub link_active_reporting: u32,
-        #[bits(1)]
-        pub no_vf_scan: u32,
-        #[bits(1)]
-        pub no_command_memory: u32,
-        #[bits(1)]
-        pub rom_bar_overlap: u32,
-        #[bits(1)]
-        pub rom_attr_enabled: u32,
-        #[bits(1)]
-        pub non_mappable_bars: u32,
-        #[bits(5, access = na)]
-        pub __slate_pad_42: u8,
+        pub bytes: [u8; 6],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits480U4 {
@@ -21447,12 +20115,9 @@ mod __slate_bits {
         #[bits(4, access = na)]
         pub __slate_pad_4: u8,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits1314U0 {
-        #[bits(31)]
-        pub offset: u32,
-        #[bits(1)]
-        pub linear: u32,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits1242U0 {
@@ -21506,6 +20171,813 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits98U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1046U0 {
+    const fn __get_jited(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_jited(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_jit_requested(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_jit_requested(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_jit_required(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_jit_required(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_gpl_compatible(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 1) as u32
+    }
+    const fn __set_gpl_compatible(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_cb_access(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 1) as u32
+    }
+    const fn __set_cb_access(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_dst_needed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_dst_needed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_blinding_requested(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_blinding_requested(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_blinded(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_blinded(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_is_func(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_is_func(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_kprobe_override(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_kprobe_override(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_has_callchain_buf(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 1) as u32
+    }
+    const fn __set_has_callchain_buf(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_enforce_expected_attach_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_enforce_expected_attach_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_call_get_stack(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_call_get_stack(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_call_get_func_ip(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_call_get_func_ip(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_call_session_cookie(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_call_session_cookie(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_tstamp_type_access(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_tstamp_type_access(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_sleepable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_sleepable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits97U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1305U0 {
+    const fn __get_is_mobile(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 0, 1) as u8
+    }
+    const fn __set_is_mobile(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_require_force_probe(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 1, 1) as u8
+    }
+    const fn __set_require_force_probe(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_is_dgfx(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 2, 1) as u8
+    }
+    const fn __set_is_dgfx(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_has_64bit_reloc(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 3, 1) as u8
+    }
+    const fn __set_has_64bit_reloc(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_has_64k_pages(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 4, 1) as u8
+    }
+    const fn __set_has_64k_pages(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_gpu_reset_clobbers_display(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 5, 1) as u8
+    }
+    const fn __set_gpu_reset_clobbers_display(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_has_reset_engine(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 6, 1) as u8
+    }
+    const fn __set_has_reset_engine(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_has_3d_pipeline(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 7, 1) as u8
+    }
+    const fn __set_has_3d_pipeline(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_has_flat_ccs(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 8, 1) as u8
+    }
+    const fn __set_has_flat_ccs(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_has_global_mocs(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 9, 1) as u8
+    }
+    const fn __set_has_global_mocs(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_has_gmd_id(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 10, 1) as u8
+    }
+    const fn __set_has_gmd_id(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_has_gt_uc(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 11, 1) as u8
+    }
+    const fn __set_has_gt_uc(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_has_heci_pxp(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 12, 1) as u8
+    }
+    const fn __set_has_heci_pxp(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_has_heci_gscfi(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 13, 1) as u8
+    }
+    const fn __set_has_heci_gscfi(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_has_guc_deprivilege(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 14, 1) as u8
+    }
+    const fn __set_has_guc_deprivilege(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_has_guc_tlb_invalidation(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 15, 1) as u8
+    }
+    const fn __set_has_guc_tlb_invalidation(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_has_l3_ccs_read(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 16, 1) as u8
+    }
+    const fn __set_has_l3_ccs_read(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_has_l3_dpf(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 17, 1) as u8
+    }
+    const fn __set_has_l3_dpf(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_has_llc(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 18, 1) as u8
+    }
+    const fn __set_has_llc(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_has_logical_ring_contexts(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 19, 1) as u8
+    }
+    const fn __set_has_logical_ring_contexts(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_has_logical_ring_elsq(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 20, 1) as u8
+    }
+    const fn __set_has_logical_ring_elsq(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_has_media_ratio_mode(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 21, 1) as u8
+    }
+    const fn __set_has_media_ratio_mode(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_has_mslice_steering(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 22, 1) as u8
+    }
+    const fn __set_has_mslice_steering(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_has_oa_bpc_reporting(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 23, 1) as u8
+    }
+    const fn __set_has_oa_bpc_reporting(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_has_oa_slice_contrib_limits(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 24, 1) as u8
+    }
+    const fn __set_has_oa_slice_contrib_limits(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 24, 1, value as u128)
+    }
+    const fn __get_has_oam(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 25, 1) as u8
+    }
+    const fn __set_has_oam(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 25, 1, value as u128)
+    }
+    const fn __get_has_one_eu_per_fuse_bit(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 26, 1) as u8
+    }
+    const fn __set_has_one_eu_per_fuse_bit(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 26, 1, value as u128)
+    }
+    const fn __get_has_pxp(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 27, 1) as u8
+    }
+    const fn __set_has_pxp(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 27, 1, value as u128)
+    }
+    const fn __get_has_rc6(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 28, 1) as u8
+    }
+    const fn __set_has_rc6(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 28, 1, value as u128)
+    }
+    const fn __get_has_rc6p(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 29, 1) as u8
+    }
+    const fn __set_has_rc6p(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 29, 1, value as u128)
+    }
+    const fn __get_has_rps(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 30, 1) as u8
+    }
+    const fn __set_has_rps(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 30, 1, value as u128)
+    }
+    const fn __get_has_runtime_pm(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 31, 1) as u8
+    }
+    const fn __set_has_runtime_pm(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 31, 1, value as u128)
+    }
+    const fn __get_has_snoop(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 32, 1) as u8
+    }
+    const fn __set_has_snoop(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_has_coherent_ggtt(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 33, 1) as u8
+    }
+    const fn __set_has_coherent_ggtt(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 33, 1, value as u128)
+    }
+    const fn __get_tuning_thread_rr_after_dep(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 34, 1) as u8
+    }
+    const fn __set_tuning_thread_rr_after_dep(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 34, 1, value as u128)
+    }
+    const fn __get_unfenced_needs_alignment(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 35, 1) as u8
+    }
+    const fn __set_unfenced_needs_alignment(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 35, 1, value as u128)
+    }
+    const fn __get_hws_needs_physical(&self) -> u8 {
+        bitint::load_bits(&self.bytes, 36, 1) as u8
+    }
+    const fn __set_hws_needs_physical(&mut self, value: u8) {
+        bitint::store_bits(&mut self.bytes, 36, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits480U1 {
+    const fn __get_pme_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 5) as u32
+    }
+    const fn __set_pme_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 5, value as u128)
+    }
+    const fn __get_pme_poll(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_pme_poll(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_pinned(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_pinned(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_config_rrs_sv(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_config_rrs_sv(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_imm_ready(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_imm_ready(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_d1_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_d1_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_d2_support(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 1) as u32
+    }
+    const fn __set_d2_support(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_no_d1d2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_no_d1d2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_no_d3cold(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_no_d3cold(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_bridge_d3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_bridge_d3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_d3cold_allowed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_d3cold_allowed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_mmio_always_on(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_mmio_always_on(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_wakeup_prepared(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_wakeup_prepared(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_skip_bus_pm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 17, 1) as u32
+    }
+    const fn __set_skip_bus_pm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_ignore_hotplug(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 18, 1) as u32
+    }
+    const fn __set_ignore_hotplug(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_hotplug_user_indicators(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 19, 1) as u32
+    }
+    const fn __set_hotplug_user_indicators(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_clear_retrain_link(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 1) as u32
+    }
+    const fn __set_clear_retrain_link(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_no_bw_notif(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 21, 1) as u32
+    }
+    const fn __set_no_bw_notif(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits480U3 {
+    const fn __get_transparent(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_transparent(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_io_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_io_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_pref_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_pref_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_pref_64_window(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 1) as u32
+    }
+    const fn __set_pref_64_window(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_multifunction(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 1) as u32
+    }
+    const fn __set_multifunction(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_is_busmaster(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_is_busmaster(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_no_msi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_no_msi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_block_cfg_access(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_block_cfg_access(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_broken_parity_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_broken_parity_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_irq_reroute_variant(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 2) as u32
+    }
+    const fn __set_irq_reroute_variant(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 2, value as u128)
+    }
+    const fn __get_msi_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_msi_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_msix_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_msix_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_ari_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_ari_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+    const fn __get_ats_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 14, 1) as u32
+    }
+    const fn __set_ats_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 14, 1, value as u128)
+    }
+    const fn __get_pasid_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 15, 1) as u32
+    }
+    const fn __set_pasid_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_pri_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 1) as u32
+    }
+    const fn __set_pri_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 1, value as u128)
+    }
+    const fn __get_tph_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 17, 1) as u32
+    }
+    const fn __set_tph_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 17, 1, value as u128)
+    }
+    const fn __get_fm_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 18, 1) as u32
+    }
+    const fn __set_fm_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 18, 1, value as u128)
+    }
+    const fn __get_is_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 19, 1) as u32
+    }
+    const fn __set_is_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 19, 1, value as u128)
+    }
+    const fn __get_is_msi_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 1) as u32
+    }
+    const fn __set_is_msi_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_needs_freset(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 21, 1) as u32
+    }
+    const fn __set_needs_freset(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_state_saved(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 22, 1) as u32
+    }
+    const fn __set_state_saved(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_is_physfn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 23, 1) as u32
+    }
+    const fn __set_is_physfn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_is_virtfn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 24, 1) as u32
+    }
+    const fn __set_is_virtfn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 24, 1, value as u128)
+    }
+    const fn __get_is_hotplug_bridge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 25, 1) as u32
+    }
+    const fn __set_is_hotplug_bridge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 25, 1, value as u128)
+    }
+    const fn __get_is_pciehp(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 26, 1) as u32
+    }
+    const fn __set_is_pciehp(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 26, 1, value as u128)
+    }
+    const fn __get_shpc_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 27, 1) as u32
+    }
+    const fn __set_shpc_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 27, 1, value as u128)
+    }
+    const fn __get_is_thunderbolt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 28, 1) as u32
+    }
+    const fn __set_is_thunderbolt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 28, 1, value as u128)
+    }
+    const fn __get_is_cxl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 29, 1) as u32
+    }
+    const fn __set_is_cxl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 29, 1, value as u128)
+    }
+    const fn __get_untrusted(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 30, 1) as u32
+    }
+    const fn __set_untrusted(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 30, 1, value as u128)
+    }
+    const fn __get_external_facing(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 31, 1) as u32
+    }
+    const fn __set_external_facing(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 31, 1, value as u128)
+    }
+    const fn __get_broken_intx_masking(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 1) as u32
+    }
+    const fn __set_broken_intx_masking(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 1, value as u128)
+    }
+    const fn __get_io_window_1k(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 33, 1) as u32
+    }
+    const fn __set_io_window_1k(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 33, 1, value as u128)
+    }
+    const fn __get_irq_managed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 34, 1) as u32
+    }
+    const fn __set_irq_managed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 34, 1, value as u128)
+    }
+    const fn __get_non_compliant_bars(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 35, 1) as u32
+    }
+    const fn __set_non_compliant_bars(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 35, 1, value as u128)
+    }
+    const fn __get_is_probed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 36, 1) as u32
+    }
+    const fn __set_is_probed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 36, 1, value as u128)
+    }
+    const fn __get_link_active_reporting(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 37, 1) as u32
+    }
+    const fn __set_link_active_reporting(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 37, 1, value as u128)
+    }
+    const fn __get_no_vf_scan(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 38, 1) as u32
+    }
+    const fn __set_no_vf_scan(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 38, 1, value as u128)
+    }
+    const fn __get_no_command_memory(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 39, 1) as u32
+    }
+    const fn __set_no_command_memory(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 39, 1, value as u128)
+    }
+    const fn __get_rom_bar_overlap(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 1) as u32
+    }
+    const fn __set_rom_bar_overlap(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 1, value as u128)
+    }
+    const fn __get_rom_attr_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 41, 1) as u32
+    }
+    const fn __set_rom_attr_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 41, 1, value as u128)
+    }
+    const fn __get_non_mappable_bars(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 42, 1) as u32
+    }
+    const fn __set_non_mappable_bars(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 42, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits1314U0 {
+    const fn __get_offset(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 31) as u32
+    }
+    const fn __set_offset(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 31, value as u128)
+    }
+    const fn __get_linear(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 31, 1) as u32
+    }
+    const fn __set_linear(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 31, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct gt_defaults {
@@ -21514,7 +20986,6 @@ struct gt_defaults {
     rps_up_threshold: u8,
     rps_down_threshold: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21533,7 +21004,7 @@ struct intel_gt {
     requests: intel_gt_requests,
     watchdog: __SlateRecord_intel_gt_types_h_144,
     wakeref: intel_wakeref,
-    user_wakeref: __SlateRecord_types_h_190,
+    user_wakeref: __SlateRecord_types_h_188,
     closed_vma: list_head,
     closed_lock: spinlock,
     last_init_time: i64,
@@ -21572,7 +21043,6 @@ struct intel_gt {
     ggtt_link: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_gt_definition {
@@ -21582,7 +21052,6 @@ struct intel_gt_definition {
     gsi_offset: u32,
     engine_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21594,11 +21063,10 @@ struct drm_i915_file_private {
     context_xa: xarray,
     vm_xa: xarray,
     bsd_engine: u32,
-    ban_score: __SlateRecord_types_h_190,
+    ban_score: __SlateRecord_types_h_188,
     hang_timestamp: u64,
     client: *mut i915_drm_client,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21608,9 +21076,8 @@ struct i915_drm_client {
     ctx_list: list_head,
     objects_lock: spinlock,
     objects_list: list_head,
-    past_runtime: [__SlateRecord_types_h_197; 5],
+    past_runtime: [__SlateRecord_types_h_195; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21624,7 +21091,6 @@ struct i915_vma_coredump {
     page_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_request_coredump {
@@ -21636,7 +21102,6 @@ struct i915_request_coredump {
     tail: u32,
     sched_attr: i915_sched_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21684,7 +21149,6 @@ struct intel_engine_coredump {
     next: *mut intel_engine_coredump,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_ctb_coredump {
@@ -21697,7 +21161,6 @@ struct intel_ctb_coredump {
     cmds_offset: u32,
     size: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21732,7 +21195,6 @@ struct intel_gt_coredump {
     next: *mut intel_gt_coredump,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_gpu_coredump {
@@ -21759,16 +21221,14 @@ struct i915_gpu_coredump {
     display_snapshot: *mut intel_display_snapshot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct i915_gpu_error {
     lock: spinlock,
     first_error: *mut i915_gpu_coredump,
-    reset_count: __SlateRecord_types_h_190,
-    reset_engine_count: [__SlateRecord_types_h_190; 5],
+    reset_count: __SlateRecord_types_h_188,
+    reset_engine_count: [__SlateRecord_types_h_188; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21778,7 +21238,6 @@ struct i915_dsm {
     usable_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct intel_l3_parity {
@@ -21786,7 +21245,6 @@ struct intel_l3_parity {
     error_work: work_struct,
     which_slice: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21799,7 +21257,7 @@ struct i915_gem_mm {
     shrink_list: list_head,
     free_list: llist_head,
     free_work: work_struct,
-    free_count: __SlateRecord_types_h_190,
+    free_count: __SlateRecord_types_h_188,
     regions: [*mut intel_memory_region; 7],
     oom_notifier: notifier_block,
     vmap_notifier: notifier_block,
@@ -21807,7 +21265,6 @@ struct i915_gem_mm {
     shrink_memory: u64,
     shrink_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21819,7 +21276,6 @@ struct i915_virtual_gpu {
     initial_cfg_space: *mut u8,
     entry: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -21867,5040 +21323,8731 @@ struct drm_i915_private {
     overlay: *mut i915_overlay,
     pmu: i915_pmu,
     bdev: ttm_device,
-    pending_fb_pin: __SlateRecord_types_h_190,
+    pending_fb_pin: __SlateRecord_types_h_188,
 }
 
-
 fn to_i915(dev: *const drm_device) -> *mut drm_i915_private {
-container_of!(dev, drm_i915_private)
+    container_of!(dev, drm_i915_private)
 }
 
 fn pdev_to_i915(pdev: *mut pci_dev) -> *mut drm_i915_private {
-let drm: *mut drm_device = pci_get_drvdata(pdev) as *mut drm_device;
-let __v0: *mut drm_i915_private = if !drm.is_null() {
-to_i915(drm as *const drm_device)
-} else {
-core::ptr::null_mut::<drm_i915_private>()
-};
-__v0
+    let drm: *mut drm_device = pci_get_drvdata(pdev) as *mut drm_device;
+    if !::slate_support::opaque_is_null(drm) {
+        to_i915(drm as *const drm_device)
+    } else {
+        core::ptr::null_mut::<drm_i915_private>()
+    }
 }
 
 // Keep in gen based order, and chronological order within a gen
-static i830_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 1u32;
-__t0.dma_mask_size = 32u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
-__t0.__slate_bits_0.__set_hws_needs_physical(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 2u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 2u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static i830_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_I830;
+        __t0.dma_mask_size = 32u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
+        __t0.__slate_bits_0.__set_hws_needs_physical(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 2u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 2u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static i845g_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 2u32;
-__t0.dma_mask_size = 32u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
-__t0.__slate_bits_0.__set_hws_needs_physical(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 2u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 2u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static i845g_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_I845G;
+        __t0.dma_mask_size = 32u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
+        __t0.__slate_bits_0.__set_hws_needs_physical(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 2u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 2u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static i85x_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 3u32;
-__t0.dma_mask_size = 32u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
-__t0.__slate_bits_0.__set_hws_needs_physical(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 2u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 2u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static i85x_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_I85X;
+        __t0.dma_mask_size = 32u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
+        __t0.__slate_bits_0.__set_hws_needs_physical(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 2u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 2u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static i865g_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 4u32;
-__t0.dma_mask_size = 32u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
-__t0.__slate_bits_0.__set_hws_needs_physical(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 2u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 2u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static i865g_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_I865G;
+        __t0.dma_mask_size = 32u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
+        __t0.__slate_bits_0.__set_hws_needs_physical(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 2u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 2u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static i915g_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 5u32;
-__t0.dma_mask_size = 32u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
-__t0.__slate_bits_0.__set_hws_needs_physical(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 3u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 3u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static i915g_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_I915G;
+        __t0.dma_mask_size = 32u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
+        __t0.__slate_bits_0.__set_hws_needs_physical(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static i915gm_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 6u32;
-__t0.dma_mask_size = 32u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
-__t0.__slate_bits_0.__set_hws_needs_physical(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 3u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 3u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static i915gm_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_I915GM;
+        __t0.dma_mask_size = 32u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
+        __t0.__slate_bits_0.__set_hws_needs_physical(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static i945g_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 7u32;
-__t0.dma_mask_size = 32u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
-__t0.__slate_bits_0.__set_hws_needs_physical(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 3u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 3u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static i945g_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_I945G;
+        __t0.dma_mask_size = 32u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
+        __t0.__slate_bits_0.__set_hws_needs_physical(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static i945gm_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 8u32;
-__t0.dma_mask_size = 32u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
-__t0.__slate_bits_0.__set_hws_needs_physical(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 3u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 3u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static i945gm_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_I945GM;
+        __t0.dma_mask_size = 32u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__slate_bits_0.__set_unfenced_needs_alignment(1u8);
+        __t0.__slate_bits_0.__set_hws_needs_physical(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static g33_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 9u32;
-__t0.dma_mask_size = 36u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 3u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 3u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static g33_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_G33;
+        __t0.dma_mask_size = 36u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static pnv_g_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 10u32;
-__t0.dma_mask_size = 36u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 3u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 3u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static pnv_g_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_PINEVIEW;
+        __t0.dma_mask_size = 36u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static pnv_m_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 10u32;
-__t0.dma_mask_size = 36u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 3u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 3u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static pnv_m_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_PINEVIEW;
+        __t0.dma_mask_size = 36u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 3u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static i965g_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 11u32;
-__t0.dma_mask_size = 36u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(0u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__slate_bits_0.__set_hws_needs_physical(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 4u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 4u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static i965g_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_I965G;
+        __t0.dma_mask_size = 36u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(0u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__slate_bits_0.__set_hws_needs_physical(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 4u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 4u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static i965gm_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 12u32;
-__t0.dma_mask_size = 36u32;
-__t0.platform_engine_mask = 1u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(0u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__slate_bits_0.__set_hws_needs_physical(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 4u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 4u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static i965gm_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_I965GM;
+        __t0.dma_mask_size = 36u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(0u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__slate_bits_0.__set_hws_needs_physical(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 4u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 4u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static g45_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 13u32;
-__t0.dma_mask_size = 36u32;
-__t0.platform_engine_mask = 1025u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(0u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 4u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 4u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static g45_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_G45;
+        __t0.dma_mask_size = 36u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(0u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 4u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 4u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static gm45_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 14u32;
-__t0.dma_mask_size = 36u32;
-__t0.platform_engine_mask = 1025u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_gpu_reset_clobbers_display(0u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 4u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 4u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static gm45_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_GM45;
+        __t0.dma_mask_size = 36u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_gpu_reset_clobbers_display(0u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 4u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 4u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
 // ilk does support rc6, but we do not implement [power] contexts
-static ilk_d_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 15u32;
-__t0.dma_mask_size = 36u32;
-__t0.platform_engine_mask = 1025u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_rc6(0u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 5u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 5u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static ilk_d_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_IRONLAKE;
+        __t0.dma_mask_size = 36u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(0u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 5u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 5u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static ilk_m_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 15u32;
-__t0.dma_mask_size = 36u32;
-__t0.platform_engine_mask = 1025u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_rc6(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 5u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 5u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static ilk_m_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_IRONLAKE;
+        __t0.dma_mask_size = 36u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 5u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 5u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
 // snb does support rc6p, but enabling it causes various issues
-static snb_d_gt1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 16u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 1u8;
-__t0.platform_engine_mask = 1027u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 6u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 6u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static snb_d_gt1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_SANDYBRIDGE;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 1u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 6u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 6u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static snb_d_gt2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 16u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 1027u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 6u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 6u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static snb_d_gt2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_SANDYBRIDGE;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 6u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 6u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static snb_m_gt1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 16u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 1u8;
-__t0.platform_engine_mask = 1027u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 6u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 6u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static snb_m_gt1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_SANDYBRIDGE;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 1u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 6u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 6u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static snb_m_gt2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 16u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 1027u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 6u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 6u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static snb_m_gt2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_SANDYBRIDGE;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 6u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 6u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static ivb_d_gt1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 17u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 1u8;
-__t0.platform_engine_mask = 1027u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_l3_dpf(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 7u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 7u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static ivb_d_gt1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_IVYBRIDGE;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 1u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_l3_dpf(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static ivb_d_gt2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 17u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 1027u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_l3_dpf(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 7u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 7u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static ivb_d_gt2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_IVYBRIDGE;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_l3_dpf(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static ivb_m_gt1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 17u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 1u8;
-__t0.platform_engine_mask = 1027u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_l3_dpf(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 7u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 7u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static ivb_m_gt1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_IVYBRIDGE;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 1u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_l3_dpf(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static ivb_m_gt2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 17u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 1027u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_is_mobile(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_l3_dpf(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 7u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 7u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static ivb_m_gt2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_IVYBRIDGE;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_mobile(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_l3_dpf(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static ivb_q_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 17u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 1027u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_l3_dpf(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 7u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 7u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static ivb_q_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_IVYBRIDGE;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_l3_dpf(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static vlv_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 18u32;
-__t0.dma_mask_size = 40u32;
-__t0.platform_engine_mask = 1027u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 7u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 7u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static vlv_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_VALLEYVIEW;
+        __t0.dma_mask_size = 40u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
 // RC6p removed-by HSW
-static hsw_gt1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 19u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 1u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_l3_dpf(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 7u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 7u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static hsw_gt1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_HASWELL;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 1u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_l3_dpf(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static hsw_gt2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 19u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_l3_dpf(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 7u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 7u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static hsw_gt2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_HASWELL;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_l3_dpf(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static hsw_gt3_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 19u32;
-__t0.dma_mask_size = 40u32;
-__t0.gt = 3u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_l3_dpf(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 7u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 7u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 1u32;
-__t1.ppgtt_size = 31u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static hsw_gt3_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_HASWELL;
+        __t0.dma_mask_size = 40u32;
+        __t0.gt = 3u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_l3_dpf(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 7u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_ALIASING;
+            __t1.ppgtt_size = 31u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static bdw_gt1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 20u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 1u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 8u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 8u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static bdw_gt1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_BROADWELL;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 1u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 8u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 8u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static bdw_gt2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 20u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 8u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 8u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static bdw_gt2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_BROADWELL;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 8u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 8u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
 /// According to the device ID those devices are GT3, they were
 /// previously treated as not GT3, keep it like that.
-static bdw_rsvd_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 20u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 3u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 8u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 8u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static bdw_rsvd_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_BROADWELL;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 3u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 8u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 8u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static bdw_gt3_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 20u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 3u8;
-__t0.platform_engine_mask = 265219u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 8u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 8u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static bdw_gt3_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_BROADWELL;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 3u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32) | 1u64 << (VCS1 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 8u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 8u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static chv_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 21u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 8u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 8u8;
-__t3
-} };
-__t1.page_sizes = 4096u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 32u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static chv_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_CHERRYVIEW;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 8u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 8u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 32u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static skl_gt1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 22u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 1u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static skl_gt1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_SKYLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 1u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static skl_gt2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 22u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static skl_gt2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_SKYLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static skl_gt3_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 22u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 3u8;
-__t0.platform_engine_mask = 265219u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static skl_gt3_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_SKYLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 3u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32) | 1u64 << (VCS1 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static skl_gt4_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 22u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 4u8;
-__t0.platform_engine_mask = 265219u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static skl_gt4_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_SKYLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 4u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32) | 1u64 << (VCS1 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static bxt_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 23u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static bxt_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_BROXTON;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static glk_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 25u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static glk_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_GEMINILAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static kbl_gt1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 24u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 1u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static kbl_gt1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_KABYLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 1u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static kbl_gt2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 24u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static kbl_gt2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_KABYLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static kbl_gt3_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 24u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 3u8;
-__t0.platform_engine_mask = 265219u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static kbl_gt3_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_KABYLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 3u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32) | 1u64 << (VCS1 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static cfl_gt1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 26u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 1u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static cfl_gt1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_COFFEELAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 1u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static cfl_gt2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 26u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static cfl_gt2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_COFFEELAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static cfl_gt3_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 26u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 3u8;
-__t0.platform_engine_mask = 265219u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static cfl_gt3_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_COFFEELAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 3u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32) | 1u64 << (VCS1 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static cml_gt1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 27u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 1u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static cml_gt1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_COMETLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 1u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static cml_gt2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 27u32;
-__t0.dma_mask_size = 39u32;
-__t0.gt = 2u8;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 9u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 9u8;
-__t3
-} };
-__t1.page_sizes = 69632u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static cml_gt2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_COMETLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.gt = 2u8;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (BCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 9u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static icl_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 28u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 267267u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 11u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 11u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static icl_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_ICELAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (VECS0 as i32) | 1u64 << (VCS0 as i32) | 1u64 << (VCS2 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 11u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 11u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static ehl_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 29u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 11u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 11u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 36u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static ehl_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_ELKHARTLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (VCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 11u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 11u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 36u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static jsl_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 30u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 11u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 11u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 36u32;
-__t1
-};
-__t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static jsl_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_JASPERLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (VCS0 as i32) | 1u64 << (VECS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 11u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 11u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 36u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [0u32, 1u32, 2u32, 3u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static tgl_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 31u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 267267u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_global_mocs(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_pxp(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 12u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 12u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static tgl_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_TIGERLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (VECS0 as i32) | 1u64 << (VCS0 as i32) | 1u64 << (VCS2 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_global_mocs(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_pxp(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static rkl_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 32u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 263171u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_global_mocs(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_pxp(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 12u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 12u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static rkl_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_ROCKETLAKE;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (VECS0 as i32) | 1u64 << (VCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_global_mocs(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_pxp(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
 /// Wa_16011227922
-static dg1_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 33u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 267267u32;
-__t0.memory_regions = 67u32;
-__t0.__slate_bits_0.__set_is_dgfx(1u8);
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_global_mocs(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_heci_gscfi(1u8);
-__t0.__slate_bits_0.__set_has_llc(0u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_pxp(0u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 12u8;
-__t2.rel = 10u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 12u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 47u32;
-__t1
-};
-__t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static dg1_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_DG1;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (VECS0 as i32) | 1u64 << (VCS0 as i32) | 1u64 << (VCS2 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_LMEM_0 as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_LMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_dgfx(1u8);
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_global_mocs(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_heci_gscfi(1u8);
+        __t0.__slate_bits_0.__set_has_llc(0u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_pxp(0u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    rel: 10u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 47u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static adl_s_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 34u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 267267u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_global_mocs(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_pxp(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 12u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 12u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static adl_s_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_ALDERLAKE_S;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (VECS0 as i32) | 1u64 << (VCS0 as i32) | 1u64 << (VCS2 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_global_mocs(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_pxp(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static adl_p_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 35u32;
-__t0.dma_mask_size = 39u32;
-__t0.platform_engine_mask = 267267u32;
-__t0.memory_regions = 33u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_global_mocs(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_llc(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_pxp(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rc6p(0u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 12u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 12u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static adl_p_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_ALDERLAKE_P;
+        __t0.dma_mask_size = 39u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (VECS0 as i32) | 1u64 << (VCS0 as i32) | 1u64 << (VCS2 as i32))
+            as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_SMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_global_mocs(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_llc(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_pxp(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rc6p(0u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_coherent_ggtt(0u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static dg2_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 36u32;
-__t0.dma_mask_size = 46u32;
-__t0.platform_engine_mask = 63706115u32;
-__t0.memory_regions = 67u32;
-__t0.__slate_bits_0.__set_is_dgfx(1u8);
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_64k_pages(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_flat_ccs(1u8);
-__t0.__slate_bits_0.__set_has_global_mocs(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_heci_pxp(1u8);
-__t0.__slate_bits_0.__set_has_heci_gscfi(1u8);
-__t0.__slate_bits_0.__set_has_guc_deprivilege(1u8);
-__t0.__slate_bits_0.__set_has_llc(0u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_media_ratio_mode(1u8);
-__t0.__slate_bits_0.__set_has_mslice_steering(1u8);
-__t0.__slate_bits_0.__set_has_oa_bpc_reporting(1u8);
-__t0.__slate_bits_0.__set_has_oa_slice_contrib_limits(1u8);
-__t0.__slate_bits_0.__set_has_oam(1u8);
-__t0.__slate_bits_0.__set_has_pxp(0u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 12u8;
-__t2.rel = 55u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 12u8;
-__t3.rel = 55u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static dg2_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_DG2;
+        __t0.dma_mask_size = 46u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (VECS0 as i32) | 1u64 << (VECS1 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (VCS2 as i32) | 1u64 << (CCS0 as i32) | 1u64 << (CCS1 as i32)
+            | 1u64 << (CCS2 as i32) | 1u64 << (CCS3 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_LMEM_0 as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_LMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_is_dgfx(1u8);
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_64k_pages(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_flat_ccs(1u8);
+        __t0.__slate_bits_0.__set_has_global_mocs(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_heci_pxp(1u8);
+        __t0.__slate_bits_0.__set_has_heci_gscfi(1u8);
+        __t0.__slate_bits_0.__set_has_guc_deprivilege(1u8);
+        __t0.__slate_bits_0.__set_has_llc(0u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_media_ratio_mode(1u8);
+        __t0.__slate_bits_0.__set_has_mslice_steering(1u8);
+        __t0.__slate_bits_0.__set_has_oa_bpc_reporting(1u8);
+        __t0.__slate_bits_0.__set_has_oa_slice_contrib_limits(1u8);
+        __t0.__slate_bits_0.__set_has_oam(1u8);
+        __t0.__slate_bits_0.__set_has_pxp(0u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    rel: 55u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    rel: 55u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static ats_m_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 36u32;
-__t0.dma_mask_size = 46u32;
-__t0.platform_engine_mask = 63706115u32;
-__t0.memory_regions = 67u32;
-__t0.__slate_bits_0.__set_require_force_probe(1u8);
-__t0.__slate_bits_0.__set_is_dgfx(1u8);
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_64k_pages(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_flat_ccs(1u8);
-__t0.__slate_bits_0.__set_has_global_mocs(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_heci_pxp(1u8);
-__t0.__slate_bits_0.__set_has_heci_gscfi(1u8);
-__t0.__slate_bits_0.__set_has_guc_deprivilege(1u8);
-__t0.__slate_bits_0.__set_has_llc(0u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_media_ratio_mode(1u8);
-__t0.__slate_bits_0.__set_has_mslice_steering(1u8);
-__t0.__slate_bits_0.__set_has_oa_bpc_reporting(1u8);
-__t0.__slate_bits_0.__set_has_oa_slice_contrib_limits(1u8);
-__t0.__slate_bits_0.__set_has_oam(1u8);
-__t0.__slate_bits_0.__set_has_pxp(0u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__slate_bits_0.__set_tuning_thread_rr_after_dep(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 12u8;
-__t2.rel = 55u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 12u8;
-__t3.rel = 55u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
-__t0.max_pat_index = 3u32;
-__t0
-});
+static ats_m_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_DG2;
+        __t0.dma_mask_size = 46u32;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (VECS0 as i32) | 1u64 << (VECS1 as i32) | 1u64 << (VCS0 as i32)
+            | 1u64 << (VCS2 as i32) | 1u64 << (CCS0 as i32) | 1u64 << (CCS1 as i32)
+            | 1u64 << (CCS2 as i32) | 1u64 << (CCS3 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_LMEM_0 as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_LMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_require_force_probe(1u8);
+        __t0.__slate_bits_0.__set_is_dgfx(1u8);
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_64k_pages(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_flat_ccs(1u8);
+        __t0.__slate_bits_0.__set_has_global_mocs(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_heci_pxp(1u8);
+        __t0.__slate_bits_0.__set_has_heci_gscfi(1u8);
+        __t0.__slate_bits_0.__set_has_guc_deprivilege(1u8);
+        __t0.__slate_bits_0.__set_has_llc(0u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_media_ratio_mode(1u8);
+        __t0.__slate_bits_0.__set_has_mslice_steering(1u8);
+        __t0.__slate_bits_0.__set_has_oa_bpc_reporting(1u8);
+        __t0.__slate_bits_0.__set_has_oa_slice_contrib_limits(1u8);
+        __t0.__slate_bits_0.__set_has_oam(1u8);
+        __t0.__slate_bits_0.__set_has_pxp(0u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__slate_bits_0.__set_tuning_thread_rr_after_dep(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    rel: 55u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    rel: 55u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [3u32, 0u32, 0u32, 2u32];
+        __t0.max_pat_index = 3u32;
+        __t0
+    },
+);
 
-static xelpmp_extra_gt: __SlateAlign16<[intel_gt_definition; 2]> = __SlateAlign16([{
-let mut __t0: intel_gt_definition = unsafe { core::mem::zeroed() };
-__t0.r#type = 2u32;
-__t0.name = b"Standalone Media GT\0".as_ptr() as *mut u8;
-__t0.gsi_offset = 3670016u32;
-__t0.engine_mask = 67376128u32;
-__t0
-}, {
-let mut __t1: intel_gt_definition = unsafe { core::mem::zeroed() };
-__t1
-}]);
+static xelpmp_extra_gt: __SlateAlign16<[intel_gt_definition; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: intel_gt_definition = unsafe { core::mem::zeroed() };
+            __t0.r#type = GT_MEDIA;
+            __t0.name = c"Standalone Media GT".as_ptr() as *mut u8;
+            __t0.gsi_offset = 0x380000u32;
+            __t0.engine_mask = (1u64 << (VECS0 as i32) | 1u64 << (VCS0 as i32)
+                | 1u64 << (VCS2 as i32) | 1u64 << (GSC0 as i32)) as u32;
+            __t0
+        },
+        {
+            let mut __t1: intel_gt_definition = unsafe { core::mem::zeroed() };
+            __t1
+        },
+    ],
+);
 
 /// Real graphics IP version will be obtained from hardware GMD_ID
 /// register.  Value provided here is just for sanity checking.
-static mtl_info: __SlateConst<intel_device_info> = __SlateConst({
-let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
-__t0.platform = 37u32;
-__t0.dma_mask_size = 46u32;
-__t0.extra_gt_list = unsafe { core::ptr::addr_of!(xelpmp_extra_gt.0) as *const intel_gt_definition };
-__t0.platform_engine_mask = 4194307u32;
-__t0.memory_regions = 65u32;
-__t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
-__t0.__slate_bits_0.__set_has_reset_engine(1u8);
-__t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
-__t0.__slate_bits_0.__set_has_flat_ccs(0u8);
-__t0.__slate_bits_0.__set_has_global_mocs(1u8);
-__t0.__slate_bits_0.__set_has_gmd_id(1u8);
-__t0.__slate_bits_0.__set_has_gt_uc(1u8);
-__t0.__slate_bits_0.__set_has_guc_deprivilege(1u8);
-__t0.__slate_bits_0.__set_has_guc_tlb_invalidation(1u8);
-__t0.__slate_bits_0.__set_has_llc(0u8);
-__t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
-__t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
-__t0.__slate_bits_0.__set_has_mslice_steering(0u8);
-__t0.__slate_bits_0.__set_has_oa_bpc_reporting(1u8);
-__t0.__slate_bits_0.__set_has_oa_slice_contrib_limits(1u8);
-__t0.__slate_bits_0.__set_has_oam(1u8);
-__t0.__slate_bits_0.__set_has_pxp(1u8);
-__t0.__slate_bits_0.__set_has_rc6(1u8);
-__t0.__slate_bits_0.__set_has_rps(1u8);
-__t0.__slate_bits_0.__set_has_runtime_pm(1u8);
-__t0.__slate_bits_0.__set_has_snoop(1u8);
-__t0.__runtime = {
-let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
-__t1.graphics = __SlateRecord_intel_device_info_h_195 { ip: {
-let mut __t2: intel_ip_version = unsafe { core::mem::zeroed() };
-__t2.ver = 12u8;
-__t2.rel = 70u8;
-__t2
-} };
-__t1.media = __SlateRecord_intel_device_info_h_198 { ip: {
-let mut __t3: intel_ip_version = unsafe { core::mem::zeroed() };
-__t3.ver = 13u8;
-__t3
-} };
-__t1.page_sizes = 2166784u32;
-__t1.ppgtt_type = 2u32;
-__t1.ppgtt_size = 48u32;
-__t1
-};
-__t0.cachelevel_to_pat = [2u32, 3u32, 3u32, 1u32];
-__t0.max_pat_index = 4u32;
-__t0
-});
+static mtl_info: __SlateConst<intel_device_info> = __SlateConst(
+    {
+        let mut __t0: intel_device_info = unsafe { core::mem::zeroed() };
+        __t0.platform = INTEL_METEORLAKE;
+        __t0.dma_mask_size = 46u32;
+        __t0.extra_gt_list = core::ptr::addr_of!(xelpmp_extra_gt.0)
+            as *const intel_gt_definition;
+        __t0.platform_engine_mask = (1u64 << (RCS0 as i32) | 1u64 << (BCS0 as i32)
+            | 1u64 << (CCS0 as i32)) as u32;
+        __t0.memory_regions = (1u64 << (INTEL_REGION_SMEM as i32)
+            | 1u64 << (INTEL_REGION_STOLEN_LMEM as i32)) as u32;
+        __t0.__slate_bits_0.__set_has_64bit_reloc(1u8);
+        __t0.__slate_bits_0.__set_has_reset_engine(1u8);
+        __t0.__slate_bits_0.__set_has_3d_pipeline(1u8);
+        __t0.__slate_bits_0.__set_has_flat_ccs(0u8);
+        __t0.__slate_bits_0.__set_has_global_mocs(1u8);
+        __t0.__slate_bits_0.__set_has_gmd_id(1u8);
+        __t0.__slate_bits_0.__set_has_gt_uc(1u8);
+        __t0.__slate_bits_0.__set_has_guc_deprivilege(1u8);
+        __t0.__slate_bits_0.__set_has_guc_tlb_invalidation(1u8);
+        __t0.__slate_bits_0.__set_has_llc(0u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_contexts(1u8);
+        __t0.__slate_bits_0.__set_has_logical_ring_elsq(1u8);
+        __t0.__slate_bits_0.__set_has_mslice_steering(0u8);
+        __t0.__slate_bits_0.__set_has_oa_bpc_reporting(1u8);
+        __t0.__slate_bits_0.__set_has_oa_slice_contrib_limits(1u8);
+        __t0.__slate_bits_0.__set_has_oam(1u8);
+        __t0.__slate_bits_0.__set_has_pxp(1u8);
+        __t0.__slate_bits_0.__set_has_rc6(1u8);
+        __t0.__slate_bits_0.__set_has_rps(1u8);
+        __t0.__slate_bits_0.__set_has_runtime_pm(1u8);
+        __t0.__slate_bits_0.__set_has_snoop(1u8);
+        __t0.__runtime = {
+            let mut __t1: intel_runtime_info = unsafe { core::mem::zeroed() };
+            __t1.graphics = __SlateRecord_intel_device_info_h_195 {
+                ip: intel_ip_version {
+                    ver: 12u8,
+                    rel: 70u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.media = __SlateRecord_intel_device_info_h_198 {
+                ip: intel_ip_version {
+                    ver: 13u8,
+                    ..intel_ip_version::ZERO
+                },
+            };
+            __t1.page_sizes = (1u64 << 12i32 | 1u64 << 16i32 | 1u64 << 21i32) as u32;
+            __t1.ppgtt_type = INTEL_PPGTT_FULL;
+            __t1.ppgtt_size = 48u32;
+            __t1
+        };
+        __t0.cachelevel_to_pat = [2u32, 3u32, 3u32, 1u32];
+        __t0.max_pat_index = 4u32;
+        __t0
+    },
+);
 
 /// Make sure any device matches here are from most specific to most
 /// general.  For example, since the Quanta match is based on the subsystem
 /// and subvendor IDs, we need it to come before the more general IVB
 /// PCI ID matches, otherwise we'll use the wrong info struct above.
 /// must be first IVB
-static mut pciidlist: core::mem::MaybeUninit<__SlateImage_pciidlist> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage_pciidlist> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(*__t1).0[0].vendor = 32902u32;
-(*__t1).0[0].device = 13687u32;
-(*__t1).0[0].subvendor = 4294967295u32;
-(*__t1).0[0].subdevice = 4294967295u32;
-(*__t1).0[0].class = 196608u32;
-(*__t1).0[0].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[0].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i830_info.0) }) });
-(*__t1).0[1].vendor = 32902u32;
-(*__t1).0[1].device = 9570u32;
-(*__t1).0[1].subvendor = 4294967295u32;
-(*__t1).0[1].subdevice = 4294967295u32;
-(*__t1).0[1].class = 196608u32;
-(*__t1).0[1].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[1].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i845g_info.0) }) });
-(*__t1).0[2].vendor = 32902u32;
-(*__t1).0[2].device = 13698u32;
-(*__t1).0[2].subvendor = 4294967295u32;
-(*__t1).0[2].subdevice = 4294967295u32;
-(*__t1).0[2].class = 196608u32;
-(*__t1).0[2].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[2].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i85x_info.0) }) });
-(*__t1).0[3].vendor = 32902u32;
-(*__t1).0[3].device = 13710u32;
-(*__t1).0[3].subvendor = 4294967295u32;
-(*__t1).0[3].subdevice = 4294967295u32;
-(*__t1).0[3].class = 196608u32;
-(*__t1).0[3].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[3].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i85x_info.0) }) });
-(*__t1).0[4].vendor = 32902u32;
-(*__t1).0[4].device = 9586u32;
-(*__t1).0[4].subvendor = 4294967295u32;
-(*__t1).0[4].subdevice = 4294967295u32;
-(*__t1).0[4].class = 196608u32;
-(*__t1).0[4].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[4].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i865g_info.0) }) });
-(*__t1).0[5].vendor = 32902u32;
-(*__t1).0[5].device = 9602u32;
-(*__t1).0[5].subvendor = 4294967295u32;
-(*__t1).0[5].subdevice = 4294967295u32;
-(*__t1).0[5].class = 196608u32;
-(*__t1).0[5].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[5].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i915g_info.0) }) });
-(*__t1).0[6].vendor = 32902u32;
-(*__t1).0[6].device = 9610u32;
-(*__t1).0[6].subvendor = 4294967295u32;
-(*__t1).0[6].subdevice = 4294967295u32;
-(*__t1).0[6].class = 196608u32;
-(*__t1).0[6].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[6].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i915g_info.0) }) });
-(*__t1).0[7].vendor = 32902u32;
-(*__t1).0[7].device = 9618u32;
-(*__t1).0[7].subvendor = 4294967295u32;
-(*__t1).0[7].subdevice = 4294967295u32;
-(*__t1).0[7].class = 196608u32;
-(*__t1).0[7].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[7].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i915gm_info.0) }) });
-(*__t1).0[8].vendor = 32902u32;
-(*__t1).0[8].device = 10098u32;
-(*__t1).0[8].subvendor = 4294967295u32;
-(*__t1).0[8].subdevice = 4294967295u32;
-(*__t1).0[8].class = 196608u32;
-(*__t1).0[8].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[8].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i945g_info.0) }) });
-(*__t1).0[9].vendor = 32902u32;
-(*__t1).0[9].device = 10146u32;
-(*__t1).0[9].subvendor = 4294967295u32;
-(*__t1).0[9].subdevice = 4294967295u32;
-(*__t1).0[9].class = 196608u32;
-(*__t1).0[9].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[9].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i945gm_info.0) }) });
-(*__t1).0[10].vendor = 32902u32;
-(*__t1).0[10].device = 10158u32;
-(*__t1).0[10].subvendor = 4294967295u32;
-(*__t1).0[10].subdevice = 4294967295u32;
-(*__t1).0[10].class = 196608u32;
-(*__t1).0[10].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[10].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i945gm_info.0) }) });
-(*__t1).0[11].vendor = 32902u32;
-(*__t1).0[11].device = 10610u32;
-(*__t1).0[11].subvendor = 4294967295u32;
-(*__t1).0[11].subdevice = 4294967295u32;
-(*__t1).0[11].class = 196608u32;
-(*__t1).0[11].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[11].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i965g_info.0) }) });
-(*__t1).0[12].vendor = 32902u32;
-(*__t1).0[12].device = 10626u32;
-(*__t1).0[12].subvendor = 4294967295u32;
-(*__t1).0[12].subdevice = 4294967295u32;
-(*__t1).0[12].class = 196608u32;
-(*__t1).0[12].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[12].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i965g_info.0) }) });
-(*__t1).0[13].vendor = 32902u32;
-(*__t1).0[13].device = 10642u32;
-(*__t1).0[13].subvendor = 4294967295u32;
-(*__t1).0[13].subdevice = 4294967295u32;
-(*__t1).0[13].class = 196608u32;
-(*__t1).0[13].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[13].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i965g_info.0) }) });
-(*__t1).0[14].vendor = 32902u32;
-(*__t1).0[14].device = 10658u32;
-(*__t1).0[14].subvendor = 4294967295u32;
-(*__t1).0[14].subdevice = 4294967295u32;
-(*__t1).0[14].class = 196608u32;
-(*__t1).0[14].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[14].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i965g_info.0) }) });
-(*__t1).0[15].vendor = 32902u32;
-(*__t1).0[15].device = 10674u32;
-(*__t1).0[15].subvendor = 4294967295u32;
-(*__t1).0[15].subdevice = 4294967295u32;
-(*__t1).0[15].class = 196608u32;
-(*__t1).0[15].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[15].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(g33_info.0) }) });
-(*__t1).0[16].vendor = 32902u32;
-(*__t1).0[16].device = 10690u32;
-(*__t1).0[16].subvendor = 4294967295u32;
-(*__t1).0[16].subdevice = 4294967295u32;
-(*__t1).0[16].class = 196608u32;
-(*__t1).0[16].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[16].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(g33_info.0) }) });
-(*__t1).0[17].vendor = 32902u32;
-(*__t1).0[17].device = 10706u32;
-(*__t1).0[17].subvendor = 4294967295u32;
-(*__t1).0[17].subdevice = 4294967295u32;
-(*__t1).0[17].class = 196608u32;
-(*__t1).0[17].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[17].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(g33_info.0) }) });
-(*__t1).0[18].vendor = 32902u32;
-(*__t1).0[18].device = 10754u32;
-(*__t1).0[18].subvendor = 4294967295u32;
-(*__t1).0[18].subdevice = 4294967295u32;
-(*__t1).0[18].class = 196608u32;
-(*__t1).0[18].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[18].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i965gm_info.0) }) });
-(*__t1).0[19].vendor = 32902u32;
-(*__t1).0[19].device = 10770u32;
-(*__t1).0[19].subvendor = 4294967295u32;
-(*__t1).0[19].subdevice = 4294967295u32;
-(*__t1).0[19].class = 196608u32;
-(*__t1).0[19].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[19].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(i965gm_info.0) }) });
-(*__t1).0[20].vendor = 32902u32;
-(*__t1).0[20].device = 10818u32;
-(*__t1).0[20].subvendor = 4294967295u32;
-(*__t1).0[20].subdevice = 4294967295u32;
-(*__t1).0[20].class = 196608u32;
-(*__t1).0[20].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[20].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(gm45_info.0) }) });
-(*__t1).0[21].vendor = 32902u32;
-(*__t1).0[21].device = 11778u32;
-(*__t1).0[21].subvendor = 4294967295u32;
-(*__t1).0[21].subdevice = 4294967295u32;
-(*__t1).0[21].class = 196608u32;
-(*__t1).0[21].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[21].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(g45_info.0) }) });
-(*__t1).0[22].vendor = 32902u32;
-(*__t1).0[22].device = 11794u32;
-(*__t1).0[22].subvendor = 4294967295u32;
-(*__t1).0[22].subdevice = 4294967295u32;
-(*__t1).0[22].class = 196608u32;
-(*__t1).0[22].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[22].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(g45_info.0) }) });
-(*__t1).0[23].vendor = 32902u32;
-(*__t1).0[23].device = 11810u32;
-(*__t1).0[23].subvendor = 4294967295u32;
-(*__t1).0[23].subdevice = 4294967295u32;
-(*__t1).0[23].class = 196608u32;
-(*__t1).0[23].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[23].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(g45_info.0) }) });
-(*__t1).0[24].vendor = 32902u32;
-(*__t1).0[24].device = 11826u32;
-(*__t1).0[24].subvendor = 4294967295u32;
-(*__t1).0[24].subdevice = 4294967295u32;
-(*__t1).0[24].class = 196608u32;
-(*__t1).0[24].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[24].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(g45_info.0) }) });
-(*__t1).0[25].vendor = 32902u32;
-(*__t1).0[25].device = 11842u32;
-(*__t1).0[25].subvendor = 4294967295u32;
-(*__t1).0[25].subdevice = 4294967295u32;
-(*__t1).0[25].class = 196608u32;
-(*__t1).0[25].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[25].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(g45_info.0) }) });
-(*__t1).0[26].vendor = 32902u32;
-(*__t1).0[26].device = 11922u32;
-(*__t1).0[26].subvendor = 4294967295u32;
-(*__t1).0[26].subdevice = 4294967295u32;
-(*__t1).0[26].class = 196608u32;
-(*__t1).0[26].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[26].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(g45_info.0) }) });
-(*__t1).0[27].vendor = 32902u32;
-(*__t1).0[27].device = 40961u32;
-(*__t1).0[27].subvendor = 4294967295u32;
-(*__t1).0[27].subdevice = 4294967295u32;
-(*__t1).0[27].class = 196608u32;
-(*__t1).0[27].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[27].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(pnv_g_info.0) }) });
-(*__t1).0[28].vendor = 32902u32;
-(*__t1).0[28].device = 40977u32;
-(*__t1).0[28].subvendor = 4294967295u32;
-(*__t1).0[28].subdevice = 4294967295u32;
-(*__t1).0[28].class = 196608u32;
-(*__t1).0[28].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[28].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(pnv_m_info.0) }) });
-(*__t1).0[29].vendor = 32902u32;
-(*__t1).0[29].device = 66u32;
-(*__t1).0[29].subvendor = 4294967295u32;
-(*__t1).0[29].subdevice = 4294967295u32;
-(*__t1).0[29].class = 196608u32;
-(*__t1).0[29].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[29].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ilk_d_info.0) }) });
-(*__t1).0[30].vendor = 32902u32;
-(*__t1).0[30].device = 70u32;
-(*__t1).0[30].subvendor = 4294967295u32;
-(*__t1).0[30].subdevice = 4294967295u32;
-(*__t1).0[30].class = 196608u32;
-(*__t1).0[30].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[30].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ilk_m_info.0) }) });
-(*__t1).0[31].vendor = 32902u32;
-(*__t1).0[31].device = 258u32;
-(*__t1).0[31].subvendor = 4294967295u32;
-(*__t1).0[31].subdevice = 4294967295u32;
-(*__t1).0[31].class = 196608u32;
-(*__t1).0[31].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[31].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(snb_d_gt1_info.0) }) });
-(*__t1).0[32].vendor = 32902u32;
-(*__t1).0[32].device = 266u32;
-(*__t1).0[32].subvendor = 4294967295u32;
-(*__t1).0[32].subdevice = 4294967295u32;
-(*__t1).0[32].class = 196608u32;
-(*__t1).0[32].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[32].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(snb_d_gt1_info.0) }) });
-(*__t1).0[33].vendor = 32902u32;
-(*__t1).0[33].device = 274u32;
-(*__t1).0[33].subvendor = 4294967295u32;
-(*__t1).0[33].subdevice = 4294967295u32;
-(*__t1).0[33].class = 196608u32;
-(*__t1).0[33].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[33].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(snb_d_gt2_info.0) }) });
-(*__t1).0[34].vendor = 32902u32;
-(*__t1).0[34].device = 290u32;
-(*__t1).0[34].subvendor = 4294967295u32;
-(*__t1).0[34].subdevice = 4294967295u32;
-(*__t1).0[34].class = 196608u32;
-(*__t1).0[34].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[34].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(snb_d_gt2_info.0) }) });
-(*__t1).0[35].vendor = 32902u32;
-(*__t1).0[35].device = 262u32;
-(*__t1).0[35].subvendor = 4294967295u32;
-(*__t1).0[35].subdevice = 4294967295u32;
-(*__t1).0[35].class = 196608u32;
-(*__t1).0[35].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[35].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(snb_m_gt1_info.0) }) });
-(*__t1).0[36].vendor = 32902u32;
-(*__t1).0[36].device = 278u32;
-(*__t1).0[36].subvendor = 4294967295u32;
-(*__t1).0[36].subdevice = 4294967295u32;
-(*__t1).0[36].class = 196608u32;
-(*__t1).0[36].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[36].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(snb_m_gt2_info.0) }) });
-(*__t1).0[37].vendor = 32902u32;
-(*__t1).0[37].device = 294u32;
-(*__t1).0[37].subvendor = 4294967295u32;
-(*__t1).0[37].subdevice = 4294967295u32;
-(*__t1).0[37].class = 196608u32;
-(*__t1).0[37].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[37].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(snb_m_gt2_info.0) }) });
-(*__t1).0[38].vendor = 32902u32;
-(*__t1).0[38].device = 362u32;
-(*__t1).0[38].subvendor = 5421u32;
-(*__t1).0[38].subdevice = 35216u32;
-(*__t1).0[38].class = 196608u32;
-(*__t1).0[38].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[38].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ivb_q_info.0) }) });
-(*__t1).0[39].vendor = 32902u32;
-(*__t1).0[39].device = 342u32;
-(*__t1).0[39].subvendor = 4294967295u32;
-(*__t1).0[39].subdevice = 4294967295u32;
-(*__t1).0[39].class = 196608u32;
-(*__t1).0[39].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[39].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ivb_m_gt1_info.0) }) });
-(*__t1).0[40].vendor = 32902u32;
-(*__t1).0[40].device = 358u32;
-(*__t1).0[40].subvendor = 4294967295u32;
-(*__t1).0[40].subdevice = 4294967295u32;
-(*__t1).0[40].class = 196608u32;
-(*__t1).0[40].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[40].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ivb_m_gt2_info.0) }) });
-(*__t1).0[41].vendor = 32902u32;
-(*__t1).0[41].device = 338u32;
-(*__t1).0[41].subvendor = 4294967295u32;
-(*__t1).0[41].subdevice = 4294967295u32;
-(*__t1).0[41].class = 196608u32;
-(*__t1).0[41].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[41].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ivb_d_gt1_info.0) }) });
-(*__t1).0[42].vendor = 32902u32;
-(*__t1).0[42].device = 346u32;
-(*__t1).0[42].subvendor = 4294967295u32;
-(*__t1).0[42].subdevice = 4294967295u32;
-(*__t1).0[42].class = 196608u32;
-(*__t1).0[42].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[42].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ivb_d_gt1_info.0) }) });
-(*__t1).0[43].vendor = 32902u32;
-(*__t1).0[43].device = 354u32;
-(*__t1).0[43].subvendor = 4294967295u32;
-(*__t1).0[43].subdevice = 4294967295u32;
-(*__t1).0[43].class = 196608u32;
-(*__t1).0[43].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[43].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ivb_d_gt2_info.0) }) });
-(*__t1).0[44].vendor = 32902u32;
-(*__t1).0[44].device = 362u32;
-(*__t1).0[44].subvendor = 4294967295u32;
-(*__t1).0[44].subdevice = 4294967295u32;
-(*__t1).0[44].class = 196608u32;
-(*__t1).0[44].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[44].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ivb_d_gt2_info.0) }) });
-(*__t1).0[45].vendor = 32902u32;
-(*__t1).0[45].device = 2562u32;
-(*__t1).0[45].subvendor = 4294967295u32;
-(*__t1).0[45].subdevice = 4294967295u32;
-(*__t1).0[45].class = 196608u32;
-(*__t1).0[45].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[45].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[46].vendor = 32902u32;
-(*__t1).0[46].device = 2566u32;
-(*__t1).0[46].subvendor = 4294967295u32;
-(*__t1).0[46].subdevice = 4294967295u32;
-(*__t1).0[46].class = 196608u32;
-(*__t1).0[46].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[46].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[47].vendor = 32902u32;
-(*__t1).0[47].device = 2570u32;
-(*__t1).0[47].subvendor = 4294967295u32;
-(*__t1).0[47].subdevice = 4294967295u32;
-(*__t1).0[47].class = 196608u32;
-(*__t1).0[47].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[47].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[48].vendor = 32902u32;
-(*__t1).0[48].device = 2571u32;
-(*__t1).0[48].subvendor = 4294967295u32;
-(*__t1).0[48].subdevice = 4294967295u32;
-(*__t1).0[48].class = 196608u32;
-(*__t1).0[48].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[48].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[49].vendor = 32902u32;
-(*__t1).0[49].device = 2574u32;
-(*__t1).0[49].subvendor = 4294967295u32;
-(*__t1).0[49].subdevice = 4294967295u32;
-(*__t1).0[49].class = 196608u32;
-(*__t1).0[49].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[49].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[50].vendor = 32902u32;
-(*__t1).0[50].device = 1026u32;
-(*__t1).0[50].subvendor = 4294967295u32;
-(*__t1).0[50].subdevice = 4294967295u32;
-(*__t1).0[50].class = 196608u32;
-(*__t1).0[50].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[50].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[51].vendor = 32902u32;
-(*__t1).0[51].device = 1030u32;
-(*__t1).0[51].subvendor = 4294967295u32;
-(*__t1).0[51].subdevice = 4294967295u32;
-(*__t1).0[51].class = 196608u32;
-(*__t1).0[51].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[51].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[52].vendor = 32902u32;
-(*__t1).0[52].device = 1034u32;
-(*__t1).0[52].subvendor = 4294967295u32;
-(*__t1).0[52].subdevice = 4294967295u32;
-(*__t1).0[52].class = 196608u32;
-(*__t1).0[52].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[52].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[53].vendor = 32902u32;
-(*__t1).0[53].device = 1035u32;
-(*__t1).0[53].subvendor = 4294967295u32;
-(*__t1).0[53].subdevice = 4294967295u32;
-(*__t1).0[53].class = 196608u32;
-(*__t1).0[53].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[53].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[54].vendor = 32902u32;
-(*__t1).0[54].device = 1038u32;
-(*__t1).0[54].subvendor = 4294967295u32;
-(*__t1).0[54].subdevice = 4294967295u32;
-(*__t1).0[54].class = 196608u32;
-(*__t1).0[54].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[54].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[55].vendor = 32902u32;
-(*__t1).0[55].device = 3074u32;
-(*__t1).0[55].subvendor = 4294967295u32;
-(*__t1).0[55].subdevice = 4294967295u32;
-(*__t1).0[55].class = 196608u32;
-(*__t1).0[55].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[55].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[56].vendor = 32902u32;
-(*__t1).0[56].device = 3078u32;
-(*__t1).0[56].subvendor = 4294967295u32;
-(*__t1).0[56].subdevice = 4294967295u32;
-(*__t1).0[56].class = 196608u32;
-(*__t1).0[56].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[56].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[57].vendor = 32902u32;
-(*__t1).0[57].device = 3082u32;
-(*__t1).0[57].subvendor = 4294967295u32;
-(*__t1).0[57].subdevice = 4294967295u32;
-(*__t1).0[57].class = 196608u32;
-(*__t1).0[57].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[57].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[58].vendor = 32902u32;
-(*__t1).0[58].device = 3083u32;
-(*__t1).0[58].subvendor = 4294967295u32;
-(*__t1).0[58].subdevice = 4294967295u32;
-(*__t1).0[58].class = 196608u32;
-(*__t1).0[58].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[58].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[59].vendor = 32902u32;
-(*__t1).0[59].device = 3086u32;
-(*__t1).0[59].subvendor = 4294967295u32;
-(*__t1).0[59].subdevice = 4294967295u32;
-(*__t1).0[59].class = 196608u32;
-(*__t1).0[59].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[59].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[60].vendor = 32902u32;
-(*__t1).0[60].device = 3330u32;
-(*__t1).0[60].subvendor = 4294967295u32;
-(*__t1).0[60].subdevice = 4294967295u32;
-(*__t1).0[60].class = 196608u32;
-(*__t1).0[60].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[60].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[61].vendor = 32902u32;
-(*__t1).0[61].device = 3334u32;
-(*__t1).0[61].subvendor = 4294967295u32;
-(*__t1).0[61].subdevice = 4294967295u32;
-(*__t1).0[61].class = 196608u32;
-(*__t1).0[61].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[61].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[62].vendor = 32902u32;
-(*__t1).0[62].device = 3338u32;
-(*__t1).0[62].subvendor = 4294967295u32;
-(*__t1).0[62].subdevice = 4294967295u32;
-(*__t1).0[62].class = 196608u32;
-(*__t1).0[62].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[62].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[63].vendor = 32902u32;
-(*__t1).0[63].device = 3339u32;
-(*__t1).0[63].subvendor = 4294967295u32;
-(*__t1).0[63].subdevice = 4294967295u32;
-(*__t1).0[63].class = 196608u32;
-(*__t1).0[63].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[63].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[64].vendor = 32902u32;
-(*__t1).0[64].device = 3342u32;
-(*__t1).0[64].subvendor = 4294967295u32;
-(*__t1).0[64].subdevice = 4294967295u32;
-(*__t1).0[64].class = 196608u32;
-(*__t1).0[64].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[64].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt1_info.0) }) });
-(*__t1).0[65].vendor = 32902u32;
-(*__t1).0[65].device = 2578u32;
-(*__t1).0[65].subvendor = 4294967295u32;
-(*__t1).0[65].subdevice = 4294967295u32;
-(*__t1).0[65].class = 196608u32;
-(*__t1).0[65].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[65].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[66].vendor = 32902u32;
-(*__t1).0[66].device = 2582u32;
-(*__t1).0[66].subvendor = 4294967295u32;
-(*__t1).0[66].subdevice = 4294967295u32;
-(*__t1).0[66].class = 196608u32;
-(*__t1).0[66].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[66].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[67].vendor = 32902u32;
-(*__t1).0[67].device = 2586u32;
-(*__t1).0[67].subvendor = 4294967295u32;
-(*__t1).0[67].subdevice = 4294967295u32;
-(*__t1).0[67].class = 196608u32;
-(*__t1).0[67].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[67].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[68].vendor = 32902u32;
-(*__t1).0[68].device = 2587u32;
-(*__t1).0[68].subvendor = 4294967295u32;
-(*__t1).0[68].subdevice = 4294967295u32;
-(*__t1).0[68].class = 196608u32;
-(*__t1).0[68].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[68].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[69].vendor = 32902u32;
-(*__t1).0[69].device = 2590u32;
-(*__t1).0[69].subvendor = 4294967295u32;
-(*__t1).0[69].subdevice = 4294967295u32;
-(*__t1).0[69].class = 196608u32;
-(*__t1).0[69].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[69].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[70].vendor = 32902u32;
-(*__t1).0[70].device = 1042u32;
-(*__t1).0[70].subvendor = 4294967295u32;
-(*__t1).0[70].subdevice = 4294967295u32;
-(*__t1).0[70].class = 196608u32;
-(*__t1).0[70].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[70].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[71].vendor = 32902u32;
-(*__t1).0[71].device = 1046u32;
-(*__t1).0[71].subvendor = 4294967295u32;
-(*__t1).0[71].subdevice = 4294967295u32;
-(*__t1).0[71].class = 196608u32;
-(*__t1).0[71].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[71].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[72].vendor = 32902u32;
-(*__t1).0[72].device = 1050u32;
-(*__t1).0[72].subvendor = 4294967295u32;
-(*__t1).0[72].subdevice = 4294967295u32;
-(*__t1).0[72].class = 196608u32;
-(*__t1).0[72].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[72].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[73].vendor = 32902u32;
-(*__t1).0[73].device = 1051u32;
-(*__t1).0[73].subvendor = 4294967295u32;
-(*__t1).0[73].subdevice = 4294967295u32;
-(*__t1).0[73].class = 196608u32;
-(*__t1).0[73].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[73].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[74].vendor = 32902u32;
-(*__t1).0[74].device = 1054u32;
-(*__t1).0[74].subvendor = 4294967295u32;
-(*__t1).0[74].subdevice = 4294967295u32;
-(*__t1).0[74].class = 196608u32;
-(*__t1).0[74].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[74].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[75].vendor = 32902u32;
-(*__t1).0[75].device = 3090u32;
-(*__t1).0[75].subvendor = 4294967295u32;
-(*__t1).0[75].subdevice = 4294967295u32;
-(*__t1).0[75].class = 196608u32;
-(*__t1).0[75].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[75].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[76].vendor = 32902u32;
-(*__t1).0[76].device = 3094u32;
-(*__t1).0[76].subvendor = 4294967295u32;
-(*__t1).0[76].subdevice = 4294967295u32;
-(*__t1).0[76].class = 196608u32;
-(*__t1).0[76].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[76].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[77].vendor = 32902u32;
-(*__t1).0[77].device = 3098u32;
-(*__t1).0[77].subvendor = 4294967295u32;
-(*__t1).0[77].subdevice = 4294967295u32;
-(*__t1).0[77].class = 196608u32;
-(*__t1).0[77].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[77].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[78].vendor = 32902u32;
-(*__t1).0[78].device = 3099u32;
-(*__t1).0[78].subvendor = 4294967295u32;
-(*__t1).0[78].subdevice = 4294967295u32;
-(*__t1).0[78].class = 196608u32;
-(*__t1).0[78].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[78].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[79].vendor = 32902u32;
-(*__t1).0[79].device = 3102u32;
-(*__t1).0[79].subvendor = 4294967295u32;
-(*__t1).0[79].subdevice = 4294967295u32;
-(*__t1).0[79].class = 196608u32;
-(*__t1).0[79].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[79].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[80].vendor = 32902u32;
-(*__t1).0[80].device = 3346u32;
-(*__t1).0[80].subvendor = 4294967295u32;
-(*__t1).0[80].subdevice = 4294967295u32;
-(*__t1).0[80].class = 196608u32;
-(*__t1).0[80].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[80].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[81].vendor = 32902u32;
-(*__t1).0[81].device = 3350u32;
-(*__t1).0[81].subvendor = 4294967295u32;
-(*__t1).0[81].subdevice = 4294967295u32;
-(*__t1).0[81].class = 196608u32;
-(*__t1).0[81].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[81].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[82].vendor = 32902u32;
-(*__t1).0[82].device = 3354u32;
-(*__t1).0[82].subvendor = 4294967295u32;
-(*__t1).0[82].subdevice = 4294967295u32;
-(*__t1).0[82].class = 196608u32;
-(*__t1).0[82].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[82].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[83].vendor = 32902u32;
-(*__t1).0[83].device = 3355u32;
-(*__t1).0[83].subvendor = 4294967295u32;
-(*__t1).0[83].subdevice = 4294967295u32;
-(*__t1).0[83].class = 196608u32;
-(*__t1).0[83].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[83].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[84].vendor = 32902u32;
-(*__t1).0[84].device = 3358u32;
-(*__t1).0[84].subvendor = 4294967295u32;
-(*__t1).0[84].subdevice = 4294967295u32;
-(*__t1).0[84].class = 196608u32;
-(*__t1).0[84].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[84].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt2_info.0) }) });
-(*__t1).0[85].vendor = 32902u32;
-(*__t1).0[85].device = 2594u32;
-(*__t1).0[85].subvendor = 4294967295u32;
-(*__t1).0[85].subdevice = 4294967295u32;
-(*__t1).0[85].class = 196608u32;
-(*__t1).0[85].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[85].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[86].vendor = 32902u32;
-(*__t1).0[86].device = 2598u32;
-(*__t1).0[86].subvendor = 4294967295u32;
-(*__t1).0[86].subdevice = 4294967295u32;
-(*__t1).0[86].class = 196608u32;
-(*__t1).0[86].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[86].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[87].vendor = 32902u32;
-(*__t1).0[87].device = 2602u32;
-(*__t1).0[87].subvendor = 4294967295u32;
-(*__t1).0[87].subdevice = 4294967295u32;
-(*__t1).0[87].class = 196608u32;
-(*__t1).0[87].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[87].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[88].vendor = 32902u32;
-(*__t1).0[88].device = 2603u32;
-(*__t1).0[88].subvendor = 4294967295u32;
-(*__t1).0[88].subdevice = 4294967295u32;
-(*__t1).0[88].class = 196608u32;
-(*__t1).0[88].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[88].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[89].vendor = 32902u32;
-(*__t1).0[89].device = 2606u32;
-(*__t1).0[89].subvendor = 4294967295u32;
-(*__t1).0[89].subdevice = 4294967295u32;
-(*__t1).0[89].class = 196608u32;
-(*__t1).0[89].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[89].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[90].vendor = 32902u32;
-(*__t1).0[90].device = 1058u32;
-(*__t1).0[90].subvendor = 4294967295u32;
-(*__t1).0[90].subdevice = 4294967295u32;
-(*__t1).0[90].class = 196608u32;
-(*__t1).0[90].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[90].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[91].vendor = 32902u32;
-(*__t1).0[91].device = 1062u32;
-(*__t1).0[91].subvendor = 4294967295u32;
-(*__t1).0[91].subdevice = 4294967295u32;
-(*__t1).0[91].class = 196608u32;
-(*__t1).0[91].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[91].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[92].vendor = 32902u32;
-(*__t1).0[92].device = 1066u32;
-(*__t1).0[92].subvendor = 4294967295u32;
-(*__t1).0[92].subdevice = 4294967295u32;
-(*__t1).0[92].class = 196608u32;
-(*__t1).0[92].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[92].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[93].vendor = 32902u32;
-(*__t1).0[93].device = 1067u32;
-(*__t1).0[93].subvendor = 4294967295u32;
-(*__t1).0[93].subdevice = 4294967295u32;
-(*__t1).0[93].class = 196608u32;
-(*__t1).0[93].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[93].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[94].vendor = 32902u32;
-(*__t1).0[94].device = 1070u32;
-(*__t1).0[94].subvendor = 4294967295u32;
-(*__t1).0[94].subdevice = 4294967295u32;
-(*__t1).0[94].class = 196608u32;
-(*__t1).0[94].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[94].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[95].vendor = 32902u32;
-(*__t1).0[95].device = 3106u32;
-(*__t1).0[95].subvendor = 4294967295u32;
-(*__t1).0[95].subdevice = 4294967295u32;
-(*__t1).0[95].class = 196608u32;
-(*__t1).0[95].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[95].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[96].vendor = 32902u32;
-(*__t1).0[96].device = 3110u32;
-(*__t1).0[96].subvendor = 4294967295u32;
-(*__t1).0[96].subdevice = 4294967295u32;
-(*__t1).0[96].class = 196608u32;
-(*__t1).0[96].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[96].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[97].vendor = 32902u32;
-(*__t1).0[97].device = 3114u32;
-(*__t1).0[97].subvendor = 4294967295u32;
-(*__t1).0[97].subdevice = 4294967295u32;
-(*__t1).0[97].class = 196608u32;
-(*__t1).0[97].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[97].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[98].vendor = 32902u32;
-(*__t1).0[98].device = 3115u32;
-(*__t1).0[98].subvendor = 4294967295u32;
-(*__t1).0[98].subdevice = 4294967295u32;
-(*__t1).0[98].class = 196608u32;
-(*__t1).0[98].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[98].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[99].vendor = 32902u32;
-(*__t1).0[99].device = 3118u32;
-(*__t1).0[99].subvendor = 4294967295u32;
-(*__t1).0[99].subdevice = 4294967295u32;
-(*__t1).0[99].class = 196608u32;
-(*__t1).0[99].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[99].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[100].vendor = 32902u32;
-(*__t1).0[100].device = 3362u32;
-(*__t1).0[100].subvendor = 4294967295u32;
-(*__t1).0[100].subdevice = 4294967295u32;
-(*__t1).0[100].class = 196608u32;
-(*__t1).0[100].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[100].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[101].vendor = 32902u32;
-(*__t1).0[101].device = 3366u32;
-(*__t1).0[101].subvendor = 4294967295u32;
-(*__t1).0[101].subdevice = 4294967295u32;
-(*__t1).0[101].class = 196608u32;
-(*__t1).0[101].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[101].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[102].vendor = 32902u32;
-(*__t1).0[102].device = 3370u32;
-(*__t1).0[102].subvendor = 4294967295u32;
-(*__t1).0[102].subdevice = 4294967295u32;
-(*__t1).0[102].class = 196608u32;
-(*__t1).0[102].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[102].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[103].vendor = 32902u32;
-(*__t1).0[103].device = 3371u32;
-(*__t1).0[103].subvendor = 4294967295u32;
-(*__t1).0[103].subdevice = 4294967295u32;
-(*__t1).0[103].class = 196608u32;
-(*__t1).0[103].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[103].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[104].vendor = 32902u32;
-(*__t1).0[104].device = 3374u32;
-(*__t1).0[104].subvendor = 4294967295u32;
-(*__t1).0[104].subdevice = 4294967295u32;
-(*__t1).0[104].class = 196608u32;
-(*__t1).0[104].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[104].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(hsw_gt3_info.0) }) });
-(*__t1).0[105].vendor = 32902u32;
-(*__t1).0[105].device = 3888u32;
-(*__t1).0[105].subvendor = 4294967295u32;
-(*__t1).0[105].subdevice = 4294967295u32;
-(*__t1).0[105].class = 196608u32;
-(*__t1).0[105].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[105].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(vlv_info.0) }) });
-(*__t1).0[106].vendor = 32902u32;
-(*__t1).0[106].device = 3889u32;
-(*__t1).0[106].subvendor = 4294967295u32;
-(*__t1).0[106].subdevice = 4294967295u32;
-(*__t1).0[106].class = 196608u32;
-(*__t1).0[106].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[106].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(vlv_info.0) }) });
-(*__t1).0[107].vendor = 32902u32;
-(*__t1).0[107].device = 3890u32;
-(*__t1).0[107].subvendor = 4294967295u32;
-(*__t1).0[107].subdevice = 4294967295u32;
-(*__t1).0[107].class = 196608u32;
-(*__t1).0[107].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[107].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(vlv_info.0) }) });
-(*__t1).0[108].vendor = 32902u32;
-(*__t1).0[108].device = 3891u32;
-(*__t1).0[108].subvendor = 4294967295u32;
-(*__t1).0[108].subdevice = 4294967295u32;
-(*__t1).0[108].class = 196608u32;
-(*__t1).0[108].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[108].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(vlv_info.0) }) });
-(*__t1).0[109].vendor = 32902u32;
-(*__t1).0[109].device = 5638u32;
-(*__t1).0[109].subvendor = 4294967295u32;
-(*__t1).0[109].subdevice = 4294967295u32;
-(*__t1).0[109].class = 196608u32;
-(*__t1).0[109].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[109].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt1_info.0) }) });
-(*__t1).0[110].vendor = 32902u32;
-(*__t1).0[110].device = 5643u32;
-(*__t1).0[110].subvendor = 4294967295u32;
-(*__t1).0[110].subdevice = 4294967295u32;
-(*__t1).0[110].class = 196608u32;
-(*__t1).0[110].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[110].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt1_info.0) }) });
-(*__t1).0[111].vendor = 32902u32;
-(*__t1).0[111].device = 5646u32;
-(*__t1).0[111].subvendor = 4294967295u32;
-(*__t1).0[111].subdevice = 4294967295u32;
-(*__t1).0[111].class = 196608u32;
-(*__t1).0[111].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[111].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt1_info.0) }) });
-(*__t1).0[112].vendor = 32902u32;
-(*__t1).0[112].device = 5634u32;
-(*__t1).0[112].subvendor = 4294967295u32;
-(*__t1).0[112].subdevice = 4294967295u32;
-(*__t1).0[112].class = 196608u32;
-(*__t1).0[112].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[112].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt1_info.0) }) });
-(*__t1).0[113].vendor = 32902u32;
-(*__t1).0[113].device = 5642u32;
-(*__t1).0[113].subvendor = 4294967295u32;
-(*__t1).0[113].subdevice = 4294967295u32;
-(*__t1).0[113].class = 196608u32;
-(*__t1).0[113].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[113].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt1_info.0) }) });
-(*__t1).0[114].vendor = 32902u32;
-(*__t1).0[114].device = 5645u32;
-(*__t1).0[114].subvendor = 4294967295u32;
-(*__t1).0[114].subdevice = 4294967295u32;
-(*__t1).0[114].class = 196608u32;
-(*__t1).0[114].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[114].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt1_info.0) }) });
-(*__t1).0[115].vendor = 32902u32;
-(*__t1).0[115].device = 5654u32;
-(*__t1).0[115].subvendor = 4294967295u32;
-(*__t1).0[115].subdevice = 4294967295u32;
-(*__t1).0[115].class = 196608u32;
-(*__t1).0[115].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[115].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt2_info.0) }) });
-(*__t1).0[116].vendor = 32902u32;
-(*__t1).0[116].device = 5659u32;
-(*__t1).0[116].subvendor = 4294967295u32;
-(*__t1).0[116].subdevice = 4294967295u32;
-(*__t1).0[116].class = 196608u32;
-(*__t1).0[116].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[116].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt2_info.0) }) });
-(*__t1).0[117].vendor = 32902u32;
-(*__t1).0[117].device = 5662u32;
-(*__t1).0[117].subvendor = 4294967295u32;
-(*__t1).0[117].subdevice = 4294967295u32;
-(*__t1).0[117].class = 196608u32;
-(*__t1).0[117].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[117].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt2_info.0) }) });
-(*__t1).0[118].vendor = 32902u32;
-(*__t1).0[118].device = 5650u32;
-(*__t1).0[118].subvendor = 4294967295u32;
-(*__t1).0[118].subdevice = 4294967295u32;
-(*__t1).0[118].class = 196608u32;
-(*__t1).0[118].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[118].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt2_info.0) }) });
-(*__t1).0[119].vendor = 32902u32;
-(*__t1).0[119].device = 5658u32;
-(*__t1).0[119].subvendor = 4294967295u32;
-(*__t1).0[119].subdevice = 4294967295u32;
-(*__t1).0[119].class = 196608u32;
-(*__t1).0[119].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[119].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt2_info.0) }) });
-(*__t1).0[120].vendor = 32902u32;
-(*__t1).0[120].device = 5661u32;
-(*__t1).0[120].subvendor = 4294967295u32;
-(*__t1).0[120].subdevice = 4294967295u32;
-(*__t1).0[120].class = 196608u32;
-(*__t1).0[120].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[120].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt2_info.0) }) });
-(*__t1).0[121].vendor = 32902u32;
-(*__t1).0[121].device = 5670u32;
-(*__t1).0[121].subvendor = 4294967295u32;
-(*__t1).0[121].subdevice = 4294967295u32;
-(*__t1).0[121].class = 196608u32;
-(*__t1).0[121].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[121].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt3_info.0) }) });
-(*__t1).0[122].vendor = 32902u32;
-(*__t1).0[122].device = 5675u32;
-(*__t1).0[122].subvendor = 4294967295u32;
-(*__t1).0[122].subdevice = 4294967295u32;
-(*__t1).0[122].class = 196608u32;
-(*__t1).0[122].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[122].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt3_info.0) }) });
-(*__t1).0[123].vendor = 32902u32;
-(*__t1).0[123].device = 5678u32;
-(*__t1).0[123].subvendor = 4294967295u32;
-(*__t1).0[123].subdevice = 4294967295u32;
-(*__t1).0[123].class = 196608u32;
-(*__t1).0[123].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[123].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt3_info.0) }) });
-(*__t1).0[124].vendor = 32902u32;
-(*__t1).0[124].device = 5666u32;
-(*__t1).0[124].subvendor = 4294967295u32;
-(*__t1).0[124].subdevice = 4294967295u32;
-(*__t1).0[124].class = 196608u32;
-(*__t1).0[124].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[124].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt3_info.0) }) });
-(*__t1).0[125].vendor = 32902u32;
-(*__t1).0[125].device = 5674u32;
-(*__t1).0[125].subvendor = 4294967295u32;
-(*__t1).0[125].subdevice = 4294967295u32;
-(*__t1).0[125].class = 196608u32;
-(*__t1).0[125].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[125].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt3_info.0) }) });
-(*__t1).0[126].vendor = 32902u32;
-(*__t1).0[126].device = 5677u32;
-(*__t1).0[126].subvendor = 4294967295u32;
-(*__t1).0[126].subdevice = 4294967295u32;
-(*__t1).0[126].class = 196608u32;
-(*__t1).0[126].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[126].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_gt3_info.0) }) });
-(*__t1).0[127].vendor = 32902u32;
-(*__t1).0[127].device = 5686u32;
-(*__t1).0[127].subvendor = 4294967295u32;
-(*__t1).0[127].subdevice = 4294967295u32;
-(*__t1).0[127].class = 196608u32;
-(*__t1).0[127].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[127].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_rsvd_info.0) }) });
-(*__t1).0[128].vendor = 32902u32;
-(*__t1).0[128].device = 5691u32;
-(*__t1).0[128].subvendor = 4294967295u32;
-(*__t1).0[128].subdevice = 4294967295u32;
-(*__t1).0[128].class = 196608u32;
-(*__t1).0[128].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[128].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_rsvd_info.0) }) });
-(*__t1).0[129].vendor = 32902u32;
-(*__t1).0[129].device = 5694u32;
-(*__t1).0[129].subvendor = 4294967295u32;
-(*__t1).0[129].subdevice = 4294967295u32;
-(*__t1).0[129].class = 196608u32;
-(*__t1).0[129].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[129].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_rsvd_info.0) }) });
-(*__t1).0[130].vendor = 32902u32;
-(*__t1).0[130].device = 5682u32;
-(*__t1).0[130].subvendor = 4294967295u32;
-(*__t1).0[130].subdevice = 4294967295u32;
-(*__t1).0[130].class = 196608u32;
-(*__t1).0[130].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[130].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_rsvd_info.0) }) });
-(*__t1).0[131].vendor = 32902u32;
-(*__t1).0[131].device = 5690u32;
-(*__t1).0[131].subvendor = 4294967295u32;
-(*__t1).0[131].subdevice = 4294967295u32;
-(*__t1).0[131].class = 196608u32;
-(*__t1).0[131].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[131].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_rsvd_info.0) }) });
-(*__t1).0[132].vendor = 32902u32;
-(*__t1).0[132].device = 5693u32;
-(*__t1).0[132].subvendor = 4294967295u32;
-(*__t1).0[132].subdevice = 4294967295u32;
-(*__t1).0[132].class = 196608u32;
-(*__t1).0[132].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[132].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bdw_rsvd_info.0) }) });
-(*__t1).0[133].vendor = 32902u32;
-(*__t1).0[133].device = 8880u32;
-(*__t1).0[133].subvendor = 4294967295u32;
-(*__t1).0[133].subdevice = 4294967295u32;
-(*__t1).0[133].class = 196608u32;
-(*__t1).0[133].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[133].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(chv_info.0) }) });
-(*__t1).0[134].vendor = 32902u32;
-(*__t1).0[134].device = 8881u32;
-(*__t1).0[134].subvendor = 4294967295u32;
-(*__t1).0[134].subdevice = 4294967295u32;
-(*__t1).0[134].class = 196608u32;
-(*__t1).0[134].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[134].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(chv_info.0) }) });
-(*__t1).0[135].vendor = 32902u32;
-(*__t1).0[135].device = 8882u32;
-(*__t1).0[135].subvendor = 4294967295u32;
-(*__t1).0[135].subdevice = 4294967295u32;
-(*__t1).0[135].class = 196608u32;
-(*__t1).0[135].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[135].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(chv_info.0) }) });
-(*__t1).0[136].vendor = 32902u32;
-(*__t1).0[136].device = 8883u32;
-(*__t1).0[136].subvendor = 4294967295u32;
-(*__t1).0[136].subdevice = 4294967295u32;
-(*__t1).0[136].class = 196608u32;
-(*__t1).0[136].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[136].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(chv_info.0) }) });
-(*__t1).0[137].vendor = 32902u32;
-(*__t1).0[137].device = 6406u32;
-(*__t1).0[137].subvendor = 4294967295u32;
-(*__t1).0[137].subdevice = 4294967295u32;
-(*__t1).0[137].class = 196608u32;
-(*__t1).0[137].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[137].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt1_info.0) }) });
-(*__t1).0[138].vendor = 32902u32;
-(*__t1).0[138].device = 6419u32;
-(*__t1).0[138].subvendor = 4294967295u32;
-(*__t1).0[138].subdevice = 4294967295u32;
-(*__t1).0[138].class = 196608u32;
-(*__t1).0[138].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[138].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt1_info.0) }) });
-(*__t1).0[139].vendor = 32902u32;
-(*__t1).0[139].device = 6414u32;
-(*__t1).0[139].subvendor = 4294967295u32;
-(*__t1).0[139].subdevice = 4294967295u32;
-(*__t1).0[139].class = 196608u32;
-(*__t1).0[139].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[139].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt1_info.0) }) });
-(*__t1).0[140].vendor = 32902u32;
-(*__t1).0[140].device = 6421u32;
-(*__t1).0[140].subvendor = 4294967295u32;
-(*__t1).0[140].subdevice = 4294967295u32;
-(*__t1).0[140].class = 196608u32;
-(*__t1).0[140].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[140].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt1_info.0) }) });
-(*__t1).0[141].vendor = 32902u32;
-(*__t1).0[141].device = 6402u32;
-(*__t1).0[141].subvendor = 4294967295u32;
-(*__t1).0[141].subdevice = 4294967295u32;
-(*__t1).0[141].class = 196608u32;
-(*__t1).0[141].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[141].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt1_info.0) }) });
-(*__t1).0[142].vendor = 32902u32;
-(*__t1).0[142].device = 6410u32;
-(*__t1).0[142].subvendor = 4294967295u32;
-(*__t1).0[142].subdevice = 4294967295u32;
-(*__t1).0[142].class = 196608u32;
-(*__t1).0[142].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[142].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt1_info.0) }) });
-(*__t1).0[143].vendor = 32902u32;
-(*__t1).0[143].device = 6411u32;
-(*__t1).0[143].subvendor = 4294967295u32;
-(*__t1).0[143].subdevice = 4294967295u32;
-(*__t1).0[143].class = 196608u32;
-(*__t1).0[143].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[143].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt1_info.0) }) });
-(*__t1).0[144].vendor = 32902u32;
-(*__t1).0[144].device = 6423u32;
-(*__t1).0[144].subvendor = 4294967295u32;
-(*__t1).0[144].subdevice = 4294967295u32;
-(*__t1).0[144].class = 196608u32;
-(*__t1).0[144].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[144].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt1_info.0) }) });
-(*__t1).0[145].vendor = 32902u32;
-(*__t1).0[145].device = 6422u32;
-(*__t1).0[145].subvendor = 4294967295u32;
-(*__t1).0[145].subdevice = 4294967295u32;
-(*__t1).0[145].class = 196608u32;
-(*__t1).0[145].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[145].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt2_info.0) }) });
-(*__t1).0[146].vendor = 32902u32;
-(*__t1).0[146].device = 6433u32;
-(*__t1).0[146].subvendor = 4294967295u32;
-(*__t1).0[146].subdevice = 4294967295u32;
-(*__t1).0[146].class = 196608u32;
-(*__t1).0[146].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[146].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt2_info.0) }) });
-(*__t1).0[147].vendor = 32902u32;
-(*__t1).0[147].device = 6430u32;
-(*__t1).0[147].subvendor = 4294967295u32;
-(*__t1).0[147].subdevice = 4294967295u32;
-(*__t1).0[147].class = 196608u32;
-(*__t1).0[147].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[147].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt2_info.0) }) });
-(*__t1).0[148].vendor = 32902u32;
-(*__t1).0[148].device = 6418u32;
-(*__t1).0[148].subvendor = 4294967295u32;
-(*__t1).0[148].subdevice = 4294967295u32;
-(*__t1).0[148].class = 196608u32;
-(*__t1).0[148].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[148].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt2_info.0) }) });
-(*__t1).0[149].vendor = 32902u32;
-(*__t1).0[149].device = 6426u32;
-(*__t1).0[149].subvendor = 4294967295u32;
-(*__t1).0[149].subdevice = 4294967295u32;
-(*__t1).0[149].class = 196608u32;
-(*__t1).0[149].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[149].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt2_info.0) }) });
-(*__t1).0[150].vendor = 32902u32;
-(*__t1).0[150].device = 6427u32;
-(*__t1).0[150].subvendor = 4294967295u32;
-(*__t1).0[150].subdevice = 4294967295u32;
-(*__t1).0[150].class = 196608u32;
-(*__t1).0[150].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[150].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt2_info.0) }) });
-(*__t1).0[151].vendor = 32902u32;
-(*__t1).0[151].device = 6429u32;
-(*__t1).0[151].subvendor = 4294967295u32;
-(*__t1).0[151].subdevice = 4294967295u32;
-(*__t1).0[151].class = 196608u32;
-(*__t1).0[151].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[151].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt2_info.0) }) });
-(*__t1).0[152].vendor = 32902u32;
-(*__t1).0[152].device = 6435u32;
-(*__t1).0[152].subvendor = 4294967295u32;
-(*__t1).0[152].subdevice = 4294967295u32;
-(*__t1).0[152].class = 196608u32;
-(*__t1).0[152].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[152].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt3_info.0) }) });
-(*__t1).0[153].vendor = 32902u32;
-(*__t1).0[153].device = 6438u32;
-(*__t1).0[153].subvendor = 4294967295u32;
-(*__t1).0[153].subdevice = 4294967295u32;
-(*__t1).0[153].class = 196608u32;
-(*__t1).0[153].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[153].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt3_info.0) }) });
-(*__t1).0[154].vendor = 32902u32;
-(*__t1).0[154].device = 6439u32;
-(*__t1).0[154].subvendor = 4294967295u32;
-(*__t1).0[154].subdevice = 4294967295u32;
-(*__t1).0[154].class = 196608u32;
-(*__t1).0[154].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[154].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt3_info.0) }) });
-(*__t1).0[155].vendor = 32902u32;
-(*__t1).0[155].device = 6442u32;
-(*__t1).0[155].subvendor = 4294967295u32;
-(*__t1).0[155].subdevice = 4294967295u32;
-(*__t1).0[155].class = 196608u32;
-(*__t1).0[155].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[155].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt3_info.0) }) });
-(*__t1).0[156].vendor = 32902u32;
-(*__t1).0[156].device = 6443u32;
-(*__t1).0[156].subvendor = 4294967295u32;
-(*__t1).0[156].subdevice = 4294967295u32;
-(*__t1).0[156].class = 196608u32;
-(*__t1).0[156].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[156].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt3_info.0) }) });
-(*__t1).0[157].vendor = 32902u32;
-(*__t1).0[157].device = 6445u32;
-(*__t1).0[157].subvendor = 4294967295u32;
-(*__t1).0[157].subdevice = 4294967295u32;
-(*__t1).0[157].class = 196608u32;
-(*__t1).0[157].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[157].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt3_info.0) }) });
-(*__t1).0[158].vendor = 32902u32;
-(*__t1).0[158].device = 6450u32;
-(*__t1).0[158].subvendor = 4294967295u32;
-(*__t1).0[158].subdevice = 4294967295u32;
-(*__t1).0[158].class = 196608u32;
-(*__t1).0[158].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[158].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt4_info.0) }) });
-(*__t1).0[159].vendor = 32902u32;
-(*__t1).0[159].device = 6458u32;
-(*__t1).0[159].subvendor = 4294967295u32;
-(*__t1).0[159].subdevice = 4294967295u32;
-(*__t1).0[159].class = 196608u32;
-(*__t1).0[159].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[159].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt4_info.0) }) });
-(*__t1).0[160].vendor = 32902u32;
-(*__t1).0[160].device = 6459u32;
-(*__t1).0[160].subvendor = 4294967295u32;
-(*__t1).0[160].subdevice = 4294967295u32;
-(*__t1).0[160].class = 196608u32;
-(*__t1).0[160].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[160].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt4_info.0) }) });
-(*__t1).0[161].vendor = 32902u32;
-(*__t1).0[161].device = 6461u32;
-(*__t1).0[161].subvendor = 4294967295u32;
-(*__t1).0[161].subdevice = 4294967295u32;
-(*__t1).0[161].class = 196608u32;
-(*__t1).0[161].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[161].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(skl_gt4_info.0) }) });
-(*__t1).0[162].vendor = 32902u32;
-(*__t1).0[162].device = 2692u32;
-(*__t1).0[162].subvendor = 4294967295u32;
-(*__t1).0[162].subdevice = 4294967295u32;
-(*__t1).0[162].class = 196608u32;
-(*__t1).0[162].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[162].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bxt_info.0) }) });
-(*__t1).0[163].vendor = 32902u32;
-(*__t1).0[163].device = 6788u32;
-(*__t1).0[163].subvendor = 4294967295u32;
-(*__t1).0[163].subdevice = 4294967295u32;
-(*__t1).0[163].class = 196608u32;
-(*__t1).0[163].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[163].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bxt_info.0) }) });
-(*__t1).0[164].vendor = 32902u32;
-(*__t1).0[164].device = 6789u32;
-(*__t1).0[164].subvendor = 4294967295u32;
-(*__t1).0[164].subdevice = 4294967295u32;
-(*__t1).0[164].class = 196608u32;
-(*__t1).0[164].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[164].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bxt_info.0) }) });
-(*__t1).0[165].vendor = 32902u32;
-(*__t1).0[165].device = 23172u32;
-(*__t1).0[165].subvendor = 4294967295u32;
-(*__t1).0[165].subdevice = 4294967295u32;
-(*__t1).0[165].class = 196608u32;
-(*__t1).0[165].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[165].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bxt_info.0) }) });
-(*__t1).0[166].vendor = 32902u32;
-(*__t1).0[166].device = 23173u32;
-(*__t1).0[166].subvendor = 4294967295u32;
-(*__t1).0[166].subdevice = 4294967295u32;
-(*__t1).0[166].class = 196608u32;
-(*__t1).0[166].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[166].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(bxt_info.0) }) });
-(*__t1).0[167].vendor = 32902u32;
-(*__t1).0[167].device = 12676u32;
-(*__t1).0[167].subvendor = 4294967295u32;
-(*__t1).0[167].subdevice = 4294967295u32;
-(*__t1).0[167].class = 196608u32;
-(*__t1).0[167].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[167].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(glk_info.0) }) });
-(*__t1).0[168].vendor = 32902u32;
-(*__t1).0[168].device = 12677u32;
-(*__t1).0[168].subvendor = 4294967295u32;
-(*__t1).0[168].subdevice = 4294967295u32;
-(*__t1).0[168].class = 196608u32;
-(*__t1).0[168].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[168].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(glk_info.0) }) });
-(*__t1).0[169].vendor = 32902u32;
-(*__t1).0[169].device = 22790u32;
-(*__t1).0[169].subvendor = 4294967295u32;
-(*__t1).0[169].subdevice = 4294967295u32;
-(*__t1).0[169].class = 196608u32;
-(*__t1).0[169].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[169].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt1_info.0) }) });
-(*__t1).0[170].vendor = 32902u32;
-(*__t1).0[170].device = 22803u32;
-(*__t1).0[170].subvendor = 4294967295u32;
-(*__t1).0[170].subdevice = 4294967295u32;
-(*__t1).0[170].class = 196608u32;
-(*__t1).0[170].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[170].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt1_info.0) }) });
-(*__t1).0[171].vendor = 32902u32;
-(*__t1).0[171].device = 22798u32;
-(*__t1).0[171].subvendor = 4294967295u32;
-(*__t1).0[171].subdevice = 4294967295u32;
-(*__t1).0[171].class = 196608u32;
-(*__t1).0[171].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[171].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt1_info.0) }) });
-(*__t1).0[172].vendor = 32902u32;
-(*__t1).0[172].device = 22805u32;
-(*__t1).0[172].subvendor = 4294967295u32;
-(*__t1).0[172].subdevice = 4294967295u32;
-(*__t1).0[172].class = 196608u32;
-(*__t1).0[172].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[172].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt1_info.0) }) });
-(*__t1).0[173].vendor = 32902u32;
-(*__t1).0[173].device = 22786u32;
-(*__t1).0[173].subvendor = 4294967295u32;
-(*__t1).0[173].subdevice = 4294967295u32;
-(*__t1).0[173].class = 196608u32;
-(*__t1).0[173].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[173].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt1_info.0) }) });
-(*__t1).0[174].vendor = 32902u32;
-(*__t1).0[174].device = 22792u32;
-(*__t1).0[174].subvendor = 4294967295u32;
-(*__t1).0[174].subdevice = 4294967295u32;
-(*__t1).0[174].class = 196608u32;
-(*__t1).0[174].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[174].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt1_info.0) }) });
-(*__t1).0[175].vendor = 32902u32;
-(*__t1).0[175].device = 22794u32;
-(*__t1).0[175].subvendor = 4294967295u32;
-(*__t1).0[175].subdevice = 4294967295u32;
-(*__t1).0[175].class = 196608u32;
-(*__t1).0[175].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[175].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt1_info.0) }) });
-(*__t1).0[176].vendor = 32902u32;
-(*__t1).0[176].device = 22795u32;
-(*__t1).0[176].subvendor = 4294967295u32;
-(*__t1).0[176].subdevice = 4294967295u32;
-(*__t1).0[176].class = 196608u32;
-(*__t1).0[176].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[176].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt1_info.0) }) });
-(*__t1).0[177].vendor = 32902u32;
-(*__t1).0[177].device = 22806u32;
-(*__t1).0[177].subvendor = 4294967295u32;
-(*__t1).0[177].subdevice = 4294967295u32;
-(*__t1).0[177].class = 196608u32;
-(*__t1).0[177].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[177].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt2_info.0) }) });
-(*__t1).0[178].vendor = 32902u32;
-(*__t1).0[178].device = 22817u32;
-(*__t1).0[178].subvendor = 4294967295u32;
-(*__t1).0[178].subdevice = 4294967295u32;
-(*__t1).0[178].class = 196608u32;
-(*__t1).0[178].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[178].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt2_info.0) }) });
-(*__t1).0[179].vendor = 32902u32;
-(*__t1).0[179].device = 22814u32;
-(*__t1).0[179].subvendor = 4294967295u32;
-(*__t1).0[179].subdevice = 4294967295u32;
-(*__t1).0[179].class = 196608u32;
-(*__t1).0[179].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[179].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt2_info.0) }) });
-(*__t1).0[180].vendor = 32902u32;
-(*__t1).0[180].device = 22802u32;
-(*__t1).0[180].subvendor = 4294967295u32;
-(*__t1).0[180].subdevice = 4294967295u32;
-(*__t1).0[180].class = 196608u32;
-(*__t1).0[180].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[180].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt2_info.0) }) });
-(*__t1).0[181].vendor = 32902u32;
-(*__t1).0[181].device = 22807u32;
-(*__t1).0[181].subvendor = 4294967295u32;
-(*__t1).0[181].subdevice = 4294967295u32;
-(*__t1).0[181].class = 196608u32;
-(*__t1).0[181].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[181].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt2_info.0) }) });
-(*__t1).0[182].vendor = 32902u32;
-(*__t1).0[182].device = 22810u32;
-(*__t1).0[182].subvendor = 4294967295u32;
-(*__t1).0[182].subdevice = 4294967295u32;
-(*__t1).0[182].class = 196608u32;
-(*__t1).0[182].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[182].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt2_info.0) }) });
-(*__t1).0[183].vendor = 32902u32;
-(*__t1).0[183].device = 22811u32;
-(*__t1).0[183].subvendor = 4294967295u32;
-(*__t1).0[183].subdevice = 4294967295u32;
-(*__t1).0[183].class = 196608u32;
-(*__t1).0[183].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[183].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt2_info.0) }) });
-(*__t1).0[184].vendor = 32902u32;
-(*__t1).0[184].device = 22813u32;
-(*__t1).0[184].subvendor = 4294967295u32;
-(*__t1).0[184].subdevice = 4294967295u32;
-(*__t1).0[184].class = 196608u32;
-(*__t1).0[184].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[184].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt2_info.0) }) });
-(*__t1).0[185].vendor = 32902u32;
-(*__t1).0[185].device = 22822u32;
-(*__t1).0[185].subvendor = 4294967295u32;
-(*__t1).0[185].subdevice = 4294967295u32;
-(*__t1).0[185].class = 196608u32;
-(*__t1).0[185].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[185].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt3_info.0) }) });
-(*__t1).0[186].vendor = 32902u32;
-(*__t1).0[186].device = 22819u32;
-(*__t1).0[186].subvendor = 4294967295u32;
-(*__t1).0[186].subdevice = 4294967295u32;
-(*__t1).0[186].class = 196608u32;
-(*__t1).0[186].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[186].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt3_info.0) }) });
-(*__t1).0[187].vendor = 32902u32;
-(*__t1).0[187].device = 22823u32;
-(*__t1).0[187].subvendor = 4294967295u32;
-(*__t1).0[187].subdevice = 4294967295u32;
-(*__t1).0[187].class = 196608u32;
-(*__t1).0[187].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[187].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt3_info.0) }) });
-(*__t1).0[188].vendor = 32902u32;
-(*__t1).0[188].device = 22843u32;
-(*__t1).0[188].subvendor = 4294967295u32;
-(*__t1).0[188].subdevice = 4294967295u32;
-(*__t1).0[188].class = 196608u32;
-(*__t1).0[188].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[188].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt3_info.0) }) });
-(*__t1).0[189].vendor = 32902u32;
-(*__t1).0[189].device = 22812u32;
-(*__t1).0[189].subvendor = 4294967295u32;
-(*__t1).0[189].subdevice = 4294967295u32;
-(*__t1).0[189].class = 196608u32;
-(*__t1).0[189].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[189].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt2_info.0) }) });
-(*__t1).0[190].vendor = 32902u32;
-(*__t1).0[190].device = 34752u32;
-(*__t1).0[190].subvendor = 4294967295u32;
-(*__t1).0[190].subdevice = 4294967295u32;
-(*__t1).0[190].class = 196608u32;
-(*__t1).0[190].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[190].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(kbl_gt2_info.0) }) });
-(*__t1).0[191].vendor = 32902u32;
-(*__t1).0[191].device = 16016u32;
-(*__t1).0[191].subvendor = 4294967295u32;
-(*__t1).0[191].subdevice = 4294967295u32;
-(*__t1).0[191].class = 196608u32;
-(*__t1).0[191].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[191].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt1_info.0) }) });
-(*__t1).0[192].vendor = 32902u32;
-(*__t1).0[192].device = 16019u32;
-(*__t1).0[192].subvendor = 4294967295u32;
-(*__t1).0[192].subdevice = 4294967295u32;
-(*__t1).0[192].class = 196608u32;
-(*__t1).0[192].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[192].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt1_info.0) }) });
-(*__t1).0[193].vendor = 32902u32;
-(*__t1).0[193].device = 16025u32;
-(*__t1).0[193].subvendor = 4294967295u32;
-(*__t1).0[193].subdevice = 4294967295u32;
-(*__t1).0[193].class = 196608u32;
-(*__t1).0[193].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[193].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt1_info.0) }) });
-(*__t1).0[194].vendor = 32902u32;
-(*__t1).0[194].device = 16017u32;
-(*__t1).0[194].subvendor = 4294967295u32;
-(*__t1).0[194].subdevice = 4294967295u32;
-(*__t1).0[194].class = 196608u32;
-(*__t1).0[194].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[194].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[195].vendor = 32902u32;
-(*__t1).0[195].device = 16018u32;
-(*__t1).0[195].subvendor = 4294967295u32;
-(*__t1).0[195].subdevice = 4294967295u32;
-(*__t1).0[195].class = 196608u32;
-(*__t1).0[195].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[195].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[196].vendor = 32902u32;
-(*__t1).0[196].device = 16022u32;
-(*__t1).0[196].subvendor = 4294967295u32;
-(*__t1).0[196].subdevice = 4294967295u32;
-(*__t1).0[196].class = 196608u32;
-(*__t1).0[196].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[196].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[197].vendor = 32902u32;
-(*__t1).0[197].device = 16024u32;
-(*__t1).0[197].subvendor = 4294967295u32;
-(*__t1).0[197].subdevice = 4294967295u32;
-(*__t1).0[197].class = 196608u32;
-(*__t1).0[197].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[197].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[198].vendor = 32902u32;
-(*__t1).0[198].device = 16026u32;
-(*__t1).0[198].subvendor = 4294967295u32;
-(*__t1).0[198].subdevice = 4294967295u32;
-(*__t1).0[198].class = 196608u32;
-(*__t1).0[198].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[198].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[199].vendor = 32902u32;
-(*__t1).0[199].device = 16028u32;
-(*__t1).0[199].subvendor = 4294967295u32;
-(*__t1).0[199].subdevice = 4294967295u32;
-(*__t1).0[199].class = 196608u32;
-(*__t1).0[199].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[199].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt1_info.0) }) });
-(*__t1).0[200].vendor = 32902u32;
-(*__t1).0[200].device = 16020u32;
-(*__t1).0[200].subvendor = 4294967295u32;
-(*__t1).0[200].subdevice = 4294967295u32;
-(*__t1).0[200].class = 196608u32;
-(*__t1).0[200].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[200].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[201].vendor = 32902u32;
-(*__t1).0[201].device = 16027u32;
-(*__t1).0[201].subvendor = 4294967295u32;
-(*__t1).0[201].subdevice = 4294967295u32;
-(*__t1).0[201].class = 196608u32;
-(*__t1).0[201].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[201].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[202].vendor = 32902u32;
-(*__t1).0[202].device = 16041u32;
-(*__t1).0[202].subvendor = 4294967295u32;
-(*__t1).0[202].subdevice = 4294967295u32;
-(*__t1).0[202].class = 196608u32;
-(*__t1).0[202].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[202].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[203].vendor = 32902u32;
-(*__t1).0[203].device = 16037u32;
-(*__t1).0[203].subvendor = 4294967295u32;
-(*__t1).0[203].subdevice = 4294967295u32;
-(*__t1).0[203].class = 196608u32;
-(*__t1).0[203].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[203].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt3_info.0) }) });
-(*__t1).0[204].vendor = 32902u32;
-(*__t1).0[204].device = 16038u32;
-(*__t1).0[204].subvendor = 4294967295u32;
-(*__t1).0[204].subdevice = 4294967295u32;
-(*__t1).0[204].class = 196608u32;
-(*__t1).0[204].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[204].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt3_info.0) }) });
-(*__t1).0[205].vendor = 32902u32;
-(*__t1).0[205].device = 16039u32;
-(*__t1).0[205].subvendor = 4294967295u32;
-(*__t1).0[205].subdevice = 4294967295u32;
-(*__t1).0[205].class = 196608u32;
-(*__t1).0[205].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[205].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt3_info.0) }) });
-(*__t1).0[206].vendor = 32902u32;
-(*__t1).0[206].device = 16040u32;
-(*__t1).0[206].subvendor = 4294967295u32;
-(*__t1).0[206].subdevice = 4294967295u32;
-(*__t1).0[206].class = 196608u32;
-(*__t1).0[206].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[206].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt3_info.0) }) });
-(*__t1).0[207].vendor = 32902u32;
-(*__t1).0[207].device = 16033u32;
-(*__t1).0[207].subvendor = 4294967295u32;
-(*__t1).0[207].subdevice = 4294967295u32;
-(*__t1).0[207].class = 196608u32;
-(*__t1).0[207].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[207].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt1_info.0) }) });
-(*__t1).0[208].vendor = 32902u32;
-(*__t1).0[208].device = 16036u32;
-(*__t1).0[208].subvendor = 4294967295u32;
-(*__t1).0[208].subdevice = 4294967295u32;
-(*__t1).0[208].class = 196608u32;
-(*__t1).0[208].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[208].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt1_info.0) }) });
-(*__t1).0[209].vendor = 32902u32;
-(*__t1).0[209].device = 16032u32;
-(*__t1).0[209].subvendor = 4294967295u32;
-(*__t1).0[209].subdevice = 4294967295u32;
-(*__t1).0[209].class = 196608u32;
-(*__t1).0[209].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[209].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[210].vendor = 32902u32;
-(*__t1).0[210].device = 16035u32;
-(*__t1).0[210].subvendor = 4294967295u32;
-(*__t1).0[210].subdevice = 4294967295u32;
-(*__t1).0[210].class = 196608u32;
-(*__t1).0[210].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[210].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[211].vendor = 32902u32;
-(*__t1).0[211].device = 34762u32;
-(*__t1).0[211].subvendor = 4294967295u32;
-(*__t1).0[211].subdevice = 4294967295u32;
-(*__t1).0[211].class = 196608u32;
-(*__t1).0[211].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[211].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt2_info.0) }) });
-(*__t1).0[212].vendor = 32902u32;
-(*__t1).0[212].device = 16034u32;
-(*__t1).0[212].subvendor = 4294967295u32;
-(*__t1).0[212].subdevice = 4294967295u32;
-(*__t1).0[212].class = 196608u32;
-(*__t1).0[212].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[212].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cfl_gt3_info.0) }) });
-(*__t1).0[213].vendor = 32902u32;
-(*__t1).0[213].device = 39842u32;
-(*__t1).0[213].subvendor = 4294967295u32;
-(*__t1).0[213].subdevice = 4294967295u32;
-(*__t1).0[213].class = 196608u32;
-(*__t1).0[213].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[213].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt1_info.0) }) });
-(*__t1).0[214].vendor = 32902u32;
-(*__t1).0[214].device = 39844u32;
-(*__t1).0[214].subvendor = 4294967295u32;
-(*__t1).0[214].subdevice = 4294967295u32;
-(*__t1).0[214].class = 196608u32;
-(*__t1).0[214].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[214].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt1_info.0) }) });
-(*__t1).0[215].vendor = 32902u32;
-(*__t1).0[215].device = 39845u32;
-(*__t1).0[215].subvendor = 4294967295u32;
-(*__t1).0[215].subdevice = 4294967295u32;
-(*__t1).0[215].class = 196608u32;
-(*__t1).0[215].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[215].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt1_info.0) }) });
-(*__t1).0[216].vendor = 32902u32;
-(*__t1).0[216].device = 39848u32;
-(*__t1).0[216].subvendor = 4294967295u32;
-(*__t1).0[216].subdevice = 4294967295u32;
-(*__t1).0[216].class = 196608u32;
-(*__t1).0[216].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[216].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt1_info.0) }) });
-(*__t1).0[217].vendor = 32902u32;
-(*__t1).0[217].device = 39874u32;
-(*__t1).0[217].subvendor = 4294967295u32;
-(*__t1).0[217].subdevice = 4294967295u32;
-(*__t1).0[217].class = 196608u32;
-(*__t1).0[217].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[217].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt2_info.0) }) });
-(*__t1).0[218].vendor = 32902u32;
-(*__t1).0[218].device = 39876u32;
-(*__t1).0[218].subvendor = 4294967295u32;
-(*__t1).0[218].subdevice = 4294967295u32;
-(*__t1).0[218].class = 196608u32;
-(*__t1).0[218].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[218].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt2_info.0) }) });
-(*__t1).0[219].vendor = 32902u32;
-(*__t1).0[219].device = 39877u32;
-(*__t1).0[219].subvendor = 4294967295u32;
-(*__t1).0[219].subdevice = 4294967295u32;
-(*__t1).0[219].class = 196608u32;
-(*__t1).0[219].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[219].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt2_info.0) }) });
-(*__t1).0[220].vendor = 32902u32;
-(*__t1).0[220].device = 39878u32;
-(*__t1).0[220].subvendor = 4294967295u32;
-(*__t1).0[220].subdevice = 4294967295u32;
-(*__t1).0[220].class = 196608u32;
-(*__t1).0[220].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[220].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt2_info.0) }) });
-(*__t1).0[221].vendor = 32902u32;
-(*__t1).0[221].device = 39880u32;
-(*__t1).0[221].subvendor = 4294967295u32;
-(*__t1).0[221].subdevice = 4294967295u32;
-(*__t1).0[221].class = 196608u32;
-(*__t1).0[221].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[221].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt2_info.0) }) });
-(*__t1).0[222].vendor = 32902u32;
-(*__t1).0[222].device = 39910u32;
-(*__t1).0[222].subvendor = 4294967295u32;
-(*__t1).0[222].subdevice = 4294967295u32;
-(*__t1).0[222].class = 196608u32;
-(*__t1).0[222].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[222].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt2_info.0) }) });
-(*__t1).0[223].vendor = 32902u32;
-(*__t1).0[223].device = 39926u32;
-(*__t1).0[223].subvendor = 4294967295u32;
-(*__t1).0[223].subdevice = 4294967295u32;
-(*__t1).0[223].class = 196608u32;
-(*__t1).0[223].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[223].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt2_info.0) }) });
-(*__t1).0[224].vendor = 32902u32;
-(*__t1).0[224].device = 39713u32;
-(*__t1).0[224].subvendor = 4294967295u32;
-(*__t1).0[224].subdevice = 4294967295u32;
-(*__t1).0[224].class = 196608u32;
-(*__t1).0[224].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[224].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt1_info.0) }) });
-(*__t1).0[225].vendor = 32902u32;
-(*__t1).0[225].device = 39850u32;
-(*__t1).0[225].subvendor = 4294967295u32;
-(*__t1).0[225].subdevice = 4294967295u32;
-(*__t1).0[225].class = 196608u32;
-(*__t1).0[225].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[225].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt1_info.0) }) });
-(*__t1).0[226].vendor = 32902u32;
-(*__t1).0[226].device = 39852u32;
-(*__t1).0[226].subvendor = 4294967295u32;
-(*__t1).0[226].subdevice = 4294967295u32;
-(*__t1).0[226].class = 196608u32;
-(*__t1).0[226].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[226].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt1_info.0) }) });
-(*__t1).0[227].vendor = 32902u32;
-(*__t1).0[227].device = 39745u32;
-(*__t1).0[227].subvendor = 4294967295u32;
-(*__t1).0[227].subdevice = 4294967295u32;
-(*__t1).0[227].class = 196608u32;
-(*__t1).0[227].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[227].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt2_info.0) }) });
-(*__t1).0[228].vendor = 32902u32;
-(*__t1).0[228].device = 39882u32;
-(*__t1).0[228].subvendor = 4294967295u32;
-(*__t1).0[228].subdevice = 4294967295u32;
-(*__t1).0[228].class = 196608u32;
-(*__t1).0[228].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[228].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt2_info.0) }) });
-(*__t1).0[229].vendor = 32902u32;
-(*__t1).0[229].device = 39884u32;
-(*__t1).0[229].subvendor = 4294967295u32;
-(*__t1).0[229].subdevice = 4294967295u32;
-(*__t1).0[229].class = 196608u32;
-(*__t1).0[229].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[229].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(cml_gt2_info.0) }) });
-(*__t1).0[230].vendor = 32902u32;
-(*__t1).0[230].device = 35408u32;
-(*__t1).0[230].subvendor = 4294967295u32;
-(*__t1).0[230].subdevice = 4294967295u32;
-(*__t1).0[230].class = 196608u32;
-(*__t1).0[230].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[230].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[231].vendor = 32902u32;
-(*__t1).0[231].device = 35410u32;
-(*__t1).0[231].subvendor = 4294967295u32;
-(*__t1).0[231].subdevice = 4294967295u32;
-(*__t1).0[231].class = 196608u32;
-(*__t1).0[231].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[231].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[232].vendor = 32902u32;
-(*__t1).0[232].device = 35411u32;
-(*__t1).0[232].subvendor = 4294967295u32;
-(*__t1).0[232].subdevice = 4294967295u32;
-(*__t1).0[232].class = 196608u32;
-(*__t1).0[232].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[232].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[233].vendor = 32902u32;
-(*__t1).0[233].device = 35412u32;
-(*__t1).0[233].subvendor = 4294967295u32;
-(*__t1).0[233].subdevice = 4294967295u32;
-(*__t1).0[233].class = 196608u32;
-(*__t1).0[233].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[233].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[234].vendor = 32902u32;
-(*__t1).0[234].device = 35414u32;
-(*__t1).0[234].subvendor = 4294967295u32;
-(*__t1).0[234].subdevice = 4294967295u32;
-(*__t1).0[234].class = 196608u32;
-(*__t1).0[234].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[234].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[235].vendor = 32902u32;
-(*__t1).0[235].device = 35415u32;
-(*__t1).0[235].subvendor = 4294967295u32;
-(*__t1).0[235].subdevice = 4294967295u32;
-(*__t1).0[235].class = 196608u32;
-(*__t1).0[235].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[235].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[236].vendor = 32902u32;
-(*__t1).0[236].device = 35416u32;
-(*__t1).0[236].subvendor = 4294967295u32;
-(*__t1).0[236].subdevice = 4294967295u32;
-(*__t1).0[236].class = 196608u32;
-(*__t1).0[236].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[236].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[237].vendor = 32902u32;
-(*__t1).0[237].device = 35417u32;
-(*__t1).0[237].subvendor = 4294967295u32;
-(*__t1).0[237].subdevice = 4294967295u32;
-(*__t1).0[237].class = 196608u32;
-(*__t1).0[237].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[237].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[238].vendor = 32902u32;
-(*__t1).0[238].device = 35418u32;
-(*__t1).0[238].subvendor = 4294967295u32;
-(*__t1).0[238].subdevice = 4294967295u32;
-(*__t1).0[238].class = 196608u32;
-(*__t1).0[238].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[238].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[239].vendor = 32902u32;
-(*__t1).0[239].device = 35419u32;
-(*__t1).0[239].subvendor = 4294967295u32;
-(*__t1).0[239].subdevice = 4294967295u32;
-(*__t1).0[239].class = 196608u32;
-(*__t1).0[239].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[239].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[240].vendor = 32902u32;
-(*__t1).0[240].device = 35420u32;
-(*__t1).0[240].subvendor = 4294967295u32;
-(*__t1).0[240].subdevice = 4294967295u32;
-(*__t1).0[240].class = 196608u32;
-(*__t1).0[240].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[240].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[241].vendor = 32902u32;
-(*__t1).0[241].device = 35440u32;
-(*__t1).0[241].subvendor = 4294967295u32;
-(*__t1).0[241].subdevice = 4294967295u32;
-(*__t1).0[241].class = 196608u32;
-(*__t1).0[241].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[241].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[242].vendor = 32902u32;
-(*__t1).0[242].device = 35441u32;
-(*__t1).0[242].subvendor = 4294967295u32;
-(*__t1).0[242].subdevice = 4294967295u32;
-(*__t1).0[242].class = 196608u32;
-(*__t1).0[242].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[242].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[243].vendor = 32902u32;
-(*__t1).0[243].device = 35409u32;
-(*__t1).0[243].subvendor = 4294967295u32;
-(*__t1).0[243].subdevice = 4294967295u32;
-(*__t1).0[243].class = 196608u32;
-(*__t1).0[243].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[243].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[244].vendor = 32902u32;
-(*__t1).0[244].device = 35421u32;
-(*__t1).0[244].subvendor = 4294967295u32;
-(*__t1).0[244].subdevice = 4294967295u32;
-(*__t1).0[244].class = 196608u32;
-(*__t1).0[244].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[244].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(icl_info.0) }) });
-(*__t1).0[245].vendor = 32902u32;
-(*__t1).0[245].device = 17729u32;
-(*__t1).0[245].subvendor = 4294967295u32;
-(*__t1).0[245].subdevice = 4294967295u32;
-(*__t1).0[245].class = 196608u32;
-(*__t1).0[245].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[245].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ehl_info.0) }) });
-(*__t1).0[246].vendor = 32902u32;
-(*__t1).0[246].device = 17745u32;
-(*__t1).0[246].subvendor = 4294967295u32;
-(*__t1).0[246].subdevice = 4294967295u32;
-(*__t1).0[246].class = 196608u32;
-(*__t1).0[246].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[246].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ehl_info.0) }) });
-(*__t1).0[247].vendor = 32902u32;
-(*__t1).0[247].device = 17749u32;
-(*__t1).0[247].subvendor = 4294967295u32;
-(*__t1).0[247].subdevice = 4294967295u32;
-(*__t1).0[247].class = 196608u32;
-(*__t1).0[247].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[247].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ehl_info.0) }) });
-(*__t1).0[248].vendor = 32902u32;
-(*__t1).0[248].device = 17751u32;
-(*__t1).0[248].subvendor = 4294967295u32;
-(*__t1).0[248].subdevice = 4294967295u32;
-(*__t1).0[248].class = 196608u32;
-(*__t1).0[248].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[248].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ehl_info.0) }) });
-(*__t1).0[249].vendor = 32902u32;
-(*__t1).0[249].device = 17776u32;
-(*__t1).0[249].subvendor = 4294967295u32;
-(*__t1).0[249].subdevice = 4294967295u32;
-(*__t1).0[249].class = 196608u32;
-(*__t1).0[249].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[249].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ehl_info.0) }) });
-(*__t1).0[250].vendor = 32902u32;
-(*__t1).0[250].device = 17777u32;
-(*__t1).0[250].subvendor = 4294967295u32;
-(*__t1).0[250].subdevice = 4294967295u32;
-(*__t1).0[250].class = 196608u32;
-(*__t1).0[250].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[250].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ehl_info.0) }) });
-(*__t1).0[251].vendor = 32902u32;
-(*__t1).0[251].device = 20049u32;
-(*__t1).0[251].subvendor = 4294967295u32;
-(*__t1).0[251].subdevice = 4294967295u32;
-(*__t1).0[251].class = 196608u32;
-(*__t1).0[251].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[251].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(jsl_info.0) }) });
-(*__t1).0[252].vendor = 32902u32;
-(*__t1).0[252].device = 20053u32;
-(*__t1).0[252].subvendor = 4294967295u32;
-(*__t1).0[252].subdevice = 4294967295u32;
-(*__t1).0[252].class = 196608u32;
-(*__t1).0[252].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[252].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(jsl_info.0) }) });
-(*__t1).0[253].vendor = 32902u32;
-(*__t1).0[253].device = 20055u32;
-(*__t1).0[253].subvendor = 4294967295u32;
-(*__t1).0[253].subdevice = 4294967295u32;
-(*__t1).0[253].class = 196608u32;
-(*__t1).0[253].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[253].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(jsl_info.0) }) });
-(*__t1).0[254].vendor = 32902u32;
-(*__t1).0[254].device = 20065u32;
-(*__t1).0[254].subvendor = 4294967295u32;
-(*__t1).0[254].subdevice = 4294967295u32;
-(*__t1).0[254].class = 196608u32;
-(*__t1).0[254].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[254].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(jsl_info.0) }) });
-(*__t1).0[255].vendor = 32902u32;
-(*__t1).0[255].device = 20081u32;
-(*__t1).0[255].subvendor = 4294967295u32;
-(*__t1).0[255].subdevice = 4294967295u32;
-(*__t1).0[255].class = 196608u32;
-(*__t1).0[255].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[255].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(jsl_info.0) }) });
-(*__t1).0[256].vendor = 32902u32;
-(*__t1).0[256].device = 39520u32;
-(*__t1).0[256].subvendor = 4294967295u32;
-(*__t1).0[256].subdevice = 4294967295u32;
-(*__t1).0[256].class = 196608u32;
-(*__t1).0[256].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[256].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[257].vendor = 32902u32;
-(*__t1).0[257].device = 39528u32;
-(*__t1).0[257].subvendor = 4294967295u32;
-(*__t1).0[257].subdevice = 4294967295u32;
-(*__t1).0[257].class = 196608u32;
-(*__t1).0[257].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[257].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[258].vendor = 32902u32;
-(*__t1).0[258].device = 39536u32;
-(*__t1).0[258].subvendor = 4294967295u32;
-(*__t1).0[258].subdevice = 4294967295u32;
-(*__t1).0[258].class = 196608u32;
-(*__t1).0[258].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[258].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[259].vendor = 32902u32;
-(*__t1).0[259].device = 39488u32;
-(*__t1).0[259].subvendor = 4294967295u32;
-(*__t1).0[259].subdevice = 4294967295u32;
-(*__t1).0[259].class = 196608u32;
-(*__t1).0[259].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[259].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[260].vendor = 32902u32;
-(*__t1).0[260].device = 39497u32;
-(*__t1).0[260].subvendor = 4294967295u32;
-(*__t1).0[260].subdevice = 4294967295u32;
-(*__t1).0[260].class = 196608u32;
-(*__t1).0[260].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[260].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[261].vendor = 32902u32;
-(*__t1).0[261].device = 39513u32;
-(*__t1).0[261].subvendor = 4294967295u32;
-(*__t1).0[261].subdevice = 4294967295u32;
-(*__t1).0[261].class = 196608u32;
-(*__t1).0[261].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[261].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[262].vendor = 32902u32;
-(*__t1).0[262].device = 39544u32;
-(*__t1).0[262].subvendor = 4294967295u32;
-(*__t1).0[262].subdevice = 4294967295u32;
-(*__t1).0[262].class = 196608u32;
-(*__t1).0[262].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[262].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[263].vendor = 32902u32;
-(*__t1).0[263].device = 39616u32;
-(*__t1).0[263].subvendor = 4294967295u32;
-(*__t1).0[263].subdevice = 4294967295u32;
-(*__t1).0[263].class = 196608u32;
-(*__t1).0[263].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[263].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[264].vendor = 32902u32;
-(*__t1).0[264].device = 39625u32;
-(*__t1).0[264].subvendor = 4294967295u32;
-(*__t1).0[264].subdevice = 4294967295u32;
-(*__t1).0[264].class = 196608u32;
-(*__t1).0[264].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[264].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[265].vendor = 32902u32;
-(*__t1).0[265].device = 39641u32;
-(*__t1).0[265].subvendor = 4294967295u32;
-(*__t1).0[265].subdevice = 4294967295u32;
-(*__t1).0[265].class = 196608u32;
-(*__t1).0[265].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[265].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[266].vendor = 32902u32;
-(*__t1).0[266].device = 39672u32;
-(*__t1).0[266].subvendor = 4294967295u32;
-(*__t1).0[266].subdevice = 4294967295u32;
-(*__t1).0[266].class = 196608u32;
-(*__t1).0[266].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[266].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(tgl_info.0) }) });
-(*__t1).0[267].vendor = 32902u32;
-(*__t1).0[267].device = 19584u32;
-(*__t1).0[267].subvendor = 4294967295u32;
-(*__t1).0[267].subdevice = 4294967295u32;
-(*__t1).0[267].class = 196608u32;
-(*__t1).0[267].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[267].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(rkl_info.0) }) });
-(*__t1).0[268].vendor = 32902u32;
-(*__t1).0[268].device = 19594u32;
-(*__t1).0[268].subvendor = 4294967295u32;
-(*__t1).0[268].subdevice = 4294967295u32;
-(*__t1).0[268].class = 196608u32;
-(*__t1).0[268].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[268].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(rkl_info.0) }) });
-(*__t1).0[269].vendor = 32902u32;
-(*__t1).0[269].device = 19595u32;
-(*__t1).0[269].subvendor = 4294967295u32;
-(*__t1).0[269].subdevice = 4294967295u32;
-(*__t1).0[269].class = 196608u32;
-(*__t1).0[269].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[269].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(rkl_info.0) }) });
-(*__t1).0[270].vendor = 32902u32;
-(*__t1).0[270].device = 19596u32;
-(*__t1).0[270].subvendor = 4294967295u32;
-(*__t1).0[270].subdevice = 4294967295u32;
-(*__t1).0[270].class = 196608u32;
-(*__t1).0[270].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[270].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(rkl_info.0) }) });
-(*__t1).0[271].vendor = 32902u32;
-(*__t1).0[271].device = 19600u32;
-(*__t1).0[271].subvendor = 4294967295u32;
-(*__t1).0[271].subdevice = 4294967295u32;
-(*__t1).0[271].class = 196608u32;
-(*__t1).0[271].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[271].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(rkl_info.0) }) });
-(*__t1).0[272].vendor = 32902u32;
-(*__t1).0[272].device = 19610u32;
-(*__t1).0[272].subvendor = 4294967295u32;
-(*__t1).0[272].subdevice = 4294967295u32;
-(*__t1).0[272].class = 196608u32;
-(*__t1).0[272].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[272].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(rkl_info.0) }) });
-(*__t1).0[273].vendor = 32902u32;
-(*__t1).0[273].device = 18048u32;
-(*__t1).0[273].subvendor = 4294967295u32;
-(*__t1).0[273].subdevice = 4294967295u32;
-(*__t1).0[273].class = 196608u32;
-(*__t1).0[273].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[273].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[274].vendor = 32902u32;
-(*__t1).0[274].device = 18050u32;
-(*__t1).0[274].subvendor = 4294967295u32;
-(*__t1).0[274].subdevice = 4294967295u32;
-(*__t1).0[274].class = 196608u32;
-(*__t1).0[274].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[274].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[275].vendor = 32902u32;
-(*__t1).0[275].device = 18056u32;
-(*__t1).0[275].subvendor = 4294967295u32;
-(*__t1).0[275].subdevice = 4294967295u32;
-(*__t1).0[275].class = 196608u32;
-(*__t1).0[275].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[275].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[276].vendor = 32902u32;
-(*__t1).0[276].device = 18058u32;
-(*__t1).0[276].subvendor = 4294967295u32;
-(*__t1).0[276].subdevice = 4294967295u32;
-(*__t1).0[276].class = 196608u32;
-(*__t1).0[276].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[276].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[277].vendor = 32902u32;
-(*__t1).0[277].device = 18059u32;
-(*__t1).0[277].subvendor = 4294967295u32;
-(*__t1).0[277].subdevice = 4294967295u32;
-(*__t1).0[277].class = 196608u32;
-(*__t1).0[277].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[277].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[278].vendor = 32902u32;
-(*__t1).0[278].device = 18064u32;
-(*__t1).0[278].subvendor = 4294967295u32;
-(*__t1).0[278].subdevice = 4294967295u32;
-(*__t1).0[278].class = 196608u32;
-(*__t1).0[278].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[278].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[279].vendor = 32902u32;
-(*__t1).0[279].device = 18066u32;
-(*__t1).0[279].subvendor = 4294967295u32;
-(*__t1).0[279].subdevice = 4294967295u32;
-(*__t1).0[279].class = 196608u32;
-(*__t1).0[279].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[279].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[280].vendor = 32902u32;
-(*__t1).0[280].device = 18067u32;
-(*__t1).0[280].subvendor = 4294967295u32;
-(*__t1).0[280].subdevice = 4294967295u32;
-(*__t1).0[280].class = 196608u32;
-(*__t1).0[280].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[280].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[281].vendor = 32902u32;
-(*__t1).0[281].device = 18080u32;
-(*__t1).0[281].subvendor = 4294967295u32;
-(*__t1).0[281].subdevice = 4294967295u32;
-(*__t1).0[281].class = 196608u32;
-(*__t1).0[281].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[281].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[282].vendor = 32902u32;
-(*__t1).0[282].device = 18081u32;
-(*__t1).0[282].subvendor = 4294967295u32;
-(*__t1).0[282].subdevice = 4294967295u32;
-(*__t1).0[282].class = 196608u32;
-(*__t1).0[282].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[282].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[283].vendor = 32902u32;
-(*__t1).0[283].device = 18082u32;
-(*__t1).0[283].subvendor = 4294967295u32;
-(*__t1).0[283].subdevice = 4294967295u32;
-(*__t1).0[283].class = 196608u32;
-(*__t1).0[283].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[283].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[284].vendor = 32902u32;
-(*__t1).0[284].device = 18083u32;
-(*__t1).0[284].subvendor = 4294967295u32;
-(*__t1).0[284].subdevice = 4294967295u32;
-(*__t1).0[284].class = 196608u32;
-(*__t1).0[284].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[284].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[285].vendor = 32902u32;
-(*__t1).0[285].device = 18086u32;
-(*__t1).0[285].subvendor = 4294967295u32;
-(*__t1).0[285].subdevice = 4294967295u32;
-(*__t1).0[285].class = 196608u32;
-(*__t1).0[285].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[285].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[286].vendor = 32902u32;
-(*__t1).0[286].device = 18088u32;
-(*__t1).0[286].subvendor = 4294967295u32;
-(*__t1).0[286].subdevice = 4294967295u32;
-(*__t1).0[286].class = 196608u32;
-(*__t1).0[286].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[286].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[287].vendor = 32902u32;
-(*__t1).0[287].device = 18090u32;
-(*__t1).0[287].subvendor = 4294967295u32;
-(*__t1).0[287].subdevice = 4294967295u32;
-(*__t1).0[287].class = 196608u32;
-(*__t1).0[287].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[287].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[288].vendor = 32902u32;
-(*__t1).0[288].device = 17962u32;
-(*__t1).0[288].subvendor = 4294967295u32;
-(*__t1).0[288].subdevice = 4294967295u32;
-(*__t1).0[288].class = 196608u32;
-(*__t1).0[288].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[288].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[289].vendor = 32902u32;
-(*__t1).0[289].device = 17958u32;
-(*__t1).0[289].subvendor = 4294967295u32;
-(*__t1).0[289].subdevice = 4294967295u32;
-(*__t1).0[289].class = 196608u32;
-(*__t1).0[289].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[289].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[290].vendor = 32902u32;
-(*__t1).0[290].device = 17960u32;
-(*__t1).0[290].subvendor = 4294967295u32;
-(*__t1).0[290].subdevice = 4294967295u32;
-(*__t1).0[290].class = 196608u32;
-(*__t1).0[290].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[290].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[291].vendor = 32902u32;
-(*__t1).0[291].device = 18096u32;
-(*__t1).0[291].subvendor = 4294967295u32;
-(*__t1).0[291].subdevice = 4294967295u32;
-(*__t1).0[291].class = 196608u32;
-(*__t1).0[291].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[291].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[292].vendor = 32902u32;
-(*__t1).0[292].device = 18097u32;
-(*__t1).0[292].subvendor = 4294967295u32;
-(*__t1).0[292].subdevice = 4294967295u32;
-(*__t1).0[292].class = 196608u32;
-(*__t1).0[292].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[292].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[293].vendor = 32902u32;
-(*__t1).0[293].device = 18098u32;
-(*__t1).0[293].subvendor = 4294967295u32;
-(*__t1).0[293].subdevice = 4294967295u32;
-(*__t1).0[293].class = 196608u32;
-(*__t1).0[293].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[293].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[294].vendor = 32902u32;
-(*__t1).0[294].device = 18099u32;
-(*__t1).0[294].subvendor = 4294967295u32;
-(*__t1).0[294].subdevice = 4294967295u32;
-(*__t1).0[294].class = 196608u32;
-(*__t1).0[294].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[294].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[295].vendor = 32902u32;
-(*__t1).0[295].device = 18112u32;
-(*__t1).0[295].subvendor = 4294967295u32;
-(*__t1).0[295].subdevice = 4294967295u32;
-(*__t1).0[295].class = 196608u32;
-(*__t1).0[295].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[295].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[296].vendor = 32902u32;
-(*__t1).0[296].device = 18113u32;
-(*__t1).0[296].subvendor = 4294967295u32;
-(*__t1).0[296].subdevice = 4294967295u32;
-(*__t1).0[296].class = 196608u32;
-(*__t1).0[296].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[296].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[297].vendor = 32902u32;
-(*__t1).0[297].device = 18114u32;
-(*__t1).0[297].subvendor = 4294967295u32;
-(*__t1).0[297].subdevice = 4294967295u32;
-(*__t1).0[297].class = 196608u32;
-(*__t1).0[297].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[297].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[298].vendor = 32902u32;
-(*__t1).0[298].device = 18115u32;
-(*__t1).0[298].subvendor = 4294967295u32;
-(*__t1).0[298].subdevice = 4294967295u32;
-(*__t1).0[298].class = 196608u32;
-(*__t1).0[298].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[298].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[299].vendor = 32902u32;
-(*__t1).0[299].device = 18128u32;
-(*__t1).0[299].subvendor = 4294967295u32;
-(*__t1).0[299].subdevice = 4294967295u32;
-(*__t1).0[299].class = 196608u32;
-(*__t1).0[299].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[299].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[300].vendor = 32902u32;
-(*__t1).0[300].device = 18129u32;
-(*__t1).0[300].subvendor = 4294967295u32;
-(*__t1).0[300].subdevice = 4294967295u32;
-(*__t1).0[300].class = 196608u32;
-(*__t1).0[300].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[300].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[301].vendor = 32902u32;
-(*__t1).0[301].device = 18130u32;
-(*__t1).0[301].subvendor = 4294967295u32;
-(*__t1).0[301].subdevice = 4294967295u32;
-(*__t1).0[301].class = 196608u32;
-(*__t1).0[301].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[301].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[302].vendor = 32902u32;
-(*__t1).0[302].device = 18131u32;
-(*__t1).0[302].subvendor = 4294967295u32;
-(*__t1).0[302].subdevice = 4294967295u32;
-(*__t1).0[302].class = 196608u32;
-(*__t1).0[302].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[302].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[303].vendor = 32902u32;
-(*__t1).0[303].device = 18132u32;
-(*__t1).0[303].subvendor = 4294967295u32;
-(*__t1).0[303].subdevice = 4294967295u32;
-(*__t1).0[303].class = 196608u32;
-(*__t1).0[303].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[303].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[304].vendor = 32902u32;
-(*__t1).0[304].device = 18693u32;
-(*__t1).0[304].subvendor = 4294967295u32;
-(*__t1).0[304].subdevice = 4294967295u32;
-(*__t1).0[304].class = 196608u32;
-(*__t1).0[304].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[304].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg1_info.0) }) });
-(*__t1).0[305].vendor = 32902u32;
-(*__t1).0[305].device = 18694u32;
-(*__t1).0[305].subvendor = 4294967295u32;
-(*__t1).0[305].subdevice = 4294967295u32;
-(*__t1).0[305].class = 196608u32;
-(*__t1).0[305].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[305].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg1_info.0) }) });
-(*__t1).0[306].vendor = 32902u32;
-(*__t1).0[306].device = 18695u32;
-(*__t1).0[306].subvendor = 4294967295u32;
-(*__t1).0[306].subdevice = 4294967295u32;
-(*__t1).0[306].class = 196608u32;
-(*__t1).0[306].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[306].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg1_info.0) }) });
-(*__t1).0[307].vendor = 32902u32;
-(*__t1).0[307].device = 18696u32;
-(*__t1).0[307].subvendor = 4294967295u32;
-(*__t1).0[307].subdevice = 4294967295u32;
-(*__t1).0[307].class = 196608u32;
-(*__t1).0[307].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[307].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg1_info.0) }) });
-(*__t1).0[308].vendor = 32902u32;
-(*__t1).0[308].device = 18697u32;
-(*__t1).0[308].subvendor = 4294967295u32;
-(*__t1).0[308].subdevice = 4294967295u32;
-(*__t1).0[308].class = 196608u32;
-(*__t1).0[308].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[308].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg1_info.0) }) });
-(*__t1).0[309].vendor = 32902u32;
-(*__t1).0[309].device = 42880u32;
-(*__t1).0[309].subvendor = 4294967295u32;
-(*__t1).0[309].subdevice = 4294967295u32;
-(*__t1).0[309].class = 196608u32;
-(*__t1).0[309].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[309].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[310].vendor = 32902u32;
-(*__t1).0[310].device = 42881u32;
-(*__t1).0[310].subvendor = 4294967295u32;
-(*__t1).0[310].subdevice = 4294967295u32;
-(*__t1).0[310].class = 196608u32;
-(*__t1).0[310].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[310].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[311].vendor = 32902u32;
-(*__t1).0[311].device = 42882u32;
-(*__t1).0[311].subvendor = 4294967295u32;
-(*__t1).0[311].subdevice = 4294967295u32;
-(*__t1).0[311].class = 196608u32;
-(*__t1).0[311].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[311].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[312].vendor = 32902u32;
-(*__t1).0[312].device = 42883u32;
-(*__t1).0[312].subvendor = 4294967295u32;
-(*__t1).0[312].subdevice = 4294967295u32;
-(*__t1).0[312].class = 196608u32;
-(*__t1).0[312].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[312].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[313].vendor = 32902u32;
-(*__t1).0[313].device = 42888u32;
-(*__t1).0[313].subvendor = 4294967295u32;
-(*__t1).0[313].subdevice = 4294967295u32;
-(*__t1).0[313].class = 196608u32;
-(*__t1).0[313].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[313].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[314].vendor = 32902u32;
-(*__t1).0[314].device = 42889u32;
-(*__t1).0[314].subvendor = 4294967295u32;
-(*__t1).0[314].subdevice = 4294967295u32;
-(*__t1).0[314].class = 196608u32;
-(*__t1).0[314].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[314].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[315].vendor = 32902u32;
-(*__t1).0[315].device = 42890u32;
-(*__t1).0[315].subvendor = 4294967295u32;
-(*__t1).0[315].subdevice = 4294967295u32;
-(*__t1).0[315].class = 196608u32;
-(*__t1).0[315].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[315].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[316].vendor = 32902u32;
-(*__t1).0[316].device = 42891u32;
-(*__t1).0[316].subvendor = 4294967295u32;
-(*__t1).0[316].subdevice = 4294967295u32;
-(*__t1).0[316].class = 196608u32;
-(*__t1).0[316].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[316].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_s_info.0) }) });
-(*__t1).0[317].vendor = 32902u32;
-(*__t1).0[317].device = 42785u32;
-(*__t1).0[317].subvendor = 4294967295u32;
-(*__t1).0[317].subdevice = 4294967295u32;
-(*__t1).0[317].class = 196608u32;
-(*__t1).0[317].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[317].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[318].vendor = 32902u32;
-(*__t1).0[318].device = 42913u32;
-(*__t1).0[318].subvendor = 4294967295u32;
-(*__t1).0[318].subdevice = 4294967295u32;
-(*__t1).0[318].class = 196608u32;
-(*__t1).0[318].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[318].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[319].vendor = 32902u32;
-(*__t1).0[319].device = 42921u32;
-(*__t1).0[319].subvendor = 4294967295u32;
-(*__t1).0[319].subdevice = 4294967295u32;
-(*__t1).0[319].class = 196608u32;
-(*__t1).0[319].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[319].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[320].vendor = 32902u32;
-(*__t1).0[320].device = 42924u32;
-(*__t1).0[320].subvendor = 4294967295u32;
-(*__t1).0[320].subdevice = 4294967295u32;
-(*__t1).0[320].class = 196608u32;
-(*__t1).0[320].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[320].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[321].vendor = 32902u32;
-(*__t1).0[321].device = 42925u32;
-(*__t1).0[321].subvendor = 4294967295u32;
-(*__t1).0[321].subdevice = 4294967295u32;
-(*__t1).0[321].class = 196608u32;
-(*__t1).0[321].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[321].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[322].vendor = 32902u32;
-(*__t1).0[322].device = 42784u32;
-(*__t1).0[322].subvendor = 4294967295u32;
-(*__t1).0[322].subdevice = 4294967295u32;
-(*__t1).0[322].class = 196608u32;
-(*__t1).0[322].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[322].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[323].vendor = 32902u32;
-(*__t1).0[323].device = 42912u32;
-(*__t1).0[323].subvendor = 4294967295u32;
-(*__t1).0[323].subdevice = 4294967295u32;
-(*__t1).0[323].class = 196608u32;
-(*__t1).0[323].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[323].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[324].vendor = 32902u32;
-(*__t1).0[324].device = 42920u32;
-(*__t1).0[324].subvendor = 4294967295u32;
-(*__t1).0[324].subdevice = 4294967295u32;
-(*__t1).0[324].class = 196608u32;
-(*__t1).0[324].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[324].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[325].vendor = 32902u32;
-(*__t1).0[325].device = 42922u32;
-(*__t1).0[325].subvendor = 4294967295u32;
-(*__t1).0[325].subdevice = 4294967295u32;
-(*__t1).0[325].class = 196608u32;
-(*__t1).0[325].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[325].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[326].vendor = 32902u32;
-(*__t1).0[326].device = 42923u32;
-(*__t1).0[326].subvendor = 4294967295u32;
-(*__t1).0[326].subdevice = 4294967295u32;
-(*__t1).0[326].class = 196608u32;
-(*__t1).0[326].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[326].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(adl_p_info.0) }) });
-(*__t1).0[327].vendor = 32902u32;
-(*__t1).0[327].device = 22176u32;
-(*__t1).0[327].subvendor = 4294967295u32;
-(*__t1).0[327].subdevice = 4294967295u32;
-(*__t1).0[327].class = 196608u32;
-(*__t1).0[327].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[327].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[328].vendor = 32902u32;
-(*__t1).0[328].device = 22177u32;
-(*__t1).0[328].subvendor = 4294967295u32;
-(*__t1).0[328].subdevice = 4294967295u32;
-(*__t1).0[328].class = 196608u32;
-(*__t1).0[328].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[328].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[329].vendor = 32902u32;
-(*__t1).0[329].device = 22178u32;
-(*__t1).0[329].subvendor = 4294967295u32;
-(*__t1).0[329].subdevice = 4294967295u32;
-(*__t1).0[329].class = 196608u32;
-(*__t1).0[329].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[329].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[330].vendor = 32902u32;
-(*__t1).0[330].device = 22206u32;
-(*__t1).0[330].subvendor = 4294967295u32;
-(*__t1).0[330].subdevice = 4294967295u32;
-(*__t1).0[330].class = 196608u32;
-(*__t1).0[330].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[330].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[331].vendor = 32902u32;
-(*__t1).0[331].device = 22207u32;
-(*__t1).0[331].subvendor = 4294967295u32;
-(*__t1).0[331].subdevice = 4294967295u32;
-(*__t1).0[331].class = 196608u32;
-(*__t1).0[331].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[331].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[332].vendor = 32902u32;
-(*__t1).0[332].device = 22160u32;
-(*__t1).0[332].subvendor = 4294967295u32;
-(*__t1).0[332].subdevice = 4294967295u32;
-(*__t1).0[332].class = 196608u32;
-(*__t1).0[332].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[332].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[333].vendor = 32902u32;
-(*__t1).0[333].device = 22161u32;
-(*__t1).0[333].subvendor = 4294967295u32;
-(*__t1).0[333].subdevice = 4294967295u32;
-(*__t1).0[333].class = 196608u32;
-(*__t1).0[333].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[333].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[334].vendor = 32902u32;
-(*__t1).0[334].device = 22162u32;
-(*__t1).0[334].subvendor = 4294967295u32;
-(*__t1).0[334].subdevice = 4294967295u32;
-(*__t1).0[334].class = 196608u32;
-(*__t1).0[334].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[334].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[335].vendor = 32902u32;
-(*__t1).0[335].device = 22181u32;
-(*__t1).0[335].subvendor = 4294967295u32;
-(*__t1).0[335].subdevice = 4294967295u32;
-(*__t1).0[335].class = 196608u32;
-(*__t1).0[335].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[335].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[336].vendor = 32902u32;
-(*__t1).0[336].device = 22182u32;
-(*__t1).0[336].subvendor = 4294967295u32;
-(*__t1).0[336].subdevice = 4294967295u32;
-(*__t1).0[336].class = 196608u32;
-(*__t1).0[336].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[336].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[337].vendor = 32902u32;
-(*__t1).0[337].device = 22192u32;
-(*__t1).0[337].subvendor = 4294967295u32;
-(*__t1).0[337].subdevice = 4294967295u32;
-(*__t1).0[337].class = 196608u32;
-(*__t1).0[337].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[337].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[338].vendor = 32902u32;
-(*__t1).0[338].device = 22193u32;
-(*__t1).0[338].subvendor = 4294967295u32;
-(*__t1).0[338].subdevice = 4294967295u32;
-(*__t1).0[338].class = 196608u32;
-(*__t1).0[338].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[338].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[339].vendor = 32902u32;
-(*__t1).0[339].device = 22202u32;
-(*__t1).0[339].subvendor = 4294967295u32;
-(*__t1).0[339].subdevice = 4294967295u32;
-(*__t1).0[339].class = 196608u32;
-(*__t1).0[339].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[339].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[340].vendor = 32902u32;
-(*__t1).0[340].device = 22203u32;
-(*__t1).0[340].subvendor = 4294967295u32;
-(*__t1).0[340].subdevice = 4294967295u32;
-(*__t1).0[340].class = 196608u32;
-(*__t1).0[340].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[340].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[341].vendor = 32902u32;
-(*__t1).0[341].device = 22204u32;
-(*__t1).0[341].subvendor = 4294967295u32;
-(*__t1).0[341].subdevice = 4294967295u32;
-(*__t1).0[341].class = 196608u32;
-(*__t1).0[341].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[341].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[342].vendor = 32902u32;
-(*__t1).0[342].device = 22205u32;
-(*__t1).0[342].subvendor = 4294967295u32;
-(*__t1).0[342].subdevice = 4294967295u32;
-(*__t1).0[342].class = 196608u32;
-(*__t1).0[342].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[342].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[343].vendor = 32902u32;
-(*__t1).0[343].device = 22163u32;
-(*__t1).0[343].subvendor = 4294967295u32;
-(*__t1).0[343].subdevice = 4294967295u32;
-(*__t1).0[343].class = 196608u32;
-(*__t1).0[343].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[343].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[344].vendor = 32902u32;
-(*__t1).0[344].device = 22164u32;
-(*__t1).0[344].subvendor = 4294967295u32;
-(*__t1).0[344].subdevice = 4294967295u32;
-(*__t1).0[344].class = 196608u32;
-(*__t1).0[344].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[344].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[345].vendor = 32902u32;
-(*__t1).0[345].device = 22165u32;
-(*__t1).0[345].subvendor = 4294967295u32;
-(*__t1).0[345].subdevice = 4294967295u32;
-(*__t1).0[345].class = 196608u32;
-(*__t1).0[345].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[345].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[346].vendor = 32902u32;
-(*__t1).0[346].device = 22179u32;
-(*__t1).0[346].subvendor = 4294967295u32;
-(*__t1).0[346].subdevice = 4294967295u32;
-(*__t1).0[346].class = 196608u32;
-(*__t1).0[346].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[346].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[347].vendor = 32902u32;
-(*__t1).0[347].device = 22180u32;
-(*__t1).0[347].subvendor = 4294967295u32;
-(*__t1).0[347].subdevice = 4294967295u32;
-(*__t1).0[347].class = 196608u32;
-(*__t1).0[347].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[347].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[348].vendor = 32902u32;
-(*__t1).0[348].device = 22194u32;
-(*__t1).0[348].subvendor = 4294967295u32;
-(*__t1).0[348].subdevice = 4294967295u32;
-(*__t1).0[348].class = 196608u32;
-(*__t1).0[348].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[348].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[349].vendor = 32902u32;
-(*__t1).0[349].device = 22195u32;
-(*__t1).0[349].subvendor = 4294967295u32;
-(*__t1).0[349].subdevice = 4294967295u32;
-(*__t1).0[349].class = 196608u32;
-(*__t1).0[349].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[349].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[350].vendor = 32902u32;
-(*__t1).0[350].device = 22166u32;
-(*__t1).0[350].subvendor = 4294967295u32;
-(*__t1).0[350].subdevice = 4294967295u32;
-(*__t1).0[350].class = 196608u32;
-(*__t1).0[350].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[350].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[351].vendor = 32902u32;
-(*__t1).0[351].device = 22167u32;
-(*__t1).0[351].subvendor = 4294967295u32;
-(*__t1).0[351].subdevice = 4294967295u32;
-(*__t1).0[351].class = 196608u32;
-(*__t1).0[351].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[351].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(dg2_info.0) }) });
-(*__t1).0[352].vendor = 32902u32;
-(*__t1).0[352].device = 22208u32;
-(*__t1).0[352].subvendor = 4294967295u32;
-(*__t1).0[352].subdevice = 4294967295u32;
-(*__t1).0[352].class = 196608u32;
-(*__t1).0[352].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[352].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ats_m_info.0) }) });
-(*__t1).0[353].vendor = 32902u32;
-(*__t1).0[353].device = 22210u32;
-(*__t1).0[353].subvendor = 4294967295u32;
-(*__t1).0[353].subdevice = 4294967295u32;
-(*__t1).0[353].class = 196608u32;
-(*__t1).0[353].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[353].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ats_m_info.0) }) });
-(*__t1).0[354].vendor = 32902u32;
-(*__t1).0[354].device = 22209u32;
-(*__t1).0[354].subvendor = 4294967295u32;
-(*__t1).0[354].subdevice = 4294967295u32;
-(*__t1).0[354].class = 196608u32;
-(*__t1).0[354].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[354].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(ats_m_info.0) }) });
-(*__t1).0[355].vendor = 32902u32;
-(*__t1).0[355].device = 32081u32;
-(*__t1).0[355].subvendor = 4294967295u32;
-(*__t1).0[355].subdevice = 4294967295u32;
-(*__t1).0[355].class = 196608u32;
-(*__t1).0[355].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[355].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(mtl_info.0) }) });
-(*__t1).0[356].vendor = 32902u32;
-(*__t1).0[356].device = 32209u32;
-(*__t1).0[356].subvendor = 4294967295u32;
-(*__t1).0[356].subdevice = 4294967295u32;
-(*__t1).0[356].class = 196608u32;
-(*__t1).0[356].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[356].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(mtl_info.0) }) });
-(*__t1).0[357].vendor = 32902u32;
-(*__t1).0[357].device = 32065u32;
-(*__t1).0[357].subvendor = 4294967295u32;
-(*__t1).0[357].subdevice = 4294967295u32;
-(*__t1).0[357].class = 196608u32;
-(*__t1).0[357].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[357].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(mtl_info.0) }) });
-(*__t1).0[358].vendor = 32902u32;
-(*__t1).0[358].device = 32103u32;
-(*__t1).0[358].subvendor = 4294967295u32;
-(*__t1).0[358].subdevice = 4294967295u32;
-(*__t1).0[358].class = 196608u32;
-(*__t1).0[358].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[358].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(mtl_info.0) }) });
-(*__t1).0[359].vendor = 32902u32;
-(*__t1).0[359].device = 46656u32;
-(*__t1).0[359].subvendor = 4294967295u32;
-(*__t1).0[359].subdevice = 4294967295u32;
-(*__t1).0[359].class = 196608u32;
-(*__t1).0[359].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[359].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(mtl_info.0) }) });
-(*__t1).0[360].vendor = 32902u32;
-(*__t1).0[360].device = 32064u32;
-(*__t1).0[360].subvendor = 4294967295u32;
-(*__t1).0[360].subdevice = 4294967295u32;
-(*__t1).0[360].class = 196608u32;
-(*__t1).0[360].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[360].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(mtl_info.0) }) });
-(*__t1).0[361].vendor = 32902u32;
-(*__t1).0[361].device = 32069u32;
-(*__t1).0[361].subvendor = 4294967295u32;
-(*__t1).0[361].subdevice = 4294967295u32;
-(*__t1).0[361].class = 196608u32;
-(*__t1).0[361].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[361].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(mtl_info.0) }) });
-(*__t1).0[362].vendor = 32902u32;
-(*__t1).0[362].device = 32085u32;
-(*__t1).0[362].subvendor = 4294967295u32;
-(*__t1).0[362].subdevice = 4294967295u32;
-(*__t1).0[362].class = 196608u32;
-(*__t1).0[362].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[362].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(mtl_info.0) }) });
-(*__t1).0[363].vendor = 32902u32;
-(*__t1).0[363].device = 32096u32;
-(*__t1).0[363].subvendor = 4294967295u32;
-(*__t1).0[363].subdevice = 4294967295u32;
-(*__t1).0[363].class = 196608u32;
-(*__t1).0[363].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[363].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(mtl_info.0) }) });
-(*__t1).0[364].vendor = 32902u32;
-(*__t1).0[364].device = 32213u32;
-(*__t1).0[364].subvendor = 4294967295u32;
-(*__t1).0[364].subdevice = 4294967295u32;
-(*__t1).0[364].class = 196608u32;
-(*__t1).0[364].class_mask = 16711680u32;
-(core::ptr::addr_of_mut!((*__t1).0[364].driver_data) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<*const intel_device_info, *const ()>(unsafe { core::ptr::addr_of!(mtl_info.0) }) });
-__t0
+static mut pciidlist: core::mem::MaybeUninit<__SlateImage_pciidlist> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage_pciidlist> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (*__t1).0[0].vendor = 0x8086u32;
+        (*__t1).0[0].device = 0x3577u32;
+        (*__t1).0[0].subvendor = !0i32 as u32;
+        (*__t1).0[0].subdevice = !0i32 as u32;
+        (*__t1).0[0].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[0].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[0].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i830_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[1].vendor = 0x8086u32;
+        (*__t1).0[1].device = 0x2562u32;
+        (*__t1).0[1].subvendor = !0i32 as u32;
+        (*__t1).0[1].subdevice = !0i32 as u32;
+        (*__t1).0[1].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[1].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[1].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i845g_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[2].vendor = 0x8086u32;
+        (*__t1).0[2].device = 0x3582u32;
+        (*__t1).0[2].subvendor = !0i32 as u32;
+        (*__t1).0[2].subdevice = !0i32 as u32;
+        (*__t1).0[2].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[2].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[2].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i85x_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[3].vendor = 0x8086u32;
+        (*__t1).0[3].device = 0x358eu32;
+        (*__t1).0[3].subvendor = !0i32 as u32;
+        (*__t1).0[3].subdevice = !0i32 as u32;
+        (*__t1).0[3].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[3].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[3].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i85x_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[4].vendor = 0x8086u32;
+        (*__t1).0[4].device = 0x2572u32;
+        (*__t1).0[4].subvendor = !0i32 as u32;
+        (*__t1).0[4].subdevice = !0i32 as u32;
+        (*__t1).0[4].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[4].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[4].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i865g_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[5].vendor = 0x8086u32;
+        (*__t1).0[5].device = 0x2582u32;
+        (*__t1).0[5].subvendor = !0i32 as u32;
+        (*__t1).0[5].subdevice = !0i32 as u32;
+        (*__t1).0[5].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[5].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[5].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i915g_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[6].vendor = 0x8086u32;
+        (*__t1).0[6].device = 0x258au32;
+        (*__t1).0[6].subvendor = !0i32 as u32;
+        (*__t1).0[6].subdevice = !0i32 as u32;
+        (*__t1).0[6].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[6].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[6].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i915g_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[7].vendor = 0x8086u32;
+        (*__t1).0[7].device = 0x2592u32;
+        (*__t1).0[7].subvendor = !0i32 as u32;
+        (*__t1).0[7].subdevice = !0i32 as u32;
+        (*__t1).0[7].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[7].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[7].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i915gm_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[8].vendor = 0x8086u32;
+        (*__t1).0[8].device = 0x2772u32;
+        (*__t1).0[8].subvendor = !0i32 as u32;
+        (*__t1).0[8].subdevice = !0i32 as u32;
+        (*__t1).0[8].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[8].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[8].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i945g_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[9].vendor = 0x8086u32;
+        (*__t1).0[9].device = 0x27a2u32;
+        (*__t1).0[9].subvendor = !0i32 as u32;
+        (*__t1).0[9].subdevice = !0i32 as u32;
+        (*__t1).0[9].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[9].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[9].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i945gm_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[10].vendor = 0x8086u32;
+        (*__t1).0[10].device = 0x27aeu32;
+        (*__t1).0[10].subvendor = !0i32 as u32;
+        (*__t1).0[10].subdevice = !0i32 as u32;
+        (*__t1).0[10].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[10].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[10].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i945gm_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[11].vendor = 0x8086u32;
+        (*__t1).0[11].device = 0x2972u32;
+        (*__t1).0[11].subvendor = !0i32 as u32;
+        (*__t1).0[11].subdevice = !0i32 as u32;
+        (*__t1).0[11].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[11].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[11].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i965g_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[12].vendor = 0x8086u32;
+        (*__t1).0[12].device = 0x2982u32;
+        (*__t1).0[12].subvendor = !0i32 as u32;
+        (*__t1).0[12].subdevice = !0i32 as u32;
+        (*__t1).0[12].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[12].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[12].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i965g_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[13].vendor = 0x8086u32;
+        (*__t1).0[13].device = 0x2992u32;
+        (*__t1).0[13].subvendor = !0i32 as u32;
+        (*__t1).0[13].subdevice = !0i32 as u32;
+        (*__t1).0[13].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[13].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[13].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i965g_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[14].vendor = 0x8086u32;
+        (*__t1).0[14].device = 0x29a2u32;
+        (*__t1).0[14].subvendor = !0i32 as u32;
+        (*__t1).0[14].subdevice = !0i32 as u32;
+        (*__t1).0[14].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[14].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[14].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i965g_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[15].vendor = 0x8086u32;
+        (*__t1).0[15].device = 0x29b2u32;
+        (*__t1).0[15].subvendor = !0i32 as u32;
+        (*__t1).0[15].subdevice = !0i32 as u32;
+        (*__t1).0[15].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[15].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[15].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(g33_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[16].vendor = 0x8086u32;
+        (*__t1).0[16].device = 0x29c2u32;
+        (*__t1).0[16].subvendor = !0i32 as u32;
+        (*__t1).0[16].subdevice = !0i32 as u32;
+        (*__t1).0[16].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[16].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[16].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(g33_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[17].vendor = 0x8086u32;
+        (*__t1).0[17].device = 0x29d2u32;
+        (*__t1).0[17].subvendor = !0i32 as u32;
+        (*__t1).0[17].subdevice = !0i32 as u32;
+        (*__t1).0[17].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[17].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[17].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(g33_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[18].vendor = 0x8086u32;
+        (*__t1).0[18].device = 0x2a02u32;
+        (*__t1).0[18].subvendor = !0i32 as u32;
+        (*__t1).0[18].subdevice = !0i32 as u32;
+        (*__t1).0[18].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[18].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[18].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i965gm_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[19].vendor = 0x8086u32;
+        (*__t1).0[19].device = 0x2a12u32;
+        (*__t1).0[19].subvendor = !0i32 as u32;
+        (*__t1).0[19].subdevice = !0i32 as u32;
+        (*__t1).0[19].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[19].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[19].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(i965gm_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[20].vendor = 0x8086u32;
+        (*__t1).0[20].device = 0x2a42u32;
+        (*__t1).0[20].subvendor = !0i32 as u32;
+        (*__t1).0[20].subdevice = !0i32 as u32;
+        (*__t1).0[20].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[20].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[20].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(gm45_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[21].vendor = 0x8086u32;
+        (*__t1).0[21].device = 0x2e02u32;
+        (*__t1).0[21].subvendor = !0i32 as u32;
+        (*__t1).0[21].subdevice = !0i32 as u32;
+        (*__t1).0[21].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[21].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[21].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(g45_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[22].vendor = 0x8086u32;
+        (*__t1).0[22].device = 0x2e12u32;
+        (*__t1).0[22].subvendor = !0i32 as u32;
+        (*__t1).0[22].subdevice = !0i32 as u32;
+        (*__t1).0[22].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[22].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[22].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(g45_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[23].vendor = 0x8086u32;
+        (*__t1).0[23].device = 0x2e22u32;
+        (*__t1).0[23].subvendor = !0i32 as u32;
+        (*__t1).0[23].subdevice = !0i32 as u32;
+        (*__t1).0[23].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[23].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[23].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(g45_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[24].vendor = 0x8086u32;
+        (*__t1).0[24].device = 0x2e32u32;
+        (*__t1).0[24].subvendor = !0i32 as u32;
+        (*__t1).0[24].subdevice = !0i32 as u32;
+        (*__t1).0[24].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[24].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[24].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(g45_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[25].vendor = 0x8086u32;
+        (*__t1).0[25].device = 0x2e42u32;
+        (*__t1).0[25].subvendor = !0i32 as u32;
+        (*__t1).0[25].subdevice = !0i32 as u32;
+        (*__t1).0[25].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[25].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[25].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(g45_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[26].vendor = 0x8086u32;
+        (*__t1).0[26].device = 0x2e92u32;
+        (*__t1).0[26].subvendor = !0i32 as u32;
+        (*__t1).0[26].subdevice = !0i32 as u32;
+        (*__t1).0[26].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[26].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[26].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(g45_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[27].vendor = 0x8086u32;
+        (*__t1).0[27].device = 0xa001u32;
+        (*__t1).0[27].subvendor = !0i32 as u32;
+        (*__t1).0[27].subdevice = !0i32 as u32;
+        (*__t1).0[27].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[27].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[27].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(pnv_g_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[28].vendor = 0x8086u32;
+        (*__t1).0[28].device = 0xa011u32;
+        (*__t1).0[28].subvendor = !0i32 as u32;
+        (*__t1).0[28].subdevice = !0i32 as u32;
+        (*__t1).0[28].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[28].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[28].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(pnv_m_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[29].vendor = 0x8086u32;
+        (*__t1).0[29].device = 0x0042u32;
+        (*__t1).0[29].subvendor = !0i32 as u32;
+        (*__t1).0[29].subdevice = !0i32 as u32;
+        (*__t1).0[29].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[29].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[29].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ilk_d_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[30].vendor = 0x8086u32;
+        (*__t1).0[30].device = 0x0046u32;
+        (*__t1).0[30].subvendor = !0i32 as u32;
+        (*__t1).0[30].subdevice = !0i32 as u32;
+        (*__t1).0[30].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[30].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[30].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ilk_m_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[31].vendor = 0x8086u32;
+        (*__t1).0[31].device = 0x0102u32;
+        (*__t1).0[31].subvendor = !0i32 as u32;
+        (*__t1).0[31].subdevice = !0i32 as u32;
+        (*__t1).0[31].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[31].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[31].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(snb_d_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[32].vendor = 0x8086u32;
+        (*__t1).0[32].device = 0x010au32;
+        (*__t1).0[32].subvendor = !0i32 as u32;
+        (*__t1).0[32].subdevice = !0i32 as u32;
+        (*__t1).0[32].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[32].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[32].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(snb_d_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[33].vendor = 0x8086u32;
+        (*__t1).0[33].device = 0x0112u32;
+        (*__t1).0[33].subvendor = !0i32 as u32;
+        (*__t1).0[33].subdevice = !0i32 as u32;
+        (*__t1).0[33].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[33].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[33].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(snb_d_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[34].vendor = 0x8086u32;
+        (*__t1).0[34].device = 0x0122u32;
+        (*__t1).0[34].subvendor = !0i32 as u32;
+        (*__t1).0[34].subdevice = !0i32 as u32;
+        (*__t1).0[34].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[34].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[34].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(snb_d_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[35].vendor = 0x8086u32;
+        (*__t1).0[35].device = 0x0106u32;
+        (*__t1).0[35].subvendor = !0i32 as u32;
+        (*__t1).0[35].subdevice = !0i32 as u32;
+        (*__t1).0[35].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[35].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[35].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(snb_m_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[36].vendor = 0x8086u32;
+        (*__t1).0[36].device = 0x0116u32;
+        (*__t1).0[36].subvendor = !0i32 as u32;
+        (*__t1).0[36].subdevice = !0i32 as u32;
+        (*__t1).0[36].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[36].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[36].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(snb_m_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[37].vendor = 0x8086u32;
+        (*__t1).0[37].device = 0x0126u32;
+        (*__t1).0[37].subvendor = !0i32 as u32;
+        (*__t1).0[37].subdevice = !0i32 as u32;
+        (*__t1).0[37].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[37].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[37].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(snb_m_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[38].vendor = 0x8086u32;
+        (*__t1).0[38].device = 0x16au32;
+        (*__t1).0[38].subvendor = 0x152du32;
+        (*__t1).0[38].subdevice = 0x8990u32;
+        (*__t1).0[38].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[38].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[38].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ivb_q_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[39].vendor = 0x8086u32;
+        (*__t1).0[39].device = 0x0156u32;
+        (*__t1).0[39].subvendor = !0i32 as u32;
+        (*__t1).0[39].subdevice = !0i32 as u32;
+        (*__t1).0[39].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[39].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[39].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ivb_m_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[40].vendor = 0x8086u32;
+        (*__t1).0[40].device = 0x0166u32;
+        (*__t1).0[40].subvendor = !0i32 as u32;
+        (*__t1).0[40].subdevice = !0i32 as u32;
+        (*__t1).0[40].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[40].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[40].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ivb_m_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[41].vendor = 0x8086u32;
+        (*__t1).0[41].device = 0x0152u32;
+        (*__t1).0[41].subvendor = !0i32 as u32;
+        (*__t1).0[41].subdevice = !0i32 as u32;
+        (*__t1).0[41].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[41].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[41].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ivb_d_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[42].vendor = 0x8086u32;
+        (*__t1).0[42].device = 0x015au32;
+        (*__t1).0[42].subvendor = !0i32 as u32;
+        (*__t1).0[42].subdevice = !0i32 as u32;
+        (*__t1).0[42].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[42].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[42].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ivb_d_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[43].vendor = 0x8086u32;
+        (*__t1).0[43].device = 0x0162u32;
+        (*__t1).0[43].subvendor = !0i32 as u32;
+        (*__t1).0[43].subdevice = !0i32 as u32;
+        (*__t1).0[43].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[43].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[43].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ivb_d_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[44].vendor = 0x8086u32;
+        (*__t1).0[44].device = 0x016au32;
+        (*__t1).0[44].subvendor = !0i32 as u32;
+        (*__t1).0[44].subdevice = !0i32 as u32;
+        (*__t1).0[44].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[44].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[44].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ivb_d_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[45].vendor = 0x8086u32;
+        (*__t1).0[45].device = 0x0a02u32;
+        (*__t1).0[45].subvendor = !0i32 as u32;
+        (*__t1).0[45].subdevice = !0i32 as u32;
+        (*__t1).0[45].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[45].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[45].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[46].vendor = 0x8086u32;
+        (*__t1).0[46].device = 0x0a06u32;
+        (*__t1).0[46].subvendor = !0i32 as u32;
+        (*__t1).0[46].subdevice = !0i32 as u32;
+        (*__t1).0[46].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[46].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[46].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[47].vendor = 0x8086u32;
+        (*__t1).0[47].device = 0x0a0au32;
+        (*__t1).0[47].subvendor = !0i32 as u32;
+        (*__t1).0[47].subdevice = !0i32 as u32;
+        (*__t1).0[47].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[47].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[47].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[48].vendor = 0x8086u32;
+        (*__t1).0[48].device = 0x0a0bu32;
+        (*__t1).0[48].subvendor = !0i32 as u32;
+        (*__t1).0[48].subdevice = !0i32 as u32;
+        (*__t1).0[48].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[48].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[48].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[49].vendor = 0x8086u32;
+        (*__t1).0[49].device = 0x0a0eu32;
+        (*__t1).0[49].subvendor = !0i32 as u32;
+        (*__t1).0[49].subdevice = !0i32 as u32;
+        (*__t1).0[49].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[49].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[49].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[50].vendor = 0x8086u32;
+        (*__t1).0[50].device = 0x0402u32;
+        (*__t1).0[50].subvendor = !0i32 as u32;
+        (*__t1).0[50].subdevice = !0i32 as u32;
+        (*__t1).0[50].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[50].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[50].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[51].vendor = 0x8086u32;
+        (*__t1).0[51].device = 0x0406u32;
+        (*__t1).0[51].subvendor = !0i32 as u32;
+        (*__t1).0[51].subdevice = !0i32 as u32;
+        (*__t1).0[51].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[51].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[51].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[52].vendor = 0x8086u32;
+        (*__t1).0[52].device = 0x040au32;
+        (*__t1).0[52].subvendor = !0i32 as u32;
+        (*__t1).0[52].subdevice = !0i32 as u32;
+        (*__t1).0[52].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[52].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[52].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[53].vendor = 0x8086u32;
+        (*__t1).0[53].device = 0x040bu32;
+        (*__t1).0[53].subvendor = !0i32 as u32;
+        (*__t1).0[53].subdevice = !0i32 as u32;
+        (*__t1).0[53].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[53].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[53].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[54].vendor = 0x8086u32;
+        (*__t1).0[54].device = 0x040eu32;
+        (*__t1).0[54].subvendor = !0i32 as u32;
+        (*__t1).0[54].subdevice = !0i32 as u32;
+        (*__t1).0[54].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[54].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[54].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[55].vendor = 0x8086u32;
+        (*__t1).0[55].device = 0x0c02u32;
+        (*__t1).0[55].subvendor = !0i32 as u32;
+        (*__t1).0[55].subdevice = !0i32 as u32;
+        (*__t1).0[55].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[55].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[55].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[56].vendor = 0x8086u32;
+        (*__t1).0[56].device = 0x0c06u32;
+        (*__t1).0[56].subvendor = !0i32 as u32;
+        (*__t1).0[56].subdevice = !0i32 as u32;
+        (*__t1).0[56].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[56].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[56].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[57].vendor = 0x8086u32;
+        (*__t1).0[57].device = 0x0c0au32;
+        (*__t1).0[57].subvendor = !0i32 as u32;
+        (*__t1).0[57].subdevice = !0i32 as u32;
+        (*__t1).0[57].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[57].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[57].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[58].vendor = 0x8086u32;
+        (*__t1).0[58].device = 0x0c0bu32;
+        (*__t1).0[58].subvendor = !0i32 as u32;
+        (*__t1).0[58].subdevice = !0i32 as u32;
+        (*__t1).0[58].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[58].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[58].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[59].vendor = 0x8086u32;
+        (*__t1).0[59].device = 0x0c0eu32;
+        (*__t1).0[59].subvendor = !0i32 as u32;
+        (*__t1).0[59].subdevice = !0i32 as u32;
+        (*__t1).0[59].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[59].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[59].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[60].vendor = 0x8086u32;
+        (*__t1).0[60].device = 0x0d02u32;
+        (*__t1).0[60].subvendor = !0i32 as u32;
+        (*__t1).0[60].subdevice = !0i32 as u32;
+        (*__t1).0[60].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[60].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[60].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[61].vendor = 0x8086u32;
+        (*__t1).0[61].device = 0x0d06u32;
+        (*__t1).0[61].subvendor = !0i32 as u32;
+        (*__t1).0[61].subdevice = !0i32 as u32;
+        (*__t1).0[61].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[61].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[61].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[62].vendor = 0x8086u32;
+        (*__t1).0[62].device = 0x0d0au32;
+        (*__t1).0[62].subvendor = !0i32 as u32;
+        (*__t1).0[62].subdevice = !0i32 as u32;
+        (*__t1).0[62].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[62].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[62].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[63].vendor = 0x8086u32;
+        (*__t1).0[63].device = 0x0d0bu32;
+        (*__t1).0[63].subvendor = !0i32 as u32;
+        (*__t1).0[63].subdevice = !0i32 as u32;
+        (*__t1).0[63].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[63].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[63].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[64].vendor = 0x8086u32;
+        (*__t1).0[64].device = 0x0d0eu32;
+        (*__t1).0[64].subvendor = !0i32 as u32;
+        (*__t1).0[64].subdevice = !0i32 as u32;
+        (*__t1).0[64].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[64].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[64].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[65].vendor = 0x8086u32;
+        (*__t1).0[65].device = 0x0a12u32;
+        (*__t1).0[65].subvendor = !0i32 as u32;
+        (*__t1).0[65].subdevice = !0i32 as u32;
+        (*__t1).0[65].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[65].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[65].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[66].vendor = 0x8086u32;
+        (*__t1).0[66].device = 0x0a16u32;
+        (*__t1).0[66].subvendor = !0i32 as u32;
+        (*__t1).0[66].subdevice = !0i32 as u32;
+        (*__t1).0[66].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[66].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[66].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[67].vendor = 0x8086u32;
+        (*__t1).0[67].device = 0x0a1au32;
+        (*__t1).0[67].subvendor = !0i32 as u32;
+        (*__t1).0[67].subdevice = !0i32 as u32;
+        (*__t1).0[67].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[67].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[67].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[68].vendor = 0x8086u32;
+        (*__t1).0[68].device = 0x0a1bu32;
+        (*__t1).0[68].subvendor = !0i32 as u32;
+        (*__t1).0[68].subdevice = !0i32 as u32;
+        (*__t1).0[68].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[68].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[68].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[69].vendor = 0x8086u32;
+        (*__t1).0[69].device = 0x0a1eu32;
+        (*__t1).0[69].subvendor = !0i32 as u32;
+        (*__t1).0[69].subdevice = !0i32 as u32;
+        (*__t1).0[69].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[69].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[69].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[70].vendor = 0x8086u32;
+        (*__t1).0[70].device = 0x0412u32;
+        (*__t1).0[70].subvendor = !0i32 as u32;
+        (*__t1).0[70].subdevice = !0i32 as u32;
+        (*__t1).0[70].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[70].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[70].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[71].vendor = 0x8086u32;
+        (*__t1).0[71].device = 0x0416u32;
+        (*__t1).0[71].subvendor = !0i32 as u32;
+        (*__t1).0[71].subdevice = !0i32 as u32;
+        (*__t1).0[71].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[71].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[71].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[72].vendor = 0x8086u32;
+        (*__t1).0[72].device = 0x041au32;
+        (*__t1).0[72].subvendor = !0i32 as u32;
+        (*__t1).0[72].subdevice = !0i32 as u32;
+        (*__t1).0[72].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[72].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[72].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[73].vendor = 0x8086u32;
+        (*__t1).0[73].device = 0x041bu32;
+        (*__t1).0[73].subvendor = !0i32 as u32;
+        (*__t1).0[73].subdevice = !0i32 as u32;
+        (*__t1).0[73].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[73].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[73].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[74].vendor = 0x8086u32;
+        (*__t1).0[74].device = 0x041eu32;
+        (*__t1).0[74].subvendor = !0i32 as u32;
+        (*__t1).0[74].subdevice = !0i32 as u32;
+        (*__t1).0[74].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[74].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[74].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[75].vendor = 0x8086u32;
+        (*__t1).0[75].device = 0x0c12u32;
+        (*__t1).0[75].subvendor = !0i32 as u32;
+        (*__t1).0[75].subdevice = !0i32 as u32;
+        (*__t1).0[75].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[75].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[75].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[76].vendor = 0x8086u32;
+        (*__t1).0[76].device = 0x0c16u32;
+        (*__t1).0[76].subvendor = !0i32 as u32;
+        (*__t1).0[76].subdevice = !0i32 as u32;
+        (*__t1).0[76].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[76].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[76].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[77].vendor = 0x8086u32;
+        (*__t1).0[77].device = 0x0c1au32;
+        (*__t1).0[77].subvendor = !0i32 as u32;
+        (*__t1).0[77].subdevice = !0i32 as u32;
+        (*__t1).0[77].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[77].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[77].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[78].vendor = 0x8086u32;
+        (*__t1).0[78].device = 0x0c1bu32;
+        (*__t1).0[78].subvendor = !0i32 as u32;
+        (*__t1).0[78].subdevice = !0i32 as u32;
+        (*__t1).0[78].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[78].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[78].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[79].vendor = 0x8086u32;
+        (*__t1).0[79].device = 0x0c1eu32;
+        (*__t1).0[79].subvendor = !0i32 as u32;
+        (*__t1).0[79].subdevice = !0i32 as u32;
+        (*__t1).0[79].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[79].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[79].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[80].vendor = 0x8086u32;
+        (*__t1).0[80].device = 0x0d12u32;
+        (*__t1).0[80].subvendor = !0i32 as u32;
+        (*__t1).0[80].subdevice = !0i32 as u32;
+        (*__t1).0[80].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[80].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[80].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[81].vendor = 0x8086u32;
+        (*__t1).0[81].device = 0x0d16u32;
+        (*__t1).0[81].subvendor = !0i32 as u32;
+        (*__t1).0[81].subdevice = !0i32 as u32;
+        (*__t1).0[81].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[81].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[81].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[82].vendor = 0x8086u32;
+        (*__t1).0[82].device = 0x0d1au32;
+        (*__t1).0[82].subvendor = !0i32 as u32;
+        (*__t1).0[82].subdevice = !0i32 as u32;
+        (*__t1).0[82].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[82].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[82].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[83].vendor = 0x8086u32;
+        (*__t1).0[83].device = 0x0d1bu32;
+        (*__t1).0[83].subvendor = !0i32 as u32;
+        (*__t1).0[83].subdevice = !0i32 as u32;
+        (*__t1).0[83].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[83].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[83].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[84].vendor = 0x8086u32;
+        (*__t1).0[84].device = 0x0d1eu32;
+        (*__t1).0[84].subvendor = !0i32 as u32;
+        (*__t1).0[84].subdevice = !0i32 as u32;
+        (*__t1).0[84].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[84].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[84].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[85].vendor = 0x8086u32;
+        (*__t1).0[85].device = 0x0a22u32;
+        (*__t1).0[85].subvendor = !0i32 as u32;
+        (*__t1).0[85].subdevice = !0i32 as u32;
+        (*__t1).0[85].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[85].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[85].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[86].vendor = 0x8086u32;
+        (*__t1).0[86].device = 0x0a26u32;
+        (*__t1).0[86].subvendor = !0i32 as u32;
+        (*__t1).0[86].subdevice = !0i32 as u32;
+        (*__t1).0[86].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[86].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[86].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[87].vendor = 0x8086u32;
+        (*__t1).0[87].device = 0x0a2au32;
+        (*__t1).0[87].subvendor = !0i32 as u32;
+        (*__t1).0[87].subdevice = !0i32 as u32;
+        (*__t1).0[87].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[87].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[87].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[88].vendor = 0x8086u32;
+        (*__t1).0[88].device = 0x0a2bu32;
+        (*__t1).0[88].subvendor = !0i32 as u32;
+        (*__t1).0[88].subdevice = !0i32 as u32;
+        (*__t1).0[88].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[88].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[88].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[89].vendor = 0x8086u32;
+        (*__t1).0[89].device = 0x0a2eu32;
+        (*__t1).0[89].subvendor = !0i32 as u32;
+        (*__t1).0[89].subdevice = !0i32 as u32;
+        (*__t1).0[89].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[89].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[89].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[90].vendor = 0x8086u32;
+        (*__t1).0[90].device = 0x0422u32;
+        (*__t1).0[90].subvendor = !0i32 as u32;
+        (*__t1).0[90].subdevice = !0i32 as u32;
+        (*__t1).0[90].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[90].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[90].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[91].vendor = 0x8086u32;
+        (*__t1).0[91].device = 0x0426u32;
+        (*__t1).0[91].subvendor = !0i32 as u32;
+        (*__t1).0[91].subdevice = !0i32 as u32;
+        (*__t1).0[91].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[91].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[91].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[92].vendor = 0x8086u32;
+        (*__t1).0[92].device = 0x042au32;
+        (*__t1).0[92].subvendor = !0i32 as u32;
+        (*__t1).0[92].subdevice = !0i32 as u32;
+        (*__t1).0[92].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[92].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[92].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[93].vendor = 0x8086u32;
+        (*__t1).0[93].device = 0x042bu32;
+        (*__t1).0[93].subvendor = !0i32 as u32;
+        (*__t1).0[93].subdevice = !0i32 as u32;
+        (*__t1).0[93].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[93].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[93].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[94].vendor = 0x8086u32;
+        (*__t1).0[94].device = 0x042eu32;
+        (*__t1).0[94].subvendor = !0i32 as u32;
+        (*__t1).0[94].subdevice = !0i32 as u32;
+        (*__t1).0[94].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[94].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[94].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[95].vendor = 0x8086u32;
+        (*__t1).0[95].device = 0x0c22u32;
+        (*__t1).0[95].subvendor = !0i32 as u32;
+        (*__t1).0[95].subdevice = !0i32 as u32;
+        (*__t1).0[95].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[95].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[95].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[96].vendor = 0x8086u32;
+        (*__t1).0[96].device = 0x0c26u32;
+        (*__t1).0[96].subvendor = !0i32 as u32;
+        (*__t1).0[96].subdevice = !0i32 as u32;
+        (*__t1).0[96].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[96].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[96].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[97].vendor = 0x8086u32;
+        (*__t1).0[97].device = 0x0c2au32;
+        (*__t1).0[97].subvendor = !0i32 as u32;
+        (*__t1).0[97].subdevice = !0i32 as u32;
+        (*__t1).0[97].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[97].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[97].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[98].vendor = 0x8086u32;
+        (*__t1).0[98].device = 0x0c2bu32;
+        (*__t1).0[98].subvendor = !0i32 as u32;
+        (*__t1).0[98].subdevice = !0i32 as u32;
+        (*__t1).0[98].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[98].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[98].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[99].vendor = 0x8086u32;
+        (*__t1).0[99].device = 0x0c2eu32;
+        (*__t1).0[99].subvendor = !0i32 as u32;
+        (*__t1).0[99].subdevice = !0i32 as u32;
+        (*__t1).0[99].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[99].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[99].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[100].vendor = 0x8086u32;
+        (*__t1).0[100].device = 0x0d22u32;
+        (*__t1).0[100].subvendor = !0i32 as u32;
+        (*__t1).0[100].subdevice = !0i32 as u32;
+        (*__t1).0[100].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[100].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[100].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[101].vendor = 0x8086u32;
+        (*__t1).0[101].device = 0x0d26u32;
+        (*__t1).0[101].subvendor = !0i32 as u32;
+        (*__t1).0[101].subdevice = !0i32 as u32;
+        (*__t1).0[101].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[101].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[101].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[102].vendor = 0x8086u32;
+        (*__t1).0[102].device = 0x0d2au32;
+        (*__t1).0[102].subvendor = !0i32 as u32;
+        (*__t1).0[102].subdevice = !0i32 as u32;
+        (*__t1).0[102].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[102].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[102].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[103].vendor = 0x8086u32;
+        (*__t1).0[103].device = 0x0d2bu32;
+        (*__t1).0[103].subvendor = !0i32 as u32;
+        (*__t1).0[103].subdevice = !0i32 as u32;
+        (*__t1).0[103].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[103].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[103].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[104].vendor = 0x8086u32;
+        (*__t1).0[104].device = 0x0d2eu32;
+        (*__t1).0[104].subvendor = !0i32 as u32;
+        (*__t1).0[104].subdevice = !0i32 as u32;
+        (*__t1).0[104].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[104].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[104].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(hsw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[105].vendor = 0x8086u32;
+        (*__t1).0[105].device = 0x0f30u32;
+        (*__t1).0[105].subvendor = !0i32 as u32;
+        (*__t1).0[105].subdevice = !0i32 as u32;
+        (*__t1).0[105].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[105].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[105].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(vlv_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[106].vendor = 0x8086u32;
+        (*__t1).0[106].device = 0x0f31u32;
+        (*__t1).0[106].subvendor = !0i32 as u32;
+        (*__t1).0[106].subdevice = !0i32 as u32;
+        (*__t1).0[106].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[106].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[106].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(vlv_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[107].vendor = 0x8086u32;
+        (*__t1).0[107].device = 0x0f32u32;
+        (*__t1).0[107].subvendor = !0i32 as u32;
+        (*__t1).0[107].subdevice = !0i32 as u32;
+        (*__t1).0[107].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[107].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[107].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(vlv_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[108].vendor = 0x8086u32;
+        (*__t1).0[108].device = 0x0f33u32;
+        (*__t1).0[108].subvendor = !0i32 as u32;
+        (*__t1).0[108].subdevice = !0i32 as u32;
+        (*__t1).0[108].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[108].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[108].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(vlv_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[109].vendor = 0x8086u32;
+        (*__t1).0[109].device = 0x1606u32;
+        (*__t1).0[109].subvendor = !0i32 as u32;
+        (*__t1).0[109].subdevice = !0i32 as u32;
+        (*__t1).0[109].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[109].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[109].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[110].vendor = 0x8086u32;
+        (*__t1).0[110].device = 0x160bu32;
+        (*__t1).0[110].subvendor = !0i32 as u32;
+        (*__t1).0[110].subdevice = !0i32 as u32;
+        (*__t1).0[110].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[110].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[110].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[111].vendor = 0x8086u32;
+        (*__t1).0[111].device = 0x160eu32;
+        (*__t1).0[111].subvendor = !0i32 as u32;
+        (*__t1).0[111].subdevice = !0i32 as u32;
+        (*__t1).0[111].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[111].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[111].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[112].vendor = 0x8086u32;
+        (*__t1).0[112].device = 0x1602u32;
+        (*__t1).0[112].subvendor = !0i32 as u32;
+        (*__t1).0[112].subdevice = !0i32 as u32;
+        (*__t1).0[112].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[112].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[112].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[113].vendor = 0x8086u32;
+        (*__t1).0[113].device = 0x160au32;
+        (*__t1).0[113].subvendor = !0i32 as u32;
+        (*__t1).0[113].subdevice = !0i32 as u32;
+        (*__t1).0[113].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[113].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[113].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[114].vendor = 0x8086u32;
+        (*__t1).0[114].device = 0x160du32;
+        (*__t1).0[114].subvendor = !0i32 as u32;
+        (*__t1).0[114].subdevice = !0i32 as u32;
+        (*__t1).0[114].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[114].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[114].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[115].vendor = 0x8086u32;
+        (*__t1).0[115].device = 0x1616u32;
+        (*__t1).0[115].subvendor = !0i32 as u32;
+        (*__t1).0[115].subdevice = !0i32 as u32;
+        (*__t1).0[115].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[115].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[115].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[116].vendor = 0x8086u32;
+        (*__t1).0[116].device = 0x161bu32;
+        (*__t1).0[116].subvendor = !0i32 as u32;
+        (*__t1).0[116].subdevice = !0i32 as u32;
+        (*__t1).0[116].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[116].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[116].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[117].vendor = 0x8086u32;
+        (*__t1).0[117].device = 0x161eu32;
+        (*__t1).0[117].subvendor = !0i32 as u32;
+        (*__t1).0[117].subdevice = !0i32 as u32;
+        (*__t1).0[117].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[117].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[117].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[118].vendor = 0x8086u32;
+        (*__t1).0[118].device = 0x1612u32;
+        (*__t1).0[118].subvendor = !0i32 as u32;
+        (*__t1).0[118].subdevice = !0i32 as u32;
+        (*__t1).0[118].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[118].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[118].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[119].vendor = 0x8086u32;
+        (*__t1).0[119].device = 0x161au32;
+        (*__t1).0[119].subvendor = !0i32 as u32;
+        (*__t1).0[119].subdevice = !0i32 as u32;
+        (*__t1).0[119].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[119].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[119].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[120].vendor = 0x8086u32;
+        (*__t1).0[120].device = 0x161du32;
+        (*__t1).0[120].subvendor = !0i32 as u32;
+        (*__t1).0[120].subdevice = !0i32 as u32;
+        (*__t1).0[120].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[120].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[120].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[121].vendor = 0x8086u32;
+        (*__t1).0[121].device = 0x1626u32;
+        (*__t1).0[121].subvendor = !0i32 as u32;
+        (*__t1).0[121].subdevice = !0i32 as u32;
+        (*__t1).0[121].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[121].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[121].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[122].vendor = 0x8086u32;
+        (*__t1).0[122].device = 0x162bu32;
+        (*__t1).0[122].subvendor = !0i32 as u32;
+        (*__t1).0[122].subdevice = !0i32 as u32;
+        (*__t1).0[122].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[122].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[122].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[123].vendor = 0x8086u32;
+        (*__t1).0[123].device = 0x162eu32;
+        (*__t1).0[123].subvendor = !0i32 as u32;
+        (*__t1).0[123].subdevice = !0i32 as u32;
+        (*__t1).0[123].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[123].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[123].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[124].vendor = 0x8086u32;
+        (*__t1).0[124].device = 0x1622u32;
+        (*__t1).0[124].subvendor = !0i32 as u32;
+        (*__t1).0[124].subdevice = !0i32 as u32;
+        (*__t1).0[124].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[124].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[124].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[125].vendor = 0x8086u32;
+        (*__t1).0[125].device = 0x162au32;
+        (*__t1).0[125].subvendor = !0i32 as u32;
+        (*__t1).0[125].subdevice = !0i32 as u32;
+        (*__t1).0[125].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[125].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[125].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[126].vendor = 0x8086u32;
+        (*__t1).0[126].device = 0x162du32;
+        (*__t1).0[126].subvendor = !0i32 as u32;
+        (*__t1).0[126].subdevice = !0i32 as u32;
+        (*__t1).0[126].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[126].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[126].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[127].vendor = 0x8086u32;
+        (*__t1).0[127].device = 0x1636u32;
+        (*__t1).0[127].subvendor = !0i32 as u32;
+        (*__t1).0[127].subdevice = !0i32 as u32;
+        (*__t1).0[127].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[127].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[127].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_rsvd_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[128].vendor = 0x8086u32;
+        (*__t1).0[128].device = 0x163bu32;
+        (*__t1).0[128].subvendor = !0i32 as u32;
+        (*__t1).0[128].subdevice = !0i32 as u32;
+        (*__t1).0[128].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[128].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[128].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_rsvd_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[129].vendor = 0x8086u32;
+        (*__t1).0[129].device = 0x163eu32;
+        (*__t1).0[129].subvendor = !0i32 as u32;
+        (*__t1).0[129].subdevice = !0i32 as u32;
+        (*__t1).0[129].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[129].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[129].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_rsvd_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[130].vendor = 0x8086u32;
+        (*__t1).0[130].device = 0x1632u32;
+        (*__t1).0[130].subvendor = !0i32 as u32;
+        (*__t1).0[130].subdevice = !0i32 as u32;
+        (*__t1).0[130].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[130].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[130].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_rsvd_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[131].vendor = 0x8086u32;
+        (*__t1).0[131].device = 0x163au32;
+        (*__t1).0[131].subvendor = !0i32 as u32;
+        (*__t1).0[131].subdevice = !0i32 as u32;
+        (*__t1).0[131].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[131].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[131].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_rsvd_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[132].vendor = 0x8086u32;
+        (*__t1).0[132].device = 0x163du32;
+        (*__t1).0[132].subvendor = !0i32 as u32;
+        (*__t1).0[132].subdevice = !0i32 as u32;
+        (*__t1).0[132].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[132].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[132].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bdw_rsvd_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[133].vendor = 0x8086u32;
+        (*__t1).0[133].device = 0x22b0u32;
+        (*__t1).0[133].subvendor = !0i32 as u32;
+        (*__t1).0[133].subdevice = !0i32 as u32;
+        (*__t1).0[133].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[133].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[133].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(chv_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[134].vendor = 0x8086u32;
+        (*__t1).0[134].device = 0x22b1u32;
+        (*__t1).0[134].subvendor = !0i32 as u32;
+        (*__t1).0[134].subdevice = !0i32 as u32;
+        (*__t1).0[134].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[134].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[134].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(chv_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[135].vendor = 0x8086u32;
+        (*__t1).0[135].device = 0x22b2u32;
+        (*__t1).0[135].subvendor = !0i32 as u32;
+        (*__t1).0[135].subdevice = !0i32 as u32;
+        (*__t1).0[135].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[135].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[135].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(chv_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[136].vendor = 0x8086u32;
+        (*__t1).0[136].device = 0x22b3u32;
+        (*__t1).0[136].subvendor = !0i32 as u32;
+        (*__t1).0[136].subdevice = !0i32 as u32;
+        (*__t1).0[136].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[136].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[136].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(chv_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[137].vendor = 0x8086u32;
+        (*__t1).0[137].device = 0x1906u32;
+        (*__t1).0[137].subvendor = !0i32 as u32;
+        (*__t1).0[137].subdevice = !0i32 as u32;
+        (*__t1).0[137].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[137].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[137].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[138].vendor = 0x8086u32;
+        (*__t1).0[138].device = 0x1913u32;
+        (*__t1).0[138].subvendor = !0i32 as u32;
+        (*__t1).0[138].subdevice = !0i32 as u32;
+        (*__t1).0[138].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[138].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[138].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[139].vendor = 0x8086u32;
+        (*__t1).0[139].device = 0x190eu32;
+        (*__t1).0[139].subvendor = !0i32 as u32;
+        (*__t1).0[139].subdevice = !0i32 as u32;
+        (*__t1).0[139].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[139].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[139].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[140].vendor = 0x8086u32;
+        (*__t1).0[140].device = 0x1915u32;
+        (*__t1).0[140].subvendor = !0i32 as u32;
+        (*__t1).0[140].subdevice = !0i32 as u32;
+        (*__t1).0[140].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[140].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[140].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[141].vendor = 0x8086u32;
+        (*__t1).0[141].device = 0x1902u32;
+        (*__t1).0[141].subvendor = !0i32 as u32;
+        (*__t1).0[141].subdevice = !0i32 as u32;
+        (*__t1).0[141].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[141].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[141].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[142].vendor = 0x8086u32;
+        (*__t1).0[142].device = 0x190au32;
+        (*__t1).0[142].subvendor = !0i32 as u32;
+        (*__t1).0[142].subdevice = !0i32 as u32;
+        (*__t1).0[142].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[142].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[142].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[143].vendor = 0x8086u32;
+        (*__t1).0[143].device = 0x190bu32;
+        (*__t1).0[143].subvendor = !0i32 as u32;
+        (*__t1).0[143].subdevice = !0i32 as u32;
+        (*__t1).0[143].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[143].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[143].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[144].vendor = 0x8086u32;
+        (*__t1).0[144].device = 0x1917u32;
+        (*__t1).0[144].subvendor = !0i32 as u32;
+        (*__t1).0[144].subdevice = !0i32 as u32;
+        (*__t1).0[144].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[144].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[144].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[145].vendor = 0x8086u32;
+        (*__t1).0[145].device = 0x1916u32;
+        (*__t1).0[145].subvendor = !0i32 as u32;
+        (*__t1).0[145].subdevice = !0i32 as u32;
+        (*__t1).0[145].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[145].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[145].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[146].vendor = 0x8086u32;
+        (*__t1).0[146].device = 0x1921u32;
+        (*__t1).0[146].subvendor = !0i32 as u32;
+        (*__t1).0[146].subdevice = !0i32 as u32;
+        (*__t1).0[146].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[146].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[146].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[147].vendor = 0x8086u32;
+        (*__t1).0[147].device = 0x191eu32;
+        (*__t1).0[147].subvendor = !0i32 as u32;
+        (*__t1).0[147].subdevice = !0i32 as u32;
+        (*__t1).0[147].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[147].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[147].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[148].vendor = 0x8086u32;
+        (*__t1).0[148].device = 0x1912u32;
+        (*__t1).0[148].subvendor = !0i32 as u32;
+        (*__t1).0[148].subdevice = !0i32 as u32;
+        (*__t1).0[148].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[148].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[148].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[149].vendor = 0x8086u32;
+        (*__t1).0[149].device = 0x191au32;
+        (*__t1).0[149].subvendor = !0i32 as u32;
+        (*__t1).0[149].subdevice = !0i32 as u32;
+        (*__t1).0[149].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[149].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[149].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[150].vendor = 0x8086u32;
+        (*__t1).0[150].device = 0x191bu32;
+        (*__t1).0[150].subvendor = !0i32 as u32;
+        (*__t1).0[150].subdevice = !0i32 as u32;
+        (*__t1).0[150].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[150].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[150].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[151].vendor = 0x8086u32;
+        (*__t1).0[151].device = 0x191du32;
+        (*__t1).0[151].subvendor = !0i32 as u32;
+        (*__t1).0[151].subdevice = !0i32 as u32;
+        (*__t1).0[151].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[151].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[151].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[152].vendor = 0x8086u32;
+        (*__t1).0[152].device = 0x1923u32;
+        (*__t1).0[152].subvendor = !0i32 as u32;
+        (*__t1).0[152].subdevice = !0i32 as u32;
+        (*__t1).0[152].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[152].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[152].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[153].vendor = 0x8086u32;
+        (*__t1).0[153].device = 0x1926u32;
+        (*__t1).0[153].subvendor = !0i32 as u32;
+        (*__t1).0[153].subdevice = !0i32 as u32;
+        (*__t1).0[153].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[153].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[153].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[154].vendor = 0x8086u32;
+        (*__t1).0[154].device = 0x1927u32;
+        (*__t1).0[154].subvendor = !0i32 as u32;
+        (*__t1).0[154].subdevice = !0i32 as u32;
+        (*__t1).0[154].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[154].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[154].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[155].vendor = 0x8086u32;
+        (*__t1).0[155].device = 0x192au32;
+        (*__t1).0[155].subvendor = !0i32 as u32;
+        (*__t1).0[155].subdevice = !0i32 as u32;
+        (*__t1).0[155].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[155].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[155].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[156].vendor = 0x8086u32;
+        (*__t1).0[156].device = 0x192bu32;
+        (*__t1).0[156].subvendor = !0i32 as u32;
+        (*__t1).0[156].subdevice = !0i32 as u32;
+        (*__t1).0[156].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[156].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[156].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[157].vendor = 0x8086u32;
+        (*__t1).0[157].device = 0x192du32;
+        (*__t1).0[157].subvendor = !0i32 as u32;
+        (*__t1).0[157].subdevice = !0i32 as u32;
+        (*__t1).0[157].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[157].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[157].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[158].vendor = 0x8086u32;
+        (*__t1).0[158].device = 0x1932u32;
+        (*__t1).0[158].subvendor = !0i32 as u32;
+        (*__t1).0[158].subdevice = !0i32 as u32;
+        (*__t1).0[158].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[158].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[158].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt4_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[159].vendor = 0x8086u32;
+        (*__t1).0[159].device = 0x193au32;
+        (*__t1).0[159].subvendor = !0i32 as u32;
+        (*__t1).0[159].subdevice = !0i32 as u32;
+        (*__t1).0[159].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[159].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[159].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt4_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[160].vendor = 0x8086u32;
+        (*__t1).0[160].device = 0x193bu32;
+        (*__t1).0[160].subvendor = !0i32 as u32;
+        (*__t1).0[160].subdevice = !0i32 as u32;
+        (*__t1).0[160].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[160].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[160].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt4_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[161].vendor = 0x8086u32;
+        (*__t1).0[161].device = 0x193du32;
+        (*__t1).0[161].subvendor = !0i32 as u32;
+        (*__t1).0[161].subdevice = !0i32 as u32;
+        (*__t1).0[161].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[161].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[161].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(skl_gt4_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[162].vendor = 0x8086u32;
+        (*__t1).0[162].device = 0x0a84u32;
+        (*__t1).0[162].subvendor = !0i32 as u32;
+        (*__t1).0[162].subdevice = !0i32 as u32;
+        (*__t1).0[162].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[162].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[162].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bxt_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[163].vendor = 0x8086u32;
+        (*__t1).0[163].device = 0x1a84u32;
+        (*__t1).0[163].subvendor = !0i32 as u32;
+        (*__t1).0[163].subdevice = !0i32 as u32;
+        (*__t1).0[163].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[163].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[163].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bxt_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[164].vendor = 0x8086u32;
+        (*__t1).0[164].device = 0x1a85u32;
+        (*__t1).0[164].subvendor = !0i32 as u32;
+        (*__t1).0[164].subdevice = !0i32 as u32;
+        (*__t1).0[164].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[164].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[164].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bxt_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[165].vendor = 0x8086u32;
+        (*__t1).0[165].device = 0x5a84u32;
+        (*__t1).0[165].subvendor = !0i32 as u32;
+        (*__t1).0[165].subdevice = !0i32 as u32;
+        (*__t1).0[165].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[165].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[165].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bxt_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[166].vendor = 0x8086u32;
+        (*__t1).0[166].device = 0x5a85u32;
+        (*__t1).0[166].subvendor = !0i32 as u32;
+        (*__t1).0[166].subdevice = !0i32 as u32;
+        (*__t1).0[166].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[166].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[166].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(bxt_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[167].vendor = 0x8086u32;
+        (*__t1).0[167].device = 0x3184u32;
+        (*__t1).0[167].subvendor = !0i32 as u32;
+        (*__t1).0[167].subdevice = !0i32 as u32;
+        (*__t1).0[167].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[167].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[167].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(glk_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[168].vendor = 0x8086u32;
+        (*__t1).0[168].device = 0x3185u32;
+        (*__t1).0[168].subvendor = !0i32 as u32;
+        (*__t1).0[168].subdevice = !0i32 as u32;
+        (*__t1).0[168].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[168].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[168].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(glk_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[169].vendor = 0x8086u32;
+        (*__t1).0[169].device = 0x5906u32;
+        (*__t1).0[169].subvendor = !0i32 as u32;
+        (*__t1).0[169].subdevice = !0i32 as u32;
+        (*__t1).0[169].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[169].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[169].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[170].vendor = 0x8086u32;
+        (*__t1).0[170].device = 0x5913u32;
+        (*__t1).0[170].subvendor = !0i32 as u32;
+        (*__t1).0[170].subdevice = !0i32 as u32;
+        (*__t1).0[170].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[170].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[170].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[171].vendor = 0x8086u32;
+        (*__t1).0[171].device = 0x590eu32;
+        (*__t1).0[171].subvendor = !0i32 as u32;
+        (*__t1).0[171].subdevice = !0i32 as u32;
+        (*__t1).0[171].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[171].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[171].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[172].vendor = 0x8086u32;
+        (*__t1).0[172].device = 0x5915u32;
+        (*__t1).0[172].subvendor = !0i32 as u32;
+        (*__t1).0[172].subdevice = !0i32 as u32;
+        (*__t1).0[172].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[172].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[172].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[173].vendor = 0x8086u32;
+        (*__t1).0[173].device = 0x5902u32;
+        (*__t1).0[173].subvendor = !0i32 as u32;
+        (*__t1).0[173].subdevice = !0i32 as u32;
+        (*__t1).0[173].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[173].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[173].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[174].vendor = 0x8086u32;
+        (*__t1).0[174].device = 0x5908u32;
+        (*__t1).0[174].subvendor = !0i32 as u32;
+        (*__t1).0[174].subdevice = !0i32 as u32;
+        (*__t1).0[174].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[174].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[174].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[175].vendor = 0x8086u32;
+        (*__t1).0[175].device = 0x590au32;
+        (*__t1).0[175].subvendor = !0i32 as u32;
+        (*__t1).0[175].subdevice = !0i32 as u32;
+        (*__t1).0[175].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[175].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[175].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[176].vendor = 0x8086u32;
+        (*__t1).0[176].device = 0x590bu32;
+        (*__t1).0[176].subvendor = !0i32 as u32;
+        (*__t1).0[176].subdevice = !0i32 as u32;
+        (*__t1).0[176].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[176].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[176].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[177].vendor = 0x8086u32;
+        (*__t1).0[177].device = 0x5916u32;
+        (*__t1).0[177].subvendor = !0i32 as u32;
+        (*__t1).0[177].subdevice = !0i32 as u32;
+        (*__t1).0[177].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[177].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[177].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[178].vendor = 0x8086u32;
+        (*__t1).0[178].device = 0x5921u32;
+        (*__t1).0[178].subvendor = !0i32 as u32;
+        (*__t1).0[178].subdevice = !0i32 as u32;
+        (*__t1).0[178].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[178].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[178].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[179].vendor = 0x8086u32;
+        (*__t1).0[179].device = 0x591eu32;
+        (*__t1).0[179].subvendor = !0i32 as u32;
+        (*__t1).0[179].subdevice = !0i32 as u32;
+        (*__t1).0[179].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[179].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[179].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[180].vendor = 0x8086u32;
+        (*__t1).0[180].device = 0x5912u32;
+        (*__t1).0[180].subvendor = !0i32 as u32;
+        (*__t1).0[180].subdevice = !0i32 as u32;
+        (*__t1).0[180].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[180].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[180].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[181].vendor = 0x8086u32;
+        (*__t1).0[181].device = 0x5917u32;
+        (*__t1).0[181].subvendor = !0i32 as u32;
+        (*__t1).0[181].subdevice = !0i32 as u32;
+        (*__t1).0[181].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[181].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[181].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[182].vendor = 0x8086u32;
+        (*__t1).0[182].device = 0x591au32;
+        (*__t1).0[182].subvendor = !0i32 as u32;
+        (*__t1).0[182].subdevice = !0i32 as u32;
+        (*__t1).0[182].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[182].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[182].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[183].vendor = 0x8086u32;
+        (*__t1).0[183].device = 0x591bu32;
+        (*__t1).0[183].subvendor = !0i32 as u32;
+        (*__t1).0[183].subdevice = !0i32 as u32;
+        (*__t1).0[183].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[183].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[183].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[184].vendor = 0x8086u32;
+        (*__t1).0[184].device = 0x591du32;
+        (*__t1).0[184].subvendor = !0i32 as u32;
+        (*__t1).0[184].subdevice = !0i32 as u32;
+        (*__t1).0[184].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[184].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[184].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[185].vendor = 0x8086u32;
+        (*__t1).0[185].device = 0x5926u32;
+        (*__t1).0[185].subvendor = !0i32 as u32;
+        (*__t1).0[185].subdevice = !0i32 as u32;
+        (*__t1).0[185].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[185].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[185].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[186].vendor = 0x8086u32;
+        (*__t1).0[186].device = 0x5923u32;
+        (*__t1).0[186].subvendor = !0i32 as u32;
+        (*__t1).0[186].subdevice = !0i32 as u32;
+        (*__t1).0[186].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[186].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[186].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[187].vendor = 0x8086u32;
+        (*__t1).0[187].device = 0x5927u32;
+        (*__t1).0[187].subvendor = !0i32 as u32;
+        (*__t1).0[187].subdevice = !0i32 as u32;
+        (*__t1).0[187].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[187].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[187].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[188].vendor = 0x8086u32;
+        (*__t1).0[188].device = 0x593bu32;
+        (*__t1).0[188].subvendor = !0i32 as u32;
+        (*__t1).0[188].subdevice = !0i32 as u32;
+        (*__t1).0[188].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[188].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[188].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[189].vendor = 0x8086u32;
+        (*__t1).0[189].device = 0x591cu32;
+        (*__t1).0[189].subvendor = !0i32 as u32;
+        (*__t1).0[189].subdevice = !0i32 as u32;
+        (*__t1).0[189].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[189].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[189].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[190].vendor = 0x8086u32;
+        (*__t1).0[190].device = 0x87c0u32;
+        (*__t1).0[190].subvendor = !0i32 as u32;
+        (*__t1).0[190].subdevice = !0i32 as u32;
+        (*__t1).0[190].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[190].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[190].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(kbl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[191].vendor = 0x8086u32;
+        (*__t1).0[191].device = 0x3e90u32;
+        (*__t1).0[191].subvendor = !0i32 as u32;
+        (*__t1).0[191].subdevice = !0i32 as u32;
+        (*__t1).0[191].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[191].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[191].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[192].vendor = 0x8086u32;
+        (*__t1).0[192].device = 0x3e93u32;
+        (*__t1).0[192].subvendor = !0i32 as u32;
+        (*__t1).0[192].subdevice = !0i32 as u32;
+        (*__t1).0[192].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[192].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[192].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[193].vendor = 0x8086u32;
+        (*__t1).0[193].device = 0x3e99u32;
+        (*__t1).0[193].subvendor = !0i32 as u32;
+        (*__t1).0[193].subdevice = !0i32 as u32;
+        (*__t1).0[193].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[193].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[193].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[194].vendor = 0x8086u32;
+        (*__t1).0[194].device = 0x3e91u32;
+        (*__t1).0[194].subvendor = !0i32 as u32;
+        (*__t1).0[194].subdevice = !0i32 as u32;
+        (*__t1).0[194].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[194].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[194].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[195].vendor = 0x8086u32;
+        (*__t1).0[195].device = 0x3e92u32;
+        (*__t1).0[195].subvendor = !0i32 as u32;
+        (*__t1).0[195].subdevice = !0i32 as u32;
+        (*__t1).0[195].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[195].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[195].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[196].vendor = 0x8086u32;
+        (*__t1).0[196].device = 0x3e96u32;
+        (*__t1).0[196].subvendor = !0i32 as u32;
+        (*__t1).0[196].subdevice = !0i32 as u32;
+        (*__t1).0[196].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[196].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[196].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[197].vendor = 0x8086u32;
+        (*__t1).0[197].device = 0x3e98u32;
+        (*__t1).0[197].subvendor = !0i32 as u32;
+        (*__t1).0[197].subdevice = !0i32 as u32;
+        (*__t1).0[197].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[197].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[197].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[198].vendor = 0x8086u32;
+        (*__t1).0[198].device = 0x3e9au32;
+        (*__t1).0[198].subvendor = !0i32 as u32;
+        (*__t1).0[198].subdevice = !0i32 as u32;
+        (*__t1).0[198].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[198].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[198].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[199].vendor = 0x8086u32;
+        (*__t1).0[199].device = 0x3e9cu32;
+        (*__t1).0[199].subvendor = !0i32 as u32;
+        (*__t1).0[199].subdevice = !0i32 as u32;
+        (*__t1).0[199].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[199].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[199].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[200].vendor = 0x8086u32;
+        (*__t1).0[200].device = 0x3e94u32;
+        (*__t1).0[200].subvendor = !0i32 as u32;
+        (*__t1).0[200].subdevice = !0i32 as u32;
+        (*__t1).0[200].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[200].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[200].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[201].vendor = 0x8086u32;
+        (*__t1).0[201].device = 0x3e9bu32;
+        (*__t1).0[201].subvendor = !0i32 as u32;
+        (*__t1).0[201].subdevice = !0i32 as u32;
+        (*__t1).0[201].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[201].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[201].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[202].vendor = 0x8086u32;
+        (*__t1).0[202].device = 0x3ea9u32;
+        (*__t1).0[202].subvendor = !0i32 as u32;
+        (*__t1).0[202].subdevice = !0i32 as u32;
+        (*__t1).0[202].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[202].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[202].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[203].vendor = 0x8086u32;
+        (*__t1).0[203].device = 0x3ea5u32;
+        (*__t1).0[203].subvendor = !0i32 as u32;
+        (*__t1).0[203].subdevice = !0i32 as u32;
+        (*__t1).0[203].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[203].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[203].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[204].vendor = 0x8086u32;
+        (*__t1).0[204].device = 0x3ea6u32;
+        (*__t1).0[204].subvendor = !0i32 as u32;
+        (*__t1).0[204].subdevice = !0i32 as u32;
+        (*__t1).0[204].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[204].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[204].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[205].vendor = 0x8086u32;
+        (*__t1).0[205].device = 0x3ea7u32;
+        (*__t1).0[205].subvendor = !0i32 as u32;
+        (*__t1).0[205].subdevice = !0i32 as u32;
+        (*__t1).0[205].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[205].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[205].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[206].vendor = 0x8086u32;
+        (*__t1).0[206].device = 0x3ea8u32;
+        (*__t1).0[206].subvendor = !0i32 as u32;
+        (*__t1).0[206].subdevice = !0i32 as u32;
+        (*__t1).0[206].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[206].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[206].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[207].vendor = 0x8086u32;
+        (*__t1).0[207].device = 0x3ea1u32;
+        (*__t1).0[207].subvendor = !0i32 as u32;
+        (*__t1).0[207].subdevice = !0i32 as u32;
+        (*__t1).0[207].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[207].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[207].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[208].vendor = 0x8086u32;
+        (*__t1).0[208].device = 0x3ea4u32;
+        (*__t1).0[208].subvendor = !0i32 as u32;
+        (*__t1).0[208].subdevice = !0i32 as u32;
+        (*__t1).0[208].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[208].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[208].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[209].vendor = 0x8086u32;
+        (*__t1).0[209].device = 0x3ea0u32;
+        (*__t1).0[209].subvendor = !0i32 as u32;
+        (*__t1).0[209].subdevice = !0i32 as u32;
+        (*__t1).0[209].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[209].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[209].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[210].vendor = 0x8086u32;
+        (*__t1).0[210].device = 0x3ea3u32;
+        (*__t1).0[210].subvendor = !0i32 as u32;
+        (*__t1).0[210].subdevice = !0i32 as u32;
+        (*__t1).0[210].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[210].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[210].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[211].vendor = 0x8086u32;
+        (*__t1).0[211].device = 0x87cau32;
+        (*__t1).0[211].subvendor = !0i32 as u32;
+        (*__t1).0[211].subdevice = !0i32 as u32;
+        (*__t1).0[211].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[211].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[211].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[212].vendor = 0x8086u32;
+        (*__t1).0[212].device = 0x3ea2u32;
+        (*__t1).0[212].subvendor = !0i32 as u32;
+        (*__t1).0[212].subdevice = !0i32 as u32;
+        (*__t1).0[212].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[212].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[212].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cfl_gt3_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[213].vendor = 0x8086u32;
+        (*__t1).0[213].device = 0x9ba2u32;
+        (*__t1).0[213].subvendor = !0i32 as u32;
+        (*__t1).0[213].subdevice = !0i32 as u32;
+        (*__t1).0[213].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[213].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[213].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[214].vendor = 0x8086u32;
+        (*__t1).0[214].device = 0x9ba4u32;
+        (*__t1).0[214].subvendor = !0i32 as u32;
+        (*__t1).0[214].subdevice = !0i32 as u32;
+        (*__t1).0[214].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[214].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[214].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[215].vendor = 0x8086u32;
+        (*__t1).0[215].device = 0x9ba5u32;
+        (*__t1).0[215].subvendor = !0i32 as u32;
+        (*__t1).0[215].subdevice = !0i32 as u32;
+        (*__t1).0[215].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[215].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[215].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[216].vendor = 0x8086u32;
+        (*__t1).0[216].device = 0x9ba8u32;
+        (*__t1).0[216].subvendor = !0i32 as u32;
+        (*__t1).0[216].subdevice = !0i32 as u32;
+        (*__t1).0[216].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[216].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[216].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[217].vendor = 0x8086u32;
+        (*__t1).0[217].device = 0x9bc2u32;
+        (*__t1).0[217].subvendor = !0i32 as u32;
+        (*__t1).0[217].subdevice = !0i32 as u32;
+        (*__t1).0[217].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[217].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[217].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[218].vendor = 0x8086u32;
+        (*__t1).0[218].device = 0x9bc4u32;
+        (*__t1).0[218].subvendor = !0i32 as u32;
+        (*__t1).0[218].subdevice = !0i32 as u32;
+        (*__t1).0[218].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[218].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[218].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[219].vendor = 0x8086u32;
+        (*__t1).0[219].device = 0x9bc5u32;
+        (*__t1).0[219].subvendor = !0i32 as u32;
+        (*__t1).0[219].subdevice = !0i32 as u32;
+        (*__t1).0[219].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[219].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[219].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[220].vendor = 0x8086u32;
+        (*__t1).0[220].device = 0x9bc6u32;
+        (*__t1).0[220].subvendor = !0i32 as u32;
+        (*__t1).0[220].subdevice = !0i32 as u32;
+        (*__t1).0[220].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[220].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[220].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[221].vendor = 0x8086u32;
+        (*__t1).0[221].device = 0x9bc8u32;
+        (*__t1).0[221].subvendor = !0i32 as u32;
+        (*__t1).0[221].subdevice = !0i32 as u32;
+        (*__t1).0[221].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[221].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[221].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[222].vendor = 0x8086u32;
+        (*__t1).0[222].device = 0x9be6u32;
+        (*__t1).0[222].subvendor = !0i32 as u32;
+        (*__t1).0[222].subdevice = !0i32 as u32;
+        (*__t1).0[222].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[222].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[222].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[223].vendor = 0x8086u32;
+        (*__t1).0[223].device = 0x9bf6u32;
+        (*__t1).0[223].subvendor = !0i32 as u32;
+        (*__t1).0[223].subdevice = !0i32 as u32;
+        (*__t1).0[223].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[223].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[223].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[224].vendor = 0x8086u32;
+        (*__t1).0[224].device = 0x9b21u32;
+        (*__t1).0[224].subvendor = !0i32 as u32;
+        (*__t1).0[224].subdevice = !0i32 as u32;
+        (*__t1).0[224].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[224].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[224].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[225].vendor = 0x8086u32;
+        (*__t1).0[225].device = 0x9baau32;
+        (*__t1).0[225].subvendor = !0i32 as u32;
+        (*__t1).0[225].subdevice = !0i32 as u32;
+        (*__t1).0[225].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[225].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[225].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[226].vendor = 0x8086u32;
+        (*__t1).0[226].device = 0x9bacu32;
+        (*__t1).0[226].subvendor = !0i32 as u32;
+        (*__t1).0[226].subdevice = !0i32 as u32;
+        (*__t1).0[226].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[226].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[226].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[227].vendor = 0x8086u32;
+        (*__t1).0[227].device = 0x9b41u32;
+        (*__t1).0[227].subvendor = !0i32 as u32;
+        (*__t1).0[227].subdevice = !0i32 as u32;
+        (*__t1).0[227].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[227].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[227].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[228].vendor = 0x8086u32;
+        (*__t1).0[228].device = 0x9bcau32;
+        (*__t1).0[228].subvendor = !0i32 as u32;
+        (*__t1).0[228].subdevice = !0i32 as u32;
+        (*__t1).0[228].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[228].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[228].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[229].vendor = 0x8086u32;
+        (*__t1).0[229].device = 0x9bccu32;
+        (*__t1).0[229].subvendor = !0i32 as u32;
+        (*__t1).0[229].subdevice = !0i32 as u32;
+        (*__t1).0[229].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[229].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[229].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(cml_gt2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[230].vendor = 0x8086u32;
+        (*__t1).0[230].device = 0x8a50u32;
+        (*__t1).0[230].subvendor = !0i32 as u32;
+        (*__t1).0[230].subdevice = !0i32 as u32;
+        (*__t1).0[230].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[230].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[230].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[231].vendor = 0x8086u32;
+        (*__t1).0[231].device = 0x8a52u32;
+        (*__t1).0[231].subvendor = !0i32 as u32;
+        (*__t1).0[231].subdevice = !0i32 as u32;
+        (*__t1).0[231].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[231].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[231].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[232].vendor = 0x8086u32;
+        (*__t1).0[232].device = 0x8a53u32;
+        (*__t1).0[232].subvendor = !0i32 as u32;
+        (*__t1).0[232].subdevice = !0i32 as u32;
+        (*__t1).0[232].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[232].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[232].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[233].vendor = 0x8086u32;
+        (*__t1).0[233].device = 0x8a54u32;
+        (*__t1).0[233].subvendor = !0i32 as u32;
+        (*__t1).0[233].subdevice = !0i32 as u32;
+        (*__t1).0[233].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[233].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[233].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[234].vendor = 0x8086u32;
+        (*__t1).0[234].device = 0x8a56u32;
+        (*__t1).0[234].subvendor = !0i32 as u32;
+        (*__t1).0[234].subdevice = !0i32 as u32;
+        (*__t1).0[234].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[234].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[234].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[235].vendor = 0x8086u32;
+        (*__t1).0[235].device = 0x8a57u32;
+        (*__t1).0[235].subvendor = !0i32 as u32;
+        (*__t1).0[235].subdevice = !0i32 as u32;
+        (*__t1).0[235].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[235].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[235].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[236].vendor = 0x8086u32;
+        (*__t1).0[236].device = 0x8a58u32;
+        (*__t1).0[236].subvendor = !0i32 as u32;
+        (*__t1).0[236].subdevice = !0i32 as u32;
+        (*__t1).0[236].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[236].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[236].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[237].vendor = 0x8086u32;
+        (*__t1).0[237].device = 0x8a59u32;
+        (*__t1).0[237].subvendor = !0i32 as u32;
+        (*__t1).0[237].subdevice = !0i32 as u32;
+        (*__t1).0[237].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[237].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[237].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[238].vendor = 0x8086u32;
+        (*__t1).0[238].device = 0x8a5au32;
+        (*__t1).0[238].subvendor = !0i32 as u32;
+        (*__t1).0[238].subdevice = !0i32 as u32;
+        (*__t1).0[238].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[238].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[238].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[239].vendor = 0x8086u32;
+        (*__t1).0[239].device = 0x8a5bu32;
+        (*__t1).0[239].subvendor = !0i32 as u32;
+        (*__t1).0[239].subdevice = !0i32 as u32;
+        (*__t1).0[239].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[239].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[239].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[240].vendor = 0x8086u32;
+        (*__t1).0[240].device = 0x8a5cu32;
+        (*__t1).0[240].subvendor = !0i32 as u32;
+        (*__t1).0[240].subdevice = !0i32 as u32;
+        (*__t1).0[240].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[240].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[240].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[241].vendor = 0x8086u32;
+        (*__t1).0[241].device = 0x8a70u32;
+        (*__t1).0[241].subvendor = !0i32 as u32;
+        (*__t1).0[241].subdevice = !0i32 as u32;
+        (*__t1).0[241].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[241].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[241].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[242].vendor = 0x8086u32;
+        (*__t1).0[242].device = 0x8a71u32;
+        (*__t1).0[242].subvendor = !0i32 as u32;
+        (*__t1).0[242].subdevice = !0i32 as u32;
+        (*__t1).0[242].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[242].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[242].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[243].vendor = 0x8086u32;
+        (*__t1).0[243].device = 0x8a51u32;
+        (*__t1).0[243].subvendor = !0i32 as u32;
+        (*__t1).0[243].subdevice = !0i32 as u32;
+        (*__t1).0[243].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[243].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[243].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[244].vendor = 0x8086u32;
+        (*__t1).0[244].device = 0x8a5du32;
+        (*__t1).0[244].subvendor = !0i32 as u32;
+        (*__t1).0[244].subdevice = !0i32 as u32;
+        (*__t1).0[244].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[244].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[244].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(icl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[245].vendor = 0x8086u32;
+        (*__t1).0[245].device = 0x4541u32;
+        (*__t1).0[245].subvendor = !0i32 as u32;
+        (*__t1).0[245].subdevice = !0i32 as u32;
+        (*__t1).0[245].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[245].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[245].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ehl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[246].vendor = 0x8086u32;
+        (*__t1).0[246].device = 0x4551u32;
+        (*__t1).0[246].subvendor = !0i32 as u32;
+        (*__t1).0[246].subdevice = !0i32 as u32;
+        (*__t1).0[246].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[246].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[246].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ehl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[247].vendor = 0x8086u32;
+        (*__t1).0[247].device = 0x4555u32;
+        (*__t1).0[247].subvendor = !0i32 as u32;
+        (*__t1).0[247].subdevice = !0i32 as u32;
+        (*__t1).0[247].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[247].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[247].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ehl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[248].vendor = 0x8086u32;
+        (*__t1).0[248].device = 0x4557u32;
+        (*__t1).0[248].subvendor = !0i32 as u32;
+        (*__t1).0[248].subdevice = !0i32 as u32;
+        (*__t1).0[248].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[248].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[248].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ehl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[249].vendor = 0x8086u32;
+        (*__t1).0[249].device = 0x4570u32;
+        (*__t1).0[249].subvendor = !0i32 as u32;
+        (*__t1).0[249].subdevice = !0i32 as u32;
+        (*__t1).0[249].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[249].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[249].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ehl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[250].vendor = 0x8086u32;
+        (*__t1).0[250].device = 0x4571u32;
+        (*__t1).0[250].subvendor = !0i32 as u32;
+        (*__t1).0[250].subdevice = !0i32 as u32;
+        (*__t1).0[250].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[250].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[250].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ehl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[251].vendor = 0x8086u32;
+        (*__t1).0[251].device = 0x4e51u32;
+        (*__t1).0[251].subvendor = !0i32 as u32;
+        (*__t1).0[251].subdevice = !0i32 as u32;
+        (*__t1).0[251].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[251].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[251].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(jsl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[252].vendor = 0x8086u32;
+        (*__t1).0[252].device = 0x4e55u32;
+        (*__t1).0[252].subvendor = !0i32 as u32;
+        (*__t1).0[252].subdevice = !0i32 as u32;
+        (*__t1).0[252].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[252].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[252].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(jsl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[253].vendor = 0x8086u32;
+        (*__t1).0[253].device = 0x4e57u32;
+        (*__t1).0[253].subvendor = !0i32 as u32;
+        (*__t1).0[253].subdevice = !0i32 as u32;
+        (*__t1).0[253].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[253].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[253].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(jsl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[254].vendor = 0x8086u32;
+        (*__t1).0[254].device = 0x4e61u32;
+        (*__t1).0[254].subvendor = !0i32 as u32;
+        (*__t1).0[254].subdevice = !0i32 as u32;
+        (*__t1).0[254].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[254].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[254].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(jsl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[255].vendor = 0x8086u32;
+        (*__t1).0[255].device = 0x4e71u32;
+        (*__t1).0[255].subvendor = !0i32 as u32;
+        (*__t1).0[255].subdevice = !0i32 as u32;
+        (*__t1).0[255].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[255].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[255].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(jsl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[256].vendor = 0x8086u32;
+        (*__t1).0[256].device = 0x9a60u32;
+        (*__t1).0[256].subvendor = !0i32 as u32;
+        (*__t1).0[256].subdevice = !0i32 as u32;
+        (*__t1).0[256].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[256].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[256].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[257].vendor = 0x8086u32;
+        (*__t1).0[257].device = 0x9a68u32;
+        (*__t1).0[257].subvendor = !0i32 as u32;
+        (*__t1).0[257].subdevice = !0i32 as u32;
+        (*__t1).0[257].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[257].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[257].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[258].vendor = 0x8086u32;
+        (*__t1).0[258].device = 0x9a70u32;
+        (*__t1).0[258].subvendor = !0i32 as u32;
+        (*__t1).0[258].subdevice = !0i32 as u32;
+        (*__t1).0[258].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[258].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[258].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[259].vendor = 0x8086u32;
+        (*__t1).0[259].device = 0x9a40u32;
+        (*__t1).0[259].subvendor = !0i32 as u32;
+        (*__t1).0[259].subdevice = !0i32 as u32;
+        (*__t1).0[259].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[259].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[259].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[260].vendor = 0x8086u32;
+        (*__t1).0[260].device = 0x9a49u32;
+        (*__t1).0[260].subvendor = !0i32 as u32;
+        (*__t1).0[260].subdevice = !0i32 as u32;
+        (*__t1).0[260].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[260].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[260].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[261].vendor = 0x8086u32;
+        (*__t1).0[261].device = 0x9a59u32;
+        (*__t1).0[261].subvendor = !0i32 as u32;
+        (*__t1).0[261].subdevice = !0i32 as u32;
+        (*__t1).0[261].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[261].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[261].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[262].vendor = 0x8086u32;
+        (*__t1).0[262].device = 0x9a78u32;
+        (*__t1).0[262].subvendor = !0i32 as u32;
+        (*__t1).0[262].subdevice = !0i32 as u32;
+        (*__t1).0[262].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[262].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[262].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[263].vendor = 0x8086u32;
+        (*__t1).0[263].device = 0x9ac0u32;
+        (*__t1).0[263].subvendor = !0i32 as u32;
+        (*__t1).0[263].subdevice = !0i32 as u32;
+        (*__t1).0[263].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[263].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[263].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[264].vendor = 0x8086u32;
+        (*__t1).0[264].device = 0x9ac9u32;
+        (*__t1).0[264].subvendor = !0i32 as u32;
+        (*__t1).0[264].subdevice = !0i32 as u32;
+        (*__t1).0[264].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[264].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[264].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[265].vendor = 0x8086u32;
+        (*__t1).0[265].device = 0x9ad9u32;
+        (*__t1).0[265].subvendor = !0i32 as u32;
+        (*__t1).0[265].subdevice = !0i32 as u32;
+        (*__t1).0[265].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[265].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[265].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[266].vendor = 0x8086u32;
+        (*__t1).0[266].device = 0x9af8u32;
+        (*__t1).0[266].subvendor = !0i32 as u32;
+        (*__t1).0[266].subdevice = !0i32 as u32;
+        (*__t1).0[266].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[266].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[266].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(tgl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[267].vendor = 0x8086u32;
+        (*__t1).0[267].device = 0x4c80u32;
+        (*__t1).0[267].subvendor = !0i32 as u32;
+        (*__t1).0[267].subdevice = !0i32 as u32;
+        (*__t1).0[267].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[267].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[267].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(rkl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[268].vendor = 0x8086u32;
+        (*__t1).0[268].device = 0x4c8au32;
+        (*__t1).0[268].subvendor = !0i32 as u32;
+        (*__t1).0[268].subdevice = !0i32 as u32;
+        (*__t1).0[268].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[268].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[268].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(rkl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[269].vendor = 0x8086u32;
+        (*__t1).0[269].device = 0x4c8bu32;
+        (*__t1).0[269].subvendor = !0i32 as u32;
+        (*__t1).0[269].subdevice = !0i32 as u32;
+        (*__t1).0[269].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[269].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[269].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(rkl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[270].vendor = 0x8086u32;
+        (*__t1).0[270].device = 0x4c8cu32;
+        (*__t1).0[270].subvendor = !0i32 as u32;
+        (*__t1).0[270].subdevice = !0i32 as u32;
+        (*__t1).0[270].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[270].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[270].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(rkl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[271].vendor = 0x8086u32;
+        (*__t1).0[271].device = 0x4c90u32;
+        (*__t1).0[271].subvendor = !0i32 as u32;
+        (*__t1).0[271].subdevice = !0i32 as u32;
+        (*__t1).0[271].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[271].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[271].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(rkl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[272].vendor = 0x8086u32;
+        (*__t1).0[272].device = 0x4c9au32;
+        (*__t1).0[272].subvendor = !0i32 as u32;
+        (*__t1).0[272].subdevice = !0i32 as u32;
+        (*__t1).0[272].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[272].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[272].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(rkl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[273].vendor = 0x8086u32;
+        (*__t1).0[273].device = 0x4680u32;
+        (*__t1).0[273].subvendor = !0i32 as u32;
+        (*__t1).0[273].subdevice = !0i32 as u32;
+        (*__t1).0[273].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[273].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[273].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[274].vendor = 0x8086u32;
+        (*__t1).0[274].device = 0x4682u32;
+        (*__t1).0[274].subvendor = !0i32 as u32;
+        (*__t1).0[274].subdevice = !0i32 as u32;
+        (*__t1).0[274].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[274].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[274].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[275].vendor = 0x8086u32;
+        (*__t1).0[275].device = 0x4688u32;
+        (*__t1).0[275].subvendor = !0i32 as u32;
+        (*__t1).0[275].subdevice = !0i32 as u32;
+        (*__t1).0[275].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[275].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[275].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[276].vendor = 0x8086u32;
+        (*__t1).0[276].device = 0x468au32;
+        (*__t1).0[276].subvendor = !0i32 as u32;
+        (*__t1).0[276].subdevice = !0i32 as u32;
+        (*__t1).0[276].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[276].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[276].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[277].vendor = 0x8086u32;
+        (*__t1).0[277].device = 0x468bu32;
+        (*__t1).0[277].subvendor = !0i32 as u32;
+        (*__t1).0[277].subdevice = !0i32 as u32;
+        (*__t1).0[277].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[277].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[277].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[278].vendor = 0x8086u32;
+        (*__t1).0[278].device = 0x4690u32;
+        (*__t1).0[278].subvendor = !0i32 as u32;
+        (*__t1).0[278].subdevice = !0i32 as u32;
+        (*__t1).0[278].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[278].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[278].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[279].vendor = 0x8086u32;
+        (*__t1).0[279].device = 0x4692u32;
+        (*__t1).0[279].subvendor = !0i32 as u32;
+        (*__t1).0[279].subdevice = !0i32 as u32;
+        (*__t1).0[279].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[279].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[279].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[280].vendor = 0x8086u32;
+        (*__t1).0[280].device = 0x4693u32;
+        (*__t1).0[280].subvendor = !0i32 as u32;
+        (*__t1).0[280].subdevice = !0i32 as u32;
+        (*__t1).0[280].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[280].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[280].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[281].vendor = 0x8086u32;
+        (*__t1).0[281].device = 0x46a0u32;
+        (*__t1).0[281].subvendor = !0i32 as u32;
+        (*__t1).0[281].subdevice = !0i32 as u32;
+        (*__t1).0[281].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[281].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[281].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[282].vendor = 0x8086u32;
+        (*__t1).0[282].device = 0x46a1u32;
+        (*__t1).0[282].subvendor = !0i32 as u32;
+        (*__t1).0[282].subdevice = !0i32 as u32;
+        (*__t1).0[282].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[282].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[282].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[283].vendor = 0x8086u32;
+        (*__t1).0[283].device = 0x46a2u32;
+        (*__t1).0[283].subvendor = !0i32 as u32;
+        (*__t1).0[283].subdevice = !0i32 as u32;
+        (*__t1).0[283].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[283].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[283].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[284].vendor = 0x8086u32;
+        (*__t1).0[284].device = 0x46a3u32;
+        (*__t1).0[284].subvendor = !0i32 as u32;
+        (*__t1).0[284].subdevice = !0i32 as u32;
+        (*__t1).0[284].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[284].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[284].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[285].vendor = 0x8086u32;
+        (*__t1).0[285].device = 0x46a6u32;
+        (*__t1).0[285].subvendor = !0i32 as u32;
+        (*__t1).0[285].subdevice = !0i32 as u32;
+        (*__t1).0[285].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[285].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[285].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[286].vendor = 0x8086u32;
+        (*__t1).0[286].device = 0x46a8u32;
+        (*__t1).0[286].subvendor = !0i32 as u32;
+        (*__t1).0[286].subdevice = !0i32 as u32;
+        (*__t1).0[286].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[286].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[286].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[287].vendor = 0x8086u32;
+        (*__t1).0[287].device = 0x46aau32;
+        (*__t1).0[287].subvendor = !0i32 as u32;
+        (*__t1).0[287].subdevice = !0i32 as u32;
+        (*__t1).0[287].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[287].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[287].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[288].vendor = 0x8086u32;
+        (*__t1).0[288].device = 0x462au32;
+        (*__t1).0[288].subvendor = !0i32 as u32;
+        (*__t1).0[288].subdevice = !0i32 as u32;
+        (*__t1).0[288].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[288].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[288].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[289].vendor = 0x8086u32;
+        (*__t1).0[289].device = 0x4626u32;
+        (*__t1).0[289].subvendor = !0i32 as u32;
+        (*__t1).0[289].subdevice = !0i32 as u32;
+        (*__t1).0[289].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[289].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[289].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[290].vendor = 0x8086u32;
+        (*__t1).0[290].device = 0x4628u32;
+        (*__t1).0[290].subvendor = !0i32 as u32;
+        (*__t1).0[290].subdevice = !0i32 as u32;
+        (*__t1).0[290].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[290].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[290].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[291].vendor = 0x8086u32;
+        (*__t1).0[291].device = 0x46b0u32;
+        (*__t1).0[291].subvendor = !0i32 as u32;
+        (*__t1).0[291].subdevice = !0i32 as u32;
+        (*__t1).0[291].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[291].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[291].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[292].vendor = 0x8086u32;
+        (*__t1).0[292].device = 0x46b1u32;
+        (*__t1).0[292].subvendor = !0i32 as u32;
+        (*__t1).0[292].subdevice = !0i32 as u32;
+        (*__t1).0[292].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[292].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[292].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[293].vendor = 0x8086u32;
+        (*__t1).0[293].device = 0x46b2u32;
+        (*__t1).0[293].subvendor = !0i32 as u32;
+        (*__t1).0[293].subdevice = !0i32 as u32;
+        (*__t1).0[293].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[293].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[293].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[294].vendor = 0x8086u32;
+        (*__t1).0[294].device = 0x46b3u32;
+        (*__t1).0[294].subvendor = !0i32 as u32;
+        (*__t1).0[294].subdevice = !0i32 as u32;
+        (*__t1).0[294].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[294].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[294].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[295].vendor = 0x8086u32;
+        (*__t1).0[295].device = 0x46c0u32;
+        (*__t1).0[295].subvendor = !0i32 as u32;
+        (*__t1).0[295].subdevice = !0i32 as u32;
+        (*__t1).0[295].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[295].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[295].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[296].vendor = 0x8086u32;
+        (*__t1).0[296].device = 0x46c1u32;
+        (*__t1).0[296].subvendor = !0i32 as u32;
+        (*__t1).0[296].subdevice = !0i32 as u32;
+        (*__t1).0[296].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[296].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[296].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[297].vendor = 0x8086u32;
+        (*__t1).0[297].device = 0x46c2u32;
+        (*__t1).0[297].subvendor = !0i32 as u32;
+        (*__t1).0[297].subdevice = !0i32 as u32;
+        (*__t1).0[297].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[297].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[297].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[298].vendor = 0x8086u32;
+        (*__t1).0[298].device = 0x46c3u32;
+        (*__t1).0[298].subvendor = !0i32 as u32;
+        (*__t1).0[298].subdevice = !0i32 as u32;
+        (*__t1).0[298].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[298].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[298].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[299].vendor = 0x8086u32;
+        (*__t1).0[299].device = 0x46d0u32;
+        (*__t1).0[299].subvendor = !0i32 as u32;
+        (*__t1).0[299].subdevice = !0i32 as u32;
+        (*__t1).0[299].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[299].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[299].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[300].vendor = 0x8086u32;
+        (*__t1).0[300].device = 0x46d1u32;
+        (*__t1).0[300].subvendor = !0i32 as u32;
+        (*__t1).0[300].subdevice = !0i32 as u32;
+        (*__t1).0[300].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[300].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[300].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[301].vendor = 0x8086u32;
+        (*__t1).0[301].device = 0x46d2u32;
+        (*__t1).0[301].subvendor = !0i32 as u32;
+        (*__t1).0[301].subdevice = !0i32 as u32;
+        (*__t1).0[301].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[301].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[301].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[302].vendor = 0x8086u32;
+        (*__t1).0[302].device = 0x46d3u32;
+        (*__t1).0[302].subvendor = !0i32 as u32;
+        (*__t1).0[302].subdevice = !0i32 as u32;
+        (*__t1).0[302].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[302].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[302].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[303].vendor = 0x8086u32;
+        (*__t1).0[303].device = 0x46d4u32;
+        (*__t1).0[303].subvendor = !0i32 as u32;
+        (*__t1).0[303].subdevice = !0i32 as u32;
+        (*__t1).0[303].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[303].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[303].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[304].vendor = 0x8086u32;
+        (*__t1).0[304].device = 0x4905u32;
+        (*__t1).0[304].subvendor = !0i32 as u32;
+        (*__t1).0[304].subdevice = !0i32 as u32;
+        (*__t1).0[304].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[304].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[304].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[305].vendor = 0x8086u32;
+        (*__t1).0[305].device = 0x4906u32;
+        (*__t1).0[305].subvendor = !0i32 as u32;
+        (*__t1).0[305].subdevice = !0i32 as u32;
+        (*__t1).0[305].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[305].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[305].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[306].vendor = 0x8086u32;
+        (*__t1).0[306].device = 0x4907u32;
+        (*__t1).0[306].subvendor = !0i32 as u32;
+        (*__t1).0[306].subdevice = !0i32 as u32;
+        (*__t1).0[306].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[306].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[306].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[307].vendor = 0x8086u32;
+        (*__t1).0[307].device = 0x4908u32;
+        (*__t1).0[307].subvendor = !0i32 as u32;
+        (*__t1).0[307].subdevice = !0i32 as u32;
+        (*__t1).0[307].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[307].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[307].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[308].vendor = 0x8086u32;
+        (*__t1).0[308].device = 0x4909u32;
+        (*__t1).0[308].subvendor = !0i32 as u32;
+        (*__t1).0[308].subdevice = !0i32 as u32;
+        (*__t1).0[308].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[308].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[308].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg1_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[309].vendor = 0x8086u32;
+        (*__t1).0[309].device = 0xa780u32;
+        (*__t1).0[309].subvendor = !0i32 as u32;
+        (*__t1).0[309].subdevice = !0i32 as u32;
+        (*__t1).0[309].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[309].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[309].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[310].vendor = 0x8086u32;
+        (*__t1).0[310].device = 0xa781u32;
+        (*__t1).0[310].subvendor = !0i32 as u32;
+        (*__t1).0[310].subdevice = !0i32 as u32;
+        (*__t1).0[310].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[310].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[310].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[311].vendor = 0x8086u32;
+        (*__t1).0[311].device = 0xa782u32;
+        (*__t1).0[311].subvendor = !0i32 as u32;
+        (*__t1).0[311].subdevice = !0i32 as u32;
+        (*__t1).0[311].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[311].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[311].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[312].vendor = 0x8086u32;
+        (*__t1).0[312].device = 0xa783u32;
+        (*__t1).0[312].subvendor = !0i32 as u32;
+        (*__t1).0[312].subdevice = !0i32 as u32;
+        (*__t1).0[312].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[312].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[312].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[313].vendor = 0x8086u32;
+        (*__t1).0[313].device = 0xa788u32;
+        (*__t1).0[313].subvendor = !0i32 as u32;
+        (*__t1).0[313].subdevice = !0i32 as u32;
+        (*__t1).0[313].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[313].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[313].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[314].vendor = 0x8086u32;
+        (*__t1).0[314].device = 0xa789u32;
+        (*__t1).0[314].subvendor = !0i32 as u32;
+        (*__t1).0[314].subdevice = !0i32 as u32;
+        (*__t1).0[314].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[314].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[314].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[315].vendor = 0x8086u32;
+        (*__t1).0[315].device = 0xa78au32;
+        (*__t1).0[315].subvendor = !0i32 as u32;
+        (*__t1).0[315].subdevice = !0i32 as u32;
+        (*__t1).0[315].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[315].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[315].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[316].vendor = 0x8086u32;
+        (*__t1).0[316].device = 0xa78bu32;
+        (*__t1).0[316].subvendor = !0i32 as u32;
+        (*__t1).0[316].subdevice = !0i32 as u32;
+        (*__t1).0[316].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[316].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[316].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_s_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[317].vendor = 0x8086u32;
+        (*__t1).0[317].device = 0xa721u32;
+        (*__t1).0[317].subvendor = !0i32 as u32;
+        (*__t1).0[317].subdevice = !0i32 as u32;
+        (*__t1).0[317].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[317].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[317].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[318].vendor = 0x8086u32;
+        (*__t1).0[318].device = 0xa7a1u32;
+        (*__t1).0[318].subvendor = !0i32 as u32;
+        (*__t1).0[318].subdevice = !0i32 as u32;
+        (*__t1).0[318].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[318].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[318].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[319].vendor = 0x8086u32;
+        (*__t1).0[319].device = 0xa7a9u32;
+        (*__t1).0[319].subvendor = !0i32 as u32;
+        (*__t1).0[319].subdevice = !0i32 as u32;
+        (*__t1).0[319].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[319].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[319].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[320].vendor = 0x8086u32;
+        (*__t1).0[320].device = 0xa7acu32;
+        (*__t1).0[320].subvendor = !0i32 as u32;
+        (*__t1).0[320].subdevice = !0i32 as u32;
+        (*__t1).0[320].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[320].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[320].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[321].vendor = 0x8086u32;
+        (*__t1).0[321].device = 0xa7adu32;
+        (*__t1).0[321].subvendor = !0i32 as u32;
+        (*__t1).0[321].subdevice = !0i32 as u32;
+        (*__t1).0[321].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[321].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[321].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[322].vendor = 0x8086u32;
+        (*__t1).0[322].device = 0xa720u32;
+        (*__t1).0[322].subvendor = !0i32 as u32;
+        (*__t1).0[322].subdevice = !0i32 as u32;
+        (*__t1).0[322].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[322].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[322].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[323].vendor = 0x8086u32;
+        (*__t1).0[323].device = 0xa7a0u32;
+        (*__t1).0[323].subvendor = !0i32 as u32;
+        (*__t1).0[323].subdevice = !0i32 as u32;
+        (*__t1).0[323].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[323].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[323].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[324].vendor = 0x8086u32;
+        (*__t1).0[324].device = 0xa7a8u32;
+        (*__t1).0[324].subvendor = !0i32 as u32;
+        (*__t1).0[324].subdevice = !0i32 as u32;
+        (*__t1).0[324].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[324].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[324].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[325].vendor = 0x8086u32;
+        (*__t1).0[325].device = 0xa7aau32;
+        (*__t1).0[325].subvendor = !0i32 as u32;
+        (*__t1).0[325].subdevice = !0i32 as u32;
+        (*__t1).0[325].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[325].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[325].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[326].vendor = 0x8086u32;
+        (*__t1).0[326].device = 0xa7abu32;
+        (*__t1).0[326].subvendor = !0i32 as u32;
+        (*__t1).0[326].subdevice = !0i32 as u32;
+        (*__t1).0[326].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[326].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[326].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(adl_p_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[327].vendor = 0x8086u32;
+        (*__t1).0[327].device = 0x56a0u32;
+        (*__t1).0[327].subvendor = !0i32 as u32;
+        (*__t1).0[327].subdevice = !0i32 as u32;
+        (*__t1).0[327].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[327].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[327].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[328].vendor = 0x8086u32;
+        (*__t1).0[328].device = 0x56a1u32;
+        (*__t1).0[328].subvendor = !0i32 as u32;
+        (*__t1).0[328].subdevice = !0i32 as u32;
+        (*__t1).0[328].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[328].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[328].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[329].vendor = 0x8086u32;
+        (*__t1).0[329].device = 0x56a2u32;
+        (*__t1).0[329].subvendor = !0i32 as u32;
+        (*__t1).0[329].subdevice = !0i32 as u32;
+        (*__t1).0[329].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[329].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[329].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[330].vendor = 0x8086u32;
+        (*__t1).0[330].device = 0x56beu32;
+        (*__t1).0[330].subvendor = !0i32 as u32;
+        (*__t1).0[330].subdevice = !0i32 as u32;
+        (*__t1).0[330].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[330].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[330].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[331].vendor = 0x8086u32;
+        (*__t1).0[331].device = 0x56bfu32;
+        (*__t1).0[331].subvendor = !0i32 as u32;
+        (*__t1).0[331].subdevice = !0i32 as u32;
+        (*__t1).0[331].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[331].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[331].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[332].vendor = 0x8086u32;
+        (*__t1).0[332].device = 0x5690u32;
+        (*__t1).0[332].subvendor = !0i32 as u32;
+        (*__t1).0[332].subdevice = !0i32 as u32;
+        (*__t1).0[332].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[332].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[332].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[333].vendor = 0x8086u32;
+        (*__t1).0[333].device = 0x5691u32;
+        (*__t1).0[333].subvendor = !0i32 as u32;
+        (*__t1).0[333].subdevice = !0i32 as u32;
+        (*__t1).0[333].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[333].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[333].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[334].vendor = 0x8086u32;
+        (*__t1).0[334].device = 0x5692u32;
+        (*__t1).0[334].subvendor = !0i32 as u32;
+        (*__t1).0[334].subdevice = !0i32 as u32;
+        (*__t1).0[334].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[334].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[334].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[335].vendor = 0x8086u32;
+        (*__t1).0[335].device = 0x56a5u32;
+        (*__t1).0[335].subvendor = !0i32 as u32;
+        (*__t1).0[335].subdevice = !0i32 as u32;
+        (*__t1).0[335].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[335].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[335].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[336].vendor = 0x8086u32;
+        (*__t1).0[336].device = 0x56a6u32;
+        (*__t1).0[336].subvendor = !0i32 as u32;
+        (*__t1).0[336].subdevice = !0i32 as u32;
+        (*__t1).0[336].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[336].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[336].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[337].vendor = 0x8086u32;
+        (*__t1).0[337].device = 0x56b0u32;
+        (*__t1).0[337].subvendor = !0i32 as u32;
+        (*__t1).0[337].subdevice = !0i32 as u32;
+        (*__t1).0[337].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[337].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[337].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[338].vendor = 0x8086u32;
+        (*__t1).0[338].device = 0x56b1u32;
+        (*__t1).0[338].subvendor = !0i32 as u32;
+        (*__t1).0[338].subdevice = !0i32 as u32;
+        (*__t1).0[338].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[338].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[338].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[339].vendor = 0x8086u32;
+        (*__t1).0[339].device = 0x56bau32;
+        (*__t1).0[339].subvendor = !0i32 as u32;
+        (*__t1).0[339].subdevice = !0i32 as u32;
+        (*__t1).0[339].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[339].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[339].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[340].vendor = 0x8086u32;
+        (*__t1).0[340].device = 0x56bbu32;
+        (*__t1).0[340].subvendor = !0i32 as u32;
+        (*__t1).0[340].subdevice = !0i32 as u32;
+        (*__t1).0[340].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[340].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[340].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[341].vendor = 0x8086u32;
+        (*__t1).0[341].device = 0x56bcu32;
+        (*__t1).0[341].subvendor = !0i32 as u32;
+        (*__t1).0[341].subdevice = !0i32 as u32;
+        (*__t1).0[341].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[341].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[341].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[342].vendor = 0x8086u32;
+        (*__t1).0[342].device = 0x56bdu32;
+        (*__t1).0[342].subvendor = !0i32 as u32;
+        (*__t1).0[342].subdevice = !0i32 as u32;
+        (*__t1).0[342].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[342].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[342].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[343].vendor = 0x8086u32;
+        (*__t1).0[343].device = 0x5693u32;
+        (*__t1).0[343].subvendor = !0i32 as u32;
+        (*__t1).0[343].subdevice = !0i32 as u32;
+        (*__t1).0[343].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[343].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[343].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[344].vendor = 0x8086u32;
+        (*__t1).0[344].device = 0x5694u32;
+        (*__t1).0[344].subvendor = !0i32 as u32;
+        (*__t1).0[344].subdevice = !0i32 as u32;
+        (*__t1).0[344].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[344].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[344].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[345].vendor = 0x8086u32;
+        (*__t1).0[345].device = 0x5695u32;
+        (*__t1).0[345].subvendor = !0i32 as u32;
+        (*__t1).0[345].subdevice = !0i32 as u32;
+        (*__t1).0[345].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[345].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[345].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[346].vendor = 0x8086u32;
+        (*__t1).0[346].device = 0x56a3u32;
+        (*__t1).0[346].subvendor = !0i32 as u32;
+        (*__t1).0[346].subdevice = !0i32 as u32;
+        (*__t1).0[346].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[346].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[346].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[347].vendor = 0x8086u32;
+        (*__t1).0[347].device = 0x56a4u32;
+        (*__t1).0[347].subvendor = !0i32 as u32;
+        (*__t1).0[347].subdevice = !0i32 as u32;
+        (*__t1).0[347].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[347].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[347].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[348].vendor = 0x8086u32;
+        (*__t1).0[348].device = 0x56b2u32;
+        (*__t1).0[348].subvendor = !0i32 as u32;
+        (*__t1).0[348].subdevice = !0i32 as u32;
+        (*__t1).0[348].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[348].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[348].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[349].vendor = 0x8086u32;
+        (*__t1).0[349].device = 0x56b3u32;
+        (*__t1).0[349].subvendor = !0i32 as u32;
+        (*__t1).0[349].subdevice = !0i32 as u32;
+        (*__t1).0[349].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[349].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[349].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[350].vendor = 0x8086u32;
+        (*__t1).0[350].device = 0x5696u32;
+        (*__t1).0[350].subvendor = !0i32 as u32;
+        (*__t1).0[350].subdevice = !0i32 as u32;
+        (*__t1).0[350].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[350].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[350].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[351].vendor = 0x8086u32;
+        (*__t1).0[351].device = 0x5697u32;
+        (*__t1).0[351].subvendor = !0i32 as u32;
+        (*__t1).0[351].subdevice = !0i32 as u32;
+        (*__t1).0[351].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[351].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[351].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(dg2_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[352].vendor = 0x8086u32;
+        (*__t1).0[352].device = 0x56c0u32;
+        (*__t1).0[352].subvendor = !0i32 as u32;
+        (*__t1).0[352].subdevice = !0i32 as u32;
+        (*__t1).0[352].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[352].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[352].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ats_m_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[353].vendor = 0x8086u32;
+        (*__t1).0[353].device = 0x56c2u32;
+        (*__t1).0[353].subvendor = !0i32 as u32;
+        (*__t1).0[353].subdevice = !0i32 as u32;
+        (*__t1).0[353].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[353].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[353].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ats_m_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[354].vendor = 0x8086u32;
+        (*__t1).0[354].device = 0x56c1u32;
+        (*__t1).0[354].subvendor = !0i32 as u32;
+        (*__t1).0[354].subdevice = !0i32 as u32;
+        (*__t1).0[354].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[354].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[354].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(ats_m_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[355].vendor = 0x8086u32;
+        (*__t1).0[355].device = 0x7d51u32;
+        (*__t1).0[355].subvendor = !0i32 as u32;
+        (*__t1).0[355].subdevice = !0i32 as u32;
+        (*__t1).0[355].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[355].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[355].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(mtl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[356].vendor = 0x8086u32;
+        (*__t1).0[356].device = 0x7dd1u32;
+        (*__t1).0[356].subvendor = !0i32 as u32;
+        (*__t1).0[356].subdevice = !0i32 as u32;
+        (*__t1).0[356].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[356].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[356].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(mtl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[357].vendor = 0x8086u32;
+        (*__t1).0[357].device = 0x7d41u32;
+        (*__t1).0[357].subvendor = !0i32 as u32;
+        (*__t1).0[357].subdevice = !0i32 as u32;
+        (*__t1).0[357].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[357].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[357].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(mtl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[358].vendor = 0x8086u32;
+        (*__t1).0[358].device = 0x7d67u32;
+        (*__t1).0[358].subvendor = !0i32 as u32;
+        (*__t1).0[358].subdevice = !0i32 as u32;
+        (*__t1).0[358].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[358].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[358].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(mtl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[359].vendor = 0x8086u32;
+        (*__t1).0[359].device = 0xb640u32;
+        (*__t1).0[359].subvendor = !0i32 as u32;
+        (*__t1).0[359].subdevice = !0i32 as u32;
+        (*__t1).0[359].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[359].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[359].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(mtl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[360].vendor = 0x8086u32;
+        (*__t1).0[360].device = 0x7d40u32;
+        (*__t1).0[360].subvendor = !0i32 as u32;
+        (*__t1).0[360].subdevice = !0i32 as u32;
+        (*__t1).0[360].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[360].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[360].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(mtl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[361].vendor = 0x8086u32;
+        (*__t1).0[361].device = 0x7d45u32;
+        (*__t1).0[361].subvendor = !0i32 as u32;
+        (*__t1).0[361].subdevice = !0i32 as u32;
+        (*__t1).0[361].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[361].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[361].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(mtl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[362].vendor = 0x8086u32;
+        (*__t1).0[362].device = 0x7d55u32;
+        (*__t1).0[362].subvendor = !0i32 as u32;
+        (*__t1).0[362].subdevice = !0i32 as u32;
+        (*__t1).0[362].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[362].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[362].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(mtl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[363].vendor = 0x8086u32;
+        (*__t1).0[363].device = 0x7d60u32;
+        (*__t1).0[363].subvendor = !0i32 as u32;
+        (*__t1).0[363].subdevice = !0i32 as u32;
+        (*__t1).0[363].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[363].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[363].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(mtl_info.0),
+                ),
+            )
+    };
+    unsafe {
+        (*__t1).0[364].vendor = 0x8086u32;
+        (*__t1).0[364].device = 0x7dd5u32;
+        (*__t1).0[364].subvendor = !0i32 as u32;
+        (*__t1).0[364].subdevice = !0i32 as u32;
+        (*__t1).0[364].class = (0x03i32 << 16i32) as u32;
+        (*__t1).0[364].class_mask = (0xffi32 << 16i32) as u32;
+    }
+    unsafe {
+        (core::ptr::addr_of_mut!((*__t1).0[364].driver_data) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<*const intel_device_info, *const ()>(
+                    core::ptr::addr_of!(mtl_info.0),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(link_section = ".text.slate_distinct.i915_pci.i915_pci_remove")]
 extern "C" fn i915_pci_remove(pdev: *mut pci_dev) {
-let i915: *mut drm_i915_private = pdev_to_i915(pdev);
-if i915.is_null() {
-return;
-}
-// driver load aborted, nothing to cleanup
-unsafe { i915_driver_remove(i915) };
-pci_set_drvdata(pdev, core::ptr::null_mut::<()>());
+    let mut i915: *mut drm_i915_private = core::ptr::null_mut();
+    i915 = pdev_to_i915(pdev);
+    if ::slate_support::opaque_is_null(i915) {
+        return;
+    } // driver load aborted, nothing to cleanup
+    unsafe { i915_driver_remove(i915) };
+    pci_set_drvdata(pdev, core::ptr::null_mut::<()>());
 }
 
 /// is device_id present in comma separated list of ids
 fn device_id_in_list(device_id: u16, devices: *const u8, negative: bool) -> bool {
-let mut p: *mut u8 = unsafe { core::mem::zeroed() };
-let mut tok: *mut u8 = unsafe { core::mem::zeroed() };
-let mut ret: bool = false;
-if devices.is_null() || (unsafe { *devices }) == 0 {
-return false;
-}
-// match everything
-let __v0: bool = negative && (unsafe { strcmp(devices, c"!*".as_ptr() as *const u8) }) == 0;
-if __v0 {
-return true;
-}
-let __v1: bool = !negative && (unsafe { strcmp(devices, c"*".as_ptr() as *const u8) }) == 0;
-if __v1 {
-return true;
-}
-let s: *mut u8 = unsafe { kstrdup(devices, ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32)) };
-if s.is_null() {
-return false;
-}
-p = s;
-ret = false;
-'__slate_break_5: loop {
-let __v6: *mut u8 = unsafe { strsep(core::ptr::addr_of_mut!(p), c",".as_ptr() as *const u8) };
-tok = __v6;
-if __v6.is_null() {
-break;
-}
-'__slate_continue_5: {
-let mut val: u16 = 0;
-if negative && ((unsafe { *tok.wrapping_offset(0 as isize) }) as i32) == 33 {
-let __v3: *mut u8 = tok;
-tok = __v3.wrapping_offset(1 as isize);
-} else {
-if negative && ((unsafe { *tok.wrapping_offset(0 as isize) }) as i32) != 33 || !negative && ((unsafe { *tok.wrapping_offset(0 as isize) }) as i32) == 33 {
-break '__slate_continue_5;
-}
-}
-if (unsafe { kstrtou16(tok as *const u8, 16u32, core::ptr::addr_of_mut!(val)) }) == 0 && (val as i32) == (device_id as i32) {
-ret = true;
-break '__slate_break_5;
-}
-}
-}
-unsafe { kfree(s as *const ()) };
-ret
+    let mut s: *mut u8 = core::ptr::null_mut();
+    let mut p: *mut u8 = core::ptr::null_mut();
+    let mut tok: *mut u8 = core::ptr::null_mut();
+    let mut ret: bool = false;
+    if ::slate_support::opaque_is_null(devices) || (unsafe { *devices }) == 0 {
+        return false;
+    }
+    // match everything
+    if negative && (unsafe { strcmp(devices, c"!*".as_ptr() as *const u8) }) == 0 {
+        return true;
+    }
+    if !negative && (unsafe { strcmp(devices, c"*".as_ptr() as *const u8) }) == 0 {
+        return true;
+    }
+    s = unsafe { kstrdup(devices, GFP_KERNEL!()) };
+    if ::slate_support::opaque_is_null(s) {
+        return false;
+    }
+    p = s;
+    ret = false;
+    loop {
+        let __v1: *mut u8 = unsafe {
+            strsep(core::ptr::addr_of_mut!(p), c",".as_ptr() as *const u8)
+        };
+        tok = __v1;
+        if ::slate_support::opaque_is_null(__v1) {
+            break;
+        }
+        let mut val: u16 = 0;
+        if negative
+            && (unsafe { *tok.wrapping_offset(0 as isize) as i32 }) == (b'!' as i32) {
+            tok = tok.wrapping_offset(1 as isize);
+        } else {
+            if negative
+                && (unsafe { *tok.wrapping_offset(0 as isize) as i32 }) != (b'!' as i32)
+                || !negative
+                    && (unsafe { *tok.wrapping_offset(0 as isize) as i32 })
+                        == (b'!' as i32) {
+                continue;
+            }
+        }
+        if (unsafe { kstrtou16(tok as *const u8, 16u32, core::ptr::addr_of_mut!(val)) })
+            == 0 && (val as i32) == (device_id as i32) {
+            ret = true;
+            break;
+        }
+    }
+    unsafe { kfree(s as *const ()) };
+    ret
 }
 
 fn id_forced(device_id: u16) -> bool {
-device_id_in_list(device_id, (unsafe { i915_modparams.force_probe }) as *const u8, false)
+    device_id_in_list(
+        device_id,
+        unsafe { i915_modparams.force_probe as *const u8 },
+        false,
+    )
 }
 
 fn id_blocked(device_id: u16) -> bool {
-device_id_in_list(device_id, (unsafe { i915_modparams.force_probe }) as *const u8, true)
+    device_id_in_list(
+        device_id,
+        unsafe { i915_modparams.force_probe as *const u8 },
+        true,
+    )
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn i915_pci_resource_valid(pdev: *mut pci_dev, bar: i32) -> bool {
-if pci_resource_flags!(pdev, bar) == 0 {
-return false;
-}
-if pci_resource_flags!(pdev, bar) & 536870912 != 0 {
-return false;
-}
-if pci_resource_len!(pdev, bar) == 0 {
-return false;
-}
-true
+    if pci_resource_flags!(pdev, bar) == 0 {
+        return false;
+    }
+    if pci_resource_flags!(pdev, bar) & (IORESOURCE_UNSET as u64) != 0 {
+        return false;
+    }
+    if pci_resource_len!(pdev, bar) == 0 {
+        return false;
+    }
+    true
 }
 
 fn intel_mmio_bar_valid(pdev: *mut pci_dev, intel_info: *mut intel_device_info) -> bool {
-i915_pci_resource_valid(pdev, intel_mmio_bar((unsafe { (*intel_info).__runtime.graphics.ip.ver }) as i32))
+    i915_pci_resource_valid(
+        pdev,
+        intel_mmio_bar(unsafe { (*intel_info).__runtime.graphics.ip.ver as i32 }),
+    )
 }
 
 #[unsafe(link_section = ".text.slate_distinct.i915_pci.i915_pci_probe")]
 extern "C" fn i915_pci_probe(pdev: *mut pci_dev, ent: *const pci_device_id) -> i32 {
-let intel_info: *mut intel_device_info = (unsafe { (*ent).driver_data }) as *mut intel_device_info;
-let mut err: i32 = 0;
-if intel_info.is_null() {
-return 19i32.wrapping_neg();
-}
-let __v0: bool = ((unsafe { (*intel_info).__slate_bits_0.__get_require_force_probe() }) as i32) != 0 && !id_forced(unsafe { (*pdev).device });
-if __v0 {
-while false {
-}
-unsafe { _dev_info(core::ptr::addr_of_mut!((*pdev).dev) as *const device, c"Your graphics device %04x is not properly supported by i915 in this\nkernel version. To force driver probe anyway, use i915.force_probe=%04x\nmodule parameter or CONFIG_DRM_I915_FORCE_PROBE=%04x configuration option,\nor (recommended) check for kernel updates.\n".as_ptr() as *const u8, (*pdev).device as i32, (*pdev).device as i32, (*pdev).device as i32) };
-return 19i32.wrapping_neg();
-}
-if id_blocked(unsafe { (*pdev).device }) {
-while false {
-}
-unsafe { _dev_info(core::ptr::addr_of_mut!((*pdev).dev) as *const device, c"I915 probe blocked for Device ID %04x.\n".as_ptr() as *const u8, (*pdev).device as i32) };
-return 19i32.wrapping_neg();
-}
-if ((unsafe { (*intel_info).__slate_bits_0.__get_require_force_probe() }) as i32) != 0 {
-while false {
-}
-unsafe { _dev_info(core::ptr::addr_of_mut!((*pdev).dev) as *const device, c"Force probing unsupported Device ID %04x, tainting kernel\n".as_ptr() as *const u8, (*pdev).device as i32) };
-unsafe { add_taint(6u32, 0u32) };
-}
-// Only bind to function 0 of the device. Early generations
-// used function 1 as a placeholder for multi-head. This causes
-// us confusion instead, especially on the systems where both
-// functions have the same PCI-ID!
-if PCI_FUNC!(unsafe { (*pdev).devfn }) != 0 {
-return 19i32.wrapping_neg();
-}
-if !intel_mmio_bar_valid(pdev, intel_info) {
-return 6i32.wrapping_neg();
-}
-// Detect if we need to wait for other drivers early on
-if unsafe { intel_display_driver_probe_defer(pdev) } {
-return 517i32.wrapping_neg();
-}
-err = unsafe { i915_driver_probe(pdev, ent) };
-if err != 0 {
-return err;
-}
-err = i915_live_selftests(pdev);
-if err != 0 {
-i915_pci_remove(pdev);
-return if err > 0 { 25i32.wrapping_neg() } else { err };
-}
-err = i915_perf_selftests(pdev);
-if err != 0 {
-i915_pci_remove(pdev);
-return if err > 0 { 25i32.wrapping_neg() } else { err };
-}
-0
+    let intel_info: *mut intel_device_info = unsafe {
+        (*ent).driver_data as *mut intel_device_info
+    };
+    let mut err: i32 = 0;
+    if ::slate_support::opaque_is_null(intel_info) {
+        return ENODEV.wrapping_neg();
+    }
+    if (unsafe { (*intel_info).__slate_bits_0.__get_require_force_probe() as i32 }) != 0
+        && !id_forced(unsafe { (*pdev).device }) {
+        unsafe {
+            dev_info__2!(
+                core::ptr::addr_of_mut!((*pdev).dev),
+                c"Your graphics device %04x is not properly supported by i915 in this\nkernel version. To force driver probe anyway, use i915.force_probe=%04x\nmodule parameter or CONFIG_DRM_I915_FORCE_PROBE=%04x configuration option,\nor (recommended) check for kernel updates.\n"
+                    .as_ptr() as *mut u8,
+                (*pdev).device as i32,
+                (*pdev).device as i32,
+                (*pdev).device as i32
+            );
+        }
+        return ENODEV.wrapping_neg();
+    }
+    if id_blocked(unsafe { (*pdev).device }) {
+        unsafe {
+            dev_info!(
+                core::ptr::addr_of_mut!((*pdev).dev),
+                c"I915 probe blocked for Device ID %04x.\n".as_ptr() as *mut u8,
+                (*pdev).device as i32
+            );
+        }
+        return ENODEV.wrapping_neg();
+    }
+    if (unsafe { (*intel_info).__slate_bits_0.__get_require_force_probe() as i32 })
+        != 0 {
+        unsafe {
+            dev_info!(
+                core::ptr::addr_of_mut!((*pdev).dev),
+                c"Force probing unsupported Device ID %04x, tainting kernel\n".as_ptr()
+                    as *mut u8,
+                (*pdev).device as i32
+            );
+        }
+        unsafe { add_taint(TAINT_USER as u32, LOCKDEP_STILL_OK) };
+    }
+    // Only bind to function 0 of the device. Early generations
+    // used function 1 as a placeholder for multi-head. This causes
+    // us confusion instead, especially on the systems where both
+    // functions have the same PCI-ID!
+    if (unsafe { PCI_FUNC!((*pdev).devfn) }) != 0 {
+        return ENODEV.wrapping_neg();
+    }
+    if !intel_mmio_bar_valid(pdev, intel_info) {
+        return ENXIO.wrapping_neg();
+    }
+    // Detect if we need to wait for other drivers early on
+    if unsafe { intel_display_driver_probe_defer(pdev) } {
+        return EPROBE_DEFER.wrapping_neg();
+    }
+    err = unsafe { i915_driver_probe(pdev, ent) };
+    if err != 0 {
+        return err;
+    }
+    err = i915_live_selftests(pdev);
+    if err != 0 {
+        i915_pci_remove(pdev);
+        return if err > 0 { ENOTTY.wrapping_neg() } else { err };
+    }
+    err = i915_perf_selftests(pdev);
+    if err != 0 {
+        i915_pci_remove(pdev);
+        return if err > 0 { ENOTTY.wrapping_neg() } else { err };
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.i915_pci.i915_pci_shutdown")]
 extern "C" fn i915_pci_shutdown(pdev: *mut pci_dev) {
-let i915: *mut drm_i915_private = pdev_to_i915(pdev);
-unsafe { i915_driver_shutdown(i915) };
+    let i915: *mut drm_i915_private = pdev_to_i915(pdev);
+    unsafe { i915_driver_shutdown(i915) };
 }
 
 static mut i915_pci_driver: pci_driver = {
-let mut __t0: pci_driver = unsafe { core::mem::zeroed() };
-__t0.name = (b"i915\0".as_ptr() as *mut u8) as *const u8;
-__t0.id_table = unsafe { core::ptr::addr_of!((*(core::ptr::addr_of_mut!(pciidlist) as *mut __SlateImage_pciidlist)).0) as *const pci_device_id };
-__t0.probe = Some(i915_pci_probe);
-__t0.remove = Some(i915_pci_remove);
-__t0.shutdown = Some(i915_pci_shutdown);
-__t0.driver = {
-let mut __t1: device_driver = unsafe { core::mem::zeroed() };
-__t1.pm = unsafe { core::ptr::addr_of!(i915_pm_ops) };
-__t1
-};
-__t0
+    let mut __t0: pci_driver = unsafe { core::mem::zeroed() };
+    __t0.name = c"i915".as_ptr() as *const u8;
+    __t0.id_table = unsafe {
+        core::ptr::addr_of!((*(core::ptr::addr_of_mut!(pciidlist)
+            as *mut __SlateImage_pciidlist)).0) as *const pci_device_id
+    };
+    __t0.probe = Some(i915_pci_probe);
+    __t0.remove = Some(i915_pci_remove);
+    __t0.shutdown = Some(i915_pci_shutdown);
+    __t0.driver = {
+        let mut __t1: device_driver = unsafe { core::mem::zeroed() };
+        __t1.pm = core::ptr::addr_of!(i915_pm_ops);
+        __t1
+    };
+    __t0
 };
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.i915_pci.i915_pci_register_driver")]
 extern "C" fn i915_pci_register_driver() -> i32 {
-pci_register_driver!(unsafe { core::ptr::addr_of_mut!(i915_pci_driver) })
+    pci_register_driver!(core::ptr::addr_of_mut!(i915_pci_driver))
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.i915_pci.i915_pci_unregister_driver")]
 extern "C" fn i915_pci_unregister_driver() {
-unsafe { pci_unregister_driver(core::ptr::addr_of_mut!(i915_pci_driver)) };
+    unsafe { pci_unregister_driver(core::ptr::addr_of_mut!(i915_pci_driver)) };
 }

@@ -2325,12 +2325,24 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+macro_rules! SECS_PER_DAY__2 {
+    () => {
+        60i32.wrapping_mul(60i32).wrapping_mul(24)
+    };
+}
+
+macro_rules! SECS_PER_HOUR {
+    () => {
+        60i32.wrapping_mul(60i32)
+    };
+}
+
 /// lower_32_bits - return bits 0-31 of a number
 /// @n: the number we're accessing
 macro_rules! lower_32_bits {
-($n:expr) => {
-(($n) & 4294967295) as u32
-};
+    ($n:expr) => {
+        (($n) & 0xffffffff) as u32
+    };
 }
 
 /// upper_32_bits - return bits 32-63 of a number
@@ -2340,9 +2352,9 @@ macro_rules! lower_32_bits {
 /// the "right shift count >= width of type" warning when that quantity is
 /// 32-bits.
 macro_rules! upper_32_bits {
-($n:expr) => {
-(($n) >> 16i32 >> 16i32) as u32
-};
+    ($n:expr) => {
+        (($n) >> 16i32 >> 16i32) as u32
+    };
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -2350,17 +2362,13 @@ macro_rules! upper_32_bits {
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn div_s64_rem(dividend: i64, divisor: i32, remainder: &mut i32) -> i64 {
-unsafe {
-*(remainder as *mut i32) = (dividend % (divisor as i64)) as i32;
-}
-dividend / (divisor as i64)
+    *remainder = (dividend % (divisor as i64)) as i32;
+    dividend / (divisor as i64)
 }
 
 fn div64_u64_rem(dividend: u64, divisor: u64, remainder: &mut u64) -> u64 {
-unsafe {
-*(remainder as *mut u64) = dividend % divisor;
-}
-dividend / divisor
+    *remainder = dividend % divisor;
+    dividend / divisor
 }
 
 // DIV_U64_ROUND_UP - unsigned 64bit divide with 32bit divisor rounded up
@@ -2371,7 +2379,11 @@ dividend / divisor
 // and round up.
 //
 // Return: dividend / divisor rounded up
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_time64_to_tm: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym time64_to_tm, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_time64_to_tm: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym time64_to_tm,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2385,7 +2397,6 @@ struct tm {
     tm_wday: i32,
     tm_yday: i32,
 }
-
 
 // Converts the calendar time to broken-down time representation
 //
@@ -2402,113 +2413,121 @@ struct tm {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.timeconv.time64_to_tm")]
 extern "C" fn time64_to_tm(totalsecs: i64, offset: i32, result: *mut tm) {
-let mut u32tmp: u32 = 0;
-let mut day_of_century: u32 = 0;
-let mut year_of_century: u32 = 0;
-let mut day_of_year: u32 = 0;
-let mut month: u32 = 0;
-let mut day: u32 = 0;
-let mut u64tmp: u64 = 0;
-let mut udays: u64 = 0;
-let mut century: u64 = 0;
-let mut year: u64 = 0;
-let mut is_Jan_or_Feb: bool = false;
-let mut is_leap_year: bool = false;
-let mut days: i64 = 0;
-let mut rem: i64 = 0;
-let mut remainder: i32 = 0;
-days = div_s64_rem(totalsecs, 86400i32, unsafe { &mut (*core::ptr::addr_of_mut!(remainder)) });
-rem = remainder as i64;
-rem = rem.wrapping_add(offset as i64);
-while rem < 0 {
-rem = rem.wrapping_add(86400i64);
-days = days.wrapping_sub(1);
-}
-while rem >= 86400i64 {
-rem = rem.wrapping_sub(86400i64);
-days = days.wrapping_add(1);
-}
-unsafe {
-(*result).tm_hour = (rem / 3600i64) as i32;
-}
-rem %= 3600i64;
-unsafe {
-(*result).tm_min = (rem / 60) as i32;
-}
-unsafe {
-(*result).tm_sec = (rem % 60) as i32;
-}
-// January 1, 1970 was a Thursday.
-unsafe {
-(*result).tm_wday = (4i64.wrapping_add(days) % 7) as i32;
-}
-if (unsafe { (*result).tm_wday }) < 0 {
-let __v15: i32 = unsafe { (*result).tm_wday };
-unsafe {
-(*result).tm_wday = __v15.wrapping_add(7);
-}
-}
-// The following algorithm is, basically, Proposition 6.3 of Neri
-// and Schneider [1]. In a few words: it works on the computational
-// (fictitious) calendar where the year starts in March, month = 2
-// (*), and finishes in February, month = 13. This calendar is
-// mathematically convenient because the day of the year does not
-// depend on whether the year is leap or not. For instance:
-//
-// March 1st		0-th day of the year;
-// ...
-// April 1st		31-st day of the year;
-// ...
-// January 1st		306-th day of the year; (Important!)
-// ...
-// February 28th	364-th day of the year;
-// February 29th	365-th day of the year (if it exists).
-//
-// After having worked out the date in the computational calendar
-// (using just arithmetics) it's easy to convert it to the
-// corresponding date in the Gregorian calendar.
-//
-// [1] "Euclidean Affine Functions and Applications to Calendar
-// Algorithms". https://arxiv.org/abs/2102.06959
-//
-// (*) The numbering of months follows tm more closely and thus,
-// is slightly different from [1].
-udays = (days as u64).wrapping_add(2305843009213814918);
-u64tmp = 4u64.wrapping_mul(udays).wrapping_add(3);
-century = div64_u64_rem(u64tmp, 146097u64, unsafe { &mut (*core::ptr::addr_of_mut!(u64tmp)) });
-day_of_century = (u64tmp / 4) as u32;
-u32tmp = 4u32.wrapping_mul(day_of_century).wrapping_add(3);
-u64tmp = 2939745u64.wrapping_mul(u32tmp as u64);
-year_of_century = upper_32_bits!(u64tmp);
-day_of_year = lower_32_bits!(u64tmp) / 2939745 / 4;
-year = 100u64.wrapping_mul(century).wrapping_add(year_of_century as u64);
-is_leap_year = (if year_of_century != 0 { (year_of_century % 4 == 0) as i32 } else { (century % 4 == 0) as i32 }) != 0;
-u32tmp = 2141u32.wrapping_mul(day_of_year).wrapping_add(132377);
-month = u32tmp >> 16i32;
-day = (((u32tmp as u16) as i32) / 2141) as u32;
-// Recall that January 1st is the 306-th day of the year in the
-// computational (not Gregorian) calendar.
-is_Jan_or_Feb = day_of_year >= 306;
-// Convert to the Gregorian calendar and adjust to Unix time.
-year = year.wrapping_add((is_Jan_or_Feb as i32) as u64).wrapping_sub(6313183731940000);
-month = if is_Jan_or_Feb { month.wrapping_sub(12) } else { month };
-day = day.wrapping_add(1);
-day_of_year = day_of_year.wrapping_add((if is_Jan_or_Feb { 306i32.wrapping_neg() } else { 59i32.wrapping_add(is_leap_year as i32) }) as u32);
-// Convert to tm's format.
-unsafe {
-(*result).tm_year = year.wrapping_sub(1900) as i64;
-}
-unsafe {
-(*result).tm_mon = month as i32;
-}
-unsafe {
-(*result).tm_mday = day as i32;
-}
-unsafe {
-(*result).tm_yday = day_of_year as i32;
-}
+    let mut u32tmp: u32 = 0;
+    let mut day_of_century: u32 = 0;
+    let mut year_of_century: u32 = 0;
+    let mut day_of_year: u32 = 0;
+    let mut month: u32 = 0;
+    let mut day: u32 = 0;
+    let mut u64tmp: u64 = 0;
+    let mut udays: u64 = 0;
+    let mut century: u64 = 0;
+    let mut year: u64 = 0;
+    let mut is_Jan_or_Feb: bool = false;
+    let mut is_leap_year: bool = false;
+    let mut days: i64 = 0;
+    let mut rem: i64 = 0;
+    let mut remainder: i32 = 0;
+    days = div_s64_rem(totalsecs, SECS_PER_DAY__2!(), &mut remainder);
+    rem = remainder as i64;
+    rem = rem.wrapping_add(offset as i64);
+    while rem < 0 {
+        rem = rem.wrapping_add(SECS_PER_DAY__2!() as i64);
+        days = days.wrapping_sub(1);
+    }
+    while rem >= (SECS_PER_DAY__2!() as i64) {
+        rem = rem.wrapping_sub(SECS_PER_DAY__2!() as i64);
+        days = days.wrapping_add(1);
+    }
+    unsafe {
+        (*result).tm_hour = (rem / (SECS_PER_HOUR!() as i64)) as i32;
+    }
+    rem %= SECS_PER_HOUR!() as i64;
+    unsafe {
+        (*result).tm_min = (rem / 60) as i32;
+        (*result).tm_sec = (rem % 60) as i32;
+    }
+    // January 1, 1970 was a Thursday.
+    unsafe {
+        (*result).tm_wday = (4i64.wrapping_add(days) % 7) as i32;
+    }
+    if (unsafe { (*result).tm_wday }) < 0 {
+        unsafe {
+            (*result).tm_wday = (*result).tm_wday.wrapping_add(7);
+        }
+    }
+    // The following algorithm is, basically, Proposition 6.3 of Neri
+    // and Schneider [1]. In a few words: it works on the computational
+    // (fictitious) calendar where the year starts in March, month = 2
+    // (*), and finishes in February, month = 13. This calendar is
+    // mathematically convenient because the day of the year does not
+    // depend on whether the year is leap or not. For instance:
+    //
+    // March 1st		0-th day of the year;
+    // ...
+    // April 1st		31-st day of the year;
+    // ...
+    // January 1st		306-th day of the year; (Important!)
+    // ...
+    // February 28th	364-th day of the year;
+    // February 29th	365-th day of the year (if it exists).
+    //
+    // After having worked out the date in the computational calendar
+    // (using just arithmetics) it's easy to convert it to the
+    // corresponding date in the Gregorian calendar.
+    //
+    // [1] "Euclidean Affine Functions and Applications to Calendar
+    // Algorithms". https://arxiv.org/abs/2102.06959
+    //
+    // (*) The numbering of months follows tm more closely and thus,
+    // is slightly different from [1].
+    udays = (days as u64).wrapping_add(2305843009213814918);
+    u64tmp = 4u64.wrapping_mul(udays).wrapping_add(3);
+    century = div64_u64_rem(u64tmp, 146097u64, &mut u64tmp);
+    day_of_century = (u64tmp / 4) as u32;
+    u32tmp = 4u32.wrapping_mul(day_of_century).wrapping_add(3);
+    u64tmp = 2939745u64.wrapping_mul(u32tmp as u64);
+    year_of_century = upper_32_bits!(u64tmp);
+    day_of_year = lower_32_bits!(u64tmp) / 2939745 / 4;
+    year = 100u64.wrapping_mul(century).wrapping_add(year_of_century as u64);
+    is_leap_year = (if year_of_century != 0 {
+        (year_of_century % 4 == 0) as i32
+    } else {
+        (century % 4 == 0) as i32
+    }) != 0;
+    u32tmp = 2141u32.wrapping_mul(day_of_year).wrapping_add(132377);
+    month = u32tmp >> 16i32;
+    day = (((u32tmp as u16) as i32) / 2141) as u32;
+    // Recall that January 1st is the 306-th day of the year in the
+    // computational (not Gregorian) calendar.
+    is_Jan_or_Feb = day_of_year >= 306;
+    // Convert to the Gregorian calendar and adjust to Unix time.
+    year = year
+        .wrapping_add((is_Jan_or_Feb as i32) as u64)
+        .wrapping_sub(6313183731940000);
+    month = if is_Jan_or_Feb { month.wrapping_sub(12) } else { month };
+    day = day.wrapping_add(1);
+    day_of_year = day_of_year
+        .wrapping_add(
+            (if is_Jan_or_Feb {
+                -306i32
+            } else {
+                31i32.wrapping_add(28i32).wrapping_add(is_leap_year as i32)
+            }) as u32,
+        );
+    // Convert to tm's format.
+    unsafe {
+        (*result).tm_year = year.wrapping_sub(1900) as i64;
+        (*result).tm_mon = month as i32;
+        (*result).tm_mday = day as i32;
+        (*result).tm_yday = day_of_year as i32;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_time64_to_tm_441: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i64, i32, *mut tm)>, *mut ()>(Some(time64_to_tm)) };
+static mut __UNIQUE_ID_addressable_time64_to_tm_441: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i64, i32, *mut tm)>, *mut ()>(
+        Some(time64_to_tm),
+    )
+};

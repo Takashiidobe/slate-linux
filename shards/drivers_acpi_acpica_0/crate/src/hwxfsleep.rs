@@ -1821,391 +1821,579 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ACPI_BITREG_WAKE_STATUS: i32 = 0x06i32;
+
+const ACPI_CLEAR_STATUS: i32 = 1i32;
+
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__11 {
-() => {
-unsafe { acpi_ut_trace(96u32, c"acpi_set_firmware_waking_vector".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__3 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                45u32,
+                c"acpi_hw_set_firmware_waking_vector".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__134 {
-() => {
-unsafe { acpi_ut_trace(287u32, c"acpi_enter_sleep_state".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__4 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                96u32,
+                c"acpi_set_firmware_waking_vector".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__136 {
-() => {
-unsafe { acpi_ut_trace(132u32, c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__124 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                325u32,
+                c"acpi_leave_sleep_state_prep".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__188 {
-() => {
-unsafe { acpi_ut_trace(325u32, c"acpi_leave_sleep_state_prep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__164 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                287u32,
+                c"acpi_enter_sleep_state".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__216 {
-() => {
-unsafe { acpi_ut_trace(45u32, c"acpi_hw_set_firmware_waking_vector".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__270 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                354u32,
+                c"acpi_leave_sleep_state".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__254 {
-() => {
-unsafe { acpi_ut_trace(206u32, c"acpi_enter_sleep_state_prep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__271 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                132u32,
+                c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__272 {
-() => {
-unsafe { acpi_ut_trace(354u32, c"acpi_leave_sleep_state".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__284 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                206u32,
+                c"acpi_enter_sleep_state_prep".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000002u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__112 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(293i32 as $type, c"acpi_enter_sleep_state".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_SLEEP_TYPE_INVALID: i32 = 0xffi32;
+
+const ACPI_SLEEP_TYPE_MAX: i32 = 0x7i32;
+
+const ACPI_SST_INDICATOR_OFF: i32 = 0i32;
+
+const ACPI_SST_SLEEPING: i32 = 3i32;
+
+const ACPI_SST_SLEEP_CONTEXT: i32 = 4i32;
+
+const ACPI_SST_WORKING: i32 = 1i32;
+
+const ACPI_STATE_S0: u8 = 0i32 as u8;
+
+macro_rules! ACPI_TRACE_EXIT__32 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    153u32,
+                    c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__159 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(73i32 as $type, c"acpi_hw_set_firmware_waking_vector".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__204 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(333i32 as $type, c"acpi_leave_sleep_state_prep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__46 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    266u32,
+                    c"acpi_enter_sleep_state_prep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__228 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(178i32 as $type, c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__296 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(165i32 as $type, c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__55 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    144u32,
+                    c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__299 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(159i32 as $type, c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__421 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(362i32 as $type, c"acpi_leave_sleep_state".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__164 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    165u32,
+                    c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__583 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(139i32 as $type, c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__628 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(302i32 as $type, c"acpi_enter_sleep_state".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__240 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    362u32,
+                    c"acpi_leave_sleep_state".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__645 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(212i32 as $type, c"acpi_enter_sleep_state_prep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__655 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(232i32 as $type, c"acpi_enter_sleep_state_prep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__252 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    159u32,
+                    c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__687 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(173i32 as $type, c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__940 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(104i32 as $type, c"acpi_set_firmware_waking_vector".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__458 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    333u32,
+                    c"acpi_leave_sleep_state_prep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__994 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(153i32 as $type, c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__1021 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(266i32 as $type, c"acpi_enter_sleep_state_prep".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__512 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    104u32,
+                    c"acpi_set_firmware_waking_vector".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1044 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(144i32 as $type, c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 2i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__623 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    173u32,
+                    c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__639 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    73u32,
+                    c"acpi_hw_set_firmware_waking_vector".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__785 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    232u32,
+                    c"acpi_enter_sleep_state_prep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__930 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    212u32,
+                    c"acpi_enter_sleep_state_prep".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__948 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    293u32,
+                    c"acpi_enter_sleep_state".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__961 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    178u32,
+                    c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1089 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    139u32,
+                    c"acpi_enter_sleep_state_s4bios".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1093 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    302u32,
+                    c"acpi_enter_sleep_state".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000002u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const ACPI_TYPE_INTEGER: i32 = 0x01i32;
+
+const ACPI_USEC_PER_MSEC: i64 = 1000i64;
+
+macro_rules! AE_AML_OPERAND_VALUE {
+    () => {
+        EXCEP_AML!(0x0004i32)
+    };
+}
+
+macro_rules! AE_NOT_FOUND {
+    () => {
+        EXCEP_ENV!(0x0005i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__53 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__421!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__335 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__228!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__143 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__32!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__411 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__204!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__162 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__240!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__460 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1021!(u32, $status);
+macro_rules! return_ACPI_STATUS__163 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__458!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__223 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__164!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__303 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__639!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__331 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__55!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_ACPI_STATUS__528 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__628!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__578 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1044!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__785!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__696 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__296!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__724 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__112!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__567 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__252!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__736 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__645!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__796 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__299!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__609 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__961!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__828 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__687!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__873 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__655!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__707 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1093!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__952 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__940!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__955 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__159!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__732 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__930!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__979 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__583!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__749 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__948!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1058 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__994!(u32, $status);
+macro_rules! return_ACPI_STATUS__846 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__623!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__987 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__512!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1009 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__46!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1071 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1089!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2218,7 +2406,12 @@ unsafe extern "C" {
     static mut acpi_gbl_sleep_type_a_s0: u8;
     static mut acpi_gbl_sleep_type_b_s0: u8;
     fn acpi_os_stall(arg0: u32);
-    fn acpi_evaluate_object(arg0: *mut (), arg1: *mut u8, arg2: *mut acpi_object_list, arg3: *mut acpi_buffer) -> u32;
+    fn acpi_evaluate_object(
+        arg0: *mut (),
+        arg1: *mut u8,
+        arg2: *mut acpi_object_list,
+        arg3: *mut acpi_buffer,
+    ) -> u32;
     fn acpi_hw_disable_all_gpes() -> u32;
     fn acpi_hw_enable_all_wakeup_gpes() -> u32;
     fn acpi_read_bit_register(arg0: u32, arg1: *mut u32) -> u32;
@@ -2235,7 +2428,13 @@ unsafe extern "C" {
     fn acpi_hw_extended_wake(arg0: u8) -> u32;
     fn acpi_hw_write_port(arg0: u64, arg1: u32, arg2: u32) -> u32;
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
 }
 
 // Synchronization objects - Mutexes, Semaphores, and spin_locks
@@ -2243,8 +2442,6 @@ unsafe extern "C" {
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Sleep type invalid value
-// Byte/Word/Dword/Zero/One/Ones
 /// Optional: only supported since gcc >= 15, clang >= 19
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
@@ -2262,14 +2459,12 @@ union acpi_object {
     power_resource: __SlateRecord_actypes_h_946,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_910 {
     r#type: u32,
     value: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2279,7 +2474,6 @@ struct __SlateRecord_actypes_h_915 {
     pointer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_921 {
@@ -2287,7 +2481,6 @@ struct __SlateRecord_actypes_h_921 {
     length: u32,
     pointer: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2297,7 +2490,6 @@ struct __SlateRecord_actypes_h_927 {
     elements: *mut acpi_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_933 {
@@ -2305,7 +2497,6 @@ struct __SlateRecord_actypes_h_933 {
     actual_type: u32,
     handle: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2316,7 +2507,6 @@ struct __SlateRecord_actypes_h_939 {
     pblk_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_actypes_h_946 {
@@ -2325,7 +2515,6 @@ struct __SlateRecord_actypes_h_946 {
     resource_order: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_list {
@@ -2333,6 +2522,12 @@ struct acpi_object_list {
     pointer: *mut acpi_object,
 }
 
+impl acpi_object_list {
+    const ZERO: Self = Self {
+        count: 0u32,
+        pointer: core::ptr::null_mut(),
+    };
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2340,7 +2535,6 @@ struct acpi_buffer {
     length: u64,
     pointer: *mut (),
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2356,7 +2550,6 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_generic_address {
@@ -2366,7 +2559,6 @@ struct acpi_generic_address {
     access_width: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2383,7 +2575,6 @@ struct acpi_table_facs {
     ospm_flags: u32,
     reserved1: [u8; 24],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2446,8 +2637,7 @@ struct acpi_table_fadt {
     hypervisor_id: u64,
 }
 
-
-static _acpi_module_name: [u8; 10] = [104, 119, 120, 102, 115, 108, 101, 101, 112, 0];
+static _acpi_module_name: [u8; 10] = *b"hwxfsleep\0";
 
 // FUNCTION:    acpi_hw_set_firmware_waking_vector
 //
@@ -2461,32 +2651,35 @@ static _acpi_module_name: [u8; 10] = [104, 119, 120, 102, 115, 108, 101, 101, 11
 //
 // DESCRIPTION: Sets the firmware_waking_vector fields of the FACS
 /// Local prototypes
-fn acpi_hw_set_firmware_waking_vector(facs: *mut acpi_table_facs, physical_address: u64, physical_address64: u64) -> u32 {
-ACPI_FUNCTION_TRACE__216!();
-// According to the ACPI specification 2.0c and later, the 64-bit
-// waking vector should be cleared and the 32-bit waking vector should
-// be used, unless we want the wake-up code to be called by the BIOS in
-// Protected Mode.  Some systems (for example HP dv5-1004nr) are known
-// to fail to resume if the 64-bit vector is used.
-// Set the 32-bit vector
-unsafe {
-(*facs).firmware_waking_vector = physical_address as u32;
-}
-if (unsafe { (*facs).length }) > 32 {
-if ((unsafe { (*facs).version }) as i32) >= 1 {
-// Set the 64-bit vector
-unsafe {
-(*facs).xfirmware_waking_vector = physical_address64;
-}
-} else {
-// Clear the 64-bit vector if it exists
-unsafe {
-(*facs).xfirmware_waking_vector = 0;
-}
-}
-}
-return_ACPI_STATUS__955!(0u32);
-unsafe { core::mem::zeroed() }
+fn acpi_hw_set_firmware_waking_vector(
+    facs: *mut acpi_table_facs,
+    physical_address: u64,
+    physical_address64: u64,
+) -> u32 {
+    ACPI_FUNCTION_TRACE__3!();
+    // According to the ACPI specification 2.0c and later, the 64-bit
+    // waking vector should be cleared and the 32-bit waking vector should
+    // be used, unless we want the wake-up code to be called by the BIOS in
+    // Protected Mode.  Some systems (for example HP dv5-1004nr) are known
+    // to fail to resume if the 64-bit vector is used.
+    // Set the 32-bit vector
+    unsafe {
+        (*facs).firmware_waking_vector = physical_address as u32;
+    }
+    if (unsafe { (*facs).length }) > 32 {
+        if (unsafe { (*facs).version as i32 }) >= 1 {
+            // Set the 64-bit vector
+            unsafe {
+                (*facs).xfirmware_waking_vector = physical_address64;
+            }
+        } else {
+            // Clear the 64-bit vector if it exists
+            unsafe {
+                (*facs).xfirmware_waking_vector = 0;
+            }
+        }
+    }
+    return_ACPI_STATUS__303!(AE_OK);
 }
 
 // FUNCTION:    acpi_set_firmware_waking_vector
@@ -2501,18 +2694,28 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Sets the firmware_waking_vector fields of the FACS
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxfsleep.acpi_set_firmware_waking_vector")]
-extern "C" fn acpi_set_firmware_waking_vector(physical_address: u64, physical_address64: u64) -> u32 {
-ACPI_FUNCTION_TRACE__11!();
-if !unsafe { acpi_gbl_FACS }.is_null() {
-acpi_hw_set_firmware_waking_vector(unsafe { acpi_gbl_FACS }, physical_address, physical_address64);
-}
-return_ACPI_STATUS__952!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_set_firmware_waking_vector(
+    physical_address: u64,
+    physical_address64: u64,
+) -> u32 {
+    ACPI_FUNCTION_TRACE__4!();
+    if !::slate_support::opaque_is_null(unsafe { acpi_gbl_FACS }) {
+        acpi_hw_set_firmware_waking_vector(
+            unsafe { acpi_gbl_FACS },
+            physical_address,
+            physical_address64,
+        );
+    }
+    return_ACPI_STATUS__987!(AE_OK);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_set_firmware_waking_vector_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64) -> u32>, *mut ()>(Some(acpi_set_firmware_waking_vector)) };
+static mut __UNIQUE_ID_addressable_acpi_set_firmware_waking_vector_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64) -> u32>, *mut ()>(
+        Some(acpi_set_firmware_waking_vector),
+    )
+};
 
 // These functions are removed for the ACPI_REDUCED_HARDWARE case:
 //      acpi_enter_sleep_state_s4bios
@@ -2527,52 +2730,68 @@ static mut __UNIQUE_ID_addressable_acpi_set_firmware_waking_vector_210: *mut () 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxfsleep.acpi_enter_sleep_state_s4bios")]
 extern "C" fn acpi_enter_sleep_state_s4bios() -> u32 {
-let mut in_value: u32 = 0;
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__136!();
-// Clear the wake status bit (PM1)
-status = unsafe { acpi_write_bit_register(6u32, 1u32) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__979!(status);
-}
-status = unsafe { acpi_hw_clear_acpi_status() };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__578!(status);
-}
-// 1) Disable all GPEs
-// 2) Enable all wakeup GPEs
-status = unsafe { acpi_hw_disable_all_gpes() };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1058!(status);
-}
-unsafe {
-acpi_gbl_system_awake_and_running = false as u8;
-}
-status = unsafe { acpi_hw_enable_all_wakeup_gpes() };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__796!(status);
-}
-status = unsafe { acpi_hw_write_port(acpi_gbl_FADT.smi_command as u64, acpi_gbl_FADT.s4_bios_request as u32, 8u32) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__696!(status);
-}
-loop {
-unsafe { acpi_os_stall(1000u32) };
-status = unsafe { acpi_read_bit_register(6u32, core::ptr::addr_of_mut!(in_value)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__828!(status);
-}
-if in_value != 0 {
-break;
-}
-}
-return_ACPI_STATUS__335!(0u32);
-unsafe { core::mem::zeroed() }
+    let mut in_value: u32 = 0;
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__271!();
+    // Clear the wake status bit (PM1)
+    status = unsafe {
+        acpi_write_bit_register(ACPI_BITREG_WAKE_STATUS as u32, ACPI_CLEAR_STATUS as u32)
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__1071!(status);
+    }
+    status = unsafe { acpi_hw_clear_acpi_status() };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__331!(status);
+    }
+    // 1) Disable all GPEs
+    // 2) Enable all wakeup GPEs
+    status = unsafe { acpi_hw_disable_all_gpes() };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__143!(status);
+    }
+    unsafe {
+        acpi_gbl_system_awake_and_running = false as u8;
+    }
+    status = unsafe { acpi_hw_enable_all_wakeup_gpes() };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__567!(status);
+    }
+    status = unsafe {
+        acpi_hw_write_port(
+            acpi_gbl_FADT.smi_command as u64,
+            acpi_gbl_FADT.s4_bios_request as u32,
+            8u32,
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__223!(status);
+    }
+    loop {
+        unsafe { acpi_os_stall(ACPI_USEC_PER_MSEC as u32) };
+        status = unsafe {
+            acpi_read_bit_register(
+                ACPI_BITREG_WAKE_STATUS as u32,
+                core::ptr::addr_of_mut!(in_value),
+            )
+        };
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__846!(status);
+        }
+        if in_value != 0 {
+            break;
+        }
+    }
+    return_ACPI_STATUS__609!(AE_OK);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_enter_sleep_state_s4bios_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(Some(acpi_enter_sleep_state_s4bios)) };
+static mut __UNIQUE_ID_addressable_acpi_enter_sleep_state_s4bios_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> u32>, *mut ()>(
+        Some(acpi_enter_sleep_state_s4bios),
+    )
+};
 
 // FUNCTION:    acpi_enter_sleep_state_prep
 //
@@ -2587,69 +2806,99 @@ static mut __UNIQUE_ID_addressable_acpi_enter_sleep_state_s4bios_211: *mut () = 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxfsleep.acpi_enter_sleep_state_prep")]
 extern "C" fn acpi_enter_sleep_state_prep(sleep_state: u8) -> u32 {
-let mut status: u32 = 0;
-let mut arg_list: acpi_object_list = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(arg_list) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-let mut arg: acpi_object = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(arg) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize);
-}
-let mut sst_value: u32 = 0;
-ACPI_FUNCTION_TRACE__254!();
-status = unsafe { acpi_get_sleep_type_data(sleep_state, core::ptr::addr_of_mut!(acpi_gbl_sleep_type_a), core::ptr::addr_of_mut!(acpi_gbl_sleep_type_b)) };
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__736!(status);
-}
-status = unsafe { acpi_get_sleep_type_data(0u8, core::ptr::addr_of_mut!(acpi_gbl_sleep_type_a_s0), core::ptr::addr_of_mut!(acpi_gbl_sleep_type_b_s0)) };
-if ACPI_FAILURE!(status) != 0 {
-unsafe {
-acpi_gbl_sleep_type_a_s0 = 255;
-}
-}
-// Execute the _PTS method (Prepare To Sleep)
-arg_list.count = 1;
-arg_list.pointer = core::ptr::addr_of_mut!(arg);
-unsafe {
-arg.r#type = 1;
-}
-unsafe {
-arg.integer.value = sleep_state as u64;
-}
-status = unsafe { acpi_evaluate_object(core::ptr::null_mut::<()>(), c"\\_PTS".as_ptr() as *mut u8, core::ptr::addr_of_mut!(arg_list), core::ptr::null_mut::<acpi_buffer>()) };
-if ACPI_FAILURE!(status) != 0 && status != EXCEP_ENV!(5i32) {
-return_ACPI_STATUS__873!(status);
-}
-// Setup the argument to the _SST method (System STatus)
-match sleep_state as i32 {
-0 => {
-sst_value = 1;
-}
-1..=3 => {
-sst_value = 3;
-}
-4 => {
-sst_value = 4;
-}
-_ => {
-sst_value = 0; // Default is off
-}
-}
-// Set the system indicators to show the desired sleep state.
-// _SST is an optional method (return no error if not found)
-unsafe { acpi_hw_execute_sleep_method(c"\\_SI._SST".as_ptr() as *mut u8, sst_value) };
-return_ACPI_STATUS__460!(0u32);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    let mut arg_list: acpi_object_list = acpi_object_list::ZERO;
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(arg_list) as *mut _)
+            as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    let mut arg: acpi_object = unsafe { core::mem::zeroed() };
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(arg) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 24usize) };
+    }
+    let mut sst_value: u32 = 0;
+    ACPI_FUNCTION_TRACE__284!();
+    status = unsafe {
+        acpi_get_sleep_type_data(
+            sleep_state,
+            core::ptr::addr_of_mut!(acpi_gbl_sleep_type_a),
+            core::ptr::addr_of_mut!(acpi_gbl_sleep_type_b),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__732!(status);
+    }
+    status = unsafe {
+        acpi_get_sleep_type_data(
+            ACPI_STATE_S0,
+            core::ptr::addr_of_mut!(acpi_gbl_sleep_type_a_s0),
+            core::ptr::addr_of_mut!(acpi_gbl_sleep_type_b_s0),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        unsafe {
+            acpi_gbl_sleep_type_a_s0 = ACPI_SLEEP_TYPE_INVALID as u8;
+        }
+    }
+    // Execute the _PTS method (Prepare To Sleep)
+    arg_list.count = 1;
+    arg_list.pointer = core::ptr::addr_of_mut!(arg);
+    arg.r#type = ACPI_TYPE_INTEGER as u32;
+    arg.integer.value = sleep_state as u64;
+    status = unsafe {
+        acpi_evaluate_object(
+            core::ptr::null_mut::<()>(),
+            c"\\_PTS".as_ptr() as *mut u8,
+            core::ptr::addr_of_mut!(arg_list),
+            core::ptr::null_mut::<acpi_buffer>(),
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 && status != AE_NOT_FOUND!() {
+        return_ACPI_STATUS__528!(status);
+    }
+    // Setup the argument to the _SST method (System STatus)
+    match sleep_state as i32 {
+        0 => {
+            sst_value = ACPI_SST_WORKING as u32;
+        }
+        1..=3 => {
+            sst_value = ACPI_SST_SLEEPING as u32;
+        }
+        4 => {
+            sst_value = ACPI_SST_SLEEP_CONTEXT as u32;
+        }
+        _ => {
+            sst_value = ACPI_SST_INDICATOR_OFF as u32; // Default is off
+        }
+    }
+    // Set the system indicators to show the desired sleep state.
+    // _SST is an optional method (return no error if not found)
+    unsafe {
+        acpi_hw_execute_sleep_method(c"\\_SI._SST".as_ptr() as *mut u8, sst_value)
+    };
+    return_ACPI_STATUS__1009!(AE_OK);
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_set_firmware_waking_vector: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enter_sleep_state_s4bios: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enter_sleep_state_prep: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enter_sleep_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_leave_sleep_state_prep: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_leave_sleep_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous", sym acpi_set_firmware_waking_vector, sym acpi_enter_sleep_state_s4bios, sym acpi_enter_sleep_state_prep, sym acpi_enter_sleep_state, sym acpi_leave_sleep_state_prep, sym acpi_leave_sleep_state, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_set_firmware_waking_vector: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enter_sleep_state_s4bios: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enter_sleep_state_prep: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_enter_sleep_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_leave_sleep_state_prep: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_leave_sleep_state: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous",
+    sym acpi_set_firmware_waking_vector,
+    sym acpi_enter_sleep_state_s4bios,
+    sym acpi_enter_sleep_state_prep,
+    sym acpi_enter_sleep_state,
+    sym acpi_leave_sleep_state_prep,
+    sym acpi_leave_sleep_state,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_enter_sleep_state_prep_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> u32>, *mut ()>(Some(acpi_enter_sleep_state_prep)) };
+static mut __UNIQUE_ID_addressable_acpi_enter_sleep_state_prep_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> u32>, *mut ()>(
+        Some(acpi_enter_sleep_state_prep),
+    )
+};
 
 /// FUNCTION:    acpi_enter_sleep_state
 ///
@@ -2662,24 +2911,36 @@ static mut __UNIQUE_ID_addressable_acpi_enter_sleep_state_prep_212: *mut () = un
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxfsleep.acpi_enter_sleep_state")]
 extern "C" fn acpi_enter_sleep_state(sleep_state: u8) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__134!();
-if ((unsafe { acpi_gbl_sleep_type_a }) as i32) > 7 || ((unsafe { acpi_gbl_sleep_type_b }) as i32) > 7 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 291i32, c"Sleep values out of range: A=0x%X B=0x%X".as_ptr() as *mut u8, (unsafe { acpi_gbl_sleep_type_a }) as i32, (unsafe { acpi_gbl_sleep_type_b }) as i32);
-return_ACPI_STATUS__724!(EXCEP_AML!(4i32));
-}
-if (unsafe { acpi_gbl_reduced_hardware }) == 0 {
-status = unsafe { acpi_hw_legacy_sleep(sleep_state) };
-} else {
-status = unsafe { acpi_hw_extended_sleep(sleep_state) };
-}
-return_ACPI_STATUS__528!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__164!();
+    if (unsafe { acpi_gbl_sleep_type_a as i32 }) > ACPI_SLEEP_TYPE_MAX
+        || (unsafe { acpi_gbl_sleep_type_b as i32 }) > ACPI_SLEEP_TYPE_MAX {
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                291i32,
+                c"Sleep values out of range: A=0x%X B=0x%X".as_ptr() as *mut u8,
+                acpi_gbl_sleep_type_a as i32,
+                acpi_gbl_sleep_type_b as i32
+            );
+        }
+        return_ACPI_STATUS__749!(AE_AML_OPERAND_VALUE!());
+    }
+    if (unsafe { acpi_gbl_reduced_hardware }) == 0 {
+        status = unsafe { acpi_hw_legacy_sleep(sleep_state) };
+    } else {
+        status = unsafe { acpi_hw_extended_sleep(sleep_state) };
+    }
+    return_ACPI_STATUS__707!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_enter_sleep_state_213: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> u32>, *mut ()>(Some(acpi_enter_sleep_state)) };
+static mut __UNIQUE_ID_addressable_acpi_enter_sleep_state_213: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> u32>, *mut ()>(
+        Some(acpi_enter_sleep_state),
+    )
+};
 
 /// FUNCTION:    acpi_leave_sleep_state_prep
 ///
@@ -2694,20 +2955,23 @@ static mut __UNIQUE_ID_addressable_acpi_enter_sleep_state_213: *mut () = unsafe 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxfsleep.acpi_leave_sleep_state_prep")]
 extern "C" fn acpi_leave_sleep_state_prep(sleep_state: u8) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__188!();
-if (unsafe { acpi_gbl_reduced_hardware }) == 0 {
-status = unsafe { acpi_hw_legacy_wake_prep(sleep_state) };
-} else {
-status = unsafe { acpi_hw_extended_wake_prep(sleep_state) };
-}
-return_ACPI_STATUS__411!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__124!();
+    if (unsafe { acpi_gbl_reduced_hardware }) == 0 {
+        status = unsafe { acpi_hw_legacy_wake_prep(sleep_state) };
+    } else {
+        status = unsafe { acpi_hw_extended_wake_prep(sleep_state) };
+    }
+    return_ACPI_STATUS__163!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_leave_sleep_state_prep_214: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> u32>, *mut ()>(Some(acpi_leave_sleep_state_prep)) };
+static mut __UNIQUE_ID_addressable_acpi_leave_sleep_state_prep_214: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> u32>, *mut ()>(
+        Some(acpi_leave_sleep_state_prep),
+    )
+};
 
 /// FUNCTION:    acpi_leave_sleep_state
 ///
@@ -2720,17 +2984,20 @@ static mut __UNIQUE_ID_addressable_acpi_leave_sleep_state_prep_214: *mut () = un
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.hwxfsleep.acpi_leave_sleep_state")]
 extern "C" fn acpi_leave_sleep_state(sleep_state: u8) -> u32 {
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__272!();
-if (unsafe { acpi_gbl_reduced_hardware }) == 0 {
-status = unsafe { acpi_hw_legacy_wake(sleep_state) };
-} else {
-status = unsafe { acpi_hw_extended_wake(sleep_state) };
-}
-return_ACPI_STATUS__53!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__270!();
+    if (unsafe { acpi_gbl_reduced_hardware }) == 0 {
+        status = unsafe { acpi_hw_legacy_wake(sleep_state) };
+    } else {
+        status = unsafe { acpi_hw_extended_wake(sleep_state) };
+    }
+    return_ACPI_STATUS__162!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_leave_sleep_state_215: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> u32>, *mut ()>(Some(acpi_leave_sleep_state)) };
+static mut __UNIQUE_ID_addressable_acpi_leave_sleep_state_215: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> u32>, *mut ()>(
+        Some(acpi_leave_sleep_state),
+    )
+};

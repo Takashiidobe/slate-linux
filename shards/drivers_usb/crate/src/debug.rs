@@ -470,9 +470,6 @@
 //  ob2(5) = 3
 //  ... and so on.
 // to device
-// to host
-// USB types, the second of three bRequestType fields
-// USB recipients, the third of three bRequestType fields
 // Standard requests, for the bRequest field of a SETUP packet.
 //
 // These are qualified by the bRequestType field, so that for example
@@ -484,7 +481,6 @@
 // new USB_REQ_TEST_AND_SET_FEATURE to put ports into L1 suspend.
 // (read only)
 // dev may initiate wakeup
-// (wired high speed only)
 // Test Mode Selectors
 // See USB 2.0 spec Table 9-7
 // New Feature Selectors as added by USB 3.0
@@ -492,8 +488,6 @@
 // dev may initiate U1 transition
 // dev may initiate U2 transition
 // dev may send LTM
-// function suspend
-// IN/OUT will STALL
 // Descriptor types ... USB 2.0 spec table 9.5
 // these are from a minor usb 2.0 revision (ECN)
 // From the T10 UAS specification
@@ -522,235 +516,512 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const USB_DEVICE_TEST_MODE: i32 = 2i32;
+
+const USB_DIR_IN: i32 = 0x80i32;
+
+const USB_ENDPOINT_HALT: i32 = 0i32;
+
+const USB_INTRF_FUNC_SUSPEND: i32 = 0i32;
+
+const USB_RECIP_DEVICE: i32 = 0x00i32;
+
+const USB_RECIP_ENDPOINT: i32 = 0x02i32;
+
+const USB_RECIP_INTERFACE: i32 = 0x01i32;
+
+const USB_RECIP_MASK: i32 = 0x1fi32;
+
+const USB_REQ_CLEAR_FEATURE: i32 = 0x01i32;
+
+const USB_REQ_GET_DESCRIPTOR: i32 = 0x06i32;
+
+const USB_TYPE_CLASS: i32 = 0x01i32 << 5i32;
+
+const USB_TYPE_MASK: i32 = 0x03i32 << 5i32;
+
+const USB_TYPE_STANDARD: i32 = 0x00i32 << 5i32;
+
+const USB_TYPE_VENDOR: i32 = 0x02i32 << 5i32;
+
 unsafe extern "C" {
     fn snprintf(arg0: *mut u8, arg1: u64, arg2: *const u8, ...) -> i32;
 }
 
-fn usb_decode_get_status(bRequestType: u8, wIndex: u16, wLength: u16, str: *mut u8, size: u64) {
-match (bRequestType as i32) & 31 {
-0 => {
-unsafe { snprintf(str, size, c"Get Device Status(Length = %d)".as_ptr() as *const u8, wLength as i32) };
-}
-1 => {
-unsafe { snprintf(str, size, c"Get Interface Status(Intf = %d, Length = %d)".as_ptr() as *const u8, wIndex as i32, wLength as i32) };
-}
-2 => {
-unsafe { snprintf(str, size, c"Get Endpoint Status(ep%d%s)".as_ptr() as *const u8, (wIndex as i32) & !128, if (wIndex as i32) & 128 != 0 { c"in".as_ptr() as *mut u8 } else { c"out".as_ptr() as *mut u8 }) };
-}
-_ => {
-}
-}
+fn usb_decode_get_status(
+    bRequestType: u8,
+    wIndex: u16,
+    wLength: u16,
+    str: *mut u8,
+    size: u64,
+) {
+    match (bRequestType as i32) & USB_RECIP_MASK {
+        0x00 => {
+            unsafe {
+                snprintf(
+                    str,
+                    size,
+                    c"Get Device Status(Length = %d)".as_ptr() as *const u8,
+                    wLength as i32,
+                )
+            };
+        }
+        0x01 => {
+            unsafe {
+                snprintf(
+                    str,
+                    size,
+                    c"Get Interface Status(Intf = %d, Length = %d)".as_ptr()
+                        as *const u8,
+                    wIndex as i32,
+                    wLength as i32,
+                )
+            };
+        }
+        0x02 => {
+            unsafe {
+                snprintf(
+                    str,
+                    size,
+                    c"Get Endpoint Status(ep%d%s)".as_ptr() as *const u8,
+                    (wIndex as i32) & !USB_DIR_IN,
+                    if (wIndex as i32) & USB_DIR_IN != 0 {
+                        c"in".as_ptr() as *mut u8
+                    } else {
+                        c"out".as_ptr() as *mut u8
+                    },
+                )
+            };
+        }
+        _ => {}
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_usb_decode_ctrl: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym usb_decode_ctrl, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_usb_decode_ctrl: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym usb_decode_ctrl,
+    options(att_syntax),
+);
 
 fn usb_decode_device_feature(wValue: u16) -> *const u8 {
-match wValue as i32 {
-0 => {
-return c"Self Powered".as_ptr() as *const u8;
-}
-1 => {
-return c"Remote Wakeup".as_ptr() as *const u8;
-}
-2 => {
-return c"Test Mode".as_ptr() as *const u8;
-}
-48 => {
-return c"U1 Enable".as_ptr() as *const u8;
-}
-49 => {
-return c"U2 Enable".as_ptr() as *const u8;
-}
-50 => {
-return c"LTM Enable".as_ptr() as *const u8;
-}
-_ => {
-return c"UNKNOWN".as_ptr() as *const u8;
-}
-}
-unsafe { core::mem::zeroed() }
+    match wValue as i32 {
+        0 => {
+            return c"Self Powered".as_ptr() as *const u8;
+        }
+        1 => {
+            return c"Remote Wakeup".as_ptr() as *const u8;
+        }
+        2 => {
+            return c"Test Mode".as_ptr() as *const u8;
+        }
+        48 => {
+            return c"U1 Enable".as_ptr() as *const u8;
+        }
+        49 => {
+            return c"U2 Enable".as_ptr() as *const u8;
+        }
+        50 => {
+            return c"LTM Enable".as_ptr() as *const u8;
+        }
+        _ => {
+            return c"UNKNOWN".as_ptr() as *const u8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn usb_decode_test_mode(wIndex: u16) -> *const u8 {
-match wIndex as i32 {
-1 => {
-return c": TEST_J".as_ptr() as *const u8;
-}
-2 => {
-return c": TEST_K".as_ptr() as *const u8;
-}
-3 => {
-return c": TEST_SE0_NAK".as_ptr() as *const u8;
-}
-4 => {
-return c": TEST_PACKET".as_ptr() as *const u8;
-}
-5 => {
-return c": TEST_FORCE_EN".as_ptr() as *const u8;
-}
-_ => {
-return c": UNKNOWN".as_ptr() as *const u8;
-}
-}
-unsafe { core::mem::zeroed() }
+    match wIndex as i32 {
+        1 => {
+            return c": TEST_J".as_ptr() as *const u8;
+        }
+        2 => {
+            return c": TEST_K".as_ptr() as *const u8;
+        }
+        3 => {
+            return c": TEST_SE0_NAK".as_ptr() as *const u8;
+        }
+        4 => {
+            return c": TEST_PACKET".as_ptr() as *const u8;
+        }
+        5 => {
+            return c": TEST_FORCE_EN".as_ptr() as *const u8;
+        }
+        _ => {
+            return c": UNKNOWN".as_ptr() as *const u8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
-fn usb_decode_set_clear_feature(bRequestType: u8, bRequest: u8, wValue: u16, wIndex: u16, str: *mut u8, size: u64) {
-match (bRequestType as i32) & 31 {
-0 => {
-let __v0: *const u8 = if (wValue as i32) == 2 {
-usb_decode_test_mode(wIndex)
-} else {
-c"".as_ptr() as *const u8
-};
-unsafe { snprintf(str, size, c"%s Device Feature(%s%s)".as_ptr() as *const u8, if (bRequest as i32) == 1 { c"Clear".as_ptr() as *mut u8 } else { c"Set".as_ptr() as *mut u8 }, usb_decode_device_feature(wValue), __v0) };
-}
-1 => {
-unsafe { snprintf(str, size, c"%s Interface Feature(%s)".as_ptr() as *const u8, if (bRequest as i32) == 1 { c"Clear".as_ptr() as *mut u8 } else { c"Set".as_ptr() as *mut u8 }, if (wValue as i32) == 0 { c"Function Suspend".as_ptr() as *mut u8 } else { c"UNKNOWN".as_ptr() as *mut u8 }) };
-}
-2 => {
-unsafe { snprintf(str, size, c"%s Endpoint Feature(%s ep%d%s)".as_ptr() as *const u8, if (bRequest as i32) == 1 { c"Clear".as_ptr() as *mut u8 } else { c"Set".as_ptr() as *mut u8 }, if (wValue as i32) == 0 { c"Halt".as_ptr() as *mut u8 } else { c"UNKNOWN".as_ptr() as *mut u8 }, (wIndex as i32) & !128, if (wIndex as i32) & 128 != 0 { c"in".as_ptr() as *mut u8 } else { c"out".as_ptr() as *mut u8 }) };
-}
-_ => {
-}
-}
+fn usb_decode_set_clear_feature(
+    bRequestType: u8,
+    bRequest: u8,
+    wValue: u16,
+    wIndex: u16,
+    str: *mut u8,
+    size: u64,
+) {
+    match (bRequestType as i32) & USB_RECIP_MASK {
+        0x00 => {
+            let __v0: *const u8 = usb_decode_device_feature(wValue);
+            let __v1: *const u8 = if (wValue as i32) == USB_DEVICE_TEST_MODE {
+                usb_decode_test_mode(wIndex)
+            } else {
+                c"".as_ptr() as *const u8
+            };
+            unsafe {
+                snprintf(
+                    str,
+                    size,
+                    c"%s Device Feature(%s%s)".as_ptr() as *const u8,
+                    if (bRequest as i32) == USB_REQ_CLEAR_FEATURE {
+                        c"Clear".as_ptr() as *mut u8
+                    } else {
+                        c"Set".as_ptr() as *mut u8
+                    },
+                    __v0,
+                    __v1,
+                )
+            };
+        }
+        0x01 => {
+            unsafe {
+                snprintf(
+                    str,
+                    size,
+                    c"%s Interface Feature(%s)".as_ptr() as *const u8,
+                    if (bRequest as i32) == USB_REQ_CLEAR_FEATURE {
+                        c"Clear".as_ptr() as *mut u8
+                    } else {
+                        c"Set".as_ptr() as *mut u8
+                    },
+                    if (wValue as i32) == USB_INTRF_FUNC_SUSPEND {
+                        c"Function Suspend".as_ptr() as *mut u8
+                    } else {
+                        c"UNKNOWN".as_ptr() as *mut u8
+                    },
+                )
+            };
+        }
+        0x02 => {
+            unsafe {
+                snprintf(
+                    str,
+                    size,
+                    c"%s Endpoint Feature(%s ep%d%s)".as_ptr() as *const u8,
+                    if (bRequest as i32) == USB_REQ_CLEAR_FEATURE {
+                        c"Clear".as_ptr() as *mut u8
+                    } else {
+                        c"Set".as_ptr() as *mut u8
+                    },
+                    if (wValue as i32) == USB_ENDPOINT_HALT {
+                        c"Halt".as_ptr() as *mut u8
+                    } else {
+                        c"UNKNOWN".as_ptr() as *mut u8
+                    },
+                    (wIndex as i32) & !USB_DIR_IN,
+                    if (wIndex as i32) & USB_DIR_IN != 0 {
+                        c"in".as_ptr() as *mut u8
+                    } else {
+                        c"out".as_ptr() as *mut u8
+                    },
+                )
+            };
+        }
+        _ => {}
+    }
 }
 
 fn usb_decode_set_address(wValue: u16, str: *mut u8, size: u64) {
-unsafe { snprintf(str, size, c"Set Address(Addr = %02x)".as_ptr() as *const u8, wValue as i32) };
+    unsafe {
+        snprintf(
+            str,
+            size,
+            c"Set Address(Addr = %02x)".as_ptr() as *const u8,
+            wValue as i32,
+        )
+    };
 }
 
-fn usb_decode_get_set_descriptor(bRequestType: u8, bRequest: u8, wValue: u16, wIndex: u16, wLength: u16, str: *mut u8, size: u64) {
-let mut s: *mut u8 = unsafe { core::mem::zeroed() };
-match (wValue as i32) >> 8i32 {
-1 => {
-s = c"Device".as_ptr() as *mut u8;
-}
-2 => {
-s = c"Configuration".as_ptr() as *mut u8;
-}
-3 => {
-s = c"String".as_ptr() as *mut u8;
-}
-4 => {
-s = c"Interface".as_ptr() as *mut u8;
-}
-5 => {
-s = c"Endpoint".as_ptr() as *mut u8;
-}
-6 => {
-s = c"Device Qualifier".as_ptr() as *mut u8;
-}
-7 => {
-s = c"Other Speed Config".as_ptr() as *mut u8;
-}
-8 => {
-s = c"Interface Power".as_ptr() as *mut u8;
-}
-9 => {
-s = c"OTG".as_ptr() as *mut u8;
-}
-10 => {
-s = c"Debug".as_ptr() as *mut u8;
-}
-11 => {
-s = c"Interface Association".as_ptr() as *mut u8;
-}
-15 => {
-s = c"BOS".as_ptr() as *mut u8;
-}
-16 => {
-s = c"Device Capability".as_ptr() as *mut u8;
-}
-36 => {
-s = c"Pipe Usage".as_ptr() as *mut u8;
-}
-48 => {
-s = c"SS Endpoint Companion".as_ptr() as *mut u8;
-}
-49 => {
-s = c"SSP Isochronous Endpoint Companion".as_ptr() as *mut u8;
-}
-_ => {
-s = c"UNKNOWN".as_ptr() as *mut u8;
-}
-}
-unsafe { snprintf(str, size, c"%s %s Descriptor(Index = %d, Length = %d)".as_ptr() as *const u8, if (bRequest as i32) == 6 { c"Get".as_ptr() as *mut u8 } else { c"Set".as_ptr() as *mut u8 }, s, (wValue as i32) & 255, wLength as i32) };
+fn usb_decode_get_set_descriptor(
+    bRequestType: u8,
+    bRequest: u8,
+    wValue: u16,
+    wIndex: u16,
+    wLength: u16,
+    str: *mut u8,
+    size: u64,
+) {
+    let mut s: *mut u8 = core::ptr::null_mut();
+    match (wValue as i32) >> 8i32 {
+        0x01 => {
+            s = c"Device".as_ptr() as *mut u8;
+        }
+        0x02 => {
+            s = c"Configuration".as_ptr() as *mut u8;
+        }
+        0x03 => {
+            s = c"String".as_ptr() as *mut u8;
+        }
+        0x04 => {
+            s = c"Interface".as_ptr() as *mut u8;
+        }
+        0x05 => {
+            s = c"Endpoint".as_ptr() as *mut u8;
+        }
+        0x06 => {
+            s = c"Device Qualifier".as_ptr() as *mut u8;
+        }
+        0x07 => {
+            s = c"Other Speed Config".as_ptr() as *mut u8;
+        }
+        0x08 => {
+            s = c"Interface Power".as_ptr() as *mut u8;
+        }
+        0x09 => {
+            s = c"OTG".as_ptr() as *mut u8;
+        }
+        0x0a => {
+            s = c"Debug".as_ptr() as *mut u8;
+        }
+        0x0b => {
+            s = c"Interface Association".as_ptr() as *mut u8;
+        }
+        0x0f => {
+            s = c"BOS".as_ptr() as *mut u8;
+        }
+        0x10 => {
+            s = c"Device Capability".as_ptr() as *mut u8;
+        }
+        0x24 => {
+            s = c"Pipe Usage".as_ptr() as *mut u8;
+        }
+        0x30 => {
+            s = c"SS Endpoint Companion".as_ptr() as *mut u8;
+        }
+        0x31 => {
+            s = c"SSP Isochronous Endpoint Companion".as_ptr() as *mut u8;
+        }
+        _ => {
+            s = c"UNKNOWN".as_ptr() as *mut u8;
+        }
+    }
+    unsafe {
+        snprintf(
+            str,
+            size,
+            c"%s %s Descriptor(Index = %d, Length = %d)".as_ptr() as *const u8,
+            if (bRequest as i32) == USB_REQ_GET_DESCRIPTOR {
+                c"Get".as_ptr() as *mut u8
+            } else {
+                c"Set".as_ptr() as *mut u8
+            },
+            s,
+            (wValue as i32) & 0xff,
+            wLength as i32,
+        )
+    };
 }
 
 fn usb_decode_get_configuration(wLength: u16, str: *mut u8, size: u64) {
-unsafe { snprintf(str, size, c"Get Configuration(Length = %d)".as_ptr() as *const u8, wLength as i32) };
+    unsafe {
+        snprintf(
+            str,
+            size,
+            c"Get Configuration(Length = %d)".as_ptr() as *const u8,
+            wLength as i32,
+        )
+    };
 }
 
 fn usb_decode_set_configuration(wValue: u8, str: *mut u8, size: u64) {
-unsafe { snprintf(str, size, c"Set Configuration(Config = %d)".as_ptr() as *const u8, wValue as i32) };
+    unsafe {
+        snprintf(
+            str,
+            size,
+            c"Set Configuration(Config = %d)".as_ptr() as *const u8,
+            wValue as i32,
+        )
+    };
 }
 
 fn usb_decode_get_intf(wIndex: u16, wLength: u16, str: *mut u8, size: u64) {
-unsafe { snprintf(str, size, c"Get Interface(Intf = %d, Length = %d)".as_ptr() as *const u8, wIndex as i32, wLength as i32) };
+    unsafe {
+        snprintf(
+            str,
+            size,
+            c"Get Interface(Intf = %d, Length = %d)".as_ptr() as *const u8,
+            wIndex as i32,
+            wLength as i32,
+        )
+    };
 }
 
 fn usb_decode_set_intf(wValue: u8, wIndex: u16, str: *mut u8, size: u64) {
-unsafe { snprintf(str, size, c"Set Interface(Intf = %d, Alt.Setting = %d)".as_ptr() as *const u8, wIndex as i32, wValue as i32) };
+    unsafe {
+        snprintf(
+            str,
+            size,
+            c"Set Interface(Intf = %d, Alt.Setting = %d)".as_ptr() as *const u8,
+            wIndex as i32,
+            wValue as i32,
+        )
+    };
 }
 
 fn usb_decode_synch_frame(wIndex: u16, wLength: u16, str: *mut u8, size: u64) {
-unsafe { snprintf(str, size, c"Synch Frame(Endpoint = %d, Length = %d)".as_ptr() as *const u8, wIndex as i32, wLength as i32) };
+    unsafe {
+        snprintf(
+            str,
+            size,
+            c"Synch Frame(Endpoint = %d, Length = %d)".as_ptr() as *const u8,
+            wIndex as i32,
+            wLength as i32,
+        )
+    };
 }
 
 fn usb_decode_set_sel(wLength: u16, str: *mut u8, size: u64) {
-unsafe { snprintf(str, size, c"Set SEL(Length = %d)".as_ptr() as *const u8, wLength as i32) };
+    unsafe {
+        snprintf(
+            str,
+            size,
+            c"Set SEL(Length = %d)".as_ptr() as *const u8,
+            wLength as i32,
+        )
+    };
 }
 
 fn usb_decode_set_isoch_delay(wValue: u8, str: *mut u8, size: u64) {
-unsafe { snprintf(str, size, c"Set Isochronous Delay(Delay = %d ns)".as_ptr() as *const u8, wValue as i32) };
+    unsafe {
+        snprintf(
+            str,
+            size,
+            c"Set Isochronous Delay(Delay = %d ns)".as_ptr() as *const u8,
+            wValue as i32,
+        )
+    };
 }
 
-fn usb_decode_ctrl_generic(str: *mut u8, size: u64, bRequestType: u8, bRequest: u8, wValue: u16, wIndex: u16, wLength: u16) {
-let recip: u8 = ((bRequestType as i32) & 31) as u8;
-let r#type: u8 = ((bRequestType as i32) & 96i32) as u8;
-unsafe { snprintf(str, size, c"Type=%s Recipient=%s Dir=%s bRequest=%u wValue=%u wIndex=%u wLength=%u".as_ptr() as *const u8, if (r#type as i32) == 0i32 { c"Standard".as_ptr() as *mut u8 } else { if (r#type as i32) == 64i32 { c"Vendor".as_ptr() as *mut u8 } else { if (r#type as i32) == 32i32 { c"Class".as_ptr() as *mut u8 } else { c"Unknown".as_ptr() as *mut u8 } } }, if (recip as i32) == 0 { c"Device".as_ptr() as *mut u8 } else { if (recip as i32) == 1 { c"Interface".as_ptr() as *mut u8 } else { if (recip as i32) == 2 { c"Endpoint".as_ptr() as *mut u8 } else { c"Unknown".as_ptr() as *mut u8 } } }, if (bRequestType as i32) & 128 != 0 { c"IN".as_ptr() as *mut u8 } else { c"OUT".as_ptr() as *mut u8 }, bRequest as i32, wValue as i32, wIndex as i32, wLength as i32) };
+fn usb_decode_ctrl_generic(
+    str: *mut u8,
+    size: u64,
+    bRequestType: u8,
+    bRequest: u8,
+    wValue: u16,
+    wIndex: u16,
+    wLength: u16,
+) {
+    let recip: u8 = ((bRequestType as i32) & USB_RECIP_MASK) as u8;
+    let r#type: u8 = ((bRequestType as i32) & USB_TYPE_MASK) as u8;
+    unsafe {
+        snprintf(
+            str,
+            size,
+            c"Type=%s Recipient=%s Dir=%s bRequest=%u wValue=%u wIndex=%u wLength=%u"
+                .as_ptr() as *const u8,
+            if (r#type as i32) == USB_TYPE_STANDARD {
+                c"Standard".as_ptr() as *mut u8
+            } else if (r#type as i32) == USB_TYPE_VENDOR {
+                c"Vendor".as_ptr() as *mut u8
+            } else if (r#type as i32) == USB_TYPE_CLASS {
+                c"Class".as_ptr() as *mut u8
+            } else {
+                c"Unknown".as_ptr() as *mut u8
+            },
+            if (recip as i32) == USB_RECIP_DEVICE {
+                c"Device".as_ptr() as *mut u8
+            } else if (recip as i32) == USB_RECIP_INTERFACE {
+                c"Interface".as_ptr() as *mut u8
+            } else if (recip as i32) == USB_RECIP_ENDPOINT {
+                c"Endpoint".as_ptr() as *mut u8
+            } else {
+                c"Unknown".as_ptr() as *mut u8
+            },
+            if (bRequestType as i32) & USB_DIR_IN != 0 {
+                c"IN".as_ptr() as *mut u8
+            } else {
+                c"OUT".as_ptr() as *mut u8
+            },
+            bRequest as i32,
+            wValue as i32,
+            wIndex as i32,
+            wLength as i32,
+        )
+    };
 }
 
-fn usb_decode_ctrl_standard(str: *mut u8, size: u64, bRequestType: u8, bRequest: u8, wValue: u16, wIndex: u16, wLength: u16) {
-match bRequest as i32 {
-0 => {
-usb_decode_get_status(bRequestType, wIndex, wLength, str, size);
-}
-1 | 3 => {
-usb_decode_set_clear_feature(bRequestType, bRequest, wValue, wIndex, str, size);
-}
-5 => {
-usb_decode_set_address(wValue, str, size);
-}
-6 | 7 => {
-usb_decode_get_set_descriptor(bRequestType, bRequest, wValue, wIndex, wLength, str, size);
-}
-8 => {
-usb_decode_get_configuration(wLength, str, size);
-}
-9 => {
-usb_decode_set_configuration(wValue as u8, str, size);
-}
-10 => {
-usb_decode_get_intf(wIndex, wLength, str, size);
-}
-11 => {
-usb_decode_set_intf(wValue as u8, wIndex, str, size);
-}
-12 => {
-usb_decode_synch_frame(wIndex, wLength, str, size);
-}
-48 => {
-usb_decode_set_sel(wLength, str, size);
-}
-49 => {
-usb_decode_set_isoch_delay(wValue as u8, str, size);
-}
-_ => {
-usb_decode_ctrl_generic(str, size, bRequestType, bRequest, wValue, wIndex, wLength);
-}
-}
+fn usb_decode_ctrl_standard(
+    str: *mut u8,
+    size: u64,
+    bRequestType: u8,
+    bRequest: u8,
+    wValue: u16,
+    wIndex: u16,
+    wLength: u16,
+) {
+    match bRequest as i32 {
+        0x00 => {
+            usb_decode_get_status(bRequestType, wIndex, wLength, str, size);
+        }
+        0x01 | 0x03 => {
+            usb_decode_set_clear_feature(
+                bRequestType,
+                bRequest,
+                wValue,
+                wIndex,
+                str,
+                size,
+            );
+        }
+        0x05 => {
+            usb_decode_set_address(wValue, str, size);
+        }
+        0x06 | 0x07 => {
+            usb_decode_get_set_descriptor(
+                bRequestType,
+                bRequest,
+                wValue,
+                wIndex,
+                wLength,
+                str,
+                size,
+            );
+        }
+        0x08 => {
+            usb_decode_get_configuration(wLength, str, size);
+        }
+        0x09 => {
+            usb_decode_set_configuration(wValue as u8, str, size);
+        }
+        0x0a => {
+            usb_decode_get_intf(wIndex, wLength, str, size);
+        }
+        0x0b => {
+            usb_decode_set_intf(wValue as u8, wIndex, str, size);
+        }
+        0x0c => {
+            usb_decode_synch_frame(wIndex, wLength, str, size);
+        }
+        0x30 => {
+            usb_decode_set_sel(wLength, str, size);
+        }
+        0x31 => {
+            usb_decode_set_isoch_delay(wValue as u8, str, size);
+        }
+        _ => {
+            usb_decode_ctrl_generic(
+                str,
+                size,
+                bRequestType,
+                bRequest,
+                wValue,
+                wIndex,
+                wLength,
+            );
+        }
+    }
 }
 
 /// usb_decode_ctrl - Returns human readable representation of control request.
@@ -774,18 +1045,46 @@ usb_decode_ctrl_generic(str, size, bRequestType, bRequest, wValue, wIndex, wLeng
 /// should be processed by le16_to_cpu macro.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.debug.usb_decode_ctrl")]
-extern "C" fn usb_decode_ctrl(str: *mut u8, size: u64, bRequestType: u8, bRequest: u8, wValue: u16, wIndex: u16, wLength: u16) -> *const u8 {
-match (bRequestType as i32) & 96i32 {
-0 => {
-usb_decode_ctrl_standard(str, size, bRequestType, bRequest, wValue, wIndex, wLength);
-}
-_ => {
-usb_decode_ctrl_generic(str, size, bRequestType, bRequest, wValue, wIndex, wLength);
-}
-}
-str as *const u8
+extern "C" fn usb_decode_ctrl(
+    str: *mut u8,
+    size: u64,
+    bRequestType: u8,
+    bRequest: u8,
+    wValue: u16,
+    wIndex: u16,
+    wLength: u16,
+) -> *const u8 {
+    match (bRequestType as i32) & USB_TYPE_MASK {
+        0 => {
+            usb_decode_ctrl_standard(
+                str,
+                size,
+                bRequestType,
+                bRequest,
+                wValue,
+                wIndex,
+                wLength,
+            );
+        }
+        _ => {
+            usb_decode_ctrl_generic(
+                str,
+                size,
+                bRequestType,
+                bRequest,
+                wValue,
+                wIndex,
+                wLength,
+            );
+        }
+    }
+    str as *const u8
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_usb_decode_ctrl_5: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, u64, u8, u8, u16, u16, u16) -> *const u8>, *mut ()>(Some(usb_decode_ctrl)) };
+static mut __UNIQUE_ID_addressable_usb_decode_ctrl_5: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, u64, u8, u8, u16, u16, u16) -> *const u8>, *mut ()>(
+        Some(usb_decode_ctrl),
+    )
+};

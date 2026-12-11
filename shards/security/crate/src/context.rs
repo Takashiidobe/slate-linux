@@ -6971,59 +6971,26 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const JHASH_INITVAL: u32 = 0xdeadbeefu32;
+
 /// __jhash_final - final mixing of 3 32-bit values (a,b,c) into c
 macro_rules! __jhash_final {
-($a:expr, $b:expr, $c:expr) => {
-let __v: u32 = $c;
-let __v2: u32 = __v ^ $b;
-$c = __v2;
-let __v3: u32 = rol32($b, 14u32);
-let __v4: u32 = $c;
-let __v5: u32 = __v4.wrapping_sub(__v3);
-$c = __v5;
-let __v6: u32 = $a;
-let __v7: u32 = __v6 ^ $c;
-$a = __v7;
-let __v8: u32 = rol32($c, 11u32);
-let __v9: u32 = $a;
-let __v10: u32 = __v9.wrapping_sub(__v8);
-$a = __v10;
-let __v11: u32 = $b;
-let __v12: u32 = __v11 ^ $a;
-$b = __v12;
-let __v13: u32 = rol32($a, 25u32);
-let __v14: u32 = $b;
-let __v15: u32 = __v14.wrapping_sub(__v13);
-$b = __v15;
-let __v16: u32 = $c;
-let __v17: u32 = __v16 ^ $b;
-$c = __v17;
-let __v18: u32 = rol32($b, 16u32);
-let __v19: u32 = $c;
-let __v20: u32 = __v19.wrapping_sub(__v18);
-$c = __v20;
-let __v21: u32 = $a;
-let __v22: u32 = __v21 ^ $c;
-$a = __v22;
-let __v23: u32 = rol32($c, 4u32);
-let __v24: u32 = $a;
-let __v25: u32 = __v24.wrapping_sub(__v23);
-$a = __v25;
-let __v26: u32 = $b;
-let __v27: u32 = __v26 ^ $a;
-$b = __v27;
-let __v28: u32 = rol32($a, 14u32);
-let __v29: u32 = $b;
-let __v30: u32 = __v29.wrapping_sub(__v28);
-$b = __v30;
-let __v31: u32 = $c;
-let __v32: u32 = __v31 ^ $b;
-$c = __v32;
-let __v33: u32 = rol32($b, 24u32);
-let __v34: u32 = $c;
-let __v35: u32 = __v34.wrapping_sub(__v33);
-$c = __v35;
-};
+    ($a:expr, $b:expr, $c:expr) => {
+        $c ^= $b;
+        $c = $c.wrapping_sub(rol32($b, 14u32));
+        $a ^= $c;
+        $a = $a.wrapping_sub(rol32($c, 11u32));
+        $b ^= $a;
+        $b = $b.wrapping_sub(rol32($a, 25u32));
+        $c ^= $b;
+        $c = $c.wrapping_sub(rol32($b, 16u32));
+        $a ^= $c;
+        $a = $a.wrapping_sub(rol32($c, 4u32));
+        $b ^= $a;
+        $b = $b.wrapping_sub(rol32($a, 14u32));
+        $c ^= $b;
+        $c = $c.wrapping_sub(rol32($b, 24u32));
+    };
 }
 
 unsafe extern "C" {
@@ -7039,28 +7006,37 @@ unsafe extern "C" {
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 fn rol32(word: u32, shift: u32) -> u32 {
-word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
+    word << (shift & 31) | word >> (shift.wrapping_neg() & 31)
 }
 
 // assign_bit - Assign value to a bit in memory
 // @nr: the bit to set
 // @addr: the address to start counting from
 // @value: the value to assign
-// An arbitrary initial parameter
 fn __jhash_nwords(mut a: u32, mut b: u32, mut c: u32, initval: u32) -> u32 {
-a = a.wrapping_add(initval);
-b = b.wrapping_add(initval);
-c = c.wrapping_add(initval);
-__jhash_final!(a, b, c);
-c
+    a = a.wrapping_add(initval);
+    b = b.wrapping_add(initval);
+    c = c.wrapping_add(initval);
+    __jhash_final!(a, b, c);
+    c
 }
 
 fn jhash_3words(a: u32, b: u32, c: u32, initval: u32) -> u32 {
-__jhash_nwords(a, b, c, initval.wrapping_add(3735928559).wrapping_add(12u32))
+    __jhash_nwords(
+        a,
+        b,
+        c,
+        initval.wrapping_add(JHASH_INITVAL).wrapping_add((3i32 << 2i32) as u32),
+    )
 }
 
 fn jhash_2words(a: u32, b: u32, initval: u32) -> u32 {
-__jhash_nwords(a, b, 0u32, initval.wrapping_add(3735928559).wrapping_add(8u32))
+    __jhash_nwords(
+        a,
+        b,
+        0u32,
+        initval.wrapping_add(JHASH_INITVAL).wrapping_add((2i32 << 2i32) as u32),
+    )
 }
 
 #[repr(C)]
@@ -7071,14 +7047,12 @@ struct ebitmap_node {
     startbit: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ebitmap {
     node: *mut ebitmap_node,
     highbit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7087,13 +7061,11 @@ struct mls_level {
     cat: ebitmap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mls_range {
     level: [mls_level; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7106,27 +7078,44 @@ struct context {
     str: *mut u8,
 }
 
-
 fn mls_range_hash(r: *const mls_range, mut hash: u32) -> u32 {
-hash = jhash_2words(unsafe { (*((*r).level.as_ptr() as *const mls_level).wrapping_offset(0 as isize)).sens }, unsafe { (*((*r).level.as_ptr() as *const mls_level).wrapping_offset(1 as isize)).sens }, hash);
-hash = unsafe { ebitmap_hash(core::ptr::addr_of!((*((*r).level.as_ptr() as *const mls_level).wrapping_offset(0 as isize)).cat), hash) };
-hash = unsafe { ebitmap_hash(core::ptr::addr_of!((*((*r).level.as_ptr() as *const mls_level).wrapping_offset(1 as isize)).cat), hash) };
-hash
+    hash = unsafe {
+        jhash_2words(
+            (*(*r).level.as_ptr().wrapping_offset(0 as isize)).sens,
+            (*(*r).level.as_ptr().wrapping_offset(1 as isize)).sens,
+            hash,
+        )
+    };
+    hash = unsafe {
+        ebitmap_hash(
+            core::ptr::addr_of!((*(*r).level.as_ptr().wrapping_offset(0 as isize)).cat),
+            hash,
+        )
+    };
+    hash = unsafe {
+        ebitmap_hash(
+            core::ptr::addr_of!((*(*r).level.as_ptr().wrapping_offset(1 as isize)).cat),
+            hash,
+        )
+    };
+    hash
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn context_compute_hash(c: *const context) -> u32 {
-let mut hash: u32 = 0;
-// If a context is invalid, it will always be represented by a
-// context struct with only the len & str set (and vice versa)
-// under a given policy. Since context structs from different
-// policies should never meet, it is safe to hash valid and
-// invalid contexts differently. The context_equal() function
-// already operates under the same assumption.
-if (unsafe { (*c).len }) != 0 {
-return unsafe { full_name_hash(core::ptr::null::<()>(), (*c).str as *const u8, (*c).len) };
-}
-hash = jhash_3words(unsafe { (*c).user }, unsafe { (*c).role }, unsafe { (*c).r#type }, hash);
-hash = mls_range_hash(unsafe { core::ptr::addr_of!((*c).range) }, hash);
-hash
+    let mut hash: u32 = 0;
+    // If a context is invalid, it will always be represented by a
+    // context struct with only the len & str set (and vice versa)
+    // under a given policy. Since context structs from different
+    // policies should never meet, it is safe to hash valid and
+    // invalid contexts differently. The context_equal() function
+    // already operates under the same assumption.
+    if (unsafe { (*c).len }) != 0 {
+        return unsafe {
+            full_name_hash(core::ptr::null::<()>(), (*c).str as *const u8, (*c).len)
+        };
+    }
+    hash = unsafe { jhash_3words((*c).user, (*c).role, (*c).r#type, hash) };
+    hash = mls_range_hash(unsafe { core::ptr::addr_of!((*c).range) }, hash);
+    hash
 }

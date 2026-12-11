@@ -468,10 +468,6 @@
 //! These are the negative, (1 - phi) = phi**2 = (3 - sqrt(5))/2,
 //! which is very slightly easier to multiply by and makes no
 //! difference to the hash distribution.
-//! Data type ranges
-//! Note: These macros are designed to be compiler independent as well as
-//! working around problems that some 32-bit compilers have with 64-bit
-//! constants.
 //! For values, see Producer/Consumer above
 //! Debug level macros that are used in the DEBUG_PRINT macros
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
@@ -1752,7 +1748,6 @@
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
 // Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
-// 0xFF
 // Value returned by acpi_os_get_thread_id. There is no standard "thread_id"
 // across operating systems or even the various UNIX systems. Since ACPICA
 // only needs the thread ID as a unique thread identifier, we use a u64
@@ -1765,7 +1760,6 @@
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
 // Byte/Word/Dword/Zero/One/Ones
-// Global trace flags
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1789,29 +1783,113 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! ACPI_FREE {
-($a:expr) => {
-acpi_os_free(($a) as *mut ());
-};
+macro_rules! ACPI_DEBUG_PRINT_RAW__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT__2!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
 }
 
-macro_rules! ACPI_IS_DEBUG_ENABLED__2 {
-($level:expr, $component:expr) => {
-(($level) as u32) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+macro_rules! ACPI_DEBUG_PRINT__3 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT__2 {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print_raw(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+macro_rules! ACPI_FREE {
+    ($a:expr) => {
+        acpi_os_free(($a) as *mut ());
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
-macro_rules! ACPI_TRACE_POINT {
-($a:expr, $b:expr, $c:expr, $d:expr) => {
-unsafe { acpi_trace_point(($a) as u32, ($b) as u8, $c, $d) };
-};
+macro_rules! ACPI_IS_DEBUG_ENABLED__2 {
+    ($level:expr, $component:expr) => {
+        (($level) as u32) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
+
+const ACPI_LV_TRACE_POINT: i32 = 0x00000010i32;
+
+const ACPI_TRACE_ENABLED: u32 = 4i32 as u32;
+
+const ACPI_TRACE_LAYER_ALL: i32 = 0x000001ffi32;
+
+const ACPI_TRACE_LEVEL_ALL: i32 = 0x00f00000i32 | 0x000fff40i32 | 0x0000001fi32;
+
+const ACPI_TRACE_ONESHOT: u32 = 2i32 as u32;
+
+const ACPI_TRACE_OPCODE: u32 = 1i32 as u32;
+
+macro_rules! ACPI_TRACE_POINT {
+    ($a:expr, $b:expr, $c:expr, $d:expr) => {
+        unsafe { acpi_trace_point(($a) as u32, ($b) as u8, $c, $d) };
+    };
+}
+
+const ACPI_UINT8_MAX: u8 = !((0i32 as u8) as i32) as u8;
+
+const _COMPONENT: i32 = 0x00000080i32;
 
 unsafe extern "C" {
     static mut acpi_gbl_trace_flags: u32;
@@ -1824,11 +1902,30 @@ unsafe extern "C" {
     static mut acpi_gbl_original_dbg_layer: u32;
     fn strcmp(arg0: *const u8, arg1: *const u8) -> i32;
     fn kfree(arg0: *const ());
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
-    fn acpi_debug_print_raw(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
+    fn acpi_debug_print_raw(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_trace_point(arg0: u32, arg1: u8, arg2: *mut u8, arg3: *mut u8);
     fn acpi_ut_print_string(arg0: *mut u8, arg1: u16);
-    fn acpi_ns_get_normalized_pathname(arg0: *mut acpi_namespace_node, arg1: u8) -> *mut u8;
+    fn acpi_ns_get_normalized_pathname(
+        arg0: *mut acpi_namespace_node,
+        arg1: u8,
+    ) -> *mut u8;
 }
 
 #[repr(C)]
@@ -1838,9 +1935,8 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 fn acpi_os_free(memory: *mut ()) {
-unsafe { kfree(memory as *const ()) };
+    unsafe { kfree(memory as *const ()) };
 }
 
 #[repr(C)]
@@ -1857,7 +1953,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_handler_info {
@@ -1868,14 +1963,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1884,7 +1977,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1897,14 +1989,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1917,7 +2007,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1936,7 +2025,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -1945,7 +2033,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -1958,7 +2045,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -1969,7 +2055,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1987,7 +2072,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -2003,7 +2087,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -2014,7 +2097,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2031,7 +2113,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -2046,7 +2127,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -2058,14 +2138,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2081,7 +2159,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -2096,7 +2173,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -2109,7 +2185,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -2120,7 +2195,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -2161,7 +2235,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -2183,7 +2256,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2229,7 +2301,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -2237,7 +2308,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2254,7 +2324,6 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -2269,7 +2338,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -2281,7 +2349,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -2299,7 +2366,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -2314,7 +2380,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2331,7 +2396,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -2342,7 +2406,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2363,7 +2426,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -2380,7 +2442,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2402,7 +2463,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -2418,14 +2478,12 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2440,7 +2498,6 @@ struct acpi_object_device {
     gpe_block: *mut acpi_gpe_block_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_power_resource {
@@ -2454,7 +2511,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2471,7 +2527,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -2483,7 +2538,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -2517,7 +2571,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -2542,7 +2595,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -2563,7 +2615,6 @@ struct acpi_object_bank_field {
     region_obj: *mut acpi_operand_object,
     bank_obj: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2586,7 +2637,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -2608,7 +2658,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -2623,7 +2672,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2644,7 +2692,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -2664,7 +2711,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -2680,7 +2726,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -2693,7 +2738,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -2704,7 +2748,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2737,6 +2780,11 @@ union acpi_operand_object {
     node: acpi_namespace_node,
 }
 
+const ACPI_TRACE_AML_METHOD: u32 = 0;
+
+const ACPI_TRACE_AML_OPCODE: u32 = 1;
+
+const ACPI_TRACE_AML_REGION: u32 = 2;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2795,8 +2843,7 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
-static _acpi_module_name: [u8; 8] = [101, 120, 116, 114, 97, 99, 101, 0];
+static _acpi_module_name: [u8; 8] = *b"extrace\0";
 
 static mut acpi_gbl_trace_method_object: *mut acpi_operand_object = core::ptr::null_mut::<acpi_operand_object>();
 
@@ -2811,29 +2858,31 @@ static mut acpi_gbl_trace_method_object: *mut acpi_operand_object = core::ptr::n
 //
 // DESCRIPTION: Check whether interpreter trace is enabled
 fn acpi_ex_interpreter_trace_enabled(name: *mut u8) -> u8 {
-// Check if tracing is enabled
-if (unsafe { acpi_gbl_trace_flags }) & 4 == 0 {
-return false as u8;
-}
-// Check if tracing is filtered:
-//
-// 1. If the tracer is started, acpi_gbl_trace_method_object should have
-//    been filled by the trace starter
-// 2. If the tracer is not started, acpi_gbl_trace_method_name should be
-//    matched if it is specified
-// 3. If the tracer is oneshot style, acpi_gbl_trace_method_name should
-//    not be cleared by the trace stopper during the first match
-if !unsafe { acpi_gbl_trace_method_object }.is_null() {
-return true as u8;
-}
-let __v0: bool = !name.is_null() && (!unsafe { acpi_gbl_trace_method_name }.is_null() && (unsafe { strcmp(acpi_gbl_trace_method_name, name as *const u8) }) != 0);
-if __v0 {
-return false as u8;
-}
-if (unsafe { acpi_gbl_trace_flags }) & 2 != 0 && unsafe { acpi_gbl_trace_method_name }.is_null() {
-return false as u8;
-}
-true as u8
+    // Check if tracing is enabled
+    if (unsafe { acpi_gbl_trace_flags }) & ACPI_TRACE_ENABLED == 0 {
+        return false as u8;
+    }
+    // Check if tracing is filtered:
+    //
+    // 1. If the tracer is started, acpi_gbl_trace_method_object should have
+    //    been filled by the trace starter
+    // 2. If the tracer is not started, acpi_gbl_trace_method_name should be
+    //    matched if it is specified
+    // 3. If the tracer is oneshot style, acpi_gbl_trace_method_name should
+    //    not be cleared by the trace stopper during the first match
+    if !::slate_support::opaque_is_null(unsafe { acpi_gbl_trace_method_object }) {
+        return true as u8;
+    }
+    if !::slate_support::opaque_is_null(name)
+        && (!::slate_support::opaque_is_null(unsafe { acpi_gbl_trace_method_name })
+            && (unsafe { strcmp(acpi_gbl_trace_method_name, name as *const u8) }) != 0) {
+        return false as u8;
+    }
+    if (unsafe { acpi_gbl_trace_flags }) & ACPI_TRACE_ONESHOT != 0
+        && ::slate_support::opaque_is_null(unsafe { acpi_gbl_trace_method_name }) {
+        return false as u8;
+    }
+    true as u8
 }
 
 // FUNCTION:    acpi_ex_get_trace_event_name
@@ -2844,21 +2893,21 @@ true as u8
 //
 // DESCRIPTION: Used to obtain the full trace event name.
 fn acpi_ex_get_trace_event_name(r#type: u32) -> *const u8 {
-match r#type as u32 {
-0 => {
-return c"Method".as_ptr() as *const u8;
-}
-1 => {
-return c"Opcode".as_ptr() as *const u8;
-}
-2 => {
-return c"Region".as_ptr() as *const u8;
-}
-_ => {
-return c"".as_ptr() as *const u8;
-}
-}
-unsafe { core::mem::zeroed() }
+    match r#type {
+        ACPI_TRACE_AML_METHOD => {
+            return c"Method".as_ptr() as *const u8;
+        }
+        ACPI_TRACE_AML_OPCODE => {
+            return c"Opcode".as_ptr() as *const u8;
+        }
+        ACPI_TRACE_AML_REGION => {
+            return c"Region".as_ptr() as *const u8;
+        }
+        _ => {
+            return c"".as_ptr() as *const u8;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 // FUNCTION:    acpi_ex_trace_point
@@ -2872,26 +2921,45 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Internal interpreter execution trace.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_trace_point(r#type: u32, begin: u8, aml: *mut u8, pathname: *mut u8) {
-if !pathname.is_null() {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(16u32, 128i32) {
-unsafe { acpi_debug_print(16u32, 138u32, c"acpi_ex_trace_point".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"%s %s [%s] execution.\n".as_ptr() as *const u8, acpi_ex_get_trace_event_name(r#type), if begin != 0 { c"Begin".as_ptr() as *mut u8 } else { c"End".as_ptr() as *mut u8 }, pathname) };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(16u32, 128i32) {
-unsafe { acpi_debug_print(16u32, 143u32, c"acpi_ex_trace_point".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"%s %s [0x%p] execution.\n".as_ptr() as *const u8, acpi_ex_get_trace_event_name(r#type), if begin != 0 { c"Begin".as_ptr() as *mut u8 } else { c"End".as_ptr() as *mut u8 }, aml) };
-}
-if true {
-break;
-}
-}
-}
+extern "C" fn acpi_ex_trace_point(
+    r#type: u32,
+    begin: u8,
+    aml: *mut u8,
+    pathname: *mut u8,
+) {
+    if !::slate_support::opaque_is_null(pathname) {
+        ACPI_DEBUG_PRINT__3!(
+            0x00000010i32 as u32,
+            0x00000080i32,
+            138i32,
+            c"acpi_ex_trace_point".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"%s %s [%s] execution.\n".as_ptr() as *mut u8,
+            acpi_ex_get_trace_event_name(r#type),
+            if begin != 0 {
+                c"Begin".as_ptr() as *mut u8
+            } else {
+                c"End".as_ptr() as *mut u8
+            },
+            pathname
+        );
+    } else {
+        ACPI_DEBUG_PRINT__3!(
+            0x00000010i32 as u32,
+            0x00000080i32,
+            143i32,
+            c"acpi_ex_trace_point".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"%s %s [0x%p] execution.\n".as_ptr() as *mut u8,
+            acpi_ex_get_trace_event_name(r#type),
+            if begin != 0 {
+                c"Begin".as_ptr() as *mut u8
+            } else {
+                c"End".as_ptr() as *mut u8
+            },
+            aml
+        );
+    }
 }
 
 // FUNCTION:    acpi_ex_trace_args
@@ -2904,78 +2972,86 @@ break;
 // DESCRIPTION: Trace any arguments
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ex_trace_args(params: *mut *mut acpi_operand_object, count: u32) {
-for i in 0..count {
-'__slate_continue_4: {
-let obj_desc: *mut acpi_operand_object = unsafe { *params.wrapping_offset(i as isize) };
-if i == 0 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(16u32, 128i32) {
-unsafe { acpi_debug_print(16u32, 174u32, c"acpi_ex_trace_args".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c" ".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-}
-match (unsafe { (*obj_desc).common.r#type }) as i32 {
-1 => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(16u32, 128i32) {
-unsafe { acpi_debug_print_raw(16u32, 179u32, c"acpi_ex_trace_args".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"%llx".as_ptr() as *const u8, (*obj_desc).integer.value) };
-}
-if true {
-break;
-}
-}
-}
-2 => {
-if (unsafe { (*obj_desc).string.length }) == 0 {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(16u32, 128i32) {
-unsafe { acpi_debug_print_raw(16u32, 183u32, c"acpi_ex_trace_args".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"NULL".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-break '__slate_continue_4;
-}
-if ACPI_IS_DEBUG_ENABLED__2!(16i32, 128i32) {
-unsafe { acpi_ut_print_string((*obj_desc).string.pointer, 255u16) };
-}
-}
-_ => {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(16u32, 128i32) {
-unsafe { acpi_debug_print_raw(16u32, 190u32, c"acpi_ex_trace_args".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"Unknown".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-}
-}
-if i.wrapping_add(1) == count {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(16u32, 128i32) {
-unsafe { acpi_debug_print_raw(16u32, 194u32, c"acpi_ex_trace_args".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c"\n".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(16u32, 128i32) {
-unsafe { acpi_debug_print_raw(16u32, 196u32, c"acpi_ex_trace_args".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 128u32, c", ".as_ptr() as *const u8) };
-}
-if true {
-break;
-}
-}
-}
-}
-}
+    for i in 0..count {
+        let obj_desc: *mut acpi_operand_object = unsafe {
+            *params.wrapping_offset(i as isize)
+        };
+        if i == 0 {
+            ACPI_DO_DEBUG_PRINT!(
+                0x00000010i32 as u32,
+                174i32,
+                c"acpi_ex_trace_args".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080i32,
+                c" ".as_ptr() as *mut u8
+            );
+        }
+        match unsafe { (*obj_desc).common.r#type as i32 } {
+            0x01 => {
+                unsafe {
+                    ACPI_DEBUG_PRINT_RAW__2!(
+                        0x00000010i32 as u32,
+                        0x00000080i32,
+                        179i32,
+                        c"acpi_ex_trace_args".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c"%llx".as_ptr() as *mut u8,
+                        (*obj_desc).integer.value
+                    );
+                }
+            }
+            0x02 => {
+                if (unsafe { (*obj_desc).string.length }) == 0 {
+                    ACPI_DO_DEBUG_PRINT__2!(
+                        0x00000010i32 as u32,
+                        183i32,
+                        c"acpi_ex_trace_args".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        0x00000080i32,
+                        c"NULL".as_ptr() as *mut u8
+                    );
+                    continue;
+                }
+                if ACPI_IS_DEBUG_ENABLED__2!(ACPI_LV_TRACE_POINT, _COMPONENT) {
+                    unsafe {
+                        acpi_ut_print_string(
+                            (*obj_desc).string.pointer,
+                            ACPI_UINT8_MAX as u16,
+                        )
+                    };
+                }
+            }
+            _ => {
+                ACPI_DO_DEBUG_PRINT__2!(
+                    0x00000010i32 as u32,
+                    190i32,
+                    c"acpi_ex_trace_args".as_ptr() as *mut u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000080i32,
+                    c"Unknown".as_ptr() as *mut u8
+                );
+            }
+        }
+        if i.wrapping_add(1) == count {
+            ACPI_DO_DEBUG_PRINT__2!(
+                0x00000010i32 as u32,
+                194i32,
+                c"acpi_ex_trace_args".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080i32,
+                c"\n".as_ptr() as *mut u8
+            );
+        } else {
+            ACPI_DO_DEBUG_PRINT__2!(
+                0x00000010i32 as u32,
+                196i32,
+                c"acpi_ex_trace_args".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000080i32,
+                c", ".as_ptr() as *mut u8
+            );
+        }
+    }
 }
 
 // FUNCTION:    acpi_ex_start_trace_method
@@ -2989,46 +3065,52 @@ break;
 //
 // DESCRIPTION: Start control method execution trace
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_start_trace_method(method_node: *mut acpi_namespace_node, obj_desc: *mut acpi_operand_object, walk_state: *mut acpi_walk_state) {
-let mut pathname: *mut u8 = core::ptr::null_mut::<u8>();
-let mut enabled: u8 = false as u8;
-if !method_node.is_null() {
-pathname = unsafe { acpi_ns_get_normalized_pathname(method_node, true as u8) };
-}
-enabled = acpi_ex_interpreter_trace_enabled(pathname);
-if enabled != 0 && unsafe { acpi_gbl_trace_method_object }.is_null() {
-unsafe {
-acpi_gbl_trace_method_object = obj_desc;
-}
-unsafe {
-acpi_gbl_original_dbg_level = acpi_dbg_level;
-}
-unsafe {
-acpi_gbl_original_dbg_layer = acpi_dbg_layer;
-}
-unsafe {
-acpi_dbg_level = 16777055u32;
-}
-unsafe {
-acpi_dbg_layer = 511;
-}
-if (unsafe { acpi_gbl_trace_dbg_level }) != 0 {
-unsafe {
-acpi_dbg_level = acpi_gbl_trace_dbg_level;
-}
-}
-if (unsafe { acpi_gbl_trace_dbg_layer }) != 0 {
-unsafe {
-acpi_dbg_layer = acpi_gbl_trace_dbg_layer;
-}
-}
-}
-if enabled != 0 {
-ACPI_TRACE_POINT!(0i32, true, if !obj_desc.is_null() { unsafe { (*obj_desc).method.aml_start } } else { core::ptr::null_mut::<u8>() }, pathname);
-}
-if !pathname.is_null() {
-ACPI_FREE!(pathname);
-}
+extern "C" fn acpi_ex_start_trace_method(
+    method_node: *mut acpi_namespace_node,
+    obj_desc: *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) {
+    let mut pathname: *mut u8 = core::ptr::null_mut::<u8>();
+    let mut enabled: u8 = false as u8;
+    if !::slate_support::opaque_is_null(method_node) {
+        pathname = unsafe { acpi_ns_get_normalized_pathname(method_node, true as u8) };
+    }
+    enabled = acpi_ex_interpreter_trace_enabled(pathname);
+    if enabled != 0
+        && ::slate_support::opaque_is_null(unsafe { acpi_gbl_trace_method_object }) {
+        unsafe {
+            acpi_gbl_trace_method_object = obj_desc;
+            acpi_gbl_original_dbg_level = acpi_dbg_level;
+            acpi_gbl_original_dbg_layer = acpi_dbg_layer;
+            acpi_dbg_level = ACPI_TRACE_LEVEL_ALL as u32;
+            acpi_dbg_layer = ACPI_TRACE_LAYER_ALL as u32;
+        }
+        if (unsafe { acpi_gbl_trace_dbg_level }) != 0 {
+            unsafe {
+                acpi_dbg_level = acpi_gbl_trace_dbg_level;
+            }
+        }
+        if (unsafe { acpi_gbl_trace_dbg_layer }) != 0 {
+            unsafe {
+                acpi_dbg_layer = acpi_gbl_trace_dbg_layer;
+            }
+        }
+    }
+    if enabled != 0 {
+        ACPI_TRACE_POINT!(
+            ACPI_TRACE_AML_METHOD as i32,
+            1i32 == 1i32,
+            if !::slate_support::opaque_is_null(obj_desc) {
+                unsafe { (*obj_desc).method.aml_start }
+            } else {
+                core::ptr::null_mut::<u8>()
+            },
+            pathname
+        );
+    }
+    if !::slate_support::opaque_is_null(pathname) {
+        ACPI_FREE!(pathname);
+    }
 }
 
 // FUNCTION:    acpi_ex_stop_trace_method
@@ -3042,37 +3124,46 @@ ACPI_FREE!(pathname);
 //
 // DESCRIPTION: Stop control method execution trace
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_stop_trace_method(method_node: *mut acpi_namespace_node, obj_desc: *mut acpi_operand_object, walk_state: *mut acpi_walk_state) {
-let mut pathname: *mut u8 = core::ptr::null_mut::<u8>();
-let mut enabled: u8 = 0;
-if !method_node.is_null() {
-pathname = unsafe { acpi_ns_get_normalized_pathname(method_node, true as u8) };
-}
-enabled = acpi_ex_interpreter_trace_enabled(core::ptr::null_mut::<u8>());
-if enabled != 0 {
-ACPI_TRACE_POINT!(0i32, false, if !obj_desc.is_null() { unsafe { (*obj_desc).method.aml_start } } else { core::ptr::null_mut::<u8>() }, pathname);
-}
-// Check whether the tracer should be stopped
-if (unsafe { acpi_gbl_trace_method_object }) == obj_desc {
-// Disable further tracing if type is one-shot
-if (unsafe { acpi_gbl_trace_flags }) & 2 != 0 {
-unsafe {
-acpi_gbl_trace_method_name = core::ptr::null::<u8>();
-}
-}
-unsafe {
-acpi_dbg_level = acpi_gbl_original_dbg_level;
-}
-unsafe {
-acpi_dbg_layer = acpi_gbl_original_dbg_layer;
-}
-unsafe {
-acpi_gbl_trace_method_object = core::ptr::null_mut::<acpi_operand_object>();
-}
-}
-if !pathname.is_null() {
-ACPI_FREE!(pathname);
-}
+extern "C" fn acpi_ex_stop_trace_method(
+    method_node: *mut acpi_namespace_node,
+    obj_desc: *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) {
+    let mut pathname: *mut u8 = core::ptr::null_mut::<u8>();
+    let mut enabled: u8 = 0;
+    if !::slate_support::opaque_is_null(method_node) {
+        pathname = unsafe { acpi_ns_get_normalized_pathname(method_node, true as u8) };
+    }
+    enabled = acpi_ex_interpreter_trace_enabled(core::ptr::null_mut::<u8>());
+    if enabled != 0 {
+        ACPI_TRACE_POINT!(
+            ACPI_TRACE_AML_METHOD as i32,
+            1i32 == 0i32,
+            if !::slate_support::opaque_is_null(obj_desc) {
+                unsafe { (*obj_desc).method.aml_start }
+            } else {
+                core::ptr::null_mut::<u8>()
+            },
+            pathname
+        );
+    }
+    // Check whether the tracer should be stopped
+    if (unsafe { acpi_gbl_trace_method_object }) == obj_desc {
+        // Disable further tracing if type is one-shot
+        if (unsafe { acpi_gbl_trace_flags }) & ACPI_TRACE_ONESHOT != 0 {
+            unsafe {
+                acpi_gbl_trace_method_name = core::ptr::null::<u8>();
+            }
+        }
+        unsafe {
+            acpi_dbg_level = acpi_gbl_original_dbg_level;
+            acpi_dbg_layer = acpi_gbl_original_dbg_layer;
+            acpi_gbl_trace_method_object = core::ptr::null_mut::<acpi_operand_object>();
+        }
+    }
+    if !::slate_support::opaque_is_null(pathname) {
+        ACPI_FREE!(pathname);
+    }
 }
 
 // FUNCTION:    acpi_ex_start_trace_opcode
@@ -3085,10 +3176,21 @@ ACPI_FREE!(pathname);
 //
 // DESCRIPTION: Start opcode execution trace
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_start_trace_opcode(op: *mut acpi_parse_object, walk_state: *mut acpi_walk_state) {
-if acpi_ex_interpreter_trace_enabled(core::ptr::null_mut::<u8>()) != 0 && (unsafe { acpi_gbl_trace_flags }) & 1 != 0 {
-ACPI_TRACE_POINT!(1i32, true, unsafe { (*op).common.aml }, unsafe { (*op).common.aml_op_name.as_mut_ptr() as *mut u8 });
-}
+extern "C" fn acpi_ex_start_trace_opcode(
+    op: *mut acpi_parse_object,
+    walk_state: *mut acpi_walk_state,
+) {
+    if acpi_ex_interpreter_trace_enabled(core::ptr::null_mut::<u8>()) != 0
+        && (unsafe { acpi_gbl_trace_flags }) & ACPI_TRACE_OPCODE != 0 {
+        unsafe {
+            ACPI_TRACE_POINT!(
+                ACPI_TRACE_AML_OPCODE as i32,
+                1i32 == 1i32,
+                (*op).common.aml,
+                (*op).common.aml_op_name.as_mut_ptr()
+            );
+        }
+    }
 }
 
 // FUNCTION:    acpi_ex_stop_trace_opcode
@@ -3101,8 +3203,19 @@ ACPI_TRACE_POINT!(1i32, true, unsafe { (*op).common.aml }, unsafe { (*op).common
 //
 // DESCRIPTION: Stop opcode execution trace
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ex_stop_trace_opcode(op: *mut acpi_parse_object, walk_state: *mut acpi_walk_state) {
-if acpi_ex_interpreter_trace_enabled(core::ptr::null_mut::<u8>()) != 0 && (unsafe { acpi_gbl_trace_flags }) & 1 != 0 {
-ACPI_TRACE_POINT!(1i32, false, unsafe { (*op).common.aml }, unsafe { (*op).common.aml_op_name.as_mut_ptr() as *mut u8 });
-}
+extern "C" fn acpi_ex_stop_trace_opcode(
+    op: *mut acpi_parse_object,
+    walk_state: *mut acpi_walk_state,
+) {
+    if acpi_ex_interpreter_trace_enabled(core::ptr::null_mut::<u8>()) != 0
+        && (unsafe { acpi_gbl_trace_flags }) & ACPI_TRACE_OPCODE != 0 {
+        unsafe {
+            ACPI_TRACE_POINT!(
+                ACPI_TRACE_AML_OPCODE as i32,
+                1i32 == 0i32,
+                (*op).common.aml,
+                (*op).common.aml_op_name.as_mut_ptr()
+            );
+        }
+    }
 }

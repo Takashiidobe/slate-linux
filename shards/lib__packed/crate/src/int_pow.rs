@@ -306,19 +306,27 @@
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.int_pow.int_pow")]
 extern "C" fn int_pow(mut base: u64, mut exp: u32) -> u64 {
-let mut result: u64 = 1;
-while exp != 0 {
-if exp & 1 != 0 {
-result = result.wrapping_mul(base);
-}
-exp >>= 1i32;
-base = base.wrapping_mul(base);
-}
-result
+    let mut result: u64 = 1;
+    while exp != 0 {
+        if exp & 1 != 0 {
+            result = result.wrapping_mul(base);
+        }
+        exp >>= 1i32;
+        base = base.wrapping_mul(base);
+    }
+    result
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_int_pow: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym int_pow, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_int_pow: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym int_pow,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_int_pow_0: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u32) -> u64>, *mut ()>(Some(int_pow)) };
+static mut __UNIQUE_ID_addressable_int_pow_0: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u32) -> u64>, *mut ()>(
+        Some(int_pow),
+    )
+};

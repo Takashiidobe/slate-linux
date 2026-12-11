@@ -1,7 +1,7 @@
 {
   "units": [
     {
-      "file": "scripts/mod/empty.c",
+      "file": "../scripts/mod/empty.c",
       "module": "__slate_unit_empty"
     }
   ],

@@ -1334,44 +1334,22 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! SIPHASH_PERMUTATION {
-($a:expr, $b:expr, $c:expr, $d:expr) => {
-let __v: u64 = $a;
-let __v2: u64 = __v.wrapping_add($b);
-$a = __v2;
-let __v3: u64 = rol64($b, 13u32);
-$b = __v3;
-let __v4: u64 = $b;
-let __v5: u64 = __v4 ^ $a;
-$b = __v5;
-let __v6: u64 = rol64($a, 32u32);
-$a = __v6;
-let __v7: u64 = $c;
-let __v8: u64 = __v7.wrapping_add($d);
-$c = __v8;
-let __v9: u64 = rol64($d, 16u32);
-$d = __v9;
-let __v10: u64 = $d;
-let __v11: u64 = __v10 ^ $c;
-$d = __v11;
-let __v12: u64 = $a;
-let __v13: u64 = __v12.wrapping_add($d);
-$a = __v13;
-let __v14: u64 = rol64($d, 21u32);
-$d = __v14;
-let __v15: u64 = $d;
-let __v16: u64 = __v15 ^ $a;
-$d = __v16;
-let __v17: u64 = $c;
-let __v18: u64 = __v17.wrapping_add($b);
-$c = __v18;
-let __v19: u64 = rol64($b, 17u32);
-$b = __v19;
-let __v20: u64 = $b;
-let __v21: u64 = __v20 ^ $c;
-$b = __v21;
-let __v22: u64 = rol64($c, 32u32);
-$c = __v22;
-};
+    ($a:expr, $b:expr, $c:expr, $d:expr) => {
+        $a = $a.wrapping_add($b);
+        $b = rol64($b, 13u32);
+        $b ^= $a;
+        $a = rol64($a, 32u32);
+        $c = $c.wrapping_add($d);
+        $d = rol64($d, 16u32);
+        $d ^= $c;
+        $a = $a.wrapping_add($d);
+        $d = rol64($d, 21u32);
+        $d ^= $a;
+        $c = $c.wrapping_add($b);
+        $b = rol64($b, 17u32);
+        $b ^= $c;
+        $c = rol64($c, 32u32);
+    };
 }
 
 /// __get_unaligned_t - read an unaligned value from memory.
@@ -1385,23 +1363,29 @@ $c = __v22;
 /// __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
 /// expression rather than type, a pointer is used to avoid warnings about mixing
 /// the use of 0 and NULL. The void* cast silences ubsan warnings.
-macro_rules! __get_unaligned_t__4 {
-($type:ty, $ptr:expr) => {
-{
-let mut __v: $type;
-core::ptr::null_mut::<u64>();
-let mut __v3: $type = 0;
-unsafe { __builtin_memcpy(core::ptr::addr_of_mut!(__v3) as *mut (), (($ptr) as *mut ()) as *const (), core::mem::size_of::<$type>() as u64) };
-__v = __v3;
-__v
-}
-};
+macro_rules! __get_unaligned_t__2 {
+    ($type:ty, $ptr:expr) => {
+        {
+            let mut __v: $type;
+            let __get_unaligned_ctrl_type: Option<&u64> = None;
+            let mut __get_unaligned_val: $type = 0u64;
+            unsafe {
+                core::ptr::copy_nonoverlapping(
+                    (($ptr) as *mut ()) as *const u8,
+                    core::ptr::addr_of_mut!(__get_unaligned_val) as *mut u8,
+                    (core::mem::size_of::<$type>() as u64) as usize,
+                )
+            };
+            __v = __get_unaligned_val;
+            __v
+        }
+    };
 }
 
 macro_rules! bytemask_from_count {
-($cnt:expr) => {
-!(18446744073709551615u64 << (($cnt) as i32).wrapping_mul(8))
-};
+    ($cnt:expr) => {
+        !(!0u64 << (($cnt) as i32).wrapping_mul(8))
+    };
 }
 
 unsafe extern "C" {
@@ -1413,122 +1397,134 @@ unsafe extern "C" {
 // counterparts.
 // Check that the bitops prototypes are sane
 fn rol64(word: u64, shift: u32) -> u64 {
-word << (shift & 63) | word >> (shift.wrapping_neg() & 63)
+    word << (shift & 63) | word >> (shift.wrapping_neg() & 63)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_siphash_h_21 {
+struct __SlateRecord_siphash_h_19 {
     key: [u64; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_siphash_h_95 {
+struct __SlateRecord_siphash_h_93 {
     key: [u64; 2],
 }
-
 
 fn get_unaligned_le64(p: *const ()) -> u64 {
-__get_unaligned_t__4!(u64, p)
+    (__get_unaligned_t__2!(u64, p) as u64) as u64
 }
 
-fn load_unaligned_zeropad(mut addr: *const ()) -> u64 {
-let mut ret: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("1:\tmov ({1:r}), {0:r}\n2:\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long (2b) - .\n .long 20 \n .popsection\n", lateout(reg) __t0, in(reg) addr as *mut u64, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-ret
+fn load_unaligned_zeropad(addr: *const ()) -> u64 {
+    let mut ret: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "1:\tmov ({1:r}), {0:r}\n2:\n .pushsection __ex_table, \"aM\", @progbits, 12\n .balign 4\n .long (1b) - .\n .long (2b) - .\n .long 20 \n .popsection\n",
+            lateout(reg) ret,
+            in(reg) addr as *mut u64,
+            options(nostack, att_syntax),
+        );
+    }
+    ret
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.__siphash_unaligned")]
-extern "C" fn __siphash_unaligned(mut data: *const (), len: u64, key: *const __SlateRecord_siphash_h_21) -> u64 {
-let end: *const u8 = ((unsafe { (((data as *const u8).wrapping_offset(len as isize) as *const ()) as *const u8).wrapping_offset(-((len % (core::mem::size_of::<u64>() as u64)) as isize)) }) as *const ()) as *const u8;
-let left: u8 = (len & (core::mem::size_of::<u64>() as u64).wrapping_sub(1)) as u8;
-let mut m: u64 = 0;
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let mut b: u64 = (len as u64) << 56i32;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-while data != (end as *const ()) {
-m = get_unaligned_le64(data);
-v3 ^= m;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= m;
-data = (unsafe { (data as *const u8).wrapping_offset(core::mem::size_of::<u64>() as isize) }) as *const ();
-}
-if left != 0 {
-let __v59: u64 = load_unaligned_zeropad(data) & bytemask_from_count!(left);
-b |= __v59;
-}
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^ v1 ^ (v2 ^ v3)
+extern "C" fn __siphash_unaligned(
+    mut data: *const (),
+    len: u64,
+    key: *const __SlateRecord_siphash_h_19,
+) -> u64 {
+    let end: *const u8 = unsafe {
+        ((((data as *const u8).wrapping_offset(len as isize) as *const ()) as *const u8)
+            .wrapping_offset(-((len % (core::mem::size_of::<u64>() as u64)) as isize))
+            as *const ()) as *const u8
+    };
+    let left: u8 = (len & (core::mem::size_of::<u64>() as u64).wrapping_sub(1)) as u8;
+    let mut m: u64 = 0;
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let mut b: u64 = (len as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    while data != (end as *const ()) {
+        m = get_unaligned_le64(data);
+        v3 ^= m;
+        SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+        SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+        v0 ^= m;
+        data = unsafe {
+            (data as *const u8)
+                .wrapping_offset((core::mem::size_of::<u64>() as u64) as isize)
+                as *const ()
+        };
+    }
+    if left != 0 {
+        b |= ((load_unaligned_zeropad(data) & bytemask_from_count!(left)) as u64) as u64;
+    }
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^ v1 ^ (v2 ^ v3)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___siphash_unaligned_194: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, *const __SlateRecord_siphash_h_21) -> u64>, *mut ()>(Some(__siphash_unaligned)) };
+static mut __UNIQUE_ID_addressable___siphash_unaligned_194: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, *const __SlateRecord_siphash_h_19) -> u64>, *mut ()>(
+        Some(__siphash_unaligned),
+    )
+};
 
 /// siphash_1u64 - compute 64-bit siphash PRF value of a u64
 /// @first: first u64
 /// @key: the siphash key
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.siphash_1u64")]
-extern "C" fn siphash_1u64(first: u64, key: *const __SlateRecord_siphash_h_21) -> u64 {
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let b: u64 = 576460752303423488u64;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-v3 ^= first;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= first;
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^ v1 ^ (v2 ^ v3)
+extern "C" fn siphash_1u64(first: u64, key: *const __SlateRecord_siphash_h_19) -> u64 {
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let b: u64 = (8i32 as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v3 ^= first;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= first;
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^ v1 ^ (v2 ^ v3)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_siphash_1u64_195: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, *const __SlateRecord_siphash_h_21) -> u64>, *mut ()>(Some(siphash_1u64)) };
+static mut __UNIQUE_ID_addressable_siphash_1u64_195: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, *const __SlateRecord_siphash_h_19) -> u64>, *mut ()>(
+        Some(siphash_1u64),
+    )
+};
 
 /// siphash_2u64 - compute 64-bit siphash PRF value of 2 u64
 /// @first: first u64
@@ -1536,43 +1532,47 @@ static mut __UNIQUE_ID_addressable_siphash_1u64_195: *mut () = unsafe { core::me
 /// @key: the siphash key
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.siphash_2u64")]
-extern "C" fn siphash_2u64(first: u64, second: u64, key: *const __SlateRecord_siphash_h_21) -> u64 {
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let b: u64 = 1152921504606846976u64;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-v3 ^= first;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= first;
-v3 ^= second;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= second;
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^ v1 ^ (v2 ^ v3)
+extern "C" fn siphash_2u64(
+    first: u64,
+    second: u64,
+    key: *const __SlateRecord_siphash_h_19,
+) -> u64 {
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let b: u64 = (16i32 as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v3 ^= first;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= first;
+    v3 ^= second;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= second;
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^ v1 ^ (v2 ^ v3)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_siphash_2u64_196: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64, *const __SlateRecord_siphash_h_21) -> u64>, *mut ()>(Some(siphash_2u64)) };
+static mut __UNIQUE_ID_addressable_siphash_2u64_196: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64, *const __SlateRecord_siphash_h_19) -> u64>, *mut ()>(
+        Some(siphash_2u64),
+    )
+};
 
 /// siphash_3u64 - compute 64-bit siphash PRF value of 3 u64
 /// @first: first u64
@@ -1581,47 +1581,52 @@ static mut __UNIQUE_ID_addressable_siphash_2u64_196: *mut () = unsafe { core::me
 /// @key: the siphash key
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.siphash_3u64")]
-extern "C" fn siphash_3u64(first: u64, second: u64, third: u64, key: *const __SlateRecord_siphash_h_21) -> u64 {
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let b: u64 = 1729382256910270464u64;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-v3 ^= first;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= first;
-v3 ^= second;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= second;
-v3 ^= third;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= third;
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^ v1 ^ (v2 ^ v3)
+extern "C" fn siphash_3u64(
+    first: u64,
+    second: u64,
+    third: u64,
+    key: *const __SlateRecord_siphash_h_19,
+) -> u64 {
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let b: u64 = (24i32 as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v3 ^= first;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= first;
+    v3 ^= second;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= second;
+    v3 ^= third;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= third;
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^ v1 ^ (v2 ^ v3)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_siphash_3u64_197: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64, u64, *const __SlateRecord_siphash_h_21) -> u64>, *mut ()>(Some(siphash_3u64)) };
+static mut __UNIQUE_ID_addressable_siphash_3u64_197: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64, u64, *const __SlateRecord_siphash_h_19) -> u64>, *mut ()>(
+        Some(siphash_3u64),
+    )
+};
 
 /// siphash_4u64 - compute 64-bit siphash PRF value of 4 u64
 /// @first: first u64
@@ -1631,204 +1636,241 @@ static mut __UNIQUE_ID_addressable_siphash_3u64_197: *mut () = unsafe { core::me
 /// @key: the siphash key
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.siphash_4u64")]
-extern "C" fn siphash_4u64(first: u64, second: u64, third: u64, forth: u64, key: *const __SlateRecord_siphash_h_21) -> u64 {
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let b: u64 = 2305843009213693952u64;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-v3 ^= first;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= first;
-v3 ^= second;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= second;
-v3 ^= third;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= third;
-v3 ^= forth;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= forth;
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^ v1 ^ (v2 ^ v3)
+extern "C" fn siphash_4u64(
+    first: u64,
+    second: u64,
+    third: u64,
+    forth: u64,
+    key: *const __SlateRecord_siphash_h_19,
+) -> u64 {
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let b: u64 = (32i32 as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v3 ^= first;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= first;
+    v3 ^= second;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= second;
+    v3 ^= third;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= third;
+    v3 ^= forth;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= forth;
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^ v1 ^ (v2 ^ v3)
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___siphash_unaligned: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_1u64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_2u64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_3u64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_4u64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_1u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_3u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___hsiphash_unaligned: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hsiphash_1u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hsiphash_2u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hsiphash_3u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hsiphash_4u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous", sym __siphash_unaligned, sym siphash_1u64, sym siphash_2u64, sym siphash_3u64, sym siphash_4u64, sym siphash_1u32, sym siphash_3u32, sym __hsiphash_unaligned, sym hsiphash_1u32, sym hsiphash_2u32, sym hsiphash_3u32, sym hsiphash_4u32, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol___siphash_unaligned: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_1u64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_2u64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_3u64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_4u64: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_1u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_siphash_3u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___hsiphash_unaligned: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {7} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hsiphash_1u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {8} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hsiphash_2u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {9} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hsiphash_3u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {10} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_hsiphash_4u32: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {11} ; .previous",
+    sym __siphash_unaligned,
+    sym siphash_1u64,
+    sym siphash_2u64,
+    sym siphash_3u64,
+    sym siphash_4u64,
+    sym siphash_1u32,
+    sym siphash_3u32,
+    sym __hsiphash_unaligned,
+    sym hsiphash_1u32,
+    sym hsiphash_2u32,
+    sym hsiphash_3u32,
+    sym hsiphash_4u32,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_siphash_4u64_198: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64, u64, u64, *const __SlateRecord_siphash_h_21) -> u64>, *mut ()>(Some(siphash_4u64)) };
+static mut __UNIQUE_ID_addressable_siphash_4u64_198: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64, u64, u64, *const __SlateRecord_siphash_h_19) -> u64>, *mut ()>(
+        Some(siphash_4u64),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.siphash_1u32")]
-extern "C" fn siphash_1u32(first: u32, key: *const __SlateRecord_siphash_h_21) -> u64 {
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let mut b: u64 = 288230376151711744u64;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-b |= first as u64;
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^ v1 ^ (v2 ^ v3)
+extern "C" fn siphash_1u32(first: u32, key: *const __SlateRecord_siphash_h_19) -> u64 {
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let mut b: u64 = (4i32 as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    b |= first as u64;
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^ v1 ^ (v2 ^ v3)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_siphash_1u32_199: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, *const __SlateRecord_siphash_h_21) -> u64>, *mut ()>(Some(siphash_1u32)) };
+static mut __UNIQUE_ID_addressable_siphash_1u32_199: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, *const __SlateRecord_siphash_h_19) -> u64>, *mut ()>(
+        Some(siphash_1u32),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.siphash_3u32")]
-extern "C" fn siphash_3u32(first: u32, second: u32, third: u32, key: *const __SlateRecord_siphash_h_21) -> u64 {
-let combined: u64 = (second as u64) << 32i32 | (first as u64);
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let mut b: u64 = 864691128455135232u64;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-v3 ^= combined;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= combined;
-b |= third as u64;
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^ v1 ^ (v2 ^ v3)
+extern "C" fn siphash_3u32(
+    first: u32,
+    second: u32,
+    third: u32,
+    key: *const __SlateRecord_siphash_h_19,
+) -> u64 {
+    let combined: u64 = (second as u64) << 32i32 | (first as u64);
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let mut b: u64 = (12i32 as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v3 ^= combined;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= combined;
+    b |= third as u64;
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^ v1 ^ (v2 ^ v3)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_siphash_3u32_200: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, *const __SlateRecord_siphash_h_21) -> u64>, *mut ()>(Some(siphash_3u32)) };
+static mut __UNIQUE_ID_addressable_siphash_3u32_200: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, *const __SlateRecord_siphash_h_19) -> u64>, *mut ()>(
+        Some(siphash_3u32),
+    )
+};
 
 // Note that on 64-bit, we make HalfSipHash1-3 actually be SipHash1-3, for
 // performance reasons. On 32-bit, below, we actually implement HalfSipHash1-3.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.__hsiphash_unaligned")]
-extern "C" fn __hsiphash_unaligned(mut data: *const (), len: u64, key: *const __SlateRecord_siphash_h_95) -> u32 {
-let end: *const u8 = ((unsafe { (((data as *const u8).wrapping_offset(len as isize) as *const ()) as *const u8).wrapping_offset(-((len % (core::mem::size_of::<u64>() as u64)) as isize)) }) as *const ()) as *const u8;
-let left: u8 = (len & (core::mem::size_of::<u64>() as u64).wrapping_sub(1)) as u8;
-let mut m: u64 = 0;
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let mut b: u64 = (len as u64) << 56i32;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-while data != (end as *const ()) {
-m = get_unaligned_le64(data);
-v3 ^= m;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= m;
-data = (unsafe { (data as *const u8).wrapping_offset(core::mem::size_of::<u64>() as isize) }) as *const ();
-}
-if left != 0 {
-let __v37: u64 = load_unaligned_zeropad(data) & bytemask_from_count!(left);
-b |= __v37;
-}
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-(v0 ^ v1 ^ (v2 ^ v3)) as u32
+extern "C" fn __hsiphash_unaligned(
+    mut data: *const (),
+    len: u64,
+    key: *const __SlateRecord_siphash_h_93,
+) -> u32 {
+    let end: *const u8 = unsafe {
+        ((((data as *const u8).wrapping_offset(len as isize) as *const ()) as *const u8)
+            .wrapping_offset(-((len % (core::mem::size_of::<u64>() as u64)) as isize))
+            as *const ()) as *const u8
+    };
+    let left: u8 = (len & (core::mem::size_of::<u64>() as u64).wrapping_sub(1)) as u8;
+    let mut m: u64 = 0;
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let mut b: u64 = (len as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    while data != (end as *const ()) {
+        m = get_unaligned_le64(data);
+        v3 ^= m;
+        SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+        v0 ^= m;
+        data = unsafe {
+            (data as *const u8)
+                .wrapping_offset((core::mem::size_of::<u64>() as u64) as isize)
+                as *const ()
+        };
+    }
+    if left != 0 {
+        b |= ((load_unaligned_zeropad(data) & bytemask_from_count!(left)) as u64) as u64;
+    }
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    (v0 ^ v1 ^ (v2 ^ v3)) as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___hsiphash_unaligned_201: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, *const __SlateRecord_siphash_h_95) -> u32>, *mut ()>(Some(__hsiphash_unaligned)) };
+static mut __UNIQUE_ID_addressable___hsiphash_unaligned_201: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*const (), u64, *const __SlateRecord_siphash_h_93) -> u32>, *mut ()>(
+        Some(__hsiphash_unaligned),
+    )
+};
 
 /// hsiphash_1u32 - compute 64-bit hsiphash PRF value of a u32
 /// @first: first u32
 /// @key: the hsiphash key
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.hsiphash_1u32")]
-extern "C" fn hsiphash_1u32(first: u32, key: *const __SlateRecord_siphash_h_95) -> u32 {
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let mut b: u64 = 288230376151711744u64;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-b |= first as u64;
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-(v0 ^ v1 ^ (v2 ^ v3)) as u32
+extern "C" fn hsiphash_1u32(first: u32, key: *const __SlateRecord_siphash_h_93) -> u32 {
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let mut b: u64 = (4i32 as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    b |= first as u64;
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    (v0 ^ v1 ^ (v2 ^ v3)) as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hsiphash_1u32_202: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, *const __SlateRecord_siphash_h_95) -> u32>, *mut ()>(Some(hsiphash_1u32)) };
+static mut __UNIQUE_ID_addressable_hsiphash_1u32_202: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, *const __SlateRecord_siphash_h_93) -> u32>, *mut ()>(
+        Some(hsiphash_1u32),
+    )
+};
 
 /// hsiphash_2u32 - compute 32-bit hsiphash PRF value of 2 u32
 /// @first: first u32
@@ -1836,37 +1878,41 @@ static mut __UNIQUE_ID_addressable_hsiphash_1u32_202: *mut () = unsafe { core::m
 /// @key: the hsiphash key
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.hsiphash_2u32")]
-extern "C" fn hsiphash_2u32(first: u32, second: u32, key: *const __SlateRecord_siphash_h_95) -> u32 {
-let combined: u64 = (second as u64) << 32i32 | (first as u64);
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let b: u64 = 576460752303423488u64;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-v3 ^= combined;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= combined;
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-(v0 ^ v1 ^ (v2 ^ v3)) as u32
+extern "C" fn hsiphash_2u32(
+    first: u32,
+    second: u32,
+    key: *const __SlateRecord_siphash_h_93,
+) -> u32 {
+    let combined: u64 = (second as u64) << 32i32 | (first as u64);
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let b: u64 = (8i32 as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v3 ^= combined;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= combined;
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    (v0 ^ v1 ^ (v2 ^ v3)) as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hsiphash_2u32_203: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, *const __SlateRecord_siphash_h_95) -> u32>, *mut ()>(Some(hsiphash_2u32)) };
+static mut __UNIQUE_ID_addressable_hsiphash_2u32_203: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, *const __SlateRecord_siphash_h_93) -> u32>, *mut ()>(
+        Some(hsiphash_2u32),
+    )
+};
 
 /// hsiphash_3u32 - compute 32-bit hsiphash PRF value of 3 u32
 /// @first: first u32
@@ -1875,38 +1921,43 @@ static mut __UNIQUE_ID_addressable_hsiphash_2u32_203: *mut () = unsafe { core::m
 /// @key: the hsiphash key
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.hsiphash_3u32")]
-extern "C" fn hsiphash_3u32(first: u32, second: u32, third: u32, key: *const __SlateRecord_siphash_h_95) -> u32 {
-let combined: u64 = (second as u64) << 32i32 | (first as u64);
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let mut b: u64 = 864691128455135232u64;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-v3 ^= combined;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= combined;
-b |= third as u64;
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-(v0 ^ v1 ^ (v2 ^ v3)) as u32
+extern "C" fn hsiphash_3u32(
+    first: u32,
+    second: u32,
+    third: u32,
+    key: *const __SlateRecord_siphash_h_93,
+) -> u32 {
+    let combined: u64 = (second as u64) << 32i32 | (first as u64);
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let mut b: u64 = (12i32 as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v3 ^= combined;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= combined;
+    b |= third as u64;
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    (v0 ^ v1 ^ (v2 ^ v3)) as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hsiphash_3u32_204: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, *const __SlateRecord_siphash_h_95) -> u32>, *mut ()>(Some(hsiphash_3u32)) };
+static mut __UNIQUE_ID_addressable_hsiphash_3u32_204: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, *const __SlateRecord_siphash_h_93) -> u32>, *mut ()>(
+        Some(hsiphash_3u32),
+    )
+};
 
 /// hsiphash_4u32 - compute 32-bit hsiphash PRF value of 4 u32
 /// @first: first u32
@@ -1916,38 +1967,44 @@ static mut __UNIQUE_ID_addressable_hsiphash_3u32_204: *mut () = unsafe { core::m
 /// @key: the hsiphash key
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.siphash.hsiphash_4u32")]
-extern "C" fn hsiphash_4u32(first: u32, second: u32, third: u32, forth: u32, key: *const __SlateRecord_siphash_h_95) -> u32 {
-let mut combined: u64 = (second as u64) << 32i32 | (first as u64);
-let mut v0: u64 = 8317987319222330741;
-let mut v1: u64 = 7237128888997146477;
-let mut v2: u64 = 7816392313619706465;
-let mut v3: u64 = 8387220255154660723;
-let b: u64 = 1152921504606846976u64;
-let __v0: u64 = v3;
-v3 = __v0 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v2: u64 = v2;
-v2 = __v2 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-let __v4: u64 = v1;
-v1 = __v4 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(1 as isize) };
-let __v6: u64 = v0;
-v0 = __v6 ^ unsafe { *((*key).key.as_ptr() as *const u64).wrapping_offset(0 as isize) };
-v3 ^= combined;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= combined;
-combined = (forth as u64) << 32i32 | (third as u64);
-v3 ^= combined;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= combined;
-v3 ^= b;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-v0 ^= b;
-v2 ^= 255;
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-SIPHASH_PERMUTATION!(v0, v1, v2, v3);
-(v0 ^ v1 ^ (v2 ^ v3)) as u32
+extern "C" fn hsiphash_4u32(
+    first: u32,
+    second: u32,
+    third: u32,
+    forth: u32,
+    key: *const __SlateRecord_siphash_h_93,
+) -> u32 {
+    let mut combined: u64 = (second as u64) << 32i32 | (first as u64);
+    let mut v0: u64 = 0x736f6d6570736575;
+    let mut v1: u64 = 0x646f72616e646f6d;
+    let mut v2: u64 = 0x6c7967656e657261;
+    let mut v3: u64 = 0x7465646279746573;
+    let b: u64 = (16i32 as u64) << 56i32;
+    v3 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v2 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v1 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(1 as isize) };
+    v0 ^= unsafe { *(*key).key.as_ptr().wrapping_offset(0 as isize) };
+    v3 ^= combined;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= combined;
+    combined = (forth as u64) << 32i32 | (third as u64);
+    v3 ^= combined;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= combined;
+    v3 ^= b;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    v0 ^= b;
+    v2 ^= 0xff;
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    SIPHASH_PERMUTATION!(v0, v1, v2, v3);
+    (v0 ^ v1 ^ (v2 ^ v3)) as u32
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_hsiphash_4u32_205: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, u32, *const __SlateRecord_siphash_h_95) -> u32>, *mut ()>(Some(hsiphash_4u32)) };
+static mut __UNIQUE_ID_addressable_hsiphash_4u32_205: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, u32, u32, u32, *const __SlateRecord_siphash_h_93) -> u32>, *mut ()>(
+        Some(hsiphash_4u32),
+    )
+};

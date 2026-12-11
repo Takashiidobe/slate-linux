@@ -471,10 +471,6 @@
 //! kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
 //! kmalloc and friends return pointers aligned to both ARCH_KMALLOC_MINALIGN
 //! and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
-//! Data type ranges
-//! Note: These macros are designed to be compiler independent as well as
-//! working around problems that some 32-bit compilers have with 64-bit
-//! constants.
 //! For values, see Producer/Consumer above
 //! The module name is used primarily for error and debug messages.
 //! The __FILE__ macro is not very useful for this, because it
@@ -1758,7 +1754,6 @@
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
 // Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
-// 0xFF
 // Value returned by acpi_os_get_thread_id. There is no standard "thread_id"
 // across operating systems or even the various UNIX systems. Since ACPICA
 // only needs the thread ID as a unique thread identifier, we use a u64
@@ -1813,114 +1808,155 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_ADD_PTR__3 {
-($t:ty, $a:expr, $b:expr) => {
-ACPI_CAST_PTR!($t, ACPI_CAST_PTR!(u8, $a).wrapping_offset((($b) as u64) as isize))
-};
+    ($t:ty, $a:expr, $b:expr) => {
+        ACPI_CAST_PTR!(
+            $t,
+            ACPI_CAST_PTR!(u8, $a).wrapping_offset((($b) as u64) as isize)
+        )
+    };
 }
 
 macro_rules! ACPI_ADD_PTR__2 {
-($t:ty, $a:expr, $b:expr) => {
-ACPI_CAST_PTR!($t, ACPI_CAST_PTR!($t, $a).wrapping_offset((($b) as u64) as isize))
-};
+    ($t:ty, $a:expr, $b:expr) => {
+        ACPI_CAST_PTR!(
+            $t,
+            ACPI_CAST_PTR!($t, $a).wrapping_offset((($b) as u64) as isize)
+        )
+    };
 }
 
+const ACPI_ADR_SPACE_SYSTEM_IO: u8 = 1i32 as u8;
+
 macro_rules! ACPI_BIOS_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_bios_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_bios_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_BIOS_WARNING {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_bios_warning($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_bios_warning(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_DIV_16 {
-($a:expr) => {
-_ACPI_DIV__2!($a, 4i32)
-};
+    ($a:expr) => {
+        _ACPI_DIV__2!($a, 4i32)
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
+
+const ACPI_FADT_GPE_REGISTER: i32 = 4i32;
+
+const ACPI_FADT_HW_REDUCED: i32 = 1i32 << 20i32;
 
 macro_rules! ACPI_FADT_OFFSET {
-() => {
-ACPI_OFFSET!(acpi_table_fadt) as u16
-};
+    () => {
+        ACPI_OFFSET!(acpi_table_fadt) as u16
+    };
 }
 
+const ACPI_FADT_REQUIRED: i32 = 1i32;
+
+const ACPI_FADT_SEPARATE_LENGTH: i32 = 2i32;
+
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_HIDWORD {
-($integer64:expr) => {
-((($integer64) as u64) >> 32i32) as u32
-};
+    ($integer64:expr) => {
+        ((($integer64) as u64) >> 32i32) as u32
+    };
 }
 
-macro_rules! ACPI_LODWORD {
-($integer64:expr) => {
-(($integer64) as u64) as u32
-};
+macro_rules! ACPI_LODWORD__2 {
+    ($integer64:expr) => {
+        ($integer64) as u32
+    };
 }
 
 macro_rules! ACPI_MIN__2 {
-($a:expr, $b:expr) => {
-if (($a) as u64) < $b { ($a) as u64 } else { $b }
-};
+    ($a:expr, $b:expr) => {
+        if (($a) as u64) < $b { ($a) as u64 } else { $b }
+    };
 }
 
 macro_rules! ACPI_MOVE_64_TO_64 {
-($d:expr, $s:expr) => {
-unsafe {
-*((($d) as *mut ()) as *mut u64) = *((($s) as *mut ()) as *mut u64);
-}
-};
+    ($d:expr, $s:expr) => {
+        unsafe {
+            *((($d) as *mut ()) as *mut u64) = *((($s) as *mut ()) as *mut u64);
+        }
+    };
 }
 
 macro_rules! ACPI_MUL_8 {
-($a:expr) => {
-_ACPI_MUL!($a, 3i32)
-};
+    ($a:expr) => {
+        _ACPI_MUL!($a, 3i32)
+    };
 }
 
 macro_rules! ACPI_OFFSET {
-($d:ty) => {
-offsetof!($d)
-};
+    ($d:ty) => {
+        offsetof!($d)
+    };
 }
+
+const ACPI_TABLE_ORIGIN_INTERNAL_PHYSICAL: i32 = 1i32;
+
+const ACPI_UINT8_MAX: u8 = !((0i32 as u8) as i32) as u8;
 
 /// Fast power-of-two math macros for non-optimized compilers
 macro_rules! _ACPI_DIV__2 {
-($value:expr, $power_of2:expr) => {
-((($value) as i32) >> $power_of2) as u32
-};
+    ($value:expr, $power_of2:expr) => {
+        ((($value) as i32) >> $power_of2) as u32
+    };
 }
 
 macro_rules! _ACPI_MUL {
-($value:expr, $power_of2:expr) => {
-((($value) as i32) << $power_of2) as u32
-};
+    ($value:expr, $power_of2:expr) => {
+        ((($value) as i32) << $power_of2) as u32
+    };
 }
 
 macro_rules! offsetof {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, minor_revision) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, minor_revision) as u64
+    };
 }
 
 unsafe extern "C" {
@@ -1943,8 +1979,18 @@ unsafe extern "C" {
     fn acpi_bios_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_bios_warning(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_ut_verify_checksum(arg0: *mut acpi_table_header, arg1: u32) -> u32;
-    fn acpi_tb_install_standard_table(arg0: u64, arg1: u8, arg2: *mut acpi_table_header, arg3: u8, arg4: u8, arg5: *mut u32) -> u32;
-    fn acpi_tb_get_table(arg0: *mut acpi_table_desc, arg1: *mut *mut acpi_table_header) -> u32;
+    fn acpi_tb_install_standard_table(
+        arg0: u64,
+        arg1: u8,
+        arg2: *mut acpi_table_header,
+        arg3: u8,
+        arg4: u8,
+        arg5: *mut u32,
+    ) -> u32;
+    fn acpi_tb_get_table(
+        arg0: *mut acpi_table_desc,
+        arg1: *mut *mut acpi_table_header,
+    ) -> u32;
     fn acpi_tb_put_table(arg0: *mut acpi_table_desc);
 }
 
@@ -1962,7 +2008,6 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_generic_address {
@@ -1972,7 +2017,6 @@ struct acpi_generic_address {
     access_width: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2035,15 +2079,12 @@ struct acpi_table_fadt {
     hypervisor_id: u64,
 }
 
-
-// 20: [V5] ACPI hardware is not implemented (ACPI 5.0)
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2057,8 +2098,6 @@ struct acpi_table_desc {
     validation_count: u16,
 }
 
-
-// Physical address, internally mapped
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_table_list {
@@ -2067,7 +2106,6 @@ struct acpi_table_list {
     max_table_count: u32,
     flags: u8,
 }
-
 
 // To differentiate various internal objs
 // Parent op
@@ -2091,7 +2129,7 @@ struct acpi_table_list {
 // comments that at the end of a block but before ) or }
 // Filename associated with this node. Used for ASL/ASL+ converter
 // Parent filename associated with this node. Used for ASL/ASL+ converter
-static _acpi_module_name: [u8; 7] = [116, 98, 102, 97, 100, 116, 0];
+static _acpi_module_name: [u8; 7] = *b"tbfadt\0";
 
 // Table for conversion of FADT to common internal format and FADT validation
 #[repr(C)]
@@ -2105,17 +2143,84 @@ struct acpi_fadt_info {
     flags: u8,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 /// Enable + Status register
 /// Enable + Status register
 /// ACPI 5.0A: Timer is optional
-static mut fadt_info_table: __SlateAlign16<[acpi_fadt_info; 8]> = __SlateAlign16([acpi_fadt_info { name: (b"Pm1aEventBlock\0".as_ptr() as *mut u8) as *const u8, address64: (core::mem::offset_of!(acpi_table_fadt, xpm1a_event_block) as u64) as u16, address32: (core::mem::offset_of!(acpi_table_fadt, pm1a_event_block) as u64) as u16, length: (core::mem::offset_of!(acpi_table_fadt, pm1_event_length) as u64) as u16, default_length: 32u8, flags: 1u8 }, acpi_fadt_info { name: (b"Pm1bEventBlock\0".as_ptr() as *mut u8) as *const u8, address64: (core::mem::offset_of!(acpi_table_fadt, xpm1b_event_block) as u64) as u16, address32: (core::mem::offset_of!(acpi_table_fadt, pm1b_event_block) as u64) as u16, length: (core::mem::offset_of!(acpi_table_fadt, pm1_event_length) as u64) as u16, default_length: 32u8, flags: 0u8 }, acpi_fadt_info { name: (b"Pm1aControlBlock\0".as_ptr() as *mut u8) as *const u8, address64: (core::mem::offset_of!(acpi_table_fadt, xpm1a_control_block) as u64) as u16, address32: (core::mem::offset_of!(acpi_table_fadt, pm1a_control_block) as u64) as u16, length: (core::mem::offset_of!(acpi_table_fadt, pm1_control_length) as u64) as u16, default_length: 16u8, flags: 1u8 }, acpi_fadt_info { name: (b"Pm1bControlBlock\0".as_ptr() as *mut u8) as *const u8, address64: (core::mem::offset_of!(acpi_table_fadt, xpm1b_control_block) as u64) as u16, address32: (core::mem::offset_of!(acpi_table_fadt, pm1b_control_block) as u64) as u16, length: (core::mem::offset_of!(acpi_table_fadt, pm1_control_length) as u64) as u16, default_length: 16u8, flags: 0u8 }, acpi_fadt_info { name: (b"Pm2ControlBlock\0".as_ptr() as *mut u8) as *const u8, address64: (core::mem::offset_of!(acpi_table_fadt, xpm2_control_block) as u64) as u16, address32: (core::mem::offset_of!(acpi_table_fadt, pm2_control_block) as u64) as u16, length: (core::mem::offset_of!(acpi_table_fadt, pm2_control_length) as u64) as u16, default_length: 8u8, flags: 2u8 }, acpi_fadt_info { name: (b"PmTimerBlock\0".as_ptr() as *mut u8) as *const u8, address64: (core::mem::offset_of!(acpi_table_fadt, xpm_timer_block) as u64) as u16, address32: (core::mem::offset_of!(acpi_table_fadt, pm_timer_block) as u64) as u16, length: (core::mem::offset_of!(acpi_table_fadt, pm_timer_length) as u64) as u16, default_length: 32u8, flags: 2u8 }, acpi_fadt_info { name: (b"Gpe0Block\0".as_ptr() as *mut u8) as *const u8, address64: (core::mem::offset_of!(acpi_table_fadt, xgpe0_block) as u64) as u16, address32: (core::mem::offset_of!(acpi_table_fadt, gpe0_block) as u64) as u16, length: (core::mem::offset_of!(acpi_table_fadt, gpe0_block_length) as u64) as u16, default_length: 0u8, flags: 6u8 }, acpi_fadt_info { name: (b"Gpe1Block\0".as_ptr() as *mut u8) as *const u8, address64: (core::mem::offset_of!(acpi_table_fadt, xgpe1_block) as u64) as u16, address32: (core::mem::offset_of!(acpi_table_fadt, gpe1_block) as u64) as u16, length: (core::mem::offset_of!(acpi_table_fadt, gpe1_block_length) as u64) as u16, default_length: 0u8, flags: 6u8 }]);
+static mut fadt_info_table: __SlateAlign16<[acpi_fadt_info; 8]> = __SlateAlign16(
+    [
+        acpi_fadt_info {
+            name: c"Pm1aEventBlock".as_ptr() as *const u8,
+            address64: core::mem::offset_of!(acpi_table_fadt, xpm1a_event_block) as u16,
+            address32: core::mem::offset_of!(acpi_table_fadt, pm1a_event_block) as u16,
+            length: core::mem::offset_of!(acpi_table_fadt, pm1_event_length) as u16,
+            default_length: 16i32.wrapping_mul(2i32) as u8,
+            flags: 1u8,
+        },
+        acpi_fadt_info {
+            name: c"Pm1bEventBlock".as_ptr() as *const u8,
+            address64: core::mem::offset_of!(acpi_table_fadt, xpm1b_event_block) as u16,
+            address32: core::mem::offset_of!(acpi_table_fadt, pm1b_event_block) as u16,
+            length: core::mem::offset_of!(acpi_table_fadt, pm1_event_length) as u16,
+            default_length: 16i32.wrapping_mul(2i32) as u8,
+            flags: 0u8,
+        },
+        acpi_fadt_info {
+            name: c"Pm1aControlBlock".as_ptr() as *const u8,
+            address64: core::mem::offset_of!(acpi_table_fadt, xpm1a_control_block)
+                as u16,
+            address32: core::mem::offset_of!(acpi_table_fadt, pm1a_control_block) as u16,
+            length: core::mem::offset_of!(acpi_table_fadt, pm1_control_length) as u16,
+            default_length: 16u8,
+            flags: 1u8,
+        },
+        acpi_fadt_info {
+            name: c"Pm1bControlBlock".as_ptr() as *const u8,
+            address64: core::mem::offset_of!(acpi_table_fadt, xpm1b_control_block)
+                as u16,
+            address32: core::mem::offset_of!(acpi_table_fadt, pm1b_control_block) as u16,
+            length: core::mem::offset_of!(acpi_table_fadt, pm1_control_length) as u16,
+            default_length: 16u8,
+            flags: 0u8,
+        },
+        acpi_fadt_info {
+            name: c"Pm2ControlBlock".as_ptr() as *const u8,
+            address64: core::mem::offset_of!(acpi_table_fadt, xpm2_control_block) as u16,
+            address32: core::mem::offset_of!(acpi_table_fadt, pm2_control_block) as u16,
+            length: core::mem::offset_of!(acpi_table_fadt, pm2_control_length) as u16,
+            default_length: 8u8,
+            flags: 2u8,
+        },
+        acpi_fadt_info {
+            name: c"PmTimerBlock".as_ptr() as *const u8,
+            address64: core::mem::offset_of!(acpi_table_fadt, xpm_timer_block) as u16,
+            address32: core::mem::offset_of!(acpi_table_fadt, pm_timer_block) as u16,
+            length: core::mem::offset_of!(acpi_table_fadt, pm_timer_length) as u16,
+            default_length: 32u8,
+            flags: 2u8,
+        },
+        acpi_fadt_info {
+            name: c"Gpe0Block".as_ptr() as *const u8,
+            address64: core::mem::offset_of!(acpi_table_fadt, xgpe0_block) as u16,
+            address32: core::mem::offset_of!(acpi_table_fadt, gpe0_block) as u16,
+            length: core::mem::offset_of!(acpi_table_fadt, gpe0_block_length) as u16,
+            default_length: 0u8,
+            flags: (2i32 | 4i32) as u8,
+        },
+        acpi_fadt_info {
+            name: c"Gpe1Block".as_ptr() as *const u8,
+            address64: core::mem::offset_of!(acpi_table_fadt, xgpe1_block) as u16,
+            address32: core::mem::offset_of!(acpi_table_fadt, gpe1_block) as u16,
+            length: core::mem::offset_of!(acpi_table_fadt, gpe1_block_length) as u16,
+            default_length: 0u8,
+            flags: (2i32 | 4i32) as u8,
+        },
+    ],
+);
 
 // Table used to split Event Blocks into separate status/enable registers
 #[repr(C)]
@@ -2126,32 +2231,30 @@ struct acpi_fadt_pm_info {
     register_num: u8,
 }
 
-
-static mut fadt_pm_info_table: __SlateAlign16<[acpi_fadt_pm_info; 4]> = __SlateAlign16([{
-let mut __t0: acpi_fadt_pm_info = unsafe { core::mem::zeroed() };
-__t0.target = unsafe { core::ptr::addr_of_mut!(acpi_gbl_xpm1a_status) };
-__t0.source = (core::mem::offset_of!(acpi_table_fadt, xpm1a_event_block) as u64) as u16;
-__t0.register_num = 0u8;
-__t0
-}, {
-let mut __t1: acpi_fadt_pm_info = unsafe { core::mem::zeroed() };
-__t1.target = unsafe { core::ptr::addr_of_mut!(acpi_gbl_xpm1a_enable) };
-__t1.source = (core::mem::offset_of!(acpi_table_fadt, xpm1a_event_block) as u64) as u16;
-__t1.register_num = 1u8;
-__t1
-}, {
-let mut __t2: acpi_fadt_pm_info = unsafe { core::mem::zeroed() };
-__t2.target = unsafe { core::ptr::addr_of_mut!(acpi_gbl_xpm1b_status) };
-__t2.source = (core::mem::offset_of!(acpi_table_fadt, xpm1b_event_block) as u64) as u16;
-__t2.register_num = 0u8;
-__t2
-}, {
-let mut __t3: acpi_fadt_pm_info = unsafe { core::mem::zeroed() };
-__t3.target = unsafe { core::ptr::addr_of_mut!(acpi_gbl_xpm1b_enable) };
-__t3.source = (core::mem::offset_of!(acpi_table_fadt, xpm1b_event_block) as u64) as u16;
-__t3.register_num = 1u8;
-__t3
-}]);
+static mut fadt_pm_info_table: __SlateAlign16<[acpi_fadt_pm_info; 4]> = __SlateAlign16(
+    [
+        acpi_fadt_pm_info {
+            target: core::ptr::addr_of_mut!(acpi_gbl_xpm1a_status),
+            source: core::mem::offset_of!(acpi_table_fadt, xpm1a_event_block) as u16,
+            register_num: 0u8,
+        },
+        acpi_fadt_pm_info {
+            target: core::ptr::addr_of_mut!(acpi_gbl_xpm1a_enable),
+            source: core::mem::offset_of!(acpi_table_fadt, xpm1a_event_block) as u16,
+            register_num: 1u8,
+        },
+        acpi_fadt_pm_info {
+            target: core::ptr::addr_of_mut!(acpi_gbl_xpm1b_status),
+            source: core::mem::offset_of!(acpi_table_fadt, xpm1b_event_block) as u16,
+            register_num: 0u8,
+        },
+        acpi_fadt_pm_info {
+            target: core::ptr::addr_of_mut!(acpi_gbl_xpm1b_enable),
+            source: core::mem::offset_of!(acpi_table_fadt, xpm1b_event_block) as u16,
+            register_num: 1u8,
+        },
+    ],
+);
 
 // FUNCTION:    acpi_tb_init_generic_address
 //
@@ -2167,38 +2270,51 @@ __t3
 //              See the ACPI specification for a full description and
 //              definition of this structure.
 /// Local prototypes
-fn acpi_tb_init_generic_address(generic_address: *mut acpi_generic_address, space_id: u8, byte_width: u8, mut address: u64, register_name: *const u8, flags: u8) {
-let mut bit_width: u8 = 0;
-// Bit width field in the GAS is only one byte long, 255 max.
-// Check for bit_width overflow in GAS.
-bit_width = (byte_width as i32).wrapping_mul(8) as u8;
-if (byte_width as i32) > 31 {
-// (31*8)=248, (32*8)=256
-// No error for GPE blocks, because we do not use the bit_width
-// for GPEs, the legacy length (byte_width) is used instead to
-// allow for a large number of GPEs.
-if (flags as i32) & 4 == 0 {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 177i32, c"%s - 32-bit FADT register is too long (%u bytes, %u bits) to convert to GAS struct - 255 bits max, truncating".as_ptr() as *mut u8, register_name, byte_width as i32, (byte_width as i32).wrapping_mul(8));
-}
-bit_width = 255;
-}
-// The 64-bit Address field is non-aligned in the byte packed
-// GAS struct.
-ACPI_MOVE_64_TO_64!(unsafe { core::ptr::addr_of_mut!((*generic_address).address) }, core::ptr::addr_of_mut!(address));
-// All other fields are byte-wide
-unsafe {
-(*generic_address).space_id = space_id;
-}
-unsafe {
-(*generic_address).bit_width = bit_width;
-}
-unsafe {
-(*generic_address).bit_offset = 0;
-}
-unsafe {
-(*generic_address).access_width = 0;
-}
-// Access width ANY
+fn acpi_tb_init_generic_address(
+    generic_address: *mut acpi_generic_address,
+    space_id: u8,
+    byte_width: u8,
+    mut address: u64,
+    register_name: *const u8,
+    flags: u8,
+) {
+    let mut bit_width: u8 = 0;
+    // Bit width field in the GAS is only one byte long, 255 max.
+    // Check for bit_width overflow in GAS.
+    bit_width = (byte_width as i32).wrapping_mul(8) as u8;
+    if (byte_width as i32) > 31 {
+        // (31*8)=248, (32*8)=256
+        // No error for GPE blocks, because we do not use the bit_width
+        // for GPEs, the legacy length (byte_width) is used instead to
+        // allow for a large number of GPEs.
+        if (flags as i32) & ACPI_FADT_GPE_REGISTER == 0 {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                177i32,
+                c"%s - 32-bit FADT register is too long (%u bytes, %u bits) to convert to GAS struct - 255 bits max, truncating"
+                    .as_ptr() as *mut u8,
+                register_name,
+                byte_width as i32,
+                (byte_width as i32).wrapping_mul(8)
+            );
+        }
+        bit_width = 255;
+    }
+    // The 64-bit Address field is non-aligned in the byte packed
+    // GAS struct.
+    unsafe {
+        ACPI_MOVE_64_TO_64!(
+            core::ptr::addr_of_mut!((*generic_address).address),
+            core::ptr::addr_of_mut!(address)
+        );
+    }
+    // All other fields are byte-wide
+    unsafe {
+        (*generic_address).space_id = space_id;
+        (*generic_address).bit_width = bit_width;
+        (*generic_address).bit_offset = 0;
+        (*generic_address).access_width = 0;
+    } // Access width ANY
 }
 
 // FUNCTION:    acpi_tb_select_address
@@ -2223,21 +2339,39 @@ unsafe {
 // By default, as per the ACPICA specification, a valid 64-bit address is
 // used regardless of the value of the 32-bit address. However, this
 // behavior can be overridden via the acpi_gbl_use32_bit_fadt_addresses flag.
-fn acpi_tb_select_address(register_name: *mut u8, address32: u32, address64: u64) -> u64 {
-if address64 == 0 {
-// 64-bit address is zero, use 32-bit address
-return address32 as u64;
-}
-if address32 != 0 && address64 != (address32 as u64) {
-// Address mismatch between 32-bit and 64-bit versions
-ACPI_BIOS_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 243i32, c"32/64X %s address mismatch in FADT: 0x%8.8X/0x%8.8X%8.8X, using %u-bit address".as_ptr() as *mut u8, register_name, address32, ACPI_HIDWORD!(address64), ACPI_LODWORD!(address64), if (unsafe { acpi_gbl_use32_bit_fadt_addresses }) != 0 { 32i32 } else { 64i32 });
-// 32-bit address override
-if (unsafe { acpi_gbl_use32_bit_fadt_addresses }) != 0 {
-return address32 as u64;
-}
-}
-// Default is to use the 64-bit address
-address64
+fn acpi_tb_select_address(
+    register_name: *mut u8,
+    address32: u32,
+    address64: u64,
+) -> u64 {
+    if address64 == 0 {
+        // 64-bit address is zero, use 32-bit address
+        return address32 as u64;
+    }
+    if address32 != 0 && address64 != (address32 as u64) {
+        // Address mismatch between 32-bit and 64-bit versions
+        ACPI_BIOS_WARNING!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            243i32,
+            c"32/64X %s address mismatch in FADT: 0x%8.8X/0x%8.8X%8.8X, using %u-bit address"
+                .as_ptr() as *mut u8,
+            register_name,
+            address32,
+            ACPI_HIDWORD!(address64),
+            ACPI_LODWORD__2!(address64),
+            if (unsafe { acpi_gbl_use32_bit_fadt_addresses }) != 0 {
+                32i32
+            } else {
+                64i32
+            }
+        );
+        // 32-bit address override
+        if (unsafe { acpi_gbl_use32_bit_fadt_addresses }) != 0 {
+            return address32 as u64;
+        }
+    }
+    // Default is to use the 64-bit address
+    address64
 }
 
 // FUNCTION:    acpi_tb_parse_fadt
@@ -2250,35 +2384,65 @@ address64
 //              (FADT contains the addresses of the DSDT and FACS)
 #[unsafe(no_mangle)]
 extern "C" fn acpi_tb_parse_fadt() {
-let mut length: u32 = 0;
-let mut table: *mut acpi_table_header = unsafe { core::mem::zeroed() };
-let mut status: u32 = 0;
-// The FADT has multiple versions with different lengths,
-// and it contains pointers to both the DSDT and FACS tables.
-//
-// Get a local copy of the FADT and convert it to a common format
-// Map entire FADT, assumed to be smaller than one page.
-let fadt_desc: *mut acpi_table_desc = unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset((unsafe { acpi_gbl_fadt_index }) as isize);
-status = unsafe { acpi_tb_get_table(fadt_desc, core::ptr::addr_of_mut!(table)) };
-if ACPI_FAILURE!(status) != 0 {
-return;
-}
-length = unsafe { (*fadt_desc).length };
-// Validate the FADT checksum before we copy the table. Ignore
-// checksum error as we want to try to get the DSDT and FACS.
-unsafe { acpi_ut_verify_checksum(table, length) };
-// Create a local copy of the FADT in common ACPI 2.0+ format
-acpi_tb_create_local_fadt(table, length);
-// All done with the real FADT, unmap it
-unsafe { acpi_tb_put_table(fadt_desc) };
-// Obtain the DSDT and FACS tables via their addresses within the FADT
-unsafe { acpi_tb_install_standard_table(acpi_gbl_FADT.Xdsdt, 1u8, core::ptr::null_mut::<acpi_table_header>(), false as u8, true as u8, core::ptr::addr_of_mut!(acpi_gbl_dsdt_index)) };
-if (unsafe { acpi_gbl_FADT.facs }) != 0 {
-unsafe { acpi_tb_install_standard_table(acpi_gbl_FADT.facs as u64, 1u8, core::ptr::null_mut::<acpi_table_header>(), false as u8, true as u8, core::ptr::addr_of_mut!(acpi_gbl_facs_index)) };
-}
-if (unsafe { acpi_gbl_FADT.Xfacs }) != 0 {
-unsafe { acpi_tb_install_standard_table(acpi_gbl_FADT.Xfacs, 1u8, core::ptr::null_mut::<acpi_table_header>(), false as u8, true as u8, core::ptr::addr_of_mut!(acpi_gbl_xfacs_index)) };
-}
+    let mut length: u32 = 0;
+    let mut table: *mut acpi_table_header = core::ptr::null_mut();
+    let mut fadt_desc: *mut acpi_table_desc = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    // The FADT has multiple versions with different lengths,
+    // and it contains pointers to both the DSDT and FACS tables.
+    //
+    // Get a local copy of the FADT and convert it to a common format
+    // Map entire FADT, assumed to be smaller than one page.
+    fadt_desc = unsafe {
+        acpi_gbl_root_table_list.tables.wrapping_offset(acpi_gbl_fadt_index as isize)
+    };
+    status = unsafe { acpi_tb_get_table(fadt_desc, core::ptr::addr_of_mut!(table)) };
+    if ACPI_FAILURE!(status) != 0 {
+        return;
+    }
+    length = unsafe { (*fadt_desc).length };
+    // Validate the FADT checksum before we copy the table. Ignore
+    // checksum error as we want to try to get the DSDT and FACS.
+    unsafe { acpi_ut_verify_checksum(table, length) };
+    // Create a local copy of the FADT in common ACPI 2.0+ format
+    acpi_tb_create_local_fadt(table, length);
+    // All done with the real FADT, unmap it
+    unsafe { acpi_tb_put_table(fadt_desc) };
+    // Obtain the DSDT and FACS tables via their addresses within the FADT
+    unsafe {
+        acpi_tb_install_standard_table(
+            acpi_gbl_FADT.Xdsdt as u64,
+            ACPI_TABLE_ORIGIN_INTERNAL_PHYSICAL as u8,
+            core::ptr::null_mut::<acpi_table_header>(),
+            false as u8,
+            true as u8,
+            core::ptr::addr_of_mut!(acpi_gbl_dsdt_index),
+        )
+    };
+    if (unsafe { acpi_gbl_FADT.facs }) != 0 {
+        unsafe {
+            acpi_tb_install_standard_table(
+                acpi_gbl_FADT.facs as u64,
+                ACPI_TABLE_ORIGIN_INTERNAL_PHYSICAL as u8,
+                core::ptr::null_mut::<acpi_table_header>(),
+                false as u8,
+                true as u8,
+                core::ptr::addr_of_mut!(acpi_gbl_facs_index),
+            )
+        };
+    }
+    if (unsafe { acpi_gbl_FADT.Xfacs }) != 0 {
+        unsafe {
+            acpi_tb_install_standard_table(
+                acpi_gbl_FADT.Xfacs as u64,
+                ACPI_TABLE_ORIGIN_INTERNAL_PHYSICAL as u8,
+                core::ptr::null_mut::<acpi_table_header>(),
+                false as u8,
+                true as u8,
+                core::ptr::addr_of_mut!(acpi_gbl_xfacs_index),
+            )
+        };
+    }
 }
 
 // FUNCTION:    acpi_tb_create_local_fadt
@@ -2294,29 +2458,52 @@ unsafe { acpi_tb_install_standard_table(acpi_gbl_FADT.Xfacs, 1u8, core::ptr::nul
 // NOTE:        We create a local copy of the FADT regardless of the version.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_tb_create_local_fadt(table: *mut acpi_table_header, length: u32) {
-// Check if the FADT is larger than the largest table that we expect
-// (typically the current ACPI specification version). If so, truncate
-// the table, and issue a warning.
-if (length as u64) > (core::mem::size_of::<acpi_table_fadt>() as u64) {
-ACPI_BIOS_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 358i32, c"FADT (revision %u) is longer than %s length, truncating length %u to %u".as_ptr() as *mut u8, (unsafe { (*table).revision }) as i32, c"ACPI 6.1 (FADT version 6)".as_ptr() as *mut u8, length, core::mem::size_of::<acpi_table_fadt>() as u32);
-}
-// Clear the entire local FADT
-unsafe { memset(core::ptr::addr_of_mut!(acpi_gbl_FADT) as *mut (), 0i32, core::mem::size_of::<acpi_table_fadt>() as u64) };
-// Copy the original FADT, up to sizeof (struct acpi_table_fadt)
-unsafe { memcpy(core::ptr::addr_of_mut!(acpi_gbl_FADT) as *mut (), table as *const (), ACPI_MIN__2!(length, core::mem::size_of::<acpi_table_fadt>() as u64)) };
-// Take a copy of the Hardware Reduced flag
-unsafe {
-acpi_gbl_reduced_hardware = false as u8;
-}
-if (unsafe { acpi_gbl_FADT.flags }) & 1048576u32 != 0 {
-unsafe {
-acpi_gbl_reduced_hardware = true as u8;
-}
-}
-// Convert the local copy of the FADT to the common internal format
-acpi_tb_convert_fadt();
-// Initialize the global ACPI register structures
-acpi_tb_setup_fadt_registers();
+    // Check if the FADT is larger than the largest table that we expect
+    // (typically the current ACPI specification version). If so, truncate
+    // the table, and issue a warning.
+    if (length as u64) > (core::mem::size_of::<acpi_table_fadt>() as u64) {
+        unsafe {
+            ACPI_BIOS_WARNING!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                358i32,
+                c"FADT (revision %u) is longer than %s length, truncating length %u to %u"
+                    .as_ptr() as *mut u8,
+                (*table).revision as i32,
+                c"ACPI 6.1 (FADT version 6)".as_ptr() as *mut u8,
+                length,
+                core::mem::size_of::<acpi_table_fadt>() as u32
+            );
+        }
+    }
+    // Clear the entire local FADT
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!(acpi_gbl_FADT) as *mut (),
+            0i32,
+            core::mem::size_of::<acpi_table_fadt>() as u64,
+        )
+    };
+    // Copy the original FADT, up to sizeof (struct acpi_table_fadt)
+    unsafe {
+        memcpy(
+            core::ptr::addr_of_mut!(acpi_gbl_FADT) as *mut (),
+            table as *const (),
+            ACPI_MIN__2!(length, core::mem::size_of::<acpi_table_fadt>() as u64),
+        )
+    };
+    // Take a copy of the Hardware Reduced flag
+    unsafe {
+        acpi_gbl_reduced_hardware = false as u8;
+    }
+    if (unsafe { acpi_gbl_FADT.flags }) & (ACPI_FADT_HW_REDUCED as u32) != 0 {
+        unsafe {
+            acpi_gbl_reduced_hardware = true as u8;
+        }
+    }
+    // Convert the local copy of the FADT to the common internal format
+    acpi_tb_convert_fadt();
+    // Initialize the global ACPI register structures
+    acpi_tb_setup_fadt_registers();
 }
 
 // FUNCTION:    acpi_tb_convert_fadt
@@ -2359,131 +2546,225 @@ acpi_tb_setup_fadt_registers();
 //  (acpi_gbl_FADT.pm_timer_length >= 4)
 //  Gpe block lengths must be multiple of 2
 fn acpi_tb_convert_fadt() {
-let mut address32: u32 = 0;
-let mut length: u8 = 0;
-let mut flags: u8 = 0;
-let mut i: u32 = 0;
-// For ACPI 1.0 FADTs (revision 1 or 2), ensure that reserved fields which
-// should be zero are indeed zero. This will workaround BIOSs that
-// inadvertently place values in these fields.
-//
-// The ACPI 1.0 reserved fields that will be zeroed are the bytes located
-// at offset 45, 55, 95, and the word located at offset 109, 110.
-//
-// Note: The FADT revision value is unreliable. Only the length can be
-// trusted.
-if (unsafe { acpi_gbl_FADT.header.length }) <= ((ACPI_FADT_OFFSET!() as i32).wrapping_add(1) as u32) {
-unsafe {
-acpi_gbl_FADT.preferred_profile = 0;
-}
-unsafe {
-acpi_gbl_FADT.pstate_control = 0;
-}
-unsafe {
-acpi_gbl_FADT.cst_control = 0;
-}
-unsafe {
-acpi_gbl_FADT.boot_flags = 0;
-}
-}
-// Now we can update the local FADT length to the length of the
-// current FADT version as defined by the ACPI specification.
-// Thus, we will have a common FADT internally.
-unsafe {
-acpi_gbl_FADT.header.length = core::mem::size_of::<acpi_table_fadt>() as u32;
-}
-// Expand the 32-bit DSDT addresses to 64-bit as necessary.
-// Later ACPICA code will always use the X 64-bit field.
-unsafe {
-acpi_gbl_FADT.Xdsdt = acpi_tb_select_address(c"DSDT".as_ptr() as *mut u8, acpi_gbl_FADT.dsdt, acpi_gbl_FADT.Xdsdt);
-}
-// If Hardware Reduced flag is set, we are all done
-if (unsafe { acpi_gbl_reduced_hardware }) != 0 {
-return;
-}
-// Examine all of the 64-bit extended address fields (X fields)
-while (i as u64) < (core::mem::size_of::<[acpi_fadt_info; 8]>() as u64) / (core::mem::size_of::<acpi_fadt_info>() as u64) {
-// Get the 32-bit and 64-bit addresses, as well as the register
-// length and register name.
-address32 = unsafe { *ACPI_ADD_PTR__3!(u32, core::ptr::addr_of_mut!(acpi_gbl_FADT), unsafe { fadt_info_table.0[i as usize].address32 }) };
-let address64: *mut acpi_generic_address = ACPI_ADD_PTR__3!(acpi_generic_address, unsafe { core::ptr::addr_of_mut!(acpi_gbl_FADT) }, unsafe { fadt_info_table.0[i as usize].address64 });
-length = unsafe { *ACPI_ADD_PTR__2!(u8, core::ptr::addr_of_mut!(acpi_gbl_FADT), unsafe { fadt_info_table.0[i as usize].length }) };
-let name: *const u8 = unsafe { fadt_info_table.0[i as usize].name };
-flags = unsafe { fadt_info_table.0[i as usize].flags };
-// Expand the ACPI 1.0 32-bit addresses to the ACPI 2.0 64-bit "X"
-// generic address structures as necessary. Later code will always use
-// the 64-bit address structures.
-//
-// November 2013:
-// Now always use the 64-bit address if it is valid (non-zero), in
-// accordance with the ACPI specification which states that a 64-bit
-// address supersedes the 32-bit version. This behavior can be
-// overridden by the acpi_gbl_use32_bit_fadt_addresses flag.
-//
-// During 64-bit address construction and verification,
-// these cases are handled:
-//
-// Address32 zero, Address64 [don't care]   - Use Address64
-//
-// No override: if acpi_gbl_use32_bit_fadt_addresses is FALSE, and:
-// Address32 non-zero, Address64 zero       - Copy/use Address32
-// Address32 non-zero == Address64 non-zero - Use Address64
-// Address32 non-zero != Address64 non-zero - Warning, use Address64
-//
-// Override: if acpi_gbl_use32_bit_fadt_addresses is TRUE, and:
-// Address32 non-zero, Address64 zero       - Copy/use Address32
-// Address32 non-zero == Address64 non-zero - Copy/use Address32
-// Address32 non-zero != Address64 non-zero - Warning, copy/use Address32
-//
-// Note: space_id is always I/O for 32-bit legacy address fields
-if address32 != 0 {
-if (unsafe { (*address64).address }) != 0 {
-if (unsafe { (*address64).address }) != (address32 as u64) {
-// Address mismatch
-ACPI_BIOS_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 539i32, c"32/64X address mismatch in FADT/%s: 0x%8.8X/0x%8.8X%8.8X, using %u-bit address".as_ptr() as *mut u8, name, address32, ACPI_HIDWORD!(unsafe { (*address64).address }), ACPI_LODWORD!(unsafe { (*address64).address }), if (unsafe { acpi_gbl_use32_bit_fadt_addresses }) != 0 { 32i32 } else { 64i32 });
-}
-// For each extended field, check for length mismatch
-// between the legacy length field and the corresponding
-// 64-bit X length field.
-// Note: If the legacy length field is > 0xFF bits, ignore
-// this check. (GPE registers can be larger than the
-// 64-bit GAS structure can accommodate, 0xFF bits).
-// Also skip if bit_width is 0, indicating the 64-bit field
-// was not populated - legacy length will be used instead.
-if ACPI_MUL_8!(length) <= 255u32 && ((unsafe { (*address64).bit_width }) as i32) != 0 && (((unsafe { (*address64).bit_width }) as i32) as u32) != ACPI_MUL_8!(length) {
-ACPI_BIOS_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 563i32, c"32/64X length mismatch in FADT/%s: %u/%u".as_ptr() as *mut u8, name, ACPI_MUL_8!(length), (unsafe { (*address64).bit_width }) as i32);
-}
-}
-// Hardware register access code always uses the 64-bit fields.
-// So if the 64-bit field is zero or is to be overridden,
-// initialize it with the 32-bit fields.
-// Note that when the 32-bit address favor is specified, the
-// 64-bit fields are always re-initialized so that
-// access_size/bit_width/bit_offset fields can be correctly
-// configured to the values to trigger a 32-bit compatible
-// access mode in the hardware register access code.
-if (unsafe { (*address64).address }) == 0 || (unsafe { acpi_gbl_use32_bit_fadt_addresses }) != 0 {
-acpi_tb_init_generic_address(address64, 1u8, length, address32 as u64, name, flags);
-}
-}
-if ((unsafe { fadt_info_table.0[i as usize].flags }) as i32) & 1 != 0 {
-// Field is required (Pm1a_event, Pm1a_control).
-// Both the address and length must be non-zero.
-if (unsafe { (*address64).address }) == 0 || length == 0 {
-ACPI_BIOS_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 598i32, c"Required FADT field %s has zero address and/or length: 0x%8.8X%8.8X/0x%X".as_ptr() as *mut u8, name, ACPI_HIDWORD!(unsafe { (*address64).address }), ACPI_LODWORD!(unsafe { (*address64).address }), length as i32);
-}
-} else {
-if ((unsafe { fadt_info_table.0[i as usize].flags }) as i32) & 2 != 0 {
-// Field is optional (Pm2_control, GPE0, GPE1) AND has its own
-// length field. If present, both the address and length must
-// be valid.
-if (unsafe { (*address64).address }) != 0 && length == 0 || (unsafe { (*address64).address }) == 0 && length != 0 {
-ACPI_BIOS_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 614i32, c"Optional FADT field %s has valid %s but zero %s: 0x%8.8X%8.8X/0x%X".as_ptr() as *mut u8, name, if length != 0 { c"Length".as_ptr() as *mut u8 } else { c"Address".as_ptr() as *mut u8 }, if length != 0 { c"Address".as_ptr() as *mut u8 } else { c"Length".as_ptr() as *mut u8 }, ACPI_HIDWORD!(unsafe { (*address64).address }), ACPI_LODWORD!(unsafe { (*address64).address }), length as i32);
-}
-}
-}
-i = i.wrapping_add(1);
-}
+    let mut name: *const u8 = core::ptr::null();
+    let mut address64: *mut acpi_generic_address = core::ptr::null_mut();
+    let mut address32: u32 = 0;
+    let mut length: u8 = 0;
+    let mut flags: u8 = 0;
+    let mut i: u32 = 0;
+    // For ACPI 1.0 FADTs (revision 1 or 2), ensure that reserved fields which
+    // should be zero are indeed zero. This will workaround BIOSs that
+    // inadvertently place values in these fields.
+    //
+    // The ACPI 1.0 reserved fields that will be zeroed are the bytes located
+    // at offset 45, 55, 95, and the word located at offset 109, 110.
+    //
+    // Note: The FADT revision value is unreliable. Only the length can be
+    // trusted.
+    if (unsafe { acpi_gbl_FADT.header.length })
+        <= ((ACPI_FADT_OFFSET!() as i32).wrapping_add(1) as u32) {
+        unsafe {
+            acpi_gbl_FADT.preferred_profile = 0;
+            acpi_gbl_FADT.pstate_control = 0;
+            acpi_gbl_FADT.cst_control = 0;
+            acpi_gbl_FADT.boot_flags = 0;
+        }
+    }
+    // Now we can update the local FADT length to the length of the
+    // current FADT version as defined by the ACPI specification.
+    // Thus, we will have a common FADT internally.
+    unsafe {
+        acpi_gbl_FADT.header.length = core::mem::size_of::<acpi_table_fadt>() as u32;
+    }
+    // Expand the 32-bit DSDT addresses to 64-bit as necessary.
+    // Later ACPICA code will always use the X 64-bit field.
+    unsafe {
+        acpi_gbl_FADT.Xdsdt = acpi_tb_select_address(
+            c"DSDT".as_ptr() as *mut u8,
+            acpi_gbl_FADT.dsdt,
+            acpi_gbl_FADT.Xdsdt,
+        );
+    }
+    // If Hardware Reduced flag is set, we are all done
+    if (unsafe { acpi_gbl_reduced_hardware }) != 0 {
+        return;
+    }
+    // Examine all of the 64-bit extended address fields (X fields)
+    i = 0;
+    while (i as u64)
+        < (core::mem::size_of::<[acpi_fadt_info; 8]>() as u64)
+            / (core::mem::size_of::<acpi_fadt_info>() as u64) {
+        // Get the 32-bit and 64-bit addresses, as well as the register
+        // length and register name.
+        address32 = unsafe {
+            *ACPI_ADD_PTR__3!(
+                u32,
+                core::ptr::addr_of_mut!(acpi_gbl_FADT),
+                fadt_info_table.0[i as usize].address32
+            )
+        };
+        address64 = unsafe {
+            ACPI_ADD_PTR__3!(
+                acpi_generic_address,
+                core::ptr::addr_of_mut!(acpi_gbl_FADT),
+                fadt_info_table.0[i as usize].address64
+            )
+        };
+        length = unsafe {
+            *ACPI_ADD_PTR__2!(
+                u8,
+                core::ptr::addr_of_mut!(acpi_gbl_FADT),
+                fadt_info_table.0[i as usize].length
+            )
+        };
+        name = unsafe { fadt_info_table.0[i as usize].name };
+        flags = unsafe { fadt_info_table.0[i as usize].flags };
+        // Expand the ACPI 1.0 32-bit addresses to the ACPI 2.0 64-bit "X"
+        // generic address structures as necessary. Later code will always use
+        // the 64-bit address structures.
+        //
+        // November 2013:
+        // Now always use the 64-bit address if it is valid (non-zero), in
+        // accordance with the ACPI specification which states that a 64-bit
+        // address supersedes the 32-bit version. This behavior can be
+        // overridden by the acpi_gbl_use32_bit_fadt_addresses flag.
+        //
+        // During 64-bit address construction and verification,
+        // these cases are handled:
+        //
+        // Address32 zero, Address64 [don't care]   - Use Address64
+        //
+        // No override: if acpi_gbl_use32_bit_fadt_addresses is FALSE, and:
+        // Address32 non-zero, Address64 zero       - Copy/use Address32
+        // Address32 non-zero == Address64 non-zero - Use Address64
+        // Address32 non-zero != Address64 non-zero - Warning, use Address64
+        //
+        // Override: if acpi_gbl_use32_bit_fadt_addresses is TRUE, and:
+        // Address32 non-zero, Address64 zero       - Copy/use Address32
+        // Address32 non-zero == Address64 non-zero - Copy/use Address32
+        // Address32 non-zero != Address64 non-zero - Warning, copy/use Address32
+        //
+        // Note: space_id is always I/O for 32-bit legacy address fields
+        if address32 != 0 {
+            if (unsafe { (*address64).address }) != 0 {
+                if (unsafe { (*address64).address }) != (address32 as u64) {
+                    // Address mismatch
+                    unsafe {
+                        ACPI_BIOS_WARNING!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            539i32,
+                            c"32/64X address mismatch in FADT/%s: 0x%8.8X/0x%8.8X%8.8X, using %u-bit address"
+                                .as_ptr() as *mut u8,
+                            name,
+                            address32,
+                            ACPI_HIDWORD!((*address64).address),
+                            ACPI_LODWORD__2!((*address64).address),
+                            if acpi_gbl_use32_bit_fadt_addresses != 0 {
+                                32i32
+                            } else {
+                                64i32
+                            }
+                        );
+                    }
+                }
+                // For each extended field, check for length mismatch
+                // between the legacy length field and the corresponding
+                // 64-bit X length field.
+                // Note: If the legacy length field is > 0xFF bits, ignore
+                // this check. (GPE registers can be larger than the
+                // 64-bit GAS structure can accommodate, 0xFF bits).
+                // Also skip if bit_width is 0, indicating the 64-bit field
+                // was not populated - legacy length will be used instead.
+                if ACPI_MUL_8!(length) <= ((ACPI_UINT8_MAX as i32) as u32)
+                    && (unsafe { (*address64).bit_width as i32 }) != 0
+                    && (unsafe { (*address64).bit_width as u32 })
+                        != ACPI_MUL_8!(length) {
+                    unsafe {
+                        ACPI_BIOS_WARNING!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            563i32,
+                            c"32/64X length mismatch in FADT/%s: %u/%u".as_ptr()
+                                as *mut u8,
+                            name,
+                            ACPI_MUL_8!(length),
+                            (*address64).bit_width as i32
+                        );
+                    }
+                }
+            }
+            // Hardware register access code always uses the 64-bit fields.
+            // So if the 64-bit field is zero or is to be overridden,
+            // initialize it with the 32-bit fields.
+            // Note that when the 32-bit address favor is specified, the
+            // 64-bit fields are always re-initialized so that
+            // access_size/bit_width/bit_offset fields can be correctly
+            // configured to the values to trigger a 32-bit compatible
+            // access mode in the hardware register access code.
+            if (unsafe { (*address64).address }) == 0
+                || (unsafe { acpi_gbl_use32_bit_fadt_addresses }) != 0 {
+                acpi_tb_init_generic_address(
+                    address64,
+                    ACPI_ADR_SPACE_SYSTEM_IO,
+                    length,
+                    address32 as u64,
+                    name,
+                    flags,
+                );
+            }
+        }
+        if (unsafe { fadt_info_table.0[i as usize].flags as i32 }) & ACPI_FADT_REQUIRED
+            != 0 {
+            // Field is required (Pm1a_event, Pm1a_control).
+            // Both the address and length must be non-zero.
+            if (unsafe { (*address64).address }) == 0 || length == 0 {
+                unsafe {
+                    ACPI_BIOS_ERROR!(
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        598i32,
+                        c"Required FADT field %s has zero address and/or length: 0x%8.8X%8.8X/0x%X"
+                            .as_ptr() as *mut u8,
+                        name,
+                        ACPI_HIDWORD!((*address64).address),
+                        ACPI_LODWORD__2!((*address64).address),
+                        length as i32
+                    );
+                }
+            }
+        } else {
+            if (unsafe { fadt_info_table.0[i as usize].flags as i32 })
+                & ACPI_FADT_SEPARATE_LENGTH != 0 {
+                // Field is optional (Pm2_control, GPE0, GPE1) AND has its own
+                // length field. If present, both the address and length must
+                // be valid.
+                if (unsafe { (*address64).address }) != 0 && length == 0
+                    || (unsafe { (*address64).address }) == 0 && length != 0 {
+                    unsafe {
+                        ACPI_BIOS_WARNING!(
+                            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                            614i32,
+                            c"Optional FADT field %s has valid %s but zero %s: 0x%8.8X%8.8X/0x%X"
+                                .as_ptr() as *mut u8,
+                            name,
+                            if length != 0 {
+                                c"Length".as_ptr() as *mut u8
+                            } else {
+                                c"Address".as_ptr() as *mut u8
+                            },
+                            if length != 0 {
+                                c"Address".as_ptr() as *mut u8
+                            } else {
+                                c"Length".as_ptr() as *mut u8
+                            },
+                            ACPI_HIDWORD!((*address64).address),
+                            ACPI_LODWORD__2!((*address64).address),
+                            length as i32
+                        );
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
 }
 
 // FUNCTION:    acpi_tb_setup_fadt_registers
@@ -2495,47 +2776,95 @@ i = i.wrapping_add(1);
 // DESCRIPTION: Initialize global ACPI PM1 register definitions. Optionally,
 //              force FADT register definitions to their default lengths.
 fn acpi_tb_setup_fadt_registers() {
-let mut pm1_register_byte_width: u8 = 0;
-let mut i: u32 = 0;
-// Optionally check all register lengths against the default values and
-// update them if they are incorrect.
-if (unsafe { acpi_gbl_use_default_register_widths }) != 0 {
-i = 0;
-while (i as u64) < (core::mem::size_of::<[acpi_fadt_info; 8]>() as u64) / (core::mem::size_of::<acpi_fadt_info>() as u64) {
-let target64: *mut acpi_generic_address = ACPI_ADD_PTR__3!(acpi_generic_address, unsafe { core::ptr::addr_of_mut!(acpi_gbl_FADT) }, unsafe { fadt_info_table.0[i as usize].address64 });
-// If a valid register (Address != 0) and the (default_length > 0)
-// (Not a GPE register), then check the width against the default.
-if (unsafe { (*target64).address }) != 0 && ((unsafe { fadt_info_table.0[i as usize].default_length }) as i32) > 0 && ((unsafe { fadt_info_table.0[i as usize].default_length }) as i32) != ((unsafe { (*target64).bit_width }) as i32) {
-ACPI_BIOS_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 668i32, c"Invalid length for FADT/%s: %u, using default %u".as_ptr() as *mut u8, unsafe { fadt_info_table.0[i as usize].name }, (unsafe { (*target64).bit_width }) as i32, (unsafe { fadt_info_table.0[i as usize].default_length }) as i32);
-// Incorrect size, set width to the default
-unsafe {
-(*target64).bit_width = fadt_info_table.0[i as usize].default_length;
-}
-}
-i = i.wrapping_add(1);
-}
-}
-// Get the length of the individual PM1 registers (enable and status).
-// Each register is defined to be (event block length / 2). Extra divide
-// by 8 converts bits to bytes.
-pm1_register_byte_width = ACPI_DIV_16!(unsafe { acpi_gbl_FADT.xpm1a_event_block.bit_width }) as u8;
-// Calculate separate GAS structs for the PM1x (A/B) Status and Enable
-// registers. These addresses do not appear (directly) in the FADT, so it
-// is useful to pre-calculate them from the PM1 Event Block definitions.
-//
-// The PM event blocks are split into two register blocks, first is the
-// PM Status Register block, followed immediately by the PM Enable
-// Register block. Each is of length (pm1_event_length/2)
-//
-// Note: The PM1A event block is required by the ACPI specification.
-// However, the PM1B event block is optional and is rarely, if ever,
-// used.
-i = 0;
-while (i as u64) < (core::mem::size_of::<[acpi_fadt_pm_info; 4]>() as u64) / (core::mem::size_of::<acpi_fadt_pm_info>() as u64) {
-let source64: *mut acpi_generic_address = ACPI_ADD_PTR__3!(acpi_generic_address, unsafe { core::ptr::addr_of_mut!(acpi_gbl_FADT) }, unsafe { fadt_pm_info_table.0[i as usize].source });
-if (unsafe { (*source64).address }) != 0 {
-acpi_tb_init_generic_address(unsafe { fadt_pm_info_table.0[i as usize].target }, unsafe { (*source64).space_id }, pm1_register_byte_width, unsafe { (*source64).address }.wrapping_add(((unsafe { fadt_pm_info_table.0[i as usize].register_num }) as i32).wrapping_mul(pm1_register_byte_width as i32) as u64), c"PmRegisters".as_ptr() as *const u8, 0u8);
-}
-i = i.wrapping_add(1);
-}
+    let mut target64: *mut acpi_generic_address = core::ptr::null_mut();
+    let mut source64: *mut acpi_generic_address = core::ptr::null_mut();
+    let mut pm1_register_byte_width: u8 = 0;
+    let mut i: u32 = 0;
+    // Optionally check all register lengths against the default values and
+    // update them if they are incorrect.
+    if (unsafe { acpi_gbl_use_default_register_widths }) != 0 {
+        i = 0;
+        while (i as u64)
+            < (core::mem::size_of::<[acpi_fadt_info; 8]>() as u64)
+                / (core::mem::size_of::<acpi_fadt_info>() as u64) {
+            target64 = unsafe {
+                ACPI_ADD_PTR__3!(
+                    acpi_generic_address,
+                    core::ptr::addr_of_mut!(acpi_gbl_FADT),
+                    fadt_info_table.0[i as usize].address64
+                )
+            };
+            // If a valid register (Address != 0) and the (default_length > 0)
+            // (Not a GPE register), then check the width against the default.
+            if (unsafe { (*target64).address }) != 0
+                && (unsafe { fadt_info_table.0[i as usize].default_length as i32 }) > 0
+                && unsafe {
+                    (fadt_info_table.0[i as usize].default_length as i32)
+                        != ((*target64).bit_width as i32)
+                } {
+                unsafe {
+                    ACPI_BIOS_WARNING!(
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        668i32,
+                        c"Invalid length for FADT/%s: %u, using default %u".as_ptr()
+                            as *mut u8,
+                        fadt_info_table.0[i as usize].name,
+                        (*target64).bit_width as i32,
+                        fadt_info_table.0[i as usize].default_length as i32
+                    );
+                }
+                // Incorrect size, set width to the default
+                unsafe {
+                    (*target64).bit_width = fadt_info_table.0[i as usize].default_length;
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+    }
+    // Get the length of the individual PM1 registers (enable and status).
+    // Each register is defined to be (event block length / 2). Extra divide
+    // by 8 converts bits to bytes.
+    pm1_register_byte_width = unsafe {
+        ACPI_DIV_16!(acpi_gbl_FADT.xpm1a_event_block.bit_width) as u8
+    };
+    // Calculate separate GAS structs for the PM1x (A/B) Status and Enable
+    // registers. These addresses do not appear (directly) in the FADT, so it
+    // is useful to pre-calculate them from the PM1 Event Block definitions.
+    //
+    // The PM event blocks are split into two register blocks, first is the
+    // PM Status Register block, followed immediately by the PM Enable
+    // Register block. Each is of length (pm1_event_length/2)
+    //
+    // Note: The PM1A event block is required by the ACPI specification.
+    // However, the PM1B event block is optional and is rarely, if ever,
+    // used.
+    i = 0;
+    while (i as u64)
+        < (core::mem::size_of::<[acpi_fadt_pm_info; 4]>() as u64)
+            / (core::mem::size_of::<acpi_fadt_pm_info>() as u64) {
+        source64 = unsafe {
+            ACPI_ADD_PTR__3!(
+                acpi_generic_address,
+                core::ptr::addr_of_mut!(acpi_gbl_FADT),
+                fadt_pm_info_table.0[i as usize].source
+            )
+        };
+        if (unsafe { (*source64).address }) != 0 {
+            unsafe {
+                acpi_tb_init_generic_address(
+                    fadt_pm_info_table.0[i as usize].target,
+                    (*source64).space_id,
+                    pm1_register_byte_width,
+                    (*source64).address
+                        .wrapping_add(
+                            (fadt_pm_info_table.0[i as usize].register_num as i32)
+                                .wrapping_mul(pm1_register_byte_width as i32) as u64,
+                        ),
+                    c"PmRegisters".as_ptr() as *const u8,
+                    0u8,
+                )
+            };
+        }
+        i = i.wrapping_add(1);
+    }
 }

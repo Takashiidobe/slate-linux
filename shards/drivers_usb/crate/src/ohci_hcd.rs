@@ -131,7 +131,6 @@
 //! - GENMASK(15, 20): wrong argument order
 //! - GENMASK(72, 15): doesn't fit unsigned long
 //! - GENMASK_U32(33, 15): doesn't fit in a u32
-//! Internal kernel timer frequency
 //! casts are necessary for constants, because we never know how for sure
 //! how U/UL/ULL map to __u16, __u32, __u64. At least not in a portable way.
 //! issue num suppressed message on exit
@@ -150,7 +149,6 @@
 //! and round up.
 //!
 //! Return: dividend / divisor rounded up
-//! Parameters used to convert the timespec values:
 //! AUX clock support. AUXiliary clocks are dynamically configured by
 //! enabling a clock ID. These clock can be steered independently of the
 //! core timekeeper. The kernel can support up to 8 auxiliary clocks, but
@@ -587,7 +585,6 @@
 //! __get_unaligned_ctrl_type gives __unqual_scalar_typeof its required
 //! expression rather than type, a pointer is used to avoid warnings about mixing
 //! the use of 0 and NULL. The void* cast silences ubsan warnings.
-//! Version for use where "next" is the address of a local variable
 // This header exists to force full rebuild when the compiler is upgraded.
 //
 // When fixdep scans this, it will find this string "CONFIG_CC_VERSION_TEXT"
@@ -611,9 +608,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1116,23 +1110,6 @@
 // part of the condition block and does not escape.
 // Format: <modname>__<counter>_<line>_<fn>
 // Format: __<prefix>__<iid><id>
-// Dummy printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
-// Some subsystems have their own custom printk that applies a va_format to a
-// generic format, for example, to include a device number or other metadata
-// alongside the format supplied by the caller.
-//
-// In order to store these in the way they would be emitted by the printk
-// infrastructure, the subsystem provides us with the start, fixed string, and
-// any subsequent text in the format string.
-//
-// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
-// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
-// first one.
-//
-// subsys_fmt_prefix must be known at compile time, or compilation will fail
-// (since this is a mistake). If fmt or level is not known at compile time, no
-// index entry will be made (since this can legitimately happen).
 // printk - print a kernel message
 // @fmt: format string
 //
@@ -1364,28 +1341,19 @@
 // No such device or address
 // Argument list too long
 // Try again
-// Out of memory
 // Bad address
-// Device or resource busy
-// No such device
 // Invalid argument
 // Not a typewriter
 // Text file busy
-// No space left on device
-// Broken pipe
 // Math result not representable
 // Invalid system call number
 // Timer expired
 // Out of streams resources
 // Communication error on send
 // Protocol error
-// Value too large for defined data type
 // Illegal byte sequence
-// Message too long
 // Operation not supported on transport endpoint
-// Cannot send after transport endpoint shutdown
 // Operation already in progress
-// Operation now in progress
 // Remote I/O error
 // Memory page has hardware error
 // Operation is not supported
@@ -1404,37 +1372,7 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
 // ZONE_MOVABLE allowed
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1508,99 +1446,7 @@
 // Allocating pages from the buddy with __GFP_NOFAIL and order > 1 is
 // not supported. Please consider using kvmalloc() instead.
 // Caller can reclaim
-// DOC: Action modifiers
-//
-// Action modifiers
-//
-// %__GFP_NOWARN suppresses allocation failure reports.
-//
-// %__GFP_COMP address compound page metadata.
-//
-// %__GFP_ZERO returns a zeroed page on success.
-//
-// %__GFP_ZEROTAGS zeroes memory tags at allocation time. Setting memory tags at
-// the same time as zeroing memory (e.g., with __GFP_ZERO) has minimal
-// additional performance impact. However, __GFP_ZEROTAGS also zeroes the tags
-// even if memory is not getting zeroed at allocation time (e.g.,
-// with init_on_free).
-//
-// %__GFP_SKIP_KASAN makes KASAN skip unpoisoning on page allocation.
-// Used for userspace and vmalloc pages; the latter are unpoisoned by
-// kasan_unpoison_vmalloc instead. If passed to vmalloc, kasan_unpoison_vmalloc
-// is skipped too. For userspace pages, results in poisoning being skipped as
-// well, see should_skip_kasan_poison for details. Only effective in HW_TAGS mode.
 // Disable lockdep for GFP context tracking
-// DOC: Useful GFP flag combinations
-//
-// Useful GFP flag combinations
-//
-// Useful GFP flag combinations that are commonly used. It is recommended
-// that subsystems start with one of these combinations and then set/clear
-// %__GFP_FOO flags as necessary.
-//
-// %GFP_ATOMIC users can not sleep and need the allocation to succeed. A lower
-// watermark is applied to allow access to "atomic reserves".
-// The current implementation doesn't support NMI, nor contexts that disable
-// preemption under PREEMPT_RT. This includes raw_spin_lock() and plain
-// preempt_disable() - see "Memory allocation" in
-// Documentation/core-api/real-time/differences.rst for more info.
-//
-// %GFP_KERNEL is typical for kernel-internal allocations. The caller requires
-// %ZONE_NORMAL or a lower zone for direct access but can direct reclaim.
-//
-// %GFP_KERNEL_ACCOUNT is the same as GFP_KERNEL, except the allocation is
-// accounted to the active cgroup context.
-//
-// %GFP_NOWAIT is for kernel allocations that should not stall for direct
-// reclaim, start physical IO or use any filesystem callback.  It is very
-// likely to fail to allocate memory, even for very small allocations.
-// The same restrictions on calling contexts apply as for %GFP_ATOMIC.
-//
-// %GFP_NOIO will use direct reclaim to discard clean pages or slab pages
-// that do not require the starting of any physical IO.
-// Please try to avoid using this flag directly and instead use
-// memalloc_noio_{save,restore} to mark the whole scope which cannot
-// perform any IO with a short explanation why. All allocation requests
-// will inherit GFP_NOIO implicitly.
-//
-// %GFP_NOFS will use direct reclaim but will not use any filesystem interfaces.
-// Please try to avoid using this flag directly and instead use
-// memalloc_nofs_{save,restore} to mark the whole scope which cannot/shouldn't
-// recurse into the FS layer with a short explanation why. All allocation
-// requests will inherit GFP_NOFS implicitly.
-//
-// %GFP_USER is for userspace allocations that also need to be directly
-// accessibly by the kernel or hardware. It is typically used by hardware
-// for buffers that are mapped to userspace (e.g. graphics) that hardware
-// still must DMA to. cpuset limits are enforced for these allocations.
-//
-// %GFP_DMA exists for historical reasons and should be avoided where possible.
-// The flags indicates that the caller requires that the lowest zone be
-// used (%ZONE_DMA or 16M on x86-64). Ideally, this would be removed but
-// it would require careful auditing as some users really require it and
-// others use the flag to avoid lowmem reserves in %ZONE_DMA and treat the
-// lowest zone as a type of emergency reserve.
-//
-// %GFP_DMA32 is similar to %GFP_DMA except that the caller requires a 32-bit
-// address. Note that kmalloc(..., GFP_DMA32) does not return DMA32 memory
-// because the DMA32 kmalloc cache array is not implemented.
-// (Reason: there is no such user in kernel).
-//
-// %GFP_HIGHUSER is for userspace allocations that may be mapped to userspace,
-// do not need to be directly accessible by the kernel but that cannot
-// move once in use. An example may be a hardware allocation that maps
-// data directly into userspace but has no addressing limitations.
-//
-// %GFP_HIGHUSER_MOVABLE is for userspace allocations that the kernel does not
-// need direct access to but can use kmap() when access is required. They
-// are expected to be movable via page reclaim or page migration. Typically,
-// pages on the LRU would also be allocated with %GFP_HIGHUSER_MOVABLE.
-//
-// %GFP_TRANSHUGE and %GFP_TRANSHUGE_LIGHT are used for THP allocations. They
-// are compound allocations that will generally fail quickly if memory is not
-// available and will not wake kswapd/kcompactd on failure. The _LIGHT
-// version does not attempt reclaim/compaction at all and is by default used
-// in page fault path, while the non-light is used by khugepaged.
 // min - return minimum of two values of the same or compatible types
 // @x: first value
 // @y: second value
@@ -1914,10 +1760,6 @@
 // Resource extended types
 // Userland may not map this resource
 // No address assigned yet
-// Need to take variadic arguments even though we don't use them, as dev_fmt()
-// may only just have been expanded and may result in multiple arguments.
-// Dummy dev_printk for disabled debugging statements to use whilst maintaining
-// gcc's format checking.
 // Generate SD flag bits
 // Device/Port type
 // Root Port
@@ -1977,148 +1819,674 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+macro_rules! BIT_WORD {
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const DBG_SCHED_LIMIT: i32 = 64i32;
+
+const DELAY_CONST_MAX: i32 = 20000i32;
+
+const DMA_ATTR_NO_WARN: u64 = 1u64 << 8i32;
+
+const EBUSY: i32 = 16i32;
+
+const ED_C: i32 = 0x02i32;
+
+const ED_DEQUEUE: i32 = 1i32 << 27i32;
+
+const ED_H: i32 = 0x01i32;
+
+const ED_IDLE: i32 = 0x00i32;
+
+const ED_IN: i32 = 0x02i32 << 11i32;
+
+const ED_ISO: i32 = 1i32 << 15i32;
+
+const ED_LOWSPEED: i32 = 1i32 << 13i32;
+
+const ED_OPER: i32 = 0x02i32;
+
+const ED_OUT: i32 = 0x01i32 << 11i32;
+
+const ED_SKIP: i32 = 1i32 << 14i32;
+
+const ED_UNLINK: i32 = 0x01i32;
+
+const EINPROGRESS: i32 = 115i32;
+
+const EMSGSIZE: i32 = 90i32;
+
+const ENODEV: i32 = 19i32;
+
+const ENOMEM: i32 = 12i32;
+
+const ENOSPC: i32 = 28i32;
+
+const EOVERFLOW: i32 = 75i32;
+
+const EPIPE: i32 = 32i32;
+
+const ESHUTDOWN: i32 = 108i32;
+
+const FIT: i32 = 1i32 << 31i32;
+
+const FI: i32 = 0x2edfi32;
 
 macro_rules! FSMP {
-($fi:expr) => {
-32767 & 6u32.wrapping_mul($fi.wrapping_sub(210)) / 7
-};
+    ($fi:expr) => {
+        0x7fff & 6u32.wrapping_mul($fi.wrapping_sub(210)) / 7
+    };
 }
 
+/// DOC: Useful GFP flag combinations
+///
+/// Useful GFP flag combinations
+///
+/// Useful GFP flag combinations that are commonly used. It is recommended
+/// that subsystems start with one of these combinations and then set/clear
+/// %__GFP_FOO flags as necessary.
+///
+/// %GFP_ATOMIC users can not sleep and need the allocation to succeed. A lower
+/// watermark is applied to allow access to "atomic reserves".
+/// The current implementation doesn't support NMI, nor contexts that disable
+/// preemption under PREEMPT_RT. This includes raw_spin_lock() and plain
+/// preempt_disable() - see "Memory allocation" in
+/// Documentation/core-api/real-time/differences.rst for more info.
+///
+/// %GFP_KERNEL is typical for kernel-internal allocations. The caller requires
+/// %ZONE_NORMAL or a lower zone for direct access but can direct reclaim.
+///
+/// %GFP_KERNEL_ACCOUNT is the same as GFP_KERNEL, except the allocation is
+/// accounted to the active cgroup context.
+///
+/// %GFP_NOWAIT is for kernel allocations that should not stall for direct
+/// reclaim, start physical IO or use any filesystem callback.  It is very
+/// likely to fail to allocate memory, even for very small allocations.
+/// The same restrictions on calling contexts apply as for %GFP_ATOMIC.
+///
+/// %GFP_NOIO will use direct reclaim to discard clean pages or slab pages
+/// that do not require the starting of any physical IO.
+/// Please try to avoid using this flag directly and instead use
+/// memalloc_noio_{save,restore} to mark the whole scope which cannot
+/// perform any IO with a short explanation why. All allocation requests
+/// will inherit GFP_NOIO implicitly.
+///
+/// %GFP_NOFS will use direct reclaim but will not use any filesystem interfaces.
+/// Please try to avoid using this flag directly and instead use
+/// memalloc_nofs_{save,restore} to mark the whole scope which cannot/shouldn't
+/// recurse into the FS layer with a short explanation why. All allocation
+/// requests will inherit GFP_NOFS implicitly.
+///
+/// %GFP_USER is for userspace allocations that also need to be directly
+/// accessibly by the kernel or hardware. It is typically used by hardware
+/// for buffers that are mapped to userspace (e.g. graphics) that hardware
+/// still must DMA to. cpuset limits are enforced for these allocations.
+///
+/// %GFP_DMA exists for historical reasons and should be avoided where possible.
+/// The flags indicates that the caller requires that the lowest zone be
+/// used (%ZONE_DMA or 16M on x86-64). Ideally, this would be removed but
+/// it would require careful auditing as some users really require it and
+/// others use the flag to avoid lowmem reserves in %ZONE_DMA and treat the
+/// lowest zone as a type of emergency reserve.
+///
+/// %GFP_DMA32 is similar to %GFP_DMA except that the caller requires a 32-bit
+/// address. Note that kmalloc(..., GFP_DMA32) does not return DMA32 memory
+/// because the DMA32 kmalloc cache array is not implemented.
+/// (Reason: there is no such user in kernel).
+///
+/// %GFP_HIGHUSER is for userspace allocations that may be mapped to userspace,
+/// do not need to be directly accessible by the kernel but that cannot
+/// move once in use. An example may be a hardware allocation that maps
+/// data directly into userspace but has no addressing limitations.
+///
+/// %GFP_HIGHUSER_MOVABLE is for userspace allocations that the kernel does not
+/// need direct access to but can use kmap() when access is required. They
+/// are expected to be movable via page reclaim or page migration. Typically,
+/// pages on the LRU would also be allocated with %GFP_HIGHUSER_MOVABLE.
+///
+/// %GFP_TRANSHUGE and %GFP_TRANSHUGE_LIGHT are used for THP allocations. They
+/// are compound allocations that will generally fail quickly if memory is not
+/// available and will not wake kswapd/kcompactd on failure. The _LIGHT
+/// version does not attempt reclaim/compaction at all and is by default used
+/// in page fault path, while the non-light is used by khugepaged.
+macro_rules! GFP_ATOMIC {
+    () => {
+        (BIT!(___GFP_HIGH_BIT as i32) as u32)
+            | (BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32) as u32)
+    };
+}
+
+macro_rules! GFP_KERNEL {
+    () => {
+        ((BIT!(___GFP_DIRECT_RECLAIM_BIT as i32)
+            | BIT!(___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+            | (BIT!(___GFP_IO_BIT as i32) as u32) | (BIT!(___GFP_FS_BIT as i32) as u32)
+    };
+}
+
+const HCD_FLAG_HW_ACCESSIBLE: i32 = 0i32;
+
+const HCD_FLAG_POLL_RH: i32 = 2i32;
+
 macro_rules! HCD_HW_ACCESSIBLE {
-($hcd:expr) => {
-(unsafe { (*$hcd).flags }) & 1u64
-};
+    ($hcd:expr) => {
+        (unsafe { (*$hcd).flags }) & ((1u32 << 0i32) as u64)
+    };
 }
 
 macro_rules! HCD_POLL_RH {
-($hcd:expr) => {
-(unsafe { (*$hcd).flags }) & 4u64
-};
+    ($hcd:expr) => {
+        (unsafe { (*$hcd).flags }) & ((1u32 << 2i32) as u64)
+    };
 }
 
 macro_rules! HCD_WAKEUP_PENDING {
-($hcd:expr) => {
-(unsafe { (*$hcd).flags }) & 16u64
-};
+    ($hcd:expr) => {
+        (unsafe { (*$hcd).flags }) & ((1u32 << 4i32) as u64)
+    };
+}
+
+const HUB_CHAR_COMMON_LPSM: i32 = 0x0000i32;
+
+const HUB_CHAR_COMMON_OCPM: i32 = 0x0000i32;
+
+const HUB_CHAR_INDV_PORT_LPSM: i32 = 0x0001i32;
+
+const HUB_CHAR_INDV_PORT_OCPM: i32 = 0x0008i32;
+
+const HUB_CHAR_NO_LPSM: i32 = 0x0002i32;
+
+const HUB_CHAR_NO_OCPM: i32 = 0x0010i32;
+
+const HZ: i32 = 1000i32;
+
+const IO_WATCHDOG_OFF: u32 = 0xffffff00u32;
+
+macro_rules! IRQ_NOTMINE {
+    () => {
+        IRQ_NONE as i32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
+/// Change timeval to jiffies, trying to avoid the
+/// most obvious overflows..
+///
+/// And some not so obvious.
+///
+/// Note that we don't want to return LONG_MAX, because
+/// for various timeout reasons we often end up having
+/// to wait "jiffies+1" in order to guarantee that we wait
+/// at _least_ "jiffies" - so "jiffies+1" had better still
+/// be positive.
+macro_rules! MAX_JIFFY_OFFSET {
+    () => {
+        (((!0u64 >> 1i32) as i64) >> 1i32).wrapping_sub(1)
+    };
+}
+
+const MAX_ROOT_PORTS: i32 = 15i32;
+
+const MSEC_PER_SEC: i64 = 1000i64;
+
+macro_rules! NUMA_NO_NODE {
+    () => {
+        1i32.wrapping_neg()
+    };
+}
+
+const NUM_INTS: i32 = 32i32;
+
+const OHCI_BLF: i32 = 1i32 << 2i32;
+
+const OHCI_CLF: i32 = 1i32 << 1i32;
+
+const OHCI_CONTROL_INIT: i32 = 3i32 << 0i32;
+
+const OHCI_CTRL_BLE: i32 = 1i32 << 5i32;
+
+const OHCI_CTRL_CBSR: i32 = 3i32 << 0i32;
+
+const OHCI_CTRL_CLE: i32 = 1i32 << 4i32;
+
+const OHCI_CTRL_HCFS: i32 = 3i32 << 6i32;
+
+const OHCI_CTRL_IE: i32 = 1i32 << 3i32;
+
+const OHCI_CTRL_IR: i32 = 1i32 << 8i32;
+
+const OHCI_CTRL_PLE: i32 = 1i32 << 2i32;
+
+const OHCI_CTRL_RWC: i32 = 1i32 << 9i32;
+
+const OHCI_CTRL_RWE: i32 = 1i32 << 10i32;
+
+const OHCI_HCR: i32 = 1i32 << 0i32;
+
+const OHCI_INTR_FNO: i32 = 1i32 << 5i32;
+
+const OHCI_INTR_INIT: i32 = 1i32 << 31i32 | 1i32 << 6i32 | 1i32 << 4i32 | 1i32 << 3i32
+    | 1i32 << 1i32;
+
+const OHCI_INTR_MIE: i32 = 1i32 << 31i32;
+
+const OHCI_INTR_OC: i32 = 1i32 << 30i32;
+
+const OHCI_INTR_RD: i32 = 1i32 << 3i32;
+
+const OHCI_INTR_RHSC: i32 = 1i32 << 6i32;
+
+const OHCI_INTR_SF: i32 = 1i32 << 2i32;
+
+const OHCI_INTR_SO: i32 = 1i32 << 0i32;
+
+const OHCI_INTR_UE: i32 = 1i32 << 4i32;
+
+const OHCI_INTR_WDH: i32 = 1i32 << 1i32;
+
+const OHCI_OCR: i32 = 1i32 << 3i32;
+
+const OHCI_QUIRK_AMD756: i32 = 0x01i32;
+
+const OHCI_QUIRK_AMD_PLL: i32 = 0x200i32;
+
+const OHCI_QUIRK_AMD_PREFETCH: i32 = 0x400i32;
+
+const OHCI_QUIRK_FRAME_NO: i32 = 0x80i32;
+
+const OHCI_QUIRK_GLOBAL_SUSPEND: i32 = 0x800i32;
+
+const OHCI_QUIRK_HUB_POWER: i32 = 0x100i32;
+
+const OHCI_QUIRK_INITRESET: i32 = 0x04i32;
+
+const OHCI_QUIRK_NEC: i32 = 0x40i32;
+
+const OHCI_QUIRK_QEMU: i32 = 0x1000i32;
+
+const OHCI_QUIRK_SUPERIO: i32 = 0x02i32;
+
+const OHCI_QUIRK_ZFMICRO: i32 = 0x20i32;
+
+const OHCI_SCHED_ENABLES: i32 = 1i32 << 4i32 | 1i32 << 5i32 | 1i32 << 2i32
+    | 1i32 << 3i32;
+
+const OHCI_SOC: i32 = 3i32 << 16i32;
+
+const OHCI_USB_OPER: i32 = 2i32 << 6i32;
+
+const OHCI_USB_RESET: i32 = 0i32 << 6i32;
+
+const OHCI_USB_RESUME: i32 = 1i32 << 6i32;
+
+const OHCI_USB_SUSPEND: i32 = 3i32 << 6i32;
+
 macro_rules! OKAY_TO_TAKEBACK {
-($ohci:expr, $ed:expr) => {
-(unsafe { (*$ohci).wdh_cnt }.wrapping_sub(unsafe { (*$ed).takeback_wdh_cnt }) as i32) >= 0
-};
+    ($ohci:expr, $ed:expr) => {
+        (unsafe { (*$ohci).wdh_cnt.wrapping_sub((*$ed).takeback_wdh_cnt) as i32 }) >= 0
+    };
+}
+
+macro_rules! PAGE_SIZE {
+    () => {
+        _AC!() << 12i32
+    };
 }
 
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
+
+const PIPE_BULK: i32 = 3i32;
+
+const PIPE_CONTROL: i32 = 2i32;
+
+const PIPE_ISOCHRONOUS: i32 = 0i32;
+
+const PORT_RESET_HW_MSEC: i32 = 10i32;
+
+const PORT_RESET_MSEC: i32 = 50i32;
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
 }
+
+const RH_A_DT: i32 = 1i32 << 10i32;
+
+const RH_A_NDP: i32 = 0xffi32 << 0i32;
+
+const RH_A_NOCP: i32 = 1i32 << 12i32;
+
+const RH_A_NPS: i32 = 1i32 << 9i32;
+
+const RH_A_OCPM: i32 = 1i32 << 11i32;
+
+const RH_A_POTPGT: i32 = 0xffi32 << 24i32;
+
+const RH_A_PSM: i32 = 1i32 << 8i32;
+
+const RH_B_DR: i32 = 0x0000ffffi32;
+
+const RH_B_PPCM: u32 = 0xffff0000u32;
+
+const RH_HS_CRWE: u32 = 0x80000000u32;
+
+const RH_HS_DRWE: i32 = 0x00008000i32;
+
+const RH_HS_LPSC: i32 = 0x00010000i32;
+
+const RH_HS_LPS: i32 = 0x00000001i32;
+
+const RH_HS_OCIC: i32 = 0x00020000i32;
+
+const RH_HS_OCI: i32 = 0x00000002i32;
+
+const RH_PS_CCS: i32 = 0x00000001i32;
+
+const RH_PS_CSC: i32 = 0x00010000i32;
+
+const RH_PS_LSDA: i32 = 0x00000200i32;
+
+const RH_PS_OCIC: i32 = 0x00080000i32;
+
+const RH_PS_PESC: i32 = 0x00020000i32;
+
+const RH_PS_PES: i32 = 0x00000002i32;
+
+const RH_PS_POCI: i32 = 0x00000008i32;
+
+const RH_PS_PPS: i32 = 0x00000100i32;
+
+const RH_PS_PRSC: i32 = 0x00100000i32;
+
+const RH_PS_PRS: i32 = 0x00000010i32;
+
+const RH_PS_PSSC: i32 = 0x00040000i32;
+
+const RH_PS_PSS: i32 = 0x00000004i32;
+
+const SG_CHAIN: u64 = 0x01u64;
+
+const SG_END: u64 = 0x02u64;
+
+const SG_PAGE_LINK_MASK: u64 = 0x01u64 | 0x02u64;
+
+const SIZE_MAX: u64 = !(0i32 as u64);
+
+const S_IRUGO: i32 = 0o0400i32 | 0o0040i32 | 0o0004i32;
 
 macro_rules! TD_CC_GET {
-($td_p:expr) => {
-($td_p) >> 28i32 & 15
-};
+    ($td_p:expr) => {
+        ($td_p) >> 28i32 & 0x0f
+    };
 }
 
+const TD_CC_NOERROR: i32 = 0x00i32;
+
+const TD_CC: u32 = 0xf0000000u32;
+
+const TD_DATAUNDERRUN: i32 = 0x09i32;
+
 macro_rules! TD_DI_SET {
-($X:expr) => {
-(($X) & 7) << 21i32
-};
+    ($X:expr) => {
+        (($X) & 0x07) << 21i32
+    };
 }
+
+const TD_DONE: i32 = 0x00020000i32;
+
+const TD_DP_IN: i32 = 0x00100000i32;
+
+const TD_DP_OUT: i32 = 0x00080000i32;
+
+const TD_DP_SETUP: i32 = 0x00000000i32;
+
+const TD_DP: i32 = 0x00180000i32;
 
 /// sizeof (struct td) ~= 64 == 2^6 ...
 macro_rules! TD_HASH_FUNC {
-($td_dma:expr) => {
-(($td_dma) ^ ($td_dma) >> 6i32) % 64
-};
+    ($td_dma:expr) => {
+        (($td_dma) ^ ($td_dma) >> 6i32) % 64
+    };
+}
+
+const TD_ISO: i32 = 0x00010000i32;
+
+const TD_MASK: u32 = !0x1fi32 as u32;
+
+const TD_R: i32 = 0x00040000i32;
+
+const TD_T_DATA0: i32 = 0x02000000i32;
+
+const TD_T_DATA1: i32 = 0x03000000i32;
+
+const TD_T_TOGGLE: i32 = 0x00000000i32;
+
+const TD_T: i32 = 0x03000000i32;
+
+/// The microseconds/nanosecond delay multiplicators are used to convert a
+/// constant microseconds/nanoseconds value to a value which can be used by the
+/// architectures specific implementation to transform it into loops.
+macro_rules! UDELAY_CONST_MULT {
+    () => {
+        ((1u64 << 32i32).wrapping_add(1000000).wrapping_sub(1) / 1000000) as u64
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
 }
 
+const URB_ISO_ASAP: i32 = 0x0002i32;
+
+const URB_NO_INTERRUPT: i32 = 0x0080i32;
+
+const URB_SHORT_NOT_OK: i32 = 0x0001i32;
+
+const URB_ZERO_PACKET: i32 = 0x0040i32;
+
+const USB_DIR_IN: i32 = 0x80i32;
+
+const USB_DT_HUB: i32 = 0x01i32 << 5i32 | 0x09;
+
+const USB_ENDPOINT_MAXP_MASK: i32 = 0x07ffi32;
+
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Action modifiers
+///
+/// Action modifiers
+///
+/// %__GFP_NOWARN suppresses allocation failure reports.
+///
+/// %__GFP_COMP address compound page metadata.
+///
+/// %__GFP_ZERO returns a zeroed page on success.
+///
+/// %__GFP_ZEROTAGS zeroes memory tags at allocation time. Setting memory tags at
+/// the same time as zeroing memory (e.g., with __GFP_ZERO) has minimal
+/// additional performance impact. However, __GFP_ZEROTAGS also zeroes the tags
+/// even if memory is not getting zeroed at allocation time (e.g.,
+/// with init_on_free).
+///
+/// %__GFP_SKIP_KASAN makes KASAN skip unpoisoning on page allocation.
+/// Used for userspace and vmalloc pages; the latter are unpoisoned by
+/// kasan_unpoison_vmalloc instead. If passed to vmalloc, kasan_unpoison_vmalloc
+/// is skipped too. For userspace pages, results in poisoning being skipped as
+/// well, see should_skip_kasan_poison for details. Only effective in HW_TAGS mode.
+macro_rules! __GFP_NOWARN {
+    () => {
+        BIT!(___GFP_NOWARN_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// __acquire() - function to acquire context lock exclusively
@@ -2126,40 +2494,45 @@ macro_rules! ____or {
 ///
 /// No-op function that acquires the given context lock instance @x exclusively.
 macro_rules! __acquire {
-() => {
-__acquire_ctx_lock!();
-};
+    () => {
+        __acquire_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_ctx_lock {
-() => {
-while false {
-}
-};
-}
-
-macro_rules! __cmp_once__5 {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: i32;
-let __v2: $type = ($x) as $type;
-let __v3: $type = $y;
-__v = if (__v2 as i32) > (__v3 as i32) { __v2 as i32 } else { __v3 as i32 };
-__v
-}
-};
+    () => {};
 }
 
 macro_rules! __cmp_once {
-($type:ty, $x:expr, $y:expr) => {
-{
-let mut __v: $type;
-let __v2: $type = ($x) as $type;
-let __v3: $type = $y;
-__v = if __v2 < __v3 { __v2 } else { __v3 };
-__v
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: $type;
+            let __UNIQUE_ID_x__1: $type = ($x) as $type;
+            let __UNIQUE_ID_y__1: $type = $y;
+            __v = if __UNIQUE_ID_x__1 < __UNIQUE_ID_y__1 {
+                __UNIQUE_ID_x__1
+            } else {
+                __UNIQUE_ID_y__1
+            };
+            __v
+        }
+    };
 }
-};
+
+macro_rules! __cmp_once__5 {
+    ($type:ty, $x:expr, $y:expr) => {
+        {
+            let mut __v: i32;
+            let __UNIQUE_ID_x__1: $type = ($x) as $type;
+            let __UNIQUE_ID_y__1: $type = $y;
+            __v = if (__UNIQUE_ID_x__1 as i32) > (__UNIQUE_ID_y__1 as i32) {
+                __UNIQUE_ID_x__1 as i32
+            } else {
+                __UNIQUE_ID_y__1 as i32
+            };
+            __v
+        }
+    };
 }
 
 /// __flex_counter() - Get pointer to counter member for the given
@@ -2179,10 +2552,10 @@ __v
 /// variable; it must be used directly.
 ///
 /// If p->array is unannotated, this returns (void *)NULL.
-macro_rules! __flex_counter {
-($__obj_ptr:expr) => {
-unsafe { core::ptr::addr_of_mut!((*$__obj_ptr).length) }
-};
+macro_rules! __flex_counter__2 {
+    ($__obj_ptr:expr) => {
+        unsafe { core::ptr::addr_of_mut!((*$__obj_ptr).length) }
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2192,54 +2565,79 @@ unsafe { core::ptr::addr_of_mut!((*$__obj_ptr).length) }
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 macro_rules! __le16_to_cpu {
-($x:expr) => {
-($x) as u16
-};
+    ($x:expr) => {
+        ($x) as u16
+    };
 }
 
-macro_rules! __must_be_array__27 {
-() => {
-core::mem::size_of::<__SlateRecord_ohci_hcd_c_193_4>() as i32
-};
+macro_rules! __must_be_array__5 {
+    () => {
+        core::mem::size_of::<__SlateRecord_ohci_hcd_c_193_4>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__2 {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__5 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __put_unaligned_t - write an unaligned value to memory.
@@ -2251,15 +2649,16 @@ ____or!()
 /// behavior from approaches like type punning that require -fno-strict-aliasing
 /// in order to be correct. The void* cast silences ubsan warnings.
 macro_rules! __put_unaligned_t {
-($type:ty, $val:expr, $ptr:expr) => {
-loop {
-let mut __put_unaligned_val: $type = $val;
-unsafe { __builtin_memcpy($ptr, core::ptr::addr_of_mut!(__put_unaligned_val) as *const (), core::mem::size_of::<$type>() as u64) };
-if true {
-break;
-}
-}
-};
+    ($type:ty, $val:expr, $ptr:expr) => {
+        let mut __put_unaligned_val: $type = $val;
+        unsafe {
+            core::ptr::copy_nonoverlapping(
+                core::ptr::addr_of_mut!(__put_unaligned_val) as *const u8,
+                ($ptr) as *mut u8,
+                (core::mem::size_of::<$type>() as u64) as usize,
+            )
+        };
+    };
 }
 
 /// __release() - function to release context lock exclusively
@@ -2267,16 +2666,13 @@ break;
 ///
 /// No-op function that releases the given context lock instance @x.
 macro_rules! __release {
-() => {
-__release_ctx_lock!();
-};
+    () => {
+        __release_ctx_lock!();
+    };
 }
 
 macro_rules! __release_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// __set_flex_counter() - Set the counter associated with the given flexible
@@ -2286,15 +2682,15 @@ while false {
 ///
 /// This is a no-op if no annotation exists. Count needs to be checked with
 /// overflows_flex_counter_type() before using this function.
-macro_rules! __set_flex_counter__2 {
-($COUNT:expr, $__obj_ptr:expr) => {
-let mut __v: u16;
-let __v2: u16 = ($COUNT) as u16;
-unsafe {
-*__flex_counter!($__obj_ptr) = __v2;
-}
-__v = __v2;
-};
+macro_rules! __set_flex_counter {
+    ($COUNT:expr, $__obj_ptr:expr) => {
+        let mut __v: u16;
+        let __v2: u16 = ($COUNT) as u16;
+        unsafe {
+            *__flex_counter__2!($__obj_ptr) = __v2;
+        }
+        __v = __v2;
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2319,33 +2715,48 @@ __v = __v2;
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type__2!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type__2!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32.wrapping_mul(((core::mem::size_of::<i32>() as u64) < 4) as i32),
+                )
+        }
+    };
 }
 
 macro_rules! __swab16 {
-($x:expr) => {
-unsafe { __slate_intrinsic_1a0c079c71348b00(($x) as u16) }
-};
+    ($x:expr) => {
+        unsafe { __slate_intrinsic_1a0c079c71348b00(($x) as u16) as u16 }
+    };
 }
 
 macro_rules! __swab32 {
-($x:expr) => {
-unsafe { __slate_intrinsic_e94e9cf815168b51(($x) as u32) }
-};
+    ($x:expr) => {
+        unsafe { __slate_intrinsic_e94e9cf815168b51(($x) as u32) as u32 }
+    };
 }
 
 macro_rules! __timer_init {
-($_timer:expr, $_fn:expr, $_flags:expr) => {
-unsafe { timer_init_key($_timer, $_fn, ($_flags) as u32, core::ptr::null::<u8>(), core::ptr::null_mut::<lock_class_key>()) };
-};
+    ($_timer:expr, $_fn:expr, $_flags:expr) => {
+        unsafe {
+            timer_init_key(
+                $_timer,
+                $_fn,
+                ($_flags) as u32,
+                core::ptr::null::<u8>(),
+                core::ptr::null_mut::<lock_class_key>(),
+            )
+        };
+    };
 }
 
 macro_rules! __types_ok__2 {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2358,34 +2769,28 @@ __sign_use!($ux) & __sign_use!($uy)
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 /// only little endian
 macro_rules! big_endian_desc {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 /// check_add_overflow() - Calculate addition with overflow checking
@@ -2398,17 +2803,17 @@ macro_rules! big_endian_desc {
 /// *@d holds the results of the attempted addition, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_add_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_add(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = (($a) as i128) + (($b) as i128);
+                unsafe {
+                    *$d = __t as u64;
+                }
+                ((__t as u64) as i128) != __t
+            },
+        )
+    };
 }
 
 /// check_mul_overflow() - Calculate multiplication with overflow checking
@@ -2421,34 +2826,19 @@ __t.checked_add(__t2).is_none() || ((__t3 as u64) as i128) != __t3
 /// *@d holds the results of the attempted multiplication, regardless of whether
 /// wrap-around occurred.
 macro_rules! check_mul_overflow {
-($a:expr, $b:expr, $d:expr) => {
-__must_check_overflow({
-let __t: i128 = ($a) as i128;
-let __t2: i128 = ($b) as i128;
-let __t3: i128 = __t.wrapping_mul(__t2);
-unsafe {
-*$d = __t3 as u64;
-}
-__t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
-})
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__4 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__11!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+    ($a:expr, $b:expr, $d:expr) => {
+        __must_check_overflow(
+            {
+                let __t: i128 = ($a) as i128;
+                let __t2: i128 = ($b) as i128;
+                let __t3: i128 = __t.wrapping_mul(__t2);
+                unsafe {
+                    *$d = __t3 as u64;
+                }
+                __t.checked_mul(__t2).is_none() || ((__t3 as u64) as i128) != __t3
+            },
+        )
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2458,31 +2848,18 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__2 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { (($ptr) as *const u8).wrapping_offset(-(offsetof__5!() as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__21 {
-($ptr:expr) => {
-{
-let mut __v: *mut ohci_hcd;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__51!() as isize)) }) as *mut ()) as *mut ohci_hcd;
-__v
-}
-};
+macro_rules! container_of__6 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__10!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2492,48 +2869,18 @@ __v
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__27 {
-($ptr:expr) => {
-{
-let mut __v: *mut ed;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__15!() as isize)) }) as *mut ()) as *mut ed;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__29 {
-($ptr:expr) => {
-{
-let mut __v: *mut urb_priv;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__56!() as isize)) }) as *mut ()) as *mut urb_priv;
-__v
-}
-};
-}
-
-/// container_of - cast a member of a structure out to the containing structure
-/// @ptr:	the pointer to the member.
-/// @type:	the type of the container struct this is embedded in.
-/// @member:	the name of the member within the struct.
-///
-/// WARNING: any const qualifier of @ptr is lost.
-/// Do not use container_of() in new code.
-macro_rules! container_of__34 {
-($ptr:expr) => {
-{
-let mut __v: *mut td;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__60!() as isize)) }) as *mut ()) as *mut td;
-__v
-}
-};
+macro_rules! container_of__22 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut ohci_hcd;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__36!() as isize)) as *mut ())
+                    as *mut ohci_hcd
+            };
+            __v
+        }
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -2544,48 +2891,321 @@ __v
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
 macro_rules! container_of__7 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__7!() as isize)) }) as *mut ()) as *mut $type;
-__v
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__7!() as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
-};
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__42 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut td;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__59!() as isize)) as *mut ()) as *mut td
+            };
+            __v
+        }
+    };
+}
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__4 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                ((($ptr) as *const u8).wrapping_offset(-(offsetof__5!() as isize))
+                    as *mut ()) as *mut $type
+            };
+            __v
+        }
+    };
+}
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__46 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut ed;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__15!() as isize)) as *mut ()) as *mut ed
+            };
+            __v
+        }
+    };
+}
+
+/// container_of - cast a member of a structure out to the containing structure
+/// @ptr:	the pointer to the member.
+/// @type:	the type of the container struct this is embedded in.
+/// @member:	the name of the member within the struct.
+///
+/// WARNING: any const qualifier of @ptr is lost.
+/// Do not use container_of() in new code.
+macro_rules! container_of__66 {
+    ($ptr:expr) => {
+        {
+            let mut __v: *mut urb_priv;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__47!() as isize)) as *mut ())
+                    as *mut urb_priv
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! dbg_port {
-($hc:expr, $label:expr, $num:expr, $value:expr) => {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(($hc) as *const ohci_hcd)).self_.controller as *const device, c"%s roothub.portstatus [%d] = 0x%08x%s%s%s%s%s%s%s%s%s%s%s%s\n".as_ptr() as *const u8, $label, ($num) as i32, $value, if ($value) & 1048576 != 0 { c" PRSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 524288 != 0 { c" OCIC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 262144 != 0 { c" PSSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 131072 != 0 { c" PESC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 65536 != 0 { c" CSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 512 != 0 { c" LSDA".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 256 != 0 { c" PPS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 16 != 0 { c" PRS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 8 != 0 { c" POCI".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 4 != 0 { c" PSS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 2 != 0 { c" PES".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($value) & 1 != 0 { c" CCS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) };
-}
-};
+    ($hc:expr, $label:expr, $num:expr, $value:expr) => {
+        ohci_dbg__9!(
+            $hc,
+            c"%s roothub.portstatus [%d] = 0x%08x%s%s%s%s%s%s%s%s%s%s%s%s\n".as_ptr()
+                as *mut u8,
+            $label,
+            ($num) as i32,
+            $value,
+            if ($value) & 0x00100000 != 0 {
+                c" PRSC".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00080000 != 0 {
+                c" OCIC".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00040000 != 0 {
+                c" PSSC".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00020000 != 0 {
+                c" PESC".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00010000 != 0 {
+                c" CSC".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00000200 != 0 {
+                c" LSDA".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00000100 != 0 {
+                c" PPS".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00000010 != 0 {
+                c" PRS".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00000008 != 0 {
+                c" POCI".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00000004 != 0 {
+                c" PSS".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00000002 != 0 {
+                c" PES".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if ($value) & 0x00000001 != 0 {
+                c" CCS".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            }
+        );
+    };
 }
 
 macro_rules! dbg_port_sw {
-($hc:expr, $num:expr, $next:expr, $size:expr, $temp:expr) => {
-loop {
-if !$next.is_null() {
-let s_len: u32 = (unsafe { scnprintf(*$next, *$size as u64, c"roothub.portstatus [%d] 0x%08x%s%s%s%s%s%s%s%s%s%s%s%s\n".as_ptr() as *const u8, $num, $temp, if ($temp) & 1048576 != 0 { c" PRSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 524288 != 0 { c" OCIC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 262144 != 0 { c" PSSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 131072 != 0 { c" PESC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 65536 != 0 { c" CSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 512 != 0 { c" LSDA".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 256 != 0 { c" PPS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 16 != 0 { c" PRS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 8 != 0 { c" POCI".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 4 != 0 { c" PSS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 2 != 0 { c" PES".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 1 != 0 { c" CCS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) }) as u32;
-let __v: *mut u32 = $size;
-let __v2: u32 = unsafe { *__v };
-unsafe {
-*__v = __v2.wrapping_sub(s_len);
-}
-let __v4: *mut *mut u8 = $next;
-let __v5: *mut u8 = unsafe { *__v4 };
-unsafe {
-*__v4 = __v5.wrapping_offset(s_len as isize);
-}
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(($hc) as *const ohci_hcd)).self_.controller as *const device, c"roothub.portstatus [%d] 0x%08x%s%s%s%s%s%s%s%s%s%s%s%s\n".as_ptr() as *const u8, $num, $temp, if ($temp) & 1048576 != 0 { c" PRSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 524288 != 0 { c" OCIC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 262144 != 0 { c" PSSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 131072 != 0 { c" PESC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 65536 != 0 { c" CSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 512 != 0 { c" LSDA".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 256 != 0 { c" PPS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 16 != 0 { c" PRS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 8 != 0 { c" POCI".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 4 != 0 { c" PSS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 2 != 0 { c" PES".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if ($temp) & 1 != 0 { c" CCS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) };
-}
-}
-if true {
-break;
-}
-}
-};
+    ($hc:expr, $num:expr, $next:expr, $size:expr, $temp:expr) => {
+        if !::slate_support::opaque_is_null($next) {
+            let mut s_len: u32 = 0;
+            s_len = unsafe {
+                scnprintf(
+                    *$next,
+                    *$size as u64,
+                    c"roothub.portstatus [%d] 0x%08x%s%s%s%s%s%s%s%s%s%s%s%s\n".as_ptr()
+                        as *const u8,
+                    $num,
+                    $temp,
+                    if ($temp) & 0x00100000 != 0 {
+                        c" PRSC".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00080000 != 0 {
+                        c" OCIC".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00040000 != 0 {
+                        c" PSSC".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00020000 != 0 {
+                        c" PESC".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00010000 != 0 {
+                        c" CSC".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00000200 != 0 {
+                        c" LSDA".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00000100 != 0 {
+                        c" PPS".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00000010 != 0 {
+                        c" PRS".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00000008 != 0 {
+                        c" POCI".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00000004 != 0 {
+                        c" PSS".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00000002 != 0 {
+                        c" PES".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if ($temp) & 0x00000001 != 0 {
+                        c" CCS".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                ) as u32
+            };
+            unsafe {
+                *$size = (*$size).wrapping_sub(s_len);
+                *$next = (*$next).wrapping_offset(s_len as isize);
+            }
+        } else {
+            ohci_dbg__13!(
+                $hc,
+                c"roothub.portstatus [%d] 0x%08x%s%s%s%s%s%s%s%s%s%s%s%s\n".as_ptr()
+                    as *mut u8,
+                $num,
+                $temp,
+                if ($temp) & 0x00100000 != 0 {
+                    c" PRSC".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00080000 != 0 {
+                    c" OCIC".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00040000 != 0 {
+                    c" PSSC".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00020000 != 0 {
+                    c" PESC".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00010000 != 0 {
+                    c" CSC".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00000200 != 0 {
+                    c" LSDA".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00000100 != 0 {
+                    c" PPS".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00000010 != 0 {
+                    c" PRS".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00000008 != 0 {
+                    c" POCI".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00000004 != 0 {
+                    c" PSS".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00000002 != 0 {
+                    c" PES".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if ($temp) & 0x00000001 != 0 {
+                    c" CCS".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                }
+            );
+        }
+    };
 }
 
 /// debugfs_create_file - create a file in the debugfs filesystem
@@ -2623,9 +3243,342 @@ break;
 /// passed to them could be an error and they don't crash in that case.
 /// Drivers should generally work fine even if debugfs fails to init anyway.
 macro_rules! debugfs_create_file {
-($name:expr, $mode:expr, $parent:expr, $data:expr, $fops:expr) => {
-unsafe { debugfs_create_file_full(($name) as *const u8, ($mode) as u16, $parent, ($data) as *mut (), core::ptr::null::<()>(), $fops) };
-};
+    ($name:expr, $mode:expr, $parent:expr, $data:expr, $fops:expr) => {
+        unsafe {
+            debugfs_create_file_full(
+                ($name) as *const u8,
+                ($mode) as u16,
+                $parent,
+                ($data) as *mut (),
+                core::ptr::null::<()>(),
+                $fops,
+            )
+        };
+    };
+}
+
+macro_rules! dev_dbg__3 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_no_printk!(c"\x017".as_ptr() as *mut u8, $dev, $fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! dev_dbg__11 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8,
+            $__VA_ARGS____9,
+            $__VA_ARGS____10
+        );
+    };
+}
+
+macro_rules! dev_dbg__12 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8,
+            $__VA_ARGS____9
+        );
+    };
+}
+
+macro_rules! dev_dbg__13 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr, $__VA_ARGS____11:expr, $__VA_ARGS____12:expr, $__VA_ARGS____13:expr, $__VA_ARGS____14:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8,
+            $__VA_ARGS____9,
+            $__VA_ARGS____10,
+            $__VA_ARGS____11,
+            $__VA_ARGS____12,
+            $__VA_ARGS____13,
+            $__VA_ARGS____14
+        );
+    };
+}
+
+macro_rules! dev_dbg__14 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8
+        );
+    };
+}
+
+macro_rules! dev_dbg__5 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2
+        );
+    };
+}
+
+macro_rules! dev_dbg__2 {
+    ($dev:expr, $fmt:expr) => {
+        dev_no_printk__2!(c"\x017".as_ptr() as *mut u8, $dev, $fmt);
+    };
+}
+
+macro_rules! dev_dbg__4 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1
+        );
+    };
+}
+
+macro_rules! dev_dbg__7 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5
+        );
+    };
+}
+
+macro_rules! dev_dbg__8 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4
+        );
+    };
+}
+
+macro_rules! dev_dbg__6 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+macro_rules! dev_dbg__9 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6
+        );
+    };
+}
+
+macro_rules! dev_dbg__15 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr, $__VA_ARGS____11:expr, $__VA_ARGS____12:expr, $__VA_ARGS____13:expr) => {
+        dev_no_printk!(
+            c"\x017".as_ptr() as *mut u8,
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3,
+            $__VA_ARGS____4,
+            $__VA_ARGS____5,
+            $__VA_ARGS____6,
+            $__VA_ARGS____7,
+            $__VA_ARGS____8,
+            $__VA_ARGS____9,
+            $__VA_ARGS____10,
+            $__VA_ARGS____11,
+            $__VA_ARGS____12,
+            $__VA_ARGS____13
+        );
+    };
+}
+
+macro_rules! dev_err__2 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_printk_index_wrap!($dev, $fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! dev_err__3 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        dev_printk_index_wrap!($dev, $fmt, $__VA_ARGS____0, $__VA_ARGS____1);
+    };
+}
+
+macro_rules! dev_err {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_wrap__4!($dev, $fmt);
+    };
+}
+
+macro_rules! dev_err__5 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        dev_printk_index_wrap!(
+            $dev,
+            $fmt,
+            $__VA_ARGS____0,
+            $__VA_ARGS____1,
+            $__VA_ARGS____2,
+            $__VA_ARGS____3
+        );
+    };
+}
+
+/// Dummy dev_printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! dev_no_printk__2 {
+    ($level:expr, $dev:expr, $fmt:expr) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                _dev_printk(
+                    ($level) as *const u8,
+                    ($dev) as *const device,
+                    ($fmt) as *const u8,
+                )
+            };
+        }
+    };
+}
+
+/// Dummy dev_printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! dev_no_printk {
+    ($level:expr, $dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        if 0i32 != 0i32 {
+            unsafe {
+                _dev_printk(
+                    ($level) as *const u8,
+                    ($dev) as *const device,
+                    ($fmt) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+/// Need to take variadic arguments even though we don't use them, as dev_fmt()
+/// may only just have been expanded and may result in multiple arguments.
+macro_rules! dev_printk_index_emit {
+    () => {
+        printk_index_subsys_emit!();
+    };
+}
+
+macro_rules! dev_printk_index_wrap__5 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_warn(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__4 {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_emit!();
+        unsafe { _dev_err(($dev) as *const device, ($fmt) as *const u8) };
+    };
+}
+
+macro_rules! dev_printk_index_wrap {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_err(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_printk_index_wrap__3 {
+    ($dev:expr, $fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        dev_printk_index_emit!();
+        unsafe {
+            _dev_warn(($dev) as *const device, ($fmt) as *const u8, $($__VA_ARGS__,)*)
+        };
+    };
+}
+
+macro_rules! dev_warn {
+    ($dev:expr, $fmt:expr) => {
+        dev_printk_index_wrap__5!($dev, $fmt);
+    };
+}
+
+macro_rules! dev_warn__2 {
+    ($dev:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        dev_printk_index_wrap__3!($dev, $fmt, $__VA_ARGS____0);
+    };
 }
 
 /// flex_array_size() - Calculate size of a flexible array member
@@ -2638,70 +3591,95 @@ unsafe { debugfs_create_file_full(($name) as *const u8, ($mode) as u16, $parent,
 /// elements, at the end of structure @p.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! flex_array_size__3 {
-($count:expr) => {
-size_mul($count, (core::mem::size_of::<*mut td>() as u64).wrapping_add(__must_be_array__27!() as u64))
-};
+macro_rules! flex_array_size {
+    ($count:expr) => {
+        size_mul(
+            $count,
+            (core::mem::size_of::<*mut td>() as u64)
+                .wrapping_add(__must_be_array__5!() as u64),
+        )
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type__2 {
-() => {
-1i32.wrapping_neg() < 1
-};
+    () => {
+        (1i32.wrapping_neg() as i32) < 1i32
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
 }
 
 macro_rules! kcsan_wmb {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// list_entry - get the struct for this entry
 /// @ptr:	the &struct list_head pointer.
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__19 {
-($ptr:expr) => {
-container_of__27!($ptr)
-};
+macro_rules! list_entry__23 {
+    ($ptr:expr) => {
+        container_of__66!($ptr)
+    };
 }
 
 /// list_entry - get the struct for this entry
 /// @ptr:	the &struct list_head pointer.
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__20 {
-($ptr:expr) => {
-container_of__29!($ptr)
-};
+macro_rules! list_entry__10 {
+    ($ptr:expr, $type:ty) => {
+        container_of__7!($ptr, $type)
+    };
+}
+
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry__7 {
+    ($ptr:expr) => {
+        container_of__42!($ptr)
+    };
+}
+
+/// list_entry - get the struct for this entry
+/// @ptr:	the &struct list_head pointer.
+/// @type:	the type of the struct this is embedded in.
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_entry__37 {
+    ($ptr:expr) => {
+        container_of__46!($ptr)
+    };
 }
 
 /// list_entry - get the struct for this entry
@@ -2709,29 +3687,9 @@ container_of__29!($ptr)
 /// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry__3 {
-($ptr:expr, $type:ty) => {
-container_of__4!($ptr, $type)
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__14 {
-($ptr:expr, $type:ty) => {
-container_of__7!($ptr, $type)
-};
-}
-
-/// list_entry - get the struct for this entry
-/// @ptr:	the &struct list_head pointer.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-macro_rules! list_entry__8 {
-($ptr:expr) => {
-container_of__34!($ptr)
-};
+    ($ptr:expr, $type:ty) => {
+        container_of__6!($ptr, $type)
+    };
 }
 
 /// list_entry_is_head - test if the entry points to the head of the list
@@ -2739,9 +3697,12 @@ container_of__34!($ptr)
 /// @head:	the head for your list.
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_entry_is_head {
-($pos:expr, $head:expr, $member:ident) => {
-list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const list_head, ($head) as *const list_head)
-};
+    ($pos:expr, $head:expr, $member:ident) => {
+        list_is_head(
+            unsafe { core::ptr::addr_of_mut!((*$pos).$member) as *const list_head },
+            ($head) as *const list_head,
+        )
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2750,22 +3711,10 @@ list_is_head((unsafe { core::ptr::addr_of_mut!((*$pos).$member) }) as *const lis
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__4 {
-($ptr:expr, $type:ty) => {
-list_entry__3!(unsafe { (*$ptr).next }, $type)
-};
-}
-
-/// list_first_entry - get the first element from a list
-/// @ptr:	the list head to take the element from.
-/// @type:	the type of the struct this is embedded in.
-/// @member:	the name of the list_head within the struct.
-///
-/// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__19 {
-($ptr:expr) => {
-list_entry__8!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__15 {
+    ($ptr:expr) => {
+        unsafe { list_entry__23!((*$ptr).next) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2775,9 +3724,9 @@ list_entry__8!(unsafe { (*$ptr).next })
 ///
 /// Note, that list is expected to be not empty.
 macro_rules! list_first_entry__22 {
-($ptr:expr) => {
-list_entry__20!(unsafe { (*$ptr).next })
-};
+    ($ptr:expr) => {
+        unsafe { list_entry__7!((*$ptr).next) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2786,10 +3735,10 @@ list_entry__20!(unsafe { (*$ptr).next })
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__24 {
-($ptr:expr) => {
-list_entry__19!(unsafe { (*$ptr).next })
-};
+macro_rules! list_first_entry__10 {
+    ($ptr:expr) => {
+        unsafe { list_entry__37!((*$ptr).next) }
+    };
 }
 
 /// list_first_entry - get the first element from a list
@@ -2798,37 +3747,49 @@ list_entry__19!(unsafe { (*$ptr).next })
 /// @member:	the name of the list_head within the struct.
 ///
 /// Note, that list is expected to be not empty.
-macro_rules! list_first_entry__30 {
-($ptr:expr, $type:ty) => {
-list_entry__14!(unsafe { (*$ptr).next }, $type)
-};
+macro_rules! list_first_entry__26 {
+    ($ptr:expr, $type:ty) => {
+        unsafe { list_entry__10!((*$ptr).next, $type) }
+    };
 }
 
-/// list_next_entry - get the next element in list
-/// @pos:	the type * to cursor
+/// list_first_entry - get the first element from a list
+/// @ptr:	the list head to take the element from.
+/// @type:	the type of the struct this is embedded in.
 /// @member:	the name of the list_head within the struct.
-macro_rules! list_next_entry__21 {
-($pos:expr, $member:ident) => {
-list_entry__20!(unsafe { (*$pos).$member.next })
-};
+///
+/// Note, that list is expected to be not empty.
+macro_rules! list_first_entry__5 {
+    ($ptr:expr, $type:ty) => {
+        unsafe { list_entry__3!((*$ptr).next, $type) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry__7 {
-($pos:expr, $member:ident) => {
-list_entry__8!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__37!((*$pos).$member.next) }
+    };
+}
+
+/// list_next_entry - get the next element in list
+/// @pos:	the type * to cursor
+/// @member:	the name of the list_head within the struct.
+macro_rules! list_next_entry__6 {
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__7!((*$pos).$member.next) }
+    };
 }
 
 /// list_next_entry - get the next element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_next_entry__24 {
-($pos:expr, $member:ident) => {
-list_entry__19!(unsafe { (*$pos).$member.next })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__23!((*$pos).$member.next) }
+    };
 }
 
 /// list_prepare_entry - prepare a pos entry for use in list_for_each_entry_continue()
@@ -2837,27 +3798,27 @@ list_entry__19!(unsafe { (*$pos).$member.next })
 /// @member:	the name of the list_head within the struct.
 ///
 /// Prepares a pos entry for use as a start point in list_for_each_entry_continue().
-macro_rules! list_prepare_entry__2 {
-($pos:expr, $head:expr) => {
-{
-let __v: *mut td = $pos;
-let __v2: *mut td = if !__v.is_null() {
-__v
-} else {
-list_entry__8!($head)
-};
-__v2
-}
-};
+macro_rules! list_prepare_entry {
+    ($pos:expr, $head:expr) => {
+        {
+            let __v: *mut td = $pos;
+            let __v2: *mut td = if !::slate_support::opaque_is_null(__v) {
+                __v
+            } else {
+                list_entry__7!($head)
+            };
+            __v2
+        }
+    };
 }
 
 /// list_prev_entry - get the prev element in list
 /// @pos:	the type * to cursor
 /// @member:	the name of the list_head within the struct.
 macro_rules! list_prev_entry__2 {
-($pos:expr, $member:ident) => {
-list_entry__8!(unsafe { (*$pos).$member.prev })
-};
+    ($pos:expr, $member:ident) => {
+        unsafe { list_entry__7!((*$pos).$member.prev) }
+    };
 }
 
 /// max_t - return maximum of two values, using the specified type
@@ -2865,9 +3826,9 @@ list_entry__8!(unsafe { (*$pos).$member.prev })
 /// @x: first value
 /// @y: second value
 macro_rules! max_t {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once__5!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once__5!($type, $x, $y)
+    };
 }
 
 /// mdelay - Inserting a delay based on milliseconds with busy waiting
@@ -2879,21 +3840,21 @@ __cmp_once__5!($type, $x, $y)
 /// refactoring of the code is the better variant to be able to use msleep()
 /// instead.
 macro_rules! mdelay {
-($n:expr) => {
-if true && ($n) <= 5 {
-udelay($n.wrapping_mul(1000) as u64);
-} else {
-let mut __ms: u64 = ($n) as u64;
-loop {
-let __v: u64 = __ms;
-__ms = __v.wrapping_sub(1);
-if __v == 0 {
-break;
-}
-udelay(1000u64);
-}
-}
-};
+    ($n:expr) => {
+        if 1i32 != 0i32 && ($n) <= 5 {
+            udelay($n.wrapping_mul(1000) as u64);
+        } else {
+            let mut __ms: u64 = ($n) as u64;
+            loop {
+                let __v: u64 = __ms;
+                __ms = __v.wrapping_sub(1);
+                if __v == 0 {
+                    break;
+                }
+                udelay(1000u64);
+            }
+        }
+    };
 }
 
 /// mdelay - Inserting a delay based on milliseconds with busy waiting
@@ -2905,21 +3866,21 @@ udelay(1000u64);
 /// refactoring of the code is the better variant to be able to use msleep()
 /// instead.
 macro_rules! mdelay__2 {
-($n:expr) => {
-if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($n) }) && ($n) <= 5 {
-udelay($n.wrapping_mul(1000) as u64);
-} else {
-let mut __ms: u64 = ($n) as u64;
-loop {
-let __v: u64 = __ms;
-__ms = __v.wrapping_sub(1);
-if __v == 0 {
-break;
-}
-udelay(1000u64);
-}
-}
-};
+    ($n:expr) => {
+        if (unsafe { __slate_intrinsic_1c5364fcd9da51fe($n) }) && ($n) <= 5 {
+            udelay($n.wrapping_mul(1000) as u64);
+        } else {
+            let mut __ms: u64 = ($n) as u64;
+            loop {
+                let __v: u64 = __ms;
+                __ms = __v.wrapping_sub(1);
+                if __v == 0 {
+                    break;
+                }
+                udelay(1000u64);
+            }
+        }
+    };
 }
 
 /// min_t - return minimum of two values, using the specified type
@@ -2927,148 +3888,459 @@ udelay(1000u64);
 /// @x: first value
 /// @y: second value
 macro_rules! min_t {
-($type:ty, $x:expr, $y:expr) => {
-__cmp_once!($type, $x, $y)
-};
+    ($type:ty, $x:expr, $y:expr) => {
+        __cmp_once!($type, $x, $y)
+    };
+}
+
+/// Dummy printk for disabled debugging statements to use whilst maintaining
+/// gcc's format checking.
+macro_rules! no_printk {
+    ($fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        if 0i32 != 0i32 {
+            unsafe { _printk(($fmt) as *const u8, $($__VA_ARGS__,)*) };
+        }
+        __v = 0;
+    };
 }
 
 macro_rules! offsetof__15 {
-() => {
-core::mem::offset_of!(ed, in_use_list) as u64
-};
+    () => {
+        core::mem::offset_of!(ed, in_use_list) as u64
+    };
 }
 
-macro_rules! offsetof__5 {
-() => {
-584u64
-};
-}
-
-macro_rules! offsetof__11 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, td_list) as u64
-};
-}
-
-macro_rules! offsetof__51 {
-() => {
-1080u64
-};
+macro_rules! offsetof__36 {
+    () => {
+        1080u64
+    };
 }
 
 macro_rules! offsetof__7 {
-() => {
-24u64
-};
+    () => {
+        24u64
+    };
 }
 
-macro_rules! offsetof__56 {
-() => {
-16u64
-};
+macro_rules! offsetof__10 {
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, td_list) as u64
+    };
 }
 
-macro_rules! offsetof__60 {
-() => {
-core::mem::offset_of!(td, td_list) as u64
-};
+macro_rules! offsetof__47 {
+    () => {
+        16u64
+    };
+}
+
+macro_rules! offsetof__5 {
+    () => {
+        584u64
+    };
+}
+
+macro_rules! offsetof__59 {
+    () => {
+        core::mem::offset_of!(td, td_list) as u64
+    };
+}
+
+macro_rules! ohci_dbg__3 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr) => {
+        unsafe {
+            dev_dbg__9!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2,
+                $__VA_ARGS____3,
+                $__VA_ARGS____4,
+                $__VA_ARGS____5,
+                $__VA_ARGS____6
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__9 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr, $__VA_ARGS____11:expr, $__VA_ARGS____12:expr, $__VA_ARGS____13:expr, $__VA_ARGS____14:expr) => {
+        unsafe {
+            dev_dbg__13!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2,
+                $__VA_ARGS____3,
+                $__VA_ARGS____4,
+                $__VA_ARGS____5,
+                $__VA_ARGS____6,
+                $__VA_ARGS____7,
+                $__VA_ARGS____8,
+                $__VA_ARGS____9,
+                $__VA_ARGS____10,
+                $__VA_ARGS____11,
+                $__VA_ARGS____12,
+                $__VA_ARGS____13,
+                $__VA_ARGS____14
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__10 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr) => {
+        unsafe {
+            dev_dbg__11!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2,
+                $__VA_ARGS____3,
+                $__VA_ARGS____4,
+                $__VA_ARGS____5,
+                $__VA_ARGS____6,
+                $__VA_ARGS____7,
+                $__VA_ARGS____8,
+                $__VA_ARGS____9,
+                $__VA_ARGS____10
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__6 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        unsafe {
+            dev_dbg__6!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2,
+                $__VA_ARGS____3
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg {
+    ($ohci:expr, $fmt:expr) => {
+        unsafe {
+            dev_dbg__2!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__7 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr) => {
+        unsafe {
+            dev_dbg__7!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2,
+                $__VA_ARGS____3,
+                $__VA_ARGS____4,
+                $__VA_ARGS____5
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__11 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr) => {
+        unsafe {
+            dev_dbg__12!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2,
+                $__VA_ARGS____3,
+                $__VA_ARGS____4,
+                $__VA_ARGS____5,
+                $__VA_ARGS____6,
+                $__VA_ARGS____7,
+                $__VA_ARGS____8,
+                $__VA_ARGS____9
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__2 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        unsafe {
+            dev_dbg__3!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__4 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        unsafe {
+            dev_dbg__4!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__8 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr) => {
+        unsafe {
+            dev_dbg__5!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__12 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr) => {
+        unsafe {
+            dev_dbg__14!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2,
+                $__VA_ARGS____3,
+                $__VA_ARGS____4,
+                $__VA_ARGS____5,
+                $__VA_ARGS____6,
+                $__VA_ARGS____7,
+                $__VA_ARGS____8
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__13 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr, $__VA_ARGS____5:expr, $__VA_ARGS____6:expr, $__VA_ARGS____7:expr, $__VA_ARGS____8:expr, $__VA_ARGS____9:expr, $__VA_ARGS____10:expr, $__VA_ARGS____11:expr, $__VA_ARGS____12:expr, $__VA_ARGS____13:expr) => {
+        unsafe {
+            dev_dbg__15!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2,
+                $__VA_ARGS____3,
+                $__VA_ARGS____4,
+                $__VA_ARGS____5,
+                $__VA_ARGS____6,
+                $__VA_ARGS____7,
+                $__VA_ARGS____8,
+                $__VA_ARGS____9,
+                $__VA_ARGS____10,
+                $__VA_ARGS____11,
+                $__VA_ARGS____12,
+                $__VA_ARGS____13
+            );
+        }
+    };
+}
+
+macro_rules! ohci_dbg__5 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr, $__VA_ARGS____4:expr) => {
+        unsafe {
+            dev_dbg__8!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2,
+                $__VA_ARGS____3,
+                $__VA_ARGS____4
+            );
+        }
+    };
+}
+
+/// Version for use where "next" is the address of a local variable
+macro_rules! ohci_dbg_nosw {
+    ($next:expr, $size:expr, $format:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut s_len: u32 = 0;
+        s_len = unsafe {
+            scnprintf(*$next, *$size as u64, ($format) as *const u8, $($__VA_ARGS__,)*)
+                as u32
+        };
+        unsafe {
+            *$size = (*$size).wrapping_sub(s_len);
+            *$next = (*$next).wrapping_offset(s_len as isize);
+        }
+    };
+}
+
+macro_rules! ohci_err__2 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr, $__VA_ARGS____2:expr, $__VA_ARGS____3:expr) => {
+        unsafe {
+            dev_err__5!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1,
+                $__VA_ARGS____2,
+                $__VA_ARGS____3
+            );
+        }
+    };
+}
+
+macro_rules! ohci_err {
+    ($ohci:expr, $fmt:expr) => {
+        unsafe {
+            dev_err!((*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller, $fmt);
+        }
+    };
+}
+
+macro_rules! ohci_err__3 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr, $__VA_ARGS____1:expr) => {
+        unsafe {
+            dev_err__3!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0,
+                $__VA_ARGS____1
+            );
+        }
+    };
+}
+
+macro_rules! ohci_err__4 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        unsafe {
+            dev_err__2!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0
+            );
+        }
+    };
 }
 
 macro_rules! ohci_readl__2 {
-($o:expr, $r:expr) => {
-_ohci_readl(($o) as *const ohci_hcd, $r);
-};
+    ($o:expr, $r:expr) => {
+        _ohci_readl(($o) as *const ohci_hcd, $r);
+    };
 }
 
 macro_rules! ohci_readl {
-($o:expr, $r:expr) => {
-_ohci_readl(($o) as *const ohci_hcd, $r)
-};
+    ($o:expr, $r:expr) => {
+        _ohci_readl(($o) as *const ohci_hcd, $r)
+    };
+}
+
+macro_rules! ohci_warn {
+    ($ohci:expr, $fmt:expr) => {
+        unsafe {
+            dev_warn!((*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller, $fmt);
+        }
+    };
+}
+
+macro_rules! ohci_warn__2 {
+    ($ohci:expr, $fmt:expr, $__VA_ARGS____0:expr) => {
+        unsafe {
+            dev_warn__2!(
+                (*ohci_to_hcd(($ohci) as *const ohci_hcd)).self_.controller,
+                $fmt,
+                $__VA_ARGS____0
+            );
+        }
+    };
 }
 
 macro_rules! ohci_writel__2 {
-($o:expr, $v:expr, $r:expr) => {
-_ohci_writel(($o) as *const ohci_hcd, $v, $r);
-};
+    ($o:expr, $v:expr, $r:expr) => {
+        _ohci_writel(($o) as *const ohci_hcd, $v, $r);
+    };
 }
 
 macro_rules! ohci_writel {
-($o:expr, $v:expr, $r:expr) => {
-_ohci_writel(($o) as *const ohci_hcd, ($v) as u32, $r);
-};
+    ($o:expr, $v:expr, $r:expr) => {
+        _ohci_writel(($o) as *const ohci_hcd, ($v) as u32, $r);
+    };
+}
+
+/// Some subsystems have their own custom printk that applies a va_format to a
+/// generic format, for example, to include a device number or other metadata
+/// alongside the format supplied by the caller.
+///
+/// In order to store these in the way they would be emitted by the printk
+/// infrastructure, the subsystem provides us with the start, fixed string, and
+/// any subsequent text in the format string.
+///
+/// We take a variable argument list as pr_fmt/dev_fmt/etc are sometimes passed
+/// as multiple arguments (eg: `"%s: ", "blah"`), and we must only take the
+/// first one.
+///
+/// subsys_fmt_prefix must be known at compile time, or compilation will fail
+/// (since this is a mistake). If fmt or level is not known at compile time, no
+/// index entry will be made (since this can legitimately happen).
+macro_rules! printk_index_subsys_emit {
+    () => {
+        __printk_index_emit!();
+    };
 }
 
 macro_rules! raw_spin_lock {
-($lock:expr) => {
-unsafe { _raw_spin_lock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock($lock) };
+    };
 }
 
 macro_rules! raw_spin_lock_irq {
-($lock:expr) => {
-unsafe { _raw_spin_lock_irq($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_lock_irq($lock) };
+    };
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock {
-($lock:expr) => {
-unsafe { _raw_spin_unlock($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irq {
-($lock:expr) => {
-unsafe { _raw_spin_unlock_irq($lock) };
-};
+    ($lock:expr) => {
+        unsafe { _raw_spin_unlock_irq($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
-}
-
-/// AMD-756 (D2 rev) reports corrupt register contents in some cases.
-/// The erratum (#4) description is incorrect.  AMD's workaround waits
-/// till some bits (mostly reserved) are clear; ok for all revs.
-macro_rules! read_roothub {
-($hc:expr, $register:ident, $mask:expr) => {
-{
-let mut __v: u32;
-let mut __v2: u32 = ohci_readl!($hc, unsafe { core::ptr::addr_of_mut!((*(*$hc).regs).roothub.$register) });
-if __v2 == (1i32.wrapping_neg() as u32) {
-unsafe {
-(*$hc).rh_state = 0;
-}
-} else {
-if (unsafe { (*$hc).flags }) & 1 != 0 {
-while __v2 & $mask != 0 {
-__v2 = ohci_readl!($hc, unsafe { core::ptr::addr_of_mut!((*(*$hc).regs).roothub.$register) });
-}
-}
-}
-__v = __v2;
-__v
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 /// These macros should be used after a dma_map_sg call has been done
@@ -3077,28 +4349,23 @@ __v
 /// returns, or alternatively stop on the first sg_dma_len(sg) which
 /// is 0.
 macro_rules! sg_dma_address {
-($sg:expr) => {
-unsafe { (*$sg).dma_address }
-};
+    ($sg:expr) => {
+        unsafe { (*$sg).dma_address }
+    };
 }
 
 macro_rules! sg_dma_len {
-($sg:expr) => {
-unsafe { (*$sg).dma_length }
-};
+    ($sg:expr) => {
+        unsafe { (*$sg).dma_length }
+    };
 }
 
 macro_rules! spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
-__release!();
-__acquire!();
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
+        __release!();
+        __acquire!();
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -3107,9 +4374,9 @@ break;
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 /// struct_size() - Calculate size of structure with trailing flexible array.
@@ -3121,10 +4388,10 @@ macro_rules! statically_true {
 /// array of @count number of @member elements.
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
-macro_rules! struct_size__4 {
-($count:expr) => {
-size_add(32u64, flex_array_size__3!($count))
-};
+macro_rules! struct_size__5 {
+    ($count:expr) => {
+        size_add(32u64, flex_array_size!($count))
+    };
 }
 
 /// struct_size_t() - Calculate size of structure with trailing flexible array
@@ -3139,16 +4406,16 @@ size_add(32u64, flex_array_size__3!($count))
 ///
 /// Return: number of bytes needed or SIZE_MAX on overflow.
 macro_rules! struct_size_t__5 {
-($count:expr) => {
-struct_size__4!($count)
-};
+    ($count:expr) => {
+        struct_size__5!($count)
+    };
 }
 
 /// wrap-aware logic morphed from <linux/jiffies.h>
 macro_rules! tick_before {
-($t1:expr, $t2:expr) => {
-((((($t1) as i16) as i32).wrapping_sub((($t2) as i16) as i32) as i16) as i32) < 0
-};
+    ($t1:expr, $t2:expr) => {
+        ((((($t1) as i16) as i32).wrapping_sub((($t2) as i16) as i32) as i16) as i32) < 0
+    };
 }
 
 /// time_after - returns true if the time a is after time b.
@@ -3161,26 +4428,21 @@ macro_rules! tick_before {
 ///
 /// Return: %true is time a is after time b, otherwise %false.
 macro_rules! time_after {
-($a:expr, $b:expr) => {
-{
-let __v: bool = typecheck__2!(u64) != 0 && typecheck__3!(u64) != 0;
-__v && ($b.wrapping_sub($a) as i64) < 0
-}
-};
-}
-
-/// time_after_eq - returns true if the time a is after or the same as time b.
-/// @a: first comparable as unsigned long
-/// @b: second comparable as unsigned long
-///
-/// Return: %true is time a is after or the same as time b, otherwise %false.
-macro_rules! time_after_eq {
-($a:expr, $b:expr) => {
-{
-let __v: bool = typecheck__3!(u64) != 0 && typecheck__2!(u64) != 0;
-__v && ($a.wrapping_sub($b) as i64) >= 0
-}
-};
+    ($a:expr, $b:expr) => {
+        {
+            let mut __v: i32;
+            let mut __dummy: u64 = 0u64;
+            let mut __dummy2: u64 = 0u64;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            __v = 1i32;
+            let __v2: bool = if __v != 0 {
+                typecheck__2!(u64) != 0
+            } else {
+                false
+            };
+            __v2 && ($b.wrapping_sub($a) as i64) < 0
+        }
+    };
 }
 
 /// time_before - returns true if the time a is before time b.
@@ -3189,15 +4451,15 @@ __v && ($a.wrapping_sub($b) as i64) >= 0
 ///
 /// Return: %true is time a is before time b, otherwise %false.
 macro_rules! time_before {
-($a:expr, $b:expr) => {
-time_after!($b, $a)
-};
+    ($a:expr, $b:expr) => {
+        time_after!($b, $a)
+    };
 }
 
-macro_rules! timer_container_of__3 {
-($callback_timer:expr) => {
-container_of__21!($callback_timer)
-};
+macro_rules! timer_container_of__2 {
+    ($callback_timer:expr) => {
+        container_of__22!($callback_timer)
+    };
 }
 
 /// timer_setup - prepare a timer for first use
@@ -3209,126 +4471,115 @@ container_of__21!($callback_timer)
 /// or timer_setup(). For timers on the stack, timer_setup_on_stack() must
 /// be used and must be balanced with a call to timer_destroy_on_stack().
 macro_rules! timer_setup {
-($timer:expr, $callback:expr, $flags:expr) => {
-__timer_init!($timer, $callback, $flags);
-};
+    ($timer:expr, $callback:expr, $flags:expr) => {
+        __timer_init!($timer, $callback, $flags);
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck__2 {
-($type:ty) => {
-{
-let mut __v: i32;
-let mut __v2: $type = 0;
-let mut __v3: $type = 0;
-core::ptr::addr_of_mut!(__v2) == core::ptr::addr_of_mut!(__v3);
-__v = 1;
-__v
-}
-};
-}
-
-/// Check at compile time that something is of a particular type.
-/// Always evaluates to 1 so you may use it easily in comparisons.
-macro_rules! typecheck__3 {
-($type:ty) => {
-{
-let mut __v: i32;
-let mut __v2: $type = 0;
-let mut __v3: $type = 0;
-core::ptr::addr_of_mut!(__v2) == (core::ptr::addr_of_mut!(__v3) as *mut $type);
-__v = 1;
-__v
-}
-};
+    ($type:ty) => {
+        {
+            let mut __v: i32;
+            let mut __dummy: $type = 0u64;
+            let mut __dummy2: $type = 0u64;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            __v = 1i32;
+            __v
+        }
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 /// The D0/D1 toggle bits ... USE WITH CAUTION (they're almost hcd-internal)
 macro_rules! usb_gettoggle {
-($dev:expr, $ep:expr, $out:expr) => {
-(unsafe { *((*$dev).toggle.as_mut_ptr() as *mut u32).wrapping_offset(($out) as isize) }) >> $ep & 1
-};
+    ($dev:expr, $ep:expr, $out:expr) => {
+        (unsafe { *(*$dev).toggle.as_mut_ptr().wrapping_offset(($out) as isize) }) >> $ep
+            & 1
+    };
 }
 
 macro_rules! usb_pipecontrol {
-($pipe:expr) => {
-usb_pipetype!($pipe) == 2
-};
+    ($pipe:expr) => {
+        usb_pipetype!($pipe) == 2
+    };
 }
 
 macro_rules! usb_pipedevice {
-($pipe:expr) => {
-($pipe) >> 8i32 & 127
-};
+    ($pipe:expr) => {
+        ($pipe) >> 8i32 & 0x7f
+    };
 }
 
 macro_rules! usb_pipeendpoint {
-($pipe:expr) => {
-($pipe) >> 15i32 & 15
-};
+    ($pipe:expr) => {
+        ($pipe) >> 15i32 & 0xf
+    };
 }
 
 macro_rules! usb_pipein {
-($pipe:expr) => {
-($pipe) & 128
-};
+    ($pipe:expr) => {
+        ($pipe) & 0x80
+    };
 }
 
 macro_rules! usb_pipeout {
-($pipe:expr) => {
-usb_pipein!($pipe) == 0
-};
+    ($pipe:expr) => {
+        !(usb_pipein!($pipe) != 0)
+    };
 }
 
 macro_rules! usb_pipetype {
-($pipe:expr) => {
-($pipe) >> 30i32 & 3
-};
+    ($pipe:expr) => {
+        ($pipe) >> 30i32 & 3
+    };
 }
 
 macro_rules! usb_settoggle {
-($dev:expr, $ep:expr, $out:expr, $bit:expr) => {
-unsafe {
-*((*$dev).toggle.as_mut_ptr() as *mut u32).wrapping_offset(($out) as isize) = *((*$dev).toggle.as_mut_ptr() as *mut u32).wrapping_offset(($out) as isize) & (!(1i32 << $ep) as u32) | ((($bit) << $ep) as u32);
-}
-};
+    ($dev:expr, $ep:expr, $out:expr, $bit:expr) => {
+        unsafe {
+            *(*$dev).toggle.as_mut_ptr().wrapping_offset(($out) as isize) = *(*$dev).toggle
+                .as_mut_ptr()
+                .wrapping_offset(($out) as isize) & (!(1i32 << $ep) as u32)
+                | ((($bit) << $ep) as u32);
+        }
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut jiffies: u64;
     static mut system_percpu_wq: *mut workqueue_struct;
     static mut sighand_cachep: *mut kmem_cache;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
-    static mut param_ops_bool: kernel_param_ops;
+    static param_ops_bool: kernel_param_ops;
     static mut usb_debug_root: *mut dentry;
     static mut kstat: kernel_stat;
     fn __builtin_expect(arg0: i64, arg1: i64) -> i64;
@@ -3353,10 +4604,20 @@ unsafe extern "C" {
     fn mutex_lock(arg0: *mut mutex);
     fn mutex_unlock(arg0: *mut mutex);
     fn __msecs_to_jiffies(arg0: u32) -> u64;
-    fn timer_init_key(arg0: *mut timer_list, arg1: Option<unsafe extern "C" fn(*mut timer_list)>, arg2: u32, arg3: *const u8, arg4: *mut lock_class_key);
+    fn timer_init_key(
+        arg0: *mut timer_list,
+        arg1: Option<unsafe extern "C" fn(*mut timer_list)>,
+        arg2: u32,
+        arg3: *const u8,
+        arg4: *mut lock_class_key,
+    );
     fn mod_timer(arg0: *mut timer_list, arg1: u64) -> i32;
     fn timer_delete_sync(arg0: *mut timer_list) -> i32;
-    fn queue_work_on(arg0: i32, arg1: *mut workqueue_struct, arg2: *mut work_struct) -> bool;
+    fn queue_work_on(
+        arg0: i32,
+        arg1: *mut workqueue_struct,
+        arg2: *mut work_struct,
+    ) -> bool;
     fn flush_work(arg0: *mut work_struct) -> bool;
     fn hrtimer_start_range_ns(arg0: *mut hrtimer, arg1: i64, arg2: u64, arg3: u32);
     fn __compiletime_assert_361();
@@ -3368,18 +4629,37 @@ unsafe extern "C" {
     fn __kmalloc_cache_noprof(arg0: *mut kmem_cache, arg1: u32, arg2: u64) -> *mut ();
     fn __kmalloc_large_noprof(arg0: u64, arg1: u32) -> *mut ();
     fn default_llseek(arg0: *mut file, arg1: i64, arg2: i32) -> i64;
-    fn simple_read_from_buffer(arg0: *mut (), arg1: u64, arg2: *mut i64, arg3: *const (), arg4: u64) -> i64;
+    fn simple_read_from_buffer(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: *mut i64,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i64;
     fn _dev_printk(arg0: *const u8, arg1: *const device, arg2: *const u8, ...);
     fn _dev_err(arg0: *const device, arg1: *const u8, ...);
     fn _dev_warn(arg0: *const device, arg1: *const u8, ...);
     fn device_set_wakeup_capable(arg0: *mut device, arg1: bool);
     fn synchronize_irq(arg0: u32);
     fn free_irq(arg0: u32, arg1: *mut ()) -> *const ();
-    fn dma_pool_create_node(arg0: *const u8, arg1: *mut device, arg2: u64, arg3: u64, arg4: u64, arg5: i32) -> *mut dma_pool;
+    fn dma_pool_create_node(
+        arg0: *const u8,
+        arg1: *mut device,
+        arg2: u64,
+        arg3: u64,
+        arg4: u64,
+        arg5: i32,
+    ) -> *mut dma_pool;
     fn dma_pool_destroy(arg0: *mut dma_pool);
     fn dma_pool_alloc(arg0: *mut dma_pool, arg1: u32, arg2: *mut u64) -> *mut ();
     fn dma_pool_free(arg0: *mut dma_pool, arg1: *mut (), arg2: u64);
-    fn dma_alloc_attrs(arg0: *mut device, arg1: u64, arg2: *mut u64, arg3: u32, arg4: u64) -> *mut ();
+    fn dma_alloc_attrs(
+        arg0: *mut device,
+        arg1: u64,
+        arg2: *mut u64,
+        arg3: u32,
+        arg4: u64,
+    ) -> *mut ();
     fn dma_free_attrs(arg0: *mut device, arg1: u64, arg2: *mut (), arg3: u64, arg4: u64);
     fn __bad_udelay();
     fn __udelay(arg0: u64);
@@ -3395,13 +4675,42 @@ unsafe extern "C" {
     fn usb_calc_bus_time(arg0: i32, arg1: i32, arg2: i32, arg3: i32) -> i64;
     fn usb_root_hub_lost_power(arg0: *mut usb_device);
     fn usb_hcd_resume_root_hub(arg0: *mut usb_hcd);
-    fn debugfs_create_file_full(arg0: *const u8, arg1: u16, arg2: *mut dentry, arg3: *mut (), arg4: *const (), arg5: *const file_operations) -> *mut dentry;
-    fn debugfs_create_file_short(arg0: *const u8, arg1: u16, arg2: *mut dentry, arg3: *mut (), arg4: *const (), arg5: *const debugfs_short_fops) -> *mut dentry;
+    fn debugfs_create_file_full(
+        arg0: *const u8,
+        arg1: u16,
+        arg2: *mut dentry,
+        arg3: *mut (),
+        arg4: *const (),
+        arg5: *const file_operations,
+    ) -> *mut dentry;
+    fn debugfs_create_file_short(
+        arg0: *const u8,
+        arg1: u16,
+        arg2: *mut dentry,
+        arg3: *mut (),
+        arg4: *const (),
+        arg5: *const debugfs_short_fops,
+    ) -> *mut dentry;
     fn debugfs_create_dir(arg0: *const u8, arg1: *mut dentry) -> *mut dentry;
     fn debugfs_remove(arg0: *mut dentry);
-    fn gen_pool_dma_alloc_align(arg0: *mut gen_pool, arg1: u64, arg2: *mut u64, arg3: i32) -> *mut ();
-    fn gen_pool_dma_zalloc_align(arg0: *mut gen_pool, arg1: u64, arg2: *mut u64, arg3: i32) -> *mut ();
-    fn gen_pool_free_owner(arg0: *mut gen_pool, arg1: u64, arg2: u64, arg3: *mut *mut ());
+    fn gen_pool_dma_alloc_align(
+        arg0: *mut gen_pool,
+        arg1: u64,
+        arg2: *mut u64,
+        arg3: i32,
+    ) -> *mut ();
+    fn gen_pool_dma_zalloc_align(
+        arg0: *mut gen_pool,
+        arg1: u64,
+        arg2: *mut u64,
+        arg3: i32,
+    ) -> *mut ();
+    fn gen_pool_free_owner(
+        arg0: *mut gen_pool,
+        arg1: u64,
+        arg2: u64,
+        arg3: *mut *mut (),
+    );
     #[link_name = "memcpy"]
     fn __builtin_memcpy(arg0: *mut (), arg1: *const (), arg2: u64) -> *mut ();
     fn usb_amd_dev_put();
@@ -3431,24 +4740,21 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_202 {
-    refcnt: __SlateRecord_types_h_190,
+struct __SlateRecord_types_h_200 {
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3457,13 +4763,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3472,7 +4776,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -3480,20 +4783,17 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -3623,13 +4923,12 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[inline(always)]
 fn __must_check_overflow(overflow: bool) -> bool {
-unlikely!(overflow) != 0
+    unlikely!(overflow) != 0
 }
 
 // check_sub_overflow() - Calculate subtraction with overflow checking
@@ -3643,69 +4942,63 @@ unlikely!(overflow) != 0
 // wrap-around occurred.
 #[inline(always)]
 fn size_mul(factor1: u64, factor2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_mul_overflow!(factor1, factor2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[inline(always)]
 fn size_add(addend1: u64, addend2: u64) -> u64 {
-let mut bytes: u64 = 0;
-if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
-return !0;
-}
-bytes
+    let mut bytes: u64 = 0;
+    if check_add_overflow!(addend1, addend2, core::ptr::addr_of_mut!(bytes)) {
+        return SIZE_MAX;
+    }
+    bytes
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -3730,59 +5023,56 @@ struct qspinlock {
 // __swahb32(0x12345678) is 0x34127856
 #[inline(always)]
 fn __swab16p(p: *const u16) -> u16 {
-__swab16!(unsafe { *p })
+    unsafe { __swab16!(*p) }
 }
 
 #[inline(always)]
 fn __swab32p(p: *const u32) -> u32 {
-__swab32!(unsafe { *p })
+    unsafe { __swab32!(*p) }
 }
 
 #[inline(always)]
 fn __le32_to_cpup(p: *const u32) -> u32 {
-unsafe { *p }
+    unsafe { *p as u32 }
 }
 
 #[inline(always)]
 fn __le16_to_cpup(p: *const u16) -> u16 {
-unsafe { *p }
+    unsafe { *p as u16 }
 }
 
 #[inline(always)]
 fn __be32_to_cpup(p: *const u32) -> u32 {
-__swab32p(p as *const u32)
+    __swab32p((p as *mut u32) as *const u32)
 }
 
 #[inline(always)]
 fn __be16_to_cpup(p: *const u16) -> u16 {
-__swab16p(p as *const u16)
+    __swab16p((p as *mut u16) as *const u16)
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct lock_class_key {}
+
+impl lock_class_key {
+    const ZERO: Self = Self {};
+}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3790,19 +5080,17 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3814,150 +5102,125 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 fn INIT_LIST_HEAD(list: *mut list_head) {
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).next, list);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*list).prev, list);
-if true {
-break;
-}
-}
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_0() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).next, list);
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*list).prev, list);
+    }
 }
 
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 #[inline(always)]
 fn __list_add(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*next).prev = new;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_2() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, new);
-if true {
-break;
-}
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*next).prev = new;
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_2() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, new);
+    }
 }
 
 #[inline(always)]
 fn list_add(new: *mut list_head, head: *mut list_head) {
-__list_add(new, head, unsafe { (*head).next });
+    __list_add(new, head, unsafe { (*head).next });
 }
 
 fn list_add_tail(new: *mut list_head, head: *mut list_head) {
-__list_add(new, unsafe { (*head).prev }, head);
+    __list_add(new, unsafe { (*head).prev }, head);
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_5() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_5() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 fn list_del(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).next = ((256i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).next = (((0x100i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 fn list_is_head(list: *const list_head, head: *const list_head) -> i32 {
-(list == head) as i32
+    (list == head) as i32
 }
 
 fn list_empty(head: *const list_head) -> i32 {
-let mut __v0: *mut list_head;
-loop {
-if !(__native_word__2!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_6() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*head).next) as *const *mut list_head) };
-(__v0 == (head as *mut list_head)) as i32
+    let mut __v0: *mut list_head;
+    if !(__native_word__2!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_6() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of!((*head).next) as *const *mut list_head,
+        )
+    };
+    (__v0 == (head as *mut list_head)) as i32
 }
 
 // list_for_each	-	iterate over a list
@@ -3991,14 +5254,12 @@ struct cacheline_padding {
     x: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __kernel_timespec {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4007,77 +5268,87 @@ struct timespec64 {
     tv_nsec: i64,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_29() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_29() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -4087,37 +5358,56 @@ struct range {
     end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[inline(always)]
-fn arch_set_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock orb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) ((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_set_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock orb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) 1i32 << (nr & 7i64),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[inline(always)]
-fn arch_clear_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock andb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) !((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_clear_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock andb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) !(1i32 << (nr & 7i64)),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btrq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 // __ffs - find first set bit in word
@@ -4130,44 +5420,47 @@ core::arch::asm!("lock  btrq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) 
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("32: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 32b - ., 3; .popsection\n# {0}", const 32 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("33: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 33b - ., 4; .popsection\n# {0}", const 33 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely__2!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "32: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 32b - ., 3; .popsection\n# {0}",
+                    const 32i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "33: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 33b - ., 4; .popsection\n# {0}",
+                    const 33i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -4180,26 +5473,29 @@ instrument_atomic_check_alignment(v, size);
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[inline(always)]
 fn set_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_set_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_set_bit(nr, addr);
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[inline(always)]
 fn clear_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_clear_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_clear_bit(nr, addr);
 }
 
 #[repr(C)]
@@ -4209,7 +5505,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4222,7 +5517,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -4232,14 +5526,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4250,20 +5542,17 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -4291,13 +5580,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -4306,13 +5593,11 @@ struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -4322,7 +5607,6 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits122U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct jump_entry {
@@ -4331,12 +5615,9 @@ struct jump_entry {
     key: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -4346,25 +5627,19 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits127U0,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -4377,12 +5652,9 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4407,7 +5679,6 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct codetag {
@@ -4418,32 +5689,25 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4454,7 +5718,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -4462,7 +5725,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4473,7 +5735,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4482,7 +5743,6 @@ struct alloc_tag_counters {
     calls: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag {
@@ -4490,17 +5750,15 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4508,12 +5766,9 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4521,22 +5776,18 @@ struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4549,7 +5800,6 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_mm_phash {
@@ -4558,10 +5808,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4571,13 +5820,11 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4586,13 +5833,11 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4600,14 +5845,12 @@ struct sysv_shm {
     shm_clist: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4618,7 +5861,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -4626,7 +5868,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4638,14 +5879,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4657,7 +5896,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -4666,14 +5904,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4683,14 +5919,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4700,7 +5934,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct plist_node {
@@ -4709,16 +5942,14 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4728,7 +5959,6 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node_linked {
@@ -4737,13 +5967,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4752,13 +5980,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4766,7 +5992,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4782,7 +6007,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -4792,22 +6016,19 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4815,7 +6036,6 @@ struct rlimit {
     rlim_cur: u64,
     rlim_max: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4825,19 +6045,15 @@ struct task_cputime {
     sum_exec_runtime: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4846,12 +6062,9 @@ union sigval {
     sival_ptr: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4865,14 +6078,12 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4883,14 +6094,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4900,14 +6109,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4916,13 +6123,11 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4931,7 +6136,6 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
@@ -4939,14 +6143,12 @@ struct __SlateRecord_rseq_types_h_76 {
     mm_cid: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4954,9 +6156,8 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4964,38 +6165,50 @@ struct k_sigaction {
     sa: sigaction,
 }
 
-
 // Always evaluate the 'subclass' argument to avoid that the compiler
 // warns about set-but-not-used variables when building with
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spinlock_check(lock: *mut spinlock) -> *mut raw_spinlock {
-unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
+    unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
 }
 
 #[inline(always)]
 fn spin_lock(lock: *mut spinlock) {
-raw_spin_lock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_lock_irq(lock: *mut spinlock) {
-raw_spin_lock_irq!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_lock_irq!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock(lock: *mut spinlock) {
-raw_spin_unlock!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock_irq(lock: *mut spinlock) {
-raw_spin_unlock_irq!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) });
+    unsafe {
+        raw_spin_unlock_irq!(core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock));
+    }
 }
 
 #[inline(always)]
 fn spin_unlock_irqrestore(lock: *mut spinlock, flags: u64) {
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }, flags);
+    unsafe {
+        raw_spin_unlock_irqrestore!(
+            core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock),
+            flags
+        );
+    }
 }
 
 #[repr(C)]
@@ -5007,7 +6220,6 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
@@ -5015,14 +6227,12 @@ struct arch_tlbflush_unmap_batch {
     unmapped_pages: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5032,48 +6242,33 @@ struct page_frag {
     size: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5083,24 +6278,17 @@ struct tlbflush_unmap_batch {
     writable: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5114,30 +6302,21 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5146,12 +6325,9 @@ struct posix_cputimer_base {
     tqhead: timerqueue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5161,7 +6337,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -5169,7 +6344,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5179,33 +6353,25 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5213,14 +6379,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5232,7 +6396,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -5241,13 +6404,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5266,26 +6427,21 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5296,7 +6452,6 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqlock {
@@ -5304,20 +6459,17 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5326,12 +6478,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5341,7 +6490,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -5349,16 +6497,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 // get_task_state():
 // set_current_state() includes a barrier so that the write of current->__state
@@ -5409,24 +6555,17 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5440,7 +6579,6 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
@@ -5448,12 +6586,9 @@ struct load_weight {
     inv_weight: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5469,12 +6604,9 @@ struct sched_avg {
     util_est: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -5505,7 +6637,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5538,7 +6669,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -5550,7 +6680,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5572,14 +6701,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -5589,19 +6716,15 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5720,16 +6843,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -5813,7 +6936,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
@@ -5842,7 +6964,6 @@ struct sched_cache_time {
     epoch: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sched_cache_group {
@@ -5857,13 +6978,11 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5872,12 +6991,9 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5891,8 +7007,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -5911,7 +7027,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_nulls_node {
@@ -5919,12 +7034,9 @@ struct hlist_nulls_node {
     pprev: *mut *mut hlist_nulls_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5935,7 +7047,6 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -5943,9 +7054,8 @@ struct wait_queue_head {
     head: list_head,
 }
 
-
 fn __mutex_init(lock: *mut mutex, name: *const u8, key: *mut lock_class_key) {
-unsafe { mutex_init_generic(lock) };
+    unsafe { mutex_init_generic(lock) };
 }
 
 #[repr(C)]
@@ -5954,14 +7064,12 @@ struct kref {
     refcount: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Dependency order vs. p above.
 // Dependency order vs. p above.
@@ -6092,17 +7200,15 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6111,7 +7217,6 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
@@ -6119,25 +7224,18 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
+struct uprobe_xol_ops {}
 
-
-// Change timeval to jiffies, trying to avoid the
-// most obvious overflows..
+// time_after_eq - returns true if the time a is after or the same as time b.
+// @a: first comparable as unsigned long
+// @b: second comparable as unsigned long
 //
-// And some not so obvious.
-//
-// Note that we don't want to return LONG_MAX, because
-// for various timeout reasons we often end up having
-// to wait "jiffies+1" in order to guarantee that we wait
-// at _least_ "jiffies" - so "jiffies+1" had better still
-// be positive.
+// Return: %true is time a is after or the same as time b, otherwise %false.
 fn _msecs_to_jiffies(m: u32) -> u64 {
-((m as i64).wrapping_add(1000 / 1000).wrapping_sub(1) / (1000 / 1000)) as u64
+    ((m as i64).wrapping_add(MSEC_PER_SEC / (HZ as i64)).wrapping_sub(1)
+        / (MSEC_PER_SEC / (HZ as i64))) as u64
 }
 
 #[repr(C)]
@@ -6147,7 +7245,6 @@ union __SlateRecord_uprobes_h_31 {
     ixol: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_38 {
@@ -6155,7 +7252,6 @@ union __SlateRecord_uprobes_h_38 {
     defparam: __SlateRecord_uprobes_h_44,
     push: __SlateRecord_uprobes_h_48,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6165,14 +7261,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6181,17 +7275,16 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[inline(always)]
 fn msecs_to_jiffies(m: u32) -> u64 {
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(m) } {
-if (m as i32) < 0 {
-return 4611686018427387902u64;
-}
-return _msecs_to_jiffies(m);
-} else {
-return unsafe { __msecs_to_jiffies(m) };
-}
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(m) } {
+        if (m as i32) < 0 {
+            return MAX_JIFFY_OFFSET!() as u64;
+        }
+        return _msecs_to_jiffies(m);
+    } else {
+        return unsafe { __msecs_to_jiffies(m) };
+    }
 }
 
 // Add a ktime_t variable and a scalar nanosecond value.
@@ -6200,7 +7293,7 @@ return unsafe { __msecs_to_jiffies(m) };
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -6212,14 +7305,12 @@ struct delayed_work {
     cpu: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6228,14 +7319,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6245,19 +7334,16 @@ struct rcu_work {
     wq: *mut workqueue_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 fn queue_work(wq: *mut workqueue_struct, work: *mut work_struct) -> bool {
-unsafe { queue_work_on(64i32, wq, work) }
+    unsafe { queue_work_on(WORK_CPU_UNBOUND as i32, wq, work) }
 }
 
 fn schedule_work(work: *mut work_struct) -> bool {
-queue_work(unsafe { system_percpu_wq }, work)
+    queue_work(unsafe { system_percpu_wq }, work)
 }
 
 #[repr(C)]
@@ -6271,20 +7357,16 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6308,12 +7390,9 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6327,7 +7406,6 @@ struct srcu_node {
     grphi: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_89 {
@@ -6338,7 +7416,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -6347,7 +7424,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6358,14 +7434,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6374,22 +7448,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6398,14 +7468,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6428,14 +7496,13 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
     irq_work: irq_work,
     srcu_ssp: *mut srcu_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6444,19 +7511,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6466,14 +7531,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6485,7 +7548,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -6493,15 +7555,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6510,17 +7570,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6529,18 +7587,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6549,14 +7605,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6566,14 +7620,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6586,7 +7638,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct notifier_block {
@@ -6595,14 +7646,12 @@ struct notifier_block {
     priority: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct atomic_notifier_head {
     lock: spinlock,
     head: *mut notifier_block,
 }
-
 
 // Suits me
 // Don't call further
@@ -6615,7 +7664,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -6624,7 +7672,6 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_830 {
@@ -6632,7 +7679,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6643,14 +7689,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6661,7 +7705,6 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hprobe {
@@ -6669,7 +7712,6 @@ struct hprobe {
     srcu_scp: *mut srcu_ctr,
     uprobe: *mut uprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6687,14 +7729,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6703,7 +7743,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -6711,20 +7750,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6732,7 +7767,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6749,18 +7783,13 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6773,11 +7802,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -6789,7 +7818,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -6810,54 +7839,46 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6868,12 +7889,11 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -6881,43 +7901,37 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct irq_domain {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6928,13 +7942,11 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6942,7 +7954,6 @@ union __SlateRecord_sysctl_h_254 {
     __slate_anon_0: __SlateRecord_sysctl_h_255,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6954,12 +7965,9 @@ struct __SlateRecord_sysctl_h_255 {
     nreg: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6968,7 +7976,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6979,21 +7986,17 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits420U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7004,13 +8007,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7019,14 +8021,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7038,7 +8038,6 @@ union __SlateRecord_uio_h_66 {
     xarray: *mut xarray,
     ubuf: *mut (),
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -7055,7 +8054,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -7065,15 +8064,13 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7083,14 +8080,12 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -7102,17 +8097,14 @@ struct mm_struct {
 // FOLL_PIN has run, never cleared
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_poll {
-    event: __SlateRecord_types_h_190,
+    event: __SlateRecord_types_h_188,
     wait: wait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7127,14 +8119,12 @@ struct ctl_table {
     extra2: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_node {
     node: rb_node,
     header: *mut ctl_table_header,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7150,14 +8140,12 @@ struct ctl_table_header {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_dir {
     header: ctl_table_header,
     root: rb_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7166,29 +8154,24 @@ struct ctl_table_set {
     dir: ctl_dir,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ctl_table_root {
     default_set: ctl_table_set,
     lookup: Option<unsafe extern "C" fn(*mut ctl_table_root) -> *mut ctl_table_set>,
-    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    set_ownership: Option<unsafe extern "C" fn(*mut ctl_table_header, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     permissions: Option<unsafe extern "C" fn(*mut ctl_table_header, *const ctl_table) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rhash_head {
     next: *mut rhash_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7197,14 +8180,12 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
     iov_base: *mut (),
     iov_len: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7217,12 +8198,9 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7234,18 +8212,13 @@ struct shrink_control {
     memcg: *mut mem_cgroup,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct assoc_array_ptr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct net {
-}
-
+struct net {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7260,15 +8233,12 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7277,7 +8247,6 @@ struct xarray {
     xa_flags: u32,
     xa_head: *mut (),
 }
-
 
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
@@ -7306,14 +8275,12 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
     __slate_anon_0: __SlateRecord_key_h_118,
     x: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7322,21 +8289,18 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7345,12 +8309,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7359,14 +8320,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7378,14 +8337,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7394,14 +8351,12 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_bl_node {
     next: *mut hlist_bl_node,
     pprev: *mut *mut hlist_bl_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7410,19 +8365,15 @@ union __SlateRecord_cred_h_147 {
     rcu: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
@@ -7435,7 +8386,6 @@ struct __SlateRecord_pid_h_62 {
     attr: *mut pidfs_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct exception_table_entry {
@@ -7444,13 +8394,11 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7459,7 +8407,6 @@ struct assoc_array {
     nr_leaves_on_tree: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_tag {
@@ -7467,7 +8414,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7479,7 +8425,6 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union key_payload {
@@ -7487,12 +8432,9 @@ union key_payload {
     data: [*mut (); 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7502,12 +8444,9 @@ struct key_restriction {
     keytype: *mut key_type,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7520,8 +8459,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -7532,42 +8471,39 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -7587,7 +8523,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -7598,7 +8533,6 @@ struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7614,33 +8548,34 @@ struct pid {
     numbers: [upid; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
 
-
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -7651,7 +8586,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7665,7 +8599,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -7673,22 +8606,19 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7697,21 +8627,19 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -7726,7 +8654,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits287U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -7776,25 +8704,27 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_361() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_361() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -7806,42 +8736,29 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7850,28 +8767,22 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7879,7 +8790,6 @@ struct kqid {
     __slate_anon_0: __SlateRecord_quota_h_69,
     r#type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7895,7 +8805,6 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_lockref_h_26 {
@@ -7903,14 +8812,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7926,7 +8833,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot {
@@ -7936,14 +8842,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7952,14 +8857,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7974,12 +8877,9 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7987,7 +8887,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7997,7 +8896,6 @@ union __SlateRecord_dcache_h_126 {
     d_rcu: callback_head,
     waiters: *mut completion_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8010,23 +8908,18 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct request_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct request_queue {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8049,7 +8942,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -8065,14 +8957,12 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
     s_incoredqs: u32,
     s_state: [qc_type_state; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8086,7 +8976,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8104,7 +8993,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -8113,7 +9001,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8125,18 +9012,13 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_comp_batch {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_comp_batch {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8147,7 +9029,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8182,12 +9063,9 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
+struct poll_table_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8209,7 +9087,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -8230,7 +9108,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -8239,7 +9117,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -8260,28 +9138,21 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
 // Update the on-disk [acm]times lazily
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8289,22 +9160,19 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8313,7 +9181,6 @@ struct qstr {
     name: *const u8,
 }
 
-
 // 192 bytes
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8321,7 +9188,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8344,12 +9210,9 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8371,14 +9234,12 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
     mnt: *mut vfsmount,
     dentry: *mut dentry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8387,14 +9248,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8403,12 +9262,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8416,7 +9272,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8427,12 +9282,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8441,15 +9293,13 @@ struct delayed_call {
     arg: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8458,14 +9308,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8476,18 +9324,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8498,42 +9341,39 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__5!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_386() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__5!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_386() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -8542,14 +9382,13 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits592U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8558,30 +9397,21 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -8589,145 +9419,158 @@ struct kernfs_root {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_392() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}", const 393 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_392() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "393: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 393b - ., 3; .popsection\n# {0}",
+                const 393i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 // __alloc_objs - Allocate objects of a given type using
@@ -8758,7 +9601,7 @@ unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 // or NULL on failure.
 // All kzalloc aliases for kmalloc_(obj|objs|flex).
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
@@ -8769,13 +9612,11 @@ union __SlateRecord_kernfs_h_221 {
     attr: kernfs_elem_attr,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -8802,7 +9643,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8816,7 +9656,6 @@ struct kiocb {
     ki_write_stream: u8,
     ki_waitq: *mut wait_page_queue,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8841,7 +9680,6 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -8849,7 +9687,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -8860,14 +9698,12 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
     is_visible: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, i32) -> u16>,
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8876,14 +9712,12 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 // XArray tags, for tagging dirty and writeback pages in the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8893,8 +9727,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -8925,12 +9759,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -8941,7 +9775,6 @@ struct inode {
     i_private: *mut (),
 }
 
-
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
 #[repr(C)]
@@ -8951,11 +9784,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8968,7 +9800,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8991,9 +9822,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -9010,7 +9840,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9051,7 +9880,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -9059,7 +9887,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
@@ -9092,7 +9919,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -9127,7 +9953,6 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct offset_ctx {
@@ -9135,13 +9960,11 @@ struct offset_ctx {
     next_offset: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9150,7 +9973,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9174,12 +9996,9 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9192,7 +10011,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct idr {
@@ -9200,7 +10018,6 @@ struct idr {
     idr_base: u32,
     idr_next: u32,
 }
-
 
 // The IDR API does not expose the tagging functionality of the radix tree
 // to users.  Use tag 0 to track whether a node has free space below it.
@@ -9214,43 +10031,31 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9261,12 +10066,11 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -9280,7 +10084,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9299,12 +10102,9 @@ struct kernfs_open_file {
     vm_ops: *const vm_operations_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9324,7 +10124,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -9336,12 +10135,9 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9349,7 +10145,6 @@ struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9361,7 +10156,6 @@ struct attribute_group {
     __slate_anon_4: __SlateRecord_sysfs_h_118,
     bin_attrs: *const *const bin_attribute,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9376,14 +10170,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // Permissions on a sysfs file: you didn't miss the 0 prefix did you?
 // USER_READABLE >= GROUP_READABLE >= OTHER_READABLE
@@ -9403,9 +10195,8 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits604U0,
 }
 
-
 fn kobject_name(kobj: *const kobject) -> *const u8 {
-unsafe { (*kobj).name }
+    unsafe { (*kobj).name }
 }
 
 #[repr(C)]
@@ -9416,9 +10207,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9430,19 +10220,15 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9452,30 +10238,21 @@ struct kset_uevent_ops {
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9485,7 +10262,6 @@ struct kset {
     kobj: kobject,
     uevent_ops: *const kset_uevent_ops,
 }
-
 
 // One for each parameter, describing how to use it.  Some files do
 // multiple of these per line, so can't just use MODULE_INFO.
@@ -9497,7 +10273,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9511,14 +10286,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9527,18 +10300,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9549,7 +10317,6 @@ struct kparam_array {
     ops: *const kernel_param_ops,
     elem: *mut (),
 }
-
 
 // module_param - typesafe helper for a module/cmdline parameter
 // @name: the variable to alter, and exposed parameter name.
@@ -9601,14 +10368,12 @@ struct latch_tree_node {
     node: [rb_node; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9618,7 +10383,6 @@ struct mod_arch_specific {
     orc_unwind: *mut orc_entry,
     its_pages: its_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9630,14 +10394,12 @@ struct module_kobject {
     kobj_completion: *mut completion,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9646,12 +10408,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9664,7 +10423,6 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_h_754 {
@@ -9675,14 +10433,12 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
     orig_pte: __SlateRecord_pgtable_64_types_h_21,
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
-
 
 // module_init() - driver initialization entry point
 // @x: function to be run at kernel boot time or module insertion
@@ -9750,12 +10506,9 @@ struct mod_tree_node {
     node: latch_tree_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dma_pool {
-}
-
+struct dma_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9766,7 +10519,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9776,7 +10528,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -9838,16 +10589,14 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9877,14 +10626,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9903,8 +10650,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits707U2,
     links_count: u32,
     request: u32,
@@ -9922,7 +10669,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits707U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -9934,7 +10680,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9963,7 +10708,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -9977,10 +10721,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9991,7 +10734,6 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct of_device_id {
@@ -10000,7 +10742,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10027,14 +10768,12 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ch9_h_1010 {
     legacy_padding: u32,
     __slate_anon_1: __SlateRecord_ch9_h_1013,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10043,18 +10782,13 @@ struct __SlateRecord_ch9_h_1013 {
     bmSublinkSpeedAttr: [u32; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_ch9_h_1013_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ch9_h_1013_2 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10062,17 +10796,14 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ep_device {
-}
-
+struct ep_device {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10081,7 +10812,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10092,14 +10822,12 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_msi_info {
     domain: *mut irq_domain,
     data: *mut msi_device_data,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10110,7 +10838,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10155,7 +10882,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct device_link {
@@ -10171,7 +10897,6 @@ struct device_link {
     rm_work: work_struct,
     supplier_preactivated: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10197,39 +10922,45 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits704U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mon_bus {
-}
-
+struct mon_bus {}
 
 fn device_may_wakeup(dev: *mut device) -> bool {
-((unsafe { (*dev).power.__slate_bits_0.__get_can_wakeup() }) as i32) != 0 && !unsafe { (*dev).power.wakeup }.is_null()
+    (unsafe { (*dev).power.__slate_bits_0.__get_can_wakeup() })
+        && !::slate_support::opaque_is_null(unsafe { (*dev).power.wakeup })
 }
 
 fn dev_name(dev: *const device) -> *const u8 {
-// Use the init name until the kobject becomes available
-if !unsafe { (*dev).init_name }.is_null() {
-return unsafe { (*dev).init_name };
-}
-kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
-}
-
-fn readl(mut addr: *const ()) -> u32 {
-let mut ret: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movl ({1:r}),{0:e}", lateout(reg) __t0, in(reg) addr as *mut u32, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-ret
+    // Use the init name until the kobject becomes available
+    if !::slate_support::opaque_is_null(unsafe { (*dev).init_name }) {
+        return unsafe { (*dev).init_name };
+    }
+    kobject_name(unsafe { core::ptr::addr_of!((*dev).kobj) })
 }
 
-fn writel(mut val: u32, mut addr: *mut ()) {
-unsafe {
-core::arch::asm!("movl {0:e},({1:r})", in(reg) val as u32, in(reg) addr as *mut u32, options(nostack, att_syntax));
+fn readl(addr: *const ()) -> u32 {
+    let mut ret: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movl ({1:r}),{0:e}",
+            lateout(reg) ret,
+            in(reg) addr as *mut u32,
+            options(nostack, att_syntax),
+        );
+    }
+    ret
 }
+
+fn writel(val: u32, addr: *mut ()) {
+    unsafe {
+        core::arch::asm!(
+            "movl {0:e},({1:r})",
+            in(reg) val,
+            in(reg) addr as *mut u32,
+            options(nostack, att_syntax),
+        );
+    }
 }
 
 #[repr(C)]
@@ -10243,7 +10974,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -10252,7 +10982,6 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -10260,7 +10989,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10290,7 +11018,6 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct vmem_altmap {
@@ -10302,7 +11029,6 @@ struct vmem_altmap {
     alloc: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pagemap_ops {
@@ -10311,7 +11037,6 @@ struct dev_pagemap_ops {
     memory_failure: Option<unsafe extern "C" fn(*mut dev_pagemap, u64, u64, i32) -> i32>,
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10328,43 +11053,31 @@ struct dev_pagemap {
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ipc_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ipc_namespace {
-}
-
+struct mnt_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_namespace {
-}
-
+struct proc_ns_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct proc_ns_operations {
-}
-
+struct time_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct time_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uts_namespace {
-}
-
+struct uts_namespace {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ns_common_types_h_112 {
     __ns_ref: refcount_struct,
 }
-
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -10383,14 +11096,12 @@ struct vm_fault {
     prealloc_pte: *mut page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_user_namespace_h_26 {
     __slate_anon_0: __SlateRecord_user_namespace_h_27,
     __slate_anon_1: __SlateRecord_user_namespace_h_31,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10399,7 +11110,6 @@ struct __SlateRecord_user_namespace_h_27 {
     nr_extents: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_user_namespace_h_31 {
@@ -10407,12 +11117,9 @@ struct __SlateRecord_user_namespace_h_31 {
     reverse: *mut uid_gid_extent,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct binfmt_misc {
-}
-
+struct binfmt_misc {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10434,7 +11141,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -10492,7 +11198,6 @@ struct scatterlist {
     dma_flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sg_table {
@@ -10501,54 +11206,51 @@ struct sg_table {
     orig_nents: u32,
 }
 
-
-// We overload the LSB of the page pointer to indicate whether it's
-// a valid sg entry, or whether it points to the start of a new scatterlist.
-// Those low bits are there for everyone! (thanks mason :-)
 fn __sg_flags(sg: *mut scatterlist) -> u32 {
-((unsafe { (*sg).page_link }) & (1 | 2)) as u32
+    ((unsafe { (*sg).page_link }) & SG_PAGE_LINK_MASK) as u32
 }
 
 fn sg_chain_ptr(sg: *mut scatterlist) -> *mut scatterlist {
-((unsafe { (*sg).page_link }) & !(1 | 2)) as *mut scatterlist
+    ((unsafe { (*sg).page_link }) & !SG_PAGE_LINK_MASK) as *mut scatterlist
 }
 
 fn sg_is_chain(sg: *mut scatterlist) -> bool {
-(__sg_flags(sg) as u64) & 1 != 0
+    (__sg_flags(sg) as u64) & SG_CHAIN != 0
 }
 
 fn sg_is_last(sg: *mut scatterlist) -> bool {
-(__sg_flags(sg) as u64) & 2 != 0
+    (__sg_flags(sg) as u64) & SG_END != 0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_taskset {
-}
-
+struct cgroup_taskset {}
 
 fn sg_next(mut sg: *mut scatterlist) -> *mut scatterlist {
-if sg_is_last(sg) {
-return core::ptr::null_mut::<scatterlist>();
-}
-let __v0: *mut scatterlist = sg;
-sg = __v0.wrapping_offset(1 as isize);
-if unlikely!(sg_is_chain(sg)) != 0 {
-sg = sg_chain_ptr(sg);
-}
-sg
+    if sg_is_last(sg) {
+        return core::ptr::null_mut::<scatterlist>();
+    }
+    sg = sg.wrapping_offset(1 as isize);
+    if unlikely!(sg_is_chain(sg)) != 0 {
+        sg = sg_chain_ptr(sg);
+    }
+    sg
 }
 
-fn dma_pool_create(name: *const u8, dev: *mut device, size: u64, align: u64, boundary: u64) -> *mut dma_pool {
-unsafe { dma_pool_create_node(name, dev, size, align, boundary, 1i32.wrapping_neg()) }
+fn dma_pool_create(
+    name: *const u8,
+    dev: *mut device,
+    size: u64,
+    align: u64,
+    boundary: u64,
+) -> *mut dma_pool {
+    unsafe { dma_pool_create_node(name, dev, size, align, boundary, NUMA_NO_NODE!()) }
 }
 
 fn dma_pool_zalloc(pool: *mut dma_pool, mem_flags: u32, handle: *mut u64) -> *mut () {
-unsafe { dma_pool_alloc(pool, mem_flags | (BIT!(8i32) as u32), handle) }
+    unsafe { dma_pool_alloc(pool, mem_flags | __GFP_ZERO!(), handle) }
 }
 
-// DMA_ATTR_NO_WARN: This tells the DMA-mapping subsystem to suppress
-// allocation failure reports (similarly to __GFP_NOWARN).
 // A dma_addr_t can hold any valid DMA or bus address for the platform.  It can
 // be given to a device to use as a DMA source or target.  It is specific to a
 // given device and there may be a translation between the CPU physical address
@@ -10558,13 +11260,26 @@ unsafe { dma_pool_alloc(pool, mem_flags | (BIT!(8i32) as u32), handle) }
 // be used directly in drivers, but checked for using dma_mapping_error()
 // instead.
 // Use the high bit to mark if we used swiotlb for one or more ranges.
-fn dma_alloc_coherent(dev: *mut device, size: u64, dma_handle: *mut u64, gfp: u32) -> *mut () {
-unsafe { dma_alloc_attrs(dev, size, dma_handle, gfp, if gfp & (BIT!(13i32) as u32) != 0 { 256u64 } else { 0u64 }) }
+fn dma_alloc_coherent(
+    dev: *mut device,
+    size: u64,
+    dma_handle: *mut u64,
+    gfp: u32,
+) -> *mut () {
+    unsafe {
+        dma_alloc_attrs(
+            dev,
+            size,
+            dma_handle,
+            gfp,
+            if gfp & __GFP_NOWARN!() != 0 { DMA_ATTR_NO_WARN } else { 0u64 },
+        )
+    }
 }
 
 fn dma_free_coherent(dev: *mut device, size: u64, cpu_addr: *mut (), dma_handle: u64) {
-unsafe { dma_free_attrs(dev, size, cpu_addr, dma_handle, 0u64) };
-return;
+    unsafe { dma_free_attrs(dev, size, cpu_addr, dma_handle, 0u64) };
+    return;
 }
 
 #[repr(C)]
@@ -10574,7 +11289,6 @@ union __SlateRecord_cgroup_defs_h_644 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_646,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_645 {
@@ -10582,12 +11296,9 @@ struct __SlateRecord_cgroup_defs_h_645 {
     ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_645_2 {
-}
-
+struct __SlateRecord_cgroup_defs_h_645_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10596,7 +11307,6 @@ struct __SlateRecord_cgroup_defs_h_646 {
     __slate_anon_1: __SlateRecord_cgroup_defs_h_648,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_cgroup_defs_h_648 {
@@ -10604,33 +11314,24 @@ struct __SlateRecord_cgroup_defs_h_648 {
     _low_ancestors: [*mut cgroup; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_cgroup_defs_h_648_2 {
-}
+struct __SlateRecord_cgroup_defs_h_648_2 {}
 
-
-// The microseconds/nanosecond delay multiplicators are used to convert a
-// constant microseconds/nanoseconds value to a value which can be used by the
-// architectures specific implementation to transform it into loops.
-// The maximum constant udelay/ndelay value picked out of thin air to prevent
-// too long constant udelays/ndelays.
 #[inline(always)]
 fn udelay(usec: u64) {
-if unsafe { __slate_intrinsic_f217c4720f04f6db(usec) } {
-if usec >= 20000 {
-unsafe { __bad_udelay() };
-} else {
-unsafe { __const_udelay(usec.wrapping_mul(4295u64)) };
-}
-} else {
-unsafe { __udelay(usec) };
-}
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(usec) } {
+        if usec >= (DELAY_CONST_MAX as u64) {
+            unsafe { __bad_udelay() };
+        } else {
+            unsafe { __const_udelay(usec.wrapping_mul(UDELAY_CONST_MULT!())) };
+        }
+    } else {
+        unsafe { __udelay(usec) };
+    }
 }
 
 // to device
-// to host
 // Status Type
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -10651,30 +11352,21 @@ struct usb_device_descriptor {
     bNumConfigurations: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct blk_holder_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_holder_ops {
-}
-
+struct partition_meta_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct partition_meta_info {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct swap_cluster_info {
-}
-
+struct swap_cluster_info {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -10689,18 +11381,13 @@ struct usb_config_descriptor {
     bMaxPower: u8,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct swap_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct swap_ops {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct regulator {
-}
-
+struct regulator {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10716,7 +11403,6 @@ struct usb_interface_descriptor {
     iInterface: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct usb_endpoint_descriptor {
@@ -10730,14 +11416,12 @@ struct usb_endpoint_descriptor {
     bSynchAddress: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_phy_hdmi_h_27 {
     tmds_char_rate: u64,
     frl: __SlateRecord_phy_hdmi_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10746,13 +11430,12 @@ struct __SlateRecord_phy_hdmi_h_29 {
     lanes: u8,
 }
 
-
 // Endpoints
 // in bEndpointAddress
 // in bmAttributes
 // The USB 3.0 spec redefines bits 5:4 of bmAttributes as interrupt ep type.
 fn usb_endpoint_maxp(epd: *const usb_endpoint_descriptor) -> i32 {
-(__le16_to_cpu!(unsafe { (*epd).wMaxPacketSize }) as i32) & 2047
+    (unsafe { __le16_to_cpu!((*epd).wMaxPacketSize) as i32 }) & USB_ENDPOINT_MAXP_MASK
 }
 
 #[repr(C, packed)]
@@ -10764,7 +11447,6 @@ struct usb_eusb2_isoc_ep_comp_descriptor {
     dwBytesPerInterval: u32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct usb_ssp_isoc_ep_comp_descriptor {
@@ -10773,7 +11455,6 @@ struct usb_ssp_isoc_ep_comp_descriptor {
     wReseved: u16,
     dwBytesPerInterval: u32,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -10784,7 +11465,6 @@ struct usb_ss_ep_comp_descriptor {
     bmAttributes: u8,
     wBytesPerInterval: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10799,7 +11479,6 @@ struct usb_interface_assoc_descriptor {
     iFunction: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct usb_bos_descriptor {
@@ -10808,7 +11487,6 @@ struct usb_bos_descriptor {
     wTotalLength: u16,
     bNumDeviceCaps: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -10819,12 +11497,9 @@ struct usb_ext_cap_descriptor {
     bmAttributes: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct extcon_dev {
-}
-
+struct extcon_dev {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -10839,7 +11514,6 @@ struct usb_ss_cap_descriptor {
     bU2DevExitLat: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb_ss_container_id_descriptor {
@@ -10849,7 +11523,6 @@ struct usb_ss_container_id_descriptor {
     bReserved: u8,
     ContainerID: [u8; 16],
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -10864,7 +11537,6 @@ struct usb_ssp_cap_descriptor {
     __slate_anon_7: __SlateRecord_ch9_h_1010,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb_ptm_cap_descriptor {
@@ -10873,12 +11545,9 @@ struct usb_ptm_cap_descriptor {
     bDevCapabilityType: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct usb_gadget {
-}
-
+struct usb_gadget {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10896,7 +11565,6 @@ struct usb_host_endpoint {
     streams: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb_host_interface {
@@ -10906,7 +11574,6 @@ struct usb_host_interface {
     endpoint: *mut usb_host_endpoint,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10925,12 +11592,9 @@ struct usb_interface {
     reset_ws: work_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct usb_phy_roothub {
-}
-
+struct usb_phy_roothub {}
 
 // this maximum is arbitrary
 #[repr(C)]
@@ -10940,7 +11604,6 @@ struct usb_interface_cache {
     r#ref: kref,
     altsetting: [usb_host_interface; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10954,14 +11617,12 @@ struct usb_host_config {
     extralen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ch11_h_269 {
     hs: __SlateRecord_ch11_h_270,
     ss: __SlateRecord_ch11_h_276,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10970,7 +11631,6 @@ struct __SlateRecord_ch11_h_270 {
     PortPwrCtrlMask: [u8; 4],
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_ch11_h_276 {
@@ -10978,7 +11638,6 @@ struct __SlateRecord_ch11_h_276 {
     wHubDelay: u16,
     DeviceRemovable: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10990,7 +11649,6 @@ struct usb_host_bos {
     ss_id: *mut usb_ss_container_id_descriptor,
     ptm_cap: *mut usb_ptm_cap_descriptor,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11016,14 +11674,12 @@ struct usb_bus {
     monitored: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb2_lpm_parameters {
     besl: u32,
     timeout: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11033,7 +11689,6 @@ struct usb3_lpm_parameters {
     sel: u32,
     timeout: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11072,7 +11727,7 @@ struct usb_device {
     filelist: list_head,
     maxchild: i32,
     quirks: u32,
-    urbnum: __SlateRecord_types_h_190,
+    urbnum: __SlateRecord_types_h_188,
     active_duration: u64,
     connect_time: u64,
     __slate_bits_1: __slate_bits::__SlateBits782U1,
@@ -11089,7 +11744,6 @@ struct usb_device {
     __slate_bits_2: __slate_bits::__SlateBits782U2,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ohci_roothub_regs {
@@ -11099,16 +11753,6 @@ struct ohci_roothub_regs {
     portstatus: [u32; 15],
 }
 
-
-// urb->transfer_flags:
-//
-// Note: URB_DIR_IN/OUT is automatically set in usb_submit_urb().
-// report short reads as errors
-// iso-only; use the first unexpired
-// slot in the schedule
-// Finish bulk OUT with short packet
-// HINT: no non-error interrupt
-// needed
 // The following flags are used internally by usbcore and HCDs
 // Transfer from device to host
 #[repr(C)]
@@ -11120,17 +11764,15 @@ struct usb_iso_packet_descriptor {
     status: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb_anchor {
     urb_list: list_head,
     wait: wait_queue_head,
     lock: spinlock,
-    suspend_wakeups: __SlateRecord_types_h_190,
+    suspend_wakeups: __SlateRecord_types_h_188,
     __slate_bits_0: __slate_bits::__SlateBits800U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11138,8 +11780,8 @@ struct urb {
     kref: kref,
     unlinked: i32,
     hcpriv: *mut (),
-    use_count: __SlateRecord_types_h_190,
-    reject: __SlateRecord_types_h_190,
+    use_count: __SlateRecord_types_h_188,
+    reject: __SlateRecord_types_h_188,
     urb_list: list_head,
     anchor_list: list_head,
     anchor: *mut usb_anchor,
@@ -11168,104 +11810,123 @@ struct urb {
     iso_frame_desc: [usb_iso_packet_descriptor; 0],
 }
 
-
-// NOTE:  these are not the standard USB_ENDPOINT_XFER_* values!!
-//
-// (yet ... they're the values used by usbfs)
 fn usb_pipe_endpoint(dev: *mut usb_device, pipe: u32) -> *mut usb_host_endpoint {
-let eps: *mut *mut usb_host_endpoint = if usb_pipein!(pipe) != 0 { unsafe { (*dev).ep_in.as_mut_ptr() as *mut *mut usb_host_endpoint } } else { unsafe { (*dev).ep_out.as_mut_ptr() as *mut *mut usb_host_endpoint } };
-unsafe { *eps.wrapping_offset(usb_pipeendpoint!(pipe) as isize) }
+    let mut eps: *mut *mut usb_host_endpoint = core::ptr::null_mut();
+    eps = unsafe {
+        if usb_pipein!(pipe) != 0 {
+            (*dev).ep_in.as_mut_ptr()
+        } else {
+            (*dev).ep_out.as_mut_ptr()
+        }
+    };
+    unsafe { *eps.wrapping_offset(usb_pipeendpoint!(pipe) as isize) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_106 {
-}
-
+struct __SlateRecord_ohci_hcd_c_106 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_106_2 {
-}
-
+struct __SlateRecord_ohci_hcd_c_106_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_106_3 {
-}
-
+struct __SlateRecord_ohci_hcd_c_106_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_106_4 {
-}
-
+struct __SlateRecord_ohci_hcd_c_106_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_106_5 {
-}
-
+struct __SlateRecord_ohci_hcd_c_106_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_106_6 {
-}
-
+struct __SlateRecord_ohci_hcd_c_106_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_112 {
-}
-
+struct __SlateRecord_ohci_hcd_c_112 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_112_2 {
-}
-
+struct __SlateRecord_ohci_hcd_c_112_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_112_3 {
-}
-
+struct __SlateRecord_ohci_hcd_c_112_3 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_112_4 {
-}
-
+struct __SlateRecord_ohci_hcd_c_112_4 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_112_5 {
-}
-
+struct __SlateRecord_ohci_hcd_c_112_5 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_112_6 {
-}
-
+struct __SlateRecord_ohci_hcd_c_112_6 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_ohci_hcd_c_193_4 {
-}
+struct __SlateRecord_ohci_hcd_c_193_4 {}
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_HIGH_BIT: u32 = 5;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_NOWARN_BIT: u32 = 13;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const WORK_CPU_UNBOUND: u32 = 64;
+
+const HRTIMER_MODE_ABS: u32 = 0;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const IRQ_NONE: u32 = 0;
+
+const IRQ_HANDLED: u32 = 1;
+
+const USB_SPEED_LOW: u32 = 1;
+
+const OHCI_RH_HALTED: u32 = 0;
+
+const OHCI_RH_SUSPENDED: u32 = 1;
+
+const OHCI_RH_RUNNING: u32 = 2;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -11409,30 +12070,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits122U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits128U0 {
@@ -11545,18 +12185,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits127U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits420U0 {
@@ -11597,38 +12228,9 @@ mod __slate_bits {
         #[bits(1)]
         pub authorized: u32,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits782U0 {
-        #[bits(1)]
-        pub can_submit: u32,
-        #[bits(1)]
-        pub persist_enabled: u32,
-        #[bits(1)]
-        pub reset_in_progress: u32,
-        #[bits(1)]
-        pub have_langid: u32,
-        #[bits(1)]
-        pub authorized: u32,
-        #[bits(1)]
-        pub authenticated: u32,
-        #[bits(1)]
-        pub lpm_capable: u32,
-        #[bits(1)]
-        pub lpm_devinit_allow: u32,
-        #[bits(1)]
-        pub usb2_hw_lpm_capable: u32,
-        #[bits(1)]
-        pub usb2_hw_lpm_besl_capable: u32,
-        #[bits(1)]
-        pub usb2_hw_lpm_enabled: u32,
-        #[bits(1)]
-        pub usb2_hw_lpm_allowed: u32,
-        #[bits(1)]
-        pub usb3_lpm_u1_enabled: u32,
-        #[bits(1)]
-        pub usb3_lpm_u2_enabled: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_14: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits782U1 {
@@ -11710,13 +12312,198 @@ mod __slate_bits {
     }
 }
 
-fn usb_maxpacket(udev: *mut usb_device, pipe: i32) -> u16 {
-let ep: *mut usb_host_endpoint = usb_pipe_endpoint(udev, pipe as u32);
-if ep.is_null() {
-return 0;
+impl __slate_bits::__SlateBits122U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
 }
-// NOTE:  only 0x07ff bits are for packet size...
-usb_endpoint_maxp((unsafe { core::ptr::addr_of_mut!((*ep).desc) }) as *const usb_endpoint_descriptor) as u16
+
+impl __slate_bits::__SlateBits127U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits782U0 {
+    const fn __get_can_submit(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 1) as u32
+    }
+    const fn __set_can_submit(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 1, value as u128)
+    }
+    const fn __get_persist_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 1, 1) as u32
+    }
+    const fn __set_persist_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 1, 1, value as u128)
+    }
+    const fn __get_reset_in_progress(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 2, 1) as u32
+    }
+    const fn __set_reset_in_progress(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 2, 1, value as u128)
+    }
+    const fn __get_have_langid(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 3, 1) as u32
+    }
+    const fn __set_have_langid(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 3, 1, value as u128)
+    }
+    const fn __get_authorized(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 1) as u32
+    }
+    const fn __set_authorized(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 1, value as u128)
+    }
+    const fn __get_authenticated(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 5, 1) as u32
+    }
+    const fn __set_authenticated(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 5, 1, value as u128)
+    }
+    const fn __get_lpm_capable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 6, 1) as u32
+    }
+    const fn __set_lpm_capable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 6, 1, value as u128)
+    }
+    const fn __get_lpm_devinit_allow(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 7, 1) as u32
+    }
+    const fn __set_lpm_devinit_allow(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 7, 1, value as u128)
+    }
+    const fn __get_usb2_hw_lpm_capable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 1) as u32
+    }
+    const fn __set_usb2_hw_lpm_capable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 1, value as u128)
+    }
+    const fn __get_usb2_hw_lpm_besl_capable(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 9, 1) as u32
+    }
+    const fn __set_usb2_hw_lpm_besl_capable(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 9, 1, value as u128)
+    }
+    const fn __get_usb2_hw_lpm_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 10, 1) as u32
+    }
+    const fn __set_usb2_hw_lpm_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 10, 1, value as u128)
+    }
+    const fn __get_usb2_hw_lpm_allowed(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_usb2_hw_lpm_allowed(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+    const fn __get_usb3_lpm_u1_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 1) as u32
+    }
+    const fn __set_usb3_lpm_u1_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_usb3_lpm_u2_enabled(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 13, 1) as u32
+    }
+    const fn __set_usb3_lpm_u2_enabled(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 13, 1, value as u128)
+    }
+}
+
+fn usb_maxpacket(udev: *mut usb_device, pipe: i32) -> u16 {
+    let ep: *mut usb_host_endpoint = usb_pipe_endpoint(udev, pipe as u32);
+    if ::slate_support::opaque_is_null(ep) {
+        return 0;
+    }
+    // NOTE:  only 0x07ff bits are for packet size...
+    usb_endpoint_maxp(
+        unsafe { core::ptr::addr_of_mut!((*ep).desc) as *const usb_endpoint_descriptor },
+    ) as u16
 }
 
 #[repr(C)]
@@ -11727,7 +12514,6 @@ struct property {
     value: *mut (),
     next: *mut property,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11744,7 +12530,6 @@ struct device_node {
     _flags: u64,
     data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11832,7 +12617,6 @@ struct taskstats {
     irq_delay_max_ts: __kernel_timespec,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_file {
@@ -11850,7 +12634,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -11860,14 +12643,12 @@ struct seq_operations {
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree_root {
     ns_rb: rb_root,
     ns_list_head: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11876,18 +12657,16 @@ struct ns_tree_node {
     ns_list_entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ns_tree {
     ns_id: u64,
-    __ns_ref_active: __SlateRecord_types_h_190,
+    __ns_ref_active: __SlateRecord_types_h_188,
     ns_unified_node: ns_tree_node,
     ns_tree_node: ns_tree_node,
     ns_owner_node: ns_tree_node,
     ns_owner_root: ns_tree_root,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11900,7 +12679,6 @@ struct ns_common {
     __slate_anon_5: ns_tree,
     ns_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11916,7 +12694,6 @@ struct nsproxy {
     cgroup_ns: *mut cgroup_namespace,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_extent {
@@ -11925,13 +12702,11 @@ struct uid_gid_extent {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uid_gid_map {
     __slate_anon_0: __SlateRecord_user_namespace_h_26,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11941,8 +12716,8 @@ struct user_namespace {
     projid_map: uid_gid_map,
     parent: *mut user_namespace,
     level: i32,
-    owner: __SlateRecord_uidgid_types_h_9,
-    group: __SlateRecord_uidgid_types_h_13,
+    owner: __SlateRecord_uidgid_types_h_7,
+    group: __SlateRecord_uidgid_types_h_11,
     ns: ns_common,
     flags: u64,
     parent_could_setfcap: bool,
@@ -11958,19 +12733,17 @@ struct user_namespace {
     binfmt_misc: *mut binfmt_misc,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct ucounts {
     node: hlist_nulls_node,
     ns: *mut user_namespace,
-    uid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
     rcu: callback_head,
-    count: __SlateRecord_types_h_202,
-    ucount: [__SlateRecord_types_h_197; 11],
-    rlimit: [__SlateRecord_types_h_197; 4],
+    count: __SlateRecord_types_h_200,
+    ucount: [__SlateRecord_types_h_195; 11],
+    rlimit: [__SlateRecord_types_h_195; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -11979,24 +12752,17 @@ struct kernel_stat {
     softirqs: [u32; 10],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct u64_stats_sync {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct u64_stats_sync {
-}
-
+struct cgroup_bpf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cgroup_bpf {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct psi_group {
-}
-
+struct psi_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12006,7 +12772,6 @@ struct cgroup_file {
     notify_timer: timer_list,
     lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12020,7 +12785,7 @@ struct cgroup_subsys_state {
     id: i32,
     flags: u32,
     serial_nr: u64,
-    online_cnt: __SlateRecord_types_h_190,
+    online_cnt: __SlateRecord_types_h_188,
     destroy_work: work_struct,
     destroy_rwork: rcu_work,
     parent: *mut cgroup_subsys_state,
@@ -12030,7 +12795,6 @@ struct cgroup_subsys_state {
     kill_finish_work: work_struct,
     rstat_flush_next: *mut cgroup_subsys_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12059,14 +12823,12 @@ struct css_set {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_base_stat {
     cputime: task_cputime,
     ntime: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12077,7 +12839,6 @@ struct css_rstat_cpu {
     owner: *mut cgroup_subsys_state,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_rstat_base_cpu {
@@ -12087,7 +12848,6 @@ struct cgroup_rstat_base_cpu {
     subtree_bstat: cgroup_base_stat,
     last_subtree_bstat: cgroup_base_stat,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12100,7 +12860,6 @@ struct cgroup_freezer_state {
     freeze_start_nsec: u64,
     frozen_nsec: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12146,7 +12905,6 @@ struct cgroup {
     __slate_anon_38: __SlateRecord_cgroup_defs_h_644,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_root {
@@ -12155,13 +12913,12 @@ struct cgroup_root {
     hierarchy_id: i32,
     root_list: list_head,
     rcu: callback_head,
-    nr_cgrps: __SlateRecord_types_h_190,
+    nr_cgrps: __SlateRecord_types_h_188,
     flags: u32,
     release_agent_path: [u8; 4096],
     name: [u8; 64],
     cgrp: cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12188,7 +12945,6 @@ struct cftype {
     poll: Option<unsafe extern "C" fn(*mut kernfs_open_file, *mut poll_table_struct) -> u32>,
     lockdep_key: lock_class_key,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12226,7 +12982,6 @@ struct cgroup_subsys {
     lhead: *mut llist_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cgroup_namespace {
@@ -12236,7 +12991,6 @@ struct cgroup_namespace {
     root_cset: *mut css_set,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fprop_local_percpu {
@@ -12244,7 +12998,6 @@ struct fprop_local_percpu {
     period: u32,
     lock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12257,7 +13010,7 @@ struct bdi_writeback {
     b_more_io: list_head,
     b_dirty_time: list_head,
     list_lock: spinlock,
-    writeback_inodes: __SlateRecord_types_h_190,
+    writeback_inodes: __SlateRecord_types_h_188,
     stat: [percpu_counter; 5],
     bw_time_stamp: u64,
     dirtied_stamp: u64,
@@ -12276,8 +13029,18 @@ struct bdi_writeback {
     bdi_node: list_head,
 }
 
-
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_ohci_hub_status_data: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_hub_control: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_setup: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_restart: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_suspend: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_resume: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_init_driver: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_ohci_hcd__670_1336_ohci_hcd_mod_init6:\t\t\t\n.long\t{7} - .\t\n.previous\t\t\t\t\t\n", sym ohci_hub_status_data, sym ohci_hub_control, sym ohci_setup, sym ohci_restart, sym ohci_suspend, sym ohci_resume, sym ohci_init_driver, sym ohci_hcd_mod_init, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_ohci_hub_status_data: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_hub_control: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_setup: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_restart: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_suspend: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_resume: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_ohci_init_driver: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {6} ; .previous\n.section\t\".initcall6.init\", \"a\"\t\t\n__initcall__kmod_ohci_hcd__670_1336_ohci_hcd_mod_init6:\t\t\t\n.long\t{7} - .\t\n.previous\t\t\t\t\t\n",
+    sym ohci_hub_status_data,
+    sym ohci_hub_control,
+    sym ohci_setup,
+    sym ohci_restart,
+    sym ohci_suspend,
+    sym ohci_resume,
+    sym ohci_init_driver,
+    sym ohci_hcd_mod_init,
+    options(att_syntax),
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12292,7 +13055,7 @@ struct backing_dev_info {
     min_ratio: u32,
     max_ratio: u32,
     max_prop_frac: u32,
-    tot_write_bandwidth: __SlateRecord_types_h_197,
+    tot_write_bandwidth: __SlateRecord_types_h_195,
     last_bdp_sleep: u64,
     wb: bdi_writeback,
     wb_list: list_head,
@@ -12303,7 +13066,6 @@ struct backing_dev_info {
     debug_dir: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -12311,7 +13073,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12322,10 +13083,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -12333,14 +13094,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12350,7 +13110,6 @@ struct folio_batch {
     percpu_pvec_drained: bool,
     folios: [*mut folio; 31],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12366,7 +13125,6 @@ struct writeback_control {
     saved_err: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_page_queue {
@@ -12374,7 +13132,6 @@ struct wait_page_queue {
     bit_nr: i32,
     wait: wait_queue_entry,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12390,20 +13147,17 @@ struct readahead_control {
     _pflags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct reclaim_state {
     reclaimed: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct swap_sequential_cluster {
     next: [u32; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12420,7 +13174,7 @@ struct swap_info_struct {
     nonfull_clusters: [list_head; 1],
     frag_clusters: [list_head; 1],
     pages: u32,
-    inuse_pages: __SlateRecord_types_h_197,
+    inuse_pages: __SlateRecord_types_h_195,
     global_cluster: *mut swap_sequential_cluster,
     global_cluster_lock: spinlock,
     swap_extent_root: rb_root,
@@ -12435,7 +13189,6 @@ struct swap_info_struct {
     ops: *const swap_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct phy_configure_opts_dp {
@@ -12446,14 +13199,12 @@ struct phy_configure_opts_dp {
     __slate_bits_0: __slate_bits::__SlateBits853U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct phy_configure_opts_hdmi {
     bpc: u32,
     __slate_anon_1: __SlateRecord_phy_hdmi_h_27,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12463,7 +13214,6 @@ struct phy_configure_opts_lvds {
     lanes: u32,
     is_slave: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12495,13 +13245,11 @@ struct phy_configure_opts_mipi_dphy {
     lanes: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union phy_notify {
     ufs_state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12511,7 +13259,6 @@ union phy_configure_opts {
     lvds: phy_configure_opts_lvds,
     hdmi: phy_configure_opts_hdmi,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12534,7 +13281,6 @@ struct phy_ops {
     owner: *mut module,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct phy_attrs {
@@ -12542,7 +13288,6 @@ struct phy_attrs {
     max_link_rate: u32,
     mode: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12559,14 +13304,12 @@ struct phy {
     debugfs: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb_phy_io_ops {
     read: Option<unsafe extern "C" fn(*mut usb_phy, u32) -> i32>,
     write: Option<unsafe extern "C" fn(*mut usb_phy, u32, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12580,7 +13323,6 @@ struct usb_charger_current {
     aca_min: u32,
     aca_max: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12618,7 +13360,6 @@ struct usb_phy {
     charger_detect: Option<unsafe extern "C" fn(*mut usb_phy) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct usb_otg {
@@ -12635,7 +13376,6 @@ struct usb_otg {
     start_hnp: Option<unsafe extern "C" fn(*mut usb_otg) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct giveback_urb_bh {
@@ -12646,7 +13386,6 @@ struct giveback_urb_bh {
     bh: work_struct,
     completing_ep: *mut usb_host_endpoint,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12682,7 +13421,6 @@ struct usb_hcd {
     localmem_pool: *mut gen_pool,
     hcd_priv: [u64; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12736,16 +13474,9 @@ struct hc_driver {
     submit_single_step_set_feature: Option<unsafe extern "C" fn(*mut usb_hcd, *mut urb, i32) -> i32>,
 }
 
-
 // Hub Class feature numbers
 // See USB 2.0 spec Table 11-17
 // L2 suspend
-// All ports power control at once
-// per-port power control
-// no power switching
-// All ports Over-Current reporting
-// per-port Over-current reporting
-// No Over-current Protection support
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct usb_hub_descriptor {
@@ -12757,7 +13488,6 @@ struct usb_hub_descriptor {
     bHubContrCurrent: u8,
     u: __SlateRecord_ch11_h_269,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12771,7 +13501,6 @@ struct usb_tt {
     clear_work: work_struct,
 }
 
-
 // class requests from the USB 2.0 hub spec, table 11-15
 // GetBusState and SetHubDescriptor are optional, omitted
 #[repr(C)]
@@ -12781,7 +13510,6 @@ struct debugfs_short_fops {
     write: Option<unsafe extern "C" fn(*mut file, *const u8, u64, *mut i64) -> i64>,
     llseek: Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -12794,17 +13522,15 @@ struct gen_pool {
     name: *const u8,
 }
 
-
 fn gen_pool_free(pool: *mut gen_pool, addr: u64, size: u64) {
-unsafe { gen_pool_free_owner(pool, addr, size, core::ptr::null_mut::<*mut ()>()) };
+    unsafe { gen_pool_free_owner(pool, addr, size, core::ptr::null_mut::<*mut ()>()) };
 }
 
 fn put_unaligned_le32(val: u32, p: *mut ()) {
-__put_unaligned_t!(u32, val, p);
+    __put_unaligned_t!(u32, (val as u32) as u32, p);
 }
 
-// For initializing controller (mask in an HCFS mode too)
-static hcd_name: [u8; 9] = [111, 104, 99, 105, 95, 104, 99, 100, 0];
+static hcd_name: [u8; 9] = *b"ohci_hcd\0";
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
@@ -12830,7 +13556,6 @@ struct ed {
     pending_td: *mut td,
 }
 
-
 #[repr(C, align(32))]
 #[derive(Clone, Copy)]
 struct td {
@@ -12849,10 +13574,12 @@ struct td {
     td_list: list_head,
 }
 
-
-// strip hw status in low addr bits
-// Hardware transfer status codes -- CC from td->hwINFO or td->hwPSW
-static cc_to_error: __SlateAlign16<[i32; 16]> = __SlateAlign16([0i32, 84i32.wrapping_neg(), 71i32.wrapping_neg(), 84i32.wrapping_neg(), 32i32.wrapping_neg(), 62i32.wrapping_neg(), 71i32.wrapping_neg(), 71i32.wrapping_neg(), 75i32.wrapping_neg(), 121i32.wrapping_neg(), 5i32.wrapping_neg(), 5i32.wrapping_neg(), 70i32.wrapping_neg(), 63i32.wrapping_neg(), 114i32.wrapping_neg(), 114i32.wrapping_neg()]);
+static cc_to_error: __SlateAlign16<[i32; 16]> = __SlateAlign16(
+    [
+        0i32, -84i32, -71i32, -84i32, -32i32, -62i32, -71i32, -71i32, -75i32, -121i32,
+        -5i32, -5i32, -70i32, -63i32, -114i32, -114i32,
+    ],
+);
 
 #[repr(C, align(256))]
 #[derive(Clone, Copy)]
@@ -12863,7 +13590,6 @@ struct ohci_hcca {
     reserved_for_hc: [u8; 116],
     what: [u8; 4],
 }
-
 
 #[repr(C, align(32))]
 #[derive(Clone, Copy)]
@@ -12889,68 +13615,6 @@ struct ohci_regs {
     roothub: ohci_roothub_regs,
 }
 
-
-// HcControl (control) register masks
-// control/bulk service ratio
-// periodic list enable
-// isochronous enable
-// control list enable
-// bulk list enable
-// host controller functional state
-// interrupt routing
-// remote wakeup connected
-// remote wakeup enable
-// pre-shifted values for HCFS
-// HcCommandStatus (cmdstatus) register masks
-// host controller reset
-// control list filled
-// bulk list filled
-// ownership change request
-// scheduling overrun count
-// masks used with interrupt registers:
-// HcInterruptStatus (intrstatus)
-// HcInterruptEnable (intrenable)
-// HcInterruptDisable (intrdisable)
-// scheduling overrun
-// writeback of done_head
-// start frame
-// resume detect
-// unrecoverable error
-// frame number overflow
-// root hub status change
-// ownership change
-// master interrupt enable
-// roothub.portstatus [i] bits
-// current connect status
-// port enable status
-// port suspend status
-// port over current indicator
-// port reset status
-// port power status
-// low speed device attached
-// connect status change
-// port enable status change
-// port suspend status change
-// over current indicator change
-// port reset status change
-// roothub.status bits
-// local power status
-// over current indicator
-// device remote wakeup enable
-// local power status change
-// over current indicator change
-// clear remote wakeup enable
-// roothub.b masks
-// device removable flags
-// port power control mask
-// roothub.a masks
-// number of downstream ports
-// power switching mode
-// no power switching
-// device type (mbz)
-// over current protection mode
-// no over current protection
-// power on to power good time
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct urb_priv {
@@ -12960,7 +13624,6 @@ struct urb_priv {
     pending: list_head,
     td: [*mut td; 0],
 }
-
 
 // power'o'two
 #[repr(C)]
@@ -13000,126 +13663,191 @@ struct ohci_hcd {
     r#priv: [u64; 0],
 }
 
-
 fn quirk_nec(ohci: *mut ohci_hcd) -> i32 {
-((unsafe { (*ohci).flags }) & 64) as i32
+    ((unsafe { (*ohci).flags }) & (OHCI_QUIRK_NEC as u64)) as i32
 }
 
 fn quirk_zfmicro(ohci: *mut ohci_hcd) -> i32 {
-((unsafe { (*ohci).flags }) & 32) as i32
+    ((unsafe { (*ohci).flags }) & (OHCI_QUIRK_ZFMICRO as u64)) as i32
 }
 
 fn quirk_amdiso(ohci: *mut ohci_hcd) -> i32 {
-((unsafe { (*ohci).flags }) & 512) as i32
+    ((unsafe { (*ohci).flags }) & (OHCI_QUIRK_AMD_PLL as u64)) as i32
 }
 
 fn quirk_amdprefetch(ohci: *mut ohci_hcd) -> i32 {
-((unsafe { (*ohci).flags }) & 1024) as i32
+    ((unsafe { (*ohci).flags }) & (OHCI_QUIRK_AMD_PREFETCH as u64)) as i32
 }
 
 fn hcd_to_ohci(hcd: *mut usb_hcd) -> *mut ohci_hcd {
-(unsafe { core::ptr::addr_of_mut!((*hcd).hcd_priv) as *mut u64 }) as *mut ohci_hcd
+    unsafe { core::ptr::addr_of_mut!((*hcd).hcd_priv) as *mut ohci_hcd }
 }
 
 fn ohci_to_hcd(ohci: *const ohci_hcd) -> *mut usb_hcd {
-container_of__2!(ohci as *mut (), usb_hcd)
+    container_of__4!(ohci as *mut (), usb_hcd)
 }
 
 fn _ohci_readl(ohci: *const ohci_hcd, regs: *mut u32) -> u32 {
-readl(regs as *const ())
+    readl(regs as *const ())
 }
 
 fn _ohci_writel(ohci: *const ohci_hcd, val: u32, regs: *mut u32) {
-writel(val, regs as *mut ());
+    writel(val, regs as *mut ());
 }
 
 fn cpu_to_hc16(ohci: *const ohci_hcd, x: u16) -> u16 {
-(if big_endian_desc!() != 0 { __swab16!(x) as i32 } else { x as i32 }) as u16
+    (if big_endian_desc!() != 0 {
+        ((__swab16!(x) as u16) as u16) as i32
+    } else {
+        (((x as u16) as u16) as u16) as i32
+    }) as u16
 }
 
 fn cpu_to_hc32(ohci: *const ohci_hcd, x: u32) -> u32 {
-if big_endian_desc!() != 0 { __swab32!(x) } else { x }
+    if big_endian_desc!() != 0 {
+        (__swab32!(x) as u32) as u32
+    } else {
+        ((x as u32) as u32) as u32
+    }
 }
 
 fn hc16_to_cpup(ohci: *const ohci_hcd, x: *const u16) -> u16 {
-let __v0: i32 = if big_endian_desc!() != 0 {
-__be16_to_cpup(x as *const u16) as i32
-} else {
-__le16_to_cpup(x as *const u16) as i32
-};
-__v0 as u16
+    let __v0: i32 = if big_endian_desc!() != 0 {
+        __be16_to_cpup((x as *mut u16) as *const u16) as i32
+    } else {
+        __le16_to_cpup((x as *mut u16) as *const u16) as i32
+    };
+    __v0 as u16
 }
 
 fn hc32_to_cpu(ohci: *const ohci_hcd, x: u32) -> u32 {
-if big_endian_desc!() != 0 { __swab32!(x) } else { x }
+    if big_endian_desc!() != 0 {
+        __swab32!((x as u32) as u32)
+    } else {
+        (x as u32) as u32
+    }
 }
 
 fn hc32_to_cpup(ohci: *const ohci_hcd, x: *const u32) -> u32 {
-let __v0: u32 = if big_endian_desc!() != 0 {
-__be32_to_cpup(x as *const u32)
-} else {
-__le32_to_cpup(x as *const u32)
-};
-__v0
+    let __v0: u32 = if big_endian_desc!() != 0 {
+        __be32_to_cpup((x as *mut u32) as *const u32)
+    } else {
+        __le32_to_cpup((x as *mut u32) as *const u32)
+    };
+    __v0
 }
 
 fn ohci_frame_no(ohci: *const ohci_hcd) -> u16 {
-let mut tmp: u32 = 0;
-if big_endian_desc!() != 0 {
-tmp = __be32_to_cpup((unsafe { core::ptr::addr_of_mut!((*(*ohci).hcca).frame_no) }) as *const u32);
-if (unsafe { (*ohci).flags }) & 128 == 0 {
-tmp >>= 16i32;
-}
-} else {
-tmp = __le32_to_cpup((unsafe { core::ptr::addr_of_mut!((*(*ohci).hcca).frame_no) }) as *const u32);
-}
-tmp as u16
+    let mut tmp: u32 = 0;
+    if big_endian_desc!() != 0 {
+        tmp = __be32_to_cpup(
+            unsafe { core::ptr::addr_of_mut!((*(*ohci).hcca).frame_no) as *const u32 },
+        );
+        if (unsafe { (*ohci).flags }) & (OHCI_QUIRK_FRAME_NO as u64) == 0 {
+            tmp >>= 16i32;
+        }
+    } else {
+        tmp = __le32_to_cpup(
+            unsafe { core::ptr::addr_of_mut!((*(*ohci).hcca).frame_no) as *const u32 },
+        );
+    }
+    tmp as u16
 }
 
 fn ohci_hwPSWp(ohci: *const ohci_hcd, td: *const td, index: i32) -> *mut u16 {
-(if big_endian_desc!() != 0 { unsafe { (*td).hwPSW.as_ptr() as *const u16 }.wrapping_offset((index ^ 1) as isize) } else { unsafe { (*td).hwPSW.as_ptr() as *const u16 }.wrapping_offset(index as isize) }) as *mut u16
+    unsafe {
+        (if big_endian_desc!() != 0 {
+            (*td).hwPSW.as_ptr().wrapping_offset((index ^ 1) as isize)
+        } else {
+            (*td).hwPSW.as_ptr().wrapping_offset(index as isize)
+        }) as *mut u16
+    }
 }
 
 fn ohci_hwPSW(ohci: *const ohci_hcd, td: *const td, index: i32) -> u16 {
-hc16_to_cpup(ohci, ohci_hwPSWp(ohci, td, index) as *const u16)
+    hc16_to_cpup(ohci, ohci_hwPSWp(ohci, td, index) as *const u16)
 }
 
-// 12000 bits per frame (-1)
 fn periodic_reinit(ohci: *mut ohci_hcd) {
-let fi: u32 = (unsafe { (*ohci).fminterval }) & 16383;
-let fit: u32 = ohci_readl!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).fminterval) }) & 2147483648u32;
-ohci_writel__2!(ohci, fit ^ 2147483648u32 | unsafe { (*ohci).fminterval }, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).fminterval) });
-ohci_writel__2!(ohci, 9u32.wrapping_mul(fi) / 10 & 16383, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).periodicstart) });
+    let fi: u32 = (unsafe { (*ohci).fminterval }) & 0x03fff;
+    let fit: u32 = (unsafe {
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).fminterval))
+    }) & (FIT as u32);
+    unsafe {
+        ohci_writel__2!(
+            ohci,
+            fit ^ (FIT as u32) | (*ohci).fminterval,
+            core::ptr::addr_of_mut!((*(*ohci).regs).fminterval)
+        );
+        ohci_writel__2!(
+            ohci,
+            9u32.wrapping_mul(fi) / 10 & 0x3fff,
+            core::ptr::addr_of_mut!((*(*ohci).regs).periodicstart)
+        );
+    }
 }
 
+// AMD-756 (D2 rev) reports corrupt register contents in some cases.
+// The erratum (#4) description is incorrect.  AMD's workaround waits
+// till some bits (mostly reserved) are clear; ok for all revs.
 fn roothub_a(hc: *mut ohci_hcd) -> u32 {
-read_roothub!(hc, a, 4228898816u32)
+    let mut __v0: u32;
+    let mut temp: u32 = unsafe {
+        ohci_readl!(hc, core::ptr::addr_of_mut!((*(*hc).regs).roothub.a))
+    };
+    if temp == 4294967295 {
+        unsafe {
+            (*hc).rh_state = OHCI_RH_HALTED;
+        }
+    } else {
+        if (unsafe { (*hc).flags }) & 0x01 != 0 {
+            while temp & 0xfc0fe000 != 0 {
+                temp = unsafe {
+                    ohci_readl!(hc, core::ptr::addr_of_mut!((*(*hc).regs).roothub.a))
+                };
+            }
+        }
+    }
+    __v0 = temp;
+    __v0
 }
 
 fn roothub_b(hc: *mut ohci_hcd) -> u32 {
-ohci_readl!(hc, unsafe { core::ptr::addr_of_mut!((*(*hc).regs).roothub.b) })
+    unsafe { ohci_readl!(hc, core::ptr::addr_of_mut!((*(*hc).regs).roothub.b)) }
 }
 
 fn roothub_status(hc: *mut ohci_hcd) -> u32 {
-ohci_readl!(hc, unsafe { core::ptr::addr_of_mut!((*(*hc).regs).roothub.status) })
+    unsafe { ohci_readl!(hc, core::ptr::addr_of_mut!((*(*hc).regs).roothub.status)) }
 }
 
 fn roothub_portstatus(hc: *mut ohci_hcd, i: i32) -> u32 {
-let mut __v0: u32;
-let mut temp: u32 = ohci_readl!(hc, unsafe { (*(*hc).regs).roothub.portstatus.as_mut_ptr() as *mut u32 }.wrapping_offset(i as isize));
-if temp == (1i32.wrapping_neg() as u32) {
-unsafe {
-(*hc).rh_state = 0;
-}
-} else {
-if (unsafe { (*hc).flags }) & 1 != 0 {
-while temp & 4292934880 != 0 {
-temp = ohci_readl!(hc, unsafe { (*(*hc).regs).roothub.portstatus.as_mut_ptr() as *mut u32 }.wrapping_offset(i as isize));
-}
-}
-}
-__v0 = temp;
-__v0
+    let mut __v0: u32;
+    let mut temp: u32 = unsafe {
+        ohci_readl!(
+            hc,
+            (*(*hc).regs).roothub.portstatus.as_mut_ptr().wrapping_offset(i as isize)
+        )
+    };
+    if temp == 4294967295 {
+        unsafe {
+            (*hc).rh_state = OHCI_RH_HALTED;
+        }
+    } else {
+        if (unsafe { (*hc).flags }) & 0x01 != 0 {
+            while temp & 0xffe0fce0 != 0 {
+                temp = unsafe {
+                    ohci_readl!(
+                        hc,
+                        (*(*hc).regs).roothub.portstatus
+                            .as_mut_ptr()
+                            .wrapping_offset(i as isize)
+                    )
+                };
+            }
+        }
+    }
+    __v0 = temp;
+    __v0
 }
 
 #[repr(C)]
@@ -13130,1197 +13858,2116 @@ struct ohci_driver_overrides {
     reset: Option<unsafe extern "C" fn(*mut usb_hcd) -> i32>,
 }
 
-
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.io_watchdog_func")]
 extern "C" fn io_watchdog_func(t: *mut timer_list) {
-let mut tmp: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u32 = core::ptr::addr_of_mut!(tmp) as *mut u32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut active_cnt: i32 = unsafe { core::mem::zeroed() };
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut prev_frame_no: u32 = unsafe { core::mem::zeroed() };
-let mut frame_no: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u32 = core::ptr::addr_of_mut!(frame_no) as *mut u32;
-let mut td_next: core::mem::MaybeUninit<*mut td> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut *mut td = core::ptr::addr_of_mut!(td_next) as *mut *mut td;
-let mut td_start: core::mem::MaybeUninit<*mut td> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut td = core::ptr::addr_of_mut!(td_start) as *mut *mut td;
-let mut td: core::mem::MaybeUninit<*mut td> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut *mut td = core::ptr::addr_of_mut!(td) as *mut *mut td;
-let mut ed: core::mem::MaybeUninit<*mut ed> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut *mut ed = core::ptr::addr_of_mut!(ed) as *mut *mut ed;
-let mut head: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u32 = core::ptr::addr_of_mut!(head) as *mut u32;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-let mut takeback_all_pending: bool = unsafe { core::mem::zeroed() };
-let mut ohci: *mut ohci_hcd = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-'__join_31: {
-{
-ohci = timer_container_of__3!(t);
-takeback_all_pending = false;
-let __slate_auto_bytes_1 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_2 = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_3 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-prev_frame_no = 4294967040;
-let __slate_auto_bytes = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_9);
-// One way to lose track of completed TDs is if the controller
-// never writes back the done queue head.  If it hasn't been
-// written back since the last time this function ran and if it
-// was non-empty at that time, something is badly wrong with the
-// hardware.
-*__slate_slot_17 = ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus));
-if *__slate_slot_17 & 2u32 == 0 && (*ohci).wdh_cnt == (*ohci).prev_wdh_cnt {
-if (*ohci).prev_donehead != 0 {
-while false {
-}
-_dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"HcDoneHead not written back; disabled\n".as_ptr() as *const u8);
-break '__join_31;
-} else {
-// No write back because the done queue was empty
-takeback_all_pending = true;
-}
-}
-}
-// Check every ED which might have pending TDs
-*__slate_slot_15 = list_first_entry__24!(core::ptr::addr_of_mut!((*ohci).eds_in_use));
-while list_entry_is_head!(*__slate_slot_15, core::ptr::addr_of_mut!((*ohci).eds_in_use), in_use_list) == 0 {
-if !unsafe { (*(*__slate_slot_15)).pending_td }.is_null() {
-if takeback_all_pending || OKAY_TO_TAKEBACK!(ohci, *__slate_slot_15) {
-hc32_to_cpu(ohci as *const ohci_hcd, (*(*__slate_slot_15)).hwINFO);
-add_to_done_list(ohci, (*(*__slate_slot_15)).pending_td);
-}
-}
-// Starting from the latest pending TD,
-*__slate_slot_14 = (*(*__slate_slot_15)).pending_td;
-// or the last TD on the done list,
-if (*__slate_slot_14).is_null() {
-*__slate_slot_12 = list_first_entry__19!(core::ptr::addr_of_mut!((*(*__slate_slot_15)).td_list));
-while list_entry_is_head!(*__slate_slot_12, core::ptr::addr_of_mut!((*(*__slate_slot_15)).td_list), td_list) == 0 {
-if unsafe { (*(*__slate_slot_12)).next_dl_td }.is_null() {
-break;
-} else {
-*__slate_slot_14 = *__slate_slot_12;
-*__slate_slot_12 = list_next_entry__7!(*__slate_slot_12, td_list);
-}
-}
-}
-while false {
-}
-// find the last TD processed by the controller.
-let __v7: u32 = core::ptr::read_volatile(core::ptr::addr_of_mut!((*(*__slate_slot_15)).hwHeadP) as *const u32);
-*__slate_slot_16 = hc32_to_cpu(ohci as *const ohci_hcd, __v7) & 4294967264u32;
-*__slate_slot_13 = *__slate_slot_14;
-*__slate_slot_12 = list_prepare_entry__2!(*__slate_slot_14, core::ptr::addr_of_mut!((*(*__slate_slot_15)).td_list));
-*__slate_slot_12 = list_next_entry__7!(*__slate_slot_12, td_list);
-while list_entry_is_head!(*__slate_slot_12, core::ptr::addr_of_mut!((*(*__slate_slot_15)).td_list), td_list) == 0 {
-if *__slate_slot_16 == ((*(*__slate_slot_12)).td_dma as u32) {
-break;
-} else {
-*__slate_slot_14 = *__slate_slot_12; // head pointer has passed this TD
-*__slate_slot_12 = list_next_entry__7!(*__slate_slot_12, td_list);
-}
-}
-if *__slate_slot_14 != *__slate_slot_13 {
-// In case a WDH cycle is in progress, we will wait
-// for the next two cycles to complete before assuming
-// this TD will never get on the done queue.
-(*(*__slate_slot_15)).takeback_wdh_cnt = unsafe { (*ohci).wdh_cnt }.wrapping_add(2);
-(*(*__slate_slot_15)).pending_td = *__slate_slot_14;
-}
-*__slate_slot_15 = list_next_entry__24!(*__slate_slot_15, in_use_list);
-}
-ohci_work(ohci);
-if ((*ohci).rh_state as u32) == 2 {
-// Sometimes a controller just stops working.  We can tell
-// by checking that the frame counter has advanced since
-// the last time we ran.
-//
-// But be careful: Some controllers violate the spec by
-// stopping their frame counter when no ports are active.
-*__slate_slot_11 = ohci_frame_no(ohci as *const ohci_hcd) as u32;
-if *__slate_slot_11 == (*ohci).prev_frame_no {
-active_cnt = 0;
-let __slate_auto_bytes_8 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_5 = 0;
-while *__slate_slot_5 < (*ohci).num_ports {
-*__slate_slot_4 = roothub_portstatus(ohci, *__slate_slot_5);
-// Enabled and not suspended?
-if *__slate_slot_4 & 2 != 0 && *__slate_slot_4 & 4 == 0 {
-active_cnt = active_cnt.wrapping_add(1);
-}
-let __v1: i32 = *__slate_slot_5;
-*__slate_slot_5 = __v1.wrapping_add(1);
-}
-if active_cnt > 0 {
-while false {
-}
-_dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"frame counter not updating; disabled\n".as_ptr() as *const u8);
-break '__join_31;
-}
-}
-if list_empty(core::ptr::addr_of_mut!((*ohci).eds_in_use) as *const list_head) == 0 {
-prev_frame_no = *__slate_slot_11;
-(*ohci).prev_wdh_cnt = (*ohci).wdh_cnt;
-(*ohci).prev_donehead = ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).donehead));
-mod_timer(core::ptr::addr_of_mut!((*ohci).io_watchdog), core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(msecs_to_jiffies(275u32)));
-break '__join_0;
-} else {
-break '__join_0;
-}
-} else {
-break '__join_0;
-}
-}
-usb_hc_died(ohci_to_hcd(ohci as *const ohci_hcd));
-ohci_dump(ohci);
-_ohci_shutdown(ohci_to_hcd(ohci as *const ohci_hcd));
-}
-(*ohci).prev_frame_no = prev_frame_no;
-spin_unlock_irqrestore(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_9);
-}
+    let ohci: *mut ohci_hcd = timer_container_of__2!(t);
+    let mut takeback_all_pending: bool = false;
+    let mut status: u32 = 0;
+    let mut head: u32 = 0;
+    let mut ed: *mut ed = core::ptr::null_mut();
+    let mut td: *mut td = core::ptr::null_mut();
+    let mut td_start: *mut td = core::ptr::null_mut();
+    let mut td_next: *mut td = core::ptr::null_mut();
+    let mut frame_no: u32 = 0;
+    let mut prev_frame_no: u32 = IO_WATCHDOG_OFF;
+    let mut flags: u64 = 0;
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+    }
+    // One way to lose track of completed TDs is if the controller
+    // never writes back the done queue head.  If it hasn't been
+    // written back since the last time this function ran and if it
+    // was non-empty at that time, something is badly wrong with the
+    // hardware.
+    status = unsafe {
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus))
+    };
+    '__slate_break_2: {
+        let mut tmp_1: u32 = 0;
+        let mut i: i32 = 0;
+        // find the last TD processed by the controller.
+        let mut __v3: u32 = 0;
+        '__slate_dispatch: {
+            if status & (OHCI_INTR_WDH as u32) == 0
+                && unsafe { (*ohci).wdh_cnt == (*ohci).prev_wdh_cnt } {
+                if (unsafe { (*ohci).prev_donehead }) != 0 {
+                    ohci_err!(
+                        ohci,
+                        c"HcDoneHead not written back; disabled\n".as_ptr() as *mut u8
+                    );
+                    unsafe { usb_hc_died(ohci_to_hcd(ohci as *const ohci_hcd)) };
+                    ohci_dump(ohci);
+                    _ohci_shutdown(ohci_to_hcd(ohci as *const ohci_hcd));
+                    break '__slate_break_2;
+                } else {
+                    // No write back because the done queue was empty
+                    takeback_all_pending = true;
+                    // Check every ED which might have pending TDs
+                    ed = unsafe {
+                        list_first_entry__10!(
+                            core::ptr::addr_of_mut!((*ohci).eds_in_use)
+                        )
+                    };
+                }
+            } else {
+                // Check every ED which might have pending TDs
+                ed = unsafe {
+                    list_first_entry__10!(core::ptr::addr_of_mut!((*ohci).eds_in_use))
+                };
+            }
+            '__slate_loop_12: loop {
+                if (unsafe {
+                    list_entry_is_head!(
+                        ed,
+                        core::ptr::addr_of_mut!((*ohci).eds_in_use),
+                        in_use_list
+                    )
+                }) == 0 {
+                    if !::slate_support::opaque_is_null(unsafe { (*ed).pending_td }) {
+                        if takeback_all_pending || OKAY_TO_TAKEBACK!(ohci, ed) {
+                            let tmp: u32 = hc32_to_cpu(
+                                ohci as *const ohci_hcd,
+                                unsafe { (*ed).hwINFO },
+                            );
+                            ohci_dbg__4!(
+                                ohci,
+                                c"takeback pending TD for dev %d ep 0x%x\n".as_ptr()
+                                    as *mut u8,
+                                0x007f & tmp,
+                                (0x000f & tmp >> 7i32)
+                                    .wrapping_add((tmp & (ED_IN as u32)) >> 5i32)
+                            );
+                            add_to_done_list(ohci, unsafe { (*ed).pending_td });
+                        }
+                    }
+                    // Starting from the latest pending TD,
+                    td = unsafe { (*ed).pending_td };
+                    // or the last TD on the done list,
+                    if ::slate_support::opaque_is_null(td) {
+                        td_next = unsafe {
+                            list_first_entry__22!(core::ptr::addr_of_mut!((*ed).td_list))
+                        };
+                        if (unsafe {
+                            list_entry_is_head!(
+                                td_next,
+                                core::ptr::addr_of_mut!((*ed).td_list),
+                                td_list
+                            )
+                        }) == 0 {
+                            loop {
+                                if ::slate_support::opaque_is_null(
+                                    unsafe { (*td_next).next_dl_td },
+                                ) {
+                                    __v3 = unsafe {
+                                        core::ptr::read_volatile(
+                                            core::ptr::addr_of_mut!((*ed).hwHeadP) as *const u32,
+                                        )
+                                    };
+                                    head = hc32_to_cpu(ohci as *const ohci_hcd, __v3) & TD_MASK;
+                                    td_start = td;
+                                    td_next = unsafe {
+                                        list_prepare_entry!(
+                                            td,
+                                            core::ptr::addr_of_mut!((*ed).td_list)
+                                        )
+                                    };
+                                    td_next = list_next_entry__6!(td_next, td_list);
+                                    break;
+                                } else {
+                                    td = td_next;
+                                    td_next = list_next_entry__6!(td_next, td_list);
+                                    if (unsafe {
+                                        list_entry_is_head!(
+                                            td_next,
+                                            core::ptr::addr_of_mut!((*ed).td_list),
+                                            td_list
+                                        )
+                                    }) == 0 {
+                                        continue;
+                                    } else {
+                                        __v3 = unsafe {
+                                            core::ptr::read_volatile(
+                                                core::ptr::addr_of_mut!((*ed).hwHeadP) as *const u32,
+                                            )
+                                        };
+                                        head = hc32_to_cpu(ohci as *const ohci_hcd, __v3) & TD_MASK;
+                                        td_start = td;
+                                        td_next = unsafe {
+                                            list_prepare_entry!(
+                                                td,
+                                                core::ptr::addr_of_mut!((*ed).td_list)
+                                            )
+                                        };
+                                        td_next = list_next_entry__6!(td_next, td_list);
+                                        break;
+                                    }
+                                }
+                            }
+                        } else {
+                            __v3 = unsafe {
+                                core::ptr::read_volatile(
+                                    core::ptr::addr_of_mut!((*ed).hwHeadP) as *const u32,
+                                )
+                            };
+                            head = hc32_to_cpu(ohci as *const ohci_hcd, __v3) & TD_MASK;
+                            td_start = td;
+                            td_next = unsafe {
+                                list_prepare_entry!(
+                                    td,
+                                    core::ptr::addr_of_mut!((*ed).td_list)
+                                )
+                            };
+                            td_next = list_next_entry__6!(td_next, td_list);
+                        }
+                    } else {
+                        __v3 = unsafe {
+                            core::ptr::read_volatile(
+                                core::ptr::addr_of_mut!((*ed).hwHeadP) as *const u32,
+                            )
+                        };
+                        head = hc32_to_cpu(ohci as *const ohci_hcd, __v3) & TD_MASK;
+                        td_start = td;
+                        td_next = unsafe {
+                            list_prepare_entry!(
+                                td,
+                                core::ptr::addr_of_mut!((*ed).td_list)
+                            )
+                        };
+                        td_next = list_next_entry__6!(td_next, td_list);
+                    }
+                } else {
+                    ohci_work(ohci);
+                    if (unsafe { (*ohci).rh_state }) == OHCI_RH_RUNNING {
+                        // Sometimes a controller just stops working.  We can tell
+                        // by checking that the frame counter has advanced since
+                        // the last time we ran.
+                        //
+                        // But be careful: Some controllers violate the spec by
+                        // stopping their frame counter when no ports are active.
+                        frame_no = ohci_frame_no(ohci as *const ohci_hcd) as u32;
+                        if frame_no == unsafe { (*ohci).prev_frame_no } {
+                            let mut active_cnt: i32 = 0;
+                            let __slate_auto_bytes = (core::ptr::addr_of_mut!(i)
+                                as *mut i32) as *mut u8;
+                            unsafe {
+                                core::ptr::write_bytes(
+                                    __slate_auto_bytes.add(0usize),
+                                    0u8,
+                                    4usize,
+                                )
+                            };
+                            let __slate_auto_bytes = (core::ptr::addr_of_mut!(tmp_1)
+                                as *mut u32) as *mut u8;
+                            unsafe {
+                                core::ptr::write_bytes(
+                                    __slate_auto_bytes.add(0usize),
+                                    0u8,
+                                    4usize,
+                                )
+                            };
+                            i = 0;
+                            loop {
+                                if i < unsafe { (*ohci).num_ports } {
+                                    tmp_1 = roothub_portstatus(ohci, i);
+                                    // Enabled and not suspended?
+                                    if tmp_1 & (RH_PS_PES as u32) != 0
+                                        && tmp_1 & (RH_PS_PSS as u32) == 0 {
+                                        active_cnt = active_cnt.wrapping_add(1);
+                                        i = i.wrapping_add(1);
+                                    } else {
+                                        i = i.wrapping_add(1);
+                                    }
+                                    continue;
+                                } else {
+                                    if active_cnt > 0 {
+                                        ohci_err!(
+                                            ohci,
+                                            c"frame counter not updating; disabled\n".as_ptr()
+                                                as *mut u8
+                                        );
+                                        unsafe {
+                                            usb_hc_died(ohci_to_hcd(ohci as *const ohci_hcd))
+                                        };
+                                        ohci_dump(ohci);
+                                        _ohci_shutdown(ohci_to_hcd(ohci as *const ohci_hcd));
+                                        break '__slate_break_2;
+                                    } else {
+                                        if list_empty(
+                                            unsafe {
+                                                core::ptr::addr_of_mut!((*ohci).eds_in_use)
+                                                    as *const list_head
+                                            },
+                                        ) == 0 {
+                                            prev_frame_no = frame_no;
+                                            unsafe {
+                                                (*ohci).prev_wdh_cnt = (*ohci).wdh_cnt;
+                                                (*ohci).prev_donehead = ohci_readl!(
+                                                    ohci,
+                                                    core::ptr::addr_of_mut!((*(*ohci).regs).donehead)
+                                                );
+                                            }
+                                            unsafe {
+                                                mod_timer(
+                                                    core::ptr::addr_of_mut!((*ohci).io_watchdog),
+                                                    core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+                                                        .wrapping_add(msecs_to_jiffies(275u32)),
+                                                )
+                                            };
+                                            break '__slate_dispatch;
+                                        } else {
+                                            break '__slate_dispatch;
+                                        }
+                                    }
+                                }
+                            }
+                        } else {
+                            if list_empty(
+                                unsafe {
+                                    core::ptr::addr_of_mut!((*ohci).eds_in_use)
+                                        as *const list_head
+                                },
+                            ) == 0 {
+                                prev_frame_no = frame_no;
+                                unsafe {
+                                    (*ohci).prev_wdh_cnt = (*ohci).wdh_cnt;
+                                    (*ohci).prev_donehead = ohci_readl!(
+                                        ohci,
+                                        core::ptr::addr_of_mut!((*(*ohci).regs).donehead)
+                                    );
+                                }
+                                unsafe {
+                                    mod_timer(
+                                        core::ptr::addr_of_mut!((*ohci).io_watchdog),
+                                        core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+                                            .wrapping_add(msecs_to_jiffies(275u32)),
+                                    )
+                                };
+                                break;
+                            } else {
+                                break;
+                            }
+                        }
+                    } else {
+                        break;
+                    }
+                }
+                loop {
+                    if (unsafe {
+                        list_entry_is_head!(
+                            td_next,
+                            core::ptr::addr_of_mut!((*ed).td_list),
+                            td_list
+                        )
+                    }) == 0 {
+                        if head == unsafe { (*td_next).td_dma as u32 } {
+                            if td != td_start {
+                                // In case a WDH cycle is in progress, we will wait
+                                // for the next two cycles to complete before assuming
+                                // this TD will never get on the done queue.
+                                unsafe {
+                                    (*ed).takeback_wdh_cnt = (*ohci).wdh_cnt.wrapping_add(2);
+                                    (*ed).pending_td = td;
+                                }
+                                ed = list_next_entry__7!(ed, in_use_list);
+                            } else {
+                                ed = list_next_entry__7!(ed, in_use_list);
+                            }
+                            continue '__slate_loop_12;
+                        } else {
+                            td = td_next; // head pointer has passed this TD
+                            td_next = list_next_entry__6!(td_next, td_list);
+                            continue;
+                        }
+                    } else {
+                        if td != td_start {
+                            // In case a WDH cycle is in progress, we will wait
+                            // for the next two cycles to complete before assuming
+                            // this TD will never get on the done queue.
+                            unsafe {
+                                (*ed).takeback_wdh_cnt = (*ohci).wdh_cnt.wrapping_add(2);
+                                (*ed).pending_td = td;
+                            }
+                            ed = list_next_entry__7!(ed, in_use_list);
+                        } else {
+                            ed = list_next_entry__7!(ed, in_use_list);
+                        }
+                        continue '__slate_loop_12;
+                    }
+                }
+            }
+        }
+    }
+    unsafe {
+        (*ohci).prev_frame_no = prev_frame_no;
+    }
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
 }
 
 fn ohci_rh_suspend(ohci: *mut ohci_hcd, autostop: i32) -> i32 {
-let mut temp: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_16: *mut u32 = core::ptr::addr_of_mut!(temp) as *mut u32;
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut portstat: *mut u32 = unsafe { core::mem::zeroed() };
-let mut status: i32 = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-'__join_15: {
-status = 0;
-(*ohci).hc_control = ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-let __t0: u32 = (*ohci).hc_control & 192u32;
-if __t0 == 64 {
-let __v25: u32 = (*ohci).hc_control & 4294967103u32;
-(*ohci).hc_control = __v25;
-(*ohci).hc_control = (*ohci).hc_control | 0u32;
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-break '__join_15;
-} else {
-if __t0 == 0 {
-break '__join_15;
-} else {
-if __t0 == 192 {
-if ((*ohci).__slate_bits_0.__get_autostop() as i32) == 0 {
-break '__join_0;
-}
-}
-}
-}
-// First stop any processing
-if autostop == 0 && (*ohci).hc_control & 60u32 != 0 {
-let __v19: u32 = (*ohci).hc_control & 4294967235u32;
-(*ohci).hc_control = __v19;
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-(*ohci).hc_control = ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-ohci_writel!(ohci, 4i32, core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus));
-// sched disables take effect on the next frame,
-// then the last WDH could take 6+ msec
-(*ohci).__slate_bits_0.__set_autostop(0u32);
-spin_unlock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-msleep(8u32);
-spin_lock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-}
-update_done_list(ohci);
-ohci_work(ohci);
-// All ED unlinks should be finished, no need for SOF interrupts
-ohci_writel!(ohci, 4i32, core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable));
-// Some controllers don't handle "global" suspend properly if
-// there are unsuspended ports.  For these controllers, put all
-// the enabled ports into suspend before suspending the root hub.
-if (*ohci).flags & 2048 != 0 {
-portstat = (*(*ohci).regs).roothub.portstatus.as_mut_ptr() as *mut u32;
-let __slate_auto_bytes = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_16 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_17 = 0;
-while *__slate_slot_17 < (*ohci).num_ports {
-*__slate_slot_16 = ohci_readl!(ohci, portstat);
-if *__slate_slot_16 & 6u32 == 2 {
-ohci_writel!(ohci, 4i32, portstat);
-}
-let __v15: i32 = *__slate_slot_17;
-*__slate_slot_17 = __v15.wrapping_add(1);
-let __v13: *mut u32 = portstat;
-portstat = __v13.wrapping_offset(1 as isize);
-}
-}
-// maybe resume can wake root hub
-if ((*(*ohci_to_hcd(ohci as *const ohci_hcd)).self_.root_hub).__slate_bits_1.__get_do_remote_wakeup() as i32) != 0 || autostop != 0 {
-(*ohci).hc_control = (*ohci).hc_control | 1024u32;
-} else {
-ohci_writel!(ohci, 72i32, core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable));
-let __v9: u32 = (*ohci).hc_control & 4294966271u32;
-(*ohci).hc_control = __v9;
-}
-// Suspend hub ... this is the "global (to this bus) suspend" mode,
-// which doesn't imply ports will first be individually suspended.
-let __v3: u32 = (*ohci).hc_control & 4294967103u32;
-(*ohci).hc_control = __v3;
-(*ohci).hc_control = (*ohci).hc_control | 192u32;
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-// no resumes until devices finish suspending
-if autostop == 0 {
-(*ohci).next_statechange = core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(msecs_to_jiffies(5u32));
-(*ohci).__slate_bits_0.__set_autostop(0u32);
-(*ohci).rh_state = 1;
-break '__join_0;
-} else {
-break '__join_0;
-}
-}
-status = 16i32.wrapping_neg();
-}
-return status;
-}
+    let mut status: i32 = 0;
+    unsafe {
+        (*ohci).hc_control = ohci_readl!(
+            ohci,
+            core::ptr::addr_of_mut!((*(*ohci).regs).control)
+        );
+    }
+    '__slate_break_0: {
+        match (unsafe { (*ohci).hc_control }) & (OHCI_CTRL_HCFS as u32) {
+            64 => {
+                ohci_dbg!(ohci, c"resume/suspend?\n".as_ptr() as *mut u8);
+                unsafe {
+                    (*ohci).hc_control &= !OHCI_CTRL_HCFS as u32;
+                    (*ohci).hc_control |= OHCI_USB_RESET as u32;
+                    ohci_writel__2!(
+                        ohci,
+                        (*ohci).hc_control,
+                        core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                    );
+                    ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+                }
+                status = EBUSY.wrapping_neg();
+                ohci_dbg!(ohci, c"needs reinit!\n".as_ptr() as *mut u8);
+                break '__slate_break_0;
+            }
+            0 => {
+                status = EBUSY.wrapping_neg();
+                ohci_dbg!(ohci, c"needs reinit!\n".as_ptr() as *mut u8);
+                break '__slate_break_0;
+            }
+            192 => {
+                if (unsafe { (*ohci).__slate_bits_0.__get_autostop() as i32 }) == 0 {
+                    ohci_dbg!(ohci, c"already suspended\n".as_ptr() as *mut u8);
+                    break '__slate_break_0;
+                }
+            }
+            _ => {}
+        }
+        ohci_dbg__2!(
+            ohci,
+            c"%s root hub\n".as_ptr() as *mut u8,
+            if autostop != 0 {
+                c"auto-stop".as_ptr() as *mut u8
+            } else {
+                c"suspend".as_ptr() as *mut u8
+            }
+        );
+        // First stop any processing
+        if autostop == 0
+            && (unsafe { (*ohci).hc_control }) & (OHCI_SCHED_ENABLES as u32) != 0 {
+            unsafe {
+                (*ohci).hc_control &= !OHCI_SCHED_ENABLES as u32;
+                ohci_writel__2!(
+                    ohci,
+                    (*ohci).hc_control,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                );
+                (*ohci).hc_control = ohci_readl!(
+                    ohci,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                );
+                ohci_writel!(
+                    ohci,
+                    OHCI_INTR_SF,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus)
+                );
+            }
+            // sched disables take effect on the next frame,
+            // then the last WDH could take 6+ msec
+            ohci_dbg!(ohci, c"stopping schedules ...\n".as_ptr() as *mut u8);
+            unsafe { (*ohci).__slate_bits_0.__set_autostop(0u32) };
+            spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+            unsafe { msleep(8u32) };
+            spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+        }
+        update_done_list(ohci);
+        ohci_work(ohci);
+        // All ED unlinks should be finished, no need for SOF interrupts
+        unsafe {
+            ohci_writel!(
+                ohci,
+                OHCI_INTR_SF,
+                core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable)
+            );
+        }
+        // Some controllers don't handle "global" suspend properly if
+        // there are unsuspended ports.  For these controllers, put all
+        // the enabled ports into suspend before suspending the root hub.
+        if (unsafe { (*ohci).flags }) & (OHCI_QUIRK_GLOBAL_SUSPEND as u64) != 0 {
+            let mut portstat: *mut u32 = unsafe {
+                (*(*ohci).regs).roothub.portstatus.as_mut_ptr()
+            };
+            let mut i: i32 = 0;
+            let mut temp: u32 = 0;
+            i = 0;
+            while i < unsafe { (*ohci).num_ports } {
+                temp = ohci_readl!(ohci, portstat);
+                if temp & ((RH_PS_PES | RH_PS_PSS) as u32) == (RH_PS_PES as u32) {
+                    ohci_writel!(ohci, RH_PS_PSS, portstat);
+                }
+                i = i.wrapping_add(1);
+                portstat = portstat.wrapping_offset(1 as isize);
+            }
+        }
+        // maybe resume can wake root hub
+        if (unsafe {
+            (*(*ohci_to_hcd(ohci as *const ohci_hcd)).self_.root_hub).__slate_bits_1
+                .__get_do_remote_wakeup() as i32
+        }) != 0 || autostop != 0 {
+            unsafe {
+                (*ohci).hc_control |= OHCI_CTRL_RWE as u32;
+            }
+        } else {
+            unsafe {
+                ohci_writel!(
+                    ohci,
+                    OHCI_INTR_RHSC | OHCI_INTR_RD,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable)
+                );
+                (*ohci).hc_control &= !OHCI_CTRL_RWE as u32;
+            }
+        }
+        // Suspend hub ... this is the "global (to this bus) suspend" mode,
+        // which doesn't imply ports will first be individually suspended.
+        unsafe {
+            (*ohci).hc_control &= !OHCI_CTRL_HCFS as u32;
+            (*ohci).hc_control |= OHCI_USB_SUSPEND as u32;
+            ohci_writel__2!(
+                ohci,
+                (*ohci).hc_control,
+                core::ptr::addr_of_mut!((*(*ohci).regs).control)
+            );
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+        }
+        // no resumes until devices finish suspending
+        if autostop == 0 {
+            unsafe {
+                (*ohci).next_statechange = core::ptr::read_volatile(
+                        core::ptr::addr_of!(jiffies),
+                    )
+                    .wrapping_add(msecs_to_jiffies(5u32));
+            }
+            unsafe { (*ohci).__slate_bits_0.__set_autostop(0u32) };
+            unsafe {
+                (*ohci).rh_state = OHCI_RH_SUSPENDED;
+            }
+        }
+    }
+    status
 }
 
 fn find_head(mut ed: *mut ed) -> *mut ed {
-// for bulk and control lists
-while !unsafe { (*ed).ed_prev }.is_null() {
-ed = unsafe { (*ed).ed_prev };
-}
-ed
+    // for bulk and control lists
+    while !::slate_support::opaque_is_null(unsafe { (*ed).ed_prev }) {
+        ed = unsafe { (*ed).ed_prev };
+    }
+    ed
 }
 
 fn ohci_rh_resume(ohci: *mut ohci_hcd) -> i32 {
-let mut autostopped: i32 = unsafe { core::mem::zeroed() };
-let mut status: i32 = unsafe { core::mem::zeroed() };
-let mut enables: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut u32 = core::ptr::addr_of_mut!(enables) as *mut u32;
-let mut temp: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut u32 = core::ptr::addr_of_mut!(temp) as *mut u32;
-let mut hcd: *mut usb_hcd = unsafe { core::mem::zeroed() };
-unsafe {
-hcd = ohci_to_hcd(ohci as *const ohci_hcd);
-let __slate_auto_bytes = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-status = 115i32.wrapping_neg();
-autostopped = (*ohci).__slate_bits_0.__get_autostop() as i32;
-(*ohci).__slate_bits_0.__set_autostop(0u32);
-(*ohci).hc_control = ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-if (*ohci).hc_control & 316u32 != 0 {
-// this can happen after resuming a swsusp snapshot
-if ((*ohci).rh_state as u32) != 2 {
-status = 16i32.wrapping_neg();
-// this happens when pmcore resumes HC then root
-} else {
-status = 0;
-}
-} else {
-let __t0: u32 = (*ohci).hc_control & 192u32;
-if __t0 == 192 {
-let __v22: u32 = (*ohci).hc_control & 4294967043u32;
-(*ohci).hc_control = __v22;
-(*ohci).hc_control = (*ohci).hc_control | 64u32;
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-} else {
-if __t0 == 64 {
-// HCFS changes sometime after INTR_RD
-} else {
-if __t0 == 128 {
-// this can happen after resuming a swsusp snapshot
-status = 16i32.wrapping_neg();
-} else {
-// RESET, we lost power
-status = 16i32.wrapping_neg();
-}
-}
-}
-}
-if status == 16i32.wrapping_neg() {
-if autostopped == 0 {
-spin_unlock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-status = ohci_restart(ohci);
-usb_root_hub_lost_power((*hcd).self_.root_hub);
-spin_lock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-}
-return status;
-} else {
-if status != 115i32.wrapping_neg() {
-return status;
-} else {
-if autostopped == 0 {
-spin_unlock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-// Some controllers (lucent erratum) need extra-long delays
-msleep(33u32); // usb 11.5.1.10
-// 32 msec counter
-*__slate_slot_28 = ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-*__slate_slot_28 &= 192u32;
-if *__slate_slot_28 != 64u32 {
-while false {
-}
-_dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"controller won't resume\n".as_ptr() as *const u8);
-spin_lock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-return 16i32.wrapping_neg();
-} else {
-// disable old schedule state, reinit from scratch
-ohci_writel!(ohci, 0i32, core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlhead));
-ohci_writel!(ohci, 0i32, core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlcurrent));
-ohci_writel!(ohci, 0i32, core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkhead));
-ohci_writel!(ohci, 0i32, core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkcurrent));
-ohci_writel!(ohci, 0i32, core::ptr::addr_of_mut!((*(*ohci).regs).ed_periodcurrent));
-ohci_writel__2!(ohci, (*ohci).hcca_dma as u32, core::ptr::addr_of_mut!((*(*ohci).regs).hcca));
-// Sometimes PCI D3 suspend trashes frame timings ...
-periodic_reinit(ohci);
-// The following code is executed with ohci->lock held and
-// irqs disabled if and only if autostopped is true.  This
-// will cause sparse to warn about a "context imbalance".
-}
-}
-ohci_writel!(ohci, -2147483558i32, core::ptr::addr_of_mut!((*(*ohci).regs).intrenable)); // interrupts might have been disabled
-if !unsafe { (*ohci).ed_rm_list }.is_null() {
-ohci_writel!(ohci, 4i32, core::ptr::addr_of_mut!((*(*ohci).regs).intrenable));
-}
-// Then re-enable operations
-ohci_writel!(ohci, 128i32, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-if autostopped == 0 {
-msleep(3u32);
-}
-*__slate_slot_28 = (*ohci).hc_control;
-*__slate_slot_28 &= 512u32;
-*__slate_slot_28 |= 131u32;
-(*ohci).hc_control = *__slate_slot_28;
-ohci_writel__2!(ohci, *__slate_slot_28, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-// TRSMRCY
-if autostopped == 0 {
-msleep(10u32);
-spin_lock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-}
-// now ohci->lock is always held and irqs are always disabled
-// keep it alive for more than ~5x suspend + resume costs
-(*ohci).next_statechange = core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(msecs_to_jiffies(300u32));
-// maybe turn schedules back on
-*__slate_slot_27 = 0;
-*__slate_slot_28 = 0;
-if unsafe { (*ohci).ed_rm_list }.is_null() {
-if !unsafe { (*ohci).ed_controltail }.is_null() {
-ohci_writel!(ohci, unsafe { (*find_head((*ohci).ed_controltail)).dma }, core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlhead));
-*__slate_slot_27 |= 16u32;
-*__slate_slot_28 |= 2u32;
-}
-if !unsafe { (*ohci).ed_bulktail }.is_null() {
-ohci_writel!(ohci, unsafe { (*find_head((*ohci).ed_bulktail)).dma }, core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkhead));
-*__slate_slot_27 |= 32u32;
-*__slate_slot_28 |= 4u32;
-}
-}
-if (*hcd).self_.bandwidth_isoc_reqs != 0 || (*hcd).self_.bandwidth_int_reqs != 0 {
-*__slate_slot_27 |= 12u32;
-}
-if *__slate_slot_27 != 0 {
-(*ohci).hc_control = (*ohci).hc_control | *__slate_slot_27;
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-if *__slate_slot_28 != 0 {
-ohci_writel__2!(ohci, *__slate_slot_28, core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus));
-}
-ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-}
-(*ohci).rh_state = 2;
-return 0;
-}
-}
-}
+    let hcd: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
+    let mut temp: u32 = 0;
+    let mut enables: u32 = 0;
+    let mut status: i32 = EINPROGRESS.wrapping_neg();
+    let autostopped: i32 = unsafe { (*ohci).__slate_bits_0.__get_autostop() as i32 };
+    unsafe { (*ohci).__slate_bits_0.__set_autostop(0u32) };
+    unsafe {
+        (*ohci).hc_control = ohci_readl!(
+            ohci,
+            core::ptr::addr_of_mut!((*(*ohci).regs).control)
+        );
+    }
+    if (unsafe { (*ohci).hc_control }) & ((OHCI_CTRL_IR | OHCI_SCHED_ENABLES) as u32)
+        != 0 {
+        // this can happen after resuming a swsusp snapshot
+        if (unsafe { (*ohci).rh_state }) != OHCI_RH_RUNNING {
+            unsafe {
+                ohci_dbg__2!(
+                    ohci,
+                    c"BIOS/SMM active, control %03x\n".as_ptr() as *mut u8,
+                    (*ohci).hc_control
+                );
+            }
+            status = EBUSY.wrapping_neg();
+            // this happens when pmcore resumes HC then root
+        } else {
+            ohci_dbg!(ohci, c"duplicate resume\n".as_ptr() as *mut u8);
+            status = 0;
+        }
+    } else {
+        match (unsafe { (*ohci).hc_control }) & (OHCI_CTRL_HCFS as u32) {
+            192 => {
+                unsafe {
+                    (*ohci).hc_control &= !(OHCI_CTRL_HCFS | OHCI_SCHED_ENABLES) as u32;
+                    (*ohci).hc_control |= OHCI_USB_RESUME as u32;
+                    ohci_writel__2!(
+                        ohci,
+                        (*ohci).hc_control,
+                        core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                    );
+                    ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+                }
+                ohci_dbg__2!(
+                    ohci,
+                    c"%s root hub\n".as_ptr() as *mut u8,
+                    if autostopped != 0 {
+                        c"auto-start".as_ptr() as *mut u8
+                    } else {
+                        c"resume".as_ptr() as *mut u8
+                    }
+                );
+            }
+            64 => {
+                ohci_dbg__2!(
+                    ohci,
+                    c"%swakeup root hub\n".as_ptr() as *mut u8,
+                    if autostopped != 0 {
+                        c"auto-".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    }
+                ); // HCFS changes sometime after INTR_RD
+            }
+            128 => {
+                ohci_dbg!(
+                    ohci,
+                    c"snapshot resume? reinit\n".as_ptr() as *mut u8
+                ); // this can happen after resuming a swsusp snapshot
+                status = EBUSY.wrapping_neg();
+            }
+            _ => {
+                ohci_dbg!(
+                    ohci,
+                    c"lost power\n".as_ptr() as *mut u8
+                ); // RESET, we lost power
+                status = EBUSY.wrapping_neg();
+            }
+        }
+    }
+    if status == EBUSY.wrapping_neg() {
+        if autostopped == 0 {
+            spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+            status = ohci_restart(ohci);
+            unsafe { usb_root_hub_lost_power((*hcd).self_.root_hub) };
+            spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+        }
+        return status;
+    }
+    if status != EINPROGRESS.wrapping_neg() {
+        return status;
+    }
+    if autostopped == 0 {
+        spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+        // Some controllers (lucent erratum) need extra-long delays
+        unsafe {
+            msleep(20i32.wrapping_add(12i32).wrapping_add(1) as u32)
+        }; // usb 11.5.1.10
+        // 32 msec counter
+        temp = unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control))
+        };
+        temp &= OHCI_CTRL_HCFS as u32;
+        if temp != (OHCI_USB_RESUME as u32) {
+            ohci_err!(ohci, c"controller won't resume\n".as_ptr() as *mut u8);
+            spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+            return EBUSY.wrapping_neg();
+        }
+        // disable old schedule state, reinit from scratch
+        unsafe {
+            ohci_writel!(
+                ohci,
+                0i32,
+                core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlhead)
+            );
+            ohci_writel!(
+                ohci,
+                0i32,
+                core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlcurrent)
+            );
+            ohci_writel!(
+                ohci,
+                0i32,
+                core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkhead)
+            );
+            ohci_writel!(
+                ohci,
+                0i32,
+                core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkcurrent)
+            );
+            ohci_writel!(
+                ohci,
+                0i32,
+                core::ptr::addr_of_mut!((*(*ohci).regs).ed_periodcurrent)
+            );
+            ohci_writel__2!(
+                ohci,
+                (*ohci).hcca_dma as u32,
+                core::ptr::addr_of_mut!((*(*ohci).regs).hcca)
+            );
+        }
+        // Sometimes PCI D3 suspend trashes frame timings ...
+        periodic_reinit(ohci);
+        // The following code is executed with ohci->lock held and
+        // irqs disabled if and only if autostopped is true.  This
+        // will cause sparse to warn about a "context imbalance".
+    }
+    unsafe {
+        ohci_writel!(
+            ohci,
+            OHCI_INTR_INIT,
+            core::ptr::addr_of_mut!((*(*ohci).regs).intrenable)
+        );
+    } // interrupts might have been disabled
+    if !::slate_support::opaque_is_null(unsafe { (*ohci).ed_rm_list }) {
+        unsafe {
+            ohci_writel!(
+                ohci,
+                OHCI_INTR_SF,
+                core::ptr::addr_of_mut!((*(*ohci).regs).intrenable)
+            );
+        }
+    }
+    // Then re-enable operations
+    unsafe {
+        ohci_writel!(
+            ohci,
+            OHCI_USB_OPER,
+            core::ptr::addr_of_mut!((*(*ohci).regs).control)
+        );
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+    }
+    if autostopped == 0 {
+        unsafe { msleep(3u32) };
+    }
+    temp = unsafe { (*ohci).hc_control };
+    temp &= OHCI_CTRL_RWC as u32;
+    temp |= (OHCI_CONTROL_INIT | OHCI_USB_OPER) as u32;
+    unsafe {
+        (*ohci).hc_control = temp;
+        ohci_writel__2!(ohci, temp, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+    }
+    // TRSMRCY
+    if autostopped == 0 {
+        unsafe { msleep(10u32) };
+        spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    }
+    // now ohci->lock is always held and irqs are always disabled
+    // keep it alive for more than ~5x suspend + resume costs
+    unsafe {
+        (*ohci).next_statechange = core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+            .wrapping_add(msecs_to_jiffies(300u32));
+    }
+    // maybe turn schedules back on
+    enables = 0;
+    temp = 0;
+    if ::slate_support::opaque_is_null(unsafe { (*ohci).ed_rm_list }) {
+        if !::slate_support::opaque_is_null(unsafe { (*ohci).ed_controltail }) {
+            unsafe {
+                ohci_writel!(
+                    ohci,
+                    (*find_head((*ohci).ed_controltail)).dma,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlhead)
+                );
+            }
+            enables |= OHCI_CTRL_CLE as u32;
+            temp |= OHCI_CLF as u32;
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*ohci).ed_bulktail }) {
+            unsafe {
+                ohci_writel!(
+                    ohci,
+                    (*find_head((*ohci).ed_bulktail)).dma,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkhead)
+                );
+            }
+            enables |= OHCI_CTRL_BLE as u32;
+            temp |= OHCI_BLF as u32;
+        }
+    }
+    if (unsafe { (*hcd).self_.bandwidth_isoc_reqs }) != 0
+        || (unsafe { (*hcd).self_.bandwidth_int_reqs }) != 0 {
+        enables |= (OHCI_CTRL_PLE | OHCI_CTRL_IE) as u32;
+    }
+    if enables != 0 {
+        ohci_dbg__2!(
+            ohci,
+            c"restarting schedules ... %08x\n".as_ptr() as *mut u8,
+            enables
+        );
+        unsafe {
+            (*ohci).hc_control |= enables;
+            ohci_writel__2!(
+                ohci,
+                (*ohci).hc_control,
+                core::ptr::addr_of_mut!((*(*ohci).regs).control)
+            );
+        }
+        if temp != 0 {
+            unsafe {
+                ohci_writel__2!(
+                    ohci,
+                    temp,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)
+                );
+            }
+        }
+        unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+        }
+    }
+    unsafe {
+        (*ohci).rh_state = OHCI_RH_RUNNING;
+    }
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_bus_suspend")]
 extern "C" fn ohci_bus_suspend(hcd: *mut usb_hcd) -> i32 {
-let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
-let mut rc: i32 = 0;
-spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
-if unlikely!(HCD_HW_ACCESSIBLE!(hcd) == 0) != 0 {
-rc = 108i32.wrapping_neg();
-} else {
-rc = ohci_rh_suspend(ohci, 0i32);
-}
-spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
-if rc == 0 {
-unsafe { timer_delete_sync(core::ptr::addr_of_mut!((*ohci).io_watchdog)) };
-unsafe {
-(*ohci).prev_frame_no = 4294967040;
-}
-}
-rc
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let mut rc: i32 = 0;
+    spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    if unlikely!(!(HCD_HW_ACCESSIBLE!(hcd) != 0)) != 0 {
+        rc = ESHUTDOWN.wrapping_neg();
+    } else {
+        rc = ohci_rh_suspend(ohci, 0i32);
+    }
+    spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    if rc == 0 {
+        unsafe { timer_delete_sync(core::ptr::addr_of_mut!((*ohci).io_watchdog)) };
+        unsafe {
+            (*ohci).prev_frame_no = IO_WATCHDOG_OFF;
+        }
+    }
+    rc
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_bus_resume")]
 extern "C" fn ohci_bus_resume(hcd: *mut usb_hcd) -> i32 {
-let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
-let mut rc: i32 = 0;
-if time_before!(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) }, unsafe { (*ohci).next_statechange }) {
-unsafe { msleep(5u32) };
-}
-spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
-if unlikely!(HCD_HW_ACCESSIBLE!(hcd) == 0) != 0 {
-rc = 108i32.wrapping_neg();
-} else {
-rc = ohci_rh_resume(ohci);
-}
-spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
-// poll until we know a device is connected or we autostop
-if rc == 0 {
-unsafe { usb_hcd_poll_rh_status(hcd) };
-}
-rc
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let mut rc: i32 = 0;
+    if unsafe {
+        time_before!(
+            core::ptr::read_volatile(core::ptr::addr_of!(jiffies)),
+            (*ohci).next_statechange
+        )
+    } {
+        unsafe { msleep(5u32) };
+    }
+    spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    if unlikely!(!(HCD_HW_ACCESSIBLE!(hcd) != 0)) != 0 {
+        rc = ESHUTDOWN.wrapping_neg();
+    } else {
+        rc = ohci_rh_resume(ohci);
+    }
+    spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    // poll until we know a device is connected or we autostop
+    if rc == 0 {
+        unsafe { usb_hcd_poll_rh_status(hcd) };
+    }
+    rc
 }
 
-fn ohci_root_hub_state_changes(ohci: *mut ohci_hcd, changed: i32, any_connected: i32, rhsc_status: i32) -> i32 {
-let mut poll_rh: i32 = 1;
-let mut rhsc_enable: i32 = 0;
-// Some broken controllers never turn off RHSC in the interrupt
-// status register.  For their sake we won't re-enable RHSC
-// interrupts if the interrupt bit is already active.
-rhsc_enable = (ohci_readl!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrenable) }) & 64u32) as i32;
-match (unsafe { (*ohci).hc_control }) & 192u32 {
-128 => {
-if rhsc_enable == 0 && rhsc_status == 0 && changed == 0 {
-rhsc_enable = 64i32;
-ohci_writel!(ohci, rhsc_enable, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrenable) });
-}
-// If no status changes are pending, enable RHSC interrupts.
-// Keep on polling until we know a device is connected
-// and RHSC is enabled, or until we autostop.
-if ((unsafe { (*ohci).__slate_bits_0.__get_autostop() }) as i32) == 0 {
-let __v0: bool = any_connected != 0 || !device_may_wakeup(unsafe { core::ptr::addr_of_mut!((*(*ohci_to_hcd(ohci as *const ohci_hcd)).self_.root_hub).dev) });
-if __v0 {
-if rhsc_enable != 0 {
-poll_rh = 0;
-}
-} else {
-unsafe {
-(*ohci).__slate_bits_0.__set_autostop(1u32);
-}
-unsafe {
-(*ohci).next_statechange = core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(1000);
-}
-}
-// if no devices have been attached for one second, autostop
-} else {
-if changed != 0 || any_connected != 0 {
-unsafe {
-(*ohci).__slate_bits_0.__set_autostop(0u32);
-}
-unsafe {
-(*ohci).next_statechange = core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(msecs_to_jiffies(300u32));
-}
-} else {
-if time_after_eq!(unsafe { core::ptr::read_volatile(core::ptr::addr_of!(jiffies)) }, unsafe { (*ohci).next_statechange }) && unsafe { (*ohci).ed_rm_list }.is_null() && (unsafe { (*ohci).hc_control }) & 60u32 == 0 {
-ohci_rh_suspend(ohci, 1i32);
-if rhsc_enable != 0 {
-poll_rh = 0;
-}
-}
-}
-}
-}
-64 | 192 => {
-if changed != 0 {
-if ((unsafe { (*ohci).__slate_bits_0.__get_autostop() }) as i32) != 0 {
-ohci_rh_resume(ohci);
-} else {
-unsafe { usb_hcd_resume_root_hub(ohci_to_hcd(ohci as *const ohci_hcd)) };
-}
-// If remote wakeup is disabled, stop polling
-} else {
-let __v9: bool = ((unsafe { (*ohci).__slate_bits_0.__get_autostop() }) as i32) == 0 && ((unsafe { (*(*ohci_to_hcd(ohci as *const ohci_hcd)).self_.root_hub).__slate_bits_1.__get_do_remote_wakeup() }) as i32) == 0;
-if __v9 {
-poll_rh = 0;
-} else {
-// If no status changes are pending,
-// enable RHSC interrupts
-if rhsc_enable == 0 && rhsc_status == 0 {
-rhsc_enable = 64i32;
-ohci_writel!(ohci, rhsc_enable, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrenable) });
-}
-// Keep polling until RHSC is enabled
-if rhsc_enable != 0 {
-poll_rh = 0;
-}
-}
-}
-// if there is a port change, autostart or ask to be resumed
-}
-_ => {
-}
-}
-poll_rh
+fn ohci_root_hub_state_changes(
+    ohci: *mut ohci_hcd,
+    changed: i32,
+    any_connected: i32,
+    rhsc_status: i32,
+) -> i32 {
+    let mut poll_rh: i32 = 1;
+    let mut rhsc_enable: i32 = 0;
+    // Some broken controllers never turn off RHSC in the interrupt
+    // status register.  For their sake we won't re-enable RHSC
+    // interrupts if the interrupt bit is already active.
+    rhsc_enable = ((unsafe {
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).intrenable))
+    }) & (OHCI_INTR_RHSC as u32)) as i32;
+    match (unsafe { (*ohci).hc_control }) & (OHCI_CTRL_HCFS as u32) {
+        128 => {
+            if rhsc_enable == 0 && rhsc_status == 0 && changed == 0 {
+                rhsc_enable = OHCI_INTR_RHSC;
+                unsafe {
+                    ohci_writel!(
+                        ohci,
+                        rhsc_enable,
+                        core::ptr::addr_of_mut!((*(*ohci).regs).intrenable)
+                    );
+                }
+            } // If no status changes are pending, enable RHSC interrupts.
+            // Keep on polling until we know a device is connected
+            // and RHSC is enabled, or until we autostop.
+            if (unsafe { (*ohci).__slate_bits_0.__get_autostop() as i32 }) == 0 {
+                if any_connected != 0
+                    || !device_may_wakeup(
+                        unsafe {
+                            core::ptr::addr_of_mut!((*(*ohci_to_hcd(
+                                ohci as *const ohci_hcd,
+                            )).self_.root_hub).dev)
+                        },
+                    ) {
+                    if rhsc_enable != 0 {
+                        poll_rh = 0;
+                    }
+                } else {
+                    unsafe { (*ohci).__slate_bits_0.__set_autostop(1u32) };
+                    unsafe {
+                        (*ohci).next_statechange = core::ptr::read_volatile(
+                                core::ptr::addr_of!(jiffies),
+                            )
+                            .wrapping_add(HZ as u64);
+                    }
+                }
+                // if no devices have been attached for one second, autostop
+            } else {
+                if changed != 0 || any_connected != 0 {
+                    unsafe { (*ohci).__slate_bits_0.__set_autostop(0u32) };
+                    unsafe {
+                        (*ohci).next_statechange = core::ptr::read_volatile(
+                                core::ptr::addr_of!(jiffies),
+                            )
+                            .wrapping_add(msecs_to_jiffies(300u32));
+                    }
+                } else {
+                    let mut __v0: i32;
+                    let mut __dummy: u64 = 0;
+                    let mut __dummy2: u64 = 0;
+                    core::ptr::addr_of_mut!(__dummy)
+                        == core::ptr::addr_of_mut!(__dummy2);
+                    __v0 = 1;
+                    let __v1: bool = __v0 != 0 && typecheck__2!(u64) != 0;
+                    if __v1
+                        && (unsafe {
+                            core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+                                .wrapping_sub((*ohci).next_statechange) as i64
+                        }) >= 0
+                        && ::slate_support::opaque_is_null(unsafe { (*ohci).ed_rm_list })
+                        && (unsafe { (*ohci).hc_control }) & (OHCI_SCHED_ENABLES as u32)
+                            == 0 {
+                        ohci_rh_suspend(ohci, 1i32);
+                        if rhsc_enable != 0 {
+                            poll_rh = 0;
+                        }
+                    }
+                }
+            }
+        }
+        64 | 192 => {
+            if changed != 0 {
+                if (unsafe { (*ohci).__slate_bits_0.__get_autostop() as i32 }) != 0 {
+                    ohci_rh_resume(ohci);
+                } else {
+                    unsafe {
+                        usb_hcd_resume_root_hub(ohci_to_hcd(ohci as *const ohci_hcd))
+                    };
+                }
+                // If remote wakeup is disabled, stop polling
+            } else {
+                if (unsafe { (*ohci).__slate_bits_0.__get_autostop() as i32 }) == 0
+                    && (unsafe {
+                        (*(*ohci_to_hcd(
+                                ohci as *const ohci_hcd,
+                            )).self_.root_hub).__slate_bits_1
+                            .__get_do_remote_wakeup() as i32
+                    }) == 0 {
+                    poll_rh = 0;
+                } else {
+                    // If no status changes are pending,
+                    // enable RHSC interrupts
+                    if rhsc_enable == 0 && rhsc_status == 0 {
+                        rhsc_enable = OHCI_INTR_RHSC;
+                        unsafe {
+                            ohci_writel!(
+                                ohci,
+                                rhsc_enable,
+                                core::ptr::addr_of_mut!((*(*ohci).regs).intrenable)
+                            );
+                        }
+                    }
+                    // Keep polling until RHSC is enabled
+                    if rhsc_enable != 0 {
+                        poll_rh = 0;
+                    }
+                }
+            } // if there is a port change, autostart or ask to be resumed
+        }
+        _ => {}
+    }
+    poll_rh
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_hub_status_data")]
 extern "C" fn ohci_hub_status_data(hcd: *mut usb_hcd, buf: *mut u8) -> i32 {
-// undocumented erratum seen on at least rev D
-let mut __v13: bool = unsafe { core::mem::zeroed() };
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut rhsc_status: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut i32 = core::ptr::addr_of_mut!(rhsc_status) as *mut i32;
-let mut any_connected: i32 = unsafe { core::mem::zeroed() };
-let mut length: i32 = unsafe { core::mem::zeroed() };
-let mut changed: i32 = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut ohci: *mut ohci_hcd = unsafe { core::mem::zeroed() };
-unsafe {
-ohci = hcd_to_ohci(hcd);
-let __slate_auto_bytes = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-changed = 0;
-length = 1;
-any_connected = 0;
-let __slate_auto_bytes_1 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_14);
-if HCD_HW_ACCESSIBLE!(hcd) != 0 {
-if (*ohci).flags & 1 != 0 {
-__v13 = roothub_a(ohci) & 255u32 > 15;
-} else {
-__v13 = false;
-}
-if __v13 {
-while false {
-}
-_dev_warn((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"bogus NDP, rereads as NDP=%d\n".as_ptr() as *const u8, ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).roothub.a)) & 255u32);
-// retry later; "should not happen"
-} else {
-// init status
-if roothub_status(ohci) & 196608u32 != 0 {
-changed = 1;
-*buf.wrapping_offset(0 as isize) = 1;
-} else {
-*buf.wrapping_offset(0 as isize) = 0;
-}
-if (*ohci).num_ports > 7 {
-*buf.wrapping_offset(1 as isize) = 0;
-length = length.wrapping_add(1);
-}
-// Clear the RHSC status flag before reading the port statuses
-ohci_writel!(ohci, 64i32, core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus));
-*__slate_slot_15 = (ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus)) & 64u32) as i32;
-// look at each port
-*__slate_slot_19 = 0;
-while *__slate_slot_19 < (*ohci).num_ports {
-let status: u32 = roothub_portstatus(ohci, *__slate_slot_19);
-// can't autostop if ports are connected
-any_connected = ((any_connected as u32) | status & 1) as i32;
-if status & 2031616u32 != 0 {
-changed = 1;
-if *__slate_slot_19 < 7 {
-let __v4: *mut u8 = buf.wrapping_offset(0 as isize);
-*__v4 = ((*__v4 as i32) | 1i32 << (*__slate_slot_19).wrapping_add(1)) as u8;
-} else {
-let __v7: *mut u8 = buf.wrapping_offset(1 as isize);
-*__v7 = ((*__v7 as i32) | 1i32 << (*__slate_slot_19).wrapping_sub(7)) as u8;
-}
-}
-let __v1: i32 = *__slate_slot_19;
-*__slate_slot_19 = __v1.wrapping_add(1);
-}
-if ohci_root_hub_state_changes(ohci, changed, any_connected, *__slate_slot_15) != 0 {
-set_bit(2i64, core::ptr::addr_of_mut!((*hcd).flags) as *mut u64);
-} else {
-clear_bit(2i64, core::ptr::addr_of_mut!((*hcd).flags) as *mut u64);
-}
-}
-}
-spin_unlock_irqrestore(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_14);
-return if changed != 0 { length } else { 0 };
-}
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let mut i: i32 = 0;
+    let mut changed: i32 = 0;
+    let mut length: i32 = 1;
+    let mut any_connected: i32 = 0;
+    let mut rhsc_status: i32 = 0;
+    let mut flags: u64 = 0;
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+    }
+    if HCD_HW_ACCESSIBLE!(hcd) != 0 {
+        // undocumented erratum seen on at least rev D
+        if (unsafe { (*ohci).flags }) & (OHCI_QUIRK_AMD756 as u64) != 0
+            && roothub_a(ohci) & (RH_A_NDP as u32) > (MAX_ROOT_PORTS as u32) {
+            ohci_warn__2!(
+                ohci,
+                c"bogus NDP, rereads as NDP=%d\n".as_ptr() as *mut u8,
+                (unsafe {
+                    ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).roothub.a))
+                }) & (RH_A_NDP as u32)
+            );
+            // retry later; "should not happen"
+        } else {
+            // init status
+            if roothub_status(ohci) & ((RH_HS_LPSC | RH_HS_OCIC) as u32) != 0 {
+                changed = 1;
+                unsafe {
+                    *buf.wrapping_offset(0 as isize) = 1;
+                }
+            } else {
+                unsafe {
+                    *buf.wrapping_offset(0 as isize) = 0;
+                }
+            }
+            if (unsafe { (*ohci).num_ports }) > 7 {
+                unsafe {
+                    *buf.wrapping_offset(1 as isize) = 0;
+                }
+                length = length.wrapping_add(1);
+            }
+            // Clear the RHSC status flag before reading the port statuses
+            unsafe {
+                ohci_writel!(
+                    ohci,
+                    OHCI_INTR_RHSC,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus)
+                );
+            }
+            rhsc_status = ((unsafe {
+                ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus))
+            }) & (OHCI_INTR_RHSC as u32)) as i32;
+            // look at each port
+            i = 0;
+            while i < unsafe { (*ohci).num_ports } {
+                let status: u32 = roothub_portstatus(ohci, i);
+                // can't autostop if ports are connected
+                any_connected = ((any_connected as u32) | status & (RH_PS_CCS as u32))
+                    as i32;
+                if status
+                    & ((RH_PS_CSC | RH_PS_PESC | RH_PS_PSSC | RH_PS_OCIC | RH_PS_PRSC)
+                        as u32) != 0 {
+                    changed = 1;
+                    if i < 7 {
+                        unsafe {
+                            *buf.wrapping_offset(0 as isize) = ((*buf
+                                .wrapping_offset(0 as isize) as i32)
+                                | 1i32 << i.wrapping_add(1)) as u8;
+                        }
+                    } else {
+                        unsafe {
+                            *buf.wrapping_offset(1 as isize) = ((*buf
+                                .wrapping_offset(1 as isize) as i32)
+                                | 1i32 << i.wrapping_sub(7)) as u8;
+                        }
+                    }
+                }
+                i = i.wrapping_add(1);
+            }
+            if ohci_root_hub_state_changes(ohci, changed, any_connected, rhsc_status)
+                != 0 {
+                set_bit(
+                    HCD_FLAG_POLL_RH as i64,
+                    unsafe { core::ptr::addr_of_mut!((*hcd).flags) },
+                );
+            } else {
+                clear_bit(
+                    HCD_FLAG_POLL_RH as i64,
+                    unsafe { core::ptr::addr_of_mut!((*hcd).flags) },
+                );
+            }
+        }
+    }
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
+    if changed != 0 { length } else { 0 }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ohci_hub_status_data_639: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut usb_hcd, *mut u8) -> i32>, *mut ()>(Some(ohci_hub_status_data)) };
+static mut __UNIQUE_ID_addressable_ohci_hub_status_data_639: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut usb_hcd, *mut u8) -> i32>, *mut ()>(
+        Some(ohci_hub_status_data),
+    )
+};
 
 fn ohci_hub_descriptor(ohci: *mut ohci_hcd, desc: *mut usb_hub_descriptor) {
-let mut rh: u32 = roothub_a(ohci);
-let mut temp: u16 = 0;
-unsafe {
-(*desc).bDescriptorType = 41u8;
-}
-unsafe {
-(*desc).bPwrOn2PwrGood = ((rh & 4278190080u32) >> 24i32) as u8;
-}
-unsafe {
-(*desc).bHubContrCurrent = 0;
-}
-unsafe {
-(*desc).bNbrPorts = (*ohci).num_ports as u8;
-}
-temp = 1i32.wrapping_add((unsafe { (*ohci).num_ports }) / 8) as u16;
-unsafe {
-(*desc).bDescLength = 7i32.wrapping_add(2i32.wrapping_mul(temp as i32)) as u8;
-}
-temp = 0u16;
-if rh & 512u32 != 0 {
-temp = ((temp as i32) | 2) as u16;
-}
-// no power switching?
-if rh & 256u32 != 0 {
-temp = ((temp as i32) | 1) as u16;
-}
-// per-port power switching?
-if rh & 4096u32 != 0 {
-temp = ((temp as i32) | 16) as u16;
-} else {
-if rh & 2048u32 != 0 {
-temp = ((temp as i32) | 8) as u16;
-}
-}
-// no overcurrent reporting?
-// per-port overcurrent reporting?
-unsafe {
-(*desc).wHubCharacteristics = temp;
-}
-// ports removable, and usb 1.0 legacy PortPwrCtrlMask
-rh = roothub_b(ohci);
-unsafe { memset((core::ptr::addr_of_mut!((*desc).u.hs.DeviceRemovable) as *mut u8) as *mut (), 255i32, core::mem::size_of::<[u8; 4]>() as u64) };
-unsafe {
-(core::ptr::addr_of_mut!((*desc).u.hs.DeviceRemovable) as *mut u8).wrapping_offset(0 as isize).write_unaligned((rh & 65535) as u8);
-}
-if (unsafe { (*ohci).num_ports }) > 7 {
-unsafe {
-(core::ptr::addr_of_mut!((*desc).u.hs.DeviceRemovable) as *mut u8).wrapping_offset(1 as isize).write_unaligned(((rh & 65535) >> 8i32) as u8);
-}
-unsafe {
-(core::ptr::addr_of_mut!((*desc).u.hs.DeviceRemovable) as *mut u8).wrapping_offset(2 as isize).write_unaligned(255u8);
-}
-} else {
-unsafe {
-(core::ptr::addr_of_mut!((*desc).u.hs.DeviceRemovable) as *mut u8).wrapping_offset(1 as isize).write_unaligned(255u8);
-}
-}
+    let mut rh: u32 = roothub_a(ohci);
+    let mut temp: u16 = 0;
+    unsafe {
+        (*desc).bDescriptorType = USB_DT_HUB as u8;
+        (*desc).bPwrOn2PwrGood = ((rh & (RH_A_POTPGT as u32)) >> 24i32) as u8;
+        (*desc).bHubContrCurrent = 0;
+        (*desc).bNbrPorts = (*ohci).num_ports as u8;
+    }
+    temp = 1i32.wrapping_add((unsafe { (*ohci).num_ports }) / 8) as u16;
+    unsafe {
+        (*desc).bDescLength = 7i32.wrapping_add(2i32.wrapping_mul(temp as i32)) as u8;
+    }
+    temp = (HUB_CHAR_COMMON_LPSM | HUB_CHAR_COMMON_OCPM) as u16;
+    if rh & (RH_A_NPS as u32) != 0 {
+        temp = ((temp as i32) | HUB_CHAR_NO_LPSM) as u16;
+    } // no power switching?
+    if rh & (RH_A_PSM as u32) != 0 {
+        temp = ((temp as i32) | HUB_CHAR_INDV_PORT_LPSM) as u16;
+    } // per-port power switching?
+    if rh & (RH_A_NOCP as u32) != 0 {
+        temp = ((temp as i32) | HUB_CHAR_NO_OCPM) as u16;
+    } else {
+        if rh & (RH_A_OCPM as u32) != 0 {
+            temp = ((temp as i32) | HUB_CHAR_INDV_PORT_OCPM) as u16;
+        }
+    } // no overcurrent reporting?
+    // per-port overcurrent reporting?
+    unsafe {
+        (*desc).wHubCharacteristics = (temp as u16) as u16;
+    }
+    // ports removable, and usb 1.0 legacy PortPwrCtrlMask
+    rh = roothub_b(ohci);
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!((*desc).u.hs.DeviceRemovable) as *mut (),
+            0xffi32,
+            core::mem::size_of::<[u8; 4]>() as u64,
+        )
+    };
+    unsafe {
+        (core::ptr::addr_of_mut!((*desc).u.hs.DeviceRemovable) as *mut u8)
+            .wrapping_offset(0 as isize)
+            .write_unaligned((rh & (RH_B_DR as u32)) as u8)
+    };
+    if (unsafe { (*ohci).num_ports }) > 7 {
+        unsafe {
+            (core::ptr::addr_of_mut!((*desc).u.hs.DeviceRemovable) as *mut u8)
+                .wrapping_offset(1 as isize)
+                .write_unaligned(((rh & (RH_B_DR as u32)) >> 8i32) as u8)
+        };
+        unsafe {
+            (core::ptr::addr_of_mut!((*desc).u.hs.DeviceRemovable) as *mut u8)
+                .wrapping_offset(2 as isize)
+                .write_unaligned(255u8)
+        };
+    } else {
+        unsafe {
+            (core::ptr::addr_of_mut!((*desc).u.hs.DeviceRemovable) as *mut u8)
+                .wrapping_offset(1 as isize)
+                .write_unaligned(255u8)
+        };
+    }
 }
 
-// See usb 7.1.7.5:  root hubs must issue at least 50 msec reset signaling,
-// not necessarily continuous ... to guard against resume signaling.
-// this timer value might be vendor-specific ...
 fn root_port_reset(ohci: *mut ohci_hcd, port: u32) -> i32 {
-let portstat: *mut u32 = unsafe { (*(*ohci).regs).roothub.portstatus.as_mut_ptr() as *mut u32 }.wrapping_offset(port as isize);
-let mut temp: u32 = 0;
-let mut now: u16 = ohci_readl!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).fmnumber) }) as u16;
-let reset_done: u16 = (now as i32).wrapping_add(50) as u16;
-let mut limit_1: i32 = 5i32;
-// build a "continuous enough" reset signal, with up to
-// 3msec gap between pulses.  scheduler HZ==100 must work;
-// this might need to be deadline-scheduled.
-loop {
-let mut limit_2: i32 = 0;
-// spin until any current reset finishes
-limit_2 = 20i32;
-loop {
-let __v2: i32 = limit_2.wrapping_sub(1);
-limit_2 = __v2;
-if __v2 < 0 {
-break;
-}
-temp = ohci_readl!(ohci, portstat);
-// handle e.g. CardBus eject
-if temp == !0 {
-return 108i32.wrapping_neg();
-}
-if temp & 16 == 0 {
-break;
-}
-udelay(500u64);
-}
-// timeout (a hardware error) has been observed when
-// EHCI sets CF while this driver is resetting a port;
-// presumably other disconnect paths might do it too.
-if limit_2 < 0 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"port[%d] reset timeout, stat %08x\n".as_ptr() as *const u8, port, temp) };
-}
-break;
-}
-if temp & 1 == 0 {
-break;
-}
-if temp & 1048576 != 0 {
-ohci_writel!(ohci, 1048576i32, portstat);
-}
-// start the next reset, sleep till it's probably done
-ohci_writel!(ohci, 16i32, portstat);
-unsafe { msleep(10u32) };
-now = ohci_readl!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).fmnumber) }) as u16;
-let __v4: bool = if tick_before!(now, reset_done) {
-let __v6: i32 = limit_1.wrapping_sub(1);
-limit_1 = __v6;
-__v6 >= 0
-} else {
-false
-};
-if !__v4 {
-break;
-}
-}
-// caller synchronizes using PRSC ... and handles PRS
-// still being set when this returns.
-0
+    let portstat: *mut u32 = unsafe {
+        (*(*ohci).regs).roothub.portstatus.as_mut_ptr().wrapping_offset(port as isize)
+    };
+    let mut temp: u32 = 0;
+    let mut now: u16 = unsafe {
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).fmnumber)) as u16
+    };
+    let reset_done: u16 = (now as i32).wrapping_add(PORT_RESET_MSEC) as u16;
+    let mut limit_1: i32 = PORT_RESET_MSEC.wrapping_add(10).wrapping_sub(1) / 10;
+    // build a "continuous enough" reset signal, with up to
+    // 3msec gap between pulses.  scheduler HZ==100 must work;
+    // this might need to be deadline-scheduled.
+    loop {
+        let mut limit_2: i32 = 0;
+        // spin until any current reset finishes
+        limit_2 = PORT_RESET_HW_MSEC.wrapping_mul(2);
+        loop {
+            let __v1: i32 = limit_2.wrapping_sub(1);
+            limit_2 = __v1;
+            if __v1 < 0 {
+                break;
+            }
+            temp = ohci_readl!(ohci, portstat);
+            // handle e.g. CardBus eject
+            if temp == !(0i32 as u32) {
+                return ESHUTDOWN.wrapping_neg();
+            }
+            if temp & (RH_PS_PRS as u32) == 0 {
+                break;
+            }
+            udelay(500u64);
+        }
+        // timeout (a hardware error) has been observed when
+        // EHCI sets CF while this driver is resetting a port;
+        // presumably other disconnect paths might do it too.
+        if limit_2 < 0 {
+            ohci_dbg__4!(
+                ohci,
+                c"port[%d] reset timeout, stat %08x\n".as_ptr() as *mut u8,
+                port,
+                temp
+            );
+            break;
+        }
+        if temp & (RH_PS_CCS as u32) == 0 {
+            break;
+        }
+        if temp & (RH_PS_PRSC as u32) != 0 {
+            ohci_writel!(ohci, RH_PS_PRSC, portstat);
+        }
+        // start the next reset, sleep till it's probably done
+        ohci_writel!(ohci, RH_PS_PRS, portstat);
+        unsafe { msleep(PORT_RESET_HW_MSEC as u32) };
+        now = unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).fmnumber)) as u16
+        };
+        let __v3: bool = if tick_before!(now, reset_done) {
+            let __v4: i32 = limit_1.wrapping_sub(1);
+            limit_1 = __v4;
+            __v4 >= 0
+        } else {
+            false
+        };
+        if !__v3 {
+            break;
+        }
+    }
+    // caller synchronizes using PRSC ... and handles PRS
+    // still being set when this returns.
+    0
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_hub_control")]
-extern "C" fn ohci_hub_control(hcd: *mut usb_hcd, typeReq: u16, wValue: u16, mut wIndex: u16, buf: *mut u8, wLength: u16) -> i32 {
-let mut retval: i32 = unsafe { core::mem::zeroed() };
-let mut temp: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u32 = core::ptr::addr_of_mut!(temp) as *mut u32;
-let mut ports: i32 = unsafe { core::mem::zeroed() };
-let mut ohci: *mut ohci_hcd = unsafe { core::mem::zeroed() };
-unsafe {
-ohci = hcd_to_ohci(hcd);
-ports = (*ohci).num_ports;
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-retval = 0;
-if unlikely!(HCD_HW_ACCESSIBLE!(hcd) == 0) != 0 {
-return 108i32.wrapping_neg();
-} else {
-'__join_0: {
-'__join_1: {
-let __t4: i32 = typeReq as i32;
-if __t4 == 8193 {
-let __t3: i32 = wValue as i32;
-if __t3 == 1 {
-ohci_writel!(ohci, 131072i32, core::ptr::addr_of_mut!((*(*ohci).regs).roothub.status));
-break '__join_0;
-} else {
-if __t3 == 0 {
-break '__join_0;
-}
-}
-} else {
-if __t4 == 8961 {
-if !(wIndex == 0 || (wIndex as i32) > ports) {
-wIndex = (wIndex as i32).wrapping_sub(1) as u16;
-let __t2: i32 = wValue as i32;
-if __t2 == 1 {
-*__slate_slot_7 = 1;
-} else {
-if __t2 == 17 {
-*__slate_slot_7 = 131072;
-} else {
-if __t2 == 2 {
-*__slate_slot_7 = 8;
-} else {
-if __t2 == 18 {
-*__slate_slot_7 = 262144;
-} else {
-if __t2 == 8 {
-*__slate_slot_7 = 512;
-} else {
-if __t2 == 16 {
-*__slate_slot_7 = 65536;
-} else {
-if __t2 == 19 {
-*__slate_slot_7 = 524288;
-} else {
-if __t2 == 20 {
-*__slate_slot_7 = 1048576;
-} else {
-break '__join_1;
-}
-}
-}
-}
-}
-}
-}
-}
-ohci_writel__2!(ohci, *__slate_slot_7, ((*(*ohci).regs).roothub.portstatus.as_mut_ptr() as *mut u32).wrapping_offset((wIndex as i32) as isize));
-// ohci_readl (ohci, &ohci->regs->roothub.portstatus [wIndex]);
-break '__join_0;
-}
-} else {
-if __t4 == 40966 {
-ohci_hub_descriptor(ohci, buf as *mut usb_hub_descriptor);
-break '__join_0;
-} else {
-if __t4 == 40960 {
-*__slate_slot_7 = roothub_status(ohci) & !(2147483648 | 32768);
-put_unaligned_le32(*__slate_slot_7, buf as *mut ());
-break '__join_0;
-} else {
-if __t4 == 41728 {
-if !(wIndex == 0 || (wIndex as i32) > ports) {
-wIndex = (wIndex as i32).wrapping_sub(1) as u16;
-*__slate_slot_7 = roothub_portstatus(ohci, wIndex as i32);
-put_unaligned_le32(*__slate_slot_7, buf as *mut ());
-if *(buf.wrapping_offset(2 as isize) as *mut u16) != 0 {
-dbg_port!(ohci, c"GetStatus".as_ptr() as *mut u8, wIndex, *__slate_slot_7);
-}
-// only if wPortChange is interesting
-break '__join_0;
-}
-} else {
-if __t4 == 8195 {
-let __t1: i32 = wValue as i32;
-if __t1 == 1 {
-break '__join_0;
-} else {
-if __t1 == 0 {
-break '__join_0;
-}
-}
-} else {
-if __t4 == 8963 {
-if !(wIndex == 0 || (wIndex as i32) > ports) {
-wIndex = (wIndex as i32).wrapping_sub(1) as u16;
-let __t0: i32 = wValue as i32;
-if __t0 == 2 {
-ohci_writel!(ohci, 4i32, ((*(*ohci).regs).roothub.portstatus.as_mut_ptr() as *mut u32).wrapping_offset((wIndex as i32) as isize));
-break '__join_0;
-} else {
-if __t0 == 8 {
-ohci_writel!(ohci, 256i32, ((*(*ohci).regs).roothub.portstatus.as_mut_ptr() as *mut u32).wrapping_offset((wIndex as i32) as isize));
-break '__join_0;
-} else {
-if __t0 == 4 {
-retval = root_port_reset(ohci, wIndex as u32);
-break '__join_0;
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-}
-retval = 32i32.wrapping_neg(); // "protocol stall" on error
-}
-return retval;
-}
-}
-// FIXME:  this can be cleared, yes?
+extern "C" fn ohci_hub_control(
+    hcd: *mut usb_hcd,
+    typeReq: u16,
+    wValue: u16,
+    mut wIndex: u16,
+    buf: *mut u8,
+    wLength: u16,
+) -> i32 {
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let ports: i32 = unsafe { (*ohci).num_ports };
+    let mut temp: u32 = 0;
+    let mut retval: i32 = 0;
+    if unlikely!(!(HCD_HW_ACCESSIBLE!(hcd) != 0)) != 0 {
+        return ESHUTDOWN.wrapping_neg();
+    }
+    '__join_0: {
+        '__join_1: {
+            let __t4: i32 = typeReq as i32;
+            if __t4 == 8193 {
+                let __t3: i32 = wValue as i32;
+                if __t3 == 1 {
+                    unsafe {
+                        ohci_writel!(
+                            ohci,
+                            RH_HS_OCIC,
+                            core::ptr::addr_of_mut!((*(*ohci).regs).roothub.status)
+                        );
+                    }
+                    break '__join_0;
+                } else {
+                    if __t3 == 0 {
+                        break '__join_0;
+                    }
+                }
+            } else {
+                if __t4 == 8961 {
+                    if !(wIndex == 0 || (wIndex as i32) > ports) {
+                        wIndex = (wIndex as i32).wrapping_sub(1) as u16;
+                        let __t2: i32 = wValue as i32;
+                        if __t2 == 1 {
+                            temp = RH_PS_CCS as u32;
+                        } else {
+                            if __t2 == 17 {
+                                temp = RH_PS_PESC as u32;
+                            } else {
+                                if __t2 == 2 {
+                                    temp = RH_PS_POCI as u32;
+                                } else {
+                                    if __t2 == 18 {
+                                        temp = RH_PS_PSSC as u32;
+                                    } else {
+                                        if __t2 == 8 {
+                                            temp = RH_PS_LSDA as u32;
+                                        } else {
+                                            if __t2 == 16 {
+                                                temp = RH_PS_CSC as u32;
+                                            } else {
+                                                if __t2 == 19 {
+                                                    temp = RH_PS_OCIC as u32;
+                                                } else {
+                                                    if __t2 == 20 {
+                                                        temp = RH_PS_PRSC as u32;
+                                                    } else {
+                                                        break '__join_1;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                        unsafe {
+                            ohci_writel__2!(
+                                ohci,
+                                temp,
+                                (*(*ohci).regs).roothub.portstatus
+                                    .as_mut_ptr()
+                                    .wrapping_offset(wIndex as isize)
+                            );
+                        }
+                        // ohci_readl (ohci, &ohci->regs->roothub.portstatus [wIndex]);
+                        break '__join_0;
+                    }
+                } else {
+                    if __t4 == 40966 {
+                        ohci_hub_descriptor(ohci, buf as *mut usb_hub_descriptor);
+                        break '__join_0;
+                    } else {
+                        if __t4 == 40960 {
+                            temp = roothub_status(ohci)
+                                & !(RH_HS_CRWE | (RH_HS_DRWE as u32));
+                            put_unaligned_le32(temp, buf as *mut ());
+                            break '__join_0;
+                        } else {
+                            if __t4 == 41728 {
+                                if !(wIndex == 0 || (wIndex as i32) > ports) {
+                                    wIndex = (wIndex as i32).wrapping_sub(1) as u16;
+                                    temp = roothub_portstatus(ohci, wIndex as i32);
+                                    put_unaligned_le32(temp, buf as *mut ());
+                                    if (unsafe {
+                                        *(buf.wrapping_offset(2 as isize) as *mut u16)
+                                    }) != 0 {
+                                        dbg_port!(
+                                            ohci,
+                                            c"GetStatus".as_ptr() as *mut u8,
+                                            wIndex,
+                                            temp
+                                        );
+                                    } // only if wPortChange is interesting
+                                    break '__join_0;
+                                }
+                            } else {
+                                if __t4 == 8195 {
+                                    let __t1: i32 = wValue as i32;
+                                    if __t1 == 1 {
+                                        break '__join_0;
+                                    } else {
+                                        if __t1 == 0 {
+                                            break '__join_0;
+                                        }
+                                    }
+                                } else {
+                                    if __t4 == 8963 {
+                                        if !(wIndex == 0 || (wIndex as i32) > ports) {
+                                            wIndex = (wIndex as i32).wrapping_sub(1) as u16;
+                                            let __t0: i32 = wValue as i32;
+                                            if __t0 == 2 {
+                                                unsafe {
+                                                    ohci_writel!(
+                                                        ohci,
+                                                        RH_PS_PSS,
+                                                        (*(*ohci).regs).roothub.portstatus
+                                                            .as_mut_ptr()
+                                                            .wrapping_offset(wIndex as isize)
+                                                    );
+                                                }
+                                                break '__join_0;
+                                            } else {
+                                                if __t0 == 8 {
+                                                    unsafe {
+                                                        ohci_writel!(
+                                                            ohci,
+                                                            RH_PS_PPS,
+                                                            (*(*ohci).regs).roothub.portstatus
+                                                                .as_mut_ptr()
+                                                                .wrapping_offset(wIndex as isize)
+                                                        );
+                                                    }
+                                                    break '__join_0;
+                                                } else {
+                                                    if __t0 == 4 {
+                                                        retval = root_port_reset(ohci, wIndex as u32);
+                                                        break '__join_0;
+                                                    }
+                                                }
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        }
+                    }
+                }
+            }
+        }
+        retval = EPIPE.wrapping_neg(); // "protocol stall" on error
+    }
+    return retval; // FIXME:  this can be cleared, yes?
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ohci_hub_control_640: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut usb_hcd, u16, u16, u16, *mut u8, u16) -> i32>, *mut ()>(Some(ohci_hub_control)) };
+static mut __UNIQUE_ID_addressable_ohci_hub_control_640: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut usb_hcd, u16, u16, u16, *mut u8, u16) -> i32>, *mut ()>(
+        Some(ohci_hub_control),
+    )
+};
 
-fn ohci_dump_intr_mask(ohci: *mut ohci_hcd, label: *mut u8, mask: u32, next: *mut *mut u8, size: *mut u32) {
-loop {
-if !next.is_null() {
-let s_len: u32 = (unsafe { scnprintf(*next, *size as u64, c"%s 0x%08x%s%s%s%s%s%s%s%s%s\n".as_ptr() as *const u8, label, mask, if mask & 2147483648u32 != 0 { c" MIE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 1073741824u32 != 0 { c" OC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 64u32 != 0 { c" RHSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 32u32 != 0 { c" FNO".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 16u32 != 0 { c" UE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 8u32 != 0 { c" RD".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 4u32 != 0 { c" SF".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 2u32 != 0 { c" WDH".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 1u32 != 0 { c" SO".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) }) as u32;
-let __v1: u32 = unsafe { *size };
-unsafe {
-*size = __v1.wrapping_sub(s_len);
-}
-let __v4: *mut u8 = unsafe { *next };
-unsafe {
-*next = __v4.wrapping_offset(s_len as isize);
-}
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"%s 0x%08x%s%s%s%s%s%s%s%s%s\n".as_ptr() as *const u8, label, mask, if mask & 2147483648u32 != 0 { c" MIE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 1073741824u32 != 0 { c" OC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 64u32 != 0 { c" RHSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 32u32 != 0 { c" FNO".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 16u32 != 0 { c" UE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 8u32 != 0 { c" RD".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 4u32 != 0 { c" SF".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 2u32 != 0 { c" WDH".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if mask & 1u32 != 0 { c" SO".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) };
-}
-}
-if true {
-break;
-}
-}
+fn ohci_dump_intr_mask(
+    ohci: *mut ohci_hcd,
+    label: *mut u8,
+    mask: u32,
+    next: Option<&mut *mut u8>,
+    size: Option<&mut u32>,
+) {
+    let mut next = next;
+    let mut size = size;
+    if let Some(next) = next.as_deref_mut() {
+        let mut s_len: u32 = 0;
+        s_len = unsafe {
+            scnprintf(
+                *next,
+                *size.as_deref_mut().unwrap() as u64,
+                c"%s 0x%08x%s%s%s%s%s%s%s%s%s\n".as_ptr() as *const u8,
+                label,
+                mask,
+                if mask & (OHCI_INTR_MIE as u32) != 0 {
+                    c" MIE".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if mask & (OHCI_INTR_OC as u32) != 0 {
+                    c" OC".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if mask & (OHCI_INTR_RHSC as u32) != 0 {
+                    c" RHSC".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if mask & (OHCI_INTR_FNO as u32) != 0 {
+                    c" FNO".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if mask & (OHCI_INTR_UE as u32) != 0 {
+                    c" UE".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if mask & (OHCI_INTR_RD as u32) != 0 {
+                    c" RD".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if mask & (OHCI_INTR_SF as u32) != 0 {
+                    c" SF".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if mask & (OHCI_INTR_WDH as u32) != 0 {
+                    c" WDH".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if mask & (OHCI_INTR_SO as u32) != 0 {
+                    c" SO".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+            ) as u32
+        };
+        *size.as_deref_mut().unwrap() = (*size.as_deref_mut().unwrap())
+            .wrapping_sub(s_len);
+        *next = (*next).wrapping_offset(s_len as isize);
+    } else {
+        ohci_dbg__10!(
+            ohci,
+            c"%s 0x%08x%s%s%s%s%s%s%s%s%s\n".as_ptr() as *mut u8,
+            label,
+            mask,
+            if mask & (OHCI_INTR_MIE as u32) != 0 {
+                c" MIE".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if mask & (OHCI_INTR_OC as u32) != 0 {
+                c" OC".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if mask & (OHCI_INTR_RHSC as u32) != 0 {
+                c" RHSC".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if mask & (OHCI_INTR_FNO as u32) != 0 {
+                c" FNO".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if mask & (OHCI_INTR_UE as u32) != 0 {
+                c" UE".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if mask & (OHCI_INTR_RD as u32) != 0 {
+                c" RD".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if mask & (OHCI_INTR_SF as u32) != 0 {
+                c" SF".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if mask & (OHCI_INTR_WDH as u32) != 0 {
+                c" WDH".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if mask & (OHCI_INTR_SO as u32) != 0 {
+                c" SO".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            }
+        );
+    }
 }
 
-fn maybe_print_eds(ohci: *mut ohci_hcd, label: *mut u8, value: u32, next: *mut *mut u8, size: *mut u32) {
-if value != 0 {
-loop {
-if !next.is_null() {
-let s_len: u32 = (unsafe { scnprintf(*next, *size as u64, c"%s %08x\n".as_ptr() as *const u8, label, value) }) as u32;
-let __v1: u32 = unsafe { *size };
-unsafe {
-*size = __v1.wrapping_sub(s_len);
-}
-let __v4: *mut u8 = unsafe { *next };
-unsafe {
-*next = __v4.wrapping_offset(s_len as isize);
-}
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"%s %08x\n".as_ptr() as *const u8, label, value) };
-}
-}
-if true {
-break;
-}
-}
-}
+fn maybe_print_eds(
+    ohci: *mut ohci_hcd,
+    label: *mut u8,
+    value: u32,
+    next: Option<&mut *mut u8>,
+    size: Option<&mut u32>,
+) {
+    let mut next = next;
+    let mut size = size;
+    if value != 0 {
+        if let Some(next) = next.as_deref_mut() {
+            let mut s_len: u32 = 0;
+            s_len = unsafe {
+                scnprintf(
+                    *next,
+                    *size.as_deref_mut().unwrap() as u64,
+                    c"%s %08x\n".as_ptr() as *const u8,
+                    label,
+                    value,
+                ) as u32
+            };
+            *size.as_deref_mut().unwrap() = (*size.as_deref_mut().unwrap())
+                .wrapping_sub(s_len);
+            *next = (*next).wrapping_offset(s_len as isize);
+        } else {
+            ohci_dbg__4!(ohci, c"%s %08x\n".as_ptr() as *mut u8, label, value);
+        }
+    }
 }
 
 fn hcfs2string(state: i32) -> *mut u8 {
-match state {
-0 => {
-return c"reset".as_ptr() as *mut u8;
-}
-64 => {
-return c"resume".as_ptr() as *mut u8;
-}
-128 => {
-return c"operational".as_ptr() as *mut u8;
-}
-192 => {
-return c"suspend".as_ptr() as *mut u8;
-}
-_ => {
-}
-}
-c"?".as_ptr() as *mut u8
+    match state {
+        0 => {
+            return c"reset".as_ptr() as *mut u8;
+        }
+        64 => {
+            return c"resume".as_ptr() as *mut u8;
+        }
+        128 => {
+            return c"operational".as_ptr() as *mut u8;
+        }
+        192 => {
+            return c"suspend".as_ptr() as *mut u8;
+        }
+        _ => {}
+    }
+    c"?".as_ptr() as *mut u8
 }
 
 fn rh_state_string(ohci: *mut ohci_hcd) -> *const u8 {
-match (unsafe { (*ohci).rh_state }) as u32 {
-0 => {
-return c"halted".as_ptr() as *const u8;
-}
-1 => {
-return c"suspended".as_ptr() as *const u8;
-}
-2 => {
-return c"running".as_ptr() as *const u8;
-}
-_ => {
-}
-}
-c"?".as_ptr() as *const u8
-}
-
-fn ohci_dump_status(controller: *mut ohci_hcd, next: *mut *mut u8, size: *mut u32) {
-let regs: *mut ohci_regs = unsafe { (*controller).regs };
-let mut temp: u32 = ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).revision) }) & 255;
-loop {
-if !next.is_null() {
-let s_len: u32 = (unsafe { scnprintf(*next, *size as u64, c"OHCI %d.%d, %s legacy support registers, rh state %s\n".as_ptr() as *const u8, 3 & temp >> 4i32, temp & 15, if temp & 256 != 0 { c"with".as_ptr() as *mut u8 } else { c"NO".as_ptr() as *mut u8 }, rh_state_string(controller)) }) as u32;
-let __v1: u32 = unsafe { *size };
-unsafe {
-*size = __v1.wrapping_sub(s_len);
-}
-let __v4: *mut u8 = unsafe { *next };
-unsafe {
-*next = __v4.wrapping_offset(s_len as isize);
-}
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(controller as *const ohci_hcd)).self_.controller as *const device, c"OHCI %d.%d, %s legacy support registers, rh state %s\n".as_ptr() as *const u8, 3 & temp >> 4i32, temp & 15, if temp & 256 != 0 { c"with".as_ptr() as *mut u8 } else { c"NO".as_ptr() as *mut u8 }, rh_state_string(controller)) };
-}
-}
-if true {
-break;
-}
-}
-temp = ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).control) });
-loop {
-if !next.is_null() {
-let s_len: u32 = (unsafe { scnprintf(*next, *size as u64, c"control 0x%03x%s%s%s HCFS=%s%s%s%s%s CBSR=%d\n".as_ptr() as *const u8, temp, if temp & 1024u32 != 0 { c" RWE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 512u32 != 0 { c" RWC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 256u32 != 0 { c" IR".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, hcfs2string((temp & 192u32) as i32), if temp & 32u32 != 0 { c" BLE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 16u32 != 0 { c" CLE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 8u32 != 0 { c" IE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 4u32 != 0 { c" PLE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, temp & 3u32) }) as u32;
-let __v8: u32 = unsafe { *size };
-unsafe {
-*size = __v8.wrapping_sub(s_len);
-}
-let __v11: *mut u8 = unsafe { *next };
-unsafe {
-*next = __v11.wrapping_offset(s_len as isize);
-}
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(controller as *const ohci_hcd)).self_.controller as *const device, c"control 0x%03x%s%s%s HCFS=%s%s%s%s%s CBSR=%d\n".as_ptr() as *const u8, temp, if temp & 1024u32 != 0 { c" RWE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 512u32 != 0 { c" RWC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 256u32 != 0 { c" IR".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, hcfs2string((temp & 192u32) as i32), if temp & 32u32 != 0 { c" BLE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 16u32 != 0 { c" CLE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 8u32 != 0 { c" IE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 4u32 != 0 { c" PLE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, temp & 3u32) };
-}
-}
-if true {
-break;
-}
-}
-temp = ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).cmdstatus) });
-loop {
-if !next.is_null() {
-let s_len: u32 = (unsafe { scnprintf(*next, *size as u64, c"cmdstatus 0x%05x SOC=%d%s%s%s%s\n".as_ptr() as *const u8, temp, (temp & 196608u32) >> 16i32, if temp & 8u32 != 0 { c" OCR".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 4u32 != 0 { c" BLF".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 2u32 != 0 { c" CLF".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 1u32 != 0 { c" HCR".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) }) as u32;
-let __v15: u32 = unsafe { *size };
-unsafe {
-*size = __v15.wrapping_sub(s_len);
-}
-let __v18: *mut u8 = unsafe { *next };
-unsafe {
-*next = __v18.wrapping_offset(s_len as isize);
-}
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(controller as *const ohci_hcd)).self_.controller as *const device, c"cmdstatus 0x%05x SOC=%d%s%s%s%s\n".as_ptr() as *const u8, temp, (temp & 196608u32) >> 16i32, if temp & 8u32 != 0 { c" OCR".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 4u32 != 0 { c" BLF".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 2u32 != 0 { c" CLF".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 1u32 != 0 { c" HCR".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) };
-}
-}
-if true {
-break;
-}
-}
-ohci_dump_intr_mask(controller, c"intrstatus".as_ptr() as *mut u8, ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).intrstatus) }), next, size);
-ohci_dump_intr_mask(controller, c"intrenable".as_ptr() as *mut u8, ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).intrenable) }), next, size);
-// intrdisable always same as intrenable
-maybe_print_eds(controller, c"ed_periodcurrent".as_ptr() as *mut u8, ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).ed_periodcurrent) }), next, size);
-maybe_print_eds(controller, c"ed_controlhead".as_ptr() as *mut u8, ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).ed_controlhead) }), next, size);
-maybe_print_eds(controller, c"ed_controlcurrent".as_ptr() as *mut u8, ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).ed_controlcurrent) }), next, size);
-maybe_print_eds(controller, c"ed_bulkhead".as_ptr() as *mut u8, ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).ed_bulkhead) }), next, size);
-maybe_print_eds(controller, c"ed_bulkcurrent".as_ptr() as *mut u8, ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).ed_bulkcurrent) }), next, size);
-maybe_print_eds(controller, c"donehead".as_ptr() as *mut u8, ohci_readl!(controller, unsafe { core::ptr::addr_of_mut!((*regs).donehead) }), next, size);
+    match unsafe { (*ohci).rh_state } {
+        OHCI_RH_HALTED => {
+            return c"halted".as_ptr() as *const u8;
+        }
+        OHCI_RH_SUSPENDED => {
+            return c"suspended".as_ptr() as *const u8;
+        }
+        OHCI_RH_RUNNING => {
+            return c"running".as_ptr() as *const u8;
+        }
+        _ => {}
+    }
+    c"?".as_ptr() as *const u8
 }
 
-fn ohci_dump_roothub(controller: *mut ohci_hcd, verbose: i32, next: *mut *mut u8, size: *mut u32) {
-let mut temp: u32 = roothub_a(controller);
-let mut i: u32 = 0;
-if temp == !0 {
-return;
+fn ohci_dump_status(
+    controller: *mut ohci_hcd,
+    next: Option<&mut *mut u8>,
+    size: Option<&mut u32>,
+) {
+    let mut next = next;
+    let mut size = size;
+    let regs: *mut ohci_regs = unsafe { (*controller).regs };
+    let mut temp: u32 = 0;
+    temp = (unsafe {
+        ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).revision))
+    }) & 0xff;
+    if let Some(next) = next.as_deref_mut() {
+        let mut s_len: u32 = 0;
+        s_len = unsafe {
+            scnprintf(
+                *next,
+                *size.as_deref_mut().unwrap() as u64,
+                c"OHCI %d.%d, %s legacy support registers, rh state %s\n".as_ptr()
+                    as *const u8,
+                0x03 & temp >> 4i32,
+                temp & 0x0f,
+                if temp & 0x0100 != 0 {
+                    c"with".as_ptr() as *mut u8
+                } else {
+                    c"NO".as_ptr() as *mut u8
+                },
+                rh_state_string(controller),
+            ) as u32
+        };
+        *size.as_deref_mut().unwrap() = (*size.as_deref_mut().unwrap())
+            .wrapping_sub(s_len);
+        *next = (*next).wrapping_offset(s_len as isize);
+    } else {
+        ohci_dbg__6!(
+            controller,
+            c"OHCI %d.%d, %s legacy support registers, rh state %s\n".as_ptr()
+                as *mut u8,
+            0x03 & temp >> 4i32,
+            temp & 0x0f,
+            if temp & 0x0100 != 0 {
+                c"with".as_ptr() as *mut u8
+            } else {
+                c"NO".as_ptr() as *mut u8
+            },
+            rh_state_string(controller)
+        );
+    }
+    temp = unsafe { ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).control)) };
+    if let Some(next) = next.as_deref_mut() {
+        let mut s_len: u32 = 0;
+        s_len = unsafe {
+            scnprintf(
+                *next,
+                *size.as_deref_mut().unwrap() as u64,
+                c"control 0x%03x%s%s%s HCFS=%s%s%s%s%s CBSR=%d\n".as_ptr() as *const u8,
+                temp,
+                if temp & (OHCI_CTRL_RWE as u32) != 0 {
+                    c" RWE".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (OHCI_CTRL_RWC as u32) != 0 {
+                    c" RWC".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (OHCI_CTRL_IR as u32) != 0 {
+                    c" IR".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                hcfs2string((temp & (OHCI_CTRL_HCFS as u32)) as i32),
+                if temp & (OHCI_CTRL_BLE as u32) != 0 {
+                    c" BLE".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (OHCI_CTRL_CLE as u32) != 0 {
+                    c" CLE".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (OHCI_CTRL_IE as u32) != 0 {
+                    c" IE".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (OHCI_CTRL_PLE as u32) != 0 {
+                    c" PLE".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                temp & (OHCI_CTRL_CBSR as u32),
+            ) as u32
+        };
+        *size.as_deref_mut().unwrap() = (*size.as_deref_mut().unwrap())
+            .wrapping_sub(s_len);
+        *next = (*next).wrapping_offset(s_len as isize);
+    } else {
+        ohci_dbg__11!(
+            controller,
+            c"control 0x%03x%s%s%s HCFS=%s%s%s%s%s CBSR=%d\n".as_ptr() as *mut u8,
+            temp,
+            if temp & (OHCI_CTRL_RWE as u32) != 0 {
+                c" RWE".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if temp & (OHCI_CTRL_RWC as u32) != 0 {
+                c" RWC".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if temp & (OHCI_CTRL_IR as u32) != 0 {
+                c" IR".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            hcfs2string((temp & (OHCI_CTRL_HCFS as u32)) as i32),
+            if temp & (OHCI_CTRL_BLE as u32) != 0 {
+                c" BLE".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if temp & (OHCI_CTRL_CLE as u32) != 0 {
+                c" CLE".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if temp & (OHCI_CTRL_IE as u32) != 0 {
+                c" IE".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if temp & (OHCI_CTRL_PLE as u32) != 0 {
+                c" PLE".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            temp & (OHCI_CTRL_CBSR as u32)
+        );
+    }
+    temp = unsafe {
+        ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).cmdstatus))
+    };
+    if let Some(next) = next.as_deref_mut() {
+        let mut s_len: u32 = 0;
+        s_len = unsafe {
+            scnprintf(
+                *next,
+                *size.as_deref_mut().unwrap() as u64,
+                c"cmdstatus 0x%05x SOC=%d%s%s%s%s\n".as_ptr() as *const u8,
+                temp,
+                (temp & (OHCI_SOC as u32)) >> 16i32,
+                if temp & (OHCI_OCR as u32) != 0 {
+                    c" OCR".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (OHCI_BLF as u32) != 0 {
+                    c" BLF".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (OHCI_CLF as u32) != 0 {
+                    c" CLF".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (OHCI_HCR as u32) != 0 {
+                    c" HCR".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+            ) as u32
+        };
+        *size.as_deref_mut().unwrap() = (*size.as_deref_mut().unwrap())
+            .wrapping_sub(s_len);
+        *next = (*next).wrapping_offset(s_len as isize);
+    } else {
+        ohci_dbg__7!(
+            controller,
+            c"cmdstatus 0x%05x SOC=%d%s%s%s%s\n".as_ptr() as *mut u8,
+            temp,
+            (temp & (OHCI_SOC as u32)) >> 16i32,
+            if temp & (OHCI_OCR as u32) != 0 {
+                c" OCR".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if temp & (OHCI_BLF as u32) != 0 {
+                c" BLF".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if temp & (OHCI_CLF as u32) != 0 {
+                c" CLF".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            if temp & (OHCI_HCR as u32) != 0 {
+                c" HCR".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            }
+        );
+    }
+    ohci_dump_intr_mask(
+        controller,
+        c"intrstatus".as_ptr() as *mut u8,
+        unsafe { ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).intrstatus)) },
+        next.as_deref_mut(),
+        size.as_deref_mut(),
+    );
+    ohci_dump_intr_mask(
+        controller,
+        c"intrenable".as_ptr() as *mut u8,
+        unsafe { ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).intrenable)) },
+        next.as_deref_mut(),
+        size.as_deref_mut(),
+    );
+    // intrdisable always same as intrenable
+    maybe_print_eds(
+        controller,
+        c"ed_periodcurrent".as_ptr() as *mut u8,
+        unsafe {
+            ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).ed_periodcurrent))
+        },
+        next.as_deref_mut(),
+        size.as_deref_mut(),
+    );
+    maybe_print_eds(
+        controller,
+        c"ed_controlhead".as_ptr() as *mut u8,
+        unsafe {
+            ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).ed_controlhead))
+        },
+        next.as_deref_mut(),
+        size.as_deref_mut(),
+    );
+    maybe_print_eds(
+        controller,
+        c"ed_controlcurrent".as_ptr() as *mut u8,
+        unsafe {
+            ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).ed_controlcurrent))
+        },
+        next.as_deref_mut(),
+        size.as_deref_mut(),
+    );
+    maybe_print_eds(
+        controller,
+        c"ed_bulkhead".as_ptr() as *mut u8,
+        unsafe { ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).ed_bulkhead)) },
+        next.as_deref_mut(),
+        size.as_deref_mut(),
+    );
+    maybe_print_eds(
+        controller,
+        c"ed_bulkcurrent".as_ptr() as *mut u8,
+        unsafe {
+            ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).ed_bulkcurrent))
+        },
+        next.as_deref_mut(),
+        size.as_deref_mut(),
+    );
+    maybe_print_eds(
+        controller,
+        c"donehead".as_ptr() as *mut u8,
+        unsafe { ohci_readl!(controller, core::ptr::addr_of_mut!((*regs).donehead)) },
+        next.as_deref_mut(),
+        size.as_deref_mut(),
+    );
 }
-if verbose != 0 {
-loop {
-if !next.is_null() {
-let s_len: u32 = (unsafe { scnprintf(*next, *size as u64, c"roothub.a %08x POTPGT=%d%s%s%s%s%s NDP=%d(%d)\n".as_ptr() as *const u8, temp, (temp & 4278190080u32) >> 24i32 & 255, if temp & 4096u32 != 0 { c" NOCP".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 2048u32 != 0 { c" OCPM".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 1024u32 != 0 { c" DT".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 512u32 != 0 { c" NPS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 256u32 != 0 { c" PSM".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, temp & 255u32, (*controller).num_ports) }) as u32;
-let __v1: u32 = unsafe { *size };
-unsafe {
-*size = __v1.wrapping_sub(s_len);
-}
-let __v4: *mut u8 = unsafe { *next };
-unsafe {
-*next = __v4.wrapping_offset(s_len as isize);
-}
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(controller as *const ohci_hcd)).self_.controller as *const device, c"roothub.a %08x POTPGT=%d%s%s%s%s%s NDP=%d(%d)\n".as_ptr() as *const u8, temp, (temp & 4278190080u32) >> 24i32 & 255, if temp & 4096u32 != 0 { c" NOCP".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 2048u32 != 0 { c" OCPM".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 1024u32 != 0 { c" DT".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 512u32 != 0 { c" NPS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 256u32 != 0 { c" PSM".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, temp & 255u32, (*controller).num_ports) };
-}
-}
-if true {
-break;
-}
-}
-temp = roothub_b(controller);
-loop {
-if !next.is_null() {
-let s_len: u32 = (unsafe { scnprintf(*next, *size as u64, c"roothub.b %08x PPCM=%04x DR=%04x\n".as_ptr() as *const u8, temp, (temp & 4294901760) >> 16i32, temp & 65535) }) as u32;
-let __v8: u32 = unsafe { *size };
-unsafe {
-*size = __v8.wrapping_sub(s_len);
-}
-let __v11: *mut u8 = unsafe { *next };
-unsafe {
-*next = __v11.wrapping_offset(s_len as isize);
-}
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(controller as *const ohci_hcd)).self_.controller as *const device, c"roothub.b %08x PPCM=%04x DR=%04x\n".as_ptr() as *const u8, temp, (temp & 4294901760) >> 16i32, temp & 65535) };
-}
-}
-if true {
-break;
-}
-}
-temp = roothub_status(controller);
-loop {
-if !next.is_null() {
-let s_len: u32 = (unsafe { scnprintf(*next, *size as u64, c"roothub.status %08x%s%s%s%s%s%s\n".as_ptr() as *const u8, temp, if temp & 2147483648 != 0 { c" CRWE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 131072 != 0 { c" OCIC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 65536 != 0 { c" LPSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 32768 != 0 { c" DRWE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 2 != 0 { c" OCI".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 1 != 0 { c" LPS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) }) as u32;
-let __v15: u32 = unsafe { *size };
-unsafe {
-*size = __v15.wrapping_sub(s_len);
-}
-let __v18: *mut u8 = unsafe { *next };
-unsafe {
-*next = __v18.wrapping_offset(s_len as isize);
-}
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(controller as *const ohci_hcd)).self_.controller as *const device, c"roothub.status %08x%s%s%s%s%s%s\n".as_ptr() as *const u8, temp, if temp & 2147483648 != 0 { c" CRWE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 131072 != 0 { c" OCIC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 65536 != 0 { c" LPSC".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 32768 != 0 { c" DRWE".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 2 != 0 { c" OCI".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if temp & 1 != 0 { c" LPS".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) };
-}
-}
-if true {
-break;
-}
-}
-}
-while i < ((unsafe { (*controller).num_ports }) as u32) {
-temp = roothub_portstatus(controller, i as i32);
-dbg_port_sw!(controller, i, next, size, temp);
-i = i.wrapping_add(1);
-}
+
+fn ohci_dump_roothub(
+    controller: *mut ohci_hcd,
+    verbose: i32,
+    next: Option<&mut *mut u8>,
+    size: Option<&mut u32>,
+) {
+    let mut next = next;
+    let mut size = size;
+    let mut temp: u32 = 0;
+    let mut i: u32 = 0;
+    temp = roothub_a(controller);
+    if temp == !(0i32 as u32) {
+        return;
+    }
+    if verbose != 0 {
+        if let Some(next) = next.as_deref_mut() {
+            let mut s_len: u32 = 0;
+            s_len = unsafe {
+                scnprintf(
+                    *next,
+                    *size.as_deref_mut().unwrap() as u64,
+                    c"roothub.a %08x POTPGT=%d%s%s%s%s%s NDP=%d(%d)\n".as_ptr()
+                        as *const u8,
+                    temp,
+                    (temp & (RH_A_POTPGT as u32)) >> 24i32 & 0xff,
+                    if temp & (RH_A_NOCP as u32) != 0 {
+                        c" NOCP".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_A_OCPM as u32) != 0 {
+                        c" OCPM".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_A_DT as u32) != 0 {
+                        c" DT".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_A_NPS as u32) != 0 {
+                        c" NPS".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_A_PSM as u32) != 0 {
+                        c" PSM".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    temp & (RH_A_NDP as u32),
+                    (*controller).num_ports,
+                ) as u32
+            };
+            *size.as_deref_mut().unwrap() = (*size.as_deref_mut().unwrap())
+                .wrapping_sub(s_len);
+            *next = (*next).wrapping_offset(s_len as isize);
+        } else {
+            unsafe {
+                ohci_dbg__12!(
+                    controller,
+                    c"roothub.a %08x POTPGT=%d%s%s%s%s%s NDP=%d(%d)\n".as_ptr()
+                        as *mut u8,
+                    temp,
+                    (temp & (RH_A_POTPGT as u32)) >> 24i32 & 0xff,
+                    if temp & (RH_A_NOCP as u32) != 0 {
+                        c" NOCP".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_A_OCPM as u32) != 0 {
+                        c" OCPM".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_A_DT as u32) != 0 {
+                        c" DT".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_A_NPS as u32) != 0 {
+                        c" NPS".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_A_PSM as u32) != 0 {
+                        c" PSM".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    temp & (RH_A_NDP as u32),
+                    (*controller).num_ports
+                );
+            }
+        }
+        temp = roothub_b(controller);
+        if let Some(next) = next.as_deref_mut() {
+            let mut s_len: u32 = 0;
+            s_len = unsafe {
+                scnprintf(
+                    *next,
+                    *size.as_deref_mut().unwrap() as u64,
+                    c"roothub.b %08x PPCM=%04x DR=%04x\n".as_ptr() as *const u8,
+                    temp,
+                    (temp & RH_B_PPCM) >> 16i32,
+                    temp & (RH_B_DR as u32),
+                ) as u32
+            };
+            *size.as_deref_mut().unwrap() = (*size.as_deref_mut().unwrap())
+                .wrapping_sub(s_len);
+            *next = (*next).wrapping_offset(s_len as isize);
+        } else {
+            ohci_dbg__8!(
+                controller,
+                c"roothub.b %08x PPCM=%04x DR=%04x\n".as_ptr() as *mut u8,
+                temp,
+                (temp & RH_B_PPCM) >> 16i32,
+                temp & (RH_B_DR as u32)
+            );
+        }
+        temp = roothub_status(controller);
+        if let Some(next) = next.as_deref_mut() {
+            let mut s_len: u32 = 0;
+            s_len = unsafe {
+                scnprintf(
+                    *next,
+                    *size.as_deref_mut().unwrap() as u64,
+                    c"roothub.status %08x%s%s%s%s%s%s\n".as_ptr() as *const u8,
+                    temp,
+                    if temp & RH_HS_CRWE != 0 {
+                        c" CRWE".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_HS_OCIC as u32) != 0 {
+                        c" OCIC".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_HS_LPSC as u32) != 0 {
+                        c" LPSC".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_HS_DRWE as u32) != 0 {
+                        c" DRWE".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_HS_OCI as u32) != 0 {
+                        c" OCI".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                    if temp & (RH_HS_LPS as u32) != 0 {
+                        c" LPS".as_ptr() as *mut u8
+                    } else {
+                        c"".as_ptr() as *mut u8
+                    },
+                ) as u32
+            };
+            *size.as_deref_mut().unwrap() = (*size.as_deref_mut().unwrap())
+                .wrapping_sub(s_len);
+            *next = (*next).wrapping_offset(s_len as isize);
+        } else {
+            ohci_dbg__3!(
+                controller,
+                c"roothub.status %08x%s%s%s%s%s%s\n".as_ptr() as *mut u8,
+                temp,
+                if temp & RH_HS_CRWE != 0 {
+                    c" CRWE".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (RH_HS_OCIC as u32) != 0 {
+                    c" OCIC".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (RH_HS_LPSC as u32) != 0 {
+                    c" LPSC".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (RH_HS_DRWE as u32) != 0 {
+                    c" DRWE".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (RH_HS_OCI as u32) != 0 {
+                    c" OCI".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if temp & (RH_HS_LPS as u32) != 0 {
+                    c" LPS".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                }
+            );
+        }
+    }
+    i = 0;
+    while i < unsafe { (*controller).num_ports as u32 } {
+        temp = roothub_portstatus(controller, i as i32);
+        dbg_port_sw!(
+            controller,
+            i,
+            next
+                .as_deref_mut()
+                .map_or(core::ptr::null_mut::<*mut u8>(), |next| next as *mut *mut u8),
+            size
+                .as_deref_mut()
+                .map_or(core::ptr::null_mut::<u32>(), |size| size as *mut u32),
+            temp
+        );
+        i = i.wrapping_add(1);
+    }
 }
 
 fn ohci_dump(controller: *mut ohci_hcd) {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(controller as *const ohci_hcd)).self_.controller as *const device, c"OHCI controller state\n".as_ptr() as *const u8) };
+    ohci_dbg!(controller, c"OHCI controller state\n".as_ptr() as *mut u8);
+    // dumps some of the state we know about
+    ohci_dump_status(controller, None, None);
+    if !::slate_support::opaque_is_null(unsafe { (*controller).hcca }) {
+        ohci_dbg__2!(
+            controller,
+            c"hcca frame #%04x\n".as_ptr() as *mut u8,
+            ohci_frame_no(controller as *const ohci_hcd) as i32
+        );
+    }
+    ohci_dump_roothub(controller, 1i32, None, None);
 }
-// dumps some of the state we know about
-ohci_dump_status(controller, core::ptr::null_mut::<*mut u8>(), core::ptr::null_mut::<u32>());
-if !unsafe { (*controller).hcca }.is_null() {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(controller as *const ohci_hcd)).self_.controller as *const device, c"hcca frame #%04x\n".as_ptr() as *const u8, ohci_frame_no(controller as *const ohci_hcd) as i32) };
-}
-}
-ohci_dump_roothub(controller, 1i32, core::ptr::null_mut::<*mut u8>(), core::ptr::null_mut::<u32>());
-}
 
-static data0: [u8; 6] = [68, 65, 84, 65, 48, 0];
+static data0: &core::ffi::CStr = c"DATA0";
 
-static data1: [u8; 6] = [68, 65, 84, 65, 49, 0];
+static data1: &core::ffi::CStr = c"DATA1";
 
-static debug_async_fops: __SlateConst<file_operations> = __SlateConst({
-let mut __t0: file_operations = unsafe { core::mem::zeroed() };
-__t0.owner = core::ptr::null_mut::<module>();
-__t0.llseek = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(default_llseek as *const ()) };
-__t0.read = Some(debug_output);
-__t0.open = Some(debug_async_open);
-__t0.release = Some(debug_close);
-__t0
-});
+static debug_async_fops: __SlateConst<file_operations> = __SlateConst(
+    {
+        let mut __t0: file_operations = unsafe { core::mem::zeroed() };
+        __t0.owner = core::ptr::null_mut::<module>();
+        __t0.llseek = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(
+                default_llseek as *const (),
+            )
+        };
+        __t0.read = Some(debug_output);
+        __t0.open = Some(debug_async_open);
+        __t0.release = Some(debug_close);
+        __t0
+    },
+);
 
-static debug_periodic_fops: __SlateConst<file_operations> = __SlateConst({
-let mut __t0: file_operations = unsafe { core::mem::zeroed() };
-__t0.owner = core::ptr::null_mut::<module>();
-__t0.llseek = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(default_llseek as *const ()) };
-__t0.read = Some(debug_output);
-__t0.open = Some(debug_periodic_open);
-__t0.release = Some(debug_close);
-__t0
-});
+static debug_periodic_fops: __SlateConst<file_operations> = __SlateConst(
+    {
+        let mut __t0: file_operations = unsafe { core::mem::zeroed() };
+        __t0.owner = core::ptr::null_mut::<module>();
+        __t0.llseek = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(
+                default_llseek as *const (),
+            )
+        };
+        __t0.read = Some(debug_output);
+        __t0.open = Some(debug_periodic_open);
+        __t0.release = Some(debug_close);
+        __t0
+    },
+);
 
-static debug_registers_fops: __SlateConst<file_operations> = __SlateConst({
-let mut __t0: file_operations = unsafe { core::mem::zeroed() };
-__t0.owner = core::ptr::null_mut::<module>();
-__t0.llseek = unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(default_llseek as *const ()) };
-__t0.read = Some(debug_output);
-__t0.open = Some(debug_registers_open);
-__t0.release = Some(debug_close);
-__t0
-});
+static debug_registers_fops: __SlateConst<file_operations> = __SlateConst(
+    {
+        let mut __t0: file_operations = unsafe { core::mem::zeroed() };
+        __t0.owner = core::ptr::null_mut::<module>();
+        __t0.llseek = unsafe {
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut file, i64, i32) -> i64>>(
+                default_llseek as *const (),
+            )
+        };
+        __t0.read = Some(debug_output);
+        __t0.open = Some(debug_registers_open);
+        __t0.release = Some(debug_close);
+        __t0
+    },
+);
 
 static mut ohci_debug_root: *mut dentry = unsafe { core::mem::zeroed() };
 
@@ -14334,2232 +15981,2782 @@ struct debug_buffer {
     page: *mut u8,
 }
 
-
 fn show_list(ohci: *mut ohci_hcd, mut buf: *mut u8, count: u64, mut ed: *mut ed) -> i64 {
-let mut temp: u32 = 0;
-let mut size: u32 = count as u32;
-if ed.is_null() {
-return 0;
-}
-// print first --> last
-while !unsafe { (*ed).ed_prev }.is_null() {
-ed = unsafe { (*ed).ed_prev };
-}
-// dump a snapshot of the bulk or control schedule
-while !ed.is_null() {
-let mut info: u32 = hc32_to_cpu(ohci as *const ohci_hcd, unsafe { (*ed).hwINFO });
-let headp: u32 = hc32_to_cpu(ohci as *const ohci_hcd, unsafe { (*ed).hwHeadP });
-let mut entry: *mut list_head = unsafe { core::mem::zeroed() };
-let mut td: *mut td = unsafe { core::mem::zeroed() };
-temp = (unsafe { scnprintf(buf, size as u64, c"ed/%p %cs dev%d ep%d%s max %d %08x%s%s %s".as_ptr() as *const u8, ed, if info & 8192u32 != 0 { 108i32 } else { 102i32 }, info & 127, info >> 7i32 & 15, if info & 4096u32 != 0 { c"in".as_ptr() as *mut u8 } else { c"out".as_ptr() as *mut u8 }, 1023 & info >> 16i32, info, if info & 16384u32 != 0 { c" s".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if headp & 1 != 0 { c" H".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if headp & 2 != 0 { core::ptr::addr_of!(data1) as *const u8 } else { core::ptr::addr_of!(data0) as *const u8 }) }) as u32;
-size = size.wrapping_sub(temp);
-let __v3: *mut u8 = buf;
-buf = __v3.wrapping_offset(temp as isize);
-entry = unsafe { (*core::ptr::addr_of_mut!((*ed).td_list)).next };
-while list_is_head(entry as *const list_head, (unsafe { core::ptr::addr_of_mut!((*ed).td_list) }) as *const list_head) == 0 {
-let mut cbp: u32 = 0;
-let mut be: u32 = 0;
-td = list_entry__3!(entry, td);
-info = hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*td).hwINFO) }) as *const u32);
-cbp = hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*td).hwCBP) }) as *const u32);
-be = hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*td).hwBE) }) as *const u32);
-let mut __v6: *mut u8;
-let mut pid: *mut u8 = unsafe { core::mem::zeroed() };
-match info & 1572864 {
-0 => {
-pid = c"setup".as_ptr() as *mut u8;
-}
-1048576 => {
-pid = c"in".as_ptr() as *mut u8;
-}
-524288 => {
-pid = c"out".as_ptr() as *mut u8;
-}
-_ => {
-pid = c"(?)".as_ptr() as *mut u8;
-}
-}
-__v6 = pid;
-temp = (unsafe { scnprintf(buf, size as u64, c"\n\ttd %p %s %d cc=%x urb %p (%08x)".as_ptr() as *const u8, td, __v6, if cbp != 0 { be.wrapping_add(1).wrapping_sub(cbp) } else { 0u32 }, TD_CC_GET!(info), (*td).urb, info) }) as u32;
-size = size.wrapping_sub(temp);
-let __v10: *mut u8 = buf;
-buf = __v10.wrapping_offset(temp as isize);
-entry = unsafe { (*entry).next };
-}
-temp = (unsafe { scnprintf(buf, size as u64, c"\n".as_ptr() as *const u8) }) as u32;
-size = size.wrapping_sub(temp);
-let __v15: *mut u8 = buf;
-buf = __v15.wrapping_offset(temp as isize);
-ed = unsafe { (*ed).ed_next };
-}
-count.wrapping_sub(size as u64) as i64
+    let mut temp: u32 = 0;
+    let mut size: u32 = count as u32;
+    if ::slate_support::opaque_is_null(ed) {
+        return 0;
+    }
+    // print first --> last
+    while !::slate_support::opaque_is_null(unsafe { (*ed).ed_prev }) {
+        ed = unsafe { (*ed).ed_prev };
+    }
+    // dump a snapshot of the bulk or control schedule
+    while !::slate_support::opaque_is_null(ed) {
+        let mut info: u32 = hc32_to_cpu(
+            ohci as *const ohci_hcd,
+            unsafe { (*ed).hwINFO },
+        );
+        let headp: u32 = hc32_to_cpu(ohci as *const ohci_hcd, unsafe { (*ed).hwHeadP });
+        let mut entry: *mut list_head = core::ptr::null_mut();
+        let mut td: *mut td = core::ptr::null_mut();
+        temp = unsafe {
+            scnprintf(
+                buf,
+                size as u64,
+                c"ed/%p %cs dev%d ep%d%s max %d %08x%s%s %s".as_ptr() as *const u8,
+                ed,
+                if info & (ED_LOWSPEED as u32) != 0 { b'l' as i32 } else { b'f' as i32 },
+                info & 0x7f,
+                info >> 7i32 & 0xf,
+                if info & (ED_IN as u32) != 0 {
+                    c"in".as_ptr() as *mut u8
+                } else {
+                    c"out".as_ptr() as *mut u8
+                },
+                0x03ff & info >> 16i32,
+                info,
+                if info & (ED_SKIP as u32) != 0 {
+                    c" s".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if headp & (ED_H as u32) != 0 {
+                    c" H".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                if headp & (ED_C as u32) != 0 {
+                    data1.as_ptr() as *const u8
+                } else {
+                    data0.as_ptr() as *const u8
+                },
+            ) as u32
+        };
+        size = size.wrapping_sub(temp);
+        buf = buf.wrapping_offset(temp as isize);
+        entry = unsafe { (*core::ptr::addr_of_mut!((*ed).td_list)).next };
+        while list_is_head(
+            entry as *const list_head,
+            unsafe { core::ptr::addr_of_mut!((*ed).td_list) as *const list_head },
+        ) == 0 {
+            let mut cbp: u32 = 0;
+            let mut be: u32 = 0;
+            td = list_entry__3!(entry, td);
+            info = hc32_to_cpup(
+                ohci as *const ohci_hcd,
+                unsafe { core::ptr::addr_of_mut!((*td).hwINFO) as *const u32 },
+            );
+            cbp = hc32_to_cpup(
+                ohci as *const ohci_hcd,
+                unsafe { core::ptr::addr_of_mut!((*td).hwCBP) as *const u32 },
+            );
+            be = hc32_to_cpup(
+                ohci as *const ohci_hcd,
+                unsafe { core::ptr::addr_of_mut!((*td).hwBE) as *const u32 },
+            );
+            let mut __v2: *mut u8;
+            let mut pid: *mut u8 = core::ptr::null_mut();
+            match info & (TD_DP as u32) {
+                0x00000000 => {
+                    pid = c"setup".as_ptr() as *mut u8;
+                }
+                0x00100000 => {
+                    pid = c"in".as_ptr() as *mut u8;
+                }
+                0x00080000 => {
+                    pid = c"out".as_ptr() as *mut u8;
+                }
+                _ => {
+                    pid = c"(?)".as_ptr() as *mut u8;
+                }
+            }
+            __v2 = pid;
+            temp = unsafe {
+                scnprintf(
+                    buf,
+                    size as u64,
+                    c"\n\ttd %p %s %d cc=%x urb %p (%08x)".as_ptr() as *const u8,
+                    td,
+                    __v2,
+                    if cbp != 0 { be.wrapping_add(1).wrapping_sub(cbp) } else { 0u32 },
+                    TD_CC_GET!(info),
+                    (*td).urb,
+                    info,
+                ) as u32
+            };
+            size = size.wrapping_sub(temp);
+            buf = buf.wrapping_offset(temp as isize);
+            entry = unsafe { (*entry).next };
+        }
+        temp = unsafe {
+            scnprintf(buf, size as u64, c"\n".as_ptr() as *const u8) as u32
+        };
+        size = size.wrapping_sub(temp);
+        buf = buf.wrapping_offset(temp as isize);
+        ed = unsafe { (*ed).ed_next };
+    }
+    count.wrapping_sub(size as u64) as i64
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.fill_async_buffer")]
 extern "C" fn fill_async_buffer(buf: *mut debug_buffer) -> i64 {
-let mut ohci: *mut ohci_hcd = unsafe { core::mem::zeroed() };
-let mut temp: u64 = 0;
-let mut size: u64 = 0;
-let mut flags: u64 = 0;
-ohci = unsafe { (*buf).ohci };
-size = _AC!() << 12i32;
-// display control and bulk lists together, for simplicity
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
-temp = show_list(ohci, unsafe { (*buf).page }, size, unsafe { (*ohci).ed_controltail }) as u64;
-let __v5: i64 = show_list(ohci, unsafe { (*buf).page }.wrapping_offset(temp as isize), size.wrapping_sub(temp), unsafe { (*ohci).ed_bulktail });
-temp = temp.wrapping_add(__v5 as u64);
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
-temp as i64
+    let mut ohci: *mut ohci_hcd = core::ptr::null_mut();
+    let mut temp: u64 = 0;
+    let mut size: u64 = 0;
+    let mut flags: u64 = 0;
+    ohci = unsafe { (*buf).ohci };
+    size = PAGE_SIZE!();
+    // display control and bulk lists together, for simplicity
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+    }
+    temp = unsafe { show_list(ohci, (*buf).page, size, (*ohci).ed_controltail) as u64 };
+    temp = temp
+        .wrapping_add(
+            unsafe {
+                show_list(
+                    ohci,
+                    (*buf).page.wrapping_offset(temp as isize),
+                    size.wrapping_sub(temp),
+                    (*ohci).ed_bulktail,
+                ) as u64
+            },
+        );
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
+    temp as i64
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.fill_periodic_buffer")]
 extern "C" fn fill_periodic_buffer(buf: *mut debug_buffer) -> i64 {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut ohci: *mut ohci_hcd = unsafe { core::mem::zeroed() };
-let mut ed: *mut ed = unsafe { core::mem::zeroed() };
-let mut flags: u64 = 0;
-let mut temp: u32 = 0;
-let mut size: u32 = 0;
-let mut seen_count: u32 = 0;
-let mut next: *mut u8 = unsafe { core::mem::zeroed() };
-let mut __v0: *mut *mut ed;
-let __obj_size: u64 = size_mul(core::mem::size_of::<*mut ed>() as u64, 64u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kmalloc_noprof(__obj_size, 2080u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kmalloc_noprof(__obj_size, 2080u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut *mut ed;
-let seen: *mut *mut ed = __v0;
-if seen.is_null() {
-return 0;
-}
-ohci = unsafe { (*buf).ohci };
-next = unsafe { (*buf).page };
-size = (_AC!() << 12i32) as u32;
-temp = (unsafe { scnprintf(next, size as u64, c"size = %d\n".as_ptr() as *const u8, 32i32) }) as u32;
-size = size.wrapping_sub(temp);
-let __v8: *mut u8 = next;
-next = __v8.wrapping_offset(temp as isize);
-// dump a snapshot of the periodic schedule (and load)
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
-for i in 0u32..32u32 {
-ed = unsafe { *((*ohci).periodic.as_mut_ptr() as *mut *mut ed).wrapping_offset(i as isize) };
-if !ed.is_null() {
-temp = (unsafe { scnprintf(next, size as u64, c"%2d [%3d]:".as_ptr() as *const u8, i, *((*ohci).load.as_mut_ptr() as *mut i32).wrapping_offset(i as isize)) }) as u32;
-size = size.wrapping_sub(temp);
-let __v18: *mut u8 = next;
-next = __v18.wrapping_offset(temp as isize);
-loop {
-temp = (unsafe { scnprintf(next, size as u64, c" ed%d/%p".as_ptr() as *const u8, (*ed).interval as i32, ed) }) as u32;
-size = size.wrapping_sub(temp);
-let __v22: *mut u8 = next;
-next = __v22.wrapping_offset(temp as isize);
-temp = 0;
-while temp < seen_count {
-if (unsafe { *seen.wrapping_offset(temp as isize) }) == ed {
-break;
-}
-temp = temp.wrapping_add(1);
-}
-// show more info the first time around
-if temp == seen_count {
-let info: u32 = hc32_to_cpu(ohci as *const ohci_hcd, unsafe { (*ed).hwINFO });
-let mut entry: *mut list_head = unsafe { core::mem::zeroed() };
-let mut qlen: u32 = 0;
-// qlen measured here in TDs, not urbs
-entry = unsafe { (*core::ptr::addr_of_mut!((*ed).td_list)).next };
-while list_is_head(entry as *const list_head, (unsafe { core::ptr::addr_of_mut!((*ed).td_list) }) as *const list_head) == 0 {
-qlen = qlen.wrapping_add(1);
-entry = unsafe { (*entry).next };
-}
-temp = (unsafe { scnprintf(next, size as u64, c" (%cs dev%d ep%d%s-%s qlen %u max %d %08x%s%s)".as_ptr() as *const u8, if info & 8192u32 != 0 { 108i32 } else { 102i32 }, info & 127, info >> 7i32 & 15, if info & 4096u32 != 0 { c"in".as_ptr() as *mut u8 } else { c"out".as_ptr() as *mut u8 }, if info & 32768u32 != 0 { c"iso".as_ptr() as *mut u8 } else { c"int".as_ptr() as *mut u8 }, qlen, 1023 & info >> 16i32, info, if info & 16384u32 != 0 { c" K".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, if (*ed).hwHeadP & cpu_to_hc32(ohci as *const ohci_hcd, 1u32) != 0 { c" H".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }) }) as u32;
-size = size.wrapping_sub(temp);
-let __v32: *mut u8 = next;
-next = __v32.wrapping_offset(temp as isize);
-if seen_count < 64 {
-let __v34: u32 = seen_count;
-seen_count = __v34.wrapping_add(1);
-unsafe {
-*seen.wrapping_offset(__v34 as isize) = ed;
-}
-}
-ed = unsafe { (*ed).ed_next };
-} else {
-// we've seen it and what's after
-temp = 0;
-ed = core::ptr::null_mut::<ed>();
-}
-if ed.is_null() {
-break;
-}
-}
-temp = (unsafe { scnprintf(next, size as u64, c"\n".as_ptr() as *const u8) }) as u32;
-size = size.wrapping_sub(temp);
-let __v39: *mut u8 = next;
-next = __v39.wrapping_offset(temp as isize);
-}
-}
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
-unsafe { kfree(seen as *const ()) };
-(_AC!() << 12i32).wrapping_sub(size as u64) as i64
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut ohci: *mut ohci_hcd = core::ptr::null_mut();
+    let mut seen: *mut *mut ed = core::ptr::null_mut();
+    let mut ed: *mut ed = core::ptr::null_mut();
+    let mut flags: u64 = 0;
+    let mut temp: u32 = 0;
+    let mut size: u32 = 0;
+    let mut seen_count: u32 = 0;
+    let mut next: *mut u8 = core::ptr::null_mut();
+    let mut __v0: *mut *mut ed;
+    let __obj_size: u64 = size_mul(
+        core::mem::size_of::<*mut ed>() as u64,
+        DBG_SCHED_LIMIT as u64,
+    );
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kmalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut *mut ed;
+    seen = __v0;
+    if ::slate_support::opaque_is_null(seen) {
+        return 0;
+    }
+    seen_count = 0;
+    ohci = unsafe { (*buf).ohci };
+    next = unsafe { (*buf).page };
+    size = PAGE_SIZE!() as u32;
+    temp = unsafe {
+        scnprintf(next, size as u64, c"size = %d\n".as_ptr() as *const u8, NUM_INTS)
+            as u32
+    };
+    size = size.wrapping_sub(temp);
+    next = next.wrapping_offset(temp as isize);
+    // dump a snapshot of the periodic schedule (and load)
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+    }
+    for i in 0..NUM_INTS as u32 {
+        ed = unsafe { *(*ohci).periodic.as_mut_ptr().wrapping_offset(i as isize) };
+        if ::slate_support::opaque_is_null(ed) {
+            continue;
+        }
+        temp = unsafe {
+            scnprintf(
+                next,
+                size as u64,
+                c"%2d [%3d]:".as_ptr() as *const u8,
+                i,
+                *(*ohci).load.as_mut_ptr().wrapping_offset(i as isize),
+            ) as u32
+        };
+        size = size.wrapping_sub(temp);
+        next = next.wrapping_offset(temp as isize);
+        loop {
+            temp = unsafe {
+                scnprintf(
+                    next,
+                    size as u64,
+                    c" ed%d/%p".as_ptr() as *const u8,
+                    (*ed).interval as i32,
+                    ed,
+                ) as u32
+            };
+            size = size.wrapping_sub(temp);
+            next = next.wrapping_offset(temp as isize);
+            temp = 0;
+            while temp < seen_count {
+                if (unsafe { *seen.wrapping_offset(temp as isize) }) == ed {
+                    break;
+                }
+                temp = temp.wrapping_add(1);
+            }
+            // show more info the first time around
+            if temp == seen_count {
+                let info: u32 = hc32_to_cpu(
+                    ohci as *const ohci_hcd,
+                    unsafe { (*ed).hwINFO },
+                );
+                let mut entry: *mut list_head = core::ptr::null_mut();
+                let mut qlen: u32 = 0;
+                // qlen measured here in TDs, not urbs
+                entry = unsafe { (*core::ptr::addr_of_mut!((*ed).td_list)).next };
+                while list_is_head(
+                    entry as *const list_head,
+                    unsafe { core::ptr::addr_of_mut!((*ed).td_list) as *const list_head },
+                ) == 0 {
+                    qlen = qlen.wrapping_add(1);
+                    entry = unsafe { (*entry).next };
+                }
+                temp = unsafe {
+                    scnprintf(
+                        next,
+                        size as u64,
+                        c" (%cs dev%d ep%d%s-%s qlen %u max %d %08x%s%s)".as_ptr()
+                            as *const u8,
+                        if info & (ED_LOWSPEED as u32) != 0 {
+                            b'l' as i32
+                        } else {
+                            b'f' as i32
+                        },
+                        info & 0x7f,
+                        info >> 7i32 & 0xf,
+                        if info & (ED_IN as u32) != 0 {
+                            c"in".as_ptr() as *mut u8
+                        } else {
+                            c"out".as_ptr() as *mut u8
+                        },
+                        if info & (ED_ISO as u32) != 0 {
+                            c"iso".as_ptr() as *mut u8
+                        } else {
+                            c"int".as_ptr() as *mut u8
+                        },
+                        qlen,
+                        0x03ff & info >> 16i32,
+                        info,
+                        if info & (ED_SKIP as u32) != 0 {
+                            c" K".as_ptr() as *mut u8
+                        } else {
+                            c"".as_ptr() as *mut u8
+                        },
+                        if (*ed).hwHeadP
+                            & cpu_to_hc32(ohci as *const ohci_hcd, ED_H as u32) != 0 {
+                            c" H".as_ptr() as *mut u8
+                        } else {
+                            c"".as_ptr() as *mut u8
+                        },
+                    ) as u32
+                };
+                size = size.wrapping_sub(temp);
+                next = next.wrapping_offset(temp as isize);
+                if seen_count < (DBG_SCHED_LIMIT as u32) {
+                    let __v9: u32 = seen_count;
+                    seen_count = __v9.wrapping_add(1);
+                    unsafe {
+                        *seen.wrapping_offset(__v9 as isize) = ed;
+                    }
+                }
+                ed = unsafe { (*ed).ed_next };
+            } else {
+                // we've seen it and what's after
+                temp = 0;
+                ed = core::ptr::null_mut::<ed>();
+            }
+            if ::slate_support::opaque_is_null(ed) {
+                break;
+            }
+        }
+        temp = unsafe {
+            scnprintf(next, size as u64, c"\n".as_ptr() as *const u8) as u32
+        };
+        size = size.wrapping_sub(temp);
+        next = next.wrapping_offset(temp as isize);
+    }
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
+    unsafe { kfree(seen as *const ()) };
+    PAGE_SIZE!().wrapping_sub(size as u64) as i64
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.fill_registers_buffer")]
 extern "C" fn fill_registers_buffer(buf: *mut debug_buffer) -> i64 {
-let mut s_len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u32 = core::ptr::addr_of_mut!(s_len) as *mut u32;
-let mut s_len: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut u32 = core::ptr::addr_of_mut!(s_len) as *mut u32;
-let mut rdata: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_37: *mut u32 = core::ptr::addr_of_mut!(rdata) as *mut u32;
-let mut next: core::mem::MaybeUninit<*mut u8> = core::mem::MaybeUninit::uninit();
-let __slate_slot_38: *mut *mut u8 = core::ptr::addr_of_mut!(next) as *mut *mut u8;
-let mut size: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_39: *mut u32 = core::ptr::addr_of_mut!(size) as *mut u32;
-let mut temp: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut u32 = core::ptr::addr_of_mut!(temp) as *mut u32;
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_41: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut regs: core::mem::MaybeUninit<*mut ohci_regs> = core::mem::MaybeUninit::uninit();
-let __slate_slot_42: *mut *mut ohci_regs = core::ptr::addr_of_mut!(regs) as *mut *mut ohci_regs;
-let mut ohci: core::mem::MaybeUninit<*mut ohci_hcd> = core::mem::MaybeUninit::uninit();
-let __slate_slot_43: *mut *mut ohci_hcd = core::ptr::addr_of_mut!(ohci) as *mut *mut ohci_hcd;
-let mut hcd: core::mem::MaybeUninit<*mut usb_hcd> = core::mem::MaybeUninit::uninit();
-let __slate_slot_44: *mut *mut usb_hcd = core::ptr::addr_of_mut!(hcd) as *mut *mut usb_hcd;
-unsafe {
-let __slate_auto_bytes_1 = __slate_slot_44 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_43 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_42 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_4 = __slate_slot_41 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_5 = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_6 = __slate_slot_39 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_7 = __slate_slot_38 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_8 = __slate_slot_37 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-*__slate_slot_43 = (*buf).ohci;
-*__slate_slot_44 = ohci_to_hcd(*__slate_slot_43 as *const ohci_hcd);
-*__slate_slot_42 = (*(*__slate_slot_43)).regs;
-*__slate_slot_38 = (*buf).page;
-*__slate_slot_39 = (_AC!() << 12i32) as u32;
-spin_lock_irqsave!(core::ptr::addr_of_mut!((*(*__slate_slot_43)).lock), *__slate_slot_41);
-// dump driver info, then registers in spec order
-loop {
-let __slate_auto_bytes = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_36 = scnprintf(*core::ptr::addr_of_mut!(*__slate_slot_38), *core::ptr::addr_of_mut!(*__slate_slot_39) as u64, c"bus %s, device %s\n%s\n%s\n".as_ptr() as *const u8, (*(*(*(*__slate_slot_44)).self_.controller).bus).name, dev_name((*(*__slate_slot_44)).self_.controller as *const device), (*(*__slate_slot_44)).product_desc, core::ptr::addr_of!(hcd_name) as *const u8) as u32;
-let __v35: *mut u32 = core::ptr::addr_of_mut!(*__slate_slot_39);
-let __v34: u32 = *__v35;
-*__v35 = __v34.wrapping_sub(*__slate_slot_36);
-let __v32: *mut *mut u8 = core::ptr::addr_of_mut!(*__slate_slot_38);
-let __v31: *mut u8 = *__v32;
-*__v32 = __v31.wrapping_offset(*__slate_slot_36 as isize);
-if true {
-break;
-}
-}
-if HCD_HW_ACCESSIBLE!(*__slate_slot_44) == 0 {
-let __v29: i32 = scnprintf(*__slate_slot_38, *__slate_slot_39 as u64, c"SUSPENDED (no register access)\n".as_ptr() as *const u8);
-let __v28: u32 = *__slate_slot_39;
-*__slate_slot_39 = __v28.wrapping_sub(__v29 as u32);
-} else {
-ohci_dump_status(*__slate_slot_43, core::ptr::addr_of_mut!(*__slate_slot_38), core::ptr::addr_of_mut!(*__slate_slot_39));
-// hcca
-if !unsafe { (*(*__slate_slot_43)).hcca }.is_null() {
-loop {
-let __slate_auto_bytes = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_26 = scnprintf(*core::ptr::addr_of_mut!(*__slate_slot_38), *core::ptr::addr_of_mut!(*__slate_slot_39) as u64, c"hcca frame 0x%04x\n".as_ptr() as *const u8, ohci_frame_no(*__slate_slot_43 as *const ohci_hcd) as i32) as u32;
-let __v25: *mut u32 = core::ptr::addr_of_mut!(*__slate_slot_39);
-let __v24: u32 = *__v25;
-*__v25 = __v24.wrapping_sub(*__slate_slot_26);
-let __v22: *mut *mut u8 = core::ptr::addr_of_mut!(*__slate_slot_38);
-let __v21: *mut u8 = *__v22;
-*__v22 = __v21.wrapping_offset(*__slate_slot_26 as isize);
-if true {
-break;
-}
-}
-}
-// other registers mostly affect frame timings
-*__slate_slot_37 = ohci_readl!(*__slate_slot_43, core::ptr::addr_of_mut!((*(*__slate_slot_42)).fminterval));
-*__slate_slot_40 = scnprintf(*__slate_slot_38, *__slate_slot_39 as u64, c"fmintvl 0x%08x %sFSMPS=0x%04x FI=0x%04x\n".as_ptr() as *const u8, *__slate_slot_37, if *__slate_slot_37 >> 31i32 != 0 { c"FIT ".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, *__slate_slot_37 >> 16i32 & 61439, *__slate_slot_37 & 65535) as u32;
-let __v19: u32 = *__slate_slot_39;
-*__slate_slot_39 = __v19.wrapping_sub(*__slate_slot_40);
-let __v17: *mut u8 = *__slate_slot_38;
-*__slate_slot_38 = __v17.wrapping_offset(*__slate_slot_40 as isize);
-*__slate_slot_37 = ohci_readl!(*__slate_slot_43, core::ptr::addr_of_mut!((*(*__slate_slot_42)).fmremaining));
-*__slate_slot_40 = scnprintf(*__slate_slot_38, *__slate_slot_39 as u64, c"fmremaining 0x%08x %sFR=0x%04x\n".as_ptr() as *const u8, *__slate_slot_37, if *__slate_slot_37 >> 31i32 != 0 { c"FRT ".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, *__slate_slot_37 & 16383) as u32;
-let __v15: u32 = *__slate_slot_39;
-*__slate_slot_39 = __v15.wrapping_sub(*__slate_slot_40);
-let __v13: *mut u8 = *__slate_slot_38;
-*__slate_slot_38 = __v13.wrapping_offset(*__slate_slot_40 as isize);
-*__slate_slot_37 = ohci_readl!(*__slate_slot_43, core::ptr::addr_of_mut!((*(*__slate_slot_42)).periodicstart));
-*__slate_slot_40 = scnprintf(*__slate_slot_38, *__slate_slot_39 as u64, c"periodicstart 0x%04x\n".as_ptr() as *const u8, *__slate_slot_37 & 16383) as u32;
-let __v11: u32 = *__slate_slot_39;
-*__slate_slot_39 = __v11.wrapping_sub(*__slate_slot_40);
-let __v9: *mut u8 = *__slate_slot_38;
-*__slate_slot_38 = __v9.wrapping_offset(*__slate_slot_40 as isize);
-*__slate_slot_37 = ohci_readl!(*__slate_slot_43, core::ptr::addr_of_mut!((*(*__slate_slot_42)).lsthresh));
-*__slate_slot_40 = scnprintf(*__slate_slot_38, *__slate_slot_39 as u64, c"lsthresh 0x%04x\n".as_ptr() as *const u8, *__slate_slot_37 & 16383) as u32;
-let __v7: u32 = *__slate_slot_39;
-*__slate_slot_39 = __v7.wrapping_sub(*__slate_slot_40);
-let __v5: *mut u8 = *__slate_slot_38;
-*__slate_slot_38 = __v5.wrapping_offset(*__slate_slot_40 as isize);
-*__slate_slot_40 = scnprintf(*__slate_slot_38, *__slate_slot_39 as u64, c"hub poll timer %s\n".as_ptr() as *const u8, if HCD_POLL_RH!(ohci_to_hcd(*__slate_slot_43 as *const ohci_hcd)) != 0 { c"ON".as_ptr() as *mut u8 } else { c"off".as_ptr() as *mut u8 }) as u32;
-let __v3: u32 = *__slate_slot_39;
-*__slate_slot_39 = __v3.wrapping_sub(*__slate_slot_40);
-let __v1: *mut u8 = *__slate_slot_38;
-*__slate_slot_38 = __v1.wrapping_offset(*__slate_slot_40 as isize);
-// roothub
-ohci_dump_roothub(*__slate_slot_43, 1i32, core::ptr::addr_of_mut!(*__slate_slot_38), core::ptr::addr_of_mut!(*__slate_slot_39));
-}
-spin_unlock_irqrestore(core::ptr::addr_of_mut!((*(*__slate_slot_43)).lock), *__slate_slot_41);
-return (_AC!() << 12i32).wrapping_sub(*__slate_slot_39 as u64) as i64;
-}
-}
-
-fn alloc_buffer(ohci: *mut ohci_hcd, fill_func: Option<unsafe extern "C" fn(*mut debug_buffer) -> i64>) -> *mut debug_buffer {
-let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut buf: *mut debug_buffer = unsafe { core::mem::zeroed() };
-let mut __v0: *mut debug_buffer;
-let __obj_size: u64 = size_mul(core::mem::size_of::<debug_buffer>() as u64, 1u64);
-let mut __v1: *mut ();
-let mut __v2: *mut ();
-let mut _res: *mut () = unsafe { core::mem::zeroed() };
-if mem_alloc_profiling_enabled() {
-core::ptr::null_mut::<alloc_tag>();
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_3 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_3)
-} });
-alloc_tag_restore!();
-} else {
-_res = _kzalloc_noprof(__obj_size, 3264u32, unsafe { *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-} });
-}
-__v2 = _res;
-__v1 = __v2;
-__v0 = __v1 as *mut debug_buffer;
-buf = __v0;
-if !buf.is_null() {
-unsafe {
-(*buf).ohci = ohci;
-}
-unsafe {
-(*buf).fill_func = fill_func;
-}
-loop {
-__mutex_init(unsafe { core::ptr::addr_of_mut!((*buf).mutex) }, c"&buf->mutex".as_ptr() as *const u8, unsafe { core::ptr::addr_of_mut!(__key) });
-if true {
-break;
-}
-}
-}
-buf
+    let mut hcd: *mut usb_hcd = core::ptr::null_mut();
+    let mut ohci: *mut ohci_hcd = core::ptr::null_mut();
+    let mut regs: *mut ohci_regs = core::ptr::null_mut();
+    let mut flags: u64 = 0;
+    let mut temp: u32 = 0;
+    let mut size: u32 = 0;
+    let mut next: *mut u8 = core::ptr::null_mut();
+    let mut rdata: u32 = 0;
+    ohci = unsafe { (*buf).ohci };
+    hcd = ohci_to_hcd(ohci as *const ohci_hcd);
+    regs = unsafe { (*ohci).regs };
+    next = unsafe { (*buf).page };
+    size = PAGE_SIZE!() as u32;
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+    }
+    // dump driver info, then registers in spec order
+    unsafe {
+        ohci_dbg_nosw!(
+            core::ptr::addr_of_mut!(next),
+            core::ptr::addr_of_mut!(size),
+            c"bus %s, device %s\n%s\n%s\n".as_ptr() as *mut u8,
+            (*(*(*hcd).self_.controller).bus).name,
+            dev_name((*hcd).self_.controller as *const device),
+            (*hcd).product_desc,
+            core::ptr::addr_of!(hcd_name) as *const u8
+        );
+    }
+    if HCD_HW_ACCESSIBLE!(hcd) == 0 {
+        let __v1: i32 = unsafe {
+            scnprintf(
+                next,
+                size as u64,
+                c"SUSPENDED (no register access)\n".as_ptr() as *const u8,
+            )
+        };
+        size = size.wrapping_sub(__v1 as u32);
+    } else {
+        ohci_dump_status(ohci, Some(&mut next), Some(&mut size));
+        // hcca
+        if !::slate_support::opaque_is_null(unsafe { (*ohci).hcca }) {
+            ohci_dbg_nosw!(
+                core::ptr::addr_of_mut!(next),
+                core::ptr::addr_of_mut!(size),
+                c"hcca frame 0x%04x\n".as_ptr() as *mut u8,
+                ohci_frame_no(ohci as *const ohci_hcd) as i32
+            );
+        }
+        // other registers mostly affect frame timings
+        rdata = unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).fminterval))
+        };
+        temp = unsafe {
+            scnprintf(
+                next,
+                size as u64,
+                c"fmintvl 0x%08x %sFSMPS=0x%04x FI=0x%04x\n".as_ptr() as *const u8,
+                rdata,
+                if rdata >> 31i32 != 0 {
+                    c"FIT ".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                rdata >> 16i32 & 0xefff,
+                rdata & 0xffff,
+            ) as u32
+        };
+        size = size.wrapping_sub(temp);
+        next = next.wrapping_offset(temp as isize);
+        rdata = unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).fmremaining))
+        };
+        temp = unsafe {
+            scnprintf(
+                next,
+                size as u64,
+                c"fmremaining 0x%08x %sFR=0x%04x\n".as_ptr() as *const u8,
+                rdata,
+                if rdata >> 31i32 != 0 {
+                    c"FRT ".as_ptr() as *mut u8
+                } else {
+                    c"".as_ptr() as *mut u8
+                },
+                rdata & 0x3fff,
+            ) as u32
+        };
+        size = size.wrapping_sub(temp);
+        next = next.wrapping_offset(temp as isize);
+        rdata = unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).periodicstart))
+        };
+        temp = unsafe {
+            scnprintf(
+                next,
+                size as u64,
+                c"periodicstart 0x%04x\n".as_ptr() as *const u8,
+                rdata & 0x3fff,
+            ) as u32
+        };
+        size = size.wrapping_sub(temp);
+        next = next.wrapping_offset(temp as isize);
+        rdata = unsafe { ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).lsthresh)) };
+        temp = unsafe {
+            scnprintf(
+                next,
+                size as u64,
+                c"lsthresh 0x%04x\n".as_ptr() as *const u8,
+                rdata & 0x3fff,
+            ) as u32
+        };
+        size = size.wrapping_sub(temp);
+        next = next.wrapping_offset(temp as isize);
+        temp = unsafe {
+            scnprintf(
+                next,
+                size as u64,
+                c"hub poll timer %s\n".as_ptr() as *const u8,
+                if HCD_POLL_RH!(ohci_to_hcd(ohci as *const ohci_hcd)) != 0 {
+                    c"ON".as_ptr() as *mut u8
+                } else {
+                    c"off".as_ptr() as *mut u8
+                },
+            ) as u32
+        };
+        size = size.wrapping_sub(temp);
+        next = next.wrapping_offset(temp as isize);
+        // roothub
+        ohci_dump_roothub(ohci, 1i32, Some(&mut next), Some(&mut size));
+    }
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
+    PAGE_SIZE!().wrapping_sub(size as u64) as i64
 }
 
-static mut __key: lock_class_key = unsafe { core::mem::zeroed() };
+fn alloc_buffer(
+    ohci: *mut ohci_hcd,
+    fill_func: Option<unsafe extern "C" fn(*mut debug_buffer) -> i64>,
+) -> *mut debug_buffer {
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut buf: *mut debug_buffer = core::ptr::null_mut();
+    let mut __v0: *mut debug_buffer;
+    let __obj_size: u64 = size_mul(core::mem::size_of::<debug_buffer>() as u64, 1u64);
+    let mut __v1: *mut ();
+    let mut __v2: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_3)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+    }
+    __v2 = _res;
+    __v1 = __v2;
+    __v0 = __v1 as *mut debug_buffer;
+    buf = __v0;
+    if !::slate_support::opaque_is_null(buf) {
+        unsafe {
+            (*buf).ohci = ohci;
+            (*buf).fill_func = fill_func;
+        }
+        __mutex_init(
+            unsafe { core::ptr::addr_of_mut!((*buf).mutex) },
+            c"&buf->mutex".as_ptr() as *const u8,
+            core::ptr::addr_of_mut!(__key),
+        );
+    }
+    buf
+}
+
+static mut __key: lock_class_key = lock_class_key::ZERO;
 
 fn fill_buffer(buf: *mut debug_buffer) -> i32 {
-let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 4usize);
-if unsafe { (*buf).page }.is_null() {
-let __slate_auto_bytes_1 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_0 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_1 = _kzalloc_noprof(4096u64, 3264u32, *{
-__slate_compound_5 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_5)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_1 = _kzalloc_noprof(4096u64, 3264u32, *{
-__slate_compound_7 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_7)
-});
-}
-(*buf).page = *__slate_slot_1 as *mut u8;
-}
-if unsafe { (*buf).page }.is_null() {
-*__slate_slot_4 = 12i32.wrapping_neg();
-} else {
-*__slate_slot_4 = unsafe { (*buf).fill_func }.unwrap()(buf) as i32;
-if *__slate_slot_4 >= 0 {
-(*buf).count = *__slate_slot_4 as u64;
-*__slate_slot_4 = 0;
-}
-}
-return *__slate_slot_4;
-}
+    let mut __slate_compound_2: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_3: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut ret: i32 = 0;
+    if ::slate_support::opaque_is_null(unsafe { (*buf).page }) {
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            _res = _kzalloc_noprof(
+                1u64 << 12i32,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_2 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_2)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            _res = _kzalloc_noprof(
+                1u64 << 12i32,
+                ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                    | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                    | ((1u64 << (___GFP_FS_BIT as i32)) as u32),
+                unsafe {
+                    *{
+                        __slate_compound_3 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_3)
+                    }
+                },
+            );
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        unsafe {
+            (*buf).page = __v0 as *mut u8;
+        }
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*buf).page }) {
+        ret = ENOMEM.wrapping_neg();
+    } else {
+        ret = unsafe { (*buf).fill_func.unwrap()(buf) as i32 };
+        if ret >= 0 {
+            unsafe {
+                (*buf).count = ret as u64;
+            }
+            ret = 0;
+        }
+    }
+    ret
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.debug_output")]
-extern "C" fn debug_output(file: *mut file, user_buf: *mut u8, len: u64, offset: *mut i64) -> i64 {
-let mut ret: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut i32 = core::ptr::addr_of_mut!(ret) as *mut i32;
-let mut buf: *mut debug_buffer = unsafe { core::mem::zeroed() };
-unsafe {
-'__join_0: {
-buf = (*file).private_data as *mut debug_buffer;
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-mutex_lock(core::ptr::addr_of_mut!((*buf).mutex));
-if (*buf).count == 0 {
-*__slate_slot_0 = fill_buffer(buf);
-if *__slate_slot_0 != 0 {
-mutex_unlock(core::ptr::addr_of_mut!((*buf).mutex));
-break '__join_0;
-}
-}
-mutex_unlock(core::ptr::addr_of_mut!((*buf).mutex));
-*__slate_slot_0 = simple_read_from_buffer(user_buf as *mut (), len, offset, (*buf).page as *const (), (*buf).count) as i32;
-}
-return *__slate_slot_0 as i64;
-}
+extern "C" fn debug_output(
+    file: *mut file,
+    user_buf: *mut u8,
+    len: u64,
+    offset: *mut i64,
+) -> i64 {
+    let buf: *mut debug_buffer = unsafe { (*file).private_data as *mut debug_buffer };
+    let mut ret: i32 = 0;
+    unsafe { mutex_lock(core::ptr::addr_of_mut!((*buf).mutex)) };
+    '__slate_break_0: {
+        if (unsafe { (*buf).count }) == 0 {
+            ret = fill_buffer(buf);
+            if ret != 0 {
+                unsafe { mutex_unlock(core::ptr::addr_of_mut!((*buf).mutex)) };
+                break '__slate_break_0;
+            }
+        }
+        unsafe { mutex_unlock(core::ptr::addr_of_mut!((*buf).mutex)) };
+        ret = unsafe {
+            simple_read_from_buffer(
+                user_buf as *mut (),
+                len,
+                offset,
+                (*buf).page as *const (),
+                (*buf).count,
+            ) as i32
+        };
+    }
+    ret as i64
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.debug_close")]
 extern "C" fn debug_close(inode: *mut inode, file: *mut file) -> i32 {
-let buf: *mut debug_buffer = (unsafe { (*file).private_data }) as *mut debug_buffer;
-unsafe { kfree((*buf).page as *const ()) };
-unsafe { kfree(buf as *const ()) };
-0
+    let buf: *mut debug_buffer = unsafe { (*file).private_data as *mut debug_buffer };
+    unsafe { kfree((*buf).page as *const ()) };
+    unsafe { kfree(buf as *const ()) };
+    0
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.debug_async_open")]
 extern "C" fn debug_async_open(inode: *mut inode, file: *mut file) -> i32 {
-unsafe {
-(*file).private_data = alloc_buffer((*inode).i_private as *mut ohci_hcd, Some(fill_async_buffer)) as *mut ();
-}
-if !unsafe { (*file).private_data }.is_null() { 0 } else { 12i32.wrapping_neg() }
+    unsafe {
+        (*file).private_data = alloc_buffer(
+            (*inode).i_private as *mut ohci_hcd,
+            Some(fill_async_buffer),
+        ) as *mut ();
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*file).private_data }) {
+        0
+    } else {
+        ENOMEM.wrapping_neg()
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.debug_periodic_open")]
 extern "C" fn debug_periodic_open(inode: *mut inode, file: *mut file) -> i32 {
-unsafe {
-(*file).private_data = alloc_buffer((*inode).i_private as *mut ohci_hcd, Some(fill_periodic_buffer)) as *mut ();
-}
-if !unsafe { (*file).private_data }.is_null() { 0 } else { 12i32.wrapping_neg() }
+    unsafe {
+        (*file).private_data = alloc_buffer(
+            (*inode).i_private as *mut ohci_hcd,
+            Some(fill_periodic_buffer),
+        ) as *mut ();
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*file).private_data }) {
+        0
+    } else {
+        ENOMEM.wrapping_neg()
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.debug_registers_open")]
 extern "C" fn debug_registers_open(inode: *mut inode, file: *mut file) -> i32 {
-unsafe {
-(*file).private_data = alloc_buffer((*inode).i_private as *mut ohci_hcd, Some(fill_registers_buffer)) as *mut ();
-}
-if !unsafe { (*file).private_data }.is_null() { 0 } else { 12i32.wrapping_neg() }
+    unsafe {
+        (*file).private_data = alloc_buffer(
+            (*inode).i_private as *mut ohci_hcd,
+            Some(fill_registers_buffer),
+        ) as *mut ();
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*file).private_data }) {
+        0
+    } else {
+        ENOMEM.wrapping_neg()
+    }
 }
 
 fn create_debug_files(ohci: *mut ohci_hcd) {
-let bus: *mut usb_bus = unsafe { core::ptr::addr_of_mut!((*ohci_to_hcd(ohci as *const ohci_hcd)).self_) };
-let root: *mut dentry = unsafe { debugfs_create_dir((*bus).bus_name, ohci_debug_root) };
-unsafe {
-(*ohci).debug_dir = root;
-}
-debugfs_create_file!(c"async".as_ptr() as *mut u8, 292i32, root, ohci, unsafe { core::ptr::addr_of!(debug_async_fops.0) });
-debugfs_create_file!(c"periodic".as_ptr() as *mut u8, 292i32, root, ohci, unsafe { core::ptr::addr_of!(debug_periodic_fops.0) });
-debugfs_create_file!(c"registers".as_ptr() as *mut u8, 292i32, root, ohci, unsafe { core::ptr::addr_of!(debug_registers_fops.0) });
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"created debug files\n".as_ptr() as *const u8) };
-}
+    let bus: *mut usb_bus = unsafe {
+        core::ptr::addr_of_mut!((*ohci_to_hcd(ohci as *const ohci_hcd)).self_)
+    };
+    let mut root: *mut dentry = core::ptr::null_mut();
+    root = unsafe { debugfs_create_dir((*bus).bus_name, ohci_debug_root) };
+    unsafe {
+        (*ohci).debug_dir = root;
+    }
+    debugfs_create_file!(
+        c"async".as_ptr() as *mut u8,
+        S_IRUGO,
+        root,
+        ohci,
+        core::ptr::addr_of!(debug_async_fops.0)
+    );
+    debugfs_create_file!(
+        c"periodic".as_ptr() as *mut u8,
+        S_IRUGO,
+        root,
+        ohci,
+        core::ptr::addr_of!(debug_periodic_fops.0)
+    );
+    debugfs_create_file!(
+        c"registers".as_ptr() as *mut u8,
+        S_IRUGO,
+        root,
+        ohci,
+        core::ptr::addr_of!(debug_registers_fops.0)
+    );
+    ohci_dbg!(ohci, c"created debug files\n".as_ptr() as *mut u8);
 }
 
 fn remove_debug_files(ohci: *mut ohci_hcd) {
-unsafe { debugfs_remove((*ohci).debug_dir) };
+    unsafe { debugfs_remove((*ohci).debug_dir) };
 }
 
 fn ohci_hcd_init(ohci: *mut ohci_hcd) {
-let mut __slate_compound_0: spinlock = unsafe { core::mem::zeroed() };
-unsafe {
-(*ohci).next_statechange = core::ptr::read_volatile(core::ptr::addr_of!(jiffies));
-}
-'__slate_break_1: loop {
-spinlock_check(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
-unsafe {
-*core::ptr::addr_of_mut!((*ohci).lock) = *{
-__slate_compound_0 = spinlock { __slate_anon_0: {
-let mut __t0: __SlateRecord_spinlock_types_h_18 = core::mem::zeroed();
-__t0.rlock = raw_spinlock { raw_lock: qspinlock { __slate_anon_0: {
-let mut __t1: __SlateRecord_qspinlock_types_h_44 = core::mem::zeroed();
-__t1.val = __SlateRecord_types_h_190 { counter: 0 };
-__t1
-} } };
-__t0
-} };
-core::ptr::addr_of_mut!(__slate_compound_0)
-};
-}
-if true {
-break;
-}
-}
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*ohci).pending) });
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*ohci).eds_in_use) });
+    let mut __slate_compound_0: spinlock = unsafe { core::mem::zeroed() };
+    unsafe {
+        (*ohci).next_statechange = core::ptr::read_volatile(
+            core::ptr::addr_of!(jiffies),
+        );
+    }
+    spinlock_check(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    unsafe {
+        *core::ptr::addr_of_mut!((*ohci).lock) = *{
+            __slate_compound_0 = spinlock {
+                __slate_anon_0: {
+                    let mut __t0: __SlateRecord_spinlock_types_h_18 = core::mem::zeroed();
+                    __t0.rlock = raw_spinlock {
+                        raw_lock: qspinlock {
+                            __slate_anon_0: {
+                                let mut __t1: __SlateRecord_qspinlock_types_h_15 = core::mem::zeroed();
+                                __t1.val = __SlateRecord_types_h_188 {
+                                    counter: 0,
+                                };
+                                __t1
+                            },
+                        },
+                    };
+                    __t0
+                },
+            };
+            core::ptr::addr_of_mut!(__slate_compound_0)
+        };
+    }
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*ohci).pending) });
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*ohci).eds_in_use) });
 }
 
 fn ohci_mem_init(ohci: *mut ohci_hcd) -> i32 {
-// HCs with local memory allocate from localmem_pool so there's
-// no need to create the below dma pools.
-if !unsafe { (*ohci_to_hcd(ohci as *const ohci_hcd)).localmem_pool }.is_null() {
-return 0;
-}
-unsafe {
-(*ohci).td_cache = dma_pool_create(c"ohci_td".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller, core::mem::size_of::<td>() as u64, 32u64, 0u64);
-}
-// byte alignment
-// no page-crossing issues
-if unsafe { (*ohci).td_cache }.is_null() {
-return 12i32.wrapping_neg();
-}
-unsafe {
-(*ohci).ed_cache = dma_pool_create(c"ohci_ed".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller, core::mem::size_of::<ed>() as u64, 16u64, 0u64);
-}
-// byte alignment
-// no page-crossing issues
-if unsafe { (*ohci).ed_cache }.is_null() {
-unsafe { dma_pool_destroy((*ohci).td_cache) };
-return 12i32.wrapping_neg();
-}
-0
+    // HCs with local memory allocate from localmem_pool so there's
+    // no need to create the below dma pools.
+    if !::slate_support::opaque_is_null(
+        unsafe { (*ohci_to_hcd(ohci as *const ohci_hcd)).localmem_pool },
+    ) {
+        return 0;
+    }
+    unsafe {
+        (*ohci).td_cache = dma_pool_create(
+            c"ohci_td".as_ptr() as *const u8,
+            (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller,
+            core::mem::size_of::<td>() as u64,
+            32u64,
+            0u64,
+        );
+    } // byte alignment
+    // no page-crossing issues
+    if ::slate_support::opaque_is_null(unsafe { (*ohci).td_cache }) {
+        return ENOMEM.wrapping_neg();
+    }
+    unsafe {
+        (*ohci).ed_cache = dma_pool_create(
+            c"ohci_ed".as_ptr() as *const u8,
+            (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller,
+            core::mem::size_of::<ed>() as u64,
+            16u64,
+            0u64,
+        );
+    } // byte alignment
+    // no page-crossing issues
+    if ::slate_support::opaque_is_null(unsafe { (*ohci).ed_cache }) {
+        unsafe { dma_pool_destroy((*ohci).td_cache) };
+        return ENOMEM.wrapping_neg();
+    }
+    0
 }
 
 fn ohci_mem_cleanup(ohci: *mut ohci_hcd) {
-unsafe { dma_pool_destroy((*ohci).td_cache) };
-unsafe {
-(*ohci).td_cache = core::ptr::null_mut::<dma_pool>();
-}
-unsafe { dma_pool_destroy((*ohci).ed_cache) };
-unsafe {
-(*ohci).ed_cache = core::ptr::null_mut::<dma_pool>();
-}
+    unsafe { dma_pool_destroy((*ohci).td_cache) };
+    unsafe {
+        (*ohci).td_cache = core::ptr::null_mut::<dma_pool>();
+    }
+    unsafe { dma_pool_destroy((*ohci).ed_cache) };
+    unsafe {
+        (*ohci).ed_cache = core::ptr::null_mut::<dma_pool>();
+    }
 }
 
 fn dma_to_td(hc: *mut ohci_hcd, mut td_dma: u64) -> *mut td {
-let mut td: *mut td = unsafe { core::mem::zeroed() };
-let __v1: u64 = td_dma & 4294967264u64;
-td_dma = __v1;
-td = unsafe { *((*hc).td_hash.as_mut_ptr() as *mut *mut td).wrapping_offset(TD_HASH_FUNC!(td_dma) as isize) };
-while !td.is_null() && (unsafe { (*td).td_dma }) != td_dma {
-td = unsafe { (*td).td_hash };
-}
-td
+    let mut td: *mut td = core::ptr::null_mut();
+    td_dma &= TD_MASK as u64;
+    td = unsafe {
+        *(*hc).td_hash.as_mut_ptr().wrapping_offset(TD_HASH_FUNC!(td_dma) as isize)
+    };
+    while !::slate_support::opaque_is_null(td) && (unsafe { (*td).td_dma }) != td_dma {
+        td = unsafe { (*td).td_hash };
+    }
+    td
 }
 
 fn td_alloc(hc: *mut ohci_hcd, mem_flags: u32) -> *mut td {
-let mut dma: u64 = 0;
-let mut td: *mut td = unsafe { core::mem::zeroed() };
-let hcd: *mut usb_hcd = ohci_to_hcd(hc as *const ohci_hcd);
-if !unsafe { (*hcd).localmem_pool }.is_null() {
-td = (unsafe { gen_pool_dma_zalloc_align((*hcd).localmem_pool, core::mem::size_of::<td>() as u64, core::ptr::addr_of_mut!(dma), 32i32) }) as *mut td;
-} else {
-td = dma_pool_zalloc(unsafe { (*hc).td_cache }, mem_flags, core::ptr::addr_of_mut!(dma)) as *mut td;
-}
-if !td.is_null() {
-// in case hc fetches it, make it look dead
-unsafe {
-(*td).hwNextTD = cpu_to_hc32(hc as *const ohci_hcd, dma as u32);
-}
-unsafe {
-(*td).td_dma = dma;
-}
-// hashed in td_fill
-}
-td
+    let mut dma: u64 = 0;
+    let mut td: *mut td = core::ptr::null_mut();
+    let hcd: *mut usb_hcd = ohci_to_hcd(hc as *const ohci_hcd);
+    if !::slate_support::opaque_is_null(unsafe { (*hcd).localmem_pool }) {
+        td = unsafe {
+            gen_pool_dma_zalloc_align(
+                (*hcd).localmem_pool,
+                core::mem::size_of::<td>() as u64,
+                core::ptr::addr_of_mut!(dma),
+                32i32,
+            ) as *mut td
+        };
+    } else {
+        td = dma_pool_zalloc(
+            unsafe { (*hc).td_cache },
+            mem_flags,
+            core::ptr::addr_of_mut!(dma),
+        ) as *mut td;
+    }
+    if !::slate_support::opaque_is_null(td) {
+        // in case hc fetches it, make it look dead
+        unsafe {
+            (*td).hwNextTD = cpu_to_hc32(hc as *const ohci_hcd, dma as u32);
+            (*td).td_dma = dma;
+        }
+        // hashed in td_fill
+    }
+    td
 }
 
 fn td_free(hc: *mut ohci_hcd, td: *mut td) {
-let mut prev: *mut *mut td = unsafe { (*hc).td_hash.as_mut_ptr() as *mut *mut td }.wrapping_offset(TD_HASH_FUNC!(unsafe { (*td).td_dma }) as isize);
-let hcd: *mut usb_hcd = ohci_to_hcd(hc as *const ohci_hcd);
-while !unsafe { *prev }.is_null() && (unsafe { *prev }) != td {
-prev = unsafe { core::ptr::addr_of_mut!((*(*prev)).td_hash) };
-}
-if !unsafe { *prev }.is_null() {
-unsafe {
-*prev = (*td).td_hash;
-}
-} else {
-if (unsafe { (*td).hwINFO }) & cpu_to_hc32(hc as *const ohci_hcd, 131072u32) != 0 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(hc as *const ohci_hcd)).self_.controller as *const device, c"no hash for td %p\n".as_ptr() as *const u8, td) };
-}
-}
-}
-if !unsafe { (*hcd).localmem_pool }.is_null() {
-gen_pool_free(unsafe { (*hcd).localmem_pool }, td as u64, core::mem::size_of::<td>() as u64);
-} else {
-unsafe { dma_pool_free((*hc).td_cache, td as *mut (), (*td).td_dma) };
-}
+    let mut prev: *mut *mut td = unsafe {
+        (*hc).td_hash.as_mut_ptr().wrapping_offset(TD_HASH_FUNC!((*td).td_dma) as isize)
+    };
+    let hcd: *mut usb_hcd = ohci_to_hcd(hc as *const ohci_hcd);
+    while !::slate_support::opaque_is_null(unsafe { *prev })
+        && (unsafe { *prev }) != td {
+        prev = unsafe { core::ptr::addr_of_mut!((*(*prev)).td_hash) };
+    }
+    if !::slate_support::opaque_is_null(unsafe { *prev }) {
+        unsafe {
+            *prev = (*td).td_hash;
+        }
+    } else {
+        if (unsafe { (*td).hwINFO }) & cpu_to_hc32(hc as *const ohci_hcd, TD_DONE as u32)
+            != 0 {
+            ohci_dbg__2!(hc, c"no hash for td %p\n".as_ptr() as *mut u8, td);
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*hcd).localmem_pool }) {
+        gen_pool_free(
+            unsafe { (*hcd).localmem_pool },
+            td as u64,
+            core::mem::size_of::<td>() as u64,
+        );
+    } else {
+        unsafe { dma_pool_free((*hc).td_cache, td as *mut (), (*td).td_dma) };
+    }
 }
 
 fn ed_alloc(hc: *mut ohci_hcd, mem_flags: u32) -> *mut ed {
-let mut dma: u64 = 0;
-let mut ed: *mut ed = unsafe { core::mem::zeroed() };
-let hcd: *mut usb_hcd = ohci_to_hcd(hc as *const ohci_hcd);
-if !unsafe { (*hcd).localmem_pool }.is_null() {
-ed = (unsafe { gen_pool_dma_zalloc_align((*hcd).localmem_pool, core::mem::size_of::<ed>() as u64, core::ptr::addr_of_mut!(dma), 16i32) }) as *mut ed;
-} else {
-ed = dma_pool_zalloc(unsafe { (*hc).ed_cache }, mem_flags, core::ptr::addr_of_mut!(dma)) as *mut ed;
-}
-if !ed.is_null() {
-INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*ed).td_list) });
-unsafe {
-(*ed).dma = dma;
-}
-}
-ed
+    let mut dma: u64 = 0;
+    let mut ed: *mut ed = core::ptr::null_mut();
+    let hcd: *mut usb_hcd = ohci_to_hcd(hc as *const ohci_hcd);
+    if !::slate_support::opaque_is_null(unsafe { (*hcd).localmem_pool }) {
+        ed = unsafe {
+            gen_pool_dma_zalloc_align(
+                (*hcd).localmem_pool,
+                core::mem::size_of::<ed>() as u64,
+                core::ptr::addr_of_mut!(dma),
+                16i32,
+            ) as *mut ed
+        };
+    } else {
+        ed = dma_pool_zalloc(
+            unsafe { (*hc).ed_cache },
+            mem_flags,
+            core::ptr::addr_of_mut!(dma),
+        ) as *mut ed;
+    }
+    if !::slate_support::opaque_is_null(ed) {
+        INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*ed).td_list) });
+        unsafe {
+            (*ed).dma = dma;
+        }
+    }
+    ed
 }
 
 fn ed_free(hc: *mut ohci_hcd, ed: *mut ed) {
-let hcd: *mut usb_hcd = ohci_to_hcd(hc as *const ohci_hcd);
-if !unsafe { (*hcd).localmem_pool }.is_null() {
-gen_pool_free(unsafe { (*hcd).localmem_pool }, ed as u64, core::mem::size_of::<ed>() as u64);
-} else {
-unsafe { dma_pool_free((*hc).ed_cache, ed as *mut (), (*ed).dma) };
-}
+    let hcd: *mut usb_hcd = ohci_to_hcd(hc as *const ohci_hcd);
+    if !::slate_support::opaque_is_null(unsafe { (*hcd).localmem_pool }) {
+        gen_pool_free(
+            unsafe { (*hcd).localmem_pool },
+            ed as u64,
+            core::mem::size_of::<ed>() as u64,
+        );
+    } else {
+        unsafe { dma_pool_free((*hc).ed_cache, ed as *mut (), (*ed).dma) };
+    }
 }
 
 fn urb_free_priv(hc: *mut ohci_hcd, urb_priv: *mut urb_priv) {
-let last: i32 = ((unsafe { (*urb_priv).length }) as i32).wrapping_sub(1);
-if last >= 0 {
-let mut i: i32 = 0;
-while i <= last {
-let td: *mut td = unsafe { *(core::ptr::addr_of_mut!((*urb_priv).td) as *mut *mut td).wrapping_offset(i as isize) };
-if !td.is_null() {
-td_free(hc, td);
-}
-i = i.wrapping_add(1);
-}
-}
-list_del(unsafe { core::ptr::addr_of_mut!((*urb_priv).pending) });
-unsafe { kfree(urb_priv as *const ()) };
+    let last: i32 = unsafe { ((*urb_priv).length as i32).wrapping_sub(1) };
+    if last >= 0 {
+        let mut i: i32 = 0;
+        let mut td: *mut td = core::ptr::null_mut();
+        i = 0;
+        while i <= last {
+            td = unsafe {
+                *(core::ptr::addr_of_mut!((*urb_priv).td) as *mut *mut td)
+                    .wrapping_offset(i as isize)
+            };
+            if !::slate_support::opaque_is_null(td) {
+                td_free(hc, td);
+            }
+            i = i.wrapping_add(1);
+        }
+    }
+    list_del(unsafe { core::ptr::addr_of_mut!((*urb_priv).pending) });
+    unsafe { kfree(urb_priv as *const ()) };
 }
 
 fn finish_urb(ohci: *mut ohci_hcd, mut urb: *mut urb, mut status: i32) {
-// stop periodic dma if it's not needed
-let mut __v3: bool = unsafe { core::mem::zeroed() };
-let mut urb_priv: core::mem::MaybeUninit<*mut urb_priv> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut *mut urb_priv = core::ptr::addr_of_mut!(urb_priv) as *mut *mut urb_priv;
-let mut ep: *mut usb_host_endpoint = unsafe { core::mem::zeroed() };
-let mut dev: *mut device = unsafe { core::mem::zeroed() };
-unsafe {
-dev = (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller;
-ep = (*urb).ep;
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-// ASSERT (urb->hcpriv != 0);
-loop {
-urb_free_priv(ohci, (*urb).hcpriv as *mut urb_priv);
-(*urb).hcpriv = core::ptr::null_mut::<()>();
-if likely!(status == 115i32.wrapping_neg()) != 0 {
-status = 0;
-}
-let __t0: u32 = usb_pipetype!(unsafe { (*urb).pipe });
-if __t0 == 0 {
-let __v9: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
-let __v8: i32 = (*__v9).self_.bandwidth_isoc_reqs;
-(*__v9).self_.bandwidth_isoc_reqs = __v8.wrapping_sub(1);
-if (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_isoc_reqs == 0 {
-if quirk_amdiso(ohci) != 0 {
-usb_amd_quirk_pll_enable();
-}
-if quirk_amdprefetch(ohci) != 0 {
-sb800_prefetch(dev, 0i32);
-}
-}
-} else {
-if __t0 == 1 {
-let __v6: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
-let __v5: i32 = (*__v6).self_.bandwidth_int_reqs;
-(*__v6).self_.bandwidth_int_reqs = __v5.wrapping_sub(1);
-}
-}
-// urb->complete() can reenter this HCD
-usb_hcd_unlink_urb_from_ep(ohci_to_hcd(ohci as *const ohci_hcd), urb);
-spin_unlock(core::ptr::addr_of_mut!((*ohci).lock));
-usb_hcd_giveback_urb(ohci_to_hcd(ohci as *const ohci_hcd), urb, status);
-spin_lock(core::ptr::addr_of_mut!((*ohci).lock));
-if (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_isoc_reqs == 0 {
-__v3 = (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_int_reqs == 0;
-} else {
-__v3 = false;
-}
-if __v3 {
-let __v0: u32 = (*ohci).hc_control & 4294967283u32;
-(*ohci).hc_control = __v0;
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-}
-// An isochronous URB that is sumitted too late won't have any TDs
-// (marked by the fact that the td_cnt value is larger than the
-// actual number of TDs).  If the next URB on this endpoint is like
-// that, give it back now.
-if list_empty(core::ptr::addr_of_mut!((*ep).urb_list) as *const list_head) == 0 {
-urb = list_first_entry__30!(core::ptr::addr_of_mut!((*ep).urb_list), urb);
-*__slate_slot_10 = (*urb).hcpriv as *mut urb_priv;
-if ((*(*__slate_slot_10)).td_cnt as i32) > ((*(*__slate_slot_10)).length as i32) {
-status = 0;
-} else {
-break;
-}
-} else {
-break;
-}
-}
-}
+    let dev: *mut device = unsafe {
+        (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller
+    };
+    let ep: *mut usb_host_endpoint = unsafe { (*urb).ep };
+    let mut urb_priv: *mut urb_priv = core::ptr::null_mut();
+    // ASSERT (urb->hcpriv != 0);
+    loop {
+        urb_free_priv(ohci, unsafe { (*urb).hcpriv as *mut urb_priv });
+        unsafe {
+            (*urb).hcpriv = core::ptr::null_mut::<()>();
+        }
+        if likely!(status == EINPROGRESS.wrapping_neg()) != 0 {
+            status = 0;
+        }
+        match unsafe { usb_pipetype!((*urb).pipe) } {
+            0 => {
+                let __v0: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
+                unsafe {
+                    (*__v0).self_.bandwidth_isoc_reqs = (*__v0).self_.bandwidth_isoc_reqs
+                        .wrapping_sub(1);
+                }
+                if (unsafe {
+                    (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_isoc_reqs
+                }) == 0 {
+                    if quirk_amdiso(ohci) != 0 {
+                        unsafe { usb_amd_quirk_pll_enable() };
+                    }
+                    if quirk_amdprefetch(ohci) != 0 {
+                        unsafe { sb800_prefetch(dev, 0i32) };
+                    }
+                }
+            }
+            1 => {
+                let __v2: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
+                unsafe {
+                    (*__v2).self_.bandwidth_int_reqs = (*__v2).self_.bandwidth_int_reqs
+                        .wrapping_sub(1);
+                }
+            }
+            _ => {}
+        }
+        // urb->complete() can reenter this HCD
+        unsafe { usb_hcd_unlink_urb_from_ep(ohci_to_hcd(ohci as *const ohci_hcd), urb) };
+        spin_unlock(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+        unsafe {
+            usb_hcd_giveback_urb(ohci_to_hcd(ohci as *const ohci_hcd), urb, status)
+        };
+        spin_lock(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+        // stop periodic dma if it's not needed
+        if (unsafe { (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_isoc_reqs })
+            == 0
+            && (unsafe {
+                (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_int_reqs
+            }) == 0 {
+            unsafe {
+                (*ohci).hc_control &= !(OHCI_CTRL_PLE | OHCI_CTRL_IE) as u32;
+                ohci_writel__2!(
+                    ohci,
+                    (*ohci).hc_control,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                );
+            }
+        }
+        // An isochronous URB that is sumitted too late won't have any TDs
+        // (marked by the fact that the td_cnt value is larger than the
+        // actual number of TDs).  If the next URB on this endpoint is like
+        // that, give it back now.
+        if list_empty(
+            unsafe { core::ptr::addr_of_mut!((*ep).urb_list) as *const list_head },
+        ) == 0 {
+            urb = unsafe {
+                list_first_entry__26!(core::ptr::addr_of_mut!((*ep).urb_list), urb)
+            };
+            urb_priv = unsafe { (*urb).hcpriv as *mut urb_priv };
+            if unsafe { ((*urb_priv).td_cnt as i32) > ((*urb_priv).length as i32) } {
+                status = 0;
+                continue;
+            }
+        }
+        break;
+    }
 }
 
 fn balance(ohci: *mut ohci_hcd, mut interval: i32, load: i32) -> i32 {
-let mut branch: i32 = 28i32.wrapping_neg();
-// iso periods can be huge; iso tds specify frame numbers
-if interval > 32 {
-interval = 32;
-}
-// search for the least loaded schedule branch of that period
-// that has enough bandwidth left unreserved.
-for i in 0..interval {
-if branch < 0 || (unsafe { *((*ohci).load.as_mut_ptr() as *mut i32).wrapping_offset(branch as isize) }) > unsafe { *((*ohci).load.as_mut_ptr() as *mut i32).wrapping_offset(i as isize) } {
-let mut j: i32 = 0;
-// usb 1.1 says 90% of one frame
-j = i;
-while j < 32 {
-if unsafe { *((*ohci).load.as_mut_ptr() as *mut i32).wrapping_offset(j as isize) }.wrapping_add(load) > 900 {
-break;
-}
-j = j.wrapping_add(interval);
-}
-if j >= 32 {
-branch = i;
-}
-}
-}
-branch
+    let mut branch: i32 = ENOSPC.wrapping_neg();
+    // iso periods can be huge; iso tds specify frame numbers
+    if interval > NUM_INTS {
+        interval = NUM_INTS;
+    }
+    // search for the least loaded schedule branch of that period
+    // that has enough bandwidth left unreserved.
+    for i in 0..interval {
+        if branch < 0
+            || unsafe {
+                *(*ohci).load.as_mut_ptr().wrapping_offset(branch as isize)
+                    > *(*ohci).load.as_mut_ptr().wrapping_offset(i as isize)
+            } {
+            let mut j: i32 = 0;
+            // usb 1.1 says 90% of one frame
+            j = i;
+            while j < NUM_INTS {
+                if (unsafe {
+                    (*(*ohci).load.as_mut_ptr().wrapping_offset(j as isize))
+                        .wrapping_add(load)
+                }) > 900 {
+                    break;
+                }
+                j = j.wrapping_add(interval);
+            }
+            if j < NUM_INTS {
+                continue;
+            }
+            branch = i;
+        }
+    }
+    branch
 }
 
 fn periodic_link(ohci: *mut ohci_hcd, ed: *mut ed) {
-let mut i: u32 = 0;
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"link %sed %p branch %d [%dus.], interval %d\n".as_ptr() as *const u8, if (*ed).hwINFO & cpu_to_hc32(ohci as *const ohci_hcd, 32768u32) != 0 { c"iso ".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, ed, (*ed).branch as i32, (*ed).load as i32, (*ed).interval as i32) };
-}
-i = (unsafe { (*ed).branch }) as u32;
-while i < 32 {
-let mut prev: *mut *mut ed = unsafe { (*ohci).periodic.as_mut_ptr() as *mut *mut ed }.wrapping_offset(i as isize);
-let mut prev_p: *mut u32 = unsafe { (*(*ohci).hcca).int_table.as_mut_ptr() as *mut u32 }.wrapping_offset(i as isize);
-let mut here: *mut ed = unsafe { *prev };
-// sorting each branch by period (slow before fast)
-// lets us share the faster parts of the tree.
-// (plus maybe: put interrupt eds before iso)
-while !here.is_null() && ed != here {
-if ((unsafe { (*ed).interval }) as i32) > ((unsafe { (*here).interval }) as i32) {
-break;
-}
-prev = unsafe { core::ptr::addr_of_mut!((*here).ed_next) };
-prev_p = unsafe { core::ptr::addr_of_mut!((*here).hwNextED) };
-here = unsafe { *prev };
-}
-if ed != here {
-unsafe {
-(*ed).ed_next = here;
-}
-if !here.is_null() {
-unsafe {
-(*ed).hwNextED = *prev_p;
-}
-}
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-*prev = ed;
-}
-unsafe {
-*prev_p = cpu_to_hc32(ohci as *const ohci_hcd, (*ed).dma as u32);
-}
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-let __v5: *mut i32 = unsafe { (*ohci).load.as_mut_ptr() as *mut i32 }.wrapping_offset(i as isize);
-let __v6: i32 = unsafe { *__v5 };
-unsafe {
-*__v5 = __v6.wrapping_add((*ed).load as i32);
-}
-i = i.wrapping_add(((unsafe { (*ed).interval }) as i32) as u32);
-}
-let __v11: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
-let __v12: i32 = unsafe { (*__v11).self_.bandwidth_allocated };
-unsafe {
-(*__v11).self_.bandwidth_allocated = __v12.wrapping_add(((*ed).load as i32) / ((*ed).interval as i32));
-}
+    let mut i: u32 = 0;
+    unsafe {
+        ohci_dbg__5!(
+            ohci,
+            c"link %sed %p branch %d [%dus.], interval %d\n".as_ptr() as *mut u8,
+            if (*ed).hwINFO & cpu_to_hc32(ohci as *const ohci_hcd, ED_ISO as u32) != 0 {
+                c"iso ".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            ed,
+            (*ed).branch as i32,
+            (*ed).load as i32,
+            (*ed).interval as i32
+        );
+    }
+    i = unsafe { (*ed).branch as u32 };
+    while i < (NUM_INTS as u32) {
+        let mut prev: *mut *mut ed = unsafe {
+            (*ohci).periodic.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        let mut prev_p: *mut u32 = unsafe {
+            (*(*ohci).hcca).int_table.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        let mut here: *mut ed = unsafe { *prev };
+        // sorting each branch by period (slow before fast)
+        // lets us share the faster parts of the tree.
+        // (plus maybe: put interrupt eds before iso)
+        while !::slate_support::opaque_is_null(here) && ed != here {
+            if unsafe { ((*ed).interval as i32) > ((*here).interval as i32) } {
+                break;
+            }
+            prev = unsafe { core::ptr::addr_of_mut!((*here).ed_next) };
+            prev_p = unsafe { core::ptr::addr_of_mut!((*here).hwNextED) };
+            here = unsafe { *prev };
+        }
+        if ed != here {
+            unsafe {
+                (*ed).ed_next = here;
+            }
+            if !::slate_support::opaque_is_null(here) {
+                unsafe {
+                    (*ed).hwNextED = *prev_p;
+                }
+            }
+            kcsan_wmb!();
+            unsafe {
+                core::arch::asm!("sfence", options(nostack, att_syntax));
+                *prev = ed;
+                *prev_p = cpu_to_hc32(ohci as *const ohci_hcd, (*ed).dma as u32);
+            }
+            kcsan_wmb!();
+            unsafe {
+                core::arch::asm!("sfence", options(nostack, att_syntax));
+            }
+        }
+        unsafe {
+            *(*ohci).load.as_mut_ptr().wrapping_offset(i as isize) = (*(*ohci).load
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize))
+                .wrapping_add((*ed).load as i32);
+        }
+        i = i.wrapping_add(unsafe { (*ed).interval as u32 });
+    }
+    let __v2: i32 = unsafe { ((*ed).load as i32) / ((*ed).interval as i32) };
+    let __v3: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
+    unsafe {
+        (*__v3).self_.bandwidth_allocated = (*__v3).self_.bandwidth_allocated
+            .wrapping_add(__v2);
+    }
 }
 
 fn ed_schedule(ohci: *mut ohci_hcd, ed: *mut ed) -> i32 {
-let mut branch: i32 = 0;
-unsafe {
-(*ed).ed_prev = core::ptr::null_mut::<ed>();
-}
-unsafe {
-(*ed).ed_next = core::ptr::null_mut::<ed>();
-}
-unsafe {
-(*ed).hwNextED = 0;
-}
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-// we care about rm_list when setting CLE/BLE in case the HC was at
-// work on some TD when CLE/BLE was turned off, and isn't quiesced
-// yet.  finish_unlinks() restarts as needed, some upcoming INTR_SF.
-//
-// control and bulk EDs are doubly linked (ed_next, ed_prev), but
-// periodic ones are singly linked (ed_next). that's because the
-// periodic schedule encodes a tree like figure 3-5 in the ohci
-// spec:  each qh can have several "previous" nodes, and the tree
-// doesn't have unused/idle descriptors.
-'__slate_break_12: {
-match (unsafe { (*ed).r#type }) as i32 {
-2 => {
-if unsafe { (*ohci).ed_controltail }.is_null() {
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((unsafe { (*ohci).hc_control }) & 16u32 != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("641: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 641b - ., 3; .popsection\n# {0}", const 641 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_ed_schedule_3, sym __slate_asm_string_ed_schedule_4, const 205 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("642: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 642b - ., 4; .popsection\n# {0}", const 642 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-ohci_writel!(ohci, unsafe { (*ed).dma }, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlhead) });
-} else {
-unsafe {
-(*(*ohci).ed_controltail).ed_next = ed;
-}
-unsafe {
-(*(*ohci).ed_controltail).hwNextED = cpu_to_hc32(ohci as *const ohci_hcd, (*ed).dma as u32);
-}
-}
-unsafe {
-(*ed).ed_prev = (*ohci).ed_controltail;
-}
-if unsafe { (*ohci).ed_controltail }.is_null() && unsafe { (*ohci).ed_rm_list }.is_null() {
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-(*ohci).hc_control = (*ohci).hc_control | 16u32;
-}
-ohci_writel!(ohci, 0i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlcurrent) });
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).control) });
-}
-unsafe {
-(*ohci).ed_controltail = ed;
-}
-}
-3 => {
-if unsafe { (*ohci).ed_bulktail }.is_null() {
-let mut __v13: i64;
-let __ret_warn_on: i32 = ((unsafe { (*ohci).hc_control }) & 32u32 != 0) as i32;
-if unlikely__2!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("643: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 643b - ., 3; .popsection\n# {0}", const 643 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_ed_schedule_14, sym __slate_asm_string_ed_schedule_15, const 226 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("644: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 644b - ., 4; .popsection\n# {0}", const 644 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v13 = (__ret_warn_on != 0) as i64;
-ohci_writel!(ohci, unsafe { (*ed).dma }, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkhead) });
-} else {
-unsafe {
-(*(*ohci).ed_bulktail).ed_next = ed;
-}
-unsafe {
-(*(*ohci).ed_bulktail).hwNextED = cpu_to_hc32(ohci as *const ohci_hcd, (*ed).dma as u32);
-}
-}
-unsafe {
-(*ed).ed_prev = (*ohci).ed_bulktail;
-}
-if unsafe { (*ohci).ed_bulktail }.is_null() && unsafe { (*ohci).ed_rm_list }.is_null() {
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-(*ohci).hc_control = (*ohci).hc_control | 32u32;
-}
-ohci_writel!(ohci, 0i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkcurrent) });
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).control) });
-}
-unsafe {
-(*ohci).ed_bulktail = ed;
-}
-break '__slate_break_12;
-// case PIPE_INTERRUPT:
-//
-// case PIPE_ISOCHRONOUS:
-}
-_ => {
-branch = balance(ohci, (unsafe { (*ed).interval }) as i32, (unsafe { (*ed).load }) as i32);
-if branch < 0 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"ERR %d, interval %d msecs, load %d\n".as_ptr() as *const u8, branch, (*ed).interval as i32, (*ed).load as i32) };
-}
-// FIXME if there are TDs queued, fail them!
-return branch;
-}
-unsafe {
-(*ed).branch = branch as u8;
-}
-periodic_link(ohci, ed);
-}
-}
-}
-// the HC may not see the schedule updates yet, but if it does
-// then they'll be properly ordered.
-unsafe {
-(*ed).state = 2;
-}
-0
+    let mut branch: i32 = 0;
+    unsafe {
+        (*ed).ed_prev = core::ptr::null_mut::<ed>();
+        (*ed).ed_next = core::ptr::null_mut::<ed>();
+        (*ed).hwNextED = 0;
+    }
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("sfence", options(nostack, att_syntax));
+    }
+    // we care about rm_list when setting CLE/BLE in case the HC was at
+    // work on some TD when CLE/BLE was turned off, and isn't quiesced
+    // yet.  finish_unlinks() restarts as needed, some upcoming INTR_SF.
+    //
+    // control and bulk EDs are doubly linked (ed_next, ed_prev), but
+    // periodic ones are singly linked (ed_next). that's because the
+    // periodic schedule encodes a tree like figure 3-5 in the ohci
+    // spec:  each qh can have several "previous" nodes, and the tree
+    // doesn't have unused/idle descriptors.
+    '__slate_break_2: {
+        match unsafe { (*ed).r#type as i32 } {
+            2 => {
+                if ::slate_support::opaque_is_null(unsafe { (*ohci).ed_controltail }) {
+                    let __ret_warn_on: i32 = ((unsafe { (*ohci).hc_control })
+                        & (OHCI_CTRL_CLE as u32) != 0) as i32;
+                    if unlikely__2!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "641: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 641b - ., 3; .popsection\n# {0}",
+                                const 641i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_ed_schedule_0,
+                                sym __slate_asm_string_ed_schedule_1,
+                                const 205i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "642: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 642b - ., 4; .popsection\n# {0}",
+                                const 642i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                    unsafe {
+                        ohci_writel!(
+                            ohci,
+                            (*ed).dma,
+                            core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlhead)
+                        );
+                    }
+                } else {
+                    unsafe {
+                        (*(*ohci).ed_controltail).ed_next = ed;
+                        (*(*ohci).ed_controltail).hwNextED = cpu_to_hc32(
+                            ohci as *const ohci_hcd,
+                            (*ed).dma as u32,
+                        );
+                    }
+                }
+                unsafe {
+                    (*ed).ed_prev = (*ohci).ed_controltail;
+                }
+                if ::slate_support::opaque_is_null(unsafe { (*ohci).ed_controltail })
+                    && ::slate_support::opaque_is_null(unsafe { (*ohci).ed_rm_list }) {
+                    kcsan_wmb!();
+                    unsafe {
+                        core::arch::asm!("sfence", options(nostack, att_syntax));
+                        (*ohci).hc_control |= OHCI_CTRL_CLE as u32;
+                        ohci_writel!(
+                            ohci,
+                            0i32,
+                            core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlcurrent)
+                        );
+                        ohci_writel__2!(
+                            ohci,
+                            (*ohci).hc_control,
+                            core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                        );
+                    }
+                }
+                unsafe {
+                    (*ohci).ed_controltail = ed;
+                }
+            }
+            3 => {
+                if ::slate_support::opaque_is_null(unsafe { (*ohci).ed_bulktail }) {
+                    let __ret_warn_on: i32 = ((unsafe { (*ohci).hc_control })
+                        & (OHCI_CTRL_BLE as u32) != 0) as i32;
+                    if unlikely__2!(__ret_warn_on) != 0 {
+                        let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                        unsafe {
+                            core::arch::asm!(
+                                "643: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 643b - ., 3; .popsection\n# {0}",
+                                const 643i32,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                                sym __slate_asm_string_ed_schedule_3,
+                                sym __slate_asm_string_ed_schedule_4,
+                                const 226i32,
+                                const 2305i32,
+                                const 16u64,
+                                options(nostack, att_syntax),
+                            );
+                            core::arch::asm!(
+                                "644: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 644b - ., 4; .popsection\n# {0}",
+                                const 644i32,
+                                options(nostack, att_syntax),
+                            );
+                        }
+                    }
+                    (__ret_warn_on != 0) as i64;
+                    unsafe {
+                        ohci_writel!(
+                            ohci,
+                            (*ed).dma,
+                            core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkhead)
+                        );
+                    }
+                } else {
+                    unsafe {
+                        (*(*ohci).ed_bulktail).ed_next = ed;
+                        (*(*ohci).ed_bulktail).hwNextED = cpu_to_hc32(
+                            ohci as *const ohci_hcd,
+                            (*ed).dma as u32,
+                        );
+                    }
+                }
+                unsafe {
+                    (*ed).ed_prev = (*ohci).ed_bulktail;
+                }
+                if ::slate_support::opaque_is_null(unsafe { (*ohci).ed_bulktail })
+                    && ::slate_support::opaque_is_null(unsafe { (*ohci).ed_rm_list }) {
+                    kcsan_wmb!();
+                    unsafe {
+                        core::arch::asm!("sfence", options(nostack, att_syntax));
+                        (*ohci).hc_control |= OHCI_CTRL_BLE as u32;
+                        ohci_writel!(
+                            ohci,
+                            0i32,
+                            core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkcurrent)
+                        );
+                        ohci_writel__2!(
+                            ohci,
+                            (*ohci).hc_control,
+                            core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                        );
+                    }
+                }
+                unsafe {
+                    (*ohci).ed_bulktail = ed;
+                }
+                break '__slate_break_2;
+                // case PIPE_INTERRUPT:
+                //
+                // case PIPE_ISOCHRONOUS:
+            }
+            _ => {
+                branch = unsafe {
+                    balance(ohci, (*ed).interval as i32, (*ed).load as i32)
+                };
+                if branch < 0 {
+                    unsafe {
+                        ohci_dbg__8!(
+                            ohci,
+                            c"ERR %d, interval %d msecs, load %d\n".as_ptr() as *mut u8,
+                            branch,
+                            (*ed).interval as i32,
+                            (*ed).load as i32
+                        );
+                    }
+                    // FIXME if there are TDs queued, fail them!
+                    return branch;
+                }
+                unsafe {
+                    (*ed).branch = branch as u8;
+                }
+                periodic_link(ohci, ed);
+            }
+        }
+    }
+    // the HC may not see the schedule updates yet, but if it does
+    // then they'll be properly ordered.
+    unsafe {
+        (*ed).state = ED_OPER as u8;
+    }
+    0
 }
 
 fn periodic_unlink(ohci: *mut ohci_hcd, ed: *mut ed) {
-let mut i: i32 = (unsafe { (*ed).branch }) as i32;
-while i < 32 {
-let mut temp: *mut ed = unsafe { core::mem::zeroed() };
-let mut prev: *mut *mut ed = unsafe { (*ohci).periodic.as_mut_ptr() as *mut *mut ed }.wrapping_offset(i as isize);
-let mut prev_p: *mut u32 = unsafe { (*(*ohci).hcca).int_table.as_mut_ptr() as *mut u32 }.wrapping_offset(i as isize);
-loop {
-let __v0: bool = if !unsafe { *prev }.is_null() {
-let __v1: *mut ed = unsafe { *prev };
-temp = __v1;
-__v1 != ed
-} else {
-false
-};
-if !__v0 {
-break;
-}
-prev_p = unsafe { core::ptr::addr_of_mut!((*temp).hwNextED) };
-prev = unsafe { core::ptr::addr_of_mut!((*temp).ed_next) };
-}
-if !unsafe { *prev }.is_null() {
-unsafe {
-*prev_p = (*ed).hwNextED;
-}
-unsafe {
-*prev = (*ed).ed_next;
-}
-}
-let __v3: *mut i32 = unsafe { (*ohci).load.as_mut_ptr() as *mut i32 }.wrapping_offset(i as isize);
-let __v4: i32 = unsafe { *__v3 };
-unsafe {
-*__v3 = __v4.wrapping_sub((*ed).load as i32);
-}
-i = i.wrapping_add((unsafe { (*ed).interval }) as i32);
-}
-let __v9: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
-let __v10: i32 = unsafe { (*__v9).self_.bandwidth_allocated };
-unsafe {
-(*__v9).self_.bandwidth_allocated = __v10.wrapping_sub(((*ed).load as i32) / ((*ed).interval as i32));
-}
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"unlink %sed %p branch %d [%dus.], interval %d\n".as_ptr() as *const u8, if (*ed).hwINFO & cpu_to_hc32(ohci as *const ohci_hcd, 32768u32) != 0 { c"iso ".as_ptr() as *mut u8 } else { c"".as_ptr() as *mut u8 }, ed, (*ed).branch as i32, (*ed).load as i32, (*ed).interval as i32) };
-}
+    let mut i: i32 = 0;
+    i = unsafe { (*ed).branch as i32 };
+    while i < NUM_INTS {
+        let mut temp: *mut ed = core::ptr::null_mut();
+        let mut prev: *mut *mut ed = unsafe {
+            (*ohci).periodic.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        let mut prev_p: *mut u32 = unsafe {
+            (*(*ohci).hcca).int_table.as_mut_ptr().wrapping_offset(i as isize)
+        };
+        while !::slate_support::opaque_is_null(unsafe { *prev })
+            && {
+                let __v0: *mut ed = unsafe { *prev };
+                temp = __v0;
+                __v0 != ed
+            } {
+            prev_p = unsafe { core::ptr::addr_of_mut!((*temp).hwNextED) };
+            prev = unsafe { core::ptr::addr_of_mut!((*temp).ed_next) };
+        }
+        if !::slate_support::opaque_is_null(unsafe { *prev }) {
+            unsafe {
+                *prev_p = (*ed).hwNextED;
+                *prev = (*ed).ed_next;
+            }
+        }
+        unsafe {
+            *(*ohci).load.as_mut_ptr().wrapping_offset(i as isize) = (*(*ohci).load
+                    .as_mut_ptr()
+                    .wrapping_offset(i as isize))
+                .wrapping_sub((*ed).load as i32);
+        }
+        i = i.wrapping_add(unsafe { (*ed).interval as i32 });
+    }
+    let __v3: i32 = unsafe { ((*ed).load as i32) / ((*ed).interval as i32) };
+    let __v4: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
+    unsafe {
+        (*__v4).self_.bandwidth_allocated = (*__v4).self_.bandwidth_allocated
+            .wrapping_sub(__v3);
+        ohci_dbg__5!(
+            ohci,
+            c"unlink %sed %p branch %d [%dus.], interval %d\n".as_ptr() as *mut u8,
+            if (*ed).hwINFO & cpu_to_hc32(ohci as *const ohci_hcd, ED_ISO as u32) != 0 {
+                c"iso ".as_ptr() as *mut u8
+            } else {
+                c"".as_ptr() as *mut u8
+            },
+            ed,
+            (*ed).branch as i32,
+            (*ed).load as i32,
+            (*ed).interval as i32
+        );
+    }
 }
 
 fn ed_deschedule(ohci: *mut ohci_hcd, ed: *mut ed) {
-let __v0: u32 = cpu_to_hc32(ohci as *const ohci_hcd, 16384u32);
-unsafe {
-(*ed).hwINFO = (*ed).hwINFO | __v0;
-}
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-(*ed).state = 1;
-}
-// To deschedule something from the control or bulk list, just
-// clear CLE/BLE and wait.  There's no safe way to scrub out list
-// head/current registers until later, and "later" isn't very
-// tightly specified.  Figure 6-5 and Section 6.4.2.2 show how
-// the HC is reading the ED queues (while we modify them).
-//
-// For now, ed_schedule() is "later".  It might be good paranoia
-// to scrub those registers in finish_unlinks(), in case of bugs
-// that make the HC try to use them.
-'__slate_break_9: {
-match (unsafe { (*ed).r#type }) as i32 {
-2 => {
-if unsafe { (*ed).ed_prev }.is_null() {
-if (unsafe { (*ed).hwNextED }) == 0 {
-let __v8: u32 = (unsafe { (*ohci).hc_control }) & 4294967279u32;
-unsafe {
-(*ohci).hc_control = __v8;
-}
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).control) });
-// a ohci_readl() later syncs CLE with the HC
-} else {
-ohci_writel__2!(ohci, hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*ed).hwNextED) }) as *const u32), unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlhead) });
-}
-} else {
-unsafe {
-(*(*ed).ed_prev).ed_next = (*ed).ed_next;
-}
-unsafe {
-(*(*ed).ed_prev).hwNextED = (*ed).hwNextED;
-}
-}
-// remove ED from the HC's list:
-// remove ED from the HCD's list:
-if (unsafe { (*ohci).ed_controltail }) == ed {
-unsafe {
-(*ohci).ed_controltail = (*ed).ed_prev;
-}
-if !unsafe { (*ohci).ed_controltail }.is_null() {
-unsafe {
-(*(*ohci).ed_controltail).ed_next = core::ptr::null_mut::<ed>();
-}
-}
-} else {
-if !unsafe { (*ed).ed_next }.is_null() {
-unsafe {
-(*(*ed).ed_next).ed_prev = (*ed).ed_prev;
-}
-}
-}
-}
-3 => {
-if unsafe { (*ed).ed_prev }.is_null() {
-if (unsafe { (*ed).hwNextED }) == 0 {
-let __v12: u32 = (unsafe { (*ohci).hc_control }) & 4294967263u32;
-unsafe {
-(*ohci).hc_control = __v12;
-}
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).control) });
-// a ohci_readl() later syncs BLE with the HC
-} else {
-ohci_writel__2!(ohci, hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*ed).hwNextED) }) as *const u32), unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkhead) });
-}
-} else {
-unsafe {
-(*(*ed).ed_prev).ed_next = (*ed).ed_next;
-}
-unsafe {
-(*(*ed).ed_prev).hwNextED = (*ed).hwNextED;
-}
-}
-// remove ED from the HC's list:
-// remove ED from the HCD's list:
-if (unsafe { (*ohci).ed_bulktail }) == ed {
-unsafe {
-(*ohci).ed_bulktail = (*ed).ed_prev;
-}
-if !unsafe { (*ohci).ed_bulktail }.is_null() {
-unsafe {
-(*(*ohci).ed_bulktail).ed_next = core::ptr::null_mut::<ed>();
-}
-}
-} else {
-if !unsafe { (*ed).ed_next }.is_null() {
-unsafe {
-(*(*ed).ed_next).ed_prev = (*ed).ed_prev;
-}
-}
-}
-break '__slate_break_9;
-// case PIPE_INTERRUPT:
-//
-// case PIPE_ISOCHRONOUS:
-}
-_ => {
-periodic_unlink(ohci, ed);
-}
-}
-}
+    let __v0: u32 = cpu_to_hc32(ohci as *const ohci_hcd, ED_SKIP as u32);
+    unsafe {
+        (*ed).hwINFO |= __v0;
+    }
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("sfence", options(nostack, att_syntax));
+        (*ed).state = ED_UNLINK as u8;
+    }
+    // To deschedule something from the control or bulk list, just
+    // clear CLE/BLE and wait.  There's no safe way to scrub out list
+    // head/current registers until later, and "later" isn't very
+    // tightly specified.  Figure 6-5 and Section 6.4.2.2 show how
+    // the HC is reading the ED queues (while we modify them).
+    //
+    // For now, ed_schedule() is "later".  It might be good paranoia
+    // to scrub those registers in finish_unlinks(), in case of bugs
+    // that make the HC try to use them.
+    '__slate_break_1: {
+        match unsafe { (*ed).r#type as i32 } {
+            2 => {
+                if ::slate_support::opaque_is_null(unsafe { (*ed).ed_prev }) {
+                    if (unsafe { (*ed).hwNextED }) == 0 {
+                        unsafe {
+                            (*ohci).hc_control &= !OHCI_CTRL_CLE as u32;
+                            ohci_writel__2!(
+                                ohci,
+                                (*ohci).hc_control,
+                                core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                            );
+                        }
+                        // a ohci_readl() later syncs CLE with the HC
+                    } else {
+                        unsafe {
+                            ohci_writel__2!(
+                                ohci,
+                                hc32_to_cpup(
+                                    ohci as *const ohci_hcd,
+                                    core::ptr::addr_of_mut!((*ed).hwNextED) as *const u32,
+                                ),
+                                core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlhead)
+                            );
+                        }
+                    }
+                } else {
+                    unsafe {
+                        (*(*ed).ed_prev).ed_next = (*ed).ed_next;
+                        (*(*ed).ed_prev).hwNextED = (*ed).hwNextED;
+                    }
+                } // remove ED from the HC's list:
+                // remove ED from the HCD's list:
+                if (unsafe { (*ohci).ed_controltail }) == ed {
+                    unsafe {
+                        (*ohci).ed_controltail = (*ed).ed_prev;
+                    }
+                    if !::slate_support::opaque_is_null(
+                        unsafe { (*ohci).ed_controltail },
+                    ) {
+                        unsafe {
+                            (*(*ohci).ed_controltail).ed_next = core::ptr::null_mut::<ed>();
+                        }
+                    }
+                } else {
+                    if !::slate_support::opaque_is_null(unsafe { (*ed).ed_next }) {
+                        unsafe {
+                            (*(*ed).ed_next).ed_prev = (*ed).ed_prev;
+                        }
+                    }
+                }
+            }
+            3 => {
+                if ::slate_support::opaque_is_null(unsafe { (*ed).ed_prev }) {
+                    if (unsafe { (*ed).hwNextED }) == 0 {
+                        unsafe {
+                            (*ohci).hc_control &= !OHCI_CTRL_BLE as u32;
+                            ohci_writel__2!(
+                                ohci,
+                                (*ohci).hc_control,
+                                core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                            );
+                        }
+                        // a ohci_readl() later syncs BLE with the HC
+                    } else {
+                        unsafe {
+                            ohci_writel__2!(
+                                ohci,
+                                hc32_to_cpup(
+                                    ohci as *const ohci_hcd,
+                                    core::ptr::addr_of_mut!((*ed).hwNextED) as *const u32,
+                                ),
+                                core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkhead)
+                            );
+                        }
+                    }
+                } else {
+                    unsafe {
+                        (*(*ed).ed_prev).ed_next = (*ed).ed_next;
+                        (*(*ed).ed_prev).hwNextED = (*ed).hwNextED;
+                    }
+                } // remove ED from the HC's list:
+                // remove ED from the HCD's list:
+                if (unsafe { (*ohci).ed_bulktail }) == ed {
+                    unsafe {
+                        (*ohci).ed_bulktail = (*ed).ed_prev;
+                    }
+                    if !::slate_support::opaque_is_null(unsafe { (*ohci).ed_bulktail }) {
+                        unsafe {
+                            (*(*ohci).ed_bulktail).ed_next = core::ptr::null_mut::<ed>();
+                        }
+                    }
+                } else {
+                    if !::slate_support::opaque_is_null(unsafe { (*ed).ed_next }) {
+                        unsafe {
+                            (*(*ed).ed_next).ed_prev = (*ed).ed_prev;
+                        }
+                    }
+                }
+                break '__slate_break_1;
+                // case PIPE_INTERRUPT:
+                //
+                // case PIPE_ISOCHRONOUS:
+            }
+            _ => {
+                periodic_unlink(ohci, ed);
+            }
+        }
+    }
 }
 
-fn ed_get(ohci: *mut ohci_hcd, ep: *mut usb_host_endpoint, udev: *mut usb_device, pipe: u32, mut interval: i32) -> *mut ed {
-let mut info: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u32 = core::ptr::addr_of_mut!(info) as *mut u32;
-let mut is_out: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_12: *mut i32 = core::ptr::addr_of_mut!(is_out) as *mut i32;
-let mut td: core::mem::MaybeUninit<*mut td> = core::mem::MaybeUninit::uninit();
-let __slate_slot_13: *mut *mut td = core::ptr::addr_of_mut!(td) as *mut *mut td;
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut ed: core::mem::MaybeUninit<*mut ed> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut *mut ed = core::ptr::addr_of_mut!(ed) as *mut *mut ed;
-unsafe {
-let __slate_auto_bytes_2 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_14);
-*__slate_slot_15 = (*ep).hcpriv as *mut ed;
-if (*__slate_slot_15).is_null() {
-let __slate_auto_bytes = __slate_slot_13 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_12 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_15 = ed_alloc(ohci, (BIT!(5i32) as u32) | (BIT!(11i32) as u32));
-if (*__slate_slot_15).is_null() {
-// out of memory
-} else {
-// dummy td; end of td list for ed
-*__slate_slot_13 = td_alloc(ohci, (BIT!(5i32) as u32) | (BIT!(11i32) as u32));
-if (*__slate_slot_13).is_null() {
-// out of memory
-ed_free(ohci, *__slate_slot_15);
-*__slate_slot_15 = core::ptr::null_mut::<ed>();
-} else {
-(*(*__slate_slot_15)).dummy = *__slate_slot_13;
-(*(*__slate_slot_15)).hwTailP = cpu_to_hc32(ohci as *const ohci_hcd, (*(*__slate_slot_13)).td_dma as u32);
-(*(*__slate_slot_15)).hwHeadP = (*(*__slate_slot_15)).hwTailP;
-// ED_C, ED_H zeroed
-(*(*__slate_slot_15)).state = 0;
-*__slate_slot_12 = (((*ep).desc.bEndpointAddress as i32) & 128 == 0) as i32;
-// FIXME usbcore changes dev->devnum before SET_ADDRESS
-// succeeds ... otherwise we wouldn't need "pipe".
-*__slate_slot_11 = usb_pipedevice!(pipe);
-(*(*__slate_slot_15)).r#type = usb_pipetype!(pipe) as u8;
-let __v9: u32 = *__slate_slot_11 | (((((*ep).desc.bEndpointAddress as i32) & !128) << 7i32) as u32);
-*__slate_slot_11 = __v9;
-let __v8: i32 = usb_endpoint_maxp(core::ptr::addr_of_mut!((*ep).desc) as *const usb_endpoint_descriptor) << 16i32;
-*__slate_slot_11 |= __v8 as u32;
-if ((*udev).speed as u32) == 1 {
-*__slate_slot_11 |= 8192u32;
-}
-// only control transfers store pids in tds
-if ((*(*__slate_slot_15)).r#type as i32) != 2 {
-*__slate_slot_11 |= (if *__slate_slot_12 != 0 { 2048i32 } else { 4096i32 }) as u32;
-if ((*(*__slate_slot_15)).r#type as i32) != 3 {
-// periodic transfers...
-if ((*(*__slate_slot_15)).r#type as i32) == 0 {
-*__slate_slot_11 |= 32768u32;
-} else {
-if interval > 32 {
-interval = 32;
-}
-}
-// iso can be bigger
-(*(*__slate_slot_15)).interval = interval as u16;
-(*(*__slate_slot_15)).load = (usb_calc_bus_time(((*udev).speed as u32) as i32, (*__slate_slot_12 == 0) as i32, (((*(*__slate_slot_15)).r#type as i32) == 0) as i32, usb_endpoint_maxp(core::ptr::addr_of_mut!((*ep).desc) as *const usb_endpoint_descriptor)) / 1000) as u16;
-}
-}
-(*(*__slate_slot_15)).hwINFO = cpu_to_hc32(ohci as *const ohci_hcd, *__slate_slot_11);
-(*ep).hcpriv = *__slate_slot_15 as *mut ();
-}
-}
-}
-spin_unlock_irqrestore(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_14);
-return *__slate_slot_15;
-}
+fn ed_get(
+    ohci: *mut ohci_hcd,
+    ep: *mut usb_host_endpoint,
+    udev: *mut usb_device,
+    pipe: u32,
+    mut interval: i32,
+) -> *mut ed {
+    let mut ed: *mut ed = core::ptr::null_mut();
+    let mut flags: u64 = 0;
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+    }
+    ed = unsafe { (*ep).hcpriv as *mut ed };
+    if ::slate_support::opaque_is_null(ed) {
+        let mut td: *mut td = core::ptr::null_mut();
+        let mut is_out: bool = false;
+        let mut info: u32 = 0;
+        ed = ed_alloc(ohci, GFP_ATOMIC!());
+        if ::slate_support::opaque_is_null(ed) {
+            // out of memory
+        } else {
+            // dummy td; end of td list for ed
+            td = td_alloc(ohci, GFP_ATOMIC!());
+            if ::slate_support::opaque_is_null(td) {
+                // out of memory
+                ed_free(ohci, ed);
+                ed = core::ptr::null_mut::<ed>();
+            } else {
+                unsafe {
+                    (*ed).dummy = td;
+                    (*ed).hwTailP = cpu_to_hc32(
+                        ohci as *const ohci_hcd,
+                        (*td).td_dma as u32,
+                    );
+                    (*ed).hwHeadP = (*ed).hwTailP;
+                } // ED_C, ED_H zeroed
+                unsafe {
+                    (*ed).state = ED_IDLE as u8;
+                }
+                is_out = (unsafe { (*ep).desc.bEndpointAddress as i32 }) & USB_DIR_IN
+                    == 0;
+                // FIXME usbcore changes dev->devnum before SET_ADDRESS
+                // succeeds ... otherwise we wouldn't need "pipe".
+                info = usb_pipedevice!(pipe);
+                unsafe {
+                    (*ed).r#type = usb_pipetype!(pipe) as u8;
+                }
+                info |= (((unsafe { (*ep).desc.bEndpointAddress as i32 }) & !USB_DIR_IN)
+                    << 7i32) as u32;
+                info |= (usb_endpoint_maxp(
+                    unsafe {
+                        core::ptr::addr_of_mut!((*ep).desc)
+                            as *const usb_endpoint_descriptor
+                    },
+                ) << 16i32) as u32;
+                if (unsafe { (*udev).speed }) == USB_SPEED_LOW {
+                    info |= ED_LOWSPEED as u32;
+                }
+                // only control transfers store pids in tds
+                if (unsafe { (*ed).r#type as i32 }) != PIPE_CONTROL {
+                    info |= (if is_out { ED_OUT } else { ED_IN }) as u32;
+                    if (unsafe { (*ed).r#type as i32 }) != PIPE_BULK {
+                        // periodic transfers...
+                        if (unsafe { (*ed).r#type as i32 }) == PIPE_ISOCHRONOUS {
+                            info |= ED_ISO as u32;
+                        } else {
+                            if interval > 32 {
+                                interval = 32;
+                            }
+                        } // iso can be bigger
+                        unsafe {
+                            (*ed).interval = interval as u16;
+                            (*ed).load = (usb_calc_bus_time(
+                                (*udev).speed as i32,
+                                !is_out as i32,
+                                (((*ed).r#type as i32) == PIPE_ISOCHRONOUS) as i32,
+                                usb_endpoint_maxp(
+                                    core::ptr::addr_of_mut!((*ep).desc)
+                                        as *const usb_endpoint_descriptor,
+                                ),
+                            ) / 1000) as u16;
+                        }
+                    }
+                }
+                unsafe {
+                    (*ed).hwINFO = cpu_to_hc32(ohci as *const ohci_hcd, info);
+                    (*ep).hcpriv = ed as *mut ();
+                }
+            }
+        }
+    }
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
+    ed
 }
 
 fn start_ed_unlink(ohci: *mut ohci_hcd, ed: *mut ed) {
-let __v0: u32 = cpu_to_hc32(ohci as *const ohci_hcd, 134217728u32);
-unsafe {
-(*ed).hwINFO = (*ed).hwINFO | __v0;
-}
-ed_deschedule(ohci, ed);
-// rm_list is just singly linked, for simplicity
-unsafe {
-(*ed).ed_next = (*ohci).ed_rm_list;
-}
-unsafe {
-(*ed).ed_prev = core::ptr::null_mut::<ed>();
-}
-unsafe {
-(*ohci).ed_rm_list = ed;
-}
-// enable SOF interrupt
-ohci_writel!(ohci, 4i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus) });
-ohci_writel!(ohci, 4i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrenable) });
-// flush those writes, and get latest HCCA contents
-ohci_readl!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).control) });
-// SF interrupt might get delayed; record the frame counter value that
-// indicates when the HC isn't looking at it, so concurrent unlinks
-// behave.  frame_no wraps every 2^16 msec, and changes right before
-// SF is triggered.
-unsafe {
-(*ed).tick = (ohci_frame_no(ohci as *const ohci_hcd) as i32).wrapping_add(1) as u16;
-}
+    let __v0: u32 = cpu_to_hc32(ohci as *const ohci_hcd, ED_DEQUEUE as u32);
+    unsafe {
+        (*ed).hwINFO |= __v0;
+    }
+    ed_deschedule(ohci, ed);
+    // rm_list is just singly linked, for simplicity
+    unsafe {
+        (*ed).ed_next = (*ohci).ed_rm_list;
+        (*ed).ed_prev = core::ptr::null_mut::<ed>();
+        (*ohci).ed_rm_list = ed;
+    }
+    // enable SOF interrupt
+    unsafe {
+        ohci_writel!(
+            ohci,
+            OHCI_INTR_SF,
+            core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus)
+        );
+        ohci_writel!(
+            ohci,
+            OHCI_INTR_SF,
+            core::ptr::addr_of_mut!((*(*ohci).regs).intrenable)
+        );
+    }
+    // flush those writes, and get latest HCCA contents
+    unsafe {
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+    }
+    // SF interrupt might get delayed; record the frame counter value that
+    // indicates when the HC isn't looking at it, so concurrent unlinks
+    // behave.  frame_no wraps every 2^16 msec, and changes right before
+    // SF is triggered.
+    unsafe {
+        (*ed).tick = (ohci_frame_no(ohci as *const ohci_hcd) as i32).wrapping_add(1)
+            as u16;
+    }
 }
 
-fn td_fill(ohci: *mut ohci_hcd, mut info: u32, mut data: u64, len: i32, urb: *mut urb, index: i32) {
-let mut td: *mut td = unsafe { core::mem::zeroed() };
-let urb_priv: *mut urb_priv = (unsafe { (*urb).hcpriv }) as *mut urb_priv;
-let is_iso: i32 = (info & 65536) as i32;
-let mut hash: i32 = 0;
-// ASSERT (index < urb_priv->length);
-// aim for only one interrupt per urb.  mostly applies to control
-// and iso; other urbs rarely need more than one TD per urb.
-// this way, only final tds (or ones with an error) cause IRQs.
-// at least immediately; use DI=6 in case any control request is
-// tempted to die part way through.  (and to force the hc to flush
-// its donelist soonish, even on unlink paths.)
-//
-// NOTE: could delay interrupts even for the last TD, and get fewer
-// interrupts ... increasing per-urb latency by sharing interrupts.
-// Drivers that queue bulk urbs may request that behavior.
-if index != ((unsafe { (*urb_priv).length }) as i32).wrapping_sub(1) || (unsafe { (*urb).transfer_flags }) & 128 != 0 {
-let __v0: u32 = info;
-info = __v0 | (TD_DI_SET!(6i32) as u32);
-}
-// use this td as the next dummy
-let td_pt: *mut td = unsafe { *(core::ptr::addr_of_mut!((*urb_priv).td) as *mut *mut td).wrapping_offset(index as isize) };
-// fill the old dummy TD
-let __v2: *mut td = unsafe { (*(*urb_priv).ed).dummy };
-unsafe {
-*(core::ptr::addr_of_mut!((*urb_priv).td) as *mut *mut td).wrapping_offset(index as isize) = __v2;
-}
-td = __v2;
-unsafe {
-(*(*urb_priv).ed).dummy = td_pt;
-}
-unsafe {
-(*td).ed = (*urb_priv).ed;
-}
-unsafe {
-(*td).next_dl_td = core::ptr::null_mut::<td>();
-}
-unsafe {
-(*td).index = index as u8;
-}
-unsafe {
-(*td).urb = urb;
-}
-unsafe {
-(*td).data_dma = data;
-}
-if len == 0 {
-data = 0;
-}
-unsafe {
-(*td).hwINFO = cpu_to_hc32(ohci as *const ohci_hcd, info);
-}
-if is_iso != 0 {
-unsafe {
-(*td).hwCBP = cpu_to_hc32(ohci as *const ohci_hcd, (data & 4294963200) as u32);
-}
-unsafe {
-*ohci_hwPSWp(ohci as *const ohci_hcd, td as *const td, 0i32) = cpu_to_hc16(ohci as *const ohci_hcd, (data & 4095 | 57344) as u16);
-}
-} else {
-unsafe {
-(*td).hwCBP = cpu_to_hc32(ohci as *const ohci_hcd, data as u32);
-}
-}
-if data != 0 {
-unsafe {
-(*td).hwBE = cpu_to_hc32(ohci as *const ohci_hcd, data.wrapping_add(len as u64).wrapping_sub(1) as u32);
-}
-} else {
-unsafe {
-(*td).hwBE = 0;
-}
-}
-unsafe {
-(*td).hwNextTD = cpu_to_hc32(ohci as *const ohci_hcd, (*td_pt).td_dma as u32);
-}
-// append to queue
-list_add_tail(unsafe { core::ptr::addr_of_mut!((*td).td_list) }, unsafe { core::ptr::addr_of_mut!((*(*td).ed).td_list) });
-// hash it for later reverse mapping
-hash = TD_HASH_FUNC!(unsafe { (*td).td_dma }) as i32;
-unsafe {
-(*td).td_hash = *((*ohci).td_hash.as_mut_ptr() as *mut *mut td).wrapping_offset(hash as isize);
-}
-unsafe {
-*((*ohci).td_hash.as_mut_ptr() as *mut *mut td).wrapping_offset(hash as isize) = td;
-}
-// HC might read the TD (or cachelines) right away ...
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-(*(*td).ed).hwTailP = (*td).hwNextTD;
-}
+fn td_fill(
+    ohci: *mut ohci_hcd,
+    mut info: u32,
+    mut data: u64,
+    len: i32,
+    urb: *mut urb,
+    index: i32,
+) {
+    let mut td: *mut td = core::ptr::null_mut();
+    let mut td_pt: *mut td = core::ptr::null_mut();
+    let urb_priv: *mut urb_priv = unsafe { (*urb).hcpriv as *mut urb_priv };
+    let is_iso: i32 = (info & (TD_ISO as u32)) as i32;
+    let mut hash: i32 = 0;
+    // ASSERT (index < urb_priv->length);
+    // aim for only one interrupt per urb.  mostly applies to control
+    // and iso; other urbs rarely need more than one TD per urb.
+    // this way, only final tds (or ones with an error) cause IRQs.
+    // at least immediately; use DI=6 in case any control request is
+    // tempted to die part way through.  (and to force the hc to flush
+    // its donelist soonish, even on unlink paths.)
+    //
+    // NOTE: could delay interrupts even for the last TD, and get fewer
+    // interrupts ... increasing per-urb latency by sharing interrupts.
+    // Drivers that queue bulk urbs may request that behavior.
+    if index != unsafe { ((*urb_priv).length as i32).wrapping_sub(1) }
+        || (unsafe { (*urb).transfer_flags }) & (URB_NO_INTERRUPT as u32) != 0 {
+        info |= TD_DI_SET!(6i32) as u32;
+    }
+    // use this td as the next dummy
+    td_pt = unsafe {
+        *(core::ptr::addr_of_mut!((*urb_priv).td) as *mut *mut td)
+            .wrapping_offset(index as isize)
+    };
+    // fill the old dummy TD
+    let __v0: *mut td = unsafe { (*(*urb_priv).ed).dummy };
+    unsafe {
+        *(core::ptr::addr_of_mut!((*urb_priv).td) as *mut *mut td)
+            .wrapping_offset(index as isize) = __v0;
+    }
+    td = __v0;
+    unsafe {
+        (*(*urb_priv).ed).dummy = td_pt;
+        (*td).ed = (*urb_priv).ed;
+        (*td).next_dl_td = core::ptr::null_mut::<td>();
+        (*td).index = index as u8;
+        (*td).urb = urb;
+        (*td).data_dma = data;
+    }
+    if len == 0 {
+        data = 0;
+    }
+    unsafe {
+        (*td).hwINFO = cpu_to_hc32(ohci as *const ohci_hcd, info);
+    }
+    if is_iso != 0 {
+        unsafe {
+            (*td).hwCBP = cpu_to_hc32(
+                ohci as *const ohci_hcd,
+                (data & 0xfffff000) as u32,
+            );
+            *ohci_hwPSWp(ohci as *const ohci_hcd, td as *const td, 0i32) = cpu_to_hc16(
+                ohci as *const ohci_hcd,
+                (data & 0x0fff | 0xe000) as u16,
+            );
+        }
+    } else {
+        unsafe {
+            (*td).hwCBP = cpu_to_hc32(ohci as *const ohci_hcd, data as u32);
+        }
+    }
+    if data != 0 {
+        unsafe {
+            (*td).hwBE = cpu_to_hc32(
+                ohci as *const ohci_hcd,
+                data.wrapping_add(len as u64).wrapping_sub(1) as u32,
+            );
+        }
+    } else {
+        unsafe {
+            (*td).hwBE = 0;
+        }
+    }
+    unsafe {
+        (*td).hwNextTD = cpu_to_hc32(ohci as *const ohci_hcd, (*td_pt).td_dma as u32);
+    }
+    // append to queue
+    unsafe {
+        list_add_tail(
+            core::ptr::addr_of_mut!((*td).td_list),
+            core::ptr::addr_of_mut!((*(*td).ed).td_list),
+        )
+    };
+    // hash it for later reverse mapping
+    hash = unsafe { TD_HASH_FUNC!((*td).td_dma) as i32 };
+    unsafe {
+        (*td).td_hash = *(*ohci).td_hash.as_mut_ptr().wrapping_offset(hash as isize);
+        *(*ohci).td_hash.as_mut_ptr().wrapping_offset(hash as isize) = td;
+    }
+    // HC might read the TD (or cachelines) right away ...
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("sfence", options(nostack, att_syntax));
+        (*(*td).ed).hwTailP = (*td).hwNextTD;
+    }
 }
 
 fn td_submit_urb(ohci: *mut ohci_hcd, urb: *mut urb) {
-let urb_priv: *mut urb_priv = (unsafe { (*urb).hcpriv }) as *mut urb_priv;
-let dev: *mut device = unsafe { (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller };
-let mut data: u64 = 0;
-let mut data_len: i32 = (unsafe { (*urb).transfer_buffer_length }) as i32;
-let mut cnt: i32 = 0;
-let mut info: u32 = 0;
-let is_out: i32 = usb_pipeout!(unsafe { (*urb).pipe }) as i32;
-let mut periodic: i32 = 0;
-let mut i: i32 = 0;
-let mut this_sg_len: i32 = 0;
-let mut n: i32 = 0;
-let mut sg: *mut scatterlist = unsafe { core::mem::zeroed() };
-// OHCI handles the bulk/interrupt data toggles itself.  We just
-// use the device toggle bits for resetting, and rely on the fact
-// that resetting toggle is meaningless if the endpoint is active.
-if usb_gettoggle!(unsafe { (*urb).dev }, usb_pipeendpoint!(unsafe { (*urb).pipe }), is_out) == 0 {
-usb_settoggle!(unsafe { (*urb).dev }, (unsafe { (*urb).pipe }) >> 15i32 & 15, is_out, 1i32);
-let __v0: u32 = !cpu_to_hc32(ohci as *const ohci_hcd, 2u32);
-let __v1: *mut ed = unsafe { (*urb_priv).ed };
-unsafe {
-(*__v1).hwHeadP = (*__v1).hwHeadP & __v0;
-}
-}
-list_add(unsafe { core::ptr::addr_of_mut!((*urb_priv).pending) }, unsafe { core::ptr::addr_of_mut!((*ohci).pending) });
-i = unsafe { (*urb).num_mapped_sgs };
-if data_len > 0 && i > 0 {
-sg = unsafe { (*urb).sg };
-data = sg_dma_address!(sg);
-// urb->transfer_buffer_length may be smaller than the
-// size of the scatterlist (or vice versa)
-this_sg_len = min_t!(i32, sg_dma_len!(sg), data_len);
-} else {
-sg = core::ptr::null_mut::<scatterlist>();
-if data_len != 0 {
-data = unsafe { (*urb).transfer_dma };
-} else {
-data = 0;
-}
-this_sg_len = data_len;
-}
-// NOTE:  TD_CC is set so we can tell which TDs the HC processed by
-// using TD_CC_GET, as well as by seeing them on the done list.
-// (CC = NotAccessed ... 0x0F, or 0x0E in PSWs for ISO.)
-// Bulk and interrupt are identical except for where in the schedule
-// their EDs live.
-// ... and periodic urbs have extra accounting
-// TDs _could_ transfer up to 8K each
-// maybe avoid ED halt on final TD short read
-// maybe kickstart bulk list
-// control manages DATA0/DATA1 toggle per-request; SETUP resets it,
-// any DATA phase works normally, and the STATUS ack is special.
-// NOTE:  mishandles transfers >8K, some >4K
-// maybe kickstart control list
-// ISO has no retransmit, so no toggle; and it uses special TDs.
-// Each TD could handle multiple consecutive frames (interval 1);
-// we could often reduce the number of TDs here.
-// FIXME scheduling should handle frame counter
-//
-// roll-around ... exotic case (and OHCI has
-//
-// a 2^16 iso range, vs other HCs max of 2^10)
-'__slate_break_7: {
-match (unsafe { (*(*urb_priv).ed).r#type }) as i32 {
-1 => {
-// Bulk and interrupt are identical except for where in the schedule
-// their EDs live.
-let __v8: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
-let __v9: i32 = unsafe { (*__v8).self_.bandwidth_int_reqs };
-unsafe {
-(*__v8).self_.bandwidth_int_reqs = __v9.wrapping_add(1);
-}
-let __v11: bool = __v9 == 0 && (unsafe { (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_isoc_reqs }) == 0;
-periodic = __v11 as i32; // ... and periodic urbs have extra accounting
-info = if is_out != 0 { 0 | 4026531840 | 524288 } else { 0 | 4026531840 | 1048576 };
-// TDs _could_ transfer up to 8K each
-loop {
-let mut _v60: i32;
-let mut __UNIQUE_ID_x__647: i32 = this_sg_len;
-let mut __UNIQUE_ID_y__648: i32 = 4096;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__647, __UNIQUE_ID_y__648) == 0 {
-unsafe { __compiletime_assert_649() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-_v60 = if __UNIQUE_ID_x__647 < __UNIQUE_ID_y__648 { __UNIQUE_ID_x__647 } else { __UNIQUE_ID_y__648 };
-n = _v60;
-// maybe avoid ED halt on final TD short read
-if n >= data_len || i == 1 && n >= this_sg_len {
-if (unsafe { (*urb).transfer_flags }) & 1 == 0 {
-let _v61: u32 = info;
-let _v62: u32 = _v61 | 262144;
-info = _v62;
-}
-}
-td_fill(ohci, info, data, n, urb, cnt);
-let _v63: i32 = this_sg_len;
-let _v64: i32 = _v63.wrapping_sub(n);
-this_sg_len = _v64;
-let _v65: i32 = data_len;
-let _v66: i32 = _v65.wrapping_sub(n);
-data_len = _v66;
-let _v67: u64 = data;
-let _v68: u64 = _v67.wrapping_add(n as u64);
-data = _v68;
-let _v69: i32 = cnt;
-let _v70: i32 = _v69.wrapping_add(1);
-cnt = _v70;
-if this_sg_len <= 0 {
-let _v71: i32 = i;
-let _v72: i32 = _v71.wrapping_sub(1);
-i = _v72;
-if _v72 <= 0 || data_len <= 0 {
-break;
-}
-sg = sg_next(sg);
-data = sg_dma_address!(sg);
-this_sg_len = min_t!(i32, sg_dma_len!(sg), data_len);
-}
-}
-if (unsafe { (*urb).transfer_flags }) & 64 != 0 && cnt < ((unsafe { (*urb_priv).length }) as i32) {
-td_fill(ohci, info, 0u64, 0i32, urb, cnt);
-let _v73: i32 = cnt;
-let _v74: i32 = _v73.wrapping_add(1);
-cnt = _v74;
-}
-// maybe kickstart bulk list
-if ((unsafe { (*(*urb_priv).ed).r#type }) as i32) == 3 {
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-ohci_writel!(ohci, 4i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus) });
-}
-break '__slate_break_7;
-// control manages DATA0/DATA1 toggle per-request; SETUP resets it,
-// any DATA phase works normally, and the STATUS ack is special.
-}
-3 => {
-info = if is_out != 0 { 0 | 4026531840 | 524288 } else { 0 | 4026531840 | 1048576 };
-// TDs _could_ transfer up to 8K each
-loop {
-let mut __v12: i32;
-let __UNIQUE_ID_x__647: i32 = this_sg_len;
-let __UNIQUE_ID_y__648: i32 = 4096;
-loop {
-if __types_ok__2!(__UNIQUE_ID_x__647, __UNIQUE_ID_y__648) == 0 {
-unsafe { __compiletime_assert_649() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v12 = if __UNIQUE_ID_x__647 < __UNIQUE_ID_y__648 { __UNIQUE_ID_x__647 } else { __UNIQUE_ID_y__648 };
-n = __v12;
-// maybe avoid ED halt on final TD short read
-if n >= data_len || i == 1 && n >= this_sg_len {
-if (unsafe { (*urb).transfer_flags }) & 1 == 0 {
-info |= 262144;
-}
-}
-td_fill(ohci, info, data, n, urb, cnt);
-this_sg_len = this_sg_len.wrapping_sub(n);
-data_len = data_len.wrapping_sub(n);
-data = data.wrapping_add(n as u64);
-cnt = cnt.wrapping_add(1);
-if this_sg_len <= 0 {
-let __v25: i32 = i.wrapping_sub(1);
-i = __v25;
-if __v25 <= 0 || data_len <= 0 {
-break;
-}
-sg = sg_next(sg);
-data = sg_dma_address!(sg);
-this_sg_len = min_t!(i32, sg_dma_len!(sg), data_len);
-}
-}
-if (unsafe { (*urb).transfer_flags }) & 64 != 0 && cnt < ((unsafe { (*urb_priv).length }) as i32) {
-td_fill(ohci, info, 0u64, 0i32, urb, cnt);
-cnt = cnt.wrapping_add(1);
-}
-// maybe kickstart bulk list
-if ((unsafe { (*(*urb_priv).ed).r#type }) as i32) == 3 {
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-ohci_writel!(ohci, 4i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus) });
-}
-break '__slate_break_7;
-// control manages DATA0/DATA1 toggle per-request; SETUP resets it,
-// any DATA phase works normally, and the STATUS ack is special.
-}
-2 => {
-info = 4026531840 | 0 | 33554432;
-let __v34: i32 = cnt;
-cnt = __v34.wrapping_add(1);
-td_fill(ohci, info, unsafe { (*urb).setup_dma }, 8i32, urb, __v34);
-if data_len > 0 {
-info = 4026531840 | 262144 | 50331648;
-info |= (if is_out != 0 { 524288i32 } else { 1048576i32 }) as u32;
-// NOTE:  mishandles transfers >8K, some >4K
-let __v38: i32 = cnt;
-cnt = __v38.wrapping_add(1);
-td_fill(ohci, info, data, data_len, urb, __v38);
-}
-info = if is_out != 0 || data_len == 0 { 4026531840 | 1048576 | 50331648 } else { 4026531840 | 524288 | 50331648 };
-let __v40: i32 = cnt;
-cnt = __v40.wrapping_add(1);
-td_fill(ohci, info, data, 0i32, urb, __v40);
-// maybe kickstart control list
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-ohci_writel!(ohci, 2i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus) });
-break '__slate_break_7;
-// ISO has no retransmit, so no toggle; and it uses special TDs.
-// Each TD could handle multiple consecutive frames (interval 1);
-// we could often reduce the number of TDs here.
-}
-0 => {
-cnt = (unsafe { (*urb_priv).td_cnt }) as i32;
-while cnt < unsafe { (*urb).number_of_packets } {
-let mut frame: i32 = unsafe { (*urb).start_frame };
-// FIXME scheduling should handle frame counter
-//
-// roll-around ... exotic case (and OHCI has
-//
-// a 2^16 iso range, vs other HCs max of 2^10)
-frame = frame.wrapping_add(cnt.wrapping_mul(unsafe { (*urb).interval }));
-frame &= 65535;
-td_fill(ohci, 4026531840 | 65536 | (frame as u32), data.wrapping_add((unsafe { (*(core::ptr::addr_of_mut!((*urb).iso_frame_desc) as *mut usb_iso_packet_descriptor).wrapping_offset(cnt as isize)).offset }) as u64), (unsafe { (*(core::ptr::addr_of_mut!((*urb).iso_frame_desc) as *mut usb_iso_packet_descriptor).wrapping_offset(cnt as isize)).length }) as i32, urb, cnt);
-cnt = cnt.wrapping_add(1);
-}
-if (unsafe { (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_isoc_reqs }) == 0 {
-if quirk_amdiso(ohci) != 0 {
-unsafe { usb_amd_quirk_pll_disable() };
-}
-if quirk_amdprefetch(ohci) != 0 {
-unsafe { sb800_prefetch(dev, 1i32) };
-}
-}
-let __v51: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
-let __v52: i32 = unsafe { (*__v51).self_.bandwidth_isoc_reqs };
-unsafe {
-(*__v51).self_.bandwidth_isoc_reqs = __v52.wrapping_add(1);
-}
-let __v54: bool = __v52 == 0 && (unsafe { (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_int_reqs }) == 0;
-periodic = __v54 as i32;
-}
-_ => {
-}
-}
-}
-// start periodic dma if needed
-if periodic != 0 {
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-(*ohci).hc_control = (*ohci).hc_control | 12u32;
-}
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).control) });
-}
-// ASSERT (urb_priv->length == cnt);
+    let urb_priv: *mut urb_priv = unsafe { (*urb).hcpriv as *mut urb_priv };
+    let dev: *mut device = unsafe {
+        (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller
+    };
+    let mut data: u64 = 0;
+    let mut data_len: i32 = unsafe { (*urb).transfer_buffer_length as i32 };
+    let mut cnt: i32 = 0;
+    let mut info: u32 = 0;
+    let is_out: i32 = unsafe { usb_pipeout!((*urb).pipe) as i32 };
+    let mut periodic: bool = false;
+    let mut i: i32 = 0;
+    let mut this_sg_len: i32 = 0;
+    let mut n: i32 = 0;
+    let mut sg: *mut scatterlist = core::ptr::null_mut();
+    // OHCI handles the bulk/interrupt data toggles itself.  We just
+    // use the device toggle bits for resetting, and rely on the fact
+    // that resetting toggle is meaningless if the endpoint is active.
+    if (unsafe { usb_gettoggle!((*urb).dev, usb_pipeendpoint!((*urb).pipe), is_out) })
+        == 0 {
+        unsafe {
+            usb_settoggle!((*urb).dev, (*urb).pipe >> 15i32 & 0xf, is_out, 1i32);
+        }
+        let __v0: u32 = !cpu_to_hc32(ohci as *const ohci_hcd, ED_C as u32);
+        unsafe {
+            (*(*urb_priv).ed).hwHeadP &= __v0;
+        }
+    }
+    unsafe {
+        list_add(
+            core::ptr::addr_of_mut!((*urb_priv).pending),
+            core::ptr::addr_of_mut!((*ohci).pending),
+        )
+    };
+    i = unsafe { (*urb).num_mapped_sgs };
+    if data_len > 0 && i > 0 {
+        sg = unsafe { (*urb).sg };
+        data = sg_dma_address!(sg);
+        // urb->transfer_buffer_length may be smaller than the
+        // size of the scatterlist (or vice versa)
+        this_sg_len = min_t!(i32, sg_dma_len!(sg), data_len);
+    } else {
+        sg = core::ptr::null_mut::<scatterlist>();
+        if data_len != 0 {
+            data = unsafe { (*urb).transfer_dma };
+        } else {
+            data = 0;
+        }
+        this_sg_len = data_len;
+    }
+    // NOTE:  TD_CC is set so we can tell which TDs the HC processed by
+    // using TD_CC_GET, as well as by seeing them on the done list.
+    // (CC = NotAccessed ... 0x0F, or 0x0E in PSWs for ISO.)
+    '__slate_break_8: {
+        match unsafe { (*(*urb_priv).ed).r#type as i32 } {
+            1 => {
+                // Bulk and interrupt are identical except for where in the schedule
+                // their EDs live.
+                let __v2: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
+                let __v3: i32 = unsafe { (*__v2).self_.bandwidth_int_reqs };
+                unsafe {
+                    (*__v2).self_.bandwidth_int_reqs = __v3.wrapping_add(1);
+                }
+                periodic = __v3 == 0
+                    && (unsafe {
+                        (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_isoc_reqs
+                    }) == 0; // ... and periodic urbs have extra accounting
+                info = if is_out != 0 {
+                    (TD_T_TOGGLE as u32) | TD_CC | (TD_DP_OUT as u32)
+                } else {
+                    (TD_T_TOGGLE as u32) | TD_CC | (TD_DP_IN as u32)
+                };
+                // TDs _could_ transfer up to 8K each
+                loop {
+                    let mut __t1: i32;
+                    let __UNIQUE_ID_x__647: i32 = this_sg_len;
+                    let __UNIQUE_ID_y__648: i32 = 4096;
+                    if __types_ok__2!(__UNIQUE_ID_x__647, __UNIQUE_ID_y__648) == 0 {
+                        unsafe { __compiletime_assert_649() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __t1 = if __UNIQUE_ID_x__647 < __UNIQUE_ID_y__648 {
+                        __UNIQUE_ID_x__647
+                    } else {
+                        __UNIQUE_ID_y__648
+                    };
+                    n = __t1;
+                    // maybe avoid ED halt on final TD short read
+                    if n >= data_len || i == 1 && n >= this_sg_len {
+                        if (unsafe { (*urb).transfer_flags }) & (URB_SHORT_NOT_OK as u32)
+                            == 0 {
+                            info |= TD_R as u32;
+                        }
+                    }
+                    td_fill(ohci, info, data, n, urb, cnt);
+                    this_sg_len = this_sg_len.wrapping_sub(n);
+                    data_len = data_len.wrapping_sub(n);
+                    data = data.wrapping_add(n as u64);
+                    cnt = cnt.wrapping_add(1);
+                    if this_sg_len <= 0 {
+                        let __t2: i32 = i.wrapping_sub(1);
+                        i = __t2;
+                        if __t2 <= 0 || data_len <= 0 {
+                            break;
+                        }
+                        sg = sg_next(sg);
+                        data = sg_dma_address!(sg);
+                        this_sg_len = min_t!(i32, sg_dma_len!(sg), data_len);
+                    }
+                }
+                if (unsafe { (*urb).transfer_flags }) & (URB_ZERO_PACKET as u32) != 0
+                    && cnt < unsafe { (*urb_priv).length as i32 } {
+                    td_fill(ohci, info, 0u64, 0i32, urb, cnt);
+                    cnt = cnt.wrapping_add(1);
+                }
+                // maybe kickstart bulk list
+                if (unsafe { (*(*urb_priv).ed).r#type as i32 }) == PIPE_BULK {
+                    kcsan_wmb!();
+                    unsafe {
+                        core::arch::asm!("sfence", options(nostack, att_syntax));
+                        ohci_writel!(
+                            ohci,
+                            OHCI_BLF,
+                            core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)
+                        );
+                    }
+                }
+                break '__slate_break_8;
+                // control manages DATA0/DATA1 toggle per-request; SETUP resets it,
+                // any DATA phase works normally, and the STATUS ack is special.
+            }
+            3 => {
+                info = if is_out != 0 {
+                    (TD_T_TOGGLE as u32) | TD_CC | (TD_DP_OUT as u32)
+                } else {
+                    (TD_T_TOGGLE as u32) | TD_CC | (TD_DP_IN as u32)
+                };
+                // TDs _could_ transfer up to 8K each
+                loop {
+                    let mut __v4: i32;
+                    let __UNIQUE_ID_x__647: i32 = this_sg_len;
+                    let __UNIQUE_ID_y__648: i32 = 4096;
+                    if __types_ok__2!(__UNIQUE_ID_x__647, __UNIQUE_ID_y__648) == 0 {
+                        unsafe { __compiletime_assert_649() };
+                        unsafe { core::hint::unreachable_unchecked() };
+                    }
+                    __v4 = if __UNIQUE_ID_x__647 < __UNIQUE_ID_y__648 {
+                        __UNIQUE_ID_x__647
+                    } else {
+                        __UNIQUE_ID_y__648
+                    };
+                    n = __v4;
+                    // maybe avoid ED halt on final TD short read
+                    if n >= data_len || i == 1 && n >= this_sg_len {
+                        if (unsafe { (*urb).transfer_flags }) & (URB_SHORT_NOT_OK as u32)
+                            == 0 {
+                            info |= TD_R as u32;
+                        }
+                    }
+                    td_fill(ohci, info, data, n, urb, cnt);
+                    this_sg_len = this_sg_len.wrapping_sub(n);
+                    data_len = data_len.wrapping_sub(n);
+                    data = data.wrapping_add(n as u64);
+                    cnt = cnt.wrapping_add(1);
+                    if this_sg_len <= 0 {
+                        let __v5: i32 = i.wrapping_sub(1);
+                        i = __v5;
+                        if __v5 <= 0 || data_len <= 0 {
+                            break;
+                        }
+                        sg = sg_next(sg);
+                        data = sg_dma_address!(sg);
+                        this_sg_len = min_t!(i32, sg_dma_len!(sg), data_len);
+                    }
+                }
+                if (unsafe { (*urb).transfer_flags }) & (URB_ZERO_PACKET as u32) != 0
+                    && cnt < unsafe { (*urb_priv).length as i32 } {
+                    td_fill(ohci, info, 0u64, 0i32, urb, cnt);
+                    cnt = cnt.wrapping_add(1);
+                }
+                // maybe kickstart bulk list
+                if (unsafe { (*(*urb_priv).ed).r#type as i32 }) == PIPE_BULK {
+                    kcsan_wmb!();
+                    unsafe {
+                        core::arch::asm!("sfence", options(nostack, att_syntax));
+                        ohci_writel!(
+                            ohci,
+                            OHCI_BLF,
+                            core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)
+                        );
+                    }
+                }
+                break '__slate_break_8;
+                // control manages DATA0/DATA1 toggle per-request; SETUP resets it,
+                // any DATA phase works normally, and the STATUS ack is special.
+            }
+            2 => {
+                info = TD_CC | (TD_DP_SETUP as u32) | (TD_T_DATA0 as u32);
+                let __v9: i32 = cnt;
+                cnt = __v9.wrapping_add(1);
+                td_fill(ohci, info, unsafe { (*urb).setup_dma }, 8i32, urb, __v9);
+                if data_len > 0 {
+                    info = TD_CC | (TD_R as u32) | (TD_T_DATA1 as u32);
+                    info |= (if is_out != 0 { TD_DP_OUT } else { TD_DP_IN }) as u32;
+                    // NOTE:  mishandles transfers >8K, some >4K
+                    let __v10: i32 = cnt;
+                    cnt = __v10.wrapping_add(1);
+                    td_fill(ohci, info, data, data_len, urb, __v10);
+                }
+                info = if is_out != 0 || data_len == 0 {
+                    TD_CC | (TD_DP_IN as u32) | (TD_T_DATA1 as u32)
+                } else {
+                    TD_CC | (TD_DP_OUT as u32) | (TD_T_DATA1 as u32)
+                };
+                let __v11: i32 = cnt;
+                cnt = __v11.wrapping_add(1);
+                td_fill(ohci, info, data, 0i32, urb, __v11);
+                // maybe kickstart control list
+                kcsan_wmb!();
+                unsafe {
+                    core::arch::asm!("sfence", options(nostack, att_syntax));
+                    ohci_writel!(
+                        ohci,
+                        OHCI_CLF,
+                        core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)
+                    );
+                }
+                break '__slate_break_8;
+                // ISO has no retransmit, so no toggle; and it uses special TDs.
+                // Each TD could handle multiple consecutive frames (interval 1);
+                // we could often reduce the number of TDs here.
+            }
+            0 => {
+                cnt = unsafe { (*urb_priv).td_cnt as i32 };
+                while cnt < unsafe { (*urb).number_of_packets } {
+                    let mut frame: i32 = unsafe { (*urb).start_frame };
+                    // FIXME scheduling should handle frame counter
+                    //
+                    // roll-around ... exotic case (and OHCI has
+                    //
+                    // a 2^16 iso range, vs other HCs max of 2^10)
+                    frame = frame
+                        .wrapping_add(cnt.wrapping_mul(unsafe { (*urb).interval }));
+                    frame &= 0xffff;
+                    td_fill(
+                        ohci,
+                        TD_CC | (TD_ISO as u32) | (frame as u32),
+                        data
+                            .wrapping_add(
+                                unsafe {
+                                    (*(core::ptr::addr_of_mut!((*urb).iso_frame_desc)
+                                            as *mut usb_iso_packet_descriptor)
+                                        .wrapping_offset(cnt as isize)).offset as u64
+                                },
+                            ),
+                        unsafe {
+                            (*(core::ptr::addr_of_mut!((*urb).iso_frame_desc)
+                                    as *mut usb_iso_packet_descriptor)
+                                .wrapping_offset(cnt as isize)).length as i32
+                        },
+                        urb,
+                        cnt,
+                    );
+                    cnt = cnt.wrapping_add(1);
+                }
+                if (unsafe {
+                    (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_isoc_reqs
+                }) == 0 {
+                    if quirk_amdiso(ohci) != 0 {
+                        unsafe { usb_amd_quirk_pll_disable() };
+                    }
+                    if quirk_amdprefetch(ohci) != 0 {
+                        unsafe { sb800_prefetch(dev, 1i32) };
+                    }
+                }
+                let __v13: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
+                let __v14: i32 = unsafe { (*__v13).self_.bandwidth_isoc_reqs };
+                unsafe {
+                    (*__v13).self_.bandwidth_isoc_reqs = __v14.wrapping_add(1);
+                }
+                periodic = __v14 == 0
+                    && (unsafe {
+                        (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.bandwidth_int_reqs
+                    }) == 0;
+            }
+            _ => {}
+        }
+    }
+    // start periodic dma if needed
+    if periodic {
+        kcsan_wmb!();
+        unsafe {
+            core::arch::asm!("sfence", options(nostack, att_syntax));
+            (*ohci).hc_control |= (OHCI_CTRL_PLE | OHCI_CTRL_IE) as u32;
+            ohci_writel__2!(
+                ohci,
+                (*ohci).hc_control,
+                core::ptr::addr_of_mut!((*(*ohci).regs).control)
+            );
+        }
+    }
+    // ASSERT (urb_priv->length == cnt);
 }
 
 fn td_done(ohci: *mut ohci_hcd, urb: *mut urb, td: *mut td) -> i32 {
-let tdINFO: u32 = hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*td).hwINFO) }) as *const u32);
-let mut cc: i32 = 0;
-let mut status: i32 = 115i32.wrapping_neg();
-list_del(unsafe { core::ptr::addr_of_mut!((*td).td_list) });
-// ISO ... drivers see per-TD length/status
-if tdINFO & 65536 != 0 {
-let tdPSW: u16 = ohci_hwPSW(ohci as *const ohci_hcd, td as *const td, 0i32);
-let mut dlen: i32 = 0;
-// NOTE:  assumes FC in tdINFO == 0, and that
-// only the first of 0..MAXPSW psws is used.
-cc = (tdPSW as i32) >> 12i32 & 15;
-if tdINFO & 4026531840 != 0 {
-return status;
-}
-// hc didn't touch?
-if usb_pipeout!(unsafe { (*urb).pipe }) {
-dlen = (unsafe { (*(core::ptr::addr_of_mut!((*urb).iso_frame_desc) as *mut usb_iso_packet_descriptor).wrapping_offset(((*td).index as i32) as isize)).length }) as i32;
-} else {
-// short reads are always OK for ISO
-if cc == 9 {
-cc = 0;
-}
-dlen = (tdPSW as i32) & 1023;
-}
-let __v1: u32 = unsafe { (*urb).actual_length };
-unsafe {
-(*urb).actual_length = __v1.wrapping_add(dlen as u32);
-}
-unsafe {
-(*(core::ptr::addr_of_mut!((*urb).iso_frame_desc) as *mut usb_iso_packet_descriptor).wrapping_offset(((*td).index as i32) as isize)).actual_length = dlen as u32;
-}
-unsafe {
-(*(core::ptr::addr_of_mut!((*urb).iso_frame_desc) as *mut usb_iso_packet_descriptor).wrapping_offset(((*td).index as i32) as isize)).status = cc_to_error.0[cc as usize];
-}
-if cc != 0 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"urb %p iso td %p (%d) len %d cc %d\n".as_ptr() as *const u8, urb, td, 1i32.wrapping_add((*td).index as i32), dlen, cc) };
-}
-}
-// BULK, INT, CONTROL ... drivers see aggregate length/status,
-// except that "setup" bytes aren't counted and "short" transfers
-// might not be reported as errors.
-} else {
-let r#type: i32 = usb_pipetype!(unsafe { (*urb).pipe }) as i32;
-let tdBE: u32 = hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*td).hwBE) }) as *const u32);
-cc = TD_CC_GET!(tdINFO) as i32;
-// update packet status if needed (short is normally ok)
-if cc == 9 && (unsafe { (*urb).transfer_flags }) & 1 == 0 {
-cc = 0;
-}
-if cc != 0 && cc < 14 {
-status = unsafe { cc_to_error.0[cc as usize] };
-}
-// count all non-empty packets except control SETUP packet
-if (r#type != 2 || ((unsafe { (*td).index }) as i32) != 0) && tdBE != 0 {
-if (unsafe { (*td).hwCBP }) == 0 {
-unsafe {
-(*urb).actual_length = ((*urb).actual_length as u64).wrapping_add((tdBE as u64).wrapping_sub((*td).data_dma).wrapping_add(1)) as u32;
-}
-} else {
-let __v6: u64 = (hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*td).hwCBP) }) as *const u32) as u64).wrapping_sub(unsafe { (*td).data_dma });
-unsafe {
-(*urb).actual_length = ((*urb).actual_length as u64).wrapping_add(__v6) as u32;
-}
-}
-}
-if cc != 0 && cc < 14 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"urb %p td %p (%d) cc %d, len=%d/%d\n".as_ptr() as *const u8, urb, td, 1i32.wrapping_add((*td).index as i32), cc, (*urb).actual_length, (*urb).transfer_buffer_length) };
-}
-}
-}
-status
+    let tdINFO: u32 = hc32_to_cpup(
+        ohci as *const ohci_hcd,
+        unsafe { core::ptr::addr_of_mut!((*td).hwINFO) as *const u32 },
+    );
+    let mut cc: i32 = 0;
+    let mut status: i32 = EINPROGRESS.wrapping_neg();
+    list_del(unsafe { core::ptr::addr_of_mut!((*td).td_list) });
+    // ISO ... drivers see per-TD length/status
+    if tdINFO & (TD_ISO as u32) != 0 {
+        let tdPSW: u16 = ohci_hwPSW(ohci as *const ohci_hcd, td as *const td, 0i32);
+        let mut dlen: i32 = 0;
+        // NOTE:  assumes FC in tdINFO == 0, and that
+        // only the first of 0..MAXPSW psws is used.
+        cc = (tdPSW as i32) >> 12i32 & 0xf;
+        if tdINFO & TD_CC != 0 {
+            return status;
+        } // hc didn't touch?
+        if unsafe { usb_pipeout!((*urb).pipe) } {
+            dlen = unsafe {
+                (*(core::ptr::addr_of_mut!((*urb).iso_frame_desc)
+                        as *mut usb_iso_packet_descriptor)
+                    .wrapping_offset((*td).index as isize)).length as i32
+            };
+        } else {
+            // short reads are always OK for ISO
+            if cc == TD_DATAUNDERRUN {
+                cc = TD_CC_NOERROR;
+            }
+            dlen = (tdPSW as i32) & 0x3ff;
+        }
+        unsafe {
+            (*urb).actual_length = (*urb).actual_length.wrapping_add(dlen as u32);
+            (*(core::ptr::addr_of_mut!((*urb).iso_frame_desc)
+                    as *mut usb_iso_packet_descriptor)
+                .wrapping_offset((*td).index as isize)).actual_length = dlen as u32;
+            (*(core::ptr::addr_of_mut!((*urb).iso_frame_desc)
+                    as *mut usb_iso_packet_descriptor)
+                .wrapping_offset((*td).index as isize)).status = cc_to_error.0[cc
+                as usize];
+        }
+        if cc != TD_CC_NOERROR {
+            ohci_dbg__5!(
+                ohci,
+                c"urb %p iso td %p (%d) len %d cc %d\n".as_ptr() as *mut u8,
+                urb,
+                td,
+                1i32.wrapping_add(unsafe { (*td).index as i32 }),
+                dlen,
+                cc
+            );
+        }
+        // BULK, INT, CONTROL ... drivers see aggregate length/status,
+        // except that "setup" bytes aren't counted and "short" transfers
+        // might not be reported as errors.
+    } else {
+        let r#type: i32 = unsafe { usb_pipetype!((*urb).pipe) as i32 };
+        let tdBE: u32 = hc32_to_cpup(
+            ohci as *const ohci_hcd,
+            unsafe { core::ptr::addr_of_mut!((*td).hwBE) as *const u32 },
+        );
+        cc = TD_CC_GET!(tdINFO) as i32;
+        // update packet status if needed (short is normally ok)
+        if cc == TD_DATAUNDERRUN
+            && (unsafe { (*urb).transfer_flags }) & (URB_SHORT_NOT_OK as u32) == 0 {
+            cc = TD_CC_NOERROR;
+        }
+        if cc != TD_CC_NOERROR && cc < 0x0e {
+            status = cc_to_error.0[cc as usize];
+        }
+        // count all non-empty packets except control SETUP packet
+        if (r#type != PIPE_CONTROL || (unsafe { (*td).index as i32 }) != 0)
+            && tdBE != 0 {
+            if (unsafe { (*td).hwCBP }) == 0 {
+                unsafe {
+                    (*urb).actual_length = ((*urb).actual_length as u64)
+                        .wrapping_add(
+                            (tdBE as u64).wrapping_sub((*td).data_dma).wrapping_add(1),
+                        ) as u32;
+                }
+            } else {
+                let __v0: u64 = (hc32_to_cpup(
+                        ohci as *const ohci_hcd,
+                        unsafe { core::ptr::addr_of_mut!((*td).hwCBP) as *const u32 },
+                    ) as u64)
+                    .wrapping_sub(unsafe { (*td).data_dma });
+                unsafe {
+                    (*urb).actual_length = ((*urb).actual_length as u64)
+                        .wrapping_add(__v0) as u32;
+                }
+            }
+        }
+        if cc != TD_CC_NOERROR && cc < 0x0e {
+            unsafe {
+                ohci_dbg__7!(
+                    ohci,
+                    c"urb %p td %p (%d) cc %d, len=%d/%d\n".as_ptr() as *mut u8,
+                    urb,
+                    td,
+                    1i32.wrapping_add((*td).index as i32),
+                    cc,
+                    (*urb).actual_length,
+                    (*urb).transfer_buffer_length
+                );
+            }
+        }
+    }
+    status
 }
 
 fn ed_halted(ohci: *mut ohci_hcd, td: *mut td, cc: i32) {
-let urb: *mut urb = unsafe { (*td).urb };
-let urb_priv: *mut urb_priv = (unsafe { (*urb).hcpriv }) as *mut urb_priv;
-let ed: *mut ed = unsafe { (*td).ed };
-let mut tmp: *mut list_head = unsafe { (*td).td_list.next };
-let toggle: u32 = (unsafe { (*ed).hwHeadP }) & cpu_to_hc32(ohci as *const ohci_hcd, 2u32);
-// clear ed halt; this is the td that caused it, but keep it inactive
-// until its urb->complete() has a chance to clean up.
-let __v0: u32 = cpu_to_hc32(ohci as *const ohci_hcd, 16384u32);
-unsafe {
-(*ed).hwINFO = (*ed).hwINFO | __v0;
-}
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-let __v6: u32 = !cpu_to_hc32(ohci as *const ohci_hcd, 1u32);
-unsafe {
-(*ed).hwHeadP = (*ed).hwHeadP & __v6;
-}
-// Get rid of all later tds from this urb.  We don't have
-// to be careful: no errors and nothing was transferred.
-// Also patch the ed so it looks as if those tds completed normally.
-while tmp != unsafe { core::ptr::addr_of_mut!((*ed).td_list) } {
-let mut next: *mut td = unsafe { core::mem::zeroed() };
-next = list_entry__3!(tmp, td);
-tmp = unsafe { (*next).td_list.next };
-if (unsafe { (*next).urb }) != urb {
-break;
-}
-// NOTE: if multi-td control DATA segments get supported,
-// this urb had one of them, this td wasn't the last td
-// in that segment (TD_R clear), this ed halted because
-// of a short read, _and_ URB_SHORT_NOT_OK is clear ...
-// then we need to leave the control STATUS packet queued
-// and clear ED_SKIP.
-list_del(unsafe { core::ptr::addr_of_mut!((*next).td_list) });
-unsafe {
-(*urb_priv).td_cnt = ((*urb_priv).td_cnt as i32).wrapping_add(1) as u16;
-}
-unsafe {
-(*ed).hwHeadP = (*next).hwNextTD | toggle;
-}
-}
-// help for troubleshooting:  report anything that
-// looks odd ... that doesn't include protocol stalls
-// (or maybe some other things)
-match cc {
-9 => {
-if (unsafe { (*urb).transfer_flags }) & 1 != 0 {
-if !usb_pipecontrol!(unsafe { (*urb).pipe }) {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"urb %p path %s ep%d%s %08x cc %d --> status %d\n".as_ptr() as *const u8, urb, (*(*urb).dev).devpath.as_mut_ptr() as *mut u8, usb_pipeendpoint!(unsafe { (*urb).pipe }), if usb_pipein!(unsafe { (*urb).pipe }) != 0 { c"in".as_ptr() as *mut u8 } else { c"out".as_ptr() as *mut u8 }, hc32_to_cpu(ohci as *const ohci_hcd, (*td).hwINFO), cc, cc_to_error.0[cc as usize]) };
-}
-}
-}
-}
-4 => {
-if !usb_pipecontrol!(unsafe { (*urb).pipe }) {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"urb %p path %s ep%d%s %08x cc %d --> status %d\n".as_ptr() as *const u8, urb, (*(*urb).dev).devpath.as_mut_ptr() as *mut u8, usb_pipeendpoint!(unsafe { (*urb).pipe }), if usb_pipein!(unsafe { (*urb).pipe }) != 0 { c"in".as_ptr() as *mut u8 } else { c"out".as_ptr() as *mut u8 }, hc32_to_cpu(ohci as *const ohci_hcd, (*td).hwINFO), cc, cc_to_error.0[cc as usize]) };
-}
-}
-}
-_ => {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"urb %p path %s ep%d%s %08x cc %d --> status %d\n".as_ptr() as *const u8, urb, (*(*urb).dev).devpath.as_mut_ptr() as *mut u8, usb_pipeendpoint!(unsafe { (*urb).pipe }), if usb_pipein!(unsafe { (*urb).pipe }) != 0 { c"in".as_ptr() as *mut u8 } else { c"out".as_ptr() as *mut u8 }, hc32_to_cpu(ohci as *const ohci_hcd, (*td).hwINFO), cc, cc_to_error.0[cc as usize]) };
-}
-}
-}
+    let urb: *mut urb = unsafe { (*td).urb };
+    let urb_priv: *mut urb_priv = unsafe { (*urb).hcpriv as *mut urb_priv };
+    let ed: *mut ed = unsafe { (*td).ed };
+    let mut tmp: *mut list_head = unsafe { (*td).td_list.next };
+    let toggle: u32 = (unsafe { (*ed).hwHeadP })
+        & cpu_to_hc32(ohci as *const ohci_hcd, ED_C as u32);
+    // clear ed halt; this is the td that caused it, but keep it inactive
+    // until its urb->complete() has a chance to clean up.
+    let __v0: u32 = cpu_to_hc32(ohci as *const ohci_hcd, ED_SKIP as u32);
+    unsafe {
+        (*ed).hwINFO |= __v0;
+    }
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("sfence", options(nostack, att_syntax));
+    }
+    let __v1: u32 = !cpu_to_hc32(ohci as *const ohci_hcd, ED_H as u32);
+    unsafe {
+        (*ed).hwHeadP &= __v1;
+    }
+    // Get rid of all later tds from this urb.  We don't have
+    // to be careful: no errors and nothing was transferred.
+    // Also patch the ed so it looks as if those tds completed normally.
+    while tmp != unsafe { core::ptr::addr_of_mut!((*ed).td_list) } {
+        let mut next: *mut td = core::ptr::null_mut();
+        next = list_entry__3!(tmp, td);
+        tmp = unsafe { (*next).td_list.next };
+        if (unsafe { (*next).urb }) != urb {
+            break;
+        }
+        // NOTE: if multi-td control DATA segments get supported,
+        // this urb had one of them, this td wasn't the last td
+        // in that segment (TD_R clear), this ed halted because
+        // of a short read, _and_ URB_SHORT_NOT_OK is clear ...
+        // then we need to leave the control STATUS packet queued
+        // and clear ED_SKIP.
+        list_del(unsafe { core::ptr::addr_of_mut!((*next).td_list) });
+        unsafe {
+            (*urb_priv).td_cnt = ((*urb_priv).td_cnt as i32).wrapping_add(1) as u16;
+            (*ed).hwHeadP = (*next).hwNextTD | toggle;
+        }
+    }
+    // help for troubleshooting:  report anything that
+    // looks odd ... that doesn't include protocol stalls
+    // (or maybe some other things)
+    match cc {
+        0x09 => {
+            if (unsafe { (*urb).transfer_flags }) & (URB_SHORT_NOT_OK as u32) != 0 {
+                if !unsafe { usb_pipecontrol!((*urb).pipe) } {
+                    unsafe {
+                        ohci_dbg__3!(
+                            ohci,
+                            c"urb %p path %s ep%d%s %08x cc %d --> status %d\n".as_ptr()
+                                as *mut u8,
+                            urb,
+                            (*(*urb).dev).devpath.as_mut_ptr(),
+                            usb_pipeendpoint!((*urb).pipe),
+                            if usb_pipein!((*urb).pipe) != 0 {
+                                c"in".as_ptr() as *mut u8
+                            } else {
+                                c"out".as_ptr() as *mut u8
+                            },
+                            hc32_to_cpu(ohci as *const ohci_hcd, (*td).hwINFO),
+                            cc,
+                            cc_to_error.0[cc as usize]
+                        );
+                    }
+                }
+            }
+        }
+        0x04 => {
+            if !unsafe { usb_pipecontrol!((*urb).pipe) } {
+                unsafe {
+                    ohci_dbg__3!(
+                        ohci,
+                        c"urb %p path %s ep%d%s %08x cc %d --> status %d\n".as_ptr()
+                            as *mut u8,
+                        urb,
+                        (*(*urb).dev).devpath.as_mut_ptr(),
+                        usb_pipeendpoint!((*urb).pipe),
+                        if usb_pipein!((*urb).pipe) != 0 {
+                            c"in".as_ptr() as *mut u8
+                        } else {
+                            c"out".as_ptr() as *mut u8
+                        },
+                        hc32_to_cpu(ohci as *const ohci_hcd, (*td).hwINFO),
+                        cc,
+                        cc_to_error.0[cc as usize]
+                    );
+                }
+            }
+        }
+        _ => {
+            unsafe {
+                ohci_dbg__3!(
+                    ohci,
+                    c"urb %p path %s ep%d%s %08x cc %d --> status %d\n".as_ptr()
+                        as *mut u8,
+                    urb,
+                    (*(*urb).dev).devpath.as_mut_ptr(),
+                    usb_pipeendpoint!((*urb).pipe),
+                    if usb_pipein!((*urb).pipe) != 0 {
+                        c"in".as_ptr() as *mut u8
+                    } else {
+                        c"out".as_ptr() as *mut u8
+                    },
+                    hc32_to_cpu(ohci as *const ohci_hcd, (*td).hwINFO),
+                    cc,
+                    cc_to_error.0[cc as usize]
+                );
+            }
+        }
+    }
 }
 
 fn add_to_done_list(ohci: *mut ohci_hcd, td: *mut td) {
-let mut td2: *mut td = unsafe { core::mem::zeroed() };
-let mut td_prev: *mut td = unsafe { core::mem::zeroed() };
-let mut ed: *mut ed = unsafe { core::mem::zeroed() };
-if !unsafe { (*td).next_dl_td }.is_null() {
-return;
-}
-// Already on the list
-// Add all the TDs going back until we reach one that's on the list
-ed = unsafe { (*td).ed };
-let __v0: *mut td = td;
-td_prev = __v0;
-td2 = __v0;
-td2 = list_prev_entry__2!(td2, td_list);
-while list_entry_is_head!(td2, unsafe { core::ptr::addr_of_mut!((*ed).td_list) }, td_list) == 0 {
-if !unsafe { (*td2).next_dl_td }.is_null() {
-break;
-}
-unsafe {
-(*td2).next_dl_td = td_prev;
-}
-td_prev = td2;
-td2 = list_prev_entry__2!(td2, td_list);
-}
-if !unsafe { (*ohci).dl_end }.is_null() {
-unsafe {
-(*(*ohci).dl_end).next_dl_td = td_prev;
-}
-} else {
-unsafe {
-(*ohci).dl_start = td_prev;
-}
-}
-// Make td->next_dl_td point to td itself, to mark the fact
-// that td is on the done list.
-let __v4: *mut td = td;
-unsafe {
-(*td).next_dl_td = __v4;
-}
-unsafe {
-(*ohci).dl_end = __v4;
-}
-// Did we just add the latest pending TD?
-td2 = unsafe { (*ed).pending_td };
-if !td2.is_null() && !unsafe { (*td2).next_dl_td }.is_null() {
-unsafe {
-(*ed).pending_td = core::ptr::null_mut::<td>();
-}
-}
+    let mut td2: *mut td = core::ptr::null_mut();
+    let mut td_prev: *mut td = core::ptr::null_mut();
+    let mut ed: *mut ed = core::ptr::null_mut();
+    if !::slate_support::opaque_is_null(unsafe { (*td).next_dl_td }) {
+        return;
+    } // Already on the list
+    // Add all the TDs going back until we reach one that's on the list
+    ed = unsafe { (*td).ed };
+    td_prev = td;
+    td2 = td;
+    td2 = list_prev_entry__2!(td2, td_list);
+    while (unsafe {
+        list_entry_is_head!(td2, core::ptr::addr_of_mut!((*ed).td_list), td_list)
+    }) == 0 {
+        if !::slate_support::opaque_is_null(unsafe { (*td2).next_dl_td }) {
+            break;
+        }
+        unsafe {
+            (*td2).next_dl_td = td_prev;
+        }
+        td_prev = td2;
+        td2 = list_prev_entry__2!(td2, td_list);
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*ohci).dl_end }) {
+        unsafe {
+            (*(*ohci).dl_end).next_dl_td = td_prev;
+        }
+    } else {
+        unsafe {
+            (*ohci).dl_start = td_prev;
+        }
+    }
+    // Make td->next_dl_td point to td itself, to mark the fact
+    // that td is on the done list.
+    unsafe {
+        (*td).next_dl_td = td;
+        (*ohci).dl_end = td;
+    }
+    // Did we just add the latest pending TD?
+    td2 = unsafe { (*ed).pending_td };
+    if !::slate_support::opaque_is_null(td2)
+        && !::slate_support::opaque_is_null(unsafe { (*td2).next_dl_td }) {
+        unsafe {
+            (*ed).pending_td = core::ptr::null_mut::<td>();
+        }
+    }
 }
 
 fn update_done_list(ohci: *mut ohci_hcd) {
-let mut td_dma: u32 = 0;
-let mut td: *mut td = core::ptr::null_mut::<td>();
-td_dma = hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*(*ohci).hcca).done_head) }) as *const u32);
-unsafe {
-(*(*ohci).hcca).done_head = 0;
-}
-loop {
-kcsan_wmb!();
-unsafe {
-core::arch::asm!("sfence", options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-// get TD from hc's singly linked list, and
-// add to ours.  ed->td_list changes later.
-while td_dma != 0 {
-let mut cc: i32 = 0;
-td = dma_to_td(ohci, td_dma as u64);
-if td.is_null() {
-while false {
-}
-unsafe { _dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"bad entry %8x\n".as_ptr() as *const u8, td_dma) };
-break;
-}
-let __v4: u32 = cpu_to_hc32(ohci as *const ohci_hcd, 131072u32);
-unsafe {
-(*td).hwINFO = (*td).hwINFO | __v4;
-}
-cc = TD_CC_GET!(hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*td).hwINFO) }) as *const u32)) as i32;
-// Non-iso endpoints can halt on error; un-halt,
-// and dequeue any other TDs from this urb.
-// No other TD could have caused the halt.
-let __v8: bool = cc != 0 && (unsafe { (*(*td).ed).hwHeadP }) & cpu_to_hc32(ohci as *const ohci_hcd, 1u32) != 0;
-if __v8 {
-ed_halted(ohci, td, cc);
-}
-td_dma = hc32_to_cpup(ohci as *const ohci_hcd, (unsafe { core::ptr::addr_of_mut!((*td).hwNextTD) }) as *const u32);
-add_to_done_list(ohci, td);
-}
+    let mut td_dma: u32 = 0;
+    let mut td: *mut td = core::ptr::null_mut::<td>();
+    td_dma = hc32_to_cpup(
+        ohci as *const ohci_hcd,
+        unsafe { core::ptr::addr_of_mut!((*(*ohci).hcca).done_head) as *const u32 },
+    );
+    unsafe {
+        (*(*ohci).hcca).done_head = 0;
+    }
+    kcsan_wmb!();
+    unsafe {
+        core::arch::asm!("sfence", options(nostack, att_syntax));
+    }
+    // get TD from hc's singly linked list, and
+    // add to ours.  ed->td_list changes later.
+    while td_dma != 0 {
+        let mut cc: i32 = 0;
+        td = dma_to_td(ohci, td_dma as u64);
+        if ::slate_support::opaque_is_null(td) {
+            ohci_err__4!(ohci, c"bad entry %8x\n".as_ptr() as *mut u8, td_dma);
+            break;
+        }
+        let __v1: u32 = cpu_to_hc32(ohci as *const ohci_hcd, TD_DONE as u32);
+        unsafe {
+            (*td).hwINFO |= __v1;
+        }
+        cc = TD_CC_GET!(
+            hc32_to_cpup(
+                ohci as *const ohci_hcd,
+                unsafe { core::ptr::addr_of_mut!((*td).hwINFO) as *const u32 },
+            )
+        ) as i32;
+        // Non-iso endpoints can halt on error; un-halt,
+        // and dequeue any other TDs from this urb.
+        // No other TD could have caused the halt.
+        if cc != TD_CC_NOERROR
+            && (unsafe { (*(*td).ed).hwHeadP })
+                & cpu_to_hc32(ohci as *const ohci_hcd, ED_H as u32) != 0 {
+            ed_halted(ohci, td, cc);
+        }
+        td_dma = hc32_to_cpup(
+            ohci as *const ohci_hcd,
+            unsafe { core::ptr::addr_of_mut!((*td).hwNextTD) as *const u32 },
+        );
+        add_to_done_list(ohci, td);
+    }
 }
 
 fn finish_unlinks(ohci: *mut ohci_hcd) {
-let mut control: u32 = unsafe { core::mem::zeroed() };
-let mut command: u32 = unsafe { core::mem::zeroed() };
-let mut __v13: bool = unsafe { core::mem::zeroed() };
-let mut tdINFO: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u32 = core::ptr::addr_of_mut!(tdINFO) as *mut u32;
-let mut savebits: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_27: *mut u32 = core::ptr::addr_of_mut!(savebits) as *mut u32;
-let mut urb_priv: core::mem::MaybeUninit<*mut urb_priv> = core::mem::MaybeUninit::uninit();
-let __slate_slot_28: *mut *mut urb_priv = core::ptr::addr_of_mut!(urb_priv) as *mut *mut urb_priv;
-let mut urb: core::mem::MaybeUninit<*mut urb> = core::mem::MaybeUninit::uninit();
-let __slate_slot_29: *mut *mut urb = core::ptr::addr_of_mut!(urb) as *mut *mut urb;
-let mut td: core::mem::MaybeUninit<*mut td> = core::mem::MaybeUninit::uninit();
-let __slate_slot_30: *mut *mut td = core::ptr::addr_of_mut!(td) as *mut *mut td;
-let mut head: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut u32 = core::ptr::addr_of_mut!(head) as *mut u32;
-let mut td: core::mem::MaybeUninit<*mut td> = core::mem::MaybeUninit::uninit();
-let __slate_slot_41: *mut *mut td = core::ptr::addr_of_mut!(td) as *mut *mut td;
-let mut prev: core::mem::MaybeUninit<*mut u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_42: *mut *mut u32 = core::ptr::addr_of_mut!(prev) as *mut *mut u32;
-let mut modified: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_43: *mut i32 = core::ptr::addr_of_mut!(modified) as *mut i32;
-let mut completed: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_44: *mut i32 = core::ptr::addr_of_mut!(completed) as *mut i32;
-let mut tmp: core::mem::MaybeUninit<*mut list_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_45: *mut *mut list_head = core::ptr::addr_of_mut!(tmp) as *mut *mut list_head;
-let mut entry: core::mem::MaybeUninit<*mut list_head> = core::mem::MaybeUninit::uninit();
-let __slate_slot_46: *mut *mut list_head = core::ptr::addr_of_mut!(entry) as *mut *mut list_head;
-let mut last: core::mem::MaybeUninit<*mut *mut ed> = core::mem::MaybeUninit::uninit();
-let __slate_slot_48: *mut *mut *mut ed = core::ptr::addr_of_mut!(last) as *mut *mut *mut ed;
-let mut ed: core::mem::MaybeUninit<*mut ed> = core::mem::MaybeUninit::uninit();
-let __slate_slot_49: *mut *mut ed = core::ptr::addr_of_mut!(ed) as *mut *mut ed;
-let mut tick: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-tick = ohci_frame_no(ohci as *const ohci_hcd) as u32;
-let __slate_auto_bytes_10 = __slate_slot_49 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_11 = __slate_slot_48 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 8usize);
-'__loop_52: loop {
-*__slate_slot_48 = core::ptr::addr_of_mut!((*ohci).ed_rm_list);
-*__slate_slot_49 = *(*__slate_slot_48);
-loop {
-if !(*__slate_slot_49).is_null() {
-'__join_21: {
-'__join_50: {
-let __slate_auto_bytes_5 = __slate_slot_46 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_6 = __slate_slot_45 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_7 = __slate_slot_44 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_8 = __slate_slot_43 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_42 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-// only take off EDs that the HC isn't using, accounting for
-// frame counter wraps and EDs with partially retired TDs
-if !(likely!(((*ohci).rh_state as u32) == 2) != 0 && tick_before!(tick, unsafe { (*(*__slate_slot_49)).tick })) {
-if list_empty(core::ptr::addr_of_mut!((*(*__slate_slot_49)).td_list) as *const list_head) == 0 {
-let __slate_auto_bytes_4 = __slate_slot_41 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_41 = list_first_entry__4!(core::ptr::addr_of_mut!((*(*__slate_slot_49)).td_list), td);
-// INTR_WDH may need to clean up first
-*__slate_slot_40 = hc32_to_cpu(ohci as *const ohci_hcd, (*(*__slate_slot_49)).hwHeadP) & 4294967264u32;
-if (*(*__slate_slot_41)).td_dma != (*__slate_slot_40 as u64) && ((*ohci).rh_state as u32) == 2 {
-break '__join_50;
-} else {
-// Don't mess up anything already on the done list
-if !unsafe { (*(*__slate_slot_41)).next_dl_td }.is_null() {
-break '__join_50;
-}
-}
-}
-// ED's now officially unlinked, hc doesn't see
-let __v39: u32 = !cpu_to_hc32(ohci as *const ohci_hcd, 1u32);
-let __v38: *mut ed = *__slate_slot_49;
-(*__v38).hwHeadP = (*__v38).hwHeadP & __v39;
-(*(*__slate_slot_49)).hwNextED = 0;
-loop {
-kcsan_wmb!();
-core::arch::asm!("sfence", options(nostack, att_syntax));
-if true {
-break;
-}
-}
-let __v35: u32 = !cpu_to_hc32(ohci as *const ohci_hcd, 134234112u32);
-let __v34: *mut ed = *__slate_slot_49;
-(*__v34).hwINFO = (*__v34).hwINFO & __v35;
-// reentrancy:  if we drop the schedule lock, someone might
-// have modified this list.  normally it's just prepending
-// entries (which we'd ignore), but paranoia won't hurt.
-*(*__slate_slot_48) = (*(*__slate_slot_49)).ed_next;
-(*(*__slate_slot_49)).ed_next = core::ptr::null_mut::<ed>();
-*__slate_slot_43 = 0;
-// unlink urbs as requested, but rescan the list after
-// we call a completion since it might have unlinked
-// another (earlier) urb
-//
-// When we get here, the HC doesn't see this ed.  But it
-// must not be rescheduled until all completed URBs have
-// been given back to the driver.
-loop {
-*__slate_slot_44 = 0;
-*__slate_slot_42 = core::ptr::addr_of_mut!((*(*__slate_slot_49)).hwHeadP);
-*__slate_slot_46 = (*core::ptr::addr_of_mut!((*(*__slate_slot_49)).td_list)).next;
-*__slate_slot_45 = (*(*__slate_slot_46)).next;
-while list_is_head(*__slate_slot_46 as *const list_head, core::ptr::addr_of_mut!((*(*__slate_slot_49)).td_list) as *const list_head) == 0 {
-let __slate_auto_bytes_12 = __slate_slot_30 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_29 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_2 = __slate_slot_28 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_27 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-*__slate_slot_30 = list_entry__3!(*__slate_slot_46, td);
-*__slate_slot_29 = (*(*__slate_slot_30)).urb;
-*__slate_slot_28 = (*(*(*__slate_slot_30)).urb).hcpriv as *mut urb_priv;
-if (*(*__slate_slot_29)).unlinked == 0 {
-*__slate_slot_42 = core::ptr::addr_of_mut!((*(*__slate_slot_30)).hwNextTD);
-} else {
-// patch pointer hc uses
-*__slate_slot_27 = *(*__slate_slot_42) & !cpu_to_hc32(ohci as *const ohci_hcd, 4294967264u32);
-*(*__slate_slot_42) = (*(*__slate_slot_30)).hwNextTD | *__slate_slot_27;
-// If this was unlinked, the TD may not have been
-// retired ... so manually save the data toggle.
-// The controller ignores the value we save for
-// control and ISO endpoints.
-*__slate_slot_26 = hc32_to_cpup(ohci as *const ohci_hcd, core::ptr::addr_of_mut!((*(*__slate_slot_30)).hwINFO) as *const u32);
-if *__slate_slot_26 & 50331648 == 33554432 {
-let __v21: u32 = !cpu_to_hc32(ohci as *const ohci_hcd, 2u32);
-let __v20: *mut ed = *__slate_slot_49;
-(*__v20).hwHeadP = (*__v20).hwHeadP & __v21;
-} else {
-if *__slate_slot_26 & 50331648 == 50331648 {
-let __v25: u32 = cpu_to_hc32(ohci as *const ohci_hcd, 2u32);
-let __v24: *mut ed = *__slate_slot_49;
-(*__v24).hwHeadP = (*__v24).hwHeadP | __v25;
-}
-}
-// HC may have partly processed this TD
-td_done(ohci, *__slate_slot_29, *__slate_slot_30);
-let __v17: *mut urb_priv = *__slate_slot_28;
-(*__v17).td_cnt = ((*__v17).td_cnt as i32).wrapping_add(1) as u16;
-// if URB is done, clean up
-if ((*(*__slate_slot_28)).td_cnt as i32) >= ((*(*__slate_slot_28)).length as i32) {
-*__slate_slot_44 = 1;
-*__slate_slot_43 = 1;
-finish_urb(ohci, *__slate_slot_29, 0i32);
-}
-}
-*__slate_slot_46 = *__slate_slot_45;
-*__slate_slot_45 = (*(*__slate_slot_46)).next;
-}
-if *__slate_slot_44 != 0 {
-__v13 = list_empty(core::ptr::addr_of_mut!((*(*__slate_slot_49)).td_list) as *const list_head) == 0;
-} else {
-__v13 = false;
-}
-if !__v13 {
-break;
-}
-}
-// If no TDs are queued, ED is now idle.
-// Otherwise, if the HC is running, reschedule.
-// If the HC isn't running, add ED back to the
-// start of the list for later processing.
-if list_empty(core::ptr::addr_of_mut!((*(*__slate_slot_49)).td_list) as *const list_head) != 0 {
-(*(*__slate_slot_49)).state = 0;
-list_del(core::ptr::addr_of_mut!((*(*__slate_slot_49)).in_use_list));
-} else {
-if ((*ohci).rh_state as u32) == 2 {
-ed_schedule(ohci, *__slate_slot_49);
-} else {
-(*(*__slate_slot_49)).ed_next = (*ohci).ed_rm_list;
-(*ohci).ed_rm_list = *__slate_slot_49;
-// Don't loop on the same ED
-if *__slate_slot_48 == core::ptr::addr_of_mut!((*ohci).ed_rm_list) {
-*__slate_slot_48 = core::ptr::addr_of_mut!((*(*__slate_slot_49)).ed_next);
-}
-}
-}
-if *__slate_slot_43 != 0 {
-continue '__loop_52;
-} else {
-break '__join_21;
-}
-}
-}
-*__slate_slot_48 = core::ptr::addr_of_mut!((*(*__slate_slot_49)).ed_next);
-}
-*__slate_slot_49 = *(*__slate_slot_48);
-} else {
-break '__loop_52;
-}
-}
-}
-// maybe reenable control and bulk lists
-if ((*ohci).rh_state as u32) == 2 && unsafe { (*ohci).ed_rm_list }.is_null() {
-command = 0;
-control = 0;
-if !unsafe { (*ohci).ed_controltail }.is_null() {
-command |= 2u32;
-if quirk_zfmicro(ohci) != 0 {
-mdelay!(1i32);
-}
-if (*ohci).hc_control & 16u32 == 0 {
-control |= 16u32;
-ohci_writel!(ohci, 0i32, core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlcurrent));
-}
-}
-if !unsafe { (*ohci).ed_bulktail }.is_null() {
-command |= 4u32;
-if quirk_zfmicro(ohci) != 0 {
-mdelay!(1i32);
-}
-if (*ohci).hc_control & 32u32 == 0 {
-control |= 32u32;
-ohci_writel!(ohci, 0i32, core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkcurrent));
-}
-}
-// CLE/BLE to enable, CLF/BLF to (maybe) kickstart
-if control != 0 {
-(*ohci).hc_control = (*ohci).hc_control | control;
-if quirk_zfmicro(ohci) != 0 {
-mdelay!(1i32);
-}
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-}
-if command != 0 {
-if quirk_zfmicro(ohci) != 0 {
-mdelay!(1i32);
-}
-ohci_writel__2!(ohci, command, core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus));
-}
-}
-}
+    let tick: u32 = ohci_frame_no(ohci as *const ohci_hcd) as u32;
+    let mut ed: *mut ed = core::ptr::null_mut();
+    let mut last: *mut *mut ed = core::ptr::null_mut();
+    '__slate_break_9: loop {
+        last = unsafe { core::ptr::addr_of_mut!((*ohci).ed_rm_list) };
+        ed = unsafe { *last };
+        while !::slate_support::opaque_is_null(ed) {
+            '__slate_continue_1: {
+                let mut entry: *mut list_head = core::ptr::null_mut();
+                let mut tmp: *mut list_head = core::ptr::null_mut();
+                let mut completed: bool = false;
+                let mut modified: bool = false;
+                let mut prev: *mut u32 = core::ptr::null_mut();
+                // only take off EDs that the HC isn't using, accounting for
+                // frame counter wraps and EDs with partially retired TDs
+                let mut head: u32 = 0;
+                let mut td: *mut td = core::ptr::null_mut();
+                if likely!((unsafe { (*ohci).rh_state }) == OHCI_RH_RUNNING) != 0
+                    && unsafe { tick_before!(tick, (*ed).tick) } {
+                    last = unsafe { core::ptr::addr_of_mut!((*ed).ed_next) };
+                    break '__slate_continue_1;
+                } else {
+                    if list_empty(
+                        unsafe {
+                            core::ptr::addr_of_mut!((*ed).td_list) as *const list_head
+                        },
+                    ) == 0 {
+                        let __slate_auto_bytes = (core::ptr::addr_of_mut!(td)
+                            as *mut *mut td) as *mut u8;
+                        unsafe {
+                            core::ptr::write_bytes(
+                                __slate_auto_bytes.add(0usize),
+                                0u8,
+                                8usize,
+                            )
+                        };
+                        let __slate_auto_bytes = (core::ptr::addr_of_mut!(head)
+                            as *mut u32) as *mut u8;
+                        unsafe {
+                            core::ptr::write_bytes(
+                                __slate_auto_bytes.add(0usize),
+                                0u8,
+                                4usize,
+                            )
+                        };
+                        td = unsafe {
+                            list_first_entry__5!(
+                                core::ptr::addr_of_mut!((*ed).td_list),
+                                td
+                            )
+                        };
+                        // INTR_WDH may need to clean up first
+                        head = hc32_to_cpu(
+                            ohci as *const ohci_hcd,
+                            unsafe { (*ed).hwHeadP },
+                        ) & TD_MASK;
+                        if (unsafe { (*td).td_dma }) != (head as u64)
+                            && (unsafe { (*ohci).rh_state }) == OHCI_RH_RUNNING {
+                            last = unsafe { core::ptr::addr_of_mut!((*ed).ed_next) };
+                            break '__slate_continue_1;
+                        } else {
+                            // Don't mess up anything already on the done list
+                            if !::slate_support::opaque_is_null(
+                                unsafe { (*td).next_dl_td },
+                            ) {
+                                last = unsafe { core::ptr::addr_of_mut!((*ed).ed_next) };
+                                break '__slate_continue_1;
+                            }
+                        }
+                    }
+                }
+                // ED's now officially unlinked, hc doesn't see
+                let __v2: u32 = !cpu_to_hc32(ohci as *const ohci_hcd, ED_H as u32);
+                unsafe {
+                    (*ed).hwHeadP &= __v2;
+                    (*ed).hwNextED = 0;
+                }
+                kcsan_wmb!();
+                unsafe {
+                    core::arch::asm!("sfence", options(nostack, att_syntax));
+                }
+                let __v3: u32 = !cpu_to_hc32(
+                    ohci as *const ohci_hcd,
+                    (ED_SKIP | ED_DEQUEUE) as u32,
+                );
+                unsafe {
+                    (*ed).hwINFO &= __v3;
+                }
+                // reentrancy:  if we drop the schedule lock, someone might
+                // have modified this list.  normally it's just prepending
+                // entries (which we'd ignore), but paranoia won't hurt.
+                unsafe {
+                    *last = (*ed).ed_next;
+                    (*ed).ed_next = core::ptr::null_mut::<ed>();
+                }
+                modified = false;
+                // unlink urbs as requested, but rescan the list after
+                // we call a completion since it might have unlinked
+                // another (earlier) urb
+                //
+                // When we get here, the HC doesn't see this ed.  But it
+                // must not be rescheduled until all completed URBs have
+                // been given back to the driver.
+                loop {
+                    completed = false;
+                    prev = unsafe { core::ptr::addr_of_mut!((*ed).hwHeadP) };
+                    entry = unsafe { (*core::ptr::addr_of_mut!((*ed).td_list)).next };
+                    tmp = unsafe { (*entry).next };
+                    while list_is_head(
+                        entry as *const list_head,
+                        unsafe {
+                            core::ptr::addr_of_mut!((*ed).td_list) as *const list_head
+                        },
+                    ) == 0 {
+                        let mut td: *mut td = core::ptr::null_mut();
+                        let mut urb: *mut urb = core::ptr::null_mut();
+                        let mut urb_priv: *mut urb_priv = core::ptr::null_mut();
+                        let mut savebits: u32 = 0;
+                        let mut tdINFO: u32 = 0;
+                        td = list_entry__3!(entry, td);
+                        urb = unsafe { (*td).urb };
+                        urb_priv = unsafe { (*(*td).urb).hcpriv as *mut urb_priv };
+                        if (unsafe { (*urb).unlinked }) == 0 {
+                            prev = unsafe { core::ptr::addr_of_mut!((*td).hwNextTD) };
+                        } else {
+                            // patch pointer hc uses
+                            savebits = (unsafe { *prev })
+                                & !cpu_to_hc32(ohci as *const ohci_hcd, TD_MASK);
+                            unsafe {
+                                *prev = (*td).hwNextTD | savebits;
+                            }
+                            // If this was unlinked, the TD may not have been
+                            // retired ... so manually save the data toggle.
+                            // The controller ignores the value we save for
+                            // control and ISO endpoints.
+                            tdINFO = hc32_to_cpup(
+                                ohci as *const ohci_hcd,
+                                unsafe {
+                                    core::ptr::addr_of_mut!((*td).hwINFO) as *const u32
+                                },
+                            );
+                            if tdINFO & (TD_T as u32) == (TD_T_DATA0 as u32) {
+                                let __v6: u32 = !cpu_to_hc32(
+                                    ohci as *const ohci_hcd,
+                                    ED_C as u32,
+                                );
+                                unsafe {
+                                    (*ed).hwHeadP &= __v6;
+                                }
+                            } else {
+                                if tdINFO & (TD_T as u32) == (TD_T_DATA1 as u32) {
+                                    let __v7: u32 = cpu_to_hc32(
+                                        ohci as *const ohci_hcd,
+                                        ED_C as u32,
+                                    );
+                                    unsafe {
+                                        (*ed).hwHeadP |= __v7;
+                                    }
+                                }
+                            }
+                            // HC may have partly processed this TD
+                            td_done(ohci, urb, td);
+                            unsafe {
+                                (*urb_priv).td_cnt = ((*urb_priv).td_cnt as i32)
+                                    .wrapping_add(1) as u16;
+                            }
+                            // if URB is done, clean up
+                            if unsafe {
+                                ((*urb_priv).td_cnt as i32) >= ((*urb_priv).length as i32)
+                            } {
+                                completed = true;
+                                modified = true;
+                                finish_urb(ohci, urb, 0i32);
+                            }
+                        }
+                        entry = tmp;
+                        tmp = unsafe { (*entry).next };
+                    }
+                    if !(completed
+                        && list_empty(
+                            unsafe {
+                                core::ptr::addr_of_mut!((*ed).td_list) as *const list_head
+                            },
+                        ) == 0) {
+                        break;
+                    }
+                }
+                // If no TDs are queued, ED is now idle.
+                // Otherwise, if the HC is running, reschedule.
+                // If the HC isn't running, add ED back to the
+                // start of the list for later processing.
+                if list_empty(
+                    unsafe { core::ptr::addr_of_mut!((*ed).td_list) as *const list_head },
+                ) != 0 {
+                    unsafe {
+                        (*ed).state = ED_IDLE as u8;
+                    }
+                    list_del(unsafe { core::ptr::addr_of_mut!((*ed).in_use_list) });
+                } else {
+                    if (unsafe { (*ohci).rh_state }) == OHCI_RH_RUNNING {
+                        ed_schedule(ohci, ed);
+                    } else {
+                        unsafe {
+                            (*ed).ed_next = (*ohci).ed_rm_list;
+                            (*ohci).ed_rm_list = ed;
+                        }
+                        // Don't loop on the same ED
+                        if last
+                            == unsafe { core::ptr::addr_of_mut!((*ohci).ed_rm_list) } {
+                            last = unsafe { core::ptr::addr_of_mut!((*ed).ed_next) };
+                        }
+                    }
+                }
+                if modified {
+                    continue '__slate_break_9;
+                }
+            }
+            ed = unsafe { *last };
+        }
+        break '__slate_break_9;
+    }
+    // maybe reenable control and bulk lists
+    if (unsafe { (*ohci).rh_state }) == OHCI_RH_RUNNING
+        && ::slate_support::opaque_is_null(unsafe { (*ohci).ed_rm_list }) {
+        let mut command: u32 = 0;
+        let mut control: u32 = 0;
+        if !::slate_support::opaque_is_null(unsafe { (*ohci).ed_controltail }) {
+            command |= OHCI_CLF as u32;
+            if quirk_zfmicro(ohci) != 0 {
+                mdelay!(1i32);
+            }
+            if (unsafe { (*ohci).hc_control }) & (OHCI_CTRL_CLE as u32) == 0 {
+                control |= OHCI_CTRL_CLE as u32;
+                unsafe {
+                    ohci_writel!(
+                        ohci,
+                        0i32,
+                        core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlcurrent)
+                    );
+                }
+            }
+        }
+        if !::slate_support::opaque_is_null(unsafe { (*ohci).ed_bulktail }) {
+            command |= OHCI_BLF as u32;
+            if quirk_zfmicro(ohci) != 0 {
+                mdelay!(1i32);
+            }
+            if (unsafe { (*ohci).hc_control }) & (OHCI_CTRL_BLE as u32) == 0 {
+                control |= OHCI_CTRL_BLE as u32;
+                unsafe {
+                    ohci_writel!(
+                        ohci,
+                        0i32,
+                        core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkcurrent)
+                    );
+                }
+            }
+        }
+        // CLE/BLE to enable, CLF/BLF to (maybe) kickstart
+        if control != 0 {
+            unsafe {
+                (*ohci).hc_control |= control;
+            }
+            if quirk_zfmicro(ohci) != 0 {
+                mdelay!(1i32);
+            }
+            unsafe {
+                ohci_writel__2!(
+                    ohci,
+                    (*ohci).hc_control,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                );
+            }
+        }
+        if command != 0 {
+            if quirk_zfmicro(ohci) != 0 {
+                mdelay!(1i32);
+            }
+            unsafe {
+                ohci_writel__2!(
+                    ohci,
+                    command,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)
+                );
+            }
+        }
+    }
 }
 
 fn takeback_td(ohci: *mut ohci_hcd, mut td: *mut td) {
-let urb: *mut urb = unsafe { (*td).urb };
-let urb_priv: *mut urb_priv = (unsafe { (*urb).hcpriv }) as *mut urb_priv;
-let ed: *mut ed = unsafe { (*td).ed };
-let mut status: i32 = 0;
-// update URB's length and status from TD
-status = td_done(ohci, urb, td);
-unsafe {
-(*urb_priv).td_cnt = ((*urb_priv).td_cnt as i32).wrapping_add(1) as u16;
-}
-// If all this urb's TDs are done, call complete()
-if ((unsafe { (*urb_priv).td_cnt }) as i32) >= ((unsafe { (*urb_priv).length }) as i32) {
-finish_urb(ohci, urb, status);
-}
-// clean schedule:  unlink EDs that are no longer busy
-if list_empty((unsafe { core::ptr::addr_of_mut!((*ed).td_list) }) as *const list_head) != 0 {
-if ((unsafe { (*ed).state }) as i32) == 2 {
-start_ed_unlink(ohci, ed);
-}
-// ... reenabling halted EDs only after fault cleanup
-} else {
-if (unsafe { (*ed).hwINFO }) & cpu_to_hc32(ohci as *const ohci_hcd, 134234112u32) == cpu_to_hc32(ohci as *const ohci_hcd, 16384u32) {
-td = list_entry__3!(unsafe { (*ed).td_list.next }, td);
-if (unsafe { (*td).hwINFO }) & cpu_to_hc32(ohci as *const ohci_hcd, 131072u32) == 0 {
-let __v4: u32 = !cpu_to_hc32(ohci as *const ohci_hcd, 16384u32);
-unsafe {
-(*ed).hwINFO = (*ed).hwINFO & __v4;
-}
-// ... hc may need waking-up
-match (unsafe { (*ed).r#type }) as i32 {
-2 => {
-ohci_writel!(ohci, 2i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus) });
-}
-3 => {
-ohci_writel!(ohci, 4i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus) });
-}
-_ => {
-}
-}
-}
-}
-}
+    let urb: *mut urb = unsafe { (*td).urb };
+    let urb_priv: *mut urb_priv = unsafe { (*urb).hcpriv as *mut urb_priv };
+    let ed: *mut ed = unsafe { (*td).ed };
+    let mut status: i32 = 0;
+    // update URB's length and status from TD
+    status = td_done(ohci, urb, td);
+    unsafe {
+        (*urb_priv).td_cnt = ((*urb_priv).td_cnt as i32).wrapping_add(1) as u16;
+    }
+    // If all this urb's TDs are done, call complete()
+    if unsafe { ((*urb_priv).td_cnt as i32) >= ((*urb_priv).length as i32) } {
+        finish_urb(ohci, urb, status);
+    }
+    // clean schedule:  unlink EDs that are no longer busy
+    if list_empty(unsafe { core::ptr::addr_of_mut!((*ed).td_list) as *const list_head })
+        != 0 {
+        if (unsafe { (*ed).state as i32 }) == ED_OPER {
+            start_ed_unlink(ohci, ed);
+        }
+        // ... reenabling halted EDs only after fault cleanup
+    } else {
+        if (unsafe { (*ed).hwINFO })
+            & cpu_to_hc32(ohci as *const ohci_hcd, (ED_SKIP | ED_DEQUEUE) as u32)
+            == cpu_to_hc32(ohci as *const ohci_hcd, ED_SKIP as u32) {
+            td = unsafe { list_entry__3!((*ed).td_list.next, td) };
+            if (unsafe { (*td).hwINFO })
+                & cpu_to_hc32(ohci as *const ohci_hcd, TD_DONE as u32) == 0 {
+                let __v1: u32 = !cpu_to_hc32(ohci as *const ohci_hcd, ED_SKIP as u32);
+                unsafe {
+                    (*ed).hwINFO &= __v1;
+                }
+                // ... hc may need waking-up
+                match unsafe { (*ed).r#type as i32 } {
+                    2 => {
+                        unsafe {
+                            ohci_writel!(
+                                ohci,
+                                OHCI_CLF,
+                                core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)
+                            );
+                        }
+                    }
+                    3 => {
+                        unsafe {
+                            ohci_writel!(
+                                ohci,
+                                OHCI_BLF,
+                                core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)
+                            );
+                        }
+                    }
+                    _ => {}
+                }
+            }
+        }
+    }
 }
 
 fn process_done_list(ohci: *mut ohci_hcd) {
-while !unsafe { (*ohci).dl_start }.is_null() {
-let td: *mut td = unsafe { (*ohci).dl_start };
-if td == unsafe { (*ohci).dl_end } {
-unsafe {
-(*ohci).dl_end = core::ptr::null_mut::<td>();
-}
-unsafe {
-(*ohci).dl_start = core::ptr::null_mut::<td>();
-}
-} else {
-unsafe {
-(*ohci).dl_start = (*td).next_dl_td;
-}
-}
-takeback_td(ohci, td);
-}
+    let mut td: *mut td = core::ptr::null_mut();
+    while !::slate_support::opaque_is_null(unsafe { (*ohci).dl_start }) {
+        td = unsafe { (*ohci).dl_start };
+        if td == unsafe { (*ohci).dl_end } {
+            unsafe {
+                (*ohci).dl_end = core::ptr::null_mut::<td>();
+                (*ohci).dl_start = core::ptr::null_mut::<td>();
+            }
+        } else {
+            unsafe {
+                (*ohci).dl_start = (*td).next_dl_td;
+            }
+        }
+        takeback_td(ohci, td);
+    }
 }
 
 fn ohci_work(ohci: *mut ohci_hcd) {
-unsafe {
-if ((*ohci).__slate_bits_0.__get_working() as i32) != 0 {
-(*ohci).__slate_bits_0.__set_restart_work(1u32);
-return;
-} else {
-(*ohci).__slate_bits_0.__set_working(1u32);
-loop {
-process_done_list(ohci);
-if !unsafe { (*ohci).ed_rm_list }.is_null() {
-finish_unlinks(ohci);
-}
-if ((*ohci).__slate_bits_0.__get_restart_work() as i32) != 0 {
-(*ohci).__slate_bits_0.__set_restart_work(0u32);
-} else {
-break;
-}
-}
-(*ohci).__slate_bits_0.__set_working(0u32);
-}
-}
+    if (unsafe { (*ohci).__slate_bits_0.__get_working() as i32 }) != 0 {
+        unsafe { (*ohci).__slate_bits_0.__set_restart_work(1u32) };
+        return;
+    }
+    unsafe { (*ohci).__slate_bits_0.__set_working(1u32) };
+    loop {
+        process_done_list(ohci);
+        if !::slate_support::opaque_is_null(unsafe { (*ohci).ed_rm_list }) {
+            finish_unlinks(ohci);
+        }
+        if (unsafe { (*ohci).__slate_bits_0.__get_restart_work() as i32 }) != 0 {
+            unsafe { (*ohci).__slate_bits_0.__set_restart_work(0u32) };
+            continue;
+        }
+        break;
+    }
+    unsafe { (*ohci).__slate_bits_0.__set_working(0u32) };
 }
 
 // On architectures with edge-triggered interrupts we must never return
@@ -16568,311 +18765,402 @@ break;
 static mut distrust_firmware: bool = unsafe { core::mem::zeroed() };
 
 fn __check_distrust_firmware() -> *mut bool {
-unsafe { core::ptr::addr_of_mut!(distrust_firmware) }
+    core::ptr::addr_of_mut!(distrust_firmware)
 }
 
-static __param_str_distrust_firmware: __SlateAlign16<[u8; 27]> = __SlateAlign16([111u8, 104u8, 99u8, 105u8, 95u8, 104u8, 99u8, 100u8, 46u8, 100u8, 105u8, 115u8, 116u8, 114u8, 117u8, 115u8, 116u8, 95u8, 102u8, 105u8, 114u8, 109u8, 119u8, 97u8, 114u8, 101u8, 0u8]);
+static __param_str_distrust_firmware: __SlateAlign16<[u8; 27]> = __SlateAlign16(
+    *b"ohci_hcd.distrust_firmware\0",
+);
 
 #[used(compiler)]
 #[unsafe(link_section = "__param")]
-static __param_distrust_firmware: __SlateConst<kernel_param> = __SlateConst({
-let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
-__t0.name = unsafe { core::ptr::addr_of!(__param_str_distrust_firmware.0) as *const u8 };
-__t0.r#mod = core::ptr::null_mut::<module>();
-__t0.ops = unsafe { core::ptr::addr_of!(param_ops_bool) };
-__t0.perm = ((core::mem::size_of::<__SlateRecord_ohci_hcd_c_106>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_ohci_hcd_c_106_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_ohci_hcd_c_106_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_ohci_hcd_c_106_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_ohci_hcd_c_106_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_ohci_hcd_c_106_6>() as u64) as i32).wrapping_add(0i32) as u16;
-__t0.level = 1i32.wrapping_neg() as i8;
-__t0.flags = 0u8;
-__t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 { arg: (unsafe { core::ptr::addr_of_mut!(distrust_firmware) }) as *mut () };
-__t0
-});
+static __param_distrust_firmware: __SlateConst<kernel_param> = __SlateConst(
+    {
+        let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
+        __t0.name = core::ptr::addr_of!(__param_str_distrust_firmware.0) as *const u8;
+        __t0.r#mod = core::ptr::null_mut::<module>();
+        __t0.ops = core::ptr::addr_of!(param_ops_bool);
+        __t0.perm = (core::mem::size_of::<__SlateRecord_ohci_hcd_c_106>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_ohci_hcd_c_106_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_ohci_hcd_c_106_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_ohci_hcd_c_106_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_ohci_hcd_c_106_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_ohci_hcd_c_106_6>() as i32)
+            .wrapping_add(0i32) as u16;
+        __t0.level = -1i8;
+        __t0.flags = 0u8;
+        __t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 {
+            arg: core::ptr::addr_of_mut!(distrust_firmware) as *mut (),
+        };
+        __t0
+    },
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_652: [u8; 41] = [111, 104, 99, 105, 95, 104, 99, 100, 46, 112, 97, 114, 109, 116, 121, 112, 101, 61, 100, 105, 115, 116, 114, 117, 115, 116, 95, 102, 105, 114, 109, 119, 97, 114, 101, 58, 98, 111, 111, 108, 0];
+static __UNIQUE_ID_modinfo_652: [u8; 41] = *b"ohci_hcd.parmtype=distrust_firmware:bool\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_653: [u8; 82] = [111, 104, 99, 105, 95, 104, 99, 100, 46, 112, 97, 114, 109, 61, 100, 105, 115, 116, 114, 117, 115, 116, 95, 102, 105, 114, 109, 119, 97, 114, 101, 58, 116, 114, 117, 101, 32, 116, 111, 32, 100, 105, 115, 116, 114, 117, 115, 116, 32, 102, 105, 114, 109, 119, 97, 114, 101, 32, 112, 111, 119, 101, 114, 47, 111, 118, 101, 114, 99, 117, 114, 114, 101, 110, 116, 32, 115, 101, 116, 117, 112, 0];
+static __UNIQUE_ID_modinfo_653: [u8; 82] = *b"ohci_hcd.parm=distrust_firmware:true to distrust firmware power/overcurrent setup\0";
 
 /// Some boards leave IR set wrongly, since they fail BIOS/SMM handshakes
 static mut no_handshake: bool = unsafe { core::mem::zeroed() };
 
 fn __check_no_handshake() -> *mut bool {
-unsafe { core::ptr::addr_of_mut!(no_handshake) }
+    core::ptr::addr_of_mut!(no_handshake)
 }
 
-static __param_str_no_handshake: __SlateAlign16<[u8; 22]> = __SlateAlign16([111u8, 104u8, 99u8, 105u8, 95u8, 104u8, 99u8, 100u8, 46u8, 110u8, 111u8, 95u8, 104u8, 97u8, 110u8, 100u8, 115u8, 104u8, 97u8, 107u8, 101u8, 0u8]);
+static __param_str_no_handshake: __SlateAlign16<[u8; 22]> = __SlateAlign16(
+    *b"ohci_hcd.no_handshake\0",
+);
 
 #[used(compiler)]
 #[unsafe(link_section = "__param")]
-static __param_no_handshake: __SlateConst<kernel_param> = __SlateConst({
-let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
-__t0.name = unsafe { core::ptr::addr_of!(__param_str_no_handshake.0) as *const u8 };
-__t0.r#mod = core::ptr::null_mut::<module>();
-__t0.ops = unsafe { core::ptr::addr_of!(param_ops_bool) };
-__t0.perm = ((core::mem::size_of::<__SlateRecord_ohci_hcd_c_112>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_ohci_hcd_c_112_2>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_ohci_hcd_c_112_3>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_ohci_hcd_c_112_4>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_ohci_hcd_c_112_5>() as u64) as i32).wrapping_add((core::mem::size_of::<__SlateRecord_ohci_hcd_c_112_6>() as u64) as i32).wrapping_add(0i32) as u16;
-__t0.level = 1i32.wrapping_neg() as i8;
-__t0.flags = 0u8;
-__t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 { arg: (unsafe { core::ptr::addr_of_mut!(no_handshake) }) as *mut () };
-__t0
-});
+static __param_no_handshake: __SlateConst<kernel_param> = __SlateConst(
+    {
+        let mut __t0: kernel_param = unsafe { core::mem::zeroed() };
+        __t0.name = core::ptr::addr_of!(__param_str_no_handshake.0) as *const u8;
+        __t0.r#mod = core::ptr::null_mut::<module>();
+        __t0.ops = core::ptr::addr_of!(param_ops_bool);
+        __t0.perm = (core::mem::size_of::<__SlateRecord_ohci_hcd_c_112>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_ohci_hcd_c_112_2>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_ohci_hcd_c_112_3>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_ohci_hcd_c_112_4>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_ohci_hcd_c_112_5>() as i32)
+            .wrapping_add(core::mem::size_of::<__SlateRecord_ohci_hcd_c_112_6>() as i32)
+            .wrapping_add(0i32) as u16;
+        __t0.level = -1i8;
+        __t0.flags = 0u8;
+        __t0.__slate_anon_6 = __SlateRecord_moduleparam_h_89 {
+            arg: core::ptr::addr_of_mut!(no_handshake) as *mut (),
+        };
+        __t0
+    },
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_654: [u8; 36] = [111, 104, 99, 105, 95, 104, 99, 100, 46, 112, 97, 114, 109, 116, 121, 112, 101, 61, 110, 111, 95, 104, 97, 110, 100, 115, 104, 97, 107, 101, 58, 98, 111, 111, 108, 0];
+static __UNIQUE_ID_modinfo_654: [u8; 36] = *b"ohci_hcd.parmtype=no_handshake:bool\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_655: [u8; 70] = [111, 104, 99, 105, 95, 104, 99, 100, 46, 112, 97, 114, 109, 61, 110, 111, 95, 104, 97, 110, 100, 115, 104, 97, 107, 101, 58, 116, 114, 117, 101, 32, 40, 110, 111, 116, 32, 100, 101, 102, 97, 117, 108, 116, 41, 32, 100, 105, 115, 97, 98, 108, 101, 115, 32, 66, 73, 79, 83, 32, 104, 97, 110, 100, 115, 104, 97, 107, 101, 0];
+static __UNIQUE_ID_modinfo_655: [u8; 70] = *b"ohci_hcd.parm=no_handshake:true (not default) disables BIOS handshake\0";
 
 fn number_of_tds(urb: *mut urb) -> i32 {
-let mut len: i32 = 0;
-let mut i: i32 = 0;
-let mut num: i32 = 0;
-let mut this_sg_len: i32 = 0;
-let mut sg: *mut scatterlist = unsafe { core::mem::zeroed() };
-len = (unsafe { (*urb).transfer_buffer_length }) as i32;
-i = unsafe { (*urb).num_mapped_sgs };
-if len > 0 && i > 0 {
-// Scatter-gather transfer
-num = 0;
-sg = unsafe { (*urb).sg };
-loop {
-this_sg_len = min_t!(i32, sg_dma_len!(sg), len);
-num = num.wrapping_add(this_sg_len.wrapping_add(4096).wrapping_sub(1) / 4096);
-len = len.wrapping_sub(this_sg_len);
-let __v8: i32 = i.wrapping_sub(1);
-i = __v8;
-if __v8 <= 0 || len <= 0 {
-break;
-}
-sg = sg_next(sg);
-}
-} else {
-// Non-SG transfer
-// one TD for every 4096 Bytes (could be up to 8K)
-num = len.wrapping_add(4096).wrapping_sub(1) / 4096;
-}
-num
+    let mut len: i32 = 0;
+    let mut i: i32 = 0;
+    let mut num: i32 = 0;
+    let mut this_sg_len: i32 = 0;
+    let mut sg: *mut scatterlist = core::ptr::null_mut();
+    len = unsafe { (*urb).transfer_buffer_length as i32 };
+    i = unsafe { (*urb).num_mapped_sgs };
+    if len > 0 && i > 0 {
+        // Scatter-gather transfer
+        num = 0;
+        sg = unsafe { (*urb).sg };
+        loop {
+            this_sg_len = min_t!(i32, sg_dma_len!(sg), len);
+            num = num
+                .wrapping_add(this_sg_len.wrapping_add(4096).wrapping_sub(1) / 4096);
+            len = len.wrapping_sub(this_sg_len);
+            let __v1: i32 = i.wrapping_sub(1);
+            i = __v1;
+            if __v1 <= 0 || len <= 0 {
+                break;
+            }
+            sg = sg_next(sg);
+        }
+    } else {
+        // Non-SG transfer
+        // one TD for every 4096 Bytes (could be up to 8K)
+        num = len.wrapping_add(4096).wrapping_sub(1) / 4096;
+    }
+    num
 }
 
 /// queue up an urb for anything except the root hub
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_urb_enqueue")]
 extern "C" fn ohci_urb_enqueue(hcd: *mut usb_hcd, urb: *mut urb, mem_flags: u32) -> i32 {
-let mut __slate_compound_53: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_55: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut frame: u16 = unsafe { core::mem::zeroed() };
-// Start up the I/O watchdog timer, if it's not running
-let mut __v8: bool = unsafe { core::mem::zeroed() };
-let mut length: u16 = unsafe { core::mem::zeroed() };
-let mut frame_1: u16 = unsafe { core::mem::zeroed() };
-let mut next: u16 = unsafe { core::mem::zeroed() };
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_20: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut __obj_ptr: *mut urb_priv = unsafe { core::mem::zeroed() };
-let mut __obj_size: u64 = unsafe { core::mem::zeroed() };
-let mut __count: u64 = unsafe { core::mem::zeroed() };
-let mut __v31: bool = unsafe { core::mem::zeroed() };
-let mut retval: i32 = unsafe { core::mem::zeroed() };
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_36: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut size: i32 = unsafe { core::mem::zeroed() };
-let mut i: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_38: *mut i32 = core::ptr::addr_of_mut!(i) as *mut i32;
-let mut pipe: u32 = unsafe { core::mem::zeroed() };
-let mut urb_priv: core::mem::MaybeUninit<*mut urb_priv> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut *mut urb_priv = core::ptr::addr_of_mut!(urb_priv) as *mut *mut urb_priv;
-let mut ed: core::mem::MaybeUninit<*mut ed> = core::mem::MaybeUninit::uninit();
-let __slate_slot_41: *mut *mut ed = core::ptr::addr_of_mut!(ed) as *mut *mut ed;
-let mut ohci: *mut ohci_hcd = unsafe { core::mem::zeroed() };
-unsafe {
-ohci = hcd_to_ohci(hcd);
-let __slate_auto_bytes_2 = __slate_slot_41 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_3 = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-pipe = (*urb).pipe;
-let __slate_auto_bytes_4 = __slate_slot_38 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 4usize);
-size = 0;
-let __slate_auto_bytes_5 = __slate_slot_36 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-retval = 0;
-// every endpoint has a ed, locate and maybe (re)initialize it
-*__slate_slot_41 = ed_get(ohci, (*urb).ep, (*urb).dev, pipe, (*urb).interval);
-if (*__slate_slot_41).is_null() {
-return 12i32.wrapping_neg();
-} else {
-'__join_37: {
-// for the private part of the URB we need the number of TDs (size)
-let __t0: i32 = (*(*__slate_slot_41)).r#type as i32;
-if __t0 == 2 {
-if (*urb).transfer_buffer_length > 4096 {
-return 90i32.wrapping_neg();
-} else {
-// td_submit_urb() doesn't yet handle these
-// 1 TD for setup, 1 for ACK, plus ...
-size = 2;
-// case PIPE_INTERRUPT:
-//
-// case PIPE_BULK:
-}
-} else {
-if __t0 == 0 {
-size = (*urb).number_of_packets; // number of packets from URB
-break '__join_37;
-}
-}
-let __v34: i32 = number_of_tds(urb);
-size = size.wrapping_add(__v34);
-// maybe a zero-length packet to wrap it up
-if size == 0 {
-size = size.wrapping_add(1);
-} else {
-if (*urb).transfer_flags & 64 != 0 {
-__v31 = (*urb).transfer_buffer_length % ((usb_maxpacket((*urb).dev, pipe as i32) as i32) as u32) == 0;
-} else {
-__v31 = false;
-}
-if __v31 {
-size = size.wrapping_add(1);
-}
-}
-}
-__count = size as u64;
-__obj_size = struct_size_t__5!(__count);
-let __slate_auto_bytes_1 = __slate_slot_20 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-*__slate_slot_19 = core::ptr::null_mut::<alloc_tag>();
-*__slate_slot_20 = _kzalloc_noprof(__obj_size, mem_flags, *{
-__slate_compound_53 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_53)
-});
-alloc_tag_restore!();
-} else {
-*__slate_slot_20 = _kzalloc_noprof(__obj_size, mem_flags, *{
-__slate_compound_55 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_55)
-});
-}
-__obj_ptr = *__slate_slot_20 as *mut urb_priv;
-if !__obj_ptr.is_null() {
-__set_flex_counter__2!(__count, __obj_ptr);
-}
-// allocate the private part of the URB
-*__slate_slot_40 = __obj_ptr;
-if (*__slate_slot_40).is_null() {
-return 12i32.wrapping_neg();
-} else {
-INIT_LIST_HEAD(core::ptr::addr_of_mut!((*(*__slate_slot_40)).pending));
-(*(*__slate_slot_40)).length = size as u16;
-(*(*__slate_slot_40)).ed = *__slate_slot_41;
-// allocate the TDs (deferring hash chain updates)
-*__slate_slot_38 = 0;
-while *__slate_slot_38 < size {
-*(core::ptr::addr_of_mut!((*(*__slate_slot_40)).td) as *mut *mut td).wrapping_offset(*__slate_slot_38 as isize) = td_alloc(ohci, mem_flags);
-if unsafe { *(core::ptr::addr_of_mut!((*(*__slate_slot_40)).td) as *mut *mut td).wrapping_offset(*__slate_slot_38 as isize) }.is_null() {
-(*(*__slate_slot_40)).length = *__slate_slot_38 as u16;
-urb_free_priv(ohci, *__slate_slot_40);
-return 12i32.wrapping_neg();
-} else {
-let __v18: i32 = *__slate_slot_38;
-*__slate_slot_38 = __v18.wrapping_add(1);
-}
-}
-'__join_2: {
-spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_36);
-// don't submit to a dead HC
-if HCD_HW_ACCESSIBLE!(hcd) == 0 {
-retval = 19i32.wrapping_neg();
-} else {
-if ((*ohci).rh_state as u32) != 2 {
-retval = 19i32.wrapping_neg();
-} else {
-retval = usb_hcd_link_urb_to_ep(hcd, urb);
-if retval == 0 {
-// schedule the ed if needed
-if ((*(*__slate_slot_41)).state as i32) == 0 {
-retval = ed_schedule(ohci, *__slate_slot_41);
-if retval < 0 {
-usb_hcd_unlink_urb_from_ep(hcd, urb);
-break '__join_2;
-} else {
-if (*ohci).prev_frame_no == 4294967040 {
-__v8 = list_empty(core::ptr::addr_of_mut!((*ohci).eds_in_use) as *const list_head) != 0;
-} else {
-__v8 = false;
-}
-if __v8 && (*ohci).flags & 4096 == 0 {
-(*ohci).prev_frame_no = ohci_frame_no(ohci as *const ohci_hcd) as u32;
-mod_timer(core::ptr::addr_of_mut!((*ohci).io_watchdog), core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(msecs_to_jiffies(275u32)));
-}
-list_add(core::ptr::addr_of_mut!((*(*__slate_slot_41)).in_use_list), core::ptr::addr_of_mut!((*ohci).eds_in_use));
-if ((*(*__slate_slot_41)).r#type as i32) == 0 {
-frame = ohci_frame_no(ohci as *const ohci_hcd);
-// delay a few frames before the first TD
-let __v6: i32 = max_t!(u16, 8i32, unsafe { (*(*__slate_slot_41)).interval });
-frame = (frame as i32).wrapping_add(__v6) as u16;
-let __v2: u16 = ((frame as i32) & !((*(*__slate_slot_41)).interval as i32).wrapping_sub(1)) as u16;
-frame = __v2;
-frame = ((frame as i32) | ((*(*__slate_slot_41)).branch as i32)) as u16;
-(*urb).start_frame = frame as i32;
-(*(*__slate_slot_41)).last_iso = (frame as i32).wrapping_add(((*(*__slate_slot_41)).interval as i32).wrapping_mul(size.wrapping_sub(1))) as u16;
-}
-}
-} else {
-if ((*(*__slate_slot_41)).r#type as i32) == 0 {
-next = (ohci_frame_no(ohci as *const ohci_hcd) as i32).wrapping_add(1) as u16;
-frame_1 = ((*(*__slate_slot_41)).last_iso as i32).wrapping_add((*(*__slate_slot_41)).interval as i32) as u16;
-length = ((*(*__slate_slot_41)).interval as i32).wrapping_mul(size.wrapping_sub(1)) as u16;
-// Behind the scheduling threshold?
-if unlikely!(tick_before!(frame_1, next)) != 0 {
-// URB_ISO_ASAP: Round up to the first available slot
-if (*urb).transfer_flags & 2 != 0 {
-frame_1 = (frame_1 as i32).wrapping_add((next as i32).wrapping_sub(frame_1 as i32).wrapping_add((*(*__slate_slot_41)).interval as i32).wrapping_sub(1) & ((*(*__slate_slot_41)).interval as i32).wrapping_neg()) as u16;
-// Not ASAP: Use the next slot in the stream,
-// no matter what.
-} else {
-// Some OHCI hardware doesn't handle late TDs
-// correctly.  After retiring them it proceeds
-// to the next ED instead of the next TD.
-// Therefore we have to omit the late TDs
-// entirely.
-(*(*__slate_slot_40)).td_cnt = ((((next as i32).wrapping_sub(frame_1 as i32) as u16) as i32).wrapping_add((*(*__slate_slot_41)).interval as i32).wrapping_sub(1) / ((*(*__slate_slot_41)).interval as i32)) as u16;
-if ((*(*__slate_slot_40)).td_cnt as i32) >= ((*(*__slate_slot_40)).length as i32) {
-let __v13: *mut urb_priv = *__slate_slot_40;
-(*__v13).td_cnt = ((*__v13).td_cnt as i32).wrapping_add(1) as u16;
-// Mark it
-}
-}
-}
-(*urb).start_frame = frame_1 as i32;
-(*(*__slate_slot_41)).last_iso = (frame_1 as i32).wrapping_add(length as i32) as u16;
-}
-}
-// fill the TDs and link them to the ed; and
-// enable that part of the schedule, if needed
-// and update count of queued periodic urbs
-(*urb).hcpriv = *__slate_slot_40 as *mut ();
-td_submit_urb(ohci, urb);
-}
-}
-}
-}
-if retval != 0 {
-urb_free_priv(ohci, *__slate_slot_40);
-}
-spin_unlock_irqrestore(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_36);
-return retval;
-}
-}
-}
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_5: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let mut ed: *mut ed = core::ptr::null_mut();
+    let mut urb_priv: *mut urb_priv = core::ptr::null_mut();
+    let pipe: u32 = unsafe { (*urb).pipe };
+    let mut size: i32 = 0;
+    let mut flags: u64 = 0;
+    let mut retval: i32 = 0;
+    // every endpoint has a ed, locate and maybe (re)initialize it
+    ed = unsafe { ed_get(ohci, (*urb).ep, (*urb).dev, pipe, (*urb).interval) };
+    if ::slate_support::opaque_is_null(ed) {
+        return ENOMEM.wrapping_neg();
+    }
+    // for the private part of the URB we need the number of TDs (size)
+    match unsafe { (*ed).r#type as i32 } {
+        2 => {
+            if (unsafe { (*urb).transfer_buffer_length }) > 4096 {
+                return EMSGSIZE.wrapping_neg();
+            } // td_submit_urb() doesn't yet handle these
+            // 1 TD for setup, 1 for ACK, plus ...
+            size = 2;
+            // case PIPE_INTERRUPT:
+            //
+            // case PIPE_BULK:
+            size = size.wrapping_add(number_of_tds(urb));
+            // maybe a zero-length packet to wrap it up
+            if size == 0 {
+                size = size.wrapping_add(1);
+            } else {
+                if (unsafe { (*urb).transfer_flags }) & (URB_ZERO_PACKET as u32) != 0
+                    && (unsafe { (*urb).transfer_buffer_length })
+                        % (usb_maxpacket(unsafe { (*urb).dev }, pipe as i32) as u32)
+                        == 0 {
+                    size = size.wrapping_add(1);
+                }
+            }
+        }
+        0 => {
+            size = unsafe { (*urb).number_of_packets }; // number of packets from URB
+        }
+        _ => {
+            size = size.wrapping_add(number_of_tds(urb));
+            // maybe a zero-length packet to wrap it up
+            if size == 0 {
+                size = size.wrapping_add(1);
+            } else {
+                if (unsafe { (*urb).transfer_flags }) & (URB_ZERO_PACKET as u32) != 0
+                    && (unsafe { (*urb).transfer_buffer_length })
+                        % (usb_maxpacket(unsafe { (*urb).dev }, pipe as i32) as u32)
+                        == 0 {
+                    size = size.wrapping_add(1);
+                }
+            }
+        }
+    }
+    // allocate the private part of the URB
+    let mut __v1: *mut urb_priv;
+    let __count: u64 = size as u64;
+    let __obj_size: u64 = struct_size_t__5!(__count);
+    let mut __v2: *mut ();
+    let mut __v3: *mut ();
+    let mut _res: *mut () = core::ptr::null_mut();
+    if mem_alloc_profiling_enabled() {
+        let mut _old: *mut alloc_tag = core::ptr::null_mut();
+        _old = core::ptr::null_mut::<alloc_tag>();
+        _res = _kzalloc_noprof(
+            __obj_size,
+            mem_flags,
+            unsafe {
+                *{
+                    __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_4)
+                }
+            },
+        );
+        alloc_tag_restore!();
+    } else {
+        _res = _kzalloc_noprof(
+            __obj_size,
+            mem_flags,
+            unsafe {
+                *{
+                    __slate_compound_5 = __SlateRecord_slab_h_532 {};
+                    core::ptr::addr_of_mut!(__slate_compound_5)
+                }
+            },
+        );
+    }
+    __v3 = _res;
+    __v2 = __v3;
+    let __obj_ptr: *mut urb_priv = __v2 as *mut urb_priv;
+    if !::slate_support::opaque_is_null(__obj_ptr) {
+        __set_flex_counter!(__count, __obj_ptr);
+    }
+    __v1 = __obj_ptr;
+    urb_priv = __v1;
+    if ::slate_support::opaque_is_null(urb_priv) {
+        return ENOMEM.wrapping_neg();
+    }
+    INIT_LIST_HEAD(unsafe { core::ptr::addr_of_mut!((*urb_priv).pending) });
+    unsafe {
+        (*urb_priv).length = size as u16;
+        (*urb_priv).ed = ed;
+    }
+    // allocate the TDs (deferring hash chain updates)
+    for i in 0..size {
+        unsafe {
+            *(core::ptr::addr_of_mut!((*urb_priv).td) as *mut *mut td)
+                .wrapping_offset(i as isize) = td_alloc(ohci, mem_flags);
+        }
+        if ::slate_support::opaque_is_null(
+            unsafe {
+                *(core::ptr::addr_of_mut!((*urb_priv).td) as *mut *mut td)
+                    .wrapping_offset(i as isize)
+            },
+        ) {
+            unsafe {
+                (*urb_priv).length = i as u16;
+            }
+            urb_free_priv(ohci, urb_priv);
+            return ENOMEM.wrapping_neg();
+        }
+    }
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+    }
+    // don't submit to a dead HC
+    '__slate_break_10: {
+        if HCD_HW_ACCESSIBLE!(hcd) == 0 {
+            retval = ENODEV.wrapping_neg();
+        } else {
+            if (unsafe { (*ohci).rh_state }) != OHCI_RH_RUNNING {
+                retval = ENODEV.wrapping_neg();
+            } else {
+                retval = unsafe { usb_hcd_link_urb_to_ep(hcd, urb) };
+                if retval == 0 {
+                    // schedule the ed if needed
+                    if (unsafe { (*ed).state as i32 }) == ED_IDLE {
+                        retval = ed_schedule(ohci, ed);
+                        if retval < 0 {
+                            unsafe { usb_hcd_unlink_urb_from_ep(hcd, urb) };
+                            break '__slate_break_10;
+                        }
+                        // Start up the I/O watchdog timer, if it's not running
+                        let __v11: bool = (unsafe { (*ohci).prev_frame_no })
+                            == IO_WATCHDOG_OFF
+                            && list_empty(
+                                unsafe {
+                                    core::ptr::addr_of_mut!((*ohci).eds_in_use)
+                                        as *const list_head
+                                },
+                            ) != 0;
+                        if __v11
+                            && (unsafe { (*ohci).flags }) & (OHCI_QUIRK_QEMU as u64)
+                                == 0 {
+                            unsafe {
+                                (*ohci).prev_frame_no = ohci_frame_no(
+                                    ohci as *const ohci_hcd,
+                                ) as u32;
+                            }
+                            unsafe {
+                                mod_timer(
+                                    core::ptr::addr_of_mut!((*ohci).io_watchdog),
+                                    core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+                                        .wrapping_add(msecs_to_jiffies(275u32)),
+                                )
+                            };
+                        }
+                        unsafe {
+                            list_add(
+                                core::ptr::addr_of_mut!((*ed).in_use_list),
+                                core::ptr::addr_of_mut!((*ohci).eds_in_use),
+                            )
+                        };
+                        if (unsafe { (*ed).r#type as i32 }) == PIPE_ISOCHRONOUS {
+                            let mut frame: u16 = ohci_frame_no(ohci as *const ohci_hcd);
+                            // delay a few frames before the first TD
+                            frame = (frame as i32)
+                                .wrapping_add(unsafe { max_t!(u16, 8i32, (*ed).interval) })
+                                as u16;
+                            frame = ((frame as i32)
+                                & !unsafe { ((*ed).interval as i32).wrapping_sub(1) })
+                                as u16;
+                            frame = ((frame as i32) | unsafe { (*ed).branch as i32 })
+                                as u16;
+                            unsafe {
+                                (*urb).start_frame = frame as i32;
+                                (*ed).last_iso = (frame as i32)
+                                    .wrapping_add(
+                                        ((*ed).interval as i32).wrapping_mul(size.wrapping_sub(1)),
+                                    ) as u16;
+                            }
+                        }
+                    } else {
+                        if (unsafe { (*ed).r#type as i32 }) == PIPE_ISOCHRONOUS {
+                            let next: u16 = (ohci_frame_no(ohci as *const ohci_hcd)
+                                    as i32)
+                                .wrapping_add(1) as u16;
+                            let mut frame: u16 = unsafe {
+                                ((*ed).last_iso as i32).wrapping_add((*ed).interval as i32)
+                                    as u16
+                            };
+                            let length: u16 = unsafe {
+                                ((*ed).interval as i32).wrapping_mul(size.wrapping_sub(1))
+                                    as u16
+                            };
+                            // Behind the scheduling threshold?
+                            if unlikely!(tick_before!(frame, next)) != 0 {
+                                // URB_ISO_ASAP: Round up to the first available slot
+                                if (unsafe { (*urb).transfer_flags })
+                                    & (URB_ISO_ASAP as u32) != 0 {
+                                    frame = (frame as i32)
+                                        .wrapping_add(
+                                            (next as i32)
+                                                .wrapping_sub(frame as i32)
+                                                .wrapping_add(unsafe { (*ed).interval as i32 })
+                                                .wrapping_sub(1)
+                                                & unsafe { ((*ed).interval as i32).wrapping_neg() },
+                                        ) as u16;
+                                    // Not ASAP: Use the next slot in the stream,
+                                    // no matter what.
+                                } else {
+                                    // Some OHCI hardware doesn't handle late TDs
+                                    // correctly.  After retiring them it proceeds
+                                    // to the next ED instead of the next TD.
+                                    // Therefore we have to omit the late TDs
+                                    // entirely.
+                                    unsafe {
+                                        (*urb_priv).td_cnt = ((((next as i32)
+                                                .wrapping_sub(frame as i32) as u16) as i32)
+                                            .wrapping_add((*ed).interval as i32)
+                                            .wrapping_sub(1) / ((*ed).interval as i32)) as u16;
+                                    }
+                                    if unsafe {
+                                        ((*urb_priv).td_cnt as i32) >= ((*urb_priv).length as i32)
+                                    } {
+                                        unsafe {
+                                            (*urb_priv).td_cnt = ((*urb_priv).td_cnt as i32)
+                                                .wrapping_add(1) as u16;
+                                        } // Mark it
+                                        ohci_dbg__6!(
+                                            ohci,
+                                            c"iso underrun %p (%u+%u < %u)\n".as_ptr() as *mut u8,
+                                            urb,
+                                            frame as i32,
+                                            length as i32,
+                                            next as i32
+                                        );
+                                    }
+                                }
+                            }
+                            unsafe {
+                                (*urb).start_frame = frame as i32;
+                                (*ed).last_iso = (frame as i32).wrapping_add(length as i32)
+                                    as u16;
+                            }
+                        }
+                    }
+                    // fill the TDs and link them to the ed; and
+                    // enable that part of the schedule, if needed
+                    // and update count of queued periodic urbs
+                    unsafe {
+                        (*urb).hcpriv = urb_priv as *mut ();
+                    }
+                    td_submit_urb(ohci, urb);
+                }
+            }
+        }
+    }
+    if retval != 0 {
+        urb_free_priv(ohci, urb_priv);
+    }
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
+    retval
 }
 
 /// decouple the URB from the HC queues (TDs, urb_priv).
@@ -16881,513 +19169,609 @@ return retval;
 /// partially transferred, or an ED with other urbs being unlinked.
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_urb_dequeue")]
 extern "C" fn ohci_urb_dequeue(hcd: *mut usb_hcd, urb: *mut urb, status: i32) -> i32 {
-let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
-let mut flags: u64 = 0;
-let mut rc: i32 = 0;
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
-rc = unsafe { usb_hcd_check_unlink_urb(hcd, urb, status) };
-if rc == 0 {
-// Unless an IRQ completed the unlink while it was being
-// handed to us, flag it for unlink and giveback, and force
-// some upcoming INTR_SF to call finish_unlinks()
-let urb_priv: *mut urb_priv = (unsafe { (*urb).hcpriv }) as *mut urb_priv;
-if ((unsafe { (*(*urb_priv).ed).state }) as i32) == 2 {
-start_ed_unlink(ohci, unsafe { (*urb_priv).ed });
-}
-if ((unsafe { (*ohci).rh_state }) as u32) != 2 {
-// With HC dead, we can clean up right away
-ohci_work(ohci);
-}
-}
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
-rc
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let mut flags: u64 = 0;
+    let mut rc: i32 = 0;
+    let mut urb_priv: *mut urb_priv = core::ptr::null_mut();
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+    }
+    rc = unsafe { usb_hcd_check_unlink_urb(hcd, urb, status) };
+    if rc == 0 {
+        // Unless an IRQ completed the unlink while it was being
+        // handed to us, flag it for unlink and giveback, and force
+        // some upcoming INTR_SF to call finish_unlinks()
+        urb_priv = unsafe { (*urb).hcpriv as *mut urb_priv };
+        if (unsafe { (*(*urb_priv).ed).state as i32 }) == ED_OPER {
+            start_ed_unlink(ohci, unsafe { (*urb_priv).ed });
+        }
+        if (unsafe { (*ohci).rh_state }) != OHCI_RH_RUNNING {
+            // With HC dead, we can clean up right away
+            ohci_work(ohci);
+        }
+    }
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
+    rc
 }
 
 // frees config/altsetting state for endpoints,
 // including ED memory, dummy TD, and bulk/intr data toggle
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_endpoint_disable")]
 extern "C" fn ohci_endpoint_disable(hcd: *mut usb_hcd, ep: *mut usb_host_endpoint) {
-let mut limit: u32 = unsafe { core::mem::zeroed() };
-let mut ed: *mut ed = unsafe { core::mem::zeroed() };
-let mut flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u64 = core::ptr::addr_of_mut!(flags) as *mut u64;
-let mut ohci: *mut ohci_hcd = unsafe { core::mem::zeroed() };
-let mut __slate_state: usize = 14usize;
-unsafe {
-loop {
-match __slate_state {
-0 => {
-(*ep).hcpriv = core::ptr::null_mut::<()>();
-spin_unlock_irqrestore(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_4);
-break;
-}
-1 => {
-_dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"leak ed %p (#%02x) state %d%s\n".as_ptr() as *const u8, ed, (*ep).desc.bEndpointAddress as i32, (*ed).state as i32, if list_empty(core::ptr::addr_of_mut!((*ed).td_list) as *const list_head) != 0 { c"".as_ptr() as *mut u8 } else { c" (has tds)".as_ptr() as *mut u8 });
-// caller was supposed to have unlinked any requests;
-// that's not our job.  can't recover; must leak ed.
-td_free(ohci, (*ed).dummy);
-__slate_state = 0usize;
-continue;
-}
-2 => {
-if false {
-__slate_state = 2usize;
-continue;
-} else {
-__slate_state = 1usize;
-continue;
-}
-}
-3 => {
-// fully unlinked
-__slate_state = 2usize;
-continue;
-}
-4 => {
-td_free(ohci, (*ed).dummy);
-ed_free(ohci, ed);
-__slate_state = 0usize;
-continue;
-}
-5 => {
-if list_empty(core::ptr::addr_of_mut!((*ed).td_list) as *const list_head) != 0 {
-__slate_state = 4usize;
-continue;
-} else {
-__slate_state = 3usize;
-continue;
-}
-}
-6 => {
-// wait for hw to finish?
-// major IRQ delivery trouble loses INTR_SF too...
-spin_unlock_irqrestore(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_4);
-schedule_timeout_uninterruptible(1i64);
-__slate_state = 12usize;
-continue;
-}
-7 => {
-_dev_warn((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"ED unlink timeout\n".as_ptr() as *const u8);
-__slate_state = 11usize;
-continue;
-}
-8 => {
-if false {
-__slate_state = 8usize;
-continue;
-} else {
-__slate_state = 7usize;
-continue;
-}
-}
-9 => {
-let __v1: u32 = limit;
-limit = __v1.wrapping_sub(1);
-if __v1 == 0 {
-__slate_state = 8usize;
-continue;
-} else {
-__slate_state = 6usize;
-continue;
-}
-}
-10 => {
-let __t0: i32 = (*ed).state as i32;
-if __t0 == 1 {
-__slate_state = 9usize;
-continue;
-} else {
-if __t0 == 0 {
-__slate_state = 5usize;
-continue;
-} else {
-__slate_state = 2usize;
-continue;
-}
-}
-}
-11 => {
-(*ed).state = 0;
-ohci_work(ohci);
-__slate_state = 10usize;
-continue;
-}
-12 => {
-spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), *__slate_slot_4);
-if ((*ohci).rh_state as u32) != 2 {
-__slate_state = 11usize;
-continue;
-} else {
-__slate_state = 10usize;
-continue;
-}
-}
-13 => {
-return;
-}
-14 => {
-ohci = hcd_to_ohci(hcd);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-ed = (*ep).hcpriv as *mut ed;
-limit = 1000;
-// ASSERT:  any requests/urbs are being unlinked
-//
-// ASSERT:  nobody can be submitting urbs for this any more
-if ed.is_null() {
-__slate_state = 13usize;
-continue;
-} else {
-__slate_state = 12usize;
-continue;
-}
-}
-_ => {
-core::hint::unreachable_unchecked();
-}
-}
-}
-}
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let mut flags: u64 = 0;
+    let ed: *mut ed = unsafe { (*ep).hcpriv as *mut ed };
+    let mut limit: u32 = 1000;
+    // ASSERT:  any requests/urbs are being unlinked
+    //
+    // ASSERT:  nobody can be submitting urbs for this any more
+    if ::slate_support::opaque_is_null(ed) {
+        return;
+    }
+    '__slate_break_2: loop {
+        unsafe {
+            spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+        }
+        if (unsafe { (*ohci).rh_state }) != OHCI_RH_RUNNING {
+            unsafe {
+                (*ed).state = ED_IDLE as u8;
+            }
+            ohci_work(ohci);
+        }
+        loop {
+            let __t0: i32 = unsafe { (*ed).state as i32 };
+            if __t0 == 0x01 {
+                let mut __v1: u32 = limit;
+                limit = __v1.wrapping_sub(1);
+                if __v1 == 0 {
+                    ohci_warn!(ohci, c"ED unlink timeout\n".as_ptr() as *mut u8);
+                    unsafe {
+                        (*ed).state = ED_IDLE as u8;
+                    }
+                    ohci_work(ohci);
+                    continue;
+                } else {
+                    // wait for hw to finish?
+                    // major IRQ delivery trouble loses INTR_SF too...
+                    spin_unlock_irqrestore(
+                        unsafe { core::ptr::addr_of_mut!((*ohci).lock) },
+                        flags,
+                    );
+                    unsafe { schedule_timeout_uninterruptible(1i64) };
+                    continue '__slate_break_2;
+                }
+            } else {
+                if __t0 == 0x00 {
+                    if list_empty(
+                        unsafe {
+                            core::ptr::addr_of_mut!((*ed).td_list) as *const list_head
+                        },
+                    ) != 0 {
+                        td_free(ohci, unsafe { (*ed).dummy });
+                        ed_free(ohci, ed);
+                        break;
+                    } else {
+                        // fully unlinked
+                        unsafe {
+                            ohci_err__2!(
+                                ohci,
+                                c"leak ed %p (#%02x) state %d%s\n".as_ptr() as *mut u8,
+                                ed,
+                                (*ep).desc.bEndpointAddress as i32,
+                                (*ed).state as i32,
+                                if list_empty(
+                                    core::ptr::addr_of_mut!((*ed).td_list) as *const list_head,
+                                ) != 0 {
+                                    c"".as_ptr() as *mut u8
+                                } else {
+                                    c" (has tds)".as_ptr() as *mut u8
+                                }
+                            );
+                        }
+                        // caller was supposed to have unlinked any requests;
+                        // that's not our job.  can't recover; must leak ed.
+                        td_free(ohci, unsafe { (*ed).dummy });
+                        break;
+                    }
+                } else {
+                    unsafe {
+                        ohci_err__2!(
+                            ohci,
+                            c"leak ed %p (#%02x) state %d%s\n".as_ptr() as *mut u8,
+                            ed,
+                            (*ep).desc.bEndpointAddress as i32,
+                            (*ed).state as i32,
+                            if list_empty(
+                                core::ptr::addr_of_mut!((*ed).td_list) as *const list_head,
+                            ) != 0 {
+                                c"".as_ptr() as *mut u8
+                            } else {
+                                c" (has tds)".as_ptr() as *mut u8
+                            }
+                        );
+                    }
+                    // caller was supposed to have unlinked any requests;
+                    // that's not our job.  can't recover; must leak ed.
+                    td_free(ohci, unsafe { (*ed).dummy });
+                    break;
+                }
+            }
+        }
+        break '__slate_break_2;
+    }
+    unsafe {
+        (*ep).hcpriv = core::ptr::null_mut::<()>();
+    }
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_get_frame")]
 extern "C" fn ohci_get_frame(hcd: *mut usb_hcd) -> i32 {
-let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
-ohci_frame_no(ohci as *const ohci_hcd) as i32
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    ohci_frame_no(ohci as *const ohci_hcd) as i32
 }
 
 fn ohci_usb_reset(ohci: *mut ohci_hcd) {
-unsafe {
-(*ohci).hc_control = ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-}
-unsafe {
-(*ohci).hc_control = (*ohci).hc_control & 512u32;
-}
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).control) });
-unsafe {
-(*ohci).rh_state = 0;
-}
+    unsafe {
+        (*ohci).hc_control = ohci_readl!(
+            ohci,
+            core::ptr::addr_of_mut!((*(*ohci).regs).control)
+        );
+        (*ohci).hc_control &= OHCI_CTRL_RWC as u32;
+        ohci_writel__2!(
+            ohci,
+            (*ohci).hc_control,
+            core::ptr::addr_of_mut!((*(*ohci).regs).control)
+        );
+        (*ohci).rh_state = OHCI_RH_HALTED;
+    }
 }
 
 /// ohci_shutdown forcibly disables IRQs and DMA, helping kexec and
 /// other cases where the next software may expect clean state from the
 /// "firmware".  this is bus-neutral, unlike shutdown() methods.
 fn _ohci_shutdown(hcd: *mut usb_hcd) {
-let mut ohci: *mut ohci_hcd = unsafe { core::mem::zeroed() };
-ohci = hcd_to_ohci(hcd);
-ohci_writel__2!(ohci, 4294967295u32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable) });
-// Software reset, after which the controller goes into SUSPEND
-ohci_writel!(ohci, 1i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus) });
-ohci_readl__2!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus) }); // flush the writes
-udelay(10u64);
-ohci_writel__2!(ohci, unsafe { (*ohci).fminterval }, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).fminterval) });
-unsafe {
-(*ohci).rh_state = 0;
-}
+    let mut ohci: *mut ohci_hcd = core::ptr::null_mut();
+    ohci = hcd_to_ohci(hcd);
+    unsafe {
+        ohci_writel__2!(
+            ohci,
+            !0i32 as u32,
+            core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable)
+        );
+    }
+    // Software reset, after which the controller goes into SUSPEND
+    unsafe {
+        ohci_writel!(ohci, OHCI_HCR, core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus));
+        ohci_readl__2!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus));
+    } // flush the writes
+    udelay(10u64);
+    unsafe {
+        ohci_writel__2!(
+            ohci,
+            (*ohci).fminterval,
+            core::ptr::addr_of_mut!((*(*ohci).regs).fminterval)
+        );
+        (*ohci).rh_state = OHCI_RH_HALTED;
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_shutdown")]
 extern "C" fn ohci_shutdown(hcd: *mut usb_hcd) {
-let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
-let mut flags: u64 = 0;
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
-_ohci_shutdown(hcd);
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let mut flags: u64 = 0;
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+    }
+    _ohci_shutdown(hcd);
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
 }
 
 // HC functions
 // init memory, and kick BIOS/SMM off
 fn ohci_init(ohci: *mut ohci_hcd) -> i32 {
-let mut ret: i32 = 0;
-let hcd: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
-// Accept arbitrarily long scatter-gather lists
-if unsafe { (*hcd).localmem_pool }.is_null() {
-unsafe {
-(*hcd).self_.sg_tablesize = 4294967295u32;
-}
-}
-if unsafe { distrust_firmware } {
-unsafe {
-(*ohci).flags = (*ohci).flags | 256;
-}
-}
-unsafe {
-(*ohci).rh_state = 0;
-}
-unsafe {
-(*ohci).regs = (*hcd).regs as *mut ohci_regs;
-}
-// REVISIT this BIOS handshake is now moved into PCI "quirks", and
-// was never needed for most non-PCI systems ... remove the code?
-// SMM owns the HC?  not for long!
-let __v3: bool = !unsafe { no_handshake } && ohci_readl!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).control) }) & 256u32 != 0;
-if __v3 {
-// this timeout is arbitrary.  we make it long, so systems
-// depending on usb keyboards may be usable even if the
-// BIOS/SMM code seems pretty broken.
-// arbitrary: five seconds
-let mut temp: u32 = 500;
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"USB HC TakeOver from BIOS/SMM\n".as_ptr() as *const u8) };
-}
-ohci_writel!(ohci, 1073741824i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrenable) });
-ohci_writel!(ohci, 8i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus) });
-while ohci_readl!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).control) }) & 256u32 != 0 {
-unsafe { msleep(10u32) };
-let __v5: u32 = temp.wrapping_sub(1);
-temp = __v5;
-if __v5 == 0 {
-while false {
-}
-unsafe { _dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"USB HC takeover failed!  (BIOS/SMM bug)\n".as_ptr() as *const u8) };
-return 16i32.wrapping_neg();
-}
-}
-ohci_usb_reset(ohci);
-}
-// Disable HC interrupts
-ohci_writel!(ohci, -2147483648i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable) });
-// flush the writes, and save key bits like RWC
-if ohci_readl!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).control) }) & 512u32 != 0 {
-unsafe {
-(*ohci).hc_control = (*ohci).hc_control | 512u32;
-}
-}
-// Read the number of ports unless overridden
-if (unsafe { (*ohci).num_ports }) == 0 {
-unsafe {
-(*ohci).num_ports = (roothub_a(ohci) & 255u32) as i32;
-}
-}
-if !unsafe { (*ohci).hcca }.is_null() {
-return 0;
-}
-timer_setup!(unsafe { core::ptr::addr_of_mut!((*ohci).io_watchdog) }, Some(io_watchdog_func), 0i32);
-unsafe {
-(*ohci).prev_frame_no = 4294967040;
-}
-if !unsafe { (*hcd).localmem_pool }.is_null() {
-unsafe {
-(*ohci).hcca = gen_pool_dma_alloc_align((*hcd).localmem_pool, core::mem::size_of::<ohci_hcca>() as u64, core::ptr::addr_of_mut!((*ohci).hcca_dma), 256i32) as *mut ohci_hcca;
-}
-} else {
-unsafe {
-(*ohci).hcca = dma_alloc_coherent((*hcd).self_.controller, core::mem::size_of::<ohci_hcca>() as u64, core::ptr::addr_of_mut!((*ohci).hcca_dma), ((BIT!(10i32) | BIT!(11i32)) as u32) | (BIT!(6i32) as u32) | (BIT!(7i32) as u32)) as *mut ohci_hcca;
-}
-}
-if unsafe { (*ohci).hcca }.is_null() {
-return 12i32.wrapping_neg();
-}
-let __v11: i32 = ohci_mem_init(ohci);
-ret = __v11;
-if __v11 < 0 {
-ohci_stop(hcd);
-} else {
-create_debug_files(ohci);
-}
-ret
+    let mut ret: i32 = 0;
+    let hcd: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
+    // Accept arbitrarily long scatter-gather lists
+    if ::slate_support::opaque_is_null(unsafe { (*hcd).localmem_pool }) {
+        unsafe {
+            (*hcd).self_.sg_tablesize = !0i32 as u32;
+        }
+    }
+    if unsafe { distrust_firmware } {
+        unsafe {
+            (*ohci).flags |= OHCI_QUIRK_HUB_POWER as u64;
+        }
+    }
+    unsafe {
+        (*ohci).rh_state = OHCI_RH_HALTED;
+        (*ohci).regs = (*hcd).regs as *mut ohci_regs;
+    }
+    // REVISIT this BIOS handshake is now moved into PCI "quirks", and
+    // was never needed for most non-PCI systems ... remove the code?
+    // SMM owns the HC?  not for long!
+    if !unsafe { no_handshake }
+        && (unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control))
+        }) & (OHCI_CTRL_IR as u32) != 0 {
+        let mut temp: u32 = 0;
+        ohci_dbg!(ohci, c"USB HC TakeOver from BIOS/SMM\n".as_ptr() as *mut u8);
+        // this timeout is arbitrary.  we make it long, so systems
+        // depending on usb keyboards may be usable even if the
+        // BIOS/SMM code seems pretty broken.
+        temp = 500; // arbitrary: five seconds
+        unsafe {
+            ohci_writel!(
+                ohci,
+                OHCI_INTR_OC,
+                core::ptr::addr_of_mut!((*(*ohci).regs).intrenable)
+            );
+            ohci_writel!(
+                ohci,
+                OHCI_OCR,
+                core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)
+            );
+        }
+        while (unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control))
+        }) & (OHCI_CTRL_IR as u32) != 0 {
+            unsafe { msleep(10u32) };
+            let __v0: u32 = temp.wrapping_sub(1);
+            temp = __v0;
+            if __v0 == 0 {
+                ohci_err!(
+                    ohci,
+                    c"USB HC takeover failed!  (BIOS/SMM bug)\n".as_ptr() as *mut u8
+                );
+                return EBUSY.wrapping_neg();
+            }
+        }
+        ohci_usb_reset(ohci);
+    }
+    // Disable HC interrupts
+    unsafe {
+        ohci_writel!(
+            ohci,
+            OHCI_INTR_MIE,
+            core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable)
+        );
+    }
+    // flush the writes, and save key bits like RWC
+    if (unsafe { ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control)) })
+        & (OHCI_CTRL_RWC as u32) != 0 {
+        unsafe {
+            (*ohci).hc_control |= OHCI_CTRL_RWC as u32;
+        }
+    }
+    // Read the number of ports unless overridden
+    if (unsafe { (*ohci).num_ports }) == 0 {
+        unsafe {
+            (*ohci).num_ports = (roothub_a(ohci) & (RH_A_NDP as u32)) as i32;
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*ohci).hcca }) {
+        return 0;
+    }
+    unsafe {
+        timer_setup!(
+            core::ptr::addr_of_mut!((*ohci).io_watchdog),
+            Some(io_watchdog_func),
+            0i32
+        );
+        (*ohci).prev_frame_no = IO_WATCHDOG_OFF;
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*hcd).localmem_pool }) {
+        unsafe {
+            (*ohci).hcca = gen_pool_dma_alloc_align(
+                (*hcd).localmem_pool,
+                core::mem::size_of::<ohci_hcca>() as u64,
+                core::ptr::addr_of_mut!((*ohci).hcca_dma),
+                256i32,
+            ) as *mut ohci_hcca;
+        }
+    } else {
+        unsafe {
+            (*ohci).hcca = dma_alloc_coherent(
+                (*hcd).self_.controller,
+                core::mem::size_of::<ohci_hcca>() as u64,
+                core::ptr::addr_of_mut!((*ohci).hcca_dma),
+                GFP_KERNEL!(),
+            ) as *mut ohci_hcca;
+        }
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*ohci).hcca }) {
+        return ENOMEM.wrapping_neg();
+    }
+    let __v2: i32 = ohci_mem_init(ohci);
+    ret = __v2;
+    if __v2 < 0 {
+        ohci_stop(hcd);
+    } else {
+        create_debug_files(ohci);
+    }
+    ret
 }
 
 /// Start an OHCI controller, set the BUS operational
 /// resets USB and controller
 /// enable interrupts
 fn ohci_run(ohci: *mut ohci_hcd) -> i32 {
-// some OHCI implementations are finicky about how they init.
-// bogus values here mean not even enumeration could work.
-let mut __v19: bool = unsafe { core::mem::zeroed() };
-let mut hcd: *mut usb_hcd = unsafe { core::mem::zeroed() };
-let mut val: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_39: *mut u32 = core::ptr::addr_of_mut!(val) as *mut u32;
-let mut mask: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_40: *mut u32 = core::ptr::addr_of_mut!(mask) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_40 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes = __slate_slot_39 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-let first: i32 = ((*ohci).fminterval == 0) as i32;
-hcd = ohci_to_hcd(ohci as *const ohci_hcd);
-(*ohci).rh_state = 0;
-// boot firmware should have set this up (5.1.1.3.1)
-if first != 0 {
-*__slate_slot_39 = ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).fminterval));
-(*ohci).fminterval = *__slate_slot_39 & 16383;
-if (*ohci).fminterval != 11999 {
-}
-let __v35: u32 = (*ohci).fminterval;
-let __v34: u32 = __v35 | FSMP!(unsafe { (*ohci).fminterval }) << 16i32;
-(*ohci).fminterval = __v34;
-// also: power/overcurrent flags in roothub.a
-}
-// Reset USB nearly "by the book".  RemoteWakeupConnected has
-// to be checked in case boot firmware (BIOS/SMM/...) has set up
-// wakeup in a way the bus isn't aware of (e.g., legacy PCI PM).
-// If the bus glue detected wakeup capability then it should
-// already be enabled; if so we'll just enable it again.
-if (*ohci).hc_control & 512u32 != 0 {
-device_set_wakeup_capable((*hcd).self_.controller, true);
-}
-'__join_23: {
-let __t0: u32 = (*ohci).hc_control & 192u32;
-if __t0 == 128 {
-*__slate_slot_39 = 0;
-break '__join_23;
-} else {
-if __t0 != 192 {
-if __t0 != 64 {
-(*ohci).hc_control = (*ohci).hc_control & 512u32;
-(*ohci).hc_control = (*ohci).hc_control | 0u32;
-*__slate_slot_39 = 50; // msec wait
-break '__join_23;
-}
-}
-}
-(*ohci).hc_control = (*ohci).hc_control & 512u32;
-(*ohci).hc_control = (*ohci).hc_control | 64u32;
-*__slate_slot_39 = 10; // msec wait
-}
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-// flush the writes
-ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-msleep(*__slate_slot_39);
-memset((*ohci).hcca as *mut (), 0i32, core::mem::size_of::<ohci_hcca>() as u64);
-// 2msec timelimit here means no irqs/preempt
-spin_lock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-'__join_20: {
-'__join_7: {
-loop {
-ohci_writel!(ohci, 1i32, core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)); // HC Reset requires max 10 us delay
-*__slate_slot_39 = 30; // ... allow extra time
-while ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)) & 1u32 != 0 {
-let __v21: u32 = *__slate_slot_39;
-let __v20: u32 = __v21.wrapping_sub(1);
-*__slate_slot_39 = __v20;
-if __v20 == 0 {
-break '__join_20;
-} else {
-udelay(1u64);
-}
-}
-// now we're in the SUSPEND state ... must go OPERATIONAL
-// within 2msec else HC enters RESUME
-//
-// ... but some hardware won't init fmInterval "by the book"
-// (SiS, OPTi ...), so reset again instead.  SiS doesn't need
-// this if we write fmInterval after we're OPERATIONAL.
-// Unclear about ALi, ServerWorks, and others ... this could
-// easily be a longstanding bug in chip init on Linux.
-if (*ohci).flags & 4 != 0 {
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-// flush those writes
-ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-}
-// Tell the controller where the control and bulk lists are
-// The lists are empty now.
-ohci_writel!(ohci, 0i32, core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlhead));
-ohci_writel!(ohci, 0i32, core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkhead));
-// a reset clears this
-ohci_writel__2!(ohci, (*ohci).hcca_dma as u32, core::ptr::addr_of_mut!((*(*ohci).regs).hcca));
-periodic_reinit(ohci);
-if ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).fminterval)) & 1073676288 == 0 {
-__v19 = true;
-} else {
-__v19 = ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).periodicstart)) == 0;
-}
-if __v19 {
-if (*ohci).flags & 4 == 0 {
-(*ohci).flags = (*ohci).flags | 4;
-} else {
-break '__join_7;
-}
-} else {
-break;
-}
-}
-// use rhsc irqs after hub_wq is allocated
-set_bit(2i64, core::ptr::addr_of_mut!((*hcd).flags) as *mut u64);
-(*hcd).__slate_bits_0.__set_uses_new_polling(1u32);
-// start controller operations
-(*ohci).hc_control = (*ohci).hc_control & 512u32;
-(*ohci).hc_control = (*ohci).hc_control | 131u32;
-ohci_writel__2!(ohci, unsafe { (*ohci).hc_control }, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-(*ohci).rh_state = 2;
-// wake on ConnectStatusChange, matching external hubs
-ohci_writel!(ohci, 32768i32, core::ptr::addr_of_mut!((*(*ohci).regs).roothub.status));
-// Choose the interrupts we care about now, others later on demand
-*__slate_slot_40 = 2147483738u32;
-ohci_writel!(ohci, -1i32, core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus));
-ohci_writel__2!(ohci, *__slate_slot_40, core::ptr::addr_of_mut!((*(*ohci).regs).intrenable));
-// handle root hub init quirks ...
-*__slate_slot_39 = roothub_a(ohci);
-// Configure for per-port over-current protection by default
-let __v8: u32 = *__slate_slot_39 & 4294963199u32;
-*__slate_slot_39 = __v8;
-*__slate_slot_39 |= 2048u32;
-if (*ohci).flags & 2 != 0 {
-// NSC 87560 and maybe others.
-// Ganged power switching, no over-current protection.
-*__slate_slot_39 |= 4096u32;
-let __v0: u32 = *__slate_slot_39 & 16774399u32;
-*__slate_slot_39 = __v0;
-} else {
-if (*ohci).flags & 1 != 0 || (*ohci).flags & 256 != 0 {
-// hub power always on; required for AMD-756 and some
-// Mac platforms.
-*__slate_slot_39 |= 512u32;
-}
-}
-ohci_writel__2!(ohci, *__slate_slot_39, core::ptr::addr_of_mut!((*(*ohci).regs).roothub.a));
-ohci_writel!(ohci, 65536i32, core::ptr::addr_of_mut!((*(*ohci).regs).roothub.status));
-ohci_writel__2!(ohci, if *__slate_slot_39 & 512u32 != 0 { 0u32 } else { 4294901760u32 }, core::ptr::addr_of_mut!((*(*ohci).regs).roothub.b));
-// flush those writes
-ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-(*ohci).next_statechange = core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(msecs_to_jiffies(300u32));
-spin_unlock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-// POTPGT delay is bits 24-31, in 2 ms units.
-mdelay__2!(*__slate_slot_39 >> 23i32 & 510);
-ohci_dump(ohci);
-return 0;
-}
-spin_unlock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-while false {
-}
-_dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"init err (%08x %04x)\n".as_ptr() as *const u8, ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).fminterval)), ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).periodicstart)));
-return 75i32.wrapping_neg();
-}
-spin_unlock_irq(core::ptr::addr_of_mut!((*ohci).lock));
-while false {
-}
-_dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"USB HC reset timed out!\n".as_ptr() as *const u8);
-return 1i32.wrapping_neg();
-}
-// case OHCI_USB_RESET:
+    let mut mask: u32 = 0;
+    let mut val: u32 = 0;
+    let first: bool = (unsafe { (*ohci).fminterval }) == 0;
+    let hcd: *mut usb_hcd = ohci_to_hcd(ohci as *const ohci_hcd);
+    unsafe {
+        (*ohci).rh_state = OHCI_RH_HALTED;
+    }
+    // boot firmware should have set this up (5.1.1.3.1)
+    if first {
+        val = unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).fminterval))
+        };
+        unsafe {
+            (*ohci).fminterval = val & 0x3fff;
+        }
+        if (unsafe { (*ohci).fminterval }) != (FI as u32) {
+            unsafe {
+                ohci_dbg__2!(
+                    ohci,
+                    c"fminterval delta %d\n".as_ptr() as *mut u8,
+                    (*ohci).fminterval.wrapping_sub(FI as u32)
+                );
+            }
+        }
+        unsafe {
+            (*ohci).fminterval |= FSMP!((*ohci).fminterval) << 16i32;
+        }
+        // also: power/overcurrent flags in roothub.a
+    }
+    // Reset USB nearly "by the book".  RemoteWakeupConnected has
+    // to be checked in case boot firmware (BIOS/SMM/...) has set up
+    // wakeup in a way the bus isn't aware of (e.g., legacy PCI PM).
+    // If the bus glue detected wakeup capability then it should
+    // already be enabled; if so we'll just enable it again.
+    if (unsafe { (*ohci).hc_control }) & (OHCI_CTRL_RWC as u32) != 0 {
+        unsafe { device_set_wakeup_capable((*hcd).self_.controller, true) };
+    }
+    '__slate_break_0: {
+        match (unsafe { (*ohci).hc_control }) & (OHCI_CTRL_HCFS as u32) {
+            128 => {
+                val = 0;
+            }
+            64 | 192 => {
+                unsafe {
+                    (*ohci).hc_control &= OHCI_CTRL_RWC as u32;
+                    (*ohci).hc_control |= OHCI_USB_RESUME as u32;
+                }
+                val = 10; // msec wait
+                break '__slate_break_0;
+                // case OHCI_USB_RESET:
+            }
+            _ => {
+                unsafe {
+                    (*ohci).hc_control &= OHCI_CTRL_RWC as u32;
+                    (*ohci).hc_control |= OHCI_USB_RESET as u32;
+                }
+                val = 50; // msec wait
+            }
+        }
+    }
+    unsafe {
+        ohci_writel__2!(
+            ohci,
+            (*ohci).hc_control,
+            core::ptr::addr_of_mut!((*(*ohci).regs).control)
+        );
+    }
+    // flush the writes
+    unsafe {
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+    }
+    unsafe { msleep(val) };
+    unsafe {
+        memset((*ohci).hcca as *mut (), 0i32, core::mem::size_of::<ohci_hcca>() as u64)
+    };
+    // 2msec timelimit here means no irqs/preempt
+    spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    loop {
+        unsafe {
+            ohci_writel!(
+                ohci,
+                OHCI_HCR,
+                core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus)
+            );
+        } // HC Reset requires max 10 us delay
+        val = 30; // ... allow extra time
+        while (unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).cmdstatus))
+        }) & (OHCI_HCR as u32) != 0 {
+            let __v1: u32 = val.wrapping_sub(1);
+            val = __v1;
+            if __v1 == 0 {
+                spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+                ohci_err!(ohci, c"USB HC reset timed out!\n".as_ptr() as *mut u8);
+                return -1;
+            }
+            udelay(1u64);
+        }
+        // now we're in the SUSPEND state ... must go OPERATIONAL
+        // within 2msec else HC enters RESUME
+        //
+        // ... but some hardware won't init fmInterval "by the book"
+        // (SiS, OPTi ...), so reset again instead.  SiS doesn't need
+        // this if we write fmInterval after we're OPERATIONAL.
+        // Unclear about ALi, ServerWorks, and others ... this could
+        // easily be a longstanding bug in chip init on Linux.
+        if (unsafe { (*ohci).flags }) & (OHCI_QUIRK_INITRESET as u64) != 0 {
+            unsafe {
+                ohci_writel__2!(
+                    ohci,
+                    (*ohci).hc_control,
+                    core::ptr::addr_of_mut!((*(*ohci).regs).control)
+                );
+            }
+            // flush those writes
+            unsafe {
+                ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+            }
+        }
+        // Tell the controller where the control and bulk lists are
+        // The lists are empty now.
+        unsafe {
+            ohci_writel!(
+                ohci,
+                0i32,
+                core::ptr::addr_of_mut!((*(*ohci).regs).ed_controlhead)
+            );
+            ohci_writel!(
+                ohci,
+                0i32,
+                core::ptr::addr_of_mut!((*(*ohci).regs).ed_bulkhead)
+            );
+        }
+        // a reset clears this
+        unsafe {
+            ohci_writel__2!(
+                ohci,
+                (*ohci).hcca_dma as u32,
+                core::ptr::addr_of_mut!((*(*ohci).regs).hcca)
+            );
+        }
+        periodic_reinit(ohci);
+        // some OHCI implementations are finicky about how they init.
+        // bogus values here mean not even enumeration could work.
+        if (unsafe {
+            ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).fminterval))
+        }) & 0x3fff0000 == 0
+            || (unsafe {
+                ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).periodicstart))
+            }) == 0 {
+            if (unsafe { (*ohci).flags }) & (OHCI_QUIRK_INITRESET as u64) == 0 {
+                unsafe {
+                    (*ohci).flags |= OHCI_QUIRK_INITRESET as u64;
+                }
+                ohci_dbg!(ohci, c"enabling initreset quirk\n".as_ptr() as *mut u8);
+                continue;
+            }
+            spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+            unsafe {
+                ohci_err__3!(
+                    ohci,
+                    c"init err (%08x %04x)\n".as_ptr() as *mut u8,
+                    ohci_readl!(
+                        ohci,
+                        core::ptr::addr_of_mut!((*(*ohci).regs).fminterval)
+                    ),
+                    ohci_readl!(
+                        ohci,
+                        core::ptr::addr_of_mut!((*(*ohci).regs).periodicstart)
+                    )
+                );
+            }
+            return EOVERFLOW.wrapping_neg();
+        }
+        break;
+    }
+    // use rhsc irqs after hub_wq is allocated
+    set_bit(HCD_FLAG_POLL_RH as i64, unsafe { core::ptr::addr_of_mut!((*hcd).flags) });
+    unsafe { (*hcd).__slate_bits_0.__set_uses_new_polling(1u32) };
+    // start controller operations
+    unsafe {
+        (*ohci).hc_control &= OHCI_CTRL_RWC as u32;
+        (*ohci).hc_control |= (OHCI_CONTROL_INIT | OHCI_USB_OPER) as u32;
+        ohci_writel__2!(
+            ohci,
+            (*ohci).hc_control,
+            core::ptr::addr_of_mut!((*(*ohci).regs).control)
+        );
+        (*ohci).rh_state = OHCI_RH_RUNNING;
+    }
+    // wake on ConnectStatusChange, matching external hubs
+    unsafe {
+        ohci_writel!(
+            ohci,
+            RH_HS_DRWE,
+            core::ptr::addr_of_mut!((*(*ohci).regs).roothub.status)
+        );
+    }
+    // Choose the interrupts we care about now, others later on demand
+    mask = OHCI_INTR_INIT as u32;
+    unsafe {
+        ohci_writel!(ohci, !0i32, core::ptr::addr_of_mut!((*(*ohci).regs).intrstatus));
+        ohci_writel__2!(ohci, mask, core::ptr::addr_of_mut!((*(*ohci).regs).intrenable));
+    }
+    // handle root hub init quirks ...
+    val = roothub_a(ohci);
+    // Configure for per-port over-current protection by default
+    val &= !RH_A_NOCP as u32;
+    val |= RH_A_OCPM as u32;
+    if (unsafe { (*ohci).flags }) & (OHCI_QUIRK_SUPERIO as u64) != 0 {
+        // NSC 87560 and maybe others.
+        // Ganged power switching, no over-current protection.
+        val |= RH_A_NOCP as u32;
+        val &= !(RH_A_POTPGT | RH_A_NPS | RH_A_PSM | RH_A_OCPM) as u32;
+    } else {
+        if (unsafe { (*ohci).flags }) & (OHCI_QUIRK_AMD756 as u64) != 0
+            || (unsafe { (*ohci).flags }) & (OHCI_QUIRK_HUB_POWER as u64) != 0 {
+            // hub power always on; required for AMD-756 and some
+            // Mac platforms.
+            val |= RH_A_NPS as u32;
+        }
+    }
+    unsafe {
+        ohci_writel__2!(ohci, val, core::ptr::addr_of_mut!((*(*ohci).regs).roothub.a));
+        ohci_writel!(
+            ohci,
+            RH_HS_LPSC,
+            core::ptr::addr_of_mut!((*(*ohci).regs).roothub.status)
+        );
+        ohci_writel__2!(
+            ohci,
+            if val & (RH_A_NPS as u32) != 0 { 0u32 } else { RH_B_PPCM },
+            core::ptr::addr_of_mut!((*(*ohci).regs).roothub.b)
+        );
+    }
+    // flush those writes
+    unsafe {
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+        (*ohci).next_statechange = core::ptr::read_volatile(core::ptr::addr_of!(jiffies))
+            .wrapping_add(msecs_to_jiffies(300u32));
+    }
+    spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    // POTPGT delay is bits 24-31, in 2 ms units.
+    mdelay__2!(val >> 23i32 & 0x1fe);
+    ohci_dump(ohci);
+    0
 }
 
 // ohci_setup routine for generic controller initialization
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_setup")]
 extern "C" fn ohci_setup(hcd: *mut usb_hcd) -> i32 {
-let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
-ohci_hcd_init(ohci);
-ohci_init(ohci)
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    ohci_hcd_init(ohci);
+    ohci_init(ohci)
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ohci_setup_660: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut usb_hcd) -> i32>, *mut ()>(Some(ohci_setup)) };
+static mut __UNIQUE_ID_addressable_ohci_setup_660: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut usb_hcd) -> i32>, *mut ()>(
+        Some(ohci_setup),
+    )
+};
 
 /// ohci_start routine for generic controller start of all OHCI bus glue
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_start")]
 extern "C" fn ohci_start(hcd: *mut usb_hcd) -> i32 {
-let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
-let ret: i32 = ohci_run(ohci);
-if ret < 0 {
-while false {
-}
-unsafe { _dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"can't start\n".as_ptr() as *const u8) };
-ohci_stop(hcd);
-}
-ret
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let mut ret: i32 = 0;
+    ret = ohci_run(ohci);
+    if ret < 0 {
+        ohci_err!(ohci, c"can't start\n".as_ptr() as *mut u8);
+        ohci_stop(hcd);
+    }
+    ret
 }
 
 // an interrupt happens
@@ -17401,345 +19785,445 @@ ret
 // endpoints could never be released.
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_irq")]
 extern "C" fn ohci_irq(hcd: *mut usb_hcd) -> u32 {
-let mut __v0: bool = unsafe { core::mem::zeroed() };
-let mut ints: core::mem::MaybeUninit<i32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut i32 = core::ptr::addr_of_mut!(ints) as *mut i32;
-let mut regs: *mut ohci_regs = unsafe { core::mem::zeroed() };
-let mut ohci: *mut ohci_hcd = unsafe { core::mem::zeroed() };
-unsafe {
-ohci = hcd_to_ohci(hcd);
-regs = (*ohci).regs;
-let __slate_auto_bytes = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-// Read interrupt status (and flush pending writes).  We ignore the
-// optimization of checking the LSB of hcca->done_head; it doesn't
-// work on all systems (edge triggering for OHCI can be a factor).
-*__slate_slot_7 = ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).intrstatus)) as i32;
-// Check for an all 1's result which is a typical consequence
-// of dead, unclocked, or unplugged (CardBus...) devices
-loop {
-if (*__slate_slot_7 as u32) == !0 {
-(*ohci).rh_state = 0;
-usb_hc_died(hcd);
-return 1;
-} else {
-// We only care about interrupts that are enabled
-let __v6: u32 = ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).intrenable));
-*__slate_slot_7 = ((*__slate_slot_7 as u32) & __v6) as i32;
-// interrupt for some other device?
-if *__slate_slot_7 == 0 || unlikely!(((*ohci).rh_state as u32) == 0) != 0 {
-return 0;
-} else {
-if *__slate_slot_7 & 16i32 != 0 {
-// e.g. due to PCI Master/Target Abort
-if quirk_nec(ohci) != 0 {
-// Workaround for a silicon bug in some NEC chips used
-// in Apple's PowerBooks. Adapted from Darwin code.
-while false {
-}
-_dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"OHCI Unrecoverable Error, scheduling NEC chip restart\n".as_ptr() as *const u8);
-ohci_writel!(ohci, 16i32, core::ptr::addr_of_mut!((*regs).intrdisable));
-schedule_work(core::ptr::addr_of_mut!((*ohci).nec_work));
-} else {
-while false {
-}
-_dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"OHCI Unrecoverable Error, disabled\n".as_ptr() as *const u8);
-(*ohci).rh_state = 0;
-usb_hc_died(hcd);
-}
-ohci_dump(ohci);
-ohci_usb_reset(ohci);
-}
-if *__slate_slot_7 & 64i32 != 0 {
-(*ohci).next_statechange = core::ptr::read_volatile(core::ptr::addr_of!(jiffies)).wrapping_add(msecs_to_jiffies(300u32));
-ohci_writel!(ohci, 72i32, core::ptr::addr_of_mut!((*regs).intrstatus));
-// NOTE: Vendors didn't always make the same implementation
-// choices for RHSC.  Many followed the spec; RHSC triggers
-// on an edge, like setting and maybe clearing a port status
-// change bit.  With others it's level-triggered, active
-// until hub_wq clears all the port status change bits.  We'll
-// always disable it here and rely on polling until hub_wq
-// re-enables it.
-ohci_writel!(ohci, 64i32, core::ptr::addr_of_mut!((*regs).intrdisable));
-usb_hcd_poll_rh_status(hcd);
-} else {
-if *__slate_slot_7 & 8i32 != 0 {
-ohci_writel!(ohci, 8i32, core::ptr::addr_of_mut!((*regs).intrstatus));
-set_bit(2i64, core::ptr::addr_of_mut!((*hcd).flags) as *mut u64);
-if ((*ohci).__slate_bits_0.__get_autostop() as i32) != 0 {
-spin_lock(core::ptr::addr_of_mut!((*ohci).lock));
-ohci_rh_resume(ohci);
-spin_unlock(core::ptr::addr_of_mut!((*ohci).lock));
-} else {
-usb_hcd_resume_root_hub(hcd);
-}
-}
-}
-// For connect and disconnect events, we expect the controller
-// to turn on RHSC along with RD.  But for remote wakeup events
-// this might not happen.
-spin_lock(core::ptr::addr_of_mut!((*ohci).lock));
-if *__slate_slot_7 & 2i32 != 0 {
-update_done_list(ohci);
-}
-// could track INTR_SO to reduce available PCI/... bandwidth
-// handle any pending URB/ED unlinks, leaving INTR_SF enabled
-// when there's still unlinking to be done (next frame).
-ohci_work(ohci);
-if *__slate_slot_7 & 4i32 != 0 && unsafe { (*ohci).ed_rm_list }.is_null() && ((*ohci).rh_state as u32) == 2 {
-ohci_writel!(ohci, 4i32, core::ptr::addr_of_mut!((*regs).intrdisable));
-}
-if ((*ohci).rh_state as u32) == 2 {
-ohci_writel!(ohci, *__slate_slot_7, core::ptr::addr_of_mut!((*regs).intrstatus));
-if *__slate_slot_7 & 2i32 != 0 {
-let __v2: u32 = (*ohci).wdh_cnt;
-(*ohci).wdh_cnt = __v2.wrapping_add(1);
-}
-ohci_writel!(ohci, -2147483648i32, core::ptr::addr_of_mut!((*regs).intrenable));
-// flush those writes
-ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-}
-spin_unlock(core::ptr::addr_of_mut!((*ohci).lock));
-// repeat until all enabled interrupts are handled
-if ((*ohci).rh_state as u32) != 0 {
-*__slate_slot_7 = ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).intrstatus)) as i32;
-if *__slate_slot_7 != 0 {
-__v0 = (*__slate_slot_7 as u32) & ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).intrenable)) != 0;
-} else {
-__v0 = false;
-}
-if !__v0 {
-break;
-}
-} else {
-break;
-}
-}
-}
-}
-return 1;
-}
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let regs: *mut ohci_regs = unsafe { (*ohci).regs };
+    let mut ints: i32 = 0;
+    // Read interrupt status (and flush pending writes).  We ignore the
+    // optimization of checking the LSB of hcca->done_head; it doesn't
+    // work on all systems (edge triggering for OHCI can be a factor).
+    ints = unsafe {
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).intrstatus)) as i32
+    };
+    // Check for an all 1's result which is a typical consequence
+    // of dead, unclocked, or unplugged (CardBus...) devices
+    loop {
+        if (ints as u32) == !(0i32 as u32) {
+            unsafe {
+                (*ohci).rh_state = OHCI_RH_HALTED;
+            }
+            ohci_dbg!(ohci, c"device removed!\n".as_ptr() as *mut u8);
+            unsafe { usb_hc_died(hcd) };
+            return IRQ_HANDLED;
+        }
+        // We only care about interrupts that are enabled
+        ints = ((ints as u32)
+            & unsafe { ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).intrenable)) })
+            as i32;
+        // interrupt for some other device?
+        if ints == 0 || unlikely!((unsafe { (*ohci).rh_state }) == OHCI_RH_HALTED) != 0 {
+            return IRQ_NOTMINE!() as u32;
+        }
+        if ints & OHCI_INTR_UE != 0 {
+            // e.g. due to PCI Master/Target Abort
+            if quirk_nec(ohci) != 0 {
+                // Workaround for a silicon bug in some NEC chips used
+                // in Apple's PowerBooks. Adapted from Darwin code.
+                ohci_err!(
+                    ohci,
+                    c"OHCI Unrecoverable Error, scheduling NEC chip restart\n".as_ptr()
+                        as *mut u8
+                );
+                unsafe {
+                    ohci_writel!(
+                        ohci,
+                        OHCI_INTR_UE,
+                        core::ptr::addr_of_mut!((*regs).intrdisable)
+                    );
+                }
+                schedule_work(unsafe { core::ptr::addr_of_mut!((*ohci).nec_work) });
+            } else {
+                ohci_err!(
+                    ohci,
+                    c"OHCI Unrecoverable Error, disabled\n".as_ptr() as *mut u8
+                );
+                unsafe {
+                    (*ohci).rh_state = OHCI_RH_HALTED;
+                }
+                unsafe { usb_hc_died(hcd) };
+            }
+            ohci_dump(ohci);
+            ohci_usb_reset(ohci);
+        }
+        if ints & OHCI_INTR_RHSC != 0 {
+            ohci_dbg!(ohci, c"rhsc\n".as_ptr() as *mut u8);
+            unsafe {
+                (*ohci).next_statechange = core::ptr::read_volatile(
+                        core::ptr::addr_of!(jiffies),
+                    )
+                    .wrapping_add(msecs_to_jiffies(300u32));
+                ohci_writel!(
+                    ohci,
+                    OHCI_INTR_RD | OHCI_INTR_RHSC,
+                    core::ptr::addr_of_mut!((*regs).intrstatus)
+                );
+            }
+            // NOTE: Vendors didn't always make the same implementation
+            // choices for RHSC.  Many followed the spec; RHSC triggers
+            // on an edge, like setting and maybe clearing a port status
+            // change bit.  With others it's level-triggered, active
+            // until hub_wq clears all the port status change bits.  We'll
+            // always disable it here and rely on polling until hub_wq
+            // re-enables it.
+            unsafe {
+                ohci_writel!(
+                    ohci,
+                    OHCI_INTR_RHSC,
+                    core::ptr::addr_of_mut!((*regs).intrdisable)
+                );
+            }
+            unsafe { usb_hcd_poll_rh_status(hcd) };
+        } else {
+            if ints & OHCI_INTR_RD != 0 {
+                ohci_dbg!(ohci, c"resume detect\n".as_ptr() as *mut u8);
+                unsafe {
+                    ohci_writel!(
+                        ohci,
+                        OHCI_INTR_RD,
+                        core::ptr::addr_of_mut!((*regs).intrstatus)
+                    );
+                }
+                set_bit(
+                    HCD_FLAG_POLL_RH as i64,
+                    unsafe { core::ptr::addr_of_mut!((*hcd).flags) },
+                );
+                if (unsafe { (*ohci).__slate_bits_0.__get_autostop() as i32 }) != 0 {
+                    spin_lock(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+                    ohci_rh_resume(ohci);
+                    spin_unlock(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+                } else {
+                    unsafe { usb_hcd_resume_root_hub(hcd) };
+                }
+            }
+        }
+        // For connect and disconnect events, we expect the controller
+        // to turn on RHSC along with RD.  But for remote wakeup events
+        // this might not happen.
+        spin_lock(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+        if ints & OHCI_INTR_WDH != 0 {
+            update_done_list(ohci);
+        }
+        // could track INTR_SO to reduce available PCI/... bandwidth
+        // handle any pending URB/ED unlinks, leaving INTR_SF enabled
+        // when there's still unlinking to be done (next frame).
+        ohci_work(ohci);
+        if ints & OHCI_INTR_SF != 0
+            && ::slate_support::opaque_is_null(unsafe { (*ohci).ed_rm_list })
+            && (unsafe { (*ohci).rh_state }) == OHCI_RH_RUNNING {
+            unsafe {
+                ohci_writel!(
+                    ohci,
+                    OHCI_INTR_SF,
+                    core::ptr::addr_of_mut!((*regs).intrdisable)
+                );
+            }
+        }
+        if (unsafe { (*ohci).rh_state }) == OHCI_RH_RUNNING {
+            unsafe {
+                ohci_writel!(ohci, ints, core::ptr::addr_of_mut!((*regs).intrstatus));
+            }
+            if ints & OHCI_INTR_WDH != 0 {
+                unsafe {
+                    (*ohci).wdh_cnt = (*ohci).wdh_cnt.wrapping_add(1);
+                }
+            }
+            unsafe {
+                ohci_writel!(
+                    ohci,
+                    OHCI_INTR_MIE,
+                    core::ptr::addr_of_mut!((*regs).intrenable)
+                );
+            }
+            // flush those writes
+            unsafe {
+                ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
+            }
+        }
+        spin_unlock(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+        // repeat until all enabled interrupts are handled
+        if (unsafe { (*ohci).rh_state }) != OHCI_RH_HALTED {
+            ints = unsafe {
+                ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).intrstatus)) as i32
+            };
+            if ints != 0
+                && (ints as u32)
+                    & unsafe {
+                        ohci_readl!(ohci, core::ptr::addr_of_mut!((*regs).intrenable))
+                    } != 0 {
+                continue;
+            }
+        }
+        break;
+    }
+    IRQ_HANDLED
 }
 
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_stop")]
 extern "C" fn ohci_stop(hcd: *mut usb_hcd) {
-let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
-ohci_dump(ohci);
-if quirk_nec(ohci) != 0 {
-unsafe { flush_work(core::ptr::addr_of_mut!((*ohci).nec_work)) };
-}
-unsafe { timer_delete_sync(core::ptr::addr_of_mut!((*ohci).io_watchdog)) };
-unsafe {
-(*ohci).prev_frame_no = 4294967040;
-}
-ohci_writel!(ohci, -2147483648i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable) });
-ohci_usb_reset(ohci);
-unsafe { free_irq((*hcd).irq, hcd as *mut ()) };
-unsafe {
-(*hcd).irq = 0;
-}
-if quirk_amdiso(ohci) != 0 {
-unsafe { usb_amd_dev_put() };
-}
-remove_debug_files(ohci);
-ohci_mem_cleanup(ohci);
-if !unsafe { (*ohci).hcca }.is_null() {
-if !unsafe { (*hcd).localmem_pool }.is_null() {
-gen_pool_free(unsafe { (*hcd).localmem_pool }, (unsafe { (*ohci).hcca }) as u64, core::mem::size_of::<ohci_hcca>() as u64);
-} else {
-dma_free_coherent(unsafe { (*hcd).self_.controller }, core::mem::size_of::<ohci_hcca>() as u64, (unsafe { (*ohci).hcca }) as *mut (), unsafe { (*ohci).hcca_dma });
-}
-unsafe {
-(*ohci).hcca = core::ptr::null_mut::<ohci_hcca>();
-}
-unsafe {
-(*ohci).hcca_dma = 0;
-}
-}
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    ohci_dump(ohci);
+    if quirk_nec(ohci) != 0 {
+        unsafe { flush_work(core::ptr::addr_of_mut!((*ohci).nec_work)) };
+    }
+    unsafe { timer_delete_sync(core::ptr::addr_of_mut!((*ohci).io_watchdog)) };
+    unsafe {
+        (*ohci).prev_frame_no = IO_WATCHDOG_OFF;
+        ohci_writel!(
+            ohci,
+            OHCI_INTR_MIE,
+            core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable)
+        );
+    }
+    ohci_usb_reset(ohci);
+    unsafe { free_irq((*hcd).irq, hcd as *mut ()) };
+    unsafe {
+        (*hcd).irq = 0;
+    }
+    if quirk_amdiso(ohci) != 0 {
+        unsafe { usb_amd_dev_put() };
+    }
+    remove_debug_files(ohci);
+    ohci_mem_cleanup(ohci);
+    if !::slate_support::opaque_is_null(unsafe { (*ohci).hcca }) {
+        if !::slate_support::opaque_is_null(unsafe { (*hcd).localmem_pool }) {
+            unsafe {
+                gen_pool_free(
+                    (*hcd).localmem_pool,
+                    (*ohci).hcca as u64,
+                    core::mem::size_of::<ohci_hcca>() as u64,
+                )
+            };
+        } else {
+            unsafe {
+                dma_free_coherent(
+                    (*hcd).self_.controller,
+                    core::mem::size_of::<ohci_hcca>() as u64,
+                    (*ohci).hcca as *mut (),
+                    (*ohci).hcca_dma,
+                )
+            };
+        }
+        unsafe {
+            (*ohci).hcca = core::ptr::null_mut::<ohci_hcca>();
+            (*ohci).hcca_dma = 0;
+        }
+    }
 }
 
 /// must not be called from interrupt context
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_restart")]
 extern "C" fn ohci_restart(ohci: *mut ohci_hcd) -> i32 {
-let mut temp: i32 = 0;
-// empty the interrupt branches
-let mut i: i32 = 0;
-let mut r#priv: *mut urb_priv = unsafe { core::mem::zeroed() };
-ohci_init(ohci);
-spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
-unsafe {
-(*ohci).rh_state = 0;
-}
-// Recycle any "live" eds/tds (and urbs).
-if list_empty((unsafe { core::ptr::addr_of_mut!((*ohci).pending) }) as *const list_head) == 0 {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"abort schedule...\n".as_ptr() as *const u8) };
-}
-}
-r#priv = list_first_entry__22!(unsafe { core::ptr::addr_of_mut!((*ohci).pending) });
-while list_entry_is_head!(r#priv, unsafe { core::ptr::addr_of_mut!((*ohci).pending) }, pending) == 0 {
-let urb: *mut urb = unsafe { (*(*(core::ptr::addr_of_mut!((*r#priv).td) as *mut *mut td).wrapping_offset(0 as isize))).urb };
-let ed: *mut ed = unsafe { (*r#priv).ed };
-match (unsafe { (*ed).state }) as i32 {
-2 => {
-unsafe {
-(*ed).state = 1;
-}
-let __v2: u32 = cpu_to_hc32(ohci as *const ohci_hcd, 134217728u32);
-unsafe {
-(*ed).hwINFO = (*ed).hwINFO | __v2;
-}
-ed_deschedule(ohci, ed);
-unsafe {
-(*ed).ed_next = (*ohci).ed_rm_list;
-}
-unsafe {
-(*ed).ed_prev = core::ptr::null_mut::<ed>();
-}
-unsafe {
-(*ohci).ed_rm_list = ed;
-}
-}
-1 => {
-}
-_ => {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"bogus ed %p state %d\n".as_ptr() as *const u8, ed, (*ed).state as i32) };
-}
-}
-}
-if (unsafe { (*urb).unlinked }) == 0 {
-unsafe {
-(*urb).unlinked = 108i32.wrapping_neg();
-}
-}
-r#priv = list_next_entry__21!(r#priv, pending);
-}
-ohci_work(ohci);
-spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
-// paranoia, in case that didn't work:
-while i < 32 {
-unsafe {
-*((*ohci).load.as_mut_ptr() as *mut i32).wrapping_offset(i as isize) = 0;
-}
-i = i.wrapping_add(1);
-}
-i = 0;
-while i < 32 {
-unsafe {
-*((*(*ohci).hcca).int_table.as_mut_ptr() as *mut u32).wrapping_offset(i as isize) = 0;
-}
-i = i.wrapping_add(1);
-}
-// no EDs to remove
-unsafe {
-(*ohci).ed_rm_list = core::ptr::null_mut::<ed>();
-}
-// empty control and bulk lists
-unsafe {
-(*ohci).ed_controltail = core::ptr::null_mut::<ed>();
-}
-unsafe {
-(*ohci).ed_bulktail = core::ptr::null_mut::<ed>();
-}
-let __v14: i32 = ohci_run(ohci);
-temp = __v14;
-if __v14 < 0 {
-while false {
-}
-unsafe { _dev_err((*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"can't restart, %d\n".as_ptr() as *const u8, temp) };
-return temp;
-}
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"restart complete\n".as_ptr() as *const u8) };
-}
-0
+    let mut temp: i32 = 0;
+    let mut r#priv: *mut urb_priv = core::ptr::null_mut();
+    ohci_init(ohci);
+    spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    unsafe {
+        (*ohci).rh_state = OHCI_RH_HALTED;
+    }
+    // Recycle any "live" eds/tds (and urbs).
+    if list_empty(
+        unsafe { core::ptr::addr_of_mut!((*ohci).pending) as *const list_head },
+    ) == 0 {
+        ohci_dbg!(ohci, c"abort schedule...\n".as_ptr() as *mut u8);
+    }
+    r#priv = unsafe { list_first_entry__15!(core::ptr::addr_of_mut!((*ohci).pending)) };
+    while (unsafe {
+        list_entry_is_head!(r#priv, core::ptr::addr_of_mut!((*ohci).pending), pending)
+    }) == 0 {
+        let urb: *mut urb = unsafe {
+            (*(*(core::ptr::addr_of_mut!((*r#priv).td) as *mut *mut td)
+                .wrapping_offset(0 as isize))).urb
+        };
+        let ed: *mut ed = unsafe { (*r#priv).ed };
+        match unsafe { (*ed).state as i32 } {
+            0x02 => {
+                unsafe {
+                    (*ed).state = ED_UNLINK as u8;
+                }
+                let __v1: u32 = cpu_to_hc32(ohci as *const ohci_hcd, ED_DEQUEUE as u32);
+                unsafe {
+                    (*ed).hwINFO |= __v1;
+                }
+                ed_deschedule(ohci, ed);
+                unsafe {
+                    (*ed).ed_next = (*ohci).ed_rm_list;
+                    (*ed).ed_prev = core::ptr::null_mut::<ed>();
+                    (*ohci).ed_rm_list = ed;
+                }
+            }
+            0x01 => {}
+            _ => {
+                unsafe {
+                    ohci_dbg__4!(
+                        ohci,
+                        c"bogus ed %p state %d\n".as_ptr() as *mut u8,
+                        ed,
+                        (*ed).state as i32
+                    );
+                }
+            }
+        }
+        if (unsafe { (*urb).unlinked }) == 0 {
+            unsafe {
+                (*urb).unlinked = ESHUTDOWN.wrapping_neg();
+            }
+        }
+        r#priv = list_next_entry__24!(r#priv, pending);
+    }
+    ohci_work(ohci);
+    spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    // paranoia, in case that didn't work:
+    // empty the interrupt branches
+    for i in 0..NUM_INTS {
+        unsafe {
+            *(*ohci).load.as_mut_ptr().wrapping_offset(i as isize) = 0;
+        }
+    }
+    for i in 0..NUM_INTS {
+        unsafe {
+            *(*(*ohci).hcca).int_table.as_mut_ptr().wrapping_offset(i as isize) = 0;
+        }
+    }
+    // no EDs to remove
+    unsafe {
+        (*ohci).ed_rm_list = core::ptr::null_mut::<ed>();
+    }
+    // empty control and bulk lists
+    unsafe {
+        (*ohci).ed_controltail = core::ptr::null_mut::<ed>();
+        (*ohci).ed_bulktail = core::ptr::null_mut::<ed>();
+    }
+    let __v7: i32 = ohci_run(ohci);
+    temp = __v7;
+    if __v7 < 0 {
+        ohci_err__4!(ohci, c"can't restart, %d\n".as_ptr() as *mut u8, temp);
+        return temp;
+    }
+    ohci_dbg!(ohci, c"restart complete\n".as_ptr() as *mut u8);
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ohci_restart_662: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut ohci_hcd) -> i32>, *mut ()>(Some(ohci_restart)) };
+static mut __UNIQUE_ID_addressable_ohci_restart_662: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut ohci_hcd) -> i32>, *mut ()>(
+        Some(ohci_restart),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_suspend")]
 extern "C" fn ohci_suspend(hcd: *mut usb_hcd, do_wakeup: bool) -> i32 {
-let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
-let mut flags: u64 = 0;
-let mut rc: i32 = 0;
-// Disable irq emission and mark HW unaccessible. Use
-// the spinlock to properly synchronize with possible pending
-// RH suspend or resume activity.
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
-ohci_writel!(ohci, -2147483648i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable) });
-ohci_readl!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable) });
-clear_bit(0i64, (unsafe { core::ptr::addr_of_mut!((*hcd).flags) }) as *mut u64);
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
-unsafe { synchronize_irq((*hcd).irq) };
-if do_wakeup && HCD_WAKEUP_PENDING!(hcd) != 0 {
-ohci_resume(hcd, false);
-rc = 16i32.wrapping_neg();
-}
-rc
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let mut flags: u64 = 0;
+    let mut rc: i32 = 0;
+    // Disable irq emission and mark HW unaccessible. Use
+    // the spinlock to properly synchronize with possible pending
+    // RH suspend or resume activity.
+    unsafe {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!((*ohci).lock), flags);
+        ohci_writel!(
+            ohci,
+            OHCI_INTR_MIE,
+            core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable)
+        );
+        ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).intrdisable));
+    }
+    clear_bit(
+        HCD_FLAG_HW_ACCESSIBLE as i64,
+        unsafe { core::ptr::addr_of_mut!((*hcd).flags) },
+    );
+    spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!((*ohci).lock) }, flags);
+    unsafe { synchronize_irq((*hcd).irq) };
+    if do_wakeup && HCD_WAKEUP_PENDING!(hcd) != 0 {
+        ohci_resume(hcd, false);
+        rc = EBUSY.wrapping_neg();
+    }
+    rc
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ohci_suspend_663: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut usb_hcd, bool) -> i32>, *mut ()>(Some(ohci_suspend)) };
+static mut __UNIQUE_ID_addressable_ohci_suspend_663: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut usb_hcd, bool) -> i32>, *mut ()>(
+        Some(ohci_suspend),
+    )
+};
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_resume")]
 extern "C" fn ohci_resume(hcd: *mut usb_hcd, hibernated: bool) -> i32 {
-let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
-let mut port: i32 = 0;
-let mut need_reinit: bool = false;
-set_bit(0i64, (unsafe { core::ptr::addr_of_mut!((*hcd).flags) }) as *mut u64);
-// Make sure resume from hibernation re-enumerates everything
-if hibernated {
-ohci_usb_reset(ohci);
-}
-// See if the controller is already running or has been reset
-unsafe {
-(*ohci).hc_control = ohci_readl!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).control));
-}
-if (unsafe { (*ohci).hc_control }) & 316u32 != 0 {
-need_reinit = true;
-} else {
-match (unsafe { (*ohci).hc_control }) & 192u32 {
-0 | 128 => {
-need_reinit = true;
-}
-_ => {
-}
-}
-}
-// If needed, reinitialize and suspend the root hub
-if need_reinit {
-spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
-ohci_rh_resume(ohci);
-ohci_rh_suspend(ohci, 0i32);
-spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
-} else {
-if false {
-unsafe { _dev_printk(c"\x017".as_ptr() as *const u8, (*ohci_to_hcd(ohci as *const ohci_hcd)).self_.controller as *const device, c"powerup ports\n".as_ptr() as *const u8) };
-}
-port = 0;
-while port < unsafe { (*ohci).num_ports } {
-ohci_writel!(ohci, 256i32, unsafe { (*(*ohci).regs).roothub.portstatus.as_mut_ptr() as *mut u32 }.wrapping_offset(port as isize));
-port = port.wrapping_add(1);
-}
-ohci_writel!(ohci, -2147483648i32, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrenable) });
-ohci_readl__2!(ohci, unsafe { core::ptr::addr_of_mut!((*(*ohci).regs).intrenable) });
-unsafe { msleep(20u32) };
-}
-// Normally just turn on port power and enable interrupts
-unsafe { usb_hcd_resume_root_hub(hcd) };
-0
+    let ohci: *mut ohci_hcd = hcd_to_ohci(hcd);
+    let mut port: i32 = 0;
+    let mut need_reinit: bool = false;
+    set_bit(
+        HCD_FLAG_HW_ACCESSIBLE as i64,
+        unsafe { core::ptr::addr_of_mut!((*hcd).flags) },
+    );
+    // Make sure resume from hibernation re-enumerates everything
+    if hibernated {
+        ohci_usb_reset(ohci);
+    }
+    // See if the controller is already running or has been reset
+    unsafe {
+        (*ohci).hc_control = ohci_readl!(
+            ohci,
+            core::ptr::addr_of_mut!((*(*ohci).regs).control)
+        );
+    }
+    if (unsafe { (*ohci).hc_control }) & ((OHCI_CTRL_IR | OHCI_SCHED_ENABLES) as u32)
+        != 0 {
+        need_reinit = true;
+    } else {
+        match (unsafe { (*ohci).hc_control }) & (OHCI_CTRL_HCFS as u32) {
+            0 | 128 => {
+                need_reinit = true;
+            }
+            _ => {}
+        }
+    }
+    // If needed, reinitialize and suspend the root hub
+    if need_reinit {
+        spin_lock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+        ohci_rh_resume(ohci);
+        ohci_rh_suspend(ohci, 0i32);
+        spin_unlock_irq(unsafe { core::ptr::addr_of_mut!((*ohci).lock) });
+    } else {
+        ohci_dbg!(ohci, c"powerup ports\n".as_ptr() as *mut u8);
+        port = 0;
+        while port < unsafe { (*ohci).num_ports } {
+            unsafe {
+                ohci_writel!(
+                    ohci,
+                    RH_PS_PPS,
+                    (*(*ohci).regs).roothub.portstatus
+                        .as_mut_ptr()
+                        .wrapping_offset(port as isize)
+                );
+            }
+            port = port.wrapping_add(1);
+        }
+        unsafe {
+            ohci_writel!(
+                ohci,
+                OHCI_INTR_MIE,
+                core::ptr::addr_of_mut!((*(*ohci).regs).intrenable)
+            );
+            ohci_readl__2!(ohci, core::ptr::addr_of_mut!((*(*ohci).regs).intrenable));
+        }
+        unsafe { msleep(20u32) };
+    } // Normally just turn on port power and enable interrupts
+    unsafe { usb_hcd_resume_root_hub(hcd) };
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ohci_resume_664: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut usb_hcd, bool) -> i32>, *mut ()>(Some(ohci_resume)) };
+static mut __UNIQUE_ID_addressable_ohci_resume_664: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut usb_hcd, bool) -> i32>, *mut ()>(
+        Some(ohci_resume),
+    )
+};
 
 // Generic structure: This gets copied for platform drivers so that
 // individual entries can be overridden as needed.
@@ -17748,114 +20232,133 @@ static mut __UNIQUE_ID_addressable_ohci_resume_664: *mut () = unsafe { core::mem
 /// managing i/o requests and associated device resources
 /// scheduling support
 /// root hub support
-static ohci_hc_driver: __SlateConst<hc_driver> = __SlateConst({
-let mut __t0: hc_driver = unsafe { core::mem::zeroed() };
-__t0.description = unsafe { core::ptr::addr_of!(hcd_name) as *const u8 };
-__t0.product_desc = (b"OHCI Host Controller\0".as_ptr() as *mut u8) as *const u8;
-__t0.hcd_priv_size = 1160u64;
-__t0.irq = Some(ohci_irq);
-__t0.flags = 19i32;
-__t0.reset = Some(ohci_setup);
-__t0.start = Some(ohci_start);
-__t0.stop = Some(ohci_stop);
-__t0.shutdown = Some(ohci_shutdown);
-__t0.get_frame_number = Some(ohci_get_frame);
-__t0.urb_enqueue = Some(ohci_urb_enqueue);
-__t0.urb_dequeue = Some(ohci_urb_dequeue);
-__t0.endpoint_disable = Some(ohci_endpoint_disable);
-__t0.hub_status_data = Some(ohci_hub_status_data);
-__t0.hub_control = Some(ohci_hub_control);
-__t0.bus_suspend = Some(ohci_bus_suspend);
-__t0.bus_resume = Some(ohci_bus_resume);
-__t0.start_port_reset = None;
-__t0
-});
+static ohci_hc_driver: __SlateConst<hc_driver> = __SlateConst(
+    {
+        let mut __t0: hc_driver = unsafe { core::mem::zeroed() };
+        __t0.description = core::ptr::addr_of!(hcd_name) as *const u8;
+        __t0.product_desc = c"OHCI Host Controller".as_ptr() as *const u8;
+        __t0.hcd_priv_size = 1160u64;
+        __t0.irq = Some(ohci_irq);
+        __t0.flags = 0x0001i32 | 0x0002i32 | 0x0010i32;
+        __t0.reset = Some(ohci_setup);
+        __t0.start = Some(ohci_start);
+        __t0.stop = Some(ohci_stop);
+        __t0.shutdown = Some(ohci_shutdown);
+        __t0.get_frame_number = Some(ohci_get_frame);
+        __t0.urb_enqueue = Some(ohci_urb_enqueue);
+        __t0.urb_dequeue = Some(ohci_urb_dequeue);
+        __t0.endpoint_disable = Some(ohci_endpoint_disable);
+        __t0.hub_status_data = Some(ohci_hub_status_data);
+        __t0.hub_control = Some(ohci_hub_control);
+        __t0.bus_suspend = Some(ohci_bus_suspend);
+        __t0.bus_resume = Some(ohci_bus_resume);
+        __t0.start_port_reset = None;
+        __t0
+    },
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.ohci_hcd.ohci_init_driver")]
 extern "C" fn ohci_init_driver(drv: *mut hc_driver, over: *const ohci_driver_overrides) {
-// Copy the generic table to drv and then apply the overrides
-unsafe {
-*drv = ohci_hc_driver.0;
-}
-if !over.is_null() {
-unsafe {
-(*drv).product_desc = (*over).product_desc;
-}
-let __v1: u64 = unsafe { (*drv).hcd_priv_size };
-unsafe {
-(*drv).hcd_priv_size = __v1.wrapping_add((*over).extra_priv_size);
-}
-if (unsafe { (*over).reset }) != None {
-unsafe {
-(*drv).reset = (*over).reset;
-}
-}
-}
+    // Copy the generic table to drv and then apply the overrides
+    unsafe {
+        *drv = ohci_hc_driver.0;
+    }
+    if !::slate_support::opaque_is_null(over) {
+        unsafe {
+            (*drv).product_desc = (*over).product_desc;
+            (*drv).hcd_priv_size = (*drv).hcd_priv_size
+                .wrapping_add((*over).extra_priv_size);
+        }
+        if (unsafe { (*over).reset }) != None {
+            unsafe {
+                (*drv).reset = (*over).reset;
+            }
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ohci_init_driver_665: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut hc_driver, *const ohci_driver_overrides)>, *mut ()>(Some(ohci_init_driver)) };
+static mut __UNIQUE_ID_addressable_ohci_init_driver_665: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut hc_driver, *const ohci_driver_overrides)>, *mut ()>(
+        Some(ohci_init_driver),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_666: [u8; 51] = [111, 104, 99, 105, 95, 104, 99, 100, 46, 97, 117, 116, 104, 111, 114, 61, 82, 111, 109, 97, 110, 32, 87, 101, 105, 115, 115, 103, 97, 101, 114, 98, 101, 114, 44, 32, 68, 97, 118, 105, 100, 32, 66, 114, 111, 119, 110, 101, 108, 108, 0];
+static __UNIQUE_ID_modinfo_666: [u8; 51] = *b"ohci_hcd.author=Roman Weissgaerber, David Brownell\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_667: [u8; 66] = [111, 104, 99, 105, 95, 104, 99, 100, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 85, 83, 66, 32, 49, 46, 49, 32, 39, 79, 112, 101, 110, 39, 32, 72, 111, 115, 116, 32, 67, 111, 110, 116, 114, 111, 108, 108, 101, 114, 32, 40, 79, 72, 67, 73, 41, 32, 68, 114, 105, 118, 101, 114, 0];
+static __UNIQUE_ID_modinfo_667: [u8; 66] = *b"ohci_hcd.description=USB 1.1 'Open' Host Controller (OHCI) Driver\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_668: [u8; 40] = [111, 104, 99, 105, 95, 104, 99, 100, 46, 102, 105, 108, 101, 61, 100, 114, 105, 118, 101, 114, 115, 47, 117, 115, 98, 47, 104, 111, 115, 116, 47, 111, 104, 99, 105, 45, 104, 99, 100, 0];
+static __UNIQUE_ID_modinfo_668: [u8; 40] = *b"ohci_hcd.file=drivers/usb/host/ohci-hcd\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_669: [u8; 21] = [111, 104, 99, 105, 95, 104, 99, 100, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 0];
+static __UNIQUE_ID_modinfo_669: [u8; 21] = *b"ohci_hcd.license=GPL\0";
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn ohci_hcd_mod_init() -> i32 {
-let retval: i32 = 0;
-if (unsafe { usb_disabled() }) != 0 {
-return 19i32.wrapping_neg();
-}
-let mut __v0: i32;
-if false {
-unsafe { _printk(c"\x017%s: block sizes: ed %zd td %zd\n".as_ptr() as *const u8, core::ptr::addr_of!(hcd_name) as *const u8, core::mem::size_of::<ed>() as u64, core::mem::size_of::<td>() as u64) };
-}
-__v0 = 0;
-unsafe {
-ohci_debug_root = debugfs_create_dir(c"ohci".as_ptr() as *const u8, usb_debug_root);
-}
-return retval;
-// Error path
+    let retval: i32 = 0;
+    if (unsafe { usb_disabled() }) != 0 {
+        return ENODEV.wrapping_neg();
+    }
+    no_printk!(
+        c"\x017%s: block sizes: ed %zd td %zd\n".as_ptr() as *mut u8,
+        core::ptr::addr_of!(hcd_name) as *const u8,
+        core::mem::size_of::<ed>() as u64,
+        core::mem::size_of::<td>() as u64
+    );
+    unsafe {
+        ohci_debug_root = debugfs_create_dir(
+            c"ohci".as_ptr() as *const u8,
+            usb_debug_root,
+        );
+    }
+    return retval;
+    // Error path
+    unsafe { debugfs_remove(ohci_debug_root) };
+    unsafe {
+        ohci_debug_root = core::ptr::null_mut::<dentry>();
+    }
+    retval
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_ohci_hcd_mod_init_671: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(Some(ohci_hcd_mod_init)) };
+static mut __UNIQUE_ID_addressable_ohci_hcd_mod_init_671: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> i32>, *mut ()>(
+        Some(ohci_hcd_mod_init),
+    )
+};
 
 #[unsafe(link_section = ".exit.text")]
 extern "C" fn ohci_hcd_mod_exit() {
-unsafe { debugfs_remove(ohci_debug_root) };
+    unsafe { debugfs_remove(ohci_debug_root) };
 }
 
 #[unsafe(link_section = ".exitcall.exit")]
-static mut __exitcall_ohci_hcd_mod_exit: Option<unsafe extern "C" fn()> = Some(ohci_hcd_mod_exit);
+static mut __exitcall_ohci_hcd_mod_exit: Option<unsafe extern "C" fn()> = Some(
+    ohci_hcd_mod_exit,
+);
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
 
-static __slate_asm_string_ed_schedule_14: [u8; 1] = *b"\0";
+static __slate_asm_string_ed_schedule_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_ed_schedule_15: [u8; 55] = *b"/home/takashi/c-corpus/linux/drivers/usb/host/ohci-q.c\0";
+static __slate_asm_string_ed_schedule_1: [u8; 55] = *b"/home/takashi/c-corpus/linux/drivers/usb/host/ohci-q.c\0";
 
 static __slate_asm_string_ed_schedule_3: [u8; 1] = *b"\0";
 
 static __slate_asm_string_ed_schedule_4: [u8; 55] = *b"/home/takashi/c-corpus/linux/drivers/usb/host/ohci-q.c\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

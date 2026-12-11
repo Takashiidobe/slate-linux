@@ -1757,7 +1757,6 @@
 //
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
-// Fixed by ACPI spec
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1826,61 +1825,115 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_COMPARE_NAMESEG {
-($a:expr, $b:expr) => {
-(unsafe { *ACPI_CAST_PTR!(u32, $a) }) == unsafe { *ACPI_CAST_PTR!(u32, $b) }
-};
+    ($a:expr, $b:expr) => {
+        unsafe { *ACPI_CAST_PTR!(u32, $a) == *ACPI_CAST_PTR!(u32, $b) }
+    };
 }
 
 macro_rules! ACPI_COPY_NAMESEG {
-($dest:expr, $src:expr) => {
-unsafe {
-*ACPI_CAST_PTR!(u32, $dest) = *ACPI_CAST_PTR!(u32, $src);
+    ($dest:expr, $src:expr) => {
+        unsafe {
+            *ACPI_CAST_PTR!(u32, $dest) = *ACPI_CAST_PTR!(u32, $src);
+        }
+    };
 }
-};
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
+const ACPI_NAMESEG_SIZE: i32 = 4i32;
+
 macro_rules! ACPI_WARNING {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_warning($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_warning(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! __ismask {
-($x:expr) => {
-unsafe { *(core::ptr::addr_of!(_ctype) as *const u8).wrapping_offset(((($x) as u8) as i32) as isize) }
-};
+    ($x:expr) => {
+        unsafe {
+            *(core::ptr::addr_of!(_ctype) as *const u8)
+                .wrapping_offset(((($x) as u8) as i32) as isize)
+        }
+    };
 }
 
 macro_rules! isprint {
-($c:expr) => {
-(__ismask!($c) as i32) & (16 | 1 | 2 | 4 | 128) != 0
-};
+    ($c:expr) => {
+        (__ismask!($c) as i32) & (0x10 | 0x01 | 0x02 | 0x04 | 0x80) != 0
+    };
 }
 
 unsafe extern "C" {
-    static mut _ctype: [u8; 0];
+    static _ctype: [u8; 0];
     static mut acpi_gbl_enable_interpreter_slack: u8;
     static mut acpi_dbg_level: u32;
     static mut acpi_dbg_layer: u32;
     fn acpi_os_printf(arg0: *const u8, ...);
     fn acpi_warning(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_valid_name_char(arg0: u8, arg1: u32) -> u8;
 }
 
-static _acpi_module_name: [u8; 9] = [117, 116, 115, 116, 114, 105, 110, 103, 0];
+static _acpi_module_name: [u8; 9] = *b"utstring\0";
 
 /// FUNCTION:    acpi_ut_print_string
 ///
@@ -1894,58 +1947,79 @@ static _acpi_module_name: [u8; 9] = [117, 116, 115, 116, 114, 105, 110, 103, 0];
 ///              sequences.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_print_string(string: *mut u8, max_length: u16) {
-let mut i: u32 = 0;
-if string.is_null() {
-unsafe { acpi_os_printf(c"<\"NULL STRING PTR\">".as_ptr() as *const u8) };
-return;
-}
-unsafe { acpi_os_printf(c"\"".as_ptr() as *const u8) };
-while i < ((max_length as i32) as u32) && (unsafe { *string.wrapping_offset(i as isize) }) != 0 {
-// Escape sequences
-match (unsafe { *string.wrapping_offset(i as isize) }) as i32 {
-7 => {
-unsafe { acpi_os_printf(c"\\a".as_ptr() as *const u8) }; // BELL
-}
-8 => {
-unsafe { acpi_os_printf(c"\\b".as_ptr() as *const u8) }; // BACKSPACE
-}
-12 => {
-unsafe { acpi_os_printf(c"\\f".as_ptr() as *const u8) }; // FORMFEED
-}
-10 => {
-unsafe { acpi_os_printf(c"\\n".as_ptr() as *const u8) }; // LINEFEED
-}
-13 => {
-unsafe { acpi_os_printf(c"\\r".as_ptr() as *const u8) }; // CARRIAGE RETURN
-}
-9 => {
-unsafe { acpi_os_printf(c"\\t".as_ptr() as *const u8) }; // HORIZONTAL TAB
-}
-11 => {
-unsafe { acpi_os_printf(c"\\v".as_ptr() as *const u8) }; // VERTICAL TAB
-}
-34 | 39 | 92 => {
-unsafe { acpi_os_printf(c"\\%c".as_ptr() as *const u8, *string.wrapping_offset(i as isize) as i32) }; // Single Quote
-// Double Quote
-// Backslash
-}
-_ => {
-if isprint!((unsafe { *string.wrapping_offset(i as isize) }) as i32) {
-// This is a normal character
-unsafe { acpi_os_printf(c"%c".as_ptr() as *const u8, *string.wrapping_offset(i as isize) as i32) };
-} else {
-// All others will be Hex escapes
-unsafe { acpi_os_printf(c"\\x%2.2X".as_ptr() as *const u8, *string.wrapping_offset(i as isize) as i32) };
-}
-// Check for printable character or hex escape
-}
-}
-i = i.wrapping_add(1);
-}
-unsafe { acpi_os_printf(c"\"".as_ptr() as *const u8) };
-if i == ((max_length as i32) as u32) && (unsafe { *string.wrapping_offset(i as isize) }) != 0 {
-unsafe { acpi_os_printf(c"...".as_ptr() as *const u8) };
-}
+    let mut i: u32 = 0;
+    if ::slate_support::opaque_is_null(string) {
+        unsafe { acpi_os_printf(c"<\"NULL STRING PTR\">".as_ptr() as *const u8) };
+        return;
+    }
+    unsafe { acpi_os_printf(c"\"".as_ptr() as *const u8) };
+    i = 0;
+    while i < (max_length as u32)
+        && (unsafe { *string.wrapping_offset(i as isize) }) != 0 {
+        // Escape sequences
+        match unsafe { *string.wrapping_offset(i as isize) as i32 } {
+            0x07 => {
+                unsafe { acpi_os_printf(c"\\a".as_ptr() as *const u8) }; // BELL
+            }
+            0x08 => {
+                unsafe { acpi_os_printf(c"\\b".as_ptr() as *const u8) }; // BACKSPACE
+            }
+            0x0c => {
+                unsafe { acpi_os_printf(c"\\f".as_ptr() as *const u8) }; // FORMFEED
+            }
+            0x0a => {
+                unsafe { acpi_os_printf(c"\\n".as_ptr() as *const u8) }; // LINEFEED
+            }
+            0x0d => {
+                unsafe {
+                    acpi_os_printf(c"\\r".as_ptr() as *const u8)
+                }; // CARRIAGE RETURN
+            }
+            0x09 => {
+                unsafe {
+                    acpi_os_printf(c"\\t".as_ptr() as *const u8)
+                }; // HORIZONTAL TAB
+            }
+            0x0b => {
+                unsafe { acpi_os_printf(c"\\v".as_ptr() as *const u8) }; // VERTICAL TAB
+            }
+            34 | 39 | 92 => {
+                unsafe {
+                    acpi_os_printf(
+                        c"\\%c".as_ptr() as *const u8,
+                        *string.wrapping_offset(i as isize) as i32,
+                    )
+                }; // Single Quote
+                // Double Quote
+                // Backslash
+            }
+            _ => {
+                if unsafe { isprint!(*string.wrapping_offset(i as isize) as i32) } {
+                    // This is a normal character
+                    unsafe {
+                        acpi_os_printf(
+                            c"%c".as_ptr() as *const u8,
+                            *string.wrapping_offset(i as isize) as i32,
+                        )
+                    };
+                } else {
+                    // All others will be Hex escapes
+                    unsafe {
+                        acpi_os_printf(
+                            c"\\x%2.2X".as_ptr() as *const u8,
+                            *string.wrapping_offset(i as isize) as i32,
+                        )
+                    };
+                } // Check for printable character or hex escape
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    unsafe { acpi_os_printf(c"\"".as_ptr() as *const u8) };
+    if i == (max_length as u32)
+        && (unsafe { *string.wrapping_offset(i as isize) }) != 0 {
+        unsafe { acpi_os_printf(c"...".as_ptr() as *const u8) };
+    }
 }
 
 // FUNCTION:    acpi_ut_repair_name
@@ -1967,39 +2041,55 @@ unsafe { acpi_os_printf(c"...".as_ptr() as *const u8) };
 // even though there are a few bad names.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_repair_name(name: *mut u8) {
-let mut found_bad_char: u8 = false as u8;
-let mut original_name: u32 = 0;
-// Special case for the root node. This can happen if we get an
-// error during the execution of module-level code.
-if ACPI_COMPARE_NAMESEG!(name, c"\\___".as_ptr() as *mut u8) {
-return;
-}
-ACPI_COPY_NAMESEG!(core::ptr::addr_of_mut!(original_name), name.wrapping_offset(0 as isize));
-// Check each character in the name
-for i in 0u32..4u32 {
-if (unsafe { acpi_ut_valid_name_char(*name.wrapping_offset(i as isize), i) }) == 0 {
-// Replace a bad character with something printable, yet technically
-// "odd". This prevents any collisions with existing "good"
-// names in the namespace.
-unsafe {
-*name.wrapping_offset(i as isize) = 95;
-}
-found_bad_char = true as u8;
-}
-}
-if found_bad_char != 0 {
-// Report warning only if in strict mode or debug mode
-if (unsafe { acpi_gbl_enable_interpreter_slack }) == 0 {
-ACPI_WARNING!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 171i32, c"Invalid character(s) in name (0x%.8X) %p, repaired: [%4.4s]".as_ptr() as *mut u8, original_name, name, name.wrapping_offset(0 as isize));
-} else {
-loop {
-if ACPI_IS_DEBUG_ENABLED!(4u32, 1i32) {
-unsafe { acpi_debug_print(4u32, 175u32, c"acpi_ut_repair_name".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 1u32, c"Invalid character(s) in name (0x%.8X), repaired: [%4.4s]".as_ptr() as *const u8, original_name, name) };
-}
-if true {
-break;
-}
-}
-}
-}
+    let mut found_bad_char: bool = false;
+    let mut original_name: u32 = 0;
+    // Special case for the root node. This can happen if we get an
+    // error during the execution of module-level code.
+    if ACPI_COMPARE_NAMESEG!(name, c"\\___".as_ptr() as *mut u8) {
+        return;
+    }
+    ACPI_COPY_NAMESEG!(
+        core::ptr::addr_of_mut!(original_name),
+        name.wrapping_offset(0 as isize)
+    );
+    // Check each character in the name
+    for i in 0..ACPI_NAMESEG_SIZE as u32 {
+        if (unsafe { acpi_ut_valid_name_char(*name.wrapping_offset(i as isize), i) })
+            != 0 {
+            continue;
+        }
+        // Replace a bad character with something printable, yet technically
+        // "odd". This prevents any collisions with existing "good"
+        // names in the namespace.
+        unsafe {
+            *name.wrapping_offset(i as isize) = b'_';
+        }
+        found_bad_char = true;
+    }
+    if found_bad_char {
+        // Report warning only if in strict mode or debug mode
+        if (unsafe { acpi_gbl_enable_interpreter_slack }) == 0 {
+            ACPI_WARNING!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                171i32,
+                c"Invalid character(s) in name (0x%.8X) %p, repaired: [%4.4s]".as_ptr()
+                    as *mut u8,
+                original_name,
+                name,
+                name.wrapping_offset(0 as isize)
+            );
+        } else {
+            ACPI_DEBUG_PRINT!(
+                0x00000004i32 as u32,
+                0x00000001i32,
+                175i32,
+                c"acpi_ut_repair_name".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"Invalid character(s) in name (0x%.8X), repaired: [%4.4s]".as_ptr()
+                    as *mut u8,
+                original_name,
+                name
+            );
+        }
+    }
 }

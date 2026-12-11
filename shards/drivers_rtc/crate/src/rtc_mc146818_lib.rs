@@ -601,7 +601,6 @@
 //! Only touch one cacheline for common rbtree-for-core-layout case.
 //! These are specified by iBCS2
 //! Epoll event masks
-//! RTC operates in binary mode
 //! This macro is used to tag functions as "printf-like" because
 //! some compilers (like GCC) can catch printf format string problems.
 //! Value returned by acpi_os_get_thread_id. There is no standard "thread_id"
@@ -1409,28 +1408,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1574,12 +1551,10 @@
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
 // Invalid system call number
 // Value too large for defined data type
 // Operation not supported on transport endpoint
-// Connection timed out
 // Operation is not supported
 // IS_ERR_VALUE - Detect an error pointer.
 // @x: The pointer to check.
@@ -2340,14 +2315,6 @@
 // i_flags updated.  Hence, i_flags no longer inherit the superblock mount
 // flags, so these have to be checked separately. -- rmk@arm.uk.linux.org
 // The rest seem to be more-or-less nonstandard. Check them!
-// register summary
-// register details
-// update-in-progress  - set to "1" 244 microsecs before RTC goes off the bus,
-// reset after update (may take 1.984ms @ 32768Hz RefClock) is complete,
-// totalling to a max high interval of 2.228 ms.
-// In AMD BKDG bit 5 and 6 are reserved, bit 4 is for select dv0 bank
-// disable updates for clock setting
-// all time/date values are BCD if clear
 // Flexible array members are not allowed to be part of a union under
 // C99, but this is not for any technical reason. Work around the
 // limitation.
@@ -2374,59 +2341,111 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// The yet supported machines all access the RTC index register via
 /// an ISA port access but the way to access the date register differs ...
-macro_rules! CMOS_READ {
-($addr:expr) => {
-unsafe { rtc_cmos_read(($addr) as u8) }
-};
+macro_rules! CMOS_READ__2 {
+    ($addr:expr) => {
+        unsafe { rtc_cmos_read($addr) }
+    };
 }
 
 /// The yet supported machines all access the RTC index register via
 /// an ISA port access but the way to access the date register differs ...
-macro_rules! CMOS_READ__2 {
-($addr:expr) => {
-unsafe { rtc_cmos_read($addr) }
-};
-}
-
-macro_rules! CMOS_WRITE__2 {
-($val:expr, $addr:expr) => {
-unsafe { rtc_cmos_write(($val) as u8, ($addr) as u8) };
-};
+macro_rules! CMOS_READ {
+    ($addr:expr) => {
+        unsafe { rtc_cmos_read(($addr) as u8) }
+    };
 }
 
 macro_rules! CMOS_WRITE__3 {
-($val:expr, $addr:expr) => {
-unsafe { rtc_cmos_write($val, $addr) };
-};
+    ($val:expr, $addr:expr) => {
+        unsafe { rtc_cmos_write($val, $addr) };
+    };
 }
 
 macro_rules! CMOS_WRITE {
-($val:expr, $addr:expr) => {
-unsafe { rtc_cmos_write($val, ($addr) as u8) };
-};
+    ($val:expr, $addr:expr) => {
+        unsafe { rtc_cmos_write($val, ($addr) as u8) };
+    };
 }
 
-macro_rules! UIP_RECHECK_LOOPS_MS {
-($x:expr) => {
-(($x) as i64) / (1000 / 100)
-};
+macro_rules! CMOS_WRITE__2 {
+    ($val:expr, $addr:expr) => {
+        unsafe { rtc_cmos_write(($val) as u8, ($addr) as u8) };
+    };
 }
+
+const DELAY_CONST_MAX: i32 = 20000i32;
+
+const EINVAL: i32 = 22i32;
+
+const ETIMEDOUT: i32 = 110i32;
+
+const FADT2_REVISION_ID: i32 = 3i32;
+
+const RTC_ALWAYS_BCD: i32 = 1i32;
+
+const RTC_AMD_BANK_SELECT: i32 = 0x10i32;
+
+const RTC_CONTROL: i32 = 11i32;
+
+const RTC_DAY_OF_MONTH: i32 = 7i32;
+
+const RTC_DIV_RESET2: i32 = 0x70i32;
+
+const RTC_DM_BINARY: i32 = 0x04i32;
+
+const RTC_FREQ_SELECT: i32 = 10i32;
+
+const RTC_HOURS: i32 = 4i32;
+
+const RTC_MINUTES: i32 = 2i32;
+
+const RTC_MONTH: i32 = 8i32;
+
+const RTC_SECONDS: i32 = 0i32;
+
+const RTC_SET: i32 = 0x80i32;
+
+const RTC_UIP: i32 = 0x80i32;
+
+const RTC_YEAR: i32 = 9i32;
+
+/// The microseconds/nanosecond delay multiplicators are used to convert a
+/// constant microseconds/nanoseconds value to a value which can be used by the
+/// architectures specific implementation to transform it into loops.
+macro_rules! UDELAY_CONST_MULT {
+    () => {
+        ((1u64 << 32i32).wrapping_add(1000000).wrapping_sub(1) / 1000000) as u64
+    };
+}
+
+const UIP_RECHECK_DELAY: i32 = 100i32;
+
+macro_rules! UIP_RECHECK_LOOPS_MS {
+    ($x:expr) => {
+        (($x) as i64) / (1000 / 100)
+    };
+}
+
+const X86_VENDOR_AMD: i32 = 2i32;
+
+const X86_VENDOR_HYGON: i32 = 9i32;
 
 /// __acquire() - function to acquire context lock exclusively
 /// @x: context lock instance pointer
 ///
 /// No-op function that acquires the given context lock instance @x exclusively.
 macro_rules! __acquire {
-() => {
-__acquire_ctx_lock!();
-};
+    () => {
+        __acquire_ctx_lock!();
+    };
 }
 
 macro_rules! __acquire_ctx_lock {
-() => {
-while false {
+    () => {};
 }
-};
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __release() - function to release context lock exclusively
@@ -2434,113 +2453,155 @@ while false {
 ///
 /// No-op function that releases the given context lock instance @x.
 macro_rules! __release {
-() => {
-__release_ctx_lock!();
-};
+    () => {
+        __release_ctx_lock!();
+    };
 }
 
 macro_rules! __release_ctx_lock {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! bcd2bin__2 {
-($x:expr) => {
-if unsafe { __slate_intrinsic_70b71f185ebb8c4a(($x) as u8) } { const_bcd2bin__2!($x) as u32 } else { unsafe { _bcd2bin($x) } }
-};
+    ($x:expr) => {
+        unsafe {
+            if __slate_intrinsic_70b71f185ebb8c4a(($x) as u8) {
+                const_bcd2bin__2!($x) as u32
+            } else {
+                _bcd2bin($x)
+            }
+        }
+    };
 }
 
 macro_rules! bcd2bin {
-($x:expr) => {
-if unsafe { __slate_intrinsic_70b71f185ebb8c4a(($x) as u8) } { const_bcd2bin!($x) as u32 } else { unsafe { _bcd2bin(($x) as u8) } }
-};
-}
-
-macro_rules! bin2bcd {
-($x:expr) => {
-if unsafe { __slate_intrinsic_70b71f185ebb8c4a(($x) as u8) } { const_bin2bcd!($x) } else { (unsafe { _bin2bcd(($x) as u32) }) as i32 }
-};
+    ($x:expr) => {
+        unsafe {
+            if __slate_intrinsic_70b71f185ebb8c4a(($x) as u8) {
+                const_bcd2bin!($x) as u32
+            } else {
+                _bcd2bin(($x) as u8)
+            }
+        }
+    };
 }
 
 macro_rules! bin2bcd__2 {
-($x:expr) => {
-if unsafe { __slate_intrinsic_70b71f185ebb8c4a(($x) as u8) } { const_bin2bcd__2!($x) } else { ((unsafe { _bin2bcd($x) }) as i32) as u32 }
-};
+    ($x:expr) => {
+        unsafe {
+            if __slate_intrinsic_70b71f185ebb8c4a(($x) as u8) {
+                const_bin2bcd__2!($x)
+            } else {
+                _bin2bcd($x) as u32
+            }
+        }
+    };
+}
+
+macro_rules! bin2bcd {
+    ($x:expr) => {
+        unsafe {
+            if __slate_intrinsic_70b71f185ebb8c4a(($x) as u8) {
+                const_bin2bcd!($x)
+            } else {
+                _bin2bcd(($x) as u32) as i32
+            }
+        }
+    };
 }
 
 macro_rules! const_bcd2bin__2 {
-($x:expr) => {
-((($x) as i32) & 15).wrapping_add(((($x) as i32) >> 4i32).wrapping_mul(10))
-};
+    ($x:expr) => {
+        ((($x) as i32) & 0x0f).wrapping_add(((($x) as i32) >> 4i32).wrapping_mul(10))
+    };
 }
 
 macro_rules! const_bcd2bin {
-($x:expr) => {
-(($x) & 15).wrapping_add((($x) >> 4i32).wrapping_mul(10))
-};
+    ($x:expr) => {
+        (($x) & 0x0f).wrapping_add((($x) >> 4i32).wrapping_mul(10))
+    };
 }
 
 macro_rules! const_bin2bcd {
-($x:expr) => {
-((($x) as i32) / 10 << 4i32).wrapping_add((($x) as i32) % 10)
-};
+    ($x:expr) => {
+        ((($x) as i32) / 10 << 4i32).wrapping_add((($x) as i32) % 10)
+    };
 }
 
 macro_rules! const_bin2bcd__2 {
-($x:expr) => {
-(($x) / 10 << 4i32).wrapping_add(($x) % 10)
-};
+    ($x:expr) => {
+        (($x) / 10 << 4i32).wrapping_add(($x) % 10)
+    };
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap__2!($fmt, $__VA_ARGS____0);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! raw_spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-$flags = unsafe { _raw_spin_lock_irqsave($lock) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        $flags = unsafe { _raw_spin_lock_irqsave($lock) };
+    };
 }
 
 macro_rules! raw_spin_unlock_irqrestore {
-($lock:expr, $flags:expr) => {
-loop {
-typecheck!(u64);
-unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        typecheck!(u64);
+        unsafe { _raw_spin_unlock_irqrestore($lock, $flags) };
+    };
 }
 
 macro_rules! spin_lock_irqsave {
-($lock:expr, $flags:expr) => {
-loop {
-raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
-__release!();
-__acquire!();
-if true {
-break;
-}
-}
-};
+    ($lock:expr, $flags:expr) => {
+        raw_spin_lock_irqsave!(spinlock_check($lock), $flags);
+        __release!();
+        __acquire!();
+    };
 }
 
 /// Check at compile time that something is of a particular type.
 /// Always evaluates to 1 so you may use it easily in comparisons.
 macro_rules! typecheck {
-($type:ty) => {
-let mut __v: i32;
-let mut __dummy: $type = 0;
-let mut __dummy2: $type = 0;
-core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
-__v = 1;
-};
+    ($type:ty) => {
+        let mut __v: i32;
+        let mut __dummy: $type = 0;
+        let mut __dummy2: $type = 0;
+        core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+        __v = 1;
+    };
 }
 
 unsafe extern "C" {
@@ -2571,17 +2632,15 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2598,28 +2657,25 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2627,13 +2683,11 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
 struct leaf_0x0_0 {
     __slate_bits_0: __slate_bits::__SlateBits29U0,
 }
-
 
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
@@ -2641,13 +2695,11 @@ struct leaf_0x1_0 {
     __slate_bits_0: __slate_bits::__SlateBits30U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct leaf_parse_info {
     nr_entries: u32,
 }
-
 
 // __CPUID_LEAF() - Define a CPUID output and parse info entry
 // @_name:	Struct type name of the CPUID leaf/subleaf (e.g. 'leaf_0x7_0'). Such
@@ -2675,13 +2727,11 @@ struct cpuid_leaves {
     leaf_0x1_0_info: leaf_parse_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpuid_table {
     leaves: cpuid_leaves,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2701,7 +2751,6 @@ struct cpuinfo_topology {
     __slate_anon_12: __SlateRecord_processor_h_111,
     cpu_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2737,7 +2786,6 @@ struct cpuinfo_x86 {
     __slate_bits_0: __slate_bits::__SlateBits28U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_111 {
@@ -2746,13 +2794,11 @@ union __SlateRecord_processor_h_111 {
     __slate_anon_2: __SlateRecord_processor_h_119,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_processor_h_113 {
     __slate_bits_0: __slate_bits::__SlateBits37U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2760,14 +2806,12 @@ struct __SlateRecord_processor_h_119 {
     __slate_bits_0: __slate_bits::__SlateBits38U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_136 {
     __slate_anon_0: __SlateRecord_processor_h_142,
     x86_vfm: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2778,14 +2822,12 @@ struct __SlateRecord_processor_h_142 {
     x86_reserved: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_154 {
     intel_platform_id: u8,
     amd_unused: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2794,13 +2836,11 @@ union __SlateRecord_processor_h_177 {
     x86_capability_alignment: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2808,36 +2848,35 @@ union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
 
-
 // Always evaluate the 'subclass' argument to avoid that the compiler
 // warns about set-but-not-used variables when building with
 // CONFIG_DEBUG_LOCK_ALLOC=n and with W=1.
 #[inline(always)]
 fn spinlock_check(lock: *mut spinlock) -> *mut raw_spinlock {
-unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
+    unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }
 }
 
 #[inline(always)]
 fn spin_unlock_irqrestore(lock: *mut spinlock, flags: u64) {
-raw_spin_unlock_irqrestore!(unsafe { core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock) }, flags);
+    unsafe {
+        raw_spin_unlock_irqrestore!(
+            core::ptr::addr_of_mut!((*lock).__slate_anon_0.rlock),
+            flags
+        );
+    }
 }
 
-// The microseconds/nanosecond delay multiplicators are used to convert a
-// constant microseconds/nanoseconds value to a value which can be used by the
-// architectures specific implementation to transform it into loops.
-// The maximum constant udelay/ndelay value picked out of thin air to prevent
-// too long constant udelays/ndelays.
 #[inline(always)]
 fn udelay(usec: u64) {
-if unsafe { __slate_intrinsic_f217c4720f04f6db(usec) } {
-if usec >= 20000 {
-unsafe { __bad_udelay() };
-} else {
-unsafe { __const_udelay(usec.wrapping_mul(4295u64)) };
-}
-} else {
-unsafe { __udelay(usec) };
-}
+    if unsafe { __slate_intrinsic_f217c4720f04f6db(usec) } {
+        if usec >= (DELAY_CONST_MAX as u64) {
+            unsafe { __bad_udelay() };
+        } else {
+            unsafe { __const_udelay(usec.wrapping_mul(UDELAY_CONST_MULT!())) };
+        }
+    } else {
+        unsafe { __udelay(usec) };
+    }
 }
 
 #[repr(C)]
@@ -2854,7 +2893,6 @@ struct rtc_time {
     tm_isdst: i32,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_table_header {
@@ -2868,7 +2906,6 @@ struct acpi_table_header {
     asl_compiler_id: [u8; 4],
     asl_compiler_revision: u32,
 }
-
 
 mod __slate_bits {
     #[bitfields::bitfield(u32, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2889,171 +2926,13 @@ mod __slate_bits {
         #[bits(4)]
         pub amd_type: u32,
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits29U0 {
-        #[bits(32)]
-        pub max_std_leaf: u32,
-        #[bits(32)]
-        pub cpu_vendorid_0: u32,
-        #[bits(32)]
-        pub cpu_vendorid_2: u32,
-        #[bits(32)]
-        pub cpu_vendorid_1: u32,
+        pub bytes: [u8; 16],
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits30U0 {
-        #[bits(4)]
-        pub stepping: u32,
-        #[bits(4)]
-        pub base_model: u32,
-        #[bits(4)]
-        pub base_family_id: u32,
-        #[bits(2)]
-        pub cpu_type: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_4: u8,
-        #[bits(4)]
-        pub ext_model: u32,
-        #[bits(8)]
-        pub ext_family: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_7: u8,
-        #[bits(8)]
-        pub brand_id: u32,
-        #[bits(8)]
-        pub clflush_size: u32,
-        #[bits(8)]
-        pub n_logical_cpu: u32,
-        #[bits(8)]
-        pub local_apic_id: u32,
-        #[bits(1)]
-        pub sse3: u32,
-        #[bits(1)]
-        pub pclmulqdq: u32,
-        #[bits(1)]
-        pub dtes64: u32,
-        #[bits(1)]
-        pub monitor: u32,
-        #[bits(1)]
-        pub dscpl: u32,
-        #[bits(1)]
-        pub vmx: u32,
-        #[bits(1)]
-        pub smx: u32,
-        #[bits(1)]
-        pub est: u32,
-        #[bits(1)]
-        pub tm2: u32,
-        #[bits(1)]
-        pub ssse3: u32,
-        #[bits(1)]
-        pub cntxt_id: u32,
-        #[bits(1)]
-        pub sdbg: u32,
-        #[bits(1)]
-        pub fma: u32,
-        #[bits(1)]
-        pub cx16: u32,
-        #[bits(1)]
-        pub xtpr_update: u32,
-        #[bits(1)]
-        pub pdcm: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_28: u8,
-        #[bits(1)]
-        pub pcid: u32,
-        #[bits(1)]
-        pub dca: u32,
-        #[bits(1)]
-        pub sse4_1: u32,
-        #[bits(1)]
-        pub sse4_2: u32,
-        #[bits(1)]
-        pub x2apic: u32,
-        #[bits(1)]
-        pub movbe: u32,
-        #[bits(1)]
-        pub popcnt: u32,
-        #[bits(1)]
-        pub tsc_deadline_timer: u32,
-        #[bits(1)]
-        pub aes: u32,
-        #[bits(1)]
-        pub xsave: u32,
-        #[bits(1)]
-        pub osxsave: u32,
-        #[bits(1)]
-        pub avx: u32,
-        #[bits(1)]
-        pub f16c: u32,
-        #[bits(1)]
-        pub rdrand: u32,
-        #[bits(1)]
-        pub guest_status: u32,
-        #[bits(1)]
-        pub fpu: u32,
-        #[bits(1)]
-        pub vme: u32,
-        #[bits(1)]
-        pub de: u32,
-        #[bits(1)]
-        pub pse: u32,
-        #[bits(1)]
-        pub tsc: u32,
-        #[bits(1)]
-        pub msr: u32,
-        #[bits(1)]
-        pub pae: u32,
-        #[bits(1)]
-        pub mce: u32,
-        #[bits(1)]
-        pub cx8: u32,
-        #[bits(1)]
-        pub apic: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_54: u8,
-        #[bits(1)]
-        pub sep: u32,
-        #[bits(1)]
-        pub mtrr: u32,
-        #[bits(1)]
-        pub pge: u32,
-        #[bits(1)]
-        pub mca: u32,
-        #[bits(1)]
-        pub cmov: u32,
-        #[bits(1)]
-        pub pat: u32,
-        #[bits(1)]
-        pub pse36: u32,
-        #[bits(1)]
-        pub psn: u32,
-        #[bits(1)]
-        pub clflush: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_64: u8,
-        #[bits(1)]
-        pub ds: u32,
-        #[bits(1)]
-        pub acpi: u32,
-        #[bits(1)]
-        pub mmx: u32,
-        #[bits(1)]
-        pub fxsr: u32,
-        #[bits(1)]
-        pub sse: u32,
-        #[bits(1)]
-        pub sse2: u32,
-        #[bits(1)]
-        pub selfsnoop: u32,
-        #[bits(1)]
-        pub htt: u32,
-        #[bits(1)]
-        pub tm: u32,
-        #[bits(1)]
-        pub ia64: u32,
-        #[bits(1)]
-        pub pbe: u32,
+        pub bytes: [u8; 16],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits28U0 {
@@ -3061,6 +2940,462 @@ mod __slate_bits {
         pub initialized: u32,
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
+    }
+}
+
+impl __slate_bits::__SlateBits29U0 {
+    const fn __get_max_std_leaf(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 32) as u32
+    }
+    const fn __set_max_std_leaf(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_0(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 32) as u32
+    }
+    const fn __set_cpu_vendorid_0(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 32) as u32
+    }
+    const fn __set_cpu_vendorid_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 32) as u32
+    }
+    const fn __set_cpu_vendorid_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 32, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits30U0 {
+    const fn __get_stepping(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_stepping(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_base_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_base_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_base_family_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 4) as u32
+    }
+    const fn __set_base_family_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_cpu_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 2) as u32
+    }
+    const fn __set_cpu_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 2, value as u128)
+    }
+    const fn __get_ext_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 4) as u32
+    }
+    const fn __set_ext_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_ext_family(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 8) as u32
+    }
+    const fn __set_ext_family(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 8, value as u128)
+    }
+    const fn __get_brand_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 8) as u32
+    }
+    const fn __set_brand_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 8, value as u128)
+    }
+    const fn __get_clflush_size(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 8) as u32
+    }
+    const fn __set_clflush_size(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 8, value as u128)
+    }
+    const fn __get_n_logical_cpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 48, 8) as u32
+    }
+    const fn __set_n_logical_cpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 48, 8, value as u128)
+    }
+    const fn __get_local_apic_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 56, 8) as u32
+    }
+    const fn __set_local_apic_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 56, 8, value as u128)
+    }
+    const fn __get_sse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 1) as u32
+    }
+    const fn __set_sse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 1, value as u128)
+    }
+    const fn __get_pclmulqdq(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 65, 1) as u32
+    }
+    const fn __set_pclmulqdq(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 65, 1, value as u128)
+    }
+    const fn __get_dtes64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 66, 1) as u32
+    }
+    const fn __set_dtes64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 66, 1, value as u128)
+    }
+    const fn __get_monitor(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 67, 1) as u32
+    }
+    const fn __set_monitor(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 67, 1, value as u128)
+    }
+    const fn __get_dscpl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 68, 1) as u32
+    }
+    const fn __set_dscpl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 68, 1, value as u128)
+    }
+    const fn __get_vmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 69, 1) as u32
+    }
+    const fn __set_vmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 69, 1, value as u128)
+    }
+    const fn __get_smx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 70, 1) as u32
+    }
+    const fn __set_smx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 70, 1, value as u128)
+    }
+    const fn __get_est(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 71, 1) as u32
+    }
+    const fn __set_est(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 71, 1, value as u128)
+    }
+    const fn __get_tm2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 72, 1) as u32
+    }
+    const fn __set_tm2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 72, 1, value as u128)
+    }
+    const fn __get_ssse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 73, 1) as u32
+    }
+    const fn __set_ssse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 73, 1, value as u128)
+    }
+    const fn __get_cntxt_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 74, 1) as u32
+    }
+    const fn __set_cntxt_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 74, 1, value as u128)
+    }
+    const fn __get_sdbg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 75, 1) as u32
+    }
+    const fn __set_sdbg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 75, 1, value as u128)
+    }
+    const fn __get_fma(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 76, 1) as u32
+    }
+    const fn __set_fma(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 76, 1, value as u128)
+    }
+    const fn __get_cx16(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 77, 1) as u32
+    }
+    const fn __set_cx16(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 77, 1, value as u128)
+    }
+    const fn __get_xtpr_update(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 78, 1) as u32
+    }
+    const fn __set_xtpr_update(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 78, 1, value as u128)
+    }
+    const fn __get_pdcm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 79, 1) as u32
+    }
+    const fn __set_pdcm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 79, 1, value as u128)
+    }
+    const fn __get_pcid(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 81, 1) as u32
+    }
+    const fn __set_pcid(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 81, 1, value as u128)
+    }
+    const fn __get_dca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 82, 1) as u32
+    }
+    const fn __set_dca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 82, 1, value as u128)
+    }
+    const fn __get_sse4_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 83, 1) as u32
+    }
+    const fn __set_sse4_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 83, 1, value as u128)
+    }
+    const fn __get_sse4_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 84, 1) as u32
+    }
+    const fn __set_sse4_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 84, 1, value as u128)
+    }
+    const fn __get_x2apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 85, 1) as u32
+    }
+    const fn __set_x2apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 85, 1, value as u128)
+    }
+    const fn __get_movbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 86, 1) as u32
+    }
+    const fn __set_movbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 86, 1, value as u128)
+    }
+    const fn __get_popcnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 87, 1) as u32
+    }
+    const fn __set_popcnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 87, 1, value as u128)
+    }
+    const fn __get_tsc_deadline_timer(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 88, 1) as u32
+    }
+    const fn __set_tsc_deadline_timer(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 88, 1, value as u128)
+    }
+    const fn __get_aes(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 89, 1) as u32
+    }
+    const fn __set_aes(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 89, 1, value as u128)
+    }
+    const fn __get_xsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 90, 1) as u32
+    }
+    const fn __set_xsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 90, 1, value as u128)
+    }
+    const fn __get_osxsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 91, 1) as u32
+    }
+    const fn __set_osxsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 91, 1, value as u128)
+    }
+    const fn __get_avx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 92, 1) as u32
+    }
+    const fn __set_avx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 92, 1, value as u128)
+    }
+    const fn __get_f16c(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 93, 1) as u32
+    }
+    const fn __set_f16c(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 93, 1, value as u128)
+    }
+    const fn __get_rdrand(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 94, 1) as u32
+    }
+    const fn __set_rdrand(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 94, 1, value as u128)
+    }
+    const fn __get_guest_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 95, 1) as u32
+    }
+    const fn __set_guest_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 95, 1, value as u128)
+    }
+    const fn __get_fpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 1) as u32
+    }
+    const fn __set_fpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 1, value as u128)
+    }
+    const fn __get_vme(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 97, 1) as u32
+    }
+    const fn __set_vme(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 97, 1, value as u128)
+    }
+    const fn __get_de(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 98, 1) as u32
+    }
+    const fn __set_de(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 98, 1, value as u128)
+    }
+    const fn __get_pse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 99, 1) as u32
+    }
+    const fn __set_pse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 99, 1, value as u128)
+    }
+    const fn __get_tsc(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 100, 1) as u32
+    }
+    const fn __set_tsc(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 100, 1, value as u128)
+    }
+    const fn __get_msr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 101, 1) as u32
+    }
+    const fn __set_msr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 101, 1, value as u128)
+    }
+    const fn __get_pae(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 102, 1) as u32
+    }
+    const fn __set_pae(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 102, 1, value as u128)
+    }
+    const fn __get_mce(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 103, 1) as u32
+    }
+    const fn __set_mce(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 103, 1, value as u128)
+    }
+    const fn __get_cx8(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 104, 1) as u32
+    }
+    const fn __set_cx8(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 104, 1, value as u128)
+    }
+    const fn __get_apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 105, 1) as u32
+    }
+    const fn __set_apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 105, 1, value as u128)
+    }
+    const fn __get_sep(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 107, 1) as u32
+    }
+    const fn __set_sep(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 107, 1, value as u128)
+    }
+    const fn __get_mtrr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 108, 1) as u32
+    }
+    const fn __set_mtrr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 108, 1, value as u128)
+    }
+    const fn __get_pge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 109, 1) as u32
+    }
+    const fn __set_pge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 109, 1, value as u128)
+    }
+    const fn __get_mca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 110, 1) as u32
+    }
+    const fn __set_mca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 110, 1, value as u128)
+    }
+    const fn __get_cmov(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 111, 1) as u32
+    }
+    const fn __set_cmov(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 111, 1, value as u128)
+    }
+    const fn __get_pat(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 112, 1) as u32
+    }
+    const fn __set_pat(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 112, 1, value as u128)
+    }
+    const fn __get_pse36(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 113, 1) as u32
+    }
+    const fn __set_pse36(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 113, 1, value as u128)
+    }
+    const fn __get_psn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 114, 1) as u32
+    }
+    const fn __set_psn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 114, 1, value as u128)
+    }
+    const fn __get_clflush(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 115, 1) as u32
+    }
+    const fn __set_clflush(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 115, 1, value as u128)
+    }
+    const fn __get_ds(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 117, 1) as u32
+    }
+    const fn __set_ds(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 117, 1, value as u128)
+    }
+    const fn __get_acpi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 118, 1) as u32
+    }
+    const fn __set_acpi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 118, 1, value as u128)
+    }
+    const fn __get_mmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 119, 1) as u32
+    }
+    const fn __set_mmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 119, 1, value as u128)
+    }
+    const fn __get_fxsr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 120, 1) as u32
+    }
+    const fn __set_fxsr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 120, 1, value as u128)
+    }
+    const fn __get_sse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 121, 1) as u32
+    }
+    const fn __set_sse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 121, 1, value as u128)
+    }
+    const fn __get_sse2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 122, 1) as u32
+    }
+    const fn __set_sse2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 122, 1, value as u128)
+    }
+    const fn __get_selfsnoop(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 123, 1) as u32
+    }
+    const fn __set_selfsnoop(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 123, 1, value as u128)
+    }
+    const fn __get_htt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 124, 1) as u32
+    }
+    const fn __set_htt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 124, 1, value as u128)
+    }
+    const fn __get_tm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 125, 1) as u32
+    }
+    const fn __set_tm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 125, 1, value as u128)
+    }
+    const fn __get_ia64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 126, 1) as u32
+    }
+    const fn __set_ia64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 126, 1, value as u128)
+    }
+    const fn __get_pbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 127, 1) as u32
+    }
+    const fn __set_pbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 127, 1, value as u128)
     }
 }
 
@@ -3073,7 +3408,6 @@ struct acpi_generic_address {
     access_width: u8,
     address: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -3136,86 +3470,105 @@ struct acpi_table_fadt {
     hypervisor_id: u64,
 }
 
-
-// usec
 /// Execute a function while the UIP (Update-in-progress) bit of the RTC is
 /// unset. The timeout is configurable by the caller in ms.
 ///
 /// Warning: callback may be executed more then once.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rtc_mc146818_lib.mc146818_avoid_UIP")]
-extern "C" fn mc146818_avoid_UIP(callback: Option<unsafe extern "C" fn(u8, *mut ())>, timeout: i32, param: *mut ()) -> bool {
-let mut i: i32 = 0;
-let mut flags: u64 = 0;
-let mut seconds: u8 = 0;
-while UIP_RECHECK_LOOPS_MS!(i) < (timeout as i64) {
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-// Check whether there is an update in progress during which the
-// readout is unspecified. The maximum update time is ~2ms. Poll
-// for completion.
-//
-// Store the second value before checking UIP so a long lasting
-// NMI which happens to hit after the UIP check cannot make
-// an update cycle invisible.
-seconds = CMOS_READ!(0i32);
-if (CMOS_READ!(10i32) as i32) & 128 != 0 {
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-udelay(100u64);
-} else {
-// Revalidate the above readout
-if (seconds as i32) != (CMOS_READ!(0i32) as i32) {
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-} else {
-if callback != None {
-unsafe { callback.unwrap()(seconds, param) };
-}
-// Check for the UIP bit again. If it is set now then
-// the above values may contain garbage.
-if (CMOS_READ!(10i32) as i32) & 128 != 0 {
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-udelay(100u64);
-} else {
-// A NMI might have interrupted the above sequence so check
-// whether the seconds value has changed which indicates that
-// the NMI took longer than the UIP bit was set. Unlikely, but
-// possible and there is also virt...
-if (seconds as i32) != (CMOS_READ!(0i32) as i32) {
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-} else {
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-if UIP_RECHECK_LOOPS_MS!(i) >= 100 {
-let mut __v6: i32;
-while false {
-}
-__v6 = unsafe { _printk(c"\x014Reading current time from RTC took around %li ms\n".as_ptr() as *const u8, UIP_RECHECK_LOOPS_MS!(i)) };
-}
-return true;
-}
-}
-}
-}
-i = i.wrapping_add(1);
-}
-false
+extern "C" fn mc146818_avoid_UIP(
+    callback: Option<unsafe extern "C" fn(u8, *mut ())>,
+    timeout: i32,
+    param: *mut (),
+) -> bool {
+    let mut i: i32 = 0;
+    let mut flags: u64 = 0;
+    let mut seconds: u8 = 0;
+    i = 0;
+    while UIP_RECHECK_LOOPS_MS!(i) < (timeout as i64) {
+        spin_lock_irqsave!(core::ptr::addr_of_mut!(rtc_lock), flags);
+        // Check whether there is an update in progress during which the
+        // readout is unspecified. The maximum update time is ~2ms. Poll
+        // for completion.
+        //
+        // Store the second value before checking UIP so a long lasting
+        // NMI which happens to hit after the UIP check cannot make
+        // an update cycle invisible.
+        seconds = CMOS_READ!(RTC_SECONDS);
+        if (CMOS_READ!(RTC_FREQ_SELECT) as i32) & RTC_UIP != 0 {
+            spin_unlock_irqrestore(core::ptr::addr_of_mut!(rtc_lock), flags);
+            udelay(UIP_RECHECK_DELAY as u64);
+        } else {
+            // Revalidate the above readout
+            if (seconds as i32) != (CMOS_READ!(RTC_SECONDS) as i32) {
+                spin_unlock_irqrestore(core::ptr::addr_of_mut!(rtc_lock), flags);
+            } else {
+                if callback != None {
+                    unsafe { callback.unwrap()(seconds, param) };
+                }
+                // Check for the UIP bit again. If it is set now then
+                // the above values may contain garbage.
+                if (CMOS_READ!(RTC_FREQ_SELECT) as i32) & RTC_UIP != 0 {
+                    spin_unlock_irqrestore(core::ptr::addr_of_mut!(rtc_lock), flags);
+                    udelay(UIP_RECHECK_DELAY as u64);
+                } else {
+                    // A NMI might have interrupted the above sequence so check
+                    // whether the seconds value has changed which indicates that
+                    // the NMI took longer than the UIP bit was set. Unlikely, but
+                    // possible and there is also virt...
+                    if (seconds as i32) != (CMOS_READ!(RTC_SECONDS) as i32) {
+                        spin_unlock_irqrestore(core::ptr::addr_of_mut!(rtc_lock), flags);
+                    } else {
+                        spin_unlock_irqrestore(core::ptr::addr_of_mut!(rtc_lock), flags);
+                        if UIP_RECHECK_LOOPS_MS!(i) >= 100 {
+                            printk!(
+                                c"\x014Reading current time from RTC took around %li ms\n"
+                                    .as_ptr() as *mut u8,
+                                UIP_RECHECK_LOOPS_MS!(i)
+                            );
+                        }
+                        return true;
+                    }
+                }
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    false
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mc146818_avoid_UIP_539: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(Option<unsafe extern "C" fn(u8, *mut ())>, i32, *mut ()) -> bool>, *mut ()>(Some(mc146818_avoid_UIP)) };
+static mut __UNIQUE_ID_addressable_mc146818_avoid_UIP_539: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(Option<unsafe extern "C" fn(u8, *mut ())>, i32, *mut ()) -> bool>, *mut ()>(
+        Some(mc146818_avoid_UIP),
+    )
+};
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_mc146818_avoid_UIP: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mc146818_does_rtc_work: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mc146818_get_time: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mc146818_set_time: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym mc146818_avoid_UIP, sym mc146818_does_rtc_work, sym mc146818_get_time, sym mc146818_set_time, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_mc146818_avoid_UIP: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mc146818_does_rtc_work: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mc146818_get_time: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_mc146818_set_time: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym mc146818_avoid_UIP,
+    sym mc146818_does_rtc_work,
+    sym mc146818_get_time,
+    sym mc146818_set_time,
+    options(att_syntax),
+);
 
 /// If the UIP (Update-in-progress) bit of the RTC is set for more then
 /// 10ms, the RTC is apparently broken or not present.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rtc_mc146818_lib.mc146818_does_rtc_work")]
 extern "C" fn mc146818_does_rtc_work() -> bool {
-mc146818_avoid_UIP(None, 1000i32, core::ptr::null_mut::<()>())
+    mc146818_avoid_UIP(None, 1000i32, core::ptr::null_mut::<()>())
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mc146818_does_rtc_work_540: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn() -> bool>, *mut ()>(Some(mc146818_does_rtc_work)) };
+static mut __UNIQUE_ID_addressable_mc146818_does_rtc_work_540: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn() -> bool>, *mut ()>(
+        Some(mc146818_does_rtc_work),
+    )
+};
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3225,43 +3578,35 @@ struct mc146818_get_time_callback_param {
     century: u8,
 }
 
-
 #[unsafe(link_section = ".text.slate_distinct.rtc_mc146818_lib.mc146818_get_time_callback")]
 extern "C" fn mc146818_get_time_callback(seconds: u8, param_in: *mut ()) {
-// Only the values that we read from the RTC are set. We leave
-// tm_wday, tm_yday and tm_isdst untouched. Even though the
-// RTC has RTC_DAY_OF_WEEK, we ignore it, as it is only updated
-// by the RTC when initially set to a non-zero value.
-unsafe {
-(*(*(param_in as *mut mc146818_get_time_callback_param)).time).tm_sec = seconds as i32;
-}
-unsafe {
-(*(*(param_in as *mut mc146818_get_time_callback_param)).time).tm_min = CMOS_READ!(2i32) as i32;
-}
-unsafe {
-(*(*(param_in as *mut mc146818_get_time_callback_param)).time).tm_hour = CMOS_READ!(4i32) as i32;
-}
-unsafe {
-(*(*(param_in as *mut mc146818_get_time_callback_param)).time).tm_mday = CMOS_READ!(7i32) as i32;
-}
-unsafe {
-(*(*(param_in as *mut mc146818_get_time_callback_param)).time).tm_mon = CMOS_READ!(8i32) as i32;
-}
-unsafe {
-(*(*(param_in as *mut mc146818_get_time_callback_param)).time).tm_year = CMOS_READ!(9i32) as i32;
-}
-if ((unsafe { acpi_gbl_FADT.header.revision }) as i32) >= 3 && (unsafe { acpi_gbl_FADT.century }) != 0 {
-unsafe {
-(*(param_in as *mut mc146818_get_time_callback_param)).century = CMOS_READ__2!(unsafe { acpi_gbl_FADT.century });
-}
-} else {
-unsafe {
-(*(param_in as *mut mc146818_get_time_callback_param)).century = 0;
-}
-}
-unsafe {
-(*(param_in as *mut mc146818_get_time_callback_param)).ctrl = CMOS_READ!(11i32);
-}
+    let p: *mut mc146818_get_time_callback_param = param_in
+        as *mut mc146818_get_time_callback_param;
+    // Only the values that we read from the RTC are set. We leave
+    // tm_wday, tm_yday and tm_isdst untouched. Even though the
+    // RTC has RTC_DAY_OF_WEEK, we ignore it, as it is only updated
+    // by the RTC when initially set to a non-zero value.
+    unsafe {
+        (*(*p).time).tm_sec = seconds as i32;
+        (*(*p).time).tm_min = CMOS_READ!(RTC_MINUTES) as i32;
+        (*(*p).time).tm_hour = CMOS_READ!(RTC_HOURS) as i32;
+        (*(*p).time).tm_mday = CMOS_READ!(RTC_DAY_OF_MONTH) as i32;
+        (*(*p).time).tm_mon = CMOS_READ!(RTC_MONTH) as i32;
+        (*(*p).time).tm_year = CMOS_READ!(RTC_YEAR) as i32;
+    }
+    if (unsafe { acpi_gbl_FADT.header.revision as i32 }) >= FADT2_REVISION_ID
+        && (unsafe { acpi_gbl_FADT.century }) != 0 {
+        unsafe {
+            (*p).century = CMOS_READ__2!(acpi_gbl_FADT.century);
+        }
+    } else {
+        unsafe {
+            (*p).century = 0;
+        }
+    }
+    unsafe {
+        (*p).ctrl = CMOS_READ!(RTC_CONTROL);
+    }
 }
 
 /// mc146818_get_time - Get the current time from the RTC
@@ -3277,140 +3622,152 @@ unsafe {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rtc_mc146818_lib.mc146818_get_time")]
 extern "C" fn mc146818_get_time(time: *mut rtc_time, timeout: i32) -> i32 {
-let mut p: mc146818_get_time_callback_param = {
-let mut __t0: mc146818_get_time_callback_param = unsafe { core::mem::zeroed() };
-__t0.time = time;
-__t0
-};
-if !mc146818_avoid_UIP(Some(mc146818_get_time_callback), timeout, core::ptr::addr_of_mut!(p) as *mut ()) {
-unsafe { memset(time as *mut (), 0i32, core::mem::size_of::<rtc_time>() as u64) };
-return 110i32.wrapping_neg();
-}
-if (p.ctrl as i32) & 4 == 0 || true {
-unsafe {
-(*time).tm_sec = bcd2bin!(unsafe { (*time).tm_sec }) as i32;
-}
-unsafe {
-(*time).tm_min = bcd2bin!(unsafe { (*time).tm_min }) as i32;
-}
-unsafe {
-(*time).tm_hour = bcd2bin!(unsafe { (*time).tm_hour }) as i32;
-}
-unsafe {
-(*time).tm_mday = bcd2bin!(unsafe { (*time).tm_mday }) as i32;
-}
-unsafe {
-(*time).tm_mon = bcd2bin!(unsafe { (*time).tm_mon }) as i32;
-}
-unsafe {
-(*time).tm_year = bcd2bin!(unsafe { (*time).tm_year }) as i32;
-}
-p.century = bcd2bin__2!(p.century) as u8;
-}
-if (p.century as i32) > 19 {
-let __v1: i32 = unsafe { (*time).tm_year };
-unsafe {
-(*time).tm_year = __v1.wrapping_add((p.century as i32).wrapping_sub(19).wrapping_mul(100));
-}
-}
-// Account for differences between how the RTC uses the values
-// and how they are defined in a struct rtc_time;
-if (unsafe { (*time).tm_year }) <= 69 {
-let __v4: i32 = unsafe { (*time).tm_year };
-unsafe {
-(*time).tm_year = __v4.wrapping_add(100);
-}
-}
-let __v7: i32 = unsafe { (*time).tm_mon };
-unsafe {
-(*time).tm_mon = __v7.wrapping_sub(1);
-}
-0
+    let mut p: mc146818_get_time_callback_param = {
+        let mut __t0: mc146818_get_time_callback_param = unsafe { core::mem::zeroed() };
+        __t0.time = time;
+        __t0
+    };
+    if !mc146818_avoid_UIP(
+        Some(mc146818_get_time_callback),
+        timeout,
+        core::ptr::addr_of_mut!(p) as *mut (),
+    ) {
+        unsafe {
+            memset(time as *mut (), 0i32, core::mem::size_of::<rtc_time>() as u64)
+        };
+        return ETIMEDOUT.wrapping_neg();
+    }
+    if (p.ctrl as i32) & RTC_DM_BINARY == 0 || RTC_ALWAYS_BCD != 0 {
+        unsafe {
+            (*time).tm_sec = bcd2bin!((*time).tm_sec) as i32;
+            (*time).tm_min = bcd2bin!((*time).tm_min) as i32;
+            (*time).tm_hour = bcd2bin!((*time).tm_hour) as i32;
+            (*time).tm_mday = bcd2bin!((*time).tm_mday) as i32;
+            (*time).tm_mon = bcd2bin!((*time).tm_mon) as i32;
+            (*time).tm_year = bcd2bin!((*time).tm_year) as i32;
+        }
+        p.century = bcd2bin__2!(p.century) as u8;
+    }
+    if (p.century as i32) > 19 {
+        unsafe {
+            (*time).tm_year = (*time).tm_year
+                .wrapping_add((p.century as i32).wrapping_sub(19).wrapping_mul(100));
+        }
+    }
+    // Account for differences between how the RTC uses the values
+    // and how they are defined in a struct rtc_time;
+    if (unsafe { (*time).tm_year }) <= 69 {
+        unsafe {
+            (*time).tm_year = (*time).tm_year.wrapping_add(100);
+        }
+    }
+    unsafe {
+        (*time).tm_mon = (*time).tm_mon.wrapping_sub(1);
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mc146818_get_time_541: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rtc_time, i32) -> i32>, *mut ()>(Some(mc146818_get_time)) };
+static mut __UNIQUE_ID_addressable_mc146818_get_time_541: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rtc_time, i32) -> i32>, *mut ()>(
+        Some(mc146818_get_time),
+    )
+};
 
 /// AMD systems don't allow access to AltCentury with DV1
 fn apply_amd_register_a_behavior() -> bool {
-if ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) == 2 || ((unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor }) as i32) == 9 {
-return true;
-}
-false
+    if (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+        == X86_VENDOR_AMD
+        || (unsafe { boot_cpu_data.__slate_anon_0.__slate_anon_0.x86_vendor as i32 })
+            == X86_VENDOR_HYGON {
+        return true;
+    }
+    false
 }
 
 /// Set the current date and time in the real time clock.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rtc_mc146818_lib.mc146818_set_time")]
 extern "C" fn mc146818_set_time(time: *mut rtc_time) -> i32 {
-let mut flags: u64 = 0;
-let mut mon: u8 = 0;
-let mut day: u8 = 0;
-let mut hrs: u8 = 0;
-let mut min: u8 = 0;
-let mut sec: u8 = 0;
-let mut save_control: u8 = 0;
-let mut save_freq_select: u8 = 0;
-let mut yrs: u32 = (unsafe { (*time).tm_year }) as u32;
-let mut century: u8 = 0;
-mon = unsafe { (*time).tm_mon }.wrapping_add(1) as u8; // tm_mon starts at zero
-day = (unsafe { (*time).tm_mday }) as u8;
-hrs = (unsafe { (*time).tm_hour }) as u8;
-min = (unsafe { (*time).tm_min }) as u8;
-sec = (unsafe { (*time).tm_sec }) as u8;
-if yrs > 255 {
-return 22i32.wrapping_neg();
-}
-// They are unsigned
-if ((unsafe { acpi_gbl_FADT.header.revision }) as i32) >= 3 && (unsafe { acpi_gbl_FADT.century }) != 0 {
-century = (yrs.wrapping_add(1900) / 100) as u8;
-yrs %= 100;
-}
-// These limits and adjustments are independent of
-// whether the chip is in binary mode or not.
-if yrs > 169 {
-return 22i32.wrapping_neg();
-}
-if yrs >= 100 {
-yrs = yrs.wrapping_sub(100);
-}
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-save_control = CMOS_READ!(11i32);
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-if (save_control as i32) & 4 == 0 || true {
-sec = bin2bcd!(sec) as u8;
-min = bin2bcd!(min) as u8;
-hrs = bin2bcd!(hrs) as u8;
-day = bin2bcd!(day) as u8;
-mon = bin2bcd!(mon) as u8;
-yrs = bin2bcd__2!(yrs);
-century = bin2bcd!(century) as u8;
-}
-spin_lock_irqsave!(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-save_control = CMOS_READ!(11i32);
-CMOS_WRITE__2!((save_control as i32) | 128, 11i32);
-save_freq_select = CMOS_READ!(10i32);
-if apply_amd_register_a_behavior() {
-CMOS_WRITE__2!((save_freq_select as i32) & !16, 10i32);
-} else {
-CMOS_WRITE__2!((save_freq_select as i32) | 112, 10i32);
-}
-CMOS_WRITE__2!(yrs, 9i32);
-CMOS_WRITE!(mon, 8i32);
-CMOS_WRITE!(day, 7i32);
-CMOS_WRITE!(hrs, 4i32);
-CMOS_WRITE!(min, 2i32);
-CMOS_WRITE!(sec, 0i32);
-if ((unsafe { acpi_gbl_FADT.header.revision }) as i32) >= 3 && (unsafe { acpi_gbl_FADT.century }) != 0 {
-CMOS_WRITE__3!(century, unsafe { acpi_gbl_FADT.century });
-}
-CMOS_WRITE!(save_control, 11i32);
-CMOS_WRITE!(save_freq_select, 10i32);
-spin_unlock_irqrestore(unsafe { core::ptr::addr_of_mut!(rtc_lock) }, flags);
-0
+    let mut flags: u64 = 0;
+    let mut mon: u8 = 0;
+    let mut day: u8 = 0;
+    let mut hrs: u8 = 0;
+    let mut min: u8 = 0;
+    let mut sec: u8 = 0;
+    let mut save_control: u8 = 0;
+    let mut save_freq_select: u8 = 0;
+    let mut yrs: u32 = 0;
+    let mut century: u8 = 0;
+    yrs = unsafe { (*time).tm_year as u32 };
+    mon = unsafe { (*time).tm_mon.wrapping_add(1) as u8 }; // tm_mon starts at zero
+    day = unsafe { (*time).tm_mday as u8 };
+    hrs = unsafe { (*time).tm_hour as u8 };
+    min = unsafe { (*time).tm_min as u8 };
+    sec = unsafe { (*time).tm_sec as u8 };
+    if yrs > 255 {
+        return EINVAL.wrapping_neg();
+    } // They are unsigned
+    if (unsafe { acpi_gbl_FADT.header.revision as i32 }) >= FADT2_REVISION_ID
+        && (unsafe { acpi_gbl_FADT.century }) != 0 {
+        century = (yrs.wrapping_add(1900) / 100) as u8;
+        yrs %= 100;
+    }
+    // These limits and adjustments are independent of
+    // whether the chip is in binary mode or not.
+    if yrs > 169 {
+        return EINVAL.wrapping_neg();
+    }
+    if yrs >= 100 {
+        yrs = yrs.wrapping_sub(100);
+    }
+    spin_lock_irqsave!(core::ptr::addr_of_mut!(rtc_lock), flags);
+    save_control = CMOS_READ!(RTC_CONTROL);
+    spin_unlock_irqrestore(core::ptr::addr_of_mut!(rtc_lock), flags);
+    if (save_control as i32) & RTC_DM_BINARY == 0 || RTC_ALWAYS_BCD != 0 {
+        sec = bin2bcd!(sec) as u8;
+        min = bin2bcd!(min) as u8;
+        hrs = bin2bcd!(hrs) as u8;
+        day = bin2bcd!(day) as u8;
+        mon = bin2bcd!(mon) as u8;
+        yrs = bin2bcd__2!(yrs);
+        century = bin2bcd!(century) as u8;
+    }
+    spin_lock_irqsave!(core::ptr::addr_of_mut!(rtc_lock), flags);
+    save_control = CMOS_READ!(RTC_CONTROL);
+    CMOS_WRITE__2!((save_control as i32) | RTC_SET, RTC_CONTROL);
+    save_freq_select = CMOS_READ!(RTC_FREQ_SELECT);
+    if apply_amd_register_a_behavior() {
+        CMOS_WRITE__2!(
+            (save_freq_select as i32) & !RTC_AMD_BANK_SELECT,
+            RTC_FREQ_SELECT
+        );
+    } else {
+        CMOS_WRITE__2!((save_freq_select as i32) | RTC_DIV_RESET2, RTC_FREQ_SELECT);
+    }
+    CMOS_WRITE__2!(yrs, RTC_YEAR);
+    CMOS_WRITE!(mon, RTC_MONTH);
+    CMOS_WRITE!(day, RTC_DAY_OF_MONTH);
+    CMOS_WRITE!(hrs, RTC_HOURS);
+    CMOS_WRITE!(min, RTC_MINUTES);
+    CMOS_WRITE!(sec, RTC_SECONDS);
+    if (unsafe { acpi_gbl_FADT.header.revision as i32 }) >= FADT2_REVISION_ID
+        && (unsafe { acpi_gbl_FADT.century }) != 0 {
+        unsafe {
+            CMOS_WRITE__3!(century, acpi_gbl_FADT.century);
+        }
+    }
+    CMOS_WRITE!(save_control, RTC_CONTROL);
+    CMOS_WRITE!(save_freq_select, RTC_FREQ_SELECT);
+    spin_unlock_irqrestore(core::ptr::addr_of_mut!(rtc_lock), flags);
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_mc146818_set_time_542: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rtc_time) -> i32>, *mut ()>(Some(mc146818_set_time)) };
+static mut __UNIQUE_ID_addressable_mc146818_set_time_542: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rtc_time) -> i32>, *mut ()>(
+        Some(mc146818_set_time),
+    )
+};

@@ -358,9 +358,9 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! likely__2 {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -378,125 +378,136 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.list_sort.list_sort")]
-extern "C" fn list_sort(r#priv: *mut (), head: *mut list_head, cmp: Option<unsafe extern "C" fn(*mut (), *const list_head, *const list_head) -> i32>) {
-let mut list: *mut list_head = unsafe { (*head).next };
-let mut pending: *mut list_head = core::ptr::null_mut::<list_head>();
-let mut count: u64 = 0; // Count of pending
-if list == unsafe { (*head).prev } {
-return;
-}
-// Zero or one elements
-// Convert to a null-terminated singly-linked list.
-unsafe {
-(*(*head).prev).next = core::ptr::null_mut::<list_head>();
-}
-// Data structure invariants:
-// - All lists are singly linked and null-terminated; prev
-//   pointers are not maintained.
-// - pending is a prev-linked "list of lists" of sorted
-//   sublists awaiting further merging.
-// - Each of the sorted sublists is power-of-two in size.
-// - Sublists are sorted by size and age, smallest & newest at front.
-// - There are zero to two sublists of each size.
-// - A pair of pending sublists are merged as soon as the number
-//   of following pending elements equals their size (i.e.
-//   each time count reaches an odd multiple of that size).
-//   That ensures each later final merge will be at worst 2:1.
-// - Each round consists of:
-//   - Merging the two sublists selected by the highest bit
-//     which flips when count is incremented, and
-//   - Adding an element from the input as a size-1 sublist.
-loop {
-let mut bits: u64 = 0;
-let mut tail: *mut *mut list_head = core::ptr::addr_of_mut!(pending);
-// Find the least-significant clear bit in count
-bits = count;
-while bits & 1 != 0 {
-tail = unsafe { core::ptr::addr_of_mut!((*(*tail)).prev) };
-bits >>= 1i32;
-}
-// Do the indicated merge
-if likely__2!(bits) != 0 {
-let mut a: *mut list_head = unsafe { *tail };
-let b: *mut list_head = unsafe { (*a).prev };
-a = merge(r#priv, cmp, b, a);
-// Install the merged result in place of the inputs
-unsafe {
-(*a).prev = (*b).prev;
-}
-unsafe {
-*tail = a;
-}
-}
-// Move one element from input list to pending
-unsafe {
-(*list).prev = pending;
-}
-pending = list;
-list = unsafe { (*list).next };
-unsafe {
-(*pending).next = core::ptr::null_mut::<list_head>();
-}
-count = count.wrapping_add(1);
-if list.is_null() {
-break;
-}
-}
-// End of input; merge together all the pending lists.
-list = pending;
-pending = unsafe { (*pending).prev };
-loop {
-let next: *mut list_head = unsafe { (*pending).prev };
-if next.is_null() {
-break;
-}
-list = merge(r#priv, cmp, pending, list);
-pending = next;
-}
-// The final merge, rebuilding prev links
-merge_final(r#priv, cmp, head, pending, list);
+extern "C" fn list_sort(
+    r#priv: *mut (),
+    head: *mut list_head,
+    cmp: Option<unsafe extern "C" fn(*mut (), *const list_head, *const list_head) -> i32>,
+) {
+    let mut list: *mut list_head = unsafe { (*head).next };
+    let mut pending: *mut list_head = core::ptr::null_mut::<list_head>();
+    let mut count: u64 = 0; // Count of pending
+    if list == unsafe { (*head).prev } {
+        return;
+    } // Zero or one elements
+    // Convert to a null-terminated singly-linked list.
+    unsafe {
+        (*(*head).prev).next = core::ptr::null_mut::<list_head>();
+    }
+    // Data structure invariants:
+    // - All lists are singly linked and null-terminated; prev
+    //   pointers are not maintained.
+    // - pending is a prev-linked "list of lists" of sorted
+    //   sublists awaiting further merging.
+    // - Each of the sorted sublists is power-of-two in size.
+    // - Sublists are sorted by size and age, smallest & newest at front.
+    // - There are zero to two sublists of each size.
+    // - A pair of pending sublists are merged as soon as the number
+    //   of following pending elements equals their size (i.e.
+    //   each time count reaches an odd multiple of that size).
+    //   That ensures each later final merge will be at worst 2:1.
+    // - Each round consists of:
+    //   - Merging the two sublists selected by the highest bit
+    //     which flips when count is incremented, and
+    //   - Adding an element from the input as a size-1 sublist.
+    loop {
+        let mut bits: u64 = 0;
+        let mut tail: *mut *mut list_head = core::ptr::addr_of_mut!(pending);
+        // Find the least-significant clear bit in count
+        bits = count;
+        while bits & 1 != 0 {
+            tail = unsafe { core::ptr::addr_of_mut!((*(*tail)).prev) };
+            bits >>= 1i32;
+        }
+        // Do the indicated merge
+        if likely__2!(bits) != 0 {
+            let mut a: *mut list_head = unsafe { *tail };
+            let b: *mut list_head = unsafe { (*a).prev };
+            a = merge(r#priv, cmp, b, a);
+            // Install the merged result in place of the inputs
+            unsafe {
+                (*a).prev = (*b).prev;
+                *tail = a;
+            }
+        }
+        // Move one element from input list to pending
+        unsafe {
+            (*list).prev = pending;
+        }
+        pending = list;
+        list = unsafe { (*list).next };
+        unsafe {
+            (*pending).next = core::ptr::null_mut::<list_head>();
+        }
+        count = count.wrapping_add(1);
+        if ::slate_support::opaque_is_null(list) {
+            break;
+        }
+    }
+    // End of input; merge together all the pending lists.
+    list = pending;
+    pending = unsafe { (*pending).prev };
+    loop {
+        let next: *mut list_head = unsafe { (*pending).prev };
+        if ::slate_support::opaque_is_null(next) {
+            break;
+        }
+        list = merge(r#priv, cmp, pending, list);
+        pending = next;
+    }
+    // The final merge, rebuilding prev links
+    merge_final(r#priv, cmp, head, pending, list);
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_list_sort: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym list_sort, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_list_sort: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym list_sort,
+    options(att_syntax),
+);
 
 /// Returns a list organized in an intermediate format suited
 /// to chaining of merge() calls: null-terminated, no reserved or
 /// sentinel head node, "prev" links not maintained.
-fn merge(r#priv: *mut (), cmp: Option<unsafe extern "C" fn(*mut (), *const list_head, *const list_head) -> i32>, mut a: *mut list_head, mut b: *mut list_head) -> *mut list_head {
-let mut head: *mut list_head = unsafe { core::mem::zeroed() };
-let mut tail: *mut *mut list_head = core::ptr::addr_of_mut!(head);
-loop {
-// if equal, take 'a' -- important for sort stability
-if (unsafe { cmp.unwrap()(r#priv, a as *const list_head, b as *const list_head) }) <= 0 {
-unsafe {
-*tail = a;
-}
-tail = unsafe { core::ptr::addr_of_mut!((*a).next) };
-a = unsafe { (*a).next };
-if a.is_null() {
-unsafe {
-*tail = b;
-}
-break;
-}
-} else {
-unsafe {
-*tail = b;
-}
-tail = unsafe { core::ptr::addr_of_mut!((*b).next) };
-b = unsafe { (*b).next };
-if b.is_null() {
-unsafe {
-*tail = a;
-}
-break;
-}
-}
-}
-head
+fn merge(
+    r#priv: *mut (),
+    cmp: Option<unsafe extern "C" fn(*mut (), *const list_head, *const list_head) -> i32>,
+    mut a: *mut list_head,
+    mut b: *mut list_head,
+) -> *mut list_head {
+    let mut head: *mut list_head = core::ptr::null_mut();
+    let mut tail: *mut *mut list_head = core::ptr::addr_of_mut!(head);
+    loop {
+        // if equal, take 'a' -- important for sort stability
+        if (unsafe {
+            cmp.unwrap()(r#priv, a as *const list_head, b as *const list_head)
+        }) <= 0 {
+            unsafe {
+                *tail = a;
+            }
+            tail = unsafe { core::ptr::addr_of_mut!((*a).next) };
+            a = unsafe { (*a).next };
+            if ::slate_support::opaque_is_null(a) {
+                unsafe {
+                    *tail = b;
+                }
+                break;
+            }
+        } else {
+            unsafe {
+                *tail = b;
+            }
+            tail = unsafe { core::ptr::addr_of_mut!((*b).next) };
+            b = unsafe { (*b).next };
+            if ::slate_support::opaque_is_null(b) {
+                unsafe {
+                    *tail = a;
+                }
+                break;
+            }
+        }
+    }
+    head
 }
 
 /// Combine final list merge with restoration of standard doubly-linked
@@ -504,58 +515,60 @@ head
 /// runs faster than the tidier alternatives of either a separate final
 /// prev-link restoration pass, or maintaining the prev links
 /// throughout.
-fn merge_final(r#priv: *mut (), cmp: Option<unsafe extern "C" fn(*mut (), *const list_head, *const list_head) -> i32>, head: *mut list_head, mut a: *mut list_head, mut b: *mut list_head) {
-let mut tail: *mut list_head = head;
-loop {
-// if equal, take 'a' -- important for sort stability
-if (unsafe { cmp.unwrap()(r#priv, a as *const list_head, b as *const list_head) }) <= 0 {
-unsafe {
-(*tail).next = a;
-}
-unsafe {
-(*a).prev = tail;
-}
-tail = a;
-a = unsafe { (*a).next };
-if a.is_null() {
-break;
-}
-} else {
-unsafe {
-(*tail).next = b;
-}
-unsafe {
-(*b).prev = tail;
-}
-tail = b;
-b = unsafe { (*b).next };
-if b.is_null() {
-b = a;
-break;
-}
-}
-}
-// Finish linking remainder of list b on to tail
-unsafe {
-(*tail).next = b;
-}
-loop {
-unsafe {
-(*b).prev = tail;
-}
-tail = b;
-b = unsafe { (*b).next };
-if b.is_null() {
-break;
-}
-}
-// And the final links to make a circular doubly-linked list
-unsafe {
-(*tail).next = head;
-}
-unsafe {
-(*head).prev = tail;
-}
+fn merge_final(
+    r#priv: *mut (),
+    cmp: Option<unsafe extern "C" fn(*mut (), *const list_head, *const list_head) -> i32>,
+    head: *mut list_head,
+    mut a: *mut list_head,
+    mut b: *mut list_head,
+) {
+    let mut tail: *mut list_head = head;
+    loop {
+        // if equal, take 'a' -- important for sort stability
+        if (unsafe {
+            cmp.unwrap()(r#priv, a as *const list_head, b as *const list_head)
+        }) <= 0 {
+            unsafe {
+                (*tail).next = a;
+                (*a).prev = tail;
+            }
+            tail = a;
+            a = unsafe { (*a).next };
+            if ::slate_support::opaque_is_null(a) {
+                break;
+            }
+        } else {
+            unsafe {
+                (*tail).next = b;
+                (*b).prev = tail;
+            }
+            tail = b;
+            b = unsafe { (*b).next };
+            if ::slate_support::opaque_is_null(b) {
+                b = a;
+                break;
+            }
+        }
+    }
+    // Finish linking remainder of list b on to tail
+    unsafe {
+        (*tail).next = b;
+    }
+    loop {
+        unsafe {
+            (*b).prev = tail;
+        }
+        tail = b;
+        b = unsafe { (*b).next };
+        if ::slate_support::opaque_is_null(b) {
+            break;
+        }
+    }
+    // And the final links to make a circular doubly-linked list
+    unsafe {
+        (*tail).next = head;
+        (*head).prev = tail;
+    }
 }
 
 // list_sort - sort a list
@@ -648,4 +661,8 @@ unsafe {
 // 2^(k+1) - 1 (second merge of case 5 when x == 2^(k-1) - 1).
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_list_sort_29: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut list_head, Option<unsafe extern "C" fn(*mut (), *const list_head, *const list_head) -> i32>)>, *mut ()>(Some(list_sort)) };
+static mut __UNIQUE_ID_addressable_list_sort_29: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut list_head, Option<unsafe extern "C" fn(*mut (), *const list_head, *const list_head) -> i32>)>, *mut ()>(
+        Some(list_sort),
+    )
+};

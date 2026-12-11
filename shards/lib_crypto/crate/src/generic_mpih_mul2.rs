@@ -2436,15 +2436,15 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! __ll_highpart {
-($t:expr) => {
-(($t) as u64) >> 32i32
-};
+    ($t:expr) => {
+        (($t) as u64) >> 64i32 / 2i32
+    };
 }
 
 macro_rules! __ll_lowpart {
-($t:expr) => {
-(($t) as u64) & 4294967295u64
-};
+    ($t:expr) => {
+        (($t) as u64) & ((1i32 as u64) << 64i32 / 2i32).wrapping_sub(1)
+    };
 }
 
 /// this can't give carry
@@ -2452,39 +2452,33 @@ macro_rules! __ll_lowpart {
 /// did we get it?
 /// yes, add it in the proper pos.
 macro_rules! umul_ppmm {
-($w1:expr, $w0:expr, $u:expr, $v:expr) => {
-loop {
-let mut __x: u64 = 0;
-let mut __x2: u64 = 0;
-let mut __x3: u64 = 0;
-let mut __x4: u64 = 0;
-let mut __ul: u32 = 0;
-let mut __vl: u32 = 0;
-let mut __uh: u32 = 0;
-let mut __vh: u32 = 0;
-let __u: u64 = $u;
-let __v: u64 = $v;
-__ul = __ll_lowpart!(__u) as u32;
-__uh = __ll_highpart!(__u) as u32;
-__vl = __ll_lowpart!(__v) as u32;
-__vh = __ll_highpart!(__v) as u32;
-__x = (__ul as u64).wrapping_mul(__vl as u64);
-__x2 = (__ul as u64).wrapping_mul(__vh as u64);
-__x3 = (__uh as u64).wrapping_mul(__vl as u64);
-__x4 = (__uh as u64).wrapping_mul(__vh as u64);
-let __v2: u64 = __x2;
-__x2 = __v2.wrapping_add(__ll_highpart!(__x));
-__x2 = __x2.wrapping_add(__x3);
-if __x2 < __x3 {
-__x4 = __x4.wrapping_add(4294967296u64);
-}
-$w1 = __x4.wrapping_add(__ll_highpart!(__x2));
-$w0 = (__ll_lowpart!(__x2) << 32i32).wrapping_add(__ll_lowpart!(__x));
-if true {
-break;
-}
-}
-};
+    ($w1:expr, $w0:expr, $u:expr, $v:expr) => {
+        let mut __x: u64 = 0;
+        let mut __x2: u64 = 0;
+        let mut __x3: u64 = 0;
+        let mut __x4: u64 = 0;
+        let mut __ul: u32 = 0;
+        let mut __vl: u32 = 0;
+        let mut __uh: u32 = 0;
+        let mut __vh: u32 = 0;
+        let __u: u64 = $u;
+        let __v: u64 = $v;
+        __ul = __ll_lowpart!(__u) as u32;
+        __uh = __ll_highpart!(__u) as u32;
+        __vl = __ll_lowpart!(__v) as u32;
+        __vh = __ll_highpart!(__v) as u32;
+        __x = (__ul as u64).wrapping_mul(__vl as u64);
+        __x2 = (__ul as u64).wrapping_mul(__vh as u64);
+        __x3 = (__uh as u64).wrapping_mul(__vl as u64);
+        __x4 = (__uh as u64).wrapping_mul(__vh as u64);
+        __x2 = __x2.wrapping_add(__ll_highpart!(__x));
+        __x2 = __x2.wrapping_add(__x3);
+        if __x2 < __x3 {
+            __x4 = __x4.wrapping_add((1i32 as u64) << 64i32 / 2i32);
+        }
+        $w1 = __x4.wrapping_add(__ll_highpart!(__x2));
+        $w0 = (__ll_lowpart!(__x2) << 64i32 / 2i32).wrapping_add(__ll_lowpart!(__x));
+    };
 }
 
 /// Optional: only supported since gcc >= 15, clang >= 19
@@ -2492,34 +2486,45 @@ break;
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
-extern "C" fn mpihelp_addmul_1(mut res_ptr: *mut u64, mut s1_ptr: *mut u64, s1_size: i32, s2_limb: u64) -> u64 {
-let mut cy_limb: u64 = 0;
-let mut j: i32 = 0;
-let mut prod_high: u64 = 0;
-let mut prod_low: u64 = 0;
-let mut x: u64 = 0;
-// The loop counter and index J goes from -SIZE to -1.  This way
-// the loop becomes faster.
-j = s1_size.wrapping_neg();
-let __v0: *mut u64 = res_ptr;
-res_ptr = __v0.wrapping_offset(-(j as isize));
-let __v2: *mut u64 = s1_ptr;
-s1_ptr = __v2.wrapping_offset(-(j as isize));
-loop {
-umul_ppmm!(prod_high, prod_low, unsafe { *s1_ptr.wrapping_offset(j as isize) }, s2_limb);
-prod_low = prod_low.wrapping_add(cy_limb);
-cy_limb = ((if prod_low < cy_limb { 1i32 } else { 0i32 }) as u64).wrapping_add(prod_high);
-x = unsafe { *res_ptr.wrapping_offset(j as isize) };
-prod_low = x.wrapping_add(prod_low);
-cy_limb = cy_limb.wrapping_add((if prod_low < x { 1i32 } else { 0i32 }) as u64);
-unsafe {
-*res_ptr.wrapping_offset(j as isize) = prod_low;
-}
-let __v17: i32 = j.wrapping_add(1);
-j = __v17;
-if __v17 == 0 {
-break;
-}
-}
-cy_limb
+extern "C" fn mpihelp_addmul_1(
+    mut res_ptr: *mut u64,
+    mut s1_ptr: *mut u64,
+    s1_size: i32,
+    s2_limb: u64,
+) -> u64 {
+    let mut cy_limb: u64 = 0;
+    let mut j: i32 = 0;
+    let mut prod_high: u64 = 0;
+    let mut prod_low: u64 = 0;
+    let mut x: u64 = 0;
+    // The loop counter and index J goes from -SIZE to -1.  This way
+    // the loop becomes faster.
+    j = s1_size.wrapping_neg();
+    res_ptr = res_ptr.wrapping_offset(-(j as isize));
+    s1_ptr = s1_ptr.wrapping_offset(-(j as isize));
+    cy_limb = 0;
+    loop {
+        unsafe {
+            umul_ppmm!(
+                prod_high,
+                prod_low,
+                *s1_ptr.wrapping_offset(j as isize),
+                s2_limb
+            );
+        }
+        prod_low = prod_low.wrapping_add(cy_limb);
+        cy_limb = (((prod_low < cy_limb) as i32) as u64).wrapping_add(prod_high);
+        x = unsafe { *res_ptr.wrapping_offset(j as isize) };
+        prod_low = x.wrapping_add(prod_low);
+        cy_limb = cy_limb.wrapping_add(((prod_low < x) as i32) as u64);
+        unsafe {
+            *res_ptr.wrapping_offset(j as isize) = prod_low;
+        }
+        let __v1: i32 = j.wrapping_add(1);
+        j = __v1;
+        if __v1 == 0 {
+            break;
+        }
+    }
+    cy_limb
 }

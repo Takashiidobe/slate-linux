@@ -1198,40 +1198,49 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const RB_BLACK: i32 = 1i32;
+
 macro_rules! __WRITE_ONCE__3 {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut rb_node, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut rb_node,
+                $val,
+            )
+        };
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __rb_color {
-($pc:expr) => {
-($pc) & 1
-};
+    ($pc:expr) => {
+        ($pc) & 1
+    };
 }
 
 macro_rules! __rb_is_black {
-($pc:expr) => {
-__rb_color!($pc)
-};
+    ($pc:expr) => {
+        __rb_color!($pc)
+    };
 }
 
 macro_rules! __rb_parent {
-($pc:expr) => {
-(($pc) & 18446744073709551612u64) as *mut rb_node
-};
+    ($pc:expr) => {
+        (($pc) & (!3i32 as u64)) as *mut rb_node
+    };
 }
 
 /// container_of - cast a member of a structure out to the containing structure
@@ -1241,53 +1250,65 @@ macro_rules! __rb_parent {
 ///
 /// WARNING: any const qualifier of @ptr is lost.
 /// Do not use container_of() in new code.
-macro_rules! container_of__12 {
-($ptr:expr, $type:ty) => {
-{
-let mut __v: *mut $type;
-__v = ((unsafe { ((($ptr) as *mut ()) as *const u8).wrapping_offset(-(offsetof__30!($type) as isize)) }) as *mut ()) as *mut $type;
-__v
-}
-};
+macro_rules! container_of__13 {
+    ($ptr:expr, $type:ty) => {
+        {
+            let mut __v: *mut $type;
+            __v = unsafe {
+                (((($ptr) as *mut ()) as *const u8)
+                    .wrapping_offset(-(offsetof__30!($type) as isize)) as *mut ())
+                    as *mut $type
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! offsetof__30 {
-($TYPE:ty) => {
-core::mem::offset_of!($TYPE, rb) as u64
-};
+    ($TYPE:ty) => {
+        core::mem::offset_of!($TYPE, rb) as u64
+    };
 }
 
 macro_rules! rb_color {
-($rb:expr) => {
-__rb_color!(unsafe { (*$rb).__rb_parent_color })
-};
+    ($rb:expr) => {
+        unsafe { __rb_color!((*$rb).__rb_parent_color) }
+    };
 }
 
 macro_rules! rb_entry {
-($ptr:expr, $type:ty) => {
-container_of__12!($ptr, $type)
-};
+    ($ptr:expr, $type:ty) => {
+        container_of__13!($ptr, $type)
+    };
 }
 
 macro_rules! rb_is_black {
-($rb:expr) => {
-__rb_is_black!(unsafe { (*$rb).__rb_parent_color })
-};
+    ($rb:expr) => {
+        unsafe { __rb_is_black!((*$rb).__rb_parent_color) }
+    };
 }
 
 macro_rules! rb_parent {
-($r:expr) => {
-((unsafe { (*$r).__rb_parent_color }) & 18446744073709551612u64) as *mut rb_node
-};
+    ($r:expr) => {
+        ((unsafe { (*$r).__rb_parent_color }) & (!3i32 as u64)) as *mut rb_node
+    };
 }
 
 unsafe extern "C" {
     fn rb_next(arg0: *const rb_node) -> *mut rb_node;
-    fn __rb_insert_augmented(arg0: *mut rb_node, arg1: *mut rb_root, arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>);
+    fn __rb_insert_augmented(
+        arg0: *mut rb_node,
+        arg1: *mut rb_root,
+        arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
+    );
     fn __compiletime_assert_117();
     fn __compiletime_assert_118();
     fn __compiletime_assert_119();
-    fn __rb_erase_color(arg0: *mut rb_node, arg1: *mut rb_root, arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>);
+    fn __rb_erase_color(
+        arg0: *mut rb_node,
+        arg1: *mut rb_root,
+        arg2: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
+    );
     fn __compiletime_assert_129();
     fn __compiletime_assert_130();
     fn __compiletime_assert_131();
@@ -1301,13 +1322,11 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1316,20 +1335,13 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 fn rb_link_node(node: *mut rb_node, parent: *mut rb_node, rb_link: *mut *mut rb_node) {
-unsafe {
-(*node).__rb_parent_color = parent as u64;
-}
-unsafe {
-(*node).rb_right = core::ptr::null_mut::<rb_node>();
-}
-unsafe {
-(*node).rb_left = core::ptr::null_mut::<rb_node>();
-}
-unsafe {
-*rb_link = node;
-}
+    unsafe {
+        (*node).__rb_parent_color = parent as u64;
+        (*node).rb_right = core::ptr::null_mut::<rb_node>();
+        (*node).rb_left = core::ptr::null_mut::<rb_node>();
+        *rb_link = node;
+    }
 }
 
 #[repr(C)]
@@ -1341,12 +1353,10 @@ struct interval_tree_node {
     __subtree_last: u64,
 }
 
-
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1356,434 +1366,507 @@ struct rb_augment_callbacks {
     rotate: Option<unsafe extern "C" fn(*mut rb_node, *mut rb_node)>,
 }
 
-
-fn rb_insert_augmented(node: *mut rb_node, root: *mut rb_root, augment: *const rb_augment_callbacks) {
-unsafe { __rb_insert_augmented(node, root, (*augment).rotate) };
+fn rb_insert_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment: *const rb_augment_callbacks,
+) {
+    unsafe { __rb_insert_augmented(node, root, (*augment).rotate) };
 }
 
-fn rb_insert_augmented_cached(node: *mut rb_node, root: *mut rb_root_cached, newleft: bool, augment: *const rb_augment_callbacks) {
-if newleft {
-unsafe {
-(*root).rb_leftmost = node;
-}
-}
-rb_insert_augmented(node, unsafe { core::ptr::addr_of_mut!((*root).rb_root) }, augment);
+fn rb_insert_augmented_cached(
+    node: *mut rb_node,
+    root: *mut rb_root_cached,
+    newleft: bool,
+    augment: *const rb_augment_callbacks,
+) {
+    if newleft {
+        unsafe {
+            (*root).rb_leftmost = node;
+        }
+    }
+    rb_insert_augmented(
+        node,
+        unsafe { core::ptr::addr_of_mut!((*root).rb_root) },
+        augment,
+    );
 }
 
 fn rb_set_parent(rb: *mut rb_node, p: *mut rb_node) {
-unsafe {
-(*rb).__rb_parent_color = rb_color!(rb).wrapping_add(p as u64);
-}
+    unsafe {
+        (*rb).__rb_parent_color = rb_color!(rb).wrapping_add(p as u64);
+    }
 }
 
 fn rb_set_parent_color(rb: *mut rb_node, p: *mut rb_node, color: i32) {
-unsafe {
-(*rb).__rb_parent_color = (p as u64).wrapping_add(color as u64);
-}
-}
-
-fn __rb_change_child(old: *mut rb_node, new: *mut rb_node, parent: *mut rb_node, root: *mut rb_root) {
-if !parent.is_null() {
-if (unsafe { (*parent).rb_left }) == old {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_117() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, new);
-if true {
-break;
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_118() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_right, new);
-if true {
-break;
-}
-}
-}
-} else {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_119() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*root).rb_node, new);
-if true {
-break;
-}
-}
-}
+    unsafe {
+        (*rb).__rb_parent_color = (p as u64).wrapping_add(color as u64);
+    }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_interval_tree_insert: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_interval_tree_remove: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_interval_tree_subtree_search: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_interval_tree_iter_first: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_interval_tree_iter_next: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous", sym interval_tree_insert, sym interval_tree_remove, sym interval_tree_subtree_search, sym interval_tree_iter_first, sym interval_tree_iter_next, options(att_syntax));
+fn __rb_change_child(
+    old: *mut rb_node,
+    new: *mut rb_node,
+    parent: *mut rb_node,
+    root: *mut rb_root,
+) {
+    if !::slate_support::opaque_is_null(parent) {
+        if (unsafe { (*parent).rb_left }) == old {
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_117() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*parent).rb_left, new);
+            }
+        } else {
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_118() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*parent).rb_right, new);
+            }
+        }
+    } else {
+        if !(__native_word__4!()
+            || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_119() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE__3!((*root).rb_node, new);
+        }
+    }
+}
+
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_interval_tree_insert: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_interval_tree_remove: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_interval_tree_subtree_search: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_interval_tree_iter_first: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_interval_tree_iter_next: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous",
+    sym interval_tree_insert,
+    sym interval_tree_remove,
+    sym interval_tree_subtree_search,
+    sym interval_tree_iter_first,
+    sym interval_tree_iter_next,
+    options(att_syntax),
+);
 
 #[inline(always)]
-fn __rb_erase_augmented(node: *mut rb_node, root: *mut rb_root, augment: *const rb_augment_callbacks) -> *mut rb_node {
-let child: *mut rb_node = unsafe { (*node).rb_right };
-let mut tmp: *mut rb_node = unsafe { (*node).rb_left };
-let mut parent: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut rebalance: *mut rb_node = unsafe { core::mem::zeroed() };
-let mut pc: u64 = 0;
-if tmp.is_null() {
-// Case 1: node to erase has no more than 1 child (easy!)
-//
-// Note that if there is one child it must be red due to 5)
-// and node must be black due to 4). We adjust colors locally
-// so as to bypass __rb_erase_color() later on.
-pc = unsafe { (*node).__rb_parent_color };
-parent = __rb_parent!(pc);
-__rb_change_child(node, child, parent, root);
-if !child.is_null() {
-unsafe {
-(*child).__rb_parent_color = pc;
-}
-rebalance = core::ptr::null_mut::<rb_node>();
-} else {
-rebalance = if __rb_is_black!(pc) != 0 { parent } else { core::ptr::null_mut::<rb_node>() };
-}
-tmp = parent;
-} else {
-if child.is_null() {
-// Still case 1, but this time the child is node->rb_left
-let __v0: u64 = unsafe { (*node).__rb_parent_color };
-pc = __v0;
-unsafe {
-(*tmp).__rb_parent_color = __v0;
-}
-parent = __rb_parent!(pc);
-__rb_change_child(node, tmp, parent, root);
-rebalance = core::ptr::null_mut::<rb_node>();
-tmp = parent;
-} else {
-let mut successor: *mut rb_node = child;
-let mut child2: *mut rb_node = unsafe { core::mem::zeroed() };
-tmp = unsafe { (*child).rb_left };
-if tmp.is_null() {
-// Case 2: node's successor is its right child
-//
-//    (n)          (s)
-//    / \          / 			 *  (x) (s)  ->  (x) (c)
-//        			 *        (c)
-parent = successor;
-child2 = unsafe { (*successor).rb_right };
-unsafe { unsafe { (*augment).copy }.unwrap()(node, successor) };
-} else {
-// Case 3: node's successor is leftmost under
-// node's right child subtree
-//
-//    (n)          (s)
-//    / \          / 			 *  (x) (y)  ->  (x) (y)
-//      /            /
-//    (p)          (p)
-//    /            /
-//  (s)          (c)
-//    			 *    (c)
-loop {
-parent = successor;
-successor = tmp;
-tmp = unsafe { (*tmp).rb_left };
-if tmp.is_null() {
-break;
-}
-}
-child2 = unsafe { (*successor).rb_right };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_129() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*parent).rb_left, child2);
-if true {
-break;
-}
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_130() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*successor).rb_right, child);
-if true {
-break;
-}
-}
-rb_set_parent(child, successor);
-unsafe { unsafe { (*augment).copy }.unwrap()(node, successor) };
-unsafe { unsafe { (*augment).propagate }.unwrap()(parent, successor) };
-}
-tmp = unsafe { (*node).rb_left };
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut rb_node>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_131() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE__3!((*successor).rb_left, tmp);
-if true {
-break;
-}
-}
-rb_set_parent(tmp, successor);
-pc = unsafe { (*node).__rb_parent_color };
-tmp = __rb_parent!(pc);
-__rb_change_child(node, successor, tmp, root);
-if !child2.is_null() {
-rb_set_parent_color(child2, parent, 1i32);
-rebalance = core::ptr::null_mut::<rb_node>();
-} else {
-rebalance = if rb_is_black!(successor) != 0 { parent } else { core::ptr::null_mut::<rb_node>() };
-}
-unsafe {
-(*successor).__rb_parent_color = pc;
-}
-tmp = successor;
-}
-}
-unsafe { unsafe { (*augment).propagate }.unwrap()(tmp, core::ptr::null_mut::<rb_node>()) };
-rebalance
+fn __rb_erase_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment: *const rb_augment_callbacks,
+) -> *mut rb_node {
+    let child: *mut rb_node = unsafe { (*node).rb_right };
+    let mut tmp: *mut rb_node = unsafe { (*node).rb_left };
+    let mut parent: *mut rb_node = core::ptr::null_mut();
+    let mut rebalance: *mut rb_node = core::ptr::null_mut();
+    let mut pc: u64 = 0;
+    if ::slate_support::opaque_is_null(tmp) {
+        // Case 1: node to erase has no more than 1 child (easy!)
+        //
+        // Note that if there is one child it must be red due to 5)
+        // and node must be black due to 4). We adjust colors locally
+        // so as to bypass __rb_erase_color() later on.
+        pc = unsafe { (*node).__rb_parent_color };
+        parent = __rb_parent!(pc);
+        __rb_change_child(node, child, parent, root);
+        if !::slate_support::opaque_is_null(child) {
+            unsafe {
+                (*child).__rb_parent_color = pc;
+            }
+            rebalance = core::ptr::null_mut::<rb_node>();
+        } else {
+            rebalance = if __rb_is_black!(pc) != 0 {
+                parent
+            } else {
+                core::ptr::null_mut::<rb_node>()
+            };
+        }
+        tmp = parent;
+    } else {
+        if ::slate_support::opaque_is_null(child) {
+            // Still case 1, but this time the child is node->rb_left
+            let __v0: u64 = unsafe { (*node).__rb_parent_color };
+            pc = __v0;
+            unsafe {
+                (*tmp).__rb_parent_color = __v0;
+            }
+            parent = __rb_parent!(pc);
+            __rb_change_child(node, tmp, parent, root);
+            rebalance = core::ptr::null_mut::<rb_node>();
+            tmp = parent;
+        } else {
+            let mut successor: *mut rb_node = child;
+            let mut child2: *mut rb_node = core::ptr::null_mut();
+            tmp = unsafe { (*child).rb_left };
+            if ::slate_support::opaque_is_null(tmp) {
+                // Case 2: node's successor is its right child
+                //
+                //    (n)          (s)
+                //    / \          / 			 *  (x) (s)  ->  (x) (c)
+                //        			 *        (c)
+                parent = successor;
+                child2 = unsafe { (*successor).rb_right };
+                unsafe { (*augment).copy.unwrap()(node, successor) };
+            } else {
+                // Case 3: node's successor is leftmost under
+                // node's right child subtree
+                //
+                //    (n)          (s)
+                //    / \          / 			 *  (x) (y)  ->  (x) (y)
+                //      /            /
+                //    (p)          (p)
+                //    /            /
+                //  (s)          (c)
+                //    			 *    (c)
+                loop {
+                    parent = successor;
+                    successor = tmp;
+                    tmp = unsafe { (*tmp).rb_left };
+                    if ::slate_support::opaque_is_null(tmp) {
+                        break;
+                    }
+                }
+                child2 = unsafe { (*successor).rb_right };
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_129() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*parent).rb_left, child2);
+                }
+                if !(__native_word__4!()
+                    || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                        == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                    unsafe { __compiletime_assert_130() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                unsafe {
+                    __WRITE_ONCE__3!((*successor).rb_right, child);
+                }
+                rb_set_parent(child, successor);
+                unsafe { (*augment).copy.unwrap()(node, successor) };
+                unsafe { (*augment).propagate.unwrap()(parent, successor) };
+            }
+            tmp = unsafe { (*node).rb_left };
+            if !(__native_word__4!()
+                || ((const { core::mem::size_of::<*mut rb_node>() }) as u64)
+                    == ((const { core::mem::size_of::<i64>() }) as u64)) {
+                unsafe { __compiletime_assert_131() };
+                unsafe { core::hint::unreachable_unchecked() };
+            }
+            unsafe {
+                __WRITE_ONCE__3!((*successor).rb_left, tmp);
+            }
+            rb_set_parent(tmp, successor);
+            pc = unsafe { (*node).__rb_parent_color };
+            tmp = __rb_parent!(pc);
+            __rb_change_child(node, successor, tmp, root);
+            if !::slate_support::opaque_is_null(child2) {
+                rb_set_parent_color(child2, parent, RB_BLACK);
+                rebalance = core::ptr::null_mut::<rb_node>();
+            } else {
+                rebalance = if rb_is_black!(successor) != 0 {
+                    parent
+                } else {
+                    core::ptr::null_mut::<rb_node>()
+                };
+            }
+            unsafe {
+                (*successor).__rb_parent_color = pc;
+            }
+            tmp = successor;
+        }
+    }
+    unsafe { (*augment).propagate.unwrap()(tmp, core::ptr::null_mut::<rb_node>()) };
+    rebalance
 }
 
 #[inline(always)]
-fn rb_erase_augmented(node: *mut rb_node, root: *mut rb_root, augment: *const rb_augment_callbacks) {
-let rebalance: *mut rb_node = __rb_erase_augmented(node, root, augment);
-if !rebalance.is_null() {
-unsafe { __rb_erase_color(rebalance, root, (*augment).rotate) };
-}
+fn rb_erase_augmented(
+    node: *mut rb_node,
+    root: *mut rb_root,
+    augment: *const rb_augment_callbacks,
+) {
+    let rebalance: *mut rb_node = __rb_erase_augmented(node, root, augment);
+    if !::slate_support::opaque_is_null(rebalance) {
+        unsafe { __rb_erase_color(rebalance, root, (*augment).rotate) };
+    }
 }
 
 #[inline(always)]
-fn rb_erase_augmented_cached(node: *mut rb_node, root: *mut rb_root_cached, augment: *const rb_augment_callbacks) {
-if (unsafe { (*root).rb_leftmost }) == node {
-unsafe {
-(*root).rb_leftmost = rb_next(node as *const rb_node);
-}
-}
-rb_erase_augmented(node, unsafe { core::ptr::addr_of_mut!((*root).rb_root) }, augment);
+fn rb_erase_augmented_cached(
+    node: *mut rb_node,
+    root: *mut rb_root_cached,
+    augment: *const rb_augment_callbacks,
+) {
+    if (unsafe { (*root).rb_leftmost }) == node {
+        unsafe {
+            (*root).rb_leftmost = rb_next(node as *const rb_node);
+        }
+    }
+    rb_erase_augmented(
+        node,
+        unsafe { core::ptr::addr_of_mut!((*root).rb_root) },
+        augment,
+    );
 }
 
 fn interval_tree_augment_compute_max(node: *mut interval_tree_node, exit: bool) -> bool {
-let mut child: *mut interval_tree_node = unsafe { core::mem::zeroed() };
-let mut max: u64 = unsafe { (*node).last };
-if !unsafe { (*node).rb.rb_left }.is_null() {
-child = rb_entry!(unsafe { (*node).rb.rb_left }, interval_tree_node);
-if (unsafe { (*child).__subtree_last }) > max {
-max = unsafe { (*child).__subtree_last };
-}
-}
-if !unsafe { (*node).rb.rb_right }.is_null() {
-child = rb_entry!(unsafe { (*node).rb.rb_right }, interval_tree_node);
-if (unsafe { (*child).__subtree_last }) > max {
-max = unsafe { (*child).__subtree_last };
-}
-}
-if exit && (unsafe { (*node).__subtree_last }) == max {
-return true;
-}
-unsafe {
-(*node).__subtree_last = max;
-}
-false
+    let mut child: *mut interval_tree_node = core::ptr::null_mut();
+    let mut max: u64 = unsafe { (*node).last };
+    if !::slate_support::opaque_is_null(unsafe { (*node).rb.rb_left }) {
+        child = unsafe { rb_entry!((*node).rb.rb_left, interval_tree_node) };
+        if (unsafe { (*child).__subtree_last }) > max {
+            max = unsafe { (*child).__subtree_last };
+        }
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*node).rb.rb_right }) {
+        child = unsafe { rb_entry!((*node).rb.rb_right, interval_tree_node) };
+        if (unsafe { (*child).__subtree_last }) > max {
+            max = unsafe { (*child).__subtree_last };
+        }
+    }
+    if exit && (unsafe { (*node).__subtree_last }) == max {
+        return true;
+    }
+    unsafe {
+        (*node).__subtree_last = max;
+    }
+    false
 }
 
-fn interval_tree_augment_copy_single(new: *mut interval_tree_node, old: *mut interval_tree_node) {
-unsafe {
-(*new).__subtree_last = (*old).__subtree_last;
-}
+fn interval_tree_augment_copy_single(
+    new: *mut interval_tree_node,
+    old: *mut interval_tree_node,
+) {
+    unsafe {
+        (*new).__subtree_last = (*old).__subtree_last;
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.interval_tree.interval_tree_augment_propagate")]
 extern "C" fn interval_tree_augment_propagate(mut rb: *mut rb_node, stop: *mut rb_node) {
-while rb != stop {
-let node: *mut interval_tree_node = rb_entry!(rb, interval_tree_node);
-if interval_tree_augment_compute_max(node, true) {
-break;
-}
-rb = rb_parent!(unsafe { core::ptr::addr_of_mut!((*node).rb) });
-}
+    while rb != stop {
+        let node: *mut interval_tree_node = rb_entry!(rb, interval_tree_node);
+        if interval_tree_augment_compute_max(node, true) {
+            break;
+        }
+        rb = unsafe { rb_parent!(core::ptr::addr_of_mut!((*node).rb)) };
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.interval_tree.interval_tree_augment_copy")]
 extern "C" fn interval_tree_augment_copy(rb_old: *mut rb_node, rb_new: *mut rb_node) {
-let old: *mut interval_tree_node = rb_entry!(rb_old, interval_tree_node);
-let new: *mut interval_tree_node = rb_entry!(rb_new, interval_tree_node);
-interval_tree_augment_copy_single(new, old);
+    let old: *mut interval_tree_node = rb_entry!(rb_old, interval_tree_node);
+    let new: *mut interval_tree_node = rb_entry!(rb_new, interval_tree_node);
+    interval_tree_augment_copy_single(new, old);
 }
 
 #[unsafe(link_section = ".text.slate_distinct.interval_tree.interval_tree_augment_rotate")]
 extern "C" fn interval_tree_augment_rotate(rb_old: *mut rb_node, rb_new: *mut rb_node) {
-let old: *mut interval_tree_node = rb_entry!(rb_old, interval_tree_node);
-let new: *mut interval_tree_node = rb_entry!(rb_new, interval_tree_node);
-interval_tree_augment_copy_single(new, old);
-interval_tree_augment_compute_max(old, false);
+    let old: *mut interval_tree_node = rb_entry!(rb_old, interval_tree_node);
+    let new: *mut interval_tree_node = rb_entry!(rb_new, interval_tree_node);
+    interval_tree_augment_copy_single(new, old);
+    interval_tree_augment_compute_max(old, false);
 }
 
-static interval_tree_augment: __SlateConst<rb_augment_callbacks> = __SlateConst(rb_augment_callbacks { propagate: Some(interval_tree_augment_propagate), copy: Some(interval_tree_augment_copy), rotate: Some(interval_tree_augment_rotate) });
+static interval_tree_augment: __SlateConst<rb_augment_callbacks> = __SlateConst(
+    rb_augment_callbacks {
+        propagate: Some(interval_tree_augment_propagate),
+        copy: Some(interval_tree_augment_copy),
+        rotate: Some(interval_tree_augment_rotate),
+    },
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.interval_tree.interval_tree_insert")]
-extern "C" fn interval_tree_insert(node: *mut interval_tree_node, root: *mut rb_root_cached) {
-let mut link: *mut *mut rb_node = unsafe { core::ptr::addr_of_mut!((*root).rb_root.rb_node) };
-let mut rb_parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
-let start: u64 = unsafe { (*node).start };
-let last: u64 = unsafe { (*node).last };
-let mut parent: *mut interval_tree_node = unsafe { core::mem::zeroed() };
-let mut leftmost: bool = true;
-while !unsafe { *link }.is_null() {
-rb_parent = unsafe { *link };
-parent = rb_entry!(rb_parent, interval_tree_node);
-if (unsafe { (*parent).__subtree_last }) < last {
-unsafe {
-(*parent).__subtree_last = last;
-}
-}
-if start < unsafe { (*parent).start } {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_left) };
-} else {
-link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_right) };
-leftmost = false;
-}
-}
-unsafe {
-(*node).__subtree_last = last;
-}
-rb_link_node(unsafe { core::ptr::addr_of_mut!((*node).rb) }, rb_parent, link);
-rb_insert_augmented_cached(unsafe { core::ptr::addr_of_mut!((*node).rb) }, root, leftmost, unsafe { core::ptr::addr_of!(interval_tree_augment.0) });
+extern "C" fn interval_tree_insert(
+    node: *mut interval_tree_node,
+    root: *mut rb_root_cached,
+) {
+    let mut link: *mut *mut rb_node = unsafe {
+        core::ptr::addr_of_mut!((*root).rb_root.rb_node)
+    };
+    let mut rb_parent: *mut rb_node = core::ptr::null_mut::<rb_node>();
+    let start: u64 = unsafe { (*node).start };
+    let last: u64 = unsafe { (*node).last };
+    let mut parent: *mut interval_tree_node = core::ptr::null_mut();
+    let mut leftmost: bool = true;
+    while !::slate_support::opaque_is_null(unsafe { *link }) {
+        rb_parent = unsafe { *link };
+        parent = rb_entry!(rb_parent, interval_tree_node);
+        if (unsafe { (*parent).__subtree_last }) < last {
+            unsafe {
+                (*parent).__subtree_last = last;
+            }
+        }
+        if start < unsafe { (*parent).start } {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_left) };
+        } else {
+            link = unsafe { core::ptr::addr_of_mut!((*parent).rb.rb_right) };
+            leftmost = false;
+        }
+    }
+    unsafe {
+        (*node).__subtree_last = last;
+    }
+    rb_link_node(unsafe { core::ptr::addr_of_mut!((*node).rb) }, rb_parent, link);
+    rb_insert_augmented_cached(
+        unsafe { core::ptr::addr_of_mut!((*node).rb) },
+        root,
+        leftmost,
+        core::ptr::addr_of!(interval_tree_augment.0),
+    );
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.interval_tree.interval_tree_remove")]
-extern "C" fn interval_tree_remove(node: *mut interval_tree_node, root: *mut rb_root_cached) {
-rb_erase_augmented_cached(unsafe { core::ptr::addr_of_mut!((*node).rb) }, root, unsafe { core::ptr::addr_of!(interval_tree_augment.0) });
+extern "C" fn interval_tree_remove(
+    node: *mut interval_tree_node,
+    root: *mut rb_root_cached,
+) {
+    rb_erase_augmented_cached(
+        unsafe { core::ptr::addr_of_mut!((*node).rb) },
+        root,
+        core::ptr::addr_of!(interval_tree_augment.0),
+    );
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.interval_tree.interval_tree_subtree_search")]
-extern "C" fn interval_tree_subtree_search(mut node: *mut interval_tree_node, start: u64, last: u64) -> *mut interval_tree_node {
-while true {
-'__slate_continue_1: {
-if !unsafe { (*node).rb.rb_left }.is_null() {
-let left: *mut interval_tree_node = rb_entry!(unsafe { (*node).rb.rb_left }, interval_tree_node);
-if start <= unsafe { (*left).__subtree_last } {
-node = left;
-break '__slate_continue_1;
-}
-}
-if (unsafe { (*node).start }) <= last {
-if start <= unsafe { (*node).last } {
-return node;
-}
-node = rb_entry!(unsafe { (*node).rb.rb_right }, interval_tree_node);
-} else {
-return core::ptr::null_mut::<interval_tree_node>();
-}
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn interval_tree_subtree_search(
+    mut node: *mut interval_tree_node,
+    start: u64,
+    last: u64,
+) -> *mut interval_tree_node {
+    loop {
+        if !::slate_support::opaque_is_null(unsafe { (*node).rb.rb_left }) {
+            let left: *mut interval_tree_node = unsafe {
+                rb_entry!((*node).rb.rb_left, interval_tree_node)
+            };
+            if start <= unsafe { (*left).__subtree_last } {
+                node = left;
+                continue;
+            }
+        }
+        if (unsafe { (*node).start }) <= last {
+            if start <= unsafe { (*node).last } {
+                return node;
+            }
+            node = unsafe { rb_entry!((*node).rb.rb_right, interval_tree_node) };
+            continue;
+        }
+        return core::ptr::null_mut::<interval_tree_node>();
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.interval_tree.interval_tree_iter_first")]
-extern "C" fn interval_tree_iter_first(root: *mut rb_root_cached, start: u64, last: u64) -> *mut interval_tree_node {
-if unsafe { (*root).rb_root.rb_node }.is_null() {
-return core::ptr::null_mut::<interval_tree_node>();
-}
-let node: *mut interval_tree_node = rb_entry!(unsafe { (*root).rb_root.rb_node }, interval_tree_node);
-if (unsafe { (*node).__subtree_last }) < start {
-return core::ptr::null_mut::<interval_tree_node>();
-}
-let leftmost: *mut interval_tree_node = rb_entry!(unsafe { (*root).rb_leftmost }, interval_tree_node);
-if (unsafe { (*leftmost).start }) > last {
-return core::ptr::null_mut::<interval_tree_node>();
-}
-interval_tree_subtree_search(node, start, last)
+extern "C" fn interval_tree_iter_first(
+    root: *mut rb_root_cached,
+    start: u64,
+    last: u64,
+) -> *mut interval_tree_node {
+    let mut node: *mut interval_tree_node = core::ptr::null_mut();
+    let mut leftmost: *mut interval_tree_node = core::ptr::null_mut();
+    if ::slate_support::opaque_is_null(unsafe { (*root).rb_root.rb_node }) {
+        return core::ptr::null_mut::<interval_tree_node>();
+    }
+    node = unsafe { rb_entry!((*root).rb_root.rb_node, interval_tree_node) };
+    if (unsafe { (*node).__subtree_last }) < start {
+        return core::ptr::null_mut::<interval_tree_node>();
+    }
+    leftmost = unsafe { rb_entry!((*root).rb_leftmost, interval_tree_node) };
+    if (unsafe { (*leftmost).start }) > last {
+        return core::ptr::null_mut::<interval_tree_node>();
+    }
+    interval_tree_subtree_search(node, start, last)
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.interval_tree.interval_tree_iter_next")]
-extern "C" fn interval_tree_iter_next(mut node: *mut interval_tree_node, start: u64, last: u64) -> *mut interval_tree_node {
-let mut rb: *mut rb_node = unsafe { (*node).rb.rb_right };
-let mut prev: *mut rb_node = unsafe { core::mem::zeroed() };
-while true {
-if !rb.is_null() {
-let right: *mut interval_tree_node = rb_entry!(rb, interval_tree_node);
-if start <= unsafe { (*right).__subtree_last } {
-return interval_tree_subtree_search(right, start, last);
-}
-}
-loop {
-rb = rb_parent!(unsafe { core::ptr::addr_of_mut!((*node).rb) });
-if rb.is_null() {
-return core::ptr::null_mut::<interval_tree_node>();
-}
-prev = unsafe { core::ptr::addr_of_mut!((*node).rb) };
-node = rb_entry!(rb, interval_tree_node);
-rb = unsafe { (*node).rb.rb_right };
-if prev != rb {
-break;
-}
-}
-if last < unsafe { (*node).start } {
-return core::ptr::null_mut::<interval_tree_node>();
-} else {
-if start <= unsafe { (*node).last } {
-return node;
-}
-}
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn interval_tree_iter_next(
+    mut node: *mut interval_tree_node,
+    start: u64,
+    last: u64,
+) -> *mut interval_tree_node {
+    let mut rb: *mut rb_node = unsafe { (*node).rb.rb_right };
+    let mut prev: *mut rb_node = core::ptr::null_mut();
+    loop {
+        if !::slate_support::opaque_is_null(rb) {
+            let right: *mut interval_tree_node = rb_entry!(rb, interval_tree_node);
+            if start <= unsafe { (*right).__subtree_last } {
+                return interval_tree_subtree_search(right, start, last);
+            }
+        }
+        loop {
+            rb = unsafe { rb_parent!(core::ptr::addr_of_mut!((*node).rb)) };
+            if ::slate_support::opaque_is_null(rb) {
+                return core::ptr::null_mut::<interval_tree_node>();
+            }
+            prev = unsafe { core::ptr::addr_of_mut!((*node).rb) };
+            node = rb_entry!(rb, interval_tree_node);
+            rb = unsafe { (*node).rb.rb_right };
+            if prev != rb {
+                break;
+            }
+        }
+        if last < unsafe { (*node).start } {
+            return core::ptr::null_mut::<interval_tree_node>();
+        } else {
+            if start <= unsafe { (*node).last } {
+                return node;
+            }
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_interval_tree_insert_132: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut interval_tree_node, *mut rb_root_cached)>, *mut ()>(Some(interval_tree_insert)) };
+static mut __UNIQUE_ID_addressable_interval_tree_insert_132: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut interval_tree_node, *mut rb_root_cached)>, *mut ()>(
+        Some(interval_tree_insert),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_interval_tree_remove_133: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut interval_tree_node, *mut rb_root_cached)>, *mut ()>(Some(interval_tree_remove)) };
+static mut __UNIQUE_ID_addressable_interval_tree_remove_133: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut interval_tree_node, *mut rb_root_cached)>, *mut ()>(
+        Some(interval_tree_remove),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_interval_tree_subtree_search_134: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut interval_tree_node, u64, u64) -> *mut interval_tree_node>, *mut ()>(Some(interval_tree_subtree_search)) };
+static mut __UNIQUE_ID_addressable_interval_tree_subtree_search_134: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut interval_tree_node, u64, u64) -> *mut interval_tree_node>, *mut ()>(
+        Some(interval_tree_subtree_search),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_interval_tree_iter_first_135: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_root_cached, u64, u64) -> *mut interval_tree_node>, *mut ()>(Some(interval_tree_iter_first)) };
+static mut __UNIQUE_ID_addressable_interval_tree_iter_first_135: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut rb_root_cached, u64, u64) -> *mut interval_tree_node>, *mut ()>(
+        Some(interval_tree_iter_first),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_interval_tree_iter_next_136: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut interval_tree_node, u64, u64) -> *mut interval_tree_node>, *mut ()>(Some(interval_tree_iter_next)) };
+static mut __UNIQUE_ID_addressable_interval_tree_iter_next_136: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut interval_tree_node, u64, u64) -> *mut interval_tree_node>, *mut ()>(
+        Some(interval_tree_iter_next),
+    )
+};

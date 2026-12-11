@@ -784,23 +784,36 @@
 ///
 ///   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-fn __readl(mut addr: *const ()) -> u32 {
-let mut ret: u32 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movl ({1:r}),{0:e}", lateout(reg) __t0, in(reg) addr as *mut u32, options(nostack, att_syntax));
-ret = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-}
-ret
-}
-
-fn __writeq(mut val: u64, mut addr: *mut ()) {
-unsafe {
-core::arch::asm!("movq {0:r},({1:r})", in(reg) val as u64, in(reg) addr as *mut u64, options(nostack, att_syntax));
-}
+fn __readl(addr: *const ()) -> u32 {
+    let mut ret: u32 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movl ({1:r}),{0:e}",
+            lateout(reg) ret,
+            in(reg) addr as *mut u32,
+            options(nostack, att_syntax),
+        );
+    }
+    ret
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___ioread32_copy: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___iowrite64_copy: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous", sym __ioread32_copy, sym __iowrite64_copy, options(att_syntax));
+fn __writeq(val: u64, addr: *mut ()) {
+    unsafe {
+        core::arch::asm!(
+            "movq {0:r},({1:r})",
+            in(reg) val,
+            in(reg) addr as *mut u64,
+            options(nostack, att_syntax),
+        );
+    }
+}
+
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol___ioread32_copy: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol___iowrite64_copy: ; .asciz \"GPL\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous",
+    sym __ioread32_copy,
+    sym __iowrite64_copy,
+    options(att_syntax),
+);
 
 /// __iowrite32_copy - copy data to MMIO space, in 32-bit units
 /// @to: destination, in MMIO space (must be 32-bit aligned)
@@ -821,23 +834,27 @@ core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol___i
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.iomap_copy.__ioread32_copy")]
 extern "C" fn __ioread32_copy(to: *mut (), from: *const (), count: u64) {
-let mut dst: *mut u32 = to as *mut u32;
-let mut src: *const u32 = from as *const u32;
-let end: *const u32 = src.wrapping_offset(count as isize);
-while src < end {
-let __v0: *const u32 = src;
-src = __v0.wrapping_offset(1 as isize);
-let __v2: *mut u32 = dst;
-dst = __v2.wrapping_offset(1 as isize);
-unsafe {
-*__v2 = __readl(__v0 as *const ());
-}
-}
+    let mut dst: *mut u32 = to as *mut u32;
+    let mut src: *const u32 = from as *const u32;
+    let end: *const u32 = src.wrapping_offset(count as isize);
+    while src < end {
+        let __v0: *const u32 = src;
+        src = __v0.wrapping_offset(1 as isize);
+        let __v1: *mut u32 = dst;
+        dst = __v1.wrapping_offset(1 as isize);
+        unsafe {
+            *__v1 = __readl(__v0 as *const ());
+        }
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___ioread32_copy_54: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64)>, *mut ()>(Some(__ioread32_copy)) };
+static mut __UNIQUE_ID_addressable___ioread32_copy_54: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64)>, *mut ()>(
+        Some(__ioread32_copy),
+    )
+};
 
 /// __iowrite64_copy - copy data to MMIO space, in 64-bit or 32-bit units
 /// @to: destination, in MMIO space (must be 64-bit aligned)
@@ -850,18 +867,22 @@ static mut __UNIQUE_ID_addressable___ioread32_copy_54: *mut () = unsafe { core::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.iomap_copy.__iowrite64_copy")]
 extern "C" fn __iowrite64_copy(to: *mut (), from: *const (), count: u64) {
-let mut dst: *mut u64 = to as *mut u64;
-let mut src: *const u64 = from as *const u64;
-let end: *const u64 = src.wrapping_offset(count as isize);
-while src < end {
-let __v0: *const u64 = src;
-src = __v0.wrapping_offset(1 as isize);
-let __v2: *mut u64 = dst;
-dst = __v2.wrapping_offset(1 as isize);
-__writeq(unsafe { *__v0 }, __v2 as *mut ());
-}
+    let mut dst: *mut u64 = to as *mut u64;
+    let mut src: *const u64 = from as *const u64;
+    let end: *const u64 = src.wrapping_offset(count as isize);
+    while src < end {
+        let __v0: *const u64 = src;
+        src = __v0.wrapping_offset(1 as isize);
+        let __v1: *mut u64 = dst;
+        dst = __v1.wrapping_offset(1 as isize);
+        __writeq(unsafe { *__v0 }, __v1 as *mut ());
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable___iowrite64_copy_55: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64)>, *mut ()>(Some(__iowrite64_copy)) };
+static mut __UNIQUE_ID_addressable___iowrite64_copy_55: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *const (), u64)>, *mut ()>(
+        Some(__iowrite64_copy),
+    )
+};

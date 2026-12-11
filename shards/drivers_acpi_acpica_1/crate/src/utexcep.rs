@@ -1826,16 +1826,35 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
+
+const AE_CODE_AML_MAX: i32 = 0x0027i32;
+
+const AE_CODE_CTRL_MAX: i32 = 0x000ci32;
+
+const AE_CODE_ENV_MAX: i32 = 0x0023i32;
+
+const AE_CODE_MASK: i32 = 0xf000i32;
+
+const AE_CODE_PGM_MAX: i32 = 0x0009i32;
+
+const AE_CODE_TBL_MAX: i32 = 0x0005i32;
 
 unsafe extern "C" {
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
@@ -1857,24 +1876,352 @@ struct acpi_exception_info {
     name: *mut u8,
 }
 
-
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static acpi_gbl_exception_names_env: __SlateAlign16<[acpi_exception_info; 36]> = __SlateAlign16([acpi_exception_info { name: b"AE_OK\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_ERROR\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NO_ACPI_TABLES\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NO_NAMESPACE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NO_MEMORY\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NOT_FOUND\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NOT_EXIST\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_ALREADY_EXISTS\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_TYPE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NULL_OBJECT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NULL_ENTRY\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BUFFER_OVERFLOW\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_STACK_OVERFLOW\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_STACK_UNDERFLOW\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NOT_IMPLEMENTED\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_SUPPORT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_LIMIT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_TIME\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_ACQUIRE_DEADLOCK\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_RELEASE_DEADLOCK\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NOT_ACQUIRED\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_ALREADY_ACQUIRED\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NO_HARDWARE_RESPONSE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NO_GLOBAL_LOCK\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_ABORT_METHOD\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_SAME_HANDLER\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NO_HANDLER\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_OWNER_ID_LIMIT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NOT_CONFIGURED\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_ACCESS\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_IO_ERROR\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_NUMERIC_OVERFLOW\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_HEX_OVERFLOW\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_DECIMAL_OVERFLOW\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_OCTAL_OVERFLOW\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_END_OF_TABLE\0".as_ptr() as *mut u8 }]);
+static acpi_gbl_exception_names_env: __SlateAlign16<[acpi_exception_info; 36]> = __SlateAlign16(
+    [
+        acpi_exception_info {
+            name: c"AE_OK".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_ERROR".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NO_ACPI_TABLES".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NO_NAMESPACE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NO_MEMORY".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NOT_FOUND".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NOT_EXIST".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_ALREADY_EXISTS".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_TYPE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NULL_OBJECT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NULL_ENTRY".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BUFFER_OVERFLOW".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_STACK_OVERFLOW".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_STACK_UNDERFLOW".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NOT_IMPLEMENTED".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_SUPPORT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_LIMIT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_TIME".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_ACQUIRE_DEADLOCK".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_RELEASE_DEADLOCK".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NOT_ACQUIRED".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_ALREADY_ACQUIRED".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NO_HARDWARE_RESPONSE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NO_GLOBAL_LOCK".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_ABORT_METHOD".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_SAME_HANDLER".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NO_HANDLER".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_OWNER_ID_LIMIT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NOT_CONFIGURED".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_ACCESS".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_IO_ERROR".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_NUMERIC_OVERFLOW".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_HEX_OVERFLOW".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_DECIMAL_OVERFLOW".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_OCTAL_OVERFLOW".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_END_OF_TABLE".as_ptr() as *mut u8,
+        },
+    ],
+);
 
-static acpi_gbl_exception_names_pgm: __SlateAlign16<[acpi_exception_info; 10]> = __SlateAlign16([acpi_exception_info { name: core::ptr::null_mut::<u8>() }, acpi_exception_info { name: b"AE_BAD_PARAMETER\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BAD_CHARACTER\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BAD_PATHNAME\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BAD_DATA\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BAD_HEX_CONSTANT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BAD_OCTAL_CONSTANT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BAD_DECIMAL_CONSTANT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_MISSING_ARGUMENTS\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BAD_ADDRESS\0".as_ptr() as *mut u8 }]);
+static acpi_gbl_exception_names_pgm: __SlateAlign16<[acpi_exception_info; 10]> = __SlateAlign16(
+    [
+        acpi_exception_info {
+            name: core::ptr::null_mut::<u8>(),
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_PARAMETER".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_CHARACTER".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_PATHNAME".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_DATA".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_HEX_CONSTANT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_OCTAL_CONSTANT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_DECIMAL_CONSTANT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_MISSING_ARGUMENTS".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_ADDRESS".as_ptr() as *mut u8,
+        },
+    ],
+);
 
-static acpi_gbl_exception_names_tbl: __SlateAlign16<[acpi_exception_info; 6]> = __SlateAlign16([acpi_exception_info { name: core::ptr::null_mut::<u8>() }, acpi_exception_info { name: b"AE_BAD_SIGNATURE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BAD_HEADER\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BAD_CHECKSUM\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_BAD_VALUE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_INVALID_TABLE_LENGTH\0".as_ptr() as *mut u8 }]);
+static acpi_gbl_exception_names_tbl: __SlateAlign16<[acpi_exception_info; 6]> = __SlateAlign16(
+    [
+        acpi_exception_info {
+            name: core::ptr::null_mut::<u8>(),
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_SIGNATURE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_HEADER".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_CHECKSUM".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_BAD_VALUE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_INVALID_TABLE_LENGTH".as_ptr() as *mut u8,
+        },
+    ],
+);
 
-static acpi_gbl_exception_names_aml: __SlateAlign16<[acpi_exception_info; 40]> = __SlateAlign16([acpi_exception_info { name: core::ptr::null_mut::<u8>() }, acpi_exception_info { name: b"AE_AML_BAD_OPCODE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_NO_OPERAND\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_OPERAND_TYPE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_OPERAND_VALUE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_UNINITIALIZED_LOCAL\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_UNINITIALIZED_ARG\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_UNINITIALIZED_ELEMENT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_NUMERIC_OVERFLOW\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_REGION_LIMIT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_BUFFER_LIMIT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_PACKAGE_LIMIT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_DIVIDE_BY_ZERO\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_BAD_NAME\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_NAME_NOT_FOUND\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_INTERNAL\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_INVALID_SPACE_ID\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_STRING_LIMIT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_NO_RETURN_VALUE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_METHOD_LIMIT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_NOT_OWNER\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_MUTEX_ORDER\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_MUTEX_NOT_ACQUIRED\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_INVALID_RESOURCE_TYPE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_INVALID_INDEX\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_REGISTER_LIMIT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_NO_WHILE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_ALIGNMENT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_NO_RESOURCE_END_TAG\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_BAD_RESOURCE_VALUE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_CIRCULAR_REFERENCE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_BAD_RESOURCE_LENGTH\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_ILLEGAL_ADDRESS\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_LOOP_TIMEOUT\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_UNINITIALIZED_NODE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_TARGET_TYPE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_PROTOCOL\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_BUFFER_LENGTH\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_TOO_FEW_ARGUMENTS\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_AML_TOO_MANY_ARGUMENTS\0".as_ptr() as *mut u8 }]);
+static acpi_gbl_exception_names_aml: __SlateAlign16<[acpi_exception_info; 40]> = __SlateAlign16(
+    [
+        acpi_exception_info {
+            name: core::ptr::null_mut::<u8>(),
+        },
+        acpi_exception_info {
+            name: c"AE_AML_BAD_OPCODE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_NO_OPERAND".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_OPERAND_TYPE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_OPERAND_VALUE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_UNINITIALIZED_LOCAL".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_UNINITIALIZED_ARG".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_UNINITIALIZED_ELEMENT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_NUMERIC_OVERFLOW".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_REGION_LIMIT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_BUFFER_LIMIT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_PACKAGE_LIMIT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_DIVIDE_BY_ZERO".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_BAD_NAME".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_NAME_NOT_FOUND".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_INTERNAL".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_INVALID_SPACE_ID".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_STRING_LIMIT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_NO_RETURN_VALUE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_METHOD_LIMIT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_NOT_OWNER".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_MUTEX_ORDER".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_MUTEX_NOT_ACQUIRED".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_INVALID_RESOURCE_TYPE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_INVALID_INDEX".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_REGISTER_LIMIT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_NO_WHILE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_ALIGNMENT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_NO_RESOURCE_END_TAG".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_BAD_RESOURCE_VALUE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_CIRCULAR_REFERENCE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_BAD_RESOURCE_LENGTH".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_ILLEGAL_ADDRESS".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_LOOP_TIMEOUT".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_UNINITIALIZED_NODE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_TARGET_TYPE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_PROTOCOL".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_BUFFER_LENGTH".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_TOO_FEW_ARGUMENTS".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_AML_TOO_MANY_ARGUMENTS".as_ptr() as *mut u8,
+        },
+    ],
+);
 
-static acpi_gbl_exception_names_ctrl: __SlateAlign16<[acpi_exception_info; 13]> = __SlateAlign16([acpi_exception_info { name: core::ptr::null_mut::<u8>() }, acpi_exception_info { name: b"AE_CTRL_RETURN_VALUE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_PENDING\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_TERMINATE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_TRUE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_FALSE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_DEPTH\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_END\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_TRANSFER\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_BREAK\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_CONTINUE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_PARSE_CONTINUE\0".as_ptr() as *mut u8 }, acpi_exception_info { name: b"AE_CTRL_PARSE_PENDING\0".as_ptr() as *mut u8 }]);
+static acpi_gbl_exception_names_ctrl: __SlateAlign16<[acpi_exception_info; 13]> = __SlateAlign16(
+    [
+        acpi_exception_info {
+            name: core::ptr::null_mut::<u8>(),
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_RETURN_VALUE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_PENDING".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_TERMINATE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_TRUE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_FALSE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_DEPTH".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_END".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_TRANSFER".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_BREAK".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_CONTINUE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_PARSE_CONTINUE".as_ptr() as *mut u8,
+        },
+        acpi_exception_info {
+            name: c"AE_CTRL_PARSE_PENDING".as_ptr() as *mut u8,
+        },
+    ],
+);
 
-static _acpi_module_name: [u8; 8] = [117, 116, 101, 120, 99, 101, 112, 0];
+static _acpi_module_name: [u8; 8] = *b"utexcep\0";
 
 /// FUNCTION:    acpi_format_exception
 ///
@@ -1888,21 +2235,35 @@ static _acpi_module_name: [u8; 8] = [117, 116, 101, 120, 99, 101, 112, 0];
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.utexcep.acpi_format_exception")]
 extern "C" fn acpi_format_exception(status: u32) -> *const u8 {
-ACPI_FUNCTION_ENTRY!();
-let exception: *const acpi_exception_info = acpi_ut_validate_exception(status);
-if exception.is_null() {
-// Exception code was not recognized
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 41i32, c"Unknown exception code: 0x%8.8X".as_ptr() as *mut u8, status);
-return c"UNKNOWN_STATUS_CODE".as_ptr() as *const u8;
-}
-(unsafe { (*exception).name }) as *const u8
+    let mut exception: *const acpi_exception_info = core::ptr::null();
+    ACPI_FUNCTION_ENTRY!();
+    exception = acpi_ut_validate_exception(status);
+    if ::slate_support::opaque_is_null(exception) {
+        // Exception code was not recognized
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            41i32,
+            c"Unknown exception code: 0x%8.8X".as_ptr() as *mut u8,
+            status
+        );
+        return c"UNKNOWN_STATUS_CODE".as_ptr() as *const u8;
+    }
+    unsafe { (*exception).name as *const u8 }
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_format_exception: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym acpi_format_exception, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_format_exception: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym acpi_format_exception,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_format_exception_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> *const u8>, *mut ()>(Some(acpi_format_exception)) };
+static mut __UNIQUE_ID_addressable_acpi_format_exception_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32) -> *const u8>, *mut ()>(
+        Some(acpi_format_exception),
+    )
+};
 
 /// FUNCTION:    acpi_ut_validate_exception
 ///
@@ -1915,42 +2276,52 @@ static mut __UNIQUE_ID_addressable_acpi_format_exception_210: *mut () = unsafe {
 ///              an ASCII string.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_ut_validate_exception(status: u32) -> *const acpi_exception_info {
-let mut sub_status: u32 = 0;
-let mut exception: *const acpi_exception_info = core::ptr::null::<acpi_exception_info>();
-ACPI_FUNCTION_ENTRY!();
-// Status is composed of two parts, a "type" and an actual code
-sub_status = status & 4294905855u32;
-match status & 61440 {
-0 => {
-if sub_status <= 35 {
-exception = unsafe { core::ptr::addr_of!(acpi_gbl_exception_names_env.0) as *const acpi_exception_info }.wrapping_offset(sub_status as isize);
-}
-}
-4096 => {
-if sub_status <= 9 {
-exception = unsafe { core::ptr::addr_of!(acpi_gbl_exception_names_pgm.0) as *const acpi_exception_info }.wrapping_offset(sub_status as isize);
-}
-}
-8192 => {
-if sub_status <= 5 {
-exception = unsafe { core::ptr::addr_of!(acpi_gbl_exception_names_tbl.0) as *const acpi_exception_info }.wrapping_offset(sub_status as isize);
-}
-}
-12288 => {
-if sub_status <= 39 {
-exception = unsafe { core::ptr::addr_of!(acpi_gbl_exception_names_aml.0) as *const acpi_exception_info }.wrapping_offset(sub_status as isize);
-}
-}
-16384 => {
-if sub_status <= 12 {
-exception = unsafe { core::ptr::addr_of!(acpi_gbl_exception_names_ctrl.0) as *const acpi_exception_info }.wrapping_offset(sub_status as isize);
-}
-}
-_ => {
-}
-}
-if exception.is_null() || unsafe { (*exception).name }.is_null() {
-return core::ptr::null::<acpi_exception_info>();
-}
-exception
+    let mut sub_status: u32 = 0;
+    let mut exception: *const acpi_exception_info = core::ptr::null::<acpi_exception_info>();
+    ACPI_FUNCTION_ENTRY!();
+    // Status is composed of two parts, a "type" and an actual code
+    sub_status = status & (!AE_CODE_MASK as u32);
+    match status & (AE_CODE_MASK as u32) {
+        0x0000 => {
+            if sub_status <= (AE_CODE_ENV_MAX as u32) {
+                exception = (core::ptr::addr_of!(acpi_gbl_exception_names_env.0)
+                        as *const acpi_exception_info)
+                    .wrapping_offset(sub_status as isize);
+            }
+        }
+        0x1000 => {
+            if sub_status <= (AE_CODE_PGM_MAX as u32) {
+                exception = (core::ptr::addr_of!(acpi_gbl_exception_names_pgm.0)
+                        as *const acpi_exception_info)
+                    .wrapping_offset(sub_status as isize);
+            }
+        }
+        0x2000 => {
+            if sub_status <= (AE_CODE_TBL_MAX as u32) {
+                exception = (core::ptr::addr_of!(acpi_gbl_exception_names_tbl.0)
+                        as *const acpi_exception_info)
+                    .wrapping_offset(sub_status as isize);
+            }
+        }
+        0x3000 => {
+            if sub_status <= (AE_CODE_AML_MAX as u32) {
+                exception = (core::ptr::addr_of!(acpi_gbl_exception_names_aml.0)
+                        as *const acpi_exception_info)
+                    .wrapping_offset(sub_status as isize);
+            }
+        }
+        0x4000 => {
+            if sub_status <= (AE_CODE_CTRL_MAX as u32) {
+                exception = (core::ptr::addr_of!(acpi_gbl_exception_names_ctrl.0)
+                        as *const acpi_exception_info)
+                    .wrapping_offset(sub_status as isize);
+            }
+        }
+        _ => {}
+    }
+    if ::slate_support::opaque_is_null(exception)
+        || ::slate_support::opaque_is_null(unsafe { (*exception).name }) {
+        return core::ptr::null::<acpi_exception_info>();
+    }
+    exception
 }

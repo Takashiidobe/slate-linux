@@ -627,9 +627,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1093,21 +1090,6 @@
 // If you have some code that you expect the compiler to eliminate at
 // build time, you should use BUILD_BUG to detect if it is
 // unexpectedly used.
-// static_assert - check integer constant expression at build time
-// @expr: expression to be checked
-//
-// static_assert() is a wrapper for the C11 _Static_assert, with a
-// little macro magic to make the message optional (defaulting to the
-// stringification of the tested expression).
-//
-// Contrary to BUILD_BUG_ON(), static_assert() can be used at global
-// scope, but requires the expression to be an integer constant
-// expression (i.e., it is not enough that __builtin_constant_p() is
-// true for expr).
-//
-// Also note that BUILD_BUG_ON() fails the build if the condition is
-// true, while static_assert() fails the build if the expression is
-// false.
 // check_add_overflow() - Calculate addition with overflow checking
 // @a: first addend
 // @b: second addend
@@ -1339,7 +1321,6 @@
 // "sse"
 // "rdtscp" RDTSCP
 // "rep_good" REP microcode works well
-// "xtopology" CPU topology enum extensions
 // "x2apic" X2APIC
 // "popcnt" POPCNT instruction
 // "3dnowprefetch" 3DNow prefetch instructions
@@ -2185,37 +2166,59 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
-macro_rules! BIT_WORD__2 {
-($nr:expr) => {
-($nr) / 64
-};
+macro_rules! BIT_WORD {
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
+}
+
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
 }
 
 macro_rules! RELOC_HIDE {
-($ptr:expr, $off:expr) => {
-(($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
-};
+    ($ptr:expr, $off:expr) => {
+        (($ptr) as u64).wrapping_add(($off) as u64) as *mut ()
+    };
+}
+
+/// "xtopology" CPU topology enum extensions
+macro_rules! X86_FEATURE_XTOPOLOGY {
+    () => {
+        3i32.wrapping_mul(32i32).wrapping_add(22)
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2225,45 +2228,84 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
+}
+
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 macro_rules! absolute_pointer {
-($val:expr) => {
-RELOC_HIDE!(($val) as *mut (), 0i32)
-};
+    ($val:expr) => {
+        RELOC_HIDE!(($val) as *mut (), 0i32)
+    };
 }
 
 macro_rules! cpuid_read_subleaf {
-($leaf:expr, $subleaf:expr, $regs:expr) => {
-__cpuid_read($leaf, $subleaf, ($regs) as *mut u32);
-};
+    ($leaf:expr, $subleaf:expr, $regs:expr) => {
+        static_assert!();
+        __cpuid_read($leaf, $subleaf, ($regs) as *mut u32);
+    };
 }
 
 macro_rules! kcsan_check_atomic_write {
-($ptr:expr, $size:expr) => {
-kcsan_check_access(absolute_pointer!($ptr) as *const (), $size, 5i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access(
+            absolute_pointer!($ptr) as *const (),
+            $size,
+            1i32 << 2i32 | 1i32 << 0i32,
+        );
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
 }
 
 macro_rules! set_cpu_cap {
-($c:expr, $bit:expr) => {
-set_bit(($bit) as i64, (unsafe { (*$c).__slate_anon_9.x86_capability.as_mut_ptr() as *mut u32 }) as *mut u64);
-};
+    ($c:expr, $bit:expr) => {
+        set_bit(
+            ($bit) as i64,
+            unsafe { (*$c).__slate_anon_9.x86_capability.as_mut_ptr() as *mut u64 },
+        );
+    };
+}
+
+/// static_assert - check integer constant expression at build time
+/// @expr: expression to be checked
+///
+/// static_assert() is a wrapper for the C11 _Static_assert, with a
+/// little macro magic to make the message optional (defaulting to the
+/// stringification of the tested expression).
+///
+/// Contrary to BUILD_BUG_ON(), static_assert() can be used at global
+/// scope, but requires the expression to be an integer constant
+/// expression (i.e., it is not enough that __builtin_constant_p() is
+/// true for expr).
+///
+/// Also note that BUILD_BUG_ON() fails the build if the condition is
+/// true, while static_assert() fails the build if the expression is
+/// false.
+macro_rules! static_assert {
+    () => {};
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
@@ -2280,11 +2322,10 @@ unsafe extern "llvm-intrinsic" {
 }
 
 fn kasan_check_write(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -2413,13 +2454,11 @@ struct leaf_0x0_0 {
     __slate_bits_0: __slate_bits::__SlateBits20U0,
 }
 
-
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
 struct leaf_0x1_0 {
     __slate_bits_0: __slate_bits::__SlateBits21U0,
 }
-
 
 // Ensure that leaf 0x2 cache and TLB type values do not intersect,
 // since they share the same type field at struct cpuid_0x2_table.
@@ -2428,7 +2467,6 @@ struct leaf_0x1_0 {
 struct leaf_parse_info {
     nr_entries: u32,
 }
-
 
 // __CPUID_LEAF() - Define a CPUID output and parse info entry
 // @_name:	Struct type name of the CPUID leaf/subleaf (e.g. 'leaf_0x7_0'). Such
@@ -2456,20 +2494,17 @@ struct cpuid_leaves {
     leaf_0x1_0_info: leaf_parse_info,
 }
 
-
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpuid_table {
     leaves: cpuid_leaves,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2479,13 +2514,11 @@ union __SlateRecord_processor_h_111 {
     __slate_anon_2: __SlateRecord_processor_h_119,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_processor_h_113 {
     __slate_bits_0: __slate_bits::__SlateBits30U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2493,14 +2526,12 @@ struct __SlateRecord_processor_h_119 {
     __slate_bits_0: __slate_bits::__SlateBits31U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_136 {
     __slate_anon_0: __SlateRecord_processor_h_142,
     x86_vfm: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2511,14 +2542,12 @@ struct __SlateRecord_processor_h_142 {
     x86_reserved: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_processor_h_154 {
     intel_platform_id: u8,
     amd_unused: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2527,23 +2556,33 @@ union __SlateRecord_processor_h_177 {
     x86_capability_alignment: u64,
 }
 
-
 #[inline(always)]
-fn arch_set_bit(mut nr: i64, mut addr: *mut u64) {
-if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
-unsafe {
-core::arch::asm!("lock orb {1:l},({0:r})", in(reg) ((addr as *const u8).wrapping_offset((nr >> (3 as i32)) as isize) as *mut ()) as *mut u8, in(reg) ((1 as i32) << (nr & ((7 as i32) as i64))) as u32, options(nostack, att_syntax));
-}
-} else {
-unsafe {
-core::arch::asm!("lock  btsq  {1:r},({0:r})", in(reg) addr as *mut i64, in(reg) nr as u64, options(nostack, att_syntax));
-}
-}
+fn arch_set_bit(nr: i64, addr: *mut u64) {
+    if unsafe { __slate_intrinsic_e1c548fa55baa574(nr) } {
+        unsafe {
+            core::arch::asm!(
+                "lock orb {1:l},({0:r})",
+                in(reg) (((addr as *mut ()) as *const u8)
+                    .wrapping_offset((nr >> 3i32) as isize) as *mut ()) as *mut u8,
+                in(reg) 1i32 << (nr & 7i64),
+                options(nostack, att_syntax),
+            );
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "lock  btsq  {1:r},({0:r})",
+                in(reg) addr as *mut i64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+    }
 }
 
 #[repr(C, align(4))]
 #[derive(Clone, Copy)]
-struct __SlateRecord_topology_ext_c_65 {
+struct __SlateRecord_topology_ext_c_51 {
     /// eax
     __slate_bits_0: __slate_bits::__SlateBits39U0,
     // Number of bits to shift APIC ID right
@@ -2560,12 +2599,38 @@ struct __SlateRecord_topology_ext_c_65 {
     // X2APIC ID of the current logical processor
 }
 
+const CPUID_EAX: u32 = 0;
+
+const CPUID_EBX: u32 = 1;
+
+const CPUID_ECX: u32 = 2;
+
+const CPUID_EDX: u32 = 3;
+
+const TOPO_SMT_DOMAIN: u32 = 0;
+
+const TOPO_CORE_DOMAIN: u32 = 1;
+
+const TOPO_MODULE_DOMAIN: u32 = 2;
+
+const TOPO_TILE_DOMAIN: u32 = 3;
+
+const TOPO_DIE_DOMAIN: u32 = 4;
+
+const TOPO_DIEGRP_DOMAIN: u32 = 5;
+
+const INVALID_TYPE: u32 = 0;
+
+const MAX_TYPE_0B: u32 = 3;
+
+const MAX_TYPE_80000026: u32 = 5;
+
+const MAX_TYPE_1F: u32 = 7;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u32, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -2586,171 +2651,13 @@ mod __slate_bits {
         #[bits(4)]
         pub amd_type: u32,
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits20U0 {
-        #[bits(32)]
-        pub max_std_leaf: u32,
-        #[bits(32)]
-        pub cpu_vendorid_0: u32,
-        #[bits(32)]
-        pub cpu_vendorid_2: u32,
-        #[bits(32)]
-        pub cpu_vendorid_1: u32,
+        pub bytes: [u8; 16],
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits21U0 {
-        #[bits(4)]
-        pub stepping: u32,
-        #[bits(4)]
-        pub base_model: u32,
-        #[bits(4)]
-        pub base_family_id: u32,
-        #[bits(2)]
-        pub cpu_type: u32,
-        #[bits(2, access = na)]
-        pub __slate_pad_4: u8,
-        #[bits(4)]
-        pub ext_model: u32,
-        #[bits(8)]
-        pub ext_family: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_7: u8,
-        #[bits(8)]
-        pub brand_id: u32,
-        #[bits(8)]
-        pub clflush_size: u32,
-        #[bits(8)]
-        pub n_logical_cpu: u32,
-        #[bits(8)]
-        pub local_apic_id: u32,
-        #[bits(1)]
-        pub sse3: u32,
-        #[bits(1)]
-        pub pclmulqdq: u32,
-        #[bits(1)]
-        pub dtes64: u32,
-        #[bits(1)]
-        pub monitor: u32,
-        #[bits(1)]
-        pub dscpl: u32,
-        #[bits(1)]
-        pub vmx: u32,
-        #[bits(1)]
-        pub smx: u32,
-        #[bits(1)]
-        pub est: u32,
-        #[bits(1)]
-        pub tm2: u32,
-        #[bits(1)]
-        pub ssse3: u32,
-        #[bits(1)]
-        pub cntxt_id: u32,
-        #[bits(1)]
-        pub sdbg: u32,
-        #[bits(1)]
-        pub fma: u32,
-        #[bits(1)]
-        pub cx16: u32,
-        #[bits(1)]
-        pub xtpr_update: u32,
-        #[bits(1)]
-        pub pdcm: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_28: u8,
-        #[bits(1)]
-        pub pcid: u32,
-        #[bits(1)]
-        pub dca: u32,
-        #[bits(1)]
-        pub sse4_1: u32,
-        #[bits(1)]
-        pub sse4_2: u32,
-        #[bits(1)]
-        pub x2apic: u32,
-        #[bits(1)]
-        pub movbe: u32,
-        #[bits(1)]
-        pub popcnt: u32,
-        #[bits(1)]
-        pub tsc_deadline_timer: u32,
-        #[bits(1)]
-        pub aes: u32,
-        #[bits(1)]
-        pub xsave: u32,
-        #[bits(1)]
-        pub osxsave: u32,
-        #[bits(1)]
-        pub avx: u32,
-        #[bits(1)]
-        pub f16c: u32,
-        #[bits(1)]
-        pub rdrand: u32,
-        #[bits(1)]
-        pub guest_status: u32,
-        #[bits(1)]
-        pub fpu: u32,
-        #[bits(1)]
-        pub vme: u32,
-        #[bits(1)]
-        pub de: u32,
-        #[bits(1)]
-        pub pse: u32,
-        #[bits(1)]
-        pub tsc: u32,
-        #[bits(1)]
-        pub msr: u32,
-        #[bits(1)]
-        pub pae: u32,
-        #[bits(1)]
-        pub mce: u32,
-        #[bits(1)]
-        pub cx8: u32,
-        #[bits(1)]
-        pub apic: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_54: u8,
-        #[bits(1)]
-        pub sep: u32,
-        #[bits(1)]
-        pub mtrr: u32,
-        #[bits(1)]
-        pub pge: u32,
-        #[bits(1)]
-        pub mca: u32,
-        #[bits(1)]
-        pub cmov: u32,
-        #[bits(1)]
-        pub pat: u32,
-        #[bits(1)]
-        pub pse36: u32,
-        #[bits(1)]
-        pub psn: u32,
-        #[bits(1)]
-        pub clflush: u32,
-        #[bits(1, access = na)]
-        pub __slate_pad_64: u8,
-        #[bits(1)]
-        pub ds: u32,
-        #[bits(1)]
-        pub acpi: u32,
-        #[bits(1)]
-        pub mmx: u32,
-        #[bits(1)]
-        pub fxsr: u32,
-        #[bits(1)]
-        pub sse: u32,
-        #[bits(1)]
-        pub sse2: u32,
-        #[bits(1)]
-        pub selfsnoop: u32,
-        #[bits(1)]
-        pub htt: u32,
-        #[bits(1)]
-        pub tm: u32,
-        #[bits(1)]
-        pub ia64: u32,
-        #[bits(1)]
-        pub pbe: u32,
+        pub bytes: [u8; 16],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits19U0 {
@@ -2759,24 +2666,498 @@ mod __slate_bits {
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
     }
-    #[bitfields::bitfield([u8; 16], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits39U0 {
-        #[bits(5)]
-        pub x2apic_shift: u32,
-        #[bits(27, access = na)]
-        pub __slate_pad_1: u32,
-        #[bits(16)]
-        pub num_processors: u32,
-        #[bits(16, access = na)]
-        pub __slate_pad_3: u16,
-        #[bits(8)]
-        pub level: u32,
-        #[bits(8)]
-        pub r#type: u32,
-        #[bits(16, access = na)]
-        pub __slate_pad_6: u16,
-        #[bits(32)]
-        pub x2apic_id: u32,
+        pub bytes: [u8; 16],
+    }
+}
+
+impl __slate_bits::__SlateBits20U0 {
+    const fn __get_max_std_leaf(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 32) as u32
+    }
+    const fn __set_max_std_leaf(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_0(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 32) as u32
+    }
+    const fn __set_cpu_vendorid_0(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 32) as u32
+    }
+    const fn __set_cpu_vendorid_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 32, value as u128)
+    }
+    const fn __get_cpu_vendorid_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 32) as u32
+    }
+    const fn __set_cpu_vendorid_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 32, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits21U0 {
+    const fn __get_stepping(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_stepping(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_base_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_base_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_base_family_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 4) as u32
+    }
+    const fn __set_base_family_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_cpu_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 12, 2) as u32
+    }
+    const fn __set_cpu_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 12, 2, value as u128)
+    }
+    const fn __get_ext_model(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 16, 4) as u32
+    }
+    const fn __set_ext_model(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_ext_family(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 20, 8) as u32
+    }
+    const fn __set_ext_family(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 20, 8, value as u128)
+    }
+    const fn __get_brand_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 8) as u32
+    }
+    const fn __set_brand_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 8, value as u128)
+    }
+    const fn __get_clflush_size(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 40, 8) as u32
+    }
+    const fn __set_clflush_size(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 40, 8, value as u128)
+    }
+    const fn __get_n_logical_cpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 48, 8) as u32
+    }
+    const fn __set_n_logical_cpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 48, 8, value as u128)
+    }
+    const fn __get_local_apic_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 56, 8) as u32
+    }
+    const fn __set_local_apic_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 56, 8, value as u128)
+    }
+    const fn __get_sse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 1) as u32
+    }
+    const fn __set_sse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 1, value as u128)
+    }
+    const fn __get_pclmulqdq(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 65, 1) as u32
+    }
+    const fn __set_pclmulqdq(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 65, 1, value as u128)
+    }
+    const fn __get_dtes64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 66, 1) as u32
+    }
+    const fn __set_dtes64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 66, 1, value as u128)
+    }
+    const fn __get_monitor(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 67, 1) as u32
+    }
+    const fn __set_monitor(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 67, 1, value as u128)
+    }
+    const fn __get_dscpl(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 68, 1) as u32
+    }
+    const fn __set_dscpl(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 68, 1, value as u128)
+    }
+    const fn __get_vmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 69, 1) as u32
+    }
+    const fn __set_vmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 69, 1, value as u128)
+    }
+    const fn __get_smx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 70, 1) as u32
+    }
+    const fn __set_smx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 70, 1, value as u128)
+    }
+    const fn __get_est(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 71, 1) as u32
+    }
+    const fn __set_est(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 71, 1, value as u128)
+    }
+    const fn __get_tm2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 72, 1) as u32
+    }
+    const fn __set_tm2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 72, 1, value as u128)
+    }
+    const fn __get_ssse3(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 73, 1) as u32
+    }
+    const fn __set_ssse3(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 73, 1, value as u128)
+    }
+    const fn __get_cntxt_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 74, 1) as u32
+    }
+    const fn __set_cntxt_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 74, 1, value as u128)
+    }
+    const fn __get_sdbg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 75, 1) as u32
+    }
+    const fn __set_sdbg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 75, 1, value as u128)
+    }
+    const fn __get_fma(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 76, 1) as u32
+    }
+    const fn __set_fma(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 76, 1, value as u128)
+    }
+    const fn __get_cx16(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 77, 1) as u32
+    }
+    const fn __set_cx16(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 77, 1, value as u128)
+    }
+    const fn __get_xtpr_update(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 78, 1) as u32
+    }
+    const fn __set_xtpr_update(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 78, 1, value as u128)
+    }
+    const fn __get_pdcm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 79, 1) as u32
+    }
+    const fn __set_pdcm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 79, 1, value as u128)
+    }
+    const fn __get_pcid(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 81, 1) as u32
+    }
+    const fn __set_pcid(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 81, 1, value as u128)
+    }
+    const fn __get_dca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 82, 1) as u32
+    }
+    const fn __set_dca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 82, 1, value as u128)
+    }
+    const fn __get_sse4_1(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 83, 1) as u32
+    }
+    const fn __set_sse4_1(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 83, 1, value as u128)
+    }
+    const fn __get_sse4_2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 84, 1) as u32
+    }
+    const fn __set_sse4_2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 84, 1, value as u128)
+    }
+    const fn __get_x2apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 85, 1) as u32
+    }
+    const fn __set_x2apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 85, 1, value as u128)
+    }
+    const fn __get_movbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 86, 1) as u32
+    }
+    const fn __set_movbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 86, 1, value as u128)
+    }
+    const fn __get_popcnt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 87, 1) as u32
+    }
+    const fn __set_popcnt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 87, 1, value as u128)
+    }
+    const fn __get_tsc_deadline_timer(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 88, 1) as u32
+    }
+    const fn __set_tsc_deadline_timer(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 88, 1, value as u128)
+    }
+    const fn __get_aes(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 89, 1) as u32
+    }
+    const fn __set_aes(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 89, 1, value as u128)
+    }
+    const fn __get_xsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 90, 1) as u32
+    }
+    const fn __set_xsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 90, 1, value as u128)
+    }
+    const fn __get_osxsave(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 91, 1) as u32
+    }
+    const fn __set_osxsave(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 91, 1, value as u128)
+    }
+    const fn __get_avx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 92, 1) as u32
+    }
+    const fn __set_avx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 92, 1, value as u128)
+    }
+    const fn __get_f16c(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 93, 1) as u32
+    }
+    const fn __set_f16c(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 93, 1, value as u128)
+    }
+    const fn __get_rdrand(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 94, 1) as u32
+    }
+    const fn __set_rdrand(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 94, 1, value as u128)
+    }
+    const fn __get_guest_status(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 95, 1) as u32
+    }
+    const fn __set_guest_status(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 95, 1, value as u128)
+    }
+    const fn __get_fpu(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 1) as u32
+    }
+    const fn __set_fpu(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 1, value as u128)
+    }
+    const fn __get_vme(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 97, 1) as u32
+    }
+    const fn __set_vme(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 97, 1, value as u128)
+    }
+    const fn __get_de(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 98, 1) as u32
+    }
+    const fn __set_de(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 98, 1, value as u128)
+    }
+    const fn __get_pse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 99, 1) as u32
+    }
+    const fn __set_pse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 99, 1, value as u128)
+    }
+    const fn __get_tsc(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 100, 1) as u32
+    }
+    const fn __set_tsc(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 100, 1, value as u128)
+    }
+    const fn __get_msr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 101, 1) as u32
+    }
+    const fn __set_msr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 101, 1, value as u128)
+    }
+    const fn __get_pae(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 102, 1) as u32
+    }
+    const fn __set_pae(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 102, 1, value as u128)
+    }
+    const fn __get_mce(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 103, 1) as u32
+    }
+    const fn __set_mce(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 103, 1, value as u128)
+    }
+    const fn __get_cx8(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 104, 1) as u32
+    }
+    const fn __set_cx8(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 104, 1, value as u128)
+    }
+    const fn __get_apic(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 105, 1) as u32
+    }
+    const fn __set_apic(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 105, 1, value as u128)
+    }
+    const fn __get_sep(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 107, 1) as u32
+    }
+    const fn __set_sep(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 107, 1, value as u128)
+    }
+    const fn __get_mtrr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 108, 1) as u32
+    }
+    const fn __set_mtrr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 108, 1, value as u128)
+    }
+    const fn __get_pge(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 109, 1) as u32
+    }
+    const fn __set_pge(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 109, 1, value as u128)
+    }
+    const fn __get_mca(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 110, 1) as u32
+    }
+    const fn __set_mca(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 110, 1, value as u128)
+    }
+    const fn __get_cmov(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 111, 1) as u32
+    }
+    const fn __set_cmov(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 111, 1, value as u128)
+    }
+    const fn __get_pat(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 112, 1) as u32
+    }
+    const fn __set_pat(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 112, 1, value as u128)
+    }
+    const fn __get_pse36(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 113, 1) as u32
+    }
+    const fn __set_pse36(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 113, 1, value as u128)
+    }
+    const fn __get_psn(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 114, 1) as u32
+    }
+    const fn __set_psn(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 114, 1, value as u128)
+    }
+    const fn __get_clflush(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 115, 1) as u32
+    }
+    const fn __set_clflush(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 115, 1, value as u128)
+    }
+    const fn __get_ds(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 117, 1) as u32
+    }
+    const fn __set_ds(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 117, 1, value as u128)
+    }
+    const fn __get_acpi(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 118, 1) as u32
+    }
+    const fn __set_acpi(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 118, 1, value as u128)
+    }
+    const fn __get_mmx(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 119, 1) as u32
+    }
+    const fn __set_mmx(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 119, 1, value as u128)
+    }
+    const fn __get_fxsr(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 120, 1) as u32
+    }
+    const fn __set_fxsr(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 120, 1, value as u128)
+    }
+    const fn __get_sse(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 121, 1) as u32
+    }
+    const fn __set_sse(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 121, 1, value as u128)
+    }
+    const fn __get_sse2(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 122, 1) as u32
+    }
+    const fn __set_sse2(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 122, 1, value as u128)
+    }
+    const fn __get_selfsnoop(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 123, 1) as u32
+    }
+    const fn __set_selfsnoop(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 123, 1, value as u128)
+    }
+    const fn __get_htt(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 124, 1) as u32
+    }
+    const fn __set_htt(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 124, 1, value as u128)
+    }
+    const fn __get_tm(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 125, 1) as u32
+    }
+    const fn __set_tm(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 125, 1, value as u128)
+    }
+    const fn __get_ia64(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 126, 1) as u32
+    }
+    const fn __set_ia64(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 126, 1, value as u128)
+    }
+    const fn __get_pbe(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 127, 1) as u32
+    }
+    const fn __set_pbe(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 127, 1, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits39U0 {
+    const fn __get_x2apic_shift(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 5) as u32
+    }
+    const fn __set_x2apic_shift(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 5, value as u128)
+    }
+    const fn __get_num_processors(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 32, 16) as u32
+    }
+    const fn __set_num_processors(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 32, 16, value as u128)
+    }
+    const fn __get_level(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 64, 8) as u32
+    }
+    const fn __set_level(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 64, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 72, 8) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 72, 8, value as u128)
+    }
+    const fn __get_x2apic_id(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 96, 32) as u32
+    }
+    const fn __set_x2apic_id(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 96, 32, value as u128)
     }
 }
 
@@ -2789,66 +3170,72 @@ mod __slate_bits {
 //
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
-fn fls(mut x: u32) -> i32 {
-let mut r: i32 = 0;
-if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
-return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
-}
-// AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
-// dest reg is undefined if x==0, but their CPU architect says its
-// value is written to set it to the same as before, except that the
-// top 32 bits will be cleared.
-//
-// We cannot do this on 32 bits because at the very least some
-// 486 CPUs did not behave this way.
-unsafe {
-let __t0: u32;
-core::arch::asm!("bsrl {1:e},{0:e}", inlateout(reg) (1 as i32).wrapping_neg() as u32 => __t0, in(reg) x as u32, options(pure, nomem, nostack, att_syntax));
-r = unsafe { core::mem::transmute::<u32, i32>(__t0 as u32) };
-}
-r.wrapping_add(1)
+fn fls(x: u32) -> i32 {
+    let mut r: i32 = 0;
+    if unsafe { __slate_intrinsic_1c5364fcd9da51fe(x) } {
+        return if x != 0 { 32i32.wrapping_sub(x.leading_zeros() as i32) } else { 0 };
+    }
+    // AMD64 says BSRL won't clobber the dest reg if x==0; Intel64 says the
+    // dest reg is undefined if x==0, but their CPU architect says its
+    // value is written to set it to the same as before, except that the
+    // top 32 bits will be cleared.
+    //
+    // We cannot do this on 32 bits because at the very least some
+    // 486 CPUs did not behave this way.
+    unsafe {
+        core::arch::asm!(
+            "bsrl {1:e},{0:e}",
+            inlateout(reg) -1i32 => r,
+            in(reg) x,
+            options(pure, nomem, nostack, att_syntax),
+        );
+    }
+    r.wrapping_add(1)
 }
 
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}", const 3 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}", const 4 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "3: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 3b - ., 3; .popsection\n# {0}",
+                    const 3i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "4: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 4b - ., 4; .popsection\n# {0}",
+                    const 4i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_write(v: *const (), size: u64) {
-kasan_check_write(v, size as u32);
-kcsan_check_atomic_write!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_write(v, size as u32);
+    kcsan_check_atomic_write!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -2859,20 +3246,23 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[inline(always)]
 fn set_bit(nr: i64, addr: *mut u64) {
-instrument_atomic_write(addr.wrapping_offset(BIT_WORD__2!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_set_bit(nr, addr);
+    instrument_atomic_write(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_set_bit(nr, addr);
 }
 
 // The following macros are non-atomic versions of their non-underscored
 // counterparts.
 // Check that the bitops prototypes are sane
 fn get_count_order(mut count: u32) -> i32 {
-if count == 0 {
-return 1i32.wrapping_neg();
-}
-let __v1: u32 = count.wrapping_sub(1);
-count = __v1;
-fls(__v1)
+    if count == 0 {
+        return -1;
+    }
+    let __v0: u32 = count.wrapping_sub(1);
+    count = __v0;
+    fls(__v0)
 }
 
 // assign_bit - Assign value to a bit in memory
@@ -2897,7 +3287,6 @@ struct cpuinfo_topology {
     __slate_anon_12: __SlateRecord_processor_h_111,
     cpu_type: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2933,30 +3322,39 @@ struct cpuinfo_x86 {
     __slate_bits_0: __slate_bits::__SlateBits19U0,
 }
 
-
-fn native_cpuid(mut eax: *mut u32, ebx: *mut u32, mut ecx: *mut u32, edx: *mut u32) {
-// ecx is often an input as well as an output.
-unsafe {
-let __t0: u32;
-let __t1: u32;
-let __t2: u32;
-let __t3: u32;
-core::arch::asm!("xchg {0:r}, %rbx\ncpuid\nxchg {0:r}, %rbx", out(reg) __t1, inlateout("ax") *eax as u32 => __t0, inlateout("cx") *ecx as u32 => __t2, lateout("dx") __t3, options(nostack, att_syntax));
-*eax = unsafe { core::mem::transmute::<u32, u32>(__t0 as u32) };
-*ebx = unsafe { core::mem::transmute::<u32, u32>(__t1 as u32) };
-*ecx = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-*edx = unsafe { core::mem::transmute::<u32, u32>(__t3 as u32) };
-}
+fn native_cpuid(eax: *mut u32, ebx: *mut u32, ecx: *mut u32, edx: *mut u32) {
+    // ecx is often an input as well as an output.
+    let __t0: u32;
+    let __t1: u32;
+    let __t2: u32;
+    let __t3: u32;
+    unsafe {
+        core::arch::asm!(
+            "xchg %rbx, {0:r}\ncpuid\nxchg %rbx, {0:r}",
+            out(reg) __t1,
+            inlateout("ax") *eax as u32 => __t0,
+            inlateout("cx") *ecx as u32 => __t2,
+            lateout("dx") __t3,
+            options(nostack, att_syntax),
+        );
+        *eax = __t0;
+        *ebx = __t1;
+        *ecx = __t2;
+        *edx = __t3;
+    }
 }
 
 fn __cpuid_read(leaf: u32, subleaf: u32, regs: *mut u32) {
-unsafe {
-*regs.wrapping_offset(0 as isize) = leaf;
-}
-unsafe {
-*regs.wrapping_offset(2 as isize) = subleaf;
-}
-native_cpuid(regs.wrapping_offset(0 as isize), regs.wrapping_offset(1 as isize), regs.wrapping_offset(2 as isize), regs.wrapping_offset(3 as isize));
+    unsafe {
+        *regs.wrapping_offset((CPUID_EAX as i32) as isize) = leaf;
+        *regs.wrapping_offset((CPUID_ECX as i32) as isize) = subleaf;
+    }
+    native_cpuid(
+        regs.wrapping_offset((CPUID_EAX as i32) as isize),
+        regs.wrapping_offset((CPUID_EBX as i32) as isize),
+        regs.wrapping_offset((CPUID_ECX as i32) as isize),
+        regs.wrapping_offset((CPUID_EDX as i32) as isize),
+    );
 }
 
 #[repr(C)]
@@ -2970,128 +3368,144 @@ struct topo_scan {
     amd_node_id: u16,
 }
 
-
 fn topology_update_dom(tscan: *mut topo_scan, dom: u32, shift: u32, ncpus: u32) {
-unsafe {
-*((*tscan).dom_shifts.as_mut_ptr() as *mut u32).wrapping_offset((dom as u32) as isize) = shift;
-}
-unsafe {
-*((*tscan).dom_ncpus.as_mut_ptr() as *mut u32).wrapping_offset((dom as u32) as isize) = ncpus;
-}
+    unsafe {
+        *(*tscan).dom_shifts.as_mut_ptr().wrapping_offset(dom as isize) = shift;
+        *(*tscan).dom_ncpus.as_mut_ptr().wrapping_offset(dom as isize) = ncpus;
+    }
 }
 
 /// Use a lookup table for the case that there are future types > 6 which
 /// describe an intermediate domain level which does not exist today.
-static topo_domain_map_0b_1f: __SlateAlign16<[u32; 7]> = __SlateAlign16({
-let mut __t0: [u32; 7] = unsafe { core::mem::zeroed() };
-__t0[1] = 0u32;
-__t0[2] = 1u32;
-__t0[3] = 2u32;
-__t0[4] = 3u32;
-__t0[5] = 4u32;
-__t0[6] = 5u32;
-__t0
-});
+static topo_domain_map_0b_1f: __SlateAlign16<[u32; 7]> = __SlateAlign16(
+    [
+        0u32,
+        TOPO_SMT_DOMAIN,
+        TOPO_CORE_DOMAIN,
+        TOPO_MODULE_DOMAIN,
+        TOPO_TILE_DOMAIN,
+        TOPO_DIE_DOMAIN,
+        TOPO_DIEGRP_DOMAIN,
+    ],
+);
 
-static topo_domain_map_80000026: __SlateAlign16<[u32; 5]> = __SlateAlign16({
-let mut __t0: [u32; 5] = unsafe { core::mem::zeroed() };
-__t0[1] = 0u32;
-__t0[2] = 1u32;
-__t0[3] = 3u32;
-__t0[4] = 4u32;
-__t0
-});
+static topo_domain_map_80000026: __SlateAlign16<[u32; 5]> = __SlateAlign16(
+    [0u32, TOPO_SMT_DOMAIN, TOPO_CORE_DOMAIN, TOPO_TILE_DOMAIN, TOPO_DIE_DOMAIN],
+);
 
-fn topo_subleaf(tscan: *mut topo_scan, leaf: u32, subleaf: u32, last_dom: &mut u32) -> bool {
-let mut dom: u32 = 0;
-let mut maxtype: u32 = 0;
-let mut map: *const u32 = unsafe { core::mem::zeroed() };
-let mut sl: __SlateRecord_topology_ext_c_65 = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(sl) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize);
-}
-match leaf {
-11 => {
-maxtype = 3;
-map = unsafe { core::ptr::addr_of!(topo_domain_map_0b_1f.0) as *const u32 };
-}
-31 => {
-maxtype = 7;
-map = unsafe { core::ptr::addr_of!(topo_domain_map_0b_1f.0) as *const u32 };
-}
-2147483686 => {
-maxtype = 5;
-map = unsafe { core::ptr::addr_of!(topo_domain_map_80000026.0) as *const u32 };
-}
-_ => {
-return false;
-}
-}
-cpuid_read_subleaf!(leaf, subleaf, core::ptr::addr_of_mut!(sl));
-if (sl.__slate_bits_0.__get_num_processors() as i32) == 0 || (sl.__slate_bits_0.__get_type() as i32) == 0 {
-return false;
-}
-if ((sl.__slate_bits_0.__get_type() as i32) as u32) >= maxtype {
-let mut __v1: i64;
-let __ret_do_once: bool = true;
-let mut __v2: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!unsafe { __already_done__80 }) != 0 {
-unsafe {
-__already_done__80 = true;
-}
-__ret_once = true;
-}
-__v2 = __ret_once as i64;
-if __v2 != 0 {
-let mut __v3: i32;
-while false {
-}
-__v3 = unsafe { _printk(c"\x013Topology: leaf 0x%x:%d Unknown domain type %u\n".as_ptr() as *const u8, leaf, subleaf, sl.__slate_bits_0.__get_type() as i32) };
-}
-__v1 = __ret_do_once as i64;
-// It really would have been too obvious to make the domain
-// type space sparse and leave a few reserved types between
-// the points which might change instead of following the
-// usual "this can be fixed in software" principle.
-dom = unsafe { *(last_dom as *mut u32) }.wrapping_add(1);
-} else {
-dom = unsafe { *map.wrapping_offset((sl.__slate_bits_0.__get_type() as i32) as isize) };
-unsafe {
-*(last_dom as *mut u32) = dom;
-}
-}
-if dom == 0 {
-unsafe {
-(*(*tscan).c).topo.initial_apicid = sl.__slate_bits_0.__get_x2apic_id();
-}
-} else {
-if (unsafe { (*(*tscan).c).topo.initial_apicid }) != sl.__slate_bits_0.__get_x2apic_id() {
-let mut __v5: i64;
-let __ret_do_once: bool = true;
-let mut __v6: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!unsafe { __already_done__97 }) != 0 {
-unsafe {
-__already_done__97 = true;
-}
-__ret_once = true;
-}
-__v6 = __ret_once as i64;
-if __v6 != 0 {
-let mut __v7: i32;
-while false {
-}
-__v7 = unsafe { _printk(c"\x014[Firmware Bug]: CPUID leaf 0x%x subleaf %d APIC ID mismatch %x != %x\n".as_ptr() as *const u8, leaf, subleaf, (*(*tscan).c).topo.initial_apicid, sl.__slate_bits_0.__get_x2apic_id()) };
-}
-__v5 = __ret_do_once as i64;
-}
-}
-unsafe { topology_set_dom(tscan, dom as u32, (sl.__slate_bits_0.__get_x2apic_shift() as i32) as u32, (sl.__slate_bits_0.__get_num_processors() as i32) as u32) };
-true
+fn topo_subleaf(
+    tscan: *mut topo_scan,
+    leaf: u32,
+    subleaf: u32,
+    last_dom: &mut u32,
+) -> bool {
+    let mut dom: u32 = 0;
+    let mut maxtype: u32 = 0;
+    let mut map: *const u32 = core::ptr::null();
+    let mut sl: __SlateRecord_topology_ext_c_51 = unsafe { core::mem::zeroed() };
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(sl) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 16usize) };
+    }
+    match leaf {
+        0x0b => {
+            maxtype = MAX_TYPE_0B;
+            map = core::ptr::addr_of!(topo_domain_map_0b_1f.0) as *const u32;
+        }
+        0x1f => {
+            maxtype = MAX_TYPE_1F;
+            map = core::ptr::addr_of!(topo_domain_map_0b_1f.0) as *const u32;
+        }
+        0x80000026 => {
+            maxtype = MAX_TYPE_80000026;
+            map = core::ptr::addr_of!(topo_domain_map_80000026.0) as *const u32;
+        }
+        _ => {
+            return false;
+        }
+    }
+    cpuid_read_subleaf!(leaf, subleaf, core::ptr::addr_of_mut!(sl));
+    if (sl.__slate_bits_0.__get_num_processors() as i32) == 0
+        || (sl.__slate_bits_0.__get_type() as i32) == (INVALID_TYPE as i32) {
+        return false;
+    }
+    if sl.__slate_bits_0.__get_type() >= maxtype {
+        let __ret_do_once: bool = true;
+        let mut __v1: i64;
+        let __ret_cond: bool = __ret_do_once;
+        let mut __ret_once: bool = false;
+        if unlikely__2!(__ret_cond) != 0
+            && unlikely__2!(!unsafe { __already_done__80 }) != 0 {
+            unsafe {
+                __already_done__80 = true;
+            }
+            __ret_once = true;
+        }
+        __v1 = __ret_once as i64;
+        if __v1 != 0 {
+            printk_index_wrap!(
+                c"\x013Topology: leaf 0x%x:%d Unknown domain type %u\n".as_ptr()
+                    as *mut u8,
+                leaf,
+                subleaf,
+                sl.__slate_bits_0.__get_type() as i32
+            );
+        }
+        __ret_do_once as i64;
+        // It really would have been too obvious to make the domain
+        // type space sparse and leave a few reserved types between
+        // the points which might change instead of following the
+        // usual "this can be fixed in software" principle.
+        dom = (*last_dom).wrapping_add(1);
+    } else {
+        dom = unsafe {
+            *map.wrapping_offset((sl.__slate_bits_0.__get_type() as i32) as isize)
+        };
+        *last_dom = dom;
+    }
+    if dom == 0 {
+        unsafe {
+            (*(*tscan).c).topo.initial_apicid = sl.__slate_bits_0.__get_x2apic_id();
+        }
+    } else {
+        if (unsafe { (*(*tscan).c).topo.initial_apicid })
+            != sl.__slate_bits_0.__get_x2apic_id() {
+            let __ret_do_once: bool = true;
+            let mut __v3: i64;
+            let __ret_cond: bool = __ret_do_once;
+            let mut __ret_once: bool = false;
+            if unlikely__2!(__ret_cond) != 0
+                && unlikely__2!(!unsafe { __already_done__97 }) != 0 {
+                unsafe {
+                    __already_done__97 = true;
+                }
+                __ret_once = true;
+            }
+            __v3 = __ret_once as i64;
+            if __v3 != 0 {
+                unsafe {
+                    printk_index_wrap!(
+                        c"\x014[Firmware Bug]: CPUID leaf 0x%x subleaf %d APIC ID mismatch %x != %x\n"
+                            .as_ptr() as *mut u8,
+                        leaf,
+                        subleaf,
+                        (*(*tscan).c).topo.initial_apicid,
+                        sl.__slate_bits_0.__get_x2apic_id()
+                    );
+                }
+            }
+            __ret_do_once as i64;
+        }
+    }
+    unsafe {
+        topology_set_dom(
+            tscan,
+            dom,
+            sl.__slate_bits_0.__get_x2apic_shift(),
+            sl.__slate_bits_0.__get_num_processors(),
+        )
+    };
+    true
 }
 
 #[unsafe(link_section = ".data..once")]
@@ -3101,44 +3515,78 @@ static mut __already_done__80: bool = unsafe { core::mem::zeroed() };
 static mut __already_done__97: bool = unsafe { core::mem::zeroed() };
 
 fn parse_topology_leaf(tscan: *mut topo_scan, leaf: u32) -> bool {
-let mut last_dom: u32 = 0;
-// Read all available subleafs and populate the levels
-let mut subleaf: u32 = 0;
-while topo_subleaf(tscan, leaf, subleaf, unsafe { &mut (*core::ptr::addr_of_mut!(last_dom)) }) {
-subleaf = subleaf.wrapping_add(1);
-}
-// If subleaf 0 failed to parse, give up
-if subleaf == 0 {
-return false;
-}
-// There are machines in the wild which have shift 0 in the subleaf
-// 0, but advertise 2 logical processors at that level. They are
-// truly SMT.
-if (unsafe { *((*tscan).dom_shifts.as_mut_ptr() as *mut u32).wrapping_offset(0 as isize) }) == 0 && (unsafe { *((*tscan).dom_ncpus.as_mut_ptr() as *mut u32).wrapping_offset(0 as isize) }) > 1 {
-let sft: u32 = get_count_order(unsafe { *((*tscan).dom_ncpus.as_mut_ptr() as *mut u32).wrapping_offset(0 as isize) }) as u32;
-let mut __v3: i64;
-let __ret_do_once: bool = true;
-let mut __v4: i64;
-let __ret_cond: bool = __ret_do_once;
-let mut __ret_once: bool = false;
-if unlikely__2!(__ret_cond) != 0 && unlikely__2!(!unsafe { __already_done__125 }) != 0 {
-unsafe {
-__already_done__125 = true;
-}
-__ret_once = true;
-}
-__v4 = __ret_once as i64;
-if __v4 != 0 {
-let mut __v5: i32;
-while false {
-}
-__v5 = unsafe { _printk(c"\x014[Firmware Bug]: CPUID leaf 0x%x subleaf 0 has shift level 0 but %u CPUs. Fixing it up.\n".as_ptr() as *const u8, leaf, *((*tscan).dom_ncpus.as_mut_ptr() as *mut u32).wrapping_offset(0 as isize)) };
-}
-__v3 = __ret_do_once as i64;
-topology_update_dom(tscan, 0u32, sft, unsafe { *((*tscan).dom_ncpus.as_mut_ptr() as *mut u32).wrapping_offset(0 as isize) });
-}
-set_cpu_cap!(unsafe { (*tscan).c }, 118i32);
-true
+    let mut last_dom: u32 = 0;
+    let mut subleaf: u32 = 0;
+    // Read all available subleafs and populate the levels
+    subleaf = 0;
+    last_dom = 0;
+    while topo_subleaf(tscan, leaf, subleaf, &mut last_dom) {
+        subleaf = subleaf.wrapping_add(1);
+    }
+    // If subleaf 0 failed to parse, give up
+    if subleaf == 0 {
+        return false;
+    }
+    // There are machines in the wild which have shift 0 in the subleaf
+    // 0, but advertise 2 logical processors at that level. They are
+    // truly SMT.
+    if (unsafe {
+        *(*tscan).dom_shifts
+            .as_mut_ptr()
+            .wrapping_offset((TOPO_SMT_DOMAIN as i32) as isize)
+    }) == 0
+        && (unsafe {
+            *(*tscan).dom_ncpus
+                .as_mut_ptr()
+                .wrapping_offset((TOPO_SMT_DOMAIN as i32) as isize)
+        }) > 1 {
+        let sft: u32 = get_count_order(
+            unsafe {
+                *(*tscan).dom_ncpus
+                    .as_mut_ptr()
+                    .wrapping_offset((TOPO_SMT_DOMAIN as i32) as isize)
+            },
+        ) as u32;
+        let __ret_do_once: bool = true;
+        let mut __v1: i64;
+        let __ret_cond: bool = __ret_do_once;
+        let mut __ret_once: bool = false;
+        if unlikely__2!(__ret_cond) != 0
+            && unlikely__2!(!unsafe { __already_done__125 }) != 0 {
+            unsafe {
+                __already_done__125 = true;
+            }
+            __ret_once = true;
+        }
+        __v1 = __ret_once as i64;
+        if __v1 != 0 {
+            unsafe {
+                printk_index_wrap!(
+                    c"\x014[Firmware Bug]: CPUID leaf 0x%x subleaf 0 has shift level 0 but %u CPUs. Fixing it up.\n"
+                        .as_ptr() as *mut u8,
+                    leaf,
+                    *(*tscan).dom_ncpus
+                        .as_mut_ptr()
+                        .wrapping_offset((TOPO_SMT_DOMAIN as i32) as isize)
+                );
+            }
+        }
+        __ret_do_once as i64;
+        topology_update_dom(
+            tscan,
+            TOPO_SMT_DOMAIN,
+            sft,
+            unsafe {
+                *(*tscan).dom_ncpus
+                    .as_mut_ptr()
+                    .wrapping_offset((TOPO_SMT_DOMAIN as i32) as isize)
+            },
+        );
+    }
+    unsafe {
+        set_cpu_cap!((*tscan).c, X86_FEATURE_XTOPOLOGY!());
+    }
+    true
 }
 
 #[unsafe(link_section = ".data..once")]
@@ -3146,20 +3594,20 @@ static mut __already_done__125: bool = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
 extern "C" fn cpu_parse_topology_ext(tscan: *mut topo_scan) -> bool {
-// Intel: Try leaf 0x1F first.
-let __v0: bool = (unsafe { (*(*tscan).c).cpuid_level }) >= 31 && parse_topology_leaf(tscan, 31u32);
-if __v0 {
-return true;
-}
-// AMD: Try leaf 0x80000026 first.
-let __v1: bool = (unsafe { (*(*tscan).c).extended_cpuid_level }) >= 2147483686 && parse_topology_leaf(tscan, 2147483686u32);
-if __v1 {
-return true;
-}
-// Intel/AMD: Fall back to leaf 0xB if available
-(unsafe { (*(*tscan).c).cpuid_level }) >= 11 && parse_topology_leaf(tscan, 11u32)
+    // Intel: Try leaf 0x1F first.
+    if (unsafe { (*(*tscan).c).cpuid_level }) >= 0x1f
+        && parse_topology_leaf(tscan, 0x1fu32) {
+        return true;
+    }
+    // AMD: Try leaf 0x80000026 first.
+    if (unsafe { (*(*tscan).c).extended_cpuid_level }) >= 0x80000026
+        && parse_topology_leaf(tscan, 0x80000026u32) {
+        return true;
+    }
+    // Intel/AMD: Fall back to leaf 0xB if available
+    (unsafe { (*(*tscan).c).cpuid_level }) >= 0x0b && parse_topology_leaf(tscan, 0x0bu32)
 }
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";

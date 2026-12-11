@@ -180,16 +180,6 @@
 //! Always evaluates to 1 so you may use it easily in comparisons.
 //! const_*() definitions provide good compile-time optimizations when
 //! the passed arguments can be resolved at compile time.
-//! Many architecture-specific non-atomic bitops contain inline asm code and due
-//! to that the compiler can't optimize them to compile-time expressions or
-//! constants. In contrary, generic_*() helpers are defined in pure C and
-//! compilers optimize them just well.
-//! Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
-//! equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
-//! the arguments can be resolved at compile time. That expression itself is a
-//! constant and doesn't bring any functional changes to the rest of cases.
-//! The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
-//! passing a bitmap from .bss or .data (-> `!!addr` is always true).
 //! We do the locked ops that don't return the old value as
 //! a mask operation on a byte.
 //! Compile time versions of __arch_hweightN()
@@ -343,7 +333,6 @@
 //! avoid special case handling of PGD allocations.
 //! virt_to_page(kaddr) returns a valid pointer if and only if
 //! virt_addr_valid(kaddr) returns true.
-//! Sign Flag
 //! CR3's layout varies depending on several things.
 //!
 //! If CR4.PCIDE is set (64-bit only), then CR3[11:0] is the address space ID.
@@ -647,7 +636,6 @@
 //! JUMP_LABEL_NOP_SIZE/RELATIVEJUMP_SIZE, which are 5.
 //! Raise it if needed.
 //! Legacy last prefixes
-//! kprobe_status settings
 //! Generate SD flag indexes
 //! The PERF_METRICS MSR is modeled as several magic fixed-mode PMCs, one for
 //! each TopDown metric event.
@@ -720,9 +708,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1286,28 +1271,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_err - Print an error-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -1370,17 +1333,12 @@
 // Argument list too long
 // Exec format error
 // Try again
-// Out of memory
 // Permission denied
 // Bad address
 // Device or resource busy
 // No such device
-// Invalid argument
 // Text file busy
-// No space left on device
 // Math result not representable
-// Illegal byte sequence
-// Operation not supported on transport endpoint
 // Memory page has hardware error
 // Operation is not supported
 // Concatenate two parameters, but allow them to be expanded beforehand.
@@ -1740,7 +1698,6 @@
 //  local_bh_enable();
 //
 // Work as expected.
-// Overflow Flag
 // Needs two entries
 // Number of entries in the GDT table:
 // Bit size and mask of CPU number stored in the per CPU data (and TSC_AUX)
@@ -6478,107 +6435,209 @@
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__25 {
-() => {
-((core::mem::size_of::<[u8; 4]>() as u64) / (core::mem::size_of::<u8>() as u64)).wrapping_add(__must_be_array__3!() as u64)
-};
+macro_rules! ARRAY_SIZE__9 {
+    () => {
+        ((core::mem::size_of::<[u8; 4]>() as u64) / (core::mem::size_of::<u8>() as u64))
+            .wrapping_add(__must_be_array__27!() as u64)
+    };
 }
 
+const BITS_PER_LONG: i32 = 64i32;
+
 macro_rules! BIT_MASK {
-($nr:expr) => {
-UL!() << ($nr) % 64
-};
+    ($nr:expr) => {
+        UL!() << ($nr) % 64
+    };
 }
 
 macro_rules! BIT_WORD {
-($nr:expr) => {
-($nr) / 64
-};
+    ($nr:expr) => {
+        ($nr) / 64
+    };
 }
 
 macro_rules! BUGFLAG_TAINT {
-($taint:expr) => {
-($taint) << 8i32
-};
+    ($taint:expr) => {
+        ($taint) << 8i32
+    };
 }
+
+const CALL_INSN_OPCODE: i32 = 0xe8i32;
+
+const EILSEQ: i32 = 84i32;
+
+const EINVAL: i32 = 22i32;
+
+const ENOMEM: i32 = 12i32;
+
+const ENOSPC: i32 = 28i32;
+
+const EOPNOTSUPP: i32 = 95i32;
+
+const INAT_PFX_ADDRSZ: i32 = 11i32;
+
+macro_rules! INAT_PFX_MASK {
+    () => {
+        (1i32 << 5i32).wrapping_sub(1) << 0i32
+    };
+}
+
+const INT3_INSN_OPCODE: i32 = 0xcci32;
+
+const INT3_INSN_SIZE: i32 = 1i32;
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const JMP32_INSN_OPCODE: i32 = 0xe9i32;
+
+const JMP32_INSN_SIZE: i32 = 5i32;
+
+const KPROBE_HIT_ACTIVE: i32 = 0x00000001i32;
+
+const KPROBE_HIT_SSDONE: i32 = 0x00000008i32;
+
+const KPROBE_HIT_SS: i32 = 0x00000002i32;
+
+const KPROBE_REENTER: i32 = 0x00000004i32;
+
+const MAX_INSN_SIZE: i32 = 15i32;
+
+const MOV_SREG_OPCODE: i32 = 0x8ei32;
+
+const POP_SS_OPCODE: i32 = 0x1fi32;
+
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
+}
+
+macro_rules! X86_EFLAGS_IF {
+    () => {
+        _BITUL!(9i32)
+    };
+}
+
+const X86_EFLAGS_OF_BIT: i32 = 11i32;
+
+macro_rules! X86_EFLAGS_OF {
+    () => {
+        _BITUL!(11i32)
+    };
+}
+
+const X86_EFLAGS_SF_BIT: i32 = 7i32;
+
+macro_rules! X86_EFLAGS_SF {
+    () => {
+        _BITUL!(7i32)
+    };
+}
+
+macro_rules! X86_EFLAGS_ZF {
+    () => {
+        _BITUL!(6i32)
+    };
 }
 
 macro_rules! X86_MODRM_MOD__2 {
-($modrm:expr) => {
-((($modrm) as i32) & 192) >> 6i32
-};
+    ($modrm:expr) => {
+        ((($modrm) as i32) & 0xc0) >> 6i32
+    };
 }
 
 macro_rules! X86_MODRM_REG {
-($modrm:expr) => {
-((($modrm) as i32) & 56) >> 3i32
-};
+    ($modrm:expr) => {
+        ((($modrm) as i32) & 0x38) >> 3i32
+    };
 }
 
 macro_rules! X86_MODRM_RM__2 {
-($modrm:expr) => {
-(($modrm) as i32) & 7
-};
+    ($modrm:expr) => {
+        (($modrm) as i32) & 0x07
+    };
 }
 
 /// REX or REX2 B3
 macro_rules! X86_REX_B {
-($rex:expr) => {
-($rex) & 1
-};
+    ($rex:expr) => {
+        ($rex) & 1
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
+const _BITOPS_LONG_SHIFT: i32 = 6i32;
+
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -6588,41 +6647,25 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__3 {
-() => {
-core::mem::size_of::<__SlateRecord_core_c_156>() as i32
-};
+macro_rules! __must_be_array__27 {
+    () => {
+        core::mem::size_of::<__SlateRecord_core_c_156>() as i32
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
-/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
-/// @ptr and is invoked once before a percpu area is accessed by all
-/// accessors and operations.  This is performed in the generic part of
-/// percpu and arch overrides don't need to worry about it; however, if an
-/// arch wants to implement an arch-specific percpu accessor or operation,
-/// it may use __verify_pcpu_ptr() to verify the parameters.
-///
-/// + 0 is required in order to convert the pointer type from a
-/// potential array type to a pointer to a single item of the array.
-macro_rules! __verify_pcpu_ptr__26 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<kprobe_ctlblk>() as *const ();
-if true {
-break;
-}
-}
-};
+macro_rules! __printk_index_emit {
+    () => {};
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -6635,61 +6678,168 @@ break;
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr__15 {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut kprobe>() as *const ();
-if true {
-break;
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut kprobe>() as *const ();
+        __vpp_verify;
+    };
 }
+
+/// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
+/// @ptr and is invoked once before a percpu area is accessed by all
+/// accessors and operations.  This is performed in the generic part of
+/// percpu and arch overrides don't need to worry about it; however, if an
+/// arch wants to implement an arch-specific percpu accessor or operation,
+/// it may use __verify_pcpu_ptr() to verify the parameters.
+///
+/// + 0 is required in order to convert the pointer type from a
+/// potential array type to a pointer to a single item of the array.
+macro_rules! __verify_pcpu_ptr__31 {
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<kprobe_ctlblk>()
+            as *const ();
+        __vpp_verify;
+    };
 }
-};
+
+/// Many architecture-specific non-atomic bitops contain inline asm code and due
+/// to that the compiler can't optimize them to compile-time expressions or
+/// constants. In contrary, generic_*() helpers are defined in pure C and
+/// compilers optimize them just well.
+/// Therefore, to make `unsigned long foo = 0; __set_bit(BAR, &foo)` effectively
+/// equal to `unsigned long foo = BIT(BAR)`, pick the generic C alternative when
+/// the arguments can be resolved at compile time. That expression itself is a
+/// constant and doesn't bring any functional changes to the rest of cases.
+/// The casts to `uintptr_t` are needed to mitigate `-Waddress` warnings when
+/// passing a bitmap from .bss or .data (-> `!!addr` is always true).
+macro_rules! bitop__9 {
+    ($nr:expr, $addr:expr) => {
+        {
+            let __v: i32 = if (unsafe {
+                __slate_intrinsic_70b71f185ebb8c4a($nr)
+                    && __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0)
+            }) && (($addr) as u64) != 0
+                && unsafe {
+                    __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64))
+                } {
+                const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            } else {
+                _test_bit(($nr) as u64, ($addr) as *const u64) as i32
+            };
+            __v
+        }
+    };
 }
 
 macro_rules! insn_decode_kernel {
-($_insn:expr, $_ptr:expr) => {
-unsafe { insn_decode($_insn, ($_ptr) as *const (), 15i32, 2u32) }
-};
+    ($_insn:expr, $_ptr:expr) => {
+        unsafe { insn_decode($_insn, ($_ptr) as *const (), 15i32, INSN_MODE_KERN) }
+    };
 }
 
 macro_rules! kcsan_check_atomic_read {
-($ptr:expr, $size:expr) => {
-kcsan_check_access($ptr, $size, 4i32);
-};
+    ($ptr:expr, $size:expr) => {
+        kcsan_check_access($ptr, $size, 1i32 << 2i32);
+    };
 }
 
-macro_rules! offsetof__13 {
-() => {
-160u64
-};
+macro_rules! offsetof__12 {
+    () => {
+        160u64
+    };
 }
 
-macro_rules! test_bit__5 {
-($nr:expr, $addr:expr) => {
-{
-let __v: i32 = if (unsafe { __slate_intrinsic_70b71f185ebb8c4a($nr) }) && unsafe { __slate_intrinsic_1cfe0293d0a2af8d((($addr) as u64) != 0) } && (($addr) as u64) != 0 && unsafe { __slate_intrinsic_f217c4720f04f6db(*(($addr) as *const u64)) } {
-const_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-} else {
-_test_bit(($nr) as u64, ($addr) as *const u64) as i32
-};
-__v
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk__2 {
+    ($fmt:expr, $__VA_ARGS____0:expr) => {
+        printk_index_wrap!($fmt, $__VA_ARGS____0);
+    };
 }
-};
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
+}
+
+macro_rules! printk_index_wrap {
+    ($_fmt:expr $(, $__VA_ARGS__:expr)*) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8, $($__VA_ARGS__,)*) };
+    };
+}
+
+macro_rules! test_bit__4 {
+    ($nr:expr, $addr:expr) => {
+        bitop__9!($nr, $addr)
+    };
 }
 
 macro_rules! unlikely {
-($x:expr) => {
-(($x) != 0) as i64
-};
+    ($x:expr) => {
+        !(!(($x) != 0)) as i64
+    };
 }
 
 macro_rules! unlikely__2 {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
 unsafe extern "C" {
-    static mut x86_nops: [*const u8; 0];
+    static x86_nops: [*const u8; 0];
     static mut this_cpu_off: u64;
     static mut __entry_text_start: [u8; 0];
     static mut __entry_text_end: [u8; 0];
@@ -6713,7 +6863,13 @@ unsafe extern "C" {
     fn __free_insn_slot(arg0: *mut kprobe_insn_cache, arg1: *mut u8, arg2: i32);
     fn get_kprobe(arg0: *mut ()) -> *mut kprobe;
     fn dump_kprobe(arg0: *mut kprobe);
-    fn perf_event_text_poke(arg0: *const (), arg1: *const (), arg2: u64, arg3: *const (), arg4: u64);
+    fn perf_event_text_poke(
+        arg0: *const (),
+        arg1: *const (),
+        arg2: u64,
+        arg3: *const (),
+        arg4: u64,
+    );
     fn search_exception_tables(arg0: u64) -> *const exception_table_entry;
     fn setup_detour_execution(arg0: *mut kprobe, arg1: *mut pt_regs, arg2: i32) -> i32;
     fn __recover_optprobed_insn(arg0: *mut u8, arg1: u64) -> u64;
@@ -6733,17 +6889,15 @@ unsafe extern "llvm-intrinsic" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6752,7 +6906,6 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_node {
@@ -6760,13 +6913,11 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 fn kasan_check_read(p: *const (), size: u32) -> bool {
-true
+    true
 }
 
-fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
-}
+fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {}
 
 // kcsan_check_read - check regular read access for races
 //
@@ -6891,35 +7042,31 @@ fn kcsan_check_access(ptr: *const (), size: u64, r#type: i32) {
 // @mask: only check for modifications to bits set in @mask
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -6940,13 +7087,11 @@ struct __SlateRecord_instrumented_h_66 {
     x: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct raw_spinlock {
     raw_lock: qspinlock,
 }
-
 
 // alpha modules require percpu variables to be defined as
 // weak to force the compiler to generate GOT based external
@@ -6984,8 +7129,7 @@ struct raw_spinlock {
 // Add an offset to a pointer.  Use RELOC_HIDE() to prevent the compiler
 // from making incorrect assumptions about the pointer value.
 #[inline(always)]
-fn __this_cpu_preempt_check(op: *const u8) {
-}
+fn __this_cpu_preempt_check(op: *const u8) {}
 
 // Operations for contexts where we do not want to do any checks for
 // preemptions.  Unless strictly necessary, always use [__]this_cpu_*()
@@ -7008,7 +7152,6 @@ union __SlateRecord_ptrace_h_144 {
     fred_cs: fred_cs,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_ptrace_h_156 {
@@ -7017,47 +7160,49 @@ union __SlateRecord_ptrace_h_156 {
     fred_ss: fred_ss,
 }
 
-
 #[inline(always)]
 fn instrument_atomic_check_alignment(v: *const (), size: u64) {
-if IS_ENABLED!() != 0 {
-let mut mask: u32 = size.wrapping_sub(1) as u32;
-if IS_ENABLED!() != 0 {
-mask = ((mask as u64) & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64).wrapping_sub(1)) as u32;
-}
-let mut __v2: i64;
-let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | (2i32 | BUGFLAG_TAINT!(9i32));
-unsafe {
-core::arch::asm!("38: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 38b - ., 3; .popsection\n# {0}", const 38 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_instrument_atomic_check_alignment_3, sym __slate_asm_string_instrument_atomic_check_alignment_4, const 67 as i32, const 2307 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("39: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 39b - ., 4; .popsection\n# {0}", const 39 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v2 = (__ret_warn_on != 0) as i64;
-}
+    if IS_ENABLED!() != 0 {
+        let mut mask: u32 = size.wrapping_sub(1) as u32;
+        if IS_ENABLED!() != 0 {
+            mask = ((mask as u64)
+                & (core::mem::size_of::<__SlateRecord_instrumented_h_66>() as u64)
+                    .wrapping_sub(1)) as u32;
+        }
+        let __ret_warn_on: i32 = ((v as u64) & (mask as u64) != 0) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | (1i32 << 1i32 | BUGFLAG_TAINT!(9i32));
+            unsafe {
+                core::arch::asm!(
+                    "38: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 38b - ., 3; .popsection\n# {0}",
+                    const 38i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_instrument_atomic_check_alignment_0,
+                    sym __slate_asm_string_instrument_atomic_check_alignment_1,
+                    const 67i32,
+                    const 2307i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "39: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 39b - ., 4; .popsection\n# {0}",
+                    const 39i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+    }
 }
 
 #[inline(always)]
 fn instrument_atomic_read(v: *const (), size: u64) {
-kasan_check_read(v, size as u32);
-kcsan_check_atomic_read!(v, size);
-instrument_atomic_check_alignment(v, size);
+    kasan_check_read(v, size as u32);
+    kcsan_check_atomic_read!(v, size);
+    instrument_atomic_check_alignment(v, size);
 }
 
 // instrument_get_user() - add instrumentation to get_user()-like macros
@@ -7068,21 +7213,24 @@ instrument_atomic_check_alignment(v, size);
 // the userspace.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[inline(always)]
 fn const_test_bit(nr: u64, addr: *const u64) -> bool {
-let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
-let mask: u64 = BIT_MASK!(nr);
-let val: u64 = unsafe { *p };
-val & mask != 0
+    let p: *const u64 = (addr as *const u64).wrapping_offset(BIT_WORD!(nr) as isize);
+    let mask: u64 = BIT_MASK!(nr);
+    let val: u64 = unsafe { *p };
+    val & mask != 0
 }
 
 #[inline(always)]
 fn constant_test_bit(nr: i64, addr: *const u64) -> bool {
-1u64 << (nr & 63i64) & unsafe { core::ptr::read_volatile(addr.wrapping_offset((nr >> 6i32) as isize)) } != 0
+    1u64 << (nr & (BITS_PER_LONG.wrapping_sub(1) as i64))
+        & unsafe {
+            core::ptr::read_volatile(
+                addr.wrapping_offset((nr >> _BITOPS_LONG_SHIFT) as isize),
+            )
+        } != 0
 }
 
 #[repr(C)]
@@ -7092,16 +7240,23 @@ union __SlateRecord_insn_h_17 {
     bytes: [u8; 4],
 }
 
-
 #[inline(always)]
-fn variable_test_bit(mut nr: i64, mut addr: *const u64) -> bool {
-let mut oldbit: bool = false;
-unsafe {
-let __t0: u8;
-core::arch::asm!(" btq  {2:r},({1:r})\nsetc {0}", lateout(reg_byte) __t0, in(reg) addr as *mut u64, in(reg) nr as u64, options(nostack, att_syntax));
-oldbit = (__t0 as u8) != 0;
-}
-oldbit
+fn variable_test_bit(nr: i64, addr: *const u64) -> bool {
+    let mut oldbit: bool = false;
+    {
+        let __t0: u8;
+        unsafe {
+            core::arch::asm!(
+                " btq  {2:r},({1:r})\nsetc {0}",
+                lateout(reg_byte) __t0,
+                in(reg) addr as *mut u64,
+                in(reg) nr,
+                options(nostack, att_syntax),
+            );
+        }
+        oldbit = __t0 != 0;
+    }
+    oldbit
 }
 
 #[repr(C)]
@@ -7111,7 +7266,6 @@ union __SlateRecord_insn_h_74 {
     xop_prefix: insn_field,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_insn_h_86 {
@@ -7120,7 +7274,6 @@ union __SlateRecord_insn_h_86 {
     immediate1: insn_field,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_insn_h_91 {
@@ -7128,15 +7281,13 @@ union __SlateRecord_insn_h_91 {
     immediate2: insn_field,
 }
 
-
 #[inline(always)]
 fn arch_test_bit(nr: u64, addr: *const u64) -> bool {
-let __v0: i32 = if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
-constant_test_bit(nr as i64, addr) as i32
-} else {
-variable_test_bit(nr as i64, addr) as i32
-};
-__v0 != 0
+    (if unsafe { __slate_intrinsic_f217c4720f04f6db(nr) } {
+        constant_test_bit(nr as i64, addr) as i32
+    } else {
+        variable_test_bit(nr as i64, addr) as i32
+    }) != 0
 }
 
 // __ffs - find first set bit in word
@@ -7149,8 +7300,11 @@ __v0 != 0
 // Undefined if no zero exists, so code should check against ~0UL first.
 #[inline(always)]
 fn _test_bit(nr: u64, addr: *const u64) -> bool {
-instrument_atomic_read(addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (), core::mem::size_of::<i64>() as u64);
-arch_test_bit(nr, addr)
+    instrument_atomic_read(
+        addr.wrapping_offset(BIT_WORD!(nr) as isize) as *const (),
+        core::mem::size_of::<i64>() as u64,
+    );
+    arch_test_bit(nr, addr)
 }
 
 #[repr(C)]
@@ -7162,13 +7316,11 @@ union __SlateRecord_kprobes_h_66 {
     indirect: __SlateRecord_kprobes_h_75,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_kprobes_h_68 {
     r#type: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7177,13 +7329,11 @@ struct __SlateRecord_kprobes_h_71 {
     asize: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_kprobes_h_75 {
     reg: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7191,13 +7341,11 @@ struct fred_cs {
     __slate_bits_0: __slate_bits::__SlateBits45U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fred_ss {
     __slate_bits_0: __slate_bits::__SlateBits46U0,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7225,17 +7373,14 @@ struct pt_regs {
     __slate_anon_20: __SlateRecord_ptrace_h_156,
 }
 
-
 #[inline(always)]
 fn user_mode(regs: *mut pt_regs) -> i32 {
-(((unsafe { (*regs).__slate_anon_17.cs }) as i32) & 3 != 0) as i32
+    ((unsafe { (*regs).__slate_anon_17.cs as i32 }) & 3 != 0) as i32
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_core_c_107 {
-}
-
+struct __SlateRecord_core_c_107 {}
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -7244,12 +7389,11 @@ struct __arch_relative_insn {
     raddr: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_core_c_156 {
-}
+struct __SlateRecord_core_c_156 {}
 
+const INSN_MODE_KERN: u32 = 2;
 
 type __SlateImage__kbl_addr_synthesize_reljump = u64;
 
@@ -7286,8 +7430,7 @@ type __SlateImage__kbl_addr_kprobe_fault_handler = u64;
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u64, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -7342,28 +7485,26 @@ mod __slate_bits {
 }
 
 fn regs_get_register(regs: *mut pt_regs, offset: u32) -> u64 {
-if unlikely__2!((offset as u64) > offsetof__13!()) != 0 {
-return 0;
-}
-unsafe { *((regs as u64).wrapping_add(offset as u64) as *mut u64) }
+    if unlikely__2!((offset as u64) > offsetof__12!()) != 0 {
+        return 0;
+    }
+    unsafe { *((regs as u64).wrapping_add(offset as u64) as *mut u64) }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7373,88 +7514,92 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 fn ftrace_location(ip: u64) -> u64 {
-0
+    0
 }
 
 #[inline(always)]
 fn int3_emulate_jmp(regs: *mut pt_regs, ip: u64) {
-unsafe {
-(*regs).ip = ip;
-}
+    unsafe {
+        (*regs).ip = ip;
+    }
 }
 
 #[inline(always)]
 fn int3_emulate_push(regs: *mut pt_regs, val: u64) {
-// The INT3 handler in entry_64.S adds a gap between the
-// stack where the break point happened, and the saving of
-// pt_regs. We can extend the original stack because of
-// this gap. See the idtentry macro's X86_TRAP_BP logic.
-//
-// Similarly, entry_32.S will have a gap on the stack for
-// (any) hardware exception and pt_regs; see the
-// FIXUP_FRAME macro.
-let __v1: u64 = unsafe { (*regs).sp };
-unsafe {
-(*regs).sp = __v1.wrapping_sub(core::mem::size_of::<u64>() as u64);
-}
-unsafe {
-*((*regs).sp as *mut u64) = val;
-}
+    // The INT3 handler in entry_64.S adds a gap between the
+    // stack where the break point happened, and the saving of
+    // pt_regs. We can extend the original stack because of
+    // this gap. See the idtentry macro's X86_TRAP_BP logic.
+    //
+    // Similarly, entry_32.S will have a gap on the stack for
+    // (any) hardware exception and pt_regs; see the
+    // FIXUP_FRAME macro.
+    unsafe {
+        (*regs).sp = (*regs).sp.wrapping_sub(core::mem::size_of::<u64>() as u64);
+        *((*regs).sp as *mut u64) = val;
+    }
 }
 
 #[inline(always)]
 fn int3_emulate_pop(regs: *mut pt_regs) -> u64 {
-let val: u64 = unsafe { *((*regs).sp as *mut u64) };
-let __v1: u64 = unsafe { (*regs).sp };
-unsafe {
-(*regs).sp = __v1.wrapping_add(core::mem::size_of::<u64>() as u64);
-}
-val
+    let val: u64 = unsafe { *((*regs).sp as *mut u64) };
+    unsafe {
+        (*regs).sp = (*regs).sp.wrapping_add(core::mem::size_of::<u64>() as u64);
+    }
+    val
 }
 
 #[inline(always)]
 fn int3_emulate_call(regs: *mut pt_regs, ip: u64, func: u64) {
-int3_emulate_push(regs, ip);
-int3_emulate_jmp(regs, func);
+    int3_emulate_push(regs, ip);
+    int3_emulate_jmp(regs, func);
 }
 
 #[inline(always)]
 fn int3_emulate_ret(regs: *mut pt_regs) {
-let ip: u64 = int3_emulate_pop(regs);
-int3_emulate_jmp(regs, ip);
+    let ip: u64 = int3_emulate_pop(regs);
+    int3_emulate_jmp(regs, ip);
 }
 
 #[inline(always)]
 fn __emulate_cc(flags: u64, cc: u8) -> bool {
-let invert: bool = (cc as i32) & 1 != 0;
-let mut r#match: bool = false;
-if (cc as i32) < 12 {
-r#match = flags & unsafe { cc_mask.0[((cc as i32) >> 1i32) as usize] } != 0;
-} else {
-r#match = (flags & _BITUL!(7i32)) >> 7i32 ^ (flags & _BITUL!(11i32)) >> 11i32 != 0;
-if (cc as i32) >= 14 {
-r#match = r#match || flags & _BITUL!(6i32) != 0;
-}
-}
-r#match && !invert || !r#match && invert
+    let invert: bool = (cc as i32) & 1 != 0;
+    let mut r#match: bool = false;
+    if (cc as i32) < 0xc {
+        r#match = flags & cc_mask.0[((cc as i32) >> 1i32) as usize] != 0;
+    } else {
+        r#match = (flags & X86_EFLAGS_SF!()) >> X86_EFLAGS_SF_BIT
+            ^ (flags & X86_EFLAGS_OF!()) >> X86_EFLAGS_OF_BIT != 0;
+        if (cc as i32) >= 0xe {
+            r#match = r#match || flags & X86_EFLAGS_ZF!() != 0;
+        }
+    }
+    r#match && !invert || !r#match && invert
 }
 
-static cc_mask: __SlateAlign16<[u64; 6]> = __SlateAlign16([2048u64, 1u64, 64u64, 65u64, 128u64, 4u64]);
+static cc_mask: __SlateAlign16<[u64; 6]> = __SlateAlign16(
+    [
+        1u64 << 11i32,
+        1u64 << 0i32,
+        1u64 << 6i32,
+        1u64 << 0i32 | 1u64 << 6i32,
+        1u64 << 7i32,
+        1u64 << 2i32,
+    ],
+);
 
 #[inline(always)]
 fn int3_emulate_jcc(regs: *mut pt_regs, cc: u8, mut ip: u64, disp: u64) {
-if __emulate_cc(unsafe { (*regs).flags }, cc) {
-ip = ip.wrapping_add(disp);
-}
-int3_emulate_jmp(regs, ip);
+    if __emulate_cc(unsafe { (*regs).flags }, cc) {
+        ip = ip.wrapping_add(disp);
+    }
+    int3_emulate_jmp(regs, ip);
 }
 
 // 0x66
 //
 // LPFX1
-// 0x67
 // x86-64 REX prefix
 // 0x4X
 // AVX VEX prefixes
@@ -7469,7 +7614,7 @@ int3_emulate_jmp(regs, ip);
 // Group opcodes (1-16)
 // Immediates
 fn inat_is_address_size_prefix(attr: u32) -> i32 {
-(attr & 31u32 == 11) as i32
+    (attr & (INAT_PFX_MASK!() as u32) == (INAT_PFX_ADDRSZ as u32)) as i32
 }
 
 #[repr(C)]
@@ -7479,7 +7624,6 @@ struct insn_field {
     got: u8,
     nbytes: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7504,7 +7648,6 @@ struct insn {
     next_byte: *const u8,
 }
 
-
 // REX2 M0
 // VEX bit flags
 // VEX3 Byte2
@@ -7516,31 +7659,33 @@ struct insn {
 // XOP Byte2
 // XOP Byte3
 fn insn_has_emulate_prefix(insn: *mut insn) -> i32 {
-((unsafe { (*insn).emulate_prefix_size }) != 0) as i32
+    ((unsafe { (*insn).emulate_prefix_size }) != 0) as i32
 }
 
 fn insn_offset_rex_prefix(insn: *mut insn) -> i32 {
-(unsafe { (*insn).prefixes.nbytes }) as i32
+    unsafe { (*insn).prefixes.nbytes as i32 }
 }
 
 fn insn_offset_vex_prefix(insn: *mut insn) -> i32 {
-insn_offset_rex_prefix(insn).wrapping_add((unsafe { (*insn).rex_prefix.nbytes }) as i32)
+    insn_offset_rex_prefix(insn)
+        .wrapping_add(unsafe { (*insn).rex_prefix.nbytes as i32 })
 }
 
 fn insn_offset_opcode(insn: *mut insn) -> i32 {
-insn_offset_vex_prefix(insn).wrapping_add((unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes }) as i32)
+    insn_offset_vex_prefix(insn)
+        .wrapping_add(unsafe { (*insn).__slate_anon_2.vex_prefix.nbytes as i32 })
 }
 
 fn insn_offset_modrm(insn: *mut insn) -> i32 {
-insn_offset_opcode(insn).wrapping_add((unsafe { (*insn).opcode.nbytes }) as i32)
+    insn_offset_opcode(insn).wrapping_add(unsafe { (*insn).opcode.nbytes as i32 })
 }
 
 fn insn_offset_sib(insn: *mut insn) -> i32 {
-insn_offset_modrm(insn).wrapping_add((unsafe { (*insn).modrm.nbytes }) as i32)
+    insn_offset_modrm(insn).wrapping_add(unsafe { (*insn).modrm.nbytes as i32 })
 }
 
 fn insn_offset_displacement(insn: *mut insn) -> i32 {
-insn_offset_sib(insn).wrapping_add((unsafe { (*insn).sib.nbytes }) as i32)
+    insn_offset_sib(insn).wrapping_add(unsafe { (*insn).sib.nbytes as i32 })
 }
 
 // for_each_insn_prefix() -- Iterate prefixes in the instruction
@@ -7553,7 +7698,21 @@ insn_offset_sib(insn).wrapping_add((unsafe { (*insn).sib.nbytes }) as i32)
 // Since prefixes.nbytes can be bigger than 4 if some prefixes
 // are repeated, it cannot be used for looping over the prefixes.
 fn insn_masking_exception(insn: *mut insn) -> i32 {
-(((unsafe { *((*insn).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) == 31 || ((unsafe { *((*insn).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) == 142 && X86_MODRM_REG!(unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) == 2) as i32
+    ((unsafe {
+        *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+            as i32
+    }) == POP_SS_OPCODE
+        || (unsafe {
+            *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+                as i32
+        }) == MOV_SREG_OPCODE
+            && (unsafe {
+                X86_MODRM_REG!(
+                    *(*insn).modrm.__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(0 as isize)
+                )
+            }) == 2) as i32
 }
 
 #[repr(C)]
@@ -7568,7 +7727,6 @@ struct arch_specific_insn {
     tp_len: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct prev_kprobe {
@@ -7578,7 +7736,6 @@ struct prev_kprobe {
     saved_flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kprobe_ctlblk {
@@ -7587,7 +7744,6 @@ struct kprobe_ctlblk {
     kprobe_saved_flags: u64,
     prev_kprobe: prev_kprobe,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7605,7 +7761,6 @@ struct kprobe {
     flags: u32,
 }
 
-
 // Kprobe status flags
 // breakpoint has already gone
 // probe is temporarily disabled
@@ -7620,17 +7775,30 @@ struct kretprobe_blackpoint {
     addr: *mut (),
 }
 
+impl kretprobe_blackpoint {
+    const ZERO: Self = Self {
+        name: core::ptr::null(),
+        addr: core::ptr::null_mut(),
+    };
+}
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".data..percpu")]
 static mut kprobe_ctlblk: kprobe_ctlblk = unsafe { core::mem::zeroed() };
 
 #[unsafe(no_mangle)]
-static mut kretprobe_blacklist: __SlateAlign16<[kretprobe_blackpoint; 2]> = __SlateAlign16([{
-let mut __t0: kretprobe_blackpoint = unsafe { core::mem::zeroed() };
-__t0.name = (b"__switch_to\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, kretprobe_blackpoint { name: core::ptr::null::<u8>(), addr: core::ptr::null_mut::<()>() }]);
+static mut kretprobe_blacklist: __SlateAlign16<[kretprobe_blackpoint; 2]> = __SlateAlign16(
+    [
+        kretprobe_blackpoint {
+            name: c"__switch_to".as_ptr() as *const u8,
+            ..kretprobe_blackpoint::ZERO
+        },
+        kretprobe_blackpoint {
+            name: core::ptr::null::<u8>(),
+            addr: core::ptr::null_mut::<()>(),
+        },
+    ],
+);
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7644,169 +7812,188 @@ struct kprobe_insn_cache {
     nr_garbage: i32,
 }
 
-
 fn get_insn_slot() -> *mut u8 {
-unsafe { __get_insn_slot(core::ptr::addr_of_mut!(kprobe_insn_slots)) }
+    unsafe { __get_insn_slot(core::ptr::addr_of_mut!(kprobe_insn_slots)) }
 }
 
 fn free_insn_slot(slot: *mut u8, dirty: i32) {
-unsafe { __free_insn_slot(core::ptr::addr_of_mut!(kprobe_insn_slots), slot, dirty) };
+    unsafe { __free_insn_slot(core::ptr::addr_of_mut!(kprobe_insn_slots), slot, dirty) };
 }
 
 fn kprobe_running() -> *mut kprobe {
-let mut __v0: *mut kprobe;
-__this_cpu_preempt_check(c"read".as_ptr() as *const u8);
-let mut __v1: *mut kprobe;
-let mut pscr_ret__: *mut kprobe = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr__15!();
-match (const { core::mem::size_of::<*mut kprobe>() }) as u64 {
-1 => {
-let mut __v3: *mut kprobe;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_kprobe, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v3 = (pfo_val__ as u64) as *mut kprobe;
-pscr_ret__ = __v3;
-}
-2 => {
-let mut __v5: *mut kprobe;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_kprobe, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v5 = (pfo_val__ as u64) as *mut kprobe;
-pscr_ret__ = __v5;
-}
-4 => {
-let mut __v6: *mut kprobe;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_kprobe, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v6 = (pfo_val__ as u64) as *mut kprobe;
-pscr_ret__ = __v6;
-}
-8 => {
-let mut __v7: *mut kprobe;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_kprobe, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v7 = pfo_val__ as *mut kprobe;
-pscr_ret__ = __v7;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v1 = pscr_ret__;
-__v0 = __v1;
-__v0
+    let mut __v0: *mut kprobe;
+    __this_cpu_preempt_check(c"read".as_ptr() as *const u8);
+    let mut __v1: *mut kprobe;
+    let mut pscr_ret__: *mut kprobe = core::ptr::null_mut();
+    __verify_pcpu_ptr__15!();
+    match (const { core::mem::size_of::<*mut kprobe>() }) as u64 {
+        1 => {
+            let mut __v2: *mut kprobe;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_kprobe,
+                        options(pure, readonly, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut kprobe;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut kprobe;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_kprobe,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut kprobe;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut kprobe;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_kprobe,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut kprobe;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut kprobe;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_kprobe,
+                    options(pure, readonly, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut kprobe;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v0 = __v1;
+    __v0
 }
 
 fn reset_current_kprobe() {
-__this_cpu_preempt_check(c"write".as_ptr() as *const u8);
-loop {
-__verify_pcpu_ptr__15!();
-match (const { core::mem::size_of::<*mut kprobe>() }) as u64 {
-1 => {
-loop {
-let mut pto_val__: u8 = 0u8;
-if false {
-let pto_tmp__: *mut kprobe = core::ptr::null_mut::<kprobe>();
-}
-unsafe {
-core::arch::asm!("movb {1:l}, %gs:{0}(%rip)", sym current_kprobe, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let mut pto_val__: u16 = 0u16;
-if false {
-let pto_tmp__: *mut kprobe = core::ptr::null_mut::<kprobe>();
-}
-unsafe {
-core::arch::asm!("movw {1:x}, %gs:{0}(%rip)", sym current_kprobe, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let mut pto_val__: u32 = 0u32;
-if false {
-let pto_tmp__: *mut kprobe = core::ptr::null_mut::<kprobe>();
-}
-unsafe {
-core::arch::asm!("movl {1:e}, %gs:{0}(%rip)", sym current_kprobe, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let mut pto_val__: u64 = 0;
-if false {
-let pto_tmp__: *mut kprobe = core::ptr::null_mut::<kprobe>();
-}
-unsafe {
-core::arch::asm!("movq {1:r}, %gs:{0}(%rip)", sym current_kprobe, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
+    __this_cpu_preempt_check(c"write".as_ptr() as *const u8);
+    __verify_pcpu_ptr__15!();
+    match (const { core::mem::size_of::<*mut kprobe>() }) as u64 {
+        1 => {
+            let pto_val__: u8 = ((0usize as u64) & 0xffu64) as u8;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = core::ptr::null_mut::<kprobe>();
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movb {1:l}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) (pto_val__ as u8) as u32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            let pto_val__: u16 = ((0usize as u64) & 0xffffu64) as u16;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = core::ptr::null_mut::<kprobe>();
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movw {1:x}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            let pto_val__: u32 = ((0usize as u64) & 0xffffffffu64) as u32;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = core::ptr::null_mut::<kprobe>();
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movl {1:e}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            let pto_val__: u64 = 0;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = core::ptr::null_mut::<kprobe>();
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movq {1:r}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
 }
 
 fn get_kprobe_ctlblk() -> *mut kprobe_ctlblk {
-let mut __v0: *mut kprobe_ctlblk;
-__verify_pcpu_ptr__26!();
-let mut __v2: *mut kprobe_ctlblk;
-let mut tcp_ptr__: u64 = 0;
-let mut __v3: u64;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t0: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t0, sym this_cpu_off, options(pure, readonly, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-__v3 = pfo_val__;
-tcp_ptr__ = __v3;
-let __v5: u64 = tcp_ptr__.wrapping_add((unsafe { core::ptr::addr_of_mut!(kprobe_ctlblk) }) as u64);
-tcp_ptr__ = __v5;
-__v2 = tcp_ptr__ as *mut kprobe_ctlblk;
-__v0 = __v2;
-__v0
+    let mut __v0: *mut kprobe_ctlblk;
+    __verify_pcpu_ptr__31!();
+    let mut __v1: *mut kprobe_ctlblk;
+    let mut __v2: u64;
+    let mut pfo_val__: u64 = 0;
+    unsafe {
+        core::arch::asm!(
+            "movq %gs:{1}(%rip), {0:r}",
+            lateout(reg) pfo_val__,
+            sym this_cpu_off,
+            options(pure, readonly, nostack, att_syntax),
+        );
+    }
+    __v2 = (pfo_val__ as u64) as u64;
+    let mut tcp_ptr__: u64 = __v2;
+    tcp_ptr__ = tcp_ptr__.wrapping_add(core::ptr::addr_of_mut!(kprobe_ctlblk) as u64);
+    __v1 = tcp_ptr__ as *mut kprobe_ctlblk;
+    __v0 = __v1;
+    __v0
 }
 
 fn is_cfi_trap(addr: u64) -> bool {
-false
+    false
 }
 
 #[unsafe(no_mangle)]
@@ -7836,169 +8023,343 @@ static mut current_kprobe: *mut kprobe = core::ptr::null_mut::<kprobe>();
 /// e0
 /// f0
 ///      0  1  2  3  4  5  6  7  8  9  a  b  c  d  e  f
-static mut twobyte_is_boostable: __SlateAlign16<[u32; 8]> = __SlateAlign16([2147484492u32, 131087u32, 65535u32, 3237007359u32, 4294901760u32, 4177509179u32, 3140419331u32, 1999551270u32]);
+static mut twobyte_is_boostable: __SlateAlign16<[u32; 8]> = __SlateAlign16(
+    [
+        ((0u64 << 0x0i32 | 0u64 << 0x1i32 | 1u64 << 0x2i32 | 1u64 << 0x3i32
+            | 0u64 << 0x4i32 | 0u64 << 0x5i32 | 1u64 << 0x6i32 | 0u64 << 0x7i32
+            | 1u64 << 0x8i32 | 1u64 << 0x9i32 | 0u64 << 0xai32 | 0u64 << 0xbi32
+            | 0u64 << 0xci32 | 0u64 << 0xdi32 | 0u64 << 0xei32 | 0u64 << 0xfi32)
+            << 0x00i32 % 32i32
+            | (0u64 << 0x0i32 | 0u64 << 0x1i32 | 0u64 << 0x2i32 | 0u64 << 0x3i32
+                | 0u64 << 0x4i32 | 0u64 << 0x5i32 | 0u64 << 0x6i32 | 0u64 << 0x7i32
+                | 0u64 << 0x8i32 | 0u64 << 0x9i32 | 0u64 << 0xai32 | 0u64 << 0xbi32
+                | 0u64 << 0xci32 | 0u64 << 0xdi32 | 0u64 << 0xei32 | 1u64 << 0xfi32)
+                << 0x10i32 % 32i32) as u32,
+        ((1u64 << 0x0i32 | 1u64 << 0x1i32 | 1u64 << 0x2i32 | 1u64 << 0x3i32
+            | 0u64 << 0x4i32 | 0u64 << 0x5i32 | 0u64 << 0x6i32 | 0u64 << 0x7i32
+            | 0u64 << 0x8i32 | 0u64 << 0x9i32 | 0u64 << 0xai32 | 0u64 << 0xbi32
+            | 0u64 << 0xci32 | 0u64 << 0xdi32 | 0u64 << 0xei32 | 0u64 << 0xfi32)
+            << 0x20i32 % 32i32
+            | (0u64 << 0x0i32 | 1u64 << 0x1i32 | 0u64 << 0x2i32 | 0u64 << 0x3i32
+                | 0u64 << 0x4i32 | 0u64 << 0x5i32 | 0u64 << 0x6i32 | 0u64 << 0x7i32
+                | 0u64 << 0x8i32 | 0u64 << 0x9i32 | 0u64 << 0xai32 | 0u64 << 0xbi32
+                | 0u64 << 0xci32 | 0u64 << 0xdi32 | 0u64 << 0xei32 | 0u64 << 0xfi32)
+                << 0x30i32 % 32i32) as u32,
+        ((1u64 << 0x0i32 | 1u64 << 0x1i32 | 1u64 << 0x2i32 | 1u64 << 0x3i32
+            | 1u64 << 0x4i32 | 1u64 << 0x5i32 | 1u64 << 0x6i32 | 1u64 << 0x7i32
+            | 1u64 << 0x8i32 | 1u64 << 0x9i32 | 1u64 << 0xai32 | 1u64 << 0xbi32
+            | 1u64 << 0xci32 | 1u64 << 0xdi32 | 1u64 << 0xei32 | 1u64 << 0xfi32)
+            << 0x40i32 % 32i32
+            | (0u64 << 0x0i32 | 0u64 << 0x1i32 | 0u64 << 0x2i32 | 0u64 << 0x3i32
+                | 0u64 << 0x4i32 | 0u64 << 0x5i32 | 0u64 << 0x6i32 | 0u64 << 0x7i32
+                | 0u64 << 0x8i32 | 0u64 << 0x9i32 | 0u64 << 0xai32 | 0u64 << 0xbi32
+                | 0u64 << 0xci32 | 0u64 << 0xdi32 | 0u64 << 0xei32 | 0u64 << 0xfi32)
+                << 0x50i32 % 32i32) as u32,
+        ((1u64 << 0x0i32 | 1u64 << 0x1i32 | 1u64 << 0x2i32 | 1u64 << 0x3i32
+            | 1u64 << 0x4i32 | 1u64 << 0x5i32 | 1u64 << 0x6i32 | 1u64 << 0x7i32
+            | 1u64 << 0x8i32 | 1u64 << 0x9i32 | 1u64 << 0xai32 | 1u64 << 0xbi32
+            | 0u64 << 0xci32 | 0u64 << 0xdi32 | 1u64 << 0xei32 | 1u64 << 0xfi32)
+            << 0x60i32 % 32i32
+            | (0u64 << 0x0i32 | 0u64 << 0x1i32 | 0u64 << 0x2i32 | 0u64 << 0x3i32
+                | 1u64 << 0x4i32 | 1u64 << 0x5i32 | 1u64 << 0x6i32 | 1u64 << 0x7i32
+                | 0u64 << 0x8i32 | 0u64 << 0x9i32 | 0u64 << 0xai32 | 0u64 << 0xbi32
+                | 0u64 << 0xci32 | 0u64 << 0xdi32 | 1u64 << 0xei32 | 1u64 << 0xfi32)
+                << 0x70i32 % 32i32) as u32,
+        ((0u64 << 0x0i32 | 0u64 << 0x1i32 | 0u64 << 0x2i32 | 0u64 << 0x3i32
+            | 0u64 << 0x4i32 | 0u64 << 0x5i32 | 0u64 << 0x6i32 | 0u64 << 0x7i32
+            | 0u64 << 0x8i32 | 0u64 << 0x9i32 | 0u64 << 0xai32 | 0u64 << 0xbi32
+            | 0u64 << 0xci32 | 0u64 << 0xdi32 | 0u64 << 0xei32 | 0u64 << 0xfi32)
+            << 0x80i32 % 32i32
+            | (1u64 << 0x0i32 | 1u64 << 0x1i32 | 1u64 << 0x2i32 | 1u64 << 0x3i32
+                | 1u64 << 0x4i32 | 1u64 << 0x5i32 | 1u64 << 0x6i32 | 1u64 << 0x7i32
+                | 1u64 << 0x8i32 | 1u64 << 0x9i32 | 1u64 << 0xai32 | 1u64 << 0xbi32
+                | 1u64 << 0xci32 | 1u64 << 0xdi32 | 1u64 << 0xei32 | 1u64 << 0xfi32)
+                << 0x90i32 % 32i32) as u32,
+        ((1u64 << 0x0i32 | 1u64 << 0x1i32 | 0u64 << 0x2i32 | 1u64 << 0x3i32
+            | 1u64 << 0x4i32 | 1u64 << 0x5i32 | 0u64 << 0x6i32 | 0u64 << 0x7i32
+            | 1u64 << 0x8i32 | 1u64 << 0x9i32 | 0u64 << 0xai32 | 1u64 << 0xbi32
+            | 1u64 << 0xci32 | 1u64 << 0xdi32 | 0u64 << 0xei32 | 1u64 << 0xfi32)
+            << 0xa0i32 % 32i32
+            | (1u64 << 0x0i32 | 1u64 << 0x1i32 | 1u64 << 0x2i32 | 1u64 << 0x3i32
+                | 1u64 << 0x4i32 | 1u64 << 0x5i32 | 1u64 << 0x6i32 | 1u64 << 0x7i32
+                | 0u64 << 0x8i32 | 0u64 << 0x9i32 | 0u64 << 0xai32 | 1u64 << 0xbi32
+                | 1u64 << 0xci32 | 1u64 << 0xdi32 | 1u64 << 0xei32 | 1u64 << 0xfi32)
+                << 0xb0i32 % 32i32) as u32,
+        ((1u64 << 0x0i32 | 1u64 << 0x1i32 | 0u64 << 0x2i32 | 0u64 << 0x3i32
+            | 0u64 << 0x4i32 | 0u64 << 0x5i32 | 0u64 << 0x6i32 | 0u64 << 0x7i32
+            | 1u64 << 0x8i32 | 1u64 << 0x9i32 | 1u64 << 0xai32 | 1u64 << 0xbi32
+            | 1u64 << 0xci32 | 1u64 << 0xdi32 | 1u64 << 0xei32 | 1u64 << 0xfi32)
+            << 0xc0i32 % 32i32
+            | (0u64 << 0x0i32 | 1u64 << 0x1i32 | 1u64 << 0x2i32 | 1u64 << 0x3i32
+                | 0u64 << 0x4i32 | 1u64 << 0x5i32 | 0u64 << 0x6i32 | 0u64 << 0x7i32
+                | 1u64 << 0x8i32 | 1u64 << 0x9i32 | 0u64 << 0xai32 | 1u64 << 0xbi32
+                | 1u64 << 0xci32 | 1u64 << 0xdi32 | 0u64 << 0xei32 | 1u64 << 0xfi32)
+                << 0xd0i32 % 32i32) as u32,
+        ((0u64 << 0x0i32 | 1u64 << 0x1i32 | 1u64 << 0x2i32 | 0u64 << 0x3i32
+            | 0u64 << 0x4i32 | 1u64 << 0x5i32 | 0u64 << 0x6i32 | 0u64 << 0x7i32
+            | 1u64 << 0x8i32 | 1u64 << 0x9i32 | 0u64 << 0xai32 | 1u64 << 0xbi32
+            | 1u64 << 0xci32 | 1u64 << 0xdi32 | 0u64 << 0xei32 | 1u64 << 0xfi32)
+            << 0xe0i32 % 32i32
+            | (0u64 << 0x0i32 | 1u64 << 0x1i32 | 1u64 << 0x2i32 | 1u64 << 0x3i32
+                | 0u64 << 0x4i32 | 1u64 << 0x5i32 | 0u64 << 0x6i32 | 0u64 << 0x7i32
+                | 1u64 << 0x8i32 | 1u64 << 0x9i32 | 1u64 << 0xai32 | 0u64 << 0xbi32
+                | 1u64 << 0xci32 | 1u64 << 0xdi32 | 1u64 << 0xei32 | 0u64 << 0xfi32)
+                << 0xf0i32 % 32i32) as u32,
+    ],
+);
 
 // This function switches only current task, but
 // doesn't switch kernel stack.
 // Terminator
 #[unsafe(no_mangle)]
-static kretprobe_blacklist_size: i32 = ((core::mem::size_of::<[kretprobe_blackpoint; 2]>() as u64) / (core::mem::size_of::<kretprobe_blackpoint>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_core_c_107>() as u64) as i32) as u64) as i32;
+static kretprobe_blacklist_size: i32 = ((core::mem::size_of::<[kretprobe_blackpoint; 2]>()
+        as u64) / (core::mem::size_of::<kretprobe_blackpoint>() as u64))
+    .wrapping_add((core::mem::size_of::<__SlateRecord_core_c_107>() as i32) as u64)
+    as i32;
 
 #[inline(always)]
 fn __synthesize_relative_insn(dest: *mut (), from: *mut (), to: *mut (), op: u8) {
-unsafe {
-(*(dest as *mut __arch_relative_insn)).raddr = (to as i64).wrapping_sub((from as i64).wrapping_add(5)) as i32;
-}
-unsafe {
-(*(dest as *mut __arch_relative_insn)).op = op;
-}
+    let mut insn: *mut __arch_relative_insn = core::ptr::null_mut();
+    insn = dest as *mut __arch_relative_insn;
+    unsafe {
+        (*insn).raddr = (to as i64).wrapping_sub((from as i64).wrapping_add(5)) as i32;
+        (*insn).op = op;
+    }
 }
 
 /// Insert a jump instruction at address 'from', which jumps to address 'to'.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.synthesize_reljump")]
 extern "C" fn synthesize_reljump(dest: *mut (), from: *mut (), to: *mut ()) {
-__synthesize_relative_insn(dest, from, to, 233u8);
+    __synthesize_relative_insn(dest, from, to, JMP32_INSN_OPCODE as u8);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_synthesize_reljump: core::mem::MaybeUninit<__SlateImage__kbl_addr_synthesize_reljump> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_synthesize_reljump> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut (), *mut ())>, *const ()>(Some(synthesize_reljump)) });
-__t0
+static mut _kbl_addr_synthesize_reljump: core::mem::MaybeUninit<__SlateImage__kbl_addr_synthesize_reljump> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_synthesize_reljump> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut (), *mut ())>, *const ()>(
+                    Some(synthesize_reljump),
+                ),
+            )
+    };
+    __t0
 };
 
 /// Insert a call instruction at address 'from', which calls address 'to'.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.synthesize_relcall")]
 extern "C" fn synthesize_relcall(dest: *mut (), from: *mut (), to: *mut ()) {
-__synthesize_relative_insn(dest, from, to, 232u8);
+    __synthesize_relative_insn(dest, from, to, CALL_INSN_OPCODE as u8);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_synthesize_relcall: core::mem::MaybeUninit<__SlateImage__kbl_addr_synthesize_relcall> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_synthesize_relcall> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut (), *mut ())>, *const ()>(Some(synthesize_relcall)) });
-__t0
+static mut _kbl_addr_synthesize_relcall: core::mem::MaybeUninit<__SlateImage__kbl_addr_synthesize_relcall> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_synthesize_relcall> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut (), *mut (), *mut ())>, *const ()>(
+                    Some(synthesize_relcall),
+                ),
+            )
+    };
+    __t0
 };
 
 /// Returns non-zero if INSN is boostable.
 /// RIP relative instructions are adjusted at copying time in 64 bits mode
 #[unsafe(no_mangle)]
 extern "C" fn can_boost(insn: *mut insn, addr: *mut ()) -> bool {
-let mut opcode: u8 = 0;
-let mut prefix: u8 = 0;
-if !unsafe { search_exception_tables(addr as u64) }.is_null() {
-return false;
-}
-// Page fault may occur on this address.
-// 2nd-byte opcode
-if ((unsafe { (*insn).opcode.nbytes }) as i32) == 2 {
-return test_bit__5!(unsafe { *((*insn).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }, (unsafe { core::ptr::addr_of_mut!(twobyte_is_boostable.0) as *mut u32 }) as *mut u64) != 0;
-}
-if ((unsafe { (*insn).opcode.nbytes }) as i32) != 1 {
-return false;
-}
-let mut idx: i32 = 0;
-loop {
-let __v2: bool = if (idx as u64) < ARRAY_SIZE__25!() {
-let __v3: u8 = unsafe { *((*insn).prefixes.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(idx as isize) };
-prefix = __v3;
-(__v3 as i32) != 0
-} else {
-false
-};
-if !__v2 {
-break;
-}
-let attr: u32 = unsafe { inat_get_opcode_attribute(prefix) };
-// Can't boost Address-size override prefix and CS override prefix
-let __v1: bool = (prefix as i32) == 46 || inat_is_address_size_prefix(attr) != 0;
-if __v1 {
-return false;
-}
-idx = idx.wrapping_add(1);
-}
-opcode = unsafe { *((*insn).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) };
-match opcode as i32 {
-98 | 112..=127 | 154 | 204..=206 | 214 | 216..=223 | 224..=227 | 232..=233 | 235 | 240..=244 => {
-return false; // bound
-// Conditional jumps
-// Call far
-// software exceptions
-// (UD)
-// ESC
-// LOOP*, JCXZ
-// near Call, JMP
-// Short JMP
-// LOCK/REP, HLT
-// ... are not boostable
-}
-192..=193 | 208..=211 => {
-return X86_MODRM_REG!(unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) != 6; // Grp2
-// Grp2
-// AMD uses nnn == 110 as SHL/SAL, but Intel makes it reserved.
-}
-246..=247 => {
-return X86_MODRM_REG!(unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) != 1; // Grp3
-// AMD uses nnn == 001 as TEST, but Intel makes it reserved.
-}
-254 => {
-return X86_MODRM_REG!(unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) == 0 || X86_MODRM_REG!(unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) == 1; // Grp4
-// Only INC and DEC are boostable
-}
-255 => {
-return X86_MODRM_REG!(unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) == 0 || X86_MODRM_REG!(unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) == 1 || X86_MODRM_REG!(unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) == 4; // Grp5
-// Only INC, DEC, and indirect JMP are boostable
-}
-_ => {
-return true;
-}
-}
-unsafe { core::mem::zeroed() }
+    let mut opcode: u8 = 0;
+    let mut prefix: u8 = 0;
+    if !::slate_support::opaque_is_null(
+        unsafe { search_exception_tables(addr as u64) },
+    ) {
+        return false;
+    } // Page fault may occur on this address.
+    // 2nd-byte opcode
+    if (unsafe { (*insn).opcode.nbytes as i32 }) == 2 {
+        return (unsafe {
+            test_bit__4!(
+                *(*insn).opcode.__slate_anon_0.bytes
+                    .as_mut_ptr()
+                    .wrapping_offset(1 as isize),
+                core::ptr::addr_of_mut!(twobyte_is_boostable.0) as *mut u64
+            )
+        }) != 0;
+    }
+    if (unsafe { (*insn).opcode.nbytes as i32 }) != 1 {
+        return false;
+    }
+    let mut idx: i32 = 0;
+    loop {
+        let __v1: bool = if (idx as u64) < ARRAY_SIZE__9!() {
+            let __v2: u8 = unsafe {
+                *(*insn).prefixes.__slate_anon_0.bytes
+                    .as_mut_ptr()
+                    .wrapping_offset(idx as isize)
+            };
+            prefix = __v2;
+            (__v2 as i32) != 0
+        } else {
+            false
+        };
+        if !__v1 {
+            break;
+        }
+        let mut attr: u32 = 0;
+        attr = unsafe { inat_get_opcode_attribute(prefix) };
+        // Can't boost Address-size override prefix and CS override prefix
+        if (prefix as i32) == 0x2e || inat_is_address_size_prefix(attr) != 0 {
+            return false;
+        }
+        idx = idx.wrapping_add(1);
+    }
+    opcode = unsafe {
+        *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+    };
+    match opcode as i32 {
+        0x62 | 0x70..=0x7f | 0x9a | 0xcc..=0xce | 0xd6 | 0xd8..=0xdf | 0xe0..=0xe3
+            | 0xe8..=0xe9 | 0xeb | 0xf0..=0xf4 => {
+            return false; // bound
+            // Conditional jumps
+            // Call far
+            // software exceptions
+            // (UD)
+            // ESC
+            // LOOP*, JCXZ
+            // near Call, JMP
+            // Short JMP
+            // LOCK/REP, HLT
+            // ... are not boostable
+        }
+        0xc0..=0xc1 | 0xd0..=0xd3 => {
+            return (unsafe {
+                X86_MODRM_REG!(
+                    *(*insn).modrm.__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(0 as isize)
+                )
+            }) != 0b110; // Grp2
+            // Grp2
+            // AMD uses nnn == 110 as SHL/SAL, but Intel makes it reserved.
+        }
+        0xf6..=0xf7 => {
+            return (unsafe {
+                X86_MODRM_REG!(
+                    *(*insn).modrm.__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(0 as isize)
+                )
+            }) != 0b001; // Grp3
+            // AMD uses nnn == 001 as TEST, but Intel makes it reserved.
+        }
+        0xfe => {
+            return (unsafe {
+                X86_MODRM_REG!(
+                    *(*insn).modrm.__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(0 as isize)
+                )
+            }) == 0b000
+                || (unsafe {
+                    X86_MODRM_REG!(
+                        *(*insn).modrm.__slate_anon_0.bytes
+                            .as_mut_ptr()
+                            .wrapping_offset(0 as isize)
+                    )
+                }) == 0b001; // Grp4
+            // Only INC and DEC are boostable
+        }
+        0xff => {
+            return (unsafe {
+                X86_MODRM_REG!(
+                    *(*insn).modrm.__slate_anon_0.bytes
+                        .as_mut_ptr()
+                        .wrapping_offset(0 as isize)
+                )
+            }) == 0b000
+                || (unsafe {
+                    X86_MODRM_REG!(
+                        *(*insn).modrm.__slate_anon_0.bytes
+                            .as_mut_ptr()
+                            .wrapping_offset(0 as isize)
+                    )
+                }) == 0b001
+                || (unsafe {
+                    X86_MODRM_REG!(
+                        *(*insn).modrm.__slate_anon_0.bytes
+                            .as_mut_ptr()
+                            .wrapping_offset(0 as isize)
+                    )
+                }) == 0b100; // Grp5
+            // Only INC, DEC, and indirect JMP are boostable
+        }
+        _ => {
+            return true;
+        }
+    }
+    unsafe { core::mem::zeroed() }
 }
 
 fn __recover_probed_insn(buf: *mut u8, addr: u64) -> u64 {
-let mut faddr: bool = false;
-let kp: *mut kprobe = unsafe { get_kprobe(addr as *mut ()) };
-faddr = ftrace_location(addr) == addr;
-// Use the current code if it is not modified by Kprobe
-// and it cannot be modified by ftrace.
-if kp.is_null() && !faddr {
-return addr;
-}
-// Basically, kp->ainsn.insn has an original instruction.
-// However, RIP-relative instruction can not do single-stepping
-// at different place, __copy_instruction() tweaks the displacement of
-// that instruction. In that case, we can't recover the instruction
-// from the kp->ainsn.insn.
-//
-// On the other hand, in case on normal Kprobe, kp->opcode has a copy
-// of the first byte of the probed instruction, which is overwritten
-// by int3. And the instruction at kp->addr is not modified by kprobes
-// except for the first byte, we can recover the original instruction
-// from it and kp->opcode.
-//
-// In case of Kprobes using ftrace, we do not have a copy of
-// the original instruction. In fact, the ftrace location might
-// be modified at anytime and even could be in an inconsistent state.
-// Fortunately, we know that the original code is the ideal 5-byte
-// long NOP.
-if (unsafe { copy_from_kernel_nofault(buf as *mut (), addr as *const (), 15u64.wrapping_mul(core::mem::size_of::<u8>() as u64)) }) != 0 {
-return 0;
-}
-if faddr {
-unsafe { memcpy(buf as *mut (), *(core::ptr::addr_of!(x86_nops) as *const *const u8).wrapping_offset(5 as isize) as *const (), 5u64) };
-} else {
-unsafe {
-*buf.wrapping_offset(0 as isize) = (*kp).opcode;
-}
-}
-buf as u64
+    let mut kp: *mut kprobe = core::ptr::null_mut();
+    let mut faddr: bool = false;
+    kp = unsafe { get_kprobe(addr as *mut ()) };
+    faddr = ftrace_location(addr) == addr;
+    // Use the current code if it is not modified by Kprobe
+    // and it cannot be modified by ftrace.
+    if ::slate_support::opaque_is_null(kp) && !faddr {
+        return addr;
+    }
+    // Basically, kp->ainsn.insn has an original instruction.
+    // However, RIP-relative instruction can not do single-stepping
+    // at different place, __copy_instruction() tweaks the displacement of
+    // that instruction. In that case, we can't recover the instruction
+    // from the kp->ainsn.insn.
+    //
+    // On the other hand, in case on normal Kprobe, kp->opcode has a copy
+    // of the first byte of the probed instruction, which is overwritten
+    // by int3. And the instruction at kp->addr is not modified by kprobes
+    // except for the first byte, we can recover the original instruction
+    // from it and kp->opcode.
+    //
+    // In case of Kprobes using ftrace, we do not have a copy of
+    // the original instruction. In fact, the ftrace location might
+    // be modified at anytime and even could be in an inconsistent state.
+    // Fortunately, we know that the original code is the ideal 5-byte
+    // long NOP.
+    if (unsafe {
+        copy_from_kernel_nofault(
+            buf as *mut (),
+            (addr as *mut ()) as *const (),
+            (MAX_INSN_SIZE as u64).wrapping_mul(core::mem::size_of::<u8>() as u64),
+        )
+    }) != 0 {
+        return 0;
+    }
+    if faddr {
+        unsafe {
+            memcpy(
+                buf as *mut (),
+                *(core::ptr::addr_of!(x86_nops) as *const *const u8)
+                    .wrapping_offset(5 as isize) as *const (),
+                5u64,
+            )
+        };
+    } else {
+        unsafe {
+            *buf.wrapping_offset(0 as isize) = (*kp).opcode;
+        }
+    }
+    buf as u64
 }
 
 /// Recover the probed instruction at addr for further analysis.
@@ -8007,122 +8368,161 @@ buf as u64
 /// Returns zero if the instruction can not get recovered (or access failed).
 #[unsafe(no_mangle)]
 extern "C" fn recover_probed_instruction(buf: *mut u8, addr: u64) -> u64 {
-let __addr: u64 = unsafe { __recover_optprobed_insn(buf, addr) };
-if __addr != addr {
-return __addr;
-}
-__recover_probed_insn(buf, addr)
+    let mut __addr: u64 = 0;
+    __addr = unsafe { __recover_optprobed_insn(buf, addr) };
+    if __addr != addr {
+        return __addr;
+    }
+    __recover_probed_insn(buf, addr)
 }
 
 /// Check if insn is INT or UD
-fn is_exception_insn(insn: &mut insn) -> bool {
-// UD uses 0f escape
-if ((unsafe { *((*(insn as *mut insn)).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) == 15 {
-// UD0 / UD1 / UD2
-return ((unsafe { *((*(insn as *mut insn)).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as i32) == 255 || ((unsafe { *((*(insn as *mut insn)).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as i32) == 185 || ((unsafe { *((*(insn as *mut insn)).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) }) as i32) == 11;
-}
-// INT3 / INT n / INTO / INT1
-((unsafe { *((*(insn as *mut insn)).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) == 204 || ((unsafe { *((*(insn as *mut insn)).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) == 205 || ((unsafe { *((*(insn as *mut insn)).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) == 206 || ((unsafe { *((*(insn as *mut insn)).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) == 241
+fn is_exception_insn(insn: *mut insn) -> bool {
+    // UD uses 0f escape
+    if (unsafe {
+        *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+            as i32
+    }) == 0x0f {
+        // UD0 / UD1 / UD2
+        return (unsafe {
+            *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(1 as isize)
+                as i32
+        }) == 0xff
+            || (unsafe {
+                *(*insn).opcode.__slate_anon_0.bytes
+                    .as_mut_ptr()
+                    .wrapping_offset(1 as isize) as i32
+            }) == 0xb9
+            || (unsafe {
+                *(*insn).opcode.__slate_anon_0.bytes
+                    .as_mut_ptr()
+                    .wrapping_offset(1 as isize) as i32
+            }) == 0x0b;
+    }
+    // INT3 / INT n / INTO / INT1
+    (unsafe {
+        *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+            as i32
+    }) == 0xcc
+        || (unsafe {
+            *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+                as i32
+        }) == 0xcd
+        || (unsafe {
+            *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+                as i32
+        }) == 0xce
+        || (unsafe {
+            *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+                as i32
+        }) == 0xf1
 }
 
 /// Check if paddr is at an instruction boundary and that instruction can
 /// be probed
 fn can_probe(paddr: u64) -> bool {
-let mut buf: core::mem::MaybeUninit<[u8; 15]> = core::mem::MaybeUninit::uninit();
-let __slate_slot_2: *mut [u8; 15] = core::ptr::addr_of_mut!(buf) as *mut [u8; 15];
-let mut insn: core::mem::MaybeUninit<insn> = core::mem::MaybeUninit::uninit();
-let __slate_slot_3: *mut insn = core::ptr::addr_of_mut!(insn) as *mut insn;
-let mut offset: u64 = unsafe { core::mem::zeroed() };
-let mut __addr: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(__addr) as *mut u64;
-let mut addr: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_6: *mut u64 = core::ptr::addr_of_mut!(addr) as *mut u64;
-unsafe {
-let __slate_auto_bytes = __slate_slot_6 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-offset = 0;
-let __slate_auto_bytes_2 = __slate_slot_3 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 112usize);
-let __slate_auto_bytes = __slate_slot_2 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 15usize);
-if kallsyms_lookup_size_offset(paddr, core::ptr::null_mut::<u64>(), core::ptr::addr_of_mut!(offset)) == 0 {
-return false;
-} else {
-// Decode instructions
-*__slate_slot_6 = paddr.wrapping_sub(offset);
-while *__slate_slot_6 < paddr {
-// Check if the instruction has been modified by another
-// kprobe, in which case we replace the breakpoint by the
-// original instruction in our buffer.
-// Also, jump optimization will change the breakpoint to
-// relative-jump. Since the relative-jump itself is
-// normally used, we just go through if there is no kprobe.
-*__slate_slot_5 = recover_probed_instruction((*__slate_slot_2).as_mut_ptr() as *mut u8, *__slate_slot_6);
-if *__slate_slot_5 == 0 {
-return false;
-} else {
-if insn_decode_kernel!(core::ptr::addr_of_mut!(*__slate_slot_3), *__slate_slot_5 as *mut ()) < 0 {
-return false;
-} else {
-let __v1: u64 = *__slate_slot_6;
-*__slate_slot_6 = __v1.wrapping_add(((*__slate_slot_3).length as i32) as u64);
-}
-}
-}
-// Check if paddr is at an instruction boundary
-if *__slate_slot_6 != paddr {
-return false;
-} else {
-*__slate_slot_5 = recover_probed_instruction((*__slate_slot_2).as_mut_ptr() as *mut u8, *__slate_slot_6);
-if *__slate_slot_5 == 0 {
-return false;
-} else {
-if insn_decode_kernel!(core::ptr::addr_of_mut!(*__slate_slot_3), *__slate_slot_5 as *mut ()) < 0 {
-return false;
-} else {
-// INT and UD are special and should not be kprobed
-if is_exception_insn(&mut (*core::ptr::addr_of_mut!(*__slate_slot_3))) {
-return false;
-} else {
-return true;
-}
-}
-}
-}
-}
-}
-// The compiler generates the following instruction sequence
-// for indirect call checks and cfi.c decodes this;
-//
-//    movl    -<id>, %r10d       ; 6 bytes
-//   addl    -4(%reg), %r10d    ; 4 bytes
-//   je      .Ltmp1             ; 2 bytes
-//   ud2                        ; <- regs->ip
-//   .Ltmp1:
-//
-// Also, these movl and addl are used for showing expected
-// type. So those must not be touched.
-// This movl/addl is used for decoding CFI.
+    let mut addr: u64 = 0;
+    let mut __addr: u64 = 0;
+    let mut offset: u64 = 0;
+    let mut insn: insn = unsafe { core::mem::zeroed() };
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(insn) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 112usize) };
+    }
+    let mut buf: [u8; 15] = [0u8; 15];
+    if (unsafe {
+        kallsyms_lookup_size_offset(
+            paddr,
+            core::ptr::null_mut::<u64>(),
+            core::ptr::addr_of_mut!(offset),
+        )
+    }) == 0 {
+        return false;
+    }
+    // Decode instructions
+    addr = paddr.wrapping_sub(offset);
+    while addr < paddr {
+        // Check if the instruction has been modified by another
+        // kprobe, in which case we replace the breakpoint by the
+        // original instruction in our buffer.
+        // Also, jump optimization will change the breakpoint to
+        // relative-jump. Since the relative-jump itself is
+        // normally used, we just go through if there is no kprobe.
+        __addr = recover_probed_instruction(buf.as_mut_ptr(), addr);
+        if __addr == 0 {
+            return false;
+        }
+        if insn_decode_kernel!(core::ptr::addr_of_mut!(insn), __addr as *mut ()) < 0 {
+            return false;
+        }
+        addr = addr.wrapping_add(insn.length as u64);
+    }
+    // Check if paddr is at an instruction boundary
+    if addr != paddr {
+        return false;
+    }
+    __addr = recover_probed_instruction(buf.as_mut_ptr(), addr);
+    if __addr == 0 {
+        return false;
+    }
+    if insn_decode_kernel!(core::ptr::addr_of_mut!(insn), __addr as *mut ()) < 0 {
+        return false;
+    }
+    // INT and UD are special and should not be kprobed
+    if is_exception_insn(core::ptr::addr_of_mut!(insn)) {
+        return false;
+    }
+    '__slate_break_1: {
+        if IS_ENABLED!() != 0 {
+            // The compiler generates the following instruction sequence
+            // for indirect call checks and cfi.c decodes this;
+            //
+            //    movl    -<id>, %r10d       ; 6 bytes
+            //   addl    -4(%reg), %r10d    ; 4 bytes
+            //   je      .Ltmp1             ; 2 bytes
+            //   ud2                        ; <- regs->ip
+            //   .Ltmp1:
+            //
+            // Also, these movl and addl are used for showing expected
+            // type. So those must not be touched.
+            if (unsafe { insn.opcode.__slate_anon_0.value }) == 0xba {
+                offset = 12;
+            } else {
+                if (unsafe { insn.opcode.__slate_anon_0.value }) == 0x3 {
+                    offset = 6;
+                } else {
+                    break '__slate_break_1;
+                }
+            }
+            // This movl/addl is used for decoding CFI.
+            if is_cfi_trap(addr.wrapping_add(offset)) {
+                return false;
+            }
+        }
+    }
+    true
 }
 
 /// If x86 supports IBT (ENDBR) it must be skipped.
 #[unsafe(no_mangle)]
-extern "C" fn arch_adjust_kprobe_addr(addr: u64, mut offset: u64, on_func_entry: *mut bool) -> *mut u8 {
-if unsafe { is_endbr(addr as *mut u32) } {
-unsafe {
-*on_func_entry = offset == 0 || offset == 4;
-}
-if unsafe { *on_func_entry } {
-offset = 4;
-}
-} else {
-unsafe {
-*on_func_entry = offset == 0;
-}
-}
-addr.wrapping_add(offset) as *mut u8
+extern "C" fn arch_adjust_kprobe_addr(
+    addr: u64,
+    mut offset: u64,
+    on_func_entry: *mut bool,
+) -> *mut u8 {
+    if unsafe { is_endbr(addr as *mut u32) } {
+        unsafe {
+            *on_func_entry = offset == 0 || offset == 4;
+        }
+        if unsafe { *on_func_entry } {
+            offset = 4;
+        }
+    } else {
+        unsafe {
+            *on_func_entry = offset == 0;
+        }
+    }
+    addr.wrapping_add(offset) as *mut u8
 }
 
 /// Copy an instruction with recovering modified instruction by kprobes
@@ -8131,798 +8531,1027 @@ addr.wrapping_add(offset) as *mut u8
 /// instruction, displacement must be adjust by @real, not @dest.
 /// This returns the length of copied instruction, or 0 if it has an error.
 #[unsafe(no_mangle)]
-extern "C" fn __copy_instruction(dest: *mut u8, src: *mut u8, real: *mut u8, insn: *mut insn) -> i32 {
-let mut buf: [u8; 15] = [0u8; 15];
-let recovered_insn: u64 = recover_probed_instruction(buf.as_mut_ptr() as *mut u8, src as u64);
-let mut ret: i32 = 0;
-if recovered_insn == 0 || insn.is_null() {
-return 0;
-}
-// This can access kernel text if given address is not recovered
-if (unsafe { copy_from_kernel_nofault(dest as *mut (), recovered_insn as *const (), 15u64) }) != 0 {
-return 0;
-}
-ret = insn_decode_kernel!(insn, dest);
-if ret < 0 {
-return 0;
-}
-// We can not probe force emulate prefixed instruction
-if insn_has_emulate_prefix(insn) != 0 {
-return 0;
-}
-// Another subsystem puts a breakpoint, failed to recover
-if ((unsafe { *((*insn).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) as i32) == 204 {
-return 0;
-}
-// We should not singlestep on the exception masking instructions
-if insn_masking_exception(insn) != 0 {
-return 0;
-}
-// Only x86_64 has RIP relative instructions
-if (unsafe { insn_rip_relative(insn) }) != 0 {
-let mut newdisp: i64 = 0;
-// The copied instruction uses the %rip-relative addressing
-// mode.  Adjust the displacement for the difference between
-// the original location of this instruction and the location
-// of the copy that will actually be run.  The tricky bit here
-// is making sure that the sign extension happens correctly in
-// this calculation, since we need a signed 32-bit result to
-// be sign-extended to 64 bits when it's added to the %rip
-// value and yield the same 64-bit result that the sign-
-// extension of the original signed 32-bit displacement would
-// have given.
-newdisp = (unsafe { src.wrapping_offset(((*insn).displacement.__slate_anon_0.value as i64) as isize).offset_from(real as *mut u8) }) as i64;
-if ((newdisp as i32) as i64) != newdisp {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x013Kprobes error: new displacement does not fit into s32 (%llx)\n".as_ptr() as *const u8, newdisp) };
-return 0;
-}
-let disp: *mut u8 = dest.wrapping_offset(insn_offset_displacement(insn) as isize);
-unsafe {
-*(disp as *mut i32) = newdisp as i32;
-}
-}
-(unsafe { (*insn).length }) as i32
+extern "C" fn __copy_instruction(
+    dest: *mut u8,
+    src: *mut u8,
+    real: *mut u8,
+    insn: *mut insn,
+) -> i32 {
+    let mut buf: [u8; 15] = [0u8; 15];
+    let recovered_insn: u64 = recover_probed_instruction(buf.as_mut_ptr(), src as u64);
+    let mut ret: i32 = 0;
+    if recovered_insn == 0 || ::slate_support::opaque_is_null(insn) {
+        return 0;
+    }
+    // This can access kernel text if given address is not recovered
+    if (unsafe {
+        copy_from_kernel_nofault(
+            dest as *mut (),
+            (recovered_insn as *mut ()) as *const (),
+            MAX_INSN_SIZE as u64,
+        )
+    }) != 0 {
+        return 0;
+    }
+    ret = insn_decode_kernel!(insn, dest);
+    if ret < 0 {
+        return 0;
+    }
+    // We can not probe force emulate prefixed instruction
+    if insn_has_emulate_prefix(insn) != 0 {
+        return 0;
+    }
+    // Another subsystem puts a breakpoint, failed to recover
+    if (unsafe {
+        *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+            as i32
+    }) == INT3_INSN_OPCODE {
+        return 0;
+    }
+    // We should not singlestep on the exception masking instructions
+    if insn_masking_exception(insn) != 0 {
+        return 0;
+    }
+    // Only x86_64 has RIP relative instructions
+    if (unsafe { insn_rip_relative(insn) }) != 0 {
+        let mut newdisp: i64 = 0;
+        let mut disp: *mut u8 = core::ptr::null_mut();
+        // The copied instruction uses the %rip-relative addressing
+        // mode.  Adjust the displacement for the difference between
+        // the original location of this instruction and the location
+        // of the copy that will actually be run.  The tricky bit here
+        // is making sure that the sign extension happens correctly in
+        // this calculation, since we need a signed 32-bit result to
+        // be sign-extended to 64 bits when it's added to the %rip
+        // value and yield the same 64-bit result that the sign-
+        // extension of the original signed 32-bit displacement would
+        // have given.
+        newdisp = unsafe {
+            src
+                .wrapping_offset(
+                    ((*insn).displacement.__slate_anon_0.value as i64) as isize,
+                )
+                .offset_from(real as *mut u8) as i64
+        };
+        if ((newdisp as i32) as i64) != newdisp {
+            printk__2!(
+                c"\x013Kprobes error: new displacement does not fit into s32 (%llx)\n"
+                    .as_ptr() as *mut u8,
+                newdisp
+            );
+            return 0;
+        }
+        disp = dest.wrapping_offset(insn_offset_displacement(insn) as isize);
+        unsafe {
+            *(disp as *mut i32) = newdisp as i32;
+        }
+    }
+    unsafe { (*insn).length as i32 }
 }
 
 /// Prepare reljump or int3 right after instruction
 fn prepare_singlestep(buf: *mut u8, p: *mut kprobe, insn: *mut insn) -> i32 {
-let mut len: i32 = (unsafe { (*insn).length }) as i32;
-let __v0: bool = IS_ENABLED__2!() == 0 && (unsafe { (*p).post_handler }) == None && can_boost(insn, (unsafe { (*p).addr }) as *mut ());
-if __v0 && 15i32.wrapping_sub(len) >= 5 {
-// These instructions can be executed directly if it
-// jumps back to correct address.
-synthesize_reljump(buf.wrapping_offset(len as isize) as *mut (), unsafe { (*p).ainsn.insn }.wrapping_offset(len as isize) as *mut (), unsafe { (*p).addr }.wrapping_offset(((unsafe { (*insn).length }) as i32) as isize) as *mut ());
-len = len.wrapping_add(5);
-unsafe {
-(*p).ainsn.__slate_bits_0.__set_boostable(1u32);
-}
-} else {
-// Otherwise, put an int3 for trapping singlestep
-if 15i32.wrapping_sub(len) < 1 {
-return 28i32.wrapping_neg();
-}
-unsafe {
-*buf.wrapping_offset(len as isize) = 204;
-}
-len = len.wrapping_add(1);
-}
-len
+    let mut len: i32 = unsafe { (*insn).length as i32 };
+    if IS_ENABLED__2!() == 0 && (unsafe { (*p).post_handler }) == None
+        && can_boost(insn, unsafe { (*p).addr as *mut () })
+        && MAX_INSN_SIZE.wrapping_sub(len) >= JMP32_INSN_SIZE {
+        // These instructions can be executed directly if it
+        // jumps back to correct address.
+        unsafe {
+            synthesize_reljump(
+                buf.wrapping_offset(len as isize) as *mut (),
+                (*p).ainsn.insn.wrapping_offset(len as isize) as *mut (),
+                (*p).addr.wrapping_offset((*insn).length as isize) as *mut (),
+            )
+        };
+        len = len.wrapping_add(JMP32_INSN_SIZE);
+        unsafe { (*p).ainsn.__slate_bits_0.__set_boostable(1u32) };
+    } else {
+        // Otherwise, put an int3 for trapping singlestep
+        if MAX_INSN_SIZE.wrapping_sub(len) < INT3_INSN_SIZE {
+            return ENOSPC.wrapping_neg();
+        }
+        unsafe {
+            *buf.wrapping_offset(len as isize) = INT3_INSN_OPCODE as u8;
+        }
+        len = len.wrapping_add(INT3_INSN_SIZE);
+    }
+    len
 }
 
 // Kprobe x86 instruction emulation - only regs->ip or IF flag modifiers
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_emulate_ifmodifiers")]
 extern "C" fn kprobe_emulate_ifmodifiers(p: *mut kprobe, regs: *mut pt_regs) {
-match (unsafe { (*p).ainsn.__slate_anon_3.opcode }) as i32 {
-250 => {
-let __v1: u64 = unsafe { (*regs).flags };
-let __v2: u64 = __v1 & !_BITUL!(9i32);
-unsafe {
-(*regs).flags = __v2;
-}
-// cli
-}
-251 => {
-let __v5: u64 = unsafe { (*regs).flags };
-let __v6: u64 = __v5 | _BITUL!(9i32);
-unsafe {
-(*regs).flags = __v6;
-}
-// sti
-}
-156 => {
-int3_emulate_push(regs, unsafe { (*regs).flags }); // pushf
-}
-157 => {
-unsafe {
-(*regs).flags = int3_emulate_pop(regs);
-}
-// popf
-}
-_ => {
-}
-}
-unsafe {
-(*regs).ip = unsafe { (*regs).ip }.wrapping_sub(1).wrapping_add(((*p).ainsn.size as i32) as u64);
-}
+    match unsafe { (*p).ainsn.__slate_anon_3.opcode as i32 } {
+        0xfa => {
+            unsafe {
+                (*regs).flags &= !X86_EFLAGS_IF!();
+            } // cli
+        }
+        0xfb => {
+            unsafe {
+                (*regs).flags |= X86_EFLAGS_IF!();
+            } // sti
+        }
+        0x9c => {
+            int3_emulate_push(regs, unsafe { (*regs).flags }); // pushf
+        }
+        0x9d => {
+            unsafe {
+                (*regs).flags = int3_emulate_pop(regs);
+            } // popf
+        }
+        _ => {}
+    }
+    unsafe {
+        (*regs).ip = (*regs).ip
+            .wrapping_sub(INT3_INSN_SIZE as u64)
+            .wrapping_add((*p).ainsn.size as u64);
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_emulate_ifmodifiers: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_ifmodifiers> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_ifmodifiers> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(Some(kprobe_emulate_ifmodifiers)) });
-__t0
+static mut _kbl_addr_kprobe_emulate_ifmodifiers: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_ifmodifiers> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_ifmodifiers> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(
+                    Some(kprobe_emulate_ifmodifiers),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_emulate_ret")]
 extern "C" fn kprobe_emulate_ret(p: *mut kprobe, regs: *mut pt_regs) {
-int3_emulate_ret(regs);
+    int3_emulate_ret(regs);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_emulate_ret: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_ret> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_ret> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(Some(kprobe_emulate_ret)) });
-__t0
+static mut _kbl_addr_kprobe_emulate_ret: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_ret> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_ret> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(
+                    Some(kprobe_emulate_ret),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_emulate_call")]
 extern "C" fn kprobe_emulate_call(p: *mut kprobe, regs: *mut pt_regs) {
-let ip: u64 = unsafe { (*regs).ip }.wrapping_sub(1).wrapping_add(((unsafe { (*p).ainsn.size }) as i32) as u64);
-int3_emulate_call(regs, ip, ip.wrapping_add((unsafe { (*p).ainsn.rel32 }) as u64));
+    let ip: u64 = unsafe {
+        (*regs).ip
+            .wrapping_sub(INT3_INSN_SIZE as u64)
+            .wrapping_add((*p).ainsn.size as u64)
+    };
+    int3_emulate_call(regs, ip, ip.wrapping_add(unsafe { (*p).ainsn.rel32 as u64 }));
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_emulate_call: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_call> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_call> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(Some(kprobe_emulate_call)) });
-__t0
+static mut _kbl_addr_kprobe_emulate_call: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_call> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_call> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(
+                    Some(kprobe_emulate_call),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_emulate_jmp")]
 extern "C" fn kprobe_emulate_jmp(p: *mut kprobe, regs: *mut pt_regs) {
-let mut ip: u64 = unsafe { (*regs).ip }.wrapping_sub(1).wrapping_add(((unsafe { (*p).ainsn.size }) as i32) as u64);
-ip = ip.wrapping_add((unsafe { (*p).ainsn.rel32 }) as u64);
-int3_emulate_jmp(regs, ip);
+    let mut ip: u64 = unsafe {
+        (*regs).ip
+            .wrapping_sub(INT3_INSN_SIZE as u64)
+            .wrapping_add((*p).ainsn.size as u64)
+    };
+    ip = ip.wrapping_add(unsafe { (*p).ainsn.rel32 as u64 });
+    int3_emulate_jmp(regs, ip);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_emulate_jmp: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jmp> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jmp> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(Some(kprobe_emulate_jmp)) });
-__t0
+static mut _kbl_addr_kprobe_emulate_jmp: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jmp> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jmp> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(
+                    Some(kprobe_emulate_jmp),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_emulate_jcc")]
 extern "C" fn kprobe_emulate_jcc(p: *mut kprobe, regs: *mut pt_regs) {
-let ip: u64 = unsafe { (*regs).ip }.wrapping_sub(1).wrapping_add(((unsafe { (*p).ainsn.size }) as i32) as u64);
-int3_emulate_jcc(regs, unsafe { (*p).ainsn.__slate_anon_3.jcc.r#type }, ip, (unsafe { (*p).ainsn.rel32 }) as u64);
+    let ip: u64 = unsafe {
+        (*regs).ip
+            .wrapping_sub(INT3_INSN_SIZE as u64)
+            .wrapping_add((*p).ainsn.size as u64)
+    };
+    unsafe {
+        int3_emulate_jcc(
+            regs,
+            (*p).ainsn.__slate_anon_3.jcc.r#type,
+            ip,
+            (*p).ainsn.rel32 as u64,
+        )
+    };
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_emulate_jcc: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jcc> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jcc> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(Some(kprobe_emulate_jcc)) });
-__t0
+static mut _kbl_addr_kprobe_emulate_jcc: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jcc> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jcc> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(
+                    Some(kprobe_emulate_jcc),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_emulate_loop")]
 extern "C" fn kprobe_emulate_loop(p: *mut kprobe, regs: *mut pt_regs) {
-let mut ip: u64 = unsafe { (*regs).ip }.wrapping_sub(1).wrapping_add(((unsafe { (*p).ainsn.size }) as i32) as u64);
-let mut r#match: bool = false;
-if ((unsafe { (*p).ainsn.__slate_anon_3.r#loop.r#type }) as i32) != 3 {
-// LOOP*
-if ((unsafe { (*p).ainsn.__slate_anon_3.r#loop.asize }) as i32) == 32 {
-let __v0: *mut u32 = (unsafe { core::ptr::addr_of_mut!((*regs).cx) }) as *mut u32;
-let __v1: u32 = unsafe { *__v0 };
-unsafe {
-*__v0 = __v1.wrapping_sub(1);
-}
-r#match = __v1 != 0;
-} else {
-if ((unsafe { (*p).ainsn.__slate_anon_3.r#loop.asize }) as i32) == 64 {
-let __v3: *mut u64 = (unsafe { core::ptr::addr_of_mut!((*regs).cx) }) as *mut u64;
-let __v4: u64 = unsafe { *__v3 };
-unsafe {
-*__v3 = __v4.wrapping_sub(1);
-}
-r#match = __v4 != 0;
-} else {
-let __v6: *mut u16 = (unsafe { core::ptr::addr_of_mut!((*regs).cx) }) as *mut u16;
-let __v7: u16 = unsafe { *__v6 };
-unsafe {
-*__v6 = (__v7 as i32).wrapping_sub(1) as u16;
-}
-r#match = (__v7 as i32) != 0;
-}
-}
-} else {
-// JCXZ
-if ((unsafe { (*p).ainsn.__slate_anon_3.r#loop.asize }) as i32) == 32 {
-r#match = (unsafe { *(core::ptr::addr_of_mut!((*regs).cx) as *mut u32) }) == 0;
-} else {
-if ((unsafe { (*p).ainsn.__slate_anon_3.r#loop.asize }) as i32) == 64 {
-r#match = (unsafe { *(core::ptr::addr_of_mut!((*regs).cx) as *mut u64) }) == 0;
-} else {
-r#match = ((unsafe { *(core::ptr::addr_of_mut!((*regs).cx) as *mut u16) }) as i32) == 0;
-}
-}
-}
-if ((unsafe { (*p).ainsn.__slate_anon_3.r#loop.r#type }) as i32) == 0 {
-r#match = r#match && (unsafe { (*regs).flags }) & _BITUL!(6i32) == 0;
-} else {
-if ((unsafe { (*p).ainsn.__slate_anon_3.r#loop.r#type }) as i32) == 1 {
-r#match = r#match && (unsafe { (*regs).flags }) & _BITUL!(6i32) != 0;
-}
-}
-// LOOPNE
-// LOOPE
-if r#match {
-ip = ip.wrapping_add((unsafe { (*p).ainsn.rel32 }) as u64);
-}
-int3_emulate_jmp(regs, ip);
+    let mut ip: u64 = unsafe {
+        (*regs).ip
+            .wrapping_sub(INT3_INSN_SIZE as u64)
+            .wrapping_add((*p).ainsn.size as u64)
+    };
+    let mut r#match: bool = false;
+    if (unsafe { (*p).ainsn.__slate_anon_3.r#loop.r#type as i32 }) != 3 {
+        // LOOP*
+        if (unsafe { (*p).ainsn.__slate_anon_3.r#loop.asize as i32 }) == 32 {
+            let __v0: *mut u32 = unsafe {
+                core::ptr::addr_of_mut!((*regs).cx) as *mut u32
+            };
+            let __v1: u32 = unsafe { *__v0 };
+            unsafe {
+                *__v0 = __v1.wrapping_sub(1);
+            }
+            r#match = __v1 != 0;
+        } else {
+            if (unsafe { (*p).ainsn.__slate_anon_3.r#loop.asize as i32 }) == 64 {
+                let __v2: *mut u64 = unsafe {
+                    core::ptr::addr_of_mut!((*regs).cx) as *mut u64
+                };
+                let __v3: u64 = unsafe { *__v2 };
+                unsafe {
+                    *__v2 = __v3.wrapping_sub(1);
+                }
+                r#match = __v3 != 0;
+            } else {
+                let __v4: *mut u16 = unsafe {
+                    core::ptr::addr_of_mut!((*regs).cx) as *mut u16
+                };
+                let __v5: u16 = unsafe { *__v4 };
+                unsafe {
+                    *__v4 = (__v5 as i32).wrapping_sub(1) as u16;
+                }
+                r#match = (__v5 as i32) != 0;
+            }
+        }
+    } else {
+        // JCXZ
+        if (unsafe { (*p).ainsn.__slate_anon_3.r#loop.asize as i32 }) == 32 {
+            r#match = (unsafe { *(core::ptr::addr_of_mut!((*regs).cx) as *mut u32) })
+                == 0;
+        } else {
+            if (unsafe { (*p).ainsn.__slate_anon_3.r#loop.asize as i32 }) == 64 {
+                r#match = (unsafe { *(core::ptr::addr_of_mut!((*regs).cx) as *mut u64) })
+                    == 0;
+            } else {
+                r#match = (unsafe {
+                    *(core::ptr::addr_of_mut!((*regs).cx) as *mut u16) as i32
+                }) == 0;
+            }
+        }
+    }
+    if (unsafe { (*p).ainsn.__slate_anon_3.r#loop.r#type as i32 }) == 0 {
+        r#match = r#match && (unsafe { (*regs).flags }) & X86_EFLAGS_ZF!() == 0;
+    } else {
+        if (unsafe { (*p).ainsn.__slate_anon_3.r#loop.r#type as i32 }) == 1 {
+            r#match = r#match && (unsafe { (*regs).flags }) & X86_EFLAGS_ZF!() != 0;
+        }
+    } // LOOPNE
+    // LOOPE
+    if r#match {
+        ip = ip.wrapping_add(unsafe { (*p).ainsn.rel32 as u64 });
+    }
+    int3_emulate_jmp(regs, ip);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_emulate_loop: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_loop> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_loop> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(Some(kprobe_emulate_loop)) });
-__t0
+static mut _kbl_addr_kprobe_emulate_loop: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_loop> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_loop> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(
+                    Some(kprobe_emulate_loop),
+                ),
+            )
+    };
+    __t0
 };
 
-static addrmode_regoffs: __SlateAlign16<[i32; 16]> = __SlateAlign16([(core::mem::offset_of!(pt_regs, ax) as u64) as i32, (core::mem::offset_of!(pt_regs, cx) as u64) as i32, (core::mem::offset_of!(pt_regs, dx) as u64) as i32, (core::mem::offset_of!(pt_regs, bx) as u64) as i32, (core::mem::offset_of!(pt_regs, sp) as u64) as i32, (core::mem::offset_of!(pt_regs, bp) as u64) as i32, (core::mem::offset_of!(pt_regs, si) as u64) as i32, (core::mem::offset_of!(pt_regs, di) as u64) as i32, (core::mem::offset_of!(pt_regs, r8) as u64) as i32, (core::mem::offset_of!(pt_regs, r9) as u64) as i32, (core::mem::offset_of!(pt_regs, r10) as u64) as i32, (core::mem::offset_of!(pt_regs, r11) as u64) as i32, (core::mem::offset_of!(pt_regs, r12) as u64) as i32, (core::mem::offset_of!(pt_regs, r13) as u64) as i32, (core::mem::offset_of!(pt_regs, r14) as u64) as i32, (core::mem::offset_of!(pt_regs, r15) as u64) as i32]);
+static addrmode_regoffs: __SlateAlign16<[i32; 16]> = __SlateAlign16(
+    [
+        core::mem::offset_of!(pt_regs, ax) as i32,
+        core::mem::offset_of!(pt_regs, cx) as i32,
+        core::mem::offset_of!(pt_regs, dx) as i32,
+        core::mem::offset_of!(pt_regs, bx) as i32,
+        core::mem::offset_of!(pt_regs, sp) as i32,
+        core::mem::offset_of!(pt_regs, bp) as i32,
+        core::mem::offset_of!(pt_regs, si) as i32,
+        core::mem::offset_of!(pt_regs, di) as i32,
+        core::mem::offset_of!(pt_regs, r8) as i32,
+        core::mem::offset_of!(pt_regs, r9) as i32,
+        core::mem::offset_of!(pt_regs, r10) as i32,
+        core::mem::offset_of!(pt_regs, r11) as i32,
+        core::mem::offset_of!(pt_regs, r12) as i32,
+        core::mem::offset_of!(pt_regs, r13) as i32,
+        core::mem::offset_of!(pt_regs, r14) as i32,
+        core::mem::offset_of!(pt_regs, r15) as i32,
+    ],
+);
 
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_emulate_call_indirect")]
 extern "C" fn kprobe_emulate_call_indirect(p: *mut kprobe, regs: *mut pt_regs) {
-let offs: u64 = (unsafe { addrmode_regoffs.0[((*p).ainsn.__slate_anon_3.indirect.reg as i32) as usize] }) as u64;
-int3_emulate_push(regs, unsafe { (*regs).ip }.wrapping_sub(1).wrapping_add(((unsafe { (*p).ainsn.size }) as i32) as u64));
-int3_emulate_jmp(regs, regs_get_register(regs, offs as u32));
+    let offs: u64 = addrmode_regoffs.0[unsafe {
+        (*p).ainsn.__slate_anon_3.indirect.reg as usize
+    }] as u64;
+    int3_emulate_push(
+        regs,
+        unsafe {
+            (*regs).ip
+                .wrapping_sub(INT3_INSN_SIZE as u64)
+                .wrapping_add((*p).ainsn.size as u64)
+        },
+    );
+    int3_emulate_jmp(regs, regs_get_register(regs, offs as u32));
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_emulate_call_indirect: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_call_indirect> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_call_indirect> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(Some(kprobe_emulate_call_indirect)) });
-__t0
+static mut _kbl_addr_kprobe_emulate_call_indirect: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_call_indirect> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_call_indirect> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(
+                    Some(kprobe_emulate_call_indirect),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_emulate_jmp_indirect")]
 extern "C" fn kprobe_emulate_jmp_indirect(p: *mut kprobe, regs: *mut pt_regs) {
-let offs: u64 = (unsafe { addrmode_regoffs.0[((*p).ainsn.__slate_anon_3.indirect.reg as i32) as usize] }) as u64;
-int3_emulate_jmp(regs, regs_get_register(regs, offs as u32));
+    let offs: u64 = addrmode_regoffs.0[unsafe {
+        (*p).ainsn.__slate_anon_3.indirect.reg as usize
+    }] as u64;
+    int3_emulate_jmp(regs, regs_get_register(regs, offs as u32));
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_emulate_jmp_indirect: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jmp_indirect> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jmp_indirect> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(Some(kprobe_emulate_jmp_indirect)) });
-__t0
+static mut _kbl_addr_kprobe_emulate_jmp_indirect: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jmp_indirect> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_emulate_jmp_indirect> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs)>, *const ()>(
+                    Some(kprobe_emulate_jmp_indirect),
+                ),
+            )
+    };
+    __t0
 };
 
 fn prepare_emulation(p: *mut kprobe, insn: *mut insn) -> i32 {
-let mut opcode: u8 = unsafe { *((*insn).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) };
-match opcode as i32 {
-156 | 157 | 250 | 251 => {
-unsafe {
-(*p).ainsn.emulate_op = Some(kprobe_emulate_ifmodifiers);
-}
-// cli
-// sti
-// pushfl
-// popf/popfd
-// IF modifiers must be emulated since it will enable interrupt while
-// int3 single stepping.
-unsafe {
-(*p).ainsn.__slate_anon_3.opcode = opcode;
-}
-}
-194 | 195 | 202 | 203 => {
-unsafe {
-(*p).ainsn.emulate_op = Some(kprobe_emulate_ret);
-}
-// ret/lret
-}
-154 | 204 | 207 | 234 => {
-return 95i32.wrapping_neg(); // far call absolute -- segment is not supported
-// far jmp absolute -- segment is not supported
-// int3
-// iret -- in-kernel IRET is not supported
-}
-232 => {
-unsafe {
-(*p).ainsn.emulate_op = Some(kprobe_emulate_call);
-}
-// near call relative
-if ((unsafe { (*insn).__slate_anon_7.immediate.nbytes }) as i32) == 2 {
-unsafe {
-(*p).ainsn.rel32 = *(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value) as *mut i16) as i32;
-}
-} else {
-unsafe {
-(*p).ainsn.rel32 = *core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value);
-}
-}
-}
-233 | 235 => {
-unsafe {
-(*p).ainsn.emulate_op = Some(kprobe_emulate_jmp);
-}
-// short jump relative
-// near jump relative
-if ((unsafe { (*insn).__slate_anon_7.immediate.nbytes }) as i32) == 1 {
-unsafe {
-(*p).ainsn.rel32 = *(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value) as *mut i8) as i32;
-}
-} else {
-if ((unsafe { (*insn).__slate_anon_7.immediate.nbytes }) as i32) == 2 {
-unsafe {
-(*p).ainsn.rel32 = *(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value) as *mut i16) as i32;
-}
-} else {
-unsafe {
-(*p).ainsn.rel32 = *core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value);
-}
-}
-}
-}
-112..=127 => {
-unsafe {
-(*p).ainsn.emulate_op = Some(kprobe_emulate_jcc);
-}
-// 1 byte conditional jump
-unsafe {
-(*p).ainsn.__slate_anon_3.jcc.r#type = ((opcode as i32) & 15) as u8;
-}
-unsafe {
-(*p).ainsn.rel32 = (*insn).__slate_anon_7.immediate.__slate_anon_0.value;
-}
-}
-15 => {
-opcode = unsafe { *((*insn).opcode.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(1 as isize) };
-if (opcode as i32) & 240 == 128 {
-// 2 bytes Conditional Jump
-unsafe {
-(*p).ainsn.emulate_op = Some(kprobe_emulate_jcc);
-}
-unsafe {
-(*p).ainsn.__slate_anon_3.jcc.r#type = ((opcode as i32) & 15) as u8;
-}
-if ((unsafe { (*insn).__slate_anon_7.immediate.nbytes }) as i32) == 2 {
-unsafe {
-(*p).ainsn.rel32 = *(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value) as *mut i16) as i32;
-}
-} else {
-unsafe {
-(*p).ainsn.rel32 = *core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value);
-}
-}
-} else {
-if (opcode as i32) == 1 && X86_MODRM_REG!(unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) == 0 && X86_MODRM_MOD__2!(unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) }) == 3 {
-// VM extensions - not supported
-return 95i32.wrapping_neg();
-}
-}
-}
-224..=227 => {
-unsafe {
-(*p).ainsn.emulate_op = Some(kprobe_emulate_loop);
-}
-// Loop NZ
-// Loop
-// Loop
-// J*CXZ
-unsafe {
-(*p).ainsn.__slate_anon_3.r#loop.r#type = ((opcode as i32) & 3) as u8;
-}
-unsafe {
-(*p).ainsn.__slate_anon_3.r#loop.asize = ((*insn).addr_bytes as i32).wrapping_mul(8) as u8;
-}
-unsafe {
-(*p).ainsn.rel32 = *(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value) as *mut i8) as i32;
-}
-}
-255 => {
-opcode = unsafe { *((*insn).modrm.__slate_anon_0.bytes.as_mut_ptr() as *mut u8).wrapping_offset(0 as isize) };
-// Since the 0xff is an extended group opcode, the instruction
-// is determined by the MOD/RM byte.
-match X86_MODRM_REG!(opcode) {
-2 => {
-unsafe {
-(*p).ainsn.emulate_op = Some(kprobe_emulate_call_indirect);
-}
-// FF /2, call near, absolute indirect
-}
-4 => {
-unsafe {
-(*p).ainsn.emulate_op = Some(kprobe_emulate_jmp_indirect);
-}
-// FF /4, jmp near, absolute indirect
-}
-3 | 5 => {
-return 95i32.wrapping_neg(); // FF /3, call far, absolute indirect
-// FF /5, jmp far, absolute indirect
-}
-_ => {
-}
-}
-if (unsafe { (*p).ainsn.emulate_op }) != None {
-if (((unsafe { (*insn).addr_bytes }) as i32) as u64) != (core::mem::size_of::<u64>() as u64) {
-return 95i32.wrapping_neg();
-}
-// Don't support different size
-if X86_MODRM_MOD__2!(opcode) != 3 {
-return 95i32.wrapping_neg();
-}
-// TODO: support memory addressing
-unsafe {
-(*p).ainsn.__slate_anon_3.indirect.reg = X86_MODRM_RM__2!(opcode) as u8;
-}
-if X86_REX_B!(unsafe { (*insn).rex_prefix.__slate_anon_0.value }) != 0 {
-unsafe {
-(*p).ainsn.__slate_anon_3.indirect.reg = ((*p).ainsn.__slate_anon_3.indirect.reg as i32).wrapping_add(8) as u8;
-}
-}
-}
-}
-_ => {
-}
-}
-unsafe {
-(*p).ainsn.size = (*insn).length;
-}
-0
+    let mut opcode: u8 = unsafe {
+        *(*insn).opcode.__slate_anon_0.bytes.as_mut_ptr().wrapping_offset(0 as isize)
+    };
+    match opcode as i32 {
+        0x9c | 0x9d | 0xfa | 0xfb => {
+            unsafe {
+                (*p).ainsn.emulate_op = Some(kprobe_emulate_ifmodifiers);
+            } // cli
+            // sti
+            // pushfl
+            // popf/popfd
+            // IF modifiers must be emulated since it will enable interrupt while
+            // int3 single stepping.
+            unsafe {
+                (*p).ainsn.__slate_anon_3.opcode = opcode;
+            }
+        }
+        0xc2 | 0xc3 | 0xca | 0xcb => {
+            unsafe {
+                (*p).ainsn.emulate_op = Some(kprobe_emulate_ret);
+            } // ret/lret
+        }
+        0x9a | 0xcc | 0xcf | 0xea => {
+            return EOPNOTSUPP
+                .wrapping_neg(); // far call absolute -- segment is not supported
+            // far jmp absolute -- segment is not supported
+            // int3
+            // iret -- in-kernel IRET is not supported
+        }
+        0xe8 => {
+            unsafe {
+                (*p).ainsn.emulate_op = Some(kprobe_emulate_call);
+            } // near call relative
+            if (unsafe { (*insn).__slate_anon_7.immediate.nbytes as i32 }) == 2 {
+                unsafe {
+                    (*p).ainsn.rel32 = *(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value)
+                        as *mut i16) as i32;
+                }
+            } else {
+                unsafe {
+                    (*p).ainsn.rel32 = *core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value);
+                }
+            }
+        }
+        0xe9 | 0xeb => {
+            unsafe {
+                (*p).ainsn.emulate_op = Some(kprobe_emulate_jmp);
+            } // short jump relative
+            // near jump relative
+            if (unsafe { (*insn).__slate_anon_7.immediate.nbytes as i32 }) == 1 {
+                unsafe {
+                    (*p).ainsn.rel32 = *(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value)
+                        as *mut i8) as i32;
+                }
+            } else {
+                if (unsafe { (*insn).__slate_anon_7.immediate.nbytes as i32 }) == 2 {
+                    unsafe {
+                        (*p).ainsn.rel32 = *(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value)
+                            as *mut i16) as i32;
+                    }
+                } else {
+                    unsafe {
+                        (*p).ainsn.rel32 = *core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value);
+                    }
+                }
+            }
+        }
+        0x70..=0x7f => {
+            unsafe {
+                (*p).ainsn.emulate_op = Some(kprobe_emulate_jcc);
+            } // 1 byte conditional jump
+            unsafe {
+                (*p).ainsn.__slate_anon_3.jcc.r#type = ((opcode as i32) & 0xf) as u8;
+                (*p).ainsn.rel32 = (*insn).__slate_anon_7.immediate.__slate_anon_0.value;
+            }
+        }
+        0x0f => {
+            opcode = unsafe {
+                *(*insn).opcode.__slate_anon_0.bytes
+                    .as_mut_ptr()
+                    .wrapping_offset(1 as isize)
+            };
+            if (opcode as i32) & 0xf0 == 0x80 {
+                // 2 bytes Conditional Jump
+                unsafe {
+                    (*p).ainsn.emulate_op = Some(kprobe_emulate_jcc);
+                    (*p).ainsn.__slate_anon_3.jcc.r#type = ((opcode as i32) & 0xf) as u8;
+                }
+                if (unsafe { (*insn).__slate_anon_7.immediate.nbytes as i32 }) == 2 {
+                    unsafe {
+                        (*p).ainsn.rel32 = *(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value)
+                            as *mut i16) as i32;
+                    }
+                } else {
+                    unsafe {
+                        (*p).ainsn.rel32 = *core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value);
+                    }
+                }
+            } else {
+                if (opcode as i32) == 0x01
+                    && (unsafe {
+                        X86_MODRM_REG!(
+                            *(*insn).modrm.__slate_anon_0.bytes
+                                .as_mut_ptr()
+                                .wrapping_offset(0 as isize)
+                        )
+                    }) == 0
+                    && (unsafe {
+                        X86_MODRM_MOD__2!(
+                            *(*insn).modrm.__slate_anon_0.bytes
+                                .as_mut_ptr()
+                                .wrapping_offset(0 as isize)
+                        )
+                    }) == 3 {
+                    // VM extensions - not supported
+                    return EOPNOTSUPP.wrapping_neg();
+                }
+            }
+        }
+        0xe0..=0xe3 => {
+            unsafe {
+                (*p).ainsn.emulate_op = Some(kprobe_emulate_loop);
+            } // Loop NZ
+            // Loop
+            // Loop
+            // J*CXZ
+            unsafe {
+                (*p).ainsn.__slate_anon_3.r#loop.r#type = ((opcode as i32) & 0x3) as u8;
+                (*p).ainsn.__slate_anon_3.r#loop.asize = ((*insn).addr_bytes as i32)
+                    .wrapping_mul(8) as u8;
+                (*p).ainsn.rel32 = *(core::ptr::addr_of_mut!((*insn).__slate_anon_7.immediate.__slate_anon_0.value)
+                    as *mut i8) as i32;
+            }
+        }
+        0xff => {
+            opcode = unsafe {
+                *(*insn).modrm.__slate_anon_0.bytes
+                    .as_mut_ptr()
+                    .wrapping_offset(0 as isize)
+            };
+            // Since the 0xff is an extended group opcode, the instruction
+            // is determined by the MOD/RM byte.
+            match X86_MODRM_REG!(opcode) {
+                0b010 => {
+                    unsafe {
+                        (*p).ainsn.emulate_op = Some(kprobe_emulate_call_indirect);
+                    } // FF /2, call near, absolute indirect
+                }
+                0b100 => {
+                    unsafe {
+                        (*p).ainsn.emulate_op = Some(kprobe_emulate_jmp_indirect);
+                    } // FF /4, jmp near, absolute indirect
+                }
+                0b011 | 0b101 => {
+                    return EOPNOTSUPP
+                        .wrapping_neg(); // FF /3, call far, absolute indirect
+                    // FF /5, jmp far, absolute indirect
+                }
+                _ => {}
+            }
+            if (unsafe { (*p).ainsn.emulate_op }) != None {
+                if (unsafe { (*insn).addr_bytes as u64 })
+                    != (core::mem::size_of::<u64>() as u64) {
+                    return EOPNOTSUPP.wrapping_neg();
+                } // Don't support different size
+                if X86_MODRM_MOD__2!(opcode) != 3 {
+                    return EOPNOTSUPP.wrapping_neg();
+                } // TODO: support memory addressing
+                unsafe {
+                    (*p).ainsn.__slate_anon_3.indirect.reg = X86_MODRM_RM__2!(opcode)
+                        as u8;
+                }
+                if (unsafe { X86_REX_B!((*insn).rex_prefix.__slate_anon_0.value) })
+                    != 0 {
+                    unsafe {
+                        (*p).ainsn.__slate_anon_3.indirect.reg = ((*p).ainsn.__slate_anon_3.indirect.reg
+                                as i32)
+                            .wrapping_add(8) as u8;
+                    }
+                }
+            }
+        }
+        _ => {}
+    }
+    unsafe {
+        (*p).ainsn.size = (*insn).length;
+    }
+    0
 }
 
 fn arch_copy_kprobe(p: *mut kprobe) -> i32 {
-let mut insn: insn = unsafe { core::mem::zeroed() };
-unsafe {
-let __slate_auto_bytes = (core::ptr::addr_of_mut!(insn) as *mut _) as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 112usize);
-}
-let mut buf: [u8; 15] = [0u8; 15];
-let mut ret: i32 = 0;
-let mut len: i32 = 0;
-// Copy an instruction with recovering if other optprobe modifies it.
-len = __copy_instruction(buf.as_mut_ptr() as *mut u8, unsafe { (*p).addr }, unsafe { (*p).ainsn.insn }, core::ptr::addr_of_mut!(insn));
-if len == 0 {
-return 22i32.wrapping_neg();
-}
-// Analyze the opcode and setup emulate functions
-ret = prepare_emulation(p, core::ptr::addr_of_mut!(insn));
-if ret < 0 {
-return ret;
-}
-// Add int3 for single-step or booster jmp
-len = prepare_singlestep(buf.as_mut_ptr() as *mut u8, p, core::ptr::addr_of_mut!(insn));
-if len < 0 {
-return len;
-}
-// Also, displacement change doesn't affect the first byte
-unsafe {
-(*p).opcode = buf[0];
-}
-unsafe {
-(*p).ainsn.tp_len = len;
-}
-unsafe { perf_event_text_poke((*p).ainsn.insn as *const (), core::ptr::null::<()>(), 0u64, buf.as_mut_ptr() as *const (), len as u64) };
-// OK, write back the instruction(s) into ROX insn buffer
-unsafe { text_poke((*p).ainsn.insn as *mut (), buf.as_mut_ptr() as *const (), len as u64) };
-0
+    let mut insn: insn = unsafe { core::mem::zeroed() };
+    {
+        let __slate_auto_bytes = (core::ptr::addr_of_mut!(insn) as *mut _) as *mut u8;
+        unsafe { core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 112usize) };
+    }
+    let mut buf: [u8; 15] = [0u8; 15];
+    let mut ret: i32 = 0;
+    let mut len: i32 = 0;
+    // Copy an instruction with recovering if other optprobe modifies it.
+    len = unsafe {
+        __copy_instruction(
+            buf.as_mut_ptr(),
+            (*p).addr,
+            (*p).ainsn.insn,
+            core::ptr::addr_of_mut!(insn),
+        )
+    };
+    if len == 0 {
+        return EINVAL.wrapping_neg();
+    }
+    // Analyze the opcode and setup emulate functions
+    ret = prepare_emulation(p, core::ptr::addr_of_mut!(insn));
+    if ret < 0 {
+        return ret;
+    }
+    // Add int3 for single-step or booster jmp
+    len = prepare_singlestep(buf.as_mut_ptr(), p, core::ptr::addr_of_mut!(insn));
+    if len < 0 {
+        return len;
+    }
+    // Also, displacement change doesn't affect the first byte
+    unsafe {
+        (*p).opcode = buf[0];
+        (*p).ainsn.tp_len = len;
+    }
+    unsafe {
+        perf_event_text_poke(
+            (*p).ainsn.insn as *const (),
+            core::ptr::null::<()>(),
+            0u64,
+            buf.as_mut_ptr() as *const (),
+            len as u64,
+        )
+    };
+    // OK, write back the instruction(s) into ROX insn buffer
+    unsafe {
+        text_poke((*p).ainsn.insn as *mut (), buf.as_mut_ptr() as *const (), len as u64)
+    };
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn arch_prepare_kprobe(p: *mut kprobe) -> i32 {
-let mut ret: i32 = 0;
-if !can_probe((unsafe { (*p).addr }) as u64) {
-return 84i32.wrapping_neg();
-}
-unsafe { memset(core::ptr::addr_of_mut!((*p).ainsn) as *mut (), 0i32, core::mem::size_of::<arch_specific_insn>() as u64) };
-// insn: must be on special executable page on x86.
-unsafe {
-(*p).ainsn.insn = get_insn_slot();
-}
-if unsafe { (*p).ainsn.insn }.is_null() {
-return 12i32.wrapping_neg();
-}
-ret = arch_copy_kprobe(p);
-if ret != 0 {
-free_insn_slot(unsafe { (*p).ainsn.insn }, 0i32);
-unsafe {
-(*p).ainsn.insn = core::ptr::null_mut::<u8>();
-}
-}
-ret
+    let mut ret: i32 = 0;
+    if !can_probe(unsafe { (*p).addr as u64 }) {
+        return EILSEQ.wrapping_neg();
+    }
+    unsafe {
+        memset(
+            core::ptr::addr_of_mut!((*p).ainsn) as *mut (),
+            0i32,
+            core::mem::size_of::<arch_specific_insn>() as u64,
+        )
+    };
+    // insn: must be on special executable page on x86.
+    unsafe {
+        (*p).ainsn.insn = get_insn_slot();
+    }
+    if ::slate_support::opaque_is_null(unsafe { (*p).ainsn.insn }) {
+        return ENOMEM.wrapping_neg();
+    }
+    ret = arch_copy_kprobe(p);
+    if ret != 0 {
+        free_insn_slot(unsafe { (*p).ainsn.insn }, 0i32);
+        unsafe {
+            (*p).ainsn.insn = core::ptr::null_mut::<u8>();
+        }
+    }
+    ret
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn arch_arm_kprobe(p: *mut kprobe) {
-let mut int3: u8 = 204;
-unsafe { text_poke((*p).addr as *mut (), core::ptr::addr_of_mut!(int3) as *const (), 1u64) };
-unsafe { smp_text_poke_sync_each_cpu() };
-unsafe { perf_event_text_poke((*p).addr as *const (), core::ptr::addr_of_mut!((*p).opcode) as *const (), 1u64, core::ptr::addr_of_mut!(int3) as *const (), 1u64) };
+    let mut int3: u8 = INT3_INSN_OPCODE as u8;
+    unsafe {
+        text_poke((*p).addr as *mut (), core::ptr::addr_of_mut!(int3) as *const (), 1u64)
+    };
+    unsafe { smp_text_poke_sync_each_cpu() };
+    unsafe {
+        perf_event_text_poke(
+            (*p).addr as *const (),
+            core::ptr::addr_of_mut!((*p).opcode) as *const (),
+            1u64,
+            core::ptr::addr_of_mut!(int3) as *const (),
+            1u64,
+        )
+    };
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn arch_disarm_kprobe(p: *mut kprobe) {
-let mut int3: u8 = 204;
-unsafe { perf_event_text_poke((*p).addr as *const (), core::ptr::addr_of_mut!(int3) as *const (), 1u64, core::ptr::addr_of_mut!((*p).opcode) as *const (), 1u64) };
-unsafe { text_poke((*p).addr as *mut (), core::ptr::addr_of_mut!((*p).opcode) as *const (), 1u64) };
-unsafe { smp_text_poke_sync_each_cpu() };
+    let mut int3: u8 = INT3_INSN_OPCODE as u8;
+    unsafe {
+        perf_event_text_poke(
+            (*p).addr as *const (),
+            core::ptr::addr_of_mut!(int3) as *const (),
+            1u64,
+            core::ptr::addr_of_mut!((*p).opcode) as *const (),
+            1u64,
+        )
+    };
+    unsafe {
+        text_poke(
+            (*p).addr as *mut (),
+            core::ptr::addr_of_mut!((*p).opcode) as *const (),
+            1u64,
+        )
+    };
+    unsafe { smp_text_poke_sync_each_cpu() };
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn arch_remove_kprobe(p: *mut kprobe) {
-if !unsafe { (*p).ainsn.insn }.is_null() {
-// Record the perf event before freeing the slot
-unsafe { perf_event_text_poke((*p).ainsn.insn as *const (), (*p).ainsn.insn as *const (), (*p).ainsn.tp_len as u64, core::ptr::null::<()>(), 0u64) };
-free_insn_slot(unsafe { (*p).ainsn.insn }, (unsafe { (*p).ainsn.__slate_bits_0.__get_boostable() }) as i32);
-unsafe {
-(*p).ainsn.insn = core::ptr::null_mut::<u8>();
-}
-}
+    if !::slate_support::opaque_is_null(unsafe { (*p).ainsn.insn }) {
+        // Record the perf event before freeing the slot
+        unsafe {
+            perf_event_text_poke(
+                (*p).ainsn.insn as *const (),
+                (*p).ainsn.insn as *const (),
+                (*p).ainsn.tp_len as u64,
+                core::ptr::null::<()>(),
+                0u64,
+            )
+        };
+        unsafe {
+            free_insn_slot(
+                (*p).ainsn.insn,
+                (*p).ainsn.__slate_bits_0.__get_boostable() as i32,
+            )
+        };
+        unsafe {
+            (*p).ainsn.insn = core::ptr::null_mut::<u8>();
+        }
+    }
 }
 
 #[inline(always)]
 fn save_previous_kprobe(kcb: *mut kprobe_ctlblk) {
-unsafe {
-(*kcb).prev_kprobe.kp = kprobe_running();
-}
-unsafe {
-(*kcb).prev_kprobe.status = (*kcb).kprobe_status;
-}
-unsafe {
-(*kcb).prev_kprobe.old_flags = (*kcb).kprobe_old_flags;
-}
-unsafe {
-(*kcb).prev_kprobe.saved_flags = (*kcb).kprobe_saved_flags;
-}
+    unsafe {
+        (*kcb).prev_kprobe.kp = kprobe_running();
+        (*kcb).prev_kprobe.status = (*kcb).kprobe_status;
+        (*kcb).prev_kprobe.old_flags = (*kcb).kprobe_old_flags;
+        (*kcb).prev_kprobe.saved_flags = (*kcb).kprobe_saved_flags;
+    }
 }
 
 #[inline(always)]
 fn restore_previous_kprobe(kcb: *mut kprobe_ctlblk) {
-__this_cpu_preempt_check(c"write".as_ptr() as *const u8);
-loop {
-__verify_pcpu_ptr__15!();
-match (const { core::mem::size_of::<*mut kprobe>() }) as u64 {
-1 => {
-loop {
-let mut pto_val__: u8 = (((unsafe { (*kcb).prev_kprobe.kp }) as u64) & 255) as u8;
-if false {
-let pto_tmp__: *mut kprobe = unsafe { (*kcb).prev_kprobe.kp };
-}
-unsafe {
-core::arch::asm!("movb {1:l}, %gs:{0}(%rip)", sym current_kprobe, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let mut pto_val__: u16 = (((unsafe { (*kcb).prev_kprobe.kp }) as u64) & 65535) as u16;
-if false {
-let pto_tmp__: *mut kprobe = unsafe { (*kcb).prev_kprobe.kp };
-}
-unsafe {
-core::arch::asm!("movw {1:x}, %gs:{0}(%rip)", sym current_kprobe, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let mut pto_val__: u32 = (((unsafe { (*kcb).prev_kprobe.kp }) as u64) & 4294967295) as u32;
-if false {
-let pto_tmp__: *mut kprobe = unsafe { (*kcb).prev_kprobe.kp };
-}
-unsafe {
-core::arch::asm!("movl {1:e}, %gs:{0}(%rip)", sym current_kprobe, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let mut pto_val__: u64 = (unsafe { (*kcb).prev_kprobe.kp }) as u64;
-if false {
-let pto_tmp__: *mut kprobe = unsafe { (*kcb).prev_kprobe.kp };
-}
-unsafe {
-core::arch::asm!("movq {1:r}, %gs:{0}(%rip)", sym current_kprobe, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
-unsafe {
-(*kcb).kprobe_status = (*kcb).prev_kprobe.status;
-}
-unsafe {
-(*kcb).kprobe_old_flags = (*kcb).prev_kprobe.old_flags;
-}
-unsafe {
-(*kcb).kprobe_saved_flags = (*kcb).prev_kprobe.saved_flags;
-}
+    __this_cpu_preempt_check(c"write".as_ptr() as *const u8);
+    __verify_pcpu_ptr__15!();
+    match (const { core::mem::size_of::<*mut kprobe>() }) as u64 {
+        1 => {
+            let pto_val__: u8 = ((unsafe { (*kcb).prev_kprobe.kp as u64 }) & 0xff) as u8;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = unsafe { (*kcb).prev_kprobe.kp };
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movb {1:l}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) (pto_val__ as u8) as u32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            let pto_val__: u16 = ((unsafe { (*kcb).prev_kprobe.kp as u64 }) & 0xffff)
+                as u16;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = unsafe { (*kcb).prev_kprobe.kp };
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movw {1:x}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            let pto_val__: u32 = ((unsafe { (*kcb).prev_kprobe.kp as u64 }) & 0xffffffff)
+                as u32;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = unsafe { (*kcb).prev_kprobe.kp };
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movl {1:e}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            let pto_val__: u64 = unsafe { (*kcb).prev_kprobe.kp as u64 };
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = unsafe { (*kcb).prev_kprobe.kp };
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movq {1:r}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    unsafe {
+        (*kcb).kprobe_status = (*kcb).prev_kprobe.status;
+        (*kcb).kprobe_old_flags = (*kcb).prev_kprobe.old_flags;
+        (*kcb).kprobe_saved_flags = (*kcb).prev_kprobe.saved_flags;
+    }
 }
 
 #[inline(always)]
 fn set_current_kprobe(p: *mut kprobe, regs: *mut pt_regs, kcb: *mut kprobe_ctlblk) {
-__this_cpu_preempt_check(c"write".as_ptr() as *const u8);
-loop {
-__verify_pcpu_ptr__15!();
-match (const { core::mem::size_of::<*mut kprobe>() }) as u64 {
-1 => {
-loop {
-let mut pto_val__: u8 = ((p as u64) & 255) as u8;
-if false {
-let pto_tmp__: *mut kprobe = p;
-}
-unsafe {
-core::arch::asm!("movb {1:l}, %gs:{0}(%rip)", sym current_kprobe, in(reg) (pto_val__ as u8) as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-2 => {
-loop {
-let mut pto_val__: u16 = ((p as u64) & 65535) as u16;
-if false {
-let pto_tmp__: *mut kprobe = p;
-}
-unsafe {
-core::arch::asm!("movw {1:x}, %gs:{0}(%rip)", sym current_kprobe, in(reg) pto_val__ as u16, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-4 => {
-loop {
-let mut pto_val__: u32 = ((p as u64) & 4294967295) as u32;
-if false {
-let pto_tmp__: *mut kprobe = p;
-}
-unsafe {
-core::arch::asm!("movl {1:e}, %gs:{0}(%rip)", sym current_kprobe, in(reg) pto_val__ as u32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-8 => {
-loop {
-let mut pto_val__: u64 = p as u64;
-if false {
-let pto_tmp__: *mut kprobe = p;
-}
-unsafe {
-core::arch::asm!("movq {1:r}, %gs:{0}(%rip)", sym current_kprobe, in(reg) pto_val__ as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-if true {
-break;
-}
-}
-let __v7: u64 = (unsafe { (*regs).flags }) & _BITUL!(9i32);
-unsafe {
-(*kcb).kprobe_old_flags = __v7;
-}
-unsafe {
-(*kcb).kprobe_saved_flags = __v7;
-}
+    __this_cpu_preempt_check(c"write".as_ptr() as *const u8);
+    __verify_pcpu_ptr__15!();
+    match (const { core::mem::size_of::<*mut kprobe>() }) as u64 {
+        1 => {
+            let pto_val__: u8 = ((p as u64) & 0xff) as u8;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = p;
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movb {1:l}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) (pto_val__ as u8) as u32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        2 => {
+            let pto_val__: u16 = ((p as u64) & 0xffff) as u16;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = p;
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movw {1:x}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        4 => {
+            let pto_val__: u32 = ((p as u64) & 0xffffffff) as u32;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = p;
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movl {1:e}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        8 => {
+            let pto_val__: u64 = p as u64;
+            if false {
+                let mut pto_tmp__: *mut kprobe = core::ptr::null_mut();
+                pto_tmp__ = p;
+                pto_tmp__;
+            }
+            unsafe {
+                core::arch::asm!(
+                    "movq {1:r}, %gs:{0}(%rip)",
+                    sym current_kprobe,
+                    in(reg) pto_val__,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    let __v1: u64 = (unsafe { (*regs).flags }) & X86_EFLAGS_IF!();
+    unsafe {
+        (*kcb).kprobe_old_flags = __v1;
+        (*kcb).kprobe_saved_flags = __v1;
+    }
 }
 
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_post_process")]
-extern "C" fn kprobe_post_process(cur: *mut kprobe, regs: *mut pt_regs, kcb: *mut kprobe_ctlblk) {
-// Restore back the original saved kprobes variables and continue.
-if (unsafe { (*kcb).kprobe_status }) == 4 {
-// This will restore both kcb and current_kprobe
-restore_previous_kprobe(kcb);
-} else {
-// Always update the kcb status because
-// reset_curent_kprobe() doesn't update kcb.
-unsafe {
-(*kcb).kprobe_status = 8;
-}
-if (unsafe { (*cur).post_handler }) != None {
-unsafe { unsafe { (*cur).post_handler }.unwrap()(cur, regs, 0u64) };
-}
-reset_current_kprobe();
-}
+extern "C" fn kprobe_post_process(
+    cur: *mut kprobe,
+    regs: *mut pt_regs,
+    kcb: *mut kprobe_ctlblk,
+) {
+    // Restore back the original saved kprobes variables and continue.
+    if (unsafe { (*kcb).kprobe_status }) == (KPROBE_REENTER as u64) {
+        // This will restore both kcb and current_kprobe
+        restore_previous_kprobe(kcb);
+    } else {
+        // Always update the kcb status because
+        // reset_curent_kprobe() doesn't update kcb.
+        unsafe {
+            (*kcb).kprobe_status = KPROBE_HIT_SSDONE as u64;
+        }
+        if (unsafe { (*cur).post_handler }) != None {
+            unsafe { (*cur).post_handler.unwrap()(cur, regs, 0u64) };
+        }
+        reset_current_kprobe();
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_post_process: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_post_process> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_post_process> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs, *mut kprobe_ctlblk)>, *const ()>(Some(kprobe_post_process)) });
-__t0
+static mut _kbl_addr_kprobe_post_process: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_post_process> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_post_process> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs, *mut kprobe_ctlblk)>, *const ()>(
+                    Some(kprobe_post_process),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.setup_singlestep")]
-extern "C" fn setup_singlestep(p: *mut kprobe, regs: *mut pt_regs, kcb: *mut kprobe_ctlblk, reenter: i32) {
-if (unsafe { setup_detour_execution(p, regs, reenter) }) != 0 {
-return;
-}
-if reenter != 0 {
-save_previous_kprobe(kcb);
-set_current_kprobe(p, regs, kcb);
-unsafe {
-(*kcb).kprobe_status = 4;
-}
-} else {
-unsafe {
-(*kcb).kprobe_status = 2;
-}
-}
-if (unsafe { (*p).ainsn.emulate_op }) != None {
-unsafe { unsafe { (*p).ainsn.emulate_op }.unwrap()(p, regs) };
-kprobe_post_process(p, regs, kcb);
-return;
-}
-// Disable interrupt, and set ip register on trampoline
-let __v1: u64 = unsafe { (*regs).flags };
-let __v2: u64 = __v1 & !_BITUL!(9i32);
-unsafe {
-(*regs).flags = __v2;
-}
-unsafe {
-(*regs).ip = (*p).ainsn.insn as u64;
-}
+extern "C" fn setup_singlestep(
+    p: *mut kprobe,
+    regs: *mut pt_regs,
+    kcb: *mut kprobe_ctlblk,
+    reenter: i32,
+) {
+    if (unsafe { setup_detour_execution(p, regs, reenter) }) != 0 {
+        return;
+    }
+    if reenter != 0 {
+        save_previous_kprobe(kcb);
+        set_current_kprobe(p, regs, kcb);
+        unsafe {
+            (*kcb).kprobe_status = KPROBE_REENTER as u64;
+        }
+    } else {
+        unsafe {
+            (*kcb).kprobe_status = KPROBE_HIT_SS as u64;
+        }
+    }
+    if (unsafe { (*p).ainsn.emulate_op }) != None {
+        unsafe { (*p).ainsn.emulate_op.unwrap()(p, regs) };
+        kprobe_post_process(p, regs, kcb);
+        return;
+    }
+    // Disable interrupt, and set ip register on trampoline
+    unsafe {
+        (*regs).flags &= !X86_EFLAGS_IF!();
+        (*regs).ip = (*p).ainsn.insn as u64;
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_setup_singlestep: core::mem::MaybeUninit<__SlateImage__kbl_addr_setup_singlestep> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_setup_singlestep> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs, *mut kprobe_ctlblk, i32)>, *const ()>(Some(setup_singlestep)) });
-__t0
+static mut _kbl_addr_setup_singlestep: core::mem::MaybeUninit<__SlateImage__kbl_addr_setup_singlestep> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_setup_singlestep> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs, *mut kprobe_ctlblk, i32)>, *const ()>(
+                    Some(setup_singlestep),
+                ),
+            )
+    };
+    __t0
 };
 
 /// Called after single-stepping.  p->addr is the address of the
@@ -8942,146 +9571,162 @@ __t0
 /// When the 2nd "int3" handled, the regs->ip and regs->flags needs to
 /// be adjusted, so that we can resume execution on correct code.
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.resume_singlestep")]
-extern "C" fn resume_singlestep(p: *mut kprobe, regs: *mut pt_regs, kcb: *mut kprobe_ctlblk) {
-let copy_ip: u64 = (unsafe { (*p).ainsn.insn }) as u64;
-let orig_ip: u64 = (unsafe { (*p).addr }) as u64;
-// Restore saved interrupt flag and ip register
-unsafe {
-(*regs).flags = (*regs).flags | (*kcb).kprobe_saved_flags;
-}
-// Note that regs->ip is executed int3 so must be a step back
-let __v4: u64 = unsafe { (*regs).ip };
-unsafe {
-(*regs).ip = __v4.wrapping_add(orig_ip.wrapping_sub(copy_ip).wrapping_sub(1));
-}
+extern "C" fn resume_singlestep(
+    p: *mut kprobe,
+    regs: *mut pt_regs,
+    kcb: *mut kprobe_ctlblk,
+) {
+    let copy_ip: u64 = unsafe { (*p).ainsn.insn as u64 };
+    let orig_ip: u64 = unsafe { (*p).addr as u64 };
+    // Restore saved interrupt flag and ip register
+    unsafe {
+        (*regs).flags |= (*kcb).kprobe_saved_flags;
+    }
+    // Note that regs->ip is executed int3 so must be a step back
+    unsafe {
+        (*regs).ip = (*regs).ip
+            .wrapping_add(
+                orig_ip.wrapping_sub(copy_ip).wrapping_sub(INT3_INSN_SIZE as u64),
+            );
+    }
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_resume_singlestep: core::mem::MaybeUninit<__SlateImage__kbl_addr_resume_singlestep> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_resume_singlestep> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs, *mut kprobe_ctlblk)>, *const ()>(Some(resume_singlestep)) });
-__t0
+static mut _kbl_addr_resume_singlestep: core::mem::MaybeUninit<__SlateImage__kbl_addr_resume_singlestep> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_resume_singlestep> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs, *mut kprobe_ctlblk)>, *const ()>(
+                    Some(resume_singlestep),
+                ),
+            )
+    };
+    __t0
 };
 
 // We have reentered the kprobe_handler(), since another probe was hit while
 // within the handler. We save the original kprobes variables and just single
 // step on the instruction of the new probe without calling any user handlers.
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.reenter_kprobe")]
-extern "C" fn reenter_kprobe(p: *mut kprobe, regs: *mut pt_regs, kcb: *mut kprobe_ctlblk) -> i32 {
-// A probe has been hit in the codepath leading up to, or just
-// after, single-stepping of a probed instruction. This entire
-// codepath should strictly reside in .kprobes.text section.
-// Raise a BUG or we'll continue in an endless reentering loop
-// and eventually a stack overflow.
-// impossible cases
-match unsafe { (*kcb).kprobe_status } {
-1 | 2 | 8 => {
-unsafe { kprobes_inc_nmissed_count(p) };
-setup_singlestep(p, regs, kcb, 1i32);
-}
-4 => {
-let mut __v1: i32;
-while false {
-}
-__v1 = unsafe { _printk(c"\x013Unrecoverable kprobe detected.\n".as_ptr() as *const u8) };
-// A probe has been hit in the codepath leading up to, or just
-// after, single-stepping of a probed instruction. This entire
-// codepath should strictly reside in .kprobes.text section.
-// Raise a BUG or we'll continue in an endless reentering loop
-// and eventually a stack overflow.
-unsafe { dump_kprobe(p) };
-loop {
-unsafe {
-core::arch::asm!("664: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 664b - ., 3; .popsection\n# {0}", const 664 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string_reenter_kprobe_3, sym __slate_asm_string_reenter_kprobe_4, const 953 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-let mut _v8: i64;
-let mut __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("665: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 665b - ., 3; .popsection\n# {0}", const 665 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_reenter_kprobe_8, sym __slate_asm_string_reenter_kprobe_9, const 956 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("666: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 666b - ., 4; .popsection\n# {0}", const 666 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-_v8 = (__ret_warn_on != 0) as i64;
-// impossible cases
-return 0;
-}
-_ => {
-let mut __v7: i64;
-let __ret_warn_on: i32 = true as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("665: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 665b - ., 3; .popsection\n# {0}", const 665 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_reenter_kprobe_8, sym __slate_asm_string_reenter_kprobe_9, const 956 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("666: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 666b - ., 4; .popsection\n# {0}", const 666 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v7 = (__ret_warn_on != 0) as i64;
-// impossible cases
-return 0;
-}
-}
-1
+extern "C" fn reenter_kprobe(
+    p: *mut kprobe,
+    regs: *mut pt_regs,
+    kcb: *mut kprobe_ctlblk,
+) -> i32 {
+    match unsafe { (*kcb).kprobe_status } {
+        0x00000001 | 0x00000002 | 0x00000008 => {
+            unsafe { kprobes_inc_nmissed_count(p) };
+            setup_singlestep(p, regs, kcb, 1i32);
+        }
+        0x00000004 => {
+            printk!(c"\x013Unrecoverable kprobe detected.\n".as_ptr() as *mut u8);
+            // A probe has been hit in the codepath leading up to, or just
+            // after, single-stepping of a probed instruction. This entire
+            // codepath should strictly reside in .kprobes.text section.
+            // Raise a BUG or we'll continue in an endless reentering loop
+            // and eventually a stack overflow.
+            unsafe { dump_kprobe(p) };
+            unsafe {
+                core::arch::asm!(
+                    "664: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 664b - ., 3; .popsection\n# {0}",
+                    const 664i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                    sym __slate_asm_string_reenter_kprobe_2,
+                    sym __slate_asm_string_reenter_kprobe_3,
+                    const 953i32,
+                    const 0i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+            }
+            unsafe { core::hint::unreachable_unchecked() };
+            let __ret_warn_on: i32 = true as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "665: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 665b - ., 3; .popsection\n# {0}",
+                        const 665i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_reenter_kprobe_4,
+                        sym __slate_asm_string_reenter_kprobe_5,
+                        const 956i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "666: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 666b - ., 4; .popsection\n# {0}",
+                        const 666i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64; // impossible cases
+            return 0;
+        }
+        _ => {
+            let __ret_warn_on: i32 = true as i32;
+            if unlikely!(__ret_warn_on) != 0 {
+                let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+                unsafe {
+                    core::arch::asm!(
+                        "665: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 665b - ., 3; .popsection\n# {0}",
+                        const 665i32,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                        sym __slate_asm_string_reenter_kprobe_4,
+                        sym __slate_asm_string_reenter_kprobe_5,
+                        const 956i32,
+                        const 2305i32,
+                        const 16u64,
+                        options(nostack, att_syntax),
+                    );
+                    core::arch::asm!(
+                        "666: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 666b - ., 4; .popsection\n# {0}",
+                        const 666i32,
+                        options(nostack, att_syntax),
+                    );
+                }
+            }
+            (__ret_warn_on != 0) as i64; // impossible cases
+            return 0;
+        }
+    }
+    1
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_reenter_kprobe: core::mem::MaybeUninit<__SlateImage__kbl_addr_reenter_kprobe> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_reenter_kprobe> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs, *mut kprobe_ctlblk) -> i32>, *const ()>(Some(reenter_kprobe)) });
-__t0
+static mut _kbl_addr_reenter_kprobe: core::mem::MaybeUninit<__SlateImage__kbl_addr_reenter_kprobe> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_reenter_kprobe> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut kprobe, *mut pt_regs, *mut kprobe_ctlblk) -> i32>, *const ()>(
+                    Some(reenter_kprobe),
+                ),
+            )
+    };
+    __t0
 };
 
 #[inline(always)]
 fn kprobe_is_ss(kcb: *mut kprobe_ctlblk) -> i32 {
-((unsafe { (*kcb).kprobe_status }) == 2 || (unsafe { (*kcb).kprobe_status }) == 4) as i32
+    ((unsafe { (*kcb).kprobe_status }) == (KPROBE_HIT_SS as u64)
+        || (unsafe { (*kcb).kprobe_status }) == (KPROBE_REENTER as u64)) as i32
 }
 
 /// Interrupts are disabled on entry as trap3 is an interrupt gate and they
@@ -9089,155 +9734,184 @@ fn kprobe_is_ss(kcb: *mut kprobe_ctlblk) -> i32 {
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_int3_handler")]
 extern "C" fn kprobe_int3_handler(regs: *mut pt_regs) -> i32 {
-let mut p: *mut kprobe = unsafe { core::mem::zeroed() };
-if user_mode(regs) != 0 {
-return 0;
-}
-let addr: *mut u8 = unsafe { (*regs).ip }.wrapping_sub(core::mem::size_of::<u8>() as u64) as *mut u8;
-// We don't want to be preempted for the entire duration of kprobe
-// processing. Since int3 and debug trap disables irqs and we clear
-// IF while singlestepping, it must be no preemptible.
-let kcb: *mut kprobe_ctlblk = get_kprobe_ctlblk();
-p = unsafe { get_kprobe(addr as *mut ()) };
-if !p.is_null() {
-if !kprobe_running().is_null() {
-if reenter_kprobe(p, regs, kcb) != 0 {
-return 1;
-}
-} else {
-set_current_kprobe(p, regs, kcb);
-unsafe {
-(*kcb).kprobe_status = 1;
-}
-// If we have no pre-handler or it returned 0, we
-// continue with normal processing.  If we have a
-// pre-handler and it returned non-zero, that means
-// user handler setup registers to exit to another
-// instruction, we must skip the single stepping.
-let __v0: bool = (unsafe { (*p).pre_handler }) == None || (unsafe { unsafe { (*p).pre_handler }.unwrap()(p, regs) }) == 0;
-if __v0 {
-setup_singlestep(p, regs, kcb, 0i32);
-} else {
-reset_current_kprobe();
-}
-return 1;
-}
-} else {
-if kprobe_is_ss(kcb) != 0 {
-p = kprobe_running();
-if ((unsafe { (*p).ainsn.insn }) as u64) < unsafe { (*regs).ip } && ((unsafe { (*p).ainsn.insn }) as u64).wrapping_add(15) > unsafe { (*regs).ip } {
-// Most provably this is the second int3 for singlestep
-resume_singlestep(p, regs, kcb);
-kprobe_post_process(p, regs, kcb);
-return 1;
-}
-}
-}
-// else: not a kprobe fault; let the kernel handle it
-0
+    let mut addr: *mut u8 = core::ptr::null_mut();
+    let mut p: *mut kprobe = core::ptr::null_mut();
+    let mut kcb: *mut kprobe_ctlblk = core::ptr::null_mut();
+    if user_mode(regs) != 0 {
+        return 0;
+    }
+    addr = unsafe {
+        (*regs).ip.wrapping_sub(core::mem::size_of::<u8>() as u64) as *mut u8
+    };
+    // We don't want to be preempted for the entire duration of kprobe
+    // processing. Since int3 and debug trap disables irqs and we clear
+    // IF while singlestepping, it must be no preemptible.
+    kcb = get_kprobe_ctlblk();
+    p = unsafe { get_kprobe(addr as *mut ()) };
+    if !::slate_support::opaque_is_null(p) {
+        if !::slate_support::opaque_is_null(kprobe_running()) {
+            if reenter_kprobe(p, regs, kcb) != 0 {
+                return 1;
+            }
+        } else {
+            set_current_kprobe(p, regs, kcb);
+            unsafe {
+                (*kcb).kprobe_status = KPROBE_HIT_ACTIVE as u64;
+            }
+            // If we have no pre-handler or it returned 0, we
+            // continue with normal processing.  If we have a
+            // pre-handler and it returned non-zero, that means
+            // user handler setup registers to exit to another
+            // instruction, we must skip the single stepping.
+            if (unsafe { (*p).pre_handler }) == None
+                || (unsafe { (*p).pre_handler.unwrap()(p, regs) }) == 0 {
+                setup_singlestep(p, regs, kcb, 0i32);
+            } else {
+                reset_current_kprobe();
+            }
+            return 1;
+        }
+    } else {
+        if kprobe_is_ss(kcb) != 0 {
+            p = kprobe_running();
+            if unsafe {
+                ((*p).ainsn.insn as u64) < (*regs).ip
+                    && ((*p).ainsn.insn as u64).wrapping_add(MAX_INSN_SIZE as u64)
+                        > (*regs).ip
+            } {
+                // Most provably this is the second int3 for singlestep
+                resume_singlestep(p, regs, kcb);
+                kprobe_post_process(p, regs, kcb);
+                return 1;
+            }
+        }
+    } // else: not a kprobe fault; let the kernel handle it
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_int3_handler: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_int3_handler> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_int3_handler> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut pt_regs) -> i32>, *const ()>(Some(kprobe_int3_handler)) });
-__t0
+static mut _kbl_addr_kprobe_int3_handler: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_int3_handler> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_int3_handler> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut pt_regs) -> i32>, *const ()>(
+                    Some(kprobe_int3_handler),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.kprobes_core.kprobe_fault_handler")]
 extern "C" fn kprobe_fault_handler(regs: *mut pt_regs, trapnr: i32) -> i32 {
-let cur: *mut kprobe = kprobe_running();
-let kcb: *mut kprobe_ctlblk = get_kprobe_ctlblk();
-if unlikely__2!((unsafe { (*regs).ip }) == ((unsafe { (*cur).ainsn.insn }) as u64)) != 0 {
-// This must happen on single-stepping
-let mut __v0: i64;
-let __ret_warn_on: i32 = ((unsafe { (*kcb).kprobe_status }) != 2 && (unsafe { (*kcb).kprobe_status }) != 4) as i32;
-if unlikely!(__ret_warn_on) != 0 {
-loop {
-1i32 | BUGFLAG_TAINT!(9i32);
-unsafe {
-core::arch::asm!("667: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 667b - ., 3; .popsection\n# {0}", const 667 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection", sym __slate_asm_string_kprobe_fault_handler_1, sym __slate_asm_string_kprobe_fault_handler_2, const 1037 as i32, const 2305 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("668: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 668b - ., 4; .popsection\n# {0}", const 668 as i32, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-}
-__v0 = (__ret_warn_on != 0) as i64;
-// We are here because the instruction being single
-// stepped caused a page fault. We reset the current
-// kprobe and the ip points back to the probe address
-// and allow the page fault handler to continue as a
-// normal page fault.
-unsafe {
-(*regs).ip = (*cur).addr as u64;
-}
-// If the IF flag was set before the kprobe hit,
-// don't touch it:
-unsafe {
-(*regs).flags = (*regs).flags | (*kcb).kprobe_old_flags;
-}
-if (unsafe { (*kcb).kprobe_status }) == 4 {
-restore_previous_kprobe(kcb);
-} else {
-reset_current_kprobe();
-}
-}
-0
+    let cur: *mut kprobe = kprobe_running();
+    let kcb: *mut kprobe_ctlblk = get_kprobe_ctlblk();
+    if (unsafe { unlikely__2!((*regs).ip == ((*cur).ainsn.insn as u64)) }) != 0 {
+        // This must happen on single-stepping
+        let __ret_warn_on: i32 = ((unsafe { (*kcb).kprobe_status })
+            != (KPROBE_HIT_SS as u64)
+            && (unsafe { (*kcb).kprobe_status }) != (KPROBE_REENTER as u64)) as i32;
+        if unlikely!(__ret_warn_on) != 0 {
+            let __flags: i32 = 1i32 << 0i32 | BUGFLAG_TAINT!(9i32);
+            unsafe {
+                core::arch::asm!(
+                    "667: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 667b - ., 3; .popsection\n# {0}",
+                    const 667i32,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 1b - ., 8; .popsection",
+                    sym __slate_asm_string_kprobe_fault_handler_0,
+                    sym __slate_asm_string_kprobe_fault_handler_1,
+                    const 1037i32,
+                    const 2305i32,
+                    const 16u64,
+                    options(nostack, att_syntax),
+                );
+                core::arch::asm!(
+                    "668: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 668b - ., 4; .popsection\n# {0}",
+                    const 668i32,
+                    options(nostack, att_syntax),
+                );
+            }
+        }
+        (__ret_warn_on != 0) as i64;
+        // We are here because the instruction being single
+        // stepped caused a page fault. We reset the current
+        // kprobe and the ip points back to the probe address
+        // and allow the page fault handler to continue as a
+        // normal page fault.
+        unsafe {
+            (*regs).ip = (*cur).addr as u64;
+        }
+        // If the IF flag was set before the kprobe hit,
+        // don't touch it:
+        unsafe {
+            (*regs).flags |= (*kcb).kprobe_old_flags;
+        }
+        if (unsafe { (*kcb).kprobe_status }) == (KPROBE_REENTER as u64) {
+            restore_previous_kprobe(kcb);
+        } else {
+            reset_current_kprobe();
+        }
+    }
+    0
 }
 
 #[used(compiler)]
 #[unsafe(link_section = "_kprobe_blacklist")]
-static mut _kbl_addr_kprobe_fault_handler: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_fault_handler> = unsafe {
-let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_fault_handler> = core::mem::MaybeUninit::zeroed();
-let __t1 = __t0.as_mut_ptr();
-(core::ptr::addr_of_mut!(*__t1) as *mut *const ()).write_unaligned(unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut pt_regs, i32) -> i32>, *const ()>(Some(kprobe_fault_handler)) });
-__t0
+static mut _kbl_addr_kprobe_fault_handler: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_fault_handler> = {
+    let mut __t0: core::mem::MaybeUninit<__SlateImage__kbl_addr_kprobe_fault_handler> = core::mem::MaybeUninit::zeroed();
+    let __t1 = __t0.as_mut_ptr();
+    unsafe {
+        (core::ptr::addr_of_mut!(*__t1) as *mut *const ())
+            .write_unaligned(
+                core::mem::transmute::<Option<unsafe extern "C" fn(*mut pt_regs, i32) -> i32>, *const ()>(
+                    Some(kprobe_fault_handler),
+                ),
+            )
+    };
+    __t0
 };
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn arch_populate_kprobe_blacklist() -> i32 {
-unsafe { kprobe_add_area_blacklist((core::ptr::addr_of_mut!(__entry_text_start) as *mut u8) as u64, (core::ptr::addr_of_mut!(__entry_text_end) as *mut u8) as u64) }
+    unsafe {
+        kprobe_add_area_blacklist(
+            (core::ptr::addr_of_mut!(__entry_text_start) as *mut u8) as u64,
+            (core::ptr::addr_of_mut!(__entry_text_end) as *mut u8) as u64,
+        )
+    }
 }
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn arch_init_kprobes() -> i32 {
-0
+    0
 }
 
 #[unsafe(no_mangle)]
 extern "C" fn arch_trampoline_kprobe(p: *mut kprobe) -> i32 {
-0
+    0
 }
 
-static __slate_asm_string_instrument_atomic_check_alignment_3: [u8; 1] = *b"\0";
+static __slate_asm_string_instrument_atomic_check_alignment_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_instrument_atomic_check_alignment_4: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
+static __slate_asm_string_instrument_atomic_check_alignment_1: [u8; 58] = *b"/home/takashi/c-corpus/linux/include/linux/instrumented.h\0";
 
-static __slate_asm_string_kprobe_fault_handler_1: [u8; 1] = *b"\0";
+static __slate_asm_string_kprobe_fault_handler_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string_kprobe_fault_handler_2: [u8; 60] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/kprobes/core.c\0";
+static __slate_asm_string_kprobe_fault_handler_1: [u8; 60] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/kprobes/core.c\0";
 
-static __slate_asm_string_reenter_kprobe_3: [u8; 1] = *b"\0";
+static __slate_asm_string_reenter_kprobe_2: [u8; 1] = *b"\0";
 
-static __slate_asm_string_reenter_kprobe_4: [u8; 60] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/kprobes/core.c\0";
+static __slate_asm_string_reenter_kprobe_3: [u8; 60] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/kprobes/core.c\0";
 
-static __slate_asm_string_reenter_kprobe_8: [u8; 1] = *b"\0";
+static __slate_asm_string_reenter_kprobe_4: [u8; 1] = *b"\0";
 
-static __slate_asm_string_reenter_kprobe_9: [u8; 60] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/kprobes/core.c\0";
+static __slate_asm_string_reenter_kprobe_5: [u8; 60] = *b"/home/takashi/c-corpus/linux/arch/x86/kernel/kprobes/core.c\0";

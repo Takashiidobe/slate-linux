@@ -602,7 +602,6 @@
 //! iterate over multi-page bvec
 //! Maximum number of blkcg policies allowed to be registered concurrently.
 //! Defined here to simplify include dependency.
-//! Vendor specific CDBs start here
 //! The Well Known LUNS (SAM-3) in our int representation of a LUN
 //! See the comment in asm-generic/io.h about ioremap_np().
 //! These macros should be used after a dma_map_sg call has been done
@@ -635,9 +634,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -2207,56 +2203,83 @@
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
 macro_rules! ARRAY_SIZE__4 {
-() => {
-((core::mem::size_of::<[*const u8; 192]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__16!() as u64)
-};
+    () => {
+        ((core::mem::size_of::<[*const u8; 20]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__32!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__16 {
-() => {
-((core::mem::size_of::<[error_info; 756]>() as u64) / (core::mem::size_of::<error_info>() as u64)).wrapping_add(__must_be_array__34!() as u64)
-};
+macro_rules! ARRAY_SIZE__6 {
+    () => {
+        ((core::mem::size_of::<[value_name_pair; 9]>() as u64)
+                / (core::mem::size_of::<value_name_pair>() as u64))
+            .wrapping_add(__must_be_array__30!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__19 {
-() => {
-((core::mem::size_of::<[*const u8; 16]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__3!() as u64)
-};
+macro_rules! ARRAY_SIZE__7 {
+    () => {
+        ((core::mem::size_of::<[*const u8; 192]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__33!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__23 {
-() => {
-((core::mem::size_of::<[value_name_pair; 9]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(__must_be_array__15!() as u64)
-};
+macro_rules! ARRAY_SIZE__14 {
+    () => {
+        ((core::mem::size_of::<[error_info; 756]>() as u64)
+                / (core::mem::size_of::<error_info>() as u64))
+            .wrapping_add(__must_be_array__25!() as u64)
+    };
 }
 
 /// ARRAY_SIZE - get the number of elements in array @arr
 /// @arr: array to be sized
-macro_rules! ARRAY_SIZE__24 {
-() => {
-((core::mem::size_of::<[*const u8; 20]>() as u64) / (core::mem::size_of::<*const u8>() as u64)).wrapping_add(__must_be_array__7!() as u64)
-};
+macro_rules! ARRAY_SIZE__15 {
+    () => {
+        ((core::mem::size_of::<[*const u8; 16]>() as u64)
+                / (core::mem::size_of::<*const u8>() as u64))
+            .wrapping_add(__must_be_array__12!() as u64)
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+const VENDOR_SPECIFIC_CDB: i32 = 0xc0i32;
+
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2266,53 +2289,67 @@ macro_rules! ____is_defined {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
-macro_rules! __must_be_array__3 {
-() => {
-core::mem::size_of::<__SlateRecord_constants_c_367>() as i32
-};
+macro_rules! __must_be_array__12 {
+    () => {
+        core::mem::size_of::<__SlateRecord_constants_c_367>() as i32
+    };
 }
 
-macro_rules! __must_be_array__7 {
-() => {
-core::mem::size_of::<__SlateRecord_constants_c_414>() as i32
-};
+macro_rules! __must_be_array__25 {
+    () => {
+        core::mem::size_of::<__SlateRecord_constants_c_385>() as i32
+    };
 }
 
-macro_rules! __must_be_array__15 {
-() => {
-core::mem::size_of::<__SlateRecord_constants_c_438>() as i32
-};
+macro_rules! __must_be_array__30 {
+    () => {
+        core::mem::size_of::<__SlateRecord_constants_c_438>() as i32
+    };
 }
 
-macro_rules! __must_be_array__16 {
-() => {
-core::mem::size_of::<__SlateRecord_constants_c_271>() as i32
-};
+macro_rules! __must_be_array__32 {
+    () => {
+        core::mem::size_of::<__SlateRecord_constants_c_414>() as i32
+    };
 }
 
-macro_rules! __must_be_array__34 {
-() => {
-core::mem::size_of::<__SlateRecord_constants_c_385>() as i32
-};
+macro_rules! __must_be_array__33 {
+    () => {
+        core::mem::size_of::<__SlateRecord_constants_c_271>() as i32
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__3 {
-() => {
-((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<u64>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2325,34 +2362,31 @@ macro_rules! __native_word__3 {
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! host_byte {
-($result:expr) => {
-($result) >> 16i32 & 255
-};
+    ($result:expr) => {
+        ($result) >> 16i32 & 0xff
+    };
 }
 
 /// Subtract two ktime_t variables. rem = lhs -rhs:
 macro_rules! ktime_sub {
-($lhs:expr, $rhs:expr) => {
-$lhs.wrapping_sub($rhs)
-};
+    ($lhs:expr, $rhs:expr) => {
+        $lhs.wrapping_sub($rhs)
+    };
 }
 
 unsafe extern "C" {
-    static mut kmsg_fops: file_operations;
+    static kmsg_fops: file_operations;
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
-    static mut cpuinfo_op: seq_operations;
+    static const_current_task: *mut task_struct;
+    static cpuinfo_op: seq_operations;
     static mut sighand_cachep: *mut kmem_cache;
     fn __bad_size_call_parameter();
     fn __compiletime_assert_0();
@@ -2366,17 +2400,15 @@ unsafe extern "C" {
 // The type of an index into the pagecache.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2385,13 +2417,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2400,7 +2430,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2408,13 +2437,11 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2423,14 +2450,12 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2439,16 +2464,14 @@ struct static_call_site {
     key: i32,
 }
 
-
 // __ADDRESSABLE() is used to ensure the key symbol doesn't get stripped from
 // the symbol table so that objtool can reference it when it generates the
 // .static_call_sites section.
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2466,28 +2489,21 @@ struct qspinlock {
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qrwlock {
-    __slate_anon_0: __SlateRecord_qrwlock_types_h_27,
+    __slate_anon_0: __SlateRecord_qrwlock_types_h_14,
     wait_lock: qspinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_bitmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct lock_class_key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct lock_class_key {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct lockdep_map {
-}
-
+struct lockdep_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2495,31 +2511,27 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2527,28 +2539,25 @@ struct ratelimit_state {
     lock: raw_spinlock,
     interval: i32,
     burst: i32,
-    rs_n_left: __SlateRecord_types_h_190,
-    missed: __SlateRecord_types_h_190,
+    rs_n_left: __SlateRecord_types_h_188,
+    missed: __SlateRecord_types_h_188,
     flags: u32,
     begin: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qrwlock_types_h_27 {
-    cnts: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qrwlock_types_h_27_2,
+union __SlateRecord_qrwlock_types_h_14 {
+    cnts: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qrwlock_types_h_16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qrwlock_types_h_27_2 {
+struct __SlateRecord_qrwlock_types_h_16 {
     wlocked: u8,
     __lstate: [u8; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2560,77 +2569,87 @@ struct bug_entry {
     flags: u16,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_0() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_0() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 #[repr(C)]
@@ -2640,20 +2659,17 @@ struct range {
     end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_21 {
     pte: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_64_types_h_22 {
     pmd: u64,
 }
-
 
 // was written to (raised by CPU)
 // on 4KB pages
@@ -2681,13 +2697,11 @@ struct pgprot {
     pgprot: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
-
 
 // No need to mask any bits for !PAE
 #[repr(C)]
@@ -2695,7 +2709,6 @@ struct __SlateRecord_pgtable_types_h_295 {
 struct __SlateRecord_pgtable_types_h_368 {
     pud: u64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2705,7 +2718,6 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits111U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct jump_entry {
@@ -2713,7 +2725,6 @@ struct jump_entry {
     target: i32,
     key: i64,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2723,13 +2734,11 @@ struct orc_entry {
     __slate_bits_0: __slate_bits::__SlateBits116U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpumask {
     bits: [u64; 1],
 }
-
 
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
@@ -2741,7 +2750,6 @@ struct cpumask {
 struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2766,20 +2774,17 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2790,7 +2795,6 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct restart_block {
@@ -2798,7 +2802,6 @@ struct restart_block {
     r#fn: Option<unsafe extern "C" fn(*mut restart_block) -> i64>,
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2809,14 +2812,12 @@ struct thread_info {
     cpu: u32,
 }
 
-
 // 32-bit address space on 64 bits
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2824,23 +2825,20 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rwlock {
     raw_lock: qrwlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2853,12 +2851,9 @@ struct futex_sched_data {
     state: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2868,10 +2863,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2881,21 +2875,18 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2904,19 +2895,15 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2925,7 +2912,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2938,7 +2924,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -2948,14 +2933,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2966,13 +2949,11 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2982,7 +2963,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -2991,13 +2971,11 @@ struct rb_node {
     rb_left: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3007,19 +2985,15 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3028,25 +3002,19 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3055,12 +3023,9 @@ struct timerqueue_linked_node {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3076,7 +3041,6 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timer_list {
@@ -3086,34 +3050,27 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid_namespace {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3122,13 +3079,11 @@ struct rlimit {
     rlim_max: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3136,7 +3091,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3150,21 +3104,18 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3172,9 +3123,8 @@ struct sigaction {
     sa_handler: Option<unsafe extern "C" fn(i32)>,
     sa_flags: u64,
     sa_restorer: Option<unsafe extern "C" fn()>,
-    sa_mask: __SlateRecord_signal_h_25,
+    sa_mask: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3182,12 +3132,9 @@ struct k_sigaction {
     sa: sigaction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3198,7 +3145,6 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
@@ -3206,12 +3152,9 @@ struct arch_tlbflush_unmap_batch {
     unmapped_pages: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3221,7 +3164,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -3229,7 +3171,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3243,14 +3184,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3260,7 +3199,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -3269,14 +3207,12 @@ struct posix_cputimers_work {
     scheduled: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3287,7 +3223,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3295,7 +3230,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3307,14 +3241,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3326,7 +3258,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -3335,14 +3266,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3352,14 +3281,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3369,7 +3296,6 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct irq_work {
@@ -3378,31 +3304,26 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ucounts {
-}
-
+struct ucounts {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3410,14 +3331,12 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rseq_ids {
     __slate_anon_0: __SlateRecord_rseq_types_h_74,
     node_id: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3429,7 +3348,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_mm_cid {
@@ -3438,13 +3356,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3463,20 +3379,17 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount_spinlock {
     seqcount: seqcount,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3485,26 +3398,21 @@ struct seqlock {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_13 {
+struct __SlateRecord_uidgid_types_h_11 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct workqueue_struct {
-}
-
+struct workqueue_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3514,12 +3422,9 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3528,14 +3433,12 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3546,14 +3449,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3563,14 +3464,12 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
     error: u16,
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3579,16 +3478,14 @@ struct __SlateRecord_rseq_types_h_54 {
     slowpath: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3597,14 +3494,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 // Convenience macros for the sake of set_current_state:
 // get_task_state():
@@ -3656,7 +3551,6 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_info {
@@ -3669,14 +3563,12 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3691,7 +3583,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3722,7 +3613,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3755,7 +3645,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -3767,7 +3656,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3789,14 +3677,12 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
     b: __SlateRecord_sched_h_791,
     s: u32,
 }
-
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -3806,12 +3692,9 @@ struct wake_q_node {
     next: *mut wake_q_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3820,19 +3703,15 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cnt: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3951,16 +3830,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4044,7 +3923,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 // Per process flags
 // I'm a virtual CPU
 // I am an IDLE thread
@@ -4072,30 +3950,21 @@ struct sched_cache_time {
     epoch: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct fs_struct {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4111,66 +3980,45 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4178,7 +4026,6 @@ struct old_timespec32 {
     tv_sec: i32,
     tv_nsec: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4192,8 +4039,8 @@ struct kstat {
     ino: u64,
     dev: u32,
     rdev: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     size: i64,
     atime: timespec64,
     mtime: timespec64,
@@ -4212,7 +4059,6 @@ struct kstat {
     atomic_write_segments_max: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_entry {
@@ -4222,7 +4068,6 @@ struct wait_queue_entry {
     entry: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wait_queue_head {
@@ -4230,24 +4075,17 @@ struct wait_queue_head {
     head: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4256,14 +4094,12 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct completion {
     done: u32,
     wait: swait_queue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4274,7 +4110,6 @@ struct shrink_control {
     nr_scanned: u64,
     memcg: *mut mem_cgroup,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4289,9 +4124,8 @@ struct shrinker {
     rcu: callback_head,
     private_data: *mut (),
     list: list_head,
-    nr_deferred: *mut __SlateRecord_types_h_197,
+    nr_deferred: *mut __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4299,14 +4133,12 @@ struct kref {
     refcount: refcount_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcu_gp_seq {
     norm: u64,
     exp: u64,
 }
-
 
 // Defined as a macro as it is a very low level header included from
 // areas that don't even know about current.  This gives the rcu_read_lock()
@@ -4441,23 +4273,19 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4468,14 +4296,13 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 // Add a ktime_t variable and a scalar nanosecond value.
 // res = kt + nsval:
 // Subtract a scalar nanosecod from a ktime_t variable
 // res = kt - nsval:
 // Map the ktime_t to timespec conversion to ns_to_timespec function
 fn ktime_to_ns(kt: i64) -> i64 {
-kt
+    kt
 }
 
 #[repr(C)]
@@ -4486,7 +4313,6 @@ struct delayed_work {
     wq: *mut workqueue_struct,
     cpu: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4499,7 +4325,6 @@ struct rcu_segcblist {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4507,20 +4332,16 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4544,7 +4365,6 @@ struct srcu_data {
     ssp: *mut srcu_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_node {
@@ -4556,7 +4376,6 @@ struct srcu_node {
     grplo: i32,
     grphi: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4579,7 +4398,7 @@ struct srcu_usage {
     srcu_barrier_seq: u64,
     srcu_barrier_mutex: mutex,
     srcu_barrier_completion: completion,
-    srcu_barrier_cpu_cnt: __SlateRecord_types_h_190,
+    srcu_barrier_cpu_cnt: __SlateRecord_types_h_188,
     reschedule_jiffies: u64,
     reschedule_count: u64,
     work: delayed_work,
@@ -4587,30 +4406,21 @@ struct srcu_usage {
     srcu_ssp: *mut srcu_struct,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4622,7 +4432,6 @@ struct srcu_struct {
     srcu_sup: *mut srcu_usage,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe {
@@ -4632,7 +4441,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -4641,12 +4449,9 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4656,12 +4461,9 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct user_namespace {
-}
-
+struct user_namespace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4679,14 +4481,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4703,13 +4503,11 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4720,18 +4518,15 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mem_cgroup {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mem_cgroup {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -4739,44 +4534,39 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_288 {
+struct __SlateRecord_mm_types_h_286 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4787,18 +4577,13 @@ struct folio {
     __slate_anon_3: __SlateRecord_mm_types_h_497,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4806,12 +4591,9 @@ struct __SlateRecord_mm_types_h_701 {
     v: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_userfaultfd_ctx {
-}
-
+struct vm_userfaultfd_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4820,7 +4602,6 @@ struct pfnmap_track_ctx {
     pfn: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4831,15 +4612,13 @@ struct mmap_action {
     __slate_bits_0: __slate_bits::__SlateBits394U0,
 }
 
-
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4850,13 +4629,12 @@ struct vm_area_desc {
     end: u64,
     pgoff: u64,
     vm_file: *mut file,
-    vma_flags: __SlateRecord_mm_types_h_871,
+    vma_flags: __SlateRecord_mm_types_h_869,
     page_prot: pgprot,
     vm_ops: *const vm_operations_struct,
     private_data: *mut (),
     action: mmap_action,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4873,7 +4651,7 @@ struct vm_area_struct {
     vm_pgoff: u64,
     vm_file: *mut file,
     vm_private_data: *mut (),
-    swap_readahead_info: __SlateRecord_types_h_197,
+    swap_readahead_info: __SlateRecord_types_h_195,
     vm_policy: *mut mempolicy,
     __slate_pad_14: [u8; 8],
     vm_refcnt: refcount_struct,
@@ -4883,21 +4661,17 @@ struct vm_area_struct {
     pfnmap_track_ctx: *mut pfnmap_track_ctx,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4905,7 +4679,6 @@ union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4915,7 +4688,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -4924,14 +4696,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4940,14 +4710,12 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mm_struct {
     __slate_anon_0: __SlateRecord_mm_types_h_1176,
     flexible_array: [u8; 0],
 }
-
 
 // Clear the access bit
 // Clear the dirty bit
@@ -4965,7 +4733,6 @@ struct xarray {
     xa_head: *mut (),
 }
 
-
 // We encode errnos in the xas->xa_node.  If an error has happened, we need to
 // drop the lock to fix it, and once we've done so the xa_state is invalid.
 #[repr(C)]
@@ -4976,14 +4743,12 @@ struct list_lru_one {
     lock: spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4992,7 +4757,6 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
@@ -5000,27 +4764,22 @@ struct __SlateRecord_uprobes_h_142 {
     dup_xol_addr: u64,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct list_lru_node {
     lru: list_lru_one,
-    nr_items: __SlateRecord_types_h_197,
+    nr_items: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct list_lru {
     node: *mut list_lru_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5029,21 +4788,17 @@ struct hlist_bl_node {
     pprev: *mut *mut hlist_bl_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uuid_h_21 {
+struct __SlateRecord_uuid_h_19 {
     b: [u8; 16],
 }
-
 
 // The length of a UUID string ("aaaaaaaa-bbbb-cccc-dddd-eeeeeeeeeeee")
 // not including trailing NUL.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5053,13 +4808,11 @@ struct exception_table_entry {
     data: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_capability_h_24 {
     val: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5067,7 +4820,6 @@ struct assoc_array {
     root: *mut assoc_array_ptr,
     nr_leaves_on_tree: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5079,7 +4831,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -5088,7 +4839,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5099,14 +4849,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5115,22 +4863,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5139,14 +4883,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5155,7 +4897,6 @@ struct key_tag {
     usage: refcount_struct,
     removed: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5167,7 +4908,6 @@ struct keyring_index_key {
     description: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_406 {
@@ -5175,19 +4915,17 @@ union __SlateRecord_mm_types_h_406 {
     page: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_407 {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_410,
     mapping: *mut address_space,
     __slate_anon_3: __SlateRecord_mm_types_h_425,
     __slate_anon_4: __SlateRecord_mm_types_h_429,
-    _mapcount: __SlateRecord_types_h_190,
-    _refcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5197,14 +4935,12 @@ union __SlateRecord_mm_types_h_410 {
     pgmap: *mut dev_pagemap,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_414 {
     __filler: *mut (),
     mlock_count: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5213,7 +4949,6 @@ union key_payload {
     data: [*mut (); 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_425 {
@@ -5221,15 +4956,13 @@ union __SlateRecord_mm_types_h_425 {
     share: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_429 {
     private: *mut (),
-    swap: __SlateRecord_mm_types_h_288,
+    swap: __SlateRecord_mm_types_h_286,
     migrate_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5238,17 +4971,15 @@ union __SlateRecord_mm_types_h_451 {
     __page_1: page,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_452 {
     _flags_1: u64,
     _head_1: u64,
     __slate_anon_2: __SlateRecord_mm_types_h_455,
-    _mapcount_1: __SlateRecord_types_h_190,
-    _refcount_1: __SlateRecord_types_h_190,
+    _mapcount_1: __SlateRecord_types_h_188,
+    _refcount_1: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5257,18 +4988,16 @@ union __SlateRecord_mm_types_h_455 {
     _usable_1: [u64; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_456 {
-    _large_mapcount: __SlateRecord_types_h_190,
-    _nr_pages_mapped: __SlateRecord_types_h_190,
-    _entire_mapcount: __SlateRecord_types_h_190,
-    _pincount: __SlateRecord_types_h_190,
+    _large_mapcount: __SlateRecord_types_h_188,
+    _nr_pages_mapped: __SlateRecord_types_h_188,
+    _entire_mapcount: __SlateRecord_types_h_188,
+    _pincount: __SlateRecord_types_h_188,
     _mm_id_mapcount: [i32; 2],
     __slate_anon_5: __SlateRecord_mm_types_h_465,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5277,14 +5006,12 @@ union __SlateRecord_mm_types_h_465 {
     _mm_ids: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_483 {
     __slate_anon_0: __SlateRecord_mm_types_h_484,
     __page_2: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5294,14 +5021,12 @@ struct __SlateRecord_mm_types_h_484 {
     _deferred_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_497 {
     __slate_anon_0: __SlateRecord_mm_types_h_498,
     __page_3: page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5314,7 +5039,6 @@ struct __SlateRecord_mm_types_h_498 {
     _hugetlb_hwpoison: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct key_restriction {
@@ -5322,7 +5046,6 @@ struct key_restriction {
     key: *mut key,
     keytype: *mut key_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5335,8 +5058,8 @@ struct key {
     security: *mut (),
     __slate_anon_6: __SlateRecord_key_h_208,
     last_used_at: i64,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
     perm: u32,
     quotalen: u16,
     datalen: u16,
@@ -5347,29 +5070,26 @@ struct key {
     restrict_link: *mut key_restriction,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct user_struct {
     __count: refcount_struct,
     epoll_watches: percpu_counter,
     unix_inflight: u64,
-    pipe_bufs: __SlateRecord_types_h_197,
+    pipe_bufs: __SlateRecord_types_h_195,
     uidhash_node: hlist_node,
-    uid: __SlateRecord_uidgid_types_h_9,
-    locked_vm: __SlateRecord_types_h_197,
+    uid: __SlateRecord_uidgid_types_h_7,
+    locked_vm: __SlateRecord_types_h_195,
     ratelimit: ratelimit_state,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct group_info {
     usage: refcount_struct,
     ngroups: i32,
-    gid: [__SlateRecord_uidgid_types_h_13; 0],
+    gid: [__SlateRecord_uidgid_types_h_11; 0],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5378,7 +5098,6 @@ union __SlateRecord_mm_types_h_830 {
     simple_ioremap: __SlateRecord_mm_types_h_837,
     map_kernel: __SlateRecord_mm_types_h_841,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5389,14 +5108,12 @@ struct __SlateRecord_mm_types_h_831 {
     pgprot: pgprot,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_837 {
     start_phys_addr: u64,
     size: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5407,19 +5124,18 @@ struct __SlateRecord_mm_types_h_841 {
     pgoff: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cred {
-    usage: __SlateRecord_types_h_197,
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    suid: __SlateRecord_uidgid_types_h_9,
-    sgid: __SlateRecord_uidgid_types_h_13,
-    euid: __SlateRecord_uidgid_types_h_9,
-    egid: __SlateRecord_uidgid_types_h_13,
-    fsuid: __SlateRecord_uidgid_types_h_9,
-    fsgid: __SlateRecord_uidgid_types_h_13,
+    usage: __SlateRecord_types_h_195,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    suid: __SlateRecord_uidgid_types_h_7,
+    sgid: __SlateRecord_uidgid_types_h_11,
+    euid: __SlateRecord_uidgid_types_h_7,
+    egid: __SlateRecord_uidgid_types_h_11,
+    fsuid: __SlateRecord_uidgid_types_h_7,
+    fsgid: __SlateRecord_uidgid_types_h_11,
     securebits: u32,
     cap_inheritable: __SlateRecord_capability_h_24,
     cap_permitted: __SlateRecord_capability_h_24,
@@ -5439,7 +5155,6 @@ struct cred {
     __slate_anon_25: __SlateRecord_cred_h_147,
 }
 
-
 // current_cred - Access the current task's subjective credentials
 //
 // Access the subjective credentials of the current task.  RCU-safe,
@@ -5450,14 +5165,12 @@ struct rhash_head {
     next: *mut rhash_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct upid {
     nr: i32,
     ns: *mut pid_namespace,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5466,7 +5179,6 @@ union __SlateRecord_mm_types_h_926 {
     vm_freeptr: __SlateRecord_mm_types_h_701,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_927 {
@@ -5474,20 +5186,16 @@ struct __SlateRecord_mm_types_h_927 {
     vm_end: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_947 {
     vm_flags: u64,
-    flags: __SlateRecord_mm_types_h_871,
+    flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct anon_vma {
-}
-
+struct anon_vma {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5495,7 +5203,6 @@ struct __SlateRecord_mm_types_h_1062 {
     rb: rb_node,
     rb_subtree_last: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5511,18 +5218,13 @@ struct pid {
     numbers: [upid; 0],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5535,11 +5237,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -5551,7 +5253,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -5572,77 +5274,69 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 fn hrtimer_get_expires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer).node.expires }
+    unsafe { (*timer).node.expires }
 }
 
 fn hrtimer_get_softexpires(timer: *const hrtimer) -> i64 {
-unsafe { (*timer)._softexpires }
+    unsafe { (*timer)._softexpires }
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_node {
-}
-
+struct device_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct irq_domain {
-}
-
+struct irq_domain {}
 
 fn hrtimer_start_expires(timer: *mut hrtimer, mode: u32) {
-let soft: i64 = hrtimer_get_softexpires(timer as *const hrtimer);
-let hard: i64 = hrtimer_get_expires(timer as *const hrtimer);
-let delta: u64 = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
-unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
+    let mut soft: i64 = 0;
+    let mut hard: i64 = 0;
+    let mut delta: u64 = 0;
+    soft = hrtimer_get_softexpires(timer as *const hrtimer);
+    hard = hrtimer_get_expires(timer as *const hrtimer);
+    delta = ktime_to_ns(ktime_sub!(hard, soft)) as u64;
+    unsafe { hrtimer_start_range_ns(timer, soft, delta, mode) };
 }
 
 fn hrtimer_restart(timer: *mut hrtimer) {
-hrtimer_start_expires(timer, 0u32);
+    hrtimer_start_expires(timer, HRTIMER_MODE_ABS);
 }
 
 #[repr(C)]
@@ -5653,7 +5347,6 @@ struct sighand_struct {
     signalfd_wqh: wait_queue_head,
     action: [k_sigaction; 64],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5667,7 +5360,6 @@ struct pacct_struct {
     ac_majflt: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct cpu_itimer {
@@ -5675,28 +5367,23 @@ struct cpu_itimer {
     incr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_cputime_atomic {
-    utime: __SlateRecord_types_h_197,
-    stime: __SlateRecord_types_h_197,
-    sum_exec_runtime: __SlateRecord_types_h_197,
+    utime: __SlateRecord_types_h_195,
+    stime: __SlateRecord_types_h_195,
+    sum_exec_runtime: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct thread_group_cputimer {
     cputime_atomic: task_cputime_atomic,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5705,27 +5392,23 @@ struct core_thread {
     next: *mut core_thread,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct core_state {
-    nr_threads: __SlateRecord_types_h_190,
+    nr_threads: __SlateRecord_types_h_188,
     dumper: core_thread,
     startup: completion,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mnt_idmap {
-}
-
+struct mnt_idmap {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct signal_struct {
     sigcnt: refcount_struct,
-    live: __SlateRecord_types_h_190,
+    live: __SlateRecord_types_h_188,
     nr_threads: i32,
     quick_threads: i32,
     thread_head: list_head,
@@ -5740,7 +5423,7 @@ struct signal_struct {
     flags: u32,
     core_state: *mut core_state,
     __slate_bits_0: __slate_bits::__SlateBits271U0,
-    next_posix_timer_id: __SlateRecord_types_h_190,
+    next_posix_timer_id: __SlateRecord_types_h_188,
     posix_timers: hlist_head,
     ignored_posix_timers: hlist_head,
     real_timer: hrtimer,
@@ -5790,37 +5473,35 @@ struct signal_struct {
     exec_update_lock: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct assoc_array_ptr {
-}
-
+struct assoc_array_ptr {}
 
 // group exit in progress
 fn task_rlimit(task: *const task_struct, limit: u32) -> u64 {
-let mut __v0: u64;
-loop {
-if !(__native_word__3!() || ((const { core::mem::size_of::<u64>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_359() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*((*(*task).signal).rlim.as_mut_ptr() as *mut rlimit).wrapping_offset(limit as isize)).rlim_cur) as *const u64) };
-__v0
+    let mut __v0: u64;
+    if !(__native_word__3!()
+        || ((const { core::mem::size_of::<u64>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_359() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*(*(*task).signal).rlim
+                .as_mut_ptr()
+                .wrapping_offset(limit as isize)).rlim_cur) as *const u64,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_type {
-}
-
+struct key_type {}
 
 fn rlimit(limit: u32) -> u64 {
-task_rlimit(get_current() as *const task_struct, limit)
+    task_rlimit(get_current() as *const task_struct, limit)
 }
 
 #[repr(C)]
@@ -5832,14 +5513,12 @@ struct rcu_sync {
     cb_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_117 {
     __slate_anon_0: __SlateRecord_key_h_118,
     x: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5848,7 +5527,6 @@ struct __SlateRecord_key_h_118 {
     desc: [u8; 6],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_rw_semaphore {
@@ -5856,16 +5534,14 @@ struct percpu_rw_semaphore {
     read_count: *mut u32,
     writer: rcuwait,
     waiters: wait_queue_head,
-    block: __SlateRecord_types_h_190,
+    block: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_projid_h_24 {
+struct __SlateRecord_projid_h_22 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5874,12 +5550,9 @@ union __SlateRecord_key_h_198 {
     serial_node: rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key_user {
-}
-
+struct key_user {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5888,14 +5561,12 @@ union __SlateRecord_key_h_208 {
     revoked_at: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_246 {
     index_key: keyring_index_key,
     __slate_anon_1: __SlateRecord_key_h_248,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5907,14 +5578,12 @@ struct __SlateRecord_key_h_248 {
     description: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_key_h_261 {
     payload: key_payload,
     __slate_anon_1: __SlateRecord_key_h_263,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5923,7 +5592,6 @@ struct __SlateRecord_key_h_263 {
     keys: assoc_array,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kqid {
@@ -5931,14 +5599,12 @@ struct kqid {
     r#type: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_cred_h_147 {
     non_rcu: i32,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5954,12 +5620,9 @@ struct mem_dqblk {
     dqb_itime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pidfs_attr {
-}
-
+struct pidfs_attr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5975,7 +5638,6 @@ struct mem_dqinfo {
     dqi_priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_pid_h_62 {
@@ -5984,7 +5646,6 @@ struct __SlateRecord_pid_h_62 {
     stashed: *mut dentry,
     attr: *mut pidfs_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5995,14 +5656,13 @@ struct dquot {
     dq_dirty: list_head,
     dq_lock: mutex,
     dq_dqb_lock: spinlock,
-    dq_count: __SlateRecord_types_h_190,
+    dq_count: __SlateRecord_types_h_188,
     dq_sb: *mut super_block,
     dq_id: kqid,
     dq_off: i64,
     dq_flags: u64,
     dq_dqb: mem_dqblk,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6017,7 +5677,6 @@ struct quota_format_ops {
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dquot_operations {
@@ -6029,11 +5688,10 @@ struct dquot_operations {
     mark_dirty: Option<unsafe extern "C" fn(*mut dquot) -> i32>,
     write_info: Option<unsafe extern "C" fn(*mut super_block, i32) -> i32>,
     get_reserved_space: Option<unsafe extern "C" fn(*mut inode) -> *mut i64>,
-    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_24) -> i32>,
+    get_projid: Option<unsafe extern "C" fn(*mut inode, *mut __SlateRecord_projid_h_22) -> i32>,
     get_inode_usage: Option<unsafe extern "C" fn(*mut inode, *mut i64) -> i32>,
     get_next_id: Option<unsafe extern "C" fn(*mut super_block, *mut kqid) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6056,7 +5714,6 @@ struct qc_dqblk {
     d_rt_spc_warns: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_type_state {
@@ -6072,7 +5729,6 @@ struct qc_type_state {
     nextents: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qc_state {
@@ -6080,24 +5736,17 @@ struct qc_state {
     s_state: [qc_type_state; 3],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct tty_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct tty_struct {
-}
-
+struct taskstats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct taskstats {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct tty_audit_buf {
-}
-
+struct tty_audit_buf {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6111,7 +5760,6 @@ struct qc_info {
     i_ino_warnlimit: u32,
     i_rt_spc_warnlimit: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6129,7 +5777,6 @@ struct quotactl_ops {
     rm_xquota: Option<unsafe extern "C" fn(*mut super_block, u32) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct quota_format_type {
@@ -6138,7 +5785,6 @@ struct quota_format_type {
     qf_owner: *mut module,
     qf_next: *mut quota_format_type,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6150,7 +5796,6 @@ struct quota_info {
     ops: [*const quota_format_ops; 3],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sb_writers {
@@ -6160,7 +5805,6 @@ struct sb_writers {
     freeze_owner: *const (),
     rw_sem: [percpu_rw_semaphore; 3],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6195,15 +5839,13 @@ struct super_operations {
     report_error: Option<unsafe extern "C" fn(*const fserror_event)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_quota_h_69 {
-    uid: __SlateRecord_uidgid_types_h_9,
-    gid: __SlateRecord_uidgid_types_h_13,
-    projid: __SlateRecord_projid_h_24,
+    uid: __SlateRecord_uidgid_types_h_7,
+    gid: __SlateRecord_uidgid_types_h_11,
+    projid: __SlateRecord_projid_h_22,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6225,7 +5867,7 @@ struct super_block {
     s_root: *mut dentry,
     s_umount: rw_semaphore,
     s_passive: refcount_struct,
-    s_active: __SlateRecord_types_h_190,
+    s_active: __SlateRecord_types_h_188,
     s_security: *mut (),
     s_xattr: *const *const xattr_handler,
     s_roots: hlist_head,
@@ -6246,7 +5888,7 @@ struct super_block {
     s_fsnotify_mask: u32,
     s_fsnotify_info: *mut fsnotify_sb_info,
     s_id: [u8; 32],
-    s_uuid: __SlateRecord_uuid_h_21,
+    s_uuid: __SlateRecord_uuid_h_19,
     s_uuid_len: u8,
     s_sysfs_name: [u8; 37],
     s_max_links: u32,
@@ -6255,7 +5897,7 @@ struct super_block {
     s_subtype: *const u8,
     __s_d_op: *const dentry_operations,
     s_shrink: *mut shrinker,
-    s_remove_count: __SlateRecord_types_h_197,
+    s_remove_count: __SlateRecord_types_h_195,
     s_readonly_remount: i32,
     s_wb_err: u32,
     s_dio_done_wq: *mut workqueue_struct,
@@ -6276,7 +5918,6 @@ struct super_block {
     s_pending_errors: refcount_struct,
 }
 
-
 // sb->s_flags.  Note that these mirror the equivalent MS_* flags where
 // represented in both.
 // Mount read-only
@@ -6287,14 +5928,12 @@ struct lockref {
     __slate_anon_0: __SlateRecord_lockref_h_26,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qstr {
     __slate_anon_0: __SlateRecord_dcache_h_50,
     name: *const u8,
 }
-
 
 // 192 bytes
 #[repr(C)]
@@ -6303,7 +5942,6 @@ union shortname_store {
     string: [u8; 40],
     words: [u64; 5],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6326,7 +5964,6 @@ struct dentry {
     __slate_anon_15: __SlateRecord_dcache_h_126,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct dentry_operations {
@@ -6347,7 +5984,6 @@ struct dentry_operations {
     d_unalias_unlock: Option<unsafe extern "C" fn(*const dentry)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct path {
@@ -6355,14 +5991,12 @@ struct path {
     dentry: *mut dentry,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct delayed_call {
     r#fn: Option<unsafe extern "C" fn(*mut ())>,
     arg: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6374,15 +6008,13 @@ struct io_cq {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_context {
-    refcount: __SlateRecord_types_h_197,
-    active_ref: __SlateRecord_types_h_190,
+    refcount: __SlateRecord_types_h_195,
+    active_ref: __SlateRecord_types_h_188,
     ioprio: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6393,42 +6025,39 @@ struct vfsmount {
     mnt_idmap: *mut mnt_idmap,
 }
 
-
 fn mnt_idmap(mnt: &vfsmount) -> *mut mnt_idmap {
-// Pairs with smp_store_release() in do_idmap_mount().
-let mut __v0: *mut mnt_idmap;
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_384() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = unsafe { core::ptr::read_volatile(core::ptr::addr_of!((*(mnt as *const vfsmount)).mnt_idmap) as *const *mut mnt_idmap) };
-__v0
+    // Pairs with smp_store_release() in do_idmap_mount().
+    let mut __v0: *mut mnt_idmap;
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut mnt_idmap>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_384() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v0 = unsafe {
+        core::ptr::read_volatile(
+            (core::ptr::addr_of!((*mnt).mnt_idmap) as *const *mut mnt_idmap)
+                as *const *mut mnt_idmap,
+        )
+    };
+    __v0
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct backing_dev_info {
-}
-
+struct backing_dev_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_17 {
+struct __SlateRecord_mnt_idmapping_h_15 {
     val: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mnt_idmapping_h_21 {
+struct __SlateRecord_mnt_idmapping_h_19 {
     val: u32,
 }
-
 
 // vfs{g,u}ids are created from k{g,u}ids.
 // We don't allow them to be created from regular {u,g}id.
@@ -6436,69 +6065,50 @@ struct __SlateRecord_mnt_idmapping_h_21 {
 // whether the mapped value is identical to value of a k{g,u}id.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct export_operations {
-}
-
+struct export_operations {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_sb_info {
-}
-
+struct fsnotify_sb_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kstatfs {
-}
-
+struct kstatfs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mount {
-}
-
+struct mount {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mtd_info {
-}
-
+struct mtd_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct super_dev {
-}
-
+struct super_dev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct writeback_control {
-}
-
+struct writeback_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xattr_handler {
-}
-
+struct xattr_handler {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fserror_event {
-}
-
+struct fserror_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct percpu_ref_data {
-    count: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
     release: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     confirm_switch: Option<unsafe extern "C" fn(*mut percpu_ref)>,
     __slate_bits_0: __slate_bits::__SlateBits539U0,
     rcu: callback_head,
     r#ref: *mut percpu_ref,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6507,13 +6117,11 @@ struct percpu_ref {
     data: *mut percpu_ref_data,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_file_ref_h_52 {
-    refcnt: __SlateRecord_types_h_197,
+struct __SlateRecord_file_ref_h_46 {
+    refcnt: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6522,14 +6130,12 @@ union __SlateRecord_lockref_h_26 {
     __slate_anon_1: __SlateRecord_lockref_h_30,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_lockref_h_30 {
     lock: spinlock,
     count: i32,
 }
-
 
 // File is embedded in backing_file object
 // File is capable of returning -EAGAIN if I/O will block
@@ -6556,7 +6162,6 @@ struct iattr {
     ia_file: *mut file,
 }
 
-
 // non-RWF related bits - start at 16
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6571,7 +6176,6 @@ struct kiocb {
     ki_waitq: *mut wait_page_queue,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_dcache_h_50 {
@@ -6579,14 +6183,12 @@ union __SlateRecord_dcache_h_50 {
     hash_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_dcache_h_51 {
     hash: u32,
     len: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6611,12 +6213,9 @@ struct address_space_operations {
     swap_deactivate: Option<unsafe extern "C" fn(*mut file)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct completion_list {
-}
-
+struct completion_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6624,7 +6223,6 @@ union __SlateRecord_dcache_h_99 {
     __d_name: qstr,
     d_name: qstr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6635,7 +6233,6 @@ union __SlateRecord_dcache_h_126 {
     waiters: *mut completion_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct address_space {
@@ -6643,7 +6240,7 @@ struct address_space {
     i_pages: xarray,
     invalidate_lock: rw_semaphore,
     gfp_mask: u32,
-    i_mmap_writable: __SlateRecord_types_h_190,
+    i_mmap_writable: __SlateRecord_types_h_188,
     i_mmap: rb_root_cached,
     nrpages: u64,
     writeback_index: u64,
@@ -6654,13 +6251,11 @@ struct address_space {
     i_mmap_rwsem: rw_semaphore,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct inode_state_flags {
     __state: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6670,8 +6265,8 @@ struct inode {
     i_flags: u32,
     i_acl: *mut posix_acl,
     i_default_acl: *mut posix_acl,
-    i_uid: __SlateRecord_uidgid_types_h_9,
-    i_gid: __SlateRecord_uidgid_types_h_13,
+    i_uid: __SlateRecord_uidgid_types_h_7,
+    i_gid: __SlateRecord_uidgid_types_h_11,
     i_op: *const inode_operations,
     i_sb: *mut super_block,
     i_mapping: *mut address_space,
@@ -6702,12 +6297,12 @@ struct inode {
     i_sb_list: list_head,
     i_wb_list: list_head,
     __slate_anon_36: __SlateRecord_fs_h_834,
-    i_version: __SlateRecord_types_h_197,
-    i_sequence: __SlateRecord_types_h_197,
-    i_count: __SlateRecord_types_h_190,
-    i_dio_count: __SlateRecord_types_h_190,
-    i_writecount: __SlateRecord_types_h_190,
-    i_readcount: __SlateRecord_types_h_190,
+    i_version: __SlateRecord_types_h_195,
+    i_sequence: __SlateRecord_types_h_195,
+    i_count: __SlateRecord_types_h_188,
+    i_dio_count: __SlateRecord_types_h_188,
+    i_writecount: __SlateRecord_types_h_188,
+    i_readcount: __SlateRecord_types_h_188,
     __slate_anon_43: __SlateRecord_fs_h_846,
     i_flctx: *mut file_lock_context,
     i_data: address_space,
@@ -6718,14 +6313,12 @@ struct inode {
     i_private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_iocontext_h_83 {
     q_node: list_head,
     __rcu_icq_cache: *mut kmem_cache,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6734,12 +6327,9 @@ union __SlateRecord_iocontext_h_87 {
     __rcu_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_context {
-}
-
+struct fs_context {}
 
 // Get bit address from inode->i_state to use with wait_var_event()
 // infrastructre.
@@ -6750,11 +6340,10 @@ struct fown_struct {
     lock: rwlock,
     pid: *mut pid,
     pid_type: u32,
-    uid: __SlateRecord_uidgid_types_h_9,
-    euid: __SlateRecord_uidgid_types_h_9,
+    uid: __SlateRecord_uidgid_types_h_7,
+    euid: __SlateRecord_uidgid_types_h_7,
     signum: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6767,7 +6356,6 @@ struct file_ra_state {
     mmap_miss: u16,
     prev_pos: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6790,9 +6378,8 @@ struct file {
     f_sb_err: u32,
     f_ep: *mut hlist_head,
     __slate_anon_17: __SlateRecord_fs_h_1287,
-    f_ref: __SlateRecord_file_ref_h_52,
+    f_ref: __SlateRecord_file_ref_h_46,
 }
-
 
 // Multigrain timestamps
 //
@@ -6809,7 +6396,6 @@ struct dir_context {
     count: i32,
     dt_flags_mask: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6850,7 +6436,6 @@ struct file_operations {
     mmap_prepare: Option<unsafe extern "C" fn(*mut vm_area_desc) -> i32>,
 }
 
-
 // File system supports uncached read/write buffered IO
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -6882,7 +6467,6 @@ struct inode_operations {
     fileattr_get: Option<unsafe extern "C" fn(*mut dentry, *mut file_kattr) -> i32>,
     get_offset_ctx: Option<unsafe extern "C" fn(*mut inode) -> *mut offset_ctx>,
 }
-
 
 // no suid or xattr security attributes
 // Note that nosuid etc flags are inode-specific: setting some file-system
@@ -6917,12 +6501,9 @@ struct file_system_type {
     i_mutex_dir_key: lock_class_key,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fiemap_extent_info {
-}
-
+struct fiemap_extent_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6930,7 +6511,6 @@ struct offset_ctx {
     mt: maple_tree,
     next_offset: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6943,18 +6523,13 @@ struct vmem_altmap {
     alloc: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct poll_table_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct poll_table_struct {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct swap_info_struct {
-}
-
+struct swap_info_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6965,24 +6540,17 @@ struct dev_pagemap_ops {
     folio_split: Option<unsafe extern "C" fn(*mut folio, *mut folio)>,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct fsnotify_mark_connector {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fsnotify_mark_connector {
-}
-
+struct fs_parameter_spec {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_parameter_spec {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_kattr {
-}
-
+struct file_kattr {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6999,34 +6567,27 @@ struct dev_pagemap {
     __slate_anon_9: __SlateRecord_memremap_h_143,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_272 {
-    ia_uid: __SlateRecord_uidgid_types_h_9,
-    ia_vfsuid: __SlateRecord_mnt_idmapping_h_17,
+    ia_uid: __SlateRecord_uidgid_types_h_7,
+    ia_vfsuid: __SlateRecord_mnt_idmapping_h_15,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_276 {
-    ia_gid: __SlateRecord_uidgid_types_h_13,
-    ia_vfsgid: __SlateRecord_mnt_idmapping_h_21,
+    ia_gid: __SlateRecord_uidgid_types_h_11,
+    ia_vfsgid: __SlateRecord_mnt_idmapping_h_19,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct readahead_control {
-}
-
+struct readahead_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wait_page_queue {
-}
-
+struct wait_page_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7046,12 +6607,9 @@ struct cacheinfo {
     r#priv: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct posix_acl {
-}
-
+struct posix_acl {}
 
 // VMA basic access permission flags
 // These flags can be updated atomically via VMA/mmap read lock.
@@ -7069,7 +6627,6 @@ struct vm_fault {
     ptl: *mut spinlock,
     prealloc_pte: *mut page,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7091,7 +6648,6 @@ struct vm_operations_struct {
     set_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, *mut mempolicy) -> i32>,
     get_policy: Option<unsafe extern "C" fn(*mut vm_area_struct, u64, *mut u64) -> *mut mempolicy>,
 }
-
 
 // Helper macro which bitwise-or combines the specified input flags into a
 // vma_flags_t bitmap value. E.g.:
@@ -7145,14 +6701,12 @@ union __SlateRecord_fs_h_790 {
     __i_nlink: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_834 {
     i_dentry: hlist_head,
     i_rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7161,12 +6715,9 @@ union __SlateRecord_fs_h_846 {
     free_inode: Option<unsafe extern "C" fn(*mut inode)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock_context {
-}
-
+struct file_lock_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7174,7 +6725,6 @@ union __SlateRecord_fs_h_852 {
     i_devices: list_head,
     i_linklen: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7185,12 +6735,9 @@ union __SlateRecord_fs_h_856 {
     i_dir_seq: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cdev {
-}
-
+struct cdev {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7201,13 +6748,11 @@ struct kernfs_elem_dir {
     rev: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_elem_symlink {
     target_kn: *mut kernfs_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7216,14 +6761,12 @@ union __SlateRecord_fs_h_1267 {
     __f_path: path,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_fs_h_1271 {
     f_pos_lock: mutex,
     f_pipe: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7234,18 +6777,13 @@ union __SlateRecord_fs_h_1287 {
     f_freeptr: __SlateRecord_mm_types_h_701,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct file_lock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file_lock {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct file_lease {
-}
-
+struct file_lease {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7256,18 +6794,15 @@ struct kernfs_elem_attr {
     notify_next: *mut kernfs_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_cmd {
-}
-
+struct io_uring_cmd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernfs_node {
-    count: __SlateRecord_types_h_190,
-    active: __SlateRecord_types_h_190,
+    count: __SlateRecord_types_h_188,
+    active: __SlateRecord_types_h_188,
     __parent: *mut kernfs_node,
     name: *const u8,
     rb: rb_node,
@@ -7281,7 +6816,6 @@ struct kernfs_node {
     iattr: *mut kernfs_iattrs,
     rcu: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7300,14 +6834,12 @@ struct kernfs_open_file {
     vm_ops: *const vm_operations_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_memremap_h_143 {
     range: range,
     __slate_anon_1: __SlateRecord_memremap_h_145,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7316,12 +6848,9 @@ struct __SlateRecord_memremap_h_145 {
     ranges: [range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_memremap_h_145_2 {
-}
-
+struct __SlateRecord_memremap_h_145_2 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7341,7 +6870,6 @@ struct kernfs_ops {
     llseek: Option<unsafe extern "C" fn(*mut kernfs_open_file, i64, i32) -> i64>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_ns_type_operations {
@@ -7353,14 +6881,12 @@ struct kobj_ns_type_operations {
     drop_ns: Option<unsafe extern "C" fn(*mut ns_common)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct attribute {
     name: *const u8,
     mode: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7372,7 +6898,6 @@ struct __SlateRecord_mm_h_754 {
     real_address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_h_768 {
@@ -7380,24 +6905,17 @@ union __SlateRecord_mm_h_768 {
     orig_pmd: __SlateRecord_pgtable_64_types_h_22,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ns_common {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ns_common {
-}
-
+struct kernfs_open_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_open_node {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct kernfs_iattrs {
-}
-
+struct kernfs_iattrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7410,12 +6928,9 @@ struct attribute_group {
     bin_attrs: *const *const bin_attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernfs_root {
-}
-
+struct kernfs_root {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7430,14 +6945,12 @@ struct bin_attribute {
     mmap: Option<unsafe extern "C" fn(*mut file, *mut kobject, *const bin_attribute, *mut vm_area_struct) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysfs_ops {
     show: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *mut u8) -> i64>,
     store: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, *const u8, u64) -> i64>,
 }
-
 
 // buffer for the variables
 #[repr(C)]
@@ -7453,7 +6966,6 @@ struct kobject {
     __slate_bits_0: __slate_bits::__SlateBits547U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kobj_type {
@@ -7462,9 +6974,8 @@ struct kobj_type {
     default_groups: *mut *const attribute_group,
     child_ns_type: Option<unsafe extern "C" fn(*const kobject) -> *const kobj_ns_type_operations>,
     namespace: Option<unsafe extern "C" fn(*const kobject) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const kobject, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7473,7 +6984,6 @@ union __SlateRecord_kernfs_h_221 {
     symlink: kernfs_elem_symlink,
     attr: kernfs_elem_attr,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7485,12 +6995,9 @@ struct kobj_uevent_env {
     buflen: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sock {
-}
-
+struct sock {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7499,7 +7006,6 @@ struct kset_uevent_ops {
     name: Option<unsafe extern "C" fn(*const kobject) -> *const u8>,
     uevent: Option<unsafe extern "C" fn(*const kobject, *mut kobj_uevent_env) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7510,14 +7016,12 @@ struct kset {
     uevent_ops: *const kset_uevent_ops,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sysfs_h_107 {
     is_visible: Option<unsafe extern "C" fn(*mut kobject, *mut attribute, i32) -> u16>,
     is_visible_const: Option<unsafe extern "C" fn(*mut kobject, *const attribute, i32) -> u16>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7526,7 +7030,6 @@ union __SlateRecord_sysfs_h_118 {
     attrs_const: *const *const attribute,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_vec {
@@ -7534,7 +7037,6 @@ struct bio_vec {
     bv_len: u32,
     bv_offset: u32,
 }
-
 
 #[repr(C, packed(4))]
 #[derive(Clone, Copy)]
@@ -7545,13 +7047,11 @@ struct bvec_iter {
     bi_offset: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_message {
     event: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7581,14 +7081,12 @@ struct dev_pm_ops {
     runtime_idle: Option<unsafe extern "C" fn(*mut device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct pm_subsys_data {
     lock: spinlock,
     refcount: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7607,8 +7105,8 @@ struct dev_pm_info {
     work: work_struct,
     wait_queue: wait_queue_head,
     wakeirq: *mut wake_irq,
-    usage_count: __SlateRecord_types_h_190,
-    child_count: __SlateRecord_types_h_190,
+    usage_count: __SlateRecord_types_h_188,
+    child_count: __SlateRecord_types_h_188,
     __slate_bits_2: __slate_bits::__SlateBits632U2,
     links_count: u32,
     request: u32,
@@ -7626,7 +7124,6 @@ struct dev_pm_info {
     __slate_bits_3: __slate_bits::__SlateBits632U3,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct dev_pm_domain {
@@ -7638,7 +7135,6 @@ struct dev_pm_domain {
     dismiss: Option<unsafe extern "C" fn(*mut device)>,
     set_performance_state: Option<unsafe extern "C" fn(*mut device, u32) -> i32>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7667,7 +7163,6 @@ struct bus_type {
     need_parent_lock: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct class {
@@ -7681,10 +7176,9 @@ struct class {
     shutdown_pre: Option<unsafe extern "C" fn(*mut device) -> i32>,
     ns_type: *const kobj_ns_type_operations,
     namespace: Option<unsafe extern "C" fn(*const device) -> *const ns_common>,
-    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13)>,
+    get_ownership: Option<unsafe extern "C" fn(*const device, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11)>,
     pm: *const dev_pm_ops,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7693,7 +7187,6 @@ struct iovec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kvec {
@@ -7701,12 +7194,9 @@ struct kvec {
     iov_len: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct wake_irq {
-}
-
+struct wake_irq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7719,19 +7209,15 @@ struct iov_iter {
     __slate_anon_5: __SlateRecord_uio_h_78,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct compat_robust_list {
     next: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_pm_qos {
-}
-
+struct dev_pm_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7740,7 +7226,6 @@ struct compat_robust_list_head {
     futex_offset: i32,
     list_op_pending: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7764,7 +7249,6 @@ struct vdso_image {
     sym___futex_list32_try_unlock_cs_end: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct elf64_sym {
@@ -7776,7 +7260,6 @@ struct elf64_sym {
     st_size: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_param_ops {
@@ -7785,7 +7268,6 @@ struct kernel_param_ops {
     get: Option<unsafe extern "C" fn(*mut u8, *const kernel_param) -> i32>,
     free: Option<unsafe extern "C" fn(*mut ())>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7799,14 +7281,12 @@ struct kernel_param {
     __slate_anon_6: __SlateRecord_moduleparam_h_89,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kparam_string {
     maxlen: u32,
     string: *mut u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7818,12 +7298,9 @@ struct kparam_array {
     elem: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct folio_queue {
-}
-
+struct folio_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7832,14 +7309,12 @@ union __SlateRecord_uio_h_58 {
     __slate_anon_1: __SlateRecord_uio_h_65,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uio_h_65 {
     __slate_anon_0: __SlateRecord_uio_h_66,
     count: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7852,7 +7327,6 @@ union __SlateRecord_uio_h_66 {
     ubuf: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uio_h_78 {
@@ -7861,13 +7335,11 @@ union __SlateRecord_uio_h_78 {
     xarray_start: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct latch_tree_node {
     node: [rb_node; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7875,7 +7347,6 @@ struct its_array {
     pages: *mut *mut (),
     num: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7885,7 +7356,6 @@ struct mod_arch_specific {
     orc_unwind: *mut orc_entry,
     its_pages: its_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7897,7 +7367,6 @@ struct module_kobject {
     kobj_completion: *mut completion,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_moduleparam_h_89 {
@@ -7905,7 +7374,6 @@ union __SlateRecord_moduleparam_h_89 {
     str: *const kparam_string,
     arr: *const kparam_array,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7918,14 +7386,12 @@ struct module_attribute {
     free: Option<unsafe extern "C" fn(*mut module)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mod_tree_node {
     r#mod: *mut module,
     node: latch_tree_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7936,7 +7402,6 @@ struct module_memory {
     mtn: mod_tree_node,
 }
 
-
 // Only touch one cacheline for common rbtree-for-core-layout case.
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -7946,7 +7411,6 @@ struct mod_kallsyms {
     strtab: *mut u8,
     typetab: *mut u8,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8008,9 +7472,8 @@ struct module {
     source_list: list_head,
     target_list: list_head,
     exit: Option<unsafe extern "C" fn()>,
-    refcnt: __SlateRecord_types_h_190,
+    refcnt: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8021,12 +7484,9 @@ struct acpi_device_id {
     cls_msk: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_param_attrs {
-}
-
+struct module_param_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8036,7 +7496,6 @@ struct of_device_id {
     compatible: [u8; 128],
     data: *const (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8063,12 +7522,9 @@ struct device_driver {
     p_cb: __SlateRecord_driver_h_126,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_archdata {
-}
-
+struct dev_archdata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8076,41 +7532,30 @@ struct device_type {
     name: *const u8,
     groups: *mut *const attribute_group,
     uevent: Option<unsafe extern "C" fn(*const device, *mut kobj_uevent_env) -> i32>,
-    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_9, *mut __SlateRecord_uidgid_types_h_13) -> *mut u8>,
+    devnode: Option<unsafe extern "C" fn(*const device, *mut u16, *mut __SlateRecord_uidgid_types_h_7, *mut __SlateRecord_uidgid_types_h_11) -> *mut u8>,
     release: Option<unsafe extern "C" fn(*mut device)>,
     pm: *const dev_pm_ops,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kernel_symbol {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kernel_symbol {
-}
-
+struct module_sect_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_sect_attrs {
-}
-
+struct module_notes_attrs {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct module_notes_attrs {
-}
-
+struct trace_event_call {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct trace_event_call {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct trace_eval_map {
-}
-
+struct trace_eval_map {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8119,7 +7564,6 @@ struct device_dma_parameters {
     min_align_mask: u32,
     segment_boundary_mask: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8130,19 +7574,15 @@ struct dev_links_info {
     status: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct driver_private {
-}
-
+struct driver_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_driver_h_126 {
     post_unbind_rust: Option<unsafe extern "C" fn(*mut device)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8151,30 +7591,21 @@ struct dev_msi_info {
     data: *mut msi_device_data,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct device_private {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct device_private {
-}
-
+struct iommu_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct iommu_group {
-}
-
+struct dev_iommu {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct dev_iommu {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct msi_device_data {
-}
-
+struct msi_device_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8185,7 +7616,6 @@ struct device_physical_location {
     dock: bool,
     lid: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8230,7 +7660,6 @@ struct device {
     flags: [u64; 1],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct wakeup_source {
@@ -8255,7 +7684,6 @@ struct wakeup_source {
     __slate_bits_0: __slate_bits::__SlateBits629U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct block_device {
@@ -8265,10 +7693,10 @@ struct block_device {
     bd_queue: *mut request_queue,
     bd_stats: *mut disk_stats,
     bd_stamp: u64,
-    __bd_flags: __SlateRecord_types_h_190,
+    __bd_flags: __SlateRecord_types_h_188,
     bd_dev: u32,
     bd_mapping: *mut address_space,
-    bd_openers: __SlateRecord_types_h_190,
+    bd_openers: __SlateRecord_types_h_188,
     bd_size_lock: spinlock,
     bd_claiming: *mut (),
     bd_holder: *mut (),
@@ -8276,14 +7704,13 @@ struct block_device {
     bd_holder_lock: mutex,
     bd_holders: i32,
     bd_holder_dir: *mut kobject,
-    bd_fsfreeze_count: __SlateRecord_types_h_190,
+    bd_fsfreeze_count: __SlateRecord_types_h_188,
     bd_fsfreeze_mutex: mutex,
     bd_meta_info: *mut partition_meta_info,
     bd_writers: i32,
     bd_security: *mut (),
     bd_device: device,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8292,18 +7719,13 @@ struct __SlateRecord_device_h_719 {
     lock: spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct bus_dma_region {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bus_dma_region {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct io_tlb_mem {
-}
-
+struct io_tlb_mem {}
 
 // BLK_STS_AGAIN should only be returned if RQF_NOWAIT is set
 // and the bio would block (cf bio_wouldblock_error())
@@ -8319,7 +7741,7 @@ struct bio {
     bi_write_stream: u8,
     bi_status: u8,
     bi_bvec_gap_bit: u8,
-    __bi_remaining: __SlateRecord_types_h_190,
+    __bi_remaining: __SlateRecord_types_h_188,
     bi_io_vec: *mut bio_vec,
     bi_iter: bvec_iter,
     __slate_anon_12: __SlateRecord_blk_types_h_239,
@@ -8330,16 +7752,13 @@ struct bio {
     bi_iocost_cost: u64,
     bi_vcnt: u16,
     bi_max_vecs: u16,
-    __bi_cnt: __SlateRecord_types_h_190,
+    __bi_cnt: __SlateRecord_types_h_188,
     bi_pool: *mut bio_set,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_stats {
-}
-
+struct disk_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8347,7 +7766,6 @@ struct rq_list {
     head: *mut request,
     tail: *mut request,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8362,7 +7780,6 @@ struct blk_plug {
     cb_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_blk_types_h_239 {
@@ -8370,12 +7787,9 @@ union __SlateRecord_blk_types_h_239 {
     __bi_nr_segments: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blkcg_gq {
-}
-
+struct blkcg_gq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8390,14 +7804,12 @@ struct mempool {
     wait: wait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct bio_list {
     head: *mut bio,
     tail: *mut bio,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8415,7 +7827,6 @@ struct bio_set {
     cpuhp_dead: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sbitmap_word {
@@ -8425,12 +7836,9 @@ struct sbitmap_word {
     swap_lock: raw_spinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_alloc_cache {
-}
-
+struct bio_alloc_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8443,27 +7851,24 @@ struct sbitmap {
     alloc_hint: *mut u32,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct sbq_wait_state {
     wait: wait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sbitmap_queue {
     sb: sbitmap,
     wake_batch: u32,
-    wake_index: __SlateRecord_types_h_190,
+    wake_index: __SlateRecord_types_h_188,
     ws: *mut sbq_wait_state,
-    ws_active: __SlateRecord_types_h_190,
+    ws_active: __SlateRecord_types_h_188,
     min_shallow_depth: u32,
-    completion_cnt: __SlateRecord_types_h_190,
-    wakeup_cnt: __SlateRecord_types_h_190,
+    completion_cnt: __SlateRecord_types_h_188,
+    wakeup_cnt: __SlateRecord_types_h_188,
 }
-
 
 // Enough for the string representation of any kind of UUID plus NULL.
 // EFI UUID is 36 characters. MSDOS UUID is 11 characters.
@@ -8474,66 +7879,45 @@ struct partition_meta_info {
     volname: [u8; 64],
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct elevator_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct elevator_queue {
-}
-
+struct blk_trace {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_trace {
-}
-
+struct blk_flush_queue {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_flush_queue {
-}
-
+struct pr_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pr_ops {
-}
-
+struct rq_qos {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_qos {
-}
-
+struct hd_geometry {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hd_geometry {
-}
-
+struct blk_report_zones_args {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_report_zones_args {
-}
-
+struct blk_queue_stats {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_queue_stats {
-}
-
+struct disk_events {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct disk_events {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct badblocks {
-}
-
+struct badblocks {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8546,7 +7930,6 @@ struct blk_integrity {
     tag_size: u8,
     pi_tuple_size: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8583,18 +7966,13 @@ struct gendisk {
     rqos_state_mutex: mutex,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct timer_rand_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct timer_rand_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct cdrom_device_info {
-}
-
+struct cdrom_device_info {}
 
 // supports a volatile write cache
 // supports passing on the FUA bit
@@ -8655,7 +8033,6 @@ struct queue_limits {
     integrity: blk_integrity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blk_independent_access_range {
@@ -8663,7 +8040,6 @@ struct blk_independent_access_range {
     sector: u64,
     nr_sectors: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8674,12 +8050,9 @@ struct blk_independent_access_ranges {
     ia_range: [blk_independent_access_range; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_mq_ctx {
-}
-
+struct blk_mq_ctx {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8707,7 +8080,7 @@ struct request_queue {
     limits: queue_limits,
     dev: *mut device,
     rpm_status: i32,
-    pm_only: __SlateRecord_types_h_190,
+    pm_only: __SlateRecord_types_h_188,
     stats: *mut blk_queue_stats,
     rq_qos: *mut rq_qos,
     rq_qos_mutex: mutex,
@@ -8716,7 +8089,7 @@ struct request_queue {
     async_depth: u32,
     timeout: timer_list,
     timeout_work: work_struct,
-    nr_active_requests_shared_tags: __SlateRecord_types_h_190,
+    nr_active_requests_shared_tags: __SlateRecord_types_h_188,
     sched_shared_tags: *mut blk_mq_tags,
     icq_list: list_head,
     blkcg_pols: [u64; 1],
@@ -8747,7 +8120,6 @@ struct request_queue {
     debugfs_mutex: mutex,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct block_device_operations {
@@ -8771,7 +8143,6 @@ struct block_device_operations {
     alternative_gpt_sector: Option<unsafe extern "C" fn(*mut gendisk, *mut u64) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blk_holder_ops {
@@ -8781,7 +8152,6 @@ struct blk_holder_ops {
     thaw: Option<unsafe extern "C" fn(*mut block_device) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct io_comp_batch {
@@ -8790,7 +8160,6 @@ struct io_comp_batch {
     complete: Option<unsafe extern "C" fn(*mut io_comp_batch)>,
     poll_ctx: *mut (),
 }
-
 
 // Maximum contiguous integrity buffer allocation.
 #[repr(C)]
@@ -8804,7 +8173,6 @@ struct fwnode_handle {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_endpoint {
@@ -8813,14 +8181,12 @@ struct fwnode_endpoint {
     local_fwnode: *const fwnode_handle,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_blk_mq_h_125 {
     queuelist: list_head,
     rq_next: *mut request,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8829,14 +8195,12 @@ union __SlateRecord_blk_mq_h_182 {
     ipi_list: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_blk_mq_h_193 {
     rb_node: rb_node,
     special_vec: bio_vec,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8845,14 +8209,12 @@ struct __SlateRecord_blk_mq_h_202 {
     r#priv: [*mut (); 2],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_blk_mq_h_207 {
     seq: u32,
     saved_end_io: Option<unsafe extern "C" fn(*mut request, u8, *const io_comp_batch) -> u32>,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -8862,7 +8224,6 @@ struct __SlateRecord_blk_mq_h_323 {
     state: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct fwnode_reference_args {
@@ -8870,7 +8231,6 @@ struct fwnode_reference_args {
     nargs: u32,
     args: [u64; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8900,7 +8260,6 @@ struct fwnode_operations {
     add_links: Option<unsafe extern "C" fn(*mut fwnode_handle) -> i32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct request {
@@ -8926,7 +8285,7 @@ struct request {
     nr_integrity_segments: u16,
     phys_gap_bit: u8,
     state: u32,
-    r#ref: __SlateRecord_types_h_190,
+    r#ref: __SlateRecord_types_h_188,
     deadline: u64,
     __slate_anon_24: __SlateRecord_blk_mq_h_182,
     __slate_anon_25: __SlateRecord_blk_mq_h_193,
@@ -8936,7 +8295,6 @@ struct request {
     end_io: Option<unsafe extern "C" fn(*mut request, u8, *const io_comp_batch) -> u32>,
     end_io_data: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -8959,12 +8317,12 @@ struct blk_mq_hw_ctx {
     ctxs: *mut *mut blk_mq_ctx,
     dispatch_wait_lock: spinlock,
     dispatch_wait: wait_queue_entry,
-    wait_index: __SlateRecord_types_h_190,
+    wait_index: __SlateRecord_types_h_188,
     tags: *mut blk_mq_tags,
     sched_tags: *mut blk_mq_tags,
     numa_node: i32,
     queue_num: u32,
-    nr_active: __SlateRecord_types_h_190,
+    nr_active: __SlateRecord_types_h_188,
     cpuhp_online: hlist_node,
     cpuhp_dead: hlist_node,
     kobj: kobject,
@@ -8973,84 +8331,57 @@ struct blk_mq_hw_ctx {
     hctx_list: list_head,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_constants_c_245 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_245 {
-}
-
+struct __SlateRecord_constants_c_246 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_246 {
-}
-
+struct __SlateRecord_constants_c_247 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_247 {
-}
-
+struct __SlateRecord_constants_c_248 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_248 {
-}
-
+struct __SlateRecord_constants_c_249 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_249 {
-}
-
+struct __SlateRecord_constants_c_250 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_250 {
-}
-
+struct __SlateRecord_constants_c_251 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_251 {
-}
-
+struct __SlateRecord_constants_c_252 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_252 {
-}
-
+struct __SlateRecord_constants_c_253 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_253 {
-}
-
+struct __SlateRecord_constants_c_254 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_254 {
-}
-
+struct __SlateRecord_constants_c_255 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_255 {
-}
-
+struct __SlateRecord_constants_c_256 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_256 {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_271 {
-}
-
+struct __SlateRecord_constants_c_271 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9059,7 +8390,6 @@ struct blk_mq_queue_map {
     nr_queues: u32,
     queue_offset: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9084,36 +8414,46 @@ struct blk_mq_tag_set {
     update_nr_hwq_lock: rw_semaphore,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct __SlateRecord_constants_c_367 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_367 {
-}
-
+struct __SlateRecord_constants_c_385 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_385 {
-}
-
+struct __SlateRecord_constants_c_414 {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_414 {
-}
+struct __SlateRecord_constants_c_438 {}
 
+const HRTIMER_MODE_ABS: u32 = 0;
 
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct __SlateRecord_constants_c_438 {
-}
+const NEEDS_RETRY: u32 = 8193;
 
+const SUCCESS: u32 = 8194;
+
+const FAILED: u32 = 8195;
+
+const QUEUED: u32 = 8196;
+
+const SOFT_ERROR: u32 = 8197;
+
+const ADD_TO_MLQUEUE: u32 = 8198;
+
+const TIMEOUT_ERROR: u32 = 8199;
+
+const SCSI_RETURN_NOT_HANDLED: u32 = 8200;
+
+const FAST_IO_FAIL: u32 = 8201;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -9209,30 +8549,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits111U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits117U0 {
@@ -9363,18 +8682,9 @@ mod __slate_bits {
         #[bits(3, access = na)]
         pub __slate_pad_5: u8,
     }
-    #[bitfields::bitfield([u8; 2], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits116U0 {
-        #[bits(4)]
-        pub sp_reg: u32,
-        #[bits(4)]
-        pub bp_reg: u32,
-        #[bits(3)]
-        pub r#type: u32,
-        #[bits(1)]
-        pub signal: u32,
-        #[bits(4, access = na)]
-        pub __slate_pad_4: u8,
+        pub bytes: [u8; 2],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits394U0 {
@@ -9385,13 +8695,108 @@ mod __slate_bits {
     }
 }
 
+impl __slate_bits::__SlateBits111U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
+    }
+}
+
+impl __slate_bits::__SlateBits116U0 {
+    const fn __get_sp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 0, 4) as u32
+    }
+    const fn __set_sp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 0, 4, value as u128)
+    }
+    const fn __get_bp_reg(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 4, 4) as u32
+    }
+    const fn __set_bp_reg(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 4, 4, value as u128)
+    }
+    const fn __get_type(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 8, 3) as u32
+    }
+    const fn __set_type(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 8, 3, value as u128)
+    }
+    const fn __get_signal(&self) -> u32 {
+        bitint::load_bits(&self.bytes, 11, 1) as u32
+    }
+    const fn __set_signal(&mut self, value: u32) {
+        bitint::store_bits(&mut self.bytes, 11, 1, value as u128)
+    }
+}
+
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blk_mq_queue_data {
     rq: *mut request,
     last: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9416,7 +8821,6 @@ struct blk_mq_ops {
     show_rq: Option<unsafe extern "C" fn(*mut seq_file, *mut request)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct blk_mq_tags {
@@ -9431,7 +8835,6 @@ struct blk_mq_tags {
     lock: spinlock,
     callback_head: callback_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -9450,7 +8853,6 @@ struct seq_file {
     private: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seq_operations {
@@ -9459,7 +8861,6 @@ struct seq_operations {
     next: Option<unsafe extern "C" fn(*mut seq_file, *mut (), *mut i64) -> *mut ()>,
     show: Option<unsafe extern "C" fn(*mut seq_file, *mut ()) -> i32>,
 }
-
 
 // Commands with service actions that change the command name
 #[repr(C)]
@@ -9470,14 +8871,12 @@ struct sa_name_list {
     arr_sz: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct value_name_pair {
     value: i32,
     name: *const u8,
 }
-
 
 /// 00-03
 /// 04-07
@@ -9520,584 +8919,976 @@ struct value_name_pair {
 /// b7-b9
 /// ba-bc
 /// bd-bf
-static mut cdb_byte0_names: __SlateAlign16<[*const u8; 192]> = __SlateAlign16([(b"Test Unit Ready\0".as_ptr() as *mut u8) as *const u8, (b"Rezero Unit/Rewind\0".as_ptr() as *mut u8) as *const u8, core::ptr::null::<u8>(), (b"Request Sense\0".as_ptr() as *mut u8) as *const u8, (b"Format Unit/Medium\0".as_ptr() as *mut u8) as *const u8, (b"Read Block Limits\0".as_ptr() as *mut u8) as *const u8, core::ptr::null::<u8>(), (b"Reassign Blocks\0".as_ptr() as *mut u8) as *const u8, (b"Read(6)\0".as_ptr() as *mut u8) as *const u8, core::ptr::null::<u8>(), (b"Write(6)\0".as_ptr() as *mut u8) as *const u8, (b"Seek(6)\0".as_ptr() as *mut u8) as *const u8, core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), (b"Read Reverse\0".as_ptr() as *mut u8) as *const u8, (b"Write Filemarks\0".as_ptr() as *mut u8) as *const u8, (b"Space\0".as_ptr() as *mut u8) as *const u8, (b"Inquiry\0".as_ptr() as *mut u8) as *const u8, (b"Verify(6)\0".as_ptr() as *mut u8) as *const u8, (b"Recover Buffered Data\0".as_ptr() as *mut u8) as *const u8, (b"Mode Select(6)\0".as_ptr() as *mut u8) as *const u8, (b"Reserve(6)\0".as_ptr() as *mut u8) as *const u8, (b"Release(6)\0".as_ptr() as *mut u8) as *const u8, (b"Copy\0".as_ptr() as *mut u8) as *const u8, (b"Erase\0".as_ptr() as *mut u8) as *const u8, (b"Mode Sense(6)\0".as_ptr() as *mut u8) as *const u8, (b"Start/Stop Unit\0".as_ptr() as *mut u8) as *const u8, (b"Receive Diagnostic\0".as_ptr() as *mut u8) as *const u8, (b"Send Diagnostic\0".as_ptr() as *mut u8) as *const u8, (b"Prevent/Allow Medium Removal\0".as_ptr() as *mut u8) as *const u8, core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), (b"Read Format Capacities\0".as_ptr() as *mut u8) as *const u8, (b"Set Window\0".as_ptr() as *mut u8) as *const u8, (b"Read Capacity(10)\0".as_ptr() as *mut u8) as *const u8, core::ptr::null::<u8>(), core::ptr::null::<u8>(), (b"Read(10)\0".as_ptr() as *mut u8) as *const u8, (b"Read Generation\0".as_ptr() as *mut u8) as *const u8, (b"Write(10)\0".as_ptr() as *mut u8) as *const u8, (b"Seek(10)\0".as_ptr() as *mut u8) as *const u8, (b"Erase(10)\0".as_ptr() as *mut u8) as *const u8, (b"Read updated block\0".as_ptr() as *mut u8) as *const u8, (b"Write Verify(10)\0".as_ptr() as *mut u8) as *const u8, (b"Verify(10)\0".as_ptr() as *mut u8) as *const u8, (b"Search High\0".as_ptr() as *mut u8) as *const u8, (b"Search Equal\0".as_ptr() as *mut u8) as *const u8, (b"Search Low\0".as_ptr() as *mut u8) as *const u8, (b"Set Limits\0".as_ptr() as *mut u8) as *const u8, (b"Prefetch/Read Position\0".as_ptr() as *mut u8) as *const u8, (b"Synchronize Cache(10)\0".as_ptr() as *mut u8) as *const u8, (b"Lock/Unlock Cache(10)\0".as_ptr() as *mut u8) as *const u8, (b"Read Defect Data(10)\0".as_ptr() as *mut u8) as *const u8, (b"Medium Scan\0".as_ptr() as *mut u8) as *const u8, (b"Compare\0".as_ptr() as *mut u8) as *const u8, (b"Copy Verify\0".as_ptr() as *mut u8) as *const u8, (b"Write Buffer\0".as_ptr() as *mut u8) as *const u8, (b"Read Buffer\0".as_ptr() as *mut u8) as *const u8, (b"Update Block\0".as_ptr() as *mut u8) as *const u8, (b"Read Long(10)\0".as_ptr() as *mut u8) as *const u8, (b"Write Long(10)\0".as_ptr() as *mut u8) as *const u8, (b"Change Definition\0".as_ptr() as *mut u8) as *const u8, (b"Write Same(10)\0".as_ptr() as *mut u8) as *const u8, (b"Unmap/Read sub-channel\0".as_ptr() as *mut u8) as *const u8, (b"Read TOC/PMA/ATIP\0".as_ptr() as *mut u8) as *const u8, (b"Read density support\0".as_ptr() as *mut u8) as *const u8, (b"Play audio(10)\0".as_ptr() as *mut u8) as *const u8, (b"Get configuration\0".as_ptr() as *mut u8) as *const u8, (b"Play audio msf\0".as_ptr() as *mut u8) as *const u8, (b"Sanitize/Play audio track/index\0".as_ptr() as *mut u8) as *const u8, (b"Play track relative(10)\0".as_ptr() as *mut u8) as *const u8, (b"Get event status notification\0".as_ptr() as *mut u8) as *const u8, (b"Pause/resume\0".as_ptr() as *mut u8) as *const u8, (b"Log Select\0".as_ptr() as *mut u8) as *const u8, (b"Log Sense\0".as_ptr() as *mut u8) as *const u8, (b"Stop play/scan\0".as_ptr() as *mut u8) as *const u8, core::ptr::null::<u8>(), (b"Xdwrite\0".as_ptr() as *mut u8) as *const u8, (b"Xpwrite, Read disk info\0".as_ptr() as *mut u8) as *const u8, (b"Xdread, Read track info\0".as_ptr() as *mut u8) as *const u8, (b"Reserve track\0".as_ptr() as *mut u8) as *const u8, (b"Send OPC info\0".as_ptr() as *mut u8) as *const u8, (b"Mode Select(10)\0".as_ptr() as *mut u8) as *const u8, (b"Reserve(10)\0".as_ptr() as *mut u8) as *const u8, (b"Release(10)\0".as_ptr() as *mut u8) as *const u8, (b"Repair track\0".as_ptr() as *mut u8) as *const u8, (b"Read master cue\0".as_ptr() as *mut u8) as *const u8, (b"Mode Sense(10)\0".as_ptr() as *mut u8) as *const u8, (b"Close track/session\0".as_ptr() as *mut u8) as *const u8, (b"Read buffer capacity\0".as_ptr() as *mut u8) as *const u8, (b"Send cue sheet\0".as_ptr() as *mut u8) as *const u8, (b"Persistent reserve in\0".as_ptr() as *mut u8) as *const u8, (b"Persistent reserve out\0".as_ptr() as *mut u8) as *const u8, core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), (b"Extended CDB\0".as_ptr() as *mut u8) as *const u8, (b"Variable length\0".as_ptr() as *mut u8) as *const u8, (b"Xdwrite(16)\0".as_ptr() as *mut u8) as *const u8, (b"Rebuild(16)\0".as_ptr() as *mut u8) as *const u8, (b"Regenerate(16)\0".as_ptr() as *mut u8) as *const u8, (b"Third party copy out\0".as_ptr() as *mut u8) as *const u8, (b"Third party copy in\0".as_ptr() as *mut u8) as *const u8, (b"ATA command pass through(16)\0".as_ptr() as *mut u8) as *const u8, (b"Access control in\0".as_ptr() as *mut u8) as *const u8, (b"Access control out\0".as_ptr() as *mut u8) as *const u8, (b"Read(16)\0".as_ptr() as *mut u8) as *const u8, (b"Compare and Write\0".as_ptr() as *mut u8) as *const u8, (b"Write(16)\0".as_ptr() as *mut u8) as *const u8, (b"ORWrite\0".as_ptr() as *mut u8) as *const u8, (b"Read attributes\0".as_ptr() as *mut u8) as *const u8, (b"Write attributes\0".as_ptr() as *mut u8) as *const u8, (b"Write and verify(16)\0".as_ptr() as *mut u8) as *const u8, (b"Verify(16)\0".as_ptr() as *mut u8) as *const u8, (b"Pre-fetch(16)\0".as_ptr() as *mut u8) as *const u8, (b"Synchronize cache(16)\0".as_ptr() as *mut u8) as *const u8, (b"Lock/unlock cache(16)\0".as_ptr() as *mut u8) as *const u8, (b"Write same(16)\0".as_ptr() as *mut u8) as *const u8, core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), core::ptr::null::<u8>(), (b"Service action bidirectional\0".as_ptr() as *mut u8) as *const u8, (b"Service action in(16)\0".as_ptr() as *mut u8) as *const u8, (b"Service action out(16)\0".as_ptr() as *mut u8) as *const u8, (b"Report luns\0".as_ptr() as *mut u8) as *const u8, (b"ATA command pass through(12)/Blank\0".as_ptr() as *mut u8) as *const u8, (b"Security protocol in\0".as_ptr() as *mut u8) as *const u8, (b"Maintenance in\0".as_ptr() as *mut u8) as *const u8, (b"Maintenance out\0".as_ptr() as *mut u8) as *const u8, (b"Move medium/play audio(12)\0".as_ptr() as *mut u8) as *const u8, (b"Exchange medium\0".as_ptr() as *mut u8) as *const u8, (b"Move medium attached\0".as_ptr() as *mut u8) as *const u8, (b"Read(12)\0".as_ptr() as *mut u8) as *const u8, (b"Play track relative(12)\0".as_ptr() as *mut u8) as *const u8, (b"Write(12)\0".as_ptr() as *mut u8) as *const u8, core::ptr::null::<u8>(), (b"Erase(12), Get Performance\0".as_ptr() as *mut u8) as *const u8, (b"Read DVD structure\0".as_ptr() as *mut u8) as *const u8, (b"Write and verify(12)\0".as_ptr() as *mut u8) as *const u8, (b"Verify(12)\0".as_ptr() as *mut u8) as *const u8, (b"Search data high(12)\0".as_ptr() as *mut u8) as *const u8, (b"Search data equal(12)\0".as_ptr() as *mut u8) as *const u8, (b"Search data low(12)\0".as_ptr() as *mut u8) as *const u8, (b"Set limits(12)\0".as_ptr() as *mut u8) as *const u8, (b"Read element status attached\0".as_ptr() as *mut u8) as *const u8, (b"Security protocol out\0".as_ptr() as *mut u8) as *const u8, (b"Send volume tag, set streaming\0".as_ptr() as *mut u8) as *const u8, (b"Read defect data(12)\0".as_ptr() as *mut u8) as *const u8, (b"Read element status\0".as_ptr() as *mut u8) as *const u8, (b"Read CD msf\0".as_ptr() as *mut u8) as *const u8, (b"Redundancy group (in), Scan\0".as_ptr() as *mut u8) as *const u8, (b"Redundancy group (out), Set cd-rom speed\0".as_ptr() as *mut u8) as *const u8, (b"Spare (in), Play cd\0".as_ptr() as *mut u8) as *const u8, (b"Spare (out), Mechanism status\0".as_ptr() as *mut u8) as *const u8, (b"Volume set (in), Read cd\0".as_ptr() as *mut u8) as *const u8, (b"Volume set (out), Send DVD structure\0".as_ptr() as *mut u8) as *const u8]);
+static mut cdb_byte0_names: __SlateAlign16<[*const u8; 192]> = __SlateAlign16(
+    [
+        c"Test Unit Ready".as_ptr() as *const u8,
+        c"Rezero Unit/Rewind".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Request Sense".as_ptr() as *const u8,
+        c"Format Unit/Medium".as_ptr() as *const u8,
+        c"Read Block Limits".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Reassign Blocks".as_ptr() as *const u8,
+        c"Read(6)".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Write(6)".as_ptr() as *const u8,
+        c"Seek(6)".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        c"Read Reverse".as_ptr() as *const u8,
+        c"Write Filemarks".as_ptr() as *const u8,
+        c"Space".as_ptr() as *const u8,
+        c"Inquiry".as_ptr() as *const u8,
+        c"Verify(6)".as_ptr() as *const u8,
+        c"Recover Buffered Data".as_ptr() as *const u8,
+        c"Mode Select(6)".as_ptr() as *const u8,
+        c"Reserve(6)".as_ptr() as *const u8,
+        c"Release(6)".as_ptr() as *const u8,
+        c"Copy".as_ptr() as *const u8,
+        c"Erase".as_ptr() as *const u8,
+        c"Mode Sense(6)".as_ptr() as *const u8,
+        c"Start/Stop Unit".as_ptr() as *const u8,
+        c"Receive Diagnostic".as_ptr() as *const u8,
+        c"Send Diagnostic".as_ptr() as *const u8,
+        c"Prevent/Allow Medium Removal".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        c"Read Format Capacities".as_ptr() as *const u8,
+        c"Set Window".as_ptr() as *const u8,
+        c"Read Capacity(10)".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        c"Read(10)".as_ptr() as *const u8,
+        c"Read Generation".as_ptr() as *const u8,
+        c"Write(10)".as_ptr() as *const u8,
+        c"Seek(10)".as_ptr() as *const u8,
+        c"Erase(10)".as_ptr() as *const u8,
+        c"Read updated block".as_ptr() as *const u8,
+        c"Write Verify(10)".as_ptr() as *const u8,
+        c"Verify(10)".as_ptr() as *const u8,
+        c"Search High".as_ptr() as *const u8,
+        c"Search Equal".as_ptr() as *const u8,
+        c"Search Low".as_ptr() as *const u8,
+        c"Set Limits".as_ptr() as *const u8,
+        c"Prefetch/Read Position".as_ptr() as *const u8,
+        c"Synchronize Cache(10)".as_ptr() as *const u8,
+        c"Lock/Unlock Cache(10)".as_ptr() as *const u8,
+        c"Read Defect Data(10)".as_ptr() as *const u8,
+        c"Medium Scan".as_ptr() as *const u8,
+        c"Compare".as_ptr() as *const u8,
+        c"Copy Verify".as_ptr() as *const u8,
+        c"Write Buffer".as_ptr() as *const u8,
+        c"Read Buffer".as_ptr() as *const u8,
+        c"Update Block".as_ptr() as *const u8,
+        c"Read Long(10)".as_ptr() as *const u8,
+        c"Write Long(10)".as_ptr() as *const u8,
+        c"Change Definition".as_ptr() as *const u8,
+        c"Write Same(10)".as_ptr() as *const u8,
+        c"Unmap/Read sub-channel".as_ptr() as *const u8,
+        c"Read TOC/PMA/ATIP".as_ptr() as *const u8,
+        c"Read density support".as_ptr() as *const u8,
+        c"Play audio(10)".as_ptr() as *const u8,
+        c"Get configuration".as_ptr() as *const u8,
+        c"Play audio msf".as_ptr() as *const u8,
+        c"Sanitize/Play audio track/index".as_ptr() as *const u8,
+        c"Play track relative(10)".as_ptr() as *const u8,
+        c"Get event status notification".as_ptr() as *const u8,
+        c"Pause/resume".as_ptr() as *const u8,
+        c"Log Select".as_ptr() as *const u8,
+        c"Log Sense".as_ptr() as *const u8,
+        c"Stop play/scan".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Xdwrite".as_ptr() as *const u8,
+        c"Xpwrite, Read disk info".as_ptr() as *const u8,
+        c"Xdread, Read track info".as_ptr() as *const u8,
+        c"Reserve track".as_ptr() as *const u8,
+        c"Send OPC info".as_ptr() as *const u8,
+        c"Mode Select(10)".as_ptr() as *const u8,
+        c"Reserve(10)".as_ptr() as *const u8,
+        c"Release(10)".as_ptr() as *const u8,
+        c"Repair track".as_ptr() as *const u8,
+        c"Read master cue".as_ptr() as *const u8,
+        c"Mode Sense(10)".as_ptr() as *const u8,
+        c"Close track/session".as_ptr() as *const u8,
+        c"Read buffer capacity".as_ptr() as *const u8,
+        c"Send cue sheet".as_ptr() as *const u8,
+        c"Persistent reserve in".as_ptr() as *const u8,
+        c"Persistent reserve out".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        c"Extended CDB".as_ptr() as *const u8,
+        c"Variable length".as_ptr() as *const u8,
+        c"Xdwrite(16)".as_ptr() as *const u8,
+        c"Rebuild(16)".as_ptr() as *const u8,
+        c"Regenerate(16)".as_ptr() as *const u8,
+        c"Third party copy out".as_ptr() as *const u8,
+        c"Third party copy in".as_ptr() as *const u8,
+        c"ATA command pass through(16)".as_ptr() as *const u8,
+        c"Access control in".as_ptr() as *const u8,
+        c"Access control out".as_ptr() as *const u8,
+        c"Read(16)".as_ptr() as *const u8,
+        c"Compare and Write".as_ptr() as *const u8,
+        c"Write(16)".as_ptr() as *const u8,
+        c"ORWrite".as_ptr() as *const u8,
+        c"Read attributes".as_ptr() as *const u8,
+        c"Write attributes".as_ptr() as *const u8,
+        c"Write and verify(16)".as_ptr() as *const u8,
+        c"Verify(16)".as_ptr() as *const u8,
+        c"Pre-fetch(16)".as_ptr() as *const u8,
+        c"Synchronize cache(16)".as_ptr() as *const u8,
+        c"Lock/unlock cache(16)".as_ptr() as *const u8,
+        c"Write same(16)".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        core::ptr::null::<u8>(),
+        c"Service action bidirectional".as_ptr() as *const u8,
+        c"Service action in(16)".as_ptr() as *const u8,
+        c"Service action out(16)".as_ptr() as *const u8,
+        c"Report luns".as_ptr() as *const u8,
+        c"ATA command pass through(12)/Blank".as_ptr() as *const u8,
+        c"Security protocol in".as_ptr() as *const u8,
+        c"Maintenance in".as_ptr() as *const u8,
+        c"Maintenance out".as_ptr() as *const u8,
+        c"Move medium/play audio(12)".as_ptr() as *const u8,
+        c"Exchange medium".as_ptr() as *const u8,
+        c"Move medium attached".as_ptr() as *const u8,
+        c"Read(12)".as_ptr() as *const u8,
+        c"Play track relative(12)".as_ptr() as *const u8,
+        c"Write(12)".as_ptr() as *const u8,
+        core::ptr::null::<u8>(),
+        c"Erase(12), Get Performance".as_ptr() as *const u8,
+        c"Read DVD structure".as_ptr() as *const u8,
+        c"Write and verify(12)".as_ptr() as *const u8,
+        c"Verify(12)".as_ptr() as *const u8,
+        c"Search data high(12)".as_ptr() as *const u8,
+        c"Search data equal(12)".as_ptr() as *const u8,
+        c"Search data low(12)".as_ptr() as *const u8,
+        c"Set limits(12)".as_ptr() as *const u8,
+        c"Read element status attached".as_ptr() as *const u8,
+        c"Security protocol out".as_ptr() as *const u8,
+        c"Send volume tag, set streaming".as_ptr() as *const u8,
+        c"Read defect data(12)".as_ptr() as *const u8,
+        c"Read element status".as_ptr() as *const u8,
+        c"Read CD msf".as_ptr() as *const u8,
+        c"Redundancy group (in), Scan".as_ptr() as *const u8,
+        c"Redundancy group (out), Set cd-rom speed".as_ptr() as *const u8,
+        c"Spare (in), Play cd".as_ptr() as *const u8,
+        c"Spare (out), Mechanism status".as_ptr() as *const u8,
+        c"Volume set (in), Read cd".as_ptr() as *const u8,
+        c"Volume set (out), Send DVD structure".as_ptr() as *const u8,
+    ],
+);
 
-static maint_in_arr: __SlateAlign16<[value_name_pair; 8]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 5i32;
-__t0.name = (b"Report identifying information\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
-__t1.value = 10i32;
-__t1.name = (b"Report target port groups\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}, {
-let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
-__t2.value = 11i32;
-__t2.name = (b"Report aliases\0".as_ptr() as *mut u8) as *const u8;
-__t2
-}, {
-let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
-__t3.value = 12i32;
-__t3.name = (b"Report supported operation codes\0".as_ptr() as *mut u8) as *const u8;
-__t3
-}, {
-let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
-__t4.value = 13i32;
-__t4.name = (b"Report supported task management functions\0".as_ptr() as *mut u8) as *const u8;
-__t4
-}, {
-let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
-__t5.value = 14i32;
-__t5.name = (b"Report priority\0".as_ptr() as *mut u8) as *const u8;
-__t5
-}, {
-let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
-__t6.value = 15i32;
-__t6.name = (b"Report timestamp\0".as_ptr() as *mut u8) as *const u8;
-__t6
-}, {
-let mut __t7: value_name_pair = unsafe { core::mem::zeroed() };
-__t7.value = 16i32;
-__t7.name = (b"Management protocol in\0".as_ptr() as *mut u8) as *const u8;
-__t7
-}]);
+static maint_in_arr: __SlateAlign16<[value_name_pair; 8]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = 0x5i32;
+            __t0.name = c"Report identifying information".as_ptr() as *const u8;
+            __t0
+        },
+        {
+            let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
+            __t1.value = 0xai32;
+            __t1.name = c"Report target port groups".as_ptr() as *const u8;
+            __t1
+        },
+        {
+            let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
+            __t2.value = 0xbi32;
+            __t2.name = c"Report aliases".as_ptr() as *const u8;
+            __t2
+        },
+        {
+            let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
+            __t3.value = 0xci32;
+            __t3.name = c"Report supported operation codes".as_ptr() as *const u8;
+            __t3
+        },
+        {
+            let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
+            __t4.value = 0xdi32;
+            __t4.name = c"Report supported task management functions".as_ptr()
+                as *const u8;
+            __t4
+        },
+        {
+            let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
+            __t5.value = 0xei32;
+            __t5.name = c"Report priority".as_ptr() as *const u8;
+            __t5
+        },
+        {
+            let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
+            __t6.value = 0xfi32;
+            __t6.name = c"Report timestamp".as_ptr() as *const u8;
+            __t6
+        },
+        {
+            let mut __t7: value_name_pair = unsafe { core::mem::zeroed() };
+            __t7.value = 0x10i32;
+            __t7.name = c"Management protocol in".as_ptr() as *const u8;
+            __t7
+        },
+    ],
+);
 
-static maint_out_arr: __SlateAlign16<[value_name_pair; 7]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 6i32;
-__t0.name = (b"Set identifying information\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
-__t1.value = 10i32;
-__t1.name = (b"Set target port groups\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}, {
-let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
-__t2.value = 11i32;
-__t2.name = (b"Change aliases\0".as_ptr() as *mut u8) as *const u8;
-__t2
-}, {
-let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
-__t3.value = 12i32;
-__t3.name = (b"Remove I_T nexus\0".as_ptr() as *mut u8) as *const u8;
-__t3
-}, {
-let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
-__t4.value = 14i32;
-__t4.name = (b"Set priority\0".as_ptr() as *mut u8) as *const u8;
-__t4
-}, {
-let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
-__t5.value = 15i32;
-__t5.name = (b"Set timestamp\0".as_ptr() as *mut u8) as *const u8;
-__t5
-}, {
-let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
-__t6.value = 16i32;
-__t6.name = (b"Management protocol out\0".as_ptr() as *mut u8) as *const u8;
-__t6
-}]);
+static maint_out_arr: __SlateAlign16<[value_name_pair; 7]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = 0x6i32;
+            __t0.name = c"Set identifying information".as_ptr() as *const u8;
+            __t0
+        },
+        {
+            let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
+            __t1.value = 0xai32;
+            __t1.name = c"Set target port groups".as_ptr() as *const u8;
+            __t1
+        },
+        {
+            let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
+            __t2.value = 0xbi32;
+            __t2.name = c"Change aliases".as_ptr() as *const u8;
+            __t2
+        },
+        {
+            let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
+            __t3.value = 0xci32;
+            __t3.name = c"Remove I_T nexus".as_ptr() as *const u8;
+            __t3
+        },
+        {
+            let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
+            __t4.value = 0xei32;
+            __t4.name = c"Set priority".as_ptr() as *const u8;
+            __t4
+        },
+        {
+            let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
+            __t5.value = 0xfi32;
+            __t5.name = c"Set timestamp".as_ptr() as *const u8;
+            __t5
+        },
+        {
+            let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
+            __t6.value = 0x10i32;
+            __t6.name = c"Management protocol out".as_ptr() as *const u8;
+            __t6
+        },
+    ],
+);
 
-static serv_in12_arr: __SlateAlign16<[value_name_pair; 1]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 1i32;
-__t0.name = (b"Read media serial number\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}]);
+static serv_in12_arr: __SlateAlign16<[value_name_pair; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = 0x1i32;
+            __t0.name = c"Read media serial number".as_ptr() as *const u8;
+            __t0
+        },
+    ],
+);
 
-static serv_out12_arr: __SlateAlign16<[value_name_pair; 1]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 1i32.wrapping_neg();
-__t0.name = (b"dummy entry\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}]);
+static serv_out12_arr: __SlateAlign16<[value_name_pair; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = -1i32;
+            __t0.name = c"dummy entry".as_ptr() as *const u8;
+            __t0
+        },
+    ],
+);
 
-static serv_bidi_arr: __SlateAlign16<[value_name_pair; 1]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 1i32.wrapping_neg();
-__t0.name = (b"dummy entry\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}]);
+static serv_bidi_arr: __SlateAlign16<[value_name_pair; 1]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = -1i32;
+            __t0.name = c"dummy entry".as_ptr() as *const u8;
+            __t0
+        },
+    ],
+);
 
-static serv_in16_arr: __SlateAlign16<[value_name_pair; 4]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 16i32;
-__t0.name = (b"Read capacity(16)\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
-__t1.value = 17i32;
-__t1.name = (b"Read long(16)\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}, {
-let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
-__t2.value = 18i32;
-__t2.name = (b"Get LBA status\0".as_ptr() as *mut u8) as *const u8;
-__t2
-}, {
-let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
-__t3.value = 19i32;
-__t3.name = (b"Report referrals\0".as_ptr() as *mut u8) as *const u8;
-__t3
-}]);
+static serv_in16_arr: __SlateAlign16<[value_name_pair; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = 0x10i32;
+            __t0.name = c"Read capacity(16)".as_ptr() as *const u8;
+            __t0
+        },
+        {
+            let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
+            __t1.value = 0x11i32;
+            __t1.name = c"Read long(16)".as_ptr() as *const u8;
+            __t1
+        },
+        {
+            let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
+            __t2.value = 0x12i32;
+            __t2.name = c"Get LBA status".as_ptr() as *const u8;
+            __t2
+        },
+        {
+            let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
+            __t3.value = 0x13i32;
+            __t3.name = c"Report referrals".as_ptr() as *const u8;
+            __t3
+        },
+    ],
+);
 
-static serv_out16_arr: __SlateAlign16<[value_name_pair; 2]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 17i32;
-__t0.name = (b"Write long(16)\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
-__t1.value = 31i32;
-__t1.name = (b"Notify data transfer device(16)\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}]);
+static serv_out16_arr: __SlateAlign16<[value_name_pair; 2]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = 0x11i32;
+            __t0.name = c"Write long(16)".as_ptr() as *const u8;
+            __t0
+        },
+        {
+            let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
+            __t1.value = 0x1fi32;
+            __t1.name = c"Notify data transfer device(16)".as_ptr() as *const u8;
+            __t1
+        },
+    ],
+);
 
-static pr_in_arr: __SlateAlign16<[value_name_pair; 4]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 0i32;
-__t0.name = (b"Persistent reserve in, read keys\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
-__t1.value = 1i32;
-__t1.name = (b"Persistent reserve in, read reservation\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}, {
-let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
-__t2.value = 2i32;
-__t2.name = (b"Persistent reserve in, report capabilities\0".as_ptr() as *mut u8) as *const u8;
-__t2
-}, {
-let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
-__t3.value = 3i32;
-__t3.name = (b"Persistent reserve in, read full status\0".as_ptr() as *mut u8) as *const u8;
-__t3
-}]);
+static pr_in_arr: __SlateAlign16<[value_name_pair; 4]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = 0x0i32;
+            __t0.name = c"Persistent reserve in, read keys".as_ptr() as *const u8;
+            __t0
+        },
+        {
+            let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
+            __t1.value = 0x1i32;
+            __t1.name = c"Persistent reserve in, read reservation".as_ptr() as *const u8;
+            __t1
+        },
+        {
+            let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
+            __t2.value = 0x2i32;
+            __t2.name = c"Persistent reserve in, report capabilities".as_ptr()
+                as *const u8;
+            __t2
+        },
+        {
+            let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
+            __t3.value = 0x3i32;
+            __t3.name = c"Persistent reserve in, read full status".as_ptr() as *const u8;
+            __t3
+        },
+    ],
+);
 
-static pr_out_arr: __SlateAlign16<[value_name_pair; 8]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 0i32;
-__t0.name = (b"Persistent reserve out, register\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
-__t1.value = 1i32;
-__t1.name = (b"Persistent reserve out, reserve\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}, {
-let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
-__t2.value = 2i32;
-__t2.name = (b"Persistent reserve out, release\0".as_ptr() as *mut u8) as *const u8;
-__t2
-}, {
-let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
-__t3.value = 3i32;
-__t3.name = (b"Persistent reserve out, clear\0".as_ptr() as *mut u8) as *const u8;
-__t3
-}, {
-let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
-__t4.value = 4i32;
-__t4.name = (b"Persistent reserve out, preempt\0".as_ptr() as *mut u8) as *const u8;
-__t4
-}, {
-let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
-__t5.value = 5i32;
-__t5.name = (b"Persistent reserve out, preempt and abort\0".as_ptr() as *mut u8) as *const u8;
-__t5
-}, {
-let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
-__t6.value = 6i32;
-__t6.name = (b"Persistent reserve out, register and ignore existing key\0".as_ptr() as *mut u8) as *const u8;
-__t6
-}, {
-let mut __t7: value_name_pair = unsafe { core::mem::zeroed() };
-__t7.value = 7i32;
-__t7.name = (b"Persistent reserve out, register and move\0".as_ptr() as *mut u8) as *const u8;
-__t7
-}]);
+static pr_out_arr: __SlateAlign16<[value_name_pair; 8]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = 0x0i32;
+            __t0.name = c"Persistent reserve out, register".as_ptr() as *const u8;
+            __t0
+        },
+        {
+            let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
+            __t1.value = 0x1i32;
+            __t1.name = c"Persistent reserve out, reserve".as_ptr() as *const u8;
+            __t1
+        },
+        {
+            let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
+            __t2.value = 0x2i32;
+            __t2.name = c"Persistent reserve out, release".as_ptr() as *const u8;
+            __t2
+        },
+        {
+            let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
+            __t3.value = 0x3i32;
+            __t3.name = c"Persistent reserve out, clear".as_ptr() as *const u8;
+            __t3
+        },
+        {
+            let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
+            __t4.value = 0x4i32;
+            __t4.name = c"Persistent reserve out, preempt".as_ptr() as *const u8;
+            __t4
+        },
+        {
+            let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
+            __t5.value = 0x5i32;
+            __t5.name = c"Persistent reserve out, preempt and abort".as_ptr()
+                as *const u8;
+            __t5
+        },
+        {
+            let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
+            __t6.value = 0x6i32;
+            __t6.name = c"Persistent reserve out, register and ignore existing key"
+                .as_ptr() as *const u8;
+            __t6
+        },
+        {
+            let mut __t7: value_name_pair = unsafe { core::mem::zeroed() };
+            __t7.value = 0x7i32;
+            __t7.name = c"Persistent reserve out, register and move".as_ptr()
+                as *const u8;
+            __t7
+        },
+    ],
+);
 
 // SPC-4 rev 34 renamed the Extended Copy opcode to Third Party Copy Out.
 // LID1 (List Identifier length: 1 byte) is the Extended Copy found in SPC-2
 // and SPC-3
-static tpc_out_arr: __SlateAlign16<[value_name_pair; 5]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 0i32;
-__t0.name = (b"Extended copy(LID1)\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
-__t1.value = 1i32;
-__t1.name = (b"Extended copy(LID4)\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}, {
-let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
-__t2.value = 16i32;
-__t2.name = (b"Populate token\0".as_ptr() as *mut u8) as *const u8;
-__t2
-}, {
-let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
-__t3.value = 17i32;
-__t3.name = (b"Write using token\0".as_ptr() as *mut u8) as *const u8;
-__t3
-}, {
-let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
-__t4.value = 28i32;
-__t4.name = (b"Copy operation abort\0".as_ptr() as *mut u8) as *const u8;
-__t4
-}]);
+static tpc_out_arr: __SlateAlign16<[value_name_pair; 5]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = 0x0i32;
+            __t0.name = c"Extended copy(LID1)".as_ptr() as *const u8;
+            __t0
+        },
+        {
+            let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
+            __t1.value = 0x1i32;
+            __t1.name = c"Extended copy(LID4)".as_ptr() as *const u8;
+            __t1
+        },
+        {
+            let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
+            __t2.value = 0x10i32;
+            __t2.name = c"Populate token".as_ptr() as *const u8;
+            __t2
+        },
+        {
+            let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
+            __t3.value = 0x11i32;
+            __t3.name = c"Write using token".as_ptr() as *const u8;
+            __t3
+        },
+        {
+            let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
+            __t4.value = 0x1ci32;
+            __t4.name = c"Copy operation abort".as_ptr() as *const u8;
+            __t4
+        },
+    ],
+);
 
-static tpc_in_arr: __SlateAlign16<[value_name_pair; 8]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 0i32;
-__t0.name = (b"Receive copy status(LID1)\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
-__t1.value = 1i32;
-__t1.name = (b"Receive copy data(LID1)\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}, {
-let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
-__t2.value = 3i32;
-__t2.name = (b"Receive copy operating parameters\0".as_ptr() as *mut u8) as *const u8;
-__t2
-}, {
-let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
-__t3.value = 4i32;
-__t3.name = (b"Receive copy failure details(LID1)\0".as_ptr() as *mut u8) as *const u8;
-__t3
-}, {
-let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
-__t4.value = 5i32;
-__t4.name = (b"Receive copy status(LID4)\0".as_ptr() as *mut u8) as *const u8;
-__t4
-}, {
-let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
-__t5.value = 6i32;
-__t5.name = (b"Receive copy data(LID4)\0".as_ptr() as *mut u8) as *const u8;
-__t5
-}, {
-let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
-__t6.value = 7i32;
-__t6.name = (b"Receive ROD token information\0".as_ptr() as *mut u8) as *const u8;
-__t6
-}, {
-let mut __t7: value_name_pair = unsafe { core::mem::zeroed() };
-__t7.value = 8i32;
-__t7.name = (b"Report all ROD tokens\0".as_ptr() as *mut u8) as *const u8;
-__t7
-}]);
+static tpc_in_arr: __SlateAlign16<[value_name_pair; 8]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = 0x0i32;
+            __t0.name = c"Receive copy status(LID1)".as_ptr() as *const u8;
+            __t0
+        },
+        {
+            let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
+            __t1.value = 0x1i32;
+            __t1.name = c"Receive copy data(LID1)".as_ptr() as *const u8;
+            __t1
+        },
+        {
+            let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
+            __t2.value = 0x3i32;
+            __t2.name = c"Receive copy operating parameters".as_ptr() as *const u8;
+            __t2
+        },
+        {
+            let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
+            __t3.value = 0x4i32;
+            __t3.name = c"Receive copy failure details(LID1)".as_ptr() as *const u8;
+            __t3
+        },
+        {
+            let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
+            __t4.value = 0x5i32;
+            __t4.name = c"Receive copy status(LID4)".as_ptr() as *const u8;
+            __t4
+        },
+        {
+            let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
+            __t5.value = 0x6i32;
+            __t5.name = c"Receive copy data(LID4)".as_ptr() as *const u8;
+            __t5
+        },
+        {
+            let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
+            __t6.value = 0x7i32;
+            __t6.name = c"Receive ROD token information".as_ptr() as *const u8;
+            __t6
+        },
+        {
+            let mut __t7: value_name_pair = unsafe { core::mem::zeroed() };
+            __t7.value = 0x8i32;
+            __t7.name = c"Report all ROD tokens".as_ptr() as *const u8;
+            __t7
+        },
+    ],
+);
 
-static variable_length_arr: __SlateAlign16<[value_name_pair; 36]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 1i32;
-__t0.name = (b"Rebuild(32)\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
-__t1.value = 2i32;
-__t1.name = (b"Regenerate(32)\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}, {
-let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
-__t2.value = 3i32;
-__t2.name = (b"Xdread(32)\0".as_ptr() as *mut u8) as *const u8;
-__t2
-}, {
-let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
-__t3.value = 4i32;
-__t3.name = (b"Xdwrite(32)\0".as_ptr() as *mut u8) as *const u8;
-__t3
-}, {
-let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
-__t4.value = 5i32;
-__t4.name = (b"Xdwrite extended(32)\0".as_ptr() as *mut u8) as *const u8;
-__t4
-}, {
-let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
-__t5.value = 6i32;
-__t5.name = (b"Xpwrite(32)\0".as_ptr() as *mut u8) as *const u8;
-__t5
-}, {
-let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
-__t6.value = 7i32;
-__t6.name = (b"Xdwriteread(32)\0".as_ptr() as *mut u8) as *const u8;
-__t6
-}, {
-let mut __t7: value_name_pair = unsafe { core::mem::zeroed() };
-__t7.value = 8i32;
-__t7.name = (b"Xdwrite extended(64)\0".as_ptr() as *mut u8) as *const u8;
-__t7
-}, {
-let mut __t8: value_name_pair = unsafe { core::mem::zeroed() };
-__t8.value = 9i32;
-__t8.name = (b"Read(32)\0".as_ptr() as *mut u8) as *const u8;
-__t8
-}, {
-let mut __t9: value_name_pair = unsafe { core::mem::zeroed() };
-__t9.value = 10i32;
-__t9.name = (b"Verify(32)\0".as_ptr() as *mut u8) as *const u8;
-__t9
-}, {
-let mut __t10: value_name_pair = unsafe { core::mem::zeroed() };
-__t10.value = 11i32;
-__t10.name = (b"Write(32)\0".as_ptr() as *mut u8) as *const u8;
-__t10
-}, {
-let mut __t11: value_name_pair = unsafe { core::mem::zeroed() };
-__t11.value = 12i32;
-__t11.name = (b"Write an verify(32)\0".as_ptr() as *mut u8) as *const u8;
-__t11
-}, {
-let mut __t12: value_name_pair = unsafe { core::mem::zeroed() };
-__t12.value = 13i32;
-__t12.name = (b"Write same(32)\0".as_ptr() as *mut u8) as *const u8;
-__t12
-}, {
-let mut __t13: value_name_pair = unsafe { core::mem::zeroed() };
-__t13.value = 34817i32;
-__t13.name = (b"Format OSD\0".as_ptr() as *mut u8) as *const u8;
-__t13
-}, {
-let mut __t14: value_name_pair = unsafe { core::mem::zeroed() };
-__t14.value = 34818i32;
-__t14.name = (b"Create (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t14
-}, {
-let mut __t15: value_name_pair = unsafe { core::mem::zeroed() };
-__t15.value = 34819i32;
-__t15.name = (b"List (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t15
-}, {
-let mut __t16: value_name_pair = unsafe { core::mem::zeroed() };
-__t16.value = 34821i32;
-__t16.name = (b"Read (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t16
-}, {
-let mut __t17: value_name_pair = unsafe { core::mem::zeroed() };
-__t17.value = 34822i32;
-__t17.name = (b"Write (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t17
-}, {
-let mut __t18: value_name_pair = unsafe { core::mem::zeroed() };
-__t18.value = 34823i32;
-__t18.name = (b"Append (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t18
-}, {
-let mut __t19: value_name_pair = unsafe { core::mem::zeroed() };
-__t19.value = 34824i32;
-__t19.name = (b"Flush (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t19
-}, {
-let mut __t20: value_name_pair = unsafe { core::mem::zeroed() };
-__t20.value = 34826i32;
-__t20.name = (b"Remove (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t20
-}, {
-let mut __t21: value_name_pair = unsafe { core::mem::zeroed() };
-__t21.value = 34827i32;
-__t21.name = (b"Create partition (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t21
-}, {
-let mut __t22: value_name_pair = unsafe { core::mem::zeroed() };
-__t22.value = 34828i32;
-__t22.name = (b"Remove partition (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t22
-}, {
-let mut __t23: value_name_pair = unsafe { core::mem::zeroed() };
-__t23.value = 34830i32;
-__t23.name = (b"Get attributes (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t23
-}, {
-let mut __t24: value_name_pair = unsafe { core::mem::zeroed() };
-__t24.value = 34831i32;
-__t24.name = (b"Set attributes (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t24
-}, {
-let mut __t25: value_name_pair = unsafe { core::mem::zeroed() };
-__t25.value = 34834i32;
-__t25.name = (b"Create and write (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t25
-}, {
-let mut __t26: value_name_pair = unsafe { core::mem::zeroed() };
-__t26.value = 34837i32;
-__t26.name = (b"Create collection (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t26
-}, {
-let mut __t27: value_name_pair = unsafe { core::mem::zeroed() };
-__t27.value = 34838i32;
-__t27.name = (b"Remove collection (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t27
-}, {
-let mut __t28: value_name_pair = unsafe { core::mem::zeroed() };
-__t28.value = 34839i32;
-__t28.name = (b"List collection (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t28
-}, {
-let mut __t29: value_name_pair = unsafe { core::mem::zeroed() };
-__t29.value = 34840i32;
-__t29.name = (b"Set key (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t29
-}, {
-let mut __t30: value_name_pair = unsafe { core::mem::zeroed() };
-__t30.value = 34841i32;
-__t30.name = (b"Set master key (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t30
-}, {
-let mut __t31: value_name_pair = unsafe { core::mem::zeroed() };
-__t31.value = 34842i32;
-__t31.name = (b"Flush collection (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t31
-}, {
-let mut __t32: value_name_pair = unsafe { core::mem::zeroed() };
-__t32.value = 34843i32;
-__t32.name = (b"Flush partition (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t32
-}, {
-let mut __t33: value_name_pair = unsafe { core::mem::zeroed() };
-__t33.value = 34844i32;
-__t33.name = (b"Flush OSD\0".as_ptr() as *mut u8) as *const u8;
-__t33
-}, {
-let mut __t34: value_name_pair = unsafe { core::mem::zeroed() };
-__t34.value = 36734i32;
-__t34.name = (b"Perform SCSI command (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t34
-}, {
-let mut __t35: value_name_pair = unsafe { core::mem::zeroed() };
-__t35.value = 36735i32;
-__t35.name = (b"Perform task management function (osd)\0".as_ptr() as *mut u8) as *const u8;
-__t35
-}]);
+static variable_length_arr: __SlateAlign16<[value_name_pair; 36]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = 0x1i32;
+            __t0.name = c"Rebuild(32)".as_ptr() as *const u8;
+            __t0
+        },
+        {
+            let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
+            __t1.value = 0x2i32;
+            __t1.name = c"Regenerate(32)".as_ptr() as *const u8;
+            __t1
+        },
+        {
+            let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
+            __t2.value = 0x3i32;
+            __t2.name = c"Xdread(32)".as_ptr() as *const u8;
+            __t2
+        },
+        {
+            let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
+            __t3.value = 0x4i32;
+            __t3.name = c"Xdwrite(32)".as_ptr() as *const u8;
+            __t3
+        },
+        {
+            let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
+            __t4.value = 0x5i32;
+            __t4.name = c"Xdwrite extended(32)".as_ptr() as *const u8;
+            __t4
+        },
+        {
+            let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
+            __t5.value = 0x6i32;
+            __t5.name = c"Xpwrite(32)".as_ptr() as *const u8;
+            __t5
+        },
+        {
+            let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
+            __t6.value = 0x7i32;
+            __t6.name = c"Xdwriteread(32)".as_ptr() as *const u8;
+            __t6
+        },
+        {
+            let mut __t7: value_name_pair = unsafe { core::mem::zeroed() };
+            __t7.value = 0x8i32;
+            __t7.name = c"Xdwrite extended(64)".as_ptr() as *const u8;
+            __t7
+        },
+        {
+            let mut __t8: value_name_pair = unsafe { core::mem::zeroed() };
+            __t8.value = 0x9i32;
+            __t8.name = c"Read(32)".as_ptr() as *const u8;
+            __t8
+        },
+        {
+            let mut __t9: value_name_pair = unsafe { core::mem::zeroed() };
+            __t9.value = 0xai32;
+            __t9.name = c"Verify(32)".as_ptr() as *const u8;
+            __t9
+        },
+        {
+            let mut __t10: value_name_pair = unsafe { core::mem::zeroed() };
+            __t10.value = 0xbi32;
+            __t10.name = c"Write(32)".as_ptr() as *const u8;
+            __t10
+        },
+        {
+            let mut __t11: value_name_pair = unsafe { core::mem::zeroed() };
+            __t11.value = 0xci32;
+            __t11.name = c"Write an verify(32)".as_ptr() as *const u8;
+            __t11
+        },
+        {
+            let mut __t12: value_name_pair = unsafe { core::mem::zeroed() };
+            __t12.value = 0xdi32;
+            __t12.name = c"Write same(32)".as_ptr() as *const u8;
+            __t12
+        },
+        {
+            let mut __t13: value_name_pair = unsafe { core::mem::zeroed() };
+            __t13.value = 0x8801i32;
+            __t13.name = c"Format OSD".as_ptr() as *const u8;
+            __t13
+        },
+        {
+            let mut __t14: value_name_pair = unsafe { core::mem::zeroed() };
+            __t14.value = 0x8802i32;
+            __t14.name = c"Create (osd)".as_ptr() as *const u8;
+            __t14
+        },
+        {
+            let mut __t15: value_name_pair = unsafe { core::mem::zeroed() };
+            __t15.value = 0x8803i32;
+            __t15.name = c"List (osd)".as_ptr() as *const u8;
+            __t15
+        },
+        {
+            let mut __t16: value_name_pair = unsafe { core::mem::zeroed() };
+            __t16.value = 0x8805i32;
+            __t16.name = c"Read (osd)".as_ptr() as *const u8;
+            __t16
+        },
+        {
+            let mut __t17: value_name_pair = unsafe { core::mem::zeroed() };
+            __t17.value = 0x8806i32;
+            __t17.name = c"Write (osd)".as_ptr() as *const u8;
+            __t17
+        },
+        {
+            let mut __t18: value_name_pair = unsafe { core::mem::zeroed() };
+            __t18.value = 0x8807i32;
+            __t18.name = c"Append (osd)".as_ptr() as *const u8;
+            __t18
+        },
+        {
+            let mut __t19: value_name_pair = unsafe { core::mem::zeroed() };
+            __t19.value = 0x8808i32;
+            __t19.name = c"Flush (osd)".as_ptr() as *const u8;
+            __t19
+        },
+        {
+            let mut __t20: value_name_pair = unsafe { core::mem::zeroed() };
+            __t20.value = 0x880ai32;
+            __t20.name = c"Remove (osd)".as_ptr() as *const u8;
+            __t20
+        },
+        {
+            let mut __t21: value_name_pair = unsafe { core::mem::zeroed() };
+            __t21.value = 0x880bi32;
+            __t21.name = c"Create partition (osd)".as_ptr() as *const u8;
+            __t21
+        },
+        {
+            let mut __t22: value_name_pair = unsafe { core::mem::zeroed() };
+            __t22.value = 0x880ci32;
+            __t22.name = c"Remove partition (osd)".as_ptr() as *const u8;
+            __t22
+        },
+        {
+            let mut __t23: value_name_pair = unsafe { core::mem::zeroed() };
+            __t23.value = 0x880ei32;
+            __t23.name = c"Get attributes (osd)".as_ptr() as *const u8;
+            __t23
+        },
+        {
+            let mut __t24: value_name_pair = unsafe { core::mem::zeroed() };
+            __t24.value = 0x880fi32;
+            __t24.name = c"Set attributes (osd)".as_ptr() as *const u8;
+            __t24
+        },
+        {
+            let mut __t25: value_name_pair = unsafe { core::mem::zeroed() };
+            __t25.value = 0x8812i32;
+            __t25.name = c"Create and write (osd)".as_ptr() as *const u8;
+            __t25
+        },
+        {
+            let mut __t26: value_name_pair = unsafe { core::mem::zeroed() };
+            __t26.value = 0x8815i32;
+            __t26.name = c"Create collection (osd)".as_ptr() as *const u8;
+            __t26
+        },
+        {
+            let mut __t27: value_name_pair = unsafe { core::mem::zeroed() };
+            __t27.value = 0x8816i32;
+            __t27.name = c"Remove collection (osd)".as_ptr() as *const u8;
+            __t27
+        },
+        {
+            let mut __t28: value_name_pair = unsafe { core::mem::zeroed() };
+            __t28.value = 0x8817i32;
+            __t28.name = c"List collection (osd)".as_ptr() as *const u8;
+            __t28
+        },
+        {
+            let mut __t29: value_name_pair = unsafe { core::mem::zeroed() };
+            __t29.value = 0x8818i32;
+            __t29.name = c"Set key (osd)".as_ptr() as *const u8;
+            __t29
+        },
+        {
+            let mut __t30: value_name_pair = unsafe { core::mem::zeroed() };
+            __t30.value = 0x8819i32;
+            __t30.name = c"Set master key (osd)".as_ptr() as *const u8;
+            __t30
+        },
+        {
+            let mut __t31: value_name_pair = unsafe { core::mem::zeroed() };
+            __t31.value = 0x881ai32;
+            __t31.name = c"Flush collection (osd)".as_ptr() as *const u8;
+            __t31
+        },
+        {
+            let mut __t32: value_name_pair = unsafe { core::mem::zeroed() };
+            __t32.value = 0x881bi32;
+            __t32.name = c"Flush partition (osd)".as_ptr() as *const u8;
+            __t32
+        },
+        {
+            let mut __t33: value_name_pair = unsafe { core::mem::zeroed() };
+            __t33.value = 0x881ci32;
+            __t33.name = c"Flush OSD".as_ptr() as *const u8;
+            __t33
+        },
+        {
+            let mut __t34: value_name_pair = unsafe { core::mem::zeroed() };
+            __t34.value = 0x8f7ei32;
+            __t34.name = c"Perform SCSI command (osd)".as_ptr() as *const u8;
+            __t34
+        },
+        {
+            let mut __t35: value_name_pair = unsafe { core::mem::zeroed() };
+            __t35.value = 0x8f7fi32;
+            __t35.name = c"Perform task management function (osd)".as_ptr() as *const u8;
+            __t35
+        },
+    ],
+);
 
-static mut sa_names_arr: __SlateAlign16<[sa_name_list; 13]> = __SlateAlign16([{
-let mut __t0: sa_name_list = unsafe { core::mem::zeroed() };
-__t0.opcode = 127i32;
-__t0.arr = unsafe { core::ptr::addr_of!(variable_length_arr.0) as *const value_name_pair };
-__t0.arr_sz = ((core::mem::size_of::<[value_name_pair; 36]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_245>() as u64) as i32) as u64) as i32;
-__t0
-}, {
-let mut __t1: sa_name_list = unsafe { core::mem::zeroed() };
-__t1.opcode = 163i32;
-__t1.arr = unsafe { core::ptr::addr_of!(maint_in_arr.0) as *const value_name_pair };
-__t1.arr_sz = ((core::mem::size_of::<[value_name_pair; 8]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_246>() as u64) as i32) as u64) as i32;
-__t1
-}, {
-let mut __t2: sa_name_list = unsafe { core::mem::zeroed() };
-__t2.opcode = 164i32;
-__t2.arr = unsafe { core::ptr::addr_of!(maint_out_arr.0) as *const value_name_pair };
-__t2.arr_sz = ((core::mem::size_of::<[value_name_pair; 7]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_247>() as u64) as i32) as u64) as i32;
-__t2
-}, {
-let mut __t3: sa_name_list = unsafe { core::mem::zeroed() };
-__t3.opcode = 94i32;
-__t3.arr = unsafe { core::ptr::addr_of!(pr_in_arr.0) as *const value_name_pair };
-__t3.arr_sz = ((core::mem::size_of::<[value_name_pair; 4]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_248>() as u64) as i32) as u64) as i32;
-__t3
-}, {
-let mut __t4: sa_name_list = unsafe { core::mem::zeroed() };
-__t4.opcode = 95i32;
-__t4.arr = unsafe { core::ptr::addr_of!(pr_out_arr.0) as *const value_name_pair };
-__t4.arr_sz = ((core::mem::size_of::<[value_name_pair; 8]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_249>() as u64) as i32) as u64) as i32;
-__t4
-}, {
-let mut __t5: sa_name_list = unsafe { core::mem::zeroed() };
-__t5.opcode = 171i32;
-__t5.arr = unsafe { core::ptr::addr_of!(serv_in12_arr.0) as *const value_name_pair };
-__t5.arr_sz = ((core::mem::size_of::<[value_name_pair; 1]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_250>() as u64) as i32) as u64) as i32;
-__t5
-}, {
-let mut __t6: sa_name_list = unsafe { core::mem::zeroed() };
-__t6.opcode = 169i32;
-__t6.arr = unsafe { core::ptr::addr_of!(serv_out12_arr.0) as *const value_name_pair };
-__t6.arr_sz = ((core::mem::size_of::<[value_name_pair; 1]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_251>() as u64) as i32) as u64) as i32;
-__t6
-}, {
-let mut __t7: sa_name_list = unsafe { core::mem::zeroed() };
-__t7.opcode = 157i32;
-__t7.arr = unsafe { core::ptr::addr_of!(serv_bidi_arr.0) as *const value_name_pair };
-__t7.arr_sz = ((core::mem::size_of::<[value_name_pair; 1]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_252>() as u64) as i32) as u64) as i32;
-__t7
-}, {
-let mut __t8: sa_name_list = unsafe { core::mem::zeroed() };
-__t8.opcode = 158i32;
-__t8.arr = unsafe { core::ptr::addr_of!(serv_in16_arr.0) as *const value_name_pair };
-__t8.arr_sz = ((core::mem::size_of::<[value_name_pair; 4]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_253>() as u64) as i32) as u64) as i32;
-__t8
-}, {
-let mut __t9: sa_name_list = unsafe { core::mem::zeroed() };
-__t9.opcode = 159i32;
-__t9.arr = unsafe { core::ptr::addr_of!(serv_out16_arr.0) as *const value_name_pair };
-__t9.arr_sz = ((core::mem::size_of::<[value_name_pair; 2]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_254>() as u64) as i32) as u64) as i32;
-__t9
-}, {
-let mut __t10: sa_name_list = unsafe { core::mem::zeroed() };
-__t10.opcode = 132i32;
-__t10.arr = unsafe { core::ptr::addr_of!(tpc_in_arr.0) as *const value_name_pair };
-__t10.arr_sz = ((core::mem::size_of::<[value_name_pair; 8]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_255>() as u64) as i32) as u64) as i32;
-__t10
-}, {
-let mut __t11: sa_name_list = unsafe { core::mem::zeroed() };
-__t11.opcode = 131i32;
-__t11.arr = unsafe { core::ptr::addr_of!(tpc_out_arr.0) as *const value_name_pair };
-__t11.arr_sz = ((core::mem::size_of::<[value_name_pair; 5]>() as u64) / (core::mem::size_of::<value_name_pair>() as u64)).wrapping_add(((core::mem::size_of::<__SlateRecord_constants_c_256>() as u64) as i32) as u64) as i32;
-__t11
-}, {
-let mut __t12: sa_name_list = unsafe { core::mem::zeroed() };
-__t12.opcode = 0i32;
-__t12.arr = core::ptr::null::<value_name_pair>();
-__t12.arr_sz = 0i32;
-__t12
-}]);
+static mut sa_names_arr: __SlateAlign16<[sa_name_list; 13]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: sa_name_list = unsafe { core::mem::zeroed() };
+            __t0.opcode = 0x7fi32;
+            __t0.arr = core::ptr::addr_of!(variable_length_arr.0)
+                as *const value_name_pair;
+            __t0.arr_sz = ((core::mem::size_of::<[value_name_pair; 36]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_245>() as i32) as u64,
+                ) as i32;
+            __t0
+        },
+        {
+            let mut __t1: sa_name_list = unsafe { core::mem::zeroed() };
+            __t1.opcode = 0xa3i32;
+            __t1.arr = core::ptr::addr_of!(maint_in_arr.0) as *const value_name_pair;
+            __t1.arr_sz = ((core::mem::size_of::<[value_name_pair; 8]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_246>() as i32) as u64,
+                ) as i32;
+            __t1
+        },
+        {
+            let mut __t2: sa_name_list = unsafe { core::mem::zeroed() };
+            __t2.opcode = 0xa4i32;
+            __t2.arr = core::ptr::addr_of!(maint_out_arr.0) as *const value_name_pair;
+            __t2.arr_sz = ((core::mem::size_of::<[value_name_pair; 7]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_247>() as i32) as u64,
+                ) as i32;
+            __t2
+        },
+        {
+            let mut __t3: sa_name_list = unsafe { core::mem::zeroed() };
+            __t3.opcode = 0x5ei32;
+            __t3.arr = core::ptr::addr_of!(pr_in_arr.0) as *const value_name_pair;
+            __t3.arr_sz = ((core::mem::size_of::<[value_name_pair; 4]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_248>() as i32) as u64,
+                ) as i32;
+            __t3
+        },
+        {
+            let mut __t4: sa_name_list = unsafe { core::mem::zeroed() };
+            __t4.opcode = 0x5fi32;
+            __t4.arr = core::ptr::addr_of!(pr_out_arr.0) as *const value_name_pair;
+            __t4.arr_sz = ((core::mem::size_of::<[value_name_pair; 8]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_249>() as i32) as u64,
+                ) as i32;
+            __t4
+        },
+        {
+            let mut __t5: sa_name_list = unsafe { core::mem::zeroed() };
+            __t5.opcode = 0xabi32;
+            __t5.arr = core::ptr::addr_of!(serv_in12_arr.0) as *const value_name_pair;
+            __t5.arr_sz = ((core::mem::size_of::<[value_name_pair; 1]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_250>() as i32) as u64,
+                ) as i32;
+            __t5
+        },
+        {
+            let mut __t6: sa_name_list = unsafe { core::mem::zeroed() };
+            __t6.opcode = 0xa9i32;
+            __t6.arr = core::ptr::addr_of!(serv_out12_arr.0) as *const value_name_pair;
+            __t6.arr_sz = ((core::mem::size_of::<[value_name_pair; 1]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_251>() as i32) as u64,
+                ) as i32;
+            __t6
+        },
+        {
+            let mut __t7: sa_name_list = unsafe { core::mem::zeroed() };
+            __t7.opcode = 0x9di32;
+            __t7.arr = core::ptr::addr_of!(serv_bidi_arr.0) as *const value_name_pair;
+            __t7.arr_sz = ((core::mem::size_of::<[value_name_pair; 1]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_252>() as i32) as u64,
+                ) as i32;
+            __t7
+        },
+        {
+            let mut __t8: sa_name_list = unsafe { core::mem::zeroed() };
+            __t8.opcode = 0x9ei32;
+            __t8.arr = core::ptr::addr_of!(serv_in16_arr.0) as *const value_name_pair;
+            __t8.arr_sz = ((core::mem::size_of::<[value_name_pair; 4]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_253>() as i32) as u64,
+                ) as i32;
+            __t8
+        },
+        {
+            let mut __t9: sa_name_list = unsafe { core::mem::zeroed() };
+            __t9.opcode = 0x9fi32;
+            __t9.arr = core::ptr::addr_of!(serv_out16_arr.0) as *const value_name_pair;
+            __t9.arr_sz = ((core::mem::size_of::<[value_name_pair; 2]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_254>() as i32) as u64,
+                ) as i32;
+            __t9
+        },
+        {
+            let mut __t10: sa_name_list = unsafe { core::mem::zeroed() };
+            __t10.opcode = 0x84i32;
+            __t10.arr = core::ptr::addr_of!(tpc_in_arr.0) as *const value_name_pair;
+            __t10.arr_sz = ((core::mem::size_of::<[value_name_pair; 8]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_255>() as i32) as u64,
+                ) as i32;
+            __t10
+        },
+        {
+            let mut __t11: sa_name_list = unsafe { core::mem::zeroed() };
+            __t11.opcode = 0x83i32;
+            __t11.arr = core::ptr::addr_of!(tpc_out_arr.0) as *const value_name_pair;
+            __t11.arr_sz = ((core::mem::size_of::<[value_name_pair; 5]>() as u64)
+                    / (core::mem::size_of::<value_name_pair>() as u64))
+                .wrapping_add(
+                    (core::mem::size_of::<__SlateRecord_constants_c_256>() as i32) as u64,
+                ) as i32;
+            __t11
+        },
+        {
+            let mut __t12: sa_name_list = unsafe { core::mem::zeroed() };
+            __t12.opcode = 0i32;
+            __t12.arr = core::ptr::null::<value_name_pair>();
+            __t12.arr_sz = 0i32;
+            __t12
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
-extern "C" fn scsi_opcode_sa_name(opcode: i32, service_action: i32, cdb_name: *mut *const u8, sa_name: *mut *const u8) -> bool {
-let mut sa_name_ptr: *mut sa_name_list = unsafe { core::mem::zeroed() };
-let mut arr: *const value_name_pair = core::ptr::null::<value_name_pair>();
-let mut arr_sz: i32 = 0;
-let mut k: i32 = 0;
-unsafe {
-*cdb_name = core::ptr::null::<u8>();
-}
-if opcode >= 192 {
-return false;
-}
-if (opcode as u64) < ARRAY_SIZE__4!() {
-unsafe {
-*cdb_name = cdb_byte0_names.0[opcode as usize];
-}
-}
-sa_name_ptr = unsafe { core::ptr::addr_of_mut!(sa_names_arr.0) as *mut sa_name_list };
-while !unsafe { (*sa_name_ptr).arr }.is_null() {
-if (unsafe { (*sa_name_ptr).opcode }) == opcode {
-arr = unsafe { (*sa_name_ptr).arr };
-arr_sz = unsafe { (*sa_name_ptr).arr_sz };
-break;
-}
-let __v1: *mut sa_name_list = sa_name_ptr;
-sa_name_ptr = __v1.wrapping_offset(1 as isize);
-}
-if arr.is_null() {
-return false;
-}
-while k < arr_sz {
-if service_action == unsafe { (*arr).value } {
-break;
-}
-k = k.wrapping_add(1);
-let __v6: *const value_name_pair = arr;
-arr = __v6.wrapping_offset(1 as isize);
-}
-if k < arr_sz {
-unsafe {
-*sa_name = (*arr).name;
-}
-}
-true
+extern "C" fn scsi_opcode_sa_name(
+    opcode: i32,
+    service_action: i32,
+    cdb_name: *mut *const u8,
+    sa_name: *mut *const u8,
+) -> bool {
+    let mut sa_name_ptr: *mut sa_name_list = core::ptr::null_mut();
+    let mut arr: *const value_name_pair = core::ptr::null::<value_name_pair>();
+    let mut arr_sz: i32 = 0;
+    let mut k: i32 = 0;
+    unsafe {
+        *cdb_name = core::ptr::null::<u8>();
+    }
+    if opcode >= VENDOR_SPECIFIC_CDB {
+        return false;
+    }
+    if (opcode as u64) < ARRAY_SIZE__7!() {
+        unsafe {
+            *cdb_name = cdb_byte0_names.0[opcode as usize];
+        }
+    }
+    sa_name_ptr = unsafe {
+        core::ptr::addr_of_mut!(sa_names_arr.0) as *mut sa_name_list
+    };
+    while !::slate_support::opaque_is_null(unsafe { (*sa_name_ptr).arr }) {
+        if (unsafe { (*sa_name_ptr).opcode }) == opcode {
+            arr = unsafe { (*sa_name_ptr).arr };
+            arr_sz = unsafe { (*sa_name_ptr).arr_sz };
+            break;
+        }
+        sa_name_ptr = sa_name_ptr.wrapping_offset(1 as isize);
+    }
+    if ::slate_support::opaque_is_null(arr) {
+        return false;
+    }
+    k = 0;
+    while k < arr_sz {
+        if service_action == unsafe { (*arr).value } {
+            break;
+        }
+        k = k.wrapping_add(1);
+        arr = arr.wrapping_offset(1 as isize);
+    }
+    if k < arr_sz {
+        unsafe {
+            *sa_name = (*arr).name;
+        }
+    }
+    true
 }
 
 #[repr(C)]
@@ -10108,18 +9899,3052 @@ struct error_info {
     size: u16,
 }
 
-
 /// There are 700+ entries in this table. To save space, we don't store
 /// (code, pointer) pairs, which would make sizeof(struct
 /// error_info)==16 on 64 bits. Rather, the second element just stores
 /// the size (including \0) of the corresponding string, and we use the
 /// sum of these to get the appropriate offset into additional_text
 /// defined below. This approach saves 12 bytes per entry.
-static additional: __SlateAlign16<[error_info; 756]> = __SlateAlign16([error_info { code12: 0u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 1u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 2u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 3u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 4u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 5u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 6u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 7u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 17u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 18u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 19u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 20u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 21u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 22u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 23u16, size: (core::mem::size_of::<[u8; 19]>() as u64) as u16 }, error_info { code12: 24u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 25u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 26u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 27u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 28u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 29u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 30u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 31u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 32u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 33u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 34u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 256u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 512u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 768u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 769u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 770u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 1024u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 1025u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 1026u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 1027u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 1028u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 1029u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 1030u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 1031u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 1032u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 1033u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 1034u16, size: (core::mem::size_of::<[u8; 64]>() as u64) as u16 }, error_info { code12: 1035u16, size: (core::mem::size_of::<[u8; 58]>() as u64) as u16 }, error_info { code12: 1036u16, size: (core::mem::size_of::<[u8; 62]>() as u64) as u16 }, error_info { code12: 1037u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 1038u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 1040u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 1041u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 1042u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 1043u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 1044u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 1045u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 1046u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 1047u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 1048u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 1049u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 1050u16, size: (core::mem::size_of::<[u8; 60]>() as u64) as u16 }, error_info { code12: 1051u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 1052u16, size: (core::mem::size_of::<[u8; 61]>() as u64) as u16 }, error_info { code12: 1053u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 1054u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 1055u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 1056u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 1057u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 1058u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 1059u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 1060u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 1061u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 1280u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 1536u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 1792u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 2048u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 2049u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 2050u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 2051u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 2052u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 2304u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 2305u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 2306u16, size: (core::mem::size_of::<[u8; 20]>() as u64) as u16 }, error_info { code12: 2307u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 2308u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 2309u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 2560u16, size: (core::mem::size_of::<[u8; 19]>() as u64) as u16 }, error_info { code12: 2816u16, size: (core::mem::size_of::<[u8; 8]>() as u64) as u16 }, error_info { code12: 2817u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 2818u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 2819u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 2820u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 2821u16, size: (core::mem::size_of::<[u8; 55]>() as u64) as u16 }, error_info { code12: 2822u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 2823u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 2824u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 2825u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 2826u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 2827u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 2828u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 2829u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 2830u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 2831u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 2832u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 2833u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 2834u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 2835u16, size: (core::mem::size_of::<[u8; 57]>() as u64) as u16 }, error_info { code12: 2836u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 3072u16, size: (core::mem::size_of::<[u8; 12]>() as u64) as u16 }, error_info { code12: 3073u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 3074u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 3075u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 3076u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 3077u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 3078u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 3079u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 3080u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 3081u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 3082u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 3083u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 3084u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 3085u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 3086u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 3087u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 3088u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 3089u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 3090u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 3328u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 3329u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 3330u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 3331u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 3332u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 3333u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 3584u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 3585u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 3586u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 3587u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 4096u16, size: (core::mem::size_of::<[u8; 20]>() as u64) as u16 }, error_info { code12: 4097u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 4098u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 4099u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 4100u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 4101u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 4352u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 4353u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 4354u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 4355u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 4356u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 4357u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 4358u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 4359u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 4360u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 4361u16, size: (core::mem::size_of::<[u8; 13]>() as u64) as u16 }, error_info { code12: 4362u16, size: (core::mem::size_of::<[u8; 19]>() as u64) as u16 }, error_info { code12: 4363u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 4364u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 4365u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 4366u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 4367u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 4368u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 4369u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 4370u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 4371u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 4372u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 4373u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 4608u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 4864u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 5120u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 5121u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 5122u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 5123u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 5124u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 5125u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 5126u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 5127u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 5376u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 5377u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 5378u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 5632u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 5633u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 5634u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 5635u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 5636u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 5888u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 5889u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 5890u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 5891u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 5892u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 5893u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 5894u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 5895u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 5896u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 5897u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 6144u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 6145u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 6146u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 6147u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 6148u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 6149u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 6150u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 6151u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 6152u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 6400u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 6401u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 6402u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 6403u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 6656u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 6912u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 7168u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 7169u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 7170u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 7424u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 7425u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 7680u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 7936u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 8192u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 8193u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 8194u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 8195u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 8196u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 8197u16, size: (core::mem::size_of::<[u8; 9]>() as u64) as u16 }, error_info { code12: 8198u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 8199u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 8200u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 8201u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 8202u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 8203u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 8204u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 8205u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 8206u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 8207u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 8448u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 8449u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 8450u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 8451u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 8452u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 8453u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 8454u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 8455u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 8456u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 8457u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 8704u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 8960u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 8961u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 8962u16, size: (core::mem::size_of::<[u8; 58]>() as u64) as u16 }, error_info { code12: 8963u16, size: (core::mem::size_of::<[u8; 65]>() as u64) as u16 }, error_info { code12: 8964u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 8965u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 8966u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 8967u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 8968u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 8969u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 8970u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 9216u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 9217u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 9218u16, size: (core::mem::size_of::<[u8; 9]>() as u64) as u16 }, error_info { code12: 9219u16, size: (core::mem::size_of::<[u8; 9]>() as u64) as u16 }, error_info { code12: 9220u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 9221u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 9222u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 9223u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 9224u16, size: (core::mem::size_of::<[u8; 13]>() as u64) as u16 }, error_info { code12: 9225u16, size: (core::mem::size_of::<[u8; 20]>() as u64) as u16 }, error_info { code12: 9472u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 9728u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 9729u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 9730u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 9731u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 9732u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 9733u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 9734u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 9735u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 9736u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 9737u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 9738u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 9739u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 9740u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 9741u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 9742u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 9743u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 9744u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 9745u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 9746u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 9747u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 9748u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 9749u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 9750u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 9984u16, size: (core::mem::size_of::<[u8; 16]>() as u64) as u16 }, error_info { code12: 9985u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 9986u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 9987u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 9988u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 9989u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 9990u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 9991u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 9992u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 10240u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 10241u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 10242u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 10243u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 10496u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 10497u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 10498u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 10499u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 10500u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 10501u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 10502u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 10503u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 10752u16, size: (core::mem::size_of::<[u8; 19]>() as u64) as u16 }, error_info { code12: 10753u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 10754u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 10755u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 10756u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 10757u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 10758u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 10759u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 10760u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 10761u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 10762u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 10763u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 10764u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 10765u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 10768u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 10769u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 10770u16, size: (core::mem::size_of::<[u8; 60]>() as u64) as u16 }, error_info { code12: 10771u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 10772u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 10773u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 10774u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 11008u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 11264u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 11265u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 11266u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 11267u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 11268u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 11269u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 11270u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 11271u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 11272u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 11273u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 11274u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 11275u16, size: (core::mem::size_of::<[u8; 13]>() as u64) as u16 }, error_info { code12: 11276u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 11277u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 11278u16, size: (core::mem::size_of::<[u8; 16]>() as u64) as u16 }, error_info { code12: 11279u16, size: (core::mem::size_of::<[u8; 16]>() as u64) as u16 }, error_info { code12: 11280u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 11281u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 11282u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 11283u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 11520u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 11776u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 11777u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 11778u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 11779u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 12032u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 12033u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 12034u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 12035u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 12288u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 12289u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 12290u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 12291u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 12292u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 12293u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 12294u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 12295u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 12296u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 12297u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 12298u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 12300u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 12301u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 12304u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 12305u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 12306u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 12307u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 12544u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 12545u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 12546u16, size: (core::mem::size_of::<[u8; 45]>() as u64) as u16 }, error_info { code12: 12547u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 12548u16, size: (core::mem::size_of::<[u8; 20]>() as u64) as u16 }, error_info { code12: 12549u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 12800u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 12801u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 13056u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 13312u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 13568u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 13569u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 13570u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 13571u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 13572u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 13573u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 13824u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 14080u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 14336u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 14338u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 14340u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 14342u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 14343u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 14344u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 14592u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 14848u16, size: (core::mem::size_of::<[u8; 19]>() as u64) as u16 }, error_info { code12: 14849u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 14850u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 14851u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 14852u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 15104u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 15105u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 15106u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 15107u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 15108u16, size: (core::mem::size_of::<[u8; 13]>() as u64) as u16 }, error_info { code12: 15109u16, size: (core::mem::size_of::<[u8; 10]>() as u64) as u16 }, error_info { code12: 15110u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 15111u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 15112u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 15113u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 15114u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 15115u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 15116u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 15117u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 15118u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 15119u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 15121u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 15122u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 15123u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 15124u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 15125u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 15126u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 15127u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 15128u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 15129u16, size: (core::mem::size_of::<[u8; 16]>() as u64) as u16 }, error_info { code12: 15130u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 15131u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 15132u16, size: (core::mem::size_of::<[u8; 59]>() as u64) as u16 }, error_info { code12: 15136u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 15616u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 15872u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 15873u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 15874u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 15875u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 15876u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 16128u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 16129u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 16130u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 16131u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 16132u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 16133u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 16134u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 16135u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 16136u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 16137u16, size: (core::mem::size_of::<[u8; 14]>() as u64) as u16 }, error_info { code12: 16138u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 16139u16, size: (core::mem::size_of::<[u8; 19]>() as u64) as u16 }, error_info { code12: 16140u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 16141u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 16142u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 16143u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 16144u16, size: (core::mem::size_of::<[u8; 16]>() as u64) as u16 }, error_info { code12: 16145u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 16146u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 16147u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 16148u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 16149u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 16150u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 16151u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 16152u16, size: (core::mem::size_of::<[u8; 15]>() as u64) as u16 }, error_info { code12: 16153u16, size: (core::mem::size_of::<[u8; 16]>() as u64) as u16 }, error_info { code12: 16154u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 17152u16, size: (core::mem::size_of::<[u8; 14]>() as u64) as u16 }, error_info { code12: 17408u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 17409u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 17521u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 17664u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 17920u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 18176u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 18177u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 18178u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 18179u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 18180u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 18181u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 18182u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 18303u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 18432u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 18688u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 18944u16, size: (core::mem::size_of::<[u8; 20]>() as u64) as u16 }, error_info { code12: 19200u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 19201u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 19202u16, size: (core::mem::size_of::<[u8; 20]>() as u64) as u16 }, error_info { code12: 19203u16, size: (core::mem::size_of::<[u8; 16]>() as u64) as u16 }, error_info { code12: 19204u16, size: (core::mem::size_of::<[u8; 13]>() as u64) as u16 }, error_info { code12: 19205u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 19206u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 19207u16, size: (core::mem::size_of::<[u8; 16]>() as u64) as u16 }, error_info { code12: 19208u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 19209u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 19210u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 19211u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 19212u16, size: (core::mem::size_of::<[u8; 55]>() as u64) as u16 }, error_info { code12: 19213u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 19214u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 19215u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 19216u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 19217u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 19218u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 19219u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 19220u16, size: (core::mem::size_of::<[u8; 19]>() as u64) as u16 }, error_info { code12: 19221u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 19456u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 19968u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 20480u16, size: (core::mem::size_of::<[u8; 19]>() as u64) as u16 }, error_info { code12: 20481u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 20482u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 20736u16, size: (core::mem::size_of::<[u8; 14]>() as u64) as u16 }, error_info { code12: 20737u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 20992u16, size: (core::mem::size_of::<[u8; 16]>() as u64) as u16 }, error_info { code12: 21248u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 21249u16, size: (core::mem::size_of::<[u8; 20]>() as u64) as u16 }, error_info { code12: 21250u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 21251u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 21252u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 21253u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 21254u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 21255u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 21256u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 21257u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 21258u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 21259u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 21260u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 21261u16, size: (core::mem::size_of::<[u8; 58]>() as u64) as u16 }, error_info { code12: 21504u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 21760u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 21761u16, size: (core::mem::size_of::<[u8; 19]>() as u64) as u16 }, error_info { code12: 21762u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 21763u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 21764u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 21765u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 21766u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 21767u16, size: (core::mem::size_of::<[u8; 12]>() as u64) as u16 }, error_info { code12: 21768u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 21769u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 21770u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 21771u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 21772u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 21773u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 21774u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 21775u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 21776u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 21777u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 22272u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 22528u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 22784u16, size: (core::mem::size_of::<[u8; 19]>() as u64) as u16 }, error_info { code12: 23040u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 23041u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 23042u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 23043u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 23296u16, size: (core::mem::size_of::<[u8; 14]>() as u64) as u16 }, error_info { code12: 23297u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 23298u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 23299u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 23552u16, size: (core::mem::size_of::<[u8; 18]>() as u64) as u16 }, error_info { code12: 23553u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 23554u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 23808u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 23809u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 23810u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 23811u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 23824u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 23825u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 23826u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 23827u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 23828u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 23829u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23830u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 23831u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 23832u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 23833u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 23834u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23835u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 23836u16, size: (core::mem::size_of::<[u8; 57]>() as u64) as u16 }, error_info { code12: 23840u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 23841u16, size: (core::mem::size_of::<[u8; 55]>() as u64) as u16 }, error_info { code12: 23842u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 23843u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 23844u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 23845u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 23846u16, size: (core::mem::size_of::<[u8; 55]>() as u64) as u16 }, error_info { code12: 23847u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23848u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23849u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 23850u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 23851u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23852u16, size: (core::mem::size_of::<[u8; 59]>() as u64) as u16 }, error_info { code12: 23856u16, size: (core::mem::size_of::<[u8; 58]>() as u64) as u16 }, error_info { code12: 23857u16, size: (core::mem::size_of::<[u8; 57]>() as u64) as u16 }, error_info { code12: 23858u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 23859u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 23860u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 23861u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 23862u16, size: (core::mem::size_of::<[u8; 57]>() as u64) as u16 }, error_info { code12: 23863u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 23864u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 23865u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 23866u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 23867u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 23868u16, size: (core::mem::size_of::<[u8; 61]>() as u64) as u16 }, error_info { code12: 23872u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 23873u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 23874u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23875u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23876u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23877u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 23878u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 23879u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 23880u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 23881u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 23882u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 23883u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 23884u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 23888u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 23889u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 23890u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 23891u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 23892u16, size: (core::mem::size_of::<[u8; 51]>() as u64) as u16 }, error_info { code12: 23893u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 23894u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 23895u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 23896u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 23897u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23898u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 23899u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 23900u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 23904u16, size: (core::mem::size_of::<[u8; 54]>() as u64) as u16 }, error_info { code12: 23905u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 23906u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 23907u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 23908u16, size: (core::mem::size_of::<[u8; 52]>() as u64) as u16 }, error_info { code12: 23909u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23910u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 23911u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 23912u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 23913u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 23914u16, size: (core::mem::size_of::<[u8; 49]>() as u64) as u16 }, error_info { code12: 23915u16, size: (core::mem::size_of::<[u8; 47]>() as u64) as u16 }, error_info { code12: 23916u16, size: (core::mem::size_of::<[u8; 57]>() as u64) as u16 }, error_info { code12: 23923u16, size: (core::mem::size_of::<[u8; 44]>() as u64) as u16 }, error_info { code12: 24063u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 24064u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 24065u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 24066u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 24067u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 24068u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 24069u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 24070u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 24071u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 24072u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 24073u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 24074u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 24129u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 24130u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 24131u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 24133u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 24135u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 24576u16, size: (core::mem::size_of::<[u8; 13]>() as u64) as u16 }, error_info { code12: 24832u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 24833u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 24834u16, size: (core::mem::size_of::<[u8; 13]>() as u64) as u16 }, error_info { code12: 25088u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 25344u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 25345u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 25600u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 25601u16, size: (core::mem::size_of::<[u8; 20]>() as u64) as u16 }, error_info { code12: 25856u16, size: (core::mem::size_of::<[u8; 14]>() as u64) as u16 }, error_info { code12: 26112u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 26113u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 26114u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 26115u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 26368u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 26369u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 26370u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 26371u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 26372u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 26373u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 26374u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 26375u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 26376u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 26377u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 26378u16, size: (core::mem::size_of::<[u8; 38]>() as u64) as u16 }, error_info { code12: 26379u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 26380u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 26381u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 26624u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 26625u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 26880u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 26881u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 26882u16, size: (core::mem::size_of::<[u8; 21]>() as u64) as u16 }, error_info { code12: 27136u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 27392u16, size: (core::mem::size_of::<[u8; 26]>() as u64) as u16 }, error_info { code12: 27393u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 27394u16, size: (core::mem::size_of::<[u8; 27]>() as u64) as u16 }, error_info { code12: 27648u16, size: (core::mem::size_of::<[u8; 25]>() as u64) as u16 }, error_info { code12: 27904u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 28160u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 28416u16, size: (core::mem::size_of::<[u8; 62]>() as u64) as u16 }, error_info { code12: 28417u16, size: (core::mem::size_of::<[u8; 55]>() as u64) as u16 }, error_info { code12: 28418u16, size: (core::mem::size_of::<[u8; 59]>() as u64) as u16 }, error_info { code12: 28419u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 28420u16, size: (core::mem::size_of::<[u8; 55]>() as u64) as u16 }, error_info { code12: 28421u16, size: (core::mem::size_of::<[u8; 56]>() as u64) as u16 }, error_info { code12: 28422u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 28423u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 28424u16, size: (core::mem::size_of::<[u8; 24]>() as u64) as u16 }, error_info { code12: 28425u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 28426u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 28928u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 29184u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 29185u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 29186u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 29187u16, size: (core::mem::size_of::<[u8; 53]>() as u64) as u16 }, error_info { code12: 29188u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 29189u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 29190u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 29191u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 29440u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 29441u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 29442u16, size: (core::mem::size_of::<[u8; 31]>() as u64) as u16 }, error_info { code12: 29443u16, size: (core::mem::size_of::<[u8; 29]>() as u64) as u16 }, error_info { code12: 29444u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 29445u16, size: (core::mem::size_of::<[u8; 28]>() as u64) as u16 }, error_info { code12: 29446u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 29456u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 29457u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 29463u16, size: (core::mem::size_of::<[u8; 12]>() as u64) as u16 }, error_info { code12: 29696u16, size: (core::mem::size_of::<[u8; 15]>() as u64) as u16 }, error_info { code12: 29697u16, size: (core::mem::size_of::<[u8; 23]>() as u64) as u16 }, error_info { code12: 29698u16, size: (core::mem::size_of::<[u8; 46]>() as u64) as u16 }, error_info { code12: 29699u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 29700u16, size: (core::mem::size_of::<[u8; 42]>() as u64) as u16 }, error_info { code12: 29701u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 29702u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 29703u16, size: (core::mem::size_of::<[u8; 34]>() as u64) as u16 }, error_info { code12: 29704u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 29705u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 29706u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 29707u16, size: (core::mem::size_of::<[u8; 32]>() as u64) as u16 }, error_info { code12: 29708u16, size: (core::mem::size_of::<[u8; 33]>() as u64) as u16 }, error_info { code12: 29709u16, size: (core::mem::size_of::<[u8; 30]>() as u64) as u16 }, error_info { code12: 29712u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 29713u16, size: (core::mem::size_of::<[u8; 37]>() as u64) as u16 }, error_info { code12: 29714u16, size: (core::mem::size_of::<[u8; 17]>() as u64) as u16 }, error_info { code12: 29729u16, size: (core::mem::size_of::<[u8; 40]>() as u64) as u16 }, error_info { code12: 29744u16, size: (core::mem::size_of::<[u8; 36]>() as u64) as u16 }, error_info { code12: 29760u16, size: (core::mem::size_of::<[u8; 22]>() as u64) as u16 }, error_info { code12: 29793u16, size: (core::mem::size_of::<[u8; 50]>() as u64) as u16 }, error_info { code12: 29794u16, size: (core::mem::size_of::<[u8; 43]>() as u64) as u16 }, error_info { code12: 29795u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 29796u16, size: (core::mem::size_of::<[u8; 48]>() as u64) as u16 }, error_info { code12: 29806u16, size: (core::mem::size_of::<[u8; 41]>() as u64) as u16 }, error_info { code12: 29807u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }, error_info { code12: 29809u16, size: (core::mem::size_of::<[u8; 35]>() as u64) as u16 }, error_info { code12: 29817u16, size: (core::mem::size_of::<[u8; 39]>() as u64) as u16 }]);
+static additional: __SlateAlign16<[error_info; 756]> = __SlateAlign16(
+    [
+        error_info {
+            code12: 0x0000u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x0001u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x0002u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x0003u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x0004u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x0005u16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x0006u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x0007u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x0011u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x0012u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x0013u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x0014u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x0015u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x0016u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x0017u16,
+            size: core::mem::size_of::<[u8; 19]>() as u16,
+        },
+        error_info {
+            code12: 0x0018u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x0019u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x001au16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x001bu16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x001cu16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x001du16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x001eu16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x001fu16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x0020u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x0021u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x0022u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x0100u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x0200u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x0300u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x0301u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x0302u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x0400u16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x0401u16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x0402u16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x0403u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x0404u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x0405u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x0406u16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x0407u16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x0408u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x0409u16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x040au16,
+            size: core::mem::size_of::<[u8; 64]>() as u16,
+        },
+        error_info {
+            code12: 0x040bu16,
+            size: core::mem::size_of::<[u8; 58]>() as u16,
+        },
+        error_info {
+            code12: 0x040cu16,
+            size: core::mem::size_of::<[u8; 62]>() as u16,
+        },
+        error_info {
+            code12: 0x040du16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x040eu16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x0410u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x0411u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x0412u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x0413u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x0414u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x0415u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x0416u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x0417u16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x0418u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x0419u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x041au16,
+            size: core::mem::size_of::<[u8; 60]>() as u16,
+        },
+        error_info {
+            code12: 0x041bu16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x041cu16,
+            size: core::mem::size_of::<[u8; 61]>() as u16,
+        },
+        error_info {
+            code12: 0x041du16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x041eu16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x041fu16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x0420u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x0421u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x0422u16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x0423u16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x0424u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x0425u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x0500u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x0600u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x0700u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x0800u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x0801u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x0802u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x0803u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x0804u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x0900u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x0901u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x0902u16,
+            size: core::mem::size_of::<[u8; 20]>() as u16,
+        },
+        error_info {
+            code12: 0x0903u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x0904u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x0905u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x0a00u16,
+            size: core::mem::size_of::<[u8; 19]>() as u16,
+        },
+        error_info {
+            code12: 0x0b00u16,
+            size: core::mem::size_of::<[u8; 8]>() as u16,
+        },
+        error_info {
+            code12: 0x0b01u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x0b02u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x0b03u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x0b04u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x0b05u16,
+            size: core::mem::size_of::<[u8; 55]>() as u16,
+        },
+        error_info {
+            code12: 0x0b06u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x0b07u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x0b08u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x0b09u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x0b0au16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x0b0bu16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x0b0cu16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x0b0du16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x0b0eu16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x0b0fu16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x0b10u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x0b11u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x0b12u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x0b13u16,
+            size: core::mem::size_of::<[u8; 57]>() as u16,
+        },
+        error_info {
+            code12: 0x0b14u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x0c00u16,
+            size: core::mem::size_of::<[u8; 12]>() as u16,
+        },
+        error_info {
+            code12: 0x0c01u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x0c02u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x0c03u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x0c04u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x0c05u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x0c06u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x0c07u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x0c08u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x0c09u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x0c0au16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x0c0bu16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x0c0cu16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x0c0du16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x0c0eu16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x0c0fu16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x0c10u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x0c11u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x0c12u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x0d00u16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x0d01u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x0d02u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x0d03u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x0d04u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x0d05u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x0e00u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x0e01u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x0e02u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x0e03u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x1000u16,
+            size: core::mem::size_of::<[u8; 20]>() as u16,
+        },
+        error_info {
+            code12: 0x1001u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x1002u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x1003u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x1004u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x1005u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x1100u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x1101u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x1102u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x1103u16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x1104u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x1105u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x1106u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x1107u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x1108u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x1109u16,
+            size: core::mem::size_of::<[u8; 13]>() as u16,
+        },
+        error_info {
+            code12: 0x110au16,
+            size: core::mem::size_of::<[u8; 19]>() as u16,
+        },
+        error_info {
+            code12: 0x110bu16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x110cu16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x110du16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x110eu16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x110fu16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x1110u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x1111u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x1112u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x1113u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x1114u16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x1115u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x1200u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x1300u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x1400u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x1401u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x1402u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x1403u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x1404u16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x1405u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x1406u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x1407u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x1500u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x1501u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x1502u16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x1600u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x1601u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x1602u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x1603u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x1604u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x1700u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x1701u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x1702u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x1703u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x1704u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x1705u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x1706u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x1707u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x1708u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x1709u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x1800u16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x1801u16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x1802u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x1803u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x1804u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x1805u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x1806u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x1807u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x1808u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x1900u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x1901u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x1902u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x1903u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x1a00u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x1b00u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x1c00u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x1c01u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x1c02u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x1d00u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x1d01u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x1e00u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x1f00u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x2000u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x2001u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x2002u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x2003u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x2004u16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x2005u16,
+            size: core::mem::size_of::<[u8; 9]>() as u16,
+        },
+        error_info {
+            code12: 0x2006u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x2007u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x2008u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x2009u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x200au16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x200bu16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x200cu16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x200du16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x200eu16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x200fu16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x2100u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x2101u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x2102u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x2103u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x2104u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x2105u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x2106u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x2107u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x2108u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x2109u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x2200u16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x2300u16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x2301u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x2302u16,
+            size: core::mem::size_of::<[u8; 58]>() as u16,
+        },
+        error_info {
+            code12: 0x2303u16,
+            size: core::mem::size_of::<[u8; 65]>() as u16,
+        },
+        error_info {
+            code12: 0x2304u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x2305u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x2306u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x2307u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x2308u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x2309u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x230au16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x2400u16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x2401u16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x2402u16,
+            size: core::mem::size_of::<[u8; 9]>() as u16,
+        },
+        error_info {
+            code12: 0x2403u16,
+            size: core::mem::size_of::<[u8; 9]>() as u16,
+        },
+        error_info {
+            code12: 0x2404u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x2405u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x2406u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x2407u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x2408u16,
+            size: core::mem::size_of::<[u8; 13]>() as u16,
+        },
+        error_info {
+            code12: 0x2409u16,
+            size: core::mem::size_of::<[u8; 20]>() as u16,
+        },
+        error_info {
+            code12: 0x2500u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x2600u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x2601u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x2602u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x2603u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x2604u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x2605u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x2606u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x2607u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x2608u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x2609u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x260au16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x260bu16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x260cu16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x260du16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x260eu16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x260fu16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x2610u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x2611u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x2612u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x2613u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x2614u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x2615u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x2616u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x2700u16,
+            size: core::mem::size_of::<[u8; 16]>() as u16,
+        },
+        error_info {
+            code12: 0x2701u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x2702u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x2703u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x2704u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x2705u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x2706u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x2707u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x2708u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x2800u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x2801u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x2802u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x2803u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x2900u16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x2901u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x2902u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x2903u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x2904u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x2905u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x2906u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x2907u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x2a00u16,
+            size: core::mem::size_of::<[u8; 19]>() as u16,
+        },
+        error_info {
+            code12: 0x2a01u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x2a02u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x2a03u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x2a04u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x2a05u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x2a06u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x2a07u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x2a08u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x2a09u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x2a0au16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x2a0bu16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x2a0cu16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x2a0du16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x2a10u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x2a11u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x2a12u16,
+            size: core::mem::size_of::<[u8; 60]>() as u16,
+        },
+        error_info {
+            code12: 0x2a13u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x2a14u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x2a15u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x2a16u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x2b00u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x2c00u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x2c01u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x2c02u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x2c03u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x2c04u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x2c05u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x2c06u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x2c07u16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x2c08u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x2c09u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x2c0au16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x2c0bu16,
+            size: core::mem::size_of::<[u8; 13]>() as u16,
+        },
+        error_info {
+            code12: 0x2c0cu16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x2c0du16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x2c0eu16,
+            size: core::mem::size_of::<[u8; 16]>() as u16,
+        },
+        error_info {
+            code12: 0x2c0fu16,
+            size: core::mem::size_of::<[u8; 16]>() as u16,
+        },
+        error_info {
+            code12: 0x2c10u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x2c11u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x2c12u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x2c13u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x2d00u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x2e00u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x2e01u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x2e02u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x2e03u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x2f00u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x2f01u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x2f02u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x2f03u16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x3000u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x3001u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x3002u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x3003u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x3004u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x3005u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x3006u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x3007u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x3008u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x3009u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x300au16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x300cu16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x300du16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x3010u16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x3011u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x3012u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x3013u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x3100u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x3101u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x3102u16,
+            size: core::mem::size_of::<[u8; 45]>() as u16,
+        },
+        error_info {
+            code12: 0x3103u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x3104u16,
+            size: core::mem::size_of::<[u8; 20]>() as u16,
+        },
+        error_info {
+            code12: 0x3105u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x3200u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x3201u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x3300u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x3400u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x3500u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x3501u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x3502u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x3503u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x3504u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x3505u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x3600u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x3700u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x3800u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x3802u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x3804u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x3806u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x3807u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x3808u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x3900u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x3a00u16,
+            size: core::mem::size_of::<[u8; 19]>() as u16,
+        },
+        error_info {
+            code12: 0x3a01u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x3a02u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x3a03u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x3a04u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x3b00u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x3b01u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x3b02u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x3b03u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x3b04u16,
+            size: core::mem::size_of::<[u8; 13]>() as u16,
+        },
+        error_info {
+            code12: 0x3b05u16,
+            size: core::mem::size_of::<[u8; 10]>() as u16,
+        },
+        error_info {
+            code12: 0x3b06u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x3b07u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x3b08u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x3b09u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x3b0au16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x3b0bu16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x3b0cu16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x3b0du16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x3b0eu16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x3b0fu16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x3b11u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x3b12u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x3b13u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x3b14u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x3b15u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x3b16u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x3b17u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x3b18u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x3b19u16,
+            size: core::mem::size_of::<[u8; 16]>() as u16,
+        },
+        error_info {
+            code12: 0x3b1au16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x3b1bu16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x3b1cu16,
+            size: core::mem::size_of::<[u8; 59]>() as u16,
+        },
+        error_info {
+            code12: 0x3b20u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x3d00u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x3e00u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x3e01u16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x3e02u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x3e03u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x3e04u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x3f00u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x3f01u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x3f02u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x3f03u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x3f04u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x3f05u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x3f06u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x3f07u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x3f08u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x3f09u16,
+            size: core::mem::size_of::<[u8; 14]>() as u16,
+        },
+        error_info {
+            code12: 0x3f0au16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x3f0bu16,
+            size: core::mem::size_of::<[u8; 19]>() as u16,
+        },
+        error_info {
+            code12: 0x3f0cu16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x3f0du16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x3f0eu16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x3f0fu16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x3f10u16,
+            size: core::mem::size_of::<[u8; 16]>() as u16,
+        },
+        error_info {
+            code12: 0x3f11u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x3f12u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x3f13u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x3f14u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x3f15u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x3f16u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x3f17u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x3f18u16,
+            size: core::mem::size_of::<[u8; 15]>() as u16,
+        },
+        error_info {
+            code12: 0x3f19u16,
+            size: core::mem::size_of::<[u8; 16]>() as u16,
+        },
+        error_info {
+            code12: 0x3f1au16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x4300u16,
+            size: core::mem::size_of::<[u8; 14]>() as u16,
+        },
+        error_info {
+            code12: 0x4400u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x4401u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x4471u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x4500u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x4600u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x4700u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x4701u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x4702u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x4703u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x4704u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x4705u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x4706u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x477fu16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x4800u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x4900u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x4a00u16,
+            size: core::mem::size_of::<[u8; 20]>() as u16,
+        },
+        error_info {
+            code12: 0x4b00u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x4b01u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x4b02u16,
+            size: core::mem::size_of::<[u8; 20]>() as u16,
+        },
+        error_info {
+            code12: 0x4b03u16,
+            size: core::mem::size_of::<[u8; 16]>() as u16,
+        },
+        error_info {
+            code12: 0x4b04u16,
+            size: core::mem::size_of::<[u8; 13]>() as u16,
+        },
+        error_info {
+            code12: 0x4b05u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x4b06u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x4b07u16,
+            size: core::mem::size_of::<[u8; 16]>() as u16,
+        },
+        error_info {
+            code12: 0x4b08u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x4b09u16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x4b0au16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x4b0bu16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x4b0cu16,
+            size: core::mem::size_of::<[u8; 55]>() as u16,
+        },
+        error_info {
+            code12: 0x4b0du16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x4b0eu16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x4b0fu16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x4b10u16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x4b11u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x4b12u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x4b13u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x4b14u16,
+            size: core::mem::size_of::<[u8; 19]>() as u16,
+        },
+        error_info {
+            code12: 0x4b15u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x4c00u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x4e00u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x5000u16,
+            size: core::mem::size_of::<[u8; 19]>() as u16,
+        },
+        error_info {
+            code12: 0x5001u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x5002u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x5100u16,
+            size: core::mem::size_of::<[u8; 14]>() as u16,
+        },
+        error_info {
+            code12: 0x5101u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5200u16,
+            size: core::mem::size_of::<[u8; 16]>() as u16,
+        },
+        error_info {
+            code12: 0x5300u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x5301u16,
+            size: core::mem::size_of::<[u8; 20]>() as u16,
+        },
+        error_info {
+            code12: 0x5302u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x5303u16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x5304u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x5305u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x5306u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x5307u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x5308u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x5309u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x530au16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x530bu16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x530cu16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x530du16,
+            size: core::mem::size_of::<[u8; 58]>() as u16,
+        },
+        error_info {
+            code12: 0x5400u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x5500u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x5501u16,
+            size: core::mem::size_of::<[u8; 19]>() as u16,
+        },
+        error_info {
+            code12: 0x5502u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x5503u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x5504u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x5505u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x5506u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x5507u16,
+            size: core::mem::size_of::<[u8; 12]>() as u16,
+        },
+        error_info {
+            code12: 0x5508u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x5509u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x550au16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x550bu16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x550cu16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x550du16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x550eu16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x550fu16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x5510u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x5511u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x5700u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x5800u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x5900u16,
+            size: core::mem::size_of::<[u8; 19]>() as u16,
+        },
+        error_info {
+            code12: 0x5a00u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x5a01u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x5a02u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x5a03u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x5b00u16,
+            size: core::mem::size_of::<[u8; 14]>() as u16,
+        },
+        error_info {
+            code12: 0x5b01u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x5b02u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x5b03u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x5c00u16,
+            size: core::mem::size_of::<[u8; 18]>() as u16,
+        },
+        error_info {
+            code12: 0x5c01u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x5c02u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x5d00u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x5d01u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x5d02u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x5d03u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5d10u16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x5d11u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x5d12u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5d13u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5d14u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5d15u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d16u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x5d17u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x5d18u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x5d19u16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x5d1au16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d1bu16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x5d1cu16,
+            size: core::mem::size_of::<[u8; 57]>() as u16,
+        },
+        error_info {
+            code12: 0x5d20u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x5d21u16,
+            size: core::mem::size_of::<[u8; 55]>() as u16,
+        },
+        error_info {
+            code12: 0x5d22u16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x5d23u16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x5d24u16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x5d25u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x5d26u16,
+            size: core::mem::size_of::<[u8; 55]>() as u16,
+        },
+        error_info {
+            code12: 0x5d27u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d28u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d29u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5d2au16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x5d2bu16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d2cu16,
+            size: core::mem::size_of::<[u8; 59]>() as u16,
+        },
+        error_info {
+            code12: 0x5d30u16,
+            size: core::mem::size_of::<[u8; 58]>() as u16,
+        },
+        error_info {
+            code12: 0x5d31u16,
+            size: core::mem::size_of::<[u8; 57]>() as u16,
+        },
+        error_info {
+            code12: 0x5d32u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x5d33u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x5d34u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x5d35u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x5d36u16,
+            size: core::mem::size_of::<[u8; 57]>() as u16,
+        },
+        error_info {
+            code12: 0x5d37u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x5d38u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x5d39u16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x5d3au16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x5d3bu16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x5d3cu16,
+            size: core::mem::size_of::<[u8; 61]>() as u16,
+        },
+        error_info {
+            code12: 0x5d40u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x5d41u16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x5d42u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d43u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d44u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d45u16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x5d46u16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x5d47u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x5d48u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x5d49u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x5d4au16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x5d4bu16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x5d4cu16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x5d50u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x5d51u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5d52u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x5d53u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x5d54u16,
+            size: core::mem::size_of::<[u8; 51]>() as u16,
+        },
+        error_info {
+            code12: 0x5d55u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x5d56u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5d57u16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x5d58u16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x5d59u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d5au16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x5d5bu16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x5d5cu16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x5d60u16,
+            size: core::mem::size_of::<[u8; 54]>() as u16,
+        },
+        error_info {
+            code12: 0x5d61u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x5d62u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5d63u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5d64u16,
+            size: core::mem::size_of::<[u8; 52]>() as u16,
+        },
+        error_info {
+            code12: 0x5d65u16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d66u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x5d67u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x5d68u16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x5d69u16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x5d6au16,
+            size: core::mem::size_of::<[u8; 49]>() as u16,
+        },
+        error_info {
+            code12: 0x5d6bu16,
+            size: core::mem::size_of::<[u8; 47]>() as u16,
+        },
+        error_info {
+            code12: 0x5d6cu16,
+            size: core::mem::size_of::<[u8; 57]>() as u16,
+        },
+        error_info {
+            code12: 0x5d73u16,
+            size: core::mem::size_of::<[u8; 44]>() as u16,
+        },
+        error_info {
+            code12: 0x5dffu16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x5e00u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x5e01u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x5e02u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x5e03u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x5e04u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x5e05u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x5e06u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x5e07u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x5e08u16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x5e09u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x5e0au16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x5e41u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x5e42u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x5e43u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x5e45u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x5e47u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x6000u16,
+            size: core::mem::size_of::<[u8; 13]>() as u16,
+        },
+        error_info {
+            code12: 0x6100u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x6101u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x6102u16,
+            size: core::mem::size_of::<[u8; 13]>() as u16,
+        },
+        error_info {
+            code12: 0x6200u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x6300u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x6301u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x6400u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x6401u16,
+            size: core::mem::size_of::<[u8; 20]>() as u16,
+        },
+        error_info {
+            code12: 0x6500u16,
+            size: core::mem::size_of::<[u8; 14]>() as u16,
+        },
+        error_info {
+            code12: 0x6600u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x6601u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x6602u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x6603u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x6700u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x6701u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x6702u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x6703u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x6704u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x6705u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x6706u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x6707u16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x6708u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x6709u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x670au16,
+            size: core::mem::size_of::<[u8; 38]>() as u16,
+        },
+        error_info {
+            code12: 0x670bu16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x670cu16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x670du16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x6800u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x6801u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x6900u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x6901u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x6902u16,
+            size: core::mem::size_of::<[u8; 21]>() as u16,
+        },
+        error_info {
+            code12: 0x6a00u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x6b00u16,
+            size: core::mem::size_of::<[u8; 26]>() as u16,
+        },
+        error_info {
+            code12: 0x6b01u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x6b02u16,
+            size: core::mem::size_of::<[u8; 27]>() as u16,
+        },
+        error_info {
+            code12: 0x6c00u16,
+            size: core::mem::size_of::<[u8; 25]>() as u16,
+        },
+        error_info {
+            code12: 0x6d00u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x6e00u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x6f00u16,
+            size: core::mem::size_of::<[u8; 62]>() as u16,
+        },
+        error_info {
+            code12: 0x6f01u16,
+            size: core::mem::size_of::<[u8; 55]>() as u16,
+        },
+        error_info {
+            code12: 0x6f02u16,
+            size: core::mem::size_of::<[u8; 59]>() as u16,
+        },
+        error_info {
+            code12: 0x6f03u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x6f04u16,
+            size: core::mem::size_of::<[u8; 55]>() as u16,
+        },
+        error_info {
+            code12: 0x6f05u16,
+            size: core::mem::size_of::<[u8; 56]>() as u16,
+        },
+        error_info {
+            code12: 0x6f06u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x6f07u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x6f08u16,
+            size: core::mem::size_of::<[u8; 24]>() as u16,
+        },
+        error_info {
+            code12: 0x6f09u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x6f0au16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x7100u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x7200u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x7201u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x7202u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x7203u16,
+            size: core::mem::size_of::<[u8; 53]>() as u16,
+        },
+        error_info {
+            code12: 0x7204u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x7205u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x7206u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x7207u16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x7300u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x7301u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x7302u16,
+            size: core::mem::size_of::<[u8; 31]>() as u16,
+        },
+        error_info {
+            code12: 0x7303u16,
+            size: core::mem::size_of::<[u8; 29]>() as u16,
+        },
+        error_info {
+            code12: 0x7304u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x7305u16,
+            size: core::mem::size_of::<[u8; 28]>() as u16,
+        },
+        error_info {
+            code12: 0x7306u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x7310u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x7311u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x7317u16,
+            size: core::mem::size_of::<[u8; 12]>() as u16,
+        },
+        error_info {
+            code12: 0x7400u16,
+            size: core::mem::size_of::<[u8; 15]>() as u16,
+        },
+        error_info {
+            code12: 0x7401u16,
+            size: core::mem::size_of::<[u8; 23]>() as u16,
+        },
+        error_info {
+            code12: 0x7402u16,
+            size: core::mem::size_of::<[u8; 46]>() as u16,
+        },
+        error_info {
+            code12: 0x7403u16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x7404u16,
+            size: core::mem::size_of::<[u8; 42]>() as u16,
+        },
+        error_info {
+            code12: 0x7405u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x7406u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x7407u16,
+            size: core::mem::size_of::<[u8; 34]>() as u16,
+        },
+        error_info {
+            code12: 0x7408u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x7409u16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x740au16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x740bu16,
+            size: core::mem::size_of::<[u8; 32]>() as u16,
+        },
+        error_info {
+            code12: 0x740cu16,
+            size: core::mem::size_of::<[u8; 33]>() as u16,
+        },
+        error_info {
+            code12: 0x740du16,
+            size: core::mem::size_of::<[u8; 30]>() as u16,
+        },
+        error_info {
+            code12: 0x7410u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x7411u16,
+            size: core::mem::size_of::<[u8; 37]>() as u16,
+        },
+        error_info {
+            code12: 0x7412u16,
+            size: core::mem::size_of::<[u8; 17]>() as u16,
+        },
+        error_info {
+            code12: 0x7421u16,
+            size: core::mem::size_of::<[u8; 40]>() as u16,
+        },
+        error_info {
+            code12: 0x7430u16,
+            size: core::mem::size_of::<[u8; 36]>() as u16,
+        },
+        error_info {
+            code12: 0x7440u16,
+            size: core::mem::size_of::<[u8; 22]>() as u16,
+        },
+        error_info {
+            code12: 0x7461u16,
+            size: core::mem::size_of::<[u8; 50]>() as u16,
+        },
+        error_info {
+            code12: 0x7462u16,
+            size: core::mem::size_of::<[u8; 43]>() as u16,
+        },
+        error_info {
+            code12: 0x7463u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x7464u16,
+            size: core::mem::size_of::<[u8; 48]>() as u16,
+        },
+        error_info {
+            code12: 0x746eu16,
+            size: core::mem::size_of::<[u8; 41]>() as u16,
+        },
+        error_info {
+            code12: 0x746fu16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+        error_info {
+            code12: 0x7471u16,
+            size: core::mem::size_of::<[u8; 35]>() as u16,
+        },
+        error_info {
+            code12: 0x7479u16,
+            size: core::mem::size_of::<[u8; 39]>() as u16,
+        },
+    ],
+);
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_scsi_sense_key_string: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_scsi_extd_sense_format: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_scsi_hostbyte_string: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_scsi_mlreturn_string: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous", sym scsi_sense_key_string, sym scsi_extd_sense_format, sym scsi_hostbyte_string, sym scsi_mlreturn_string, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_scsi_sense_key_string: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_scsi_extd_sense_format: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_scsi_hostbyte_string: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_scsi_mlreturn_string: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous",
+    sym scsi_sense_key_string,
+    sym scsi_extd_sense_format,
+    sym scsi_hostbyte_string,
+    sym scsi_mlreturn_string,
+    options(att_syntax),
+);
 
-static mut additional_text: *const u8 = (b"No additional sense information\0Filemark detected\0End-of-partition/medium detected\0Setmark detected\0Beginning-of-partition/medium detected\0End-of-data detected\0I/O process terminated\0Programmable early warning detected\0Audio play operation in progress\0Audio play operation paused\0Audio play operation successfully completed\0Audio play operation stopped due to error\0No current audio status to return\0Operation in progress\0Cleaning requested\0Erase operation in progress\0Locate operation in progress\0Rewind operation in progress\0Set capacity operation in progress\0Verify operation in progress\0ATA pass through information available\0Conflicting SA creation request\0Logical unit transitioning to another power condition\0Extended copy information available\0Atomic command aborted due to ACA\0Deferred microcode is pending\0No index/sector signal\0No seek complete\0Peripheral device write fault\0No write current\0Excessive write errors\0Logical unit not ready, cause not reportable\0Logical unit is in process of becoming ready\0Logical unit not ready, initializing command required\0Logical unit not ready, manual intervention required\0Logical unit not ready, format in progress\0Logical unit not ready, rebuild in progress\0Logical unit not ready, recalculation in progress\0Logical unit not ready, operation in progress\0Logical unit not ready, long write in progress\0Logical unit not ready, self-test in progress\0Logical unit not accessible, asymmetric access state transition\0Logical unit not accessible, target port in standby state\0Logical unit not accessible, target port in unavailable state\0Logical unit not ready, structure check required\0Logical unit not ready, security session in progress\0Logical unit not ready, auxiliary memory not accessible\0Logical unit not ready, notify (enable spinup) required\0Logical unit not ready, offline\0Logical unit not ready, SA creation in progress\0Logical unit not ready, space allocation in progress\0Logical unit not ready, robotics disabled\0Logical unit not ready, configuration required\0Logical unit not ready, calibration required\0Logical unit not ready, a door is open\0Logical unit not ready, operating in sequential mode\0Logical unit not ready, start stop unit command in progress\0Logical unit not ready, sanitize in progress\0Logical unit not ready, additional power use not yet granted\0Logical unit not ready, configuration in progress\0Logical unit not ready, microcode activation required\0Logical unit not ready, microcode download required\0Logical unit not ready, logical unit reset required\0Logical unit not ready, hard reset required\0Logical unit not ready, power cycle required\0Logical unit not ready, affiliation required\0Depopulation in progress\0Depopulation restoration in progress\0Logical unit does not respond to selection\0No reference position found\0Multiple peripheral devices selected\0Logical unit communication failure\0Logical unit communication time-out\0Logical unit communication parity error\0Logical unit communication CRC error (Ultra-DMA/32)\0Unreachable copy target\0Track following error\0Tracking servo failure\0Focus servo failure\0Spindle servo failure\0Head select fault\0Vibration induced tracking error\0Error log overflow\0Warning\0Warning - specified temperature exceeded\0Warning - enclosure degraded\0Warning - background self-test failed\0Warning - background pre-scan detected medium error\0Warning - background medium scan detected medium error\0Warning - non-volatile cache now volatile\0Warning - degraded power to non-volatile cache\0Warning - power loss expected\0Warning - device statistics notification active\0Warning - high critical temperature limit exceeded\0Warning - low critical temperature limit exceeded\0Warning - high operating temperature limit exceeded\0Warning - low operating temperature limit exceeded\0Warning - high critical humidity limit exceeded\0Warning - low critical humidity limit exceeded\0Warning - high operating humidity limit exceeded\0Warning - low operating humidity limit exceeded\0Warning - microcode security at risk\0Warning - microcode digital signature validation failure\0Warning - physical element status change\0Write error\0Write error - recovered with auto reallocation\0Write error - auto reallocation failed\0Write error - recommend reassignment\0Compression check miscompare error\0Data expansion occurred during compression\0Block not compressible\0Write error - recovery needed\0Write error - recovery failed\0Write error - loss of streaming\0Write error - padding blocks added\0Auxiliary memory write error\0Write error - unexpected unsolicited data\0Write error - not enough unsolicited data\0Multiple write errors\0Defects in error window\0Incomplete multiple atomic write operations\0Write error - recovery scan needed\0Write error - insufficient zone resources\0Error detected by third party temporary initiator\0Third party device failure\0Copy target device not reachable\0Incorrect copy target device type\0Copy target device data underrun\0Copy target device data overrun\0Invalid information unit\0Information unit too short\0Information unit too long\0Invalid field in command information unit\0Id CRC or ECC error\0Logical block guard check failed\0Logical block application tag check failed\0Logical block reference tag check failed\0Logical block protection error on recover buffered data\0Logical block protection method error\0Unrecovered read error\0Read retries exhausted\0Error too long to correct\0Multiple read errors\0Unrecovered read error - auto reallocate failed\0L-EC uncorrectable error\0CIRC unrecovered error\0Data re-synchronization error\0Incomplete block read\0No gap found\0Miscorrected error\0Unrecovered read error - recommend reassignment\0Unrecovered read error - recommend rewrite the data\0De-compression CRC error\0Cannot decompress using declared algorithm\0Error reading UPC/EAN number\0Error reading ISRC number\0Read error - loss of streaming\0Auxiliary memory read error\0Read error - failed retransmission request\0Read error - lba marked bad by application client\0Write after sanitize required\0Address mark not found for id field\0Address mark not found for data field\0Recorded entity not found\0Record not found\0Filemark or setmark not found\0End-of-data not found\0Block sequence error\0Record not found - recommend reassignment\0Record not found - data auto-reallocated\0Locate operation failure\0Random positioning error\0Mechanical positioning error\0Positioning error detected by read of medium\0Data synchronization mark error\0Data sync error - data rewritten\0Data sync error - recommend rewrite\0Data sync error - data auto-reallocated\0Data sync error - recommend reassignment\0Recovered data with no error correction applied\0Recovered data with retries\0Recovered data with positive head offset\0Recovered data with negative head offset\0Recovered data with retries and/or circ applied\0Recovered data using previous sector id\0Recovered data without ECC - data auto-reallocated\0Recovered data without ECC - recommend reassignment\0Recovered data without ECC - recommend rewrite\0Recovered data without ECC - data rewritten\0Recovered data with error correction applied\0Recovered data with error corr. & retries applied\0Recovered data - data auto-reallocated\0Recovered data with CIRC\0Recovered data with L-EC\0Recovered data - recommend reassignment\0Recovered data - recommend rewrite\0Recovered data with ECC - data rewritten\0Recovered data with linking\0Defect list error\0Defect list not available\0Defect list error in primary list\0Defect list error in grown list\0Parameter list length error\0Synchronous data transfer error\0Defect list not found\0Primary defect list not found\0Grown defect list not found\0Miscompare during verify operation\0Miscompare verify of unmapped LBA\0Recovered id with ECC correction\0Partial defect list transfer\0Invalid command operation code\0Access denied - initiator pending-enrolled\0Access denied - no access rights\0Access denied - invalid mgmt id key\0Illegal command while in write capable state\0Obsolete\0Illegal command while in explicit address mode\0Illegal command while in implicit address mode\0Access denied - enrollment conflict\0Access denied - invalid LU identifier\0Access denied - invalid proxy token\0Access denied - ACL LUN conflict\0Illegal command when not in append-only mode\0Not an administrative logical unit\0Not a subsidiary logical unit\0Not a conglomerate logical unit\0Logical block address out of range\0Invalid element address\0Invalid address for write\0Invalid write crossing layer jump\0Unaligned write command\0Write boundary violation\0Attempt to read invalid data\0Read boundary violation\0Misaligned write command\0Attempt to access gap zone\0Illegal function (use 20 00, 24 00, or 26 00)\0Invalid token operation, cause not reportable\0Invalid token operation, unsupported token type\0Invalid token operation, remote token usage not supported\0Invalid token operation, remote rod token creation not supported\0Invalid token operation, token unknown\0Invalid token operation, token corrupt\0Invalid token operation, token revoked\0Invalid token operation, token expired\0Invalid token operation, token cancelled\0Invalid token operation, token deleted\0Invalid token operation, invalid token length\0Invalid field in cdb\0CDB decryption error\0Obsolete\0Obsolete\0Security audit value frozen\0Security working key frozen\0Nonce not unique\0Nonce timestamp out of range\0Invalid XCDB\0Invalid fast format\0Logical unit not supported\0Invalid field in parameter list\0Parameter not supported\0Parameter value invalid\0Threshold parameters not supported\0Invalid release of persistent reservation\0Data decryption error\0Too many target descriptors\0Unsupported target descriptor type code\0Too many segment descriptors\0Unsupported segment descriptor type code\0Unexpected inexact segment\0Inline data length exceeded\0Invalid operation for copy source or destination\0Copy segment granularity violation\0Invalid parameter while port is enabled\0Invalid data-out buffer integrity check value\0Data decryption key fail limit reached\0Incomplete key-associated data set\0Vendor specific key reference not found\0Application tag mode page is invalid\0Tape stream mirroring prevented\0Copy source or copy destination not authorized\0Fast copy not possible\0Write protected\0Hardware write protected\0Logical unit software write protected\0Associated write protect\0Persistent write protect\0Permanent write protect\0Conditional write protect\0Space allocation failed write protect\0Zone is read only\0Not ready to ready change, medium may have changed\0Import or export element accessed\0Format-layer may have changed\0Import/export element accessed, medium changed\0Power on, reset, or bus device reset occurred\0Power on occurred\0Scsi bus reset occurred\0Bus device reset function occurred\0Device internal reset\0Transceiver mode changed to single-ended\0Transceiver mode changed to lvd\0I_T nexus loss occurred\0Parameters changed\0Mode parameters changed\0Log parameters changed\0Reservations preempted\0Reservations released\0Registrations preempted\0Asymmetric access state changed\0Implicit asymmetric access state transition failed\0Priority changed\0Capacity data has changed\0Error history I_T nexus cleared\0Error history snapshot released\0Error recovery attributes have changed\0Data encryption capabilities changed\0Timestamp changed\0Data encryption parameters changed by another i_t nexus\0Data encryption parameters changed by vendor specific event\0Data encryption key instance counter has changed\0SA creation capabilities data has changed\0Medium removal prevention preempted\0Zone reset write pointer recommended\0Copy cannot execute since host cannot disconnect\0Command sequence error\0Too many windows specified\0Invalid combination of windows specified\0Current program area is not empty\0Current program area is empty\0Illegal power condition request\0Persistent prevent conflict\0Previous busy status\0Previous task set full status\0Previous reservation conflict status\0Partition or collection contains user objects\0Not reserved\0Orwrite generation does not match\0Reset write pointer not allowed\0Zone is offline\0Stream not open\0Unwritten data in zone\0Descriptor format sense data required\0Zone is inactive\0Well known logical unit access required\0Overwrite error on update in place\0Insufficient time for operation\0Command timeout before processing\0Command timeout during processing\0Command timeout during processing due to error recovery\0Commands cleared by another initiator\0Commands cleared by power loss notification\0Commands cleared by device server\0Some commands cleared by queuing layer event\0Incompatible medium installed\0Cannot read medium - unknown format\0Cannot read medium - incompatible format\0Cleaning cartridge installed\0Cannot write medium - unknown format\0Cannot write medium - incompatible format\0Cannot format medium - incompatible medium\0Cleaning failure\0Cannot write - application code mismatch\0Current session not fixated for append\0Cleaning request rejected\0WORM medium - overwrite attempted\0WORM medium - integrity check\0Medium not formatted\0Incompatible volume type\0Incompatible volume qualifier\0Cleaning volume expired\0Medium format corrupted\0Format command failed\0Zoned formatting failed due to spare linking\0Sanitize command failed\0Depopulation failed\0Depopulation restoration failed\0No defect spare location available\0Defect list update failure\0Tape length error\0Enclosure failure\0Enclosure services failure\0Unsupported enclosure function\0Enclosure services unavailable\0Enclosure services transfer failure\0Enclosure services transfer refused\0Enclosure services checksum error\0Ribbon, ink, or toner failure\0Rounded parameter\0Event status notification\0Esn - power management class event\0Esn - media class event\0Esn - device busy class event\0Thin Provisioning soft threshold reached\0Depopulation interrupted\0Saving parameters not supported\0Medium not present\0Medium not present - tray closed\0Medium not present - tray open\0Medium not present - loadable\0Medium not present - medium auxiliary memory accessible\0Sequential positioning error\0Tape position error at beginning-of-medium\0Tape position error at end-of-medium\0Tape or electronic vertical forms unit not ready\0Slew failure\0Paper jam\0Failed to sense top-of-form\0Failed to sense bottom-of-form\0Reposition error\0Read past end of medium\0Read past beginning of medium\0Position past end of medium\0Position past beginning of medium\0Medium destination element full\0Medium source element empty\0End of medium reached\0Medium magazine not accessible\0Medium magazine removed\0Medium magazine inserted\0Medium magazine locked\0Medium magazine unlocked\0Mechanical positioning or changer error\0Read past end of user object\0Element disabled\0Element enabled\0Data transfer device removed\0Data transfer device inserted\0Too many logical objects on partition to support operation\0Element static information changed\0Invalid bits in identify message\0Logical unit has not self-configured yet\0Logical unit failure\0Timeout on logical unit\0Logical unit failed self-test\0Logical unit unable to update self-test log\0Target operating conditions have changed\0Microcode has been changed\0Changed operating definition\0Inquiry data has changed\0Component device attached\0Device identifier changed\0Redundancy group created or modified\0Redundancy group deleted\0Spare created or modified\0Spare deleted\0Volume set created or modified\0Volume set deleted\0Volume set deassigned\0Volume set reassigned\0Reported luns data has changed\0Echo buffer overwritten\0Medium loadable\0Medium auxiliary memory accessible\0iSCSI IP address added\0iSCSI IP address removed\0iSCSI IP address changed\0Inspect referrals sense descriptors\0Microcode has been changed without reset\0Zone transition to full\0Bind completed\0Bind redirected\0Subsidiary binding changed\0Message error\0Internal target failure\0Persistent reservation information lost\0ATA device failed set features\0Select or reselect failure\0Unsuccessful soft reset\0Scsi parity error\0Data phase CRC error detected\0Scsi parity error detected during st data phase\0Information unit iuCRC error detected\0Asynchronous information protection error detected\0Protocol service CRC error\0Phy test function in progress\0Some commands cleared by iSCSI Protocol event\0Initiator detected error message received\0Invalid message error\0Command phase error\0Data phase error\0Invalid target port transfer tag received\0Too much write data\0Ack/nak timeout\0Nak received\0Data offset error\0Initiator response timeout\0Connection lost\0Data-in buffer overflow - data buffer size\0Data-in buffer overflow - data buffer descriptor area\0Data-in buffer error\0Data-out buffer overflow - data buffer size\0Data-out buffer overflow - data buffer descriptor area\0Data-out buffer error\0PCIe fabric error\0PCIe completion timeout\0PCIe completer abort\0PCIe poisoned tlp received\0PCIe eCRC check failed\0PCIe unsupported request\0PCIe acs violation\0PCIe tlp prefix blocked\0Logical unit failed self-configuration\0Overlapped commands attempted\0Write append error\0Write append position error\0Position error related to timing\0Erase failure\0Erase failure - incomplete erase operation detected\0Cartridge fault\0Media load or eject failed\0Unload tape failure\0Medium removal prevented\0Medium removal prevented by data transfer element\0Medium thread or unthread failure\0Volume identifier invalid\0Volume identifier missing\0Duplicate volume identifier\0Element status unknown\0Data transfer device error - load failed\0Data transfer device error - unload failed\0Data transfer device error - unload missing\0Data transfer device error - eject failed\0Data transfer device error - library communication failed\0Scsi to host system interface failure\0System resource failure\0System buffer full\0Insufficient reservation resources\0Insufficient resources\0Insufficient registration resources\0Insufficient access control resources\0Auxiliary memory out of space\0Quota error\0Maximum number of supplemental decryption keys exceeded\0Medium auxiliary memory not accessible\0Data currently unavailable\0Insufficient power for operation\0Insufficient resources to create rod\0Insufficient resources to create rod token\0Insufficient zone resources\0Insufficient zone resources to complete write\0Maximum number of streams open\0Insufficient resources to bind\0Unable to recover table-of-contents\0Generation does not exist\0Updated block read\0Operator request or state change input\0Operator medium removal request\0Operator selected write protect\0Operator selected write permit\0Log exception\0Threshold condition met\0Log counter at maximum\0Log list codes exhausted\0Rpl status change\0Spindles synchronized\0Spindles not synchronized\0Failure prediction threshold exceeded\0Media failure prediction threshold exceeded\0Logical unit failure prediction threshold exceeded\0Spare area exhaustion prediction threshold exceeded\0Hardware impending failure general hard drive failure\0Hardware impending failure drive error rate too high\0Hardware impending failure data error rate too high\0Hardware impending failure seek error rate too high\0Hardware impending failure too many block reassigns\0Hardware impending failure access times too high\0Hardware impending failure start unit times too high\0Hardware impending failure channel parametrics\0Hardware impending failure controller detected\0Hardware impending failure throughput performance\0Hardware impending failure seek time performance\0Hardware impending failure spin-up retry count\0Hardware impending failure drive calibration retry count\0Controller impending failure general hard drive failure\0Controller impending failure drive error rate too high\0Controller impending failure data error rate too high\0Controller impending failure seek error rate too high\0Controller impending failure too many block reassigns\0Controller impending failure access times too high\0Controller impending failure start unit times too high\0Controller impending failure channel parametrics\0Controller impending failure controller detected\0Controller impending failure throughput performance\0Controller impending failure seek time performance\0Controller impending failure spin-up retry count\0Controller impending failure drive calibration retry count\0Data channel impending failure general hard drive failure\0Data channel impending failure drive error rate too high\0Data channel impending failure data error rate too high\0Data channel impending failure seek error rate too high\0Data channel impending failure too many block reassigns\0Data channel impending failure access times too high\0Data channel impending failure start unit times too high\0Data channel impending failure channel parametrics\0Data channel impending failure controller detected\0Data channel impending failure throughput performance\0Data channel impending failure seek time performance\0Data channel impending failure spin-up retry count\0Data channel impending failure drive calibration retry count\0Servo impending failure general hard drive failure\0Servo impending failure drive error rate too high\0Servo impending failure data error rate too high\0Servo impending failure seek error rate too high\0Servo impending failure too many block reassigns\0Servo impending failure access times too high\0Servo impending failure start unit times too high\0Servo impending failure channel parametrics\0Servo impending failure controller detected\0Servo impending failure throughput performance\0Servo impending failure seek time performance\0Servo impending failure spin-up retry count\0Servo impending failure drive calibration retry count\0Spindle impending failure general hard drive failure\0Spindle impending failure drive error rate too high\0Spindle impending failure data error rate too high\0Spindle impending failure seek error rate too high\0Spindle impending failure too many block reassigns\0Spindle impending failure access times too high\0Spindle impending failure start unit times too high\0Spindle impending failure channel parametrics\0Spindle impending failure controller detected\0Spindle impending failure throughput performance\0Spindle impending failure seek time performance\0Spindle impending failure spin-up retry count\0Spindle impending failure drive calibration retry count\0Firmware impending failure general hard drive failure\0Firmware impending failure drive error rate too high\0Firmware impending failure data error rate too high\0Firmware impending failure seek error rate too high\0Firmware impending failure too many block reassigns\0Firmware impending failure access times too high\0Firmware impending failure start unit times too high\0Firmware impending failure channel parametrics\0Firmware impending failure controller detected\0Firmware impending failure throughput performance\0Firmware impending failure seek time performance\0Firmware impending failure spin-up retry count\0Firmware impending failure drive calibration retry count\0Media impending failure endurance limit met\0Failure prediction threshold exceeded (false)\0Low power condition on\0Idle condition activated by timer\0Standby condition activated by timer\0Idle condition activated by command\0Standby condition activated by command\0Idle_b condition activated by timer\0Idle_b condition activated by command\0Idle_c condition activated by timer\0Idle_c condition activated by command\0Standby_y condition activated by timer\0Standby_y condition activated by command\0Power state change to active\0Power state change to idle\0Power state change to standby\0Power state change to sleep\0Power state change to device control\0Lamp failure\0Video acquisition error\0Unable to acquire video\0Out of focus\0Scan head positioning error\0End of user area encountered on this track\0Packet does not fit in available space\0Illegal mode for this track\0Invalid packet size\0Voltage fault\0Automatic document feeder cover up\0Automatic document feeder lift up\0Document jam in automatic document feeder\0Document miss feed automatic in document feeder\0Configuration failure\0Configuration of incapable logical units failed\0Add logical unit failed\0Modification of logical unit failed\0Exchange of logical unit failed\0Remove of logical unit failed\0Attachment of logical unit failed\0Creation of logical unit failed\0Assign failure occurred\0Multiply assigned logical unit\0Set target port groups command failed\0ATA device feature not enabled\0Command rejected\0Explicit bind not allowed\0Logical unit not configured\0Subsidiary logical unit not configured\0Data loss on logical unit\0Multiple logical unit failures\0Parity/data mismatch\0Informational, refer to log\0State change has occurred\0Redundancy level got better\0Redundancy level got worse\0Rebuild failure occurred\0Recalculate failure occurred\0Command to logical unit failed\0Copy protection key exchange failure - authentication failure\0Copy protection key exchange failure - key not present\0Copy protection key exchange failure - key not established\0Read of scrambled sector without authentication\0Media region code is mismatched to logical unit region\0Drive region must be permanent/region reset count error\0Insufficient block count for binding nonce recording\0Conflict in binding nonce recording\0Insufficient permission\0Invalid drive-host pairing server\0Drive-host pairing suspended\0Decompression exception long algorithm id\0Session fixation error\0Session fixation error writing lead-in\0Session fixation error writing lead-out\0Session fixation error - incomplete track in session\0Empty or partially written reserved track\0No more track reservations allowed\0RMZ extension is not allowed\0No more test zone extensions are allowed\0Cd control error\0Power calibration area almost full\0Power calibration area is full\0Power calibration area error\0Program memory area update failure\0Program memory area is full\0RMA/PMA is almost full\0Current power calibration area almost full\0Current power calibration area is full\0RDZ is full\0Security error\0Unable to decrypt data\0Unencrypted data encountered while decrypting\0Incorrect data encryption key\0Cryptographic integrity validation failed\0Error decrypting data\0Unknown signature verification key\0Encryption parameters not useable\0Digital signature validation failure\0Encryption mode mismatch on read\0Encrypted block not raw read enabled\0Incorrect Encryption parameters\0Unable to decrypt parameter list\0Encryption algorithm disabled\0SA creation parameter value invalid\0SA creation parameter value rejected\0Invalid SA usage\0Data Encryption configuration prevented\0SA creation parameter not supported\0Authentication failed\0External data encryption key manager access error\0External data encryption key manager error\0External data encryption key not found\0External data encryption request not authorized\0External data encryption control timeout\0External data encryption control error\0Logical unit access not authorized\0Security conflict in translated device\0\0".as_ptr() as *mut u8) as *const u8;
+static mut additional_text: *const u8 = b"No additional sense information\0Filemark detected\0End-of-partition/medium detected\0Setmark detected\0Beginning-of-partition/medium detected\0End-of-data detected\0I/O process terminated\0Programmable early warning detected\0Audio play operation in progress\0Audio play operation paused\0Audio play operation successfully completed\0Audio play operation stopped due to error\0No current audio status to return\0Operation in progress\0Cleaning requested\0Erase operation in progress\0Locate operation in progress\0Rewind operation in progress\0Set capacity operation in progress\0Verify operation in progress\0ATA pass through information available\0Conflicting SA creation request\0Logical unit transitioning to another power condition\0Extended copy information available\0Atomic command aborted due to ACA\0Deferred microcode is pending\0No index/sector signal\0No seek complete\0Peripheral device write fault\0No write current\0Excessive write errors\0Logical unit not ready, cause not reportable\0Logical unit is in process of becoming ready\0Logical unit not ready, initializing command required\0Logical unit not ready, manual intervention required\0Logical unit not ready, format in progress\0Logical unit not ready, rebuild in progress\0Logical unit not ready, recalculation in progress\0Logical unit not ready, operation in progress\0Logical unit not ready, long write in progress\0Logical unit not ready, self-test in progress\0Logical unit not accessible, asymmetric access state transition\0Logical unit not accessible, target port in standby state\0Logical unit not accessible, target port in unavailable state\0Logical unit not ready, structure check required\0Logical unit not ready, security session in progress\0Logical unit not ready, auxiliary memory not accessible\0Logical unit not ready, notify (enable spinup) required\0Logical unit not ready, offline\0Logical unit not ready, SA creation in progress\0Logical unit not ready, space allocation in progress\0Logical unit not ready, robotics disabled\0Logical unit not ready, configuration required\0Logical unit not ready, calibration required\0Logical unit not ready, a door is open\0Logical unit not ready, operating in sequential mode\0Logical unit not ready, start stop unit command in progress\0Logical unit not ready, sanitize in progress\0Logical unit not ready, additional power use not yet granted\0Logical unit not ready, configuration in progress\0Logical unit not ready, microcode activation required\0Logical unit not ready, microcode download required\0Logical unit not ready, logical unit reset required\0Logical unit not ready, hard reset required\0Logical unit not ready, power cycle required\0Logical unit not ready, affiliation required\0Depopulation in progress\0Depopulation restoration in progress\0Logical unit does not respond to selection\0No reference position found\0Multiple peripheral devices selected\0Logical unit communication failure\0Logical unit communication time-out\0Logical unit communication parity error\0Logical unit communication CRC error (Ultra-DMA/32)\0Unreachable copy target\0Track following error\0Tracking servo failure\0Focus servo failure\0Spindle servo failure\0Head select fault\0Vibration induced tracking error\0Error log overflow\0Warning\0Warning - specified temperature exceeded\0Warning - enclosure degraded\0Warning - background self-test failed\0Warning - background pre-scan detected medium error\0Warning - background medium scan detected medium error\0Warning - non-volatile cache now volatile\0Warning - degraded power to non-volatile cache\0Warning - power loss expected\0Warning - device statistics notification active\0Warning - high critical temperature limit exceeded\0Warning - low critical temperature limit exceeded\0Warning - high operating temperature limit exceeded\0Warning - low operating temperature limit exceeded\0Warning - high critical humidity limit exceeded\0Warning - low critical humidity limit exceeded\0Warning - high operating humidity limit exceeded\0Warning - low operating humidity limit exceeded\0Warning - microcode security at risk\0Warning - microcode digital signature validation failure\0Warning - physical element status change\0Write error\0Write error - recovered with auto reallocation\0Write error - auto reallocation failed\0Write error - recommend reassignment\0Compression check miscompare error\0Data expansion occurred during compression\0Block not compressible\0Write error - recovery needed\0Write error - recovery failed\0Write error - loss of streaming\0Write error - padding blocks added\0Auxiliary memory write error\0Write error - unexpected unsolicited data\0Write error - not enough unsolicited data\0Multiple write errors\0Defects in error window\0Incomplete multiple atomic write operations\0Write error - recovery scan needed\0Write error - insufficient zone resources\0Error detected by third party temporary initiator\0Third party device failure\0Copy target device not reachable\0Incorrect copy target device type\0Copy target device data underrun\0Copy target device data overrun\0Invalid information unit\0Information unit too short\0Information unit too long\0Invalid field in command information unit\0Id CRC or ECC error\0Logical block guard check failed\0Logical block application tag check failed\0Logical block reference tag check failed\0Logical block protection error on recover buffered data\0Logical block protection method error\0Unrecovered read error\0Read retries exhausted\0Error too long to correct\0Multiple read errors\0Unrecovered read error - auto reallocate failed\0L-EC uncorrectable error\0CIRC unrecovered error\0Data re-synchronization error\0Incomplete block read\0No gap found\0Miscorrected error\0Unrecovered read error - recommend reassignment\0Unrecovered read error - recommend rewrite the data\0De-compression CRC error\0Cannot decompress using declared algorithm\0Error reading UPC/EAN number\0Error reading ISRC number\0Read error - loss of streaming\0Auxiliary memory read error\0Read error - failed retransmission request\0Read error - lba marked bad by application client\0Write after sanitize required\0Address mark not found for id field\0Address mark not found for data field\0Recorded entity not found\0Record not found\0Filemark or setmark not found\0End-of-data not found\0Block sequence error\0Record not found - recommend reassignment\0Record not found - data auto-reallocated\0Locate operation failure\0Random positioning error\0Mechanical positioning error\0Positioning error detected by read of medium\0Data synchronization mark error\0Data sync error - data rewritten\0Data sync error - recommend rewrite\0Data sync error - data auto-reallocated\0Data sync error - recommend reassignment\0Recovered data with no error correction applied\0Recovered data with retries\0Recovered data with positive head offset\0Recovered data with negative head offset\0Recovered data with retries and/or circ applied\0Recovered data using previous sector id\0Recovered data without ECC - data auto-reallocated\0Recovered data without ECC - recommend reassignment\0Recovered data without ECC - recommend rewrite\0Recovered data without ECC - data rewritten\0Recovered data with error correction applied\0Recovered data with error corr. & retries applied\0Recovered data - data auto-reallocated\0Recovered data with CIRC\0Recovered data with L-EC\0Recovered data - recommend reassignment\0Recovered data - recommend rewrite\0Recovered data with ECC - data rewritten\0Recovered data with linking\0Defect list error\0Defect list not available\0Defect list error in primary list\0Defect list error in grown list\0Parameter list length error\0Synchronous data transfer error\0Defect list not found\0Primary defect list not found\0Grown defect list not found\0Miscompare during verify operation\0Miscompare verify of unmapped LBA\0Recovered id with ECC correction\0Partial defect list transfer\0Invalid command operation code\0Access denied - initiator pending-enrolled\0Access denied - no access rights\0Access denied - invalid mgmt id key\0Illegal command while in write capable state\0Obsolete\0Illegal command while in explicit address mode\0Illegal command while in implicit address mode\0Access denied - enrollment conflict\0Access denied - invalid LU identifier\0Access denied - invalid proxy token\0Access denied - ACL LUN conflict\0Illegal command when not in append-only mode\0Not an administrative logical unit\0Not a subsidiary logical unit\0Not a conglomerate logical unit\0Logical block address out of range\0Invalid element address\0Invalid address for write\0Invalid write crossing layer jump\0Unaligned write command\0Write boundary violation\0Attempt to read invalid data\0Read boundary violation\0Misaligned write command\0Attempt to access gap zone\0Illegal function (use 20 00, 24 00, or 26 00)\0Invalid token operation, cause not reportable\0Invalid token operation, unsupported token type\0Invalid token operation, remote token usage not supported\0Invalid token operation, remote rod token creation not supported\0Invalid token operation, token unknown\0Invalid token operation, token corrupt\0Invalid token operation, token revoked\0Invalid token operation, token expired\0Invalid token operation, token cancelled\0Invalid token operation, token deleted\0Invalid token operation, invalid token length\0Invalid field in cdb\0CDB decryption error\0Obsolete\0Obsolete\0Security audit value frozen\0Security working key frozen\0Nonce not unique\0Nonce timestamp out of range\0Invalid XCDB\0Invalid fast format\0Logical unit not supported\0Invalid field in parameter list\0Parameter not supported\0Parameter value invalid\0Threshold parameters not supported\0Invalid release of persistent reservation\0Data decryption error\0Too many target descriptors\0Unsupported target descriptor type code\0Too many segment descriptors\0Unsupported segment descriptor type code\0Unexpected inexact segment\0Inline data length exceeded\0Invalid operation for copy source or destination\0Copy segment granularity violation\0Invalid parameter while port is enabled\0Invalid data-out buffer integrity check value\0Data decryption key fail limit reached\0Incomplete key-associated data set\0Vendor specific key reference not found\0Application tag mode page is invalid\0Tape stream mirroring prevented\0Copy source or copy destination not authorized\0Fast copy not possible\0Write protected\0Hardware write protected\0Logical unit software write protected\0Associated write protect\0Persistent write protect\0Permanent write protect\0Conditional write protect\0Space allocation failed write protect\0Zone is read only\0Not ready to ready change, medium may have changed\0Import or export element accessed\0Format-layer may have changed\0Import/export element accessed, medium changed\0Power on, reset, or bus device reset occurred\0Power on occurred\0Scsi bus reset occurred\0Bus device reset function occurred\0Device internal reset\0Transceiver mode changed to single-ended\0Transceiver mode changed to lvd\0I_T nexus loss occurred\0Parameters changed\0Mode parameters changed\0Log parameters changed\0Reservations preempted\0Reservations released\0Registrations preempted\0Asymmetric access state changed\0Implicit asymmetric access state transition failed\0Priority changed\0Capacity data has changed\0Error history I_T nexus cleared\0Error history snapshot released\0Error recovery attributes have changed\0Data encryption capabilities changed\0Timestamp changed\0Data encryption parameters changed by another i_t nexus\0Data encryption parameters changed by vendor specific event\0Data encryption key instance counter has changed\0SA creation capabilities data has changed\0Medium removal prevention preempted\0Zone reset write pointer recommended\0Copy cannot execute since host cannot disconnect\0Command sequence error\0Too many windows specified\0Invalid combination of windows specified\0Current program area is not empty\0Current program area is empty\0Illegal power condition request\0Persistent prevent conflict\0Previous busy status\0Previous task set full status\0Previous reservation conflict status\0Partition or collection contains user objects\0Not reserved\0Orwrite generation does not match\0Reset write pointer not allowed\0Zone is offline\0Stream not open\0Unwritten data in zone\0Descriptor format sense data required\0Zone is inactive\0Well known logical unit access required\0Overwrite error on update in place\0Insufficient time for operation\0Command timeout before processing\0Command timeout during processing\0Command timeout during processing due to error recovery\0Commands cleared by another initiator\0Commands cleared by power loss notification\0Commands cleared by device server\0Some commands cleared by queuing layer event\0Incompatible medium installed\0Cannot read medium - unknown format\0Cannot read medium - incompatible format\0Cleaning cartridge installed\0Cannot write medium - unknown format\0Cannot write medium - incompatible format\0Cannot format medium - incompatible medium\0Cleaning failure\0Cannot write - application code mismatch\0Current session not fixated for append\0Cleaning request rejected\0WORM medium - overwrite attempted\0WORM medium - integrity check\0Medium not formatted\0Incompatible volume type\0Incompatible volume qualifier\0Cleaning volume expired\0Medium format corrupted\0Format command failed\0Zoned formatting failed due to spare linking\0Sanitize command failed\0Depopulation failed\0Depopulation restoration failed\0No defect spare location available\0Defect list update failure\0Tape length error\0Enclosure failure\0Enclosure services failure\0Unsupported enclosure function\0Enclosure services unavailable\0Enclosure services transfer failure\0Enclosure services transfer refused\0Enclosure services checksum error\0Ribbon, ink, or toner failure\0Rounded parameter\0Event status notification\0Esn - power management class event\0Esn - media class event\0Esn - device busy class event\0Thin Provisioning soft threshold reached\0Depopulation interrupted\0Saving parameters not supported\0Medium not present\0Medium not present - tray closed\0Medium not present - tray open\0Medium not present - loadable\0Medium not present - medium auxiliary memory accessible\0Sequential positioning error\0Tape position error at beginning-of-medium\0Tape position error at end-of-medium\0Tape or electronic vertical forms unit not ready\0Slew failure\0Paper jam\0Failed to sense top-of-form\0Failed to sense bottom-of-form\0Reposition error\0Read past end of medium\0Read past beginning of medium\0Position past end of medium\0Position past beginning of medium\0Medium destination element full\0Medium source element empty\0End of medium reached\0Medium magazine not accessible\0Medium magazine removed\0Medium magazine inserted\0Medium magazine locked\0Medium magazine unlocked\0Mechanical positioning or changer error\0Read past end of user object\0Element disabled\0Element enabled\0Data transfer device removed\0Data transfer device inserted\0Too many logical objects on partition to support operation\0Element static information changed\0Invalid bits in identify message\0Logical unit has not self-configured yet\0Logical unit failure\0Timeout on logical unit\0Logical unit failed self-test\0Logical unit unable to update self-test log\0Target operating conditions have changed\0Microcode has been changed\0Changed operating definition\0Inquiry data has changed\0Component device attached\0Device identifier changed\0Redundancy group created or modified\0Redundancy group deleted\0Spare created or modified\0Spare deleted\0Volume set created or modified\0Volume set deleted\0Volume set deassigned\0Volume set reassigned\0Reported luns data has changed\0Echo buffer overwritten\0Medium loadable\0Medium auxiliary memory accessible\0iSCSI IP address added\0iSCSI IP address removed\0iSCSI IP address changed\0Inspect referrals sense descriptors\0Microcode has been changed without reset\0Zone transition to full\0Bind completed\0Bind redirected\0Subsidiary binding changed\0Message error\0Internal target failure\0Persistent reservation information lost\0ATA device failed set features\0Select or reselect failure\0Unsuccessful soft reset\0Scsi parity error\0Data phase CRC error detected\0Scsi parity error detected during st data phase\0Information unit iuCRC error detected\0Asynchronous information protection error detected\0Protocol service CRC error\0Phy test function in progress\0Some commands cleared by iSCSI Protocol event\0Initiator detected error message received\0Invalid message error\0Command phase error\0Data phase error\0Invalid target port transfer tag received\0Too much write data\0Ack/nak timeout\0Nak received\0Data offset error\0Initiator response timeout\0Connection lost\0Data-in buffer overflow - data buffer size\0Data-in buffer overflow - data buffer descriptor area\0Data-in buffer error\0Data-out buffer overflow - data buffer size\0Data-out buffer overflow - data buffer descriptor area\0Data-out buffer error\0PCIe fabric error\0PCIe completion timeout\0PCIe completer abort\0PCIe poisoned tlp received\0PCIe eCRC check failed\0PCIe unsupported request\0PCIe acs violation\0PCIe tlp prefix blocked\0Logical unit failed self-configuration\0Overlapped commands attempted\0Write append error\0Write append position error\0Position error related to timing\0Erase failure\0Erase failure - incomplete erase operation detected\0Cartridge fault\0Media load or eject failed\0Unload tape failure\0Medium removal prevented\0Medium removal prevented by data transfer element\0Medium thread or unthread failure\0Volume identifier invalid\0Volume identifier missing\0Duplicate volume identifier\0Element status unknown\0Data transfer device error - load failed\0Data transfer device error - unload failed\0Data transfer device error - unload missing\0Data transfer device error - eject failed\0Data transfer device error - library communication failed\0Scsi to host system interface failure\0System resource failure\0System buffer full\0Insufficient reservation resources\0Insufficient resources\0Insufficient registration resources\0Insufficient access control resources\0Auxiliary memory out of space\0Quota error\0Maximum number of supplemental decryption keys exceeded\0Medium auxiliary memory not accessible\0Data currently unavailable\0Insufficient power for operation\0Insufficient resources to create rod\0Insufficient resources to create rod token\0Insufficient zone resources\0Insufficient zone resources to complete write\0Maximum number of streams open\0Insufficient resources to bind\0Unable to recover table-of-contents\0Generation does not exist\0Updated block read\0Operator request or state change input\0Operator medium removal request\0Operator selected write protect\0Operator selected write permit\0Log exception\0Threshold condition met\0Log counter at maximum\0Log list codes exhausted\0Rpl status change\0Spindles synchronized\0Spindles not synchronized\0Failure prediction threshold exceeded\0Media failure prediction threshold exceeded\0Logical unit failure prediction threshold exceeded\0Spare area exhaustion prediction threshold exceeded\0Hardware impending failure general hard drive failure\0Hardware impending failure drive error rate too high\0Hardware impending failure data error rate too high\0Hardware impending failure seek error rate too high\0Hardware impending failure too many block reassigns\0Hardware impending failure access times too high\0Hardware impending failure start unit times too high\0Hardware impending failure channel parametrics\0Hardware impending failure controller detected\0Hardware impending failure throughput performance\0Hardware impending failure seek time performance\0Hardware impending failure spin-up retry count\0Hardware impending failure drive calibration retry count\0Controller impending failure general hard drive failure\0Controller impending failure drive error rate too high\0Controller impending failure data error rate too high\0Controller impending failure seek error rate too high\0Controller impending failure too many block reassigns\0Controller impending failure access times too high\0Controller impending failure start unit times too high\0Controller impending failure channel parametrics\0Controller impending failure controller detected\0Controller impending failure throughput performance\0Controller impending failure seek time performance\0Controller impending failure spin-up retry count\0Controller impending failure drive calibration retry count\0Data channel impending failure general hard drive failure\0Data channel impending failure drive error rate too high\0Data channel impending failure data error rate too high\0Data channel impending failure seek error rate too high\0Data channel impending failure too many block reassigns\0Data channel impending failure access times too high\0Data channel impending failure start unit times too high\0Data channel impending failure channel parametrics\0Data channel impending failure controller detected\0Data channel impending failure throughput performance\0Data channel impending failure seek time performance\0Data channel impending failure spin-up retry count\0Data channel impending failure drive calibration retry count\0Servo impending failure general hard drive failure\0Servo impending failure drive error rate too high\0Servo impending failure data error rate too high\0Servo impending failure seek error rate too high\0Servo impending failure too many block reassigns\0Servo impending failure access times too high\0Servo impending failure start unit times too high\0Servo impending failure channel parametrics\0Servo impending failure controller detected\0Servo impending failure throughput performance\0Servo impending failure seek time performance\0Servo impending failure spin-up retry count\0Servo impending failure drive calibration retry count\0Spindle impending failure general hard drive failure\0Spindle impending failure drive error rate too high\0Spindle impending failure data error rate too high\0Spindle impending failure seek error rate too high\0Spindle impending failure too many block reassigns\0Spindle impending failure access times too high\0Spindle impending failure start unit times too high\0Spindle impending failure channel parametrics\0Spindle impending failure controller detected\0Spindle impending failure throughput performance\0Spindle impending failure seek time performance\0Spindle impending failure spin-up retry count\0Spindle impending failure drive calibration retry count\0Firmware impending failure general hard drive failure\0Firmware impending failure drive error rate too high\0Firmware impending failure data error rate too high\0Firmware impending failure seek error rate too high\0Firmware impending failure too many block reassigns\0Firmware impending failure access times too high\0Firmware impending failure start unit times too high\0Firmware impending failure channel parametrics\0Firmware impending failure controller detected\0Firmware impending failure throughput performance\0Firmware impending failure seek time performance\0Firmware impending failure spin-up retry count\0Firmware impending failure drive calibration retry count\0Media impending failure endurance limit met\0Failure prediction threshold exceeded (false)\0Low power condition on\0Idle condition activated by timer\0Standby condition activated by timer\0Idle condition activated by command\0Standby condition activated by command\0Idle_b condition activated by timer\0Idle_b condition activated by command\0Idle_c condition activated by timer\0Idle_c condition activated by command\0Standby_y condition activated by timer\0Standby_y condition activated by command\0Power state change to active\0Power state change to idle\0Power state change to standby\0Power state change to sleep\0Power state change to device control\0Lamp failure\0Video acquisition error\0Unable to acquire video\0Out of focus\0Scan head positioning error\0End of user area encountered on this track\0Packet does not fit in available space\0Illegal mode for this track\0Invalid packet size\0Voltage fault\0Automatic document feeder cover up\0Automatic document feeder lift up\0Document jam in automatic document feeder\0Document miss feed automatic in document feeder\0Configuration failure\0Configuration of incapable logical units failed\0Add logical unit failed\0Modification of logical unit failed\0Exchange of logical unit failed\0Remove of logical unit failed\0Attachment of logical unit failed\0Creation of logical unit failed\0Assign failure occurred\0Multiply assigned logical unit\0Set target port groups command failed\0ATA device feature not enabled\0Command rejected\0Explicit bind not allowed\0Logical unit not configured\0Subsidiary logical unit not configured\0Data loss on logical unit\0Multiple logical unit failures\0Parity/data mismatch\0Informational, refer to log\0State change has occurred\0Redundancy level got better\0Redundancy level got worse\0Rebuild failure occurred\0Recalculate failure occurred\0Command to logical unit failed\0Copy protection key exchange failure - authentication failure\0Copy protection key exchange failure - key not present\0Copy protection key exchange failure - key not established\0Read of scrambled sector without authentication\0Media region code is mismatched to logical unit region\0Drive region must be permanent/region reset count error\0Insufficient block count for binding nonce recording\0Conflict in binding nonce recording\0Insufficient permission\0Invalid drive-host pairing server\0Drive-host pairing suspended\0Decompression exception long algorithm id\0Session fixation error\0Session fixation error writing lead-in\0Session fixation error writing lead-out\0Session fixation error - incomplete track in session\0Empty or partially written reserved track\0No more track reservations allowed\0RMZ extension is not allowed\0No more test zone extensions are allowed\0Cd control error\0Power calibration area almost full\0Power calibration area is full\0Power calibration area error\0Program memory area update failure\0Program memory area is full\0RMA/PMA is almost full\0Current power calibration area almost full\0Current power calibration area is full\0RDZ is full\0Security error\0Unable to decrypt data\0Unencrypted data encountered while decrypting\0Incorrect data encryption key\0Cryptographic integrity validation failed\0Error decrypting data\0Unknown signature verification key\0Encryption parameters not useable\0Digital signature validation failure\0Encryption mode mismatch on read\0Encrypted block not raw read enabled\0Incorrect Encryption parameters\0Unable to decrypt parameter list\0Encryption algorithm disabled\0SA creation parameter value invalid\0SA creation parameter value rejected\0Invalid SA usage\0Data Encryption configuration prevented\0SA creation parameter not supported\0Authentication failed\0External data encryption key manager access error\0External data encryption key manager error\0External data encryption key not found\0External data encryption request not authorized\0External data encryption control timeout\0External data encryption control error\0Logical unit access not authorized\0Security conflict in translated device\0\0"
+    .as_ptr() as *const u8;
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -10131,64 +12956,59 @@ struct error_info2 {
     fmt: *const u8,
 }
 
-
-static additional2: __SlateAlign16<[error_info2; 7]> = __SlateAlign16([{
-let mut __t0: error_info2 = unsafe { core::mem::zeroed() };
-__t0.code1 = 64u8;
-__t0.code2_min = 0u8;
-__t0.code2_max = 127u8;
-__t0.str = (b"Ram failure\0".as_ptr() as *mut u8) as *const u8;
-__t0.fmt = (b"\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: error_info2 = unsafe { core::mem::zeroed() };
-__t1.code1 = 64u8;
-__t1.code2_min = 128u8;
-__t1.code2_max = 255u8;
-__t1.str = (b"Diagnostic failure on component\0".as_ptr() as *mut u8) as *const u8;
-__t1.fmt = (b"\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}, {
-let mut __t2: error_info2 = unsafe { core::mem::zeroed() };
-__t2.code1 = 65u8;
-__t2.code2_min = 0u8;
-__t2.code2_max = 255u8;
-__t2.str = (b"Data path failure\0".as_ptr() as *mut u8) as *const u8;
-__t2.fmt = (b"\0".as_ptr() as *mut u8) as *const u8;
-__t2
-}, {
-let mut __t3: error_info2 = unsafe { core::mem::zeroed() };
-__t3.code1 = 66u8;
-__t3.code2_min = 0u8;
-__t3.code2_max = 255u8;
-__t3.str = (b"Power-on or self-test failure\0".as_ptr() as *mut u8) as *const u8;
-__t3.fmt = (b"\0".as_ptr() as *mut u8) as *const u8;
-__t3
-}, {
-let mut __t4: error_info2 = unsafe { core::mem::zeroed() };
-__t4.code1 = 77u8;
-__t4.code2_min = 0u8;
-__t4.code2_max = 255u8;
-__t4.str = (b"Tagged overlapped commands\0".as_ptr() as *mut u8) as *const u8;
-__t4.fmt = (b"task tag \0".as_ptr() as *mut u8) as *const u8;
-__t4
-}, {
-let mut __t5: error_info2 = unsafe { core::mem::zeroed() };
-__t5.code1 = 112u8;
-__t5.code2_min = 0u8;
-__t5.code2_max = 255u8;
-__t5.str = (b"Decompression exception\0".as_ptr() as *mut u8) as *const u8;
-__t5.fmt = (b"short algorithm id of \0".as_ptr() as *mut u8) as *const u8;
-__t5
-}, {
-let mut __t6: error_info2 = unsafe { core::mem::zeroed() };
-__t6.code1 = 0u8;
-__t6.code2_min = 0u8;
-__t6.code2_max = 0u8;
-__t6.str = core::ptr::null::<u8>();
-__t6.fmt = core::ptr::null::<u8>();
-__t6
-}]);
+static additional2: __SlateAlign16<[error_info2; 7]> = __SlateAlign16(
+    [
+        error_info2 {
+            code1: 0x40u8,
+            code2_min: 0x00u8,
+            code2_max: 0x7fu8,
+            str: c"Ram failure".as_ptr() as *const u8,
+            fmt: c"".as_ptr() as *const u8,
+        },
+        error_info2 {
+            code1: 0x40u8,
+            code2_min: 128u8,
+            code2_max: 255u8,
+            str: c"Diagnostic failure on component".as_ptr() as *const u8,
+            fmt: c"".as_ptr() as *const u8,
+        },
+        error_info2 {
+            code1: 0x41u8,
+            code2_min: 0x00u8,
+            code2_max: 255u8,
+            str: c"Data path failure".as_ptr() as *const u8,
+            fmt: c"".as_ptr() as *const u8,
+        },
+        error_info2 {
+            code1: 0x42u8,
+            code2_min: 0x00u8,
+            code2_max: 255u8,
+            str: c"Power-on or self-test failure".as_ptr() as *const u8,
+            fmt: c"".as_ptr() as *const u8,
+        },
+        error_info2 {
+            code1: 0x4du8,
+            code2_min: 0x00u8,
+            code2_max: 255u8,
+            str: c"Tagged overlapped commands".as_ptr() as *const u8,
+            fmt: c"task tag ".as_ptr() as *const u8,
+        },
+        error_info2 {
+            code1: 0x70u8,
+            code2_min: 0x00u8,
+            code2_max: 255u8,
+            str: c"Decompression exception".as_ptr() as *const u8,
+            fmt: c"short algorithm id of ".as_ptr() as *const u8,
+        },
+        error_info2 {
+            code1: 0u8,
+            code2_min: 0u8,
+            code2_max: 0u8,
+            str: core::ptr::null::<u8>(),
+            fmt: core::ptr::null::<u8>(),
+        },
+    ],
+);
 
 // description of the sense key values
 /// 0: There is no sense information
@@ -10212,137 +13032,215 @@ __t6
 /// do not agree
 /// F: command completed sense data reported,
 /// may occur for successful command
-static snstext: __SlateAlign16<[*const u8; 16]> = __SlateAlign16([(b"No Sense\0".as_ptr() as *mut u8) as *const u8, (b"Recovered Error\0".as_ptr() as *mut u8) as *const u8, (b"Not Ready\0".as_ptr() as *mut u8) as *const u8, (b"Medium Error\0".as_ptr() as *mut u8) as *const u8, (b"Hardware Error\0".as_ptr() as *mut u8) as *const u8, (b"Illegal Request\0".as_ptr() as *mut u8) as *const u8, (b"Unit Attention\0".as_ptr() as *mut u8) as *const u8, (b"Data Protect\0".as_ptr() as *mut u8) as *const u8, (b"Blank Check\0".as_ptr() as *mut u8) as *const u8, (b"Vendor Specific(9)\0".as_ptr() as *mut u8) as *const u8, (b"Copy Aborted\0".as_ptr() as *mut u8) as *const u8, (b"Aborted Command\0".as_ptr() as *mut u8) as *const u8, (b"Equal\0".as_ptr() as *mut u8) as *const u8, (b"Volume Overflow\0".as_ptr() as *mut u8) as *const u8, (b"Miscompare\0".as_ptr() as *mut u8) as *const u8, (b"Completed\0".as_ptr() as *mut u8) as *const u8]);
+static snstext: __SlateAlign16<[*const u8; 16]> = __SlateAlign16(
+    [
+        c"No Sense".as_ptr() as *const u8,
+        c"Recovered Error".as_ptr() as *const u8,
+        c"Not Ready".as_ptr() as *const u8,
+        c"Medium Error".as_ptr() as *const u8,
+        c"Hardware Error".as_ptr() as *const u8,
+        c"Illegal Request".as_ptr() as *const u8,
+        c"Unit Attention".as_ptr() as *const u8,
+        c"Data Protect".as_ptr() as *const u8,
+        c"Blank Check".as_ptr() as *const u8,
+        c"Vendor Specific(9)".as_ptr() as *const u8,
+        c"Copy Aborted".as_ptr() as *const u8,
+        c"Aborted Command".as_ptr() as *const u8,
+        c"Equal".as_ptr() as *const u8,
+        c"Volume Overflow".as_ptr() as *const u8,
+        c"Miscompare".as_ptr() as *const u8,
+        c"Completed".as_ptr() as *const u8,
+    ],
+);
 
 /// Get sense key string or NULL if not available
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.constants.scsi_sense_key_string")]
 extern "C" fn scsi_sense_key_string(key: u8) -> *const u8 {
-if ((key as i32) as u64) < ARRAY_SIZE__19!() {
-return unsafe { snstext.0[(key as i32) as usize] };
-}
-core::ptr::null::<u8>()
+    if (key as u64) < ARRAY_SIZE__15!() {
+        return snstext.0[key as usize];
+    }
+    core::ptr::null::<u8>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_scsi_sense_key_string_592: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> *const u8>, *mut ()>(Some(scsi_sense_key_string)) };
+static mut __UNIQUE_ID_addressable_scsi_sense_key_string_592: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u8) -> *const u8>, *mut ()>(
+        Some(scsi_sense_key_string),
+    )
+};
 
 /// Get additional sense code string or NULL if not available.
 /// This string may contain a "%x" and should be printed with ascq as arg.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.constants.scsi_extd_sense_format")]
-extern "C" fn scsi_extd_sense_format(asc: u8, ascq: u8, fmt: *mut *const u8) -> *const u8 {
-let mut i: i32 = 0;
-let code: u16 = ((asc as i32) << 8i32 | (ascq as i32)) as u16;
-let mut offset: u32 = 0;
-unsafe {
-*fmt = core::ptr::null::<u8>();
-}
-while (i as u64) < ARRAY_SIZE__16!() {
-if ((unsafe { additional.0[i as usize].code12 }) as i32) == (code as i32) {
-return unsafe { additional_text }.wrapping_offset(offset as isize);
-}
-offset = offset.wrapping_add(((unsafe { additional.0[i as usize].size }) as i32) as u32);
-i = i.wrapping_add(1);
-}
-i = 0;
-while !unsafe { additional2.0[i as usize].fmt }.is_null() {
-if ((unsafe { additional2.0[i as usize].code1 }) as i32) == (asc as i32) && (ascq as i32) >= ((unsafe { additional2.0[i as usize].code2_min }) as i32) && (ascq as i32) <= ((unsafe { additional2.0[i as usize].code2_max }) as i32) {
-unsafe {
-*fmt = additional2.0[i as usize].fmt;
-}
-return unsafe { additional2.0[i as usize].str };
-}
-i = i.wrapping_add(1);
-}
-core::ptr::null::<u8>()
+extern "C" fn scsi_extd_sense_format(
+    asc: u8,
+    ascq: u8,
+    fmt: *mut *const u8,
+) -> *const u8 {
+    let mut i: i32 = 0;
+    let code: u16 = ((asc as i32) << 8i32 | (ascq as i32)) as u16;
+    let mut offset: u32 = 0;
+    unsafe {
+        *fmt = core::ptr::null::<u8>();
+    }
+    i = 0;
+    while (i as u64) < ARRAY_SIZE__14!() {
+        if (additional.0[i as usize].code12 as i32) == (code as i32) {
+            return unsafe { additional_text.wrapping_offset(offset as isize) };
+        }
+        offset = offset.wrapping_add(additional.0[i as usize].size as u32);
+        i = i.wrapping_add(1);
+    }
+    i = 0;
+    while !::slate_support::opaque_is_null(additional2.0[i as usize].fmt) {
+        if (additional2.0[i as usize].code1 as i32) == (asc as i32)
+            && (ascq as i32) >= (additional2.0[i as usize].code2_min as i32)
+            && (ascq as i32) <= (additional2.0[i as usize].code2_max as i32) {
+            unsafe {
+                *fmt = additional2.0[i as usize].fmt;
+            }
+            return additional2.0[i as usize].str;
+        }
+        i = i.wrapping_add(1);
+    }
+    core::ptr::null::<u8>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_scsi_extd_sense_format_593: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u8, u8, *mut *const u8) -> *const u8>, *mut ()>(Some(scsi_extd_sense_format)) };
+static mut __UNIQUE_ID_addressable_scsi_extd_sense_format_593: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u8, u8, *mut *const u8) -> *const u8>, *mut ()>(
+        Some(scsi_extd_sense_format),
+    )
+};
 
-static hostbyte_table: __SlateAlign16<[*const u8; 20]> = __SlateAlign16([(b"DID_OK\0".as_ptr() as *mut u8) as *const u8, (b"DID_NO_CONNECT\0".as_ptr() as *mut u8) as *const u8, (b"DID_BUS_BUSY\0".as_ptr() as *mut u8) as *const u8, (b"DID_TIME_OUT\0".as_ptr() as *mut u8) as *const u8, (b"DID_BAD_TARGET\0".as_ptr() as *mut u8) as *const u8, (b"DID_ABORT\0".as_ptr() as *mut u8) as *const u8, (b"DID_PARITY\0".as_ptr() as *mut u8) as *const u8, (b"DID_ERROR\0".as_ptr() as *mut u8) as *const u8, (b"DID_RESET\0".as_ptr() as *mut u8) as *const u8, (b"DID_BAD_INTR\0".as_ptr() as *mut u8) as *const u8, (b"DID_PASSTHROUGH\0".as_ptr() as *mut u8) as *const u8, (b"DID_SOFT_ERROR\0".as_ptr() as *mut u8) as *const u8, (b"DID_IMM_RETRY\0".as_ptr() as *mut u8) as *const u8, (b"DID_REQUEUE\0".as_ptr() as *mut u8) as *const u8, (b"DID_TRANSPORT_DISRUPTED\0".as_ptr() as *mut u8) as *const u8, (b"DID_TRANSPORT_FAILFAST\0".as_ptr() as *mut u8) as *const u8, (b"DID_TARGET_FAILURE\0".as_ptr() as *mut u8) as *const u8, (b"DID_NEXUS_FAILURE\0".as_ptr() as *mut u8) as *const u8, (b"DID_ALLOC_FAILURE\0".as_ptr() as *mut u8) as *const u8, (b"DID_MEDIUM_ERROR\0".as_ptr() as *mut u8) as *const u8]);
+static hostbyte_table: __SlateAlign16<[*const u8; 20]> = __SlateAlign16(
+    [
+        c"DID_OK".as_ptr() as *const u8,
+        c"DID_NO_CONNECT".as_ptr() as *const u8,
+        c"DID_BUS_BUSY".as_ptr() as *const u8,
+        c"DID_TIME_OUT".as_ptr() as *const u8,
+        c"DID_BAD_TARGET".as_ptr() as *const u8,
+        c"DID_ABORT".as_ptr() as *const u8,
+        c"DID_PARITY".as_ptr() as *const u8,
+        c"DID_ERROR".as_ptr() as *const u8,
+        c"DID_RESET".as_ptr() as *const u8,
+        c"DID_BAD_INTR".as_ptr() as *const u8,
+        c"DID_PASSTHROUGH".as_ptr() as *const u8,
+        c"DID_SOFT_ERROR".as_ptr() as *const u8,
+        c"DID_IMM_RETRY".as_ptr() as *const u8,
+        c"DID_REQUEUE".as_ptr() as *const u8,
+        c"DID_TRANSPORT_DISRUPTED".as_ptr() as *const u8,
+        c"DID_TRANSPORT_FAILFAST".as_ptr() as *const u8,
+        c"DID_TARGET_FAILURE".as_ptr() as *const u8,
+        c"DID_NEXUS_FAILURE".as_ptr() as *const u8,
+        c"DID_ALLOC_FAILURE".as_ptr() as *const u8,
+        c"DID_MEDIUM_ERROR".as_ptr() as *const u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.constants.scsi_hostbyte_string")]
 extern "C" fn scsi_hostbyte_string(result: i32) -> *const u8 {
-let hb: u32 = host_byte!(result) as u32;
-let mut hb_string: *const u8 = core::ptr::null::<u8>();
-if ((hb as u32) as u64) < ARRAY_SIZE__24!() {
-hb_string = unsafe { hostbyte_table.0[(hb as u32) as usize] };
-}
-hb_string
+    let hb: u32 = host_byte!(result) as u32;
+    let mut hb_string: *const u8 = core::ptr::null::<u8>();
+    if (hb as u64) < ARRAY_SIZE__4!() {
+        hb_string = hostbyte_table.0[hb as usize];
+    }
+    hb_string
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_scsi_hostbyte_string_594: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *const u8>, *mut ()>(Some(scsi_hostbyte_string)) };
+static mut __UNIQUE_ID_addressable_scsi_hostbyte_string_594: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *const u8>, *mut ()>(
+        Some(scsi_hostbyte_string),
+    )
+};
 
-static scsi_mlreturn_arr: __SlateAlign16<[value_name_pair; 9]> = __SlateAlign16([{
-let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
-__t0.value = 8193i32;
-__t0.name = (b"NEEDS_RETRY\0".as_ptr() as *mut u8) as *const u8;
-__t0
-}, {
-let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
-__t1.value = 8194i32;
-__t1.name = (b"SUCCESS\0".as_ptr() as *mut u8) as *const u8;
-__t1
-}, {
-let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
-__t2.value = 8195i32;
-__t2.name = (b"FAILED\0".as_ptr() as *mut u8) as *const u8;
-__t2
-}, {
-let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
-__t3.value = 8196i32;
-__t3.name = (b"QUEUED\0".as_ptr() as *mut u8) as *const u8;
-__t3
-}, {
-let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
-__t4.value = 8197i32;
-__t4.name = (b"SOFT_ERROR\0".as_ptr() as *mut u8) as *const u8;
-__t4
-}, {
-let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
-__t5.value = 8198i32;
-__t5.name = (b"ADD_TO_MLQUEUE\0".as_ptr() as *mut u8) as *const u8;
-__t5
-}, {
-let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
-__t6.value = 8199i32;
-__t6.name = (b"TIMEOUT_ERROR\0".as_ptr() as *mut u8) as *const u8;
-__t6
-}, {
-let mut __t7: value_name_pair = unsafe { core::mem::zeroed() };
-__t7.value = 8200i32;
-__t7.name = (b"SCSI_RETURN_NOT_HANDLED\0".as_ptr() as *mut u8) as *const u8;
-__t7
-}, {
-let mut __t8: value_name_pair = unsafe { core::mem::zeroed() };
-__t8.value = 8201i32;
-__t8.name = (b"FAST_IO_FAIL\0".as_ptr() as *mut u8) as *const u8;
-__t8
-}]);
+static scsi_mlreturn_arr: __SlateAlign16<[value_name_pair; 9]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: value_name_pair = unsafe { core::mem::zeroed() };
+            __t0.value = NEEDS_RETRY as i32;
+            __t0.name = c"NEEDS_RETRY".as_ptr() as *const u8;
+            __t0
+        },
+        {
+            let mut __t1: value_name_pair = unsafe { core::mem::zeroed() };
+            __t1.value = SUCCESS as i32;
+            __t1.name = c"SUCCESS".as_ptr() as *const u8;
+            __t1
+        },
+        {
+            let mut __t2: value_name_pair = unsafe { core::mem::zeroed() };
+            __t2.value = FAILED as i32;
+            __t2.name = c"FAILED".as_ptr() as *const u8;
+            __t2
+        },
+        {
+            let mut __t3: value_name_pair = unsafe { core::mem::zeroed() };
+            __t3.value = QUEUED as i32;
+            __t3.name = c"QUEUED".as_ptr() as *const u8;
+            __t3
+        },
+        {
+            let mut __t4: value_name_pair = unsafe { core::mem::zeroed() };
+            __t4.value = SOFT_ERROR as i32;
+            __t4.name = c"SOFT_ERROR".as_ptr() as *const u8;
+            __t4
+        },
+        {
+            let mut __t5: value_name_pair = unsafe { core::mem::zeroed() };
+            __t5.value = ADD_TO_MLQUEUE as i32;
+            __t5.name = c"ADD_TO_MLQUEUE".as_ptr() as *const u8;
+            __t5
+        },
+        {
+            let mut __t6: value_name_pair = unsafe { core::mem::zeroed() };
+            __t6.value = TIMEOUT_ERROR as i32;
+            __t6.name = c"TIMEOUT_ERROR".as_ptr() as *const u8;
+            __t6
+        },
+        {
+            let mut __t7: value_name_pair = unsafe { core::mem::zeroed() };
+            __t7.value = SCSI_RETURN_NOT_HANDLED as i32;
+            __t7.name = c"SCSI_RETURN_NOT_HANDLED".as_ptr() as *const u8;
+            __t7
+        },
+        {
+            let mut __t8: value_name_pair = unsafe { core::mem::zeroed() };
+            __t8.value = FAST_IO_FAIL as i32;
+            __t8.name = c"FAST_IO_FAIL".as_ptr() as *const u8;
+            __t8
+        },
+    ],
+);
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.constants.scsi_mlreturn_string")]
 extern "C" fn scsi_mlreturn_string(result: i32) -> *const u8 {
-let mut arr: *const value_name_pair = unsafe { core::ptr::addr_of!(scsi_mlreturn_arr.0) as *const value_name_pair };
-let mut k: i32 = 0;
-while (k as u64) < ARRAY_SIZE__23!() {
-if result == unsafe { (*arr).value } {
-return unsafe { (*arr).name };
-}
-k = k.wrapping_add(1);
-let __v3: *const value_name_pair = arr;
-arr = __v3.wrapping_offset(1 as isize);
-}
-core::ptr::null::<u8>()
+    let mut arr: *const value_name_pair = core::ptr::addr_of!(scsi_mlreturn_arr.0)
+        as *const value_name_pair;
+    let mut k: i32 = 0;
+    k = 0;
+    while (k as u64) < ARRAY_SIZE__6!() {
+        if result == unsafe { (*arr).value } {
+            return unsafe { (*arr).name };
+        }
+        k = k.wrapping_add(1);
+        arr = arr.wrapping_offset(1 as isize);
+    }
+    core::ptr::null::<u8>()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_scsi_mlreturn_string_595: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *const u8>, *mut ()>(Some(scsi_mlreturn_string)) };
+static mut __UNIQUE_ID_addressable_scsi_mlreturn_string_595: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(i32) -> *const u8>, *mut ()>(
+        Some(scsi_mlreturn_string),
+    )
+};

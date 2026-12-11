@@ -1834,7 +1834,6 @@ struct acpi_resource_fixed_dma {
     width: u8,
 }
 
-
 // For values, see Producer/Consumer above
 // ACPI 5.0
 #[repr(C, packed)]
@@ -1845,14 +1844,12 @@ struct aml_resource_irq {
     flags: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_irq_noflags {
     descriptor_type: u8,
     irq_mask: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -1862,7 +1859,6 @@ struct aml_resource_dma {
     flags: u8,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct aml_resource_fixed_dma {
@@ -1871,7 +1867,6 @@ struct aml_resource_fixed_dma {
     channels: u16,
     width: u8,
 }
-
 
 // LARGE descriptors
 #[repr(C)]
@@ -1883,14 +1878,42 @@ struct acpi_rsconvert_info {
     value: u8,
 }
 
+const ACPI_RSC_INITGET: u32 = 0;
+
+const ACPI_RSC_INITSET: u32 = 1;
+
+const ACPI_RSC_1BITFLAG: u32 = 3;
+
+const ACPI_RSC_2BITFLAG: u32 = 4;
+
+const ACPI_RSC_BITMASK: u32 = 8;
+
+const ACPI_RSC_BITMASK16: u32 = 9;
+
+const ACPI_RSC_COUNT: u32 = 10;
+
+const ACPI_RSC_EXIT_EQ: u32 = 18;
+
+const ACPI_RSC_EXIT_NE: u32 = 20;
+
+const ACPI_RSC_LENGTH: u32 = 21;
+
+const ACPI_RSC_MOVE8: u32 = 26;
+
+const ACPI_RSC_MOVE16: u32 = 27;
+
+const ACPI_RSC_MOVE32: u32 = 28;
+
+const ACPI_RSC_SET8: u32 = 30;
+
+const ACPI_RSC_SOURCEX: u32 = 32;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
-static _acpi_module_name: [u8; 6] = [114, 115, 105, 114, 113, 0];
+static _acpi_module_name: [u8; 6] = *b"rsirq\0";
 
 /// acpi_rs_get_irq
 /// Get the IRQ mask (bytes 1:2)
@@ -1899,7 +1922,65 @@ static _acpi_module_name: [u8; 6] = [114, 115, 105, 114, 113, 0];
 /// All done if no flag byte present in descriptor
 /// Get flags: Triggering[0], Polarity[3], Sharing[4], Wake[5]
 #[unsafe(no_mangle)]
-static mut acpi_rs_get_irq: __SlateAlign16<[acpi_rsconvert_info; 9]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 0u8, aml_offset: 15u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 9]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 9u8, resource_offset: 14u8, aml_offset: 1u8, value: 13u8 }, acpi_rsconvert_info { opcode: 30u8, resource_offset: 9u8, aml_offset: 1u8, value: 1u8 }, acpi_rsconvert_info { opcode: 4u8, resource_offset: 8u8, aml_offset: 0u8, value: 0u8 }, acpi_rsconvert_info { opcode: 20u8, resource_offset: 0u8, aml_offset: 0u8, value: 3u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 9u8, aml_offset: 3u8, value: 0u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 10u8, aml_offset: 3u8, value: 3u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 11u8, aml_offset: 3u8, value: 4u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 12u8, aml_offset: 3u8, value: 5u8 }]);
+static mut acpi_rs_get_irq: __SlateAlign16<[acpi_rsconvert_info; 9]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 0u8,
+            aml_offset: (8u64.wrapping_add(7u64) as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 9]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_BITMASK16 as u8,
+            resource_offset: 14u64 as u8,
+            aml_offset: 1u64 as u8,
+            value: 13u64 as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_SET8 as u8,
+            resource_offset: 9u64 as u8,
+            aml_offset: 0x01i32 as u8,
+            value: 1u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_2BITFLAG as u8,
+            resource_offset: 8u64 as u8,
+            aml_offset: 0u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_NE as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: 3u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 9u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 10u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 3u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 11u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 4u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 12u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 5u8,
+        },
+    ],
+);
 
 // acpi_rs_set_irq
 /// Start with a default descriptor of length 3
@@ -1917,7 +1998,95 @@ static mut acpi_rs_get_irq: __SlateAlign16<[acpi_rsconvert_info; 9]> = __SlateAl
 /// ACPI_EDGE_SENSITIVE, ACPI_ACTIVE_HIGH, ACPI_EXCLUSIVE
 /// We can optimize to a 2-byte irq_no_flags() descriptor
 #[unsafe(no_mangle)]
-static mut acpi_rs_set_irq: __SlateAlign16<[acpi_rsconvert_info; 14]> = __SlateAlign16([acpi_rsconvert_info { opcode: 1u8, resource_offset: 32u8, aml_offset: (core::mem::size_of::<aml_resource_irq>() as u64) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 14]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 9u8, resource_offset: 14u8, aml_offset: 1u8, value: 13u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 9u8, aml_offset: 3u8, value: 0u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 10u8, aml_offset: 3u8, value: 3u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 11u8, aml_offset: 3u8, value: 4u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 12u8, aml_offset: 3u8, value: 5u8 }, acpi_rsconvert_info { opcode: 18u8, resource_offset: 1u8, aml_offset: 8u8, value: 3u8 }, acpi_rsconvert_info { opcode: 21u8, resource_offset: 0u8, aml_offset: 0u8, value: (core::mem::size_of::<aml_resource_irq_noflags>() as u64) as u8 }, acpi_rsconvert_info { opcode: 18u8, resource_offset: 1u8, aml_offset: 8u8, value: 2u8 }, acpi_rsconvert_info { opcode: 21u8, resource_offset: 0u8, aml_offset: 0u8, value: (core::mem::size_of::<aml_resource_irq>() as u64) as u8 }, acpi_rsconvert_info { opcode: 20u8, resource_offset: 1u8, aml_offset: 9u8, value: 1u8 }, acpi_rsconvert_info { opcode: 20u8, resource_offset: 1u8, aml_offset: 10u8, value: 0u8 }, acpi_rsconvert_info { opcode: 20u8, resource_offset: 1u8, aml_offset: 11u8, value: 0u8 }, acpi_rsconvert_info { opcode: 21u8, resource_offset: 0u8, aml_offset: 0u8, value: (core::mem::size_of::<aml_resource_irq_noflags>() as u64) as u8 }]);
+static mut acpi_rs_set_irq: __SlateAlign16<[acpi_rsconvert_info; 14]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 0x20u8,
+            aml_offset: core::mem::size_of::<aml_resource_irq>() as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 14]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_BITMASK16 as u8,
+            resource_offset: 14u64 as u8,
+            aml_offset: 1u64 as u8,
+            value: 13u64 as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 9u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 10u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 3u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 11u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 4u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 12u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 5u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_EQ as u8,
+            resource_offset: 1u8,
+            aml_offset: 8u64 as u8,
+            value: 3u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_LENGTH as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: core::mem::size_of::<aml_resource_irq_noflags>() as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_EQ as u8,
+            resource_offset: 1u8,
+            aml_offset: 8u64 as u8,
+            value: 2u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_LENGTH as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: core::mem::size_of::<aml_resource_irq>() as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_NE as u8,
+            resource_offset: 1u8,
+            aml_offset: 9u64 as u8,
+            value: 0x01i32 as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_NE as u8,
+            resource_offset: 1u8,
+            aml_offset: 10u64 as u8,
+            value: 0x00i32 as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_EXIT_NE as u8,
+            resource_offset: 1u8,
+            aml_offset: 11u64 as u8,
+            value: 0x00i32 as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_LENGTH as u8,
+            resource_offset: 0u8,
+            aml_offset: 0u8,
+            value: core::mem::size_of::<aml_resource_irq_noflags>() as u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_ext_irq
 /// Flags: Producer/Consumer[0], Triggering[1], Polarity[2],
@@ -1926,17 +2095,151 @@ static mut acpi_rs_set_irq: __SlateAlign16<[acpi_rsconvert_info; 14]> = __SlateA
 /// Copy every IRQ in the table, each is 32 bits
 /// Optional resource_source (Index and String)
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_ext_irq: __SlateAlign16<[acpi_rsconvert_info; 10]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 15u8, aml_offset: 29u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 10]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 137u8, aml_offset: 9u8, value: 0u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 8u8, aml_offset: 3u8, value: 0u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 9u8, aml_offset: 3u8, value: 1u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 10u8, aml_offset: 3u8, value: 2u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 11u8, aml_offset: 3u8, value: 3u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 12u8, aml_offset: 3u8, value: 4u8 }, acpi_rsconvert_info { opcode: 10u8, resource_offset: 13u8, aml_offset: 4u8, value: (core::mem::size_of::<u32>() as u64) as u8 }, acpi_rsconvert_info { opcode: 28u8, resource_offset: 25u8, aml_offset: 5u8, value: 0u8 }, acpi_rsconvert_info { opcode: 32u8, resource_offset: 14u8, aml_offset: 25u8, value: 9u8 }]);
+static mut acpi_rs_convert_ext_irq: __SlateAlign16<[acpi_rsconvert_info; 10]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 15u8,
+            aml_offset: (8u64.wrapping_add(21u64) as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 10]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 137u8,
+            aml_offset: 9u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 8u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 9u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 1u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 10u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 2u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 11u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 3u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 12u64 as u8,
+            aml_offset: 3u64 as u8,
+            value: 4u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_COUNT as u8,
+            resource_offset: 13u64 as u8,
+            aml_offset: 4u64 as u8,
+            value: core::mem::size_of::<u32>() as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE32 as u8,
+            resource_offset: 25u64 as u8,
+            aml_offset: 5u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_SOURCEX as u8,
+            resource_offset: 14u64 as u8,
+            aml_offset: 25u64 as u8,
+            value: 9u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_dma
 /// Flags: transfer preference, bus mastering, channel speed
 /// DMA channel mask bits
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_dma: __SlateAlign16<[acpi_rsconvert_info; 6]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 1u8, aml_offset: 13u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 6]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 40u8, aml_offset: (core::mem::size_of::<aml_resource_dma>() as u64) as u8, value: 0u8 }, acpi_rsconvert_info { opcode: 4u8, resource_offset: 10u8, aml_offset: 2u8, value: 0u8 }, acpi_rsconvert_info { opcode: 3u8, resource_offset: 9u8, aml_offset: 2u8, value: 2u8 }, acpi_rsconvert_info { opcode: 4u8, resource_offset: 8u8, aml_offset: 2u8, value: 5u8 }, acpi_rsconvert_info { opcode: 8u8, resource_offset: 12u8, aml_offset: 1u8, value: 11u8 }]);
+static mut acpi_rs_convert_dma: __SlateAlign16<[acpi_rsconvert_info; 6]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 1u8,
+            aml_offset: (8u64.wrapping_add(5u64) as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 6]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 0x28u8,
+            aml_offset: core::mem::size_of::<aml_resource_dma>() as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_2BITFLAG as u8,
+            resource_offset: 10u64 as u8,
+            aml_offset: 2u64 as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_1BITFLAG as u8,
+            resource_offset: 9u64 as u8,
+            aml_offset: 2u64 as u8,
+            value: 2u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_2BITFLAG as u8,
+            resource_offset: 8u64 as u8,
+            aml_offset: 2u64 as u8,
+            value: 5u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_BITMASK as u8,
+            resource_offset: 12u64 as u8,
+            aml_offset: 1u64 as u8,
+            value: 11u64 as u8,
+        },
+    ],
+);
 
 // acpi_rs_convert_fixed_dma
 /// These fields are contiguous in both the source and destination:
 /// request_lines
 /// Channels
 #[unsafe(no_mangle)]
-static mut acpi_rs_convert_fixed_dma: __SlateAlign16<[acpi_rsconvert_info; 4]> = __SlateAlign16([acpi_rsconvert_info { opcode: 0u8, resource_offset: 18u8, aml_offset: (8u64.wrapping_add(core::mem::size_of::<acpi_resource_fixed_dma>() as u64) as u32) as u8, value: ((core::mem::size_of::<[acpi_rsconvert_info; 4]>() as u64) / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8 }, acpi_rsconvert_info { opcode: 1u8, resource_offset: 80u8, aml_offset: (core::mem::size_of::<aml_resource_fixed_dma>() as u64) as u8, value: 0u8 }, acpi_rsconvert_info { opcode: 27u8, resource_offset: 8u8, aml_offset: 1u8, value: 2u8 }, acpi_rsconvert_info { opcode: 26u8, resource_offset: 12u8, aml_offset: 5u8, value: 1u8 }]);
+static mut acpi_rs_convert_fixed_dma: __SlateAlign16<[acpi_rsconvert_info; 4]> = __SlateAlign16(
+    [
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITGET as u8,
+            resource_offset: 18u8,
+            aml_offset: (8u64
+                .wrapping_add(core::mem::size_of::<acpi_resource_fixed_dma>() as u64)
+                as u32) as u8,
+            value: ((core::mem::size_of::<[acpi_rsconvert_info; 4]>() as u64)
+                / (core::mem::size_of::<acpi_rsconvert_info>() as u64)) as u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_INITSET as u8,
+            resource_offset: 0x50u8,
+            aml_offset: core::mem::size_of::<aml_resource_fixed_dma>() as u8,
+            value: 0u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE16 as u8,
+            resource_offset: 8u64 as u8,
+            aml_offset: 1u64 as u8,
+            value: 2u8,
+        },
+        acpi_rsconvert_info {
+            opcode: ACPI_RSC_MOVE8 as u8,
+            resource_offset: 12u64 as u8,
+            aml_offset: 5u64 as u8,
+            value: 1u8,
+        },
+    ],
+);

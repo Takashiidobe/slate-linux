@@ -487,7 +487,6 @@
 //! usually includes the entire pathname to the module making the
 //! debug output difficult to read.
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
-//! Data for ACPI tables
 //! Common area for all objects.
 //!
 //! descriptor_type is used to differentiate between internal descriptors, and
@@ -1767,7 +1766,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// Programmer exceptions
 // Objects linked to parent NS node
 // To differentiate various internal objs
 // acpi_object_type
@@ -1811,316 +1809,486 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
 }
 
 macro_rules! ACPI_COMPARE_NAMESEG {
-($a:expr, $b:expr) => {
-(unsafe { *ACPI_CAST_PTR!(u32, $a) }) == unsafe { *ACPI_CAST_PTR!(u32, $b) }
-};
+    ($a:expr, $b:expr) => {
+        unsafe { *ACPI_CAST_PTR!(u32, $a) == *ACPI_CAST_PTR!(u32, $b) }
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__82 {
-() => {
-unsafe { acpi_ut_trace(461u32, c"acpi_install_table_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__29 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                364u32,
+                c"acpi_put_table".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000008u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__116 {
-() => {
-unsafe { acpi_ut_trace(507u32, c"acpi_remove_table_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__34 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                409u32,
+                c"acpi_get_table_by_index".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000008u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__142 {
-() => {
-unsafe { acpi_ut_trace(409u32, c"acpi_get_table_by_index".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__72 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                74u32,
+                c"acpi_initialize_tables".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000008u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__170 {
-() => {
-unsafe { acpi_ut_trace(364u32, c"acpi_put_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__85 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                507u32,
+                c"acpi_remove_table_handler".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000008u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__200 {
-() => {
-unsafe { acpi_ut_trace(139u32, c"acpi_reallocate_root_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__204 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                139u32,
+                c"acpi_reallocate_root_table".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000008u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE__247 {
-() => {
-unsafe { acpi_ut_trace(74u32, c"acpi_initialize_tables".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__276 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                461u32,
+                c"acpi_install_table_handler".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000008u32,
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__7 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(114i32 as $type, c"acpi_initialize_tables".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+const ACPI_MTX_EVENTS: i32 = 3i32;
+
+const ACPI_MTX_TABLES: i32 = 2i32;
+
+const ACPI_ROOT_ALLOW_RESIZE: i32 = 2i32;
+
+const ACPI_ROOT_ORIGIN_ALLOCATED: i32 = 1i32;
+
+const ACPI_ROOT_ORIGIN_UNKNOWN: i32 = 0i32;
+
+const ACPI_TABLE_IS_VERIFIED: i32 = 4i32;
+
+const ACPI_TABLE_ORIGIN_INTERNAL_PHYSICAL: i32 = 1i32;
+
+const ACPI_TABLE_ORIGIN_MASK: i32 = 3i32;
+
+macro_rules! ACPI_TRACE_EXIT__76 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    114u32,
+                    c"acpi_initialize_tables".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__57 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(439i32 as $type, c"acpi_get_table_by_index".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__95 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(83i32 as $type, c"acpi_initialize_tables".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__257 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    194u32,
+                    c"acpi_reallocate_root_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__130 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(194i32 as $type, c"acpi_reallocate_root_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__408 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(527i32 as $type, c"acpi_remove_table_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__281 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    527u32,
+                    c"acpi_remove_table_handler".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__420 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(511i32 as $type, c"acpi_remove_table_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__493 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(149i32 as $type, c"acpi_reallocate_root_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__374 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    149u32,
+                    c"acpi_reallocate_root_table".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__898 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(105i32 as $type, c"acpi_initialize_tables".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__932 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(486i32 as $type, c"acpi_install_table_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__563 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    105u32,
+                    c"acpi_initialize_tables".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1023 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(464i32 as $type, c"acpi_install_table_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__1027 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(414i32 as $type, c"acpi_get_table_by_index".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__643 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    83u32,
+                    c"acpi_initialize_tables".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1124 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(469i32 as $type, c"acpi_install_table_handler".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__671 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    469u32,
+                    c"acpi_install_table_handler".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__752 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    511u32,
+                    c"acpi_remove_table_handler".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__826 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    486u32,
+                    c"acpi_install_table_handler".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__956 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    414u32,
+                    c"acpi_get_table_by_index".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__959 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    439u32,
+                    c"acpi_get_table_by_index".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__1019 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    464u32,
+                    c"acpi_install_table_handler".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000008u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! AE_ALREADY_EXISTS {
+    () => {
+        EXCEP_ENV!(0x0007i32)
+    };
+}
+
+/// Programmer exceptions
+macro_rules! AE_BAD_PARAMETER {
+    () => {
+        EXCEP_PGM!(0x0001i32)
+    };
+}
+
+macro_rules! AE_NOT_FOUND {
+    () => {
+        EXCEP_ENV!(0x0005i32)
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+macro_rules! AE_SUPPORT {
+    () => {
+        EXCEP_ENV!(0x000fi32)
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 macro_rules! EXCEP_PGM {
-($code:expr) => {
-(($code) | 4096) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x1000) as u32
+    };
 }
 
-macro_rules! return_ACPI_STATUS__24 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__420!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__160 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__7!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__166 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__959!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__162 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__898!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__178 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1124!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__325 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__257!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__234 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1027!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__251 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__408!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__362 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__826!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__267 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1023!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__689 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__57!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__425 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1019!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__777 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__493!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__948 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__932!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__478 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__281!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1036 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__130!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__676 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__563!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1063 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__95!(u32, $status);
+macro_rules! return_ACPI_STATUS__748 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__752!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__888 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__374!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__966 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__956!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__978 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__643!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1045 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__76!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1052 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__671!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
@@ -2136,14 +2304,27 @@ unsafe extern "C" {
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
     fn acpi_ut_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_acquire_mutex(arg0: u32) -> u32;
     fn acpi_ut_release_mutex(arg0: u32) -> u32;
-    fn acpi_tb_verify_temp_table(arg0: *mut acpi_table_desc, arg1: *mut u8, arg2: *mut u32) -> u32;
+    fn acpi_tb_verify_temp_table(
+        arg0: *mut acpi_table_desc,
+        arg1: *mut u8,
+        arg2: *mut u32,
+    ) -> u32;
     fn acpi_tb_resize_root_table_list() -> u32;
     fn acpi_tb_uninstall_table(arg0: *mut acpi_table_desc);
     fn acpi_tb_parse_root_table(arg0: u64) -> u32;
-    fn acpi_tb_get_table(arg0: *mut acpi_table_desc, arg1: *mut *mut acpi_table_header) -> u32;
+    fn acpi_tb_get_table(
+        arg0: *mut acpi_table_desc,
+        arg1: *mut *mut acpi_table_header,
+    ) -> u32;
     fn acpi_tb_put_table(arg0: *mut acpi_table_desc);
 }
 
@@ -2161,14 +2342,12 @@ struct acpi_table_header {
     asl_compiler_revision: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_name_union {
     integer: u32,
     ascii: [u8; 4],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2182,9 +2361,6 @@ struct acpi_table_desc {
     validation_count: u16,
 }
 
-
-// Physical address, internally mapped
-// Data for ACPI events
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_table_list {
@@ -2194,8 +2370,6 @@ struct acpi_table_list {
     flags: u8,
 }
 
-
-// ~ORIGIN_ALLOCATED
 // To differentiate various internal objs
 // Parent op
 // To differentiate various internal objs
@@ -2218,7 +2392,7 @@ struct acpi_table_list {
 // comments that at the end of a block but before ) or }
 // Filename associated with this node. Used for ASL/ASL+ converter
 // Parent filename associated with this node. Used for ASL/ASL+ converter
-static _acpi_module_name: [u8; 8] = [116, 98, 120, 102, 97, 99, 101, 0];
+static _acpi_module_name: [u8; 8] = *b"tbxface\0";
 
 /// FUNCTION:    acpi_allocate_root_table
 ///
@@ -2231,13 +2405,11 @@ static _acpi_module_name: [u8; 8] = [116, 98, 120, 102, 97, 99, 101, 0];
 ///              acpi_initialize_tables.
 #[unsafe(no_mangle)]
 extern "C" fn acpi_allocate_root_table(initial_table_count: u32) -> u32 {
-unsafe {
-acpi_gbl_root_table_list.max_table_count = initial_table_count;
-}
-unsafe {
-acpi_gbl_root_table_list.flags = 2;
-}
-unsafe { acpi_tb_resize_root_table_list() }
+    unsafe {
+        acpi_gbl_root_table_list.max_table_count = initial_table_count;
+        acpi_gbl_root_table_list.flags = ACPI_ROOT_ALLOW_RESIZE as u8;
+    }
+    unsafe { acpi_tb_resize_root_table_list() }
 }
 
 // FUNCTION:    acpi_initialize_tables
@@ -2263,46 +2435,53 @@ unsafe { acpi_tb_resize_root_table_list() }
 //              initial_table_array, and the table will be dynamically allocated.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
-extern "C" fn acpi_initialize_tables(initial_table_array: *mut acpi_table_desc, initial_table_count: u32, allow_resize: u8) -> u32 {
-let mut rsdp_address: u64 = 0;
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__247!();
-// Setup the Root Table Array and allocate the table array
-// if requested
-if initial_table_array.is_null() {
-status = acpi_allocate_root_table(initial_table_count);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__1063!(status);
-}
-} else {
-// Root Table Array has been statically allocated by the host
-unsafe { memset(initial_table_array as *mut (), 0i32, (initial_table_count as u64).wrapping_mul(core::mem::size_of::<acpi_table_desc>() as u64)) };
-unsafe {
-acpi_gbl_root_table_list.tables = initial_table_array;
-}
-unsafe {
-acpi_gbl_root_table_list.max_table_count = initial_table_count;
-}
-unsafe {
-acpi_gbl_root_table_list.flags = 0;
-}
-if allow_resize != 0 {
-unsafe {
-acpi_gbl_root_table_list.flags = ((acpi_gbl_root_table_list.flags as i32) | 2) as u8;
-}
-}
-}
-// Get the address of the RSDP
-rsdp_address = unsafe { acpi_os_get_root_pointer() };
-if rsdp_address == 0 {
-return_ACPI_STATUS__162!(EXCEP_ENV!(5i32));
-}
-// Get the root table (RSDT or XSDT) and extract all entries to the local
-// Root Table Array. This array contains the information of the RSDT/XSDT
-// in a common, more usable format.
-status = unsafe { acpi_tb_parse_root_table(rsdp_address) };
-return_ACPI_STATUS__160!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_initialize_tables(
+    initial_table_array: *mut acpi_table_desc,
+    initial_table_count: u32,
+    allow_resize: u8,
+) -> u32 {
+    let mut rsdp_address: u64 = 0;
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__72!();
+    // Setup the Root Table Array and allocate the table array
+    // if requested
+    if ::slate_support::opaque_is_null(initial_table_array) {
+        status = acpi_allocate_root_table(initial_table_count);
+        if ACPI_FAILURE!(status) != 0 {
+            return_ACPI_STATUS__978!(status);
+        }
+    } else {
+        // Root Table Array has been statically allocated by the host
+        unsafe {
+            memset(
+                initial_table_array as *mut (),
+                0i32,
+                (initial_table_count as u64)
+                    .wrapping_mul(core::mem::size_of::<acpi_table_desc>() as u64),
+            )
+        };
+        unsafe {
+            acpi_gbl_root_table_list.tables = initial_table_array;
+            acpi_gbl_root_table_list.max_table_count = initial_table_count;
+            acpi_gbl_root_table_list.flags = ACPI_ROOT_ORIGIN_UNKNOWN as u8;
+        }
+        if allow_resize != 0 {
+            unsafe {
+                acpi_gbl_root_table_list.flags = ((acpi_gbl_root_table_list.flags as i32)
+                    | ACPI_ROOT_ALLOW_RESIZE) as u8;
+            }
+        }
+    }
+    // Get the address of the RSDP
+    rsdp_address = unsafe { acpi_os_get_root_pointer() };
+    if rsdp_address == 0 {
+        return_ACPI_STATUS__676!(AE_NOT_FOUND!());
+    }
+    // Get the root table (RSDT or XSDT) and extract all entries to the local
+    // Root Table Array. This array contains the information of the RSDT/XSDT
+    // in a common, more usable format.
+    status = unsafe { acpi_tb_parse_root_table(rsdp_address) };
+    return_ACPI_STATUS__1045!(status);
 }
 
 /// FUNCTION:    acpi_reallocate_root_table
@@ -2318,58 +2497,79 @@ unsafe { core::mem::zeroed() }
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn acpi_reallocate_root_table() -> u32 {
-let mut status: u32 = 0;
-let mut table_desc: *mut acpi_table_desc = unsafe { core::mem::zeroed() };
-// Ensure OS early boot logic, which is required by some hosts. If the
-// table state is reported to be wrong, developers should fix the
-// issue by invoking acpi_put_table() for the reported table during the
-// early stage.
-let mut i: u32 = 0;
-let mut j: u32 = 0;
-ACPI_FUNCTION_TRACE__200!();
-// If there are tables unverified, it is required to reallocate the
-// root table list to clean up invalid table entries. Otherwise only
-// reallocate the root table list if the host provided a static buffer
-// for the table array in the call to acpi_initialize_tables().
-if ((unsafe { acpi_gbl_root_table_list.flags }) as i32) & 1 != 0 && (unsafe { acpi_gbl_enable_table_validation }) != 0 {
-return_ACPI_STATUS__777!(EXCEP_ENV!(15i32));
-}
-unsafe { acpi_ut_acquire_mutex(2u32) };
-while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
-table_desc = unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(i as isize);
-if !unsafe { (*table_desc).pointer }.is_null() {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 163i32, c"Table [%4.4s] is not invalidated during early boot stage".as_ptr() as *mut u8, unsafe { (*table_desc).signature.ascii.as_mut_ptr() as *mut u8 });
-}
-i = i.wrapping_add(1);
-}
-if (unsafe { acpi_gbl_enable_table_validation }) == 0 {
-// Now it's safe to do full table validation. We can do deferred
-// table initialization here once the flag is set.
-unsafe {
-acpi_gbl_enable_table_validation = true as u8;
-}
-i = 0;
-while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
-table_desc = unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(i as isize);
-if ((unsafe { (*table_desc).flags }) as i32) & 4 == 0 {
-status = unsafe { acpi_tb_verify_temp_table(table_desc, core::ptr::null_mut::<u8>(), core::ptr::addr_of_mut!(j)) };
-if ACPI_FAILURE!(status) != 0 {
-unsafe { acpi_tb_uninstall_table(table_desc) };
-}
-}
-i = i.wrapping_add(1);
-}
-}
-unsafe {
-acpi_gbl_root_table_list.flags = ((acpi_gbl_root_table_list.flags as i32) | 2) as u8;
-}
-status = unsafe { acpi_tb_resize_root_table_list() };
-unsafe {
-acpi_gbl_root_table_list.flags = ((acpi_gbl_root_table_list.flags as i32) | 1) as u8;
-}
-unsafe { acpi_ut_release_mutex(2u32) };
-return_ACPI_STATUS__1036!(status);
-unsafe { core::mem::zeroed() }
+    let mut status: u32 = 0;
+    let mut table_desc: *mut acpi_table_desc = core::ptr::null_mut();
+    let mut i: u32 = 0;
+    let mut j: u32 = 0;
+    ACPI_FUNCTION_TRACE__204!();
+    // If there are tables unverified, it is required to reallocate the
+    // root table list to clean up invalid table entries. Otherwise only
+    // reallocate the root table list if the host provided a static buffer
+    // for the table array in the call to acpi_initialize_tables().
+    if (unsafe { acpi_gbl_root_table_list.flags as i32 }) & ACPI_ROOT_ORIGIN_ALLOCATED
+        != 0 && (unsafe { acpi_gbl_enable_table_validation }) != 0 {
+        return_ACPI_STATUS__888!(AE_SUPPORT!());
+    }
+    unsafe { acpi_ut_acquire_mutex(ACPI_MTX_TABLES as u32) };
+    // Ensure OS early boot logic, which is required by some hosts. If the
+    // table state is reported to be wrong, developers should fix the
+    // issue by invoking acpi_put_table() for the reported table during the
+    // early stage.
+    i = 0;
+    while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
+        table_desc = unsafe {
+            acpi_gbl_root_table_list.tables.wrapping_offset(i as isize)
+        };
+        if !::slate_support::opaque_is_null(unsafe { (*table_desc).pointer }) {
+            unsafe {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    163i32,
+                    c"Table [%4.4s] is not invalidated during early boot stage".as_ptr()
+                        as *mut u8,
+                    (*table_desc).signature.ascii.as_mut_ptr()
+                );
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    if (unsafe { acpi_gbl_enable_table_validation }) == 0 {
+        // Now it's safe to do full table validation. We can do deferred
+        // table initialization here once the flag is set.
+        unsafe {
+            acpi_gbl_enable_table_validation = true as u8;
+        }
+        i = 0;
+        while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
+            table_desc = unsafe {
+                acpi_gbl_root_table_list.tables.wrapping_offset(i as isize)
+            };
+            if (unsafe { (*table_desc).flags as i32 }) & ACPI_TABLE_IS_VERIFIED == 0 {
+                status = unsafe {
+                    acpi_tb_verify_temp_table(
+                        table_desc,
+                        core::ptr::null_mut::<u8>(),
+                        core::ptr::addr_of_mut!(j),
+                    )
+                };
+                if ACPI_FAILURE!(status) != 0 {
+                    unsafe { acpi_tb_uninstall_table(table_desc) };
+                }
+            }
+            i = i.wrapping_add(1);
+        }
+    }
+    unsafe {
+        acpi_gbl_root_table_list.flags = ((acpi_gbl_root_table_list.flags as i32)
+            | ACPI_ROOT_ALLOW_RESIZE) as u8;
+    }
+    status = unsafe { acpi_tb_resize_root_table_list() };
+    unsafe {
+        acpi_gbl_root_table_list.flags = ((acpi_gbl_root_table_list.flags as i32)
+            | ACPI_ROOT_ORIGIN_ALLOCATED) as u8;
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_TABLES as u32) };
+    return_ACPI_STATUS__325!(status);
 }
 
 /// FUNCTION:    acpi_get_table_header
@@ -2386,44 +2586,94 @@ unsafe { core::mem::zeroed() }
 ///              (fixed length).
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.tbxface.acpi_get_table_header")]
-extern "C" fn acpi_get_table_header(signature: *mut u8, instance: u32, out_table_header: *mut acpi_table_header) -> u32 {
-let mut i: u32 = 0;
-let mut j: u32 = 0;
-// Parameter validation
-if signature.is_null() || out_table_header.is_null() {
-return EXCEP_PGM!(1i32);
-}
-// Walk the root table list
-while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
-if ACPI_COMPARE_NAMESEG!(unsafe { core::ptr::addr_of_mut!((*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(i as isize)).signature) }, signature) {
-let __v2: u32 = j.wrapping_add(1);
-j = __v2;
-if __v2 >= instance {
-if unsafe { (*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(i as isize)).pointer }.is_null() {
-if ((unsafe { (*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(i as isize)).flags }) as i32) & 3 == 1 {
-let header: *mut acpi_table_header = (unsafe { acpi_os_map_memory((*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(i as isize)).address, core::mem::size_of::<acpi_table_header>() as u64) }) as *mut acpi_table_header;
-if header.is_null() {
-return EXCEP_ENV!(4i32);
-}
-unsafe { memcpy(out_table_header as *mut (), header as *const (), core::mem::size_of::<acpi_table_header>() as u64) };
-unsafe { acpi_os_unmap_memory(header as *mut (), core::mem::size_of::<acpi_table_header>() as u64) };
-} else {
-return EXCEP_ENV!(5i32);
-}
-} else {
-unsafe { memcpy(out_table_header as *mut (), (*unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(i as isize)).pointer as *const (), core::mem::size_of::<acpi_table_header>() as u64) };
-}
-return 0;
-}
-}
-i = i.wrapping_add(1);
-}
-EXCEP_ENV!(5i32)
+extern "C" fn acpi_get_table_header(
+    signature: *mut u8,
+    instance: u32,
+    out_table_header: *mut acpi_table_header,
+) -> u32 {
+    let mut i: u32 = 0;
+    let mut j: u32 = 0;
+    let mut header: *mut acpi_table_header = core::ptr::null_mut();
+    // Parameter validation
+    if ::slate_support::opaque_is_null(signature)
+        || ::slate_support::opaque_is_null(out_table_header) {
+        return AE_BAD_PARAMETER!();
+    }
+    // Walk the root table list
+    i = 0;
+    j = 0;
+    while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
+        if unsafe {
+            ACPI_COMPARE_NAMESEG!(
+                core::ptr::addr_of_mut!((*acpi_gbl_root_table_list.tables
+                    .wrapping_offset(i as isize)).signature),
+                signature
+            )
+        } {
+            let __v1: u32 = j.wrapping_add(1);
+            j = __v1;
+            if !(__v1 < instance) {
+                if ::slate_support::opaque_is_null(
+                    unsafe {
+                        (*acpi_gbl_root_table_list.tables
+                            .wrapping_offset(i as isize)).pointer
+                    },
+                ) {
+                    if (unsafe {
+                        (*acpi_gbl_root_table_list.tables
+                            .wrapping_offset(i as isize)).flags as i32
+                    }) & ACPI_TABLE_ORIGIN_MASK == ACPI_TABLE_ORIGIN_INTERNAL_PHYSICAL {
+                        header = unsafe {
+                            acpi_os_map_memory(
+                                (*acpi_gbl_root_table_list.tables
+                                    .wrapping_offset(i as isize)).address,
+                                core::mem::size_of::<acpi_table_header>() as u64,
+                            ) as *mut acpi_table_header
+                        };
+                        if ::slate_support::opaque_is_null(header) {
+                            return AE_NO_MEMORY!();
+                        }
+                        unsafe {
+                            memcpy(
+                                out_table_header as *mut (),
+                                header as *const (),
+                                core::mem::size_of::<acpi_table_header>() as u64,
+                            )
+                        };
+                        unsafe {
+                            acpi_os_unmap_memory(
+                                header as *mut (),
+                                core::mem::size_of::<acpi_table_header>() as u64,
+                            )
+                        };
+                    } else {
+                        return AE_NOT_FOUND!();
+                    }
+                } else {
+                    unsafe {
+                        memcpy(
+                            out_table_header as *mut (),
+                            (*acpi_gbl_root_table_list.tables
+                                .wrapping_offset(i as isize)).pointer as *const (),
+                            core::mem::size_of::<acpi_table_header>() as u64,
+                        )
+                    };
+                }
+                return AE_OK;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    AE_NOT_FOUND!()
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_table_header_210: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, u32, *mut acpi_table_header) -> u32>, *mut ()>(Some(acpi_get_table_header)) };
+static mut __UNIQUE_ID_addressable_acpi_get_table_header_210: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, u32, *mut acpi_table_header) -> u32>, *mut ()>(
+        Some(acpi_get_table_header),
+    )
+};
 
 /// FUNCTION:    acpi_get_table
 ///
@@ -2442,44 +2692,71 @@ static mut __UNIQUE_ID_addressable_acpi_get_table_header_210: *mut () = unsafe {
 ///              in an acpi_put_table() invoked during the late stage.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.tbxface.acpi_get_table")]
-extern "C" fn acpi_get_table(signature: *mut u8, instance: u32, out_table: *mut *mut acpi_table_header) -> u32 {
-let mut i: u32 = 0;
-let mut j: u32 = 0;
-let mut status: u32 = EXCEP_ENV!(5i32);
-let mut table_desc: *mut acpi_table_desc = unsafe { core::mem::zeroed() };
-// Parameter validation
-if signature.is_null() || out_table.is_null() {
-return EXCEP_PGM!(1i32);
-}
-// Note that the following line is required by some OSPMs, they only
-// check if the returned table is NULL instead of the returned status
-// to determined if this function is succeeded.
-unsafe {
-*out_table = core::ptr::null_mut::<acpi_table_header>();
-}
-unsafe { acpi_ut_acquire_mutex(2u32) };
-// Walk the root table list
-while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
-table_desc = unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(i as isize);
-if ACPI_COMPARE_NAMESEG!(unsafe { core::ptr::addr_of_mut!((*table_desc).signature) }, signature) {
-let __v2: u32 = j.wrapping_add(1);
-j = __v2;
-if __v2 >= instance {
-status = unsafe { acpi_tb_get_table(table_desc, out_table) };
-break;
-}
-}
-i = i.wrapping_add(1);
-}
-unsafe { acpi_ut_release_mutex(2u32) };
-status
+extern "C" fn acpi_get_table(
+    signature: *mut u8,
+    instance: u32,
+    out_table: *mut *mut acpi_table_header,
+) -> u32 {
+    let mut i: u32 = 0;
+    let mut j: u32 = 0;
+    let mut status: u32 = AE_NOT_FOUND!();
+    let mut table_desc: *mut acpi_table_desc = core::ptr::null_mut();
+    // Parameter validation
+    if ::slate_support::opaque_is_null(signature)
+        || ::slate_support::opaque_is_null(out_table) {
+        return AE_BAD_PARAMETER!();
+    }
+    // Note that the following line is required by some OSPMs, they only
+    // check if the returned table is NULL instead of the returned status
+    // to determined if this function is succeeded.
+    unsafe {
+        *out_table = core::ptr::null_mut::<acpi_table_header>();
+    }
+    unsafe { acpi_ut_acquire_mutex(ACPI_MTX_TABLES as u32) };
+    // Walk the root table list
+    i = 0;
+    j = 0;
+    while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
+        table_desc = unsafe {
+            acpi_gbl_root_table_list.tables.wrapping_offset(i as isize)
+        };
+        if unsafe {
+            ACPI_COMPARE_NAMESEG!(
+                core::ptr::addr_of_mut!((*table_desc).signature),
+                signature
+            )
+        } {
+            let __v1: u32 = j.wrapping_add(1);
+            j = __v1;
+            if !(__v1 < instance) {
+                status = unsafe { acpi_tb_get_table(table_desc, out_table) };
+                break;
+            }
+        }
+        i = i.wrapping_add(1);
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_TABLES as u32) };
+    status
 }
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_table_header: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_table: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_put_table: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_table_by_index: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_install_table_handler: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_remove_table_handler: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous", sym acpi_get_table_header, sym acpi_get_table, sym acpi_put_table, sym acpi_get_table_by_index, sym acpi_install_table_handler, sym acpi_remove_table_handler, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_table_header: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_table: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {1} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_put_table: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {2} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_get_table_by_index: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {3} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_install_table_handler: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {4} ; .previous\n.section \".export_symbol\",\"a\" ; __export_symbol_acpi_remove_table_handler: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {5} ; .previous",
+    sym acpi_get_table_header,
+    sym acpi_get_table,
+    sym acpi_put_table,
+    sym acpi_get_table_by_index,
+    sym acpi_install_table_handler,
+    sym acpi_remove_table_handler,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_table_211: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, u32, *mut *mut acpi_table_header) -> u32>, *mut ()>(Some(acpi_get_table)) };
+static mut __UNIQUE_ID_addressable_acpi_get_table_211: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut u8, u32, *mut *mut acpi_table_header) -> u32>, *mut ()>(
+        Some(acpi_get_table),
+    )
+};
 
 /// FUNCTION:    acpi_put_table
 ///
@@ -2495,34 +2772,52 @@ static mut __UNIQUE_ID_addressable_acpi_get_table_211: *mut () = unsafe { core::
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.tbxface.acpi_put_table")]
 extern "C" fn acpi_put_table(table: *mut acpi_table_header) {
-let mut i: u32 = 0;
-ACPI_FUNCTION_TRACE__170!();
-if table.is_null() {
-loop {
-unsafe { acpi_ut_exit(367u32, c"acpi_put_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-return;
-}
-}
-unsafe { acpi_ut_acquire_mutex(2u32) };
-// Walk the root table list
-while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
-let table_desc: *mut acpi_table_desc = unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(i as isize);
-if (unsafe { (*table_desc).pointer }) == table {
-unsafe { acpi_tb_put_table(table_desc) };
-break;
-}
-i = i.wrapping_add(1);
-}
-unsafe { acpi_ut_release_mutex(2u32) };
-loop {
-unsafe { acpi_ut_exit(386u32, c"acpi_put_table".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 8u32) };
-return;
-}
+    let mut i: u32 = 0;
+    let mut table_desc: *mut acpi_table_desc = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE__29!();
+    if ::slate_support::opaque_is_null(table) {
+        unsafe {
+            acpi_ut_exit(
+                367u32,
+                c"acpi_put_table".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000008u32,
+            )
+        };
+        return;
+    }
+    unsafe { acpi_ut_acquire_mutex(ACPI_MTX_TABLES as u32) };
+    // Walk the root table list
+    i = 0;
+    while i < unsafe { acpi_gbl_root_table_list.current_table_count } {
+        table_desc = unsafe {
+            acpi_gbl_root_table_list.tables.wrapping_offset(i as isize)
+        };
+        if (unsafe { (*table_desc).pointer }) == table {
+            unsafe { acpi_tb_put_table(table_desc) };
+            break;
+        }
+        i = i.wrapping_add(1);
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_TABLES as u32) };
+    unsafe {
+        acpi_ut_exit(
+            386u32,
+            c"acpi_put_table".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000008u32,
+        )
+    };
+    return;
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_put_table_212: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_table_header)>, *mut ()>(Some(acpi_put_table)) };
+static mut __UNIQUE_ID_addressable_acpi_put_table_212: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(*mut acpi_table_header)>, *mut ()>(
+        Some(acpi_put_table),
+    )
+};
 
 /// FUNCTION:    acpi_get_table_by_index
 ///
@@ -2535,37 +2830,45 @@ static mut __UNIQUE_ID_addressable_acpi_put_table_212: *mut () = unsafe { core::
 ///              internally also.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.tbxface.acpi_get_table_by_index")]
-extern "C" fn acpi_get_table_by_index(table_index: u32, out_table: *mut *mut acpi_table_header) -> u32 {
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ACPI_FUNCTION_TRACE__142!();
-// Parameter validation
-if out_table.is_null() {
-return_ACPI_STATUS__234!(EXCEP_PGM!(1i32));
-}
-// Note that the following line is required by some OSPMs, they only
-// check if the returned table is NULL instead of the returned status
-// to determined if this function is succeeded.
-*out_table = core::ptr::null_mut::<acpi_table_header>();
-acpi_ut_acquire_mutex(2u32);
-// Validate index
-if table_index >= acpi_gbl_root_table_list.current_table_count {
-*__slate_slot_0 = EXCEP_PGM!(1i32);
-} else {
-*__slate_slot_0 = acpi_tb_get_table(unsafe { acpi_gbl_root_table_list.tables }.wrapping_offset(table_index as isize), out_table);
-}
-acpi_ut_release_mutex(2u32);
-return_ACPI_STATUS__689!(*__slate_slot_0);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_get_table_by_index(
+    table_index: u32,
+    out_table: *mut *mut acpi_table_header,
+) -> u32 {
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__34!();
+    // Parameter validation
+    if ::slate_support::opaque_is_null(out_table) {
+        return_ACPI_STATUS__966!(AE_BAD_PARAMETER!());
+    }
+    // Note that the following line is required by some OSPMs, they only
+    // check if the returned table is NULL instead of the returned status
+    // to determined if this function is succeeded.
+    unsafe {
+        *out_table = core::ptr::null_mut::<acpi_table_header>();
+    }
+    unsafe { acpi_ut_acquire_mutex(ACPI_MTX_TABLES as u32) };
+    // Validate index
+    if table_index >= unsafe { acpi_gbl_root_table_list.current_table_count } {
+        status = AE_BAD_PARAMETER!();
+    } else {
+        status = unsafe {
+            acpi_tb_get_table(
+                acpi_gbl_root_table_list.tables.wrapping_offset(table_index as isize),
+                out_table,
+            )
+        };
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_TABLES as u32) };
+    return_ACPI_STATUS__166!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_get_table_by_index_213: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u32, *mut *mut acpi_table_header) -> u32>, *mut ()>(Some(acpi_get_table_by_index)) };
+static mut __UNIQUE_ID_addressable_acpi_get_table_by_index_213: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u32, *mut *mut acpi_table_header) -> u32>, *mut ()>(
+        Some(acpi_get_table_by_index),
+    )
+};
 
 /// FUNCTION:    acpi_install_table_handler
 ///
@@ -2577,37 +2880,40 @@ static mut __UNIQUE_ID_addressable_acpi_get_table_by_index_213: *mut () = unsafe
 /// DESCRIPTION: Install a global table event handler.
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.tbxface.acpi_install_table_handler")]
-extern "C" fn acpi_install_table_handler(handler: Option<unsafe extern "C" fn(u32, *mut (), *mut ()) -> u32>, context: *mut ()) -> u32 {
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ACPI_FUNCTION_TRACE__82!();
-if handler == None {
-return_ACPI_STATUS__267!(EXCEP_PGM!(1i32));
-}
-*__slate_slot_0 = acpi_ut_acquire_mutex(3u32);
-if ACPI_FAILURE!(*__slate_slot_0) != 0 {
-return_ACPI_STATUS__178!(*__slate_slot_0);
-}
-// Don't allow more than one handler
-if acpi_gbl_table_handler != None {
-*__slate_slot_0 = EXCEP_ENV!(7i32);
-} else {
-// Install the handler
-acpi_gbl_table_handler = handler;
-acpi_gbl_table_handler_context = context;
-}
-acpi_ut_release_mutex(3u32);
-return_ACPI_STATUS__948!(*__slate_slot_0);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_install_table_handler(
+    handler: Option<unsafe extern "C" fn(u32, *mut (), *mut ()) -> u32>,
+    context: *mut (),
+) -> u32 {
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__276!();
+    if handler == None {
+        return_ACPI_STATUS__425!(AE_BAD_PARAMETER!());
+    }
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_EVENTS as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__1052!(status);
+    }
+    // Don't allow more than one handler
+    if (unsafe { acpi_gbl_table_handler }) != None {
+        status = AE_ALREADY_EXISTS!();
+    } else {
+        // Install the handler
+        unsafe {
+            acpi_gbl_table_handler = handler;
+            acpi_gbl_table_handler_context = context;
+        }
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_EVENTS as u32) };
+    return_ACPI_STATUS__362!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_install_table_handler_214: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(Option<unsafe extern "C" fn(u32, *mut (), *mut ()) -> u32>, *mut ()) -> u32>, *mut ()>(Some(acpi_install_table_handler)) };
+static mut __UNIQUE_ID_addressable_acpi_install_table_handler_214: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(Option<unsafe extern "C" fn(u32, *mut (), *mut ()) -> u32>, *mut ()) -> u32>, *mut ()>(
+        Some(acpi_install_table_handler),
+    )
+};
 
 /// FUNCTION:    acpi_remove_table_handler
 ///
@@ -2619,30 +2925,32 @@ static mut __UNIQUE_ID_addressable_acpi_install_table_handler_214: *mut () = uns
 /// DESCRIPTION: Remove a table event handler
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.tbxface.acpi_remove_table_handler")]
-extern "C" fn acpi_remove_table_handler(handler: Option<unsafe extern "C" fn(u32, *mut (), *mut ()) -> u32>) -> u32 {
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 4usize);
-ACPI_FUNCTION_TRACE__116!();
-*__slate_slot_0 = acpi_ut_acquire_mutex(3u32);
-if ACPI_FAILURE!(*__slate_slot_0) != 0 {
-return_ACPI_STATUS__24!(*__slate_slot_0);
-}
-// Make sure that the installed handler is the same
-if handler == None || handler != acpi_gbl_table_handler {
-*__slate_slot_0 = EXCEP_PGM!(1i32);
-} else {
-// Remove the handler
-acpi_gbl_table_handler = None;
-}
-acpi_ut_release_mutex(3u32);
-return_ACPI_STATUS__251!(*__slate_slot_0);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_remove_table_handler(
+    handler: Option<unsafe extern "C" fn(u32, *mut (), *mut ()) -> u32>,
+) -> u32 {
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__85!();
+    status = unsafe { acpi_ut_acquire_mutex(ACPI_MTX_EVENTS as u32) };
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__748!(status);
+    }
+    // Make sure that the installed handler is the same
+    if handler == None || handler != unsafe { acpi_gbl_table_handler } {
+        status = AE_BAD_PARAMETER!();
+    } else {
+        // Remove the handler
+        unsafe {
+            acpi_gbl_table_handler = None;
+        }
+    }
+    unsafe { acpi_ut_release_mutex(ACPI_MTX_EVENTS as u32) };
+    return_ACPI_STATUS__478!(status);
 }
 
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_acpi_remove_table_handler_215: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(Option<unsafe extern "C" fn(u32, *mut (), *mut ()) -> u32>) -> u32>, *mut ()>(Some(acpi_remove_table_handler)) };
+static mut __UNIQUE_ID_addressable_acpi_remove_table_handler_215: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(Option<unsafe extern "C" fn(u32, *mut (), *mut ()) -> u32>) -> u32>, *mut ()>(
+        Some(acpi_remove_table_handler),
+    )
+};

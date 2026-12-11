@@ -2337,10 +2337,12 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const ULONG_MAX: u64 = !0u64;
+
 macro_rules! __is_nonneg {
-($ux:expr) => {
-statically_true!((($ux) as i64) >= 0)
-};
+    ($ux:expr) => {
+        statically_true!((($ux) as i64) >= 0)
+    };
 }
 
 /// __sign_use for integer expressions:
@@ -2365,23 +2367,33 @@ statically_true!((($ux) as i64) >= 0)
 /// comparison, and these expressions only need to be careful to not cause
 /// warnings for pointer use.
 macro_rules! __sign_use {
-($ux:expr) => {
-if is_signed_type!() { 2i32.wrapping_add(__is_nonneg!($ux) as i32) } else { 1i32.wrapping_add(2i32.wrapping_mul((((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32)) }
-};
+    ($ux:expr) => {
+        if is_signed_type!() {
+            2i32.wrapping_add(__is_nonneg!($ux) as i32)
+        } else {
+            1i32
+                .wrapping_add(
+                    2i32
+                        .wrapping_mul(
+                            (((const { core::mem::size_of::<u64>() }) as u64) < 4) as i32,
+                        ),
+                )
+        }
+    };
 }
 
 macro_rules! __types_ok {
-($ux:expr, $uy:expr) => {
-__sign_use!($ux) & __sign_use!($uy)
-};
+    ($ux:expr, $uy:expr) => {
+        __sign_use!($ux) & __sign_use!($uy)
+    };
 }
 
 /// Whether 'type' is a signed type or an unsigned type. Supports scalar types,
 /// bool and also pointer types.
 macro_rules! is_signed_type {
-() => {
-(1i32.wrapping_neg() as u64) < 1
-};
+    () => {
+        (1i32.wrapping_neg() as u64) < (1i32 as u64)
+    };
 }
 
 /// Useful shorthand for "is this condition known at compile-time?"
@@ -2390,9 +2402,9 @@ macro_rules! is_signed_type {
 /// but the compiler may know enough about the details of the
 /// values to determine that the condition is statically true.
 macro_rules! statically_true {
-($x:expr) => {
-(unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
-};
+    ($x:expr) => {
+        (unsafe { __slate_intrinsic_1cfe0293d0a2af8d($x) }) && $x
+    };
 }
 
 unsafe extern "C" {
@@ -2410,85 +2422,99 @@ unsafe extern "llvm-intrinsic" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".text.slate_distinct.rational.rational_best_approximation")]
-extern "C" fn rational_best_approximation(mut n: u64, mut d: u64, max_numerator: u64, max_denominator: u64, best_numerator: *mut u64, best_denominator: *mut u64) {
-// n/d is the starting rational, which is continually
-// decreased each iteration using the Euclidean algorithm.
-//
-// dp is the value of d from the prior iteration.
-//
-// n2/d2, n1/d1, and n0/d0 are our successively more accurate
-// approximations of the rational.  They are, respectively,
-// the current, previous, and two prior iterations of it.
-//
-// a is current term of the continued fraction.
-let mut n0: u64 = 0;
-let mut d0: u64 = 1;
-let mut n1: u64 = 1;
-let mut d1: u64 = 0;
-let mut n2: u64 = 0;
-let mut d2: u64 = 0;
-loop {
-let mut dp: u64 = 0;
-let mut a: u64 = 0;
-if d == 0 {
-break;
-}
-// Find next term in continued fraction, 'a', via
-// Euclidean algorithm.
-dp = d;
-a = n / d;
-d = n % d;
-n = dp;
-// Calculate the current rational approximation (aka
-// convergent), n2/d2, using the term just found and
-// the two prior approximations.
-n2 = n0.wrapping_add(a.wrapping_mul(n1));
-d2 = d0.wrapping_add(a.wrapping_mul(d1));
-// If the current convergent exceeds the maxes, then
-// return either the previous convergent or the
-// largest semi-convergent, the final term of which is
-// found below as 't'.
-if n2 > max_numerator || d2 > max_denominator {
-let mut t: u64 = !0;
-if d1 != 0 {
-t = max_denominator.wrapping_sub(d0) / d1;
-}
-if n1 != 0 {
-let mut __v1: u64;
-let __UNIQUE_ID_x__441: u64 = t;
-let __UNIQUE_ID_y__442: u64 = max_numerator.wrapping_sub(n0) / n1;
-loop {
-if __types_ok!(__UNIQUE_ID_x__441, __UNIQUE_ID_y__442) == 0 {
-unsafe { __compiletime_assert_443() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = if __UNIQUE_ID_x__441 < __UNIQUE_ID_y__442 { __UNIQUE_ID_x__441 } else { __UNIQUE_ID_y__442 };
-t = __v1;
-}
-// This tests if the semi-convergent is closer than the previous
-// convergent.  If d1 is zero there is no previous convergent as this
-// is the 1st iteration, so always choose the semi-convergent.
-if d1 == 0 || 2u64.wrapping_mul(t) > a || 2u64.wrapping_mul(t) == a && d0.wrapping_mul(dp) > d1.wrapping_mul(d) {
-n1 = n0.wrapping_add(t.wrapping_mul(n1));
-d1 = d0.wrapping_add(t.wrapping_mul(d1));
-}
-break;
-}
-n0 = n1;
-n1 = n2;
-d0 = d1;
-d1 = d2;
-}
-unsafe {
-*best_numerator = n1;
-}
-unsafe {
-*best_denominator = d1;
-}
+extern "C" fn rational_best_approximation(
+    given_numerator: u64,
+    given_denominator: u64,
+    max_numerator: u64,
+    max_denominator: u64,
+    best_numerator: *mut u64,
+    best_denominator: *mut u64,
+) {
+    // n/d is the starting rational, which is continually
+    // decreased each iteration using the Euclidean algorithm.
+    //
+    // dp is the value of d from the prior iteration.
+    //
+    // n2/d2, n1/d1, and n0/d0 are our successively more accurate
+    // approximations of the rational.  They are, respectively,
+    // the current, previous, and two prior iterations of it.
+    //
+    // a is current term of the continued fraction.
+    let mut n: u64 = 0;
+    let mut d: u64 = 0;
+    let mut n0: u64 = 0;
+    let mut d0: u64 = 0;
+    let mut n1: u64 = 0;
+    let mut d1: u64 = 0;
+    let mut n2: u64 = 0;
+    let mut d2: u64 = 0;
+    n = given_numerator;
+    d = given_denominator;
+    d1 = 0;
+    n0 = 0;
+    d0 = 1;
+    n1 = 1;
+    loop {
+        let mut dp: u64 = 0;
+        let mut a: u64 = 0;
+        if d == 0 {
+            break;
+        }
+        // Find next term in continued fraction, 'a', via
+        // Euclidean algorithm.
+        dp = d;
+        a = n / d;
+        d = n % d;
+        n = dp;
+        // Calculate the current rational approximation (aka
+        // convergent), n2/d2, using the term just found and
+        // the two prior approximations.
+        n2 = n0.wrapping_add(a.wrapping_mul(n1));
+        d2 = d0.wrapping_add(a.wrapping_mul(d1));
+        // If the current convergent exceeds the maxes, then
+        // return either the previous convergent or the
+        // largest semi-convergent, the final term of which is
+        // found below as 't'.
+        if n2 > max_numerator || d2 > max_denominator {
+            let mut t: u64 = ULONG_MAX;
+            if d1 != 0 {
+                t = max_denominator.wrapping_sub(d0) / d1;
+            }
+            if n1 != 0 {
+                let mut __v1: u64;
+                let __UNIQUE_ID_x__441: u64 = t;
+                let __UNIQUE_ID_y__442: u64 = max_numerator.wrapping_sub(n0) / n1;
+                if __types_ok!(__UNIQUE_ID_x__441, __UNIQUE_ID_y__442) == 0 {
+                    unsafe { __compiletime_assert_443() };
+                    unsafe { core::hint::unreachable_unchecked() };
+                }
+                __v1 = if __UNIQUE_ID_x__441 < __UNIQUE_ID_y__442 {
+                    __UNIQUE_ID_x__441
+                } else {
+                    __UNIQUE_ID_y__442
+                };
+                t = __v1;
+            }
+            // This tests if the semi-convergent is closer than the previous
+            // convergent.  If d1 is zero there is no previous convergent as this
+            // is the 1st iteration, so always choose the semi-convergent.
+            if d1 == 0 || 2u64.wrapping_mul(t) > a
+                || 2u64.wrapping_mul(t) == a
+                    && d0.wrapping_mul(dp) > d1.wrapping_mul(d) {
+                n1 = n0.wrapping_add(t.wrapping_mul(n1));
+                d1 = d0.wrapping_add(t.wrapping_mul(d1));
+            }
+            break;
+        }
+        n0 = n1;
+        n1 = n2;
+        d0 = d1;
+        d1 = d2;
+    }
+    unsafe {
+        *best_numerator = n1;
+        *best_denominator = d1;
+    }
 }
 
 // calculate best rational approximation for a given fraction
@@ -2507,18 +2533,26 @@ unsafe {
 // https://en.wikipedia.org/wiki/Continued_fraction
 #[used(compiler)]
 #[unsafe(link_section = ".discard.addressable")]
-static mut __UNIQUE_ID_addressable_rational_best_approximation_444: *mut () = unsafe { core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64, u64, u64, *mut u64, *mut u64)>, *mut ()>(Some(rational_best_approximation)) };
+static mut __UNIQUE_ID_addressable_rational_best_approximation_444: *mut () = unsafe {
+    core::mem::transmute::<Option<unsafe extern "C" fn(u64, u64, u64, u64, *mut u64, *mut u64)>, *mut ()>(
+        Some(rational_best_approximation),
+    )
+};
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_445: [u8; 55] = [114, 97, 116, 105, 111, 110, 97, 108, 46, 100, 101, 115, 99, 114, 105, 112, 116, 105, 111, 110, 61, 82, 97, 116, 105, 111, 110, 97, 108, 32, 102, 114, 97, 99, 116, 105, 111, 110, 32, 115, 117, 112, 112, 111, 114, 116, 32, 108, 105, 98, 114, 97, 114, 121, 0];
+static __UNIQUE_ID_modinfo_445: [u8; 55] = *b"rational.description=Rational fraction support library\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_446: [u8; 32] = [114, 97, 116, 105, 111, 110, 97, 108, 46, 102, 105, 108, 101, 61, 108, 105, 98, 47, 109, 97, 116, 104, 47, 114, 97, 116, 105, 111, 110, 97, 108, 0];
+static __UNIQUE_ID_modinfo_446: [u8; 32] = *b"rational.file=lib/math/rational\0";
 
-core::arch::global_asm!(".section \".export_symbol\",\"a\" ; __export_symbol_rational_best_approximation: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous", sym rational_best_approximation, options(att_syntax));
+core::arch::global_asm!(
+    ".section \".export_symbol\",\"a\" ; __export_symbol_rational_best_approximation: ; .asciz \"\" ; .ascii \"\" \"\\0\" ; .balign 8 ; .quad {0} ; .previous",
+    sym rational_best_approximation,
+    options(att_syntax),
+);
 
 #[used(compiler)]
 #[unsafe(link_section = ".modinfo")]
-static __UNIQUE_ID_modinfo_447: [u8; 24] = [114, 97, 116, 105, 111, 110, 97, 108, 46, 108, 105, 99, 101, 110, 115, 101, 61, 71, 80, 76, 32, 118, 50, 0];
+static __UNIQUE_ID_modinfo_447: [u8; 24] = *b"rational.license=GPL v2\0";

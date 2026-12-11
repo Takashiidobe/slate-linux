@@ -1654,7 +1654,6 @@
 // Permission denied
 // Bad address
 // Device or resource busy
-// File exists
 // No such device
 // Invalid argument
 // Text file busy
@@ -6999,79 +6998,91 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
+const EEXIST: i32 = 17i32;
+
 /// RCU_INITIALIZER() - statically initialize an RCU-protected global variable
 /// @v: The value to statically initialize with.
 macro_rules! RCU_INITIALIZER {
-($v:expr) => {
-$v
-};
+    ($v:expr) => {
+        $v
+    };
 }
 
 macro_rules! _AC__2 {
-() => {
-16045481047390945280u64
-};
+    () => {
+        __AC__2!()
+    };
+}
+
+macro_rules! __AC__2 {
+    () => {
+        0xdead000000000000u64
+    };
 }
 
 macro_rules! __WRITE_ONCE {
-($x:expr, $val:expr) => {
-loop {
-unsafe { core::ptr::write_volatile(core::ptr::addr_of_mut!($x) as *mut *mut list_head, $val) };
-if true {
-break;
-}
-}
-};
+    ($x:expr, $val:expr) => {
+        unsafe {
+            core::ptr::write_volatile(
+                core::ptr::addr_of_mut!($x) as *mut *mut list_head,
+                $val,
+            )
+        };
+    };
 }
 
 macro_rules! ___ntohl {
-($x:expr) => {
-__be32_to_cpu!($x)
-};
+    ($x:expr) => {
+        __be32_to_cpu!($x)
+    };
 }
 
 macro_rules! __be32_to_cpu {
-($x:expr) => {
-__swab32!(($x) as u32)
-};
+    ($x:expr) => {
+        __swab32!((($x) as u32) as u32)
+    };
 }
 
 /// Is this type a native word size -- useful for atomic operations
 macro_rules! __native_word__4 {
-() => {
-((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)
-};
+    () => {
+        ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+    };
 }
 
 macro_rules! __swab32 {
-($x:expr) => {
-unsafe { __slate_intrinsic_e94e9cf815168b51(($x) as u32) }
-};
+    ($x:expr) => {
+        unsafe { __slate_intrinsic_e94e9cf815168b51(($x) as u32) as u32 }
+    };
 }
 
 macro_rules! kcsan_release {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! ntohl {
-($x:expr) => {
-___ntohl!($x)
-};
+    ($x:expr) => {
+        ___ntohl!($x)
+    };
 }
 
 macro_rules! offsetof__14 {
-() => {
-core::mem::offset_of!(netlbl_af6list, list) as u64
-};
+    () => {
+        core::mem::offset_of!(netlbl_af6list, list) as u64
+    };
 }
 
 macro_rules! offsetof__16 {
-() => {
-core::mem::offset_of!(netlbl_af4list, list) as u64
-};
+    () => {
+        core::mem::offset_of!(netlbl_af4list, list) as u64
+    };
 }
 
 unsafe extern "C" {
@@ -7109,9 +7120,12 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
-fn __list_add_valid(new: *mut list_head, prev: *mut list_head, next: *mut list_head) -> bool {
-true
+fn __list_add_valid(
+    new: *mut list_head,
+    prev: *mut list_head,
+    next: *mut list_head,
+) -> bool {
+    true
 }
 
 #[repr(C)]
@@ -7122,43 +7136,34 @@ union __SlateRecord_in6_h_34 {
     u6_addr32: [u32; 4],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_buffer {
-}
-
+struct audit_buffer {}
 
 fn __list_del_entry_valid(entry: *mut list_head) -> bool {
-true
+    true
 }
 
 fn __list_del(prev: *mut list_head, next: *mut list_head) {
-unsafe {
-(*next).prev = prev;
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_18() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!((*prev).next, next);
-if true {
-break;
-}
-}
+    unsafe {
+        (*next).prev = prev;
+    }
+    if !(__native_word__4!()
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_18() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    unsafe {
+        __WRITE_ONCE!((*prev).next, next);
+    }
 }
 
 fn __list_del_entry(entry: *mut list_head) {
-if !__list_del_entry_valid(entry) {
-return;
-}
-__list_del(unsafe { (*entry).prev }, unsafe { (*entry).next });
+    if !__list_del_entry_valid(entry) {
+        return;
+    }
+    unsafe { __list_del((*entry).prev, (*entry).next) };
 }
 
 // list_entry - get the struct for this entry
@@ -7191,88 +7196,65 @@ struct in6_addr {
     in6_u: __SlateRecord_in6_h_34,
 }
 
-
 fn __list_add_rcu(new: *mut list_head, prev: *mut list_head, next: *mut list_head) {
-if !__list_add_valid(new, prev, next) {
-return;
-}
-unsafe {
-(*new).next = next;
-}
-unsafe {
-(*new).prev = prev;
-}
-let _r_a_p__v: u64 = new as u64;
-if false && _r_a_p__v == 0 {
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_228() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { core::ptr::addr_of_mut!((*prev).next) }, _r_a_p__v as *mut list_head);
-if true {
-break;
-}
-}
-} else {
-loop {
-kcsan_release!();
-loop {
-loop {
-if !__native_word__4!() {
-unsafe { __compiletime_assert_229() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-unsafe {
-core::arch::asm!("", options(nostack, att_syntax));
-}
-loop {
-loop {
-if !(__native_word__4!() || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_230() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__WRITE_ONCE!(*unsafe { core::ptr::addr_of_mut!((*prev).next) }, RCU_INITIALIZER!(_r_a_p__v as *mut list_head));
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-if true {
-break;
-}
-}
-}
-unsafe {
-(*next).prev = new;
-}
+    if !__list_add_valid(new, prev, next) {
+        return;
+    }
+    unsafe {
+        (*new).next = next;
+        (*new).prev = prev;
+    }
+    let _r_a_p__v: u64 = new as u64;
+    if false && _r_a_p__v == 0 {
+        if !(__native_word__4!()
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_228() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE!(
+                *core::ptr::addr_of_mut!((*prev).next),
+                _r_a_p__v as *mut list_head
+            );
+        }
+    } else {
+        kcsan_release!();
+        if !__native_word__4!() {
+            unsafe { __compiletime_assert_229() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            core::arch::asm!("", options(nostack, att_syntax));
+        }
+        if !(__native_word__4!()
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_230() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        unsafe {
+            __WRITE_ONCE!(
+                *core::ptr::addr_of_mut!((*prev).next),
+                RCU_INITIALIZER!(_r_a_p__v as *mut list_head)
+            );
+        }
+    }
+    unsafe {
+        (*next).prev = new;
+    }
 }
 
 fn list_add_tail_rcu(new: *mut list_head, head: *mut list_head) {
-__list_add_rcu(new, unsafe { (*head).prev }, head);
+    __list_add_rcu(new, unsafe { (*head).prev }, head);
 }
 
 fn list_del_rcu(entry: *mut list_head) {
-__list_del_entry(entry);
-unsafe {
-(*entry).prev = ((290i32 as *const u8).wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
-}
+    __list_del_entry(entry);
+    unsafe {
+        (*entry).prev = (((0x122i32 as *mut ()) as *const u8)
+            .wrapping_offset(_AC__2!() as isize) as *mut ()) as *mut list_head;
+    }
 }
 
 // list_entry_rcu - get the struct for this entry
@@ -7312,20 +7294,34 @@ unsafe {
 // the _rcu list-mutation primitives such as hlist_add_head_rcu()
 // as long as the traversal is guarded by rcu_read_lock().
 fn ipv6_addr_cmp(a1: *const in6_addr, a2: *const in6_addr) -> i32 {
-unsafe { memcmp(a1 as *const (), a2 as *const (), core::mem::size_of::<in6_addr>() as u64) }
+    unsafe {
+        memcmp(a1 as *const (), a2 as *const (), core::mem::size_of::<in6_addr>() as u64)
+    }
 }
 
-fn ipv6_masked_addr_cmp(a1: *const in6_addr, m: *const in6_addr, a2: *const in6_addr) -> bool {
-let ul1: *const u64 = a1 as *const u64;
-let ulm: *const u64 = m as *const u64;
-let ul2: *const u64 = a2 as *const u64;
-((unsafe { *ul1.wrapping_offset(0 as isize) }) ^ unsafe { *ul2.wrapping_offset(0 as isize) }) & unsafe { *ulm.wrapping_offset(0 as isize) } | ((unsafe { *ul1.wrapping_offset(1 as isize) }) ^ unsafe { *ul2.wrapping_offset(1 as isize) }) & unsafe { *ulm.wrapping_offset(1 as isize) } != 0
+fn ipv6_masked_addr_cmp(
+    a1: *const in6_addr,
+    m: *const in6_addr,
+    a2: *const in6_addr,
+) -> bool {
+    let ul1: *const u64 = a1 as *const u64;
+    let ulm: *const u64 = m as *const u64;
+    let ul2: *const u64 = a2 as *const u64;
+    (unsafe {
+        (*ul1.wrapping_offset(0 as isize) ^ *ul2.wrapping_offset(0 as isize))
+            & *ulm.wrapping_offset(0 as isize)
+            | (*ul1.wrapping_offset(1 as isize) ^ *ul2.wrapping_offset(1 as isize))
+                & *ulm.wrapping_offset(1 as isize)
+    }) != 0
 }
 
 fn ipv6_addr_equal(a1: *const in6_addr, a2: *const in6_addr) -> bool {
-let ul1: *const u64 = a1 as *const u64;
-let ul2: *const u64 = a2 as *const u64;
-(unsafe { *ul1.wrapping_offset(0 as isize) }) ^ unsafe { *ul2.wrapping_offset(0 as isize) } | (unsafe { *ul1.wrapping_offset(1 as isize) }) ^ unsafe { *ul2.wrapping_offset(1 as isize) } == 0
+    let ul1: *const u64 = a1 as *const u64;
+    let ul2: *const u64 = a2 as *const u64;
+    (unsafe {
+        *ul1.wrapping_offset(0 as isize) ^ *ul2.wrapping_offset(0 as isize)
+            | *ul1.wrapping_offset(1 as isize) ^ *ul2.wrapping_offset(1 as isize)
+    }) == 0
 }
 
 // Sysctl settings for net ipv6.auto_flowlabels
@@ -7338,7 +7334,6 @@ struct netlbl_af4list {
     list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct netlbl_af6list {
@@ -7348,265 +7343,468 @@ struct netlbl_af6list {
     list: list_head,
 }
 
-
 #[unsafe(no_mangle)]
-extern "C" fn netlbl_af4list_add(entry: *mut netlbl_af4list, head: *mut list_head) -> i32 {
-let mut iter: *mut netlbl_af4list = unsafe { core::mem::zeroed() };
-iter = netlbl_af4list_search(unsafe { (*entry).addr }, head);
-if !iter.is_null() && (unsafe { (*iter).addr }) == unsafe { (*entry).addr } && (unsafe { (*iter).mask }) == unsafe { (*entry).mask } {
-return 17i32.wrapping_neg();
-}
-// in order to speed up address searches through the list (the common
-// case) we need to keep the list in order based on the size of the
-// address mask such that the entry with the widest mask (smallest
-// numerical value) appears first in the list
-let mut __v0: *mut netlbl_af4list;
-let mut __v1: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1027() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*head).next) as *const *mut list_head) };
-__v0 = ((unsafe { (__v1 as *const u8).wrapping_offset(-(offsetof__16!() as isize)) }) as *mut ()) as *mut netlbl_af4list;
-iter = __v0;
-while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
-if (unsafe { (*iter).valid }) != 0 && ntohl!(unsafe { (*entry).mask }) > ntohl!(unsafe { (*iter).mask }) {
-__list_add_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) }, unsafe { (*iter).list.prev }, unsafe { core::ptr::addr_of_mut!((*iter).list) });
-return 0;
-}
-let mut __v5: *mut netlbl_af4list;
-let mut __v6: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1028() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v6 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head) };
-__v5 = ((unsafe { (__v6 as *const u8).wrapping_offset(-(offsetof__16!() as isize)) }) as *mut ()) as *mut netlbl_af4list;
-iter = __v5;
-}
-list_add_tail_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) }, head);
-0
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn netlbl_af4list_search(addr: u32, head: *mut list_head) -> *mut netlbl_af4list {
-let mut iter: *mut netlbl_af4list = unsafe { core::mem::zeroed() };
-let mut __v0: *mut netlbl_af4list;
-let mut __v1: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1019() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*head).next) as *const *mut list_head) };
-__v0 = ((unsafe { (__v1 as *const u8).wrapping_offset(-(offsetof__16!() as isize)) }) as *mut ()) as *mut netlbl_af4list;
-iter = __v0;
-while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
-if (unsafe { (*iter).valid }) != 0 && addr & unsafe { (*iter).mask } == unsafe { (*iter).addr } {
-return iter;
-}
-let mut __v5: *mut netlbl_af4list;
-let mut __v6: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1020() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v6 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head) };
-__v5 = ((unsafe { (__v6 as *const u8).wrapping_offset(-(offsetof__16!() as isize)) }) as *mut ()) as *mut netlbl_af4list;
-iter = __v5;
-}
-core::ptr::null_mut::<netlbl_af4list>()
+extern "C" fn netlbl_af4list_add(
+    entry: *mut netlbl_af4list,
+    head: *mut list_head,
+) -> i32 {
+    let mut iter: *mut netlbl_af4list = core::ptr::null_mut();
+    iter = netlbl_af4list_search(unsafe { (*entry).addr }, head);
+    if !::slate_support::opaque_is_null(iter) && unsafe { (*iter).addr == (*entry).addr }
+        && unsafe { (*iter).mask == (*entry).mask } {
+        return EEXIST.wrapping_neg();
+    }
+    // in order to speed up address searches through the list (the common
+    // case) we need to keep the list in order based on the size of the
+    // address mask such that the entry with the widest mask (smallest
+    // numerical value) appears first in the list
+    let mut __v0: *mut netlbl_af4list;
+    let mut __v1: *mut list_head;
+    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1027() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*head).next) as *const *mut list_head,
+        )
+    };
+    __v0 = unsafe {
+        (((__v1 as *mut ()) as *const u8).wrapping_offset(-(offsetof__16!() as isize))
+            as *mut ()) as *mut netlbl_af4list
+    };
+    iter = __v0;
+    while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
+        if (unsafe { (*iter).valid }) != 0
+            && unsafe { ntohl!((*entry).mask) > ntohl!((*iter).mask) } {
+            unsafe {
+                __list_add_rcu(
+                    core::ptr::addr_of_mut!((*entry).list),
+                    (*iter).list.prev,
+                    core::ptr::addr_of_mut!((*iter).list),
+                )
+            };
+            return 0;
+        }
+        let mut __v3: *mut netlbl_af4list;
+        let mut __v4: *mut list_head;
+        if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_1028() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head,
+            )
+        };
+        __v3 = unsafe {
+            (((__v4 as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof__16!() as isize)) as *mut ())
+                as *mut netlbl_af4list
+        };
+        iter = __v3;
+    }
+    list_add_tail_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) }, head);
+    0
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn netlbl_af4list_search_exact(addr: u32, mask: u32, head: *mut list_head) -> *mut netlbl_af4list {
-let mut iter: *mut netlbl_af4list = unsafe { core::mem::zeroed() };
-let mut __v0: *mut netlbl_af4list;
-let mut __v1: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1021() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*head).next) as *const *mut list_head) };
-__v0 = ((unsafe { (__v1 as *const u8).wrapping_offset(-(offsetof__16!() as isize)) }) as *mut ()) as *mut netlbl_af4list;
-iter = __v0;
-while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
-if (unsafe { (*iter).valid }) != 0 && (unsafe { (*iter).addr }) == addr && (unsafe { (*iter).mask }) == mask {
-return iter;
-}
-let mut __v5: *mut netlbl_af4list;
-let mut __v6: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1022() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v6 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head) };
-__v5 = ((unsafe { (__v6 as *const u8).wrapping_offset(-(offsetof__16!() as isize)) }) as *mut ()) as *mut netlbl_af4list;
-iter = __v5;
-}
-core::ptr::null_mut::<netlbl_af4list>()
-}
-
-#[unsafe(no_mangle)]
-extern "C" fn netlbl_af6list_add(entry: *mut netlbl_af6list, head: *mut list_head) -> i32 {
-let mut iter: *mut netlbl_af6list = unsafe { core::mem::zeroed() };
-iter = netlbl_af6list_search((unsafe { core::ptr::addr_of_mut!((*entry).addr) }) as *const in6_addr, head);
-let __v0: bool = !iter.is_null() && ipv6_addr_equal((unsafe { core::ptr::addr_of_mut!((*iter).addr) }) as *const in6_addr, (unsafe { core::ptr::addr_of_mut!((*entry).addr) }) as *const in6_addr);
-let __v1: bool = __v0 && ipv6_addr_equal((unsafe { core::ptr::addr_of_mut!((*iter).mask) }) as *const in6_addr, (unsafe { core::ptr::addr_of_mut!((*entry).mask) }) as *const in6_addr);
-if __v1 {
-return 17i32.wrapping_neg();
-}
-// in order to speed up address searches through the list (the common
-// case) we need to keep the list in order based on the size of the
-// address mask such that the entry with the widest mask (smallest
-// numerical value) appears first in the list
-let mut __v2: *mut netlbl_af6list;
-let mut __v3: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1029() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v3 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*head).next) as *const *mut list_head) };
-__v2 = ((unsafe { (__v3 as *const u8).wrapping_offset(-(offsetof__14!() as isize)) }) as *mut ()) as *mut netlbl_af6list;
-iter = __v2;
-while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
-let __v6: bool = (unsafe { (*iter).valid }) != 0 && ipv6_addr_cmp((unsafe { core::ptr::addr_of_mut!((*entry).mask) }) as *const in6_addr, (unsafe { core::ptr::addr_of_mut!((*iter).mask) }) as *const in6_addr) > 0;
-if __v6 {
-__list_add_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) }, unsafe { (*iter).list.prev }, unsafe { core::ptr::addr_of_mut!((*iter).list) });
-return 0;
-}
-let mut __v8: *mut netlbl_af6list;
-let mut __v9: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1030() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v9 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head) };
-__v8 = ((unsafe { (__v9 as *const u8).wrapping_offset(-(offsetof__14!() as isize)) }) as *mut ()) as *mut netlbl_af6list;
-iter = __v8;
-}
-list_add_tail_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) }, head);
-0
+extern "C" fn netlbl_af4list_search(
+    addr: u32,
+    head: *mut list_head,
+) -> *mut netlbl_af4list {
+    let mut iter: *mut netlbl_af4list = core::ptr::null_mut();
+    let mut __v0: *mut netlbl_af4list;
+    let mut __v1: *mut list_head;
+    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1019() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*head).next) as *const *mut list_head,
+        )
+    };
+    __v0 = unsafe {
+        (((__v1 as *mut ()) as *const u8).wrapping_offset(-(offsetof__16!() as isize))
+            as *mut ()) as *mut netlbl_af4list
+    };
+    iter = __v0;
+    while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
+        if (unsafe { (*iter).valid }) != 0
+            && addr & unsafe { (*iter).mask } == unsafe { (*iter).addr } {
+            return iter;
+        }
+        let mut __v3: *mut netlbl_af4list;
+        let mut __v4: *mut list_head;
+        if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_1020() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head,
+            )
+        };
+        __v3 = unsafe {
+            (((__v4 as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof__16!() as isize)) as *mut ())
+                as *mut netlbl_af4list
+        };
+        iter = __v3;
+    }
+    core::ptr::null_mut::<netlbl_af4list>()
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn netlbl_af6list_search(addr: *const in6_addr, head: *mut list_head) -> *mut netlbl_af6list {
-let mut iter: *mut netlbl_af6list = unsafe { core::mem::zeroed() };
-let mut __v0: *mut netlbl_af6list;
-let mut __v1: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1023() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*head).next) as *const *mut list_head) };
-__v0 = ((unsafe { (__v1 as *const u8).wrapping_offset(-(offsetof__14!() as isize)) }) as *mut ()) as *mut netlbl_af6list;
-iter = __v0;
-while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
-let __v4: bool = (unsafe { (*iter).valid }) != 0 && (ipv6_masked_addr_cmp((unsafe { core::ptr::addr_of_mut!((*iter).addr) }) as *const in6_addr, (unsafe { core::ptr::addr_of_mut!((*iter).mask) }) as *const in6_addr, addr) as i32) == 0;
-if __v4 {
-return iter;
-}
-let mut __v6: *mut netlbl_af6list;
-let mut __v7: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1024() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v7 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head) };
-__v6 = ((unsafe { (__v7 as *const u8).wrapping_offset(-(offsetof__14!() as isize)) }) as *mut ()) as *mut netlbl_af6list;
-iter = __v6;
-}
-core::ptr::null_mut::<netlbl_af6list>()
+extern "C" fn netlbl_af4list_search_exact(
+    addr: u32,
+    mask: u32,
+    head: *mut list_head,
+) -> *mut netlbl_af4list {
+    let mut iter: *mut netlbl_af4list = core::ptr::null_mut();
+    let mut __v0: *mut netlbl_af4list;
+    let mut __v1: *mut list_head;
+    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1021() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*head).next) as *const *mut list_head,
+        )
+    };
+    __v0 = unsafe {
+        (((__v1 as *mut ()) as *const u8).wrapping_offset(-(offsetof__16!() as isize))
+            as *mut ()) as *mut netlbl_af4list
+    };
+    iter = __v0;
+    while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
+        if (unsafe { (*iter).valid }) != 0 && (unsafe { (*iter).addr }) == addr
+            && (unsafe { (*iter).mask }) == mask {
+            return iter;
+        }
+        let mut __v3: *mut netlbl_af4list;
+        let mut __v4: *mut list_head;
+        if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_1022() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head,
+            )
+        };
+        __v3 = unsafe {
+            (((__v4 as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof__16!() as isize)) as *mut ())
+                as *mut netlbl_af4list
+        };
+        iter = __v3;
+    }
+    core::ptr::null_mut::<netlbl_af4list>()
 }
 
 #[unsafe(no_mangle)]
-extern "C" fn netlbl_af6list_search_exact(addr: *const in6_addr, mask: *const in6_addr, head: *mut list_head) -> *mut netlbl_af6list {
-let mut iter: *mut netlbl_af6list = unsafe { core::mem::zeroed() };
-let mut __v0: *mut netlbl_af6list;
-let mut __v1: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1025() };
-unsafe { core::hint::unreachable_unchecked() };
+extern "C" fn netlbl_af6list_add(
+    entry: *mut netlbl_af6list,
+    head: *mut list_head,
+) -> i32 {
+    let mut iter: *mut netlbl_af6list = core::ptr::null_mut();
+    iter = netlbl_af6list_search(
+        unsafe { core::ptr::addr_of_mut!((*entry).addr) as *const in6_addr },
+        head,
+    );
+    if !::slate_support::opaque_is_null(iter)
+        && unsafe {
+            ipv6_addr_equal(
+                core::ptr::addr_of_mut!((*iter).addr) as *const in6_addr,
+                core::ptr::addr_of_mut!((*entry).addr) as *const in6_addr,
+            )
+        }
+        && unsafe {
+            ipv6_addr_equal(
+                core::ptr::addr_of_mut!((*iter).mask) as *const in6_addr,
+                core::ptr::addr_of_mut!((*entry).mask) as *const in6_addr,
+            )
+        } {
+        return EEXIST.wrapping_neg();
+    }
+    // in order to speed up address searches through the list (the common
+    // case) we need to keep the list in order based on the size of the
+    // address mask such that the entry with the widest mask (smallest
+    // numerical value) appears first in the list
+    let mut __v0: *mut netlbl_af6list;
+    let mut __v1: *mut list_head;
+    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1029() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*head).next) as *const *mut list_head,
+        )
+    };
+    __v0 = unsafe {
+        (((__v1 as *mut ()) as *const u8).wrapping_offset(-(offsetof__14!() as isize))
+            as *mut ()) as *mut netlbl_af6list
+    };
+    iter = __v0;
+    while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
+        if (unsafe { (*iter).valid }) != 0
+            && (unsafe {
+                ipv6_addr_cmp(
+                    core::ptr::addr_of_mut!((*entry).mask) as *const in6_addr,
+                    core::ptr::addr_of_mut!((*iter).mask) as *const in6_addr,
+                )
+            }) > 0 {
+            unsafe {
+                __list_add_rcu(
+                    core::ptr::addr_of_mut!((*entry).list),
+                    (*iter).list.prev,
+                    core::ptr::addr_of_mut!((*iter).list),
+                )
+            };
+            return 0;
+        }
+        let mut __v3: *mut netlbl_af6list;
+        let mut __v4: *mut list_head;
+        if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_1030() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head,
+            )
+        };
+        __v3 = unsafe {
+            (((__v4 as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof__14!() as isize)) as *mut ())
+                as *mut netlbl_af6list
+        };
+        iter = __v3;
+    }
+    list_add_tail_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) }, head);
+    0
 }
-if true {
-break;
+
+#[unsafe(no_mangle)]
+extern "C" fn netlbl_af6list_search(
+    addr: *const in6_addr,
+    head: *mut list_head,
+) -> *mut netlbl_af6list {
+    let mut iter: *mut netlbl_af6list = core::ptr::null_mut();
+    let mut __v0: *mut netlbl_af6list;
+    let mut __v1: *mut list_head;
+    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1023() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*head).next) as *const *mut list_head,
+        )
+    };
+    __v0 = unsafe {
+        (((__v1 as *mut ()) as *const u8).wrapping_offset(-(offsetof__14!() as isize))
+            as *mut ()) as *mut netlbl_af6list
+    };
+    iter = __v0;
+    while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
+        if (unsafe { (*iter).valid }) != 0
+            && !unsafe {
+                ipv6_masked_addr_cmp(
+                    core::ptr::addr_of_mut!((*iter).addr) as *const in6_addr,
+                    core::ptr::addr_of_mut!((*iter).mask) as *const in6_addr,
+                    addr,
+                )
+            } {
+            return iter;
+        }
+        let mut __v3: *mut netlbl_af6list;
+        let mut __v4: *mut list_head;
+        if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_1024() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head,
+            )
+        };
+        __v3 = unsafe {
+            (((__v4 as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof__14!() as isize)) as *mut ())
+                as *mut netlbl_af6list
+        };
+        iter = __v3;
+    }
+    core::ptr::null_mut::<netlbl_af6list>()
 }
-}
-__v1 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*head).next) as *const *mut list_head) };
-__v0 = ((unsafe { (__v1 as *const u8).wrapping_offset(-(offsetof__14!() as isize)) }) as *mut ()) as *mut netlbl_af6list;
-iter = __v0;
-while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
-let __v4: bool = (unsafe { (*iter).valid }) != 0 && ipv6_addr_equal((unsafe { core::ptr::addr_of_mut!((*iter).addr) }) as *const in6_addr, addr);
-let __v5: bool = __v4 && ipv6_addr_equal((unsafe { core::ptr::addr_of_mut!((*iter).mask) }) as *const in6_addr, mask);
-if __v5 {
-return iter;
-}
-let mut __v7: *mut netlbl_af6list;
-let mut __v8: *mut list_head;
-loop {
-if !(((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<u8>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i16>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i32>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64) || ((const { core::mem::size_of::<*mut list_head>() }) as u64) == ((const { core::mem::size_of::<i64>() }) as u64)) {
-unsafe { __compiletime_assert_1026() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v8 = unsafe { core::ptr::read_volatile(core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head) };
-__v7 = ((unsafe { (__v8 as *const u8).wrapping_offset(-(offsetof__14!() as isize)) }) as *mut ()) as *mut netlbl_af6list;
-iter = __v7;
-}
-core::ptr::null_mut::<netlbl_af6list>()
+
+#[unsafe(no_mangle)]
+extern "C" fn netlbl_af6list_search_exact(
+    addr: *const in6_addr,
+    mask: *const in6_addr,
+    head: *mut list_head,
+) -> *mut netlbl_af6list {
+    let mut iter: *mut netlbl_af6list = core::ptr::null_mut();
+    let mut __v0: *mut netlbl_af6list;
+    let mut __v1: *mut list_head;
+    if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+        == ((const { core::mem::size_of::<u8>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i16>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i32>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)
+        || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<i64>() }) as u64)) {
+        unsafe { __compiletime_assert_1025() };
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    __v1 = unsafe {
+        core::ptr::read_volatile(
+            core::ptr::addr_of_mut!((*head).next) as *const *mut list_head,
+        )
+    };
+    __v0 = unsafe {
+        (((__v1 as *mut ()) as *const u8).wrapping_offset(-(offsetof__14!() as isize))
+            as *mut ()) as *mut netlbl_af6list
+    };
+    iter = __v0;
+    while (unsafe { core::ptr::addr_of_mut!((*iter).list) }) != head {
+        if (unsafe { (*iter).valid }) != 0
+            && ipv6_addr_equal(
+                unsafe { core::ptr::addr_of_mut!((*iter).addr) as *const in6_addr },
+                addr,
+            )
+            && ipv6_addr_equal(
+                unsafe { core::ptr::addr_of_mut!((*iter).mask) as *const in6_addr },
+                mask,
+            ) {
+            return iter;
+        }
+        let mut __v3: *mut netlbl_af6list;
+        let mut __v4: *mut list_head;
+        if !(((const { core::mem::size_of::<*mut list_head>() }) as u64)
+            == ((const { core::mem::size_of::<u8>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i16>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i32>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)
+            || ((const { core::mem::size_of::<*mut list_head>() }) as u64)
+                == ((const { core::mem::size_of::<i64>() }) as u64)) {
+            unsafe { __compiletime_assert_1026() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v4 = unsafe {
+            core::ptr::read_volatile(
+                core::ptr::addr_of_mut!((*iter).list.next) as *const *mut list_head,
+            )
+        };
+        __v3 = unsafe {
+            (((__v4 as *mut ()) as *const u8)
+                .wrapping_offset(-(offsetof__14!() as isize)) as *mut ())
+                as *mut netlbl_af6list
+        };
+        iter = __v3;
+    }
+    core::ptr::null_mut::<netlbl_af6list>()
 }
 
 // (c) Copyright Hewlett-Packard Development Company, L.P., 2008
@@ -7669,10 +7867,10 @@ core::ptr::null_mut::<netlbl_af6list>()
 /// calling the necessary locking functions.
 #[unsafe(no_mangle)]
 extern "C" fn netlbl_af4list_remove_entry(entry: *mut netlbl_af4list) {
-unsafe {
-(*entry).valid = 0;
-}
-list_del_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) });
+    unsafe {
+        (*entry).valid = 0;
+    }
+    list_del_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) });
 }
 
 /// netlbl_af4list_remove - Remove an IPv4 address entry
@@ -7685,13 +7883,18 @@ list_del_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) });
 /// entry on success, NULL on failure.  The caller is responsible for calling
 /// the necessary locking functions.
 #[unsafe(no_mangle)]
-extern "C" fn netlbl_af4list_remove(addr: u32, mask: u32, head: *mut list_head) -> *mut netlbl_af4list {
-let entry: *mut netlbl_af4list = netlbl_af4list_search_exact(addr, mask, head);
-if entry.is_null() {
-return core::ptr::null_mut::<netlbl_af4list>();
-}
-netlbl_af4list_remove_entry(entry);
-entry
+extern "C" fn netlbl_af4list_remove(
+    addr: u32,
+    mask: u32,
+    head: *mut list_head,
+) -> *mut netlbl_af4list {
+    let mut entry: *mut netlbl_af4list = core::ptr::null_mut();
+    entry = netlbl_af4list_search_exact(addr, mask, head);
+    if ::slate_support::opaque_is_null(entry) {
+        return core::ptr::null_mut::<netlbl_af4list>();
+    }
+    netlbl_af4list_remove_entry(entry);
+    entry
 }
 
 /// netlbl_af6list_remove_entry - Remove an IPv6 address entry
@@ -7702,10 +7905,10 @@ entry
 /// calling the necessary locking functions.
 #[unsafe(no_mangle)]
 extern "C" fn netlbl_af6list_remove_entry(entry: *mut netlbl_af6list) {
-unsafe {
-(*entry).valid = 0;
-}
-list_del_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) });
+    unsafe {
+        (*entry).valid = 0;
+    }
+    list_del_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) });
 }
 
 /// netlbl_af6list_remove - Remove an IPv6 address entry
@@ -7718,13 +7921,18 @@ list_del_rcu(unsafe { core::ptr::addr_of_mut!((*entry).list) });
 /// entry on success, NULL on failure.  The caller is responsible for calling
 /// the necessary locking functions.
 #[unsafe(no_mangle)]
-extern "C" fn netlbl_af6list_remove(addr: *const in6_addr, mask: *const in6_addr, head: *mut list_head) -> *mut netlbl_af6list {
-let entry: *mut netlbl_af6list = netlbl_af6list_search_exact(addr, mask, head);
-if entry.is_null() {
-return core::ptr::null_mut::<netlbl_af6list>();
-}
-netlbl_af6list_remove_entry(entry);
-entry
+extern "C" fn netlbl_af6list_remove(
+    addr: *const in6_addr,
+    mask: *const in6_addr,
+    head: *mut list_head,
+) -> *mut netlbl_af6list {
+    let mut entry: *mut netlbl_af6list = core::ptr::null_mut();
+    entry = netlbl_af6list_search_exact(addr, mask, head);
+    if ::slate_support::opaque_is_null(entry) {
+        return core::ptr::null_mut::<netlbl_af6list>();
+    }
+    netlbl_af6list_remove_entry(entry);
+    entry
 }
 
 // Audit Helper Functions
@@ -7738,21 +7946,45 @@ entry
 /// Description:
 /// Write the IPv4 address and address mask, if necessary, to @audit_buf.
 #[unsafe(no_mangle)]
-extern "C" fn netlbl_af4list_audit_addr(audit_buf: *mut audit_buffer, src: i32, dev: *const u8, mut addr: u32, mask: u32) {
-let mut mask_val: u32 = ntohl!(mask);
-let dir: *mut u8 = if src != 0 { c"src".as_ptr() as *mut u8 } else { c"dst".as_ptr() as *mut u8 };
-if !dev.is_null() {
-unsafe { audit_log_format(audit_buf, c" netif=%s".as_ptr() as *const u8, dev) };
-}
-unsafe { audit_log_format(audit_buf, c" %s=%pI4".as_ptr() as *const u8, dir, core::ptr::addr_of_mut!(addr)) };
-if mask_val != 4294967295 {
-let mut mask_len: u32 = 0;
-while mask_val > 0 {
-mask_val <<= 1i32;
-mask_len = mask_len.wrapping_add(1);
-}
-unsafe { audit_log_format(audit_buf, c" %s_prefixlen=%d".as_ptr() as *const u8, dir, mask_len) };
-}
+extern "C" fn netlbl_af4list_audit_addr(
+    audit_buf: *mut audit_buffer,
+    src: i32,
+    dev: *const u8,
+    mut addr: u32,
+    mask: u32,
+) {
+    let mut mask_val: u32 = ntohl!(mask);
+    let dir: *mut u8 = if src != 0 {
+        c"src".as_ptr() as *mut u8
+    } else {
+        c"dst".as_ptr() as *mut u8
+    };
+    if !::slate_support::opaque_is_null(dev) {
+        unsafe { audit_log_format(audit_buf, c" netif=%s".as_ptr() as *const u8, dev) };
+    }
+    unsafe {
+        audit_log_format(
+            audit_buf,
+            c" %s=%pI4".as_ptr() as *const u8,
+            dir,
+            core::ptr::addr_of_mut!(addr),
+        )
+    };
+    if mask_val != 0xffffffff {
+        let mut mask_len: u32 = 0;
+        while mask_val > 0 {
+            mask_val <<= 1i32;
+            mask_len = mask_len.wrapping_add(1);
+        }
+        unsafe {
+            audit_log_format(
+                audit_buf,
+                c" %s_prefixlen=%d".as_ptr() as *const u8,
+                dir,
+                mask_len,
+            )
+        };
+    }
 }
 
 /// netlbl_af6list_audit_addr - Audit an IPv6 address
@@ -7765,29 +7997,54 @@ unsafe { audit_log_format(audit_buf, c" %s_prefixlen=%d".as_ptr() as *const u8, 
 /// Description:
 /// Write the IPv6 address and address mask, if necessary, to @audit_buf.
 #[unsafe(no_mangle)]
-extern "C" fn netlbl_af6list_audit_addr(audit_buf: *mut audit_buffer, src: i32, dev: *const u8, addr: *const in6_addr, mask: *const in6_addr) {
-let dir: *mut u8 = if src != 0 { c"src".as_ptr() as *mut u8 } else { c"dst".as_ptr() as *mut u8 };
-if !dev.is_null() {
-unsafe { audit_log_format(audit_buf, c" netif=%s".as_ptr() as *const u8, dev) };
-}
-unsafe { audit_log_format(audit_buf, c" %s=%pI6".as_ptr() as *const u8, dir, addr) };
-if ntohl!(unsafe { *((*mask).in6_u.u6_addr32.as_ptr() as *const u32).wrapping_offset(3 as isize) }) != 4294967295 {
-let mut mask_len: u32 = 0;
-let mut mask_val: u32 = 0;
-let mut iter: i32 = 1i32.wrapping_neg();
-loop {
-let __v3: i32 = iter.wrapping_add(1);
-iter = __v3;
-if (unsafe { __slate_intrinsic_e94e9cf815168b51(*((*mask).in6_u.u6_addr32.as_ptr() as *const u32).wrapping_offset(__v3 as isize) as u32) }) != 4294967295 {
-break;
-}
-mask_len = mask_len.wrapping_add(32);
-}
-mask_val = ntohl!(unsafe { *((*mask).in6_u.u6_addr32.as_ptr() as *const u32).wrapping_offset(iter as isize) });
-while mask_val > 0 {
-mask_val <<= 1i32;
-mask_len = mask_len.wrapping_add(1);
-}
-unsafe { audit_log_format(audit_buf, c" %s_prefixlen=%d".as_ptr() as *const u8, dir, mask_len) };
-}
+extern "C" fn netlbl_af6list_audit_addr(
+    audit_buf: *mut audit_buffer,
+    src: i32,
+    dev: *const u8,
+    addr: *const in6_addr,
+    mask: *const in6_addr,
+) {
+    let dir: *mut u8 = if src != 0 {
+        c"src".as_ptr() as *mut u8
+    } else {
+        c"dst".as_ptr() as *mut u8
+    };
+    if !::slate_support::opaque_is_null(dev) {
+        unsafe { audit_log_format(audit_buf, c" netif=%s".as_ptr() as *const u8, dev) };
+    }
+    unsafe { audit_log_format(audit_buf, c" %s=%pI6".as_ptr() as *const u8, dir, addr) };
+    if (unsafe { ntohl!(*(*mask).in6_u.u6_addr32.as_ptr().wrapping_offset(3 as isize)) })
+        != 0xffffffff {
+        let mut mask_len: u32 = 0;
+        let mut mask_val: u32 = 0;
+        let mut iter: i32 = -1;
+        loop {
+            let __v0: i32 = iter.wrapping_add(1);
+            iter = __v0;
+            if (unsafe {
+                __slate_intrinsic_e94e9cf815168b51(
+                    *(*mask).in6_u.u6_addr32.as_ptr().wrapping_offset(__v0 as isize)
+                        as u32,
+                ) as u32
+            }) != 0xffffffff {
+                break;
+            }
+            mask_len = mask_len.wrapping_add(32);
+        }
+        mask_val = unsafe {
+            ntohl!(*(*mask).in6_u.u6_addr32.as_ptr().wrapping_offset(iter as isize))
+        };
+        while mask_val > 0 {
+            mask_val <<= 1i32;
+            mask_len = mask_len.wrapping_add(1);
+        }
+        unsafe {
+            audit_log_format(
+                audit_buf,
+                c" %s_prefixlen=%d".as_ptr() as *const u8,
+                dir,
+                mask_len,
+            )
+        };
+    }
 }

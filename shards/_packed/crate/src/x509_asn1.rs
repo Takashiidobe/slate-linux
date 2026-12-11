@@ -270,19 +270,97 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 unsafe extern "C" {
-    fn x509_extract_key_data(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_extract_name_segment(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_OID(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_issuer(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_not_after(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_not_before(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_params(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_serial(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_sig_algo(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_signature(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_subject(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_note_tbs_certificate(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
-    fn x509_process_extension(arg0: *mut (), arg1: u64, arg2: u8, arg3: *const (), arg4: u64) -> i32;
+    fn x509_extract_key_data(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_extract_name_segment(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_OID(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_issuer(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_not_after(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_not_before(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_params(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_serial(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_sig_algo(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_signature(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_subject(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_note_tbs_certificate(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
+    fn x509_process_extension(
+        arg0: *mut (),
+        arg1: u64,
+        arg2: u8,
+        arg3: *const (),
+        arg4: u64,
+    ) -> i32;
 }
 
 #[repr(C)]
@@ -293,20 +371,143 @@ struct asn1_decoder {
     actions: *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
 }
 
+const ASN1_UNIV: u32 = 0;
+
+const ASN1_CONT: u32 = 2;
+
+const ASN1_PRIM: u32 = 0;
+
+const ASN1_CONS: u32 = 1;
+
+const ASN1_BOOL: u32 = 1;
+
+const ASN1_INT: u32 = 2;
+
+const ASN1_BTS: u32 = 3;
+
+const ASN1_OTS: u32 = 4;
+
+const ASN1_OID: u32 = 6;
+
+const ASN1_SEQ: u32 = 16;
+
+const ASN1_SET: u32 = 17;
+
+const ASN1_UNITIM: u32 = 23;
+
+const ASN1_GENTIM: u32 = 24;
+
+const ASN1_OP_MATCH: u32 = 0;
+
+const ASN1_OP_MATCH_OR_SKIP: u32 = 1;
+
+const ASN1_OP_MATCH_ACT: u32 = 2;
+
+const ASN1_OP_MATCH_JUMP: u32 = 4;
+
+const ASN1_OP_MATCH_JUMP_OR_SKIP: u32 = 5;
+
+const ASN1_OP_MATCH_ANY_ACT: u32 = 10;
+
+const ASN1_OP_MATCH_ANY_ACT_OR_SKIP: u32 = 11;
+
+const ASN1_OP_COND_MATCH_OR_SKIP: u32 = 17;
+
+const ASN1_OP_COND_FAIL: u32 = 28;
+
+const ASN1_OP_COMPLETE: u32 = 29;
+
+const ASN1_OP_ACT: u32 = 30;
+
+const ASN1_OP_END_SEQ: u32 = 32;
+
+const ASN1_OP_END_SEQ_OF: u32 = 34;
+
+const ASN1_OP_END_SET_OF: u32 = 35;
+
+const ASN1_OP_RETURN: u32 = 40;
+
+const ACT_x509_extract_key_data: u32 = 0;
+
+const ACT_x509_extract_name_segment: u32 = 1;
+
+const ACT_x509_note_OID: u32 = 2;
+
+const ACT_x509_note_issuer: u32 = 3;
+
+const ACT_x509_note_not_after: u32 = 4;
+
+const ACT_x509_note_not_before: u32 = 5;
+
+const ACT_x509_note_params: u32 = 6;
+
+const ACT_x509_note_serial: u32 = 7;
+
+const ACT_x509_note_sig_algo: u32 = 8;
+
+const ACT_x509_note_signature: u32 = 9;
+
+const ACT_x509_note_subject: u32 = 10;
+
+const ACT_x509_note_tbs_certificate: u32 = 11;
+
+const ACT_x509_process_extension: u32 = 12;
 
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[repr(transparent)]
 struct __SlateConst<T>(T);
 
-unsafe impl<T> Sync for __SlateConst<T> {
-}
+unsafe impl<T> Sync for __SlateConst<T> {}
 
-static x509_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>; 13]> = __SlateAlign16([unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_extract_key_data as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_extract_name_segment as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_OID as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_issuer as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_not_after as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_not_before as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_params as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_serial as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_sig_algo as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_signature as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_subject as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_note_tbs_certificate as *const ()) }, unsafe { core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(x509_process_extension as *const ()) }]);
+static x509_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>; 13]> = __SlateAlign16(
+    unsafe {
+        [
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_extract_key_data as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_extract_name_segment as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_OID as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_issuer as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_not_after as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_not_before as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_params as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_serial as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_sig_algo as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_signature as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_subject as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_note_tbs_certificate as *const (),
+            ),
+            core::mem::transmute::<*const (), Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>>(
+                x509_process_extension as *const (),
+            ),
+        ]
+    },
+);
 
 /// Certificate
 /// TBSCertificate
@@ -349,7 +550,156 @@ static x509_action_table: __SlateAlign16<[Option<unsafe extern "C" fn(*mut (), u
 /// extnid
 /// critical
 /// extnValue
-static x509_machine: __SlateAlign16<[u8; 113]> = __SlateAlign16([0u8, 48u8, 0u8, 48u8, 5u8, 160u8, 70u8, 0u8, 2u8, 30u8, 7u8, 4u8, 48u8, 74u8, 30u8, 8u8, 4u8, 48u8, 81u8, 30u8, 3u8, 0u8, 48u8, 1u8, 23u8, 17u8, 24u8, 28u8, 30u8, 5u8, 1u8, 23u8, 17u8, 24u8, 28u8, 30u8, 4u8, 32u8, 4u8, 48u8, 81u8, 30u8, 10u8, 0u8, 48u8, 4u8, 48u8, 74u8, 2u8, 3u8, 0u8, 32u8, 1u8, 129u8, 1u8, 130u8, 5u8, 163u8, 96u8, 32u8, 30u8, 11u8, 4u8, 48u8, 74u8, 2u8, 3u8, 9u8, 32u8, 29u8, 0u8, 2u8, 32u8, 40u8, 2u8, 6u8, 2u8, 11u8, 6u8, 32u8, 40u8, 0u8, 49u8, 0u8, 48u8, 2u8, 6u8, 2u8, 10u8, 1u8, 32u8, 35u8, 83u8, 34u8, 81u8, 40u8, 0u8, 48u8, 0u8, 48u8, 2u8, 6u8, 2u8, 1u8, 1u8, 2u8, 4u8, 12u8, 32u8, 34u8, 98u8, 32u8, 40u8]);
+static x509_machine: __SlateAlign16<[u8; 113]> = __SlateAlign16(
+    [
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 0i32) as u8,
+        70u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ASN1_OP_ACT as u8,
+        ACT_x509_note_serial as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        74u8,
+        ASN1_OP_ACT as u8,
+        ACT_x509_note_sig_algo as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        81u8,
+        ASN1_OP_ACT as u8,
+        ACT_x509_note_issuer as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_OR_SKIP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_UNITIM as i32))
+            as u8,
+        ASN1_OP_COND_MATCH_OR_SKIP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_GENTIM as i32))
+            as u8,
+        ASN1_OP_COND_FAIL as u8,
+        ASN1_OP_ACT as u8,
+        ACT_x509_note_not_before as u8,
+        ASN1_OP_MATCH_OR_SKIP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_UNITIM as i32))
+            as u8,
+        ASN1_OP_COND_MATCH_OR_SKIP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_GENTIM as i32))
+            as u8,
+        ASN1_OP_COND_FAIL as u8,
+        ASN1_OP_ACT as u8,
+        ACT_x509_note_not_after as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        81u8,
+        ASN1_OP_ACT as u8,
+        ACT_x509_note_subject as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        74u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_BTS as i32))
+            as u8,
+        ACT_x509_extract_key_data as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_MATCH_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | 1i32) as u8,
+        ASN1_OP_MATCH_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | 2i32) as u8,
+        ASN1_OP_MATCH_JUMP_OR_SKIP as u8,
+        ((ASN1_CONT as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | 3i32) as u8,
+        96u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_ACT as u8,
+        ACT_x509_note_tbs_certificate as u8,
+        ASN1_OP_MATCH_JUMP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        74u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_BTS as i32))
+            as u8,
+        ACT_x509_note_signature as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_COMPLETE as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_INT as i32))
+            as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ACT_x509_note_OID as u8,
+        ASN1_OP_MATCH_ANY_ACT_OR_SKIP as u8,
+        ACT_x509_note_params as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SET as i32))
+            as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ACT_x509_note_OID as u8,
+        ASN1_OP_MATCH_ANY_ACT as u8,
+        ACT_x509_extract_name_segment as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_END_SET_OF as u8,
+        83u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        81u8,
+        ASN1_OP_RETURN as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_CONS as i32) << 5i32 | (ASN1_SEQ as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OID as i32))
+            as u8,
+        ACT_x509_note_OID as u8,
+        ASN1_OP_MATCH_OR_SKIP as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_BOOL as i32))
+            as u8,
+        ASN1_OP_MATCH_ACT as u8,
+        ((ASN1_UNIV as i32) << 6i32 | (ASN1_PRIM as i32) << 5i32 | (ASN1_OTS as i32))
+            as u8,
+        ACT_x509_process_extension as u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_END_SEQ_OF as u8,
+        98u8,
+        ASN1_OP_END_SEQ as u8,
+        ASN1_OP_RETURN as u8,
+    ],
+);
 
 #[unsafe(no_mangle)]
-static x509_decoder: __SlateConst<asn1_decoder> = __SlateConst(asn1_decoder { machine: unsafe { core::ptr::addr_of!(x509_machine.0) as *const u8 }, machlen: core::mem::size_of::<[u8; 113]>() as u64, actions: unsafe { core::ptr::addr_of!(x509_action_table.0) as *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32> } });
+static x509_decoder: __SlateConst<asn1_decoder> = __SlateConst(
+    asn1_decoder {
+        machine: core::ptr::addr_of!(x509_machine.0) as *const u8,
+        machlen: core::mem::size_of::<[u8; 113]>() as u64,
+        actions: core::ptr::addr_of!(x509_action_table.0)
+            as *const Option<unsafe extern "C" fn(*mut (), u64, u8, *const (), u64) -> i32>,
+    },
+);

@@ -1430,28 +1430,6 @@
 // @x: value to byteswap
 //
 // __swahb32(0x12345678) is 0x34127856
-// printk - print a kernel message
-// @fmt: format string
-//
-// This is printk(). It can be called from any context. We want it to work.
-//
-// If printk indexing is enabled, _printk() is called from printk_index_wrap.
-// Otherwise, printk is simply #defined to _printk.
-//
-// We try to grab the console_lock. If we succeed, it's easy - we log the
-// output and call the console drivers.  If we fail to get the semaphore, we
-// place the output into the log buffer and return. The current holder of
-// the console_sem will notice the new output in console_unlock(); and will
-// send it to the consoles before releasing the lock.
-//
-// One effect of this deferred printing is that code which calls printk() and
-// then changes console_loglevel may break. This is because console_loglevel
-// is inspected when the actual printing occurs.
-//
-// See also:
-// printf(3)
-//
-// See the vsnprintf() documentation for format string extensions over C99.
 // pr_warn - Print a warning-level message
 // @fmt: format string
 // @...: arguments for the format string
@@ -6674,15 +6652,57 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
 macro_rules! MAJOR {
-($dev:expr) => {
-($dev) >> 20i32
-};
+    ($dev:expr) => {
+        (($dev) >> 20i32) as u32
+    };
 }
 
 macro_rules! MINOR {
-($dev:expr) => {
-($dev) & 1048575u32
-};
+    ($dev:expr) => {
+        (($dev) & (1u32 << 20i32).wrapping_sub(1)) as u32
+    };
+}
+
+const S_IFBLK: i32 = 0o060000i32;
+
+macro_rules! __printk_index_emit {
+    () => {};
+}
+
+/// printk - print a kernel message
+/// @fmt: format string
+///
+/// This is printk(). It can be called from any context. We want it to work.
+///
+/// If printk indexing is enabled, _printk() is called from printk_index_wrap.
+/// Otherwise, printk is simply #defined to _printk.
+///
+/// We try to grab the console_lock. If we succeed, it's easy - we log the
+/// output and call the console drivers.  If we fail to get the semaphore, we
+/// place the output into the log buffer and return. The current holder of
+/// the console_sem will notice the new output in console_unlock(); and will
+/// send it to the consoles before releasing the lock.
+///
+/// One effect of this deferred printing is that code which calls printk() and
+/// then changes console_loglevel may break. This is because console_loglevel
+/// is inspected when the actual printing occurs.
+///
+/// See also:
+/// printf(3)
+///
+/// See the vsnprintf() documentation for format string extensions over C99.
+macro_rules! printk {
+    ($fmt:expr) => {
+        printk_index_wrap__2!($fmt);
+    };
+}
+
+macro_rules! printk_index_wrap__2 {
+    ($_fmt:expr) => {
+        let mut __v: i32;
+        __printk_index_emit!();
+        __v = unsafe { _printk(($_fmt) as *const u8) };
+    };
 }
 
 unsafe extern "C" {
@@ -6704,7 +6724,6 @@ struct obs_kernel_param {
     early: i32,
 }
 
-
 // Only for really core code.  See moduleparam.h for the normal way.
 //
 // Force the alignment so the compiler doesn't space elements of the
@@ -6716,11 +6735,13 @@ struct obs_kernel_param {
 // I.e., @fn returns 0 for no error or non-zero for error
 // (possibly @fn returns a -errno value, but it does not matter).
 // Emits warning if @fn returns non-zero.
+const Root_RAM0: u32 = 1048576;
+
 #[inline(always)]
 fn new_encode_dev(dev: u32) -> u32 {
-let major: u32 = MAJOR!(dev);
-let minor: u32 = MINOR!(dev);
-minor & 255 | major << 8i32 | (minor & 4294967040u32) << 12i32
+    let major: u32 = MAJOR!(dev);
+    let minor: u32 = MINOR!(dev);
+    minor & 0xff | major << 8i32 | (minor & (!0xffi32 as u32)) << 12i32
 }
 
 #[unsafe(no_mangle)]
@@ -6742,12 +6763,14 @@ static mut phys_initrd_size: u64 = unsafe { core::mem::zeroed() };
 
 #[unsafe(link_section = ".init.text")]
 fn create_dev(name: *mut u8, dev: u32) -> i32 {
-unsafe { init_unlink(name as *const u8) };
-unsafe { init_mknod(name as *const u8, 24960u16, new_encode_dev(dev)) }
+    unsafe { init_unlink(name as *const u8) };
+    unsafe {
+        init_mknod(name as *const u8, (S_IFBLK | 0o600) as u16, new_encode_dev(dev))
+    }
 }
 
 fn rd_load_image() -> i32 {
-0
+    0
 }
 
 #[unsafe(link_section = ".init.data")]
@@ -6755,90 +6778,93 @@ static mut mount_initrd: i32 = 1;
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn no_initrd(str: *mut u8) -> i32 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014noinitrd option is deprecated and will be removed soon\n".as_ptr() as *const u8) };
-unsafe {
-mount_initrd = 0;
-}
-1
+    printk!(
+        c"\x014noinitrd option is deprecated and will be removed soon\n".as_ptr()
+            as *mut u8
+    );
+    unsafe {
+        mount_initrd = 0;
+    }
+    1
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_no_initrd: [u8; 9] = [110, 111, 105, 110, 105, 116, 114, 100, 0];
+static __setup_str_no_initrd: [u8; 9] = *b"noinitrd\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_no_initrd: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_no_initrd) as *const u8 };
-__t0.setup_func = Some(no_initrd);
-__t0.early = 0i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_no_initrd) as *const u8;
+    __t0.setup_func = Some(no_initrd);
+    __t0.early = 0i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_initrdmem(p: *mut u8) -> i32 {
-let mut start: u64 = 0;
-let mut size: u64 = 0;
-let mut endp: *mut u8 = unsafe { core::mem::zeroed() };
-start = unsafe { memparse(p as *const u8, core::ptr::addr_of_mut!(endp)) };
-if ((unsafe { *endp }) as i32) == 44 {
-size = unsafe { memparse(endp.wrapping_offset(1 as isize) as *const u8, core::ptr::null_mut::<*mut u8>()) };
-unsafe {
-phys_initrd_start = start;
-}
-unsafe {
-phys_initrd_size = size;
-}
-}
-0
+    let mut start: u64 = 0;
+    let mut size: u64 = 0;
+    let mut endp: *mut u8 = core::ptr::null_mut();
+    start = unsafe { memparse(p as *const u8, core::ptr::addr_of_mut!(endp)) };
+    if (unsafe { *endp as i32 }) == (b',' as i32) {
+        size = unsafe {
+            memparse(
+                endp.wrapping_offset(1 as isize) as *const u8,
+                core::ptr::null_mut::<*mut u8>(),
+            )
+        };
+        unsafe {
+            phys_initrd_start = start;
+            phys_initrd_size = size;
+        }
+    }
+    0
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_early_initrdmem: [u8; 10] = [105, 110, 105, 116, 114, 100, 109, 101, 109, 0];
+static __setup_str_early_initrdmem: [u8; 10] = *b"initrdmem\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_early_initrdmem: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_early_initrdmem) as *const u8 };
-__t0.setup_func = Some(early_initrdmem);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_early_initrdmem) as *const u8;
+    __t0.setup_func = Some(early_initrdmem);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(link_section = ".init.text")]
 extern "C" fn early_initrd(p: *mut u8) -> i32 {
-early_initrdmem(p)
+    early_initrdmem(p)
 }
 
 #[unsafe(link_section = ".init.rodata")]
-static __setup_str_early_initrd: [u8; 7] = [105, 110, 105, 116, 114, 100, 0];
+static __setup_str_early_initrd: [u8; 7] = *b"initrd\0";
 
 #[used(compiler)]
 #[unsafe(link_section = ".init.setup")]
 static mut __setup_early_initrd: obs_kernel_param = {
-let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
-__t0.str = unsafe { core::ptr::addr_of!(__setup_str_early_initrd) as *const u8 };
-__t0.setup_func = Some(early_initrd);
-__t0.early = 1i32;
-__t0
+    let mut __t0: obs_kernel_param = unsafe { core::mem::zeroed() };
+    __t0.str = core::ptr::addr_of!(__setup_str_early_initrd) as *const u8;
+    __t0.setup_func = Some(early_initrd);
+    __t0.early = 1i32;
+    __t0
 };
 
 #[unsafe(no_mangle)]
 #[unsafe(link_section = ".init.text")]
 extern "C" fn initrd_load() {
-if (unsafe { mount_initrd }) != 0 {
-create_dev(c"/dev/ram".as_ptr() as *mut u8, 1048576u32);
-// Load the initrd data into /dev/ram0.
-if rd_load_image() != 0 {
-let mut __v0: i32;
-while false {
-}
-__v0 = unsafe { _printk(c"\x014using deprecated initrd support, will be removed in January 2027; use initramfs instead or (as a last resort) /sys/firmware/initrd; see section \"Workaround\" in https://lore.kernel.org/lkml/20251010094047.3111495-1-safinaskar@gmail.com\n".as_ptr() as *const u8) };
-}
-}
-unsafe { init_unlink(c"/initrd.image".as_ptr() as *const u8) };
+    if (unsafe { mount_initrd }) != 0 {
+        create_dev(c"/dev/ram".as_ptr() as *mut u8, Root_RAM0);
+        // Load the initrd data into /dev/ram0.
+        if rd_load_image() != 0 {
+            printk!(
+                c"\x014using deprecated initrd support, will be removed in January 2027; use initramfs instead or (as a last resort) /sys/firmware/initrd; see section \"Workaround\" in https://lore.kernel.org/lkml/20251010094047.3111495-1-safinaskar@gmail.com\n"
+                    .as_ptr() as *mut u8
+            );
+        }
+    }
+    unsafe { init_unlink(c"/initrd.image".as_ptr() as *const u8) };
 }

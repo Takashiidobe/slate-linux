@@ -1855,7 +1855,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 // Parent op
 // To differentiate various internal objs
 // Type of Op
@@ -1880,1323 +1879,1737 @@ struct acpi_opcode_info {
 #[repr(C, align(16))]
 struct __SlateAlign16<T>(T);
 
-unsafe impl<T> Sync for __SlateAlign16<T> {
-}
+unsafe impl<T> Sync for __SlateAlign16<T> {}
 
 #[unsafe(no_mangle)]
-static acpi_gbl_aml_op_info: __SlateAlign16<[acpi_opcode_info; 131]> = __SlateAlign16([{
-let mut __t0: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t0.name = b"Zero\0".as_ptr() as *mut u8;
-__t0.parse_args = 0u32;
-__t0.runtime_args = 0u32;
-__t0.flags = 8192u16;
-__t0.object_type = 1u8;
-__t0.class = 2u8;
-__t0.r#type = 13u8;
-__t0
-}, {
-let mut __t1: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t1.name = b"One\0".as_ptr() as *mut u8;
-__t1.parse_args = 0u32;
-__t1.runtime_args = 0u32;
-__t1.flags = 8192u16;
-__t1.object_type = 1u8;
-__t1.class = 2u8;
-__t1.r#type = 13u8;
-__t1
-}, {
-let mut __t2: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t2.name = b"Alias\0".as_ptr() as *mut u8;
-__t2.parse_args = 265u32;
-__t2.runtime_args = 4294967295u32;
-__t2.flags = 5056u16;
-__t2.object_type = 21u8;
-__t2.class = 3u8;
-__t2.r#type = 23u8;
-__t2
-}, {
-let mut __t3: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t3.name = b"Name\0".as_ptr() as *mut u8;
-__t3.parse_args = 136u32;
-__t3.runtime_args = 4294967295u32;
-__t3.flags = 5056u16;
-__t3.object_type = 0u8;
-__t3.class = 3u8;
-__t3.r#type = 24u8;
-__t3
-}, {
-let mut __t4: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t4.name = b"ByteConst\0".as_ptr() as *mut u8;
-__t4.parse_args = 1u32;
-__t4.runtime_args = 4294967295u32;
-__t4.flags = 8192u16;
-__t4.object_type = 1u8;
-__t4.class = 2u8;
-__t4.r#type = 12u8;
-__t4
-}, {
-let mut __t5: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t5.name = b"WordConst\0".as_ptr() as *mut u8;
-__t5.parse_args = 16u32;
-__t5.runtime_args = 4294967295u32;
-__t5.flags = 8192u16;
-__t5.object_type = 1u8;
-__t5.class = 2u8;
-__t5.r#type = 12u8;
-__t5
-}, {
-let mut __t6: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t6.name = b"DwordConst\0".as_ptr() as *mut u8;
-__t6.parse_args = 6u32;
-__t6.runtime_args = 4294967295u32;
-__t6.flags = 8192u16;
-__t6.object_type = 1u8;
-__t6.class = 2u8;
-__t6.r#type = 12u8;
-__t6
-}, {
-let mut __t7: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t7.name = b"String\0".as_ptr() as *mut u8;
-__t7.parse_args = 3u32;
-__t7.runtime_args = 4294967295u32;
-__t7.flags = 8192u16;
-__t7.object_type = 2u8;
-__t7.class = 2u8;
-__t7.r#type = 12u8;
-__t7
-}, {
-let mut __t8: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t8.name = b"Scope\0".as_ptr() as *mut u8;
-__t8.parse_args = 15627u32;
-__t8.runtime_args = 4294967295u32;
-__t8.flags = 5056u16;
-__t8.object_type = 27u8;
-__t8.class = 3u8;
-__t8.r#type = 21u8;
-__t8
-}, {
-let mut __t9: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t9.name = b"Buffer\0".as_ptr() as *mut u8;
-__t9.parse_args = 2507u32;
-__t9.runtime_args = 6u32;
-__t9.flags = 12320u16;
-__t9.object_type = 3u8;
-__t9.class = 1u8;
-__t9.r#type = 19u8;
-__t9
-}, {
-let mut __t10: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t10.name = b"Package\0".as_ptr() as *mut u8;
-__t10.parse_args = 5163u32;
-__t10.runtime_args = 6u32;
-__t10.flags = 12320u16;
-__t10.object_type = 4u8;
-__t10.class = 1u8;
-__t10.r#type = 19u8;
-__t10
-}, {
-let mut __t11: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t11.name = b"Method\0".as_ptr() as *mut u8;
-__t11.parse_args = 492811u32;
-__t11.runtime_args = 4294967295u32;
-__t11.flags = 5088u16;
-__t11.object_type = 8u8;
-__t11.class = 3u8;
-__t11.r#type = 24u8;
-__t11
-}, {
-let mut __t12: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t12.name = b"Local0\0".as_ptr() as *mut u8;
-__t12.parse_args = 0u32;
-__t12.runtime_args = 0u32;
-__t12.flags = 0u16;
-__t12.object_type = 20u8;
-__t12.class = 2u8;
-__t12.r#type = 15u8;
-__t12
-}, {
-let mut __t13: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t13.name = b"Local1\0".as_ptr() as *mut u8;
-__t13.parse_args = 0u32;
-__t13.runtime_args = 0u32;
-__t13.flags = 0u16;
-__t13.object_type = 20u8;
-__t13.class = 2u8;
-__t13.r#type = 15u8;
-__t13
-}, {
-let mut __t14: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t14.name = b"Local2\0".as_ptr() as *mut u8;
-__t14.parse_args = 0u32;
-__t14.runtime_args = 0u32;
-__t14.flags = 0u16;
-__t14.object_type = 20u8;
-__t14.class = 2u8;
-__t14.r#type = 15u8;
-__t14
-}, {
-let mut __t15: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t15.name = b"Local3\0".as_ptr() as *mut u8;
-__t15.parse_args = 0u32;
-__t15.runtime_args = 0u32;
-__t15.flags = 0u16;
-__t15.object_type = 20u8;
-__t15.class = 2u8;
-__t15.r#type = 15u8;
-__t15
-}, {
-let mut __t16: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t16.name = b"Local4\0".as_ptr() as *mut u8;
-__t16.parse_args = 0u32;
-__t16.runtime_args = 0u32;
-__t16.flags = 0u16;
-__t16.object_type = 20u8;
-__t16.class = 2u8;
-__t16.r#type = 15u8;
-__t16
-}, {
-let mut __t17: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t17.name = b"Local5\0".as_ptr() as *mut u8;
-__t17.parse_args = 0u32;
-__t17.runtime_args = 0u32;
-__t17.flags = 0u16;
-__t17.object_type = 20u8;
-__t17.class = 2u8;
-__t17.r#type = 15u8;
-__t17
-}, {
-let mut __t18: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t18.name = b"Local6\0".as_ptr() as *mut u8;
-__t18.parse_args = 0u32;
-__t18.runtime_args = 0u32;
-__t18.flags = 0u16;
-__t18.object_type = 20u8;
-__t18.class = 2u8;
-__t18.r#type = 15u8;
-__t18
-}, {
-let mut __t19: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t19.name = b"Local7\0".as_ptr() as *mut u8;
-__t19.parse_args = 0u32;
-__t19.runtime_args = 0u32;
-__t19.flags = 0u16;
-__t19.object_type = 20u8;
-__t19.class = 2u8;
-__t19.r#type = 15u8;
-__t19
-}, {
-let mut __t20: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t20.name = b"Arg0\0".as_ptr() as *mut u8;
-__t20.parse_args = 0u32;
-__t20.runtime_args = 0u32;
-__t20.flags = 0u16;
-__t20.object_type = 20u8;
-__t20.class = 2u8;
-__t20.r#type = 14u8;
-__t20
-}, {
-let mut __t21: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t21.name = b"Arg1\0".as_ptr() as *mut u8;
-__t21.parse_args = 0u32;
-__t21.runtime_args = 0u32;
-__t21.flags = 0u16;
-__t21.object_type = 20u8;
-__t21.class = 2u8;
-__t21.r#type = 14u8;
-__t21
-}, {
-let mut __t22: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t22.name = b"Arg2\0".as_ptr() as *mut u8;
-__t22.parse_args = 0u32;
-__t22.runtime_args = 0u32;
-__t22.flags = 0u16;
-__t22.object_type = 20u8;
-__t22.class = 2u8;
-__t22.r#type = 14u8;
-__t22
-}, {
-let mut __t23: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t23.name = b"Arg3\0".as_ptr() as *mut u8;
-__t23.parse_args = 0u32;
-__t23.runtime_args = 0u32;
-__t23.flags = 0u16;
-__t23.object_type = 20u8;
-__t23.class = 2u8;
-__t23.r#type = 14u8;
-__t23
-}, {
-let mut __t24: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t24.name = b"Arg4\0".as_ptr() as *mut u8;
-__t24.parse_args = 0u32;
-__t24.runtime_args = 0u32;
-__t24.flags = 0u16;
-__t24.object_type = 20u8;
-__t24.class = 2u8;
-__t24.r#type = 14u8;
-__t24
-}, {
-let mut __t25: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t25.name = b"Arg5\0".as_ptr() as *mut u8;
-__t25.parse_args = 0u32;
-__t25.runtime_args = 0u32;
-__t25.flags = 0u16;
-__t25.object_type = 20u8;
-__t25.class = 2u8;
-__t25.r#type = 14u8;
-__t25
-}, {
-let mut __t26: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t26.name = b"Arg6\0".as_ptr() as *mut u8;
-__t26.parse_args = 0u32;
-__t26.runtime_args = 0u32;
-__t26.flags = 0u16;
-__t26.object_type = 20u8;
-__t26.class = 2u8;
-__t26.r#type = 14u8;
-__t26
-}, {
-let mut __t27: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t27.name = b"Store\0".as_ptr() as *mut u8;
-__t27.parse_args = 398u32;
-__t27.runtime_args = 754u32;
-__t27.flags = 7168u16;
-__t27.object_type = 0u8;
-__t27.class = 0u8;
-__t27.r#type = 4u8;
-__t27
-}, {
-let mut __t28: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t28.name = b"RefOf\0".as_ptr() as *mut u8;
-__t28.parse_args = 18u32;
-__t28.runtime_args = 12u32;
-__t28.flags = 5120u16;
-__t28.object_type = 0u8;
-__t28.class = 0u8;
-__t28.r#type = 2u8;
-__t28
-}, {
-let mut __t29: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t29.name = b"Add\0".as_ptr() as *mut u8;
-__t29.parse_args = 13774u32;
-__t29.runtime_args = 6351u32;
-__t29.flags = 15364u16;
-__t29.object_type = 0u8;
-__t29.class = 0u8;
-__t29.r#type = 7u8;
-__t29
-}, {
-let mut __t30: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t30.name = b"Concatenate\0".as_ptr() as *mut u8;
-__t30.parse_args = 13774u32;
-__t30.runtime_args = 1071u32;
-__t30.flags = 15360u16;
-__t30.object_type = 0u8;
-__t30.class = 0u8;
-__t30.r#type = 7u8;
-__t30
-}, {
-let mut __t31: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t31.name = b"Subtract\0".as_ptr() as *mut u8;
-__t31.parse_args = 13774u32;
-__t31.runtime_args = 6351u32;
-__t31.flags = 15364u16;
-__t31.object_type = 0u8;
-__t31.class = 0u8;
-__t31.r#type = 7u8;
-__t31
-}, {
-let mut __t32: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t32.name = b"Increment\0".as_ptr() as *mut u8;
-__t32.parse_args = 12u32;
-__t32.runtime_args = 15u32;
-__t32.flags = 13312u16;
-__t32.object_type = 0u8;
-__t32.class = 0u8;
-__t32.r#type = 2u8;
-__t32
-}, {
-let mut __t33: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t33.name = b"Decrement\0".as_ptr() as *mut u8;
-__t33.parse_args = 12u32;
-__t33.runtime_args = 15u32;
-__t33.flags = 13312u16;
-__t33.object_type = 0u8;
-__t33.class = 0u8;
-__t33.r#type = 2u8;
-__t33
-}, {
-let mut __t34: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t34.name = b"Multiply\0".as_ptr() as *mut u8;
-__t34.parse_args = 13774u32;
-__t34.runtime_args = 6351u32;
-__t34.flags = 15364u16;
-__t34.object_type = 0u8;
-__t34.class = 0u8;
-__t34.r#type = 7u8;
-__t34
-}, {
-let mut __t35: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t35.name = b"Divide\0".as_ptr() as *mut u8;
-__t35.parse_args = 439758u32;
-__t35.runtime_args = 203247u32;
-__t35.flags = 15360u16;
-__t35.object_type = 0u8;
-__t35.class = 0u8;
-__t35.r#type = 8u8;
-__t35
-}, {
-let mut __t36: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t36.name = b"ShiftLeft\0".as_ptr() as *mut u8;
-__t36.parse_args = 13774u32;
-__t36.runtime_args = 6351u32;
-__t36.flags = 15364u16;
-__t36.object_type = 0u8;
-__t36.class = 0u8;
-__t36.r#type = 7u8;
-__t36
-}, {
-let mut __t37: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t37.name = b"ShiftRight\0".as_ptr() as *mut u8;
-__t37.parse_args = 13774u32;
-__t37.runtime_args = 6351u32;
-__t37.flags = 15364u16;
-__t37.object_type = 0u8;
-__t37.class = 0u8;
-__t37.r#type = 7u8;
-__t37
-}, {
-let mut __t38: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t38.name = b"And\0".as_ptr() as *mut u8;
-__t38.parse_args = 13774u32;
-__t38.runtime_args = 6351u32;
-__t38.flags = 15364u16;
-__t38.object_type = 0u8;
-__t38.class = 0u8;
-__t38.r#type = 7u8;
-__t38
-}, {
-let mut __t39: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t39.name = b"NAnd\0".as_ptr() as *mut u8;
-__t39.parse_args = 13774u32;
-__t39.runtime_args = 6351u32;
-__t39.flags = 15364u16;
-__t39.object_type = 0u8;
-__t39.class = 0u8;
-__t39.r#type = 7u8;
-__t39
-}, {
-let mut __t40: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t40.name = b"Or\0".as_ptr() as *mut u8;
-__t40.parse_args = 13774u32;
-__t40.runtime_args = 6351u32;
-__t40.flags = 15364u16;
-__t40.object_type = 0u8;
-__t40.class = 0u8;
-__t40.r#type = 7u8;
-__t40
-}, {
-let mut __t41: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t41.name = b"NOr\0".as_ptr() as *mut u8;
-__t41.parse_args = 13774u32;
-__t41.runtime_args = 6351u32;
-__t41.flags = 15364u16;
-__t41.object_type = 0u8;
-__t41.class = 0u8;
-__t41.r#type = 7u8;
-__t41
-}, {
-let mut __t42: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t42.name = b"XOr\0".as_ptr() as *mut u8;
-__t42.parse_args = 13774u32;
-__t42.runtime_args = 6351u32;
-__t42.flags = 15364u16;
-__t42.object_type = 0u8;
-__t42.class = 0u8;
-__t42.r#type = 7u8;
-__t42
-}, {
-let mut __t43: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t43.name = b"Not\0".as_ptr() as *mut u8;
-__t43.parse_args = 430u32;
-__t43.runtime_args = 207u32;
-__t43.flags = 15360u16;
-__t43.object_type = 0u8;
-__t43.class = 0u8;
-__t43.r#type = 4u8;
-__t43
-}, {
-let mut __t44: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t44.name = b"FindSetLeftBit\0".as_ptr() as *mut u8;
-__t44.parse_args = 430u32;
-__t44.runtime_args = 207u32;
-__t44.flags = 15360u16;
-__t44.object_type = 0u8;
-__t44.class = 0u8;
-__t44.r#type = 4u8;
-__t44
-}, {
-let mut __t45: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t45.name = b"FindSetRightBit\0".as_ptr() as *mut u8;
-__t45.parse_args = 430u32;
-__t45.runtime_args = 207u32;
-__t45.flags = 15360u16;
-__t45.object_type = 0u8;
-__t45.class = 0u8;
-__t45.r#type = 4u8;
-__t45
-}, {
-let mut __t46: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t46.name = b"DerefOf\0".as_ptr() as *mut u8;
-__t46.parse_args = 12u32;
-__t46.runtime_args = 21u32;
-__t46.flags = 5120u16;
-__t46.object_type = 0u8;
-__t46.class = 0u8;
-__t46.r#type = 2u8;
-__t46
-}, {
-let mut __t47: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t47.name = b"Notify\0".as_ptr() as *mut u8;
-__t47.parse_args = 460u32;
-__t47.runtime_args = 422u32;
-__t47.flags = 4096u16;
-__t47.object_type = 0u8;
-__t47.class = 0u8;
-__t47.r#type = 5u8;
-__t47
-}, {
-let mut __t48: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t48.name = b"SizeOf\0".as_ptr() as *mut u8;
-__t48.parse_args = 12u32;
-__t48.runtime_args = 19u32;
-__t48.flags = 21504u16;
-__t48.object_type = 0u8;
-__t48.class = 0u8;
-__t48.r#type = 2u8;
-__t48
-}, {
-let mut __t49: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t49.name = b"Index\0".as_ptr() as *mut u8;
-__t49.parse_args = 13774u32;
-__t49.runtime_args = 20687u32;
-__t49.flags = 7168u16;
-__t49.object_type = 0u8;
-__t49.class = 0u8;
-__t49.r#type = 7u8;
-__t49
-}, {
-let mut __t50: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t50.name = b"Match\0".as_ptr() as *mut u8;
-__t50.parse_args = 484489262u32;
-__t50.runtime_args = 73734470u32;
-__t50.flags = 13312u16;
-__t50.object_type = 0u8;
-__t50.class = 0u8;
-__t50.r#type = 11u8;
-__t50
-}, {
-let mut __t51: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t51.name = b"CreateDWordField\0".as_ptr() as *mut u8;
-__t51.parse_args = 8654u32;
-__t51.runtime_args = 8398u32;
-__t51.flags = 4776u16;
-__t51.object_type = 14u8;
-__t51.class = 1u8;
-__t51.r#type = 18u8;
-__t51
-}, {
-let mut __t52: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t52.name = b"CreateWordField\0".as_ptr() as *mut u8;
-__t52.parse_args = 8654u32;
-__t52.runtime_args = 8398u32;
-__t52.flags = 4776u16;
-__t52.object_type = 14u8;
-__t52.class = 1u8;
-__t52.r#type = 18u8;
-__t52
-}, {
-let mut __t53: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t53.name = b"CreateByteField\0".as_ptr() as *mut u8;
-__t53.parse_args = 8654u32;
-__t53.runtime_args = 8398u32;
-__t53.flags = 4776u16;
-__t53.object_type = 14u8;
-__t53.class = 1u8;
-__t53.r#type = 18u8;
-__t53
-}, {
-let mut __t54: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t54.name = b"CreateBitField\0".as_ptr() as *mut u8;
-__t54.parse_args = 8654u32;
-__t54.runtime_args = 8398u32;
-__t54.flags = 4776u16;
-__t54.object_type = 14u8;
-__t54.class = 1u8;
-__t54.r#type = 18u8;
-__t54
-}, {
-let mut __t55: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t55.name = b"ObjectType\0".as_ptr() as *mut u8;
-__t55.parse_args = 18u32;
-__t55.runtime_args = 1u32;
-__t55.flags = 21504u16;
-__t55.object_type = 0u8;
-__t55.class = 0u8;
-__t55.r#type = 2u8;
-__t55
-}, {
-let mut __t56: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t56.name = b"LAnd\0".as_ptr() as *mut u8;
-__t56.parse_args = 462u32;
-__t56.runtime_args = 198u32;
-__t56.flags = 13314u16;
-__t56.object_type = 0u8;
-__t56.class = 0u8;
-__t56.r#type = 6u8;
-__t56
-}, {
-let mut __t57: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t57.name = b"LOr\0".as_ptr() as *mut u8;
-__t57.parse_args = 462u32;
-__t57.runtime_args = 198u32;
-__t57.flags = 13314u16;
-__t57.object_type = 0u8;
-__t57.class = 0u8;
-__t57.r#type = 6u8;
-__t57
-}, {
-let mut __t58: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t58.name = b"LNot\0".as_ptr() as *mut u8;
-__t58.parse_args = 14u32;
-__t58.runtime_args = 6u32;
-__t58.flags = 13312u16;
-__t58.object_type = 0u8;
-__t58.class = 0u8;
-__t58.r#type = 2u8;
-__t58
-}, {
-let mut __t59: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t59.name = b"LEqual\0".as_ptr() as *mut u8;
-__t59.parse_args = 462u32;
-__t59.runtime_args = 330u32;
-__t59.flags = 13313u16;
-__t59.object_type = 0u8;
-__t59.class = 0u8;
-__t59.r#type = 6u8;
-__t59
-}, {
-let mut __t60: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t60.name = b"LGreater\0".as_ptr() as *mut u8;
-__t60.parse_args = 462u32;
-__t60.runtime_args = 330u32;
-__t60.flags = 13313u16;
-__t60.object_type = 0u8;
-__t60.class = 0u8;
-__t60.r#type = 6u8;
-__t60
-}, {
-let mut __t61: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t61.name = b"LLess\0".as_ptr() as *mut u8;
-__t61.parse_args = 462u32;
-__t61.runtime_args = 330u32;
-__t61.flags = 13313u16;
-__t61.object_type = 0u8;
-__t61.class = 0u8;
-__t61.r#type = 6u8;
-__t61
-}, {
-let mut __t62: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t62.name = b"If\0".as_ptr() as *mut u8;
-__t62.parse_args = 15819u32;
-__t62.runtime_args = 4294967295u32;
-__t62.flags = 4096u16;
-__t62.object_type = 0u8;
-__t62.class = 4u8;
-__t62.r#type = 20u8;
-__t62
-}, {
-let mut __t63: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t63.name = b"Else\0".as_ptr() as *mut u8;
-__t63.parse_args = 491u32;
-__t63.runtime_args = 4294967295u32;
-__t63.flags = 4096u16;
-__t63.object_type = 0u8;
-__t63.class = 4u8;
-__t63.r#type = 20u8;
-__t63
-}, {
-let mut __t64: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t64.name = b"While\0".as_ptr() as *mut u8;
-__t64.parse_args = 15819u32;
-__t64.runtime_args = 4294967295u32;
-__t64.flags = 4096u16;
-__t64.object_type = 0u8;
-__t64.class = 4u8;
-__t64.r#type = 20u8;
-__t64
-}, {
-let mut __t65: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t65.name = b"Noop\0".as_ptr() as *mut u8;
-__t65.parse_args = 0u32;
-__t65.runtime_args = 0u32;
-__t65.flags = 0u16;
-__t65.object_type = 0u8;
-__t65.class = 4u8;
-__t65.r#type = 20u8;
-__t65
-}, {
-let mut __t66: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t66.name = b"Return\0".as_ptr() as *mut u8;
-__t66.parse_args = 14u32;
-__t66.runtime_args = 4294967295u32;
-__t66.flags = 4096u16;
-__t66.object_type = 0u8;
-__t66.class = 4u8;
-__t66.r#type = 20u8;
-__t66
-}, {
-let mut __t67: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t67.name = b"Break\0".as_ptr() as *mut u8;
-__t67.parse_args = 0u32;
-__t67.runtime_args = 0u32;
-__t67.flags = 0u16;
-__t67.object_type = 0u8;
-__t67.class = 4u8;
-__t67.r#type = 20u8;
-__t67
-}, {
-let mut __t68: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t68.name = b"BreakPoint\0".as_ptr() as *mut u8;
-__t68.parse_args = 0u32;
-__t68.runtime_args = 0u32;
-__t68.flags = 0u16;
-__t68.object_type = 0u8;
-__t68.class = 4u8;
-__t68.r#type = 20u8;
-__t68
-}, {
-let mut __t69: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t69.name = b"Ones\0".as_ptr() as *mut u8;
-__t69.parse_args = 0u32;
-__t69.runtime_args = 0u32;
-__t69.flags = 8192u16;
-__t69.object_type = 1u8;
-__t69.class = 2u8;
-__t69.r#type = 13u8;
-__t69
-}, {
-let mut __t70: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t70.name = b"Mutex\0".as_ptr() as *mut u8;
-__t70.parse_args = 40u32;
-__t70.runtime_args = 4294967295u32;
-__t70.flags = 5056u16;
-__t70.object_type = 9u8;
-__t70.class = 3u8;
-__t70.r#type = 23u8;
-__t70
-}, {
-let mut __t71: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t71.name = b"Event\0".as_ptr() as *mut u8;
-__t71.parse_args = 8u32;
-__t71.runtime_args = 4294967295u32;
-__t71.flags = 960u16;
-__t71.object_type = 7u8;
-__t71.class = 3u8;
-__t71.r#type = 23u8;
-__t71
-}, {
-let mut __t72: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t72.name = b"CondRefOf\0".as_ptr() as *mut u8;
-__t72.parse_args = 434u32;
-__t72.runtime_args = 399u32;
-__t72.flags = 7168u16;
-__t72.object_type = 0u8;
-__t72.class = 0u8;
-__t72.r#type = 4u8;
-__t72
-}, {
-let mut __t73: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t73.name = b"CreateField\0".as_ptr() as *mut u8;
-__t73.parse_args = 276942u32;
-__t73.runtime_args = 268494u32;
-__t73.flags = 4792u16;
-__t73.object_type = 14u8;
-__t73.class = 1u8;
-__t73.r#type = 18u8;
-__t73
-}, {
-let mut __t74: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t74.name = b"Load\0".as_ptr() as *mut u8;
-__t74.parse_args = 393u32;
-__t74.runtime_args = 719u32;
-__t74.flags = 7168u16;
-__t74.object_type = 0u8;
-__t74.class = 0u8;
-__t74.r#type = 4u8;
-__t74
-}, {
-let mut __t75: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t75.name = b"Stall\0".as_ptr() as *mut u8;
-__t75.parse_args = 14u32;
-__t75.runtime_args = 6u32;
-__t75.flags = 4096u16;
-__t75.object_type = 0u8;
-__t75.class = 0u8;
-__t75.r#type = 1u8;
-__t75
-}, {
-let mut __t76: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t76.name = b"Sleep\0".as_ptr() as *mut u8;
-__t76.parse_args = 14u32;
-__t76.runtime_args = 6u32;
-__t76.flags = 4096u16;
-__t76.object_type = 0u8;
-__t76.class = 0u8;
-__t76.r#type = 1u8;
-__t76
-}, {
-let mut __t77: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t77.name = b"Acquire\0".as_ptr() as *mut u8;
-__t77.parse_args = 524u32;
-__t77.runtime_args = 134u32;
-__t77.flags = 5120u16;
-__t77.object_type = 0u8;
-__t77.class = 0u8;
-__t77.r#type = 6u8;
-__t77
-}, {
-let mut __t78: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t78.name = b"Signal\0".as_ptr() as *mut u8;
-__t78.parse_args = 12u32;
-__t78.runtime_args = 3u32;
-__t78.flags = 4096u16;
-__t78.object_type = 0u8;
-__t78.class = 0u8;
-__t78.r#type = 1u8;
-__t78
-}, {
-let mut __t79: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t79.name = b"Wait\0".as_ptr() as *mut u8;
-__t79.parse_args = 460u32;
-__t79.runtime_args = 102u32;
-__t79.flags = 5120u16;
-__t79.object_type = 0u8;
-__t79.class = 0u8;
-__t79.r#type = 6u8;
-__t79
-}, {
-let mut __t80: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t80.name = b"Reset\0".as_ptr() as *mut u8;
-__t80.parse_args = 12u32;
-__t80.runtime_args = 3u32;
-__t80.flags = 4096u16;
-__t80.object_type = 0u8;
-__t80.class = 0u8;
-__t80.r#type = 1u8;
-__t80
-}, {
-let mut __t81: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t81.name = b"Release\0".as_ptr() as *mut u8;
-__t81.parse_args = 12u32;
-__t81.runtime_args = 4u32;
-__t81.flags = 4096u16;
-__t81.object_type = 0u8;
-__t81.class = 0u8;
-__t81.r#type = 1u8;
-__t81
-}, {
-let mut __t82: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t82.name = b"FromBCD\0".as_ptr() as *mut u8;
-__t82.parse_args = 430u32;
-__t82.runtime_args = 208u32;
-__t82.flags = 15360u16;
-__t82.object_type = 0u8;
-__t82.class = 0u8;
-__t82.r#type = 4u8;
-__t82
-}, {
-let mut __t83: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t83.name = b"ToBCD\0".as_ptr() as *mut u8;
-__t83.parse_args = 430u32;
-__t83.runtime_args = 208u32;
-__t83.flags = 15360u16;
-__t83.object_type = 0u8;
-__t83.class = 0u8;
-__t83.r#type = 4u8;
-__t83
-}, {
-let mut __t84: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t84.name = b"Unload\0".as_ptr() as *mut u8;
-__t84.parse_args = 12u32;
-__t84.runtime_args = 5u32;
-__t84.flags = 4096u16;
-__t84.object_type = 0u8;
-__t84.class = 0u8;
-__t84.r#type = 1u8;
-__t84
-}, {
-let mut __t85: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t85.name = b"Revision\0".as_ptr() as *mut u8;
-__t85.parse_args = 0u32;
-__t85.runtime_args = 0u32;
-__t85.flags = 0u16;
-__t85.object_type = 1u8;
-__t85.class = 2u8;
-__t85.r#type = 13u8;
-__t85
-}, {
-let mut __t86: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t86.name = b"Debug\0".as_ptr() as *mut u8;
-__t86.parse_args = 0u32;
-__t86.runtime_args = 0u32;
-__t86.flags = 0u16;
-__t86.object_type = 20u8;
-__t86.class = 2u8;
-__t86.r#type = 13u8;
-__t86
-}, {
-let mut __t87: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t87.name = b"Fatal\0".as_ptr() as *mut u8;
-__t87.parse_args = 14529u32;
-__t87.runtime_args = 6342u32;
-__t87.flags = 4096u16;
-__t87.object_type = 0u8;
-__t87.class = 0u8;
-__t87.r#type = 9u8;
-__t87
-}, {
-let mut __t88: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t88.name = b"OperationRegion\0".as_ptr() as *mut u8;
-__t88.parse_args = 473128u32;
-__t88.runtime_args = 198u32;
-__t88.flags = 5088u16;
-__t88.object_type = 10u8;
-__t88.class = 3u8;
-__t88.r#type = 24u8;
-__t88
-}, {
-let mut __t89: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t89.name = b"Field\0".as_ptr() as *mut u8;
-__t89.parse_args = 230699u32;
-__t89.runtime_args = 4294967295u32;
-__t89.flags = 4880u16;
-__t89.object_type = 0u8;
-__t89.class = 3u8;
-__t89.r#type = 22u8;
-__t89
-}, {
-let mut __t90: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t90.name = b"Device\0".as_ptr() as *mut u8;
-__t90.parse_args = 10507u32;
-__t90.runtime_args = 4294967295u32;
-__t90.flags = 5056u16;
-__t90.object_type = 6u8;
-__t90.class = 3u8;
-__t90.r#type = 21u8;
-__t90
-}, {
-let mut __t91: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t91.name = b"Processor\0".as_ptr() as *mut u8;
-__t91.parse_args = 336790795u32;
-__t91.runtime_args = 4294967295u32;
-__t91.flags = 5056u16;
-__t91.object_type = 12u8;
-__t91.class = 3u8;
-__t91.r#type = 23u8;
-__t91
-}, {
-let mut __t92: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t92.name = b"PowerResource\0".as_ptr() as *mut u8;
-__t92.parse_args = 11011339u32;
-__t92.runtime_args = 4294967295u32;
-__t92.flags = 5056u16;
-__t92.object_type = 11u8;
-__t92.class = 3u8;
-__t92.r#type = 23u8;
-__t92
-}, {
-let mut __t93: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t93.name = b"ThermalZone\0".as_ptr() as *mut u8;
-__t93.parse_args = 10507u32;
-__t93.runtime_args = 4294967295u32;
-__t93.flags = 5056u16;
-__t93.object_type = 13u8;
-__t93.class = 3u8;
-__t93.r#type = 21u8;
-__t93
-}, {
-let mut __t94: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t94.name = b"IndexField\0".as_ptr() as *mut u8;
-__t94.parse_args = 7382315u32;
-__t94.runtime_args = 4294967295u32;
-__t94.flags = 4880u16;
-__t94.object_type = 0u8;
-__t94.class = 3u8;
-__t94.r#type = 22u8;
-__t94
-}, {
-let mut __t95: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t95.name = b"BankField\0".as_ptr() as *mut u8;
-__t95.parse_args = 236397867u32;
-__t95.runtime_args = 6u32;
-__t95.flags = 4912u16;
-__t95.object_type = 18u8;
-__t95.class = 3u8;
-__t95.r#type = 22u8;
-__t95
-}, {
-let mut __t96: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t96.name = b"LNotEqual\0".as_ptr() as *mut u8;
-__t96.parse_args = 462u32;
-__t96.runtime_args = 4294967295u32;
-__t96.flags = 12288u16;
-__t96.object_type = 0u8;
-__t96.class = 7u8;
-__t96.r#type = 27u8;
-__t96
-}, {
-let mut __t97: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t97.name = b"LLessEqual\0".as_ptr() as *mut u8;
-__t97.parse_args = 462u32;
-__t97.runtime_args = 4294967295u32;
-__t97.flags = 12288u16;
-__t97.object_type = 0u8;
-__t97.class = 7u8;
-__t97.r#type = 27u8;
-__t97
-}, {
-let mut __t98: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t98.name = b"LGreaterEqual\0".as_ptr() as *mut u8;
-__t98.parse_args = 462u32;
-__t98.runtime_args = 4294967295u32;
-__t98.flags = 12288u16;
-__t98.object_type = 0u8;
-__t98.class = 7u8;
-__t98.r#type = 27u8;
-__t98
-}, {
-let mut __t99: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t99.name = b"-NamePath-\0".as_ptr() as *mut u8;
-__t99.parse_args = 9u32;
-__t99.runtime_args = 4294967295u32;
-__t99.flags = 640u16;
-__t99.object_type = 20u8;
-__t99.class = 2u8;
-__t99.r#type = 12u8;
-__t99
-}, {
-let mut __t100: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t100.name = b"-MethodCall-\0".as_ptr() as *mut u8;
-__t100.parse_args = 9u32;
-__t100.runtime_args = 4294967295u32;
-__t100.flags = 4736u16;
-__t100.object_type = 8u8;
-__t100.class = 9u8;
-__t100.r#type = 17u8;
-__t100
-}, {
-let mut __t101: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t101.name = b"-ByteList-\0".as_ptr() as *mut u8;
-__t101.parse_args = 9u32;
-__t101.runtime_args = 4294967295u32;
-__t101.flags = 0u16;
-__t101.object_type = 0u8;
-__t101.class = 2u8;
-__t101.r#type = 12u8;
-__t101
-}, {
-let mut __t102: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t102.name = b"-ReservedField-\0".as_ptr() as *mut u8;
-__t102.parse_args = 9u32;
-__t102.runtime_args = 4294967295u32;
-__t102.flags = 0u16;
-__t102.object_type = 0u8;
-__t102.class = 7u8;
-__t102.r#type = 27u8;
-__t102
-}, {
-let mut __t103: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t103.name = b"-NamedField-\0".as_ptr() as *mut u8;
-__t103.parse_args = 9u32;
-__t103.runtime_args = 4294967295u32;
-__t103.flags = 960u16;
-__t103.object_type = 0u8;
-__t103.class = 7u8;
-__t103.r#type = 27u8;
-__t103
-}, {
-let mut __t104: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t104.name = b"-AccessField-\0".as_ptr() as *mut u8;
-__t104.parse_args = 9u32;
-__t104.runtime_args = 4294967295u32;
-__t104.flags = 0u16;
-__t104.object_type = 0u8;
-__t104.class = 7u8;
-__t104.r#type = 27u8;
-__t104
-}, {
-let mut __t105: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t105.name = b"-StaticString\0".as_ptr() as *mut u8;
-__t105.parse_args = 9u32;
-__t105.runtime_args = 4294967295u32;
-__t105.flags = 0u16;
-__t105.object_type = 0u8;
-__t105.class = 7u8;
-__t105.r#type = 27u8;
-__t105
-}, {
-let mut __t106: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t106.name = b"-Return Value-\0".as_ptr() as *mut u8;
-__t106.parse_args = 0u32;
-__t106.runtime_args = 0u32;
-__t106.flags = 5120u16;
-__t106.object_type = 0u8;
-__t106.class = 8u8;
-__t106.r#type = 25u8;
-__t106
-}, {
-let mut __t107: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t107.name = b"-UNKNOWN_OP-\0".as_ptr() as *mut u8;
-__t107.parse_args = 0u32;
-__t107.runtime_args = 0u32;
-__t107.flags = 4096u16;
-__t107.object_type = 30u8;
-__t107.class = 10u8;
-__t107.r#type = 27u8;
-__t107
-}, {
-let mut __t108: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t108.name = b"-ASCII_ONLY-\0".as_ptr() as *mut u8;
-__t108.parse_args = 0u32;
-__t108.runtime_args = 0u32;
-__t108.flags = 4096u16;
-__t108.object_type = 0u8;
-__t108.class = 5u8;
-__t108.r#type = 27u8;
-__t108
-}, {
-let mut __t109: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t109.name = b"-PREFIX_ONLY-\0".as_ptr() as *mut u8;
-__t109.parse_args = 0u32;
-__t109.runtime_args = 0u32;
-__t109.flags = 4096u16;
-__t109.object_type = 0u8;
-__t109.class = 6u8;
-__t109.r#type = 27u8;
-__t109
-}, {
-let mut __t110: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t110.name = b"QwordConst\0".as_ptr() as *mut u8;
-__t110.parse_args = 17u32;
-__t110.runtime_args = 4294967295u32;
-__t110.flags = 8192u16;
-__t110.object_type = 1u8;
-__t110.class = 2u8;
-__t110.r#type = 12u8;
-__t110
-}, {
-let mut __t111: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t111.name = b"Package\0".as_ptr() as *mut u8;
-__t111.parse_args = 5579u32;
-__t111.runtime_args = 6u32;
-__t111.flags = 4128u16;
-__t111.object_type = 4u8;
-__t111.class = 1u8;
-__t111.r#type = 19u8;
-__t111
-}, {
-let mut __t112: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t112.name = b"ConcatenateResTemplate\0".as_ptr() as *mut u8;
-__t112.parse_args = 13774u32;
-__t112.runtime_args = 8463u32;
-__t112.flags = 15360u16;
-__t112.object_type = 0u8;
-__t112.class = 0u8;
-__t112.r#type = 7u8;
-__t112
-}, {
-let mut __t113: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t113.name = b"Mod\0".as_ptr() as *mut u8;
-__t113.parse_args = 13774u32;
-__t113.runtime_args = 6351u32;
-__t113.flags = 15360u16;
-__t113.object_type = 0u8;
-__t113.class = 0u8;
-__t113.r#type = 7u8;
-__t113
-}, {
-let mut __t114: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t114.name = b"CreateQWordField\0".as_ptr() as *mut u8;
-__t114.parse_args = 8654u32;
-__t114.runtime_args = 8398u32;
-__t114.flags = 4776u16;
-__t114.object_type = 14u8;
-__t114.class = 1u8;
-__t114.r#type = 18u8;
-__t114
-}, {
-let mut __t115: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t115.name = b"ToBuffer\0".as_ptr() as *mut u8;
-__t115.parse_args = 430u32;
-__t115.runtime_args = 336u32;
-__t115.flags = 15360u16;
-__t115.object_type = 0u8;
-__t115.class = 0u8;
-__t115.r#type = 4u8;
-__t115
-}, {
-let mut __t116: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t116.name = b"ToDecimalString\0".as_ptr() as *mut u8;
-__t116.parse_args = 430u32;
-__t116.runtime_args = 336u32;
-__t116.flags = 15360u16;
-__t116.object_type = 0u8;
-__t116.class = 0u8;
-__t116.r#type = 4u8;
-__t116
-}, {
-let mut __t117: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t117.name = b"ToHexString\0".as_ptr() as *mut u8;
-__t117.parse_args = 430u32;
-__t117.runtime_args = 336u32;
-__t117.flags = 15360u16;
-__t117.object_type = 0u8;
-__t117.class = 0u8;
-__t117.r#type = 4u8;
-__t117
-}, {
-let mut __t118: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t118.name = b"ToInteger\0".as_ptr() as *mut u8;
-__t118.parse_args = 430u32;
-__t118.runtime_args = 336u32;
-__t118.flags = 15360u16;
-__t118.object_type = 0u8;
-__t118.class = 0u8;
-__t118.r#type = 4u8;
-__t118
-}, {
-let mut __t119: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t119.name = b"ToString\0".as_ptr() as *mut u8;
-__t119.parse_args = 13774u32;
-__t119.runtime_args = 8400u32;
-__t119.flags = 15360u16;
-__t119.object_type = 0u8;
-__t119.class = 0u8;
-__t119.r#type = 7u8;
-__t119
-}, {
-let mut __t120: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t120.name = b"CopyObject\0".as_ptr() as *mut u8;
-__t120.parse_args = 590u32;
-__t120.runtime_args = 49u32;
-__t120.flags = 7168u16;
-__t120.object_type = 0u8;
-__t120.class = 0u8;
-__t120.r#type = 4u8;
-__t120
-}, {
-let mut __t121: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t121.name = b"Mid\0".as_ptr() as *mut u8;
-__t121.parse_args = 440782u32;
-__t121.runtime_args = 301263u32;
-__t121.flags = 15360u16;
-__t121.object_type = 0u8;
-__t121.class = 0u8;
-__t121.r#type = 10u8;
-__t121
-}, {
-let mut __t122: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t122.name = b"Continue\0".as_ptr() as *mut u8;
-__t122.parse_args = 0u32;
-__t122.runtime_args = 4294967295u32;
-__t122.flags = 0u16;
-__t122.object_type = 0u8;
-__t122.class = 4u8;
-__t122.r#type = 20u8;
-__t122
-}, {
-let mut __t123: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t123.name = b"LoadTable\0".as_ptr() as *mut u8;
-__t123.parse_args = 484915662u32;
-__t123.runtime_args = 242457825u32;
-__t123.flags = 5120u16;
-__t123.object_type = 0u8;
-__t123.class = 0u8;
-__t123.r#type = 11u8;
-__t123
-}, {
-let mut __t124: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t124.name = b"DataTableRegion\0".as_ptr() as *mut u8;
-__t124.parse_args = 473544u32;
-__t124.runtime_args = 7399u32;
-__t124.flags = 5088u16;
-__t124.object_type = 10u8;
-__t124.class = 3u8;
-__t124.r#type = 24u8;
-__t124
-}, {
-let mut __t125: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t125.name = b"[EvalSubTree]\0".as_ptr() as *mut u8;
-__t125.parse_args = 15627u32;
-__t125.runtime_args = 4294967295u32;
-__t125.flags = 4992u16;
-__t125.object_type = 0u8;
-__t125.class = 3u8;
-__t125.r#type = 21u8;
-__t125
-}, {
-let mut __t126: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t126.name = b"Timer\0".as_ptr() as *mut u8;
-__t126.parse_args = 0u32;
-__t126.runtime_args = 0u32;
-__t126.flags = 17408u16;
-__t126.object_type = 0u8;
-__t126.class = 0u8;
-__t126.r#type = 0u8;
-__t126
-}, {
-let mut __t127: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t127.name = b"-ConnectField-\0".as_ptr() as *mut u8;
-__t127.parse_args = 9u32;
-__t127.runtime_args = 4294967295u32;
-__t127.flags = 4096u16;
-__t127.object_type = 0u8;
-__t127.class = 7u8;
-__t127.r#type = 27u8;
-__t127
-}, {
-let mut __t128: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t128.name = b"-ExtAccessField-\0".as_ptr() as *mut u8;
-__t128.parse_args = 9u32;
-__t128.runtime_args = 4294967295u32;
-__t128.flags = 0u16;
-__t128.object_type = 0u8;
-__t128.class = 7u8;
-__t128.r#type = 27u8;
-__t128
-}, {
-let mut __t129: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t129.name = b"External\0".as_ptr() as *mut u8;
-__t129.parse_args = 1064u32;
-__t129.runtime_args = 7366u32;
-__t129.flags = 5056u16;
-__t129.object_type = 0u8;
-__t129.class = 3u8;
-__t129.r#type = 23u8;
-__t129
-}, {
-let mut __t130: acpi_opcode_info = unsafe { core::mem::zeroed() };
-__t130.name = b"Comment\0".as_ptr() as *mut u8;
-__t130.parse_args = 641u32;
-__t130.runtime_args = 4294967295u32;
-__t130.flags = 8192u16;
-__t130.object_type = 2u8;
-__t130.class = 2u8;
-__t130.r#type = 12u8;
-__t130
-}]);
+static acpi_gbl_aml_op_info: __SlateAlign16<[acpi_opcode_info; 131]> = __SlateAlign16(
+    [
+        {
+            let mut __t0: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t0.name = c"Zero".as_ptr() as *mut u8;
+            __t0.parse_args = 0x0i32 as u32;
+            __t0.runtime_args = 0x0i32 as u32;
+            __t0.flags = (0x2000i32 as u32) as u16;
+            __t0.object_type = 0x01u8;
+            __t0.class = 0x02u8;
+            __t0.r#type = 0x0du8;
+            __t0
+        },
+        {
+            let mut __t1: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t1.name = c"One".as_ptr() as *mut u8;
+            __t1.parse_args = 0x0i32 as u32;
+            __t1.runtime_args = 0x0i32 as u32;
+            __t1.flags = (0x2000i32 as u32) as u16;
+            __t1.object_type = 0x01u8;
+            __t1.class = 0x02u8;
+            __t1.r#type = 0x0du8;
+            __t1
+        },
+        {
+            let mut __t2: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t2.name = c"Alias".as_ptr() as *mut u8;
+            __t2.parse_args = (0x09i32 as u32)
+                | (0x08i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t2.runtime_args = 0xffffffffu32;
+            __t2.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32)
+                as u32) as u16;
+            __t2.object_type = 0x15u8;
+            __t2.class = 0x03u8;
+            __t2.r#type = 0x17u8;
+            __t2
+        },
+        {
+            let mut __t3: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t3.name = c"Name".as_ptr() as *mut u8;
+            __t3.parse_args = (0x08i32 as u32)
+                | (0x04i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t3.runtime_args = 0xffffffffu32;
+            __t3.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32)
+                as u32) as u16;
+            __t3.object_type = 0x00u8;
+            __t3.class = 0x03u8;
+            __t3.r#type = 0x18u8;
+            __t3
+        },
+        {
+            let mut __t4: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t4.name = c"ByteConst".as_ptr() as *mut u8;
+            __t4.parse_args = 0x01i32 as u32;
+            __t4.runtime_args = 0xffffffffu32;
+            __t4.flags = (0x2000i32 as u32) as u16;
+            __t4.object_type = 0x01u8;
+            __t4.class = 0x02u8;
+            __t4.r#type = 0x0cu8;
+            __t4
+        },
+        {
+            let mut __t5: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t5.name = c"WordConst".as_ptr() as *mut u8;
+            __t5.parse_args = 0x10i32 as u32;
+            __t5.runtime_args = 0xffffffffu32;
+            __t5.flags = (0x2000i32 as u32) as u16;
+            __t5.object_type = 0x01u8;
+            __t5.class = 0x02u8;
+            __t5.r#type = 0x0cu8;
+            __t5
+        },
+        {
+            let mut __t6: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t6.name = c"DwordConst".as_ptr() as *mut u8;
+            __t6.parse_args = 0x06i32 as u32;
+            __t6.runtime_args = 0xffffffffu32;
+            __t6.flags = (0x2000i32 as u32) as u16;
+            __t6.object_type = 0x01u8;
+            __t6.class = 0x02u8;
+            __t6.r#type = 0x0cu8;
+            __t6
+        },
+        {
+            let mut __t7: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t7.name = c"String".as_ptr() as *mut u8;
+            __t7.parse_args = 0x03i32 as u32;
+            __t7.runtime_args = 0xffffffffu32;
+            __t7.flags = (0x2000i32 as u32) as u16;
+            __t7.object_type = 0x02u8;
+            __t7.class = 0x02u8;
+            __t7.r#type = 0x0cu8;
+            __t7
+        },
+        {
+            let mut __t8: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t8.name = c"Scope".as_ptr() as *mut u8;
+            __t8.parse_args = (0x0bi32 as u32)
+                | (0x08i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0fi32 as u32) << 2i32.wrapping_mul(5i32);
+            __t8.runtime_args = 0xffffffffu32;
+            __t8.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32)
+                as u32) as u16;
+            __t8.object_type = 0x1bu8;
+            __t8.class = 0x03u8;
+            __t8.r#type = 0x15u8;
+            __t8
+        },
+        {
+            let mut __t9: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t9.name = c"Buffer".as_ptr() as *mut u8;
+            __t9.parse_args = (0x0bi32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x02i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t9.runtime_args = 0x06i32 as u32;
+            __t9.flags = ((0x1000i32 | 0x0020i32 | 0x2000i32) as u32) as u16;
+            __t9.object_type = 0x03u8;
+            __t9.class = 0x01u8;
+            __t9.r#type = 0x13u8;
+            __t9
+        },
+        {
+            let mut __t10: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t10.name = c"Package".as_ptr() as *mut u8;
+            __t10.parse_args = (0x0bi32 as u32)
+                | (0x01i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x05i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t10.runtime_args = 0x06i32 as u32;
+            __t10.flags = ((0x1000i32 | 0x0020i32 | 0x2000i32) as u32) as u16;
+            __t10.object_type = 0x04u8;
+            __t10.class = 0x01u8;
+            __t10.r#type = 0x13u8;
+            __t10
+        },
+        {
+            let mut __t11: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t11.name = c"Method".as_ptr() as *mut u8;
+            __t11.parse_args = (0x0bi32 as u32)
+                | (0x08i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x01i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x0fi32 as u32) << 3i32.wrapping_mul(5i32);
+            __t11.runtime_args = 0xffffffffu32;
+            __t11.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32
+                | 0x0020i32) as u32) as u16;
+            __t11.object_type = 0x08u8;
+            __t11.class = 0x03u8;
+            __t11.r#type = 0x18u8;
+            __t11
+        },
+        {
+            let mut __t12: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t12.name = c"Local0".as_ptr() as *mut u8;
+            __t12.parse_args = 0x0i32 as u32;
+            __t12.runtime_args = 0x0i32 as u32;
+            __t12.flags = (0i32 as u32) as u16;
+            __t12.object_type = 0x14u8;
+            __t12.class = 0x02u8;
+            __t12.r#type = 0x0fu8;
+            __t12
+        },
+        {
+            let mut __t13: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t13.name = c"Local1".as_ptr() as *mut u8;
+            __t13.parse_args = 0x0i32 as u32;
+            __t13.runtime_args = 0x0i32 as u32;
+            __t13.flags = (0i32 as u32) as u16;
+            __t13.object_type = 0x14u8;
+            __t13.class = 0x02u8;
+            __t13.r#type = 0x0fu8;
+            __t13
+        },
+        {
+            let mut __t14: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t14.name = c"Local2".as_ptr() as *mut u8;
+            __t14.parse_args = 0x0i32 as u32;
+            __t14.runtime_args = 0x0i32 as u32;
+            __t14.flags = (0i32 as u32) as u16;
+            __t14.object_type = 0x14u8;
+            __t14.class = 0x02u8;
+            __t14.r#type = 0x0fu8;
+            __t14
+        },
+        {
+            let mut __t15: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t15.name = c"Local3".as_ptr() as *mut u8;
+            __t15.parse_args = 0x0i32 as u32;
+            __t15.runtime_args = 0x0i32 as u32;
+            __t15.flags = (0i32 as u32) as u16;
+            __t15.object_type = 0x14u8;
+            __t15.class = 0x02u8;
+            __t15.r#type = 0x0fu8;
+            __t15
+        },
+        {
+            let mut __t16: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t16.name = c"Local4".as_ptr() as *mut u8;
+            __t16.parse_args = 0x0i32 as u32;
+            __t16.runtime_args = 0x0i32 as u32;
+            __t16.flags = (0i32 as u32) as u16;
+            __t16.object_type = 0x14u8;
+            __t16.class = 0x02u8;
+            __t16.r#type = 0x0fu8;
+            __t16
+        },
+        {
+            let mut __t17: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t17.name = c"Local5".as_ptr() as *mut u8;
+            __t17.parse_args = 0x0i32 as u32;
+            __t17.runtime_args = 0x0i32 as u32;
+            __t17.flags = (0i32 as u32) as u16;
+            __t17.object_type = 0x14u8;
+            __t17.class = 0x02u8;
+            __t17.r#type = 0x0fu8;
+            __t17
+        },
+        {
+            let mut __t18: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t18.name = c"Local6".as_ptr() as *mut u8;
+            __t18.parse_args = 0x0i32 as u32;
+            __t18.runtime_args = 0x0i32 as u32;
+            __t18.flags = (0i32 as u32) as u16;
+            __t18.object_type = 0x14u8;
+            __t18.class = 0x02u8;
+            __t18.r#type = 0x0fu8;
+            __t18
+        },
+        {
+            let mut __t19: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t19.name = c"Local7".as_ptr() as *mut u8;
+            __t19.parse_args = 0x0i32 as u32;
+            __t19.runtime_args = 0x0i32 as u32;
+            __t19.flags = (0i32 as u32) as u16;
+            __t19.object_type = 0x14u8;
+            __t19.class = 0x02u8;
+            __t19.r#type = 0x0fu8;
+            __t19
+        },
+        {
+            let mut __t20: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t20.name = c"Arg0".as_ptr() as *mut u8;
+            __t20.parse_args = 0x0i32 as u32;
+            __t20.runtime_args = 0x0i32 as u32;
+            __t20.flags = (0i32 as u32) as u16;
+            __t20.object_type = 0x14u8;
+            __t20.class = 0x02u8;
+            __t20.r#type = 0x0eu8;
+            __t20
+        },
+        {
+            let mut __t21: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t21.name = c"Arg1".as_ptr() as *mut u8;
+            __t21.parse_args = 0x0i32 as u32;
+            __t21.runtime_args = 0x0i32 as u32;
+            __t21.flags = (0i32 as u32) as u16;
+            __t21.object_type = 0x14u8;
+            __t21.class = 0x02u8;
+            __t21.r#type = 0x0eu8;
+            __t21
+        },
+        {
+            let mut __t22: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t22.name = c"Arg2".as_ptr() as *mut u8;
+            __t22.parse_args = 0x0i32 as u32;
+            __t22.runtime_args = 0x0i32 as u32;
+            __t22.flags = (0i32 as u32) as u16;
+            __t22.object_type = 0x14u8;
+            __t22.class = 0x02u8;
+            __t22.r#type = 0x0eu8;
+            __t22
+        },
+        {
+            let mut __t23: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t23.name = c"Arg3".as_ptr() as *mut u8;
+            __t23.parse_args = 0x0i32 as u32;
+            __t23.runtime_args = 0x0i32 as u32;
+            __t23.flags = (0i32 as u32) as u16;
+            __t23.object_type = 0x14u8;
+            __t23.class = 0x02u8;
+            __t23.r#type = 0x0eu8;
+            __t23
+        },
+        {
+            let mut __t24: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t24.name = c"Arg4".as_ptr() as *mut u8;
+            __t24.parse_args = 0x0i32 as u32;
+            __t24.runtime_args = 0x0i32 as u32;
+            __t24.flags = (0i32 as u32) as u16;
+            __t24.object_type = 0x14u8;
+            __t24.class = 0x02u8;
+            __t24.r#type = 0x0eu8;
+            __t24
+        },
+        {
+            let mut __t25: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t25.name = c"Arg5".as_ptr() as *mut u8;
+            __t25.parse_args = 0x0i32 as u32;
+            __t25.runtime_args = 0x0i32 as u32;
+            __t25.flags = (0i32 as u32) as u16;
+            __t25.object_type = 0x14u8;
+            __t25.class = 0x02u8;
+            __t25.r#type = 0x0eu8;
+            __t25
+        },
+        {
+            let mut __t26: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t26.name = c"Arg6".as_ptr() as *mut u8;
+            __t26.parse_args = 0x0i32 as u32;
+            __t26.runtime_args = 0x0i32 as u32;
+            __t26.flags = (0i32 as u32) as u16;
+            __t26.object_type = 0x14u8;
+            __t26.class = 0x02u8;
+            __t26.r#type = 0x0eu8;
+            __t26
+        },
+        {
+            let mut __t27: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t27.name = c"Store".as_ptr() as *mut u8;
+            __t27.parse_args = (0x0ei32 as u32)
+                | (0x0ci32 as u32) << 1i32.wrapping_mul(5i32);
+            __t27.runtime_args = (0x12i32 as u32)
+                | (0x17i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t27.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32) as u32) as u16;
+            __t27.object_type = 0x00u8;
+            __t27.class = 0x00u8;
+            __t27.r#type = 0x04u8;
+            __t27
+        },
+        {
+            let mut __t28: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t28.name = c"RefOf".as_ptr() as *mut u8;
+            __t28.parse_args = 0x12i32 as u32;
+            __t28.runtime_args = 0x0ci32 as u32;
+            __t28.flags = ((0x1000i32 | 0x0400i32) as u32) as u16;
+            __t28.object_type = 0x00u8;
+            __t28.class = 0x00u8;
+            __t28.r#type = 0x02u8;
+            __t28
+        },
+        {
+            let mut __t29: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t29.name = c"Add".as_ptr() as *mut u8;
+            __t29.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t29.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t29.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x0004i32 | 0x2000i32)
+                as u32) as u16;
+            __t29.object_type = 0x00u8;
+            __t29.class = 0x00u8;
+            __t29.r#type = 0x07u8;
+            __t29
+        },
+        {
+            let mut __t30: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t30.name = c"Concatenate".as_ptr() as *mut u8;
+            __t30.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t30.runtime_args = (0x0fi32 as u32)
+                | (0x01i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x01i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t30.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t30.object_type = 0x00u8;
+            __t30.class = 0x00u8;
+            __t30.r#type = 0x07u8;
+            __t30
+        },
+        {
+            let mut __t31: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t31.name = c"Subtract".as_ptr() as *mut u8;
+            __t31.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t31.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t31.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x0004i32 | 0x2000i32)
+                as u32) as u16;
+            __t31.object_type = 0x00u8;
+            __t31.class = 0x00u8;
+            __t31.r#type = 0x07u8;
+            __t31
+        },
+        {
+            let mut __t32: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t32.name = c"Increment".as_ptr() as *mut u8;
+            __t32.parse_args = 0x0ci32 as u32;
+            __t32.runtime_args = 0x0fi32 as u32;
+            __t32.flags = ((0x1000i32 | 0x0400i32 | 0x2000i32) as u32) as u16;
+            __t32.object_type = 0x00u8;
+            __t32.class = 0x00u8;
+            __t32.r#type = 0x02u8;
+            __t32
+        },
+        {
+            let mut __t33: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t33.name = c"Decrement".as_ptr() as *mut u8;
+            __t33.parse_args = 0x0ci32 as u32;
+            __t33.runtime_args = 0x0fi32 as u32;
+            __t33.flags = ((0x1000i32 | 0x0400i32 | 0x2000i32) as u32) as u16;
+            __t33.object_type = 0x00u8;
+            __t33.class = 0x00u8;
+            __t33.r#type = 0x02u8;
+            __t33
+        },
+        {
+            let mut __t34: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t34.name = c"Multiply".as_ptr() as *mut u8;
+            __t34.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t34.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t34.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x0004i32 | 0x2000i32)
+                as u32) as u16;
+            __t34.object_type = 0x00u8;
+            __t34.class = 0x00u8;
+            __t34.r#type = 0x07u8;
+            __t34
+        },
+        {
+            let mut __t35: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t35.name = c"Divide".as_ptr() as *mut u8;
+            __t35.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 3i32.wrapping_mul(5i32);
+            __t35.runtime_args = (0x0fi32 as u32)
+                | (0x0fi32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 3i32.wrapping_mul(5i32);
+            __t35.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t35.object_type = 0x00u8;
+            __t35.class = 0x00u8;
+            __t35.r#type = 0x08u8;
+            __t35
+        },
+        {
+            let mut __t36: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t36.name = c"ShiftLeft".as_ptr() as *mut u8;
+            __t36.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t36.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t36.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x0004i32 | 0x2000i32)
+                as u32) as u16;
+            __t36.object_type = 0x00u8;
+            __t36.class = 0x00u8;
+            __t36.r#type = 0x07u8;
+            __t36
+        },
+        {
+            let mut __t37: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t37.name = c"ShiftRight".as_ptr() as *mut u8;
+            __t37.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t37.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t37.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x0004i32 | 0x2000i32)
+                as u32) as u16;
+            __t37.object_type = 0x00u8;
+            __t37.class = 0x00u8;
+            __t37.r#type = 0x07u8;
+            __t37
+        },
+        {
+            let mut __t38: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t38.name = c"And".as_ptr() as *mut u8;
+            __t38.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t38.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t38.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x0004i32 | 0x2000i32)
+                as u32) as u16;
+            __t38.object_type = 0x00u8;
+            __t38.class = 0x00u8;
+            __t38.r#type = 0x07u8;
+            __t38
+        },
+        {
+            let mut __t39: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t39.name = c"NAnd".as_ptr() as *mut u8;
+            __t39.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t39.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t39.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x0004i32 | 0x2000i32)
+                as u32) as u16;
+            __t39.object_type = 0x00u8;
+            __t39.class = 0x00u8;
+            __t39.r#type = 0x07u8;
+            __t39
+        },
+        {
+            let mut __t40: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t40.name = c"Or".as_ptr() as *mut u8;
+            __t40.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t40.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t40.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x0004i32 | 0x2000i32)
+                as u32) as u16;
+            __t40.object_type = 0x00u8;
+            __t40.class = 0x00u8;
+            __t40.r#type = 0x07u8;
+            __t40
+        },
+        {
+            let mut __t41: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t41.name = c"NOr".as_ptr() as *mut u8;
+            __t41.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t41.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t41.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x0004i32 | 0x2000i32)
+                as u32) as u16;
+            __t41.object_type = 0x00u8;
+            __t41.class = 0x00u8;
+            __t41.r#type = 0x07u8;
+            __t41
+        },
+        {
+            let mut __t42: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t42.name = c"XOr".as_ptr() as *mut u8;
+            __t42.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t42.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t42.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x0004i32 | 0x2000i32)
+                as u32) as u16;
+            __t42.object_type = 0x00u8;
+            __t42.class = 0x00u8;
+            __t42.r#type = 0x07u8;
+            __t42
+        },
+        {
+            let mut __t43: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t43.name = c"Not".as_ptr() as *mut u8;
+            __t43.parse_args = (0x0ei32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t43.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t43.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t43.object_type = 0x00u8;
+            __t43.class = 0x00u8;
+            __t43.r#type = 0x04u8;
+            __t43
+        },
+        {
+            let mut __t44: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t44.name = c"FindSetLeftBit".as_ptr() as *mut u8;
+            __t44.parse_args = (0x0ei32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t44.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t44.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t44.object_type = 0x00u8;
+            __t44.class = 0x00u8;
+            __t44.r#type = 0x04u8;
+            __t44
+        },
+        {
+            let mut __t45: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t45.name = c"FindSetRightBit".as_ptr() as *mut u8;
+            __t45.parse_args = (0x0ei32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t45.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t45.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t45.object_type = 0x00u8;
+            __t45.class = 0x00u8;
+            __t45.r#type = 0x04u8;
+            __t45
+        },
+        {
+            let mut __t46: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t46.name = c"DerefOf".as_ptr() as *mut u8;
+            __t46.parse_args = 0x0ci32 as u32;
+            __t46.runtime_args = 0x15i32 as u32;
+            __t46.flags = ((0x1000i32 | 0x0400i32) as u32) as u16;
+            __t46.object_type = 0x00u8;
+            __t46.class = 0x00u8;
+            __t46.r#type = 0x02u8;
+            __t46
+        },
+        {
+            let mut __t47: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t47.name = c"Notify".as_ptr() as *mut u8;
+            __t47.parse_args = (0x0ci32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32);
+            __t47.runtime_args = (0x06i32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t47.flags = (0x1000i32 as u32) as u16;
+            __t47.object_type = 0x00u8;
+            __t47.class = 0x00u8;
+            __t47.r#type = 0x05u8;
+            __t47
+        },
+        {
+            let mut __t48: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t48.name = c"SizeOf".as_ptr() as *mut u8;
+            __t48.parse_args = 0x0ci32 as u32;
+            __t48.runtime_args = 0x13i32 as u32;
+            __t48.flags = ((0x1000i32 | 0x0400i32 | 0x4000i32) as u32) as u16;
+            __t48.object_type = 0x00u8;
+            __t48.class = 0x00u8;
+            __t48.r#type = 0x02u8;
+            __t48
+        },
+        {
+            let mut __t49: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t49.name = c"Index".as_ptr() as *mut u8;
+            __t49.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t49.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x14i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t49.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32) as u32) as u16;
+            __t49.object_type = 0x00u8;
+            __t49.class = 0x00u8;
+            __t49.r#type = 0x07u8;
+            __t49
+        },
+        {
+            let mut __t50: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t50.name = c"Match".as_ptr() as *mut u8;
+            __t50.parse_args = (0x0ei32 as u32)
+                | (0x01i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x01i32 as u32) << 3i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 4i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 5i32.wrapping_mul(5i32);
+            __t50.runtime_args = (0x06i32 as u32)
+                | (0x0ai32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x0ai32 as u32) << 3i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 4i32.wrapping_mul(5i32)
+                | (0x02i32 as u32) << 5i32.wrapping_mul(5i32);
+            __t50.flags = ((0x1000i32 | 0x0400i32 | 0x2000i32) as u32) as u16;
+            __t50.object_type = 0x00u8;
+            __t50.class = 0x00u8;
+            __t50.r#type = 0x0bu8;
+            __t50
+        },
+        {
+            let mut __t51: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t51.name = c"CreateDWordField".as_ptr() as *mut u8;
+            __t51.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t51.runtime_args = (0x0ei32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t51.flags = ((0x1000i32 | 0x0200i32 | 0x0080i32 | 0x0020i32 | 0x0008i32)
+                as u32) as u16;
+            __t51.object_type = 0x0eu8;
+            __t51.class = 0x01u8;
+            __t51.r#type = 0x12u8;
+            __t51
+        },
+        {
+            let mut __t52: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t52.name = c"CreateWordField".as_ptr() as *mut u8;
+            __t52.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t52.runtime_args = (0x0ei32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t52.flags = ((0x1000i32 | 0x0200i32 | 0x0080i32 | 0x0020i32 | 0x0008i32)
+                as u32) as u16;
+            __t52.object_type = 0x0eu8;
+            __t52.class = 0x01u8;
+            __t52.r#type = 0x12u8;
+            __t52
+        },
+        {
+            let mut __t53: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t53.name = c"CreateByteField".as_ptr() as *mut u8;
+            __t53.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t53.runtime_args = (0x0ei32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t53.flags = ((0x1000i32 | 0x0200i32 | 0x0080i32 | 0x0020i32 | 0x0008i32)
+                as u32) as u16;
+            __t53.object_type = 0x0eu8;
+            __t53.class = 0x01u8;
+            __t53.r#type = 0x12u8;
+            __t53
+        },
+        {
+            let mut __t54: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t54.name = c"CreateBitField".as_ptr() as *mut u8;
+            __t54.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t54.runtime_args = (0x0ei32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t54.flags = ((0x1000i32 | 0x0200i32 | 0x0080i32 | 0x0020i32 | 0x0008i32)
+                as u32) as u16;
+            __t54.object_type = 0x0eu8;
+            __t54.class = 0x01u8;
+            __t54.r#type = 0x12u8;
+            __t54
+        },
+        {
+            let mut __t55: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t55.name = c"ObjectType".as_ptr() as *mut u8;
+            __t55.parse_args = 0x12i32 as u32;
+            __t55.runtime_args = 0x01i32 as u32;
+            __t55.flags = ((0x1000i32 | 0x0400i32 | 0x4000i32) as u32) as u16;
+            __t55.object_type = 0x00u8;
+            __t55.class = 0x00u8;
+            __t55.r#type = 0x02u8;
+            __t55
+        },
+        {
+            let mut __t56: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t56.name = c"LAnd".as_ptr() as *mut u8;
+            __t56.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32);
+            __t56.runtime_args = (0x06i32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t56.flags = ((0x1000i32 | 0x0400i32 | 0x0002i32 | 0x2000i32) as u32)
+                as u16;
+            __t56.object_type = 0x00u8;
+            __t56.class = 0x00u8;
+            __t56.r#type = 0x06u8;
+            __t56
+        },
+        {
+            let mut __t57: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t57.name = c"LOr".as_ptr() as *mut u8;
+            __t57.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32);
+            __t57.runtime_args = (0x06i32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t57.flags = ((0x1000i32 | 0x0400i32 | 0x0002i32 | 0x2000i32) as u32)
+                as u16;
+            __t57.object_type = 0x00u8;
+            __t57.class = 0x00u8;
+            __t57.r#type = 0x06u8;
+            __t57
+        },
+        {
+            let mut __t58: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t58.name = c"LNot".as_ptr() as *mut u8;
+            __t58.parse_args = 0x0ei32 as u32;
+            __t58.runtime_args = 0x06i32 as u32;
+            __t58.flags = ((0x1000i32 | 0x0400i32 | 0x2000i32) as u32) as u16;
+            __t58.object_type = 0x00u8;
+            __t58.class = 0x00u8;
+            __t58.r#type = 0x02u8;
+            __t58
+        },
+        {
+            let mut __t59: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t59.name = c"LEqual".as_ptr() as *mut u8;
+            __t59.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32);
+            __t59.runtime_args = (0x0ai32 as u32)
+                | (0x0ai32 as u32) << 1i32.wrapping_mul(5i32);
+            __t59.flags = ((0x1000i32 | 0x0400i32 | 0x0001i32 | 0x2000i32) as u32)
+                as u16;
+            __t59.object_type = 0x00u8;
+            __t59.class = 0x00u8;
+            __t59.r#type = 0x06u8;
+            __t59
+        },
+        {
+            let mut __t60: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t60.name = c"LGreater".as_ptr() as *mut u8;
+            __t60.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32);
+            __t60.runtime_args = (0x0ai32 as u32)
+                | (0x0ai32 as u32) << 1i32.wrapping_mul(5i32);
+            __t60.flags = ((0x1000i32 | 0x0400i32 | 0x0001i32 | 0x2000i32) as u32)
+                as u16;
+            __t60.object_type = 0x00u8;
+            __t60.class = 0x00u8;
+            __t60.r#type = 0x06u8;
+            __t60
+        },
+        {
+            let mut __t61: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t61.name = c"LLess".as_ptr() as *mut u8;
+            __t61.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32);
+            __t61.runtime_args = (0x0ai32 as u32)
+                | (0x0ai32 as u32) << 1i32.wrapping_mul(5i32);
+            __t61.flags = ((0x1000i32 | 0x0400i32 | 0x0001i32 | 0x2000i32) as u32)
+                as u16;
+            __t61.object_type = 0x00u8;
+            __t61.class = 0x00u8;
+            __t61.r#type = 0x06u8;
+            __t61
+        },
+        {
+            let mut __t62: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t62.name = c"If".as_ptr() as *mut u8;
+            __t62.parse_args = (0x0bi32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0fi32 as u32) << 2i32.wrapping_mul(5i32);
+            __t62.runtime_args = 0xffffffffu32;
+            __t62.flags = (0x1000i32 as u32) as u16;
+            __t62.object_type = 0x00u8;
+            __t62.class = 0x04u8;
+            __t62.r#type = 0x14u8;
+            __t62
+        },
+        {
+            let mut __t63: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t63.name = c"Else".as_ptr() as *mut u8;
+            __t63.parse_args = (0x0bi32 as u32)
+                | (0x0fi32 as u32) << 1i32.wrapping_mul(5i32);
+            __t63.runtime_args = 0xffffffffu32;
+            __t63.flags = (0x1000i32 as u32) as u16;
+            __t63.object_type = 0x00u8;
+            __t63.class = 0x04u8;
+            __t63.r#type = 0x14u8;
+            __t63
+        },
+        {
+            let mut __t64: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t64.name = c"While".as_ptr() as *mut u8;
+            __t64.parse_args = (0x0bi32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0fi32 as u32) << 2i32.wrapping_mul(5i32);
+            __t64.runtime_args = 0xffffffffu32;
+            __t64.flags = (0x1000i32 as u32) as u16;
+            __t64.object_type = 0x00u8;
+            __t64.class = 0x04u8;
+            __t64.r#type = 0x14u8;
+            __t64
+        },
+        {
+            let mut __t65: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t65.name = c"Noop".as_ptr() as *mut u8;
+            __t65.parse_args = 0x0i32 as u32;
+            __t65.runtime_args = 0x0i32 as u32;
+            __t65.flags = (0i32 as u32) as u16;
+            __t65.object_type = 0x00u8;
+            __t65.class = 0x04u8;
+            __t65.r#type = 0x14u8;
+            __t65
+        },
+        {
+            let mut __t66: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t66.name = c"Return".as_ptr() as *mut u8;
+            __t66.parse_args = 0x0ei32 as u32;
+            __t66.runtime_args = 0xffffffffu32;
+            __t66.flags = (0x1000i32 as u32) as u16;
+            __t66.object_type = 0x00u8;
+            __t66.class = 0x04u8;
+            __t66.r#type = 0x14u8;
+            __t66
+        },
+        {
+            let mut __t67: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t67.name = c"Break".as_ptr() as *mut u8;
+            __t67.parse_args = 0x0i32 as u32;
+            __t67.runtime_args = 0x0i32 as u32;
+            __t67.flags = (0i32 as u32) as u16;
+            __t67.object_type = 0x00u8;
+            __t67.class = 0x04u8;
+            __t67.r#type = 0x14u8;
+            __t67
+        },
+        {
+            let mut __t68: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t68.name = c"BreakPoint".as_ptr() as *mut u8;
+            __t68.parse_args = 0x0i32 as u32;
+            __t68.runtime_args = 0x0i32 as u32;
+            __t68.flags = (0i32 as u32) as u16;
+            __t68.object_type = 0x00u8;
+            __t68.class = 0x04u8;
+            __t68.r#type = 0x14u8;
+            __t68
+        },
+        {
+            let mut __t69: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t69.name = c"Ones".as_ptr() as *mut u8;
+            __t69.parse_args = 0x0i32 as u32;
+            __t69.runtime_args = 0x0i32 as u32;
+            __t69.flags = (0x2000i32 as u32) as u16;
+            __t69.object_type = 0x01u8;
+            __t69.class = 0x02u8;
+            __t69.r#type = 0x0du8;
+            __t69
+        },
+        {
+            let mut __t70: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t70.name = c"Mutex".as_ptr() as *mut u8;
+            __t70.parse_args = (0x08i32 as u32)
+                | (0x01i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t70.runtime_args = 0xffffffffu32;
+            __t70.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32)
+                as u32) as u16;
+            __t70.object_type = 0x09u8;
+            __t70.class = 0x03u8;
+            __t70.r#type = 0x17u8;
+            __t70
+        },
+        {
+            let mut __t71: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t71.name = c"Event".as_ptr() as *mut u8;
+            __t71.parse_args = 0x08i32 as u32;
+            __t71.runtime_args = 0xffffffffu32;
+            __t71.flags = ((0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32) as u32)
+                as u16;
+            __t71.object_type = 0x07u8;
+            __t71.class = 0x03u8;
+            __t71.r#type = 0x17u8;
+            __t71
+        },
+        {
+            let mut __t72: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t72.name = c"CondRefOf".as_ptr() as *mut u8;
+            __t72.parse_args = (0x12i32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t72.runtime_args = (0x0fi32 as u32)
+                | (0x0ci32 as u32) << 1i32.wrapping_mul(5i32);
+            __t72.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32) as u32) as u16;
+            __t72.object_type = 0x00u8;
+            __t72.class = 0x00u8;
+            __t72.r#type = 0x04u8;
+            __t72
+        },
+        {
+            let mut __t73: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t73.name = c"CreateField".as_ptr() as *mut u8;
+            __t73.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 3i32.wrapping_mul(5i32);
+            __t73.runtime_args = (0x0ei32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 3i32.wrapping_mul(5i32);
+            __t73.flags = ((0x1000i32 | 0x0200i32 | 0x0080i32 | 0x0020i32 | 0x0010i32
+                | 0x0008i32) as u32) as u16;
+            __t73.object_type = 0x0eu8;
+            __t73.class = 0x01u8;
+            __t73.r#type = 0x12u8;
+            __t73
+        },
+        {
+            let mut __t74: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t74.name = c"Load".as_ptr() as *mut u8;
+            __t74.parse_args = (0x09i32 as u32)
+                | (0x0ci32 as u32) << 1i32.wrapping_mul(5i32);
+            __t74.runtime_args = (0x0fi32 as u32)
+                | (0x16i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t74.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32) as u32) as u16;
+            __t74.object_type = 0x00u8;
+            __t74.class = 0x00u8;
+            __t74.r#type = 0x04u8;
+            __t74
+        },
+        {
+            let mut __t75: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t75.name = c"Stall".as_ptr() as *mut u8;
+            __t75.parse_args = 0x0ei32 as u32;
+            __t75.runtime_args = 0x06i32 as u32;
+            __t75.flags = (0x1000i32 as u32) as u16;
+            __t75.object_type = 0x00u8;
+            __t75.class = 0x00u8;
+            __t75.r#type = 0x01u8;
+            __t75
+        },
+        {
+            let mut __t76: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t76.name = c"Sleep".as_ptr() as *mut u8;
+            __t76.parse_args = 0x0ei32 as u32;
+            __t76.runtime_args = 0x06i32 as u32;
+            __t76.flags = (0x1000i32 as u32) as u16;
+            __t76.object_type = 0x00u8;
+            __t76.class = 0x00u8;
+            __t76.r#type = 0x01u8;
+            __t76
+        },
+        {
+            let mut __t77: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t77.name = c"Acquire".as_ptr() as *mut u8;
+            __t77.parse_args = (0x0ci32 as u32)
+                | (0x10i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t77.runtime_args = (0x06i32 as u32)
+                | (0x04i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t77.flags = ((0x1000i32 | 0x0400i32) as u32) as u16;
+            __t77.object_type = 0x00u8;
+            __t77.class = 0x00u8;
+            __t77.r#type = 0x06u8;
+            __t77
+        },
+        {
+            let mut __t78: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t78.name = c"Signal".as_ptr() as *mut u8;
+            __t78.parse_args = 0x0ci32 as u32;
+            __t78.runtime_args = 0x03i32 as u32;
+            __t78.flags = (0x1000i32 as u32) as u16;
+            __t78.object_type = 0x00u8;
+            __t78.class = 0x00u8;
+            __t78.r#type = 0x01u8;
+            __t78
+        },
+        {
+            let mut __t79: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t79.name = c"Wait".as_ptr() as *mut u8;
+            __t79.parse_args = (0x0ci32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32);
+            __t79.runtime_args = (0x06i32 as u32)
+                | (0x03i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t79.flags = ((0x1000i32 | 0x0400i32) as u32) as u16;
+            __t79.object_type = 0x00u8;
+            __t79.class = 0x00u8;
+            __t79.r#type = 0x06u8;
+            __t79
+        },
+        {
+            let mut __t80: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t80.name = c"Reset".as_ptr() as *mut u8;
+            __t80.parse_args = 0x0ci32 as u32;
+            __t80.runtime_args = 0x03i32 as u32;
+            __t80.flags = (0x1000i32 as u32) as u16;
+            __t80.object_type = 0x00u8;
+            __t80.class = 0x00u8;
+            __t80.r#type = 0x01u8;
+            __t80
+        },
+        {
+            let mut __t81: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t81.name = c"Release".as_ptr() as *mut u8;
+            __t81.parse_args = 0x0ci32 as u32;
+            __t81.runtime_args = 0x04i32 as u32;
+            __t81.flags = (0x1000i32 as u32) as u16;
+            __t81.object_type = 0x00u8;
+            __t81.class = 0x00u8;
+            __t81.r#type = 0x01u8;
+            __t81
+        },
+        {
+            let mut __t82: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t82.name = c"FromBCD".as_ptr() as *mut u8;
+            __t82.parse_args = (0x0ei32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t82.runtime_args = (0x10i32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t82.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t82.object_type = 0x00u8;
+            __t82.class = 0x00u8;
+            __t82.r#type = 0x04u8;
+            __t82
+        },
+        {
+            let mut __t83: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t83.name = c"ToBCD".as_ptr() as *mut u8;
+            __t83.parse_args = (0x0ei32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t83.runtime_args = (0x10i32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t83.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t83.object_type = 0x00u8;
+            __t83.class = 0x00u8;
+            __t83.r#type = 0x04u8;
+            __t83
+        },
+        {
+            let mut __t84: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t84.name = c"Unload".as_ptr() as *mut u8;
+            __t84.parse_args = 0x0ci32 as u32;
+            __t84.runtime_args = 0x05i32 as u32;
+            __t84.flags = (0x1000i32 as u32) as u16;
+            __t84.object_type = 0x00u8;
+            __t84.class = 0x00u8;
+            __t84.r#type = 0x01u8;
+            __t84
+        },
+        {
+            let mut __t85: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t85.name = c"Revision".as_ptr() as *mut u8;
+            __t85.parse_args = 0x0i32 as u32;
+            __t85.runtime_args = 0x0i32 as u32;
+            __t85.flags = (0i32 as u32) as u16;
+            __t85.object_type = 0x01u8;
+            __t85.class = 0x02u8;
+            __t85.r#type = 0x0du8;
+            __t85
+        },
+        {
+            let mut __t86: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t86.name = c"Debug".as_ptr() as *mut u8;
+            __t86.parse_args = 0x0i32 as u32;
+            __t86.runtime_args = 0x0i32 as u32;
+            __t86.flags = (0i32 as u32) as u16;
+            __t86.object_type = 0x14u8;
+            __t86.class = 0x02u8;
+            __t86.r#type = 0x0du8;
+            __t86
+        },
+        {
+            let mut __t87: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t87.name = c"Fatal".as_ptr() as *mut u8;
+            __t87.parse_args = (0x01i32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 2i32.wrapping_mul(5i32);
+            __t87.runtime_args = (0x06i32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t87.flags = (0x1000i32 as u32) as u16;
+            __t87.object_type = 0x00u8;
+            __t87.class = 0x00u8;
+            __t87.r#type = 0x09u8;
+            __t87
+        },
+        {
+            let mut __t88: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t88.name = c"OperationRegion".as_ptr() as *mut u8;
+            __t88.parse_args = (0x08i32 as u32)
+                | (0x01i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 3i32.wrapping_mul(5i32);
+            __t88.runtime_args = (0x06i32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t88.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32
+                | 0x0020i32) as u32) as u16;
+            __t88.object_type = 0x0au8;
+            __t88.class = 0x03u8;
+            __t88.r#type = 0x18u8;
+            __t88
+        },
+        {
+            let mut __t89: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t89.name = c"Field".as_ptr() as *mut u8;
+            __t89.parse_args = (0x0bi32 as u32)
+                | (0x09i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x01i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x07i32 as u32) << 3i32.wrapping_mul(5i32);
+            __t89.runtime_args = 0xffffffffu32;
+            __t89.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0010i32) as u32)
+                as u16;
+            __t89.object_type = 0x00u8;
+            __t89.class = 0x03u8;
+            __t89.r#type = 0x16u8;
+            __t89
+        },
+        {
+            let mut __t90: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t90.name = c"Device".as_ptr() as *mut u8;
+            __t90.parse_args = (0x0bi32 as u32)
+                | (0x08i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0ai32 as u32) << 2i32.wrapping_mul(5i32);
+            __t90.runtime_args = 0xffffffffu32;
+            __t90.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32)
+                as u32) as u16;
+            __t90.object_type = 0x06u8;
+            __t90.class = 0x03u8;
+            __t90.r#type = 0x15u8;
+            __t90
+        },
+        {
+            let mut __t91: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t91.name = c"Processor".as_ptr() as *mut u8;
+            __t91.parse_args = (0x0bi32 as u32)
+                | (0x08i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x01i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 3i32.wrapping_mul(5i32)
+                | (0x01i32 as u32) << 4i32.wrapping_mul(5i32)
+                | (0x0ai32 as u32) << 5i32.wrapping_mul(5i32);
+            __t91.runtime_args = 0xffffffffu32;
+            __t91.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32)
+                as u32) as u16;
+            __t91.object_type = 0x0cu8;
+            __t91.class = 0x03u8;
+            __t91.r#type = 0x17u8;
+            __t91
+        },
+        {
+            let mut __t92: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t92.name = c"PowerResource".as_ptr() as *mut u8;
+            __t92.parse_args = (0x0bi32 as u32)
+                | (0x08i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x01i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x10i32 as u32) << 3i32.wrapping_mul(5i32)
+                | (0x0ai32 as u32) << 4i32.wrapping_mul(5i32);
+            __t92.runtime_args = 0xffffffffu32;
+            __t92.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32)
+                as u32) as u16;
+            __t92.object_type = 0x0bu8;
+            __t92.class = 0x03u8;
+            __t92.r#type = 0x17u8;
+            __t92
+        },
+        {
+            let mut __t93: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t93.name = c"ThermalZone".as_ptr() as *mut u8;
+            __t93.parse_args = (0x0bi32 as u32)
+                | (0x08i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0ai32 as u32) << 2i32.wrapping_mul(5i32);
+            __t93.runtime_args = 0xffffffffu32;
+            __t93.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32)
+                as u32) as u16;
+            __t93.object_type = 0x0du8;
+            __t93.class = 0x03u8;
+            __t93.r#type = 0x15u8;
+            __t93
+        },
+        {
+            let mut __t94: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t94.name = c"IndexField".as_ptr() as *mut u8;
+            __t94.parse_args = (0x0bi32 as u32)
+                | (0x09i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x09i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x01i32 as u32) << 3i32.wrapping_mul(5i32)
+                | (0x07i32 as u32) << 4i32.wrapping_mul(5i32);
+            __t94.runtime_args = 0xffffffffu32;
+            __t94.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0010i32) as u32)
+                as u16;
+            __t94.object_type = 0x00u8;
+            __t94.class = 0x03u8;
+            __t94.r#type = 0x16u8;
+            __t94
+        },
+        {
+            let mut __t95: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t95.name = c"BankField".as_ptr() as *mut u8;
+            __t95.parse_args = (0x0bi32 as u32)
+                | (0x09i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x09i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 3i32.wrapping_mul(5i32)
+                | (0x01i32 as u32) << 4i32.wrapping_mul(5i32)
+                | (0x07i32 as u32) << 5i32.wrapping_mul(5i32);
+            __t95.runtime_args = 0x06i32 as u32;
+            __t95.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0010i32 | 0x0020i32)
+                as u32) as u16;
+            __t95.object_type = 0x12u8;
+            __t95.class = 0x03u8;
+            __t95.r#type = 0x16u8;
+            __t95
+        },
+        {
+            let mut __t96: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t96.name = c"LNotEqual".as_ptr() as *mut u8;
+            __t96.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32);
+            __t96.runtime_args = 0xffffffffu32;
+            __t96.flags = ((0x1000i32 | 0x2000i32) as u32) as u16;
+            __t96.object_type = 0x00u8;
+            __t96.class = 0x07u8;
+            __t96.r#type = 0x1bu8;
+            __t96
+        },
+        {
+            let mut __t97: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t97.name = c"LLessEqual".as_ptr() as *mut u8;
+            __t97.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32);
+            __t97.runtime_args = 0xffffffffu32;
+            __t97.flags = ((0x1000i32 | 0x2000i32) as u32) as u16;
+            __t97.object_type = 0x00u8;
+            __t97.class = 0x07u8;
+            __t97.r#type = 0x1bu8;
+            __t97
+        },
+        {
+            let mut __t98: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t98.name = c"LGreaterEqual".as_ptr() as *mut u8;
+            __t98.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32);
+            __t98.runtime_args = 0xffffffffu32;
+            __t98.flags = ((0x1000i32 | 0x2000i32) as u32) as u16;
+            __t98.object_type = 0x00u8;
+            __t98.class = 0x07u8;
+            __t98.r#type = 0x1bu8;
+            __t98
+        },
+        {
+            let mut __t99: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t99.name = c"-NamePath-".as_ptr() as *mut u8;
+            __t99.parse_args = 0x09i32 as u32;
+            __t99.runtime_args = 0xffffffffu32;
+            __t99.flags = ((0x0200i32 | 0x0080i32) as u32) as u16;
+            __t99.object_type = 0x14u8;
+            __t99.class = 0x02u8;
+            __t99.r#type = 0x0cu8;
+            __t99
+        },
+        {
+            let mut __t100: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t100.name = c"-MethodCall-".as_ptr() as *mut u8;
+            __t100.parse_args = 0x09i32 as u32;
+            __t100.runtime_args = 0xffffffffu32;
+            __t100.flags = ((0x1000i32 | 0x0200i32 | 0x0080i32) as u32) as u16;
+            __t100.object_type = 0x08u8;
+            __t100.class = 0x09u8;
+            __t100.r#type = 0x11u8;
+            __t100
+        },
+        {
+            let mut __t101: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t101.name = c"-ByteList-".as_ptr() as *mut u8;
+            __t101.parse_args = 0x09i32 as u32;
+            __t101.runtime_args = 0xffffffffu32;
+            __t101.flags = (0i32 as u32) as u16;
+            __t101.object_type = 0x00u8;
+            __t101.class = 0x02u8;
+            __t101.r#type = 0x0cu8;
+            __t101
+        },
+        {
+            let mut __t102: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t102.name = c"-ReservedField-".as_ptr() as *mut u8;
+            __t102.parse_args = 0x09i32 as u32;
+            __t102.runtime_args = 0xffffffffu32;
+            __t102.flags = (0i32 as u32) as u16;
+            __t102.object_type = 0x00u8;
+            __t102.class = 0x07u8;
+            __t102.r#type = 0x1bu8;
+            __t102
+        },
+        {
+            let mut __t103: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t103.name = c"-NamedField-".as_ptr() as *mut u8;
+            __t103.parse_args = 0x09i32 as u32;
+            __t103.runtime_args = 0xffffffffu32;
+            __t103.flags = ((0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32) as u32)
+                as u16;
+            __t103.object_type = 0x00u8;
+            __t103.class = 0x07u8;
+            __t103.r#type = 0x1bu8;
+            __t103
+        },
+        {
+            let mut __t104: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t104.name = c"-AccessField-".as_ptr() as *mut u8;
+            __t104.parse_args = 0x09i32 as u32;
+            __t104.runtime_args = 0xffffffffu32;
+            __t104.flags = (0i32 as u32) as u16;
+            __t104.object_type = 0x00u8;
+            __t104.class = 0x07u8;
+            __t104.r#type = 0x1bu8;
+            __t104
+        },
+        {
+            let mut __t105: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t105.name = c"-StaticString".as_ptr() as *mut u8;
+            __t105.parse_args = 0x09i32 as u32;
+            __t105.runtime_args = 0xffffffffu32;
+            __t105.flags = (0i32 as u32) as u16;
+            __t105.object_type = 0x00u8;
+            __t105.class = 0x07u8;
+            __t105.r#type = 0x1bu8;
+            __t105
+        },
+        {
+            let mut __t106: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t106.name = c"-Return Value-".as_ptr() as *mut u8;
+            __t106.parse_args = 0x0i32 as u32;
+            __t106.runtime_args = 0x0i32 as u32;
+            __t106.flags = ((0x1000i32 | 0x0400i32) as u32) as u16;
+            __t106.object_type = 0x00u8;
+            __t106.class = 0x08u8;
+            __t106.r#type = 0x19u8;
+            __t106
+        },
+        {
+            let mut __t107: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t107.name = c"-UNKNOWN_OP-".as_ptr() as *mut u8;
+            __t107.parse_args = 0x0i32 as u32;
+            __t107.runtime_args = 0x0i32 as u32;
+            __t107.flags = (0x1000i32 as u32) as u16;
+            __t107.object_type = 0x1eu8;
+            __t107.class = 0x0au8;
+            __t107.r#type = 0x1bu8;
+            __t107
+        },
+        {
+            let mut __t108: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t108.name = c"-ASCII_ONLY-".as_ptr() as *mut u8;
+            __t108.parse_args = 0x0i32 as u32;
+            __t108.runtime_args = 0x0i32 as u32;
+            __t108.flags = (0x1000i32 as u32) as u16;
+            __t108.object_type = 0x00u8;
+            __t108.class = 0x05u8;
+            __t108.r#type = 0x1bu8;
+            __t108
+        },
+        {
+            let mut __t109: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t109.name = c"-PREFIX_ONLY-".as_ptr() as *mut u8;
+            __t109.parse_args = 0x0i32 as u32;
+            __t109.runtime_args = 0x0i32 as u32;
+            __t109.flags = (0x1000i32 as u32) as u16;
+            __t109.object_type = 0x00u8;
+            __t109.class = 0x06u8;
+            __t109.r#type = 0x1bu8;
+            __t109
+        },
+        {
+            let mut __t110: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t110.name = c"QwordConst".as_ptr() as *mut u8;
+            __t110.parse_args = 0x11i32 as u32;
+            __t110.runtime_args = 0xffffffffu32;
+            __t110.flags = (0x2000i32 as u32) as u16;
+            __t110.object_type = 0x01u8;
+            __t110.class = 0x02u8;
+            __t110.r#type = 0x0cu8;
+            __t110
+        },
+        {
+            let mut __t111: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t111.name = c"Package".as_ptr() as *mut u8;
+            __t111.parse_args = (0x0bi32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x05i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t111.runtime_args = 0x06i32 as u32;
+            __t111.flags = ((0x1000i32 | 0x0020i32) as u32) as u16;
+            __t111.object_type = 0x04u8;
+            __t111.class = 0x01u8;
+            __t111.r#type = 0x13u8;
+            __t111
+        },
+        {
+            let mut __t112: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t112.name = c"ConcatenateResTemplate".as_ptr() as *mut u8;
+            __t112.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t112.runtime_args = (0x0fi32 as u32)
+                | (0x08i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t112.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t112.object_type = 0x00u8;
+            __t112.class = 0x00u8;
+            __t112.r#type = 0x07u8;
+            __t112
+        },
+        {
+            let mut __t113: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t113.name = c"Mod".as_ptr() as *mut u8;
+            __t113.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t113.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t113.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t113.object_type = 0x00u8;
+            __t113.class = 0x00u8;
+            __t113.r#type = 0x07u8;
+            __t113
+        },
+        {
+            let mut __t114: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t114.name = c"CreateQWordField".as_ptr() as *mut u8;
+            __t114.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t114.runtime_args = (0x0ei32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t114.flags = ((0x1000i32 | 0x0200i32 | 0x0080i32 | 0x0020i32 | 0x0008i32)
+                as u32) as u16;
+            __t114.object_type = 0x0eu8;
+            __t114.class = 0x01u8;
+            __t114.r#type = 0x12u8;
+            __t114
+        },
+        {
+            let mut __t115: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t115.name = c"ToBuffer".as_ptr() as *mut u8;
+            __t115.parse_args = (0x0ei32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t115.runtime_args = (0x10i32 as u32)
+                | (0x0ai32 as u32) << 1i32.wrapping_mul(5i32);
+            __t115.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t115.object_type = 0x00u8;
+            __t115.class = 0x00u8;
+            __t115.r#type = 0x04u8;
+            __t115
+        },
+        {
+            let mut __t116: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t116.name = c"ToDecimalString".as_ptr() as *mut u8;
+            __t116.parse_args = (0x0ei32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t116.runtime_args = (0x10i32 as u32)
+                | (0x0ai32 as u32) << 1i32.wrapping_mul(5i32);
+            __t116.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t116.object_type = 0x00u8;
+            __t116.class = 0x00u8;
+            __t116.r#type = 0x04u8;
+            __t116
+        },
+        {
+            let mut __t117: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t117.name = c"ToHexString".as_ptr() as *mut u8;
+            __t117.parse_args = (0x0ei32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t117.runtime_args = (0x10i32 as u32)
+                | (0x0ai32 as u32) << 1i32.wrapping_mul(5i32);
+            __t117.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t117.object_type = 0x00u8;
+            __t117.class = 0x00u8;
+            __t117.r#type = 0x04u8;
+            __t117
+        },
+        {
+            let mut __t118: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t118.name = c"ToInteger".as_ptr() as *mut u8;
+            __t118.parse_args = (0x0ei32 as u32)
+                | (0x0di32 as u32) << 1i32.wrapping_mul(5i32);
+            __t118.runtime_args = (0x10i32 as u32)
+                | (0x0ai32 as u32) << 1i32.wrapping_mul(5i32);
+            __t118.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t118.object_type = 0x00u8;
+            __t118.class = 0x00u8;
+            __t118.r#type = 0x04u8;
+            __t118
+        },
+        {
+            let mut __t119: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t119.name = c"ToString".as_ptr() as *mut u8;
+            __t119.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 2i32.wrapping_mul(5i32);
+            __t119.runtime_args = (0x10i32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x08i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t119.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t119.object_type = 0x00u8;
+            __t119.class = 0x00u8;
+            __t119.r#type = 0x07u8;
+            __t119
+        },
+        {
+            let mut __t120: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t120.name = c"CopyObject".as_ptr() as *mut u8;
+            __t120.parse_args = (0x0ei32 as u32)
+                | (0x12i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t120.runtime_args = (0x11i32 as u32)
+                | (0x01i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t120.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32) as u32) as u16;
+            __t120.object_type = 0x00u8;
+            __t120.class = 0x00u8;
+            __t120.r#type = 0x04u8;
+            __t120
+        },
+        {
+            let mut __t121: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t121.name = c"Mid".as_ptr() as *mut u8;
+            __t121.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x0di32 as u32) << 3i32.wrapping_mul(5i32);
+            __t121.runtime_args = (0x0fi32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x06i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x09i32 as u32) << 3i32.wrapping_mul(5i32);
+            __t121.flags = ((0x1000i32 | 0x0800i32 | 0x0400i32 | 0x2000i32) as u32)
+                as u16;
+            __t121.object_type = 0x00u8;
+            __t121.class = 0x00u8;
+            __t121.r#type = 0x0au8;
+            __t121
+        },
+        {
+            let mut __t122: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t122.name = c"Continue".as_ptr() as *mut u8;
+            __t122.parse_args = 0x0i32 as u32;
+            __t122.runtime_args = 0xffffffffu32;
+            __t122.flags = (0i32 as u32) as u16;
+            __t122.object_type = 0x00u8;
+            __t122.class = 0x04u8;
+            __t122.r#type = 0x14u8;
+            __t122
+        },
+        {
+            let mut __t123: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t123.name = c"LoadTable".as_ptr() as *mut u8;
+            __t123.parse_args = (0x0ei32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 3i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 4i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 5i32.wrapping_mul(5i32);
+            __t123.runtime_args = (0x01i32 as u32)
+                | (0x07i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x07i32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x07i32 as u32) << 3i32.wrapping_mul(5i32)
+                | (0x07i32 as u32) << 4i32.wrapping_mul(5i32)
+                | (0x07i32 as u32) << 5i32.wrapping_mul(5i32);
+            __t123.flags = ((0x1000i32 | 0x0400i32) as u32) as u16;
+            __t123.object_type = 0x00u8;
+            __t123.class = 0x00u8;
+            __t123.r#type = 0x0bu8;
+            __t123
+        },
+        {
+            let mut __t124: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t124.name = c"DataTableRegion".as_ptr() as *mut u8;
+            __t124.parse_args = (0x08i32 as u32)
+                | (0x0ei32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 2i32.wrapping_mul(5i32)
+                | (0x0ei32 as u32) << 3i32.wrapping_mul(5i32);
+            __t124.runtime_args = (0x07i32 as u32)
+                | (0x07i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x07i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t124.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32
+                | 0x0020i32) as u32) as u16;
+            __t124.object_type = 0x0au8;
+            __t124.class = 0x03u8;
+            __t124.r#type = 0x18u8;
+            __t124
+        },
+        {
+            let mut __t125: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t125.name = c"[EvalSubTree]".as_ptr() as *mut u8;
+            __t125.parse_args = (0x0bi32 as u32)
+                | (0x08i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x0fi32 as u32) << 2i32.wrapping_mul(5i32);
+            __t125.runtime_args = 0xffffffffu32;
+            __t125.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32) as u32)
+                as u16;
+            __t125.object_type = 0x00u8;
+            __t125.class = 0x03u8;
+            __t125.r#type = 0x15u8;
+            __t125
+        },
+        {
+            let mut __t126: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t126.name = c"Timer".as_ptr() as *mut u8;
+            __t126.parse_args = 0x0i32 as u32;
+            __t126.runtime_args = 0x0i32 as u32;
+            __t126.flags = ((0x0400i32 | 0x4000i32) as u32) as u16;
+            __t126.object_type = 0x00u8;
+            __t126.class = 0x00u8;
+            __t126.r#type = 0x00u8;
+            __t126
+        },
+        {
+            let mut __t127: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t127.name = c"-ConnectField-".as_ptr() as *mut u8;
+            __t127.parse_args = 0x09i32 as u32;
+            __t127.runtime_args = 0xffffffffu32;
+            __t127.flags = (0x1000i32 as u32) as u16;
+            __t127.object_type = 0x00u8;
+            __t127.class = 0x07u8;
+            __t127.r#type = 0x1bu8;
+            __t127
+        },
+        {
+            let mut __t128: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t128.name = c"-ExtAccessField-".as_ptr() as *mut u8;
+            __t128.parse_args = 0x09i32 as u32;
+            __t128.runtime_args = 0xffffffffu32;
+            __t128.flags = (0i32 as u32) as u16;
+            __t128.object_type = 0x00u8;
+            __t128.class = 0x07u8;
+            __t128.r#type = 0x1bu8;
+            __t128
+        },
+        {
+            let mut __t129: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t129.name = c"External".as_ptr() as *mut u8;
+            __t129.parse_args = (0x08i32 as u32)
+                | (0x01i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x01i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t129.runtime_args = (0x06i32 as u32)
+                | (0x06i32 as u32) << 1i32.wrapping_mul(5i32)
+                | (0x07i32 as u32) << 2i32.wrapping_mul(5i32);
+            __t129.flags = ((0x1000i32 | 0x0200i32 | 0x0100i32 | 0x0080i32 | 0x0040i32)
+                as u32) as u16;
+            __t129.object_type = 0x00u8;
+            __t129.class = 0x03u8;
+            __t129.r#type = 0x17u8;
+            __t129
+        },
+        {
+            let mut __t130: acpi_opcode_info = unsafe { core::mem::zeroed() };
+            __t130.name = c"Comment".as_ptr() as *mut u8;
+            __t130.parse_args = (0x01i32 as u32)
+                | (0x14i32 as u32) << 1i32.wrapping_mul(5i32);
+            __t130.runtime_args = 0xffffffffu32;
+            __t130.flags = (0x2000i32 as u32) as u16;
+            __t130.object_type = 0x02u8;
+            __t130.class = 0x02u8;
+            __t130.r#type = 0x0cu8;
+            __t130
+        },
+    ],
+);
 
-static _acpi_module_name: [u8; 9] = [112, 115, 111, 112, 99, 111, 100, 101, 0];
+static _acpi_module_name: [u8; 9] = *b"psopcode\0";
 
 // NAME:        acpi_gbl_aml_op_info
 //

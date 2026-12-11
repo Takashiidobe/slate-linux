@@ -2420,6 +2420,8 @@
 //
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Common-Function-Attributes.html#index-retain-function-attribute
 // clang: https://clang.llvm.org/docs/AttributeReference.html#retain
+const BITS_PER_MPI_LIMB: i32 = 64i32;
+
 unsafe extern "C" {
     fn up(arg0: *mut semaphore);
 }
@@ -2432,17 +2434,15 @@ unsafe extern "C" {
 /// clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2459,35 +2459,31 @@ struct qspinlock {
 // 11-31: tail cpu (+1)
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct raw_spinlock {
     raw_lock: qspinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2497,12 +2493,9 @@ struct semaphore {
     first_waiter: *mut semaphore_waiter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct semaphore_waiter {
-}
-
+struct semaphore_waiter {}
 
 // Shift U (pointed to by UP and USIZE digits long) CNT bits to the left
 // and store the USIZE least significant digits of the result at WP.
@@ -2512,33 +2505,39 @@ struct semaphore_waiter {
 // 1. 0 < CNT < BITS_PER_MP_LIMB
 // 2. If the result is to be written over the input, WP must be >= UP.
 #[unsafe(no_mangle)]
-extern "C" fn mpihelp_lshift(mut wp: *mut u64, up: *mut u64, usize: i32, sh_1: u32) -> u64 {
-let mut high_limb: u64 = 0;
-let mut low_limb: u64 = 0;
-let mut sh_2: u32 = 0;
-let mut i: i32 = 0;
-let mut retval: u64 = 0;
-let __v0: *mut u64 = wp;
-wp = __v0.wrapping_offset(1 as isize);
-sh_2 = 64u32.wrapping_sub(sh_1);
-i = usize.wrapping_sub(1);
-low_limb = unsafe { *up.wrapping_offset(i as isize) };
-retval = low_limb >> sh_2;
-high_limb = low_limb;
-loop {
-let __v3: i32 = i.wrapping_sub(1);
-i = __v3;
-if __v3 < 0 {
-break;
-}
-low_limb = unsafe { *up.wrapping_offset(i as isize) };
-unsafe {
-*wp.wrapping_offset(i as isize) = high_limb << sh_1 | low_limb >> sh_2;
-}
-high_limb = low_limb;
-}
-unsafe {
-*wp.wrapping_offset(i as isize) = high_limb << sh_1;
-}
-retval
+extern "C" fn mpihelp_lshift(
+    mut wp: *mut u64,
+    up: *mut u64,
+    usize: i32,
+    cnt: u32,
+) -> u64 {
+    let mut high_limb: u64 = 0;
+    let mut low_limb: u64 = 0;
+    let mut sh_1: u32 = 0;
+    let mut sh_2: u32 = 0;
+    let mut i: i32 = 0;
+    let mut retval: u64 = 0;
+    sh_1 = cnt;
+    wp = wp.wrapping_offset(1 as isize);
+    sh_2 = (BITS_PER_MPI_LIMB as u32).wrapping_sub(sh_1);
+    i = usize.wrapping_sub(1);
+    low_limb = unsafe { *up.wrapping_offset(i as isize) };
+    retval = low_limb >> sh_2;
+    high_limb = low_limb;
+    loop {
+        let __v0: i32 = i.wrapping_sub(1);
+        i = __v0;
+        if __v0 < 0 {
+            break;
+        }
+        low_limb = unsafe { *up.wrapping_offset(i as isize) };
+        unsafe {
+            *wp.wrapping_offset(i as isize) = high_limb << sh_1 | low_limb >> sh_2;
+        }
+        high_limb = low_limb;
+    }
+    unsafe {
+        *wp.wrapping_offset(i as isize) = high_limb << sh_1;
+    }
+    retval
 }

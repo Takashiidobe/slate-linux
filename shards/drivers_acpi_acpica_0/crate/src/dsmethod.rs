@@ -443,11 +443,6 @@
 //! These are the negative, (1 - phi) = phi**2 = (3 - sqrt(5))/2,
 //! which is very slightly easier to multiply by and makes no
 //! difference to the hash distribution.
-//! Data type ranges
-//! Note: These macros are designed to be compiler independent as well as
-//! working around problems that some 32-bit compilers have with 64-bit
-//! constants.
-//! Internal control codes
 //! For values, see Producer/Consumer above
 //! Debug level macros that are used in the DEBUG_PRINT macros
 //! Operand Stack (in WALK_STATE), Must be large enough to contain METHOD_MAX_ARG
@@ -482,9 +477,6 @@
 // IS_BUILTIN(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y', 0
 // otherwise. For boolean options, this is equivalent to
 // IS_ENABLED(CONFIG_FOO).
-// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
-// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
-// autoconf.h.
 // IS_REACHABLE(CONFIG_FOO) evaluates to 1 if the currently compiled
 // code can call a function defined in code compiled based on CONFIG_FOO.
 // This is similar to IS_ENABLED(), but returns false when invoked from
@@ -1293,36 +1285,6 @@
 // value of "*ptr".
 //
 // xadd() is locked when multiple CPUs are online
-// Physical address zone modifiers (see linux/mmzone.h - low four bits)
-//
-// Do not put any conditional on these. If necessary modify the definitions
-// without the underscores and use them consistently. The definitions here may
-// be used in bit comparisons.
-// DOC: Page mobility and placement hints
-//
-// Page mobility and placement hints
-//
-// These flags provide hints about how mobile the page is. Pages with similar
-// mobility are placed within the same pageblocks to minimise problems due
-// to external fragmentation.
-//
-// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
-// moved by page migration during memory compaction or can be reclaimed.
-//
-// %__GFP_RECLAIMABLE is used for slab allocations that specify
-// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
-//
-// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
-// these pages will be spread between local zones to avoid all the dirty
-// pages being in one zone (fair zone allocation policy).
-//
-// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
-//
-// %__GFP_THISNODE forces the allocation to be satisfied from the requested
-// node with no fallbacks or placement policy enforcements.
-//
-// %__GFP_ACCOUNT causes the allocation to be accounted to the active
-// cgroup context.
 // DOC: Reclaim modifiers
 //
 // Reclaim modifiers
@@ -1684,7 +1646,6 @@
 // @lock:	The lock variable
 // Maximum number of zones on a zonelist
 // zone_idx() returns 0 for the ZONE_DMA zone, 1 for the ZONE_NORMAL zone, etc.
-// 0xFF
 // Value returned by acpi_os_get_thread_id. There is no standard "thread_id"
 // across operating systems or even the various UNIX systems. Since ACPICA
 // only needs the thread ID as a unique thread identifier, we use a u64
@@ -1696,8 +1657,6 @@
 // These macros are used if the host OS does not support a mutex object.
 // Map the OSL Mutex interfaces to binary semaphores.
 // Fixed by ACPI spec
-// u16, as per ACPI spec
-// Arg#, Local#, Name, Debug, ref_of, Index
 // The module name is used primarily for error and debug messages.
 // The __FILE__ macro is not very useful for this, because it
 // usually includes the entire pathname to the module making the
@@ -1722,488 +1681,975 @@
 //   gcc: https://gcc.gnu.org/onlinedocs/gcc/Other-Builtins.html#index-_005f_005fbuiltin_005fcounted_005fby_005fref
 // clang: https://clang.llvm.org/docs/LanguageExtensions.html#builtin-counted-by-ref
 macro_rules! ACPI_CAST_PTR {
-($t:ty, $p:expr) => {
-(($p) as u64) as *mut $t
-};
+    ($t:ty, $p:expr) => {
+        (($p) as u64) as *mut $t
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT_RAW__3 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr) => {
+        ACPI_DO_DEBUG_PRINT__2!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__2 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__3 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT__4 {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr, $plist__9:expr, $plist__10:expr, $plist__11:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8,
+            $plist__9,
+            $plist__10,
+            $plist__11
+        );
+    };
+}
+
+macro_rules! ACPI_DEBUG_PRINT {
+    ($plist__0:expr, $plist__1:expr, $plist__3:expr, $plist__4:expr, $plist__5:expr, $plist__7:expr, $plist__8:expr) => {
+        ACPI_DO_DEBUG_PRINT!(
+            $plist__0,
+            $plist__3,
+            $plist__4,
+            $plist__5,
+            $plist__1,
+            $plist__7,
+            $plist__8
+        );
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT__2 {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print_raw(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
+}
+
+macro_rules! ACPI_DO_DEBUG_PRINT {
+    ($level:expr, $line:expr, $filename:expr, $modulename:expr, $component:expr, $__VA_ARGS____0:expr $(, $__VA_ARGS__:expr)*) => {
+        if ACPI_IS_DEBUG_ENABLED!($level, $component) {
+            unsafe {
+                acpi_debug_print(
+                    $level,
+                    ($line) as u32,
+                    ($filename) as *const u8,
+                    $modulename,
+                    ($component) as u32,
+                    ($__VA_ARGS____0) as *const u8,
+                    $($__VA_ARGS__,)*
+                )
+            };
+        }
+    };
 }
 
 macro_rules! ACPI_ERROR {
-($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
-unsafe { acpi_error($plist__0, ($plist__1) as u32, ($plist__2) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr, $plist__1:expr, $plist__2:expr $(, $plist:expr)*) => {
+        unsafe {
+            acpi_error(
+                $plist__0,
+                ($plist__1) as u32,
+                ($plist__2) as *const u8,
+                $($plist,)*
+            )
+        };
+    };
 }
 
 macro_rules! ACPI_FAILURE {
-($a:expr) => {
-$a
-};
+    ($a:expr) => {
+        $a
+    };
 }
 
 macro_rules! ACPI_FREE {
-($a:expr) => {
-acpi_os_free(($a) as *mut ());
-};
+    ($a:expr) => {
+        acpi_os_free(($a) as *mut ());
+    };
 }
 
 macro_rules! ACPI_FUNCTION_ENTRY {
-() => {
-unsafe { acpi_ut_track_stack_ptr() };
-};
+    () => {
+        unsafe { acpi_ut_track_stack_ptr() };
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__7 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__28!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__29 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__58!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__11 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__77!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__33 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__82!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__49 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__6!(*mut (), $pointer);
-};
+macro_rules! ACPI_FUNCTION_TRACE_PTR__40 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__16!(*mut (), $pointer);
+    };
+}
+
+macro_rules! ACPI_FUNCTION_TRACE_PTR__44 {
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__19!(*mut (), $pointer);
+    };
 }
 
 macro_rules! ACPI_FUNCTION_TRACE_PTR__58 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__14!(*mut (), $pointer);
-};
+    ($pointer:expr) => {
+        ACPI_TRACE_ENTRY__89!(*mut (), $pointer);
+    };
 }
 
-macro_rules! ACPI_FUNCTION_TRACE_PTR__82 {
-($pointer:expr) => {
-ACPI_TRACE_ENTRY__59!(*mut (), $pointer);
-};
-}
-
-macro_rules! ACPI_FUNCTION_TRACE__52 {
-() => {
-unsafe { acpi_ut_trace(252u32, c"acpi_ds_create_method_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32) };
-};
+macro_rules! ACPI_FUNCTION_TRACE__96 {
+    () => {
+        unsafe {
+            acpi_ut_trace(
+                252u32,
+                c"acpi_ds_create_method_mutex".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+            )
+        };
+    };
 }
 
 /// Error reporting. Callers module and line number are inserted by AE_INFO,
 /// the plist contains a set of parens to allow variable-length lists.
 /// These macros are used for both the debug and non-debug versions of the code.
 macro_rules! ACPI_INFO {
-($plist__0:expr $(, $plist:expr)*) => {
-unsafe { acpi_info(($plist__0) as *const u8, $($plist),*) };
-};
+    ($plist__0:expr $(, $plist:expr)*) => {
+        unsafe { acpi_info(($plist__0) as *const u8, $($plist,)*) };
+    };
 }
 
 macro_rules! ACPI_IS_DEBUG_ENABLED {
-($level:expr, $component:expr) => {
-($level) & unsafe { acpi_dbg_level } != 0 && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
-};
+    ($level:expr, $component:expr) => {
+        ($level) & unsafe { acpi_dbg_level } != 0
+            && (($component) as u32) & unsafe { acpi_dbg_layer } != 0
+    };
 }
 
+const ACPI_METHOD_IGNORE_SYNC_LEVEL: i32 = 0x10i32;
+
+const ACPI_METHOD_INTERNAL_ONLY: i32 = 0x02i32;
+
+const ACPI_METHOD_MODIFIED_NAMESPACE: i32 = 0x20i32;
+
+const ACPI_METHOD_MODULE_LEVEL: i32 = 0x01i32;
+
+const ACPI_METHOD_NUM_ARGS: i32 = 7i32;
+
+const ACPI_METHOD_NUM_LOCALS: i32 = 8i32;
+
+const ACPI_METHOD_SERIALIZED_PENDING: i32 = 0x08i32;
+
+const ACPI_METHOD_SERIALIZED: i32 = 0x04i32;
+
 macro_rules! ACPI_PTR_DIFF {
-($a:expr, $b:expr) => {
-((unsafe { ACPI_CAST_PTR!(u8, $a).offset_from(ACPI_CAST_PTR!(u8, $b) as *mut u8) }) as i64) as u64
-};
+    ($a:expr, $b:expr) => {
+        unsafe {
+            (ACPI_CAST_PTR!(u8, $a).offset_from(ACPI_CAST_PTR!(u8, $b) as *mut u8)
+                as i64) as u64
+        }
+    };
 }
 
 /// Success is always zero, failure is non-zero
 macro_rules! ACPI_SUCCESS {
-($a:expr) => {
-($a) == 0
-};
+    ($a:expr) => {
+        !(($a) != 0)
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__6 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(298u32, c"acpi_ds_begin_method_execution".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__16 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                711u32,
+                c"acpi_ds_terminate_control_method".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__14 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(466u32, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__19 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                466u32,
+                c"acpi_ds_call_control_method".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__28 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(621u32, c"acpi_ds_restart_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__58 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                621u32,
+                c"acpi_ds_restart_control_method".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__59 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(62u32, c"acpi_ds_auto_serialize_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__82 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                62u32,
+                c"acpi_ds_auto_serialize_method".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_ENTRY__77 {
-($type:ty, $param:expr) => {
-unsafe { acpi_ut_trace_ptr(711u32, c"acpi_ds_terminate_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, (($param) as $type) as *const ()) };
-};
+macro_rules! ACPI_TRACE_ENTRY__89 {
+    ($type:ty, $param:expr) => {
+        unsafe {
+            acpi_ut_trace_ptr(
+                298u32,
+                c"acpi_ds_begin_method_execution".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+                (($param) as $type) as *const (),
+            )
+        };
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__213 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(505i32 as $type, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__266 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(271i32 as $type, c"acpi_ds_create_method_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__22 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    311u32,
+                    c"acpi_ds_begin_method_execution".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__302 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(93i32 as $type, c"acpi_ds_auto_serialize_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__377 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(651i32 as $type, c"acpi_ds_restart_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__184 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    84u32,
+                    c"acpi_ds_auto_serialize_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__391 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(496i32 as $type, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__402 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(597i32 as $type, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__201 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    258u32,
+                    c"acpi_ds_create_method_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__550 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(266i32 as $type, c"acpi_ds_create_method_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__591 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(301i32 as $type, c"acpi_ds_begin_method_execution".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__202 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    597u32,
+                    c"acpi_ds_call_control_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__612 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(582i32 as $type, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__244 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    271u32,
+                    c"acpi_ds_create_method_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__249 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    266u32,
+                    c"acpi_ds_create_method_mutex".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__334 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    93u32,
+                    c"acpi_ds_auto_serialize_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__368 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    430u32,
+                    c"acpi_ds_begin_method_execution".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__446 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    505u32,
+                    c"acpi_ds_call_control_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__447 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    103u32,
+                    c"acpi_ds_auto_serialize_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__508 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    372u32,
+                    c"acpi_ds_begin_method_execution".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+macro_rules! ACPI_TRACE_EXIT__605 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    651u32,
+                    c"acpi_ds_restart_control_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
 macro_rules! ACPI_TRACE_EXIT__669 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(311i32 as $type, c"acpi_ds_begin_method_execution".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__742 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(489i32 as $type, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    72u32,
+                    c"acpi_ds_auto_serialize_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__770 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(258i32 as $type, c"acpi_ds_create_method_mutex".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__772 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(326i32 as $type, c"acpi_ds_begin_method_execution".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__694 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    582u32,
+                    c"acpi_ds_call_control_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__781 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(438i32 as $type, c"acpi_ds_begin_method_execution".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__797 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(372i32 as $type, c"acpi_ds_begin_method_execution".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__746 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    489u32,
+                    c"acpi_ds_call_control_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__880 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(482i32 as $type, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__894 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(430i32 as $type, c"acpi_ds_begin_method_execution".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__749 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    496u32,
+                    c"acpi_ds_call_control_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__926 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(103i32 as $type, c"acpi_ds_auto_serialize_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__939 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(477i32 as $type, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__756 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    352u32,
+                    c"acpi_ds_begin_method_execution".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__951 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(84i32 as $type, c"acpi_ds_auto_serialize_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
-}
-
-macro_rules! ACPI_TRACE_EXIT__969 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(72i32 as $type, c"acpi_ds_auto_serialize_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__877 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    438u32,
+                    c"acpi_ds_begin_method_execution".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1034 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(684i32 as $type, c"acpi_ds_restart_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
-}
-}
-};
+macro_rules! ACPI_TRACE_EXIT__949 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    482u32,
+                    c"acpi_ds_call_control_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
 
-macro_rules! ACPI_TRACE_EXIT__1056 {
-($type:ty, $param:expr) => {
-{
-loop {
-let _param: $type = ($param) as $type;
-unsafe { acpi_ut_status_exit(352i32 as $type, c"acpi_ds_begin_method_execution".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64i32 as $type, _param) };
-return _param;
+macro_rules! ACPI_TRACE_EXIT__957 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    301u32,
+                    c"acpi_ds_begin_method_execution".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__1046 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    477u32,
+                    c"acpi_ds_call_control_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
-};
+
+macro_rules! ACPI_TRACE_EXIT__1060 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    684u32,
+                    c"acpi_ds_restart_control_method".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
 }
+
+macro_rules! ACPI_TRACE_EXIT__1065 {
+    ($type:ty, $param:expr) => {
+        {
+            let _param: $type = ($param) as $type;
+            unsafe {
+                acpi_ut_status_exit(
+                    326u32,
+                    c"acpi_ds_begin_method_execution".as_ptr() as *const u8,
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    0x00000040u32,
+                    _param,
+                )
+            };
+            return _param;
+        }
+    };
+}
+
+const ACPI_TYPE_LOCAL_REFERENCE: i32 = 0x14i32;
+
+const ACPI_TYPE_MUTEX: i32 = 0x09i32;
+
+const ACPI_UINT8_MAX: u8 = !((0i32 as u8) as i32) as u8;
+
+const ACPI_WAIT_FOREVER: i32 = 0xffffi32;
+
+macro_rules! AE_AML_METHOD_LIMIT {
+    () => {
+        EXCEP_AML!(0x0013i32)
+    };
+}
+
+macro_rules! AE_AML_MUTEX_ORDER {
+    () => {
+        EXCEP_AML!(0x0015i32)
+    };
+}
+
+macro_rules! AE_AML_TOO_FEW_ARGUMENTS {
+    () => {
+        EXCEP_AML!(0x0026i32)
+    };
+}
+
+macro_rules! AE_AML_TOO_MANY_ARGUMENTS {
+    () => {
+        EXCEP_AML!(0x0027i32)
+    };
+}
+
+const AE_CODE_CONTROL: i32 = 0x4000i32;
+
+macro_rules! AE_CTRL_TERMINATE {
+    () => {
+        EXCEP_CTL!(0x0003i32)
+    };
+}
+
+macro_rules! AE_NO_MEMORY {
+    () => {
+        EXCEP_ENV!(0x0004i32)
+    };
+}
+
+macro_rules! AE_NULL_ENTRY {
+    () => {
+        EXCEP_ENV!(0x000ai32)
+    };
+}
+
+macro_rules! AE_NULL_OBJECT {
+    () => {
+        EXCEP_ENV!(0x0009i32)
+    };
+}
+
+const AE_OK: u32 = 0x0000i32 as u32;
+
+const AML_CREATE: i32 = 0x0008i32;
+
+const AML_FIELD: i32 = 0x0010i32;
+
+const AML_METHOD_OP: u16 = 0x14i32 as u16;
+
+const AML_NAMED: i32 = 0x0040i32;
 
 macro_rules! BIT {
-($nr:expr) => {
-UL!() << $nr
-};
+    ($nr:expr) => {
+        UL!() << $nr
+    };
 }
 
 macro_rules! EXCEP_AML {
-($code:expr) => {
-(($code) | 12288) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x3000) as u32
+    };
 }
 
 macro_rules! EXCEP_CTL {
-($code:expr) => {
-(($code) | 16384) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x4000) as u32
+    };
 }
 
 /// Macros to insert the exception code classes
 macro_rules! EXCEP_ENV {
-($code:expr) => {
-(($code) | 0) as u32
-};
+    ($code:expr) => {
+        (($code) | 0x0000) as u32
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED__2 {
-() => {
-__or!()
-};
+    () => {
+        __or!()
+    };
 }
 
 /// IS_ENABLED(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'y' or 'm',
 /// 0 otherwise.  Note that CONFIG_FOO=y results in "#define CONFIG_FOO 1" in
 /// autoconf.h, while CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1".
 macro_rules! IS_ENABLED {
-() => {
-__is_defined!()
-};
+    () => {
+        IS_MODULE!()
+    };
 }
 
+/// IS_MODULE(CONFIG_FOO) evaluates to 1 if CONFIG_FOO is set to 'm', 0
+/// otherwise.  CONFIG_FOO=m results in "#define CONFIG_FOO_MODULE 1" in
+/// autoconf.h.
+macro_rules! IS_MODULE {
+    () => {
+        __is_defined!()
+    };
+}
+
+/// Maximum size for which we actually use a slab cache
+macro_rules! KMALLOC_MAX_CACHE_SIZE {
+    () => {
+        1u64 << 12i32.wrapping_add(1i32)
+    };
+}
+
+const KMALLOC_MIN_SIZE: i32 = 1i32 << 3i32;
+
+const KMALLOC_SHIFT_LOW: i32 = 3i32;
+
 macro_rules! PASS_TOKEN_PARAMS {
-($_size:expr) => {
-$_size
-};
+    ($_size:expr) => {
+        $_size
+    };
 }
 
 macro_rules! UL {
-() => {
-_UL!()
-};
+    () => {
+        _UL!()
+    };
+}
+
+macro_rules! X86_EFLAGS_IF {
+    () => {
+        _BITUL!(9i32)
+    };
 }
 
 macro_rules! _AC {
-() => {
-1u64
-};
+    () => {
+        __AC!()
+    };
 }
 
 macro_rules! _BITUL {
-($x:expr) => {
-_UL!() << $x
-};
+    ($x:expr) => {
+        _UL!() << $x
+    };
 }
 
 macro_rules! _UL {
-() => {
-_AC!()
-};
+    () => {
+        _AC!()
+    };
+}
+
+macro_rules! __AC {
+    () => {
+        1u64
+    };
+}
+
+/// Physical address zone modifiers (see linux/mmzone.h - low four bits)
+///
+/// Do not put any conditional on these. If necessary modify the definitions
+/// without the underscores and use them consistently. The definitions here may
+/// be used in bit comparisons.
+macro_rules! __GFP_DMA {
+    () => {
+        BIT!(___GFP_DMA_BIT as i32) as u32
+    };
+}
+
+/// DOC: Page mobility and placement hints
+///
+/// Page mobility and placement hints
+///
+/// These flags provide hints about how mobile the page is. Pages with similar
+/// mobility are placed within the same pageblocks to minimise problems due
+/// to external fragmentation.
+///
+/// %__GFP_MOVABLE (also a zone modifier) indicates that the page can be
+/// moved by page migration during memory compaction or can be reclaimed.
+///
+/// %__GFP_RECLAIMABLE is used for slab allocations that specify
+/// SLAB_RECLAIM_ACCOUNT and whose pages can be freed via shrinkers.
+///
+/// %__GFP_WRITE indicates the caller intends to dirty the page. Where possible,
+/// these pages will be spread between local zones to avoid all the dirty
+/// pages being in one zone (fair zone allocation policy).
+///
+/// %__GFP_HARDWALL enforces the cpuset memory allocation policy.
+///
+/// %__GFP_THISNODE forces the allocation to be satisfied from the requested
+/// node with no fallbacks or placement policy enforcements.
+///
+/// %__GFP_ACCOUNT causes the allocation to be accounted to the active
+/// cgroup context.
+macro_rules! __GFP_RECLAIMABLE {
+    () => {
+        BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32
+    };
+}
+
+macro_rules! __GFP_ZERO {
+    () => {
+        BIT!(___GFP_ZERO_BIT as i32) as u32
+    };
 }
 
 macro_rules! ____is_defined {
-() => {
-0i32
-};
+    () => {
+        0i32
+    };
 }
 
 macro_rules! ____or {
-() => {
-1i32
-};
+    () => {
+        1i32
+    };
+}
+
+macro_rules! ___is_defined {
+    () => {
+        ____is_defined!()
+    };
+}
+
+macro_rules! ___or {
+    () => {
+        ____or!()
+    };
 }
 
 /// Getting something that works in C and CPP for an arg that may or may
@@ -2213,15 +2659,15 @@ macro_rules! ____or {
 /// When CONFIG_BOOGER is not defined, we generate a (... 1, 0) pair, and when
 /// the last step cherry picks the 2nd arg, we get a zero.
 macro_rules! __is_defined {
-() => {
-____is_defined!()
-};
+    () => {
+        ___is_defined!()
+    };
 }
 
 macro_rules! __or {
-() => {
-____or!()
-};
+    () => {
+        ___or!()
+    };
 }
 
 /// __verify_pcpu_ptr() verifies @ptr is a percpu pointer without evaluating
@@ -2234,240 +2680,241 @@ ____or!()
 /// + 0 is required in order to convert the pointer type from a
 /// potential array type to a pointer to a single item of the array.
 macro_rules! __verify_pcpu_ptr {
-() => {
-loop {
-let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>() as *const ();
-if true {
-break;
-}
-}
-};
+    () => {
+        let __vpp_verify: *const () = core::ptr::null_mut::<*mut task_struct>()
+            as *const ();
+        __vpp_verify;
+    };
 }
 
 macro_rules! acpi_os_create_mutex {
-($out_handle:expr) => {
-unsafe { acpi_os_create_semaphore(1u32, 1u32, $out_handle) }
-};
+    ($out_handle:expr) => {
+        unsafe { acpi_os_create_semaphore(1u32, 1u32, $out_handle) }
+    };
 }
 
 macro_rules! acpi_os_release_mutex {
-($handle:expr) => {
-unsafe { acpi_os_signal_semaphore($handle, 1u32) };
-};
+    ($handle:expr) => {
+        unsafe { acpi_os_signal_semaphore($handle, 1u32) };
+    };
 }
 
-macro_rules! acpi_ut_create_internal_object__21 {
-($t:expr) => {
-unsafe { acpi_ut_create_internal_object_dbg(core::ptr::addr_of!(_acpi_module_name) as *const u8, 256u32, 64u32, ($t) as u32) }
-};
+macro_rules! acpi_ut_create_internal_object__5 {
+    ($t:expr) => {
+        unsafe {
+            acpi_ut_create_internal_object_dbg(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                256u32,
+                0x00000040u32,
+                ($t) as u32,
+            )
+        }
+    };
 }
 
 macro_rules! alloc_tag_restore {
-() => {
-while false {
-}
-};
+    () => {};
 }
 
 macro_rules! kmalloc_index {
-($s:expr) => {
-__kmalloc_index($s, true)
-};
+    ($s:expr) => {
+        __kmalloc_index($s, 1i32 != 0i32)
+    };
 }
 
 macro_rules! likely {
-($x:expr) => {
-!(!$x) as i64
-};
+    ($x:expr) => {
+        !(!$x) as i64
+    };
 }
 
-macro_rules! return_ACPI_STATUS__17 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__266!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__64 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__772!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__36 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1065!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__68 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__969!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__75 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__377!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__84 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__201!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__149 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1034!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__156 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__770!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__99 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__447!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__262 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__391!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__315 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__302!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__123 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__749!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__317 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__880!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__319 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__797!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__137 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__605!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__438 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__402!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__180 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__746!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__475 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__951!(u32, $status);
+macro_rules! return_ACPI_STATUS__211 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__957!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__228 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__756!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__252 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__508!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__289 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__446!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__292 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__184!(u32, $status);
+        }
+    };
 }
 
 macro_rules! return_ACPI_STATUS__493 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__550!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__498 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__742!(u32, $status);
-}
-};
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__22!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__621 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__612!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__767 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__1056!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__550 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__368!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__780 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__781!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__923 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__894!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__554 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__949!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__956 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__939!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__967 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__213!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__662 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__334!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1019 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__591!(u32, $status);
-}
-};
-}
-
-macro_rules! return_ACPI_STATUS__1025 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__926!(u32, $status);
-}
-};
+macro_rules! return_ACPI_STATUS__734 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1046!(u32, $status);
+        }
+    };
 }
 
-macro_rules! return_ACPI_STATUS__1107 {
-($status:expr) => {
-{
-ACPI_TRACE_EXIT__669!(u32, $status);
+macro_rules! return_ACPI_STATUS__787 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__669!(u32, $status);
+        }
+    };
 }
-};
+
+macro_rules! return_ACPI_STATUS__831 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__202!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__886 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__694!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__909 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__877!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__910 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__244!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__919 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__249!(u32, $status);
+        }
+    };
+}
+
+macro_rules! return_ACPI_STATUS__1033 {
+    ($status:expr) => {
+        {
+            ACPI_TRACE_EXIT__1060!(u32, $status);
+        }
+    };
 }
 
 unsafe extern "C" {
     static mut current_task: *mut task_struct;
-    static mut const_current_task: *mut task_struct;
+    static const_current_task: *mut task_struct;
     static mut kmalloc_caches: [[*mut kmem_cache; 14]; 3];
     static mut acpi_dbg_level: u32;
     static mut acpi_dbg_layer: u32;
@@ -2486,38 +2933,108 @@ unsafe extern "C" {
     fn acpi_os_signal_semaphore(arg0: *mut (), arg1: u32) -> u32;
     fn acpi_error(arg0: *const u8, arg1: u32, arg2: *const u8, ...);
     fn acpi_info(arg0: *const u8, ...);
-    fn acpi_debug_print(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
-    fn acpi_debug_print_raw(arg0: u32, arg1: u32, arg2: *const u8, arg3: *const u8, arg4: u32, arg5: *const u8, ...);
+    fn acpi_debug_print(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
+    fn acpi_debug_print_raw(
+        arg0: u32,
+        arg1: u32,
+        arg2: *const u8,
+        arg3: *const u8,
+        arg4: u32,
+        arg5: *const u8,
+        ...
+    );
     fn acpi_ut_get_node_name(arg0: *mut ()) -> *const u8;
     fn acpi_ut_track_stack_ptr();
     fn acpi_ut_trace(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_trace_ptr(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: *const ());
+    fn acpi_ut_trace_ptr(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: *const (),
+    );
     fn acpi_ut_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32);
-    fn acpi_ut_status_exit(arg0: u32, arg1: *const u8, arg2: *const u8, arg3: u32, arg4: u32);
+    fn acpi_ut_status_exit(
+        arg0: u32,
+        arg1: *const u8,
+        arg2: *const u8,
+        arg3: u32,
+        arg4: u32,
+    );
     fn acpi_ut_remove_reference(arg0: *mut acpi_operand_object);
-    fn acpi_ut_create_internal_object_dbg(arg0: *const u8, arg1: u32, arg2: u32, arg3: u32) -> *mut acpi_operand_object;
+    fn acpi_ut_create_internal_object_dbg(
+        arg0: *const u8,
+        arg1: u32,
+        arg2: u32,
+        arg3: u32,
+    ) -> *mut acpi_operand_object;
     fn acpi_ut_delete_object_desc(arg0: *mut acpi_operand_object);
     fn acpi_ut_allocate_owner_id(arg0: *mut u16) -> u32;
     fn acpi_ut_release_owner_id(arg0: *mut u16);
     fn acpi_ds_method_data_delete_all(arg0: *mut acpi_walk_state);
     fn acpi_ds_clear_implicit_return(arg0: *mut acpi_walk_state);
-    fn acpi_ds_do_implicit_return(arg0: *mut acpi_operand_object, arg1: *mut acpi_walk_state, arg2: u8) -> u8;
+    fn acpi_ds_do_implicit_return(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut acpi_walk_state,
+        arg2: u8,
+    ) -> u8;
     fn acpi_ds_clear_operands(arg0: *mut acpi_walk_state);
-    fn acpi_ds_create_walk_state(arg0: u16, arg1: *mut acpi_parse_object, arg2: *mut acpi_operand_object, arg3: *mut acpi_thread_state) -> *mut acpi_walk_state;
-    fn acpi_ds_init_aml_walk(arg0: *mut acpi_walk_state, arg1: *mut acpi_parse_object, arg2: *mut acpi_namespace_node, arg3: *mut u8, arg4: u32, arg5: *mut acpi_evaluate_info, arg6: u8) -> u32;
+    fn acpi_ds_create_walk_state(
+        arg0: u16,
+        arg1: *mut acpi_parse_object,
+        arg2: *mut acpi_operand_object,
+        arg3: *mut acpi_thread_state,
+    ) -> *mut acpi_walk_state;
+    fn acpi_ds_init_aml_walk(
+        arg0: *mut acpi_walk_state,
+        arg1: *mut acpi_parse_object,
+        arg2: *mut acpi_namespace_node,
+        arg3: *mut u8,
+        arg4: u32,
+        arg5: *mut acpi_evaluate_info,
+        arg6: u8,
+    ) -> u32;
     fn acpi_ds_delete_walk_state(arg0: *mut acpi_walk_state);
     fn acpi_ds_pop_walk_state(arg0: *mut acpi_thread_state) -> *mut acpi_walk_state;
-    fn acpi_ds_result_push(arg0: *mut acpi_operand_object, arg1: *mut acpi_walk_state) -> u32;
-    fn acpi_ds_dump_method_stack(arg0: u32, arg1: *mut acpi_walk_state, arg2: *mut acpi_parse_object);
-    fn acpi_ex_start_trace_method(arg0: *mut acpi_namespace_node, arg1: *mut acpi_operand_object, arg2: *mut acpi_walk_state);
-    fn acpi_ex_stop_trace_method(arg0: *mut acpi_namespace_node, arg1: *mut acpi_operand_object, arg2: *mut acpi_walk_state);
+    fn acpi_ds_result_push(
+        arg0: *mut acpi_operand_object,
+        arg1: *mut acpi_walk_state,
+    ) -> u32;
+    fn acpi_ds_dump_method_stack(
+        arg0: u32,
+        arg1: *mut acpi_walk_state,
+        arg2: *mut acpi_parse_object,
+    );
+    fn acpi_ex_start_trace_method(
+        arg0: *mut acpi_namespace_node,
+        arg1: *mut acpi_operand_object,
+        arg2: *mut acpi_walk_state,
+    );
+    fn acpi_ex_stop_trace_method(
+        arg0: *mut acpi_namespace_node,
+        arg1: *mut acpi_operand_object,
+        arg2: *mut acpi_walk_state,
+    );
     fn acpi_ex_system_wait_mutex(arg0: *mut (), arg1: u16) -> u32;
     fn acpi_ex_enter_interpreter();
     fn acpi_ex_exit_interpreter();
     fn acpi_ns_delete_namespace_subtree(arg0: *mut acpi_namespace_node);
     fn acpi_ns_delete_namespace_by_owner(arg0: u16);
-    fn acpi_ns_get_normalized_pathname(arg0: *mut acpi_namespace_node, arg1: u8) -> *mut u8;
-    fn acpi_ns_get_attached_object(arg0: *mut acpi_namespace_node) -> *mut acpi_operand_object;
+    fn acpi_ns_get_normalized_pathname(
+        arg0: *mut acpi_namespace_node,
+        arg1: u8,
+    ) -> *mut u8;
+    fn acpi_ns_get_attached_object(
+        arg0: *mut acpi_namespace_node,
+    ) -> *mut acpi_operand_object;
     fn acpi_ps_parse_aml(arg0: *mut acpi_walk_state) -> u32;
     fn acpi_ps_delete_parse_tree(arg0: *mut acpi_parse_object);
     fn acpi_ps_alloc_op(arg0: u16, arg1: *mut u8) -> *mut acpi_parse_object;
@@ -2532,17 +3049,15 @@ unsafe extern "llvm-intrinsic" {
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_190 {
+struct __SlateRecord_types_h_188 {
     counter: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_types_h_197 {
+struct __SlateRecord_types_h_195 {
     counter: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2551,13 +3066,11 @@ struct list_head {
     prev: *mut list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct hlist_head {
     first: *mut hlist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2566,7 +3079,6 @@ struct hlist_node {
     pprev: *mut *mut hlist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct callback_head {
@@ -2574,20 +3086,17 @@ struct callback_head {
     func: Option<unsafe extern "C" fn(*mut callback_head)>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rcuwait {
     task: *mut task_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct qspinlock {
-    __slate_anon_0: __SlateRecord_qspinlock_types_h_44,
+    __slate_anon_0: __SlateRecord_qspinlock_types_h_15,
 }
-
 
 // Bitfields in the atomic value:
 //
@@ -2608,102 +3117,109 @@ struct raw_spinlock {
     raw_lock: qspinlock,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-union __SlateRecord_qspinlock_types_h_44 {
-    val: __SlateRecord_types_h_190,
-    __slate_anon_1: __SlateRecord_qspinlock_types_h_44_2,
-    __slate_anon_2: __SlateRecord_qspinlock_types_h_44_3,
+union __SlateRecord_qspinlock_types_h_15 {
+    val: __SlateRecord_types_h_188,
+    __slate_anon_1: __SlateRecord_qspinlock_types_h_24,
+    __slate_anon_2: __SlateRecord_qspinlock_types_h_28,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_2 {
+struct __SlateRecord_qspinlock_types_h_24 {
     locked: u8,
     pending: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_qspinlock_types_h_44_3 {
+struct __SlateRecord_qspinlock_types_h_28 {
     locked_pending: u16,
     tail: u16,
 }
 
-
 #[inline(always)]
 fn get_current() -> *mut task_struct {
-if IS_ENABLED!() != 0 {
-let mut __v0: *mut task_struct;
-loop {
-if true {
-unsafe { __compiletime_assert_5() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-__v0 = core::ptr::null_mut::<task_struct>();
-return __v0;
-}
-let mut __v2: *mut task_struct;
-let mut pscr_ret__: *mut task_struct = unsafe { core::mem::zeroed() };
-__verify_pcpu_ptr!();
-match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
-1 => {
-let mut __v4: *mut task_struct;
-let mut pfo_val__: u8 = 0;
-unsafe {
-let __t0: u32;
-core::arch::asm!("movb %gs:{1}(%rip), {0:l}", lateout(reg) __t0, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u8, u8>(__t0 as u8) };
-}
-__v4 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v4;
-}
-2 => {
-let mut __v6: *mut task_struct;
-let mut pfo_val__: u16 = 0;
-unsafe {
-let __t1: u16;
-core::arch::asm!("movw %gs:{1}(%rip), {0:x}", lateout(reg) __t1, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u16, u16>(__t1 as u16) };
-}
-__v6 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v6;
-}
-4 => {
-let mut __v7: *mut task_struct;
-let mut pfo_val__: u32 = 0;
-unsafe {
-let __t2: u32;
-core::arch::asm!("movl %gs:{1}(%rip), {0:e}", lateout(reg) __t2, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u32, u32>(__t2 as u32) };
-}
-__v7 = (pfo_val__ as u64) as *mut task_struct;
-pscr_ret__ = __v7;
-}
-8 => {
-let mut __v8: *mut task_struct;
-let mut pfo_val__: u64 = 0;
-unsafe {
-let __t3: u64;
-core::arch::asm!("movq %gs:{1}(%rip), {0:r}", lateout(reg) __t3, sym current_task, options(pure, nomem, nostack, att_syntax));
-pfo_val__ = unsafe { core::mem::transmute::<u64, u64>(__t3 as u64) };
-}
-__v8 = pfo_val__ as *mut task_struct;
-pscr_ret__ = __v8;
-}
-_ => {
-unsafe { __bad_size_call_parameter() };
-}
-}
-__v2 = pscr_ret__;
-__v2
+    if IS_ENABLED!() != 0 {
+        let mut __v0: *mut task_struct;
+        if true {
+            unsafe { __compiletime_assert_5() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+        __v0 = core::ptr::null_mut::<task_struct>();
+        return __v0;
+    }
+    let mut __v1: *mut task_struct;
+    let mut pscr_ret__: *mut task_struct = core::ptr::null_mut();
+    __verify_pcpu_ptr!();
+    match (const { core::mem::size_of::<*mut task_struct>() }) as u64 {
+        1 => {
+            let mut __v2: *mut task_struct;
+            let mut pfo_val__: u8 = 0;
+            {
+                let __t0: u32;
+                unsafe {
+                    core::arch::asm!(
+                        "movb %gs:{1}(%rip), {0:l}",
+                        lateout(reg) __t0,
+                        sym current_task,
+                        options(pure, nomem, nostack, att_syntax),
+                    );
+                }
+                pfo_val__ = __t0 as u8;
+            }
+            __v2 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v2;
+        }
+        2 => {
+            let mut __v4: *mut task_struct;
+            let mut pfo_val__: u16 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movw %gs:{1}(%rip), {0:x}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v4 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v4;
+        }
+        4 => {
+            let mut __v5: *mut task_struct;
+            let mut pfo_val__: u32 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movl %gs:{1}(%rip), {0:e}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v5 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v5;
+        }
+        8 => {
+            let mut __v6: *mut task_struct;
+            let mut pfo_val__: u64 = 0;
+            unsafe {
+                core::arch::asm!(
+                    "movq %gs:{1}(%rip), {0:r}",
+                    lateout(reg) pfo_val__,
+                    sym current_task,
+                    options(pure, nomem, nostack, att_syntax),
+                );
+            }
+            __v6 = (pfo_val__ as u64) as *mut task_struct;
+            pscr_ret__ = __v6;
+        }
+        _ => {
+            unsafe { __bad_size_call_parameter() };
+        }
+    }
+    __v1 = pscr_ret__;
+    __v1
 }
 
 // On 2MB or 1GB pages
@@ -2716,7 +3232,6 @@ struct __SlateRecord_pgtable_types_h_295 {
     pgd: u64,
 }
 
-
 // No need to mask any bits for !PAE
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -2726,26 +3241,24 @@ struct desc_struct {
     __slate_bits_0: __slate_bits::__SlateBits63U0,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_bitmap {
-}
-
+struct io_bitmap {}
 
 #[inline(always)]
 fn native_save_fl() -> u64 {
-let mut flags: u64 = 0;
-// "=rm" is safe here, because "pop" adjusts the stack before
-// it evaluates its effective address -- this is part of the
-// documented behavior of the "pop" instruction.
-unsafe {
-let __t0: u64;
-core::arch::asm!("# __raw_save_flags\n\tpushf ; pop {0:r}", lateout(reg) __t0, options(nostack, att_syntax));
-flags = unsafe { core::mem::transmute::<u64, u64>(__t0 as u64) };
-}
-// no input
-flags
+    let mut flags: u64 = 0;
+    // "=rm" is safe here, because "pop" adjusts the stack before
+    // it evaluates its effective address -- this is part of the
+    // documented behavior of the "pop" instruction.
+    unsafe {
+        core::arch::asm!(
+            "# __raw_save_flags\n\tpushf ; pop {0:r}",
+            lateout(reg) flags,
+            options(nostack, att_syntax),
+        );
+    } // no input
+    flags
 }
 
 #[repr(C)]
@@ -2754,7 +3267,6 @@ struct cpumask {
     bits: [u64; 1],
 }
 
-
 // cpumask_bits - get the bits in a cpumask
 // @maskp: the struct cpumask *
 //
@@ -2762,9 +3274,7 @@ struct cpumask {
 // a macro so it's const-correct.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct file {
-}
-
+struct file {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2772,15 +3282,14 @@ struct __SlateRecord_nodemask_types_h_17 {
     bits: [u64; 1],
 }
 
-
 #[inline(always)]
 fn arch_local_save_flags() -> u64 {
-native_save_fl()
+    native_save_fl()
 }
 
 #[inline(always)]
 fn arch_irqs_disabled_flags(flags: u64) -> i32 {
-(flags & _BITUL!(9i32) == 0) as i32
+    (flags & X86_EFLAGS_IF!() == 0) as i32
 }
 
 #[repr(C)]
@@ -2806,12 +3315,9 @@ struct thread_struct {
     pkru: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event {
-}
-
+struct perf_event {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2820,14 +3326,12 @@ struct __kernel_timespec {
     tv_nsec: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timespec64 {
     tv_sec: i64,
     tv_nsec: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2837,12 +3341,9 @@ struct restart_block {
     __slate_anon_2: __SlateRecord_restart_block_h_29,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pollfd {
-}
-
+struct pollfd {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2853,7 +3354,6 @@ struct thread_info {
     cpu: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_29 {
@@ -2861,7 +3361,6 @@ union __SlateRecord_restart_block_h_29 {
     nanosleep: __SlateRecord_restart_block_h_40,
     poll: __SlateRecord_restart_block_h_50,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2874,7 +3373,6 @@ struct __SlateRecord_restart_block_h_31 {
     uaddr2: *mut u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_restart_block_h_40 {
@@ -2884,14 +3382,12 @@ struct __SlateRecord_restart_block_h_40 {
     expires: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_restart_block_h_43 {
     rmtp: *mut __kernel_timespec,
     compat_rmtp: *mut old_timespec32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2902,13 +3398,11 @@ struct __SlateRecord_restart_block_h_50 {
     end_time: timespec64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct optimistic_spin_queue {
-    tail: __SlateRecord_types_h_190,
+    tail: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2916,23 +3410,20 @@ struct spinlock {
     __slate_anon_0: __SlateRecord_spinlock_types_h_18,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct mutex {
-    owner: __SlateRecord_types_h_197,
+    owner: __SlateRecord_types_h_195,
     wait_lock: raw_spinlock,
     osq: optimistic_spin_queue,
     first_waiter: *mut mutex_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_spinlock_types_h_18 {
     rlock: raw_spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2945,30 +3436,21 @@ struct futex_sched_data {
     state: u32,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mutex_waiter {
-}
-
+struct compat_robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct compat_robust_list_head {
-}
-
+struct futex_pi_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_pi_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct robust_list_head {
-}
-
+struct robust_list_head {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2978,10 +3460,9 @@ struct futex_mm_phash {
     hash_new: *mut futex_private_hash,
     batches: u64,
     rcu: callback_head,
-    atomic: __SlateRecord_types_h_197,
+    atomic: __SlateRecord_types_h_195,
     r#ref: *mut u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -2991,19 +3472,15 @@ struct futex_unlock_cs_range {
     pop_size32: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct futex_private_hash {
-}
-
+struct futex_private_hash {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct futex_unlock_cs_ranges {
     cs_ranges: [futex_unlock_cs_range; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3012,20 +3489,17 @@ struct futex_mm_data {
     unlock: futex_unlock_cs_ranges,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_head {
     first: *mut llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct llist_node {
     next: *mut llist_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3036,34 +3510,28 @@ struct __call_single_node {
     dst: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_sem {
     undo_list: *mut sem_undo_list,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_smp_types_h_60 {
     u_flags: u32,
-    a_flags: __SlateRecord_types_h_190,
+    a_flags: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sem_undo_list {
-}
-
+struct sem_undo_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sysv_shm {
     shm_clist: list_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3073,7 +3541,6 @@ struct plist_node {
     node_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_node {
@@ -3081,7 +3548,6 @@ struct rb_node {
     rb_right: *mut rb_node,
     rb_left: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3091,13 +3557,11 @@ struct rb_node_linked {
     next: *mut rb_node_linked,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rb_root {
     rb_node: *mut rb_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3106,13 +3570,11 @@ struct rb_root_cached {
     rb_leftmost: *mut rb_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct timerqueue_head {
     rb_root: rb_root_cached,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3120,7 +3582,6 @@ struct timerqueue_linked_node {
     node: rb_node_linked,
     expires: i64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3136,12 +3597,9 @@ struct hrtimer {
     function: Option<unsafe extern "C" fn(*mut hrtimer) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct hrtimer_clock_base {
-}
-
+struct hrtimer_clock_base {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3152,35 +3610,29 @@ struct timer_list {
     flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seccomp {
     mode: i32,
-    filter_count: __SlateRecord_types_h_190,
+    filter_count: __SlateRecord_types_h_188,
     filter: *mut seccomp_filter,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct seccomp_filter {
-}
-
+struct seccomp_filter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct refcount_struct {
-    refs: __SlateRecord_types_h_190,
+    refs: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_h_25 {
+struct __SlateRecord_signal_h_23 {
     sig: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3188,7 +3640,6 @@ union sigval {
     sival_int: i32,
     sival_ptr: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3202,13 +3653,11 @@ union __sifields {
     _sigsys: __SlateRecord_siginfo_h_109,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct kernel_siginfo {
-    __slate_anon_0: __SlateRecord_signal_types_h_14,
+    __slate_anon_0: __SlateRecord_signal_types_h_13,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3216,7 +3665,6 @@ struct __SlateRecord_siginfo_h_39 {
     _pid: i32,
     _uid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3227,7 +3675,6 @@ struct __SlateRecord_siginfo_h_45 {
     _sys_private: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_53 {
@@ -3235,7 +3682,6 @@ struct __SlateRecord_siginfo_h_53 {
     _uid: u32,
     _sigval: sigval,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3247,14 +3693,12 @@ struct __SlateRecord_siginfo_h_60 {
     _stime: i64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_69 {
     _addr: *mut (),
     __slate_anon_1: __SlateRecord_siginfo_h_74,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3266,7 +3710,6 @@ union __SlateRecord_siginfo_h_74 {
     _perf: __SlateRecord_siginfo_h_94,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_83 {
@@ -3275,14 +3718,12 @@ struct __SlateRecord_siginfo_h_83 {
     _upper: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_89 {
     _dummy_pkey: [u8; 8],
     _pkey: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3292,14 +3733,12 @@ struct __SlateRecord_siginfo_h_94 {
     _flags: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_siginfo_h_103 {
     _band: i64,
     _fd: i32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3309,24 +3748,21 @@ struct __SlateRecord_siginfo_h_109 {
     _arch: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sigpending {
     list: list_head,
-    signal: __SlateRecord_signal_h_25,
+    signal: __SlateRecord_signal_h_23,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_signal_types_h_14 {
+struct __SlateRecord_signal_types_h_13 {
     si_signo: i32,
     si_errno: i32,
     si_code: i32,
     _sifields: __sifields,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3337,14 +3773,12 @@ struct syscall_user_dispatch {
     on_dispatch: bool,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_tlbflush_unmap_batch {
     cpumask: cpumask,
     unmapped_pages: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3354,7 +3788,6 @@ struct page_frag {
     size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct tlbflush_unmap_batch {
@@ -3362,7 +3795,6 @@ struct tlbflush_unmap_batch {
     flush_required: bool,
     writable: bool,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3376,14 +3808,12 @@ struct task_io_accounting {
     cancelled_write_bytes: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimer_base {
     nextevt: u64,
     tqhead: timerqueue_head,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3393,7 +3823,6 @@ struct posix_cputimers {
     expiry_active: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct posix_cputimers_work {
@@ -3401,7 +3830,6 @@ struct posix_cputimers_work {
     mutex: mutex,
     scheduled: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3411,15 +3839,13 @@ struct irq_work {
     irqwait: rcuwait,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct work_struct {
-    data: __SlateRecord_types_h_197,
+    data: __SlateRecord_types_h_195,
     entry: list_head,
     func: Option<unsafe extern "C" fn(*mut work_struct)>,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3427,12 +3853,9 @@ struct rseq_event {
     __slate_anon_0: __SlateRecord_rseq_types_h_38,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rseq {
-}
-
+struct rseq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3441,14 +3864,12 @@ struct rseq_ids {
     node_id: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_38 {
     all: u64,
     __slate_anon_1: __SlateRecord_rseq_types_h_40,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3459,14 +3880,12 @@ struct __SlateRecord_rseq_types_h_40 {
     __slate_anon_3: __SlateRecord_rseq_types_h_52,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_41 {
     events: u32,
     __slate_anon_1: __SlateRecord_rseq_types_h_43,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3476,7 +3895,6 @@ struct __SlateRecord_rseq_types_h_43 {
     user_irq: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_52 {
@@ -3484,14 +3902,12 @@ union __SlateRecord_rseq_types_h_52 {
     __slate_anon_1: __SlateRecord_rseq_types_h_54,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_54 {
     fatal: u8,
     slowpath: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3503,7 +3919,6 @@ struct rseq_data {
     ids: rseq_ids,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_rseq_types_h_74 {
@@ -3511,14 +3926,12 @@ union __SlateRecord_rseq_types_h_74 {
     __slate_anon_1: __SlateRecord_rseq_types_h_76,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_rseq_types_h_76 {
     cpu_id: u32,
     mm_cid: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3528,13 +3941,11 @@ struct sched_mm_cid {
     node: hlist_node,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct mm_cid_pcpu {
     cid: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3553,13 +3964,11 @@ struct mm_mm_cid {
     update_deferred: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct seqcount {
     sequence: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3567,13 +3976,11 @@ struct seqcount_spinlock {
     seqcount: seqcount,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_uidgid_types_h_9 {
+struct __SlateRecord_uidgid_types_h_7 {
     val: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3583,7 +3990,6 @@ struct unwind_cache {
     entries: [u64; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union unwind_task_id {
@@ -3591,16 +3997,14 @@ union unwind_task_id {
     id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct unwind_task_info {
-    unwind_mask: __SlateRecord_types_h_197,
+    unwind_mask: __SlateRecord_types_h_195,
     cache: *mut unwind_cache,
     work: callback_head,
     id: unwind_task_id,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3608,7 +4012,6 @@ struct __SlateRecord_unwind_deferred_types_h_28 {
     cpu: u32,
     cnt: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3618,114 +4021,77 @@ struct prev_cputime {
     lock: raw_spinlock,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct audit_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct audit_context {
-}
-
+struct bio_list {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bio_list {
-}
-
+struct blk_plug {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct blk_plug {
-}
-
+struct bpf_net_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct bpf_net_context {
-}
-
+struct capture_control {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct capture_control {
-}
-
+struct cfs_rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cfs_rq {
-}
-
+struct fs_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct fs_struct {
-}
-
+struct io_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_context {
-}
-
+struct io_uring_task {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_uring_task {
-}
-
+struct mempolicy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mempolicy {
-}
-
+struct nameidata {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nameidata {
-}
-
+struct nsproxy {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct nsproxy {
-}
-
+struct perf_event_context {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_event_context {
-}
-
+struct perf_ctx_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct perf_ctx_data {
-}
-
+struct pipe_inode_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pipe_inode_info {
-}
-
+struct rcu_node {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rcu_node {
-}
-
+struct reclaim_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct reclaim_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct rq {
-}
-
+struct rq {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3739,36 +4105,25 @@ struct sched_info {
     max_run_delay_ts: timespec64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct sighand_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sighand_struct {
-}
-
+struct signal_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct signal_struct {
-}
-
+struct task_delay_info {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_delay_info {
-}
-
+struct task_exec_state {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct task_exec_state {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct task_group {
-}
-
+struct task_group {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3776,7 +4131,6 @@ struct load_weight {
     weight: u64,
     inv_weight: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3791,7 +4145,6 @@ struct sched_avg {
     util_avg: u64,
     util_est: u32,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -3822,7 +4175,6 @@ struct sched_statistics {
     nr_wakeups_affine: u64,
     nr_wakeups_affine_attempts: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3855,7 +4207,6 @@ struct sched_entity {
     avg: sched_avg,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct sched_rt_entity {
@@ -3867,7 +4218,6 @@ struct sched_rt_entity {
     on_list: u16,
     back: *mut sched_rt_entity,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3889,7 +4239,6 @@ struct sched_dl_entity {
     pi_se: *mut sched_dl_entity,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union rcu_special {
@@ -3897,12 +4246,9 @@ union rcu_special {
     s: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rq_flags {
-}
-
+struct rq_flags {}
 
 // Number of contexts where an event can trigger:
 //      task, softirq, hardirq, nmi.
@@ -3911,7 +4257,6 @@ struct rq_flags {
 struct wake_q_node {
     next: *mut wake_q_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -3922,19 +4267,15 @@ struct __SlateRecord_sched_h_791 {
     need_mb: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmap_ctrl {
-}
-
+struct kmap_ctrl {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct task_ipi_mask {
     __slate_anon_0: __SlateRecord_sched_h_826,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4053,16 +4394,16 @@ struct task_struct {
     nsproxy: *mut nsproxy,
     signal: *mut signal_struct,
     sighand: *mut sighand_struct,
-    blocked: __SlateRecord_signal_h_25,
-    real_blocked: __SlateRecord_signal_h_25,
-    saved_sigmask: __SlateRecord_signal_h_25,
+    blocked: __SlateRecord_signal_h_23,
+    real_blocked: __SlateRecord_signal_h_23,
+    saved_sigmask: __SlateRecord_signal_h_23,
     pending: sigpending,
     sas_ss_sp: u64,
     sas_ss_size: u64,
     sas_ss_flags: u32,
     task_works: *mut callback_head,
     audit_context: *mut audit_context,
-    loginuid: __SlateRecord_uidgid_types_h_9,
+    loginuid: __SlateRecord_uidgid_types_h_7,
     sessionid: u32,
     seccomp: seccomp,
     syscall_dispatch: syscall_user_dispatch,
@@ -4146,7 +4487,6 @@ struct task_struct {
     thread: thread_struct,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_sched_h_826 {
@@ -4154,12 +4494,9 @@ union __SlateRecord_sched_h_826 {
     ipi_mask_val: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct sched_class {
-}
-
+struct sched_class {}
 
 // I am an IDLE thread
 // Kernel thread cloned from userspace thread
@@ -4180,48 +4517,33 @@ struct sched_cache_time {
     epoch: u64,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct pid {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct pid {
-}
-
+struct cred {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct cred {
-}
-
+struct key {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct key {
-}
-
+struct files_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct files_struct {
-}
-
+struct io_restriction {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct io_restriction {
-}
-
+struct rt_mutex_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rt_mutex_waiter {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct css_set {
-}
-
+struct css_set {}
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4237,12 +4559,9 @@ struct sched_cache_group {
     rcu: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct gendisk {
-}
-
+struct gendisk {}
 
 // 256 bytes including ->parent
 // 256 bytes
@@ -4255,23 +4574,19 @@ struct maple_tree {
     ma_root: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vm_struct {
-}
-
+struct vm_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct rw_semaphore {
-    count: __SlateRecord_types_h_197,
-    owner: __SlateRecord_types_h_197,
+    count: __SlateRecord_types_h_195,
+    owner: __SlateRecord_types_h_195,
     osq: optimistic_spin_queue,
     wait_lock: raw_spinlock,
     first_waiter: *mut rwsem_waiter,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4280,13 +4595,11 @@ struct swait_queue_head {
     task_list: list_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_maple_tree_h_261 {
     ma_lock: spinlock,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4295,12 +4608,9 @@ struct completion {
     wait: swait_queue_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct rwsem_waiter {
-}
-
+struct rwsem_waiter {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4312,14 +4622,12 @@ struct codetag {
     filename: *const u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct alloc_tag_counters {
     bytes: u64,
     calls: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4328,22 +4636,17 @@ struct alloc_tag {
     counters: *mut alloc_tag_counters,
 }
 
-
 fn mem_alloc_profiling_enabled() -> bool {
-false
+    false
 }
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe {
-}
-
+struct uprobe {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct uprobe_xol_ops {
-}
-
+struct uprobe_xol_ops {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4352,14 +4655,12 @@ struct old_timespec32 {
     tv_nsec: i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_31 {
     insn: [u8; 16],
     ixol: [u8; 16],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4369,7 +4670,6 @@ union __SlateRecord_uprobes_h_38 {
     push: __SlateRecord_uprobes_h_48,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_39 {
@@ -4378,14 +4678,12 @@ struct __SlateRecord_uprobes_h_39 {
     opc1: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_44 {
     fixups: u8,
     ilen: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4394,14 +4692,12 @@ struct __SlateRecord_uprobes_h_48 {
     ilen: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct srcu_ctr {
-    srcu_locks: __SlateRecord_types_h_197,
-    srcu_unlocks: __SlateRecord_types_h_197,
+    srcu_locks: __SlateRecord_types_h_195,
+    srcu_unlocks: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4412,7 +4708,6 @@ struct arch_uprobe {
     flags: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct arch_uprobe_task {
@@ -4421,14 +4716,12 @@ struct arch_uprobe_task {
     saved_tf: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_uprobes_h_136 {
     __slate_anon_0: __SlateRecord_uprobes_h_137,
     __slate_anon_1: __SlateRecord_uprobes_h_142,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4437,14 +4730,12 @@ struct __SlateRecord_uprobes_h_137 {
     vaddr: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_uprobes_h_142 {
     dup_xol_work: callback_head,
     dup_xol_addr: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4454,12 +4745,9 @@ struct hprobe {
     uprobe: *mut uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct xol_area {
-}
-
+struct xol_area {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4477,14 +4765,12 @@ struct uprobe_task {
     auprobe: *mut arch_uprobe,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct return_consumer {
     cookie: u64,
     id: u64,
 }
-
 
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
@@ -4501,31 +4787,23 @@ struct return_instance {
     extra_consumers: *mut return_consumer,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct ldt_struct {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct ldt_struct {
-}
-
+struct vdso_image {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct vdso_image {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct address_space {
-}
-
+struct address_space {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct uprobes_state {
     xol_area: *mut xol_area,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4537,7 +4815,6 @@ union __SlateRecord_mm_types_h_89 {
     callback_head: callback_head,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_90 {
@@ -4546,7 +4823,6 @@ struct __SlateRecord_mm_types_h_90 {
     __slate_anon_2: __SlateRecord_mm_types_h_105,
     private: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4557,14 +4833,12 @@ union __SlateRecord_mm_types_h_96 {
     pcp_llist: llist_node,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_105 {
     __folio_index: u64,
     share: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4573,22 +4847,18 @@ struct __SlateRecord_mm_types_h_118 {
     pp: *mut page_pool,
     _pp_mapping_pad: u64,
     dma_addr: u64,
-    pp_ref_count: __SlateRecord_types_h_197,
+    pp_ref_count: __SlateRecord_types_h_195,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct page_pool {
-}
-
+struct page_pool {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_129 {
     compound_info: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4597,14 +4867,12 @@ struct __SlateRecord_mm_types_h_132 {
     zone_device_data: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_155 {
     page_type: u32,
-    _mapcount: __SlateRecord_types_h_190,
+    _mapcount: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4615,12 +4883,11 @@ struct percpu_counter {
     counters: *mut i32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mmu_h_84 {
+struct __SlateRecord_mmu_h_25 {
     ctx_id: u64,
-    tlb_gen: __SlateRecord_types_h_197,
+    tlb_gen: __SlateRecord_types_h_195,
     next_trim_cpumask: u64,
     ldt_usr_sem: rw_semaphore,
     ldt: *mut ldt_struct,
@@ -4628,25 +4895,20 @@ struct __SlateRecord_mmu_h_84 {
     lock: mutex,
     vdso: *mut (),
     vdso_image: *const vdso_image,
-    perf_rdpmc_allowed: __SlateRecord_types_h_190,
+    perf_rdpmc_allowed: __SlateRecord_types_h_188,
     pkey_allocation_map: u16,
     execute_only_pkey: i16,
     global_asid: u16,
     asid_transition: bool,
 }
 
+#[repr(C)]
+#[derive(Clone, Copy)]
+struct kioctx_table {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kioctx_table {
-}
-
-
-#[repr(C)]
-#[derive(Clone, Copy)]
-struct iommu_mm_data {
-}
-
+struct iommu_mm_data {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4659,11 +4921,11 @@ struct __SlateRecord_mm_types_h_1176 {
     mmap_compat_legacy_base: u64,
     task_size: u64,
     pgd: *mut __SlateRecord_pgtable_types_h_295,
-    membarrier_state: __SlateRecord_types_h_190,
-    mm_users: __SlateRecord_types_h_190,
+    membarrier_state: __SlateRecord_types_h_188,
+    mm_users: __SlateRecord_types_h_188,
     mm_cid: mm_mm_cid,
     sched_cache_grp: *mut sched_cache_group,
-    pgtables_bytes: __SlateRecord_types_h_197,
+    pgtables_bytes: __SlateRecord_types_h_195,
     map_count: i32,
     page_table_lock: spinlock,
     mmap_lock: rw_semaphore,
@@ -4675,7 +4937,7 @@ struct __SlateRecord_mm_types_h_1176 {
     hiwater_vm: u64,
     total_vm: u64,
     locked_vm: u64,
-    pinned_vm: __SlateRecord_types_h_197,
+    pinned_vm: __SlateRecord_types_h_195,
     data_vm: u64,
     exec_vm: u64,
     stack_vm: u64,
@@ -4696,88 +4958,75 @@ struct __SlateRecord_mm_types_h_1176 {
     saved_auxv: [u64; 56],
     rss_stat: [percpu_counter; 4],
     binfmt: *mut linux_binfmt,
-    context: __SlateRecord_mmu_h_84,
-    flags: __SlateRecord_mm_types_h_1171,
+    context: __SlateRecord_mmu_h_25,
+    flags: __SlateRecord_mm_types_h_1169,
     ioctx_lock: spinlock,
     ioctx_table: *mut kioctx_table,
     exe_file: *mut file,
     notifier_subscriptions: *mut mmu_notifier_subscriptions,
-    tlb_flush_pending: __SlateRecord_types_h_190,
-    tlb_flush_batched: __SlateRecord_types_h_190,
+    tlb_flush_pending: __SlateRecord_types_h_188,
+    tlb_flush_batched: __SlateRecord_types_h_188,
     uprobes_state: uprobes_state,
-    hugetlb_usage: __SlateRecord_types_h_197,
+    hugetlb_usage: __SlateRecord_types_h_195,
     async_put_work: work_struct,
     iommu_mm: *mut iommu_mm_data,
 }
 
-
 #[repr(C, align(64))]
 #[derive(Clone, Copy)]
 struct __SlateRecord_mm_types_h_1181 {
-    mm_count: __SlateRecord_types_h_190,
+    mm_count: __SlateRecord_types_h_188,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_mm_types_h_1289 {
     def_flags: u64,
-    def_vma_flags: __SlateRecord_mm_types_h_871,
+    def_vma_flags: __SlateRecord_mm_types_h_869,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct linux_binfmt {
-}
-
+struct linux_binfmt {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct mmu_notifier_subscriptions {
-}
-
+struct mmu_notifier_subscriptions {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct kmem_cache {
-}
-
+struct kmem_cache {}
 
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_41 {
+struct __SlateRecord_mm_types_h_39 {
     f: u64,
 }
-
 
 #[repr(C, align(16))]
 #[derive(Clone, Copy)]
 struct page {
-    flags: __SlateRecord_mm_types_h_41,
+    flags: __SlateRecord_mm_types_h_39,
     __slate_anon_1: __SlateRecord_mm_types_h_89,
     __slate_anon_2: __SlateRecord_mm_types_h_155,
-    _refcount: __SlateRecord_types_h_190,
+    _refcount: __SlateRecord_types_h_188,
 }
-
 
 // Opaque type representing current VMA (vm_area_struct) flag state. Must be
 // accessed via vma_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_871 {
+struct __SlateRecord_mm_types_h_869 {
     __vma_flags: [u64; 1],
 }
-
 
 // Opaque type representing current mm_struct flag state. Must be accessed via
 // mm_flags_xxx() helper functions.
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_mm_types_h_1171 {
+struct __SlateRecord_mm_types_h_1169 {
     __mm_flags: [u64; 1],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -4786,12 +5035,9 @@ struct mm_struct {
     flexible_array: [u8; 0],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
-struct __SlateRecord_slab_h_532 {
-}
-
+struct __SlateRecord_slab_h_532 {}
 
 // no-op
 // kmem_cache_alloc and friends return pointers aligned to ARCH_SLAB_MINALIGN.
@@ -4799,149 +5045,162 @@ struct __SlateRecord_slab_h_532 {
 // and ARCH_SLAB_MINALIGN, but here we only assume the former alignment.
 // SLUB directly allocates requests fitting in to an order-1 page
 // (PAGE_SIZE*2).  Larger requests are passed to the page allocator.
-// Maximum size for which we actually use a slab cache
 // Define gfp bits that should not be set for KMALLOC_NORMAL.
 #[inline(always)]
 fn kmalloc_type(flags: u32, token: __SlateRecord_slab_h_532) -> u32 {
-// The most common case is KMALLOC_NORMAL, so test for it
-// with a single branch for all the relevant flags.
-if likely!(flags & ((BIT!(4i32) as u32) | if IS_ENABLED__2!() != 0 { BIT!(0i32) as u32 } else { 0 } | if IS_ENABLED!() != 0 { BIT!(22i32) as u32 } else { 0 }) == 0) != 0 {
-return 0;
-}
-// At least one of the flags has to be set. Their priorities in
-// decreasing order are:
-//  1) __GFP_DMA
-//  2) __GFP_RECLAIMABLE
-//  3) __GFP_ACCOUNT
-if IS_ENABLED__2!() != 0 && flags & (BIT!(0i32) as u32) != 0 {
-return 2;
-}
-if IS_ENABLED!() == 0 || flags & (BIT!(4i32) as u32) != 0 {
-return 1;
-} else {
-return 0;
-}
+    // The most common case is KMALLOC_NORMAL, so test for it
+    // with a single branch for all the relevant flags.
+    if likely!(
+        flags
+            & ((BIT!(___GFP_RECLAIMABLE_BIT as i32) as u32)
+                | if IS_ENABLED__2!() != 0 {
+                    BIT!(___GFP_DMA_BIT as i32) as u32
+                } else {
+                    0
+                }
+                | if IS_ENABLED!() != 0 {
+                    BIT!(___GFP_ACCOUNT_BIT as i32) as u32
+                } else {
+                    0
+                }) == 0
+    ) != 0 {
+        return KMALLOC_NORMAL;
+    }
+    // At least one of the flags has to be set. Their priorities in
+    // decreasing order are:
+    //  1) __GFP_DMA
+    //  2) __GFP_RECLAIMABLE
+    //  3) __GFP_ACCOUNT
+    if IS_ENABLED__2!() != 0 && flags & __GFP_DMA!() != 0 {
+        return KMALLOC_DMA;
+    }
+    if IS_ENABLED!() == 0 || flags & __GFP_RECLAIMABLE!() != 0 {
+        return KMALLOC_RECLAIM;
+    } else {
+        return KMALLOC_CGROUP;
+    }
 }
 
 #[inline(always)]
 fn __kmalloc_index(size: u64, size_is_constant: bool) -> u32 {
-if size == 0 {
-return 0;
-}
-if size <= 8u64 {
-return 3;
-}
-if 8i32 <= 32 && size > 64 && size <= 96 {
-return 1;
-}
-if 8i32 <= 64 && size > 128 && size <= 192 {
-return 2;
-}
-if size <= 8 {
-return 3;
-}
-if size <= 16 {
-return 4;
-}
-if size <= 32 {
-return 5;
-}
-if size <= 64 {
-return 6;
-}
-if size <= 128 {
-return 7;
-}
-if size <= 256 {
-return 8;
-}
-if size <= 512 {
-return 9;
-}
-if size <= 1024 {
-return 10;
-}
-if size <= 2048u64 {
-return 11;
-}
-if size <= 4096u64 {
-return 12;
-}
-if size <= 8192u64 {
-return 13;
-}
-if size <= 16384u64 {
-return 14;
-}
-if size <= 32768u64 {
-return 15;
-}
-if size <= 65536u64 {
-return 16;
-}
-if size <= 131072u64 {
-return 17;
-}
-if size <= 262144u64 {
-return 18;
-}
-if size <= 524288u64 {
-return 19;
-}
-if size <= 1048576u64 {
-return 20;
-}
-if size <= 2097152u64 {
-return 21;
-}
-if IS_ENABLED!() == 0 && size_is_constant {
-loop {
-if true {
-unsafe { __compiletime_assert_208() };
-unsafe { core::hint::unreachable_unchecked() };
-}
-if true {
-break;
-}
-}
-} else {
-loop {
-unsafe {
-core::arch::asm!("209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}", const 209 as i32, options(nostack, att_syntax));
-}
-loop {
-unsafe {
-core::arch::asm!("1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n", sym __slate_asm_string___kmalloc_index_1, sym __slate_asm_string___kmalloc_index_2, const 834 as i32, const 0 as i32, const 16 as u64, options(nostack, att_syntax));
-}
-if true {
-break;
-}
-}
-unsafe { core::hint::unreachable_unchecked() };
-if true {
-break;
-}
-}
-}
-// Will never be reached. Needed because the compiler may complain
-1i32.wrapping_neg() as u32
+    if size == 0 {
+        return 0;
+    }
+    if size <= (KMALLOC_MIN_SIZE as u64) {
+        return KMALLOC_SHIFT_LOW as u32;
+    }
+    if KMALLOC_MIN_SIZE <= 32 && size > 64 && size <= 96 {
+        return 1;
+    }
+    if KMALLOC_MIN_SIZE <= 64 && size > 128 && size <= 192 {
+        return 2;
+    }
+    if size <= 8 {
+        return 3;
+    }
+    if size <= 16 {
+        return 4;
+    }
+    if size <= 32 {
+        return 5;
+    }
+    if size <= 64 {
+        return 6;
+    }
+    if size <= 128 {
+        return 7;
+    }
+    if size <= 256 {
+        return 8;
+    }
+    if size <= 512 {
+        return 9;
+    }
+    if size <= 1024 {
+        return 10;
+    }
+    if size <= (2i32.wrapping_mul(1024i32) as u64) {
+        return 11;
+    }
+    if size <= (4i32.wrapping_mul(1024i32) as u64) {
+        return 12;
+    }
+    if size <= (8i32.wrapping_mul(1024i32) as u64) {
+        return 13;
+    }
+    if size <= (16i32.wrapping_mul(1024i32) as u64) {
+        return 14;
+    }
+    if size <= (32i32.wrapping_mul(1024i32) as u64) {
+        return 15;
+    }
+    if size <= (64i32.wrapping_mul(1024i32) as u64) {
+        return 16;
+    }
+    if size <= (128i32.wrapping_mul(1024i32) as u64) {
+        return 17;
+    }
+    if size <= (256i32.wrapping_mul(1024i32) as u64) {
+        return 18;
+    }
+    if size <= (512i32.wrapping_mul(1024i32) as u64) {
+        return 19;
+    }
+    if size <= (1024i32.wrapping_mul(1024i32) as u64) {
+        return 20;
+    }
+    if size <= (2i32.wrapping_mul(1024i32).wrapping_mul(1024) as u64) {
+        return 21;
+    }
+    if IS_ENABLED!() == 0 && size_is_constant {
+        if true {
+            unsafe { __compiletime_assert_208() };
+            unsafe { core::hint::unreachable_unchecked() };
+        }
+    } else {
+        unsafe {
+            core::arch::asm!(
+                "209: nop\n\t.pushsection .discard.annotate_insn, \"M\", @progbits, 8; .long 209b - ., 3; .popsection\n# {0}",
+                const 209i32,
+                options(nostack, att_syntax),
+            );
+            core::arch::asm!(
+                "1:\t ud2 \n.pushsection __bug_table,\"aw\"\n\t912: .pushsection .discard.annotate_data, \"M\", @progbits, 8; .long 912b - ., 1; .popsection\n\t2:\n\t\t.long 1b - .\t# bug_entry::bug_addr\n\t.long {0} - .\t# bug_entry::format\n\t.long {1} - .\t# bug_entry::file\n\t.word {2}\t# bug_entry::line\n\t.word {3}\t# bug_entry::flags\n\t.org 2b + {4}\n.popsection\n",
+                sym __slate_asm_string___kmalloc_index_0,
+                sym __slate_asm_string___kmalloc_index_1,
+                const 834i32,
+                const 0i32,
+                const 16u64,
+                options(nostack, att_syntax),
+            );
+        }
+        unsafe { core::hint::unreachable_unchecked() };
+    }
+    // Will never be reached. Needed because the compiler may complain
+    4294967295
 }
 
 #[inline(always)]
 fn _kmalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
-let mut index: u32 = 0;
-if size > 8192u64 {
-return unsafe { __kmalloc_large_noprof(size, flags) };
-}
-index = kmalloc_index!(size);
-return unsafe { __kmalloc_cache_noprof(kmalloc_caches[(kmalloc_type(flags, token) as u32) as usize][index as usize], flags, size) };
-}
-unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
+    if (unsafe { __slate_intrinsic_f217c4720f04f6db(size) }) && size != 0 {
+        let mut index: u32 = 0;
+        if size > KMALLOC_MAX_CACHE_SIZE!() {
+            return unsafe { __kmalloc_large_noprof(size, flags) };
+        }
+        index = kmalloc_index!(size);
+        return unsafe {
+            __kmalloc_cache_noprof(
+                kmalloc_caches[kmalloc_type(flags, token) as usize][index as usize],
+                flags,
+                size,
+            )
+        };
+    }
+    unsafe { __kmalloc_noprof(PASS_TOKEN_PARAMS!(size), flags) }
 }
 
 fn _kzalloc_noprof(size: u64, flags: u32, token: __SlateRecord_slab_h_532) -> *mut () {
-_kmalloc_noprof(size, flags | (BIT!(8i32) as u32), token)
+    _kmalloc_noprof(size, flags | __GFP_ZERO!(), token)
 }
 
 #[repr(C)]
@@ -4951,13 +5210,12 @@ union acpi_name_union {
     ascii: [u8; 4],
 }
 
-
 fn acpi_os_free(memory: *mut ()) {
-unsafe { kfree(memory as *const ()) };
+    unsafe { kfree(memory as *const ()) };
 }
 
 fn acpi_os_get_thread_id() -> u64 {
-get_current() as u64
+    (get_current() as u64) as u64
 }
 
 #[repr(C)]
@@ -4974,7 +5232,6 @@ struct acpi_namespace_node {
     owner_id: u16,
 }
 
-
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
 struct acpi_name_info {
@@ -4982,7 +5239,6 @@ struct acpi_name_info {
     argument_list: u16,
     expected_btypes: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -4995,7 +5251,6 @@ struct acpi_package_info {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_package_info2 {
@@ -5004,7 +5259,6 @@ struct acpi_package_info2 {
     object_type: [u8; 4],
     reserved: u8,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -5015,7 +5269,6 @@ struct acpi_package_info3 {
     tail_object_type: u8,
     reserved: u16,
 }
-
 
 #[repr(C, packed)]
 #[derive(Clone, Copy)]
@@ -5028,7 +5281,6 @@ struct acpi_package_info4 {
     reserved: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_predefined_info {
@@ -5038,7 +5290,6 @@ union acpi_predefined_info {
     ret_info3: acpi_package_info3,
     ret_info4: acpi_package_info4,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5050,14 +5301,12 @@ struct acpi_gpe_handler_info {
     originally_enabled: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_notify_info {
     device_node: *mut acpi_namespace_node,
     next: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5066,7 +5315,6 @@ union acpi_gpe_dispatch_info {
     handler: *mut acpi_gpe_handler_info,
     notify_list: *mut acpi_gpe_notify_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5079,14 +5327,12 @@ struct acpi_gpe_event_info {
     disable_for_dispatch: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_address {
     space_id: u8,
     address: u64,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5099,7 +5345,6 @@ struct acpi_gpe_register_info {
     mask_for_run: u8,
     enable_mask: u8,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5118,7 +5363,6 @@ struct acpi_gpe_block_info {
     initialized: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_gpe_xrupt_info {
@@ -5127,7 +5371,6 @@ struct acpi_gpe_xrupt_info {
     gpe_block_list_head: *mut acpi_gpe_block_info,
     interrupt_number: u32,
 }
-
 
 // To differentiate various internal objs
 #[repr(C)]
@@ -5140,7 +5383,6 @@ struct acpi_common_state {
     state: u16,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_update_state {
@@ -5151,7 +5393,6 @@ struct acpi_update_state {
     state: u16,
     object: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5169,7 +5410,6 @@ struct acpi_pkg_state {
     num_packages: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_control_state {
@@ -5185,7 +5425,6 @@ struct acpi_control_state {
     loop_timeout: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_scope_state {
@@ -5196,7 +5435,6 @@ struct acpi_scope_state {
     state: u16,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5213,7 +5451,6 @@ struct acpi_pscope_state {
     arg_list: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_thread_state {
@@ -5228,7 +5465,6 @@ struct acpi_thread_state {
     thread_id: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_result_values {
@@ -5240,14 +5476,12 @@ struct acpi_result_values {
     obj_desc: [*mut acpi_operand_object; 8],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_global_notify_handler {
     handler: Option<unsafe extern "C" fn(*mut (), u32, *mut ())>,
     context: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5263,7 +5497,6 @@ struct acpi_notify_info {
     global: *mut acpi_global_notify_handler,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_generic_state {
@@ -5278,7 +5511,6 @@ union acpi_generic_state {
     notify: acpi_notify_info,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_opcode_info {
@@ -5291,7 +5523,6 @@ struct acpi_opcode_info {
     r#type: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_value {
@@ -5302,7 +5533,6 @@ union acpi_parse_value {
     name: *mut u8,
     arg: *mut acpi_parse_object,
 }
-
 
 // Parent op
 // To differentiate various internal objs
@@ -5343,7 +5573,6 @@ struct acpi_parse_obj_common {
     aml_op_name: [u8; 16],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_parse_obj_named {
@@ -5365,7 +5594,6 @@ struct acpi_parse_obj_named {
     length: u32,
     name: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5411,7 +5639,6 @@ struct acpi_parse_obj_asl {
     parse_op_name: [u8; 20],
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union acpi_parse_object {
@@ -5419,7 +5646,6 @@ union acpi_parse_object {
     named: acpi_parse_obj_named,
     asl: acpi_parse_obj_asl,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5436,14 +5662,12 @@ struct acpi_parse_state {
     aml_size: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 union __SlateRecord_acobject_h_160 {
     implementation: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
     handler: *mut acpi_operand_object,
 }
-
 
 // Objects linked to parent NS node
 // To differentiate various internal objs
@@ -5459,7 +5683,6 @@ struct acpi_object_common {
     flags: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_integer {
@@ -5471,7 +5694,6 @@ struct acpi_object_integer {
     fill: [u8; 3],
     value: u64,
 }
-
 
 // Note: The String and Buffer object must be identical through the
 // pointer and length elements. There is code that depends on this.
@@ -5489,7 +5711,6 @@ struct acpi_object_string {
     length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer {
@@ -5504,7 +5725,6 @@ struct acpi_object_buffer {
     aml_start: *mut u8,
     node: *mut acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5521,7 +5741,6 @@ struct acpi_object_package {
     count: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_event {
@@ -5532,7 +5751,6 @@ struct acpi_object_event {
     flags: u8,
     os_semaphore: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5553,7 +5771,6 @@ struct acpi_object_mutex {
     original_sync_level: u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region {
@@ -5570,7 +5787,6 @@ struct acpi_object_region {
     length: u32,
     pointer: *mut (),
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5592,13 +5808,6 @@ struct acpi_object_method {
     thread_count: u8,
 }
 
-
-// Method is actually module-level code
-// Method is implemented internally (_OSI)
-// Method is serialized
-// Method is to be marked serialized
-// Method was auto-serialized at table load time
-// Method modified the namespace
 // Common fields for objects that support ASL notifications
 // Handlers for system/device notifies
 // Handler for Address space
@@ -5614,7 +5823,6 @@ struct acpi_object_notify_common {
     handler: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_device {
@@ -5627,7 +5835,6 @@ struct acpi_object_device {
     handler: *mut acpi_operand_object,
     gpe_block: *mut acpi_gpe_block_info,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5642,7 +5849,6 @@ struct acpi_object_power_resource {
     system_level: u32,
     resource_order: u32,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5659,7 +5865,6 @@ struct acpi_object_processor {
     address: u64,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_thermal_zone {
@@ -5671,7 +5876,6 @@ struct acpi_object_thermal_zone {
     notify_list: [*mut acpi_operand_object; 2],
     handler: *mut acpi_operand_object,
 }
-
 
 // Common bitfield for the field objects
 // "Field Datum"  -- a datum from the actual field object
@@ -5705,7 +5909,6 @@ struct acpi_object_field_common {
     region_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_region_field {
@@ -5730,7 +5933,6 @@ struct acpi_object_region_field {
     internal_pcc_buffer: *mut u8,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_bank_field {
@@ -5752,6 +5954,35 @@ struct acpi_object_bank_field {
     bank_obj: *mut acpi_operand_object,
 }
 
+const ___GFP_DMA_BIT: u32 = 0;
+
+const ___GFP_RECLAIMABLE_BIT: u32 = 4;
+
+const ___GFP_HIGH_BIT: u32 = 5;
+
+const ___GFP_IO_BIT: u32 = 6;
+
+const ___GFP_FS_BIT: u32 = 7;
+
+const ___GFP_ZERO_BIT: u32 = 8;
+
+const ___GFP_DIRECT_RECLAIM_BIT: u32 = 10;
+
+const ___GFP_KSWAPD_RECLAIM_BIT: u32 = 11;
+
+const ___GFP_ACCOUNT_BIT: u32 = 22;
+
+const KMALLOC_NORMAL: u32 = 0;
+
+const KMALLOC_CGROUP: u32 = 0;
+
+const KMALLOC_RECLAIM: u32 = 1;
+
+const KMALLOC_DMA: u32 = 2;
+
+const ACPI_IMODE_EXECUTE: u32 = 3;
+
+const ACPI_REFCLASS_REFOF: u32 = 2;
 
 mod __slate_bits {
     #[bitfields::bitfield(u16, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
@@ -5834,30 +6065,9 @@ mod __slate_bits {
         #[bits(62)]
         pub __mce_reserved: u64,
     }
-    #[bitfields::bitfield([u8; 4], c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
+    #[derive(Clone, Copy)]
     pub struct __SlateBits63U0 {
-        #[bits(8)]
-        pub base1: u16,
-        #[bits(4)]
-        pub r#type: u16,
-        #[bits(1)]
-        pub s: u16,
-        #[bits(2)]
-        pub dpl: u16,
-        #[bits(1)]
-        pub p: u16,
-        #[bits(4)]
-        pub limit1: u16,
-        #[bits(1)]
-        pub avl: u16,
-        #[bits(1)]
-        pub l: u16,
-        #[bits(1)]
-        pub d: u16,
-        #[bits(1)]
-        pub g: u16,
-        #[bits(8)]
-        pub base2: u16,
+        pub bytes: [u8; 4],
     }
     #[bitfields::bitfield(u8, c_names = true, new = false, from_into_bits = false, from_traits = false, default = false, debug = false, builder = false, bit_ops = false)]
     pub struct __SlateBits64U0 {
@@ -5865,6 +6075,75 @@ mod __slate_bits {
         pub iopl_warn: u32,
         #[bits(7, access = na)]
         pub __slate_pad_1: u8,
+    }
+}
+
+impl __slate_bits::__SlateBits63U0 {
+    const fn __get_base1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 0, 8) as u16
+    }
+    const fn __set_base1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 0, 8, value as u128)
+    }
+    const fn __get_type(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 8, 4) as u16
+    }
+    const fn __set_type(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 8, 4, value as u128)
+    }
+    const fn __get_s(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 12, 1) as u16
+    }
+    const fn __set_s(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 12, 1, value as u128)
+    }
+    const fn __get_dpl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 13, 2) as u16
+    }
+    const fn __set_dpl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 13, 2, value as u128)
+    }
+    const fn __get_p(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 15, 1) as u16
+    }
+    const fn __set_p(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 15, 1, value as u128)
+    }
+    const fn __get_limit1(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 16, 4) as u16
+    }
+    const fn __set_limit1(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 16, 4, value as u128)
+    }
+    const fn __get_avl(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 20, 1) as u16
+    }
+    const fn __set_avl(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 20, 1, value as u128)
+    }
+    const fn __get_l(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 21, 1) as u16
+    }
+    const fn __set_l(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 21, 1, value as u128)
+    }
+    const fn __get_d(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 22, 1) as u16
+    }
+    const fn __set_d(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 22, 1, value as u128)
+    }
+    const fn __get_g(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 23, 1) as u16
+    }
+    const fn __set_g(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 23, 1, value as u128)
+    }
+    const fn __get_base2(&self) -> u16 {
+        bitint::load_bits(&self.bytes, 24, 8) as u16
+    }
+    const fn __set_base2(&mut self, value: u16) {
+        bitint::store_bits(&mut self.bytes, 24, 8, value as u128)
     }
 }
 
@@ -5889,7 +6168,6 @@ struct acpi_object_index_field {
     data_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_buffer_field {
@@ -5911,7 +6189,6 @@ struct acpi_object_buffer_field {
     buffer_obj: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_notify_handler {
@@ -5926,7 +6203,6 @@ struct acpi_object_notify_handler {
     context: *mut (),
     next: [*mut acpi_operand_object; 2],
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -5947,7 +6223,6 @@ struct acpi_object_addr_handler {
     next: *mut acpi_operand_object,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_reference {
@@ -5967,7 +6242,6 @@ struct acpi_object_reference {
     value: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_extra {
@@ -5983,7 +6257,6 @@ struct acpi_object_extra {
     aml_length: u32,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_data {
@@ -5996,7 +6269,6 @@ struct acpi_object_data {
     pointer: *mut (),
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_object_cache_list {
@@ -6007,7 +6279,6 @@ struct acpi_object_cache_list {
     flags: u8,
     next: *mut acpi_operand_object,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6039,7 +6310,6 @@ union acpi_operand_object {
     cache: acpi_object_cache_list,
     node: acpi_namespace_node,
 }
-
 
 #[repr(C)]
 #[derive(Clone, Copy)]
@@ -6098,7 +6368,6 @@ struct acpi_walk_state {
     ascending_callback: Option<unsafe extern "C" fn(*mut acpi_walk_state) -> u32>,
 }
 
-
 #[repr(C)]
 #[derive(Clone, Copy)]
 struct acpi_evaluate_info {
@@ -6120,8 +6389,7 @@ struct acpi_evaluate_info {
     flags: u8,
 }
 
-
-static _acpi_module_name: [u8; 9] = [100, 115, 109, 101, 116, 104, 111, 100, 0];
+static _acpi_module_name: [u8; 9] = *b"dsmethod\0";
 
 // FUNCTION:    acpi_ds_auto_serialize_method
 //
@@ -6143,47 +6411,71 @@ static _acpi_module_name: [u8; 9] = [100, 115, 109, 101, 116, 104, 111, 100, 0];
 // NOTE2: This code is essentially a generic routine for parsing a single
 // control method.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ds_auto_serialize_method(node: *mut acpi_namespace_node, obj_desc: *mut acpi_operand_object) -> u32 {
-let mut status: u32 = 0;
-let mut op: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
-ACPI_FUNCTION_TRACE_PTR__82!(node);
-loop {
-if ACPI_IS_DEBUG_ENABLED!(64u32, 64i32) {
-unsafe { acpi_debug_print(64u32, 64u32, c"acpi_ds_auto_serialize_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Method auto-serialization parse [%4.4s] %p\n".as_ptr() as *const u8, acpi_ut_get_node_name(node as *mut ()), node) };
-}
-if true {
-break;
-}
-}
-// Create/Init a root op for the method parse tree
-op = unsafe { acpi_ps_alloc_op(20u16, (*obj_desc).method.aml_start) };
-if op.is_null() {
-return_ACPI_STATUS__68!(EXCEP_ENV!(4i32));
-}
-unsafe { acpi_ps_set_name(op, (*node).name.integer) };
-unsafe {
-(*op).common.node = node;
-}
-// Create and initialize a new walk state
-let walk_state: *mut acpi_walk_state = unsafe { acpi_ds_create_walk_state((*node).owner_id, core::ptr::null_mut::<acpi_parse_object>(), core::ptr::null_mut::<acpi_operand_object>(), core::ptr::null_mut::<acpi_thread_state>()) };
-if walk_state.is_null() {
-unsafe { acpi_ps_free_op(op) };
-return_ACPI_STATUS__475!(EXCEP_ENV!(4i32));
-}
-status = unsafe { acpi_ds_init_aml_walk(walk_state, op, node, (*obj_desc).method.aml_start, (*obj_desc).method.aml_length, core::ptr::null_mut::<acpi_evaluate_info>(), 0u8) };
-if ACPI_FAILURE!(status) != 0 {
-unsafe { acpi_ds_delete_walk_state(walk_state) };
-unsafe { acpi_ps_free_op(op) };
-return_ACPI_STATUS__315!(status);
-}
-unsafe {
-(*walk_state).descending_callback = Some(acpi_ds_detect_named_opcodes);
-}
-// Parse the method, scan for creation of named objects
-status = unsafe { acpi_ps_parse_aml(walk_state) };
-unsafe { acpi_ps_delete_parse_tree(op) };
-return_ACPI_STATUS__1025!(status);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ds_auto_serialize_method(
+    node: *mut acpi_namespace_node,
+    obj_desc: *mut acpi_operand_object,
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut op: *mut acpi_parse_object = core::ptr::null_mut::<acpi_parse_object>();
+    let mut walk_state: *mut acpi_walk_state = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE_PTR__33!(node);
+    unsafe {
+        ACPI_DEBUG_PRINT__2!(
+            0x00000040i32 as u32,
+            0x00000040i32,
+            64i32,
+            c"acpi_ds_auto_serialize_method".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Method auto-serialization parse [%4.4s] %p\n".as_ptr() as *mut u8,
+            acpi_ut_get_node_name(node as *mut ()),
+            node
+        );
+    }
+    // Create/Init a root op for the method parse tree
+    op = unsafe { acpi_ps_alloc_op(AML_METHOD_OP, (*obj_desc).method.aml_start) };
+    if ::slate_support::opaque_is_null(op) {
+        return_ACPI_STATUS__787!(AE_NO_MEMORY!());
+    }
+    unsafe { acpi_ps_set_name(op, (*node).name.integer) };
+    unsafe {
+        (*op).common.node = node;
+    }
+    // Create and initialize a new walk state
+    walk_state = unsafe {
+        acpi_ds_create_walk_state(
+            (*node).owner_id,
+            core::ptr::null_mut::<acpi_parse_object>(),
+            core::ptr::null_mut::<acpi_operand_object>(),
+            core::ptr::null_mut::<acpi_thread_state>(),
+        )
+    };
+    if ::slate_support::opaque_is_null(walk_state) {
+        unsafe { acpi_ps_free_op(op) };
+        return_ACPI_STATUS__292!(AE_NO_MEMORY!());
+    }
+    status = unsafe {
+        acpi_ds_init_aml_walk(
+            walk_state,
+            op,
+            node,
+            (*obj_desc).method.aml_start,
+            (*obj_desc).method.aml_length,
+            core::ptr::null_mut::<acpi_evaluate_info>(),
+            0u8,
+        )
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        unsafe { acpi_ds_delete_walk_state(walk_state) };
+        unsafe { acpi_ps_free_op(op) };
+        return_ACPI_STATUS__662!(status);
+    }
+    unsafe {
+        (*walk_state).descending_callback = Some(acpi_ds_detect_named_opcodes);
+    }
+    // Parse the method, scan for creation of named objects
+    status = unsafe { acpi_ps_parse_aml(walk_state) };
+    unsafe { acpi_ps_delete_parse_tree(op) };
+    return_ACPI_STATUS__99!(status);
 }
 
 // FUNCTION:    acpi_ds_detect_named_opcodes
@@ -6198,36 +6490,42 @@ unsafe { core::mem::zeroed() }
 //              in order to avoid problems with the creation of named objects.
 /// Local prototypes
 #[unsafe(link_section = ".text.slate_distinct.dsmethod.acpi_ds_detect_named_opcodes")]
-extern "C" fn acpi_ds_detect_named_opcodes(walk_state: *mut acpi_walk_state, out_op: *mut *mut acpi_parse_object) -> u32 {
-// We are only interested in opcodes that create a new name
-if ((unsafe { (*(*walk_state).op_info).flags }) as i32) & (64 | 8 | 16) == 0 {
-return 0;
-}
-// At this point, we know we have a Named object opcode.
-// Mark the method as serialized. Later code will create a mutex for
-// this method to enforce serialization.
-//
-// Note, ACPI_METHOD_IGNORE_SYNC_LEVEL flag means that we will ignore the
-// Sync Level mechanism for this method, even though it is now serialized.
-// Otherwise, there can be conflicts with existing ASL code that actually
-// uses sync levels.
-unsafe {
-(*(*walk_state).method_desc).method.sync_level = 0;
-}
-let __v0: *mut acpi_operand_object = unsafe { (*walk_state).method_desc };
-unsafe {
-(*__v0).method.info_flags = (((*__v0).method.info_flags as i32) | (4 | 16)) as u8;
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(4u32, 64i32) {
-unsafe { acpi_debug_print(4u32, 150u32, c"acpi_ds_detect_named_opcodes".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Method serialized [%4.4s] %p - [%s] (%4.4X)\n".as_ptr() as *const u8, (*(*walk_state).method_node).name.ascii.as_mut_ptr() as *mut u8, (*walk_state).method_node, (*(*walk_state).op_info).name, (*walk_state).opcode as i32) };
-}
-if true {
-break;
-}
-}
-// Abort the parse, no need to examine this method any further
-EXCEP_CTL!(3i32)
+extern "C" fn acpi_ds_detect_named_opcodes(
+    walk_state: *mut acpi_walk_state,
+    out_op: *mut *mut acpi_parse_object,
+) -> u32 {
+    // We are only interested in opcodes that create a new name
+    if (unsafe { (*(*walk_state).op_info).flags as i32 })
+        & (AML_NAMED | AML_CREATE | AML_FIELD) == 0 {
+        return AE_OK;
+    }
+    // At this point, we know we have a Named object opcode.
+    // Mark the method as serialized. Later code will create a mutex for
+    // this method to enforce serialization.
+    //
+    // Note, ACPI_METHOD_IGNORE_SYNC_LEVEL flag means that we will ignore the
+    // Sync Level mechanism for this method, even though it is now serialized.
+    // Otherwise, there can be conflicts with existing ASL code that actually
+    // uses sync levels.
+    unsafe {
+        (*(*walk_state).method_desc).method.sync_level = 0;
+        (*(*walk_state).method_desc).method.info_flags = (((*(*walk_state).method_desc).method.info_flags
+            as i32) | (ACPI_METHOD_SERIALIZED | ACPI_METHOD_IGNORE_SYNC_LEVEL)) as u8;
+        ACPI_DEBUG_PRINT__4!(
+            0x00000004i32 as u32,
+            0x00000040i32,
+            150i32,
+            c"acpi_ds_detect_named_opcodes".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Method serialized [%4.4s] %p - [%s] (%4.4X)\n".as_ptr() as *mut u8,
+            (*(*walk_state).method_node).name.ascii.as_mut_ptr(),
+            (*walk_state).method_node,
+            (*(*walk_state).op_info).name,
+            (*walk_state).opcode as i32
+        );
+    }
+    // Abort the parse, no need to examine this method any further
+    AE_CTRL_TERMINATE!()
 }
 
 // FUNCTION:    acpi_ds_method_error
@@ -6242,37 +6540,52 @@ EXCEP_CTL!(3i32)
 //
 //              Note: Allows the exception handler to change the status code
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ds_method_error(mut status: u32, walk_state: *mut acpi_walk_state) -> u32 {
-let mut aml_offset: u32 = 0;
-let mut name: u32 = 0;
-ACPI_FUNCTION_ENTRY!();
-// Ignore AE_OK and control exception codes
-if ACPI_SUCCESS!(status) || status & 16384 != 0 {
-return status;
-}
-// Invoke the global exception handler
-if (unsafe { acpi_gbl_exception_handler }) != None {
-// Exit the interpreter, allow handler to execute methods
-unsafe { acpi_ex_exit_interpreter() };
-// Handler can map the exception code to anything it wants, including
-// AE_OK, in which case the executing method will not be aborted.
-aml_offset = ACPI_PTR_DIFF!(unsafe { (*walk_state).aml }, unsafe { (*walk_state).parser_state.aml_start }) as u32;
-if !unsafe { (*walk_state).method_node }.is_null() {
-name = unsafe { (*(*walk_state).method_node).name.integer };
-} else {
-if !unsafe { (*walk_state).deferred_node }.is_null() {
-name = unsafe { (*(*walk_state).deferred_node).name.integer };
-}
-}
-status = unsafe { unsafe { acpi_gbl_exception_handler }.unwrap()(status, name, (*walk_state).opcode, aml_offset, core::ptr::null_mut::<()>()) };
-unsafe { acpi_ex_enter_interpreter() };
-}
-unsafe { acpi_ds_clear_implicit_return(walk_state) };
-if ACPI_FAILURE!(status) != 0 {
-unsafe { acpi_ds_dump_method_stack(status, walk_state, (*walk_state).op) };
-// Display method locals/args if debugger is present
-}
-status
+extern "C" fn acpi_ds_method_error(
+    mut status: u32,
+    walk_state: *mut acpi_walk_state,
+) -> u32 {
+    let mut aml_offset: u32 = 0;
+    let mut name: u32 = 0;
+    ACPI_FUNCTION_ENTRY!();
+    // Ignore AE_OK and control exception codes
+    if ACPI_SUCCESS!(status) || status & (AE_CODE_CONTROL as u32) != 0 {
+        return status;
+    }
+    // Invoke the global exception handler
+    if (unsafe { acpi_gbl_exception_handler }) != None {
+        // Exit the interpreter, allow handler to execute methods
+        unsafe { acpi_ex_exit_interpreter() };
+        // Handler can map the exception code to anything it wants, including
+        // AE_OK, in which case the executing method will not be aborted.
+        aml_offset = unsafe {
+            ACPI_PTR_DIFF!((*walk_state).aml, (*walk_state).parser_state.aml_start)
+                as u32
+        };
+        if !::slate_support::opaque_is_null(unsafe { (*walk_state).method_node }) {
+            name = unsafe { (*(*walk_state).method_node).name.integer };
+        } else {
+            if !::slate_support::opaque_is_null(unsafe { (*walk_state).deferred_node }) {
+                name = unsafe { (*(*walk_state).deferred_node).name.integer };
+            }
+        }
+        status = unsafe {
+            acpi_gbl_exception_handler
+                .unwrap()(
+                status,
+                name,
+                (*walk_state).opcode,
+                aml_offset,
+                core::ptr::null_mut::<()>(),
+            )
+        };
+        unsafe { acpi_ex_enter_interpreter() };
+    }
+    unsafe { acpi_ds_clear_implicit_return(walk_state) };
+    if ACPI_FAILURE!(status) != 0 {
+        unsafe { acpi_ds_dump_method_stack(status, walk_state, (*walk_state).op) };
+        // Display method locals/args if debugger is present
+    }
+    status
 }
 
 // FUNCTION:    acpi_ds_create_method_mutex
@@ -6283,28 +6596,27 @@ status
 //
 // DESCRIPTION: Create a mutex object for a serialized control method
 fn acpi_ds_create_method_mutex(method_desc: *mut acpi_operand_object) -> u32 {
-let mut mutex_desc: *mut acpi_operand_object = unsafe { core::mem::zeroed() };
-let mut status: u32 = 0;
-ACPI_FUNCTION_TRACE__52!();
-// Create the new mutex object
-mutex_desc = acpi_ut_create_internal_object__21!(9i32);
-if mutex_desc.is_null() {
-return_ACPI_STATUS__156!(EXCEP_ENV!(4i32));
-}
-// Create the actual OS Mutex
-status = acpi_os_create_mutex!(unsafe { core::ptr::addr_of_mut!((*mutex_desc).mutex.os_mutex) });
-if ACPI_FAILURE!(status) != 0 {
-unsafe { acpi_ut_delete_object_desc(mutex_desc) };
-return_ACPI_STATUS__493!(status);
-}
-unsafe {
-(*mutex_desc).mutex.sync_level = (*method_desc).method.sync_level;
-}
-unsafe {
-(*method_desc).method.mutex = mutex_desc;
-}
-return_ACPI_STATUS__17!(0u32);
-unsafe { core::mem::zeroed() }
+    let mut mutex_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut status: u32 = 0;
+    ACPI_FUNCTION_TRACE__96!();
+    // Create the new mutex object
+    mutex_desc = acpi_ut_create_internal_object__5!(ACPI_TYPE_MUTEX);
+    if ::slate_support::opaque_is_null(mutex_desc) {
+        return_ACPI_STATUS__84!(AE_NO_MEMORY!());
+    }
+    // Create the actual OS Mutex
+    status = unsafe {
+        acpi_os_create_mutex!(core::ptr::addr_of_mut!((*mutex_desc).mutex.os_mutex))
+    };
+    if ACPI_FAILURE!(status) != 0 {
+        unsafe { acpi_ut_delete_object_desc(mutex_desc) };
+        return_ACPI_STATUS__919!(status);
+    }
+    unsafe {
+        (*mutex_desc).mutex.sync_level = (*method_desc).method.sync_level;
+        (*method_desc).method.mutex = mutex_desc;
+    }
+    return_ACPI_STATUS__910!(AE_OK);
 }
 
 // FUNCTION:    acpi_ds_begin_method_execution
@@ -6320,98 +6632,144 @@ unsafe { core::mem::zeroed() }
 //              increments the thread count, and waits at the method semaphore
 //              for clearance to execute.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ds_begin_method_execution(method_node: *mut acpi_namespace_node, obj_desc: *mut acpi_operand_object, walk_state: *mut acpi_walk_state) -> u32 {
-let mut status: u32 = unsafe { core::mem::zeroed() };
-unsafe {
-status = 0;
-ACPI_FUNCTION_TRACE_PTR__49!(method_node);
-if method_node.is_null() {
-return_ACPI_STATUS__1019!(EXCEP_ENV!(10i32));
-}
-acpi_ex_start_trace_method(method_node, obj_desc, walk_state);
-// Prevent wraparound of thread count
-if ((*obj_desc).method.thread_count as i32) == 255i32 {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 309i32, c"Method reached maximum reentrancy limit (255)".as_ptr() as *mut u8);
-return_ACPI_STATUS__1107!(EXCEP_AML!(19i32));
-}
-// If this method is serialized, we need to acquire the method mutex.
-if ((*obj_desc).method.info_flags as i32) & 4 != 0 {
-// Create a mutex for the method if it is defined to be Serialized
-// and a mutex has not already been created. We defer the mutex creation
-// until a method is actually executed, to minimize the object count
-if unsafe { (*obj_desc).method.mutex }.is_null() {
-status = acpi_ds_create_method_mutex(obj_desc);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__64!(status);
-}
-}
-// The current_sync_level (per-thread) must be less than or equal to
-// the sync level of the method. This mechanism provides some
-// deadlock prevention.
-//
-// If the method was auto-serialized, we just ignore the sync level
-// mechanism, because auto-serialization of methods can interfere
-// with ASL code that actually uses sync levels.
-//
-// Top-level method invocation has no walk state at this point
-if !walk_state.is_null() && ((*obj_desc).method.info_flags as i32) & 16 == 0 && ((*(*walk_state).thread).current_sync_level as i32) > ((*(*obj_desc).method.mutex).mutex.sync_level as i32) {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 346i32, c"Cannot acquire Mutex for method [%4.4s], current SyncLevel is too large (%u)".as_ptr() as *mut u8, acpi_ut_get_node_name(method_node as *mut ()), (*(*walk_state).thread).current_sync_level as i32);
-return_ACPI_STATUS__767!(EXCEP_AML!(21i32));
-}
-// Obtain the method mutex if necessary. Do not acquire mutex for a
-// recursive call.
-if walk_state.is_null() || (*(*obj_desc).method.mutex).mutex.thread_id == 0 || (*(*walk_state).thread).thread_id != (*(*obj_desc).method.mutex).mutex.thread_id {
-// Acquire the method mutex. This releases the interpreter if we
-// block (and reacquires it before it returns)
-status = acpi_ex_system_wait_mutex((*(*obj_desc).method.mutex).mutex.os_mutex, 65535u16);
-if ACPI_FAILURE!(status) != 0 {
-return_ACPI_STATUS__319!(status);
-}
-// Update the mutex and walk info and save the original sync_level
-if !walk_state.is_null() {
-(*(*obj_desc).method.mutex).mutex.original_sync_level = (*(*walk_state).thread).current_sync_level;
-(*(*obj_desc).method.mutex).mutex.thread_id = (*(*walk_state).thread).thread_id;
-// Update the current sync_level only if this is not an auto-
-// serialized method. In the auto case, we have to ignore
-// the sync level for the method mutex (created for the
-// auto-serialization) because we have no idea of what the
-// sync level should be. Therefore, just ignore it.
-if ((*obj_desc).method.info_flags as i32) & 16 == 0 {
-(*(*walk_state).thread).current_sync_level = (*obj_desc).method.sync_level;
-}
-} else {
-(*(*obj_desc).method.mutex).mutex.original_sync_level = (*(*obj_desc).method.mutex).mutex.sync_level;
-(*(*obj_desc).method.mutex).mutex.thread_id = acpi_os_get_thread_id();
-}
-}
-// Always increase acquisition depth
-let __v7: *mut acpi_operand_object = (*obj_desc).method.mutex;
-(*__v7).mutex.acquisition_depth = ((*__v7).mutex.acquisition_depth as i32).wrapping_add(1) as u16;
-}
-'__join_2: {
-// Allocate an Owner ID for this method, only if this is the first thread
-// to begin concurrent execution. We only need one owner_id, even if the
-// method is invoked recursively.
-if (*obj_desc).method.owner_id == 0 {
-status = acpi_ut_allocate_owner_id(core::ptr::addr_of_mut!((*obj_desc).method.owner_id));
-if ACPI_FAILURE!(status) != 0 {
-break '__join_2;
-}
-}
-// Increment the method parse tree thread count since it has been
-// reentered one more time (even if it is the same thread)
-(*obj_desc).method.thread_count = ((*obj_desc).method.thread_count as i32).wrapping_add(1) as u8;
-let __v1: u32 = acpi_method_count;
-acpi_method_count = __v1.wrapping_add(1);
-return_ACPI_STATUS__923!(status);
-}
-if !unsafe { (*obj_desc).method.mutex }.is_null() {
-acpi_os_release_mutex!(unsafe { (*(*obj_desc).method.mutex).mutex.os_mutex });
-}
-// On error, must release the method mutex (if present)
-return_ACPI_STATUS__780!(status);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ds_begin_method_execution(
+    method_node: *mut acpi_namespace_node,
+    obj_desc: *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) -> u32 {
+    let mut status: u32 = AE_OK;
+    ACPI_FUNCTION_TRACE_PTR__58!(method_node);
+    if ::slate_support::opaque_is_null(method_node) {
+        return_ACPI_STATUS__211!(AE_NULL_ENTRY!());
+    }
+    unsafe { acpi_ex_start_trace_method(method_node, obj_desc, walk_state) };
+    // Prevent wraparound of thread count
+    if (unsafe { (*obj_desc).method.thread_count as i32 }) == (ACPI_UINT8_MAX as i32) {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            309i32,
+            c"Method reached maximum reentrancy limit (255)".as_ptr() as *mut u8
+        );
+        return_ACPI_STATUS__493!(AE_AML_METHOD_LIMIT!());
+    }
+    // If this method is serialized, we need to acquire the method mutex.
+    if (unsafe { (*obj_desc).method.info_flags as i32 }) & ACPI_METHOD_SERIALIZED != 0 {
+        // Create a mutex for the method if it is defined to be Serialized
+        // and a mutex has not already been created. We defer the mutex creation
+        // until a method is actually executed, to minimize the object count
+        if ::slate_support::opaque_is_null(unsafe { (*obj_desc).method.mutex }) {
+            status = acpi_ds_create_method_mutex(obj_desc);
+            if ACPI_FAILURE!(status) != 0 {
+                return_ACPI_STATUS__36!(status);
+            }
+        }
+        // The current_sync_level (per-thread) must be less than or equal to
+        // the sync level of the method. This mechanism provides some
+        // deadlock prevention.
+        //
+        // If the method was auto-serialized, we just ignore the sync level
+        // mechanism, because auto-serialization of methods can interfere
+        // with ASL code that actually uses sync levels.
+        //
+        // Top-level method invocation has no walk state at this point
+        if !::slate_support::opaque_is_null(walk_state)
+            && (unsafe { (*obj_desc).method.info_flags as i32 })
+                & ACPI_METHOD_IGNORE_SYNC_LEVEL == 0
+            && unsafe {
+                ((*(*walk_state).thread).current_sync_level as i32)
+                    > ((*(*obj_desc).method.mutex).mutex.sync_level as i32)
+            } {
+            unsafe {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    346i32,
+                    c"Cannot acquire Mutex for method [%4.4s], current SyncLevel is too large (%u)"
+                        .as_ptr() as *mut u8,
+                    acpi_ut_get_node_name(method_node as *mut ()),
+                    (*(*walk_state).thread).current_sync_level as i32
+                );
+            }
+            return_ACPI_STATUS__228!(AE_AML_MUTEX_ORDER!());
+        }
+        // Obtain the method mutex if necessary. Do not acquire mutex for a
+        // recursive call.
+        if ::slate_support::opaque_is_null(walk_state)
+            || (unsafe { (*(*obj_desc).method.mutex).mutex.thread_id }) == 0
+            || unsafe {
+                (*(*walk_state).thread).thread_id
+                    != (*(*obj_desc).method.mutex).mutex.thread_id
+            } {
+            // Acquire the method mutex. This releases the interpreter if we
+            // block (and reacquires it before it returns)
+            status = unsafe {
+                acpi_ex_system_wait_mutex(
+                    (*(*obj_desc).method.mutex).mutex.os_mutex,
+                    ACPI_WAIT_FOREVER as u16,
+                )
+            };
+            if ACPI_FAILURE!(status) != 0 {
+                return_ACPI_STATUS__252!(status);
+            }
+            // Update the mutex and walk info and save the original sync_level
+            if !::slate_support::opaque_is_null(walk_state) {
+                unsafe {
+                    (*(*obj_desc).method.mutex).mutex.original_sync_level = (*(*walk_state).thread).current_sync_level;
+                    (*(*obj_desc).method.mutex).mutex.thread_id = (*(*walk_state).thread).thread_id;
+                }
+                // Update the current sync_level only if this is not an auto-
+                // serialized method. In the auto case, we have to ignore
+                // the sync level for the method mutex (created for the
+                // auto-serialization) because we have no idea of what the
+                // sync level should be. Therefore, just ignore it.
+                if (unsafe { (*obj_desc).method.info_flags as i32 })
+                    & ACPI_METHOD_IGNORE_SYNC_LEVEL == 0 {
+                    unsafe {
+                        (*(*walk_state).thread).current_sync_level = (*obj_desc).method.sync_level;
+                    }
+                }
+            } else {
+                unsafe {
+                    (*(*obj_desc).method.mutex).mutex.original_sync_level = (*(*obj_desc).method.mutex).mutex.sync_level;
+                    (*(*obj_desc).method.mutex).mutex.thread_id = acpi_os_get_thread_id();
+                }
+            }
+        }
+        // Always increase acquisition depth
+        unsafe {
+            (*(*obj_desc).method.mutex).mutex.acquisition_depth = ((*(*obj_desc).method.mutex).mutex.acquisition_depth
+                    as i32)
+                .wrapping_add(1) as u16;
+        }
+    }
+    // Allocate an Owner ID for this method, only if this is the first thread
+    // to begin concurrent execution. We only need one owner_id, even if the
+    // method is invoked recursively.
+    '__slate_break_0: {
+        if (unsafe { (*obj_desc).method.owner_id }) == 0 {
+            status = unsafe {
+                acpi_ut_allocate_owner_id(
+                    core::ptr::addr_of_mut!((*obj_desc).method.owner_id),
+                )
+            };
+            if ACPI_FAILURE!(status) != 0 {
+                break '__slate_break_0;
+            }
+        }
+        // Increment the method parse tree thread count since it has been
+        // reentered one more time (even if it is the same thread)
+        unsafe {
+            (*obj_desc).method.thread_count = ((*obj_desc).method.thread_count as i32)
+                .wrapping_add(1) as u8;
+            acpi_method_count = acpi_method_count.wrapping_add(1);
+        }
+        return_ACPI_STATUS__550!(status);
+    }
+    if !::slate_support::opaque_is_null(unsafe { (*obj_desc).method.mutex }) {
+        unsafe {
+            acpi_os_release_mutex!((*(*obj_desc).method.mutex).mutex.os_mutex);
+        }
+    } // On error, must release the method mutex (if present)
+    return_ACPI_STATUS__909!(status);
 }
 
 // FUNCTION:    acpi_ds_call_control_method
@@ -6424,202 +6782,259 @@ unsafe { core::mem::zeroed() }
 //
 // DESCRIPTION: Transfer execution to a called control method
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ds_call_control_method(thread: *mut acpi_thread_state, this_walk_state: *mut acpi_walk_state, op: *mut acpi_parse_object) -> u32 {
-let mut __slate_compound_29: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __slate_compound_31: __SlateRecord_slab_h_532 = unsafe { core::mem::zeroed() };
-let mut __dummy2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_0: *mut u64 = core::ptr::addr_of_mut!(__dummy2) as *mut u64;
-let mut __dummy: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_1: *mut u64 = core::ptr::addr_of_mut!(__dummy) as *mut u64;
-let mut __dummy2_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_4: *mut u64 = core::ptr::addr_of_mut!(__dummy2_1) as *mut u64;
-let mut __dummy_1: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_5: *mut u64 = core::ptr::addr_of_mut!(__dummy_1) as *mut u64;
-let mut _flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_7: *mut u64 = core::ptr::addr_of_mut!(_flags) as *mut u64;
-let mut _old: core::mem::MaybeUninit<*mut alloc_tag> = core::mem::MaybeUninit::uninit();
-let __slate_slot_9: *mut *mut alloc_tag = core::ptr::addr_of_mut!(_old) as *mut *mut alloc_tag;
-let mut __dummy2_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_10: *mut u64 = core::ptr::addr_of_mut!(__dummy2_2) as *mut u64;
-let mut __dummy_2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_11: *mut u64 = core::ptr::addr_of_mut!(__dummy_2) as *mut u64;
-let mut __dummy2: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_14: *mut u64 = core::ptr::addr_of_mut!(__dummy2) as *mut u64;
-let mut __dummy: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_15: *mut u64 = core::ptr::addr_of_mut!(__dummy) as *mut u64;
-let mut _flags: core::mem::MaybeUninit<u64> = core::mem::MaybeUninit::uninit();
-let __slate_slot_17: *mut u64 = core::ptr::addr_of_mut!(_flags) as *mut u64;
-let mut _res: core::mem::MaybeUninit<*mut ()> = core::mem::MaybeUninit::uninit();
-let __slate_slot_19: *mut *mut () = core::ptr::addr_of_mut!(_res) as *mut *mut ();
-let mut info: core::mem::MaybeUninit<*mut acpi_evaluate_info> = core::mem::MaybeUninit::uninit();
-let __slate_slot_22: *mut *mut acpi_evaluate_info = core::ptr::addr_of_mut!(info) as *mut *mut acpi_evaluate_info;
-let mut obj_desc: core::mem::MaybeUninit<*mut acpi_operand_object> = core::mem::MaybeUninit::uninit();
-let __slate_slot_23: *mut *mut acpi_operand_object = core::ptr::addr_of_mut!(obj_desc) as *mut *mut acpi_operand_object;
-let mut next_walk_state: *mut acpi_walk_state = unsafe { core::mem::zeroed() };
-let mut method_node: core::mem::MaybeUninit<*mut acpi_namespace_node> = core::mem::MaybeUninit::uninit();
-let __slate_slot_25: *mut *mut acpi_namespace_node = core::ptr::addr_of_mut!(method_node) as *mut *mut acpi_namespace_node;
-let mut status: core::mem::MaybeUninit<u32> = core::mem::MaybeUninit::uninit();
-let __slate_slot_26: *mut u32 = core::ptr::addr_of_mut!(status) as *mut u32;
-unsafe {
-let __slate_auto_bytes_8 = __slate_slot_26 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_8.add(0usize), 0u8, 4usize);
-let __slate_auto_bytes_9 = __slate_slot_25 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_9.add(0usize), 0u8, 8usize);
-next_walk_state = core::ptr::null_mut::<acpi_walk_state>();
-let __slate_auto_bytes_10 = __slate_slot_23 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_10.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes_11 = __slate_slot_22 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_11.add(0usize), 0u8, 8usize);
-ACPI_FUNCTION_TRACE_PTR__58!(this_walk_state);
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-acpi_debug_print(256u32, 468u32, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"Calling method %p, currentstate=%p\n".as_ptr() as *const u8, (*this_walk_state).prev_op, this_walk_state);
-}
-if true {
-break;
-}
-}
-// Get the namespace entry for the control method we are about to call
-*__slate_slot_25 = (*this_walk_state).method_call_node;
-if (*__slate_slot_25).is_null() {
-return_ACPI_STATUS__956!(EXCEP_ENV!(10i32));
-}
-*__slate_slot_23 = acpi_ns_get_attached_object(*__slate_slot_25);
-if (*__slate_slot_23).is_null() {
-return_ACPI_STATUS__317!(EXCEP_ENV!(9i32));
-}
-if ((*this_walk_state).num_operands as i32) < ((*(*__slate_slot_23)).method.param_count as i32) {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 486i32, c"Missing argument(s) for method [%4.4s]".as_ptr() as *mut u8, acpi_ut_get_node_name(*__slate_slot_25 as *mut ()));
-return_ACPI_STATUS__498!(EXCEP_AML!(38i32));
-} else {
-if ((*this_walk_state).num_operands as i32) > ((*(*__slate_slot_23)).method.param_count as i32) {
-ACPI_ERROR!(core::ptr::addr_of!(_acpi_module_name) as *const u8, 493i32, c"Too many arguments for method [%4.4s]".as_ptr() as *mut u8, acpi_ut_get_node_name(*__slate_slot_25 as *mut ()));
-return_ACPI_STATUS__262!(EXCEP_AML!(39i32));
-}
-}
-// Init for new method, possibly wait on method mutex
-*__slate_slot_26 = acpi_ds_begin_method_execution(*__slate_slot_25, *__slate_slot_23, this_walk_state);
-if ACPI_FAILURE!(*__slate_slot_26) != 0 {
-return_ACPI_STATUS__967!(*__slate_slot_26);
-}
-// Begin method parse/execution. Create a new walk state
-next_walk_state = acpi_ds_create_walk_state((*(*__slate_slot_23)).method.owner_id, core::ptr::null_mut::<acpi_parse_object>(), *__slate_slot_23, thread);
-if next_walk_state.is_null() {
-*__slate_slot_26 = EXCEP_ENV!(4i32);
-} else {
-// The resolved arguments were put on the previous walk state's operand
-// stack. Operands on the previous walk state stack always
-// start at index 0. Also, null terminate the list of arguments
-*((*this_walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(((*this_walk_state).num_operands as i32) as isize) = core::ptr::null_mut::<acpi_operand_object>();
-let __slate_auto_bytes_7 = __slate_slot_19 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_7.add(0usize), 0u8, 8usize);
-if mem_alloc_profiling_enabled() {
-let __slate_auto_bytes_2 = __slate_slot_9 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_2.add(0usize), 0u8, 8usize);
-*__slate_slot_9 = core::ptr::null_mut::<alloc_tag>();
-let __slate_auto_bytes_3 = __slate_slot_7 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_3.add(0usize), 0u8, 8usize);
-loop {
-let __slate_auto_bytes_1 = __slate_slot_5 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_1.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_4 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_5) == core::ptr::addr_of_mut!(*__slate_slot_4);
-*__slate_slot_7 = arch_local_save_flags();
-if true {
-break;
-}
-}
-let __slate_auto_bytes_12 = __slate_slot_1 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_12.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_0 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_1) == core::ptr::addr_of_mut!(*__slate_slot_0);
-let __v3: i32 = arch_irqs_disabled_flags(*__slate_slot_7);
-let __v8: i32 = __v3;
-*__slate_slot_19 = _kzalloc_noprof(core::mem::size_of::<acpi_evaluate_info>() as u64, if __v8 != 0 { 2080u32 } else { 3264u32 }, *{
-__slate_compound_29 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_29)
-});
-alloc_tag_restore!();
-} else {
-let __slate_auto_bytes_6 = __slate_slot_17 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_6.add(0usize), 0u8, 8usize);
-loop {
-let __slate_auto_bytes_5 = __slate_slot_15 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_5.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_14 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_15) == core::ptr::addr_of_mut!(*__slate_slot_14);
-*__slate_slot_17 = arch_local_save_flags();
-if true {
-break;
-}
-}
-let __slate_auto_bytes_4 = __slate_slot_11 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes_4.add(0usize), 0u8, 8usize);
-let __slate_auto_bytes = __slate_slot_10 as *mut u8;
-core::ptr::write_bytes(__slate_auto_bytes.add(0usize), 0u8, 8usize);
-core::ptr::addr_of_mut!(*__slate_slot_11) == core::ptr::addr_of_mut!(*__slate_slot_10);
-let __v13: i32 = arch_irqs_disabled_flags(*__slate_slot_17);
-let __v18: i32 = __v13;
-*__slate_slot_19 = _kzalloc_noprof(core::mem::size_of::<acpi_evaluate_info>() as u64, if __v18 != 0 { 2080u32 } else { 3264u32 }, *{
-__slate_compound_31 = __SlateRecord_slab_h_532 {  };
-core::ptr::addr_of_mut!(__slate_compound_31)
-});
-}
-let __v20: *mut () = *__slate_slot_19;
-// Allocate and initialize the evaluation information block
-// TBD: this is somewhat inefficient, should change interface to
-// ds_init_aml_walk. For now, keeps this struct off the CPU stack
-*__slate_slot_22 = __v20 as *mut acpi_evaluate_info;
-if (*__slate_slot_22).is_null() {
-*__slate_slot_26 = EXCEP_ENV!(4i32);
-} else {
-(*(*__slate_slot_22)).parameters = ((*this_walk_state).operands.as_mut_ptr() as *mut *mut acpi_operand_object).wrapping_offset(0 as isize);
-*__slate_slot_26 = acpi_ds_init_aml_walk(next_walk_state, core::ptr::null_mut::<acpi_parse_object>(), *__slate_slot_25, (*(*__slate_slot_23)).method.aml_start, (*(*__slate_slot_23)).method.aml_length, *__slate_slot_22, 3u8);
-ACPI_FREE!(*__slate_slot_22);
-if ACPI_FAILURE!(*__slate_slot_26) == 0 {
-(*next_walk_state).method_nesting_depth = ((*this_walk_state).method_nesting_depth as i32).wrapping_add(1) as u16;
-// Delete the operands on the previous walkstate operand stack
-// (they were copied to new objects)
-acpi_ds_clear_operands(this_walk_state);
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-acpi_debug_print(256u32, 557u32, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"**** Begin nested execution of [%4.4s] **** WalkState=%p\n".as_ptr() as *const u8, (*(*__slate_slot_25)).name.ascii.as_mut_ptr() as *mut u8, next_walk_state);
-}
-if true {
-break;
-}
-}
-(*this_walk_state).method_pathname = acpi_ns_get_normalized_pathname(*__slate_slot_25, true as u8);
-(*this_walk_state).method_is_nested = true as u8;
-// Optional object evaluation log
-loop {
-if ACPI_IS_DEBUG_ENABLED!(524288u32, 64i32) {
-acpi_debug_print_raw(524288u32, 567u32, c"acpi_ds_call_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"%-26s:  %*s%s\n".as_ptr() as *const u8, c"   Nested method call".as_ptr() as *mut u8, ((*next_walk_state).method_nesting_depth as i32).wrapping_mul(3), c" ".as_ptr() as *mut u8, unsafe { (*this_walk_state).method_pathname }.wrapping_offset(1 as isize));
-}
-if true {
-break;
-}
-}
-// Invoke an internal method if necessary
-if ((*(*__slate_slot_23)).method.info_flags as i32) & 2 != 0 {
-*__slate_slot_26 = unsafe { (*(*__slate_slot_23)).method.dispatch.implementation }.unwrap()(next_walk_state);
-if *__slate_slot_26 == 0 {
-*__slate_slot_26 = EXCEP_CTL!(3i32);
-}
-}
-return_ACPI_STATUS__621!(*__slate_slot_26);
-}
-}
-acpi_ds_pop_walk_state(thread); // On error, pop the walk state to be deleted from thread
-}
-acpi_ds_terminate_control_method(*__slate_slot_23, next_walk_state); // On error, we must terminate the method properly
-acpi_ds_delete_walk_state(next_walk_state);
-return_ACPI_STATUS__438!(*__slate_slot_26);
-}
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ds_call_control_method(
+    thread: *mut acpi_thread_state,
+    this_walk_state: *mut acpi_walk_state,
+    op: *mut acpi_parse_object,
+) -> u32 {
+    let mut __slate_compound_4: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut __slate_compound_7: __SlateRecord_slab_h_532 = unsafe {
+        core::mem::zeroed()
+    };
+    let mut status: u32 = 0;
+    let mut method_node: *mut acpi_namespace_node = core::ptr::null_mut();
+    let mut next_walk_state: *mut acpi_walk_state = core::ptr::null_mut::<acpi_walk_state>();
+    let mut obj_desc: *mut acpi_operand_object = core::ptr::null_mut();
+    let mut info: *mut acpi_evaluate_info = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE_PTR__44!(this_walk_state);
+    unsafe {
+        ACPI_DEBUG_PRINT__2!(
+            0x00000100i32 as u32,
+            0x00000040i32,
+            468i32,
+            c"acpi_ds_call_control_method".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"Calling method %p, currentstate=%p\n".as_ptr() as *mut u8,
+            (*this_walk_state).prev_op,
+            this_walk_state
+        );
+    }
+    // Get the namespace entry for the control method we are about to call
+    method_node = unsafe { (*this_walk_state).method_call_node };
+    if ::slate_support::opaque_is_null(method_node) {
+        return_ACPI_STATUS__734!(AE_NULL_ENTRY!());
+    }
+    obj_desc = unsafe { acpi_ns_get_attached_object(method_node) };
+    if ::slate_support::opaque_is_null(obj_desc) {
+        return_ACPI_STATUS__554!(AE_NULL_OBJECT!());
+    }
+    if unsafe {
+        ((*this_walk_state).num_operands as i32)
+            < ((*obj_desc).method.param_count as i32)
+    } {
+        unsafe {
+            ACPI_ERROR!(
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                486i32,
+                c"Missing argument(s) for method [%4.4s]".as_ptr() as *mut u8,
+                acpi_ut_get_node_name(method_node as *mut ())
+            );
+        }
+        return_ACPI_STATUS__180!(AE_AML_TOO_FEW_ARGUMENTS!());
+    } else {
+        if unsafe {
+            ((*this_walk_state).num_operands as i32)
+                > ((*obj_desc).method.param_count as i32)
+        } {
+            unsafe {
+                ACPI_ERROR!(
+                    core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                    493i32,
+                    c"Too many arguments for method [%4.4s]".as_ptr() as *mut u8,
+                    acpi_ut_get_node_name(method_node as *mut ())
+                );
+            }
+            return_ACPI_STATUS__123!(AE_AML_TOO_MANY_ARGUMENTS!());
+        }
+    }
+    // Init for new method, possibly wait on method mutex
+    status = acpi_ds_begin_method_execution(method_node, obj_desc, this_walk_state);
+    if ACPI_FAILURE!(status) != 0 {
+        return_ACPI_STATUS__289!(status);
+    }
+    // Begin method parse/execution. Create a new walk state
+    next_walk_state = unsafe {
+        acpi_ds_create_walk_state(
+            (*obj_desc).method.owner_id,
+            core::ptr::null_mut::<acpi_parse_object>(),
+            obj_desc,
+            thread,
+        )
+    };
+    if ::slate_support::opaque_is_null(next_walk_state) {
+        status = AE_NO_MEMORY!();
+    } else {
+        // The resolved arguments were put on the previous walk state's operand
+        // stack. Operands on the previous walk state stack always
+        // start at index 0. Also, null terminate the list of arguments
+        unsafe {
+            *(*this_walk_state).operands
+                .as_mut_ptr()
+                .wrapping_offset((*this_walk_state).num_operands as isize) = core::ptr::null_mut::<acpi_operand_object>();
+        }
+        // Allocate and initialize the evaluation information block
+        // TBD: this is somewhat inefficient, should change interface to
+        // ds_init_aml_walk. For now, keeps this struct off the CPU stack
+        let mut __v0: *mut ();
+        let mut __v1: *mut ();
+        let mut _res: *mut () = core::ptr::null_mut();
+        if mem_alloc_profiling_enabled() {
+            let mut _old: *mut alloc_tag = core::ptr::null_mut();
+            _old = core::ptr::null_mut::<alloc_tag>();
+            let mut __v2: i32;
+            let mut _flags: u64 = 0;
+            let mut __dummy: u64 = 0;
+            let mut __dummy2: u64 = 0;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            _flags = arch_local_save_flags();
+            let mut __v3: i32;
+            let mut __dummy: u64 = 0;
+            let mut __dummy2: u64 = 0;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            __v3 = arch_irqs_disabled_flags(_flags);
+            __v2 = __v3;
+            _res = _kzalloc_noprof(
+                core::mem::size_of::<acpi_evaluate_info>() as u64,
+                if __v2 != 0 {
+                    ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                } else {
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                },
+                unsafe {
+                    *{
+                        __slate_compound_4 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_4)
+                    }
+                },
+            );
+            alloc_tag_restore!();
+        } else {
+            let mut __v5: i32;
+            let mut _flags: u64 = 0;
+            let mut __dummy: u64 = 0;
+            let mut __dummy2: u64 = 0;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            _flags = arch_local_save_flags();
+            let mut __v6: i32;
+            let mut __dummy: u64 = 0;
+            let mut __dummy2: u64 = 0;
+            core::ptr::addr_of_mut!(__dummy) == core::ptr::addr_of_mut!(__dummy2);
+            __v6 = arch_irqs_disabled_flags(_flags);
+            __v5 = __v6;
+            _res = _kzalloc_noprof(
+                core::mem::size_of::<acpi_evaluate_info>() as u64,
+                if __v5 != 0 {
+                    ((1u64 << (___GFP_HIGH_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                } else {
+                    ((1u64 << (___GFP_DIRECT_RECLAIM_BIT as i32)
+                        | 1u64 << (___GFP_KSWAPD_RECLAIM_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_IO_BIT as i32)) as u32)
+                        | ((1u64 << (___GFP_FS_BIT as i32)) as u32)
+                },
+                unsafe {
+                    *{
+                        __slate_compound_7 = __SlateRecord_slab_h_532 {};
+                        core::ptr::addr_of_mut!(__slate_compound_7)
+                    }
+                },
+            );
+        }
+        __v1 = _res;
+        __v0 = __v1;
+        info = __v0 as *mut acpi_evaluate_info;
+        if ::slate_support::opaque_is_null(info) {
+            status = AE_NO_MEMORY!();
+        } else {
+            unsafe {
+                (*info).parameters = (*this_walk_state).operands
+                    .as_mut_ptr()
+                    .wrapping_offset(0 as isize);
+            }
+            status = unsafe {
+                acpi_ds_init_aml_walk(
+                    next_walk_state,
+                    core::ptr::null_mut::<acpi_parse_object>(),
+                    method_node,
+                    (*obj_desc).method.aml_start,
+                    (*obj_desc).method.aml_length,
+                    info,
+                    ACPI_IMODE_EXECUTE as u8,
+                )
+            };
+            ACPI_FREE!(info);
+            if ACPI_FAILURE!(status) == 0 {
+                unsafe {
+                    (*next_walk_state).method_nesting_depth = ((*this_walk_state).method_nesting_depth
+                            as i32)
+                        .wrapping_add(1) as u16;
+                }
+                // Delete the operands on the previous walkstate operand stack
+                // (they were copied to new objects)
+                unsafe { acpi_ds_clear_operands(this_walk_state) };
+                unsafe {
+                    ACPI_DEBUG_PRINT__2!(
+                        0x00000100i32 as u32,
+                        0x00000040i32,
+                        557i32,
+                        c"acpi_ds_call_control_method".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c"**** Begin nested execution of [%4.4s] **** WalkState=%p\n"
+                            .as_ptr() as *mut u8,
+                        (*method_node).name.ascii.as_mut_ptr(),
+                        next_walk_state
+                    );
+                    (*this_walk_state).method_pathname = acpi_ns_get_normalized_pathname(
+                        method_node,
+                        true as u8,
+                    );
+                    (*this_walk_state).method_is_nested = true as u8;
+                }
+                // Optional object evaluation log
+                unsafe {
+                    ACPI_DEBUG_PRINT_RAW__3!(
+                        0x00080000i32 as u32,
+                        0x00000040i32,
+                        567i32,
+                        c"acpi_ds_call_control_method".as_ptr() as *mut u8,
+                        core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                        c"%-26s:  %*s%s\n".as_ptr() as *mut u8,
+                        c"   Nested method call".as_ptr() as *mut u8,
+                        ((*next_walk_state).method_nesting_depth as i32).wrapping_mul(3),
+                        c" ".as_ptr() as *mut u8,
+                        (*this_walk_state).method_pathname.wrapping_offset(1 as isize)
+                    );
+                }
+                // Invoke an internal method if necessary
+                if (unsafe { (*obj_desc).method.info_flags as i32 })
+                    & ACPI_METHOD_INTERNAL_ONLY != 0 {
+                    status = unsafe {
+                        (*obj_desc).method.dispatch.implementation
+                            .unwrap()(next_walk_state)
+                    };
+                    if status == AE_OK {
+                        status = AE_CTRL_TERMINATE!();
+                    }
+                }
+                return_ACPI_STATUS__886!(status);
+            }
+        }
+        unsafe {
+            acpi_ds_pop_walk_state(thread)
+        }; // On error, pop the walk state to be deleted from thread
+    }
+    acpi_ds_terminate_control_method(
+        obj_desc,
+        next_walk_state,
+    ); // On error, we must terminate the method properly
+    unsafe { acpi_ds_delete_walk_state(next_walk_state) };
+    return_ACPI_STATUS__831!(status);
 }
 
 // FUNCTION:    acpi_ds_restart_control_method
@@ -6632,63 +7047,77 @@ unsafe { core::mem::zeroed() }
 // DESCRIPTION: Restart a method that was preempted by another (nested) method
 //              invocation. Handle the return value (if any) from the callee.
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ds_restart_control_method(walk_state: *mut acpi_walk_state, return_desc: *mut acpi_operand_object) -> u32 {
-let mut status: u32 = 0;
-let mut same_as_implicit_return: i32 = 0;
-ACPI_FUNCTION_TRACE_PTR__7!(walk_state);
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-unsafe { acpi_debug_print(256u32, 623u32, c"acpi_ds_restart_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"****Restart [%4.4s] Op %p ReturnValueFromCallee %p\n".as_ptr() as *const u8, acpi_ut_get_node_name((*walk_state).method_node as *mut ()), (*walk_state).method_call_op, return_desc) };
-}
-if true {
-break;
-}
-}
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-unsafe { acpi_debug_print(256u32, 628u32, c"acpi_ds_restart_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"    ReturnFromThisMethodUsed?=%X ResStack %p Walk %p\n".as_ptr() as *const u8, (*walk_state).return_used as i32, (*walk_state).results, walk_state) };
-}
-if true {
-break;
-}
-}
-// Did the called method return a value?
-if !return_desc.is_null() {
-// Is the implicit return object the same as the return desc?
-same_as_implicit_return = ((unsafe { (*walk_state).implicit_return_obj }) == return_desc) as i32;
-// Are we actually going to use the return value?
-if (unsafe { (*walk_state).return_used }) != 0 {
-// Save the return value from the previous method
-status = unsafe { acpi_ds_result_push(return_desc, walk_state) };
-if ACPI_FAILURE!(status) != 0 {
-unsafe { acpi_ut_remove_reference(return_desc) };
-return_ACPI_STATUS__75!(status);
-}
-// Save as THIS method's return value in case it is returned
-// immediately to yet another method
-unsafe {
-(*walk_state).return_desc = return_desc;
-}
-} else {
-if (unsafe { acpi_ds_do_implicit_return(return_desc, walk_state, false as u8) }) == 0 || same_as_implicit_return != 0 {
-// Delete the return value if it will not be used by the
-// calling method or remove one reference if the explicit return
-// is the same as the implicit return value.
-unsafe { acpi_ut_remove_reference(return_desc) };
-}
-}
-// The following code is the optional support for the so-called
-// "implicit return". Some AML code assumes that the last value of the
-// method is "implicitly" returned to the caller, in the absence of an
-// explicit return value.
-//
-// Just save the last result of the method as the return value.
-//
-// NOTE: this is optional because the ASL language does not actually
-// support this behavior.
-}
-return_ACPI_STATUS__149!(0u32);
-unsafe { core::mem::zeroed() }
+extern "C" fn acpi_ds_restart_control_method(
+    walk_state: *mut acpi_walk_state,
+    return_desc: *mut acpi_operand_object,
+) -> u32 {
+    let mut status: u32 = 0;
+    let mut same_as_implicit_return: bool = false;
+    ACPI_FUNCTION_TRACE_PTR__29!(walk_state);
+    unsafe {
+        ACPI_DEBUG_PRINT__3!(
+            0x00000100i32 as u32,
+            0x00000040i32,
+            623i32,
+            c"acpi_ds_restart_control_method".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"****Restart [%4.4s] Op %p ReturnValueFromCallee %p\n".as_ptr() as *mut u8,
+            acpi_ut_get_node_name((*walk_state).method_node as *mut ()),
+            (*walk_state).method_call_op,
+            return_desc
+        );
+        ACPI_DEBUG_PRINT__3!(
+            0x00000100i32 as u32,
+            0x00000040i32,
+            628i32,
+            c"acpi_ds_restart_control_method".as_ptr() as *mut u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            c"    ReturnFromThisMethodUsed?=%X ResStack %p Walk %p\n".as_ptr()
+                as *mut u8,
+            (*walk_state).return_used as i32,
+            (*walk_state).results,
+            walk_state
+        );
+    }
+    // Did the called method return a value?
+    if !::slate_support::opaque_is_null(return_desc) {
+        // Is the implicit return object the same as the return desc?
+        same_as_implicit_return = (unsafe { (*walk_state).implicit_return_obj })
+            == return_desc;
+        // Are we actually going to use the return value?
+        if (unsafe { (*walk_state).return_used }) != 0 {
+            // Save the return value from the previous method
+            status = unsafe { acpi_ds_result_push(return_desc, walk_state) };
+            if ACPI_FAILURE!(status) != 0 {
+                unsafe { acpi_ut_remove_reference(return_desc) };
+                return_ACPI_STATUS__137!(status);
+            }
+            // Save as THIS method's return value in case it is returned
+            // immediately to yet another method
+            unsafe {
+                (*walk_state).return_desc = return_desc;
+            }
+        } else {
+            if (unsafe {
+                acpi_ds_do_implicit_return(return_desc, walk_state, false as u8)
+            }) == 0 || same_as_implicit_return {
+                // Delete the return value if it will not be used by the
+                // calling method or remove one reference if the explicit return
+                // is the same as the implicit return value.
+                unsafe { acpi_ut_remove_reference(return_desc) };
+            }
+        }
+        // The following code is the optional support for the so-called
+        // "implicit return". Some AML code assumes that the last value of the
+        // method is "implicitly" returned to the caller, in the absence of an
+        // explicit return value.
+        //
+        // Just save the last result of the method as the return value.
+        //
+        // NOTE: this is optional because the ASL language does not actually
+        // support this behavior.
+    }
+    return_ACPI_STATUS__1033!(AE_OK);
 }
 
 // FUNCTION:    acpi_ds_terminate_control_method
@@ -6704,164 +7133,225 @@ unsafe { core::mem::zeroed() }
 //
 // MUTEX:       Interpreter is locked
 #[unsafe(no_mangle)]
-extern "C" fn acpi_ds_terminate_control_method(method_desc: *mut acpi_operand_object, walk_state: *mut acpi_walk_state) {
-let mut i: u32 = 0;
-ACPI_FUNCTION_TRACE_PTR__11!(walk_state);
-// method_desc is required, walk_state is optional
-if method_desc.is_null() {
-loop {
-unsafe { acpi_ut_exit(716u32, c"acpi_ds_terminate_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32) };
-return;
-}
-}
-if !walk_state.is_null() {
-// Check if the return value is a ref_of reference to a method local
-// or argument. If so, clear the reference to avoid use-after-free
-// when the walk state is deleted.
-if !unsafe { (*walk_state).return_desc }.is_null() && ((unsafe { (*(*walk_state).return_desc).common.r#type }) as i32) == 20 && ((unsafe { (*(*walk_state).return_desc).reference.class }) as i32) == 2 {
-let ref_node: *mut acpi_namespace_node = (unsafe { (*(*walk_state).return_desc).reference.object }) as *mut acpi_namespace_node;
-if !ref_node.is_null() {
-// Check against method locals
-i = 0;
-while i < 8 {
-if ref_node == unsafe { (*walk_state).local_variables.as_mut_ptr() as *mut acpi_namespace_node }.wrapping_offset(i as isize) {
-unsafe { acpi_ut_remove_reference((*walk_state).return_desc) };
-unsafe {
-(*walk_state).return_desc = core::ptr::null_mut::<acpi_operand_object>();
-}
-break;
-}
-i = i.wrapping_add(1);
-}
-// Check against method arguments if not already cleared
-if !unsafe { (*walk_state).return_desc }.is_null() {
-i = 0;
-while i < 7 {
-if ref_node == unsafe { (*walk_state).arguments.as_mut_ptr() as *mut acpi_namespace_node }.wrapping_offset(i as isize) {
-unsafe { acpi_ut_remove_reference((*walk_state).return_desc) };
-unsafe {
-(*walk_state).return_desc = core::ptr::null_mut::<acpi_operand_object>();
-}
-break;
-}
-i = i.wrapping_add(1);
-}
-}
-}
-}
-// Delete all arguments and locals
-unsafe { acpi_ds_method_data_delete_all(walk_state) };
-// Delete any namespace objects created anywhere within the
-// namespace by the execution of this method. Unless:
-// 1) This method is a module-level executable code method, in which
-//    case we want make the objects permanent.
-// 2) There are other threads executing the method, in which case we
-//    will wait until the last thread has completed.
-if ((unsafe { (*method_desc).method.info_flags }) as i32) & 1 == 0 && ((unsafe { (*method_desc).method.thread_count }) as i32) == 1 {
-// Delete any direct children of (created by) this method
-unsafe { acpi_ex_exit_interpreter() };
-unsafe { acpi_ns_delete_namespace_subtree((*walk_state).method_node) };
-unsafe { acpi_ex_enter_interpreter() };
-// Delete any objects that were created by this method
-// elsewhere in the namespace (if any were created).
-// Use of the ACPI_METHOD_MODIFIED_NAMESPACE optimizes the
-// deletion such that we don't have to perform an entire
-// namespace walk for every control method execution.
-if ((unsafe { (*method_desc).method.info_flags }) as i32) & 32 != 0 {
-unsafe { acpi_ex_exit_interpreter() };
-unsafe { acpi_ns_delete_namespace_by_owner((*method_desc).method.owner_id) };
-unsafe { acpi_ex_enter_interpreter() };
-let __v9: u8 = (((unsafe { (*method_desc).method.info_flags }) as i32) & !32) as u8;
-unsafe {
-(*method_desc).method.info_flags = __v9;
-}
-}
-}
-// If method is serialized, release the mutex and restore the
-// current sync level for this thread
-if !unsafe { (*method_desc).method.mutex }.is_null() {
-// Acquisition Depth handles recursive calls
-let __v10: *mut acpi_operand_object = unsafe { (*method_desc).method.mutex };
-unsafe {
-(*__v10).mutex.acquisition_depth = ((*__v10).mutex.acquisition_depth as i32).wrapping_sub(1) as u16;
-}
-if (unsafe { (*(*method_desc).method.mutex).mutex.acquisition_depth }) == 0 {
-unsafe {
-(*(*walk_state).thread).current_sync_level = (*(*method_desc).method.mutex).mutex.original_sync_level;
-}
-acpi_os_release_mutex!(unsafe { (*(*method_desc).method.mutex).mutex.os_mutex });
-unsafe {
-(*(*method_desc).method.mutex).mutex.thread_id = 0;
-}
-}
-}
-}
-// Decrement the thread count on the method
-if (unsafe { (*method_desc).method.thread_count }) != 0 {
-unsafe {
-(*method_desc).method.thread_count = ((*method_desc).method.thread_count as i32).wrapping_sub(1) as u8;
-}
-} else {
-ACPI_ERROR!(unsafe { core::ptr::addr_of!(_acpi_module_name) as *const u8 }, 829i32, c"Invalid zero thread count in method".as_ptr() as *mut u8);
-}
-// Are there any other threads currently executing this method?
-if (unsafe { (*method_desc).method.thread_count }) != 0 {
-// Additional threads. Do not release the owner_id in this case,
-// we immediately reuse it for the next thread executing this method
-loop {
-if ACPI_IS_DEBUG_ENABLED!(256u32, 64i32) {
-unsafe { acpi_debug_print(256u32, 839u32, c"acpi_ds_terminate_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32, c"*** Completed execution of one thread, %u threads remaining\n".as_ptr() as *const u8, (*method_desc).method.thread_count as i32) };
-}
-if true {
-break;
-}
-}
-} else {
-// This is the only executing thread for this method
-// Support to dynamically change a method from not_serialized to
-// Serialized if it appears that the method is incorrectly written and
-// does not support multiple thread execution. The best example of this
-// is if such a method creates namespace objects and blocks. A second
-// thread will fail with an AE_ALREADY_EXISTS exception.
-//
-// This code is here because we must wait until the last thread exits
-// before marking the method as serialized.
-if ((unsafe { (*method_desc).method.info_flags }) as i32) & 8 != 0 {
-if !walk_state.is_null() {
-ACPI_INFO!(c"Marking method %4.4s as Serialized because of AE_ALREADY_EXISTS error".as_ptr() as *mut u8, unsafe { (*(*walk_state).method_node).name.ascii.as_mut_ptr() as *mut u8 });
-}
-// Method tried to create an object twice and was marked as
-// "pending serialized". The probable cause is that the method
-// cannot handle reentrancy.
-//
-// The method was created as not_serialized, but it tried to create
-// a named object and then blocked, causing the second thread
-// entrance to begin and then fail. Workaround this problem by
-// marking the method permanently as Serialized when the last
-// thread exits here.
-let __v19: u8 = (((unsafe { (*method_desc).method.info_flags }) as i32) & !8) as u8;
-unsafe {
-(*method_desc).method.info_flags = __v19;
-}
-unsafe {
-(*method_desc).method.info_flags = (((*method_desc).method.info_flags as i32) | (4 | 16)) as u8;
-}
-unsafe {
-(*method_desc).method.sync_level = 0;
-}
-}
-// No more threads, we can free the owner_id
-if ((unsafe { (*method_desc).method.info_flags }) as i32) & 1 == 0 {
-unsafe { acpi_ut_release_owner_id(core::ptr::addr_of_mut!((*method_desc).method.owner_id)) };
-}
-}
-unsafe { acpi_ex_stop_trace_method((*method_desc).method.node as *mut acpi_namespace_node, method_desc, walk_state) };
-loop {
-unsafe { acpi_ut_exit(896u32, c"acpi_ds_terminate_control_method".as_ptr() as *const u8, core::ptr::addr_of!(_acpi_module_name) as *const u8, 64u32) };
-return;
-}
+extern "C" fn acpi_ds_terminate_control_method(
+    method_desc: *mut acpi_operand_object,
+    walk_state: *mut acpi_walk_state,
+) {
+    let mut ref_node: *mut acpi_namespace_node = core::ptr::null_mut();
+    ACPI_FUNCTION_TRACE_PTR__40!(walk_state);
+    // method_desc is required, walk_state is optional
+    if ::slate_support::opaque_is_null(method_desc) {
+        unsafe {
+            acpi_ut_exit(
+                716u32,
+                c"acpi_ds_terminate_control_method".as_ptr() as *const u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                0x00000040u32,
+            )
+        };
+        return;
+    }
+    if !::slate_support::opaque_is_null(walk_state) {
+        // Check if the return value is a ref_of reference to a method local
+        // or argument. If so, clear the reference to avoid use-after-free
+        // when the walk state is deleted.
+        if !::slate_support::opaque_is_null(unsafe { (*walk_state).return_desc })
+            && (unsafe { (*(*walk_state).return_desc).common.r#type as i32 })
+                == ACPI_TYPE_LOCAL_REFERENCE
+            && (unsafe { (*(*walk_state).return_desc).reference.class as i32 })
+                == (ACPI_REFCLASS_REFOF as i32) {
+            ref_node = unsafe {
+                (*(*walk_state).return_desc).reference.object as *mut acpi_namespace_node
+            };
+            if !::slate_support::opaque_is_null(ref_node) {
+                // Check against method locals
+                for i in 0..ACPI_METHOD_NUM_LOCALS as u32 {
+                    if ref_node
+                        == unsafe {
+                            (*walk_state).local_variables
+                                .as_mut_ptr()
+                                .wrapping_offset(i as isize)
+                        } {
+                        unsafe { acpi_ut_remove_reference((*walk_state).return_desc) };
+                        unsafe {
+                            (*walk_state).return_desc = core::ptr::null_mut::<acpi_operand_object>();
+                        }
+                        break;
+                    }
+                }
+                // Check against method arguments if not already cleared
+                if !::slate_support::opaque_is_null(
+                    unsafe { (*walk_state).return_desc },
+                ) {
+                    for i in 0..ACPI_METHOD_NUM_ARGS as u32 {
+                        if ref_node
+                            == unsafe {
+                                (*walk_state).arguments
+                                    .as_mut_ptr()
+                                    .wrapping_offset(i as isize)
+                            } {
+                            unsafe {
+                                acpi_ut_remove_reference((*walk_state).return_desc)
+                            };
+                            unsafe {
+                                (*walk_state).return_desc = core::ptr::null_mut::<acpi_operand_object>();
+                            }
+                            break;
+                        }
+                    }
+                }
+            }
+        }
+        // Delete all arguments and locals
+        unsafe { acpi_ds_method_data_delete_all(walk_state) };
+        // Delete any namespace objects created anywhere within the
+        // namespace by the execution of this method. Unless:
+        // 1) This method is a module-level executable code method, in which
+        //    case we want make the objects permanent.
+        // 2) There are other threads executing the method, in which case we
+        //    will wait until the last thread has completed.
+        if (unsafe { (*method_desc).method.info_flags as i32 })
+            & ACPI_METHOD_MODULE_LEVEL == 0
+            && (unsafe { (*method_desc).method.thread_count as i32 }) == 1 {
+            // Delete any direct children of (created by) this method
+            unsafe { acpi_ex_exit_interpreter() };
+            unsafe { acpi_ns_delete_namespace_subtree((*walk_state).method_node) };
+            unsafe { acpi_ex_enter_interpreter() };
+            // Delete any objects that were created by this method
+            // elsewhere in the namespace (if any were created).
+            // Use of the ACPI_METHOD_MODIFIED_NAMESPACE optimizes the
+            // deletion such that we don't have to perform an entire
+            // namespace walk for every control method execution.
+            if (unsafe { (*method_desc).method.info_flags as i32 })
+                & ACPI_METHOD_MODIFIED_NAMESPACE != 0 {
+                unsafe { acpi_ex_exit_interpreter() };
+                unsafe {
+                    acpi_ns_delete_namespace_by_owner((*method_desc).method.owner_id)
+                };
+                unsafe { acpi_ex_enter_interpreter() };
+                unsafe {
+                    (*method_desc).method.info_flags = (((*method_desc).method.info_flags
+                        as i32) & !ACPI_METHOD_MODIFIED_NAMESPACE) as u8;
+                }
+            }
+        }
+        // If method is serialized, release the mutex and restore the
+        // current sync level for this thread
+        if !::slate_support::opaque_is_null(unsafe { (*method_desc).method.mutex }) {
+            // Acquisition Depth handles recursive calls
+            unsafe {
+                (*(*method_desc).method.mutex).mutex.acquisition_depth = ((*(*method_desc).method.mutex).mutex.acquisition_depth
+                        as i32)
+                    .wrapping_sub(1) as u16;
+            }
+            if (unsafe { (*(*method_desc).method.mutex).mutex.acquisition_depth }) == 0 {
+                unsafe {
+                    (*(*walk_state).thread).current_sync_level = (*(*method_desc).method.mutex).mutex.original_sync_level;
+                    acpi_os_release_mutex!(
+                        (*(*method_desc).method.mutex).mutex.os_mutex
+                    );
+                    (*(*method_desc).method.mutex).mutex.thread_id = 0;
+                }
+            }
+        }
+    }
+    // Decrement the thread count on the method
+    if (unsafe { (*method_desc).method.thread_count }) != 0 {
+        unsafe {
+            (*method_desc).method.thread_count = ((*method_desc).method.thread_count
+                    as i32)
+                .wrapping_sub(1) as u8;
+        }
+    } else {
+        ACPI_ERROR!(
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            829i32,
+            c"Invalid zero thread count in method".as_ptr() as *mut u8
+        );
+    }
+    // Are there any other threads currently executing this method?
+    if (unsafe { (*method_desc).method.thread_count }) != 0 {
+        // Additional threads. Do not release the owner_id in this case,
+        // we immediately reuse it for the next thread executing this method
+        unsafe {
+            ACPI_DEBUG_PRINT!(
+                0x00000100i32 as u32,
+                0x00000040i32,
+                839i32,
+                c"acpi_ds_terminate_control_method".as_ptr() as *mut u8,
+                core::ptr::addr_of!(_acpi_module_name) as *const u8,
+                c"*** Completed execution of one thread, %u threads remaining\n".as_ptr()
+                    as *mut u8,
+                (*method_desc).method.thread_count as i32
+            );
+        }
+    } else {
+        // This is the only executing thread for this method
+        // Support to dynamically change a method from not_serialized to
+        // Serialized if it appears that the method is incorrectly written and
+        // does not support multiple thread execution. The best example of this
+        // is if such a method creates namespace objects and blocks. A second
+        // thread will fail with an AE_ALREADY_EXISTS exception.
+        //
+        // This code is here because we must wait until the last thread exits
+        // before marking the method as serialized.
+        if (unsafe { (*method_desc).method.info_flags as i32 })
+            & ACPI_METHOD_SERIALIZED_PENDING != 0 {
+            if !::slate_support::opaque_is_null(walk_state) {
+                unsafe {
+                    ACPI_INFO!(
+                        c"Marking method %4.4s as Serialized because of AE_ALREADY_EXISTS error"
+                            .as_ptr() as *mut u8,
+                        (*(*walk_state).method_node).name.ascii.as_mut_ptr()
+                    );
+                }
+            }
+            // Method tried to create an object twice and was marked as
+            // "pending serialized". The probable cause is that the method
+            // cannot handle reentrancy.
+            //
+            // The method was created as not_serialized, but it tried to create
+            // a named object and then blocked, causing the second thread
+            // entrance to begin and then fail. Workaround this problem by
+            // marking the method permanently as Serialized when the last
+            // thread exits here.
+            unsafe {
+                (*method_desc).method.info_flags = (((*method_desc).method.info_flags
+                    as i32) & !ACPI_METHOD_SERIALIZED_PENDING) as u8;
+                (*method_desc).method.info_flags = (((*method_desc).method.info_flags
+                    as i32) | (ACPI_METHOD_SERIALIZED | ACPI_METHOD_IGNORE_SYNC_LEVEL))
+                    as u8;
+                (*method_desc).method.sync_level = 0;
+            }
+        }
+        // No more threads, we can free the owner_id
+        if (unsafe { (*method_desc).method.info_flags as i32 })
+            & ACPI_METHOD_MODULE_LEVEL == 0 {
+            unsafe {
+                acpi_ut_release_owner_id(
+                    core::ptr::addr_of_mut!((*method_desc).method.owner_id),
+                )
+            };
+        }
+    }
+    unsafe {
+        acpi_ex_stop_trace_method(
+            (*method_desc).method.node as *mut acpi_namespace_node,
+            method_desc,
+            walk_state,
+        )
+    };
+    unsafe {
+        acpi_ut_exit(
+            896u32,
+            c"acpi_ds_terminate_control_method".as_ptr() as *const u8,
+            core::ptr::addr_of!(_acpi_module_name) as *const u8,
+            0x00000040u32,
+        )
+    };
+    return;
 }
 
-static __slate_asm_string___kmalloc_index_1: [u8; 1] = *b"\0";
+static __slate_asm_string___kmalloc_index_0: [u8; 1] = *b"\0";
 
-static __slate_asm_string___kmalloc_index_2: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
+static __slate_asm_string___kmalloc_index_1: [u8; 50] = *b"/home/takashi/c-corpus/linux/include/linux/slab.h\0";
